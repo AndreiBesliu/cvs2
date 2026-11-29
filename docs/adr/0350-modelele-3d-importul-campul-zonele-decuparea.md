@@ -270,6 +270,36 @@ se exclud.
      3 mm, semisfera R15 (recomandat).
    - b) Altceva (scrie materialul, grosimea și frezele).
 
+## Implementarea (20.1↑b): nucleul
+
+Gata pe 29.11.2026, fără interfață și fără document nou (vin în 20.1↑c). Aplicația construită nu se schimbă: nimic din
+ea nu importă încă nucleul, deci pornirea și totalul rămân cum erau.
+
+- **`src/model3d/`** (regula de import `model3d-doar-model-geom`: doar geometria, modelul documentului și trigonometria
+  proprie, `src/sim/unghi.ts`):
+  - `retea.ts`: rețeaua canonică, octeții „CVM1”, amprenta, cutia; plafoanele (5 000 000 de triunghiuri, 300 MB);
+  - `stl.ts`: cititorul STL. ASCII-ul se parcurge pe octeți, rând cu rând, fără un text cât fișierul. Refuzurile sunt
+    `format`, `prea-mare` (judecat din antetul binarului, înaintea citirii) și `fara-triunghiuri`;
+  - `asezare.ts`: pașii 1–5 pe fiecare vârf, în ordinea din ADR 0351 §2, fără o matrice compusă: cele 24 de așezări
+    drepte, unitatea, oglindirea și scara ies la bit ca în oracol; unghiurile libere, la 10⁻⁹ mm de el;
+  - `camp.ts`: grila și câmpul conservativ. Triunghiul se taie cu fâșia rândului, apoi cu fiecare coloană; maximul se
+    rotunjește în sus la Float32. Se calculează pe benzi de rânduri, fără rețeaua așezată ținută în memorie (72 de
+    octeți pe triunghi ar fi 360 MB la plafon): fiecare vârf se așază din nou la fiecare bandă.
+- **Workerul modelului** (`src/jobs/lucratorModel.ts`, `calculModel.ts`, `bazinModel.ts`), fără stare (ADR 0015): cererea
+  `citeste` (fișierul → rețeaua, amprenta, triunghiurile scoase, cutia) și cererea `camp` (rețeaua, așezarea, celula,
+  rândurile [j0, j1) → banda). Refuzurile așezării, ale grilei și ale benzii sunt date, nu erori.
+- **Probele** (scrise înaintea nucleului), judecate de oracolul din 20.1↑a: `test/unit/model3d.nucleu.test.ts` (13) și
+  `test/unit/model3d.corpus.test.ts` (5).
+- **Corpusul Python** (`test/oracles-py/model3d_corpus.py`, `test/fixtures/model3d/`, verificat și în CI, cu
+  `trimesh` 5.2.2 în `requirements.txt`): 8 fișiere citite și 4 refuzate; a treia implementare a rețelei canonice și a
+  amprentei; cutia, aria și volumul de pe hârtie, cerute lui `trimesh`; 22 de așezări, cu matricele lui `trimesh`; 4 256
+  de puncte de pe suprafața așezată, sub care câmpul nu are voie să fie. **Un caz nou = fișierul în generator, cu
+  valorile lui pe hârtie, apoi `test/fixtures/model3d/` regenerat și comis.**
+- **Măsurat** (Node, un fir, containerul de lucru): o rețea de 980 000 de triunghiuri (49 MB) se citește în 0,08 s,
+  amprenta 0,10 s, câmpul la 0,1 mm (2000²) 1,8 s; una de 4 500 000 (225 MB): 0,36 s, 0,41 s și 4,6 s.
+- **Nedovedit încă:** amprenta câmpului în browser față de Node (vine cu proba e2e din 20.1↑c; nucleul are doar
+  + − × ÷, comparații și trigonometria proprie).
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

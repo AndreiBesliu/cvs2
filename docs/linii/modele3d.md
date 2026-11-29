@@ -92,6 +92,22 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **Un câmp nu se compară cu `fround` al maximului:** `fround` poate coborî sub el (0,7); se ia cel mai mic Float32 de
     deasupra (`susFloat32O`).
 
+- 29.11: **20.1↑b gata pe ramură** (nucleul, fără interfață și fără document nou; ADR 0350, „Implementarea (20.1↑b)”):
+  `src/model3d/` (`retea.ts`, `stl.ts`, `asezare.ts`, `camp.ts`), workerul modelului (`src/jobs/lucratorModel.ts`,
+  `calculModel.ts`, `bazinModel.ts`), regula `model3d-doar-model-geom`, corpusul Python cu `trimesh`
+  (`test/oracles-py/model3d_corpus.py`, `test/fixtures/model3d/`, verificat în CI). Aplicația construită nu se schimbă
+  (nimic nu importă încă nucleul): pornirea +0, totalul +0. Urmează **20.1↑c** (documentul cu forma `model`, baza
+  `cncvs2-modele`, „Importă…” cu „Model 3D”, desenul pe planșă, panoul): **întâi numărul schemei, cerut sesiunii
+  principale (v33 e al frezelor din 29.11; următorul e v34)**.
+  - **De ținut minte:** așezarea se face pe fiecare vârf, pas cu pas, nu cu o matrice compusă: așa iese la bit ca
+    oracolul pe așezările drepte. Rețeaua așezată nu se ține în memorie (360 MB la plafon): câmpul o așază din nou la
+    fiecare bandă.
+  - **Corpusul Python nu compară octeții JSON-ului între mașini** (numpy poate diferi pe ultimul bit): fișierele STL se
+    cer octet cu octet, valorile la 10⁻⁷. Vârfurile semisferei sunt rotunjite la miimi, ca octeții STL să nu țină de
+    biblioteca de matematică.
+  - `trimesh.load(…, process=False)` nu contopește vârfurile, deci `is_watertight` e fals pe orice STL: martorul cere
+    cutia, aria și volumul.
+
 ## Deciziile owner-ului
 
 - 29.11, în sesiunea liniei, la cele opt întrebări din ADR 0350: **„Da, 1a–8a”**. Deci: modelul e un element nou, cu
