@@ -17627,3 +17627,12 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **ADR 0325, propus:** straturile din forme (patru profiluri pe distanța exactă la contur), Zero / Zero Rest, relieful din text,
   operațiile pe un strat, estomparea și pantele, analiza, volumul și greutatea; feliile 19.1↑a–k; șase întrebări, cu recomandarea.
 - **Schița:** <https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh> (profilurile la scară, macheta, formularul). Fără cod de produs.
+
+## 2026-11-29 — Linia reliefului: 19.1↑a, distanța exactă la contur și profilurile (Model: Claude Opus 5.5)
+
+**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:47, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
+
+- **ADR 0325 acceptat.** `src/relief/forme.ts`: regiunea par-impar, distanța exactă (arborele de candidați), cele patru profiluri,
+  tangenta proprie. Fără interfață.
+- **Proba:** `relief.forme.test.ts` (10), față de oracolul pe hârtie. **Otrăvurile:** `19.1a.py`, 15 / 15. **Măsurat:** 4000²,
+  1,8–2,5 s într-un fir.

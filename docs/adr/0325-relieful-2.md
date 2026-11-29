@@ -165,3 +165,38 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 - o operație nu se poate face exact pe grilă în timpul cerut (sub 2 s la 4000², într-un worker): atunci se măsoară și se propune
   alt algoritm, în acest ADR;
 - linia 3D din modele are nevoie de alt contract al nucleului.
+
+## Implementarea 19.1↑a (distanța exactă și profilurile, pure)
+
+`src/relief/forme.ts`, fără interfață:
+- **Laturile:** din contururile închise (`src/geom/conturBaza.ts`). Liniile și arcele exact: centrul și raza arcului din
+  coardă și bulge, iar arcul orar e întors în trigonometric. Cubicele sunt aplatizate la 0,001 mm, în n bucăți egale ale
+  parametrului, cu abaterea cel mult 3/4 · M / n².
+- **Regiunea:** par-impar, rând cu rând. Arcele sunt despărțite la vârful și la fundul cercului în bucăți monotone pe y, cu
+  regula jumătății deschise; ordinea punctelor pe arc vine dintr-un pseudo-unghi fără trigonometrie.
+- **Distanța:** exactă, printr-un arbore de candidați pe blocuri de celule. Dintr-un bloc cu centrul o și jumătatea diagonalei
+  h rămân doar laturile cu d(o) ≤ min d(o) + 2h, ca margine sigură, iar sferturile blocului aleg dintre ele.
+- **Profilurile:** cele patru, cu `start`, `scara` și `limita`. Tangenta e proprie (`tanGrade`, serii până la x²³), deci
+  modulul folosește doar + − × ÷ și √: aceeași hartă în Node și în browser.
+
+**Proba:** `test/unit/relief.forme.test.ts`, față de oracolul pe hârtie din `test/oracles/relief.ts` (fără importuri din `src/`):
+- pătratul;
+- cercul din 2, 3, 4 și 8 arce, în ambele sensuri, cu d = R − r la 1e-12;
+- inelul;
+- rama;
+- poligoane la întâmplare și suprapuse, față de forța brută;
+- poligoane din arce la întâmplare (mari, mici, orare), față de arcele eșantionate pe altă cale;
+- o cale din cubice;
+- profilurile, cu cupola cu H = R, adică semisfera √(R² − r²);
+- tangenta, față de `Math.tan`;
+- refuzurile.
+
+**Otrăvurile:** `test/otravuri/19.1a.py`, 15 / 15, martorul a scăpat.
+
+**Măsurat** (într-un fir, în containerul liniei):
+- 1000² cu un poligon de 2 000 de laturi: ~0,2 s;
+- 4000² cu un poligon de 2 000 de laturi: 1,8 s;
+- 4000² cu 200 de contururi a câte 200 de laturi (ca un text): 2,5 s.
+
+E aproape de ținta de 2 s, în workerul reliefului (19.1↑b). Mărimea nu se schimbă: modulul nu e încă adus de aplicație.
+

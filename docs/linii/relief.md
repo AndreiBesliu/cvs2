@@ -371,3 +371,11 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
 - **29.11: Relieful 2 pornit** (etapa 19, la cuvântul owner-ului transmis de sesiunea principală): ADR 0325 propus, cu schița
   (<https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh>) și șase întrebări; pe ramura `wip/19.1-relief2`, din `main`. Codul
   (19.1↑a…) pornește după răspunsuri. ADR-urile libere ale liniei: 0326–0329 (apoi 0380–0389, de la sesiunea principală).
+- **29.11: ADR 0325 acceptat** („1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”). **19.1↑a gata pe ramura `wip/19.1-relief2`:** distanța exactă la
+  contur și cele patru profiluri, pure (`src/relief/forme.ts`), față de oracolul pe hârtie. La 4000²: 1,8–2,5 s într-un fir.
+  Urmează 19.1↑b („Strat din formă…”, în workerul reliefului, cu panoul), apoi 19.1↑c (rețeta, v34, cerut întâi sesiunii principale).
+  - **O probă de regiune nu pune centrul unei celule chiar pe contur:** acolo înăuntru și afară sunt ambigue, iar oracolul și
+    codul pot alege diferit fără ca vreunul să greșească.
+  - **Distanța la un arc, în afara baleiajului, e la capătul cel mai apropiat:** o probă doar cu cercuri întregi nu o vede
+    (fiecare direcție e pe un arc); proba poligoanelor din arce la întâmplare o vede.
+
