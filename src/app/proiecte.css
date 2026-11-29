@@ -39,11 +39,56 @@
 
 .proiect {
   display: grid;
-  gap: var(--sp-2);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-3);
+  align-items: start;
   min-width: 0;
   padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--l-margine);
   border-radius: var(--r-2);
+}
+
+.proiect-corp {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* Desenul foii active (felia 15.C↑a-5): pe „hârtie” albă în ambele teme, ca liniile lui (culorile rolurilor) să se vadă. */
+.proiect-miniatura {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-1);
+}
+
+.proiect-miniatura[data-gol] {
+  background: none;
+  border-style: dashed;
+}
+
+.proiect-desen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.proiect-foaie {
+  flex-basis: 100%;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  .proiect-miniatura {
+    width: 4rem;
+  }
 }
 
 .proiect:has([data-deschis]) {
@@ -151,5 +196,40 @@
   border-radius: var(--r-2);
   font-size: var(--fs-3);
   background: var(--s-rosu);
+}
+
+/* Ce s-a făcut ultima oară (o copie, o ștergere, o readucere). */
+.proiecte-stare {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+  overflow-wrap: anywhere;
+}
+
+.proiecte-stare:empty {
+  display: none;
+}
+
+/* „Proiecte șterse” (ADR 0370 §8): strânse sub listă; se readuc 30 de zile. */
+.proiecte-sterse {
+  margin-top: var(--sp-3);
+}
+
+.proiecte-sterse summary {
+  padding: var(--sp-2) 0;
+  font-size: var(--fs-3);
+  color: var(--t-slab);
+  cursor: pointer;
+}
+
+.proiecte-sterse ul {
+  margin-top: var(--sp-2);
+}
+
+.proiect-intrebare p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-3);
+  overflow-wrap: anywhere;
 }
 
