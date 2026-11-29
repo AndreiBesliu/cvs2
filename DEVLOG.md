@@ -17573,3 +17573,21 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   poate porni și ce e blocat; întâi plafonul total (mai sunt 32,5 kB). Nimic pornit: la cuvântul owner-ului.
 - **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
 - **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
+
+## 2026-11-29 — Sesiunea principală în cloud: plafonul total 1 200 kB; patru lucruri pornite (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”
+
+**Started:** 13:50.
+**Completed:** 14:10 (plafonul și liniile); Proiectele așteaptă răspunsurile owner-ului la ADR 0370.
+
+- **Plafonul:** ADR 0147 (1 000 → 1 200 kB; pornirea rămâne 125), constanta porții, indexul, traducerea; rapidul pe
+  `unire-2911b`.
+- **Liniile:** Relieful 2 (linia reliefului) și canelurile, teșirea, Raised Round (linia frezelor, după f-6), spuse
+  prin `send_message`; 3D din modele (`wip/20.1-modele3d`, ADR 0350–0369) și Proiectele (`wip/15.C-proiecte`, ADR
+  0370–0379, în sesiunea principală), cu notele lor în `docs/linii/`.
+- **De la linia reliefului:** ADR 0324 propus (`a5543e0a`), de unit la rapidul verde.
+- **În `main`:** `6c620127` (rapidul 46259589786, verde). Ramurile `wip/20.1-modele3d` și `wip/15.C-proiecte`, făcute
+  din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
+- **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
+  versiunile; patru întrebări la owner.

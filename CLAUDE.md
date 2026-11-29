@@ -500,6 +500,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pornire. **Regulile feliilor rămân:** ce nu trebuie înaintea primei randări stă la cerere, un calcul greu stă în
   workerul lui, iar felia își spune în raport cât adaugă la total și la pornire. O creștere următoare cere iar decizia
   scrisă; pârghiile mari (Preact, modulele în afara precache-ului) rămân ale owner-ului.
+  **Plafonul total 1 200 kB (ADR 0147, decizia owner-ului din 29.11, „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”):**
+  după a optzeci și una unire, totalul era 967,5 / 1 000 kB, iar cele patru lucruri pornite atunci (3D din modele,
+  Relieful 2, canelurile și teșirea, proiectele) nu încăpeau în 32,5 kB. **Pornirea rămâne 125 kB** (cu ușa și cu
+  Atelierul, 117,9: mai sunt 7,1 kB), deci o felie care atinge pornirea își face întâi loc. La plafonul următor se pun
+  întâi pe masă modulele aduse la prima folosire, cu cifrele lor.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -2201,6 +2206,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza: **plafonul total 1 200 kB și patru lucruri pornite** („ok, ridica plafonul la 1200 kB si
+  porneste cele patru si poti incepe 4.Proiectele”, în sesiunea principală, la lista de la prânz):
+  - **plafonul total 1 200 kB** (ADR 0147, scris de sesiunea principală; constanta porții din
+    `scripts/build-determinist.ts`): totalul era 967,5 / 1 000 kB, deci rămân 232,5 kB. **Pornirea rămâne 125 kB** (cu ușa
+    și cu Atelierul, 117,9: mai sunt 7,1 kB). Regulile feliilor nu se schimbă; la plafonul următor se pun întâi pe masă
+    modulele aduse la prima folosire (relieful, vederea 3D, modelele 3D), cu cifrele lor;
+  - **Relieful 2** (etapa 19: editorul de forme, relieful din text, operațiile, estomparea și pantele, analiza,
+    suprafața / volumul / greutatea): linia reliefului, întâi cu ADR-ul propus (0325–0329) și întrebările;
+  - **canelurile, teșirea și Raised Round** (restul etapei 16): linia frezelor, după 16.A↑f-6, întâi cu ADR-ul propus
+    (0306–0309) și întrebările; mișcă mașina, deci oracolul întâi;
+  - **3D din modele** (felia 20.1↑, adusă din etapa 20: import STL / OBJ / 3MF, câmpul conservativ, zone, decupare 3D):
+    linie nouă, ramura `wip/20.1-modele3d`, ADR-urile 0350–0369, canalul `modele3d`, nota `docs/linii/modele3d.md`;
+    întâi ADR 0350 propus, cu schița și întrebările;
+  - **Proiectele** (felia 15.C↑, adusă din etapa 15: mai multe proiecte în browser, fișierul `.cvs2`, lista versiunilor;
+    hotărâtă pe 13.11, ADR 0250): linie nouă, lucrată de sesiunea principală, între uniri, pe ramura
+    `wip/15.C-proiecte`, ADR-urile 0370–0379, canalul `proiecte`, nota `docs/linii/proiecte.md`; întâi ADR 0370 propus,
+    cu întrebările.
+
+  **Schema documentului:** e v32; v33 îl ia prima linie care îl cere sesiunii principale. **Tot atunci**, linia reliefului
+  a scris ADR 0324 (propus: mișcările programului ținute compact), la „scrie ADR-ul pentru întrebarea 6, mișcările
+  compacte” al owner-ului, spus în sesiunea ei; nicio felie a lui nu pornește fără răspunsul owner-ului.
 - 29.11.2026, la prânz: **linia frezelor pornește 16.A↑f-6** („continua cu recomandările”, spus de owner în sesiunea
   liniei, la 13:28; verificat de sesiunea principală în transcrierea ei): „Pune-o înapoi în bibliotecă” pentru o freză
   profilată (rotunjire, ogee, panou), pusă înapoi ca freză „Desenată” (felul din f-5), cu programul neschimbat, octet cu
