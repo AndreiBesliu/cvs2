@@ -17632,3 +17632,20 @@ poate”.
 - **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
   Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
 - **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-2, lista și fereastra (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia continuă cu felia
+următoare din ADR 0370, acceptat).
+
+**Started:** 14:25.
+
+- **Probele întâi:** unitare 12 (`proiecte.lista.test.ts`), în browser 8 (`proiecte.spec.ts`). La prima rulare cădeau
+  șase din opt dintr-un singur motiv: proiectul filei, încă nesalvat, lipsea din listă; reparat la cauză.
+- **Codul:** `proiecteLista.ts` (pur), `proiecteBaza.ts` (baza listei), `Proiectele.tsx` cu `proiecte.css`, mesajele
+  `proiecte` (ca date), acțiunea `vedere.proiecte` cu Ctrl+O, rândul din meniul contului, capitolul din manual.
+- **Probele vechi aduse la zi:** rândurile meniului contului (unitar, e2e, emulatoare), ușile manualului (121),
+  capitolele (45), catalogul controalelor (707 nume).
+- **Otrăvurile:** `test/otravuri/15.Ca2.py`, 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru.
+- **Mărimea:** pornirea 112,4 → 112,6 kB, totalul 967,8 → 971,8 / 1 200.
+

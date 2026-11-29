@@ -517,6 +517,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   celorlalte. **O probă e2e care citește `cncvs2-proiecte` găsește cheile mai multor proiecte; a proiectului de până
   acum e `['proiect', rev]`.** Documentul rămâne v32; nimic pe server. Felia: pornirea +0,3 kB (112,4; cu ușa și cu
   Atelierul 118,2 / 125), totalul +0,3 kB (967,8 / 1 200).
+  **Lista și fereastra „Proiectele” (ADR 0370 §1, §2, §6, felia 15.C↑a-2)** gata pe 29.11, pe aceeași linie. Fereastra
+  (`src/app/Proiectele.tsx`, la cerere, cu modulul de mesaje `proiecte`) se deschide din meniul contului (rândul
+  „Proiectele…”, înaintea frezelor), din paletă (`vedere.proiecte`, de oriunde) și cu Ctrl+O: proiectele din browser, cu
+  cel deschis în filă marcat; „Deschide” (fila așteaptă salvarea, pune proiectul în adresă și se reîncarcă pe el), „În
+  filă nouă”, „Redenumește”, „Proiect nou”. Lista e un catalog într-o bază a ei (`cncvs2-proiecte-lista`,
+  `src/app/proiecteBaza.ts`; regulile pure în `src/app/proiecteLista.ts`), refăcut din cheile versiunilor când lipsește;
+  un nume folosit primește „(2)”. **Proiectul filei e `idProiect`, dat aplicației de pornire (`main.tsx`): cine are
+  nevoie de el îl ia de acolo, nu citește adresa.** **Un rând nou în meniul contului se numără și în `meniuCont.test.ts`,
+  `manual.test.ts`, `cont.spec.ts` și `tichete.emulator.spec.ts`; un capitol nou al manualului, și în `manual.spec.ts`
+  (45).** Urmează 15.C↑a-3 (titlul filei, „Duplică”, coșul de 30 de zile, refuzul schimbării cu o lucrare pornită pe
+  mașină) și 15.C↑a-4 (miniatura). Documentul rămâne v32; nimic pe server. Felia: pornirea +0,2 kB (112,6; cu ușa și cu
+  Atelierul 118,4 / 125), totalul +4,0 kB (971,8 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

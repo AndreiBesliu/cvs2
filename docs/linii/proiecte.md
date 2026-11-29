@@ -52,6 +52,12 @@ principală, pe ramura ei, între uniri.
   browser 6; otrăvurile 32 / 32. Pornirea +0,3 kB, totalul +0,3 kB. Al doilea proiect se deschide deocamdată doar din
   adresă (`#proiect=<id>`). Urmează 15.C↑a-2 (lista și fereastra „Proiectele”), apoi a-3 (titlul filei, duplică, coșul
   de 30 de zile, refuzul schimbării cu o lucrare pornită pe mașină) și a-4 (miniatura).
+- 29.11: **15.C↑a-2 gata** (`6c93f1c2`, `b4784ef7`): lista (`proiecteLista.ts`, pură; `proiecteBaza.ts`, baza
+  `cncvs2-proiecte-lista`) și fereastra „Proiectele” (`Proiectele.tsx`, la cerere, mesajele `proiecte`), din meniul
+  contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile: 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru. Pornirea +0,2 kB,
+  totalul +4,0 kB. **Urmează, la rând:** 15.C↑a-3 (numele proiectului în titlul filei, „Duplică”, „Șterge…” cu coșul de
+  30 de zile, refuzul schimbării cu o lucrare pornită pe mașină), 15.C↑a-4 (miniatura și foaia pe scurt), apoi b
+  (fișierul `.cvs2`) și c (versiunile).
 
 ## Capcanele găsite la cercetare
 
@@ -64,7 +70,15 @@ principală, pe ramura ei, între uniri.
 - **O probă e2e care citește `cncvs2-proiecte` cu `openCursor(null, 'prev')`** (ca `documentSalvat`) ia ultima cheie din
   toată baza: cu mai multe proiecte, e a proiectului `proiect` doar fiindcă id-urile celorlalte (`p` și cifre hexa) stau
   înaintea lui. O probă cu două proiecte își citește cheile pe id.
-- **Foaia activă (`cncvs2.foaia`) e o singură cheie pentru toate proiectele**; cu lista (a-2), poartă id-ul proiectului.
+- **Foaia activă (`cncvs2.foaia`) e o singură cheie pentru toate proiectele** (un id necunoscut dă prima foaie, deci nu
+  strică nimic); de făcut pe proiect în a-3.
+- **Proiectul filei, încă nesalvat, n-are versiuni:** lista îl primește de la fereastră (`citesteLista(prefix,
+  idProiect)`), altfel un browser proaspăt ar arăta lista goală (primele probe au căzut așa).
+- **Rândul nou din meniul contului** a cerut: `meniuCont.test.ts`, `manual.test.ts` (rândul și numărul ușilor, 121),
+  `cont.spec.ts`, `tichete.emulator.spec.ts`, `manual.spec.ts` (45 de capitole) și catalogul controalelor
+  (`node scripts/catalog-controale.ts --scrie`).
+- **Fiecare împingere pe ramură oprește rapidul commit-ului dinainte** (`cancel-in-progress`): hârtiile unei felii și
+  felia următoare se împing împreună, o dată, când se cere rapidul pe commit-ul de unit.
 - **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.
 - **Baza nu-și schimbă versiunea:** `deschideBaza` face din `onblocked` o eroare, deci o filă veche deschisă ar trimite
   fila nouă „în memorie”. Lista stă în altă bază.

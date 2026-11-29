@@ -110,7 +110,9 @@ folosește niciun proiect pleacă la curățarea lor obișnuită. Un proiect des
 | Felia | Ce aduce | Proba |
 |---|---|---|
 | 15.C↑a-1 | Depozitul pe proiecte: id-ul în chei, proiectul filei, blocarea și canalul pe proiect, curățarea care citește toate proiectele. Fără interfață. | unitare pe depozit (două proiecte, două file); proiectul de azi se deschide neschimbat, octet cu octet |
-| 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește, duplică, șterge; miniatura; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
+| 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
+| 15.C↑a-3 | Numele proiectului în titlul filei; duplică; „Șterge…” cu „Proiecte șterse” (coșul de 30 de zile, §8); refuzul schimbării cu o lucrare pornită pe mașină. | e2e, cu mașina simulată pentru refuz |
+| 15.C↑a-4 | Miniatura și foaia pe scurt, pe cartonașul fiecărui proiect. | e2e |
 | 15.C↑b | Fișierul `.cvs2`: „Salvează ca fișier…”, „Deschide un fișier…”, lăsat pe planșă, cu resursele; documentul simplu și `.json.gz`. | oracol independent (Python: `zipfile`, `hashlib`) pe fișierul scris; dus-întors pe aceiași octeți ai documentului; un proiect cu imagine și relief, deschis într-un browser gol |
 | 15.C↑c | Versiunile: lista, data, acțiunea, „Deschide ca proiect nou”. | e2e: o versiune veche deschisă alături, proiectul de acum neatins |
 | 15.C↑d | Proiectul legat de un fișier, în Chrome și Edge: Ctrl+S scrie înapoi în fișierul din care a fost deschis (răspunsul 2a: „mai târziu”, după c). | — |
@@ -199,4 +201,32 @@ probele de până acum (`proiect.spec.ts`, cu cheile `['proiect', rev]`), neatin
 
 **Mărimea:** pornirea 112,1 → 112,4 kB (cu ușa și cu Atelierul 117,9 → 118,2 / 125), totalul 967,5 → 967,8 / 1 200.
 **Otrăvurile:** `test/otravuri/15.Ca1.py`, 32 / 32 din prima (20 pe hârtie, 12 în browser).
+
+## Implementarea (15.C↑a-2, 29.11.2026)
+
+- **Lista** e un catalog într-o bază a ei (`cncvs2-proiecte-lista`, `src/app/proiecteBaza.ts`): o înregistrare pe
+  proiect (id-ul, numele, când a fost făcut, când a fost salvat ultima oară). Se reface din cheile versiunilor: un
+  proiect cu versiuni, dar fără înregistrare, primește „Proiect N” și se scrie în listă, ca numele să nu se schimbe de
+  la o deschidere la alta. Proiectul deschis în filă stă în listă și înaintea primei lui salvări. Regulile pure (numele,
+  „(2)”, „Proiect N”, id-ul nou, ordinea) sunt în `src/app/proiecteLista.ts`.
+- **Fereastra** (`src/app/Proiectele.tsx`, la cerere, cu mesajele ei, `mesaje/proiecte.json`): din meniul contului
+  („Proiectele…”, înaintea frezelor), din paletă (`vedere.proiecte`, de oriunde) și cu Ctrl+O. Cartonașul fiecărui
+  proiect: numele, „deschis aici”, când a fost schimbat sau făcut; „Deschide” (pe cel deschis aici, „Înapoi la el”, care
+  doar închide fereastra), „În filă nouă”, „Redenumește”. Alături, „Proiect nou”, cu numele propus.
+- **Schimbarea proiectului** așteaptă ultima salvare pornită, apoi pune proiectul în adresă (`#proiect=<id>`), îl ține
+  minte în filă și în browser și reîncarcă. Adresa urmează proiectul: o filă deschisă cu ancoră nu se întoarce pe cel
+  vechi.
+- **Ordinea:** întâi proiectul atins cel mai de curând (salvat, altfel abia făcut). Aplicația îi spune listei fiecare
+  salvare (`noteazaSalvarea`, adusă la cerere după prima salvare, o singură tranzacție).
+- **Manualul:** capitolul „Proiectele”, în ambele limbi; Ctrl+O în tabelul scurtăturilor.
+
+**Împărțită față de tabelul de la început:** titlul filei, „Duplică”, coșul și refuzul schimbării cu o lucrare pornită
+pe mașină au trecut în 15.C↑a-3; miniatura, în 15.C↑a-4. Până la a-3, o schimbare de proiect cu o lucrare pornită e
+oprită doar de întrebarea browserului la reîncărcare (ADR 0132), ca orice reîncărcare.
+
+**Abaterea de la §4:** un nume deja folosit primește „(2)” fără deosebire de majuscule și diacritice („raft” și „Raft”
+s-ar confunda în listă), iar copia unei copii nu adună paranteze („Raft (2)” dă „Raft (3)”).
+
+**Mărimea:** pornirea 112,4 → 112,6 kB (acțiunea, tasta, legăturile din `App`; cu ușa și cu Atelierul 118,2 → 118,4 /
+125), totalul 967,8 → 971,8 / 1 200. **Otrăvurile:** `test/otravuri/15.Ca2.py`, 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru.
 
