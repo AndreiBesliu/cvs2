@@ -17683,3 +17683,13 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **Proba:** `relief.forma.strat.test.ts` (16, cu cupola tăiată judecată de oracolul 3D), `relief.straturi.actiune.test.ts`,
   `relief.forma.spec.ts` (harta din browser = harta din Node). **Otrăvurile:** `19.1b.py`, 18 / 18. **Mărimea:** pornirea +0,
   totalul +4,4 kB (972,4 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑c, rețeta stratului din formă în document (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑c”. **Started:** 29.11, 15:58, pe `wip/19.1-relief2`. **Completed:** în lucru.
+
+- Numărul schemei: v37 deocamdată, dat de sesiunea principală (v33 și v34 ale frezelor, v35 „3D din modele”, v36 frezele).
+  Migrarea, oracolul pe versiuni și corpusul de aur vin după ce v33–v36 sunt în `main`.
+- Gata local: rețeta pe strat (schema, ușa), refacerea din rețetă în desen, editarea din ✎, câmpurile profilului comune,
+  judecata rețetei în oracolul documentului (35 de frontiere, ușa = oracolul), probele, e2e, otrăvurile `19.1c.py` 18 / 18.
+  Mărimea până acum: pornirea +0, cu ușa +0,2 kB (117,8 / 125), totalul +2,2 kB (974,6 / 1 200).

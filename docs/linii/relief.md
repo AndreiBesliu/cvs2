@@ -387,4 +387,11 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     ca să apară cu mai multe; ținta e citită din arborii pieselor, fără lume (ieftină la fiecare randare).
   - **O probă a „țintei din afara selecției” folosește o instanță care există:** cu una inexistentă, refuzul vine din altă
     parte, iar otrava care scoate verificarea scapă (B13).
+- **29.11: 19.1↑c în lucru** (la „pornește 19.1↑c”): rețeta stratului din formă în document. **Numărul schemei: v37
+  deocamdată** (sesiunea principală: v33, v34 și v36 ale frezelor, v35 „3D din modele”; cine e gata primul ia numărul mai mic).
+  Gata local, pe `da87f436` (neîmpins cât #91 își așteaptă unirea): schema rețetei, refacerea în desen, editarea din ✎,
+  oracolul. Rămân, cu `main` adus după v33–v36: migrarea (ciocnirea unei `reteta` pe versiunea dinainte), rândul în
+  `CAMPURI_NOI_O` (cu un prefix nou, pe strat), probele pe versiunea nouă, corpusul de aur.
+  - **Rețeta e chiar ce intră în worker:** o rețetă scrisă separat de calculul facerii ar putea da altă hartă la refacere.
+  - **Refacerea nu pune nimic în locul unei hărți dacă rețeta dă alta** (nici n-o păstrează în browser).
 
