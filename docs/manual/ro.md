@@ -1093,8 +1093,13 @@ cel de sus): **Scalează înălțimea** (de câte ori, față de planul zero), *
 „tată”), **Limita** (cel mult o înălțime, cel puțin alta, sau amândouă) și **Plan înclinat**, adunat la strat sau **În locul
 valorilor stratului**. Planul se dă prin **Unghi și direcție** (cât urcă, încotro, de la X spre Y, și înălțimea la centrul
 reliefului) sau prin **Trei puncte de pe foaie** (X, Y și înălțimea fiecăruia): planul trece exact prin ele, iar trei puncte pe o
-dreaptă nu fac un plan. Celulele goale ale stratului rămân goale. E un pas de anulare; un strat cu rețetă își pierde rețeta,
-spus înainte.
+dreaptă nu fac un plan. Celulele goale ale stratului rămân goale. **Netezirea** e gaussiană: **Raza** e cât ajunge (pe o celulă
+cel puțin), **De câte ori** o repetă (de la 1 la 20), iar volumul stratului rămâne același. **Golul stratului** fie **Se umple
+(ca 0)**, deci marginea unei forme se înmoaie în jur, fie **Rămâne gol**; implicit se umple pe un strat care adună sau scade.
+**Îngroșarea sau subțierea** mută suprafața stratului cu **Distanța**, ca o sferă rostogolită pe ea: un platou urcă sau coboară
+exact cu ea, o calotă de rază R devine una de rază R plus sau minus distanța, iar conturul stratului crește la îngroșare și scade
+la subțiere. Pe un relief foarte mare, o rază prea mare se refuză, cu raza cea mai mare care încape. E un pas de anulare; un
+strat cu rețetă își pierde rețeta, spus înainte.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

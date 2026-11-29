@@ -1,20 +1,26 @@
 /**
- * „Operațiile pe strat” în secțiunea Relieful (ADR 0325 §4, răspunsul 2a, felia 19.1↑f): pe un strat al reliefului ales
- * (implicit cel de sus), scalarea înălțimii, negativul, limita sau planul înclinat (adunat sau în locul valorilor, prin unghi și
- * direcție, cu înălțimea la centrul reliefului, ori prin trei puncte de pe foaie). Câmpurile se citesc la „Aplică” (cu virgula
- * sau punctul zecimal), cu greșeala spusă înaintea calculului. Un strat cu rețetă devine copt, spus înainte. Calculul e adus la
+ * „Operațiile pe strat” în secțiunea Relieful (ADR 0325 §4, răspunsul 2a, feliile 19.1↑f și 19.1↑g): pe un strat al reliefului
+ * ales (implicit cel de sus), scalarea înălțimii, negativul, limita, planul înclinat (adunat sau în locul valorilor, prin unghi și
+ * direcție, cu înălțimea la centrul reliefului, ori prin trei puncte de pe foaie), netezirea (raza, de câte ori, golul umplut sau
+ * nu: implicit umplut pe un strat care adună sau scade, altfel gol) și îngroșarea sau subțierea cu o sferă. Câmpurile se citesc
+ * la „Aplică” (cu virgula sau punctul zecimal), cu greșeala spusă înaintea calculului. Un strat cu rețetă devine copt, spus înainte. Calculul e adus la
  * primul clic (`reliefOperatii.ts`, workerul reliefului), iar forma nouă trece prin registru (un pas de anulare).
  */
 import { useState, type ReactNode } from 'react';
 import { t, type CheieSimpla } from '../i18n/t.ts';
-import type { Document, FormaRelief } from '../model/document.ts';
+import type { Document, FormaRelief, ModRelief } from '../model/document.ts';
 import type { OperatieAleasa, PunctPlan } from '../relief/operatii.ts';
+import { ORI_MAXIM } from '../relief/vecinatate.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
 
-const FELURI = ['scara', 'negativ', 'limita', 'plan'] as const;
+const FELURI = ['scara', 'negativ', 'limita', 'plan', 'netezire', 'offset'] as const;
 type Fel = (typeof FELURI)[number];
 type Prin = 'unghi' | 'puncte';
+type Gol = 'umple' | 'ramane';
+type Sens = 'ingroasa' | 'subtiaza';
+/** Golul netezirii, cât omul n-a ales: pe un strat care adună sau scade, golul e totuna cu 0, deci se umple. */
+const golImplicit = (mod: ModRelief | undefined): Gol => (mod === 'aduna' || mod === 'scade' ? 'umple' : 'ramane');
 const AXE = ['x', 'y', 'z'] as const;
 
 /** Câmpurile scrise de om, ținute cât stă modulul încărcat. */
@@ -23,8 +29,15 @@ type Campuri = {
   readonly prin: Prin; readonly unghi: string; readonly directie: string; readonly z0: string; readonly inlocuieste: boolean;
   /** P1…P3, câte x, y, z. */
   readonly puncte: readonly string[];
+  /** Netezirea; `gol` null: după modul stratului (`golImplicit`). */
+  readonly raza: string; readonly ori: string; readonly gol: Gol | null;
+  /** Îngroșarea sau subțierea. */
+  readonly sens: Sens; readonly distanta: string;
 };
-let tinute: Campuri = { fel: 'scara', k: '2', sus: '', jos: '', prin: 'unghi', unghi: '5', directie: '0', z0: '0', inlocuieste: false, puncte: Array<string>(9).fill('') };
+let tinute: Campuri = {
+  fel: 'scara', k: '2', sus: '', jos: '', prin: 'unghi', unghi: '5', directie: '0', z0: '0', inlocuieste: false, puncte: Array<string>(9).fill(''),
+  raza: '1', ori: '1', gol: null, sens: 'ingroasa', distanta: '1',
+};
 
 type Stare = 'lucru' | 'ok' | 'acelasi' | 'plan' | 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'schimbat' | 'camp';
 
@@ -41,11 +54,15 @@ type Props = {
   readonly onAplica: (f: FormaRelief) => RezultatActiune;
 };
 
-/** Operația aleasă, din câmpuri, sau câmpul greșit. */
-function alegere(c: Campuri): OperatieAleasa | { readonly camp: string; readonly motiv: CheieSimpla } {
+/** Operația aleasă, din câmpuri (golul netezirii după `mod`, modul stratului, cât omul n-a ales), sau câmpul greșit. */
+function alegere(c: Campuri, mod: ModRelief | undefined): OperatieAleasa | { readonly camp: string; readonly motiv: CheieSimpla } {
   const numar = (s: string, eticheta: CheieSimpla, semn = true): number | { readonly camp: string; readonly motiv: CheieSimpla } => {
     const x = citesteNumar(s, semn);
     return x === null ? { camp: t(eticheta), motiv: 'prop.relief.forma.camp' } : x;
+  };
+  const pozitiv = (s: string, eticheta: CheieSimpla): number | { readonly camp: string; readonly motiv: CheieSimpla } => {
+    const x = numar(s, eticheta, false);
+    return typeof x !== 'number' || x > 0 ? x : { camp: t(eticheta), motiv: 'prop.relief.forma.pozitiv' };
   };
   switch (c.fel) {
     case 'scara': {
@@ -54,6 +71,18 @@ function alegere(c: Campuri): OperatieAleasa | { readonly camp: string; readonly
       return k > 0 ? { fel: 'scara', k } : { camp: t('prop.relief.op.k'), motiv: 'prop.relief.forma.pozitiv' };
     }
     case 'negativ': return { fel: 'negativ' };
+    case 'netezire': {
+      const raza = pozitiv(c.raza, 'prop.relief.op.raza');
+      if (typeof raza !== 'number') return raza;
+      const ori = citesteNumar(c.ori);
+      if (ori === null || !Number.isInteger(ori) || ori < 1 || ori > ORI_MAXIM) return { camp: t('prop.relief.op.ori'), motiv: 'prop.relief.op.ori.motiv' };
+      return { fel: 'netezire', raza, ori, umple: (c.gol ?? golImplicit(mod)) === 'umple' };
+    }
+    case 'offset': {
+      const d = pozitiv(c.distanta, 'prop.relief.op.distanta');
+      if (typeof d !== 'number') return d;
+      return { fel: 'offset', r: c.sens === 'ingroasa' ? d : -d };
+    }
     case 'limita': {
       let sus: number | undefined, jos: number | undefined;
       if (c.sus.trim() !== '') { const x = numar(c.sus, 'prop.relief.op.sus'); if (typeof x !== 'number') return x; sus = x; }
@@ -101,8 +130,8 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
   const titluP = titlu ? { title: titlu } : {};
   const aplica = (): void => {
     if (!strat) return;
-    const o = alegere(c);
-    if ('camp' in o) { setStare({ cheie, stare: 'camp', text: t(o.motiv, { camp: o.camp }) }); return; }
+    const o = alegere(c, strat.mod);
+    if ('camp' in o) { setStare({ cheie, stare: 'camp', text: t(o.motiv, { camp: o.camp, max: ORI_MAXIM }) }); return; }
     const vechi = formaAcum();
     setStare({ cheie, stare: 'lucru' });
     import('./reliefOperatii.ts').then((m) => m.operatiePeRelief(doc, idFoaie, instanta, nod, strat.id, o)).then((r) => {
@@ -113,10 +142,10 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
       setStare(a.ok ? { cheie, stare: 'ok', text: t('prop.relief.op.ok', { nume }) } : { cheie, stare: 'refuz', text: t(a.motiv) });
     }, () => { setStare({ cheie, stare: 'eroare' }); });
   };
-  const camp = (cheieCamp: 'k' | 'sus' | 'jos' | 'unghi' | 'directie' | 'z0'): ReactNode => (
+  const camp = (cheieCamp: 'k' | 'sus' | 'jos' | 'unghi' | 'directie' | 'z0' | 'raza' | 'ori' | 'distanta'): ReactNode => (
     <label key={cheieCamp}>
       {t(`prop.relief.op.${cheieCamp}`)}
-      <input type="text" inputMode="decimal" autoComplete="off" data-camp={`relief-op-${cheieCamp}`} value={c[cheieCamp]} disabled={dezactivat}
+      <input type="text" inputMode={cheieCamp === 'ori' ? 'numeric' : 'decimal'} autoComplete="off" data-camp={`relief-op-${cheieCamp}`} value={c[cheieCamp]} disabled={dezactivat}
         {...titluP} onChange={(e) => { schimba({ [cheieCamp]: e.target.value }); }} />
     </label>
   );
@@ -164,6 +193,34 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
               onChange={(e) => { schimba({ inlocuieste: e.target.checked }); }} />
             {t('prop.relief.op.inlocuieste')}
           </label>
+        </>
+      )}
+      {c.fel === 'netezire' && (
+        <>
+          {camp('raza')}{camp('ori')}
+          <label>
+            {t('prop.relief.op.golul')}
+            <select data-camp="relief-op-gol" value={c.gol ?? golImplicit(strat?.mod)} disabled={dezactivat} {...titluP}
+              onChange={(e) => { if (e.target.value === 'umple' || e.target.value === 'ramane') schimba({ gol: e.target.value }); }}>
+              <option value="umple">{t('prop.relief.op.golul.umple')}</option>
+              <option value="ramane">{t('prop.relief.op.golul.ramane')}</option>
+            </select>
+          </label>
+          <p className="prop-nota-piesa" data-testid="relief-op-nota">{t('prop.relief.op.netezire.nota')}</p>
+        </>
+      )}
+      {c.fel === 'offset' && (
+        <>
+          <label>
+            {t('prop.relief.op.sens')}
+            <select data-camp="relief-op-sens" value={c.sens} disabled={dezactivat} {...titluP}
+              onChange={(e) => { if (e.target.value === 'ingroasa' || e.target.value === 'subtiaza') schimba({ sens: e.target.value }); }}>
+              <option value="ingroasa">{t('prop.relief.op.sens.ingroasa')}</option>
+              <option value="subtiaza">{t('prop.relief.op.sens.subtiaza')}</option>
+            </select>
+          </label>
+          {camp('distanta')}
+          <p className="prop-nota-piesa" data-testid="relief-op-nota">{t('prop.relief.op.offset.nota')}</p>
         </>
       )}
       {strat?.reteta && <p className="prop-nota-piesa" data-testid="relief-op-copt">{t('prop.relief.zero.copt', { nume })}</p>}

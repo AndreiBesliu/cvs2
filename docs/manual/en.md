@@ -1126,8 +1126,13 @@ top one by default): **Scale the height** (by a factor, from the zero plane), **
 shape from the “male” one), **Limit** (at most one height, at least another, or both) and **Tilted plane**, added to the layer or
 **Instead of the layer’s values**. The plane is given by **Angle and direction** (how much it rises, which way, from X towards Y,
 and the height at the relief’s centre) or by **Three points on the sheet** (X, Y and the height of each): the plane passes
-exactly through them, and three points on a line do not make a plane. The layer’s empty cells stay empty. It is one undo step;
-a layer with a recipe loses it, said beforehand.
+exactly through them, and three points on a line do not make a plane. The layer’s empty cells stay empty. **Smoothing** is
+Gaussian: the **Radius** is how far it reaches (at least one cell), **Passes** repeats it (from 1 to 20), and the layer keeps its
+volume. **The layer’s empty cells** either **Fill in (as 0)**, so a shape’s edge softens around it, or **Stay empty**; by default
+they fill in on a layer that adds or subtracts. **Thicken or thin** moves the layer’s surface by the **Distance**, like a ball
+rolled over it: a plateau rises or drops by exactly that much, a cap of radius R becomes one of radius R plus or minus the
+distance, and the layer’s outline grows when thickening and shrinks when thinning. On a very large relief, a radius that is too
+large is refused, with the largest one that fits. It is one undo step; a layer with a recipe loses it, said beforehand.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

@@ -1,7 +1,8 @@
 /**
  * Operațiile simple pe un strat al reliefului (ADR 0325 §4, felia 19.1↑f), pure: scalarea înălțimii (× k față de planul zero),
  * negativul (z → −z: forma „mamă” din cea „tată”), limita (z cel mult L, cel puțin L′) și planul înclinat, adunat la strat sau
- * în locul valorilor lui. Golul stratului rămâne gol: o operație schimbă doar celulele care au o valoare.
+ * în locul valorilor lui. Golul stratului rămâne gol: o operație schimbă doar celulele care au o valoare. Netezirea și offsetul
+ * (felia 19.1↑g) lucrează pe vecinătatea fiecărei celule și pot umple sau goli celule: sunt în `vecinatate.ts`.
  *
  * Planul e z = a·x + b·y + c. Dat de om pe foaie (prin trei puncte, sau prin unghi și direcție, cu înălțimea la centrul
  * reliefului), e dus în grila reliefului cu matricea lui (`planPeGrila`): acolo x și y sunt centrul celulei, în mm ai reliefului,
@@ -10,6 +11,7 @@
  */
 import type { Matrice } from '../geom/matrice.ts';
 import { sinCosGrade, tanGrade } from './forme.ts';
+import { motivNetezire, motivOffset, netezeste, offsetStrat } from './vecinatate.ts';
 
 export { sinCosGrade };
 
@@ -22,10 +24,18 @@ export type OperatieStrat =
   | { readonly fel: 'scara'; readonly k: number }
   | { readonly fel: 'negativ' }
   | { readonly fel: 'limita'; readonly sus?: number; readonly jos?: number }
-  | { readonly fel: 'plan'; readonly a: number; readonly b: number; readonly c: number; readonly inlocuieste: boolean };
+  | { readonly fel: 'plan'; readonly a: number; readonly b: number; readonly c: number; readonly inlocuieste: boolean }
+  | Vecinatate;
 
-/** De ce nu se poate face operația, sau null. */
-export function motivOperatie(o: OperatieStrat): string | null {
+/** Netezirea (raza în mm, de câte ori, golul umplut sau nu) și offsetul (r > 0 îngroașă, r < 0 subțiază), felia 19.1↑g. */
+export type Vecinatate =
+  | { readonly fel: 'netezire'; readonly raza: number; readonly ori: number; readonly umple: boolean }
+  | { readonly fel: 'offset'; readonly r: number };
+
+type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
+
+/** De ce nu se poate face operația, sau null; cu grila `g`, și ce ține de ea (raza netezirii față de celulă, calculul). */
+export function motivOperatie(o: OperatieStrat, g?: Grila): string | null {
   const finit = (v: number): boolean => Number.isFinite(v);
   switch (o.fel) {
     case 'scara': return finit(o.k) && o.k > 0 ? null : 'scara înălțimii trebuie să fie un număr pozitiv';
@@ -35,11 +45,15 @@ export function motivOperatie(o: OperatieStrat): string | null {
       if ((o.sus !== undefined && !finit(o.sus)) || (o.jos !== undefined && !finit(o.jos))) return 'marginile limitei trebuie să fie numere';
       return o.sus !== undefined && o.jos !== undefined && o.jos > o.sus ? 'limita de jos e mai sus decât cea de sus' : null;
     case 'plan': return finit(o.a) && finit(o.b) && finit(o.c) ? null : 'planul trebuie să aibă coeficienți numere';
+    case 'netezire': return motivNetezire(o.raza, o.ori, g);
+    case 'offset': return motivOffset(o.r, g);
   }
 }
 
 /** Stratul după operație, pe grila `g` (golul rămâne gol); operația, judecată întâi cu `motivOperatie`. */
-export function operatiePeStrat(valori: ArrayLike<number>, g: { readonly nx: number; readonly ny: number; readonly celula: number }, o: OperatieStrat): Float32Array {
+export function operatiePeStrat(valori: ArrayLike<number>, g: Grila, o: OperatieStrat): Float32Array {
+  if (o.fel === 'netezire') return netezeste(valori, g, o.raza, o.ori, o.umple);
+  if (o.fel === 'offset') return offsetStrat(valori, g, o.r);
   const n = g.nx * g.ny, out = new Float32Array(n);
   for (let j = 0; j < g.ny; j++) {
     for (let i = 0; i < g.nx; i++) {
@@ -96,14 +110,15 @@ export type OperatieAleasa =
   | { readonly fel: 'negativ' }
   | { readonly fel: 'limita'; readonly sus?: number; readonly jos?: number }
   | { readonly fel: 'plan-unghi'; readonly unghi: number; readonly directie: number; readonly z0: number; readonly inlocuieste: boolean }
-  | { readonly fel: 'plan-puncte'; readonly puncte: readonly [PunctPlan, PunctPlan, PunctPlan]; readonly inlocuieste: boolean };
+  | { readonly fel: 'plan-puncte'; readonly puncte: readonly [PunctPlan, PunctPlan, PunctPlan]; readonly inlocuieste: boolean }
+  | Vecinatate;
 
 /**
  * Operația pentru worker, din alegerea omului, pe relieful cu grila `g` și matricea `m` (din grilă pe foaie): planul dus în grilă,
  * cu centrul reliefului (pe foaie) ca punct al înălțimii z₀. Null: planul nu se poate face (trei puncte pe o dreaptă, un unghi
  * în afara lui [0°, 90°)).
  */
-export function operatieDinAlegere(o: OperatieAleasa, m: Matrice, g: { readonly nx: number; readonly ny: number; readonly celula: number }): OperatieStrat | null {
+export function operatieDinAlegere(o: OperatieAleasa, m: Matrice, g: Grila): OperatieStrat | null {
   if (o.fel !== 'plan-unghi' && o.fel !== 'plan-puncte') return o;
   const u = (g.nx * g.celula) / 2, v = (g.ny * g.celula) / 2, centru = { x: m.a * u + m.c * v + m.e, y: m.b * u + m.d * v + m.f };
   const p = o.fel === 'plan-unghi' ? planDinUnghi(o.unghi, o.directie, centru, o.z0) : planPrinPuncte(o.puncte[0], o.puncte[1], o.puncte[2]);

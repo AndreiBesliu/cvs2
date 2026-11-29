@@ -356,7 +356,7 @@ async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise
 async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<ReliefDinImagine | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
   if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
-  const motiv = motivOperatie(c.operatie);
+  const motiv = motivOperatie(c.operatie, g);
   if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };
   const h = hartaDinText(c.strat.harta);
   if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
