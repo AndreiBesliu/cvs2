@@ -827,6 +827,25 @@ function v31v32(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v32 → v33 (ADR 0306 §5, „Documentul (v33)”): decalarea marginii profilate, schimbă doar numărul. Un v32 cu `decalare` pe o
+ * operație (un câmp necunoscut atunci, oricare ar fi felul ei) nu e un v32 valid: migrarea îl refuză, ca să nu-l facă v33 pe
+ * tăcute (schema curentă l-ar primi și l-ar tăia).
+ */
+function v32v33(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (ob(o) && Object.hasOwn(o, 'decalare')) {
+        return { ok: false, motiv: `operația v32 ${String(o['id'])} din piesa ${String(p['id'])} are deja \`decalare\`, pe care v33 îl aduce: nu e un document v32 valid` };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 33 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -874,5 +893,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   29: v29v30,
   30: v30v31,
   31: v31v32,
+  32: v32v33,
 };
 

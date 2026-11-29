@@ -67,6 +67,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   // Valorile de lucru ale unei freze scrise de mână (felia 28.8↑p).
   turatie: ['freza'], avans: ['freza'], plonjare: ['freza'],
   adancime: ['adancime'], pas: ['adancime'],
+  // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): lângă adâncime, unde e și nota marginii.
+  decalare: ['adancime'],
   sens: ['sens'],
   rampa: ['rampa'], 'rampa-lungime': ['rampa'],
   intrari: ['intrari'], 'intrari-raza': ['intrari'],
@@ -103,6 +105,8 @@ export type VerdictRand = {
   readonly retragere: boolean; readonly vcarve: boolean; readonly fund: boolean; readonly varf: boolean; readonly vPeLinie: boolean; readonly rotunda: boolean;
   readonly rest: boolean; readonly strategie: boolean; readonly incrustatie: boolean; readonly dreapta: boolean; readonly frezaDop: boolean;
   readonly banda: boolean; readonly puntiDop: boolean;
+  /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în marginile ei. */
+  readonly decalare: boolean;
 };
 
 /**
@@ -111,7 +115,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',

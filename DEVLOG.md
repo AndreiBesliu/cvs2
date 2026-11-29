@@ -17596,6 +17596,20 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
 - **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
 
+## 2026-11-29 — ADR 0306 propus: restul etapei 16 (canelurile, teșirea, Raised Round, roundover-ul cu decalare) (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului transmis de sesiunea principală pe 29.11, 13:55 („ok, ridica plafonul la 1200 kB si porneste
+cele patru si poti incepe 4.Proiectele”): „restul etapei 16 din PLAN.md §5.3: canelurile (cu încrucișări împletite), teșirea
+(bevel carving) și Raised Round (adâncitura cu profil), plus „roundover cu offset față de interior””, întâi ADR-ul propus cu
+schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din `main`. **Completed:** 29.11.
+
+- **ADR 0306 propus:** rampele pe adâncimea canelurii (liniar sau lin, la un capăt, la amândouă, „fus”), încrucișările
+  alternate deasupra / dedesubt (banda de dedesubt oprită la marginea celei de deasupra, cu joc), teșirea și Raised Round ca
+  traseu din vectori pe suprafața exactă din distanța la margine, decalarea drumului marginii profilate; feliile 16.B↑a–f.
+- **Schița:** <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>, cu desenele și formularul celor șase întrebări
+  (răspunsurile, doar de owner; verificat refuzul unui vizitator obișnuit).
+- **Fără cod de produs:** codul pornește după răspunsurile owner-ului.
+
 ## 2026-11-29 — Sesiunea principală în cloud: plafonul total 1 200 kB; patru lucruri pornite (Model: Claude Fable 5.2)
 
 **Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”
@@ -17646,6 +17660,22 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
 - **Otrăvurile:** `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, L08, A04 scăpau; prinse după probele întărite).
 - **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
 - **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
+
+## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
+
+**Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).
+**Started:** 29.11, 14:10, pe `wip/16.B-etapa16`. **Completed:** 29.11.
+
+- **Lucrarea:** pe o margine profilată, `decalare` (mm, cu semn) mută drumul frezei: centrul la r(0) + decalare de desen;
+  spre piesă, umărul plat la adâncime; spre deșeu, rotunjirea mai mică. Refuzurile: spre piesă de la r(0); spre deșeu de la
+  retragerea muchiei la adâncime, r(d) − r(0) (găsită de proba e2e: limita R − r(0) ar fi primit o decalare care taie doar
+  deșeul); pe linie, cu altă freză, pe alt fel de operație.
+- **Fereastra exportului:** câmpul „Decalarea (mm)” în grupul adâncimii, nota umărului, refuzul la fel cu al lucrării (proba
+  pe o grilă de valori și adâncimi); proba a găsit semnul necitit (`citesteNumar` fără `semn`), reparat.
+- **Documentul v33** (dat de sesiunea principală): ușa, migrarea v32 → v33, oracolul (D01–D06, RE0–RE8), probele care țin
+  versiunea curentă pe v33, corpusul de aur.
+- **Probele și otrăvurile:** unitare (lucrarea pe hârtie, fereastra, documentul), e2e (umărul tăiat, judecat de oracolul
+  simulării), otrăvurile 24 / 24. Manualul, în ambele limbi.
 
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 
