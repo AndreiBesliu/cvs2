@@ -312,6 +312,54 @@ hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiun
 - **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3: adâncimea pe hârtie stă și în workerul CAM, și în fereastră,
   cu desenul și cartonașele grupului), pornirea neschimbată (112,1 / 125).
 
+## Implementarea (16.B↑c)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c” al owner-ului (§2, cu precizarea din 29.11). Mișcă mașina: întâi
+probele pe hârtie și un **oracol independent**, scris de o sesiune nouă doar din acest ADR, fără `src/` (acordul owner-ului:
+un agent, ~35 min). Cât îl scria, precizarea și-a completat trei goluri (w la D, bucata de deasupra, refuzul „prea aproape”),
+trimise și lui. Documentul: `incrucisari` ia **v⟨N⟩** (numărul dat de sesiunea principală), lucrat la urmă.
+
+- **Încrucișările** (`src/cam/incrucisari.ts`, pur): punctele comune ale căilor operației, exact (linie × linie, linie × arc,
+  arc × arc, și o cale cu ea însăși), fără vârful comun a două segmente vecine; o încrucișare găsită pe două segmente (la un
+  vârf) e una singură. Refuzurile, cu locul: o atingere fără tăiere (punctele căii celeilalte, la ±0,0001 mm, de aceeași parte)
+  și o bucată comună („se ating fără să se taie”); un unghi sub 10° (din tangentele segmentelor; exact 10° trece, cu toleranța
+  de 1e-9° a oracolului); un punct cu mai mult de două treceri; o trecere la sub 0,01 mm de capătul căii ei (pe cale, nu în
+  plan: oracolul măsoară în plan, până la capetele căilor; diferă doar când o cale se întoarce lângă propriul capăt).
+- **Alternarea și inversările:** ca în precizare; inversările vin în lume prin matricea instanței (`src/model/lume.ts`), cu
+  punctul scris de om păstrat pentru avertisment. Două inversări pe aceeași încrucișare o întorc de două ori.
+- **Intervalul oprit:** pe calea de dedesubt, componenta lui {s : distanța la bucata de deasupra < R}, R = w/2 + joc + R_d (w
+  și R_d la D, `latimeLaFata`: plata, V-ul cu vârful, bila, toroidala, profilul), bucata de deasupra fiind arcul de R / sin 10°
+  de fiecare parte a trecerii de deasupra; distanța e 1-Lipschitz în s, deci se înaintează cu −g(s) și se înjumătățește la
+  margine. Intervalele se unesc (pe o cale închisă, și peste primul vârf); o trecere de deasupra pe un interval lărgit cu rampa
+  se refuză („prea aproape”, sau „bucla prea mică” când e aceeași încrucișare).
+- **Drumul** (`traseuIncrucisari`): d(s) = min(capetele de la §1, 0 pe intervale și rampa înapoi pe `lungimeRampa`, liniar
+  sau lin), cu nodurile la marginile intervalelor și ale rampelor, la mijlocul dintre două intervale, la schimbarea dintre o
+  rampă §1 și una a încrucișării și la nivelurile trecerilor; trecerea k merge la max(−d, −a_k), pe bucăți, doar unde
+  d > a_{k−1}, fiecare pornind în aer, pe fundul trecerii dinainte. Pe o cale închisă, pozițiile se desfășoară de la capătul
+  primului interval. Cu freza în V sau profilată, arcele devin coarde (sub 0,001 mm), ca la §1, și planul se face pe ele.
+- **Lucrarea** (`src/cam/job.ts`): un plan pe fiecare operație a fiecărei instanțe, pe căile tăiate, în ordinea operației,
+  înaintea oricărui traseu; refuzurile: altă latură decât pe linie, rampa intrării, despărțirea foii. O cale fără trecere de
+  dedesubt se taie ca până acum, octet cu octet; pe calea inversată de Direcție, intervalele se oglindesc (s → P − s).
+- **Fereastra exportului:** grupul „Încrucișările” pe un profil pe linie (căi deschise sau închise), după capete pe căile
+  deschise, înaintea rampei pe cele închise: bifa, „Jocul (mm)” (0–50, implicit 0,5), „Lungimea rampei (mm)” (implicit 10),
+  forma rampei, desenul de sus cu cotele lor. Refuzul pe rând (`motivIncrucisariRand`) e cel al lucrării care se judecă fără
+  desen; încrucișările pe desen le judecă lucrarea la Exportă. Exportă scrie câmpul îmbinat cu documentul (inversările și un
+  câmp necunoscut rămân), iar nebifat, câmpul pleacă.
+- **Probele:**
+  - `test/unit/incrucisari.test.ts`, scrisă întâi: lățimile pe hârtie, planul la 90° și la 45°, alternarea (3 × 3 linii, cerc și
+    linie, „opt”), inversările (și în coordonatele piesei, cu instanța mutată), programul la 90°, simularea (inelul neatins,
+    adâncimea pe hârtie), trecerile pe bucăți, poarta, octet cu octet fără câmp, minimul cu §1, cercul dedesubt, refuzurile, V-ul.
+  - Oracolul independent: `test/oracles/incrucisari.ts`, cazurile pe hârtie în `incrucisari.cazuri.ts` (K1–K13), proba lui pe
+    programe scrise de mână în `incrucisari.oracol.test.ts`; puntea `incrucisari.lucrare.oracol.test.ts` face din fiecare caz un
+    document și judecă programul exportat (inelul, adâncimea pe liniile căilor, freza sub hârtie, pasul, refuzurile): 31 / 31,
+    după două reparații găsite așa (o recursie fără capăt pe o buclă mai scurtă decât fereastra, exact 10° refuzat).
+  - `test/unit/export.incrucisari.test.ts` și `test/e2e/export.incrucisari.spec.ts` (simularea programului descărcat în
+    inelul de deasupra, proiectul, citirea înapoi, refuzul jocului, bucla închisă).
+  - Otrăvurile: `test/otravuri/16.B-c.py`, ⟨n⟩.
+- **Neschimbate:** nimic pe server; fără câmp, sau pe o cale doar deasupra, programul de azi, octet cu octet. Inversarea pe
+  pânză vine în 16.B↑c-2.
+- **Mărimea:** ⟨…⟩.
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;
