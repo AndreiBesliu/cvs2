@@ -1316,6 +1316,11 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
   jos; **Enter** (sau **Păstrează**) o face cotă aliniată, **Esc** o șterge. Cu **Toate foile pe pânză**, Măsoară se lipește și
   de punctele celorlalte foi, în așezarea lor de pe pânză; o măsură cu un capăt pe altă foaie nu se păstrează („Între foi: doar
   măsura”): foile sunt plăci separate, iar locul lor pe rând se schimbă cu ordinea din listă.
+  **Unghiurile**, tot din Măsoară: ține cursorul pe un colț al unei forme (două laturi drepte care se întâlnesc) și îi vezi
+  unghiul, fără niciun clic („Colțul: 90°”); **Enter** îl păstrează ca o cotă a unghiului. Pentru unghiul dintre două laturi
+  oarecare, dă clic pe una, apoi pe cealaltă: lângă distanța dintre cele două puncte, măsura spune „Între laturi: …”, de
+  partea în care ai dat clic (30° sau 150°, după caz), iar **Păstrează unghiul** îl face cotă. Dacă laturile sunt paralele,
+  măsura spune distanța dintre ele. Un clic chiar într-un vârf măsoară punctul, nu latura.
 
 **Lungimea** (în meniul de clic dreapta): clic dreapta chiar pe conturul unei forme, apoi **Cotează lungimea laturii** (latura
 de sub cursor: o linie, un arc sau o curbă, măsurată pe ea) sau **Cotează lungimea conturului** (tot conturul, deschis sau
@@ -2901,7 +2906,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Shift` / `Ctrl` / `Alt`, cât desenezi | pătrat, cerc, pași de 15° / fără proporție (cercul devine elipsă) / din centru (linia, din mijloc) |
 | `Delete`, `Backspace` (cu unealta Noduri și un nod ales) | scoate nodul ales |
 | `Delete`, săgețile, `Esc` (cu unealta Cote și o cotă aleasă) | șterge cota / îi mută linia / o lasă |
-| `Enter` (cu unealta Cote, pe Măsoară) | păstrează măsura ca o cotă aliniată |
+| `Enter` (cu unealta Cote, pe Măsoară) | păstrează măsura ca o cotă aliniată; cu cursorul pe un colț, unghiul lui |
 | `Enter` (cu unealta Pen) | termină calea începută |
 | `Ctrl+Z`, `Ctrl+Y` (cu unealta Pen și o cale începută) | anulează / reface ultimul pas al căii |
 | `Ctrl+Shift+Z` (imediat după o cale terminată cu Pen) | redeschide calea, cu pașii ei |

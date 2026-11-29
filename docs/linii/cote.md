@@ -62,6 +62,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     aplicației (6 %) în sus; sub el se micșorează. În `Cote.tsx`, `stil` e stilul pânzei și `stilHartie` cel în mm.
   - **10.4↑i, gata** (`wip/10.4-cote-i`): ochiul cotelor stă pe rândul foii, pentru orice foaie cu cote.
   - **10.4↑j, gata** (`wip/10.4-cote-j`): previzualizarea vie la scalare și rotire, cu cotele; comutatorul în Setări › Pânza.
+  - **10.4↑k, gata** (`wip/10.4-cote-k`): unghiurile în Măsoară (colțul de sub cursor, unghiul dintre două laturi).
   - **Urmează:** 10.4↑k (unghiurile în Măsoară: colțul sub maus, două laturi), 10.4↑l (pragul de zoom, reglat din
     `/admin`, prin callable-ul `preferinte`). Rigla (mărimea foii la capăt) e felia 6.W↑, ADR 0060, gata pe `wip/6.W-rigla`.
 

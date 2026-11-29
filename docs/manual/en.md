@@ -1365,6 +1365,11 @@ have their own colour on the canvas. Pick the type in the bar:
   Measure also snaps to the points of the other sheets, as they sit on the canvas; a measurement with an end on another sheet is
   not kept (“Between sheets: measurement only”): sheets are separate boards, and their place in the row changes with the list
   order.
+  **Angles**, also from Measure: hold the pointer on a corner of a shape (two straight sides that meet) and you see its angle,
+  with no click (“Corner: 90°”); **Enter** keeps it as an angle dimension. For the angle between any two sides, click one,
+  then the other: next to the distance between the two points, the measurement says “Between the sides: …”, on the side
+  where you clicked (30° or 150°, as the case may be), and **Keep the angle** makes it a dimension. If the sides are
+  parallel, the measurement gives the distance between them. A click right on a vertex measures the point, not the side.
 
 **Length** (in the right-click menu): right-click right on a shape’s outline, then **Dimension the side’s length** (the side under
 the cursor: a line, an arc or a curve, measured along it) or **Dimension the contour’s length** (the whole outline, open or closed,
@@ -3012,7 +3017,7 @@ it, and the app’s interface stays the same.
 | `Shift` / `Ctrl` / `Alt`, while drawing | square, circle, 15° steps / no proportion (the circle becomes an ellipse) / from the centre (the line, from the middle) |
 | `Delete`, `Backspace` (with the Nodes tool and a node chosen) | removes the chosen node |
 | `Delete`, the arrow keys, `Esc` (with the Dimensions tool and a dimension selected) | delete the dimension / move its line / let it go |
-| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension |
+| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension; with the pointer on a corner, its angle |
 | `Enter` (with the Pen tool) | finishes the path you started |
 | `Ctrl+Z`, `Ctrl+Y` (with the Pen tool and a path started) | undoes / redoes the last step of the path |
 | `Ctrl+Shift+Z` (right after a path finished with the Pen) | reopens the path, with its steps |

@@ -17988,3 +17988,32 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Găsit în probă, nu în aplicație:** un clic sub o formă aleasă cade pe bara plutitoare a selecției (pe butonul de ștergere);
   proba alege dreptunghiul de pe latura din stânga.
 - **Otrăvurile:** `10.4j.py`, 17 / 17: unitare 9 / 9 (una abia după proba întărită), în browser 8 / 8.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, unghiurile în Măsoară (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. **Started:** 29.11, 19:33, pe
+`wip/10.4-cote-k`, după 10.4↑j. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** partea pură pe hârtie (colțul de 90°, 60°, 135°; între două laturi, 30° sau 150° după partea apăsată;
+  paralelele; clicul chiar în încrucișare), roșie până la modul; apoi proba din browser.
+- **Codul:** `src/model/masuraUnghi.ts`; în `Cote.tsx`, colțul de sub cursor (cip, arc mic, Enter), latura ținută la clic,
+  unghiul dintre laturi în cipul măsurii și în bara de jos, „Păstrează unghiul”.
+- **Ales:** fără mod nou și fără setare nouă; două puncte măsoară ca înainte.
+- **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
+- **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, cipul măsurii rămâne în zona liberă (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii n (46292869471), roșu la o singură probă din 1 119: `cote.masura.unghi.spec.ts:137`, clicul pe
+„Păstrează unghiul” oprit de panoul din dreapta. **Started:** 29.11, 20:58. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Cauza:** cipul măsurii, lungit de 10.4↑k, se întinde spre dreapta de la punct; pânza trece pe sub panouri, deci capătul
+  lui ajungea sub panoul din dreapta. Măsurat local: cipul 561–1099 px, panoul de la 1020; cu fontul lat, butonul întreg
+  sub panou. Nu ținea de 3.Az: era al feliei, iar ea nu avusese completul ei.
+- **Proba întâi:** cipul în zona liberă și butonul apăsat, cu fontul lat; măsura lângă colțul din dreapta-jos; cipul colțului.
+- **Reparația:** `useInZona` (`src/app/inZona.ts`), cu partea pură pe hârtie. A doua probă a arătat că un cip mutat pe
+  amândouă axele vine peste cursor și ia clicul următor: atunci sare deasupra punctului.
+- **Otrăvurile reparației:** 10 / 10 (unitare 6, în browser 4); felia are 39 / 39.
+- **Lecția:** o felie cu un element plutitor nou pe pânză se probează și cu fontul lat, lângă panouri; o felie pusă într-o
+  unire fără completul ei își arată căderile abia acolo.
+
