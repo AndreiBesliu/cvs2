@@ -66,6 +66,9 @@ test('rândul: o teșire are rând cu plata, V-ul, bila, toroidala și profilul;
     void _fund;
     assert.equal(operatieCuRand(faraFund as Operatie), true);
   }
+  // O formă pe care rândul n-o poartă (a unui client mai nou): fără rând, ca Exportă să n-o scrie plată.
+  const necunoscuta = { ...(tes() as object), scula: { numar: 3, nume: 'x', diametru: 6, forma: { tip: 'conica', unghi: 30 } } } as unknown as Operatie;
+  assert.equal(operatieCuRand(necunoscuta), false, 'o formă necunoscută nu are rând');
   const cuRest = { ...(tes() as object), fundPlat: { ...FUND, rest: [{ scula: { numar: 4, nume: 'm', diametru: 2 }, pasLateral: 0.8 }] } } as unknown as Operatie;
   assert.equal(operatieCuRand(cuRest), false, 'frezele de rest ale fundului nu se poartă pe rândul teșirii');
 });

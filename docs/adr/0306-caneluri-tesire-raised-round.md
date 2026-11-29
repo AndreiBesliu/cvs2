@@ -480,6 +480,32 @@ lucrarea și nici documentul (v36, provizoriu).
 - **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Fereastra exportului n-are încă rândul teșirii
   (`operatieCuRand`): vine într-o felie a ei, cu fundul plat editabil acolo.
 
+## Implementarea (16.B↑d-4)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-3: rândul teșirii în fereastra exportului. Nu schimbă lucrarea, documentul (v36,
+provizoriu) sau serverul; fără nicio schimbare în fereastră, Exportă scrie aceeași operație, octet cu octet.
+
+- **Rândul** (`operatieCuRand`, `src/model/formaFrezei.ts`): o teșire are rând cu orice freză pe care rândul o poartă (plata,
+  V-ul, bila, toroidala, profilul), cu fundul plat al unei freze drepte și fără frezele de rest (pe operație sau pe fund; lucrarea
+  le refuză la teșire, iar rândul nu le poartă, deci Exportă le-ar scoate pe tăcute). O formă pe care rândul n-o poartă lasă
+  operația fără rând, neatinsă de Exportă.
+- **Fișa**: cartonașul „teșire” în „Tăietura” (pe un rând trecut pe teșire, pasul lateral 10 % din freză și peretele scris,
+  implicit V-ul de 90°), apoi grupurile „Peretele” (felul: în V, rotunjit, scobit; linia frântă doar cât o are documentul;
+  unghiul inclus sau raza; pasul lateral, `data-camp="pas-lateral-tesire"`) și „Fundul plat” (freza dreaptă, fără frezele de
+  rest). Desenul ambelor grupuri e secțiunea (`DesenPerete`, din `pereteDesen` în `src/ui/exportDeseneCalcul.ts`, comparat în
+  `export.desene.test.ts` cu `adancimeSectiune` și `latimeSectiune` ale lucrării), cu cota câmpului activ. Bila, toroidala și
+  profilul (cât adâncimea e cel mult înălțimea lui) sunt voie pe teșire și în fișă.
+- **Ce scrie Exportă** (`tesireScrisa`, `src/app/valoriOperatii.ts`): peretele (îmbinat: un câmp necunoscut din `tesire`
+  rămâne), pasul lateral și fundul plat ale rândului (bifa scoasă: câmpul pleacă), cu latura interior și fără câmpurile altor
+  feluri; cheile rămân la locul lor din document. Trecută pe alt fel, `tesire` pleacă (și pasul lateral, afară de buzunar).
+- **Greșelile**: verdictul nou `perete` (unghiul sau raza de necitit, pasul lateral peste raza frezei) se spune în grupul
+  peretelui și oprește Exportă, cu motivul printre cele de sub butoane.
+- **Probele:** `test/unit/export.tesire.test.ts` (scrisă întâi: rândul, peretele scris, dus-întors, Exportă fără schimbare la
+  octet, peretele și fundul scrise, trecerea pe alt fel, programul care trece de lucrare), `export.desene.test.ts` (desenul față de
+  lucrare), `export.grupuri.test.ts` (grupurile teșirii), `test/e2e/export.tesire.spec.ts` (cartonașul, grupul, rotunjit cu raza 3,
+  refuzul razei 0, programul exportat pe oracolul simulării, fereastra redeschisă), privirea ferestrei (`export.privire.spec.ts`,
+  cu teșirea rotunjită și fundul plat, la 1280, 1024 și 390 px, în ambele limbi).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;
