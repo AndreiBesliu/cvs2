@@ -18136,3 +18136,18 @@ dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-rand
 - **Publicarea:** `fce097da` pe test din 22:00 (proba de fum, bună); lotul acesta pleacă acum, cu serverul întâi.
 - **Mărimea:** pornirea 112,9 kB (cu ușa și cu Atelierul 118,7 / 125), totalul 992,6 / 1 200, `/admin` 139,6 / 200.
 
+## 2026-11-29 — Sesiunea principală: 3.Ba, limita de timp a patru probe lungi din browser (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii lui 3.Cp (46300584747), roșu la o probă din 1 137 („Un CI roșu […] e incidentul numărul
+unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
+
+- **Ce a căzut:** `degrosare.spec.ts`, la limita de 30 s a testului (41 s), fără legătură cu felia atelierului. Urma
+  probei căzute nu s-a putut descărca (gazda artefactelor e oprită de rețeaua mediului), deci cauza s-a căutat în
+  timpii celorlalte complete și local.
+- **Cauza:** proba e lungă și se lungește pe toți pașii sub încărcare: 5,6 s singură, 16–20 s cu șase lucrători, 4,8–41 s
+  în șase complete (28,2 s în completul verde al stivei dinainte). Niciun pas agățat (urma locală).
+- **Dovada:** cu șaisprezece lucrători pe patru nuclee, pe limita veche, ea și `finisare.spec.ts` cad la 30 s; cu limita
+  lor de 90 s, trec (până la 32 s).
+- **Reparația:** limita proprie, cu motivul lângă ea, la cele două și, la 60 s, la două probe măsurate aproape de limită
+  (`vedere3d.spec.ts:100`, proba în engleză a galeriilor din `trenulet.spec.ts`). Doar probe.
+
