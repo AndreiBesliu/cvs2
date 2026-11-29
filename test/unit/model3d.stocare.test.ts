@@ -29,3 +29,11 @@ test('ce se șterge: rețelele nefolosite și vechi; cele folosite sau puse de c
   assert.deepEqual(modeleDeSters(pastrate, new Set([A, B, C]), pana), []);
   assert.deepEqual(modeleDeSters(pastrate, new Set(), acum + 1), [A, B, C]);
 });
+
+test('ușa modelelor: un .stl (orice majuscule) sau tipul MIME al unui STL; altfel nu, iar ușa vectorilor nu-l ia', async () => {
+  const { esteModel, formatImport } = await import('../../src/io/formatImport.ts');
+  for (const n of ['piesa.stl', 'PIESA.STL', 'a.b.Stl']) assert.ok(esteModel(n, ''), n);
+  for (const tip of ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x.stl-ascii', 'application/vnd.ms-pki.stl']) assert.ok(esteModel('fara-extensie', tip), tip);
+  for (const n of ['piesa.stl.svg', 'stl', 'piesa.obj', 'piesa.svg']) assert.ok(!esteModel(n, ''), n);
+  assert.equal(formatImport('piesa.stl', 'model/stl'), null);
+});
