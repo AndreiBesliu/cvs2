@@ -18,6 +18,10 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 
 ## Starea
 
+### Restul etapei 16 (29.11, ADR 0306 propus)
+
+La cuvântul owner-ului transmis de sesiunea principală pe 29.11 („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”), linia ia restul etapei 16: canelurile cu capete în rampă și încrucișări împletite, teșirea cu profil, Raised Round și roundover-ul cu decalare. **ADR 0306 propus** (`docs/adr/0306-caneluri-tesire-raised-round.md`), pe `wip/16.B-etapa16`, din `main`; feliile 16.B↑a–f. Schița, cu desenele și formularul celor șase întrebări (răspunsurile se salvează în pagină, în `raspunsuri/owner`, doar de owner; un vizitator obișnuit e refuzat, verificat): <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>. **Codul pornește doar după răspunsuri** (feliile mișcă mașina, iar teșirea și Raised Round ating linia reliefului). Un câmp nou cere întâi numărul (v33) de la sesiunea principală.
+
 ### Unde am rămas (28.11, după-amiaza; pentru o sesiune nouă)
 
 **Linia n-are felie pornită.** Pe 28.11, la cuvântul owner-ului („Porneste sesiunile, pune-le sa continue cu ce aveau la

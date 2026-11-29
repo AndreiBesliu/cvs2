@@ -17573,3 +17573,17 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   poate porni și ce e blocat; întâi plafonul total (mai sunt 32,5 kB). Nimic pornit: la cuvântul owner-ului.
 - **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
 - **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
+
+## 2026-11-29 — ADR 0306 propus: restul etapei 16 (canelurile, teșirea, Raised Round, roundover-ul cu decalare) (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului transmis de sesiunea principală pe 29.11, 13:55 („ok, ridica plafonul la 1200 kB si porneste
+cele patru si poti incepe 4.Proiectele”): „restul etapei 16 din PLAN.md §5.3: canelurile (cu încrucișări împletite), teșirea
+(bevel carving) și Raised Round (adâncitura cu profil), plus „roundover cu offset față de interior””, întâi ADR-ul propus cu
+schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din `main`. **Completed:** 29.11.
+
+- **ADR 0306 propus:** rampele pe adâncimea canelurii (liniar sau lin, la un capăt, la amândouă, „fus”), încrucișările
+  alternate deasupra / dedesubt (banda de dedesubt oprită la marginea celei de deasupra, cu joc), teșirea și Raised Round ca
+  traseu din vectori pe suprafața exactă din distanța la margine, decalarea drumului marginii profilate; feliile 16.B↑a–f.
+- **Schița:** <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>, cu desenele și formularul celor șase întrebări
+  (răspunsurile, doar de owner; verificat refuzul unui vizitator obișnuit).
+- **Fără cod de produs:** codul pornește după răspunsurile owner-ului.
