@@ -345,6 +345,8 @@ const MOSTRE: readonly (readonly [string, Def, Record<string, number>, { slab?: 
   ['etajul brăduțului LEGO', { tip: 'bradLego' }, { stift: 4, locas: 4 }],
   ['steaua de vârf', { tip: 'bradLego', piesa: 'stea' }, { bara: 1 }],
   ['forma din cvs2', { tip: 'dinCvs2', contururi: [[[0, 0], [20, 0], [20, 12], [0, 12]]] }, {}],
+  ['forma din cvs2 cu știfturi', { tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], stifturi: 'da' }, { stift: 8 }],
+  ['forma din cvs2 cu știfturi, ca în foaie', { tip: 'dinCvs2', contururi: [[[3, 0], [35, 0], [35, 16], [3, 16]]], stifturi: 'da', grila: 'foaie' }, { stift: 6 }],
 ];
 const numara = (l: readonly Prindere[]): Record<string, number> => { const n: Record<string, number> = {}; for (const c of l) n[c.fel] = (n[c.fel] ?? 0) + 1; return n; };
 
