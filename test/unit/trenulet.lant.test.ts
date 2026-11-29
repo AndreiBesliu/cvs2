@@ -141,12 +141,12 @@ test('prinderile, pe hârtie: găurile fiecărei zale, bolțul primei (y 0), cle
     // în cadrul lanțului (bolțul primei zale la y 0, z 5,6); rotunjite la 0,001 (corpurile sunt mișcate cu ~1e-4)
     // (tablourile motorului vin din alt context: copiate întâi)
     const loc = (fel: string) => Array.from(p.prinderi).filter((c) => c.fel === fel).map((c) => [c.p[0] + b[0]!, c.p[1] + b[1]!, c.p[2] + b[2]!].map((v) => Math.round(v * 1000) / 1000 + 0));
-    const ys = (fel: string) => [...new Set(loc(fel).map((q) => q[1]))].sort((u, v) => v - u);
+    const ys = (fel: string) => [...new Set(loc(fel).map((q) => q[1]!))].sort((u, v) => v - u);
     assert.deepEqual(ys('bara'), [0], `jocul ${joc}: bolțul liber e al primei zale`);
     assert.deepEqual(loc('bara').map((q) => q[2]), [5.6, 5.6]);
     assert.deepEqual(ys('clema'), [Math.round((-(n - 1) * pas - 12) * 1000) / 1000], `jocul ${joc}: clema liberă e a ultimei zale`);
     assert.deepEqual(ys('gauraStift'), Array.from({ length: n }, (_, i) => Math.round((-6.8 - i * pas) * 1000) / 1000), `jocul ${joc}: găurile fiecărei zale`);
-    assert.deepEqual([...new Set(loc('gauraStift').map((q) => Math.abs(q[0])))], [8], 'găurile, la x ±8');
+    assert.deepEqual([...new Set(loc('gauraStift').map((q) => Math.abs(q[0]!)))], [8], 'găurile, la x ±8');
   }
 });
 
