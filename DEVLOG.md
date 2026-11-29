@@ -17603,3 +17603,17 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
   amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
 - **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
   mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
+
+## 2026-11-29 — Sesiunea principală în cloud: ADR 0324 unit; v33 dat frezelor; registrul (Model: Claude Fable 5.2)
+
+**Prompt:** rapoartele liniilor (relieful, frezele), venite ca mesaje între sesiuni; ordinul în vigoare, „unește ce se
+poate”.
+
+**Started:** 14:20.
+**Completed:** 14:40.
+
+- **Relieful:** `9460679c` (18.1↑h-9, ADR 0324, doar documente), unit în `1ee546d0`; rapidul verde pe commit-ul liniei;
+  ciocnirea, doar în DEVLOG. Răspunsul owner-ului („1a, 2a, 3a, pornește refuzul devreme”), verificat în transcriere.
+- **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
+  Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
+- **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
