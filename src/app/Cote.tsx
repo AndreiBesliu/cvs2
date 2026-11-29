@@ -48,7 +48,8 @@ import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { alegeCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
 import './cote.css';
-import { distantaPeEcran, formatCote, optiuniLipireCote, PRAG_ZOOM_COTE, setariCote, stilCote, stilPeEcran, useSetariCote, type SetariCote } from './setariCote.ts';
+import { usePragZoomCote } from './pragZoomCote.ts';
+import { distantaPeEcran, formatCote, optiuniLipireCote, setariCote, stilCote, stilPeEcran, useSetariCote, type SetariCote } from './setariCote.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 
@@ -340,7 +341,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Stilul hârtiei (în mm: exportul, „Fă desen din cotă”) și cel al pânzei (felia 10.4↑h): cifra, capetele și golurile au pe
   // ecran mărimea aleasă în pixeli, la orice zoom de la pragul aplicației în sus.
   const stilHartie = useMemo(() => stilCote(setari), [setari]);
-  const stil = useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, PRAG_ZOOM_COTE), [stilHartie, setari.cifre.ecran, vedere.scara]);
+  // Pragul de zoom: cel hotărât de owner din /admin, venit din cont și ținut în browser (felia 10.4↑l); altfel implicitul.
+  const pragZoom = usePragZoomCote();
+  const stil = useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, pragZoom), [stilHartie, setari.cifre.ecran, vedere.scara, pragZoom]);
   // Distanțele puse de aplicație (linia din Setări, eticheta unei lungimi) urmează cifrele de pe ecran, în aceeași proporție.
   const distanta = distantaPeEcran(setari.linii.distanta, stilHartie, stil);
   const format = useMemo(() => formatCote(setari, virgula), [setari, virgula]);

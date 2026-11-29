@@ -1,12 +1,15 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore/lite';
 import type { Conexiune } from '../../cloud/conexiune.ts';
-import { t } from '../../i18n/t.ts';
+import { limba as limbaDeAcum, t } from '../../i18n/t.ts';
 import { motivDin, ziScurta, type Masura } from '../erori/date.ts';
 import { istoricSetari, type PasSetari, type Schimbare } from './istoric.ts';
 
 /** Câte rânduri de audit se citesc pentru o setare (ordinea se face aici: egalitatea pe `tinta` merge pe indexul simplu). */
 const PLAFON_ISTORIC = 100;
+
+/** Un număr cu zecimale, cu separatorul limbii de acum. */
+const numarLimba = (x: number): string => (limbaDeAcum() === 'ro' ? String(x).replace('.', ',') : String(x));
 
 function textSchimbare(s: Schimbare): string {
   switch (s.fel) {
@@ -16,6 +19,8 @@ function textSchimbare(s: Schimbare): string {
     case 'evenimente':
     case 'sume':
     case 'pasi': return t(`admin.set.ist.${s.fel}`, { inainte: s.inainte, dupa: s.dupa });
+    // Procente cu o zecimală: virgula în română (ca în restul aplicației), punctul în engleză.
+    case 'prag': return t('admin.set.ist.prag', { inainte: numarLimba(s.inainte), dupa: numarLimba(s.dupa) });
     case 'colectare':
     case 'clicuri': return t(`admin.set.ist.${s.fel}.${s.dupa ? 'pornit' : 'oprit'}`);
     case 'adaugat':

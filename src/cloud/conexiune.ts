@@ -3,7 +3,9 @@ import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase
 import { httpsCallable } from 'firebase/functions';
 import type { CerereConturi, RaspunsPlan, RaspunsSetari } from '../../shared/conturiPlan.ts';
 import type { CererePersonal, RaspunsInvitatie, RaspunsPersonal } from '../../shared/personal.ts';
+import type { CerereSetariAplicatie } from '../../shared/preferinte.ts';
 import type { CerereRaspunsuriRapide, RaspunsRapid, RaspunsRaspunsuriRapide } from '../../shared/raspunsuriRapide.ts';
+import type { RaspunsSetariAplicatie, SetariAplicatie } from '../../shared/setariAplicatie.ts';
 import type { CerereSugestie, RaspunsSugestie } from '../../shared/sugestii.ts';
 import type { CerereTichet, RaspunsProiectTichet, RaspunsTichet } from '../../shared/tichete.ts';
 import type {
@@ -104,6 +106,14 @@ export async function salveazaRaspunsurileRapide(c: Conexiune, lista: readonly R
  */
 export async function salveazaSetarileUtilizarii(c: Conexiune, setari: SetariUtilizare, versiune: number): Promise<RaspunsSetariUtilizare> {
   return (await httpsCallable<CerereSetariUtilizare, RaspunsSetariUtilizare>(c.functii, 'utilizare')({ actiune: 'setari', setari, versiune })).data;
+}
+
+/**
+ * Setările aplicației (felia 10.4↑l: pragul de zoom al cotelor), doar owner-ul, din fila Setări: pe versiunea văzută (0 =
+ * niciun document încă), prin callable-ul `preferinte`; refuzurile vin cu motivul.
+ */
+export async function salveazaSetarileAplicatiei(c: Conexiune, setari: SetariAplicatie, versiune: number): Promise<RaspunsSetariAplicatie> {
+  return (await httpsCallable<CerereSetariAplicatie, RaspunsSetariAplicatie>(c.functii, 'preferinte')({ actiune: 'aplicatie', setari, versiune })).data;
 }
 
 /** Cronologia unui cont (ADR 0262 §6, felia A.11c): o pagină, prin callable-ul `utilizare`; cere „Utilizare: sesiuni”. */
