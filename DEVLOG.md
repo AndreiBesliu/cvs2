@@ -17694,6 +17694,23 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
 - **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
 - **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
 
+## 2026-11-29 — Felia 3.Cp: întinzătorul șenilei, placa de întindere (ADR 0287) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 14:17. **Completed:** 29.11, 14:53 (orele, după ceasul containerului).
+
+- **De ce 3.Cp:** întinzătorul, rămas „felia următoare” în ADR 0286 și în planul ADR 0280. ADR 0287, propus, cu trei alegeri și
+  recomandările aplicate (placa de întindere, strângerea ca un câmp, „Cu plăcile” la „Fă șenila”, implicit Fără).
+- **Măsurat întâi:** pe toată plaja editorului (60 137 de montaje), șenila stă întinsă cu 0–7,05 mm mai departe de grilă.
+- **Motorul:** `montajSenila` (scos din API, neschimbat), `intindereCote`, `placaIntindere` (grinda groasă cu găurile de știft la
+  x 0 și 8 și gaura axului la 16 + s, fără lamaj), `senilaIntindere` (API).
+- **Atelierul:** „Piesa: Placa de întindere”, cu strângerea; celălalt pinion și distanța refac placa; textul montajului;
+  „Întinderea: Fără / Cu plăcile” la „Fă șenila”.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.intindere.test.ts` (6 teste pe plasa reală), mostrele prinderilor și ale
+  „Modelului”, `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cp.py`, 30 / 30, din prima rulare.
+- **Mărimea:** Easy 3Draw 18.53.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Co (regula liniei).
+
 ## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
 
 **Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).

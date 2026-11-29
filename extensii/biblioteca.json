@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.53.0",
+          "data": "2026-11-29",
+          "ro": "Întinzătorul șenilei: „Piesa: Placa de întindere” e o grindă scurtă care ține axul celui de-al doilea pinion acolo unde șenila stă întinsă, între găurile grilei (cu strângerea la alegere); „Fă șenila” „Cu plăcile” pune și două plăci.",
+          "en": "The track tensioner: “Piece: The tensioner plate” is a short beam that holds the second sprocket’s axle where the track is taut, between the grid holes (with an optional tightening); “Make the track” “With the plates” adds two plates."
+        },
+        {
           "versiune": "18.52.0",
           "data": "2026-11-29",
           "ro": "Lanțul șenilei dintr-o bucată: „Piesa: Lanțul” tipărește zalele deja legate, cu jocul încheieturilor ales; „Fă șenila” „În lanț” pune bucățile cât încap pe pat, cât mai egale, iar ultima zală închide șenila pe bolțul primei.",
@@ -262,8 +268,8 @@
           }
         }
       ],
-      "versiune": "18.52.0",
-      "continut": "4b6f44791db469dcd35d9f0040ab54606005e002fb70d100e001f9d53433af56"
+      "versiune": "18.53.0",
+      "continut": "9fed3b014424cde541e4620a89293689fea7a858167236b1425c0261f4ea4786"
     }
   ]
 }
