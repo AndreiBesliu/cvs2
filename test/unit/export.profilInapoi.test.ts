@@ -185,9 +185,10 @@ test('paza: silueta ținută din interfață e a modelului, pe toate profilurile
   }
   assert.equal(n, CATALOG_FREZE.filter((c) => ['rotunjire', 'ogee', 'ogee-roman', 'panou'].includes(c.fel)).length);
   assert.ok(n >= 30, `profiluri în catalog: ${n}`);
-  // Puncte care se adună la rotunjire (r la mai puțin de un pas) și un h care ar scădea după ea.
+  // Puncte care se adună la rotunjire (r la mai puțin de un pas) și un h care scade (ținut la cel de dinainte).
   const stranse: Array<[number, number]>[] = [
     [[0, 0], [1.00001, 0.2], [1.00004, 0.3], [2, 0.29999], [3, 1]],
+    [[0, 0], [1, 0.5], [2, 0.3], [3, 1]],
     [[0, 0], [0.00003, 0.00002], [2.5, 1.23456789], [2.50004, 1.2345], [4, 2]],
     [[0, 0], [5.99996, 0.5], [6, 0.7]],
   ];
