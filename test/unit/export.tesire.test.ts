@@ -12,7 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { campuriPereteGresite, sectiuneDinRand, type Rand, type ValoriOperatie } from '../../src/ui/exportRand.ts';
+import { campuriPerete, campuriPereteGresite, sectiuneDinRand, type Rand, type ValoriOperatie } from '../../src/ui/exportRand.ts';
 import { operatieDinDialog } from '../../src/app/valoriOperatii.ts';
 import { operatieCuRand } from '../../src/model/formaFrezei.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -89,6 +89,16 @@ test('peretele scris: V-ul în (0°, 180°), sfertul de cerc cu raza pozitivă, 
   // Câmpul celuilalt fel nu se judecă: o rază greșită nu oprește un V.
   assert.deepEqual(campuriPereteGresite(r({ razaPerete: 'x' })), []);
   assert.deepEqual(campuriPereteGresite(r({ perete: 'convex', unghiPerete: 'x' })), []);
+});
+
+test('peretele din document pe rând (`campuriPerete`) și înapoi: V, rotunjit, scobit, linia frântă', () => {
+  const secs = [{ fel: 'v', unghi: 60 }, { fel: 'rotund', raza: 2.5, spre: 'convex' }, { fel: 'rotund', raza: 4, spre: 'concav' },
+    { fel: 'puncte', puncte: [[0, 0], [2, 1]] }] as const;
+  assert.deepEqual(campuriPerete(secs[2], String), { perete: 'concav', razaPerete: '4' });
+  for (const s of secs) {
+    const r = { perete: 'v' as const, unghiPerete: '90', razaPerete: '3', ...campuriPerete(s, String) };
+    assert.deepEqual(sectiuneDinRand(r), s, JSON.stringify(s));
+  }
 });
 
 test('Exportă fără schimbare: aceeași operație, octet cu octet (și fără valori din dialog)', () => {
