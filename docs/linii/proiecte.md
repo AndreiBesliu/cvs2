@@ -54,7 +54,7 @@ principală, pe ramura ei, între uniri.
   de 30 de zile, refuzul schimbării cu o lucrare pornită pe mașină) și a-4 (miniatura).
 - 29.11: **15.C↑a-2 gata** (`6c93f1c2`, `b4784ef7`): lista (`proiecteLista.ts`, pură; `proiecteBaza.ts`, baza
   `cncvs2-proiecte-lista`) și fereastra „Proiectele” (`Proiectele.tsx`, la cerere, mesajele `proiecte`), din meniul
-  contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile: 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru. Pornirea +0,2 kB,
+  contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei). Pornirea +0,2 kB,
   totalul +4,0 kB. **Urmează, la rând:** 15.C↑a-3 (numele proiectului în titlul filei, „Duplică”, „Șterge…” cu coșul de
   30 de zile, refuzul schimbării cu o lucrare pornită pe mașină), 15.C↑a-4 (miniatura și foaia pe scurt), apoi b
   (fișierul `.cvs2`) și c (versiunile).
@@ -77,6 +77,8 @@ principală, pe ramura ei, între uniri.
 - **Rândul nou din meniul contului** a cerut: `meniuCont.test.ts`, `manual.test.ts` (rândul și numărul ușilor, 121),
   `cont.spec.ts`, `tichete.emulator.spec.ts`, `manual.spec.ts` (45 de capitole) și catalogul controalelor
   (`node scripts/catalog-controale.ts --scrie`).
+- **O probă „nimic nu iese din fereastră” care compară doar cutiile nu vede un text care nu se rupe:** textul iese din
+  cutia lui fără s-o lățească. Proba cere și `scrollWidth ≤ clientWidth` pe nume și pe fereastră (otrava E24 din a-2).
 - **Fiecare împingere pe ramură oprește rapidul commit-ului dinainte** (`cancel-in-progress`): hârtiile unei felii și
   felia următoare se împing împreună, o dată, când se cere rapidul pe commit-ul de unit.
 - **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.

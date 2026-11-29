@@ -240,6 +240,11 @@ for (const latime of [390, 360, 320]) {
       const c = el.getBoundingClientRect();
       const rele: string[] = [];
       if (c.left < 0 || c.right > innerWidth + 0.5) rele.push(`cutia: ${c.left}…${c.right}`);
+      // Nimic nu se derulează în lat: nici fereastra, nici numele (un text care nu se rupe iese din cutia lui fără s-o lățească).
+      if (el.scrollWidth > el.clientWidth + 1) rele.push(`cutia se derulează în lat: ${el.scrollWidth} > ${el.clientWidth}`);
+      for (const n of el.querySelectorAll<HTMLElement>('.proiect-nume')) {
+        if (n.scrollWidth > n.clientWidth + 1) rele.push(`numele iese din cutia lui: ${n.scrollWidth} > ${n.clientWidth}`);
+      }
       for (const x of el.querySelectorAll<HTMLElement>('button, input, .proiect-nume, h2, h3')) {
         const r = x.getBoundingClientRect();
         if (r.width === 0) continue;

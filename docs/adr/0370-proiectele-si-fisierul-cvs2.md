@@ -228,5 +228,5 @@ oprită doar de întrebarea browserului la reîncărcare (ADR 0132), ca orice re
 s-ar confunda în listă), iar copia unei copii nu adună paranteze („Raft (2)” dă „Raft (3)”).
 
 **Mărimea:** pornirea 112,4 → 112,6 kB (acțiunea, tasta, legăturile din `App`; cu ușa și cu Atelierul 118,2 → 118,4 /
-125), totalul 967,8 → 971,8 / 1 200. **Otrăvurile:** `test/otravuri/15.Ca2.py`, 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru.
+125), totalul 967,8 → 971,8 / 1 200. **Otrăvurile:** `test/otravuri/15.Ca2.py`, 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei).
 

@@ -17639,6 +17639,7 @@ poate”.
 următoare din ADR 0370, acceptat).
 
 **Started:** 14:25.
+**Completed:** 15:00 (unirea în `main`, după porțile din CI).
 
 - **Probele întâi:** unitare 12 (`proiecte.lista.test.ts`), în browser 8 (`proiecte.spec.ts`). La prima rulare cădeau
   șase din opt dintr-un singur motiv: proiectul filei, încă nesalvat, lipsea din listă; reparat la cauză.
@@ -17646,6 +17647,6 @@ următoare din ADR 0370, acceptat).
   `proiecte` (ca date), acțiunea `vedere.proiecte` cu Ctrl+O, rândul din meniul contului, capitolul din manual.
 - **Probele vechi aduse la zi:** rândurile meniului contului (unitar, e2e, emulatoare), ușile manualului (121),
   capitolele (45), catalogul controalelor (707 nume).
-- **Otrăvurile:** `test/otravuri/15.Ca2.py`, 26 / 26 pe hârtie, din prima; cele 24 din browser, în lucru.
+- **Otrăvurile:** `test/otravuri/15.Ca2.py`, 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei).
 - **Mărimea:** pornirea 112,4 → 112,6 kB, totalul 967,8 → 971,8 / 1 200.
 
