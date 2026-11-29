@@ -17639,3 +17639,18 @@ poate”.
 - **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
   Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
 - **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și doua unire, 16.A↑f-6 (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei frezelor („16.A↑f-6 gata de unit”), venit ca mesaj între sesiuni; ordinul în vigoare,
+„unește ce se poate”.
+
+**Started:** 15:05.
+**Completed:** 15:15.
+
+- **Verificat:** rapidul verde pe `68826b0d`, completul verde pe `fb4f497e` (același cod: diferă doar documentele lui
+  `main` și constanta plafonului), PR-ul `AndreiBesliu/cvs2#86`, fără `.lucru/`.
+- **Unirea:** `980612cc`, fără ciocniri; arborele are codul lui `68826b0d`. Registrul: rândul de stare, decizia,
+  indexul liniilor, nota sesiunii principale.
+- **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
+
