@@ -582,11 +582,15 @@ export function cuImport(
  */
 export type CopieProiect = {
   readonly nume: string; readonly numar: number; readonly diametru: number;
-  /** Forma copiei: în V (unghiul și vârful plat), bila sau toroidala (raza colțului, ADR 0303); lipsă = plată. */
+  /**
+   * Forma copiei: în V (unghiul și vârful plat), bila, toroidala (raza colțului, ADR 0303) sau profilul (punctele siluetei, ADR
+   * 0304); lipsă = plată.
+   */
   readonly forma?:
     | { readonly tip?: 'v'; readonly unghi: number; readonly varf?: number }
     | { readonly tip: 'bila' }
-    | { readonly tip: 'toroidala'; readonly raza: number };
+    | { readonly tip: 'toroidala'; readonly raza: number }
+    | { readonly tip: 'profil'; readonly puncte: ReadonlyArray<readonly [number, number]> };
   readonly regim?: { readonly turatie: number; readonly avans: number; readonly plonjare: number };
   readonly tais?: number;
   readonly pas: number | null; readonly pasLateral: number | null;
@@ -594,16 +598,21 @@ export type CopieProiect = {
 
 /**
  * Freza bibliotecii din copia proiectului („Pune-o înapoi în bibliotecă”, ADR 0300 §5): felul din formă (fără formă plată; cu
- * vârful plat, de gravare; altfel V), valorile de lucru ale copiei (fără ele, ale frezelor de pornire), pasul pe trecere al
- * rândului (necunoscut, jumătate din diametru) și pasul lateral din mm în procente din diametru, cel mult 50 % (necunoscut,
- * al frezelor de pornire).
+ * vârful plat, de gravare; altfel V; un profil, „Desenată”), valorile de lucru ale copiei (fără ele, ale frezelor de pornire),
+ * pasul pe trecere al rândului (necunoscut, jumătate din diametru) și pasul lateral din mm în procente din diametru, cel mult
+ * 50 % (necunoscut, al frezelor de pornire).
+ *
+ * Un profil (ADR 0304 §5, felia 16.A↑f-6) intră ca silueta desenată: copia ține doar punctele, nu felul și valorile profilului
+ * parametric (rotunjirea, ogee-ul, panoul), deci freza pusă înapoi e „Desenată”, cu punctele ținute ca în editor
+ * (`puncteDesenate`: rotunjite la `PAS_PUNCT`). O siluetă care nu se poate ține așa pleacă fără puncte, iar judecata o refuză.
  */
 export function frezaDinCopie(c: CopieProiect): Freza {
   const f = c.forma;
   // Bila și toroidala (ADR 0303, felia 16.A↑e-4) rămân bilă și toroidală, nu devin o plată.
-  const rotunda = f?.tip === 'bila' ? 'bila' : f?.tip === 'toroidala' ? 'toroidala' : null;
-  const forma = f && f.tip !== 'bila' && f.tip !== 'toroidala' ? f : undefined;
+  const rotunda = f?.tip === 'bila' ? 'bila' : f?.tip === 'toroidala' ? 'toroidala' : f?.tip === 'profil' ? 'desenata' : null;
+  const forma = f && f.tip !== 'bila' && f.tip !== 'toroidala' && f.tip !== 'profil' ? f : undefined;
   const fel: FelFreza = rotunda ?? (!forma ? 'plata' : forma.varf !== undefined && forma.varf > 0 ? 'gravare' : 'v');
+  const puncte = f?.tip === 'profil' ? puncteDesenate({ fel: 'desenata', diametru: c.diametru, puncte: f.puncte }) ?? [] : null;
   const regim = c.regim ?? { turatie: LUCRU.turatie, avans: LUCRU.avans, plonjare: LUCRU.plonjare };
   const pas = c.pas !== null && c.pas > 0 ? c.pas : Math.min(MARGINI_FREZA.pas, c.diametru / 2);
   const pasLateral = c.pasLateral !== null && c.pasLateral > 0 && c.diametru > 0
@@ -612,6 +621,7 @@ export function frezaDinCopie(c: CopieProiect): Freza {
     nume: c.nume, fel, diametru: c.diametru,
     ...(forma ? { unghi: forma.unghi } : {}), ...(fel === 'gravare' ? { varf: forma!.varf } : {}),
     ...(f?.tip === 'toroidala' ? { raza: f.raza } : {}),
+    ...(puncte !== null ? { puncte } : {}),
     ...(c.tais !== undefined ? { tais: c.tais } : {}),
     numar: c.numar, turatie: regim.turatie, avans: regim.avans, plonjare: regim.plonjare, pas, pasLateral,
   };

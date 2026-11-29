@@ -157,6 +157,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 29.11.2026, după-amiaza (după a optzeci și una unire din cloud)
 
+- **29.11, 15:10: 16.A↑f-6 unită în `main`** (`980612cc`, a optzeci și doua unire; arborele are codul lui `68826b0d`,
+  cu rapidul și completul liniei verzi). Publicarea pe test, cu lotul acesta (lotul 74). De la linii: ADR 0325
+  (Relieful 2) propus pe `wip/19.1-relief2` (`#91`); `decalare` (v33) doar cu freza profilată; 18.1↑h-10 la porți
+  (`352bf261`). **Proiectele:** a-1 și a-2 pe `8a913b13`, la porți (completul 46265017436); a-3 pe
+  `wip/15.C-proiecte-a3` (ramură separată: o împingere pe ramura PR-ului oprește rapidul commit-ului de unit).
 - **29.11, 14:25: ce au adus liniile după pornire** (cuvintele owner-ului, verificate în transcrierile lor):
   - **relieful:** ADR 0324 unit în `main` (`1ee546d0`, doar documente, rapidul verde pe `9460679c`); owner-ul, în
     sesiunea liniei, la 13:51: „1a, 2a, 3a, pornește refuzul devreme” (plafonul programului în două trepte, blocul de
