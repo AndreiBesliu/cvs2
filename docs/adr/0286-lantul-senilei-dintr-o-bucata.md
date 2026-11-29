@@ -36,8 +36,9 @@ Ce face greu un lanț tipărit dintr-o bucată:
    separată: se prinde pe bolțul primei zale (închide șenila) sau al altei bucăți.
    *Alternative:* jocul fix, fără câmp; clema neutră, cu pasul lungit de joc.
 3. **Bucățile:** o șenilă mai lungă decât încape pe pat se împarte în bucăți cât mai egale, fiecare cât încape pe latura mai
-   lungă a patului imprimantei alese (fără margini). Pe patul implicit (180 × 180, marginea 5), cel mult 13 zale într-o
-   bucată: 22 de zale sunt două bucăți de 11. O bucată din editor mai lungă decât patul o spune, cu numărul care încape.
+   lungă a patului imprimantei alese (fără margini), la pasul tipărit. Pe patul implicit (180 × 180, marginea 5), cu jocul
+   0,4, cel mult 14 zale într-o bucată (168 mm): 22 de zale sunt două bucăți de 11. O bucată din editor mai lungă decât
+   patul o spune, cu numărul care încape.
    *Alternativa:* lanțul întreg, cu avertismentul că nu încape pe pat.
 
 ## Ce se probează (pe plase, întâi)
@@ -49,7 +50,8 @@ Ce face greu un lanț tipărit dintr-o bucată:
 - sub tragere (bolțul lipit de spatele clemei), pasul e 12, iar zalele se îndoaie spre pinion până la 60° și înapoi 8° fără
   atingeri; lanțul întins pe pinioanele de 6, 10 și 14 nu atinge nimic;
 - ultima zală e chiar zala separată (aceeași plasă, mutată), deci se prinde ca ea;
-- împărțirea pe pat: 22 → 11 + 11, 13 → 13, 27 → 9 + 9 + 9, pe patul implicit; mai multe zale pe un pat mai mare.
+- împărțirea pe pat, cu jocul 0,4, pe patul implicit: 22 → 11 + 11, 14 → 14, 15 → 8 + 7, 27 → 14 + 13; cu jocul 0,2, 27 →
+  9 + 9 + 9; mai multe zale pe un pat mai mare.
 
 ## Nedovedit fără tipărire
 
@@ -60,3 +62,22 @@ tipar, dacă bolțul ține în clema cu golul mare (gura are 2,5 mm, bolțul 3,2
 
 Nu schimbă zala separată, pinionul și nici lista de azi a lui „Fă șenila” (implicit „Una câte una”). Nimic în aplicație,
 nimic pe server: doar pachetul extensiei (Easy 3Draw 18.52.0).
+
+## Implementarea (3.Co)
+
+Felia 3.Co, pe ramura `wip/3.Xh-biblioteca-ui`, Easy 3Draw 18.52.0:
+
+- **Motorul** (`extensii/trenulet/sursa/lego/lego.ts`): `zalaSenila(…, joc)` dă zala de lanț (fără `joc`, zala separată, la
+  octet: amprenta zalei nu se schimbă); `lantSenila` pune `zale` zale la pasul 12 − joc, ultima fiind zala separată, cu
+  prinderile găurilor, bolțul primei și clema ultimei; piesa e `{ tip: "senila", piesa: "lant", zale, joc, gauriStift }`.
+  `senilaLant(zale, joc)` spune câte încap pe pat și bucățile. Pereții canalului zalei de lanț se opresc la 0,35 mm de gol,
+  ca la zala separată în calibrarea implicită; inelul lărgit urcă până la 8,44 mm la jocul 0,4 (8,65 la 0,6), puțin peste
+  pereții canalului (8,4), între fălci, departe de discul pinionului.
+- **Atelierul**: „Piesa: Zala / Lanțul / Pinionul”, cu „Zale” și „Jocul încheieturilor (mm)” la lanț; „Zalele: Una câte una /
+  În lanț” lângă „Fă șenila” (doar al editorului, ca perechea și distanța); textul montajului spune, în lanț, câte zale încap
+  pe pat și bucățile.
+- **Probele** (`test/unit/trenulet.lant.test.ts`, scrisă întâi): corpul închis, cotele, ultima zală e zala separată, zala de
+  lanț e zala separată în afara clemei și a capătului aripilor (pe o grilă de peste 40 000 de puncte), golul în jurul
+  bolțului, vecinele tipărite fără atingere chiar mutate cu 0,25 mm (cu jocul, în jurul bolțului) în 26 de direcții,
+  tragerea la pasul 12, îndoirea, pinioanele, patul (pe plase, prin așezarea pe pat). Înapoi, zalele se opresc tot, înainte de
+  24° (la zalele separate, între 8° și 12°): aripa scurtată lasă mai mult loc. E2e: `test/e2e/trenulet.senila.spec.ts`.

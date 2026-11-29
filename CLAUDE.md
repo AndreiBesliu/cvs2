@@ -1492,8 +1492,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **3.Cn (ventilatorul în „Modelul”; ADR 0341, aleasă de linie pe 28.11, cu recomandările aplicate)** gata pe 28.11, unită în `main` pe 28.11 (`e1b2d6e6`): a cincea
   construcție gata, „Ventilator” (`constructieGata("ventilator")`: grinda de 2k + 1, știfturile în prima și în ultima gaură,
   carcasa pe ele, axul prin mijloc, bucșa și rotorul pe ax, la cotele trusei), și „Fă-l în model” în editorul ventilatorului, cu
-  toate valorile lui. Nicio piesă schimbată. Easy 3Draw 18.51.0 (următoarea, 18.52.0). **Un șablon care pune o piesă pe
+  toate valorile lui. Nicio piesă schimbată. Easy 3Draw 18.51.0. **Un șablon care pune o piesă pe
   prinderea alteia o caută după geometria plasei (`corp.ax`, prinderile), nu după originea locală.**
+  **3.Co (lanțul șenilei tipărit dintr-o bucată; ADR 0286, din intervalul pluginului, cu recomandările aplicate)** gata pe
+  29.11, pe ramura liniei atelierului, la „ok, continua cu felia urmatoare din nota liniei” al owner-ului: în editorul
+  șenilei, „Piesa: Lanțul” (2–40 de zale, jocul încheieturilor 0,2–0,6 mm, implicit 10 și 0,4): zalele tipărite legate, la
+  pasul 12 − joc, cu inelul clemei lărgit și centrat cu jocul (sub tragere, pasul rămâne 12) și aripa scurtată cu jocul;
+  ultima zală e zala separată, a cărei clemă din calibrare închide șenila pe bolțul primei; „Zalele: În lanț” la „Fă
+  șenila” pune bucățile cât încap pe latura mai lungă a patului, cât mai egale (`senilaLant`; implicit, tot una câte una).
+  Zala separată, la octet. Easy 3Draw 18.52.0 (următoarea, 18.53.0). **O piesă din corpuri repetate se probează pe fiecare
+  corp scos din plasă (după numărul de triunghiuri), cu proba că niciunul nu e gol.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în

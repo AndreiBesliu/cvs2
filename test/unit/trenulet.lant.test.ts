@@ -257,4 +257,5 @@ test('marginile: zalele, jocul, lanțul care nu încape pe pat', () => {
   // 20 de zale, jocul 0,4: 19 · 11,6 + 17,2 = 237,6 mm
   assert.deepEqual(simplu(lant({ zale: 20 }).avert), ['Lanțul are 20 de zale (237,6 mm) și nu încape pe patul de 180 × 180 mm: pe el încap cel mult 14 zale.']);
   assert.deepEqual(simplu(lant({ zale: 14 }).avert), []);
+  assert.equal(lant({ zale: 15 }).avert.length, 1, '15 zale (179,6 mm) nu încap pe latura de 170');
 });
