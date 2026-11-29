@@ -2369,6 +2369,10 @@
       "ro": "Rotițele dințate în atelier",
       "en": "Gears in the workshop"
     },
+    "6acc5ec534651498": {
+      "ro": "**Previzualizarea vie la scalare și rotire, cu cotele** (fără mașină; ADR 0330, „Implementarea (10.4↑j)”; în sesiunea principală, pe `wip/10.4-cote-j`, după 10.4↑i). Cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei. Acum formele alese se desenează cum ar ieși, iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, peste `transforma`), deci o cotă legată de formă își arată măsura de atunci; la eliberare transformarea intră în document, la Escape nu rămâne nimic. Comutatorul stă în Setări › Pânza (secțiune nouă), pornit implicit, ținut în browser. **Proba:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Otrăvurile:** `10.4j.py`. Documentul și serverul, neatinse.",
+      "en": "**Live preview while scaling and rotating, with the dimensions** (no machine; ADR 0330, “Implementation (10.4↑j)”; in the main session, on `wip/10.4-cote-j`, after 10.4↑i). While a handle of the Transform tool was dragged, only the outline of the box showed. Now the selected shapes are drawn as they would come out, and the sheet's dimensions are read from the gesture's provisional document (`documentTransformat`, over `transforma`), so a dimension linked to the shape shows its measure at that moment; on release the transformation enters the document, on Escape nothing remains. The switch is in Settings › Canvas (a new section), on by default, kept in the browser. **Proof:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Mutations:** `10.4j.py`. The document and the server, untouched."
+    },
     "6acd2ce3f75f8abf": {
       "ro": "Intrările și ieșirile",
       "en": "Lead-ins and lead-outs"
@@ -2500,6 +2504,10 @@
     "700aad31afe2eb8a": {
       "ro": "**Rigla pe marginea foii, cu linia de cotă** (ADR 0060; „vreau sa modificam rigla, trebuie sa stea pe marginea planselor”, apoi „Vreau ca rigla sa tina cat foaia de lucru, dar, daca avem piese care depasesc, sa se extinda o linie cu cota de lungime”). Rigla de sus stă deasupra foii, cea din stânga la stânga ei, lungi cât foaia, mutate odată cu ea la deplasare și zoom, și pe sub bare și panouri. Formele care ies din foaie au o linie de cotă în continuarea riglei, cu câți mm ies, pe fiecare parte. Pornirea rămâne neschimbată; manualul (Pânza, Foaia) e la zi. **Treceri:** (1) poziția și cotele, pure, cu probele lor, rigla nouă, probele e2e; (2) capturile: pe o cotă scurtă, eticheta se călca peste linie: mutată după capătul dinspre forme; (3) după prima publicare (rigla oprită pe marginea zonei libere), owner-ul: „Rigla trebuie sa urmeze foaia chiar si pe sub meniu”: rigla urmează foaia oriunde, tăiată doar la marginile pânzei.",
       "en": "**The ruler on the sheet's edge, with the dimension line** (ADR 0060; “I want to change the ruler, it has to sit on the edge of the sheets”, then “I want the ruler to be as long as the work sheet, but if we have parts that go past it, a line with the length dimension should extend”). The top ruler sits above the sheet and the left one to its left, as long as the sheet, moving with it when panning and zooming, under the bars and panels too. Shapes that go past the sheet get a dimension line continuing the ruler, with how many mm they go past, on each side. Startup stays unchanged; the manual (The canvas, The sheet) is up to date. **Passes:** (1) the position and the dimensions, pure, with their checks, the new ruler, the e2e checks; (2) the screenshots: on a short dimension the label overlapped the line: moved past the end towards the shapes; (3) after the first publish (the ruler stopped at the edge of the free area), the owner: “The ruler must follow the sheet even under the menu”: the ruler follows the sheet anywhere, cut only at the canvas edges."
+    },
+    "70ba6fa905241b91": {
+      "ro": "Previzualizarea vie la scalare și rotire, cu cotele",
+      "en": "Live preview while scaling and rotating, with the dimensions"
     },
     "70e22497b3e60882": {
       "ro": "Importul EPS și AI ≤ 8",

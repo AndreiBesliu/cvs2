@@ -904,3 +904,25 @@ buton care ascunde toate cotele dintr-o foaie”.
 - **Cifrele:** în browser, `cote.panou.spec.ts`: proba ochiului, adusă pe rândul foii, și una nouă (două cote pe foaie, foaia
   vecină, foaia fără cote). Otrăvurile: `test/otravuri/10.4i.py`, 7 / 7.
 
+## Implementarea (10.4↑j)
+
+29.11, pe `wip/10.4-cote-j`, după i. Cererea owner-ului: „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele
+setate. asta ca un toggle in settings, care este default 'on'”.
+- **Ce era:** cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei; forma și cotele legate de ea
+  se refăceau la eliberare.
+- **Documentul provizoriu al gestului** (`documentTransformat`, `src/model/transformare.ts`, pură): rezultatul lui `transforma`
+  (aceeași funcție ca la eliberare, cu aceleași refuzuri), pus în locul instanțelor și pieselor cu același id; ce nu s-a
+  schimbat rămâne același obiect. Nu trece prin istoric și nu ajunge nicăieri în afara editorului.
+- **Ce se vede:** conturul formelor alese, cum ar ieși (punctat, peste pânză; forma de dinainte rămâne dedesubt până la
+  eliberare), și **cotele foii, citite din documentul provizoriu**: o cotă legată de forma trasă își arată măsura de atunci. Se
+  socotește cel mult o dată pe cadru; un gest refuzat (o scară care trece de zero) nu arată nimic. La eliberare, transformarea
+  intră în document ca până acum; la Escape nu rămâne nimic.
+- **Comutatorul:** Setări › **Pânza** (secțiune nouă) › „Previzualizarea vie la scalare și rotire”, pornit implicit, ținut în
+  browser (`cncvs2.panza`, `src/app/setariPanza.ts`); oprit, se vede doar conturul cutiei, ca înainte (de folosit pe desene
+  foarte mari). Nu se ține în cont: callable-ul `preferinte` are doar cheia `cote` (o cheie nouă, la nevoie).
+- **Cuprinde scalarea și rotirea** (același gest al mânerelor). La **mutare**, formele se văd deja mutate, dar cotele lor se
+  refac la eliberare: rămâne de făcut, dacă owner-ul o cere (mutarea e a pânzei, nu a mânerelor).
+- **Cifrele:** unitare 5 (`transformare.previzualizare.test.ts`, `setari.panza.test.ts`), în browser 3
+  (`transformare.previzualizare.spec.ts`: forma și cota urmează mânerul, doar forma aleasă; Escape; setarea oprită, ținută).
+  Otrăvurile: `test/otravuri/10.4j.py`.
+
