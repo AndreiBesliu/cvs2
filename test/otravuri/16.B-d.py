@@ -30,9 +30,8 @@ o('S06', TS, "    return s.spre === 'convex' ? r - Math.sqrt(Math.max(0, r * r -
   "    return s.spre !== 'convex' ? r - Math.sqrt(Math.max(0, r * r - d * d)) :", 'l', 'convex și concav schimbate între ele')
 o('S07', TS, "  if (d > p[p.length - 1]![0]) return Infinity;", "  if (d > p[p.length - 1]![0]) return p[p.length - 1]![1];", 'l',
   'după capătul liniei frânte, peretele nu mai e vertical')
-o('S08', TS, "    if (d <= db) return db > da ? za + ((zb - za) * (d - da)) / (db - da) : za;",
-  "    if (d <= db) return db > da ? za + ((zb - za) * (d - da)) / (db - da) : zb;", 'l',
-  'pe o treaptă verticală, adâncimea de jos (mai adâncă) în loc de cea de sus')
+# S08 (pe o treaptă verticală a liniei frânte, adâncimea de jos) e practic echivalentă: ramura `: za` nu se atinge, fiindcă
+# segmentul dinainte întoarce deja capătul lui pentru d egal cu pasul vertical; scoasă cu codul ei.
 o('S09', TS, "    if (L >= r) return r;", "    if (L >= r) return r / 2;", 'l', 'lățimea sfertului de cerc greșită sub capătul lui')
 # ── Cota pe inel ─────────────────────────────────────────────────────────────────────────────────────────────────────
 o('Z01', TS, "  const A = (r: number): number => -Math.min(D, adancimeSectiune(sec, Math.max(0, delta - r)));",

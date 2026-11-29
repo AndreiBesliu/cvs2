@@ -169,4 +169,10 @@ test('(u) ușa documentului curent: null pe o versiune întreagă de la 1 până
   assert.ok(c);
   const r = usa(c.doc);
   assert.ok(!r.ok && /are deja `tesire`.*v36 îl aduce: nu e un document v35 valid/.test(String(r.motiv)), `RS0: ${r.ok ? 'primit' : String(r.motiv)}`);
+  // Un v35 cu o operație de felul `tesire`, fără câmpul ei: tot migrarea îl refuză, cu motivul ei (felul, nu câmpul).
+  const fel = copie(VALIDE_V36.find((x) => x.nume.startsWith('TS01 '))!.doc) as { schema: number; piese: Array<{ operatii: Array<Record<string, unknown>> }> };
+  fel.schema = 35;
+  for (const p of fel.piese) for (const o of p.operatii) if (o['tip'] === 'tesire') delete o['tesire'];
+  const rf = usa(fel);
+  assert.ok(!rf.ok && /e o teșire, pe care v36 o aduce: nu e un document v35 valid/.test(String(rf.motiv)), `felul: ${rf.ok ? 'primit' : String(rf.motiv)}`);
 });

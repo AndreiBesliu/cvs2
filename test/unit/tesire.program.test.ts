@@ -74,8 +74,7 @@ test('lucrarea refuză ce nu e al teșirii, cu motiv', () => {
   const deschisa = { tip: 'cale', inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' } }, { p: { x: 20, y: 0 }, s: { tip: 'L' } }] };
   const cuCale = doc([tesire()]) as { piese: Array<{ radacina: { copii: Array<{ forma: unknown }> } }> };
   cuCale.piese[0]!.radacina.copii[0]!.forma = deschisa;
-  const mCale = motivJob(cuCale);
-  assert.ok(/contururi închise|deschis/.test(mCale), mCale);
+  assert.match(motivJob(cuCale), /teșirea cere contururi închise, iar calea e deschisă/);
   // Un con prea scurt (V90 Ø6: 3 mm) pentru 4 mm.
   assert.match(motivJob(doc([tesire({ scula: { numar: 5, nume: 'v', diametru: 6, forma: { tip: 'v', unghi: 90 } } })])), /con/);
 });
@@ -85,4 +84,30 @@ test('fără fundul plat, aceeași teșire se taie doar cu bila (un singur T), c
   if (!r.ok) assert.fail(r.motiv);
   assert.doesNotMatch(r.program.text, /M6/);
   assert.ok(r.avertismente.some((a) => /fundul/.test(a)), r.avertismente.join(' | '));
+});
+
+test('o teșire pe două contururi e o singură regiune, tăiată o dată; fiecare trecere coboară cel mult pasul (−2, apoi −4)', () => {
+  const d = doc([tesire({ noduri: ['a', 'b'] })]) as { piese: Array<{ radacina: { copii: unknown[] } }> };
+  d.piese[0]!.radacina.copii.push({ tip: 'element', id: 'b', matrice: { ...I, e: 10, f: 30 }, forma: { tip: 'dreptunghi', latime: 24, inaltime: 6, razaColt: 0 } });
+  const r = programDinDocument(deschis(d));
+  if (!r.ok) assert.fail(r.motiv);
+  const etichete = r.program.miscari.filter((m) => m.tip === 'eticheta' && /teșire, până la/.test(m.text));
+  assert.equal(etichete.length, 1, 'o singură teșire');
+  assert.match(etichete[0]!.tip === 'eticheta' ? etichete[0]!.text : '', /\(\+1\)/);
+  // Pe prima trecere, inelele mai adânci decât pasul se taie la −2: cota −2 apare, iar sub ea nimic înaintea trecerii a doua.
+  const z: number[] = [];
+  for (const m of r.program.miscari) if (m.tip === 'taiere' && m.la.Z !== undefined) z.push(m.la.Z);
+  assert.ok(z.some((x) => Math.abs(x + 2) < 1e-9), 'cota primei treceri, −2');
+  assert.ok(z.some((x) => Math.abs(x + 4) < 1e-9), 'cota de la fund, −4');
+});
+
+test('teșirea nu e un inel al regiunii păstrate: lângă un profil pe exterior cu care are o latură comună, lucrarea o primește', () => {
+  const d = doc([
+    tesire({ noduri: ['a'] }),
+    { id: 'p2', tip: 'profil', noduri: ['c'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare', adancime: 4, pas: 2, urechi: null, rampa: null, intrari: null, colturi: null },
+  ]) as { piese: Array<{ radacina: { copii: unknown[] } }> };
+  // Dreptunghiul `c` (10, 10)–(50, 34) cu latura din stânga comună cu a teșirii `a` (10, 10)–(34, 26).
+  d.piese[0]!.radacina.copii.push({ tip: 'element', id: 'c', matrice: { ...I, e: 10, f: 10 }, forma: { tip: 'dreptunghi', latime: 40, inaltime: 24, razaColt: 0 } });
+  const r = programDinDocument(deschis(d));
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
 });

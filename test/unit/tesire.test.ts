@@ -301,3 +301,78 @@ test('refuzurile, cu motivul', () => {
   // O regiune în care nici primul inel nu încape.
   assert.match(motiv({ contururi: [conturDreptunghi(0, 0, 0.8, 0.8, 0)] }), /încape/);
 });
+
+// ── Inelele și trecerile, citite din mișcări ─────────────────────────────────────────────────────────────────────────
+
+/** Coborârile (punctul XY și cota) și, pentru fiecare tăiere în XY, cota la care se face, pe treceri (după `sfarsitTreceri`). */
+function citeste(m: readonly Miscare[], sfarsit: readonly number[]): { readonly cobori: Array<{ x: number; y: number; z: number; trecere: number }>; readonly taieri: Array<{ z: number; trecere: number }> } {
+  const cobori: Array<{ x: number; y: number; z: number; trecere: number }> = [];
+  const taieri: Array<{ z: number; trecere: number }> = [];
+  let x = 0, y = 0, z = 5, trecere = 0;
+  for (const [i, q] of m.entries()) {
+    while (trecere < sfarsit.length && i >= sfarsit[trecere]!) trecere++;
+    if (q.tip !== 'rapida' && q.tip !== 'taiere' && q.tip !== 'arc') continue;
+    const xy = q.la.X !== undefined || q.la.Y !== undefined;
+    if (q.tip === 'taiere' && !xy && q.la.Z !== undefined) cobori.push({ x, y, z: q.la.Z, trecere });
+    if (q.la.X !== undefined) x = q.la.X;
+    if (q.la.Y !== undefined) y = q.la.Y;
+    if (q.la.Z !== undefined) z = q.la.Z;
+    if ((q.tip === 'taiere' || q.tip === 'arc') && xy) taieri.push({ z, trecere });
+  }
+  return { cobori, taieri };
+}
+const distDreptunghi = (x: number, y: number): number => Math.min(x, 24 - x, y, 16 - y);
+
+test('inelele: ultimul la δ_D (bila pe 45°: D + 3√2 − 3 pe hârtie, cel mult 0,05 mm peste), la −D; pe o trecere, dinăuntru în afară; un inel făcut nu se mai taie', () => {
+  const r = traseuTesire(P());
+  if (!r.ok) assert.fail(r.motiv);
+  // δ_D se caută cu marginea de sus a cotei (niciodată sub cota adevărată), deci iese cel mult puțin peste cel de pe hârtie.
+  const dD = 4 + 3 * Math.SQRT2 - 3;
+  const { cobori, taieri } = citeste(r.miscari, r.statistici.sfarsitTreceri);
+  // Coborârile inelelor (nu ale bucăților de fund, care sunt mai departe de contur decât δ_D), la δ de contur.
+  const inele = cobori.map((c) => ({ ...c, d: distDreptunghi(c.x, c.y) })).filter((c) => c.d <= dD + 0.05);
+  const ultimul = inele.filter((c) => c.d >= dD - 1e-6);
+  assert.ok(ultimul.length > 0, `niciun inel la δ_D = ${dD.toFixed(4)}: ${inele.map((c) => c.d.toFixed(3)).join(' ')}`);
+  assert.ok(ultimul.some((c) => aproape(c.z, -4)), 'inelul de la δ_D coboară la −D');
+  for (let k = 0; k < r.statistici.sfarsitTreceri.length; k++) {
+    const pe = inele.filter((c) => c.trecere === k).map((c) => c.d);
+    for (let i = 1; i < pe.length; i++) assert.ok(pe[i]! <= pe[i - 1]! + 1e-9, `trecerea ${k + 1}: inelul la ${pe[i]} după cel la ${pe[i - 1]}`);
+  }
+  // A doua trecere (2 → 4 mm) taie doar sub −2: inelele de deasupra s-au făcut întregi la prima.
+  const aDoua = taieri.filter((t) => t.trecere === 1);
+  assert.ok(aDoua.length > 0);
+  assert.ok(aDoua.every((t) => t.z < -2 - 1e-9), `a doua trecere taie la ${Math.max(...aDoua.map((t) => t.z))}`);
+});
+
+test('fundul plat cu o freză dreaptă mai lată decât a teșirii: colțurile pe care ea nu le atinge le face bila, la −D', () => {
+  // Dreptunghiul 40 × 30; freza dreaptă Ø20 intră în fund (30 − 2·4 > 20), dar nu în colțurile lui; bila Ø6 le face.
+  const R = conturDreptunghi(0, 0, 40, 30, 0);
+  const p = P({ contururi: [R], fundPlat: { diametru: 20, pasLateral: 8, sens: 'urcare' } });
+  const r = traseuTesire(p);
+  if (!r.ok) assert.fail(r.motiv);
+  assert.ok(r.fund.length > 0, 'freza dreaptă taie');
+  const Gc: GrilaOracol = { x0: -1, y0: -1, latime: 14, inaltime: 14, celula: 0.1 };
+  const t = judeca(gcode(r.miscari), Gc, { tip: 'bila', diametru: 6 });
+  const f = judeca(gcode(r.fund), Gc, { tip: 'plata', diametru: 20 });
+  const dD = 4 + 3 * Math.SQRT2 - 3;
+  const hs = 3 - Math.sqrt(9 - 0.25);
+  const marja = Math.max(t.marja, f.marja);
+  let sub = 0, colt = -Infinity;
+  for (let k = 0; k < t.z.length; k++) {
+    const x = Gc.x0 + ((k % t.nx) + 0.5) * Gc.celula, y = Gc.y0 + (Math.floor(k / t.nx) + 0.5) * Gc.celula;
+    const z = Math.min(t.z[k]!, f.z[k]!);
+    const d = Math.min(x, 40 - x, y, 30 - y);
+    sub = Math.max(sub, (d <= 0 ? 0 : -Math.min(4, d)) - z);
+    // Fundul de după δ_D (în colț, unde freza dreaptă nu ajunge), cu creasta inelelor bilei.
+    if (d >= dD + 0.1) colt = Math.max(colt, z);
+  }
+  assert.ok(sub <= marja + 1e-6, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(colt <= -4 + hs + marja + 1e-6, `în colț, fundul urcă la ${colt.toFixed(4)} (creasta pe hârtie ${hs.toFixed(4)})`);
+});
+
+test('plafonul buclelor: un inel cu peste 2 000 de bucle (o placă cu 2 025 de găuri) e refuzat, cu numărul lor', () => {
+  const c = [conturDreptunghi(0, 0, 184, 184, 0)];
+  for (let i = 0; i < 45; i++) for (let j = 0; j < 45; j++) c.push(conturDreptunghi(3 + i * 4, 3 + j * 4, 1, 1, 0));
+  const r = traseuTesire(P({ contururi: c, adancime: 1, pas: 1, scula: { diametru: 1, forma: { tip: 'bila' } }, fundPlat: undefined }));
+  assert.ok(!r.ok && /2026 de bucle \(cel mult 2000\)/.test(r.motiv), r.ok ? 'primit' : r.motiv);
+});
