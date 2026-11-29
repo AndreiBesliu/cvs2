@@ -15,7 +15,7 @@ var Atelier3D = (function () {
     fanta?: boolean; capat?: string; fete?: string; inalt?: number; invers?: boolean; axa?: string; baza?: number; cols?: number; rows?: number; fel?: string;
     mod?: string; unealta?: string; brate?: number[]; unghiuri?: number[]; gauriInd?: string[]; contururi?: [number, number][][]; grosime?: number;
     dinti?: number; unghi?: number; sens?: string; modul?: number; janta?: number; banda?: string; spite?: string; nrSpite?: number; canal?: string;
-    latCanal?: number; pereche?: number; butuc?: string; pinion?: number; piesa?: string; gauriStift?: string; zale?: number; cursa?: number;
+    latCanal?: number; pereche?: number; butuc?: string; pinion?: number; piesa?: string; gauriStift?: string; zale?: number; distanta?: number; strangere?: number; cursa?: number;
     palete?: number; diametru?: number; pas?: number; latime?: number; paleta?: string; con?: string; inclinare?: number; pupa?: number; capac?: string;
     joc?: number; inel?: string; urechi?: number; opritor?: boolean; mansoane?: [number, string][]; prindere?: string; roata?: number; bolta?: string; disc?: string; rama?: number; colturi?: string;
     linie?: number; ramuri?: number; lungime?: number; miez?: string; agatatoare?: string; varfuri?: number; interior?: number; inaltime?: number; etaje?: number;
@@ -115,7 +115,7 @@ var Atelier3D = (function () {
     // șenila (ADR 0280), ca LEGO 57518 pe pinionul 57519: zala, lanțul tipărit dintr-o bucată (ADR 0286: 10 zale, jocul
     // încheieturilor 0,4 mm) sau pinionul (10 dinți, gaura de ax); `pereche` (dinții celuilalt pinion), `distanta` (dintre axe,
     // în știfturi) și `zalele` („Fă șenila”: una câte una sau în lanț) sunt doar ale editorului
-    senila: { piesa: "zala", gauriStift: "da", dinti: 10, gaura: "x", zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "una" },
+    senila: { piesa: "zala", gauriStift: "da", dinti: 10, gaura: "x", zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "una", strangere: 0, intinderea: "fara" },
     // elicea (ADR 0282): 3 palete, Ø72 (9 știfturi), pasul 0,7 × diametrul, răsucită, pe butucul LEGO cu gaura de ax
     elice: { palete: 3, diametru: 72, pas: 0.7, latime: 30, forma: "rot", paleta: "rasucita", profil: "placa", sens: "dreapta", gaura: "x", con: "nu" },
     // elicea de barcă (ADR 0282): 3 palete late, Ø40 (5 știfturi), pasul cât diametrul, înclinate înapoi cu 20°, fără
@@ -463,6 +463,11 @@ var Atelier3D = (function () {
     }
     if (d.tip === "senila") {
       if (d.piesa === "lant") return tr`Lanț de șenilă, ${zaleText(+(d.zale ?? 10))}, jocul ${fmt(+(d.joc ?? 0.4))} mm${d.gauriStift === "nu" ? tr(", fără găuri") : ""}`;
+      if (d.piesa === "intindere") {
+        // placa de întindere (ADR 0287): perechea, distanța dintre axe și strângerea, dacă nu e 0
+        const k = +(d.distanta ?? 8), str = +(d.strangere ?? 0), sf = str > 0 ? tr`, strânsă cu ${fmt(str)} mm` : str < 0 ? tr`, lăsată cu ${fmt(-str)} mm` : "";
+        return tr`Placă de întindere pentru șenilă, ${d.dinti ?? 10} + ${d.pereche ?? 10} la ${stifturiText(k)}${sf}`;
+      }
       if (d.piesa !== "pinion") return d.gauriStift === "nu" ? tr("Zală de șenilă, fără găuri") : tr("Zală de șenilă");
       const g = d.gaura === "r" ? tr(", gaură rotundă") : d.gaura === "nu" ? tr(", fără gaură") : "";
       return tr`Pinion de șenilă ${d.dinti ?? 10}${g}`;
@@ -637,8 +642,13 @@ var Atelier3D = (function () {
     if ((t === "conica" || t === "coroana") && +p.modul === 1) delete p.modul;
     if (t === "conicaDubla") { delete p.pereche; if (+p.modul === 1) delete p.modul; }
     if (t === "senila") {
-      delete p.pereche; delete p.distanta; delete p.zalele;
-      if (p.piesa === "pinion") { delete p.gauriStift; delete p.zale; delete p.joc; } else { delete p.dinti; delete p.gaura; if (p.piesa !== "lant") { delete p.zale; delete p.joc; } }
+      // „Zalele” și „Întinderea” sunt ale editorului; placa de întindere (ADR 0287) ține perechea, distanța și strângerea
+      delete p.zalele; delete p.intinderea;
+      if (p.piesa === "intindere") { delete p.gauriStift; delete p.gaura; delete p.zale; delete p.joc; }
+      else {
+        delete p.pereche; delete p.distanta; delete p.strangere;
+        if (p.piesa === "pinion") { delete p.gauriStift; delete p.zale; delete p.joc; } else { delete p.dinti; delete p.gaura; if (p.piesa !== "lant") { delete p.zale; delete p.joc; } }
+      }
     }
     if (t === "ventilator") return defVentilator(p.piesa === "carcasa" ? "carcasa" : "rotor");
     return { tip: t, ...p };
@@ -717,14 +727,23 @@ var Atelier3D = (function () {
   /** În română, „de” după numerele de la 20 în sus („21 de zale”), afară de cele care se termină în 01–19 („101 zale”). */
   const cuDe = (n: number) => n % 100 >= 20 || (n >= 100 && n % 100 === 0);
   const zaleText = (n: number) => (cuDe(n) ? tr`${n} de zale` : tr`${n} zale`);
-  function textSenila(p: { dinti?: number; pereche?: number; distanta?: number; zalele?: string; joc?: number }): string {
+  const stifturiText = (n: number) => (cuDe(n) ? tr`${n} de știfturi` : tr`${n} știfturi`);
+  function textSenila(p: { dinti?: number; pereche?: number; distanta?: number; zalele?: string; joc?: number; piesa?: string; intinderea?: string; strangere?: number }): string {
     // șenila pe cele două pinioane, cu axele la distanța aleasă (știfturi de 8 mm): câte zale, cât joc, la cât stă întinsă; în
     // lanț (ADR 0286), câte zale încap pe pat și bucățile
     const s = p.distanta ?? 8, m = Lego.senilaMontaj(p.dinti, p.pereche, s * 8), stf = cuDe(s) ? tr`${s} de știfturi` : tr`${s} știfturi`;
     if (m.aproape) return tr`Pinioanele de ${m.z1} și ${m.z2} s-ar atinge cu axele la ${fmt(m.d, 2)} mm: depărtează-le.`;
     const b = p.zalele === "lant" ? Lego.senilaLant(m.zale, p.joc) : null;
     const lant = !b ? "" : b.bucati.length === 1 ? tr` Lanțul încape pe pat dintr-o bucată.` : tr` În lanț, pe pat încap cel mult ${zaleText(b.max)}: ${b.bucati.length} bucăți (${b.bucati.join(" + ")}).`;
-    return tr`Pe pinioanele de ${m.z1} și ${m.z2}, cu axele la ${fmt(m.d, 2)} mm (${stf}), șenila are ${zaleText(m.zale)} (${m.zale * 12} mm) și rămân ${fmt(m.joc, 1)} mm de joc; întinsă, axele ar sta la ${fmt(m.intins, 2)} mm.` + lant;
+    return tr`Pe pinioanele de ${m.z1} și ${m.z2}, cu axele la ${fmt(m.d, 2)} mm (${stf}), șenila are ${zaleText(m.zale)} (${m.zale * 12} mm) și rămân ${fmt(m.joc, 1)} mm de joc; întinsă, axele ar sta la ${fmt(m.intins, 2)} mm.` + lant + textIntindere(p);
+  }
+  function textIntindere(p: { dinti?: number; pereche?: number; distanta?: number; piesa?: string; intinderea?: string; strangere?: number }): string {
+    // placa de întindere (ADR 0287), când e piesa din editor sau „Fă șenila” o pune: unde se prinde, unde ține axul
+    if (p.piesa !== "intindere" && p.intinderea !== "cu") return "";
+    const c = Lego.senilaIntindere(p.dinti, p.pereche, p.distanta ?? 8, p.strangere ?? 0), D = 8 * c.k + c.s;
+    const sf = c.strangere > 0 ? tr` (strânsă cu ${fmt(c.strangere)} mm)` : c.strangere < 0 ? tr` (lăsată cu ${fmt(-c.strangere)} mm)` : "";
+    if (c.strangere === 0 && Math.abs(c.s) < 0.005) return " " + tr`Cu placa de întindere, șenila stă întinsă chiar pe grilă: axul celui de-al doilea pinion rămâne la ${fmt(D, 2)} mm, iar gaura lui, la 16 mm de prima gaură a plăcii.`;
+    return " " + tr`Cu placa de întindere, prinsă în găurile grinzii de la ${c.k - 2} și ${stifturiText(c.k - 1)} de axul primului pinion, axul celui de-al doilea stă la ${fmt(D, 2)} mm${sf}: gaura lui e la ${fmt(c.ax, 2)} mm de prima gaură a plăcii (pe grilă ar fi la 16).`;
   }
   function textElice(p: { palete?: number; diametru?: number; pas?: number; latime?: number; paleta?: string }): string {
     // elicea din editor: pasul și unghiul paletei (la butuc și la vârf, sau același, la cea plată); cum se tipărește o spune
@@ -1654,18 +1673,23 @@ var Atelier3D = (function () {
       $("#at-cd-pereche").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 8 && v <= 60) { p.pereche = v; editor(); } };
       $("#at-cd-fa-pereche").onclick = adaugaPerecheDuble;
     } else if (t === "senila") {
-      // șenila (ADR 0280): zala, lanțul tipărit dintr-o bucată (ADR 0286) sau pinionul; montajul pe două pinioane (al
-      // editorului): câte zale, cât joc; „Fă șenila”, cu zalele una câte una sau în lanț
-      const p = stare.senila, piesa = p.piesa === "pinion" || p.piesa === "lant" ? p.piesa : "zala", zala = piesa !== "pinion", inLant = p.zalele === "lant";
+      // șenila (ADR 0280): zala, lanțul tipărit dintr-o bucată (ADR 0286), pinionul sau placa de întindere (ADR 0287); montajul
+      // pe două pinioane (al editorului): câte zale, cât joc; „Fă șenila”, cu zalele una câte una sau în lanț, cu plăcile sau fără
+      const p = stare.senila, piesa = ["pinion", "lant", "intindere"].includes(p.piesa) ? p.piesa : "zala", zala = piesa === "zala" || piesa === "lant", inLant = p.zalele === "lant", cuPlaci = p.intinderea === "cu";
       e.innerHTML = `<h2>Șenilă</h2>
         <p class="mic">Șenilă ca LEGO 57518 (zale late de 38,4 mm, cu pasul de 12 mm), pe pinioane ca 57519 (10 dinți) și 42529 (14). Zalele se leagă una de alta: clema uneia se prinde pe bolțul celei de dinainte, cu strângerea din calibrare, ca la clemă și bară; pinionul ia bolțurile în scobituri, cu jocul roților dințate. Se pot amesteca cu zalele și pinioanele LEGO. Zala se printează culcată pe fața de rulare, pinionul pe disc.</p>
-        <div class="at-rand"><span class="mic">Piesa:</span>${seg("at-sn-piesa", [["zala", "Zala"], ["lant", "Lanțul"], ["pinion", "Pinionul"]], piesa)}</div>
+        <div class="at-rand"><span class="mic">Piesa:</span>${seg("at-sn-piesa", [["zala", "Zala"], ["lant", "Lanțul"], ["pinion", "Pinionul"], ["intindere", "Placa de întindere"]], piesa)}</div>
         ${piesa === "lant" ? `<p class="mic">Lanțul se printează dintr-o bucată, culcat și întins, cu zalele deja legate: bolțul fiecăreia stă liber în clema celei de dinainte, cu jocul încheieturilor de jur împrejur; sub tragere, pasul rămâne de 12 mm. Ultima zală are clema din calibrare: se prinde pe bolțul primei (închide șenila) sau al altei bucăți.</p>
         <div class="at-campuri">
           <label for="at-sn-zale">Zale<input id="at-sn-zale" type="number" min="2" max="40" step="1" value="${p.zale}"></label>
           <label for="at-sn-joc">Jocul încheieturilor (mm)<input id="at-sn-joc" type="number" min="0.2" max="0.6" step="0.1" value="${p.joc}"></label>
         </div>` : ""}
-        ${zala ? `<div class="at-rand"><span class="mic">Găurile de știft:</span>${seg("at-sn-gauri", [["da", "Da"], ["nu", "Nu"]], p.gauriStift === "nu" ? "nu" : "da")}</div>`
+        ${piesa === "intindere" ? `<p class="mic">Placa de întindere ține axul celui de-al doilea pinion acolo unde șenila stă întinsă, între găurile grilei: e o grindă groasă scurtă, cu două găuri de știft pe grilă și, la capăt, gaura axului, mutată cât lipsește grilei. Se prinde cu două știfturi în ultimele două găuri ale grinzii (grinda se termină acolo), câte o placă de fiecare parte a pinionului; axul trece prin gaura ei de capăt și se învârte în ea. Placa se face din montajul de mai jos (pinioanele și distanța dintre axe) și se printează culcată.</p>
+        <div class="at-campuri">
+          <label for="at-sn-strangere">Strângerea (mm)<input id="at-sn-strangere" type="number" min="-1" max="1" step="0.1" value="${p.strangere ?? 0}"></label>
+        </div>
+        <p class="mic">0: axul exact la distanța la care șenila stă întinsă; mai puțin, șenila stă lăsată; mai mult, strânsă.</p>`
+          : zala ? `<div class="at-rand"><span class="mic">Găurile de știft:</span>${seg("at-sn-gauri", [["da", "Da"], ["nu", "Nu"]], p.gauriStift === "nu" ? "nu" : "da")}</div>`
           : `<div class="at-rand"><span class="mic">Gaura:</span>${seg("at-sn-gaura", [["x", "Pentru ax"], ["r", "Rotundă"], ["nu", "Fără"]], p.gaura)}</div>`}
         <div class="at-campuri">
           <label for="at-sn-dinti">Dinții pinionului<input id="at-sn-dinti" type="number" min="6" max="40" step="1" value="${p.dinti}"></label>
@@ -1675,21 +1699,28 @@ var Atelier3D = (function () {
         <div class="at-rand"><span class="mic">Repede:</span>${seg("at-sn-repede", [["10", "Ca LEGO 57519 (10)"], ["14", "Ca LEGO 42529 (14)"]], String(p.dinti))}</div>
         <p class="mic" id="at-sn-montaj">${textSenila(p)}</p>
         <div class="at-rand"><span class="mic">Zalele:</span>${seg("at-sn-zalele", [["una", "Una câte una"], ["lant", "În lanț"]], inLant ? "lant" : "una")}</div>
-        <div class="at-rand"><button class="btn" type="button" id="at-sn-fa">Fă șenila</button><span class="mic">${inLant ? tr("pune în listă lanțul, în bucăți cât încap pe pat, și cele două pinioane") : tr("pune în listă zalele și cele două pinioane")}</span></div>`;
+        <div class="at-rand"><span class="mic">Întinderea:</span>${seg("at-sn-intinderea", [["fara", "Fără"], ["cu", "Cu plăcile"]], cuPlaci ? "cu" : "fara")}</div>
+        <div class="at-rand"><button class="btn" type="button" id="at-sn-fa">Fă șenila</button><span class="mic">${inLant ? (cuPlaci ? tr("pune în listă lanțul, în bucăți cât încap pe pat, cele două pinioane și două plăci de întindere") : tr("pune în listă lanțul, în bucăți cât încap pe pat, și cele două pinioane"))
+          : cuPlaci ? tr("pune în listă zalele, cele două pinioane și două plăci de întindere") : tr("pune în listă zalele și cele două pinioane")}</span></div>`;
       const alege = (id: string, f2: (v: string) => void) => { if (!$(id)) return; $(id).onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; f2(b.dataset.v!); editor(); schimbat(); }; };
       alege("#at-sn-piesa", v => { p.piesa = v; });
       alege("#at-sn-gauri", v => { p.gauriStift = v; });
       alege("#at-sn-gaura", v => { p.gaura = v; });
       alege("#at-sn-repede", v => { p.dinti = +v; });
       $("#at-sn-dinti").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 6 && v <= 40) { p.dinti = v; editor(); schimbat(); } };
-      // celălalt pinion și distanța dintre axe sunt ale editorului: schimbă montajul, nu piesa
-      $("#at-sn-pereche").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 6 && v <= 40) { p.pereche = v; editor(); } };
-      $("#at-sn-distanta").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 2 && v <= 60) { p.distanta = v; editor(); } };
+      // celălalt pinion și distanța dintre axe sunt ale editorului: schimbă montajul, nu piesa (afară de placa de întindere,
+      // care se face din montaj)
+      const montajul = () => { editor(); if (p.piesa === "intindere") schimbat(); };
+      $("#at-sn-pereche").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 6 && v <= 40) { p.pereche = v; montajul(); } };
+      $("#at-sn-distanta").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 2 && v <= 60) { p.distanta = v; montajul(); } };
+      // placa de întindere: strângerea, la zecime
+      if ($("#at-sn-strangere")) $("#at-sn-strangere").onchange = ev => { const v = +String((ev.target as HTMLInputElement).value).replace(",", "."); if (v >= -1 - 1e-9 && v <= 1 + 1e-9) { p.strangere = Math.round(v * 10) / 10 + 0; editor(); schimbat(); } };
       // lanțul: zalele și jocul încheieturilor
       if ($("#at-sn-zale")) $("#at-sn-zale").onchange = ev => { const v = Math.round(+(ev.target as HTMLInputElement).value); if (v >= 2 && v <= 40) { p.zale = v; editor(); schimbat(); } };
       if ($("#at-sn-joc")) $("#at-sn-joc").onchange = ev => { const v = +String((ev.target as HTMLInputElement).value).replace(",", "."); if (v >= 0.2 - 1e-9 && v <= 0.6 + 1e-9) { p.joc = Math.round(v * 10) / 10; editor(); schimbat(); } };
       // cum pune „Fă șenila” zalele e al editorului: schimbă doar textul montajului și butonul, nu piesa
       $("#at-sn-zalele").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.zalele = b.dataset.v!; editor(); };
+      $("#at-sn-intinderea").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.intinderea = b.dataset.v!; editor(); };
       $("#at-sn-fa").onclick = adaugaSenila;
     } else if (t === "elice") {
       // elicea (ADR 0282): paletele, diametrul, pasul, lățimea, forma, paleta (răsucită sau plată, ca LEGO), profilul, sensul,
@@ -3157,21 +3188,30 @@ var Atelier3D = (function () {
     const p = stare.senila, n = bucatiCerute(), m = Lego.senilaMontaj(p.dinti, p.pereche, (p.distanta ?? 8) * 8);
     if (m.aproape) { toast(tr`Pinioanele de ${m.z1} și ${m.z2} s-ar atinge: depărtează axele.`); return; }
     const gauriStift = p.gauriStift === "nu" ? "nu" : "da";
+    // cu plăcile de întindere (ADR 0287): două pe șenilă, câte una de fiecare parte a pinionului, ca placa din editor
+    const placi = () => {
+      if (p.intinderea !== "cu") return "";
+      const c = Lego.senilaIntindere(m.z1, m.z2, p.distanta ?? 8, p.strangere ?? 0);
+      pune({ tip: "senila", piesa: "intindere", dinti: m.z1, pereche: m.z2, distanta: c.k, strangere: c.strangere }, 2 * n);
+      return " " + tr`Plăcile de întindere (${2 * n}) țin axul celui de-al doilea pinion la ${fmt(8 * c.k + c.s, 2)} mm.`;
+    };
     if (p.zalele === "lant") {
       // în lanț (ADR 0286): bucățile cât încap pe pat, cât mai egale (pasul sub tragere e tot 12: aceleași zale)
       const b = Lego.senilaLant(m.zale, p.joc);
       for (const k of b.bucati) pune({ tip: "senila", piesa: "lant", gauriStift, zale: k, joc: b.joc }, n);
       pune({ tip: "senila", piesa: "pinion", dinti: m.z1, gaura: p.gaura }, n);
       pune({ tip: "senila", piesa: "pinion", dinti: m.z2, gaura: p.gaura }, n);
+      const pl = placi();
       salveaza(); randeazaLista();
-      toast(tr`${n} × șenila (${zaleText(m.zale)}, în lanț: ${b.bucati.join(" + ")}) și pinioanele de ${m.z1} și ${m.z2} în listă (axele la ${fmt(m.d, 2)} mm; întinsă, la ${fmt(m.intins, 2)}).`);
+      toast(tr`${n} × șenila (${zaleText(m.zale)}, în lanț: ${b.bucati.join(" + ")}) și pinioanele de ${m.z1} și ${m.z2} în listă (axele la ${fmt(m.d, 2)} mm; întinsă, la ${fmt(m.intins, 2)}).` + pl);
       return;
     }
     pune({ tip: "senila", piesa: "zala", gauriStift }, n * m.zale);
     pune({ tip: "senila", piesa: "pinion", dinti: m.z1, gaura: p.gaura }, n);
     pune({ tip: "senila", piesa: "pinion", dinti: m.z2, gaura: p.gaura }, n);
+    const pl = placi();
     salveaza(); randeazaLista();
-    toast(tr`${n} × șenila (${zaleText(m.zale)}) și pinioanele de ${m.z1} și ${m.z2} în listă (axele la ${fmt(m.d, 2)} mm; întinsă, la ${fmt(m.intins, 2)}).`);
+    toast(tr`${n} × șenila (${zaleText(m.zale)}) și pinioanele de ${m.z1} și ${m.z2} în listă (axele la ${fmt(m.d, 2)} mm; întinsă, la ${fmt(m.intins, 2)}).` + pl);
   }
   function adaugaBradLego() {
     // brăduțul întreg, de jos în sus: trunchiul, etajele (de la cel din editor, cu câte două știfturi mai puțin), vârful
