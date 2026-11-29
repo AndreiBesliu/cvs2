@@ -104,7 +104,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v33; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v38: v34–v37 sunt date liniilor, vezi deciziile din 29.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -323,7 +323,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v33 (v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v38 (v34–v37 sunt date liniilor: frezele, „3D din modele”, relieful; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -468,7 +468,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **Profilurile parametrice în proiect (ADR 0304 §5, felia 16.A↑f-3)** gata pe 27.11, unită în `main` pe 27.11
   (`05f1bdc9`): rotunjirea, ogee-ul, ogee-ul roman și panoul ridicat devin linii în document (`puncteProfil`, sub 0,001
   mm, cel mult 200 de puncte), cu CAM pe canelură; rândul exportului poartă profilul (în `FormaRand`, doar de citit), cu
-  silueta în desen și nota bibliotecii; un profil nu se pune înapoi în bibliotecă. **O regulă comună a rândului
+  silueta în desen și nota bibliotecii; din 16.A↑f-6, un profil se pune înapoi în bibliotecă ca freză „Desenată”. **O regulă comună a rândului
   (`formaPeRand`) schimbată de o linie atinge rândurile altor linii (relieful): cine o schimbă spune în raport ce
   rânduri o citesc.** Felia: pornirea +0, totalul +0,7 kB.
   **Marginea profilată pe o parte (ADR 0304 §4, felia 16.A↑f-4)** gata pe 27.11, unită în `main` pe 27.11 (`154e8125`):
@@ -496,6 +496,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`src/model/siluetaTinuta.ts`, un modul mic: din `profilFreza`, workerul CAM trăgea 1,3 kB), în fereastră și în
   lucrare, deci o freză pusă la loc și luată din nou e aceeași freză. Programul, octet cu octet; documentul rămâne v32;
   nimic pe server. Felia: pornirea +0, totalul +0,5 kB (968,0 / 1 200).
+  **Roundover cu decalare (ADR 0306 §5, felia 16.B↑a; documentul v33)** gata pe 29.11, unită în `main` pe 29.11
+  (`ef6c832b`): pe o margine profilată, câmpul `decalare` (mm, cu semn) mută drumul frezei: spre piesă (minus), fundul
+  plat lasă un umăr plat la adâncime; spre deșeu, rotunjirea iese mai mică. Limitele sunt aceleași în lucrare și în
+  fereastră (spre piesă sub r(0), spre deșeu sub r(d) − r(0)); pe linie, cu altă freză sau pe alt fel de operație,
+  refuzată. Migrarea v32 → v33 schimbă doar numărul, iar un v32 care are deja `decalare` e o ciocnire. **Mișcă mașina**
+  (proba secțiunii pe hârtie, întâi); fără decalare, programul octet cu octet. **O probă care ține plaja versiunilor
+  urcă odată cu schema: după o schemă nouă se rulează toată suita unitară, nu țintit** (linia a pățit-o de două ori).
+  Felia: pornirea +0, totalul +0,8 kB (973,4 / 1 200).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -1537,8 +1545,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **3.Cn (ventilatorul în „Modelul”; ADR 0341, aleasă de linie pe 28.11, cu recomandările aplicate)** gata pe 28.11, unită în `main` pe 28.11 (`e1b2d6e6`): a cincea
   construcție gata, „Ventilator” (`constructieGata("ventilator")`: grinda de 2k + 1, știfturile în prima și în ultima gaură,
   carcasa pe ele, axul prin mijloc, bucșa și rotorul pe ax, la cotele trusei), și „Fă-l în model” în editorul ventilatorului, cu
-  toate valorile lui. Nicio piesă schimbată. Easy 3Draw 18.51.0 (următoarea, 18.52.0). **Un șablon care pune o piesă pe
+  toate valorile lui. Nicio piesă schimbată. Easy 3Draw 18.51.0. **Un șablon care pune o piesă pe
   prinderea alteia o caută după geometria plasei (`corp.ax`, prinderile), nu după originea locală.**
+  **3.Co (lanțul șenilei tipărit dintr-o bucată; ADR 0286, din intervalul pluginului, cu recomandările aplicate)** gata pe
+  29.11, pe ramura liniei atelierului, unită în `main` pe 29.11 (`73df8ba5`), la „ok, continua cu felia urmatoare din
+  nota liniei” al owner-ului: în editorul
+  șenilei, „Piesa: Lanțul” (2–40 de zale, jocul încheieturilor 0,2–0,6 mm, implicit 10 și 0,4): zalele tipărite legate, la
+  pasul 12 − joc, cu inelul clemei lărgit și centrat cu jocul (sub tragere, pasul rămâne 12) și aripa scurtată cu jocul;
+  ultima zală e zala separată, a cărei clemă din calibrare închide șenila pe bolțul primei; „Zalele: În lanț” la „Fă
+  șenila” pune bucățile cât încap pe latura mai lungă a patului, cât mai egale (`senilaLant`; implicit, tot una câte una).
+  Zala separată, la octet. Easy 3Draw 18.52.0 (următoarea, 18.53.0). **O piesă din corpuri repetate se probează pe fiecare
+  corp scos din plasă (după numărul de triunghiuri), cu proba că niciunul nu e gol.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în
@@ -2238,6 +2255,43 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza (a optzeci și cincea unire din cloud): **roundover cu decalare (16.B↑a), unit în `main`;
+  documentul trece pe v33** (sesiunea principală, ramura `unire-2911h`, peste 3.Co). Linia frezelor, ramura
+  `wip/16.B-etapa16`, `629c3103`, PR-ul `AndreiBesliu/cvs2#87` (ADR 0306 §5, acceptat de owner pe 29.11 cu 1a–6a: „am
+  răspuns la întrebări, mergem cu recomandările”), unită în `ef6c832b`: pe o margine profilată, câmpul `decalare` (mm, cu
+  semn) mută drumul frezei: spre piesă, fundul plat lasă un umăr plat la adâncime; spre deșeu, rotunjirea iese mai
+  mică; limitele sunt aceleași în lucrare și în fereastră; pe linie, cu altă freză, pe alt fel de operație, refuzată.
+  **Documentul v33** (ușa, migrarea v32 → v33 doar pe număr, oracolul documentului, corpusul de aur). **Mișcă mașina**:
+  proba secțiunii pe hârtie, întâi; fără decalare, programul octet cu octet. Otrăvurile 24 / 24. Nimic pe server. Ramura
+  avea `main` de dinaintea Proiectelor și a lui 3.Co, deci unirea și-a făcut completul ei; ciocnirile: DEVLOG și fișa
+  etapei 3 (ambele părți) și catalogul controalelor (scris din nou, 708 nume). Porțile unirii, în CI, pe `5434b811`
+  (completul 46272525920, verde la prima trecere): unit 11 233 / 0 (12 sărite, pe Linux), e2e 1 080 / 1 080, funcțiile
+  pe emulatoare 142 / 142, paginile 62 / 62; rapidul, verde; porțile liniei, verzi (rapidul pe `629c3103`, completul pe
+  `0a77acd8`, între ele doar `CLAUDE.md`). Pornirea 112,7 kB (cu ușa și cu Atelierul 118,5 / 125), totalul 973,4 / 1 200
+  kB (+0,8). **Numerele următoare sunt date** (decizia unirii a optzeci și patra): v34 16.B↑b, v35 16.B↑c, v36 „3D din
+  modele”, v37 relieful (deocamdată); **un câmp nou pe altă linie ia v38**, cerut sesiunii principale. Pe test pleacă cu
+  lotul următor. **La owner:** proba pe mașină a marginii profilate cu decalare (întâi în aer); restul listei,
+  neschimbat.
+- 29.11.2026, după-amiaza (a optzeci și patra unire din cloud): **lanțul șenilei tipărit dintr-o bucată (3.Co), unit în
+  `main`** (sesiunea principală, ramura `unire-2911g`, peste lotul Proiectelor). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `706c3a7d`, PR-ul `AndreiBesliu/cvs2#88` (ADR 0286, propus de linie, mers cu recomandările;
+  pornită la „ok, continua cu felia urmatoare din nota liniei” al owner-ului, raportat de linie), unită în `73df8ba5`:
+  în editorul șenilei, „Piesa: Lanțul” (2–40 de zale tipărite legate, cu jocul încheieturilor ca un câmp, 0,2–0,6 mm) și,
+  lângă „Fă șenila”, „Zalele: Una câte una / În lanț” (implicit, tot una câte una; în lanț, bucăți cât încap pe latura mai
+  lungă a patului). **Easy 3Draw 18.52.0** (următoarea, 18.53.0); otrăvurile 35 / 35. Doar pachetul extensiei și probele;
+  aplicația, documentul și serverul, neatinse. Ramura liniei avea `main` de dinaintea lotului Proiectelor, deci unirea
+  și-a făcut completul ei (ciocnirea, doar în DEVLOG): completul 46271851650 pe `31ca2185`, verde la prima trecere: unit
+  11 213 / 0 (12 sărite, pe Linux), e2e 1 079 / 1 079, funcțiile pe emulatoare 142 / 142, paginile 62 / 62; rapidul,
+  verde; porțile liniei, verzi pe `706c3a7d`. Pornirea 112,7 kB, totalul 972,6 / 1 200 kB (neschimbate). Pe test pleacă
+  cu lotul următor (lotul 74, cu Proiectele, e încă în drum: completul pe `main` rulează). **Alegerile din ADR 0286, cu
+  recomandarea aplicată, la owner:** piesa „Lanțul” și „În lanț” la „Fă șenila”, cu una câte una implicit; jocul ca un
+  câmp; bucățile cât latura lungă a patului. **Nedovedit fără tipărire:** puntea bolțului peste golul de 0,4 mm, cât de
+  ușor se îndoaie lanțul, dacă bolțul ține în clemă. Linia are 3.Cp (întinzătorul șenilei, ADR 0287, 18.53.0) pe
+  ramură, la același cuvânt al owner-ului; o raportează după ce aduce `main`. **Numerele schemei, schimbate la 16:58:**
+  **v35, linia frezelor** (16.B↑c, `incrucisari`: gata, în afară de schemă; oracolul ei independent, făcut de un agent cu
+  acordul owner-ului din sesiunea liniei, raportat de ea: ~35 de minute, ~645 de mii de tokeni, 31 / 31 cazuri pe
+  hârtie); **v36, „3D din modele”** (20.1↑c); **v37, relieful** (19.1↑c), deocamdată; următorul liber, v38. Lanțul
+  frezelor stă așa pe o singură ramură (v33, v34, v35). În stivă, la porți: 16.B↑a, 18.1↑h-10, 19.1↑a + b.
 - 29.11.2026, după-amiaza (a optzeci și treia unire din cloud): **Proiectele: depozitul pe proiecte, lista și fereastra
   „Proiectele”, titlul filei (15.C↑a-1, a-2, a-3), unite în `main`** (sesiunea principală, ramura `unire-2911f`, din
   `a2efdd16`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte`, `5b6b21b9`, PR-ul

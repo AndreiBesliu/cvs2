@@ -18,6 +18,10 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 
 ## Starea
 
+### Restul etapei 16 (29.11, ADR 0306 acceptat; 16.B↑a gata)
+
+La cuvântul owner-ului transmis de sesiunea principală pe 29.11 („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”), linia ia restul etapei 16: canelurile cu capete în rampă și încrucișări împletite, teșirea cu profil, Raised Round și roundover-ul cu decalare. **ADR 0306 propus** (`docs/adr/0306-caneluri-tesire-raised-round.md`), pe `wip/16.B-etapa16`, din `main`; feliile 16.B↑a–f. Schița, cu desenele și formularul celor șase întrebări (răspunsurile se salvează în pagină, în `raspunsuri/owner`, doar de owner; un vizitator obișnuit e refuzat, verificat): <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>. **Acceptat pe 29.11, cu recomandările (1a–6a)**: răspunsurile owner-ului din schiță (12:06), confirmate în sesiune („am răspuns la întrebări, mergem cu recomandările”). **16.B↑a gata pe 29.11** (roundover-ul cu decalare, documentul v33, dat de sesiunea principală la 14:25): câmpul `decalare` pe o margine profilată, cu minus spre piesă (umărul) și fără minus spre deșeu; limita spre deșeu e retragerea muchiei la adâncime, r(d) − r(0), nu R − r(0) (găsită de proba e2e, scrisă în precizarea din §5). Oracolul canelurilor împletite îl scrie o sesiune separată, fără `src/`, înaintea lui 16.B↑c, după ce owner-ul spune „da” la durata și costul în tokeni (cerute de sesiunea principală: schița spunea doar durata). **Un câmp nou ia de acum v34**, cerut întâi sesiunii principale. Următoarea: 16.B↑b (rampele canelurii).
+
 ### Unde am rămas (29.11; pentru o sesiune nouă)
 
 **16.A↑f-6, pe `wip/16.A-freze-f6`** (din `main` `2b8a572f`), la „continua cu recomandările” al owner-ului, spus în sesiunea
@@ -329,6 +333,13 @@ rand”), au intrat în `main` f-5 și g:
   estimării cu avansul frezei folosește un avans sub 500.
 - **`node scripts/traduceri.ts --help` scrie fișierul** (nu cunoaște `--help`): adaugă textele noi cu `en` gol. Verificarea e
   `--verifica`.
+- **`citesteNumar` citește semnul doar cu `semn = true`** (`src/ui/numar.ts`): fără el, „-1” e „nu e număr”. Un câmp cu semn
+  (decalarea, parcarea) îl cere; proba îl prinde doar cu o valoare negativă (16.B↑a).
+- **`operatieDinDialog` scrie `tip` la capătul operației**, pe orice fel: o probă „fără schimbare” compară cu `deepEqual` și
+  ordinea cheilor fără `tip`, nu `JSON.stringify` (16.B↑a).
+- **O limită „freza nu mai atinge piesa” pe o margine profilată depinde de adâncime** (r(d) − r(0)), nu doar de silueta
+  întreagă (R − r(0)): la adâncimi mici, freza ajunge mai puțin departe de axă (16.B↑a, găsit de proba e2e).
+- **`scripts/otravuri.py … lot START END` are capătul exclusiv:** `lot 0 17` rulează 0–16.
 
 Legat: [sesiunea principală](principala.md), [lecțiile comune](lectii.md), [„Toate opțiunile”](lectii.md#feedback-toate-optiunile),
 [„UI convențional”](lectii.md#feedback-ui-conventional).

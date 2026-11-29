@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit (3.Ca–3.Cn și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul șenilei (3.Ca–3.Co și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -34,13 +34,14 @@ cinstit; 18.45.0), unite în `main` (`6d8abb70`); 3.Cm-3 (ventilatorul ca trusă
 (claritatea editorului elicelor; 18.47.0) și 3.Cm-5 (grosimea paletelor peste Ø80; 18.48.0), unite (`90e9fc20`); 3.Cm-6
 (curățenia motorului, la octet; 18.49.0), unită (`154e8125`); 3.Cm-7 (duza Kort; 18.50.0), unită (`d2222923`): ADR 0340 are
 toate feliile făcute.** **3.Cn (ventilatorul în „Modelul”, ADR 0341; 18.51.0), aleasă de linie pe 28.11, la „Porneste
-sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomandările aplicate; pe ramură.** Versiunea
-următoare a pachetului: 18.52.0._
+sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomandările aplicate; unită în `main` pe 28.11
+(`e1b2d6e6`).** **3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286; 18.52.0), la „ok, continua cu felia urmatoare din
+nota liniei” al owner-ului (29.11), cu recomandările aplicate; pe ramură.** Versiunea următoare a pachetului: 18.53.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
-  construcțiile**, **0285 decorațiunile de Crăciun**); sesiunea principală a dat liniei și intervalul **0340–0349**,
+  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**; următorul liber, 0287); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**; următorul liber, 0342).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
@@ -835,7 +836,7 @@ următoare a pachetului: 18.52.0._
   prea îngustă face rotorul să intre în ea) și `trenulet.sabloane.spec.ts` (panoul și butonul din editor), plus engleza în
   `trenulet.spec.ts`. Otrăvurile: `3.Cn.py`, 24 / 24 (23 / 24 la prima rulare: A08, prinsă după ce proba e2e pornește cu panoul pe șasiu).
 - **Nu schimbă nicio piesă** (amprentele plaselor, aceleași) și nici lista de printat a lui „Fă ventilatorul”.
-- **Easy 3Draw 18.51.0.** Versiunea următoare: 18.52.0.
+- **Easy 3Draw 18.51.0.**
 
 ### Reguli și capcane (3.Cn)
 
@@ -844,3 +845,39 @@ următoare a pachetului: 18.52.0._
 - **Știftul Technic iese 0,1 mm sub grindă**, deci baza șablonului se ridică singură cu o placă (3,2): proba cere înălțimile față
   de fața de jos a grinzii, nu față de masă.
 - **Tablourile venite din motor (alt context `vm`) se copiază (`Array.from`) înaintea lui `deepEqual`.**
+
+## 3.Co, gata (29.11, în cloud): lanțul șenilei tipărit dintr-o bucată (ADR 0286)
+
+- **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11), prima din cele rămase („lanțul și
+  întinzătorul șenilei, știfturile pe o formă liberă și semnul din bară”): lanțul era deja în planul ADR 0280 („la alegere,
+  lanțul tipărit dintr-o bucată”), lăsat la cuvântul owner-ului. O decizie nouă, deci ADR-ul ei din intervalul pluginului
+  (0286), cu alegerile și recomandările aplicate. Întinzătorul rămâne felia următoare.
+- **Unde e:** motorul, `zalaSenila(…, joc)` (zala de lanț: inelul clemei de rază 1,6 + joc, centrat la y −12 + joc; aripa
+  scurtată cu jocul; pereții canalului la 0,35 mm de gol; fără clemă declarată prindere), `lantSenila` (zalele la pasul
+  12 − joc, ultima separată; prinderile: găurile, bolțul primei, clema ultimei; marginile 2–40 și 0,2–0,6; patul),
+  `lantPePat`, `senilaLant` (API). Atelierul: `STARE0.senila` (`zale`, `joc`, `zalele`), `numeDef`, `defCurenta` (`zalele`
+  e doar al editorului), editorul șenilei (`#at-sn-piesa` cu „Lanțul”, `#at-sn-zale`, `#at-sn-joc`, `#at-sn-zalele`),
+  `textSenila` (câte încap pe pat și bucățile), `adaugaSenila` (în lanț, o intrare pe mărime de bucată).
+- **Patul:** latura mai lungă, fără margini, la pasul tipărit: pe patul implicit, la jocul 0,4, 14 zale (168 mm); ADR-ul,
+  scris întâi cu 13 (socotit cu pasul de 12), îndreptat la implementare.
+- **Probele:** `trenulet.lant.test.ts` (8 teste pe plasele reale, scrise întâi; zalele lanțului luate din plasă după numărul de
+  triunghiuri), mostrele din `trenulet.prinderi.test.ts` (lanțul de 3 zale: 12 capete de găuri, 2 de bară, 4 de clemă) și
+  `trenulet.model.test.ts`; e2e în `trenulet.senila.spec.ts` (piesa, STL-ul închis, avertismentul patului, „Fă șenila” în
+  lanț). Otrăvurile: `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, bolțul ultimei zale declarat liber, L08, zalele nerotunjite la întreg, și A04, jocul care nu reface piesa, scăpau; prinse după ce proba cere locurile prinderilor pe hârtie, lanțul de 3,4 zale și cotele după schimbarea jocului).
+- **Nu schimbă nicio piesă de dinainte:** zala separată iese la octet (proba „ultima zală e chiar zala separată” și
+  referințele v18), iar „Fă șenila” pune implicit tot zalele una câte una.
+- **Nedovedit fără tipărire:** dacă puntea bolțului peste clemă (0,4 mm dedesubt) iese fără să se lipească, cât de ușor se
+  îndoaie încheieturile, dacă bolțul ține în clema cu golul mare. La owner.
+- **Easy 3Draw 18.52.0.** Versiunea următoare: 18.53.0.
+
+### Reguli și capcane (3.Co)
+
+- **O piesă din mai multe zale (sau corpuri repetate) se probează pe fiecare corp scos din plasă**: motorul le pune unul după
+  altul, deci numărul de triunghiuri al unuia e diferența dintre piesa cu n + 1 și cea cu n. Proba cere întâi ca diferența să
+  nu fie zero (altfel probele de „nicio atingere” trec pe corpuri goale: așa au trecut două, la prima rulare).
+- **Cotele zalei au perturbații de ~1e-4 mm** (corpurile ei sunt mișcate ca să nu-și împartă muchii): o cotă pe hârtie se
+  compară la 0,001, nu la 1e-9.
+- **O prindere declarată „liberă” se probează și prin locul ei pe hârtie**: proba prinderilor pe plasă nu vede bolțul unei zale
+  ținut de inelul lărgit al celei de dinainte (golul e cât jocul, deci „liber”); doar locul, cerut pe hârtie, prinde otrava.
+- **Contactul prin „vârfuri în volum” nu vede bolțul în clemă**: vârfurile bolțului stau doar pe capetele lui (la |x| 6,55),
+  în afara fălcilor; contactul îl dau vârfurile inelului care intră în bolț. Proba tragerii merge deci în ambele sensuri.

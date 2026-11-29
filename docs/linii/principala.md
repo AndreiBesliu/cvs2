@@ -155,8 +155,22 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, după-amiaza (după a optzeci și treia unire din cloud)
+## Starea pe 29.11.2026, după-amiaza (după a optzeci și cincea unire din cloud)
 
+- **29.11, 17:35: 16.B↑a (frezele) unită în `main`; documentul e v33** (`ef6c832b`, a optzeci și cincea unire; codul e
+  al lui `5434b811`, cu completul 46272525920 și rapidul verzi). Scris liniei frezelor (aduce `main` pentru 16.B↑b și
+  16.B↑c) și liniei „3D din modele” (v33 e în `main`; ea așteaptă v35). **Un câmp nou pe altă linie ia v38.**
+- **29.11, 17:30: 3.Co (atelierul) unită în `main`** (`73df8ba5`, a optzeci și patra unire; codul e al lui `31ca2185`,
+  cu completul 46271851650 și rapidul verzi). Scris liniei: aduce `main`, apoi raportează 3.Cp. Pe test, cu lotul
+  următor.
+  - **Numerele schemei, din 16:58:** v33 16.B↑a, v34 16.B↑b, **v35 16.B↑c** (frezele, gata în afară de schemă), **v36
+    „3D din modele”** (20.1↑c), **v37 relieful** (19.1↑c), deocamdată; următorul liber, v38. De anunțat: frezele când
+    v33 e în `main`; „3D din modele” când intră v33, v34 și v35.
+  - **Lanțul de uniri peste `main` e pregătit** în `scratchpad/unire` (ramura `unire-main`), cu funcția `pas` (îmbină
+    commit-ul liniei, rezolvă documentele, scrie din nou catalogul controalelor, compară codul cu unirea testată).
+    După fiecare registru împins, lanțul se reface peste el.
+  - **Proiectele:** a-4 și a-5 gata pe `wip/15.C-proiecte-a5` (`a547c494`, `AndreiBesliu/cvs2#92`), completul
+    46278079530 în lucru; intră după stivă.
 - **29.11, 16:50: Proiectele a-1, a-2 și a-3 unite în `main`** (`63699ec3`, a optzeci și treia unire; arborele e al
   lui `5b6b21b9`, cu completul 46266474508 și rapidul 46266472428 verzi). Lotul 74, cu 16.A↑f-6:
   publicarea pe test, pornită la unire (`ci-si-publica.sh`; completul pe `main` întâi).

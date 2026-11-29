@@ -112,8 +112,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   (`src/app/modelStocare.ts`), celula aleasă singură (`celulaAutomata`) și previzualizarea din workerul modelului,
   fereastra „Model 3D” (`src/app/FereastraModel.tsx`, `src/app/modelImport.ts` cu `ModelDeImportat`), capitolul din
   manual. Pornirea +0, totalul +6,7 kB (974,7 / 1 200). **Urmează felia cu schema nouă** (forma `model` în document,
-  „Importă”, desenul pe planșă, secțiunea Modelul): v33 e încă doar pe ramura frezelor (`wip/16.B-etapa16`), iar `main` e
-  la v32, deci **forma `model` ia v35** (migrarea v34 → v35, dată de sesiunea principală pe 29.11, după ce v34, al frezelor, 16.B↑b, intră în `main`).
+  „Importă”, desenul pe planșă, secțiunea Modelul): v33 e în `main` (16.B↑a), iar v34 și v35 sunt ale frezelor (16.B↑b, 16.B↑c), deci **forma
+  `model` ia v36** (migrarea v35 → v36, „mai nouă” = 37, dată de sesiunea principală pe 29.11, după ce v35 intră în `main`).
   - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
     previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
 

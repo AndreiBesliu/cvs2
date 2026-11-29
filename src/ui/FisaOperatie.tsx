@@ -14,7 +14,7 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, CHEI_LATURA, CHEI_SENS, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
+  bandaBuna, bandaRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
   campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
@@ -470,9 +470,21 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
             vertical: fmtFreza.format(h.perete.vertical), raza: fmtFreza.format(h.perete.raza),
           })}{h.perete.margineJos > 0 && ` ${t('export.perete-rotunda-jos', { jos: fmtFreza.format(h.perete.margineJos), raza: fmtFreza.format(h.perete.raza) })}`}</span>
         )}
-        {/* Marginea profilată (ADR 0304 §4, felia 16.A↑f-4): cât se retrage muchia de sus în piesă. */}
+        {/* Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): cu minus spre piesă (umărul), fără minus spre deșeu. */}
+        {decalareAplicabila(p) && (
+          <label title={t('export.decalare.titlu')}>
+            {t('export.decalare')}
+            <input type="text" inputMode="decimal" value={p.decalare ?? '0'} data-camp="decalare" disabled={doarCitire} aria-invalid={!b.decalare}
+              onChange={(ev) => { schimba(o.cheie, { decalare: ev.target.value }); }} />
+          </label>
+        )}
+        {/* Marginea profilată (ADR 0304 §4, felia 16.A↑f-4): cât se retrage muchia de sus în piesă; cu decalarea, umărul. */}
         {h.margine && (
-          <span className="nota" data-nota="margine-profil">{t('export.margine-profil', { retragere: fmtFreza.format(h.margine.retragere) })}</span>
+          <span className="nota" data-nota="margine-profil">{h.margine.umar > 0
+            ? t('export.margine-umar', { umar: fmtFreza.format(h.margine.umar), retragere: fmtFreza.format(h.margine.retragere) })
+            : (decalareDinRand(p) ?? 0) > 0
+              ? t('export.margine-deseu', { retragere: fmtFreza.format(h.margine.retragere) })
+              : t('export.margine-profil', { retragere: fmtFreza.format(h.margine.retragere) })}</span>
         )}
       </div>);
       case 'sens': return (<div className="dx-rand">

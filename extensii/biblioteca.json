@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.52.0",
+          "data": "2026-11-29",
+          "ro": "Lanțul șenilei dintr-o bucată: „Piesa: Lanțul” tipărește zalele deja legate, cu jocul încheieturilor ales; „Fă șenila” „În lanț” pune bucățile cât încap pe pat, cât mai egale, iar ultima zală închide șenila pe bolțul primei.",
+          "en": "The track chain in one piece: “Piece: The chain” prints the links already joined, with the joint clearance you choose; “Make the track” “As a chain” adds pieces that fit on the bed, as equal as possible, and the last link closes the loop."
+        },
+        {
           "versiune": "18.51.0",
           "data": "2026-11-28",
           "ro": "Ventilatorul în „Modelul”: în „Construcții gata”, „Ventilator” pune trusa întreagă, prinsă (grinda, știfturile, carcasa, axul, bucșa și rotorul în tub); în editorul ventilatorului, „Fă-l în model” face la fel, cu valorile tale.",
@@ -256,8 +262,8 @@
           }
         }
       ],
-      "versiune": "18.51.0",
-      "continut": "b359880beac6e87c9c52203daa832a7344c05d8d25322ec5ff2dce74340d3284"
+      "versiune": "18.52.0",
+      "continut": "4b6f44791db469dcd35d9f0040ab54606005e002fb70d100e001f9d53433af56"
     }
   ]
 }
