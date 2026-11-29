@@ -15,6 +15,8 @@ def o(id, fis, vechi, nou, set, ce):
 
 FZ = 'src/model/freza.ts'
 PF = 'src/model/profilFreza.ts'
+# Din 16.A↑f-6, rotunjirea siluetei stă în modulul ei (ancorele D17, D18 mutate acolo).
+ST = 'src/model/siluetaTinuta.ts'
 FF = 'src/io/frezeFisier.ts'
 SD = 'src/app/SiluetaDesenata.tsx'
 FM = 'src/app/FrezeleMele.tsx'
@@ -47,8 +49,8 @@ o('D14', FZ, "      && x['puncte'].every((p: unknown) => Array.isArray(p) && p.l
 o('D15', PF, "      return finit(h) ? h : 0;", "      return 0;", 'm', 'capătul frezei desenate 0: tăișul n-ar mai avea margine')
 o('D16', PF, "    case 'desenata': return Array.isArray(f.puncte) && f.puncte.length >= 2 ? f.puncte : [[0, 0], [R, 0]];",
   "    case 'desenata': return [[0, 0], [R, 0]];", 'm', 'silueta frezei desenate ca o plată')
-o('D17', PF, "  const rot = puncteRotunjite(linii);", "  const rot = linii;", 'm', '„Pornește de la…” fără rotunjire')
-o('D18', PF, "    if (!ultim && !(r > rl)) continue;", "", 'm', '„Pornește de la…” păstrează punctele contopite (r egal)')
+o('D17', ST, "  const rot = puncteRotunjite(linii);", "  const rot = linii;", 'm', '„Pornește de la…” fără rotunjire')
+o('D18', ST, "    if (!ultim && !(r > rl)) continue;", "", 'm', '„Pornește de la…” păstrează punctele contopite (r egal)')
 # ── CSV-ul ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D19', FF, "  desenata: 'desenata', 'desenată': 'desenata',", "  'desenată': 'desenata',", 'm', 'felul „desenata” necunoscut în CSV')
 o('D20', FF, "[numar(n[0], virgula) ?? Number.NaN, numar(n[1], virgula) ?? Number.NaN]", "[numar(n[0], false) ?? Number.NaN, numar(n[1], false) ?? Number.NaN]", 'm',
