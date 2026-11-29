@@ -19,7 +19,7 @@ test('rețelele din texte: toate modelele, și în grupuri adânci; fără ușă
 test('rețelele din texte: un text stricat, străin, fără model sau cu o amprentă care nu arată ca una nu adaugă nimic', () => {
   assert.equal(modeleDinTexte(['{stricat "model"', 42, null, doc([]), doc([model('m', 'scurt'), model('n', 7)])]).size, 0);
   // Un relief nu e un model, chiar dacă are un câmp „retea”.
-  assert.equal(modeleDinTexte([JSON.stringify({ forma: { tip: 'relief', retea: A } })]).size, 0);
+  assert.equal(modeleDinTexte([doc([model('m', B), { tip: 'element', id: 'r', forma: { tip: 'relief', retea: A } }])]).size, 1);
 });
 
 test('ce se șterge: rețelele nefolosite și vechi; cele folosite sau puse de curând rămân', () => {
