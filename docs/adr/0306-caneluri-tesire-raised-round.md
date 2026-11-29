@@ -97,6 +97,13 @@ centrul frezei ar ajunge pe desen (diametrul drumului ar fi zero), iar la r(d) �
 peretele), adică adaosul lateral din ADR 0291 (9a), al liniei exportului: în felia aceasta decalarea e doar a frezei profilate,
 iar pe celelalte forme se refuză, cu motiv.
 
+**Documentul (v33, dat de sesiunea principală pe 29.11):** `decalare` e un câmp opțional al operației, pe orice fel, un număr
+finit în [−50, 50] mm (jumătate din plafonul diametrului sculei, ca raza colțului toroidalei); orice altceva (un text, NaN,
+infinit, peste plafon) e refuzat la ușă. Lipsa înseamnă 0. Potrivirea cu freza, latura și silueta (doar freza profilată, pe o
+parte, între limitele de mai sus) o judecă lucrarea, cu motiv, nu ușa: un document cu o decalare pe o canelură se deschide, dar
+nu se taie. Migrarea v32 → v33 schimbă doar numărul; un document marcat v32 care are deja `decalare` pe o operație (un câmp
+necunoscut atunci) e refuzat, ca ciocnire.
+
 ### §6 Probele (pentru toate feliile)
 
 - **Oracolul întâi**, cu valorile pe hârtie: secțiunea canelurii la fiecare s (lățimea la față, fundul), încrucișarea (nimic

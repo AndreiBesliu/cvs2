@@ -259,6 +259,8 @@ test('(o) ciocnirile: fiecare câmp nou, pe un document al versiunii dinainte, s
     29: ['finisare'],
     // ADR 0313 §3 (v30): câmpul `degrosare` al operației (felul îl refuză contractul v29).
     30: ['degrosare'],
+    // ADR 0306 §5 (v33): câmpul `decalare` al operației (necunoscut la v32, deci ciocnirea migrării).
+    33: ['decalare'],
   });
   const op = docV18({ tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 }, [{ id: 'o', scula: { forma: { varf: 1 } }, fundPlat: { scula: { forma: { varf: 1 } }, rest: [] }, pasLateral: 1, coborare: 1, retragereCompleta: 1, directie: 1, rest: 1, strategie: 1, rang: 1, incrustatie: { jocLateral: 1, dop: 1, sprijin: 1, frezeDop: 1, banda: 1 } }]);
   // Rândul 23 e al instanței (`texte`, ADR 0210 §7): îl judecă proba v23; aici, pașii pe operație, până la v22.

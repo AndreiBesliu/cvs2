@@ -6782,3 +6782,39 @@ export const REFUZATE_V32: readonly RefuzV18[] = [
   rF('RD11 un v31 cu profilul în fundul plat', docP32([vcarve({ fundPlat: fund({ scula: prof32(6, 3.175, [[0, 0], [1.5875, 0.2]]) }) })], 31), 'fund-plat', `${opP}.fundPlat.scula.forma.tip`, 'ADR 0304 §1: profilul vine cu v32'),
   rF('RD12 o freză de rest cu profilul care se termină sub raza ei', docP32([buzunar({ rest: [{ scula: prof32(7, 2, [[0, 0], [0.8, 0.5]]), pasLateral: 0.5 }] })]), 'rest', `${opP}.rest.0.scula.forma.puncte.1`, 'ADR 0304 §1: pe orice freză'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v33 (ADR 0306 §5, „Documentul (v33)”): decalarea marginii profilate (`decalare`, opțional, pe orice fel, un număr finit în
+// [−50, 50] mm; potrivirea cu freza și latura e a lucrării). Cazurile pe hârtie, scrise din ADR.
+
+const laV33 = (d: Liber): Liber => cuSchema(d, 33);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v33). */
+const docD33 = (alte: readonly Liber[] = [], schema = 33): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Marginea profilată `o2` pe exterior (rotunjirea Ø8), cu decalarea dată. */
+const margine33 = (v: Liber = {}): Liber => opV18({ id: 'o2', latura: 'exterior', adancime: 2, pas: 1, scula: prof32(2), ...v });
+
+export const VALIDE_V33: readonly CazV18[] = [
+  ...VALIDE_V32.map((c) => ({ nume: `${c.nume} (v33)`, doc: laV33(c.doc) })),
+  { nume: 'D01 decalarea −1 spre piesă, pe marginea profilată (ADR 0306 §5)', doc: docD33([margine33({ decalare: -1 })]) },
+  { nume: 'D02 decalarea +0,5 spre deșeu', doc: docD33([margine33({ decalare: 0.5 })]) },
+  { nume: 'D03 marginile ușii: −50 și 50 mm', doc: docD33([margine33({ decalare: -50 }), margine33({ id: 'o3', decalare: 50 })]) },
+  { nume: 'D04 decalarea 0 (cât lipsa)', doc: docD33([margine33({ decalare: 0 })]) },
+  { nume: 'D05 decalarea pe o canelură și pe un buzunar (ușa o primește; lucrarea o refuză)', doc: docD33([margine33({ latura: 'pe-linie', decalare: 0.5 }), buzunar({ decalare: -0.25 })]) },
+  { nume: 'D06 decalarea cu freza plată (ușa o primește; lucrarea o refuză)', doc: docD33([opV18({ id: 'o2', latura: 'exterior', decalare: 1 })]) },
+];
+
+const opM = 'piese.0.operatii.1';
+
+export const REFUZATE_V33: readonly RefuzV18[] = [
+  ...REFUZATE_V32.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v34)', doc: docD33([margine33({ decalare: -1 })], 34), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RE0 un v32 cu `decalare` pe marginea profilată (ciocnirea migrării)', docD33([margine33({ decalare: -1 })], 32), 'ciocnire', `${opM}.decalare`, 'ADR 0306 §5: nu e un v32 valid'),
+  rF('RE1 un v32 cu `decalare` pe un buzunar (ciocnirea, pe orice fel)', docD33([buzunar({ decalare: 0.5 })], 32), 'ciocnire', `${opM}.decalare`, 'ADR 0306 §5: nu e un v32 valid'),
+  rF('RE2 decalarea ca text', docD33([margine33({ decalare: '-1' })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr'),
+  rF('RE3 decalarea −50,001 mm', docD33([margine33({ decalare: -50.001 })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: în [−50, 50]'),
+  rF('RE4 decalarea 50,001 mm', docD33([margine33({ decalare: 50.001 })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: în [−50, 50]'),
+  rF('RE5 decalarea null', docD33([margine33({ decalare: null })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr (lipsa = 0)'),
+  rF('RE6 decalarea ca listă', docD33([margine33({ decalare: [1] })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr'),
+  rF('RE7 decalarea NaN', docD33([margine33({ decalare: Number.NaN })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
+  rF('RE8 decalarea −infinit', docD33([margine33({ decalare: Number.NEGATIVE_INFINITY })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
+];
