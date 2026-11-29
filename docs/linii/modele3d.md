@@ -68,3 +68,17 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 - 29.11: nota și ramura, făcute de sesiunea principală; sesiunea liniei, pornită de ea la 14:03, cu brief-ul ca prim
   mesaj. Urmează ADR 0350 propus.
+- 29.11: **ADR 0350 propus** (`docs/adr/0350-modelele-3d-importul-campul-zonele-decuparea.md`), cu schița
+  (<https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ>; răspunsurile se salvează în pagină, în `raspunsuri/owner`, citite
+  cu unealta bazei artifactului) și opt întrebări. Doar documente. **Codul (20.1↑a, oracolul) așteaptă răspunsurile
+  owner-ului.**
+  - Pe scurt, propunerea: modelul e un element nou (`model`, v33 de cerut la migrare), cu rețeaua în browser
+    (`cncvs2-modele`); câmpul conservativ se face din triunghiuri și e derivat (nu intră în dalele reliefului, a căror
+    cuantizare rotunjește la cel mai apropiat cod); CAM-ul e cel al reliefului, cu o cusătură „de unde vine câmpul” în
+    `src/cam/reliefFinisare.ts` (**de spus sesiunii principale înaintea feliei 20.1↑d**); zonele pe operație, și pentru
+    reliefuri (**tot de spus întâi**); decuparea 3D = profilul de azi cu „De la Z”.
+  - `trimesh` (martorul cititoarelor) e o descărcare nouă: doar cu acordul owner-ului (întrebarea 5).
+
+## Deciziile owner-ului
+
+- (încă niciuna: întrebările 1–8 din ADR 0350 sunt la el.)

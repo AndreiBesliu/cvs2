@@ -17591,3 +17591,23 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
+
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 propus, schița și întrebările (Model: Claude Fable 5.2)
+
+**Prompt:** brief-ul liniei, dat de sesiunea principală la pornirea sesiunii (owner-ul: „ok, ridica plafonul la 1200 kB
+si porneste cele patru si poti incepe 4.Proiectele”): „Începe acum: `git fetch`, `git status`, `git log -5`, citirile de
+mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
+
+**Started:** 13:55.
+**Completed:** 14:20.
+
+- **Citit:** nota liniei, `docs/lucru-in-cloud.md`, nota și ADR-urile reliefului (0310–0313), ADR 0010–0012 și 0015,
+  sonda s5 (§4.3, §4.4, §5).
+- **ADR 0350, propus:** forma `model` pe un element, rețeaua în browser după amprentă, așezarea, câmpul conservativ din
+  triunghiuri (derivat), formatele, zonele, decuparea 3D, oracolul, feliile 20.1↑a–j, mărimea; opt întrebări, cu
+  recomandarea în față.
+- **Schița:** <https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ> (trei machete, desenul câmpului, feliile, formularul;
+  baza paginii, citită o dată: goală, cum trebuie).
+- **Documentele:** indexul ADR, fișa etapei 3 (jurnalul, coada owner-ului), nota liniei, traducerile roadmap-ului.
+- **Fără cod de produs.** Porțile: rapidul din CI pe commit-ul ramurii; local, traducerile și probele documentelor.
+
