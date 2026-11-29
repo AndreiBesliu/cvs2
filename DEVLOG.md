@@ -17928,5 +17928,6 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Codul:** `src/model/masuraUnghi.ts`; în `Cote.tsx`, colțul de sub cursor (cip, arc mic, Enter), latura ținută la clic,
   unghiul dintre laturi în cipul măsurii și în bara de jos, „Păstrează unghiul”.
 - **Ales:** fără mod nou și fără setare nouă; două puncte măsoară ca înainte.
-- **Otrăvurile:** `10.4k.py`, în lucru.
+- **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
+- **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
 
