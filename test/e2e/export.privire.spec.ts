@@ -72,11 +72,18 @@ async function prinToate(page: Page): Promise<void> {
   await alege(e2, 'inc-treapta', 'interior');
   await expect(e2.locator('[data-camp="inc-treapta-latime"]')).toBeVisible();
   expect(await ceIese(page), 'urechile, rampa, intrările și treapta').toEqual([]);
-  for (const t of ['interior', 'pe-linie', 'buzunar', 'vcarve', 'incrustatie', 'incrustatie-drept']) {
+  for (const t of ['interior', 'pe-linie', 'buzunar', 'vcarve', 'tesire', 'incrustatie', 'incrustatie-drept']) {
     await alege(e1, 'latura', t);
     await expect(e1.locator('input[data-camp="latura"]:checked')).toHaveValue(t);
     expect(await ceIese(page), t).toEqual([]);
   }
+  // Teșirea (ADR 0306 §3, felia 16.B↑d-4): peretele rotunjit, cu raza, și fundul plat cu freza dreaptă.
+  await alege(e1, 'latura', 'tesire');
+  await alege(e1, 'perete', 'convex');
+  await e1.locator('[data-camp="fund-plat"]').check();
+  await expect(e1.locator('[data-camp="raza-perete"]')).toBeVisible();
+  await expect(e1.locator('[data-camp="fund-biblioteca"]')).toBeVisible();
+  expect(await ceIese(page), 'teșirea rotunjită cu fundul plat').toEqual([]);
   // Canelura cu toroidala (ADR 0303, felia 16.A↑e-4): raza colțului, lângă forma frezei.
   await alege(e1, 'latura', 'pe-linie');
   await e1.locator('[data-camp="forma-scula"]').selectOption('toroidala');

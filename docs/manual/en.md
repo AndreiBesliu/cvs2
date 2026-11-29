@@ -1708,7 +1708,9 @@ and each pass cuts at most the step down. Under the role, **Wall**: **Straight, 
 wall reaches the depth, the bottom is flat. **Chamfer stepover** is the distance between the rings (by default, 10 % of the
 cutter; smaller gives a smoother wall). For a chamfer the cutter stays the one it had; a V bit with the same angle as the wall
 cuts it exactly, and the depth is at most its cone. A V-carve's flat bottom stays, as the bottom's straight cutter. A wall drawn
-from points only comes from a project that already has one.
+from points only comes from a project that already has one. In the export window the chamfer is a **Cut type** card: its sheet
+has the **Wall** group (the kind, the angle or the radius, the stepover, with the section drawn) and **Flat bottom**, with the
+straight cutter (without rest cutters); switched to chamfer there, a row gets the 90° V wall and a stepover of 10 % of the cutter.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

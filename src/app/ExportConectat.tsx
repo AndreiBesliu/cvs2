@@ -293,6 +293,15 @@ function randuriFoii(
           } : null,
         } : {}),
         ...(o.tip === 'gaurire' ? { tip: 'gaurire' as const, ...(o.retragereCompleta !== undefined ? { retragereCompleta: o.retragereCompleta } : {}) } : {}),
+        // Teșirea (ADR 0306 §3, felia 16.B↑d-4): peretele, pasul lateral și fundul plat (o freză dreaptă, fără rest: rândul există
+        // doar așa, `operatieCuRand`).
+        ...(o.tip === 'tesire' && o.tesire ? {
+          tip: 'tesire' as const, tesire: { sectiune: o.tesire.sectiune },
+          ...(o.pasLateral !== undefined ? { pasLateral: o.pasLateral } : {}),
+          fundPlat: o.fundPlat ? {
+            numar: o.fundPlat.scula.numar, diametru: o.fundPlat.scula.diametru, pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),
+          } : null,
+        } : {}),
       },
     };
   }));
