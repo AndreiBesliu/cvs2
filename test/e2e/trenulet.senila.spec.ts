@@ -114,9 +114,12 @@ test('lanțul: 10 zale cu jocul 0,4 au 38,4 × 121,6; STL-ul închis; mai multe 
   await seteaza(page, '#at-sn-zale', '20');
   await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 20 de zale, jocul 0,4 mm');
   await expect(page.locator('#at-avert')).toContainText('Lanțul are 20 de zale (237,6 mm) și nu încape pe patul de 180 × 180 mm: pe el încap cel mult 14 zale.');
+  // 12 zale: 11 · 11,6 + 17,2 = 144,8; cu jocul 0,6, 11 · 11,4 + 17,2 = 142,6 (piesa se reface)
   await seteaza(page, '#at-sn-zale', '12');
+  await expect(page.locator('#at-cote')).toContainText('38,4 × 144,8');
   await seteaza(page, '#at-sn-joc', '0.6');
   await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 12 zale, jocul 0,6 mm');
+  await expect(page.locator('#at-cote')).toContainText('38,4 × 142,6');
   await expect(page.locator('#at-avert')).toBeHidden();
   await page.locator('#at-sn-gauri [data-v="nu"]').click();
   await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 12 zale, jocul 0,6 mm, fără găuri');

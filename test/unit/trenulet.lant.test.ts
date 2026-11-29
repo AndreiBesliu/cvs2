@@ -16,7 +16,8 @@ import { createRequire } from 'node:module';
 
 type P3 = [number, number, number];
 type Tri = [P3, P3, P3];
-type Piesa = { tri: Tri[]; dim: number[]; avert: string[]; baza: number[] };
+type Prindere = { fel: string; p: P3; d: P3; lung: number };
+type Piesa = { tri: Tri[]; dim: number[]; avert: string[]; baza: number[]; prinderi: Prindere[] };
 type Lego = {
   efective(): Record<string, number>;
   construieste(d: Record<string, unknown>): Piesa;
@@ -131,6 +132,21 @@ test('ultima zală e chiar zala separată; celelalte sunt aceeași zală de lan�
     };
     egale(Z.zala(3), ss, `jocul ${joc}, găuri ${gauriStift}: ultima zală`);
     for (const i of [1, 2]) egale(Z.zala(i), Z.zala(0), `jocul ${joc}: zala ${i} e zala 0`);
+  }
+});
+
+test('prinderile, pe hârtie: găurile fiecărei zale, bolțul primei (y 0), clema ultimei (y −(n − 1)·(12 − joc) − 12)', () => {
+  for (const joc of JOCURI) {
+    const n = 4, p = lant({ zale: n, joc }), b = p.baza, pas = 12 - joc;
+    // în cadrul lanțului (bolțul primei zale la y 0, z 5,6); rotunjite la 0,001 (corpurile sunt mișcate cu ~1e-4)
+    // (tablourile motorului vin din alt context: copiate întâi)
+    const loc = (fel: string) => Array.from(p.prinderi).filter((c) => c.fel === fel).map((c) => [c.p[0] + b[0]!, c.p[1] + b[1]!, c.p[2] + b[2]!].map((v) => Math.round(v * 1000) / 1000 + 0));
+    const ys = (fel: string) => [...new Set(loc(fel).map((q) => q[1]))].sort((u, v) => v - u);
+    assert.deepEqual(ys('bara'), [0], `jocul ${joc}: bolțul liber e al primei zale`);
+    assert.deepEqual(loc('bara').map((q) => q[2]), [5.6, 5.6]);
+    assert.deepEqual(ys('clema'), [Math.round((-(n - 1) * pas - 12) * 1000) / 1000], `jocul ${joc}: clema liberă e a ultimei zale`);
+    assert.deepEqual(ys('gauraStift'), Array.from({ length: n }, (_, i) => Math.round((-6.8 - i * pas) * 1000) / 1000), `jocul ${joc}: găurile fiecărei zale`);
+    assert.deepEqual([...new Set(loc('gauraStift').map((q) => Math.abs(q[0])))], [8], 'găurile, la x ±8');
   }
 });
 
@@ -257,5 +273,11 @@ test('marginile: zalele, jocul, lanțul care nu încape pe pat', () => {
   // 20 de zale, jocul 0,4: 19 · 11,6 + 17,2 = 237,6 mm
   assert.deepEqual(simplu(lant({ zale: 20 }).avert), ['Lanțul are 20 de zale (237,6 mm) și nu încape pe patul de 180 × 180 mm: pe el încap cel mult 14 zale.']);
   assert.deepEqual(simplu(lant({ zale: 14 }).avert), []);
+  // zalele, întregi: 3,4 și 2,6 dau lanțul de 3 (cu clema ultimei zale libere)
+  for (const z of [3.4, 2.6]) {
+    const p = lant({ zale: z });
+    assert.equal(p.tri.length, lant({ zale: 3 }).tri.length, `${z} zale: lanțul de 3`);
+    assert.equal(p.prinderi.filter((c) => c.fel === 'clema').length, 4, `${z} zale: clema ultimei zale`);
+  }
   assert.equal(lant({ zale: 15 }).avert.length, 1, '15 zale (179,6 mm) nu încap pe latura de 170');
 });
