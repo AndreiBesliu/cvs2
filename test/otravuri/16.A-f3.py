@@ -35,13 +35,14 @@ o('H06', FF, "forma.tip === 'toroidala' || forma.tip === 'profil';\n}", "forma.t
   'rândul nu poartă profilul: Tăierea nu-l oferă pe canelură')
 o('H07', FF, "&& f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil')));", "&& f.scula.forma?.tip !== 'toroidala')));", 'm',
   'operația cu profilul pe o freză de rest primește rând (Exportă l-ar face plată)')
-o('H08', ER, "    return b.tip === 'profil' && a.puncte.length === b.puncte.length\n      && a.puncte.every(([r, h], i) => egal(r, b.puncte[i]![0]) && egal(h, b.puncte[i]![1]));",
-  "    return b.tip === 'profil';", 'm', 'două siluete luate drept aceeași freză (același T)')
+o('H08', ER, "    return x.length === y.length && x.every(([r, h], i) => egal(r, y[i]![0]) && egal(h, y[i]![1]));",
+  "    return true;", 'm', 'două siluete luate drept aceeași freză (același T)')
 o('H09', ER, "  return motivProfilRand(p) === null;", "  return true;", 'm',
   'fereastra lasă profilul în buzunar și pe o parte peste înălțimea lui (ancora mutată în 16.A↑f-4)')
 o('H10', ER, "  if (p.formaScula === 'profil') return p.profil !== undefined && p.profil.length >= 2 ? { tip: 'profil', puncte: p.profil } : undefined;",
   "  if (p.formaScula === 'profil') return null;", 'm', 'rândul cu profil scrie o freză plată')
-o('H11', ER, "  if (loc.forma?.tip === 'profil') return null;\n", '', 'm', 'un profil pus înapoi în bibliotecă fără felul lui')
+# H11 (profilul refuzat la „Pune-o înapoi”) a ieșit în 16.A↑f-6: profilul se pune înapoi ca „Desenată”; otrava inversă e F01
+# din `test/otravuri/16.A-f6.py`.
 o('H12', ER, "      rez.push({ camp: 'silueta', aici: pa.puncte[pa.puncte.length - 1]![1], acolo: pb.puncte[pb.puncte.length - 1]![1] });",
   "      void 0;", 'm', 'nota bibliotecii nu vede silueta schimbată')
 o('H13', VO, "nume: aceeasi ? o.nume : numeMana, forma: { ...(vechiul ?? {}), tip: 'profil', puncte } }",
