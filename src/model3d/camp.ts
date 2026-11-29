@@ -63,7 +63,6 @@ function taie(P: Float64Array, n: number, Q: Float64Array, ax: 0 | 1, lim: numbe
     if (ia !== ib) {
       const t = (lim - va) / (vb - va);
       Q[3 * m] = P[a]! + t * (P[b]! - P[a]!); Q[3 * m + 1] = P[a + 1]! + t * (P[b + 1]! - P[a + 1]!); Q[3 * m + 2] = P[a + 2]! + t * (P[b + 2]! - P[a + 2]!);
-      Q[3 * m + ax] = lim;
       m++;
     }
   }

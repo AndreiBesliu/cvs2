@@ -98,6 +98,13 @@ test('STL: refuzurile (nici binar, nici ASCII; vârfuri care nu fac triunghiuri;
   assert.equal(motiv(txt('solid a\nvertex 0 0 0 9\nvertex 1 0 0\nvertex 0 1 0\nendsolid a\n')), 'format', 'un rând cu patru numere nu e un vârf');
   // Un binar trunchiat (mărimea nu e 84 + 50 · n) nu e binar; fără „solid”, nu e nici ASCII.
   assert.equal(motiv(scrieStlBinarO(TETRA).subarray(0, 84 + 50 * 4 - 1)), 'format');
+  // Un binar cu octeți în plus nu e binar (mărimea e exact 84 + 50 · n).
+  const lung = new Uint8Array(84 + 50 * 4 + 3);
+  lung.set(scrieStlBinarO(TETRA));
+  assert.equal(motiv(lung), 'format');
+  // „vertexa” nu e „vertex”: rândul nu e un vârf, deci rămân trei vârfuri, un triunghi.
+  const aproape = citesteStl(txt('solid a\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nvertexa 5 5\nendsolid a\n'));
+  assert.ok(aproape.ok && aproape.T.length === 9);
   // Toate triunghiurile degenerate.
   assert.equal(motiv(scrieStlBinarO([0, 0, 0, 1, 1, 1, 2, 2, 2])), 'fara-triunghiuri');
   assert.equal(motiv(txt('solid a\nvertex 0 0 0\nvertex 1 1 1\nvertex 2 2 2\nendsolid a\n')), 'fara-triunghiuri');
@@ -239,12 +246,14 @@ test('câmpul pe benzi: orice împărțire pe rânduri dă exact câmpul întreg
 });
 
 test('bazinul modelului (în Node, în proces): citirea unui STL și câmpul pe benzi, prin granița workerului', async () => {
-  const T = canonicO([...trepteO(4, 20, 2, 3), ...semisferaO(6, 30, 10, 6, 12)]).T, fisier = scrieStlBinarO(T) as Uint8Array<ArrayBuffer>;
+  const T = canonicO([...trepteO(4, 20, 2, 3), ...semisferaO(6, 30, 10, 6, 12)]).T;
+  // Fișierul are în plus un triunghi coliniar: se scoate și se numără.
+  const fisier = scrieStlBinarO([...T, 0, 0, 0, 1, 1, 1, 2, 2, 2]) as Uint8Array<ArrayBuffer>;
   const citit = await modelInBazin({ tip: 'citeste', format: 'stl', fisier });
   assert.ok(citit.tip === 'citeste' && citit.ok);
   assert.equal(citit.amprenta, amprentaReteaO(T));
   assert.equal(citit.triunghiuri, T.length / 9);
-  assert.equal(citit.scoase, 0);
+  assert.equal(citit.scoase, 1);
   assert.equal(citit.fel, 'binar');
   assert.deepEqual(citit.cutie, { min: [0, 0, 0], max: [36, 20, 12] });
   const a = { fata: 'sus', tura: 1 } satisfies AsezareO, o = asazaO(T, a), g = grilaO(o.marime, 1);

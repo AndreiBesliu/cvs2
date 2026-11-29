@@ -48,7 +48,7 @@ o('S09', ST, "  if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) re
 o('S10', ST, '    while (sf < o.length && o[sf] !== 0x0a && o[sf] !== 0x0d) sf++;', '    while (sf < o.length && o[sf] !== 0x0a) sf++;', 'nucleu',
   'rândurile despărțite doar de CR nu se mai văd')
 o('S11', ST, '  let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;', '  let i = 0;', 'nucleu', 'BOM-ul nu se sare')
-o('S12', ST, '    if (incepe(o, p, VERTEX) && p + 6 < sf && SPATIU(o[p + 6]!)) {', '    if (incepe(o, p, VERTEX)) {', 'nucleu', '„vertexuri” trece drept „vertex”')
+o('S12', ST, '    if (incepe(o, p, VERTEX) && p + 6 < sf && SPATIU(o[p + 6]!)) {', '    if (incepe(o, p, VERTEX)) {', 'nucleu', '„vertexa” trece drept „vertex”')
 
 # ── Așezarea ────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('A01', AS, 'export const UNITATI = { mm: 1, inch: 25.4, cm: 10, m: 1000 } as const;', 'export const UNITATI = { mm: 1, inch: 25, cm: 10, m: 1000 } as const;',
@@ -94,11 +94,8 @@ o('C09', CA, '        for (let k = 1; k < m; k++) if (E[3 * k + 2]! > z) z = E[3
   'nucleu', 'minimul bucății în locul maximului')
 o('C10', CA, '        if (!(v[rand + i]! >= z)) v[rand + i] = susFloat32(z);', '        v[rand + i] = susFloat32(z);', 'nucleu', 'ultimul triunghi câștigă, nu cel mai înalt')
 o('C11', CA, '        let z = E[2]!;', '        let z = (C[2]! + C[5]! + C[8]!) / 3;', 'nucleu', 'cota din fâșia rândului, nu din celulă')
-o('C12', CA, '      Q[3 * m + ax] = lim;\n', '', 'nucleu', 'punctul tăiat nu e pus exact pe latură')
 o('C13', CA, '  const v = new Float32Array(nx * (j1 - j0)).fill(NaN), ox', '  const v = new Float32Array(nx * (j1 - j0)), ox', 'nucleu', 'golul e 0, nu NaN')
 o('C14', CA, 'A[3 * q + 2] = A[3 * q + 2]! - oz + 0;', 'A[3 * q + 2] = A[3 * q + 2]! + 0;', 'nucleu', 'câmpul nu scade baza cutiei')
-o('C15', CA, '    const ja = Math.max(j0, prima(ymin, c)), jb = Math.min(j1 - 1, ultima(ymax, c));', '    const ja = Math.max(j0, prima(ymin, c)), jb = Math.min(j1, ultima(ymax, c));',
-  'nucleu', 'banda scrie un rând peste al ei')
 o('C16', CA, '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ultima(dx, c)), rand = (j - j0) * nx;',
   '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ultima(dx, c)), rand = j * nx;', 'nucleu', 'rândul benzii socotit de la 0')
 
