@@ -76,7 +76,7 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
 
 /** Poza unei alegeri, ca SVG decorativ (numele alegerii e textul cartonașului). */
 export const Poza = ({ k }: { k: string }): ReactNode =>
-  <svg className="dx-ilu dx-poza" viewBox="0 0 64 44" aria-hidden="true">{POZE[k] ?? LEMN}</svg>;
+  <svg className="dx-ilu dx-poza" data-poza="" viewBox="0 0 64 44" aria-hidden="true">{POZE[k] ?? LEMN}</svg>;
 
 /** O variantă: valoarea, textul, o notă scurtă sub el; `motiv` o oprește și se scrie în locul notei. */
 export type Varianta<T extends string> = {
@@ -91,7 +91,7 @@ export function Card<T extends string>({ 'data-camp': camp, poze, nume, x, ales,
   'data-camp': string; poze: string; nume: string; x: Varianta<T>; ales: boolean; oprit: boolean; onAlege: (v: T) => void;
 }): ReactNode {
   return (
-    <label className="dx-card" title={x.motiv ?? x.titlu}>
+    <label className="dx-card" data-card={x.v} title={x.motiv ?? x.titlu}>
       <input type="radio" name={nume} value={x.v} checked={ales} disabled={oprit || x.motiv !== undefined} data-camp={camp}
         onChange={() => { onAlege(x.v); }} />
       <Poza k={`${poze}.${x.v}`} />
@@ -105,7 +105,7 @@ export function Card<T extends string>({ 'data-camp': camp, poze, nume, x, ales,
 export const GrupCartonase = ({ eticheta, titlu, mari = false, children, ...rest }: {
   eticheta: string; titlu?: string | undefined; mari?: boolean; children: ReactNode; 'data-alegere'?: string;
 }): ReactNode => (
-  <div className={mari ? 'dx-carduri mari' : 'dx-carduri'} role="radiogroup" aria-label={eticheta} title={titlu} {...rest}>{children}</div>
+  <div className={mari ? 'dx-carduri mari' : 'dx-carduri'} data-carduri="" role="radiogroup" aria-label={eticheta} title={titlu} {...rest}>{children}</div>
 );
 
 /**

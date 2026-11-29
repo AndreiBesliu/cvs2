@@ -45,7 +45,7 @@ test('găurirea din fereastra exportului: refuzul cu motiv, ciocănirea în cent
   await page.goto('/');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="gaurire"]').check();
   // Ce e al profilului nu apare pe fișă (ADR 0290), cu nota de ce, sub Tăietura.
   for (const camp of ['urechi', 'rampa', 'intrari', 'colturi']) await expect(rand.locator(`[data-camp="${camp}"]`)).toHaveCount(0);
@@ -96,10 +96,10 @@ test('găurirea din fereastra exportului: refuzul cu motiv, ciocănirea în cent
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
   await expect(page.locator('[data-nod="operatie"]')).toHaveText(['Găurire pe 1 cerc: 10 mm în pași de 3 mm, T1 Ø16']);
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"]:checked')).toHaveValue('gaurire');
+  await expect(page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"]:checked')).toHaveValue('gaurire');
   // Pe elice (Ø16), ieșirea din gaură nu se aplică: câmpul lipsește; cu freza cât cercul, revine cu valoarea ținută.
   await expect(page.locator('[data-camp="retragere"]')).toHaveCount(0);
-  await page.locator('[data-fisa="op"]').first().locator('[data-camp="diametru"]').fill('30');
+  await page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-camp="diametru"]').fill('30');
   await expect(page.locator('[data-camp="retragere"]')).toHaveValue('2');
 });
 
@@ -107,11 +107,11 @@ test('găurirea se oferă doar pe un rând numai cu cercuri: dreptunghiul n-o ar
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const latura = page.locator('[data-fisa="op"]').first().locator('[data-alegere="latura"]');
+  const latura = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-alegere="latura"]');
   await expect(latura).toBeVisible();
   // Pe un rând fără cercuri, găurirea stă pe cartonaș, oprită, cu motivul (ADR 0290, 28.8↑b-3).
   const optiuni = await latura.locator('input:enabled').evaluateAll((o) => o.map((x) => (x as HTMLInputElement).value));
   expect(optiuni).toContain('buzunar');
   expect(optiuni).not.toContain('gaurire');
-  await expect(latura.locator('.dx-card').filter({ has: page.locator('input[value="gaurire"]') })).toContainText('doar pe cercuri');
+  await expect(latura.locator('[data-card]').filter({ has: page.locator('input[value="gaurire"]') })).toContainText('doar pe cercuri');
 });

@@ -64,8 +64,8 @@ test('supracursa: lângă Z0, valorile greșite oprite, gaura și decuparea dopu
   await expect(camp).toHaveAttribute('aria-invalid', 'false');
   await expect(page.getByTestId('export-invalid')).toHaveCount(0);
   // Gaura cu dopul decupat, cu marginea 8 (freza Ø6 a locașului).
-  await page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  await page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await alege(inc, 'inc-locas', 'gaura');
   await alege(inc, 'inc-dop', 'decupat');
   await inc.locator('[data-camp="inc-margine"]').fill('8');
@@ -106,8 +106,8 @@ test('supracursa 0: gaura și decuparea dopului exact prin plăcile lor, ca îna
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(page.locator('[data-camp="supracursa"]')).toHaveValue('0');
-  await page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  await page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await alege(inc, 'inc-locas', 'gaura');
   await alege(inc, 'inc-dop', 'decupat');
   await inc.locator('[data-camp="inc-margine"]').fill('8');
@@ -136,7 +136,7 @@ test('bifa tăieturilor cât foaia: implicit pusă, ascunsă fără supracursă;
   await page.locator('[data-camp="supracursa"]').fill('0,5');
   await expect(bifa).toBeEnabled();
   await expect(bifa).toBeChecked();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('[data-camp="adancime"]').fill('18');
   const descarcari: Download[] = [];
   page.on('download', (d) => { descarcari.push(d); });
@@ -152,7 +152,7 @@ test('bifa tăieturilor cât foaia: implicit pusă, ascunsă fără supracursă;
   // În proiect, adâncimea e cea scrisă; bifa scoasă rămâne scoasă (o ține aplicația).
   await page.getByRole('button', { name: 'Închide' }).click();
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-fisa="op"]').first().locator('[data-camp="adancime"]')).toHaveValue('18');
+  await expect(page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-camp="adancime"]')).toHaveValue('18');
   await expect(page.locator('[data-camp="supracursa-prin-foaie"]')).not.toBeChecked();
   await expect(page.locator('[data-camp="supracursa"]')).toHaveValue('0,5');
 });

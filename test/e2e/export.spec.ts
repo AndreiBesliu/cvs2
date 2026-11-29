@@ -647,7 +647,7 @@ async function tragePeRand(page: Page, maner: string, rand: string): Promise<voi
   await page.locator(maner).scrollIntoViewIfNeeded();
   const a = await page.locator(maner).boundingBox();
   const b = await page.locator(rand).boundingBox();
-  const l = await page.locator('.dx-lista').boundingBox();
+  const l = await page.locator('[data-lista]').boundingBox();
   if (!a || !b || !l) throw new Error('mânerul, rândul sau lista n-are cutie');
   for (const y of [a.y + a.height / 2, b.y + b.height / 2]) {
     if (y < l.y || y > l.y + l.height) throw new Error(`punctul tragerii (y ${Math.round(y)}) iese din partea văzută a listei`);

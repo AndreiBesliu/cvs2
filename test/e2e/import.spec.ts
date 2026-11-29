@@ -203,7 +203,7 @@ test('CNC-referinta.svg (ADR 0037 §11, §12): valul vine ca o cale deschisă, c
   await expect(val).toContainText('cale deschisă 150,00 × 34,64, 1 segment, la X 160,00, Y 42,68');
   await expect(val.locator('input[data-camp="latura"]:checked')).toHaveValue('pe-linie');
   // Un rând cu o singură cale deschisă: pe linie, stânga, dreapta (ADR 0037 §12).
-  await expect(val.locator('[data-alegere="latura"] .dx-card > span')).toHaveText(['pe linie', 'stânga', 'dreapta']);
+  await expect(val.locator('[data-alegere="latura"] [data-card] > span')).toHaveText(['pe linie', 'stânga', 'dreapta']);
   // Pe o cale deschisă, urechile vin într-o versiune următoare: nu apar pe fișă, cu nota de ce (ADR 0290).
   await expect(val.locator('[data-camp="urechi"]')).toHaveCount(0);
   await expect(val.locator('[data-nota="nu-se-aplica"]')).toBeVisible();

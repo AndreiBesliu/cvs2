@@ -17,13 +17,13 @@ test('o formă desenată: forma și mărimea, apoi locul pe al doilea rând, mai
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
   const r = rand(page, 'e1/e1');
-  await expect(r.locator('.dx-nume')).toHaveText('dreptunghi 100,00 × 60,00');
-  await expect(r.locator('.dx-unde')).toHaveText('la X 20,00, Y 20,00');
+  await expect(r.locator('[data-parte="nume"]')).toHaveText('dreptunghi 100,00 × 60,00');
+  await expect(r.locator('[data-parte="unde"]')).toHaveText('la X 20,00, Y 20,00');
   // Locul stă sub nume, cu litera mai mică.
-  const [n, u] = await Promise.all([r.locator('.dx-nume').boundingBox(), r.locator('.dx-unde').boundingBox()]);
+  const [n, u] = await Promise.all([r.locator('[data-parte="nume"]').boundingBox(), r.locator('[data-parte="unde"]').boundingBox()]);
   expect(u!.y).toBeGreaterThanOrEqual(n!.y + n!.height - 0.5);
   const marime = (sel: string): Promise<number> => r.locator(sel).evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
-  expect(await marime('.dx-unde')).toBeLessThan(await marime('.dx-nume'));
+  expect(await marime('[data-parte="unde"]')).toBeLessThan(await marime('[data-parte="nume"]'));
   // Numele accesibil al rândului citește numele, apoi locul, despărțite.
   await expect(r).toHaveAccessibleName(/^dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00 /);
   await r.click();
@@ -36,10 +36,10 @@ test('o piesă importată își arată numele din fișier, pe fiecare operație 
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const nume = page.locator('[data-nav-op] .dx-nume');
+  const nume = page.locator('[data-nav-op] [data-parte="nume"]');
   // Lista e în ordinea tăierii: întâi interiorul, pe două contururi, apoi exteriorul, pe unul (ca în arborele proiectului).
   await expect(nume).toHaveText(['logo-80mm (+1)', 'logo-80mm']);
-  const unde = page.locator('[data-nav-op] .dx-unde');
+  const unde = page.locator('[data-nav-op] [data-parte="unde"]');
   await expect(unde).toHaveCount(2);
   for (const u of await unde.allTextContents()) expect(u).toMatch(/^la X -?\d+,\d{2}, Y -?\d+,\d{2}$/);
 });
@@ -51,8 +51,8 @@ test.describe('pe telefonul culcat', () => {
     await adauga(page, 'dreptunghi');
     await page.locator('[data-actiune="export.gcode"]').click();
     const r = rand(page, 'e1/e1');
-    await expect(r.locator('.dx-nume')).toBeVisible();
-    await expect(r.locator('.dx-unde')).toBeHidden();
-    await expect(r.locator('.dx-meta')).toBeHidden();
+    await expect(r.locator('[data-parte="nume"]')).toBeVisible();
+    await expect(r.locator('[data-parte="unde"]')).toBeHidden();
+    await expect(r.locator('[data-parte="meta"]')).toBeHidden();
   });
 });

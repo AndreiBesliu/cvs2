@@ -16,7 +16,7 @@ test('strategia paralelă din fereastra exportului: liniile la 30°, fundul plat
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="buzunar"]').check();
   await rand.locator('[data-camp="diametru"]').fill('12');
   await rand.locator('[data-camp="adancime"]').fill('10');
@@ -53,6 +53,6 @@ test('strategia paralelă din fereastra exportului: liniile la 30°, fundul plat
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
   await expect(panou).toContainText('linii paralele la 30°');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(aleasa(page.locator('[data-fisa="op"]').first(), 'strategie')).toHaveValue('paralel');
+  await expect(aleasa(page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), 'strategie')).toHaveValue('paralel');
   await expect(page.locator('[data-camp="unghi-paralel"]')).toHaveValue('30');
 });

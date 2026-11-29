@@ -16,7 +16,7 @@ test('buzunarul din fereastra exportului: dreptunghiul 100 × 60 se golește la 
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="buzunar"]').check();
   const pas = page.locator('[data-camp="pas-lateral"]');
   await expect(pas).toHaveValue('2,4');
@@ -59,7 +59,7 @@ test('buzunarul din fereastra exportului: dreptunghiul 100 × 60 se golește la 
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
   await expect(page.locator('[data-nod="operatie"]')).toHaveText(['Buzunar pe 1 contur: 3 mm în treceri de 3 mm, T1 Ø6']);
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"]:checked')).toHaveValue('buzunar');
+  await expect(page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"]:checked')).toHaveValue('buzunar');
   await expect(page.locator('[data-camp="pas-lateral"]')).toHaveValue('2,4');
 });
 
@@ -73,8 +73,8 @@ test('coborârea în buzunar: zigzagul își arată rampele, elicea iese în pro
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"][value="buzunar"]').check();
-  const op = page.locator('[data-fisa="op"]').first();
+  await page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"][value="buzunar"]').check();
+  const op = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(aleasa(op, 'coborare')).toHaveValue('plonjare');
   await expect(page.locator('[data-camp="unghi-coborare"]')).toHaveCount(0);
   await alege(op, 'coborare', 'zigzag');
@@ -117,6 +117,6 @@ test('coborârea în buzunar: zigzagul își arată rampele, elicea iese în pro
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
   await expect(panou).toContainText('Elice, 3°, raza 3.00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(aleasa(page.locator('[data-fisa="op"]').first(), 'coborare')).toHaveValue('elice');
+  await expect(aleasa(page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), 'coborare')).toHaveValue('elice');
   await expect(page.locator('[data-camp="raza-elice"]')).toHaveValue('3');
 });

@@ -255,9 +255,9 @@ const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, t
       <button type="button" className="dx-nav" data-nav={o.cheie} aria-current={curent} data-gresit={gresit ? '' : undefined}
         onClick={() => { a.du(o.cheie); }}>
         {/* Numele, apoi locul (felia 28.8↑s); fără rândul listei, numele întreg. */}
-        <span className="dx-nume">{o.lista?.nume ?? o.descriere}</span>
-        {o.lista && o.lista.unde !== '' && <span className="dx-unde">{o.lista.unde}</span>}
-        <span className="dx-meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
+        <span className="dx-nume" data-parte="nume">{o.lista?.nume ?? o.descriere}</span>
+        {o.lista && o.lista.unde !== '' && <span className="dx-unde" data-parte="unde">{o.lista.unde}</span>}
+        <span className="dx-meta" data-parte="meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
       </button>
     </div>
 );
@@ -1683,7 +1683,7 @@ export function DialogExport(
           <span id={`${idGrup}-e`} data-descriere hidden>{explicatie}</span>
           <ButonMaiMult deschis={deschisa} onComuta={() => { comutaExplicatia(loc); }} />
         </div>
-        <div className="dx-campuri">
+        <div className="dx-campuri" data-campuri="">
           {corp}
           <div className="dx-greseli" data-greseli aria-live="polite">
             {greseli.map((g, i) => (typeof g === 'string' ? <p className="dx-greseala" data-greseala id={`${idGrup}-g${String(i)}`} key={g}>{g}</p>
@@ -1779,12 +1779,12 @@ export function DialogExport(
             <span className="dx-sectiune">{t('export.lista.inainte')}</span>
             <button type="button" className="dx-nav" data-nav="foaia" aria-current={curent === 'foaia'} data-gresit={supracursaBuna ? undefined : ''}
               onClick={() => { du('foaia', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.foaia')}</span>
-              <span className="dx-meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.foaia')}</span>
+              <span className="dx-meta" data-parte="meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
             </button>
             <button type="button" className="dx-nav" data-nav="masina" aria-current={curent === 'masina'} data-gresit={numeBun && aerBun ? undefined : ''} onClick={() => { du('masina', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.masina')}</span>
-              <span className="dx-meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.masina')}</span>
+              <span className="dx-meta" data-parte="meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
             </button>
             <span className="dx-sectiune">{t('export.lista.operatii')}</span>
         <div className="ordine-taierii" data-testid="ordine-taierii">
@@ -1816,9 +1816,9 @@ export function DialogExport(
             {cuRezultat && (
               <button type="button" className="dx-nav" data-nav="rezultatul" aria-current={curent === 'rezultatul'}
                 data-avertisment={stare?.ok && stare.avertismente.length > 0 ? '' : undefined} onClick={() => { du('rezultatul', 'titlu'); }}>
-                <span className="dx-nume">{t('export.fisa.rezultatul')}</span>
+                <span className="dx-nume" data-parte="nume">{t('export.fisa.rezultatul')}</span>
                 {stare?.ok && (
-                  <span className="dx-meta">{[
+                  <span className="dx-meta" data-parte="meta">{[
                     ...(stare.rezumat.ok ? [durata(stare.rezumat.total.secunde, limba)] : []),
                     ...(stare.avertismente.length > 0 ? [t('export.rezultat.meta.avertismente', { n: stare.avertismente.length })] : []),
                   ].join(' · ')}</span>
@@ -1835,11 +1835,11 @@ export function DialogExport(
         {(foi ?? 0) > 1 && (
           <div className="ordine-taierii" data-testid="export-foi-alegere">
             <span className="eticheta">{t('export.foi')}</span>
-            <div className="dx-carduri mari" role="group" aria-label={t('export.foi')}>
-              <button type="button" className="dx-card" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
+            <div className="dx-carduri mari" data-carduri="" role="group" aria-label={t('export.foi')}>
+              <button type="button" className="dx-card" data-card="activa" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
                 <Poza k="foi.activa" /><span>{t('export.foi.activa')}</span>
               </button>
-              <button type="button" className="dx-card" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
+              <button type="button" className="dx-card" data-card="toate" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
                 <Poza k="foi.toate" /><span>{t('export.foi.toate', { n: foi ?? 0 })}</span>
               </button>
             </div>
