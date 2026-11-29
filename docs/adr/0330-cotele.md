@@ -949,6 +949,14 @@ Unghiul se putea cota (felul Unghi: trei puncte sau două laturi), dar Măsoară
   (ar schimba ce face azi al treilea clic: o măsură nouă).
 - **Cifrele:** unitare 7 (`cote.masura.unghi.test.ts`, pe hârtie), în browser 6 (`cote.masura.unghi.spec.ts`).
   Otrăvurile 29 / 29 (`test/otravuri/10.4k.py`: 15 unitare, 14 în browser), toate prinse din prima.
+- **Reparat pe 29.11, după completul unirii (roșu la o singură probă):** cipul măsurii crescuse (unghiul dintre laturi și
+  „Păstrează unghiul”), iar pânza se întinde pe sub panouri, deci capătul lui ajungea sub panoul din dreapta; cu fontul
+  lat de pe Linux, butonul nu se mai putea apăsa. Local trecea la 4 px. Acum cipul măsurii și cel al colțului rămân în
+  zona liberă a pânzei (`useInZona`, `src/app/inZona.ts`): ce iese pe dreapta sau jos vine înapoi cât iese; mutat pe
+  amândouă axele ar acoperi punctul lui (iar clicul următor ar cădea pe cip), deci atunci sare deasupra punctului; unul
+  mai lat decât zona își rupe textul. Probele: unitare 4 (`inZona.test.ts`, pe hârtie), în browser 3 noi, cu fontul lat
+  (cipul în zonă și butonul apăsat; măsura lângă colțul din dreapta-jos; cipul unui colț de lângă margine). Otrăvurile
+  reparației 10 / 10 (6 unitare, 4 în browser): în total 39 / 39.
 
 ## Implementarea (10.4↑l)
 

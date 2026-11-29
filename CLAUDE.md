@@ -1692,6 +1692,9 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   s-a dat clic, cu „Păstrează unghiul” (la paralele, distanța dintre ele). Partea pură e `src/model/masuraUnghi.ts`. **Un
   clic pe o latură, în Măsoară, ține și latura: o probă e2e care măsoară două puncte de pe laturi diferite vede în cip și
   „Între laturi: …”.**
+  **Un cip plutitor al pânzei care are butoane se ține în zona ei liberă (`useInZona`, `src/app/inZona.ts`): pânza se
+  întinde pe sub panouri, iar proba lui se face și cu fontul lat** (completul unirii a căzut așa: „Păstrează unghiul”,
+  acoperit de panoul din dreapta pe Linux).
   **Pragul de zoom al cotelor, hotărât de owner din `/admin` (ADR 0330, „Implementarea (10.4↑l)”, felia 10.4↑l)** gata pe
   29.11, pe `wip/10.4-cote-l`: în fila Setări a adminului, secțiunea **Aplicația**, cu „Pragul de zoom al cotelor (%)”
   (1–100, implicit 6) și istoricul lui. Documentul `setari/aplicatie` îl scrie doar owner-ul, prin callable-ul
