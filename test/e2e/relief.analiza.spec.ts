@@ -108,3 +108,57 @@ test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; 
   await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0.00 mm² (0.0 %)', { timeout: 30_000 });
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
+
+/** Culoarea (RGB) pixelului vederii 3D de sub punctul (x, y, z) al lumii, în mm, după matricea ultimului cadru. */
+async function culoare3d(page: Page, x: number, y: number, z: number): Promise<number[]> {
+  return page.evaluate(([x, y, z]) => {
+    const c = document.querySelector<HTMLCanvasElement>('[data-testid="panza-3d"]');
+    if (!c?.dataset.pv) throw new Error('fără cadru');
+    const m = c.dataset.pv.split(',').map(Number);
+    const cx = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, cy = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!;
+    const cw = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+    const px = Math.floor(((cx / cw + 1) / 2) * c.width), py = Math.floor(((1 - cy / cw) / 2) * c.height);
+    const d = document.createElement('canvas');
+    d.width = c.width;
+    d.height = c.height;
+    const g = d.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.drawImage(c, 0, 0);
+    const p = g.getImageData(px, py, 1, 1).data;
+    return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0];
+  }, [x, y, z] as const);
+}
+
+/** Cele trei componente, fiecare la cel mult 4 de cea așteptată (rotunjirea plăcii video, netezirea muchiilor). */
+const aproape = (a: readonly number[], b: readonly number[]): boolean => a.every((x, k) => Math.abs(x - b[k]!) <= 4);
+
+test('în vederea 3D, modelul ia aceeași hartă: înălțimile între fund și vârf, pantele cu pragul reliefului', async ({ page }) => {
+  await page.goto('/');
+  await importaRelief(page, 160);
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  const p = await peFoaie(page), sus = p(40, 40), jos = p(120, 40), harta = page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-harta"]');
+  await harta.selectOption('inaltimi');
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p3 = page.getByTestId('panza-3d');
+  await expect(p3).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(p3).toHaveAttribute('data-harta', 'inaltimi');
+  // Lumina vederii 3D pe o față plană: 0,4 + 0,6 · (n · l), cu l = (−0,35, −0,55, 0,76) normat.
+  const plan = 0.4 + 0.6 * (0.76 / Math.hypot(0.35, 0.55, 0.76)), cu = (c: readonly number[]) => c.map((x) => Math.round(255 * x * plan));
+  // Vârful (Z = 0, la fața plăcii) are culoarea de sus a scării; fundul (5 mm mai jos), pe cea de jos.
+  await expect.poll(() => culoare3d(page, sus.x, sus.y, 0).then((c) => aproape(c, cu(OPRIRI_INALTIMI[OPRIRI_INALTIMI.length - 1]!)))).toBe(true);
+  await expect.poll(() => culoare3d(page, jos.x, jos.y, -5).then((c) => aproape(c, cu(OPRIRI_INALTIMI[0]!)))).toBe(true);
+  // Pantele: planurile, culoarea de la 0°; pragul: fără finisare, niciunul; scris, cel scris.
+  await harta.selectOption('pante');
+  await expect(p3).toHaveAttribute('data-harta', 'pante');
+  await expect(p3).toHaveAttribute('data-prag', '[null]');
+  await expect.poll(() => culoare3d(page, sus.x, sus.y, 0).then((c) => aproape(c, cu(OPRIRI_PANTE[0]!)))).toBe(true);
+  await expect.poll(() => culoare3d(page, jos.x, jos.y, -5).then((c) => aproape(c, cu(OPRIRI_PANTE[0]!)))).toBe(true);
+  const an = page.getByTestId('prop-relief-analiza');
+  await an.locator('[data-camp="relief-prag-fel"]').selectOption('scris');
+  await an.locator('[data-camp="relief-prag"]').fill('40');
+  await expect(p3).toHaveAttribute('data-prag', '[40]');
+  // Înapoi la umbrire: modelul, cu culorile de dinainte (fără hartă).
+  await harta.selectOption('umbrit');
+  await expect(p3).toHaveAttribute('data-harta', 'umbrit');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

@@ -12,6 +12,9 @@ import { useLimba } from '../ui/useLimba.ts';
 import { descriere } from './descriereElement.ts';
 import { incarcaModel, type DalaModel, type ModelIncarcat, type StocareModel } from './modelRelief.ts';
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
+import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
+import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
+import { pragFinisare } from './reliefDesen.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
 import { apropie, cuprinde, fereastraFina, incadreaza, matrici, panorameaza, rgb, roteste, subCursor, type Camera, type ZonaNdc } from './vedere3dCalcul.ts';
 import './vedere3d.css';
@@ -61,8 +64,11 @@ type StareGpu = 'ok' | 'fara-webgl' | 'context-pierdut' | 'prea-mare';
 type Relief = Extract<ReliefSimulat, { ok: true }>;
 type Calcul = typeof import('../ui/actiuniExportCalcul.ts');
 
-/** Un relief al foii, de desenat ca model: textura lui (după piesă și nod: instanțele o împart) și matricea instanței. */
-type ReliefModel = { readonly slot: string; readonly forma: FormaRelief; readonly matrice: Matrice };
+/**
+ * Un relief al foii, de desenat ca model: textura lui (după piesă și nod: instanțele o împart), matricea instanței și pragul
+ * pantei după freza finisării lui (ADR 0325 §6; null: oricare).
+ */
+type ReliefModel = { readonly slot: string; readonly forma: FormaRelief; readonly matrice: Matrice; readonly pragFreza: number | null };
 /**
  * Textura modelului unui relief, cu valorile ei ținute pe procesor (o placă video pierdută le reface): factorul, cheile
  * dalelor, mărimea, Z-ul fiecărei dale (vârful e cel mai mare); `lipsa`: straturile nu sunt în acest browser.
@@ -78,8 +84,15 @@ const IDENTITATE: Matrice = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
 /** Reliefurile foii 0 a documentului (cel al foii active), în ordinea elementelor. */
 function reliefuriModel(doc: Document): ReliefModel[] {
-  return elementeFoaie(doc, 0).flatMap((e) => (e.forma.tip === 'relief' ? [{ slot: `${e.piesa}/${e.nod}`, forma: e.forma, matrice: e.matrice }] : []));
+  return elementeFoaie(doc, 0).flatMap((e) => (e.forma.tip === 'relief'
+    ? [{ slot: `${e.piesa}/${e.nod}`, forma: e.forma, matrice: e.matrice, pragFreza: pragFinisare(doc, e.piesa, e.nod) }] : []));
 }
+
+/** Harta din vedere (ADR 0325 §6) pentru shader: 0 nimic, 1 înălțimile, 2 pantele. */
+const HARTA_SHADER = { umbrit: 0, inaltimi: 1, pante: 2 } as const;
+/** Pragul pantei reliefului `r` după vedere, în grade, sau null. */
+const pragRelief = (v: AnalizaTinuta, r: ReliefModel): number | null => (v.prag === 'freza' ? r.pragFreza : v.prag === 'fara' ? null : v.prag);
+const NI = OPRIRI_INALTIMI.length, NP = OPRIRI_PANTE.length;
 
 /** Cât așteaptă vederea refacerea unui context pierdut, până să spună că WebGL2 e indisponibil (ca stratul traseului). */
 const ASTEPTARE_REFACERE = 5000;
@@ -143,13 +156,26 @@ uniform vec3 u_lemn;
 uniform vec3 u_taiat;
 uniform vec3 u_prin;
 uniform vec3 u_perete;
+// Analiza (ADR 0325 §6) pe suprafața modelului: 1 culorile înălțimii între u_zjos și u_zsus, 2 pantele (unghiul normalei),
+// cu roșul unde |n.z| < cos(prag); paletele aplicației, aceleași ca pe planșă.
+uniform int u_harta;
+uniform float u_zjos;
+uniform float u_zsus;
+uniform float u_cosprag;
+uniform vec3 u_pi[${NI}];
+uniform vec3 u_pp[${NP}];
+uniform vec3 u_peste;
 out vec4 o;
+vec3 palI(float t) { float x = clamp(t, 0.0, 1.0) * ${NI - 1}.0; int k = min(int(floor(x)), ${NI - 2}); return mix(u_pi[k], u_pi[k + 1], x - float(k)); }
+vec3 palP(float t) { float x = clamp(t, 0.0, 1.0) * ${NP - 1}.0; int k = min(int(floor(x)), ${NP - 2}); return mix(u_pp[k], u_pp[k + 1], x - float(k)); }
 void main() {
   if (u_mod == 0 && v_p.x > u_gaura.x && v_p.x < u_gaura.z && v_p.y > u_gaura.y && v_p.y < u_gaura.w) discard;
   vec3 n = normalize(cross(dFdx(v_p), dFdy(v_p)));
   if (dot(n, u_ochi - v_p) < 0.0) n = -n;
   vec3 baza;
   if (u_mod != 0) baza = u_perete;
+  else if (u_harta == 1) baza = palI(u_zsus > u_zjos ? (v_p.z - u_zjos) / (u_zsus - u_zjos) : 0.0);
+  else if (u_harta == 2) { float cz = abs(n.z); baza = cz < u_cosprag ? u_peste : palP(degrees(acos(min(cz, 1.0))) / 90.0); }
   else if (v_p.z <= u_fund + 1e-4) baza = u_prin;
   else if (v_p.z >= u_sus - 1e-4) baza = u_lemn;
   else baza = mix(u_taiat, u_taiat * 0.6, clamp((u_sus - v_p.z) / max(u_sus - u_fund, 1e-6), 0.0, 1.0));
@@ -157,7 +183,8 @@ void main() {
   o = vec4(baza * (0.4 + 0.6 * d), 1.0);
 }`;
 
-const UNIFORME = ['z', 'n', 'cutie', 'pas', 'fund', 'baza', 'dz', 'mod', 'exact', 'm', 'pv', 'sus', 'gaura', 'ochi', 'lemn', 'taiat', 'prin', 'perete'] as const;
+const UNIFORME = ['z', 'n', 'cutie', 'pas', 'fund', 'baza', 'dz', 'mod', 'exact', 'm', 'pv', 'sus', 'gaura', 'ochi', 'lemn', 'taiat', 'prin', 'perete',
+  'harta', 'zjos', 'zsus', 'cosprag', 'pi', 'pp', 'peste'] as const;
 
 type Gpu = {
   readonly gl: WebGL2RenderingContext;
@@ -265,8 +292,10 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   const [stareModel, setStareModel] = useState<StareModel>({ fel: 'calcul' });
   const modele = useRef(new Map<string, SlotModel>());
   const urcate = useRef(0);
-  const acum = useRef({ vedere, reliefuri, doc });
-  acum.current = { vedere, reliefuri, doc };
+  // Harta analizei (ADR 0325 §6): aceeași vedere ca pe planșă, aleasă în panou.
+  const analiza = useAnalizaRelief();
+  const acum = useRef({ vedere, reliefuri, doc, analiza });
+  acum.current = { vedere, reliefuri, doc, analiza };
 
   const aspect = (): number => {
     const c = canvas.current;
@@ -320,6 +349,10 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     gl.uniform3fv(u.prin, col.prin);
     gl.uniform3fv(u.perete, col.perete);
     gl.uniform4f(u.gaura, 1, 1, 0, 0);
+    gl.uniform1i(u.harta, 0);
+    gl.uniform3fv(u.pi, OPRIRI_INALTIMI.flat());
+    gl.uniform3fv(u.pp, OPRIRI_PANTE.flat());
+    gl.uniform3fv(u.peste, CULOARE_PESTE);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(u.z, 0);
     /**
@@ -366,10 +399,22 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true });
       gl.disable(gl.STENCIL_TEST);
       grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true, suprafata: false, pereti: true });
+      const an = acum.current.analiza;
       for (const { r, sm } of lista) {
-        const f = r.forma;
-        grila(sm.tex!, [sm.w, sm.h], [0, 0, f.nx * f.celula, f.ny * f.celula], sm.k * f.celula, { mt: r.matrice, dz: sus - sm.varf, baza: sus, exact: true, pereti: true });
+        const f = r.forma, dz = sus - sm.varf;
+        // Analiza (ADR 0325 §6): Z-ul de jos al modelului desenat (cea mai joasă dală) până la vârf; pragul, al reliefului.
+        let jos = sm.varf;
+        for (const x of sm.min) if (x < jos) jos = x;
+        const prag = pragRelief(an, r);
+        gl.uniform1i(u.harta, HARTA_SHADER[an.harta]);
+        gl.uniform1f(u.zjos, jos + dz);
+        gl.uniform1f(u.zsus, sus);
+        gl.uniform1f(u.cosprag, prag === null ? -1 : Math.cos((prag * Math.PI) / 180));
+        grila(sm.tex!, [sm.w, sm.h], [0, 0, f.nx * f.celula, f.ny * f.celula], sm.k * f.celula, { mt: r.matrice, dz, baza: sus, exact: true, pereti: true });
       }
+      gl.uniform1i(u.harta, 0);
+      c.dataset.harta = an.harta;
+      c.dataset.prag = JSON.stringify(lista.map(({ r }) => pragRelief(an, r)));
       c.dataset.modelDale = String(urcate.current);
       c.dataset.modelK = String(Math.max(0, ...lista.map((x) => x.sm.k)));
     } else if (s.placa && g.placa) {
@@ -650,6 +695,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     if (v === 'taiat' && sim.current.doc === null) simuleaza();
     cere();
   };
+  // O altă hartă a analizei (ADR 0325 §6), aleasă în panou: modelul se redesenează.
+  useEffect(() => { cere(); }, [analiza]);
   // Un relief scos de pe foaie cât e arătat modelul: vederea trece pe „Tăiat” (comutatorul nu mai are rost).
   useEffect(() => { if (vedere === 'model' && reliefuri.length === 0) alegeVedere('taiat'); }, [reliefuri.length]);
 

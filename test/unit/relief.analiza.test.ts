@@ -142,6 +142,11 @@ test('harta pantelor: maximul pe fiecare bloc k × k, culoarea după unghi / 90�
   assert.deepEqual(px(f, 0, 0), [0, 0, 0, 0]);
   assert.deepEqual(px(f, 2, 1), cu(atanGrade(1.5)));
   assert.deepEqual(px(f, 3, 1), cu(atanGrade(Math.sqrt(18))));
+  // Maximul blocului, oriunde ar fi în el: [0, 4, 4, 4] are pantele 4, 2, 0, 0, deci blocul întreg ia atan(4).
+  assert.deepEqual(px(hartaPante(Float32Array.from([0, 4, 4, 4]), 4, 1, 1, 4, null), 0, 0), cu(atanGrade(4)));
+  // Pragul, strict, și pe hartă: un plan de exact 45° nu e roșu la pragul de 45°, ci culoarea de la 45°.
+  assert.deepEqual(px(hartaPante(Float32Array.from([0, 1, 2]), 3, 1, 1, 1, 45), 1, 0), cu(atanGrade(1)));
+  assert.deepEqual(px(hartaPante(Float32Array.from([0, 1, 2]), 3, 1, 1, 1, 44.9), 1, 0), [...CULOARE_PESTE.map(octet), 255]);
 });
 
 test('în worker: harta desenată (umbrirea, înălțimile, pantele) și numerele sunt funcțiile pure pe compusul decodat; pragul rău, refuzat', async () => {
