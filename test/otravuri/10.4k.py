@@ -60,5 +60,22 @@ o('E13', C, "        setMasura((m) => (!m || m.b ? { a: c, b: null, la: lat, lb:
 o('E14', C, "    : intreM.fel === 'unghi' ? t('editare.cote.masura.intre-laturi', { v: scrieUnghi(intreM.grade, format) })",
   "    : intreM.fel === 'unghi' ? t('editare.cote.masura.intre-laturi', { v: scrieUnghi(180 - intreM.grade, format) })", 'e2e', 'cipul arată suplementul unghiului')
 
-SETURI = {'unit': ['test/unit/cote.masura.unghi.test.ts']}
+# Reparația din 29.11 (căderea din CI): cipurile măsurii rămân în zona liberă a pânzei, nu sub panouri.
+Z = 'src/app/inZona.ts'
+o('Z01', Z, "    if (b > zb - m) d = zb - m - b;\n", "", 'zona', 'cipul ieșit pe dreapta sau jos nu mai vine înapoi')
+o('Z02', Z, "    if (a + d < za + m) d = za + m - a;\n", "", 'zona', 'cipul ieșit pe stânga sau sus rămâne afară')
+o('Z03', Z, "    if (b > zb - m) d = zb - m - b;", "    if (b > zb) d = zb - b;", 'zona', 'fără marginea zonei')
+o('Z04', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona.top + m ? deasupra : dy };", "  return { dx, dy };", 'zona',
+  'mutat pe amândouă axele, cipul acoperă punctul lui')
+o('Z05', Z, "  const deasupra = -(r.bottom - r.top + 2 * decalaj);", "  const deasupra = -(r.bottom - r.top);", 'zona', 'săritura deasupra, fără decalaj (cipul atinge punctul)')
+o('Z06', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona.top + m ? deasupra : dy };", "  return { dx, dy: dx !== 0 && dy !== 0 ? deasupra : dy };", 'zona',
+  'săritura deasupra și fără loc (iese pe sus)')
+o('E15', C, "  useInZona(cipMasura);\n", "", 'e2e', 'cipul măsurii ajunge din nou sub panoul din dreapta')
+o('E16', C, "  useInZona(cipColt);\n", "", 'e2e', 'cipul colțului iese din zona liberă')
+o('E17', Z, "    if (dx !== 0 || dy !== 0) el.style.transform = `translate(${dx}px, ${dy}px)`;", "    if (dy !== 0) el.style.transform = `translate(0px, ${dy}px)`;", 'e2e',
+  'cipul nu se mai mută pe orizontală')
+o('E18', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona.top + m ? deasupra : dy };", "  return { dx, dy };", 'e2e',
+  'lângă colțul din dreapta-jos, cipul vine peste cursor (al doilea clic cade pe cip)')
+
+SETURI = {'unit': ['test/unit/cote.masura.unghi.test.ts'], 'zona': ['test/unit/inZona.test.ts']}
 E2E = ['test/e2e/cote.masura.unghi.spec.ts']

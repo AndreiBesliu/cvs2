@@ -159,6 +159,62 @@ test('un triunghi tras cu Pen-ul: colțurile de 45° și 90°, iar între catet�
   expect(Math.abs(Number(await cote(page).first().getAttribute('data-valoare')) - 45)).toBeLessThan(0.6);
 });
 
+/** Cutia unui element și cea a zonei libere a pânzei (între panouri), în pixeli. */
+async function cutii(page: Page, testId: string): Promise<{ cip: DOMRect; zona: DOMRect }> {
+  return page.evaluate((id) => {
+    const cip = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+    const zona = document.querySelector('.zona-libera')?.getBoundingClientRect();
+    if (!cip || !zona) throw new Error('lipsește cipul sau zona liberă');
+    return { cip: cip.toJSON() as DOMRect, zona: zona.toJSON() as DOMRect };
+  }, testId);
+}
+const inZona = (c: { cip: DOMRect; zona: DOMRect }): boolean =>
+  c.cip.left >= c.zona.left && c.cip.right <= c.zona.right && c.cip.top >= c.zona.top && c.cip.bottom <= c.zona.bottom;
+
+test('cipul măsurii, cu butoanele lui, rămâne în zona liberă a pânzei, nu sub panouri, și cu un font lat (căderea din CI, 29.11)', async ({ page }) => {
+  await page.goto('/');
+  // Fontul lat al probelor de așezare (13.A↑c): pe Linux, `system-ui` e oricum lat, iar cipul ajungea sub panoul din dreapta.
+  await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
+  await page.locator('[data-unealta="pen"]').click();
+  await expect(page.locator('[data-unealta="pen"]')).toHaveAttribute('aria-pressed', 'true');
+  for (const p of [{ x: 50, y: 40 }, { x: 150, y: 40 }, { x: 150, y: 140 }, { x: 50, y: 40 }]) await clic(page, p);
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(1);
+  await masoara(page);
+  await clic(page, { x: 110, y: 40 });
+  await clic(page, { x: 110, y: 100 });
+  await expect(page.getByTestId('masura-laturi')).toBeVisible();
+  const c = await cutii(page, 'masura');
+  expect(inZona(c), JSON.stringify(c)).toBe(true);
+  // Butonul de la capătul cipului se poate apăsa.
+  await page.getByTestId('masura-pastreaza-unghi').click({ timeout: 5000 });
+  await expect(cote(page)).toHaveCount(1);
+});
+
+test('o măsură lângă colțul din dreapta-jos al foii: cipul vine înăuntrul zonei libere, cu „Păstrează” la îndemână', async ({ page }) => {
+  await cuDreptunghi(page);
+  await clic(page, { x: 250, y: 30 });
+  await clic(page, { x: 295, y: 4 });
+  await expect(page.getByTestId('masura')).toBeVisible();
+  const c = await cutii(page, 'masura');
+  expect(inZona(c), JSON.stringify(c)).toBe(true);
+  await page.getByTestId('masura-pastreaza').click({ timeout: 5000 });
+  await expect(cote(page)).toHaveCount(1);
+});
+
+test('cipul unui colț de lângă marginea din dreapta a foii rămâne și el în zona liberă', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
+  await page.locator('[data-unealta="pen"]').click();
+  await expect(page.locator('[data-unealta="pen"]')).toHaveAttribute('aria-pressed', 'true');
+  for (const p of [{ x: 200, y: 40 }, { x: 298, y: 40 }, { x: 298, y: 140 }, { x: 200, y: 40 }]) await clic(page, p);
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(1);
+  await masoara(page);
+  await peste(page, { x: 298, y: 40 });
+  await expect(page.getByTestId('masura-colt')).toBeVisible();
+  const c = await cutii(page, 'masura-colt');
+  expect(inZona(c), JSON.stringify(c)).toBe(true);
+});
+
 test.describe('în engleză', () => {
   test.use({ locale: 'en-US' });
   test('colțul și unghiul dintre laturi, cu textele englezești', async ({ page }) => {

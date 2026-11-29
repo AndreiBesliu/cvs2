@@ -47,6 +47,7 @@ import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../mode
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { alegeCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
+import { useInZona } from './inZona.ts';
 import './cote.css';
 import { distantaPeEcran, formatCote, optiuniLipireCote, PRAG_ZOOM_COTE, setariCote, stilCote, stilPeEcran, useSetariCote, type SetariCote } from './setariCote.ts';
 import type { Config } from './config.ts';
@@ -398,6 +399,10 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const [trage, setTrage] = useState<{ readonly fel: 'capat'; readonly k: number; readonly c: Capat } | { readonly fel: 'linie'; readonly linie: NonNullable<Cota['linie']> } | null>(null);
   const [motiv, setMotiv] = useState<string | null>(null);
   const radacina = useRef<HTMLDivElement | null>(null);
+  // Cipurile măsurii rămân în zona liberă a pânzei, nu sub panouri (butoanele lor trebuie să se poată apăsa).
+  const cipMasura = useRef<HTMLSpanElement | null>(null), cipColt = useRef<HTMLSpanElement | null>(null);
+  useInZona(cipMasura);
+  useInZona(cipColt);
 
   // D (felul de pornire, după setare) sau M (Măsoară): o cerere nouă a editorului.
   const ultimaCerere = useRef(cerere.n);
@@ -1036,7 +1041,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         {marcaj}
       </svg>
       {textM && capatMasura && setari.masurare.cursor ? (
-        <span className="cip cip-masura" role="status" data-testid="masura" style={{ left: sx(capatMasura.x) + 12, top: sy(capatMasura.y) + 12 }}>
+        <span ref={cipMasura} className="cip cip-masura" role="status" data-testid="masura" style={{ left: sx(capatMasura.x) + 12, top: sy(capatMasura.y) + 12 }}>
           {textM}
           {textLaturi ? <span className="masura-laturi" data-testid="masura-laturi">{textLaturi}</span> : null}
           {masura?.b && (masura.a.foaie !== undefined || masura.b.foaie !== undefined) ? (
@@ -1069,7 +1074,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       {textM && locJos && setari.masurare.bara ? createPortal(
         <span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textLaturi ? `${textM} · ${textLaturi}` : textM}</span>, locJos) : null}
       {textColt && coltVazut && setari.masurare.cursor ? (
-        <span className="cip cip-masura" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
+        <span ref={cipColt} className="cip cip-masura" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
       ) : null}
       {textColt && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-colt-jos">{textColt}</span>, locJos) : null}
       {sfat ? (
