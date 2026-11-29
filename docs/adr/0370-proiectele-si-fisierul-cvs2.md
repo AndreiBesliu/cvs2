@@ -281,8 +281,8 @@ numele scris de om. Amândouă se pot întoarce la cuvântul owner-ului.
 **Probele:** unitare 5 (`proiecte.lista.test.ts`: înregistrarea unui proiect șters, lista fără cele șterse, zilele
 rămase, ce pleacă după 30 de zile, lista refăcută din versiuni), în browser 9 (`proiecte.spec.ts`: copia, cu ultima
 versiune; ștergerea și readucerea; „Șterge de tot…”; proiectul deschis aici și în altă filă; cele 30 de zile, cu
-ceasul bazei dat înapoi; „ultimul deschis”; numele liber; proiectul șters deschis din adresă). Proba de pe telefon
+ceasul bazei dat înapoi; „ultimul deschis”, mutat și nemutat; numele liber; proiectul șters deschis din adresă). Proba de pe telefon
 măsoară și „Proiecte șterse”, cu întrebarea la vedere.
 
-**Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 972,7 → 973,7 / 1 200 (măsurat pe ramură, cu 16.A↑f-6 adusă din `main`).
-**Otrăvurile:** `test/otravuri/15.Ca4.py`, 13 / 13 pe hârtie; cele 37 din browser, în lucru la scrierea acestui rând.
+**Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 972,7 → 973,8 / 1 200 (măsurat pe ramură, cu 16.A↑f-6 adusă din `main`).
+**Otrăvurile:** `test/otravuri/15.Ca4.py`, 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect).

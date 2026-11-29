@@ -552,8 +552,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   nu se șterge (`eDeschis`: blocarea de scriitor, cu Web Locks). Un proiect șters nu rămâne „ultimul deschis”, iar deschis
   din adresa lui se întoarce în listă. **Lista are și proiecte șterse: cine o citește pentru proiectele omului ia
   `active(lista)`, iar numele sunt singure doar printre ele. Cine ține ceva pe proiect (versiuni numite, miniaturi,
-  legătura cu un fișier) își șterge partea în `stergeDeTot`.** Urmează 15.C↑a-5 (miniatura). Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,0 kB
-  (973,7 / 1 200, cu 16.A↑f-6).
+  legătura cu un fișier) își șterge partea în `stergeDeTot`.** Urmează 15.C↑a-5 (miniatura). Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,1 kB
+  (973,8 / 1 200, cu 16.A↑f-6).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
