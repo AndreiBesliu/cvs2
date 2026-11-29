@@ -153,7 +153,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, la prânz (după a optzeci și una unire din cloud)
+## Starea pe 29.11.2026, după-amiaza (după a optzeci și una unire din cloud)
+
+- **29.11, ~13:50: „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”** (owner-ul, în
+  sesiunea principală):
+  - **plafonul total 1 200 kB** (ADR 0147; `scripts/build-determinist.ts`); pornirea rămâne 125 kB (mai sunt 7,1 kB);
+  - **Relieful 2** (etapa 19), spus liniei reliefului (ADR 0325–0329; rezervă 0380–0389);
+  - **canelurile, teșirea și Raised Round** (etapa 16), spuse liniei frezelor, după f-6 (ADR 0306–0309; rezervă
+    0390–0399);
+  - **3D din modele** (etapa 20), linie nouă: nota `docs/linii/modele3d.md`, ramura `wip/20.1-modele3d`, ADR 0350–0369;
+  - **Proiectele** (15.C↑), linie nouă, lucrată de sesiunea principală: nota `docs/linii/proiecte.md`, ramura
+    `wip/15.C-proiecte`, ADR 0370–0379.
+  - **Schema:** documentul e v32; v33 îl ia prima linie care îl cere (relieful, frezele sau modelele). Următoarea linie
+    nouă ia ADR-urile de la 0400.
+- **29.11, 13:41: linia reliefului a scris ADR 0324 (propus, mișcările compacte)**, la „scrie ADR-ul pentru întrebarea
+  6, mișcările compacte” al owner-ului din sesiunea ei (verificat în transcriere); `a5543e0a`, doar documente, de unit la
+  rapidul verde. Găsit de ea: postul refuză peste 2 M de linii (`PLAFON_LINII`), sub plafonul de 20 M de puncte al
+  finisării, deci un relief foarte mare se calculează, apoi exportul cade; refuzul devreme e prima felie recomandată,
+  la cuvântul owner-ului.
 
 - **29.11, 13:28: linia frezelor a pornit 16.A↑f-6** („Pune-o înapoi în bibliotecă” pentru o freză profilată, pusă înapoi
   ca freză „Desenată”), la „continua cu recomandările” al owner-ului, spus în sesiunea liniei (verificat în transcrierea
