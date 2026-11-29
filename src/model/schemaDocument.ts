@@ -208,6 +208,13 @@ const SchemaOperatieCampuri = v.looseObject({
   despartire: v.optional(v.boolean()),
   // ADR 0306 §5 (v33): decalarea marginii profilate, în mm, cu semn; potrivirea ei cu freza și cu silueta e a lucrării.
   decalare: v.optional(v.pipe(finit, v.minValue(-PLAFON.diametruScula / 2), v.maxValue(PLAFON.diametruScula / 2))),
+  // ADR 0306 §1 (v34): capetele canelurii; potrivirea lor cu operația și cu calea (pe linie, deschisă, rampele care încap) e a
+  // lucrării, nu a ușii.
+  canelura: v.optional(v.looseObject({
+    capete: v.picklist(['drept', 'inceput', 'sfarsit', 'amandoua', 'fus']),
+    lungimeRampa: v.optional(pozitiv(PLAFON.latura)),
+    forma: v.optional(v.picklist(['liniar', 'lin'])),
+  })),
   // ADR 0069 §1: pasul lateral al buzunarului; potrivirea lui cu freza și cu felul operației e a lucrării, nu a ușii (ca la
   // latura unei căi deschise, ADR 0037 §2).
   pasLateral: v.optional(pozitiv(PLAFON.diametruScula / 2)),

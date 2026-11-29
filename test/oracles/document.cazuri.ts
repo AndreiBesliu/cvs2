@@ -6818,3 +6818,44 @@ export const REFUZATE_V33: readonly RefuzV18[] = [
   rF('RE7 decalarea NaN', docD33([margine33({ decalare: Number.NaN })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
   rF('RE8 decalarea −infinit', docD33([margine33({ decalare: Number.NEGATIVE_INFINITY })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v34 (ADR 0306 §1, „Documentul (v34)”): capetele canelurii (`canelura`, opțional, pe orice fel, un obiect cu `capete` cerut,
+// `lungimeRampa` în (0, 10 000] și `forma` liniar / lin opționale; potrivirea cu operația și cu calea e a lucrării). Cazurile pe
+// hârtie, scrise din ADR.
+
+const laV34 = (d: Liber): Liber => cuSchema(d, 34);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v34). */
+const docC34 = (alte: readonly Liber[] = [], schema = 34): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Canelura `o2`, pe linie, la 3 mm, cu capetele date. */
+const canelura34 = (canelura: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', latura: 'pe-linie', adancime: 3, pas: 1, canelura, ...v });
+
+export const VALIDE_V34: readonly CazV18[] = [
+  ...VALIDE_V33.map((c) => ({ nume: `${c.nume} (v34)`, doc: laV34(c.doc) })),
+  { nume: 'C01 rampa de 10 mm la început (ADR 0306 §1)', doc: docC34([canelura34({ capete: 'inceput', lungimeRampa: 10 })]) },
+  { nume: 'C02 rampele line la amândouă capetele, la sfârșit, liniar scris', doc: docC34([canelura34({ capete: 'amandoua', lungimeRampa: 12.5, forma: 'lin' }), canelura34({ capete: 'sfarsit', lungimeRampa: 4, forma: 'liniar' }, { id: 'o3' })]) },
+  { nume: 'C03 fusul fără lungime și capetele drepte', doc: docC34([canelura34({ capete: 'fus' }), canelura34({ capete: 'drept' }, { id: 'o3' })]) },
+  { nume: 'C04 lungimea la plafon (10 000 mm) și una foarte mică', doc: docC34([canelura34({ capete: 'inceput', lungimeRampa: 10_000 }), canelura34({ capete: 'sfarsit', lungimeRampa: 0.001 }, { id: 'o3' })]) },
+  { nume: 'C05 o cheie necunoscută în capete rămâne', doc: docC34([canelura34({ capete: 'fus', forma: 'lin', viitor: { x: 1 } })]) },
+  { nume: 'C06 capete pe un buzunar și lungimea lipsă la început (ușa le primește; lucrarea le refuză)', doc: docC34([buzunar({ canelura: { capete: 'amandoua' } }), canelura34({ capete: 'inceput' }, { id: 'o3' })]) },
+];
+
+const opK = 'piese.0.operatii.1';
+
+export const REFUZATE_V34: readonly RefuzV18[] = [
+  ...REFUZATE_V33.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v35)', doc: docC34([canelura34({ capete: 'fus' })], 35), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RK0 un v33 cu `canelura` pe o canelură (ciocnirea migrării)', docC34([canelura34({ capete: 'inceput', lungimeRampa: 10 })], 33), 'ciocnire', `${opK}.canelura`, 'ADR 0306 §1: nu e un v33 valid'),
+  rF('RK1 un v33 cu `canelura` pe un buzunar (ciocnirea, pe orice fel)', docC34([buzunar({ canelura: { capete: 'fus' } })], 33), 'ciocnire', `${opK}.canelura`, 'ADR 0306 §1: nu e un v33 valid'),
+  rF('RK2 capetele ca text', docC34([canelura34('fus')]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect'),
+  rF('RK3 capetele null', docC34([canelura34(null)]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect (lipsa = drepte)'),
+  rF('RK4 capetele ca listă', docC34([canelura34(['fus'])]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect'),
+  rF('RK5 `capete` lipsă', docC34([canelura34({ lungimeRampa: 10 })]), 'canelura', `${opK}.canelura.capete`, 'ADR 0306 §1: cerut'),
+  rF('RK6 `capete` necunoscut', docC34([canelura34({ capete: 'mijloc' })]), 'canelura', `${opK}.canelura.capete`, 'ADR 0306 §1: cele cinci'),
+  rF('RK7 lungimea 0', docC34([canelura34({ capete: 'inceput', lungimeRampa: 0 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: peste 0'),
+  rF('RK8 lungimea negativă', docC34([canelura34({ capete: 'inceput', lungimeRampa: -5 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: peste 0'),
+  rF('RK9 lungimea 10 000,001 mm', docC34([canelura34({ capete: 'inceput', lungimeRampa: 10_000.001 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: cel mult 10 000'),
+  rF('RK10 lungimea NaN', docC34([canelura34({ capete: 'amandoua', lungimeRampa: Number.NaN })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: un număr finit'),
+  rF('RK11 lungimea ca text', docC34([canelura34({ capete: 'sfarsit', lungimeRampa: '10' })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: un număr'),
+  rF('RK12 forma necunoscută', docC34([canelura34({ capete: 'fus', forma: 'cosinus' })]), 'canelura', `${opK}.canelura.forma`, 'ADR 0306 §1: liniar sau lin'),
+];

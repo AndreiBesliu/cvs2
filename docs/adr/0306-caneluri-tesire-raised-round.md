@@ -53,6 +53,17 @@ mult pasul pe trecere sub cea de dinainte (invarianta pasului: trecerea k merge 
 sau profilată, lățimea la față urmează adâncimea, deci canelura se îngustează la capete. Fără câmp, programul de azi, octet cu
 octet.
 
+**Documentul (v34, dat de sesiunea principală pe 29.11):** `canelura` e un câmp opțional al operației, pe orice fel, un obiect:
+`capete`, unul dintre `drept`, `inceput`, `sfarsit`, `amandoua`, `fus` (cerut); `lungimeRampa`, opțional, un număr finit în
+(0, 10 000] mm (plafonul laturii); `forma`, opțional, `liniar` sau `lin` (lipsă = `liniar`); alte chei rămân, neatinse, ca
+la celelalte obiecte ale documentului. Orice altceva (alt fel de valoare, un `capete` necunoscut, o lungime de 0, negativă, NaN,
+infinită sau peste plafon, o formă necunoscută) e refuzat la ușă. Lipsa câmpului înseamnă capete drepte. Potrivirea cu
+operația și cu calea (doar pe un profil pe linie, pe o cale deschisă, lungimea cerută la un capăt în rampă, rampele care încap,
+fără rampa intrării și fără despărțirea foii) o judecă lucrarea, cu motiv, nu ușa: un document cu capete pe un buzunar se
+deschide, dar nu se taie. Migrarea v33 → v34 schimbă doar numărul; un document marcat v33 care are deja `canelura` pe o
+operație (un câmp necunoscut atunci) e refuzat, ca ciocnire. (Numărul: v35 la început, apoi schimbat cu linia „3D din modele”
+de sesiunea principală, fiindcă 16.B↑b a fost gata prima.)
+
 ### §2 Încrucișările împletite
 
 Între canelurile aceleiași operații (sau ale unei piese, după întrebarea 3), fiecare încrucișare are o bandă deasupra și una
@@ -209,8 +220,8 @@ proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiu
 ## Implementarea (16.B↑b)
 
 Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑b” al owner-ului (§1, răspunsul 2a). Mișcă mașina, deci proba pe
-hârtie a fost scrisă întâi. Documentul: `canelura` ia **v35** (dat de sesiunea principală; v34 e al liniei 3D din modele),
-lucrat la urmă, după lucrare și fereastră.
+hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiunea principală: întâi v35, apoi schimbat cu linia
+„3D din modele”, fiindcă 16.B↑b a fost gata prima), lucrat la urmă, după lucrare și fereastră.
 
 - **Adâncimea pe hârtie** (`src/cam/caneluraAdancime.ts`, pur, fără parcurgerea căii, deci și în fereastră): d(s) pe fiecare
   fel de capete; liniar, d = D·s / L; lin, d = D·sin(π·s / 2L) (un sfert de sinus: panta zero la capătul rampei, deci fără
