@@ -680,6 +680,17 @@ test('cartonașul arată desenul foii active și foaia pe scurt; un proiect nou,
   expect(await svgDin(desen(page, 'Proiect 1'))).toBe(svg);
 });
 
+test('într-un browser proaspăt, înaintea oricărei salvări, proiectul filei își arată deja foaia goală', async ({ page }) => {
+  await page.goto('/');
+  await pornita(page);
+  expect(await chei(page)).toEqual([]);
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 1').locator('.proiect-foaie')).toHaveText('Foaia 1 · 300 × 200 × 18 mm · 0 piese');
+  const svg = await svgDin(desen(page, 'Proiect 1'));
+  expect(svg).toContain('viewBox="0 0 300 200"');
+  expect(svg.split('<path').length - 1).toBe(1);
+});
+
 test('foaia pe scurt e a foii active și spune câte foi are proiectul, când are mai multe', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/');
