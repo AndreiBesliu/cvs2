@@ -36,7 +36,7 @@ import {
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
-  type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
+  type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
@@ -123,6 +123,11 @@ type Props = {
    * rândului; „Gata” sau „Renunță” o aduc înapoi, cum era.
    */
   readonly onAlegeUrechi?: (cheie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
+  /**
+   * „Inversează pe desen…” (ADR 0306 §2, felia 16.B↑c-2): aplicația ascunde fereastra și pune pânza în modul încrucișărilor
+   * operației `cheie`, cu valorile rândului; „Gata” sau „Renunță” o aduc înapoi, cum era.
+   */
+  readonly onAlegeIncrucisari?: (cheie: string, p: ParametriIncrucisariRand) => void;
   /**
    * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii; lipsă =
    * fără listă (de exemplu, o bibliotecă goală).
@@ -394,7 +399,7 @@ export function DialogExport(
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
     onDeschideInMasina, trimite = false,
-    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, frezeOferite, frezeRelief, bibliotecaToata = null,
+    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief, bibliotecaToata = null,
     finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta,
   }: Props,
 ) {
@@ -1820,7 +1825,7 @@ export function DialogExport(
   };
   const contextFisa: ContextFisa = {
     dupaCheie, param: paramVazut, total: ordine.length, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
-    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, frezeRest, grup, frezeOferite, alegeFreza,
+    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
   return (

@@ -8,7 +8,7 @@ import { CUTIE_GOALA, uneste } from '../geom/cutie.ts';
 import { cuMesaje, incarcaLimba, t, type CheieSimpla } from '../i18n/t.ts';
 import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { avertismente, type Avertisment } from '../model/avertismente.ts';
-import { documentNou, type Document, type ImagineFoaie, type LocUreche, type Operatie } from '../model/document.ts';
+import { documentNou, type Document, type ImagineFoaie, type IncrucisariDoc, type LocUreche, type Operatie } from '../model/document.ts';
 import { areRelief, cutieElement } from '../model/forme.ts';
 import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
 import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
@@ -33,7 +33,8 @@ import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type Rezultat
 import {
   ACTIUNI_IMPORT, preincarcaImport, type ContextImport, type FisierImport, type ImportPregatit, type PrevizualizareImport, type AlegeriImport,
 } from '../ui/actiuniImport.ts';
-import type { CerereExport, SetariAer, StareExport } from '../ui/exportRand.ts';
+import type { CerereExport, ParametriIncrucisariRand, SetariAer, StareExport } from '../ui/exportRand.ts';
+import type { Punct } from '../geom/contur.ts';
 import type { RezumatJob } from '../ui/actiuniExportTipuri.ts';
 import { incarcaMeniuFoaie, incarcaNivelPiesa, ListaVectori, type ActiuniFoi, type FoaieLista, type RandLista } from '../ui/ListaVectori.tsx';
 import { useLimba } from '../ui/useLimba.ts';
@@ -129,6 +130,8 @@ const DialogExport = lazy(() => incarcaDialogExport().then((m) => ({ default: m.
 const incarcaUrechile = () => import('./ModUrechi.tsx').then(cuMesaje);
 const ModUrechi = lazy(() => incarcaUrechile().then((m) => ({ default: m.ModUrechi })));
 const SemneUrechiFoaie = lazy(() => incarcaUrechile().then((m) => ({ default: m.SemneUrechiFoaie })));
+// Modul încrucișărilor (ADR 0306 §2, felia 16.B↑c-2): la cerere, din „Inversează pe desen…” al rândului exportului.
+const ModIncrucisari = lazy(() => import('./ModIncrucisari.tsx').then(cuMesaje).then((m) => ({ default: m.ModIncrucisari })));
 // „Calibrează” și „Trasează…” din imaginea de pe foaie (ADR 0272 §6, §7): modul pânzei, la cerere, din rândul imaginii.
 const ModImagine = lazy(() => import('./ModImagine.tsx').then(cuMesaje).then((m) => ({ default: m.ModImagine })));
 // Reliefurile foii (ADR 0310 §7): desenul lor, la cerere, doar cu un relief pe foaia activă.
@@ -373,6 +376,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [urechiAlese, setUrechiAlese] = useState<{
     readonly piesa: string; readonly operatie: string; readonly numar: number; readonly latime: number; readonly grosime: number;
   } | null>(null);
+  /**
+   * Modul încrucișărilor (ADR 0306 §2, felia 16.B↑c-2): operația ale cărei încrucișări se întorc pe pânză, cu valorile rândului.
+   * Cât ține, ca la urechi: fereastra exportului stă ascunsă, iar acțiunile documentului rămân oprite.
+   */
+  const [incrucisariAlese, setIncrucisariAlese] = useState<({ readonly piesa: string; readonly operatie: string } & ParametriIncrucisariRand) | null>(null);
+  /** Un mod al pânzei pornit din fereastra exportului (urechile alese, încrucișările): fereastra stă ascunsă cât ține. */
+  const modDinExport = urechiAlese !== null || incrucisariAlese !== null;
   /** Modul pânzei pe o imagine a foii (ADR 0272 §6, §7): calibrarea ori zona de trasat; editorul stă oprit cât ține. */
   const [modImagine, setModImagine] = useState<{ readonly fel: 'calibrare' | 'zona'; readonly id: string; readonly foaie: string } | null>(null);
   // Extensia deschisă, cu fereastra ei (ADR 0160 §A), și o fereastră a extensiilor deschisă (instalarea, gestionarea, ADR 0127
@@ -921,7 +931,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dialogDeschis = useRef(false);
   dialogDeschis.current = dialogExport || coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || setari || proiecte || raport !== null;
   /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează. */
-  const modal = (dialogDeschis.current && urechiAlese === null) || paleta;
+  const modal = (dialogDeschis.current && !modDinExport) || paleta;
   const modalRef = useRef(modal);
   modalRef.current = modal;
   useEffect(() => {
@@ -1229,6 +1239,24 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       void _vechi;
       // Copia pune cheile (un id poate fi „__proto__”): răspândirea le creează ca date.
       return { ...o, urechi: { ...baza, mod: 'alese', ...(cuLocuri ? { locuri: { ...locuri } as Record<string, LocUreche[]> } : {}) } };
+    });
+    ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[p.id, operatii]]) }));
+  };
+  /**
+   * „Gata” în modul încrucișărilor (felia 16.B↑c-2): punctele întoarse intră în operație, ca o singură comandă (aceeași ușă ca
+   * Exportă); fără niciunul, `inversate` pleacă. Încrucișările operației, dacă documentul nu le are încă, sunt cele ale rândului.
+   */
+  const gataIncrucisari = (inversate: readonly Punct[]): void => {
+    const a = incrucisariAlese;
+    setIncrucisariAlese(null);
+    const p = a ? doc.piese.find((x) => x.id === a.piesa) : undefined;
+    if (!a || !p) return;
+    const operatii = p.operatii.map((o): Operatie => {
+      if (o.id !== a.operatie) return o;
+      const dinRand: IncrucisariDoc = { joc: a.joc, lungimeRampa: a.lungimeRampa, ...(a.forma !== undefined && a.forma !== 'liniar' ? { forma: a.forma } : {}) };
+      const { inversate: _vechi, ...baza } = o.incrucisari ?? dinRand;
+      void _vechi;
+      return { ...o, incrucisari: { ...baza, ...(inversate.length > 0 ? { inversate: inversate.map((q) => ({ x: q.x, y: q.y })) } : {}) } };
     });
     ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[p.id, operatii]]) }));
   };
@@ -1646,7 +1674,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {...(desen ? { desen } : {})}
             suprapunere={(v, m, l) => (
               <Suspense fallback={null}>
-                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && urechiAlese === null && modImagine === null}
+                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
@@ -1660,6 +1688,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                       nume={doc.piese.find((x) => x.id === urechiAlese.piesa)?.nume ?? urechiAlese.piesa} vedere={v} marime={m} zona={zona}
                       onGata={gataUrechi} onRenunta={() => { setUrechiAlese(null); }} />
                   </Suspense>
+                ) : incrucisariAlese ? (
+                  <Suspense fallback={null}>
+                    <ModIncrucisari doc={doc} indexFoaie={indexActiva} piesa={incrucisariAlese.piesa} operatie={incrucisariAlese.operatie}
+                      parametri={{ joc: incrucisariAlese.joc, lungimeRampa: incrucisariAlese.lungimeRampa, ...(incrucisariAlese.forma !== undefined ? { forma: incrucisariAlese.forma } : {}) }}
+                      nume={doc.piese.find((x) => x.id === incrucisariAlese.piesa)?.nume ?? incrucisariAlese.piesa} vedere={v} marime={m} zona={zona}
+                      onGata={gataIncrucisari} onRenunta={() => { setIncrucisariAlese(null); }} />
+                  </Suspense>
                 ) : traseu?.arata && (cuUrechiAlese || (traseu.urechiLemn?.length ?? 0) > 0) ? (
                   <Suspense fallback={null}><SemneUrechiFoaie doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} lemn={traseu.urechiLemn} /></Suspense>
                 ) : null}
@@ -1670,7 +1705,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   </Suspense>
                 )}
                 {/* Comenzile fiecărei foi, sub ea (felia 11.1↑c): doar unde se poate scrie și cât nu ține un mod al pânzei. */}
-                {!doarCiteste(mod) && !acoperita && !urechiAlese && !modImagine ? (
+                {!doarCiteste(mod) && !acoperita && !modDinExport && !modImagine ? (
                   <Suspense fallback={null}><ControaleFoi foi={foiPePanza} vedere={v} cursor={cursor} actiuni={actiuniFoi} /></Suspense>
                 ) : null}
                 {modImagine && (
@@ -1694,7 +1729,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               dată reia garda de 0,3 s din CSS (`apare`), în care clicul trece prin ea. Între timp își păstrează focusul
               (Duplică apăsat de la tastatură nu-l pierde).
             */}
-            {selectieValida.length > 0 && aranjament.zone.selectie.length > 0 && urechiAlese === null && modImagine === null && (
+            {selectieValida.length > 0 && aranjament.zone.selectie.length > 0 && !modDinExport && modImagine === null && (
               <div key={String(modal)} className="insula" role="toolbar" aria-label={t('bara.selectie')}>
                 {grupuri('selectie')}
               </div>
@@ -1751,7 +1786,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       <Suspense fallback={null}>
       {dialogExport && (
         // Cât pui urechile pe desen (ADR 0211, 3a), fereastra stă ascunsă, cu tot ce ai scris în ea; „Gata” o aduce înapoi.
-        <div className="export-cu-urechi" hidden={urechiAlese !== null}>
+        <div className="export-cu-urechi" hidden={modDinExport}>
         <DialogExport
           baza={bazaNoua}
           doc={docActiv}
@@ -1787,6 +1822,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               // Rezultatul ultimului export era al documentului de acum: îl scoate, ca fereastra să nu-l arate după urechile noi.
               cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
               setUrechiAlese(a);
+            },
+            // „Inversează pe desen…” (felia 16.B↑c-2): ca la urechi, rezultatul ultimului export pleacă.
+            onAlegeIncrucisari: (a: NonNullable<typeof incrucisariAlese>) => {
+              cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
+              setIncrucisariAlese(a);
             },
           })}
           // „Pune-o înapoi în bibliotecă” trimite freza și în cont (ADR 0300 §5, felia 16.A↑b-6).

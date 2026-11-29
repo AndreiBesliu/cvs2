@@ -14,9 +14,9 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
+  bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
   campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
-  type Latura, type OperatieExport, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
+  type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
 /** Capetele canelurii și formele rampei (ADR 0306 §1, felia 16.B↑b), în ordinea cartonașelor. */
@@ -159,6 +159,8 @@ export interface ContextFisa {
   readonly supracursaCitita: number | null;
   readonly cuSupracursa: boolean;
   readonly onAlegeUrechi: ((cheie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number }) => void) | undefined;
+  /** „Inversează pe desen…” (ADR 0306 §2, felia 16.B↑c-2): modul pânzei pentru încrucișările operației `cheie`, cu valorile rândului. */
+  readonly onAlegeIncrucisari: ((cheie: string, p: ParametriIncrucisariRand) => void) | undefined;
   /** Frezele de rest ale buzunarului, ale fundului plat sau ale dopului, ca listă de câmpuri (cu listele lor „Din frezele mele”). */
   readonly frezeRest: (cheie: string, p: Rand, fel: 'buzunar' | 'fund' | 'dop', oprit: boolean) => ReactNode;
   /** Grupul unei întrebări: desenul și explicația în stânga, câmpurile și greșelile în dreapta (comun cu foaia și mașina). */
@@ -196,7 +198,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
 }): ReactNode {
   const {
     dupaCheie, param, total, doarCitire, schimba, randBun, greseliRand, conflict, hartie, taieturaRand, text, fmtFreza, fmtTrecere,
-    grosimeFoaie: grosimeActiva, supracursaCitita, cuSupracursa, onAlegeUrechi, frezeRest, grup, frezeOferite, alegeFreza, bibliotecaToata,
+    grosimeFoaie: grosimeActiva, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza, bibliotecaToata,
     iaValorileNoi, iaValorileNoiPeToate, inapoi, peToate,
   } = ctx;
   const o = dupaCheie.get(cheie);
@@ -527,6 +529,12 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
             valoare={p.formaIncrucisari ?? 'liniar'} oprit={doarCitire} titlu={t('export.incrucisari.forma.titlu')}
             onAlege={(v) => { schimba(o.cheie, { formaIncrucisari: v }); }}
             variante={FORME_RAMPA.map((v) => ({ v, text: t(`export.canelura.forma.${v}`), nota: t(`export.card.rampa-forma.${v}`) }))} />
+          {/* Inversarea pe desen (felia 16.B↑c-2): aplicația ascunde fereastra și pune pânza în modul încrucișărilor. */}
+          <button type="button" data-buton="incrucisari-alege" disabled={doarCitire || !onAlegeIncrucisari || !b.incrucisari}
+            onClick={() => { const r = incrucisariDinRand(p); if (r) onAlegeIncrucisari?.(o.cheie, r); }}>
+            {t('export.incrucisari.alege')}
+          </button>
+          <span className="nota" data-nota="incrucisari-intoarse">{t('export.incrucisari.intoarse', { n: o.inversari ?? 0 })}</span>
         </>)}
       </div>);
       case 'capete': return (<div className="dx-rand">

@@ -2116,6 +2116,13 @@ găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: că
 un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
 deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
 
+**Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
+încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de
+dedesubt trece pe deasupra), pe toate copiile piesei de pe foaie; un al doilea clic o pune la loc. Cele întoarse au cercul plin,
+iar banda de sus spune câte sunt. **Gata** (sau Enter) le scrie în proiect, într-un singur pas (Ctrl+Z le scoate), și aduce
+fereastra înapoi; **Renunță** (sau Escape) le lasă cum erau. Lângă buton, fereastra spune câte puncte întoarse are operația; un
+punct rămas fără încrucișare (după ce ai schimbat desenul) pleacă la Gata.
+
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
 dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă e; altfel cel mai mic liber), diametrul, forma,

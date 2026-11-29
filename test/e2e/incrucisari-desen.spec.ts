@@ -1,0 +1,104 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { judeca } from '../oracles/simulare.ts';
+import { documentSalvat } from './ajutor-document.ts';
+
+test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
+
+/**
+ * Inversarea încrucișărilor pe desen (ADR 0306 §2, felia 16.B↑c-2), în Edge: aceleași două linii ca la 16.B↑c
+ * (`export.incrucisari.spec.ts`), care se taie în (70, 100), pe linie cu freza plată Ø6, la 3 mm, cu încrucișările bifate.
+ *
+ * - „Inversează pe desen…” ascunde fereastra și pune pânza în modul încrucișărilor: o încrucișare, cu calea de deasupra a
+ *   alternării implicite;
+ * - un clic pe ea o întoarce; „Renunță” lasă totul cum era (fereastra revine, cu ce era scris în ea);
+ * - din nou, un clic și „Gata”: punctul intră în proiect, fereastra spune „1 punct întors de mână”, iar programul exportat taie
+ *   pe deasupra cealaltă linie (oracolul simulării, la 4 mm de încrucișare, pe axa fiecăreia).
+ */
+async function importaLiniile(page: Page): Promise<void> {
+  await page.goto('/');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="200mm" viewBox="0 0 200 200">'
+    + '<path d="M20 100 H120" fill="none" stroke="black"/><path d="M70 50 V150" fill="none" stroke="black"/></svg>';
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'cruce.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg, 'utf8') });
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+/** Exportă și spune care linie trece pe deasupra, după simulare: orizontala sau verticala (canelura plină la 4 mm). */
+async function careSus(page: Page): Promise<'orizontala' | 'verticala'> {
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  await expect(page.getByTestId('export-stare')).toContainText('SHA-256');
+  const g = { x0: 55, y0: 85, latime: 30, inaltime: 30, celula: 0.05 };
+  const o = judeca(text, g, { tip: 'plata', diametru: 6 });
+  const z = (x: number, y: number): number => o.z[Math.floor((y - g.y0) / g.celula) * o.nx + Math.floor((x - g.x0) / g.celula)]!;
+  const oriz = z(74, 100) < -2.99, vert = z(70, 104) < -2.99;
+  expect(oriz !== vert, `orizontala ${z(74, 100)}, verticala ${z(70, 104)}`).toBe(true);
+  return oriz ? 'orizontala' : 'verticala';
+}
+
+type Op = { incrucisari?: { inversate?: unknown[] } };
+type Doc = { piese: Array<{ operatii: Op[] }> };
+
+test('inversarea pe desen: un clic întoarce încrucișarea, Renunță o lasă, Gata o scrie, iar programul taie cealaltă linie deasupra', async ({ page }) => {
+  const erori: string[] = [];
+  page.on('pageerror', (e) => { erori.push(e.message); });
+  await importaLiniile(page);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-fisa="op"]').first();
+  const grup = rand.locator('[data-grup="incrucisari"]');
+  await rand.locator('[data-camp="diametru"]').fill('6');
+  await rand.locator('[data-camp="adancime"]').fill('3');
+  await rand.locator('[data-camp="pas"]').fill('3');
+  await grup.locator('input[data-camp="incrucisari"]').check();
+  await expect(grup.locator('[data-nota="incrucisari-intoarse"]')).toHaveText('0 puncte întoarse de mână');
+  // Jocul scris (0,8) trebuie să rămână după mod: fereastra stă ascunsă, nu se închide.
+  await grup.locator('[data-camp="incrucisari-joc"]').fill('0,8');
+  const inainte = await careSus(page);
+
+  // „Renunță”: încrucișarea întoarsă nu rămâne.
+  await grup.locator('[data-buton="incrucisari-alege"]').click();
+  const mod = page.getByTestId('mod-incrucisari');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  await expect(page.locator('[aria-labelledby="export-titlu"]')).toBeHidden();
+  await expect(mod.getByTestId('incrucisari-numar')).toHaveText('1 încrucișare, 0 întoarse');
+  const semn = mod.locator('g.incrucisare');
+  await expect(semn).toHaveCount(1);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'nu');
+  const susImplicit = await semn.getAttribute('data-sus');
+  const tinta = await mod.locator('circle.incrucisare-tinta').boundingBox();
+  if (!tinta) throw new Error('încrucișarea nu se vede');
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'da');
+  await expect(semn).not.toHaveAttribute('data-sus', susImplicit ?? '');
+  await expect(mod.getByTestId('incrucisari-numar')).toHaveText('1 încrucișare, 1 întoarse');
+  // Al doilea clic o pune la loc; al treilea o întoarce iar.
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'nu');
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'da');
+  await mod.locator('[data-buton="incrucisari-renunta"]').click();
+  await expect(mod).toHaveCount(0);
+  await expect(page.locator('[aria-labelledby="export-titlu"]')).toBeVisible();
+  await expect(grup.locator('[data-nota="incrucisari-intoarse"]')).toHaveText('0 puncte întoarse de mână');
+  await expect(grup.locator('[data-camp="incrucisari-joc"]')).toHaveValue('0,8');
+
+  // Din nou: un clic și „Gata”. Punctul intră în proiect (un singur pas), fereastra revine.
+  await grup.locator('[data-buton="incrucisari-alege"]').click();
+  await expect(mod.getByTestId('incrucisari-numar')).toHaveText('1 încrucișare, 0 întoarse');
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'da');
+  await mod.locator('[data-buton="incrucisari-gata"]').click();
+  await expect(mod).toHaveCount(0);
+  await expect(page.locator('[aria-labelledby="export-titlu"]')).toBeVisible();
+  await expect(grup.locator('[data-nota="incrucisari-intoarse"]')).toHaveText('1 punct întors de mână');
+  await expect.poll(async () => {
+    const op = (JSON.parse(await documentSalvat(page, 1)) as Doc).piese[0]?.operatii.find((x) => x.incrucisari !== undefined);
+    return op?.incrucisari?.inversate?.length ?? 0;
+  }).toBe(1);
+  // Programul taie acum cealaltă linie pe deasupra.
+  const dupa = await careSus(page);
+  expect(dupa).not.toBe(inainte);
+  expect(erori).toEqual([]);
+});

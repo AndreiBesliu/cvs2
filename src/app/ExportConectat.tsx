@@ -16,7 +16,7 @@ import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
-  CerereExport, CopieRand, FormaRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, Rand, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
+  CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, Rand, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
 } from '../ui/exportRand.ts';
 import { frezeleOperatiei, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
 import { frezePeRanduri, frezePotrivite, pasLateralDin, sculaDinBiblioteca } from '../model/alegereFreza.ts';
@@ -106,6 +106,8 @@ type Props = {
    * pune pânza în modul urechilor.
    */
   readonly onAlegeUrechi?: (a: { readonly piesa: string; readonly operatie: string; readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
+  /** „Inversează pe desen…” (felia 16.B↑c-2): operația `operatie` a piesei `piesa`, cu valorile încrucișărilor din rând. */
+  readonly onAlegeIncrucisari?: (a: { readonly piesa: string; readonly operatie: string } & ParametriIncrucisariRand) => void;
   /** Configurația aplicației: „Pune-o înapoi în bibliotecă” trimite freza în cont (ADR 0300 §5, felia 16.A↑b-6); null = doar aici. */
   readonly config?: Config | null;
 };
@@ -205,6 +207,8 @@ function randuriFoii(
       noduri: o.noduri.length,
       // Cea mai scurtă cale deschisă (ADR 0306 §1, felia 16.B↑b): pe ea se judecă rampele canelurii înainte de Exportă.
       ...((l) => (l !== undefined ? { lungimeCale: l } : {}))(lungimeCaiDeschise(o.noduri.map((n) => dupaIdLume.get(`${inst}/${n}`)))),
+      // Inversările încrucișărilor din document (felia 16.B↑c-2): fișa le numără lângă „Inversează pe desen…”.
+      ...(o.tip === 'profil' && (o.incrucisari?.inversate?.length ?? 0) > 0 ? { inversari: o.incrucisari?.inversate?.length ?? 0 } : {}),
       // Găurirea (ADR 0087): doar pe un rând numai cu cercuri.
       cercuri: o.noduri.length > 0 && o.noduri.every((n) => dupaIdLume.get(`${inst}/${n}`)?.forma.tip === 'cerc'),
       // Diametrele cercurilor, ca le citește găurirea (ADR 0291, felia 28.8↑h): fișa spune felul și cercul care nu se găurește.
@@ -340,7 +344,7 @@ function randuriFoii(
 
 export function ExportConectat({
   doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
-  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi,
+  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null,
 }: Props) {
   /**
@@ -565,6 +569,12 @@ export function ExportConectat({
           // Cheia rândului e `<piesă>/<operație>`; id-urile n-au „/” (`schemaDocument.ts`).
           const k = cheie.indexOf('/');
           if (k > 0) onAlegeUrechi({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...u });
+        },
+      } : {})}
+      {...(onAlegeIncrucisari ? {
+        onAlegeIncrucisari: (cheie: string, p: ParametriIncrucisariRand) => {
+          const k = cheie.indexOf('/');
+          if (k > 0) onAlegeIncrucisari({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...p });
         },
       } : {})}
     />

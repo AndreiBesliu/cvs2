@@ -2204,6 +2204,13 @@ at less than 10°, a point where three paths cross, a crossing next to the end o
 passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
 sheet.
 
+**Flip on the drawing…**, below the ramp shape, hides the window and shows the paths of the operation on the canvas, as a weave:
+at each crossing the path underneath is broken and the one on top runs over the gap. A click on a crossing flips it (the path
+underneath goes over), on every copy of the part on the sheet; a second click puts it back. Flipped crossings have a filled
+circle, and the band at the top says how many there are. **Done** (or Enter) writes them to the project in one step (Ctrl+Z
+removes them) and brings the window back; **Cancel** (or Escape) leaves them as they were. Next to the button, the window says
+how many flipped points the operation has; a point left without a crossing (after you changed the drawing) goes on Done.
+
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
 (its own, if no other bit in the window has it; otherwise that of the same bit, if there is one; otherwise the lowest free one),

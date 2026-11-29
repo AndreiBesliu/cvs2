@@ -789,6 +789,11 @@ export type OperatieExport = {
    */
   readonly lungimeCale?: number;
   /**
+   * Câte puncte de inversare ale încrucișărilor (ADR 0306 §2, felia 16.B↑c-2) ține operația în document: fișa le spune lângă
+   * „Inversează pe desen…”. Doar de citit: punctele le scrie modul pânzei, nu Exportă.
+   */
+  readonly inversari?: number;
+  /**
    * Diametrele cercurilor rândului, în lume (ca le citește găurirea), distincte și crescătoare: fișa spune felul găuririi și
    * cercul care nu se poate găuri cu freza scrisă, înainte de Exportă (ADR 0291, felia 28.8↑h). Doar cu `cercuri`.
    */
