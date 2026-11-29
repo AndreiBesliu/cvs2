@@ -1541,6 +1541,10 @@
       "ro": "Relieful 3: îmbinări, straturi bitmap, sculptura, anvelopa",
       "en": "Relief 3: blends, bitmap layers, sculpting, the envelope"
     },
+    "42a9f56babaf4388": {
+      "ro": "**Zero și Zero Rest: pe un strat al reliefului, regiunea vectorilor aleși golită sau pusă la 0** (ADR 0325 §2, răspunsurile 2a și 3a, la „pornește 19.1↑d” al owner-ului; ramura `wip/19.1-relief2`, peste 19.1↑c, cu care se unește). În panou, secțiunea **Zero și Zero Rest**, lângă „Strat din formă”: stratul (implicit cel de sus), înăuntru (Zero) sau în afara regiunii (Zero Rest), golește (implicit) sau pune la 0. Regiunea e a stratului din formă (`mascaForma`), cu distanța pe foaie; cererea nouă `zero` a workerului (`zeroPeStrat`, pur); Zero pe o regiune fără nicio celulă se refuză. Operația coace stratul (`cuStratCopt`: își pierde rețeta, spus înainte), prin `document.forma`, un pas de anulare. **Proba:** `relief.zero.test.ts` (8: pe hârtie, față de regiunea oracolului, relieful drept, rotit și oglindit, mărit; compusul după mod; **buzunarul tăiat, judecat de oracolul 3D**), `relief.zero.spec.ts` (e2e: harta din browser = harta din Node, vârful compusului 11 → 5 mm, anularea întoarce rețeta; a găsit stratul implicit fixat la montare, reparat). **Otrăvurile:** `19.1d.py`, 13 / 13, martorul a scăpat. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul +1,5 kB (976,1 / 1 200).",
+      "en": "**Zero and Zero Rest: on a relief layer, the region of the selected vectors emptied or set to 0** (ADR 0325 §2, answers 2a and 3a, at the owner's „pornește 19.1↑d”; branch `wip/19.1-relief2`, on top of 19.1↑c, with which it merges). In the panel, the **Zero and Zero Rest** section, next to „Layer from shape”: the layer (by default the top one), inside (Zero) or outside the region (Zero Rest), empty (default) or set to 0. The region is the one of the layer from shape (`mascaForma`), with the distance on the sheet; the worker's new `zero` request (`zeroPeStrat`, pure); Zero on a region without any cell is refused. The operation bakes the layer (`cuStratCopt`: it loses its recipe, said beforehand), through `document.forma`, one undo step. **Proof:** `relief.zero.test.ts` (8: on paper, against the oracle's region, the relief straight, rotated and mirrored, enlarged; the composite by mode; **the pocket cut, judged by the 3D oracle**), `relief.zero.spec.ts` (e2e: the map in the browser = the map in Node, the composite's peak 11 → 5 mm, undo brings back the recipe; it found the default layer fixed at mount, fixed). **Poisons:** `19.1d.py`, 13 / 13, the witness escaped. **Size:** startup +0 (with the door 117.8 / 125), total +1.5 kB (976.1 / 1,200)."
+    },
     "42aa900ac160ffa7": {
       "ro": "Planșele: rândul comenzilor foii nu trece de foaia lui",
       "en": "Sheets: the row of sheet commands never goes past its sheet"
@@ -2208,6 +2212,10 @@
     "61be8812d1af403f": {
       "ro": "Decorațiunile de Crăciun din Easy 3Draw",
       "en": "Christmas decorations in Easy 3Draw"
+    },
+    "625037568a898c16": {
+      "ro": "Zero și Zero Rest: pe un strat al reliefului, regiunea vectorilor aleși golită sau pusă la…",
+      "en": "Zero and Zero Rest: on a relief layer, the region of the selected vectors emptied or set to…"
     },
     "62adc5ca19ce0931": {
       "ro": "Gata pe 09.11",

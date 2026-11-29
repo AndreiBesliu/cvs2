@@ -389,9 +389,16 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     parte, iar otrava care scoate verificarea scapă (B13).
 - **29.11: 19.1↑c în lucru** (la „pornește 19.1↑c”): rețeta stratului din formă în document. **Numărul schemei: v37
   deocamdată** (sesiunea principală: v33, v34 și v36 ale frezelor, v35 „3D din modele”; cine e gata primul ia numărul mai mic).
-  Gata local, pe `da87f436` (neîmpins cât #91 își așteaptă unirea): schema rețetei, refacerea în desen, editarea din ✎,
+  Gata pe `da87f436` (împins pe ramură; nu se raportează până nu vine numărul): schema rețetei, refacerea în desen, editarea din ✎,
   oracolul. Rămân, cu `main` adus după v33–v36: migrarea (ciocnirea unei `reteta` pe versiunea dinainte), rândul în
   `CAMPURI_NOI_O` (cu un prefix nou, pe strat), probele pe versiunea nouă, corpusul de aur.
   - **Rețeta e chiar ce intră în worker:** o rețetă scrisă separat de calculul facerii ar putea da altă hartă la refacere.
   - **Refacerea nu pune nimic în locul unei hărți dacă rețeta dă alta** (nici n-o păstrează în browser).
-
+- **29.11: 19.1↑d gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑d”), pe `b5409656`, peste 19.1↑c (se unește cu ea):
+  Zero și Zero Rest în panou (stratul, înăuntru sau în afară, golește sau pune la 0), regiunea stratului din formă
+  (`mascaForma`) în cererea `zero` a workerului, stratul copt (își pierde rețeta, spus înainte). Otrăvurile 13 / 13. Pornirea +0,
+  totalul +1,5 kB (976,1 / 1 200). Urmează, la cuvântul owner-ului: 19.1↑e (relieful din text) sau restul lui 19.1↑c, cu numărul.
+  - **Valorile neatinse ale unui strat se recuantizează pe dală:** după Zero, restul stratului și 0-ul stau în ~interval / 65535
+    de valorile de dinainte (un 0 a ieșit −7,5e-6 pe o dală de −0,3…2,9 mm); proba cere toleranța cuantizării, nu egalitatea.
+  - **O alegere implicită „cea de sus” se ține ca „neales”, nu ca id-ul de la montare:** altfel, după un strat nou pus deasupra,
+    panoul rămâne pe cel vechi (găsit de e2e).

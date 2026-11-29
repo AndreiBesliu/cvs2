@@ -17693,3 +17693,18 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - Gata local: rețeta pe strat (schema, ușa), refacerea din rețetă în desen, editarea din ✎, câmpurile profilului comune,
   judecata rețetei în oracolul documentului (35 de frontiere, ușa = oracolul), probele, e2e, otrăvurile `19.1c.py` 18 / 18.
   Mărimea până acum: pornirea +0, cu ușa +0,2 kB (117,8 / 125), totalul +2,2 kB (974,6 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑d, Zero și Zero Rest (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑d”. **Started:** 29.11, 16:45, pe `wip/19.1-relief2` (stă pe 19.1↑c, se unește cu ea).
+**Completed:** 29.11, 17:45, pe `b5409656` (codul); fără agenți.
+
+- Panoul: secțiunea **Zero și Zero Rest**, lângă „Strat din formă” (relieful ales și vectorii închiși aleși alături): stratul
+  (implicit cel de sus), înăuntru sau în afara regiunii, golește (implicit) sau pune la 0. Cererea nouă `zero` a workerului
+  reliefului, cu regiunea stratului din formă (`mascaForma`) pe foaie; Zero pe o regiune fără nicio celulă se refuză.
+- Operația coace stratul (ADR 0325, 2a): își pierde rețeta (`cuStratCopt`), spus înainte în panou; un pas de anulare.
+- **Proba:** `relief.zero.test.ts` (8: pe hârtie, față de regiunea oracolului, relieful drept, rotit și oglindit, mărit;
+  compusul după mod; buzunarul tăiat, judecat de oracolul 3D), `relief.zero.spec.ts` (harta din browser = harta din Node;
+  anularea întoarce rețeta). E2e-ul a găsit stratul implicit fixat la montare (rămânea cel de jos după un strat nou):
+  reparat. **Otrăvurile:** `19.1d.py`, 13 / 13, martorul a scăpat. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul
+  +1,5 kB (976,1 / 1 200).
