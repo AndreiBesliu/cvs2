@@ -76,8 +76,9 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Shift adaugă; gestul în modulul editării (`Editare.tsx`, captură înaintea pânzei), geometria în `src/geom/cadru.ts`.
   **Rigla pe marginea foii (ADR 0060)** gata pe 24.10: lungă cât foaia, mutată cu ea, și pe sub bare și panouri (cererea
   owner-ului); linia de cotă pentru formele care ies din foaie (`pozitiaRiglelor`, `cotePeste` în `src/canvas/gradatii.ts`).
-  Din 29.11 (felia 6.W↑, la cererea owner-ului), fiecare riglă își scrie și capătul: lățimea, respectiv înălțimea foii,
-  și când nu cad pe o gradație rotundă (`capatRigla`, `subCapat`: eticheta gradației de sub capăt se sare).
+  Din 29.11 (felia 6.W↑, la cererea owner-ului; unită în `main` pe 29.11, `4fb5d741`), fiecare riglă își scrie și capătul:
+  lățimea, respectiv înălțimea foii, și când nu cad pe o gradație rotundă (`capatRigla`, `subCapat`: eticheta gradației
+  de sub capăt se sare).
   **Copierea în rețea și pe cerc (ADR 0061)** gata pe 24.10: `document.copiaza-in-retea`, un pas, piese independente; panoul
   din extensia barei (secțiunea Copiere), cu verdictul comun acțiunii (`motivCopiereRetea`); calculul pur în `src/model/retea.ts`.
   **Editarea nodurilor (ADR 0062)** gata pe 24.10: unealta Noduri (N), prin `document.forma` (nimic nou în pornire); mutarea cu
@@ -1682,7 +1683,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   callable nou.** Pe test și pe live, serverul se publică înaintea site-ului. Cu g, cele „mai târziu” din ADR 0330
   sunt toate făcute. Felia: pornirea +0, totalul +2,9 kB, contul 30,3 / 32.
   **Cotele au pe pânză mărimea fixă pe ecran (ADR 0330, „Cererile owner-ului din 29.11.2026”, felia 10.4↑h)** gata pe
-  29.11, în sesiunea principală (linia cotelor n-are sesiune), pe `wip/10.4-cote-h`, la cererea owner-ului („numarul nu
+  29.11, în sesiunea principală (linia cotelor n-are sesiune), pe `wip/10.4-cote-h`, unită în `main` pe 29.11
+  (`2c68c21b`), la cererea owner-ului („numarul nu
   scaleaza cu desenul”, cu o foaie de 3,5 m pe care cifra abia se vedea): cifra are pe pânză înălțimea din **Setări ›
   Cotele › Înălțimea pe ecran** (8–32 px, implicit 12) la orice zoom de la pragul aplicației (`PRAG_ZOOM_COTE`, 6 %) în
   sus; sub el, cotele se micșorează odată cu desenul. Săgețile, golul, depășirea, linia pusă de aplicație („Cotează
@@ -1696,7 +1698,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (pragul de zoom reglat din `/admin`) și, la riglă, mărimea foii scrisă la capăt (6.W↑). Felia: pornirea +0, totalul
   +0,3 kB (974,1 / 1 200).
   **Ochiul cotelor, pe rândul foii (ADR 0330, „Implementarea (10.4↑i)”, felia 10.4↑i)** gata pe 29.11, pe
-  `wip/10.4-cote-i`: ochiul care ascunde cotele unei foi stă pe rândul ei din listă, înaintea lui ⋯, pentru orice foaie
+  `wip/10.4-cote-i`, unită în `main` pe 29.11 (`d37f5223`): ochiul care ascunde cotele unei foi stă pe rândul ei din listă, înaintea lui ⋯, pentru orice foaie
   cu cote, și una care nu e activă; rândul „Cote (N)” rămâne fără ochi. **O probă e2e ia ochiul de pe rândul foii**
   (`.lista-vectori [data-foaie] .foaie-cap [data-testid="lista-cote-ochi"]`), nu din `lista-cote`. Felia: pornirea +0.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
@@ -2309,6 +2311,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, seara (a optzeci și noua, a nouăzecea și a nouăzeci și una unire din cloud): **cotele la mărimea de pe ecran
+  (10.4↑h), ochiul cotelor pe rândul foii (10.4↑i) și mărimea foii la capătul riglei (6.W↑), unite în `main`** (sesiunea
+  principală, ramura `unire-2911q`, din `f9f63838`). Toate trei, lucrate de sesiunea principală la cererile owner-ului
+  din 29.11 (linia cotelor n-are sesiune). **10.4↑h** (`wip/10.4-cote-h`, `e1ea1c57`, PR-ul `AndreiBesliu/cvs2#94`; ADR
+  0330, „Cererile owner-ului din 29.11.2026”), unită în `2c68c21b`: cifra unei cote are pe pânză înălțimea din Setări ›
+  Cotele › „Înălțimea pe ecran” (8–32 px, implicit 12) la orice zoom de la prag (6 %) în sus, iar sub el se micșorează
+  odată cu desenul; săgețile, golul și liniile puse de aplicație o urmează; înălțimea în mm rămâne a hârtiei (exportul,
+  raportul, „Fă desen din cotă”); otrăvurile 41 / 41. **10.4↑i** (`wip/10.4-cote-i`, `875f662b`, PR-ul `#95`), unită în
+  `d37f5223`: ochiul care ascunde cotele unei foi stă pe rândul foii din listă, pentru orice foaie cu cote; otrăvurile
+  7 / 7. **6.W↑** (`wip/6.W-rigla`, `95893189`, PR-ul `#96`; ADR 0060, completarea din 29.11), unită în `4fb5d741`:
+  fiecare riglă își scrie capătul, lățimea și înălțimea foii, și când nu cad pe o gradație rotundă; otrăvurile 21 / 21.
+  Documentul rămâne v33; nimic pe server. Cele trei au trecut porțile împreună, în unirea m (`bdd9b960`, peste
+  Proiectele a-4 și a-5); refăcute peste registrul din `main`, cu ciocniri doar în documente, **au exact codul lui
+  `bdd9b960`** (`git diff` gol în afara fișierelor `.md`): completul 46286847530, verde (unit 11 286 / 0, 12 sărite pe
+  Linux; e2e 1 103 / 1 103; funcțiile pe emulatoare 142 / 142; paginile 62 / 62); rapidul 46286847668, verde. Pornirea
+  112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB, `/admin` 138,3 / 200, contul 30,3 / 32.
+  **Alegerile făcute de sesiunea principală, la owner:** 12 px ca mărime implicită a cifrei pe ecran; pragul de zoom
+  rămâne 6 % până la 10.4↑l (reglat de el din `/admin`); ochiul e al foii, iar un ochi pe fiecare cotă e doar o ofertă.
+  **La porți, peste lotul acesta:** unirea n (`d46fa116`: cotele 10.4↑j și 10.4↑k, bara pe două rânduri 3.Az;
+  completul 46292869471). În lucru: 10.4↑l, apoi 15.C↑b (fișierul `.cvs2`).
 - 29.11.2026, seara (a optzeci și opta unire din cloud): **Proiectele: „Duplică” și coșul de 30 de zile (15.C↑a-4),
   desenul foii pe cartonașul proiectului (15.C↑a-5), unite în `main`** (sesiunea principală, ramura `unire-2911p`, din
   `14cd04b4`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte-a5` (cu a-4 în ea),

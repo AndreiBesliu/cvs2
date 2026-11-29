@@ -155,8 +155,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, seara (după a optzeci și opta unire din cloud)
+## Starea pe 29.11.2026, seara (după a nouăzeci și una unire din cloud)
 
+- **29.11, 20:14: cotele 10.4↑h și 10.4↑i și rigla 6.W↑ unite în `main`** (`2c68c21b`, `d37f5223`, `4fb5d741`; unirile
+  89–91; codul e al unirii m, `bdd9b960`, cu completul 46286847530 și rapidul verzi). PR-urile `#94`, `#95`, `#96`.
+  - **La porți:** `unire-2911n` (`d46fa116` = m + cotele k `7df83c21`, cu j în ea, + 3.Az `53adcdbc`; completul
+    46292869471). La verde: trei uniri (j, k, 3.Az), refăcute peste `main`, cu registrul lor.
+  - **Publicarea:** `14cd04b4` e la `publica.yml` (46293037509); după el pleacă `main`-ul de acum.
+  - **În lucru:** 10.4↑l pe `wip/10.4-cote-l` (în `scratchpad/lucru-k`): contractul, serverul, regula, editorul și
+    formularul „Aplicația” din fila Setări a adminului, scrise, cu probele unitare și pe emulatorul Firestore; probele
+    cap-coadă (formularul din `/admin`, sosirea pragului în editor, efectul pe pânză), scrise; rămân rularea lor pe
+    emulatoare, otrăvurile, documentele, PR-ul.
 - **29.11, 20:10: Proiectele a-4 și a-5 unite în `main`** (`b51ed349`, a optzeci și opta unire; arborele e al lui
   `ca1ef9ba`, cu completul 46285568871 și rapidul verzi). **`main` `14cd04b4` e la publicare** (bucla
   `ci-si-publica.sh`; completul lui, verde la 20:03); lotul acesta pleacă după.

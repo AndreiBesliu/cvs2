@@ -17963,3 +17963,16 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
 - **În browser:** foaia implicită (300 și 200), o foaie de 305 × 203 („300” și „200” se sar), rigla tăiată la stânga,
   capetele ieșite din pânză. Privit pe o foaie de 3500 × 2000: „3500” și „2000” la capete.
 - **Otrăvurile:** `6.W.py`, 21 / 21 (unitare 11 / 11; în browser 10 / 10).
+
+## 2026-11-29 — Sesiunea principală: unirile 89–91 (cotele 10.4↑h și 10.4↑i, rigla 6.W↑) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”, la completul verde al unirii m. **Started:** 29.11, 20:14.
+**Completed:** 29.11, 20:14.
+
+- **Porțile:** completul 46286847530 pe `bdd9b960` (unirea m), verde: unit 11 286 / 0 (12 sărite, pe Linux), e2e
+  1 103 / 1 103, funcțiile pe emulatoare 142 / 142, paginile 62 / 62; rapidul, verde.
+- **Unirile:** refăcute peste registrul din `main` (`f9f63838`), pe `unire-2911q`: `2c68c21b` (10.4↑h), `d37f5223`
+  (10.4↑i), `4fb5d741` (6.W↑); ciocniri doar în documente (DEVLOG, fișa etapei 3, registrul otrăvurilor), ambele părți
+  păstrate; codul, identic cu `bdd9b960`.
+- **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
+
