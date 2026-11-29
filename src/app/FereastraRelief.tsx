@@ -28,7 +28,7 @@ const REFUZ: Readonly<Record<CodRefuzRelief, CheieSimpla>> = {
   'imagine-citire': 'import.relief.refuz.imagine-citire', tiff: 'import.relief.refuz.tiff', 'tiff-stricat': 'import.relief.refuz.tiff-stricat',
   'prea-mare': 'import.relief.refuz.prea-mare', celula: 'import.relief.refuz.celula',
   gol: 'import.relief.refuz.gol', 'dale-lipsa': 'import.relief.refuz.altul', harta: 'import.relief.refuz.altul',
-  grosimi: 'import.litofanie.refuz.grosimi',
+  grosimi: 'import.litofanie.refuz.grosimi', forma: 'import.relief.refuz.altul',
 };
 
 /**
