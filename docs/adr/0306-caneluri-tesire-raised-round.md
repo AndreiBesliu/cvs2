@@ -169,7 +169,7 @@ e a lucrării, care refuză și câmpurile altor operații pe o teșire (`cobora
 `strategie`, `incrustatie`) și `tesire` pe alt fel. Migrarea v35 → v36 schimbă doar numărul și refuză un v35 cu o teșire sau
 cu `tesire`. Regulile comune atinse: regiunea păstrată nu judecă teșirea ca inel (`regiune.ts`, ca V-carve-ul), „cât foaia”
 n-o duce prin foaie (`catFoaia`), freza teșirii poate avea orice formă (`motivFormaPeOperatie`: plata, V-ul, bila,
-toroidala, profilul), iar fereastra exportului n-are încă rândul ei (`operatieCuRand`; vine în 16.B↑d-3). În program, întâi
+toroidala, profilul), iar fereastra exportului n-are încă rândul ei (`operatieCuRand`; vine în 16.B↑d-4, după rolul din Tăierea, 16.B↑d-3). În program, întâi
 fundul plat (dacă taie ceva), cu eticheta „teșire, fundul plat cu T…”, apoi freza teșirii, „teșire, până la … mm”; aceeași
 teșire pe mai multe contururi ale piesei e o singură regiune.
 
