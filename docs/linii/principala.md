@@ -153,7 +153,18 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 28.11.2026, după-amiaza (după a optzeci și una unire din cloud)
+## Starea pe 29.11.2026, la prânz (după a optzeci și una unire din cloud)
+
+- **29.11, 13:28: linia frezelor a pornit 16.A↑f-6** („Pune-o înapoi în bibliotecă” pentru o freză profilată, pusă înapoi
+  ca freză „Desenată”), la „continua cu recomandările” al owner-ului, spus în sesiunea liniei (verificat în transcrierea
+  ei); ramura `wip/16.A-freze-f6`, din `main` `2b8a572f`. Documentul rămâne v32; nimic pe server. Atinge fereastra
+  exportului; nicio altă linie nu lucrează acum acolo.
+- **29.11, la prânz: owner-ul a întrebat ce se mai poate porni într-un worktree separat.** Răspunsul, cu recomandarea: 3D
+  din modele (etapa 20, worktree nou), Relieful 2 (etapa 19, în sesiunea reliefului), canelurile, teșirea și Raised Round
+  (etapa 16, în sesiunea frezelor), proiectele cu fișierul `.cvs2` (worktree nou); înaintea lor, plafonul total (mai sunt
+  32,5 kB; recomandat 1 200 kB). **Nimic din ele nu e pornit: așteaptă cuvântul lui.**
+- **Pragul, adus la zi** (`ACOPERIRE-ARTCAM-DESKPROTO.md`): rândurile reliefului făcute de linie pe 24–28.11 (relieful din
+  imagine, alinierea pixelilor, litofania, combinarea, 4000², straturile, imaginea pe 16 biți) arătau încă „de făcut”.
 
 - **A optzeci și una unire (28.11, ~15:00):** 16.A↑g-1…g-3, valorile frezei pe material și calculatorul avansului
   (`47559857` = relieful + `cb446b9d`, PR-ul #84; ADR 0305); completul combinat 46141776092 și al liniei 46141657991,

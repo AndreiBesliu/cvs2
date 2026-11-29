@@ -17561,3 +17561,15 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   46141776092 verde; completul liniei 46141657991, verde; documentele lui `main` aduse în `61fcd394`.
 - **Mărimea:** totalul 967,5 / 1 000 kB, pornirea 112,1 kB (din completul combinat).
 - **Documentele:** decizia, Stare, nota principală, indexul liniilor; cifra plafonului din decizia reliefului, îndreptată.
+
+## 2026-11-29 — Sesiunea principală în cloud: ce se mai poate porni; 16.A↑f-6 pornită (Model: Claude Fable 5.2)
+
+**Prompt:** „ce mai putem porni intr-un worktree separat, ca sa putem face progres?”
+
+**Started:** 13:25.
+**Completed:** 13:45.
+
+- **Răspunsul:** patru linii recomandate (3D din modele, Relieful 2, canelurile și teșirea, proiectele `.cvs2`), ce se mai
+  poate porni și ce e blocat; întâi plafonul total (mai sunt 32,5 kB). Nimic pornit: la cuvântul owner-ului.
+- **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
+- **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
