@@ -14,6 +14,10 @@ import { importaRelief, rolRelief3d } from './ajutor-relief.ts';
 test.use({ locale: 'ro-RO' });
 
 test('rolul „Relief 3D”: câmpurile degroșării, rândurile în fereastra exportului, ordinea de mână, G-code-ul și „Tăiat”', async ({ page }) => {
+  // Proba trece prin tot drumul (relieful, rolul, fereastra exportului, programul, vederea 3D, simularea) și se lungește
+  // pe fiecare pas când runner-ul e încărcat: singură ține ~5 s, în CI a ținut între 4,8 și 41 s (29.11: căzută la limita
+  // de 30 s a testului, cu aplicația în regulă). Așteptările ei pentru vederea 3D și simulare au deja 30 și 60 s.
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page);
   await rolRelief3d(page);

@@ -18136,3 +18136,35 @@ dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-rand
 - **Publicarea:** `fce097da` pe test din 22:00 (proba de fum, bună); lotul acesta pleacă acum, cu serverul întâi.
 - **Mărimea:** pornirea 112,9 kB (cu ușa și cu Atelierul 118,7 / 125), totalul 992,6 / 1 200, `/admin` 139,6 / 200.
 
+## 2026-11-29 — Sesiunea principală: 3.Ba, limita de timp a patru probe lungi din browser (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii lui 3.Cp (46300584747), roșu la o probă din 1 137 („Un CI roșu […] e incidentul numărul
+unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
+
+- **Ce a căzut:** `degrosare.spec.ts`, la limita de 30 s a testului (41 s), fără legătură cu felia atelierului. Urma
+  probei căzute nu s-a putut descărca (gazda artefactelor e oprită de rețeaua mediului), deci cauza s-a căutat în
+  timpii celorlalte complete și local.
+- **Cauza:** proba e lungă și se lungește pe toți pașii sub încărcare: 5,6 s singură, 16–20 s cu șase lucrători, 4,8–41 s
+  în șase complete (28,2 s în completul verde al stivei dinainte). Niciun pas agățat (urma locală).
+- **Dovada:** cu șaisprezece lucrători pe patru nuclee, pe limita veche, ea și `finisare.spec.ts` cad la 30 s; cu limita
+  lor de 90 s, trec (până la 32 s).
+- **Reparația:** limita proprie, cu motivul lângă ea, la cele două și, la 60 s, la două probe măsurate aproape de limită
+  (`vedere3d.spec.ts:100`, proba în engleză a galeriilor din `trenulet.spec.ts`). Doar probe.
+- **Tot atunci, limita completului:** completul unirii lui 15.C↑b (46300210162) a fost oprit la 90 de minute, în ultimul
+  pas, fără nicio probă căzută (runner lent: pasul rapid 45,5 min în loc de 30, e2e 39,5 în loc de 29). Limita job-ului
+  e acum 120 de minute, cu motivul în `complet.yml`; dacă job-ul obișnuit trece de 90, se împarte în joburi paralele.
+
+## 2026-11-29 — Sesiunea principală: 3.Bb, probele cu praguri de timp se măsoară singure (Model: Claude Fable 5.2)
+
+**Prompt:** completul de pe `main` (46305760705, pe `8e2978ba`), roșu la două probe din 1 128 („Un CI roșu pe `main` e
+incidentul numărul unu”). **Started:** 29.11, 23:10. **Completed:** 29.11, 23:30.
+
+- **Ce a căzut:** `degrosare.spec.ts` (36,7 s la limita de 30 s; reparată în 3.Ba, încă neintrată în `main`) și
+  `export.viteza.spec.ts:115` (o tastă: 35,3 ms la pragul de 30). Același cod trecuse verde cu o oră înainte, în
+  completul stivei (46299291653).
+- **Cauza:** local, pe codul din `main`, o tastă ține 7,5–8,2 ms; cu 16 lucrători pe 4 nuclee, până la 20 ms, iar
+  deschiderea până la 936 ms (pragul, 1 s). Nu e o regresie de cod: probele sensibile la timp rulează în paralel cu probe
+  grele (bazinele de workere ale CAM-ului, simulării, reliefului, modelelor).
+- **Reparația:** proiectul Playwright `edge-timp` pentru `*.viteza.spec.ts`; `npm run e2e` rulează întâi `edge` și
+  `edge-pwa`, apoi `edge-timp` pe un singur lucrător. Pragurile, neschimbate (sunt ale liniei exportului).
+

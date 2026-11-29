@@ -22,7 +22,7 @@
     "rapid": "npm run typecheck && npm run typecheck:functii && npm run importuri && npm test && npm run determinism && npm run licente",
     "test:emulator": "node scripts/test-emulator.ts",
     "publica:functii": "node scripts/publica-functii.ts",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=edge --project=edge-pwa && playwright test --project=edge-timp --workers=1",
     "banc": "playwright test -c playwright.banc.config.ts"
   },
   "dependencies": {
