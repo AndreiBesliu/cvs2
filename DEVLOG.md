@@ -17914,3 +17914,12 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   refacere, rândul 0324 apărea de două ori în indexul ADR: cel vechi, scos.
 - **Registrul:** decizia, rândul de stare al Reliefului 2, ADR 0325 (acceptat; v37 în loc de v34), indexul liniilor, nota
   sesiunii principale. Cuvintele owner-ului din sesiunea liniei rămân de verificat în transcriere.
+
+## 2026-11-29 — Sesiunea principală: a optzeci și opta unire (Proiectele a-4 și a-5) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare („unește ce se poate”) și „ok, continua”. **Started:** 29.11, 20:05. **Completed:** 29.11, 20:12.
+
+- **15.C↑a-4 și 15.C↑a-5** (`ca1ef9ba`, `AndreiBesliu/cvs2#92`) unite în `b51ed349`; arborele e al lui `ca1ef9ba`
+  (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
+- **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
+- **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
