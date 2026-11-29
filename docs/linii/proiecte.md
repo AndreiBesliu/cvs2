@@ -69,10 +69,10 @@ principală, pe ramura ei, între uniri.
   adresă). **La owner, cu recomandarea aplicată:** „Șterge” nu întreabă (se poate readuce); la „Șterge de tot…”,
   întrebarea poartă numele proiectului, fără ca omul să-l scrie. **Urmează:** 15.C↑a-5 (miniatura și foaia pe scurt),
   apoi b (fișierul `.cvs2`) și c (versiunile).
-- 29.11: **15.C↑a-5 scrisă** (pe `wip/15.C-proiecte-a5`, din vârful lui a-4): desenul foii active și foaia pe scurt pe
+- 29.11: **15.C↑a-5 gata** (pe `wip/15.C-proiecte-a5`, din vârful lui a-4; PR-ul `AndreiBesliu/cvs2#92`, cu a-4): desenul foii active și foaia pe scurt pe
   fiecare proiect (`miniatura.ts`; `tineMiniatura` și `dupaSalvare` în `proiecteBaza.ts`), ținute la 3 s după ultima
-  salvare și la deschiderea ferestrei, copiate la „Duplică”, păstrate la „Readu-l”. Probele: unitare 6, în browser 5 noi;
-  otrăvurile 26 / 26 pe hârtie, cele 24 din browser în lucru. Pornirea +0, totalul +1,4 kB. Reparat în trecere: focusul
+  salvare și la deschiderea ferestrei, copiate la „Duplică”, păstrate la „Readu-l”. Probele: unitare 6, în browser 6 noi;
+  otrăvurile 49 / 50 (26 pe hârtie și 23 în browser, toate din prima); a cincizecea, practic echivalentă: fără rândul care pune proiectul filei în listă înaintea desenului, cartonașul lui tot are desen, fiindcă proiectul intră în listă la pornire, prin titlul filei (a-3); rândul apără doar o fereastră deschisă înaintea aceleia. Pornirea +0, totalul +1,4 kB. Reparat în trecere: focusul
   la deschidere (pe proiectul filei, și când nu e primul). **Urmează:** b (fișierul `.cvs2`), apoi c (versiunile).
 
 ## Capcanele găsite la cercetare

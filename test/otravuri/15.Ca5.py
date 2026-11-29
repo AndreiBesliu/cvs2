@@ -1,6 +1,9 @@
 # Otrăvurile feliei 15.C↑a-5 (miniatura și foaia pe scurt pe cartonașul proiectului; ADR 0370 §1, §6; 29.11.2026), alese
 # de autor. Desenul și foaia pe scurt, pe hârtie (setul „unit”); ținerea lor după salvare și la deschiderea ferestrei,
 # cartonașul, copia și readucerea, în browser (setul „e2e”, build înaintea fiecărei otrăvi).
+# E08 (proiectul filei nepus în listă înaintea desenului) scapă și cu proba browserului proaspăt: practic echivalentă,
+# fiindcă proiectul filei intră în listă la pornire, prin titlul filei (`puneTitlulProiectului`, a-3); rândul apără
+# doar o fereastră deschisă înaintea aceleia.
 # Nerulate: `clearTimeout` scos din `dupaSalvare` (ceasurile vechi scriu desene mai vechi, dar ultimul scris e tot al
 # ultimei salvări: doar lucru în plus); locul foii dat greșit lui `numeFoaie` (foile probelor își iau numele din id).
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.

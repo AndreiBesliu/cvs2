@@ -555,8 +555,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `active(lista)`, iar numele sunt singure doar printre ele. Cine ține ceva pe proiect (versiuni numite, miniaturi,
   legătura cu un fișier) își șterge partea în `stergeDeTot`.** Urmează 15.C↑a-5 (miniatura). Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,1 kB
   (973,8 / 1 200, cu 16.A↑f-6).
-  **Desenul foii active și foaia pe scurt pe fiecare proiect (ADR 0370 §1, §6, felia 15.C↑a-5)** scrisă pe 29.11, pe
-  aceeași linie (ramura `wip/15.C-proiecte-a5`), cu otrăvurile din browser în lucru. Miniatura e desenul foii active, ca
+  **Desenul foii active și foaia pe scurt pe fiecare proiect (ADR 0370 §1, §6, felia 15.C↑a-5)** gata pe 29.11, pe
+  aceeași linie (ramura `wip/15.C-proiecte-a5`, PR-ul `AndreiBesliu/cvs2#92`, împreună cu a-4). Miniatura e desenul foii active, ca
   SVG (`src/app/miniatura.ts`, pură: ca în raportul foilor; pe cutii peste 100 000 de caractere), ținută în
   înregistrarea proiectului împreună cu foaia pe scurt, la 3 s după ultima salvare (`dupaSalvare`) și la deschiderea
   ferestrei (`tineMiniatura`, într-o singură tranzacție); cartonașul o arată ca imagine. **Cine scrie în înregistrarea

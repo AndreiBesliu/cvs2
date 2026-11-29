@@ -311,10 +311,11 @@ desenează, nu se lucrează nimic în plus. Imaginile de pe foaie (ADR 0272) și
 pe cel al filei (selectorul din a-2 nu nimerea niciodată). Se vedea doar când proiectul filei nu era primul.
 
 **Probele:** unitare 6 (`proiecte.miniatura.test.ts`: foaia pe scurt, desenul pe hârtie, relieful, cele trei trepte ale
-mărimii, înregistrarea), în browser 5 noi (`proiecte.spec.ts`: cartonașul cu desenul și rândul foii; foaia activă a unui
-proiect cu două foi; desenul ținut singur după salvare; focusul; locul gol al unui proiect mai vechi); probele copiei, ale
+mărimii, înregistrarea), în browser 6 noi (`proiecte.spec.ts`: cartonașul cu desenul și rândul foii; browserul proaspăt,
+înaintea oricărei salvări; foaia activă a unui proiect cu două foi; desenul ținut singur după salvare; focusul; locul gol
+al unui proiect mai vechi); probele copiei, ale
 readucerii și cea de pe telefon cer și desenul.
 
 **Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 973,8 → 975,2 / 1 200.
-**Otrăvurile:** `test/otravuri/15.Ca5.py`, 26 / 26 pe hârtie; cele 24 din browser, în lucru la scrierea acestui rând.
+**Otrăvurile:** `test/otravuri/15.Ca5.py`, 49 / 50 (26 pe hârtie și 23 în browser, toate din prima); a cincizecea, practic echivalentă: fără rândul care pune proiectul filei în listă înaintea desenului, cartonașul lui tot are desen, fiindcă proiectul intră în listă la pornire, prin titlul filei (a-3); rândul apără doar o fereastră deschisă înaintea aceleia.
 
