@@ -17598,10 +17598,14 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după (Recomandat)”.
 
 **Started:** 14:05.
+**Completed:** 14:35 (15.C↑a-1; unirea în `main`, după porțile din CI).
 
 - **ADR 0370:** acceptat cu 1c, 2a, 3a, 4a: bifa „Fără imagini și reliefuri” la salvarea fișierului, coșul de 30 de
   zile, legarea de fișier în 15.C↑d, proiectele în cont imediat după (ADR 0371).
-- **15.C↑a-1:** depozitul pe proiecte, fără interfață; probele întâi.
+- **15.C↑a-1:** depozitul pe proiecte, fără interfață; probele întâi. Unitare 9 (`proiect.fila.test.ts`), în browser 6
+  (`proiecte.depozit.spec.ts`); pe aplicația dinainte, cinci din șase cad, iar proba curățării vede imaginea, harta și
+  dala altui proiect șterse. Otrăvuri 32 / 32, din prima. Pornirea 112,1 → 112,4 kB, totalul 967,5 → 967,8 / 1 200.
+  PR-ul `AndreiBesliu/cvs2#90`.
 
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 

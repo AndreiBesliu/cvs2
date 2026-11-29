@@ -1081,6 +1081,10 @@
       "ro": "Utilizarea aplicației: contractul, callable-ul și setările din admin",
       "en": "App usage: the contract, the callable and the admin settings"
     },
+    "300813308924c852": {
+      "ro": "**Depozitul pe proiecte** (fără mașină; ADR 0370 §1–§2, §7, acceptat de owner pe 29.11 cu 1c, 2a, 3a, 4a; linia Proiectelor, lucrată de sesiunea principală pe `wip/15.C-proiecte`, la „poti incepe 4.Proiectele” al owner-ului). Browserul ține mai multe proiecte: versiunile fiecăruia stau sub cheia `[id, rev]`, cu blocarea de scriitor și canalul proiectului, iar proiectul de până acum rămâne sub `proiect`, cu numele de atunci. Fila își citește proiectul la pornire (ancora `#proiect=<id>`, apoi fila, apoi ultimul deschis în browser) și îl ține minte (`src/app/proiectFila.ts`). **Curățarea imaginilor și a reliefurilor citește versiunile tuturor proiectelor**, pe rând, cu un cursor: pe aplicația dinainte, proba vede resursele folosite doar de alt proiect șterse la zece secunde după pornire. Fără interfață: al doilea proiect se deschide deocamdată doar din adresă. Probele întâi: unitare 9 (`proiect.fila.test.ts`), în browser 6 (`proiecte.depozit.spec.ts`: două proiecte scrise deodată din două file, fila își ține proiectul, a doua filă a aceluiași proiect doar citește și preia scrierea, ultimele 20 de versiuni pe proiect, o ancoră care nu e un id, curățarea). Otrăvuri 32 / 32, din prima. Documentul rămâne v32; nimic pe server. Pornirea 112,1 → 112,4 kB (cu ușa și cu Atelierul 117,9 → 118,2 / 125), totalul 967,5 → 967,8 / 1 200.",
+      "en":"**The store, per project** (no machine; ADR 0370 §1–§2, §7, accepted by the owner on 29.11 with 1c, 2a, 3a, 4a; the Projects line, worked by the main session on `wip/15.C-proiecte`, at the owner's “poti incepe 4.Proiectele”). The browser keeps several projects: each one's versions sit under the key `[id, rev]`, with the project's writer lock and channel, and the project from before stays under `proiect`, with the names from then. The tab reads its project at startup (the hash `#proiect=<id>`, then the tab, then the last one opened in the browser) and remembers it (`src/app/proiectFila.ts`). **The cleanup of images and reliefs reads the versions of every project**, one at a time, with a cursor: on the app from before, the test sees the resources used only by another project deleted ten seconds after startup. No interface: the second project opens only from the address for now. Tests first: 9 unit (`proiect.fila.test.ts`), 6 in the browser (`proiecte.depozit.spec.ts`: two projects written at once from two tabs, the tab keeps its project, the second tab of the same project only reads and takes over writing, the last 20 versions per project, a hash that is not an id, the cleanup). Mutations 32 / 32, first run. The document stays v32; nothing on the server. Startup 112.1 → 112.4 kB (with the door and the Workshop 117.9 → 118.2 / 125), total 967.5 → 967.8 / 1,200."
+    },
     "30090fe9bbaebc74": {
       "ro": "Fișa plăcii 4 și placa de regresie, aduse din etapa 4",
       "en": "The sheet of plate 4 and the regression plate, brought forward from stage 4"
@@ -1816,10 +1820,6 @@
     "4fd6485c49167319": {
       "ro": "Canelura cu bila și cu toroidala",
       "en": "The groove with the ball and the bull nose"
-    },
-    "5018e523c915e176": {
-      "ro": "**Depozitul pe proiecte** (fără mașină; ADR 0370 §1–§2, acceptat de owner pe 29.11 cu 1c, 2a, 3a, 4a; linia Proiectelor, lucrată de sesiunea principală pe `wip/15.C-proiecte`, la „poti incepe 4.Proiectele” al owner-ului). Id-ul proiectului în cheile versiunilor, proiectul filei citit la pornire (ancora, apoi fila, apoi browserul), blocarea și canalul pe proiect, curățarea resurselor care citește toate proiectele. Fără interfață.",
-      "en": "**The store, per project** (no machine; ADR 0370 §1–§2, accepted by the owner on 29.11 with 1c, 2a, 3a, 4a; the Projects line, worked by the main session on `wip/15.C-proiecte`, at the owner's “poti incepe 4.Proiectele”). The project id in the keys of the versions, the tab's project read at startup (the hash, then the tab, then the browser), the lock and the channel per project, the resource cleanup that reads every project. No interface."
     },
     "5049464b423fd3f8": {
       "ro": "Gata pe 18.11",

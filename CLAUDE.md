@@ -505,6 +505,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Relieful 2, canelurile și teșirea, proiectele) nu încăpeau în 32,5 kB. **Pornirea rămâne 125 kB** (cu ușa și cu
   Atelierul, 117,9: mai sunt 7,1 kB), deci o felie care atinge pornirea își face întâi loc. La plafonul următor se pun
   întâi pe masă modulele aduse la prima folosire, cu cifrele lor.
+  **Proiectele: depozitul pe proiecte (ADR 0370 §1–§2, §7, felia 15.C↑a-1, adusă din etapa 15)** gata pe 29.11, pe linia
+  Proiectelor (lucrată de sesiunea principală, ramura `wip/15.C-proiecte`). ADR 0370, acceptat de owner cu 1c, 2a, 3a, 4a.
+  Browserul ține mai multe proiecte: versiunile fiecăruia stau în `cncvs2-proiecte` sub cheia `[id, rev]`, cu blocarea de
+  scriitor și canalul proiectului (`src/app/proiectLocal.ts`, `deschideProiect(id)`); proiectul de până acum rămâne sub
+  `proiect`, cu numele de atunci. Fila își citește proiectul la pornire (`src/app/proiectFila.ts`: ancora
+  `#proiect=<id>`, apoi fila, apoi ultimul deschis în browser; cheia `cncvs2.proiect`, în `sessionStorage` și în
+  `localStorage`). Fără interfață încă: lista și fereastra „Proiectele” vin în 15.C↑a-2. **Cine citește versiunile
+  păstrate ca să afle ce resurse se mai folosesc (curățarea imaginilor, a reliefurilor, a oricărei baze noi ținute după
+  amprentă) le ia pe ale tuturor proiectelor, cu `citesteVersiunile`:** înainte, fila unui proiect ar fi șters resursele
+  celorlalte. **O probă e2e care citește `cncvs2-proiecte` găsește cheile mai multor proiecte; a proiectului de până
+  acum e `['proiect', rev]`.** Documentul rămâne v32; nimic pe server. Felia: pornirea +0,3 kB (112,4; cu ușa și cu
+  Atelierul 118,2 / 125), totalul +0,3 kB (967,8 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

@@ -47,12 +47,24 @@ principală, pe ramura ei, între uniri.
 - 29.11: **ADR 0370 acceptat de owner, cu 1c, 2a, 3a, 4a** (formularul întrebărilor): „Tot, cu bifă” (arhiva întreagă,
   cu bifa „Fără imagini și reliefuri” la salvare); „În browser, fișier legat mai târziu”; „Coș de 30 de zile”;
   proiectele în cont, „Imediat după”. În lucru: 15.C↑a-1 (depozitul pe proiecte, fără interfață).
+- 29.11: **15.C↑a-1 gata** (`66ea018a`, PR-ul `AndreiBesliu/cvs2#90`): depozitul pe proiecte, proiectul filei
+  (`src/app/proiectFila.ts`), curățarea care citește toate proiectele (`citesteVersiunile`). Probele: unitare 9, în
+  browser 6; otrăvurile 32 / 32. Pornirea +0,3 kB, totalul +0,3 kB. Al doilea proiect se deschide deocamdată doar din
+  adresă (`#proiect=<id>`). Urmează 15.C↑a-2 (lista și fereastra „Proiectele”), apoi a-3 (titlul filei, duplică, coșul
+  de 30 de zile, refuzul schimbării cu o lucrare pornită pe mașină) și a-4 (miniatura).
 
 ## Capcanele găsite la cercetare
 
-- **Curățarea resurselor citește doar proiectul `proiect`** (`texteVersiuni`, `INTERVAL()` în `proiectLocal.ts`;
-  chemată de `curataLaPornire` din `imaginiFoaie.ts` și `reliefStocare.ts`): cu al doilea proiect, ar șterge imaginile
-  și dalele lui după o zi. Se repară în a-1, înaintea oricărei interfețe.
+- **Curățarea resurselor citea doar proiectul `proiect`** (`texteVersiuni`, `INTERVAL()` în `proiectLocal.ts`;
+  chemată de `curataLaPornire` din `imaginiFoaie.ts` și `reliefStocare.ts`): cu al doilea proiect, îi ștergea imaginile
+  și dalele. Reparată în a-1 (`citesteVersiunile`, toate proiectele), cu proba care o dovedește. **O bază nouă de
+  resurse ținute după amprentă își face curățarea tot cu `citesteVersiunile`.**
+- **Node n-are IndexedDB și Web Locks:** depozitul se probează în browser (e2e), nu unitar. Unitare sunt doar regulile
+  pure (`proiectFila.ts`, `proiecteLista.ts`).
+- **O probă e2e care citește `cncvs2-proiecte` cu `openCursor(null, 'prev')`** (ca `documentSalvat`) ia ultima cheie din
+  toată baza: cu mai multe proiecte, e a proiectului `proiect` doar fiindcă id-urile celorlalte (`p` și cifre hexa) stau
+  înaintea lui. O probă cu două proiecte își citește cheile pe id.
+- **Foaia activă (`cncvs2.foaia`) e o singură cheie pentru toate proiectele**; cu lista (a-2), poartă id-ul proiectului.
 - **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.
 - **Baza nu-și schimbă versiunea:** `deschideBaza` face din `onblocked` o eroare, deci o filă veche deschisă ar trimite
   fila nouă „în memorie”. Lista stă în altă bază.

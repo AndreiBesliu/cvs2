@@ -163,3 +163,40 @@ miniatura; mesajele sunt date). Documentul rămâne v32: nimic din proiect nu in
 **Răspunsurile owner-ului (29.11): 1c, 2a, 3a, 4a.** Fișierul e arhiva întreagă, cu bifa „Fără imagini și reliefuri”
 la salvare; proiectul stă în browser, iar legarea de fișier vine mai târziu (15.C↑d); „Șterge” duce în coșul de 30 de
 zile; proiectele în cont vin imediat după feliile a–c, cu ADR-ul lor.
+
+## Implementarea (15.C↑a-1, 29.11.2026)
+
+- **`src/app/proiectFila.ts`** (în pornire, pur): id-ul unui proiect (`proiect`, sau `p` și 12 cifre hexa mici), ancora
+  `#proiect=<id>`, treptele (ancora, fila, browserul, altfel `proiect`), numele blocării și al canalului, citirea și
+  ținerea de minte a proiectului filei (`proiectulFileiAcum`; cheia `cncvs2.proiect`, în `sessionStorage` și în
+  `localStorage`). Un browser care refuză memoria nu oprește pornirea.
+- **`src/app/proiectLocal.ts`:** `deschideProiect(id)`. Cheile `[id, rev]`, ultima versiune, cele 20 păstrate, conflictul
+  de scriere, blocarea și canalul sunt toate ale proiectului. Baza rămâne la versiunea 1.
+- **Curățarea resurselor** citește versiunile tuturor proiectelor (`citesteVersiunile`, în locul lui `texteVersiuni`),
+  pe rând, cu un cursor: cu multe proiecte, toate textele deodată ar ține zeci de MB. Capcana din §7 e dovedită: pe
+  aplicația dinainte, proba vede imaginea, harta și dala folosite doar de alt proiect șterse la zece secunde după
+  pornire.
+- **Fără interfață:** un al doilea proiect se deschide deocamdată doar din adresă (`#proiect=<id>`). Lista, fereastra și
+  miniatura vin în 15.C↑a-2.
+
+**Abaterea de la tabelul feliilor.** „Unitare pe depozit (două proiecte, două file)” nu se pot scrie: Node n-are
+IndexedDB și Web Locks, iar proiectul nu ține un înlocuitor al lor. Unitare sunt regulile pure (9 probe). Depozitul e
+probat în browser (`test/e2e/proiecte.depozit.spec.ts`, 6 probe): două proiecte scrise deodată din două file; fila își
+ține proiectul la reîncărcare, iar o filă nouă îl deschide pe ultimul; a doua filă a aceluiași proiect doar citește, îi
+primește versiunile și preia scrierea, fără să atingă fila altui proiect; ultimele 20 de versiuni se țin pe proiect; o
+ancoră care nu e un id nu deschide și nu creează nimic; curățarea. „Proiectul de azi se deschide neschimbat” îl țin
+probele de până acum (`proiect.spec.ts`, cu cheile `['proiect', rev]`), neatinse.
+
+**De știut pentru 15.C↑a-2:**
+
+- ancora se citește o singură dată, la pornire. Aplicația o schimbă pentru altele (`#biblioteca`, `#primeste-lucrare`),
+  iar fila rămâne pe proiectul ei prin `sessionStorage`. Schimbarea proiectului din fereastră scrie proiectul filei și
+  reîncarcă;
+- foaia activă e ținută în browser sub o singură cheie (`cncvs2.foaia`), pentru toate proiectele. Un id necunoscut dă
+  prima foaie, deci nu strică nimic, dar cu al doilea proiect cheia trebuie să poarte id-ul lui;
+- un singur canal pentru toate proiectele ar fi arătat la fel (fila care citește își recitește doar proiectul ei);
+  canalul pe proiect scutește citirile în plus. De aceea n-are otravă.
+
+**Mărimea:** pornirea 112,1 → 112,4 kB (cu ușa și cu Atelierul 117,9 → 118,2 / 125), totalul 967,5 → 967,8 / 1 200.
+**Otrăvurile:** `test/otravuri/15.Ca1.py`, 32 / 32 din prima (20 pe hârtie, 12 în browser).
+
