@@ -367,3 +367,35 @@ Pe `wip/15.C-proiecte-b`, din `main`, în trei pași: b-1 (formatul), b-2 (ferea
   salvarea ține câteva milisecunde); `15.C-b3.py` 11 / 11 (unitare 6, în browser 5).
   Mărimea: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
 
+## Implementarea (15.C↑c, 29.11.2026)
+
+Pe `wip/15.C-proiecte-c`, peste 15.C↑b.
+
+- **Nota unei versiuni:** la fiecare salvare a proiectului filei, lista proiectelor își scrie, în magazinul `versiuni` al
+  bazei ei (făcut din a-2 pentru asta), sub cheia `[id, rev]`, **când** a fost scrisă versiunea și **ce acțiune** a
+  scris-o (`{ la, actiune }`), în aceeași tranzacție în care ține minte clipa salvării (`noteazaSalvarea`). Notele se țin
+  cât versiunile: din cele mai vechi decât ultimele 20, toate pleacă. Baza versiunilor (`cncvs2-proiecte`) nu se atinge.
+- **Acțiunea** e cea în timpul căreia s-a scris documentul: registrul spune ce acțiune rulează acum (`actiuneInCurs`,
+  `src/ui/actiuni.ts`; cea dinăuntru, dacă una rulează alta), iar aplicația o ține minte în clipa în care scrie istoricul
+  (`actiuneScrisa`). Nu e „ultima acțiune rulată”: o acțiune a vederii, rulată după, n-ar trebui să ajungă pe versiune.
+  Un document scris în afara oricărei acțiuni are nota fără acțiune. Se ține id-ul acțiunii; numele ei îl dă fereastra,
+  din registre, în limba de acum (o acțiune pe care registrul n-o mai are nu se arată).
+- **Cine așteaptă salvarea așteaptă și nota ei** (`salvare.current` e salvarea urmată de notă): fereastra citește lista
+  versiunilor abia după ele.
+- **Fereastra:** pe proiectul deschis în filă, butonul **Versiunile** deschide, sub listă, panoul „Versiunile proiectului
+  „…””: versiunile păstrate, cea mai nouă sus, cu semnul „cea de acum”; pe fiecare, „Versiunea N”, clipa (cu secunde) și
+  acțiunea. **Deschide ca proiect nou** (pe toate, în afară de cea de acum) aduce versiunea în listă ca
+  „<nume> (versiunea N)” (`numeIncaput`: numele se scurtează, sufixul rămâne; un nume folosit primește „(2)”), prin ușa
+  proiectului salvat (`deschideVersiunea`, în `proiectFisier.ts`: `documentDinText`, apoi `proiectDinDocument`).
+  Proiectul filei nu se atinge. Refuzurile își spun motivul: versiunea nu mai e păstrată; documentul ei nu trece de ușă.
+- **O versiune fără notă** (scrisă înaintea feliei) sau cu nota stricată se vede doar cu numărul ei și se poate deschide
+  la fel. Un proiect fără nicio versiune o spune.
+- **Un proiect șters de tot** își ia și notele (din a-4; acum cu proba ei).
+- **Ce n-a intrat:** versiunile altui proiect decât cel deschis în filă (se deschide întâi proiectul); copia unui proiect
+  („Duplică”) și proiectul adus dintr-un fișier sau dintr-o versiune pornesc fără note; versiunile numite de om.
+- **Reparat pe drum:** panoul „Salvează ca fișier…” (b-2) n-avea chenar (`var(--margine)`, o culoare care nu există).
+- **Cifrele:** unitare 7 (`proiecte.versiuni.test.ts`), în browser 10 (`proiecte.versiuni.spec.ts`: lista cu clipa și
+  acțiunea; o versiune veche deschisă alături, cu bazele comparate octet cu octet; versiunea fără notă și proiectul gol;
+  refuzurile; notele ținute cât versiunile; proiectul șters de tot; engleza; telefonul la 390, 360 și 320 px, cu fontul
+  lat). Otrăvurile: `15.C-c.py` 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis). Mărimea: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125),
+  totalul +1,0 kB (986,7 / 1 200).

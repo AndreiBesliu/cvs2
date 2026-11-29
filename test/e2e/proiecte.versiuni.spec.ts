@@ -110,9 +110,15 @@ test('versiunile proiectului deschis: cea mai nouă întâi, cu „cea de acum�
   await expect(panou(page).locator('[data-buton="versiune-deschide"]')).toHaveCount(2);
   await expect(panou(page).locator('[data-buton="versiune-deschide"]').first()).toHaveText('Deschide ca proiect nou');
 
-  // Butonul „Versiunile” le închide la loc; „Închide” al panoului, la fel.
+  // Butonul „Versiunile” le închide la loc și rămân închise (nu se citesc din nou); „Închide” al panoului, la fel.
+  await expect(fereastra(page).locator('[data-buton="versiuni"]')).toHaveAttribute('aria-expanded', 'true');
   await fereastra(page).locator('[data-buton="versiuni"]').click();
   await expect(panou(page)).toHaveCount(0);
+  // O recitire pornită de clic ar fi adus panoul înapoi până acum: bazele au fost citite încă o dată între timp.
+  await inBaze(page);
+  await page.evaluate(() => new Promise<void>((ok) => { requestAnimationFrame(() => { requestAnimationFrame(() => { ok(); }); }); }));
+  await expect(panou(page)).toHaveCount(0);
+  await expect(fereastra(page).locator('[data-buton="versiuni"]')).toHaveAttribute('aria-expanded', 'false');
   await fereastra(page).locator('[data-buton="versiuni"]').click();
   await expect(versiuni(page)).toHaveCount(3);
   await panou(page).locator('[data-buton="versiuni-inchide"]').click();
