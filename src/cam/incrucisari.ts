@@ -82,6 +82,11 @@ function la(k: Cale, s: number): Punct {
   const t = k.inchis ? mod(s, k.P) : Math.min(k.P, Math.max(0, s));
   return punctLa(k.c, t)?.p ?? { x: NaN, y: NaN };
 }
+/** Direcția de mers a căii la s (tangenta segmentului de acolo). */
+function tangenta(k: Cale, s: number): Punct {
+  const t = k.inchis ? mod(s, k.P) : Math.min(k.P, Math.max(0, s));
+  return punctLa(k.c, t)?.t ?? { x: NaN, y: NaN };
+}
 const cruce = (u: Punct, v: Punct): number => u.x * v.y - u.y * v.x;
 const dif = (u: Punct, v: Punct): Punct => ({ x: u.x - v.x, y: u.y - v.y });
 const dist = (u: Punct, v: Punct): number => Math.hypot(u.x - v.x, u.y - v.y);
@@ -252,15 +257,17 @@ export function planIncrucisari(contururi: readonly Contur[], param: ParametriIn
     if (cruce(tA, dif(b0, u.x)) * cruce(tA, dif(b1, u.x)) >= 0) {
       return { ok: false, motiv: `încrucișările: căile ${u.i + 1} și ${u.j + 1} se ating fără să se taie în ${unde(u.x)}` };
     }
-    // Unghiul dintre căi, pe direcțiile de o parte și de alta a punctului (la un vârf, cel mai mic).
+    // Unghiul dintre căi, pe direcțiile segmentelor de o parte și de alta a punctului (la un vârf, cel mai mic); tangentele
+    // segmentelor, nu coardele: pe linii, unghiul e exact.
     let unghi = Math.PI / 2;
-    for (const da of [dif(u.x, a0), dif(a1, u.x)]) {
-      for (const db of [dif(u.x, b0), dif(b1, u.x)]) {
+    for (const da of [tangenta(A, u.si - DELTA), tangenta(A, u.si + DELTA)]) {
+      for (const db of [tangenta(B, u.sj - DELTA), tangenta(B, u.sj + DELTA)]) {
         const c = Math.abs(da.x * db.x + da.y * db.y) / (Math.hypot(da.x, da.y) * Math.hypot(db.x, db.y));
         unghi = Math.min(unghi, Math.acos(Math.min(1, c)));
       }
     }
-    if (unghi < UNGHI_MINIM_INCRUCISARE) {
+    // Exact 10° trece (cu o toleranță de 1e-9°, ca oracolul).
+    if (unghi < UNGHI_MINIM_INCRUCISARE - (1e-9 * Math.PI) / 180) {
       return { ok: false, motiv: `încrucișările: căile ${u.i + 1} și ${u.j + 1} se taie sub 10° în ${unde(u.x)} (${((unghi * 180) / Math.PI).toFixed(1)}°)` };
     }
   }
@@ -321,12 +328,13 @@ export function planIncrucisari(contururi: readonly Contur[], param: ParametriIn
 
 /** Distanța de la punctul q la bucata căii `o` dintre pozițiile lo și hi (pe o cale închisă, desfășurate). */
 function distantaLaBucata(o: Cale, lo: number, hi: number, q: Punct): number {
-  if (o.inchis && hi - lo >= o.P) return distantaLaBucata(o, 0, o.P, q);
-  if (o.inchis && (lo < 0 || hi > o.P)) {
+  // Bucla întreagă (fereastra mai lungă decât ea): distanța la toată calea, fără să se mai despartă.
+  const intreaga = o.inchis && hi - lo >= o.P;
+  if (o.inchis && !intreaga && (lo < 0 || hi > o.P)) {
     const a = mod(lo, o.P), b = a + (hi - lo);
     return b <= o.P ? distantaLaBucata(o, a, b, q) : Math.min(distantaLaBucata(o, a, o.P, q), distantaLaBucata(o, 0, b - o.P, q));
   }
-  const x0 = Math.max(0, lo), x1 = Math.min(o.P, hi);
+  const x0 = intreaga ? 0 : Math.max(0, lo), x1 = intreaga ? o.P : Math.min(o.P, hi);
   let d = Infinity;
   for (const s of o.seg) {
     const a0 = Math.max(x0, s.s0), a1 = Math.min(x1, s.s0 + s.L);
