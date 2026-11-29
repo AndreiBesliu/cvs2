@@ -2317,6 +2317,10 @@
       "ro": "Bancul vizual v1, cu martorii lui (gata pe 16.10: `npm run banc`, pagina `/banc/` pe instanța de test; unealta de otrăvuri comisă, `docs/otravuri.md`)",
       "en": "Visual bench v1, with its controls (done on 16.10: `npm run banc`, the `/banc/` page on the test instance; the poison tool committed, `docs/otravuri.md`)"
     },
+    "681a009a504bec96": {
+      "ro": "Bara de sus și extensia ei trec pe două rânduri când nu încap",
+      "en": "The top bar and its extension wrap onto two rows when they don't fit"
+    },
     "684c86d264a1ab36": {
       "ro": "Încercarea TIFF-ului (25.6↑, ADR 0229) pe canalul `trasare` (<https://cncvectorstudio-test--trasare-icw58h57.web.app>; ramura `wip/25.1-trasare`): din „Importă…”, o scanare TIFF a ta (alb-negru de la scaner, G4, sau color, LZW), una cu mai multe pagini dacă ai: scanarea sub vectori, alegerea paginii, Importă. Un TIFF pe care nu-l citește spune ce are (compresia sau felul): spune-mi ce scrie (JPEG în TIFF e felia următoare, după un fișier real)",
       "en": "Trying TIFF (25.6↑, ADR 0229) on the `trasare` channel (<https://cncvectorstudio-test--trasare-icw58h57.web.app>; the `wip/25.1-trasare` branch): from “Import…”, a TIFF scan of yours (black and white from a scanner, G4, or colour, LZW), one with several pages if you have it: the scan under the vectors, the page choice, Import. A TIFF it cannot read says what it has (the compression or the kind): tell me what it says (JPEG in TIFF is the next slice, after a real file)"
@@ -5428,6 +5432,10 @@
     "fa91a36583891562": {
       "ro": "Mișcările ținute compact: măsurătorile și ADR-ul",
       "en": "Moves kept compact: the measurements and the ADR"
+    },
+    "fabca173b08f53a2": {
+      "ro": "**Bara de sus și extensia ei trec pe două rânduri când nu încap** (fără mașină; ADR 0053, completarea din 29.11; în sesiunea principală, la „as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri” al owner-ului, cu captura ferestrei lui de ~1280 px; ramura `wip/3.Az-extensie-randuri`). Extensia barei (~1 286 px) se rupea pe rânduri doar până la 1 200 px, iar bara de sus niciodată: la 1280 px „3D” ieșea din fereastră, iar sub ~1 180 px, cu Transformarea, ieșea „Exportă G-code”. Acum, peste telefon, amândouă se rup pe rânduri; rândul barei are o singură coloană peste 75 rem (cu trei, extensia lățea grila și nu se rupea, iar bara nu stătea la mijloc); sub 95 rem, butoanele extensiei au 36 px, deci la 1280 px extensia încape pe un rând; foaia se potrivește din nou când extensia iese pe două rânduri. **Proba:** `bara.randuri.spec.ts` (7), roșie pe aplicația de dinainte; probele vechi ale barei cer acum și un singur rând. **Otrăvurile:** `3.Az.py`. Documentul și serverul, neatinse.",
+      "en": "**The top bar and its extension wrap onto two rows when they don't fit** (no machine; ADR 0053, the completion of 29.11; in the main session, at the owner's “as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri”, with a screenshot of his ~1280 px window; branch `wip/3.Az-extensie-randuri`). The bar's extension (~1,286 px) wrapped only up to 1,200 px, and the top bar never did: at 1280 px “3D” went out of the window, and below ~1,180 px, with Transform, “Export G-code” did. Now, above the phone, both wrap; the bar's row has a single column above 75 rem (with three, the extension widened the grid and did not wrap, and the bar was not centred); below 95 rem the extension's buttons are 36 px, so at 1280 px the extension fits on one row; the sheet is fitted again when the extension comes out on two rows. **Proof:** `bara.randuri.spec.ts` (7), red on the application before; the old bar tests now also require a single row. **Mutations:** `3.Az.py`. The document and the server, untouched."
     },
     "fae22484fbb203f3": {
       "ro": "Personalul, fila Erori și Diagnoza minimă",
