@@ -17993,3 +17993,17 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
 - **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
 - **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
+
+## 2026-11-29 — 16.B↑d-3: rolul „teșire” în Tăierea (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3). **Started:** 29.11, 21:22, pe `wip/16.B-etapa16`, după 16.B↑d-2.
+**Completed:** 29.11, 21:45.
+
+- **Rolul** (`src/model/rol.ts`): „teșire”, după V-carve, doar pe contururi închise; o operație pe toate contururile, cu freza
+  păstrată, peretele după freză (V-ul cu unghiul ei, altfel 90°), pasul lateral 10 %, adâncimea cel mult conul sau profilul;
+  fundul plat al unui V-carve rămâne, fără frezele de rest; la alt rol, `tesire` pleacă.
+- **Panoul** (`src/app/CampuriTesire.tsx`): peretele (în V, rotunjit, scobit), unghiul, raza, pasul lateral, cu refuzul pe
+  câmp; manualul în ambele limbi.
+- **Probele:** `rol.tesire.test.ts`, `tesireDoc.test.ts`, `tesire.spec.ts` (programul exportat pe oracolul simulării).
+- **Otrăvurile:** 26 / 26 (T05 prinsă cu o probă nouă; E02, echivalentă, scoasă).
+- **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Documentul rămâne v36 (provizoriu).

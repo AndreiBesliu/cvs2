@@ -454,6 +454,32 @@ Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c-2” al owner-ului: 
 - **Mărimea:** totalul 987,8 → 991,1 kB (+3,3, la ținta de +3: workerul CAM și modul), pornirea 112,8 → 113,0 kB (+0,2: starea
   modului și ramura lui în aplicație; reconstrucția operației stă în modul adus la cerere).
 
+## Implementarea (16.B↑d-3)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-2: rolul „teșire” în secțiunea Tăierea și peretele în panou. Nu schimbă
+lucrarea și nici documentul (v36, provizoriu).
+
+- **Rolul** (`src/model/rol.ts`): în lista Rolului, după V-carve, doar când toate formele piesei sunt contururi închise (și
+  sub plafonul nodurilor unei operații). Face o singură teșire pe toate contururile (regiunea par-impar, ca V-carve-ul), pe
+  latura `interior`. Freza rămâne cea de pe piesă, oricare ar fi forma ei (lucrarea o judecă). Peretele implicit urmează
+  freza: o freză în V dă un V cu unghiul ei, altfel V-ul de 90° inclus (`UNGHI_PERETE_IMPLICIT`). Pasul lateral e 10 % din
+  freză (`pasLateralFinisare`), iar o teșire refăcută își păstrează secțiunea și pasul (cât acesta e cel mult raza frezei).
+  Adâncimea e cel mult conul frezei în V sau înălțimea profilului. Fundul plat vine doar dintr-un V-carve sau dintr-o teșire,
+  fără frezele lui de rest (lucrarea le refuză la teșire); din alt fel, nu. La alt rol, `tesire` pleacă, cu `pasLateral`
+  (regula de azi a rolurilor). Rolul personalizat (`rolPersonal.ts`) îl recunoaște ca pe V-carve.
+- **Peretele în panou** (`src/app/CampuriTesire.tsx`, regulile pure în `src/model/tesireDoc.ts`): sub Tăierea, cât toate
+  operațiile alese sunt teșiri, lista „Peretele” (în V, rotunjit, scobit; linia frântă doar arătată, când e deja), apoi
+  unghiul (la V) sau raza (la sfertul de cerc) și pasul lateral. Între rotunjit și scobit, raza rămâne; un sfert nou pornește
+  de la adâncime; un V nou, de la 90°. Fiecare câmp își arată refuzul lângă el, iar Escape pune la loc valoarea din document.
+- **Probele:** `test/unit/rol.tesire.test.ts` și `test/unit/tesireDoc.test.ts` (scrise întâi), `test/e2e/tesire.spec.ts`
+  (rolul ales, peretele în V la 90°, rotunjit cu raza 3, refuzul razei 0, programul exportat pe oracolul simulării: fâșia de
+  lângă perete urmează sfertul de cerc, nimic sub țintă, fundul la −3). Listele rolurilor din probele vechi au „Teșire”.
+- **Otrăvurile:** `test/otravuri/16.B-d3.py`, 26 / 26. T05 (secțiunea schimbată pe orice operație cu câmpul `tesire`) a
+  scăpat întâi, prinsă cu o probă nouă; E02 (garda razei din panou) e echivalentă: acțiunea refuză singură raza 0, cu același
+  motiv.
+- **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Fereastra exportului n-are încă rândul teșirii
+  (`operatieCuRand`): vine într-o felie a ei, cu fundul plat editabil acolo.
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

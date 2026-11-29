@@ -62,8 +62,8 @@ o('T04', TD, "  return { fel: 'rotund', raza: s.fel === 'rotund' ? s.raza : adan
 o('T05', TD, "  if (o.tip !== 'tesire' || !o.tesire) return o;", "  if (!o.tesire) return o;", 'r', 'secțiunea schimbată și pe o operație care nu e teșire')
 o('T06', TD, "  if (fel === 'v') return { fel: 'v', unghi: UNGHI_PERETE_IMPLICIT };", "  if (fel === 'v') return { fel: 'v', unghi: 60 };", 'r', 'peretele în V nou la 60°')
 o('E01', CT, "    scrie((o) => cuSectiune(o, (s, x) => sectiuneCuFel(s, v, x.adancime)));", "    scrie((o) => o);", 'e2e', 'lista Peretele nu schimbă nimic')
-o('E02', CT, "        (x) => (x > 0 ? scrie((o) => cuSectiune(o, (s) => (s.fel === 'rotund' ? { ...s, raza: x } : s))) : GRESIT)))}",
-  "        (x) => scrie((o) => cuSectiune(o, (s) => (s.fel === 'rotund' ? { ...s, raza: x } : s))))))}", 'e2e', 'o rază de 0 scrisă')
+# E02 (garda razei din panou scoasă) e practic echivalentă: fără ea, acțiunea `document.aplica-operatii` refuză singură raza 0,
+# cu același motiv (`motiv.operatie-invalida`), iar documentul rămâne neschimbat. Scoasă, ca S08 din 16.B-d.py.
 o('E03', CT, "          {optiune('concav')}\n          {fel === 'puncte' && optiune('puncte')}", "          {optiune('concav')}\n          {optiune('puncte')}", 'e2e',
   'linia frântă oferită în listă')
 o('E04', CT, "  if (ops.length === 0 || !ops.every((o) => o.tip === 'tesire' && o.tesire)) return null;", "  if (ops.length === 0) return null;", 'e2e',

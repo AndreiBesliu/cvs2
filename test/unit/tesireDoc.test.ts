@@ -33,4 +33,7 @@ test('cuSectiune schimbă doar o teșire', () => {
   assert.deepEqual(cuSectiune(tes, (s, o) => sectiuneCuFel(s, 'convex', o.adancime)).tesire, { sectiune: { fel: 'rotund', raza: 4, spre: 'convex' } });
   const prof: Operatie = { ...baza, tip: 'profil' };
   assert.equal(cuSectiune(prof, () => CONVEX), prof);
+  // Și o operație care nu e teșire, dar poartă (rămas, nevalid) câmpul `tesire`, rămâne aceeași: doar felul decide.
+  const rest = { ...baza, tip: 'vcarve', tesire: { sectiune: V } } as Operatie;
+  assert.equal(cuSectiune(rest, () => CONVEX), rest);
 });
