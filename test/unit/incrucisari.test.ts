@@ -400,6 +400,18 @@ test('pe o cale închisă, intervalul de peste primul vârf e unul singur: optul
   assert.ok(aproape(iv[0]!.a, P + s0 - 6.5) && aproape(iv[0]!.b, P + s0 + 6.5), JSON.stringify(iv));
 });
 
+test('pe o cale închisă, două intervale care se ating peste primul vârf se unesc într-unul', () => {
+  // Dreptunghiul pornit din (50, 0), P = 320, tăiat de verticalele x = 57 (s = 7, întoarsă) și x = 47 (s = 317), ambele
+  // dedesubt: [0,5; 13,5] și [310,5; 323,5] se ating peste s = 0, deci intervalul e [310,5; 333,5] (P − 9,5 … P + 13,5).
+  const r: Contur = { inchis: true, varfuri: [{ x: 50, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 60 }, { x: 0, y: 60 }, { x: 0, y: 0 }].map((p) => ({ p, s: LINIE })) };
+  const v1 = cale([{ x: 47, y: -20 }, { x: 47, y: 20 }]), v2 = cale([{ x: 57, y: -20 }, { x: 57, y: 20 }]);
+  const p = planIncrucisari([r, v1, v2], { ...INC, inversate: [{ p: { x: 57, y: 0 }, eticheta: { x: 57, y: 0 } }] }, 6, 3);
+  if (!p.ok) assert.fail(p.motiv);
+  const iv = p.intervale[0]!;
+  assert.equal(iv.length, 1, JSON.stringify(iv));
+  assert.ok(aproape(iv[0]!.a, 310.5) && aproape(iv[0]!.b, 333.5), JSON.stringify(iv));
+});
+
 test('două intervale apropiate pe aceeași cale: între ele, freza coboară pe rampe până unde se întâlnesc, nu rămâne sus', () => {
   // A dedesubt la B (x = 60, întoarsă) și la C (x = 80): U = [43,5; 56,5] ∪ [63,5; 76,5]; rampa de 10 din fiecare margine; la
   // mijloc (s = 60, x = 70) rampele se întâlnesc: d = 3 · 3,5 / 10 = 1,05.
