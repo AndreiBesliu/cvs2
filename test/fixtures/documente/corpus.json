@@ -222,6 +222,12 @@
       "versiune": 36,
       "commit": "f364290",
       "sha256": "ac14588a76226bbc1e2a963bc3aed35401eab94a2ad367ee6d3619693e3ca5a0"
+    },
+    {
+      "nume": "v37-proiect.json",
+      "versiune": 37,
+      "commit": "fcd7b27",
+      "sha256": "9f2f5bd7fc2e4d87b640d49e7da3846cd35526e627ed5af21320336bc2f7fdda"
     }
   ],
   "deschise": [
@@ -469,6 +475,13 @@
       "din": "v35-proiect.json",
       "commit": "f364290",
       "sha256": "a63b82920c24358de5f809c2f57de17b051372989e351d5e11ad0ad6329b62ff"
+    },
+    {
+      "nume": "v37-deschis.json",
+      "versiune": 37,
+      "din": "v36-proiect.json",
+      "commit": "fcd7b27",
+      "sha256": "d0e31bb3010abfa15d7ec055930a90c450d1000cd7bfd122140e7da8db277ca7"
     }
   ]
 }
