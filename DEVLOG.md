@@ -17620,8 +17620,8 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 si porneste cele patru si poti incepe 4.Proiectele”): „Începe acum: `git fetch`, `git status`, `git log -5`, citirile de
 mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
 
-**Started:** 13:55.
-**Completed:** 14:20.
+**Started:** 14:03.
+**Completed:** 14:11.
 
 - **Citit:** nota liniei, `docs/lucru-in-cloud.md`, nota și ADR-urile reliefului (0310–0313), ADR 0010–0012 și 0015,
   sonda s5 (§4.3, §4.4, §5).
@@ -17637,8 +17637,8 @@ mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
 
 **Prompt:** „Da, 1a–8a”
 
-**Started:** 14:35.
-**Completed:** 15:05.
+**Started:** 14:12.
+**Completed:** 14:21.
 
 - **ADR 0350:** acceptat, cu toate recomandările; răspunsurile, în ADR și în nota liniei.
 - **ADR 0351:** contractul (rețeaua canonică, așezarea, grila, câmpul conservativ, marginile judecății).
