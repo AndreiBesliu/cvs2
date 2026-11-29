@@ -17976,3 +17976,20 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
   păstrate; codul, identic cu `bdd9b960`.
 - **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
 
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑b, fișierul .cvs2 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370,
+acceptat cu 1c: „Tot, cu bifă”). **Started:** 29.11, 20:27, pe `wip/15.C-proiecte-b` (din `main`). **Completed:** 29.11
+(porțile din CI, la coadă).
+
+- **b-1, proba întâi:** formatul pe hârtie (intrările, manifestul, dus-întors, refuzurile), apoi `fisierCvs2.ts`; oracolul
+  Python, cu corpusul lui, și fișierele scrise de Python, deschise de aplicație. Otrăvurile 30 / 30.
+- **b-2:** proba din browser întâi (salvarea cu relieful, deschiderea într-un browser gol, refuzurile), apoi
+  `proiectFisier.ts` și fereastra; imaginea de pe foaie în ambele sensuri; fișierul lăsat pe planșă. Otrăvurile 25 / 26: la prima rulare
+  17 din 22; trei au arătat probe slabe („nimic lipsă” verificat înainte ca relieful să se încarce; eroarea pierdută la
+  redeschiderea ferestrei), întărite; una era echivalentă și a fost făcută adevărată; una rămâne practic echivalentă.
+- **b-3:** documentul simplu și `.json.gz`. Otrăvurile 11 / 11.
+- **Găsit pe drum:** în containerul de lucru (fără UTF-8), browserul descarcă un nume cu diacritice drept „download”;
+  regula numelui are proba ei unitară.
+- **Mărimea:** pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+

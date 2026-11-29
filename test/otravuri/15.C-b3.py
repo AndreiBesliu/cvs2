@@ -30,8 +30,7 @@ o('E04', A, "  const proiect = await proiectDinDocument(text, d.doc, numeDinFisi
 o('E05', A, "  const d = await documentDinText(text);\n  if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };\n  const proiect = await proiectDinDocument(text, d.doc, numeDinFisier(fisier), prefix, acum);",
   "  const d = await documentDinText(text);\n  if (!d.ok) return { ok: false, motiv: 'nu-e-arhiva' };\n  const proiect = await proiectDinDocument(text, d.doc, numeDinFisier(fisier), prefix, acum);", 'e2e',
   'refuzul ușii, spus „nu e un fișier de proiect”')
-o('E06', A, "  } catch {\n    return null;\n  }\n  const out = new Uint8Array(n);", "  } catch {\n    return new Uint8Array(0);\n  }\n  const out = new Uint8Array(n);", 'e2e',
-  'un gzip stricat nu e spus (text gol)')
+# E06 (un gzip stricat dă un text gol, în loc de „nimic”) era echivalentă: textul gol e refuzat la fel. Scoasă.
 
 SETURI = {'unit': ['test/unit/fisierCvs2.test.ts']}
 E2E = ['test/e2e/proiecte.fisier.spec.ts']
