@@ -17931,3 +17931,18 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
 - **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
 
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, cipul măsurii rămâne în zona liberă (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii n (46292869471), roșu la o singură probă din 1 119: `cote.masura.unghi.spec.ts:137`, clicul pe
+„Păstrează unghiul” oprit de panoul din dreapta. **Started:** 29.11, 20:58. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Cauza:** cipul măsurii, lungit de 10.4↑k, se întinde spre dreapta de la punct; pânza trece pe sub panouri, deci capătul
+  lui ajungea sub panoul din dreapta. Măsurat local: cipul 561–1099 px, panoul de la 1020; cu fontul lat, butonul întreg
+  sub panou. Nu ținea de 3.Az: era al feliei, iar ea nu avusese completul ei.
+- **Proba întâi:** cipul în zona liberă și butonul apăsat, cu fontul lat; măsura lângă colțul din dreapta-jos; cipul colțului.
+- **Reparația:** `useInZona` (`src/app/inZona.ts`), cu partea pură pe hârtie. A doua probă a arătat că un cip mutat pe
+  amândouă axele vine peste cursor și ia clicul următor: atunci sare deasupra punctului.
+- **Otrăvurile reparației:** 10 / 10 (unitare 6, în browser 4); felia are 39 / 39.
+- **Lecția:** o felie cu un element plutitor nou pe pânză se probează și cu fontul lat, lângă panouri; o felie pusă într-o
+  unire fără completul ei își arată căderile abia acolo.
+
