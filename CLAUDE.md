@@ -468,7 +468,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **Profilurile parametrice în proiect (ADR 0304 §5, felia 16.A↑f-3)** gata pe 27.11, unită în `main` pe 27.11
   (`05f1bdc9`): rotunjirea, ogee-ul, ogee-ul roman și panoul ridicat devin linii în document (`puncteProfil`, sub 0,001
   mm, cel mult 200 de puncte), cu CAM pe canelură; rândul exportului poartă profilul (în `FormaRand`, doar de citit), cu
-  silueta în desen și nota bibliotecii; un profil nu se pune înapoi în bibliotecă. **O regulă comună a rândului
+  silueta în desen și nota bibliotecii; din 16.A↑f-6, un profil se pune înapoi în bibliotecă ca freză „Desenată”. **O regulă comună a rândului
   (`formaPeRand`) schimbată de o linie atinge rândurile altor linii (relieful): cine o schimbă spune în raport ce
   rânduri o citesc.** Felia: pornirea +0, totalul +0,7 kB.
   **Marginea profilată pe o parte (ADR 0304 §4, felia 16.A↑f-4)** gata pe 27.11, unită în `main` pe 27.11 (`154e8125`):
