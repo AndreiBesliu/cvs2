@@ -17,6 +17,9 @@
  */
 import type { Contur } from '../geom/conturBaza.ts';
 
+/** Conturul unei forme (`src/geom`), pentru cine nu importă geometria (workerul reliefului). */
+export type ConturForma = Contur;
+
 export type Profil =
   | { readonly fel: 'plan'; readonly inaltime: number }
   | { readonly fel: 'unghi'; readonly unghi: number }
