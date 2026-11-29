@@ -18015,3 +18015,21 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
 - **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
 - **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
+
+## 2026-11-29 — Linia reliefului: 19.1↑i, analiza reliefului (Model: Claude Opus 5.5)
+
+**Prompt:** „ok” (la oferta „Pe lista ADR 0325 urmează 19.1↑i: analiza … O pornesc dacă vrei.”). **Started:** 29.11, 21:44, pe
+`wip/19.1-relief2` (peste 19.1↑c–h, se unește cu ele). **Completed:** 29.11, 22:40, pe vârful ramurii (i-1 în `040e7ce5`, i-2 în
+`78853ab5`, documentele și ancorele vechi în `a6f7fcb4`, apoi fișa și registrul); fără agenți.
+
+- **i-1, planșa și numerele:** secțiunea **Analiza** din panoul reliefului: umbrit, culorile înălțimii sau pantele, cu pragul
+  după freza finisării (V-ul: 90° − α / 2), scris sau fără; scara și numerele (panta cea mai mare, aria plină, aria peste prag).
+  Nucleul nou, pur, `src/relief/analiza.ts`, `atanGrade` în `forme.ts`, cererea `analiza` a workerului; vederea ținută în
+  browser, nu în proiect. Găsit la probă: compusul pornește de la planul zero, deci n-are goluri; aria plină se socotește din
+  acoperirea straturilor.
+- **i-2, vederea 3D:** shaderul modelului ia aceeași hartă (înălțimile între fund și vârf, pantele din normală, pragul fiecărui
+  relief).
+- **Proba:** `relief.analiza.test.ts` (10), `relief.desen.test.ts` (+2), `relief.analiza.spec.ts` (2, planșa și 3D); probele vechi
+  ale reliefului și ale 3D, 17 / 17. **Otrăvurile:** `19.1i.py`, 41 / 42, martorul a scăpat; I31 practic echivalentă, înlocuită
+  de I42; ancorele rupte de feliile trecute (C04, B06–B08, B15, B17, B18, D08), mutate și prinse. **Mărimea:** pornirea +0,1 kB
+  (112,8 / 125), totalul +5,4 kB (997,1 / 1 200).
