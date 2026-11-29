@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { citesteSetariCote, comutaPePanza, eImplicit, formatCote, grupImplicit, GRUPURI_COTE, numeStratBun, setariCote, optiuniLipireCote, SETARI_IMPLICITE, STRATURI_REZERVATE, stilCote, textSetariCote, type SetariCote } from '../../src/app/setariCote.ts';
+import {
+  citesteSetariCote, comutaPePanza, distantaPeEcran, eImplicit, formatCote, grupImplicit, GRUPURI_COTE, inaltimePeEcran, numeStratBun, PRAG_ZOOM_COTE, setariCote,
+  optiuniLipireCote, SETARI_IMPLICITE, STRATURI_REZERVATE, stilCote, stilPeEcran, textSetariCote, type SetariCote,
+} from '../../src/app/setariCote.ts';
+import { PX_PE_MM, scaraLaZoom, zoomProcente } from '../../src/ui/zoom.ts';
 import { STRATURI } from '../../src/io/vectori.ts';
 import { STIL_IMPLICIT } from '../../src/model/desenCota.ts';
 
@@ -11,7 +15,7 @@ import { STIL_IMPLICIT } from '../../src/model/desenCota.ts';
 
 test('implicitele, din tabelul ADR 0330 §6', () => {
   assert.deepEqual(SETARI_IMPLICITE, {
-    cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, loc: 'deasupra', fractie: 16 },
+    cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
     linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
     raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
     comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
@@ -27,7 +31,7 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
 
 test('citite înapoi exact, cu versiunea în text', () => {
   const s: SetariCote = {
-    cifre: { unitate: 'inch', zecimale: 4, zerouri: 'pastrate', pas: 0.25, separator: 'punct', cuUnitate: true, inaltime: 5, loc: 'in-linie', fractie: 64 },
+    cifre: { unitate: 'inch', zecimale: 4, zerouri: 'pastrate', pas: 0.25, separator: 'punct', cuUnitate: true, inaltime: 5, ecran: 20, loc: 'in-linie', fractie: 64 },
     linii: { capete: 'oblica', marime: 3, extensii: false, gol: 0, depasire: 5, distanta: 25 },
     raza: { prefixR: 'r=', prefixD: '', unghiuri: 'gms', zecimaleUnghi: 0, linia: 'afara' },
     comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800' },
@@ -93,6 +97,12 @@ test('cifrele, liniile și pânza: marginile din tabel, fiecare câmp greșit la
   assert.equal(r({ cifre: { separator: 'spatiu' } }).cifre.separator, 'limba');
   assert.equal(r({ cifre: { inaltime: 0.5 } }).cifre.inaltime, 3.5);
   assert.equal(r({ cifre: { inaltime: 20 } }).cifre.inaltime, 20);
+  assert.equal(r({ cifre: { ecran: 7 } }).cifre.ecran, 12, 'sub 8 px');
+  assert.equal(r({ cifre: { ecran: 33 } }).cifre.ecran, 12, 'peste 32 px');
+  assert.equal(r({ cifre: { ecran: 8 } }).cifre.ecran, 8);
+  assert.equal(r({ cifre: { ecran: 32 } }).cifre.ecran, 32);
+  assert.equal(r({ cifre: { ecran: '16' } }).cifre.ecran, 12, 'un text nu e o înălțime');
+  assert.equal(r({ cifre: { inaltime: 5 } }).cifre.ecran, 12, 'o setare de dinaintea feliei: implicitul');
   assert.equal(r({ cifre: { loc: 'sub' } }).cifre.loc, 'deasupra');
   assert.equal(r({ linii: { capete: 'cerc' } }).linii.capete, 'plina');
   assert.equal(r({ linii: { marime: 11 } }).linii.marime, 2.5);
@@ -148,6 +158,68 @@ test('stilul desenului și scrierea cifrelor, din setări; „după limbă” ur
   assert.equal(formatCote(virgula, false).virgula, true, 'virgula aleasă, și în engleză');
   const punct = { ...SETARI_IMPLICITE, cifre: { ...SETARI_IMPLICITE.cifre, separator: 'punct' as const } };
   assert.equal(formatCote(punct, true).virgula, false, 'punctul ales, și în română');
+});
+
+/**
+ * Cotele pe pânză (ADR 0330, completarea din 29.11, felia 10.4↑h): cifrele au pe ecran înălțimea aleasă în pixeli, oricare ar fi
+ * zoomul, de la pragul de zoom în sus; sub prag se micșorează odată cu desenul. Valorile de mai jos sunt pe hârtie: la zoomul
+ * z %, un mm are z / 100 · 96 / 25,4 pixeli.
+ */
+test('zoomul: 100 % e 96 / 25,4 pixeli pe mm, dus-întors', () => {
+  assert.equal(PX_PE_MM, 96 / 25.4);
+  assert.ok(Math.abs(scaraLaZoom(100) - 3.7795275590551185) < 1e-12);
+  assert.ok(Math.abs(scaraLaZoom(6) - 0.22677165354330708) < 1e-12);
+  assert.ok(Math.abs(zoomProcente(scaraLaZoom(37.5)) - 37.5) < 1e-12);
+  assert.equal(PRAG_ZOOM_COTE, 6, 'pragul implicit al aplicației');
+});
+
+test('cifrele pe ecran: înălțimea aleasă de la prag în sus, mai mică sub el, pe măsura zoomului', () => {
+  const prag = scaraLaZoom(6);
+  for (const scara of [prag, prag * 1.0001, 0.5, 2, scaraLaZoom(100), 40]) assert.equal(inaltimePeEcran(12, scara, 6), 12, `la ${scara} px/mm`);
+  assert.ok(Math.abs(inaltimePeEcran(12, prag / 2, 6) - 6) < 1e-12, 'la 3 %: jumătate');
+  assert.ok(Math.abs(inaltimePeEcran(12, prag / 4, 6) - 3) < 1e-12, 'la 1,5 %: un sfert');
+  assert.ok(Math.abs(inaltimePeEcran(20, scaraLaZoom(5), 10) - 10) < 1e-12, 'alt prag, altă înălțime');
+  assert.ok(inaltimePeEcran(12, prag * 0.9999, 6) < 12, 'imediat sub prag, deja mai mică');
+  assert.equal(inaltimePeEcran(12, 0.001, 0), 12, 'cu pragul 0, nu se micșorează niciodată');
+});
+
+test('stilul pe ecran: toate lungimile stilului, înmulțite la fel, ca cifra să aibă înălțimea de pe ecran', () => {
+  // La 2 px pe mm (≈ 53 %), 12 px sunt 6 mm pe foaie: factorul 6 / 3,5.
+  const s = stilPeEcran(STIL_IMPLICIT, 12, 2, 6);
+  const k = 6 / 3.5;
+  assert.ok(Math.abs(s.inaltime - 6) < 1e-12);
+  assert.ok(Math.abs(s.gol - 1 * k) < 1e-12);
+  assert.ok(Math.abs(s.depasire - 2 * k) < 1e-12);
+  assert.ok(Math.abs(s.capat - 2.5 * k) < 1e-12);
+  assert.deepEqual({ capete: s.capete, extensii: s.extensii, loc: s.loc, raza: s.raza }, { capete: 'plina', extensii: true, loc: 'deasupra', raza: 'loc' });
+  // Pe o foaie de 3,5 m văzută întreagă (0,3 px pe mm, ≈ 8 %): 12 px sunt 40 mm pe foaie.
+  assert.ok(Math.abs(stilPeEcran(STIL_IMPLICIT, 12, 0.3, 6).inaltime - 40) < 1e-12);
+  // Sub prag, înălțimea pe foaie rămâne cea de la prag: 12 px / scara pragului.
+  const laPrag = 12 / scaraLaZoom(6);
+  assert.ok(Math.abs(stilPeEcran(STIL_IMPLICIT, 12, scaraLaZoom(6), 6).inaltime - laPrag) < 1e-9);
+  assert.ok(Math.abs(stilPeEcran(STIL_IMPLICIT, 12, scaraLaZoom(3), 6).inaltime - laPrag) < 1e-9);
+  assert.ok(Math.abs(stilPeEcran(STIL_IMPLICIT, 12, scaraLaZoom(1), 6).inaltime - laPrag) < 1e-9);
+  // Alt stil de pornire dă același desen pe ecran: înălțimea în mm a setărilor nu mai contează pe pânză.
+  const mare = { ...STIL_IMPLICIT, inaltime: 7, gol: 2, depasire: 4, capat: 5 };
+  assert.deepEqual(stilPeEcran(mare, 12, 2, 6), s);
+  // O scară care nu e un număr pozitiv lasă stilul cum e; la fel un stil fără înălțime (n-are la ce se raporta).
+  for (const rea of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) assert.deepEqual(stilPeEcran(STIL_IMPLICIT, 12, rea, 6), STIL_IMPLICIT);
+  const fara = { ...STIL_IMPLICIT, inaltime: 0 };
+  assert.deepEqual(stilPeEcran(fara, 12, 2, 6), fara);
+});
+
+test('distanțele puse de aplicație urmează cifrele de pe ecran, în proporția din setări, rotunjite la miimi', () => {
+  // 10 mm la cifrele de 3,5 mm; pe ecran cifra are 6 mm (12 px la 2 px pe mm): 10 · 6 / 3,5 = 17,142857…
+  const ecran = stilPeEcran(STIL_IMPLICIT, 12, 2, 6);
+  assert.equal(distantaPeEcran(10, STIL_IMPLICIT, ecran), 17.143);
+  assert.equal(distantaPeEcran(8, STIL_IMPLICIT, ecran), 13.714);
+  assert.equal(distantaPeEcran(-10, STIL_IMPLICIT, ecran), -17.143, 'semnul rămâne');
+  // Cu cifra de pe ecran cât cea de pe hârtie, distanța e cea din setări.
+  assert.equal(distantaPeEcran(10, STIL_IMPLICIT, STIL_IMPLICIT), 10);
+  // Pe o foaie de 3,5 m văzută întreagă (0,3 px pe mm): 10 · 40 / 3,5 = 114,286 mm.
+  assert.equal(distantaPeEcran(10, STIL_IMPLICIT, stilPeEcran(STIL_IMPLICIT, 12, 0.3, 6)), 114.286);
+  // Un stil al hârtiei fără înălțime: distanța rămâne cea dată.
+  assert.equal(distantaPeEcran(10, { ...STIL_IMPLICIT, inaltime: 0 }, ecran), 10);
 });
 
 test('„Înapoi la implicit” pe un grup lasă celelalte neatinse', () => {

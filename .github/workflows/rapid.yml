@@ -121,3 +121,14 @@ jobs:
       # aici le reface în memorie și cere aceiași pixeli și același asteptat.json ca cele comise (octeții PNG țin de zlib).
       - name: Corpusul trasării, refăcut, egal cu cel comis
         run: python -X utf8 test/oracles-py/trasare_corpus.py --verifica
+      # Modelele 3D (ADR 0350, răspunsul 5a): generatorul scrie fișierele STL cu valorile lor pe hârtie și `trimesh` ca martor
+      # (cutia, aria, volumul, așezările); aici le reface în memorie și cere aceiași octeți și aceleași valori ca cele comise.
+      - name: Corpusul modelelor 3D, refăcut, egal cu cel comis
+        run: python -I -X utf8 test/oracles-py/model3d_corpus.py --verifica
+      # Fișierul `.cvs2` (ADR 0370 §3): fișierele scrise de aplicație, recitite cu `zipfile` și `hashlib` și comparate cu
+      # descrierea de pe hârtie; apoi cele scrise de Python (comprimate, cu altă ordine), deschise de cititorul aplicației.
+      - name: Fișierul .cvs2, recitit de Python; cel scris de Python, deschis de aplicație
+        run: |
+          node scripts/cvs2-corpus.ts .tmp/cvs2
+          python -X utf8 test/oracles-py/cvs2_fisier.py .tmp/cvs2
+          node scripts/cvs2-corpus.ts --verifica .tmp/cvs2

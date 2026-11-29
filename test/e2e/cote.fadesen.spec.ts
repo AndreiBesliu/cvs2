@@ -42,6 +42,10 @@ test('Fă desen din cotă: o piesă nouă, aleasă, cu Selecția și Tăierea î
   await expect(page.locator('[data-unealta="selectie"]')).toHaveAttribute('aria-pressed', 'true');
   // Desenul e ales: panoul arată piesa, cu secțiunea Tăierea (de unde primește un rol).
   await expect(piese(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // Desenul are mărimile de pe hârtie (golul de 1 mm, depășirea de 2 mm), nu pe cele de pe ecran (felia 10.4↑h): prima
+  // linie de extensie merge de la 81 la 102.
+  await expect(piese(page).nth(1)).toContainText('0,00 × 21,00');
+  await expect(piese(page).nth(1)).toContainText('Y 81,00');
   await expect(page.getByTestId('panou-cota')).toHaveCount(0);
   await expect(cote(page)).toHaveCount(1);
   await page.keyboard.press('Control+z');

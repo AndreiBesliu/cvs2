@@ -98,6 +98,8 @@ test('apropiată spre șanț, zona din jur se simulează la 0,1 mm (fereastra pe
 });
 
 test('tragerea rotește, butonul drept mută, dublul clic încadrează; tastele rotesc și apropie', async ({ page }) => {
+  // Multe gesturi pe vederea 3D, fiecare cu redesenarea ei: în CI ține între 14 și 24 s (29.11), aproape de limita de 30 s.
+  test.setTimeout(60_000);
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await deschide(page);

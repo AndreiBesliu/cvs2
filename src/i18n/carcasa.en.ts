@@ -544,6 +544,14 @@ export const enCarcasa = {
   'prop.deg.pas-lateral': 'Roughing stepover',
   'prop.deg.adaos': 'Allowance for finishing',
   'prop.deg.unghi': 'Roughing line angle',
+  'prop.tes.perete': 'Wall',
+  'prop.tes.perete.v': 'Straight, angled (V)',
+  'prop.tes.perete.convex': 'Rounded (round-over)',
+  'prop.tes.perete.concav': 'Hollow (cove)',
+  'prop.tes.perete.puncte': 'Drawn (from points)',
+  'prop.tes.unghi': 'Included wall angle',
+  'prop.tes.raza': 'Wall radius',
+  'prop.tes.pas-lateral': 'Chamfer stepover',
   'prop.freza.valoare-v-varf': 'T{numar}, V {unghi}° with a {varf} mm tip, Ø{diametru} mm',
   'prop.fund': 'Flat floor',
   'prop.rest': 'Rest bits',
@@ -634,6 +642,10 @@ export const enCarcasa = {
   'arbore.vcarve': {
     one: 'V-carve on {n} contour: up to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
     other: 'V-carve on {n} contours: up to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+  },
+  'arbore.tesire': {
+    one: 'Chamfer on {n} contour: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+    other: 'Chamfer on {n} contours: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
   },
   'arbore.finisare': {
     one: 'Finishing on {n} relief: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',

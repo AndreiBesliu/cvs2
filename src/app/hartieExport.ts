@@ -5,12 +5,14 @@
  *   incrustației (ADR 0175) e mereu grosimea foii plus supracursa;
  * - trecerile pe ea (`adancimiTreceri`), pentru desenul adâncimii, notă, rampă și coborâre;
  * - felul găuririi fiecărui cerc (`felGaurire`) și pașii ciocănirii (`pasiCiocanire`), cu cercul care nu se poate găuri spus ca
- *   greșeală înainte de clic.
+ *   greșeală înainte de clic;
+ * - trecerile canelurii cu capetele în rampă (`noduriTrecere`, ADR 0306 §1, felia 16.B↑b), pe lungimea căii rândului.
  * Locurile urechilor pe schiță rămân ale ferestrei (`exportDeseneCalcul.ts`, cu proba lor): lucrarea lor ar aduce aici parcurgerea
  * buclei, 1,3 kB, pentru un desen care nu e la scară.
  *
  * Doar module mici ale lucrării, fără parcurgere, offset sau degajări: CAM-ul greu rămâne în workerul lui (ADR 0109).
  */
+import { noduriTrecere, type ParametriCanelura } from '../cam/caneluraAdancime.ts';
 import { felGaurire, pasiCiocanire, RETRAGERE_PARTIALA } from '../cam/gaurireFel.ts';
 import { adancimeTaiata } from '../cam/prinFoaie.ts';
 import { adancimiTreceri } from '../cam/treceri.ts';
@@ -45,7 +47,7 @@ export function hartieRand(i: IntrareHartie): HartieRand {
     const margine = f?.tip === 'profil' && i.peOParte === true && adancime !== null && adancime > 0
       && fundProfil(f.puncte) > 0 && adancime <= inaltimeProfil(f.puncte) + 1e-9
       ? { retragere: retragereMuchie(f.puncte, adancime) - dec, umar: dec < 0 ? -dec : 0 } : null;
-    return { adancime, treceri, gaurire: null, perete, margine };
+    return { adancime, treceri, gaurire: null, perete, margine, canelura: treceriCanelura(i.canelura, treceri, i.lungimeCale) };
   }
   if (i.tip !== 'gaurire') return { adancime, treceri, gaurire: null };
   const D = i.diametruScula;
@@ -53,4 +55,17 @@ export function hartieRand(i: IntrareHartie): HartieRand {
   const r = i.retragere;
   const ciocanire = treceri && r !== null && Number.isInteger(r) && r >= 1 && cercuri.some((c) => c.fel === 'ciocanire') ? pasiCiocanire(treceri, r) : null;
   return { adancime, treceri, gaurire: { cercuri, ciocanire, ridicare: RETRAGERE_PARTIALA } };
+}
+
+/**
+ * Trecerile canelurii cu capetele în rampă (ADR 0306 §1, felia 16.B↑b), ca lucrarea: pe fiecare trecere, nodurile (s, z) din
+ * `noduriTrecere`, pe lungimea căii rândului; fără ea (o probă, un rând fără cale), pe o cale de schiță de cel puțin patru
+ * rampe, doar pentru desen. Null fără capete în rampă sau fără treceri.
+ */
+function treceriCanelura(c: ParametriCanelura | undefined, treceri: readonly number[] | null, lungime: number | undefined): NonNullable<HartieRand['canelura']> | null {
+  if (c === undefined || c.capete === 'drept' || treceri === null || treceri.length === 0) return null;
+  const P = lungime ?? Math.max(100, 4 * (c.lungimeRampa ?? 0));
+  const D = treceri[treceri.length - 1] ?? 0;
+  let aDe = 0;
+  return { lungime: P, treceri: treceri.map((aLa) => { const n = noduriTrecere(c, D, P, aDe, aLa); aDe = aLa; return n; }) };
 }

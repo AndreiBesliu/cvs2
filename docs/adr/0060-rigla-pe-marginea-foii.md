@@ -41,3 +41,18 @@ cu probe unitare; rigla rămâne în modulul editării (la cerere), deci pornire
 
 - vin mai multe foi (Multi-Plate, etapa 11): fiecare foaie cu riglele ei, sau doar cea aleasă;
 - „Arată toată foaia” trebuie să cuprindă și formele care ies (atunci și cotele se văd întregi).
+
+## Completarea din 29.11.2026: rigla își scrie capătul (felia 6.W↑)
+
+Cererea owner-ului (cu o captură a unei foi de 3500 × 2000 mm, pe care rigla se oprea la „3000” și la „1500”): „si vreau sa se
+vada si marimea maxima a foii pe ruler”.
+- **Fiecare riglă își scrie capătul:** cea de sus, lățimea foii; cea din stânga, înălțimea ei, chiar dacă nu cad pe o gradație
+  rotundă (`capatRigla`, `textCapat`, în `src/canvas/gradatii.ts`, pure). Eticheta stă în riglă, înaintea capătului, la 3 px de
+  el, cu o linie la capăt; mărimea se scrie la sutimi, fără zerouri de coadă („3500”, „297.3”).
+- **Eticheta unei gradații care ar ajunge sub capăt se sare** (`subCapat`; linia ei rămâne): pe o foaie de 3050, „3000” lasă
+  locul lui „3050”. Gradația chiar din capăt nu-și mai scrie eticheta (ar fi căzut după riglă).
+- **Capătul se scrie doar cât e pe pânză:** cu foaia mărită peste marginea pânzei, rigla tăiată acolo nu-l arată; pe o riglă
+  prea scurtă pentru etichetă (privită de foarte departe), nici atât.
+- **Proba:** `rigla.test.ts` (3 teste noi, pe hârtie), `rigla.spec.ts` (unul nou: foaia implicită, una de 305 × 203, rigla
+  tăiată la stânga, capetele ieșite din pânză). Otrăvurile: `test/otravuri/6.W.py`, 21 / 21.
+

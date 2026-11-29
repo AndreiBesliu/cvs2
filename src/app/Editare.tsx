@@ -9,7 +9,7 @@ import '../i18n/editare.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, limba, t, type CheieSimpla } from '../i18n/t.ts';
 import type { Document, Ghidaj, Nod } from '../model/document.ts';
-import { areArce, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
+import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
@@ -42,8 +42,9 @@ import { copiiRetea, punctulCopiei, type Retea } from '../model/retea.ts';
 import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
-import { conturElement, esteContur } from '../model/forme.ts';
-import { elementeFoaie } from '../model/lume.ts';
+import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { elementeFoaie, elementeInstanta, matriceInstanta } from '../model/lume.ts';
+import { useSetariPanza } from './setariPanza.ts';
 import {
   adaugaNod, arceInCubice, caleDinForma, caleDinNoduri, manereAfisate, manereNod, mutaManer, mutaNod, schimbaTipNod, stergeNod, tipNod, type FormaCale, type NodCuManere, type ParteNod,
   type TipCerut,
@@ -688,6 +689,20 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [liniiDesen, setLiniiDesen] = useState<readonly LinieGhid[]>([]);
   // Liniile de aliniere ale mânerului lipit (ADR 0055), cât se trage.
   const [liniiManere, setLiniiManere] = useState<readonly LinieGhid[]>([]);
+  // Previzualizarea vie a transformării (felia 10.4↑j; Setări › Pânza, pornită implicit): documentul cum ar arăta cu gestul
+  // de acum. Din el se desenează formele alese (conturul lor, peste pânză) și cotele foii; în document intră la eliberare.
+  const previzualizareVie = useSetariPanza().previzualizare;
+  const [docPreviz, setDocPreviz] = useState<Document | null>(null);
+  const formePreviz = useMemo(() => {
+    const f = docPreviz?.foi[indexFoaie];
+    if (!docPreviz || !f) return [];
+    const piese = new Map(docPreviz.piese.map((x) => [x.id, x]));
+    const alese = new Set(selectie);
+    return f.instante.filter((i) => alese.has(i.id)).flatMap((i) => {
+      const piesa = piese.get(i.piesa);
+      return piesa ? elementeInstanta(piesa.radacina, i, matriceInstanta(i)).map((e) => chenarElement(e)) : [];
+    });
+  }, [docPreviz, indexFoaie, selectie]);
   const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), true, indexFoaie), [doc, indexFoaie]);
   // Gestul îl dă pânza printr-o funcție stabilă; starea de acum o citește de aici (fără închideri vechi).
   const scrieRaza = (r: number): void => { setRaza(r); setTextRaza(textNumar(r)); scrieLocal(CHEIE_RAZA, String(r)); };
@@ -1524,7 +1539,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           onAncora={(q) => { setAncoraLibera(q ? fractiiDinPunct(cutie, q) : null); }}
           onTine={(q) => { ancoraDeTinut.current = q; }}
           colturi={colturi || undefined}
-          altFix={altFix} />
+          altFix={altFix}
+          onPrevizualizare={previzualizareVie ? setDocPreviz : null} />
+      ) : null}
+      {formePreviz.length > 0 ? (
+        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="transformare-previzualizare">
+          {formePreviz.map((k, i) => <path key={i} className="desen-previzualizare" d={drumSvg(k, vedere)} />)}
+        </svg>
       ) : null}
       {panouRetea && cutie && selectie.length > 0 && !vedere3d ? (() => {
         // Previzualizarea copiilor: cutia selecției mutată de fiecare copie, punctată (pe curbă: cutia formelor, fără curbă).
@@ -1625,7 +1646,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       ) : null}
       {foaie && !vedere3d && (unealta === 'cote' || (foaie.cote?.length ?? 0) > 0 || (p.toateFoile === true && doc.foi.some((f) => (f.cote?.length ?? 0) > 0))) ? (
         <Suspense fallback={null}>
-          <StratCote doc={doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona}
+          <StratCote doc={docPreviz ?? doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona}
             unealta={unealta === 'cote' && activ && !p.doarCitire} activ={activ && !p.doarCitire} loc={locCote} locJos={locTaste} cerere={cerereCote}
             lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null}
             onScrie={(c) => ruleaza('foaie.cote', { coteNoi: () => c })}
@@ -3451,7 +3472,7 @@ const CURSOR_MANER: Record<Maner | 'rotire', string> = {
  * (o scalare care n-ar mai fi exactă) se spune deasupra cutiei, cu motivul. Cât e apăsată pânza în altă parte (mutarea,
  * panoramarea), mânerele se ascund: n-ar urma forma.
  */
-function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix }: {
+function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix, onPrevizualizare }: {
   readonly cutie: Cutie; readonly vedere: Vedere; readonly doc: Document; readonly indexFoaie: number; readonly selectie: readonly string[];
   /** Acțiunea `document.transforma`, cu rezultatul ei: un refuz al ușii documentului (schema) se spune ca unul al scalării. */
   readonly aplica: (t: Transformare) => RezultatActiune;
@@ -3468,6 +3489,11 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   readonly colturi: 'pastreaza' | 'scaleaza' | undefined;
   /** Ce ține fix Alt, și rotirea (ADR 0240 §B.17): ancora sau centrul cutiei. */
   readonly altFix: AltFix;
+  /**
+   * Previzualizarea vie (felia 10.4↑j): documentul cum ar arăta cu gestul de acum, sau null (niciun gest, gestul refuzat, ori
+   * setarea oprită: atunci nu se cheamă deloc cu un document).
+   */
+  readonly onPrevizualizare: ((d: Document | null) => void) | null;
 }): ReactElement {
   const ex = (x: number): number => v.tx + x * v.scara;
   const ey = (y: number): number => v.ty - y * v.scara;
@@ -3491,6 +3517,26 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   // Ce schimbă scalarea formelor alese (ADR 0240 §F): cercul devine elipsă, arcele curbe, colțurile după felul ales, textul
   // vectori; eticheta o spune cât se trage.
   const forme = useMemo(() => formeScalate(doc, indexFoaie, selectie), [doc, indexFoaie, selectie]);
+  // Previzualizarea vie (felia 10.4↑j): documentul cum ar arăta cu gestul de acum, cel mult o dată pe cadru. Un gest fără
+  // efect sau refuzat nu dă nimic; la capătul gestului (eliberare, Escape) și la plecarea mânerelor, previzualizarea pleacă.
+  useEffect(() => {
+    if (!onPrevizualizare) return undefined;
+    if (!gest) {
+      onPrevizualizare(null);
+      return undefined;
+    }
+    const tm = gest.t;
+    const cadru = requestAnimationFrame(() => {
+      if (tm.fel === 'rotire' ? tm.unghi === 0 : tm.sx === 1 && tm.sy === 1) {
+        onPrevizualizare(null);
+        return;
+      }
+      const r = transforma(doc, indexFoaie, selectie, tm.fel === 'scalare' && felColturi ? { ...tm, colturi: felColturi } : tm);
+      onPrevizualizare(r.ok ? documentTransformat(doc, indexFoaie, r) : null);
+    });
+    return () => { cancelAnimationFrame(cadru); };
+  }, [gest, doc, indexFoaie, selectie, felColturi, onPrevizualizare]);
+  useEffect(() => () => { onPrevizualizare?.(null); }, [onPrevizualizare]);
   useEffect(() => {
     const el = radacina.current;
     const panza = el?.closest('.panza-cutie')?.querySelector<HTMLCanvasElement>('canvas.panza');

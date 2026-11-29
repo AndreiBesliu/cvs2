@@ -85,7 +85,7 @@ test('ușa documentului primește fiecare profil, iar lucrarea taie canelura cu 
   const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
   for (const f of PROFILURI) {
     const doc = {
-      schema: 33, rev: 0,
+      schema: 36, rev: 0,
       piese: [{
         id: 'p',
         radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'e', forma: { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 0 }, matrice: { ...I, e: 70, f: 70 } }] },

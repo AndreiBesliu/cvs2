@@ -16,6 +16,7 @@ import { numara, type Document } from '../model/document.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
+import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
@@ -122,10 +123,11 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
   // Utilizarea aplicației (ADR 0262, A.8d): durata, rezultatul și formele documentului, numărate înainte de plecarea cererii.
   const pornit = performance.now();
   const forme = 'document' in cerere ? formele(cerere.document) : undefined;
-  // Cererile bazinului cotelor (felia 18.1↑h-8) sunt bucăți ale calculului care le-a cerut: nu se spun singure.
+  // Cererile bazinului cotelor (felia 18.1↑h-8) sunt bucăți ale calculului care le-a cerut: nu se spun singure. Nici
+  // încrucișările modului pânzei (felia 16.B↑c-2): un fel nou ar intra întâi în lista albă a serverului (`shared/utilizare.ts`).
   const fel = cerere.fel;
   const spune = (rez: 'ok' | 'eroare' | 'anulat'): void => {
-    if (fel === 'cote' || fel === 'cote-plan') return;
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -269,4 +271,9 @@ export function conversieInBazin(document: Document, cerere: CerereConversie, o:
 /** Legarea căilor (ADR 0182, felia 10.3↑o), pe documentul dat: piesele schimbate și instanțele de șters. */
 export function legareInBazin(document: Document, cerere: CerereLegare, optiuni: OptiuniLegare, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatLegare> {
   return calculeaza({ fel: 'legare', document, cerere, optiuni, indexFoaie }, [], o) as Promise<RezultatLegare>;
+}
+
+/** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2), pentru modul pânzei. */
+export function incrucisariInBazin(document: Document, cerere: CerereIncrucisari, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
+  return calculeaza({ fel: 'incrucisari', document, cerere, indexFoaie }, [], o) as Promise<RezultatIncrucisariPiesei>;
 }

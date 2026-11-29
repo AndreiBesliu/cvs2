@@ -155,8 +155,79 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, seara (după a optzeci și opta unire din cloud)
+## Starea pe 30.11.2026, noaptea (după a o sută doua unire din cloud)
 
+- **30.11, 00:00: lotul frezelor unit în `main`** (`a00845c8`: 16.B↑b, v34; `30775b9a`: 16.B↑c, c-2, d-1…d-3, v35 și
+  v36; unirile 101–102). Dovada: completul unirii pe `57c8cc79` (46309022772, verde: unit 11 564 / 0, e2e 1 153 / 1 153,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64). Codul intrat: cel probat, plus 3.Bb (deja în `main`); rapidul lui, verde; completul lui (46312184149), încă în lucru la unire. PR-ul `#87` rămâne deschis (linia merge
+  mai departe cu d-4).
+  - **Documentul e v36.** v37, relieful; v38, „3D din modele”; următorul liber, v39.
+  - **Mesajele, scrise:** frezelor (aduce `main`, raportează d-4, `4092a289`), reliefului (v36 e în `main`: migrarea
+    v36 → v37, apoi raportul 19.1↑c–i), exportului (aduce `main` din nou înaintea raportului t–v). Liniei „3D din
+    modele” i se scrie când v37 e în `main`.
+  - **Publicarea:** bucla lui `bad9e41e` rulează (completul pe `main`); lotul acesta pleacă după ea, cu bucla lui.
+
+## Starea pe 29.11.2026, noaptea (după a suta unire din cloud)
+
+- **29.11, 23:31: Proiectele 15.C↑b, 3.Cp a atelierului și Proiectele 15.C↑c unite în `main`** (`4ac1eca5`, `bf9cc268`,
+  `aec64ab5`; unirile 98–100). Dovada: completul stivei (`unire-2911y`, 46303541899, pe `1053490e`, verde: unit
+  11 378 / 0, e2e 1 147 / 1 147, funcțiile pe emulatoare 146 / 146, paginile 64 / 64). Refăcute peste `main`-ul reparat
+  (`e14517a0`), au codul lui `1053490e` plus reparațiile incidentului (doar probe și CI). PR-urile `#101`, `#88`, `#102`.
+  - **Publicarea:** pe test e tot `fce097da`. Rapidul lui `e14517a0` a fost oprit de împingerea lui `aec64ab5` (rapidul
+    ține o singură rulare pe ramură), deci bucla lui a ieșit cu „rapidul nu e verde”. Bucla, pornită din nou pe vârful
+    lui `main` (registrul acesta, doar `.md`: nu pornește alt rapid). Pleacă tot ce e în `main` de la 10.4↑j încoace,
+    cu serverul întâi (funcția `preferinte`, regulile).
+  - **Frezele, la porți peste `main`-ul acesta:** `unire-2911s2` (`b3f18f24`: + 16.B↑b din `9dd9abe0`, + c, c-2,
+    d-1…d-3 din `392d4455`; completul 46312184149). Registrul acesta a intrat peste `aec64ab5`, deci cele două uniri
+    se refac peste el (doar `.md` diferă) și se compară codul. Alt complet în lucru: `unire-2911z` (46309022772).
+    **Nu se împinge cod în `main` cât rulează rapidul lui `aec64ab5`.**
+  - **Mesajele:** atelierului, scris (3.Cp în `main` → aduce `main`, împinge 3.Cq). De scris la unirea frezelor:
+    frezelor (aduce `main`, raportează d-4), reliefului (v36 în `main` → migrarea v36 → v37, raportează c–i),
+    exportului (aduce `main` din nou înaintea raportului t–v); apoi liniei „3D din modele”, când v37 e în `main`.
+
+## Starea pe 29.11.2026, noaptea (după a nouăzeci și șaptea unire din cloud)
+
+- **29.11, 23:35: incident pe `main`, reparat înainte.** Completul lui `8e2978ba` (46305760705), roșu la două probe
+  sensibile la timp (`degrosare.spec.ts`, limita de 30 s; `export.viteza.spec.ts:115`, o tastă de 35 ms la pragul de
+  30), pe cod care trecuse verde cu o oră înainte. Unite în `main` (`e2794530`, unirea 97): 3.Ba (limitele a patru
+  probe lungi), 3.Bb (proiectul `edge-timp`, probele de viteză singure, după celelalte), limita completului la 120 de
+  minute. **Publicarea n-a plecat: pe test e `fce097da`.** Bucla de publicare, pornită din nou pe `main`-ul de acum.
+  - **Stiva, de refăcut peste `main`-ul acesta:** 15.C↑b (`a22f583c`), 3.Cp (`3fbb0552`), 15.C↑c (`25e2b691`), frezele
+    (`9dd9abe0`, `392d4455`). Dovada lor: completul lui `unire-2911z` (46309022772, pe `57c8cc79`: tot, cu 3.Ba și
+    limita de 120; fără 3.Bb). Completele `unire-2911y` (46303541899) și `unire-2911y3` (46307742392), în lucru.
+  - **Mesajele de scris la unire:** atelierului (3.Cp în `main` → împinge 3.Cq), frezelor (lotul în `main` → aduce
+    `main`, raportează d-4), reliefului (v36 în `main` → migrarea v36 → v37, raportează c–i), apoi liniei „3D din modele”
+    (v37 în `main` → forma `model`, v38). Exportul aduce `main` din nou înaintea raportului t–v.
+
+- **29.11, 22:10: cotele 10.4↑j, k și l, bara pe două rânduri (3.Az) și „3D din modele” (20.1↑a, b, c-1…4) unite în
+  `main`** (`4addaab6`, `159d24fe`, `4b3a680d`, `2dc8a1c9`, `f5c74714`; unirile 92–96; `unire-2911v`, cu completul
+  46299291653 și rapidul verzi; `main` nu se mișcase, deci au intrat chiar commit-urile probate). PR-urile `#97`, `#99`,
+  `#98`, `#89`, `#100`.
+  - **Publicarea:** `fce097da` e pe test din 22:00 (proba de fum, bună). Lotul acesta pleacă acum; are funcția
+    `preferinte` și regulile Firestore schimbate, deci serverul pleacă întâi (`scripts/publica.ts` o face singur).
+  - **La porți, una peste alta, din `f5c74714`:** `unire-2911w` (`e77491c5`: + 15.C↑b; completul 46300210162),
+    `unire-2911x` (`fa9382be`: + 3.Cp a atelierului, `3fbb0552`; completul 46300584747), `unire-2911y` (`1053490e`:
+    + 15.C↑c, `25e2b691`, PR-ul `#102`; completul 46303541899). La verde, fiecare se reface peste registrul din `main` și
+    se compară codul cu al unirii probate (`git diff` gol în afara `.md`).
+  - **Numerele schemei, hotărâte la 22:05:** v34, v35, v36 frezele (16.B↑b, c, d: teșirea rămâne v36, cum e în ramura
+    ei); v37 relieful (19.1↑c); v38 „3D din modele” (forma `model`); următorul liber, v39. Scris celor trei linii.
+  - **Lotul frezelor:** `9dd9abe0` (16.B↑b, verde) și `392d4455` (c, c-2, d-1…d-3; completul 46302131869, în lucru).
+    Când linia scrie că e verde: două uniri peste stivă (`unire-2911z`), cu completul lor. Linia nu mai aduce `main`.
+  - **De scris liniilor, acum:** exportul (3.Az și modelele sunt în `main`: aduce `main`, își pune probele barei la zi,
+    raportează 28.8↑t–v); „3D din modele” (feliile ei sunt în `main`).
+  - **De scris mai târziu:** reliefului, când v36 e în `main`; liniei „3D din modele”, când v37 e în `main`; atelierului,
+    când 3.Cp e în `main` (împinge 3.Cq).
+  - **Linia Proiectelor:** b și c, gata; urmează 15.C↑d (proiectul legat de un fișier, Ctrl+S: `showSaveFilePicker`,
+    mânerul ținut în IndexedDB, proba cu mânere OPFS) și 15.C↑e (proiectele în cont: întâi ADR 0371, cu întrebările).
+- **29.11, 20:14: cotele 10.4↑h și 10.4↑i și rigla 6.W↑ unite în `main`** (`2c68c21b`, `d37f5223`, `4fb5d741`; unirile
+  89–91; codul e al unirii m, `bdd9b960`, cu completul 46286847530 și rapidul verzi). PR-urile `#94`, `#95`, `#96`.
+  - **La porți:** `unire-2911n` (`d46fa116` = m + cotele k `7df83c21`, cu j în ea, + 3.Az `53adcdbc`; completul
+    46292869471). La verde: trei uniri (j, k, 3.Az), refăcute peste `main`, cu registrul lor.
+  - **Publicarea:** `14cd04b4` e la `publica.yml` (46293037509); după el pleacă `main`-ul de acum.
+  - **În lucru:** 10.4↑l pe `wip/10.4-cote-l` (în `scratchpad/lucru-k`): contractul, serverul, regula, editorul și
+    formularul „Aplicația” din fila Setări a adminului, scrise, cu probele unitare și pe emulatorul Firestore; probele
+    cap-coadă (formularul din `/admin`, sosirea pragului în editor, efectul pe pânză), scrise; rămân rularea lor pe
+    emulatoare, otrăvurile, documentele, PR-ul.
 - **29.11, 20:10: Proiectele a-4 și a-5 unite în `main`** (`b51ed349`, a optzeci și opta unire; arborele e al lui
   `ca1ef9ba`, cu completul 46285568871 și rapidul verzi). **`main` `14cd04b4` e la publicare** (bucla
   `ci-si-publica.sh`; completul lui, verde la 20:03); lotul acesta pleacă după.
@@ -503,6 +574,25 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   copie de siguranță până spune owner-ul; probele pe imprimanta K1C și pe mașina CNC; `docs/faza0/`.
 
 ## Lecțiile
+
+- **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
+  compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
+  și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI
+  (urma probei căzute) nu se pot descărca din container: gazda lor e oprită de rețeaua mediului.
+- **Un complet „cancelled” fără probe căzute e limita job-ului:** se citesc duratele pașilor (`gh run view --json jobs`).
+- **O împingere cu cod în `main` oprește rapidul commit-ului dinainte** (29.11: `rapid.yml` ține o singură rulare pe
+  ramură, `cancel-in-progress`), deci bucla de publicare a acelui commit iese cu „rapidul nu e verde”. Bucla se
+  pornește pe vârful lui `main`, iar între două împingeri cu cod se lasă rapidul să se termine. Un commit doar cu
+  `.md` (registrul) nu pornește rapidul și nu-l oprește pe cel în lucru.
+
+- **Un set de otrăvuri pe emulatoare are un singur fișier de probă** (29.11, 10.4↑l): două fișiere rulate deodată pe
+  același emulator Firestore își șterg datele una alteia, iar baza iese roșie fără nicio otravă (15 căderi). Câte un set
+  pe fișier (`server`, `reguli`).
+- **O probă care cere „s-a închis” după un clic prinde și clipa în care panoul se redeschide singur** (29.11, 15.C↑c):
+  după `toHaveCount(0)` se mai face un drum până la baze și două cadre, apoi se cere din nou. Otrava care redeschidea
+  panoul scăpa.
+- **Clona otrăvurilor rămâne cu `dist/` al ultimei otrăvi:** înaintea unei rulări pe cod curat se face build din nou
+  (29.11: patru probe „căzute” pe cod bun erau ale otrăvii de dinainte).
 
 Lecțiile generale (probe, porți, mutații, Firestore, capcanele uneltelor) sunt în [lectii.md](lectii.md). Cele mai des
 folosite la unire și publicare:

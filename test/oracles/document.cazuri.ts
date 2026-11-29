@@ -6818,3 +6818,142 @@ export const REFUZATE_V33: readonly RefuzV18[] = [
   rF('RE7 decalarea NaN', docD33([margine33({ decalare: Number.NaN })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
   rF('RE8 decalarea −infinit', docD33([margine33({ decalare: Number.NEGATIVE_INFINITY })]), 'decalare', `${opM}.decalare`, 'ADR 0306 §5: un număr finit'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v34 (ADR 0306 §1, „Documentul (v34)”): capetele canelurii (`canelura`, opțional, pe orice fel, un obiect cu `capete` cerut,
+// `lungimeRampa` în (0, 10 000] și `forma` liniar / lin opționale; potrivirea cu operația și cu calea e a lucrării). Cazurile pe
+// hârtie, scrise din ADR.
+
+const laV34 = (d: Liber): Liber => cuSchema(d, 34);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v34). */
+const docC34 = (alte: readonly Liber[] = [], schema = 34): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Canelura `o2`, pe linie, la 3 mm, cu capetele date. */
+const canelura34 = (canelura: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', latura: 'pe-linie', adancime: 3, pas: 1, canelura, ...v });
+
+export const VALIDE_V34: readonly CazV18[] = [
+  ...VALIDE_V33.map((c) => ({ nume: `${c.nume} (v34)`, doc: laV34(c.doc) })),
+  { nume: 'C01 rampa de 10 mm la început (ADR 0306 §1)', doc: docC34([canelura34({ capete: 'inceput', lungimeRampa: 10 })]) },
+  { nume: 'C02 rampele line la amândouă capetele, la sfârșit, liniar scris', doc: docC34([canelura34({ capete: 'amandoua', lungimeRampa: 12.5, forma: 'lin' }), canelura34({ capete: 'sfarsit', lungimeRampa: 4, forma: 'liniar' }, { id: 'o3' })]) },
+  { nume: 'C03 fusul fără lungime și capetele drepte', doc: docC34([canelura34({ capete: 'fus' }), canelura34({ capete: 'drept' }, { id: 'o3' })]) },
+  { nume: 'C04 lungimea la plafon (10 000 mm) și una foarte mică', doc: docC34([canelura34({ capete: 'inceput', lungimeRampa: 10_000 }), canelura34({ capete: 'sfarsit', lungimeRampa: 0.001 }, { id: 'o3' })]) },
+  { nume: 'C05 o cheie necunoscută în capete rămâne', doc: docC34([canelura34({ capete: 'fus', forma: 'lin', viitor: { x: 1 } })]) },
+  { nume: 'C06 capete pe un buzunar și lungimea lipsă la început (ușa le primește; lucrarea le refuză)', doc: docC34([buzunar({ canelura: { capete: 'amandoua' } }), canelura34({ capete: 'inceput' }, { id: 'o3' })]) },
+];
+
+const opK = 'piese.0.operatii.1';
+
+export const REFUZATE_V34: readonly RefuzV18[] = [
+  ...REFUZATE_V33.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v35)', doc: docC34([canelura34({ capete: 'fus' })], 35), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RK0 un v33 cu `canelura` pe o canelură (ciocnirea migrării)', docC34([canelura34({ capete: 'inceput', lungimeRampa: 10 })], 33), 'ciocnire', `${opK}.canelura`, 'ADR 0306 §1: nu e un v33 valid'),
+  rF('RK1 un v33 cu `canelura` pe un buzunar (ciocnirea, pe orice fel)', docC34([buzunar({ canelura: { capete: 'fus' } })], 33), 'ciocnire', `${opK}.canelura`, 'ADR 0306 §1: nu e un v33 valid'),
+  rF('RK2 capetele ca text', docC34([canelura34('fus')]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect'),
+  rF('RK3 capetele null', docC34([canelura34(null)]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect (lipsa = drepte)'),
+  rF('RK4 capetele ca listă', docC34([canelura34(['fus'])]), 'canelura', `${opK}.canelura`, 'ADR 0306 §1: un obiect'),
+  rF('RK5 `capete` lipsă', docC34([canelura34({ lungimeRampa: 10 })]), 'canelura', `${opK}.canelura.capete`, 'ADR 0306 §1: cerut'),
+  rF('RK6 `capete` necunoscut', docC34([canelura34({ capete: 'mijloc' })]), 'canelura', `${opK}.canelura.capete`, 'ADR 0306 §1: cele cinci'),
+  rF('RK7 lungimea 0', docC34([canelura34({ capete: 'inceput', lungimeRampa: 0 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: peste 0'),
+  rF('RK8 lungimea negativă', docC34([canelura34({ capete: 'inceput', lungimeRampa: -5 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: peste 0'),
+  rF('RK9 lungimea 10 000,001 mm', docC34([canelura34({ capete: 'inceput', lungimeRampa: 10_000.001 })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: cel mult 10 000'),
+  rF('RK10 lungimea NaN', docC34([canelura34({ capete: 'amandoua', lungimeRampa: Number.NaN })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: un număr finit'),
+  rF('RK11 lungimea ca text', docC34([canelura34({ capete: 'sfarsit', lungimeRampa: '10' })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: un număr'),
+  rF('RK12 forma necunoscută', docC34([canelura34({ capete: 'fus', forma: 'cosinus' })]), 'canelura', `${opK}.canelura.forma`, 'ADR 0306 §1: liniar sau lin'),
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v35 (ADR 0306 §2, „Documentul (v35)”): încrucișările împletite (`incrucisari`, opțional, pe orice fel, un obiect cu `joc` în
+// [0, 50] și `lungimeRampa` în (0, 10 000] cerute, `forma` liniar / lin și `inversate` (cel mult 10 000 de puncte { x, y } finite)
+// opționale; potrivirea cu operația și refuzurile geometrice sunt ale lucrării). Cazurile pe hârtie, scrise din ADR.
+
+const laV35 = (d: Liber): Liber => cuSchema(d, 35);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v35). */
+const docI35 = (alte: readonly Liber[] = [], schema = 35): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Profilul pe linie `o2`, la 3 mm, cu încrucișările date. */
+const impletit35 = (incrucisari: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', latura: 'pe-linie', adancime: 3, pas: 1, incrucisari, ...v });
+const inc35 = (v: Liber = {}): Liber => ({ joc: 0.5, lungimeRampa: 10, ...v });
+
+export const VALIDE_V35: readonly CazV18[] = [
+  ...VALIDE_V34.map((c) => ({ nume: `${c.nume} (v35)`, doc: laV35(c.doc) })),
+  { nume: 'I01 jocul 0,5 și rampa de 10 mm (ADR 0306 §2)', doc: docI35([impletit35(inc35())]) },
+  { nume: 'I02 jocul 0 și jocul la plafon (50), rampa lină și liniară scrisă', doc: docI35([impletit35(inc35({ joc: 0, forma: 'lin' })), impletit35(inc35({ joc: 50, forma: 'liniar' }), { id: 'o3' })]) },
+  { nume: 'I03 rampa la plafon (10 000 mm) și una foarte mică', doc: docI35([impletit35(inc35({ lungimeRampa: 10_000 })), impletit35(inc35({ lungimeRampa: 0.001 }), { id: 'o3' })]) },
+  { nume: 'I04 inversările: o listă goală, două puncte (unul negativ), unul cu o cheie necunoscută', doc: docI35([impletit35(inc35({ inversate: [] })), impletit35(inc35({ inversate: [{ x: 60, y: 60 }, { x: -12.5, y: 0 }, { x: 1, y: 2, viitor: true }] }), { id: 'o3' })]) },
+  { nume: 'I05 o cheie necunoscută în încrucișări rămâne', doc: docI35([impletit35(inc35({ viitor: { x: 1 } }))]) },
+  { nume: 'I06 încrucișări pe un buzunar și alături de capetele canelurii (ușa le primește; lucrarea judecă)', doc: docI35([buzunar({ incrucisari: inc35() }), impletit35(inc35(), { id: 'o3', canelura: { capete: 'fus' } })]) },
+  { nume: 'I07 10 000 de inversări (plafonul)', doc: docI35([impletit35(inc35({ inversate: Array.from({ length: 10_000 }, (_, k) => ({ x: k, y: 0 })) }))]) },
+];
+
+const opI = 'piese.0.operatii.1';
+
+export const REFUZATE_V35: readonly RefuzV18[] = [
+  ...REFUZATE_V34.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v36)', doc: docI35([impletit35(inc35())], 36), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RI0 un v34 cu `incrucisari` pe un profil pe linie (ciocnirea migrării)', docI35([impletit35(inc35())], 34), 'ciocnire', `${opI}.incrucisari`, 'ADR 0306 §2: nu e un v34 valid'),
+  rF('RI1 un v34 cu `incrucisari` pe un buzunar (ciocnirea, pe orice fel)', docI35([buzunar({ incrucisari: inc35() })], 34), 'ciocnire', `${opI}.incrucisari`, 'ADR 0306 §2: nu e un v34 valid'),
+  rF('RI2 încrucișările ca text', docI35([impletit35('da')]), 'incrucisari', `${opI}.incrucisari`, 'ADR 0306 §2: un obiect'),
+  rF('RI3 încrucișările null', docI35([impletit35(null)]), 'incrucisari', `${opI}.incrucisari`, 'ADR 0306 §2: un obiect (lipsa = fără)'),
+  rF('RI4 `joc` lipsă', docI35([impletit35({ lungimeRampa: 10 })]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: cerut'),
+  rF('RI5 jocul negativ', docI35([impletit35(inc35({ joc: -0.1 }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: în [0, 50]'),
+  rF('RI6 jocul 50,001', docI35([impletit35(inc35({ joc: 50.001 }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: cel mult 50'),
+  rF('RI7 jocul NaN', docI35([impletit35(inc35({ joc: Number.NaN }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: un număr finit'),
+  rF('RI8 jocul ca text', docI35([impletit35(inc35({ joc: '0.5' }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: un număr'),
+  rF('RI9 `lungimeRampa` lipsă', docI35([impletit35({ joc: 0.5 })]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: cerută'),
+  rF('RI10 rampa 0', docI35([impletit35(inc35({ lungimeRampa: 0 }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: peste 0'),
+  rF('RI11 rampa 10 000,001 mm', docI35([impletit35(inc35({ lungimeRampa: 10_000.001 }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: cel mult 10 000'),
+  rF('RI12 rampa infinită', docI35([impletit35(inc35({ lungimeRampa: Number.POSITIVE_INFINITY }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: un număr finit'),
+  rF('RI13 forma necunoscută', docI35([impletit35(inc35({ forma: 'cosinus' }))]), 'incrucisari', `${opI}.incrucisari.forma`, 'ADR 0306 §2: liniar sau lin'),
+  rF('RI14 inversările ca obiect', docI35([impletit35(inc35({ inversate: { x: 1, y: 2 } }))]), 'incrucisari', `${opI}.incrucisari.inversate`, 'ADR 0306 §2: o listă'),
+  rF('RI15 o inversare fără y', docI35([impletit35(inc35({ inversate: [{ x: 1, y: 2 }, { x: 3 }] }))]), 'incrucisari', `${opI}.incrucisari.inversate.1`, 'ADR 0306 §2: un punct { x, y }'),
+  rF('RI16 o inversare cu x NaN', docI35([impletit35(inc35({ inversate: [{ x: Number.NaN, y: 2 }] }))]), 'incrucisari', `${opI}.incrucisari.inversate.0`, 'ADR 0306 §2: finit'),
+  rF('RI17 o inversare ca listă', docI35([impletit35(inc35({ inversate: [[1, 2]] }))]), 'incrucisari', `${opI}.incrucisari.inversate.0`, 'ADR 0306 §2: un punct { x, y }'),
+  rF('RI18 10 001 de inversări', docI35([impletit35(inc35({ inversate: Array.from({ length: 10_001 }, (_, k) => ({ x: k, y: 0 })) }))]), 'incrucisari', `${opI}.incrucisari.inversate`, 'ADR 0306 §2: cel mult 10 000'),
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v36 (ADR 0306 §3, „Documentul (v36)”): teșirea cu profil (felul `tesire`, cu `tesire: { sectiune }` și `pasLateral` cerute;
+// secțiunea `v` cu unghiul în (0, 180), `rotund` cu raza în (0, 10 000] și spre convex / concav, `puncte` cu 2–200 de perechi
+// [d, z] finite de la [0, 0], cu d și z care nu scad; potrivirea cu desenul e a lucrării). Cazurile pe hârtie, scrise din ADR.
+
+const laV36 = (d: Liber): Liber => cuSchema(d, 36);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v36). */
+const docT36 = (alte: readonly Liber[] = [], schema = 36): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Teșirea `o2` a dreptunghiului, la 4 mm cu pasul 2, inelele la 0,5 mm, cu câmpul `tesire` dat. */
+const tesire36 = (tesire: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', tip: 'tesire', adancime: 4, pas: 2, pasLateral: 0.5, tesire, ...v });
+const sec36 = (sectiune: unknown, v: Liber = {}): Liber => ({ sectiune, ...v });
+
+export const VALIDE_V36: readonly CazV18[] = [
+  ...VALIDE_V35.map((c) => ({ nume: `${c.nume} (v36)`, doc: laV36(c.doc) })),
+  { nume: 'TS01 peretele în V la 90° (ADR 0306 §3)', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }))]) },
+  { nume: 'TS02 peretele rotund, convex (raza la plafon) și concav (o rază mică)', doc: docT36([tesire36(sec36({ fel: 'rotund', raza: 10_000, spre: 'convex' })), tesire36(sec36({ fel: 'rotund', raza: 0.001, spre: 'concav' }), { id: 'o3' })]) },
+  { nume: 'TS03 linia frântă cu un palier și un pas vertical', doc: docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, 1], [3, 1], [3, 2], [5, 4]] }))]) },
+  { nume: 'TS04 două puncte și 200 de puncte (plafonul)', doc: docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [2, 3]] })), tesire36(sec36({ fel: 'puncte', puncte: Array.from({ length: 200 }, (_, k) => [k * 0.1, k * 0.05]) }), { id: 'o3' })]) },
+  { nume: 'TS05 chei necunoscute în teșire și în secțiune rămân', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 60, viitor: 1 }, { viitor: { x: 1 } }))]) },
+  { nume: 'TS06 cu fundul plat (freza dreaptă T2 Ø6) și freza bilă', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }), { scula: { numar: 3, nume: 'bila', diametru: 6, forma: { tip: 'bila' } }, fundPlat: { scula: plata(2, 6), pasLateral: 2.4 } })]) },
+  { nume: 'TS07 `tesire` pe un buzunar (ușa îl primește; lucrarea judecă)', doc: docT36([buzunar({ tesire: sec36({ fel: 'v', unghi: 90 }) })]) },
+];
+
+const opTs = 'piese.0.operatii.1';
+
+export const REFUZATE_V36: readonly RefuzV18[] = [
+  ...REFUZATE_V35.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v37)', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }))], 37), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RS0 un v35 cu `tesire` pe un buzunar (ciocnirea migrării)', docT36([buzunar({ tesire: sec36({ fel: 'v', unghi: 90 }) })], 35), 'ciocnire', `${opTs}.tesire`, 'ADR 0306 §3: nu e un v35 valid'),
+  rF('RS1 teșirea fără `tesire`', docT36([opV18({ id: 'o2', tip: 'tesire', pasLateral: 0.5 })]), 'tesire', `${opTs}.tesire`, 'ADR 0306 §3: cerut pe o teșire'),
+  rF('RS2 teșirea fără `pasLateral`', docT36([opV18({ id: 'o2', tip: 'tesire', tesire: sec36({ fel: 'v', unghi: 90 }) })]), 'pas-lateral', `${opTs}.pasLateral`, 'ADR 0306 §3: cerut pe o teșire'),
+  rF('RS3 teșirea ca text', docT36([tesire36('v90')]), 'tesire', `${opTs}.tesire`, 'ADR 0306 §3: un obiect'),
+  rF('RS4 secțiunea lipsă', docT36([tesire36({})]), 'tesire', `${opTs}.tesire.sectiune`, 'ADR 0306 §3: cerută'),
+  rF('RS5 felul secțiunii necunoscut', docT36([tesire36(sec36({ fel: 'ogee' }))]), 'tesire', `${opTs}.tesire.sectiune.fel`, 'ADR 0306 §3: v, rotund sau puncte'),
+  rF('RS6 unghiul 0', docT36([tesire36(sec36({ fel: 'v', unghi: 0 }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: în (0, 180)'),
+  rF('RS7 unghiul 180', docT36([tesire36(sec36({ fel: 'v', unghi: 180 }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: sub 180'),
+  rF('RS8 unghiul NaN', docT36([tesire36(sec36({ fel: 'v', unghi: Number.NaN }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: un număr finit'),
+  rF('RS9 raza 0', docT36([tesire36(sec36({ fel: 'rotund', raza: 0, spre: 'convex' }))]), 'tesire', `${opTs}.tesire.sectiune.raza`, 'ADR 0306 §3: peste 0'),
+  rF('RS10 raza 10 000,001 mm', docT36([tesire36(sec36({ fel: 'rotund', raza: 10_000.001, spre: 'concav' }))]), 'tesire', `${opTs}.tesire.sectiune.raza`, 'ADR 0306 §3: cel mult 10 000'),
+  rF('RS11 `spre` necunoscut', docT36([tesire36(sec36({ fel: 'rotund', raza: 3, spre: 'drept' }))]), 'tesire', `${opTs}.tesire.sectiune.spre`, 'ADR 0306 §3: convex sau concav'),
+  rF('RS12 un singur punct', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: cel puțin 2'),
+  rF('RS13 201 puncte', docT36([tesire36(sec36({ fel: 'puncte', puncte: Array.from({ length: 201 }, (_, k) => [k * 0.1, k * 0.05]) }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: cel mult 200'),
+  rF('RS14 primul punct nu e [0, 0]', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0.1, 0], [2, 3]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: de la [0, 0]'),
+  rF('RS15 d scade', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [2, 1], [1, 2]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: d nu scade'),
+  rF('RS16 z scade', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, 2], [2, 1]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: z nu scade'),
+  rF('RS17 o pereche cu z NaN', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, Number.NaN]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: finită'),
+  rF('RS18 un punct ca obiect', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], { d: 1, z: 1 }] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: o pereche [d, z]'),
+];

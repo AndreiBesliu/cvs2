@@ -40,18 +40,20 @@ test('latura și conturul, din clic dreapta: „100”, apoi „150” și „L 
   await expect(page.getByTestId('panou-cota')).toContainText('lungime');
   await expect(page.getByTestId('panou-cota').getByTestId('cota-cifra')).toHaveText('100');
 
-  // Eticheta pleacă spre afara formei (în sus, deasupra laturii de sus): cotul la (70, 88). Trasă, cotul vine în cursor (jos,
-  // sub foaie, stă rândul comenzilor foii active: un gest nu poate începe pe el).
+  // Eticheta pleacă spre afara formei (în sus, deasupra laturii de sus), cu linia pe măsura cifrelor de pe ecran (felia
+  // 10.4↑h): 8 mm la cifrele de 3,5 mm, deci 8 / 3,5 din înălțimea de 12 px. Trasă, cotul vine în cursor (jos, sub foaie, stă
+  // rândul comenzilor foii active: un gest nu poate începe pe el).
   const v = await vedere(page);
+  const sus = Math.round((((12 / v.scara) * 8) / 3.5) * 1000) / 1000;
   const cot = async (): Promise<P> => {
     const x2 = Number(await l.locator('line.cota-linie').first().getAttribute('x2'));
     const y2 = Number(await l.locator('line.cota-linie').first().getAttribute('y2'));
     return { x: (x2 - v.tx) / v.scara, y: (v.ty - y2) / v.scara };
   };
   const c0 = await cot();
-  expect(Math.abs(c0.x - 70) < 0.01 && Math.abs(c0.y - 88) < 0.01, `cotul (${c0.x}, ${c0.y})`).toBe(true);
-  // Apăsarea pe umăr (la (76, 88)), departe de punctele numite ale formei (un punct numit ar începe o cotă nouă).
-  const a = await laEcran(page, { x: 76, y: 88 }), b = await laEcran(page, { x: 110, y: 110 });
+  expect(Math.abs(c0.x - 70) < 0.01 && Math.abs(c0.y - (80 + sus)) < 0.01, `cotul (${c0.x}, ${c0.y})`).toBe(true);
+  // Apăsarea pe umăr (la 6 mm de cot), departe de punctele numite ale formei (un punct numit ar începe o cotă nouă).
+  const a = await laEcran(page, { x: 76, y: 80 + sus }), b = await laEcran(page, { x: 110, y: 110 });
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 6 });

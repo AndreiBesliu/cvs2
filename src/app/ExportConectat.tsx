@@ -5,6 +5,7 @@ import type { OrigineXY } from '../ir/montaj.ts';
 import { esteCaleDeschisa, type Document, type Operatie } from '../model/document.ts';
 import type { ElementLume } from '../model/lume.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { lungimeCurba } from '../model/curba.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../model/finisare.ts';
 import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
@@ -15,7 +16,7 @@ import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
-  CerereExport, CopieRand, FormaRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, Rand, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
+  CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, Rand, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
 } from '../ui/exportRand.ts';
 import { frezeleOperatiei, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
 import { frezePeRanduri, frezePotrivite, pasLateralDin, sculaDinBiblioteca } from '../model/alegereFreza.ts';
@@ -105,6 +106,8 @@ type Props = {
    * pune pânza în modul urechilor.
    */
   readonly onAlegeUrechi?: (a: { readonly piesa: string; readonly operatie: string; readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
+  /** „Inversează pe desen…” (felia 16.B↑c-2): operația `operatie` a piesei `piesa`, cu valorile încrucișărilor din rând. */
+  readonly onAlegeIncrucisari?: (a: { readonly piesa: string; readonly operatie: string } & ParametriIncrucisariRand) => void;
   /** Configurația aplicației: „Pune-o înapoi în bibliotecă” trimite freza în cont (ADR 0300 §5, felia 16.A↑b-6); null = doar aici. */
   readonly config?: Config | null;
 };
@@ -202,6 +205,10 @@ function randuriFoii(
         return e !== undefined && esteCaleDeschisa(e.forma);
       }).length,
       noduri: o.noduri.length,
+      // Cea mai scurtă cale deschisă (ADR 0306 §1, felia 16.B↑b): pe ea se judecă rampele canelurii înainte de Exportă.
+      ...((l) => (l !== undefined ? { lungimeCale: l } : {}))(lungimeCaiDeschise(o.noduri.map((n) => dupaIdLume.get(`${inst}/${n}`)))),
+      // Inversările încrucișărilor din document (felia 16.B↑c-2): fișa le numără lângă „Inversează pe desen…”.
+      ...(o.tip === 'profil' && (o.incrucisari?.inversate?.length ?? 0) > 0 ? { inversari: o.incrucisari?.inversate?.length ?? 0 } : {}),
       // Găurirea (ADR 0087): doar pe un rând numai cu cercuri.
       cercuri: o.noduri.length > 0 && o.noduri.every((n) => dupaIdLume.get(`${inst}/${n}`)?.forma.tip === 'cerc'),
       // Diametrele cercurilor, ca le citește găurirea (ADR 0291, felia 28.8↑h): fișa spune felul și cercul care nu se găurește.
@@ -233,6 +240,17 @@ function randuriFoii(
         ...(o.tip === 'profil' && o.latura === 'pe-linie' && o.directie ? { directie: o.directie } : {}),
         // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): rândul o arată și o scrie înapoi.
         ...(o.tip === 'profil' && o.decalare !== undefined ? { decalare: o.decalare } : {}),
+        // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): rândul le arată și le scrie înapoi.
+        ...(o.tip === 'profil' && o.canelura !== undefined ? {
+          canelura: {
+            capete: o.canelura.capete, ...(o.canelura.lungimeRampa !== undefined ? { lungimeRampa: o.canelura.lungimeRampa } : {}),
+            ...(o.canelura.forma !== undefined ? { forma: o.canelura.forma } : {}),
+          },
+        } : {}),
+        // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): rândul le arată și le scrie înapoi (inversările rămân în document).
+        ...(o.tip === 'profil' && o.incrucisari !== undefined ? {
+          incrucisari: { joc: o.incrucisari.joc, lungimeRampa: o.incrucisari.lungimeRampa, ...(o.incrucisari.forma !== undefined ? { forma: o.incrucisari.forma } : {}) },
+        } : {}),
         ...(o.tip === 'buzunar' && o.pasLateral !== undefined ? { tip: 'buzunar' as const, pasLateral: o.pasLateral } : {}),
         ...(o.tip === 'buzunar' && o.coborare ? { coborare: o.coborare } : {}),
         ...(o.tip === 'buzunar' && o.strategie ? { strategie: { fel: 'paralel' as const, unghi: o.strategie.unghi } } : {}),
@@ -326,7 +344,7 @@ function randuriFoii(
 
 export function ExportConectat({
   doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
-  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi,
+  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null,
 }: Props) {
   /**
@@ -553,6 +571,26 @@ export function ExportConectat({
           if (k > 0) onAlegeUrechi({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...u });
         },
       } : {})}
+      {...(onAlegeIncrucisari ? {
+        onAlegeIncrucisari: (cheie: string, p: ParametriIncrucisariRand) => {
+          const k = cheie.indexOf('/');
+          if (k > 0) onAlegeIncrucisari({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...p });
+        },
+      } : {})}
     />
   );
+}
+
+/**
+ * Lungimea celei mai scurte căi a unui rând (mm, în lume), cât toate nodurile lui sunt căi deschise (ADR 0306 §1, felia 16.B↑b):
+ * rampele canelurii trebuie să încapă pe fiecare. Altfel nimic.
+ */
+function lungimeCaiDeschise(el: readonly (ElementLume | undefined)[]): number | undefined {
+  if (el.length === 0) return undefined;
+  let min = Infinity;
+  for (const e of el) {
+    if (e === undefined || !esteContur(e) || !esteCaleDeschisa(e.forma)) return undefined;
+    min = Math.min(min, lungimeCurba(conturElement(e)));
+  }
+  return min;
 }

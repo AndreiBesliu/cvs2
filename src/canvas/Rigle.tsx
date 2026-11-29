@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as EvPointer, type ReactElement } from 'react';
-import { cotePeste, pasRigla, pozitiaRiglelor } from './gradatii.ts';
+import { capatRigla, cotePeste, pasRigla, pozitiaRiglelor, subCapat } from './gradatii.ts';
 import type { LinieGhid, Vedere } from './protocol.ts';
 import './rigle.css';
 
@@ -10,6 +10,7 @@ import './rigle.css';
  *
  * Riglele stau pe marginea foii (ADR 0060): cea de sus deasupra ei, cea din stânga la stânga ei, lungi cât foaia, mutate
  * odată cu ea, și pe sub bare și panouri. Formele care ies din foaie au o linie de cotă care continuă rigla, cu cât ies.
+ * Fiecare riglă își scrie și capătul (felia 6.W↑): lățimea, respectiv înălțimea foii, chiar dacă nu cad pe o gradație.
  */
 
 export const GROSIME_RIGLA = 20;
@@ -114,6 +115,9 @@ export function Rigle(p: Props): ReactElement {
   };
   const z0 = zecimale(mare);
   const text = (mm: number): string => (Math.abs(mm) < mare / 1e6 ? '0' : mm.toFixed(z0));
+  // Capătul fiecărei rigle (felia 6.W↑): mărimea foii, cât capătul foii e pe pânză; eticheta unei gradații de sub el se sare.
+  const capatSus = rs && sx(p.foaie.latime) <= latime + 0.5 ? capatRigla(p.foaie.latime, v.scara) : null;
+  const capatStanga = rl && sy(p.foaie.inaltime) >= -0.5 ? capatRigla(p.foaie.inaltime, v.scara) : null;
 
   // Grila, doar pe foaie, cu cel puțin 8 px între linii (altfel una din k).
   const liniiGrila = (): ReactElement[] => {
@@ -219,10 +223,16 @@ export function Rigle(p: Props): ReactElement {
               return (
                 <g key={mm}>
                   <line x1={x} x2={x} y1={m ? 4 : 13} y2={GROSIME_RIGLA} />
-                  {m ? <text x={x + 3} y={11}>{text(mm)}</text> : null}
+                  {m && !(capatSus && subCapat(mm, text(mm), capatSus, v.scara)) ? <text x={x + 3} y={11}>{text(mm)}</text> : null}
                 </g>
               );
             })}
+            {capatSus ? (
+              <g>
+                <line x1={sx(p.foaie.latime) - rs.x0 - 0.5} x2={sx(p.foaie.latime) - rs.x0 - 0.5} y1={4} y2={GROSIME_RIGLA} />
+                <text className="rigla-capat" data-testid="rigla-capat-sus" x={v.tx + capatSus.la - rs.x0} y={11} textAnchor="end">{capatSus.text}</text>
+              </g>
+            ) : null}
           </svg>
         </div>
       ) : null}
@@ -235,10 +245,20 @@ export function Rigle(p: Props): ReactElement {
               return (
                 <g key={mm}>
                   <line y1={y} y2={y} x1={m ? 4 : 13} x2={GROSIME_RIGLA} />
-                  {m ? <text x={11} y={y - 3} transform={`rotate(-90 11 ${y - 3})`}>{text(mm)}</text> : null}
+                  {m && !(capatStanga && subCapat(mm, text(mm), capatStanga, v.scara)) ? <text x={11} y={y - 3} transform={`rotate(-90 11 ${y - 3})`}>{text(mm)}</text> : null}
                 </g>
               );
             })}
+            {capatStanga ? (() => {
+              // Rigla din stânga se citește de jos în sus: eticheta capătului se termină la 3 px sub marginea de sus a foii.
+              const y = v.ty - capatStanga.la - rl.y0;
+              return (
+                <g>
+                  <line y1={sy(p.foaie.inaltime) - rl.y0 + 0.5} y2={sy(p.foaie.inaltime) - rl.y0 + 0.5} x1={4} x2={GROSIME_RIGLA} />
+                  <text className="rigla-capat" data-testid="rigla-capat-stanga" x={11} y={y} textAnchor="end" transform={`rotate(-90 11 ${y})`}>{capatStanga.text}</text>
+                </g>
+              );
+            })() : null}
           </svg>
         </div>
       ) : null}
