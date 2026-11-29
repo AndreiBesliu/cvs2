@@ -156,7 +156,7 @@ test('Exportă scrie aceeași siluetă după punerea înapoi: programul, octet c
   assert.deepEqual(scris.scula.biblioteca, { id: 'r3', rev: 3 });
   const program = (o: Operatie): string => {
     const doc = {
-      schema: 32, rev: 0,
+      schema: 33, rev: 0,
       piese: [{ id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'e', forma: { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 0 }, matrice: { ...I, e: 20, f: 20 } }] }, operatii: [o] }],
       foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 80, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
     };

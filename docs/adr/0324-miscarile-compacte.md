@@ -1,9 +1,9 @@
 # ADR 0324: Mișcările finisării, ținute compact, și plafonul programului
 
-**Starea:** propus pe 29.11.2026, la cererea owner-ului („scrie ADR-ul pentru întrebarea 6, mișcările compacte”). Linia
-reliefului, felia **18.1↑h-9** (măsurătorile și ADR-ul, fără cod de produs). Răspunde la întrebarea 6 din ADR 0323. Măsurătorile
-sunt fapte. Ce urmează din ele atinge IR-ul (ADR 0008) și plafonul programului (ADR 0023, T23), deci e decizia owner-ului.
-Aici e recomandarea; codul nu pornește înaintea răspunsului.
+**Starea:** propus pe 29.11.2026, la cererea owner-ului („scrie ADR-ul pentru întrebarea 6, mișcările compacte”); **acceptat în
+aceeași zi, cu „1a, 2a, 3a, pornește refuzul devreme”**: plafonul în două trepte, blocul de tăieri în IR, nu încă mai puține
+puncte. Linia reliefului, felia **18.1↑h-9** (măsurătorile și ADR-ul, fără cod de produs), apoi 18.1↑h-10 (refuzul). Răspunde la
+întrebarea 6 din ADR 0323. La implementare, refuzul s-a dovedit posibil doar după cote, nu înaintea lor: vezi „Corectura”.
 
 **Continuă:** ADR 0323, întrebarea 6 („mișcările reliefului ținute în tablouri, până la post, cu un ADR al IR-ului”); ADR 0008
 (un singur IR, în coordonatele documentului; postul aplică montajul); ADR 0023 (plafoanele stau pe artefact, pentru toate ușile;
@@ -122,7 +122,7 @@ repo-ului. „Ținut” e memoria rămasă după pas; „vârful” e memoria tr
 Fiecare felie are proba întâi. Programul scris e același, octet cu octet: aurul plăcilor, al atelierelor și corpusul CAM, pe
 toate posturile.
 
-1. **18.1↑h-10, refuzul devreme** față de plafonul programului, înaintea cotelor. Plafonul trece în `src/ir` (e al artefactului,
+1. **18.1↑h-10, refuzul devreme** față de plafonul programului (făcut după cote, înaintea mișcărilor: vezi „Corectura”). Plafonul trece în `src/ir` (e al artefactului,
    T23), iar postul îl reexportă: `cam` nu importă `post`.
 2. **18.1↑h-11, blocul în IR,** fără ca vreo strategie să-l scrie încă. Pentru orice program P, fiecare consumator dă pe P
    exact ce dă pe P cu blocurile desfăcute în obiecte (`desfa`): postul (textul, liniile mișcărilor), simularea (mutările, bit cu
@@ -151,3 +151,46 @@ tău, într-un ADR nou.
   (IR-ul pe coloane);
 - placa 18 arată că punctele dese nu se văd în lemn: atunci simplificarea (b sau c de la „mai puține puncte”) vine înaintea
   lanțului compact.
+
+## Corectura de la implementare (felia 18.1↑h-10)
+
+La 1a, ADR-ul spunea că liniile programului se știu înaintea cotelor, deci refuzul ar veni „în câteva secunde, nu după cote”, iar
+plafonul punctelor s-ar alinia la cel al programului. **Nu se poate, fără refuzuri false.** O trecere scrie doar bucățile de sub
+nivelul trecerii dinainte, iar punctele de mijloc ale unui palier drept (aceeași cotă pe aceeași dreaptă) se sar. Un relief plat de
+204 800 de puncte (80 mm, celula 0,5) are ~7 700 de linii, nu 204 800: bila urcă doar lângă pereți. Cotele decid deci câte linii
+are programul. Refuzul vine cel mai devreme **după cote, înaintea oricărei mișcări**, cu numărul socotit exact, cu regulile
+scrierii. Plafonul punctelor (20 M) rămâne o pază a memoriei înaintea cotelor, nu plafonul programului.
+
+Ce se câștigă totuși: fără mișcări ținute (137 B fiecare), fără post (2,5 µs pe linie) și fără refuzul lui după toate acestea. Ce
+nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
+
+## Implementarea 1a, prima treaptă (felia 18.1↑h-10)
+
+- **Plafonul în IR:** `PLAFON_LINII` (`src/ir/ir.ts`, T23), reexportat de post. `cam` nu importă `post`.
+- **Numărătoarea:** scrierea mișcărilor reliefului (`miscariTreceri`, `src/cam/reliefFinisare.ts`) se face acum prin două
+  parcurgeri comune, `pentruBucati` (bucățile de sub nivelul trecerii, cu vecinii lor) și `pentruPunctele` (punctele scrise, fără
+  mijlocul palierelor). `liniiScrise` numără prin aceleași două, deci numărătoarea nu e o copie a regulilor.
+- **Marginea de jos a liniilor:** punctele scrise ale bucăților, de după primul, pe liniile cu pasul peste `PAS_SCRIS` (0,0015 mm).
+  Pe o astfel de linie, fiecare e o mișcare `taiere` pe aceeași dreaptă, la cel puțin pasul liniei de punctul scris dinainte.
+  X sau Y se schimbă deci cu peste √2 · 0,001 mm, iar în orice contract (3 zecimale în mm, 5 în inch) cel puțin o coordonată
+  rotunjită e alta: postul scrie o linie. Liniile mai dese nu se numără, iar verdictul lor rămâne al postului.
+- **Refuzul:** peste plafon, după cote și înaintea mișcărilor, la finisare și la degroșare. Motivul spune marginea, plafonul și
+  pasul lateral în jurul căruia ar încăpea: pasul de acum · liniile / plafon, la celule întregi (aliniat) sau la sutimi. E o
+  estimare, fiindcă liniile scad cam cât crește pasul. Peste diametrul frezei, motivul spune pasul pe trecere (cu mai multe
+  treceri) sau un relief mai mic.
+- **Programele care ies, octet cu octet:** 49 de amprente (finisarea și degroșarea, trei reliefuri, patru feluri de linii, trei
+  freze, două reliefuri rotite), aurul plăcii 18, probele finisării, ale degroșării, ale bazinului și ale posturilor (172 / 172).
+- **Proba:** `test/unit/reliefFinisare.plafonLinii.test.ts`:
+  - plafonul, același în IR și în post, și cel implicit;
+  - zecimalele fiecărui contract;
+  - pe șapte feluri de finisare (unghiuri, nealiniat, două reliefuri, trei treceri cu V-ul, toroidala), la plafonul cât liniile
+    G1 programul iese neschimbat, iar la 70 % e refuzat, cu marginea între plafon și liniile G1;
+  - relieful plat, cu multe puncte și puține linii, nerefuzat;
+  - motivul, cu pasul și cu pasul pe trecere;
+  - punctele mai dese de 0,0015 mm, nenumărate;
+  - degroșarea.
+- **Măsurat** (`scripts/masura-relief.ts 4000 0.3 6`: 4000², pasul 0,3, o trecere, un fir): refuzul vine după cote, în 84 s,
+  cu marginea de 10 567 790 de linii și pasul „în jur de 1,6 mm” (estimarea; tabelul de sus, socotit exact, dă 1,7). Vârful
+  memoriei e 1,49 GB; înainte, 10,6 M de mișcări în 3,1 GB (18.1↑h-4), apoi refuzul postului.
+- **Otrăvurile:** `test/otravuri/18.1h10.py`, 13 / 13, martorul a scăpat.
+

@@ -173,6 +173,11 @@ export type ContextDocument = {
   /** Unealta Noduri (ADR 0068): elementul piesei (id-ul nodului) căruia i se înlocuiește forma; lipsă = rădăcina-element. */
   readonly nodEditat?: () => string;
   /**
+   * Stratul din formă (ADR 0325, felia 19.1↑b): instanța a cărei formă se editează, aleasă printre mai multe (relieful, lângă
+   * vectorii care îi dau regiunea); trebuie să fie printre cele alese. Lipsă: singura instanță aleasă.
+   */
+  readonly instantaEditata?: () => string;
+  /**
    * Forma desenată cu o unealtă (ADR 0051): forma exactă și locul instanței ei, în mm ai foii; sau mai multe deodată (offsetul,
    * ADR 0064), adăugate într-un singur pas de anulare.
    */

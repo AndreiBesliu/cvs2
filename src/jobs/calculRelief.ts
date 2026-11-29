@@ -15,6 +15,7 @@ import { gri, netezeste, reliefDinPixeli, type OptiuniImagine } from '../relief/
 import { imagineLumina, litofanieDinGri, luminaDinGrosimi } from '../relief/litofanie.ts';
 import { decodeazaTiffExact, marimeTiff } from '../trasare/tiff.ts';
 import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } from '../relief/dinSimulare.ts';
+import { stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -22,6 +23,7 @@ import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../rel
 export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
 export type { DalaModel } from '../relief/model.ts';
+export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
 export type PixeliRelief = {
@@ -82,6 +84,18 @@ export type CerereRelief =
     readonly simulare: SimulareGrila;
   }
   | {
+    /**
+     * Stratul din formă (ADR 0325 §1, felia 19.1↑b): în regiunea contururilor închise (par-impar), înălțimea profilului după
+     * distanța exactă la contur; în afara ei, gol. Contururile sunt deja în sistemul grilei, la scara foii (`contururiPeGrila`):
+     * grila lor are celula `celulaFoaie` (celula × scara matricei), deci distanța e cea de pe foaie. Răspunsul e al unui strat
+     * nou (`din-imagine`), pe grila reliefului (`celula`).
+     */
+    readonly tip: 'din-forma';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly contururi: readonly ConturForma[];
+    readonly parametri: ParametriForma;
+  }
+  | {
     /** Relieful ca imagine pe 16 biți (ADR 0322 §1): compusul straturilor vizibile, scris ca PNG gri pe 16 biți. */
     readonly tip: 'spre-png';
     readonly nx: number; readonly ny: number; readonly celula: number;
@@ -104,7 +118,7 @@ export type CerereRelief =
   };
 
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
-export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi';
+export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma';
 
 export type RefuzRelief = { readonly ok: false; readonly cod: CodRefuzRelief; readonly detaliu?: string };
 
@@ -289,6 +303,18 @@ async function dinSimulare(c: Extract<CerereRelief, { tip: 'din-simulare' }>): P
   return dinValori(valoriDinSimulare(c, c.matrice, dz, c.simulare), c);
 }
 
+/**
+ * Stratul din formă (ADR 0325 §1): valorile profilului pe grila la scara foii, apoi stratul pe grila reliefului; un profil
+ * greșit sau o regiune fără nicio celulă, refuzul `forma`, cu motivul nucleului.
+ */
+async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri);
+  if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
+  return dinValori(r.valori, g);
+}
+
 /** Compusul straturilor vizibile ale unei cereri, întreg, sau de ce nu se poate (o hartă greșită, dale lipsă). */
 function compusCerere(c: { readonly nx: number; readonly ny: number; readonly straturi: readonly StratDeDesenat[] }): Float32Array | RefuzRelief {
   const straturi = [];
@@ -377,7 +403,8 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
 
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
-  const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c) : c.tip === 'desen' ? desen(c)
+  const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'spre-png' ? await sprePng(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {

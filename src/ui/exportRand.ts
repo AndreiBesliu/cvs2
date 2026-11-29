@@ -348,6 +348,58 @@ export function formaDinRand(p: Pick<Rand, 'formaScula' | 'unghiV' | 'varfV' | '
   return u !== null ? { tip: 'v', unghi: u, ...(vf !== null && vf > 0 ? { varf: vf } : {}) } : undefined;
 }
 
+/**
+ * Cât se retrage muchia de sus a marginii profilate la adâncimea d (ADR 0304 §4): r(d) − r(0), unde r(d) e prima distanță de axă la
+ * care silueta ajunge la d. Copia lui `retragereMuchie` din model (`src/ui` nu-l importă; o probă le compară).
+ */
+export function retragereProfilRand(puncte: readonly (readonly [number, number])[], d: number): number {
+  const r0 = fundProfilRand(puncte);
+  for (let k = 0; k + 1 < puncte.length; k++) {
+    const [ra, ha] = puncte[k]!, [rb, hb] = puncte[k + 1]!;
+    if (hb >= d) return (ha >= d ? ra : ra + ((rb - ra) * (d - ha)) / (hb - ha)) - r0;
+  }
+  return (puncte[puncte.length - 1]?.[0] ?? 0) - r0;
+}
+
+/**
+ * Limita decalării spre deșeu pe rând (ADR 0306 §5): retragerea muchiei la adâncimea rândului, r(d) − r(0); peste ea, freza rămâne
+ * toată în deșeu. Cu o adâncime de necitit (care își are greșeala pe câmp), a înălțimii pline: R − r(0).
+ */
+export function limitaDeseuRand(p: Pick<Rand, 'profil' | 'diametruScula' | 'adancime'>): number {
+  const puncte = p.profil ?? [], d = citesteNumar(p.adancime), R = citesteNumar(p.diametruScula);
+  if (d !== null) return retragereProfilRand(puncte, d);
+  return (R ?? 0) / 2 - fundProfilRand(puncte);
+}
+
+/** Rândul e o margine profilată (ADR 0304 §4): un profil pe o parte, cu freza profilată; doar aici are sens decalarea (16.B↑a). */
+export function decalareAplicabila(p: Pick<Rand, 'tip' | 'latura' | 'formaScula'>): boolean {
+  return p.tip === 'profil' && p.latura !== 'pe-linie' && p.formaScula === 'profil';
+}
+
+/**
+ * De ce nu merge decalarea pe rând (ADR 0306 §5, felia 16.B↑a), ca refuzurile lucrării: `numar` (nu se citește), `piesa`
+ * (spre piesă cât fundul plat al siluetei sau mai mult: centrul ar ajunge pe desen), `deseu` (spre deșeu cât retragerea muchiei
+ * la adâncimea rândului sau mai mult, `limitaDeseuRand`: freza n-ar mai atinge piesa); null dacă merge sau dacă rândul nu e o
+ * margine profilată (atunci nu se scrie).
+ */
+export function motivDecalareRand(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'diametruScula' | 'adancime' | 'decalare'>): 'numar' | 'piesa' | 'deseu' | null {
+  if (!decalareAplicabila(p)) return null;
+  const text = (p.decalare ?? '').trim();
+  if (text === '') return null;
+  const d = citesteNumar(text, true);
+  if (d === null) return 'numar';
+  if (d <= -fundProfilRand(p.profil ?? [])) return 'piesa';
+  if (d >= limitaDeseuRand(p)) return 'deseu';
+  return null;
+}
+
+/** Decalarea pe care o scrie Exportă (felia 16.B↑a): citită pe o margine profilată, fără 0 (lipsă = 0); altfel nimic. */
+export function decalareDinRand(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'decalare'>): number | undefined {
+  if (!decalareAplicabila(p)) return undefined;
+  const d = citesteNumar((p.decalare ?? '').trim(), true);
+  return d !== null && d !== 0 ? d : undefined;
+}
+
 /** Câmpurile rândului care scriu forma `f` (inversa lui `formaDinRand`); celelalte câmpuri ale formei rămân cum sunt. */
 export function campuriForma(f: FormaRand | undefined, text: (x: number) => string = String): Partial<Pick<Rand, 'formaScula' | 'unghiV' | 'varfV' | 'razaColt' | 'profil'>> {
   if (f === undefined) return { formaScula: 'plata' };
@@ -570,6 +622,8 @@ export type ValoriOperatie = {
   readonly pasLateral?: number;
   /** Coborârea în buzunar (ADR 0076); lipsă = plonjarea dreaptă. */
   readonly coborare?: Coborare;
+  /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în mm; lipsă = 0 (câmpul pleacă). */
+  readonly decalare?: number;
   /** Găurirea (ADR 0087): la al câtelea pas iese freza din gaură. */
   readonly retragereCompleta?: number;
   /** Fundul plat al unui V-carve (ADR 0091): freza dreaptă și pasul ei lateral; `null` = fără (bifa scoasă). */
@@ -678,6 +732,8 @@ export type IntrareHartie = {
    * lateral, pentru creasta de pe fund. Profilul (16.A↑e-6): aceeași formă și dacă taie pe o parte, pentru perete.
    */
   readonly forma?: FormaRand | null | undefined; readonly pasLateral?: number | null; readonly peOParte?: boolean;
+  /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), citită; lipsă = 0. */
+  readonly decalare?: number | undefined;
 };
 /** Felul găuririi unui cerc (ADR 0087): ca `felGaurire` din lucrare. */
 export type FelGaurireRand = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'gresit';
@@ -708,7 +764,7 @@ export type HartieRand = {
    * Doar pe un profil pe o parte cu o freză profilată (felia 16.A↑f-4): cât se retrage muchia de sus în piesă, ca
    * `retragereMuchie` din lucrare (la fund, peretele cade pe desen); null altfel.
    */
-  readonly margine?: { readonly retragere: number } | null;
+  readonly margine?: { readonly retragere: number; readonly umar: number } | null;
 };
 
 /**
@@ -924,6 +980,11 @@ export type Rand = {
   readonly formaScula: 'plata' | 'v' | 'bila' | 'toroidala' | 'profil'; readonly unghiV: string; readonly varfV: string; readonly razaColt: string;
   /** Punctele profilului desenat (ADR 0304), cât rândul are o freză profilată: vin din document sau din bibliotecă, doar de citit. */
   readonly profil?: readonly (readonly [number, number])[];
+  /**
+   * Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), ca text, în mm: negativă spre piesă (umărul), pozitivă spre deșeu;
+   * „” sau lipsă = 0. Se judecă și se scrie doar cât rândul e o margine profilată (`decalareAplicabila`).
+   */
+  readonly decalare?: string;
   /** Direcția pe linie (ADR 0092 §4): „” = ca desenul. */
   readonly directie: '' | DirectieOperatie;
   readonly latura: Latura; readonly sens: Sens; readonly adancime: string; readonly pas: string;
@@ -994,6 +1055,8 @@ export type BunRand = {
   readonly rampa: boolean; readonly intrari: boolean; readonly pasLateral: boolean; readonly coborare: boolean; readonly retragere: boolean;
   readonly vcarve: boolean; readonly fund: boolean; readonly varf: boolean; readonly vPeLinie: boolean; readonly rotunda: boolean; readonly rest: boolean; readonly strategie: boolean;
   readonly incrustatie: boolean; readonly dreapta: boolean; readonly frezaDop: boolean; readonly banda: boolean; readonly puntiDop: boolean;
+  /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în marginile siluetei. */
+  readonly decalare: boolean;
 };
 
 /**

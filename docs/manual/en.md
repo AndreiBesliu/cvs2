@@ -1091,6 +1091,16 @@ the relief, at its cell, and puts it as a new layer, hidden, “replace”, name
 Shown with the eye, the relief shows what remains after cutting (the wood a ball leaves next to a wall, for example); exported
 as a 16-bit image, the cut can go to another program. With no operations on the sheet, nothing is cut, so no layer is made.
 
+**Layer from shape:** select the relief and, with Shift + click, the vectors that give its region (the closed contours, read
+even-odd: an “O” has a hole; open ones are skipped). The **Layer from shape** section turns them into a new visible layer, on top
+of the others, which is cut from then on. The height in each cell comes from the distance d to the contour, on the sheet (an
+enlarged relief takes it at its scale), following the **profile**: **Flat** (H everywhere), **Angled** (d · tan α: a cone on a
+circle, a pyramid on a square), **Rounded** (the edge filleted with radius ρ, then a plateau at H) or **Dome**
+(H · √(1 − (1 − d / D)²), with D the largest distance: on a circle of radius R, with H = R, a hemisphere). On top of the
+profile: **Start height** (added), **Scale** (multiplies the profile) and **Limit** (the height does not go above it; empty:
+none). **How it combines** is the layer's mode: “add” puts it on top of the relief, “subtract” carves the same profile. The
+layer is one undo step; outside the region it is empty, so it does not touch the rest of the relief.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window
@@ -2164,6 +2174,16 @@ roundover, its radius): deeper, the bit's cylinder would cut a step into the par
 the reason. On one side, the **From my bits** list offers only the profiles tall enough for the depth you wrote. A silhouette
 without a flat bottom (one that rises from the axis), tabs, dog-bones, lead-ins and the sheet split do not work on a profiled
 edge yet: the export stops, with the reason.
+
+**The edge offset.** On a profiled edge, under **Depth**, the **Offset (mm)** field moves the bit path from the edge (0 = the
+edge above). **With a minus, towards the part**: the bit's flat bottom enters the part and leaves a flat shoulder at the depth,
+as wide as the offset, with the roundover starting from it; for example −1 gives a 1 mm shoulder. **Without a minus, towards the
+waste**: the bit cuts only the top of its silhouette, so the roundover comes out smaller. The note under the depth gives the
+shoulder and how far the top edge sets back. Towards the part, the offset stays under the silhouette's flat bottom (beyond it
+the bit centre would reach the drawing), and towards the waste under how far the edge sets back at the depth you wrote (beyond
+it the bit would stay entirely in the waste; at the profile's full height, the bit radius minus the flat bottom): past them,
+the field turns red and the export stops, with the limit in the reason. The offset
+works only with a profile bit, on one side.
 
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
