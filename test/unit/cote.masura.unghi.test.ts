@@ -106,6 +106,9 @@ test('între două laturi paralele: distanța dintre ele, nu un unghi; aceeași 
   const r = intreLaturi([P(0, 0), P(10, 10)], P(5, 5), [P(0, 10), P(10, 20)], P(5, 15));
   assert.ok(r && r.fel === 'paralele');
   aproape(r.distanta, 10 / Math.SQRT2);
+  // Laturi de lungimi diferite: distanța e cea dintre drepte (5), oricare ar fi lungimile lor.
+  assert.deepEqual(intreLaturi([P(0, 0), P(10, 0)], P(5, 0), [P(0, 5), P(40, 5)], P(20, 5)), { fel: 'paralele', distanta: 5 });
+  assert.deepEqual(intreLaturi([P(0, 5), P(40, 5)], P(20, 5), [P(0, 0), P(10, 0)], P(5, 0)), { fel: 'paralele', distanta: 5 });
   // Aceeași dreaptă (două bucăți coliniare): distanța 0, tot „paralele”.
   assert.deepEqual(intreLaturi(jos, P(30, 20), [P(200, 20), P(300, 20)], P(250, 20)), { fel: 'paralele', distanta: 0 });
   assert.equal(intreLaturi([P(0, 0), P(0, 0)], P(0, 0), sus, P(50, 80)), null);

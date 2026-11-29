@@ -54,7 +54,7 @@ test('cursorul pe un colț arată unghiul lui, fără niciun clic; pe o latură 
   await peste(page, { x: 20, y: 20 });
   await expect(page.getByTestId('masura-colt')).toHaveText('Colțul: 90°');
   await expect(page.getByTestId('masura-colt-jos')).toHaveText('Colțul: 90°');
-  await expect(page.getByTestId('masura-colt-desen').locator('path')).toHaveCount(1);
+  await expect(page.getByTestId('masura-colt-desen').locator('path')).toHaveAttribute('d', /^M[\d. -]+ A[\d. -]+$/);
   // Mijlocul unei laturi nu e un colț; nici un loc gol.
   await peste(page, { x: 70, y: 20 });
   await expect(page.getByTestId('masura-colt')).toHaveCount(0);
@@ -118,8 +118,9 @@ test('punctele din vârfuri sau din afara formei măsoară ca înainte: distanț
   await cuDreptunghi(page);
   // Din vârf în vârf: într-un vârf se întâlnesc două laturi, deci niciuna nu e „cea apăsată”.
   await clic(page, { x: 20, y: 20 });
-  await clic(page, { x: 120, y: 20 });
-  await expect(page.getByTestId('masura')).toContainText('100');
+  await clic(page, { x: 120, y: 80 });
+  // Diagonala dreptunghiului: √(100² + 60²) = 116,62.
+  await expect(page.getByTestId('masura')).toContainText('116,62');
   await expect(page.getByTestId('masura-laturi')).toHaveCount(0);
   await expect(page.getByTestId('masura-pastreaza-unghi')).toHaveCount(0);
   await page.keyboard.press('Escape');

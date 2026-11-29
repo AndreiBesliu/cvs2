@@ -871,7 +871,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         return;
       }
       // Măsoară, cu cursorul pe un colț și fără nicio măsură: unghiul colțului, păstrat ca o cotă (vârful și cele două laturi).
-      if (e.key === 'Enter' && s.unealta && s.fel === 'masoara' && s.coltM && !s.masura) {
+      if (e.key === 'Enter' && s.unealta && s.fel === 'masoara' && s.coltM) {
         ia();
         const { varf, inainte, dupa } = s.coltM;
         setMasura(null);
@@ -979,8 +979,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const textLaturi = !intreM ? null
     : intreM.fel === 'unghi' ? t('editare.cote.masura.intre-laturi', { v: scrieUnghi(intreM.grade, format) })
       : t('editare.cote.masura.paralele', { v: scrieCifra(intreM.distanta, { ...format, cuUnitate: true }) });
-  // Colțul de sub cursor, cât nu e nicio măsură: unghiul dintre cele două laturi drepte care se întâlnesc în el.
-  const coltVazut = unealta && fel === 'masoara' && !masura ? coltM : null;
+  // Colțul de sub cursor (starea se pune doar cât nu e nicio măsură): unghiul dintre cele două laturi drepte din el.
+  const coltVazut = unealta && fel === 'masoara' ? coltM : null;
   const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
   const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null));
@@ -989,6 +989,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     tineFel(f);
     setPuse(NIMIC);
     setMasura(null);
+    setColtM(null);
+    setLaturaM(null);
     setMotiv(null);
     // Lanțul sau linia de bază cu o cotă liniară aleasă: seria pornește din ea (lanțul, din al doilea capăt; baza, din primul).
     const d = esteSerie(f) && aleasa ? toate.find((x) => x.cota.id === aleasa) : undefined;
