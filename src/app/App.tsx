@@ -8,7 +8,7 @@ import { CUTIE_GOALA, uneste } from '../geom/cutie.ts';
 import { cuMesaje, incarcaLimba, t, type CheieSimpla } from '../i18n/t.ts';
 import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { avertismente, type Avertisment } from '../model/avertismente.ts';
-import { documentNou, type Document, type ImagineFoaie, type IncrucisariDoc, type LocUreche, type Operatie } from '../model/document.ts';
+import { documentNou, type Document, type ImagineFoaie, type LocUreche, type Operatie } from '../model/document.ts';
 import { areRelief, cutieElement } from '../model/forme.ts';
 import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
 import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
@@ -34,7 +34,6 @@ import {
   ACTIUNI_IMPORT, preincarcaImport, type ContextImport, type FisierImport, type ImportPregatit, type PrevizualizareImport, type AlegeriImport,
 } from '../ui/actiuniImport.ts';
 import type { CerereExport, ParametriIncrucisariRand, SetariAer, StareExport } from '../ui/exportRand.ts';
-import type { Punct } from '../geom/contur.ts';
 import type { RezumatJob } from '../ui/actiuniExportTipuri.ts';
 import { incarcaMeniuFoaie, incarcaNivelPiesa, ListaVectori, type ActiuniFoi, type FoaieLista, type RandLista } from '../ui/ListaVectori.tsx';
 import { useLimba } from '../ui/useLimba.ts';
@@ -1242,23 +1241,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     });
     ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[p.id, operatii]]) }));
   };
-  /**
-   * „Gata” în modul încrucișărilor (felia 16.B↑c-2): punctele întoarse intră în operație, ca o singură comandă (aceeași ușă ca
-   * Exportă); fără niciunul, `inversate` pleacă. Încrucișările operației, dacă documentul nu le are încă, sunt cele ale rândului.
-   */
-  const gataIncrucisari = (inversate: readonly Punct[]): void => {
+  /** „Gata” în modul încrucișărilor (felia 16.B↑c-2): operațiile piesei, cu punctele întoarse, ca o singură comandă. */
+  const gataIncrucisari = (operatii: readonly Operatie[]): void => {
     const a = incrucisariAlese;
     setIncrucisariAlese(null);
-    const p = a ? doc.piese.find((x) => x.id === a.piesa) : undefined;
-    if (!a || !p) return;
-    const operatii = p.operatii.map((o): Operatie => {
-      if (o.id !== a.operatie) return o;
-      const dinRand: IncrucisariDoc = { joc: a.joc, lungimeRampa: a.lungimeRampa, ...(a.forma !== undefined && a.forma !== 'liniar' ? { forma: a.forma } : {}) };
-      const { inversate: _vechi, ...baza } = o.incrucisari ?? dinRand;
-      void _vechi;
-      return { ...o, incrucisari: { ...baza, ...(inversate.length > 0 ? { inversate: inversate.map((q) => ({ x: q.x, y: q.y })) } : {}) } };
-    });
-    ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[p.id, operatii]]) }));
+    if (a) ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[a.piesa, operatii]]) }));
   };
   /** Foaia are urechi alese (ADR 0211, 4a): semnele lor apar cu „Arată traseul”. */
   const cuUrechiAlese = doc.piese.some((x) => x.operatii.some((o) => o.urechi?.mod === 'alese'));

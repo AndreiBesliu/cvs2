@@ -13,7 +13,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { incrucisariPiesei, type CopieIncrucisari } from '../../src/cam/incrucisariPiesei.ts';
 import { incrucisariPeDesen } from '../../src/ui/actiuniExportCalcul.ts';
-import { intoarce, intoarse, inversateDeScris, numarare, susCu } from '../../src/app/incrucisariAleseCalcul.ts';
+import { intoarce, intoarse, inversateDeScris, numarare, operatiiCuInversate, susCu } from '../../src/app/incrucisariAleseCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../src/model/document.ts';
 import type { Punct } from '../../src/geom/contur.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
@@ -129,6 +129,34 @@ test('la „Gata”, punctele fără încrucișare pleacă și se numără; cele
   assert.deepEqual(r.puncte, [{ x: 30, y: 30 }, { x: 90, y: 60.2 }]);
   assert.equal(r.moarte, 1);
   assert.deepEqual(numarare(cs, r.puncte, raza), { total: 9, intoarse: 2 });
+});
+
+test('„Gata”: punctele intră în operația aleasă (fără niciunul, `inversate` pleacă); restul câmpurilor și al operațiilor rămân', () => {
+  const { incrucisari: _fara, ...faraIncrucisari } = op({ id: 'o2' });
+  void _fara;
+  const r = incarca({
+    schema: VERSIUNE_SCHEMA, rev: 0,
+    piese: [{
+      id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: GRILA },
+      operatii: [op({ incrucisari: { ...INC, forma: 'lin', inversate: [{ x: 1, y: 2 }], nou: 7 } }), faraIncrucisari],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 400, inaltime: 400, grosime: 18 }, instante: INSTANTE }],
+  });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = r.doc;
+  const rand = { joc: 0.8, lungimeRampa: 12, forma: 'liniar' as const };
+  const [a, b] = operatiiCuInversate(d, 'p', 'o', rand, [{ x: 60, y: 60 }, { x: 30, y: 90 }]) ?? assert.fail('piesa');
+  // Încrucișările documentului rămân (și cheia necunoscută); doar punctele se schimbă.
+  assert.deepEqual(a?.incrucisari, { ...INC, forma: 'lin', nou: 7, inversate: [{ x: 60, y: 60 }, { x: 30, y: 90 }] });
+  assert.equal(b, d.piese[0]?.operatii[1]);
+  const [c] = operatiiCuInversate(d, 'p', 'o', rand, []) ?? assert.fail('piesa');
+  assert.deepEqual(c?.incrucisari, { ...INC, forma: 'lin', nou: 7 });
+  // O operație fără încrucișări în document le ia din rând (forma liniară nu se scrie).
+  const [, e] = operatiiCuInversate(d, 'p', 'o2', rand, [{ x: 60, y: 30 }]) ?? assert.fail('piesa');
+  assert.deepEqual(e?.incrucisari, { joc: 0.8, lungimeRampa: 12, inversate: [{ x: 60, y: 30 }] });
+  const [, f] = operatiiCuInversate(d, 'p', 'o2', { ...rand, forma: 'lin' }, []) ?? assert.fail('piesa');
+  assert.deepEqual(f?.incrucisari, { joc: 0.8, lungimeRampa: 12, forma: 'lin' });
+  assert.equal(operatiiCuInversate(d, 'q', 'o', rand, []), null);
 });
 
 /** Bucățile tăiate ale unui element, cu Z, pe segmente. */

@@ -7,7 +7,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import type { Punct } from '../geom/contur.ts';
-import type { Document } from '../model/document.ts';
+import type { Document, Operatie } from '../model/document.ts';
 import type { RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { Vedere } from '../canvas/protocol.ts';
 import '../i18n/export.ts';
@@ -15,7 +15,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { incrucisariPeDesen } from '../ui/actiuniExportCalcul.ts';
 import type { ParametriIncrucisariRand } from '../ui/exportRand.ts';
-import { intoarce, intoarse, inversateDeScris, numarare } from './incrucisariAleseCalcul.ts';
+import { intoarce, intoarse, inversateDeScris, numarare, operatiiCuInversate } from './incrucisariAleseCalcul.ts';
 import { drumSvg } from './noduriCalcul.ts';
 
 /** Mesajele modulului (ale exportului), ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -41,7 +41,8 @@ type Props = {
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei: banda stă sus, pe mijlocul ei. */
   readonly zona: RefObject<HTMLElement | null>;
-  readonly onGata: (inversate: readonly Punct[]) => void;
+  /** Operațiile piesei, cu punctele întoarse (`operatiiCuInversate`): aplicația le scrie ca o singură comandă. */
+  readonly onGata: (operatii: readonly Operatie[]) => void;
   readonly onRenunta: () => void;
 };
 
@@ -80,12 +81,15 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nu
 
   const copii = rez?.ok ? rez.copii : [];
   const raza = rez?.ok ? rez.raza : 0.5;
-  const acum = useRef({ copii, raza, inversate, vedere, onGata, onRenunta });
-  acum.current = { copii, raza, inversate, vedere, onGata, onRenunta };
+  const acum = useRef({ copii, raza, inversate, vedere, onRenunta, gata: (): void => undefined });
+  /** „Gata”: punctele care mai țin o încrucișare intră în operație; dacă piesa nu mai e, ca „Renunță”. */
   const gata = (): void => {
     const s = acum.current;
-    s.onGata(inversateDeScris(s.copii, s.inversate, s.raza).puncte);
+    const operatii = operatiiCuInversate(doc, piesa, operatie, parametri, inversateDeScris(s.copii, s.inversate, s.raza).puncte);
+    if (operatii) onGata(operatii);
+    else onRenunta();
   };
+  acum.current = { copii, raza, inversate, vedere, onRenunta, gata };
 
   useEffect(() => {
     const el = radacina.current;
@@ -123,8 +127,7 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nu
       if (e.key !== 'Enter' || tinta instanceof HTMLInputElement || tinta instanceof HTMLTextAreaElement || tinta instanceof HTMLSelectElement
         || tinta instanceof HTMLButtonElement) return;
       e.preventDefault();
-      const s = acum.current;
-      s.onGata(inversateDeScris(s.copii, s.inversate, s.raza).puncte);
+      acum.current.gata();
     };
     cutie.addEventListener('pointerdown', apasa as EventListener, true);
     window.addEventListener('keydown', tasta);

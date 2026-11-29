@@ -9,6 +9,8 @@ import type { Punct } from '../geom/contur.ts';
 import { inversa } from '../geom/inversa.ts';
 import { aplica, type Matrice } from '../geom/matrice.ts';
 import type { CopieIncrucisari } from '../cam/incrucisariPiesei.ts';
+import type { Document, IncrucisariDoc, Operatie } from '../model/document.ts';
+import type { ParametriIncrucisariRand } from '../ui/exportRand.ts';
 
 /** Toleranța lucrării la pragul razei (ca în `planIncrucisari`). */
 const PRAG = 1e-12;
@@ -73,4 +75,23 @@ export function numarare(copii: readonly Pick<CopieIncrucisari, 'matrice' | 'inc
   const c0 = copii[0];
   if (!c0) return { total: 0, intoarse: 0 };
   return { total: c0.incrucisari.length, intoarse: intoarse(c0, inversate, raza).filter(Boolean).length };
+}
+
+/**
+ * Operațiile piesei după „Gata”: punctele întoarse intră în `incrucisari.inversate` al operației (fără niciunul, câmpul pleacă);
+ * încrucișările operației, dacă documentul nu le are încă, sunt cele ale rândului ferestrei. Celelalte câmpuri și operații rămân
+ * neatinse. Aplicația le scrie ca o singură comandă (`document.aplica-operatii`, aceeași ușă ca Exportă); `null` dacă piesa nu
+ * mai e în document.
+ */
+export function operatiiCuInversate(doc: Document, piesa: string, operatie: string, rand: ParametriIncrucisariRand, inversate: readonly Punct[]):
+  Operatie[] | null {
+  const p = doc.piese.find((x) => x.id === piesa);
+  if (!p) return null;
+  return p.operatii.map((o): Operatie => {
+    if (o.id !== operatie) return o;
+    const dinRand: IncrucisariDoc = { joc: rand.joc, lungimeRampa: rand.lungimeRampa, ...(rand.forma !== undefined && rand.forma !== 'liniar' ? { forma: rand.forma } : {}) };
+    const { inversate: _vechi, ...baza } = o.incrucisari ?? dinRand;
+    void _vechi;
+    return { ...o, incrucisari: { ...baza, ...(inversate.length > 0 ? { inversate: inversate.map((q) => ({ x: q.x, y: q.y })) } : {}) } };
+  });
 }
