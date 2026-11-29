@@ -832,3 +832,61 @@ pornirea +0). Întrebarea 14, varianta a. Documentul proiectului nu se schimbă:
   (`functions/test/preferinte.emulator.test.ts`, `reguli.emulator.test.ts`) și 2 cap-coadă (`setariCont.emulator.spec.ts`);
   otrăvurile 32 / 32.
 
+
+## Cererile owner-ului din 29.11.2026 și implementarea (10.4↑h)
+
+29.11, în sesiunea principală (linia cotelor n-are sesiune: e arhivată), cu două capturi ale unei foi de 3500 × 2000 mm pe care
+cifra unei cote abia se vedea. Cuvintele lui:
+- „numarul nu scaleaza cu desenul, sau, cel putin asa pare”;
+- „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care este
+  default 'on'”;
+- la întrebarea cum să se vadă cifrele (fixe pe ecran, crescute odată cu cota, sau în mm ca până acum): „ar trebui sa aiba o
+  marime fixa pe ecran, dar, ar trebui sa devina mai mici cand se face zoom de 6%. dar nu este clar. cel mai bine, facem sistemul
+  sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”;
+- „vreau sa pot masura si unghiuri si sa fie simplu de facut asta”;
+- „cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o foaie”;
+- „vreau sa se vada si marimea maxima a foii pe ruler” (rigla: ADR 0060, felie separată).
+
+**Ce era:** valoarea cotei era corectă, dar cifra avea înălțimea în mm pe foaie (3,5 mm din Setări), deci pe o foaie de câțiva
+metri ieșea de 1–2 pixeli, iar sub pragul cifrelor (6 px) nu se mai scria deloc.
+
+**Ce se schimbă (felia 10.4↑h):**
+- **Pe pânză, cotele au mărimea fixă pe ecran.** Cifra are înălțimea din **Setări › Cotele › Înălțimea pe ecran** (8–32 px,
+  implicit 12), la orice zoom de la pragul aplicației în sus. Săgețile, golul și depășirea o urmează, în proporția din setări
+  (`stilPeEcran`, `src/app/setariCote.ts`, pură): desenul cotei e același pe ecran, oricât de mare ar fi foaia.
+- **Sub pragul de zoom** (`PRAG_ZOOM_COTE`, 6 %), cotele se micșorează odată cu desenul (`inaltimePeEcran`), ca să nu acopere
+  foile privite de departe; sub pragul cifrelor din setări (6 px) rămâne doar titlul, ca până acum.
+- **Înălțimea în mm** (1–20, acum „Înălțimea pe hârtie”) rămâne a exportului, a raportului foilor și a lui „Fă desen din cotă”.
+- **Distanțele puse de aplicație urmează cifrele de pe ecran**, în aceeași proporție (`distantaPeEcran`, rotunjită la miimi,
+  fiindcă intră în document): linia de cotă din Setări (10 mm la cifrele de 3,5 mm) la „Cotează selecția” și la „Păstrează”
+  din Măsoară, eticheta unei lungimi (8 mm) și pasul liniilor de bază (două înălțimi de cifră, cât se văd pe ecran la punere).
+  Altfel, pe o foaie mare, linia pusă de aplicație ar sta lipită de formă, sub cifre.
+- **Zoomul în procente are o singură definiție** (`src/ui/zoom.ts`: 100 % e 96 / 25,4 pixeli pe mm), comună cipului din bara
+  de jos și pragului.
+- Setarea nouă (`cifre.ecran`) se ține în browser și în cont, cu celelalte; o versiune mai veche a aplicației o pierde la o
+  scriere a ei (regula din 10.4↑g) și o regăsește la implicit.
+
+Documentul proiectului nu se schimbă (cotele stau pe foaie, în mm); nimic pe server în felia asta; „cotele nu ajung niciodată în
+program”, neatins.
+
+**Alegeri făcute cu recomandarea, la owner:**
+1. înălțimea implicită pe ecran, 12 px, în marginile 8–32;
+2. nu există și varianta „ca pe foaie” (în mm pe pânză): s-ar adăuga ca o alegere în Setări, dacă o cere;
+3. pragul de 6 % e deocamdată o constantă a aplicației; reglarea lui din `/admin` vine în felia ei (mai jos), fiindcă trece prin
+   server;
+4. distanțele puse de aplicație și pasul liniilor de bază urmează cifrele de pe ecran (alternativa: rămân în mm, ca setarea).
+
+**Cifrele:** unitare noi 4 (`cote.setari.test.ts`: zoomul, înălțimea pe ecran, stilul, distanța) și marginile setării; în
+browser, `cote.ecran.spec.ts` (5), cu patru probe vechi aduse la regula nouă (`setari.spec.ts`, `cote.serie.spec.ts` × 2,
+`cote.lungime.spec.ts`) și două întărite (cota arătată sub maus stă unde ajunge cea pusă; cotele foilor vecine au și ele
+mărimea de pe ecran) și una pusă să ceară mărimile de pe hârtie („Fă desen din cotă”). Otrăvurile: `test/otravuri/10.4h.py`,
+41 / 41 (unitare 25 / 25; în browser 16 / 16, una abia după proba întărită).
+
+**Feliile care urmează din aceleași cereri** (sesiunea principală, în ordinea asta, fiecare cu proba întâi):
+
+| Felia | Ce |
+|---|---|
+| 10.4↑i | Ochiul cotelor, pe rândul foii: azi ochiul din „Cote (N)” ascunde deja toate cotele foii active, dar pare al vectorului de deasupra; trece pe rândul foii, pentru orice foaie, cu numele „Ascunde cotele foii” |
+| 10.4↑j | Previzualizarea vie la scalare: cât se trage de un mâner, forma transformată și cotele ei se desenează în timp real (azi, doar conturul cutiei); comutator în Setări, pornit implicit |
+| 10.4↑k | Unghiurile în Măsoară: cu mausul pe un colț, unghiul lui, fără clic; un clic pe o latură, apoi pe alta, unghiul dintre ele, cu „Păstrează” |
+| 10.4↑l | Pragul de zoom al cotelor, reglat de owner din `/admin` (fila Setări): valoarea stă pe server și ajunge la aplicație prin callable-ul `preferinte` |

@@ -1679,6 +1679,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (acum doar cheia `cote`): **o setare nouă a aplicației care se ține în cont intră aici, ca altă cheie, nu într-un
   callable nou.** Pe test și pe live, serverul se publică înaintea site-ului. Cu g, cele „mai târziu” din ADR 0330
   sunt toate făcute. Felia: pornirea +0, totalul +2,9 kB, contul 30,3 / 32.
+  **Cotele au pe pânză mărimea fixă pe ecran (ADR 0330, „Cererile owner-ului din 29.11.2026”, felia 10.4↑h)** gata pe
+  29.11, în sesiunea principală (linia cotelor n-are sesiune), pe `wip/10.4-cote-h`, la cererea owner-ului („numarul nu
+  scaleaza cu desenul”, cu o foaie de 3,5 m pe care cifra abia se vedea): cifra are pe pânză înălțimea din **Setări ›
+  Cotele › Înălțimea pe ecran** (8–32 px, implicit 12) la orice zoom de la pragul aplicației (`PRAG_ZOOM_COTE`, 6 %) în
+  sus; sub el, cotele se micșorează odată cu desenul. Săgețile, golul, depășirea, linia pusă de aplicație („Cotează
+  selecția”, „Păstrează” din Măsoară), eticheta unei lungimi și pasul liniilor de bază o urmează, în proporția din
+  setări (`stilPeEcran`, `distantaPeEcran`, `src/app/setariCote.ts`, pure). Înălțimea în mm e acum „pe hârtie”:
+  exportul, raportul foilor, „Fă desen din cotă”. **Zoomul în procente are o singură definiție, `src/ui/zoom.ts`.**
+  **În `Cote.tsx`, `stil` e stilul pânzei, iar `stilHartie` cel în mm: ce intră în document sau într-un fișier ia
+  `stilHartie`; o probă e2e care citește mărimi ale unei cote de pe pânză le socotește din scara vederii, nu în mm.**
+  Documentul și serverul, neatinse. Urmează, din aceleași cereri: 10.4↑i (ochiul cotelor pe rândul foii), 10.4↑j
+  (previzualizarea vie la scalare, cu cotele; comutator în Setări, pornit), 10.4↑k (unghiurile în Măsoară), 10.4↑l
+  (pragul de zoom reglat din `/admin`) și, la riglă, mărimea foii scrisă la capăt (6.W↑). Felia: pornirea +0, totalul
+  +0,3 kB (974,1 / 1 200).
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
