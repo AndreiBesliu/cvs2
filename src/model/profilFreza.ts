@@ -5,6 +5,8 @@
  * sfertul de cerc al rotunjirii, S-ul ogee-ului (cu treptele ogee-ului roman), fundul plat, scobitura și teșitura panoului. Arcele, din `pasi`
  * bucăți. Peste capăt, freza urcă drept, cu diametrul ei (silueta desenează tăișul de acolo).
  */
+import { PAS_PUNCT, PUNCTE_MAXIM, puncteRotunjite, siluetaDinLinii } from './siluetaTinuta.ts';
+
 /** Câmpurile frezei din care se fac capătul și silueta (ale lui `Freza`, fără importul ei: `freza.ts` le cere de aici). */
 export type CampuriProfil = {
   readonly fel: string; readonly diametru: number; readonly unghi?: number | undefined; readonly varf?: number | undefined;
@@ -124,8 +126,6 @@ export const ABATERE_PROFIL = 0.001;
 export const FELURI_PROFIL = ['rotunjire', 'ogee', 'ogee-roman', 'panou'] as const;
 /** Pasul pe r cu care o treaptă verticală (ogee-ul roman) devine o linie abruptă: r crește strict, sub `ABATERE_PROFIL`. */
 const PAS_TREAPTA = 1e-4;
-/** Cel mult atâtea puncte într-un profil (ca `PLAFON.puncteProfil`, fără importul documentului în desenul siluetei). */
-const PUNCTE_MAXIM = 200;
 
 /**
  * Silueta frezei ca linii, de la (0, 0) la (Ø / 2, capătul): fiecare arc împărțit cât coarda lui să stea la cel mult
@@ -160,24 +160,8 @@ export function puncteProfil(f: CampuriProfil): Array<[number, number]> | null {
   return (FELURI_PROFIL as readonly string[]).includes(f.fel) ? liniiSilueta(f) : null;
 }
 
-/**
- * Pasul la care se țin punctele unei siluete desenate (ADR 0304 §5, felia 16.A↑f-5): 0,0001 mm. Așa, o freză de 200 de puncte
- * încape în cont (`OCTETI_FREZA`, 8 kB), iar abaterea adusă de rotunjire (cel mult 0,00007 mm) rămâne mult sub `ABATERE_PROFIL`.
- */
-export const PAS_PUNCT = 1e-4;
-// Împărțit la 10 000, nu înmulțit cu `PAS_PUNCT`: împărțirea dă exact numărul zecimal scris (1,2346, nu 1,2346000000000001).
-const rotunjit = (x: number): number => Math.round(x / PAS_PUNCT) / 1e4;
-
-/**
- * Punctele rotunjite la `PAS_PUNCT`, ca într-o freză ținută: toate, afară de raza capătului (aceea e jumătatea diametrului, cu
- * oricâte zecimale ar avea el). Un punct care nu e o pereche de numere rămâne cum e (îl refuză judecata).
- */
-export function puncteRotunjite(puncte: ReadonlyArray<readonly [number, number]>): Array<[number, number]> {
-  return puncte.map((p, i): [number, number] => {
-    if (!Array.isArray(p) || p.length !== 2 || !finit(p[0]) || !finit(p[1])) return p as unknown as [number, number];
-    return [i === puncte.length - 1 ? p[0] : rotunjit(p[0]), rotunjit(p[1])];
-  });
-}
+// Pasul punctelor ținute și rotunjirea lor stau în `siluetaTinuta.ts` (felia 16.A↑f-6), reexportate de aici.
+export { PAS_PUNCT, puncteRotunjite };
 
 /**
  * Silueta oricărei freze ca puncte ale unei siluete desenate („Pornește de la…”, ADR 0304 §5): liniile ei (`liniiSilueta`, sub
@@ -190,17 +174,5 @@ export function puncteDesenate(f: CampuriProfil): Array<[number, number]> | null
   const linii = f.fel === 'desenata'
     ? (Array.isArray(f.puncte) ? f.puncte.map(([r, h]): [number, number] => [r, h]) : null)
     : liniiSilueta(f);
-  if (!linii || linii.length < 2) return null;
-  const rot = puncteRotunjite(linii);
-  const rez: Array<[number, number]> = [[0, 0]];
-  for (let i = 1; i < rot.length; i++) {
-    const [r, h] = rot[i]!;
-    if (!finit(r) || !finit(h)) return null;
-    const ultim = i === rot.length - 1;
-    while (ultim && rez.length > 1 && rez[rez.length - 1]![0] >= R) rez.pop();
-    const [rl, hl] = rez[rez.length - 1]!;
-    if (!ultim && !(r > rl)) continue;
-    rez.push([ultim ? R : r, Math.max(h, hl)]);
-  }
-  return rez.length >= 2 && rez.length <= PUNCTE_MAXIM ? rez : null;
+  return linii ? siluetaDinLinii(linii, R) : null;
 }

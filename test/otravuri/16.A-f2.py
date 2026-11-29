@@ -26,10 +26,10 @@ o('G04', JB, "  ...(s.forma?.tip === 'profil' ? { forma: { tip: 'profil' as cons
   '', 'm', 'scula din IR fără siluetă: simularea taie o plată')
 o('G05', JB, "puncte: s.forma.puncte.map(([r, h]) => [r, h] as const)", "puncte: s.forma.puncte.map(([r, h]) => [r, h * 0.5] as const)", 'm',
   'silueta din IR turtită (h pe jumătate)')
-o('G06', JB, "  const cheieForma = (s: Taietura['scula']): string => (s.forma?.tip === 'profil'\n    ? `profil ${s.forma.puncte.map(([r, h]) => `${r} ${h}`).join(';')}` : forma(s));",
+o('G06', JB, "  const cheieForma = (s: Taietura['scula']): string => (s.forma?.tip === 'profil'\n    ? `profil ${(siluetaDinLinii(s.forma.puncte, s.diametru / 2) ?? s.forma.puncte).map(([r, h]) => `${r} ${h}`).join(';')}`\n    : forma(s));",
   "  const cheieForma = (s: Taietura['scula']): string => forma(s);", 'm', 'același T cu două siluete, primit (două freze sub un număr)')
-o('G07', JB, "? `profil ${s.forma.puncte.map(([r, h]) => `${r} ${h}`).join(';')}` : forma(s));",
-  "? `profil ${s.forma.puncte.map(([r]) => `${r}`).join(';')}` : forma(s));", 'm', 'siluetele care diferă doar în h, luate drept aceeași freză')
+o('G07', JB, ".map(([r, h]) => `${r} ${h}`).join(';')}`\n    : forma(s));",
+  ".map(([r]) => `${r}`).join(';')}`\n    : forma(s));", 'm', 'siluetele care diferă doar în h, luate drept aceeași freză')
 o('G08', JB, "        const fu = forma(u) === forma(s) ? `${forma(u)} cu altă siluetă` : forma(u);",
   "        const fu = forma(u);", 'm', 'motivul nu spune că siluetele diferă („profilată și profilată”)')
 o('G09', RF, "      ...(o.scula.forma?.tip === 'profil' ? { profilata: true as const } : {}),\n", '', 'm',
