@@ -10,6 +10,13 @@ export type Axa = 'X' | 'Y' | 'Z' | 'A';
 
 export const AXE_XYZ: readonly Axa[] = ['X', 'Y', 'Z'];
 
+/**
+ * Plafonul programului pe artefact (T23, ADR 0023): cel mult atâtea linii de program, în orice contract. Se reglează cu capacitatea
+ * senderului (etapa 3, ADR 0324). Stă în IR, nu în post: îl citesc și postul (refuzul la scriere), și CAM-ul (refuzul reliefului
+ * înaintea mișcărilor, felia 18.1↑h-10).
+ */
+export const PLAFON_LINII = 2_000_000;
+
 /** Ținta unei mișcări: doar axele care se mișcă. */
 export type Pozitie = { readonly [K in Axa]?: number };
 
