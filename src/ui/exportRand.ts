@@ -438,6 +438,49 @@ export function caneluraDinRand(p: Pick<Rand, 'tip' | 'latura' | 'caiDeschise' |
   return { capete, ...(L !== null ? { lungimeRampa: L } : {}), ...(p.formaCanelura === 'lin' ? { forma: 'lin' as const } : {}) };
 }
 
+/** Jocul și lungimea rampei implicite ale încrucișărilor împletite (felia 16.B↑c), când omul le pornește: 0,5 mm și 10 mm. */
+export const JOC_INCRUCISARI_IMPLICIT = 0.5;
+export const LUNGIME_INCRUCISARI_IMPLICITA = 10;
+
+/**
+ * Rândul poate avea încrucișările împletite (ADR 0306 §2, felia 16.B↑c): un profil pe linie, cu căi deschise sau închise (un
+ * nod e adesea o singură cale închisă); orice freză. În rest, grupul nu apare și nimic nu se scrie.
+ */
+export function incrucisariAplicabile(p: Pick<Rand, 'tip' | 'latura'>): boolean {
+  return p.tip === 'profil' && p.latura === 'pe-linie';
+}
+
+/**
+ * De ce nu merg încrucișările pe rând (felia 16.B↑c), ca refuzurile lucrării care se judecă fără desen: `joc` (nu se citește
+ * sau iese din [0, 50] mm), `lungime` (rampa nu se citește, nu e pozitivă sau trece de plafonul laturii), `rampa` (cu rampa
+ * intrării), `despartire` (cu despărțirea foii); null dacă merg, sau dacă rândul nu le are. Încrucișările pe desen (tangenta,
+ * unghiul, cele prea apropiate) le judecă lucrarea, la Exportă.
+ */
+export function motivIncrucisariRand(
+  p: Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'rampa' | 'despartire'>,
+): 'joc' | 'lungime' | 'rampa' | 'despartire' | null {
+  if (!incrucisariAplicabile(p) || p.incrucisari !== true) return null;
+  const joc = citesteNumar((p.jocIncrucisari ?? '').trim());
+  // Fără semn: un joc negativ nu se citește (null), iar unul prea lung pentru un număr finit trece de margine.
+  if (joc === null || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';
+  if (!inMargini(p.lungimeIncrucisari ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';
+  if (p.rampa) return 'rampa';
+  if (p.despartire) return 'despartire';
+  return null;
+}
+
+/** Încrucișările pe care le scrie Exportă (felia 16.B↑c): nebifate = nimic; forma lină, scrisă (lipsă = liniară). */
+export function incrucisariDinRand(
+  p: Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'formaIncrucisari'>,
+): ParametriIncrucisariRand | undefined {
+  if (!incrucisariAplicabile(p) || p.incrucisari !== true) return undefined;
+  const joc = citesteNumar((p.jocIncrucisari ?? '').trim()), L = citesteNumar((p.lungimeIncrucisari ?? '').trim());
+  if (joc === null || L === null) return undefined;
+  return { joc, lungimeRampa: L, ...(p.formaIncrucisari === 'lin' ? { forma: 'lin' as const } : {}) };
+}
+/** Încrucișările unui rând, ca în document, fără inversări (acelea rămân ale documentului: le păstrează scrierea). */
+export type ParametriIncrucisariRand = { readonly joc: number; readonly lungimeRampa: number; readonly forma?: FormaRampa };
+
 /** Câmpurile rândului care scriu forma `f` (inversa lui `formaDinRand`); celelalte câmpuri ale formei rămân cum sunt. */
 export function campuriForma(f: FormaRand | undefined, text: (x: number) => string = String): Partial<Pick<Rand, 'formaScula' | 'unghiV' | 'varfV' | 'razaColt' | 'profil'>> {
   if (f === undefined) return { formaScula: 'plata' };
@@ -664,6 +707,8 @@ export type ValoriOperatie = {
   readonly decalare?: number;
   /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b), pe un profil pe linie cu căi deschise; lipsă = drepte (câmpul pleacă). */
   readonly canelura?: ParametriCanelura;
+  /** Încrucișările împletite (ADR 0306 §2, felia 16.B↑c), pe un profil pe linie; lipsă = fără (câmpul pleacă). */
+  readonly incrucisari?: ParametriIncrucisariRand;
   /** Găurirea (ADR 0087): la al câtelea pas iese freza din gaură. */
   readonly retragereCompleta?: number;
   /** Fundul plat al unui V-carve (ADR 0091): freza dreaptă și pasul ei lateral; `null` = fără (bifa scoasă). */
@@ -743,6 +788,11 @@ export type OperatieExport = {
    * (ADR 0306 §1, felia 16.B↑b) se judecă pe ea înainte de Exportă, ca lucrarea pe fiecare cale.
    */
   readonly lungimeCale?: number;
+  /**
+   * Câte puncte de inversare ale încrucișărilor (ADR 0306 §2, felia 16.B↑c-2) ține operația în document: fișa le spune lângă
+   * „Inversează pe desen…”. Doar de citit: punctele le scrie modul pânzei, nu Exportă.
+   */
+  readonly inversari?: number;
   /**
    * Diametrele cercurilor rândului, în lume (ca le citește găurirea), distincte și crescătoare: fișa spune felul găuririi și
    * cercul care nu se poate găuri cu freza scrisă, înainte de Exportă (ADR 0291, felia 28.8↑h). Doar cu `cercuri`.
@@ -1047,6 +1097,11 @@ export type Rand = {
   readonly caiDeschise?: boolean;
   /** Cea mai scurtă cale deschisă a rândului (doar de citit, `OperatieExport.lungimeCale`); lipsă = necunoscută. */
   readonly lungimeCale?: number;
+  /**
+   * Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): bifa, jocul (text, mm), lungimea rampei (text, mm) și forma ei; lipsă =
+   * nebifată, 0,5, 10, liniară. Se judecă și se scriu doar cât rândul le poate avea (`incrucisariAplicabile`).
+   */
+  readonly incrucisari?: boolean; readonly jocIncrucisari?: string; readonly lungimeIncrucisari?: string; readonly formaIncrucisari?: FormaRampa;
   /** Direcția pe linie (ADR 0092 §4): „” = ca desenul. */
   readonly directie: '' | DirectieOperatie;
   readonly latura: Latura; readonly sens: Sens; readonly adancime: string; readonly pas: string;
@@ -1121,6 +1176,8 @@ export type BunRand = {
   readonly decalare: boolean;
   /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b): `motivCaneluraRand` fără motiv. */
   readonly canelura: boolean;
+  /** Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): `motivIncrucisariRand` fără motiv. */
+  readonly incrucisari: boolean;
 };
 
 /**

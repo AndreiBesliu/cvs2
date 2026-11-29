@@ -345,6 +345,41 @@ export function DesenCapete({ c, capete, canelura, adancime, lungime }: {
   );
 }
 
+/**
+ * O încrucișare văzută de sus (ADR 0306 §2, felia 16.B↑c): banda de deasupra, întreagă; cea de dedesubt, oprită la joc de ea
+ * (adâncimea 0) și coborând la loc pe rampă, mai deschisă. Schematic: jocul și rampa au cotele lor, cu valorile omului.
+ */
+export function DesenIncrucisari({ c, pornit, joc, lungime }: { c: DesenComun; pornit: boolean; joc: number | null; lungime: number | null }): ReactNode {
+  const cy = 64, cx = 130, w = 20, sus = 6, jos = 132;
+  const lemn = <rect className="l" data-lemn x={6} y={sus} width={248} height={jos - sus} />;
+  const deasupra = <rect className="g" x={6} y={cy - w / 2} width={248} height={w} />;
+  if (!pornit) {
+    return (
+      <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="fara">
+        {lemn}{deasupra}<rect className="g" x={cx - w / 2} y={sus} width={w} height={jos - sus} />
+        <Jos tare>{t('export.desen.incrucisari.fara')}</Jos>
+      </Desen>
+    );
+  }
+  const g = Math.max(3, Math.min(14, (joc ?? 0) * 8)), R = Math.max(10, Math.min(26, (lungime ?? 0) * 1.5));
+  const y1 = cy - w / 2 - g, y2 = cy + w / 2 + g;
+  return (
+    <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="da">
+      {lemn}
+      <rect className="g" x={cx - w / 2} y={sus} width={w} height={Math.max(0, y1 - R - sus)} />
+      <rect className="g slab" x={cx - w / 2} y={y1 - R} width={w} height={R} />
+      <rect className="g slab" x={cx - w / 2} y={y2} width={w} height={R} />
+      <rect className="g" x={cx - w / 2} y={y2 + R} width={w} height={Math.max(0, jos - y2 - R)} />
+      {deasupra}
+      <Cota pentru="incrucisari-joc" c={c} x1={cx + w / 2 + 10} y1={y1} x2={cx + w / 2 + 10} y2={cy - w / 2} text={`${c.f(joc ?? 0)} mm`}
+        tx={cx + w / 2 + 16} ty={y1 - 4} anc="start" />
+      <Cota pentru="incrucisari-lungime" c={c} x1={cx - w / 2 - 10} y1={y2} x2={cx - w / 2 - 10} y2={y2 + R} text={`${c.f(lungime ?? 0)} mm`}
+        tx={cx - w / 2 - 16} ty={y2 + R / 2 + 4} anc="end" />
+      <Jos>{t('export.desen.incrucisari')}</Jos>
+    </Desen>
+  );
+}
+
 /** Intrările văzute de sus: un sfert de cerc prin deșeu la intrare și la ieșire, cu raza pe drumul centrului frezei. */
 export function DesenIntrari({ c, intrari, raza }: { c: DesenComun; intrari: boolean; raza: number | null }): ReactNode {
   const R = raza ?? 0, Rp = Math.max(4, Math.min(R * 6, 44)), y = 80, xa = 80, xb = 190;

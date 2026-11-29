@@ -24,8 +24,10 @@ import { refuzIncrustatie } from './incrustatie.ts';
 import { cuGauriPrinFoaie, valoriIncrustatie } from '../model/incrustatie.ts';
 import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
 import { traseuVcarve } from './vcarve.ts';
+import { traseuTesire } from './tesire.ts';
 import { adancimiTreceri, profil } from './profil.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
+import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
 import { perete, regiunePastrata, verificaTaietura, type Perete } from './regiune.ts';
 import { apropiereContururi, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
 import { arieCuSemn, inverseaza, LINIE, type Contur, type Punct } from '../geom/contur.ts';
@@ -135,11 +137,17 @@ function refuzFinisareSiBila(doc: Document): string | null {
         if (o.rampa) return `${unde}: canelura cu capetele în rampă nu merge cu rampa intrării: capetele coboară singure`;
         if (o.despartire === true) return `${unde}: canelura cu capetele în rampă nu merge cu despărțirea foii`;
       }
+      // Încrucișările împletite (ADR 0306 §2): ale profilului pe linie; trecerile coboară singure, pe bucăți.
+      if (o.incrucisari !== undefined) {
+        if (!(o.tip === 'profil' && o.latura === 'pe-linie')) return `${unde}: încrucișările împletite sunt doar ale profilului pe linie`;
+        if (o.rampa) return `${unde}: încrucișările împletite nu merg cu rampa intrării: trecerile coboară singure`;
+        if (o.despartire === true) return `${unde}: încrucișările împletite nu merg cu despărțirea foii`;
+      }
       // Profilul desenat (ADR 0304 §3): ca freză a operației, pe linie (canelura, 16.A↑f-2) și pe o parte (16.A↑f-4); pe orice
       // freză în plus și pe celelalte operații, refuzat.
       for (const { cale, scula } of frezeleOperatiei(o)) {
         if (scula.forma?.tip === 'profil' && !(cale === 'scula' && motivRotunda === null)) {
-          return `${unde}: freza profilată (T${scula.numar}, ${cale}) taie doar ca profil (pe linie sau pe o parte), ca freză a operației`;
+          return `${unde}: freza profilată (T${scula.numar}, ${cale}) taie doar ca profil (pe linie sau pe o parte) și la teșire, ca freză a operației`;
         }
       }
       const rotunda = (s: { readonly forma?: { readonly tip: string } | undefined }): boolean => s.forma?.tip === 'bila' || s.forma?.tip === 'toroidala';
@@ -155,8 +163,15 @@ function refuzFinisareSiBila(doc: Document): string | null {
       }
       for (const { cale, scula } of frezeleOperatiei(o)) {
         if (scula.forma?.tip === 'toroidala' && !(cale === 'scula' && motivRotunda === null)) {
-          return `${unde}: freza toroidală (T${scula.numar}, ${cale}) nu se taie aici: taie doar pe linie (canelura), în buzunar, pe o parte și la finisarea reliefului, ca freză a operației`;
+          return `${unde}: freza toroidală (T${scula.numar}, ${cale}) nu se taie aici: taie doar pe linie (canelura), în buzunar, pe o parte, la teșire și la finisarea reliefului, ca freză a operației`;
         }
+      }
+      // Teșirea cu profil (ADR 0306 §3): secțiunea e doar a ei; ea sapă înăuntrul contururilor, ca V-carve-ul, fără ce e al altor
+      // operații (fundul plat cu freza dreaptă e al ei, ca la V-carve).
+      if (o.tesire !== undefined && o.tip !== 'tesire') return `${unde}: secțiunea teșirii e doar a unei teșiri`;
+      if (o.tip === 'tesire') {
+        const straine = (['coborare', 'retragereCompleta', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
+        if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale teșirii`;
       }
       if (o.finisare !== undefined && o.tip !== 'finisare') return `${unde}: valorile finisării sunt doar ale unei finisări a reliefului`;
       if (o.degrosare !== undefined && o.tip !== 'degrosare') return `${unde}: valorile degroșării sunt doar ale unei degroșări a reliefului`;
@@ -166,7 +181,7 @@ function refuzFinisareSiBila(doc: Document): string | null {
       if (o.tip !== 'finisare' && o.tip !== 'degrosare') {
         for (const { cale, scula } of frezeleOperatiei(o)) {
           if (scula.forma?.tip === 'bila' && !(cale === 'scula' && motivRotunda === null)) {
-            return `${unde}: freza bilă (T${scula.numar}, ${cale}) taie doar pe linie (canelura), în buzunar, pe o parte și la finisarea reliefului, ca freză a operației`;
+            return `${unde}: freza bilă (T${scula.numar}, ${cale}) taie doar pe linie (canelura), în buzunar, pe o parte, la teșire și la finisarea reliefului, ca freză a operației`;
           }
         }
         continue;
@@ -519,11 +534,12 @@ export function programDinDocument(
   const primaScula = pas0 === undefined ? undefined : pas0.fel === 'taietura' ? pas0.t.scula : pas0.f.operatie.scula;
   if (!primaScula) return { ok: false, motiv: 'nicio formă n-are o operație de tăiere' };
   const operatieDe = (t: Taietura) => doc.piese.find((p) => p.id === t.piesa)?.operatii.find((o) => o.id === t.operatie);
-  // Fundul plat (ADR 0091): doar pe un V-carve, cu o freză dreaptă (plată).
+  // Fundul plat (ADR 0091): doar pe un V-carve (și pe o teșire, ADR 0306 §3), cu o freză dreaptă (plată).
   for (const t of taieturi) {
     const fp = operatieDe(t)?.fundPlat;
     if (!fp) continue;
-    if (t.tip !== 'vcarve') return { ok: false, motiv: `${t.idLume}: fundul plat cu freza dreaptă e doar al unui V-carve` };
+    if (t.tip !== 'vcarve' && t.tip !== 'tesire') return { ok: false, motiv: `${t.idLume}: fundul plat cu freza dreaptă e doar al unui V-carve sau al unei teșiri` };
+    if (t.tip === 'tesire' && fp.rest) return { ok: false, motiv: `${t.idLume}: fundul plat al teșirii se face cu o singură freză dreaptă, fără freze de rest` };
     if (fp.scula.forma) return { ok: false, motiv: `${t.idLume}: freza fundului plat (T${fp.scula.numar}) trebuie să fie dreaptă, nu ${felFrezei(fp.scula.forma)}` };
   }
   // Incrustația (ADR 0170 §4): locașul de aici și dopul (`incrustatie.ts`) cer aceleași lucruri, judecate înaintea traseului.
@@ -593,7 +609,7 @@ export function programDinDocument(
     ...finisari.map((f) => ({ idLume: f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`, scule: [f.operatie.scula] })),
     ...taieturi.map((t) => {
       const op = operatieDe(t);
-      const fp = t.tip === 'vcarve' ? op?.fundPlat : undefined;
+      const fp = t.tip === 'vcarve' || t.tip === 'tesire' ? op?.fundPlat : undefined;
       // Și frezele de rest (ADR 0093), ale buzunarului și ale fundului plat.
       const rest = [...(t.tip === 'buzunar' ? op?.rest ?? [] : []), ...(fp?.rest ?? [])].map((r) => r.scula);
       return { idLume: t.idLume, scule: [t.scula, ...(fp ? [fp.scula] : []), ...rest] };
@@ -640,6 +656,14 @@ export function programDinDocument(
     }
     if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: V-carve-ul cere contururi închise, iar calea e deschisă` };
   }
+  // Teșirea (ADR 0306 §3), ca V-carve-ul: înăuntrul contururilor închise, fără nimic din profil.
+  for (const t of taieturi) {
+    if (t.tip !== 'tesire') continue;
+    if (t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) {
+      return { ok: false, motiv: `${t.idLume}: o teșire sapă înăuntrul contururilor, fără urechi, rampă, intrări, degajări sau despărțire` };
+    }
+    if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: teșirea cere contururi închise, iar calea e deschisă` };
+  }
   // Căile deschise (ADR 0037 §9): laturile care nu se potrivesc cu `inchis`, ce vine mai târziu pe ele și calea degenerată,
   // refuzate cu motiv înaintea regiunii (o cale deschisă n-are arie, deci nu poate fi inel) și a oricărui traseu.
   const refuz = refuzDeschise(taieturi, contururi);
@@ -665,6 +689,34 @@ export function programDinDocument(
     latura: u.latura, sens: u.sens, diametruScula: 2 * razaTraseu(u), adancime: u.adancime, pas: u.pas,
     oglindit: oglindeste(u.matrice),
   }));
+  // Încrucișările împletite (ADR 0306 §2): un plan pe fiecare operație a fiecărei instanțe, pe căile tăiate, în ordinea
+  // operației (cu freza în V sau profilată, cu arcele în coarde, ca drumul de mai jos), înaintea oricărui traseu. Fiecare
+  // tăietură își ia intervalele oprite; una fără ele se taie ca până acum.
+  const opriri = new Map<number, readonly IntervalOprit[]>();
+  {
+    const grupuri = new Map<string, number[]>();
+    taieturi.forEach((u, iu) => {
+      if (u.incrucisari === undefined || u.tip !== 'profil' || u.latura !== 'pe-linie') return;
+      const k = `${u.instanta}\u0000${u.piesa}\u0000${u.operatie}`;
+      grupuri.set(k, [...(grupuri.get(k) ?? []), iu]);
+    });
+    for (const idx of grupuri.values()) {
+      const t0 = taieturi[idx[0] as number] as Taietura, inc = t0.incrucisari as NonNullable<Taietura['incrucisari']>;
+      const f = t0.scula.forma?.tip, coarde = f === 'v' || f === 'profil';
+      const cai: Contur[] = [];
+      for (const iu of idx) {
+        const pr = profile[iu], c = pr?.ok && pr.treceri[0]?.contururi.length === 1 ? pr.treceri[0].contururi[0] : undefined;
+        if (c) cai.push(coarde ? cuCoarde(c) : c);
+      }
+      // Un profil care n-a ieșit se raportează la tăietura lui, mai jos.
+      if (cai.length !== idx.length) continue;
+      const w = latimeLaFata(t0.scula, t0.adancime);
+      const plan = planIncrucisari(cai, inc, w, w / 2);
+      if (!plan.ok) return { ok: false, motiv: `${t0.idLume}: ${plan.motiv}` };
+      for (const a of plan.avertismente) avertismente.push(`${t0.idLume}: ${a}`);
+      idx.forEach((iu, j) => { const l = plan.intervale[j] ?? []; if (l.length > 0) opriri.set(iu, l); });
+    }
+  }
   // Pereții (ADR 0037 §10): calea fiecărei tăieturi pe o parte; muchia ei se promite, deci niciun disc nu vine mai aproape
   // de R − ε de ea, nici al profilelor, nici al altor tăieturi pe o parte.
   const pereti: Perete[] = [];
@@ -752,6 +804,9 @@ export function programDinDocument(
   // rând în fereastra exportului, se sapă cu golurile lui, ca dintr-o singură operație.
   const cheieVcarve = (u: Taietura): string => `${u.instanta}/${u.piesa}/${valoriVcarve({ ...u, fundPlat: operatieDe(u)?.fundPlat, incrustatie: operatieDe(u)?.incrustatie })}`;
   const vcarveFacute = new Set<string>();
+  // Teșirile făcute (ADR 0306 §3): contururile unei operații dintr-o instanță sunt o singură regiune, citită par-impar.
+  const cheieTesire = (u: Taietura): string => `${u.instanta}\u0000${u.piesa}\u0000${u.operatie}`;
+  const tesiriFacute = new Set<string>();
   // Incrustațiile cu pereți drepți făcute (ADR 0171): ca la V-carve, o regiune pe piesă, instanță și valori.
   const cheieDreapta = (u: Taietura): string => {
     const o = operatieDe(u);
@@ -847,6 +902,38 @@ export function programDinDocument(
       miscari.push({ tip: 'eticheta', text: `${nume}: V-carve, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
       for (const m of v.miscari) miscari.push(m);
       for (const a of v.avertismente) avertismente.push(`${t.idLume}: ${a}`);
+      continue;
+    }
+    // Teșirea cu profil (ADR 0306 §3): regiunea operației coboară cu pereții secțiunii; întâi fundul plat cu freza dreaptă,
+    // dacă taie ceva, apoi freza teșirii, pe inelele regiunii.
+    if (t.tip === 'tesire') {
+      const cheie = cheieTesire(t);
+      if (tesiriFacute.has(cheie)) continue;
+      tesiriFacute.add(cheie);
+      const op = operatieDe(t);
+      const sec = op?.tesire?.sectiune, pasLateral = op?.pasLateral;
+      if (!sec || pasLateral === undefined) return { ok: false, motiv: `${t.idLume}: teșirea n-are secțiunea sau pasul lateral` };
+      const ale = taieturi.filter((u) => u.tip === 'tesire' && cheieTesire(u) === cheie);
+      const fp = op.fundPlat;
+      const rt = regimFrezei(t.scula, regim);
+      const rf = fp ? regimFrezei(fp.scula, regim) : null;
+      const r = traseuTesire({
+        contururi: ale.map(conturDe), sectiune: sec, adancime: t.adancime, pas: t.pas, pasLateral,
+        scula: { diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) }, sens: t.sens,
+        avans: rt.avans, avansPlonjare: rt.avansPlonjare, zSigur: regim.zSigur,
+        ...(fp && rf ? { fundPlat: { diametru: fp.scula.diametru, pasLateral: fp.pasLateral, sens: t.sens, avans: rf.avans, avansPlonjare: rf.avansPlonjare } } : {}),
+      });
+      if (!r.ok) return { ok: false, motiv: `${t.idLume}: ${r.motiv}` };
+      const nume = `${t.idLume}${ale.length > 1 ? ` (+${ale.length - 1})` : ''}`;
+      if (fp && r.fund.length > 0) {
+        monteaza(fp.scula);
+        miscari.push({ tip: 'eticheta', text: `${nume}: teșire, fundul plat cu T${fp.scula.numar} Ø${fp.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+        for (const m of r.fund) miscari.push(m);
+      }
+      montata(t);
+      miscari.push({ tip: 'eticheta', text: `${nume}: teșire, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      for (const m of r.miscari) miscari.push(m);
+      for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
       continue;
     }
     // Găurirea (ADR 0087): în centru, în pași, pe un cerc cât freza; în elice, pe perete, pe unul mai mare. Ca buzunarul, nu
@@ -1206,12 +1293,14 @@ export function programDinDocument(
     // Direcția pe linie (ADR 0092 §4): `invers` = fiecare buclă în sens opus desenului; `scurt` = o cale deschisă pornește
     // din capătul mai apropiat de unde a rămas freza (o buclă închisă rămâne cum e desenată).
     const directie = operatieDe(t)?.directie;
+    let inversat = false;
     if (directie !== undefined) {
       const c0 = treceri[0]?.contururi[0], aici = ultimaPozitie(miscari);
       const a = c0?.varfuri[0]?.p, b = c0?.varfuri[c0.varfuri.length - 1]?.p;
       const scurt = directie === 'scurt' && c0 !== undefined && !c0.inchis && aici !== null && a !== undefined && b !== undefined
         && Math.hypot(b.x - aici.x, b.y - aici.y) < Math.hypot(a.x - aici.x, a.y - aici.y);
       if (directie === 'invers' || scurt) {
+        inversat = true;
         treceri = treceri.map((x) => ({ ...x, contururi: x.contururi.map(inverseaza) }));
         // Bucla inversată pornește din același vârf, deci poziția s devine P − s: urechile alese se oglindesc (cele egale sunt
         // simetrice).
@@ -1220,8 +1309,22 @@ export function programDinDocument(
       }
     }
     const can = t.canelura;
+    const opr = opriri.get(it);
     let tr: ReturnType<typeof traseuProfil>;
-    if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {
+    if (opr !== undefined && t.incrucisari !== undefined && latura === 'pe-linie') {
+      // Încrucișările împletite (ADR 0306 §2): calea cu trecerile de dedesubt, pe bucăți, cu adâncimea cea mai mică dintre a
+      // capetelor (§1) și a încrucișărilor. Pe calea inversată de Direcție, pozițiile s devin P − s.
+      const cale = treceri[0]?.contururi[0];
+      if (!cale || (treceri[0]?.contururi.length ?? 0) !== 1) return { ok: false, motiv: `${t.idLume}: încrucișările cer o singură cale` };
+      if (can !== undefined && can.capete !== 'drept') {
+        const refuz = motivCanelura(can, lungimeBucla(cale), cale.inchis);
+        if (refuz) return { ok: false, motiv: `${t.idLume}: ${refuz}` };
+      }
+      const f = t.scula.forma?.tip;
+      const c = f === 'v' || f === 'profil' ? cuCoarde(cale) : cale;
+      const iv = inversat ? intervaleInversate(opr, lungimeBucla(c), c.inchis) : opr;
+      tr = traseuIncrucisari(c, treceri.map((x) => x.adancime), iv, t.incrucisari, can, regimFrezei(t.scula, regim));
+    } else if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {
       // Canelura cu capetele în rampă (ADR 0306 §1): pe calea (o singură buclă, deschisă), trecerile cu Z(s). Cu freza în V sau
       // profilată, arcele devin coarde: simularea nu le taie pe elice.
       const cale = treceri[0]?.contururi[0];
@@ -1255,4 +1358,14 @@ export function programDinDocument(
   const peste = refuzTais(program, freze);
   if (peste) return { ok: false, motiv: peste };
   return { ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}) };
+}
+
+/** Intervalele oprite ale căii inversate (Direcție): s devine P − s; pe o cale închisă, a rămâne în [0, P). */
+function intervaleInversate(l: readonly IntervalOprit[], P: number, inchis: boolean): IntervalOprit[] {
+  return l.map((iv) => {
+    const a = P - iv.b;
+    if (!inchis) return { a, b: P - iv.a };
+    const a0 = a - Math.floor(a / P) * P;
+    return { a: a0, b: a0 + (iv.b - iv.a) };
+  }).sort((x, y) => x.a - y.a);
 }

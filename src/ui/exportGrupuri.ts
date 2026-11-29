@@ -7,7 +7,7 @@
 /** Un grup al ferestrei: răspunde la o singură întrebare și are, din 28.8↑b, desenul lui. */
 export type GrupExport =
   | 'foi' | 'origine' | 'z0' | 'post' | 'unitati' | 'fisier' | 'schimbare' | 'aer' | 'setari'
-  | 'taietura' | 'freza' | 'adancime' | 'sens' | 'capete' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
+  | 'taietura' | 'freza' | 'adancime' | 'sens' | 'capete' | 'incrucisari' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
   | 'golire' | 'coborare' | 'rest' | 'gaurire' | 'fund' | 'incrustatie' | 'banda' | 'locas' | 'treapta' | 'dop'
   // Operațiile reliefului (felia 18.1↑d-4, ADR 0315): freza, liniile, adaosul (la degroșare), marginea și înălțimea, adâncimea.
   | 'freza-relief' | 'linii' | 'adaos' | 'margine' | 'podea';
@@ -30,6 +30,8 @@ export type FelFisa = {
   readonly incrustatieDreapta: boolean;
   /** Profilul pe linie cu toate căile deschise (ADR 0306 §1, felia 16.B↑b): are capetele canelurii (drepte sau în rampă). */
   readonly capete?: boolean;
+  /** Profilul pe linie (ADR 0306 §2, felia 16.B↑c), cu căi deschise sau închise: are încrucișările împletite. */
+  readonly incrucisari?: boolean;
 };
 
 /**
@@ -39,7 +41,11 @@ export type FelFisa = {
  */
 export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
   const comune: GrupExport[] = ['taietura', 'freza', 'adancime', 'sens'];
-  if (f.tip === 'profil') return f.deschis ? (f.capete === true ? [...comune, 'capete'] : comune) : [...comune, 'rampa', 'intrari', 'colturi', 'urechi'];
+  if (f.tip === 'profil') {
+    // Încrucișările împletite (felia 16.B↑c): după capete pe căile deschise; pe linie, cu o buclă închisă, înaintea rampei.
+    const inc: GrupExport[] = f.incrucisari === true ? ['incrucisari'] : [];
+    return f.deschis ? [...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc] : [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];
+  }
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];
   if (f.tip === 'vcarve') return [...comune, 'fund', ...(f.incrustatie ? ['incrustatie' as const] : []), ...(f.incrustatie && f.banda ? ['banda' as const] : [])];
   return [...comune, 'golire', ...(f.inele ? ['coborare' as const] : []), 'rest', ...(f.incrustatieDreapta ? ['locas' as const, 'treapta' as const, 'dop' as const] : [])];
@@ -74,6 +80,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   sens: ['sens'],
   // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): drepte sau în rampă, cu lungimea și forma rampei.
   'canelura-capete': ['capete'], 'canelura-lungime': ['capete'], 'canelura-forma': ['capete'],
+  // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): bifa, jocul, lungimea și forma rampei.
+  incrucisari: ['incrucisari'], 'incrucisari-joc': ['incrucisari'], 'incrucisari-lungime': ['incrucisari'], 'incrucisari-forma': ['incrucisari'],
   rampa: ['rampa'], 'rampa-lungime': ['rampa'],
   intrari: ['intrari'], 'intrari-raza': ['intrari'],
   colturi: ['colturi'],
@@ -113,6 +121,8 @@ export type VerdictRand = {
   readonly decalare: boolean;
   /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b): lungimea rampei, despărțirea foii, rampele față de lungimea căii. */
   readonly canelura: boolean;
+  /** Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii. */
+  readonly incrucisari: boolean;
 };
 
 /**
@@ -121,7 +131,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',
