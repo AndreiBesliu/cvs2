@@ -17943,3 +17943,14 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
 - **Schimbat:** ochiul stă pe rândul foii, pentru orice foaie cu cote (și una care nu e activă); proba întâi, roșie pe aplicația
   de dinainte. Ascunderea cotelor unui singur vector nu există: spusă owner-ului, cu oferta unui ochi pe fiecare cotă.
 - **Otrăvurile:** `10.4i.py`, 7 / 7.
+
+## 2026-11-29 — Sesiunea principală: 6.W↑, rigla își scrie capătul (mărimea foii) (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa se vada si marimea maxima a foii pe ruler” (cu o captură: foaia de 3500 × 2000 mm, rigla oprită la
+„3000”). **Started:** 29.11, 18:48, pe `wip/6.W-rigla` (din `main`). **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi** (unitară, pe hârtie): textul capătului, locul etichetei, eticheta gradației de sub capăt; apoi codul.
+- **Desenul:** pe ambele rigle, capătul scris în riglă, la 3 px de marginea foii, doar cât capătul e pe pânză.
+- **În browser:** foaia implicită (300 și 200), o foaie de 305 × 203 („300” și „200” se sar), rigla tăiată la stânga,
+  capetele ieșite din pânză. Privit pe o foaie de 3500 × 2000: „3500” și „2000” la capete.
+- **Otrăvurile:** `6.W.py`, 21 / 21 (unitare 11 / 11; în browser 10 / 10).
