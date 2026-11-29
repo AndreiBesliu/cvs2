@@ -2718,6 +2718,11 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru. Se deschide și **documentul simplu** al
   unui proiect (`.json`, sau `.json.gz`, cum îl atașează o raportare): intră în listă cu numele fișierului, fără
   imagini și reliefuri.
+- **Versiunile**, pe proiectul deschis în fila aceasta, arată versiunile lui păstrate (browserul le ține pe ultimele
+  20), cea mai nouă sus, cu semnul **cea de acum**: numărul versiunii, când a fost scrisă și ce acțiune a scris-o
+  (Adaugă dreptunghi, Anulează…). **Deschide ca proiect nou** aduce o versiune veche în listă, alături, ca
+  „<nume> (versiunea N)”; proiectul de acum rămâne cum era. O versiune veche nu se pune niciodată peste proiect. O
+  versiune scrisă înainte ca aplicația să țină aceste note se vede doar cu numărul ei.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce

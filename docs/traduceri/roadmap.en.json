@@ -421,6 +421,10 @@
       "ro": "Fereastra trasării, refăcută",
       "en": "The trace window, redone"
     },
+    "111a27f929cdd404": {
+      "ro": "**Versiunile proiectului deschis și „Deschide ca proiect nou”** (fără mașină; ADR 0370 §5, „Implementarea (15.C↑c)”; pe `wip/15.C-proiecte-c`, peste 15.C↑b). Fiecare salvare își scrie nota în lista proiectelor: clipa și acțiunea în timpul căreia s-a scris documentul; notele se țin cât versiunile (20). Pe proiectul filei, butonul „Versiunile” le arată, cea mai nouă sus, cu „cea de acum”; „Deschide ca proiect nou” aduce o versiune veche alături, prin ușa documentului, fără să atingă proiectul. Otrăvurile 41 / 41 (una, prinsă după proba întărită). Pornirea +0,1 kB, totalul +1,0 kB.",
+      "en": "**The versions of the open project and “Open as a new project”** (no machine; ADR 0370 §5, “Implementarea (15.C↑c)”; on `wip/15.C-proiecte-c`, over 15.C↑b). Every save writes its note into the projects list: the moment and the action during which the document was written; the notes are kept as long as the versions (20). On the tab's project, the “Versions” button shows them, newest on top, with “the current one”; “Open as a new project” brings an old version alongside, through the document door, without touching the project. Mutations 41 / 41 (one, caught after the test was strengthened). Startup +0.1 kB, total +1.0 kB."
+    },
     "1137900220b8cd5a": {
       "ro": "Textul vertical, adus din etapa 7",
       "en": "Vertical text, brought forward from stage 7"
@@ -3248,6 +3252,10 @@
     "8efaf7a74da53aec": {
       "ro": "Degroșarea reliefului: documentul v30, freza plată, adaosul, rolul „Relief 3D”",
       "en": "Relief roughing: document v30, flat cutter, allowance, the “3D relief” role"
+    },
+    "8f0627ca917042b3": {
+      "ro": "Versiunile proiectului deschis și „Deschide ca proiect nou”",
+      "en": "The versions of the open project and “Open as a new project”"
     },
     "8f2ab49ca7dd76e9": {
       "ro": "three.js în pachetul extensiei",
