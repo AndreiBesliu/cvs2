@@ -258,11 +258,13 @@ export function motivPantaPeValori(valori: ArrayLike<number>, g: Grila, unghi: n
   if (m) return m;
   const n = g.nx * g.ny, sr = surse(valori, n, unghi, umple);
   if (!sr || n * discPanta(sr.rho, g.celula, 1).celule <= LUCRU_MAXIM) return null;
-  let R = 0;
-  while (n * discPanta((R + 1) * g.celula, g.celula, 1).celule <= LUCRU_MAXIM) R++;
-  const urca = sr.rho / tanGrade(unghi), max = (Math.atan((R * g.celula) / urca) * 180) / Math.PI;
+  // Unghiul cel mai mare care încape, în zecimi de grad, prin înjumătățire (discul crește cu unghiul); fără atan.
+  const urca = sr.rho / tanGrade(unghi), incape = (z: number): boolean => n * discPanta(urca * tanGrade(z / 10), g.celula, 1).celule <= LUCRU_MAXIM;
   const cap = `pantele pereților cer prea mult calcul pe un relief de ${g.nx} × ${g.ny} celule, cu stratul care urcă ${mm(urca)} mm`;
-  return `${cap}: un unghi de cel mult ${String(Math.floor(max * 10 + 1e-7) / 10).replace('.', ',')}° față de verticală`;
+  if (!incape(1)) return `${cap}, chiar la 0,1° față de verticală`;
+  let lo = 1, hi = Math.ceil(unghi * 10);
+  while (hi - lo > 1) { const mij = (lo + hi) >> 1; if (incape(mij)) lo = mij; else hi = mij; }
+  return `${cap}: un unghi de cel mult ${String(lo / 10).replace('.', ',')}° față de verticală`;
 }
 
 /** Un număr de mm în motiv, cu virgula, rotunjit în jos la 0,001. */

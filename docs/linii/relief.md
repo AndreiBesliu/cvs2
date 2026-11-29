@@ -446,5 +446,8 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     dinainte (`motivOperatie`) nu vede cât urcă stratul.
   - **O probă pe forță brută cu valori la întâmplare poate să nu atingă un caz rar** (o celulă negativă cu vecinii toți goi, la
     pantele cu golul ca 0): un caz țintit îl prinde (otrava H03).
+  - **În `src/relief/` nu intră nicio funcție `Math` dependentă de motor, nici într-un motiv** (paza
+    `relief.determinism.test.ts`): unghiul cel mai mare al pantelor se caută prin înjumătățire cu `tanGrade`, nu cu `Math.atan`
+    (rapidul a căzut pe `f36232ae`, reparat în același lot).
   - **Pantele la un unghi mic n-au ce schimba pe celule mari:** cupola pe celule de 2,5 mm are panta cea mai mare ~0,96, deci
     la 30° (cot ≈ 1,73) rămâne la fel; o probă care cere o schimbare alege unghiul după panta stratului (60°).

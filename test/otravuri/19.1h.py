@@ -34,7 +34,7 @@ o('H05', V, "rand[x + m] = L * Math.sqrt((x * x + y * y) * celula * celula);", "
 o('H06', V, "const v = z[q0 + dx]! - cc[dx + m]!; if (v > b) b = v;", "const v = z[q0 + dx]! - cc[dx]!; if (v > b) b = v;", 'panta', 'coborârea luată de la alt dx')
 o('H07', V, "unghi > 0 && unghi < 90 ? null", "unghi > 0 && unghi <= 90 ? null", 'panta', 'unghiul de 90° primit')
 o('H08', V, "if (!sr || n * discPanta(sr.rho, g.celula, 1).celule <= LUCRU_MAXIM) return null;", "return null;", 'panta', 'pantele fără plafonul de calcul')
-o('H09', V, "max = (Math.atan((R * g.celula) / urca) * 180) / Math.PI;", "max = (Math.atan(((R + 1) * g.celula) / urca) * 180) / Math.PI;", 'panta',
+o('H09', V, "un unghi de cel mult ${String(lo / 10).replace('.', ',')}°", "un unghi de cel mult ${String(hi / 10).replace('.', ',')}°", 'panta',
   'unghiul cel mai mare spus e prea mare')
 o('H10', R, "  if (o.fel === 'panta') return pantaStrat(valori, g, o.unghi, o.umple);", "  if (o.fel === 'panta') return pantaStrat(valori, g, o.unghi, !o.umple);", 'panta',
   'golul pantelor, întors')
