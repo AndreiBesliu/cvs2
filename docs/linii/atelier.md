@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul șenilei (3.Ca–3.Co și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei (3.Ca–3.Cp și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -36,9 +36,9 @@ cinstit; 18.45.0), unite în `main` (`6d8abb70`); 3.Cm-3 (ventilatorul ca trusă
 toate feliile făcute.** **3.Cn (ventilatorul în „Modelul”, ADR 0341; 18.51.0), aleasă de linie pe 28.11, la „Porneste
 sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomandările aplicate; unită în `main` pe 28.11
 (`e1b2d6e6`).** **3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286; 18.52.0), la „ok, continua cu felia urmatoare din
-nota liniei” al owner-ului (29.11), cu recomandările aplicate; raportată sesiunii principale (`706c3a7d`).** **3.Cp
+nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `main` pe 29.11 (`73df8ba5`).** **3.Cp
 (întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
-recomandările aplicate; pe ramură, locală până la unirea lui 3.Co.** Versiunea următoare a pachetului: 18.54.0._
+recomandările aplicate; raportată sesiunii principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.54.0._
 
 ## Numerele liniei
 

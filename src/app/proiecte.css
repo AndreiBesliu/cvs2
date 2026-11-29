@@ -1,0 +1,155 @@
+/* Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2): vine cu bucata ei, la cerere. Culorile sunt cele derivate ale
+   temei, deci contrastul ține în ambele teme. Totul se rupe pe rânduri: un nume lung nu împinge nimic din fereastră. */
+.dialog-proiecte {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
+.dialog-proiecte .proiecte-intro {
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
+  font-size: var(--fs-3);
+  color: var(--t-slab);
+}
+
+.dialog-proiecte h3 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-3);
+  font-weight: 650;
+}
+
+.proiecte-corp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  gap: var(--sp-4) var(--sp-5);
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .proiecte-corp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.proiecte-lista ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proiect {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+}
+
+.proiect:has([data-deschis]) {
+  border-color: var(--a-plin);
+  background: var(--s-ales);
+}
+
+.proiect-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+
+.proiect-nume {
+  min-width: 0;
+  font-size: var(--fs-3);
+  overflow-wrap: anywhere;
+}
+
+.proiect-deschis {
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--a-plin);
+  border-radius: 999px;
+  font-size: var(--fs-2);
+  white-space: nowrap;
+}
+
+.proiect-cand {
+  flex-basis: 100%;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+}
+
+.proiect-butoane,
+.proiect-redenumire {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.dialog-proiecte .proiect-butoane button,
+.dialog-proiecte .proiect-redenumire button,
+.dialog-proiecte .proiecte-nou button {
+  min-height: var(--tinta, 32px);
+  padding: 0 var(--sp-3);
+  font: inherit;
+  font-size: var(--fs-3);
+  color: var(--t);
+  background: var(--s-camp);
+  border: 1px solid var(--l-camp);
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
+
+.dialog-proiecte .proiect-butoane button:disabled,
+.dialog-proiecte .proiecte-nou button:disabled {
+  cursor: default;
+  color: var(--t-slab);
+}
+
+.dialog-proiecte .proiect-redenumire input[type='text'],
+.dialog-proiecte .proiecte-nou input[type='text'] {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+}
+
+.proiect-gresit,
+.proiecte-eroare {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--rosu);
+}
+
+.proiecte-eroare:empty {
+  display: none;
+}
+
+.proiecte-nou {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-3);
+  border: 1px dashed var(--l-margine);
+  border-radius: var(--r-2);
+}
+
+.proiecte-nota {
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+}
+
+/* Nota lucrării pornite: de ce „Deschide” și „Creează” sunt oprite. */
+.proiecte-lucrare {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+  font-size: var(--fs-3);
+  background: var(--s-rosu);
+}
+

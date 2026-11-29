@@ -190,8 +190,8 @@ o('E01', PL,
   "    return { mod: 'fara-memorie', motiv: `ușa de încărcare nu s-a putut aduce",
   'e2e', 'ușa care nu vine la deschidere: „fără memorie” în loc de „necitit acum”')
 o('E02', PL,
-  "        try {\n          const v = await citeste(db);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } catch (e) {",
-  "        try {\n          const v = await citeste(db);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } finally { /* fără prindere */ }\n        try { /* */ } catch (e) {",
+  "        try {\n          const v = await citeste(db, id);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } catch (e) {",
+  "        try {\n          const v = await citeste(db, id);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } finally { /* fără prindere */ }\n        try { /* */ } catch (e) {",
   'e2e', '`reciteste` nu mai prinde eroarea ușii (fila care citește tace)')
 o('E03', APP,
   "if (!fisiere[0] || doarCiteste(mod)) return;",

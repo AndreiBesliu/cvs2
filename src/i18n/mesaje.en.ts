@@ -128,6 +128,8 @@ export const en = {
   'vedere.aspect': 'Interface appearance',
   'vedere.freze': 'My bits',
   'vedere.setari': 'Settings',
+  'vedere.proiecte': 'Projects',
+  'proiecte.prefix': 'Project',
   'vedere.cote': 'Show dimensions',
   'tema.auto': 'as the system',
   'tema.luminoasa': 'light',
