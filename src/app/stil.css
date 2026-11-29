@@ -1394,13 +1394,39 @@ nav button[aria-pressed='true'] {
 }
 
 /*
- * Între telefon și 75rem, extensia trece pe două rânduri când nu mai încape (la 1024 px are ~1 120 px): altfel ultimele
- * secțiuni (Verifică vectorii, 3D) ieșeau din fereastră, fără niciun mod de a ajunge la ele (felia 10.3↑, ADR 0180).
- * Telefonul își păstrează aranjamentul lui (ADR 0132 §10).
+ * Peste telefon, bara de acțiuni și extensia ei trec pe două rânduri când nu mai încap în fereastră (felia 3.Az, cererea
+ * owner-ului din 29.11.2026; ADR 0053, completarea). Extensia are ~1 286 px și se rupea doar până la 75rem (felia 10.3↑,
+ * ADR 0180): între 1 200 și ~1 310 px, „3D” ieșea din fereastră, fără niciun mod de a ajunge la el. Bara de sus nu se rupea
+ * deloc: cu opțiunile Transformării are ~1 150 px, deci sub ~1 180 px ieșea „Exportă G-code”. Telefonul își păstrează
+ * aranjamentul lui (ADR 0132 §10): acolo bara se derulează.
  */
-@media (min-width: 40.0625rem) and (max-width: 75rem) {
+@media (min-width: 40.0625rem) {
+  .sus > .bara,
+  .sus > .bara > .grup,
+  .sus > .bara .bara-sus,
   .extensie {
     flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+/*
+ * Peste 75rem, fără coloana uneltelor (Insulele), rândul are o singură coloană, cât fereastra, cu bara la mijlocul ei. Cu
+ * cele trei coloane, a treia (`minmax(max-content, 1fr)`) primea lățimea întreagă a extensiei, întinsă pe toate: grila ieșea
+ * din fereastră (la 1280 px, cu 20 px), extensia n-avea de ce să se rupă, iar bara de acțiuni nu mai stătea la mijloc. O
+ * singură coloană, nu trei fără minim: golurile dintre coloane ar lua barei 24 px, iar cu un font lat (Linux), la 1280 px,
+ * bara cu Transformarea ar trece pe două rânduri. Un aranjament cu uneltele aici își păstrează coloanele.
+ */
+@media (min-width: 75.0625rem) {
+  .sus:not(:has(> .unelte)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bara' 'extensie';
+  }
+}
+
+/* Sub 75rem, extensia e aliniată la stânga, cu o margine: lățimea ei cel mult restul rândului. */
+@media (min-width: 40.0625rem) and (max-width: 75rem) {
+  .extensie {
     max-width: calc(100% - var(--r-3));
   }
 }
@@ -1434,6 +1460,15 @@ nav button[aria-pressed='true'] {
    * și cu un font lat, trecea de 1280 px (capătul la 1296; acum 1264).
    */
   .sus > .bara button[data-icona]:not(.cu-eticheta) {
+    padding: 0 var(--sp-2);
+  }
+
+  /*
+   * La fel butoanele extensiei (felia 3.Az): 36 px, cât ținta, nu 42. Extensia are atunci ~1 140 px, nu ~1 286, și încape pe
+   * un rând la 1280 px (fereastra unui ecran de 1920 px mărit la 150 %), unde „3D” ieșea din fereastră; mai îngust de atât,
+   * trece pe două rânduri.
+   */
+  .extensie button {
     padding: 0 var(--sp-2);
   }
 }
