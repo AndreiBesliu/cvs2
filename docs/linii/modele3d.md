@@ -112,8 +112,11 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   (`src/app/modelStocare.ts`), celula aleasă singură (`celulaAutomata`) și previzualizarea din workerul modelului,
   fereastra „Model 3D” (`src/app/FereastraModel.tsx`, `src/app/modelImport.ts` cu `ModelDeImportat`), capitolul din
   manual. Pornirea +0, totalul +6,7 kB (974,7 / 1 200). **Urmează felia cu schema nouă** (forma `model` în document,
-  „Importă”, desenul pe planșă, secțiunea Modelul): v33 e în `main` (16.B↑a), iar v34 și v35 sunt ale frezelor (16.B↑b, 16.B↑c), deci **forma
-  `model` ia v36** (migrarea v35 → v36, „mai nouă” = 37, dată de sesiunea principală pe 29.11, după ce v35 intră în `main`).
+  „Importă”, desenul pe planșă, secțiunea Modelul): v34–v36 sunt ale frezelor, v37 a reliefului (`reteta`), deci **forma `model` ia v38** (migrarea v37 → v38, „mai
+  nouă” = 39, următorul liber v39; dată de sesiunea principală pe 29.11, la 22:06), scrisă după ce v37 intră în `main`. Odată
+  cu ea, rețeaua modelului își cere locul în fișierul `.cvs2` (15.C↑b): felul ei în `src/app/fisierCvs2.ts` (`FelResursa`,
+  `caleResursa`), strângerea și punerea la loc în `src/app/proiectFisier.ts`, cazul în `scripts/cvs2-corpus.ts`, valorile pe
+  hârtie în `test/oracles-py/cvs2_fisier.py`.
   - 20.1↑c-4: curățarea rețelelor nefolosite, legată la pornire în `App.tsx` (ca la imagini și reliefuri), cu proba e2e.
   - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
     previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
