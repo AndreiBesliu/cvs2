@@ -15,9 +15,10 @@ import { limba, t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import type { Document } from '../model/document.ts';
 import { numeFoaie } from '../model/foi.ts';
-import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, tineMiniatura, titluProiect, treciPeProiect } from './proiecteBaza.ts';
-import { active, atins, numeCurat, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type FoaiePeScurt, type ProiectListat } from './proiecteLista.ts';
-import { descarca, deschideFisier, pregatesteFisier, type FisierPregatit } from './proiectFisier.ts';
+import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, tineMiniatura, titluProiect, treciPeProiect, versiunileProiectului } from './proiecteBaza.ts';
+import { active, atins, numeCurat, numeIncaput, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type FoaiePeScurt, type ProiectListat, type RandVersiune } from './proiecteLista.ts';
+import { descarca, deschideFisier, deschideVersiunea, pregatesteFisier, type FisierPregatit } from './proiectFisier.ts';
+import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -42,7 +43,9 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune }: {
+  /** Numele unei acțiuni din registru, în limba de acum (ce a scris o versiune, ADR 0370 §5); null pentru una pe care registrul n-o mai are. */
+  readonly numeActiune: (id: string) => string | null;
   /** Un `.cvs2` lăsat pe planșă: fereastra întreabă dacă îl aduce în listă. */
   readonly fisierLasat?: File | null;
   /** Proiectul deschis în fila aceasta. */
@@ -51,7 +54,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   readonly desen: { readonly doc: Document; readonly indexFoaie: number } | null;
   /** O lucrare e pornită pe mașină din fila aceasta: proiectul filei nu se schimbă (reîncărcarea ar opri-o). */
   readonly lucrare: boolean;
-  /** Ultima salvare pornită a proiectului filei: fila nu pleacă pe alt proiect înaintea ei. */
+  /** Ultima salvare pornită a proiectului filei, cu nota ei din listă: fila nu pleacă pe alt proiect înaintea ei. */
   readonly asteaptaSalvarea: () => Promise<unknown>;
   readonly onInchide: () => void;
   /** Unde era focusul înainte: acolo se întoarce la închidere. */
@@ -74,6 +77,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** Proiectul pentru care se alege fișierul de descărcat (ADR 0370 §3): arhiva lui, în ambele feluri, și bifa. */
   const [fisier, setFisier] = useState<{ readonly p: ProiectListat; readonly f: FisierPregatit; readonly fara: boolean } | null>(null);
   const intrareFisier = useRef<HTMLInputElement>(null);
+  /** Versiunile păstrate ale proiectului filei (ADR 0370 §5), cât panoul lor e deschis. */
+  const [versiuni, setVersiuni] = useState<readonly RandVersiune[] | null>(null);
   /** Fișierul lăsat pe planșă, cât se întreabă. */
   const [lasat, setLasat] = useState<File | null>(fisierLasat ?? null);
   const [ocupat, setOcupat] = useState(false);
@@ -146,7 +151,25 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => citesteLista(prefix, idProiect).then((l) => { setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); };
+  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); setVersiuni(null); };
+  /** „Versiunile”: cele păstrate ale proiectului filei, după salvarea lui și nota ei; a doua apăsare le închide. */
+  const arataVersiunile = (): void => {
+    const deschise = versiuni !== null;
+    curata();
+    if (!deschise) void asteaptaSalvarea().catch(() => undefined).then(() => versiunileProiectului(idProiect)).then(setVersiuni).catch(nereusit);
+  };
+  /** „Deschide ca proiect nou”: versiunea intră în listă alături; proiectul filei nu se atinge. */
+  const deschideVersiuneaAleasa = (rev: number): void => {
+    const din = toate?.find((p) => p.id === idProiect)?.nume ?? prefix;
+    curata();
+    deschideVersiunea(idProiect, rev, numeIncaput(din, ` ${t('proiecte.versiuni.nume', { rev })}`), prefix).then((r) => {
+      if (!r.ok) {
+        setEroare(t(`proiecte.versiuni.refuz.${r.motiv}`, { rev, detaliu: r.detaliu ?? '' }));
+        return undefined;
+      }
+      return reciteste().then(() => { setStare(t('proiecte.versiuni.adusa', { rev, nume: r.proiect.nume, din })); });
+    }).catch(nereusit);
+  };
   /** „Salvează ca fișier…”: arhiva se pregătește din ultima versiune păstrată (pentru proiectul filei, după salvarea lui). */
   const alegeFisierul = (p: ProiectListat): void => {
     curata();
@@ -223,6 +246,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
     setToate((l) => (l ? [...l] : l));
   };
   const cand = new Intl.DateTimeFormat(limba(), { dateStyle: 'medium', timeStyle: 'short' });
+  /** Versiunile vin una după alta, la secunde: clipa lor se scrie cu secundele. */
+  const candVersiune = new Intl.DateTimeFormat(limba(), { dateStyle: 'medium', timeStyle: 'medium' });
   const data = (p: ProiectListat): string => {
     const x = atins(p);
     if (x === null) return '';
@@ -288,6 +313,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           <button type="button" data-buton="redenumeste" onClick={() => { setRedenumit({ id: p.id, text: p.nume, gresit: false }); }}>{t('proiecte.redenumeste')}</button>
                           <button type="button" data-buton="duplica" onClick={() => { duplicaProiectul(p); }}>{t('proiecte.duplica')}</button>
                           <button type="button" data-buton="fisier" onClick={() => { alegeFisierul(p); }}>{t('proiecte.fisier')}</button>
+                          {aici ? <button type="button" data-buton="versiuni" aria-expanded={versiuni !== null} onClick={arataVersiunile}>{t('proiecte.versiuni')}</button> : null}
                           <button type="button" data-buton="sterge" disabled={aici} title={aici ? t('proiecte.sterge.aici') : undefined}
                             onClick={() => { stergeProiectul(p); }}>{t('proiecte.sterge')}</button>
                         </div>
@@ -316,6 +342,38 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                 <div className="proiect-butoane">
                   <button type="button" data-buton="fisier-salveaza" onClick={salveazaFisierul}>{t('proiecte.fisier.salveaza')}</button>
                   <button type="button" data-buton="fisier-renunta" onClick={() => { setFisier(null); }}>{t('proiecte.renunta')}</button>
+                </div>
+              </div>
+            ) : null}
+            {versiuni ? (
+              <div className="proiecte-fisier proiecte-versiuni" data-testid="proiecte-versiuni" role="group" aria-labelledby="proiecte-versiuni-titlu">
+                <h4 id="proiecte-versiuni-titlu">{t('proiecte.versiuni.titlu', { nume: toate?.find((p) => p.id === idProiect)?.nume ?? prefix })}</h4>
+                {versiuni.length === 0 ? <p data-versiuni-gol="">{t('proiecte.versiuni.gol')}</p> : (
+                  <>
+                    <p className="proiecte-nota" data-versiuni-nota="">{t('proiecte.versiuni.nota', { n: VERSIUNI_PASTRATE })}</p>
+                    <ul className="versiuni-lista">
+                      {versiuni.map((v) => {
+                        const actiune = v.actiune === null ? null : numeActiune(v.actiune);
+                        return (
+                          <li key={v.rev} data-versiune={v.rev} data-acum={v.curenta ? '' : undefined}>
+                            <span className="versiune-cap">
+                              <strong id={`versiune-${v.rev}`} data-versiune-rev="">{t('proiecte.versiuni.rev', { rev: v.rev })}</strong>
+                              {v.curenta ? <span className="proiect-deschis" data-versiune-acum="">{t('proiecte.versiuni.acum')}</span> : null}
+                              {v.la === null ? null : <time dateTime={new Date(v.la).toISOString()}>{candVersiune.format(v.la)}</time>}
+                              {actiune === null ? null : <span data-versiune-actiune="">{actiune}</span>}
+                            </span>
+                            {v.curenta ? null : (
+                              <button type="button" data-buton="versiune-deschide" aria-describedby={`versiune-${v.rev}`}
+                                onClick={() => { deschideVersiuneaAleasa(v.rev); }}>{t('proiecte.versiuni.deschide')}</button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+                <div className="proiect-butoane">
+                  <button type="button" data-buton="versiuni-inchide" onClick={() => { setVersiuni(null); }}>{t('proiecte.inchide')}</button>
                 </div>
               </div>
             ) : null}
