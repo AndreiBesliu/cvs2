@@ -77,4 +77,8 @@ test('o foaie care nu există, sau un rezultat fără nimic, lasă documentul ch
   const d = document();
   assert.equal(documentTransformat(d, 5, { ok: true, instante: [], piese: [] }), d);
   assert.equal(documentTransformat(d, 0, { ok: true, instante: [], piese: [] }), d);
+  // Și cu un rezultat plin: pe o foaie care nu există nu e nimic de arătat.
+  const r = transforma(d, 0, ['p'], { fel: 'scalare', sx: 2, sy: 2, ancora: { x: 20, y: 20 } });
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(documentTransformat(d, 5, r), d);
 });
