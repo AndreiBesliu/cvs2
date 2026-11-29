@@ -17873,3 +17873,33 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Otrăvurile:** 47 / 47 (șase scăpate la prima rulare, prinse cu probe noi; F03 echivalentă, scoasă cu codul ei).
 - **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3), pornirea 112,7 → 112,8 kB (+0,1: lumea duce câmpul).
 - **`main` adus** (16.B↑a, Proiectele a-1…a-3, 3.Co, 18.1↑h-10), întâi peste 16.B↑b (`dc53185b`), apoi aici.
+
+## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si porneste cele patru si poti
+incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 14:30, pe `wip/19.1-relief2`, din `main`.
+**Completed:** 29.11, 14:28.
+
+- **ADR 0325, propus:** straturile din forme (patru profiluri pe distanța exactă la contur), Zero / Zero Rest, relieful din text,
+  operațiile pe un strat, estomparea și pantele, analiza, volumul și greutatea; feliile 19.1↑a–k; șase întrebări, cu recomandarea.
+- **Schița:** <https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh> (profilurile la scară, macheta, formularul). Fără cod de produs.
+
+## 2026-11-29 — Linia reliefului: 19.1↑a, distanța exactă la contur și profilurile (Model: Claude Opus 5.5)
+
+**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:47, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
+
+- **ADR 0325 acceptat.** `src/relief/forme.ts`: regiunea par-impar, distanța exactă (arborele de candidați), cele patru profiluri,
+  tangenta proprie. Fără interfață.
+- **Proba:** `relief.forme.test.ts` (10), față de oracolul pe hârtie. **Otrăvurile:** `19.1a.py`, 15 / 15. **Măsurat:** 4000²,
+  1,8–2,5 s într-un fir.
+
+## 2026-11-29 — Linia reliefului: 19.1↑b, „Strat din formă” (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑b”. **Started:** 29.11, 15:10, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:45.
+
+- Panoul: secțiunea **Strat din formă** (relieful ales și vectorii aleși alături; profilul, înălțimea sau unghiul, raza,
+  startul, limita, scara, modul). Cererea nouă `din-forma` a workerului reliefului; distanța pe foaie (G = s · M⁻¹ · W);
+  `document.forma` cu instanța dată (`instantaEditata`), un pas de anulare.
+- **Proba:** `relief.forma.strat.test.ts` (16, cu cupola tăiată judecată de oracolul 3D), `relief.straturi.actiune.test.ts`,
+  `relief.forma.spec.ts` (harta din browser = harta din Node). **Otrăvurile:** `19.1b.py`, 18 / 18. **Mărimea:** pornirea +0,
+  totalul +4,4 kB (972,4 / 1 200).

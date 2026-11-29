@@ -1059,6 +1059,15 @@ la celula lui, și o pune ca strat nou, ascuns, „înlocuiește”, numit „T�
 ochiul, relieful arată ce rămâne după tăiere (de exemplu lemnul lăsat de bilă lângă un perete); exportat ca imagine pe 16 biți,
 tăietura poate pleca în alt program. Fără operații pe foaie, nimic nu se taie, deci nici stratul nu se face.
 
+**Strat din formă:** alege relieful și, cu Shift + clic, vectorii care îi dau regiunea (contururile închise, citite par-impar:
+un „O” are gol; cele deschise sunt sărite). Secțiunea **Strat din formă** face din ele un strat nou, vizibil, deasupra celorlalte,
+care se taie de îndată. Înălțimea în fiecare celulă vine din distanța d până la contur, pe foaie (un relief mărit o ia la scara
+lui), după **profil**: **Plan** (H peste tot), **În unghi** (d · tan α: un con pe cerc, o piramidă pe pătrat), **Rotunjit**
+(marginea racordată cu raza ρ, apoi platou la H) sau **Cupolă** (H · √(1 − (1 − d / D)²), cu D cea mai mare distanță: pe un cerc
+de rază R, cu H = R, o semisferă). Peste profil: **Înălțimea de start** (adăugată), **Scara** (înmulțește profilul) și
+**Limita** (înălțimea nu trece de ea; gol: fără). **Cum se combină** e modul stratului: „adună” îl pune peste relief, „scade”
+sapă același profil. Stratul e un pas de anulare; în afara regiunii e gol, deci nu atinge restul reliefului.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,
