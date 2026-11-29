@@ -200,7 +200,7 @@ test('migrarea v10 → v11 schimbă doar numărul; un v10 cu un buzunar sau cu p
   const b = incarca(cuPas);
   assert.ok(!b.ok && /are câmpul „pasLateral”, pe care v11 îl folosește: nu e un document v10 valid/.test(b.motiv));
   // Un document cu schema peste a aplicației (din 5.4↑, v13) e refuzat cu motivul versiunii.
-  const c = incarca({ ...(doc([{ id: 'e', forma: DREPT }], []) as Record<string, unknown>), schema: 35 });
+  const c = incarca({ ...(doc([{ id: 'e', forma: DREPT }], []) as Record<string, unknown>), schema: 36 });
   assert.ok(!c.ok && /versiune mai nouă \(schema 36, aici 35\)/.test(c.motiv));
 });
 
