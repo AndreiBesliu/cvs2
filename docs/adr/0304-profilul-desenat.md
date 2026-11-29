@@ -214,7 +214,7 @@ parametrice (editorul siluetei desenate e f-5).
   - nota bibliotecii spune „înălțimea siluetei” când silueta s-a schimbat acolo;
   - Exportă scrie profilul, cu numele „freza profilata” când se schimbă (fără schimbare, aceeași freză, la octet);
   - „Pune-o înapoi în bibliotecă” nu se oferă pentru un profil: copia ține punctele, nu felul și valorile profilului
-    parametric.
+    parametric (din 16.A↑f-6, se pune înapoi ca freză „Desenată”).
 - **Probele:**
   - `test/unit/profil.document.test.ts`, scrisă întâi:
     - invariantele punctelor, pe 11 profiluri, de la R0,5 la cele mai mari de pe Ø100;
@@ -318,6 +318,44 @@ v32: forma `profil` era deja acolo.
   editorul stă în bucata ferestrei „Frezele mele”, la cerere).
 - **Neschimbate:** nimic pe server (frezele stau în cont ca text JSON, fără judecata felului); documentul rămâne v32;
   programul, octet cu octet.
+
+## Implementarea (16.A↑f-6)
+
+Pe 29.11, pe `wip/16.A-freze-f6` (din `main` `2b8a572f`), la „continua cu recomandările” al owner-ului, spus în sesiunea liniei.
+Felia închide limita scrisă la f-3: „„Pune-o înapoi în bibliotecă” nu se oferă pentru un profil”. Cu felul „Desenată” din f-5,
+copia unui profil are acum unde să se întoarcă.
+
+- **Copia** (`copieDeReadus`, `src/ui/exportRand.ts`): pe un profil cu origine, copia ține silueta proiectului, punct cu punct
+  (`CopieRand.forma` primește și profilul). Butonul „Pune-o înapoi în bibliotecă” apare deci și pe o freză profilată ștearsă.
+- **Freza din copie** (`frezaDinCopie`, `src/model/freza.ts`): felul „Desenată”, cu punctele ținute ca în editor
+  (`puncteDesenate`: rotunjite la `PAS_PUNCT`, 0,0001 mm, un punct strâns peste r scos, h care nu scade, capătul la Ø / 2),
+  diametrul, T-ul, valorile de lucru și pașii copiei. Felul și valorile profilului parametric (raza rotunjirii, treapta
+  ogee-ului) nu se mai știu: proiectul n-a ținut decât punctele. O siluetă care nu se poate ține așa pleacă fără puncte, iar
+  judecata bibliotecii o refuză („valorile nu se potrivesc cu biblioteca”).
+- **Aceeași siluetă = silueta ținută.** Punctele unui profil parametric (`puncteProfil`) nu stau pe pasul de 0,0001 mm, deci
+  freza pusă înapoi diferă de copie cu cel mult 0,00007 mm pe punct. Ca să nu facă două freze din una, „aceeași siluetă”
+  înseamnă acum aceeași siluetă ținută, în trei locuri, cu aceeași regulă:
+  - în fereastră, `formeEgale` (nota bibliotecii, numărul T, recunoașterea), prin `siluetaTinuta`, scrisă în interfață după
+    `puncteDesenate` (interfața nu importă modelul); paza lor e pe toate profilurile catalogului și pe siluete strânse anume;
+  - în cheia ciocnirii T din fereastra exportului;
+  - în lucrare (`job.ts`, „T{n} are două freze… cu altă siluetă”): două operații pe același T cu siluete egale după
+    rotunjire sunt o singură freză, iar programul duce silueta primei operații a T-ului (diferența, sub 0,0001 mm, stă cu trei
+    ordine sub rotunjirea G-code-ului). Un punct mutat cu un pas întreg rămâne altă siluetă.
+- **Rândul își păstrează punctele** (`cuValorileNoi`): cu aceeași siluetă ținută, locul apăsat și cele cu aceeași copie iau
+  doar originea (numele, poate liber, și versiunea), nu punctele rotunjite. Exportă scrie deci aceeași siluetă, iar programul
+  rămâne același, octet cu octet. „Ia valorile noi” cu o siluetă schimbată de-adevăratelea pune punctele noi, ca până acum.
+- **Probele:**
+  - `test/unit/export.profilInapoi.test.ts`, scrisă întâi: copia, freza „Desenată” din copie (felul, punctele la jumătate de
+    pas, judecata), aceeași siluetă (cu martorul unui punct mutat cu 0,001 mm), numărul T, rândurile după, programul la octet,
+    paza interfață = model pe cele 30 de profiluri ale catalogului;
+  - `test/unit/canelura.profil.test.ts`: în lucrare, punctele mutate cu 0,00004 mm sunt aceeași freză, cu 0,0001 mm alta;
+  - `test/e2e/export.profilInapoi.spec.ts`: o rotunjire R3 Ø12 pe canelură, exportată, ștearsă, pusă înapoi: nota pleacă,
+    forma rămâne profilată, programul descărcat e același, octet cu octet, iar în „Frezele mele” e „Desenată” cu valorile
+    copiei; aleasă pe alt rând, stă pe același T cu copia, iar programul se descarcă fără schimbare de sculă.
+- **Otrăvurile:** `test/otravuri/16.A-f6.py`, 13 / 13 prinse (12 pe model, 1 e2e). F08 (h care scade după rotunjire) scăpase
+  la prima rulare, fiindcă paza n-avea o siluetă cu h care scade; o are acum.
+- **Mărimea:** pornirea neschimbată, 112,1 kB (cu ușa și cu Atelierul 117,9 / 125); totalul 967,5 → 968,0 / 1 000 (+0,5 kB). La prima măsurătoare, +1,3 kB: lucrarea trăgea în workerul CAM tot desenul profilurilor (`profilFreza.ts`) doar pentru rotunjire; nucleul (`PAS_PUNCT`, `puncteRotunjite`, `siluetaDinLinii`) stă acum în `src/model/siluetaTinuta.ts`, reexportat de `profilFreza.ts`.
+- **Neschimbate:** nimic pe server; documentul rămâne v32; programul fără profiluri puse înapoi, octet cu octet.
 
 ## Se redeschide dacă
 
