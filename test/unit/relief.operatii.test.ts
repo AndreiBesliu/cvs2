@@ -119,8 +119,10 @@ async function strat(v: ArrayLike<number>, nx: number, ny: number): Promise<{ re
   return { harta: s.text, octeti: Object.fromEntries(s.octeti), amprenta: s.amprenta };
 }
 
-test('în worker, pe relieful rotit cu 30°, oglindit și mărit de 1,5 ori: fiecare celulă după operație, pe hârtie', async () => {
-  const nx = 40, ny = 32, c = 0.5, m = mat(30, 1.5, true, 80, 15), n = nx * ny;
+// Oglinda unei rotații e o matrice simetrică: doar relieful rotit fără oglindă deosebește matricea de transpusa ei.
+for (const [numeCaz, m] of [['rotit cu 30°, oglindit și mărit de 1,5 ori', mat(30, 1.5, true, 80, 15)], ['rotit cu −40° și mărit de 1,25 ori', mat(-40, 1.25, false, 80, 15)]] as const) {
+test(`în worker, pe relieful ${numeCaz}: fiecare celulă după operație, pe hârtie`, async () => {
+  const nx = 40, ny = 32, c = 0.5, n = nx * ny;
   const sursa = new Float64Array(n);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) sursa[j * nx + i] = (i * 3 + j) % 23 === 0 ? NaN : 1 + 0.05 * i - 0.04 * j;
   const st = await strat(sursa, nx, ny);
@@ -158,6 +160,7 @@ test('în worker, pe relieful rotit cu 30°, oglindit și mărit de 1,5 ori: fie
   const r2 = await reliefInBazin({ tip: 'operatie', nx: nx + 1, ny, celula: c, strat: { mod: 'aduna', vizibil: true, harta: st.harta, octeti: { ...st.octeti } }, operatie: { fel: 'negativ' } });
   assert.ok(!r2.ok && r2.cod === 'harta', JSON.stringify(r2));
 });
+}
 
 /** Documentul cu relieful rotit, cu stratul dat, finisat cu bila Ø4. */
 function doc(dale: string): Document {

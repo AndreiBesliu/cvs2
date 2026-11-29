@@ -37,7 +37,7 @@ o('F12', R, "  return { a: p.a * m.a + p.b * m.b, b: p.a * m.c + p.b * m.d, c: p
   "  return { a: p.a * m.a + p.b * m.c, b: p.a * m.b + p.b * m.d, c: p.a * m.e + p.b * m.f + p.c };", 'unit', 'matricea transpusă')
 o('F13', R, "  const u = (g.nx * g.celula) / 2, v = (g.ny * g.celula) / 2,", "  const u = 0, v = 0,", 'unit', 'z₀ în colțul reliefului, nu la centru')
 o('F14', F, "    case 1: return [c, 0 - s];", "    case 1: return [c, s];", 'unit', 'cos în al doilea cadran, cu semnul greșit')
-o('F15', F, "  if (x <= 45) [s, c] = sinCosMic((x * PI) / 180);", "  if (x <= 90) [s, c] = sinCosMic((x * PI) / 180);", 'unit', 'seria peste 45°, fără simetrie')
+# F15 (seria pe tot cadranul, fără simetrie) e practic echivalentă: seria până la x²³ e exactă la 1e-15 și la 90°; scoasă.
 o('F16', C, "  const motiv = motivOperatie(c.operatie);\n  if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };\n", "", 'unit',
   'workerul nu judecă operația')
 o('F17', C, "  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  return dinValori(operatiePeStrat(",
