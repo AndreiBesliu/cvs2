@@ -129,6 +129,7 @@ export const en = {
   'vedere.freze': 'My bits',
   'vedere.setari': 'Settings',
   'vedere.proiecte': 'Projects',
+  'vedere.salveaza-fisier': 'Save to file',
   'proiecte.prefix': 'Project',
   'vedere.cote': 'Show dimensions',
   'tema.auto': 'as the system',

@@ -599,6 +599,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`asteaptaSalvarea`) așteaptă și nota ei.** O versiune fără notă (de dinaintea feliei) se vede doar cu numărul.
   Documentul rămâne v33; nimic pe server. Felia: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul
   +1,0 kB (986,7 / 1 200).
+  **Proiectul legat de un fișier (ADR 0370 §4, felia 15.C↑d)** gata pe 30.11, pe aceeași linie (ramura
+  `wip/15.C-proiecte-d`). În Chrome și Edge, „Salvează ca fișier…” și „Deschide un fișier…” trec prin ferestrele de
+  fișiere ale browserului (File System Access), iar proiectul rămâne **legat** de fișierul `.cvs2` ales: **Ctrl+S**
+  (acțiunea `vedere.salveaza-fisier`, „Salvează în fișier”, din orice fereastră și din paletă) îl scrie din nou acolo,
+  fără nicio fereastră, iar bara de jos spune „Salvat în „…”” până la schimbarea următoare. Proiectul stă tot în browser
+  (răspunsul 2a): fișierul e copia lui la zi. Nelegat, Ctrl+S deschide „Proiectele” cu panoul „Salvează ca fișier…”.
+  Regulile pure sunt în `src/app/legaturaFisier.ts`, baza legăturilor (`cncvs2-proiecte-fisiere`, făcută abia la prima
+  legătură) în `src/app/legaturiBaza.ts`, ferestrele browserului și scrierea în `src/app/proiectLegat.ts` (la cerere).
+  **Un fișier schimbat pe disc de la ultima noastră scriere sau citire (clipa modificării, mărimea) nu se acoperă pe
+  tăcute: fereastra întreabă („Scrie peste” / „Renunță”).** Voia de scriere a browserului se cere la Ctrl+S, înaintea
+  oricărei alte așteptări (are nevoie de gestul omului). Copia unui proiect, o versiune veche deschisă alături și un
+  document simplu (`.json`) nu se leagă; un proiect șters de tot își ia legătura (`stergeDeTot`). În Firefox și Safari,
+  fără ferestrele browserului, totul rămâne ca în 15.C↑b (descărcare, câmpul paginii). **O probă e2e care apasă
+  „Salvează” din panoul fișierului sau „Deschide un fișier…” își spune drumul: fără ferestrele browserului (le șterge
+  din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS (`cuFerestre`, în
+  `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate apăsa.** Documentul
+  rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

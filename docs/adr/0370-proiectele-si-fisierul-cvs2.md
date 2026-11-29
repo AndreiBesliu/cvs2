@@ -399,3 +399,51 @@ Pe `wip/15.C-proiecte-c`, peste 15.C↑b.
   refuzurile; notele ținute cât versiunile; proiectul șters de tot; engleza; telefonul la 390, 360 și 320 px, cu fontul
   lat). Otrăvurile: `15.C-c.py` 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis). Mărimea: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125),
   totalul +1,0 kB (986,7 / 1 200).
+
+## Implementarea (15.C↑d, 30.11.2026)
+
+Pe `wip/15.C-proiecte-d`, din `main` (`bad9e41e`). Răspunsul 2a al owner-ului: proiectul stă în browser, iar mai târziu,
+în Chrome și Edge, „legat de fișier”: Ctrl+S scrie înapoi în fișierul din care a fost deschis. Alegerile de mai jos sunt
+ale sesiunii principale, cu recomandarea aplicată; rămân la owner.
+
+- **Legătura** e între un proiect și un fișier `.cvs2` de pe disc: mânerul fișierului (`FileSystemFileHandle`, File System
+  Access), numele lui, felul în care a fost scris (cu sau fără imagini și reliefuri) și ce a lăsat ultima noastră scriere
+  sau citire: versiunea proiectului, clipa modificării și mărimea fișierului. Regulile pure sunt în
+  `src/app/legaturaFisier.ts`. Legăturile stau într-o bază a lor, `cncvs2-proiecte-fisiere` (`src/app/legaturiBaza.ts`),
+  făcută abia la prima legătură: un magazin nou în baza listei ar fi cerut versiunea 2 a ei, pe care o filă rămasă pe
+  aplicația veche ar fi blocat-o.
+- **Cum se leagă.** Unde browserul are ferestrele lui de fișiere (Chrome, Edge), „Salvează ca fișier…” deschide fereastra
+  de salvare (omul alege unde), scrie arhiva acolo și leagă proiectul de fișierul ales; „Deschide un fișier…” deschide
+  fereastra de deschidere, iar proiectul adus dintr-o arhivă `.cvs2` rămâne legat de ea. Un document simplu (`.json`,
+  `.json.gz`) se aduce, dar nu se leagă: Ctrl+S i-ar schimba felul. Unde ferestrele lipsesc (Firefox, Safari), totul rămâne
+  ca în 15.C↑b: fișierul se descarcă și se alege din câmpul paginii, fără legătură.
+- **Ctrl+S** e acțiunea `vedere.salveaza-fisier` („Salvează în fișier”; și în paletă; merge din orice fereastră). Pe
+  proiectul filei, legat: cere întâi voia de scriere a browserului (cât gestul omului e proaspăt), așteaptă salvarea
+  proiectului, face arhiva din ultima versiune și o scrie în fișier, cu bifa de la ultima scriere; bara de jos spune
+  „Salvat în „…”” până la schimbarea următoare a documentului. Nelegat (sau fără nimic desenat): se deschide „Proiectele”,
+  cu panoul „Salvează ca fișier…” al proiectului filei.
+- **Fișierul schimbat pe disc nu se acoperă pe tăcute.** Înaintea scrierii, clipa modificării și mărimea fișierului se
+  compară cu cele lăsate de ultima noastră scriere sau citire. Dacă diferă (alt program, alt calculator prin Drive),
+  Ctrl+S nu scrie: fereastra întreabă, cu „Scrie peste” și „Renunță” (focusul pe „Renunță”). Un fișier care nu mai e pe
+  disc se scrie din nou, fără întrebare: n-are ce acoperi.
+- **Voia de scriere.** Browserul o ține pe sesiune; după o reîncărcare o cere din nou, la primul Ctrl+S. Refuzată, nimic
+  nu se scrie, iar bara de jos spune ce e de făcut.
+- **Fereastra.** Cartonașul unui proiect legat spune fișierul și dacă e la zi sau proiectul are schimbări mai noi (pentru
+  proiectul filei, față de documentul de acum; pentru celelalte, față de ultima versiune păstrată), cu **Dezleagă**
+  (fișierul rămâne pe disc). Panoul unui proiect legat are **Salvează în „…”** (cu bifa de acum, care devine cea a
+  legăturii) și **Salvează ca alt fișier…** (legătura trece la fișierul nou). Omul care închide fereastra browserului
+  fără să aleagă nu vede nicio eroare.
+- **Ce nu e legat:** copia unui proiect („Duplică”) și o versiune veche deschisă alături (ar scrie peste fișierul
+  celuilalt). Un proiect mutat în „Proiecte șterse” își ține legătura; șters de tot, o pierde (`stergeDeTot`); fișierul
+  rămâne pe disc.
+- **Ce n-a intrat** (o felie următoare, la cuvântul owner-ului): același fișier deschis a doua oară (azi vine ca proiect
+  nou, legat și el: ultimul care scrie câștigă, dar celălalt e întrebat, fiindcă fișierul s-a schimbat pe disc); legarea
+  unui `.cvs2` lăsat pe planșă; semnul „are schimbări nesalvate în fișier” în titlul filei; salvarea singură în fișier, la
+  fiecare schimbare.
+- **Cifrele:** unitare 5 (`proiecte.legatura.test.ts`), în browser 19 (`proiecte.legat.spec.ts`, cu fișiere adevărate din
+  sistemul de fișiere privat al originii, OPFS, în locul ferestrelor native: salvarea și Ctrl+S; reîncărcarea; fișierul
+  deschis și legat; proiectul nelegat; fișierul schimbat pe disc; fișierul șters; voia refuzată; „Dezleagă”; panoul
+  proiectului legat; fereastra închisă fără alegere; documentul simplu; proiectul șters de tot; browserul fără ferestre;
+  fereastra Mașina; paleta; engleza; telefonul la 390, 360 și 320 px, cu fontul lat). `proiecte.fisier.spec.ts` (15.C↑b)
+  ia acum drumul fără ferestre, și în Edge.
+

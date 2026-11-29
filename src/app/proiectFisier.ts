@@ -21,6 +21,8 @@ export interface FisierPregatit {
   /** Câte resurse are proiectul în browser și câte numește documentul, dar lipsesc de aici. */
   readonly resurse: number;
   readonly lipsa: number;
+  /** Versiunea proiectului din care e făcut fișierul. */
+  readonly rev: number;
 }
 
 async function sha256(o: Uint8Array): Promise<string> {
@@ -72,7 +74,7 @@ export async function pregatesteFisier(id: string, prefix: string, acum: Date = 
   };
   const cu = scrieCvs2({ ...baza, faraResurse: false }), fara = scrieCvs2({ ...baza, faraResurse: true });
   if (!cu.ok || !fara.ok) throw new Error('arhiva proiectului nu s-a putut scrie');
-  return { nume: numeFisier(baza.nume), cu: cu.octeti, fara: fara.octeti, resurse: resurse.length, lipsa };
+  return { nume: numeFisier(baza.nume), cu: cu.octeti, fara: fara.octeti, resurse: resurse.length, lipsa, rev: v.rev };
 }
 
 /** Descarcă octeții ca fișier, cu numele dat. */
@@ -129,11 +131,15 @@ async function deschideDocumentul(octeti: Uint8Array, gzip: boolean, fisier: str
   const d = await documentDinText(text);
   if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };
   const proiect = await proiectDinDocument(text, d.doc, numeDinFisier(fisier), prefix, acum);
-  return { ok: true, proiect, faraResurse: false, lipsa: 0 };
+  return { ok: true, proiect, faraResurse: false, lipsa: 0, fel: gzip ? 'gzip' : 'text', rev: d.doc.rev };
 }
 
 export type FisierDeschis =
-  | { readonly ok: true; readonly proiect: ProiectListat; readonly faraResurse: boolean; readonly lipsa: number }
+  | {
+    readonly ok: true; readonly proiect: ProiectListat; readonly faraResurse: boolean; readonly lipsa: number;
+    /** Felul fișierului (doar arhiva se leagă de proiect, felia 15.C↑d) și versiunea documentului din el. */
+    readonly fel: 'cvs2' | 'gzip' | 'text'; readonly rev: number;
+  }
   | { readonly ok: false; readonly motiv: MotivCvs2 | 'document'; readonly detaliu?: string };
 
 /**
@@ -162,7 +168,7 @@ export async function deschideFisier(octeti: Uint8Array, fisier: string, prefix:
     }
   }
   const proiect = await proiectDinDocument(f.document, d.doc, f.manifest.nume, prefix, acum);
-  return { ok: true, proiect, faraResurse: f.manifest.faraResurse, lipsa: f.lipsa.length };
+  return { ok: true, proiect, faraResurse: f.manifest.faraResurse, lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev };
 }
 
 export type VersiuneDeschisa =

@@ -18,6 +18,8 @@ export const TASTE: ReadonlyArray<readonly [tasta: string, actiune: string]> = [
   ['Ctrl+,', 'vedere.setari'],
   // Proiectele (ADR 0370 §6): „deschide”, ca în alte programe; altfel browserul ar cere un fișier de pe disc.
   ['Ctrl+O', 'vedere.proiecte'],
+  // Proiectul legat de un fișier (ADR 0370 §4): „salvează”, ca în alte programe; altfel browserul ar salva pagina.
+  ['Ctrl+S', 'vedere.salveaza-fisier'],
   ['Home', 'vedere.potriveste'],
   ['T', 'vedere.traseu'],
   // Foaia activă (ADR 0210 §1): fără Ctrl, fiindcă Ctrl + PgUp / PgDn schimbă filele browserului.

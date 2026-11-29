@@ -2796,7 +2796,7 @@ sheet left as you rotated it. `Esc`, the 3D button or a drawing tool go back to 
 
 ## Projects
 %% capitol: proiecte
-%% acopera: vedere.proiecte
+%% acopera: vedere.proiecte, vedere.salveaza-fisier
 
 The browser keeps **several projects**, each with its drawing and its versions. The **Projects** window (`Ctrl+O`; also
 from the account menu, “Projects…”, and from **Search commands**) shows them all; the one open in this tab is marked
@@ -2829,6 +2829,23 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
   opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
   and reliefs.
+- **The project linked to a file** (in Chrome and Edge). “Save as a file…” opens the browser's save dialog: you choose
+  where the file lives, and the project stays **linked** to it. The same for a `.cvs2` brought in with “Open a file…”.
+  From then on, **`Ctrl+S`** (“Save to file”, also from **Search commands**) writes the project to its file again,
+  with no dialog; the bottom bar says “Saved to …”. The project still lives in the browser and saves itself: the file
+  is its up-to-date copy on disk.
+  - The card names the file and says whether it is **up to date** or the project **has changes newer than the file**.
+    **Unlink** breaks the link; the file stays on disk, as it was.
+  - On a linked project, the panel has **Save to “…”** (its file, with the checkbox as it is now) and **Save as another
+    file…** (the link moves to the new file; the old one stays).
+  - After a reload, the browser may ask again for permission to write to the file: choose “Allow”. Without it, nothing
+    is written, and the bottom bar says so.
+  - If the file **has changed on disk** since the last save made from here (another program, another computer),
+    `Ctrl+S` does not overwrite it: it asks. **Write over it** replaces it; to see first what is in it, bring it in with
+    “Open a file…”. A file deleted from disk is written again.
+  - On a project that is not linked, `Ctrl+S` opens the “Save as a file…” panel. The copy of a project (“Duplicate”),
+    an old version opened alongside and a plain document (`.json`) are not linked. Firefox and Safari have no link: the
+    file is downloaded, as before.
 - **Versions**, on the project open in this tab, shows its kept versions (the browser keeps the last 20), the newest
   on top, marked **the current one**: the version number, when it was written and which action wrote it (Add
   rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
@@ -3037,6 +3054,7 @@ it, and the app’s interface stays the same.
 | `Ctrl+K` | Search commands |
 | `Ctrl+,` | Settings |
 | `Ctrl+O` | Projects |
+| `Ctrl+S` | Save to file (the project linked to a file; otherwise, the “Save as a file…” panel) |
 | `Home` | Show the whole sheet |
 | `PageUp`, `PageDown` | Previous sheet, Next sheet (the active sheet, along the list of sheets) |
 | `T` | Show toolpath |

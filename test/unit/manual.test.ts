@@ -156,8 +156,9 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // (ADR 0132 §11, felia 14.C↑d), încă una: `editare.admin`. Cotele (ADR 0330, felia 10.4↑a-2), încă două: unealta Cote și
   // acțiunea `foaie.cote`. Fereastra Setări (ADR 0330 §6, felia 10.4↑a-3), încă una: `vedere.setari`. „Arată cotele” (ADR
   // 0330 §5, felia 10.4↑a-4), încă una: `vedere.cote`. „Fă desen din cotă” (ADR 0330 §8, felia 10.4↑d-2), încă una:
-  // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`.
-  assert.equal(USI.length, 121);
+  // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`. „Salvează
+  // în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`.
+  assert.equal(USI.length, 122);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
