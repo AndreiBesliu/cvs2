@@ -1,0 +1,156 @@
+# ADR 0370: Proiectele: mai multe proiecte în browser, fișierul `.cvs2`, lista versiunilor
+
+**Starea:** propus pe 29.11.2026, de sesiunea principală, pe ramura `wip/15.C-proiecte` (felia 15.C↑, adusă din etapa
+15). Linia a fost hotărâtă de owner pe 13.11 („Da la toate”, ADR 0250, „Completarea din 13.11”: „Mai multe proiecte,
+fișierul `.cvs2`, lista versiunilor […] sunt o linie a depozitului”) și pornită pe 29.11 („ok, ridica plafonul la 1200 kB
+si porneste cele patru si poti incepe 4.Proiectele”). Schița e tabla „Proiectele” a canvas-ului aranjamentelor.
+**Întrebările pentru owner sunt la capăt; codul vine după răspunsuri.**
+
+## Problema
+
+Browserul ține azi un singur proiect (`src/app/proiectLocal.ts`, felia 1.7): baza IndexedDB `cncvs2-proiecte`, magazinul
+`versiuni`, cheia `[proiect, rev]`, unde `proiect` e o constantă, cu ultimele 20 de versiuni. Omul nu poate:
+
+- ține două lucrări deodată: una nouă o acoperă pe cea veche (rămân doar versiunile ei, fără nicio listă);
+- duce un proiect pe alt calculator, nici păstra o copie în afara browserului. Singurul fișier al proiectului e cel
+  atașat unei raportări (15.B↑b);
+- vedea versiunile păstrate și deschide una veche.
+
+De la schiță încoace, documentul nu mai e tot proiectul: imaginile de pe foaie (ADR 0272) și dalele reliefului (ADR
+0310) stau în browser, în bazele lor, iar documentul ține doar amprenta lor. Un fișier care ar purta doar documentul ar
+pierde, pe alt calculator, imaginile și reliefurile.
+
+## Decizia propusă
+
+### 1. Proiectul și lista
+
+- Un proiect are un **id** (`p` și 12 cifre hexa, la întâmplare), un **nume** dat de om, data creării și a ultimei
+  schimbări. **Proiectul de azi rămâne exact unde e:** id-ul lui e `proiect`, constanta de până acum, deci cheile lui nu
+  se mută.
+- **Versiunile** rămân în `cncvs2-proiecte` / `versiuni`, cu cheia `[id, rev]` și valoarea text (JSON-ul canonic), câte
+  20 pe proiect. **Baza nu-și schimbă versiunea**: o filă rămasă pe aplicația veche n-o poate bloca.
+- **Lista** stă într-o bază nouă, `cncvs2-proiecte-lista` (magazinul `proiecte`: id, nume, creat, schimbat, foaia pe
+  scurt, miniatura; magazinul `versiuni`: când a fost scrisă fiecare versiune și de ce acțiune). E doar un catalog: dacă
+  lipsește sau e stricată, se reface din cheile versiunilor, cu numele „Proiect N”. Nimic din ea nu e cerut la pornire.
+- **Miniatura** e un SVG mic al foii active, făcut la salvare, cel mult o dată la câteva secunde, în afara pornirii.
+
+### 2. Proiectul deschis într-o filă
+
+- O filă are deschis un proiect. La pornire, id-ul vine, în ordine, din adresa `#proiect=<id>`, din `sessionStorage`
+  (fila își ține proiectul la reîncărcare), din `localStorage` (`cncvs2.proiect`: ultimul deschis în browser), altfel
+  `proiect`. În pornire intră doar citirea aceasta.
+- **Un singur scriitor pe proiect**, nu pe browser: blocarea Web Locks poartă id-ul (`cncvs2-proiect-scriitor` pentru
+  `proiect`, ca azi; `cncvs2-proiect-scriitor:<id>` pentru celelalte). Două file pot lucra la două proiecte; a doua filă
+  a aceluiași proiect doar citește, ca azi.
+- **Schimbarea proiectului reîncarcă fila** pe proiectul ales (totul e salvat la fiecare schimbare; stiva de anulare,
+  workerele și memoriile pornesc curate). Cu o lucrare pornită pe mașină din fila aceasta, schimbarea se refuză, cu
+  motivul, și rămâne „Deschide în filă nouă”.
+
+### 3. Fișierul `.cvs2`
+
+Fișierul e o **arhivă ZIP** (scriitorul `src/io/scrieZip.ts`, cititorul `src/extensii/zip.ts`), cu:
+
+- `cvs2.json`, manifestul: formatul (`cncvs2-proiect`), versiunea lui (1), versiunea aplicației, schema documentului,
+  numele proiectului, data, lista resurselor (calea, felul, amprenta, mărimea);
+- `document.json`: JSON-ul canonic, aceiași octeți pe care îi ține browserul;
+- `resurse/…`: octeții pe care documentul îi ține doar ca amprentă (imaginile de pe foaie, dalele reliefului), fiecare
+  sub amprenta lui SHA-256;
+- `miniatura.svg`.
+
+**Deschiderea** trece documentul prin aceeași ușă ca proiectul salvat (ușa curentă, apoi migrările), verifică amprenta
+fiecărei resurse și le pune în bazele lor, apoi adaugă proiectul în listă. Refuzurile au motiv: nu e o arhivă, lipsește
+manifestul, formatul e mai nou, documentul e refuzat de ușă (cu motivul ei), o resursă are altă amprentă, fișierul e
+prea mare. O resursă care lipsește din fișier nu oprește deschiderea: proiectul are stările de azi („lipsă din browser”).
+
+**Se deschide și documentul simplu:** un fișier care e doar JSON-ul canonic (sau `.json.gz`, cum îl atașează
+raportarea), ca echipa să poată deschide proiectul unui client din fila Tichete.
+
+**Fonturile omului și „Frezele mele” nu intră în fișier:** contururile literelor și copia frezei stau deja în document.
+Pe alt calculator, textul se vede și se taie la fel; se editează doar cu fontul instalat și acolo (ca azi).
+
+### 4. Salvarea
+
+Browserul rămâne locul proiectului: fiecare schimbare se salvează singură, ca azi. **„Salvează ca fișier…” descarcă o
+copie** (`<nume>.cvs2`). **„Deschide un fișier…” aduce fișierul ca proiect nou în listă**, fără să acopere nimic (un
+nume deja folosit primește „(2)”). Un `.cvs2` lăsat pe planșă se deschide la fel, după o întrebare.
+
+### 5. Versiunile
+
+Fila „Versiunile proiectului deschis”: revizia, când, ce acțiune a scris-o (din registrul de acțiuni, în limba de
+acum), „cea de acum” și **„Deschide ca proiect nou”**. O versiune veche nu se pune niciodată peste proiect: se deschide
+alături. Versiunile scrise înaintea acestei felii n-au dată și acțiune: se văd doar cu revizia.
+
+### 6. Fereastra „Proiectele”
+
+`src/app/Proiectele.tsx`, adusă la cerere, cu mesajele ei ca date (`mesaje/proiecte.json`). Se deschide din meniul
+contului (rândul „Proiectele…”), din paletă (`vedere.proiecte`) și cu Ctrl+O; în Clasic, din Fișier › Deschide, când
+vine Clasicul. Ca în schiță: cartonașele proiectelor (miniatura, numele, foaia, când, „deschis”), cu Deschide, „În filă
+nouă”, Redenumește, Duplică, „Salvează ca fișier…”, Șterge…; alături, „Proiect nou” și „Din afara browserului”. Numele
+proiectului deschis stă și în titlul filei browserului.
+
+### 7. Resursele și curățarea
+
+Curățarea de la pornire a imaginilor și a dalelor (`curataLaPornire`) citește azi doar versiunile proiectului `proiect`.
+**Cu mai multe proiecte, trebuie să le citească pe toate**, altfel ar șterge imaginile și reliefurile celorlalte. De
+aceea prima felie (a-1) schimbă întâi curățarea și depozitul, fără nicio interfață, și intră în `main` înaintea feliei
+care lasă omul să facă al doilea proiect: o întoarcere cu o versiune a aplicației rămâne sigură.
+
+### 8. Ștergerea
+
+Ștergerea cere confirmarea, cu numele proiectului. Un proiect deschis în altă filă nu se șterge („e deschis în altă
+filă”). Restul, la întrebarea 3.
+
+## Feliile
+
+| Felia | Ce aduce | Proba |
+|---|---|---|
+| 15.C↑a-1 | Depozitul pe proiecte: id-ul în chei, proiectul filei, blocarea și canalul pe proiect, curățarea care citește toate proiectele. Fără interfață. | unitare pe depozit (două proiecte, două file); proiectul de azi se deschide neschimbat, octet cu octet |
+| 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește, duplică, șterge; miniatura; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
+| 15.C↑b | Fișierul `.cvs2`: „Salvează ca fișier…”, „Deschide un fișier…”, lăsat pe planșă, cu resursele; documentul simplu și `.json.gz`. | oracol independent (Python: `zipfile`, `hashlib`) pe fișierul scris; dus-întors pe aceiași octeți ai documentului; un proiect cu imagine și relief, deschis într-un browser gol |
+| 15.C↑c | Versiunile: lista, data, acțiunea, „Deschide ca proiect nou”. | e2e: o versiune veche deschisă alături, proiectul de acum neatins |
+| 15.C↑d | La cuvântul owner-ului: proiectul legat de un fișier (întrebarea 2). | — |
+| 15.C↑e… | La cuvântul owner-ului, cu ADR 0371: proiectele în cont, fluxul telefonului (întrebarea 4). | — |
+
+**Mărimea, estimată:** pornirea +0,2…0,4 kB (doar id-ul proiectului filei); totalul +10…14 kB (fereastra, fișierul,
+miniatura; mesajele sunt date). Documentul rămâne v32: nimic din proiect nu intră în schemă. Nimic pe server până la
+15.C↑e.
+
+## Ce am respins
+
+- **Fișierul ca JSON simplu** (cum spunea schița din 13.11): mic și ușor de citit, dar fără imagini și reliefuri pe alt
+  calculator. Rămâne citit la deschidere, nu și scris.
+- **Baza `cncvs2-proiecte` la versiunea 2**, cu lista în ea: o filă deschisă pe aplicația veche ar bloca deschiderea
+  bazei, iar fila nouă ar lucra doar în memorie.
+- **Schimbarea proiectului fără reîncărcare:** stiva de anulare, workerele, memoriile de calcul și fereastra Mașina ar
+  trebui toate golite corect; o reîncărcare o face sigur și durează sub o secundă.
+- **O versiune veche pusă peste proiect („restaurare”):** ar acoperi lucrul de după ea. „Deschide ca proiect nou” nu
+  acoperă nimic.
+- **Fonturile și frezele în fișier:** documentul are deja ce îi trebuie ca să se vadă și să se taie la fel.
+
+## Se redeschide dacă
+
+- fișierele ies prea mari pentru a fi trimise (reliefuri de 4000²): atunci compresia sau salvarea fără resurse, la
+  alegere;
+- owner-ul vrea fișierul ca loc al proiectului, nu browserul (întrebarea 2, varianta c);
+- două file ale aceluiași proiect trebuie să poată scrie pe rând („Scrie aici”, ADR 0250): o felie a depozitului.
+
+## Întrebările pentru owner
+
+1. **Ce conține fișierul `.cvs2`?**
+   a) (recomandat) arhiva cu documentul și resursele lui (imaginile de pe foaie, reliefurile): se deschide întreg pe
+   alt calculator; poate fi mare la reliefuri mari, iar fereastra spune mărimea înaintea salvării;
+   b) doar documentul: mic, dar fără imagini și reliefuri pe alt calculator;
+   c) arhiva, cu bifa „fără imagini și reliefuri” la salvare.
+2. **Unde „trăiește” proiectul?**
+   a) (recomandat) în browser, ca azi; fișierul e o copie pe care o salvezi când vrei; mai târziu, în Chrome și Edge,
+   „legat de fișier”: Ctrl+S scrie înapoi în fișierul din care l-ai deschis (15.C↑d);
+   b) doar a: fără legarea de fișier, nici mai târziu;
+   c) în fișier: aplicația îți cere de la început unde îl salvează (merge doar în Chrome și Edge).
+3. **Ce face „Șterge”?**
+   a) (recomandat) îl mută în „Proiecte șterse”, de unde se poate readuce 30 de zile, apoi pleacă singur;
+   b) îl șterge de tot, după confirmarea cu numele lui.
+4. **Proiectele în cont** (lista din cont, pe orice calculator; apoi telefonul: „proiectele mele → Trimite la mașină”):
+   a) (recomandat) imediat după feliile de mai sus, tot pe linia aceasta, cu ADR-ul și întrebările lor (cât spațiu, ce
+   plan le are);
+   b) mai târziu, odată cu facturarea;
+   c) înaintea fișierului `.cvs2`.

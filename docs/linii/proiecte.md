@@ -41,4 +41,19 @@ principală, pe ramura ei, între uniri.
 
 ## Starea
 
-- 29.11: nota și ramura. În lucru: cercetarea și ADR 0370.
+- 29.11: nota și ramura; **ADR 0370 propus**, cu patru întrebări la owner (ce conține fișierul, unde „trăiește”
+  proiectul, ce face „Șterge”, când vin proiectele în cont). Schița: tabla „Proiectele” de pe canvas-ul aranjamentelor
+  (două file: „Proiectele mele”, „Versiunile proiectului deschis”). Codul, după răspunsuri, cu 15.C↑a-1 întâi.
+
+## Capcanele găsite la cercetare
+
+- **Curățarea resurselor citește doar proiectul `proiect`** (`texteVersiuni`, `INTERVAL()` în `proiectLocal.ts`;
+  chemată de `curataLaPornire` din `imaginiFoaie.ts` și `reliefStocare.ts`): cu al doilea proiect, ar șterge imaginile
+  și dalele lui după o zi. Se repară în a-1, înaintea oricărei interfețe.
+- **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.
+- **Baza nu-și schimbă versiunea:** `deschideBaza` face din `onblocked` o eroare, deci o filă veche deschisă ar trimite
+  fila nouă „în memorie”. Lista stă în altă bază.
+- **Schița spune „fișierul e documentul canonic”**: de atunci, imaginile (ADR 0272) și relieful (ADR 0310) țin octeții
+  în afara documentului. De aici întrebarea 1.
+- **Un rând nou în meniul contului** e numărat în `cont.spec.ts`, `tutorial.spec.ts` și `tichete.emulator.spec.ts`; o
+  fereastră nouă își ia Escape-ul din `useEscapeFereastra`; un prefix nou de acțiuni cere grupul lui în paletă.
