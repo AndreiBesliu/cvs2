@@ -61,7 +61,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (`git diff --stat HEAD <sha>` e gol): porțile unirii repetă atunci porțile liniei, pe același cod.
 - **Completul ține 44–60 de minute, după runner** (pasul rapid 23–35, e2e 16–21): cel al unirii lui 3.Tq s-a încheiat
   verde la 59 min 54 s din 60. Limita job-ului e 90 de minute din 23.11.
-- **O sesiune nouă nu se pornește din container:** `create_session` e refuzat de clasificatorul de permisiuni. Ramura
+- **O sesiune nouă se poate porni din container din 29.11** (`create_session`, cu `source_revision` și `outcome_branch` pe
+  ramura liniei și cu brief-ul ca `prompt`: linia 3D din modele a pornit așa, la cuvântul owner-ului); pe 23.11 fusese
+  refuzată de clasificatorul de permisiuni. Dacă e refuzată iar, rămâne drumul vechi. Ramura
   liniei o face sesiunea principală (`git push origin refs/remotes/origin/main:refs/heads/wip/<felia>-<nume>`), brief-ul
   îl primește owner-ul ca fișier și îl lipește într-o sesiune cloud nouă, pe ramura aceea.
 - **`ci-si-publica.sh`, două reparații din 23.11:** publicarea se pornește cu `--ref main`; cele 10 minute în care o
@@ -153,7 +155,26 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, la prânz (după a optzeci și una unire din cloud)
+## Starea pe 29.11.2026, după-amiaza (după a optzeci și una unire din cloud)
+
+- **29.11, ~13:50: „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”** (owner-ul, în
+  sesiunea principală):
+  - **plafonul total 1 200 kB** (ADR 0147; `scripts/build-determinist.ts`); pornirea rămâne 125 kB (mai sunt 7,1 kB);
+  - **Relieful 2** (etapa 19), spus liniei reliefului (ADR 0325–0329; rezervă 0380–0389);
+  - **canelurile, teșirea și Raised Round** (etapa 16), spuse liniei frezelor, după f-6 (ADR 0306–0309; rezervă
+    0390–0399);
+  - **3D din modele** (etapa 20), linie nouă: nota `docs/linii/modele3d.md`, ramura `wip/20.1-modele3d`, ADR 0350–0369;
+    sesiunea ei, pornită din sesiunea principală la 14:03 (`session_01QcxiUZnNNqwQ78w4nF8LUb`), cu brief-ul ca prim mesaj;
+  - **Proiectele** (15.C↑), linie nouă, lucrată de sesiunea principală: nota `docs/linii/proiecte.md`, ramura
+    `wip/15.C-proiecte`, ADR 0370–0379. **ADR 0370 propus** (`a7ac13d8`, pe ramură), cu patru întrebări la owner.
+  - Plafonul și notele, în `main` din 14:02 (`6c620127`; rapidul 46259589786 pe `c83e3ad3`, verde).
+  - **Schema:** documentul e v32; v33 îl ia prima linie care îl cere (relieful, frezele sau modelele). Următoarea linie
+    nouă ia ADR-urile de la 0400.
+- **29.11, 13:41: linia reliefului a scris ADR 0324 (propus, mișcările compacte)**, la „scrie ADR-ul pentru întrebarea
+  6, mișcările compacte” al owner-ului din sesiunea ei (verificat în transcriere); `a5543e0a`, doar documente, de unit la
+  rapidul verde. Găsit de ea: postul refuză peste 2 M de linii (`PLAFON_LINII`), sub plafonul de 20 M de puncte al
+  finisării, deci un relief foarte mare se calculează, apoi exportul cade; refuzul devreme e prima felie recomandată,
+  la cuvântul owner-ului.
 
 - **29.11, 13:28: linia frezelor a pornit 16.A↑f-6** („Pune-o înapoi în bibliotecă” pentru o freză profilată, pusă înapoi
   ca freză „Desenată”), la „continua cu recomandările” al owner-ului, spus în sesiunea liniei (verificat în transcrierea
