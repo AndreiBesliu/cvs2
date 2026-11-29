@@ -92,7 +92,8 @@ in the palette in Islands too.
 - **Pan**: drag with the middle button, or hold Space and drag.
 - **Show the whole sheet** (`Home`): fits the sheet in the space between the panels.
 
-The **rulers**, in mm, sit on the sheet's edges: the top one above it, the left one to its left, as long as the sheet. When
+The **rulers**, in mm, sit on the sheet's edges: the top one above it, the left one to its left, as long as the sheet. Each
+also writes its end: the sheet's width, respectively its height, even when they do not fall on a round tick. When
 you pan and zoom they move with the sheet, under the bars and panels too. If shapes go past the sheet, a **dimension line** continues the ruler and shows by how many mm, on each side.
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a

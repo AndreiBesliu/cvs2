@@ -90,7 +90,8 @@ paletă și în Insule.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
 - **Arată toată foaia** (`Home`): încadrează foaia în spațiul dintre panouri.
 
-**Riglele**, în mm, stau pe marginea foii: cea de sus deasupra ei, cea din stânga la stânga ei, lungi cât foaia. La
+**Riglele**, în mm, stau pe marginea foii: cea de sus deasupra ei, cea din stânga la stânga ei, lungi cât foaia. Fiecare își
+scrie și capătul: lățimea, respectiv înălțimea foii, chiar dacă nu cad pe o gradație rotundă. La
 deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dacă formele ies din foaie, o **linie de cotă** continuă rigla și arată cu câți mm ies, pe fiecare parte.
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
