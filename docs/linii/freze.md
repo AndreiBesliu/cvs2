@@ -350,6 +350,10 @@ rand”), au intrat în `main` f-5 și g:
   `src/app/hartieExport.ts`.
 - **Numele cazurilor pe hârtie ale oracolului documentului au prefixe deja folosite** (RF, RG în versiuni vechi): o versiune nouă
   își alege un prefix liber (v34: RK), altfel numărătoarea și căutarea după nume prind cazuri vechi.
+- **Eticheta de sub un desen al ferestrei exportului încape în 260 de unități doar până pe la 45 de caractere** (cea aldină,
+  mai puțin): mai lungă, iese din fișă pe telefon, în engleză, cu fontul de pe Linux. Doar `export.privire.spec.ts` din
+  complet o prinde (16.B↑c a scăpat așa: „No crossings: the paths are cut over each other”). Un desen nou se probează și pe
+  telefon, în engleză, înaintea raportului.
 
 Legat: [sesiunea principală](principala.md), [lecțiile comune](lectii.md), [„Toate opțiunile”](lectii.md#feedback-toate-optiunile),
 [„UI convențional”](lectii.md#feedback-ui-conventional).
