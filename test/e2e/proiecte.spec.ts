@@ -324,6 +324,12 @@ test('foaia activă se ține pe fiecare proiect: întors pe primul, e tot pe foa
   await expect(foaie('f2')).toHaveAttribute('data-activa', 'da');
   await foaie('f1').locator('.foaie-nume').click();
   await expect(foaie('f1')).toHaveAttribute('data-activa', 'da');
+  // La reîncărcare, proiectul nou e pe foaia lui (prima), nu pe a doua, ținută de celălalt proiect.
+  await expect.poll(async () => (await chei(page)).some(([id]) => id !== 'proiect')).toBe(true);
+  await page.reload();
+  await pornita(page);
+  await expect(foaie('f1')).toHaveAttribute('data-activa', 'da');
+  await expect(foaie('f2')).toHaveAttribute('data-activa', 'nu');
   // Înapoi pe primul: foaia lui activă e tot a doua, nu cea aleasă în celălalt proiect.
   await deschideFereastra(page);
   await carton(page, 'Proiect 1').locator('[data-buton="deschide"]').click();
