@@ -50,6 +50,9 @@ async function peFoaie(page: Page): Promise<(u: number, v: number) => { readonly
 const rgb = (c: readonly number[], l = 1): number[] => c.map((x) => Math.round(255 * x * l));
 
 test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; vederea rămâne după reîncărcare', async ({ page }) => {
+  // Multe hărți calculate în worker, o reîncărcare și finisarea: singură ~8–25 s, pe un runner încărcat mai mult decât limita
+  // de 30 s a testului (așteptările ei au deja 30 s).
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page, 160);
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
@@ -133,6 +136,9 @@ async function culoare3d(page: Page, x: number, y: number, z: number): Promise<n
 const aproape = (a: readonly number[], b: readonly number[]): boolean => a.every((x, k) => Math.abs(x - b[k]!) <= 4);
 
 test('în vederea 3D, modelul ia aceeași hartă: înălțimile între fund și vârf, pantele cu pragul reliefului', async ({ page }) => {
+  // Vederea 3D (bucata ei, modelul din dale): așteptarea ei are deja 30 s, deci limita de 30 s a testului ar tăia-o pe un runner
+  // încărcat.
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page, 160);
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
