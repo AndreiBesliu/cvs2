@@ -489,6 +489,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   editor scrie turația (din Vc) și avansul (din fz și tăișuri), fără să le țină. **Fără schemă nouă** (copia ține deja
   valorile, `regim`, v27); documentul rămâne v32; nimic pe server; JSON-ul poartă seturile, CSV-ul doar implicitul. Feliile:
   pornirea +0, totalul +2,7 kB (967,5 / 1 000 cu relieful).
+  **„Pune-o înapoi în bibliotecă” pentru o freză profilată (ADR 0304 §5, felia 16.A↑f-6)** gata pe 29.11, unită în `main`
+  pe 29.11 (`980612cc`), la „continua cu recomandările” al owner-ului: pe nota unei freze profilate șterse din
+  bibliotecă (rotunjire, ogee, panou ridicat), butonul o pune la loc ca freză „Desenată” (felul din f-5), cu silueta din
+  copia de pe rând. Identitatea frezei pe T compară silueta ținută, rotunjită la 0,0001 mm, ca în „Frezele mele”
+  (`src/model/siluetaTinuta.ts`, un modul mic: din `profilFreza`, workerul CAM trăgea 1,3 kB), în fereastră și în
+  lucrare, deci o freză pusă la loc și luată din nou e aceeași freză. Programul, octet cu octet; documentul rămâne v32;
+  nimic pe server. Felia: pornirea +0, totalul +0,5 kB (968,0 / 1 200).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2198,6 +2205,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza (a optzeci și doua unire din cloud): **„Pune-o înapoi în bibliotecă” pentru o freză profilată
+  (16.A↑f-6), unită în `main`** (sesiunea principală, ramura `unire-2911e`, din `309bb1aa`). Linia frezelor, ramura
+  `wip/16.A-freze-f6`, `68826b0d`, PR-ul `AndreiBesliu/cvs2#86` (ADR 0304 §5; pornită la „continua cu recomandările” al
+  owner-ului, spus în sesiunea liniei), unită în `980612cc`: o freză profilată (rotunjire, ogee, panou ridicat) ștearsă
+  din „Frezele mele” se pune la loc din fereastra exportului, ca freză „Desenată”, cu silueta din copia de pe rând;
+  identitatea frezei pe T compară silueta ținută, deci o freză pusă la loc și luată din nou e aceeași freză. Otrăvurile
+  13 / 13 (una scăpase întâi, prinsă cu o siluetă cu h care scade); ancorele mutate din f-2, f-3 și f-5, rulate din
+  nou. Documentul rămâne v32; nimic pe server; programul, octet cu octet. Unirea, fără nicio ciocnire; **arborele ei are
+  exact codul lui `68826b0d`**, deci a intrat pe porțile liniei: rapidul 46260329224, verde pe `68826b0d`; completul
+  46259234176, verde pe `fb4f497e`, același cod (unit 11 182 / 0, 12 sărite pe Linux; e2e 1 060 / 1 060; funcțiile pe
+  emulatoare 142 / 142; paginile 62 / 62). Totalul 968,0 / 1 200 kB (+0,5), pornirea 112,1 kB. **Tot atunci, de la
+  linii:** linia reliefului a propus ADR 0325 (Relieful 2: straturi din forme, relieful din text, operațiile,
+  estomparea și pantele, analiza; feliile 19.1↑a–k, șase întrebări la owner, în schița liniei), pe `wip/19.1-relief2`
+  (`AndreiBesliu/cvs2#91`); dacă owner-ul alege rețeta stratului în document, linia ia v34. Linia frezelor a precizat că
+  `decalare` (v33, 16.B↑a) merge doar cu freza profilată; ADR 0306 intră în `main` odată cu felia. **La owner:**
+  întrebările ADR 0325 și ADR 0350 (în sesiunile liniilor); de încercat „Pune-o înapoi în bibliotecă” cu o rotunjire.
 - 29.11.2026, după-amiaza: **răspunsurile owner-ului la liniile pornite azi; documentul v33, dat liniei frezelor**
   (cuvintele lui din sesiunile liniilor, verificate de sesiunea principală în transcrierile lor):
   - **relieful, ADR 0324** (mișcările programului ținute compact; unit în `main` ca document, `1ee546d0`): „1a, 2a, 3a,
