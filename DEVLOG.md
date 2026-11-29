@@ -18335,3 +18335,24 @@ sesiunii principale. **Started:** 29.11, 21:19 (`unire-2911w`), 21:25 (`unire-29
 - **Mărimea:** pornirea 113,4 kB (cu ușa și cu Atelierul 119,5 / 125), totalul 1 013,7 / 1 200, `/admin`
   139,6 / 200.
 
+## 2026-11-30 — 15.C↑d: proiectul legat de un fișier (Ctrl+S scrie înapoi, în Chrome și Edge) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor, a
+sesiunii principale); ADR 0370, răspunsul 2a al owner-ului. **Started:** 29.11, 23:35, pe `wip/15.C-proiecte-d`, cât
+rulau completele unirilor. **Completed:** 30.11, 01:10.
+
+- **Legătura** unui proiect cu fișierul lui `.cvs2`: regulile pure (`legaturaFisier.ts`), baza ei
+  (`cncvs2-proiecte-fisiere`, `legaturiBaza.ts`: făcută abia la prima legătură), ferestrele de fișiere ale browserului
+  și scrierea (`proiectLegat.ts`, la cerere). „Salvează ca fișier…” și „Deschide un fișier…” leagă proiectul de fișierul
+  ales; fără ferestre (Firefox, Safari), ca în 15.C↑b.
+- **Ctrl+S** (`vedere.salveaza-fisier`, din orice fereastră și dintr-un câmp): voia browserului întâi, apoi salvarea
+  proiectului, arhiva și scrierea; „Salvat în „…”” în bara de jos. Nelegat: „Proiectele”, cu panoul salvării.
+- **Fișierul schimbat pe disc** (clipa modificării, mărimea) nu se acoperă pe tăcute: fereastra întreabă. Unul șters se
+  scrie din nou.
+- **Probele:** unitare 5, în browser 23 (fișiere din OPFS în locul ferestrelor native). `proiecte.fisier.spec.ts` ia
+  drumul fără ferestre, și în Edge. Otrăvurile: 15 / 15 și 53 / 53. Toate, din prima; controlul pe codul curat, 23 / 23.
+- **Pe drum:** pornirea crescuse cu 0,5 kB; judecata lui Ctrl+S și textele ei au trecut în bucata la cerere (+0,2 kB).
+  Un test care asculta tasta își punea ascultătorul uneori după ea: pus înainte.
+- **Mărimea, cu `main` adus (frezele):** pornirea 113,6 kB (cu ușa și cu Atelierul 119,7 / 125), totalul 1 016,6 /
+  1 200. Documentul rămâne v36; nimic pe server.
+
