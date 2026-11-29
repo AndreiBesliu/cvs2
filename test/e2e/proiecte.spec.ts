@@ -278,6 +278,9 @@ test('cu o lucrare pornită pe mașină, fila nu trece pe alt proiect: Deschide 
   await expect(carton(page, 'Proiect 2').locator('[data-buton="deschide"]')).toBeEnabled();
   await expect(fereastra(page).locator('[data-buton="creeaza"]')).toBeEnabled();
   await expect(fereastra(page).getByTestId('proiecte-lucrare')).toHaveCount(0);
+  // Fără lucrare, butoanele n-au niciun motiv de spus.
+  expect(await carton(page, 'Proiect 2').locator('[data-buton="deschide"]').getAttribute('title')).toBeNull();
+  expect(await fereastra(page).locator('[data-buton="creeaza"]').getAttribute('title')).toBeNull();
   await page.keyboard.press('Escape');
   // Lucrarea, pe mașina simulată.
   await page.locator('[data-actiune="vedere.masina"]').click();

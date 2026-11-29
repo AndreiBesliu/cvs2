@@ -17686,3 +17686,19 @@ următoare din ADR 0370, acceptat).
   indexul liniilor, nota sesiunii principale.
 - **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-3 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (după planul spus: cele trei felii ale Proiectelor, într-un singur lot).
+
+**Started:** 15:00.
+**Completed:** 15:15.
+
+- **Probele întâi:** unitară 1 (cheia foii active, pe proiect), în browser 3 (titlul filei; lucrarea pornită, cu mașina
+  simulată; foaia activă a fiecărui proiect). Toate cădeau înaintea codului.
+- **Codul:** `foaiaActiva.ts` (`cheieFoaie`), `titluFila.ts` (sursa `proiect`), `proiecteBaza.ts`
+  (`puneTitlulProiectului`), `Proiectele.tsx` (nota și butoanele oprite), `App.tsx`; manualul, în ambele limbi.
+- **Probele vechi aduse la zi:** cele șase care citeau titlul filei.
+- **Otrăvurile:** `test/otravuri/15.Ca3.py`, 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei).
+- **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
+  după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
+

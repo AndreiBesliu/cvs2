@@ -111,8 +111,9 @@ folosește niciun proiect pleacă la curățarea lor obișnuită. Un proiect des
 |---|---|---|
 | 15.C↑a-1 | Depozitul pe proiecte: id-ul în chei, proiectul filei, blocarea și canalul pe proiect, curățarea care citește toate proiectele. Fără interfață. | unitare pe depozit (două proiecte, două file); proiectul de azi se deschide neschimbat, octet cu octet |
 | 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
-| 15.C↑a-3 | Numele proiectului în titlul filei; duplică; „Șterge…” cu „Proiecte șterse” (coșul de 30 de zile, §8); refuzul schimbării cu o lucrare pornită pe mașină. | e2e, cu mașina simulată pentru refuz |
-| 15.C↑a-4 | Miniatura și foaia pe scurt, pe cartonașul fiecărui proiect. | e2e |
+| 15.C↑a-3 | Numele proiectului în titlul filei; foaia activă pe proiect; proiectul filei neschimbat cu o lucrare pornită pe mașină. | e2e, cu mașina simulată pentru refuz |
+| 15.C↑a-4 | „Duplică”; „Șterge…” cu „Proiecte șterse” (coșul de 30 de zile, §8). | e2e |
+| 15.C↑a-5 | Miniatura și foaia pe scurt, pe cartonașul fiecărui proiect. | e2e |
 | 15.C↑b | Fișierul `.cvs2`: „Salvează ca fișier…”, „Deschide un fișier…”, lăsat pe planșă, cu resursele; documentul simplu și `.json.gz`. | oracol independent (Python: `zipfile`, `hashlib`) pe fișierul scris; dus-întors pe aceiași octeți ai documentului; un proiect cu imagine și relief, deschis într-un browser gol |
 | 15.C↑c | Versiunile: lista, data, acțiunea, „Deschide ca proiect nou”. | e2e: o versiune veche deschisă alături, proiectul de acum neatins |
 | 15.C↑d | Proiectul legat de un fișier, în Chrome și Edge: Ctrl+S scrie înapoi în fișierul din care a fost deschis (răspunsul 2a: „mai târziu”, după c). | — |
@@ -220,13 +221,31 @@ probele de până acum (`proiect.spec.ts`, cu cheile `['proiect', rev]`), neatin
   salvare (`noteazaSalvarea`, adusă la cerere după prima salvare, o singură tranzacție).
 - **Manualul:** capitolul „Proiectele”, în ambele limbi; Ctrl+O în tabelul scurtăturilor.
 
-**Împărțită față de tabelul de la început:** titlul filei, „Duplică”, coșul și refuzul schimbării cu o lucrare pornită
-pe mașină au trecut în 15.C↑a-3; miniatura, în 15.C↑a-4. Până la a-3, o schimbare de proiect cu o lucrare pornită e
-oprită doar de întrebarea browserului la reîncărcare (ADR 0132), ca orice reîncărcare.
+**Împărțită față de tabelul de la început:** titlul filei și refuzul schimbării cu o lucrare pornită pe mașină au
+trecut în 15.C↑a-3; „Duplică” și coșul, în 15.C↑a-4; miniatura, în 15.C↑a-5.
 
 **Abaterea de la §4:** un nume deja folosit primește „(2)” fără deosebire de majuscule și diacritice („raft” și „Raft”
 s-ar confunda în listă), iar copia unei copii nu adună paranteze („Raft (2)” dă „Raft (3)”).
 
 **Mărimea:** pornirea 112,4 → 112,6 kB (acțiunea, tasta, legăturile din `App`; cu ușa și cu Atelierul 118,2 → 118,4 /
 125), totalul 967,8 → 971,8 / 1 200. **Otrăvurile:** `test/otravuri/15.Ca2.py`, 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei).
+
+## Implementarea (15.C↑a-3, 29.11.2026)
+
+- **Titlul filei** poartă numele proiectului, după părțile lucrărilor („45 % · Raft · CNC Vector Studio”;
+  `titluFila.ts`, sursa `proiect`). Aplicația îl citește din listă după prima randare (`puneTitlulProiectului`, adus la
+  cerere), iar fereastra îl schimbă pe loc la redenumirea proiectului filei.
+- **Foaia activă se ține pe proiect** (`cheieFoaie`, `foaiaActiva.ts`): proiectul de până acum sub cheia veche
+  (`cncvs2.foaia`), fiecare alt proiect sub `cncvs2.foaia:<id>`. Foile au aceleași id-uri în proiecte diferite (f1,
+  f2…), deci o singură cheie le-ar fi amestecat.
+- **Cu o lucrare pornită pe mașină din filă** (`lucrarePornita`), fereastra spune sus de ce și oprește „Deschide” (pe
+  alt proiect) și „Creează și deschide”, cu motivul în sfat; „Înapoi la el”, „Redenumește” și „În filă nouă” rămân.
+  Reîncărcarea ar fi oprit lucrarea; până acum o oprea doar întrebarea browserului (ADR 0132).
+
+**Probele:** unitară 1 (cheia foii, pe proiect), în browser 3 (`proiecte.spec.ts`: titlul la pornire, după redenumire și
+pe alt proiect; lucrarea pornită pe mașina simulată; foaia activă a fiecărui proiect, și după reîncărcare). Cele șase
+probe care citeau titlul filei (`fereastra.spec.ts`, `imprimanta.spec.ts`) cer acum și numele proiectului.
+
+**Mărimea:** pornirea 112,6 → 112,7 kB (cu ușa și cu Atelierul 118,4 → 118,5 / 125), totalul 971,8 → 972,2 / 1 200.
+**Otrăvurile:** `test/otravuri/15.Ca3.py`, 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei).
 

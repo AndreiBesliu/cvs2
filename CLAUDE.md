@@ -533,9 +533,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   un nume folosit primește „(2)”. **Proiectul filei e `idProiect`, dat aplicației de pornire (`main.tsx`): cine are
   nevoie de el îl ia de acolo, nu citește adresa.** **Un rând nou în meniul contului se numără și în `meniuCont.test.ts`,
   `manual.test.ts`, `cont.spec.ts` și `tichete.emulator.spec.ts`; un capitol nou al manualului, și în `manual.spec.ts`
-  (45).** Urmează 15.C↑a-3 (titlul filei, „Duplică”, coșul de 30 de zile, refuzul schimbării cu o lucrare pornită pe
-  mașină) și 15.C↑a-4 (miniatura). Documentul rămâne v32; nimic pe server. Felia: pornirea +0,2 kB (112,6; cu ușa și cu
+  (45).** Documentul rămâne v32; nimic pe server. Felia: pornirea +0,2 kB (112,6; cu ușa și cu
   Atelierul 118,4 / 125), totalul +4,0 kB (971,8 / 1 200).
+  **Numele proiectului în titlul filei, foaia activă pe proiect, proiectul filei neschimbat cu o lucrare pornită (ADR 0370
+  §2, §6, felia 15.C↑a-3)** gata pe 29.11, pe aceeași linie. Titlul filei browserului poartă numele proiectului, după
+  părțile lucrărilor („45 % · Raft · CNC Vector Studio”; `titluFila.ts`, sursa `proiect`). Foaia activă se ține pe proiect
+  (`cheieFoaie`, `src/app/foaiaActiva.ts`; proiectul de până acum, sub cheia veche). Cu o lucrare pornită pe mașină din
+  filă, fereastra „Proiectele” oprește „Deschide” și „Creează și deschide”, cu motivul; „În filă nouă” rămâne. **O probă
+  e2e care citește titlul filei îl cere cu numele proiectului („Proiect 1 · CNC Vector Studio”). O vedere ținută în
+  browser care ține de un proiect își pune id-ul lui în cheie, ca foaia activă.** Urmează 15.C↑a-4 („Duplică” și coșul de
+  30 de zile) și 15.C↑a-5 (miniatura). Felia: pornirea +0,1 kB (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul
+  +0,4 kB (972,2 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

@@ -55,9 +55,12 @@ principală, pe ramura ei, între uniri.
 - 29.11: **15.C↑a-2 gata** (`6c93f1c2`, `b4784ef7`): lista (`proiecteLista.ts`, pură; `proiecteBaza.ts`, baza
   `cncvs2-proiecte-lista`) și fereastra „Proiectele” (`Proiectele.tsx`, la cerere, mesajele `proiecte`), din meniul
   contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei). Pornirea +0,2 kB,
-  totalul +4,0 kB. **Urmează, la rând:** 15.C↑a-3 (numele proiectului în titlul filei, „Duplică”, „Șterge…” cu coșul de
-  30 de zile, refuzul schimbării cu o lucrare pornită pe mașină), 15.C↑a-4 (miniatura și foaia pe scurt), apoi b
-  (fișierul `.cvs2`) și c (versiunile).
+  totalul +4,0 kB.
+- 29.11: **15.C↑a-3 gata** (`6445cdad`, `78ce364a`, pe `wip/15.C-proiecte-a3`, apoi adusă pe ramura PR-ului): numele
+  proiectului în titlul filei, foaia activă pe proiect, proiectul filei neschimbat cu o lucrare pornită pe mașină.
+  Probele: unitară 1, în browser 3; otrăvurile 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei). Pornirea +0,1 kB, totalul +0,4 kB. **Urmează, la rând:** 15.C↑a-4
+  („Duplică”, „Șterge…” cu coșul de 30 de zile), 15.C↑a-5 (miniatura și foaia pe scurt), apoi b (fișierul `.cvs2`) și c
+  (versiunile).
 
 ## Capcanele găsite la cercetare
 
@@ -70,8 +73,11 @@ principală, pe ramura ei, între uniri.
 - **O probă e2e care citește `cncvs2-proiecte` cu `openCursor(null, 'prev')`** (ca `documentSalvat`) ia ultima cheie din
   toată baza: cu mai multe proiecte, e a proiectului `proiect` doar fiindcă id-urile celorlalte (`p` și cifre hexa) stau
   înaintea lui. O probă cu două proiecte își citește cheile pe id.
-- **Foaia activă (`cncvs2.foaia`) e o singură cheie pentru toate proiectele** (un id necunoscut dă prima foaie, deci nu
-  strică nimic); de făcut pe proiect în a-3.
+- **Foaia activă era o singură cheie pentru toate proiectele** (`cncvs2.foaia`), iar foile au aceleași id-uri în proiecte
+  diferite; din a-3 e pe proiect (`cheieFoaie`). O altă vedere ținută în browser care ține de un proiect (cotele ascunse,
+  pauzele imprimării) face la fel când o cere cineva.
+- **Titlul filei are acum și numele proiectului:** o probă care citește titlul îl cere cu el („Proiect 1 · CNC Vector
+  Studio”; cu o lucrare, „45 % · Proiect 1 · CNC Vector Studio”).
 - **Proiectul filei, încă nesalvat, n-are versiuni:** lista îl primește de la fereastră (`citesteLista(prefix,
   idProiect)`), altfel un browser proaspăt ar arăta lista goală (primele probe au căzut așa).
 - **Rândul nou din meniul contului** a cerut: `meniuCont.test.ts`, `manual.test.ts` (rândul și numărul ușilor, 121),
