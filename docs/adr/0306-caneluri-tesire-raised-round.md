@@ -82,9 +82,18 @@ Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul d
 ### §5 Roundover cu decalare
 
 Pe un profil pe o parte cu o freză profilată, bilă sau toroidală (16.A↑e-6, 16.A↑f-4), câmpul nou `decalare` (mm, cu semn):
-drumul frezei se mută cu atât față de cel de azi. Pozitiv, spre deșeu: freza lasă pe piesă un umăr plat, lat cât decalarea,
-la adâncimea fundului siluetei; negativ, spre piesă: muchia de sus intră mai adânc în piesă (cu refuz când decalarea scoate
-material dincolo de desen mai mult decât silueta permite). Fără câmp, programul de azi, octet cu octet.
+drumul frezei se mută cu atât față de cel de azi. Pozitiv, spre deșeu: rotunjirea se mută în afară și iese mai mică pe piesă
+(arcul taie desenul mai sus, iar sub el rămâne peretele drept al piesei); negativ, spre piesă: rotunjirea se mută înăuntru, iar
+fundul plat al siluetei lasă pe piesă un umăr plat, lat cât decalarea, la adâncimea operației, deasupra peretelui drept (cu refuz
+când decalarea scoate material dincolo de desen mai mult decât silueta permite). Fără câmp, programul de azi, octet cu octet.
+
+**Precizare (29.11, la pornirea feliei 16.B↑a):** în textul propus, semnele erau inversate (umărul pus la decalarea pozitivă).
+Geometria, socotită pe hârtie pe rotunjirea R3 Ø12 (centrul la r(0) + decalare de desen): umărul apare doar spre piesă; spre
+deșeu arcul taie desenul la înălțimea h(r(0) + decalare) peste fund. „Roundover cu offset față de interior” din prag e deci
+decalarea negativă. Limitele: spre piesă, cel mult r(0) (centrul frezei nu trece de desen); spre deșeu, mai puțin de R − r(0)
+(altfel freza nu mai atinge piesa). Pe bilă și pe toroidală, decalarea ar fi doar un adaos (piesa mai mare sau mai mică pe tot
+peretele), adică adaosul lateral din ADR 0291 (9a), al liniei exportului: în felia aceasta decalarea e doar a frezei profilate,
+iar pe celelalte forme se refuză, cu motiv.
 
 ### §6 Probele (pentru toate feliile)
 
@@ -101,7 +110,7 @@ material dincolo de desen mai mult decât silueta permite). Fără câmp, progra
 
 | Felia | Ce | Document | Mișcă mașina |
 |---|---|---|---|
-| 16.B↑a | Roundover cu decalare (§5) | câmp nou (v33, dacă e liber) | da |
+| 16.B↑a | Roundover cu decalare (§5): umărul spre piesă, doar cu freza profilată (precizarea din §5) | câmp nou (v33, dacă e liber) | da |
 | 16.B↑b | Canelura cu capetele în rampă (§1) | câmp nou | da |
 | 16.B↑c | Încrucișările împletite (§2), cu oracolul independent întâi | câmp nou | da |
 | 16.B↑d | Teșirea cu profil (§3) | fel nou de operație | da |
