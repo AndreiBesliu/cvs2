@@ -155,6 +155,18 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, noaptea (după a o sută doua unire din cloud)
+
+- **30.11, 00:00: lotul frezelor unit în `main`** (`a00845c8`: 16.B↑b, v34; `30775b9a`: 16.B↑c, c-2, d-1…d-3, v35 și
+  v36; unirile 101–102). Dovada: completul unirii pe `57c8cc79` (46309022772, verde: unit 11 564 / 0, e2e 1 153 / 1 153,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64). Codul intrat: cel probat, plus 3.Bb (deja în `main`); rapidul lui, verde; completul lui (46312184149), încă în lucru la unire. PR-ul `#87` rămâne deschis (linia merge
+  mai departe cu d-4).
+  - **Documentul e v36.** v37, relieful; v38, „3D din modele”; următorul liber, v39.
+  - **Mesajele, scrise:** frezelor (aduce `main`, raportează d-4, `4092a289`), reliefului (v36 e în `main`: migrarea
+    v36 → v37, apoi raportul 19.1↑c–i), exportului (aduce `main` din nou înaintea raportului t–v). Liniei „3D din
+    modele” i se scrie când v37 e în `main`.
+  - **Publicarea:** bucla lui `bad9e41e` rulează (completul pe `main`); lotul acesta pleacă după ea, cu bucla lui.
+
 ## Starea pe 29.11.2026, noaptea (după a suta unire din cloud)
 
 - **29.11, 23:31: Proiectele 15.C↑b, 3.Cp a atelierului și Proiectele 15.C↑c unite în `main`** (`4ac1eca5`, `bf9cc268`,

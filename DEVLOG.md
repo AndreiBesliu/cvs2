@@ -18319,3 +18319,19 @@ sesiunii principale. **Started:** 29.11, 21:19 (`unire-2911w`), 21:25 (`unire-29
 - **Mărimea:** pornirea 113,1 kB (cu ușa și cu Atelierul 119,0 / 125), totalul 997,7 / 1 200, `/admin` 139,6 / 200.
 - **Publicarea:** rapidul lui `e14517a0` a fost oprit de împingere; bucla, pornită din nou pe vârful lui `main`.
 
+## 2026-11-30 — Sesiunea principală: unirile 101–102 (lotul frezelor: 16.B↑b, c, c-2, d-1…d-3; documentul v36) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; rapoartele liniei frezelor (`9dd9abe0`, `392d4455`).
+**Started:** 29.11, 22:50 (`unire-2911z`), 23:25 (`unire-2911s2`). **Completed:** 30.11, 00:00.
+
+- **Două uniri, peste stiva Proiectelor și a atelierului:** `9dd9abe0` (16.B↑b, v34), `392d4455` (16.B↑c, c-2,
+  d-1…d-3; v35, v36). Ciocnirile: DEVLOG, fișa etapei 3 (rândurile dublate, scoase), indexul liniilor (rândul frezelor,
+  al sesiunii principale), catalogul controalelor (scris din nou), traducerile.
+- **Porțile:** completul unirii pe `57c8cc79` (46309022772), verde: unit 11 564 / 0, e2e 1 153 / 1 153, funcțiile pe
+  emulatoare 146 / 146, paginile 64 / 64. Refăcute peste registrul unirilor 98–100 (`a00845c8`, `30775b9a`).
+  Codul intrat: cel probat, plus 3.Bb (deja în `main`); rapidul lui, verde; completul lui (46312184149), încă în lucru la unire.
+- **Registrul:** paragrafele de stare ale celor trei felii (linia nu le scrisese în `CLAUDE.md`), numerele schemei
+  (documentul e v36; v37 relieful, v38 „3D din modele”, v39 liber), decizia, indexul liniilor.
+- **Mărimea:** pornirea 113,4 kB (cu ușa și cu Atelierul 119,5 / 125), totalul 1 013,7 / 1 200, `/admin`
+  139,6 / 200.
+
