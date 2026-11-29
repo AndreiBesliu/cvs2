@@ -10,6 +10,7 @@ import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
 import { DialogExport, type ToateFoileExport } from '../ui/DialogExport.tsx';
+import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
 import { ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
@@ -510,6 +511,7 @@ export function ExportConectat({
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
       {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}
+      {...(doc.foi[0] ? { foaieTipar: () => foaieTipar(doc) } : {})}
       hartie={hartieRand}
       operatii={exportFoaie.randuri}
       finisari={exportFoaie.finisari}
@@ -553,4 +555,18 @@ export function ExportConectat({
       } : {})}
     />
   );
+}
+
+/**
+ * Foaia fișei de lucru (ADR 0293, felia 28.8↑u): mărimea și materialul foii exportate (`doc` e documentul doar cu ea) și
+ * desenul ei, SVG-ul exportului de vectori (ca în raportul foilor), cu liniile cât a 150-a parte din latura mare. Scriitorii
+ * vin la cerere, la clic: bucata ferestrei nu-i poartă.
+ */
+async function foaieTipar(doc: Document): Promise<FoaieTipar> {
+  const f = doc.foi[0];
+  if (!f) throw new Error('fără foaie');
+  const { latime, inaltime, grosime } = f.stoc;
+  const [{ scrieSvg }, { vectoriFoaie }] = await Promise.all([import('../io/svgExport.ts'), import('../io/vectori.ts')]);
+  const svg = scrieSvg(vectoriFoaie(doc, 0, true), Math.max(latime, inaltime) / 150);
+  return { latime, inaltime, grosime, material: materialFoaie(f), desen: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
 }

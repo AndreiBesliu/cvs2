@@ -3150,14 +3150,82 @@ nav button[aria-pressed='true'] {
  * Tipărirea raportului (PDF din browser): fereastra stă direct sub body, deci restul paginii pleacă, iar ea curge pe oricâte
  * pagini, negru pe alb, fără butoane; o foaie nu se rupe între pagini.
  */
+/* Fișa de lucru (ADR 0293, felia 28.8↑u) stă sub `body` doar cât ține tipărirea; pe ecran nu se vede. */
+.fisa-lucru-tipar {
+  display: none;
+}
+
 @media print {
   body {
     overflow: visible !important;
     background: #fff !important;
   }
 
-  body > :not(.raport-foi-tipar) {
+  body > :not(.raport-foi-tipar, .fisa-lucru-tipar) {
     display: none !important;
+  }
+
+  /* Fișa de lucru (ADR 0293): pe hârtie, negru pe alb, tabelele cu linii. */
+  .fisa-lucru-tipar {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .fisa-lucru-tipar h1 {
+    margin: 0 0 2mm;
+    font-size: 16pt;
+  }
+
+  .fisa-lucru-tipar h2 {
+    margin: 4mm 0 1.5mm;
+    font-size: 11pt;
+  }
+
+  .fisa-lucru-tipar p,
+  .fisa-lucru-tipar ul {
+    margin: 0 0 1mm;
+  }
+
+  .fisa-lucru-sus {
+    display: flex;
+    gap: 6mm;
+    align-items: flex-start;
+  }
+
+  .fisa-lucru-date {
+    flex: 1;
+  }
+
+  .fisa-lucru-desen {
+    max-width: 90mm;
+    max-height: 70mm;
+    border: 0.2mm solid #000;
+  }
+
+  .fisa-lucru-tipar table {
+    width: 100%;
+    border-collapse: collapse;
+    break-inside: auto;
+  }
+
+  .fisa-lucru-tipar tr {
+    break-inside: avoid;
+  }
+
+  .fisa-lucru-tipar th,
+  .fisa-lucru-tipar td {
+    border: 0.2mm solid #000;
+    padding: 0.8mm 1.5mm;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .fisa-lucru-verifica {
+    margin-top: 4mm !important;
+    font-style: italic;
   }
 
   .raport-foi-tipar {

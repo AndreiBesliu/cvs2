@@ -1940,9 +1940,14 @@ care). Fereastra are trei părți:
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
   titlu numele întreg, cu locul. După export, și **Rezultatul**, cu timpul estimat și câte avertismente are (un
   punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
-  (cu **Deschide în Mașina** și cu **începutul fiecărui fișier**: primele lui linii, cum le citește controlerul, până la
-  prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier, primul desfăcut),
-  **Rezumatul jobului** și **Simularea**. Un clic aduce sus fișa aleasă; cât derulezi,
+  (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
+  citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
+  primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de
+  acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
+  sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
+  frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
+  rezumatul jobului. Cu **Toate foile**, fișa e a foii active, iar fișierul e arhiva. Pe ecran nu se schimbă nimic; după
+  tipărire, butonul rămâne, pentru încă o fișă. Un clic aduce sus fișa aleasă; cât derulezi,
   lista marchează fișa la care ai ajuns. Din tastatură, Enter pe un rând duce focusul pe titlul fișei, iar Tab merge apoi
   în câmpurile ei; un cititor de ecran spune la fiecare câmp explicația grupului lui, întreagă, și greșelile lui. Pe un ecran îngust, lista stă sus, pe un rând care se derulează, cu ordinea tăierii
   la capăt; cu **Butoane mari** (vezi [Aspectul](#aspect)), câmpurile și bifele ferestrei au și ele ținta mare;

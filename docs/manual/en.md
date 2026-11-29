@@ -2012,9 +2012,14 @@ which). The window has three parts:
   from the file), otherwise its shape and size; below, smaller, its place on the sheet; then what it cuts, the bit and the
   depth. The operation's card has the full name, with the place, as its title. After the export, also the **Result**, with the estimated time and how
   many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, only when
-  there are some), **Files** (with **Open in Machine** and **the start of each file**: its first lines, as the controller
-  reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row per file, the first one
-  open), **Job summary** and **Simulation**. A click brings the chosen card
+  there are some), **Files** (with **Open in Machine**, **Print the job sheet** and **the start of each file**: its first
+  lines, as the controller reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row
+  per file, the first one open), **Job summary** and **Simulation**. **Print the job sheet** opens the browser's print
+  dialog (from there, on paper or as a PDF) with a page to keep by the machine: the sheet (size, material) and its drawing,
+  XY0, Z0, the safe Z, the post and the units, the file to load with the start of its fingerprint (12 characters, to compare
+  with the one in the machine), the bits in mounting order and the operations in cutting order, each with its bit, cut depth
+  and time, from the job summary. With **All sheets**, the sheet is the active sheet's, and the file is the archive. Nothing
+  changes on screen; after printing, the button stays, for another sheet. A click brings the chosen card
   to the top; as you scroll, the list marks the card you have reached. From the keyboard, Enter on a row moves the focus to
   the card's title, and Tab then goes through its fields; a screen reader reads, at each field, its group's explanation, in
   full, and its errors. On a narrow screen, the list sits at the top, on a row

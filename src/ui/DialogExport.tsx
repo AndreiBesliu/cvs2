@@ -20,6 +20,8 @@ import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
 import { DesenColt, DesenZ0, type DesenComun } from './exportDesene.tsx';
 import { ButonMaiMult, TextScurt } from './TextScurt.tsx';
+import { fisaLucru, type DateOperatieFisa } from './fisaLucru.ts';
+import { FisaLucruTipar, type FoaieTipar } from './FisaLucruTipar.tsx';
 import { Cartonase, Poza } from './exportPoze.tsx';
 import {
   cuAceeasiFreza, FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
@@ -158,6 +160,11 @@ type Props = {
    * foile” (cu multe foi, socotirea lor ține). Lipsă: o singură foaie.
    */
   readonly toateFoile?: () => ToateFoileExport;
+  /**
+   * „Tipărește fișa de lucru” (ADR 0293, felia 28.8↑u): foaia exportată, din document (mărimea, materialul, desenul), cerută
+   * abia la clic; lipsă (sau căzută) = fișa fără foaie și fără desen.
+   */
+  readonly foaieTipar?: () => Promise<FoaieTipar>;
 };
 
 /**
@@ -395,7 +402,7 @@ export function DialogExport(
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, frezeOferite, frezeRelief, bibliotecaToata = null,
-    finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta,
+    finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
   }: Props,
 ) {
   const limba = useLimba();
@@ -634,6 +641,8 @@ export function DialogExport(
   // stă ascunsă (urechile alese pe desen: Esc e al modului, care îl oprește) sau când Esc și l-a luat altcineva
   // (`defaultPrevented`), nici în mijlocul unei compuneri (IME). Raportul foilor nu stă peste ea: o înlocuiește.
   const radacina = useRef<HTMLDivElement>(null);
+  /** Fișa de lucru de tipărit (ADR 0293), cu foaia ei (sau fără), cât ține tipărirea; null altfel. */
+  const [tipar, setTipar] = useState<{ readonly foaie: FoaieTipar | null } | null>(null);
   const inchide = useRef(onInchide);
   inchide.current = onInchide;
   useEffect(() => {
@@ -1761,6 +1770,43 @@ export function DialogExport(
     text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
+  // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
+  // lucrarea), unite cu rezumatul jobului după cheie; foaia (mărimea, desenul) o cere aplicația abia la clic.
+  const dateFisa = (): ReadonlyMap<string, DateOperatieFisa> => {
+    const m = new Map<string, DateOperatieFisa>();
+    for (const o of operatii) {
+      const p = param[o.cheie];
+      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
+    }
+    for (const f of finisari) {
+      const r = paramRelief[f.cheie];
+      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${sau(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
+    }
+    return m;
+  };
+  const tipareste = async (): Promise<void> => {
+    let f: FoaieTipar | null = null;
+    try {
+      f = foaieTipar ? await foaieTipar() : null;
+    } catch {
+      f = null; // Fără foaie (desenul n-a ieșit): fișa rămâne, fără mărime și fără desen.
+    }
+    setTipar({ foaie: f });
+  };
+  const fisaDeTiparit = tipar && stare?.ok && stare.rezumat.ok ? (
+    <FisaLucruTipar
+      fisa={fisaLucru({
+        rezumat: stare.rezumat, operatii: dateFisa(),
+        // Cu „Toate foile”, arhiva (cu amprenta ei); altfel fișierele descărcate, fiecare cu amprenta lui.
+        fisiere: stare.foi ? [{ nume: stare.foi.arhiva, sha256: stare.sha256 }]
+          : stare.fisiere && stare.fisiere.length > 0 ? stare.fisiere : [{ nume: stare.nume ?? '', sha256: stare.sha256 }],
+      })}
+      foaie={tipar.foaie} numeFoaie={foaie}
+      origine={t('export.fisa-lucru.origine', { colt: t(CHEI_COLT[origine]) })}
+      z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}
+      masina={t('export.fisa-lucru.masina', { post: postAles?.nume ?? post, unitati: unitati === 'inch' ? 'inch' : 'mm' })}
+      zSigur={citesteNumar(aer.zSigur)} limba={limba} onGata={() => { setTipar(null); }} />
+  ) : null;
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-titlu" ref={radacina}
       onPointerDown={(e) => { apasatAfara.current = e.target === e.currentTarget; }}
@@ -2030,9 +2076,17 @@ export function DialogExport(
                       ))}
                     </ul>
                   )}
-                  {stare?.ok && onDeschideInMasina && (
+                  {stare?.ok && (onDeschideInMasina || stare.rezumat.ok) && (
                     <div className="butoane">
-                      <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      {onDeschideInMasina && (
+                        <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      )}
+                      {/* Fișa de lucru (ADR 0293): din rezumatul jobului, deci doar cu timpul socotit. */}
+                      {stare.rezumat.ok && (
+                        <button type="button" data-buton="tipareste-fisa" title={t('export.fisa-lucru.titlu')} onClick={() => { void tipareste(); }}>
+                          {t('export.fisa-lucru')}
+                        </button>
+                      )}
                     </div>
                   )}
                   {/* Începutul fiecărui fișier scris (ADR 0292): în afara regiunii anunțate, ca să nu fie citit la fiecare export. */}
@@ -2062,6 +2116,7 @@ export function DialogExport(
             )}
             {/* Loc sub ultima fișă, ca un clic în listă s-o aducă și pe ea sus. */}
             <div className="dx-capat" aria-hidden="true" />
+            {fisaDeTiparit}
           </div>
         </div>
         <div className="dx-jos">
