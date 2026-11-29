@@ -545,7 +545,8 @@ test('activitatea unui om (ADR 0262, A.11c): doar cu „Utilizare: sesiuni”, c
   await expect(act.locator('[data-sesiune]').first().locator('summary')).toContainText('versiunea ed4c30c777de · 3 pași · 1:03');
   await act.locator('[data-sesiune="anaaaaaaaaaaaaa2"] summary').click();
   await expect(act.locator('[data-sesiune="anaaaaaaaaaaaaa2"] li')).toHaveText([
-    '+0:02 Rolul de tăiere · acțiune', '+0:03 Noduri · unealtă', '+1:05 Exportă G-code · acțiune',
+    // „Exportă” din bară (`export.gcode`) deschide fereastra cu formatele (ADR 0294): numele lui întreg, fără „…”.
+    '+0:02 Rolul de tăiere · acțiune', '+0:03 Noduri · unealtă', '+1:05 Exportă G-code / DXF / SVG / PDF / EPS · acțiune',
   ]);
   await act.locator('[data-sesiune="anaaaaaaaaaaaaa1"] summary').click();
   await expect(act.locator('[data-sesiune="anaaaaaaaaaaaaa1"] li').nth(1)).toHaveText('+0:05 Taie vectorii · acțiune · motiv.nimic-ales');
