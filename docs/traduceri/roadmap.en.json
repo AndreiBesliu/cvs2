@@ -525,6 +525,10 @@
       "ro": "Migrările pure vN → vN+1, cu corpus de aur (de acum există date pe live).",
       "en": "Pure migrations vN → vN+1, with a golden corpus (from now on there is data on live)."
     },
+    "178911c1db590d3b": {
+      "ro": "Easy 3Draw 18.52.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Roți**, la **Șenilă**, alege **„Piesa: Lanțul”** (10 zale, jocul 0,4) și tipărește-l; apoi, pentru șenila întreagă, **„Zalele: În lanț”** și „Fă șenila” (bucățile cât încap pe pat, cât mai egale). Spune: iese lanțul cu încheieturile libere, fără să se lipească bolțul de clemă (dacă nu, încearcă jocul 0,5 sau 0,6)? se îndoaie ușor? ține bolțul în clemă când tragi? se prinde ultima zală pe bolțul primei? îți convin alegerile liniei (piesa „Lanțul” și „În lanț” la „Fă șenila”, implicit tot zalele una câte una; jocul ca un câmp; bucățile cât încap pe latura mai lungă a patului)?",
+      "en": "Easy 3Draw 18.52.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Wheels** tab, under **Track**, choose **“Piece: The chain”** (10 links, clearance 0.4) and print it; then, for the whole track, **“Links: As a chain”** and “Make the track” (pieces that fit on the bed, as equal as possible). Say: does the chain come out with free joints, without the pin fusing to the clip (if not, try clearance 0.5 or 0.6)? does it bend easily? does the pin hold in the clip when you pull? does the last link snap onto the pin of the first? are you happy with the line’s choices (the “Chain” piece and “As a chain” on “Make the track”, with links one by one still the default; the clearance as a field; pieces as long as the bed’s longer side allows)?"
+    },
     "179ae87f7c8bc8ac": {
       "ro": "12.1↑c pe test și fișa plăcii 12",
       "en": "12.1↑c on test and the sheet of plate 12"
@@ -1477,6 +1481,10 @@
       "ro": "Urechile la locuri alese, cu mausul",
       "en": "Tabs at chosen places, with the mouse"
     },
+    "410ba63a2ffcd127": {
+      "ro": "când tipărești o șenilă",
+      "en": "when you print a track"
+    },
     "414484ab6832e8b2": {
       "ro": "Bila și toroidala în proiect",
       "en": "The ball nose and the bull nose in the project"
@@ -1773,6 +1781,10 @@
       "ro": "Relieful la 4000²",
       "en": "Relief at 4000²"
     },
+    "4e42ada691e1e0a5": {
+      "ro": "**Lanțul șenilei tipărit dintr-o bucată** (fără mașină; ADR 0286, propus de linie la „ok, continua cu felia urmatoare din nota liniei” al owner-ului, cu recomandările aplicate; Easy 3Draw 18.52.0). De ce ea: prima din cele rămase în nota liniei, deja în planul ADR 0280 („la alegere, lanțul tipărit dintr-o bucată”). **Motorul:** zala de lanț (`zalaSenila(…, joc)`: inelul clemei lărgit la 1,6 + joc și centrat la y −12 + joc, deci tipărită la pasul 12 − joc cu bolțul în mijlocul golului și trasă la 12; aripa scurtată cu jocul; pereții canalului la 0,35 mm de gol), lanțul (`lantSenila`: 2–40 de zale, jocul 0,2–0,6, ultima zală separată, care închide șenila; prinderile: găurile, bolțul primei, clema ultimei; avertismentul patului) și `senilaLant` (câte încap pe latura mai lungă a patului și bucățile cât mai egale). **Atelierul:** „Piesa: Lanțul”, cu zalele și jocul; „Zalele: Una câte una / În lanț” lângă „Fă șenila”; textul montajului, cu bucățile. Probele, scrise întâi: unitară (`trenulet.lant.test.ts`, 8 teste pe plasele reale: corpul închis, cotele, ultima zală e zala separată, zala de lanț e zala separată în afara clemei, golul cât jocul, vecinele fără atingere chiar mutate cu 0,25 mm în 26 de direcții, tragerea la 12, îndoirea 0…−60° și +8°, pinioanele, patul; plus mostrele prinderilor și ale „Modelului”) și e2e (`trenulet.senila.spec.ts`: 2 teste noi). Zala separată, la octet; doar pachetul extensiei. Nedovedit fără tipărire: puntea bolțului peste golul de 0,4, cât de ușor se îndoaie, dacă ține.",
+      "en": "**The track chain printed in one piece** (no machine; ADR 0286, proposed by the line on the owner’s “ok, continua cu felia urmatoare din nota liniei”, with the recommendations applied; Easy 3Draw 18.52.0). Why this one: the first of those left in the line note, already in the ADR 0280 plan (“optionally, the chain printed in one piece”). **Engine:** the chain link (`zalaSenila(…, joc)`: the clip ring widened to 1.6 + clearance and centred at y −12 + clearance, so printed at a pitch of 12 − clearance with the pin in the middle of the gap and pulled to 12; the wing shortened by the clearance; the channel walls 0.35 mm from the gap), the chain (`lantSenila`: 2–40 links, clearance 0.2–0.6, the last link a separate one that closes the track; attachments: the holes, the first pin, the last clip; the bed warning) and `senilaLant` (how many fit on the bed’s longer side and pieces as equal as possible). **Workshop:** “Piece: The chain”, with the links and the clearance; “Links: One by one / As a chain” next to “Make the track”; the assembly text, with the pieces. The tests, written first: unit (`trenulet.lant.test.ts`, 8 tests on the real meshes: closed body, dimensions, the last link is the separate link, the chain link is the separate link outside the clip, the gap equal to the clearance, neighbours not touching even when moved 0.25 mm in 26 directions, pulling to 12, bending 0…−60° and +8°, the sprockets, the bed; plus the attachment and “Model” samples) and e2e (`trenulet.senila.spec.ts`: 2 new tests). The separate link, byte for byte; only the extension package. Not proven without printing: the pin bridge over the 0.4 gap, how easily it bends, whether it holds."
+    },
     "4e56c6f74c2be124": {
       "ro": "așezarea pe rânduri, vărsarea pe foaia 2, plăcuțele din CSV",
       "en": "row layout, spilling onto sheet 2, name plates from a CSV"
@@ -2032,6 +2044,10 @@
     "59f4607a172740dc": {
       "ro": "Ușa SVG",
       "en": "The SVG door"
+    },
+    "5a28b491ee721617": {
+      "ro": "3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286)",
+      "en": "3.Co (the track chain printed in one piece, ADR 0286)"
     },
     "5a5410bb26525103": {
       "ro": "Buzunarul cu mai multe freze, adus din etapa 5",
