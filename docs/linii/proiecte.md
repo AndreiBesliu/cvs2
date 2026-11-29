@@ -129,4 +129,9 @@ principală, pe ramura ei, între uniri.
   magazinul `versiuni` al listei, panoul „Versiunile” pe proiectul filei, „Deschide ca proiect nou”. Probele: unitare 7,
   în browser 10; otrăvurile 41 / 41 (una, prinsă după proba întărită). Pornirea +0,1 kB, totalul +1,0 kB. Urmează 15.C↑d (proiectul legat de un fișier:
   Ctrl+S scrie înapoi, în Chrome și Edge) și 15.C↑e (proiectele în cont, cu ADR 0371 și întrebările lui).
+- 30.11: **ADR 0371 propus** (proiectele în cont și fluxul telefonului, felia 15.C↑e): copie în cont la cerere, cu
+  versiuni, fără sincronizare; scheletul versiunii și resursele o singură dată pe cont; totul prin callable, cu
+  capabilitatea `cloud`; pe telefon, „Proiectele mele” și „Trimite la mașină”. Șapte întrebări la owner (salvarea
+  singură, spațiul, cine poate, ce rămâne la expirare, cine calculează pe telefon, drumul fișierelor, ce vede
+  personalul). **Nicio felie nu pornește fără răspunsuri.**
 
