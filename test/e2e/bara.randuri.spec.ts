@@ -162,6 +162,16 @@ test('bara de sus: la 1280 px rămâne pe un rând cu fiecare unealtă; mai îng
   const lat = await masoara(page, BARA);
   intreaga(lat, 'bara la 1280, transformare, fontul lat');
   expect(lat.bara.jos - lat.bara.sus, 'bara pe un rând la 1280, cu fontul lat').toBeLessThan(UN_RAND);
+  // Bara are toată lățimea ferestrei, fără marginile ei (12 px de fiecare parte): într-o fereastră doar cu 26 px mai lată decât
+  // ea (dar peste 75 rem), încă încape pe un rând. Cu coloane și goluri între ele pe rândul barei, ar pierde 24 px.
+  const latimeBara = Math.ceil(lat.bara.dr - lat.bara.st);
+  const stramt = Math.max(1201, latimeBara + 26);
+  await page.setViewportSize({ width: stramt, height: 720 });
+  await expect.poll(async () => (await masoara(page, BARA)).fereastra).toBe(stramt);
+  const laLimita = await masoara(page, BARA);
+  intreaga(laLimita, `bara la ${stramt}, transformare, fontul lat`);
+  expect(laLimita.bara.jos - laLimita.bara.sus, `bara pe un rând la ${stramt} (lată de ${latimeBara})`).toBeLessThan(UN_RAND);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.evaluate(() => { document.documentElement.style.removeProperty('--font'); });
   for (const latime of [1100, 1024, 800, 700]) {
     await page.setViewportSize({ width: latime, height: 720 });
@@ -169,6 +179,14 @@ test('bara de sus: la 1280 px rămâne pe un rând cu fiecare unealtă; mai îng
     const m = await masoara(page, BARA);
     intreaga(m, `bara la ${latime}, transformare`);
     expect(m.bara.jos - m.bara.sus, `bara pe două rânduri la ${latime}`).toBeGreaterThan(UN_RAND);
+    // Grupul care nu mai încape trece întreg pe rândul următor: „Exportă G-code” stă sub unelte, nu lângă un grup îngustat
+    // și rupt pe mai multe rânduri.
+    const [unelte, exporta] = await Promise.all(['[data-unealta="selectie"]', '[data-actiune="export.gcode"]'].map(async (s) => {
+      const b = await page.locator(`${BARA} ${s}`).boundingBox();
+      if (!b) throw new Error(`${s} n-are cutie`);
+      return b;
+    }));
+    expect(exporta!.y, `„Exportă G-code” pe un rând de sub unelte, la ${latime}`).toBeGreaterThanOrEqual(unelte!.y + unelte!.height - 2);
     // Extensia stă sub bară, nu peste ea.
     const ext = await masoara(page, EXTENSIE);
     intreaga(ext, `extensia la ${latime}, sub bara pe două rânduri`);

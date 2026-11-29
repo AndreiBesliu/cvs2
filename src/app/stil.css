@@ -1402,11 +1402,9 @@ nav button[aria-pressed='true'] {
  */
 @media (min-width: 40.0625rem) {
   .sus > .bara,
-  .sus > .bara > .grup,
   .sus > .bara .bara-sus,
   .extensie {
     flex-wrap: wrap;
-    max-width: 100%;
   }
 }
 

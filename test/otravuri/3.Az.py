@@ -12,17 +12,17 @@ C = 'src/app/stil.css'
 A = 'src/app/App.tsx'
 
 RUPE = """  .sus > .bara,
-  .sus > .bara > .grup,
   .sus > .bara .bara-sus,
   .extensie {
     flex-wrap: wrap;
-    max-width: 100%;
   }
 """
 
 o('E01', C, RUPE, RUPE.replace("  .sus > .bara .bara-sus,\n  .extensie {", "  .sus > .bara .bara-sus {"), 'e2e', 'extensia nu se mai rupe pe rânduri')
 o('E02', C, RUPE, RUPE.replace("  .sus > .bara,\n", ""), 'e2e', 'bara de sus nu se mai rupe pe rânduri')
-o('E03', C, RUPE, RUPE.replace("  .sus > .bara > .grup,\n", ""), 'e2e', 'un grup al barei nu se mai rupe')
+# E03 (grupurile barei fără rupere) și E13 (barele fără lățime maximă) au scăpat fiindcă regulile lor erau de prisos (un
+# element al grilei nealiniat „stretch” se strânge singur la locul lui): scoase din cod, cu otrăvurile lor. E12 (lățimea
+# maximă a extensiei sub 75rem) ținea de o regulă de dinaintea feliei, rămasă neatinsă.
 o('E04', C, RUPE, RUPE.replace("  .sus > .bara .bara-sus,\n", ""), 'e2e', 'uneltele și opțiunile lor nu se mai rup pe rânduri')
 o('E05', C, "@media (min-width: 40.0625rem) {\n  .sus > .bara,", "@media (min-width: 0) {\n  .sus > .bara,", 'e2e', 'și pe telefon bara se rupe pe rânduri (acolo se derulează)')
 o('E06', C, """  .sus:not(:has(> .unelte)) {
@@ -58,9 +58,5 @@ o('E09', C, """  .sus:not(:has(> .unelte)) {
 o('E10', A, "        if (insule && ext.offsetHeight <= rezervat) return;", "        if (insule) return;", 'e2e',
   'în Insule, foaia nu se mai potrivește din nou când extensia iese pe două rânduri')
 o('E11', A, "    const rezervat = ext.offsetHeight;", "    const rezervat = 1000;", 'e2e', 'locul rezervat, socotit greșit: foaia nu se mai potrivește din nou')
-o('E12', C, "@media (min-width: 40.0625rem) and (max-width: 75rem) {\n  .extensie {\n    max-width: calc(100% - var(--r-3));",
-  "@media (min-width: 40.0625rem) and (max-width: 75rem) {\n  .extensie {\n    max-width: none;", 'e2e', 'sub 75rem, extensia fără lățime maximă')
-o('E13', C, RUPE, RUPE.replace("    max-width: 100%;\n", ""), 'e2e', 'barele fără lățime maximă')
-
 SETURI = {}
 E2E = ['test/e2e/bara.randuri.spec.ts']
