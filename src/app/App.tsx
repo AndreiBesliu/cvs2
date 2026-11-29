@@ -55,6 +55,7 @@ import { lucrarePornita } from './lucrare.ts';
 // Doar tipul ferestrei Mașina: bucata ei rămâne la cerere (un import de valoare ar trage-o în pornire).
 import type { PanouMasina as TipPanouMasina } from './PanouMasina.tsx';
 import { ConflictDeScriere, eroareDeMediu, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
+import { PROIECT_IMPLICIT } from './proiectFila.ts';
 
 type Props = {
   readonly config: RezultatConfig;
@@ -65,6 +66,8 @@ type Props = {
   readonly alegeTema: (tema: string) => void;
   /** Proiectul din browser, deschis înainte de prima randare (`proiectLocal.ts`). */
   readonly proiect: ProiectDeschis;
+  /** Id-ul proiectului filei (`proiectFila.ts`, ADR 0370 §2); fără el, proiectul de dinaintea listei. */
+  readonly idProiect?: string;
   /**
    * Ce stă în fiecare zonă a ecranului (`aranjament.ts`). Implicit, șablonul modern; un șablon clasic sau un aranjament
    * salvat de om intră pe aici, fără altă carcasă.
@@ -152,6 +155,8 @@ const Aspectul = lazy(() => import('./Aspectul.tsx').then(cuMesaje).then((m) => 
 const FrezeleMele = lazy(() => import('./FrezeleMele.tsx').then(cuMesaje).then((m) => ({ default: m.FrezeleMele }), () => ({ default: DialogNeincarcat })));
 /** Fereastra Setări (ADR 0330 §6, felia 10.4↑a-3): setările cotelor, din meniul contului, din paletă, cu Ctrl+, și din ⚙ al uneltei Cote. */
 const Setari = lazy(() => import('./Setari.tsx').then(cuMesaje).then((m) => ({ default: m.Setari }), () => ({ default: DialogNeincarcat })));
+/** Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2): proiectele din browser, din meniul contului, din paletă și cu Ctrl+O. */
+const Proiectele = lazy(() => import('./Proiectele.tsx').then(cuMesaje).then((m) => ({ default: m.Proiectele }), () => ({ default: DialogNeincarcat })));
 const incarcaProprietati = () => import('./PanouProprietati.tsx').then(cuMesaje);
 const Paleta = lazy(() => incarcaPaleta().then((m) => ({ default: m.Paleta }), () => ({ default: DialogNeincarcat })));
 // Panoul care nu se poate aduce rămâne gol: e doar de citit, iar selecția se vede și în listă și în bara de jos.
@@ -235,7 +240,7 @@ const NICIO_VECINA: readonly FoaieVecina[] = [];
  * ferestrelor. Celelalte sunt ale desenului: din Mașina, tastele lor nu fac nimic, iar alese din paletă întorc întâi la
  * Proiectare.
  */
-const ORIUNDE: ReadonlySet<string> = new Set(['vedere.paleta', 'vedere.tema', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)]);
+const ORIUNDE: ReadonlySet<string> = new Set(['vedere.paleta', 'vedere.tema', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)]);
 /**
  * Fereastra extensiei deschise (ADR 0160 §A). Nu e în `aranjament.ferestre` (lista ferestrelor aplicației, verificată la
  * încărcare): există doar cât e deschisă o extensie, iar fila ei o pune gazda extensiilor, după ale aranjamentului.
@@ -273,7 +278,7 @@ function mesajProiect(mod: ModFila, p: ProiectDeschis, motivNecitit: string): st
   return null;
 }
 
-export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
+export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
   /** Aranjamentul de acum (ADR 0250): cel de la pornire, apoi cel ales în fereastra Aspectul, adus pe loc. */
   const [aranjament, setAranjament] = useState(aranjamentPornire);
   const alegeAranjament = (id: IdAranjament): Promise<boolean> => incarcaAranjament(id).then((a) => {
@@ -298,7 +303,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [istoric, setIstoric] = useState<Istoric>(() => istoricNou(docPornire));
   const [selectie, setSelectie] = useState<readonly string[]>([]);
   // Foaia activă a ferestrei (ADR 0210 §1): o vedere, ținută în browser; fără ea, sau ștearsă, prima foaie.
-  const [foaieAleasa, setFoaieAleasa] = useState<string | null>(() => foaiaTinuta());
+  const [foaieAleasa, setFoaieAleasa] = useState<string | null>(() => foaiaTinuta(undefined, idProiect));
   // Toate foile pe pânză (ADR 0210 §1, felia 11.1↑b), estompate în jurul celei active; ținut în browser, implicit da.
   const [toateFoile, setToateFoile] = useState(toateFoileTinute);
   // Ce încadrează potrivirea următoare (toate foile); null: foaia activă, ca Home.
@@ -354,6 +359,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Fereastra Setări (ADR 0330 §6), tot cu locul focusului de dinainte. */
   const [setari, setSetari] = useState(false);
   const focusSetari = useRef<Element | null>(null);
+  /** Fereastra „Proiectele” (ADR 0370 §6), tot cu locul focusului de dinainte. */
+  const [proiecte, setProiecte] = useState(false);
+  const focusProiecte = useRef<Element | null>(null);
+  /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
+  const salvare = useRef<Promise<unknown>>(Promise.resolve());
   /** Raportul foilor (ADR 0210 §6): colțul și Z0 ale exportului, de la fereastra lui; din paletă, cele implicite. */
   const [raport, setRaport] = useState<Pick<ParametriExport, 'origine' | 'z0'> | null>(null);
   /**
@@ -583,7 +593,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     curenta.current = { ...curenta.current, foaie: id, selectie: [] };
     setFoaieAleasa(id);
     setSelectie([]);
-    tineFoaia(id);
+    tineFoaia(id, undefined, idProiect);
   };
   /** Foaia de dinainte sau următoarea din listă (PgUp / PgDn); la capăt, nimic. */
   const foaiaVecina = (pas: -1 | 1): void => {
@@ -652,6 +662,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     aspect: () => { focusAspect.current = document.activeElement; setAspect(true); },
     freze: () => { focusFreze.current = document.activeElement; setFreze(true); },
     setari: () => { focusSetari.current = document.activeElement; setSetari(true); },
+    proiecte: () => { focusProiecte.current = document.activeElement; setProiecte(true); },
     // „Arată cotele” (ADR 0330 §5): setarea „Cotele pe pânză”, adusă cu bucata setărilor cotelor (nu stă în pornire).
     cote: () => { void import('./setariCote.ts').then((m) => { m.comutaPePanza(); }, () => undefined); },
   };
@@ -826,8 +837,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   useEffect(() => {
     const dep = depozit.current;
     if (mod !== 'scriitor' || !dep || doc === dinBaza.current) return;
-    dep.scrie(doc).then(
-      () => { setEroareSalvare(null); },
+    const scrisa = dep.scrie(doc);
+    salvare.current = scrisa;
+    scrisa.then(
+      () => {
+        setEroareSalvare(null);
+        // Lista proiectelor ține minte când a fost salvat fiecare (ADR 0370 §1): la cerere, în afara pornirii.
+        void import('./proiecteBaza.ts').then((m) => m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))).catch(() => undefined);
+      },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
@@ -836,6 +853,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       },
     );
   }, [doc, mod, jurnal]);
+
+  // Numele proiectului în titlul filei (ADR 0370 §6): din lista proiectelor, adusă la cerere, după prima randare.
+  useEffect(() => {
+    void import('./proiecteBaza.ts').then((m) => m.puneTitlulProiectului(idProiect, t('proiecte.prefix'))).catch(() => undefined);
+  }, [idProiect]);
 
   // Imaginile foilor nefolosite (ADR 0272 §2): curățate o dată, în fila care scrie, după ce s-a liniștit pornirea.
   const curatat = useRef(false);
@@ -897,7 +919,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * a desenului pe care omul îl vede.
    */
   const dialogDeschis = useRef(false);
-  dialogDeschis.current = dialogExport || coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || setari || raport !== null;
+  dialogDeschis.current = dialogExport || coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || setari || proiecte || raport !== null;
   /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează. */
   const modal = (dialogDeschis.current && urechiAlese === null) || paleta;
   const modalRef = useRef(modal);
@@ -1626,7 +1648,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && urechiAlese === null && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onSetari={() => { contextVedere.setari(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
@@ -1810,6 +1832,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       )}
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
+      {proiecte && (
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
+          focusInapoi={focusProiecte.current} />
+      )}
       {cerereLucrare && (
         <DialogLucrare
           key={cerereLucrare.lucrare.id}

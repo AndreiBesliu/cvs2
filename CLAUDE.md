@@ -512,6 +512,39 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Relieful 2, canelurile și teșirea, proiectele) nu încăpeau în 32,5 kB. **Pornirea rămâne 125 kB** (cu ușa și cu
   Atelierul, 117,9: mai sunt 7,1 kB), deci o felie care atinge pornirea își face întâi loc. La plafonul următor se pun
   întâi pe masă modulele aduse la prima folosire, cu cifrele lor.
+  **Proiectele: depozitul pe proiecte (ADR 0370 §1–§2, §7, felia 15.C↑a-1, adusă din etapa 15)** gata pe 29.11, pe linia
+  Proiectelor (lucrată de sesiunea principală, ramura `wip/15.C-proiecte`), unită în `main` pe 29.11 (`63699ec3`). ADR
+  0370, acceptat de owner cu 1c, 2a, 3a, 4a.
+  Browserul ține mai multe proiecte: versiunile fiecăruia stau în `cncvs2-proiecte` sub cheia `[id, rev]`, cu blocarea de
+  scriitor și canalul proiectului (`src/app/proiectLocal.ts`, `deschideProiect(id)`); proiectul de până acum rămâne sub
+  `proiect`, cu numele de atunci. Fila își citește proiectul la pornire (`src/app/proiectFila.ts`: ancora
+  `#proiect=<id>`, apoi fila, apoi ultimul deschis în browser; cheia `cncvs2.proiect`, în `sessionStorage` și în
+  `localStorage`). Fără interfață încă: lista și fereastra „Proiectele” vin în 15.C↑a-2. **Cine citește versiunile
+  păstrate ca să afle ce resurse se mai folosesc (curățarea imaginilor, a reliefurilor, a oricărei baze noi ținute după
+  amprentă) le ia pe ale tuturor proiectelor, cu `citesteVersiunile`:** înainte, fila unui proiect ar fi șters resursele
+  celorlalte. **O probă e2e care citește `cncvs2-proiecte` găsește cheile mai multor proiecte; a proiectului de până
+  acum e `['proiect', rev]`.** Documentul rămâne v32; nimic pe server. Felia: pornirea +0,3 kB (112,4; cu ușa și cu
+  Atelierul 118,2 / 125), totalul +0,3 kB (967,8 / 1 200).
+  **Lista și fereastra „Proiectele” (ADR 0370 §1, §2, §6, felia 15.C↑a-2)** gata pe 29.11, pe aceeași linie, unită în `main` odată cu a-1. Fereastra
+  (`src/app/Proiectele.tsx`, la cerere, cu modulul de mesaje `proiecte`) se deschide din meniul contului (rândul
+  „Proiectele…”, înaintea frezelor), din paletă (`vedere.proiecte`, de oriunde) și cu Ctrl+O: proiectele din browser, cu
+  cel deschis în filă marcat; „Deschide” (fila așteaptă salvarea, pune proiectul în adresă și se reîncarcă pe el), „În
+  filă nouă”, „Redenumește”, „Proiect nou”. Lista e un catalog într-o bază a ei (`cncvs2-proiecte-lista`,
+  `src/app/proiecteBaza.ts`; regulile pure în `src/app/proiecteLista.ts`), refăcut din cheile versiunilor când lipsește;
+  un nume folosit primește „(2)”. **Proiectul filei e `idProiect`, dat aplicației de pornire (`main.tsx`): cine are
+  nevoie de el îl ia de acolo, nu citește adresa.** **Un rând nou în meniul contului se numără și în `meniuCont.test.ts`,
+  `manual.test.ts`, `cont.spec.ts` și `tichete.emulator.spec.ts`; un capitol nou al manualului, și în `manual.spec.ts`
+  (45).** Documentul rămâne v32; nimic pe server. Felia: pornirea +0,2 kB (112,6; cu ușa și cu
+  Atelierul 118,4 / 125), totalul +4,0 kB (971,8 / 1 200).
+  **Numele proiectului în titlul filei, foaia activă pe proiect, proiectul filei neschimbat cu o lucrare pornită (ADR 0370
+  §2, §6, felia 15.C↑a-3)** gata pe 29.11, pe aceeași linie, unită în `main` odată cu ele. Titlul filei browserului poartă numele proiectului, după
+  părțile lucrărilor („45 % · Raft · CNC Vector Studio”; `titluFila.ts`, sursa `proiect`). Foaia activă se ține pe proiect
+  (`cheieFoaie`, `src/app/foaiaActiva.ts`; proiectul de până acum, sub cheia veche). Cu o lucrare pornită pe mașină din
+  filă, fereastra „Proiectele” oprește „Deschide” și „Creează și deschide”, cu motivul; „În filă nouă” rămâne. **O probă
+  e2e care citește titlul filei îl cere cu numele proiectului („Proiect 1 · CNC Vector Studio”). O vedere ținută în
+  browser care ține de un proiect își pune id-ul lui în cheie, ca foaia activă.** Urmează 15.C↑a-4 („Duplică” și coșul de
+  30 de zile) și 15.C↑a-5 (miniatura). Felia: pornirea +0,1 kB (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul
+  +0,4 kB (972,2 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -2205,6 +2238,37 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza (a optzeci și treia unire din cloud): **Proiectele: depozitul pe proiecte, lista și fereastra
+  „Proiectele”, titlul filei (15.C↑a-1, a-2, a-3), unite în `main`** (sesiunea principală, ramura `unire-2911f`, din
+  `a2efdd16`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte`, `5b6b21b9`, PR-ul
+  `AndreiBesliu/cvs2#90` (ADR 0370, acceptat de owner cu 1c, 2a, 3a, 4a; pornită la „ok, ridica plafonul la 1200 kB si
+  porneste cele patru si poti incepe 4.Proiectele”), unite în `63699ec3`: browserul ține mai multe proiecte, fiecare cu
+  versiunile lui; fereastra „Proiectele” (meniul contului, paleta, Ctrl+O) le arată, cu „Deschide”, „În filă nouă”,
+  „Redenumește” și „Proiect nou”; numele proiectului stă în titlul filei, foaia activă se ține pe proiect, iar cu o
+  lucrare pornită pe mașină proiectul filei nu se schimbă. Găsit la cercetare și reparat în a-1, cu proba: curățarea de
+  la pornire ar fi șters imaginile și reliefurile celorlalte proiecte. Otrăvurile 32 / 32, 50 / 50 și 18 / 18. Documentul
+  rămâne v32; nimic pe server. `main` nu se mișcase, deci **arborele unirii e chiar al lui `5b6b21b9`** și a intrat pe
+  porțile lui: completul 46266474508, verde (unit 11 204 / 0, 12 sărite pe Linux; e2e 1 077 / 1 077; funcțiile pe emulatoare 142 / 142; paginile 62 / 62); rapidul 46266472428, verde. Pornirea 112,7 kB (cu ușa și cu Atelierul 118,5 / 125), totalul
+  972,6 / 1 200 kB. Pe test pleacă împreună cu 16.A↑f-6 (lotul 74). Gata pe ramuri, de unit în lotul
+  următor al liniei: 15.C↑a-4 („Duplică” și „Proiecte șterse”, coșul de 30 de zile; `wip/15.C-proiecte-a4`, otrăvurile
+  50 / 50); scrisă, cu otrăvurile din browser în lucru: 15.C↑a-5 (desenul foii active pe fiecare proiect;
+  `wip/15.C-proiecte-a5`). **În stiva de uniri, fiecare cu completul ei pornit, în ordinea rapoartelor:** 3.Co a
+  atelierului (`706c3a7d`, lanțul șenilei, Easy 3Draw 18.52.0; `unire-2911g`), 16.B↑a a frezelor (`629c3103`,
+  documentul v33; `unire-2911h`), 18.1↑h-10 a reliefului (`ec773e06`; `unire-2911i`), 19.1↑a și 19.1↑b ale
+  reliefului (`6aad4133`; `unire-2911j`).
+  **Numerele schemei, date liniilor care le-au cerut:** **v34, linia frezelor** (16.B↑b, câmpul `canelura` pe un profil
+  pe linie; la „continua cu 16.B↑b” al owner-ului, spus în sesiunea liniei la 15:20, verificat în transcrierea ei);
+  **v35, linia „3D din modele”** (20.1↑c, forma `model` a elementului; la „continua cu 20.1↑c”, spus în sesiunea liniei
+  la 15:18, verificat). „3D din modele” ceruse prima și primise v34; la 15:57 le-am schimbat între ele, fiindcă
+  16.B↑b era gata, în afară de schemă, iar 20.1↑c nu-și scrisese încă partea de document: așa, lanțul frezelor stă pe o
+  singură ramură (v33, 16.B↑a, `decalare`, încă la porți; apoi v34). **v36, tot linia frezelor** (16.B↑c, câmpul
+  `incrucisari`; la „continua cu 16.B↑c”, raportat de linie la 16:11; oracolul ei independent pornește doar cu „da”-ul
+  owner-ului). **v37, deocamdată, linia reliefului** (19.1↑c, `reteta` pe un strat de relief, ADR 0325, răspunsul 1a; la
+  „pornește 19.1↑c”, raportat de linie la 16:16). Numerele se unesc în ordine, iar **după v35 ordinea finală se
+  hotărăște la raport**: felia gata prima ia numărul mai mic (schimbul e mecanic: migrarea, numărul, rândul din
+  corpusul de aur, `schema: N` în probe). **Următorul număr liber e v38.** **La owner:** de încercat
+  fereastra „Proiectele” pe test (Ctrl+O); întrebările ADR 0325 (în sesiunea liniei reliefului); restul listei,
+  neschimbat.
 - 29.11.2026, după-amiaza (a optzeci și doua unire din cloud): **„Pune-o înapoi în bibliotecă” pentru o freză profilată
   (16.A↑f-6), unită în `main`** (sesiunea principală, ramura `unire-2911e`, din `309bb1aa`). Linia frezelor, ramura
   `wip/16.A-freze-f6`, `68826b0d`, PR-ul `AndreiBesliu/cvs2#86` (ADR 0304 §5; pornită la „continua cu recomandările” al
@@ -2237,6 +2301,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     principale;
   - **3D din modele:** ADR 0350 e propus pe ramura liniei, cu schița și opt întrebări; răspunsurile, în sesiunea ei.
 
+- 29.11.2026, după-amiaza: **Proiectele: ADR 0370 acceptat** (formularul celor patru întrebări, în sesiunea principală:
+  „Tot, cu bifă”; „În browser, fișier legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după
+  (Recomandat)”, adică 1c, 2a, 3a, 4a):
+  - **fișierul `.cvs2`** e arhiva întreagă (documentul, imaginile de pe foaie, dalele reliefului, miniatura), iar la
+    salvare bifa „Fără imagini și reliefuri” îl face mic; fonturile și „Frezele mele” nu intră în el;
+  - **proiectul stă în browser**, cu versiunile lui; Ctrl+S care scrie înapoi în fișierul deschis vine mai târziu
+    (felia 15.C↑d, în Chrome și Edge);
+  - **„Șterge” duce proiectul în „Proiecte șterse”**, de unde se poate readuce 30 de zile; după aceea pleacă singur;
+  - **proiectele în cont și fluxul telefonului** vin imediat după feliile a–c, pe aceeași linie, cu ADR 0371 și
+    întrebările lor.
+
+  Feliile: 15.C↑a-1 (depozitul pe proiecte, fără interfață; în lucru), a-2 (lista și fereastra „Proiectele”), b
+  (fișierul `.cvs2`), c (versiunile), apoi d și e. Documentul rămâne v32; nimic pe server până la e.
 - 29.11.2026, după-amiaza: **plafonul total 1 200 kB și patru lucruri pornite** („ok, ridica plafonul la 1200 kB si
   porneste cele patru si poti incepe 4.Proiectele”, în sesiunea principală, la lista de la prânz):
   - **plafonul total 1 200 kB** (ADR 0147, scris de sesiunea principală; constanta porții din

@@ -148,6 +148,8 @@ export const ro = {
   'vedere.aspect': 'Aspectul interfeței',
   'vedere.freze': 'Frezele mele',
   'vedere.setari': 'Setări',
+  'vedere.proiecte': 'Proiectele',
+  'proiecte.prefix': 'Proiect',
   'vedere.cote': 'Arată cotele',
   'tema.auto': 'după sistem',
   'tema.luminoasa': 'luminoasă',

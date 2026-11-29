@@ -7,7 +7,7 @@
  * vreo versiune păstrată, pusă de cel puțin o zi, se șterge. Cele folosite se citesc din textul documentelor, fără ușă, deci
  * modulul nu depinde de schema documentului. În timpul lucrului nu se șterge nimic (Ctrl+Z poate aduce un model înapoi).
  */
-import { texteVersiuni } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectLocal.ts';
 import { PASTRATA_CEL_PUTIN_MS } from './imaginiFoaie.ts';
 
 const BAZA = 'cncvs2-modele';
@@ -94,7 +94,9 @@ export function modeleDeSters(pastrate: Iterable<{ readonly amprenta: string; re
  */
 export async function curataLaPornire(doc: unknown, idb: IDBFactory = indexedDB): Promise<number> {
   if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
-  const folosite = modeleDinTexte([JSON.stringify(doc), ...await texteVersiuni(idb)]);
+  const folosite = modeleDinTexte([JSON.stringify(doc)]);
+  // Versiunile tuturor proiectelor (ADR 0370): o rețea folosită de alt proiect nu se șterge.
+  await citesteVersiunile((text) => { for (const r of modeleDinTexte([text])) folosite.add(r); }, idb);
   const db = await deschide(idb);
   try {
     const tx = db.transaction(RETELE, 'readwrite');
