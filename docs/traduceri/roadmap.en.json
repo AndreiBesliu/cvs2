@@ -2393,6 +2393,10 @@
       "ro": "Operatorul datelor și adresa de contact pentru nota de confidențialitate a contului (ADR 0116 §18; fără implicit); până atunci, locurile lor rămân marcate în panoul contului",
       "en": "The data controller and the contact address for the account’s privacy notice (ADR 0116 §18; no default); until then, their places stay marked in the account panel"
     },
+    "6f453fc21f1c3153": {
+      "ro": "Relieful 2",
+      "en": "Relief 2"
+    },
     "6f47e8a6c002583b": {
       "ro": "Trasarea pe culori",
       "en": "Tracing by colour"

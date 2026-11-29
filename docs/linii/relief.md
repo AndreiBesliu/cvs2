@@ -362,3 +362,6 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     de colț (otrava S02); proba lui are relieful decalat cu un sfert de pixel.
   - **Modelul reliefului e interpolat între centrele celulelor:** un perete „vertical” dintr-o imagine e o pantă de o celulă, deci
     ce lasă o bilă lângă el iese ceva mai mult decât pe hârtie, cu peretele drept; proba e2e cere doar marginea de jos.
+- **29.11: Relieful 2 pornit** (etapa 19, la cuvântul owner-ului transmis de sesiunea principală): ADR 0325 propus, cu schița
+  (<https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh>) și șase întrebări; pe ramura `wip/19.1-relief2`, din `main`. Codul
+  (19.1↑a…) pornește după răspunsuri. ADR-urile libere ale liniei: 0326–0329 (apoi 0380–0389, de la sesiunea principală).

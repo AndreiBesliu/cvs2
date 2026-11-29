@@ -17591,3 +17591,13 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
+
+## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si porneste cele patru si poti
+incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 14:30, pe `wip/19.1-relief2`, din `main`.
+**Completed:** 29.11, 14:28.
+
+- **ADR 0325, propus:** straturile din forme (patru profiluri pe distanța exactă la contur), Zero / Zero Rest, relieful din text,
+  operațiile pe un strat, estomparea și pantele, analiza, volumul și greutatea; feliile 19.1↑a–k; șase întrebări, cu recomandarea.
+- **Schița:** <https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh> (profilurile la scară, macheta, formularul). Fără cod de produs.
