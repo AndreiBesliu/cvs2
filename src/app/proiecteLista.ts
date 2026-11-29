@@ -18,7 +18,13 @@ export interface ProiectListat {
   readonly creat: number | null;
   /** Când a fost salvat ultima oară, cât se știe; null până la prima salvare văzută de listă. */
   readonly schimbat: number | null;
+  /** Când a fost mutat în „Proiecte șterse” (ADR 0370 §8); lipsă: nu e șters. De acolo se poate readuce `ZILE_COS` zile. */
+  readonly sters?: number | undefined;
 }
+
+/** Un proiect șters se poate readuce atâtea zile; apoi pleacă de tot, cu versiunile lui. */
+export const ZILE_COS = 30;
+const ZI_MS = 24 * 60 * 60 * 1000;
 
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const semne = (s: string): string[] => [...s];
@@ -76,7 +82,8 @@ const data = (x: unknown): boolean => x === null || (typeof x === 'number' && Nu
 export function esteProiectListat(x: unknown): x is ProiectListat {
   if (typeof x !== 'object' || x === null) return false;
   const o = x as Record<string, unknown>;
-  return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat']);
+  return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat'])
+    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])));
 }
 
 /**
@@ -105,3 +112,21 @@ export function ordonate(lista: readonly ProiectListat[]): ProiectListat[] {
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
 }
+
+/** Proiectele din listă (neșterse): cele din fereastră, cele între care un nume trebuie să fie singur. */
+export const active = (lista: readonly ProiectListat[]): ProiectListat[] => lista.filter((p) => p.sters === undefined);
+
+/** „Proiecte șterse”: ultimul șters, întâi. */
+export const sterse = (lista: readonly ProiectListat[]): ProiectListat[] =>
+  lista.filter((p) => p.sters !== undefined).sort((a, b) => (b.sters ?? 0) - (a.sters ?? 0));
+
+/** Câte zile mai poate fi readus un proiect șters (o zi începută se numără întreagă; cel mult `ZILE_COS`); null dacă nu e șters. */
+export function zileRamase(p: ProiectListat, acum: number): number | null {
+  if (p.sters === undefined) return null;
+  return Math.min(ZILE_COS, Math.max(0, Math.ceil((p.sters + ZILE_COS * ZI_MS - acum) / ZI_MS)));
+}
+
+/** Id-urile proiectelor șterse de cel puțin `ZILE_COS` zile: pleacă de tot la curățarea de la pornire. */
+export const deGolit = (lista: readonly ProiectListat[], acum: number): string[] =>
+  lista.filter((p) => p.sters !== undefined && p.sters + ZILE_COS * ZI_MS <= acum).map((p) => p.id);
+

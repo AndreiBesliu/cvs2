@@ -869,9 +869,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
         else jurnal.adauga('salvare', e);
       };
-      import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
-      import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      // Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
+      // care nu le mai folosește nimeni pleacă apoi, la curățarea lor.
+      void import('./proiecteBaza.ts').then((m) => m.golesteCosul(Date.now(), t('proiecte.prefix'))).catch(cadere).then(() => {
+        import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+        // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
+        import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      });
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);

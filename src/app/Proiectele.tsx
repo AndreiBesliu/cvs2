@@ -1,6 +1,7 @@
 /**
  * Fereastra „Proiectele” (ADR 0370 §1, §2, §6, felia 15.C↑a-2; tabla „Proiectele” a schițelor): proiectele din browser, cu
- * cel deschis în filă marcat. Deschide (fila se reîncarcă pe proiectul ales), „În filă nouă”, Redenumește, Proiect nou.
+ * cel deschis în filă marcat. Deschide (fila se reîncarcă pe proiectul ales), „În filă nouă”, Redenumește, Duplică, Șterge
+ * (în „Proiecte șterse”, de unde se readuce 30 de zile, ADR 0370 §8), Proiect nou.
  * Se deschide din meniul contului („Proiectele…”), din paletă (`vedere.proiecte`) și cu Ctrl+O.
  *
  * Lista e un catalog (`proiecteBaza.ts`): versiunile fiecărui proiect stau în depozit (`proiectLocal.ts`). Nimic nu se
@@ -12,8 +13,8 @@ import '../i18n/proiecte.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { limba, t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import { adaugaProiect, adresaProiect, citesteLista, redenumeste, titluProiect, treciPeProiect } from './proiecteBaza.ts';
-import { atins, numeCurat, numeNou, ordonate, type ProiectListat } from './proiecteLista.ts';
+import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, titluProiect, treciPeProiect } from './proiecteBaza.ts';
+import { active, atins, numeCurat, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type ProiectListat } from './proiecteLista.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -35,8 +36,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
 }): ReactNode {
   useLimba();
   const prefix = t('proiecte.prefix');
-  const [lista, setLista] = useState<readonly ProiectListat[] | null>(null);
+  /** Toate proiectele din catalog, și cele șterse; null cât se citește. */
+  const [toate, setToate] = useState<readonly ProiectListat[] | null>(null);
+  const lista = toate ? ordonate(active(toate)) : null;
+  const cosul = toate ? sterse(toate) : [];
   const [eroare, setEroare] = useState('');
+  /** Ce s-a făcut ultima oară (o copie, o ștergere, o readucere), spus sub listă. */
+  const [stare, setStare] = useState('');
+  /** Proiectul șters pentru care se întreabă „Ștergi de tot?”. */
+  const [intrebare, setIntrebare] = useState<string | null>(null);
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -47,7 +55,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
 
   useEffect(() => {
     let viu = true;
-    citesteLista(prefix, idProiect).then((l) => { if (viu) setLista(ordonate(l)); }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
+    citesteLista(prefix, idProiect).then((l) => { if (viu) setToate(l); }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
     return () => { viu = false; };
   }, [prefix, idProiect]);
   // La închidere (curățarea rulează după ce aplicația nu mai e inertă), focusul se întoarce unde era.
@@ -55,7 +63,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   // Focusul pe proiectul deschis aici, de îndată ce lista a venit; după o redenumire, pe butonul ei.
   const primit = useRef(false);
   useEffect(() => {
-    if (!lista) return;
+    if (!toate) return;
     if (focusDupa.current !== null) {
       cutie.current?.querySelector<HTMLElement>(`[data-proiect="${focusDupa.current}"] [data-buton="redenumeste"]`)?.focus();
       focusDupa.current = null;
@@ -63,8 +71,11 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
       primit.current = true;
       (cutie.current?.querySelector<HTMLElement>('[data-deschis] ~ .proiect-butoane [data-buton="deschide"]')
         ?? cutie.current?.querySelector<HTMLElement>('[data-buton="deschide"], [data-buton="inchide"]'))?.focus();
+    } else if (cutie.current && !cutie.current.contains(document.activeElement)) {
+      // Butonul apăsat a plecat odată cu rândul lui (un proiect șters sau readus): focusul rămâne în fereastră.
+      cutie.current.querySelector<HTMLElement>('[data-buton="deschide"], [data-buton="inchide"]')?.focus();
     }
-  }, [lista]);
+  }, [toate]);
   // Escape renunță întâi la redenumire (câmpul îl oprește), apoi închide fereastra, oriunde ar fi focusul.
   useEscapeFereastra(onInchide);
 
@@ -96,8 +107,44 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
       if (id === idProiect) titluProiect(l.find((p) => p.id === id)?.nume ?? null);
       focusDupa.current = id;
       setRedenumit(null);
-      setLista(ordonate(l));
+      setToate(l);
     }, (e: unknown) => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); });
+  };
+  const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
+  const reciteste = (): Promise<void> => citesteLista(prefix, idProiect).then((l) => { setToate(l); });
+  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); };
+  /** O copie a proiectului; pentru cel al filei, întâi salvarea lui, ca să fie copiată ultima versiune. */
+  const duplicaProiectul = (p: ProiectListat): void => {
+    curata();
+    void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())
+      .then(() => duplica(p.id, prefix, Date.now()))
+      .then((c) => reciteste().then(() => { if (c) setStare(t('proiecte.stare.copie', { copie: c.nume, nume: p.nume })); }))
+      .catch(nereusit);
+  };
+  /** „Șterge” mută proiectul în „Proiecte șterse”: se poate readuce, deci nu întreabă. */
+  const stergeProiectul = (p: ProiectListat): void => {
+    curata();
+    sterge(p.id, prefix, Date.now()).then((r) => {
+      if (r === 'deschis') {
+        setEroare(t('proiecte.sterge.deschis', { nume: p.nume }));
+        return undefined;
+      }
+      return reciteste().then(() => { if (r === 'ok') setStare(t('proiecte.stare.sters', { nume: p.nume, zile: ZILE_COS })); });
+    }).catch(nereusit);
+  };
+  const readuProiectul = (p: ProiectListat): void => {
+    curata();
+    readu(p.id, prefix).then((x) => reciteste().then(() => { if (x) setStare(t('proiecte.stare.readus', { nume: x.nume })); })).catch(nereusit);
+  };
+  const stergeDeTotProiectul = (p: ProiectListat): void => {
+    curata();
+    stergeDeTot(p.id).then((r) => {
+      if (r === 'deschis') {
+        setEroare(t('proiecte.sterge.deschis', { nume: p.nume }));
+        return undefined;
+      }
+      return reciteste();
+    }).catch(nereusit);
   };
   const tastaInNume = (ev: KeyboardEvent): void => {
     if (ev.key !== 'Escape') return;
@@ -106,7 +153,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
     ev.stopPropagation();
     focusDupa.current = redenumit?.id ?? null;
     setRedenumit(null);
-    setLista((l) => (l ? [...l] : l));
+    setToate((l) => (l ? [...l] : l));
   };
   const cand = new Intl.DateTimeFormat(limba(), { dateStyle: 'medium', timeStyle: 'short' });
   const data = (p: ProiectListat): string => {
@@ -141,7 +188,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           aria-invalid={redenumit.gresit} aria-describedby={redenumit.gresit ? `proiect-gresit-${p.id}` : undefined}
                           onChange={(ev) => { setRedenumit({ id: p.id, text: ev.currentTarget.value, gresit: false }); }} onKeyDown={tastaInNume} />
                         <button type="submit" data-buton="salveaza">{t('proiecte.salveaza')}</button>
-                        <button type="button" data-buton="renunta" onClick={() => { focusDupa.current = p.id; setRedenumit(null); setLista((l) => (l ? [...l] : l)); }}>{t('proiecte.renunta')}</button>
+                        <button type="button" data-buton="renunta" onClick={() => { focusDupa.current = p.id; setRedenumit(null); setToate((l) => (l ? [...l] : l)); }}>{t('proiecte.renunta')}</button>
                         {redenumit.gresit ? <p id={`proiect-gresit-${p.id}`} className="proiect-gresit" role="alert">{t('proiecte.nume-gresit')}</p> : null}
                       </form>
                     ) : (
@@ -160,6 +207,9 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                             <button type="button" data-buton="fila-noua" onClick={() => { window.open(adresaProiect(p.id), '_blank', 'noopener'); }}>{t('proiecte.fila-noua')}</button>
                           )}
                           <button type="button" data-buton="redenumeste" onClick={() => { setRedenumit({ id: p.id, text: p.nume, gresit: false }); }}>{t('proiecte.redenumeste')}</button>
+                          <button type="button" data-buton="duplica" onClick={() => { duplicaProiectul(p); }}>{t('proiecte.duplica')}</button>
+                          <button type="button" data-buton="sterge" disabled={aici} title={aici ? t('proiecte.sterge.aici') : undefined}
+                            onClick={() => { stergeProiectul(p); }}>{t('proiecte.sterge')}</button>
                         </div>
                       </>
                     )}
@@ -167,6 +217,36 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                 );
               })}
             </ul>
+            {cosul.length > 0 ? (
+              <details className="proiecte-sterse" data-testid="proiecte-sterse">
+                <summary>{t('proiecte.sterse', { cate: cosul.length })}</summary>
+                <ul>
+                  {cosul.map((p) => {
+                    const zile = zileRamase(p, Date.now()) ?? 0;
+                    return (
+                      <li key={p.id} className="proiect" data-proiect-sters={p.id}>
+                        <div className="proiect-cap">
+                          <strong className="proiect-nume" translate="no">{p.nume}</strong>
+                          <small className="proiect-cand">{zile > 0 ? t('proiecte.sterse.zile', { n: zile }) : t('proiecte.sterse.azi')}</small>
+                        </div>
+                        {intrebare === p.id ? (
+                          <div className="proiect-butoane proiect-intrebare" data-intrebare="" role="group">
+                            <p>{t('proiecte.sterge-de-tot.intrebare', { nume: p.nume })}</p>
+                            <button type="button" data-buton="da-sterge" onClick={() => { stergeDeTotProiectul(p); }}>{t('proiecte.sterge-de-tot.da')}</button>
+                            <button type="button" data-buton="nu-sterge" onClick={() => { setIntrebare(null); }}>{t('proiecte.renunta')}</button>
+                          </div>
+                        ) : (
+                          <div className="proiect-butoane">
+                            <button type="button" data-buton="readu" onClick={() => { readuProiectul(p); }}>{t('proiecte.readu')}</button>
+                            <button type="button" data-buton="sterge-de-tot" onClick={() => { setIntrebare(p.id); }}>{t('proiecte.sterge-de-tot')}</button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            ) : null}
           </section>
           <form className="proiecte-nou" aria-labelledby="proiecte-nou-titlu" onSubmit={creeaza}>
             <h3 id="proiecte-nou-titlu">{t('proiecte.nou')}</h3>
@@ -177,6 +257,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
             <p className="proiecte-nota">{t('proiecte.nou.nota')}</p>
           </form>
         </div>
+        <p className="proiecte-stare" data-testid="proiecte-stare" role="status">{stare}</p>
         <p className="proiecte-eroare" role="alert">{eroare}</p>
         <div className="butoane">
           <button type="button" data-buton="inchide" onClick={onInchide}>{t('proiecte.inchide')}</button>

@@ -153,3 +153,38 @@
   background: var(--s-rosu);
 }
 
+/* Ce s-a făcut ultima oară (o copie, o ștergere, o readucere). */
+.proiecte-stare {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+  overflow-wrap: anywhere;
+}
+
+.proiecte-stare:empty {
+  display: none;
+}
+
+/* „Proiecte șterse” (ADR 0370 §8): strânse sub listă; se readuc 30 de zile. */
+.proiecte-sterse {
+  margin-top: var(--sp-3);
+}
+
+.proiecte-sterse summary {
+  padding: var(--sp-2) 0;
+  font-size: var(--fs-3);
+  color: var(--t-slab);
+  cursor: pointer;
+}
+
+.proiecte-sterse ul {
+  margin-top: var(--sp-2);
+}
+
+.proiect-intrebare p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-3);
+  overflow-wrap: anywhere;
+}
+
