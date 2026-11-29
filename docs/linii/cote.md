@@ -61,9 +61,12 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **10.4↑h, gata:** cotele au pe pânză mărimea fixă pe ecran („Înălțimea pe ecran”, 12 px), de la pragul de zoom al
     aplicației (6 %) în sus; sub el se micșorează. În `Cote.tsx`, `stil` e stilul pânzei și `stilHartie` cel în mm.
   - **10.4↑i, gata** (`wip/10.4-cote-i`): ochiul cotelor stă pe rândul foii, pentru orice foaie cu cote.
-  - **Urmează:** 10.4↑j (previzualizarea vie la scalare, cu cotele; comutator în
-    Setări, pornit), 10.4↑k (unghiurile în Măsoară: colțul sub maus, două laturi), 10.4↑l (pragul de zoom, reglat din
-    `/admin`, prin callable-ul `preferinte`). Rigla (mărimea foii la capăt) e felia 6.W↑, ADR 0060.
+  - **10.4↑j, gata** (`wip/10.4-cote-j`): previzualizarea vie la scalare și rotire, cu cotele; comutatorul în Setări › Pânza.
+  - **10.4↑k, gata** (`wip/10.4-cote-k`): unghiurile în Măsoară (colțul de sub cursor, unghiul dintre două laturi).
+  - **10.4↑l, gata** (`wip/10.4-cote-l`): pragul de zoom al cotelor, hotărât de owner din `/admin` (fila Setări,
+    „Aplicația”), prin callable-ul `preferinte` (acțiunea `aplicatie`, documentul `setari/aplicatie`); editorul îl
+    primește cu citirea setărilor din cont și îl ține în browser. **Serverul se publică înaintea site-ului.**
+  - Rigla (mărimea foii la capăt) e felia 6.W↑, ADR 0060.
 
 - **24.11:** linia pornită; ramura făcută din `main` (`41233474`), cu `main` adus (`e3a9e512`, A.7).
 - **24.11, ADR 0330 propus**, fără cod de produs: unealta Cote (D), cu felurile în bara ei și „Măsoară” (M); lipirea pe

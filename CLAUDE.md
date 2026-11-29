@@ -698,6 +698,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pe rânduri care trebuie să încapă se probează și cu un font lat** (`--font` pe Verdana; pe Linux, `system-ui` e lat), la 390,
   360 și 320 px. În CI, o probă e2e căzută își lasă urma și captura (`trace` / `screenshot` doar cu `CI`), iar rularea de
   noapte pune contextul paginii în jurnal și păstrează `test-results/` o săptămână: o cădere doar pe Linux se citește de acolo.
+  **Bara de sus și extensia ei, pe două rânduri când nu încap (ADR 0053, completarea din 29.11; felia 3.Az)** gata pe
+  29.11, în sesiunea principală, la cererea owner-ului („as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2
+  randuri”, cu captura ferestrei lui de ~1280 px, unde „3D” ieșea din fereastră), pe `wip/3.Az-extensie-randuri`: peste
+  telefon, bara, grupurile ei și extensia se rup pe rânduri; peste 75 rem, rândul barei are o singură coloană (cu trei,
+  extensia lățea grila și nu se rupea); sub 95 rem, butoanele extensiei au 36 px, deci la 1280 px încape pe un rând; foaia
+  se potrivește din nou când extensia iese mai înaltă decât locul ei. **O probă care cere „bara încape la 1280 px” cere și un
+  singur rând (înălțimea sub 60 px): marginea din dreapta singură trece mereu, fiindcă bara se rupe. Un buton nou în
+  extensie nu mai iese din fereastră, dar o poate trece pe două rânduri la 1280 px: `bara.randuri.spec.ts` o spune.**
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -1701,6 +1709,31 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `wip/10.4-cote-i`, unită în `main` pe 29.11 (`d37f5223`): ochiul care ascunde cotele unei foi stă pe rândul ei din listă, înaintea lui ⋯, pentru orice foaie
   cu cote, și una care nu e activă; rândul „Cote (N)” rămâne fără ochi. **O probă e2e ia ochiul de pe rândul foii**
   (`.lista-vectori [data-foaie] .foaie-cap [data-testid="lista-cote-ochi"]`), nu din `lista-cote`. Felia: pornirea +0.
+  **Previzualizarea vie la scalare și rotire, cu cotele (ADR 0330, „Implementarea (10.4↑j)”, felia 10.4↑j)** gata pe
+  29.11, pe `wip/10.4-cote-j`: cât se trage de un mâner al uneltei Transformare, formele alese se desenează cum ar ieși,
+  iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, `src/model/transformare.ts`,
+  pură, peste `transforma`); la eliberare intră în document, la Escape nu rămâne nimic. Comutatorul: **Setări › Pânza**
+  (secțiune nouă; `src/app/setariPanza.ts`, `cncvs2.panza`), pornit implicit. **O setare nouă a pânzei intră în
+  `setariPanza.ts` și în secțiunea Pânza. O probă e2e care alege o formă cu altă formă aleasă nu dă clic sub cea aleasă:
+  acolo stă bara plutitoare a selecției, cu butonul de ștergere** (proba feliei a șters așa un cerc).
+  **Unghiurile în Măsoară (ADR 0330, „Implementarea (10.4↑k)”, felia 10.4↑k)** gata pe 29.11, pe `wip/10.4-cote-k`: cu
+  cursorul pe un colț (două laturi drepte), Măsoară arată unghiul lui fără niciun clic, iar Enter îl păstrează ca o cotă a
+  unghiului; cu amândouă punctele măsurii apăsate pe laturi drepte, măsura spune și unghiul dintre ele, de partea în care
+  s-a dat clic, cu „Păstrează unghiul” (la paralele, distanța dintre ele). Partea pură e `src/model/masuraUnghi.ts`. **Un
+  clic pe o latură, în Măsoară, ține și latura: o probă e2e care măsoară două puncte de pe laturi diferite vede în cip și
+  „Între laturi: …”.**
+  **Un cip plutitor al pânzei care are butoane se ține în zona ei liberă (`useInZona`, `src/app/inZona.ts`): pânza se
+  întinde pe sub panouri, iar proba lui se face și cu fontul lat** (completul unirii a căzut așa: „Păstrează unghiul”,
+  acoperit de panoul din dreapta pe Linux).
+  **Pragul de zoom al cotelor, hotărât de owner din `/admin` (ADR 0330, „Implementarea (10.4↑l)”, felia 10.4↑l)** gata pe
+  29.11, pe `wip/10.4-cote-l`: în fila Setări a adminului, secțiunea **Aplicația**, cu „Pragul de zoom al cotelor (%)”
+  (1–100, implicit 6) și istoricul lui. Documentul `setari/aplicatie` îl scrie doar owner-ul, prin callable-ul
+  `preferinte` (acțiunea `aplicatie`, pe versiunea văzută, cu auditul `setari.aplicatie`); regula îi dă doar lui citirea.
+  Editorul îl primește cu citirea setărilor din cont (`aplicatie`, în răspunsul lui `citeste`) și îl ține în browser
+  (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`); nimic nou la pornire. **O setare nouă a aplicației hotărâtă de
+  owner intră în `shared/setariAplicatie.ts`, ca alt câmp al aceluiași document, cu rândul ei în formularul „Aplicația”
+  (`src/admin/setari/SetariAplicatiei.tsx`) și în istoric (`schimbariAplicatie`).** **Pe test și pe live, serverul se
+  publică înaintea site-ului** (funcția `preferinte`, regulile). Documentul proiectului, neatins.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea

@@ -260,7 +260,8 @@ export const stilCote = (s: SetariCote): StilCota => ({
 
 /**
  * Pragul de zoom al aplicației, în procente (ADR 0330, completarea din 29.11): de la el în sus, cotele au pe pânză mărimea
- * aleasă în pixeli; sub el se micșorează odată cu desenul, ca să nu acopere foile privite de departe.
+ * aleasă în pixeli; sub el se micșorează odată cu desenul, ca să nu acopere foile privite de departe. Acesta e implicitul:
+ * owner-ul îl poate schimba din `/admin`, iar editorul folosește valoarea venită din cont (`pragZoomCote.ts`, felia 10.4↑l).
  */
 export const PRAG_ZOOM_COTE = 6;
 

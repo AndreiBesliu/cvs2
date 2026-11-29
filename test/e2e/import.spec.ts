@@ -750,7 +750,7 @@ test('fișierele stau împreună în bara de sus (cererea din 28.10): „Import�
   expect(ordine).toEqual(['import.svg', 'export.gcode']);
   // Exportul vectorilor nu mai e un buton al lui (stă în fereastra exportului), nici în extensia barei.
   await expect(page.locator('[data-editare="vectori"]')).toHaveCount(0);
-  await expect(page.locator('[data-camp="fisier-svg"]')).toHaveAttribute('accept', /\.dxf,image\/vnd\.dxf,application\/dxf,\.pdf,application\/pdf,\.ai,\.eps,application\/postscript,\.wmf,\.png,\.jpg,\.jpeg,\.jfif,\.webp,\.gif,\.bmp,\.tif,\.tiff$/);
+  await expect(page.locator('[data-camp="fisier-svg"]')).toHaveAttribute('accept', /\.dxf,image\/vnd\.dxf,application\/dxf,\.pdf,application\/pdf,\.ai,\.eps,application\/postscript,\.wmf,\.png,\.jpg,\.jpeg,\.jfif,\.webp,\.gif,\.bmp,\.tif,\.tiff,\.stl,model\/stl$/);
   const cutie = async (s: string) => {
     const b = await page.locator(s).boundingBox();
     if (!b) throw new Error(`${s} n-are cutie`);

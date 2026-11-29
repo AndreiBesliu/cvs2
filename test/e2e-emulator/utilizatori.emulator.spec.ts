@@ -380,6 +380,54 @@ test('setările utilizării (ADR 0262 §8): implicitele până la prima salvare;
   await expect(camp('colectare')).toBeChecked();
 });
 
+test('setările aplicației (felia 10.4↑l): pragul de zoom al cotelor, 6 % până la prima salvare; owner-ul îl schimbă, pe server, cu auditul și istoricul; în afara marginilor, nu', async ({ page }) => {
+  await deschide(page);
+  await puneRolul(page, await intraCuGoogle(page), 'owner');
+  await page.locator('[data-fila="setari"]').click();
+  const apl = page.locator('[data-set="aplicatie"]');
+  const prag = apl.locator('[data-set-apl="prag"]');
+  const salveaza = apl.locator('[data-set="apl-salveaza"]');
+  await expect(apl.locator('[data-set="apl-sursa"]')).toHaveText('Nesalvate încă: merg implicitele.', LENT);
+  await expect(prag).toHaveValue('6');
+  const istoric = page.locator('[data-set-istoric="aplicatie"]');
+  await expect(istoric.locator('[data-ist="gol"]')).toHaveText('Nicio schimbare în audit.');
+  // Implicitul, salvat fără nicio schimbare: nimic scris, nici audit.
+  await salveaza.click();
+  await expect(apl.locator('[data-set="apl-gata"]')).toHaveText('Nimic schimbat.', LENT);
+  expect(await actiuniAudit()).toEqual([]);
+  // În afara marginilor (1–100), cu mai mult de o zecimală sau gol: butonul oprit.
+  for (const v of ['0', '0.9', '100.1', '7.25', '']) {
+    await prag.fill(v);
+    await expect(salveaza, `prag = „${v}”`).toBeDisabled();
+  }
+  await prag.fill('8.5');
+  await expect(salveaza).toBeEnabled();
+  await salveaza.click();
+  await expect(apl.locator('[data-set="apl-gata"]')).toHaveText('Setările aplicației sunt salvate.', LENT);
+  await expect(apl.locator('[data-set="apl-sursa"]')).toContainText('Schimbate ultima dată pe ');
+  // Fără reîncărcare, formularul arată valoarea salvată.
+  await expect(prag).toHaveValue('8.5');
+  const s = (await citeste('setari/aplicatie')) as Record<string, { doubleValue?: number; integerValue?: string; stringValue?: string }>;
+  expect([s['pragZoomCote']?.doubleValue, s['versiune']?.integerValue, s['schema']?.integerValue]).toEqual([8.5, '1', '1']);
+  expect(await actiuniAudit()).toEqual(['setari.aplicatie']);
+  await expect(istoric.locator('[data-pas]')).toHaveText([/^\d{2}\.\d{2}\.\d{4} · tu · pragul de zoom al cotelor: 6 → 8,5 %$/]);
+  // Istoricul stă sub butonul secțiunii lui; al utilizării n-a primit nimic.
+  const b = await salveaza.boundingBox();
+  const i = await istoric.boundingBox();
+  expect(b !== null && i !== null && i.y >= b.y + b.height).toBe(true);
+  await expect(page.locator('[data-set-istoric="utilizare"] [data-ist="gol"]')).toBeVisible();
+  // A doua salvare, pe versiunea citită după prima.
+  await prag.fill('12');
+  await salveaza.click();
+  await expect(istoric.locator('[data-pas]')).toHaveCount(2, LENT);
+  await expect(istoric.locator('[data-pas]').first()).toHaveText(/ · tu · pragul de zoom al cotelor: 8,5 → 12 %$/);
+  expect((await citeste('setari/aplicatie'))['versiune']?.integerValue).toBe('2');
+  // Reîncărcată, fila citește valoarea salvată.
+  await page.reload();
+  await page.locator('[data-fila="setari"]').click();
+  await expect(prag).toHaveValue('12', LENT);
+});
+
 test('mesajul de după „Salvează” vine abia cu citirea de după: când apare, formularul e deja cel umplut din nou din ea, deci ce scrie owner-ul imediat după nu se pierde (conturile, utilizarea, răspunsurile rapide)', async ({ page }) => {
   await deschide(page);
   await puneRolul(page, await intraCuGoogle(page), 'owner');
