@@ -155,8 +155,54 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, după-amiaza (după a optzeci și una unire din cloud)
+## Starea pe 29.11.2026, seara (după a optzeci și șasea unire din cloud)
 
+- **29.11, 17:46: 18.1↑h-10 (relieful) unită în `main`** (`0f309dcf`, a optzeci și șasea unire; codul e al lui
+  `1c913710`, cu completul 46273614792 și rapidul verzi). Urmează j (19.1↑a + b, `unire-2911j`, completul 46274297617),
+  refăcut peste registrul acesta.
+- **29.11, 17:40: cererile owner-ului despre cote** (în sesiunea principală): cifra cotei, fixă pe ecran, mai mică sub
+  un prag de zoom reglabil de el din admin; previzualizarea vie la scalarea unui vector, cu cotele, ca un comutator în
+  Setări, pornit implicit; măsurarea simplă a unghiurilor. Linia cotelor n-are sesiune: le lucrează sesiunea
+  principală, pe o ramură din `main`, după stivă (întâi cercetarea și ce se vede azi, apoi proba, apoi codul).
+- **29.11, 17:35: 16.B↑a (frezele) unită în `main`; documentul e v33** (`ef6c832b`, a optzeci și cincea unire; codul e
+  al lui `5434b811`, cu completul 46272525920 și rapidul verzi). Scris liniei frezelor (aduce `main` pentru 16.B↑b și
+  16.B↑c) și liniei „3D din modele” (v33 e în `main`; ea așteaptă v35). **Un câmp nou pe altă linie ia v38.**
+- **29.11, 17:30: 3.Co (atelierul) unită în `main`** (`73df8ba5`, a optzeci și patra unire; codul e al lui `31ca2185`,
+  cu completul 46271851650 și rapidul verzi). Scris liniei: aduce `main`, apoi raportează 3.Cp. Pe test, cu lotul
+  următor.
+  - **Numerele schemei, din 16:58:** v33 16.B↑a, v34 16.B↑b, **v35 16.B↑c** (frezele, gata în afară de schemă), **v36
+    „3D din modele”** (20.1↑c), **v37 relieful** (19.1↑c), deocamdată; următorul liber, v38. De anunțat: frezele când
+    v33 e în `main`; „3D din modele” când intră v33, v34 și v35.
+  - **Lanțul de uniri peste `main` e pregătit** în `scratchpad/unire` (ramura `unire-main`), cu funcția `pas` (îmbină
+    commit-ul liniei, rezolvă documentele, scrie din nou catalogul controalelor, compară codul cu unirea testată).
+    După fiecare registru împins, lanțul se reface peste el.
+  - **Proiectele:** a-4 și a-5 gata pe `wip/15.C-proiecte-a5` (`a547c494`, `AndreiBesliu/cvs2#92`), completul
+    46278079530 în lucru; intră după stivă.
+- **29.11, 16:50: Proiectele a-1, a-2 și a-3 unite în `main`** (`63699ec3`, a optzeci și treia unire; arborele e al
+  lui `5b6b21b9`, cu completul 46266474508 și rapidul 46266472428 verzi). Lotul 74, cu 16.A↑f-6:
+  publicarea pe test, pornită la unire (`ci-si-publica.sh`; completul pe `main` întâi).
+  - **Numerele schemei:** v33, frezele (16.B↑a, la porți); **v34, frezele** (16.B↑b, `canelura`: gata, în afară de
+    schemă); **v35, „3D din modele”** (20.1↑c, forma `model`; o scrie după ce v34 e în `main`: de anunțat atunci);
+    **v36, frezele** (16.B↑c, `incrucisari`; oracolul independent, doar cu „da”-ul owner-ului); **v37, deocamdată, relieful**
+    (19.1↑c, `reteta` pe strat); **următorul liber, v38**. Numerele se unesc în ordine; după v35, felia gata prima ia
+    numărul mai mic (de hotărât la raport și de scris amânduror liniilor). (Întâi dădusem v34 liniei „3D din modele”, care ceruse
+    prima; schimbate la 15:57, fiindcă frezele erau gata.)
+  - **Stiva de uniri, în ordinea rapoartelor** (coada CI-ului a fost lungă, deci fiecare are ramura și completul ei,
+    puse una peste alta; fiecare intră în `main` la verdele ei, cu codul identic cu ramura de unire):
+    1. `unire-2911g` (`31ca2185`): **3.Co**, atelierul (`706c3a7d`, `#88`; lanțul șenilei, Easy 3Draw 18.52.0);
+       completul 46271851650;
+    2. `unire-2911h` (`5434b811`): **16.B↑a**, frezele (`629c3103`, `#87`; `decalare`, documentul v33); completul
+       46272525920. După ea: scris liniei frezelor (aduce `main` pentru 16.B↑b);
+    3. `unire-2911i` (`1c913710`): **18.1↑h-10**, relieful (`ec773e06`, `#85`); completul 46273614792;
+    4. `unire-2911j` (`09f46506`): **19.1↑a și 19.1↑b**, relieful (`6aad4133`, `#91`; vârful PR-ului are 19.1↑c în
+       lucru: se unește commit-ul, nu vârful); completul 46274297617.
+    De îndreptat în registru la unirea lor: rândul lui ADR 0325 din indexul ADR („acceptat”) și „v34” din ADR 0325
+    (numărul lui 19.1↑c e v37, deocamdată). De verificat în transcrieri, înaintea scrierii ca decizii: răspunsurile
+    owner-ului la ADR 0325 și la ADR 0350, „continua cu 16.B↑c”, „pornește 19.1↑c”.
+  - **De la „3D din modele”:** 20.1↑a, 20.1↑b și 20.1↑c-1…3 (fără document) pe `4a30be8c` (`#89`), la porți; raportul,
+    la verde. Partea de document (v35) o scrie după ce v34 e în `main`: **de anunțat atunci.**
+  - **Proiectele, mai departe:** a-4 gata pe `wip/15.C-proiecte-a4` (`ae0a6bc0`, otrăvurile 50 / 50); a-5 scrisă pe
+    `wip/15.C-proiecte-a5`, cu otrăvurile din browser în lucru. Intră împreună, ca lotul următor al liniei, după stivă.
 - **29.11, 15:10: 16.A↑f-6 unită în `main`** (`980612cc`, a optzeci și doua unire; arborele are codul lui `68826b0d`,
   cu rapidul și completul liniei verzi). Publicarea pe test, cu lotul acesta (lotul 74). De la linii: ADR 0325
   (Relieful 2) propus pe `wip/19.1-relief2` (`#91`); `decalare` (v33) doar cu freza profilată; 18.1↑h-10 la porți

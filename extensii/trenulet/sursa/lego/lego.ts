@@ -2513,9 +2513,14 @@ var Lego = (function (glob: typeof globalThis) {
     const z = Math.round(Math.min(40, Math.max(6, nr(dinti, 10))));
     return { z, R: SENILA.pas / 2 / Math.sin(Math.PI / z) };
   }
-  function zalaSenila({ gauriStift = "da" }: { gauriStift?: string }): Corp {
-    const e = ef(), S = SENILA, rb = P.bara_d / 2, ri = e.clemaD / 2, ro = ri + P.clema_perete, yc = -S.pas, L = S.lat, xl = S.xl, xn = S.xn, tri: Tri[] = [];
-    const [a0, a1] = S.aripa as [number, number], [l0, l1] = S.limba as [number, number], [f0, f1] = S.falci as [number, number];
+  // Zala unui lanț tipărit dintr-o bucată (ADR 0286, 3.Co; `joc`, în mm): zala de mai sus, cu inelul clemei lărgit în jurul
+  // bolțului zalei următoare (raza bara / 2 + joc) și centrat la y −12 + joc, deci tipărită la pasul 12 − joc, cu bolțul în
+  // mijlocul golului; sub tragere, bolțul ajunge în spatele inelului, la pasul de 12, al zalelor separate. Capătul aripilor e
+  // scurtat cu jocul (obrazul zalei următoare stă deasupra lui cât la zalele separate), iar pereții canalului se opresc la
+  // 0,35 mm de gol, ca la zala separată în calibrarea implicită. Fără `joc`, zala separată, la octet.
+  function zalaSenila({ gauriStift = "da" }: { gauriStift?: string }, joc?: number): Corp {
+    const e = ef(), S = SENILA, rb = P.bara_d / 2, ri = joc === undefined ? e.clemaD / 2 : rb + joc, ro = ri + P.clema_perete, yc = joc === undefined ? -S.pas : -S.pas + joc, L = S.lat, xl = S.xl, xn = S.xn, tri: Tri[] = [];
+    const [a0_, a1] = S.aripa as [number, number], a0 = joc === undefined ? a0_ : a0_ + joc, [l0, l1] = S.limba as [number, number], [f0, f1] = S.falci as [number, number];
     // placa: aripile, crestătura dintre ele (lângă bolț) și limba (la clemă), cu găurile de știft
     const placa: Poli = [[-L, a1], [-xn, a1], [-xn, l1], [xn, l1], [xn, a1], [L, a1], [L, a0], [xl, a0], [xl, l0], [-xl, l0], [-xl, a0], [-L, a0]];
     const gauri_ = gauriStift === "nu" ? [] : [cerc(-S.gauraX, S.gauraY, e.gauraD / 2), cerc(S.gauraX, S.gauraY, e.gauraD / 2)];
@@ -2526,15 +2531,44 @@ var Lego = (function (glob: typeof globalThis) {
     tri.push(...pe(obraz, xn, S.obraz), ...pe(obraz, -S.obraz, -xn));
     tri.push(...pe(cerc(0, S.zb, rb, N_CERC), -(xn + 0.8), xn + 0.8));
     const falca = sectiuneC(ri, ro, P.clema_gura, Math.PI / 2, yc, S.zb), gat = dreptunghi(yc - 1.8, S.placa - 1.2, yc + 1.8, S.zb - ri - 0.25);
-    const zid = dreptunghi(S.zid[0]!, S.placa - 0.2, S.zid[1]!, S.zidZ);
+    const zid = dreptunghi(joc === undefined ? S.zid[0]! : yc + ri + 0.35, S.placa - 0.2, S.zid[1]!, S.zidZ);
     // prinderile: gaurile de stift ale placii, boltul (liber intre obraji) si cele doua falci, care prind boltul zalei vecine
     const prinderi: Prindere[] = gauriStift === "nu" ? [] : [-S.gauraX, S.gauraX].flatMap(x => prinGaura("gauraStift", [x, S.gauraY, S.placa], [x, S.gauraY, 0]));
     prinderi.push({ fel: "bara", p: [-xn, 0, S.zb], d: PE_X, lung: 2 * xn }, { fel: "bara", p: [xn, 0, S.zb], d: [-1, 0, 0], lung: 2 * xn });
     for (const [x0, x1] of [[f0, f1], [-f1, -f0]] as [number, number][]) {
       tri.push(...pe(falca, x0, x1), ...pe(gat, x0, x1), ...pe(zid, x0, x1));
-      prinderi.push(...prinGaura("clema", [x0, yc, S.zb], [x1, yc, S.zb]));
+      // clema lărgită a unei zale de lanț ține bolțul zalei următoare: nu e o prindere liberă
+      if (joc === undefined) prinderi.push(...prinGaura("clema", [x0, yc, S.zb], [x1, yc, S.zb]));
     }
     return { tri, avert: [], prinderi };
+  }
+  // Lanțul șenilei tipărit dintr-o bucată (ADR 0286, 3.Co): `zale` zale (2–40), legate, la pasul 12 − joc (jocul încheieturilor,
+  // 0,2–0,6 mm); toate, afară de ultima, zale de lanț; ultima, zala separată, a cărei clemă din calibrare se prinde pe bolțul
+  // primei zale (închide șenila) sau al altei bucăți. Lung de (n − 1)·(12 − joc) + 17,2 (de la obrazul primei zale la limba
+  // ultimei). Prinderile: găurile tuturor zalelor, bolțul primei, clema ultimei.
+  const LANT_CAP = SENILA.obrazY - SENILA.limba[0]!;
+  const zaleText = (n: number) => (n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? tr`${n} de zale` : tr`${n} zale`);
+  const jocLant = (avert: string[], joc: unknown) => campMarginit(avert, joc, 0.2, 0.6, 0.4, x => tr`Jocul încheieturilor e între 0,2 și 0,6 mm: l-am făcut de ${x} mm.`);
+  /** Câte zale de lanț încap pe latura mai lungă a patului (fără margini), la jocul dat. */
+  function lantPePat(joc: number): number {
+    const [W, H] = P.pat, l = Math.max(W, H) - 2 * P.pat_margine;
+    return Math.max(1, Math.floor((l - LANT_CAP + 1e-6) / (SENILA.pas - joc)) + 1);
+  }
+  function lantSenila({ zale = 10, gauriStift = "da", joc = 0.4 }: { zale?: unknown; gauriStift?: string; joc?: unknown }): Corp {
+    const avert: string[] = [];
+    const n = campMarginit(avert, zale, 2, 40, 10, x => tr`Un lanț de șenilă are între 2 și 40 de zale: l-am făcut cu ${x}.`, true);
+    const j = jocLant(avert, joc), p = SENILA.pas - j, veriga = zalaSenila({ gauriStift }, j), ultima = zalaSenila({ gauriStift }), tri: Tri[] = [], prinderi: Prindere[] = [];
+    for (let i = 0; i < n; i++) {
+      const z = i < n - 1 ? veriga : ultima, dy = -i * p;
+      tri.push(...muta(z.tri, 0, dy, 0));
+      prinderi.push(...mutaPrinderi(z.prinderi.filter(c => c.fel === "gauraStift" || (c.fel === "bara" && i === 0) || (c.fel === "clema" && i === n - 1)), 0, dy, 0));
+    }
+    const max = lantPePat(j);
+    if (n > max) {
+      const [W, H] = P.pat, lung = String(Math.round(((n - 1) * p + LANT_CAP) * 10) / 10).replace(".", Limba.zecimal);
+      avert.push(tr`Lanțul are ${zaleText(n)} (${lung} mm) și nu încape pe patul de ${W} × ${H} mm: pe el încap cel mult ${zaleText(max)}.`);
+    }
+    return { tri, avert, prinderi };
   }
   function pinionSenila({ dinti = 10, gaura = "x" }: { dinti?: number; gaura?: string }): Corp {
     const e = ef(), avert: string[] = [], { z, R } = pinionSenilaCote(dinti), rho = P.bara_d / 2 + e.jocDinti;
@@ -2555,8 +2589,8 @@ var Lego = (function (glob: typeof globalThis) {
     const tri: Tri[] = [...prismaGauri(trig(p), G.g, 0, SENILA.disc), ...prismaGauri(cerc(0, 0, SENILA.butucR), G.g, SENILA.disc - 0.1, SENILA.butucZ)];
     return { tri, avert, prinderi: G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : [] };
   }
-  function senila({ piesa = "zala", gauriStift = "da", dinti = 10, gaura = "x" }: { piesa?: string; gauriStift?: string; dinti?: number; gaura?: string }): Corp {
-    return piesa === "pinion" ? pinionSenila({ dinti, gaura }) : zalaSenila({ gauriStift });
+  function senila({ piesa = "zala", gauriStift = "da", dinti = 10, gaura = "x", zale = 10, joc = 0.4 }: { piesa?: string; gauriStift?: string; dinti?: number; gaura?: string; zale?: unknown; joc?: unknown }): Corp {
+    return piesa === "pinion" ? pinionSenila({ dinti, gaura }) : piesa === "lant" ? lantSenila({ zale, gauriStift, joc }) : zalaSenila({ gauriStift });
   }
 
   // ---------------------------------------------------------------------------------------------- elicea (ADR 0282, 3.Tq)
@@ -4518,6 +4552,12 @@ var Lego = (function (glob: typeof globalThis) {
       let lo = d, hi = d + SENILA.pas;
       for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (lung(m) < tinta) lo = m; else hi = m; }
       return { z1: a.z, z2: b.z, R1: a.R, R2: b.R, d, L, zale, joc: tinta - L, intins: (lo + hi) / 2, aproape: false };
+    },
+    // lanțul șenilei (ADR 0286): câte zale încap pe latura mai lungă a patului, la jocul dat (din afara plajei, la margine),
+    // și o șenilă de `zale` zale în bucăți cât mai egale, fiecare cât încape (primele, cu o zală în plus)
+    senilaLant: (zale: unknown, joc: unknown) => {
+      const j = jocLant([], joc), max = lantPePat(j), n = Math.max(1, Math.round(+(zale as number) || 0)), k = Math.ceil(n / max);
+      return { max, joc: j, bucati: Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0)) };
     },
     // elicea (ADR 0282): cotele din parametri (palete, diametrul, pasul, unghiul paletei la butuc și la vârf, consola la vârf)
     eliceCote: (d: EliceDef) => { const q = eliceCote(d); return { z: q.z, D: q.D, P: q.P, pd: q.pd, lat: q.lat, plata: q.plata, bRad: q.bRad, bVarf: q.bVarf, consola: q.consola, tRad: q.tRad, tVarf: q.tVarf, avert: q.avert }; },

@@ -8,7 +8,7 @@
  * rămasă, pusă de cel puțin o zi, la fel. În timpul lucrului nu se șterge nimic (Ctrl+Z poate aduce un relief înapoi).
  */
 import type { Document, Nod } from '../model/document.ts';
-import { texteVersiuni } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectLocal.ts';
 import { PASTRATA_CEL_PUTIN_MS } from './imaginiFoaie.ts';
 
 const BAZA = 'cncvs2-relief';
@@ -192,12 +192,13 @@ export function deSters(
 
 /**
  * Curățarea la pornire (ADR 0310 §2), în fila care scrie: hărțile pe care nu le folosește nici documentul de acum, nici vreo
- * versiune păstrată, apoi dalele rămase fără hartă, puse de cel puțin o zi. O bază care nu există nu se creează.
+ * versiune păstrată a vreunui proiect din browser (ADR 0370 §7), apoi dalele rămase fără hartă, puse de cel puțin o zi. O
+ * bază care nu există nu se creează.
  */
 export async function curataLaPornire(doc: Document, idb: IDBFactory = indexedDB): Promise<number> {
   if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
   const folosite = hartiFolosite([doc]);
-  for (const h of hartiDinTexte(await texteVersiuni(idb))) folosite.add(h);
+  await citesteVersiunile((text) => { for (const h of hartiDinTexte([text])) folosite.add(h); }, idb);
   const db = await deschide(idb);
   try {
     const tx = db.transaction([DALE, HARTI], 'readwrite');

@@ -17628,6 +17628,39 @@ schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, ADR 0370 acceptat; 15.C↑a-1 pornită (Model: Claude Fable 5.2)
+
+**Prompt:** răspunsurile owner-ului la formularul celor patru întrebări din ADR 0370: „Tot, cu bifă”; „În browser, fișier
+legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după (Recomandat)”.
+
+**Started:** 14:05.
+**Completed:** 14:35 (15.C↑a-1; unirea în `main`, după porțile din CI).
+
+- **ADR 0370:** acceptat cu 1c, 2a, 3a, 4a: bifa „Fără imagini și reliefuri” la salvarea fișierului, coșul de 30 de
+  zile, legarea de fișier în 15.C↑d, proiectele în cont imediat după (ADR 0371).
+- **15.C↑a-1:** depozitul pe proiecte, fără interfață; probele întâi. Unitare 9 (`proiect.fila.test.ts`), în browser 6
+  (`proiecte.depozit.spec.ts`); pe aplicația dinainte, cinci din șase cad, iar proba curățării vede imaginea, harta și
+  dala altui proiect șterse. Otrăvuri 32 / 32, din prima. Pornirea 112,1 → 112,4 kB, totalul 967,5 → 967,8 / 1 200.
+  PR-ul `AndreiBesliu/cvs2#90`.
+
+## 2026-11-29 — Felia 3.Co: lanțul șenilei tipărit dintr-o bucată (ADR 0286) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 11:33. **Completed:** 29.11, 12:15 (orele, după ceasul containerului).
+
+- **De ce 3.Co:** prima din cele rămase în nota liniei („lanțul și întinzătorul șenilei, știfturile pe o formă liberă și semnul
+  din bară”), deja în planul ADR 0280. ADR 0286, propus, cu trei alegeri și recomandările aplicate; întinzătorul, felia
+  următoare.
+- **Motorul:** zala de lanț (inelul clemei lărgit la 1,6 + joc și centrat la y −12 + joc, aripa scurtată cu jocul, pereții
+  canalului la 0,35 mm de gol), lanțul (2–40 de zale, jocul 0,2–0,6, la pasul 12 − joc; ultima zală separată, care închide
+  șenila), `senilaLant` (câte încap pe latura mai lungă a patului și bucățile cât mai egale). Zala separată, la octet.
+- **Atelierul:** „Piesa: Lanțul”, cu zalele și jocul; „Zalele: Una câte una / În lanț” la „Fă șenila” (implicit, una câte una).
+- **Probele**, scrise întâi: `trenulet.lant.test.ts` (9 teste pe plasele reale), mostrele prinderilor și ale „Modelului”,
+  `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, L08, A04 scăpau; prinse după probele întărite).
+- **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
+- **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
+
 ## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
 
 **Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).
@@ -17670,6 +17703,23 @@ poate”.
   Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
 - **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-2, lista și fereastra (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia continuă cu felia
+următoare din ADR 0370, acceptat).
+
+**Started:** 14:25.
+**Completed:** 15:00 (unirea în `main`, după porțile din CI).
+
+- **Probele întâi:** unitare 12 (`proiecte.lista.test.ts`), în browser 8 (`proiecte.spec.ts`). La prima rulare cădeau
+  șase din opt dintr-un singur motiv: proiectul filei, încă nesalvat, lipsea din listă; reparat la cauză.
+- **Codul:** `proiecteLista.ts` (pur), `proiecteBaza.ts` (baza listei), `Proiectele.tsx` cu `proiecte.css`, mesajele
+  `proiecte` (ca date), acțiunea `vedere.proiecte` cu Ctrl+O, rândul din meniul contului, capitolul din manual.
+- **Probele vechi aduse la zi:** rândurile meniului contului (unitar, e2e, emulatoare), ușile manualului (121),
+  capitolele (45), catalogul controalelor (707 nume).
+- **Otrăvurile:** `test/otravuri/15.Ca2.py`, 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei).
+- **Mărimea:** pornirea 112,4 → 112,6 kB, totalul 967,8 → 971,8 / 1 200.
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și doua unire, 16.A↑f-6 (Model: Claude Fable 5.2)
 
 **Prompt:** raportul liniei frezelor („16.A↑f-6 gata de unit”), venit ca mesaj între sesiuni; ordinul în vigoare,
@@ -17702,3 +17752,103 @@ poate”.
 - **Probele și otrăvurile:** unitare (lucrarea pe hârtie, cu freza plată și cu bila; fereastra; documentul), e2e (o linie de
   100 mm, judecată de oracolul simulării), otrăvurile 35 / 35 (B14 scăpase întâi pe o linie dreaptă; prinsă pe un arc, cu V).
 - **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3), pornirea neschimbată (112,1 / 125).
+
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-3 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (după planul spus: cele trei felii ale Proiectelor, într-un singur lot).
+
+**Started:** 15:00.
+**Completed:** 15:15.
+
+- **Probele întâi:** unitară 1 (cheia foii active, pe proiect), în browser 3 (titlul filei; lucrarea pornită, cu mașina
+  simulată; foaia activă a fiecărui proiect). Toate cădeau înaintea codului.
+- **Codul:** `foaiaActiva.ts` (`cheieFoaie`), `titluFila.ts` (sursa `proiect`), `proiecteBaza.ts`
+  (`puneTitlulProiectului`), `Proiectele.tsx` (nota și butoanele oprite), `App.tsx`; manualul, în ambele limbi.
+- **Probele vechi aduse la zi:** cele șase care citeau titlul filei.
+- **Otrăvurile:** `test/otravuri/15.Ca3.py`, 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei).
+- **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
+  după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
+
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și treia unire, Proiectele a-1…a-3 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (planul spus: cele trei felii ale Proiectelor, într-un singur lot); ordinul în vigoare, „unește
+ce se poate”.
+
+**Started:** 15:48 (unirea pregătită cât rulau porțile).
+**Completed:** 16:50.
+
+- **Verificat:** completul 46266474508 și rapidul 46266472428, verzi pe `5b6b21b9`; PR-ul `AndreiBesliu/cvs2#90`; fără
+  `.lucru/`. Coada CI-ului a fost lungă (șase complete deodată), deci rapidele au stat la rând peste 20 de minute.
+- **Unirea:** `63699ec3`, pregătită într-un worktree separat cât rulau porțile; arborele e al lui `5b6b21b9`.
+- **Registrul:** decizia, rândurile de stare, indexul liniilor, nota sesiunii principale, nota liniei.
+- **Numerele schemei:** v34 dat liniei frezelor (16.B↑b), v35 liniei „3D din modele” (20.1↑c), după un schimb (frezele
+  erau gata prima); cuvintele owner-ului din sesiunile lor, verificate în transcrieri.
+- **Porțile:** unit 11 204 / 0 (12 sărite, pe Linux), e2e 1 077 / 1 077, funcțiile pe emulatoare 142 / 142, paginile
+  62 / 62; pornirea 112,7 kB, totalul 972,6 / 1 200.
+- **Stiva de uniri**, pregătită cât rula completul: 3.Co (atelierul), 16.B↑a (frezele, v33), 18.1↑h-10 și 19.1↑a + b
+  (relieful), fiecare pe ramura ei de unire, cu completul pornit.
+- **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
+
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și patra unire, 3.Co (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei atelierului („3.Co gata […] de unit: `706c3a7d`”), venit ca mesaj între sesiuni; ordinul în
+vigoare, „unește ce se poate”.
+
+**Started:** 16:17.
+**Completed:** 17:30.
+
+- **Verificat:** completul 46265862096 și rapidul 46265866767 ale liniei, verzi pe `706c3a7d`; PR-ul
+  `AndreiBesliu/cvs2#88`; fără `.lucru/`.
+- **Unirea:** pusă peste lotul Proiectelor pe `unire-2911g` (`31ca2185`), cu completul ei (46271851650, verde: unit
+  11 213 / 0, e2e 1 079 / 1 079, funcțiile 142 / 142, paginile 62 / 62); în `main`, `73df8ba5`, cu același cod.
+- **Registrul:** decizia, rândul de stare, indexul liniilor, nota sesiunii principale; numerele schemei schimbate la 16:58
+  (v35 frezele, v36 „3D din modele”, v37 relieful).
+
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și cincea unire, 16.B↑a (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei frezelor („16.B↑a […] gata de unit: commit 629c3103”), venit ca mesaj între sesiuni; ordinul
+în vigoare, „unește ce se poate”.
+
+**Started:** 16:24.
+**Completed:** 17:35.
+
+- **Verificat:** rapidul 46266147160 pe `629c3103`, completul 46266078893 pe `0a77acd8` (între ele, doar `CLAUDE.md`);
+  PR-ul `AndreiBesliu/cvs2#87`; fără `.lucru/`.
+- **Unirea:** pusă peste Proiecte și 3.Co pe `unire-2911h` (`5434b811`), cu completul ei (46272525920, verde: unit
+  11 233 / 0, e2e 1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); în `main`, `ef6c832b`, cu același cod.
+- **Registrul:** decizia, rândul de stare, frazele despre numărul schemei (un câmp nou ia v38), indexul liniilor, nota
+  sesiunii principale.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
+
+**Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
+reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
+
+- **Găsit:** postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), sub plafonul punctelor finisării (20 M); condiția din ADR
+  0310 (4000², pasul 0,3) nu iese oricâtă memorie ar fi.
+- **Măsurat** (1,9 M de mișcări, un script în afara repo-ului): costul pe mișcare al obiectelor, al pachetului, al postului, al
+  amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
+- **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
+  mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-10, plafonul programului, înaintea mișcărilor (Model: Claude Opus 5.5)
+
+**Prompt:** „1a, 2a, 3a, pornește refuzul devreme”. **Started:** 29.11, 13:48, pe `wip/18.1-relief`, după 18.1↑h-9.
+**Completed:** 29.11, 14:21.
+
+- **ADR 0324 acceptat** (1a, 2a, 3a), cu corectura: refuzul poate veni doar după cote, înaintea mișcărilor (liniile țin de cote).
+- **Codul:** `PLAFON_LINII` în `src/ir`; numărătoarea liniilor scrise prin parcurgerile comune cu scrierea; refuzul cu pasul
+  propus. Programele, octet cu octet (49 de amprente, aurul plăcii 18; 172 / 172).
+- **Proba:** `reliefFinisare.plafonLinii.test.ts` (8). **Otrăvurile:** `18.1h10.py`, 13 / 13. **Măsurat:** 4000², 0,3, o
+  trecere: refuzul în 84 s, cu 1,49 GB în vârf (înainte, 3,1 GB).
+
+## 2026-11-29 — Sesiunea principală: a optzeci și șasea unire (18.1↑h-10, relieful) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (ordinul în vigoare: „unește ce se poate”). **Started:** 29.11, 16:25 (unirea pusă în stivă).
+**Completed:** 29.11, 17:50.
+
+- **Verificat:** completul 46273614792 și rapidul, verzi pe `1c913710` (`unire-2911i`: unit 11 241 / 0, e2e
+  1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); PR-ul `AndreiBesliu/cvs2#85`; fără `.lucru/`.
+- **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
+- **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
+  liniilor, nota sesiunii principale.
