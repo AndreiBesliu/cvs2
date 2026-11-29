@@ -17943,6 +17943,24 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
   migrării; prinse cu probe noi). S08, echivalentă (o ramură care nu se atinge), scoasă.
 - **Mărimea:** totalul 993,9 → 996,4 kB (+2,5), pornirea 113,1 kB (neschimbată), cu ușa +0,2. Fereastra exportului n-are încă rândul teșirii; rolul în Tăierea vine în 16.B↑d-3.
 
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑h, cotele la mărimea de pe ecran (Model: Claude Fable 5.2)
+
+**Prompt:** „am o problema la ce a facut sesiunea de cote, numarul nu scaleaza cu desenul, sau, cel putin asa pare. si inca o
+chestie, cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care este
+default 'on'”; apoi, la întrebarea despre cifre: „ar trebui sa aiba o marime fixa pe ecran, dar, ar trebui sa devina mai mici
+cand se face zoom de 6%. […] imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”; „si vreau sa pot masura si
+unghiuri si sa fie simplu de facut asta”; „vreau un buton care ascunde toate cotele dintr-o foaie”; „si vreau sa se vada si
+marimea maxima a foii pe ruler”. **Started:** 29.11, 17:40. **Completed:** 29.11 (porțile din CI, în lucru).
+
+- **Găsit:** valoarea cotei era corectă; cifra avea 3,5 mm pe foaie, deci 1–2 px pe o foaie de 3,5 m. Ochiul din „Cote (N)”
+  ascunde deja toate cotele foii active. La scalare se vede doar conturul cutiei. Măsoară arată doar unghiul față de orizontală.
+- **10.4↑h:** cifra, săgețile și golurile au pe pânză mărimea din „Înălțimea pe ecran” (12 px), de la 6 % zoom în sus; sub
+  prag se micșorează; distanțele puse de aplicație urmează cifrele; înălțimea în mm rămâne a hârtiei. Proba întâi: 4 unitare
+  și 5 în browser, roșii pe codul dinainte; patru probe vechi, aduse la regula nouă.
+- **Otrăvurile:** `10.4h.py`, 41 / 41: unitare 25 / 25, în browser 16 / 16 (E05, „Fă desen din cotă” cu mărimea de pe ecran, a
+  scăpat întâi: proba cere acum mărimile de pe hârtie).
+- **Urmează:** 10.4↑i, j, k, l și rigla (6.W↑), în ADR 0330.
+
 ## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
 
 **Prompt:** cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si porneste cele patru si poti
@@ -18007,3 +18025,38 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **Probele:** `rol.tesire.test.ts`, `tesireDoc.test.ts`, `tesire.spec.ts` (programul exportat pe oracolul simulării).
 - **Otrăvurile:** 26 / 26 (T05 prinsă cu o probă nouă; E02, echivalentă, scoasă).
 - **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Documentul rămâne v36 (provizoriu).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑i, ochiul cotelor pe rândul foii (Model: Claude Fable 5.2)
+
+**Prompt:** „si, cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o
+foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Completed:** 29.11, 18:54 (porțile din CI, la coadă).
+
+- **Găsit:** ochiul din rândul „Cote (N)” ascundea deja toate cotele foii active; părea al vectorului fiindcă rândul stă sub
+  piese.
+- **Schimbat:** ochiul stă pe rândul foii, pentru orice foaie cu cote (și una care nu e activă); proba întâi, roșie pe aplicația
+  de dinainte. Ascunderea cotelor unui singur vector nu există: spusă owner-ului, cu oferta unui ochi pe fiecare cotă.
+- **Otrăvurile:** `10.4i.py`, 7 / 7.
+
+## 2026-11-29 — Sesiunea principală: 6.W↑, rigla își scrie capătul (mărimea foii) (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa se vada si marimea maxima a foii pe ruler” (cu o captură: foaia de 3500 × 2000 mm, rigla oprită la
+„3000”). **Started:** 29.11, 18:48, pe `wip/6.W-rigla` (din `main`). **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi** (unitară, pe hârtie): textul capătului, locul etichetei, eticheta gradației de sub capăt; apoi codul.
+- **Desenul:** pe ambele rigle, capătul scris în riglă, la 3 px de marginea foii, doar cât capătul e pe pânză.
+- **În browser:** foaia implicită (300 și 200), o foaie de 305 × 203 („300” și „200” se sar), rigla tăiată la stânga,
+  capetele ieșite din pânză. Privit pe o foaie de 3500 × 2000: „3500” și „2000” la capete.
+- **Otrăvurile:** `6.W.py`, 21 / 21 (unitare 11 / 11; în browser 10 / 10).
+
+## 2026-11-29 — Sesiunea principală: unirile 89–91 (cotele 10.4↑h și 10.4↑i, rigla 6.W↑) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”, la completul verde al unirii m. **Started:** 29.11, 20:14.
+**Completed:** 29.11, 20:14.
+
+- **Porțile:** completul 46286847530 pe `bdd9b960` (unirea m), verde: unit 11 286 / 0 (12 sărite, pe Linux), e2e
+  1 103 / 1 103, funcțiile pe emulatoare 142 / 142, paginile 62 / 62; rapidul, verde.
+- **Unirile:** refăcute peste registrul din `main` (`f9f63838`), pe `unire-2911q`: `2c68c21b` (10.4↑h), `d37f5223`
+  (10.4↑i), `4fb5d741` (6.W↑); ciocniri doar în documente (DEVLOG, fișa etapei 3, registrul otrăvurilor), ambele părți
+  păstrate; codul, identic cu `bdd9b960`.
+- **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
+

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { t } from '../i18n/t.ts';
 import { useLimba } from './useLimba.ts';
+import { zoomProcente } from './zoom.ts';
 
 /**
  * O valoare care se schimbă des (cursorul la fiecare mișcare a mausului, zoomul la fiecare pas al rotiței): doar cipul
@@ -32,9 +33,6 @@ export function semnal<T>(initial: T): Semnal<T> {
 /** Un punct al foii, în mm (originea în colțul ei stânga-jos, Y în sus, ca documentul). */
 export type PunctFoaie = { readonly x: number; readonly y: number };
 
-/** Pixeli CSS pe mm la mărimea reală, pe un ecran de 96 dpi: zoomul de 100 %. */
-const PX_PE_MM = 96 / 25.4;
-
 /** Două zecimale, fără „-0.00” pentru o valoare care se rotunjește la zero. */
 const mm = (x: number): string => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2);
 
@@ -55,7 +53,7 @@ export function CipZoom({ scara }: { readonly scara: Semnal<number | null> }) {
   const s = useSyncExternalStore(scara.asculta, scara.citeste);
   return (
     <span className="cip cip-zoom" data-testid="zoom" title={t('stare.zoom.titlu')}>
-      {s === null ? '' : t('stare.zoom', { p: Math.round((s / PX_PE_MM) * 100) })}
+      {s === null ? '' : t('stare.zoom', { p: Math.round(zoomProcente(s)) })}
     </span>
   );
 }
