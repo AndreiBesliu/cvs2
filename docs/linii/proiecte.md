@@ -56,6 +56,7 @@ principală, pe ramura ei, între uniri.
   `cncvs2-proiecte-lista`) și fereastra „Proiectele” (`Proiectele.tsx`, la cerere, mesajele `proiecte`), din meniul
   contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei). Pornirea +0,2 kB,
   totalul +4,0 kB.
+- 29.11: **15.C↑a-1, a-2 și a-3, unite în `main`** (`63699ec3`, din `5b6b21b9`; a optzeci și treia unire).
 - 29.11: **15.C↑a-3 gata** (`6445cdad`, `78ce364a`, pe `wip/15.C-proiecte-a3`, apoi adusă pe ramura PR-ului): numele
   proiectului în titlul filei, foaia activă pe proiect, proiectul filei neschimbat cu o lucrare pornită pe mașină.
   Probele: unitară 1, în browser 3; otrăvurile 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei). Pornirea +0,1 kB, totalul +0,4 kB. **Urmează, la rând:** 15.C↑a-4
