@@ -17927,6 +17927,22 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Otrăvurile:** 18 / 18 (R02 și M03 scăpate la prima rulare, prinse cu probe noi).
 - **Mărimea:** totalul 987,8 → 991,1 kB (+3,3), pornirea 112,8 → 113,0 kB (+0,2). Documentul rămâne v35.
 
+## 2026-11-29 — 16.B↑d-1 și 16.B↑d-2: teșirea cu profil, lucrarea și documentul v36 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3, răspunsul 4a). **Started:** 29.11, 19:35, pe `wip/16.B-etapa16`, după 16.B↑c-2.
+**Completed:** 29.11, 21:22.
+
+- **Precizarea §3 și lucrarea pură** (`src/cam/tesire.ts`, 16.B↑d-1): ținta −min(D, S(d)), secțiunile V, sfertul de cerc convex
+  sau concav și linia frântă; cota pe inel prin înjumătățire cu margini sigure (niciodată sub cota adevărată); inelele până la
+  δ_D, dinăuntru în afară, pe treceri cel mult cât pasul; fundul plat cu freza dreaptă, iar colțurile pe care ea nu le atinge,
+  cu freza teșirii.
+- **Documentul v36, provizoriu** (16.B↑d-2): operația `tesire` (ușa, migrarea v35 → v36, oracolul documentului, corpusul de aur)
+  și legarea în lucrare (`src/cam/job.ts`), cu proba programului pe oracolul simulării.
+- **Otrăvurile:** 52 / 52 (11 scăpate la prima rulare: inelul de la δ_D, ordinea și trecerile inelelor, plafonul buclelor,
+  fundul cu o freză dreaptă mai lată, motivul căii deschise, teșirea pe două contururi, pasul, regiunea păstrată, motivul
+  migrării; prinse cu probe noi). S08, echivalentă (o ramură care nu se atinge), scoasă.
+- **Mărimea:** totalul 993,9 → 996,4 kB (+2,5), pornirea 113,1 kB (neschimbată), cu ușa +0,2. Fereastra exportului n-are încă rândul teșirii; rolul în Tăierea vine în 16.B↑d-3.
+
 ## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
 
 **Prompt:** cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si porneste cele patru si poti
