@@ -17976,3 +17976,15 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
   păstrate; codul, identic cu `bdd9b960`.
 - **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
 
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑j, previzualizarea vie la scalare, cu cotele (Model: Claude Fable 5.2)
+
+**Prompt:** „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care
+este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.4↑i. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** documentul provizoriu al gestului, pe hârtie (cota legată măsoară forma scalată), apoi proba din browser,
+  roșie pe aplicația de dinainte (fără formă previzualizată, fără secțiunea Pânza).
+- **Codul:** `documentTransformat` (pură, peste `transforma`); în mânere, documentul provizoriu, o dată pe cadru; conturul
+  formelor alese peste pânză; stratul cotelor citește documentul provizoriu. Setări › Pânza, cu comutatorul pornit implicit.
+- **Găsit în probă, nu în aplicație:** un clic sub o formă aleasă cade pe bara plutitoare a selecției (pe butonul de ștergere);
+  proba alege dreptunghiul de pe latura din stânga.
+- **Otrăvurile:** `10.4j.py`, 17 / 17: unitare 9 / 9 (una abia după proba întărită), în browser 8 / 8.

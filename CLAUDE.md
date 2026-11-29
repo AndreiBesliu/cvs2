@@ -1701,6 +1701,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `wip/10.4-cote-i`, unită în `main` pe 29.11 (`d37f5223`): ochiul care ascunde cotele unei foi stă pe rândul ei din listă, înaintea lui ⋯, pentru orice foaie
   cu cote, și una care nu e activă; rândul „Cote (N)” rămâne fără ochi. **O probă e2e ia ochiul de pe rândul foii**
   (`.lista-vectori [data-foaie] .foaie-cap [data-testid="lista-cote-ochi"]`), nu din `lista-cote`. Felia: pornirea +0.
+  **Previzualizarea vie la scalare și rotire, cu cotele (ADR 0330, „Implementarea (10.4↑j)”, felia 10.4↑j)** gata pe
+  29.11, pe `wip/10.4-cote-j`: cât se trage de un mâner al uneltei Transformare, formele alese se desenează cum ar ieși,
+  iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, `src/model/transformare.ts`,
+  pură, peste `transforma`); la eliberare intră în document, la Escape nu rămâne nimic. Comutatorul: **Setări › Pânza**
+  (secțiune nouă; `src/app/setariPanza.ts`, `cncvs2.panza`), pornit implicit. **O setare nouă a pânzei intră în
+  `setariPanza.ts` și în secțiunea Pânza. O probă e2e care alege o formă cu altă formă aleasă nu dă clic sub cea aleasă:
+  acolo stă bara plutitoare a selecției, cu butonul de ștergere** (proba feliei a șters așa un cerc).
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea

@@ -529,7 +529,9 @@ The **What Alt holds fixed** list, next to the picker, kept in the browser: **Al
 then Alt scales about the centre of the box, wherever the anchor is, and rotation is about the centre too (the anchor stays
 for mirroring and skewing).
 
-While you drag, the label above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
+While you drag, the shape is drawn dashed as it would come out, and the dimensions linked to it show their measure at that
+moment (the **live preview**; turn it off in **Settings › Canvas**, and then only the outline of the box shows). The label
+above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
 side”), and a blue dot shows what stays put. The handles snap to guides, the sheet, the other shapes and the grid, only on the
 axis they scale, while snapping is on (`Shift+L` toggles it). A **circle** scaled on one axis becomes an **ellipse**: the same
 ellipse as one drawn with the Ellipse tool, with its radii editable in the panel. The arcs of a path (the corners of an offset,
@@ -1432,8 +1434,11 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left; for now just one, **Dimensions**. At the top is the **sample dimension**, drawn with the current
-settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
+sections are on the left: **Dimensions** and **Canvas**. In **Canvas**, **Live preview while scaling and rotating** (on by
+default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
+to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
+very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
+current settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
 field, said in red, and is not kept. **Close** (or Esc) closes the window.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
