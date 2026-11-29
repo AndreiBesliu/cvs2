@@ -1,4 +1,4 @@
-import type { BandaDop, FrezaRest, FundPlat, Incrustatie, IncrustatieDreapta, IncrustatieV, Operatie, Urechi } from '../model/document.ts';
+import type { BandaDop, CaneluraDoc, FrezaRest, FundPlat, Incrustatie, IncrustatieDreapta, IncrustatieV, Operatie, Urechi } from '../model/document.ts';
 import { cuDegrosare, cuFinisare, type SchimbareDegrosare, type SchimbareFinisare } from '../model/finisare.ts';
 import { PUNTI_DOP_DREPT } from '../model/incrustatie.ts';
 import { formaPeRandRelief } from '../model/formaFrezei.ts';
@@ -227,9 +227,9 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
     ...o, ...(v ?? {}), urechi, rampa, intrari, colturi, scula: sculaScrisa(o.scula, scula),
   };
   void _vechi; void _pas; void _tip; void _cob; void _retr; void _fund; void _dir; void _rest; void _str; void _inc; void _incDreapta;
-  // Decalarea (ADR 0306 §5) e doar a profilului: buzunarul, găurirea și V-carve-ul nu o primesc.
-  const { decalare: _dec, ...faraDecalare } = rest;
-  void _dec;
+  // Decalarea (ADR 0306 §5) și capetele canelurii (§1) sunt doar ale profilului: buzunarul, găurirea și V-carve-ul nu le primesc.
+  const { decalare: _dec, canelura: _can, ...faraDecalare } = rest;
+  void _dec; void _can;
   // Buzunarul (ADR 0069 §1): latura interior, nimic din profil, cu pasul lateral (al rândului, al operației, sau 40 % din D).
   const tip = v === undefined ? o.tip : v.tip ?? 'profil';
   // Găurirea (ADR 0087 §1): latura interior, nimic din profil; ieșirea la al câtelea pas, a rândului sau a operației. Implicitul
@@ -275,8 +275,31 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a rândului (0 sau lipsă: câmpul pleacă), sau a operației fără
   // valori din dialog; la locul ei din document, ca un Exportă fără schimbare să scrie aceeași operație.
   const decalare = v === undefined ? o.decalare : v.decalare;
-  const baza = decalare !== undefined ? { ...rest, decalare } : faraDecalare;
+  // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ale rândului (drepte sau lipsă: câmpul pleacă), sau ale operației fără
+  // valori din dialog; tot la locul lor.
+  const canelura = v === undefined ? o.canelura : caneluraScrisa(o.canelura, v.canelura);
+  const baza = laLoc(laLoc(rest, 'decalare', decalare), 'canelura', canelura);
   return { ...baza, tip, ...(despartire ? { despartire: true } : {}), ...(directie ? { directie } : {}) };
+}
+
+/**
+ * Capetele canelurii scrise (felia 16.B↑b): ale rândului, îmbinate cu cele din document (un câmp necunoscut rămâne, ordinea
+ * cheilor la fel); lungimea pleacă la „fus”, iar forma liniară scrisă în document rămâne (lipsa ei înseamnă tot liniară).
+ */
+function caneluraScrisa(vechi: CaneluraDoc | undefined, nou: ValoriOperatie['canelura']): CaneluraDoc | undefined {
+  if (nou === undefined) return undefined;
+  const r = { ...(vechi ?? {}), ...nou } as Record<string, unknown>;
+  if (nou.lungimeRampa === undefined) delete r['lungimeRampa'];
+  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];
+  return r as CaneluraDoc;
+}
+
+/** Câmpul opțional `k` cu valoarea dată, la locul lui din obiect (nou: la capăt); `undefined` îl scoate. */
+function laLoc<T extends object>(o: T, k: string, valoare: unknown): T {
+  const r = { ...o } as Record<string, unknown>;
+  if (valoare === undefined) delete r[k];
+  else r[k] = valoare;
+  return r as T;
 }
 
 /**

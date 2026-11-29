@@ -15,6 +15,8 @@ export { celuleAliniate } from '../cam/celuleAliniate.ts';
 export { INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA } from '../model/document.ts';
 // Banda dopului în V (ADR 0172): lățimea cea mai mică, rotunjirea ei arătată, punțile implicite și ce rămâne sub fața coborâtă.
 export { latimeMinimaBanda, PUNTI_BANDA, PUNTI_DOP_DREPT, REZERVA_BANDA, SUB_FATA_DOPULUI, susLaMicron } from '../model/incrustatie.ts';
+// Capetele canelurii (ADR 0306 §1, felia 16.B↑b): adâncimea pe hârtie și refuzurile lucrării, fără parcurgerea căii.
+export { motivCanelura, type CapeteCanelura, type FormaRampa, type NodCanelura, type ParametriCanelura } from '../cam/caneluraAdancime.ts';
 // Supracursa (ADR 0028 §2, ADR 0176): marginea câmpului din fereastra exportului, aceeași cu a lucrării.
 export { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 // Regimul implicit al lucrării, Z-ul sigur și parcarea (ADR 0291 §3, felia 28.8↑p): valori pure, fără CAM-ul în pornire.

@@ -2089,6 +2089,15 @@ de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel cent
 sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
 frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
 
+**Capetele canelurii.** Pe un profil **pe linie**, cu toate căile deschise, grupul **Capetele canelurii** spune cum intră și
+cum iese freza: **Drepte** (coboară drept la fiecare capăt, ca până acum), **La început**, **La sfârșit**, **La amândouă**
+sau **Fus** (adâncimea urcă la 0 spre ambele capete, pe toată lungimea). Pe o rampă, adâncimea crește de la 0 la adâncimea
+canelurii pe **Lungimea rampei (mm)**, **Liniară** (aceeași pantă) sau **Lină** (fără muchie unde se termină rampa); cu o
+freză în V, bilă sau profilată, canelura se subțiază spre capăt. Începutul e capătul de unde pornește freza, deci
+**Direcția** îl schimbă. Fiecare trecere taie cel mult pasul sub cea de dinainte, iar desenul grupului arată fundul și
+trecerile. Rampele trebuie să încapă pe cea mai scurtă cale a rândului (la „La amândouă”, două rampe), iar capetele în rampă
+nu merg cu despărțirea foii: altfel câmpul se înroșește și exportul se oprește, cu motivul.
+
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
 dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă e; altfel cel mai mic liber), diametrul, forma,

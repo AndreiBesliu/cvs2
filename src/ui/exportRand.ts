@@ -2,9 +2,10 @@ import '../i18n/export.ts';
 import '../i18n/traseu.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import {
-  AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
+  AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
-  type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport,
+  type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
+  type ParametriCanelura,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar } from './numar.ts';
 
@@ -400,6 +401,43 @@ export function decalareDinRand(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 
   return d !== null && d !== 0 ? d : undefined;
 }
 
+/** Lungimea implicită a rampei canelurii (felia 16.B↑b), când omul alege un capăt în rampă: 10 mm. */
+export const LUNGIME_CANELURA_IMPLICITA = 10;
+
+/**
+ * Rândul are capetele canelurii (ADR 0306 §1, felia 16.B↑b): un profil pe linie cu toate căile deschise (o buclă închisă n-are
+ * capete); orice freză. În rest, grupul nu apare și nimic nu se scrie.
+ */
+export function caneluraAplicabila(p: Pick<Rand, 'tip' | 'latura' | 'caiDeschise'>): boolean {
+  return p.tip === 'profil' && p.latura === 'pe-linie' && p.caiDeschise === true;
+}
+
+/**
+ * De ce nu merg capetele în rampă pe rând (felia 16.B↑b), ca refuzurile lucrării: `lungime` (lungimea rampei nu se citește,
+ * nu e pozitivă sau trece de plafonul laturii), `despartire` (cu despărțirea foii), `cale` (rampele trec de lungimea căii
+ * rândului, `motivCanelura` din lucrare); null dacă merg, la capete drepte sau dacă rândul nu are capete.
+ */
+export function motivCaneluraRand(
+  p: Pick<Rand, 'tip' | 'latura' | 'caiDeschise' | 'capete' | 'lungimeCanelura' | 'formaCanelura' | 'despartire' | 'lungimeCale'>,
+): 'lungime' | 'despartire' | 'cale' | null {
+  const capete = p.capete ?? 'drept';
+  if (!caneluraAplicabila(p) || capete === 'drept') return null;
+  if (capete !== 'fus' && !inMargini(p.lungimeCanelura ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';
+  if (p.despartire) return 'despartire';
+  const c = caneluraDinRand(p);
+  if (c !== undefined && p.lungimeCale !== undefined && motivCanelura(c, p.lungimeCale, false) !== null) return 'cale';
+  return null;
+}
+
+/** Capetele pe care le scrie Exportă (felia 16.B↑b): drepte = nimic; la „fus”, fără lungime; forma lină, scrisă (lipsă = liniară). */
+export function caneluraDinRand(p: Pick<Rand, 'tip' | 'latura' | 'caiDeschise' | 'capete' | 'lungimeCanelura' | 'formaCanelura'>): ParametriCanelura | undefined {
+  const capete = p.capete ?? 'drept';
+  if (!caneluraAplicabila(p) || capete === 'drept') return undefined;
+  const L = capete === 'fus' ? null : citesteNumar((p.lungimeCanelura ?? '').trim());
+  if (capete !== 'fus' && L === null) return undefined;
+  return { capete, ...(L !== null ? { lungimeRampa: L } : {}), ...(p.formaCanelura === 'lin' ? { forma: 'lin' as const } : {}) };
+}
+
 /** Câmpurile rândului care scriu forma `f` (inversa lui `formaDinRand`); celelalte câmpuri ale formei rămân cum sunt. */
 export function campuriForma(f: FormaRand | undefined, text: (x: number) => string = String): Partial<Pick<Rand, 'formaScula' | 'unghiV' | 'varfV' | 'razaColt' | 'profil'>> {
   if (f === undefined) return { formaScula: 'plata' };
@@ -624,6 +662,8 @@ export type ValoriOperatie = {
   readonly coborare?: Coborare;
   /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în mm; lipsă = 0 (câmpul pleacă). */
   readonly decalare?: number;
+  /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b), pe un profil pe linie cu căi deschise; lipsă = drepte (câmpul pleacă). */
+  readonly canelura?: ParametriCanelura;
   /** Găurirea (ADR 0087): la al câtelea pas iese freza din gaură. */
   readonly retragereCompleta?: number;
   /** Fundul plat al unui V-carve (ADR 0091): freza dreaptă și pasul ei lateral; `null` = fără (bifa scoasă). */
@@ -699,6 +739,11 @@ export type OperatieExport = {
   /** Toate nodurile operației sunt cercuri: rândul oferă și găurirea (ADR 0087). */
   readonly cercuri?: boolean;
   /**
+   * Cea mai scurtă dintre căile deschise ale rândului, în lume (mm), cât toate nodurile lui sunt căi deschise: capetele canelurii
+   * (ADR 0306 §1, felia 16.B↑b) se judecă pe ea înainte de Exportă, ca lucrarea pe fiecare cale.
+   */
+  readonly lungimeCale?: number;
+  /**
    * Diametrele cercurilor rândului, în lume (ca le citește găurirea), distincte și crescătoare: fișa spune felul găuririi și
    * cercul care nu se poate găuri cu freza scrisă, înainte de Exportă (ADR 0291, felia 28.8↑h). Doar cu `cercuri`.
    */
@@ -734,6 +779,8 @@ export type IntrareHartie = {
   readonly forma?: FormaRand | null | undefined; readonly pasLateral?: number | null; readonly peOParte?: boolean;
   /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), citită; lipsă = 0. */
   readonly decalare?: number | undefined;
+  /** Capetele canelurii în rampă (felia 16.B↑b), cum le scrie Exportă, și lungimea căii rândului (lipsă: o cale de schiță). */
+  readonly canelura?: ParametriCanelura | undefined; readonly lungimeCale?: number | undefined;
 };
 /** Felul găuririi unui cerc (ADR 0087): ca `felGaurire` din lucrare. */
 export type FelGaurireRand = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'gresit';
@@ -765,6 +812,11 @@ export type HartieRand = {
    * `retragereMuchie` din lucrare (la fund, peretele cade pe desen); null altfel.
    */
   readonly margine?: { readonly retragere: number; readonly umar: number } | null;
+  /**
+   * Doar pe o canelură cu capetele în rampă (ADR 0306 §1, felia 16.B↑b): lungimea căii pe care s-a socotit (a rândului, sau una
+   * de schiță) și nodurile (s, z) ale fiecărei treceri, ca `noduriTrecere` din lucrare; null altfel.
+   */
+  readonly canelura?: { readonly lungime: number; readonly treceri: readonly (readonly NodCanelura[])[] } | null;
 };
 
 /**
@@ -985,6 +1037,16 @@ export type Rand = {
    * „” sau lipsă = 0. Se judecă și se scrie doar cât rândul e o margine profilată (`decalareAplicabila`).
    */
   readonly decalare?: string;
+  /**
+   * Capetele canelurii (ADR 0306 §1, felia 16.B↑b): drepte sau în rampă, cu lungimea rampei (text, mm; nefolosită la „fus”) și
+   * forma ei; lipsă = drepte, lungimea goală, forma liniară. Se judecă și se scriu doar cât rândul are capete
+   * (`caneluraAplicabila`).
+   */
+  readonly capete?: CapeteCanelura; readonly lungimeCanelura?: string; readonly formaCanelura?: FormaRampa;
+  /** Toate căile rândului sunt deschise (doar de citit, din `OperatieExport`): doar așa are capetele canelurii. */
+  readonly caiDeschise?: boolean;
+  /** Cea mai scurtă cale deschisă a rândului (doar de citit, `OperatieExport.lungimeCale`); lipsă = necunoscută. */
+  readonly lungimeCale?: number;
   /** Direcția pe linie (ADR 0092 §4): „” = ca desenul. */
   readonly directie: '' | DirectieOperatie;
   readonly latura: Latura; readonly sens: Sens; readonly adancime: string; readonly pas: string;
@@ -1057,6 +1119,8 @@ export type BunRand = {
   readonly incrustatie: boolean; readonly dreapta: boolean; readonly frezaDop: boolean; readonly banda: boolean; readonly puntiDop: boolean;
   /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în marginile siluetei. */
   readonly decalare: boolean;
+  /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b): `motivCaneluraRand` fără motiv. */
+  readonly canelura: boolean;
 };
 
 /**
