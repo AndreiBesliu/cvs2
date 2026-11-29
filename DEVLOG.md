@@ -17596,6 +17596,20 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
 - **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
 
+## 2026-11-29 — ADR 0306 propus: restul etapei 16 (canelurile, teșirea, Raised Round, roundover-ul cu decalare) (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului transmis de sesiunea principală pe 29.11, 13:55 („ok, ridica plafonul la 1200 kB si porneste
+cele patru si poti incepe 4.Proiectele”): „restul etapei 16 din PLAN.md §5.3: canelurile (cu încrucișări împletite), teșirea
+(bevel carving) și Raised Round (adâncitura cu profil), plus „roundover cu offset față de interior””, întâi ADR-ul propus cu
+schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din `main`. **Completed:** 29.11.
+
+- **ADR 0306 propus:** rampele pe adâncimea canelurii (liniar sau lin, la un capăt, la amândouă, „fus”), încrucișările
+  alternate deasupra / dedesubt (banda de dedesubt oprită la marginea celei de deasupra, cu joc), teșirea și Raised Round ca
+  traseu din vectori pe suprafața exactă din distanța la margine, decalarea drumului marginii profilate; feliile 16.B↑a–f.
+- **Schița:** <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>, cu desenele și formularul celor șase întrebări
+  (răspunsurile, doar de owner; verificat refuzul unui vizitator obișnuit).
+- **Fără cod de produs:** codul pornește după răspunsurile owner-ului.
+
 ## 2026-11-29 — Sesiunea principală în cloud: plafonul total 1 200 kB; patru lucruri pornite (Model: Claude Fable 5.2)
 
 **Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”
@@ -17663,6 +17677,22 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
   „Modelului”, `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
 - **Otrăvurile:** `3.Cp.py`, 30 / 30, din prima rulare.
 - **Mărimea:** Easy 3Draw 18.53.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Co (regula liniei).
+
+## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
+
+**Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).
+**Started:** 29.11, 14:10, pe `wip/16.B-etapa16`. **Completed:** 29.11.
+
+- **Lucrarea:** pe o margine profilată, `decalare` (mm, cu semn) mută drumul frezei: centrul la r(0) + decalare de desen;
+  spre piesă, umărul plat la adâncime; spre deșeu, rotunjirea mai mică. Refuzurile: spre piesă de la r(0); spre deșeu de la
+  retragerea muchiei la adâncime, r(d) − r(0) (găsită de proba e2e: limita R − r(0) ar fi primit o decalare care taie doar
+  deșeul); pe linie, cu altă freză, pe alt fel de operație.
+- **Fereastra exportului:** câmpul „Decalarea (mm)” în grupul adâncimii, nota umărului, refuzul la fel cu al lucrării (proba
+  pe o grilă de valori și adâncimi); proba a găsit semnul necitit (`citesteNumar` fără `semn`), reparat.
+- **Documentul v33** (dat de sesiunea principală): ușa, migrarea v32 → v33, oracolul (D01–D06, RE0–RE8), probele care țin
+  versiunea curentă pe v33, corpusul de aur.
+- **Probele și otrăvurile:** unitare (lucrarea pe hârtie, fereastra, documentul), e2e (umărul tăiat, judecat de oracolul
+  simulării), otrăvurile 24 / 24. Manualul, în ambele limbi.
 
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 
@@ -17772,3 +17802,51 @@ vigoare, „unește ce se poate”.
 - **Registrul:** decizia, rândul de stare, indexul liniilor, nota sesiunii principale; numerele schemei schimbate la 16:58
   (v35 frezele, v36 „3D din modele”, v37 relieful).
 
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și cincea unire, 16.B↑a (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei frezelor („16.B↑a […] gata de unit: commit 629c3103”), venit ca mesaj între sesiuni; ordinul
+în vigoare, „unește ce se poate”.
+
+**Started:** 16:24.
+**Completed:** 17:35.
+
+- **Verificat:** rapidul 46266147160 pe `629c3103`, completul 46266078893 pe `0a77acd8` (între ele, doar `CLAUDE.md`);
+  PR-ul `AndreiBesliu/cvs2#87`; fără `.lucru/`.
+- **Unirea:** pusă peste Proiecte și 3.Co pe `unire-2911h` (`5434b811`), cu completul ei (46272525920, verde: unit
+  11 233 / 0, e2e 1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); în `main`, `ef6c832b`, cu același cod.
+- **Registrul:** decizia, rândul de stare, frazele despre numărul schemei (un câmp nou ia v38), indexul liniilor, nota
+  sesiunii principale.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
+
+**Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
+reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
+
+- **Găsit:** postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), sub plafonul punctelor finisării (20 M); condiția din ADR
+  0310 (4000², pasul 0,3) nu iese oricâtă memorie ar fi.
+- **Măsurat** (1,9 M de mișcări, un script în afara repo-ului): costul pe mișcare al obiectelor, al pachetului, al postului, al
+  amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
+- **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
+  mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-10, plafonul programului, înaintea mișcărilor (Model: Claude Opus 5.5)
+
+**Prompt:** „1a, 2a, 3a, pornește refuzul devreme”. **Started:** 29.11, 13:48, pe `wip/18.1-relief`, după 18.1↑h-9.
+**Completed:** 29.11, 14:21.
+
+- **ADR 0324 acceptat** (1a, 2a, 3a), cu corectura: refuzul poate veni doar după cote, înaintea mișcărilor (liniile țin de cote).
+- **Codul:** `PLAFON_LINII` în `src/ir`; numărătoarea liniilor scrise prin parcurgerile comune cu scrierea; refuzul cu pasul
+  propus. Programele, octet cu octet (49 de amprente, aurul plăcii 18; 172 / 172).
+- **Proba:** `reliefFinisare.plafonLinii.test.ts` (8). **Otrăvurile:** `18.1h10.py`, 13 / 13. **Măsurat:** 4000², 0,3, o
+  trecere: refuzul în 84 s, cu 1,49 GB în vârf (înainte, 3,1 GB).
+
+## 2026-11-29 — Sesiunea principală: a optzeci și șasea unire (18.1↑h-10, relieful) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (ordinul în vigoare: „unește ce se poate”). **Started:** 29.11, 16:25 (unirea pusă în stivă).
+**Completed:** 29.11, 17:50.
+
+- **Verificat:** completul 46273614792 și rapidul, verzi pe `1c913710` (`unire-2911i`: unit 11 241 / 0, e2e
+  1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); PR-ul `AndreiBesliu/cvs2#85`; fără `.lucru/`.
+- **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
+- **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
+  liniilor, nota sesiunii principale.

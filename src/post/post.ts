@@ -1,4 +1,4 @@
-import { baleiajArc, type Miscare, type Pozitie, type Program, type Scula } from '../ir/ir.ts';
+import { baleiajArc, PLAFON_LINII, type Miscare, type Pozitie, type Program, type Scula } from '../ir/ir.ts';
 import { aplicaMontaj, oglindeste, transformareMontaj, type Montaj } from '../ir/montaj.ts';
 import type { Contract, StrategieScula, Unitati } from './contract.ts';
 import { numar, rotunjit, textAscii } from './numere.ts';
@@ -55,8 +55,8 @@ export type OptiuniPost = {
   readonly parcare?: { readonly x: number; readonly y: number };
 };
 
-/** Plafonul programului pe artefact (T23). Se reglează cu capacitatea senderului, în etapa 3. */
-export const PLAFON_LINII = 2_000_000;
+/** Plafonul programului pe artefact (T23): al IR-ului (`src/ir/ir.ts`), reexportat pentru cine îl citea de aici. */
+export { PLAFON_LINII };
 
 /** Abaterea maximă a segmentelor care înlocuiesc un arc (raza peste gardă, elicea nedeclarată): toleranța proiectului (T2). */
 export const TOLERANTA_APROXIMARE = 0.001;

@@ -1,0 +1,213 @@
+# ADR 0306: Canelurile cu capete în rampă și încrucișări împletite, teșirea cu profil, Raised Round, roundover cu decalare
+
+**Starea:** acceptat pe 29.11.2026, cu toate recomandările (1a–6a: salvate de owner în schiță la 12:06 și confirmate în sesiunea
+liniei: „am răspuns la întrebări, mergem cu recomandările”). Propus tot pe 29.11, în sesiunea cloud a liniei frezelor (după 16.A↑f-6, ramura `wip/16.A-freze-f6`), la cuvântul
+owner-ului transmis de sesiunea principală pe 29.11 („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe
+4.Proiectele”): „restul etapei 16 din PLAN.md §5.3: canelurile (cu încrucișări împletite), teșirea (bevel carving) și Raised
+Round (adâncitura cu profil), plus „roundover cu offset față de interior””. **Codul pornește doar după răspunsurile
+owner-ului** la întrebările de la capăt (spre deosebire de ADR 0303–0305, nu merg singur cu recomandările: feliile mișcă mașina
+și două dintre ele ating linia reliefului); răspunsurile au venit în aceeași zi (mai jos). **Completează:** ADR 0304 §4 (marginea profilată, 16.A↑f-4) și §3 (canelura cu
+profilul, 16.A↑f-2), ADR 0090–0091 (V-carve-ul cu fundul plat), ADR 0312–0313 (finisarea și degroșarea reliefului). Rândurile
+din prag (`ACOPERIRE-ARTCAM-DESKPROTO.md`, secțiunea B): „Caneluri (cu încrucișări împletite), teșire (bevel carving), Raised
+Round (adâncitură cu profil)” și „Freze de profil desenate de utilizator; roundover cu offset față de interior”. Placa etapei
+(PLAN.md §5.3, săptămâna 17): canelura, încrucișarea, roundover.
+
+## Ce e azi
+
+- **Canelura** e un profil pe linie (ADR 0034): centrul frezei merge pe cale, la aceeași adâncime de la un capăt la altul, cu
+  trecerile pe Z. Merge cu freza plată, în V, bila, toroidala (16.A↑e-3) și cu profilul desenat (16.A↑f-2). Capetele sunt
+  tăiate drept: freza coboară pe loc (sau pe rampa intrării, ADR 0029, care e un drum de coborâre, nu o formă a canelurii).
+- **Marginea profilată** (16.A↑f-4) pune centrul frezei la r(0) de desen (fundul plat al siluetei), deci muchia de sus se
+  retrage după siluetă. Nu se poate muta drumul: nici în afară (un umăr, „quirk”-ul unui roundover lăsat pe piesă), nici
+  înăuntru.
+- **V-carve-ul cu fundul plat** (ADR 0090–0091) face deja o teșire în V cu adâncimea plafonată: pereții la unghiul frezei, iar
+  dincolo de plafon, fundul plat cu freza dreaptă. O teșire cu altă formă (rotundă, ogee) nu există.
+- **Relieful** (ADR 0310–0313) se taie cu finisarea (bila, plata, V-ul, toroidala) și cu degroșarea, pe un câmp de înălțimi pe
+  celule. Relieful 2 (etapa 19, linia reliefului) va aduce editorul de forme (cupola, rotunjitul, planul înclinat) ca straturi de
+  relief.
+- **Axa medială** (`src/cam/axaMediala.ts`) și decalarea exactă a contururilor (`src/geom/offset.ts`) există și sunt probate.
+
+## Ce fac alții (referință funcțională)
+
+- **Canelura (fluting):** Vectric și ArtCAM taie o canelură pe un vector, cu freza bilă sau în V, cu adâncimea care crește de
+  la zero la un capăt și scade la celălalt, pe o lungime de rampă, liniar sau lin; opțiunile: rampă la început, la sfârșit, la
+  amândouă, sau toată lungimea „ca un fus”.
+- **Încrucișările împletite:** în sculptura cu noduri (celtice), la fiecare încrucișare o bandă trece „pe deasupra” (rămâne
+  întreagă) și cealaltă „pe dedesubt” (se oprește la marginea celei de deasupra, cu un mic joc, și pornește din nou dincolo),
+  alternând de-a lungul fiecărei benzi. Programele CAD cer de obicei omului să le taie de mână.
+- **Teșirea (bevel carving):** conturul închis e tăiat cu o secțiune aleasă (unghi, rotundă, ogee, desenată) dinspre margine
+  spre interior, până la o lățime sau o adâncime; dincolo, fundul plat. Se taie cu o freză de degroșare și apoi cu bila.
+- **Raised Round:** o formă rotunjită ridicată (sau adâncită) din contur, pe toată lățimea ei, ca o pernă: înălțimea vine din
+  distanța la margine.
+- **Roundover cu offset:** freza de rotunjire mutată față de muchie, ca să lase un umăr plat pe piesă (sau să intre mai adânc).
+
+## Decizia (propusă)
+
+### §1 Canelura cu capetele în rampă
+
+Pe un profil pe linie, câmpul nou `canelura` (document nou: numărul îl dă sesiunea principală):
+`{ capete: 'drept' | 'inceput' | 'sfarsit' | 'amandoua' | 'fus', lungimeRampa, forma: 'liniar' | 'lin' }`. Adâncimea în lungul
+căii, d(s), crește de la 0 la adâncimea operației pe lungimea rampei (la „fus”, pe toată lungimea, până la mijloc), liniar sau
+după un sfert de cosinus (lin, fără muchie la capătul rampei). Freza merge pe cale cu Z = −d(s), fiecare trecere tăind cel
+mult pasul pe trecere sub cea de dinainte (invarianta pasului: trecerea k merge la max(−d(s), −k·pas)). Cu freza bilă, în V
+sau profilată, lățimea la față urmează adâncimea, deci canelura se îngustează la capete. Fără câmp, programul de azi, octet cu
+octet.
+
+### §2 Încrucișările împletite
+
+Între canelurile aceleiași operații (sau ale unei piese, după întrebarea 3), fiecare încrucișare are o bandă deasupra și una
+dedesubt. Banda de dedesubt nu taie în discul de rază w/2 + joc din jurul liniei celei de deasupra (w, lățimea ei la față la
+adâncimea de acolo): adâncimea ei coboară la 0 înaintea marginii și urcă la loc dincolo, pe rampa de la §1, deci pare să treacă
+pe sub. Implicit, pe fiecare canelură, încrucișările alternează deasupra / dedesubt (ca un nod), iar omul poate întoarce una
+singură („Inversează încrucișarea”, pe desen). Încrucișările se găsesc exact pe geometrie (intersecțiile căilor), nu pe
+celule. Câmpul `incrucisari` ține doar abaterile de la alternarea implicită (locul și cine e deasupra), ca o cale schimbată să
+nu lase încrucișări moarte.
+
+### §3 Teșirea cu profil
+
+O operație nouă (`tip: 'tesire'`) pe contururi închise, citite par-impar ca la V-carve: suprafața dorită e
+z(p) = −min(D, S(dist(p, margine))), unde S e secțiunea aleasă (unghiul, raza, ogee-ul, o siluetă desenată din „Frezele mele”),
+D adâncimea, iar unde S atinge D, fundul plat. **Recomandat:** traseul pe geometria exactă, nu pe un câmp de relief: inelele
+decalate ale conturului (`offsetRegiune`), cu Z calculat pentru forma frezei (bila, toroidala, V, profilul) față de suprafața
+exactă (freza coborâtă pe suprafață, „drop-cutter” pe distanța la margine), plus fundul plat cu freza dreaptă (ca la V-carve).
+Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune cu editorul de forme al Reliefului 2.
+
+### §4 Raised Round
+
+Aceeași operație ca teșirea (§3), cu forma „rotund”: secțiunea acoperă toată lățimea formei, până la axa medială, iar suprafața
+urcă de la margine (ridicat) sau coboară (adâncit), ca o pernă. Două moduri pentru înălțime (întrebarea 5): din distanța la
+margine (o parte îngustă iese mai joasă) sau scalată pe lățimea locală (aceeași înălțime pe toată forma, prin axa medială).
+Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul de jur împrejur, până la o margine aleasă.
+
+### §5 Roundover cu decalare
+
+Pe un profil pe o parte cu o freză profilată, bilă sau toroidală (16.A↑e-6, 16.A↑f-4), câmpul nou `decalare` (mm, cu semn):
+drumul frezei se mută cu atât față de cel de azi. Pozitiv, spre deșeu: rotunjirea se mută în afară și iese mai mică pe piesă
+(arcul taie desenul mai sus, iar sub el rămâne peretele drept al piesei); negativ, spre piesă: rotunjirea se mută înăuntru, iar
+fundul plat al siluetei lasă pe piesă un umăr plat, lat cât decalarea, la adâncimea operației, deasupra peretelui drept (cu refuz
+când decalarea scoate material dincolo de desen mai mult decât silueta permite). Fără câmp, programul de azi, octet cu octet.
+
+**Precizare (29.11, la pornirea feliei 16.B↑a):** în textul propus, semnele erau inversate (umărul pus la decalarea pozitivă).
+Geometria, socotită pe hârtie pe rotunjirea R3 Ø12 (centrul la r(0) + decalare de desen): umărul apare doar spre piesă; spre
+deșeu arcul taie desenul la înălțimea h(r(0) + decalare) peste fund. „Roundover cu offset față de interior” din prag e deci
+decalarea negativă. Limitele: spre piesă, mai puțin de r(0) (centrul frezei nu trece de desen); spre deșeu, mai puțin de
+retragerea muchiei la adâncimea operației, r(d) − r(0) (altfel freza rămâne toată în deșeu: la R3 Ø12, la 2 mm, decalarea +1
+ar tăia doar aerul de lângă piesă; la înălțimea plină a profilului, limita e R − r(0)). Ambele limite sunt stricte: la −r(0)
+centrul frezei ar ajunge pe desen (diametrul drumului ar fi zero), iar la r(d) − r(0) freza doar ar atinge muchia. Pe bilă și pe toroidală, decalarea ar fi doar un adaos (piesa mai mare sau mai mică pe tot
+peretele), adică adaosul lateral din ADR 0291 (9a), al liniei exportului: în felia aceasta decalarea e doar a frezei profilate,
+iar pe celelalte forme se refuză, cu motiv.
+
+**Documentul (v33, dat de sesiunea principală pe 29.11):** `decalare` e un câmp opțional al operației, pe orice fel, un număr
+finit în [−50, 50] mm (jumătate din plafonul diametrului sculei, ca raza colțului toroidalei); orice altceva (un text, NaN,
+infinit, peste plafon) e refuzat la ușă. Lipsa înseamnă 0. Potrivirea cu freza, latura și silueta (doar freza profilată, pe o
+parte, între limitele de mai sus) o judecă lucrarea, cu motiv, nu ușa: un document cu o decalare pe o canelură se deschide, dar
+nu se taie. Migrarea v32 → v33 schimbă doar numărul; un document marcat v32 care are deja `decalare` pe o operație (un câmp
+necunoscut atunci) e refuzat, ca ciocnire.
+
+### §6 Probele (pentru toate feliile)
+
+- **Oracolul întâi**, cu valorile pe hârtie: secțiunea canelurii la fiecare s (lățimea la față, fundul), încrucișarea (nimic
+  tăiat de banda de dedesubt în discul benzii de deasupra), teșirea și Raised Round (suprafața exactă din distanța la margine,
+  față de simularea programului, celulă cu celulă, cu creasta pe hârtie), umărul roundover-ului (lățimea și înălțimea lui).
+- **Invariantele pe programul scris:** niciodată mai adânc decât pasul pe trecere; freza nu intră în regiunea păstrată (la
+  teșire, nimic sub suprafața exactă, peste toleranță).
+- **Independența oracolului** (PLAN.md §4.1): pentru canelurile împletite (rând R3 fără oracol de sondă), oracolul îl scrie o
+  sesiune separată, fără acces la `src/`, doar din acest ADR (întrebarea 6).
+- Fără operațiile noi, programul de azi, octet cu octet (corpusul CAM, aurul plăcilor și al atelierelor).
+
+### §7 Feliile (ordinea recomandată)
+
+| Felia | Ce | Document | Mișcă mașina |
+|---|---|---|---|
+| 16.B↑a | Roundover cu decalare (§5): umărul spre piesă, doar cu freza profilată (precizarea din §5) | câmp nou (v33, dacă e liber) | da |
+| 16.B↑b | Canelura cu capetele în rampă (§1) | câmp nou | da |
+| 16.B↑c | Încrucișările împletite (§2), cu oracolul independent întâi | câmp nou | da |
+| 16.B↑d | Teșirea cu profil (§3) | fel nou de operație | da |
+| 16.B↑e | Raised Round (§4), peste teșire | câmpul formei pe teșire | da |
+| 16.B↑f | Fișa plăcii etapei (canelura, încrucișarea, roundover-ul), fără mașină | — | nu |
+
+Fiecare felie: proba întâi, otrăvurile, creșterea de mărime spusă în raport (ținta: cel mult +3 kB pe felie; teșirea, cel mult
++6). Totalul are 1 200 kB din 29.11 (ADR 0147); pornirea rămâne neatinsă (totul stă în workerul CAM și în fereastra exportului).
+
+## Ce am respins
+
+- **Teșirea și Raised Round ca relief** (un câmp pe celule, tăiat cu finisarea reliefului): ar fi refolosit CAM-ul reliefului,
+  dar ar fi dus vectorii pe o grilă (cu creasta celulelor) și s-ar fi suprapus cu editorul de forme din Relieful 2; rămâne
+  alternativa întrebării 4.
+- **Canelura ca operație separată de profilul pe linie:** canelura de azi e deja un profil pe linie, cu toate frezele; capetele
+  în rampă sunt doar o adâncime variabilă pe aceeași cale.
+- **Încrucișările găsite pe celule** (pe simulare): ar depinde de rezoluție; intersecțiile căilor sunt exacte.
+
+## Răspunsurile owner-ului (29.11)
+
+Toate „a”: ordinea feliilor de la §7 (roundover-ul cu decalare întâi); rampa la oricare capăt sau pe toată lungimea, liniară
+sau lină; alternarea automată a încrucișărilor între canelurile aceleiași operații, cu „Inversează încrucișarea” pe desen;
+teșirea și Raised Round ca traseu din vectori, pe geometria exactă, cu fundul plat cu freza dreaptă; la Raised Round, ambele
+moduri ale înălțimii, implicit scalată pe lățimea locală; oracolul canelurilor împletite scris de o sesiune separată, fără
+`src/`, înaintea feliei 16.B↑c (un agent, o dată). Schița: <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>.
+
+## Întrebările pentru owner (cu recomandarea întâi)
+
+1. **Ordinea feliilor:**
+   - **a (recomandat):** roundover-ul cu decalare întâi (cel mai mic, peste 16.A↑f-4), apoi canelura cu rampele, încrucișările,
+     teșirea, Raised Round, fișa plăcii;
+   - b: canelurile și încrucișările întâi (placa etapei), apoi roundover-ul, teșirea, Raised Round.
+2. **Capetele canelurii:**
+   - **a (recomandat):** rampa la început, la sfârșit, la amândouă sau „fus”, cu lungimea și forma (liniară sau lină);
+   - b: doar rampa liniară, la amândouă capetele.
+3. **Încrucișările împletite:**
+   - **a (recomandat):** alternarea automată deasupra / dedesubt pe fiecare canelură, între canelurile aceleiași operații, cu
+     „Inversează încrucișarea” pe desen;
+   - b: între toate canelurile piesei, nu doar ale operației;
+   - c: fără alternare: canelura desenată mai târziu trece dedesubt, iar omul le întoarce de mână.
+4. **Cum se taie teșirea și Raised Round:**
+   - **a (recomandat):** traseu din vectori, pe geometria exactă (inelele decalate, cu Z pentru forma frezei), plus fundul plat
+     cu freza dreaptă;
+   - b: ca relief (un strat din vectori, tăiat cu finisarea și degroșarea reliefului), împreună cu linia reliefului.
+5. **Înălțimea la Raised Round:**
+   - **a (recomandat):** amândouă, la alegere, implicit scalată pe lățimea locală (aceeași înălțime pe toată forma);
+   - b: doar din distanța la margine.
+6. **Oracolul canelurilor împletite** (PLAN.md §4.1):
+   - **a (recomandat):** o sesiune separată, fără `src/`, scrie oracolul și valorile pe hârtie doar din ADR, înaintea feliei
+     16.B↑c (un agent, câteva ore, o dată);
+   - b: îl scriu eu, în aceeași sesiune, cu proba întâi.
+
+## Implementarea (16.B↑a)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după răspunsurile owner-ului (1a–6a; felia întâi a ordinii de la §7). Mișcă mașina, deci
+proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiunea principală.
+
+- **Documentul v33** (§5, „Documentul (v33)”): `decalare` pe operație, opțional, un număr finit în [−50, 50] mm, judecat la
+  ușă (`src/model/schemaDocument.ts`); migrarea v32 → v33 schimbă doar numărul și refuză un v32 care are deja câmpul
+  (`v32v33`, `src/model/migrari.ts`). Lumea îl duce pe tăietură (`src/model/lume.ts`).
+- **Drumul** e al frezei plate de 2·(r(0) + decalare), mișcare cu mișcare (`razaTraseu`, `src/cam/job.ts`): centrul la
+  r(0) + decalare de desen. Spre piesă, fundul plat lasă umărul de |decalare| la adâncime; spre deșeu, arcul taie desenul la
+  h(r(0) + decalare) peste fund. Invarianta 2 se judecă tot cu raza drumului.
+- **Refuzurile lucrării**, cu T-ul frezei: spre piesă de la r(0) în sus (centrul ar ajunge pe desen); spre deșeu de la
+  retragerea muchiei la adâncimea operației, r(d) − r(0) (freza ar rămâne toată în deșeu; limita a găsit-o proba e2e, vezi
+  precizarea din §5); pe linie, cu altă freză decât profilată și pe alt fel de operație.
+- **Fereastra exportului:** pe o margine profilată, câmpul „Decalarea (mm)” în grupul adâncimii, cu semnul citit
+  (`citesteNumar(…, true)`) și refuzul pe rând la fel cu al lucrării (`motivDecalareRand`, `limitaDeseuRand`,
+  `retragereProfilRand`, copia lui `retragereMuchie`); nota de sub adâncime spune umărul și retragerea muchiei („La fund,
+  freza lasă un umăr plat de 1 mm…”, „Spre deșeu: …”); Exportă scrie decalarea la locul ei (0 sau gol: câmpul pleacă), iar
+  buzunarul, găurirea și V-carve-ul n-o primesc (`operatieDinDialog`).
+- **Probele:**
+  - `test/unit/profil.decalare.test.ts`, scrisă întâi: documentul; drumul față de freza plată (spre piesă și spre deșeu, pe
+    exterior și interior; decalarea 0 = drumul de azi); secțiunea marginii simulate față de hârtie, celulă cu celulă, cu
+    umărul plat la −d și muchia retrasă cu r(d) − r(0) − decalare; refuzurile, chiar la limite și chiar sub ele.
+  - `test/unit/export.decalare.test.ts`: unde se aplică; refuzul pe rând față de lucrare, pe o grilă de valori la 1, 2 și
+    3 mm; ce scrie Exportă; nota „pe hârtie”; grupul.
+  - `test/e2e/export.decalare.spec.ts`: rotunjirea R3 Ø12 pe exterior, la 2 mm: cu −1, nota (umărul de 1 mm, 1,764) și
+    programul descărcat judecat de oracolul simulării (umărul plat la −2 între desen și 1 mm în piesă, nimic tăiat dincolo
+    de muchie), decalarea citită înapoi din document; +0,5 (nota spre deșeu, 0,264); +1 și −3, refuzate cu limita.
+  - Oracolul documentului: secțiunea v33 (`CAMPURI_NOI_O[33]`, judecata în `problemeOperatieO`), cazurile D01–D06 și
+    RE0–RE8, `test/unit/document.v33.oracol.test.ts`, scrisă întâi; corpusul de aur la v33 (o margine cu decalarea −1).
+  - Otrăvurile: `test/otravuri/16.B-a.py`, 24 / 24 prinse.
+- **Neschimbate:** nimic pe server; programul fără decalare, octet cu octet.
+- **Mărimea:** totalul 968,0 → 968,8 kB (+0,8, cu f-6 în bază; plafonul 1 200), pornirea neschimbată (112,1 / 125).
+
+## Se redeschide dacă
+
+- o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;
+- linia reliefului propune să facă editorul de forme din Relieful 2 același lucru ca teșirea (atunci, o singură cale);
+- plafonul total nu mai lasă loc teșirii.

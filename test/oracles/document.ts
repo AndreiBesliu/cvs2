@@ -327,7 +327,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 32;
+export const SCHEMA_CURENTA_O = 33;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2196,6 +2196,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   29: ['finisare'],
   // ADR 0313 §3 (v30): câmpul `degrosare`, necunoscut la v29, e ciocnirea; felul `degrosare` îl refuză chiar contractul v29.
   30: ['degrosare'],
+  // ADR 0306 §5, „Documentul (v33)”: „un document marcat v32 care are deja `decalare` pe o operație (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  33: ['decalare'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2283,7 +2286,7 @@ export type DocV21O = Liber & { schema: 21; rev: number; piese: PiesaV21O[]; foi
 export type DocV22O = Liber & { schema: 22; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
 
 /** Un document v11 … v24, după numărul lui. */
-export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O;
+export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ajutoarele.
@@ -2632,6 +2635,14 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     cu('rang', 'rang', [` = ${arata(op['rang'])} nu e un întreg 0–${RANG_MAXIM_O}`]);
   }
   if (versiune >= 20 && are(op, 'incrustatie')) cu('incrustatie', 'incrustatie', problemeIncrustatieO(op['incrustatie'], versiune));
+  // ADR 0306 §5 (v33): `decalare` opțional, pe orice fel, un număr finit în [−50, 50] mm; restul (freza, latura, silueta) e al
+  // lucrării, nu al ușii.
+  if (versiune >= 33 && are(op, 'decalare')) {
+    const d = op['decalare'];
+    if (typeof d !== 'number' || !Number.isFinite(d) || d < -DECALARE_MAXIMA_O || d > DECALARE_MAXIMA_O) {
+      cu('decalare', 'decalare', [` = ${arata(d)} nu e un număr în [−${DECALARE_MAXIMA_O}, ${DECALARE_MAXIMA_O}]`]);
+    }
+  }
   if (versiune >= 26 && esteObiect(op['urechi'])) cu('urechi', 'urechi', problemeLocuriUrechiO(op['urechi'], op['noduri']));
   if (versiune >= 29) {
     // ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; forma lui `finisare` se judecă oriunde apare.
@@ -2851,9 +2862,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v32 (o copie; un v32 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV32O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV32O;
+/** Un document primit de ușa curentă, cum iese din ea: v33 (o copie; un v33 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV33O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV33O;
 }
 
 /**
@@ -3870,3 +3881,23 @@ export function ridicaV32O(doc: unknown): DocV32O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV32O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V32_O); }
 export function migreazaV1V32O(v1: DocV1O): DocV32O { return ridicaPanaLaO(v1, SCHEMA_V32_O) as DocV32O; }
 export function migreazaV31V32O(v31: DocV31O): DocV32O { return ridicaPanaLaO(v31, SCHEMA_V32_O) as DocV32O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v33 (ADR 0306 §5, „Documentul (v33)”): decalarea marginii profilate. Scris din ADR:
+// - `decalare` e un câmp opțional al operației, pe orice fel, un număr finit în [−50, 50] mm (jumătate din plafonul
+//   diametrului sculei); un text, NaN, infinit sau peste plafon e refuzat la ușă; lipsa înseamnă 0;
+// - potrivirea cu freza, latura și silueta o judecă lucrarea (o decalare pe o canelură se deschide, dar nu se taie);
+// - migrarea v32 → v33 schimbă doar numărul; un v32 care are deja `decalare` pe o operație e o ciocnire (`CAMPURI_NOI_O[33]`).
+
+/** ADR 0306 §5 (v33): decalarea, cel mult atât în fiecare parte (mm). */
+export const DECALARE_MAXIMA_O = 50;
+export const SCHEMA_V33_O = 33;
+/** v33 (ADR 0306 §5): ca v32; o operație poate avea `decalare`. */
+export type DocV33O = Liber & { schema: 33; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV33(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V33_O); }
+export function verificaPanaLaV33O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V33_O); }
+export function ridicaV33O(doc: unknown): DocV33O { return ridicaPanaLaO(doc, SCHEMA_V33_O) as DocV33O; }
+export function usaCurentaV33O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V33_O); }
+export function migreazaV1V33O(v1: DocV1O): DocV33O { return ridicaPanaLaO(v1, SCHEMA_V33_O) as DocV33O; }
+export function migreazaV32V33O(v32: DocV32O): DocV33O { return ridicaPanaLaO(v32, SCHEMA_V33_O) as DocV33O; }
