@@ -17785,3 +17785,18 @@ vigoare, „unește ce se poate”.
 - **Registrul:** decizia, rândul de stare, indexul liniilor, nota sesiunii principale; numerele schemei schimbate la 16:58
   (v35 frezele, v36 „3D din modele”, v37 relieful).
 
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și cincea unire, 16.B↑a (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei frezelor („16.B↑a […] gata de unit: commit 629c3103”), venit ca mesaj între sesiuni; ordinul
+în vigoare, „unește ce se poate”.
+
+**Started:** 16:24.
+**Completed:** 17:35.
+
+- **Verificat:** rapidul 46266147160 pe `629c3103`, completul 46266078893 pe `0a77acd8` (între ele, doar `CLAUDE.md`);
+  PR-ul `AndreiBesliu/cvs2#87`; fără `.lucru/`.
+- **Unirea:** pusă peste Proiecte și 3.Co pe `unire-2911h` (`5434b811`), cu completul ei (46272525920, verde: unit
+  11 233 / 0, e2e 1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); în `main`, `ef6c832b`, cu același cod.
+- **Registrul:** decizia, rândul de stare, frazele despre numărul schemei (un câmp nou ia v38), indexul liniilor, nota
+  sesiunii principale.
+

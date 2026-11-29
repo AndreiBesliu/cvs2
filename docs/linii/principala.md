@@ -155,8 +155,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, după-amiaza (după a optzeci și patra unire din cloud)
+## Starea pe 29.11.2026, după-amiaza (după a optzeci și cincea unire din cloud)
 
+- **29.11, 17:35: 16.B↑a (frezele) unită în `main`; documentul e v33** (`ef6c832b`, a optzeci și cincea unire; codul e
+  al lui `5434b811`, cu completul 46272525920 și rapidul verzi). Scris liniei frezelor (aduce `main` pentru 16.B↑b și
+  16.B↑c) și liniei „3D din modele” (v33 e în `main`; ea așteaptă v35). **Un câmp nou pe altă linie ia v38.**
 - **29.11, 17:30: 3.Co (atelierul) unită în `main`** (`73df8ba5`, a optzeci și patra unire; codul e al lui `31ca2185`,
   cu completul 46271851650 și rapidul verzi). Scris liniei: aduce `main`, apoi raportează 3.Cp. Pe test, cu lotul
   următor.

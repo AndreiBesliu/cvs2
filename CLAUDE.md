@@ -104,7 +104,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v34; v33, cu `decalare` pe operație, ADR 0306, vine cu 16.B↑a; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v38: v34–v37 sunt date liniilor, vezi deciziile din 29.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -323,7 +323,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v34 (v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v38 (v34–v37 sunt date liniilor: frezele, „3D din modele”, relieful; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -496,6 +496,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`src/model/siluetaTinuta.ts`, un modul mic: din `profilFreza`, workerul CAM trăgea 1,3 kB), în fereastră și în
   lucrare, deci o freză pusă la loc și luată din nou e aceeași freză. Programul, octet cu octet; documentul rămâne v32;
   nimic pe server. Felia: pornirea +0, totalul +0,5 kB (968,0 / 1 200).
+  **Roundover cu decalare (ADR 0306 §5, felia 16.B↑a; documentul v33)** gata pe 29.11, unită în `main` pe 29.11
+  (`ef6c832b`): pe o margine profilată, câmpul `decalare` (mm, cu semn) mută drumul frezei: spre piesă (minus), fundul
+  plat lasă un umăr plat la adâncime; spre deșeu, rotunjirea iese mai mică. Limitele sunt aceleași în lucrare și în
+  fereastră (spre piesă sub r(0), spre deșeu sub r(d) − r(0)); pe linie, cu altă freză sau pe alt fel de operație,
+  refuzată. Migrarea v32 → v33 schimbă doar numărul, iar un v32 care are deja `decalare` e o ciocnire. **Mișcă mașina**
+  (proba secțiunii pe hârtie, întâi); fără decalare, programul octet cu octet. **O probă care ține plaja versiunilor
+  urcă odată cu schema: după o schemă nouă se rulează toată suita unitară, nu țintit** (linia a pățit-o de două ori).
+  Felia: pornirea +0, totalul +0,8 kB (973,4 / 1 200).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2247,6 +2255,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza (a optzeci și cincea unire din cloud): **roundover cu decalare (16.B↑a), unit în `main`;
+  documentul trece pe v33** (sesiunea principală, ramura `unire-2911h`, peste 3.Co). Linia frezelor, ramura
+  `wip/16.B-etapa16`, `629c3103`, PR-ul `AndreiBesliu/cvs2#87` (ADR 0306 §5, acceptat de owner pe 29.11 cu 1a–6a: „am
+  răspuns la întrebări, mergem cu recomandările”), unită în `ef6c832b`: pe o margine profilată, câmpul `decalare` (mm, cu
+  semn) mută drumul frezei: spre piesă, fundul plat lasă un umăr plat la adâncime; spre deșeu, rotunjirea iese mai
+  mică; limitele sunt aceleași în lucrare și în fereastră; pe linie, cu altă freză, pe alt fel de operație, refuzată.
+  **Documentul v33** (ușa, migrarea v32 → v33 doar pe număr, oracolul documentului, corpusul de aur). **Mișcă mașina**:
+  proba secțiunii pe hârtie, întâi; fără decalare, programul octet cu octet. Otrăvurile 24 / 24. Nimic pe server. Ramura
+  avea `main` de dinaintea Proiectelor și a lui 3.Co, deci unirea și-a făcut completul ei; ciocnirile: DEVLOG și fișa
+  etapei 3 (ambele părți) și catalogul controalelor (scris din nou, 708 nume). Porțile unirii, în CI, pe `5434b811`
+  (completul 46272525920, verde la prima trecere): unit 11 233 / 0 (12 sărite, pe Linux), e2e 1 080 / 1 080, funcțiile
+  pe emulatoare 142 / 142, paginile 62 / 62; rapidul, verde; porțile liniei, verzi (rapidul pe `629c3103`, completul pe
+  `0a77acd8`, între ele doar `CLAUDE.md`). Pornirea 112,7 kB (cu ușa și cu Atelierul 118,5 / 125), totalul 973,4 / 1 200
+  kB (+0,8). **Numerele următoare sunt date** (decizia unirii a optzeci și patra): v34 16.B↑b, v35 16.B↑c, v36 „3D din
+  modele”, v37 relieful (deocamdată); **un câmp nou pe altă linie ia v38**, cerut sesiunii principale. Pe test pleacă cu
+  lotul următor. **La owner:** proba pe mașină a marginii profilate cu decalare (întâi în aer); restul listei,
+  neschimbat.
 - 29.11.2026, după-amiaza (a optzeci și patra unire din cloud): **lanțul șenilei tipărit dintr-o bucată (3.Co), unit în
   `main`** (sesiunea principală, ramura `unire-2911g`, peste lotul Proiectelor). Linia atelierului, ramura
   `wip/3.Xh-biblioteca-ui`, `706c3a7d`, PR-ul `AndreiBesliu/cvs2#88` (ADR 0286, propus de linie, mers cu recomandările;
