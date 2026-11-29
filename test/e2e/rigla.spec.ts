@@ -93,6 +93,22 @@ test('fiecare riglă își scrie capătul: lățimea și înălțimea foii, și 
   expect(Math.abs(c.x + c.width - (f.dr - 3)), `capătul de sus se termină la ${c.x + c.width}, foaia la ${f.dr}`).toBeLessThan(1.5);
   expect(c.x, 'și încape în riglă').toBeGreaterThan(f.st);
   expect(Math.abs(cs.y - (f.sus + 3)), `capătul din stânga începe la ${cs.y}, foaia la ${f.sus}`).toBeLessThan(1.5);
+  // Foaia trasă spre stânga până când marginea ei din stânga iese din pânză (rigla se taie acolo): eticheta capătului rămâne
+  // la 3 px de marginea din dreapta a foii. Apoi foaia, trasă înapoi.
+  const p0 = await cutie(page, 'panza');
+  const tras = f.st - p0.x + 60;
+  const trage = async (dx: number): Promise<void> => {
+    await page.mouse.move(p0.x + p0.width / 2, p0.y + p0.height / 2);
+    await page.mouse.down({ button: 'middle' });
+    await page.mouse.move(p0.x + p0.width / 2 + dx, p0.y + p0.height / 2, { steps: 6 });
+    await page.mouse.up({ button: 'middle' });
+  };
+  await trage(-tras);
+  await expect.poll(async () => (await foaiePeEcran(page)).st).toBeLessThan(p0.x - 30);
+  const f2 = await foaiePeEcran(page), c2 = await cutie(page, 'rigla-capat-sus');
+  expect(Math.abs(c2.x + c2.width - (f2.dr - 3)), 'cu rigla tăiată la stânga').toBeLessThan(1.5);
+  await trage(tras);
+  await expect.poll(async () => Math.abs((await foaiePeEcran(page)).st - f.st)).toBeLessThan(1.5);
   // Gradația din capăt nu-și scrie eticheta a doua oară.
   await expect(sus.locator('text', { hasText: /^300$/ })).toHaveCount(1);
   await expect(st.locator('text', { hasText: /^200$/ })).toHaveCount(1);
@@ -107,14 +123,24 @@ test('fiecare riglă își scrie capătul: lățimea și înălțimea foii, și 
   await expect(st.locator('text', { hasText: /^200$/ })).toHaveCount(0);
   await expect(st.locator('text', { hasText: /^150$/ })).toHaveCount(1);
 
-  // Mărită, cu mausul lângă colțul din stânga-jos, până când capătul din dreapta și cel de sus ies din pânză: riglele nu le
-  // mai scriu (nu sunt la vedere), iar gradațiile rămân.
+  // Mărită în jurul colțului din stânga-sus, până când capătul din dreapta al foii iese din pânză: rigla de sus nu-l mai
+  // scrie (nu e la vedere), iar gradațiile rămân; capătul de sus al riglei din stânga e încă pe pânză și rămâne scris.
   const p = await cutie(page, 'panza');
   const v = await vedere(page);
-  await page.mouse.move(p.x + v.tx + 20, p.y + v.ty - 20);
+  await page.mouse.move(p.x + v.tx + 20, p.y + v.ty - 203 * v.scara + 20);
   await page.mouse.wheel(0, -1200);
   await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara * 3);
   await expect(capSus).toHaveCount(0);
-  await expect(capSt).toHaveCount(0);
+  await expect(capSt).toHaveText('203');
   expect(await sus.locator('text').count()).toBeGreaterThan(1);
+  // Înapoi, apoi mărită în jurul colțului din stânga-jos: marginea de sus a foii iese din pânză, deci nici rigla din stânga
+  // nu-și mai scrie capătul.
+  await page.mouse.wheel(0, 1200);
+  await expect(capSus).toHaveText('305');
+  const w = await vedere(page);
+  await page.mouse.move(p.x + w.tx + 20, p.y + w.ty - 20);
+  await page.mouse.wheel(0, -1200);
+  await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(w.scara * 3);
+  await expect(capSt).toHaveCount(0);
+  expect(await st.locator('text').count()).toBeGreaterThan(1);
 });
