@@ -2513,6 +2513,17 @@ var Lego = (function (glob: typeof globalThis) {
     const z = Math.round(Math.min(40, Math.max(6, nr(dinti, 10))));
     return { z, R: SENILA.pas / 2 / Math.sin(Math.PI / z) };
   }
+  function montajSenila(z1: unknown, z2: unknown, distanta: unknown) {
+    const a = pinionSenilaCote(z1), b = pinionSenilaCote(z2), d = Math.max(0, +(distanta as number) || 0);
+    const r1 = a.z * SENILA.pas / (2 * Math.PI), r2 = b.z * SENILA.pas / (2 * Math.PI), dr = r2 - r1;
+    const aproape = d < a.R + b.R + 2 * SENILA.varf + 1;
+    if (aproape || d <= Math.abs(dr)) return { z1: a.z, z2: b.z, R1: a.R, R2: b.R, d, L: NaN, zale: 0, joc: NaN, intins: NaN, aproape: true };
+    const lung = (x: number) => { const al = Math.asin(dr / x); return 2 * Math.sqrt(x * x - dr * dr) + r1 * (Math.PI - 2 * al) + r2 * (Math.PI + 2 * al); };
+    const L = lung(d), zale = Math.ceil(L / SENILA.pas - 1e-9), tinta = zale * SENILA.pas;
+    let lo = d, hi = d + SENILA.pas;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (lung(m) < tinta) lo = m; else hi = m; }
+    return { z1: a.z, z2: b.z, R1: a.R, R2: b.R, d, L, zale, joc: tinta - L, intins: (lo + hi) / 2, aproape: false };
+  }
   // Zala unui lanț tipărit dintr-o bucată (ADR 0286, 3.Co; `joc`, în mm): zala de mai sus, cu inelul clemei lărgit în jurul
   // bolțului zalei următoare (raza bara / 2 + joc) și centrat la y −12 + joc, deci tipărită la pasul 12 − joc, cu bolțul în
   // mijlocul golului; sub tragere, bolțul ajunge în spatele inelului, la pasul de 12, al zalelor separate. Capătul aripilor e
@@ -2589,7 +2600,33 @@ var Lego = (function (glob: typeof globalThis) {
     const tri: Tri[] = [...prismaGauri(trig(p), G.g, 0, SENILA.disc), ...prismaGauri(cerc(0, 0, SENILA.butucR), G.g, SENILA.disc - 0.1, SENILA.butucZ)];
     return { tri, avert, prinderi: G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : [] };
   }
-  function senila({ piesa = "zala", gauriStift = "da", dinti = 10, gaura = "x", zale = 10, joc = 0.4 }: { piesa?: string; gauriStift?: string; dinti?: number; gaura?: string; zale?: unknown; joc?: unknown }): Corp {
+  // Placa de întindere a șenilei (ADR 0287, 3.Cp): pe grilă, axele pinioanelor stau la 8k mm (k știfturi), iar șenila de
+  // `zale` zale stă întinsă abia la `intins` (montajul de mai sus): placa ține axul celui de-al doilea pinion acolo. E o grindă
+  // groasă scurtă (7,8 × 7,2, capetele rotunde), cu două găuri de știft pe grilă (x 0 și 8, cu lamaj pe ambele fețe), prinsă cu
+  // două știfturi în ultimele două găuri ale grinzii (care se termină acolo), și gaura axului la x 16 + s, cât gaura de știft,
+  // fără lamaj (axul se învârte în ea), unde s = intins − 8k + strângerea (−1 … +1 mm). Pinioanele care s-ar atinge: s = 0.
+  function intindereCote(dinti: unknown, pereche: unknown, distanta: unknown, strangere: unknown, avert: string[] = []) {
+    const k = campMarginit(avert, distanta, 2, 60, 8, x => tr`Între axe sunt între 2 și 60 de știfturi: am pus ${x}.`, true);
+    const str = campMarginit(avert, strangere, -1, 1, 0, x => tr`Strângerea plăcii e între −1 și 1 mm: am făcut-o de ${x.replace("-", "−")} mm.`);
+    const m = montajSenila(dinti, pereche, 8 * k);
+    if (m.aproape) avert.push(tr`Pinioanele de ${m.z1} și ${m.z2} s-ar atinge cu axele la ${String(m.d).replace(".", Limba.zecimal)} mm: placa nu mută axul.`);
+    const s = m.aproape ? 0 : m.intins - 8 * k + str;
+    return { z1: m.z1, z2: m.z2, k, d: m.d, zale: m.zale, intins: m.intins, strangere: str, s, ax: 2 * P.pas + s, aproape: m.aproape };
+  }
+  function placaIntindere({ dinti = 10, pereche = 10, distanta = 8, strangere = 0 }: { dinti?: unknown; pereche?: unknown; distanta?: unknown; strangere?: unknown }): Corp {
+    const e = ef(), avert: string[] = [], c = intindereCote(dinti, pereche, distanta, strangere, avert), r = P.grinda_lat / 2, g = P.grinda_groasa, h = P.lamaj_h;
+    const xs = [0, P.pas, c.ax], n = N_CERC / 2, ext: Poli = [];
+    for (let i = 0; i <= n; i++) { const u = -Math.PI / 2 + Math.PI * i / n; ext.push([c.ax + r * Math.cos(u), r * Math.sin(u)]); }
+    for (let i = 0; i <= n; i++) { const u = Math.PI / 2 + Math.PI * i / n; ext.push([r * Math.cos(u), r * Math.sin(u)]); }
+    // pe fețe, găurile de știft au lamaj; gaura axului, nu
+    const gauri = (lamaj: boolean) => xs.map((x, i) => cerc(x, 0, (lamaj && i < 2 ? e.lamajD : e.gauraD) / 2));
+    const tri = [...prismaGauri(ext, gauri(true), 0, h), ...prismaGauri(ext, gauri(false), h - 0.01, g - h + 0.01), ...prismaGauri(ext, gauri(true), g - h, g)];
+    const prinderi = xs.flatMap((x, i) => prinGaura("gauraStift", [x, 0, g], [x, 0, 0], PE_X, i < 2 ? h : 0));
+    return { tri, avert, prinderi };
+  }
+  function senila({ piesa = "zala", gauriStift = "da", dinti = 10, gaura = "x", zale = 10, joc = 0.4, pereche = 10, distanta = 8, strangere = 0 }: { piesa?: string; gauriStift?: string;
+    dinti?: number; gaura?: string; zale?: unknown; joc?: unknown; pereche?: unknown; distanta?: unknown; strangere?: unknown }): Corp {
+    if (piesa === "intindere") return placaIntindere({ dinti, pereche, distanta, strangere });
     return piesa === "pinion" ? pinionSenila({ dinti, gaura }) : piesa === "lant" ? lantSenila({ zale, gauriStift, joc }) : zalaSenila({ gauriStift });
   }
 
@@ -4542,17 +4579,9 @@ var Lego = (function (glob: typeof globalThis) {
     // Lungimea e deci a unei curele deschise pe razele r = z · 12 / 2π (cercul lung de z zale): media pe faze a înfășurătoarei
     // convexe a bolțurilor, la câțiva µm (proba); perechile egale, exact 2·d + z·12 (10 cu 10 la 72 mm: 22 de zale, fără joc).
     // `aproape`: vârfurile pinioanelor s-ar atinge (sub 1 mm între ele)
-    senilaMontaj: (z1: unknown, z2: unknown, distanta: unknown) => {
-      const a = pinionSenilaCote(z1), b = pinionSenilaCote(z2), d = Math.max(0, +(distanta as number) || 0);
-      const r1 = a.z * SENILA.pas / (2 * Math.PI), r2 = b.z * SENILA.pas / (2 * Math.PI), dr = r2 - r1;
-      const aproape = d < a.R + b.R + 2 * SENILA.varf + 1;
-      if (aproape || d <= Math.abs(dr)) return { z1: a.z, z2: b.z, R1: a.R, R2: b.R, d, L: NaN, zale: 0, joc: NaN, intins: NaN, aproape: true };
-      const lung = (x: number) => { const al = Math.asin(dr / x); return 2 * Math.sqrt(x * x - dr * dr) + r1 * (Math.PI - 2 * al) + r2 * (Math.PI + 2 * al); };
-      const L = lung(d), zale = Math.ceil(L / SENILA.pas - 1e-9), tinta = zale * SENILA.pas;
-      let lo = d, hi = d + SENILA.pas;
-      for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (lung(m) < tinta) lo = m; else hi = m; }
-      return { z1: a.z, z2: b.z, R1: a.R, R2: b.R, d, L, zale, joc: tinta - L, intins: (lo + hi) / 2, aproape: false };
-    },
+    senilaMontaj: montajSenila,
+    // placa de întindere (ADR 0287): cât mută axul (s), unde e gaura lui pe placă (ax), cu strângerea, la marginile ei
+    senilaIntindere: (z1: unknown, z2: unknown, distanta: unknown, strangere: unknown) => intindereCote(z1, z2, distanta, strangere),
     // lanțul șenilei (ADR 0286): câte zale încap pe latura mai lungă a patului, la jocul dat (din afara plajei, la margine),
     // și o șenilă de `zale` zale în bucăți cât mai egale, fiecare cât încape (primele, cu o zală în plus)
     senilaLant: (zale: unknown, joc: unknown) => {
