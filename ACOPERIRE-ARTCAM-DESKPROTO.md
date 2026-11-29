@@ -63,7 +63,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Combinarea reliefurilor: adună, scade, păstrează înalt / jos, înlocuiește; Multiply între straturi | S | v1 (decis 06.10; era v1.x) | făcut (28.11, ADR 0310 §1, ADR 0320, felia 18.1↑j: cele șase moduri ale straturilor, alese din panou) | 385f792d |
 | Extrudare de-a lungul unei căi, cu profil | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Two Rail Sweep; Spin (profil rotit în plan, pe 360° sau între unghiuri); Turn (formă strunjită) | S | v1 (decis 06.10; era v1.x) | de făcut | — |
-| Relief din text | S | v1 (decis 06.10; era v1.x) | de făcut | — |
+| Relief din text | S | v1 (decis 06.10; era v1.x) | în lucru (ADR 0325 §3, 19.1↑e, gata pe ramura `wip/19.1-relief2`, se unește cu 19.1↑c: literele unui text fac un strat din formă, cu Rotunjit și raza cât jumătate din grosimea cea mai mare a literei; din unealta Text, „Relief din text”; textul cu un font cu o singură linie, refuzat) | 19.1↑e: 88b55100 |
 | Operații: scalarea înălțimii, negativ (male / female), offset, netezire, limită, plan înclinat | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Estompare (liniară, radială, între contururi) și pante pe pereți (draft, cu unghi) | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Conturul vectorial al reliefului (pe interval de înălțime); tăiere după culoare; magic wand | S | v1 (decis 06.10; era v1.x) | de făcut | — |

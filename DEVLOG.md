@@ -17708,3 +17708,18 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   anularea întoarce rețeta). E2e-ul a găsit stratul implicit fixat la montare (rămânea cel de jos după un strat nou):
   reparat. **Otrăvurile:** `19.1d.py`, 13 / 13, martorul a scăpat. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul
   +1,5 kB (976,1 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑e, relieful din text (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑e”. **Started:** 29.11, 17:47, pe `wip/19.1-relief2` (peste 19.1↑c–d, se unește cu ele).
+**Completed:** 29.11, 18:15, pe `65a2948a` (codul în `88b55100`, proba întărită în `65a2948a`); fără agenți.
+
+- Cu un text printre vectorii aleși, secțiunea „Strat din formă” devine **Relief din text**: Rotunjit, înălțimea 2 mm, bifa
+  „Raza: jumătate din grosimea cea mai mare a literei” (ADR 0325, 4a). Raza e D, dată de worker (`razaDinGrosime` în
+  `din-forma`), și intră în rețetă ca număr. Stratul primește numele textului. Un text cu un font cu o singură linie se refuză.
+- Din unealta Text, butonul **Relief din text** alege textul și singurul relief al foii și trece în Proprietăți.
+- **Proba:** `relief.text.test.ts` (5: ρ = D bit cu bit, pe un „T” pe hârtie; „IL” Roboto rotit pe relieful oglindit, fiecare
+  celulă față de oracol; rețeta refăcută; tăiat, judecat de oracolul 3D; ținta), `relief.text.spec.ts` (e2e: din unealta Text,
+  harta din Node; textul cu o singură linie, cu bucle, refuzat). **Otrăvurile:** `19.1e.py`, 21 / 21, martorul a scăpat; E16
+  scăpase întâi (Relief SingleLine inclus n-are bucle închise), prinsă cu fontul cu bucle. **Mărimea:** pornirea +0 (cu ușa
+  117,8 / 125), totalul +1,2 kB (977,3 / 1 200).

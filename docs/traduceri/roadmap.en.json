@@ -133,6 +133,10 @@
       "ro": "Raportorul din client",
       "en": "The client reporter"
     },
+    "0609357f5c6636a2": {
+      "ro": "Relieful din text: literele unui text fac un strat, cu Rotunjit și raza din grosime",
+      "en": "Relief from text: the letters of a text make a layer, with Rounded and the radius from the…"
+    },
     "0653498d6db9557f": {
       "ro": "Foaia pozată oblic",
       "en": "The sheet photographed at an angle"
@@ -2128,6 +2132,10 @@
     "5d642af2da946d6f": {
       "ro": "Stack-ul",
       "en": "The stack"
+    },
+    "5dda42393064082b": {
+      "ro": "**Relieful din text: literele unui text fac un strat, cu Rotunjit și raza din grosime** (ADR 0325 §3, răspunsul 4a, la „pornește 19.1↑e” al owner-ului; ramura `wip/19.1-relief2`, peste 19.1↑c–d, cu care se unește). Cu un text printre vectorii aleși, secțiunea „Strat din formă” devine **Relief din text**: Rotunjit, 2 mm, cu bifa „Raza: jumătate din grosimea cea mai mare a literei”. Raza e D, cea mai mare distanță la contur, dată de worker (`razaDinGrosime` în `din-forma`); cu ρ = D, rotunjitul e chiar cupola. Rețeta ține raza ca număr, deci refacerea dă aceeași hartă. Stratul primește numele textului; un text cu un font cu o singură linie se refuză, cu motivul. Din unealta Text, butonul **Relief din text** alege textul și singurul relief al foii (`reliefPentruText`) și trece în Proprietăți. **Proba:** `relief.text.test.ts` (5: ρ = D bit cu bit și piciorul unui „T” pe hârtie; „IL” Roboto rotit pe relieful oglindit, fiecare celulă față de oracol; rețeta refăcută; **„IL” tăiat, judecat de oracolul 3D**; ținta și relieful pentru text), `relief.text.spec.ts` (e2e: din unealta Text, harta din Node; textul cu o singură linie, cu bucle, refuzat în ambele panouri). **Otrăvurile:** `19.1e.py`, 21 / 21, martorul a scăpat (E16 scăpase întâi: Relief SingleLine inclus n-are bucle închise; prinsă cu fontul cu bucle). **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul +1,2 kB (977,3 / 1 200).",
+      "en": "**Relief from text: the letters of a text make a layer, with Rounded and the radius from the thickness** (ADR 0325 §3, answer 4a, at the owner's „pornește 19.1↑e”; branch `wip/19.1-relief2`, on top of 19.1↑c–d, with which it merges). With a text among the selected vectors, the „Layer from shape” section becomes **Relief from text**: Rounded, 2 mm, with the tick „Radius: half the greatest thickness of the letter”. The radius is D, the greatest distance to the contour, given by the worker (`razaDinGrosime` in `din-forma`); with ρ = D, the rounded profile is the dome itself. The recipe keeps the radius as a number, so remaking gives the same map. The layer takes the text's name; a text with a single-line font is refused, with the reason. From the Text tool, the **Relief from text** button selects the text and the sheet's only relief (`reliefPentruText`) and moves to Properties. **Proof:** `relief.text.test.ts` (5: ρ = D bit for bit and the leg of a „T” on paper; „IL” in Roboto, rotated, on the mirrored relief, every cell against the oracle; the recipe remade; **„IL” cut, judged by the 3D oracle**; the target and the relief for a text), `relief.text.spec.ts` (e2e: from the Text tool, the map from Node; the single-line text, with loops, refused in both panels). **Poisons:** `19.1e.py`, 21 / 21, the witness escaped (E16 escaped at first: the bundled Relief SingleLine has no closed loops; caught with the loop font). **Size:** startup +0 (with the door 117.8 / 125), total +1.2 kB (977.3 / 1,200)."
     },
     "5e0be8ff20956751": {
       "ro": "25.8↑a",

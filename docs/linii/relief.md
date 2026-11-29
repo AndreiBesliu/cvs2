@@ -402,3 +402,12 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     de valorile de dinainte (un 0 a ieșit −7,5e-6 pe o dală de −0,3…2,9 mm); proba cere toleranța cuantizării, nu egalitatea.
   - **O alegere implicită „cea de sus” se ține ca „neales”, nu ca id-ul de la montare:** altfel, după un strat nou pus deasupra,
     panoul rămâne pe cel vechi (găsit de e2e).
+- **29.11: 19.1↑e gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑e”), pe `65a2948a`, peste 19.1↑c–d (se unește cu ele):
+  relieful din text, cu Rotunjit și raza din grosime (D, dată de worker, ținută în rețetă ca număr), textul cu o singură linie
+  refuzat, butonul „Relief din text” din unealta Text. Otrăvurile 21 / 21. Pornirea +0, totalul +1,2 kB (977,3 / 1 200).
+  Urmează, la cuvântul owner-ului: 19.1↑f (operațiile simple) sau restul lui 19.1↑c, cu numărul.
+  - **Cu ρ = D, rotunjitul e chiar cupola** (pe toată regiunea): raza din grosime se deosebește de cupolă abia când omul scrie
+    altă rază.
+  - **Relief SingleLine inclus n-are nicio buclă închisă** (nici „O”): o probă a regulii liniei folosește fixtura cu bucle
+    (`test/fixtures/text/relief-bucle.ttf`), altfel trece din lipsa regiunii (otrava E16 a scăpat așa).
+  - **Panoul textului acoperă stânga pânzei:** o probă e2e care pune un text cu unealta Text dă clic în dreapta panoului.
