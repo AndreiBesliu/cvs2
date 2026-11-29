@@ -155,8 +155,23 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, seara (după a optzeci și șaptea unire din cloud)
+## Starea pe 29.11.2026, seara (după a optzeci și opta unire din cloud)
 
+- **29.11, 20:10: Proiectele a-4 și a-5 unite în `main`** (`b51ed349`, a optzeci și opta unire; arborele e al lui
+  `ca1ef9ba`, cu completul 46285568871 și rapidul verzi). **`main` `14cd04b4` e la publicare** (bucla
+  `ci-si-publica.sh`; completul lui, verde la 20:03); lotul acesta pleacă după.
+  - **La porți, una peste alta:** `unire-2911m` (`bdd9b960` = `ca1ef9ba` + cotele h `e1ea1c57` + i `875f662b` + rigla
+    6.W↑ `95893189`; completul 46286847530) și `unire-2911n` (`d46fa116` = m + cotele k `7df83c21`, cu j în ea, + 3.Az
+    `53adcdbc`; completul 46292869471). La verde: m intră ca trei uniri (h, i, 6.W), apoi n ca trei (j, k, 3.Az),
+    fiecare cu registrul ei; codul din `main` trebuie să fie cel al unirii testate (`git diff` gol în afara `.md`).
+  - **PR-urile sesiunii principale:** `#92` (a-4, a-5), `#94` (h), `#95` (i), `#96` (6.W↑), `#97` (j), `#98` (3.Az),
+    `#99` (k).
+  - **În lucru:** 10.4↑l (pragul de zoom al cotelor, reglat din `/admin`), pe `wip/10.4-cote-l`, în
+    `scratchpad/lucru-k`: contractul (`shared/setariAplicatie.ts`), serverul (callable-ul `preferinte`: citirea dă
+    setările aplicației, owner-ul le scrie cu audit), regula și partea din editor (`pragZoomCote.ts`), cu probele lor;
+    rămân formularul din fila Setări a adminului, probele cap-coadă pe emulatoare, otrăvurile, documentele.
+  - **În containerul acesta, `masina-wifi-pod.spec.ts:44` cade și pe `main` neschimbat** (podul la `esp3d.local`): ține
+    de mediu; în CI trece.
 - **29.11, 18:40: 19.1↑a și 19.1↑b (Relieful 2) unite în `main`** (`a9b30218`, a optzeci și șaptea unire; codul e al lui
   `09f46506`, cu completul 46274297617 și rapidul verzi). **Stiva de uniri e goală.** Linia reliefului aduce `main` și
   raportează 19.1↑c + d (v37, deocamdată) când v34–v36 sunt în `main` sau la schimbul de numere.
