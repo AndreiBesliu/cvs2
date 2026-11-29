@@ -17687,3 +17687,16 @@ poate”.
   indexul liniilor, nota sesiunii principale.
 - **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
 
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑b, nucleul modelelor (Model: Claude Fable 5.2)
+
+**Prompt:** „continua cu 20.1↑b”. **Started:** 29.11, 15:20, pe `wip/20.1-modele3d`. **Completed:** 29.11, 16:25.
+
+- **Probele întâi** (`model3d.nucleu.test.ts`, `model3d.corpus.test.ts`), judecate de oracolul din 20.1↑a.
+- **Nucleul** `src/model3d/`: rețeaua canonică și amprenta, cititorul STL (binar, ASCII), așezarea, câmpul conservativ pe
+  benzi; workerul modelului (`citeste`, `camp`); regula `model3d-doar-model-geom`.
+- **Corpusul Python** cu `trimesh` 5.2.2 (descărcarea, aprobată prin 5a): 8 fișiere citite, 4 refuzate, 22 de așezări;
+  pas nou în CI.
+- **Otrăvurile** 54 / 54 (51 din 56 la prima rulare; trei probe noi, două echivalente scoase cu codul lor).
+- **Mărimea:** aplicația construită nu se schimbă (pornirea +0, totalul +0). Fără interfață: urmează 20.1↑c, cu numărul
+  schemei cerut sesiunii principale.
