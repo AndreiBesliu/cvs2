@@ -17666,7 +17666,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑a, distanța exactă la contur și profilurile (Model: Claude Opus 5.5)
 
-**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:47, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
+**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:52, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
 
 - **ADR 0325 acceptat.** `src/relief/forme.ts`: regiunea par-impar, distanța exactă (arborele de candidați), cele patru profiluri,
   tangenta proprie. Fără interfață.
@@ -17675,7 +17675,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑b, „Strat din formă” (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑b”. **Started:** 29.11, 15:10, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:45.
+**Prompt:** „pornește 19.1↑b”. **Started:** 29.11, 15:20, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:45.
 
 - Panoul: secțiunea **Strat din formă** (relieful ales și vectorii aleși alături; profilul, înălțimea sau unghiul, raza,
   startul, limita, scara, modul). Cererea nouă `din-forma` a workerului reliefului; distanța pe foaie (G = s · M⁻¹ · W);
@@ -17686,7 +17686,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑c, rețeta stratului din formă în document (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑c”. **Started:** 29.11, 15:58, pe `wip/19.1-relief2`. **Completed:** în lucru.
+**Prompt:** „pornește 19.1↑c”. **Started:** 29.11, 16:15, pe `wip/19.1-relief2`. **Completed:** în lucru.
 
 - Numărul schemei: v37 deocamdată, dat de sesiunea principală (v33 și v34 ale frezelor, v35 „3D din modele”, v36 frezele).
   Migrarea, oracolul pe versiuni și corpusul de aur vin după ce v33–v36 sunt în `main`.
@@ -17696,7 +17696,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑d, Zero și Zero Rest (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑d”. **Started:** 29.11, 16:45, pe `wip/19.1-relief2` (stă pe 19.1↑c, se unește cu ea).
+**Prompt:** „pornește 19.1↑d”. **Started:** 29.11, 17:24, pe `wip/19.1-relief2` (stă pe 19.1↑c, se unește cu ea).
 **Completed:** 29.11, 17:45, pe `b5409656` (codul); fără agenți.
 
 - Panoul: secțiunea **Zero și Zero Rest**, lângă „Strat din formă” (relieful ales și vectorii închiși aleși alături): stratul
@@ -17711,7 +17711,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑e, relieful din text (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑e”. **Started:** 29.11, 17:47, pe `wip/19.1-relief2` (peste 19.1↑c–d, se unește cu ele).
+**Prompt:** „pornește 19.1↑e”. **Started:** 29.11, 17:43, pe `wip/19.1-relief2` (peste 19.1↑c–d, se unește cu ele).
 **Completed:** 29.11, 18:15, pe `65a2948a` (codul în `88b55100`, proba întărită în `65a2948a`); fără agenți.
 
 - Cu un text printre vectorii aleși, secțiunea „Strat din formă” devine **Relief din text**: Rotunjit, înălțimea 2 mm, bifa
@@ -17726,7 +17726,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑f, operațiile simple pe strat (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑f”. **Started:** 29.11, 18:21, pe `wip/19.1-relief2` (peste 19.1↑c–e, se unește cu ele).
+**Prompt:** „pornește 19.1↑f”. **Started:** 29.11, 18:22, pe `wip/19.1-relief2` (peste 19.1↑c–e, se unește cu ele).
 **Completed:** 29.11, 18:45, pe `0a16b5ec` (codul în `9d9f63f1`, probele întărite în `81d9c20f` și `0a16b5ec`); fără agenți.
 
 - Sub straturile reliefului ales, **Operațiile pe strat**: scalarea înălțimii, negativul, limita (de sus, de jos) și planul
