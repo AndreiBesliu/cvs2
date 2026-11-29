@@ -134,6 +134,7 @@
 }
 
 .dialog-proiecte .proiect-butoane button,
+.dialog-proiecte .versiuni-lista button,
 .dialog-proiecte .proiect-redenumire button,
 .dialog-proiecte .proiecte-nou button {
   min-height: var(--tinta, 32px);
@@ -233,3 +234,52 @@
   overflow-wrap: anywhere;
 }
 
+/* Panoul „Salvează ca fișier…” (ADR 0370 §3): sub listă, cât se alege fișierul. */
+.proiecte-fisier {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+}
+
+.proiecte-fisier p {
+  margin: 0;
+}
+
+/* Versiunile proiectului deschis (ADR 0370 §5): un rând pe versiune, cu butonul ei la capăt. */
+.proiecte-versiuni h4 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.versiuni-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+  max-block-size: 40vh;
+  overflow-y: auto;
+}
+
+.versiuni-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  padding-block-start: var(--sp-2);
+  border-block-start: 1px solid var(--l-margine);
+}
+
+.versiune-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.versiune-cap time {
+  color: var(--t-slab);
+}

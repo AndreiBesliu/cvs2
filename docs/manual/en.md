@@ -2828,6 +2828,22 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
 - **Delete** moves the project to **Deleted projects**, under the list, without asking: from there, **Bring it back**
   puts it back, for 30 days (the row says how many are left). **Delete for good…** deletes it right away, after a
   question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.
+- **Save as a file…** downloads a copy of the project, `<name>.cvs2`: the document, the drawing on the card and, under
+  their fingerprints, the images on the sheets and the reliefs. The panel tells the size both ways; with **Without
+  images and reliefs**, the file comes out small, but on another computer those will be missing. The project also stays
+  in the browser: the file is a copy, to keep safe or to take to another computer. Your fonts and “My tools” do not go
+  into it (the letters and the tools used are already in the document).
+- **Open a file…** brings a `.cvs2` file into the list as a new project, with its images and reliefs put into the
+  browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
+  saved by a newer version of the app is refused, with the reason. A `.cvs2` **dropped on the canvas** opens the window
+  with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
+  opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
+  and reliefs.
+- **Versions**, on the project open in this tab, shows its kept versions (the browser keeps the last 20), the newest
+  on top, marked **the current one**: the version number, when it was written and which action wrote it (Add
+  rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
+  “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
+  written before the app kept these notes shows only its number.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to

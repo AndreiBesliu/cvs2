@@ -574,6 +574,31 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   unui proiect din afara ferestrei o face într-o singură tranzacție (citește și scrie înregistrarea aceea), nu prin
   lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
   `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
+  **Fișierul `.cvs2` (ADR 0370 §3, §4, feliile 15.C↑b-1…b-3)** gata pe 29.11, pe aceeași linie (ramura
+  `wip/15.C-proiecte-b`). În fereastra „Proiectele”: **Salvează ca fișier…** (panoul cu mărimea în ambele feluri și bifa
+  „Fără imagini și reliefuri”) și **Deschide un fișier…** (fișierul intră în listă ca proiect nou, cu imaginile și
+  reliefurile puse în bazele lor; nu acoperă nimic); un `.cvs2` lăsat pe planșă deschide fereastra cu o întrebare; se
+  deschid și documentul simplu (`.json`) și cel atașat unei raportări (`.json.gz`). Formatul e pur, în
+  `src/app/fisierCvs2.ts` (arhiva stocată, cu aceiași octeți din aceleași intrări; cititorul cu refuzurile lui), iar
+  partea din browser în `src/app/proiectFisier.ts` (la cerere, cu fereastra). **Un fișier deschis trece prin ușa
+  proiectului salvat (`documentDinText`, `src/app/proiectLocal.ts`): nu se scrie altă ușă.** **O resursă nouă a
+  documentului, ținută în browser după amprentă (ca imaginile și reliefurile; de pildă rețelele modelelor 3D), își cere
+  felul ei în `fisierCvs2.ts` (`FelResursa`, `caleResursa`), strângerea și punerea la loc în `proiectFisier.ts`, cazul ei
+  în corpus (`scripts/cvs2-corpus.ts`) și valorile pe hârtie în oracolul Python (`test/oracles-py/cvs2_fisier.py`, pas în
+  jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.** Documentul rămâne v33; nimic pe server.
+  Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+  **Versiunile proiectului deschis (ADR 0370 §5, felia 15.C↑c)** gata pe 29.11, pe aceeași linie (ramura
+  `wip/15.C-proiecte-c`, peste 15.C↑b). Pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate
+  (ultimele 20), cea mai nouă sus, cu „cea de acum”: numărul, clipa scrierii și acțiunea care a scris-o, în limba de
+  acum; **Deschide ca proiect nou** aduce o versiune veche alături, ca „<nume> (versiunea N)”, prin ușa proiectului
+  salvat, fără să atingă proiectul. Nota fiecărei versiuni (`{ la, actiune }`) stă în lista proiectelor (magazinul
+  `versiuni` al bazei `cncvs2-proiecte-lista`, cheia `[id, rev]`), scrisă de `noteazaSalvarea` odată cu clipa salvării
+  și ținută cât versiunile. **Acțiunea e cea în timpul căreia s-a scris documentul:** registrul o spune
+  (`actiuneInCurs`, `src/ui/actiuni.ts`), iar aplicația o ține minte când scrie istoricul (`actiuneScrisa`, în
+  `App.tsx`): **cine scrie istoricul din alt loc decât `scrie` al contextului face la fel.** **Cine așteaptă salvarea
+  (`asteaptaSalvarea`) așteaptă și nota ei.** O versiune fără notă (de dinaintea feliei) se vede doar cu numărul.
+  Documentul rămâne v33; nimic pe server. Felia: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul
+  +1,0 kB (986,7 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -1585,6 +1610,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   șenila” pune bucățile cât încap pe latura mai lungă a patului, cât mai egale (`senilaLant`; implicit, tot una câte una).
   Zala separată, la octet. Easy 3Draw 18.52.0 (următoarea, 18.53.0). **O piesă din corpuri repetate se probează pe fiecare
   corp scos din plasă (după numărul de triunghiuri), cu proba că niciunul nu e gol.**
+  **3.Cp (întinzătorul șenilei, placa de întindere; ADR 0287, din intervalul pluginului, cu recomandările aplicate)** gata pe
+  29.11, pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Co: în editorul șenilei, „Piesa: Placa
+  de întindere”, o grindă groasă scurtă cu două găuri de știft pe grilă și gaura axului mutată cât lipsește grilei ca șenila
+  să stea întinsă (0–7,05 mm pe toată plaja editorului), cu „Strângerea (mm)” (−1 … +1); se face din montajul editorului
+  (`senilaIntindere`), iar textul montajului spune unde se prinde și unde ține axul; „Întinderea: Cu plăcile” la „Fă
+  șenila” pune încă două plăci (implicit, Fără). Zala, lanțul și pinionul, neschimbate. Easy 3Draw 18.53.0 (următoarea,
+  18.54.0). **O piesă care se face din montajul editorului se reface și când se schimbă câmpurile „doar ale editorului”.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în

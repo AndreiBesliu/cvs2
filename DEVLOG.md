@@ -17694,6 +17694,23 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
 - **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
 - **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
 
+## 2026-11-29 — Felia 3.Cp: întinzătorul șenilei, placa de întindere (ADR 0287) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 14:17. **Completed:** 29.11, 14:53 (orele, după ceasul containerului).
+
+- **De ce 3.Cp:** întinzătorul, rămas „felia următoare” în ADR 0286 și în planul ADR 0280. ADR 0287, propus, cu trei alegeri și
+  recomandările aplicate (placa de întindere, strângerea ca un câmp, „Cu plăcile” la „Fă șenila”, implicit Fără).
+- **Măsurat întâi:** pe toată plaja editorului (60 137 de montaje), șenila stă întinsă cu 0–7,05 mm mai departe de grilă.
+- **Motorul:** `montajSenila` (scos din API, neschimbat), `intindereCote`, `placaIntindere` (grinda groasă cu găurile de știft la
+  x 0 și 8 și gaura axului la 16 + s, fără lamaj), `senilaIntindere` (API).
+- **Atelierul:** „Piesa: Placa de întindere”, cu strângerea; celălalt pinion și distanța refac placa; textul montajului;
+  „Întinderea: Fără / Cu plăcile” la „Fă șenila”.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.intindere.test.ts` (6 teste pe plasa reală), mostrele prinderilor și ale
+  „Modelului”, `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cp.py`, 30 / 30, din prima rulare.
+- **Mărimea:** Easy 3Draw 18.53.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Co (regula liniei).
+
 ## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
 
 **Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).
@@ -18214,4 +18231,38 @@ incidentul numărul unu”). **Started:** 29.11, 23:10. **Completed:** 29.11, 23
   grele (bazinele de workere ale CAM-ului, simulării, reliefului, modelelor).
 - **Reparația:** proiectul Playwright `edge-timp` pentru `*.viteza.spec.ts`; `npm run e2e` rulează întâi `edge` și
   `edge-pwa`, apoi `edge-timp` pe un singur lucrător. Pragurile, neschimbate (sunt ale liniei exportului).
+
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑b, fișierul .cvs2 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370,
+acceptat cu 1c: „Tot, cu bifă”). **Started:** 29.11, 20:27, pe `wip/15.C-proiecte-b` (din `main`). **Completed:** 29.11
+(porțile din CI, la coadă).
+
+- **b-1, proba întâi:** formatul pe hârtie (intrările, manifestul, dus-întors, refuzurile), apoi `fisierCvs2.ts`; oracolul
+  Python, cu corpusul lui, și fișierele scrise de Python, deschise de aplicație. Otrăvurile 30 / 30.
+- **b-2:** proba din browser întâi (salvarea cu relieful, deschiderea într-un browser gol, refuzurile), apoi
+  `proiectFisier.ts` și fereastra; imaginea de pe foaie în ambele sensuri; fișierul lăsat pe planșă. Otrăvurile 25 / 26: la prima rulare
+  17 din 22; trei au arătat probe slabe („nimic lipsă” verificat înainte ca relieful să se încarce; eroarea pierdută la
+  redeschiderea ferestrei), întărite; una era echivalentă și a fost făcută adevărată; una rămâne practic echivalentă.
+- **b-3:** documentul simplu și `.json.gz`. Otrăvurile 11 / 11.
+- **Găsit pe drum:** în containerul de lucru (fără UTF-8), browserul descarcă un nume cu diacritice drept „download”;
+  regula numelui are proba ei unitară.
+- **Mărimea:** pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑c, versiunile proiectului deschis (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370
+§5). **Started:** 29.11, 21:25, pe `wip/15.C-proiecte-c` (peste 15.C↑b). **Completed:** 29.11, 21:55 (porțile din CI, la
+coadă).
+
+- **Proba întâi:** partea pură (nota unei versiuni, rândurile, notele de șters, numele cu sufix) și acțiunea în curs a
+  registrului; apoi proba din browser (lista cu clipa și acțiunea, versiunea veche deschisă alături cu bazele comparate,
+  refuzurile, notele ținute cât versiunile, telefonul cu fontul lat).
+- **Codul:** nota fiecărei versiuni în magazinul `versiuni` al listei, scrisă odată cu clipa salvării; acțiunea e cea
+  în timpul căreia s-a scris istoricul (`actiuneInCurs`), nu ultima rulată; panoul „Versiunile” și „Deschide ca proiect
+  nou” în fereastra Proiectele.
+- **Privirea pe capturi** a arătat butoanele versiunilor fără chenar și rândurile lipite: reparate; și panoul
+  „Salvează ca fișier…” din b-2, fără chenar (o culoare care nu există).
+- **Otrăvurile:** 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis).
+- **Mărimea:** pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul +1,0 kB (986,7 / 1 200).
 

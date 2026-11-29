@@ -14,7 +14,7 @@ import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
 import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
 import { elementeFoaie, type ElementLume } from '../model/lume.ts';
 import { doarFoaia, indexFoaieActiva, locuriFoi, materialFoaie, numeFoaie } from '../model/foi.ts';
-import { creeazaRegistru, ruleaza, stare, toate, type RezultatActiune } from '../ui/actiuni.ts';
+import { actiuneInCurs, creeazaRegistru, ruleaza, stare, toate, type RezultatActiune } from '../ui/actiuni.ts';
 import { ACTIUNI_DOCUMENT, cuImagineaNoua, incarcaAlegerea, sculaFoii, type ContextDocument } from '../ui/actiuniDocument.ts';
 import {
   ARANJAMENT_MODERN, cheieIntrare, CIPURI_GLOBALE, COMUTA_PANOU, DESCHIDE_FEREASTRA, PANOURI,
@@ -331,6 +331,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (!c) return;
     const nou = executaComanda(h, c);
     curenta.current = { ...curenta.current, istoric: nou };
+    actiuneScrisa.current = actiuneInCurs();
     setIstoric(nou);
   };
 
@@ -362,9 +363,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const focusSetari = useRef<Element | null>(null);
   /** Fereastra „Proiectele” (ADR 0370 §6), tot cu locul focusului de dinainte. */
   const [proiecte, setProiecte] = useState(false);
+  /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
+  const [fisierProiect, setFisierProiect] = useState<File | null>(null);
   const focusProiecte = useRef<Element | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
   const salvare = useRef<Promise<unknown>>(Promise.resolve());
+  /** Acțiunea în timpul căreia s-a scris documentul de acum (ADR 0370 §5): nota versiunii salvate o ține. */
+  const actiuneScrisa = useRef<string | null>(null);
   /** Raportul foilor (ADR 0210 §6): colțul și Z0 ale exportului, de la fereastra lui; din paletă, cele implicite. */
   const [raport, setRaport] = useState<Pick<ParametriExport, 'origine' | 'z0'> | null>(null);
   /**
@@ -849,14 +854,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     const dep = depozit.current;
     if (mod !== 'scriitor' || !dep || doc === dinBaza.current) return;
     const scrisa = dep.scrie(doc);
-    salvare.current = scrisa;
+    const actiune = actiuneScrisa.current;
+    // Lista proiectelor ține minte când a fost salvat fiecare, ce acțiune a scris versiunea (ADR 0370 §5) și, puțin după,
+    // desenul foii lui active (§1): la cerere, în afara pornirii. Cine așteaptă salvarea așteaptă și nota ei.
+    const cuNota = scrisa.then(() => import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined));
+    cuNota.catch(() => undefined);
+    salvare.current = cuNota;
     scrisa.then(
-      () => {
-        setEroareSalvare(null);
-        // Lista proiectelor ține minte când a fost salvat fiecare și, puțin după, desenul foii lui active (ADR 0370 §1): la
-        // cerere, în afara pornirii.
-        void import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)).catch(() => undefined);
-      },
+      () => { setEroareSalvare(null); },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
@@ -896,7 +901,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
 
   const context = (extra: Partial<Pick<ContextDocument, 'deplasare' | 'punct' | 'dinNou' | 'jurnal' | 'alese' | 'operatiiNoi' | 'rolNou' | 'importNou' | 'locImport' | 'imagineImport' | 'pozitieNoua' | 'rotireNoua' | 'stocNou' | 'ghidajeNoi' | 'imaginiNoi' | 'deplasari' | 'formaNoua' | 'transformare' | 'formaEditata' | 'nodEditat' | 'instantaEditata' | 'foaieAleasa' | 'foaieTinta' | 'etichetaNoua' | 'cateInTotal' | 'grupareSurori' | 'asezare' | 'textNou'>> = {}): ContextDocument => ({
     istoric: () => curenta.current.istoric,
-    scrie: (h) => { curenta.current = { ...curenta.current, istoric: h }; setIstoric(h); },
+    scrie: (h) => { curenta.current = { ...curenta.current, istoric: h }; actiuneScrisa.current = actiuneInCurs(); setIstoric(h); },
     selectie: () => curenta.current.selectie,
     selecteaza: (ids) => { curenta.current = { ...curenta.current, selectie: ids }; setSelectie(ids); },
     doarCitire: () => doarCiteste(mod),
@@ -1103,9 +1108,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       : registruExport.actiuni.has(id) ? stare(registruExport, id, contextExport())
         : registruVedere.actiuni.has(id) ? stare(registruVedere, id, contextVedere)
           : registruExtensii.actiuni.has(id) ? stare(registruExtensii, id, contextExtensii) : stare(registru, id, context()));
-  const eticheta = (id: string): CheieSimpla => (registru.actiuni.get(id) ?? registruImport.actiuni.get(id)
-    ?? registruExport.actiuni.get(id) ?? registruVedere.actiuni.get(id) ?? registruExtensii.actiuni.get(id))?.eticheta
-    ?? 'motiv.actiune-necunoscuta';
+  const etichetaStiuta = (id: string): CheieSimpla | undefined => (registru.actiuni.get(id) ?? registruImport.actiuni.get(id)
+    ?? registruExport.actiuni.get(id) ?? registruVedere.actiuni.get(id) ?? registruExtensii.actiuni.get(id))?.eticheta;
+  const eticheta = (id: string): CheieSimpla => etichetaStiuta(id) ?? 'motiv.actiune-necunoscuta';
+  /** Numele unei acțiuni, în limba de acum; null pentru una pe care niciun registru n-o are. */
+  const numeActiune = (id: string): string | null => {
+    const e = etichetaStiuta(id);
+    return e === undefined ? null : t(e);
+  };
   /**
    * O acțiune aleasă din bară, din bara selecției, din paletă sau de la tastatură. Importul cere întâi fișierul, iar
    * exportul își deschide dialogul (ca butoanele de până acum); restul rulează prin registrul lor. Cât e deschis un
@@ -1312,7 +1322,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const pornesteImport = (fisiere: readonly File[], punct: { readonly x: number; readonly y: number } | null, de?: string): void => {
     // Fila care doar citește nu importă (ca butonul, oprit): o lăsare pe planșă nu mai deschide un dialog care rămâne
     // pentru totdeauna la „Se citește fișierul…” (recenzia A).
-    if (!fisiere[0] || doarCiteste(mod)) return;
+    if (!fisiere[0]) return;
+    // Un fișier de proiect nu e un import în desen: îl ia fereastra „Proiectele”, după o întrebare.
+    if (/\.cvs2$/i.test(fisiere[0].name)) {
+      focusProiecte.current = document.activeElement;
+      setFisierProiect(fisiere[0]);
+      setProiecte(true);
+      return;
+    }
+    if (doarCiteste(mod)) return;
     setCoadaImport({ fisiere, punct, ...(de === undefined ? {} : { de }) });
   };
   /**
@@ -1865,7 +1883,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} onInchide={() => { setProiecte(false); setFisierProiect(null); }}
           focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (

@@ -145,3 +145,54 @@ test('„Fă șenila” în lanț: bucățile cât încap pe pat, cât mai egale
   await seteaza(page, '#at-sn-distanta', '4');
   await expect(page.locator('#at-sn-montaj')).toContainText('Lanțul încape pe pat dintr-o bucată.');
 });
+
+/**
+ * Placa de întindere (ADR 0287, felia 3.Cp): o grindă groasă scurtă cu două găuri de știft pe grilă și gaura axului mutată
+ * cât lipsește grilei ca șenila să stea întinsă (pe hârtie: 10 cu 10 la 8 știfturi, întinsă la 66 mm, deci gaura axului la
+ * 18 mm de prima gaură a plăcii, 25,2 mm lungă), plus strângerea; „Fă șenila” cu plăcile pune și două plăci.
+ */
+test('placa de întindere: 10 cu 10 la 8 știfturi, gaura axului la 18 mm (25,2 × 7,2 × 7,8); strângerea și distanța o refac', async ({ page }) => {
+  await atelierSenila(page);
+  await page.locator('#at-sn-piesa [data-v="intindere"]').click();
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Placă de întindere pentru șenilă, 10 + 10 la 8 știfturi');
+  await expect(page.locator('#at-cote')).toContainText('25,2 × 7,2 × 7,8');
+  await expect(page.locator('#at-sn-montaj')).toContainText('Cu placa de întindere, prinsă în găurile grinzii de la 6 și 7 știfturi de axul primului pinion, axul celui de-al doilea stă la 66 mm: gaura lui e la 18 mm de prima gaură a plăcii (pe grilă ar fi la 16).');
+  const descarcare = page.waitForEvent('download');
+  await page.locator('#at-stl').click();
+  const { triunghiuri, rele } = citesteStl(readFileSync(await (await descarcare).path()));
+  expect(triunghiuri).toBeGreaterThan(200);
+  expect(rele).toBe(0);
+  // strânsă cu 0,5: gaura la 18,5, placa de 25,7
+  await seteaza(page, '#at-sn-strangere', '0.5');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Placă de întindere pentru șenilă, 10 + 10 la 8 știfturi, strânsă cu 0,5 mm');
+  await expect(page.locator('#at-cote')).toContainText('25,7 × 7,2 × 7,8');
+  await expect(page.locator('#at-sn-montaj')).toContainText('axul celui de-al doilea stă la 66,5 mm (strânsă cu 0,5 mm): gaura lui e la 18,5 mm');
+  // la 9 știfturi, 22 de zale fără joc: placa nu mută axul decât cu strângerea (gaura la 16,5, placa de 23,7)
+  await seteaza(page, '#at-sn-distanta', '9');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Placă de întindere pentru șenilă, 10 + 10 la 9 știfturi, strânsă cu 0,5 mm');
+  await expect(page.locator('#at-cote')).toContainText('23,7 × 7,2 × 7,8');
+  await seteaza(page, '#at-sn-strangere', '-0.3');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Placă de întindere pentru șenilă, 10 + 10 la 9 știfturi, lăsată cu 0,3 mm');
+  await seteaza(page, '#at-sn-strangere', '0');
+  await expect(page.locator('#at-sn-montaj')).toContainText('Cu placa de întindere, șenila stă întinsă chiar pe grilă: axul celui de-al doilea pinion rămâne la 72 mm, iar gaura lui, la 16 mm de prima gaură a plăcii.');
+  // celălalt pinion o reface și el
+  await seteaza(page, '#at-sn-pereche', '14');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Placă de întindere pentru șenilă, 10 + 14 la 9 știfturi');
+  await expect(page.locator('#at-avert')).toBeHidden();
+});
+
+test('„Fă șenila” cu plăcile de întindere: zalele, pinioanele și două plăci, cu placa din editor ca aceeași piesă', async ({ page }) => {
+  await atelierSenila(page);
+  // implicit, fără plăci (ca până acum)
+  await expect(page.locator('#at-sn-intinderea [aria-pressed="true"]')).toHaveAttribute('data-v', 'fara');
+  await page.locator('#at-sn-piesa [data-v="intindere"]').click();
+  await page.locator('#at-adauga').click();
+  await page.locator('#at-sn-piesa [data-v="zala"]').click();
+  await expect(page.locator('#at-sn-montaj')).not.toContainText('placa de întindere');
+  await page.locator('#at-sn-intinderea [data-v="cu"]').click();
+  await expect(page.locator('#at-sn-montaj')).toContainText('axul celui de-al doilea stă la 66 mm');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Zală de șenilă');
+  await page.locator('#at-sn-fa').click();
+  await expect(page.locator('#at-lista tr td:first-child')).toHaveText(['Placă de întindere pentru șenilă, 10 + 10 la 8 știfturi', 'Zală de șenilă', 'Pinion de șenilă 10']);
+  await expect(page.locator('#at-lista tr[data-id] .pas-n')).toHaveText(['3', '21', '2']);
+});
