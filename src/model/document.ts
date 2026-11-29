@@ -142,6 +142,8 @@ export type CaneluraDoc = {
  * înapoi la adâncime, `forma` (lipsă = `liniar`) și `inversate`, punctele (în coordonatele piesei) ale încrucișărilor întoarse
  * față de alternarea implicită.
  */
+/** Jocul cel mai mare dintre banda de deasupra și freza de dedesubt (ADR 0306 §2), în mm. */
+export const JOC_INCRUCISARI_MAXIM = 50;
 export type IncrucisariDoc = {
   joc: number;
   lungimeRampa: number;

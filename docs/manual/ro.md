@@ -2098,6 +2098,15 @@ freză în V, bilă sau profilată, canelura se subțiază spre capăt. Început
 trecerile. Rampele trebuie să încapă pe cea mai scurtă cale a rândului (la „La amândouă”, două rampe), iar capetele în rampă
 nu merg cu despărțirea foii: altfel câmpul se înroșește și exportul se oprește, cu motivul.
 
+**Încrucișările împletite.** Pe un profil **pe linie**, cu căi deschise sau închise, bifa **Încrucișări împletite** face din
+căile operației o împletitură: unde două căi se taie (sau o cale cu ea însăși, ca un nod), una trece pe deasupra, neschimbată,
+iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează (deasupra, dedesubt, deasupra), în ordinea căilor
+în operație. Calea de dedesubt se oprește la **Jocul (mm)** de canelura de deasupra (adâncimea 0 acolo) și coboară la loc pe
+**Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
+găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
+un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
 dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă e; altfel cel mai mic liber), diametrul, forma,

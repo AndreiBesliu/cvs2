@@ -2184,6 +2184,16 @@ at most the step below the one before, and the group's drawing shows the bottom 
 row's shortest path (with "At both", two ramps), and ramped ends do not work with splitting the sheet: otherwise the field
 turns red and the export stops, with the reason.
 
+**Woven crossings.** On a profile **on the line**, with open or closed paths, the **Woven crossings** box turns the paths of
+the operation into a weave: where two paths cross (or a path crosses itself, like a knot), one goes over, unchanged, and the
+other does not cut next to it. On each path the crossings alternate (over, under, over), in the order of the paths in the
+operation. The path underneath stops at the **Gap (mm)** from the groove on top (depth 0 there) and comes back down over the
+**Ramp length (mm)**, **Linear** or **Smooth**; each pass cuts at most the step below the one before. The crossings are found
+exactly on the drawing; on Export, the toolpath refuses, with the reason and the place: paths that only touch, paths crossing
+at less than 10°, a point where three paths cross, a crossing next to the end of a path, and two crossings too close (the
+passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
+sheet.
+
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
 (its own, if no other bit in the window has it; otherwise that of the same bit, if there is one; otherwise the lowest free one),

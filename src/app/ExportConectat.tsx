@@ -243,6 +243,10 @@ function randuriFoii(
             ...(o.canelura.forma !== undefined ? { forma: o.canelura.forma } : {}),
           },
         } : {}),
+        // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): rândul le arată și le scrie înapoi (inversările rămân în document).
+        ...(o.tip === 'profil' && o.incrucisari !== undefined ? {
+          incrucisari: { joc: o.incrucisari.joc, lungimeRampa: o.incrucisari.lungimeRampa, ...(o.incrucisari.forma !== undefined ? { forma: o.incrucisari.forma } : {}) },
+        } : {}),
         ...(o.tip === 'buzunar' && o.pasLateral !== undefined ? { tip: 'buzunar' as const, pasLateral: o.pasLateral } : {}),
         ...(o.tip === 'buzunar' && o.coborare ? { coborare: o.coborare } : {}),
         ...(o.tip === 'buzunar' && o.strategie ? { strategie: { fel: 'paralel' as const, unghi: o.strategie.unghi } } : {}),
