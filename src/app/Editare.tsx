@@ -464,11 +464,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Copierea în rețea (ADR 0061): panoul din extensia barei, formularul lui (ținut în browser) și rețeaua citită din el.
   // Panoul deschis din extensia barei, unul singur: rețeaua (ADR 0061), offsetul (ADR 0064), înclinarea (ADR 0065), exportul
   // vectorilor (ADR 0088).
-  const [panou, setPanou] = useState<'retea' | 'offset' | 'inclinare' | 'vectori' | 'verificare' | 'taiere' | 'conversie' | 'legare' | null>(null);
+  const [panou, setPanou] = useState<'retea' | 'offset' | 'inclinare' | 'verificare' | 'taiere' | 'conversie' | 'legare' | null>(null);
   const panouRef = useRef(panou);
   panouRef.current = panou;
   const panouLegare = panou === 'legare';
-  const panouRetea = panou === 'retea', panouOffset = panou === 'offset', panouInclinare = panou === 'inclinare', panouVectori = panou === 'vectori';
+  const panouRetea = panou === 'retea', panouOffset = panou === 'offset', panouInclinare = panou === 'inclinare';
   // Verificarea vectorilor (ADR 0124): rezultatul ține cât panoul e deschis; locurile de pe pânză pleacă odată cu el.
   const panouVerificare = panou === 'verificare';
   const [verificare, setVerificare] = useState<StareVerificare | null>(null);
@@ -639,8 +639,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Locul uneltelor din bara de sus (ADR 0052): îl desenează aplicația, iar modulul ăsta îl umple, printr-un portal.
   const [loc, setLoc] = useState<HTMLElement | null>(null);
   const [locExtensie, setLocExtensie] = useState<HTMLElement | null>(null);
-  // Locul exportului vectorilor, cu fișierele din bara de sus (ADR 0104 §8); fără el, în extensie.
-  const [locVectori, setLocVectori] = useState<HTMLElement | null>(null);
   // Locul tipurilor nodului ales (ADR 0063), în bara de sus, cât unealta Noduri e aleasă.
   const [locNoduri, setLocNoduri] = useState<HTMLElement | null>(null);
   // Locul butonului Cont (ADR 0116), lângă temă; fără el, în extensie, lângă „?”.
@@ -652,7 +650,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   useLayoutEffect(() => {
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
-    setLocVectori(document.getElementById('loc-vectori'));
     setLocCont(document.getElementById('loc-cont'));
     setLocAdmin(document.getElementById('loc-admin'));
     setLocTaste(document.getElementById('loc-taste'));
@@ -1874,25 +1871,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             ) : null}
           </span>
         );
-        // Exportul vectorilor (ADR 0088): cu fișierele din bara de sus (ADR 0104 §8), ca butoanele vecine (iconița din CSS,
-        // numele scurt în sfat); fără locul acela, în extensie, ca celelalte secțiuni.
-        const vectoriSectiune = (
-          <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.vectori.sectiune')} data-testid="extensie-vectori">
-            {locVectori ? (
-              <button type="button" aria-expanded={panouVectori} aria-controls="panou-vectori" data-editare="vectori" data-icona="export.vectori"
-                onClick={() => { setPanou(panouVectori ? null : 'vectori'); }}>
-                <span className="eticheta">{t('editare.vectori')}</span>
-                <span className="sfat" aria-hidden="true">{t('editare.vectori.scurt')}</span>
-              </button>
-            ) : (
-              <button type="button" className="aliniaza" aria-expanded={panouVectori} aria-controls="panou-vectori" title={t('editare.vectori')}
-                aria-label={t('editare.vectori')} data-editare="vectori" onClick={() => { setPanou(panouVectori ? null : 'vectori'); }}>
-                <IconaVectori />
-              </button>
-            )}
-            {panouVectori ? <PanouVectori doc={doc} indexFoaie={indexFoaie} onInchide={() => { setPanou(null); }} {...(p.onSetari ? { onSetari: p.onSetari } : {})} /> : null}
-          </span>
-        );
         const vedereSectiune = (
           <span className="sectiune-extensie" role="toolbar" aria-label={t('editare.3d')} data-testid="extensie-vedere">
             <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} title={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}
@@ -1953,12 +1931,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             <span className="separator" aria-hidden="true" />
             {verificareSectiune}
             <span className="separator" aria-hidden="true" />
-            {locVectori ? null : (
-              <>
-                {vectoriSectiune}
-                <span className="separator" aria-hidden="true" />
-              </>
-            )}
             {vedereSectiune}
             {contSectiune ? (
               <>
@@ -2074,7 +2046,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <>
             {loc ? createPortal(bara, loc) : bara}
             {locExtensie ? createPortal(sectiuni, locExtensie) : null}
-            {locVectori ? createPortal(vectoriSectiune, locVectori) : null}
             {locCont ? createPortal(butonCont, locCont) : null}
             {locAdmin && butonAdmin ? createPortal(butonAdmin, locAdmin) : null}
           </>
@@ -3303,137 +3274,6 @@ function CadruVerificare({ onInchide, children }: { readonly onInchide: () => vo
         onInchide();
       }}>
       {children}
-    </div>
-  );
-}
-
-/** Exportul vectorilor (ADR 0088): o curbă cu nodurile ei, deasupra săgeții de descărcare. */
-function IconaVectori(): ReactElement {
-  return (
-    <svg className="icona-aliniere" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 7C4 1 8 1 10 4S14 7 14 3" className="contur" />
-      <rect x="1" y="6" width="2" height="2" />
-      <rect x="13" y="2" width="2" height="2" />
-      <path d="M8 9v6M5.5 12.5 8 15l2.5-2.5" className="contur" />
-    </svg>
-  );
-}
-
-/** Descarcă textul unui fișier (exportul vectorilor): aceleași caractere, fără nicio prelucrare. */
-function descarcaText(text: string, nume: string, tip: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: tip }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nume;
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); }, 10_000);
-}
-
-type ModulVectori = typeof import('../io/exportVectori.ts');
-
-/**
- * Panoul exportului vectorilor (ADR 0088, ADR 0089): formatul (DXF R2007, implicit, SVG, PDF cu straturi sau EPS; la PDF și
- * EPS, nota despre arcele din curbe), conturul foii la cerere, Exportă și ce s-a descărcat (câte entități, pe câte
- * straturi). Scriitorii vin la primul Exportă: nu stau în pachetul de pornire. Esc îl închide.
- * Pe o foaie cu cote, bifa „Cu cotele” (ADR 0330 §7, felia 10.4↑c-1), pornită după Setări, cu stratul lor și legătura spre
- * setări; la Exportă vin setările cotelor și fontul cifrelor (cel cu o singură linie, inclus), tot la cerere.
- */
-function PanouVectori({ doc, indexFoaie, onInchide, onSetari }: {
-  readonly doc: Document; readonly indexFoaie: number; readonly onInchide: () => void; readonly onSetari?: () => void;
-}): ReactElement {
-  const [format, setFormat] = useState<'dxf' | 'svg' | 'pdf' | 'eps'>('dxf');
-  const [cuFoaia, setCuFoaia] = useState(false);
-  const [stare, setStare] = useState<string | null>(null);
-  const nCote = doc.foi[indexFoaie]?.cote?.length ?? 0;
-  // Bifa cotelor: null până vin setările (implicitul ei); stratul și felul cotelor (în DXF, al cifrelor), pentru fraza de sub ea.
-  const [cuCote, setCuCote] = useState<boolean | null>(null);
-  const [felCote, setFelCote] = useState<{ readonly strat: string; readonly dxf: 'dimension' | 'linii'; readonly cifre: 'trasaturi' | 'text' } | null>(null);
-  useEffect(() => {
-    if (nCote === 0) return;
-    let viu = true;
-    import('./setariCote.ts').then((m) => {
-      if (!viu) return;
-      const s = m.setariCote().export;
-      setCuCote((x) => x ?? s.cuCote);
-      setFelCote({ strat: s.strat, dxf: s.dxf, cifre: s.cifre });
-    }, () => { /* Fără setări: bifa rămâne oprită. */ });
-    return () => { viu = false; };
-  }, [nCote]);
-  const radacina = useRef<HTMLDivElement | null>(null);
-  useInFereastra(radacina);
-  const exporta = (): void => {
-    const cote = nCote > 0 && cuCote === true;
-    const vectori = import('../io/exportVectori.ts');
-    // Cifrele ca trăsături cer fontul cu o singură linie; ca text, nu.
-    const cerute = cote
-      ? import('./setariCote.ts').then(async (sc) => {
-        const s = sc.setariCote();
-        const baza = {
-          stil: sc.stilCote(s), format: sc.formatCote(s, limba() === 'ro'), strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime },
-          dxf: s.export.dxf, ca: s.export.cifre,
-        };
-        if (s.export.cifre === 'text') return baza;
-        const tx = await import('../text/calcul.ts');
-        const f = await tx.incarcaFont(tx.FONT_COTE);
-        if (!f.ok) return 'font' as const;
-        return { ...baza, cifre: tx.cifreDinFont(f.font) };
-      })
-      : Promise.resolve(undefined);
-    Promise.all([vectori, cerute]).then(([m, c]: [ModulVectori, Awaited<typeof cerute>]) => {
-      if (c === 'font') { setStare(t('editare.vectori.cote.font')); return; }
-      const f = m.exportaVectori(doc, indexFoaie, format, cuFoaia, c);
-      if (f.entitati === 0) { setStare(t('editare.vectori.gol')); return; }
-      descarcaText(f.text, f.nume, f.tip);
-      const gata = c
-        ? t('editare.vectori.cote.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi), c: String(f.cote) })
-        : t('editare.vectori.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) });
-      const lipsa = c?.ca === 'text' ? 'editare.vectori.cote.lipsa.text' : 'editare.vectori.cote.lipsa';
-      setStare(f.lipsa.length > 0 ? `${gata} ${t(lipsa, { semne: f.lipsa.join(' ') })}` : gata);
-    }, () => { setStare(t('editare.vectori.neincarcat')); });
-  };
-  return (
-    <div className="insula panou-retea panou-vectori" id="panou-vectori" ref={radacina} role="group" aria-label={t('editare.vectori.sectiune')} data-testid="panou-vectori"
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape') return;
-        e.preventDefault();
-        e.stopPropagation();
-        onInchide();
-      }}>
-      <div className="fel-retea" role="radiogroup" aria-label={t('editare.vectori.format')}>
-        {(['dxf', 'svg', 'pdf', 'eps'] as const).map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={format === k} aria-pressed={format === k} data-vectori-format={k}
-            onClick={() => { setFormat(k); setStare(null); }}>
-            {t(`editare.vectori.${k}`)}
-          </button>
-        ))}
-      </div>
-      <p className="nota-retea">{t('editare.vectori.nota')}</p>
-      {format === 'pdf' || format === 'eps' ? <p className="nota-retea" data-testid="nota-curbe">{t(`editare.vectori.nota-${format}`)}</p> : null}
-      <label className="bifa-retea">
-        <input type="checkbox" checked={cuFoaia} data-vectori="foaia" onChange={(e) => { setCuFoaia(e.target.checked); setStare(null); }} />
-        <span>{t('editare.vectori.foaia')}</span>
-      </label>
-      {nCote > 0 ? (
-        <>
-          <label className="bifa-retea">
-            <input type="checkbox" checked={cuCote === true} data-vectori="cote" aria-describedby="nota-vectori-cote"
-              onChange={(e) => { setCuCote(e.target.checked); setStare(null); }} />
-            <span>{t('editare.vectori.cote', { n: String(nCote) })}</span>
-          </label>
-          {cuCote === true && felCote !== null ? (
-            <p className="nota-retea" id="nota-vectori-cote" data-testid="nota-vectori-cote">
-              {t('editare.vectori.cote.nota', { strat: felCote.strat, cifre: t(`editare.vectori.cote.nota.${felCote.cifre}`) })}
-              {format === 'dxf' ? ` ${t(`editare.vectori.cote.nota.${felCote.dxf}`)}` : null}
-              {onSetari ? <> <button type="button" className="legatura" data-vectori="setari" onClick={onSetari}>{t('editare.cote.setari')}</button></> : null}
-            </p>
-          ) : null}
-        </>
-      ) : null}
-      {stare ? <p className="motiv-retea" role="status" data-testid="stare-vectori">{stare}</p> : null}
-      <div className="butoane-retea">
-        <button type="button" className="principal" data-vectori="exporta" onClick={exporta}>{t('editare.vectori.exporta')}</button>
-        <button type="button" data-vectori="inchide" onClick={onInchide}>{t('editare.retea.inchide')}</button>
-      </div>
     </div>
   );
 }

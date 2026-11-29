@@ -21,7 +21,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await page.mouse.move(2, 2);
 }
 
@@ -57,8 +57,9 @@ test('titlul grupului înaintea explicației; câmpurile descrise de explicație
       if (!h || !e || !(h.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) r.push(`${nume}: titlul nu e înaintea explicației`);
       if (g.querySelector('[data-greseli][aria-live="polite"]') === null) r.push(`${nume}: greșelile fără aria-live`);
       // Pe ecran, titlul stă tot în dreapta, deasupra câmpurilor (ordinea din DOM nu mută așezarea).
-      const c = g.querySelector('.dx-campuri')?.getBoundingClientRect(), t = h?.getBoundingClientRect();
-      if (c && t && (Math.abs(t.left - c.left) > 1 || t.bottom > c.top + 1)) r.push(`${nume}: titlul nu stă deasupra câmpurilor`);
+      const c = g.querySelector('[data-campuri]')?.getBoundingClientRect(), t = h?.getBoundingClientRect();
+      if (!c) r.push(`${nume}: fără câmpuri`);
+      else if (t && (Math.abs(t.left - c.left) > 1 || t.bottom > c.top + 1)) r.push(`${nume}: titlul nu stă deasupra câmpurilor`);
     }
     if (d.querySelector('[data-explicatie][aria-live]')) r.push('o explicație cu aria-live');
     return r;

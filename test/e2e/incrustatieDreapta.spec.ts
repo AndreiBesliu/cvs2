@@ -90,9 +90,9 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
 
   // Fereastra exportului: rândul incrustației, cu valorile din panou.
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(rand.locator('input[data-camp="latura"]:checked')).toHaveValue('incrustatie-drept');
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(inc.locator('[data-camp="inc-lateral"]')).toHaveValue('0,1');
   await expect(aleasa(inc, 'inc-dop')).toHaveValue('ridicat');
   await expect(aleasa(inc, 'inc-sprijin')).toHaveValue('fund');
@@ -147,9 +147,9 @@ test('din fereastra exportului: sprijinul pe față, apoi dopul decupat cu freza
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(inc.locator('[data-camp="inc-lateral"]')).toHaveValue('0,1');
   await expect(inc.locator('[data-camp="inc-fierastrau"]')).toHaveValue('2');
   // Pe față: jocul de sub dop, în locul spațiului de deasupra.
@@ -234,9 +234,9 @@ test('punțile dopului decupat: alese în fereastră, judecate, scrise în proie
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   // Pe dopul ridicat (implicit), fără punți.
   await expect(inc.locator('[data-camp="dop-punti-numar"]')).toHaveCount(0);
   await alege(inc, 'inc-dop', 'decupat');
@@ -267,7 +267,7 @@ test('punțile dopului decupat: alese în fereastră, judecate, scrise în proie
   await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Punțile dopuluipe buclă: 2, de 6.00 × 1.50 mm');
   // Înapoi în fereastră: valorile din proiect; pe dopul ridicat, ascunse.
   await page.locator('[data-actiune="export.gcode"]').click();
-  const din = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(din.locator('[data-camp="dop-punti-numar"]')).toHaveValue('2');
   await expect(din.locator('[data-camp="dop-punti-latime"]')).toHaveValue('6');
   await expect(din.locator('[data-camp="dop-punti-grosime"]')).toHaveValue('1,5');
@@ -286,9 +286,9 @@ test('gaura prin foaie: aleasă în fereastră, adâncimea din foaie, dopul decu
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(inc, 'inc-locas')).toHaveValue('buzunar');
   await expect(aleasa(inc, 'inc-sprijin')).toHaveValue('fund');
   await alege(inc, 'inc-locas', 'gaura');
@@ -324,9 +324,9 @@ test('gaura prin foaie: aleasă în fereastră, adâncimea din foaie, dopul decu
   await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Locașulgaură prin foaie');
   await expect(taierea(page)).toContainText('prin foaie, 18.00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const din = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(din, 'inc-locas')).toHaveValue('gaura');
-  await expect(page.locator('[data-fisa="op"]').first().locator('[data-camp="adancime"]')).toHaveValue('18');
+  await expect(page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-camp="adancime"]')).toHaveValue('18');
 });
 
 /**
@@ -340,8 +340,8 @@ test('gaura cu dopul ridicat: sprijinul trece de pe fund pe față, iar Exportă
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  await page.locator('[data-fisa="op"]').first().locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  await page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(inc, 'inc-dop')).toHaveValue('ridicat');
   await expect(aleasa(inc, 'inc-sprijin')).toHaveValue('fund');
   await alege(inc, 'inc-locas', 'gaura');
@@ -381,14 +381,14 @@ test('treapta: sprijinul trece pe umăr, Exportă scrie locașul în două nivel
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
   await rand.locator('[data-camp="adancime"]').fill('8');
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(inc, 'inc-treapta')).toHaveValue('fara');
   await expect(inc.locator('[data-camp="inc-treapta-adancime"]')).toHaveCount(0);
   await alege(inc, 'inc-treapta', 'interior');
-  await expect(inc.locator('[data-alegere=\"inc-sprijin\"] .dx-card > span')).toHaveText(['pe umăr', 'pe fundul locașului']);
+  await expect(inc.locator('[data-alegere=\"inc-sprijin\"] [data-card] > span')).toHaveText(['pe umăr', 'pe fundul locașului']);
   await expect(aleasa(inc, 'inc-sprijin')).toHaveValue('umar');
   await inc.locator('[data-camp="inc-treapta-adancime"]').fill('3');
   await inc.locator('[data-camp="inc-treapta-latime"]').fill('5');
@@ -420,7 +420,7 @@ test('treapta: sprijinul trece pe umăr, Exportă scrie locașul în două nivel
 
   // Fără treaptă: sprijinul pleacă de pe umăr, iar exportul trece (cu „pe umăr” rămas, lucrarea l-ar refuza).
   await alege(inc, 'inc-treapta', 'fara');
-  await expect(inc.locator('[data-alegere=\"inc-sprijin\"] .dx-card > span')).toHaveText(['pe fundul locașului', 'pe fața plăcii']);
+  await expect(inc.locator('[data-alegere=\"inc-sprijin\"] [data-card] > span')).toHaveText(['pe fundul locașului', 'pe fața plăcii']);
   await page.locator('[data-buton="exporta"]').click();
   await expect.poll(() => descarcari.length).toBe(4);
   await expect(page.getByTestId('export-dopuri')).toContainText('gros de cel puțin 11 mm');
@@ -445,10 +445,10 @@ test('treapta: câmpul greșit oprește exportul; spre exterior scrisă și citi
   await page.goto('/');
   await dreptunghiMic(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie-drept"]').check();
   await rand.locator('[data-camp="adancime"]').fill('8');
-  const inc = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await alege(inc, 'inc-treapta', 'exterior');
   await inc.locator('[data-camp="inc-treapta-adancime"]').fill('3');
   await inc.locator('[data-camp="inc-treapta-latime"]').fill('0');
@@ -470,14 +470,14 @@ test('treapta: câmpul greșit oprește exportul; spre exterior scrisă și citi
 
   // Înapoi în fereastră: treapta citită din proiect.
   await page.locator('[data-actiune="export.gcode"]').click();
-  const din = page.locator('[data-fisa="op"]').first().locator('[data-incrustatie][data-fel="drept"]');
+  const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(din, 'inc-treapta')).toHaveValue('exterior');
   await expect(din.locator('[data-camp="inc-treapta-adancime"]')).toHaveValue('3');
   await expect(din.locator('[data-camp="inc-treapta-latime"]')).toHaveValue('4');
   // Pe fund, apoi gaura: sprijinul trece pe umăr; la gaură, doar el se poate.
   await alege(din, 'inc-sprijin', 'fund');
   await alege(din, 'inc-locas', 'gaura');
-  await expect(din.locator('[data-alegere=\"inc-sprijin\"] .dx-card > span')).toHaveText(['pe umăr']);
+  await expect(din.locator('[data-alegere=\"inc-sprijin\"] [data-card] > span')).toHaveText(['pe umăr']);
   await page.locator('[data-buton="exporta"]').click();
   await expect.poll(() => descarcari.length).toBe(4);
   await expect(page.getByTestId('export-dopuri')).toContainText('gros de cel puțin 21 mm');

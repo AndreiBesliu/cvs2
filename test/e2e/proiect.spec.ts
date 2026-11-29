@@ -427,8 +427,9 @@ test('în fila care citește, cu dialogul deschis, scriitorul șterge tot: Expor
   await expect(b.locator('[data-operatie]')).toHaveCount(0);
   let descarcari = 0;
   b.on('download', () => { descarcari++; });
-  await b.locator('[data-buton="exporta"]').click();
-  await expect(b.getByTestId('export-stare')).toHaveText('Exportul n-a mers: Desenează întâi ceva.');
+  // Fereastra spune singură de ce nu mai are ce scrie (ADR 0294): motivul în locul listei, fără Exportă-ul programului.
+  await expect(b.getByTestId('export-gcode-oprit')).toContainText('Desenează întâi ceva.');
+  await expect(b.locator('[data-buton="exporta"]')).toHaveCount(0);
   expect(descarcari).toBe(0);
 });
 

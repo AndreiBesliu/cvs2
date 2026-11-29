@@ -19,7 +19,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await page.mouse.move(2, 2);
 }
 

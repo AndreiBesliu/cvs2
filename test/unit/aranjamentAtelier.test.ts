@@ -41,10 +41,10 @@ test('uneltele de desen stau în coloana lor (zona „unelte”), nu în bara de
   assert.ok(control('unelte'));
   assert.ok(!control('sus'));
   assert.deepEqual(ARANJAMENT_ATELIER.docuri, { stanga: [], dreapta: ['proprietati', 'lista'] });
-  // Bara de sus: Anulează și Reface cu numele la vedere; importul doar cu pictograma (numele lui lung ar împinge G-code sub
-  // panouri la 1280 px); G-code, plin.
+  // Bara de sus: Anulează și Reface cu numele la vedere; „Importă” cu cuvântul, „Exportă” plin (ADR 0294: doar două butoane
+  // ale fișierelor).
   const aspecte = ARANJAMENT_ATELIER.zone.sus.flatMap((g) => g.intrari.flatMap((x) => ('actiune' in x ? [[x.actiune, x.aspect ?? 'iconita']] : [])));
-  assert.deepEqual(aspecte, [['istoric.anuleaza', 'eticheta'], ['istoric.reface', 'eticheta'], ['import.svg', 'iconita'], ['export.gcode', 'principal']]);
+  assert.deepEqual(aspecte, [['istoric.anuleaza', 'eticheta'], ['istoric.reface', 'eticheta'], ['import.svg', 'eticheta'], ['export.gcode', 'principal']]);
 });
 
 test('localizatorii e2e `[data-actiune=…]` rămân unici și în Atelier', () => {

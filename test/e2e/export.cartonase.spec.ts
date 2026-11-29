@@ -16,15 +16,15 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
 }
 
 test('colțurile: trei cartonașe cu poze; clicul pe nume și săgețile aleg, cel ales e marcat', async ({ page }) => {
   await deschide(page);
   const e1 = fisa(page, 'e1/e1');
-  const carduri = e1.locator('[data-alegere="colturi"] .dx-card');
+  const carduri = e1.locator('[data-alegere="colturi"] [data-card]');
   await expect(carduri).toHaveCount(3);
-  await expect(carduri.locator('svg.dx-poza')).toHaveCount(3);
+  await expect(carduri.locator('[data-poza]')).toHaveCount(3);
   await expect(carduri).toContainText(['rotunde', 'dog-bone', 'T-bone']);
   // Lemnul pozelor e al tokenurilor desenelor, în ambele teme (nu negru: un token lipsă dă `fill` negru).
   for (const tema of ['luminoasa', 'intunecata']) {
@@ -52,9 +52,9 @@ test('locurile urechilor: șase cartonașe cu poze; „unde ține” oprit pe li
   await deschide(page);
   const e1 = fisa(page, 'e1/e1');
   await e1.locator('[data-camp="urechi"]').check();
-  const loc = e1.locator('.locuri-urechi .dx-card');
+  const loc = e1.locator('[data-locuri-urechi] [data-card]');
   await expect(loc).toHaveCount(6);
-  await expect(loc.locator('svg.dx-poza')).toHaveCount(6);
+  await expect(loc.locator('[data-poza]')).toHaveCount(6);
   await expect(e1.locator('[data-camp="urechi-egale"]')).toBeChecked();
   await loc.filter({ hasText: 'pe laturile scurte' }).click();
   await expect(e1.locator('[data-camp="urechi-scurte"]')).toBeChecked();
@@ -71,25 +71,27 @@ test('direcția pe linie, unitățile și despărțirea au pozele lor; cartonaș
   await deschide(page);
   const e1 = fisa(page, 'e1/e1');
   await e1.locator('input[data-camp="latura"][value="pe-linie"]').check();
-  await expect(e1.locator('[data-alegere="directie"] .dx-card svg.dx-poza')).toHaveCount(3);
-  await e1.locator('[data-alegere="directie"] .dx-card').filter({ hasText: 'cel mai scurt drum' }).click();
+  await expect(e1.locator('[data-alegere="directie"] [data-card] [data-poza]')).toHaveCount(3);
+  await e1.locator('[data-alegere="directie"] [data-card]').filter({ hasText: 'cel mai scurt drum' }).click();
   await expect(aleasa(e1, 'directie')).toHaveValue('scurt');
   const masina = page.locator('[data-fisa="masina"]');
-  await expect(masina.locator('[data-alegere="unitati"] .dx-card svg.dx-poza')).toHaveCount(2);
+  await expect(masina.locator('[data-alegere="unitati"] [data-card] [data-poza]')).toHaveCount(2);
   await alege(masina, 'unitati', 'inch');
   await expect(aleasa(masina, 'unitati')).toHaveValue('inch');
-  const late = await page.locator('[data-fisa], .dx-carduri').evaluateAll((s) => s.filter((x) => x.scrollWidth > x.clientWidth + 1).length);
+  // Grupurile de cartonașe se găsesc (altfel judecata de mai jos ar trece goală).
+  expect(await page.locator('[data-carduri]').count()).toBeGreaterThan(0);
+  const late = await page.locator('[data-fisa], [data-carduri]').evaluateAll((s) => s.filter((x) => x.scrollWidth > x.clientWidth + 1).length);
   expect(late).toBe(0);
 });
 
 test('tăietura: cartonașele cu poze, găurirea oprită pe un rând fără cercuri, poza tăieturii în listă (28.8↑b-3)', async ({ page }) => {
   await deschide(page);
   const e1 = fisa(page, 'e1/e1'), e2 = fisa(page, 'e2/e2');
-  const carduri = e1.locator('[data-alegere="latura"] .dx-card');
+  const carduri = e1.locator('[data-alegere="latura"] [data-card]');
   // Un contur închis: exterior, interior, pe linie, buzunar, găurire, V-carve, teșirea (felia 16.B↑d-4) și cele două
   // incrustații, fiecare cu poza ei.
   await expect(carduri).toHaveCount(9);
-  await expect(carduri.locator('svg.dx-poza')).toHaveCount(9);
+  await expect(carduri.locator('[data-poza]')).toHaveCount(9);
   await expect(aleasa(e1, 'latura')).toHaveValue('exterior');
   // Pe dreptunghi, găurirea nu se poate alege și spune de ce; pe cerc, da.
   await expect(e1.locator('input[data-camp="latura"][value="gaurire"]')).toBeDisabled();
@@ -97,17 +99,17 @@ test('tăietura: cartonașele cu poze, găurirea oprită pe un rând fără cerc
   // Inputul oprit rămâne nevăzut (regula câmpurilor oprite l-ar arăta ca un cerc peste cartonaș).
   expect(await e1.locator('input[data-camp="latura"][value="gaurire"]').evaluate((x) => getComputedStyle(x).opacity)).toBe('0');
   // Pe rândul din listă, poza stă lângă text, pe rândul lui.
-  const [poza, text] = await Promise.all([page.locator('[data-nav="e1/e1"] .dx-meta svg').boundingBox(), page.locator('[data-nav="e1/e1"] .dx-meta').boundingBox()]);
+  const [poza, text] = await Promise.all([page.locator('[data-nav="e1/e1"] [data-parte="meta"] svg').boundingBox(), page.locator('[data-nav="e1/e1"] [data-parte="meta"]').boundingBox()]);
   expect(poza && text && text.height < poza.height + 8).toBe(true);
   await expect(e2.locator('input[data-camp="latura"][value="gaurire"]')).toBeEnabled();
   // Alegerea schimbă și rândul din listă: numele tăieturii și poza ei.
-  const nav = page.locator('[data-nav="e1/e1"] .dx-meta');
-  await expect(nav.locator('svg.dx-poza')).toHaveCount(1);
-  const pozaInainte = await nav.locator('svg.dx-poza').innerHTML();
+  const nav = page.locator('[data-nav="e1/e1"] [data-parte="meta"]');
+  await expect(nav.locator('[data-poza]')).toHaveCount(1);
+  const pozaInainte = await nav.locator('[data-poza]').innerHTML();
   await carduri.filter({ hasText: 'buzunar' }).click();
   await expect(aleasa(e1, 'latura')).toHaveValue('buzunar');
   await expect(nav).toContainText('buzunar');
-  expect(await nav.locator('svg.dx-poza').innerHTML()).not.toBe(pozaInainte);
+  expect(await nav.locator('[data-poza]').innerHTML()).not.toBe(pozaInainte);
   // Fișa buzunarului își arată grupurile lui (Golirea), nu pe ale profilului; titlurile, alese de owner pe 26.11.
   await expect(e1.locator('[data-grup="golire"]')).toHaveCount(1);
   await expect(e1.locator('[data-grup="taietura"] > h4')).toHaveText('Tăietura');
@@ -128,20 +130,20 @@ test('incrustația cu pereți drepți: Locașul, Treapta și Dopul, fiecare în 
   await expect(dop.locator('input[data-camp="inc-dop"]')).toHaveCount(2);
   await expect(dop.locator('[data-camp="inc-margine"]')).toHaveCount(1);
   for (const [camp, n] of [['inc-locas', 2], ['inc-treapta', 3], ['inc-dop', 2], ['inc-sprijin', 2]] as const) {
-    await expect(e1.locator(`[data-alegere="${camp}"] .dx-poza`), camp).toHaveCount(n);
+    await expect(e1.locator(`[data-alegere="${camp}"] [data-poza]`), camp).toHaveCount(n);
   }
   // Explicația grupului Treapta e a lui, iar câmpul umărului își aduce titlul acolo.
   await expect(treapta.locator('[data-explicatie]')).toContainText('Un umăr în locaș');
   // Sprijinul arată doar variantele care se pot: fără treaptă, pe fund și pe față; cu treaptă, pe umăr și pe fund; la gaură, pe umăr.
-  await expect(dop.locator('.dx-subtitlu')).toHaveText('Se sprijină');
-  await expect(dop.locator('[data-alegere="inc-sprijin"] .dx-card > span')).toHaveText(['pe fundul locașului', 'pe fața plăcii']);
+  await expect(dop.locator('[data-subtitlu]')).toHaveText('Se sprijină');
+  await expect(dop.locator('[data-alegere="inc-sprijin"] [data-card] > span')).toHaveText(['pe fundul locașului', 'pe fața plăcii']);
   await alege(e1, 'inc-treapta', 'interior');
-  await expect(dop.locator('[data-alegere="inc-sprijin"] .dx-card > span')).toHaveText(['pe umăr', 'pe fundul locașului']);
+  await expect(dop.locator('[data-alegere="inc-sprijin"] [data-card] > span')).toHaveText(['pe umăr', 'pe fundul locașului']);
   await expect(aleasa(e1, 'inc-sprijin')).toHaveValue('umar');
   await treapta.locator('[data-camp="inc-treapta-adancime"]').click();
   await expect(treapta.locator('[data-explicatie]')).toContainText('Cât de adânc e nivelul de sus');
   await alege(e1, 'inc-locas', 'gaura');
-  await expect(dop.locator('[data-alegere="inc-sprijin"] .dx-card > span')).toHaveText(['pe umăr']);
+  await expect(dop.locator('[data-alegere="inc-sprijin"] [data-card] > span')).toHaveText(['pe umăr']);
   await alege(e1, 'inc-dop', 'decupat');
   await expect(dop.locator('[data-camp="dop-punti-numar"]')).toHaveCount(1);
   // Decupat, cu treaptă: sprijinul rămâne de ales (pe umăr); fără treaptă, dopul decupat n-are sprijin.

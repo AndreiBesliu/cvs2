@@ -20,7 +20,10 @@ import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
 import { DesenColt, DesenZ0, type DesenComun } from './exportDesene.tsx';
 import { ButonMaiMult, TextScurt } from './TextScurt.tsx';
+import { fisaLucru, type DateOperatieFisa } from './fisaLucru.ts';
+import { FisaLucruTipar, type FoaieTipar } from './FisaLucruTipar.tsx';
 import { Cartonase, Poza } from './exportPoze.tsx';
+import { FORMATE_EXPORT, type FormatExport, type FormatVectori } from './formatExport.ts';
 import {
   cuAceeasiFreza, FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
 } from './FisaOperatie.tsx';
@@ -164,6 +167,20 @@ type Props = {
    * foile” (cu multe foi, socotirea lor ține). Lipsă: o singură foaie.
    */
   readonly toateFoile?: () => ToateFoileExport;
+  /**
+   * „Tipărește fișa de lucru” (ADR 0293, felia 28.8↑u): foaia exportată, din document (mărimea, materialul, desenul), cerută
+   * abia la clic; lipsă (sau căzută) = fișa fără foaie și fără desen.
+   */
+  readonly foaieTipar?: () => Promise<FoaieTipar>;
+  /**
+   * Formatul (ADR 0294, felia 28.8↑v): cartonașele lui stau sub titlu, doar cu `vectori` dat. Cu G-code, fereastra de până
+   * acum; cu un format de vectori, ce dă `vectori` (opțiunile și Exportă-ul lor). Lipsă: G-code.
+   */
+  readonly format?: FormatExport;
+  readonly onFormat?: (f: FormatExport) => void;
+  readonly vectori?: (f: FormatVectori) => ReactNode;
+  /** De ce nu se poate scrie un program (nicio operație, planul fără G-code): cu G-code ales, fereastra îl spune în locul listei. */
+  readonly gcodeOprit?: string;
 };
 
 /**
@@ -261,9 +278,9 @@ const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, t
       <button type="button" className="dx-nav" data-nav={o.cheie} aria-current={curent} data-gresit={gresit ? '' : undefined}
         onClick={() => { a.du(o.cheie); }}>
         {/* Numele, apoi locul (felia 28.8↑s); fără rândul listei, numele întreg. */}
-        <span className="dx-nume">{o.lista?.nume ?? o.descriere}</span>
-        {o.lista && o.lista.unde !== '' && <span className="dx-unde">{o.lista.unde}</span>}
-        <span className="dx-meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
+        <span className="dx-nume" data-parte="nume">{o.lista?.nume ?? o.descriere}</span>
+        {o.lista && o.lista.unde !== '' && <span className="dx-unde" data-parte="unde">{o.lista.unde}</span>}
+        <span className="dx-meta" data-parte="meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
       </button>
     </div>
 );
@@ -400,11 +417,14 @@ export function DialogExport(
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
     onDeschideInMasina, trimite = false,
-    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief, bibliotecaToata = null,
-    finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta,
+    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
+    bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
+    format = 'gcode', onFormat, vectori, gcodeOprit,
   }: Props,
 ) {
   const limba = useLimba();
+  // Un format de vectori ales (ADR 0294): fereastra arată doar vectorii; altfel (G-code), fereastra de până acum.
+  const formatVectori: FormatVectori | null = format === 'gcode' ? null : format;
   // „Toate foile” (ADR 0210 §5): un program pe foaie, într-o arhivă; plăcuțele de judecat sunt atunci ale tuturor foilor. Cu ea,
   // rândurile sunt ale tuturor foilor, grupate pe foi (ADR 0291, 7a, felia 28.8↑q); altfel, ale foii active, ca înainte.
   const [toate, setToate] = useState(false);
@@ -653,6 +673,8 @@ export function DialogExport(
   // stă ascunsă (urechile alese pe desen: Esc e al modului, care îl oprește) sau când Esc și l-a luat altcineva
   // (`defaultPrevented`), nici în mijlocul unei compuneri (IME). Raportul foilor nu stă peste ea: o înlocuiește.
   const radacina = useRef<HTMLDivElement>(null);
+  /** Fișa de lucru de tipărit (ADR 0293), cu foaia ei (sau fără), cât ține tipărirea; null altfel. */
+  const [tipar, setTipar] = useState<{ readonly foaie: FoaieTipar | null } | null>(null);
   const inchide = useRef(onInchide);
   inchide.current = onInchide;
   useEffect(() => {
@@ -1783,7 +1805,7 @@ export function DialogExport(
           <span id={`${idGrup}-e`} data-descriere hidden>{explicatie}</span>
           <ButonMaiMult deschis={deschisa} onComuta={() => { comutaExplicatia(loc); }} />
         </div>
-        <div className="dx-campuri">
+        <div className="dx-campuri" data-campuri="">
           {corp}
           <div className="dx-greseli" data-greseli aria-live="polite">
             {greseli.map((g, i) => (typeof g === 'string' ? <p className="dx-greseala" data-greseala id={`${idGrup}-g${String(i)}`} key={g}>{g}</p>
@@ -1861,6 +1883,43 @@ export function DialogExport(
     text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
+  // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
+  // lucrarea), unite cu rezumatul jobului după cheie; foaia (mărimea, desenul) o cere aplicația abia la clic.
+  const dateFisa = (): ReadonlyMap<string, DateOperatieFisa> => {
+    const m = new Map<string, DateOperatieFisa>();
+    for (const o of operatii) {
+      const p = param[o.cheie];
+      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
+    }
+    for (const f of finisari) {
+      const r = paramRelief[f.cheie];
+      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${sau(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
+    }
+    return m;
+  };
+  const tipareste = async (): Promise<void> => {
+    let f: FoaieTipar | null = null;
+    try {
+      f = foaieTipar ? await foaieTipar() : null;
+    } catch {
+      f = null; // Fără foaie (desenul n-a ieșit): fișa rămâne, fără mărime și fără desen.
+    }
+    setTipar({ foaie: f });
+  };
+  const fisaDeTiparit = tipar && stare?.ok && stare.rezumat.ok ? (
+    <FisaLucruTipar
+      fisa={fisaLucru({
+        rezumat: stare.rezumat, operatii: dateFisa(),
+        // Cu „Toate foile”, arhiva (cu amprenta ei); altfel fișierele descărcate, fiecare cu amprenta lui.
+        fisiere: stare.foi ? [{ nume: stare.foi.arhiva, sha256: stare.sha256 }]
+          : stare.fisiere && stare.fisiere.length > 0 ? stare.fisiere : [{ nume: stare.nume ?? '', sha256: stare.sha256 }],
+      })}
+      foaie={tipar.foaie} numeFoaie={foaie}
+      origine={t('export.fisa-lucru.origine', { colt: t(CHEI_COLT[origine]) })}
+      z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}
+      masina={t('export.fisa-lucru.masina', { post: postAles?.nume ?? post, unitati: unitati === 'inch' ? 'inch' : 'mm' })}
+      zSigur={citesteNumar(aer.zSigur)} limba={limba} onGata={() => { setTipar(null); }} />
+  ) : null;
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-titlu" ref={radacina}
       onPointerDown={(e) => { apasatAfara.current = e.target === e.currentTarget; }}
@@ -1872,19 +1931,45 @@ export function DialogExport(
         if (afara) onInchide();
       }}>
       <div className="dialog-cutie dialog-export" ref={cutie} tabIndex={-1}>
-        <h2 id="export-titlu">{foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
-          : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        <div className="dx-cap">
+        <h2 id="export-titlu">{formatVectori !== null
+          ? (foaie === undefined ? t('export.titlu.vectori', { format: t(`export.format.${formatVectori}`) })
+            : t('export.titlu.vectori.foaie', { format: t(`export.format.${formatVectori}`), foaie }))
+          : foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
+            : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        {/* Formatul (ADR 0294): G-code sau vectorii foii active, aleși aici, nu din alt buton al barei. */}
+        {vectori && (
+          <div className="dx-carduri dx-formate" data-carduri="" data-formate="" role="group" aria-label={t('export.format')}>
+            {FORMATE_EXPORT.map((f) => (
+              <button key={f} type="button" className="dx-card" data-card={f} data-format={f} aria-pressed={format === f}
+                onClick={() => { onFormat?.(f); }}>
+                <span>{t(`export.format.${f}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
+        {formatVectori !== null && vectori ? vectori(formatVectori) : gcodeOprit !== undefined ? (
+          <>
+            <div className="dx-oprit" data-testid="export-gcode-oprit">
+              <p role="status" className="avertisment">{t('export.gcode.oprit', { motiv: gcodeOprit })}</p>
+            </div>
+            <div className="dx-jos">
+              <div className="butoane"><button type="button" onClick={onInchide}>{t('export.inchide')}</button></div>
+            </div>
+          </>
+        ) : (<>
         <div className="dx-corp">
           <nav className="dx-lista" data-lista aria-label={t('export.lista')}>
             <span className="dx-sectiune">{t('export.lista.inainte')}</span>
             <button type="button" className="dx-nav" data-nav="foaia" aria-current={curent === 'foaia'} data-gresit={supracursaBuna ? undefined : ''}
               onClick={() => { du('foaia', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.foaia')}</span>
-              <span className="dx-meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.foaia')}</span>
+              <span className="dx-meta" data-parte="meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
             </button>
             <button type="button" className="dx-nav" data-nav="masina" aria-current={curent === 'masina'} data-gresit={numeBun && aerBun ? undefined : ''} onClick={() => { du('masina', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.masina')}</span>
-              <span className="dx-meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.masina')}</span>
+              <span className="dx-meta" data-parte="meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
             </button>
             <span className="dx-sectiune">{t('export.lista.operatii')}</span>
         <div className="ordine-taierii" data-testid="ordine-taierii">
@@ -1916,9 +2001,9 @@ export function DialogExport(
             {cuRezultat && (
               <button type="button" className="dx-nav" data-nav="rezultatul" aria-current={curent === 'rezultatul'}
                 data-avertisment={stare?.ok && stare.avertismente.length > 0 ? '' : undefined} onClick={() => { du('rezultatul', 'titlu'); }}>
-                <span className="dx-nume">{t('export.fisa.rezultatul')}</span>
+                <span className="dx-nume" data-parte="nume">{t('export.fisa.rezultatul')}</span>
                 {stare?.ok && (
-                  <span className="dx-meta">{[
+                  <span className="dx-meta" data-parte="meta">{[
                     ...(stare.rezumat.ok ? [durata(stare.rezumat.total.secunde, limba)] : []),
                     ...(stare.avertismente.length > 0 ? [t('export.rezultat.meta.avertismente', { n: stare.avertismente.length })] : []),
                   ].join(' · ')}</span>
@@ -1935,11 +2020,11 @@ export function DialogExport(
         {(foi ?? 0) > 1 && (
           <div className="ordine-taierii" data-testid="export-foi-alegere">
             <span className="eticheta">{t('export.foi')}</span>
-            <div className="dx-carduri mari" role="group" aria-label={t('export.foi')}>
-              <button type="button" className="dx-card" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
+            <div className="dx-carduri mari" data-carduri="" role="group" aria-label={t('export.foi')}>
+              <button type="button" className="dx-card" data-card="activa" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
                 <Poza k="foi.activa" /><span>{t('export.foi.activa')}</span>
               </button>
-              <button type="button" className="dx-card" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
+              <button type="button" className="dx-card" data-card="toate" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
                 <Poza k="foi.toate" /><span>{t('export.foi.toate', { n: foi ?? 0 })}</span>
               </button>
             </div>
@@ -2130,9 +2215,17 @@ export function DialogExport(
                       ))}
                     </ul>
                   )}
-                  {stare?.ok && onDeschideInMasina && (
+                  {stare?.ok && (onDeschideInMasina || stare.rezumat.ok) && (
                     <div className="butoane">
-                      <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      {onDeschideInMasina && (
+                        <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      )}
+                      {/* Fișa de lucru (ADR 0293): din rezumatul jobului, deci doar cu timpul socotit. */}
+                      {stare.rezumat.ok && (
+                        <button type="button" data-buton="tipareste-fisa" title={t('export.fisa-lucru.titlu')} onClick={() => { void tipareste(); }}>
+                          {t('export.fisa-lucru')}
+                        </button>
+                      )}
                     </div>
                   )}
                   {/* Începutul fiecărui fișier scris (ADR 0292): în afara regiunii anunțate, ca să nu fie citit la fiecare export. */}
@@ -2162,6 +2255,7 @@ export function DialogExport(
             )}
             {/* Loc sub ultima fișă, ca un clic în listă s-o aducă și pe ea sus. */}
             <div className="dx-capat" aria-hidden="true" />
+            {fisaDeTiparit}
           </div>
         </div>
         <div className="dx-jos">
@@ -2247,6 +2341,7 @@ export function DialogExport(
             </div>
           ))(motivPeInteles(stare.motiv, descrieri, operatiiLume ?? new Map<string, string>(), limba === 'ro'))}
         </div>
+        </>)}
       </div>
     </div>
   );

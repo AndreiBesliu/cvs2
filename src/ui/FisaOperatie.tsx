@@ -638,7 +638,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
           {/* Locurile (ADR 0211): la distanțe egale, sau alese pe desen, în modul pânzei („Gata” te aduce înapoi aici). */}
           {/* Locurile (ADR 0211): la distanțe egale, alese pe desen (în modul pânzei; „Gata” te aduce înapoi aici), unde ține
               de lemn (cere o parte de deșeu, deci nu pe linie) sau după reguli, pe laturile drepte ale drumului frezei. */}
-          <div className="locuri-urechi">
+          <div className="locuri-urechi" data-locuri-urechi="">
             <span className="dx-eticheta">{t('export.urechi.locuri')}</span>
             <GrupCartonase eticheta={t('export.urechi.locuri')} data-alegere="urechi-locuri">
               <Card data-camp="urechi-egale" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'egale'}
@@ -988,7 +988,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
               { v: 'decupat', text: t('export.incrustatie-drept.dop.decupat'), nota: t('export.card.dop.decupat') }]} />
           {/* Sprijinul: pe umăr doar cu treaptă, pe fund doar la buzunar, pe față doar fără treaptă (ca până acum). */}
           {(p.dopInc === 'ridicat' || p.treaptaInc !== 'fara') && (<>
-          <span className="dx-subtitlu">{t('export.incrustatie-drept.sprijin')}</span>
+          <span className="dx-subtitlu" data-subtitlu="">{t('export.incrustatie-drept.sprijin')}</span>
           <Cartonase data-camp="inc-sprijin" poze="sprijin" eticheta={t('export.incrustatie-drept.sprijin')} nume={`sprijin-${o.cheie}`}
             valoare={p.sprijinInc} oprit={doarCitire}
             titlu={t(p.treaptaInc === 'fara' ? 'export.incrustatie-drept.sprijin.titlu' : 'export.incrustatie-drept.sprijin-trepte.titlu')}
@@ -1072,7 +1072,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   return (
     <section className="dx-fisa" data-fisa="op" data-operatie={o.cheie} key={o.cheie}>
       <h3 tabIndex={-1}>{o.descriere}</h3>
-      <p className="dx-loc">{t('export.fisa.loc', { n: loc + 1, total: totalFisa ?? total })}</p>
+      <p className="dx-loc" data-locul="">{t('export.fisa.loc', { n: loc + 1, total: totalFisa ?? total })}</p>
       {grupuri.map((g) => { const c = corp(g); return c === null ? null : grup(g, o.cheie, c, aici(g), desen(g)); })}
       {/* O greșeală al cărei grup nu e pe fișă (o bifă rămasă de la alt fel de tăiere) se spune la capăt, nu se pierde. */}
       {greseli.filter(([, g]) => !grupuri.includes(g)).map(([m]) => <p className="dx-greseala" data-greseala key={m}>{m}</p>)}

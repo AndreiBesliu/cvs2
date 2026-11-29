@@ -17896,6 +17896,29 @@ ce se poate”.
   (relieful), fiecare pe ramura ei de unire, cu completul pornit.
 - **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
 
+
+## 2026-11-29 — Linia exportului: 28.8↑t (probele după cheie și atribute) și 28.8↑u (fișa de lucru tipărită) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, porneste 1 si 2” (la „ce se poate imbunatati?”: 1. probele ferestrei după cheia operației și după atribute
+`data-*`, nu după loc și clase, cu proba „adâncimea”; 2. „Tipărește fișa” în Rezultat: o pagină de lipit lângă mașină, cu
+frezele în ordinea montării, Z0 și originea, timpul fiecărei operații și desenul foii).
+**Started:** 29.11, 17:27.
+
+- **28.8↑t:** o fișă, după cheia operației (`[data-fisa="op"][data-operatie="…"]`), nu după loc (16 spec-uri); părțile ei,
+  după atribute `data-*` puse lângă clasele de stil (14 spec-uri). Probele care puteau trece goale cer întâi ceva de judecat.
+  Proba „adâncimea”: 40 / 40, neschimbată. Spec-urile atinse, 173 / 173. **Otrăvurile:** `28.8t.py`, 11 / 11.
+- **28.8↑u (ADR 0293, acceptat cu recomandările 1a, 2a, 3a):** „Tipărește fișa de lucru” în Rezultat › Fișierele: foaia și
+  desenul ei, XY0, Z0, Z-ul sigur, postul, fișierul cu începutul amprentei, frezele în ordinea montării și operațiile în
+  ordinea tăierii, cu timpii din rezumatul jobului; tipărirea browserului, fișa sub `body` doar cât ține tipărirea.
+  `fisaLucru` (pur), `FisaLucruTipar.tsx`, `foaieTipar` în `ExportConectat.tsx`. Programul, octet cu octet. **Probele:**
+  `export.fisaLucru.test.ts` (4), `export.fisaLucru.spec.ts` (2). **Otrăvurile:** `28.8u.py`, 14 / 14.
+- **Mărimea (t și u):** pornirea +0 (112,7 kB; cu ușa 118,2, cu Atelierul 118,5 / 125), totalul 975,0 / 1 200 (+2,3 kB,
+  față de baza lor, `3d7f39d9`: 972,7).
+- **Documentele:** ADR 0293 (și indexul), manualul (ambele limbi), fișa etapei 3, registrul otrăvurilor, nota liniei,
+  auditul (starea selectorilor și a lipsei 6), catalogul controalelor.
+
+**Completed:** 29.11, 18:01.
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și patra unire, 3.Co (Model: Claude Fable 5.2)
 
 **Prompt:** raportul liniei atelierului („3.Co gata […] de unit: `706c3a7d`”), venit ca mesaj între sesiuni; ordinul în
@@ -17959,6 +17982,30 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Linia exportului: 28.8↑v, „Importă” și „Exportă”; vectorii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „vreau sa unim exporturile astea cu g-code. adica, vreau defpat 2 butoate Import/Export. atat!” (cu o captură a
+panoului „Exportă vectori”: DXF, SVG, PDF, EPS, „Cu conturul foii”, „Cu cotele (1)”).
+**Started:** 29.11, 18:04.
+
+- **ADR 0294** (acceptat, cu recomandările 1a, 2a, 3a): în bară, doar **Importă** și **Exportă**, cu cuvintele; formatul
+  (G-code, DXF, SVG, PDF, EPS) se alege în fereastra exportului, pe rândul titlului; cu vectori, fereastra arată doar
+  opțiunile lor, aceiași octeți ca panoul de până acum.
+- **Acțiunile:** „Exportă” (`export.gcode`) deschide fereastra, cu forme pe foaie și dreptul `export-vectori`; programul îl
+  scrie `export.program`, cu regulile de până acum; fără el, cu G-code ales, fereastra spune motivul.
+- **Codul:** `src/ui/formatExport.ts`, `src/app/FisaVectori.tsx` (mutat din `Editare.tsx`), cartonașele și corpurile din
+  `DialogExport.tsx`, formatul ținut în `App.tsx`; controlul `vectori` al aranjamentului, scos; textele, în modulul
+  exportului.
+- **Probele:** `actiuni.export.test.ts`, `export.formate.spec.ts` (4); `vectori.spec.ts`, `cote.export.spec.ts`,
+  `import.spec.ts`, `cont.spec.ts`, `proiect.spec.ts` (motivul în fereastră), pe drumul nou. Suita completă din browser a
+  găsit telefonul culcat (rândul titlului rupt pe două: fișelor le rămâneau 98 px din 120) și proba filei care citește:
+  amândouă reparate, apoi 57 / 57. Proba podului WiFi cade aici și pe bază (mediul, nu felia).
+- **Otrăvurile:** `28.8v.py`, 15 / 15; ancorele `10.4c2.py` E01–E03 și `28.1c.py` C02, mutate pe codul nou.
+- **Mărimea:** pornirea +0,2 kB (112,9; cu ușa și cu Atelierul 118,7 / 125), totalul +0,5 kB (981,2 / 1 200, față de
+  `main` `a9b30218`: 978,4).
+
+**Completed:** 29.11, 19:10.
 
 ## 2026-11-29 — 16.B↑c: încrucișările împletite, documentul v35 (Model: Claude Opus 5.5)
 

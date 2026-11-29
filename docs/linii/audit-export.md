@@ -350,6 +350,7 @@ Nimic nu iese din listă.
 6. **Fișa de lucru tipărită** (ArtCAM: rezumatul traseelor): frezele în ordine, Z0, originea, timpul, o imagine. Acum,
    Raportul foilor are lista de tăiere, iar Rezultatul, rezumatul jobului, separat. Idee: „Tipărește fișa” în Rezultat,
    din cele două. ~½ zi.
+   **Starea (29.11):** făcută în 28.8↑u (ADR 0293), pe ramura liniei: „Tipărește fișa de lucru” în Rezultat › Fișierele.
 7. **Numele fișierului** ales de om (ArtCAM): constatarea 19.
 
 ## Sănătatea codului
@@ -384,6 +385,8 @@ Nimic nu iese din listă.
   - **După clase de stil:** 36 de folosiri ale claselor de stil `.dx-*` (`.dx-card > span`, `.dx-meta`, `.dx-poza`) în 8
     fișiere. De trecut pe
     atribute `data-*`.
+  - **Starea (29.11):** amândouă, în 28.8↑t, pe ramura liniei: operațiile după cheie (16 spec-uri), părțile după atribute
+    `data-*` (14 spec-uri); probele care treceau goale cer acum ceva de judecat.
 - **Frezele de rest** se randează încă în `DialogExport.tsx` (`campuriRest`), date fișei printr-o funcție din context. Sunt
   singura parte a fișei care nu stă în `FisaOperatie.tsx`.
 

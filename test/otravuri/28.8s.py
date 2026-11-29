@@ -34,9 +34,9 @@ o('S07', RL, "import { numarDescriere as nr } from './descriereElement.ts';",
 o('S08', EC, "      lista: randLista(e, piesa, o.noduri.length),\n", '', 'e2e', 'rândul fără nume și loc: lista arată numele întreg')
 o('S09', EC, "      lista: randLista(e, piesa, o.noduri.length),", "      lista: randLista(e, { id: piesa.id }, o.noduri.length),", 'e2e',
   'numele piesei importate nu ajunge în rând')
-o('S10', DE, "        <span className=\"dx-nume\">{o.lista?.nume ?? o.descriere}</span>", "        <span className=\"dx-nume\">{o.descriere}</span>", 'e2e',
+o('S10', DE, "        <span className=\"dx-nume\" data-parte=\"nume\">{o.lista?.nume ?? o.descriere}</span>", "        <span className=\"dx-nume\" data-parte=\"nume\">{o.descriere}</span>", 'e2e',
   'lista arată numele întreg, cu locul')
-o('S11', DE, "        {o.lista && o.lista.unde !== '' && <span className=\"dx-unde\">{o.lista.unde}</span>}\n", '', 'e2e', 'locul lipsește din rând')
+o('S11', DE, "        {o.lista && o.lista.unde !== '' && <span className=\"dx-unde\" data-parte=\"unde\">{o.lista.unde}</span>}\n", '', 'e2e', 'locul lipsește din rând')
 o('S12', CS, "/* Locul pe foaie al operației, sub numele ei (constatarea 14 a auditului, felia 28.8↑s): mai mic, ca rândul de sub el. */\n.dx-unde {\n  font-size: var(--fs-1);",
   "/* Locul pe foaie al operației, sub numele ei (constatarea 14 a auditului, felia 28.8↑s): mai mic, ca rândul de sub el. */\n.dx-unde {\n  font-size: var(--fs-4);",
   'e2e', 'locul cu litera cât numele')

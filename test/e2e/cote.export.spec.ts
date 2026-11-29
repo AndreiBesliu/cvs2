@@ -39,6 +39,13 @@ async function puneCota(page: Page): Promise<void> {
   await page.locator('[data-unealta="selectie"]').click();
 }
 
+/** Fereastra exportului pe vectori (DXF), locul panoului de până acum (ADR 0294). */
+async function deschideVectori(page: Page): Promise<void> {
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-format="dxf"]').click();
+  await expect(page.locator('[data-fisa-vectori]')).toBeVisible();
+}
+
 const descarca = async (page: Page): Promise<string> => {
   const d = page.waitForEvent('download');
   await page.locator('[data-vectori="exporta"]').click();
@@ -49,14 +56,13 @@ const descarca = async (page: Page): Promise<string> => {
 test('fără cote, nicio bifă; cu o cotă, „Cu cotele (1)” oprită, iar fișierul e cel fără cote', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'dreptunghi');
-  await page.locator('[data-editare="vectori"]').click();
-  await expect(page.getByTestId('panou-vectori')).toBeVisible();
+  await deschideVectori(page);
   await expect(page.locator('[data-vectori="cote"]')).toHaveCount(0);
   const fara = await descarca(page);
   await page.locator('[data-vectori="inchide"]').click();
 
   await puneCota(page);
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   const bifa = page.locator('[data-vectori="cote"]');
   await expect(bifa).toBeVisible();
   await expect(bifa).not.toBeChecked();
@@ -68,7 +74,7 @@ test('fără cote, nicio bifă; cu o cotă, „Cu cotele (1)” oprită, iar fi�
 
 test('cu cotele: DXF cu stratul COTE (culoarea, săgețile pline), SVG măsurat de browser: linia, extensiile, cifrele', async ({ page }) => {
   await cuCota(page);
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   await expect(page.getByTestId('nota-vectori-cote')).toContainText('Pe stratul COTE');
   const dxf = await descarca(page);
@@ -81,7 +87,7 @@ test('cu cotele: DXF cu stratul COTE (culoarea, săgețile pline), SVG măsurat 
     expect(dxf).toContain(`\n8\nCOTE\n100\nAcDbPolyline\n90\n2\n70\n0\n43\n0\n10\n${a}\n20\n${b}\n10\n${c}\n20\n${d}\n`);
   }
 
-  await page.locator('[data-vectori-format="svg"]').click();
+  await page.locator('[data-format="svg"]').click();
   const svg = await descarca(page);
   expect(svg).toMatch(/<g id="COTE" inkscape:groupmode="layer" inkscape:label="COTE" fill="none" stroke="#006d8f" stroke-width="0.1">/);
   await page.setContent(`<!doctype html><body style="margin:0">${svg.replace(/^<\?xml[^>]*>\s*/, '')}</body>`);
@@ -111,7 +117,7 @@ test('cu cotele: DXF cu stratul COTE (culoarea, săgețile pline), SVG măsurat 
 
 test('Setări › Cotele › Exportul: bifa pornită, alt nume și altă grosime; un nume rezervat e refuzat lângă câmp', async ({ page }) => {
   await cuCota(page);
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   await page.locator('[data-vectori="setari"]').click();
   const dialog = page.getByTestId('dialog-setari');
@@ -134,23 +140,22 @@ test('Setări › Cotele › Exportul: bifa pornită, alt nume și altă grosime
   await page.locator('[data-buton="setari-inchide"]').click();
   await expect(dialog).toHaveCount(0);
 
-  // Panoul redeschis pornește cu bifa pusă, cu stratul nou.
-  await page.locator('[data-vectori="inchide"]').click();
-  await page.locator('[data-editare="vectori"]').click();
+  // Fereastra (închisă de „Setările cotelor”), redeschisă pe vectori, pornește cu bifa pusă, cu stratul nou.
+  await deschideVectori(page);
   await expect(page.locator('[data-vectori="cote"]')).toBeChecked();
   await expect(page.getByTestId('nota-vectori-cote')).toContainText('Pe stratul Dim-1');
-  await page.locator('[data-vectori-format="svg"]').click();
+  await page.locator('[data-format="svg"]').click();
   const svg = await descarca(page);
   expect(svg).toMatch(/<g id="Dim-1" inkscape:groupmode="layer" inkscape:label="Dim-1" fill="none" stroke="#006d8f" stroke-width="0.3">/);
   // Reîncărcată, aplicația ține setările.
   await page.reload();
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await expect(page.locator('[data-vectori="cote"]')).toBeChecked();
 });
 
 test('cotele ca DIMENSION, implicit; „Cifrele: Text”: MTEXT în DXF, <text> în SVG (măsurat de browser); „Linii și cifre”: fără DIMENSION', async ({ page }) => {
   await cuCota(page);
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   const nota = page.getByTestId('nota-vectori-cote');
   await expect(nota).toContainText('Pe stratul COTE, cu cifrele ca trăsături. În DXF, cotele rămân cote (DIMENSION).');
@@ -165,14 +170,13 @@ test('cotele ca DIMENSION, implicit; „Cifrele: Text”: MTEXT în DXF, <text> 
   await expect(grup.locator('[data-setare="export.dxf"]')).toHaveValue('dimension');
   await grup.locator('[data-setare="export.cifre"]').selectOption('text');
   await page.locator('[data-buton="setari-inchide"]').click();
-  await page.locator('[data-vectori="inchide"]').click();
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   await expect(nota).toContainText('cu cifrele ca text');
   // Cifra, MTEXT în blocul cotei: la jumătate de majusculă deasupra bazei (100 + 1,05 + 1,75), înaltă de 3,5.
   expect(await descarca(page)).toMatch(/\n0\nMTEXT\n[\s\S]*\n10\n70\n20\n102\.8\n30\n0\n40\n3\.5\n41\n0\n71\n5\n72\n1\n1\n100\n7\nStandard\n/);
 
-  await page.locator('[data-vectori-format="svg"]').click();
+  await page.locator('[data-format="svg"]').click();
   await expect(nota).not.toContainText('DIMENSION');
   const svg = await descarca(page);
   await page.setContent(`<!doctype html><body style="margin:0">${svg.replace(/^<\?xml[^>]*>\s*/, '')}</body>`);
@@ -192,13 +196,12 @@ test('cotele ca DIMENSION, implicit; „Cifrele: Text”: MTEXT în DXF, <text> 
 
 test('„Cotele în DXF: Linii și cifre”: desenul cotei direct în ENTITIES, fără DIMENSION și fără bloc', async ({ page }) => {
   await cuCota(page);
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   await page.locator('[data-vectori="setari"]').click();
   await page.getByTestId('dialog-setari').locator('[data-setare="export.dxf"]').selectOption('linii');
   await page.locator('[data-buton="setari-inchide"]').click();
-  await page.locator('[data-vectori="inchide"]').click();
-  await page.locator('[data-editare="vectori"]').click();
+  await deschideVectori(page);
   await page.locator('[data-vectori="cote"]').check();
   await expect(page.getByTestId('nota-vectori-cote')).toContainText('În DXF, cotele ies ca linii și cifre.');
   const dxf = await descarca(page);

@@ -552,8 +552,7 @@
   background: transparent;
 }
 
-.loc-unelte,
-.loc-vectori {
+.loc-unelte {
   display: contents;
 }
 

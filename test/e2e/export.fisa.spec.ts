@@ -18,7 +18,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
 }
 
 /** Cât iese conținutul peste cutia lui, în px (0 = nimic). */
@@ -53,8 +53,8 @@ test('lista: foaia, mașina, apoi operațiile în ordinea tăierii; clicul aduce
   await expect(lista).toHaveCount(4);
   expect(await lista.evaluateAll((b) => b.map((x) => x.getAttribute('data-nav')))).toEqual(['foaia', 'masina', 'e2/e2', 'e1/e1']);
   // Fiecare fișă își spune locul în ordinea tăierii (din 28.8↑f-3, fișa e o componentă a ei, cu totalul din context).
-  await expect(fisa(page, 'e2/e2').locator('.dx-loc')).toHaveText('locul 1 din 2 în ordinea tăierii');
-  await expect(fisa(page, 'e1/e1').locator('.dx-loc')).toHaveText('locul 2 din 2 în ordinea tăierii');
+  await expect(fisa(page, 'e2/e2').locator('[data-locul]')).toHaveText('locul 1 din 2 în ordinea tăierii');
+  await expect(fisa(page, 'e1/e1').locator('[data-locul]')).toHaveText('locul 2 din 2 în ordinea tăierii');
   await page.locator('[data-nav="e1/e1"]').click();
   await expect(page.locator('[data-nav="e1/e1"]')).toHaveAttribute('aria-current', 'true');
   await expect.poll(async () => {
@@ -148,7 +148,7 @@ test('Rezultatul pe grupuri: întâi ce e de văzut, apoi fișierele, timpul și
   await expect(rez.locator('h3')).toHaveCount(1);
   await expect(rez.locator('[data-rezultat] > h4, [data-rezultat] > section > h4')).toHaveCount(3);
   const timp = /: (.+)$/.exec(await rez.locator('[data-rezumat="timp"]').innerText())?.[1] ?? '?';
-  const meta = page.locator('[data-nav="rezultatul"] .dx-meta');
+  const meta = page.locator('[data-nav="rezultatul"] [data-parte="meta"]');
   await expect(meta).toHaveText(timp);
   // Cu o intrare care nu încape (R30 pe gaura de R15): avertismentul vine primul, iar lista îl numără.
   await fisa(page, 'e2/e2').locator('[data-camp="intrari"]').check();

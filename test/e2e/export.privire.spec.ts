@@ -19,7 +19,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
 }
 
 /**
@@ -120,8 +120,8 @@ function listaStransa(page: Page): Promise<string[]> {
     if (getComputedStyle(l).flexDirection === 'row') return [];
     const rau: string[] = [];
     let jos = -Infinity;
-    for (const x of l.querySelectorAll<HTMLElement>(':scope > *, :scope > .dx-nav-op > *')) {
-      if (x.classList.contains('dx-nav-op')) continue;
+    for (const x of l.querySelectorAll<HTMLElement>(':scope > *, :scope > [data-nav-op] > *')) {
+      if (x.hasAttribute('data-nav-op')) continue;
       const r = x.getBoundingClientRect(), nume = `${x.className} ${x.dataset['nav'] ?? x.dataset['navOp'] ?? ''}`.trim();
       if (r.height === 0) continue;
       if (x.scrollHeight > x.clientHeight + 1) rau.push(`strâns ${nume}: ${String(x.scrollHeight)} > ${String(x.clientHeight)}`);
@@ -205,7 +205,7 @@ function tinteMici(page: Page, minim: number): Promise<string[]> {
   return page.evaluate((m) => {
     const cutie = document.querySelector('.dialog-cutie');
     if (!cutie) return ['fără fereastră'];
-    const sel = 'button, select, input[type="text"], label:has(> input[type="checkbox"]), label.alegere, .dx-card, .dx-regim > summary, .dx-inceput summary';
+    const sel = 'button, select, input[type="text"], label:has(> input[type="checkbox"]), label.alegere, [data-card], [data-regim] > summary, [data-inceput] summary';
     const rau: string[] = [];
     for (const e of cutie.querySelectorAll<HTMLElement>(sel)) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();

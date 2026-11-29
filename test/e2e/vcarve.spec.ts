@@ -15,7 +15,7 @@ test('V-carve-ul din fereastra exportului: freza plată refuzată, freza în V p
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="vcarve"]').check();
   // Ce e al profilului nu apare pe fișă (ADR 0290), cu nota de ce, sub Tăietura.
   for (const camp of ['urechi', 'rampa', 'intrari', 'colturi']) await expect(rand.locator(`[data-camp="${camp}"]`)).toHaveCount(0);
@@ -71,7 +71,7 @@ test('V-carve-ul din fereastra exportului: freza plată refuzată, freza în V p
   await expect(panou).toContainText('V-carve');
   await expect(panou).toContainText('T1, V 90°, Ø6.00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const din = page.locator('[data-fisa="op"]').first();
+  const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(din.locator('input[data-camp="latura"]:checked')).toHaveValue('vcarve');
   await expect(din.locator('[data-camp="forma-scula"]')).toHaveValue('v');
   await expect(din.locator('[data-camp="unghi-v"]')).toHaveValue('90');
@@ -115,7 +115,7 @@ test('fundul plat cu freza dreaptă: bifa, conflictul, programul cu două freze 
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="vcarve"]').check();
   await rand.locator('[data-camp="forma-scula"]').selectOption('v');
   await rand.locator('[data-camp="unghi-v"]').fill('90');
