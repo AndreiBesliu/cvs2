@@ -84,6 +84,17 @@ o('W01', LU, "inversate: c.inversate.map((q) => ({ p: aplica(m, { x: q.x, y: q.y
   'inversările rămân în coordonatele piesei: cu instanța mutată, întorc altă încrucișare')
 o('W02', LU, "          ...(o.incrucisari !== undefined ? { incrucisari: incrucisariInLume(o.incrucisari, matriceInstanta(i)) } : {}),\n", '', 'm',
   'câmpul nu ajunge la tăietură')
+# ── Documentul (v35) ─────────────────────────────────────────────────────────────────────────────────────────────
+o('D01', 'src/model/schemaDocument.ts', "    joc: v.pipe(finit, v.minValue(0), v.maxValue(JOC_INCRUCISARI_MAXIM)),", "    joc: v.number(),", 'd',
+  'ușa primește un joc negativ, peste 50 sau NaN')
+o('D02', 'src/model/schemaDocument.ts', "    lungimeRampa: pozitiv(PLAFON.latura),\n    forma: v.optional(v.picklist(['liniar', 'lin'])),\n    inversate:",
+  "    lungimeRampa: v.optional(v.number()),\n    forma: v.optional(v.picklist(['liniar', 'lin'])),\n    inversate:", 'd',
+  'ușa primește încrucișările fără rampa înapoi, sau cu una de 0, negativă, NaN')
+o('D03', 'src/model/schemaDocument.ts', "    inversate: v.optional(v.pipe(v.array(v.looseObject({ x: finit, y: finit })), v.maxLength(INVERSARI_MAXIME))),",
+  "    inversate: v.optional(v.array(v.unknown())),", 'd', 'ușa primește inversări care nu sunt puncte, sau peste 10 000')
+o('D04', 'src/model/migrari.ts', "      if (ob(o) && Object.hasOwn(o, 'incrucisari')) {", "      if (false) {", 'd',
+  'un v34 cu `incrucisari` migrat pe tăcute la v35')
+o('D05', 'src/model/migrari.ts', "  34: v34v35,\n", '', 'd', 'fără migrarea v34 → v35: documentele de ieri nu se mai deschid')
 # ── Fereastra (partea pură) ──────────────────────────────────────────────────────────────────────────────────────────
 o('F01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie';\n}", "  return p.tip === 'profil';\n}", 'm', 'încrucișările oferite și pe o parte')
 o('F02', ER, "  if (joc === null || !Number.isFinite(joc) || joc < 0 || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
@@ -109,5 +120,6 @@ o('E03', DE, "    const incrucisari = inc !== undefined ? { incrucisari: inc } :
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/incrucisari.lucrare.oracol.test.ts', 'test/unit/export.incrucisari.test.ts', 'test/unit/export.grupuri.test.ts'],
+    'd': ['test/unit/document.v35.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']
