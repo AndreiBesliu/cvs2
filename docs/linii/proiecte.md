@@ -61,9 +61,9 @@ principală, pe ramura ei, între uniri.
   Probele: unitară 1, în browser 3; otrăvurile 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei). Pornirea +0,1 kB, totalul +0,4 kB. **Urmează, la rând:** 15.C↑a-4
   („Duplică”, „Șterge…” cu coșul de 30 de zile), 15.C↑a-5 (miniatura și foaia pe scurt), apoi b (fișierul `.cvs2`) și c
   (versiunile).
-- 29.11: **15.C↑a-4 gata** (`cc751baa`, `ef58d68b`, `9d3c19a1`, pe `wip/15.C-proiecte-a4`, din vârful lotului a-1…a-3):
+- 29.11: **15.C↑a-4 gata** (`cc751baa`, `ef58d68b`, `a0548173`, pe `wip/15.C-proiecte-a4`, din vârful lotului a-1…a-3):
   „Duplică”, „Șterge” cu „Proiecte șterse” („Readu-l”, „Șterge de tot…”), coșul golit la pornire după 30 de zile.
-  Probele: unitare 5, în browser 9; otrăvurile 13 / 13 pe hârtie, cele 37 din browser în lucru. Pornirea +0, totalul +1,0 kB. Două găuri găsite la
+  Probele: unitare 5, în browser 9; otrăvurile 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect). Pornirea +0, totalul +1,1 kB. Două găuri găsite la
   alegerea otrăvurilor, reparate cu probele întâi (proiectul șters ca „ultimul deschis”; proiectul șters deschis din
   adresă). **La owner, cu recomandarea aplicată:** „Șterge” nu întreabă (se poate readuce); la „Șterge de tot…”,
   întrebarea poartă numele proiectului, fără ca omul să-l scrie. **Urmează:** 15.C↑a-5 (miniatura și foaia pe scurt),

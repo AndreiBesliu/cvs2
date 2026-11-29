@@ -17707,7 +17707,7 @@ următoare din ADR 0370, acceptat).
 **Prompt:** „ok, continua” (felia următoare a liniei Proiectelor, cât CI-ul lotului a-1…a-3 lucrează).
 
 **Started:** 15:15.
-**Completed:** — (otrăvurile din browser, în lucru).
+**Completed:** 16:32.
 
 - **Probele întâi:** unitare 5 (coșul pe hârtie), în browser 5 („Duplică”, „Șterge” și „Readu-l”, „Șterge de tot…”,
   proiectul deschis, cele 30 de zile). Toate cădeau înaintea codului.
@@ -17718,6 +17718,7 @@ următoare din ADR 0370, acceptat).
   adresa lui rămânea șters. Trei probe noi, văzute căzând, apoi reparația (`sterge` cu fila; `puneTitlulProiectului`
   prin `readu`). Întărite: copia ia ultima versiune (proba desenează de două ori), focusul după „Șterge”, „Proiecte
   șterse” pe telefon, numele unui proiect nou față de cele șterse.
-- **Otrăvurile:** `test/otravuri/15.Ca4.py`, 13 / 13 pe hârtie; cele 37 din browser, în lucru.
+- **Otrăvurile:** `test/otravuri/15.Ca4.py`, 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect).
+- **Mărimea:** pornirea neschimbată (112,7 kB), totalul 972,7 → 973,8 / 1 200 kB.
 - **Lucrată pe `wip/15.C-proiecte-a4`**, ca împingerile ei să nu oprească porțile lotului a-1…a-3 (`5b6b21b9`).
 
