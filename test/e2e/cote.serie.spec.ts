@@ -71,7 +71,7 @@ test('Lanț: prima cotă din două puncte, apoi fiecare clic pune una din capăt
   await expect(cote(page)).toHaveCount(2);
 });
 
-test('Linie de bază: toate din primul punct, linia a doua cu 7 mm mai departe (două înălțimi de cifră de 3,5 mm)', async ({ page }) => {
+test('Linie de bază: toate din primul punct, linia a doua cu două înălțimi de cifră mai departe (24 px pe ecran, la cifrele de 12 px)', async ({ page }) => {
   await cuDreptunghi(page);
   await alegeCote(page);
   await page.getByTestId('cote-fel-baza').click();
@@ -82,7 +82,9 @@ test('Linie de bază: toate din primul punct, linia a doua cu 7 mm mai departe (
   await clic(page, { x: 120, y: 80 });
   await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', '100');
-  expect(Math.abs((await yLinie(page, 1)) - (await yLinie(page, 0)) - 7)).toBeLessThan(0.01);
+  // Pasul urmează cifrele de pe ecran (felia 10.4↑h): 2 · 12 px, în mm la scara vederii.
+  const pas = (2 * 12) / (await vedere(page)).scara;
+  expect(Math.abs((await yLinie(page, 1)) - (await yLinie(page, 0)) - pas)).toBeLessThan(0.01);
 });
 
 test('lanțul pornește și dintr-o cotă aleasă: o orizontală pusă cu Automată, aleasă, apoi Lanț', async ({ page }) => {
@@ -131,8 +133,10 @@ test('Cotează selecția (clic dreapta): lățimea 100 și înălțimea 60 ale d
   await expect(cote(page).nth(1)).toHaveAttribute('data-fel', 'verticala');
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', '60');
   await expect(cote(page).nth(0)).toHaveAttribute('data-stare', 'legata');
-  // Lățimea stă sub dreptunghi, la distanța liniei de cotă din Setări (10 mm): y = 20 − 10.
-  expect(Math.abs((await yLinie(page, 0)) - 10)).toBeLessThan(0.01);
+  // Lățimea stă sub dreptunghi, la distanța liniei de cotă din Setări (10 mm la cifrele de 3,5 mm), pe măsura cifrelor de
+  // pe ecran (felia 10.4↑h): 10 / 3,5 din înălțimea de 12 px.
+  const d = ((12 / (await vedere(page)).scara) * 10) / 3.5;
+  expect(Math.abs((await yLinie(page, 0)) - (20 - d))).toBeLessThan(0.01);
   await page.keyboard.press('Control+z');
   await expect(cote(page)).toHaveCount(0);
 });
