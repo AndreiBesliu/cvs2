@@ -96,6 +96,11 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
     readonly contururi: readonly ConturForma[];
     readonly parametri: ParametriForma;
+    /**
+     * Relieful din text (ADR 0325 §3, 4a): raza rotunjitului e jumătate din grosimea cea mai mare a regiunii (D); răspunsul
+     * o spune (`raza`), ca rețeta s-o țină ca număr.
+     */
+    readonly razaDinGrosime?: boolean;
   }
   | {
     /**
@@ -145,6 +150,8 @@ export type ReliefDinImagine = {
   readonly umbrit: Umbrit;
   /** Un PNG pe 16 biți (ADR 0322): ce spune fișierul, ca fereastra să ofere Z-ul din el. */
   readonly fisier?: FisierRelief;
+  /** Stratul din formă cu raza din grosime (ADR 0325 §3): raza rotunjitului folosită, D. */
+  readonly raza?: number;
 };
 
 /** Desenul unui relief: Z-ul compusului și imaginea umbrită (redusă cu `k`). */
@@ -323,9 +330,11 @@ async function dinSimulare(c: Extract<CerereRelief, { tip: 'din-simulare' }>): P
 async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise<ReliefDinImagine | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
   if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
-  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri);
+  const dinGrosime = c.razaDinGrosime === true && c.parametri.profil.fel === 'rotunjit';
+  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri, dinGrosime);
   if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
-  return dinValori(r.valori, g);
+  const st = await dinValori(r.valori, g);
+  return st.ok && dinGrosime ? { ...st, raza: r.dMax } : st;
 }
 
 /**

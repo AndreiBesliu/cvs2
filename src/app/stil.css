@@ -3739,6 +3739,17 @@ main h1 {
   text-align: right;
 }
 
+/* Relieful din text (felia 19.1↑e): bifa „raza din grosime”, cu textul lângă căsuță. */
+.prop-reteta label.prop-bifa,
+.prop-relief-forma label.prop-bifa {
+  justify-content: flex-start;
+}
+
+.prop-reteta label.prop-bifa input,
+.prop-relief-forma label.prop-bifa input {
+  width: auto;
+}
+
 .prop-inca label {
   display: flex;
   align-items: center;

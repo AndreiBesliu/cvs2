@@ -20,6 +20,7 @@ import {
 import { instantaLa } from '../model/alegere.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { blocText } from '../model/blocText.ts';
+import { reliefPentruText } from '../model/stratForma.ts';
 import { blocuriPiesei } from '../model/placute.ts';
 import { useInFereastra } from './inFereastra.ts';
 import { PanouText } from './PanouText.tsx';
@@ -1649,7 +1650,14 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             </svg>
           ) : null}
           <PanouText ancora={ancoraText} curba={curbaText} editat={textAles} doarCitire={p.doarCitire} ruleaza={(c) => ruleaza('document.text', { textNou: () => c })}
-            onInchide={() => { setUnealta('selectie'); }} stil={{ left: zona.x + GROSIME_RIGLA + 12, top: zona.y + GROSIME_RIGLA + 12, maxHeight: Math.max(160, zona.h - GROSIME_RIGLA - 24) }} />
+            onInchide={() => { setUnealta('selectie'); }} stil={{ left: zona.x + GROSIME_RIGLA + 12, top: zona.y + GROSIME_RIGLA + 12, maxHeight: Math.max(160, zona.h - GROSIME_RIGLA - 24) }}
+            relief={textAles ? reliefPentruText(doc, doc.foi[indexFoaie], textAles.instanta) : null}
+            onRelief={(rel) => {
+              // Relieful din text (ADR 0325 §3): textul și relieful aleși, apoi selecția, cu „Relief din text” în Proprietăți.
+              if (!textAles) return;
+              const r = ruleaza('selectie.din-lista', { alese: () => [textAles.instanta, rel] });
+              if (r.ok) setUnealta('selectie');
+            }} />
         </>
       ) : null}
       {(() => {

@@ -1043,6 +1043,7 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 ## Relief from an image
 %% capitol: relief
+%% acopera: editare.text.relief
 
 From an image (a photo, a logo, a grey height map) you can make a **relief**: a 3D shape of the part, with one cell for each
 pixel, whose height comes from the pixel's grey. On the board, the relief shows shaded (light from the top left), under the
@@ -1111,6 +1112,14 @@ changes a chosen layer (the top one by default) in the vectors' region: **Inside
 (Zero Rest)**. The cells there become **empty** (they no longer touch the relief: what is under the layer shows) or **0** (it
 touches the relief by the layer's mode: with “add” nothing changes, with “replace” it lowers the relief to the zero plane). It is
 one undo step. A layer with a recipe loses it (the panel says so first): it becomes baked and can no longer be reopened from ✎.
+
+**Relief from text:** a text placed with the Text tool becomes a relief with its letters. In the text panel, on a selected text,
+**Relief from text** selects the text and the sheet's relief (when the sheet has a single relief; with several, select them with
+Shift + click) and takes you to the Properties panel, where the section is called **Relief from text**. The profile starts on
+**Rounded**, with **Radius: half the greatest thickness of the letter**: the thickest stroke is rounded up to its middle, the
+thinner ones rise less. Unticked, you write the radius; the other profiles work as for a layer from shape. The letters are the
+ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
+text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

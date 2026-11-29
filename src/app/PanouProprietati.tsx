@@ -843,7 +843,8 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'mai-multe-reliefuri' && <p className="prop-nota-piesa" data-testid="relief-forma-mai-multe">{t('prop.relief.forma.mai-multe')}</p>}
       {onStratForma && tinta.fel === 'relief' && tinta.inchise + tinta.deschise > 0 && (
         <StratFormaRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
-          alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise} dezactivat={doarCitire}
+          alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise}
+          texte={tinta.texte} linie={tinta.linie} numeText={tinta.numeText} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {/* Zero și Zero Rest (ADR 0325 §2, felia 19.1↑d): pe un strat al reliefului ales, cu aceeași regiune. */}

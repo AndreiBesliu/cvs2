@@ -66,8 +66,11 @@ export function tanGrade(alfa: number): number {
   return c / s;
 }
 
-/** De ce nu se poate face stratul cu acești parametri, sau null. */
-export function motivForma(o: ParametriForma): string | null {
+/**
+ * De ce nu se poate face stratul cu acești parametri, sau null. Cu `razaDinGrosime` (relieful din text, ADR 0325 §3), raza
+ * rotunjitului nu se citește: o dă regiunea (D), deci nu se judecă.
+ */
+export function motivForma(o: ParametriForma, razaDinGrosime = false): string | null {
   const finit = (v: number): boolean => Number.isFinite(v);
   if (!finit(o.start)) return 'înălțimea de start trebuie să fie un număr';
   if (!(finit(o.scara) && o.scara > 0)) return 'scara trebuie să fie un număr pozitiv';
@@ -79,7 +82,7 @@ export function motivForma(o: ParametriForma): string | null {
     case 'unghi':
       return finit(p.unghi) && p.unghi > 0 && p.unghi < 90 ? null : 'unghiul trebuie să fie între 0° și 90° (fără capete)';
     case 'rotunjit':
-      if (!(finit(p.raza) && p.raza > 0)) return 'raza racordării trebuie să fie un număr pozitiv';
+      if (!razaDinGrosime && !(finit(p.raza) && p.raza > 0)) return 'raza racordării trebuie să fie un număr pozitiv';
       return finit(p.inaltime) ? null : 'înălțimea profilului trebuie să fie un număr';
   }
 }
@@ -293,19 +296,25 @@ function profil(p: Profil, d: number, D: number, tan: number): number {
   }
 }
 
-/** Stratul din formă: înălțimile pe grilă (golul în afara regiunii), câte celule are regiunea și D. */
-export function stratDinForma(g: GrilaForma, contururi: readonly Contur[], o: ParametriForma): StratForma {
-  const motiv = motivForma(o);
+/**
+ * Stratul din formă: înălțimile pe grilă (golul în afara regiunii), câte celule are regiunea și D. Cu `razaDinGrosime`
+ * (relieful din text, ADR 0325 §3, răspunsul 4a), raza rotunjitului e D, jumătate din grosimea cea mai mare a regiunii: e
+ * chiar raza scrisă D, bit cu bit (cine o ține, de exemplu rețeta, o ia din `dMax`); pe celelalte profiluri nu schimbă nimic.
+ */
+export function stratDinForma(g: GrilaForma, contururi: readonly Contur[], o: ParametriForma, razaDinGrosime = false): StratForma {
+  const motiv = motivForma(o, razaDinGrosime);
   if (motiv) return { ok: false, motiv };
   const d = distanteForma(g, contururi), n = g.nx * g.ny;
   let D = 0, celule = 0;
   for (let k = 0; k < n; k++) { const v = d[k]!; if (v === v) { celule++; if (v > D) D = v; } }
   if (celule === 0) return { ok: false, motiv: 'regiunea nu cuprinde centrul niciunei celule a reliefului (doar contururile închise fac regiunea)' };
-  const valori = new Float32Array(n).fill(NaN), tan = o.profil.fel === 'unghi' ? tanGrade(o.profil.unghi) : 0, lim = o.limita ?? Infinity;
+  const p: Profil = razaDinGrosime && o.profil.fel === 'rotunjit' ? { ...o.profil, raza: D } : o.profil;
+  if (p.fel === 'rotunjit' && !(p.raza > 0)) return { ok: false, motiv: 'regiunea e prea subțire pentru grila reliefului: n-are grosime' };
+  const valori = new Float32Array(n).fill(NaN), tan = p.fel === 'unghi' ? tanGrade(p.unghi) : 0, lim = o.limita ?? Infinity;
   for (let k = 0; k < n; k++) {
     const v = d[k]!;
     if (v !== v) continue;
-    const z = o.start + o.scara * profil(o.profil, v, D, tan);
+    const z = o.start + o.scara * profil(p, v, D, tan);
     valori[k] = z < lim ? z : lim;
   }
   return { ok: true, valori, celule, dMax: D };

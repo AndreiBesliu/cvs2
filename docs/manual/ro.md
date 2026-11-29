@@ -1012,6 +1012,7 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 
 ## Relieful din imagine
 %% capitol: relief
+%% acopera: editare.text.relief
 
 Dintr-o imagine (o poză, un logo, o hartă a înălțimilor în gri) se poate face un **relief**: o formă 3D a piesei, cu câte o
 celulă pentru fiecare pixel, a cărei înălțime vine din griul pixelului. Pe planșă, relieful se vede umbrit (lumina din
@@ -1078,6 +1079,14 @@ strat ales (implicit cel de sus) în regiunea vectorilor: **Înăuntrul regiunii
 Celulele de acolo devin **goale** (nu mai ating relieful: se vede ce e sub strat) sau **0** (atinge relieful după modul
 stratului: la „adună” nu schimbă nimic, la „înlocuiește” coboară relieful la planul zero). E un pas de anulare. Un strat cu
 rețetă își pierde rețeta (panoul o spune înainte): devine copt și nu se mai redeschide din ✎.
+
+**Relief din text:** un text pus cu unealta Text se face relief cu literele lui. În panoul textului, pe un text ales, **Relief din
+text** alege textul și relieful foii (când foaia are un singur relief; cu mai multe, alege-le cu Shift + clic) și te duce în
+panoul Proprietăți, unde secțiunea se numește **Relief din text**. Profilul pornește pe **Rotunjit**, cu **Raza: jumătate din
+grosimea cea mai mare a literei**: cea mai groasă trăsătură se rotunjește până la mijlocul ei, cele mai subțiri urcă mai puțin.
+Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din formă. Literele sunt cele care se taie (cu aldinul,
+cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
+linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

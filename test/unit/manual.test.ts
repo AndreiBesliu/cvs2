@@ -79,6 +79,8 @@ const USI: readonly Usa[] = [
   { id: 'editare.text.crenare', eticheta: eticheta('editare.text.crenare') },
   // Spațierea literelor alese (ADR 0138 §5), rândul de sub textul panoului.
   { id: 'editare.text.spatieri', eticheta: eticheta('editare.text.spatieri') },
+  // Relieful din text (ADR 0325 §3, felia 19.1↑e): butonul din panoul textului.
+  { id: 'editare.text.relief', eticheta: eticheta('editare.text.relief') },
   ...(['uneste', 'scade', 'intersecteaza'] as const).map((b) => ({ id: `boolean.${b}`, eticheta: eticheta(`editare.boolean.${b}`) })),
   // Legarea căilor (ADR 0182, felia 10.3↑o): săgeata opțiunilor, de lângă butonul „Leagă căile” (acțiunea e în registru).
   { id: 'editare.legare.optiuni', eticheta: eticheta('editare.legare.optiuni') },
@@ -156,8 +158,8 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // (ADR 0132 §11, felia 14.C↑d), încă una: `editare.admin`. Cotele (ADR 0330, felia 10.4↑a-2), încă două: unealta Cote și
   // acțiunea `foaie.cote`. Fereastra Setări (ADR 0330 §6, felia 10.4↑a-3), încă una: `vedere.setari`. „Arată cotele” (ADR
   // 0330 §5, felia 10.4↑a-4), încă una: `vedere.cote`. „Fă desen din cotă” (ADR 0330 §8, felia 10.4↑d-2), încă una:
-  // `foaie.desen-din-cota`.
-  assert.equal(USI.length, 120);
+  // `foaie.desen-din-cota`. Relieful din text (ADR 0325 §3, felia 19.1↑e), încă una: `editare.text.relief`.
+  assert.equal(USI.length, 121);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

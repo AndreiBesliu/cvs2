@@ -28,8 +28,11 @@ export function campuriDin(p: ParametriForma, virgula: boolean, implicite: Campu
   };
 }
 
-/** Parametrii din câmpuri, sau câmpul greșit (cheia textului care o spune, cu eticheta câmpului). */
-export function parametriDin(c: CampuriProfil): ParametriForma | { readonly camp: string; readonly motiv: CheieSimpla } {
+/**
+ * Parametrii din câmpuri, sau câmpul greșit (cheia textului care o spune, cu eticheta câmpului). Cu `razaDinGrosime` (relieful
+ * din text, ADR 0325 §3), câmpul razei nu se citește: raza o dă workerul (D), iar aici stă un 1 care nu se folosește.
+ */
+export function parametriDin(c: CampuriProfil, razaDinGrosime = false): ParametriForma | { readonly camp: string; readonly motiv: CheieSimpla } {
   const numar = (s: string, eticheta: string, semn: boolean): number | { readonly camp: string; readonly motiv: CheieSimpla } => {
     const x = citesteNumar(s, semn);
     return x === null ? { camp: eticheta, motiv: 'prop.relief.forma.camp' } : x;
@@ -58,7 +61,7 @@ export function parametriDin(c: CampuriProfil): ParametriForma | { readonly camp
     const h = numar(c.inaltime, t('prop.relief.forma.inaltime'), false);
     if (typeof h !== 'number') return h;
     if (c.profil === 'rotunjit') {
-      const r = pozitiv(c.raza, t('prop.relief.forma.raza'));
+      const r = razaDinGrosime ? 1 : pozitiv(c.raza, t('prop.relief.forma.raza'));
       if (typeof r !== 'number') return r;
       profil = { fel: 'rotunjit', raza: r, inaltime: h };
     } else profil = { fel: c.profil, inaltime: h };
@@ -73,14 +76,16 @@ type Props = {
   readonly prefix: string;
   readonly dezactivat: boolean;
   readonly titlu?: string | undefined;
+  /** Relieful din text (ADR 0325 §3): bifa „raza din grosime” la rotunjit; bifată, câmpul razei nu se scrie. */
+  readonly grosime?: { readonly bifat: boolean; readonly schimba: (b: boolean) => void } | undefined;
 };
 
 /** Profilul și câmpurile lui: înălțimea sau unghiul, raza (doar la rotunjit), startul, limita, scara. */
-export function CampuriProfilForm({ c, schimba, prefix, dezactivat, titlu }: Props): ReactNode {
-  const camp = (nume: 'inaltime' | 'unghi' | 'raza' | 'start' | 'limita' | 'scara'): ReactNode => (
+export function CampuriProfilForm({ c, schimba, prefix, dezactivat, titlu, grosime }: Props): ReactNode {
+  const camp = (nume: 'inaltime' | 'unghi' | 'raza' | 'start' | 'limita' | 'scara', oprit = false): ReactNode => (
     <label key={nume}>
       {t(`prop.relief.forma.${nume}`)}
-      <input type="text" inputMode="decimal" autoComplete="off" data-camp={`${prefix}-${nume}`} value={c[nume]} disabled={dezactivat}
+      <input type="text" inputMode="decimal" autoComplete="off" data-camp={`${prefix}-${nume}`} value={c[nume]} disabled={dezactivat || oprit}
         {...(titlu ? { title: titlu } : {})} onChange={(e) => { schimba({ [nume]: e.target.value }); }} />
     </label>
   );
@@ -94,7 +99,14 @@ export function CampuriProfilForm({ c, schimba, prefix, dezactivat, titlu }: Pro
         </select>
       </label>
       {c.profil === 'unghi' ? camp('unghi') : camp('inaltime')}
-      {c.profil === 'rotunjit' && camp('raza')}
+      {c.profil === 'rotunjit' && grosime && (
+        <label className="prop-bifa">
+          <input type="checkbox" data-camp={`${prefix}-raza-grosime`} checked={grosime.bifat} disabled={dezactivat}
+            {...(titlu ? { title: titlu } : {})} onChange={(e) => { grosime.schimba(e.target.checked); }} />
+          {t('prop.relief.text.raza-grosime')}
+        </label>
+      )}
+      {c.profil === 'rotunjit' && camp('raza', grosime?.bifat === true)}
       {camp('start')}
       {camp('limita')}
       {camp('scara')}

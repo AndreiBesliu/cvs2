@@ -329,3 +329,49 @@ anulare, prin `document.forma`.
   are harta pe care o dă și Node; anularea întoarce cupola, cu rețeta.
   - Proba a găsit stratul implicit ținut de la montare: după ce cupola s-a pus deasupra, secțiunea rămânea pe stratul vechi.
     Reparat: cât omul n-a ales, e cel de sus.
+
+## Implementarea 19.1↑e (relieful din text)
+
+La „pornește 19.1↑e” al owner-ului, cu răspunsul 4a (Rotunjit, cu raza cât jumătate din grosimea cea mai mare a literei).
+
+- **Raza din grosime:** jumătate din grosimea cea mai mare a literei e D, cea mai mare distanță la contur din regiune (aceeași
+  cu a cupolei). Pe grilă, D e maximul pe centrele celulelor din regiune, deci depinde de grila reliefului; e aceeași cu care se
+  face stratul.
+  - Cu ρ = D, rotunjitul pe toată regiunea e chiar cupola: (H / D) · √(D² − (D − d)²) = H · √(1 − (1 − d / D)²).
+  - Trăsătura cea mai groasă se rotunjește până la mijlocul ei, cele mai subțiri urcă mai puțin.
+  - Altă rază, scrisă de om (bifa scoasă), dă altceva decât cupola.
+- **În worker:** cererea `din-forma` primește `razaDinGrosime`.
+  - Nucleul (`stratDinForma`, al patrulea argument) pune ρ = D după distanțe, iar răspunsul spune raza folosită (`raza`).
+  - Rotunjitul cu raza scrisă D dă, bit cu bit, aceeași hartă.
+  - Pe celelalte profiluri, bifa nu schimbă nimic.
+  - Fără nicio celulă cu grosime (D = 0), refuzul `forma`, cu motivul.
+- **Rețeta:** ține raza folosită ca număr, nu bifa. Rețeta e făcută din cererea de dinainte (contururile, celula), cu raza D
+  pusă în locul celei scrise. Refăcută oriunde, dă aceeași hartă; o redeschidere din ✎ arată raza ca număr.
+- **Ținta** (`tintaStratForma`) numără, printre vectori:
+  - piesele-text, după blocul de pe rădăcină, citit fără schema lui, ca panoul să nu aducă valibot;
+  - pe cele cu trăsături deschise, adică un font cu o singură linie (ADR 0140);
+  - textul, când e unul singur, cu rândurile într-unul.
+- **Textul cu o singură linie se refuză întreg, cu motivul spus:** buclele lui închise (un „O”, un „A”) ar face o regiune, dar
+  ar fi un relief fără sens. Un text cu o singură linie făcut numai din bucle nu se poate deosebi fără font: acela trece, ca o
+  formă.
+- **În panou:** cu un text printre vectori, secțiunea „Strat din formă” se numește **Relief din text**.
+  - Câmpurile ei sunt ținute separat: Rotunjit, înălțimea 2 mm, bifa **Raza: jumătate din grosimea cea mai mare a literei**.
+    Bifată, câmpul razei e oprit.
+  - Stratul primește numele textului (cel mult 40 de caractere), iar starea spune raza folosită.
+- **Din unealta Text:** pe un text ales, butonul **Relief din text** alege textul și relieful foii (`reliefPentruText`) și trece
+  în Proprietăți, cu unealta Selecție. Relieful foii e singura instanță cu relief de pe foaie.
+  - Cu mai multe reliefuri, butonul e oprit, iar nota spune să le alegi cu Shift: ghicitul după loc ar alege uneori greșit.
+  - Fără relief sau cu un text cu o singură linie, butonul e oprit, cu motivul.
+
+Probele:
+- `relief.text.test.ts`:
+  - pur: ρ = D bit cu bit ca raza scrisă D și în toleranța Float32 a cupolei. Pe un „T”, piciorul de 1 mm urcă exact la
+    (3 / D) · √(D² − (D − 0,375)²). Celelalte profiluri, neatinse.
+  - „IL” în Roboto, rotit cu 35°, pe relieful oglindit și rotit cu 20°: ρ e D al oracolului (distanța la literele de pe foaie,
+    par-impar). Fiecare celulă e pe hârtie, iar rețeta, refăcută, dă aceeași hartă.
+  - „IL” tăiat: finisarea judecată de oracolul 3D (fără scobituri, podeaua, pasul).
+  - ținta cu textele și relieful pentru text.
+- `relief.text.spec.ts` (e2e):
+  - din unealta Text, „Relief din text” alege textul și relieful, iar secțiunea pornește pe Rotunjit cu raza din grosime;
+  - stratul „IL” are harta pe care o dă Node din rețetă;
+  - textul cu Relief SingleLine e refuzat din panoul textului și din Proprietăți.
