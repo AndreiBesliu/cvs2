@@ -81,8 +81,8 @@ cu uneltele acolo). Extensia, întinsă pe toate coloanele, îi dădea acelei co
 fereastră, extensia n-avea de ce să se rupă, iar bara de acțiuni nu mai stătea la mijloc (la 1280 px era lipită de stânga).
 
 **Ce e acum.**
-- Peste telefon (de la 40 rem), bara de sus, grupurile ei, uneltele cu opțiunile lor și extensia se rup pe rânduri când nu
-  încap. Pe telefon rămâne ca înainte: bara se derulează (ADR 0132 §10).
+- Peste telefon (de la 40 rem), bara de sus, uneltele cu opțiunile lor și extensia se rup pe rânduri când nu încap: grupul
+  care nu mai are loc trece întreg pe rândul următor. Pe telefon rămâne ca înainte: bara se derulează (ADR 0132 §10).
 - Peste 75 rem, fără coloana uneltelor (Insulele), rândul are o singură coloană, cât fereastra, cu bara la mijlocul ei. Trei
   coloane fără minim ar fi luat barei 24 px (golurile dintre ele): la 1280 px, cu un font lat (Linux), bara cu
   Transformarea ar fi trecut pe două rânduri.
@@ -100,5 +100,8 @@ grupurile barei rămâne și la începutul unui rând nou.
 la 1100 × 600, două rânduri și foaia potrivită sub ele; de la 1600 la 700 px nimic nu iese din fereastră; fontul lat;
 densitatea mare; bara de sus pe un rând la 1280 px cu fiecare unealtă (și cu fontul lat), pe mai multe rânduri mai îngust;
 telefonul, neschimbat. Probele vechi ale barei (`ancore.spec.ts`, `cote.spec.ts`, `cutit.spec.ts`) cer acum și un singur
-rând: marginea din dreapta singură ar trece mereu, fiindcă bara se rupe. Otrăvurile: `test/otravuri/3.Az.py`.
+rând: marginea din dreapta singură ar trece mereu, fiindcă bara se rupe. Otrăvurile 10 / 10 (`test/otravuri/3.Az.py`): două au
+scăpat întâi (bara fără rupere, trei coloane cu goluri) și au cerut proba întărită: grupul care nu încape trece întreg pe
+rândul următor, iar bara are toată lățimea ferestrei. Alte două au arătat reguli de prisos (ruperea grupurilor, lățimea
+maximă), scoase din cod.
 

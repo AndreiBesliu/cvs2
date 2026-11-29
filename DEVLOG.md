@@ -17893,5 +17893,9 @@ dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-rand
 - **Butoanele extensiei, 36 px sub 95 rem** (ca ale barei de sus): la 1280 px extensia încape pe un rând, deci owner-ul nu
   plătește un rând pentru un singur buton; ruperea rămâne pentru ferestrele mai înguste și pentru densitatea mare.
 - **Foaia se potrivește din nou** când extensia iese mai înaltă decât locul ei rezervat (o dată, la sosirea modulului).
-- **Otrăvurile:** `3.Az.py`, în lucru.
+- **Suita din browser, întreagă, local:** 1 085 trec; cade doar `masina-wifi-pod.spec.ts:44`, la fel și pe `main` neschimbat în
+  containerul acesta (ține de mediu, nu de felie).
+- **Otrăvurile:** `3.Az.py`, 10 / 10. Două au scăpat întâi și au cerut proba întărită (grupul care nu încape trece pe rândul
+  următor; bara are toată lățimea ferestrei); alte două au arătat reguli de prisos (ruperea grupurilor, lățimea maximă),
+  scoase din cod.
 
