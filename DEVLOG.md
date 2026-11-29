@@ -18239,3 +18239,20 @@ coadă).
 - **Otrăvurile:** 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis).
 - **Mărimea:** pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul +1,0 kB (986,7 / 1 200).
 
+## 2026-11-29 — Sesiunea principală: unirile 98–100 (Proiectele 15.C↑b și 15.C↑c, 3.Cp a atelierului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei atelierului (`3fbb0552`); feliile Proiectelor, ale
+sesiunii principale. **Started:** 29.11, 21:19 (`unire-2911w`), 21:25 (`unire-2911x`), 21:55 (`unire-2911y`).
+**Completed:** 29.11, 23:31.
+
+- **Stiva, peste cotele și modelele:** 15.C↑b (`a22f583c`), 3.Cp (`3fbb0552`, fără nicio ciocnire), 15.C↑c
+  (`25e2b691`; catalogul controalelor, scris din nou). Completele: al lui 15.C↑b singur (46300210162), oprit de limita
+  de 90 de minute, fără nicio probă căzută; al lui 3.Cp (46300584747), roșu la `degrosare.spec.ts` (limita de timp,
+  reparată în 3.Ba); al stivei întregi (46303541899, pe `1053490e`), verde: unit 11 378 / 0, e2e 1 147 / 1 147,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64.
+- **Refăcute peste `main`-ul reparat** (`4ac1eca5`, `bf9cc268`, `aec64ab5`, pe `unire-2911s2`), cu codul stivei probate
+  plus reparațiile incidentului (doar probe și CI); la rândul atelierului din indexul liniilor, rândul liniei; rândurile
+  dublate din jurnalul feliilor, scoase.
+- **Mărimea:** pornirea 113,1 kB (cu ușa și cu Atelierul 119,0 / 125), totalul 997,7 / 1 200, `/admin` 139,6 / 200.
+- **Publicarea:** rapidul lui `e14517a0` a fost oprit de împingere; bucla, pornită din nou pe vârful lui `main`.
+
