@@ -1,7 +1,9 @@
 # ADR 0325: Relieful 2: straturile din forme și din text, operațiile, estomparea, analiza și volumul
 
 **Starea:** propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
-porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2). Linia reliefului, feliile **19.1↑a…**
+porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2); **acceptat în aceeași zi, cu „1a, 2a, 3a,
+4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v34, cerut la 19.1↑c), operațiile coc stratul, Zero golește
+celulele, rotunjitul pentru text, densitatea din materialul foii, ordinea din tabel. Linia reliefului, feliile **19.1↑a…**
 (etapa 19 din `PLAN.md` §5.3, rândul „Relieful 2”). Codul pornește după răspunsurile owner-ului la întrebările de la capăt;
 recomandarea e întâi. Schița, cu profilurile la scară și formularul răspunsurilor:
 <https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh> (răspunsurile cad în baza ei, `raspunsuri/owner`).
