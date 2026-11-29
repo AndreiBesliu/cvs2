@@ -1,0 +1,107 @@
+/**
+ * Lista proiectelor din browser (ADR 0370 §1, §6, felia 15.C↑a-2), partea pură: ce e un proiect în listă, numele lui,
+ * numele liber, id-ul nou, lista refăcută din cheile versiunilor și ordinea din fereastră. Baza listei (IndexedDB
+ * `cncvs2-proiecte-lista`) e în `proiecteBaza.ts`; fereastra, în `Proiectele.tsx`. Nimic de aici nu e în pornire.
+ *
+ * Lista e doar un catalog: versiunile proiectelor stau în `cncvs2-proiecte` (`proiectLocal.ts`), iar dacă lista lipsește
+ * ori e stricată se reface din cheile lor (`refaLista`).
+ */
+import { esteIdProiect } from './proiectFila.ts';
+
+/** Numele unui proiect are cel mult atâtea caractere (numărate ca semne, nu ca unități UTF-16). */
+export const NUME_MAXIM = 80;
+
+export interface ProiectListat {
+  readonly id: string;
+  readonly nume: string;
+  /** Când a fost făcut (ms de la epocă); null pentru un proiect de dinaintea listei. */
+  readonly creat: number | null;
+  /** Când a fost salvat ultima oară, cât se știe; null până la prima salvare văzută de listă. */
+  readonly schimbat: number | null;
+}
+
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const semne = (s: string): string[] => [...s];
+
+/** Numele curat al unui proiect, sau null dacă textul nu e un nume: gol, prea lung ori cu caractere de control. */
+export function numeCurat(text: string): string | null {
+  if (CONTROL.test(text)) return null;
+  const n = text.replace(/\s+/g, ' ').trim();
+  return n === '' || semne(n).length > NUME_MAXIM ? null : n;
+}
+
+/** Două nume care diferă doar prin majuscule sau diacritice s-ar confunda în listă: se compară fără ele. */
+const cheie = (nume: string): string => nume.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+const SUFIX = / \((\d+)\)$/;
+
+/**
+ * Numele dat, dacă nu-l poartă alt proiect; altfel cu „(2)”, „(3)”… la capăt, cel mai mic număr liber. Copia unei copii
+ * nu adună paranteze („Raft (2)” dă „Raft (3)”), iar numele rămâne în `NUME_MAXIM`.
+ */
+export function numeLiber(nume: string, folosite: Iterable<string>): string {
+  const ocupate = new Set([...folosite].map(cheie));
+  if (!ocupate.has(cheie(nume))) return nume;
+  const m = SUFIX.exec(nume);
+  const baza = m ? nume.slice(0, m.index) : nume;
+  for (let n = 2; ; n++) {
+    const sufix = ` (${n})`;
+    const candidat = semne(baza).slice(0, NUME_MAXIM - sufix.length).join('').trimEnd() + sufix;
+    if (!ocupate.has(cheie(candidat))) return candidat;
+  }
+}
+
+/** Numele unui proiect nou: `prefix N` (prefixul în limba de acum), cu cel mai mic N liber. */
+export function numeNou(folosite: Iterable<string>, prefix: string): string {
+  const ocupate = new Set([...folosite].map(cheie));
+  for (let n = 1; ; n++) {
+    const nume = `${prefix} ${n}`;
+    if (!ocupate.has(cheie(nume))) return nume;
+  }
+}
+
+/** Id-ul unui proiect nou: `p` și 12 cifre hexa din 6 octeți la întâmplare; unul deja folosit se sare. */
+export function idProiectNou(existente: Iterable<string>, aleator: () => Uint8Array = () => crypto.getRandomValues(new Uint8Array(6))): string {
+  const ocupate = new Set(existente);
+  for (;;) {
+    let id = 'p';
+    for (const b of aleator().subarray(0, 6)) id += b.toString(16).padStart(2, '0');
+    if (esteIdProiect(id) && !ocupate.has(id)) return id;
+  }
+}
+
+const data = (x: unknown): boolean => x === null || (typeof x === 'number' && Number.isFinite(x));
+
+/** O înregistrare citită din baza listei are forma unui proiect: orice altceva se sare (și se reface din chei). */
+export function esteProiectListat(x: unknown): x is ProiectListat {
+  if (typeof x !== 'object' || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat']);
+}
+
+/**
+ * Lista, completată din cheile versiunilor: un proiect care are versiuni, dar nu e în listă (browserul de dinaintea
+ * listei; o listă pierdută), primește `prefix N`. Înregistrările de acum rămân neatinse, și cele fără nicio versiune (un
+ * proiect făcut, în care încă nu s-a desenat). O cheie care nu e un id de proiect se sare.
+ */
+export function refaLista(lista: readonly ProiectListat[], idDinChei: Iterable<string>, prefix: string): ProiectListat[] {
+  const stiute = new Set(lista.map((x) => x.id));
+  const rez = [...lista];
+  for (const id of [...new Set(idDinChei)].filter((k) => esteIdProiect(k) && !stiute.has(k)).sort()) {
+    rez.push({ id, nume: numeNou(rez.map((x) => x.nume), prefix), creat: null, schimbat: null });
+  }
+  return rez;
+}
+
+/** Când a fost atins ultima oară un proiect, cât se știe: salvarea, altfel facerea lui. */
+export const atins = (p: ProiectListat): number | null => p.schimbat ?? p.creat;
+
+/** Ordinea din fereastră: întâi proiectul atins cel mai de curând (salvat sau abia făcut); cele fără dată la urmă, după nume. */
+export function ordonate(lista: readonly ProiectListat[]): ProiectListat[] {
+  return [...lista].sort((a, b) => {
+    const ta = atins(a), tb = atins(b);
+    if (ta !== tb) return ta === null ? 1 : tb === null ? -1 : tb - ta;
+    const ka = cheie(a.nume), kb = cheie(b.nume);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+}

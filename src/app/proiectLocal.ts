@@ -1,13 +1,16 @@
 import type { Document } from '../model/document.ts';
 import type { RezultatIncarcare } from '../model/usaCurenta.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
+import { PROIECT_IMPLICIT, numeBlocare, numeCanal } from './proiectFila.ts';
 
 /**
- * Proiectul salvat în browser (`PLAN.md` §3.6, ADR 0016): o singură bază IndexedDB, cu nume nou (datele aplicației vechi
- * rămân neatinse), și un singur scriitor între file (Web Locks).
+ * Proiectele salvate în browser (`PLAN.md` §3.6, ADR 0016; mai multe, din ADR 0370): o singură bază IndexedDB, cu nume nou
+ * (datele aplicației vechi rămân neatinse), și un singur scriitor pe proiect între file (Web Locks).
  *
- * - **Versiunile:** fiecare schimbare scrie documentul ca JSON canonic sub cheia `[proiect, rev]`, într-o tranzacție. O
- *   tranzacție întreruptă lasă versiunea dinainte întreagă. Se păstrează ultimele `VERSIUNI_PASTRATE`.
+ * - **Proiectele:** fiecare are id-ul lui (`proiectFila.ts`), versiunile lui, blocarea și canalul lui. Două file pot scrie
+ *   două proiecte; proiectul de dinaintea ADR 0370 e `proiect`, cu cheile, blocarea și canalul de atunci.
+ * - **Versiunile:** fiecare schimbare scrie documentul ca JSON canonic sub cheia `[id, rev]`, într-o tranzacție. O
+ *   tranzacție întreruptă lasă versiunea dinainte întreagă. Se păstrează ultimele `VERSIUNI_PASTRATE` ale proiectului.
  * - **Scrierea compară revizia:** se scrie doar peste versiunea pe care fila a citit-o sau a scris-o ultima. Dacă între timp
  *   a scris altcineva (fără Web Locks, două file pot crede că scriu), nu se acoperă nimic: scrierea e refuzată.
  * - **Deschiderea** trece prin singura ușă (`incarca`). Un proiect care nu se poate deschide (scris de o versiune mai
@@ -19,10 +22,7 @@ import { jsonCanonic } from '../model/jsonCanonic.ts';
 export const BAZA = 'cncvs2-proiecte';
 const VERSIUNE_BAZA = 1;
 const VERSIUNI = 'versiuni';
-const PROIECT = 'proiect';
 export const VERSIUNI_PASTRATE = 20;
-const BLOCARE = 'cncvs2-proiect-scriitor';
-const CANAL = 'cncvs2-proiect';
 /** Peste atât, deschiderea bazei se consideră blocată: aplicația pornește în memorie, nu rămâne albă. */
 const TERMEN_MS = 4000;
 
@@ -93,13 +93,14 @@ function deschideBaza(idb: IDBFactory): Promise<IDBDatabase> {
   });
 }
 
-const INTERVAL = (): IDBKeyRange => IDBKeyRange.bound([PROIECT, 0], [PROIECT, Number.MAX_SAFE_INTEGER]);
+/** Cheile versiunilor unui proiect: `[id, rev]`. Id-urile au lungimea fixă, deci intervalul unuia nu atinge altul. */
+const INTERVAL = (id: string): IDBKeyRange => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
 
 type Versiune = { readonly rev: number; readonly valoare: unknown };
 
-/** Ultima versiune salvată (cea cu revizia cea mai mare), sau null. */
-async function ultimaVersiune(store: IDBObjectStore): Promise<Versiune | null> {
-  const cursor = await cerere(store.openCursor(INTERVAL(), 'prev'));
+/** Ultima versiune salvată a proiectului (cea cu revizia cea mai mare), sau null. */
+async function ultimaVersiune(store: IDBObjectStore, id: string): Promise<Versiune | null> {
+  const cursor = await cerere(store.openCursor(INTERVAL(id), 'prev'));
   if (!cursor) return null;
   const cheie = cursor.key as [string, number];
   return { rev: cheie[1], valoare: cursor.value };
@@ -141,20 +142,37 @@ async function documentDin(
 }
 
 /**
- * Textele tuturor versiunilor păstrate ale proiectului, fără ușă (ADR 0272: curățarea imaginilor le citește amprentele); o
- * bază fără proiect dă lista goală.
+ * Textele versiunilor păstrate ale TUTUROR proiectelor din browser, fără ușă, date pe rând lui `laText` (ADR 0272, ADR 0310:
+ * curățarea imaginilor și a reliefurilor le citește amprentele). **Toate proiectele, nu doar cel al filei** (ADR 0370 §7):
+ * altfel fila unui proiect ar șterge resursele celorlalte. Pe rând, cu un cursor: cu multe proiecte, toate textele deodată
+ * ar ține zeci de MB. `laText` e sincronă (tranzacția se închide dacă se așteaptă altceva între două texte). O bază fără
+ * proiecte nu dă niciun text.
  */
-export async function texteVersiuni(idb: IDBFactory = indexedDB): Promise<unknown[]> {
+export async function citesteVersiunile(laText: (text: unknown) => void, idb: IDBFactory = indexedDB): Promise<void> {
   const db = await deschideBaza(idb);
   try {
-    return await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).getAll(INTERVAL()));
+    await new Promise<void>((ok, eroare) => {
+      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor();
+      r.onsuccess = () => {
+        const c = r.result;
+        if (!c) { ok(); return; }
+        try {
+          laText(c.value);
+        } catch (e) {
+          eroare(e);
+          return;
+        }
+        c.continue();
+      };
+      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };
+    });
   } finally {
     db.close();
   }
 }
 
-async function citeste(db: IDBDatabase): Promise<Versiune | null> {
-  return ultimaVersiune(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI));
+async function citeste(db: IDBDatabase, id: string): Promise<Versiune | null> {
+  return ultimaVersiune(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI), id);
 }
 
 function terminata(tx: IDBTransaction): Promise<void> {
@@ -165,7 +183,7 @@ function terminata(tx: IDBTransaction): Promise<void> {
   });
 }
 
-function depozit(db: IDBDatabase, revCitita: number | null, canal: BroadcastChannel | null): DepozitProiect {
+function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: BroadcastChannel | null): DepozitProiect {
   // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă.
   let coada: Promise<void> = Promise.resolve();
   let asteptata = revCitita;
@@ -177,15 +195,15 @@ function depozit(db: IDBDatabase, revCitita: number | null, canal: BroadcastChan
         const tx = db.transaction(VERSIUNI, 'readwrite');
         const terminare = terminata(tx);
         const versiuni = tx.objectStore(VERSIUNI);
-        const ultima = await ultimaVersiune(versiuni);
+        const ultima = await ultimaVersiune(versiuni, id);
         if ((ultima?.rev ?? null) !== asteptata || (ultima && doc.rev <= ultima.rev)) {
           tx.abort();
           await terminare.catch(() => undefined);
           throw new ConflictDeScriere('altă filă a salvat proiectul între timp');
         }
-        versiuni.put(text, [PROIECT, doc.rev]);
+        versiuni.put(text, [id, doc.rev]);
         // Versiunile mai vechi decât ultimele păstrate pleacă în aceeași tranzacție; cea scrisă acum e cea mai nouă.
-        const chei = await cerere(versiuni.getAllKeys(INTERVAL()));
+        const chei = await cerere(versiuni.getAllKeys(INTERVAL(id)));
         for (const k of chei.slice(0, Math.max(0, chei.length - VERSIUNI_PASTRATE))) versiuni.delete(k);
         await terminare;
         asteptata = doc.rev;
@@ -198,8 +216,8 @@ function depozit(db: IDBDatabase, revCitita: number | null, canal: BroadcastChan
 
 type Blocare = { readonly elibereaza: () => void };
 
-/** Cere blocarea de scriitor; `ifAvailable` nu așteaptă. Blocarea se ține până la `elibereaza` (sau închiderea filei). */
-function cereBlocarea(asteapta: boolean, semnal?: AbortSignal): Promise<Blocare | null> {
+/** Cere blocarea de scriitor a proiectului; `ifAvailable` nu așteaptă. Se ține până la `elibereaza` (sau închiderea filei). */
+function cereBlocarea(id: string, asteapta: boolean, semnal?: AbortSignal): Promise<Blocare | null> {
   const locks = (navigator as Navigator & { locks?: LockManager }).locks;
   // Fără Web Locks (o origine nesigură), fila scrie, iar compararea reviziei la scriere o oprește să acopere pe altcineva.
   if (!locks) return Promise.resolve({ elibereaza: () => undefined });
@@ -207,7 +225,7 @@ function cereBlocarea(asteapta: boolean, semnal?: AbortSignal): Promise<Blocare 
     let elibereaza = (): void => undefined;
     const tinut = new Promise<void>((r) => { elibereaza = r; });
     const optiuni: LockOptions = asteapta ? (semnal ? { signal: semnal } : {}) : { ifAvailable: true };
-    locks.request(BLOCARE, optiuni, (lock) => {
+    locks.request(numeBlocare(id), optiuni, (lock) => {
       if (!lock) {
         ok(null);
         return undefined;
@@ -218,16 +236,16 @@ function cereBlocarea(asteapta: boolean, semnal?: AbortSignal): Promise<Blocare 
   });
 }
 
-function canalNou(): BroadcastChannel | null {
-  return typeof BroadcastChannel === 'function' ? new BroadcastChannel(CANAL) : null;
+function canalNou(id: string): BroadcastChannel | null {
+  return typeof BroadcastChannel === 'function' ? new BroadcastChannel(numeCanal(id)) : null;
 }
 
-async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<ProiectDeschis> {
+async function deschide(idb: IDBFactory, expirat: () => boolean, id: string): Promise<ProiectDeschis> {
   // Ușa pleacă odată cu baza, nu după citire: aduse în paralel, deschiderea nu așteaptă două drumuri unul după altul.
   const usa = usaLaCerere();
   usa.catch(() => undefined);
   const db = await deschideBaza(idb);
-  const citita = await citeste(db);
+  const citita = await citeste(db, id);
   let d: Awaited<ReturnType<typeof documentDin>>;
   try {
     d = await documentDin(citita, () => usa);
@@ -239,7 +257,7 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
     db.close();
     return { mod: 'nu-se-deschide', motiv: d.motiv };
   }
-  const blocare = await cereBlocarea(false);
+  const blocare = await cereBlocarea(id, false);
   if (expirat()) {
     // Răspunsul a venit după termen: aplicația a pornit deja în memorie. Nimic nu rămâne ținut.
     blocare?.elibereaza();
@@ -248,13 +266,13 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
   }
   if (blocare) {
     void navigator.storage?.persist?.().catch(() => false);
-    return { mod: 'scriitor', doc: d.doc, depozit: depozit(db, citita?.rev ?? null, canalNou()) };
+    return { mod: 'scriitor', doc: d.doc, depozit: depozit(db, id, citita?.rev ?? null, canalNou(id)) };
   }
   return {
     mod: 'doar-citire',
     doc: d.doc,
     urmareste: (u) => {
-      const canal = canalNou();
+      const canal = canalNou(id);
       const oprire = new AbortController();
       let blocareTinuta: Blocare | null = null;
       let oprit = false;
@@ -263,7 +281,7 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
       // preluare ținea blocarea de scriitor fără să scrie).
       const reciteste = async (): Promise<{ ok: true; v: Versiune | null; doc: Document | null } | { ok: false; motiv: string }> => {
         try {
-          const v = await citeste(db);
+          const v = await citeste(db, id);
           const r = await documentDin(v, usaLaCerere);
           return r.ok ? { ok: true, v, doc: r.doc } : r;
         } catch (e) {
@@ -288,7 +306,7 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
       // următoare (văzut ca test instabil, o dată din zece).
       urmeaza();
       // Când fila care scrie se închide, blocarea vine aici: fila asta devine scriitorul, de la ultima versiune.
-      cereBlocarea(true, oprire.signal).then(async (b) => {
+      cereBlocarea(id, true, oprire.signal).then(async (b) => {
         if (!b) return;
         if (oprit) { b.elibereaza(); return; }
         blocareTinuta = b;
@@ -304,7 +322,7 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
         }
         // De-acum fila asta scrie: nu mai ascultă versiunile altora.
         if (canal) canal.onmessage = null;
-        u.laScriitor(depozit(db, r.v?.rev ?? null, canal), r.doc);
+        u.laScriitor(depozit(db, id, r.v?.rev ?? null, canal), r.doc);
       }, () => undefined);
       return () => {
         oprit = true;
@@ -316,14 +334,15 @@ async function deschide(idb: IDBFactory, expirat: () => boolean): Promise<Proiec
   };
 }
 
-export async function deschideProiect(): Promise<ProiectDeschis> {
+/** Deschide proiectul cu id-ul dat (cel al filei, `proiectulFileiAcum`); fără id, proiectul de dinaintea ADR 0370. */
+export async function deschideProiect(id: string = PROIECT_IMPLICIT): Promise<ProiectDeschis> {
   const idb = globalThis.indexedDB;
   if (!idb) return { mod: 'fara-memorie', motiv: 'browserul n-are IndexedDB', mediu: true };
   let expirat = false;
   let ceas: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      deschide(idb, () => expirat),
+      deschide(idb, () => expirat, id),
       new Promise<ProiectDeschis>((_, eroare) => {
         ceas = setTimeout(() => { expirat = true; eroare(new Error('deschiderea a depășit timpul')); }, TERMEN_MS);
       }),

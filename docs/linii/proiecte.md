@@ -41,4 +41,56 @@ principală, pe ramura ei, între uniri.
 
 ## Starea
 
-- 29.11: nota și ramura. În lucru: cercetarea și ADR 0370.
+- 29.11: nota și ramura; **ADR 0370 propus**, cu patru întrebări la owner (ce conține fișierul, unde „trăiește”
+  proiectul, ce face „Șterge”, când vin proiectele în cont). Schița: tabla „Proiectele” de pe canvas-ul aranjamentelor
+  (două file: „Proiectele mele”, „Versiunile proiectului deschis”). Codul, după răspunsuri, cu 15.C↑a-1 întâi.
+- 29.11: **ADR 0370 acceptat de owner, cu 1c, 2a, 3a, 4a** (formularul întrebărilor): „Tot, cu bifă” (arhiva întreagă,
+  cu bifa „Fără imagini și reliefuri” la salvare); „În browser, fișier legat mai târziu”; „Coș de 30 de zile”;
+  proiectele în cont, „Imediat după”. În lucru: 15.C↑a-1 (depozitul pe proiecte, fără interfață).
+- 29.11: **15.C↑a-1 gata** (`66ea018a`, PR-ul `AndreiBesliu/cvs2#90`): depozitul pe proiecte, proiectul filei
+  (`src/app/proiectFila.ts`), curățarea care citește toate proiectele (`citesteVersiunile`). Probele: unitare 9, în
+  browser 6; otrăvurile 32 / 32. Pornirea +0,3 kB, totalul +0,3 kB. Al doilea proiect se deschide deocamdată doar din
+  adresă (`#proiect=<id>`). Urmează 15.C↑a-2 (lista și fereastra „Proiectele”), apoi a-3 (titlul filei, duplică, coșul
+  de 30 de zile, refuzul schimbării cu o lucrare pornită pe mașină) și a-4 (miniatura).
+- 29.11: **15.C↑a-2 gata** (`6c93f1c2`, `b4784ef7`): lista (`proiecteLista.ts`, pură; `proiecteBaza.ts`, baza
+  `cncvs2-proiecte-lista`) și fereastra „Proiectele” (`Proiectele.tsx`, la cerere, mesajele `proiecte`), din meniul
+  contului, din paletă și cu Ctrl+O. Probele: unitare 12, în browser 8; otrăvurile 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei). Pornirea +0,2 kB,
+  totalul +4,0 kB.
+- 29.11: **15.C↑a-3 gata** (`6445cdad`, `78ce364a`, pe `wip/15.C-proiecte-a3`, apoi adusă pe ramura PR-ului): numele
+  proiectului în titlul filei, foaia activă pe proiect, proiectul filei neschimbat cu o lucrare pornită pe mașină.
+  Probele: unitară 1, în browser 3; otrăvurile 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei). Pornirea +0,1 kB, totalul +0,4 kB. **Urmează, la rând:** 15.C↑a-4
+  („Duplică”, „Șterge…” cu coșul de 30 de zile), 15.C↑a-5 (miniatura și foaia pe scurt), apoi b (fișierul `.cvs2`) și c
+  (versiunile).
+
+## Capcanele găsite la cercetare
+
+- **Curățarea resurselor citea doar proiectul `proiect`** (`texteVersiuni`, `INTERVAL()` în `proiectLocal.ts`;
+  chemată de `curataLaPornire` din `imaginiFoaie.ts` și `reliefStocare.ts`): cu al doilea proiect, îi ștergea imaginile
+  și dalele. Reparată în a-1 (`citesteVersiunile`, toate proiectele), cu proba care o dovedește. **O bază nouă de
+  resurse ținute după amprentă își face curățarea tot cu `citesteVersiunile`.**
+- **Node n-are IndexedDB și Web Locks:** depozitul se probează în browser (e2e), nu unitar. Unitare sunt doar regulile
+  pure (`proiectFila.ts`, `proiecteLista.ts`).
+- **O probă e2e care citește `cncvs2-proiecte` cu `openCursor(null, 'prev')`** (ca `documentSalvat`) ia ultima cheie din
+  toată baza: cu mai multe proiecte, e a proiectului `proiect` doar fiindcă id-urile celorlalte (`p` și cifre hexa) stau
+  înaintea lui. O probă cu două proiecte își citește cheile pe id.
+- **Foaia activă era o singură cheie pentru toate proiectele** (`cncvs2.foaia`), iar foile au aceleași id-uri în proiecte
+  diferite; din a-3 e pe proiect (`cheieFoaie`). O altă vedere ținută în browser care ține de un proiect (cotele ascunse,
+  pauzele imprimării) face la fel când o cere cineva.
+- **Titlul filei are acum și numele proiectului:** o probă care citește titlul îl cere cu el („Proiect 1 · CNC Vector
+  Studio”; cu o lucrare, „45 % · Proiect 1 · CNC Vector Studio”).
+- **Proiectul filei, încă nesalvat, n-are versiuni:** lista îl primește de la fereastră (`citesteLista(prefix,
+  idProiect)`), altfel un browser proaspăt ar arăta lista goală (primele probe au căzut așa).
+- **Rândul nou din meniul contului** a cerut: `meniuCont.test.ts`, `manual.test.ts` (rândul și numărul ușilor, 121),
+  `cont.spec.ts`, `tichete.emulator.spec.ts`, `manual.spec.ts` (45 de capitole) și catalogul controalelor
+  (`node scripts/catalog-controale.ts --scrie`).
+- **O probă „nimic nu iese din fereastră” care compară doar cutiile nu vede un text care nu se rupe:** textul iese din
+  cutia lui fără s-o lățească. Proba cere și `scrollWidth ≤ clientWidth` pe nume și pe fereastră (otrava E24 din a-2).
+- **Fiecare împingere pe ramură oprește rapidul commit-ului dinainte** (`cancel-in-progress`): hârtiile unei felii și
+  felia următoare se împing împreună, o dată, când se cere rapidul pe commit-ul de unit.
+- **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.
+- **Baza nu-și schimbă versiunea:** `deschideBaza` face din `onblocked` o eroare, deci o filă veche deschisă ar trimite
+  fila nouă „în memorie”. Lista stă în altă bază.
+- **Schița spune „fișierul e documentul canonic”**: de atunci, imaginile (ADR 0272) și relieful (ADR 0310) țin octeții
+  în afara documentului. De aici întrebarea 1.
+- **Un rând nou în meniul contului** e numărat în `cont.spec.ts`, `tutorial.spec.ts` și `tichete.emulator.spec.ts`; o
+  fereastră nouă își ia Escape-ul din `useEscapeFereastra`; un prefix nou de acțiuni cere grupul lui în paletă.

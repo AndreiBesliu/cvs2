@@ -48,7 +48,7 @@ test('butonul Cont deschide meniul: fără cont, logarea, manualul și sugestia;
   await expect(buton).toHaveAttribute('aria-expanded', 'true');
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] strong')).toHaveText('Nu ești logat');
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] span')).toHaveText('Un cont nou: 14 zile de probă, fără card');
-  await expect(meniu.locator('[role="menuitem"] > span')).toHaveText(['Intră sau creează cont…', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Trimite o sugestie…']);
+  await expect(meniu.locator('[role="menuitem"] > span')).toHaveText(['Intră sau creează cont…', 'Proiectele…', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Trimite o sugestie…']);
   await expect(meniu.locator('[data-meniu-cont="manual"] kbd')).toHaveText('F1');
   await expect(meniu.locator('[data-meniu-cont="setari"] kbd')).toHaveText('Ctrl+,');
   const cutie = await meniu.boundingBox();
@@ -57,6 +57,9 @@ test('butonul Cont deschide meniul: fără cont, logarea, manualul și sugestia;
   await expect(meniu.locator('[data-meniu-cont="intra"]')).toBeFocused();
 
   // Săgețile și Home / End trec între rânduri, în cerc; Escape închide meniul și întoarce focusul la buton.
+  await page.keyboard.press('ArrowDown');
+  await expect(meniu.locator('[data-meniu-cont="proiecte"]')).toBeFocused();
+  await expect(meniu.locator('[data-meniu-cont="proiecte"] kbd')).toHaveText('Ctrl+O');
   await page.keyboard.press('ArrowDown');
   await expect(meniu.locator('[data-meniu-cont="freze"]')).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -110,7 +113,7 @@ test('cu un cont ținut: inițialele și numele pe buton; în meniu numele, prob
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] strong')).toHaveText('Ana');
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] span')).toHaveText('Proba: încă 10 zile');
   await expect(meniu.locator('[role="menuitem"] > span')).toHaveText([
-    'Contul meu…', 'Raportările mele', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Raportează o problemă…', 'Trimite o sugestie…',
+    'Contul meu…', 'Raportările mele', 'Proiectele…', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Raportează o problemă…', 'Trimite o sugestie…',
     'Ieși din cont',
   ]);
   await expect(meniu.locator('[role="separator"]')).toHaveCount(1);

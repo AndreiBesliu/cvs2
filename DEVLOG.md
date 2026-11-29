@@ -17614,6 +17614,21 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, ADR 0370 acceptat; 15.C↑a-1 pornită (Model: Claude Fable 5.2)
+
+**Prompt:** răspunsurile owner-ului la formularul celor patru întrebări din ADR 0370: „Tot, cu bifă”; „În browser, fișier
+legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după (Recomandat)”.
+
+**Started:** 14:05.
+**Completed:** 14:35 (15.C↑a-1; unirea în `main`, după porțile din CI).
+
+- **ADR 0370:** acceptat cu 1c, 2a, 3a, 4a: bifa „Fără imagini și reliefuri” la salvarea fișierului, coșul de 30 de
+  zile, legarea de fișier în 15.C↑d, proiectele în cont imediat după (ADR 0371).
+- **15.C↑a-1:** depozitul pe proiecte, fără interfață; probele întâi. Unitare 9 (`proiect.fila.test.ts`), în browser 6
+  (`proiecte.depozit.spec.ts`); pe aplicația dinainte, cinci din șase cad, iar proba curățării vede imaginea, harta și
+  dala altui proiect șterse. Otrăvuri 32 / 32, din prima. Pornirea 112,1 → 112,4 kB, totalul 967,5 → 967,8 / 1 200.
+  PR-ul `AndreiBesliu/cvs2#90`.
+
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 
 **Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
@@ -17640,6 +17655,23 @@ poate”.
   Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
 - **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-2, lista și fereastra (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia continuă cu felia
+următoare din ADR 0370, acceptat).
+
+**Started:** 14:25.
+**Completed:** 15:00 (unirea în `main`, după porțile din CI).
+
+- **Probele întâi:** unitare 12 (`proiecte.lista.test.ts`), în browser 8 (`proiecte.spec.ts`). La prima rulare cădeau
+  șase din opt dintr-un singur motiv: proiectul filei, încă nesalvat, lipsea din listă; reparat la cauză.
+- **Codul:** `proiecteLista.ts` (pur), `proiecteBaza.ts` (baza listei), `Proiectele.tsx` cu `proiecte.css`, mesajele
+  `proiecte` (ca date), acțiunea `vedere.proiecte` cu Ctrl+O, rândul din meniul contului, capitolul din manual.
+- **Probele vechi aduse la zi:** rândurile meniului contului (unitar, e2e, emulatoare), ușile manualului (121),
+  capitolele (45), catalogul controalelor (707 nume).
+- **Otrăvurile:** `test/otravuri/15.Ca2.py`, 50 / 50 (26 pe hârtie și 23 în browser din prima; numele lung care nu se rupe scăpase, fiindcă proba telefonului nu vedea un text ieșit din cutia lui: prinsă după întărirea probei).
+- **Mărimea:** pornirea 112,4 → 112,6 kB, totalul 967,8 → 971,8 / 1 200.
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și doua unire, 16.A↑f-6 (Model: Claude Fable 5.2)
 
 **Prompt:** raportul liniei frezelor („16.A↑f-6 gata de unit”), venit ca mesaj între sesiuni; ordinul în vigoare,
@@ -17653,4 +17685,20 @@ poate”.
 - **Unirea:** `980612cc`, fără ciocniri; arborele are codul lui `68826b0d`. Registrul: rândul de stare, decizia,
   indexul liniilor, nota sesiunii principale.
 - **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
+
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-3 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (după planul spus: cele trei felii ale Proiectelor, într-un singur lot).
+
+**Started:** 15:00.
+**Completed:** 15:15.
+
+- **Probele întâi:** unitară 1 (cheia foii active, pe proiect), în browser 3 (titlul filei; lucrarea pornită, cu mașina
+  simulată; foaia activă a fiecărui proiect). Toate cădeau înaintea codului.
+- **Codul:** `foaiaActiva.ts` (`cheieFoaie`), `titluFila.ts` (sursa `proiect`), `proiecteBaza.ts`
+  (`puneTitlulProiectului`), `Proiectele.tsx` (nota și butoanele oprite), `App.tsx`; manualul, în ambele limbi.
+- **Probele vechi aduse la zi:** cele șase care citeau titlul filei.
+- **Otrăvurile:** `test/otravuri/15.Ca3.py`, 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei).
+- **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
+  după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
 
