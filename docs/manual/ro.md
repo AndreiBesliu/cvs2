@@ -1672,7 +1672,9 @@ la 45°), **Rotunjit (muchia rotundă)** sau **Scobit**, cu **Raza peretelui** (
 adâncime, fundul e plat. **Pasul lateral al teșirii** e distanța dintre inele (implicit 10 % din freză; mai mic, peretele iese mai
 neted). La teșire, freza rămâne cea de dinainte; o freză în V cu același unghi ca peretele îl taie exact, iar adâncimea e cel
 mult cât conul ei. Fundul plat al unui V-carve rămâne, ca freză dreaptă a fundului. Un perete desenat din puncte vine doar
-dintr-un proiect care îl are deja.
+dintr-un proiect care îl are deja. În fereastra exportului, teșirea e un cartonaș al **Tăieturii**: fișa ei are grupul
+**Peretele** (felul, unghiul sau raza, pasul lateral, cu secțiunea desenată) și **Fundul plat**, cu freza dreaptă (fără frezele
+de rest); trecut pe teșire acolo, un rând primește peretele în V la 90° și pasul de 10 % din freză.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece

@@ -18128,6 +18128,20 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
   păstrate; codul, identic cu `bdd9b960`.
 - **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
 
+## 2026-11-29 — 16.B↑d-4: rândul teșirii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3). **Started:** 29.11, 21:31, pe `wip/16.B-etapa16`, după 16.B↑d-3.
+**Completed:** 29.11, 22:05.
+
+- **Rândul:** teșirea are rând în fereastra exportului (orice freză purtată de rând, fundul plat al unei freze drepte), cu
+  cartonașul ei în „Tăietura”.
+- **Fișa:** grupul nou „Peretele” (felul, unghiul sau raza, pasul lateral), cu secțiunea desenată ca lucrarea, și „Fundul plat”.
+- **Exportă:** scrie peretele, pasul lateral și fundul plat, cu cheile la locul lor; fără schimbare, aceeași operație, octet cu
+  octet. Un perete greșit oprește Exportă, cu motivul în grupul lui.
+- **Otrăvurile:** 34 / 34 (R01, P07 și S06 prinse cu probe noi).
+- **Mărimea:** totalul 997,7 → 999,7 kB (+2,0), pornirea 113,1 kB (+0). Documentul rămâne v36 (acum definitiv, dat de sesiunea
+  principală).
+
 ## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑j, previzualizarea vie la scalare, cu cotele (Model: Claude Fable 5.2)
 
 **Prompt:** „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care

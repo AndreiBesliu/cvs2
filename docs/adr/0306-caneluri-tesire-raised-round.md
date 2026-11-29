@@ -161,7 +161,7 @@ Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune
   profilată mai scurtă decât D (conul sau silueta: coada ar freca peretele, ca la V-carve); o regiune în care nici primul inel nu
   încape; peste 2 000 de bucle pe o trecere.
 
-**Documentul (v36, provizoriu: numărul îl dă sesiunea principală la raport).** O operație `tip: 'tesire'`, cu `tesire:
+**Documentul (v36, dat de sesiunea principală pe 29.11, la 22:05: după v35, felia gata prima ia numărul mai mic).** O operație `tip: 'tesire'`, cu `tesire:
 { sectiune }` și `pasLateral` cerute; `latura: 'interior'`, fără urechi, rampă, intrări, degajări sau despărțire; `fundPlat`
 (o singură freză dreaptă, fără frezele de rest) e voie, ca la V-carve. Ușa judecă forma secțiunii (unghiul în (0°, 180°), raza
 pozitivă, 2–200 de puncte de la (0, 0), cu d și z care nu scad); potrivirea cu desenul (contururile închise, conul, profilul)
@@ -457,7 +457,7 @@ Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c-2” al owner-ului: 
 ## Implementarea (16.B↑d-3)
 
 Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-2: rolul „teșire” în secțiunea Tăierea și peretele în panou. Nu schimbă
-lucrarea și nici documentul (v36, provizoriu).
+lucrarea și nici documentul (v36).
 
 - **Rolul** (`src/model/rol.ts`): în lista Rolului, după V-carve, doar când toate formele piesei sunt contururi închise (și
   sub plafonul nodurilor unei operații). Face o singură teșire pe toate contururile (regiunea par-impar, ca V-carve-ul), pe
@@ -479,6 +479,32 @@ lucrarea și nici documentul (v36, provizoriu).
   motiv.
 - **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Fereastra exportului n-are încă rândul teșirii
   (`operatieCuRand`): vine într-o felie a ei, cu fundul plat editabil acolo.
+
+## Implementarea (16.B↑d-4)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-3: rândul teșirii în fereastra exportului. Nu schimbă lucrarea, documentul (v36) sau
+serverul; fără nicio schimbare în fereastră, Exportă scrie aceeași operație, octet cu octet.
+
+- **Rândul** (`operatieCuRand`, `src/model/formaFrezei.ts`): o teșire are rând cu orice freză pe care rândul o poartă (plata,
+  V-ul, bila, toroidala, profilul), cu fundul plat al unei freze drepte și fără frezele de rest (pe operație sau pe fund; lucrarea
+  le refuză la teșire, iar rândul nu le poartă, deci Exportă le-ar scoate pe tăcute). O formă pe care rândul n-o poartă lasă
+  operația fără rând, neatinsă de Exportă.
+- **Fișa**: cartonașul „teșire” în „Tăietura” (pe un rând trecut pe teșire, pasul lateral 10 % din freză și peretele scris,
+  implicit V-ul de 90°), apoi grupurile „Peretele” (felul: în V, rotunjit, scobit; linia frântă doar cât o are documentul;
+  unghiul inclus sau raza; pasul lateral, `data-camp="pas-lateral-tesire"`) și „Fundul plat” (freza dreaptă, fără frezele de
+  rest). Desenul ambelor grupuri e secțiunea (`DesenPerete`, din `pereteDesen` în `src/ui/exportDeseneCalcul.ts`, comparat în
+  `export.desene.test.ts` cu `adancimeSectiune` și `latimeSectiune` ale lucrării), cu cota câmpului activ. Bila, toroidala și
+  profilul (cât adâncimea e cel mult înălțimea lui) sunt voie pe teșire și în fișă.
+- **Ce scrie Exportă** (`tesireScrisa`, `src/app/valoriOperatii.ts`): peretele (îmbinat: un câmp necunoscut din `tesire`
+  rămâne), pasul lateral și fundul plat ale rândului (bifa scoasă: câmpul pleacă), cu latura interior și fără câmpurile altor
+  feluri; cheile rămân la locul lor din document. Trecută pe alt fel, `tesire` pleacă (și pasul lateral, afară de buzunar).
+- **Greșelile**: verdictul nou `perete` (unghiul sau raza de necitit, pasul lateral peste raza frezei) se spune în grupul
+  peretelui și oprește Exportă, cu motivul printre cele de sub butoane.
+- **Probele:** `test/unit/export.tesire.test.ts` (scrisă întâi: rândul, peretele scris, dus-întors, Exportă fără schimbare la
+  octet, peretele și fundul scrise, trecerea pe alt fel, programul care trece de lucrare), `export.desene.test.ts` (desenul față de
+  lucrare), `export.grupuri.test.ts` (grupurile teșirii), `test/e2e/export.tesire.spec.ts` (cartonașul, grupul, rotunjit cu raza 3,
+  refuzul razei 0, programul exportat pe oracolul simulării, fereastra redeschisă), privirea ferestrei (`export.privire.spec.ts`,
+  cu teșirea rotunjită și fundul plat, la 1280, 1024 și 390 px, în ambele limbi).
 
 ## Se redeschide dacă
 

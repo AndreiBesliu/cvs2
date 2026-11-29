@@ -86,9 +86,10 @@ test('tăietura: cartonașele cu poze, găurirea oprită pe un rând fără cerc
   await deschide(page);
   const e1 = fisa(page, 'e1/e1'), e2 = fisa(page, 'e2/e2');
   const carduri = e1.locator('[data-alegere="latura"] .dx-card');
-  // Un contur închis: exterior, interior, pe linie, buzunar, găurire, V-carve și cele două incrustații, fiecare cu poza ei.
-  await expect(carduri).toHaveCount(8);
-  await expect(carduri.locator('svg.dx-poza')).toHaveCount(8);
+  // Un contur închis: exterior, interior, pe linie, buzunar, găurire, V-carve, teșirea (felia 16.B↑d-4) și cele două
+  // incrustații, fiecare cu poza ei.
+  await expect(carduri).toHaveCount(9);
+  await expect(carduri.locator('svg.dx-poza')).toHaveCount(9);
   await expect(aleasa(e1, 'latura')).toHaveValue('exterior');
   // Pe dreptunghi, găurirea nu se poate alege și spune de ce; pe cerc, da.
   await expect(e1.locator('input[data-camp="latura"][value="gaurire"]')).toBeDisabled();
