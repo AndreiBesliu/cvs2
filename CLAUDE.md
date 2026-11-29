@@ -2193,6 +2193,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, la prânz: **linia frezelor pornește 16.A↑f-6** („continua cu recomandările”, spus de owner în sesiunea
+  liniei, la 13:28; verificat de sesiunea principală în transcrierea ei): „Pune-o înapoi în bibliotecă” pentru o freză
+  profilată (rotunjire, ogee, panou), pusă înapoi ca freză „Desenată” (felul din f-5), cu programul neschimbat, octet cu
+  octet; ramura `wip/16.A-freze-f6`, din `main` `2b8a572f`. Documentul rămâne v32; nimic pe server. Felia atinge fereastra
+  exportului; nicio altă linie nu lucrează acum acolo. **Tot atunci**, la „ce mai putem porni intr-un worktree separat, ca sa
+  putem face progres?” (în sesiunea principală), răspunsul cu recomandarea: 3D din modele (etapa 20), Relieful 2 (etapa 19),
+  canelurile, teșirea și Raised Round (etapa 16) și proiectele cu fișierul `.cvs2`, cu plafonul total hotărât întâi (mai
+  sunt 32,5 kB din 1 000; recomandat 1 200 kB, pornirea tot 125). **Nicio linie nouă nu e pornită: așteaptă cuvântul
+  owner-ului.** Lista pragului (`ACOPERIRE-ARTCAM-DESKPROTO.md`) are la zi rândurile reliefului făcute pe 24–28.11.
 - 28.11.2026, după-amiaza (a optzeci și una unire din cloud): **valorile frezei pe material și calculatorul avansului
   (16.A↑g-1…g-3), unite în `main`** (sesiunea principală, ramura `unire-2811h`, peste relief). Linia frezelor, ramura
   `wip/16.A-freze-g`, `cb446b9d` (vârful ramurii, `980eed80`, are în plus doar documentele lui `main`), PR-ul

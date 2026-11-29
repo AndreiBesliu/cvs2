@@ -17583,3 +17583,15 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Mărimea:** pornirea 112,1 kB, neschimbată (cu ușa și cu Atelierul 117,9 / 125); totalul 967,5 → 968,0 / 1 000 (+0,5 kB, după mutarea rotunjirii; la prima măsurătoare, +1,3).
 - **Documentele:** ADR 0304 („Implementarea (16.A↑f-6)”), fișa etapei 3, nota liniei, manualul în ambele limbi, registrul
   otrăvurilor, traducerile.
+
+## 2026-11-29 — Sesiunea principală în cloud: ce se mai poate porni; 16.A↑f-6 pornită (Model: Claude Fable 5.2)
+
+**Prompt:** „ce mai putem porni intr-un worktree separat, ca sa putem face progres?”
+
+**Started:** 13:25.
+**Completed:** 13:45.
+
+- **Răspunsul:** patru linii recomandate (3D din modele, Relieful 2, canelurile și teșirea, proiectele `.cvs2`), ce se mai
+  poate porni și ce e blocat; întâi plafonul total (mai sunt 32,5 kB). Nimic pornit: la cuvântul owner-ului.
+- **Linia frezelor:** 16.A↑f-6, pornită de owner în sesiunea ei („continua cu recomandările”, 13:28), trecută în registru.
+- **Pragul:** rândurile reliefului făcute pe 24–28.11, aduse la zi (șapte rânduri).
