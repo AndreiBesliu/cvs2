@@ -865,6 +865,25 @@ function v33v34(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v34 → v35 (ADR 0306 §2, „Documentul (v35)”): încrucișările împletite, schimbă doar numărul. Un v34 cu `incrucisari` pe o
+ * operație (un câmp necunoscut atunci, oricare ar fi felul ei) nu e un v34 valid: migrarea îl refuză, ca să nu-l facă v35 pe
+ * tăcute (schema curentă l-ar primi și l-ar tăia).
+ */
+function v34v35(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (ob(o) && Object.hasOwn(o, 'incrucisari')) {
+        return { ok: false, motiv: `operația v34 ${String(o['id'])} din piesa ${String(p['id'])} are deja \`incrucisari\`, pe care v35 îl aduce: nu e un document v34 valid` };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 35 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -914,5 +933,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   31: v31v32,
   32: v32v33,
   33: v33v34,
+  34: v34v35,
 };
 

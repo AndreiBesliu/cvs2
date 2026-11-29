@@ -317,7 +317,8 @@ hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiun
 Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c” al owner-ului (§2, cu precizarea din 29.11). Mișcă mașina: întâi
 probele pe hârtie și un **oracol independent**, scris de o sesiune nouă doar din acest ADR, fără `src/` (acordul owner-ului:
 un agent, ~35 min). Cât îl scria, precizarea și-a completat trei goluri (w la D, bucata de deasupra, refuzul „prea aproape”),
-trimise și lui. Documentul: `incrucisari` ia **v⟨N⟩** (numărul dat de sesiunea principală), lucrat la urmă.
+trimise și lui. Documentul: `incrucisari` ia **v35** (numărul dat de sesiunea principală; „3D din modele” trece pe v36), lucrat
+la urmă.
 
 - **Încrucișările** (`src/cam/incrucisari.ts`, pur): punctele comune ale căilor operației, exact (linie × linie, linie × arc,
   arc × arc, și o cale cu ea însăși), fără vârful comun a două segmente vecine; o încrucișare găsită pe două segmente (la un
@@ -345,6 +346,12 @@ trimise și lui. Documentul: `incrucisari` ia **v⟨N⟩** (numărul dat de sesi
   forma rampei, desenul de sus cu cotele lor. Refuzul pe rând (`motivIncrucisariRand`) e cel al lucrării care se judecă fără
   desen; încrucișările pe desen le judecă lucrarea la Exportă. Exportă scrie câmpul îmbinat cu documentul (inversările și un
   câmp necunoscut rămân), iar nebifat, câmpul pleacă.
+- **Documentul v35** („Documentul (v35)”): `incrucisari` pe operație, pe orice fel, judecat la ușă
+  (`src/model/schemaDocument.ts`): un obiect cu `joc` în [0, 50] și `lungimeRampa` în (0, 10 000] mm, ceruți, `forma` (liniar,
+  lin) și `inversate` (cel mult 10 000 de puncte { x, y } finite, în coordonatele piesei) opționale, alte chei păstrate (și în
+  punctele inversărilor). Potrivirea cu operația (profilul pe linie, fără rampa intrării și fără despărțirea foii) și refuzurile
+  geometrice rămân ale lucrării. Migrarea v34 → v35 schimbă doar numărul și refuză un v34 care are deja câmpul, pe orice
+  operație (`v34v35`, `src/model/migrari.ts`).
 - **Probele:**
   - `test/unit/incrucisari.test.ts`, scrisă întâi: lățimile pe hârtie, planul la 90° și la 45°, alternarea (3 × 3 linii, cerc și
     linie, „opt”), inversările (și în coordonatele piesei, cu instanța mutată), programul la 90°, simularea (inelul neatins,
@@ -355,6 +362,9 @@ trimise și lui. Documentul: `incrucisari` ia **v⟨N⟩** (numărul dat de sesi
     după două reparații găsite așa (o recursie fără capăt pe o buclă mai scurtă decât fereastra, exact 10° refuzat).
   - `test/unit/export.incrucisari.test.ts` și `test/e2e/export.incrucisari.spec.ts` (simularea programului descărcat în
     inelul de deasupra, proiectul, citirea înapoi, refuzul jocului, bucla închisă).
+  - Documentul: oracolul documentului (secțiunea v35, `problemeIncrucisariO`), cazurile pe hârtie (I01–I07, RI0–RI18), proba
+    cu ușa aplicației (`document.v35.oracol.test.ts`, scrisă întâi: roșie pe aplicația v34); corpusul de aur la v35 (o cale
+    deschisă care se taie pe ea însăși, la 90°, cu încrucișarea întoarsă).
   - Otrăvurile: `test/otravuri/16.B-c.py`, ⟨n⟩.
 - **Neschimbate:** nimic pe server; fără câmp, sau pe o cale doar deasupra, programul de azi, octet cu octet. Inversarea pe
   pânză vine în 16.B↑c-2.

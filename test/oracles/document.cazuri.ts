@@ -6859,3 +6859,52 @@ export const REFUZATE_V34: readonly RefuzV18[] = [
   rF('RK11 lungimea ca text', docC34([canelura34({ capete: 'sfarsit', lungimeRampa: '10' })]), 'canelura', `${opK}.canelura.lungimeRampa`, 'ADR 0306 §1: un număr'),
   rF('RK12 forma necunoscută', docC34([canelura34({ capete: 'fus', forma: 'cosinus' })]), 'canelura', `${opK}.canelura.forma`, 'ADR 0306 §1: liniar sau lin'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v35 (ADR 0306 §2, „Documentul (v35)”): încrucișările împletite (`incrucisari`, opțional, pe orice fel, un obiect cu `joc` în
+// [0, 50] și `lungimeRampa` în (0, 10 000] cerute, `forma` liniar / lin și `inversate` (cel mult 10 000 de puncte { x, y } finite)
+// opționale; potrivirea cu operația și refuzurile geometrice sunt ale lucrării). Cazurile pe hârtie, scrise din ADR.
+
+const laV35 = (d: Liber): Liber => cuSchema(d, 35);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v35). */
+const docI35 = (alte: readonly Liber[] = [], schema = 35): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Profilul pe linie `o2`, la 3 mm, cu încrucișările date. */
+const impletit35 = (incrucisari: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', latura: 'pe-linie', adancime: 3, pas: 1, incrucisari, ...v });
+const inc35 = (v: Liber = {}): Liber => ({ joc: 0.5, lungimeRampa: 10, ...v });
+
+export const VALIDE_V35: readonly CazV18[] = [
+  ...VALIDE_V34.map((c) => ({ nume: `${c.nume} (v35)`, doc: laV35(c.doc) })),
+  { nume: 'I01 jocul 0,5 și rampa de 10 mm (ADR 0306 §2)', doc: docI35([impletit35(inc35())]) },
+  { nume: 'I02 jocul 0 și jocul la plafon (50), rampa lină și liniară scrisă', doc: docI35([impletit35(inc35({ joc: 0, forma: 'lin' })), impletit35(inc35({ joc: 50, forma: 'liniar' }), { id: 'o3' })]) },
+  { nume: 'I03 rampa la plafon (10 000 mm) și una foarte mică', doc: docI35([impletit35(inc35({ lungimeRampa: 10_000 })), impletit35(inc35({ lungimeRampa: 0.001 }), { id: 'o3' })]) },
+  { nume: 'I04 inversările: o listă goală, două puncte (unul negativ), unul cu o cheie necunoscută', doc: docI35([impletit35(inc35({ inversate: [] })), impletit35(inc35({ inversate: [{ x: 60, y: 60 }, { x: -12.5, y: 0 }, { x: 1, y: 2, viitor: true }] }), { id: 'o3' })]) },
+  { nume: 'I05 o cheie necunoscută în încrucișări rămâne', doc: docI35([impletit35(inc35({ viitor: { x: 1 } }))]) },
+  { nume: 'I06 încrucișări pe un buzunar și alături de capetele canelurii (ușa le primește; lucrarea judecă)', doc: docI35([buzunar({ incrucisari: inc35() }), impletit35(inc35(), { id: 'o3', canelura: { capete: 'fus' } })]) },
+  { nume: 'I07 10 000 de inversări (plafonul)', doc: docI35([impletit35(inc35({ inversate: Array.from({ length: 10_000 }, (_, k) => ({ x: k, y: 0 })) }))]) },
+];
+
+const opI = 'piese.0.operatii.1';
+
+export const REFUZATE_V35: readonly RefuzV18[] = [
+  ...REFUZATE_V34.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v36)', doc: docI35([impletit35(inc35())], 36), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RI0 un v34 cu `incrucisari` pe un profil pe linie (ciocnirea migrării)', docI35([impletit35(inc35())], 34), 'ciocnire', `${opI}.incrucisari`, 'ADR 0306 §2: nu e un v34 valid'),
+  rF('RI1 un v34 cu `incrucisari` pe un buzunar (ciocnirea, pe orice fel)', docI35([buzunar({ incrucisari: inc35() })], 34), 'ciocnire', `${opI}.incrucisari`, 'ADR 0306 §2: nu e un v34 valid'),
+  rF('RI2 încrucișările ca text', docI35([impletit35('da')]), 'incrucisari', `${opI}.incrucisari`, 'ADR 0306 §2: un obiect'),
+  rF('RI3 încrucișările null', docI35([impletit35(null)]), 'incrucisari', `${opI}.incrucisari`, 'ADR 0306 §2: un obiect (lipsa = fără)'),
+  rF('RI4 `joc` lipsă', docI35([impletit35({ lungimeRampa: 10 })]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: cerut'),
+  rF('RI5 jocul negativ', docI35([impletit35(inc35({ joc: -0.1 }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: în [0, 50]'),
+  rF('RI6 jocul 50,001', docI35([impletit35(inc35({ joc: 50.001 }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: cel mult 50'),
+  rF('RI7 jocul NaN', docI35([impletit35(inc35({ joc: Number.NaN }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: un număr finit'),
+  rF('RI8 jocul ca text', docI35([impletit35(inc35({ joc: '0.5' }))]), 'incrucisari', `${opI}.incrucisari.joc`, 'ADR 0306 §2: un număr'),
+  rF('RI9 `lungimeRampa` lipsă', docI35([impletit35({ joc: 0.5 })]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: cerută'),
+  rF('RI10 rampa 0', docI35([impletit35(inc35({ lungimeRampa: 0 }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: peste 0'),
+  rF('RI11 rampa 10 000,001 mm', docI35([impletit35(inc35({ lungimeRampa: 10_000.001 }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: cel mult 10 000'),
+  rF('RI12 rampa infinită', docI35([impletit35(inc35({ lungimeRampa: Number.POSITIVE_INFINITY }))]), 'incrucisari', `${opI}.incrucisari.lungimeRampa`, 'ADR 0306 §2: un număr finit'),
+  rF('RI13 forma necunoscută', docI35([impletit35(inc35({ forma: 'cosinus' }))]), 'incrucisari', `${opI}.incrucisari.forma`, 'ADR 0306 §2: liniar sau lin'),
+  rF('RI14 inversările ca obiect', docI35([impletit35(inc35({ inversate: { x: 1, y: 2 } }))]), 'incrucisari', `${opI}.incrucisari.inversate`, 'ADR 0306 §2: o listă'),
+  rF('RI15 o inversare fără y', docI35([impletit35(inc35({ inversate: [{ x: 1, y: 2 }, { x: 3 }] }))]), 'incrucisari', `${opI}.incrucisari.inversate.1`, 'ADR 0306 §2: un punct { x, y }'),
+  rF('RI16 o inversare cu x NaN', docI35([impletit35(inc35({ inversate: [{ x: Number.NaN, y: 2 }] }))]), 'incrucisari', `${opI}.incrucisari.inversate.0`, 'ADR 0306 §2: finit'),
+  rF('RI17 o inversare ca listă', docI35([impletit35(inc35({ inversate: [[1, 2]] }))]), 'incrucisari', `${opI}.incrucisari.inversate.0`, 'ADR 0306 §2: un punct { x, y }'),
+  rF('RI18 10 001 de inversări', docI35([impletit35(inc35({ inversate: Array.from({ length: 10_001 }, (_, k) => ({ x: k, y: 0 })) }))]), 'incrucisari', `${opI}.incrucisari.inversate`, 'ADR 0306 §2: cel mult 10 000'),
+];

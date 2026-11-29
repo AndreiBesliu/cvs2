@@ -96,7 +96,7 @@ test('relieful ales: singura instanță aleasă a foii, cu exact un element-reli
   const piesa = (id: string, copii: readonly object[], nume?: string) => ({ id, ...(nume ? { nume } : {}), operatii: [], radacina: { tip: 'grup', id: 'g', matrice: I, copii } });
   const el = (id: string, forma: object, nume?: string) => ({ tip: 'element', id, ...(nume ? { nume } : {}), matrice: I, forma });
   const doc = {
-    schema: 34, rev: 0,
+    schema: 35, rev: 0,
     piese: [
       piesa('p1', [el('r1', r, 'medalion')]),
       piesa('p2', [el('e1', { tip: 'cerc', raza: 5 })]),

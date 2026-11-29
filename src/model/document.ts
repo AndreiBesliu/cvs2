@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 34;
+export const VERSIUNE_SCHEMA = 35;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -137,13 +137,15 @@ export type CaneluraDoc = {
   forma?: 'liniar' | 'lin';
   [cheie: string]: unknown;
 };
+/** Jocul cel mai mare dintre banda de deasupra și freza de dedesubt (ADR 0306 §2), în mm. */
+export const JOC_INCRUCISARI_MAXIM = 50;
+/** ADR 0306 §2 (v35): cel mult atâtea puncte de inversare pe o operație. */
+export const INVERSARI_MAXIME = 10_000;
 /**
  * Încrucișările împletite (ADR 0306 §2): `joc` (mm) între banda de deasupra și freza de dedesubt, `lungimeRampa` (mm) a rampei
  * înapoi la adâncime, `forma` (lipsă = `liniar`) și `inversate`, punctele (în coordonatele piesei) ale încrucișărilor întoarse
  * față de alternarea implicită.
  */
-/** Jocul cel mai mare dintre banda de deasupra și freza de dedesubt (ADR 0306 §2), în mm. */
-export const JOC_INCRUCISARI_MAXIM = 50;
 export type IncrucisariDoc = {
   joc: number;
   lungimeRampa: number;
@@ -488,7 +490,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 34; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 35; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

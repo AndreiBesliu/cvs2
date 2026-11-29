@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { compune, esteSimilitudine, IDENTITATE } from '../geom/matrice.ts';
 import {
   areArce, CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, instantaPreaDeparte, LATURA_RELIEF_MAXIMA, MODURI_RELIEF, MODURI_URECHI, noduriPiesa, numara,
-  ADAOS_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
+  ADAOS_MAXIM, INVERSARI_MAXIME, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
   type Document, type Nod, type Piesa,
 } from './document.ts';
 
@@ -214,6 +214,14 @@ const SchemaOperatieCampuri = v.looseObject({
     capete: v.picklist(['drept', 'inceput', 'sfarsit', 'amandoua', 'fus']),
     lungimeRampa: v.optional(pozitiv(PLAFON.latura)),
     forma: v.optional(v.picklist(['liniar', 'lin'])),
+  })),
+  // ADR 0306 §2 (v35): încrucișările împletite; potrivirea lor cu operația (profilul pe linie, fără rampa intrării și fără
+  // despărțirea foii) și refuzurile geometrice (unghiul, încrucișarea triplă, capetele) sunt ale lucrării.
+  incrucisari: v.optional(v.looseObject({
+    joc: v.pipe(finit, v.minValue(0), v.maxValue(JOC_INCRUCISARI_MAXIM)),
+    lungimeRampa: pozitiv(PLAFON.latura),
+    forma: v.optional(v.picklist(['liniar', 'lin'])),
+    inversate: v.optional(v.pipe(v.array(v.looseObject({ x: finit, y: finit })), v.maxLength(INVERSARI_MAXIME))),
   })),
   // ADR 0069 §1: pasul lateral al buzunarului; potrivirea lui cu freza și cu felul operației e a lucrării, nu a ușii (ca la
   // latura unei căi deschise, ADR 0037 §2).

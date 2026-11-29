@@ -333,6 +333,22 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 2;
   },
+  // v35 (ADR 0306 §2): o canelură împletită pe o cale deschisă care se taie pe ea însăși în (20, 20), la 90°, cu freza plată
+  // de Ø6 (T1): 3 mm adâncimea, câte 1,5 mm pe trecere, jocul 0,5, rampa lină de 8 mm, încrucișarea întoarsă din punctul ei.
+  35: (d) => {
+    const forma = {
+      tip: 'cale', inchis: false, varfuri: [
+        { p: { x: 0, y: 0 }, s: { tip: 'L' } },
+        { p: { x: 40, y: 40 }, s: { tip: 'L' } },
+        { p: { x: 40, y: 0 }, s: { tip: 'L' } },
+        { p: { x: 0, y: 40 }, s: { tip: 'L' } },
+      ],
+    };
+    adaugaPiesa(d, 'impletita', forma, 330, 300, {
+      latura: 'pe-linie', adancime: 3, pas: 1.5, incrucisari: { joc: 0.5, lungimeRampa: 8, forma: 'lin', inversate: [{ x: 20, y: 20 }] },
+    });
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;
