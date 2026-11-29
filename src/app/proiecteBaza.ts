@@ -176,15 +176,20 @@ export async function duplica(id: string, prefix: string, acum: number, idb: IDB
 
 /**
  * Mută proiectul în „Proiecte șterse” (ADR 0370 §8): versiunile și resursele lui rămân, iar de acolo se poate readuce
- * `ZILE_COS` zile. Unul deschis în vreo filă nu se șterge.
+ * `ZILE_COS` zile. Unul deschis în vreo filă nu se șterge. Dacă era ultimul proiect deschis în browser, locul lui îl ia
+ * proiectul filei din care a fost șters (`fila`): altfel o filă nouă s-ar deschide chiar pe proiectul șters.
  */
-export async function sterge(id: string, prefix: string, acum: number, idb: IDBFactory = indexedDB): Promise<'ok' | 'deschis' | 'lipsa'> {
+export async function sterge(id: string, prefix: string, acum: number, fila: string | null = null, idb: IDBFactory = indexedDB): Promise<'ok' | 'deschis' | 'lipsa'> {
   if (await eDeschis(id)) return 'deschis';
   const p = await scrie((lista) => {
     const x = lista.find((y) => y.id === id);
     return x && x.sters === undefined ? { ...x, sters: acum } : null;
   }, prefix, idb);
-  return p ? 'ok' : 'lipsa';
+  if (!p) return 'lipsa';
+  if (fila !== null && fila !== id) {
+    try { if (localStorage.getItem(CHEIE_PROIECT) === id) localStorage.setItem(CHEIE_PROIECT, fila); } catch { /* fără memorie: nimic de mutat */ }
+  }
+  return 'ok';
 }
 
 /** Readuce un proiect din „Proiecte șterse”; dacă numele lui a fost luat între timp, primește „(2)”. */
@@ -253,8 +258,14 @@ export function treciPeProiect(id: string): void {
 /** Numele proiectului filei, în titlul filei browserului (ADR 0370 §6): „Raft · CNC Vector Studio”. */
 export const titluProiect = (nume: string | null): void => { parteTitlu('proiect', nume); };
 
-/** Citește numele proiectului filei din listă și îl pune în titlul filei; fără listă (browserul fără memorie), titlul rămâne. */
+/**
+ * La pornirea filei: citește numele proiectului ei din listă și îl pune în titlul filei; fără listă (browserul fără
+ * memorie), titlul rămâne. Un proiect din „Proiecte șterse”, deschis din nou (din adresa lui, dintr-o filă readusă de
+ * browser), se întoarce întâi în listă: un proiect în care se lucrează nu e șters.
+ */
 export async function puneTitlulProiectului(id: string, prefix: string, idb: IDBFactory = indexedDB): Promise<void> {
-  titluProiect((await citesteLista(prefix, id, idb)).find((p) => p.id === id)?.nume ?? null);
+  const lista = await citesteLista(prefix, id, idb);
+  const p = lista.find((x) => x.id === id);
+  titluProiect((p?.sters === undefined ? p : await readu(id, prefix, idb))?.nume ?? null);
 }
 

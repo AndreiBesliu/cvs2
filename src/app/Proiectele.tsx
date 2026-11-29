@@ -124,7 +124,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** „Șterge” mută proiectul în „Proiecte șterse”: se poate readuce, deci nu întreabă. */
   const stergeProiectul = (p: ProiectListat): void => {
     curata();
-    sterge(p.id, prefix, Date.now()).then((r) => {
+    sterge(p.id, prefix, Date.now(), idProiect).then((r) => {
       if (r === 'deschis') {
         setEroare(t('proiecte.sterge.deschis', { nume: p.nume }));
         return undefined;

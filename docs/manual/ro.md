@@ -2653,6 +2653,8 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   poate readuce; după 30 de zile, proiectul pleacă singur, la o pornire a aplicației.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
+- Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
+  singur în listă: un proiect în care lucrezi nu e șters.
 - Lista stă în **acest browser**, ca proiectele: nu pleacă nicăieri. Dacă se pierde, se reface singură din versiunile
   păstrate, cu numele „Proiect N”.
 - O filă își ține proiectul la reîncărcare; o filă nouă îl deschide pe ultimul deschis în browser. Adresa

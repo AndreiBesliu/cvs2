@@ -2759,6 +2759,8 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
+- A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
+  the list by itself: a project you work in is not deleted.
 - The list lives in **this browser**, like the projects: it goes nowhere. If it is lost, it rebuilds itself from the kept
   versions, with the names “Project N”.
 - A tab keeps its project across reloads; a new tab opens the last one opened in the browser. The address
