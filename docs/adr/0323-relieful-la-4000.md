@@ -162,6 +162,9 @@ punctelor (20 M) le ține sub ce cade o filă.
   pe mișcare, deci de ~5 ori mai puțin; programul scris, același, octet cu octet; plafonul punctelor urcă după ea.
 - b) Plafonul rămâne 20 M, iar mișcările, obiecte (azi).
 
+Răspunsul, cu măsurătorile, e ADR 0324 (propus pe 29.11): postul nu scrie peste 2 M de linii, deci plafonul programului vine
+înaintea memoriei; acolo sunt variantele și recomandarea.
+
 ## Planul liniilor pe workere (feliile 18.1↑h-6 … 18.1↑h-8)
 
 Tiparul e al bazinului simulării (ADR 0047 §4, `src/jobs/bazin.ts`): N workere fără stare (cel mult 8, după nuclee), oprite la

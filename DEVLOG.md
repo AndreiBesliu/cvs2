@@ -17621,3 +17621,29 @@ schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din
   versiunea curentă pe v33, corpusul de aur.
 - **Probele și otrăvurile:** unitare (lucrarea pe hârtie, fereastra, documentul), e2e (umărul tăiat, judecat de oracolul
   simulării), otrăvurile 24 / 24. Manualul, în ambele limbi.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
+
+**Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
+reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
+
+- **Găsit:** postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), sub plafonul punctelor finisării (20 M); condiția din ADR
+  0310 (4000², pasul 0,3) nu iese oricâtă memorie ar fi.
+- **Măsurat** (1,9 M de mișcări, un script în afara repo-ului): costul pe mișcare al obiectelor, al pachetului, al postului, al
+  amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
+- **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
+  mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
+
+## 2026-11-29 — Sesiunea principală în cloud: ADR 0324 unit; v33 dat frezelor; registrul (Model: Claude Fable 5.2)
+
+**Prompt:** rapoartele liniilor (relieful, frezele), venite ca mesaje între sesiuni; ordinul în vigoare, „unește ce se
+poate”.
+
+**Started:** 14:20.
+**Completed:** 14:40.
+
+- **Relieful:** `9460679c` (18.1↑h-9, ADR 0324, doar documente), unit în `1ee546d0`; rapidul verde pe commit-ul liniei;
+  ciocnirea, doar în DEVLOG. Răspunsul owner-ului („1a, 2a, 3a, pornește refuzul devreme”), verificat în transcriere.
+- **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
+  Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
+- **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.

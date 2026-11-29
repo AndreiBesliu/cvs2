@@ -157,6 +157,21 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 29.11.2026, după-amiaza (după a optzeci și una unire din cloud)
 
+- **29.11, 14:25: ce au adus liniile după pornire** (cuvintele owner-ului, verificate în transcrierile lor):
+  - **relieful:** ADR 0324 unit în `main` (`1ee546d0`, doar documente, rapidul verde pe `9460679c`); owner-ul, în
+    sesiunea liniei, la 13:51: „1a, 2a, 3a, pornește refuzul devreme” (plafonul programului în două trepte, blocul de
+    tăieri în IR, mai puține puncte pe linie nu acum); 18.1↑h-10 în lucru. **18.1↑h-14 (senderul pe octeți) n-are încă
+    cine s-o facă:** o hotărăște sesiunea principală când se ajunge la ea (recomandarea: linia reliefului, ca refactor
+    octet cu octet, cu proba pe emulatorul GRBL);
+  - **frezele:** ADR 0306 (restul etapei 16, feliile 16.B↑a–f), propus pe `wip/16.B-etapa16`
+    (`AndreiBesliu/cvs2#87`); owner-ul a răspuns în schiță (1a–6a) și a confirmat în sesiunea liniei, la 14:06: „am
+    răspuns la întrebări, mergem cu recomandările”. **Documentul v33 e dat frezelor** (16.B↑a, câmpul `decalare`);
+    **următorul liber e v34**. Oracolul canelurilor împletite, scris de un agent: linia cere întâi acordul owner-ului,
+    cu durata și costul spuse (regula agenților);
+  - **3D din modele:** ADR 0350 propus pe ramură (`95791b38`), cu schița și opt întrebări, la owner;
+  - **Proiectele (sesiunea principală):** ADR 0370 acceptat de owner (1c, 2a, 3a, 4a); 15.C↑a-1 scrisă pe
+    `wip/15.C-proiecte` (`66ea018a`), cu otrăvurile și porțile în lucru. Curățarea resurselor ștergea imaginile și
+    reliefurile altui proiect: dovedit cu proba, reparat în felie.
 - **29.11, ~13:50: „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”** (owner-ul, în
   sesiunea principală):
   - **plafonul total 1 200 kB** (ADR 0147; `scripts/build-determinist.ts`); pornirea rămâne 125 kB (mai sunt 7,1 kB);
