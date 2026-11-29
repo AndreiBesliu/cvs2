@@ -698,6 +698,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pe rânduri care trebuie să încapă se probează și cu un font lat** (`--font` pe Verdana; pe Linux, `system-ui` e lat), la 390,
   360 și 320 px. În CI, o probă e2e căzută își lasă urma și captura (`trace` / `screenshot` doar cu `CI`), iar rularea de
   noapte pune contextul paginii în jurnal și păstrează `test-results/` o săptămână: o cădere doar pe Linux se citește de acolo.
+  **Bara de sus și extensia ei, pe două rânduri când nu încap (ADR 0053, completarea din 29.11; felia 3.Az)** gata pe
+  29.11, în sesiunea principală, la cererea owner-ului („as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2
+  randuri”, cu captura ferestrei lui de ~1280 px, unde „3D” ieșea din fereastră), pe `wip/3.Az-extensie-randuri`: peste
+  telefon, bara, grupurile ei și extensia se rup pe rânduri; peste 75 rem, rândul barei are o singură coloană (cu trei,
+  extensia lățea grila și nu se rupea); sub 95 rem, butoanele extensiei au 36 px, deci la 1280 px încape pe un rând; foaia
+  se potrivește din nou când extensia iese mai înaltă decât locul ei. **O probă care cere „bara încape la 1280 px” cere și un
+  singur rând (înălțimea sub 60 px): marginea din dreapta singură trece mereu, fiindcă bara se rupe. Un buton nou în
+  extensie nu mai iese din fereastră, dar o poate trece pe două rânduri la 1280 px: `bara.randuri.spec.ts` o spune.**
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut

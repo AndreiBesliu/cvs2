@@ -18017,3 +18017,26 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Lecția:** o felie cu un element plutitor nou pe pânză se probează și cu fontul lat, lângă panouri; o felie pusă într-o
   unire fără completul ei își arată căderile abia acolo.
 
+## 2026-11-29 — Sesiunea principală: 3.Az, bara de sus și extensia ei pe două rânduri când nu încap (Model: Claude Fable 5.2)
+
+**Prompt:** „as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri” (cu o captură: extensia barei iese în
+dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-randuri`, din `main` `14cd04b4`. **Completed:** 29.11
+(porțile din CI, la coadă).
+
+- **Măsurat întâi:** extensia are 1 286 px; regula „pe două rânduri” se oprea la 75 rem, deci între 1 200 și ~1 310 px ieșea
+  din fereastră (fereastra owner-ului: ~1280 px). Bara de sus nu se rupea deloc: la 1 100 px, cu Transformarea, ieșea
+  „Exportă G-code”.
+- **Proba întâi:** `bara.randuri.spec.ts`, roșie pe aplicația de dinainte („vedere-3d” și „export.gcode” ieșite din fereastră).
+- **Cauza de peste 75 rem:** a treia coloană a rândului (`minmax(max-content, 1fr)`) primea lățimea extensiei; `flex-wrap`
+  singur n-ajungea. Rândul are acum o singură coloană în Insule.
+- **Găsit de suită, înaintea unirii:** cu trei coloane fără minim, golurile luau barei 24 px, iar cu fontul lat bara cu
+  Transformarea trecea pe două rânduri la 1280 px (`ancore.spec.ts`, cu rândul unic cerut acum).
+- **Butoanele extensiei, 36 px sub 95 rem** (ca ale barei de sus): la 1280 px extensia încape pe un rând, deci owner-ul nu
+  plătește un rând pentru un singur buton; ruperea rămâne pentru ferestrele mai înguste și pentru densitatea mare.
+- **Foaia se potrivește din nou** când extensia iese mai înaltă decât locul ei rezervat (o dată, la sosirea modulului).
+- **Suita din browser, întreagă, local:** 1 085 trec; cade doar `masina-wifi-pod.spec.ts:44`, la fel și pe `main` neschimbat în
+  containerul acesta (ține de mediu, nu de felie).
+- **Otrăvurile:** `3.Az.py`, 10 / 10. Două au scăpat întâi și au cerut proba întărită (grupul care nu încape trece pe rândul
+  următor; bara are toată lățimea ferestrei); alte două au arătat reguli de prisos (ruperea grupurilor, lățimea maximă),
+  scoase din cod.
+
