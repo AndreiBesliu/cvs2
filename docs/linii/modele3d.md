@@ -1,0 +1,70 @@
+# 3D din modele (20.1↑, ADR 0350–0369)
+
+_cncvs2, modelele 3D importate, felia 20.1↑ adusă din etapa 20 („3D din modele: import, câmp conservativ, zone,
+decupare”): ramura `wip/20.1-modele3d` (din `main`, 29.11), ADR-urile 0350–0369, canalul `modele3d`; PORNITĂ pe 29.11,
+la cuvântul owner-ului; întâi ADR 0350 propus, cu schița și întrebările, apoi codul_
+
+Pornită pe 29.11.2026, la „ce mai putem porni intr-un worktree separat, ca sa putem face progres?” și „ok, ridica
+plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” ale owner-ului (în sesiunea principală). E cel
+mai mare bloc v1 neatins din prag; se sprijină pe nucleul reliefului, gata din etapa 18.
+
+## Rândurile din prag
+
+`ACOPERIRE-ARTCAM-DESKPROTO.md`, secțiunile D și E:
+
+- „Import 3D din rețele de triunghiuri: STL, OBJ, 3MF, 3DS, VRML, DXF 3D; poziționare, scalare, oglindire, rotire,
+  alegerea feței” (v1, de făcut);
+- „Zone: limitate (dreptunghi sau vector), libere, imbricate (cu găuri), contur automat al modelului, sărirea zonei din
+  jur” (v1, de făcut);
+- „Decupare 3D: profil cu Z absolut în jurul piesei sculptate, cu punți și intrări / ieșiri” (v1, de făcut);
+- „Degroșare 3D (în trepte Z)” și „Finisare paralelă (la orice unghi)”: făcute pe reliefuri (ADR 0312, 0313), „pe
+  modelele 3D importate, după importul lor”. Etapa 20 le închide (`PLAN.md` §5.3: „închise pe STL”).
+
+Placa etapei: „STL-ul de referință în trepte + semisfera”. Etapa 21 (coliziunea cu mandrina, zonele inaccesibile,
+modelul înalt din felii) și bas-relieful din STL (etapa 23) vin după, pe aceeași linie sau pe alta, la cuvântul
+owner-ului.
+
+## Ce există și se refolosește
+
+- **Deciziile planului:** ADR 0012 (CAM 3D doar pe câmpul conservativ: maximul modelului pe celulă; **drop-cutter-ul
+  exact pe triunghiuri e oracolul**, fără importuri din `src/`), ADR 0010 și 0011 (simularea pe CPU, fără calcul pe
+  GPU în v1), ADR 0015 (workere fără stare). Sonda `docs/faza2/sonde/s5-relief` (eșantionarea în nod sapă până la 5 mm;
+  câmpul conservativ, 0 scobituri) și `s12-formate`.
+- **Nucleul reliefului** (linia reliefului, `docs/linii/relief.md`): `src/relief/` (grila, dalele de 256 × 256,
+  compunerea, modelul pentru vederea 3D; ADR 0310, 0311), workerul lui (`src/jobs/lucratorRelief.ts`), dalele ținute în
+  browser după amprentă (`src/app/reliefStocare.ts`), finisarea și degroșarea (`src/cam/reliefFinisare.ts`, ADR 0312,
+  0313, 0314, 0319), relieful la 4000² (ADR 0323), vederea 3D cu „Modelul / Tăiat” (`src/app/modelRelief.ts`).
+- **Oracolul 3D** al reliefului (`test/oracles/relief3d.ts`: freza coborâtă exact pe modelul exact, creasta,
+  materialul rămas). Pentru modele, oracolul e drop-cutter-ul pe triunghiuri: scris întâi, de mână, independent.
+- **Ușile importului** (`src/io/`, regula `io-doar-model-geom`), cu verificările lor comune și cu corpusurile Python
+  (`test/oracles-py/`): un format nou vine cu corpusul lui, cu valorile pe hârtie.
+- **Regula mărimii:** cititoarele de fișiere și calculul stau la cerere și în worker; nimic în pornire.
+
+## Prima livrare
+
+**ADR 0350, propus**, cu schița (o pagină publicată, cu machetele) și întrebările pentru owner, cu recomandarea în
+față. Fără cod de produs până la răspunsuri. De hotărât acolo, între altele:
+
+- ce formate intră întâi (STL binar și ASCII, OBJ, 3MF) și ce rămâne pe mai târziu (3DS, VRML, DXF 3D);
+- ce e modelul în document: un fel nou de element, sau un strat al reliefului făcut din rețea; unde stau octeții
+  rețelei (în browser, după amprentă, ca imaginile și dalele) și ce ține documentul;
+- cum devine modelul de tăiat: câmpul conservativ la o celulă aleasă, cu ce toleranță și cu ce plafon de triunghiuri;
+- așezarea: poziția, scara, oglindirea, rotirea, alegerea feței; ce se vede pe planșă și în vederea 3D;
+- zonele: dreptunghi, vector, conturul automat al modelului, sărirea zonei din jur;
+- decuparea 3D, cu punțile și intrările ei;
+- oracolul: ce se judecă pe hârtie (treptele și semisfera plăcii) și ce cu drop-cutter-ul pe triunghiuri;
+- dacă cere schemă nouă (numărul îl dă sesiunea principală: v33 e liber, îl ia cine cere primul).
+
+## Regulile liniei
+
+- Ca orice linie: `docs/lucru-in-cloud.md`. Felii mici (20.1↑a…), fiecare cu proba întâi; ce mișcă mașina, cu oracolul
+  întâi; fără modele, programul de azi, octet cu octet.
+- **O schimbare de contract în nucleul reliefului sau în oracolul lui se spune întâi sesiunii principale**, care o
+  anunță liniei reliefului (care lucrează în paralel la Relieful 2, etapa 19); la fel invers.
+- Plafonul total e 1 200 kB (ADR 0147), pornirea 125 kB (mai sunt 7,1 kB): felia își spune în raport cât adaugă.
+- Raportul către sesiunea principală: un commit, rapidul și completul verzi, PR-ul deschis, fără `.lucru/`.
+
+## Starea
+
+- 29.11: nota și ramura, făcute de sesiunea principală; sesiunea liniei, pornită de ea la 14:03, cu brief-ul ca prim
+  mesaj. Urmează ADR 0350 propus.

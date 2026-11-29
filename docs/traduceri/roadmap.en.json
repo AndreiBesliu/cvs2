@@ -429,6 +429,10 @@
       "ro": "Estimarea timpului jobului",
       "en": "Job time estimate"
     },
+    "126f9f691eb8df07": {
+      "ro": "Plafonul total, 1 000 → 1 200 kB",
+      "en": "The total cap, 1,000 → 1,200 kB"
+    },
     "12d05b475aabee8c": {
       "ro": "admin **P2**",
       "en": "admin **P2**"
