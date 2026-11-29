@@ -1362,8 +1362,9 @@ aleasă, cu Selecția, iar în secțiunea **Tăierea** îi dai un rol (gravura p
 formă. Cu bifa **Șterge cota**, cota pleacă odată cu desenul, în același pas de anulare; fără ea, cota rămâne.
 
 În **listă**, sub piesele foii active, rândul **Cote (N)**: deschis, arată cotele foii (valoarea, felul, „dezlegată”), iar un
-clic pe una trece la unealta Cote, cu ea aleasă. **Ochiul** de pe rând ascunde cotele foii pe pânză (nu le șterge; cu
-unealta Cote se văd oricum). **Arată cotele** (din **Caută o comandă**) le ascunde sau le arată pe toate, ca setarea „Cotele
+clic pe una trece la unealta Cote, cu ea aleasă. **Ochiul** de pe rândul unei foi cu cote (lângă numele ei, înaintea lui
+**⋯**) ascunde toate cotele foii pe pânză, și ale unei foi care nu e cea activă (nu le șterge; cu unealta Cote se văd
+oricum). **Arată cotele** (din **Caută o comandă**) le ascunde sau le arată pe toate, ca setarea „Cotele
 pe pânză”. Cu **Toate foile pe pânză**, cotele foilor vecine se văd estompate, lângă foile lor (sau ascunse, din Setări).
 
 Cum arată cotele (cifrele, unitatea, capetele, liniile de extensie, culoarea) și cum se comportă unealta se alege în

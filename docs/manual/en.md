@@ -1416,8 +1416,9 @@ closed contours. The new piece has no cut: it is selected, with Select, and in t
 goes with the drawing, in the same undo step; without it, the dimension stays.
 
 In the **list**, under the active sheet's pieces, the **Dimensions (N)** row: open, it shows the sheet's dimensions (the value,
-the type, “unlinked”), and a click on one switches to the Dimensions tool with it selected. The **eye** on the row hides the
-sheet's dimensions on the canvas (it does not delete them; with the Dimensions tool they show anyway). **Show dimensions**
+the type, “unlinked”), and a click on one switches to the Dimensions tool with it selected. The **eye** on the row of a sheet
+that has dimensions (next to its name, before **⋯**) hides all that sheet's dimensions on the canvas, also for a sheet that is
+not the active one (it does not delete them; with the Dimensions tool they show anyway). **Show dimensions**
 (from **Search commands**) hides or shows them all, like the “Dimensions on the canvas” setting. With **All sheets on the
 canvas**, the neighbouring sheets' dimensions show faded next to their sheets (or hidden, from Settings).
 

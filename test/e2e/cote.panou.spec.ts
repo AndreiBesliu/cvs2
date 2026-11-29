@@ -13,6 +13,8 @@ const strat = (page: Page) => page.getByTestId('strat-cote');
 const cote = (page: Page) => page.locator('[data-testid="strat-cote"] > svg > g[data-cota]');
 const panou = (page: Page) => page.getByTestId('panou-cota');
 const lista = (page: Page) => page.getByTestId('lista-cote');
+/** Ochiul cotelor unei foi, pe rândul ei din listă (felia 10.4↑i); fără `foaie`, al primei foi. */
+const ochiFoaie = (page: Page, k = 0) => page.locator('.lista-vectori [data-foaie]').nth(k).locator('.foaie-cap').getByTestId('lista-cote-ochi');
 
 async function clic(page: Page, p: P): Promise<void> {
   const s = (await ecran(page, await vedere(page)))(p.x, p.y);
@@ -84,7 +86,7 @@ test('panoul cotei alese: felul, valoarea exactă și Copiază, legătura și De
   await expect(cote(page)).toHaveCount(1);
 });
 
-test('lista: „Cote (N)”, cotele foii, un clic trece la unealta Cote cu cota aleasă; ochiul o ascunde de pe pânză', async ({ page }) => {
+test('lista: „Cote (N)”, cotele foii, un clic trece la unealta Cote cu cota aleasă; ochiul de pe rândul foii le ascunde de pe pânză', async ({ page }) => {
   await cuCota(page);
   await page.locator('[data-unealta="selectie"]').click();
   await expect(lista(page)).toContainText('Cote (1)');
@@ -99,8 +101,11 @@ test('lista: „Cote (N)”, cotele foii, un clic trece la unealta Cote cu cota 
 
   // Ochiul: cu Selecția, cotele foii nu se mai văd (și nu se șterg); cu unealta Cote, se văd.
   await page.locator('[data-unealta="selectie"]').click();
-  const ochi = lista(page).getByTestId('lista-cote-ochi');
+  // Ochiul e al foii: stă pe rândul ei, nu pe rândul „Cote (N)” de sub piese (acolo părea al vectorului de deasupra).
+  const ochi = ochiFoaie(page);
+  await expect(lista(page).getByTestId('lista-cote-ochi')).toHaveCount(0);
   await expect(ochi).toHaveAttribute('aria-pressed', 'true');
+  await expect(ochi).toHaveAttribute('title', 'Ascunde cotele foii pe pânză');
   await ochi.click();
   await expect(ochi).toHaveAttribute('aria-pressed', 'false');
   await expect(cote(page)).toHaveCount(0);
@@ -112,10 +117,39 @@ test('lista: „Cote (N)”, cotele foii, un clic trece la unealta Cote cu cota 
   // Ținut după reîncărcare.
   await page.waitForTimeout(800);
   await page.reload();
-  await expect(lista(page).getByTestId('lista-cote-ochi')).toHaveAttribute('aria-pressed', 'false');
+  await expect(ochiFoaie(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(ochiFoaie(page)).toHaveAttribute('title', 'Arată cotele foii pe pânză');
   await expect(cote(page)).toHaveCount(0);
-  await lista(page).getByTestId('lista-cote-ochi').click();
+  await ochiFoaie(page).click();
   await expect(cote(page)).toHaveCount(1);
+});
+
+test('ochiul cotelor e pe rândul fiecărei foi cu cote, și al uneia care nu e activă; ascunde toate cotele ei; o foaie fără cote nu-l are', async ({ page }) => {
+  await cuCota(page);
+  // A doua cotă pe aceeași foaie: înălțimea dreptunghiului.
+  await clic(page, { x: 120, y: 20 });
+  await clic(page, { x: 120, y: 80 });
+  await clic(page, { x: 140, y: 50 });
+  await expect(cote(page)).toHaveCount(2);
+  await page.locator('[data-unealta="selectie"]').click();
+  await ochiFoaie(page).click();
+  await expect(cote(page)).toHaveCount(0);
+  await ochiFoaie(page).click();
+  await expect(cote(page)).toHaveCount(2);
+  // O foaie nouă, activă, fără cote: n-are ochi; foaia 1, acum vecină, îl păstrează pe rândul ei.
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(page.locator('.lista-vectori [data-foaie]')).toHaveCount(2);
+  await expect(ochiFoaie(page, 1)).toHaveCount(0);
+  await expect(ochiFoaie(page, 0)).toHaveCount(1);
+  const comutator = page.locator('[data-actiune="vedere.toate-foile"]');
+  if ((await comutator.getAttribute('aria-pressed')) !== 'true') await comutator.click();
+  const vecine = page.locator('[data-testid="strat-cote"] .cote-vecine g[data-cota]');
+  await expect(vecine).toHaveCount(2);
+  await ochiFoaie(page, 0).click();
+  await expect(ochiFoaie(page, 0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(vecine).toHaveCount(0);
+  await ochiFoaie(page, 0).click();
+  await expect(vecine).toHaveCount(2);
 });
 
 test('„Arată cotele” din paletă: ascunde și arată cotele pe pânză (setarea „Cotele pe pânză”)', async ({ page }) => {
