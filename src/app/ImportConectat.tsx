@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
 import { ruleaza, type Registru, type RezultatActiune } from '../ui/actiuni.ts';
-import { formatImport } from '../io/formatImport.ts';
+import { esteModel, formatImport } from '../io/formatImport.ts';
+import { OCTETI_MAXIMI as OCTETI_MODEL } from '../model3d/retea.ts';
 import { TRASARE_IMPLICITA } from '../io/imagine.ts';
 import {
   PLAFON_IMPORT, pregatesteImagineaFoii, type AlegeriImport, type ContextImport, type FisierImport, type ImportPregatit,
@@ -18,6 +19,7 @@ import { asezarePeImagine, numeFisierImagine, zonaInPixeli, type ZonaRelativa } 
 import { utilizarea } from './utilizare.ts';
 import { esteRelief, type RezultatImagine } from '../ui/AlegereRezultat.tsx';
 import { FereastraRelief, type TintaStrat } from './FereastraRelief.tsx';
+import { FereastraModel } from './FereastraModel.tsx';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
 export const mesaje = mesajeGata();
@@ -101,6 +103,10 @@ type Props = {
 function stareInitiala(f: File): StareDialog {
   const baza = { fisier: null, nume: f.name, ...ALEGERI, pxAutomat: false } as const;
   // O arhivă are fraza ei (ADR 0232 §C.13): o extensie lăsată aici se instalează din meniul Extensii.
+  // Un model 3D (ADR 0350 §8): fereastra lui, cu plafonul lui (300 MB, ADR 0350 §2); nu ușa vectorilor.
+  if (esteModel(f.name, f.type)) {
+    return f.size > OCTETI_MODEL ? { ...baza, stare: { ok: false, cod: 'octeti', detaliu: String(f.size) } } : { ...baza, stare: 'citire' };
+  }
   if (formatImport(f.name, f.type) === null) return { ...baza, stare: { ok: false, cod: /\.zip$/i.test(f.name) ? 'zip' : 'tip' } };
   if (f.size > PLAFON_IMPORT.octeti) return { ...baza, stare: { ok: false, cod: 'octeti', detaliu: String(f.size) } };
   return { ...baza, stare: 'citire' };
@@ -186,8 +192,8 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     f.arrayBuffer().then((b) => {
       if (c !== cerere.current) return;
       const fisier = { nume: f.name, octeti: new Uint8Array(b) };
-      // O imagine făcută relief (ADR 0310 §7): fără trasare; fereastra reliefului își face singură calculul.
-      if (esteRelief(rezultatAcum.current) && esteImagine(f.name)) setDialog({ fisier, nume: f.name, ...ALEGERI, pxAutomat: false, stare: 'citire' });
+      // O imagine făcută relief (ADR 0310 §7) sau un model 3D (ADR 0350 §8): fără trasare; fereastra lor își face singură calculul.
+      if ((esteRelief(rezultatAcum.current) && esteImagine(f.name)) || esteModel(f.name, f.type)) setDialog({ fisier, nume: f.name, ...ALEGERI, pxAutomat: false, stare: 'citire' });
       else citeste(fisier, ALEGERI, false);
     }, (e: unknown) => {
       if (c === cerere.current) setDialog({ fisier: null, nume: f.name, ...ALEGERI, pxAutomat: false, stare: { ok: false, cod: 'parsare', detaliu: String(e) } });
@@ -306,6 +312,17 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     };
     citeste(dialog.fisier, a, dialog.pxAutomat, dialog.stare === 'citire' ? undefined : dialog.stare);
   };
+  // Modelul 3D (ADR 0350 §8): fereastra „Model 3D”, cu fișierul citit.
+  if (!dinFoaie && dialog.fisier && esteModel(dialog.fisier.nume, '')) {
+    const f = dialog.fisier;
+    return (
+      <FereastraModel key={`${k}:${f.nume}`} nume={f.nume} octeti={f.octeti}
+        stareImporta={(p) => stareImporta(p, loc)} importa={(p) => importa(p, loc)} onImportat={urmatorul} onInchide={inchide}
+        jurnal={(e) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }}
+        {...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {})}
+        {...(de === undefined ? {} : { de })} />
+    );
+  }
   // Relieful din imagine (ADR 0310 §7): fereastra lui, cu fișierul citit; nu din imaginea de pe foaie (ADR 0272 §7).
   if (esteRelief(rezultat) && !dinFoaie && dialog.fisier && esteImagine(dialog.fisier.nume)) {
     const f = dialog.fisier;
