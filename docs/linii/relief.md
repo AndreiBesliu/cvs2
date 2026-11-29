@@ -429,3 +429,13 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **Un relief importat stă pe matricea identitate:** o probă e2e a unei coordonate de pe foaie mută întâi relieful (F20).
   - **Trigonometria pe care o compară harta din browser cu cea din Node trece prin seriile nucleului** (`sinCosGrade`,
     `tanGrade`), nu prin `Math`: Edge și Node diferă pe ultimul bit.
+- **29.11: 19.1↑g gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑g”), peste 19.1↑c–f (se unește cu ele): netezirea
+  (gaussiană, raza = 3σ, de N ori, golul umplut sau gol) și îngroșarea sau subțierea cu o sferă, în `src/relief/vecinatate.ts`, în
+  cererea `operatie`, stratul copt. Otrăvurile 25 / 25. Pornirea +0, totalul +1,8 kB (988,1 / 1 200). Urmează, la cuvântul
+  owner-ului: 19.1↑h (estomparea și pantele pereților) sau restul lui 19.1↑c, cu numărul.
+  - **O netezire care trebuie să păstreze volumul și constantele oglindește marginea** (operatorul simetric): renormalizarea la
+    margine (netezirea importului) nu păstrează volumul, iar împărțirea masei pe vecini nu păstrează o constantă.
+  - **Probele umplerii golului pun o celulă plină și pe prima celulă a liniei:** o fereastră glisantă greșită la capăt scapă
+    altfel (otrava G08).
+  - **Offsetul naiv are ~3 ns pe vecin;** peste plafonul de calcul se refuză cu raza care încape. Un algoritm O(celule · R)
+    (anvelopa semicercurilor pe rânduri) e de făcut doar dacă cineva cere raze mari pe reliefuri mari.

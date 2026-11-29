@@ -17931,3 +17931,20 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   refacere, rândul 0324 apărea de două ori în indexul ADR: cel vechi, scos.
 - **Registrul:** decizia, rândul de stare al Reliefului 2, ADR 0325 (acceptat; v37 în loc de v34), indexul liniilor, nota
   sesiunii principale. Cuvintele owner-ului din sesiunea liniei rămân de verificat în transcriere.
+
+## 2026-11-29 — Linia reliefului: 19.1↑g, netezirea și offsetul pe strat (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑g”. **Started:** 29.11, 19:01, pe `wip/19.1-relief2` (peste 19.1↑c–f, se unește cu ele).
+**Completed:** 29.11, 19:30, pe `5ae56eca` (codul în `92807d7a`, proba întărită în `5ae56eca`); fără agenți.
+
+- În **Operațiile pe strat**, **Netezirea** (gaussiană, raza = cât ajunge, 3σ, de 1 până la 20 de ori; golul se umple, ca 0, sau
+  rămâne gol; implicit umplut pe un strat care adună sau scade) și **Îngroșarea sau subțierea** cu o sferă de rază cât distanța
+  (conturul crește, respectiv scade). Marginea grilei se oglindește: volumul și constantele se păstrează. Nucleul nou, pur,
+  `src/relief/vecinatate.ts` (exp-ul propriu, doar + − × ÷ și √), în cererea `operatie`, cu plafonul de calcul (1,5 · 10⁹
+  vecini) și raza cea mai mare care încape, spusă. Stratul copt; un pas de anulare.
+- **Proba:** `relief.netezire.test.ts` (9: volumul și constanta; vârful izolat; paraboloidul cu 2 · a · N · m₂; platoul ± r,
+  calota, dualitatea; forța brută cu goluri; emisfera R ± r în eroarea din curbură; refuzurile; workerul; emisfera îngroșată și
+  netezită, tăiată, judecată de oracolul 3D), `relief.netezire.spec.ts` (e2e: netezirea și subțierea pe cupolă, hărțile din Node,
+  compusul pe hârtie, conturul; refuzurile; anularea; golul după mod). **Otrăvurile:** `19.1g.py`, 25 / 25, martorul a scăpat;
+  G08 (umplutul de la prima celulă a liniei) scăpase întâi, prinsă după întărire; F16 din `19.1f.py`, mutată, prinsă.
+  **Mărimea:** pornirea +0 (cu ușa 118,5 / 125), totalul +1,8 kB (988,1 / 1 200).

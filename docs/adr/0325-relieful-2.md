@@ -408,3 +408,47 @@ Probele:
   - negativul pe cupolă, cu compusul pe hârtie (jumătatea imaginii plus negativul cupolei), stratul copt și harta din Node;
   - planul prin trei puncte, în locul valorilor, cu harta din Node (dus în grilă cu matricea din documentul salvat);
   - refuzurile (factorul 0, trei puncte pe o dreaptă) și anularea.
+
+## Implementarea 19.1↑g (netezirea și offsetul)
+
+La „pornește 19.1↑g” al owner-ului. Ambele sunt operații pe strat, ca în 19.1↑f: în workerul reliefului (cererea `operatie`), cu
+stratul copt și un pas de anulare. Nucleul e `src/relief/vecinatate.ts` (pur); `operatii.ts` doar le trimite acolo.
+
+- **Netezirea** e gaussiană, cu raza r în mm luată drept cât ajunge: σ = r / 3, nucleul tăiat la R = ⌊r / c⌋ celule și împărțit
+  la sumă, întâi pe rânduri, apoi pe coloane, de 1 până la 20 de ori. O rază sub o celulă se refuză.
+  - **Marginea grilei se oglindește** (jumătate de celulă dincolo de capăt). Așa, operatorul fiecărei treceri e simetric, cu suma
+    1 pe fiecare rând și pe fiecare coloană: păstrează volumul (Σ z) **și** o valoare constantă. Un nucleu doar renormalizat la
+    margine (ca netezirea de la import) n-ar păstra volumul; unul care doar împarte masa n-ar păstra constanta.
+  - **Golul, la alegere:** „se umple (ca 0)” (golul primește din vecini; o celulă goală devine plină dacă are o celulă plină la cel
+    mult R celule pe linia trecerii) sau „rămâne gol” (fiecare șir de celule pline e netezit singur, cu oglinda la capetele lui).
+    Implicit se umple pe un strat care adună sau scade, unde golul e totuna cu 0 (marginea unei forme se înmoaie în jur); pe
+    celelalte moduri, unde 0 ar schimba compusul, rămâne gol. Volumul se păstrează în ambele.
+  - exp-ul e o serie a lui e^(−x / 16), ridicată apoi la pătrat de patru ori (`expNeg`): doar + − × ÷, deci aceeași hartă în
+    browser și în Node.
+- **Offsetul** e suprafața mutată de o sferă de rază r, pe discul celulelor la cel mult r (între centre): îngroșarea e
+  max (z(q) + √(r² − d²)), subțierea min (z(q) − √(r² − d²)). Un platou urcă sau coboară exact cu r.
+  - **Conturul crește la îngroșare și scade la subțiere, cu r:** îngroșarea umple o celulă goală cu o celulă plină pe disc,
+    subțierea golește una cu o celulă goală pe disc. Așa, emisfera de rază R devine exact emisfera R + r, respectiv R − r, cu
+    conturul ei (fără o treaptă la marginea formei). Dincolo de marginea grilei nu se uită: relieful continuă acolo. Cele două
+    sunt duale: subțierea lui f e minus îngroșarea lui −f, bit cu bit.
+  - În panou: **Sensul** (îngroașă, subțiază) și **Distanța** (mm).
+- **Plafonul de calcul:** ~3 ns pe vecin, măsurat pe 1000². Peste 1,5 · 10⁹ vecini vizitați (netezirea: treceri × 2 × celule ×
+  (2R + 1); offsetul: celule × celulele discului), refuzul spune raza cea mai mare care încape. Pe un relief de 4000 × 4000 de
+  celule de 0,1 mm: netezirea de două ori cu raza de cel mult 1,1 mm, offsetul cu cel mult 0,5 mm. Un algoritm mai rapid pentru
+  offset (anvelopa pe rânduri, O(celule · R)) vine doar dacă cere cineva raze mai mari pe reliefuri mari.
+
+Probele:
+- `relief.netezire.test.ts`, pe hârtie:
+  - netezirea: volumul păstrat în ambele feluri ale golului, pe marginea grilei și cu goluri; constanta, constantă;
+  - un vârf izolat devine produsul ponderilor gaussiene ale oracolului (exp din `Math`);
+  - „golul se umple” umple exact pătratul de N · R celule în jurul celulelor pline, și de la marginea grilei;
+  - un paraboloid cu pantă coboară în interior exact cu 2 · a · N · m₂ (m₂, momentul al doilea al nucleului);
+  - offsetul: platoul ± r; o celulă singură devine o calotă de rază r; dualitatea;
+  - forța brută pe o grilă cu goluri, valorile și conturul;
+  - emisfera R ± r, niciodată de partea greșită a sferei exacte și cel mult cu eroarea de eșantionare de cealaltă
+    (½ · κ · c² / 2, cu κ din curburile celor două sfere);
+  - refuzurile și raza cea mai mare care încape;
+  - workerul (harta lui = funcția pură pe harta decodată);
+  - **o emisferă îngroșată și netezită, tăiată, judecată de oracolul 3D.**
+- `relief.netezire.spec.ts` (e2e): netezirea și subțierea pe cupolă, cu hărțile din Node, compusul pe hârtie și conturul care
+  crește apoi scade; refuzurile (de câte ori 0; o rază sub o celulă, de la worker); anularea; golul implicit după modul stratului.
