@@ -68,3 +68,61 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 - 29.11: nota și ramura, făcute de sesiunea principală; sesiunea liniei, pornită de ea la 14:03, cu brief-ul ca prim
   mesaj. Urmează ADR 0350 propus.
+- 29.11: **ADR 0350 propus** (`docs/adr/0350-modelele-3d-importul-campul-zonele-decuparea.md`), cu schița
+  (<https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ>; răspunsurile se salvează în pagină, în `raspunsuri/owner`, citite
+  cu unealta bazei artifactului) și opt întrebări. Doar documente. **Codul (20.1↑a, oracolul) așteaptă răspunsurile
+  owner-ului.**
+  - Pe scurt, propunerea: modelul e un element nou (`model`, v33 de cerut la migrare), cu rețeaua în browser
+    (`cncvs2-modele`); câmpul conservativ se face din triunghiuri și e derivat (nu intră în dalele reliefului, a căror
+    cuantizare rotunjește la cel mai apropiat cod); CAM-ul e cel al reliefului, cu o cusătură „de unde vine câmpul” în
+    `src/cam/reliefFinisare.ts` (**de spus sesiunii principale înaintea feliei 20.1↑d**); zonele pe operație, și pentru
+    reliefuri (**tot de spus întâi**); decuparea 3D = profilul de azi cu „De la Z”.
+  - `trimesh` (martorul cititoarelor) e o descărcare nouă: doar cu acordul owner-ului (întrebarea 5).
+
+- 29.11: **ADR 0350 acceptat** („Da, 1a–8a”). **20.1↑a gata pe ramură** (oracolul și contractul, ADR 0351; doar probe
+  și documente): `test/oracles/model3d.ts`, `test/unit/model3d.oracol.test.ts` (13 / 13). Urmează **20.1↑b**: nucleul
+  (`src/model3d/`: cititorul STL, rețeaua, așezarea, câmpul pe benzi, workerul modelului) și corpusul Python al STL-ului,
+  cu `trimesh` (descărcarea, aprobată prin 5a).
+  - **De ținut minte:** drop-cutter-ul exact pe triunghiuri exista deja în oracolul reliefului (`relief3d.ts`: `IndexO`,
+    `clExact`, `judecaTraseul`, simulatorul de material) și lucrează pe orice listă de triunghiuri: oracolul modelelor îl
+    folosește, nu-l rescrie.
+  - **Locul pe Z e al operației** (`planZero`), nu al rețelei: rețeaua așezată are baza la 0 (ADR 0351 §2.6).
+  - **Un contact exact pe latura unei celule nu se poate hotărî în virgulă mobilă:** judecata câmpului are marginile cu
+    ε (pătratul strâns, pătratul lărgit); nucleul nu trebuie să dea aceleași goluri la bit pe laturi.
+  - **Un câmp nu se compară cu `fround` al maximului:** `fround` poate coborî sub el (0,7); se ia cel mai mic Float32 de
+    deasupra (`susFloat32O`).
+
+- 29.11: **20.1↑b gata pe ramură** (nucleul, fără interfață și fără document nou; ADR 0350, „Implementarea (20.1↑b)”):
+  `src/model3d/` (`retea.ts`, `stl.ts`, `asezare.ts`, `camp.ts`), workerul modelului (`src/jobs/lucratorModel.ts`,
+  `calculModel.ts`, `bazinModel.ts`), regula `model3d-doar-model-geom`, corpusul Python cu `trimesh`
+  (`test/oracles-py/model3d_corpus.py`, `test/fixtures/model3d/`, verificat în CI). Aplicația construită nu se schimbă
+  (nimic nu importă încă nucleul): pornirea +0, totalul +0. Urmează **20.1↑c** (documentul cu forma `model`, baza
+  `cncvs2-modele`, „Importă…” cu „Model 3D”, desenul pe planșă, panoul): **întâi numărul schemei, cerut sesiunii
+  principale (v33 e al frezelor din 29.11; următorul e v34)**.
+  - **De ținut minte:** așezarea se face pe fiecare vârf, pas cu pas, nu cu o matrice compusă: așa iese la bit ca
+    oracolul pe așezările drepte. Rețeaua așezată nu se ține în memorie (360 MB la plafon): câmpul o așază din nou la
+    fiecare bandă.
+  - **Corpusul Python nu compară octeții JSON-ului între mașini** (numpy poate diferi pe ultimul bit): fișierele STL se
+    cer octet cu octet, valorile la 10⁻⁷. Vârfurile semisferei sunt rotunjite la miimi, ca octeții STL să nu țină de
+    biblioteca de matematică.
+  - `trimesh.load(…, process=False)` nu contopește vârfurile, deci `is_watertight` e fals pe orice STL: martorul cere
+    cutia, aria și volumul.
+
+- 29.11: **20.1↑c-1…3 gata pe ramură** (fără document nou; „Importă” încă oprit): baza `cncvs2-modele`
+  (`src/app/modelStocare.ts`), celula aleasă singură (`celulaAutomata`) și previzualizarea din workerul modelului,
+  fereastra „Model 3D” (`src/app/FereastraModel.tsx`, `src/app/modelImport.ts` cu `ModelDeImportat`), capitolul din
+  manual. Pornirea +0, totalul +6,7 kB (974,7 / 1 200). **Urmează felia cu schema nouă** (forma `model` în document,
+  „Importă”, desenul pe planșă, secțiunea Modelul): v33 e în `main` (16.B↑a), iar v34 și v35 sunt ale frezelor (16.B↑b, 16.B↑c), deci **forma
+  `model` ia v36** (migrarea v35 → v36, „mai nouă” = 37, dată de sesiunea principală pe 29.11, după ce v35 intră în `main`).
+  - 20.1↑c-4: curățarea rețelelor nefolosite, legată la pornire în `App.tsx` (ca la imagini și reliefuri), cu proba e2e.
+  - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
+    previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
+
+## Deciziile owner-ului
+
+- 29.11, în sesiunea liniei, la cele opt întrebări din ADR 0350: **„Da, 1a–8a”**. Deci: modelul e un element nou, cu
+  rețeaua lui; întâi STL și tăierea, apoi OBJ și 3MF, zonele, decuparea, placa, formatele vechi; plafonul 5 M de
+  triunghiuri și 300 MB; oracolul îl scrie sesiunea liniei, înaintea nucleului; `trimesh` (MIT) ca martor al
+  cititoarelor, în venv-ul oracolelor și în CI (descărcarea, aprobată); zonele pe operație, și pentru reliefuri;
+  decuparea 3D ca rol al modelului, cu „Fă conturul vector”; placa 20 ca placa 18 (MDF de 18 mm, T1 plată Ø6, T2 bilă
+  Ø6), cu trepte de 3 mm și semisfera R15.

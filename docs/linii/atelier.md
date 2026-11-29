@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei (3.Ca–3.Cp și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile pe forma din cvs2 (3.Ca–3.Cq și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -38,9 +38,9 @@ sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomand
 (`e1b2d6e6`).** **3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286; 18.52.0), la „ok, continua cu felia urmatoare din
 nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `main` pe 29.11 (`73df8ba5`).** **3.Cp
 (întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
-recomandările aplicate; raportată sesiunii principale după aducerea lui `main`.** **3.Cq (știfturile LEGO pe forma din cvs2,
-ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; gata local, raportată după
-unirea lui 3.Cp.** Versiunea următoare a pachetului: 18.55.0._
+recomandările aplicate; unită în `main` pe 29.11 (`bf9cc268`).** **3.Cq (știfturile LEGO pe forma din cvs2,
+ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; raportată sesiunii
+principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.55.0._
 
 ## Numerele liniei
 
@@ -886,7 +886,7 @@ unirea lui 3.Cp.** Versiunea următoare a pachetului: 18.55.0._
 - **Contactul prin „vârfuri în volum” nu vede bolțul în clemă**: vârfurile bolțului stau doar pe capetele lui (la |x| 6,55),
   în afara fălcilor; contactul îl dau vârfurile inelului care intră în bolț. Proba tragerii merge deci în ambele sensuri.
 
-## 3.Cp, gata (29.11, în cloud): întinzătorul șenilei, placa de întindere (ADR 0287)
+## 3.Cp, gata (29.11, în cloud; unită în `main` în `bf9cc268`): întinzătorul șenilei, placa de întindere (ADR 0287)
 
 - **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11, după 3.Co), întinzătorul era rămas
   „felia următoare” în ADR 0286 și în planul ADR 0280. O decizie nouă (ce fel de întinzător), deci ADR-ul ei din intervalul

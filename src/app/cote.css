@@ -94,6 +94,24 @@
   fill: var(--cota);
 }
 
+/* Unghiurile măsurii (felia 10.4↑k): laturile alese, îngroșate, și arcul mic din colțul de sub cursor. */
+.masura .masura-latura {
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 0.55;
+}
+
+.masura .masura-arc {
+  fill: none;
+  stroke: var(--cota);
+  stroke-width: 1.5;
+}
+
+.cip-masura .masura-laturi {
+  margin-inline-start: 0.5rem;
+  font-weight: 600;
+}
+
 .cip-masura {
   position: absolute;
   pointer-events: auto;

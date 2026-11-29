@@ -31,7 +31,8 @@ import {
   tolerantaCota, TOLERANTA_MAXIMA, type PunctCota,
 } from '../model/cote.ts';
 import {
-  caleArc, cifraCuToleranta, desenCota, distantaDinCursor, distantaLaDesen, distantaRadiala, felAutomat, linieUnghiDinCursor, scrieCifra, textCota, textValoare,
+  caleArc, cifraCuToleranta, desenCota, distantaDinCursor, distantaLaDesen, distantaRadiala, felAutomat, linieUnghiDinCursor, scrieCifra, scrieUnghi, textCota,
+  textValoare,
   type CapatDesen, type DesenCota, type FelLiniar, type FormatCifre, type StilCota,
 } from '../model/desenCota.ts';
 import type { AncoraCota, Cota, Document, FelCota, FormaDoc, LegaturaCota } from '../model/document.ts';
@@ -41,12 +42,15 @@ import type { ElementLume } from '../model/lume.ts';
 import '../model/judecataCote.ts';
 import { cotaLungimeLa } from '../model/coteLungime.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
+import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { alegeCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
+import { useInZona } from './inZona.ts';
 import './cote.css';
-import { formatCote, optiuniLipireCote, setariCote, stilCote, useSetariCote, type SetariCote } from './setariCote.ts';
+import { usePragZoomCote } from './pragZoomCote.ts';
+import { distantaPeEcran, formatCote, optiuniLipireCote, setariCote, stilCote, stilPeEcran, useSetariCote, type SetariCote } from './setariCote.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 
@@ -84,6 +88,18 @@ const felLaPornire = (s: SetariCote): FelUnealta => (s.comportament.pornire === 
 /** Un capăt pus: punctul și legătura lui; `foaie`, la Măsoară, când punctul e al altei foi (felia 10.4↑f). */
 type Capat = { readonly p: Punct; readonly legatura: LegaturaCota | null; readonly foaie?: string };
 const ancoraDin = (c: Capat): AncoraCota => (c.legatura ? { x: c.p.x, y: c.p.y, legatura: c.legatura } : { x: c.p.x, y: c.p.y });
+/** O latură dreaptă pe care s-a dat clic în Măsoară (felia 10.4↑k): elementul, segmentul și capetele ei, vârfuri ale formei. */
+type LaturaMasura = { readonly id: string; readonly k: number; readonly capete: readonly [Capat, Capat] };
+/** Colțul de sub cursor în Măsoară: vârful, vecinii lui pe cele două laturi drepte și unghiul dintre ele, în grade. */
+type ColtMasura = { readonly varf: Capat; readonly inainte: Capat; readonly dupa: Capat; readonly grade: number };
+/** Măsura: cele două puncte și, dacă s-a dat clic pe laturi drepte, laturile lor (pentru unghiul dintre ele). */
+type Masura = { readonly a: Capat; readonly b: Capat | null; readonly la: LaturaMasura | null; readonly lb: LaturaMasura | null };
+const aceeasiLatura = (x: LaturaMasura, y: LaturaMasura): boolean => x.id === y.id && x.k === y.k;
+/** Ce se vede între cele două laturi ale măsurii (a doua: cea apăsată, sau cea de sub cursor), sau null. */
+function intreLaturileMasurii(m: Masura, a_doua: LaturaMasura | null, capat: Punct): IntreLaturi | null {
+  if (!m.la || !a_doua || aceeasiLatura(m.la, a_doua)) return null;
+  return intreLaturi([m.la.capete[0].p, m.la.capete[1].p], m.a.p, [a_doua.capete[0].p, a_doua.capete[1].p], capat);
+}
 
 /**
  * Ce s-a ales până acum din cota începută: capetele puse, felul hotărât de alegere (o latură: aliniata; două laturi: unghiul
@@ -252,7 +268,7 @@ const idCota = idCotaNou;
 const esteSerie = (f: FelUnealta): f is ModSerie => f === 'lant' || f === 'baza';
 /** O serie pornită: starea ei (pură) și capătul din care pleacă cota următoare, cu legătura lui. */
 type Serie = { readonly s: StareSerie; readonly din: Capat };
-/** Depărtarea dintre liniile de bază: două înălțimi de cifră (7 mm la cifrele implicite de 3,5). */
+/** Depărtarea dintre liniile de bază: două înălțimi de cifră, cu stilul pânzei (24 px pe ecran la cifrele implicite de 12 px). */
 const pasBaza = (stil: StilCota): number => 2 * stil.inaltime;
 
 /**
@@ -323,7 +339,14 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     if (!unealta || uidCont === null || config === null) return;
     import('./preferinteSincronizare.ts').then((m) => { m.legaSetarileCotelor(uidCont, config); }, () => undefined);
   }, [unealta, uidCont, config]);
-  const stil = useMemo(() => stilCote(setari), [setari]);
+  // Stilul hârtiei (în mm: exportul, „Fă desen din cotă”) și cel al pânzei (felia 10.4↑h): cifra, capetele și golurile au pe
+  // ecran mărimea aleasă în pixeli, la orice zoom de la pragul aplicației în sus.
+  const stilHartie = useMemo(() => stilCote(setari), [setari]);
+  // Pragul de zoom: cel hotărât de owner din /admin, venit din cont și ținut în browser (felia 10.4↑l); altfel implicitul.
+  const pragZoom = usePragZoomCote();
+  const stil = useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, pragZoom), [stilHartie, setari.cifre.ecran, vedere.scara, pragZoom]);
+  // Distanțele puse de aplicație (linia din Setări, eticheta unei lungimi) urmează cifrele de pe ecran, în aceeași proporție.
+  const distanta = distantaPeEcran(setari.linii.distanta, stilHartie, stil);
   const format = useMemo(() => formatCote(setari, virgula), [setari, virgula]);
   const foaie = doc.foi[indexFoaie];
   const idFoaie = foaie?.id ?? '';
@@ -364,7 +387,10 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     return v.length ? [...surse, ...v] : surse;
   }, [unealta, fel, toateFoile, doc, indexFoaie, surse]);
   const [cursor, setCursor] = useState<{ readonly p: Punct; readonly shift: boolean } | null>(null);
-  const [masura, setMasura] = useState<{ readonly a: Capat; readonly b: Capat | null } | null>(null);
+  const [masura, setMasura] = useState<Masura | null>(null);
+  // Unghiurile din Măsoară (felia 10.4↑k): colțul de sub cursor (fără niciun clic) și latura de sub cursor, a doua a măsurii.
+  const [coltM, setColtM] = useState<ColtMasura | null>(null);
+  const [laturaM, setLaturaM] = useState<LaturaMasura | null>(null);
   // Lanțul sau linia de bază pornite: fiecare clic pune cota următoare, până la Esc (felia 10.4↑d-1).
   const [serie, setSerie] = useState<Serie | null>(null);
   // Cota aleasă stă în depozitul cotelor (`coteVedere.ts`): panoul o descrie, iar lista o poate alege.
@@ -376,6 +402,10 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const [trage, setTrage] = useState<{ readonly fel: 'capat'; readonly k: number; readonly c: Capat } | { readonly fel: 'linie'; readonly linie: NonNullable<Cota['linie']> } | null>(null);
   const [motiv, setMotiv] = useState<string | null>(null);
   const radacina = useRef<HTMLDivElement | null>(null);
+  // Cipurile măsurii rămân în zona liberă a pânzei, nu sub panouri (butoanele lor trebuie să se poată apăsa).
+  const cipMasura = useRef<HTMLSpanElement | null>(null), cipColt = useRef<HTMLSpanElement | null>(null);
+  useInZona(cipMasura);
+  useInZona(cipColt);
 
   // D (felul de pornire, după setare) sau M (Măsoară): o cerere nouă a editorului.
   const ultimaCerere = useRef(cerere.n);
@@ -447,7 +477,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           const f = await tx.incarcaFont(tx.FONT_COTE);
           if (!f.ok) return { ok: false, motiv: 'editare.cote.motiv.font' };
           const s = acum.current;
-          const g = m.geometrieCota(s.doc, s.indexFoaie, id, { stil: s.stil, format: s.format, cifre: tx.cifreDinFont(f.font) });
+          const g = m.geometrieCota(s.doc, s.indexFoaie, id, { stil: s.stilHartie, format: s.format, cifre: tx.cifreDinFont(f.font) });
           if (!g) return { ok: false, motiv: 'motiv.nimic-ales' };
           const forme: FormaDoc[] = g.contururi.map((k) => ({ tip: 'cale', inchis: k.inchis, varfuri: k.varfuri.map((v) => structuredClone(v)) }));
           const r = s.onDesen(forme, sterge ? s.cote.filter((c) => c.id !== id) : null);
@@ -462,7 +492,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // colțurile cutiei, într-un singur pas. O cerere se face o singură dată, și după o montare din nou a stratului.
   const coteaza = useRef<() => void>(() => undefined);
   coteaza.current = (): void => {
-    const noi = coteSelectie(doc, indexFoaie, selectie, setari.linii.distanta, cote, setari.comportament.legate);
+    const noi = coteSelectie(doc, indexFoaie, selectie, distanta, cote, setari.comportament.legate);
     if (noi.length === 0) {
       setMotiv(t('editare.cote.motiv.selectie'));
       return;
@@ -474,7 +504,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Lungimea laturii sau a conturului de lângă clicul dreapta (felia 10.4↑e-2): o cotă nouă, aleasă (cu panoul ei).
   const lungimea = useRef<(p: Punct, tol: number, pe: 'latura' | 'contur') => void>(() => undefined);
   lungimea.current = (p, tol, pe): void => {
-    const c = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));
+    const c0 = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));
+    // Linia etichetei, pe măsura cifrelor de pe ecran.
+    const c: Cota | null = c0?.linie ? { ...c0, linie: { ...c0.linie, d: distantaPeEcran(c0.linie.d, stilHartie, stil) } } : c0;
     if (!c) {
       setMotiv(t('editare.cote.motiv.latura'));
       return;
@@ -499,8 +531,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
 
   useEffect(() => {
     const el = radacina.current;
@@ -598,6 +630,41 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       const picior = { x: b[0].p.x + t * e2.x, y: b[0].p.y + t * e2.y };
       return { capete: [{ p: a[0].p, legatura: null }, { p: picior, legatura: null }], fix: 'aliniata', latura: null, cerc: null };
     };
+    /**
+     * Latura dreaptă de sub cursor, pentru unghiul din Măsoară (felia 10.4↑k): nu într-un vârf (acolo se întâlnesc două
+     * laturi) și doar a unei forme de pe foaia activă.
+     */
+    const laturaMasurii = (w: Punct, tl: PunctTinta<LegaturaCota | PunctVecin> | null): LaturaMasura | null => {
+      if (tl?.fel === 'varf') return null;
+      const sub = segmentLa(w);
+      return sub?.fel === 'latura' ? { id: sub.id, k: sub.k, capete: sub.capete } : null;
+    };
+    /**
+     * Colțul din vârful de sub cursor: un vârf al unei forme de pe foaia activă, în care se întâlnesc două laturi drepte.
+     * Vecinii lui sunt vârfuri ale formei (legate după setare, ca orice capăt), pentru cota păstrată cu Enter.
+     */
+    const coltLa = (tl: PunctTinta<LegaturaCota | PunctVecin> | null): ColtMasura | null => {
+      const d = tl?.date;
+      if (!tl || tl.fel !== 'varf' || !d || !('instanta' in d) || d.loc.fel !== 'varf') return null;
+      const s = acum.current, tol = TOLERANTA_PX / s.vedere.scara, legate = s.setari.comportament.legate;
+      const kVarf = d.loc.k;
+      for (const sursa of s.surse) {
+        const k = sursa.cutie;
+        if (!sursa.contur || tl.p.x < k.minX - tol || tl.p.x > k.maxX + tol || tl.p.y < k.minY - tol || tl.p.y > k.maxY + tol) continue;
+        const pts = sursa.puncte();
+        const varf = (i: number): PunctTinta<LegaturaCota> | undefined =>
+          pts.find((q) => q.fel === 'varf' && q.date?.instanta === d.instanta && q.date.nod === d.nod && q.date.loc.fel === 'varf' && q.date.loc.k === i);
+        if (!varf(kVarf)) continue;
+        const colt = coltContur(sursa.contur(), kVarf);
+        if (!colt) return null;
+        const grade = unghiColt(colt.inainte, colt.varf, colt.dupa);
+        const va = varf(colt.kInainte), vv = varf(kVarf), vb = varf(colt.kDupa);
+        if (grade === null || !va || !vv || !vb) return null;
+        const leg = (q: PunctTinta<LegaturaCota>): Capat => ({ p: q.p, legatura: legate ? q.date : null });
+        return { varf: leg(vv), inainte: leg(va), dupa: leg(vb), grade };
+      }
+      return null;
+    };
     const scrie = (lista: readonly Cota[]): boolean => {
       const r = acum.current.onScrie(lista);
       if (!r.ok) setMotiv(t(r.motiv));
@@ -624,8 +691,12 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       panza.setPointerCapture(e.pointerId);
       const w = inLume(e);
       if (s.fel === 'masoara') {
-        const { c } = lipit(e);
-        setMasura((m) => (!m || m.b ? { a: c, b: null } : { a: m.a, b: c }));
+        // Un clic pe o latură dreaptă ține minte și latura: cu amândouă punctele pe laturi, măsura spune și unghiul dintre ele.
+        const { c, t: tl } = lipit(e);
+        const lat = c.foaie === undefined ? laturaMasurii(w, tl) : null;
+        setColtM(null);
+        setLaturaM(null);
+        setMasura((m) => (!m || m.b ? { a: c, b: null, la: lat, lb: null } : { a: m.a, b: c, la: m.la, lb: lat }));
         return;
       }
       // Lanțul sau linia de bază pornite: punctul de sub maus pune cota următoare, din capătul seriei.
@@ -750,6 +821,11 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       if (e.target !== panza) return;
       const r = lipit(e);
       setTinta(r.t);
+      if (s.fel === 'masoara') {
+        // Fără nicio măsură: unghiul colțului de sub cursor. Cu primul punct pe o latură: latura de sub cursor, a doua.
+        setColtM(!s.masura ? coltLa(r.t) : null);
+        setLaturaM(s.masura && !s.masura.b && s.masura.la && r.c.foaie === undefined ? laturaMasurii(inLume(e), r.t) : null);
+      }
       // Locul liniei de cotă urmează mausul liber; altfel cursorul lipit e capătul elastic al cotei începute sau al măsurii.
       setCursor({ p: s.fel !== 'masoara' && asteapta(s.puse) ? inLume(e) : r.c.p, shift: e.shiftKey });
     };
@@ -802,6 +878,15 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         if (s.aleasa) { ia(); setAleasa(null); return; }
         return;
       }
+      // Măsoară, cu cursorul pe un colț și fără nicio măsură: unghiul colțului, păstrat ca o cotă (vârful și cele două laturi).
+      if (e.key === 'Enter' && s.unealta && s.fel === 'masoara' && s.coltM) {
+        ia();
+        const { varf, inainte, dupa } = s.coltM;
+        setMasura(null);
+        setColtM(null);
+        puneCota([varf, inainte, dupa], 'unghi', { d: s.distanta });
+        return;
+      }
       if (e.key === 'Enter' && s.masura?.b) {
         ia();
         const { a, b } = s.masura;
@@ -811,7 +896,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           return;
         }
         setMasura(null);
-        if (Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) > 1e-9) puneCota([a, b], 'aliniata', { d: s.setari.linii.distanta });
+        if (Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) > 1e-9) puneCota([a, b], 'aliniata', { d: s.distanta });
         return;
       }
       if (!s.aleasa) return;
@@ -895,6 +980,16 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Măsura: de la primul punct la al doilea (sau la cursor), cu cifrele lângă capăt.
   const capatMasura = masura ? (masura.b?.p ?? cursor?.p ?? null) : null;
   const textM = masura && capatMasura ? textMasura(masura.a.p, capatMasura, setari, format) : null;
+  // Unghiurile măsurii (felia 10.4↑k). Între cele două laturi pe care s-a dat clic (a doua: cea apăsată, sau cea de sub
+  // cursor, cât se alege): unghiul dintre ele, de partea punctelor apăsate, sau, la paralele, distanța dintre ele.
+  const aDoua = masura ? (masura.b ? masura.lb : laturaM) : null;
+  const intreM = unealta && fel === 'masoara' && masura && capatMasura ? intreLaturileMasurii(masura, aDoua, capatMasura) : null;
+  const textLaturi = !intreM ? null
+    : intreM.fel === 'unghi' ? t('editare.cote.masura.intre-laturi', { v: scrieUnghi(intreM.grade, format) })
+      : t('editare.cote.masura.paralele', { v: scrieCifra(intreM.distanta, { ...format, cuUnitate: true }) });
+  // Colțul de sub cursor (starea se pune doar cât nu e nicio măsură): unghiul dintre cele două laturi drepte din el.
+  const coltVazut = unealta && fel === 'masoara' ? coltM : null;
+  const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
   const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null));
   const alegeFel = (f: FelUnealta): void => {
@@ -902,6 +997,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     tineFel(f);
     setPuse(NIMIC);
     setMasura(null);
+    setColtM(null);
+    setLaturaM(null);
     setMotiv(null);
     // Lanțul sau linia de bază cu o cotă liniară aleasă: seria pornește din ea (lanțul, din al doilea capăt; baza, din primul).
     const d = esteSerie(f) && aleasa ? toate.find((x) => x.cota.id === aleasa) : undefined;
@@ -931,13 +1028,25 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
             <line x1={sx(masura.a.p.x)} y1={sy(masura.a.p.y)} x2={sx(capatMasura.x)} y2={sy(capatMasura.y)} />
             <circle cx={sx(masura.a.p.x)} cy={sy(masura.a.p.y)} r={3} />
             {masura.b ? <circle cx={sx(masura.b.p.x)} cy={sy(masura.b.p.y)} r={3} /> : null}
+            {intreM && masura.la && aDoua ? [masura.la, aDoua].map((l, k) => (
+              <line key={k} className="masura-latura" data-testid="masura-latura" x1={sx(l.capete[0].p.x)} y1={sy(l.capete[0].p.y)} x2={sx(l.capete[1].p.x)} y2={sy(l.capete[1].p.y)} />
+            )) : null}
+          </g>
+        ) : null}
+        {coltVazut ? (
+          <g className="masura" data-testid="masura-colt-desen">
+            <path className="masura-arc" d={arcColt(
+              { x: sx(coltVazut.inainte.p.x), y: sy(coltVazut.inainte.p.y) }, { x: sx(coltVazut.varf.p.x), y: sy(coltVazut.varf.p.y) },
+              { x: sx(coltVazut.dupa.p.x), y: sy(coltVazut.dupa.p.y) }, 18,
+            )} />
           </g>
         ) : null}
         {marcaj}
       </svg>
       {textM && capatMasura && setari.masurare.cursor ? (
-        <span className="cip cip-masura" role="status" data-testid="masura" style={{ left: sx(capatMasura.x) + 12, top: sy(capatMasura.y) + 12 }}>
+        <span ref={cipMasura} className="cip cip-masura" role="status" data-testid="masura" style={{ left: sx(capatMasura.x) + 12, top: sy(capatMasura.y) + 12 }}>
           {textM}
+          {textLaturi ? <span className="masura-laturi" data-testid="masura-laturi">{textLaturi}</span> : null}
           {masura?.b && (masura.a.foaie !== undefined || masura.b.foaie !== undefined) ? (
             <span className="masura-nota" data-testid="masura-alta-foaie">{t('editare.cote.masura.alta-foaie')}</span>
           ) : masura?.b ? (
@@ -945,15 +1054,32 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
               const m = masura;
               setMasura(null);
               if (m?.b && Math.hypot(m.b.p.x - m.a.p.x, m.b.p.y - m.a.p.y) > 1e-9) {
-                const noua: Cota = { id: idCota(cote), fel: 'aliniata', puncte: [ancoraDin(m.a), ancoraDin(m.b)], linie: { d: setari.linii.distanta } };
+                const noua: Cota = { id: idCota(cote), fel: 'aliniata', puncte: [ancoraDin(m.a), ancoraDin(m.b)], linie: { d: distanta } };
                 const r = onScrie([...cote, noua]);
                 setMotiv(r.ok ? null : t(r.motiv));
               }
             }}>{t('editare.cote.pastreaza')}</button>
           ) : null}
+          {masura?.b && masura.la && masura.lb && intreM?.fel === 'unghi' ? (
+            <button type="button" data-testid="masura-pastreaza-unghi" onClick={() => {
+              const m = masura, r = intreM;
+              setMasura(null);
+              if (m.la && m.lb) {
+                const linie = { d: Math.round(r.linie.d * 1000) / 1000, s1: r.linie.s1, s2: r.linie.s2 };
+                const noua: Cota = { id: idCota(cote), fel: 'unghi', puncte: [...m.la.capete, ...m.lb.capete].map(ancoraDin), linie };
+                const rez = onScrie([...cote, noua]);
+                setMotiv(rez.ok ? null : t(rez.motiv));
+              }
+            }}>{t('editare.cote.pastreaza-unghiul')}</button>
+          ) : null}
         </span>
       ) : null}
-      {textM && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textM}</span>, locJos) : null}
+      {textM && locJos && setari.masurare.bara ? createPortal(
+        <span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textLaturi ? `${textM} · ${textLaturi}` : textM}</span>, locJos) : null}
+      {textColt && coltVazut && setari.masurare.cursor ? (
+        <span ref={cipColt} className="cip cip-masura" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
+      ) : null}
+      {textColt && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-colt-jos">{textColt}</span>, locJos) : null}
       {sfat ? (
         <span className={motiv ? 'cip cip-rosu noduri-sfat' : 'cip noduri-sfat'} role="status" data-testid="cote-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
       ) : null}
@@ -993,6 +1119,21 @@ function Marcaj({ fel, x, y }: { readonly fel: FelPunct; readonly x: number; rea
           : fel === 'cutie' || fel === 'foaie' ? <rect x={x - r} y={y - r} width={2 * r} height={2 * r} strokeDasharray="2 2" />
             : <path d={`M${x - r} ${y - r} L${x + r} ${y + r} M${x - r} ${y + r} L${x + r} ${y - r}`} />;
   return <g className="cota-lipire" data-testid="cote-lipire" data-fel={fel}>{forma}</g>;
+}
+
+/**
+ * Arcul mic din colțul măsurat, pe ecran (px): de pe o latură pe cealaltă, pe drumul scurt, la raza `r` de vârf (cel mult
+ * jumătatea laturii mai scurte). Gol: o latură de lungime zero.
+ */
+function arcColt(inainte: Punct, varf: Punct, dupa: Punct, r: number): string {
+  const u1 = { x: inainte.x - varf.x, y: inainte.y - varf.y }, u2 = { x: dupa.x - varf.x, y: dupa.y - varf.y };
+  const l1 = Math.hypot(u1.x, u1.y), l2 = Math.hypot(u2.x, u2.y);
+  if (!(l1 > 1e-9) || !(l2 > 1e-9)) return '';
+  const raza = Math.min(r, l1 / 2, l2 / 2);
+  const p1 = { x: varf.x + (u1.x / l1) * raza, y: varf.y + (u1.y / l1) * raza }, p2 = { x: varf.x + (u2.x / l2) * raza, y: varf.y + (u2.y / l2) * raza };
+  // Pe ecran, Y crește în jos: produsul vectorial pozitiv e sensul acelor de ceas, adică sweep-flag 1.
+  const orar = u1.x * u2.y - u1.y * u2.x > 0 ? 1 : 0;
+  return `M${p1.x} ${p1.y} A${raza} ${raza} 0 0 ${orar} ${p2.x} ${p2.y}`;
 }
 
 /** Pictogramele felurilor din bara uneltei. */

@@ -4,8 +4,12 @@
  * (neatins de server: o versiune mai nouă a aplicației poate avea câmpuri pe care serverul nu le știe) și versiunea lui în
  * cont. Editorul nu citește Firestore: le cere și le scrie doar prin callable. Acum, o singură cheie: setările cotelor.
  *
+ * Din 10.4↑l, același callable duce și setările aplicației hotărâte de owner (`shared/setariAplicatie.ts`): citirea le
+ * întoarce oricui are contul deschis, iar owner-ul le scrie cu acțiunea `aplicatie`.
+ *
  * Nu importă nimic din `src/` și nu intră în pornire: îl aduce doar sincronizarea, la cerere.
  */
+import { setariAplicatieCerute, type SetariAplicatie } from './setariAplicatie.ts';
 
 export const COLECTIE_PREFERINTE = 'preferinte';
 /** Grupurile de setări ținute în cont (un document fiecare). */
@@ -17,6 +21,8 @@ export const OCTETI_PREFERINTE = 16384;
 export type CererePreferinte =
   | { readonly actiune: 'citeste'; readonly cheie: CheiePreferinte }
   | { readonly actiune: 'scrie'; readonly cheie: CheiePreferinte; readonly vazuta: number; readonly json: string };
+/** Setările aplicației, scrise de owner din `/admin`, pe versiunea văzută (o cerere a adminului, nu a editorului). */
+export type CerereSetariAplicatie = { readonly actiune: 'aplicatie'; readonly setari: SetariAplicatie; readonly versiune: number };
 
 /**
  * Ce e în cont: versiunea (0 = n-a fost scris niciodată) și JSON-ul (null la versiunea 0). `poateScrie`: planul are
@@ -27,6 +33,8 @@ export type RaspunsCitestePreferinte = {
   readonly versiune: number;
   readonly json: string | null;
   readonly poateScrie: boolean;
+  /** Setările aplicației hotărâte de owner (felia 10.4↑l); un server mai vechi nu le trimite. */
+  readonly aplicatie?: SetariAplicatie;
 };
 
 /** Scris (cu versiunea nouă) sau ciocnire: contul are altă versiune decât cea văzută, cu ce e acolo. */
@@ -63,4 +71,13 @@ export function cererePreferinteDin(x: unknown): CererePreferinte | null {
   if (d['actiune'] !== 'scrie') return null;
   const vazuta = d['vazuta'], json = d['json'];
   return versiuneBuna(vazuta) && jsonPreferinteBun(json) ? { actiune: 'scrie', cheie, vazuta, json } : null;
+}
+
+/** Cererea owner-ului pentru setările aplicației (forma, setările între margini, versiunea văzută); `null` dacă nu e bună. */
+export function cerereSetariAplicatieDin(x: unknown): CerereSetariAplicatie | null {
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) return null;
+  const d = x as Record<string, unknown>;
+  if (d['actiune'] !== 'aplicatie') return null;
+  const setari = setariAplicatieCerute(d['setari']), versiune = d['versiune'];
+  return setari && versiuneBuna(versiune) ? { actiune: 'aplicatie', setari, versiune } : null;
 }

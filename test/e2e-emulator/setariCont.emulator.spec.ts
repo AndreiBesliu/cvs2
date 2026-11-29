@@ -139,3 +139,24 @@ test('cu proba trecută: setările din cont vin, iar o schimbare rămâne în br
   await expect(unitatea(d)).toHaveValue('inch');
   expect(await unitateaDinCont(uid)).toBe('cm');
 });
+
+test('pragul de zoom al cotelor, hotărât de owner din /admin (felia 10.4↑l): vine cu citirea setărilor din cont și rămâne în browser, și după ieșirea din pagină', async ({ page }) => {
+  await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  const r = await fetch(`${FS}/setari/aplicatie`, {
+    method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { schema: { integerValue: '1' }, pragZoomCote: { doubleValue: 12.5 }, versiune: { integerValue: '3' } } }),
+  });
+  expect(r.status, await r.clone().text()).toBe(200);
+  const tinut = (): Promise<string | null> => page.evaluate(() => localStorage.getItem('cncvs2.cote.prag-zoom'));
+  await deschide(page);
+  // Fără cont: nimic ținut (merge implicitul aplicației).
+  expect(await tinut()).toBeNull();
+  await intra(page);
+  const d = await setarile(page);
+  await expect(stare(d)).toHaveAttribute('data-stare', 'la-zi', LENT);
+  await expect.poll(tinut, LENT).toBe('{"v":1,"pragZoomCote":12.5}');
+  // Reîncărcată: pragul rămâne în browser, fără altă citire.
+  await page.reload();
+  expect(await tinut()).toBe('{"v":1,"pragZoomCote":12.5}');
+});
+

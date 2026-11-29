@@ -162,3 +162,52 @@ export function zileRamase(p: ProiectListat, acum: number): number | null {
 export const deGolit = (lista: readonly ProiectListat[], acum: number): string[] =>
   lista.filter((p) => p.sters !== undefined && p.sters + ZILE_COS * ZI_MS <= acum).map((p) => p.id);
 
+
+/**
+ * Ce ține lista despre o versiune păstrată (ADR 0370 §5): când a fost scrisă și ce acțiune a scris-o (id-ul ei din
+ * registru; numele îl dă fereastra, în limba de acum). O versiune scrisă înaintea feliei 15.C↑c n-are notă.
+ */
+export interface NotaVersiune {
+  readonly la: number;
+  readonly actiune: string | null;
+}
+
+const ID_ACTIUNE = /^[a-z0-9][a-z0-9.-]{0,79}$/;
+
+/** Nota unei salvări. Un id care nu arată a id de acțiune nu se ține: versiunea rămâne doar cu data. */
+export const notaVersiune = (la: number, actiune: string | null): NotaVersiune => ({ la, actiune: actiune !== null && ID_ACTIUNE.test(actiune) ? actiune : null });
+
+/** O notă citită din bază are forma ei; orice altceva se sare. */
+export function esteNotaVersiune(x: unknown): x is NotaVersiune {
+  if (typeof x !== 'object' || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return typeof o['la'] === 'number' && Number.isFinite(o['la']) && (o['actiune'] === null || (typeof o['actiune'] === 'string' && ID_ACTIUNE.test(o['actiune'])));
+}
+
+/** Un rând al versiunilor din fereastră. */
+export interface RandVersiune {
+  readonly rev: number;
+  /** Când a fost scrisă și de ce acțiune, cât știe lista; null pentru o versiune fără notă. */
+  readonly la: number | null;
+  readonly actiune: string | null;
+  /** Cea mai nouă: e ce are proiectul acum. */
+  readonly curenta: boolean;
+}
+
+/**
+ * Rândurile versiunilor păstrate ale unui proiect (reviziile din cheile lor), cea mai nouă întâi, fiecare cu nota ei. O
+ * notă fără versiune (rămasă în urmă) nu face rând.
+ */
+export function randuriVersiuni(revizii: Iterable<number>, note: ReadonlyMap<number, NotaVersiune>): RandVersiune[] {
+  const rev = [...new Set(revizii)].filter((r) => Number.isInteger(r) && r >= 0).sort((a, b) => b - a);
+  return rev.map((r, i) => ({ rev: r, la: note.get(r)?.la ?? null, actiune: note.get(r)?.actiune ?? null, curenta: i === 0 }));
+}
+
+/** Notele care pleacă: cele mai vechi decât ultimele `pastrate` (versiunile lor au plecat și ele). */
+export function noteDeSters(reviziiNote: Iterable<number>, pastrate: number): number[] {
+  const rev = [...reviziiNote].sort((a, b) => a - b);
+  return rev.slice(0, Math.max(0, rev.length - pastrate));
+}
+
+/** Numele cu un sufix („Raft (versiunea 12)”), în limita unui nume: numele se scurtează, sufixul rămâne întreg. */
+export const numeIncaput = (nume: string, sufix: string): string => semne(nume).slice(0, Math.max(0, NUME_MAXIM - semne(sufix).length)).join('').trimEnd() + sufix;

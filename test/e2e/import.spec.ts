@@ -751,7 +751,7 @@ test('fișierele stau împreună în bara de sus (cererea din 28.10): import, ex
   // Extensia barei nu-l mai are; bara întreagă încape în fereastră, sub meniul global (ADR 0132: marca și grupul din dreapta
   // au urcat în meniu).
   await expect(page.locator('#loc-extensie [data-editare="vectori"]')).toHaveCount(0);
-  await expect(page.locator('[data-camp="fisier-svg"]')).toHaveAttribute('accept', /\.dxf,image\/vnd\.dxf,application\/dxf,\.pdf,application\/pdf,\.ai,\.eps,application\/postscript,\.wmf,\.png,\.jpg,\.jpeg,\.jfif,\.webp,\.gif,\.bmp,\.tif,\.tiff$/);
+  await expect(page.locator('[data-camp="fisier-svg"]')).toHaveAttribute('accept', /\.dxf,image\/vnd\.dxf,application\/dxf,\.pdf,application\/pdf,\.ai,\.eps,application\/postscript,\.wmf,\.png,\.jpg,\.jpeg,\.jfif,\.webp,\.gif,\.bmp,\.tif,\.tiff,\.stl,model\/stl$/);
   const cutie = async (s: string) => {
     const b = await page.locator(s).boundingBox();
     if (!b) throw new Error(`${s} n-are cutie`);

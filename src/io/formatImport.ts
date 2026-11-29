@@ -32,6 +32,17 @@ export function formatImport(nume: string, tip: string): FormatImport | null {
   return null;
 }
 
+/** Tipurile MIME sub care browserele și sistemele dau un STL (nu există unul singur, oficial). */
+const MIME_STL = ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x.stl-ascii', 'application/vnd.ms-pki.stl'];
+
+/**
+ * Un model 3D (ADR 0350 §8, felia 20.1↑c): un `.stl`, ori un fișier cu tipul MIME al unui STL. Nu e un `FormatImport`: nu
+ * trece prin ușa vectorilor, ci prin fereastra „Model 3D”, cu workerul modelului.
+ */
+export function esteModel(nume: string, tip: string): boolean {
+  return /\.stl$/i.test(nume) || MIME_STL.includes(tip);
+}
+
 /**
  * Ușa unui fișier după antet (ADR 0115 §1, ADR 0117 §1): un metafișier Windows (cheia placeable D7 CD C6 9A, antetul standard
  * al unui WMF, cu tipul 1 sau 2 și 9 cuvinte, sau antetul EMF, cu „ EMF” la octetul 40) → `wmf`; PostScript (`%!`, după un

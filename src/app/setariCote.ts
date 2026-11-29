@@ -8,6 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import type { FelPunct, OptiuniPuncte } from '../geom/lipirePuncte.ts';
 import { FELURI_CAPAT, LINII_RAZEI, LOCURI_CIFRA, type FelCapat, type FormatCifre, type LiniaRazei, type LocCifra, type StilCota } from '../model/desenCota.ts';
+import { scaraLaZoom } from '../ui/zoom.ts';
 
 export const FELURI_LIPIRE = ['varf', 'mijloc', 'centru', 'cadran', 'cutie', 'foaie', 'grila'] as const;
 export type FelLipire = (typeof FELURI_LIPIRE)[number];
@@ -31,8 +32,10 @@ export type SetariCote = {
     readonly separator: 'limba' | 'virgula' | 'punct';
     /** Unitatea scrisă după cifră („120 mm”). */
     readonly cuUnitate: boolean;
-    /** Înălțimea cifrelor pe foaie, 1–20 mm. */
+    /** Înălțimea cifrelor pe hârtie (exportul, raportul foilor, „Fă desen din cotă”), 1–20 mm. */
     readonly inaltime: number;
+    /** Înălțimea cifrelor pe pânză, 8–32 px, la orice zoom de la pragul aplicației în sus (felia 10.4↑h). */
+    readonly ecran: number;
     readonly loc: LocCifra;
     /** Inch în fracții: fracția cea mai mică, 1/2 … 1/64 (numitorul). */
     readonly fractie: number;
@@ -112,7 +115,7 @@ export type SetariCote = {
 };
 
 export const SETARI_IMPLICITE: SetariCote = {
-  cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, loc: 'deasupra', fractie: 16 },
+  cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
   linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
   comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
@@ -141,6 +144,7 @@ export const MARGINI = {
   zecimale: [0, 6],
   pas: [0.001, 100],
   inaltime: [1, 20],
+  ecran: [8, 32],
   marime: [1, 10],
   gol: [0, 5],
   depasire: [0, 5],
@@ -187,6 +191,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       separator: unul(ci['separator'], ['limba', 'virgula', 'punct'], I.cifre.separator),
       cuUnitate: bif(ci['cuUnitate'], I.cifre.cuUnitate),
       inaltime: numar(ci['inaltime'], MARGINI.inaltime, I.cifre.inaltime),
+      ecran: numar(ci['ecran'], MARGINI.ecran, I.cifre.ecran),
       loc: unul(ci['loc'], LOCURI_CIFRA, I.cifre.loc),
       fractie: (FRACTII_COTE as readonly unknown[]).includes(ci['fractie']) ? (ci['fractie'] as number) : I.cifre.fractie,
     },
@@ -252,6 +257,42 @@ export const stilCote = (s: SetariCote): StilCota => ({
   loc: s.cifre.loc,
   raza: s.raza.linia,
 });
+
+/**
+ * Pragul de zoom al aplicației, în procente (ADR 0330, completarea din 29.11): de la el în sus, cotele au pe pânză mărimea
+ * aleasă în pixeli; sub el se micșorează odată cu desenul, ca să nu acopere foile privite de departe. Acesta e implicitul:
+ * owner-ul îl poate schimba din `/admin`, iar editorul folosește valoarea venită din cont (`pragZoomCote.ts`, felia 10.4↑l).
+ */
+export const PRAG_ZOOM_COTE = 6;
+
+/**
+ * Pură: înălțimea cifrelor pe ecran, în pixeli, la scara vederii (pixeli pe mm): cea aleasă (`px`) de la pragul de zoom în
+ * sus; sub prag, pe măsura zoomului. Cu pragul 0 nu se micșorează niciodată.
+ */
+export function inaltimePeEcran(px: number, scara: number, pragZoom: number): number {
+  const laPrag = scaraLaZoom(pragZoom);
+  return laPrag > 0 && scara < laPrag ? (px * scara) / laPrag : px;
+}
+
+/**
+ * Pură: stilul cu care se desenează cotele pe pânză. Toate lungimile lui (cifra, capetele, golul, depășirea) se înmulțesc la
+ * fel, cât cifra să aibă pe ecran `inaltimePeEcran`; proporțiile dintre ele rămân ale setărilor. Înălțimea în mm a setărilor e
+ * a hârtiei (exportul, raportul): pe pânză nu contează. O scară care nu e un număr pozitiv lasă stilul cum e.
+ */
+export function stilPeEcran(stil: StilCota, px: number, scara: number, pragZoom: number): StilCota {
+  if (!(scara > 0) || !Number.isFinite(scara) || !(stil.inaltime > 0)) return stil;
+  const k = inaltimePeEcran(px, scara, pragZoom) / scara / stil.inaltime;
+  return { ...stil, gol: stil.gol * k, depasire: stil.depasire * k, capat: stil.capat * k, inaltime: stil.inaltime * k };
+}
+
+/**
+ * Pură: o distanță din setări (dată în mm pentru cifrele de pe hârtie: linia de cotă pusă de aplicație, eticheta unei lungimi),
+ * pe măsura cifrelor de pe pânză: aceeași proporție față de cifră, rotunjită la miimi (intră în document).
+ */
+export function distantaPeEcran(mm: number, hartie: StilCota, ecran: StilCota): number {
+  const k = hartie.inaltime > 0 ? ecran.inaltime / hartie.inaltime : 1;
+  return Math.round(mm * k * 1000) / 1000;
+}
 
 /** Zecimalele de fapt: cele alese, sau cele automate (2; în inch, 3). */
 export const zecimaleCote = (s: SetariCote): number => s.cifre.zecimale ?? (s.cifre.unitate === 'inch' ? 3 : 2);

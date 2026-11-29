@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SETARI_UTILIZARE_IMPLICITE } from '../../shared/utilizare.ts';
-import { istoricSetari, schimbariConturi, schimbariRapide, schimbariUtilizare } from '../../src/admin/setari/istoric.ts';
+import { istoricSetari, schimbariAplicatie, schimbariConturi, schimbariRapide, schimbariUtilizare } from '../../src/admin/setari/istoric.ts';
 
 /** Istoricul filei Setări (ADR 0260 §9, felia A.6), partea pură: ce s-a schimbat la fiecare salvare, din rândurile de audit. */
 
@@ -71,3 +71,17 @@ test('istoricul: doar acțiunile setărilor, cea mai nouă întâi (fără dată
     ['fara-data', null, 'personal', [{ fel: 'tichete', inainte: 365, dupa: 90 }]],
   ]);
 });
+
+test('setările aplicației (felia 10.4↑l): pragul de zoom al cotelor, de la cât la cât; prima salvare pornește de la implicitul de 6 %', () => {
+  assert.deepEqual(schimbariAplicatie({ pragZoomCote: 6 }, { pragZoomCote: 8.5 }), [{ fel: 'prag', inainte: 6, dupa: 8.5 }]);
+  assert.deepEqual(schimbariAplicatie(null, { pragZoomCote: 12 }), [{ fel: 'prag', inainte: 6, dupa: 12 }]);
+  assert.deepEqual(schimbariAplicatie(null, { pragZoomCote: 6 }), [{ fel: 'implicite' }]);
+  assert.deepEqual(schimbariAplicatie({ pragZoomCote: 9 }, { pragZoomCote: 9 }), []);
+  // Un rând stricat din audit se citește cu implicitul.
+  assert.deepEqual(schimbariAplicatie({ pragZoomCote: 'x' }, { pragZoomCote: 10 }), [{ fel: 'prag', inainte: 6, dupa: 10 }]);
+  // În istoric, acțiunea `setari.aplicatie` e cunoscută.
+  const pasi = istoricSetari([{ id: 'a1', d: { actiune: 'setari.aplicatie', cine: 'own', inainte: null, dupa: { pragZoomCote: 8 } } }], 'own');
+  assert.equal(pasi.length, 1);
+  assert.deepEqual(pasi[0]?.schimbari, [{ fel: 'prag', inainte: 6, dupa: 8 }]);
+});
+

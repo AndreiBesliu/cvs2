@@ -65,3 +65,43 @@ strâmbată refuzate; formele desenate refăcute din parametri; laturile schimba
 împărțită, două alese, niciuna, doar-citirea), `test/e2e/editare.spec.ts` (alinierea în extensie, strânsă și deschisă;
 Transformarea din bară și cu S, mânerele doar cu ea; editarea după plasare a celor patru forme, cu refuzurile și anularea;
 colțul exact al elipsei).
+
+## Completarea din 29.11.2026 (felia 3.Az): barele trec pe două rânduri când nu încap
+
+Cererea owner-ului, cu o captură a ferestrei lui (~1280 px, extensia ieșită în dreapta, cu „3D” tăiat): „as vrea ca atunci cand
+meniul devine prea lat, sa se lase pe 2 randuri”.
+
+**Ce era.** Extensia barei avea ~1 286 px și se rupea pe rânduri doar între 40 și 75 rem (felia 10.3↑, ADR 0180). Între 1 200
+și ~1 310 px ieșea din fereastră; la 1280 px (fereastra unui ecran de 1920 px mărit la 150 %), „3D” era tăiat. Bara de sus nu
+se rupea deloc: cu opțiunile Transformării are ~1 150 px, deci sub ~1 180 px ieșea „Exportă G-code”. Probele barei verificau
+doar bara de sus, nu și extensia.
+
+**Cauza de peste 75 rem.** Rândul barei era o grilă cu trei coloane, a treia `minmax(max-content, 1fr)` (pentru un aranjament
+cu uneltele acolo). Extensia, întinsă pe toate coloanele, îi dădea acelei coloane lățimea ei întreagă: grila ieșea din
+fereastră, extensia n-avea de ce să se rupă, iar bara de acțiuni nu mai stătea la mijloc (la 1280 px era lipită de stânga).
+
+**Ce e acum.**
+- Peste telefon (de la 40 rem), bara de sus, uneltele cu opțiunile lor și extensia se rup pe rânduri când nu încap: grupul
+  care nu mai are loc trece întreg pe rândul următor. Pe telefon rămâne ca înainte: bara se derulează (ADR 0132 §10).
+- Peste 75 rem, fără coloana uneltelor (Insulele), rândul are o singură coloană, cât fereastra, cu bara la mijlocul ei. Trei
+  coloane fără minim ar fi luat barei 24 px (golurile dintre ele): la 1280 px, cu un font lat (Linux), bara cu
+  Transformarea ar fi trecut pe două rânduri.
+- Sub 95 rem, butoanele extensiei au 36 px (cât ținta), nu 42, ca ale barei de sus (ADR 0181): extensia are ~1 140 px și
+  încape pe un rând la 1280 px. Mai îngust (sub ~1 165 px), trece pe două rânduri. Cu densitatea mare (butoane de 48 px),
+  trece pe două rânduri mai devreme (la 1440 px le are).
+- Când modulul editării umple extensia și ea iese mai înaltă decât locul rezervat (un rând), foaia se potrivește din nou în
+  zona liberă, o singură dată: altfel al doilea rând ar acoperi rigla și marginea de sus a foii. Unde extensia încape pe un
+  rând, nimic nu se schimbă la pornire.
+
+**Ce nu s-a făcut.** La redimensionarea ferestrei, foaia nu se potrivește singură din nou (Home o face). Linia care desparte
+grupurile barei rămâne și la începutul unui rând nou.
+
+**Proba:** `test/e2e/bara.randuri.spec.ts` (7): la 1280 px extensia pe un rând, întreagă, cu „3D” apăsat și bara la mijloc;
+la 1100 × 600, două rânduri și foaia potrivită sub ele; de la 1600 la 700 px nimic nu iese din fereastră; fontul lat;
+densitatea mare; bara de sus pe un rând la 1280 px cu fiecare unealtă (și cu fontul lat), pe mai multe rânduri mai îngust;
+telefonul, neschimbat. Probele vechi ale barei (`ancore.spec.ts`, `cote.spec.ts`, `cutit.spec.ts`) cer acum și un singur
+rând: marginea din dreapta singură ar trece mereu, fiindcă bara se rupe. Otrăvurile 10 / 10 (`test/otravuri/3.Az.py`): două au
+scăpat întâi (bara fără rupere, trei coloane cu goluri) și au cerut proba întărită: grupul care nu încape trece întreg pe
+rândul următor, iar bara are toată lățimea ferestrei. Alte două au arătat reguli de prisos (ruperea grupurilor, lățimea
+maximă), scoase din cod.
+
