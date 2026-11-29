@@ -18284,4 +18284,7 @@ unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
   lor de 90 s, trec (până la 32 s).
 - **Reparația:** limita proprie, cu motivul lângă ea, la cele două și, la 60 s, la două probe măsurate aproape de limită
   (`vedere3d.spec.ts:100`, proba în engleză a galeriilor din `trenulet.spec.ts`). Doar probe.
+- **Tot atunci, limita completului:** completul unirii lui 15.C↑b (46300210162) a fost oprit la 90 de minute, în ultimul
+  pas, fără nicio probă căzută (runner lent: pasul rapid 45,5 min în loc de 30, e2e 39,5 în loc de 29). Limita job-ului
+  e acum 120 de minute, cu motivul în `complet.yml`; dacă job-ul obișnuit trece de 90, se împarte în joburi paralele.
 
