@@ -122,3 +122,24 @@ export function campConservativ(T: Float32Array, a: Asezare3D, c: number): CampM
   const p = pregateste(a), cutie = cutieAsezata(T, p), g = grilaModel(cutie.marime, c);
   return { ...g, marime: cutie.marime, v: campBanda(T, p, cutie.min, c, g.nx, 0, g.ny) };
 }
+
+/** Treptele șirului celulei automate, pe o decadă (ADR 0350 §4). */
+const TREPTE_CELULA = [1, 2, 2.5, 5] as const;
+/** Celula cea mai mică aleasă singură (mm). */
+export const CELULA_AUTOMATA_MINIMA = 0.05;
+
+/**
+ * Celula („Precizia”) aleasă singură la import (ADR 0350 §4): latura mare a cutiei în plan / 4000, cel puțin 0,05 mm,
+ * rotunjită în sus la o valoare din șirul 1 / 2 / 2,5 / 5 × 10ᵏ (deci 0,05, 0,1, 0,2, 0,25, 0,5, 1…). Valorile se scriu
+ * zecimal (nu ca produs), ca să iasă exact cele din șir.
+ */
+export function celulaAutomata(marime: readonly [number, number, number]): number {
+  const x = Math.max(marime[0], marime[1]) / 4000;
+  if (!(x > CELULA_AUTOMATA_MINIMA) || !Number.isFinite(x)) return CELULA_AUTOMATA_MINIMA;
+  for (let k = -2; ; k++) {
+    for (const t of TREPTE_CELULA) {
+      const v = Number(`${t}e${k}`);
+      if (v >= x) return v;
+    }
+  }
+}

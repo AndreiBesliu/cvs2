@@ -15,6 +15,7 @@ import { citesteStl } from '../../src/model3d/stl.ts';
 import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../../src/model3d/asezare.ts';
 import { campBanda, campConservativ, grilaModel, motivGrilaModel, susFloat32 } from '../../src/model3d/camp.ts';
 import { modelInBazin } from '../../src/jobs/bazinModel.ts';
+import { LATURA_PREVIZ } from '../../src/jobs/calculModel.ts';
 
 const TETRA = [0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 4, 0, 0, 4, 0, 0, 0, 0, 2, 0, 3, 0];
 const FETE: readonly FataO[] = ['sus', 'jos', 'fata', 'spate', 'stanga', 'dreapta'];
@@ -274,4 +275,27 @@ test('bazinul modelului (în Node, în proces): citirea unui STL și câmpul pe 
   assert.deepEqual(asez, { tip: 'camp', ok: false, motiv: 'scara' });
   const banda = await modelInBazin({ tip: 'camp', retea: citit.retea.slice(), asezare: {}, celula: 1, j0: 5, j1: 500 });
   assert.deepEqual(banda, { tip: 'camp', ok: false, motiv: 'banda' });
+});
+
+test('previzualizarea: grila la celula cerută, umbrirea la cel mult LATURA_PREVIZ pe latură, golul transparent', async () => {
+  const T = canonicO(trepteO(4, 40, 5, 3)).T;
+  const p = await modelInBazin({ tip: 'previzualizare', retea: new Float32Array(T), asezare: {}, celula: 0.01 });
+  assert.ok(p.tip === 'previzualizare' && p.ok);
+  // Grila a ceea ce se taie: la 0,01 mm, 4000 × 4000; previzualizarea: 40 / 1024 mm pe celulă, deci 1024 × 1024.
+  assert.deepEqual([p.nx, p.ny], [4000, 4000]);
+  assert.equal(p.celulaPreviz, 40 / LATURA_PREVIZ);
+  assert.deepEqual([p.umbrit.latime, p.umbrit.inaltime], [1024, 1024]);
+  assert.deepEqual(p.z, { min: 3, max: 12 });
+  // O celulă cerută mai mare decât a previzualizării rămâne: grila se face la ea.
+  const m = await modelInBazin({ tip: 'previzualizare', retea: new Float32Array(T), asezare: {}, celula: 1 });
+  assert.ok(m.tip === 'previzualizare' && m.ok);
+  assert.deepEqual([m.nx, m.ny, m.celulaPreviz, m.umbrit.latime], [40, 40, 1, 40]);
+  // Un model cu goluri (semisfera pe masă, fără fund): colțurile cutiei nu au niciun triunghi, deci sunt transparente.
+  const s = await modelInBazin({ tip: 'previzualizare', retea: new Float32Array(canonicO(semisferaO(10, 15, 15, 12, 24)).T), asezare: {}, celula: 1 });
+  assert.ok(s.tip === 'previzualizare' && s.ok);
+  assert.equal(s.umbrit.rgba[3], 0);
+  const mij = 4 * (Math.floor(s.umbrit.inaltime / 2) * s.umbrit.latime + Math.floor(s.umbrit.latime / 2));
+  assert.equal(s.umbrit.rgba[mij + 3], 255);
+  // Refuzurile, ca la câmp.
+  assert.deepEqual(await modelInBazin({ tip: 'previzualizare', retea: new Float32Array(T), asezare: {}, celula: 0 }), { tip: 'previzualizare', ok: false, motiv: 'celula' });
 });

@@ -5,7 +5,8 @@
  * Refuzurile (formatul, plafonul, așezarea, grila, banda) sunt date, nu erori.
  */
 import { cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
-import { campBanda, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { intervalZ, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { amprentaRetea, cutieRetea, type Retea } from '../model3d/retea.ts';
 import { citesteStl, type MotivStl } from '../model3d/stl.ts';
 
@@ -15,7 +16,14 @@ export type CerereModel =
     readonly tip: 'camp'; readonly retea: Retea; readonly asezare: Asezare3D;
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
     readonly celula: number; readonly j0: number; readonly j1: number;
+  }
+  | {
+    /** Previzualizarea ferestrei „Model 3D” și a planșei: câmpul la cel mult `LATURA_PREVIZ` pe latură, umbrit. */
+    readonly tip: 'previzualizare'; readonly retea: Retea; readonly asezare: Asezare3D; readonly celula: number;
   };
+
+/** Latura cea mai mare a grilei previzualizării: destul pentru ochi, cu calculul scurt (doar pentru ecran, nu se taie). */
+export const LATURA_PREVIZ = 1024;
 
 export type RaspunsModel =
   | {
@@ -31,7 +39,17 @@ export type RaspunsModel =
     /** Rândurile cerute: `v[(j − j0) · nx + i]`, NaN unde rețeaua lipsește. */
     readonly v: Float32Array<ArrayBuffer>;
   }
-  | { readonly tip: 'camp'; readonly ok: false; readonly motiv: 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara' | 'celula' | 'latura' | 'banda' };
+  | { readonly tip: 'camp'; readonly ok: false; readonly motiv: MotivCamp }
+  | {
+    readonly tip: 'previzualizare'; readonly ok: true;
+    /** Grila câmpului, la celula cerută (cea care se taie), și mărimea rețelei așezate. */
+    readonly nx: number; readonly ny: number; readonly marime: readonly [number, number, number];
+    /** Imaginea umbrită, la celula previzualizării (cel puțin cea cerută), și înălțimile câmpului ei. */
+    readonly umbrit: Umbrit; readonly celulaPreviz: number; readonly z: { readonly min: number; readonly max: number } | null;
+  }
+  | { readonly tip: 'previzualizare'; readonly ok: false; readonly motiv: MotivCamp };
+
+export type MotivCamp = 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara' | 'celula' | 'latura' | 'banda';
 
 export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns: RaspunsModel; readonly transfer: ArrayBuffer[] }> {
   if (c.tip === 'citeste') {
@@ -44,10 +62,20 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns, transfer: [r.T.buffer] };
   }
   const rauA = motivAsezare(c.asezare);
-  if (rauA !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauA }, transfer: [] };
+  if (rauA !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauA }, transfer: [] };
   const p = pregateste(c.asezare), cutie = cutieAsezata(c.retea, p), rauG = motivGrilaModel(cutie.marime, c.celula);
-  if (rauG !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauG }, transfer: [] };
+  if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };
   const g = grilaModel(cutie.marime, c.celula);
+  if (c.tip === 'previzualizare') {
+    // Celula previzualizării: cea cerută, ori mai mare, cât grila să aibă cel mult LATURA_PREVIZ pe latura mare.
+    const cp = Math.max(c.celula, Math.max(cutie.marime[0], cutie.marime[1]) / LATURA_PREVIZ);
+    const f = campConservativ(c.retea, c.asezare, cp);
+    const umbrit = umbreste(f.v, f.nx, f.ny, cp);
+    return {
+      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(f.v) },
+      transfer: [umbrit.rgba.buffer],
+    };
+  }
   if (!(Number.isInteger(c.j0) && Number.isInteger(c.j1) && c.j0 >= 0 && c.j0 < c.j1 && c.j1 <= g.ny)) {
     return { raspuns: { tip: 'camp', ok: false, motiv: 'banda' }, transfer: [] };
   }
