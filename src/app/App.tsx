@@ -486,17 +486,24 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /**
    * Un aranjament cu extensia barei într-o coloană mai îngustă decât fereastra (Atelierul, felia 28.1↑c): când o umple
    * modulul editării, după prima potrivire, extensia se rupe pe mai multe rânduri și zona liberă coboară. O singură dată, la
-   * sosirea modulului, foaia se potrivește din nou în zona de acum. Insulele nu au nevoie: acolo locul extensiei e rezervat.
+   * sosirea modulului, foaia se potrivește din nou în zona de acum. În Insule, locul extensiei e rezervat pe un rând, deci
+   * foaia se potrivește din nou doar dacă extensia a ieșit mai înaltă decât locul ei: într-o fereastră în care nu încape pe
+   * un rând (felia 3.Az: la 1280 px are două), altfel al doilea rând ar acoperi rigla și marginea de sus a foii.
    */
   useEffect(() => {
-    if (aranjament.id === ARANJAMENT_MODERN.id) return;
     const ext = document.getElementById('loc-extensie');
     if (!ext || ext.childElementCount > 0) return;
+    const rezervat = ext.offsetHeight;
+    const insule = aranjament.id === ARANJAMENT_MODERN.id;
     let cadru = 0;
     const mo = new MutationObserver(() => {
       if (ext.childElementCount === 0) return;
       mo.disconnect();
-      cadru = requestAnimationFrame(() => { setCadruPotrivire(null); setPotrivire((n) => n + 1); });
+      cadru = requestAnimationFrame(() => {
+        if (insule && ext.offsetHeight <= rezervat) return;
+        setCadruPotrivire(null);
+        setPotrivire((n) => n + 1);
+      });
     });
     mo.observe(ext, { childList: true });
     return () => { mo.disconnect(); cancelAnimationFrame(cadru); };
