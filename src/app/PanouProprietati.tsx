@@ -41,6 +41,7 @@ import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { cheieDesen } from './reliefDesen.ts';
 import { tintaStratForma } from '../model/stratForma.ts';
 import { StratFormaRelief } from './StratFormaRelief.tsx';
+import { ZeroRelief } from './ZeroRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -843,6 +844,12 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'relief' && tinta.inchise + tinta.deschise > 0 && (
         <StratFormaRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
           alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Zero și Zero Rest (ADR 0325 §2, felia 19.1↑d): pe un strat al reliefului ales, cu aceeași regiune. */}
+      {onStratForma && tinta.fel === 'relief' && tinta.inchise > 0 && (
+        <ZeroRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/zero`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
+          alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (

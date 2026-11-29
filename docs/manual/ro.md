@@ -1073,6 +1073,12 @@ sapă același profil. Stratul e un pas de anulare; în afara regiunii e gol, de
 același strat (numele, modul și ochiul rămân), într-un pas de anulare. Deschis pe alt calculator, unde dalele stratului nu sunt
 în browser, stratul se reface singur din rețetă, cu exact aceeași hartă.
 
+**Zero și Zero Rest:** cu relieful și vectorii aleși, ca la stratul din formă, secțiunea **Zero și Zero Rest** schimbă un
+strat ales (implicit cel de sus) în regiunea vectorilor: **Înăuntrul regiunii (Zero)** sau **În afara regiunii (Zero Rest)**.
+Celulele de acolo devin **goale** (nu mai ating relieful: se vede ce e sub strat) sau **0** (atinge relieful după modul
+stratului: la „adună” nu schimbă nimic, la „înlocuiește” coboară relieful la planul zero). E un pas de anulare. Un strat cu
+rețetă își pierde rețeta (panoul o spune înainte): devine copt și nu se mai redeschide din ✎.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

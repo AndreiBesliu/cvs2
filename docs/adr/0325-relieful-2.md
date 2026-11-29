@@ -294,3 +294,38 @@ anulare, prin `document.forma`.
 **Ce nu e încă:**
 - rețeta nu urmează vectorii de pe foaie (răspunsul 1c);
 - o operație pe un strat cu rețetă îl coace (19.1↑f, răspunsul 2a).
+
+## Implementarea 19.1↑d (Zero și Zero Rest)
+
+**Ce face omul:** alege relieful și vectorii (ca la stratul din formă). Secțiunea **Zero și Zero Rest** are:
+- stratul (implicit cel de sus, și după ce se pune unul nou deasupra);
+- unde: înăuntrul regiunii (Zero) sau în afara ei (Zero Rest);
+- celulele: goale (implicit) sau 0.
+
+**Aplică** e un pas de anulare. Pe un strat cu rețetă, panoul spune înainte că stratul o pierde (răspunsul 2a): devine copt.
+
+**Cum:**
+- **Regiunea** e cea a stratului din formă (`mascaForma`, `src/relief/forme.ts`): contururile închise, par-impar, pe centrele
+  celulelor, duse în grilă la scara foii.
+- **Valorile** (`zeroPeStrat`, `src/relief/zero.ts`, pur): în partea aleasă, toate celulele devin goale sau 0, și cele goale
+  („pune la zero” le face 0). Restul rămân bit cu bit.
+- **Stratul nou** vine din cererea `zero` a workerului: stratul ales, citit din dalele lui și cuantizat din nou ca orice strat.
+  0 și restul stau deci în toleranța cuantizării dalei (ADR 0310 §2): 0 nu e o treaptă exactă a plajei unei dale. Pe un strat
+  de −0,3 … 2,9 mm, de exemplu, iese −0,0000075.
+- **Refuzurile:** Zero pe o regiune fără nicio celulă (`forma`); un strat golit de tot (`gol`). În al doilea caz, panoul spune
+  că stratul se șterge din listă, dacă asta vrea omul.
+- **Stratul ales** se citește din baza reliefurilor, ori se reface din rețetă dacă lipsește (`citesteSauReface`). Harta nouă se
+  pune cu `cuStratCopt`: fără rețetă, cu restul neatins. Aceeași hartă înseamnă „nimic de schimbat”, iar rețeta rămâne.
+
+**Proba:**
+- `relief.zero.test.ts` (8):
+  - pe hârtie, cele patru combinații;
+  - stratul după Zero / Zero Rest, pe relief drept, rotit și oglindit, mărit, față de regiunea oracolului;
+  - refuzurile;
+  - compusul după mod (golul nu-l atinge; 0 la „înlocuiește” îl coboară la planul zero);
+  - `cuStratCopt`;
+  - **buzunarul tăiat:** un plan de 4 mm cu un cerc golit, finisat, judecat de oracolul 3D, cu vârful bilei la −4.
+- `relief.zero.spec.ts` (e2e): Zero („pune la zero”) pe cupolă; vârful compusului revine la al imaginii (5 mm); stratul copt
+  are harta pe care o dă și Node; anularea întoarce cupola, cu rețeta.
+  - Proba a găsit stratul implicit ținut de la montare: după ce cupola s-a pus deasupra, secțiunea rămânea pe stratul vechi.
+    Reparat: cât omul n-a ales, e cel de sus.

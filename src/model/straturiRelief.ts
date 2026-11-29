@@ -91,6 +91,20 @@ export function cuRetetaNoua(f: FormaRelief, id: string, dale: string, reteta: R
   return { ...f, straturi };
 }
 
+/**
+ * Stratul `id` cu harta nouă dată de o operație (ADR 0325 §2, §4, răspunsul 2a; Zero și Zero Rest, felia 19.1↑d): o operație
+ * coace stratul, deci își pierde rețeta; restul (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
+ * schimbat, null (și rețeta rămâne); stratul lipsă, null.
+ */
+export function cuStratCopt(f: FormaRelief, id: string, dale: string): FormaRelief | null {
+  const k = f.straturi.findIndex((s) => s.id === id), s = f.straturi[k];
+  if (!s || s.dale === dale) return null;
+  const { reteta: _r, ...rest } = s;
+  const straturi = [...f.straturi];
+  straturi[k] = { ...rest, dale };
+  return { ...f, straturi };
+}
+
 /** Câte straturi sunt ascunse: nu intră în compus, deci nici în ce se taie (ADR 0310 §1). */
 export function straturiAscunse(f: FormaRelief): number {
   return f.straturi.reduce((n, s) => n + (s.vizibil ? 0 : 1), 0);

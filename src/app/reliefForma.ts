@@ -6,6 +6,7 @@
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
 import type { ParametriForma } from '../jobs/calculRelief.ts';
+import type { Contur } from '../geom/conturBaza.ts';
 import type { Document, FormaRelief, ModRelief } from '../model/document.ts';
 import { doarFoaia } from '../model/foi.ts';
 import { conturElement, esteContur } from '../model/forme.ts';
@@ -20,6 +21,24 @@ export type StratDinForma =
   | { readonly ok: false; readonly fel: 'fara-forme' | 'plin' | 'neuniform' | 'forma' | 'eroare'; readonly motiv?: string };
 
 /**
+ * Relieful ales (elementul `nod` al instanței `instanta`, pe foaia `idFoaie`, lipsă: prima) și contururile închise ale vectorilor
+ * instanțelor `alese`, duse în grila lui la scara foii; sau de ce nu se poate. Comun stratului din formă și lui Zero (19.1↑d).
+ */
+export function reliefSiContururi(doc: Document, idFoaie: string | null | undefined, instanta: string, nod: string, alese: readonly string[]):
+  | { readonly ok: true; readonly forma: FormaRelief; readonly contururi: readonly Contur[]; readonly scara: number; readonly inchise: number; readonly deschise: number }
+  | { readonly ok: false; readonly fel: 'fara-forme' | 'neuniform' | 'eroare'; readonly motiv?: string } {
+  const d = doarFoaia(doc, idFoaie), ale = new Set(alese), lume = elementeFoaie(d, 0);
+  const el = lume.find((e) => e.instanta === instanta && e.nod === nod);
+  if (!el || el.forma.tip !== 'relief') return { ok: false, fel: 'eroare', motiv: `${instanta}/${nod} nu e un relief pe foaie` };
+  const contururi = lume.filter((e) => ale.has(e.instanta)).filter(esteContur).map(conturElement);
+  const inchise = contururi.filter((c) => c.inchis);
+  if (inchise.length === 0) return { ok: false, fel: 'fara-forme' };
+  const g = contururiPeGrila(inchise, el.matrice);
+  if (!g.ok) return { ok: false, fel: 'neuniform' };
+  return { ok: true, forma: el.forma, contururi: g.contururi, scara: g.scara, inchise: inchise.length, deschise: contururi.length - inchise.length };
+}
+
+/**
  * Stratul din formă pe elementul-relief `nod` al instanței `instanta`, din vectorii instanțelor `alese` (ale foii `idFoaie`,
  * lipsă: prima), cu profilul și modul date; sau de ce nu se poate: niciun contur închis, relieful plin de straturi, o matrice
  * care nu e similitudine, un profil greșit sau o regiune fără nicio celulă.
@@ -28,16 +47,10 @@ export async function stratDinForma(
   doc: Document, idFoaie: string | null | undefined, instanta: string, nod: string, alese: readonly string[],
   parametri: ParametriForma, mod: ModRelief, nume: string,
 ): Promise<StratDinForma> {
-  const d = doarFoaia(doc, idFoaie), ale = new Set(alese), lume = elementeFoaie(d, 0);
-  const el = lume.find((e) => e.instanta === instanta && e.nod === nod);
-  if (!el || el.forma.tip !== 'relief') return { ok: false, fel: 'eroare', motiv: `${instanta}/${nod} nu e un relief pe foaie` };
-  const f = el.forma;
+  const a = reliefSiContururi(doc, idFoaie, instanta, nod, alese);
+  if (!a.ok) return a;
+  const f = a.forma, g = a;
   if (!cuStratNou(f, { dale: '', nume })) return { ok: false, fel: 'plin' };
-  const contururi = lume.filter((e) => ale.has(e.instanta)).filter(esteContur).map(conturElement);
-  const inchise = contururi.filter((c) => c.inchis);
-  if (inchise.length === 0) return { ok: false, fel: 'fara-forme' };
-  const g = contururiPeGrila(inchise, el.matrice);
-  if (!g.ok) return { ok: false, fel: 'neuniform' };
   // Rețeta (ADR 0325 §1, felia 19.1↑c) e chiar ce intră în worker: refăcută oriunde, dă aceeași hartă.
   const reteta = retetaForma(g.contururi, f.celula * g.scara, parametri);
   const r = await reliefInBazin({ tip: 'din-forma', nx: f.nx, ny: f.ny, celula: f.celula, ...formaDinReteta(reteta) });
@@ -45,5 +58,5 @@ export async function stratDinForma(
   if (r.tip !== 'din-imagine') return { ok: false, fel: 'eroare', motiv: r.tip };
   await pastreazaStrat({ text: r.harta, amprenta: r.amprenta }, r.octeti);
   const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: true, reteta });
-  return nou ? { ok: true, forma: nou, contururi: inchise.length, deschise: contururi.length - inchise.length } : { ok: false, fel: 'plin' };
+  return nou ? { ok: true, forma: nou, contururi: a.inchise, deschise: a.deschise } : { ok: false, fel: 'plin' };
 }

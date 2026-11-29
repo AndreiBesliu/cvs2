@@ -15,7 +15,8 @@ import { gri, netezeste, reliefDinPixeli, type OptiuniImagine } from '../relief/
 import { imagineLumina, litofanieDinGri, luminaDinGrosimi } from '../relief/litofanie.ts';
 import { decodeazaTiffExact, marimeTiff } from '../trasare/tiff.ts';
 import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } from '../relief/dinSimulare.ts';
-import { stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
+import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
+import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -24,6 +25,7 @@ export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
 export type { DalaModel } from '../relief/model.ts';
 export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
+export type { FelZero, UndeZero } from '../relief/zero.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
 export type PixeliRelief = {
@@ -94,6 +96,17 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
     readonly contururi: readonly ConturForma[];
     readonly parametri: ParametriForma;
+  }
+  | {
+    /**
+     * Zero și Zero Rest (ADR 0325 §2, felia 19.1↑d): stratul dat, cu celulele din regiunea contururilor (sau din afara ei) goale
+     * ori 0. Contururile, ca la `din-forma`, sunt în grila reliefului la scara foii (`celulaFoaie`). Răspunsul e stratul nou.
+     */
+    readonly tip: 'zero';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly contururi: readonly ConturForma[];
+    readonly strat: StratDeDesenat;
+    readonly unde: UndeZero; readonly fel: FelZero;
   }
   | {
     /** Relieful ca imagine pe 16 biți (ADR 0322 §1): compusul straturilor vizibile, scris ca PNG gri pe 16 biți. */
@@ -315,6 +328,22 @@ async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise
   return dinValori(r.valori, g);
 }
 
+/**
+ * Zero și Zero Rest (ADR 0325 §2): valorile stratului citite din dalele lui, cu partea aleasă a regiunii goală sau 0, apoi
+ * stratul nou. Zero pe o regiune fără nicio celulă e refuzul `forma`; tot stratul golit, refuzul `gol`.
+ */
+async function zero(c: Extract<CerereRelief, { tip: 'zero' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const h = hartaDinText(c.strat.harta);
+  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
+  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);
+  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
+  const m = mascaForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi);
+  if (c.unde === 'inauntru' && !m.includes(1)) return { ok: false, cod: 'forma', detaliu: 'regiunea nu cuprinde centrul niciunei celule a reliefului' };
+  return dinValori(zeroPeStrat(grilaDinDale(c.nx, c.ny, d.dale), m, c.unde, c.fel), g);
+}
+
 /** Compusul straturilor vizibile ale unei cereri, întreg, sau de ce nu se poate (o hartă greșită, dale lipsă). */
 function compusCerere(c: { readonly nx: number; readonly ny: number; readonly straturi: readonly StratDeDesenat[] }): Float32Array | RefuzRelief {
   const straturi = [];
@@ -404,7 +433,7 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'spre-png' ? await sprePng(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {

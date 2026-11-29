@@ -1106,6 +1106,12 @@ its row under **Layers**, **✎** reopens it: another profile or another height,
 puts the new map into the same layer (the name, mode and eye stay), in one undo step. Opened on another computer, where the
 layer's tiles are not in the browser, the layer remakes itself from the recipe, with exactly the same map.
 
+**Zero and Zero Rest:** with the relief and the vectors selected, as for a layer from shape, the **Zero and Zero Rest** section
+changes a chosen layer (the top one by default) in the vectors' region: **Inside the region (Zero)** or **Outside the region
+(Zero Rest)**. The cells there become **empty** (they no longer touch the relief: what is under the layer shows) or **0** (it
+touches the relief by the layer's mode: with “add” nothing changes, with “replace” it lowers the relief to the zero plane). It is
+one undo step. A layer with a recipe loses it (the panel says so first): it becomes baked and can no longer be reopened from ✎.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window

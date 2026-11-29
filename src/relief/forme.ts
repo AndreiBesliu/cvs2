@@ -198,6 +198,14 @@ function regiune(g: GrilaForma, bs: readonly Bucata[]): Uint8Array {
   return m;
 }
 
+/**
+ * Regiunea contururilor închise pe grilă (par-impar, cu centrele celulelor): 1 înăuntru, 0 în afară (ADR 0325 §2, Zero și Zero
+ * Rest, felia 19.1↑d). Aceeași regiune ca a stratului din formă.
+ */
+export function mascaForma(g: GrilaForma, contururi: readonly Contur[]): Uint8Array {
+  return regiune(g, bucati(laturi(contururi)));
+}
+
 /** Distanța de la (px, py) la latură. */
 function distanta(l: Latura, px: number, py: number): number {
   if (l.arc) {
