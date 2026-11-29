@@ -1,6 +1,6 @@
 # Otrăvurile feliei 10.4↑l (pragul de zoom al cotelor, hotărât de owner din `/admin`; ADR 0330, cererile owner-ului din
 # 29.11.2026), alese de autor: contractul comun, pragul ținut în editor, istoricul (setul „unit”); callable-ul `preferinte`
-# și regula (setul „server”, pe emulatorul Firestore: `firebase emulators:exec --only firestore --project demo-cncvs2
+# și regula (seturile „server” și „reguli”, pe emulatorul Firestore: `firebase emulators:exec --only firestore --project demo-cncvs2
 # "python3 -X utf8 scripts/otravuri.py test/otravuri/10.4l.py lot …"`); pânza (setul „e2e”). Paginile de pe emulatoare
 # (formularul din `/admin`, sosirea pragului în editor): `test/otravuri/10.4l-emu.py`.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -78,8 +78,8 @@ o('S09', F, "actiune: 'setari.aplicatie', tinta:", "actiune: 'setari.utilizare',
 o('S10', F, "      cand, cine: uid, rol: 'owner', actiune: 'setari.aplicatie', tinta: `${CALE_SETARI_APLICATIE.colectie}/${CALE_SETARI_APLICATIE.id}`,",
   "      cand, cine: uid, rol: 'owner', actiune: 'setari.aplicatie', tinta: 'setari/conturi',", 'server', 'auditul, cu ținta altei setări')
 REGULA = "      allow get: if ((id == 'conturi' || id == 'utilizare' || id == 'aplicatie') && eOwner()) || (id == 'raspunsuriRapide' && are('tichete.raspunde'));"
-o('S11', R, REGULA, REGULA.replace(" || id == 'aplicatie'", ""), 'server', 'owner-ul nu mai citește setările aplicației din /admin')
-o('S12', R, REGULA, REGULA.replace("(id == 'conturi' || id == 'utilizare' || id == 'aplicatie') && eOwner()", "(id == 'conturi' || id == 'utilizare') && eOwner()) || (id == 'aplicatie'"), 'server',
+o('S11', R, REGULA, REGULA.replace(" || id == 'aplicatie'", ""), 'reguli', 'owner-ul nu mai citește setările aplicației din /admin')
+o('S12', R, REGULA, REGULA.replace("(id == 'conturi' || id == 'utilizare' || id == 'aplicatie') && eOwner()", "(id == 'conturi' || id == 'utilizare') && eOwner()) || (id == 'aplicatie'"), 'reguli',
   'oricine citește `setari/aplicatie`')
 
 # Pânza.
@@ -90,6 +90,8 @@ o('E03', Z, "  return setariAplicatieDin(brut).setari.pragZoomCote;", "  return 
 
 SETURI = {
     'unit': ['test/unit/setari.aplicatie.test.ts', 'test/unit/prag.zoom.test.ts', 'test/unit/admin.setari.istoric.test.ts'],
-    'server': ['functions/test/preferinte.emulator.test.ts', 'functions/test/reguli.emulator.test.ts'],
+    # Câte un fișier pe set: două fișiere de pe același emulator, rulate deodată, își șterg datele unul altuia.
+    'server': ['functions/test/preferinte.emulator.test.ts'],
+    'reguli': ['functions/test/reguli.emulator.test.ts'],
 }
 E2E = ['test/e2e/cote.ecran.spec.ts']

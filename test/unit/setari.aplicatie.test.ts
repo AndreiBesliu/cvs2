@@ -52,6 +52,7 @@ test('ce e ținut se citește cu îngăduință: un document lipsă sau stricat 
 test('aceleași setări: după valoare', () => {
   assert.equal(aceleasiSetariAplicatie({ pragZoomCote: 6 }, { pragZoomCote: 6 }), true);
   assert.equal(aceleasiSetariAplicatie({ pragZoomCote: 6 }, { pragZoomCote: 6.5 }), false);
+  assert.equal(aceleasiSetariAplicatie({ pragZoomCote: 6.5 }, { pragZoomCote: 6 }), false);
 });
 
 test('cererea owner-ului către callable-ul preferinte: „aplicatie”, cu setările bune și versiunea văzută; altfel nimic', () => {
