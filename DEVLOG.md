@@ -17874,6 +17874,20 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3), pornirea 112,7 → 112,8 kB (+0,1: lumea duce câmpul).
 - **`main` adus** (16.B↑a, Proiectele a-1…a-3, 3.Co, 18.1↑h-10), întâi peste 16.B↑b (`dc53185b`), apoi aici.
 
+## 2026-11-29 — 16.B↑c-2: „Inversează încrucișarea” pe desen (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑c-2” (ADR 0306 §2, răspunsul 3a). **Started:** 29.11, 19:01, pe `wip/16.B-etapa16`, după 16.B↑c.
+**Completed:** 29.11, 19:45.
+
+- **Încrucișările piesei** (`src/cam/incrucisariPiesei.ts`, în workerul CAM): pe fiecare copie, cu aceeași funcție și ordinea
+  căilor ca lucrarea. **Regula întoarcerii** (`src/app/incrucisariAleseCalcul.ts`, pură): cea mai apropiată, la cel mult 0,5 mm,
+  în coordonatele piesei; punctele moarte pleacă la „Gata”.
+- **Modul pânzei** (`src/app/ModIncrucisari.tsx`, la cerere): „Inversează pe desen…” în fișa operației, împletitura pe fiecare
+  copie, clicul, „Gata” / „Renunță”; nota cu punctele întoarse în fișă. Manualul, în ambele limbi.
+- **Probele:** `incrucisariAlese.test.ts` (10, scrisă întâi; acordul cu programul exportat) și `incrucisari-desen.spec.ts`.
+- **Otrăvurile:** 18 / 18 (R02 și M03 scăpate la prima rulare, prinse cu probe noi).
+- **Mărimea:** totalul 987,8 → 991,1 kB (+3,3), pornirea 112,8 → 113,0 kB (+0,2). Documentul rămâne v35.
+
 ## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
 
 **Prompt:** cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si porneste cele patru si poti

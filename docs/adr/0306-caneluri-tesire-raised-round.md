@@ -377,6 +377,40 @@ la urmă.
   ei, cu desenul, în fereastră), pornirea 112,7 → 112,8 kB (+0,1, tot sub plafonul de 125: lumea, care e în pornire, duce
   câmpul pe tăietură, cu inversările trecute prin matricea instanței).
 
+## Implementarea (16.B↑c-2)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c-2” al owner-ului: „Inversează încrucișarea” pe desen (§2, răspunsul
+3a). Nu schimbă lucrarea: inversările sunt punctele din v35 (`incrucisari.inversate`), iar pânza doar le scrie.
+
+- **Încrucișările piesei** (`src/cam/incrucisariPiesei.ts`, în workerul CAM, cererea `incrucisari`): pe fiecare copie a
+  piesei de pe foaia activă, căile operației în ordinea lucrării (`ordineTaieturi`, `conturDeTaiat`; cu freza în V sau
+  profilată, pe coarde), planul cu aceeași funcție ca lucrarea (`planIncrucisari`, fără inversări), în lume, cu direcția
+  fiecărei treceri și calea de deasupra a alternării implicite; un refuz al lucrării ajunge la mod cu motivul lui. Raportul
+  calculelor nu îl numără (felul nu e în lista albă a utilizării).
+- **Regula întoarcerii** (`src/app/incrucisariAleseCalcul.ts`, pură, fără cod din CAM): ca a lucrării, un punct întoarce
+  încrucișarea cea mai apropiată, la cel mult 0,5 mm (cu toleranța de 1e-12), iar două puncte pe aceeași se anulează. Un clic
+  pe o încrucișare scoate punctele care o țin; dacă erau un număr par, vine în locul lor punctul ei, dus în coordonatele piesei
+  prin inversa matricei copiei, deci o încrucișare întoarsă pe o copie e întoarsă pe toate. La „Gata”, punctele care nu mai
+  țin nicio încrucișare pleacă și se numără („moarte”), iar operația primește lista (fără niciun punct, `inversate` pleacă;
+  cheile încrucișărilor din document rămân, iar o operație care încă nu le are le ia din rândul ferestrei).
+- **Modul pânzei** (`src/app/ModIncrucisari.tsx`, la cerere, ca modul urechilor): „Inversează pe desen…” din grupul
+  „Încrucișările” al fișei ascunde fereastra exportului (cu ce era scris în ea) și desenează căile pe fiecare copie, cu
+  împletitura: calea de dedesubt întreruptă la fiecare încrucișare. Un clic la cel mult 10 px (pe ecran) de o încrucișare o
+  întoarce; spațiul și rotița rămân ale pânzei. Banda spune câte încrucișări sunt și câte sunt întoarse, punctele moarte și
+  refuzul lucrării; „Gata” (Enter) scrie operația ca o singură comandă (`document.aplica-operatii`), „Renunță” (Escape) lasă
+  totul cum era. Fișa spune câte puncte întoarse de mână are operația.
+- **Probele:** `test/unit/incrucisariAlese.test.ts` (scrisă întâi: grila 3 × 3 pe două copii, una rotită cu 90°; alternarea
+  lucrării; întoarcerea pe copia rotită; paritatea și pragul razei; cea mai apropiată, nu prima; punctele moarte; operațiile de
+  la „Gata”; acordul cu lucrarea: după întoarceri pe copii diferite, programul taie exact ce arată pânza; refuzul; bazinul
+  CAM) și `test/e2e/incrucisari-desen.spec.ts` (Renunță, clicul lângă semn care nu prinde, clicul care întoarce și pune la loc,
+  Gata, nota din fișă, programul exportat cu cealaltă linie deasupra, judecat de oracolul simulării).
+- **Otrăvurile:** `test/otravuri/16.B-c2.py`, 18 / 18. La prima rulare scăpaseră două, prinse cu probe noi: prima încrucișare
+  din rază în locul celei mai apropiate (R02: două încrucișări la 0,4 mm) și prinderea clicului în mm în locul pixelilor (M03:
+  un clic la d px, cu 10 px < d < 9 mm).
+- **Neschimbate:** documentul (v35), lucrarea, serverul; fără puncte, programul de azi, octet cu octet.
+- **Mărimea:** totalul 987,8 → 991,1 kB (+3,3, la ținta de +3: workerul CAM și modul), pornirea 112,8 → 113,0 kB (+0,2: starea
+  modului și ramura lui în aplicație; reconstrucția operației stă în modul adus la cerere).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;
