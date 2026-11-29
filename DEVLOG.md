@@ -17690,7 +17690,7 @@ poate”.
 
 ## 2026-11-29 — Linia „3D din modele”: 20.1↑b, nucleul modelelor (Model: Claude Fable 5.2)
 
-**Prompt:** „continua cu 20.1↑b”. **Started:** 29.11, 15:20, pe `wip/20.1-modele3d`. **Completed:** 29.11, 16:25.
+**Prompt:** „continua cu 20.1↑b”. **Started:** 29.11, 14:25, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:08 (ceasul containerului).
 
 - **Probele întâi** (`model3d.nucleu.test.ts`, `model3d.corpus.test.ts`), judecate de oracolul din 20.1↑a.
 - **Nucleul** `src/model3d/`: rețeaua canonică și amprenta, cititorul STL (binar, ASCII), așezarea, câmpul conservativ pe
