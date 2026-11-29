@@ -172,6 +172,39 @@ moduri ale înălțimii, implicit scalată pe lățimea locală; oracolul canelu
      16.B↑c (un agent, câteva ore, o dată);
    - b: îl scriu eu, în aceeași sesiune, cu proba întâi.
 
+## Implementarea (16.B↑a)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după răspunsurile owner-ului (1a–6a; felia întâi a ordinii de la §7). Mișcă mașina, deci
+proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiunea principală.
+
+- **Documentul v33** (§5, „Documentul (v33)”): `decalare` pe operație, opțional, un număr finit în [−50, 50] mm, judecat la
+  ușă (`src/model/schemaDocument.ts`); migrarea v32 → v33 schimbă doar numărul și refuză un v32 care are deja câmpul
+  (`v32v33`, `src/model/migrari.ts`). Lumea îl duce pe tăietură (`src/model/lume.ts`).
+- **Drumul** e al frezei plate de 2·(r(0) + decalare), mișcare cu mișcare (`razaTraseu`, `src/cam/job.ts`): centrul la
+  r(0) + decalare de desen. Spre piesă, fundul plat lasă umărul de |decalare| la adâncime; spre deșeu, arcul taie desenul la
+  h(r(0) + decalare) peste fund. Invarianta 2 se judecă tot cu raza drumului.
+- **Refuzurile lucrării**, cu T-ul frezei: spre piesă de la r(0) în sus (centrul ar ajunge pe desen); spre deșeu de la
+  retragerea muchiei la adâncimea operației, r(d) − r(0) (freza ar rămâne toată în deșeu; limita a găsit-o proba e2e, vezi
+  precizarea din §5); pe linie, cu altă freză decât profilată și pe alt fel de operație.
+- **Fereastra exportului:** pe o margine profilată, câmpul „Decalarea (mm)” în grupul adâncimii, cu semnul citit
+  (`citesteNumar(…, true)`) și refuzul pe rând la fel cu al lucrării (`motivDecalareRand`, `limitaDeseuRand`,
+  `retragereProfilRand`, copia lui `retragereMuchie`); nota de sub adâncime spune umărul și retragerea muchiei („La fund,
+  freza lasă un umăr plat de 1 mm…”, „Spre deșeu: …”); Exportă scrie decalarea la locul ei (0 sau gol: câmpul pleacă), iar
+  buzunarul, găurirea și V-carve-ul n-o primesc (`operatieDinDialog`).
+- **Probele:**
+  - `test/unit/profil.decalare.test.ts`, scrisă întâi: documentul; drumul față de freza plată (spre piesă și spre deșeu, pe
+    exterior și interior; decalarea 0 = drumul de azi); secțiunea marginii simulate față de hârtie, celulă cu celulă, cu
+    umărul plat la −d și muchia retrasă cu r(d) − r(0) − decalare; refuzurile, chiar la limite și chiar sub ele.
+  - `test/unit/export.decalare.test.ts`: unde se aplică; refuzul pe rând față de lucrare, pe o grilă de valori la 1, 2 și
+    3 mm; ce scrie Exportă; nota „pe hârtie”; grupul.
+  - `test/e2e/export.decalare.spec.ts`: rotunjirea R3 Ø12 pe exterior, la 2 mm: cu −1, nota (umărul de 1 mm, 1,764) și
+    programul descărcat judecat de oracolul simulării (umărul plat la −2 între desen și 1 mm în piesă, nimic tăiat dincolo
+    de muchie), decalarea citită înapoi din document; +0,5 (nota spre deșeu, 0,264); +1 și −3, refuzate cu limita.
+  - Oracolul documentului: secțiunea v33 (`CAMPURI_NOI_O[33]`, judecata în `problemeOperatieO`), cazurile D01–D06 și
+    RE0–RE8, `test/unit/document.v33.oracol.test.ts`, scrisă întâi; corpusul de aur la v33 (o margine cu decalarea −1).
+  - Otrăvurile: `test/otravuri/16.B-a.py`, 24 / 24 prinse.
+- **Neschimbate:** nimic pe server; programul fără decalare, octet cu octet.
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

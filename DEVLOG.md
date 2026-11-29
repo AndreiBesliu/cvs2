@@ -17605,3 +17605,19 @@ schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din
   din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
+
+## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
+
+**Prompt:** „am răspuns la întrebări, mergem cu recomandările” (ADR 0306, 1a–6a; felia întâi a ordinii de la §7).
+**Started:** 29.11, 14:10, pe `wip/16.B-etapa16`. **Completed:** 29.11.
+
+- **Lucrarea:** pe o margine profilată, `decalare` (mm, cu semn) mută drumul frezei: centrul la r(0) + decalare de desen;
+  spre piesă, umărul plat la adâncime; spre deșeu, rotunjirea mai mică. Refuzurile: spre piesă de la r(0); spre deșeu de la
+  retragerea muchiei la adâncime, r(d) − r(0) (găsită de proba e2e: limita R − r(0) ar fi primit o decalare care taie doar
+  deșeul); pe linie, cu altă freză, pe alt fel de operație.
+- **Fereastra exportului:** câmpul „Decalarea (mm)” în grupul adâncimii, nota umărului, refuzul la fel cu al lucrării (proba
+  pe o grilă de valori și adâncimi); proba a găsit semnul necitit (`citesteNumar` fără `semn`), reparat.
+- **Documentul v33** (dat de sesiunea principală): ușa, migrarea v32 → v33, oracolul (D01–D06, RE0–RE8), probele care țin
+  versiunea curentă pe v33, corpusul de aur.
+- **Probele și otrăvurile:** unitare (lucrarea pe hârtie, fereastra, documentul), e2e (umărul tăiat, judecat de oracolul
+  simulării), otrăvurile 24 / 24. Manualul, în ambele limbi.
