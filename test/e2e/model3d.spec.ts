@@ -55,6 +55,10 @@ test('unitatea, fața de sus, rotirea, mărimea și precizia schimbă mărimea �
   await page.locator('[data-camp="model-oglX"]').check();
   await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 101,6 × 203,2 × 152,4 mm');
   await expect(page.getByTestId('model-surplus')).toContainText('cam 1 mm');
+  // O altă unitate alege din nou precizia (cea scrisă era pentru inch): 8 / 4000 → 0,05 mm.
+  await page.locator('[data-camp="model-unitate-mm"]').check();
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 4 × 8 × 6 mm');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 160 celule de 0,05 mm');
 });
 
 test('triunghiurile stricate se numără; refuzurile au motivul lor; Escape și Renunță nu lasă nimic în document', async ({ page }) => {
