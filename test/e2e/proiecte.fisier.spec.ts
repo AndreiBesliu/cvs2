@@ -7,13 +7,24 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-import { test, expect, type Browser, type Page } from '@playwright/test';
+import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { citesteCvs2, scrieCvs2 } from '../../src/app/fisierCvs2.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import { adauga } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
 
 test.use({ locale: 'ro-RO' });
+
+// Fișierul se descarcă și se alege din câmpul paginii: drumul browserelor fără ferestrele de fișiere (Firefox, Safari), luat
+// aici și în Edge. Drumul cu ferestrele browserului și cu proiectul legat de fișier e în `proiecte.legat.spec.ts` (15.C↑d).
+async function faraFerestre(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w['showSaveFilePicker'];
+    delete w['showOpenFilePicker'];
+  });
+}
+test.beforeEach(async ({ context }) => { await faraFerestre(context); });
 
 const sha256 = async (o: Uint8Array): Promise<string> => createHash('sha256').update(o).digest('hex');
 const fereastra = (page: Page) => page.getByTestId('dialog-proiecte');
@@ -67,6 +78,7 @@ async function descarca(page: Page, fara = false): Promise<{ readonly nume: stri
 /** Un proiect cu un dreptunghi și un relief, salvat ca fișier (cu resurse sau fără), dintr-un browser al lui. */
 async function fisier(browser: Browser, fara: boolean): Promise<Buffer> {
   const context = await browser.newContext({ locale: 'ro-RO' });
+  await faraFerestre(context);
   const page = await context.newPage();
   await page.goto('/');
   await pornita(page);

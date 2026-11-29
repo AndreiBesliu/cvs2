@@ -9,6 +9,8 @@ export type GrupExport =
   | 'foi' | 'origine' | 'z0' | 'post' | 'unitati' | 'fisier' | 'schimbare' | 'aer' | 'setari'
   | 'taietura' | 'freza' | 'adancime' | 'sens' | 'capete' | 'incrucisari' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
   | 'golire' | 'coborare' | 'rest' | 'gaurire' | 'fund' | 'incrustatie' | 'banda' | 'locas' | 'treapta' | 'dop'
+  // Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): felul, unghiul sau raza, pasul lateral.
+  | 'perete'
   // Operațiile reliefului (felia 18.1↑d-4, ADR 0315): freza, liniile, adaosul (la degroșare), marginea și înălțimea, adâncimea.
   | 'freza-relief' | 'linii' | 'adaos' | 'margine' | 'podea';
 
@@ -18,7 +20,7 @@ export const GRUPURI_MASINA: readonly GrupExport[] = ['post', 'unitati', 'fisier
 
 /** Ce știe fișa despre operație ca să-și aleagă grupurile: felul ei și alegerile care aduc grupuri noi. */
 export type FelFisa = {
-  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve';
+  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire';
   /** O cale deschisă (ADR 0037 §12): pe linie sau pe o parte, fără rampă, intrări, degajări și urechi. */
   readonly deschis: boolean;
   /** Buzunarul pe inele (nu pe linii paralele): doar atunci are coborâre (ADR 0076, ADR 0094). */
@@ -47,6 +49,8 @@ export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
     return f.deschis ? [...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc] : [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];
   }
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];
+  // Teșirea (felia 16.B↑d-4): peretele, apoi fundul plat (ca la V-carve, fără frezele de rest).
+  if (f.tip === 'tesire') return [...comune, 'perete', 'fund'];
   if (f.tip === 'vcarve') return [...comune, 'fund', ...(f.incrustatie ? ['incrustatie' as const] : []), ...(f.incrustatie && f.banda ? ['banda' as const] : [])];
   return [...comune, 'golire', ...(f.inele ? ['coborare' as const] : []), 'rest', ...(f.incrustatieDreapta ? ['locas' as const, 'treapta' as const, 'dop' as const] : [])];
 }
@@ -88,6 +92,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   urechi: ['urechi'], 'urechi-numar': ['urechi'], 'urechi-latime': ['urechi'], 'urechi-grosime': ['urechi'], 'urechi-egale': ['urechi'],
   'urechi-alese': ['urechi'], 'urechi-lemn': ['urechi'], 'urechi-lungi': ['urechi'], 'urechi-scurte': ['urechi'], 'urechi-mijloc': ['urechi'],
   'pas-lateral': ['golire'], 'unghi-paralel': ['golire'],
+  // Peretele teșirii (felia 16.B↑d-4): felul, unghiul V-ului, raza sfertului de cerc, pasul lateral al inelelor.
+  perete: ['perete'], 'unghi-perete': ['perete'], 'raza-perete': ['perete'], 'pas-lateral-tesire': ['perete'],
   coborare: ['coborare'], 'unghi-coborare': ['coborare'], 'lungime-zigzag': ['coborare'], 'raza-elice': ['coborare'], 'rampe-zigzag': ['coborare'],
   'rest-adauga': ['rest'], 'rest-biblioteca': ['rest'], 'rest-scula': ['rest'], 'rest-diametru': ['rest'], 'rest-pas': ['rest'], 'rest-scoate': ['rest'],
   retragere: ['gaurire'],
@@ -123,6 +129,8 @@ export type VerdictRand = {
   readonly canelura: boolean;
   /** Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii. */
   readonly incrucisari: boolean;
+  /** Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): unghiul V-ului sau raza, citite, și pasul lateral în (0, R]. */
+  readonly perete: boolean;
 };
 
 /**
@@ -131,7 +139,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari', perete: 'perete',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',

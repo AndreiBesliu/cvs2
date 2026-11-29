@@ -43,7 +43,7 @@ test('o rotunjire din „Frezele mele”: canelura și marginea profilată tăia
   await bibliotecaCuRotunjire(page);
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="pe-linie"]').check();
   await lista(rand).selectOption({ label: 'Rotunjire R3' });
   const forma = rand.locator('[data-camp="forma-scula"]');

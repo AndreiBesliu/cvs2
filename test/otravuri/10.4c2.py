@@ -107,12 +107,12 @@ o('P03', X, "    return { ...baza, tip: 5, puncte: { 15: l.v, 13: x13, 14: x14, 
 o('P04', SV, ' font-size="${nr(marimeHelvetica(e.inaltime))}"', ' font-size="${nr(e.inaltime)}"', 'oracol', 'textul SVG cât majuscula, nu cât fontul')
 o('P05', EP, "show grestore`;", "show grestore`.replace('-2 div', '-1 div');", 'oracol', 'textul EPS mutat cu toată lățimea')
 o('P06', DX, "g(7, 'Standard'); g(11, c); g(21, s); g(31, 0);", "g(7, 'Standard'); g(11, c); g(21, -s); g(31, 0);", 'oracol', 'MTEXT-ul rotit invers')
-# Panoul și fereastra Setări (e2e).
-o('E01', 'src/app/Editare.tsx', "        if (s.export.cifre === 'text') return baza;", "        if (s.export.cifre !== 'text') return baza;", 'e2e',
+# Panoul și fereastra Setări (e2e). Din 28.8↑v (ADR 0294), panoul vectorilor stă în fereastra exportului (`FisaVectori.tsx`).
+o('E01', 'src/app/FisaVectori.tsx', "        if (s.export.cifre === 'text') return baza;", "        if (s.export.cifre !== 'text') return baza;", 'e2e',
   'cifrele ca trăsături fără font, ca text cu el')
-o('E02', 'src/app/Editare.tsx', "          dxf: s.export.dxf, ca: s.export.cifre,", "          dxf: 'dimension', ca: s.export.cifre,", 'e2e',
+o('E02', 'src/app/FisaVectori.tsx', "          dxf: s.export.dxf, ca: s.export.cifre,", "          dxf: 'dimension', ca: s.export.cifre,", 'e2e',
   '„Linii și cifre” din Setări neaplicat')
-o('E03', 'src/app/Editare.tsx', "              {format === 'dxf' ? ` ${t(`editare.vectori.cote.nota.${felCote.dxf}`)}` : null}", "", 'e2e',
+o('E03', 'src/app/FisaVectori.tsx', "                {format === 'dxf' ? ` ${t(`export.vectori.cote.nota.${felCote.dxf}`)}` : null}", "", 'e2e',
   'fraza nu spune felul cotelor în DXF')
 o('E04', 'src/app/Setari.tsx', "valori={v('setari.cote.export.cifre', ['trasaturi', 'text'] as const)} la={(x) => { exp({ cifre: x }); }} />",
   "valori={v('setari.cote.export.cifre', ['trasaturi', 'text'] as const)} la={() => undefined} />", 'e2e', 'cifrele din Setări nescrise')

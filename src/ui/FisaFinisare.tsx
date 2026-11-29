@@ -230,7 +230,7 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
     <section className="dx-fisa" data-fisa="op" data-operatie={fin.cheie} data-fel={fin.fel}>
       <h3 tabIndex={-1}>{fin.descriere}</h3>
       {/* Felul, înaintea locului: degroșarea și finisarea aceluiași relief au același nume. */}
-      <p className="dx-loc">{t(deg ? 'export.degrosare.lista' : 'export.finisare.lista')} · {t('export.fisa.loc', { n: loc + 1, total })}</p>
+      <p className="dx-loc" data-locul="">{t(deg ? 'export.degrosare.lista' : 'export.finisare.lista')} · {t('export.fisa.loc', { n: loc + 1, total })}</p>
       {/* Straturile ascunse nu se taie (ADR 0320): spus în fișă, ca omul să nu creadă că lipsesc din greșeală. */}
       {fin.ascunse !== undefined && fin.ascunse > 0 && (
         <p className="nota" data-nota="relief-ascunse">{fin.ascunse === 1 ? t('export.relief.ascunse.unu') : t('export.relief.ascunse', { n: fin.ascunse })}</p>
@@ -290,8 +290,8 @@ export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc
         )}
       </span>
       <button type="button" className="dx-nav" data-nav={c} aria-current={curent} onClick={onDu} data-gresit={gresit ? '' : undefined}>
-        <span className="dx-nume">{fin.descriere}</span>
-        <span className="dx-meta">
+        <span className="dx-nume" data-parte="nume">{fin.descriere}</span>
+        <span className="dx-meta" data-parte="meta">
           {t(fin.fel === 'degrosare' ? 'export.degrosare.lista' : 'export.finisare.lista')} · {r ? metaRand(r, f) : metaDocument(fin, f)}
         </span>
       </button>

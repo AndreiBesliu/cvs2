@@ -73,7 +73,7 @@ test('turația, avansul și plonjarea pe o freză scrisă de mână: goale, cele
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const fisa = page.locator('[data-fisa="op"]').first();
+  const fisa = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const turatie = fisa.locator('[data-camp="turatie"]'), avans = fisa.locator('[data-camp="avans"]'), plonjare = fisa.locator('[data-camp="plonjare"]');
   // Scrisă de mână: un rând strâns, care spune valorile lucrării; desfăcut, câmpurile goale, cu valorile arătate în ele.
   const regim = fisa.locator('[data-regim]');
@@ -109,7 +109,7 @@ test('turația, avansul și plonjarea pe o freză scrisă de mână: goale, cele
   // Scrise în proiect: deschisă din nou, fereastra le arată pe toate trei.
   await inchide(page);
   await page.locator('[data-actiune="export.gcode"]').click();
-  const din = page.locator('[data-fisa="op"]').first();
+  const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   // Strâns din nou, rezumatul le spune; desfăcut, câmpurile le au.
   await expect(din.locator('[data-regim] summary')).toHaveText('Turația, avansul și plonjarea: 16.000 rot/min, 800 și 300 mm/min');
   await din.locator('[data-regim] summary').click();

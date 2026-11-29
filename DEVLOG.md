@@ -17896,6 +17896,29 @@ ce se poate”.
   (relieful), fiecare pe ramura ei de unire, cu completul pornit.
 - **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
 
+
+## 2026-11-29 — Linia exportului: 28.8↑t (probele după cheie și atribute) și 28.8↑u (fișa de lucru tipărită) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, porneste 1 si 2” (la „ce se poate imbunatati?”: 1. probele ferestrei după cheia operației și după atribute
+`data-*`, nu după loc și clase, cu proba „adâncimea”; 2. „Tipărește fișa” în Rezultat: o pagină de lipit lângă mașină, cu
+frezele în ordinea montării, Z0 și originea, timpul fiecărei operații și desenul foii).
+**Started:** 29.11, 17:27.
+
+- **28.8↑t:** o fișă, după cheia operației (`[data-fisa="op"][data-operatie="…"]`), nu după loc (16 spec-uri); părțile ei,
+  după atribute `data-*` puse lângă clasele de stil (14 spec-uri). Probele care puteau trece goale cer întâi ceva de judecat.
+  Proba „adâncimea”: 40 / 40, neschimbată. Spec-urile atinse, 173 / 173. **Otrăvurile:** `28.8t.py`, 11 / 11.
+- **28.8↑u (ADR 0293, acceptat cu recomandările 1a, 2a, 3a):** „Tipărește fișa de lucru” în Rezultat › Fișierele: foaia și
+  desenul ei, XY0, Z0, Z-ul sigur, postul, fișierul cu începutul amprentei, frezele în ordinea montării și operațiile în
+  ordinea tăierii, cu timpii din rezumatul jobului; tipărirea browserului, fișa sub `body` doar cât ține tipărirea.
+  `fisaLucru` (pur), `FisaLucruTipar.tsx`, `foaieTipar` în `ExportConectat.tsx`. Programul, octet cu octet. **Probele:**
+  `export.fisaLucru.test.ts` (4), `export.fisaLucru.spec.ts` (2). **Otrăvurile:** `28.8u.py`, 14 / 14.
+- **Mărimea (t și u):** pornirea +0 (112,7 kB; cu ușa 118,2, cu Atelierul 118,5 / 125), totalul 975,0 / 1 200 (+2,3 kB,
+  față de baza lor, `3d7f39d9`: 972,7).
+- **Documentele:** ADR 0293 (și indexul), manualul (ambele limbi), fișa etapei 3, registrul otrăvurilor, nota liniei,
+  auditul (starea selectorilor și a lipsei 6), catalogul controalelor.
+
+**Completed:** 29.11, 18:01.
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și patra unire, 3.Co (Model: Claude Fable 5.2)
 
 **Prompt:** raportul liniei atelierului („3.Co gata […] de unit: `706c3a7d`”), venit ca mesaj între sesiuni; ordinul în
@@ -17959,6 +17982,30 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Linia exportului: 28.8↑v, „Importă” și „Exportă”; vectorii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „vreau sa unim exporturile astea cu g-code. adica, vreau defpat 2 butoate Import/Export. atat!” (cu o captură a
+panoului „Exportă vectori”: DXF, SVG, PDF, EPS, „Cu conturul foii”, „Cu cotele (1)”).
+**Started:** 29.11, 18:04.
+
+- **ADR 0294** (acceptat, cu recomandările 1a, 2a, 3a): în bară, doar **Importă** și **Exportă**, cu cuvintele; formatul
+  (G-code, DXF, SVG, PDF, EPS) se alege în fereastra exportului, pe rândul titlului; cu vectori, fereastra arată doar
+  opțiunile lor, aceiași octeți ca panoul de până acum.
+- **Acțiunile:** „Exportă” (`export.gcode`) deschide fereastra, cu forme pe foaie și dreptul `export-vectori`; programul îl
+  scrie `export.program`, cu regulile de până acum; fără el, cu G-code ales, fereastra spune motivul.
+- **Codul:** `src/ui/formatExport.ts`, `src/app/FisaVectori.tsx` (mutat din `Editare.tsx`), cartonașele și corpurile din
+  `DialogExport.tsx`, formatul ținut în `App.tsx`; controlul `vectori` al aranjamentului, scos; textele, în modulul
+  exportului.
+- **Probele:** `actiuni.export.test.ts`, `export.formate.spec.ts` (4); `vectori.spec.ts`, `cote.export.spec.ts`,
+  `import.spec.ts`, `cont.spec.ts`, `proiect.spec.ts` (motivul în fereastră), pe drumul nou. Suita completă din browser a
+  găsit telefonul culcat (rândul titlului rupt pe două: fișelor le rămâneau 98 px din 120) și proba filei care citește:
+  amândouă reparate, apoi 57 / 57. Proba podului WiFi cade aici și pe bază (mediul, nu felia).
+- **Otrăvurile:** `28.8v.py`, 15 / 15; ancorele `10.4c2.py` E01–E03 și `28.1c.py` C02, mutate pe codul nou.
+- **Mărimea:** pornirea +0,2 kB (112,9; cu ușa și cu Atelierul 118,7 / 125), totalul +0,5 kB (981,2 / 1 200, față de
+  `main` `a9b30218`: 978,4).
+
+**Completed:** 29.11, 19:10.
 
 ## 2026-11-29 — 16.B↑c: încrucișările împletite, documentul v35 (Model: Claude Opus 5.5)
 
@@ -18243,6 +18290,20 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
   păstrate; codul, identic cu `bdd9b960`.
 - **Mărimea:** pornirea 112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB.
 
+## 2026-11-29 — 16.B↑d-4: rândul teșirii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3). **Started:** 29.11, 21:31, pe `wip/16.B-etapa16`, după 16.B↑d-3.
+**Completed:** 29.11, 22:05.
+
+- **Rândul:** teșirea are rând în fereastra exportului (orice freză purtată de rând, fundul plat al unei freze drepte), cu
+  cartonașul ei în „Tăietura”.
+- **Fișa:** grupul nou „Peretele” (felul, unghiul sau raza, pasul lateral), cu secțiunea desenată ca lucrarea, și „Fundul plat”.
+- **Exportă:** scrie peretele, pasul lateral și fundul plat, cu cheile la locul lor; fără schimbare, aceeași operație, octet cu
+  octet. Un perete greșit oprește Exportă, cu motivul în grupul lui.
+- **Otrăvurile:** 34 / 34 (R01, P07 și S06 prinse cu probe noi).
+- **Mărimea:** totalul 997,7 → 999,7 kB (+2,0), pornirea 113,1 kB (+0). Documentul rămâne v36 (acum definitiv, dat de sesiunea
+  principală).
+
 ## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑j, previzualizarea vie la scalare, cu cotele (Model: Claude Fable 5.2)
 
 **Prompt:** „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care
@@ -18448,5 +18509,45 @@ sesiunii principale. **Started:** 29.11, 21:19 (`unire-2911w`), 21:25 (`unire-29
 - **Registrul:** paragrafele de stare ale celor trei felii (linia nu le scrisese în `CLAUDE.md`), numerele schemei
   (documentul e v36; v37 relieful, v38 „3D din modele”, v39 liber), decizia, indexul liniilor.
 - **Mărimea:** pornirea 113,4 kB (cu ușa și cu Atelierul 119,5 / 125), totalul 1 013,7 / 1 200, `/admin`
+  139,6 / 200.
+
+## 2026-11-30 — 15.C↑d: proiectul legat de un fișier (Ctrl+S scrie înapoi, în Chrome și Edge) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor, a
+sesiunii principale); ADR 0370, răspunsul 2a al owner-ului. **Started:** 29.11, 23:35, pe `wip/15.C-proiecte-d`, cât
+rulau completele unirilor. **Completed:** 30.11, 01:10.
+
+- **Legătura** unui proiect cu fișierul lui `.cvs2`: regulile pure (`legaturaFisier.ts`), baza ei
+  (`cncvs2-proiecte-fisiere`, `legaturiBaza.ts`: făcută abia la prima legătură), ferestrele de fișiere ale browserului
+  și scrierea (`proiectLegat.ts`, la cerere). „Salvează ca fișier…” și „Deschide un fișier…” leagă proiectul de fișierul
+  ales; fără ferestre (Firefox, Safari), ca în 15.C↑b.
+- **Ctrl+S** (`vedere.salveaza-fisier`, din orice fereastră și dintr-un câmp): voia browserului întâi, apoi salvarea
+  proiectului, arhiva și scrierea; „Salvat în „…”” în bara de jos. Nelegat: „Proiectele”, cu panoul salvării.
+- **Fișierul schimbat pe disc** (clipa modificării, mărimea) nu se acoperă pe tăcute: fereastra întreabă. Unul șters se
+  scrie din nou.
+- **Probele:** unitare 5, în browser 23 (fișiere din OPFS în locul ferestrelor native). `proiecte.fisier.spec.ts` ia
+  drumul fără ferestre, și în Edge. Otrăvurile: 15 / 15 și 53 / 53. Toate, din prima; controlul pe codul curat, 23 / 23.
+- **Pe drum:** pornirea crescuse cu 0,5 kB; judecata lui Ctrl+S și textele ei au trecut în bucata la cerere (+0,2 kB).
+  Un test care asculta tasta își punea ascultătorul uneori după ea: pus înainte.
+- **Mărimea, cu `main` adus (frezele):** pornirea 113,6 kB (cu ușa și cu Atelierul 119,7 / 125), totalul 1 016,6 /
+  1 200. Documentul rămâne v36; nimic pe server.
+
+## 2026-11-30 — Sesiunea principală: unirile 103–105 (16.B↑d-4, exportul 28.8↑t–v, Proiectele 15.C↑d) și ADR 0371 propus (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; rapoartele liniilor frezelor (`99aad221`) și exportului
+(`900cee46`); felia Proiectelor, a sesiunii principale. **Started:** 30.11, 00:20 (stiva `unire-3011a…c`).
+**Completed:** 30.11, 01:45.
+
+- **Stiva:** `main` (`382d1e2c`) + `99aad221` (16.B↑d-4) + `900cee46` (28.8↑t–v) + `wip/15.C-proiecte-d` (15.C↑d), în
+  `6b92f3de`, `1ed6d8e4`, `3e05d33c`. Ciocnirile, două probe, rezolvate mecanic și spuse liniilor
+  (`export.cartonase.spec.ts`: 9 cartonașe, după atribute; `manual.test.ts`: 122 de uși); DEVLOG-ul, fișa etapei 3,
+  catalogul controalelor (scris din nou) și traducerile, ca de obicei.
+- **Porțile:** completul vârfului stivei, pe `3e05d33c` (46317534688), verde: unit 11 583 / 0, e2e 1 183 / 1 183, funcțiile
+  pe emulatoare 146 / 146, paginile 64 / 64. Completele liniilor, verzi: al frezelor pe `99aad221` (46315901513: unit 11 584 / 0, e2e 1 154 / 1 154), al exportului pe `900cee46` (46315865683: unit 11 570 / 0, e2e 1 159 / 1 159), al lui 15.C↑d pe `46ea76c2` (46316025812: unit 11 569 / 0, e2e 1 176 / 1 176); completul treptei b (46317532336) încă rula la unire, iar treapta c o cuprinde.
+- **Registrul:** propoziția teșirii („n-are încă rândul”), înlocuită cu starea de după d-4; paragraful feliilor
+  28.8↑t–v (linia nu scrisese în `CLAUDE.md`); 15.C↑d, „unită în `main`”; decizia; indexul liniilor; două lecții.
+- **ADR 0371 propus** (proiectele în cont și fluxul telefonului), în `main` ca document, cu șapte întrebări în coada
+  owner-ului.
+- **Mărimea:** pornirea 113,8 kB (cu ușa și cu Atelierul 119,9 / 125), totalul 1 021,3 / 1 200, `/admin`
   139,6 / 200.
 

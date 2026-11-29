@@ -9,8 +9,8 @@ import { scrieSvg } from '../../src/io/svgExport.ts';
 test.use({ locale: 'ro-RO' });
 
 /**
- * Exportul vectorilor (ADR 0088), în Edge: panoul din grupul fișierelor al barei de sus (ADR 0104 §8; DXF implicit, SVG,
- * conturul foii), fișierele descărcate (DXF: entitățile și straturile; SVG: geometria măsurată de motorul SVG al browserului,
+ * Exportul vectorilor (ADR 0088), în Edge: în fereastra exportului, cu un format de vectori ales sus (ADR 0294: DXF, SVG,
+ * PDF, EPS; conturul foii), fișierele descărcate (DXF: entitățile și straturile; SVG: geometria măsurată de motorul SVG al browserului,
  * un cititor independent) și, tot în motorul browserului, corpusul cu cazurile grele: lungimile pe hârtie, punctul din
  * mijlocul arcelor (sensul lor după întoarcerea axei Y), cercurile.
  */
@@ -36,26 +36,21 @@ const descarca = async (page: Page): Promise<string> => {
   return readFileSync(await f.path(), 'utf8');
 };
 
-test('panoul: DXF implicit (polilinia închisă a dreptunghiului, cercul, straturile), apoi SVG cu conturul foii, măsurat de browser', async ({ page, context }) => {
+test('vectorii: DXF (polilinia închisă a dreptunghiului, cercul, straturile), apoi SVG cu conturul foii, măsurat de browser', async ({ page, context }) => {
   await page.goto('/');
-  // Pe foaia goală: nimic de exportat, nicio descărcare.
-  await page.locator('[data-editare="vectori"]').click();
-  const panou = page.getByTestId('panou-vectori');
-  await expect(panou).toBeVisible();
-  await expect(page.locator('[data-vectori-format="dxf"]')).toHaveAttribute('aria-checked', 'true');
-  let descarcari = 0;
-  page.on('download', () => { descarcari++; });
-  await page.locator('[data-vectori="exporta"]').click();
-  await expect(page.getByTestId('stare-vectori')).toHaveText('Nimic de exportat: foaia n-are nicio formă.');
-  expect(descarcari).toBe(0);
-  await page.locator('[data-vectori="inchide"]').click();
-  await expect(panou).toHaveCount(0);
+  // Pe foaia goală: nimic de exportat, „Exportă” e oprit, cu motivul.
+  const exporta = page.locator('[data-actiune="export.gcode"]');
+  await expect(exporta).toBeDisabled();
+  await expect(exporta).toHaveAttribute('title', 'Desenează întâi ceva.');
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   // Încă un cerc (peste primul): 3 entități pe 2 straturi, ca numerele din stare să difere.
   await adauga(page, 'cerc');
-  await page.locator('[data-editare="vectori"]').click();
+  await exporta.click();
+  await page.locator('[data-format="dxf"]').click();
+  const panou = page.locator('[data-fisa-vectori]');
   await expect(panou).toBeVisible();
+  await expect(page.locator('[data-format="dxf"]')).toHaveAttribute('aria-pressed', 'true');
   const dxf = await descarca(page);
   await expect(page.getByTestId('stare-vectori')).toHaveText('Descărcat cncvs2-foaia-1.dxf (entități: 3, straturi: 2)');
   // Dreptunghiul 100 × 60 din (20, 20): o LWPOLYLINE închisă pe EXTERIOR; cercul R15 din (70, 50): CIRCLE pe INTERIOR.
@@ -63,7 +58,7 @@ test('panoul: DXF implicit (polilinia închisă a dreptunghiului, cercul, stratu
   expect(dxf).toMatch(/\n0\nLWPOLYLINE\n5\n[0-9A-F]+\n330\n[0-9A-F]+\n100\nAcDbEntity\n8\nEXTERIOR\n100\nAcDbPolyline\n90\n4\n70\n1\n43\n0\n10\n20\n20\n20\n10\n120\n20\n20\n10\n120\n20\n80\n10\n20\n20\n80\n/);
   expect(dxf).toMatch(/\n0\nCIRCLE\n5\n[0-9A-F]+\n330\n[0-9A-F]+\n100\nAcDbEntity\n8\nINTERIOR\n100\nAcDbCircle\n10\n70\n20\n50\n30\n0\n40\n15\n/);
 
-  await page.locator('[data-vectori-format="svg"]').click();
+  await page.locator('[data-format="svg"]').click();
   await expect(page.getByTestId('stare-vectori')).toHaveCount(0);
   await page.locator('[data-vectori="foaia"]').check();
   const svg = await descarca(page);
@@ -71,7 +66,7 @@ test('panoul: DXF implicit (polilinia închisă a dreptunghiului, cercul, stratu
   expect(svg).toMatch(/width="300mm" height="200mm" viewBox="0 0 300 200"/);
   // PDF (ADR 0089): nota despre arcele din curbe apare doar la PDF și EPS; fișierul are straturile și pagina foii.
   await expect(page.getByTestId('nota-curbe')).toHaveCount(0);
-  await page.locator('[data-vectori-format="pdf"]').click();
+  await page.locator('[data-format="pdf"]').click();
   await expect(page.getByTestId('nota-curbe')).toContainText('straturi PDF');
   const pdf = await descarca(page);
   await expect(page.getByTestId('stare-vectori')).toHaveText('Descărcat cncvs2-foaia-1.pdf (entități: 4, straturi: 3)');
@@ -79,15 +74,17 @@ test('panoul: DXF implicit (polilinia închisă a dreptunghiului, cercul, stratu
   expect(pdf).toContain('/Type /OCG /Name (EXTERIOR)');
   expect(pdf).toContain('/MediaBox [0 0 850.393701 566.929134]');
   // EPS: fără straturi, rolul în culoare.
-  await page.locator('[data-vectori-format="eps"]').click();
+  await page.locator('[data-format="eps"]').click();
   await expect(page.getByTestId('nota-curbe')).toContainText('rolul rămâne în culoare');
   const eps = await descarca(page);
   await expect(page.getByTestId('stare-vectori')).toHaveText('Descărcat cncvs2-foaia-1.eps (entități: 4, straturi: 3)');
   expect(eps.startsWith('%!PS-Adobe-3.0 EPSF-3.0\n')).toBe(true);
   expect(eps).toContain('%%BoundingBox: 0 0 851 567');
-  // Esc închide panoul.
+  // Esc închide fereastra.
+  await page.locator('body').focus();
   await page.keyboard.press('Escape');
   await expect(panou).toHaveCount(0);
+  await expect(page.locator('#export-titlu')).toHaveCount(0);
 
   const alta = await context.newPage();
   const [drept, cerc, foaia] = await masoara(alta, svg, [{ sel: '#EXTERIOR path', la: 50 }, { sel: '#INTERIOR circle' }, { sel: '#FOAIE path' }]);

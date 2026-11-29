@@ -8,6 +8,7 @@
  * pe aplicația veche i-ar bloca deschiderea (ADR 0370, „Ce am respins”).
  */
 import type { Document } from '../model/document.ts';
+import { dezleaga } from './legaturiBaza.ts';
 import { CHEIE_PROIECT, numeBlocare } from './proiectFila.ts';
 import { parteTitlu } from './titluFila.ts';
 import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
@@ -210,6 +211,18 @@ export async function ultimaVersiune(id: string, idb: IDBFactory = indexedDB): P
   }
 }
 
+/** Revizia ultimei versiuni păstrate a proiectului, fără textul ei; null dacă încă nu s-a desenat în el. */
+export async function ultimaRevizie(id: string, idb: IDBFactory = indexedDB): Promise<number | null> {
+  const db = await deschideVersiunile(idb);
+  try {
+    const c = await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openKeyCursor(versiunile(id), 'prev'));
+    const rev = c ? revizia(c.key) : Number.NaN;
+    return Number.isNaN(rev) ? null : rev;
+  } finally {
+    db.close();
+  }
+}
+
 /**
  * Versiunile păstrate ale proiectului (ADR 0370 §5), cea mai nouă întâi, fiecare cu nota ei, cât o știe lista. O notă
  * stricată se sare: versiunea se vede doar cu revizia.
@@ -333,7 +346,7 @@ export function readu(id: string, prefix: string, idb: IDBFactory = indexedDB): 
 }
 
 /**
- * Șterge de tot un proiect: versiunile lui și înregistrarea din listă. Nu se mai poate readuce. Resursele pe care nu le
+ * Șterge de tot un proiect: versiunile lui, înregistrarea din listă și legătura cu fișierul lui. Nu se mai poate readuce. Resursele pe care nu le
  * mai folosește niciun proiect pleacă la curățarea lor obișnuită. Unul deschis în vreo filă nu se șterge.
  */
 export async function stergeDeTot(id: string, idb: IDBFactory = indexedDB): Promise<'ok' | 'deschis'> {
@@ -355,6 +368,8 @@ export async function stergeDeTot(id: string, idb: IDBFactory = indexedDB): Prom
   } finally {
     db.close();
   }
+  // Legătura cu fișierul lui (ADR 0370 §4, felia 15.C↑d); fișierul de pe disc rămâne.
+  await dezleaga(id, idb);
   return 'ok';
 }
 

@@ -155,6 +155,22 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, noaptea (după a o sută cincea unire din cloud)
+
+- **30.11, 01:45: stiva unită în `main`** (`6b92f3de`: 16.B↑d-4; `1ed6d8e4`: exportul 28.8↑t–v; `3e05d33c`: Proiectele
+  15.C↑d; unirile 103–105). Dovada: completul vârfului stivei, pe `3e05d33c` (46317534688, verde: unit 11 583 / 0, e2e 1 183 /
+  1 183, funcțiile pe emulatoare 146 / 146, paginile 64 / 64). **ADR 0371 propus** (proiectele în cont), în
+  `main` ca document.
+  - **Documentul e v36.** v37, relieful; v38, „3D din modele”; următorul liber, v39.
+  - **La owner:** cele șapte întrebări din ADR 0371; propunerea completului în joburi paralele (3.Bc, ramura
+    `wip/3.Bc-complet-paralel`: rularea de probă 46316740898, verde, 33 de minute de la pornire la capăt, față de
+    65–80 într-un singur job); proba pe mașină a canelurii, încrucișărilor și teșirii.
+  - **La linii:** frezele, fără felie pornită (16.B↑e și f, la cuvântul owner-ului); exportul, fără felie pornită;
+    relieful, de raportat 19.1↑c–i după migrarea v36 → v37; atelierul, 3.Cq (18.54.0), pe treapta d a stivei
+    (`unire-3011d`, completul 46320869175): intră după ea.
+  - **Publicarea:** `bad9e41e` și `382d1e2c` sunt pe test din 30.11, 01:05 și 01:12 (probele de fum, bune); bucla
+    vârfului de acum, pornită.
+
 ## Starea pe 30.11.2026, noaptea (după a o sută doua unire din cloud)
 
 - **30.11, 00:00: lotul frezelor unit în `main`** (`a00845c8`: 16.B↑b, v34; `30775b9a`: 16.B↑c, c-2, d-1…d-3, v35 și
@@ -615,3 +631,9 @@ folosite la unire și publicare:
 - evenimentele scoase din două stări văzute la rând pot sări o stare scurtă (starea se vede la redesenare): o
   probă cap-coadă care le numără cade rar, doar sub încărcare; reparația e în cod (starea sărită se deduce), nu o
   așteptare în probă (24.11, „pornita” a mașinii, `utilizare.emulator.spec.ts:233`).
+- **O ciocnire într-o probă, între două linii care așteaptă la porți**, unde amândouă intențiile sunt limpezi (un număr
+  și un selector, o numărătoare de uși), o rezolvă sesiunea principală în stiva de unire, o verifică (tipurile, probele
+  atinse) și o spune amânduror liniilor; o ciocnire de logică rămâne a liniei care a raportat a doua (30.11: 16.B↑d-4 și
+  28.8↑t–v în `export.cartonase.spec.ts`; 28.8↑v și 15.C↑d în `manual.test.ts`).
+- **`rev` se agață pe un rând foarte lung cu diacritice** (rândurile indexului liniilor au mii de caractere): capătul
+  unui rând lung se citește cu Python (`l[-900:]`), cu `timeout` în față. O comandă agățată ține sesiunea 30 de minute.

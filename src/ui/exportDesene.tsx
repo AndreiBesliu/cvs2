@@ -12,8 +12,8 @@ import '../i18n/export.ts';
 import { susLaMicron } from './actiuniExportTipuri.ts';
 import { t } from '../i18n/t.ts';
 import {
-  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, treceriLaterale, vcarveDesen, type FelCoborare,
-  type LocuriUrechiDesen,
+  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, treceriLaterale, vcarveDesen, type FelCoborare,
+  type LocuriUrechiDesen, type SectiunePerete,
 } from './exportDeseneCalcul.ts';
 import type { HartieRand } from './exportRand.ts';
 
@@ -1034,6 +1034,47 @@ export function DesenPodeaRelief({ c, adancime, pas, treceri }: {
       <Cota pentru="relief-pas" c={c} x1={24} y1={yf} x2={24} y2={yf + Math.min(pas, treceri.podea) * k} text={c.f(pas)} tx={19} ty={yf + 12} anc="end" />
       <Cota pentru="relief-adancime" c={c} x1={250} y1={yf} x2={250} y2={yf + adancime * k} text={`${c.f(adancime)} mm`} tx={246} ty={r(yf + adancime * k + 12)} anc="end" />
       <Jos>{t('export.desen.relief.treceri', { n: treceri.n, mm: c.f(pas) })}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * Teșirea în secțiune (ADR 0306 §3, felia 16.B↑d-4): la stânga lemnul de lângă contur, peretele de la muchie până la fund (din
+ * `pereteDesen`, ca lucrarea), apoi fundul plat la −D. Cotele: adâncimea, unghiul V-ului sau raza sfertului de cerc, pasul
+ * lateral al inelelor (două urme pe perete) și, cu fundul plat, diametrul frezei drepte. Schiță la scară liberă.
+ */
+export function DesenPerete({ c, sectiune, adancime, pasLateral, fundPlat, diametruFund }: {
+  c: DesenComun; sectiune: SectiunePerete | null; adancime: number | null; pasLateral: number | null; fundPlat: boolean; diametruFund: number | null;
+}): ReactNode {
+  const p = sectiune ? pereteDesen(sectiune, adancime) : null;
+  if (!p || adancime === null || !sectiune) {
+    return <Desen eticheta={t('export.desen.perete')} data-perete="lipsa"><rect className="l" data-lemn x={6} y={36} width={248} height={80} /><Jos tare>{t('export.desen.perete.lipsa')}</Jos></Desen>;
+  }
+  const y0 = 36, xa = 46, xb = 222;
+  const k = Math.min(56 / adancime, 110 / Math.max(p.latime, adancime / 4));
+  const X = (d: number): number => xa + d * k, Y = (z: number): number => y0 + z * k;
+  const yb = Y(adancime), xw = X(p.latime);
+  const contur = p.puncte.map(([d, z], i) => `${i === 0 ? 'M' : 'L'}${r(X(d))} ${r(Y(z))}`).join('');
+  // Urmele inelelor, deasupra peretelui: la pasul lateral, dinspre contur; doar două, ca să se vadă distanța.
+  const urme = pasLateral !== null && pasLateral > 0 ? [pasLateral, 2 * pasLateral].filter((d) => d < p.latime) : [];
+  const df = fundPlat && diametruFund !== null && diametruFund > 0 ? Math.min(diametruFund * k, xb - xw - 12) : 0, xm = (xw + xb) / 2;
+  return (
+    <Desen eticheta={t('export.desen.perete')} data-perete={sectiune.fel === 'rotund' ? sectiune.spre : sectiune.fel}>
+      <rect className="l" data-lemn x={6} y={y0} width={248} height={r(yb - y0 + 24)} />
+      <path className={fundPlat ? 'g2' : 'g'} d={`${contur}H${xb}V${y0}Z`} />
+      <path className="d" data-perete-linie d={contur} />
+      {urme.length > 0 && <path className="d slab" data-urma-inel d={urme.map((d) => `M${r(X(d))} ${y0 - 12}V${y0 - 2}`).join('')} />}
+      {sectiune.fel === 'v' && <Unghi pentru="unghi-perete" c={c} cx={xa} cy={y0} raza={22} a0={90} a1={90 - sectiune.unghi / 2}
+        text={`${c.f(sectiune.unghi)}°`} tx={xa + 10} ty={y0 + 34} />}
+      {sectiune.fel === 'rotund' && <Cota pentru="raza-perete" c={c} text={`R ${c.f(sectiune.raza)}`} tx={xa + 4} ty={y0 - 6} anc="start" />}
+      {urme.length === 2 && <Cota pentru="pas-lateral-tesire" c={c} x1={X(urme[0]!)} y1={y0 - 18} x2={X(urme[1]!)} y2={y0 - 18} text={c.f(pasLateral ?? 0)}
+        tx={X(urme[1]!) + 6} ty={y0 - 14} anc="start" />}
+      {df > 0 && (<>
+        <rect className="f" data-freza-fund x={r(xm - df / 2)} y={r(y0 - 20)} width={r(df)} height={r(yb - y0 + 20)} />
+        <Cota pentru="fund-diametru" c={c} x1={xm - df / 2} y1={y0 - 26} x2={xm + df / 2} y2={y0 - 26} text={`Ø ${c.fz(diametruFund ?? 0)}`} tx={xm + df / 2 + 6} ty={y0 - 22} anc="start" />
+      </>)}
+      <Cota pentru="adancime" c={c} x1={xb + 14} y1={y0} x2={xb + 14} y2={yb} text={`${c.f(adancime)} mm`} tx={xb + 14} ty={yb + 16} />
+      <Jos>{t('export.desen.perete.jos', { w: c.f(p.latime) })}</Jos>
     </Desen>
   );
 }

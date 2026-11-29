@@ -42,7 +42,7 @@ async function deschide(page: Page): Promise<void> {
 }
 
 /** Ce arată lista, de sus în jos: capul fiecărei foi (`foaie:<id>`) și rândurile operațiilor (`op:<cheie>`). */
-const ceArataLista = (page: Page): Promise<string[]> => page.locator('.dx-lista').evaluate((l) => [...l.querySelectorAll<HTMLElement>('[data-foaie-lista], [data-nav-op]')]
+const ceArataLista = (page: Page): Promise<string[]> => page.locator('[data-lista]').evaluate((l) => [...l.querySelectorAll<HTMLElement>('[data-foaie-lista], [data-nav-op]')]
   .map((e) => (e.dataset['foaieLista'] !== undefined ? `foaie:${e.dataset['foaieLista']}` : `op:${e.dataset['navOp'] ?? ''}`)));
 
 async function descarca(page: Page): Promise<{ nume: string; octeti: Uint8Array }> {
@@ -71,7 +71,7 @@ test('lista și fișele arată operațiile fiecărei foi, sub numele ei; piesa c
   await expect(fisa(page, 'e1/e1').locator('[data-camp="adancime"]')).toBeVisible();
   await expect(page.locator('[data-nav-op="e1/e1"] [data-loc]')).toHaveText('1');
   await expect(page.locator(`[data-nav-op="${cerc}"] [data-loc]`)).toHaveText('1');
-  await expect(fisa(page, cerc).locator('.dx-loc')).toHaveText('locul 1 din 1 în ordinea tăierii');
+  await expect(fisa(page, cerc).locator('[data-locul]')).toHaveText('locul 1 din 1 în ordinea tăierii');
   await expect(page.getByTestId('export-foi-nota')).toContainText('sub numele ei');
   // Înapoi la foaia activă: doar cercul.
   await page.locator('[data-foi="activa"]').click();
@@ -179,7 +179,7 @@ test('pe telefon, banda listei rămâne cât era: capul foii e doar numele ei, p
   await treiFoi(page);
   await deschide(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const banda = page.locator('.dx-lista');
+  const banda = page.locator('[data-lista]');
   // Cât are banda peste cel mai înalt rând de operație: capul foii nu trebuie să-l mărească. Rândurile altor foi pot fi mai
   // înalte decât ale foii active (din 28.8↑s, numele unui dreptunghi trece pe două rânduri, al unui cerc nu), deci banda
   // se compară cu rândurile ei, nu cu ea de dinainte.

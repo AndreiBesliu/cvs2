@@ -179,14 +179,14 @@ test('bara de sus: la 1280 px rămâne pe un rând cu fiecare unealtă; mai îng
     const m = await masoara(page, BARA);
     intreaga(m, `bara la ${latime}, transformare`);
     expect(m.bara.jos - m.bara.sus, `bara pe două rânduri la ${latime}`).toBeGreaterThan(UN_RAND);
-    // Grupul care nu mai încape trece întreg pe rândul următor: „Exportă G-code” stă sub unelte, nu lângă un grup îngustat
+    // Grupul care nu mai încape trece întreg pe rândul următor: „Exportă” stă sub unelte, nu lângă un grup îngustat
     // și rupt pe mai multe rânduri.
     const [unelte, exporta] = await Promise.all(['[data-unealta="selectie"]', '[data-actiune="export.gcode"]'].map(async (s) => {
       const b = await page.locator(`${BARA} ${s}`).boundingBox();
       if (!b) throw new Error(`${s} n-are cutie`);
       return b;
     }));
-    expect(exporta!.y, `„Exportă G-code” pe un rând de sub unelte, la ${latime}`).toBeGreaterThanOrEqual(unelte!.y + unelte!.height - 2);
+    expect(exporta!.y, `„Exportă” pe un rând de sub unelte, la ${latime}`).toBeGreaterThanOrEqual(unelte!.y + unelte!.height - 2);
     // Extensia stă sub bară, nu peste ea.
     const ext = await masoara(page, EXTENSIE);
     intreaga(ext, `extensia la ${latime}, sub bara pe două rânduri`);

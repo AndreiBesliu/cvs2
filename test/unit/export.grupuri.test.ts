@@ -54,6 +54,8 @@ test('grupurile fiecărui fel de operație, în ordinea din fereastră; ce nu se
   assert.deepEqual(grupuriOperatie(fel({ tip: 'vcarve', incrustatie: true, banda: true })), ['taietura', 'freza', 'adancime', 'sens', 'fund', 'incrustatie', 'banda']);
   // Banda e a incrustației: fără ea, nimic.
   assert.deepEqual(grupuriOperatie(fel({ tip: 'vcarve', banda: true })), ['taietura', 'freza', 'adancime', 'sens', 'fund']);
+  // Teșirea (ADR 0306 §3, felia 16.B↑d-4): peretele, apoi fundul plat; fără golire, coborâre sau frezele de rest ale buzunarului.
+  assert.deepEqual(grupuriOperatie(fel({ tip: 'tesire' })), ['taietura', 'freza', 'adancime', 'sens', 'perete', 'fund']);
   assert.deepEqual(GRUPURI_FOAIE, ['foi', 'origine', 'z0']);
   assert.deepEqual(GRUPURI_MASINA, ['post', 'unitati', 'fisier', 'schimbare', 'aer', 'setari']);
 });
@@ -61,7 +63,7 @@ test('grupurile fiecărui fel de operație, în ordinea din fereastră; ce nu se
 const bun: VerdictRand = {
   scula: true, adancime: true, pas: true, numar: true, latime: true, grosime: true, rampa: true, intrari: true, pasLateral: true, coborare: true,
   retragere: true, vcarve: true, fund: true, varf: true, vPeLinie: true, rotunda: true, rest: true, strategie: true, incrustatie: true, dreapta: true, frezaDop: true,
-  banda: true, puntiDop: true, decalare: true, canelura: true, incrucisari: true,
+  banda: true, puntiDop: true, decalare: true, canelura: true, incrucisari: true, perete: true,
 };
 
 test('valoarea greșită se spune în grupul câmpului de reparat', () => {
@@ -73,7 +75,7 @@ test('valoarea greșită se spune în grupul câmpului de reparat', () => {
   assert.deepEqual(verdicteGresite({ ...bun, pas: false, dreapta: false }), [['pas', 'adancime'], ['dreapta', 'dop']]);
   // Fiecare verdict are un grup în care se poate arăta: unul dintre cele ale operațiilor.
   const toate = new Set([...grupuriOperatie(fel({})), ...grupuriOperatie(fel({ deschis: true, capete: true, incrucisari: true })), ...grupuriOperatie(fel({ tip: 'buzunar', incrustatieDreapta: true })), ...grupuriOperatie(fel({ tip: 'gaurire' })),
-    ...grupuriOperatie(fel({ tip: 'vcarve', incrustatie: true, banda: true }))]);
+    ...grupuriOperatie(fel({ tip: 'vcarve', incrustatie: true, banda: true })), ...grupuriOperatie(fel({ tip: 'tesire' }))]);
   for (const [k, g] of Object.entries(GRUP_VERDICT)) assert.ok(toate.has(g), `${k} → ${g}`);
 });
 

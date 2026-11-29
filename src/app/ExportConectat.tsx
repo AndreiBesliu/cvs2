@@ -11,6 +11,9 @@ import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
 import { DialogExport, type ToateFoileExport } from '../ui/DialogExport.tsx';
+import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
+import type { FormatExport } from '../ui/formatExport.ts';
+import { FisaVectori } from './FisaVectori.tsx';
 import { ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
@@ -110,6 +113,15 @@ type Props = {
   readonly onAlegeIncrucisari?: (a: { readonly piesa: string; readonly operatie: string } & ParametriIncrucisariRand) => void;
   /** Configurația aplicației: „Pune-o înapoi în bibliotecă” trimite freza în cont (ADR 0300 §5, felia 16.A↑b-6); null = doar aici. */
   readonly config?: Config | null;
+  /** Formatul ales (ADR 0294): G-code sau vectorii foii active; schimbarea lui o ține aplicația. */
+  readonly format?: FormatExport;
+  readonly onFormat?: (f: FormatExport) => void;
+  /** Foaia activă în documentul întreg (`toate`): vectorii ei, cu numărul ei în numele fișierului. */
+  readonly indexFoaie?: number;
+  /** „Setările cotelor”, din vectori. */
+  readonly onSetari?: () => void;
+  /** De ce nu se poate scrie un program (nicio operație, planul fără G-code); lipsă = se poate. */
+  readonly gcodeOprit?: string;
 };
 
 /** Plăcuțele foii `k` (toate foile, fără el) cu textul ieșit, cu numele lor și confirmarea aleasă în fereastra CSV; altfel nimic. */
@@ -293,6 +305,15 @@ function randuriFoii(
           } : null,
         } : {}),
         ...(o.tip === 'gaurire' ? { tip: 'gaurire' as const, ...(o.retragereCompleta !== undefined ? { retragereCompleta: o.retragereCompleta } : {}) } : {}),
+        // Teșirea (ADR 0306 §3, felia 16.B↑d-4): peretele, pasul lateral și fundul plat (o freză dreaptă, fără rest: rândul există
+        // doar așa, `operatieCuRand`).
+        ...(o.tip === 'tesire' && o.tesire ? {
+          tip: 'tesire' as const, tesire: { sectiune: o.tesire.sectiune },
+          ...(o.pasLateral !== undefined ? { pasLateral: o.pasLateral } : {}),
+          fundPlat: o.fundPlat ? {
+            numar: o.fundPlat.scula.numar, diametru: o.fundPlat.scula.diametru, pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),
+          } : null,
+        } : {}),
       },
     };
   }));
@@ -345,7 +366,7 @@ function randuriFoii(
 export function ExportConectat({
   doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
   supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
-  config = null,
+  config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit,
 }: Props) {
   /**
    * Dialogul de export arată operațiile pieselor de pe foaie (ADR 0025): câte un rând pe operație, cu descrierea primului
@@ -527,9 +548,14 @@ export function ExportConectat({
   return (
     <DialogExport
       baza={baza}
+      format={format}
+      {...(onFormat ? { onFormat } : {})}
+      {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
+      vectori={(f) => <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
       {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}
+      {...(doc.foi[0] ? { foaieTipar: () => foaieTipar(doc) } : {})}
       hartie={hartieRand}
       operatii={exportFoaie.randuri}
       finisari={exportFoaie.finisari}
@@ -579,6 +605,20 @@ export function ExportConectat({
       } : {})}
     />
   );
+}
+
+/**
+ * Foaia fișei de lucru (ADR 0293, felia 28.8↑u): mărimea și materialul foii exportate (`doc` e documentul doar cu ea) și
+ * desenul ei, SVG-ul exportului de vectori (ca în raportul foilor), cu liniile cât a 150-a parte din latura mare. Scriitorii
+ * vin la cerere, la clic: bucata ferestrei nu-i poartă.
+ */
+async function foaieTipar(doc: Document): Promise<FoaieTipar> {
+  const f = doc.foi[0];
+  if (!f) throw new Error('fără foaie');
+  const { latime, inaltime, grosime } = f.stoc;
+  const [{ scrieSvg }, { vectoriFoaie }] = await Promise.all([import('../io/svgExport.ts'), import('../io/vectori.ts')]);
+  const svg = scrieSvg(vectoriFoaie(doc, 0, true), Math.max(latime, inaltime) / 150);
+  return { latime, inaltime, grosime, material: materialFoaie(f), desen: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
 }
 
 /**

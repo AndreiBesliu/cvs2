@@ -19,7 +19,7 @@ async function deschideCu(page: Page, forma: 'dreptunghi' | 'cerc'): Promise<voi
   await page.goto('/');
   await adauga(page, forma);
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await page.mouse.move(2, 2);
 }
 
@@ -107,7 +107,7 @@ for (const [nume, latime, inaltime, lat] of [
     if (lat) await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
     await adauga(page, 'cerc');
     await page.locator('[data-actiune="export.gcode"]').click();
-    await expect(page.locator('[data-nav]').first()).toBeVisible();
+    await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
     await page.mouse.move(2, 2);
     const e1 = fisa(page, 'e1/e1');
     await alege(e1, 'latura', 'gaurire');
@@ -132,7 +132,7 @@ test('„Du-mă la …” pe o fereastră mai scundă decât greșeala: început
   await page.goto('/');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await page.mouse.move(2, 2);
   const e1 = fisa(page, 'e1/e1');
   await alege(e1, 'latura', 'gaurire');
@@ -183,7 +183,7 @@ for (const [nume, latime, inaltime] of [['1280 × 720', 1280, 720], ['telefonul 
     await adauga(page, 'cerc');
     await razaCerc(page, '10');
     await page.locator('[data-actiune="export.gcode"]').click();
-    await expect(page.locator('[data-nav]').first()).toBeVisible();
+    await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
     const e1 = fisa(page, 'e1/e1');
     await alege(e1, 'latura', 'gaurire');
     await e1.locator('[data-camp="freza-biblioteca"]').selectOption({ label: 'Plată Ø12' });
@@ -196,7 +196,7 @@ for (const [nume, latime, inaltime] of [['1280 × 720', 1280, 720], ['telefonul 
     await razaCerc(page, '15');
     await page.setViewportSize({ width: latime, height: inaltime });
     await page.locator('[data-actiune="export.gcode"]').click();
-    await expect(page.locator('[data-nav]').first()).toBeVisible();
+    await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
     await page.mouse.move(2, 2);
     const freza = e1.locator('[data-grup="freza"]');
     await expect(freza.locator('[data-nota="biblioteca-stearsa"] [data-buton="pune-inapoi"]')).toBeVisible();
