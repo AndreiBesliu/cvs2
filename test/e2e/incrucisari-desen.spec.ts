@@ -69,6 +69,16 @@ test('inversarea pe desen: un clic întoarce încrucișarea, Renunță o lasă, 
   const susImplicit = await semn.getAttribute('data-sus');
   const tinta = await mod.locator('circle.incrucisare-tinta').boundingBox();
   if (!tinta) throw new Error('încrucișarea nu se vede');
+  // Un clic prinde doar la cel mult 10 px de încrucișare, pe ecran (nu 10 mm): unul pe diagonală, la d px, nu o întoarce.
+  // Orizontala are 100 mm; d stă între 10 px și 9 mm, ca prinderea în mm să se vadă.
+  const orizontala = await mod.locator('path.urechi-contur').first().boundingBox();
+  if (!orizontala) throw new Error('căile nu se văd');
+  const scara = Math.max(orizontala.width, orizontala.height) / 100;
+  const d = (14 + 9 * scara) / 2;
+  expect(d < 9 * scara && d > 14, `scara ${scara} px/mm`).toBe(true);
+  await page.mouse.click(tinta.x + tinta.width / 2 + d / Math.SQRT2, tinta.y + tinta.height / 2 + d / Math.SQRT2);
+  await expect(mod.getByTestId('incrucisari-numar')).toHaveText('1 încrucișare, 0 întoarse');
+  await expect(semn).toHaveAttribute('data-intoarsa', 'nu');
   await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
   await expect(semn).toHaveAttribute('data-intoarsa', 'da');
   await expect(semn).not.toHaveAttribute('data-sus', susImplicit ?? '');
