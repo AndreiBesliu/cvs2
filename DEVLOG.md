@@ -17848,7 +17848,8 @@ marimea maxima a foii pe ruler”. **Started:** 29.11, 17:40. **Completed:** 29.
 - **10.4↑h:** cifra, săgețile și golurile au pe pânză mărimea din „Înălțimea pe ecran” (12 px), de la 6 % zoom în sus; sub
   prag se micșorează; distanțele puse de aplicație urmează cifrele; înălțimea în mm rămâne a hârtiei. Proba întâi: 4 unitare
   și 5 în browser, roșii pe codul dinainte; patru probe vechi, aduse la regula nouă.
-- **Otrăvurile:** `10.4h.py`, unitare 25 / 25; cele din browser, în lucru.
+- **Otrăvurile:** `10.4h.py`, 41 / 41: unitare 25 / 25, în browser 16 / 16 (E05, „Fă desen din cotă” cu mărimea de pe ecran, a
+  scăpat întâi: proba cere acum mărimile de pe hârtie).
 - **Urmează:** 10.4↑i, j, k, l și rigla (6.W↑), în ADR 0330.
 
 ## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)

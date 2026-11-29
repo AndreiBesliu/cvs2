@@ -879,7 +879,8 @@ program”, neatins.
 **Cifrele:** unitare noi 4 (`cote.setari.test.ts`: zoomul, înălțimea pe ecran, stilul, distanța) și marginile setării; în
 browser, `cote.ecran.spec.ts` (5), cu patru probe vechi aduse la regula nouă (`setari.spec.ts`, `cote.serie.spec.ts` × 2,
 `cote.lungime.spec.ts`) și două întărite (cota arătată sub maus stă unde ajunge cea pusă; cotele foilor vecine au și ele
-mărimea de pe ecran). Otrăvurile: `test/otravuri/10.4h.py`.
+mărimea de pe ecran) și una pusă să ceară mărimile de pe hârtie („Fă desen din cotă”). Otrăvurile: `test/otravuri/10.4h.py`,
+41 / 41 (unitare 25 / 25; în browser 16 / 16, una abia după proba întărită).
 
 **Feliile care urmează din aceleași cereri** (sesiunea principală, în ordinea asta, fiecare cu proba întâi):
 
