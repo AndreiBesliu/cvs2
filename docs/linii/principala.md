@@ -153,11 +153,27 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 28.11.2026, după-amiaza (după a optzecea unire din cloud)
+## Starea pe 29.11.2026, la prânz (după a optzeci și una unire din cloud)
+
+- **29.11, 13:28: linia frezelor a pornit 16.A↑f-6** („Pune-o înapoi în bibliotecă” pentru o freză profilată, pusă înapoi
+  ca freză „Desenată”), la „continua cu recomandările” al owner-ului, spus în sesiunea liniei (verificat în transcrierea
+  ei); ramura `wip/16.A-freze-f6`, din `main` `2b8a572f`. Documentul rămâne v32; nimic pe server. Atinge fereastra
+  exportului; nicio altă linie nu lucrează acum acolo.
+- **29.11, la prânz: owner-ul a întrebat ce se mai poate porni într-un worktree separat.** Răspunsul, cu recomandarea: 3D
+  din modele (etapa 20, worktree nou), Relieful 2 (etapa 19, în sesiunea reliefului), canelurile, teșirea și Raised Round
+  (etapa 16, în sesiunea frezelor), proiectele cu fișierul `.cvs2` (worktree nou); înaintea lor, plafonul total (mai sunt
+  32,5 kB; recomandat 1 200 kB). **Nimic din ele nu e pornit: așteaptă cuvântul lui.**
+- **Pragul, adus la zi** (`ACOPERIRE-ARTCAM-DESKPROTO.md`): rândurile reliefului făcute de linie pe 24–28.11 (relieful din
+  imagine, alinierea pixelilor, litofania, combinarea, 4000², straturile, imaginea pe 16 biți) arătau încă „de făcut”.
+
+- **A optzeci și una unire (28.11, ~15:00):** 16.A↑g-1…g-3, valorile frezei pe material și calculatorul avansului
+  (`47559857` = relieful + `cb446b9d`, PR-ul #84; ADR 0305); completul combinat 46141776092 și al liniei 46141657991,
+  verzi. Documentele lui `main` aduse în `61fcd394`. Totalul 967,5 / 1 000 kB. Lotul 73, cu relieful, după lotul 72. Nicio linie n-are
+  felie pornită.
 
 - **A optzecea unire (28.11, ~14:45):** relieful, 18.1↑f, g, g-2, g-3, i, h-1…h-8 (`b414cfe6`, din `a8dbc75b`, PR-ul #81;
   ADR 0321–0323), refăcută peste f-5; completul liniei 46137909881 și al unirii 46141598350, verzi. Documentele lui `main`
-  aduse în `674178c1`. Lotul 73, după lotul 72. Frezele g (`cb446b9d`) sunt peste el pe `unire-2811h` (`47559857`), cu
+  aduse în `674178c1`. Lotul 73, cu frezele g, după lotul 72. Frezele g (`cb446b9d`) sunt peste el pe `unire-2811h` (`47559857`), cu
   completul combinat 46141776092 în lucru.
 
 - **A șaptezeci și noua unire (28.11, ~13:45):** 16.A↑f-5, silueta desenată în „Frezele mele” (`6d593c2a`, din `f5bcb2b9`,
@@ -215,7 +231,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   `2c74dc2d`, PR-ul #80): lotul 69 (`1e818f88`), pe test de la 28.11, ~03:25 (completul pe `main` 46087138726,
   verde; proba de fum, bună). 18.1↑j (`385f792d`): lotul 70 (`f0d031e7`), pe test de la 28.11, ~12:30 (completul pe `main` 46130228060,
   verde; proba de fum, bună). 3.Cn (`e1b2d6e6`): lotul 71 (`b3b5d811`), pe test de la 28.11, ~13:57 (completul pe `main` 46135640519,
-  verde; proba de fum, bună). 16.A↑f-5 (`6d593c2a`): lotul 72 (`f08f817b`), în drum. Relieful (`b414cfe6`): lotul 73, după el.
+  verde; proba de fum, bună). 16.A↑f-5 (`6d593c2a`): lotul 72 (`f08f817b`), pe test de la 28.11, ~15:06 (completul pe `main` 46142386955,
+  verde; proba de fum, bună). Relieful (`b414cfe6`) și frezele g (`47559857`), cu nota frezelor: lotul 73 (`c12525b7`), pe test de la 28.11, ~16:35 (completul pe `main` 46147955277, verde; proba de fum, bună). Pe test e tot ce e în `main`.
   **Schema:** documentul e v32; un câmp nou ia v33.
 - **Limita de folosire (27.11, ~16:20):** owner-ul a spus că ne apropiem de limita săptămânală (94 %, se resetează
   sâmbătă, 28.11, la 10:00; comună tuturor sesiunilor): „vezi sa nu se piarda din progresul pe care il fac celelalte

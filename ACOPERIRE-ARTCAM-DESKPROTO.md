@@ -56,11 +56,11 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 ## C. Modelare de relief 2.5D / 3D
 | Capabilitate | Sursă | Etapă | Stare | Commit |
 |---|---|---|---|---|
-| Relief din imagine (gri → înălțime) | S+D | v1 | în lucru | — |
-| Alinierea pixelilor imaginii cu grila de calcul (fără „riduri” moiré) | D | v1 | de făcut | — |
-| Litofanie (relief din fotografie, pentru lumină) | D | v1 (decis 06.10; era v1.x) | de făcut | — |
+| Relief din imagine (gri → înălțime) | S+D | v1 | făcut (24.11, ADR 0310, felia 18.1↑a: sursa, sensul, înălțimea și baza, lățimea, netezirea; PNG, JPEG, WebP, GIF, BMP; din 28.11 și TIFF pe 8 și 16 biți) | c5b79526, b414cfe6 |
+| Alinierea pixelilor imaginii cu grila de calcul (fără „riduri” moiré) | D | v1 | în lucru: făcută pe 25.11 (ADR 0310, 0312, 0314: o celulă a reliefului = un pixel; liniile finisării și ale degroșării aliniate cu celulele, cu pasul lateral în celule întregi; la un unghi oarecare, aplicația spune că pot apărea riduri); netăiată încă pe lemn (placa 18) | f7ca20b6, 709d3e2a |
+| Litofanie (relief din fotografie, pentru lumină) | D | v1 (decis 06.10; era v1.x) | în lucru: făcută pe 28.11 (ADR 0321, felia 18.1↑f: harta grosimilor, rama, fața din spate, previzualizarea cu lumina din spate; pe placa 18, partea a doua); rămân lumina după material (18.1↑f-2, după plăcuța cu trepte a owner-ului) și tăierea pe lemn | b414cfe6 |
 | Editor de forme: din vector → cupolă, rotunjit, unghi, plan; înălțime, unghi, limită; Zero / Zero Rest | S | v1 (decis 06.10; era v1.x) | de făcut | — |
-| Combinarea reliefurilor: adună, scade, păstrează înalt / jos, înlocuiește; Multiply între straturi | S | v1 (decis 06.10; era v1.x) | de făcut | — |
+| Combinarea reliefurilor: adună, scade, păstrează înalt / jos, înlocuiește; Multiply între straturi | S | v1 (decis 06.10; era v1.x) | făcut (28.11, ADR 0310 §1, ADR 0320, felia 18.1↑j: cele șase moduri ale straturilor, alese din panou) | 385f792d |
 | Extrudare de-a lungul unei căi, cu profil | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Two Rail Sweep; Spin (profil rotit în plan, pe 360° sau între unghiuri); Turn (formă strunjită) | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Relief din text | S | v1 (decis 06.10; era v1.x) | de făcut | — |
@@ -68,16 +68,16 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Estompare (liniară, radială, între contururi) și pante pe pereți (draft, cu unghi) | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Conturul vectorial al reliefului (pe interval de înălțime); tăiere după culoare; magic wand | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Export relief ca STL / OBJ (deschis sau închis cu bază plană), cu toleranță | S | v1 (decis 06.10; era v1.x) | de făcut | — |
-| Rezoluție: cel puțin 4000 × 4000 de puncte (16 milioane), cu editare fluidă | S | v1 (decis 06.10; era v1.x) | de făcut | — |
+| Rezoluție: cel puțin 4000 × 4000 de puncte (16 milioane), cu editare fluidă | S | v1 (decis 06.10; era v1.x) | în lucru: 28.11 (ADR 0323, feliile 18.1↑h-1…h-8: relieful și programul lui la 4000², câmpul și cota pe benzi, liniile pe mai multe workere); rămân măsurătoarea pe calculatorul owner-ului și mișcările programului ținute compact (întrebarea 6 din ADR 0323) | b414cfe6 |
 | Îmbinări: contour blend, 3D blend, mirror-merge, relief lipit pe vector, cookie cutter | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Straturi bitmap ca suprafață de desen; forme ridicate direct din culori | S | v1 (decis 06.10; era v2) | în lucru (ADR 0272, acceptat pe 21.11: 25.8↑a făcută pe 23.11, imaginea pe foaie sub desen, fixată sau desfăcută, cu mânerele și lista din panoul foii; 25.8↑b: calibrarea din două puncte și trasarea din imaginea de pe foaie); formele ridicate din culori țin de reliefuri, încă de făcut | — |
 | Sculptare: netezire locală, adăugare / scoatere material, ștergere, întindere (smudge) | S | v1 (decis 06.10; era v2) | de făcut | — |
-| Straturi de relief: combinare, vizibilitate, ordine | S | v1 (decis 06.10; era v2) | de făcut | — |
+| Straturi de relief: combinare, vizibilitate, ordine | S | v1 (decis 06.10; era v2) | făcut (28.11, ADR 0320, felia 18.1↑j: ochiul, numele, modul, ordinea și ștergerea fiecărui strat, din panou; o imagine ca strat nou pe un relief) | 385f792d |
 | Relief pe două fețe (back relief) și prelucrare cu întoarcere (flip machining) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Relief din model 3D (bas-relief din STL), siluetă | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Texturi pe relief, flux de textură, țesătură (weave) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Analiza reliefului: hartă de înălțimi și hartă de pante (gradient) | S | v1 (decis 06.10; era v2) | de făcut | — |
-| Relief ↔ imagine gri pe 16 biți; simularea salvată ca strat de relief | S+D | v1 (decis 06.10; era v2) | de făcut | — |
+| Relief ↔ imagine gri pe 16 biți; simularea salvată ca strat de relief | S+D | v1 (decis 06.10; era v2) | făcut (28.11, ADR 0322, feliile 18.1↑g, g-2, g-3: exportul PNG gri pe 16 biți și importul lui, dus-întors pe aceiași octeți; TIFF-ul pe 8 și 16 biți la import; „Strat din simulare”) | b414cfe6 |
 | Suprafața, volumul și greutatea reliefului (date pentru ofertă) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Bibliotecă de clipart de relief (proprie) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Relief de portret din fotografie de profil (Face Wizard) | S | mai | de făcut | — |
