@@ -553,6 +553,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   browser care ține de un proiect își pune id-ul lui în cheie, ca foaia activă.** Urmează 15.C↑a-4 („Duplică” și coșul de
   30 de zile) și 15.C↑a-5 (miniatura). Felia: pornirea +0,1 kB (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul
   +0,4 kB (972,2 / 1 200).
+  **„Duplică” și „Proiecte șterse”, coșul de 30 de zile (ADR 0370 §6, §8, felia 15.C↑a-4)** gata pe 29.11, pe aceeași
+  linie (ramura `wip/15.C-proiecte-a4`), unită în `main` pe 29.11 (`b51ed349`). În fereastra „Proiectele”: „Duplică” (o copie cu ultima versiune, cu numele și
+  „(2)”), „Șterge” (proiectul trece în „Proiecte șterse”: înregistrarea din listă primește `sters`, clipa ștergerii),
+  „Readu-l” (30 de zile, `ZILE_COS`) și „Șterge de tot…” (după o întrebare); după 30 de zile, proiectul pleacă singur la
+  curățarea de la pornire (`golesteCosul`, înaintea curățării imaginilor și reliefurilor). Un proiect deschis în vreo filă
+  nu se șterge (`eDeschis`: blocarea de scriitor, cu Web Locks). Un proiect șters nu rămâne „ultimul deschis”, iar deschis
+  din adresa lui se întoarce în listă. **Lista are și proiecte șterse: cine o citește pentru proiectele omului ia
+  `active(lista)`, iar numele sunt singure doar printre ele. Cine ține ceva pe proiect (versiuni numite, miniaturi,
+  legătura cu un fișier) își șterge partea în `stergeDeTot`.** Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,1 kB
+  (973,8 / 1 200, cu 16.A↑f-6).
+  **Desenul foii active și foaia pe scurt pe fiecare proiect (ADR 0370 §1, §6, felia 15.C↑a-5)** gata pe 29.11, pe
+  aceeași linie (ramura `wip/15.C-proiecte-a5`, PR-ul `AndreiBesliu/cvs2#92`, împreună cu a-4), unită în `main` pe 29.11 (`b51ed349`). Miniatura e desenul foii active, ca
+  SVG (`src/app/miniatura.ts`, pură: ca în raportul foilor; pe cutii peste 100 000 de caractere), ținută în
+  înregistrarea proiectului împreună cu foaia pe scurt, la 3 s după ultima salvare (`dupaSalvare`) și la deschiderea
+  ferestrei (`tineMiniatura`, într-o singură tranzacție); cartonașul o arată ca imagine. **Cine scrie în înregistrarea
+  unui proiect din afara ferestrei o face într-o singură tranzacție (citește și scrie înregistrarea aceea), nu prin
+  lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
+  `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -2278,6 +2296,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, seara (a optzeci și opta unire din cloud): **Proiectele: „Duplică” și coșul de 30 de zile (15.C↑a-4),
+  desenul foii pe cartonașul proiectului (15.C↑a-5), unite în `main`** (sesiunea principală, ramura `unire-2911p`, din
+  `14cd04b4`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte-a5` (cu a-4 în ea),
+  `ca1ef9ba`, PR-ul `AndreiBesliu/cvs2#92` (ADR 0370 §1, §6, §8: 3a, coșul de 30 de zile), unite în `b51ed349`: în fereastra
+  „Proiectele”, „Duplică” (o copie cu ultima versiune), „Șterge” (proiectul trece în „Proiecte șterse”), „Readu-l” (30
+  de zile) și „Șterge de tot…”; după 30 de zile, proiectul pleacă singur; un proiect deschis în vreo filă nu se șterge.
+  Fiecare cartonaș are desenul foii active și foaia pe scurt, ținute la 3 s după ultima salvare. Otrăvurile: a-4
+  50 / 50, a-5 49 / 50 (una, practic echivalentă). Documentul rămâne v33; nimic pe server. `main` era
+  strămoșul ramurii, deci **arborele unirii e chiar al lui `ca1ef9ba`** și a intrat pe porțile lui: completul
+  46285568871, verde (unit 11 279 / 0, 12 sărite pe Linux; e2e 1 096 / 1 096; funcțiile pe emulatoare 142 / 142;
+  paginile 62 / 62); rapidul, verde. Pornirea 112,7 kB (plafonul 125), totalul 980,9 / 1 200 kB, `/admin` 138,3 / 200.
+  **`main` (`14cd04b4`: Relieful 2, 18.1↑h-10, 16.B↑a, 3.Co) e la publicare pe test** (completul lui 46285479893,
+  verde); lotul acesta pleacă după. **La porți, peste lotul acesta:** unirea m (`bdd9b960`: cotele 10.4↑h și 10.4↑i,
+  rigla 6.W↑; completul 46286847530) și unirea n (`d46fa116`: cotele 10.4↑j și 10.4↑k, bara pe două rânduri 3.Az;
+  completul 46292869471). **Cererile owner-ului din 29.11, seara, în sesiunea principală:** „si, cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o foaie”
+  (10.4↑i: ochiul cotelor, pe rândul foii); „si vreau sa se vada si marimea maxima a foii pe ruler” (6.W↑); „as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri”
+  (3.Az, cu o captură a ferestrei lui de ~1280 px). În lucru: 10.4↑l (pragul de zoom al cotelor, reglat din `/admin`),
+  apoi 15.C↑b (fișierul `.cvs2`).
 - 29.11.2026, seara (a optzeci și șaptea unire din cloud): **Relieful 2, stratul din formă (19.1↑a și 19.1↑b), unit în
   `main`** (sesiunea principală, ramura `unire-2911j`, peste 18.1↑h-10). Linia reliefului, ramura `wip/19.1-relief2`,
   `6aad4133`, PR-ul `AndreiBesliu/cvs2#91` (ADR 0325 §1; după raportul liniei, owner-ul a acceptat ADR-ul în sesiunea ei

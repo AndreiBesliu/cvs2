@@ -11,6 +11,24 @@ import { esteIdProiect } from './proiectFila.ts';
 /** Numele unui proiect are cel mult atâtea caractere (numărate ca semne, nu ca unități UTF-16). */
 export const NUME_MAXIM = 80;
 
+/** Foaia activă a proiectului, pe scurt (ADR 0370 §1): ce spune cartonașul despre ea. Numele, doar cel scris de om. */
+export interface FoaiePeScurt {
+  readonly id: string;
+  readonly nume?: string;
+  /** Locul foii în lista foilor, de la 0. */
+  readonly index: number;
+  readonly latime: number;
+  readonly inaltime: number;
+  readonly grosime: number;
+  /** Piesele puse pe foaie. */
+  readonly piese: number;
+  /** Foile proiectului. */
+  readonly foi: number;
+}
+
+/** Miniatura unui proiect (un SVG, ca text) are cel mult atâtea caractere; un desen mai mare se arată pe cutii (`miniatura.ts`). */
+export const MINIATURA_MAXIMA = 100_000;
+
 export interface ProiectListat {
   readonly id: string;
   readonly nume: string;
@@ -18,7 +36,16 @@ export interface ProiectListat {
   readonly creat: number | null;
   /** Când a fost salvat ultima oară, cât se știe; null până la prima salvare văzută de listă. */
   readonly schimbat: number | null;
+  /** Când a fost mutat în „Proiecte șterse” (ADR 0370 §8); lipsă: nu e șters. De acolo se poate readuce `ZILE_COS` zile. */
+  readonly sters?: number | undefined;
+  /** Foaia activă, pe scurt, și desenul ei (ADR 0370 §1), de la ultima salvare văzută; lipsă până atunci. */
+  readonly foaie?: FoaiePeScurt | undefined;
+  readonly miniatura?: string | undefined;
 }
+
+/** Un proiect șters se poate readuce atâtea zile; apoi pleacă de tot, cu versiunile lui. */
+export const ZILE_COS = 30;
+const ZI_MS = 24 * 60 * 60 * 1000;
 
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const semne = (s: string): string[] => [...s];
@@ -71,12 +98,24 @@ export function idProiectNou(existente: Iterable<string>, aleator: () => Uint8Ar
 }
 
 const data = (x: unknown): boolean => x === null || (typeof x === 'number' && Number.isFinite(x));
+const pozitiv = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x > 0;
+const numar = (x: unknown, minim: number): boolean => typeof x === 'number' && Number.isInteger(x) && x >= minim;
+
+function esteFoaiePeScurt(x: unknown): x is FoaiePeScurt {
+  if (typeof x !== 'object' || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return typeof o['id'] === 'string' && (o['nume'] === undefined || typeof o['nume'] === 'string') && numar(o['index'], 0)
+    && pozitiv(o['latime']) && pozitiv(o['inaltime']) && pozitiv(o['grosime']) && numar(o['piese'], 0) && numar(o['foi'], 1);
+}
 
 /** O înregistrare citită din baza listei are forma unui proiect: orice altceva se sare (și se reface din chei). */
 export function esteProiectListat(x: unknown): x is ProiectListat {
   if (typeof x !== 'object' || x === null) return false;
   const o = x as Record<string, unknown>;
-  return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat']);
+  return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat'])
+    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])))
+    && (o['foaie'] === undefined || esteFoaiePeScurt(o['foaie']))
+    && (o['miniatura'] === undefined || (typeof o['miniatura'] === 'string' && o['miniatura'] !== '' && o['miniatura'].length <= MINIATURA_MAXIMA));
 }
 
 /**
@@ -105,3 +144,21 @@ export function ordonate(lista: readonly ProiectListat[]): ProiectListat[] {
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
 }
+
+/** Proiectele din listă (neșterse): cele din fereastră, cele între care un nume trebuie să fie singur. */
+export const active = (lista: readonly ProiectListat[]): ProiectListat[] => lista.filter((p) => p.sters === undefined);
+
+/** „Proiecte șterse”: ultimul șters, întâi. */
+export const sterse = (lista: readonly ProiectListat[]): ProiectListat[] =>
+  lista.filter((p) => p.sters !== undefined).sort((a, b) => (b.sters ?? 0) - (a.sters ?? 0));
+
+/** Câte zile mai poate fi readus un proiect șters (o zi începută se numără întreagă; cel mult `ZILE_COS`); null dacă nu e șters. */
+export function zileRamase(p: ProiectListat, acum: number): number | null {
+  if (p.sters === undefined) return null;
+  return Math.min(ZILE_COS, Math.max(0, Math.ceil((p.sters + ZILE_COS * ZI_MS - acum) / ZI_MS)));
+}
+
+/** Id-urile proiectelor șterse de cel puțin `ZILE_COS` zile: pleacă de tot la curățarea de la pornire. */
+export const deGolit = (lista: readonly ProiectListat[], acum: number): string[] =>
+  lista.filter((p) => p.sters !== undefined && p.sters + ZILE_COS * ZI_MS <= acum).map((p) => p.id);
+
