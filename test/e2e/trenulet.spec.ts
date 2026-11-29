@@ -579,6 +579,9 @@ test('în engleză (ADR 0165): limba lui cvs2, schimbată pe loc printr-o reporn
 });
 
 test('în engleză (ADR 0165): atelierul 3D, filă cu filă, fiecare piesă fără română; editoarele decorațiunilor, cărămizilor și elicelor', async ({ page }) => {
+  // Trece prin fiecare piesă a atelierului: în CI ține între 16 și 23 s (29.11) și crește cu fiecare piesă nouă. Peste
+  // 45 s, se împarte pe file (ca proba întreagă, în 3.Ck-2), nu i se mai ridică limita.
+  test.setTimeout(60_000);
   const c = await inEngleza(page);
   await intraIn3D(c);
   // filele (ADR 0281): familiile, cu câte piese au, apoi cele proprii; numele lor, aici (cuvinte fără diacritice, pe care

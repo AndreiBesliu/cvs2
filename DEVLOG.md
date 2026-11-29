@@ -18187,3 +18187,18 @@ coadă).
 - **Otrăvurile:** 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis).
 - **Mărimea:** pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul +1,0 kB (986,7 / 1 200).
 
+## 2026-11-29 — Sesiunea principală: 3.Ba, limita de timp a patru probe lungi din browser (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii lui 3.Cp (46300584747), roșu la o probă din 1 137 („Un CI roșu […] e incidentul numărul
+unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
+
+- **Ce a căzut:** `degrosare.spec.ts`, la limita de 30 s a testului (41 s), fără legătură cu felia atelierului. Urma
+  probei căzute nu s-a putut descărca (gazda artefactelor e oprită de rețeaua mediului), deci cauza s-a căutat în
+  timpii celorlalte complete și local.
+- **Cauza:** proba e lungă și se lungește pe toți pașii sub încărcare: 5,6 s singură, 16–20 s cu șase lucrători, 4,8–41 s
+  în șase complete (28,2 s în completul verde al stivei dinainte). Niciun pas agățat (urma locală).
+- **Dovada:** cu șaisprezece lucrători pe patru nuclee, pe limita veche, ea și `finisare.spec.ts` cad la 30 s; cu limita
+  lor de 90 s, trec (până la 32 s).
+- **Reparația:** limita proprie, cu motivul lângă ea, la cele două și, la 60 s, la două probe măsurate aproape de limită
+  (`vedere3d.spec.ts:100`, proba în engleză a galeriilor din `trenulet.spec.ts`). Doar probe.
+
