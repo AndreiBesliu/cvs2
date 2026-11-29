@@ -17988,3 +17988,17 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Găsit în probă, nu în aplicație:** un clic sub o formă aleasă cade pe bara plutitoare a selecției (pe butonul de ștergere);
   proba alege dreptunghiul de pe latura din stânga.
 - **Otrăvurile:** `10.4j.py`, 17 / 17: unitare 9 / 9 (una abia după proba întărită), în browser 8 / 8.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, unghiurile în Măsoară (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. **Started:** 29.11, 19:33, pe
+`wip/10.4-cote-k`, după 10.4↑j. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** partea pură pe hârtie (colțul de 90°, 60°, 135°; între două laturi, 30° sau 150° după partea apăsată;
+  paralelele; clicul chiar în încrucișare), roșie până la modul; apoi proba din browser.
+- **Codul:** `src/model/masuraUnghi.ts`; în `Cote.tsx`, colțul de sub cursor (cip, arc mic, Enter), latura ținută la clic,
+  unghiul dintre laturi în cipul măsurii și în bara de jos, „Păstrează unghiul”.
+- **Ales:** fără mod nou și fără setare nouă; două puncte măsoară ca înainte.
+- **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
+- **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
+

@@ -926,3 +926,27 @@ setate. asta ca un toggle in settings, care este default 'on'”.
   (`transformare.previzualizare.spec.ts`: forma și cota urmează mânerul, doar forma aleasă; Escape; setarea oprită, ținută).
   Otrăvurile 17 / 17 (`test/otravuri/10.4j.py`: 9 unitare, una prinsă abia după proba întărită; 8 în browser).
 
+## Implementarea (10.4↑k)
+
+29.11, pe `wip/10.4-cote-k`, după j. Cererea owner-ului: „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”.
+Unghiul se putea cota (felul Unghi: trei puncte sau două laturi), dar Măsoară arăta doar unghiul liniei față de orizontală.
+
+- **Colțul, fără niciun clic.** În Măsoară, cu cursorul lipit de un vârf în care se întâlnesc două laturi drepte, lângă cursor
+  și în bara de jos apare „Colțul: 90°”, cu un arc mic în colț. E unghiul dintre laturi, în [0°, 180°] (și la un colț
+  concav). **Enter** îl păstrează ca o cotă a unghiului din trei puncte (vârful și cei doi vecini, legate după setare), cu
+  arcul la distanța liniilor puse de aplicație. Un vârf lângă un arc sau o curbă, ori capătul unei căi deschise, n-are colț.
+- **Între două laturi.** Un clic pe o latură dreaptă ține minte și latura (nu într-un vârf: acolo sunt două). Cu amândouă
+  punctele măsurii pe laturi diferite, măsura spune, lângă distanță, „Între laturi: …”: unghiul dintre semidreptele care
+  pleacă din încrucișarea dreptelor lor spre punctele apăsate, deci de partea în care s-a dat clic (30° sau 150°). Se vede
+  de la trecerea cursorului peste a doua latură. **Păstrează unghiul** pune cota unghiului din patru puncte (capetele celor
+  două laturi), cu sectorul acela și cu arcul prin mijlocul celor două puncte. La laturi paralele: „Laturi paralele, la …”
+  (distanța dintre drepte), fără buton.
+- **Ce nu s-a schimbat.** Două puncte măsoară ca înainte (distanța, Δx, Δy, unghiul față de orizontală), cu Enter și
+  „Păstrează” pentru cota aliniată; un clic pe o latură rămâne și un punct al măsurii. Nicio setare nouă, niciun mod nou.
+- **Partea pură:** `src/model/masuraUnghi.ts` (`unghiColt`, `coltContur`, `intreLaturi`, peste `laturiUnghi` și
+  `linieUnghiDinCursor` ale cotei unghiului): valoarea arătată e cea a cotei păstrate.
+- **Respins:** un mod separat „Măsoară unghiul” (încă un buton în bară, iar owner-ul a cerut simplu); al treilea clic ca vârf
+  (ar schimba ce face azi al treilea clic: o măsură nouă).
+- **Cifrele:** unitare 7 (`cote.masura.unghi.test.ts`, pe hârtie), în browser 6 (`cote.masura.unghi.spec.ts`).
+  Otrăvurile 29 / 29 (`test/otravuri/10.4k.py`: 15 unitare, 14 în browser), toate prinse din prima.
+
