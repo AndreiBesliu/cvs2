@@ -177,3 +177,30 @@ test('Măsoară: „Păstrează” și Enter pun linia cotei la distanța din Se
     await expect(cote(page)).toHaveCount(0);
   }
 });
+
+test('pragul de zoom ținut în browser (hotărât de owner din /admin, venit din cont) mută locul de la care cifrele se micșorează', async ({ page }) => {
+  // 20 % în loc de implicitul de 6 %.
+  await page.addInitScript(() => { localStorage.setItem('cncvs2.cote.prag-zoom', '{"v":1,"pragZoomCote":20}'); });
+  await cuCota(page);
+  const prag20 = (20 / 100) * PX_PE_MM;
+  // La 15 % (mult peste 6 %, dar sub 20 %): trei sferturi din mărimea de pe ecran.
+  const scara = await zoomPana(page, prag20 * 0.75);
+  expect(scara).toBeGreaterThan(PRAG);
+  expect(scara).toBeLessThan(prag20);
+  expect(Math.abs((await inaltimeCifra(page)) - (12 * scara) / prag20)).toBeLessThan(1e-6);
+  expect(await inaltimeCifra(page)).toBeLessThan(10);
+  // La 30 %: mărimea întreagă.
+  expect(await zoomPana(page, prag20 * 1.5)).toBeGreaterThan(prag20);
+  expect(Math.abs((await inaltimeCifra(page)) - 12)).toBeLessThan(1e-6);
+});
+
+test('un prag stricat în browser nu strică pânza: merge implicitul de 6 %', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('cncvs2.cote.prag-zoom', '{"v":1,"pragZoomCote":"mare"}'); });
+  await cuCota(page);
+  const scara = await zoomPana(page, PRAG * 1.3);
+  expect(scara).toBeGreaterThan(PRAG);
+  expect(Math.abs((await inaltimeCifra(page)) - 12)).toBeLessThan(1e-6);
+  const mic = await zoomPana(page, PRAG * 0.75);
+  expect(Math.abs((await inaltimeCifra(page)) - (12 * mic) / PRAG)).toBeLessThan(1e-6);
+});
+

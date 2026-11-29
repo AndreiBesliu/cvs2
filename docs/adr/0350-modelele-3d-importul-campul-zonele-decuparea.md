@@ -1,0 +1,318 @@
+# ADR 0350: Modelele 3D importate: rețeaua, așezarea, câmpul conservativ, zonele, decuparea 3D
+
+**Starea:** acceptat pe 29.11.2026, cu toate recomandările („Da, 1a–8a”, owner-ul, în sesiunea liniei); propus în
+aceeași zi, la pornirea liniei „3D din modele” („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe
+4.Proiectele”, în sesiunea principală). Felia 20.1↑, adusă din etapa 20 („3D din modele: import, câmp conservativ, zone,
+decupare”), linia `modele3d`: ramura `wip/20.1-modele3d`, ADR-urile 0350–0369, canalul `modele3d`. Codul pornește cu
+felia 20.1↑a (oracolul și contractul, ADR 0351). **Schița**, cu machetele și întrebările:
+<https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ> (răspunsurile se salvează în pagină, în `raspunsuri/owner`).
+
+**Rândurile pragului** (`ACOPERIRE-ARTCAM-DESKPROTO.md`, D și E): „Import 3D din rețele de triunghiuri: STL, OBJ, 3MF,
+3DS, VRML, DXF 3D; poziționare, scalare, oglindire, rotire, alegerea feței”; „Zone: limitate (dreptunghi sau vector),
+libere, imbricate (cu găuri), contur automat al modelului, sărirea zonei din jur”; „Decupare 3D: profil cu Z absolut în
+jurul piesei sculptate, cu punți și intrări / ieșiri”; „Degroșare 3D” și „Finisare paralelă”, făcute pe reliefuri (ADR
+0312, 0313) și închise aici pe STL. **Placa etapei:** STL-ul de referință în trepte și semisfera.
+
+**Continuă:** ADR 0012 (CAM 3D doar pe câmpul conservativ; drop-cutter-ul exact pe triunghiuri e oracolul), 0010 și 0011
+(CPU, fără calcul pe GPU), 0014 și 0015 (benzi transferate, workere fără stare), 0109 (calculul CAM în workere), 0310 și
+0311 (relieful: elementul, dalele, modelul exact), 0312–0314 și 0319 (finisarea și degroșarea), 0323 (4000², bazinul
+cotelor), 0272 (octeții în afara documentului, după amprentă), 0028–0031 (punțile, rampa, intrările). Nimic de aici nu
+le redeschide. Sonda: `docs/faza2/sonde/s5-relief` (§4.3, §4.4).
+
+## Ce e azi
+
+- **Niciun model 3D:** documentul (v32) are forma `relief` (o grilă cu straturi), nu o rețea de triunghiuri; ușa
+  importului (`src/io/`) citește vectori și imagini.
+- **Tot ce urmează după câmp există:** finisarea paralelă și degroșarea în trepte Z (`src/cam/reliefFinisare.ts`), pe
+  câmpul conservativ, cu bila, plata, V-ul și toroidala; trecerile pe Z; marginea; planul zero; ordinea automată
+  (degroșările, finisările, tăieturile); rândurile din fereastra exportului; bazinul cotelor; vederea 3D cu „Modelul /
+  Tăiat”; oracolul 3D al reliefului (`test/oracles/relief3d.ts`), cu simulatorul de material.
+- **Punțile, intrările și rampa** există pe profil (ADR 0028–0031, 0211).
+- **Măsurat în sondă** (s5 §4.3–§4.4, un fir): un STL de 1,38 M de triunghiuri (69 MB) se citește în 95 ms, indexul
+  spațial în 106 ms, rasterizarea conservativă la 4000² în 6,3 s; eșantionarea în nod sapă până la 5 mm, câmpul
+  conservativ 0; grila trebuie să acopere modelul plus raza frezei (altfel 17 µm sub plasă); oracolul fără testul pe
+  muchii sau pe fețe cade.
+- **Mărimea:** totalul 967,5 / 1 200 kB, pornirea cu ușa și cu Atelierul 117,9 / 125 kB (mai sunt 7,1 kB).
+
+## Decizia (acceptată cu 1a–8a)
+
+### 1. Modelul e un element al piesei, cu rețeaua lui (întrebarea 1)
+
+- **Forma nouă `model`**, pe un nod `element`, lângă vectori și reliefuri, în documentul v33 (numărul se cere sesiunii
+  principale la commit-ul migrării). Piesa cu model se pune pe foi și de mai multe ori, ca orice piesă.
+- **Ce ține documentul** (puțin, ca la relief): amprenta rețelei, numele fișierului, numărul triunghiurilor, cutia
+  rețelei (ca planșa să arate chenarul și fără octeți), unitatea, așezarea (§3) și celula câmpului (§4).
+- **Ce nu ține:** triunghiurile. Ele stau în browser, după amprentă (§2).
+- **Matricea nodului:** mutare, rotire în plan, oglindire, scalare uniformă. Scalarea pe o axă și rotirile în spațiu
+  sunt ale așezării modelului (§3), nu ale matricei.
+- **„Fă relief din model”** rămâne o acțiune, nu o altă arhitectură: face din câmpul modelului un strat de relief
+  (editabil cu tot ce are relieful: straturi, combinare, netezire), cu rețeaua lăsată pe loc. E drumul spre bas-relieful
+  din etapa 23.
+- **Mai multe modele și reliefuri pe aceeași piesă:** unde se suprapun, la tăiere se ia înălțimea mai mare (lasă
+  material), ca la reliefuri (ADR 0310 §1).
+
+### 2. Rețeaua: forma canonică, amprenta, unde stă
+
+- **Rețeaua canonică** e lista triunghiurilor, în ordinea din fișier, fiecare cu 9 numere Float32 (trei vârfuri), în
+  unitățile fișierului, fără normale, fără contopirea vârfurilor și fără reparații. Triunghiurile degenerate (aria 0)
+  și cele cu un număr nefinit se scot, numărate. Octeții: „CVM1”, numărul triunghiurilor (Uint32), apoi numerele,
+  little-endian. Amprenta e SHA-256 a lor. Contractul exact, cu rotunjirile, vine în ADR 0351, scris înaintea codului,
+  ca oracolul să-l citească de acolo.
+- **Baza:** IndexedDB `cncvs2-modele`, cu rețelele după amprentă, curățate ca imaginile și dalele (ADR 0272).
+  Versiunile documentului și pașii de anulare împart aceeași rețea.
+- **Fără octeți** (alt browser, date șterse): modelul se vede ca un chenar cu numele lui, exportul îl refuză cu motivul,
+  iar „Adu fișierul din nou” îl leagă la loc dacă amprenta e aceeași. Fișierul proiectului (`.cvs2`, linia Proiectelor)
+  va duce și rețelele.
+- **Plafonul** (întrebarea 3): 5 M de triunghiuri și 300 MB pe fișier; peste, refuzul spune de ce.
+- **Unitatea:** STL și OBJ nu au unitate: se alege în fereastră (mm implicit; inch, cm, m), ca la DXF. 3MF o are în
+  fișier.
+
+### 3. Așezarea: fața, rotirea, scara, locul pe Z
+
+Toate sunt ale formei (se schimbă din panou, câte un pas de anulare) și se aplică rețelei înaintea câmpului.
+
+- **Fața de sus:** una din cele 6 fețe ale cutiei, cu sferturile de tură (24 de așezări drepte), din butoane cu desenul
+  cubului.
+- **Rotirea liberă** (în „Avansat”): trei unghiuri, în grade, în jurul lui X, Y și Z, aplicate după față. Matricea se
+  face cu trigonometria proprie (`src/sim/unghi.ts`), ca programul să iasă la fel în Node și în browser.
+- **Scara:** un procent (uniformă, implicit), sau pe X, Y, Z separat; ori mărimea dorită pe o axă („lățimea 120 mm”),
+  cu celelalte urmând.
+- **Oglindirea:** pe X sau pe Y (un negativ, o piesă pereche).
+- **Locul pe Z** (ca planul zero al reliefului):
+  - „vârful modelului la fața plăcii” (implicit);
+  - „baza modelului pe fundul plăcii”;
+  - o adâncime scrisă.
+  Ce iese deasupra feței se taie la față, cu avertisment. (Precizat în ADR 0351 §2.6: rețeaua așezată are baza la 0,
+  iar locul pe Z e al operației, prin `planZero`, ca la relief.) **Nivelul de jos:** ce e sub fundul plăcii (sau sub o cotă
+  scrisă) nu se taie; un model mai înalt decât placa se taie doar până acolo, spus în fereastră. (Modelul înalt din
+  felii e etapa 21.)
+- **Prelucrarea e de sus, pe o parte.** Ce nu se vede de sus (subtăierile) nu se taie; arătarea lor e etapa 21.
+  Prelucrarea pe două fețe nu e în pragul etapei 20.
+
+### 4. Câmpul conservativ din rețea (ADR 0012)
+
+- **Câmpul** e maximul rețelei așezate pe fiecare celulă a unei grile pătrate, în sistemul elementului: pentru fiecare
+  triunghi, bucata lui de deasupra celulei (triunghiul tăiat cu pătratul celulei) are maximul într-un vârf al ei; se
+  ia cel mai mare, **rotunjit în sus** la Float32. O celulă fără niciun triunghi e goală.
+- **Celula („Precizia”):** aleasă singură la import, din mărimea modelului (latura mare / 4000, cel puțin 0,05 mm,
+  rotunjită la o valoare din șirul 0,05 / 0,1 / 0,2 / 0,25 / 0,5), la vedere în fereastră și în panou, de schimbat
+  oricând. Lângă ea, surplusul pe care îl lasă: cam (1,5–2) × celula × panta (0,1 mm pe 30° la celula de 0,1). Grila are
+  cel mult 8192 × 8192 de celule, ca relieful.
+- **Câmpul e derivat, nu salvat în document.** Se face în workerul modelului, pe benzi de rânduri, pe bazin (ADR 0014,
+  0015), din rețea + așezare + celulă, și se ține într-o memorie după cheia lor (în browser, ca Float32, lângă rețele).
+  Programul depinde doar de document și de rețea. **Dala reliefului (ADR 0311) nu se schimbă:** cuantizarea ei
+  rotunjește la cel mai apropiat cod, deci nu poate ține un câmp conservativ.
+- **CAM-ul primește câmpul, nu rețeaua.** Finisarea și degroșarea reliefului pornesc azi de la compus și își fac câmpul
+  din el; pentru model primesc câmpul gata, la celula lui. E o cusătură mică în `src/cam/reliefFinisare.ts` („de unde
+  vine câmpul”), spusă întâi sesiunii principale și liniei reliefului. Restul (liniile, lema coardei pe segment,
+  treptele, adaosul, marginea, avansul de plonjare, bazinul cotelor) e codul de azi.
+- **Grila acoperă modelul plus raza frezei** (s5 §4.3). Dincolo de model, nivelul e cel al zonei (§6).
+- **Operațiile:** `finisare` și `degrosare` (v29, v30) primesc și elemente `model`. Rolul „Relief 3D” din Tăierea se
+  numește pe un model „Model 3D”, cu aceleași două operații și aceleași valori implicite. Rândurile din fereastra
+  exportului sunt cele ale reliefului.
+
+### 5. Formatele (întrebarea 2: ordinea)
+
+- **Cititoare proprii**, în workerul modelului, la cerere; nicio bibliotecă.
+  - **STL** binar și ASCII (deosebite după mărimea calculată din antet, nu după cuvântul „solid”).
+  - **OBJ:** `v` și `f` (poligoanele împărțite în evantai, indicii negativi), restul sărit, numărat.
+  - **3MF:** arhiva zip (cititorul din `src/extensii/zip.ts`, `DecompressionStream`), `3D/3dmodel.model` (XML, cu garda
+    entităților), obiectele cu `components` și `transform`, unitatea.
+  - **3DS** (bucățile `0x4110` / `0x4120`, matricea obiectului), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
+    **DXF 3D** (`3DFACE`, `POLYLINE` polyface și mesh), mai târziu, în aceeași linie.
+- **Ușa** se alege după antet, apoi după nume, ca la celelalte formate. Culorile, materialele și texturile se sar.
+- **Ce se spune la import:** triunghiurile, mărimea, câte au fost scoase, dacă rețeaua e închisă (muchii fără pereche:
+  doar o notă, fiindcă de sus se taie oricum).
+- **Corpusul fiecărui format e Python** (`test/oracles-py/model3d_corpus.py`): fișierele scrise octet cu octet de
+  generator, cu valorile pe hârtie, verificate cu un cititor independent (întrebarea 5).
+
+### 6. Zonele
+
+O zonă spune **unde taie** o operație 3D. E a operației (`zona`), iar panoul o scrie pe degroșare și pe finisare
+deodată, ca marginea reliefului. Merge la fel pe modele și pe reliefuri (întrebarea 6).
+
+| Zona | Ce taie |
+|---|---|
+| Tot (implicit) | dreptunghiul elementului, ca azi |
+| Dreptunghi | un dreptunghi tras pe planșă, peste model |
+| Vectori | contururile închise alese ale piesei, citite par-impar: o zonă liberă, cu găuri (insule sărite), mai multe bucăți |
+| Conturul modelului | silueta modelului (celulele cu rețea), lărgită cu o distanță scrisă; **sare zona din jur** |
+
+- **Marginea zonei:** „freza rămâne în zonă” (implicit: marginea frezei nu trece), „centrul pe margine” sau „freza
+  trece cu raza”. Sunt cele două alegeri de azi ale marginii reliefului („peretele rămâne”, „freza trece”), plus una.
+- **În afara zonei** nu se taie nimic: liniile se opresc și sar peste, la Z sigur. Lema coardei ține și la capetele
+  liniilor (capsula segmentului tăiat).
+- **Nivelul din jurul modelului** (unde câmpul e gol, în zonă): fundul plăcii, nivelul de jos scris, sau fața plăcii
+  („nu coborî lângă model”).
+- **Zona se vede** pe planșă (hașurată, cu marginea frezei) și în fișa operației din export.
+- Zonele imbricate ies din regula par-impar a vectorilor; zonele cu altă strategie pe fiecare (o finisare fină doar pe
+  față) sunt două operații cu zone diferite.
+
+### 7. Decuparea 3D
+
+- **Ce e:** un profil pe dinafară în jurul piesei sculptate, care începe de la un **Z absolut** (nu de la fața plăcii,
+  unde lemnul din jur e deja scos de degroșare) și merge până prin placă, cu punți și cu intrări / ieșiri.
+- **Rolul „Decupare 3D”** pe un model sau pe un relief (întrebarea 7): conturul e silueta, făcută vector cu o toleranță
+  spusă (cel mult o celulă în afară, niciodată înăuntru), la fiecare export, deci urmează modelul mutat sau scalat.
+  Lucrarea e profilul de azi (`src/cam/job.ts`): trecerile, rampa, intrările, punțile („egale”, „unde ține”, pe laturi),
+  cu un câmp nou, `deLa` (Z-ul de la care încep trecerile).
+  - „De la”: automat (cel mai jos nivel lăsat de degroșare pe conturul frezei) sau scris.
+- **„Fă conturul vector”** pune silueta în piesă ca un contur obișnuit, de editat de mână; un profil pe el primește
+  același „Începe de la Z” (deci „Începe de la Z” e al oricărui profil).
+- **Punțile** au grosimea măsurată de la fundul plăcii, ca azi.
+- **Ordinea automată:** degroșările, finisările, tăieturile 2D, decupările 3D la urmă.
+- **Proba:** freza decupării nu atinge modelul (cilindrul frezei față de triunghiuri, în oracol), nu coboară mai mult
+  decât pasul pe trecere în lemn (simulatorul de material, după degroșare și finisare), punțile țin (proba urechilor,
+  11.3↑c).
+
+### 8. Interfața (machetele sunt în schiță)
+
+- **De unde pornește:** „Importă…” (și un fișier lăsat pe planșă). Un `.stl`, `.obj` sau `.3mf` deschide fereastra
+  **„Model 3D”**:
+  - în dreapta, modelul adevărat, din triunghiuri, de rotit cu mausul (WebGL2, desenul propriu, fără bibliotecă);
+  - în stânga: unitatea; fața de sus (cubul cu 6 fețe, „Rotește 90°”); „Avansat” (unghiurile); mărimea (procent sau
+    mm, cu lacătul proporțiilor); oglindirea; locul pe Z și grosimea plăcii foii active; precizia, cu surplusul;
+  - jos: triunghiurile, mărimea așezată, cât iese din placă; Renunță, Importă.
+- **Pe planșă:** modelul văzut de sus, umbrit ca relieful (din câmp, redus pentru ecran), cu chenarul lui; se alege, se
+  mută, se rotește în plan ca orice formă. Uneltele vectorilor îl refuză cu motivul lor, ca pe relief.
+- **Panoul Proprietăți**, secțiunea **Modelul:** fișierul, triunghiurile, mărimea, Z-ul; „Așezarea…” (redeschide
+  fereastra); precizia; „Fă relief din model”; „Fă conturul vector”. Secțiunea **Tăierea:** rolurile „Model 3D”,
+  „Finisarea modelului”, „Decupare 3D”, cu zona.
+- **Vederea 3D:** „Modelul / Tăiat”, ca la relief (modelul desenat din câmp: se vede ce se poate tăia de sus).
+- **Manualul:** capitolele lor, în ambele limbi, odată cu fiecare buton.
+
+### 9. Oracolul și probele (întrebarea 4)
+
+- **`test/oracles/model3d.ts`**, fără niciun import din `src/`, scris înaintea nucleului, într-un commit al lui:
+  - cititorul lui de STL (binar și ASCII) și așezarea lui (matricea din față, unghiuri, scară);
+  - **drop-cutter-ul exact pe triunghiuri** (vârfuri, muchii, fețe), pentru plată, bilă, V și toroidală;
+  - judecata unui program: pe fiecare mișcare de tăiere, cu 16 sub-eșantioane, vârful frezei nu stă sub CL-ul exact
+    (**nicio scobitură**), iar în material (simulatorul din oracolul reliefului) freza nu ia niciodată mai mult decât
+    pasul pe trecere; adaosul degroșării rămâne, în 3D;
+  - surplusul măsurat față de marginea de pe hârtie, (1,5–2) × celula × panta;
+  - zona: nicio mișcare de tăiere în afara ei, după regula marginii.
+- **Pe hârtie:** treptele (terase la cote știute: CL-ul plat pe terasă, pe muchie și lângă perete; bila la piciorul
+  treptei), semisfera (CL-ul între sfera înscrisă în plasă și sfera adevărată, s5 §4.3), planul de 45° cu V90 (cazul
+  limită), un tetraedru.
+- **Controalele negative**, care trebuie să cadă: eșantionarea în nod (peretele de 0,01 mm: 5 mm); drop-cutter-ul fără
+  muchii sau fără fețe; grila fără raza frezei; rotunjirea în jos a câmpului; fața greșită (modelul întors).
+- **Invarianta 4** judecă în poartă orice program cu model.
+- **Determinismul:** câmpul și programul, aceleași în Node și în Edge, pe 1 și pe N fire.
+- **Fără modele, programul de azi, octet cu octet** (corpusul CAM, aurul plăcilor, cele 8 posturi).
+- **Otrăvurile**, pe fiecare felie, în clonă.
+
+### 10. Feliile (întrebarea 2)
+
+| Felia | Ce aduce | Ce încerci |
+|---|---|---|
+| 20.1↑a | Oracolul (`test/oracles/model3d.ts`) și contractul (ADR 0351): rețeaua canonică, așezarea, câmpul; cazurile pe hârtie, controalele negative | raportul (nimic în aplicație) |
+| 20.1↑b | Nucleul (`src/model3d/`): cititorul STL, rețeaua și amprenta, așezarea, câmpul conservativ pe benzi, workerul modelului; corpusul Python al STL-ului | cifrele pe un STL mare (sonda) |
+| 20.1↑c | Documentul v33 (forma `model`), baza `cncvs2-modele`, „Importă…” cu fereastra „Model 3D”, modelul umbrit pe planșă, secțiunea Modelul | un STL pe planșă |
+| 20.1↑d | Finisarea și degroșarea pe model (cusătura câmpului, rolul „Model 3D”, rândurile exportului), invarianta în poartă, „Modelul / Tăiat” | treptele și semisfera, simulate |
+| 20.1↑e | OBJ și 3MF, cu corpusurile lor | un OBJ, un 3MF |
+| 20.1↑f | Zonele (dreptunghi, vectori, conturul modelului, sărirea zonei din jur, nivelul din jur), pe modele și pe reliefuri | o finisare doar pe o parte a modelului |
+| 20.1↑g | Decuparea 3D („De la Z”, conturul siluetei, punțile, intrările), „Fă conturul vector” | piesa sculptată, decupată, simulată |
+| 20.1↑h | Fișa plăcii 20 (`docs/etape/placa-20.md`): STL-ul în trepte și semisfera, cu cotele prezise | placa, tăiată de owner |
+| 20.1↑i | 3DS, VRML, DXF 3D; „Fă relief din model” | un fișier vechi; modelul ca strat de relief |
+| 20.1↑j | STL-ul mare (1–5 M de triunghiuri): timpul și memoria măsurate, plafonul | un model mare |
+
+O felie cu schemă nouă (c; f și g, dacă zona și `deLa` nu încap în v33) își cere numărul sesiunii principale.
+
+### 11. Mărimea
+
+- **Pornirea:** cel mult +0,5 kB pe toată linia (forma `model` în validatorul ușii, acțiunile); judecata fină vine la
+  cerere. Rămân 7,1 kB.
+- **Totalul:** ~40–55 kB pe toată linia: workerul modelului cu cititoarele (~14 kB), fereastra cu desenul 3D al
+  rețelei (~12), panoul și planșa (~6), zonele și decuparea în workerul CAM (~8), cititoarele vechi (~8). Workerul CAM
+  nu primește cititoarele. Fiecare felie spune în raport cât adaugă.
+
+## Întrebările (recomandarea întâi; răspunsurile owner-ului: 1a, 2a, 3a, 4a, 5a, 6a, 7a, 8a)
+
+Variantele care pot sta împreună sunt deja opțiuni în decizie (fețele și unghiurile libere, scara uniformă sau pe axe,
+locul pe Z, precizia, cele patru zone, marginea zonei, „De la” automat sau scris). Întrebări rămân doar alegerile care
+se exclud.
+
+1. **Ce e modelul în proiect.**
+   - **a) Un element nou al piesei, `model`, care ține rețeaua** (recomandat): se poate reașeza oricând (altă față, altă
+     scară, altă precizie), se taie din triunghiurile adevărate, iar „Fă relief din model” rămâne la îndemână.
+   - b) La import devine direct un strat de relief: fără schemă nouă și cu tot ce are relieful, dar așezarea e bătută
+     în cuie la import, iar pereții verticali devin pante de o celulă.
+2. **Ordinea feliilor.**
+   - **a) Întâi ce se poate tăia:** STL, apoi finisarea și degroșarea, apoi OBJ și 3MF, zonele, decuparea, placa,
+     formatele vechi (recomandat).
+   - b) Întâi toate cele șase formate, CAM-ul după.
+   - c) Zonele și decuparea înaintea lui OBJ și 3MF (placa mai devreme).
+3. **Cât de mare poate fi un model.**
+   - **a) 5 M de triunghiuri, 300 MB** (recomandat): de 3,6 ori cât cel măsurat în sondă; se măsoară în 20.1↑j.
+   - b) 2 M, 100 MB: sigur pe orice laptop, dar o scanare 3D obișnuită nu mai încape.
+   - c) 10 M, 500 MB: indexul și rețeaua trec de 1 GB în memorie.
+4. **Oracolul modelelor.**
+   - **a) Îl scriu eu, înaintea nucleului,** din s5 și din hârtie, într-un commit separat, fără importuri din `src/`
+     (recomandat; fără cost în plus).
+   - b) Îl scrie un agent, într-o clonă fără `src/model3d/` și `src/cam/`: independența e mai tare; ~0,4–0,6 M de
+     tokeni, ~1 oră.
+5. **Martorul cititoarelor de fișiere.**
+   - **a) `trimesh` (MIT) în venv-ul oracolelor Python și în CI** (recomandat): fiecare fișier al corpusului e recitit
+     de el și comparat cu hârtia; cere acordul pentru descărcare (`pip`), ca la ezdxf și PyMuPDF.
+   - b) Fără bibliotecă nouă: doar valorile pe hârtie și cititorul propriu al oracolului (STL); OBJ, 3MF și cele vechi
+     rămân fără martor străin.
+6. **Unde stau zonele.**
+   - **a) Pe operație, pentru modele și pentru reliefuri** (recomandat): aceeași fișă, aceleași probe; atinge și linia
+     reliefului, deci se anunță întâi.
+   - b) Doar pe modele, deocamdată; reliefurile le primesc când o cere linia lor.
+7. **Decuparea 3D.**
+   - **a) Un rol al modelului, cu silueta refăcută la fiecare export,** plus „Fă conturul vector” pentru cine vrea s-o
+     editeze (recomandat).
+   - b) Doar „Fă conturul vector” și un profil obișnuit cu „Începe de la Z”: mai puțin cod, dar conturul rămâne în
+     urmă când modelul se mută sau se scalează.
+8. **Placa 20: materialul și frezele.**
+   - **a) Ca placa 18:** MDF de 18 mm, T1 plată Ø6 (degroșarea și decuparea), T2 bilă Ø6 (finisarea); treptele de
+     3 mm, semisfera R15 (recomandat).
+   - b) Altceva (scrie materialul, grosimea și frezele).
+
+## Implementarea (20.1↑b): nucleul
+
+Gata pe 29.11.2026, fără interfață și fără document nou (vin în 20.1↑c). Aplicația construită nu se schimbă: nimic din
+ea nu importă încă nucleul, deci pornirea și totalul rămân cum erau.
+
+- **`src/model3d/`** (regula de import `model3d-doar-model-geom`: doar geometria, modelul documentului și trigonometria
+  proprie, `src/sim/unghi.ts`):
+  - `retea.ts`: rețeaua canonică, octeții „CVM1”, amprenta, cutia; plafoanele (5 000 000 de triunghiuri, 300 MB);
+  - `stl.ts`: cititorul STL. ASCII-ul se parcurge pe octeți, rând cu rând, fără un text cât fișierul. Refuzurile sunt
+    `format`, `prea-mare` (judecat din antetul binarului, înaintea citirii) și `fara-triunghiuri`;
+  - `asezare.ts`: pașii 1–5 pe fiecare vârf, în ordinea din ADR 0351 §2, fără o matrice compusă: cele 24 de așezări
+    drepte, unitatea, oglindirea și scara ies la bit ca în oracol; unghiurile libere, la 10⁻⁹ mm de el;
+  - `camp.ts`: grila și câmpul conservativ. Triunghiul se taie cu fâșia rândului, apoi cu fiecare coloană; maximul se
+    rotunjește în sus la Float32. Se calculează pe benzi de rânduri, fără rețeaua așezată ținută în memorie (72 de
+    octeți pe triunghi ar fi 360 MB la plafon): fiecare vârf se așază din nou la fiecare bandă.
+- **Workerul modelului** (`src/jobs/lucratorModel.ts`, `calculModel.ts`, `bazinModel.ts`), fără stare (ADR 0015): cererea
+  `citeste` (fișierul → rețeaua, amprenta, triunghiurile scoase, cutia) și cererea `camp` (rețeaua, așezarea, celula,
+  rândurile [j0, j1) → banda). Refuzurile așezării, ale grilei și ale benzii sunt date, nu erori.
+- **Probele** (scrise înaintea nucleului), judecate de oracolul din 20.1↑a: `test/unit/model3d.nucleu.test.ts` (13) și
+  `test/unit/model3d.corpus.test.ts` (5).
+- **Corpusul Python** (`test/oracles-py/model3d_corpus.py`, `test/fixtures/model3d/`, verificat și în CI, cu
+  `trimesh` 5.2.2 în `requirements.txt`): 8 fișiere citite și 4 refuzate; a treia implementare a rețelei canonice și a
+  amprentei; cutia, aria și volumul de pe hârtie, cerute lui `trimesh`; 22 de așezări, cu matricele lui `trimesh`; 4 256
+  de puncte de pe suprafața așezată, sub care câmpul nu are voie să fie. **Un caz nou = fișierul în generator, cu
+  valorile lui pe hârtie, apoi `test/fixtures/model3d/` regenerat și comis.**
+- **Măsurat** (Node, un fir, containerul de lucru): o rețea de 980 000 de triunghiuri (49 MB) se citește în 0,08 s,
+  amprenta 0,10 s, câmpul la 0,1 mm (2000²) 1,8 s; una de 4 500 000 (225 MB): 0,36 s, 0,41 s și 4,6 s.
+- **Nedovedit încă:** amprenta câmpului în browser față de Node (vine cu proba e2e din 20.1↑c; nucleul are doar
+  + − × ÷, comparații și trigonometria proprie).
+
+## Respinse
+
+- **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
+- **Eșantionarea în nod pentru CAM** (ADR 0012) și **calculul pe GPU** (ADR 0011).
+- **Câmpul modelului salvat în dalele reliefului:** cuantizarea lor poate coborî sub maxim.
+- **CAM direct pe triunghiuri** (drop-cutter-ul exact ca generator): pe CPU e comparabil ca viteză (s5 §4.4), dar ar fi
+  al doilea generator, cu probele lui; rămâne oracolul. Se redeschide dacă surplusul de lângă pereți nu e acceptat.
+- **O bibliotecă de cititoare** (three.js, assimp): mărimea și licențele; formatele sunt mici.
+- **Repararea rețelei** (găuri, normale întoarse): de sus, câmpul nu are nevoie de ea.
+
+## Se redeschide dacă
+
+- surplusul de lângă pereții abrupți (până la o celulă și jumătate în lat) nu e acceptat pe placa 20: atunci o trecere
+  exactă pe rețea lângă pereți, cu oracolul ei;
+- câmpul unui model obișnuit (1 M de triunghiuri, 4000²) trece de 10 s pe calculatorul owner-ului, măsurat;
+- un fișier real al owner-ului nu se citește: cititorul primește cazul lui în corpus.

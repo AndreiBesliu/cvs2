@@ -14,6 +14,9 @@ import { importaRelief, rolFinisare } from './ajutor-relief.ts';
 test.use({ locale: 'ro-RO' });
 
 test('rolul „finisarea reliefului”, rândul ei în fereastra exportului, G-code-ul cu dalele din browser și „Tăiat”', async ({ page }) => {
+  // Același drum ca proba degroșării (`degrosare.spec.ts`), cu aceleași așteptări de 30 și 60 s pentru vederea 3D și
+  // simulare: sub încărcare se lungește la fel, deci limita testului le cuprinde.
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page);
   await rolFinisare(page);

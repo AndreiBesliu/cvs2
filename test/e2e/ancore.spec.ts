@@ -505,6 +505,8 @@ async function baraIncape(page: Page): Promise<void> {
     if (!bara) throw new Error('bara n-are cutie');
     expect(bara.x, u).toBeGreaterThanOrEqual(0);
     expect(bara.x + bara.width, u).toBeLessThanOrEqual(1280);
+    // Din 3.Az, bara care nu încape trece pe două rânduri în loc să iasă din fereastră: aici trebuie să încapă pe unul.
+    expect(bara.height, `${u}: pe un rând`).toBeLessThan(60);
   }
   expect(erori).toEqual([]);
 }

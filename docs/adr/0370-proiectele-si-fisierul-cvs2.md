@@ -319,3 +319,83 @@ readucerii și cea de pe telefon cer și desenul.
 **Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 973,8 → 975,2 / 1 200.
 **Otrăvurile:** `test/otravuri/15.Ca5.py`, 49 / 50 (26 pe hârtie și 23 în browser, toate din prima); a cincizecea, practic echivalentă: fără rândul care pune proiectul filei în listă înaintea desenului, cartonașul lui tot are desen, fiindcă proiectul intră în listă la pornire, prin titlul filei (a-3); rândul apără doar o fereastră deschisă înaintea aceleia.
 
+## Implementarea (15.C↑b, 29.11.2026)
+
+Pe `wip/15.C-proiecte-b`, din `main`, în trei pași: b-1 (formatul), b-2 (fereastra), b-3 (documentul simplu).
+
+- **Formatul (b-1), pur:** `src/app/fisierCvs2.ts`. `scrieCvs2` scrie arhiva: `cvs2.json` (manifestul, ca JSON canonic),
+  `document.json` (chiar octeții ținuți de browser), `miniatura.svg` (dacă e), apoi resursele în ordinea căilor:
+  `resurse/imagini/<amprenta>`, `resurse/relief/harti/<amprenta>.json`, `resurse/relief/dale/<amprenta>`. Intrările sunt
+  stocate, cu data fixă, deci aceleași intrări dau aceiași octeți; o resursă dată de două ori intră o dată. `citesteCvs2`
+  verifică forma manifestului, calea fiecărei resurse (chiar cea a felului și a amprentei ei: manifestul nu poate trimite
+  în afara dosarului) și amprenta octeților; refuzurile: `nu-e-arhiva`, `prea-mare`, `fara-manifest`, `manifest`,
+  `mai-nou` (cu versiunea), `fara-document`, `amprenta` (cu calea). O resursă care lipsește din arhivă e numită în `lipsa`
+  și nu oprește deschiderea. Limitele: 50 000 de intrări, 128 MB o intrare, 1 GB toate.
+- **Rândul unei imagini din manifest are și tipul fișierului și mărimea în pixeli** (cum o ține baza imaginilor): fără
+  ele, imaginea nu s-ar putea pune la loc în browser.
+- **Fereastra (b-2):** pe fiecare proiect, **Salvează ca fișier…** deschide un panou sub listă cu mărimea în ambele feluri
+  și bifa **Fără imagini și reliefuri** (doar când proiectul are resurse); „Salvează” descarcă `<nume>.cvs2` (numele
+  proiectului, cu diacritice, fără semnele oprite de sistemul de fișiere). Pentru proiectul filei, întâi salvarea lui.
+  **Deschide un fișier…** (lângă „Proiect nou”) aduce fișierul ca proiect nou: întâi arhiva și ușa documentului (aceeași ca
+  a proiectului salvat, `documentDinText`; un refuz nu scrie nimic), apoi resursele în bazele lor (`cncvs2-imagini`,
+  `cncvs2-relief`; ce e deja păstrat rămâne), apoi proiectul în listă, cu textul din fișier ca primă versiune, sub revizia
+  lui, și cu desenul primei foi pe cartonaș. Un document de schemă mai veche rămâne cum e în fișier: îl migrează
+  deschiderea proiectului, ca pe orice proiect salvat de o versiune mai veche. Fiecare refuz își spune motivul.
+- **Lăsat pe planșă:** un `.cvs2` nu pornește importul de vectori; deschide fereastra cu întrebarea „Aduci … în listă, ca
+  proiect nou?” („Adu-l”, „Renunță”). În pornire intră doar recunoașterea extensiei și fișierul ținut până la întrebare.
+- **Documentul simplu (b-3):** un `.json` (JSON-ul canonic) sau un `.json.gz` (cum îl atașează o raportare) se deschide
+  la fel, ca proiect nou, cu numele fișierului, fără resurse. Felul se alege după primii octeți (`felFisier`: „PK”, gzip,
+  text), nu după nume; un gzip stricat sau un text care nu e un obiect JSON e „nu e un fișier de proiect”.
+- **Oracolul independent** (`test/oracles-py/cvs2_fisier.py`: `zipfile`, `hashlib`, `json`, nimic din `src/`), pas în jobul
+  `oracol-export2d` al rapidului: recitește trei fișiere scrise de aplicație (`scripts/cvs2-corpus.ts`) și le compară cu
+  descrierea de pe hârtie (intrările stocate, data fixă, ordinea, manifestul canonic, documentul, fiecare resursă sub
+  amprenta ei); apoi scrie el trei fișiere (comprimate, cu altă ordine a intrărilor și cu manifestul cu spații), pe care
+  le deschide cititorul aplicației: unul bun, unul cu dala stricată (refuzat cu `amprenta`), unul fără dală (deschis, cu
+  dala în `lipsa`). Controalele oracolului, de mână: manifestul necanonic (prins de Python) și amprenta neverificată
+  (prinsă de `--verifica`).
+- **Ce n-a intrat:** fișierul nu poartă versiunile mai vechi ale proiectului (doar ultima) și nici „Frezele mele” sau
+  fonturile (ADR 0370 §3). Proiectul legat de un fișier (Ctrl+S scrie înapoi) e felia 15.C↑d.
+- **Găsit pe drum:** un browser pornit fără UTF-8 (containerul de lucru) descarcă fișierul cu numele „download” când
+  numele are diacritice; pe un calculator obișnuit numele rămâne. Regula numelui are proba ei unitară, iar proba din
+  browser folosește un nume fără diacritice.
+- **Cifrele:** unitare 14 (`fisierCvs2.test.ts`), în browser 7 (`proiecte.fisier.spec.ts`: salvarea cu relieful și bifa;
+  deschiderea într-un browser gol; fișierul fără resurse; refuzurile; imaginea în ambele sensuri; lăsat pe planșă;
+  documentul simplu și comprimat). Otrăvurile: `15.C-b1.py` 30 / 30; `15.C-b2.py` 25 / 26 (la prima rulare, 17 din 22: una era
+  echivalentă cum era scrisă și a fost făcută adevărată; trei au scăpat fiindcă probele verificau „nimic lipsă” înainte ca
+  relieful să se încarce și pierdeau eroarea la redeschiderea ferestrei, deci probele cer acum harta și dalele în baza
+  browserului și țin fereastra deschisă; a cincea, salvarea neașteptată înaintea fișierului, e practic echivalentă:
+  salvarea ține câteva milisecunde); `15.C-b3.py` 11 / 11 (unitare 6, în browser 5).
+  Mărimea: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+
+## Implementarea (15.C↑c, 29.11.2026)
+
+Pe `wip/15.C-proiecte-c`, peste 15.C↑b.
+
+- **Nota unei versiuni:** la fiecare salvare a proiectului filei, lista proiectelor își scrie, în magazinul `versiuni` al
+  bazei ei (făcut din a-2 pentru asta), sub cheia `[id, rev]`, **când** a fost scrisă versiunea și **ce acțiune** a
+  scris-o (`{ la, actiune }`), în aceeași tranzacție în care ține minte clipa salvării (`noteazaSalvarea`). Notele se țin
+  cât versiunile: din cele mai vechi decât ultimele 20, toate pleacă. Baza versiunilor (`cncvs2-proiecte`) nu se atinge.
+- **Acțiunea** e cea în timpul căreia s-a scris documentul: registrul spune ce acțiune rulează acum (`actiuneInCurs`,
+  `src/ui/actiuni.ts`; cea dinăuntru, dacă una rulează alta), iar aplicația o ține minte în clipa în care scrie istoricul
+  (`actiuneScrisa`). Nu e „ultima acțiune rulată”: o acțiune a vederii, rulată după, n-ar trebui să ajungă pe versiune.
+  Un document scris în afara oricărei acțiuni are nota fără acțiune. Se ține id-ul acțiunii; numele ei îl dă fereastra,
+  din registre, în limba de acum (o acțiune pe care registrul n-o mai are nu se arată).
+- **Cine așteaptă salvarea așteaptă și nota ei** (`salvare.current` e salvarea urmată de notă): fereastra citește lista
+  versiunilor abia după ele.
+- **Fereastra:** pe proiectul deschis în filă, butonul **Versiunile** deschide, sub listă, panoul „Versiunile proiectului
+  „…””: versiunile păstrate, cea mai nouă sus, cu semnul „cea de acum”; pe fiecare, „Versiunea N”, clipa (cu secunde) și
+  acțiunea. **Deschide ca proiect nou** (pe toate, în afară de cea de acum) aduce versiunea în listă ca
+  „<nume> (versiunea N)” (`numeIncaput`: numele se scurtează, sufixul rămâne; un nume folosit primește „(2)”), prin ușa
+  proiectului salvat (`deschideVersiunea`, în `proiectFisier.ts`: `documentDinText`, apoi `proiectDinDocument`).
+  Proiectul filei nu se atinge. Refuzurile își spun motivul: versiunea nu mai e păstrată; documentul ei nu trece de ușă.
+- **O versiune fără notă** (scrisă înaintea feliei) sau cu nota stricată se vede doar cu numărul ei și se poate deschide
+  la fel. Un proiect fără nicio versiune o spune.
+- **Un proiect șters de tot** își ia și notele (din a-4; acum cu proba ei).
+- **Ce n-a intrat:** versiunile altui proiect decât cel deschis în filă (se deschide întâi proiectul); copia unui proiect
+  („Duplică”) și proiectul adus dintr-un fișier sau dintr-o versiune pornesc fără note; versiunile numite de om.
+- **Reparat pe drum:** panoul „Salvează ca fișier…” (b-2) n-avea chenar (`var(--margine)`, o culoare care nu există).
+- **Cifrele:** unitare 7 (`proiecte.versiuni.test.ts`), în browser 10 (`proiecte.versiuni.spec.ts`: lista cu clipa și
+  acțiunea; o versiune veche deschisă alături, cu bazele comparate octet cu octet; versiunea fără notă și proiectul gol;
+  refuzurile; notele ținute cât versiunile; proiectul șters de tot; engleza; telefonul la 390, 360 și 320 px, cu fontul
+  lat). Otrăvurile: `15.C-c.py` 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis). Mărimea: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125),
+  totalul +1,0 kB (986,7 / 1 200).

@@ -17628,6 +17628,39 @@ schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
 
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 propus, schița și întrebările (Model: Claude Fable 5.2)
+
+**Prompt:** brief-ul liniei, dat de sesiunea principală la pornirea sesiunii (owner-ul: „ok, ridica plafonul la 1200 kB
+si porneste cele patru si poti incepe 4.Proiectele”): „Începe acum: `git fetch`, `git status`, `git log -5`, citirile de
+mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
+
+**Started:** 14:03.
+**Completed:** 14:11.
+
+- **Citit:** nota liniei, `docs/lucru-in-cloud.md`, nota și ADR-urile reliefului (0310–0313), ADR 0010–0012 și 0015,
+  sonda s5 (§4.3, §4.4, §5).
+- **ADR 0350, propus:** forma `model` pe un element, rețeaua în browser după amprentă, așezarea, câmpul conservativ din
+  triunghiuri (derivat), formatele, zonele, decuparea 3D, oracolul, feliile 20.1↑a–j, mărimea; opt întrebări, cu
+  recomandarea în față.
+- **Schița:** <https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ> (trei machete, desenul câmpului, feliile, formularul;
+  baza paginii, citită o dată: goală, cum trebuie).
+- **Documentele:** indexul ADR, fișa etapei 3 (jurnalul, coada owner-ului), nota liniei, traducerile roadmap-ului.
+- **Fără cod de produs.** Porțile: rapidul din CI pe commit-ul ramurii; local, traducerile și probele documentelor.
+
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 acceptat; 20.1↑a, oracolul și contractul (Model: Claude Fable 5.2)
+
+**Prompt:** „Da, 1a–8a”
+
+**Started:** 14:12.
+**Completed:** 14:21.
+
+- **ADR 0350:** acceptat, cu toate recomandările; răspunsurile, în ADR și în nota liniei.
+- **ADR 0351:** contractul (rețeaua canonică, așezarea, grila, câmpul conservativ, marginile judecății).
+- **Oracolul:** `test/oracles/model3d.ts` (fără importuri din `src/`), cu drop-cutter-ul exact din oracolul reliefului;
+  proba `test/unit/model3d.oracol.test.ts`, 13 / 13, cu controalele negative căzând.
+- **Fără cod de produs:** mărimea aplicației, neschimbată. Tipurile trec.
+- **Porțile:** rapidul și completul din CI, pe commit-ul ramurii.
+
 ## 2026-11-29 — Sesiunea principală în cloud: Proiectele, ADR 0370 acceptat; 15.C↑a-1 pornită (Model: Claude Fable 5.2)
 
 **Prompt:** răspunsurile owner-ului la formularul celor patru întrebări din ADR 0370: „Tot, cu bifă”; „În browser, fișier
@@ -17660,6 +17693,23 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
 - **Otrăvurile:** `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, L08, A04 scăpau; prinse după probele întărite).
 - **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
 - **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
+
+## 2026-11-29 — Felia 3.Cp: întinzătorul șenilei, placa de întindere (ADR 0287) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 14:17. **Completed:** 29.11, 14:53 (orele, după ceasul containerului).
+
+- **De ce 3.Cp:** întinzătorul, rămas „felia următoare” în ADR 0286 și în planul ADR 0280. ADR 0287, propus, cu trei alegeri și
+  recomandările aplicate (placa de întindere, strângerea ca un câmp, „Cu plăcile” la „Fă șenila”, implicit Fără).
+- **Măsurat întâi:** pe toată plaja editorului (60 137 de montaje), șenila stă întinsă cu 0–7,05 mm mai departe de grilă.
+- **Motorul:** `montajSenila` (scos din API, neschimbat), `intindereCote`, `placaIntindere` (grinda groasă cu găurile de știft la
+  x 0 și 8 și gaura axului la 16 + s, fără lamaj), `senilaIntindere` (API).
+- **Atelierul:** „Piesa: Placa de întindere”, cu strângerea; celălalt pinion și distanța refac placa; textul montajului;
+  „Întinderea: Fără / Cu plăcile” la „Fă șenila”.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.intindere.test.ts` (6 teste pe plasa reală), mostrele prinderilor și ale
+  „Modelului”, `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cp.py`, 30 / 30, din prima rulare.
+- **Mărimea:** Easy 3Draw 18.53.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Co (regula liniei).
 
 ## 2026-11-29 — 16.B↑a: roundover cu decalare, documentul v33 (Model: Claude Opus 5.5)
 
@@ -17734,6 +17784,24 @@ următoare din ADR 0370, acceptat).
   indexul liniilor, nota sesiunii principale.
 - **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
 
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑b, nucleul modelelor (Model: Claude Fable 5.2)
+
+**Prompt:** „continua cu 20.1↑b”. **Started:** 29.11, 14:25, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:08 (ceasul containerului).
+
+- **Probele întâi** (`model3d.nucleu.test.ts`, `model3d.corpus.test.ts`), judecate de oracolul din 20.1↑a.
+- **Nucleul** `src/model3d/`: rețeaua canonică și amprenta, cititorul STL (binar, ASCII), așezarea, câmpul conservativ pe
+  benzi; workerul modelului (`citeste`, `camp`); regula `model3d-doar-model-geom`.
+- **Corpusul Python** cu `trimesh` 5.2.2 (descărcarea, aprobată prin 5a): 8 fișiere citite, 4 refuzate, 22 de așezări;
+  pas nou în CI.
+- **Otrăvurile** 54 / 54 (51 din 56 la prima rulare; trei probe noi, două echivalente scoase cu codul lor).
+- **Mărimea:** aplicația construită nu se schimbă (pornirea +0, totalul +0). Fără interfață: urmează 20.1↑c, cu numărul
+  schemei cerut sesiunii principale.
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-1…3, baza, previzualizarea, fereastra „Model 3D” (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑c”. **Started:** 29.11, 15:10, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:35 (părțile
+fără document; forma `model` și „Importă” iau v36, după v35 al frezelor în `main`).
 
 ## 2026-11-29 — 16.B↑b: canelura cu capetele în rampă, documentul v34 (Model: Claude Opus 5.5)
 
@@ -18073,3 +18141,211 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
 - **Otrăvurile:** 34 / 34 (R01, P07 și S06 prinse cu probe noi).
 - **Mărimea:** totalul 997,7 → 999,7 kB (+2,0), pornirea 113,1 kB (+0). Documentul rămâne v36 (acum definitiv, dat de sesiunea
   principală).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑j, previzualizarea vie la scalare, cu cotele (Model: Claude Fable 5.2)
+
+**Prompt:** „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care
+este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.4↑i. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** documentul provizoriu al gestului, pe hârtie (cota legată măsoară forma scalată), apoi proba din browser,
+  roșie pe aplicația de dinainte (fără formă previzualizată, fără secțiunea Pânza).
+- **Codul:** `documentTransformat` (pură, peste `transforma`); în mânere, documentul provizoriu, o dată pe cadru; conturul
+  formelor alese peste pânză; stratul cotelor citește documentul provizoriu. Setări › Pânza, cu comutatorul pornit implicit.
+- **Găsit în probă, nu în aplicație:** un clic sub o formă aleasă cade pe bara plutitoare a selecției (pe butonul de ștergere);
+  proba alege dreptunghiul de pe latura din stânga.
+- **Otrăvurile:** `10.4j.py`, 17 / 17: unitare 9 / 9 (una abia după proba întărită), în browser 8 / 8.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, unghiurile în Măsoară (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. **Started:** 29.11, 19:33, pe
+`wip/10.4-cote-k`, după 10.4↑j. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** partea pură pe hârtie (colțul de 90°, 60°, 135°; între două laturi, 30° sau 150° după partea apăsată;
+  paralelele; clicul chiar în încrucișare), roșie până la modul; apoi proba din browser.
+- **Codul:** `src/model/masuraUnghi.ts`; în `Cote.tsx`, colțul de sub cursor (cip, arc mic, Enter), latura ținută la clic,
+  unghiul dintre laturi în cipul măsurii și în bara de jos, „Păstrează unghiul”.
+- **Ales:** fără mod nou și fără setare nouă; două puncte măsoară ca înainte.
+- **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
+- **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑l, pragul de zoom al cotelor din /admin (Model: Claude Fable 5.2)
+
+**Prompt:** „cel mai bine, facem sistemul sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea
+zoom-ului”. **Started:** 29.11, 19:58, pe `wip/10.4-cote-l`, după 10.4↑k. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi, pe straturi:** contractul (`shared/setariAplicatie.ts`), callable-ul și regula pe emulatorul Firestore,
+  pragul ținut în editor, istoricul; apoi paginile: formularul „Aplicația” din `/admin` și sosirea pragului în editor, pe
+  emulatoare; efectul pe pânză, în browser.
+- **Ales:** fără funcție nouă (acțiunea `aplicatie` a callable-ului `preferinte`), fără permisiune nouă (doar owner-ul),
+  fără nicio cerere la pornire (pragul vine cu citirea setărilor din cont și rămâne în browser).
+- **Găsit pe drum:** cererea owner-ului, pusă în uniunea cererilor editorului, strica tipurile trecerii; are tipul și
+  cititorul ei. „Pragul nou se vede pe loc” n-avea probă: adăugată (ascultătorii), înaintea otrăvurilor.
+- **Otrăvurile:** 48 / 48. `10.4l.py`, 38 / 38: unitare 23 (una, „setări diferite trec drept aceleași”, prinsă după ce proba
+  a cerut și sensul invers), pe emulatorul Firestore 12, în browser 3. `10.4l-emu.py`, 10 / 10, pe paginile emulatoarelor.
+- **Găsit la otrăvuri, nu în aplicație:** două fișiere de test de pe același emulator, rulate deodată de unealta
+  otrăvurilor, își ștergeau datele unul altuia (15 căderi fără nicio otravă): lista are câte un fișier pe set.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, cipul măsurii rămâne în zona liberă (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii n (46292869471), roșu la o singură probă din 1 119: `cote.masura.unghi.spec.ts:137`, clicul pe
+„Păstrează unghiul” oprit de panoul din dreapta. **Started:** 29.11, 20:58. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Cauza:** cipul măsurii, lungit de 10.4↑k, se întinde spre dreapta de la punct; pânza trece pe sub panouri, deci capătul
+  lui ajungea sub panoul din dreapta. Măsurat local: cipul 561–1099 px, panoul de la 1020; cu fontul lat, butonul întreg
+  sub panou. Nu ținea de 3.Az: era al feliei, iar ea nu avusese completul ei.
+- **Proba întâi:** cipul în zona liberă și butonul apăsat, cu fontul lat; măsura lângă colțul din dreapta-jos; cipul colțului.
+- **Reparația:** `useInZona` (`src/app/inZona.ts`), cu partea pură pe hârtie. A doua probă a arătat că un cip mutat pe
+  amândouă axele vine peste cursor și ia clicul următor: atunci sare deasupra punctului.
+- **Otrăvurile reparației:** 10 / 10 (unitare 6, în browser 4); felia are 39 / 39.
+- **Lecția:** o felie cu un element plutitor nou pe pânză se probează și cu fontul lat, lângă panouri; o felie pusă într-o
+  unire fără completul ei își arată căderile abia acolo.
+
+## 2026-11-29 — Sesiunea principală: 3.Az, bara de sus și extensia ei pe două rânduri când nu încap (Model: Claude Fable 5.2)
+
+**Prompt:** „as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri” (cu o captură: extensia barei iese în
+dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-randuri`, din `main` `14cd04b4`. **Completed:** 29.11
+(porțile din CI, la coadă).
+
+- **Măsurat întâi:** extensia are 1 286 px; regula „pe două rânduri” se oprea la 75 rem, deci între 1 200 și ~1 310 px ieșea
+  din fereastră (fereastra owner-ului: ~1280 px). Bara de sus nu se rupea deloc: la 1 100 px, cu Transformarea, ieșea
+  „Exportă G-code”.
+- **Proba întâi:** `bara.randuri.spec.ts`, roșie pe aplicația de dinainte („vedere-3d” și „export.gcode” ieșite din fereastră).
+- **Cauza de peste 75 rem:** a treia coloană a rândului (`minmax(max-content, 1fr)`) primea lățimea extensiei; `flex-wrap`
+  singur n-ajungea. Rândul are acum o singură coloană în Insule.
+- **Găsit de suită, înaintea unirii:** cu trei coloane fără minim, golurile luau barei 24 px, iar cu fontul lat bara cu
+  Transformarea trecea pe două rânduri la 1280 px (`ancore.spec.ts`, cu rândul unic cerut acum).
+- **Butoanele extensiei, 36 px sub 95 rem** (ca ale barei de sus): la 1280 px extensia încape pe un rând, deci owner-ul nu
+  plătește un rând pentru un singur buton; ruperea rămâne pentru ferestrele mai înguste și pentru densitatea mare.
+- **Foaia se potrivește din nou** când extensia iese mai înaltă decât locul ei rezervat (o dată, la sosirea modulului).
+- **Suita din browser, întreagă, local:** 1 085 trec; cade doar `masina-wifi-pod.spec.ts:44`, la fel și pe `main` neschimbat în
+  containerul acesta (ține de mediu, nu de felie).
+- **Otrăvurile:** `3.Az.py`, 10 / 10. Două au scăpat întâi și au cerut proba întărită (grupul care nu încape trece pe rândul
+  următor; bara are toată lățimea ferestrei); alte două au arătat reguli de prisos (ruperea grupurilor, lățimea maximă),
+  scoase din cod.
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-4, curățarea rețelelor la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu 20.1↑c”
+
+**Started:** 18:05.
+**Completed:** 18:25.
+
+- `main` (`93b54b2b`, v33) adus în ramură; notele liniei trec pe v36 pentru forma `model`.
+- `App.tsx` cheamă curățarea bazei `cncvs2-modele` la pornire; proba e2e și otrava F07.
+
+## 2026-11-29 — Sesiunea principală: unirile 92–96 (cotele 10.4↑j, k, l; bara pe două rânduri 3.Az; „3D din modele”) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; cererile owner-ului din 29.11 despre cote și bară; raportul liniei
+„3D din modele” (`6a16d79c`). **Started:** 29.11, 20:55 (stiva `unire-2911v`, refăcută după căderea unirii n).
+**Completed:** 29.11, 22:15.
+
+- **Stiva:** `fce097da` + 10.4↑j (`4addaab6`) + 10.4↑k (`159d24fe`) + 3.Az (`4b3a680d`) + 20.1↑a, b, c-1…4 (`2dc8a1c9`)
+  + 10.4↑l (`f5c74714`). Ciocnirile: documentele, catalogul controalelor (scris din nou), traducerile, `App.tsx`
+  (curățarea rețelelor modelelor, după golirea coșului proiectelor).
+- **Porțile:** completul 46299291653, verde (unit 11 351 / 0, 12 sărite pe Linux; e2e 1 128 / 1 128; funcțiile pe
+  emulatoare 146 / 146; paginile 64 / 64); rapidul, verde. `main` nu se mișcase: au intrat chiar commit-urile probate.
+- **Incidentul:** completul primei stive (46292869471) căzuse la proba lui 10.4↑k (clicul pe „Păstrează unghiul”,
+  acoperit de panoul din dreapta cu fontul lat de pe Linux); reparat la cauză (`useInZona`), cu probele scrise întâi.
+- **Numerele schemei:** v34–v36 frezele (teșirea rămâne v36), v37 relieful, v38 „3D din modele”; următorul liber, v39.
+- **Publicarea:** `fce097da` pe test din 22:00 (proba de fum, bună); lotul acesta pleacă acum, cu serverul întâi.
+- **Mărimea:** pornirea 112,9 kB (cu ușa și cu Atelierul 118,7 / 125), totalul 992,6 / 1 200, `/admin` 139,6 / 200.
+
+## 2026-11-29 — Sesiunea principală: 3.Ba, limita de timp a patru probe lungi din browser (Model: Claude Fable 5.2)
+
+**Prompt:** completul unirii lui 3.Cp (46300584747), roșu la o probă din 1 137 („Un CI roșu […] e incidentul numărul
+unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
+
+- **Ce a căzut:** `degrosare.spec.ts`, la limita de 30 s a testului (41 s), fără legătură cu felia atelierului. Urma
+  probei căzute nu s-a putut descărca (gazda artefactelor e oprită de rețeaua mediului), deci cauza s-a căutat în
+  timpii celorlalte complete și local.
+- **Cauza:** proba e lungă și se lungește pe toți pașii sub încărcare: 5,6 s singură, 16–20 s cu șase lucrători, 4,8–41 s
+  în șase complete (28,2 s în completul verde al stivei dinainte). Niciun pas agățat (urma locală).
+- **Dovada:** cu șaisprezece lucrători pe patru nuclee, pe limita veche, ea și `finisare.spec.ts` cad la 30 s; cu limita
+  lor de 90 s, trec (până la 32 s).
+- **Reparația:** limita proprie, cu motivul lângă ea, la cele două și, la 60 s, la două probe măsurate aproape de limită
+  (`vedere3d.spec.ts:100`, proba în engleză a galeriilor din `trenulet.spec.ts`). Doar probe.
+- **Tot atunci, limita completului:** completul unirii lui 15.C↑b (46300210162) a fost oprit la 90 de minute, în ultimul
+  pas, fără nicio probă căzută (runner lent: pasul rapid 45,5 min în loc de 30, e2e 39,5 în loc de 29). Limita job-ului
+  e acum 120 de minute, cu motivul în `complet.yml`; dacă job-ul obișnuit trece de 90, se împarte în joburi paralele.
+
+## 2026-11-29 — Sesiunea principală: 3.Bb, probele cu praguri de timp se măsoară singure (Model: Claude Fable 5.2)
+
+**Prompt:** completul de pe `main` (46305760705, pe `8e2978ba`), roșu la două probe din 1 128 („Un CI roșu pe `main` e
+incidentul numărul unu”). **Started:** 29.11, 23:10. **Completed:** 29.11, 23:30.
+
+- **Ce a căzut:** `degrosare.spec.ts` (36,7 s la limita de 30 s; reparată în 3.Ba, încă neintrată în `main`) și
+  `export.viteza.spec.ts:115` (o tastă: 35,3 ms la pragul de 30). Același cod trecuse verde cu o oră înainte, în
+  completul stivei (46299291653).
+- **Cauza:** local, pe codul din `main`, o tastă ține 7,5–8,2 ms; cu 16 lucrători pe 4 nuclee, până la 20 ms, iar
+  deschiderea până la 936 ms (pragul, 1 s). Nu e o regresie de cod: probele sensibile la timp rulează în paralel cu probe
+  grele (bazinele de workere ale CAM-ului, simulării, reliefului, modelelor).
+- **Reparația:** proiectul Playwright `edge-timp` pentru `*.viteza.spec.ts`; `npm run e2e` rulează întâi `edge` și
+  `edge-pwa`, apoi `edge-timp` pe un singur lucrător. Pragurile, neschimbate (sunt ale liniei exportului).
+
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑b, fișierul .cvs2 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370,
+acceptat cu 1c: „Tot, cu bifă”). **Started:** 29.11, 20:27, pe `wip/15.C-proiecte-b` (din `main`). **Completed:** 29.11
+(porțile din CI, la coadă).
+
+- **b-1, proba întâi:** formatul pe hârtie (intrările, manifestul, dus-întors, refuzurile), apoi `fisierCvs2.ts`; oracolul
+  Python, cu corpusul lui, și fișierele scrise de Python, deschise de aplicație. Otrăvurile 30 / 30.
+- **b-2:** proba din browser întâi (salvarea cu relieful, deschiderea într-un browser gol, refuzurile), apoi
+  `proiectFisier.ts` și fereastra; imaginea de pe foaie în ambele sensuri; fișierul lăsat pe planșă. Otrăvurile 25 / 26: la prima rulare
+  17 din 22; trei au arătat probe slabe („nimic lipsă” verificat înainte ca relieful să se încarce; eroarea pierdută la
+  redeschiderea ferestrei), întărite; una era echivalentă și a fost făcută adevărată; una rămâne practic echivalentă.
+- **b-3:** documentul simplu și `.json.gz`. Otrăvurile 11 / 11.
+- **Găsit pe drum:** în containerul de lucru (fără UTF-8), browserul descarcă un nume cu diacritice drept „download”;
+  regula numelui are proba ei unitară.
+- **Mărimea:** pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑c, versiunile proiectului deschis (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370
+§5). **Started:** 29.11, 21:25, pe `wip/15.C-proiecte-c` (peste 15.C↑b). **Completed:** 29.11, 21:55 (porțile din CI, la
+coadă).
+
+- **Proba întâi:** partea pură (nota unei versiuni, rândurile, notele de șters, numele cu sufix) și acțiunea în curs a
+  registrului; apoi proba din browser (lista cu clipa și acțiunea, versiunea veche deschisă alături cu bazele comparate,
+  refuzurile, notele ținute cât versiunile, telefonul cu fontul lat).
+- **Codul:** nota fiecărei versiuni în magazinul `versiuni` al listei, scrisă odată cu clipa salvării; acțiunea e cea
+  în timpul căreia s-a scris istoricul (`actiuneInCurs`), nu ultima rulată; panoul „Versiunile” și „Deschide ca proiect
+  nou” în fereastra Proiectele.
+- **Privirea pe capturi** a arătat butoanele versiunilor fără chenar și rândurile lipite: reparate; și panoul
+  „Salvează ca fișier…” din b-2, fără chenar (o culoare care nu există).
+- **Otrăvurile:** 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis).
+- **Mărimea:** pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul +1,0 kB (986,7 / 1 200).
+
+## 2026-11-29 — Sesiunea principală: unirile 98–100 (Proiectele 15.C↑b și 15.C↑c, 3.Cp a atelierului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei atelierului (`3fbb0552`); feliile Proiectelor, ale
+sesiunii principale. **Started:** 29.11, 21:19 (`unire-2911w`), 21:25 (`unire-2911x`), 21:55 (`unire-2911y`).
+**Completed:** 29.11, 23:31.
+
+- **Stiva, peste cotele și modelele:** 15.C↑b (`a22f583c`), 3.Cp (`3fbb0552`, fără nicio ciocnire), 15.C↑c
+  (`25e2b691`; catalogul controalelor, scris din nou). Completele: al lui 15.C↑b singur (46300210162), oprit de limita
+  de 90 de minute, fără nicio probă căzută; al lui 3.Cp (46300584747), roșu la `degrosare.spec.ts` (limita de timp,
+  reparată în 3.Ba); al stivei întregi (46303541899, pe `1053490e`), verde: unit 11 378 / 0, e2e 1 147 / 1 147,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64.
+- **Refăcute peste `main`-ul reparat** (`4ac1eca5`, `bf9cc268`, `aec64ab5`, pe `unire-2911s2`), cu codul stivei probate
+  plus reparațiile incidentului (doar probe și CI); la rândul atelierului din indexul liniilor, rândul liniei; rândurile
+  dublate din jurnalul feliilor, scoase.
+- **Mărimea:** pornirea 113,1 kB (cu ușa și cu Atelierul 119,0 / 125), totalul 997,7 / 1 200, `/admin` 139,6 / 200.
+- **Publicarea:** rapidul lui `e14517a0` a fost oprit de împingere; bucla, pornită din nou pe vârful lui `main`.
+
+## 2026-11-30 — Sesiunea principală: unirile 101–102 (lotul frezelor: 16.B↑b, c, c-2, d-1…d-3; documentul v36) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; rapoartele liniei frezelor (`9dd9abe0`, `392d4455`).
+**Started:** 29.11, 22:50 (`unire-2911z`), 23:25 (`unire-2911s2`). **Completed:** 30.11, 00:00.
+
+- **Două uniri, peste stiva Proiectelor și a atelierului:** `9dd9abe0` (16.B↑b, v34), `392d4455` (16.B↑c, c-2,
+  d-1…d-3; v35, v36). Ciocnirile: DEVLOG, fișa etapei 3 (rândurile dublate, scoase), indexul liniilor (rândul frezelor,
+  al sesiunii principale), catalogul controalelor (scris din nou), traducerile.
+- **Porțile:** completul unirii pe `57c8cc79` (46309022772), verde: unit 11 564 / 0, e2e 1 153 / 1 153, funcțiile pe
+  emulatoare 146 / 146, paginile 64 / 64. Refăcute peste registrul unirilor 98–100 (`a00845c8`, `30775b9a`).
+  Codul intrat: cel probat, plus 3.Bb (deja în `main`); rapidul lui, verde; completul lui (46312184149), încă în lucru la unire.
+- **Registrul:** paragrafele de stare ale celor trei felii (linia nu le scrisese în `CLAUDE.md`), numerele schemei
+  (documentul e v36; v37 relieful, v38 „3D din modele”, v39 liber), decizia, indexul liniilor.
+- **Mărimea:** pornirea 113,4 kB (cu ușa și cu Atelierul 119,5 / 125), totalul 1 013,7 / 1 200, `/admin`
+  139,6 / 200.
+

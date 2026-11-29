@@ -119,3 +119,14 @@ principală, pe ramura ei, între uniri.
   în afara documentului. De aici întrebarea 1.
 - **Un rând nou în meniul contului** e numărat în `cont.spec.ts`, `tutorial.spec.ts` și `tichete.emulator.spec.ts`; o
   fereastră nouă își ia Escape-ul din `useEscapeFereastra`; un prefix nou de acțiuni cere grupul lui în paletă.
+- 29.11: **15.C↑b gata** (b-1, b-2, b-3, pe `wip/15.C-proiecte-b`): fișierul `.cvs2`. Formatul pur în
+  `src/app/fisierCvs2.ts`, partea din browser în `src/app/proiectFisier.ts`; „Salvează ca fișier…” și „Deschide un
+  fișier…” în fereastră, fișierul lăsat pe planșă, documentul simplu și `.json.gz`. Oracolul Python:
+  `test/oracles-py/cvs2_fisier.py`, cu corpusul din `scripts/cvs2-corpus.ts`. **O resursă nouă ținută după amprentă
+  (rețelele modelelor 3D, linia „3D din modele”) trebuie adăugată în fișier: felul, calea, strângerea, punerea la loc,
+  corpusul și oracolul.** Urmează 15.C↑c (versiunile), apoi d (fișierul legat) și e (proiectele în cont).
+- 29.11: **15.C↑c gata** (pe `wip/15.C-proiecte-c`, peste 15.C↑b): nota fiecărei versiuni (clipa și acțiunea) în
+  magazinul `versiuni` al listei, panoul „Versiunile” pe proiectul filei, „Deschide ca proiect nou”. Probele: unitare 7,
+  în browser 10; otrăvurile 41 / 41 (una, prinsă după proba întărită). Pornirea +0,1 kB, totalul +1,0 kB. Urmează 15.C↑d (proiectul legat de un fișier:
+  Ctrl+S scrie înapoi, în Chrome și Edge) și 15.C↑e (proiectele în cont, cu ADR 0371 și întrebările lui).
+

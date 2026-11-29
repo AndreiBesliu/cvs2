@@ -488,6 +488,8 @@ async function baraCutitIncape(page: Page): Promise<void> {
     if (!c) throw new Error(`${selector} n-are cutie`);
     expect(c.x, `${selector}, ${ce}`).toBeGreaterThanOrEqual(0);
     expect(c.x + c.width, `${selector}, ${ce}`).toBeLessThanOrEqual(1280);
+    // Din 3.Az, bara care nu încape trece pe două rânduri în loc să iasă din fereastră: aici trebuie să încapă pe unul.
+    if (selector === '.sus > .bara') expect(c.height, `${selector}, ${ce}: pe un rând`).toBeLessThan(60);
   };
   for (const fel of ['reteaza', 'foarfeca', 'forma', 'liber', 'pen', 'linie'] as const) {
     await cutit(page, fel);

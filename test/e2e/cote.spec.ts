@@ -208,6 +208,8 @@ async function baraIncape(page: Page): Promise<void> {
   if (!bara) throw new Error('bara n-are cutie');
   expect(bara.x).toBeGreaterThanOrEqual(0);
   expect(bara.x + bara.width).toBeLessThanOrEqual(1280);
+  // Din 3.Az, bara care nu încape trece pe două rânduri în loc să iasă din fereastră: aici trebuie să încapă pe unul.
+  expect(bara.height, 'pe un rând').toBeLessThan(60);
 }
 
 test('bara de sus întreagă la 1280 px și cu un font lat, cu unealta Cote', async ({ page }) => {

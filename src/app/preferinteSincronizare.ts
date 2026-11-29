@@ -11,8 +11,10 @@
  */
 import { useSyncExternalStore } from 'react';
 import type { CheiePreferinte, CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
+import { setariAplicatieDin, type SetariAplicatie } from '../../shared/setariAplicatie.ts';
 import { cuValorileDinCont, imbinaPreferinte, type Cale } from '../model/preferinteSincron.ts';
 import type { Config } from './config.ts';
+import { tinePragZoomCote } from './pragZoomCote.ts';
 import { ascultaSetariCote, citesteSetariCote, schimbaSetariCote, setariCote, SETARI_IMPLICITE, textSetariCote } from './setariCote.ts';
 
 /** O cerere către callable-ul `preferinte`; aruncă erorile clientului Firebase (cu `code`). */
@@ -45,6 +47,11 @@ export type DepPreferinte = {
   readonly normal: (json: string | null) => string;
   readonly stare: () => StarePreferinte | null;
   readonly tine: (s: StarePreferinte) => void;
+  /**
+   * Setările aplicației hotărâte de owner, venite cu citirea (felia 10.4↑l: pragul de zoom al cotelor), citite cu
+   * îngăduință. Un server mai vechi nu le trimite: atunci nu se cheamă.
+   */
+  readonly aplicatie?: (s: SetariAplicatie) => void;
 };
 
 /** Felul unei erori a cererii (ca la biblioteca de freze). */
@@ -70,6 +77,7 @@ export async function treceSetarile(d: DepPreferinte): Promise<FelSetari> {
     const st = tinuta?.uid === d.uid ? tinuta : null;
     let vb = st?.versiune ?? 0, baza = st?.baza ?? d.normal(null);
     let r = await d.cheama({ actiune: 'citeste', cheie: d.cheie }) as RaspunsCitestePreferinte;
+    if (r.aplicatie !== undefined) d.aplicatie?.(setariAplicatieDin(r.aplicatie).setari);
     for (let runda = 0; runda < 3; runda++) {
       // O ciocnire ținută se socotește din nou: dacă omul a pus între timp, de mână, valoarea din cont, nu mai e ciocnire.
       const aici = d.aici();
@@ -183,6 +191,7 @@ function dep(uid: string, config: Config): DepPreferinte {
         // Fără stocare: baza ține doar cât pagina (trecerea următoare îmbină din nou față de implicite).
       }
     },
+    aplicatie: (s) => { tinePragZoomCote(s.pragZoomCote); },
   };
 }
 

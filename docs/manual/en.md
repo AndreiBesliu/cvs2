@@ -529,7 +529,9 @@ The **What Alt holds fixed** list, next to the picker, kept in the browser: **Al
 then Alt scales about the centre of the box, wherever the anchor is, and rotation is about the centre too (the anchor stays
 for mirroring and skewing).
 
-While you drag, the label above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
+While you drag, the shape is drawn dashed as it would come out, and the dimensions linked to it show their measure at that
+moment (the **live preview**; turn it off in **Settings › Canvas**, and then only the outline of the box shows). The label
+above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
 side”), and a blue dot shows what stays put. The handles snap to guides, the sheet, the other shapes and the grid, only on the
 axis they scale, while snapping is on (`Shift+L` toggles it). A **circle** scaled on one axis becomes an **ellipse**: the same
 ellipse as one drawn with the Ellipse tool, with its radii editable in the panel. The arcs of a path (the corners of an offset,
@@ -1042,6 +1044,26 @@ Images are kept in the browser, next to the project, not in the document: on ano
 sheet shows only their place, dashed, and the list says they are missing. An image that no kept version of the project uses
 any more is deleted at a start-up, after at least a day. On a phone, images show but are not placed or changed.
 
+## 3D model
+%% capitol: model3d
+
+A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. It
+reaches the sheet and the cutting in the next slices; for now it is read and shown in its window.
+
+**How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
+  The choice is kept until you reload the page;
+- **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
+  the vertical, and **Mirror in X** / **in Y**;
+- **Size (%)**: the model scaled the same on every axis;
+- **Precision (cell)**: the side of the squares the model is read on from above. Chosen from the size (long side / 4000,
+  at least 0.05 mm, rounded up to 0.05, 0.1, 0.2, 0.25, 0.5 …), it can be typed. Next to it, how much extra material it
+  leaves on a 30° slope (never less than the model).
+
+On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
+numbers), the placed size and the field (the cells). A file that is not an STL, one with no triangle with area, or one
+over 5,000,000 triangles (300 MB) is refused, with the reason.
+
 ## Relief from an image
 %% capitol: relief
 
@@ -1363,6 +1385,11 @@ have their own colour on the canvas. Pick the type in the bar:
   Measure also snaps to the points of the other sheets, as they sit on the canvas; a measurement with an end on another sheet is
   not kept (“Between sheets: measurement only”): sheets are separate boards, and their place in the row changes with the list
   order.
+  **Angles**, also from Measure: hold the pointer on a corner of a shape (two straight sides that meet) and you see its angle,
+  with no click (“Corner: 90°”); **Enter** keeps it as an angle dimension. For the angle between any two sides, click one,
+  then the other: next to the distance between the two points, the measurement says “Between the sides: …”, on the side
+  where you clicked (30° or 150°, as the case may be), and **Keep the angle** makes it a dimension. If the sides are
+  parallel, the measurement gives the distance between them. A click right on a vertex measures the point, not the side.
 
 **Length** (in the right-click menu): right-click right on a shape’s outline, then **Dimension the side’s length** (the side under
 the cursor: a line, an arc or a curve, measured along it) or **Dimension the contour’s length** (the whole outline, open or closed,
@@ -1432,8 +1459,11 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left; for now just one, **Dimensions**. At the top is the **sample dimension**, drawn with the current
-settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
+sections are on the left: **Dimensions** and **Canvas**. In **Canvas**, **Live preview while scaling and rotating** (on by
+default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
+to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
+very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
+current settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
 field, said in red, and is not kept. **Close** (or Esc) closes the window.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
@@ -1449,7 +1479,7 @@ account, the settings stay only in this browser, as before.
   language, comma or point), the unit written after the number, the height on screen (8–32 px), the height on paper (1–20 mm)
   and the text position (above the line, in the line, with the line broken, or always horizontal). **On the canvas,
   dimensions keep the same size on screen at any zoom:** the number has the height on screen, and arrows and gaps follow it,
-  so they stay readable on a sheet several metres wide. Seen from very far (below 6 % zoom), they shrink with the drawing,
+  so they stay readable on a sheet several metres wide. Seen from very far (below the app's zoom threshold, 6 % by default), they shrink with the drawing,
   so they do not cover the sheets. The height on paper is for exports, the sheet report and **Make a drawing from the
   dimension**.
 - **Lines and ends:** the ends (filled arrow, open arrow, oblique tick, dot or none) and their size, the extension lines
@@ -2825,6 +2855,22 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
 - **Delete** moves the project to **Deleted projects**, under the list, without asking: from there, **Bring it back**
   puts it back, for 30 days (the row says how many are left). **Delete for good…** deletes it right away, after a
   question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.
+- **Save as a file…** downloads a copy of the project, `<name>.cvs2`: the document, the drawing on the card and, under
+  their fingerprints, the images on the sheets and the reliefs. The panel tells the size both ways; with **Without
+  images and reliefs**, the file comes out small, but on another computer those will be missing. The project also stays
+  in the browser: the file is a copy, to keep safe or to take to another computer. Your fonts and “My tools” do not go
+  into it (the letters and the tools used are already in the document).
+- **Open a file…** brings a `.cvs2` file into the list as a new project, with its images and reliefs put into the
+  browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
+  saved by a newer version of the app is refused, with the reason. A `.cvs2` **dropped on the canvas** opens the window
+  with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
+  opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
+  and reliefs.
+- **Versions**, on the project open in this tab, shows its kept versions (the browser keeps the last 20), the newest
+  on top, marked **the current one**: the version number, when it was written and which action wrote it (Add
+  rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
+  “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
+  written before the app kept these notes shows only its number.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
@@ -3044,7 +3090,7 @@ it, and the app’s interface stays the same.
 | `Shift` / `Ctrl` / `Alt`, while drawing | square, circle, 15° steps / no proportion (the circle becomes an ellipse) / from the centre (the line, from the middle) |
 | `Delete`, `Backspace` (with the Nodes tool and a node chosen) | removes the chosen node |
 | `Delete`, the arrow keys, `Esc` (with the Dimensions tool and a dimension selected) | delete the dimension / move its line / let it go |
-| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension |
+| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension; with the pointer on a corner, its angle |
 | `Enter` (with the Pen tool) | finishes the path you started |
 | `Ctrl+Z`, `Ctrl+Y` (with the Pen tool and a path started) | undoes / redoes the last step of the path |
 | `Ctrl+Shift+Z` (right after a path finished with the Pen) | reopens the path, with its steps |

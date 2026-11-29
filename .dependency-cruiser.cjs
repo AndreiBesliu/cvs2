@@ -94,6 +94,15 @@ module.exports = {
       to: { path: '^src/', pathNot: '^src/(relief|model|geom)/' },
     },
     {
+      name: 'model3d-doar-model-geom',
+      severity: 'error',
+      comment: 'Modelele 3D (src/model3d, ADR 0350, ADR 0351) importă doar geometria, modelul documentului și trigonometria '
+        + 'proprie (src/sim/unghi.ts): rețeaua, cititoarele, așezarea și câmpul conservativ sunt pure; le cheamă workerul '
+        + 'modelului (src/jobs) și CAM-ul.',
+      from: { path: modul('model3d') },
+      to: { path: '^src/', pathNot: '^src/((model3d|model|geom)/|sim/unghi\\.ts$)' },
+    },
+    {
       name: 'cam-fara-post-sim-masina-interfata',
       severity: 'error',
       comment: 'CAM-ul produce IR; nu știe de post, de simulare, de mașină sau de interfață.',
@@ -121,7 +130,7 @@ module.exports = {
         + 'postul, estimarea) și trasarea din imagine (ADR 0220). Importă domeniul de sub el, nu interfața, pânza, adminul, '
         + 'mașina, ușile sau norul.',
       from: { path: modul('jobs') },
-      to: { path: '^src/', pathNot: '^src/(jobs|sim|cam|post|ir|model|trasare|relief)/' },
+      to: { path: '^src/', pathNot: '^src/(jobs|sim|cam|post|ir|model|trasare|relief|model3d)/' },
     },
     {
       name: 'cam-fara-cote',
@@ -152,7 +161,7 @@ module.exports = {
       comment: 'Interfața, pânza și adminul ajung la domeniu doar prin registrul de acțiuni (src/ui/actiuni*) și prin '
         + 'protocolul workerelor (PLAN.md 3.3).',
       from: { path: '^(src|test/capcane)/(ui|canvas|admin)/', pathNot: '^src/ui/actiuni' },
-      to: { path: '^src/(model|geom|cam|ir|post|sim|machine|relief)/' },
+      to: { path: '^src/(model|geom|cam|ir|post|sim|machine|relief|model3d)/' },
     },
     {
       name: 'functiile-doar-shared',
