@@ -39,6 +39,8 @@ import { useLimba } from '../ui/useLimba.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { cheieDesen } from './reliefDesen.ts';
+import { tintaStratForma } from '../model/stratForma.ts';
+import { StratFormaRelief } from './StratFormaRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -91,6 +93,11 @@ type Props = {
    * numele, modul, ordinea, ștergerea), prin `document.forma`, un pas de anulare. Lipsă: straturile doar de citit.
    */
   readonly onStraturi?: (f: FormaRelief, nod: string) => RezultatActiune;
+  /**
+   * Stratul din formă (ADR 0325, felia 19.1↑b): forma nouă a elementului-relief `nod` al instanței `instanta`, aleasă printre
+   * vectorii care îi dau regiunea, prin `document.forma` (un pas de anulare). Lipsă: secțiunea nu apare.
+   */
+  readonly onStratForma?: (f: FormaRelief, instanta: string, nod: string) => RezultatActiune;
   /** „Calibrează” și „Trasează…” pe o imagine a foii (ADR 0272 §6, §7; felia 25.8↑b): modul pânzei. */
   readonly onModImagine?: (fel: 'calibrare' | 'zona', id: string) => void;
   /** Rolul de tăiere al pieselor alese (ADR 0112), de bază sau personalizat (ADR 0114): le înlocuiește operațiile cu ale rolului. */
@@ -228,7 +235,7 @@ function operatie(o: Operatie, n: number, grosimeFoaie?: number): ReactNode {
 export function PanouProprietati({
   doc, indexFoaie = 0, alese, elemente, cutie, doarCitire, onPozitie, onRotire, onForma, onStoc, onEticheta, onRol, onOperatii, onEditeazaOperatii,
   onPlusUnu, onInca, onDesprinde, onPlacuta, taierea = 'lista', trimite, onTrimite, onImagini, octetiImagini, onModImagine, desenRelief,
-  onStraturi,
+  onStraturi, onStratForma,
 }: Props): ReactNode {
   const limba = useLimba();
   const butoane = taierea === 'butoane';
@@ -267,6 +274,10 @@ export function PanouProprietati({
   // Câmpurile țin minte textul scris; la altă selecție pornesc de la zero.
   const cheie = alese.join(',');
   formeRelief.current = new Map(piesa ? reliefuriNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, r.forma]) : []);
+  // Stratul din formă (ADR 0325): relieful ales printre vectori; forma lui de acum, ca un calcul terminat după o schimbare să nu scrie peste ea.
+  const tinta = tintaStratForma(doc, foaie, alese);
+  const formaTinta = useRef<FormaRelief | undefined>(undefined);
+  formaTinta.current = tinta.fel === 'relief' ? tinta.forma : undefined;
   const oprit = doarCitire ? t('motiv.doar-citire') : undefined;
   const camp = (eticheta: string, numeCamp: string, valoare: number | null, unitate: string, semn: boolean, onAplica: (x: number) => RezultatActiune): ReactNode => (
     <CampNumeric key={`${cheie}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={valoare} unitate={unitate} semn={semn}
@@ -822,9 +833,18 @@ export function PanouProprietati({
               </p>
             )}
             {d === null && <p className="camp-motiv" data-testid="prop-relief-lipsa">{t('prop.relief.lipsa')}</p>}
+            {onStratForma && tinta.fel === 'relief' && tinta.nod === id && tinta.inchise + tinta.deschise === 0 && (
+              <p className="prop-nota-piesa" data-testid="relief-forma-alege">{t('prop.relief.forma.alege')}</p>
+            )}
           </section>
         );
       })}
+      {onStratForma && tinta.fel === 'mai-multe-reliefuri' && <p className="prop-nota-piesa" data-testid="relief-forma-mai-multe">{t('prop.relief.forma.mai-multe')}</p>}
+      {onStratForma && tinta.fel === 'relief' && tinta.inchise + tinta.deschise > 0 && (
+        <StratFormaRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
+          alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
       {par && (
         <section data-testid="prop-forma" data-forma={par.tip}>
           <h3>{t(`prop.forma.${par.tip}`)}</h3>
