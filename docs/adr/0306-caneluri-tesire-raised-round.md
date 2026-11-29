@@ -1,11 +1,12 @@
 # ADR 0306: Canelurile cu capete în rampă și încrucișări împletite, teșirea cu profil, Raised Round, roundover cu decalare
 
-**Starea:** propus pe 29.11.2026, în sesiunea cloud a liniei frezelor (după 16.A↑f-6, ramura `wip/16.A-freze-f6`), la cuvântul
+**Starea:** acceptat pe 29.11.2026, cu toate recomandările (1a–6a: salvate de owner în schiță la 12:06 și confirmate în sesiunea
+liniei: „am răspuns la întrebări, mergem cu recomandările”). Propus tot pe 29.11, în sesiunea cloud a liniei frezelor (după 16.A↑f-6, ramura `wip/16.A-freze-f6`), la cuvântul
 owner-ului transmis de sesiunea principală pe 29.11 („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe
 4.Proiectele”): „restul etapei 16 din PLAN.md §5.3: canelurile (cu încrucișări împletite), teșirea (bevel carving) și Raised
 Round (adâncitura cu profil), plus „roundover cu offset față de interior””. **Codul pornește doar după răspunsurile
 owner-ului** la întrebările de la capăt (spre deosebire de ADR 0303–0305, nu merg singur cu recomandările: feliile mișcă mașina
-și două dintre ele ating linia reliefului). **Completează:** ADR 0304 §4 (marginea profilată, 16.A↑f-4) și §3 (canelura cu
+și două dintre ele ating linia reliefului); răspunsurile au venit în aceeași zi (mai jos). **Completează:** ADR 0304 §4 (marginea profilată, 16.A↑f-4) și §3 (canelura cu
 profilul, 16.A↑f-2), ADR 0090–0091 (V-carve-ul cu fundul plat), ADR 0312–0313 (finisarea și degroșarea reliefului). Rândurile
 din prag (`ACOPERIRE-ARTCAM-DESKPROTO.md`, secțiunea B): „Caneluri (cu încrucișări împletite), teșire (bevel carving), Raised
 Round (adâncitură cu profil)” și „Freze de profil desenate de utilizator; roundover cu offset față de interior”. Placa etapei
@@ -118,6 +119,14 @@ Fiecare felie: proba întâi, otrăvurile, creșterea de mărime spusă în rapo
 - **Canelura ca operație separată de profilul pe linie:** canelura de azi e deja un profil pe linie, cu toate frezele; capetele
   în rampă sunt doar o adâncime variabilă pe aceeași cale.
 - **Încrucișările găsite pe celule** (pe simulare): ar depinde de rezoluție; intersecțiile căilor sunt exacte.
+
+## Răspunsurile owner-ului (29.11)
+
+Toate „a”: ordinea feliilor de la §7 (roundover-ul cu decalare întâi); rampa la oricare capăt sau pe toată lungimea, liniară
+sau lină; alternarea automată a încrucișărilor între canelurile aceleiași operații, cu „Inversează încrucișarea” pe desen;
+teșirea și Raised Round ca traseu din vectori, pe geometria exactă, cu fundul plat cu freza dreaptă; la Raised Round, ambele
+moduri ale înălțimii, implicit scalată pe lățimea locală; oracolul canelurilor împletite scris de o sesiune separată, fără
+`src/`, înaintea feliei 16.B↑c (un agent, o dată). Schița: <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>.
 
 ## Întrebările pentru owner (cu recomandarea întâi)
 
