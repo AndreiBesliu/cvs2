@@ -7,7 +7,8 @@
  *   retragerea muchiei;
  * - **identitatea frezei** pentru numărul T (`numarPentruRand`): două siluete sunt două freze, aceeași siluetă una;
  * - **alegerea din bibliotecă** (`cuFrezaAleasa`) pune profilul pe rând; **nota** (`diferenteFreza`) vede silueta schimbată;
- * - **copia de readus** (`copieDeReadus`): un profil nu se pune înapoi (copia n-are felul parametric);
+ * - **copia de readus** (`copieDeReadus`): din 16.A↑f-6, un profil se pune înapoi ca freză „Desenată” (copia ține punctele;
+ *   pe larg, în `export.profilInapoi.test.ts`);
  * - **ce scrie Exportă** (`operatieDinDialog`): profilul, cu numele după formă; fără schimbare, aceeași freză, la octet; programul
  *   are silueta în IR;
  * - **listele**: rândul poartă profilul; Tăierea îl oferă pe canelură, nu pe o parte.
@@ -121,8 +122,8 @@ test('alegerea din bibliotecă pune profilul pe rând; nota vede silueta schimba
   assert.deepEqual(diferenteFreza(loc, din(O3, 12, { tip: 'bila' })).map((d) => d.camp), ['forma']);
 });
 
-test('un profil nu se pune înapoi în bibliotecă din copia de pe rând (copia n-are felul parametric)', () => {
-  assert.equal(copieDeReadus(rand({ formaScula: 'profil', profil: PR3, origineScula: O3 }), 'scula'), null);
+test('un profil se copiază cu punctele lui, de pus înapoi ca „Desenată” (16.A↑f-6)', () => {
+  assert.deepEqual(copieDeReadus(rand({ formaScula: 'profil', profil: PR3, origineScula: O3 }), 'scula')?.forma, F3);
 });
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };

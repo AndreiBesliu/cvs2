@@ -5,6 +5,7 @@ import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil } from '../model/profilMargine.ts';
+import { puncteDesenate } from '../model/profilFreza.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
@@ -551,9 +552,12 @@ export function programDinDocument(
   const forma = (s: Taietura['scula']): string => (s.forma?.tip === 'v'
     ? `în V de ${s.forma.unghi}°${s.forma.varf ? ` cu vârful de ${s.forma.varf} mm` : ''}`
     : s.forma?.tip === 'toroidala' ? `toroidală cu raza colțului ${s.forma.raza} mm` : felFrezei(s.forma));
-  // Profilul desenat (ADR 0304): două siluete sunt două freze, oricât ar semăna; în motiv, „cu altă siluetă”.
+  // Profilul desenat (ADR 0304): două siluete sunt două freze; în motiv, „cu altă siluetă”. Aceeași siluetă e cea ținută la
+  // `PAS_PUNCT` (0,0001 mm, felia 16.A↑f-6), ca în „Frezele mele”: copia unui profil și freza „Desenată” pusă înapoi din ea
+  // diferă doar prin rotunjire, deci sunt aceeași freză; programul duce silueta primei operații a T-ului.
   const cheieForma = (s: Taietura['scula']): string => (s.forma?.tip === 'profil'
-    ? `profil ${s.forma.puncte.map(([r, h]) => `${r} ${h}`).join(';')}` : forma(s));
+    ? `profil ${(puncteDesenate({ fel: 'desenata', diametru: s.diametru, puncte: s.forma.puncte }) ?? s.forma.puncte).map(([r, h]) => `${r} ${h}`).join(';')}`
+    : forma(s));
   const freze = new Map<number, Taietura['scula']>();
   // Frezele finisărilor (ADR 0312) intră și ele: același T, aceeași freză, ca la tăieturi.
   const deJudecat: ReadonlyArray<{ readonly idLume: string; readonly scule: readonly Taietura['scula'][] }> = [
