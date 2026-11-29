@@ -18,6 +18,11 @@ import { compune } from '../../src/relief/compunere.ts';
 
 const GRD = 180 / Math.PI;
 const octet = (x: number): number => Math.round(255 * x);
+/** Aceiași octeți; altfel, doar primul loc diferit (un diff întreg al unei imagini ar umple memoria). */
+const aceiasi = (a: ArrayLike<number>, b: ArrayLike<number>, ce: string): void => {
+  assert.equal(a.length, b.length, `${ce}: lungimea`);
+  for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) assert.fail(`${ce}: octetul ${k} e ${a[k]}, nu ${b[k]}`);
+};
 /** Pixelul (i, rândul de sus = 0) al imaginii, RGBA. */
 const px = (u: { latime: number; rgba: Uint8ClampedArray }, i: number, rand: number): number[] => [...u.rgba.slice(4 * (rand * u.latime + i), 4 * (rand * u.latime + i) + 4)];
 /** Grila nx × ny din funcția (i, j) → z, j în sus. */
@@ -171,10 +176,10 @@ test('în worker: harta desenată (umbrirea, înălțimile, pantele) și numerel
     assert.ok(x.ok && x.tip === 'desen', JSON.stringify(x));
     return x.umbrit.rgba;
   };
-  assert.deepEqual(await cere(), umbreste(r.valori, r.nx, r.ny, celula * k).rgba);
-  assert.deepEqual(await cere({ fel: 'inaltimi' }), hartaInaltimi(r.valori, r.nx, r.ny, celula * k, z).rgba);
-  assert.deepEqual(await cere({ fel: 'pante', prag: 35 }), hartaPante(compus, nx, ny, celula, k, 35).rgba);
-  assert.deepEqual(await cere({ fel: 'pante', prag: null }), hartaPante(compus, nx, ny, celula, k, null).rgba);
+  aceiasi(await cere(), umbreste(r.valori, r.nx, r.ny, celula * k).rgba, 'umbrirea');
+  aceiasi(await cere({ fel: 'inaltimi' }), hartaInaltimi(r.valori, r.nx, r.ny, celula * k, z).rgba, 'înălțimile');
+  aceiasi(await cere({ fel: 'pante', prag: 35 }), hartaPante(compus, nx, ny, celula, k, 35).rgba, 'pantele cu prag');
+  aceiasi(await cere({ fel: 'pante', prag: null }), hartaPante(compus, nx, ny, celula, k, null).rgba, 'pantele fără prag');
   const n = await reliefInBazin({ tip: 'analiza', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), prag: 35 });
   assert.ok(n.ok && n.tip === 'analiza');
   assert.deepEqual(n.numere, numereAnaliza(compus, nx, ny, celula, 35, acoperire));

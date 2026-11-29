@@ -30,8 +30,9 @@ o('D06', C, "  const m = mascaForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie 
   'regiunea cu celula reliefului, nu cu cea de pe foaie (relieful mărit)')
 o('D07', C, "  if (c.unde === 'inauntru' && !m.includes(1)) return { ok: false, cod: 'forma', detaliu: 'regiunea nu cuprinde centrul niciunei celule a reliefului' };\n",
   "", 'unit', 'Zero pe o regiune fără celule trece (și nu schimbă nimic)')
-o('D08', C, "  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);",
-  "  if (!h) return { ok: false, cod: 'dale-lipsa' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);", 'unit', 'o hartă greșită, cu alt cod')
+o('D08', C, "Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };\n  const h = hartaDinText(c.strat.harta);\n  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };",
+  "Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };\n  const h = hartaDinText(c.strat.harta);\n  if (!h) return { ok: false, cod: 'dale-lipsa' };", 'unit',
+  'o hartă greșită, cu alt cod (ancora cu rândul de dinainte: cererea `operatie` are același cod)')
 o('D09', M, "  if (!s || s.dale === dale) return null;\n  const { reteta: _r, ...rest } = s;", "  if (!s) return null;\n  const { reteta: _r, ...rest } = s;", 'unit',
   'aceeași hartă tot coace stratul')
 o('D10', M, "  straturi[k] = { ...rest, dale };\n  return { ...f, straturi };\n}\n\n", "  straturi[k] = { ...s, dale };\n  return { ...f, straturi };\n}\n\n", 'unit',

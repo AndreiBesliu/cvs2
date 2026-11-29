@@ -1144,6 +1144,15 @@ gone from the radius) or **Between two outlines**: full on the vectors chosen ne
 relief’s left side to its right side, or from its centre to half of the shorter side. **Reverse** swaps the marks. It is one
 undo step.
 
+**Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
+**Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle
+from the horizontal, from 0°, almost white, to 90°, dark blue). For slopes, **Slope limit**: **From the finishing bit** (a V-bit
+of angle α follows slopes up to 90° − α / 2; a ball, bull nose or flat bit follows any slope, so nothing is marked), **Typed**
+(an angle strictly between 0° and 90°) or **None**; anything steeper than the limit is red. The slopes are those of the surface
+that gets cut: an empty part of the relief is the zero plane, so the wall down to it shows. Below, **Steepest slope**, **Filled
+area** (of the cells covered by at least one visible layer) and, with a limit, how much is **Over the limit**. The choice stays in
+this browser, for all projects; it changes nothing in the project or in what is cut.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window

@@ -1111,6 +1111,15 @@ contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea imp
 reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
 E un pas de anulare.
 
+**Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
+**Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**
+(unghiul pantei față de orizontală, de la 0°, aproape alb, la 90°, albastru închis). La pante, **Pragul pantei**: **După freza
+finisării** (o freză V de unghi α urmează pantele până la 90° − α / 2; bila, toroidala și plata urmează orice pantă, deci nimic
+nu e marcat), **Scris** (un unghi strict între 0° și 90°) sau **Fără**; ce trece de prag e roșu. Pantele sunt ale suprafeței care
+se taie: un gol al reliefului e planul zero, deci peretele spre el se vede. Dedesubt, **Panta cea mai mare**, **Aria plină** (a
+celulelor acoperite de cel puțin un strat vizibil) și, cu prag, cât e **Peste prag**. Alegerea rămâne în acest browser, pentru
+toate proiectele; nu schimbă nimic din proiect sau din ce se taie.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

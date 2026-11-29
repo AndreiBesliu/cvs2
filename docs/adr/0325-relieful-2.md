@@ -493,3 +493,50 @@ Probele:
   alta, refuzurile, anularea și estomparea între două cercuri alese (`relief.estompare.spec.ts`), fiecare hartă egală cu cea din
   Node.
 
+
+## Implementarea 19.1↑i (analiza: hărțile pe planșă și în 3D, numerele)
+
+La „ok” al owner-ului, după ce i s-a oferit felia, în două părți: planșa și numerele (i-1), vederea 3D (i-2). Nimic nu intră în
+proiect sau în program: analiza e doar o vedere.
+
+- **Ce arată planșa:** în secțiunea **Analiza** a panoului unui relief, „Pe planșă”: **Umbrit** (de azi), **Culorile înălțimii**
+  sau **Pantele**. Alegerea e a browserului, pentru toate reliefurile și proiectele (`cncvs2.relief-analiza`), ca alte vederi.
+  Opțiunea „Culorile înălțimii” din ADR 0310 §12 stă aici, nu într-un meniu Vedere: aplicația n-are încă meniul acela.
+- **Harta înălțimilor** (pur, `src/relief/analiza.ts`): culoarea după Z, între cel mai jos și cel mai înalt punct al compusului,
+  pe o paletă a noastră (albastru, verde-albăstrui, verde, galben, roșu-portocaliu), înmulțită cu lumina umbririi (`lumina`,
+  scoasă din umbrire, aceeași), ca forma să se vadă. Un relief plat ia culoarea de jos. Scara, în panou, între Z-ul de jos și cel
+  de sus.
+- **Harta pantelor:** unghiul pantei fiecărei celule față de orizontală, din gradientul centrat, pe **suprafața care se taie**:
+  compusul (care pornește de la planul zero, deci golul unui strat e 0 în el, ADR 0311 §7); în afara grilei, diferența pe o parte,
+  ca la umbrire (marginea reliefului e a finisării). Paleta fără lumină, de la 0° (aproape alb) la 90° (albastru închis), ca
+  să se citească; ce trece **strict** de prag e roșu. Redusă pentru desen (peste 2 048 de celule pe latură), fiecare bloc ia
+  **panta cea mai mare** a celulelor lui, ca un perete îngust să nu se piardă într-o medie.
+- **Pragul:** „După freza finisării” (implicit): V-ul de unghi α urmează pantele până la 90° − α / 2, cel mai strâmt dintre
+  V-urile finisărilor reliefului; bila, toroidala și plata urmează orice pantă, deci nimic nu e marcat, iar nota o spune.
+  „Scris”: un unghi strict între 0° și 90° (altul se spune lângă câmp și nu se primește). „Fără”.
+- **Numerele** (cererea nouă `analiza` a workerului reliefului, pe compusul întreg): panta cea mai mare, **aria plină** (a
+  celulelor acoperite de cel puțin un strat vizibil: compusul n-are goluri, deci aria lui ar fi mereu toată grila) și, cu prag,
+  aria peste el, cu procentul. Z-ul de jos și de sus rămân rândul de deasupra al panoului.
+- **Unghiul fără funcțiile motorului:** `atanGrade` (în `forme.ts`, lângă `tanGrade`): peste 1, 90° − arctan(1 / x); unghiul
+  înjumătățit de două ori, apoi seria lui Taylor; doar + − × ÷ și √ (paza `relief.determinism`), deci aceeași hartă în browser
+  și în Node. Pragul se compară prin tangentă (`tanGrade`), nu prin unghi.
+- **Pe planșă, fără clipire:** desenul se ține după cheia imaginii (grila, straturile și harta); cât harta nouă se calculează,
+  planșa arată desenul de dinainte al aceluiași relief.
+- **În 3D** (i-2): shaderul modelului ia aceeași hartă. Înălțimile, între fundul modelului desenat (cea mai joasă dală) și vârf;
+  pantele, din normala suprafeței (unghiul lui |n · z|), cu roșul peste pragul fiecărui relief. Paletele, aceleași, trecute
+  shaderului din aceleași constante. Doar pe suprafața modelului (nu pe placă, nu în „Tăiat”); lumina e a vederii 3D, deci
+  culorile nu sunt exact cele ale scării, iar pantele vin din triunghiurile plasei, nu din gradientul centrat: scara exactă e a
+  planșei.
+
+Probele:
+- `relief.analiza.test.ts`: `atanGrade` față de `Math.atan` (sub 1e-11°) și exact la 0, 1 și ∞; pragul V-ului; numerele pe un plan
+  înclinat (atan 0,5, și pe margini), peretele spre un gol (z / 2c), pragul strict la 45° fix, aria din acoperire; paleta;
+  culorile hărții înălțimilor (× lumina) și ale pantelor (maximul blocului oriunde în el, rândul de sus, pragul strict și pe
+  hartă); în worker, umbrirea, cele două hărți și numerele sunt exact funcțiile pure pe compusul decodat, iar pragul rău se
+  refuză.
+- `relief.desen.test.ts`: harta din vedere, pragul după freza finisării (cel mai strâmt V, doar al elementului), cheia imaginii,
+  desenul de rezervă al aceleiași grile, Z-ul din panou.
+- e2e (`relief.analiza.spec.ts`), pe relieful în trepte al probelor: panta 45,0°, aria 12 800 mm², culorile planșei (vârful,
+  baza, planul, treapta roșie peste 40° și culoarea de la 45° sub 50°), aria peste prag (400 mm², 3,1 %), pragul scris rău,
+  vederea după reîncărcare, pragul unei freze V60 (60°); în 3D, culorile vârfului și ale fundului în ambele hărți și pragul
+  fiecărui relief.

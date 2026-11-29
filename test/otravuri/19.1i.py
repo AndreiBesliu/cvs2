@@ -78,6 +78,10 @@ o('I38', V, "        gl.uniform1f(u.zjos, jos + dz);", "        gl.uniform1f(u.z
 o('I39', V, "return mix(u_pi[k], u_pi[k + 1], x - float(k)); }", "return u_pi[k]; }", 'e2e', '3D, paleta înălțimilor în trepte')
 o('I40', V, "v.prag === 'fara' ? null : v.prag);", "v.prag === 'fara' ? null : null);", 'e2e', '3D uită pragul scris')
 o('I41', V, "  useEffect(() => { cere(); }, [analiza]);\n", "", 'e2e', '3D nu se redesenează la o hartă nouă')
+# I31 a scăpat, practic echivalentă: harta citită după cheia desenului lipsește mereu, deci desenul se cere iar (doar timp în plus).
+# I42 ține desenul făcut sub cheia desenului, nu a imaginii: planșa nu-l mai găsește.
+o('I42', D, "    for (const r of reliefuri) if (!harta.has(r.imagine)) m.set(r.imagine, r);", "    for (const r of reliefuri) if (!harta.has(r.imagine)) m.set(r.cheie, r);", 'e2e',
+  'desenul ținut sub cheia desenului: planșa nu-l găsește')
 
 
 # ---- Seturile ----

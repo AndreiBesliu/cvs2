@@ -451,3 +451,17 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     (rapidul a căzut pe `f36232ae`, reparat în același lot).
   - **Pantele la un unghi mic n-au ce schimba pe celule mari:** cupola pe celule de 2,5 mm are panta cea mai mare ~0,96, deci
     la 30° (cot ≈ 1,73) rămâne la fel; o probă care cere o schimbare alege unghiul după panta stratului (60°).
+- **29.11: 19.1↑i gata pe ramura `wip/19.1-relief2`** (la „ok” al owner-ului, după ce i s-a oferit), peste 19.1↑c–h: analiza
+  reliefului. Pe planșă și în 3D, „Pe planșă”: umbrit, culorile înălțimii sau pantele (cu pragul după freza finisării, scris sau
+  fără, roșu peste el); în panou, scara și numerele (panta cea mai mare, aria plină, aria peste prag). Nucleul nou, pur,
+  `src/relief/analiza.ts`, `atanGrade` în `forme.ts`, cererea `analiza` a workerului. Vederea e a browserului
+  (`cncvs2.relief-analiza`), nu a proiectului. Pornirea +0,1 kB (o bucată comună redenumită), totalul +5,4 kB (997,1 / 1 200).
+  Urmează, la cuvântul owner-ului: 19.1↑j (suprafața, volumul și greutatea) sau restul lui 19.1↑c, cu numărul.
+  - **Compusul pornește de la planul zero, deci n-are goluri** (`compune` umple cu 0): ce numără „celulele pline” se socotește
+    din straturile vizibile (acoperirea), nu din compus; altfel aria e mereu toată grila.
+  - **Un desen de pe planșă care depinde de o vedere se ține după cheia imaginii** (grila, straturile și vederea), cu desenul
+    aceleiași grile ca rezervă cât cel nou se calculează; panoul își ia Z-ul pe cheia desenului (`desenePeCheie`).
+  - **O probă în worker care compară o imagine întreagă o compară octet cu octet, cu primul loc diferit în mesaj:** un
+    `deepEqual` pe 25 000 de octeți diferiți tipărește un diff care a umplut memoria (otrava I21).
+  - **Culorile din 3D nu sunt cele ale scării:** lumina vederii 3D le înmulțește, iar pantele vin din triunghiurile plasei; scara
+    exactă e a planșei.
