@@ -79,9 +79,17 @@ test('Linie de bază: toate din primul punct, linia a doua cu două înălțimi 
   await clic(page, { x: 70, y: 80 });
   await clic(page, { x: 70, y: 95 });
   await expect(strat(page)).toHaveAttribute('data-serie', 'baza');
-  await clic(page, { x: 120, y: 80 });
+  // Cota următoare, arătată sub maus înaintea clicului, stă chiar unde ajunge cea pusă.
+  const tinta = (await ecran(page, await vedere(page)))(120, 80);
+  await page.mouse.move(tinta.x, tinta.y, { steps: 2 });
+  const aratata = page.locator('[data-testid="strat-cote"] g.cota-noua line.cota-linie').first();
+  await expect(aratata).toHaveCount(1);
+  const v0 = await vedere(page);
+  const yAratata = (v0.ty - Number(await aratata.getAttribute('y1'))) / v0.scara;
+  await page.mouse.click(tinta.x, tinta.y);
   await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', '100');
+  expect(Math.abs((await yLinie(page, 1)) - yAratata)).toBeLessThan(0.01);
   // Pasul urmează cifrele de pe ecran (felia 10.4↑h): 2 · 12 px, în mm la scara vederii.
   const pas = (2 * 12) / (await vedere(page)).scara;
   expect(Math.abs((await yLinie(page, 1)) - (await yLinie(page, 0)) - pas)).toBeLessThan(0.01);
