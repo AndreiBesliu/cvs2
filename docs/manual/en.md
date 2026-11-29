@@ -2829,6 +2829,11 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
   opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
   and reliefs.
+- **Versions**, on the project open in this tab, shows its kept versions (the browser keeps the last 20), the newest
+  on top, marked **the current one**: the version number, when it was written and which action wrote it (Add
+  rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
+  “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
+  written before the app kept these notes shows only its number.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to

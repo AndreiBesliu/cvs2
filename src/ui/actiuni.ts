@@ -52,11 +52,21 @@ export function observaRularile(f: ((id: string, r: RezultatActiune) => void) | 
   observator = f;
 }
 
+let inCurs: string | null = null;
+/** Acțiunea care rulează chiar acum (cea dinăuntru, dacă una rulează alta), sau null: cine scrie documentul o ține minte (ADR 0370 §5). */
+export const actiuneInCurs = (): string | null => inCurs;
+
 /** Rulează acțiunea doar dacă e permisă și activă; altfel întoarce motivul, fără efect. */
 export function ruleaza<C>(r: Registru<C>, id: string, ctx: C): RezultatActiune {
   const s = stare(r, id, ctx);
   observator?.(id, s);
   if (!s.ok) return s;
-  r.actiuni.get(id)?.ruleaza(ctx);
+  const afara = inCurs;
+  inCurs = id;
+  try {
+    r.actiuni.get(id)?.ruleaza(ctx);
+  } finally {
+    inCurs = afara;
+  }
   return s;
 }

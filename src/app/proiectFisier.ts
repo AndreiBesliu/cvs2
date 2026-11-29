@@ -8,7 +8,7 @@ import { versiuneDin } from '../../shared/versiune.ts';
 import { citesteCvs2, felFisier, LIMITE_CVS2, numeDinFisier, numeFisier, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
 import { citeste as citesteImaginea, pastreaza as pastreazaImaginea, surseDinTexte } from './imaginiFoaie.ts';
 import { documentDinText } from './proiectLocal.ts';
-import { citesteLista, proiectDinDocument, ultimaVersiune } from './proiecteBaza.ts';
+import { citesteLista, proiectDinDocument, textVersiune, ultimaVersiune } from './proiecteBaza.ts';
 import type { ProiectListat } from './proiecteLista.ts';
 import { citesteStrat, daleDinText, hartiDinTexte, pastreazaStrat } from './reliefStocare.ts';
 
@@ -163,4 +163,21 @@ export async function deschideFisier(octeti: Uint8Array, fisier: string, prefix:
   }
   const proiect = await proiectDinDocument(f.document, d.doc, f.manifest.nume, prefix, acum);
   return { ok: true, proiect, faraResurse: f.manifest.faraResurse, lipsa: f.lipsa.length };
+}
+
+export type VersiuneDeschisa =
+  | { readonly ok: true; readonly proiect: ProiectListat }
+  | { readonly ok: false; readonly motiv: 'lipsa' | 'document'; readonly detaliu?: string };
+
+/**
+ * O versiune păstrată, adusă alături ca proiect nou (ADR 0370 §5): textul ei trece prin ușa proiectului salvat și intră în
+ * listă cu numele dat, ca primă versiune a proiectului nou. Proiectul din care vine nu se atinge; resursele (imaginile,
+ * reliefurile) stau în browser după amprentă, deci proiectul nou le folosește pe aceleași.
+ */
+export async function deschideVersiunea(id: string, rev: number, nume: string, prefix: string, acum: number = Date.now()): Promise<VersiuneDeschisa> {
+  const text = await textVersiune(id, rev);
+  if (text === null) return { ok: false, motiv: 'lipsa' };
+  const d = await documentDinText(text);
+  if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };
+  return { ok: true, proiect: await proiectDinDocument(text, d.doc, nume, prefix, acum) };
 }
