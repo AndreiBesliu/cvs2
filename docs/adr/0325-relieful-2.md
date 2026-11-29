@@ -2,7 +2,7 @@
 
 **Starea:** propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
 porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2); **acceptat în aceeași zi, cu „1a, 2a, 3a,
-4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, deocamdată: numărul îl dă sesiunea principală, la raportul lui 19.1↑c), operațiile coc stratul, Zero golește
+4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, dat de sesiunea principală pe 30.11), operațiile coc stratul, Zero golește
 celulele, rotunjitul pentru text, densitatea din materialul foii, ordinea din tabel. Linia reliefului, feliile **19.1↑a…**
 (etapa 19 din `PLAN.md` §5.3, rândul „Relieful 2”). Codul pornește după răspunsurile owner-ului la întrebările de la capăt;
 recomandarea e întâi. Schița, cu profilurile la scară și formularul răspunsurilor:
@@ -113,7 +113,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 |---|---|---|
 | 19.1↑a | distanța exactă la contur și cele patru profiluri, pure, cu oracolul pe hârtie (cercul, pătratul, inelul, litera cu gol) | nu (fără interfață) |
 | 19.1↑b | „Strat din formă…”: vectorii aleși + relieful ales → strat nou, în worker; panoul cu profilul, H, α, ρ, z₀, limita, scara | da: compusul nou se taie (cupola tăiată, judecată de oracolul 3D) |
-| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v37, deocamdată, dat de sesiunea principală: v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
+| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v37, dat de sesiunea principală pe 30.11: v33–v36 sunt ale frezelor, v38 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
 | 19.1↑d | Zero și Zero Rest | da, prin compus |
 | 19.1↑e | relieful din text | da, prin compus |
 | 19.1↑f | operațiile simple: scalarea, negativul, limita, planul înclinat | da, prin compus |
@@ -136,7 +136,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 1. **Ce ține un strat din formă sau din text:**
    - **a) Rețeta, în document, lângă dale (recomandat):** contururile, copiate în sistemul reliefului, profilul și valorile. Stratul
      se redeschide și se schimbă (altă înălțime, alt unghi), iar pe un alt calculator, unde dalele lipsesc, se reface din rețetă,
-     cu aceeași amprentă. Cere documentul v37, deocamdată (v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”). E mai mult decât pragul: acolo o formă se aplică o dată.
+     cu aceeași amprentă. Cere documentul v37 (dat de sesiunea principală pe 30.11). E mai mult decât pragul: acolo o formă se aplică o dată.
    - b) Doar dalele (stratul copt), ca un strat din imagine: documentul nu se schimbă, dar o schimbare înseamnă alt strat.
    - c) Legat de vectorii de pe foaie (se schimbă singur când se mută vectorul): cel mai mult de lucru, cu întrebări noi (vectorul
      șters, piesa pusă de mai multe ori).
@@ -257,7 +257,8 @@ nucleul formelor, adus acum de workerul reliefului.
 
 ## Implementarea 19.1↑c (rețeta în document)
 
-**Contractul** (câmpul nou, opțional, al unui strat de relief; numărul schemei îl dă sesiunea principală):
+**Contractul** (câmpul nou, opțional, al unui strat de relief, în **documentul v37**: numărul l-a dat sesiunea principală pe
+30.11, după ce v33–v36 au intrat în `main` cu linia frezelor; v38 e al liniei „3D din modele”):
 
 `reteta`: `{ tip: 'forma', celula, contururi, profil, start, scara, limita? }`. Câmpurile:
 - `celula`: finită, în [0,001, 100] mm, ca a unui relief. E celula pe foaie de la facere: distanțele s-au măsurat la ea.
@@ -275,6 +276,12 @@ nucleul formelor, adus acum de workerul reliefului.
   - `{ fel: 'cupola', inaltime }`, cu înălțimea finită.
 - `start` e finit, `scara` e finită și > 0, iar `limita`, dacă e, e finită.
 - Câmpurile necunoscute se păstrează, ca peste tot.
+
+**Migrarea v36 → v37** schimbă doar numărul. Un v36 care are deja `reteta` pe un strat de relief nu e un document v36 valid
+(ciocnirea migrării): ușa îl refuză, cu motivul, nu-l migrează pe tăcute. Oracolul documentului are rândul `strat-relief:reteta`
+în `CAMPURI_NOI_O[37]`, judecata în `problemeRetetaO` (de la v37) și cazurile pe hârtie (`VALIDE_V37`, `REFUZATE_V37`, proba
+`test/unit/document.v37.oracol.test.ts`); corpusul de aur are adăugirea v37 (stratul „Monograma” al medalionului, cu rețeta
+lui). Fișierul `.cvs2` nu cere o resursă nouă: harta stratului refăcut stă tot în baza reliefurilor, sub amprenta din `dale`.
 
 Ușa nu judecă dacă rețeta dă harta din `dale`, fiindcă asta cere calculul. Aplicația o judecă la refacere: o rețetă care dă
 altă hartă nu pune nimic în locul celei lipsă.

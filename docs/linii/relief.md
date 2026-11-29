@@ -396,11 +396,15 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     ca să apară cu mai multe; ținta e citită din arborii pieselor, fără lume (ieftină la fiecare randare).
   - **O probă a „țintei din afara selecției” folosește o instanță care există:** cu una inexistentă, refuzul vine din altă
     parte, iar otrava care scoate verificarea scapă (B13).
-- **29.11: 19.1↑c în lucru** (la „pornește 19.1↑c”): rețeta stratului din formă în document. **Numărul schemei: v37
-  deocamdată** (sesiunea principală: v33, v34 și v36 ale frezelor, v35 „3D din modele”; cine e gata primul ia numărul mai mic).
-  Gata pe `da87f436` (împins pe ramură; nu se raportează până nu vine numărul): schema rețetei, refacerea în desen, editarea din ✎,
-  oracolul. Rămân, cu `main` adus după v33–v36: migrarea (ciocnirea unei `reteta` pe versiunea dinainte), rândul în
-  `CAMPURI_NOI_O` (cu un prefix nou, pe strat), probele pe versiunea nouă, corpusul de aur.
+- **30.11: 19.1↑c gata** (la „pornește 19.1↑c”): rețeta stratului din formă în document, **documentul v37** (numărul dat de
+  sesiunea principală pe 30.11, după ce v33–v36 au intrat în `main` cu frezele; v38 e al liniei „3D din modele”, v39 următorul
+  liber). Schema rețetei, refacerea în desen, editarea din ✎ (pe `da87f436`), apoi, cu `main` adus (`31d5e704`): migrarea
+  v36 → v37 (doar numărul; un v36 cu `reteta` pe un strat e ciocnirea), rândul `strat-relief:reteta` în `CAMPURI_NOI_O[37]` (un
+  prefix nou, pe strat: `PE_STRAT_RELIEF_O`), cazurile pe hârtie v37, probele pe v37, corpusul de aur.
+  - **Un câmp nou pe un strat de relief** intră în oracol cu prefixul `strat-relief:`, nu ca un câmp al operației: ciocnirea
+    se caută pe straturile fiecărui relief din arbore, oricât de adânc.
+  - **Cinci probe de lipire țin plafonul schemei** (`degajari.oracol`, `degajari.octeti.oracol`, `degajari.corpus.oracol`,
+    `sens.oracol`, `urechi.oracol`): o schemă nouă care nu schimbă tăierea le urcă plafonul.
   - **Rețeta e chiar ce intră în worker:** o rețetă scrisă separat de calculul facerii ar putea da altă hartă la refacere.
   - **Refacerea nu pune nimic în locul unei hărți dacă rețeta dă alta** (nici n-o păstrează în browser).
 - **29.11: 19.1↑d gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑d”), pe `b5409656`, peste 19.1↑c (se unește cu ea):

@@ -18061,10 +18061,15 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑c, rețeta stratului din formă în document (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑c”. **Started:** 29.11, 16:15, pe `wip/19.1-relief2`. **Completed:** în lucru.
+**Prompt:** „pornește 19.1↑c”; numărul, de la sesiunea principală, pe 30.11 la 00:05 („v37 e al tău”). **Started:** 29.11,
+16:15, pe `wip/19.1-relief2`. **Completed:** 30.11, 00:28, pe vârful ramurii (migrarea și oracolul în `fcd7b274`, corpusul de aur
+în commit-ul de după); fără agenți.
 
-- Numărul schemei: v37 deocamdată, dat de sesiunea principală (v33 și v34 ale frezelor, v35 „3D din modele”, v36 frezele).
-  Migrarea, oracolul pe versiuni și corpusul de aur vin după ce v33–v36 sunt în `main`.
+- **Documentul v37:** `main` adus (v33–v36, `31d5e704`); migrarea v36 → v37 schimbă doar numărul, iar un v36 cu `reteta` pe un
+  strat de relief e ciocnirea (refuzat, cu motiv). Oracolul documentului: `strat-relief:reteta` în `CAMPURI_NOI_O[37]`, rețeta
+  judecată de la v37, cazurile pe hârtie `VALIDE_V37` / `REFUZATE_V37` (8 valide, 26 de refuzuri), proba
+  `document.v37.oracol.test.ts`; probele care țin versiunea curentă, pe v37 (și plafonul schemei din cinci probe de lipire).
+  Corpusul de aur: adăugirea v37 (stratul „Monograma” al medalionului, cu rețeta). `.cvs2` n-are nevoie de o resursă nouă.
 - Gata local: rețeta pe strat (schema, ușa), refacerea din rețetă în desen, editarea din ✎, câmpurile profilului comune,
   judecata rețetei în oracolul documentului (35 de frontiere, ușa = oracolul), probele, e2e, otrăvurile `19.1c.py` 18 / 18.
   Mărimea până acum: pornirea +0, cu ușa +0,2 kB (117,8 / 125), totalul +2,2 kB (974,6 / 1 200).
