@@ -130,6 +130,49 @@ decalate ale conturului (`offsetRegiune`), cu Z calculat pentru forma frezei (bi
 exactă (freza coborâtă pe suprafață, „drop-cutter” pe distanța la margine), plus fundul plat cu freza dreaptă (ca la V-carve).
 Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune cu editorul de forme al Reliefului 2.
 
+**Precizarea (16.B↑d, 29.11).** Ce înseamnă §3 pe geometrie, scris înaintea probelor:
+
+- **Secțiunea** S(d), adâncimea peretelui la distanța d ≥ 0 de contur, spre interior: nedescrescătoare, cu S(0) = 0. Trei feluri:
+  `{ fel: 'v', unghi }`, S(d) = d·cot(θ/2), θ în (0°, 180°) (unghiul inclus, ca la freza în V: 90° dă un perete la 45°);
+  `{ fel: 'rotund', raza, spre }`, un sfert de cerc de rază ρ > 0, `convex` (muchia rotunjită: S(d) = ρ − √(ρ² − d²)) sau
+  `concav` (scobit: S(d) = √(ρ² − (ρ − d)²)), pe d în [0, ρ]; `{ fel: 'puncte', puncte }`, o linie frântă de 2–200 de puncte
+  (d, z), de la (0, 0), cu d și z nedescrescătoare (un pas vertical sau orizontal e voie), S fiind z-ul ei. **După capătul
+  secțiunii, peretele coboară vertical** (S = ∞), deci fundul plat începe unde S atinge D, sau la capătul secțiunii.
+  Ogee-ul și silueta din „Frezele mele” ajung în document ca `puncte` (felia interfeței).
+- **Ținta:** în regiune (contururile închise, citite par-impar), z = −min(D, S(d)), cu d distanța exactă la contur; în afara ei,
+  fața (0). Nimic tăiat sub țintă, peste toleranța simulării.
+- **Cota pe un inel:** centrul frezei merge pe inelele regiunii decalate cu δ (`offsetRegiune`). Toate punctele unui inel stau
+  la δ de contur, deci cota e una pe inel: Z(δ) = max pe r în [0, R] de −min(D, S(max(0, δ − r))) − h(r), cu h silueta frezei
+  (plata, bila, toroidala, V-ul, profilul) și R raza ei. E exact cota cea mai joasă la care freza nu trece sub țintă: distanța la
+  contur scade cu cel mult 1 pe mm, deci nicio țintă nu e mai sus, iar pe drumul spre cel mai apropiat punct al conturului scade
+  exact cu 1, deci maximul e atins. Funcția are o parte crescătoare în r (ținta) și una descrescătoare (silueta), deci maximul se
+  găsește prin înjumătățire cu margini sigure (pe [a, b], cel mult ținta în b plus silueta în a): cota luată e marginea de sus,
+  la cel mult 0,0005 mm peste maxim (sub rotunjirea G-code-ului), niciodată sub el: pe un palier (V-ul pe un perete cu același
+  unghi), marginea se strânge doar cu lățimea bucății, deci o toleranță mai mică ar cere milioane de bucăți.
+- **Inelele:** la δ = j·s (s, pasul lateral, în (0, R]), j = 1, 2, …, până la δ_D, cel mai mic δ cu Z(δ) = −D (prin înjumătățire),
+  inclusiv el. Cu freza dreaptă, ele se opresc acolo; fără ea, continuă la −D, la s unul de altul, cât există (creasta fundului,
+  cel mult h(s), ca la buzunar). Pe fiecare trecere k (nivelurile `adancimiTreceri`), un inel se taie doar dacă Z(δ) e sub
+  nivelul k − 1, la max(Z(δ), −nivel k): fiecare trecere scoate cel mult pasul. Ordinea pe trecere: dinăuntru în afară; fiecare
+  buclă, coborâtă din Z-ul de siguranță cu avansul de plonjare. Sensul ca la buzunar (urcare: exteriorul trigonometric, găurile
+  orar; opoziție: invers).
+- **Fundul plat cu freza dreaptă** (ca la V-carve, ADR 0091): pe fiecare nivel L, buzunarul ei în regiunea decalată cu
+  w(L) + 0,002 mm, w(L) cel mai mic d cu S(d) ≥ L; întâi ea, apoi freza teșirii.
+- **Refuzurile:** o secțiune greșită, adâncimea, pasul, pasul lateral în afara (0, R], un contur deschis; freza în V sau
+  profilată mai scurtă decât D (conul sau silueta: coada ar freca peretele, ca la V-carve); o regiune în care nici primul inel nu
+  încape; peste 2 000 de bucle pe o trecere.
+
+**Documentul (v36, provizoriu: numărul îl dă sesiunea principală la raport).** O operație `tip: 'tesire'`, cu `tesire:
+{ sectiune }` și `pasLateral` cerute; `latura: 'interior'`, fără urechi, rampă, intrări, degajări sau despărțire; `fundPlat`
+(o singură freză dreaptă, fără frezele de rest) e voie, ca la V-carve. Ușa judecă forma secțiunii (unghiul în (0°, 180°), raza
+pozitivă, 2–200 de puncte de la (0, 0), cu d și z care nu scad); potrivirea cu desenul (contururile închise, conul, profilul)
+e a lucrării, care refuză și câmpurile altor operații pe o teșire (`coborare`, `retragereCompleta`, `directie`, `rest`,
+`strategie`, `incrustatie`) și `tesire` pe alt fel. Migrarea v35 → v36 schimbă doar numărul și refuză un v35 cu o teșire sau
+cu `tesire`. Regulile comune atinse: regiunea păstrată nu judecă teșirea ca inel (`regiune.ts`, ca V-carve-ul), „cât foaia”
+n-o duce prin foaie (`catFoaia`), freza teșirii poate avea orice formă (`motivFormaPeOperatie`: plata, V-ul, bila,
+toroidala, profilul), iar fereastra exportului n-are încă rândul ei (`operatieCuRand`; vine în 16.B↑d-4, după rolul din Tăierea, 16.B↑d-3). În program, întâi
+fundul plat (dacă taie ceva), cu eticheta „teșire, fundul plat cu T…”, apoi freza teșirii, „teșire, până la … mm”; aceeași
+teșire pe mai multe contururi ale piesei e o singură regiune.
+
 ### §4 Raised Round
 
 Aceeași operație ca teșirea (§3), cu forma „rotund”: secțiunea acoperă toată lățimea formei, până la axa medială, iar suprafața
@@ -311,6 +354,131 @@ hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiun
 - **Neschimbate:** nimic pe server; fără capete în rampă, programul de azi, octet cu octet.
 - **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3: adâncimea pe hârtie stă și în workerul CAM, și în fereastră,
   cu desenul și cartonașele grupului), pornirea neschimbată (112,1 / 125).
+
+## Implementarea (16.B↑c)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c” al owner-ului (§2, cu precizarea din 29.11). Mișcă mașina: întâi
+probele pe hârtie și un **oracol independent**, scris de o sesiune nouă doar din acest ADR, fără `src/` (acordul owner-ului:
+un agent, ~35 min). Cât îl scria, precizarea și-a completat trei goluri (w la D, bucata de deasupra, refuzul „prea aproape”),
+trimise și lui. Documentul: `incrucisari` ia **v35** (numărul dat de sesiunea principală; „3D din modele” trece pe v36), lucrat
+la urmă.
+
+- **Încrucișările** (`src/cam/incrucisari.ts`, pur): punctele comune ale căilor operației, exact (linie × linie, linie × arc,
+  arc × arc, și o cale cu ea însăși), fără vârful comun a două segmente vecine; o încrucișare găsită pe două segmente (la un
+  vârf) e una singură. Refuzurile, cu locul: o atingere fără tăiere (punctele căii celeilalte, la ±0,0001 mm, de aceeași parte)
+  și o bucată comună („se ating fără să se taie”); un unghi sub 10° (din tangentele segmentelor; exact 10° trece, cu toleranța
+  de 1e-9° a oracolului); un punct cu mai mult de două treceri; o trecere la sub 0,01 mm de capătul căii ei (pe cale, nu în
+  plan: oracolul măsoară în plan, până la capetele căilor; diferă doar când o cale se întoarce lângă propriul capăt).
+- **Alternarea și inversările:** ca în precizare; inversările vin în lume prin matricea instanței (`src/model/lume.ts`), cu
+  punctul scris de om păstrat pentru avertisment. Două inversări pe aceeași încrucișare o întorc de două ori.
+- **Intervalul oprit:** pe calea de dedesubt, componenta lui {s : distanța la bucata de deasupra < R}, R = w/2 + joc + R_d (w
+  și R_d la D, `latimeLaFata`: plata, V-ul cu vârful, bila, toroidala, profilul), bucata de deasupra fiind arcul de R / sin 10°
+  de fiecare parte a trecerii de deasupra; distanța e 1-Lipschitz în s, deci se înaintează cu −g(s) și se înjumătățește la
+  margine. Intervalele se unesc (pe o cale închisă, și peste primul vârf); o trecere de deasupra pe un interval lărgit cu rampa
+  se refuză („prea aproape”, sau „bucla prea mică” când e aceeași încrucișare).
+- **Drumul** (`traseuIncrucisari`): d(s) = min(capetele de la §1, 0 pe intervale și rampa înapoi pe `lungimeRampa`, liniar
+  sau lin), cu nodurile la marginile intervalelor și ale rampelor, la mijlocul dintre două intervale, la schimbarea dintre o
+  rampă §1 și una a încrucișării și la nivelurile trecerilor; trecerea k merge la max(−d, −a_k), pe bucăți, doar unde
+  d > a_{k−1}, fiecare pornind în aer, pe fundul trecerii dinainte. Pe o cale închisă, pozițiile se desfășoară de la capătul
+  primului interval. Cu freza în V sau profilată, arcele devin coarde (sub 0,001 mm), ca la §1, și planul se face pe ele.
+- **Lucrarea** (`src/cam/job.ts`): un plan pe fiecare operație a fiecărei instanțe, pe căile tăiate, în ordinea operației,
+  înaintea oricărui traseu; refuzurile: altă latură decât pe linie, rampa intrării, despărțirea foii. O cale fără trecere de
+  dedesubt se taie ca până acum, octet cu octet; pe calea inversată de Direcție, intervalele se oglindesc (s → P − s).
+- **Fereastra exportului:** grupul „Încrucișările” pe un profil pe linie (căi deschise sau închise), după capete pe căile
+  deschise, înaintea rampei pe cele închise: bifa, „Jocul (mm)” (0–50, implicit 0,5), „Lungimea rampei (mm)” (implicit 10),
+  forma rampei, desenul de sus cu cotele lor. Refuzul pe rând (`motivIncrucisariRand`) e cel al lucrării care se judecă fără
+  desen; încrucișările pe desen le judecă lucrarea la Exportă. Exportă scrie câmpul îmbinat cu documentul (inversările și un
+  câmp necunoscut rămân), iar nebifat, câmpul pleacă.
+- **Documentul v35** („Documentul (v35)”): `incrucisari` pe operație, pe orice fel, judecat la ușă
+  (`src/model/schemaDocument.ts`): un obiect cu `joc` în [0, 50] și `lungimeRampa` în (0, 10 000] mm, ceruți, `forma` (liniar,
+  lin) și `inversate` (cel mult 10 000 de puncte { x, y } finite, în coordonatele piesei) opționale, alte chei păstrate (și în
+  punctele inversărilor). Potrivirea cu operația (profilul pe linie, fără rampa intrării și fără despărțirea foii) și refuzurile
+  geometrice rămân ale lucrării. Migrarea v34 → v35 schimbă doar numărul și refuză un v34 care are deja câmpul, pe orice
+  operație (`v34v35`, `src/model/migrari.ts`).
+- **Probele:**
+  - `test/unit/incrucisari.test.ts`, scrisă întâi: lățimile pe hârtie, planul la 90° și la 45°, alternarea (3 × 3 linii, cerc și
+    linie, „opt”), inversările (și în coordonatele piesei, cu instanța mutată), programul la 90°, simularea (inelul neatins,
+    adâncimea pe hârtie), trecerile pe bucăți, poarta, octet cu octet fără câmp, minimul cu §1, cercul dedesubt, refuzurile, V-ul.
+  - Oracolul independent: `test/oracles/incrucisari.ts`, cazurile pe hârtie în `incrucisari.cazuri.ts` (K1–K13), proba lui pe
+    programe scrise de mână în `incrucisari.oracol.test.ts`; puntea `incrucisari.lucrare.oracol.test.ts` face din fiecare caz un
+    document și judecă programul exportat (inelul, adâncimea pe liniile căilor, freza sub hârtie, pasul, refuzurile): 31 / 31,
+    după două reparații găsite așa (o recursie fără capăt pe o buclă mai scurtă decât fereastra, exact 10° refuzat).
+  - `test/unit/export.incrucisari.test.ts` și `test/e2e/export.incrucisari.spec.ts` (simularea programului descărcat în
+    inelul de deasupra, proiectul, citirea înapoi, refuzul jocului, bucla închisă).
+  - Documentul: oracolul documentului (secțiunea v35, `problemeIncrucisariO`), cazurile pe hârtie (I01–I07, RI0–RI18), proba
+    cu ușa aplicației (`document.v35.oracol.test.ts`, scrisă întâi: roșie pe aplicația v34); corpusul de aur la v35 (o cale
+    deschisă care se taie pe ea însăși, la 90°, cu încrucișarea întoarsă).
+  - Otrăvurile: `test/otravuri/16.B-c.py`, 47 / 47 (39 ale lucrării, ale lumii și ale ferestrei, 5 ale documentului, 3 e2e).
+    La prima rulare scăpaseră șase, prinse cu probe noi: o bucată comună a două căi (refuzată cu motivul ei), unirea a două
+    intervale care se suprapun și a două care se ating peste primul vârf al unei căi închise, rampele care se întâlnesc între
+    două intervale apropiate ale aceleiași căi (freza coboară până la ele, nu rămâne sus) și Direcția inversă pe o cale
+    nesimetrică. F03 (un joc negativ lăsat de fereastră) era practic echivalentă: cititorul numerelor nu citește semnul, deci
+    verificarea în plus a plecat cu ea.
+- **Neschimbate:** nimic pe server; fără câmp, sau pe o cale doar deasupra, programul de azi, octet cu octet. Inversarea pe
+  pânză vine în 16.B↑c-2.
+- **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3: lucrarea încrucișărilor stă în workerul CAM, iar grupul
+  ei, cu desenul, în fereastră), pornirea 112,7 → 112,8 kB (+0,1, tot sub plafonul de 125: lumea, care e în pornire, duce
+  câmpul pe tăietură, cu inversările trecute prin matricea instanței).
+
+## Implementarea (16.B↑c-2)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c-2” al owner-ului: „Inversează încrucișarea” pe desen (§2, răspunsul
+3a). Nu schimbă lucrarea: inversările sunt punctele din v35 (`incrucisari.inversate`), iar pânza doar le scrie.
+
+- **Încrucișările piesei** (`src/cam/incrucisariPiesei.ts`, în workerul CAM, cererea `incrucisari`): pe fiecare copie a
+  piesei de pe foaia activă, căile operației în ordinea lucrării (`ordineTaieturi`, `conturDeTaiat`; cu freza în V sau
+  profilată, pe coarde), planul cu aceeași funcție ca lucrarea (`planIncrucisari`, fără inversări), în lume, cu direcția
+  fiecărei treceri și calea de deasupra a alternării implicite; un refuz al lucrării ajunge la mod cu motivul lui. Raportul
+  calculelor nu îl numără (felul nu e în lista albă a utilizării).
+- **Regula întoarcerii** (`src/app/incrucisariAleseCalcul.ts`, pură, fără cod din CAM): ca a lucrării, un punct întoarce
+  încrucișarea cea mai apropiată, la cel mult 0,5 mm (cu toleranța de 1e-12), iar două puncte pe aceeași se anulează. Un clic
+  pe o încrucișare scoate punctele care o țin; dacă erau un număr par, vine în locul lor punctul ei, dus în coordonatele piesei
+  prin inversa matricei copiei, deci o încrucișare întoarsă pe o copie e întoarsă pe toate. La „Gata”, punctele care nu mai
+  țin nicio încrucișare pleacă și se numără („moarte”), iar operația primește lista (fără niciun punct, `inversate` pleacă;
+  cheile încrucișărilor din document rămân, iar o operație care încă nu le are le ia din rândul ferestrei).
+- **Modul pânzei** (`src/app/ModIncrucisari.tsx`, la cerere, ca modul urechilor): „Inversează pe desen…” din grupul
+  „Încrucișările” al fișei ascunde fereastra exportului (cu ce era scris în ea) și desenează căile pe fiecare copie, cu
+  împletitura: calea de dedesubt întreruptă la fiecare încrucișare. Un clic la cel mult 10 px (pe ecran) de o încrucișare o
+  întoarce; spațiul și rotița rămân ale pânzei. Banda spune câte încrucișări sunt și câte sunt întoarse, punctele moarte și
+  refuzul lucrării; „Gata” (Enter) scrie operația ca o singură comandă (`document.aplica-operatii`), „Renunță” (Escape) lasă
+  totul cum era. Fișa spune câte puncte întoarse de mână are operația.
+- **Probele:** `test/unit/incrucisariAlese.test.ts` (scrisă întâi: grila 3 × 3 pe două copii, una rotită cu 90°; alternarea
+  lucrării; întoarcerea pe copia rotită; paritatea și pragul razei; cea mai apropiată, nu prima; punctele moarte; operațiile de
+  la „Gata”; acordul cu lucrarea: după întoarceri pe copii diferite, programul taie exact ce arată pânza; refuzul; bazinul
+  CAM) și `test/e2e/incrucisari-desen.spec.ts` (Renunță, clicul lângă semn care nu prinde, clicul care întoarce și pune la loc,
+  Gata, nota din fișă, programul exportat cu cealaltă linie deasupra, judecat de oracolul simulării).
+- **Otrăvurile:** `test/otravuri/16.B-c2.py`, 18 / 18. La prima rulare scăpaseră două, prinse cu probe noi: prima încrucișare
+  din rază în locul celei mai apropiate (R02: două încrucișări la 0,4 mm) și prinderea clicului în mm în locul pixelilor (M03:
+  un clic la d px, cu 10 px < d < 9 mm).
+- **Neschimbate:** documentul (v35), lucrarea, serverul; fără puncte, programul de azi, octet cu octet.
+- **Mărimea:** totalul 987,8 → 991,1 kB (+3,3, la ținta de +3: workerul CAM și modul), pornirea 112,8 → 113,0 kB (+0,2: starea
+  modului și ramura lui în aplicație; reconstrucția operației stă în modul adus la cerere).
+
+## Implementarea (16.B↑d-3)
+
+Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-2: rolul „teșire” în secțiunea Tăierea și peretele în panou. Nu schimbă
+lucrarea și nici documentul (v36, provizoriu).
+
+- **Rolul** (`src/model/rol.ts`): în lista Rolului, după V-carve, doar când toate formele piesei sunt contururi închise (și
+  sub plafonul nodurilor unei operații). Face o singură teșire pe toate contururile (regiunea par-impar, ca V-carve-ul), pe
+  latura `interior`. Freza rămâne cea de pe piesă, oricare ar fi forma ei (lucrarea o judecă). Peretele implicit urmează
+  freza: o freză în V dă un V cu unghiul ei, altfel V-ul de 90° inclus (`UNGHI_PERETE_IMPLICIT`). Pasul lateral e 10 % din
+  freză (`pasLateralFinisare`), iar o teșire refăcută își păstrează secțiunea și pasul (cât acesta e cel mult raza frezei).
+  Adâncimea e cel mult conul frezei în V sau înălțimea profilului. Fundul plat vine doar dintr-un V-carve sau dintr-o teșire,
+  fără frezele lui de rest (lucrarea le refuză la teșire); din alt fel, nu. La alt rol, `tesire` pleacă, cu `pasLateral`
+  (regula de azi a rolurilor). Rolul personalizat (`rolPersonal.ts`) îl recunoaște ca pe V-carve.
+- **Peretele în panou** (`src/app/CampuriTesire.tsx`, regulile pure în `src/model/tesireDoc.ts`): sub Tăierea, cât toate
+  operațiile alese sunt teșiri, lista „Peretele” (în V, rotunjit, scobit; linia frântă doar arătată, când e deja), apoi
+  unghiul (la V) sau raza (la sfertul de cerc) și pasul lateral. Între rotunjit și scobit, raza rămâne; un sfert nou pornește
+  de la adâncime; un V nou, de la 90°. Fiecare câmp își arată refuzul lângă el, iar Escape pune la loc valoarea din document.
+- **Probele:** `test/unit/rol.tesire.test.ts` și `test/unit/tesireDoc.test.ts` (scrise întâi), `test/e2e/tesire.spec.ts`
+  (rolul ales, peretele în V la 90°, rotunjit cu raza 3, refuzul razei 0, programul exportat pe oracolul simulării: fâșia de
+  lângă perete urmează sfertul de cerc, nimic sub țintă, fundul la −3). Listele rolurilor din probele vechi au „Teșire”.
+- **Otrăvurile:** `test/otravuri/16.B-d3.py`, 26 / 26. T05 (secțiunea schimbată pe orice operație cu câmpul `tesire`) a
+  scăpat întâi, prinsă cu o probă nouă; E02 (garda razei din panou) e echivalentă: acțiunea refuză singură raza 0, cu același
+  motiv.
+- **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Fereastra exportului n-are încă rândul teșirii
+  (`operatieCuRand`): vine într-o felie a ei, cu fundul plat editabil acolo.
 
 ## Se redeschide dacă
 

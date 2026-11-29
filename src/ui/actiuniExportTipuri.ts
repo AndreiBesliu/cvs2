@@ -2,7 +2,7 @@ import type { IesireFoaie } from '../cam/iesire.ts';
 import { RAZA_INTRARE_MINIMA, RAZA_INTRARE_MINIMA_RAMPA } from '../cam/intrariMinima.ts';
 import { RAMPA_MINIMA } from '../cam/rampaMinima.ts';
 import {
-  ADAOS_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_V_MAXIM, UNGHI_V_MINIM,
+  ADAOS_MAXIM, JOC_INCRUCISARI_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_V_MAXIM, UNGHI_V_MINIM,
 } from '../model/document.ts';
 export type { Coborare } from '../model/document.ts';
 // Implicitele frezei în V și ale pasului lateral, comune ferestrei exportului și rolului din panou (ADR 0112).
@@ -61,6 +61,8 @@ export const MARGINI_OPERATIE = {
   regimFreza: PLAFON.regimFreza,
   // Operațiile reliefului (ADR 0312 §2, ADR 0313 §2; rândul editabil, felia 18.1↑d-4): pasul lateral, adaosul și planul zero.
   pasLateral: PLAFON.diametruScula / 2, adaos: ADAOS_MAXIM, planZero: PLAN_ZERO_MAXIM,
+  // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul din jurul benzii de deasupra, în mm; rampa, ca a canelurii.
+  jocIncrucisari: JOC_INCRUCISARI_MAXIM,
 } as const;
 
 /**

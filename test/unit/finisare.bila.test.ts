@@ -24,7 +24,7 @@ const op = (v: Liber): Liber => ({
 const relief = { tip: 'relief', nx: 40, ny: 40, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: 'ab'.repeat(32) }] };
 function doc(operatii: readonly Liber[], cuRelief = false): Liber {
   return {
-    schema: 34, rev: 0,
+    schema: 36, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
@@ -94,7 +94,7 @@ test('lucrarea refuză bila oriunde nu e o finisare, o canelură (profilul pe li
     const m = motiv(doc([o]));
     assert.match(m, /freza bilă/, `${nume}: ${m}`);
     assert.ok(m.includes(`, ${cale})`), `${nume}: motivul nu numește ${cale}: ${m}`);
-    assert.match(m, /doar pe linie \(canelura\), în buzunar, pe o parte și la finisarea reliefului/, nume);
+    assert.match(m, /doar pe linie \(canelura\), în buzunar, pe o parte, la teșire și la finisarea reliefului/, nume);
   }
   // Canelura, buzunarul și profilul pe o parte (adâncimea 6 trece de raza 3) cu bila se taie (canelura.rotunda.test.ts,
   // buzunar.rotunda.test.ts, profil.rotunda.test.ts).
