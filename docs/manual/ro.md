@@ -2118,6 +2118,14 @@ oprește, cu înălțimea în motiv. Lista **Din frezele mele** oferă pe o part
 scrisă. Silueta fără fund plat (care urcă de la axă), urechile, degajările, intrările și despărțirea foii nu merg încă pe o
 margine profilată: exportul se oprește, cu motivul.
 
+**Decalarea marginii.** Pe o margine profilată, sub **Adâncimea**, câmpul **Decalarea (mm)** mută drumul frezei față de
+margine (0 = marginea de mai sus). **Cu minus, spre piesă**: fundul plat al frezei intră în piesă și lasă la adâncime un umăr
+plat, lat cât decalarea, iar rotunjirea începe de la el; de exemplu −1 dă un umăr de 1 mm. **Fără minus, spre deșeu**: freza
+taie doar partea de sus a siluetei, deci rotunjirea iese mai mică. Nota de sub adâncime spune umărul și cât se retrage muchia
+de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel centrul frezei ar ajunge pe desen), iar spre deșeu
+sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
+frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
+
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
 dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă e; altfel cel mai mic liber), diametrul, forma,
@@ -2668,6 +2676,30 @@ rămasă cum ai rotit-o. `Esc`, butonul 3D sau o unealtă de desen întorc la p�
 - **Jurnalul de erori**: jos, cipul spune câte erori are jurnalul local al browserului. Dacă ceva se strică, aplicația arată
   „Ceva n-a mers”, cu „Copiază raportul” (îl poți trimite) și „Reîncarcă”.
 
+## Proiectele
+%% capitol: proiecte
+%% acopera: vedere.proiecte
+
+Browserul ține **mai multe proiecte**, fiecare cu desenul și versiunile lui. Fereastra **Proiectele** (`Ctrl+O`; și din
+meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată pe toate; cel deschis în fila de acum are semnul
+„deschis aici”.
+
+- **Deschide** trece fila pe proiectul ales: pagina se reîncarcă pe el, cu istoricul de anulare gol. Nu pierzi nimic:
+  fiecare schimbare e deja salvată. „Înapoi la el”, pe proiectul deschis aici, doar închide fereastra.
+- **În filă nouă** deschide proiectul în altă filă a browserului; fila de acum rămâne pe al ei. Două file pot lucra la
+  două proiecte în același timp; același proiect, deschis în două file, se scrie doar dintr-una.
+- **Redenumește** schimbă numele (cel mult 80 de caractere). Dacă alt proiect îl poartă deja, numele primește „(2)”.
+- **Proiect nou**: scrie un nume (sau lasă-l pe cel propus, „Proiect N”) și apasă „Creează și deschide”. Proiectul nou se
+  deschide gol, în fila de acum; cel dinainte rămâne în listă, cu tot ce e în el.
+- Lista stă în **acest browser**, ca proiectele: nu pleacă nicăieri. Dacă se pierde, se reface singură din versiunile
+  păstrate, cu numele „Proiect N”.
+- O filă își ține proiectul la reîncărcare; o filă nouă îl deschide pe ultimul deschis în browser. Adresa
+  `…#proiect=<id>` deschide direct un proiect.
+- **Numele proiectului** stă în titlul filei browserului („Raft · CNC Vector Studio”), deci le deosebești între file.
+  Fiecare proiect își ține și foaia activă.
+- **Cu o lucrare pornită pe mașină** din fila de acum, proiectul filei nu se schimbă (reîncărcarea ar opri lucrarea):
+  „Deschide” și „Creează și deschide” sunt oprite, cu motivul scris sus; „În filă nouă” merge.
+
 ## Testul pas cu pas
 %% capitol: test
 
@@ -2857,6 +2889,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Delete` | Șterge selecția |
 | `Ctrl+K` | Caută o comandă |
 | `Ctrl+,` | Setări |
+| `Ctrl+O` | Proiectele |
 | `Home` | Arată toată foaia |
 | `PageUp`, `PageDown` | Foaia de dinainte, Foaia următoare (foaia activă, după lista foilor) |
 | `T` | Arată traseul |

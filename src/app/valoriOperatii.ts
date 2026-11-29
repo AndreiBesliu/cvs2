@@ -227,6 +227,9 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
     ...o, ...(v ?? {}), urechi, rampa, intrari, colturi, scula: sculaScrisa(o.scula, scula),
   };
   void _vechi; void _pas; void _tip; void _cob; void _retr; void _fund; void _dir; void _rest; void _str; void _inc; void _incDreapta;
+  // Decalarea (ADR 0306 §5) e doar a profilului: buzunarul, găurirea și V-carve-ul nu o primesc.
+  const { decalare: _dec, ...faraDecalare } = rest;
+  void _dec;
   // Buzunarul (ADR 0069 §1): latura interior, nimic din profil, cu pasul lateral (al rândului, al operației, sau 40 % din D).
   const tip = v === undefined ? o.tip : v.tip ?? 'profil';
   // Găurirea (ADR 0087 §1): latura interior, nimic din profil; ieșirea la al câtelea pas, a rândului sau a operației. Implicitul
@@ -239,14 +242,14 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
     // a operației fără valori din dialog.
     const incrustatie = v === undefined ? o.incrustatie : v.incrustatie ? incrustatieVScrisa(o.incrustatie, v.incrustatie) : undefined;
     return {
-      ...rest, tip, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(fundPlat ? { fundPlat } : {}),
+      ...faraDecalare, tip, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(fundPlat ? { fundPlat } : {}),
       ...(incrustatie ? { incrustatie } : {}),
     };
   }
   if (tip === 'gaurire') {
     const retragereCompleta = v === undefined ? o.retragereCompleta : v.retragereCompleta ?? o.retragereCompleta;
     const scrie = retragereCompleta !== undefined && (retragereCompleta !== 1 || o.retragereCompleta !== undefined);
-    return { ...rest, tip, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(scrie ? { retragereCompleta } : {}) };
+    return { ...faraDecalare, tip, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(scrie ? { retragereCompleta } : {}) };
   }
   if (tip === 'buzunar') {
     const pasLateral = v?.pasLateral ?? o.pasLateral ?? Math.round(scula.diametru * 4) / 10;
@@ -261,7 +264,7 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
     // Incrustația cu pereți drepți (ADR 0171): a rândului (fără ea, câmpul pleacă), sau a operației fără valori din dialog.
     const incrustatie = v === undefined ? o.incrustatie : v.incrustatieDreapta ? incrustatieDreaptaScrisa(o.incrustatie, v.incrustatieDreapta) : undefined;
     return {
-      ...rest, tip, pasLateral, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(coborare ? { coborare } : {}),
+      ...faraDecalare, tip, pasLateral, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, ...(coborare ? { coborare } : {}),
       ...(frezeRest && frezeRest.length > 0 ? { rest: frezeRest } : {}), ...(strategie ? { strategie } : {}), ...(incrustatie ? { incrustatie } : {}),
     };
   }
@@ -269,7 +272,11 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   // Direcția pe linie (ADR 0092 §4): a rândului (ca desenul: câmpul pleacă), sau a operației fără valori din dialog; pe altă
   // latură pleacă.
   const directie = rest.latura !== 'pe-linie' ? undefined : v === undefined ? o.directie : v.directie;
-  return { ...rest, tip, ...(despartire ? { despartire: true } : {}), ...(directie ? { directie } : {}) };
+  // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a rândului (0 sau lipsă: câmpul pleacă), sau a operației fără
+  // valori din dialog; la locul ei din document, ca un Exportă fără schimbare să scrie aceeași operație.
+  const decalare = v === undefined ? o.decalare : v.decalare;
+  const baza = decalare !== undefined ? { ...rest, decalare } : faraDecalare;
+  return { ...baza, tip, ...(despartire ? { despartire: true } : {}), ...(directie ? { directie } : {}) };
 }
 
 /**

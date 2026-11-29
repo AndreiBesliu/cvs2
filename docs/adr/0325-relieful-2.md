@@ -2,7 +2,7 @@
 
 **Starea:** propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
 porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2); **acceptat în aceeași zi, cu „1a, 2a, 3a,
-4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (numărul schemei, cerut la 19.1↑c: v37 deocamdată, confirmat la raport), operațiile coc stratul, Zero golește
+4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, deocamdată: numărul îl dă sesiunea principală, la raportul lui 19.1↑c), operațiile coc stratul, Zero golește
 celulele, rotunjitul pentru text, densitatea din materialul foii, ordinea din tabel. Linia reliefului, feliile **19.1↑a…**
 (etapa 19 din `PLAN.md` §5.3, rândul „Relieful 2”). Codul pornește după răspunsurile owner-ului la întrebările de la capăt;
 recomandarea e întâi. Schița, cu profilurile la scară și formularul răspunsurilor:
@@ -113,7 +113,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 |---|---|---|
 | 19.1↑a | distanța exactă la contur și cele patru profiluri, pure, cu oracolul pe hârtie (cercul, pătratul, inelul, litera cu gol) | nu (fără interfață) |
 | 19.1↑b | „Strat din formă…”: vectorii aleși + relieful ales → strat nou, în worker; panoul cu profilul, H, α, ρ, z₀, limita, scara | da: compusul nou se taie (cupola tăiată, judecată de oracolul 3D) |
-| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (numărul schemei dat de sesiunea principală: v37 deocamdată, după v33, v34 și v36 ale frezelor și v35 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
+| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v37, deocamdată, dat de sesiunea principală: v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
 | 19.1↑d | Zero și Zero Rest | da, prin compus |
 | 19.1↑e | relieful din text | da, prin compus |
 | 19.1↑f | operațiile simple: scalarea, negativul, limita, planul înclinat | da, prin compus |
@@ -136,8 +136,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 1. **Ce ține un strat din formă sau din text:**
    - **a) Rețeta, în document, lângă dale (recomandat):** contururile, copiate în sistemul reliefului, profilul și valorile. Stratul
      se redeschide și se schimbă (altă înălțime, alt unghi), iar pe un alt calculator, unde dalele lipsesc, se reface din rețetă,
-     cu aceeași amprentă. Cere un număr nou al schemei (la propunere, v34; la 19.1↑c, v37 deocamdată). E mai mult decât pragul: acolo
-     o formă se aplică o dată.
+     cu aceeași amprentă. Cere documentul v37, deocamdată (v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”). E mai mult decât pragul: acolo o formă se aplică o dată.
    - b) Doar dalele (stratul copt), ca un strat din imagine: documentul nu se schimbă, dar o schimbare înseamnă alt strat.
    - c) Legat de vectorii de pe foaie (se schimbă singur când se mută vectorul): cel mai mult de lucru, cu întrebări noi (vectorul
      șters, piesa pusă de mai multe ori).

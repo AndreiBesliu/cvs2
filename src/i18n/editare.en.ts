@@ -908,6 +908,7 @@ export const enEditare = {
   'editare.cont.iesi': 'Sign out',
   'editare.cont.aspect': 'Appearance…',
   'editare.cont.freze': 'My bits…',
+  'editare.cont.proiecte': 'Projects…',
   'editare.cont.nelogat': 'Not signed in',
   'editare.cont.proba-noua': { one: 'A new account: a {n}-day trial, no card', other: 'A new account: a {n}-day trial, no card' },
   'editare.cont.neconfirmat': 'Email address not confirmed yet',

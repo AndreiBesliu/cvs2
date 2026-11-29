@@ -38,10 +38,13 @@ export function hartieRand(i: IntrareHartie): HartieRand {
     const rotunda = f?.tip === 'bila' || f?.tip === 'toroidala';
     const perete = rotunda && i.peOParte === true && D !== null && adancime !== null
       ? peretePeOParte({ numar: 0, nume: '', diametru: D, forma: f }, adancime, i.grosime) : null;
-    // Marginea profilată (ADR 0304 §4, felia 16.A↑f-4): cât se retrage muchia de sus, cât adâncimea e în profil.
+    // Marginea profilată (ADR 0304 §4, felia 16.A↑f-4): cât se retrage muchia de sus, cât adâncimea e în profil. Cu decalarea
+    // (ADR 0306 §5, felia 16.B↑a), centrul stă la r(0) + decalare: muchia se retrage cu decalarea mai puțin, iar spre piesă
+    // fundul plat lasă umărul, lat cât decalarea.
+    const dec = i.decalare ?? 0;
     const margine = f?.tip === 'profil' && i.peOParte === true && adancime !== null && adancime > 0
       && fundProfil(f.puncte) > 0 && adancime <= inaltimeProfil(f.puncte) + 1e-9
-      ? { retragere: retragereMuchie(f.puncte, adancime) } : null;
+      ? { retragere: retragereMuchie(f.puncte, adancime) - dec, umar: dec < 0 ? -dec : 0 } : null;
     return { adancime, treceri, gaurire: null, perete, margine };
   }
   if (i.tip !== 'gaurire') return { adancime, treceri, gaurire: null };

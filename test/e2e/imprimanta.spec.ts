@@ -1161,7 +1161,7 @@ test('notificările (3.6s): permisiunea dintr-un clic; din Proiectare, semnul pe
   const semn = page.locator('[data-actiune="vedere.imprimanta"] [data-testid="imprimanta-semn"]');
   await expect(semn).toHaveAttribute('data-stare', 'imprima');
   await expect(semn).toHaveText(/^\d+ %$/);
-  await expect(page).toHaveTitle(/^\d+ % · CNC Vector Studio$/);
+  await expect(page).toHaveTitle(/^\d+ % · Proiect 1 · CNC Vector Studio$/);
   // Fără filament, cu cvs2 ascuns: notificarea sistemului, o singură dată; banda și semnul roșu; titlul spune pauza.
   await page.evaluate(() => { (window as unknown as { __ascuns: boolean }).__ascuns = true; });
   imp.faraFilament();
@@ -1169,7 +1169,7 @@ test('notificările (3.6s): permisiunea dintr-un clic; din Proiectare, semnul pe
   const banda = page.getByTestId('imprimanta-anunt');
   await expect(banda).toHaveAttribute('data-fel', 'faraFilament');
   await expect(semn).toHaveAttribute('data-stare', 'rau');
-  await expect(page).toHaveTitle(/^Pauză \d+ % · CNC Vector Studio$/);
+  await expect(page).toHaveTitle(/^Pauză \d+ % · Proiect 1 · CNC Vector Studio$/);
   // Clicul pe notificare aduce fereastra Imprimanta.
   await page.evaluate(() => {
     const w = window as unknown as { __ascuns: boolean; __notificari: { onclick: (() => void) | null }[] };
@@ -1204,7 +1204,7 @@ test('notificările (3.6s): permisiunea dintr-un clic; din Proiectare, semnul pe
   imp.pas();
   expect(imp.stare()['state']).toBe(0);
   await expect(semn).toHaveText('✓ Gata');
-  await expect(page).toHaveTitle('CNC Vector Studio');
+  await expect(page).toHaveTitle('Proiect 1 · CNC Vector Studio');
   await banda.locator('[data-imprimanta="anunt-deschide"]').click();
   await expect(page.getByTestId('imprimanta')).toBeVisible();
   await expect(semn).toHaveCount(0);

@@ -117,6 +117,8 @@ export type Taietura = ElementLume & {
   readonly despartire?: true;
   /** Locul operației în ordinea de mână (ADR 0133): doar când operația îl are. */
   readonly rang?: number;
+  /** Decalarea marginii profilate (ADR 0306 §5, v33): doar când operația o are. */
+  readonly decalare?: number;
 };
 
 /**
@@ -171,7 +173,7 @@ export function taieturiFoaie(doc: Document, indexFoaie = 0): Taietura[] {
         rez.push({
           ...e, operatie: o.id, tip: o.tip, latura: o.latura, sens: o.sens, adancime: o.adancime, pas: o.pas, scula: o.scula, urechi: o.urechi,
           rampa: o.rampa, intrari: o.intrari, colturi: o.colturi, ...(o.despartire === true ? { despartire: true } : {}),
-          ...(o.rang !== undefined ? { rang: o.rang } : {}),
+          ...(o.rang !== undefined ? { rang: o.rang } : {}), ...(o.decalare !== undefined ? { decalare: o.decalare } : {}),
         });
       }
     }

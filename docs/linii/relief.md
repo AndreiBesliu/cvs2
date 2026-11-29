@@ -366,6 +366,15 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   așteaptă răspunsul owner-ului la cele trei întrebări (plafonul și ordinea; forma; mai puține puncte).
   - **Înaintea unei optimizări de memorie, întâi plafoanele de pe tot drumul programului:** postul, estimarea și senderul au
     fiecare plafonul lui, iar cel mai mic decide ce iese.
+- **29.11: ADR 0324 acceptat** („1a, 2a, 3a, pornește refuzul devreme”). **18.1↑h-10 gata pe ramură:** după cote, înaintea
+  mișcărilor, liniile scrise sigur se numără prin aceleași parcurgeri ca scrierea (`pentruBucati`, `pentruPunctele`); peste
+  `PLAFON_LINII` (acum în `src/ir`), refuzul, cu pasul în jurul căruia ar încăpea. La 4000², pasul 0,3: refuzul în 84 s, cu
+  1,49 GB în vârf, nu 3,1 GB. Urmează 18.1↑h-11 (blocul de tăieri în IR), la cuvântul owner-ului sau la „continuă”.
+  - **Liniile programului nu se pot ști înaintea cotelor:** palierele se sar și trecerile de sus scriu doar bucățile de sub
+    nivelul lor (un relief plat de 204 800 de puncte, ~7 700 de linii). Un refuz pe numărul punctelor ar fi refuzat programe
+    bune; corectura e în ADR 0324.
+  - **O numărătoare a mișcărilor trece prin aceleași parcurgeri ca scrierea, nu printr-o copie a regulilor:** refactorul a
+    lăsat programele neschimbate (49 de amprente), iar otrăvurile din parcurgeri cad la aurul plăcii 18.
   - **Modelul reliefului e interpolat între centrele celulelor:** un perete „vertical” dintr-o imagine e o pantă de o celulă, deci
     ce lasă o bilă lângă el iese ceva mai mult decât pe hârtie, cu peretele drept; proba e2e cere doar marginea de jos.
 - **29.11: Relieful 2 pornit** (etapa 19, la cuvântul owner-ului transmis de sesiunea principală): ADR 0325 propus, cu schița

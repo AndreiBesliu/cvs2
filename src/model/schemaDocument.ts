@@ -243,6 +243,8 @@ const SchemaOperatieCampuri = v.looseObject({
   intrari: v.nullable(v.looseObject({ raza: pozitiv(PLAFON.latura) })),
   colturi: v.nullable(v.looseObject({ tip: v.picklist(['dog-bone', 't-bone']) })),
   despartire: v.optional(v.boolean()),
+  // ADR 0306 §5 (v33): decalarea marginii profilate, în mm, cu semn; potrivirea ei cu freza și cu silueta e a lucrării.
+  decalare: v.optional(v.pipe(finit, v.minValue(-PLAFON.diametruScula / 2), v.maxValue(PLAFON.diametruScula / 2))),
   // ADR 0069 §1: pasul lateral al buzunarului; potrivirea lui cu freza și cu felul operației e a lucrării, nu a ușii (ca la
   // latura unei căi deschise, ADR 0037 §2).
   pasLateral: v.optional(pozitiv(PLAFON.diametruScula / 2)),

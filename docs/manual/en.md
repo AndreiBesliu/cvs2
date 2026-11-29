@@ -2203,6 +2203,16 @@ the reason. On one side, the **From my bits** list offers only the profiles tall
 without a flat bottom (one that rises from the axis), tabs, dog-bones, lead-ins and the sheet split do not work on a profiled
 edge yet: the export stops, with the reason.
 
+**The edge offset.** On a profiled edge, under **Depth**, the **Offset (mm)** field moves the bit path from the edge (0 = the
+edge above). **With a minus, towards the part**: the bit's flat bottom enters the part and leaves a flat shoulder at the depth,
+as wide as the offset, with the roundover starting from it; for example −1 gives a 1 mm shoulder. **Without a minus, towards the
+waste**: the bit cuts only the top of its silhouette, so the roundover comes out smaller. The note under the depth gives the
+shoulder and how far the top edge sets back. Towards the part, the offset stays under the silhouette's flat bottom (beyond it
+the bit centre would reach the drawing), and towards the waste under how far the edge sets back at the depth you wrote (beyond
+it the bit would stay entirely in the waste; at the profile's full height, the bit radius minus the flat bottom): past them,
+the field turns red and the export stops, with the limit in the reason. The offset
+works only with a profile bit, on one side.
+
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
 (its own, if no other bit in the window has it; otherwise that of the same bit, if there is one; otherwise the lowest free one),
@@ -2775,6 +2785,30 @@ sheet left as you rotated it. `Esc`, the 3D button or a drawing tool go back to 
 - **The error journal**: at the bottom, the chip says how many errors the browser's local journal holds. If something breaks,
   the app shows “Something went wrong”, with “Copy the report” (you can send it) and “Reload”.
 
+## Projects
+%% capitol: proiecte
+%% acopera: vedere.proiecte
+
+The browser keeps **several projects**, each with its drawing and its versions. The **Projects** window (`Ctrl+O`; also
+from the account menu, “Projects…”, and from **Search commands**) shows them all; the one open in this tab is marked
+“open here”.
+
+- **Open** switches the tab to the chosen project: the page reloads on it, with an empty undo history. Nothing is lost:
+  every change is already saved. “Back to it”, on the project open here, only closes the window.
+- **In a new tab** opens the project in another browser tab; this tab stays on its own. Two tabs can work on two projects
+  at the same time; the same project, open in two tabs, is written from only one.
+- **Rename** changes the name (at most 80 characters). If another project already has it, the name gets “(2)”.
+- **New project**: type a name (or keep the proposed one, “Project N”) and press “Create and open”. The new project opens
+  empty, in this tab; the one from before stays in the list, with everything in it.
+- The list lives in **this browser**, like the projects: it goes nowhere. If it is lost, it rebuilds itself from the kept
+  versions, with the names “Project N”.
+- A tab keeps its project across reloads; a new tab opens the last one opened in the browser. The address
+  `…#proiect=<id>` opens a project directly.
+- **The project's name** is in the browser tab's title (“Shelf · CNC Vector Studio”), so you can tell them apart across
+  tabs. Each project also keeps its own active sheet.
+- **With a job running on the machine** from this tab, the tab's project does not change (the reload would stop the
+  job): “Open” and “Create and open” are disabled, with the reason written at the top; “In a new tab” works.
+
 ## The step-by-step test
 %% capitol: test
 
@@ -2964,6 +2998,7 @@ it, and the app’s interface stays the same.
 | `Delete` | Delete selection |
 | `Ctrl+K` | Search commands |
 | `Ctrl+,` | Settings |
+| `Ctrl+O` | Projects |
 | `Home` | Show the whole sheet |
 | `PageUp`, `PageDown` | Previous sheet, Next sheet (the active sheet, along the list of sheets) |
 | `T` | Show toolpath |
