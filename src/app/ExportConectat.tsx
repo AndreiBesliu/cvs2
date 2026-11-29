@@ -232,6 +232,8 @@ function randuriFoii(
         colturi: o.colturi ? { tip: o.colturi.tip } : null,
         ...(o.despartire ? { despartire: true } : {}),
         ...(o.tip === 'profil' && o.latura === 'pe-linie' && o.directie ? { directie: o.directie } : {}),
+        // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): rândul o arată și o scrie înapoi.
+        ...(o.tip === 'profil' && o.decalare !== undefined ? { decalare: o.decalare } : {}),
         ...(o.tip === 'buzunar' && o.pasLateral !== undefined ? { tip: 'buzunar' as const, pasLateral: o.pasLateral } : {}),
         ...(o.tip === 'buzunar' && o.coborare ? { coborare: o.coborare } : {}),
         ...(o.tip === 'buzunar' && o.strategie ? { strategie: { fel: 'paralel' as const, unghi: o.strategie.unghi } } : {}),

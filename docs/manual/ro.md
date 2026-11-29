@@ -2086,6 +2086,14 @@ oprește, cu înălțimea în motiv. Lista **Din frezele mele** oferă pe o part
 scrisă. Silueta fără fund plat (care urcă de la axă), urechile, degajările, intrările și despărțirea foii nu merg încă pe o
 margine profilată: exportul se oprește, cu motivul.
 
+**Decalarea marginii.** Pe o margine profilată, sub **Adâncimea**, câmpul **Decalarea (mm)** mută drumul frezei față de
+margine (0 = marginea de mai sus). **Cu minus, spre piesă**: fundul plat al frezei intră în piesă și lasă la adâncime un umăr
+plat, lat cât decalarea, iar rotunjirea începe de la el; de exemplu −1 dă un umăr de 1 mm. **Fără minus, spre deșeu**: freza
+taie doar partea de sus a siluetei, deci rotunjirea iese mai mică. Nota de sub adâncime spune umărul și cât se retrage muchia
+de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel centrul frezei ar ajunge pe desen), iar spre deșeu
+sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
+frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
+
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
 dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă e; altfel cel mai mic liber), diametrul, forma,

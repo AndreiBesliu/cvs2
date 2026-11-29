@@ -317,6 +317,9 @@ const MOSTRE: readonly (readonly [string, Def, Record<string, number>, { slab?: 
   ['zala de șenilă', { tip: 'senila' }, { gauraStift: 4, bara: 2, clema: 4 }],
   ['zala fără găuri', { tip: 'senila', gauriStift: 'nu' }, { bara: 2, clema: 4 }],
   ['pinionul de șenilă', { tip: 'senila', piesa: 'pinion' }, { gauraAx: 2 }],
+  // lanțul (ADR 0286): găurile tuturor zalelor, bolțul primei, clema ultimei (clemele lărgite țin bolțurile vecinelor)
+  ['lanțul de 3 zale', { tip: 'senila', piesa: 'lant', zale: 3 }, { gauraStift: 12, bara: 2, clema: 4 }],
+  ['lanțul fără găuri, cu jocul 0,6', { tip: 'senila', piesa: 'lant', zale: 2, joc: 0.6, gauriStift: 'nu' }, { bara: 2, clema: 4 }],
   ['elicea', { tip: 'elice' }, { gauraAx: 2 }],
   ['elicea cu con', { tip: 'elice', con: 'da' }, { gauraAx: 1 }],
   ['elicea pe bară', { tip: 'elice', gaura: 'b', palete: 2 }, { gauraBara: 2 }],
@@ -621,6 +624,7 @@ test('rezumatul: gaura care trece se numără o dată, ca axul și bara; știftu
   assert.deepEqual(rez({ tip: 'lateral', lung: 1, fete: 'doua' }), { stift: 3, locas: 1 });
   assert.deepEqual(rez({ tip: 'caramida', celule: rand(2), placi: 1, goale: true }), { stift: 2, locas: 2, gauraBara: 2 });
   assert.deepEqual(rez({ tip: 'senila' }), { gauraStift: 2, bara: 1, clema: 2 });
+  assert.deepEqual(rez({ tip: 'senila', piesa: 'lant', zale: 3 }), { gauraStift: 6, bara: 1, clema: 2 });
   assert.deepEqual(rez({ tip: 'rotita', gaura: 'nu' }), {});
   // ordinea e a felurilor, nu a piesei
   assert.deepEqual(Array.from(Lp.rezumatPrinderi(fa({ tip: 'caramida', celule: rand(2, 2), placi: 1, gauri: [[1, 1, 'x']] }).prinderi), (x) => x.fel), ['stift', 'locas', 'gauraAx']);
