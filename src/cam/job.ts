@@ -54,10 +54,11 @@ import { urechiLemnBucla, type FundLemn, type LaturaLemn } from './urechiLemn.ts
 
 /**
  * Raza drumului unei tăieturi: raza frezei; pe o parte, cu profilul desenat, fundul plat al siluetei r(0) (marginea profilată,
- * ADR 0304 §4): centrul stă la r(0) de desen, iar deasupra fundului freza dă muchiei forma siluetei.
+ * ADR 0304 §4): centrul stă la r(0) de desen, iar deasupra fundului freza dă muchiei forma siluetei. Cu decalarea (ADR 0306 §5,
+ * v33), centrul stă la r(0) + decalare: spre piesă, fundul plat lasă umărul; spre deșeu, rotunjirea iese mai mică.
  */
-const razaTraseu = (t: Pick<Taietura, 'scula' | 'latura'>): number =>
-  (t.scula.forma?.tip === 'profil' && t.latura !== 'pe-linie' ? fundProfil(t.scula.forma.puncte) : t.scula.diametru / 2);
+const razaTraseu = (t: Pick<Taietura, 'scula' | 'latura' | 'decalare'>): number =>
+  (t.scula.forma?.tip === 'profil' && t.latura !== 'pe-linie' ? fundProfil(t.scula.forma.puncte) + (t.decalare ?? 0) : t.scula.diametru / 2);
 
 /** Scula din operație, în IR: numărul, numele și diametrul (câmpurile necunoscute ale documentului rămân acolo). */
 // Forma frezei (ADR 0090) trece în IR: simularea și postul o citesc de acolo.
@@ -104,6 +105,23 @@ function refuzFinisareSiBila(doc: Document): string | null {
         if (o.urechi || o.colturi || o.intrari || o.despartire === true) {
           return `${unde}: pe o parte, freza profilată (T${o.scula.numar}) se taie deocamdată fără urechi, degajări, intrări și despărțirea foii`;
         }
+        // Decalarea (ADR 0306 §5, precizarea din 29.11): spre piesă sub r(0) (centrul frezei rămâne de partea deșeului), spre
+        // deșeu sub R − r(0) (altfel freza n-ar mai atinge piesa).
+        const r0 = fundProfil(pf.puncte), dec = o.decalare ?? 0;
+        if (dec <= -r0) {
+          return `${unde}: pe o parte, freza profilată (T${o.scula.numar}): decalarea spre piesă rămâne sub fundul plat al siluetei, ${r0} mm `
+            + `(e ${-dec} mm): altfel centrul frezei ar ajunge pe desen sau dincolo de el`;
+        }
+        const peste = o.scula.diametru / 2 - r0;
+        if (dec >= peste) {
+          return `${unde}: pe o parte, freza profilată (T${o.scula.numar}): spre deșeu, decalarea rămâne sub ${peste} mm (e ${dec} mm): `
+            + 'altfel freza nu mai atinge piesa';
+        }
+      }
+      // Decalarea e doar a marginii profilate (ADR 0306 §5): pe linie, cu altă freză sau pe alt fel de operație, refuzată (pe
+      // bilă și toroidală ar fi un adaos, al liniei exportului).
+      if (o.decalare !== undefined && !(pf?.tip === 'profil' && o.tip === 'profil' && o.latura !== 'pe-linie')) {
+        return `${unde}: decalarea e doar a marginii profilate (o freză profilată, pe o parte), nu a acestei operații (T${o.scula.numar})`;
       }
       // Profilul desenat (ADR 0304 §3): ca freză a operației, pe linie (canelura, 16.A↑f-2) și pe o parte (16.A↑f-4); pe orice
       // freză în plus și pe celelalte operații, refuzat.

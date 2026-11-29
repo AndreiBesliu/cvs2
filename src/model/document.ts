@@ -219,6 +219,12 @@ export type Colturi = { tip: 'dog-bone' | 't-bone'; [cheie: string]: unknown };
 export type Operatie = {
   id: string; tip: TipOperatie; noduri: string[]; scula: Scula; latura: Latura; sens: Sens; adancime: number; pas: number;
   urechi: UrechiOperatie | null; rampa: Rampa | null; intrari: Intrari | null; colturi: Colturi | null; despartire?: boolean;
+  /**
+   * Pe un profil pe o parte cu freza profilată (ADR 0306 §5, documentul v33), cât se mută drumul față de cel al marginii
+   * profilate, în mm: pozitiv spre deșeu, negativ spre piesă (umărul). Lipsă = 0. Limitele (cel mult r(0) spre piesă, sub
+   * R − r(0) spre deșeu) și felul frezei sunt ale lucrării, nu ale ușii.
+   */
+  decalare?: number;
   /** Pe un buzunar (ADR 0069), distanța dintre inele, în mm; un profil n-o are (ușa o cere doar pe buzunar). */
   pasLateral?: number;
   /** Pe un buzunar (ADR 0076, documentul v12), cum coboară freza în material; lipsă = plonjarea dreaptă (ca în v11). */
