@@ -57,9 +57,11 @@ test('fereastra se deschide din meniul contului, din paletă și cu Ctrl+O; proi
   await expect(cartonase(page)).toHaveCount(1);
   await expect(carton(page, 'Proiect 1')).toHaveAttribute('data-proiect', 'proiect');
   await expect(carton(page, 'Proiect 1').locator('[data-deschis]')).toHaveText('deschis aici');
-  // „Înapoi la el” doar închide fereastra: nimic nu se reîncarcă.
+  // „Înapoi la el” doar închide fereastra: nimic nu se reîncarcă (un semn pus pe pagină rămâne).
+  await page.evaluate(() => { (window as unknown as { semn?: number }).semn = 1; });
   await carton(page, 'Proiect 1').locator('[data-buton="deschide"]').click();
   await expect(fereastra(page)).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { semn?: number }).semn)).toBe(1);
   // Din paletă.
   await page.locator('[data-actiune="import.svg"]').focus();
   await page.keyboard.press('Control+k');
@@ -73,6 +75,11 @@ test('fereastra se deschide din meniul contului, din paletă și cu Ctrl+O; proi
   await page.keyboard.press('Escape');
   await expect(fereastra(page)).toHaveCount(0);
   await expect(page.locator('[data-actiune="import.svg"]')).toBeFocused();
+  // Și din fereastra Mașina (acțiunea merge de oriunde, ADR 0132 §3).
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.keyboard.press('Control+o');
+  await expect(fereastra(page)).toBeVisible();
+  await expect(carton(page, 'Proiect 1')).toHaveCount(1);
 });
 
 test('Proiect nou: se deschide gol în fila aceasta; cel dinainte rămâne în listă cu desenul lui și se redeschide', async ({ page }) => {
@@ -106,6 +113,13 @@ test('Proiect nou: se deschide gol în fila aceasta; cel dinainte rămâne în l
   // Și după o reîncărcare obișnuită, fila rămâne pe el.
   await page.reload();
   await expect(randuri(page).first()).toContainText('cerc');
+  // O salvare îl urcă în capul listei: lista ține minte când a fost schimbat fiecare.
+  await adauga(page, 'cerc');
+  await expect.poll(async () => (await chei(page)).filter(([id]) => id === 'proiect').length).toBe(2);
+  await deschideFereastra(page);
+  await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Proiect 1', 'Raft de colț']);
+  await expect(carton(page, 'Proiect 1').locator('.proiect-cand')).toHaveText(/^Schimbat: /);
+  await expect(carton(page, 'Raft de colț').locator('.proiect-cand')).toHaveText(/^Schimbat: /);
 });
 
 test('un proiect nou fără nume primește numele propus; unul cu numele altuia primește „(2)”', async ({ page }) => {
@@ -161,6 +175,14 @@ test('„În filă nouă” deschide proiectul în altă filă; fila aceasta ră
   // Fila aceasta n-a plecat nicăieri: fereastra e încă deschisă, pe proiectul ei.
   await expect(fereastra(page)).toBeVisible();
   await expect(carton(page, 'Proiect 1').locator('[data-deschis]')).toHaveText('deschis aici');
+  // Din fila nouă (cu proiectul ei în adresă), „Deschide” pe celălalt o trece pe el: adresa îl urmează, iar proiectul pe
+  // care îl scrie prima filă se deschide aici doar de citit.
+  await deschideFereastra(noua);
+  await expect(carton(noua, 'Proiect 2').locator('[data-deschis]')).toHaveText('deschis aici');
+  await carton(noua, 'Proiect 1').locator('[data-buton="deschide"]').click();
+  await expect(noua).toHaveURL(/#proiect=proiect$/);
+  await expect(noua.getByTestId('proiect')).toHaveText('Proiectul e deschis în altă filă: aici doar te uiți, iar nimic nu se salvează.');
+  await expect(randuri(noua)).toHaveCount(1);
 });
 
 test('Redenumește: numele nou rămâne după reîncărcare; unul gol sau prea lung e refuzat, cu motivul', async ({ page }) => {
@@ -190,6 +212,11 @@ test('Redenumește: numele nou rămâne după reîncărcare; unul gol sau prea l
   await expect(camp).toHaveCount(0);
   await expect(carton(page, 'Ușa de la intrare')).toHaveAttribute('data-proiect', 'proiect');
   await expect(carton(page, 'Ușa de la intrare').locator('[data-buton="redenumeste"]')).toBeFocused();
+  // Același nume, salvat din nou, rămâne cum e: un proiect nu-și ocupă singur numele.
+  await carton(page, 'Ușa de la intrare').locator('[data-buton="redenumeste"]').click();
+  await camp.press('Enter');
+  await expect(camp).toHaveCount(0);
+  await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Ușa de la intrare']);
   await page.reload();
   await pornita(page);
   await deschideFereastra(page);

@@ -89,6 +89,9 @@ test('lista se reface din cheile versiunilor: un proiect fără înregistrare pr
   // O listă pierdută (datele site-ului șterse pe jumătate), cu trei proiecte în bază: toate apar, în ordinea id-urilor.
   assert.deepEqual(refaLista([], ['p0123456789ab', 'pfedcba987654', 'proiect'], 'Proiect').map((x) => [x.id, x.nume]),
     [['p0123456789ab', 'Proiect 1'], ['pfedcba987654', 'Proiect 2'], ['proiect', 'Proiect 3']]);
+  // Numele nu depind de ordinea în care vin cheile: aceeași listă, oricum ar fi citite.
+  assert.deepEqual(refaLista([], ['proiect', 'pfedcba987654', 'p0123456789ab'], 'Proiect').map((x) => [x.id, x.nume]),
+    [['p0123456789ab', 'Proiect 1'], ['pfedcba987654', 'Proiect 2'], ['proiect', 'Proiect 3']]);
   // Înregistrările de acum rămân neatinse, iar numele nou ocolește numele folosite.
   const lista = [p('proiect', 'Proiect 1', 9, 1), p('pfedcba987654', 'Raft', 7, 2)];
   assert.deepEqual(refaLista(lista, ['p0123456789ab', 'proiect', 'pfedcba987654'], 'Proiect'),
