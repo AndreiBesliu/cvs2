@@ -37,7 +37,7 @@ import {
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand,
 } from './exportRand.ts';
 
 type Props = {
@@ -732,9 +732,9 @@ export function DialogExport(
   const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
   /** Motivul decalării pe un rând (ADR 0306 §5, felia 16.B↑a): cu marginile ei, din silueta frezei. */
   const mesajDecalare = (p: Rand): string => {
-    const m = motivDecalareRand(p), r0 = fundProfilRand(p.profil ?? []), R = citesteNumar(p.diametruScula) ?? 0;
-    if (m === 'piesa') return t('motiv.decalare-piesa', { r0: fmtFreza.format(r0) });
-    if (m === 'deseu') return t('motiv.decalare-deseu', { max: fmtFreza.format(R / 2 - r0) });
+    const m = motivDecalareRand(p);
+    if (m === 'piesa') return t('motiv.decalare-piesa', { r0: fmtFreza.format(fundProfilRand(p.profil ?? [])) });
+    if (m === 'deseu') return t('motiv.decalare-deseu', { max: fmtFreza.format(limitaDeseuRand(p)) });
     return t('motiv.decalare-numar');
   };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */

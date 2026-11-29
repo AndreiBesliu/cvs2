@@ -6,7 +6,8 @@
  *
  * - spre piesă (negativ): fundul plat al siluetei lasă pe piesă un umăr plat, lat cât decalarea, la adâncimea d;
  * - spre deșeu (pozitiv): arcul taie desenul la înălțimea h(r(0) + decalare) peste fund, iar muchia de sus se retrage mai puțin;
- * - limitele: spre piesă mai puțin de r(0) (centrul rămâne de partea deșeului), spre deșeu mai puțin de R − r(0) (freza ar rata piesa);
+ * - limitele: spre piesă mai puțin de r(0) (centrul rămâne de partea deșeului), spre deșeu mai puțin de r(d) − r(0), retragerea
+ *   muchiei la adâncimea d (altfel freza rămâne toată în deșeu; la înălțimea plină a profilului, R − r(0));
  * - doar pe o parte și doar cu freza profilată; în rest, refuzul cu motiv; fără câmp, programul de azi.
  */
 import { test } from 'node:test';
@@ -139,7 +140,9 @@ test('refuzurile: spre piesă peste fundul plat, spre deșeu cât să rateze pie
   const cazuri: ReadonlyArray<readonly [string, Liber, RegExp]> = [
     ['spre piesă cât r(0)', op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: -1.5 }), /decalarea spre piesă rămâne sub fundul plat al siluetei, 1\.5 mm/],
     ['spre piesă peste r(0)', op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: -1.6 }), /decalarea spre piesă rămâne sub fundul plat al siluetei, 1\.5 mm \(e 1\.6 mm\)/],
-    ['spre deșeu cât R − r(0)', op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: 2.5 }), /spre deșeu, decalarea rămâne sub 2\.5 mm/],
+    // La 2 mm, freza ajunge la r(2) = 3,6 + 0,4 · 0,2 / 1,2 = 3,6667 de axă: spre deșeu, decalarea rămâne sub 3,6667 − 1,5 = 2,1667.
+    ['spre deșeu, la 2 mm, peste r(2) − r(0)', op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: 2.17 }), /spre deșeu, la adâncimea 2 mm, decalarea rămâne sub 2\.167 mm \(e 2\.17 mm\)/],
+    ['spre deșeu, la înălțimea plină, cât R − r(0)', op({ scula: scula(1, 8, P(RUND)), adancime: 3, decalare: 2.5 }), /spre deșeu, la adâncimea 3 mm, decalarea rămâne sub 2\.5 mm/],
     ['pe linie', op({ scula: scula(1, 8, P(RUND)), latura: 'pe-linie', adancime: 2, decalare: 0.5 }), /decalarea e doar a marginii profilate/],
     ['cu freza plată', op({ scula: scula(1, 6), adancime: 2, decalare: 0.5 }), /decalarea e doar a marginii profilate/],
     ['cu bila', op({ scula: scula(1, 6, { tip: 'bila' }), adancime: 4, decalare: 0.5 }), /decalarea e doar a marginii profilate/],
@@ -147,7 +150,8 @@ test('refuzurile: spre piesă peste fundul plat, spre deșeu cât să rateze pie
   ];
   for (const [nume, o, re] of cazuri) assert.match(motiv(doc([o])), re, nume);
   assert.match(motiv(doc([op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: -1.6 })])), /freza profilată \(T1\)/);
-  // Chiar sub limite, primite: spre piesă chiar sub fundul plat, spre deșeu chiar sub R − r(0).
+  // Chiar sub limite, primite: spre piesă chiar sub fundul plat, spre deșeu chiar sub r(d) − r(0).
   assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: -1.49 })])), '');
-  assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: 2.49 })])), '');
+  assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)), adancime: 2, decalare: 2.16 })])), '');
+  assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)), adancime: 3, decalare: 2.49 })])), '');
 });

@@ -3,8 +3,9 @@
  *
  * - **unde se aplică** (`decalareAplicabila`): doar un profil pe o parte cu freza profilată; pe linie, cu altă freză sau pe alte
  *   operații câmpul nu se arată și nu se scrie;
- * - **refuzul pe rând** (`motivDecalareRand`), cu semnul citit (spre piesă e negativ), e același cu al lucrării: pe o grilă de valori, rândul refuză exact când
- *   `programDinDocument` refuză (spre piesă cât fundul plat r(0) sau mai mult, spre deșeu cât R − r(0) sau mai mult);
+ * - **refuzul pe rând** (`motivDecalareRand`), cu semnul citit (spre piesă e negativ), e același cu al lucrării: pe o grilă de
+ *   valori și adâncimi, rândul refuză exact când `programDinDocument` refuză (spre piesă cât fundul plat r(0) sau mai mult, spre
+ *   deșeu cât retragerea muchiei r(d) − r(0) sau mai mult: freza ar rămâne toată în deșeu);
  * - **ce scrie Exportă** (`decalareDinRand`, `operatieDinDialog`): 0 sau gol = câmpul pleacă; pe profil, valoarea; un Exportă
  *   fără schimbare dă aceeași operație, cu decalarea la locul ei; buzunarul, găurirea și V-carve-ul nu primesc decalarea;
  * - **pe hârtie** (`hartieRand`): muchia de sus se retrage cu decalarea mai puțin, iar spre piesă umărul e lat cât decalarea;
@@ -12,7 +13,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decalareAplicabila, decalareDinRand, motivDecalareRand, type FormaRand, type Rand } from '../../src/ui/exportRand.ts';
+import { decalareAplicabila, decalareDinRand, motivDecalareRand, retragereProfilRand, type FormaRand, type Rand } from '../../src/ui/exportRand.ts';
 import { GRUP_CAMP, GRUP_VERDICT } from '../../src/ui/exportGrupuri.ts';
 import { hartieRand } from '../../src/app/hartieExport.ts';
 import { operatieDinDialog } from '../../src/app/valoriOperatii.ts';
@@ -46,15 +47,15 @@ function rand(p: Partial<Rand> = {}): Rand {
 }
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-const opMargine = (decalare?: number): Record<string, unknown> => ({
+const opMargine = (decalare?: number, adancime = 2): Record<string, unknown> => ({
   id: 'o', tip: 'profil', noduri: ['e'], scula: { numar: 2, nume: 'Rotunjire R3', diametru: 12, forma: F3 }, latura: 'exterior', sens: 'urcare',
-  adancime: 2, pas: 1, ...(decalare !== undefined ? { decalare } : {}), urechi: null, rampa: null, intrari: null, colturi: null,
+  adancime, pas: 1, ...(decalare !== undefined ? { decalare } : {}), urechi: null, rampa: null, intrari: null, colturi: null,
 });
-function motivLucrare(decalare: number): string {
+function motivLucrare(decalare: number, adancime = 2): string {
   const d = incarca({
     schema: VERSIUNE_SCHEMA, rev: 0,
     piese: [{
-      id: 'p', operatii: [opMargine(decalare)],
+      id: 'p', operatii: [opMargine(decalare, adancime)],
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'e', forma: { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 0 }, matrice: { ...I, e: 20, f: 20 } }] },
     }],
     foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 80, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
@@ -73,15 +74,26 @@ test('unde se aplică: doar profilul pe o parte, cu freza profilată', () => {
   for (const tip of ['buzunar', 'gaurire', 'vcarve'] as const) assert.equal(decalareAplicabila(rand({ tip, latura: 'interior' })), false, tip);
 });
 
-test('refuzul pe rând e al lucrării: pe o grilă de valori, rândul refuză exact când programul refuză', () => {
-  const R = 6;
-  const valori = [-R0 - 0.5, -R0, -R0 + 0.01, -1.4, -0.5, 0, 0.5, 2, R - R0 - 0.01, R - R0, R - R0 + 0.3];
-  for (const d of valori) {
-    const rândul = motivDecalareRand(rand({ decalare: String(d) }));
-    const lucrarea = motivLucrare(d);
-    assert.equal(rândul === null, lucrarea === '', `decalare ${d}: rândul ${rândul}, lucrarea „${lucrarea}”`);
-    if (rândul !== null) assert.equal(rândul, d < 0 ? 'piesa' : 'deseu', `decalare ${d}`);
+test('retragerea muchiei pe rând e cea a modelului (limita spre deșeu)', () => {
+  for (const d of [0, 0.01, 0.5, 1, 1.5, 2, 2.5, 2.99, 3, 3.5]) assert.equal(retragereProfilRand(PR3, d), retragereMuchie(PR3, d), `d ${d}`);
+  const desenata = [[0, 0], [1, 0], [1.5, 1], [2, 1], [3, 4]] as const;
+  for (const d of [0, 0.5, 1, 2, 4]) assert.equal(retragereProfilRand(desenata, d), retragereMuchie(desenata, d), `desenată, d ${d}`);
+});
+
+test('refuzul pe rând e al lucrării: pe o grilă de valori și adâncimi, rândul refuză exact când programul refuză', () => {
+  for (const adancime of [1, 2, 3]) {
+    const L = retragereMuchie(PR3, adancime);
+    const valori = [-R0 - 0.5, -R0, -R0 + 0.01, -1.4, -0.5, 0, 0.1, L - 0.01, L, L + 0.01, L + 0.3];
+    for (const d of valori) {
+      const rândul = motivDecalareRand(rand({ decalare: String(d), adancime: String(adancime) }));
+      const lucrarea = motivLucrare(d, adancime);
+      assert.equal(rândul === null, lucrarea === '', `la ${adancime} mm, decalare ${d}: rândul ${rândul}, lucrarea „${lucrarea}”`);
+      if (rândul !== null) assert.equal(rândul, d < 0 ? 'piesa' : 'deseu', `la ${adancime} mm, decalare ${d}`);
+    }
   }
+  // O adâncime de necitit (cu greșeala ei pe câmp): spre deșeu, limita înălțimii pline, R − r(0).
+  assert.equal(motivDecalareRand(rand({ decalare: '2.9', adancime: 'x' })), null);
+  assert.equal(motivDecalareRand(rand({ decalare: '3', adancime: 'x' })), 'deseu');
   // Gol = 0 (merge); un text care nu e număr se spune; în afara marginii profilate nu se judecă (nu se scrie).
   assert.equal(motivDecalareRand(rand({ decalare: '' })), null);
   assert.equal(motivDecalareRand(rand({ decalare: '  ' })), null);

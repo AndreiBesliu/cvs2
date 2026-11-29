@@ -313,6 +313,29 @@ export function formaDinRand(p: Pick<Rand, 'formaScula' | 'unghiV' | 'varfV' | '
   return u !== null ? { tip: 'v', unghi: u, ...(vf !== null && vf > 0 ? { varf: vf } : {}) } : undefined;
 }
 
+/**
+ * Cât se retrage muchia de sus a marginii profilate la adâncimea d (ADR 0304 §4): r(d) − r(0), unde r(d) e prima distanță de axă la
+ * care silueta ajunge la d. Copia lui `retragereMuchie` din model (`src/ui` nu-l importă; o probă le compară).
+ */
+export function retragereProfilRand(puncte: readonly (readonly [number, number])[], d: number): number {
+  const r0 = fundProfilRand(puncte);
+  for (let k = 0; k + 1 < puncte.length; k++) {
+    const [ra, ha] = puncte[k]!, [rb, hb] = puncte[k + 1]!;
+    if (hb >= d) return (ha >= d ? ra : ra + ((rb - ra) * (d - ha)) / (hb - ha)) - r0;
+  }
+  return (puncte[puncte.length - 1]?.[0] ?? 0) - r0;
+}
+
+/**
+ * Limita decalării spre deșeu pe rând (ADR 0306 §5): retragerea muchiei la adâncimea rândului, r(d) − r(0); peste ea, freza rămâne
+ * toată în deșeu. Cu o adâncime de necitit (care își are greșeala pe câmp), a înălțimii pline: R − r(0).
+ */
+export function limitaDeseuRand(p: Pick<Rand, 'profil' | 'diametruScula' | 'adancime'>): number {
+  const puncte = p.profil ?? [], d = citesteNumar(p.adancime), R = citesteNumar(p.diametruScula);
+  if (d !== null) return retragereProfilRand(puncte, d);
+  return (R ?? 0) / 2 - fundProfilRand(puncte);
+}
+
 /** Rândul e o margine profilată (ADR 0304 §4): un profil pe o parte, cu freza profilată; doar aici are sens decalarea (16.B↑a). */
 export function decalareAplicabila(p: Pick<Rand, 'tip' | 'latura' | 'formaScula'>): boolean {
   return p.tip === 'profil' && p.latura !== 'pe-linie' && p.formaScula === 'profil';
@@ -320,18 +343,18 @@ export function decalareAplicabila(p: Pick<Rand, 'tip' | 'latura' | 'formaScula'
 
 /**
  * De ce nu merge decalarea pe rând (ADR 0306 §5, felia 16.B↑a), ca refuzurile lucrării: `numar` (nu se citește), `piesa`
- * (spre piesă cât fundul plat al siluetei sau mai mult: centrul ar ajunge pe desen), `deseu` (spre deșeu cât R − r(0) sau mai
- * mult: freza n-ar mai atinge piesa); null dacă merge sau dacă rândul nu e o margine profilată (atunci nu se scrie).
+ * (spre piesă cât fundul plat al siluetei sau mai mult: centrul ar ajunge pe desen), `deseu` (spre deșeu cât retragerea muchiei
+ * la adâncimea rândului sau mai mult, `limitaDeseuRand`: freza n-ar mai atinge piesa); null dacă merge sau dacă rândul nu e o
+ * margine profilată (atunci nu se scrie).
  */
-export function motivDecalareRand(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'diametruScula' | 'decalare'>): 'numar' | 'piesa' | 'deseu' | null {
+export function motivDecalareRand(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'diametruScula' | 'adancime' | 'decalare'>): 'numar' | 'piesa' | 'deseu' | null {
   if (!decalareAplicabila(p)) return null;
   const text = (p.decalare ?? '').trim();
   if (text === '') return null;
   const d = citesteNumar(text, true);
   if (d === null) return 'numar';
-  const r0 = fundProfilRand(p.profil ?? []), R = citesteNumar(p.diametruScula);
-  if (d <= -r0) return 'piesa';
-  if (R !== null && d >= R / 2 - r0) return 'deseu';
+  if (d <= -fundProfilRand(p.profil ?? [])) return 'piesa';
+  if (d >= limitaDeseuRand(p)) return 'deseu';
   return null;
 }
 

@@ -4,7 +4,7 @@ import { conturDeTaiat } from './contur.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie } from '../model/formaFrezei.ts';
-import { fundProfil, inaltimeProfil } from '../model/profilMargine.ts';
+import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
@@ -106,16 +106,17 @@ function refuzFinisareSiBila(doc: Document): string | null {
           return `${unde}: pe o parte, freza profilată (T${o.scula.numar}) se taie deocamdată fără urechi, degajări, intrări și despărțirea foii`;
         }
         // Decalarea (ADR 0306 §5, precizarea din 29.11): spre piesă sub r(0) (centrul frezei rămâne de partea deșeului), spre
-        // deșeu sub R − r(0) (altfel freza n-ar mai atinge piesa).
+        // deșeu sub retragerea muchiei la adâncimea operației, r(d) − r(0) (altfel freza rămâne toată în deșeu; la înălțimea plină
+        // a profilului, R − r(0)).
         const r0 = fundProfil(pf.puncte), dec = o.decalare ?? 0;
         if (dec <= -r0) {
           return `${unde}: pe o parte, freza profilată (T${o.scula.numar}): decalarea spre piesă rămâne sub fundul plat al siluetei, ${r0} mm `
             + `(e ${-dec} mm): altfel centrul frezei ar ajunge pe desen sau dincolo de el`;
         }
-        const peste = o.scula.diametru / 2 - r0;
+        const peste = retragereMuchie(pf.puncte, o.adancime);
         if (dec >= peste) {
-          return `${unde}: pe o parte, freza profilată (T${o.scula.numar}): spre deșeu, decalarea rămâne sub ${peste} mm (e ${dec} mm): `
-            + 'altfel freza nu mai atinge piesa';
+          return `${unde}: pe o parte, freza profilată (T${o.scula.numar}): spre deșeu, la adâncimea ${o.adancime} mm, decalarea rămâne `
+            + `sub ${Math.round(peste * 1000) / 1000} mm (e ${dec} mm): altfel freza nu mai atinge piesa`;
         }
       }
       // Decalarea e doar a marginii profilate (ADR 0306 §5): pe linie, cu altă freză sau pe alt fel de operație, refuzată (pe

@@ -533,7 +533,7 @@ export const roExport = {
   'motiv.profil-optiuni': 'Pe o parte, freza profilată se taie deocamdată fără urechi, degajări, intrări și despărțirea foii.',
   'motiv.rotunda-adancime': 'Pe o parte, freza bilă sau toroidală cere o adâncime de cel puțin raza colțului ({raza} mm): mai puțin adânc, peretele n-ar ajunge la desen. Mărește adâncimea, alege „pe linie” sau altă freză.',
   'motiv.decalare-piesa': 'Spre piesă, decalarea rămâne sub fundul plat al siluetei ({r0} mm): altfel centrul frezei ar ajunge pe desen. Micșorează decalarea.',
-  'motiv.decalare-deseu': 'Spre deșeu, decalarea rămâne sub {max} mm: altfel freza nu mai atinge piesa. Micșorează decalarea.',
+  'motiv.decalare-deseu': 'Spre deșeu, la această adâncime, decalarea rămâne sub {max} mm (cât se retrage muchia): altfel freza nu mai atinge piesa. Micșorează decalarea sau taie mai adânc.',
   'motiv.decalare-numar': 'Decalarea nu e un număr: scrie milimetrii, cu minus spre piesă (de pildă −1 pentru un umăr de 1 mm).',
   'motiv.pas-lateral-invalid': 'Buzunarul: pasul lateral trebuie să fie un număr peste 0 și cel mult jumătate din diametrul frezei ({max} mm).',
   'motiv.retragere-invalida': 'Găurirea: freza iese din gaură la un număr întreg de pași, între 1 și {max}.',

@@ -513,7 +513,7 @@ export const enExport = {
   'motiv.profil-optiuni': 'On one side, the profile cutter is cut for now without tabs, dog-bones, lead-ins or the sheet split.',
   'motiv.rotunda-adancime': 'On one side, a ball or bull nose cutter needs a depth of at least its corner radius ({raza} mm): any shallower and the wall would not reach the drawing. Cut deeper, pick "on the line" or another cutter.',
   'motiv.decalare-piesa': 'Towards the part, the offset stays under the flat bottom of the silhouette ({r0} mm): beyond it the bit centre would reach the drawing. Make the offset smaller.',
-  'motiv.decalare-deseu': 'Towards the waste, the offset stays under {max} mm: beyond it the bit no longer touches the part. Make the offset smaller.',
+  'motiv.decalare-deseu': 'Towards the waste, at this depth, the offset stays under {max} mm (how far the edge sets back): beyond it the bit no longer touches the part. Make the offset smaller or cut deeper.',
   'motiv.decalare-numar': 'The offset is not a number: type the millimetres, with a minus towards the part (for example −1 for a 1 mm shoulder).',
   'motiv.pas-lateral-invalid': 'Pocket: the side step must be a number above 0 and at most half the cutter diameter ({max} mm).',
   'motiv.retragere-invalida': 'Drilling: the cutter leaves the hole every whole number of steps, between 1 and {max}.',

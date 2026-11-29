@@ -90,8 +90,10 @@ când decalarea scoate material dincolo de desen mai mult decât silueta permite
 **Precizare (29.11, la pornirea feliei 16.B↑a):** în textul propus, semnele erau inversate (umărul pus la decalarea pozitivă).
 Geometria, socotită pe hârtie pe rotunjirea R3 Ø12 (centrul la r(0) + decalare de desen): umărul apare doar spre piesă; spre
 deșeu arcul taie desenul la înălțimea h(r(0) + decalare) peste fund. „Roundover cu offset față de interior” din prag e deci
-decalarea negativă. Limitele: spre piesă, cel mult r(0) (centrul frezei nu trece de desen); spre deșeu, mai puțin de R − r(0)
-(altfel freza nu mai atinge piesa). Pe bilă și pe toroidală, decalarea ar fi doar un adaos (piesa mai mare sau mai mică pe tot
+decalarea negativă. Limitele: spre piesă, mai puțin de r(0) (centrul frezei nu trece de desen); spre deșeu, mai puțin de
+retragerea muchiei la adâncimea operației, r(d) − r(0) (altfel freza rămâne toată în deșeu: la R3 Ø12, la 2 mm, decalarea +1
+ar tăia doar aerul de lângă piesă; la înălțimea plină a profilului, limita e R − r(0)). Ambele limite sunt stricte: la −r(0)
+centrul frezei ar ajunge pe desen (diametrul drumului ar fi zero), iar la r(d) − r(0) freza doar ar atinge muchia. Pe bilă și pe toroidală, decalarea ar fi doar un adaos (piesa mai mare sau mai mică pe tot
 peretele), adică adaosul lateral din ADR 0291 (9a), al liniei exportului: în felia aceasta decalarea e doar a frezei profilate,
 iar pe celelalte forme se refuză, cu motiv.
 
