@@ -2294,6 +2294,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     „cancelled” pe o singură felie, la limită, e împărțirea, nu un test agățat: se citește jurnalul feliei (ultimul
     fișier tipărit e cel dinaintea celui lent). Înaintea unirii se citesc și rapidul, și completul ramurii de unire.
   - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`.
+    `npm run e2e` rulează întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu
+    praguri de timp, `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori.
+    **O probă din browser care ține în CI peste 15 s își spune limita (`test.setTimeout`), cu motivul lângă ea** (3.Ba).
+    Limita job-ului complet e 120 de minute (din 29.11).
   - Funcțiile, regulile și pagina `/admin` pe emulatoare: `npm run test:emulator` (Java ≥ 21: pe mașina asta, JBR-ul din
     Android Studio, ales de script; în CI, în nivelul complet).
   - Sugestiile personalului acceptate de owner: `node scripts/sugestii.ts` (cele de făcut și cele în lucru, cu nota lui;
@@ -2357,6 +2361,33 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, noaptea (incident pe `main`; a nouăzeci și șaptea unire din cloud): **completul de pe `main` a ieșit roșu
+  la două probe sensibile la timp; reparațiile (3.Ba, 3.Bb, limita completului), unite în `main`** (sesiunea
+  principală, ramura `wip/3.Ba-limita-probe`, `1ed52f23`, unită în `e2794530`; doar probe și CI). **Ce a căzut:**
+  completul lui `8e2978ba` (46305760705): `degrosare.spec.ts` (36,7 s la limita de 30 s a testului) și
+  `export.viteza.spec.ts:115` (o tastă: 35,3 ms la pragul de 30), din 1 128; unitarele, 11 351 / 0. **Același cod
+  trecuse verde cu o oră înainte** (completul stivei, 46299291653), deci nu e o regresie: publicarea n-a plecat, pe test
+  rămâne `fce097da`. Înainte, pe ramurile de unire: completul lui 3.Cp (46300584747) căzuse la aceeași
+  `degrosare.spec.ts` (41,2 s), iar completul lui 15.C↑b (46300210162) fusese oprit de limita de 90 de minute a
+  job-ului, fără nicio probă căzută (runner lent: pasul rapid 45,5 min în loc de 30, e2e 39,5 în loc de 29). **Cauza, la
+  rădăcină:** probe sensibile la timp care rulează în paralel cu probe grele (bazinele de workere ale CAM-ului,
+  simulării, reliefului, modelelor) pe cele 4 nuclee ale runner-ului. Măsurat: `degrosare.spec.ts` ține ~5 s singură,
+  16–20 s cu șase lucrători, 4,8–41 s în șase complete, fără niciun pas agățat (urma locală); o tastă în fereastra
+  exportului ține 8 ms singură și până la 20 ms cu 16 lucrători. Urma probelor căzute din CI nu s-a putut descărca
+  (gazda artefactelor e oprită de rețeaua mediului). **Reparațiile:** **3.Ba**, limita proprie, cu motivul lângă ea, la
+  `degrosare.spec.ts` și `finisare.spec.ts` (90 s; așteptările lor pentru vederea 3D și simulare aveau deja 30 și
+  60 s), la `vedere3d.spec.ts:100` și la proba în engleză a galeriilor atelierului (60 s; măsurate la 14–24 s în CI);
+  reprodus local: pe limita veche cad la 30 s, pe cea nouă trec. **3.Bb**, probele cu praguri de timp
+  (`*.viteza.spec.ts`) au proiectul lor Playwright, `edge-timp`, iar `npm run e2e` le rulează după celelalte, pe un
+  singur lucrător; pragurile lor rămân ale liniei exportului. **Limita job-ului complet e 120 de minute** (obișnuit,
+  65–72); dacă job-ul obișnuit trece de 90, se împarte în joburi paralele (unitare, browser, emulatoare), nu i se mai
+  ridică limita. Aplicația, documentul și serverul, neatinse. **Regulile, de acum:** o probă din browser care trece
+  prin vederea 3D și prin simulare, sau care ține în CI peste 15 s, își spune limita (`test.setTimeout`), cu motivul;
+  una care trece de 60 s se împarte. O probă cu prag de timp se numește `<ce>.viteza.spec.ts` și se rulează singură
+  (`npx playwright test --project=edge-timp --workers=1`). **Stiva de la porți** (Proiectele 15.C↑b și c, 3.Cp, lotul
+  frezelor) se reface peste acest `main`; completul ei (`unire-2911z`, 46309022772) are deja 3.Ba și limita de 120.
+  **La owner:** împărțirea completului în joburi paralele (ar scurta o poartă de la ~70 la ~35 de minute și ar scoate
+  probele grele dintre cele sensibile la timp): o propunere, la cuvântul lui.
 - 29.11.2026, noaptea (unirile 92–96 din cloud): **cotele: previzualizarea vie la scalare (10.4↑j), unghiurile în Măsoară
   (10.4↑k) și pragul de zoom hotărât din `/admin` (10.4↑l); bara de sus pe două rânduri (3.Az); „3D din modele”:
   cititorul STL, câmpul conservativ și fereastra „Model 3D” (20.1↑a, b, c-1…4), unite în `main`** (sesiunea principală,

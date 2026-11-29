@@ -155,7 +155,19 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, noaptea (după a nouăzeci și șasea unire din cloud)
+## Starea pe 29.11.2026, noaptea (după a nouăzeci și șaptea unire din cloud)
+
+- **29.11, 23:35: incident pe `main`, reparat înainte.** Completul lui `8e2978ba` (46305760705), roșu la două probe
+  sensibile la timp (`degrosare.spec.ts`, limita de 30 s; `export.viteza.spec.ts:115`, o tastă de 35 ms la pragul de
+  30), pe cod care trecuse verde cu o oră înainte. Unite în `main` (`e2794530`, unirea 97): 3.Ba (limitele a patru
+  probe lungi), 3.Bb (proiectul `edge-timp`, probele de viteză singure, după celelalte), limita completului la 120 de
+  minute. **Publicarea n-a plecat: pe test e `fce097da`.** Bucla de publicare, pornită din nou pe `main`-ul de acum.
+  - **Stiva, de refăcut peste `main`-ul acesta:** 15.C↑b (`a22f583c`), 3.Cp (`3fbb0552`), 15.C↑c (`25e2b691`), frezele
+    (`9dd9abe0`, `392d4455`). Dovada lor: completul lui `unire-2911z` (46309022772, pe `57c8cc79`: tot, cu 3.Ba și
+    limita de 120; fără 3.Bb). Completele `unire-2911y` (46303541899) și `unire-2911y3` (46307742392), în lucru.
+  - **Mesajele de scris la unire:** atelierului (3.Cp în `main` → împinge 3.Cq), frezelor (lotul în `main` → aduce
+    `main`, raportează d-4), reliefului (v36 în `main` → migrarea v36 → v37, raportează c–i), apoi liniei „3D din modele”
+    (v37 în `main` → forma `model`, v38). Exportul aduce `main` din nou înaintea raportului t–v.
 
 - **29.11, 22:10: cotele 10.4↑j, k și l, bara pe două rânduri (3.Az) și „3D din modele” (20.1↑a, b, c-1…4) unite în
   `main`** (`4addaab6`, `159d24fe`, `4b3a680d`, `2dc8a1c9`, `f5c74714`; unirile 92–96; `unire-2911v`, cu completul
@@ -532,6 +544,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   copie de siguranță până spune owner-ul; probele pe imprimanta K1C și pe mașina CNC; `docs/faza0/`.
 
 ## Lecțiile
+
+- **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
+  compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
+  și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI
+  (urma probei căzute) nu se pot descărca din container: gazda lor e oprită de rețeaua mediului.
+- **Un complet „cancelled” fără probe căzute e limita job-ului:** se citesc duratele pașilor (`gh run view --json jobs`).
 
 - **Un set de otrăvuri pe emulatoare are un singur fișier de probă** (29.11, 10.4↑l): două fișiere rulate deodată pe
   același emulator Firestore își șterg datele una alteia, iar baza iese roșie fără nicio otravă (15 căderi). Câte un set
