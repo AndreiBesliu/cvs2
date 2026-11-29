@@ -529,6 +529,10 @@
       "ro": "Migrările pure vN → vN+1, cu corpus de aur (de acum există date pe live).",
       "en": "Pure migrations vN → vN+1, with a golden corpus (from now on there is data on live)."
     },
+    "178911c1db590d3b": {
+      "ro": "Easy 3Draw 18.52.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Roți**, la **Șenilă**, alege **„Piesa: Lanțul”** (10 zale, jocul 0,4) și tipărește-l; apoi, pentru șenila întreagă, **„Zalele: În lanț”** și „Fă șenila” (bucățile cât încap pe pat, cât mai egale). Spune: iese lanțul cu încheieturile libere, fără să se lipească bolțul de clemă (dacă nu, încearcă jocul 0,5 sau 0,6)? se îndoaie ușor? ține bolțul în clemă când tragi? se prinde ultima zală pe bolțul primei? îți convin alegerile liniei (piesa „Lanțul” și „În lanț” la „Fă șenila”, implicit tot zalele una câte una; jocul ca un câmp; bucățile cât încap pe latura mai lungă a patului)?",
+      "en": "Easy 3Draw 18.52.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Wheels** tab, under **Track**, choose **“Piece: The chain”** (10 links, clearance 0.4) and print it; then, for the whole track, **“Links: As a chain”** and “Make the track” (pieces that fit on the bed, as equal as possible). Say: does the chain come out with free joints, without the pin fusing to the clip (if not, try clearance 0.5 or 0.6)? does it bend easily? does the pin hold in the clip when you pull? does the last link snap onto the pin of the first? are you happy with the line’s choices (the “Chain” piece and “As a chain” on “Make the track”, with links one by one still the default; the clearance as a field; pieces as long as the bed’s longer side allows)?"
+    },
     "179ae87f7c8bc8ac": {
       "ro": "12.1↑c pe test și fișa plăcii 12",
       "en": "12.1↑c on test and the sheet of plate 12"
@@ -1497,6 +1501,10 @@
       "ro": "Urechile la locuri alese, cu mausul",
       "en": "Tabs at chosen places, with the mouse"
     },
+    "410ba63a2ffcd127": {
+      "ro": "când tipărești o șenilă",
+      "en": "when you print a track"
+    },
     "414484ab6832e8b2": {
       "ro": "Bila și toroidala în proiect",
       "en": "The ball nose and the bull nose in the project"
@@ -2065,6 +2073,10 @@
       "ro": "Ușa SVG",
       "en": "The SVG door"
     },
+    "5a28b491ee721617": {
+      "ro": "3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286)",
+      "en": "3.Co (the track chain printed in one piece, ADR 0286)"
+    },
     "5a5410bb26525103": {
       "ro": "Buzunarul cu mai multe freze, adus din etapa 5",
       "en": "The pocket with several bits, brought forward from stage 5"
@@ -2585,6 +2597,10 @@
       "ro": "3.Tk (fulia)",
       "en": "3.Tk (the pulley)"
     },
+    "76ba57ac5a38271c": {
+      "ro": "Lanțul șenilei tipărit dintr-o bucată",
+      "en": "The track chain printed in one piece"
+    },
     "77463cd87505b4ad": {
       "ro": "Utilizarea aplicației: fila Utilizare din admin",
       "en": "App usage: the Usage tab in admin"
@@ -3020,6 +3036,10 @@
     "8c4e9d064de2ed05": {
       "ro": "**Piesele atelierului pe file** (fără mașină; ADR 0281, acceptat cu 1b, 2a, 3a; worktree-ul `galeria`, ramura `wip/3.Tp-galeria-pe-file`; „Da, pornește 3.Tp”, apoi „prefer sa o pui intr-un worktree separat”). Sus, în locul celor opt file de până acum, trei familii, cu câte piese au: Cărămizi (10: cele System, suportul și cele Technic), Legături (8), Roți (6); apoi „Din cvs2” (doar în cvs2) și „Calibrare”. Sub file, pe toată lățimea, galeria familiei alese (pe telefon, deasupra vederii 3D); fiecare filă ține minte ultima piesă aleasă în ea. O singură tabelă tip → familie, din care se fac filele și galeriile; o probă unitară cere fiecare tip al motorului o singură dată în ea. Nimic nu se mută în date: o listă salvată de 18.14.0 se deschide la fel, și pe claude.ai. Pachetul 18.15.0. Unitare 5, e2e 5, otrăvuri 29 / 29. Urmează 3.To (șenila, în fila Roți), apoi 3.Tp↑a (căutarea) și 3.Tp↑b (pictogramele).",
       "en": "**The workshop parts on tabs** (no machine; ADR 0281, accepted with 1b, 2a, 3a; the `galeria` worktree, branch `wip/3.Tp-galeria-pe-file`; “Da, pornește 3.Tp”, then “prefer sa o pui intr-un worktree separat”). At the top, instead of the eight tabs so far, three families, with how many parts they have: Bricks (10: the System ones, the bracket and the Technic ones), Joints (8), Wheels (6); then “From cvs2” (only in cvs2) and “Calibration”. Under the tabs, across the full width, the gallery of the chosen family (on a phone, above the 3D view); each tab remembers the last part chosen in it. A single type → family table, from which the tabs and the galleries are made; a unit test requires every engine type exactly once in it. Nothing moves in the data: a list saved by 18.14.0 opens the same, on claude.ai too. Package 18.15.0. Unit 5, e2e 5, poisons 29 / 29. Next: 3.To (the track, in the Wheels tab), then 3.Tp↑a (the search) and 3.Tp↑b (the icons)."
+    },
+    "8c9d79ae10604294": {
+      "ro": "**Lanțul șenilei tipărit dintr-o bucată** (fără mașină; ADR 0286, propus de linie la „ok, continua cu felia urmatoare din nota liniei” al owner-ului, cu recomandările aplicate; Easy 3Draw 18.52.0). De ce ea: prima din cele rămase în nota liniei, deja în planul ADR 0280 („la alegere, lanțul tipărit dintr-o bucată”). **Motorul:** zala de lanț (`zalaSenila(…, joc)`: inelul clemei lărgit la 1,6 + joc și centrat la y −12 + joc, deci tipărită la pasul 12 − joc cu bolțul în mijlocul golului și trasă la 12; aripa scurtată cu jocul; pereții canalului la 0,35 mm de gol), lanțul (`lantSenila`: 2–40 de zale, jocul 0,2–0,6, ultima zală separată, care închide șenila; prinderile: găurile, bolțul primei, clema ultimei; avertismentul patului) și `senilaLant` (câte încap pe latura mai lungă a patului și bucățile cât mai egale). **Atelierul:** „Piesa: Lanțul”, cu zalele și jocul; „Zalele: Una câte una / În lanț” lângă „Fă șenila”; textul montajului, cu bucățile. Probele, scrise întâi: unitară (`trenulet.lant.test.ts`, 8 teste pe plasele reale: corpul închis, cotele, ultima zală e zala separată, zala de lanț e zala separată în afara clemei, golul cât jocul, vecinele fără atingere chiar mutate cu 0,25 mm în 26 de direcții, tragerea la 12, îndoirea 0…−60° și +8°, pinioanele, patul; plus mostrele prinderilor și ale „Modelului”) și e2e (`trenulet.senila.spec.ts`: 2 teste noi). Otrăvurile: `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, bolțul ultimei zale declarat liber, L08, zalele nerotunjite la întreg, și A04, jocul care nu reface piesa, scăpau; prinse după ce proba cere locurile prinderilor pe hârtie, lanțul de 3,4 zale și cotele după schimbarea jocului). Zala separată, la octet; doar pachetul extensiei. Nedovedit fără tipărire: puntea bolțului peste golul de 0,4, cât de ușor se îndoaie, dacă ține.",
+      "en": "**The track chain printed in one piece** (no machine; ADR 0286, proposed by the line on the owner’s “ok, continua cu felia urmatoare din nota liniei”, with the recommendations applied; Easy 3Draw 18.52.0). Why this one: the first of those left in the line note, already in the ADR 0280 plan (“optionally, the chain printed in one piece”). **Engine:** the chain link (`zalaSenila(…, joc)`: the clip ring widened to 1.6 + clearance and centred at y −12 + clearance, so printed at a pitch of 12 − clearance with the pin in the middle of the gap and pulled to 12; the wing shortened by the clearance; the channel walls 0.35 mm from the gap), the chain (`lantSenila`: 2–40 links, clearance 0.2–0.6, the last link a separate one that closes the track; attachments: the holes, the first pin, the last clip; the bed warning) and `senilaLant` (how many fit on the bed’s longer side and pieces as equal as possible). **Workshop:** “Piece: The chain”, with the links and the clearance; “Links: One by one / As a chain” next to “Make the track”; the assembly text, with the pieces. The tests, written first: unit (`trenulet.lant.test.ts`, 8 tests on the real meshes: closed body, dimensions, the last link is the separate link, the chain link is the separate link outside the clip, the gap equal to the clearance, neighbours not touching even when moved 0.25 mm in 26 directions, pulling to 12, bending 0…−60° and +8°, the sprockets, the bed; plus the attachment and “Model” samples) and e2e (`trenulet.senila.spec.ts`: 2 new tests). Mutations: `3.Co.py`, 35 / 35 (32 / 35 on the first run: L05, the last link’s pin declared free, L08, links not rounded to a whole number, and A04, the clearance not rebuilding the part, escaped; caught once the test asks for the attachment positions on paper, the 3.4-link chain and the dimensions after changing the clearance). The separate link, byte for byte; only the extension package. Not proven without printing: the pin bridge over the 0.4 gap, how easily it bends, whether it holds."
     },
     "8d47a7050074a377": {
       "ro": "Încercarea liniilor mediane pe culori (25.3↑c, ADR 0227) pe canalul `trasare` (<https://cncvectorstudio-test--trasare-icw58h57.web.app>; ramura `wip/25.1-trasare`): din „Importă…”, un desen cu linii colorate (o schemă, un desen cu carioci; o poză sau o scanare), cu **Sursa: Culorile** și **Rezultatul: Linii mediane**: liniile fiecărei culori, **Leagă peste alte culori** la încrucișări, grosimea în pastile. Spune unde leagă ce nu trebuie sau lasă rupte trăsături evidente (ADR 0227, „Se redeschide dacă”); desenul trimis intră în probe",
