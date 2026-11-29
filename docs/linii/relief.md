@@ -360,5 +360,11 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   întrebarea 6 din ADR 0323 (mișcările ținute compact), a owner-ului.
   - **Un punct al grilei ia pixelul simulării după centrul celulei:** o probă cu relieful aliniat pe pixeli nu deosebește centrul
     de colț (otrava S02); proba lui are relieful decalat cu un sfert de pixel.
+- **29.11: 18.1↑h-9, ADR 0324 propus** (mișcările ținute compact, întrebarea 6 din ADR 0323, la cererea owner-ului). Găsit
+  înaintea memoriei: postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), iar plafonul punctelor finisării e 20 M; condiția din
+  ADR 0310 (4000², pasul 0,3) n-ar ieși oricum. Costul pe mișcare al fiecărei forme și al fiecărui consumator e în ADR. Codul
+  așteaptă răspunsul owner-ului la cele trei întrebări (plafonul și ordinea; forma; mai puține puncte).
+  - **Înaintea unei optimizări de memorie, întâi plafoanele de pe tot drumul programului:** postul, estimarea și senderul au
+    fiecare plafonul lui, iar cel mai mic decide ce iese.
   - **Modelul reliefului e interpolat între centrele celulelor:** un perete „vertical” dintr-o imagine e o pantă de o celulă, deci
     ce lasă o bilă lângă el iese ceva mai mult decât pe hârtie, cu peretele drept; proba e2e cere doar marginea de jos.

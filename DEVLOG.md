@@ -17591,3 +17591,15 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
+
+**Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
+reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
+
+- **Găsit:** postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), sub plafonul punctelor finisării (20 M); condiția din ADR
+  0310 (4000², pasul 0,3) nu iese oricâtă memorie ar fi.
+- **Măsurat** (1,9 M de mișcări, un script în afara repo-ului): costul pe mișcare al obiectelor, al pachetului, al postului, al
+  amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
+- **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
+  mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
