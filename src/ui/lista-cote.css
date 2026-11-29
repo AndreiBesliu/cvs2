@@ -1,4 +1,5 @@
-/* Rândul cotelor foii active din listă (ADR 0330 §5, felia 10.4↑a-4): ca rândurile pieselor, cu ochiul la capăt. */
+/* Rândul cotelor foii active din listă (ADR 0330 §5, felia 10.4↑a-4): ca rândurile pieselor. Ochiul cotelor stă pe rândul
+   foii (felia 10.4↑i), înaintea meniului ei. */
 .lista-vectori .lista-cote {
   margin: 2px 0 0 14px;
   padding-left: var(--sp-1);
@@ -7,7 +8,7 @@
 
 .lista-vectori .lista-cote-cap {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
 }
 

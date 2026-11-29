@@ -17941,3 +17941,14 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
 - **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
 - **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑i, ochiul cotelor pe rândul foii (Model: Claude Fable 5.2)
+
+**Prompt:** „si, cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o
+foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Completed:** 29.11, 18:54 (porțile din CI, la coadă).
+
+- **Găsit:** ochiul din rândul „Cote (N)” ascundea deja toate cotele foii active; părea al vectorului fiindcă rândul stă sub
+  piese.
+- **Schimbat:** ochiul stă pe rândul foii, pentru orice foaie cu cote (și una care nu e activă); proba întâi, roșie pe aplicația
+  de dinainte. Ascunderea cotelor unui singur vector nu există: spusă owner-ului, cu oferta unui ochi pe fiecare cotă.
+- **Otrăvurile:** `10.4i.py`, 7 / 7.

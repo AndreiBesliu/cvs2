@@ -890,3 +890,17 @@ mărimea de pe ecran) și una pusă să ceară mărimile de pe hârtie („Fă d
 | 10.4↑j | Previzualizarea vie la scalare: cât se trage de un mâner, forma transformată și cotele ei se desenează în timp real (azi, doar conturul cutiei); comutator în Setări, pornit implicit |
 | 10.4↑k | Unghiurile în Măsoară: cu mausul pe un colț, unghiul lui, fără clic; un clic pe o latură, apoi pe alta, unghiul dintre ele, cu „Păstrează” |
 | 10.4↑l | Pragul de zoom al cotelor, reglat de owner din `/admin` (fila Setări): valoarea stă pe server și ajunge la aplicație prin callable-ul `preferinte` |
+
+## Implementarea (10.4↑i)
+
+29.11, pe `wip/10.4-cote-i`, după h. Cererea owner-ului: „cum am acest buton care poate ascunde cotele unui vector, vreau un
+buton care ascunde toate cotele dintr-o foaie”.
+- **Ce era:** ochiul din rândul „Cote (N)” ascundea deja toate cotele foii active (`cncvs2.cote-ascunse` ține foile, nu cotele),
+  dar rândul stă sub piesele foii, deci butonul părea al vectorului de deasupra.
+- **Ce se schimbă:** ochiul stă pe **rândul foii** din listă, înaintea meniului ei (⋯), pentru orice foaie cu cote, și una care
+  nu e cea activă (cu „Toate foile pe pânză”, îi ascunde cotele estompate); o foaie fără cote nu-l are. Rândul „Cote (N)” rămâne
+  cu lista cotelor, fără ochi. Componenta (`OchiCote`) vine din aceeași bucată la cerere ca lista cotelor: pornirea nu crește.
+- **Ascunderea cotelor unui singur vector nu există** (nici înainte): dacă owner-ul o vrea, un ochi pe fiecare cotă din listă.
+- **Cifrele:** în browser, `cote.panou.spec.ts`: proba ochiului, adusă pe rândul foii, și una nouă (două cote pe foaie, foaia
+  vecină, foaia fără cote). Otrăvurile: `test/otravuri/10.4i.py`, 7 / 7.
+
