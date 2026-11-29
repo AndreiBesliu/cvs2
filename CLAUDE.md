@@ -1692,6 +1692,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   s-a dat clic, cu „Păstrează unghiul” (la paralele, distanța dintre ele). Partea pură e `src/model/masuraUnghi.ts`. **Un
   clic pe o latură, în Măsoară, ține și latura: o probă e2e care măsoară două puncte de pe laturi diferite vede în cip și
   „Între laturi: …”.**
+  **Pragul de zoom al cotelor, hotărât de owner din `/admin` (ADR 0330, „Implementarea (10.4↑l)”, felia 10.4↑l)** gata pe
+  29.11, pe `wip/10.4-cote-l`: în fila Setări a adminului, secțiunea **Aplicația**, cu „Pragul de zoom al cotelor (%)”
+  (1–100, implicit 6) și istoricul lui. Documentul `setari/aplicatie` îl scrie doar owner-ul, prin callable-ul
+  `preferinte` (acțiunea `aplicatie`, pe versiunea văzută, cu auditul `setari.aplicatie`); regula îi dă doar lui citirea.
+  Editorul îl primește cu citirea setărilor din cont (`aplicatie`, în răspunsul lui `citeste`) și îl ține în browser
+  (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`); nimic nou la pornire. **O setare nouă a aplicației hotărâtă de
+  owner intră în `shared/setariAplicatie.ts`, ca alt câmp al aceluiași document, cu rândul ei în formularul „Aplicația”
+  (`src/admin/setari/SetariAplicatiei.tsx`) și în istoric (`schimbariAplicatie`).** **Pe test și pe live, serverul se
+  publică înaintea site-ului** (funcția `preferinte`, regulile). Documentul proiectului, neatins.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea

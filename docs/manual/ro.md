@@ -1402,7 +1402,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   aplicației, virgula sau punctul), unitatea scrisă după cifră, înălțimea pe ecran (8–32 px), înălțimea pe hârtie (1–20 mm) și
   locul cifrei (deasupra liniei, în linie, cu linia întreruptă, sau mereu orizontală). **Pe pânză, cotele au aceeași mărime
   pe ecran la orice zoom:** cifra are înălțimea pe ecran, iar săgețile și golurile o urmează, deci se citesc și pe o foaie de
-  câțiva metri. Privite de foarte departe (sub 6 % zoom), se micșorează odată cu desenul, ca să nu acopere foile. Înălțimea pe
+  câțiva metri. Privite de foarte departe (sub pragul de zoom al aplicației, 6 % din fabrică), se micșorează odată cu desenul, ca să nu acopere foile. Înălțimea pe
   hârtie e a exportului, a raportului foilor și a lui **Fă desen din cotă**.
 - **Liniile și capetele:** capetele (săgeată plină, săgeată deschisă, bară oblică, punct sau fără) și mărimea lor, liniile de
   extensie (arătate sau ascunse), golul lor față de formă, depășirea liniei de cotă și distanța liniei de cotă la
