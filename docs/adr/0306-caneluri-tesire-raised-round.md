@@ -93,16 +93,23 @@ nu lase încrucișări moarte.
   apropiată de el, dacă e la cel mult 0,5 mm (cine era dedesubt trece deasupra), după alternare. Un punct fără încrucișare la
   0,5 mm nu schimbă nimic și se spune ca avertisment („încrucișarea de la (x, y) nu mai e pe desen”): o cale schimbată nu lasă
   încrucișări moarte în program.
-- **Trecerea de deasupra** se taie neschimbată (cu adâncimea ei, inclusiv capetele de la §1). Lățimea ei la față în punctul
-  încrucișării, `w`, e lățimea frezei ei la adâncimea ei de acolo (plata: diametrul; V-ul: 2·d·tan(θ/2), cu vârful plat adunat;
-  bila și toroidala: din rază; profilul: 2·r(d)).
+- **Trecerea de deasupra** se taie neschimbată (cu adâncimea ei, inclusiv capetele de la §1). Lățimea ei la față, `w`, e
+  lățimea frezei la **adâncimea operației** D (plata: diametrul; V-ul: 2·D·tan(θ/2), cu vârful plat adunat; bila și toroidala:
+  din rază; profilul: 2·r(D)). Nu la adâncimea de acolo: pe rampa unui capăt (§1), canelura e mai adâncă, deci mai lată, la
+  câțiva milimetri de încrucișare; la D, nicio bucată a ei nu e mai lată decât w. (Precizat pe 29.11, cât scria oracolul.)
 - **Trecerea de dedesubt** nu taie în banda de deasupra: pe calea ei, **intervalul oprit** e componenta conexă, care conține
-  poziția încrucișării, a mulțimii {s : distanța de la punctul căii în s la calea de deasupra < w/2 + joc + R_d}, unde `R_d` e
-  jumătatea lățimii la față a frezei de dedesubt la adâncimea operației (deci și la adâncimi mai mici freza rămâne în afara benzii
-  lărgite cu jocul). Pe intervalul oprit, adâncimea e 0 (freza nu taie); de la capetele lui, adâncimea urcă la loc pe
+  poziția încrucișării, a mulțimii {s : distanța de la punctul căii în s la bucata de deasupra < R}, cu R = w/2 + joc + R_d,
+  unde `R_d` e jumătatea lățimii la față a frezei de dedesubt la adâncimea operației (deci și la adâncimi mai mici freza rămâne
+  în afara benzii lărgite cu jocul). **Bucata de deasupra** e arcul căii de deasupra din jurul poziției ei, de lungime
+  h = R / sin 10° de fiecare parte (tăiat la capetele unei căi deschise; pe o cale închisă, peste primul vârf): o încrucișare a
+  unei căi cu ea însăși nu-și măsoară distanța până la ea însăși. Pe intervalul oprit, adâncimea e 0 (freza nu taie); de la
+  capetele lui, adâncimea urcă la loc pe
   `incrucisari.lungimeRampa`, cu forma `incrucisari.forma` (liniar sau lin, ca la §1), până la adâncimea operației, adică
   d(s) = D·rampa(dist(s, interval) / L) pe fiecare parte. Două intervale oprite care se ating sau se suprapun pe aceeași cale se
-  unesc. Adâncimea finală a căii e minimul dintre aceasta și cea de la §1 (capetele în rampă).
+  unesc. Adâncimea finală a căii e minimul dintre aceasta și cea de la §1 (capetele în rampă). **Se refuză**, cu motiv
+  („încrucișările de la (x, y) și (x, y) sunt prea aproape”), o trecere de deasupra a cărei poziție cade într-un interval oprit al
+  căii ei, lărgit cu rampa de fiecare parte: altfel n-ar mai fi tăiată neschimbată. (Și o buclă prea mică a unei căi cu ea însăși
+  ajunge aici: intervalul trecerii de dedesubt atinge trecerea de deasupra a aceleiași încrucișări.)
 - **Trecerile pe Z:** ca la §1, fiecare trecere k merge la max(−d(s), −a_k), doar unde d(s) > a_{k−1}; o cale cu intervale oprite
   are deci mai multe bucăți pe trecere, fiecare pornind în aer, pe fundul trecerii dinainte (la prima, fața plăcii).
 - **Câmpul `incrucisari`** (documentul nou: numărul îl dă sesiunea principală): un obiect pe operație, `joc` (mm, finit, în
