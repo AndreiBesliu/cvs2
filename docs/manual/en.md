@@ -1479,7 +1479,7 @@ account, the settings stay only in this browser, as before.
   language, comma or point), the unit written after the number, the height on screen (8–32 px), the height on paper (1–20 mm)
   and the text position (above the line, in the line, with the line broken, or always horizontal). **On the canvas,
   dimensions keep the same size on screen at any zoom:** the number has the height on screen, and arrows and gaps follow it,
-  so they stay readable on a sheet several metres wide. Seen from very far (below 6 % zoom), they shrink with the drawing,
+  so they stay readable on a sheet several metres wide. Seen from very far (below the app's zoom threshold, 6 % by default), they shrink with the drawing,
   so they do not cover the sheets. The height on paper is for exports, the sheet report and **Make a drawing from the
   dimension**.
 - **Lines and ends:** the ends (filled arrow, open arrow, oblique tick, dot or none) and their size, the extension lines

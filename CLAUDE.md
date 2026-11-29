@@ -1725,6 +1725,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **Un cip plutitor al pânzei care are butoane se ține în zona ei liberă (`useInZona`, `src/app/inZona.ts`): pânza se
   întinde pe sub panouri, iar proba lui se face și cu fontul lat** (completul unirii a căzut așa: „Păstrează unghiul”,
   acoperit de panoul din dreapta pe Linux).
+  **Pragul de zoom al cotelor, hotărât de owner din `/admin` (ADR 0330, „Implementarea (10.4↑l)”, felia 10.4↑l)** gata pe
+  29.11, pe `wip/10.4-cote-l`: în fila Setări a adminului, secțiunea **Aplicația**, cu „Pragul de zoom al cotelor (%)”
+  (1–100, implicit 6) și istoricul lui. Documentul `setari/aplicatie` îl scrie doar owner-ul, prin callable-ul
+  `preferinte` (acțiunea `aplicatie`, pe versiunea văzută, cu auditul `setari.aplicatie`); regula îi dă doar lui citirea.
+  Editorul îl primește cu citirea setărilor din cont (`aplicatie`, în răspunsul lui `citeste`) și îl ține în browser
+  (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`); nimic nou la pornire. **O setare nouă a aplicației hotărâtă de
+  owner intră în `shared/setariAplicatie.ts`, ca alt câmp al aceluiași document, cu rândul ei în formularul „Aplicația”
+  (`src/admin/setari/SetariAplicatiei.tsx`) și în istoric (`schimbariAplicatie`).** **Pe test și pe live, serverul se
+  publică înaintea site-ului** (funcția `preferinte`, regulile). Documentul proiectului, neatins.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea

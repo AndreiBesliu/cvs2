@@ -95,6 +95,8 @@ before(async () => {
     await setDoc(doc(db, 'limiteTichete/om'), { zi: '2026-11-02', numar: 1 });
     // Utilizarea aplicației (ADR 0262): setările, un lot al unui client și contorul lui pe oră.
     await setDoc(doc(db, 'setari/utilizare'), { schema: 1, colectare: true, versiune: 1 });
+    // Setările aplicației (felia 10.4↑l): pragul de zoom al cotelor.
+    await setDoc(doc(db, 'setari/aplicatie'), { schema: 1, pragZoomCote: 8, versiune: 1 });
     await setDoc(doc(db, 'utilizare/k3j9x0a1b2c3d4e5-1'), { schema: 1, uid: 'om', sesiune: 'k3j9x0a1b2c3d4e5', nr: 1, evenimente: [] });
     await setDoc(doc(db, 'limiteUtilizare/om_1'), { numar: 1, ora: 1 });
     // Disocierea (felia A.11e): legătura cont → pseudonim, doar a serverului.
@@ -423,6 +425,14 @@ test('setările utilizării (ADR 0262 §8) le citește doar owner-ul; nu le scri
   await assertFails(setDoc(doc(ca('own'), 'setari/utilizare'), { schema: 1, colectare: false, versiune: 2 }));
   await assertFails(updateDoc(doc(ca('own'), 'setari/utilizare'), { colectare: false }));
   await assertFails(deleteDoc(doc(ca('own'), 'setari/utilizare')));
+});
+
+test('setările aplicației (felia 10.4↑l) le citește doar owner-ul; nu le scrie nimeni din client', async () => {
+  await assertSucceeds(getDoc(doc(ca('own'), 'setari/aplicatie')));
+  for (const uid of [null, 'om', 'sup', 'aud', 'ccit', 'cadm', 'trasp', 'tot']) await assertFails(getDoc(doc(ca(uid), 'setari/aplicatie')));
+  await assertFails(setDoc(doc(ca('own'), 'setari/aplicatie'), { schema: 1, pragZoomCote: 20, versiune: 2 }));
+  await assertFails(updateDoc(doc(ca('own'), 'setari/aplicatie'), { pragZoomCote: 20 }));
+  await assertFails(deleteDoc(doc(ca('own'), 'setari/aplicatie')));
 });
 
 test('pseudonimele disocierii (felia A.11e): nimeni din client nu le citește sau scrie, nici owner-ul, nici omul lor', async () => {

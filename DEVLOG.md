@@ -18054,6 +18054,23 @@ este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.
 - **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
 - **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
 
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑l, pragul de zoom al cotelor din /admin (Model: Claude Fable 5.2)
+
+**Prompt:** „cel mai bine, facem sistemul sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea
+zoom-ului”. **Started:** 29.11, 19:58, pe `wip/10.4-cote-l`, după 10.4↑k. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi, pe straturi:** contractul (`shared/setariAplicatie.ts`), callable-ul și regula pe emulatorul Firestore,
+  pragul ținut în editor, istoricul; apoi paginile: formularul „Aplicația” din `/admin` și sosirea pragului în editor, pe
+  emulatoare; efectul pe pânză, în browser.
+- **Ales:** fără funcție nouă (acțiunea `aplicatie` a callable-ului `preferinte`), fără permisiune nouă (doar owner-ul),
+  fără nicio cerere la pornire (pragul vine cu citirea setărilor din cont și rămâne în browser).
+- **Găsit pe drum:** cererea owner-ului, pusă în uniunea cererilor editorului, strica tipurile trecerii; are tipul și
+  cititorul ei. „Pragul nou se vede pe loc” n-avea probă: adăugată (ascultătorii), înaintea otrăvurilor.
+- **Otrăvurile:** 48 / 48. `10.4l.py`, 38 / 38: unitare 23 (una, „setări diferite trec drept aceleași”, prinsă după ce proba
+  a cerut și sensul invers), pe emulatorul Firestore 12, în browser 3. `10.4l-emu.py`, 10 / 10, pe paginile emulatoarelor.
+- **Găsit la otrăvuri, nu în aplicație:** două fișiere de test de pe același emulator, rulate deodată de unealta
+  otrăvurilor, își ștergeau datele unul altuia (15 căderi fără nicio otravă): lista are câte un fișier pe set.
+
 ## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, cipul măsurii rămâne în zona liberă (Model: Claude Fable 5.2)
 
 **Prompt:** completul unirii n (46292869471), roșu la o singură probă din 1 119: `cote.masura.unghi.spec.ts:137`, clicul pe

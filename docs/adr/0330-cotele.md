@@ -958,3 +958,36 @@ Unghiul se putea cota (felul Unghi: trei puncte sau două laturi), dar Măsoară
   (cipul în zonă și butonul apăsat; măsura lângă colțul din dreapta-jos; cipul unui colț de lângă margine). Otrăvurile
   reparației 10 / 10 (6 unitare, 4 în browser): în total 39 / 39.
 
+## Implementarea (10.4↑l)
+
+29.11, pe `wip/10.4-cote-l`, după k. Cererea owner-ului: „cel mai bine, facem sistemul sa functioneze asa, si imi lasi in
+admin, posibilitatea sa setez eu valoarea zoom-ului”. Până acum pragul era o constantă a aplicației (6 %, felia 10.4↑h).
+
+- **Ce vede owner-ul.** În `/admin`, fila Setări, secțiunea **Aplicația**: „Pragul de zoom al cotelor (%)”, între 1 și 100,
+  cu cel mult o zecimală, 6 până la prima salvare; „Salvează setările aplicației”; dedesubt, istoricul din audit („pragul
+  de zoom al cotelor: 6 → 8,5 %”). Un prag din afara marginilor ține butonul oprit.
+- **Unde stă.** Documentul `setari/aplicatie` (`pragZoomCote`, `versiune`, cine și când). Îl citește din `/admin` doar
+  owner-ul (regula setărilor); nimeni nu-l scrie din client.
+- **Cum se scrie.** Prin callable-ul `preferinte`, cu acțiunea nouă `aplicatie`: doar owner-ul, pe versiunea văzută (altfel
+  „reîncarcă fila”), cu rândul de audit `setari.aplicatie` în aceeași tranzacție; aceleași valori nu scriu nimic. Fără
+  funcție nouă, fără permisiune nouă: alegerea e a owner-ului, ca la celelalte setări.
+- **Cum ajunge la oameni.** Editorul nu citește Firestore. Citirea setărilor cotelor din cont (`preferinte`, `citeste`)
+  întoarce și `aplicatie`; editorul ține pragul în browser (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`) și îl dă
+  pânzei pe loc (`usePragZoomCote`, în `Cote.tsx`). Rămâne și fără rețea, și după ieșirea din cont. Citirea pleacă unde
+  pleca și până acum (la deschiderea Setărilor, la unealta Cote, la revenirea rețelei), deci **nimic nou la pornire**.
+- **Marginile.** Fără cont, sau înaintea primei citiri: 6 %. Un om vede pragul nou la prima citire a setărilor din cont de
+  după schimbare, nu în clipa schimbării. Un server mai vechi (fără `aplicatie` în răspuns) lasă editorul cu ce are; un
+  prag stricat, de pe server sau din browser, cade pe 6 %.
+- **Contractul:** `shared/setariAplicatie.ts` (implicitul, marginile, cererea judecată strict, citirea cu îngăduință), comun
+  serverului, adminului și editorului. Numele e generic: **o setare nouă a aplicației hotărâtă de owner intră aici, ca alt
+  câmp al aceluiași document**, cu rândul ei în formularul „Aplicația” și în istoric.
+- **La publicare, serverul pleacă înaintea site-ului** (funcția `preferinte` și regulile): un `/admin` nou peste un server
+  vechi ar primi „cererea” refuzată la salvare.
+- **Respins:** pragul ca setare a fiecărui om, în Setări › Cotele (owner-ul l-a cerut al lui, din admin); o citire a
+  setărilor aplicației la pornire (ar adăuga o cerere și cod în pornire pentru o valoare care se schimbă rar).
+- **Cifrele:** unitare 9 noi (`setari.aplicatie.test.ts`, `prag.zoom.test.ts`) și una în `admin.setari.istoric.test.ts`; pe
+  emulatorul Firestore 4 (callable-ul, regula); pagini pe emulatoare 2 (formularul din `/admin`, sosirea în editor); în
+  browser 2 (`cote.ecran.spec.ts`). Otrăvurile 48 / 48: `test/otravuri/10.4l.py` 38 / 38 (unitare 23, una prinsă după întărirea probei, „aceleași setări” în
+  ambele sensuri; pe emulatorul Firestore 12; în browser 3) și `test/otravuri/10.4l-emu.py` 10 / 10 (paginile de pe
+  emulatoare).
+
