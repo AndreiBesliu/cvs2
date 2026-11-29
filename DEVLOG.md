@@ -17700,3 +17700,8 @@ poate”.
 - **Otrăvurile** 54 / 54 (51 din 56 la prima rulare; trei probe noi, două echivalente scoase cu codul lor).
 - **Mărimea:** aplicația construită nu se schimbă (pornirea +0, totalul +0). Fără interfață: urmează 20.1↑c, cu numărul
   schemei cerut sesiunii principale.
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-1…3, baza, previzualizarea, fereastra „Model 3D” (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑c”. **Started:** 29.11, 15:10, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:35 (părțile
+fără document; forma `model` și „Importă” așteaptă v33 în `main`, apoi numărul v34).

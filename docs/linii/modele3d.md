@@ -108,6 +108,15 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - `trimesh.load(…, process=False)` nu contopește vârfurile, deci `is_watertight` e fals pe orice STL: martorul cere
     cutia, aria și volumul.
 
+- 29.11: **20.1↑c-1…3 gata pe ramură** (fără document nou; „Importă” încă oprit): baza `cncvs2-modele`
+  (`src/app/modelStocare.ts`), celula aleasă singură (`celulaAutomata`) și previzualizarea din workerul modelului,
+  fereastra „Model 3D” (`src/app/FereastraModel.tsx`, `src/app/modelImport.ts` cu `ModelDeImportat`), capitolul din
+  manual. Pornirea +0, totalul +6,7 kB (974,7 / 1 200). **Urmează felia cu schema nouă** (forma `model` în document,
+  „Importă”, desenul pe planșă, secțiunea Modelul): v33 e încă doar pe ramura frezelor (`wip/16.B-etapa16`), iar `main` e
+  la v32, deci **migrarea spre v34 vine după ce v33 intră în `main`** (numărul cerut sesiunii principale pe 29.11).
+  - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
+    previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
+
 ## Deciziile owner-ului
 
 - 29.11, în sesiunea liniei, la cele opt întrebări din ADR 0350: **„Da, 1a–8a”**. Deci: modelul e un element nou, cu
