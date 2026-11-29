@@ -119,6 +119,8 @@ export type Taietura = ElementLume & {
   readonly rang?: number;
   /** Decalarea marginii profilate (ADR 0306 §5, v33): doar când operația o are. */
   readonly decalare?: number;
+  /** Capetele în rampă ale canelurii (ADR 0306 §1, felia 16.B↑b): doar când operația le are. */
+  readonly canelura?: Operatie['canelura'];
 };
 
 /**
@@ -174,6 +176,7 @@ export function taieturiFoaie(doc: Document, indexFoaie = 0): Taietura[] {
           ...e, operatie: o.id, tip: o.tip, latura: o.latura, sens: o.sens, adancime: o.adancime, pas: o.pas, scula: o.scula, urechi: o.urechi,
           rampa: o.rampa, intrari: o.intrari, colturi: o.colturi, ...(o.despartire === true ? { despartire: true } : {}),
           ...(o.rang !== undefined ? { rang: o.rang } : {}), ...(o.decalare !== undefined ? { decalare: o.decalare } : {}),
+          ...(o.canelura !== undefined ? { canelura: o.canelura } : {}),
         });
       }
     }
