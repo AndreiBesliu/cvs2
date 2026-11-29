@@ -17722,3 +17722,25 @@ ce se poate”.
   (relieful), fiecare pe ramura ei de unire, cu completul pornit.
 - **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
 
+
+## 2026-11-29 — Linia exportului: 28.8↑t (probele după cheie și atribute) și 28.8↑u (fișa de lucru tipărită) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, porneste 1 si 2” (la „ce se poate imbunatati?”: 1. probele ferestrei după cheia operației și după atribute
+`data-*`, nu după loc și clase, cu proba „adâncimea”; 2. „Tipărește fișa” în Rezultat: o pagină de lipit lângă mașină, cu
+frezele în ordinea montării, Z0 și originea, timpul fiecărei operații și desenul foii).
+**Started:** 29.11, 17:27.
+
+- **28.8↑t:** o fișă, după cheia operației (`[data-fisa="op"][data-operatie="…"]`), nu după loc (16 spec-uri); părțile ei,
+  după atribute `data-*` puse lângă clasele de stil (14 spec-uri). Probele care puteau trece goale cer întâi ceva de judecat.
+  Proba „adâncimea”: 40 / 40, neschimbată. Spec-urile atinse, 173 / 173. **Otrăvurile:** `28.8t.py`, 11 / 11.
+- **28.8↑u (ADR 0293, acceptat cu recomandările 1a, 2a, 3a):** „Tipărește fișa de lucru” în Rezultat › Fișierele: foaia și
+  desenul ei, XY0, Z0, Z-ul sigur, postul, fișierul cu începutul amprentei, frezele în ordinea montării și operațiile în
+  ordinea tăierii, cu timpii din rezumatul jobului; tipărirea browserului, fișa sub `body` doar cât ține tipărirea.
+  `fisaLucru` (pur), `FisaLucruTipar.tsx`, `foaieTipar` în `ExportConectat.tsx`. Programul, octet cu octet. **Probele:**
+  `export.fisaLucru.test.ts` (4), `export.fisaLucru.spec.ts` (2). **Otrăvurile:** `28.8u.py`, 14 / 14.
+- **Mărimea (t și u):** pornirea +0 (112,7 kB; cu ușa 118,2, cu Atelierul 118,5 / 125), totalul 975,0 / 1 200 (+2,3 kB,
+  față de baza lor, `3d7f39d9`: 972,7).
+- **Documentele:** ADR 0293 (și indexul), manualul (ambele limbi), fișa etapei 3, registrul otrăvurilor, nota liniei,
+  auditul (starea selectorilor și a lipsei 6), catalogul controalelor.
+
+**Completed:** 29.11, 18:01.

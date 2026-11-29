@@ -139,6 +139,19 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   doar cu numele. Calculul, în `src/app/randListaExport.ts` (`randLista`, textele în modulul exportului), pe
   `OperatieExport.lista`. Rândurile reliefului (`FisaFinisare.tsx`, al liniei reliefului) arată încă numele întreg: îl pot lua
   de acolo. Programul, octet cu octet.
+- **29.11: 28.8↑t gata** (la „ok, porneste 1 si 2” al owner-ului, punctul 1 din „ce se poate imbunatati?”). Probele
+  ferestrei caută o fișă după cheia operației (`[data-fisa="op"][data-operatie="e1/e1"]`), nu după loc (`.nth(k)`: 16
+  spec-uri), și părțile ei după atribute, nu după clase (14 spec-uri): `[data-card]` și `[data-carduri]` (cartonașele),
+  `[data-poza]`, `[data-parte="nume|unde|meta"]` (rândul listei), `[data-campuri]`, `[data-locul]`, `[data-subtitlu]`,
+  `[data-locuri-urechi]`. Clasele `.dx-*` rămân ale stilului. Probele care treceau goale (o listă de cartonașe sau de câmpuri
+  care nu se găsea) cer acum ceva de judecat. Doar probe și atribute; programul și ce se vede, neschimbate.
+- **29.11: 28.8↑u gata** (ADR 0293, punctul 2: lipsa 6 din audit). „Tipărește fișa de lucru”, în Rezultat › Fișierele,
+  lângă „Deschide în Mașina”, după un export cu timpul socotit: o pagină de lipit lângă mașină, cu foaia și desenul ei, XY0,
+  Z0, Z-ul sigur, postul, fișierul cu primele 12 caractere ale amprentei, frezele în ordinea montării și operațiile în ordinea
+  tăierii, fiecare cu timpul ei (din rezumatul jobului), la operații numele, freza și adâncimea „pe hârtie”. Tipărirea e a
+  browserului (și PDF-ul lui); fișa stă sub `body` doar cât ține tipărirea. Calculul pur în `src/ui/fisaLucru.ts`, scrisul în
+  `src/ui/FisaLucruTipar.tsx`, foaia și desenul din `ExportConectat.tsx` (`foaieTipar`, scriitorii aduși la clic). Nimic
+  ținut; programul, octet cu octet.
 
 ## Ce s-a găsit (23.11)
 
@@ -193,8 +206,11 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **Catalogul controalelor** (ADR 0262, din `main`, 24.11): se scoate din `data-camp="…"` (și celelalte atribute de nume)
   scrise în sursă pe un control sau pe o componentă; un nume dat prin proprietate (`camp={…}`) sau din șablon nu intră, iar
   un `id="…"` pe o componentă intră. După o schimbare a câmpurilor, `node scripts/catalog-controale.ts --scrie`
-  (`utilizare.catalog.test.ts` cade până atunci). Clicul pe un cartonaș se dă pe cartonaș (`.dx-card`), nu pe textul
-  lui: inputul transparent îl acoperă. Tokenurile pozelor stau pe `.dx-ilu`.
+  (`utilizare.catalog.test.ts` cade până atunci). Clicul pe un cartonaș se dă pe cartonaș (`[data-card]`), nu pe textul
+  lui: inputul transparent îl acoperă. Tokenurile pozelor stau pe `.dx-ilu` (stilul; o probă caută poza după `[data-poza]`).
+- **O probă caută după atribute, nu după clase și nu după loc (din 28.8↑t):** o fișă, după `data-operatie`; o parte a ei, după
+  `data-*` (lista din „Starea”, 28.8↑t). O clasă `.dx-*` se poate schimba cu stilul, iar locul cu ordinea tăierii. O probă care
+  numără sau parcurge elemente cere întâi că a găsit cel puțin unul (altfel trece goală).
 - **Otrăvurile cu multe spec-uri e2e** (~2–3 min fiecare) se rulează câte două: o repornire a procesului oprește rularea, iar
   otrava în lucru rămâne aplicată în clonă (`git status` acolo, înainte de reluare).
 - **Proba „adâncimea” (`export.desene.spec.ts:48`) a căzut de trei ori în clonă, sub otrăvuri fără legătură cu ea** (28.8c E01,
@@ -322,7 +338,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 
 Din ADR 0290, nimic: toate feliile (a–f) și 28.8↑g sunt gata. Din ADR 0291 (după audit): toate feliile liniei sunt în `main`
 (28.8↑h–l, n–q). Din ADR 0292: 28.8↑r (începutul programului în Rezultat) e în `main`; începutul **înaintea** exportului (1b)
-nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, gata pe ramură. Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
+nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, în `main`; probele după cheie și atribute sunt 28.8↑t, iar fișa de lucru tipărită (lipsa 6, ADR 0293) e 28.8↑u, amândouă gata pe ramură. Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
 pornirea Clasicului, a lui Pas cu pas sau a pasului scurt din Atelier, iar adaosul și trecerea de finisare (9a), după placa 2,
 pe linia aleasă de sesiunea principală. Titlurile în
 română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, „Coborârea”. Telefonul culcat (640 × 360) e rezolvat în 28.8↑l. Pentru alte linii, mai târziu:
@@ -340,5 +356,8 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
 - **Rândul frezei** (cu linia frezelor, 25.11): „Scrisă de mână (ca „Plată Ø6”)” din 16.A↑b-4 lărgea lista „Din frezele mele”
   și rupea rândul. Rezolvat în 28.8↑k fără să schimbe eticheta: lista stă pe rândul ei (la freza operației și la fundul plat),
   iar numărul, diametrul și forma pe rândul de sub ea. Recunoașterea ca notă sub listă rămâne o idee, nu o felie.
-- **Proba „adâncimea”** (`export.desene.spec.ts:48`): cauza celor câteva căderi nu e dovedită (vezi Capcanele); dacă mai cade,
-  se rulează singură, cu `--workers=1`, ca să se vadă așteptarea care expiră.
+- **Proba „adâncimea”** (`export.desene.spec.ts:48`): cauza celor câteva căderi nu e dovedită (vezi Capcanele); pe 29.11, în
+  28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
+  vadă așteptarea care expiră.
+- **Din ADR 0293, pentru mai târziu:** o pagină pe foaie la „Toate foile” (2b) și fișa dopurilor incrustațiilor, fiecare o
+  felie a ei, dacă le cere owner-ul.
