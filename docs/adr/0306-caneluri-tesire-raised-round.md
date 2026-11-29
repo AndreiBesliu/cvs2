@@ -161,6 +161,18 @@ Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune
   profilată mai scurtă decât D (conul sau silueta: coada ar freca peretele, ca la V-carve); o regiune în care nici primul inel nu
   încape; peste 2 000 de bucle pe o trecere.
 
+**Documentul (v36, provizoriu: numărul îl dă sesiunea principală la raport).** O operație `tip: 'tesire'`, cu `tesire:
+{ sectiune }` și `pasLateral` cerute; `latura: 'interior'`, fără urechi, rampă, intrări, degajări sau despărțire; `fundPlat`
+(o singură freză dreaptă, fără frezele de rest) e voie, ca la V-carve. Ușa judecă forma secțiunii (unghiul în (0°, 180°), raza
+pozitivă, 2–200 de puncte de la (0, 0), cu d și z care nu scad); potrivirea cu desenul (contururile închise, conul, profilul)
+e a lucrării, care refuză și câmpurile altor operații pe o teșire (`coborare`, `retragereCompleta`, `directie`, `rest`,
+`strategie`, `incrustatie`) și `tesire` pe alt fel. Migrarea v35 → v36 schimbă doar numărul și refuză un v35 cu o teșire sau
+cu `tesire`. Regulile comune atinse: regiunea păstrată nu judecă teșirea ca inel (`regiune.ts`, ca V-carve-ul), „cât foaia”
+n-o duce prin foaie (`catFoaia`), freza teșirii poate avea orice formă (`motivFormaPeOperatie`: plata, V-ul, bila,
+toroidala, profilul), iar fereastra exportului n-are încă rândul ei (`operatieCuRand`; vine în 16.B↑d-3). În program, întâi
+fundul plat (dacă taie ceva), cu eticheta „teșire, fundul plat cu T…”, apoi freza teșirii, „teșire, până la … mm”; aceeași
+teșire pe mai multe contururi ale piesei e o singură regiune.
+
 ### §4 Raised Round
 
 Aceeași operație ca teșirea (§3), cu forma „rotund”: secțiunea acoperă toată lățimea formei, până la axa medială, iar suprafața

@@ -425,6 +425,7 @@ export const enExport = {
   'export.raport.op.gaurire': 'drilling',
   'export.raport.op.vcarve': 'V-carve',
   'export.raport.op.finisare': 'relief finishing',
+  'export.raport.op.tesire': 'chamfer',
   'export.raport.op.degrosare': 'relief roughing',
   'export.raport.bila': 'ball nose',
   'export.raport.toroidala': 'bull nose r{raza}',

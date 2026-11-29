@@ -6908,3 +6908,52 @@ export const REFUZATE_V35: readonly RefuzV18[] = [
   rF('RI17 o inversare ca listă', docI35([impletit35(inc35({ inversate: [[1, 2]] }))]), 'incrucisari', `${opI}.incrucisari.inversate.0`, 'ADR 0306 §2: un punct { x, y }'),
   rF('RI18 10 001 de inversări', docI35([impletit35(inc35({ inversate: Array.from({ length: 10_001 }, (_, k) => ({ x: k, y: 0 })) }))]), 'incrucisari', `${opI}.incrucisari.inversate`, 'ADR 0306 §2: cel mult 10 000'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v36 (ADR 0306 §3, „Documentul (v36)”): teșirea cu profil (felul `tesire`, cu `tesire: { sectiune }` și `pasLateral` cerute;
+// secțiunea `v` cu unghiul în (0, 180), `rotund` cu raza în (0, 10 000] și spre convex / concav, `puncte` cu 2–200 de perechi
+// [d, z] finite de la [0, 0], cu d și z care nu scad; potrivirea cu desenul e a lucrării). Cazurile pe hârtie, scrise din ADR.
+
+const laV36 = (d: Liber): Liber => cuSchema(d, 36);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v36). */
+const docT36 = (alte: readonly Liber[] = [], schema = 36): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Teșirea `o2` a dreptunghiului, la 4 mm cu pasul 2, inelele la 0,5 mm, cu câmpul `tesire` dat. */
+const tesire36 = (tesire: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', tip: 'tesire', adancime: 4, pas: 2, pasLateral: 0.5, tesire, ...v });
+const sec36 = (sectiune: unknown, v: Liber = {}): Liber => ({ sectiune, ...v });
+
+export const VALIDE_V36: readonly CazV18[] = [
+  ...VALIDE_V35.map((c) => ({ nume: `${c.nume} (v36)`, doc: laV36(c.doc) })),
+  { nume: 'TS01 peretele în V la 90° (ADR 0306 §3)', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }))]) },
+  { nume: 'TS02 peretele rotund, convex (raza la plafon) și concav (o rază mică)', doc: docT36([tesire36(sec36({ fel: 'rotund', raza: 10_000, spre: 'convex' })), tesire36(sec36({ fel: 'rotund', raza: 0.001, spre: 'concav' }), { id: 'o3' })]) },
+  { nume: 'TS03 linia frântă cu un palier și un pas vertical', doc: docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, 1], [3, 1], [3, 2], [5, 4]] }))]) },
+  { nume: 'TS04 două puncte și 200 de puncte (plafonul)', doc: docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [2, 3]] })), tesire36(sec36({ fel: 'puncte', puncte: Array.from({ length: 200 }, (_, k) => [k * 0.1, k * 0.05]) }), { id: 'o3' })]) },
+  { nume: 'TS05 chei necunoscute în teșire și în secțiune rămân', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 60, viitor: 1 }, { viitor: { x: 1 } }))]) },
+  { nume: 'TS06 cu fundul plat (freza dreaptă T2 Ø6) și freza bilă', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }), { scula: { numar: 3, nume: 'bila', diametru: 6, forma: { tip: 'bila' } }, fundPlat: { scula: plata(2, 6), pasLateral: 2.4 } })]) },
+  { nume: 'TS07 `tesire` pe un buzunar (ușa îl primește; lucrarea judecă)', doc: docT36([buzunar({ tesire: sec36({ fel: 'v', unghi: 90 }) })]) },
+];
+
+const opTs = 'piese.0.operatii.1';
+
+export const REFUZATE_V36: readonly RefuzV18[] = [
+  ...REFUZATE_V35.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v37)', doc: docT36([tesire36(sec36({ fel: 'v', unghi: 90 }))], 37), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RS0 un v35 cu `tesire` pe un buzunar (ciocnirea migrării)', docT36([buzunar({ tesire: sec36({ fel: 'v', unghi: 90 }) })], 35), 'ciocnire', `${opTs}.tesire`, 'ADR 0306 §3: nu e un v35 valid'),
+  rF('RS1 teșirea fără `tesire`', docT36([opV18({ id: 'o2', tip: 'tesire', pasLateral: 0.5 })]), 'tesire', `${opTs}.tesire`, 'ADR 0306 §3: cerut pe o teșire'),
+  rF('RS2 teșirea fără `pasLateral`', docT36([opV18({ id: 'o2', tip: 'tesire', tesire: sec36({ fel: 'v', unghi: 90 }) })]), 'pas-lateral', `${opTs}.pasLateral`, 'ADR 0306 §3: cerut pe o teșire'),
+  rF('RS3 teșirea ca text', docT36([tesire36('v90')]), 'tesire', `${opTs}.tesire`, 'ADR 0306 §3: un obiect'),
+  rF('RS4 secțiunea lipsă', docT36([tesire36({})]), 'tesire', `${opTs}.tesire.sectiune`, 'ADR 0306 §3: cerută'),
+  rF('RS5 felul secțiunii necunoscut', docT36([tesire36(sec36({ fel: 'ogee' }))]), 'tesire', `${opTs}.tesire.sectiune.fel`, 'ADR 0306 §3: v, rotund sau puncte'),
+  rF('RS6 unghiul 0', docT36([tesire36(sec36({ fel: 'v', unghi: 0 }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: în (0, 180)'),
+  rF('RS7 unghiul 180', docT36([tesire36(sec36({ fel: 'v', unghi: 180 }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: sub 180'),
+  rF('RS8 unghiul NaN', docT36([tesire36(sec36({ fel: 'v', unghi: Number.NaN }))]), 'tesire', `${opTs}.tesire.sectiune.unghi`, 'ADR 0306 §3: un număr finit'),
+  rF('RS9 raza 0', docT36([tesire36(sec36({ fel: 'rotund', raza: 0, spre: 'convex' }))]), 'tesire', `${opTs}.tesire.sectiune.raza`, 'ADR 0306 §3: peste 0'),
+  rF('RS10 raza 10 000,001 mm', docT36([tesire36(sec36({ fel: 'rotund', raza: 10_000.001, spre: 'concav' }))]), 'tesire', `${opTs}.tesire.sectiune.raza`, 'ADR 0306 §3: cel mult 10 000'),
+  rF('RS11 `spre` necunoscut', docT36([tesire36(sec36({ fel: 'rotund', raza: 3, spre: 'drept' }))]), 'tesire', `${opTs}.tesire.sectiune.spre`, 'ADR 0306 §3: convex sau concav'),
+  rF('RS12 un singur punct', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: cel puțin 2'),
+  rF('RS13 201 puncte', docT36([tesire36(sec36({ fel: 'puncte', puncte: Array.from({ length: 201 }, (_, k) => [k * 0.1, k * 0.05]) }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: cel mult 200'),
+  rF('RS14 primul punct nu e [0, 0]', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0.1, 0], [2, 3]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: de la [0, 0]'),
+  rF('RS15 d scade', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [2, 1], [1, 2]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: d nu scade'),
+  rF('RS16 z scade', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, 2], [2, 1]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte`, 'ADR 0306 §3: z nu scade'),
+  rF('RS17 o pereche cu z NaN', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, Number.NaN]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: finită'),
+  rF('RS18 un punct ca obiect', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], { d: 1, z: 1 }] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: o pereche [d, z]'),
+];

@@ -291,6 +291,7 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     34: ['canelura'],
     // ADR 0306 §2 (v35): câmpul `incrucisari` al operației (necunoscut la v34, deci ciocnirea migrării).
     35: ['incrucisari'],
+    36: ['tesire'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

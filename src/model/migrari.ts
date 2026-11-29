@@ -884,6 +884,25 @@ function v34v35(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v35 → v36 (ADR 0306 §3, „Documentul (v36)”): teșirea cu profil, schimbă doar numărul. Un v35 cu o operație `tesire` sau cu
+ * câmpul `tesire` (necunoscut la v35) nu e un v35 valid: migrarea îl refuză, ca să nu-l facă v36 pe tăcute.
+ */
+function v35v36(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o)) continue;
+      const unde = `operația v35 ${String(o['id'])} din piesa ${String(p['id'])}`;
+      if (o['tip'] === 'tesire') return { ok: false, motiv: `${unde} e o teșire, pe care v36 o aduce: nu e un document v35 valid` };
+      if (Object.hasOwn(o, 'tesire')) return { ok: false, motiv: `${unde} are deja \`tesire\`, pe care v36 îl aduce: nu e un document v35 valid` };
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 36 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -934,5 +953,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   32: v32v33,
   33: v33v34,
   34: v34v35,
+  35: v35v36,
 };
 
