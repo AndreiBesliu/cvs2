@@ -79,6 +79,26 @@ async function fisier(browser: Browser, fara: boolean): Promise<Buffer> {
   return f.octeti;
 }
 
+/** Amprentele hărților și ale dalelor din baza reliefurilor a browserului, sortate. */
+async function inBazaReliefului(page: Page): Promise<{ harti: string[]; dale: string[] }> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-relief');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const chei = (magazin: string): Promise<string[]> => new Promise((ok, eroare) => {
+      if (!db.objectStoreNames.contains(magazin)) { ok([]); return; }
+      const r = db.transaction(magazin).objectStore(magazin).getAllKeys();
+      r.onsuccess = () => { ok((r.result as string[]).sort()); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const rez = { harti: await chei('harti'), dale: await chei('dale') };
+    db.close();
+    return rez;
+  });
+}
+
 async function aduce(page: Page, octeti: Buffer, nume = 'adus.cvs2'): Promise<void> {
   await fereastra(page).locator('[data-camp="fisier-proiect"]').setInputFiles({ name: nume, mimeType: 'application/octet-stream', buffer: octeti });
 }
@@ -132,6 +152,12 @@ test('„Deschide un fișier…” într-un browser gol aduce proiectul în list
   await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „Proiect 1 (2)”.');
   await expect(carton(page, 'Proiect 1').locator('[data-deschis]')).toHaveCount(1);
   await expect(carton(page, 'Proiect 1 (2)').locator('.proiect-miniatura img.proiect-desen')).toHaveCount(1);
+  // Harta și dalele reliefului din fișier sunt acum în baza reliefurilor a acestui browser, toate.
+  const f = await citesteCvs2(new Uint8Array(octeti), sha256);
+  if (!f.ok) throw new Error(f.motiv);
+  const dinFisier = (fel: string): string[] => f.resurse.filter((x) => x.fel === fel).map((x) => x.amprenta).sort();
+  expect(dinFisier('dala').length).toBeGreaterThan(0);
+  expect(await inBazaReliefului(page)).toEqual({ harti: dinFisier('harta'), dale: dinFisier('dala') });
 
   await carton(page, 'Proiect 1 (2)').locator('[data-buton="deschide"]').click();
   await expect(randuri(page)).toHaveCount(2);
@@ -158,8 +184,10 @@ test('un fișier salvat „Fără imagini și reliefuri” se deschide, iar reli
 test('un fișier care nu e un proiect e refuzat cu motivul lui, iar lista rămâne cum era', async ({ page }) => {
   await page.goto('/');
   await pornita(page);
-  await deschideFereastra(page);
+  // Un document bun, luat înaintea refuzurilor: fereastra rămâne deschisă între ele și fișierul bun.
+  const textBun = await documentGol(page);
   const eroare = fereastra(page).locator('.proiecte-eroare');
+  await expect(cartonase(page)).toHaveCount(1);
   await aduce(page, Buffer.from('nu sunt o arhivă'), 'text.cvs2');
   await expect(eroare).toHaveText('„text.cvs2” nu e un fișier de proiect (.cvs2).');
   await expect(cartonase(page)).toHaveCount(1);
@@ -170,7 +198,7 @@ test('un fișier care nu e un proiect e refuzat cu motivul lui, iar lista rămâ
   await expect(eroare).toHaveText(/^Documentul din „stricat\.cvs2” nu se deschide: .+/);
   await expect(cartonase(page)).toHaveCount(1);
   // Un fișier bun, după refuzuri: eroarea dispare.
-  const bun = scrieCvs2({ nume: 'Gol', data: '2026-11-29T18:30:00.000Z', aplicatie: 'proba', schema: 33, document: await documentGol(page), resurse: [], miniatura: null, faraResurse: false });
+  const bun = scrieCvs2({ nume: 'Gol', data: '2026-11-29T18:30:00.000Z', aplicatie: 'proba', schema: 33, document: textBun, resurse: [], miniatura: null, faraResurse: false });
   if (!bun.ok) throw new Error(bun.motiv);
   await aduce(page, Buffer.from(bun.octeti), 'gol.cvs2');
   await expect(carton(page, 'Gol')).toHaveCount(1);
