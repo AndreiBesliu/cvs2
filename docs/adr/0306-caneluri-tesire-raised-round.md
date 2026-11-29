@@ -130,6 +130,37 @@ decalate ale conturului (`offsetRegiune`), cu Z calculat pentru forma frezei (bi
 exactă (freza coborâtă pe suprafață, „drop-cutter” pe distanța la margine), plus fundul plat cu freza dreaptă (ca la V-carve).
 Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune cu editorul de forme al Reliefului 2.
 
+**Precizarea (16.B↑d, 29.11).** Ce înseamnă §3 pe geometrie, scris înaintea probelor:
+
+- **Secțiunea** S(d), adâncimea peretelui la distanța d ≥ 0 de contur, spre interior: nedescrescătoare, cu S(0) = 0. Trei feluri:
+  `{ fel: 'v', unghi }`, S(d) = d·cot(θ/2), θ în (0°, 180°) (unghiul inclus, ca la freza în V: 90° dă un perete la 45°);
+  `{ fel: 'rotund', raza, spre }`, un sfert de cerc de rază ρ > 0, `convex` (muchia rotunjită: S(d) = ρ − √(ρ² − d²)) sau
+  `concav` (scobit: S(d) = √(ρ² − (ρ − d)²)), pe d în [0, ρ]; `{ fel: 'puncte', puncte }`, o linie frântă de 2–200 de puncte
+  (d, z), de la (0, 0), cu d și z nedescrescătoare (un pas vertical sau orizontal e voie), S fiind z-ul ei. **După capătul
+  secțiunii, peretele coboară vertical** (S = ∞), deci fundul plat începe unde S atinge D, sau la capătul secțiunii.
+  Ogee-ul și silueta din „Frezele mele” ajung în document ca `puncte` (felia interfeței).
+- **Ținta:** în regiune (contururile închise, citite par-impar), z = −min(D, S(d)), cu d distanța exactă la contur; în afara ei,
+  fața (0). Nimic tăiat sub țintă, peste toleranța simulării.
+- **Cota pe un inel:** centrul frezei merge pe inelele regiunii decalate cu δ (`offsetRegiune`). Toate punctele unui inel stau
+  la δ de contur, deci cota e una pe inel: Z(δ) = max pe r în [0, R] de −min(D, S(max(0, δ − r))) − h(r), cu h silueta frezei
+  (plata, bila, toroidala, V-ul, profilul) și R raza ei. E exact cota cea mai joasă la care freza nu trece sub țintă: distanța la
+  contur scade cu cel mult 1 pe mm, deci nicio țintă nu e mai sus, iar pe drumul spre cel mai apropiat punct al conturului scade
+  exact cu 1, deci maximul e atins. Funcția are o parte crescătoare în r (ținta) și una descrescătoare (silueta), deci maximul se
+  găsește prin înjumătățire cu margini sigure (pe [a, b], cel mult ținta în b plus silueta în a): cota luată e marginea de sus,
+  la cel mult 0,0005 mm peste maxim (sub rotunjirea G-code-ului), niciodată sub el: pe un palier (V-ul pe un perete cu același
+  unghi), marginea se strânge doar cu lățimea bucății, deci o toleranță mai mică ar cere milioane de bucăți.
+- **Inelele:** la δ = j·s (s, pasul lateral, în (0, R]), j = 1, 2, …, până la δ_D, cel mai mic δ cu Z(δ) = −D (prin înjumătățire),
+  inclusiv el. Cu freza dreaptă, ele se opresc acolo; fără ea, continuă la −D, la s unul de altul, cât există (creasta fundului,
+  cel mult h(s), ca la buzunar). Pe fiecare trecere k (nivelurile `adancimiTreceri`), un inel se taie doar dacă Z(δ) e sub
+  nivelul k − 1, la max(Z(δ), −nivel k): fiecare trecere scoate cel mult pasul. Ordinea pe trecere: dinăuntru în afară; fiecare
+  buclă, coborâtă din Z-ul de siguranță cu avansul de plonjare. Sensul ca la buzunar (urcare: exteriorul trigonometric, găurile
+  orar; opoziție: invers).
+- **Fundul plat cu freza dreaptă** (ca la V-carve, ADR 0091): pe fiecare nivel L, buzunarul ei în regiunea decalată cu
+  w(L) + 0,002 mm, w(L) cel mai mic d cu S(d) ≥ L; întâi ea, apoi freza teșirii.
+- **Refuzurile:** o secțiune greșită, adâncimea, pasul, pasul lateral în afara (0, R], un contur deschis; freza în V sau
+  profilată mai scurtă decât D (conul sau silueta: coada ar freca peretele, ca la V-carve); o regiune în care nici primul inel nu
+  încape; peste 2 000 de bucle pe o trecere.
+
 ### §4 Raised Round
 
 Aceeași operație ca teșirea (§3), cu forma „rotund”: secțiunea acoperă toată lățimea formei, până la axa medială, iar suprafața
