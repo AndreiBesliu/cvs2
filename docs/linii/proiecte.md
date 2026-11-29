@@ -44,6 +44,9 @@ principală, pe ramura ei, între uniri.
 - 29.11: nota și ramura; **ADR 0370 propus**, cu patru întrebări la owner (ce conține fișierul, unde „trăiește”
   proiectul, ce face „Șterge”, când vin proiectele în cont). Schița: tabla „Proiectele” de pe canvas-ul aranjamentelor
   (două file: „Proiectele mele”, „Versiunile proiectului deschis”). Codul, după răspunsuri, cu 15.C↑a-1 întâi.
+- 29.11: **ADR 0370 acceptat de owner, cu 1c, 2a, 3a, 4a** (formularul întrebărilor): „Tot, cu bifă” (arhiva întreagă,
+  cu bifa „Fără imagini și reliefuri” la salvare); „În browser, fișier legat mai târziu”; „Coș de 30 de zile”;
+  proiectele în cont, „Imediat după”. În lucru: 15.C↑a-1 (depozitul pe proiecte, fără interfață).
 
 ## Capcanele găsite la cercetare
 

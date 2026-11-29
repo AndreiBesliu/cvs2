@@ -1,10 +1,11 @@
 # ADR 0370: Proiectele: mai multe proiecte în browser, fișierul `.cvs2`, lista versiunilor
 
-**Starea:** propus pe 29.11.2026, de sesiunea principală, pe ramura `wip/15.C-proiecte` (felia 15.C↑, adusă din etapa
-15). Linia a fost hotărâtă de owner pe 13.11 („Da la toate”, ADR 0250, „Completarea din 13.11”: „Mai multe proiecte,
+**Starea:** acceptat pe 29.11.2026, de owner, cu răspunsurile 1c, 2a, 3a, 4a (formularul întrebărilor, în sesiunea
+principală: „Tot, cu bifă”; „În browser, fișier legat mai târziu”; „Coș de 30 de zile”; „Imediat după”). Propus în
+aceeași zi de sesiunea principală, pe ramura `wip/15.C-proiecte` (felia 15.C↑, adusă din etapa 15). Linia a fost hotărâtă de owner pe 13.11 („Da la toate”, ADR 0250, „Completarea din 13.11”: „Mai multe proiecte,
 fișierul `.cvs2`, lista versiunilor […] sunt o linie a depozitului”) și pornită pe 29.11 („ok, ridica plafonul la 1200 kB
 si porneste cele patru si poti incepe 4.Proiectele”). Schița e tabla „Proiectele” a canvas-ului aranjamentelor.
-**Întrebările pentru owner sunt la capăt; codul vine după răspunsuri.**
+**Întrebările și răspunsurile owner-ului sunt la capăt.**
 
 ## Problema
 
@@ -54,7 +55,8 @@ Fișierul e o **arhivă ZIP** (scriitorul `src/io/scrieZip.ts`, cititorul `src/e
   numele proiectului, data, lista resurselor (calea, felul, amprenta, mărimea);
 - `document.json`: JSON-ul canonic, aceiași octeți pe care îi ține browserul;
 - `resurse/…`: octeții pe care documentul îi ține doar ca amprentă (imaginile de pe foaie, dalele reliefului), fiecare
-  sub amprenta lui SHA-256;
+  sub amprenta lui SHA-256. **La salvare, bifa „Fără imagini și reliefuri” le lasă afară** (răspunsul 1c): fișierul
+  iese mic, iar fereastra spune mărimea în ambele feluri și că, pe alt calculator, acelea vor lipsi;
 - `miniatura.svg`.
 
 **Deschiderea** trece documentul prin aceeași ușă ca proiectul salvat (ușa curentă, apoi migrările), verifică amprenta
@@ -97,8 +99,11 @@ care lasă omul să facă al doilea proiect: o întoarcere cu o versiune a aplic
 
 ### 8. Ștergerea
 
-Ștergerea cere confirmarea, cu numele proiectului. Un proiect deschis în altă filă nu se șterge („e deschis în altă
-filă”). Restul, la întrebarea 3.
+„Șterge…” mută proiectul în **„Proiecte șterse”** (răspunsul 3a): nu se mai vede în listă, dar versiunile și resursele
+lui rămân. De acolo se poate readuce 30 de zile („Readu-l”) sau șterge de tot („Șterge de tot…”, cu confirmarea pe
+numele lui). După 30 de zile pleacă singur, la curățarea de la pornire, cu versiunile lui; resursele pe care nu le mai
+folosește niciun proiect pleacă la curățarea lor obișnuită. Un proiect deschis în altă filă nu se șterge („e deschis
+în altă filă”).
 
 ## Feliile
 
@@ -108,8 +113,8 @@ filă”). Restul, la întrebarea 3.
 | 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește, duplică, șterge; miniatura; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
 | 15.C↑b | Fișierul `.cvs2`: „Salvează ca fișier…”, „Deschide un fișier…”, lăsat pe planșă, cu resursele; documentul simplu și `.json.gz`. | oracol independent (Python: `zipfile`, `hashlib`) pe fișierul scris; dus-întors pe aceiași octeți ai documentului; un proiect cu imagine și relief, deschis într-un browser gol |
 | 15.C↑c | Versiunile: lista, data, acțiunea, „Deschide ca proiect nou”. | e2e: o versiune veche deschisă alături, proiectul de acum neatins |
-| 15.C↑d | La cuvântul owner-ului: proiectul legat de un fișier (întrebarea 2). | — |
-| 15.C↑e… | La cuvântul owner-ului, cu ADR 0371: proiectele în cont, fluxul telefonului (întrebarea 4). | — |
+| 15.C↑d | Proiectul legat de un fișier, în Chrome și Edge: Ctrl+S scrie înapoi în fișierul din care a fost deschis (răspunsul 2a: „mai târziu”, după c). | — |
+| 15.C↑e… | Proiectele în cont și fluxul telefonului, imediat după (răspunsul 4a), cu ADR 0371 și întrebările lor. | — |
 
 **Mărimea, estimată:** pornirea +0,2…0,4 kB (doar id-ul proiectului filei); totalul +10…14 kB (fereastra, fișierul,
 miniatura; mesajele sunt date). Documentul rămâne v32: nimic din proiect nu intră în schemă. Nimic pe server până la
@@ -154,3 +159,7 @@ miniatura; mesajele sunt date). Documentul rămâne v32: nimic din proiect nu in
    plan le are);
    b) mai târziu, odată cu facturarea;
    c) înaintea fișierului `.cvs2`.
+
+**Răspunsurile owner-ului (29.11): 1c, 2a, 3a, 4a.** Fișierul e arhiva întreagă, cu bifa „Fără imagini și reliefuri”
+la salvare; proiectul stă în browser, iar legarea de fișier vine mai târziu (15.C↑d); „Șterge” duce în coșul de 30 de
+zile; proiectele în cont vin imediat după feliile a–c, cu ADR-ul lor.
