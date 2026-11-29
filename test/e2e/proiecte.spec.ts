@@ -574,6 +574,25 @@ test('ștergerea altui proiect lasă „ultimul deschis” cum era', async ({ pa
   expect(await page.evaluate(() => localStorage.getItem('cncvs2.proiect'))).toBe(altul);
 });
 
+test('numele unui proiect șters e liber și pentru un proiect nou: cel propus îl ia, fără să-l sară', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
+  await proiectNou(page, 'Altul');
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="sterge"]').click();
+  await expect(cos(page).locator('summary')).toHaveText('Proiecte șterse (1)');
+  // Cu „Proiect 1” în „Proiecte șterse”, numele propus e iar „Proiect 1”, iar proiectul făcut fără nume îl primește.
+  await expect(fereastra(page).locator('#proiect-nou-nume')).toHaveAttribute('placeholder', 'Proiect 1');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 1').locator('[data-deschis]')).toHaveText('deschis aici');
+  await expect(carton(page, 'Proiect 1')).not.toHaveAttribute('data-proiect', 'proiect');
+  await expect(cos(page).locator('summary')).toHaveText('Proiecte șterse (1)');
+});
+
 test('un proiect șters, deschis din nou din adresa lui, se întoarce în listă, cu desenul lui', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'cerc');
