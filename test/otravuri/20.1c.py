@@ -70,6 +70,9 @@ o('F05', FM, '  const schimbaUnitate = (u: Unitate): void => {\n    unitateTinut
 o('F06', IC, "  if (esteModel(f.name, f.type)) {\n    return f.size > OCTETI_MODEL",
   "  if (false) {\n    return f.size > OCTETI_MODEL", 'e2e', 'un STL refuzat ca tip necunoscut')
 
+o('F07', 'src/app/App.tsx', "      import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);\n", '', 'e2e',
+  'rețelele nefolosite nu se curăță la pornire')
+
 SETURI = {
     'stocare': ['test/unit/model3d.stocare.test.ts'],
     'celula': ['test/unit/model3d.celula.test.ts'],

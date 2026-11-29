@@ -17852,3 +17852,12 @@ vigoare, „unește ce se poate”.
 - **Registrul:** decizia, rândul de stare, frazele despre numărul schemei (un câmp nou ia v38), indexul liniilor, nota
   sesiunii principale.
 
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-4, curățarea rețelelor la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu 20.1↑c”
+
+**Started:** 18:05.
+**Completed:** 18:25.
+
+- `main` (`93b54b2b`, v33) adus în ramură; notele liniei trec pe v36 pentru forma `model`.
+- `App.tsx` cheamă curățarea bazei `cncvs2-modele` la pornire; proba e2e și otrava F07.

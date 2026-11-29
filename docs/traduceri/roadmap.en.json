@@ -3393,6 +3393,10 @@
       "ro": "Erori și Diagnoza",
       "en": "Errors and Diagnostics"
     },
+    "9a7c39478acab1a1": {
+      "ro": "**Curățarea rețelelor la pornire** (ADR 0350 §2): `App.tsx` cheamă `curataLaPornire` din `src/app/modelStocare.ts` la zece secunde după pornire, în fila care scrie, ca la imagini și reliefuri: o rețea pe care n-o folosește nici documentul, nici o versiune a vreunui proiect, pusă de cel puțin o zi, pleacă. Proba e2e în `test/e2e/model3d.spec.ts` (rețeaua altui proiect rămâne, cea nouă rămâne, cea veche nefolosită pleacă). Otrava F07 (legătura scoasă), prinsă. Pornirea +0, totalul +0.",
+      "en": "**Cleaning the meshes at startup** (ADR 0350 §2): `App.tsx` calls `curataLaPornire` from `src/app/modelStocare.ts` ten seconds after startup, in the writing tab, as for images and reliefs: a mesh used neither by the document nor by any version of any project, stored at least a day ago, is removed. The e2e test in `test/e2e/model3d.spec.ts` (another project's mesh stays, the new one stays, the old unused one goes). The poison F07 (the call removed), caught. Startup +0, total +0."
+    },
     "9a7e6ef50318aa04": {
       "ro": "Unealta Transformare, extensia barei, editarea formelor după plasare",
       "en": "The Transform tool, the bar extension, editing shapes after placement"
@@ -4872,6 +4876,10 @@
     "de5d692e2507f6fe": {
       "ro": "Datele",
       "en": "The data"
+    },
+    "de6a568b921a8de9": {
+      "ro": "Curățarea rețelelor la pornire",
+      "en": "Cleaning the meshes at startup"
     },
     "def68b9cbb49dd16": {
       "ro": "**Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw** (fără mașină; ADR 0284, partea D; răspunsurile owner-ului din 25.11 la cele trei întrebări ale lui 3.Cf, puse în sesiunea liniei: „Alipirea la prinderi”, „Puncte în vederea 3D”, „Da, piesa alipită urmează baza”; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.34.0). Piesa aleasă din model își arată prinderile, ca puncte în vederea 3D și ca numere în editor, pe feluri; una aleasă e ținta, iar piesa următoare („Alipește în model”) se așază cu prinderea ei pe ea, cu prinderea care o întoarce cel mai puțin. **Piesa alipită rămâne legată de bază:** o urmează când baza e mutată sau rotită, în lanț (grindă, ax, roată). Butoanele ei: „Altă prindere”, „Alt loc pe bază”, „Rotește ↻” (în jurul prinderii), „Glisează” (câte 4 mm, doar pe o tijă) și „Desprinde”. Desprinsă, e din nou pe grilă dacă stă drept pe ea; altfel rămâne liberă (mutată în mm, rotită în jurul mijlocului cutiei ei). Baza scoasă lasă piesele pe loc; o piesă schimbată în editor își ține legăturile cât prinderile rămân în același loc al ei. Locul de pe grilă rămâne în date ca loc de rezervă: un model cu o legătură stricată se deschide, iar unul ținut de dinainte, neschimbat. Motorul: `transfGrila`, `transfPrins`, `rezolvaModel`, `potriviriPrindere`, `seGliseaza`, `grilaDinTransf`, `cutieTransf`, `rotitLiber`, `prindereaRamasa`, pure. **Probele:** unitară, scrisă întâi (`trenulet.alipire.test.ts`, 15, pe hârtie), e2e (`trenulet.alipire.spec.ts`, 7 scenarii: scena, judecată prin mărimea modelului; punctul din vedere, atins în mijlocul pânzei) și proba în engleză din cvs2. Pluginul: unitare 283 / 283, e2e 111 / 111. **Otrăvurile:** `3.Cf-1.py`, 132 (motorul 53 / 53 (49 la prima rulare; patru scăpate, prinse după întărirea probei; a cincea, echivalentă, scoasă cu codul ei), atelierul 75 / 75, textele 4 / 4); `3.Cf-1-en.py`, 13 / 13. Listele lui 3.Tu, aduse la zi (30 de ancore mutate), rulate din nou: 30 / 30. Unealta de otrăvuri poate sări build-ul aplicației (`E2E_BUILD = False`) pentru spec-urile care își fac pagina din surse. Doar pachetul extensiei se schimbă (524,4 kB); aplicația, neatinsă. Rămân din 3.Cf: orientarea de mână pe trei axe și pozițiile la jumătate de pas (3.Cf-2)",

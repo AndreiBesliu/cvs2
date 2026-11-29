@@ -872,6 +872,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
       // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
       import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      // Rețelele modelelor 3D nefolosite (ADR 0350 §2), la fel.
+      import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);

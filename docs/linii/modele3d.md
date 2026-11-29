@@ -114,6 +114,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   manual. Pornirea +0, totalul +6,7 kB (974,7 / 1 200). **Urmează felia cu schema nouă** (forma `model` în document,
   „Importă”, desenul pe planșă, secțiunea Modelul): v33 e în `main` (16.B↑a), iar v34 și v35 sunt ale frezelor (16.B↑b, 16.B↑c), deci **forma
   `model` ia v36** (migrarea v35 → v36, „mai nouă” = 37, dată de sesiunea principală pe 29.11, după ce v35 intră în `main`).
+  - 20.1↑c-4: curățarea rețelelor nefolosite, legată la pornire în `App.tsx` (ca la imagini și reliefuri), cu proba e2e.
   - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
     previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
 

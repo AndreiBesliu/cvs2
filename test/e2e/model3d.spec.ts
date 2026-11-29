@@ -78,3 +78,62 @@ test('triunghiurile stricate se numără; refuzurile au motivul lor; Escape și 
   }
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
 });
+
+const hex = (c: string): string => c.repeat(64);
+
+test('curățarea de la pornire: rețelele vechi pe care nu le folosește niciun proiect pleacă; cele folosite și cele noi rămân', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  const M1 = hex('a'), M2 = hex('b'), M3 = hex('c');
+  await page.evaluate(async ({ M1, M2, M3 }) => {
+    const deschide = (nume: string, creeaza: (db: IDBDatabase) => void): Promise<IDBDatabase> => new Promise((ok, eroare) => {
+      const r = indexedDB.open(nume, 1);
+      r.onupgradeneeded = () => { creeaza(r.result); };
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const scris = (tx: IDBTransaction): Promise<void> => new Promise((ok, eroare) => {
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { eroare(tx.error); };
+    });
+    const demult = Date.now() - 2 * 24 * 60 * 60 * 1000;
+    // Baza modelelor, cum o face aplicația (`modelStocare.ts`).
+    const modele = await deschide('cncvs2-modele', (db) => { db.createObjectStore('retele', { keyPath: 'amprenta' }).createIndex('la', 'la'); });
+    let tx = modele.transaction('retele', 'readwrite');
+    tx.objectStore('retele').put({ amprenta: M1, octeti: new Uint8Array([1]), la: demult });
+    tx.objectStore('retele').put({ amprenta: M2, octeti: new Uint8Array([2]), la: demult });
+    tx.objectStore('retele').put({ amprenta: M3, octeti: new Uint8Array([3]), la: Date.now() });
+    await scris(tx);
+    modele.close();
+    // O versiune a altui proiect folosește M1 (curățarea o citește din text, fără ușă).
+    const proiecte = await deschide('cncvs2-proiecte', () => undefined);
+    tx = proiecte.transaction('versiuni', 'readwrite');
+    tx.objectStore('versiuni').put(JSON.stringify({
+      schema: 99, rev: 1, foi: [],
+      piese: [{ radacina: { tip: 'element', forma: { tip: 'model', retea: M1, nume: 'piesa.stl' } } }],
+    }), ['p00000000model', 1]);
+    await scris(tx);
+    proiecte.close();
+  }, { M1, M2, M3 });
+
+  // Fila pornește din nou și scrie: curățarea ei vine la zece secunde după pornire.
+  await page.reload();
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  const ramase = (): Promise<string[]> => page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-modele', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const k = await new Promise<IDBValidKey[]>((ok, eroare) => {
+      const r = db.transaction('retele').objectStore('retele').getAllKeys();
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return (k as string[]).sort();
+  });
+  // M2: veche și nefolosită, pleacă (dovada că a rulat curățarea). M1: a altui proiect. M3: pusă acum (plasa de o zi).
+  await expect.poll(ramase, { timeout: 40_000 }).toEqual([M1, M3]);
+});
