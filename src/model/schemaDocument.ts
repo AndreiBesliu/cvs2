@@ -76,8 +76,45 @@ const SchemaCale = v.pipe(
  * șase, ochiul și amprenta hărții dalelor (64 de cifre hexazecimale mici). Octeții dalelor stau în afara documentului.
  */
 const latRelief = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(LATURA_RELIEF_MAXIMA));
+/**
+ * Rețeta unui strat din formă (ADR 0325 §1, felia 19.1↑c): contururile închise (fiecare cu cel puțin 2 vârfuri, arcele reale,
+ * cu raza în plafon, ca la o cale), cel mult `contururiReteta`, cu cel mult `varfuriReteta` de vârfuri cu totul; celula
+ * măsurării, ca a unui relief; profilul cu valorile lui (ca în `motivForma`, `src/relief/forme.ts`): înălțimea finită, unghiul în
+ * (0°, 90°), raza pozitivă; startul și limita finite, scara pozitivă.
+ */
+const SchemaConturReteta = v.pipe(
+  v.looseObject({ varfuri: v.pipe(v.array(v.looseObject({ p: SchemaPunct, s: SchemaSegment })), v.minLength(2, 'un contur al rețetei are cel puțin 2 vârfuri')) }),
+  v.check((c) => arceleReale({ inchis: true, varfuri: c.varfuri }, (a, b) => a.x !== b.x || a.y !== b.y), 'un arc al rețetei are capetele în același punct: n-are cerc'),
+  v.check((c) => arceleReale({ inchis: true, varfuri: c.varfuri }, (a, b, bulge) => {
+    const k = Math.abs(bulge);
+    return (Math.hypot(b.x - a.x, b.y - a.y) / 4) * (k + 1 / k) <= PLAFON.latura;
+  }), `un arc al rețetei are raza peste ${PLAFON.latura} mm`),
+);
+const SchemaProfilStrat = v.variant('fel', [
+  v.looseObject({ fel: v.literal('plan'), inaltime: finit }),
+  v.looseObject({ fel: v.literal('unghi'), unghi: v.pipe(v.number(), v.finite(), v.gtValue(0), v.ltValue(90)) }),
+  v.looseObject({ fel: v.literal('rotunjit'), raza: v.pipe(v.number(), v.finite(), v.gtValue(0)), inaltime: finit }),
+  v.looseObject({ fel: v.literal('cupola'), inaltime: finit }),
+]);
+const SchemaReteta = v.pipe(
+  v.looseObject({
+    tip: v.literal('forma'),
+    celula: v.pipe(v.number(), v.finite(), v.minValue(CELULA_RELIEF_MINIMA), v.maxValue(CELULA_RELIEF_MAXIMA)),
+    contururi: v.pipe(
+      v.array(SchemaConturReteta),
+      v.minLength(1, 'o rețetă are cel puțin un contur'),
+      v.maxLength(PLAFON.contururiReteta, `o rețetă are cel mult ${PLAFON.contururiReteta} de contururi`),
+    ),
+    profil: SchemaProfilStrat,
+    start: finit,
+    scara: v.pipe(v.number(), v.finite(), v.gtValue(0)),
+    limita: v.optional(finit),
+  }),
+  v.check((r) => r.contururi.reduce((n, c) => n + c.varfuri.length, 0) <= PLAFON.varfuriReteta, `o rețetă are cel mult ${PLAFON.varfuriReteta} de vârfuri`),
+);
 const SchemaStratRelief = v.looseObject({
   id: Id, nume: Nume, mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
+  reteta: v.optional(SchemaReteta),
 });
 const SchemaRelief = v.pipe(
   v.looseObject({

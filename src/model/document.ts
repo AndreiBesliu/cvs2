@@ -77,6 +77,10 @@ export const PLAFON = {
   imagini: 100,
   /** Cotele unei foi (ADR 0330). */
   cote: 2_000,
+  /** Contururile rețetei unui strat din formă (ADR 0325 §1, felia 19.1↑c). */
+  contururiReteta: 10_000,
+  /** Vârfurile tuturor contururilor rețetei unui strat (ca vârfurile unei căi). */
+  varfuriReteta: 50_000,
 } as const;
 
 export type Matrice = { a: number; b: number; c: number; d: number; e: number; f: number };
@@ -102,8 +106,31 @@ export type FormaDoc =
  */
 export const MODURI_RELIEF = ['aduna', 'scade', 'inalt', 'jos', 'inlocuieste', 'inmulteste'] as const;
 export type ModRelief = (typeof MODURI_RELIEF)[number];
-/** Un strat al unui relief (ADR 0310 §1): `dale` e amprenta hărții dalelor lui (ADR 0311 §6), cu octeții în afara documentului. */
-export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; [cheie: string]: unknown };
+/**
+ * Profilul unui strat din formă (ADR 0325 §1): înălțimea după distanța d la contur, în mm pe foaie: plan (H), în unghi
+ * (d · tan α, α în grade, în (0, 90)), rotunjit (raza ρ > 0, apoi platou la H) sau cupolă (H · √(1 − (1 − d / D)²)).
+ */
+export type ProfilStrat =
+  | { fel: 'plan'; inaltime: number; [cheie: string]: unknown }
+  | { fel: 'unghi'; unghi: number; [cheie: string]: unknown }
+  | { fel: 'rotunjit'; raza: number; inaltime: number; [cheie: string]: unknown }
+  | { fel: 'cupola'; inaltime: number; [cheie: string]: unknown };
+/** Un contur închis al rețetei: vârfurile, ca ale unei căi închise (ADR 0001). */
+export type ConturReteta = { varfuri: VarfDoc[]; [cheie: string]: unknown };
+/**
+ * Rețeta unui strat din formă (ADR 0325 §1, răspunsul 1a, felia 19.1↑c): contururile închise, în sistemul grilei reliefului la
+ * celula `celula` (mm pe foaie ai unei celule la facere: distanțele s-au măsurat la ea), profilul, înălțimea de start, scara și
+ * limita. Cu ea, stratul se redeschide și, unde dalele lipsesc, se reface cu aceeași hartă.
+ */
+export type RetetaStrat = {
+  tip: 'forma'; celula: number; contururi: ConturReteta[]; profil: ProfilStrat; start: number; scara: number; limita?: number;
+  [cheie: string]: unknown;
+};
+/**
+ * Un strat al unui relief (ADR 0310 §1): `dale` e amprenta hărții dalelor lui (ADR 0311 §6), cu octeții în afara documentului;
+ * `reteta`, ce l-a făcut (un strat din formă, ADR 0325), dacă se poate reface.
+ */
+export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; reteta?: RetetaStrat; [cheie: string]: unknown };
 /**
  * Relieful (ADR 0310 §1, ADR 0311 §1, documentul v28): o grilă de nx × ny celule pătrate de latura `celula` (mm), cu originea
  * în colțul stânga-jos, și straturile ei, de jos în sus. Matricea compusă a elementului e o similitudine.

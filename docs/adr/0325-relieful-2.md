@@ -254,3 +254,42 @@ nucleul formelor, adus acum de workerul reliefului.
 
 **Contractul nucleului (ADR 0311)** se extinde, fără să se schimbe: cererea nouă `din-forma`, codul de refuz `forma`, tipul
 `ConturForma`. Baza reliefurilor și oracolul 3D, neatinse.
+
+## Implementarea 19.1↑c (rețeta în document)
+
+**Contractul** (câmpul nou, opțional, al unui strat de relief; numărul schemei îl dă sesiunea principală):
+
+`reteta`: `{ tip: 'forma', celula, contururi, profil, start, scara, limita? }`. Câmpurile:
+- `celula`: finită, în [0,001, 100] mm, ca a unui relief. E celula pe foaie de la facere: distanțele s-au măsurat la ea.
+- `contururi`: o listă de 1 … 10 000 de contururi închise. Fiecare e `{ varfuri }`, cu cel puțin 2 vârfuri, ca vârfurile unei
+  căi (`{ p: { x, y }, s }`):
+  - x, y finite, în ±10 000 000 mm;
+  - `s` e `L`, `A` (bulge finit, diferit de 0) sau `C` (c1, c2 puncte);
+  - un arc are capetele diferite și raza (L / 4) · (|β| + 1 / |β|) cel mult 10 000 mm (L e coarda);
+  - cu totul, cel mult 50 000 de vârfuri.
+  Sunt în sistemul grilei reliefului, la celula `celula`.
+- `profil`, unul din patru:
+  - `{ fel: 'plan', inaltime }`, cu înălțimea finită;
+  - `{ fel: 'unghi', unghi }`, cu unghiul finit, în (0°, 90°);
+  - `{ fel: 'rotunjit', raza, inaltime }`, cu raza finită > 0 și înălțimea finită;
+  - `{ fel: 'cupola', inaltime }`, cu înălțimea finită.
+- `start` e finit, `scara` e finită și > 0, iar `limita`, dacă e, e finită.
+- Câmpurile necunoscute se păstrează, ca peste tot.
+
+Ușa nu judecă dacă rețeta dă harta din `dale`, fiindcă asta cere calculul. Aplicația o judecă la refacere: o rețetă care dă
+altă hartă nu pune nimic în locul celei lipsă.
+
+**Facerea:** rețeta e chiar ce intră în workerul reliefului (`retetaForma`, `formaDinReteta`, `src/relief/reteta.ts`). Deci
+stratul refăcut din ea, pe orice calculator, are aceeași hartă.
+
+**Refacerea:** desenul reliefului (`reliefDesenCalcul.ts`) citește fiecare strat vizibil. Un strat cu rețetă, ale cărui dale
+lipsesc din browser, se reface din ea (`citesteSauReface`, `src/app/reliefReteta.ts`) și se păstrează în baza reliefurilor.
+Stratul refăcut se pune doar dacă harta lui e cea din document. Fără dale și fără rețetă, relieful rămâne „lipsă”, ca până acum.
+
+**Editarea:** în lista straturilor, ✎ pe un strat din formă redeschide rețeta: profilul și valorile, cu aceleași contururi.
+„Refă stratul” pune harta nouă și rețeta nouă în același strat (`cuRetetaNoua`); numele, modul și ochiul rămân. E un pas de
+anulare, prin `document.forma`.
+
+**Ce nu e încă:**
+- rețeta nu urmează vectorii de pe foaie (răspunsul 1c);
+- o operație pe un strat cu rețetă îl coace (19.1↑f, răspunsul 2a).

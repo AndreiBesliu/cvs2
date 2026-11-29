@@ -1101,6 +1101,11 @@ profile: **Start height** (added), **Scale** (multiplies the profile) and **Limi
 none). **How it combines** is the layer's mode: “add” puts it on top of the relief, “subtract” carves the same profile. The
 layer is one undo step; outside the region it is empty, so it does not touch the rest of the relief.
 
+**The recipe of a layer from shape:** the layer keeps its recipe in the project (the contours, the profile and the values). On
+its row under **Layers**, **✎** reopens it: another profile or another height, with the same contours, and **Remake the layer**
+puts the new map into the same layer (the name, mode and eye stay), in one undo step. Opened on another computer, where the
+layer's tiles are not in the browser, the layer remakes itself from the recipe, with exactly the same map.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window

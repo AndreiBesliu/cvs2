@@ -1,10 +1,12 @@
 /**
  * Desenul unui relief (ADR 0310 §7), adus la cerere de `reliefDesen.ts`: straturile citite din baza reliefurilor, compuse și
- * umbrite în workerul reliefului (octeții dalelor trec acolo fără copie).
+ * umbrite în workerul reliefului (octeții dalelor trec acolo fără copie). Un strat din formă care lipsește se reface din rețeta
+ * lui (ADR 0325 §1, felia 19.1↑c).
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
 import type { FormaRelief } from '../model/document.ts';
 import type { Umbrit } from '../relief/umbrire.ts';
+import { citesteSauReface } from './reliefReteta.ts';
 import { citesteStrat } from './reliefStocare.ts';
 
 /** Un relief desenat: imaginea umbrită și Z-ul compusului (null: toate celulele goale). */
@@ -21,7 +23,8 @@ export async function deseneazaRelief(f: FormaRelief): Promise<DesenFacut | null
   const straturi = [];
   for (const s of f.straturi) {
     if (!s.vizibil) continue;
-    const st = await citesteStrat(s.dale);
+    // Un strat din formă lipsă se reface din rețeta lui (ADR 0325 §1), cu aceeași hartă; altfel, lipsă.
+    const st = s.reteta ? await citesteSauReface(f, s) : await citesteStrat(s.dale);
     if (!st) return null;
     straturi.push({ mod: s.mod, vizibil: true, harta: st.text, octeti: st.octeti });
   }

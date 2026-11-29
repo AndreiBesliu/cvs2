@@ -3711,6 +3711,34 @@ main h1 {
   border-radius: var(--r-1);
 }
 
+/* Rețeta unui strat din formă, redeschisă (ADR 0325 §1, felia 19.1↑c), și secțiunea „Strat din formă” (felia 19.1↑b). */
+.prop-reteta,
+.prop-relief-forma .prop-butoane {
+  margin-top: var(--sp-2);
+}
+
+.prop-reteta {
+  padding: var(--sp-2);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-1);
+}
+
+.prop-reteta label,
+.prop-relief-forma label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.prop-reteta input,
+.prop-relief-forma input {
+  width: 6rem;
+  font: inherit;
+  text-align: right;
+}
+
 .prop-inca label {
   display: flex;
   align-items: center;

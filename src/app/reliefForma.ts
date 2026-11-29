@@ -2,7 +2,7 @@
  * Stratul din formă (ADR 0325 §1, felia 19.1↑b), adus la primul clic din panou: contururile închise ale vectorilor aleși, de pe
  * foaia activă, duse în grila reliefului ales la scara foii (`contururiPeGrila`), apoi, în workerul reliefului, înălțimea
  * profilului după distanța exactă la contur (`din-forma`), păstrată în baza reliefurilor. Rezultatul e forma nouă a reliefului,
- * cu stratul vizibil deasupra celorlalte, în modul ales: se taie de îndată (prin compus).
+ * cu stratul vizibil deasupra celorlalte, în modul ales: se taie de îndată (prin compus). Stratul ține rețeta lui (felia 19.1↑c).
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
 import type { ParametriForma } from '../jobs/calculRelief.ts';
@@ -12,6 +12,7 @@ import { conturElement, esteContur } from '../model/forme.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { cuStratNou } from '../model/straturiRelief.ts';
 import { contururiPeGrila } from '../relief/formaPeGrila.ts';
+import { formaDinReteta, retetaForma } from '../relief/reteta.ts';
 import { pastreazaStrat } from './reliefStocare.ts';
 
 export type StratDinForma =
@@ -37,10 +38,12 @@ export async function stratDinForma(
   if (inchise.length === 0) return { ok: false, fel: 'fara-forme' };
   const g = contururiPeGrila(inchise, el.matrice);
   if (!g.ok) return { ok: false, fel: 'neuniform' };
-  const r = await reliefInBazin({ tip: 'din-forma', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: f.celula * g.scara, contururi: g.contururi, parametri });
+  // Rețeta (ADR 0325 §1, felia 19.1↑c) e chiar ce intră în worker: refăcută oriunde, dă aceeași hartă.
+  const reteta = retetaForma(g.contururi, f.celula * g.scara, parametri);
+  const r = await reliefInBazin({ tip: 'din-forma', nx: f.nx, ny: f.ny, celula: f.celula, ...formaDinReteta(reteta) });
   if (!r.ok) return { ok: false, fel: r.cod === 'forma' ? 'forma' : 'eroare', motiv: r.detaliu ?? r.cod };
   if (r.tip !== 'din-imagine') return { ok: false, fel: 'eroare', motiv: r.tip };
   await pastreazaStrat({ text: r.harta, amprenta: r.amprenta }, r.octeti);
-  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: true });
+  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: true, reteta });
   return nou ? { ok: true, forma: nou, contururi: inchise.length, deschise: contururi.length - inchise.length } : { ok: false, fel: 'plin' };
 }

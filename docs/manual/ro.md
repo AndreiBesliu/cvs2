@@ -1068,6 +1068,11 @@ de rază R, cu H = R, o semisferă). Peste profil: **Înălțimea de start** (ad
 **Limita** (înălțimea nu trece de ea; gol: fără). **Cum se combină** e modul stratului: „adună” îl pune peste relief, „scade”
 sapă același profil. Stratul e un pas de anulare; în afara regiunii e gol, deci nu atinge restul reliefului.
 
+**Rețeta unui strat din formă:** stratul își ține rețeta în proiect (contururile, profilul și valorile). Pe rândul lui din
+**Straturile**, **✎** o redeschide: alt profil sau altă înălțime, cu aceleași contururi, iar **Refă stratul** pune harta nouă în
+același strat (numele, modul și ochiul rămân), într-un pas de anulare. Deschis pe alt calculator, unde dalele stratului nu sunt
+în browser, stratul se reface singur din rețetă, cu exact aceeași hartă.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

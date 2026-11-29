@@ -91,3 +91,18 @@ test('modurile: „păstrează înalt” cu o calotă mai mică nu schimbă nimi
   assert.ok(Math.abs(zMin(singur) + 6) < 0.05, `fără scădere: ${zMin(singur)}`);
   assert.ok(Math.abs(zMin(scade) + Math.sqrt(27)) < 0.05, `scade: ${zMin(scade)} față de −√27`);
 });
+
+test('rețeta (ADR 0325, felia 19.1↑c) nu schimbă ce se taie: un strat cu rețetă dă programul aceluiași strat fără ea; ascuns, programul fără el', async () => {
+  const baza = await strat(calota(6));
+  const varf = await strat(calota(3, 0));
+  const toate = { ...baza.resurse, ...varf.resurse };
+  const reteta = {
+    tip: 'forma', celula: 0.5, profil: { fel: 'cupola', inaltime: 3 }, start: 0, scara: 1,
+    contururi: [{ varfuri: [{ p: { x: 7, y: 10 }, s: { tip: 'A', bulge: 1 } }, { p: { x: 13, y: 10 }, s: { tip: 'A', bulge: 1 } }] }],
+  };
+  const jos: Strat = { id: 's1', mod: 'aduna', vizibil: true, dale: baza.amprenta };
+  const sus: Strat = { id: 's2', mod: 'aduna', vizibil: true, dale: varf.amprenta };
+  const cuReteta = { ...sus, reteta } as Strat;
+  assert.equal(miscari(program(doc([jos, cuReteta]), toate)), miscari(program(doc([jos, sus]), toate)));
+  assert.equal(miscari(program(doc([jos, { ...cuReteta, vizibil: false }]), baza.resurse)), miscari(program(doc([jos]), baza.resurse)));
+});

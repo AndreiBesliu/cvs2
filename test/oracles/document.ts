@@ -3786,6 +3786,75 @@ export function problemeReliefO(doc: Liber, versiune: number = SCHEMA_V28_O): st
   return rez;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Rețeta unui strat din formă (ADR 0325 §1, „Implementarea 19.1↑c”, contractul). Scris din ADR:
+// - `reteta` opțional pe un strat: `{ tip: 'forma', celula, contururi, profil, start, scara, limita? }`;
+// - celula finită în [0,001, 100] mm;
+// - contururi: o listă de 1 … 10 000, fiecare `{ varfuri }` cu cel puțin 2 vârfuri `{ p: { x, y }, s }`: x, y finite în
+//   ±10 000 000; s = L, A (bulge finit, nu 0) sau C (c1, c2 puncte); un arc are capetele diferite și raza
+//   (L / 4) · (|β| + 1 / |β|) ≤ 10 000 mm; cu totul cel mult 50 000 de vârfuri;
+// - profil: plan { inaltime finită }, unghi { unghi finit în (0, 90) }, rotunjit { raza finită > 0, inaltime finită },
+//   cupola { inaltime finită };
+// - start finit, scara finită > 0, limita (dacă e) finită; câmpurile necunoscute se păstrează.
+
+export const PLAFOANE_RETETA_O = { celulaMin: 0.001, celulaMax: 100, contururi: 10_000, varfuri: 50_000, coordonata: 10_000_000, raza: 10_000 } as const;
+
+/** Motivele unei rețete (fără prefix); lista goală = bună. */
+export function problemeRetetaO(r: unknown): string[] {
+  const P = PLAFOANE_RETETA_O;
+  if (!esteObiect(r)) return [` = ${arata(r)} nu e un obiect`];
+  const rez: string[] = [];
+  const finitO = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+  if (r['tip'] !== 'forma') rez.push(`.tip = ${are(r, 'tip') ? arata(r['tip']) : '(lipsă)'} nu e „forma”`);
+  if (!intre(r['celula'], P.celulaMin, P.celulaMax)) rez.push(`.celula = ${are(r, 'celula') ? arata(r['celula']) : '(lipsă)'} nu e în [${P.celulaMin}, ${P.celulaMax}] mm`);
+  const punctBun = (q: unknown): boolean => esteObiect(q) && intre(q['x'], -P.coordonata, P.coordonata) && intre(q['y'], -P.coordonata, P.coordonata);
+  const cs = r['contururi'];
+  if (!Array.isArray(cs)) rez.push(`.contururi = ${are(r, 'contururi') ? arata(cs) : '(lipsă)'} nu e o listă`);
+  else {
+    if (cs.length < 1 || cs.length > P.contururi) rez.push(`.contururi are ${cs.length} contururi, nu 1–${P.contururi}`);
+    let total = 0;
+    cs.forEach((c: unknown, k) => {
+      const cc = `.contururi[${k}]`;
+      const vs = esteObiect(c) ? c['varfuri'] : undefined;
+      if (!Array.isArray(vs)) { rez.push(`${cc}.varfuri nu e o listă`); return; }
+      total += vs.length;
+      if (vs.length < 2) rez.push(`${cc} are ${vs.length} vârfuri, nu cel puțin 2`);
+      vs.forEach((x: unknown, i) => {
+        const cv = `${cc}.varfuri[${i}]`;
+        if (!esteObiect(x) || !punctBun(x['p'])) { rez.push(`${cv}.p nu e un punct cu x, y finite în ±${P.coordonata}`); return; }
+        const sg = x['s'];
+        if (!esteObiect(sg)) { rez.push(`${cv}.s nu e un segment`); return; }
+        if (sg['tip'] === 'L') return;
+        if (sg['tip'] === 'C') { if (!punctBun(sg['c1']) || !punctBun(sg['c2'])) rez.push(`${cv}.s: mânerele cubicei nu sunt puncte`); return; }
+        if (sg['tip'] !== 'A') { rez.push(`${cv}.s.tip = ${arata(sg['tip'])} nu e L / A / C`); return; }
+        const b = sg['bulge'];
+        if (!finitO(b) || b === 0) { rez.push(`${cv}.s.bulge = ${arata(b)} nu e finit și diferit de 0`); return; }
+        const urm = vs[(i + 1) % vs.length];
+        if (!esteObiect(urm) || !punctBun(urm['p'])) return;
+        const a = x['p'] as Liber, z = urm['p'] as Liber;
+        const L = Math.hypot((z['x'] as number) - (a['x'] as number), (z['y'] as number) - (a['y'] as number)), k2 = Math.abs(b as number);
+        if (L === 0) rez.push(`${cv}: arcul are capetele în același punct`);
+        else if (!((L / 4) * (k2 + 1 / k2) <= P.raza)) rez.push(`${cv}: raza arcului trece de ${P.raza} mm`);
+      });
+    });
+    if (total > P.varfuri) rez.push(`.contururi au ${total} de vârfuri, peste ${P.varfuri}`);
+  }
+  const pr = r['profil'];
+  if (!esteObiect(pr)) rez.push(`.profil = ${are(r, 'profil') ? arata(pr) : '(lipsă)'} nu e un obiect`);
+  else if (pr['fel'] === 'plan' || pr['fel'] === 'cupola') {
+    if (!finitO(pr['inaltime'])) rez.push(`.profil.inaltime = ${arata(pr['inaltime'])} nu e finită`);
+  } else if (pr['fel'] === 'unghi') {
+    if (!(finitO(pr['unghi']) && (pr['unghi'] as number) > 0 && (pr['unghi'] as number) < 90)) rez.push(`.profil.unghi = ${arata(pr['unghi'])} nu e în (0, 90)`);
+  } else if (pr['fel'] === 'rotunjit') {
+    if (!(finitO(pr['raza']) && (pr['raza'] as number) > 0)) rez.push(`.profil.raza = ${arata(pr['raza'])} nu e finită și pozitivă`);
+    if (!finitO(pr['inaltime'])) rez.push(`.profil.inaltime = ${arata(pr['inaltime'])} nu e finită`);
+  } else rez.push(`.profil.fel = ${arata(pr['fel'])} nu e plan / unghi / rotunjit / cupola`);
+  if (!finitO(r['start'])) rez.push(`.start = ${are(r, 'start') ? arata(r['start']) : '(lipsă)'} nu e finit`);
+  if (!(finitO(r['scara']) && (r['scara'] as number) > 0)) rez.push(`.scara = ${are(r, 'scara') ? arata(r['scara']) : '(lipsă)'} nu e finită și pozitivă`);
+  if (are(r, 'limita') && !finitO(r['limita'])) rez.push(`.limita = ${arata(r['limita'])} nu e finită`);
+  return rez;
+}
+
 // Numele pe versiuni (v28, ADR 0310 §1: relieful).
 export function verificaV28(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V28_O); }
 export function verificaPanaLaV28O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V28_O); }
