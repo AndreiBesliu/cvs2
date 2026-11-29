@@ -17833,3 +17833,20 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑h, cotele la mărimea de pe ecran (Model: Claude Fable 5.2)
+
+**Prompt:** „am o problema la ce a facut sesiunea de cote, numarul nu scaleaza cu desenul, sau, cel putin asa pare. si inca o
+chestie, cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care este
+default 'on'”; apoi, la întrebarea despre cifre: „ar trebui sa aiba o marime fixa pe ecran, dar, ar trebui sa devina mai mici
+cand se face zoom de 6%. […] imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”; „si vreau sa pot masura si
+unghiuri si sa fie simplu de facut asta”; „vreau un buton care ascunde toate cotele dintr-o foaie”; „si vreau sa se vada si
+marimea maxima a foii pe ruler”. **Started:** 29.11, 17:40. **Completed:** 29.11 (porțile din CI, în lucru).
+
+- **Găsit:** valoarea cotei era corectă; cifra avea 3,5 mm pe foaie, deci 1–2 px pe o foaie de 3,5 m. Ochiul din „Cote (N)”
+  ascunde deja toate cotele foii active. La scalare se vede doar conturul cutiei. Măsoară arată doar unghiul față de orizontală.
+- **10.4↑h:** cifra, săgețile și golurile au pe pânză mărimea din „Înălțimea pe ecran” (12 px), de la 6 % zoom în sus; sub
+  prag se micșorează; distanțele puse de aplicație urmează cifrele; înălțimea în mm rămâne a hârtiei. Proba întâi: 4 unitare
+  și 5 în browser, roșii pe codul dinainte; patru probe vechi, aduse la regula nouă.
+- **Otrăvurile:** `10.4h.py`, unitare 25 / 25; cele din browser, în lucru.
+- **Urmează:** 10.4↑i, j, k, l și rigla (6.W↑), în ADR 0330.
