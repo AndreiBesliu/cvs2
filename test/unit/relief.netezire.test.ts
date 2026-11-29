@@ -84,14 +84,13 @@ test('netezirea: un vârf izolat devine produsul ponderilor gaussiene; „golul 
       }
     }
   }
-  // De trei ori: umplutul ajunge la 3 · R celule pe rând și pe coloană, nu mai departe.
-  const v = new Float32Array(n).fill(NaN);
-  v[j0 * g.nx + i0] = 5;
-  v[(j0 + 1) * g.nx + i0 + 2] = 1;
+  // De trei ori: umplutul ajunge la 3 · R celule pe rând și pe coloană, nu mai departe; și de la prima și ultima celulă a liniei.
+  const v = new Float32Array(n).fill(NaN), seminte = [[i0, j0], [i0 + 2, j0 + 1], [0, 2], [g.nx - 1, g.ny - 1]] as const;
+  for (const [x, y] of seminte) v[y * g.nx + x] = 1 + x * 0.1;
   const o = operatiePeStrat(v, g, net(0.5, 3, true)), r3 = 3 * 2;
   for (let j = 0; j < g.ny; j++) {
     for (let i = 0; i < g.nx; i++) {
-      const aproape = [[i0, j0], [i0 + 2, j0 + 1]].some(([x, y]) => Math.abs(i - x!) <= r3 && Math.abs(j - y!) <= r3);
+      const aproape = seminte.some(([x, y]) => Math.abs(i - x) <= r3 && Math.abs(j - y) <= r3);
       assert.equal(plin(o[j * g.nx + i]!), aproape, `umplutul de trei ori: (${i}, ${j})`);
     }
   }
