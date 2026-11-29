@@ -39,7 +39,11 @@ const fontDin = (fis: string) => {
   if (!r.ok) throw new Error(r.cod);
   return r.font;
 };
-const ROBOTO = fontDin('roboto.ttf'), LINIE = fontDin('relief-singleline.ttf');
+const ROBOTO = fontDin('roboto.ttf');
+// Relief SingleLine cu bucle (ADR 0140, convenția „buclă”): un „O” e o buclă închisă, deci ar face o regiune fără regula liniei.
+const r0 = citesteFont(new Uint8Array(readFileSync(new URL('../fixtures/text/relief-bucle.ttf', import.meta.url))));
+if (!r0.ok) throw new Error(r0.cod);
+const LINIE = r0.font;
 const PARAM: ParametriText = { continut: 'IL', inaltime: 10, spatiere: 0, interlinie: 1, aliniere: 'stanga' };
 
 function textPiesa(id: string, font: typeof ROBOTO, p: ParametriText, idFont: string): Piesa {
@@ -229,14 +233,15 @@ test('„IL” tăiat: stratul în document, programul finisării judecat de ora
 });
 
 test('ținta: textele printre vectori (numărul, cele cu o singură linie, numele unui singur text)', () => {
-  const linie = textPiesa('pl', LINIE, { ...PARAM, continut: 'HI' }, 'relief-singleline');
+  const linie = textPiesa('pl', LINIE, { ...PARAM, continut: 'HO' }, 'relief-bucle');
   const doi = textPiesa('p2', ROBOTO, { ...PARAM, continut: 'Ana\nare' }, 'roboto');
   const d = docCu('0'.repeat(64), [...TEXT, { piesa: linie, x: 20, y: 20, rotire: 0 }, { piesa: doi, x: 120, y: 20, rotire: 0 }]);
   const f = d.foi[0];
   const t1 = tintaStratForma(d, f, ['i', 't1']);
   assert.ok(t1.fel === 'relief' && t1.texte === 1 && t1.linie === 0 && t1.numeText === 'IL', JSON.stringify(t1));
   const t2 = tintaStratForma(d, f, ['t2', 'i']);
-  assert.ok(t2.fel === 'relief' && t2.texte === 1 && t2.linie === 1 && t2.deschise > 0, JSON.stringify(t2));
+  // „HO” în Relief SingleLine cu bucle: H, trăsături deschise; O, o buclă închisă (o regiune, dacă n-ar fi regula liniei).
+  assert.ok(t2.fel === 'relief' && t2.texte === 1 && t2.linie === 1 && t2.deschise > 0 && t2.inchise > 0, JSON.stringify(t2));
   const t3 = tintaStratForma(d, f, ['i', 't1', 't3']);
   assert.ok(t3.fel === 'relief' && t3.texte === 2 && t3.linie === 0 && t3.numeText === null, JSON.stringify(t3));
   const t4 = tintaStratForma(d, f, ['i']);
@@ -247,7 +252,7 @@ test('ținta: textele printre vectori (numărul, cele cu o singură linie, numel
 });
 
 test('relieful pentru textul din unealta Text: singurul relief al foii; altfel, de ce nu', () => {
-  const linie = textPiesa('pl', LINIE, { ...PARAM, continut: 'HI' }, 'relief-singleline');
+  const linie = textPiesa('pl', LINIE, { ...PARAM, continut: 'HO' }, 'relief-bucle');
   const d = docCu('0'.repeat(64), [...TEXT, { piesa: linie, x: 20, y: 20, rotire: 0 }]);
   assert.deepEqual(reliefPentruText(d, d.foi[0], 't1'), { fel: 'ok', relief: 'i' });
   assert.deepEqual(reliefPentruText(d, d.foi[0], 't2'), { fel: 'linie' });

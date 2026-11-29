@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { documentSalvat } from './ajutor-document.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
@@ -12,7 +13,8 @@ import { formaDinReteta } from '../../src/relief/reteta.ts';
  * jumătatea dreaptă (panoul textului acoperă stânga pânzei). „Relief din
  * text”, din panoul textului, alege textul și relieful și trece în Proprietăți: secțiunea „Relief din text”, cu Rotunjit și raza
  * din grosime. Stratul se numește „IL”, iar rețeta ține raza folosită ca număr: refăcută în Node, dă aceeași hartă. Un text cu
- * fontul cu o singură linie n-are regiune: din panoul textului, butonul e oprit, cu motivul; în Proprietăți, la fel.
+ * un font cu o singură linie (Relief SingleLine cu bucle, încărcat în Fonturile mele) n-are regiune, deși „O” e o buclă închisă:
+ * din panoul textului, butonul e oprit, cu motivul; în Proprietăți, la fel.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -26,13 +28,27 @@ const relief = (text: string): { readonly nx: number; readonly ny: number; reado
 };
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
 
-/** Un text nou, cu unealta Text: conținutul, înălțimea, fontul, ancora pe foaie; panoul rămâne pe el („Editezi textul ales”). */
-async function textNou(page: Page, continut: string, inaltime: number, font: string, x: number, y: number): Promise<void> {
+/**
+ * Un text nou, cu unealta Text: conținutul, înălțimea, fontul (unul inclus, sau un fișier din `test/fixtures/text/`, încărcat în
+ * Fonturile mele), ancora pe foaie; panoul rămâne pe el („Editezi textul ales”).
+ */
+async function textNou(page: Page, continut: string, inaltime: number, font: string | { readonly fisier: string }, x: number, y: number): Promise<void> {
   await page.locator('[data-unealta="text"]').click();
   await expect(page.getByTestId('panou-text')).toBeVisible();
   await page.locator('[data-text="continut"]').fill(continut);
   await page.locator('[data-text="inaltime"]').fill(String(inaltime));
-  await page.locator('select[data-text="font"]').selectOption(font);
+  if (typeof font === 'string') await page.locator('select[data-text="font"]').selectOption(font);
+  else {
+    // Fontul încărcat e ales singur în panou.
+    await page.click('[data-text="fonturi"]');
+    const dialog = page.getByTestId('dialog-fonturi');
+    const buffer = readFileSync(new URL(`../fixtures/text/${font.fisier}`, import.meta.url));
+    await dialog.locator('[data-camp="fisiere-fonturi"]').setInputFiles({ name: font.fisier, mimeType: 'font/ttf', buffer });
+    await expect(dialog.getByTestId('fonturi-rezultat')).toContainText('în Fonturile mele');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('select[data-text="font"]')).toHaveValue(/^f:/);
+  }
   const a = (await ecran(page, await vedere(page)))(x, y);
   await page.mouse.click(a.x, a.y);
   await expect(page.locator('[data-text="adauga"]')).toBeEnabled();
@@ -81,13 +97,14 @@ test('„Relief din text” din unealta Text: Rotunjit cu raza din grosime, stra
   const g = await reliefInBazin({ tip: 'din-forma', nx: r.nx, ny: r.ny, celula: r.celula, ...f, razaDinGrosime: true });
   expect(g.ok && g.tip === 'din-imagine' ? [g.amprenta, g.raza] : null).toEqual([s.dale, profil.raza]);
 
-  // Textul cu un font cu o singură linie: din panoul textului, butonul e oprit, cu motivul.
-  await textNou(page, 'HI', 20, 'relief-singleline', 170, 85);
+  // Textul cu un font cu o singură linie, cu bucle (Relief SingleLine, convenția „buclă”, ADR 0140): din panoul textului,
+  // butonul e oprit, cu motivul. „O” e o buclă închisă: fără regula liniei, ar face o regiune.
+  await textNou(page, 'HO', 20, { fisier: 'relief-bucle.ttf' }, 170, 85);
   await expect(page.locator('[data-text="relief"]')).toBeDisabled();
   await expect(page.getByTestId('text-relief-nota')).toHaveText('Un text cu o singură linie n-are regiune: nu face relief.');
   await page.click('[data-text="inchide"]');
   // În Proprietăți, cu relieful ales alături (Shift + clic pe el): „Relief din text”, oprit, cu motivul.
-  await randuri(page).filter({ hasText: 'HI' }).click();
+  await randuri(page).filter({ hasText: 'HO' }).click();
   const pe = (await ecran(page, await vedere(page)))(230, 8);
   await page.keyboard.down('Shift');
   await page.mouse.click(pe.x, pe.y);
