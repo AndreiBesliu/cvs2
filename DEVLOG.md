@@ -17934,6 +17934,26 @@ vigoare, „unește ce se poate”.
 - **Registrul:** decizia, rândul de stare, indexul liniilor, nota sesiunii principale; numerele schemei schimbate la 16:58
   (v35 frezele, v36 „3D din modele”, v37 relieful).
 
+## 2026-11-29 — Felia 3.Cq: știfturile LEGO pe forma din cvs2 (ADR 0288) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 16:28. **Completed:** 29.11, 17:20 (orele, după ceasul containerului).
+
+- **De ce 3.Cq:** „știfturile LEGO pe o formă liberă”, lăsate pentru o felie viitoare în ADR 0166 §D (fila „Din cvs2”). ADR
+  0288, propus, cu trei alegeri și recomandările aplicate (grila centrată pe formă, cu „ca în foaia cvs2” la alegere; 0,8 mm de
+  material în jurul știftului; „Știfturi: Fără” implicit).
+- **Motorul:** `locuriStifturiForma` (centrul pe material și la cel puțin raza + 0,8 mm de orice margine; cea mai bună dintre
+  cele patru așezări ale grilei centrate, sau grila foii la 4 + 8k), `dinCvs2` cu `stifturi` și `grila` (știfturile, prinderile,
+  avertismentul), `formaStifturi` (API).
+- **Atelierul:** „Știfturi: Fără / Pe grilă” și „Grila” la „Din cvs2”, cu numărul știfturilor; numele piesei; fără știfturi,
+  piesa nu ține câmpurile noi.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.stifturiForma.test.ts` (13 teste pe plasa reală), două mostre ale
+  prinderilor, `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată; un pătrat de 6,5 mm, cu numărul
+  grilei alese), starea implicită în
+  `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cq.py`, 30 / 30 (26 / 30 la prima rulare: M06, G05, A01, A07 scăpau; prinse după probele noi).
+- **Mărimea:** Easy 3Draw 18.54.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Cp (regula liniei).
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și cincea unire, 16.B↑a (Model: Claude Fable 5.2)
 
 **Prompt:** raportul liniei frezelor („16.B↑a […] gata de unit: commit 629c3103”), venit ca mesaj între sesiuni; ordinul
