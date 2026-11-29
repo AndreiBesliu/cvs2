@@ -310,6 +310,15 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 2;
   },
+  // v33 (ADR 0306 §5): o margine profilată pe exterior, pe un dreptunghi de 40 × 30, cu aceeași rotunjire Ø8 (T11) și decalarea
+  // −1 spre piesă (umărul de 1 mm la fund): 2 mm adâncimea, câte 1 mm pe trecere.
+  33: (d) => {
+    adaugaPiesa(d, 'margine', { tip: 'dreptunghi', latime: 40, inaltime: 30, razaColt: 0 }, 540, 340, {
+      latura: 'exterior', adancime: 2, pas: 1, decalare: -1,
+      scula: { numar: 11, nume: 'Rotunjire 8', diametru: 8, forma: { tip: 'profil', puncte: [[0, 0], [1.5, 0], [2.2, 0.3], [3, 0.9], [3.6, 1.8], [4, 3]] } },
+    });
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;

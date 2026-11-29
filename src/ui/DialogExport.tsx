@@ -37,7 +37,7 @@ import {
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, siluetaTinuta,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -466,6 +466,8 @@ export function DialogExport(
         // Profilul desenat (ADR 0304, felia 16.A↑f-3): punctele, doar de citit.
         ...(f?.tip === 'profil' ? { profil: f.puncte } : {}),
       }))(o.valori.scula?.forma),
+      // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a operației, altfel 0.
+      decalare: text(o.valori.decalare ?? 0),
       directie: o.valori.directie ?? '',
       latura: o.valori.latura, sens: o.valori.sens, adancime: text(o.valori.adancime), pas: text(o.valori.pas),
       urechi: inchise && o.valori.urechi !== null, numarUrechi: text(u.numar), latimeUreche: text(u.latime), grosimeUreche: text(u.grosime),
@@ -699,6 +701,8 @@ export function DialogExport(
     // pereți drepți (16.A↑e-5), și pe o parte, cu adâncimea cel puțin raza colțului (16.A↑e-6).
     // Profilul desenat (ADR 0304, felia 16.A↑f-3): deocamdată doar pe linie; aceeași verificare a formei, cu motivul lui.
     rotunda: p !== undefined && rotundaPermisa(p) && profilPermis(p),
+    // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): în marginile siluetei, ca lucrarea.
+    decalare: p !== undefined && motivDecalareRand(p) === null,
     // Fundul plat (ADR 0091): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
     fund: p !== undefined && (p.tip !== 'vcarve' || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
@@ -726,6 +730,13 @@ export function DialogExport(
   const randuri = operatii.map((o) => randBun(param[o.cheie]));
   const sculeBune = randuri.every((b) => b.scula);
   const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
+  /** Motivul decalării pe un rând (ADR 0306 §5, felia 16.B↑a): cu marginile ei, din silueta frezei. */
+  const mesajDecalare = (p: Rand): string => {
+    const m = motivDecalareRand(p);
+    if (m === 'piesa') return t('motiv.decalare-piesa', { r0: fmtFreza.format(fundProfilRand(p.profil ?? [])) });
+    if (m === 'deseu') return t('motiv.decalare-deseu', { max: fmtFreza.format(limitaDeseuRand(p)) });
+    return t('motiv.decalare-numar');
+  };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */
   const mesajProfil = (p: Rand): string => {
     const m = motivProfilRand(p);
@@ -846,6 +857,7 @@ export function DialogExport(
   const frezeDopBune = randuri.every((b) => b.frezaDop);
   const benziBune = randuri.every((b) => b.banda);
   const puntiDopBune = randuri.every((b) => b.puntiDop);
+  const decalariBune = randuri.every((b) => b.decalare);
   // Supracursa (ADR 0176): un număr între 0 și maxima lucrării; 0 e voie (fără supracursă).
   const supracursaCitita = citesteNumar(supracursa);
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
@@ -874,6 +886,7 @@ export function DialogExport(
     diametruScula: citesteNumar(p.diametruScula), retragere: citesteNumar(p.retragereCompleta), diametre: diametreRand.get(cheie) ?? [],
     ...(p.tip === 'buzunar' ? { forma: formaDinRand(p), pasLateral: citesteNumar(p.pasLateral) } : {}),
     ...(p.tip === 'profil' ? { forma: formaDinRand(p), peOParte: p.latura !== 'pe-linie' } : {}),
+    ...(decalareDinRand(p) !== undefined && motivDecalareRand(p) === null ? { decalare: decalareDinRand(p) } : {}),
   });
   /**
    * Cercurile unei găuriri pe care freza scrisă nu le poate găuri (ADR 0087): cel mai mare peste două diametre, cel mai mic sub
@@ -941,7 +954,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1390,7 +1403,10 @@ export function DialogExport(
     const despartire = o.deschise > 0 ? { despartire: p.despartire } : {};
     // Direcția (ADR 0092 §4): doar pe linie; ca desenul nu se scrie.
     const directie = p.latura === 'pe-linie' && p.directie !== '' ? { directie: p.directie } : {};
-    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie }] as const];
+    // Decalarea (ADR 0306 §5, felia 16.B↑a): doar pe o margine profilată; 0 nu se scrie.
+    const dec = decalareDinRand(p);
+    const decalare = dec !== undefined ? { decalare: dec } : {};
+    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare }] as const];
   }));
   // Motivul spune ce câmp e greșit: valorile operației, urechile, sau amândouă (recenzia feliei 2.4).
   const motivInvalid = [
@@ -1417,6 +1433,7 @@ export function DialogExport(
     ...(vPeLinie ? [] : [t('motiv.v-pe-linie')]),
     // Profilul desenat are motivul lui (ADR 0304): primul rând greșit spune care.
     ...(rotundeBune ? [] : [((p) => (p?.formaScula === 'profil' ? mesajProfil(p) : t('motiv.rotunda')))(param[operatii.find((o, i) => !randuri[i]?.rotunda)?.cheie ?? ''])]),
+    ...(decalariBune ? [] : ((p) => (p ? [mesajDecalare(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.decalare)?.cheie ?? ''])),
     ...(funduriBune ? [] : [t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) })]),
     ...(resturiBune ? [] : [t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula })]),
     ...(strategiiBune ? [] : [t('motiv.strategie-invalida')]),
@@ -1481,6 +1498,7 @@ export function DialogExport(
         const rho = p.tip === 'profil' && p.latura !== 'pe-linie' ? razaColtRand(p) : null;
         return rho !== null ? t('motiv.rotunda-adancime', { raza: fmtFreza.format(rho) }) : t('motiv.rotunda');
       }
+      case 'decalare': return mesajDecalare(p);
       case 'fund': return t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) });
       case 'rest': return t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula });
       case 'strategie': return t('motiv.strategie-invalida');
