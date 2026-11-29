@@ -1684,7 +1684,7 @@ G-code** window, one card per operation (see [Exporting G-code](#export)); on ex
 
 The **Cutting role** can also be chosen in the properties panel, in the **Cutting** section, for any number of chosen shapes:
 **outside**, **inside**, **on the line**, **left** or **right** (on an open path), **pocket**, **drilling** (circles only),
-**V-carve**, **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
+**V-carve**, **chamfer** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
 [The straight-walled inlay](#incrustatie-drept)). The list shows only the roles that fit all the chosen shapes; “—” when they have different roles. The role is the
 whole shape's: on a letter with holes, outside cuts the outline on the outside and the holes on the inside, while the pocket
 and the V-carve carve the letter with its holes in one go. When the role changes, the cutter, the direction, the depth and the
@@ -1693,6 +1693,15 @@ becomes a V60 of the same diameter, and for another role a V bit becomes flat. F
 cone (5.196 mm for a V60 Ø6). Under the role, **Depth** and **Step down** are
 written on all the operations of the chosen shapes (with different values, the field is empty). A part with several copies
 changes its role for all of them. A shown toolpath updates by itself.
+
+The **chamfer** carves, inside the shape's closed outlines (like the V-carve, with its holes), a wall with the chosen section,
+down to the depth, with any cutter (flat, ball, bull-nose, V or profile): the cutter steps down ring by ring towards the inside,
+and each pass cuts at most the step down. Under the role, **Wall**: **Straight, angled (V)**, with the **Included wall angle**
+(90° gives a 45° wall), **Rounded (round-over)** or **Hollow (cove)**, with the **Wall radius** (by default, the depth); where the
+wall reaches the depth, the bottom is flat. **Chamfer stepover** is the distance between the rings (by default, 10 % of the
+cutter; smaller gives a smoother wall). For a chamfer the cutter stays the one it had; a V bit with the same angle as the wall
+cuts it exactly, and the depth is at most its cone. A V-carve's flat bottom stays, as the bottom's straight cutter. A wall drawn
+from points only comes from a project that already has one.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

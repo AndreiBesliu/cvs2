@@ -1621,13 +1621,22 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu pereți drepți** (vezi
-[Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
+**V-carve**, **teșire** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
 implicit. Freza în V merge doar pe linie și în V-carve: la V-carve, o freză plată devine una V60 cu același diametru, iar la
 alt rol, o freză în V devine plată. La V-carve, adâncimea e cel mult cât conul frezei (la V60 Ø6, 5,196 mm). Sub rol, **Adâncimea** și **Pasul** se scriu pe toate operațiile formelor alese (cu valori
 diferite, câmpul e gol). O piesă cu mai multe copii își schimbă rolul pentru toate. Traseul arătat se reface singur.
+
+**Teșirea** sapă înăuntrul contururilor închise ale formei (ca V-carve-ul, cu golurile ei) un perete cu secțiunea aleasă, până
+la adâncime, cu orice freză (plată, bilă, toroidală, în V sau profilată): freza coboară inel cu inel spre interior, iar fiecare
+trecere taie cel mult pasul. Sub rol, **Peretele**: **Drept, în unghi (V)**, cu **Unghiul inclus al peretelui** (90° dă un perete
+la 45°), **Rotunjit (muchia rotundă)** sau **Scobit**, cu **Raza peretelui** (implicit cât adâncimea); unde peretele ajunge la
+adâncime, fundul e plat. **Pasul lateral al teșirii** e distanța dintre inele (implicit 10 % din freză; mai mic, peretele iese mai
+neted). La teșire, freza rămâne cea de dinainte; o freză în V cu același unghi ca peretele îl taie exact, iar adâncimea e cel
+mult cât conul ei. Fundul plat al unui V-carve rămâne, ca freză dreaptă a fundului. Un perete desenat din puncte vine doar
+dintr-un proiect care îl are deja.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece
