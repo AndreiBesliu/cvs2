@@ -924,5 +924,5 @@ setate. asta ca un toggle in settings, care este default 'on'”.
   refac la eliberare: rămâne de făcut, dacă owner-ul o cere (mutarea e a pânzei, nu a mânerelor).
 - **Cifrele:** unitare 5 (`transformare.previzualizare.test.ts`, `setari.panza.test.ts`), în browser 3
   (`transformare.previzualizare.spec.ts`: forma și cota urmează mânerul, doar forma aleasă; Escape; setarea oprită, ținută).
-  Otrăvurile: `test/otravuri/10.4j.py`.
+  Otrăvurile 17 / 17 (`test/otravuri/10.4j.py`: 9 unitare, una prinsă abia după proba întărită; 8 în browser).
 
