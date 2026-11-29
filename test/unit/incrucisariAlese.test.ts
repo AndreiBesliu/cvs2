@@ -112,6 +112,17 @@ test('două puncte pe aceeași încrucișare n-o întorc; o întoarcere le înlo
   assert.equal(intoarse(i, [{ x: 60.51, y: 60 }], raza)[k], false);
 });
 
+test('un punct întoarce încrucișarea cea mai apropiată, nu prima din rază (ca lucrarea, `planIncrucisari`)', () => {
+  // Două încrucișări la 0,4 mm una de alta (cu o rampă scurtă, lucrarea le primește): punctul de la 0,3 mm de prima și 0,1 de
+  // a doua o întoarce pe a doua.
+  const trecere = (cale: number): CopieIncrucisari['incrucisari'][number]['treceri'][0] => ({ cale, s: 0, t: { x: 1, y: 0 } });
+  const x = (px: number): CopieIncrucisari['incrucisari'][number] => ({ punct: { x: px, y: 0 }, treceri: [trecere(0), trecere(1)], sus: 0 });
+  const c = { matrice: I, incrucisari: [x(0), x(0.4)] };
+  assert.deepEqual(intoarse(c, [{ x: 0.3, y: 0 }], 0.5), [false, true]);
+  assert.deepEqual(intoarse(c, [{ x: 0.1, y: 0 }], 0.5), [true, false]);
+  assert.deepEqual(intoarce(c, 1, [{ x: 0.3, y: 0 }], 0.5), []);
+});
+
 test('la „Gata”, punctele fără încrucișare pleacă și se numără; celelalte rămân în ordinea lor', () => {
   const { copii: cs, raza } = copii();
   const r = inversateDeScris(cs, [{ x: 30, y: 30 }, { x: 200, y: 200 }, { x: 90, y: 60.2 }], raza);
