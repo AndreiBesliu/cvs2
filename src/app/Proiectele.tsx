@@ -17,6 +17,7 @@ import type { Document } from '../model/document.ts';
 import { numeFoaie } from '../model/foi.ts';
 import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, tineMiniatura, titluProiect, treciPeProiect } from './proiecteBaza.ts';
 import { active, atins, numeCurat, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type FoaiePeScurt, type ProiectListat } from './proiecteLista.ts';
+import { descarca, deschideFisier, pregatesteFisier, type FisierPregatit } from './proiectFisier.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -68,6 +69,9 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
+  /** Proiectul pentru care se alege fișierul de descărcat (ADR 0370 §3): arhiva lui, în ambele feluri, și bifa. */
+  const [fisier, setFisier] = useState<{ readonly p: ProiectListat; readonly f: FisierPregatit; readonly fara: boolean } | null>(null);
+  const intrareFisier = useRef<HTMLInputElement>(null);
   const [ocupat, setOcupat] = useState(false);
   const cutie = useRef<HTMLDivElement>(null);
   /** După o redenumire, focusul se întoarce pe butonul ei. */
@@ -138,7 +142,40 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => citesteLista(prefix, idProiect).then((l) => { setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); };
+  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); };
+  /** „Salvează ca fișier…”: arhiva se pregătește din ultima versiune păstrată (pentru proiectul filei, după salvarea lui). */
+  const alegeFisierul = (p: ProiectListat): void => {
+    curata();
+    void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())
+      .then(() => pregatesteFisier(p.id, prefix))
+      .then((f) => {
+        if (f) setFisier({ p, f, fara: false });
+        else setEroare(t('proiecte.fisier.gol', { nume: p.nume }));
+      })
+      .catch(nereusit);
+  };
+  const salveazaFisierul = (): void => {
+    if (!fisier) return;
+    descarca(fisier.f.nume, fisier.fara ? fisier.f.fara : fisier.f.cu);
+    curata();
+    setStare(t('proiecte.fisier.salvat', { fisier: fisier.f.nume }));
+  };
+  /** „Deschide un fișier…”: fișierul intră în listă ca proiect nou; un refuz își spune motivul și nu schimbă nimic. */
+  const aduFisierul = (fis: File): void => {
+    curata();
+    fis.arrayBuffer().then((b) => deschideFisier(new Uint8Array(b), prefix)).then((r) => {
+      if (!r.ok) {
+        setEroare(t(`proiecte.fisier.refuz.${r.motiv}`, { fisier: fis.name, detaliu: r.detaliu ?? '' }));
+        return undefined;
+      }
+      return reciteste().then(() => {
+        const nume = r.proiect.nume;
+        setStare(r.faraResurse ? t('proiecte.fisier.adus.fara', { nume }) : r.lipsa > 0 ? t('proiecte.fisier.adus.lipsa', { nume, n: r.lipsa }) : t('proiecte.fisier.adus', { nume }));
+      });
+    }).catch(nereusit);
+  };
+  const numar = new Intl.NumberFormat(limba(), { maximumFractionDigits: 1, useGrouping: false });
+  const marime = (octeti: number): string => (octeti < 1024 * 1024 ? `${numar.format(Math.max(0.1, octeti / 1024))} kB` : `${numar.format(octeti / (1024 * 1024))} MB`);
   /** O copie a proiectului; pentru cel al filei, întâi salvarea lui, ca să fie copiată ultima versiune. */
   const duplicaProiectul = (p: ProiectListat): void => {
     curata();
@@ -237,6 +274,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           )}
                           <button type="button" data-buton="redenumeste" onClick={() => { setRedenumit({ id: p.id, text: p.nume, gresit: false }); }}>{t('proiecte.redenumeste')}</button>
                           <button type="button" data-buton="duplica" onClick={() => { duplicaProiectul(p); }}>{t('proiecte.duplica')}</button>
+                          <button type="button" data-buton="fisier" onClick={() => { alegeFisierul(p); }}>{t('proiecte.fisier')}</button>
                           <button type="button" data-buton="sterge" disabled={aici} title={aici ? t('proiecte.sterge.aici') : undefined}
                             onClick={() => { stergeProiectul(p); }}>{t('proiecte.sterge')}</button>
                         </div>
@@ -247,6 +285,27 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                 );
               })}
             </ul>
+            {fisier ? (
+              <div className="proiecte-fisier" data-testid="proiecte-fisier" role="group" aria-labelledby="proiecte-fisier-titlu">
+                <p id="proiecte-fisier-titlu"><strong>{t('proiecte.fisier.titlu', { nume: fisier.p.nume })}</strong></p>
+                {fisier.f.resurse > 0 ? (
+                  <>
+                    <p data-fisier="marime-cu">{t('proiecte.fisier.marime-cu', { marime: marime(fisier.f.cu.length) })}</p>
+                    <p data-fisier="marime-fara">{t('proiecte.fisier.marime-fara', { marime: marime(fisier.f.fara.length) })}</p>
+                    <label>
+                      <input type="checkbox" data-camp="fisier-fara-resurse" checked={fisier.fara} onChange={(ev) => { setFisier({ ...fisier, fara: ev.currentTarget.checked }); }} />
+                      {' '}{t('proiecte.fisier.fara')}
+                    </label>
+                    {fisier.fara ? <p className="proiecte-nota">{t('proiecte.fisier.fara.nota')}</p> : null}
+                  </>
+                ) : <p data-fisier="marime">{t('proiecte.fisier.marime', { marime: marime(fisier.f.cu.length) })}</p>}
+                {fisier.f.lipsa > 0 ? <p className="proiecte-nota" data-fisier="lipsa">{t('proiecte.fisier.lipsa', { n: fisier.f.lipsa })}</p> : null}
+                <div className="proiect-butoane">
+                  <button type="button" data-buton="fisier-salveaza" onClick={salveazaFisierul}>{t('proiecte.fisier.salveaza')}</button>
+                  <button type="button" data-buton="fisier-renunta" onClick={() => { setFisier(null); }}>{t('proiecte.renunta')}</button>
+                </div>
+              </div>
+            ) : null}
             {cosul.length > 0 ? (
               <details className="proiecte-sterse" data-testid="proiecte-sterse">
                 <summary>{t('proiecte.sterse', { cate: cosul.length })}</summary>
@@ -288,6 +347,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
               onChange={(ev) => { setNumeNouScris(ev.currentTarget.value); }} />
             <button type="submit" data-buton="creeaza" disabled={ocupat || lucrare || lista === null} title={oprit}>{t('proiecte.nou.creeaza')}</button>
             <p className="proiecte-nota">{t('proiecte.nou.nota')}</p>
+            <h3>{t('proiecte.fisier.deschide.titlu')}</h3>
+            <button type="button" data-buton="deschide-fisier" onClick={() => { intrareFisier.current?.click(); }}>{t('proiecte.fisier.deschide')}</button>
+            <input ref={intrareFisier} type="file" accept=".cvs2" hidden data-camp="fisier-proiect"
+              onChange={(ev) => {
+                const f = ev.currentTarget.files?.[0];
+                ev.currentTarget.value = '';
+                if (f) aduFisierul(f);
+              }} />
+            <p className="proiecte-nota">{t('proiecte.fisier.deschide.nota')}</p>
           </form>
         </div>
         <p className="proiecte-stare" data-testid="proiecte-stare" role="status">{stare}</p>

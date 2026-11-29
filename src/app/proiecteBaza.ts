@@ -177,6 +177,35 @@ function deschideVersiunile(idb: IDBFactory): Promise<IDBDatabase> {
   return cerere(r);
 }
 
+/** Ultima versiune păstrată a proiectului: textul ei (JSON-ul canonic) și revizia; null dacă încă nu s-a desenat în el. */
+export async function ultimaVersiune(id: string, idb: IDBFactory = indexedDB): Promise<{ readonly rev: number; readonly text: string } | null> {
+  const db = await deschideVersiunile(idb);
+  try {
+    const c = await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor(versiunile(id), 'prev'));
+    return c && typeof c.value === 'string' ? { rev: (c.key as [string, number])[1], text: c.value } : null;
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Un proiect nou din documentul unui fișier deschis (ADR 0370 §4): intră în listă cu numele dat (unul folosit primește
+ * „(2)”), cu textul documentului ca primă versiune, sub revizia lui, și cu desenul primei foi pe cartonaș. Nu acoperă nimic.
+ */
+export async function proiectDinDocument(text: string, doc: Document, nume: string, prefix: string, acum: number, idb: IDBFactory = indexedDB): Promise<ProiectListat> {
+  const p = await adaugaProiect(nume, prefix, acum, idb);
+  const db = await deschideVersiunile(idb);
+  try {
+    const tx = db.transaction(VERSIUNI, 'readwrite');
+    tx.objectStore(VERSIUNI).put(text, [p.id, doc.rev]);
+    await gata(tx);
+  } finally {
+    db.close();
+  }
+  await tineMiniatura(p.id, doc, 0, prefix, idb);
+  return (await citesteLista(prefix, null, idb)).find((x) => x.id === p.id) ?? p;
+}
+
 /**
  * Proiectul e deschis, cu scriere, în vreo filă a browserului: fila care îl scrie îi ține blocarea (`proiectLocal.ts`).
  * Fără Web Locks (o origine nesigură) nu se poate ști, deci nu oprește nimic.

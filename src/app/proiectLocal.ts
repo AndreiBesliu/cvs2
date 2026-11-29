@@ -141,6 +141,12 @@ async function documentDin(
   return r.ok ? { ok: true, doc: r.doc } : r;
 }
 
+/** Documentul dintr-un text, prin aceeași ușă ca proiectul salvat (un fișier `.cvs2` deschis, ADR 0370 §3). */
+export async function documentDinText(text: string): Promise<{ readonly ok: true; readonly doc: Document } | { readonly ok: false; readonly motiv: string }> {
+  const r = await documentDin({ rev: 0, valoare: text }, usaLaCerere);
+  return r.ok ? (r.doc ? { ok: true, doc: r.doc } : { ok: false, motiv: 'documentul lipsește' }) : r;
+}
+
 /**
  * Textele versiunilor păstrate ale TUTUROR proiectelor din browser, fără ușă, date pe rând lui `laText` (ADR 0272, ADR 0310:
  * curățarea imaginilor și a reliefurilor le citește amprentele). **Toate proiectele, nu doar cel al filei** (ADR 0370 §7):
