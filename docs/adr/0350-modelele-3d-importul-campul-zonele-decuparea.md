@@ -1,9 +1,10 @@
 # ADR 0350: Modelele 3D importate: rețeaua, așezarea, câmpul conservativ, zonele, decuparea 3D
 
-**Starea:** propus pe 29.11.2026, la pornirea liniei „3D din modele” („ok, ridica plafonul la 1200 kB si porneste cele
-patru si poti incepe 4.Proiectele”, owner-ul, în sesiunea principală). Felia 20.1↑, adusă din etapa 20 („3D din modele:
-import, câmp conservativ, zone, decupare”), linia `modele3d`: ramura `wip/20.1-modele3d`, ADR-urile 0350–0369, canalul
-`modele3d`. **Fără cod de produs până la răspunsurile owner-ului.** **Schița**, cu machetele și întrebările:
+**Starea:** acceptat pe 29.11.2026, cu toate recomandările („Da, 1a–8a”, owner-ul, în sesiunea liniei); propus în
+aceeași zi, la pornirea liniei „3D din modele” („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe
+4.Proiectele”, în sesiunea principală). Felia 20.1↑, adusă din etapa 20 („3D din modele: import, câmp conservativ, zone,
+decupare”), linia `modele3d`: ramura `wip/20.1-modele3d`, ADR-urile 0350–0369, canalul `modele3d`. Codul pornește cu
+felia 20.1↑a (oracolul și contractul, ADR 0351). **Schița**, cu machetele și întrebările:
 <https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ> (răspunsurile se salvează în pagină, în `raspunsuri/owner`).
 
 **Rândurile pragului** (`ACOPERIRE-ARTCAM-DESKPROTO.md`, D și E): „Import 3D din rețele de triunghiuri: STL, OBJ, 3MF,
@@ -33,7 +34,7 @@ le redeschide. Sonda: `docs/faza2/sonde/s5-relief` (§4.3, §4.4).
   muchii sau pe fețe cade.
 - **Mărimea:** totalul 967,5 / 1 200 kB, pornirea cu ușa și cu Atelierul 117,9 / 125 kB (mai sunt 7,1 kB).
 
-## Decizia propusă
+## Decizia (acceptată cu 1a–8a)
 
 ### 1. Modelul e un element al piesei, cu rețeaua lui (întrebarea 1)
 
@@ -81,7 +82,8 @@ Toate sunt ale formei (se schimbă din panou, câte un pas de anulare) și se ap
   - „vârful modelului la fața plăcii” (implicit);
   - „baza modelului pe fundul plăcii”;
   - o adâncime scrisă.
-  Ce iese deasupra feței se taie la față, cu avertisment. **Nivelul de jos:** ce e sub fundul plăcii (sau sub o cotă
+  Ce iese deasupra feței se taie la față, cu avertisment. (Precizat în ADR 0351 §2.6: rețeaua așezată are baza la 0,
+  iar locul pe Z e al operației, prin `planZero`, ca la relief.) **Nivelul de jos:** ce e sub fundul plăcii (sau sub o cotă
   scrisă) nu se taie; un model mai înalt decât placa se taie doar până acolo, spus în fereastră. (Modelul înalt din
   felii e etapa 21.)
 - **Prelucrarea e de sus, pe o parte.** Ce nu se vede de sus (subtăierile) nu se taie; arătarea lor e etapa 21.
@@ -224,7 +226,7 @@ O felie cu schemă nouă (c; f și g, dacă zona și `deLa` nu încap în v33) �
   rețelei (~12), panoul și planșa (~6), zonele și decuparea în workerul CAM (~8), cititoarele vechi (~8). Workerul CAM
   nu primește cititoarele. Fiecare felie spune în raport cât adaugă.
 
-## Întrebările (recomandarea întâi)
+## Întrebările (recomandarea întâi; răspunsurile owner-ului: 1a, 2a, 3a, 4a, 5a, 6a, 7a, 8a)
 
 Variantele care pot sta împreună sunt deja opțiuni în decizie (fețele și unghiurile libere, scara uniformă sau pe axe,
 locul pe Z, precizia, cele patru zone, marginea zonei, „De la” automat sau scris). Întrebări rămân doar alegerile care

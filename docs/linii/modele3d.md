@@ -79,6 +79,24 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     reliefuri (**tot de spus întâi**); decuparea 3D = profilul de azi cu „De la Z”.
   - `trimesh` (martorul cititoarelor) e o descărcare nouă: doar cu acordul owner-ului (întrebarea 5).
 
+- 29.11: **ADR 0350 acceptat** („Da, 1a–8a”). **20.1↑a gata pe ramură** (oracolul și contractul, ADR 0351; doar probe
+  și documente): `test/oracles/model3d.ts`, `test/unit/model3d.oracol.test.ts` (13 / 13). Urmează **20.1↑b**: nucleul
+  (`src/model3d/`: cititorul STL, rețeaua, așezarea, câmpul pe benzi, workerul modelului) și corpusul Python al STL-ului,
+  cu `trimesh` (descărcarea, aprobată prin 5a).
+  - **De ținut minte:** drop-cutter-ul exact pe triunghiuri exista deja în oracolul reliefului (`relief3d.ts`: `IndexO`,
+    `clExact`, `judecaTraseul`, simulatorul de material) și lucrează pe orice listă de triunghiuri: oracolul modelelor îl
+    folosește, nu-l rescrie.
+  - **Locul pe Z e al operației** (`planZero`), nu al rețelei: rețeaua așezată are baza la 0 (ADR 0351 §2.6).
+  - **Un contact exact pe latura unei celule nu se poate hotărî în virgulă mobilă:** judecata câmpului are marginile cu
+    ε (pătratul strâns, pătratul lărgit); nucleul nu trebuie să dea aceleași goluri la bit pe laturi.
+  - **Un câmp nu se compară cu `fround` al maximului:** `fround` poate coborî sub el (0,7); se ia cel mai mic Float32 de
+    deasupra (`susFloat32O`).
+
 ## Deciziile owner-ului
 
-- (încă niciuna: întrebările 1–8 din ADR 0350 sunt la el.)
+- 29.11, în sesiunea liniei, la cele opt întrebări din ADR 0350: **„Da, 1a–8a”**. Deci: modelul e un element nou, cu
+  rețeaua lui; întâi STL și tăierea, apoi OBJ și 3MF, zonele, decuparea, placa, formatele vechi; plafonul 5 M de
+  triunghiuri și 300 MB; oracolul îl scrie sesiunea liniei, înaintea nucleului; `trimesh` (MIT) ca martor al
+  cititoarelor, în venv-ul oracolelor și în CI (descărcarea, aprobată); zonele pe operație, și pentru reliefuri;
+  decuparea 3D ca rol al modelului, cu „Fă conturul vector”; placa 20 ca placa 18 (MDF de 18 mm, T1 plată Ø6, T2 bilă
+  Ø6), cu trepte de 3 mm și semisfera R15.

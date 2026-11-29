@@ -17611,3 +17611,17 @@ mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
 - **Documentele:** indexul ADR, fișa etapei 3 (jurnalul, coada owner-ului), nota liniei, traducerile roadmap-ului.
 - **Fără cod de produs.** Porțile: rapidul din CI pe commit-ul ramurii; local, traducerile și probele documentelor.
 
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 acceptat; 20.1↑a, oracolul și contractul (Model: Claude Fable 5.2)
+
+**Prompt:** „Da, 1a–8a”
+
+**Started:** 14:35.
+**Completed:** 15:05.
+
+- **ADR 0350:** acceptat, cu toate recomandările; răspunsurile, în ADR și în nota liniei.
+- **ADR 0351:** contractul (rețeaua canonică, așezarea, grila, câmpul conservativ, marginile judecății).
+- **Oracolul:** `test/oracles/model3d.ts` (fără importuri din `src/`), cu drop-cutter-ul exact din oracolul reliefului;
+  proba `test/unit/model3d.oracol.test.ts`, 13 / 13, cu controalele negative căzând.
+- **Fără cod de produs:** mărimea aplicației, neschimbată. Tipurile trec.
+- **Porțile:** rapidul și completul din CI, pe commit-ul ramurii.
+
