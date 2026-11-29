@@ -17740,3 +17740,18 @@ ce se poate”.
   (relieful), fiecare pe ramura ei de unire, cu completul pornit.
 - **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
 
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și patra unire, 3.Co (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei atelierului („3.Co gata […] de unit: `706c3a7d`”), venit ca mesaj între sesiuni; ordinul în
+vigoare, „unește ce se poate”.
+
+**Started:** 16:17.
+**Completed:** 17:30.
+
+- **Verificat:** completul 46265862096 și rapidul 46265866767 ale liniei, verzi pe `706c3a7d`; PR-ul
+  `AndreiBesliu/cvs2#88`; fără `.lucru/`.
+- **Unirea:** pusă peste lotul Proiectelor pe `unire-2911g` (`31ca2185`), cu completul ei (46271851650, verde: unit
+  11 213 / 0, e2e 1 079 / 1 079, funcțiile 142 / 142, paginile 62 / 62); în `main`, `73df8ba5`, cu același cod.
+- **Registrul:** decizia, rândul de stare, indexul liniilor, nota sesiunii principale; numerele schemei schimbate la 16:58
+  (v35 frezele, v36 „3D din modele”, v37 relieful).
+

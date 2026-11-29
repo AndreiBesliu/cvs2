@@ -1540,7 +1540,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   toate valorile lui. Nicio piesă schimbată. Easy 3Draw 18.51.0. **Un șablon care pune o piesă pe
   prinderea alteia o caută după geometria plasei (`corp.ax`, prinderile), nu după originea locală.**
   **3.Co (lanțul șenilei tipărit dintr-o bucată; ADR 0286, din intervalul pluginului, cu recomandările aplicate)** gata pe
-  29.11, pe ramura liniei atelierului, la „ok, continua cu felia urmatoare din nota liniei” al owner-ului: în editorul
+  29.11, pe ramura liniei atelierului, unită în `main` pe 29.11 (`73df8ba5`), la „ok, continua cu felia urmatoare din
+  nota liniei” al owner-ului: în editorul
   șenilei, „Piesa: Lanțul” (2–40 de zale, jocul încheieturilor 0,2–0,6 mm, implicit 10 și 0,4): zalele tipărite legate, la
   pasul 12 − joc, cu inelul clemei lărgit și centrat cu jocul (sub tragere, pasul rămâne 12) și aripa scurtată cu jocul;
   ultima zală e zala separată, a cărei clemă din calibrare închide șenila pe bolțul primei; „Zalele: În lanț” la „Fă
@@ -2246,6 +2247,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza (a optzeci și patra unire din cloud): **lanțul șenilei tipărit dintr-o bucată (3.Co), unit în
+  `main`** (sesiunea principală, ramura `unire-2911g`, peste lotul Proiectelor). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `706c3a7d`, PR-ul `AndreiBesliu/cvs2#88` (ADR 0286, propus de linie, mers cu recomandările;
+  pornită la „ok, continua cu felia urmatoare din nota liniei” al owner-ului, raportat de linie), unită în `73df8ba5`:
+  în editorul șenilei, „Piesa: Lanțul” (2–40 de zale tipărite legate, cu jocul încheieturilor ca un câmp, 0,2–0,6 mm) și,
+  lângă „Fă șenila”, „Zalele: Una câte una / În lanț” (implicit, tot una câte una; în lanț, bucăți cât încap pe latura mai
+  lungă a patului). **Easy 3Draw 18.52.0** (următoarea, 18.53.0); otrăvurile 35 / 35. Doar pachetul extensiei și probele;
+  aplicația, documentul și serverul, neatinse. Ramura liniei avea `main` de dinaintea lotului Proiectelor, deci unirea
+  și-a făcut completul ei (ciocnirea, doar în DEVLOG): completul 46271851650 pe `31ca2185`, verde la prima trecere: unit
+  11 213 / 0 (12 sărite, pe Linux), e2e 1 079 / 1 079, funcțiile pe emulatoare 142 / 142, paginile 62 / 62; rapidul,
+  verde; porțile liniei, verzi pe `706c3a7d`. Pornirea 112,7 kB, totalul 972,6 / 1 200 kB (neschimbate). Pe test pleacă
+  cu lotul următor (lotul 74, cu Proiectele, e încă în drum: completul pe `main` rulează). **Alegerile din ADR 0286, cu
+  recomandarea aplicată, la owner:** piesa „Lanțul” și „În lanț” la „Fă șenila”, cu una câte una implicit; jocul ca un
+  câmp; bucățile cât latura lungă a patului. **Nedovedit fără tipărire:** puntea bolțului peste golul de 0,4 mm, cât de
+  ușor se îndoaie lanțul, dacă bolțul ține în clemă. Linia are 3.Cp (întinzătorul șenilei, ADR 0287, 18.53.0) pe
+  ramură, la același cuvânt al owner-ului; o raportează după ce aduce `main`. **Numerele schemei, schimbate la 16:58:**
+  **v35, linia frezelor** (16.B↑c, `incrucisari`: gata, în afară de schemă; oracolul ei independent, făcut de un agent cu
+  acordul owner-ului din sesiunea liniei, raportat de ea: ~35 de minute, ~645 de mii de tokeni, 31 / 31 cazuri pe
+  hârtie); **v36, „3D din modele”** (20.1↑c); **v37, relieful** (19.1↑c), deocamdată; următorul liber, v38. Lanțul
+  frezelor stă așa pe o singură ramură (v33, v34, v35). În stivă, la porți: 16.B↑a, 18.1↑h-10, 19.1↑a + b.
 - 29.11.2026, după-amiaza (a optzeci și treia unire din cloud): **Proiectele: depozitul pe proiecte, lista și fereastra
   „Proiectele”, titlul filei (15.C↑a-1, a-2, a-3), unite în `main`** (sesiunea principală, ramura `unire-2911f`, din
   `a2efdd16`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte`, `5b6b21b9`, PR-ul
