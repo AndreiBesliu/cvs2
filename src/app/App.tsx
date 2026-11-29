@@ -303,7 +303,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [istoric, setIstoric] = useState<Istoric>(() => istoricNou(docPornire));
   const [selectie, setSelectie] = useState<readonly string[]>([]);
   // Foaia activă a ferestrei (ADR 0210 §1): o vedere, ținută în browser; fără ea, sau ștearsă, prima foaie.
-  const [foaieAleasa, setFoaieAleasa] = useState<string | null>(() => foaiaTinuta());
+  const [foaieAleasa, setFoaieAleasa] = useState<string | null>(() => foaiaTinuta(undefined, idProiect));
   // Toate foile pe pânză (ADR 0210 §1, felia 11.1↑b), estompate în jurul celei active; ținut în browser, implicit da.
   const [toateFoile, setToateFoile] = useState(toateFoileTinute);
   // Ce încadrează potrivirea următoare (toate foile); null: foaia activă, ca Home.
@@ -593,7 +593,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     curenta.current = { ...curenta.current, foaie: id, selectie: [] };
     setFoaieAleasa(id);
     setSelectie([]);
-    tineFoaia(id);
+    tineFoaia(id, undefined, idProiect);
   };
   /** Foaia de dinainte sau următoarea din listă (PgUp / PgDn); la capăt, nimic. */
   const foaiaVecina = (pas: -1 | 1): void => {
@@ -853,6 +853,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       },
     );
   }, [doc, mod, jurnal]);
+
+  // Numele proiectului în titlul filei (ADR 0370 §6): din lista proiectelor, adusă la cerere, după prima randare.
+  useEffect(() => {
+    void import('./proiecteBaza.ts').then((m) => m.puneTitlulProiectului(idProiect, t('proiecte.prefix'))).catch(() => undefined);
+  }, [idProiect]);
 
   // Imaginile foilor nefolosite (ADR 0272 §2): curățate o dată, în fila care scrie, după ce s-a liniștit pornirea.
   const curatat = useRef(false);
@@ -1828,7 +1833,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
           focusInapoi={focusProiecte.current} />
       )}
       {cerereLucrare && (

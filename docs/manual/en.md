@@ -2753,6 +2753,10 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   versions, with the names “Project N”.
 - A tab keeps its project across reloads; a new tab opens the last one opened in the browser. The address
   `…#proiect=<id>` opens a project directly.
+- **The project's name** is in the browser tab's title (“Shelf · CNC Vector Studio”), so you can tell them apart across
+  tabs. Each project also keeps its own active sheet.
+- **With a job running on the machine** from this tab, the tab's project does not change (the reload would stop the
+  job): “Open” and “Create and open” are disabled, with the reason written at the top; “In a new tab” works.
 
 ## The step-by-step test
 %% capitol: test

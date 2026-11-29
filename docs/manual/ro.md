@@ -2647,6 +2647,10 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   păstrate, cu numele „Proiect N”.
 - O filă își ține proiectul la reîncărcare; o filă nouă îl deschide pe ultimul deschis în browser. Adresa
   `…#proiect=<id>` deschide direct un proiect.
+- **Numele proiectului** stă în titlul filei browserului („Raft · CNC Vector Studio”), deci le deosebești între file.
+  Fiecare proiect își ține și foaia activă.
+- **Cu o lucrare pornită pe mașină** din fila de acum, proiectul filei nu se schimbă (reîncărcarea ar opri lucrarea):
+  „Deschide” și „Creează și deschide” sunt oprite, cu motivul scris sus; „În filă nouă” merge.
 
 ## Testul pas cu pas
 %% capitol: test

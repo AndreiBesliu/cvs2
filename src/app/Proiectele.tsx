@@ -12,7 +12,7 @@ import '../i18n/proiecte.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { limba, t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import { adaugaProiect, adresaProiect, citesteLista, redenumeste, treciPeProiect } from './proiecteBaza.ts';
+import { adaugaProiect, adresaProiect, citesteLista, redenumeste, titluProiect, treciPeProiect } from './proiecteBaza.ts';
 import { atins, numeCurat, numeNou, ordonate, type ProiectListat } from './proiecteLista.ts';
 import './proiecte.css';
 
@@ -22,9 +22,11 @@ mesaje.catch(() => undefined);
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi }: {
   /** Proiectul deschis în fila aceasta. */
   readonly idProiect: string;
+  /** O lucrare e pornită pe mașină din fila aceasta: proiectul filei nu se schimbă (reîncărcarea ar opri-o). */
+  readonly lucrare: boolean;
   /** Ultima salvare pornită a proiectului filei: fila nu pleacă pe alt proiect înaintea ei. */
   readonly asteaptaSalvarea: () => Promise<unknown>;
   readonly onInchide: () => void;
@@ -73,7 +75,7 @@ export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi
   };
   const creeaza = (ev: FormEvent): void => {
     ev.preventDefault();
-    if (ocupat) return;
+    if (ocupat || lucrare) return;
     setOcupat(true);
     setEroare('');
     adaugaProiect(numeNouScris, prefix, Date.now()).then((p) => { pleacaPe(p.id); }, (e: unknown) => {
@@ -90,6 +92,8 @@ export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi
     }
     const { id } = redenumit;
     redenumeste(id, redenumit.text, prefix).then(() => citesteLista(prefix, idProiect)).then((l) => {
+      // Numele proiectului filei stă și în titlul ei.
+      if (id === idProiect) titluProiect(l.find((p) => p.id === id)?.nume ?? null);
       focusDupa.current = id;
       setRedenumit(null);
       setLista(ordonate(l));
@@ -111,12 +115,16 @@ export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi
     return t(p.schimbat !== null ? 'proiecte.schimbat' : 'proiecte.facut', { cand: cand.format(x) });
   };
 
+  /** De ce nu se poate schimba proiectul filei acum (în sfatul butoanelor oprite), sau nimic. */
+  const oprit = lucrare ? t('proiecte.lucrare') : undefined;
+
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="proiecte-titlu" data-testid="dialog-proiecte"
       onMouseDown={(ev) => { if (ev.target === ev.currentTarget) onInchide(); }}>
       <div ref={cutie} className="dialog-cutie dialog-proiecte">
         <h2 id="proiecte-titlu">{t('vedere.proiecte')}</h2>
         <p className="proiecte-intro">{t('proiecte.intro')}</p>
+        {lucrare ? <p className="proiecte-lucrare" data-testid="proiecte-lucrare" role="note">{t('proiecte.lucrare')}</p> : null}
         <div className="proiecte-corp">
           <section className="proiecte-lista" aria-labelledby="proiecte-lista-titlu">
             <h3 id="proiecte-lista-titlu">{t('proiecte.lista')}</h3>
@@ -144,7 +152,8 @@ export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi
                           <small className="proiect-cand">{data(p)}</small>
                         </div>
                         <div className="proiect-butoane">
-                          <button type="button" data-buton="deschide" disabled={ocupat} onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}>
+                          <button type="button" data-buton="deschide" disabled={ocupat || (lucrare && !aici)} title={aici ? undefined : oprit}
+                            onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}>
                             {t(aici ? 'proiecte.inapoi' : 'proiecte.deschide')}
                           </button>
                           {aici ? null : (
@@ -164,7 +173,7 @@ export function Proiectele({ idProiect, asteaptaSalvarea, onInchide, focusInapoi
             <label htmlFor="proiect-nou-nume">{t('proiecte.nou.nume')}</label>
             <input id="proiect-nou-nume" type="text" value={numeNouScris} maxLength={200} placeholder={lista ? numeNou(lista.map((p) => p.nume), prefix) : ''}
               onChange={(ev) => { setNumeNouScris(ev.currentTarget.value); }} />
-            <button type="submit" data-buton="creeaza" disabled={ocupat || lista === null}>{t('proiecte.nou.creeaza')}</button>
+            <button type="submit" data-buton="creeaza" disabled={ocupat || lucrare || lista === null} title={oprit}>{t('proiecte.nou.creeaza')}</button>
             <p className="proiecte-nota">{t('proiecte.nou.nota')}</p>
           </form>
         </div>

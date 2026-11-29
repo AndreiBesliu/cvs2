@@ -5,6 +5,7 @@ export const enProiecte = {
   'proiecte.se-citeste': 'Reading the list…',
   'proiecte.necitita': 'The list of projects could not be read: {motiv}',
   'proiecte.deschis': 'open here',
+  'proiecte.lucrare': 'A job is running on the machine from this tab. The tab’s project does not change while the job runs: open the other one in a new tab.',
   'proiecte.deschide': 'Open',
   'proiecte.inapoi': 'Back to it',
   'proiecte.fila-noua': 'In a new tab',

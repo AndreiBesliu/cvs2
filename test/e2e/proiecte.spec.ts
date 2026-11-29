@@ -223,6 +223,116 @@ test('Redenumește: numele nou rămâne după reîncărcare; unul gol sau prea l
   await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Ușa de la intrare']);
 });
 
+test('titlul filei poartă numele proiectului: la pornire, după redenumire pe loc, și pe alt proiect', async ({ page }) => {
+  await page.goto('/');
+  await pornita(page);
+  await expect(page).toHaveTitle('Proiect 1 · CNC Vector Studio');
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="redenumeste"]').click();
+  const camp = fereastra(page).locator('[data-proiect="proiect"] input[data-camp="nume"]');
+  await camp.fill('Raft');
+  await camp.press('Enter');
+  await expect(camp).toHaveCount(0);
+  await expect(page).toHaveTitle('Raft · CNC Vector Studio');
+  // Un proiect nou: fila se reîncarcă pe el, cu numele lui în titlu.
+  await fereastra(page).locator('#proiect-nou-nume').fill('Ușă');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await expect(page).toHaveTitle('Ușă · CNC Vector Studio');
+  // Redenumirea altui proiect decât al filei nu-i schimbă titlul.
+  await deschideFereastra(page);
+  await carton(page, 'Raft').locator('[data-buton="redenumeste"]').click();
+  await camp.fill('Raft mare');
+  await camp.press('Enter');
+  await expect(carton(page, 'Raft mare')).toHaveCount(1);
+  await expect(page).toHaveTitle('Ușă · CNC Vector Studio');
+});
+
+/** Un program lent pe mașina simulată la 1×: 200 mm la 60 mm/min, deci lucrarea ține câteva minute. */
+const LENT = Buffer.from('G21\nG90\nG54\nG1 X200 F60\n', 'ascii');
+
+test('cu o lucrare pornită pe mașină, fila nu trece pe alt proiect: Deschide și Creează sunt oprite, cu motivul; „În filă nouă” rămâne', async ({ page, context }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
+  // Un al doilea proiect, din versiunile păstrate.
+  await page.evaluate(async (A) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    await new Promise<void>((ok, eroare) => {
+      const tx = db.transaction('versiuni', 'readwrite');
+      const m = tx.objectStore('versiuni');
+      const r = m.get(['proiect', 1]);
+      r.onsuccess = () => { m.put(r.result, [A, 1]); };
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { eroare(tx.error); };
+    });
+    db.close();
+  }, A);
+  // Fără lucrare, nimic nu e oprit și nu e nicio notă.
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 2').locator('[data-buton="deschide"]')).toBeEnabled();
+  await expect(fereastra(page).locator('[data-buton="creeaza"]')).toBeEnabled();
+  await expect(fereastra(page).getByTestId('proiecte-lucrare')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // Lucrarea, pe mașina simulată.
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('1');
+  await page.locator('[data-masina="simulata"]').click();
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lent.nc', mimeType: 'text/plain', buffer: LENT });
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'pregatit');
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('indicator-lucrare')).toHaveAttribute('data-fel', 'ruleaza');
+  await page.keyboard.press('Control+o');
+  await expect(fereastra(page)).toBeVisible();
+  const nota = 'O lucrare e pornită pe mașină din fila aceasta. Proiectul filei nu se schimbă cât merge lucrarea: deschide-l pe celălalt în filă nouă.';
+  await expect(fereastra(page).getByTestId('proiecte-lucrare')).toHaveText(nota);
+  const deschide = carton(page, 'Proiect 2').locator('[data-buton="deschide"]');
+  await expect(deschide).toBeDisabled();
+  await expect(deschide).toHaveAttribute('title', nota);
+  await expect(fereastra(page).locator('[data-buton="creeaza"]')).toBeDisabled();
+  await expect(fereastra(page).locator('[data-buton="creeaza"]')).toHaveAttribute('title', nota);
+  // „Înapoi la el” și redenumirea nu schimbă proiectul filei: rămân.
+  await expect(carton(page, 'Proiect 1').locator('[data-buton="deschide"]')).toBeEnabled();
+  await expect(carton(page, 'Proiect 2').locator('[data-buton="redenumeste"]')).toBeEnabled();
+  // „În filă nouă” merge: lucrarea rămâne în fila ei.
+  const [noua] = await Promise.all([context.waitForEvent('page'), carton(page, 'Proiect 2').locator('[data-buton="fila-noua"]').click()]);
+  await pornita(noua);
+  await expect(randuri(noua)).toHaveCount(1);
+  await expect(page.getByTestId('indicator-lucrare')).toHaveAttribute('data-fel', 'ruleaza');
+});
+
+test('foaia activă se ține pe fiecare proiect: întors pe primul, e tot pe foaia lui', async ({ page }) => {
+  const foaie = (id: string) => page.getByTestId('lista-vectori').locator(`[data-foaie="${id}"]`);
+  await page.goto('/');
+  await pornita(page);
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(foaie('f2')).toHaveAttribute('data-activa', 'da');
+  await adauga(page, 'cerc');
+  await expect.poll(async () => (await chei(page)).length).toBeGreaterThan(0);
+  // Un proiect nou are o singură foaie, f1, și o ține minte ca foaia lui.
+  await deschideFereastra(page);
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await expect(foaie('f1')).toHaveAttribute('data-activa', 'da');
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(foaie('f2')).toHaveAttribute('data-activa', 'da');
+  await foaie('f1').locator('.foaie-nume').click();
+  await expect(foaie('f1')).toHaveAttribute('data-activa', 'da');
+  // Înapoi pe primul: foaia lui activă e tot a doua, nu cea aleasă în celălalt proiect.
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="deschide"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await expect(foaie('f2')).toHaveAttribute('data-activa', 'da');
+  await expect(randuri(page)).toHaveCount(1);
+});
+
 for (const latime of [390, 360, 320]) {
   test(`pe telefon (${latime} px), cu fontul lat și un nume lung, nimic nu iese din fereastră`, async ({ page }) => {
     await page.setViewportSize({ width: latime, height: 700 });

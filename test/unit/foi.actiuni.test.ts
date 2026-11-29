@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHEIE_FOAIA, foaiaTinuta, tineFoaia, type StocareFoaie } from '../../src/app/foaiaActiva.ts';
+import { CHEIE_FOAIA, cheieFoaie, foaiaTinuta, tineFoaia, type StocareFoaie } from '../../src/app/foaiaActiva.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { documentNou, PLAFON, type Document, type Foaie } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
@@ -278,3 +278,19 @@ test('foaia activă ținută în browser: id-ul ei, sau nimic (lipsă, alt forma
   assert.doesNotThrow(() => { tineFoaia('f1', aruncă); });
   assert.equal(foaiaTinuta(null), null);
 });
+
+test('foaia activă se ține pe proiect (ADR 0370): proiectul de până acum sub cheia veche, fiecare alt proiect sub a lui', () => {
+  const mem = new Map<string, string>();
+  const st: StocareFoaie = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, v); } };
+  const A = 'p0123456789ab';
+  assert.equal(cheieFoaie('proiect'), CHEIE_FOAIA);
+  assert.equal(cheieFoaie(A), `${CHEIE_FOAIA}:${A}`);
+  tineFoaia('f2', st);
+  tineFoaia('f1', st, A);
+  assert.deepEqual([...mem], [[CHEIE_FOAIA, 'f2'], [`${CHEIE_FOAIA}:${A}`, 'f1']]);
+  // Foile au aceleași id-uri în proiecte diferite (f1, f2…): fără cheia pe proiect, unul l-ar muta pe celălalt.
+  assert.equal(foaiaTinuta(st), 'f2');
+  assert.equal(foaiaTinuta(st, A), 'f1');
+  assert.equal(foaiaTinuta(st, 'pfedcba987654'), null);
+});
+

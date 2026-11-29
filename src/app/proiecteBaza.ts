@@ -8,6 +8,7 @@
  * pe aplicația veche i-ar bloca deschiderea (ADR 0370, „Ce am respins”).
  */
 import { CHEIE_PROIECT } from './proiectFila.ts';
+import { parteTitlu } from './titluFila.ts';
 import { esteProiectListat, idProiectNou, numeCurat, numeLiber, numeNou, refaLista, type ProiectListat } from './proiecteLista.ts';
 
 const BAZA = 'cncvs2-proiecte-lista';
@@ -143,3 +144,12 @@ export function treciPeProiect(id: string): void {
   location.hash = `#proiect=${id}`;
   location.reload();
 }
+
+/** Numele proiectului filei, în titlul filei browserului (ADR 0370 §6): „Raft · CNC Vector Studio”. */
+export const titluProiect = (nume: string | null): void => { parteTitlu('proiect', nume); };
+
+/** Citește numele proiectului filei din listă și îl pune în titlul filei; fără listă (browserul fără memorie), titlul rămâne. */
+export async function puneTitlulProiectului(id: string, prefix: string, idb: IDBFactory = indexedDB): Promise<void> {
+  titluProiect((await citesteLista(prefix, id, idb)).find((p) => p.id === id)?.nume ?? null);
+}
+

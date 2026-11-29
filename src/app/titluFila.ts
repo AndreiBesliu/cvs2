@@ -1,11 +1,11 @@
 /**
  * Titlul filei browserului, din părțile ferestrelor care lucrează, în ordinea lor, înaintea titlului paginii: mașina CNC
- * (ADR 0132 §5, `IndicatorLucrare`) și imprimanta (ADR 0194 §A.4). „45 % · CNC Vector Studio”; cu amândouă, „45 % · Pauză
+ * (ADR 0132 §5, `IndicatorLucrare`), imprimanta (ADR 0194 §A.4) și, la urmă, numele proiectului filei (ADR 0370 §6). „45 % · CNC Vector Studio”; cu amândouă, „45 % · Pauză
  * 12 % · CNC Vector Studio”; fără nicio parte, titlul paginii. Fiecare fereastră își pune doar partea ei, deci nu-și șterg
  * una alteia titlul.
  */
 const TITLU = typeof document === 'undefined' ? '' : document.title;
-const ORDINE = ['masina', 'imprimanta'] as const;
+const ORDINE = ['masina', 'imprimanta', 'proiect'] as const;
 export type SursaTitlu = (typeof ORDINE)[number];
 const parti: Partial<Record<SursaTitlu, string>> = {};
 

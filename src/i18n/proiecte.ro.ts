@@ -8,6 +8,7 @@ export const roProiecte = {
   'proiecte.se-citeste': 'Se citește lista…',
   'proiecte.necitita': 'Lista proiectelor nu s-a putut citi: {motiv}',
   'proiecte.deschis': 'deschis aici',
+  'proiecte.lucrare': 'O lucrare e pornită pe mașină din fila aceasta. Proiectul filei nu se schimbă cât merge lucrarea: deschide-l pe celălalt în filă nouă.',
   'proiecte.deschide': 'Deschide',
   'proiecte.inapoi': 'Înapoi la el',
   'proiecte.fila-noua': 'În filă nouă',
