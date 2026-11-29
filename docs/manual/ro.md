@@ -2731,7 +2731,7 @@ rămasă cum ai rotit-o. `Esc`, butonul 3D sau o unealtă de desen întorc la p�
 
 ## Proiectele
 %% capitol: proiecte
-%% acopera: vedere.proiecte
+%% acopera: vedere.proiecte, vedere.salveaza-fisier
 
 Browserul ține **mai multe proiecte**, fiecare cu desenul și versiunile lui. Fereastra **Proiectele** (`Ctrl+O`; și din
 meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată pe toate; cel deschis în fila de acum are semnul
@@ -2763,6 +2763,23 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru. Se deschide și **documentul simplu** al
   unui proiect (`.json`, sau `.json.gz`, cum îl atașează o raportare): intră în listă cu numele fișierului, fără
   imagini și reliefuri.
+- **Proiectul legat de un fișier** (în Chrome și Edge). „Salvează ca fișier…” deschide fereastra de salvare a
+  browserului: alegi unde stă fișierul, iar proiectul rămâne **legat** de el. La fel un `.cvs2` adus cu „Deschide un
+  fișier…”. De atunci, **`Ctrl+S`** („Salvează în fișier”, și din **Caută o comandă**) scrie proiectul din nou în
+  fișierul lui, fără nicio fereastră; bara de jos spune „Salvat în …”. Proiectul stă tot în browser și se salvează
+  singur: fișierul e copia lui la zi, pe disc.
+  - Cartonașul spune fișierul și dacă e **la zi** sau proiectul **are schimbări mai noi decât fișierul**. **Dezleagă**
+    rupe legătura; fișierul rămâne pe disc, cum era.
+  - Pe un proiect legat, panoul are **Salvează în „…”** (fișierul lui, cu bifa de acum) și **Salvează ca alt fișier…**
+    (legătura trece la fișierul nou; cel vechi rămâne).
+  - După o reîncărcare, browserul poate cere din nou voia de a scrie în fișier: alege „Permite”. Fără ea, nimic nu se
+    scrie, iar bara de jos o spune.
+  - Dacă fișierul **s-a schimbat pe disc** de la ultima salvare făcută de aici (alt program, alt calculator), `Ctrl+S`
+    nu-l acoperă: întreabă. **Scrie peste** îl înlocuiește; ca să vezi întâi ce e în el, adu-l cu „Deschide un
+    fișier…”. Un fișier șters de pe disc se scrie din nou.
+  - Pe un proiect nelegat, `Ctrl+S` deschide panoul „Salvează ca fișier…”. Copia unui proiect („Duplică”), o versiune
+    veche deschisă alături și un document simplu (`.json`) nu sunt legate. În Firefox și Safari nu există legătura:
+    fișierul se descarcă, ca înainte.
 - **Versiunile**, pe proiectul deschis în fila aceasta, arată versiunile lui păstrate (browserul le ține pe ultimele
   20), cea mai nouă sus, cu semnul **cea de acum**: numărul versiunii, când a fost scrisă și ce acțiune a scris-o
   (Adaugă dreptunghi, Anulează…). **Deschide ca proiect nou** aduce o versiune veche în listă, alături, ca
@@ -2971,6 +2988,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Ctrl+K` | Caută o comandă |
 | `Ctrl+,` | Setări |
 | `Ctrl+O` | Proiectele |
+| `Ctrl+S` | Salvează în fișier (proiectul legat de un fișier; altfel, panoul „Salvează ca fișier…”) |
 | `Home` | Arată toată foaia |
 | `PageUp`, `PageDown` | Foaia de dinainte, Foaia următoare (foaia activă, după lista foilor) |
 | `T` | Arată traseul |

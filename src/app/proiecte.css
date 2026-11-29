@@ -134,6 +134,7 @@
 }
 
 .dialog-proiecte .proiect-butoane button,
+.dialog-proiecte .proiect-legat button,
 .dialog-proiecte .versiuni-lista button,
 .dialog-proiecte .proiect-redenumire button,
 .dialog-proiecte .proiecte-nou button {
@@ -245,6 +246,38 @@
 
 .proiecte-fisier p {
   margin: 0;
+}
+
+/* Fișierul de care e legat proiectul (ADR 0370 §4, felia 15.C↑d): numele lui, dacă e la zi, „Dezleagă”. Numele lung se rupe. */
+.proiect-legat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+}
+
+.proiect-legat > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.proiect-legat [data-legat-fisier] {
+  color: var(--t);
+}
+
+.proiect-legat [data-legat-stare='in-urma'] {
+  color: var(--t);
+  font-weight: 600;
+}
+
+.dialog-proiecte .proiect-legat button {
+  min-height: 0;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-2);
 }
 
 /* Versiunile proiectului deschis (ADR 0370 §5): un rând pe versiune, cu butonul ei la capăt. */

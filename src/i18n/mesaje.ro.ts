@@ -152,6 +152,7 @@ export const ro = {
   'vedere.freze': 'Frezele mele',
   'vedere.setari': 'Setări',
   'vedere.proiecte': 'Proiectele',
+  'vedere.salveaza-fisier': 'Salvează în fișier',
   'proiecte.prefix': 'Proiect',
   'vedere.cote': 'Arată cotele',
   'tema.auto': 'după sistem',

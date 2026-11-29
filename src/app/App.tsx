@@ -243,7 +243,7 @@ const NICIO_VECINA: readonly FoaieVecina[] = [];
  * ferestrelor. Celelalte sunt ale desenului: din Mașina, tastele lor nu fac nimic, iar alese din paletă întorc întâi la
  * Proiectare.
  */
-const ORIUNDE: ReadonlySet<string> = new Set(['vedere.paleta', 'vedere.tema', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)]);
+const ORIUNDE: ReadonlySet<string> = new Set(['vedere.paleta', 'vedere.tema', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'vedere.salveaza-fisier', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)]);
 /**
  * Fereastra extensiei deschise (ADR 0160 §A). Nu e în `aranjament.ferestre` (lista ferestrelor aplicației, verificată la
  * încărcare): există doar cât e deschisă o extensie, iar fila ei o pune gazda extensiilor, după ale aranjamentului.
@@ -367,6 +367,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [proiecte, setProiecte] = useState(false);
   /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
   const [fisierProiect, setFisierProiect] = useState<File | null>(null);
+  /** Ce i se cere ferestrei la deschidere (ADR 0370 §4, felia 15.C↑d): panoul „Salvează ca fișier…” ori întrebarea fișierului schimbat pe disc. */
+  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | null>(null);
+  /** Ce a făcut ultimul Ctrl+S cu fișierul legat al proiectului, spus în bara de jos până la schimbarea următoare a documentului. */
+  const [fisierSalvat, setFisierSalvat] = useState<{ readonly fel: 'ok' | 'refuz'; readonly text: string } | null>(null);
   const focusProiecte = useRef<Element | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
   const salvare = useRef<Promise<unknown>>(Promise.resolve());
@@ -688,6 +692,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     freze: () => { focusFreze.current = document.activeElement; setFreze(true); },
     setari: () => { focusSetari.current = document.activeElement; setSetari(true); },
     proiecte: () => { focusProiecte.current = document.activeElement; setProiecte(true); },
+    // Ctrl+S (ADR 0370 §4): proiectul filei, scris în fișierul lui legat; nelegat sau cu fișierul schimbat pe disc, fereastra
+    // „Proiectele” întreabă. Scrierea vine la cerere, cu bucata fișierului de proiect.
+    'salveaza-fisier': () => {
+      const focus = document.activeElement;
+      void import('./proiectLegat.ts').then((m) => m.laCtrlS(idProiect, t('proiecte.prefix'), () => salvare.current)).then((r) => {
+        setFisierSalvat(r.cip);
+        if (r.cerere === null) return;
+        focusProiecte.current = focus;
+        setCerereProiecte(r.cerere);
+        setProiecte(true);
+      }, () => undefined);
+    },
     // „Arată cotele” (ADR 0330 §5): setarea „Cotele pe pânză”, adusă cu bucata setărilor cotelor (nu stă în pornire).
     cote: () => { void import('./setariCote.ts').then((m) => { m.comutaPePanza(); }, () => undefined); },
   };
@@ -862,6 +878,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   useEffect(() => {
     const dep = depozit.current;
     if (mod !== 'scriitor' || !dep || doc === dinBaza.current) return;
+    // Documentul s-a schimbat: „Salvat în fișier” nu mai e adevărat.
+    setFisierSalvat(null);
     const scrisa = dep.scrie(doc);
     const actiune = actiuneScrisa.current;
     // Lista proiectelor ține minte când a fost salvat fiecare, ce acțiune a scris versiunea (ADR 0370 §5) și, puțin după,
@@ -1164,9 +1182,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
 
   useEffect(() => {
     const tasta = (e: KeyboardEvent): void => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
       const id = actiuneaTastei(tastaApasata(e));
       if (!id) return;
+      // Într-un câmp, tastele sunt ale câmpului; doar Ctrl+S salvează și de acolo (altfel browserul ar salva pagina).
+      if (id !== 'vedere.salveaza-fisier' && (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) return;
       // În Mașina, tastele desenului (Delete, Ctrl+Z, săgețile modulului editării) nu ating desenul acoperit (ADR 0132 §3):
       // merge doar paleta; restul tastelor rămân ale browserului.
       if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) return;
@@ -1501,10 +1520,17 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         );
       }
       case 'proiect':
-        return (mesaj ?? eroareSalvare) === null ? null : (
-          <span className="cip cip-atentie" data-testid="proiect" role="status">
-            {mesaj ?? t('depozit.eroare', { motiv: eroareSalvare ?? '' })}
-          </span>
+        return (mesaj ?? eroareSalvare) === null && fisierSalvat === null ? null : (
+          <>
+            {(mesaj ?? eroareSalvare) === null ? null : (
+              <span className="cip cip-atentie" data-testid="proiect" role="status">
+                {mesaj ?? t('depozit.eroare', { motiv: eroareSalvare ?? '' })}
+              </span>
+            )}
+            {fisierSalvat === null ? null : (
+              <span className={fisierSalvat.fel === 'ok' ? 'cip' : 'cip cip-atentie'} data-testid="proiect-fisier" data-fel={fisierSalvat.fel} role="status">{fisierSalvat.text}</span>
+            )}
+          </>
         );
       case 'config':
         return config.ok ? null : <p role="status" className="cip cip-atentie avertisment">{t('eroare.config', { motiv: config.motiv })}</p>;
@@ -1910,7 +1936,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} onInchide={() => { setProiecte(false); setFisierProiect(null); }}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+          onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }}
           focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (

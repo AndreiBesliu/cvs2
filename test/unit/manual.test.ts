@@ -157,7 +157,8 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // 0330 §5, felia 10.4↑a-4), încă una: `vedere.cote`. „Fă desen din cotă” (ADR 0330 §8, felia 10.4↑d-2), încă una:
   // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`. „Importă” și
   // „Exportă” (ADR 0294, felia 28.8↑v): `export.program` (Exportă G-code, din paletă) în locul butonului vectorilor, plecat.
-  assert.equal(USI.length, 121);
+  // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`.
+  assert.equal(USI.length, 122);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
