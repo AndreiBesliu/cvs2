@@ -44,6 +44,7 @@ import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
+import { AnalizaRelief } from './AnalizaRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -796,6 +797,8 @@ export function PanouProprietati({
               {rand(t('prop.relief.z'), d === undefined ? t('prop.relief.z.calcul') : d === null ? t('prop.relief.z.lipsa')
                 : d.z === null ? '—' : t('prop.relief.z.valoare', { min: mm(d.z.min), max: mm(d.z.max) }))}
             </dl>
+            {/* Analiza (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul pantelor, scara și numerele. */}
+            <AnalizaRelief doc={doc} piesa={piesa.id} nod={id} forma={f} z={d === undefined ? undefined : d === null ? null : d.z} />
             <p className="prop-grup">{t('prop.relief.straturi')}</p>
             <StraturiRelief cheie={`${cheie}/${id}`} forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})}
               onSchimba={onStraturi ? (nou) => onStraturi(nou, id) : undefined} />

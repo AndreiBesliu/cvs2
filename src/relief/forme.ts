@@ -86,6 +86,22 @@ export function tanGrade(alfa: number): number {
 }
 
 /**
+ * arctan(x), în grade, doar cu + − × ÷ și √ (determinist pe orice motor, ca harta pantelor din analiză, ADR 0325 §6, să fie
+ * aceeași în browser și în Node): peste 1, 90° − arctan(1 / x); apoi unghiul înjumătățit de două ori (arctan y =
+ * 2·arctan(y / (1 + √(1 + y²)))), deci argumentul sub tan(11,25°), și seria lui Taylor (eroarea sub 1e-17 rad). 0 dă 0, ∞ dă 90.
+ */
+export function atanGrade(x: number): number {
+  if (x < 0) return 0 - atanGrade(0 - x);
+  if (x > 1) return 90 - atanGrade(1 / x);
+  let y = x;
+  for (let k = 0; k < 2; k++) y = y / (1 + Math.sqrt(1 + y * y));
+  const y2 = y * y;
+  let s = 0;
+  for (let n = 12; n >= 0; n--) s = 1 / (2 * n + 1) - y2 * s;
+  return (4 * y * s * 180) / PI;
+}
+
+/**
  * De ce nu se poate face stratul cu acești parametri, sau null. Cu `razaDinGrosime` (relieful din text, ADR 0325 §3), raza
  * rotunjitului nu se citește: o dă regiunea (D), deci nu se judecă.
  */
