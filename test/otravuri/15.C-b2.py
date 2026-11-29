@@ -1,6 +1,8 @@
 # Otrăvurile feliei 15.C↑b-2 (fișierul `.cvs2` în fereastra „Proiectele”; ADR 0370 §3, §4), alese de autor: strângerea
 # resurselor și scrierea fișierului, deschiderea lui (ușa, resursele în bazele lor, proiectul nou), panoul și refuzurile.
 # Totul în browser: setul „e2e” (build înaintea fiecărei otrăvi). Formatul: `test/otravuri/15.C-b1.py`.
+# E08 (fișierul proiectului filei, fără să aștepte salvarea) e practic echivalentă în probe: salvarea ține câteva
+# milisecunde și s-a încheiat mereu până la clic; garda rămâne, ca la „Duplică”.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -19,8 +21,8 @@ o('E02', A, "      if (o) resurse.push({ fel: 'dala', amprenta: dala, octeti: o 
 o('E03', A, "    if (i) resurse.push({ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(await i.octeti.arrayBuffer()), tip: i.tip, latimePx: i.latimePx, inaltimePx: i.inaltimePx });\n    else lipsa += 1;",
   "    if (!i) lipsa += 1;", 'e2e', 'imaginile nu intră în fișier')
 o('E04', A, "    document: v.text, resurse, miniatura: p?.miniatura ?? null,", "    document: v.text, resurse, miniatura: null,", 'e2e', 'miniatura nu intră în fișier')
-o('E05', A, "    document: v.text, resurse, miniatura: p?.miniatura ?? null,", "    document: JSON.stringify(JSON.parse(v.text)), resurse, miniatura: p?.miniatura ?? null,", 'e2e',
-  'documentul din fișier, rescris (alți octeți decât ai browserului)')
+o('E05', A, "    document: v.text, resurse, miniatura: p?.miniatura ?? null,", "    document: JSON.stringify(JSON.parse(v.text), null, 1), resurse, miniatura: p?.miniatura ?? null,", 'e2e',
+  'documentul din fișier, rescris cu spații (alți octeți decât ai browserului)')
 o('E06', A, "    nume: p?.nume ?? prefix, data: acum.toISOString()", "    nume: prefix, data: acum.toISOString()", 'e2e', 'fișierul nu poartă numele proiectului')
 o('E07', P, "    descarca(fisier.f.nume, fisier.fara ? fisier.f.fara : fisier.f.cu);", "    descarca(fisier.f.nume, fisier.f.cu);", 'e2e', 'bifa „Fără imagini și reliefuri” nu schimbă fișierul')
 o('E08', P, "    void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())\n      .then(() => pregatesteFisier(p.id, prefix))",
