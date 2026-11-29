@@ -17997,7 +17997,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 ## 2026-11-29 — 16.B↑d-3: rolul „teșire” în Tăierea (Model: Claude Opus 5.5)
 
 **Prompt:** „continua cu 16.B↑d” (ADR 0306 §3). **Started:** 29.11, 21:22, pe `wip/16.B-etapa16`, după 16.B↑d-2.
-**Completed:** 29.11, 21:45.
+**Completed:** 29.11, 21:31.
 
 - **Rolul** (`src/model/rol.ts`): „teșire”, după V-carve, doar pe contururi închise; o operație pe toate contururile, cu freza
   păstrată, peretele după freză (V-ul cu unghiul ei, altfel 90°), pasul lateral 10 %, adâncimea cel mult conul sau profilul;
