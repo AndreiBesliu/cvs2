@@ -943,7 +943,8 @@ unirea lui 3.Cp.** Versiunea următoare a pachetului: 18.55.0._
   cu avertismentul; pătratul 40 cu gaura 16 are 16, fiecare la cel puțin 3,2 mm de gaură; o gaură mică lângă știfturi, fără să
   le acopere centrul, le scoate pe cele prea apropiate (două cazuri adăugate după otrăvuri); insula din gaură își are știftul;
   plasa închisă, cu 1 + n corpuri; fără știfturi, aceleași triunghiuri; `formaStifturi`; la grosimea 5), două mostre noi în
-  `trenulet.prinderi.test.ts`; e2e în `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă) și starea
+  `trenulet.prinderi.test.ts`; e2e în `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată fără câmpurile noi;
+  o probă nouă, un pătrat de 6,5 mm: numărul spus e al grilei alese, cât are piesa) și starea
   implicită în `trenulet.file.spec.ts`. Otrăvurile: `3.Cq.py`.
 - **Nu schimbă nicio piesă de dinainte:** implicit „Știfturi: Fără”, deci forma din cvs2 iese la fel, iar o listă salvată nu se
   schimbă (referințele v18 și amprentele, neatinse).

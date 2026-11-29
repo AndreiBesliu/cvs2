@@ -17816,7 +17816,8 @@ vigoare, „unește ce se poate”.
 - **Atelierul:** „Știfturi: Fără / Pe grilă” și „Grila” la „Din cvs2”, cu numărul știfturilor; numele piesei; fără știfturi,
   piesa nu ține câmpurile noi.
 - **Probele**, scrise întâi și văzute căzând: `trenulet.stifturiForma.test.ts` (13 teste pe plasa reală), două mostre ale
-  prinderilor, `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă), starea implicită în
+  prinderilor, `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată; un pătrat de 6,5 mm, cu numărul
+  grilei alese), starea implicită în
   `trenulet.file.spec.ts`.
 - **Otrăvurile:** `3.Cq.py`, OTRAVURI_CQ.
 - **Mărimea:** Easy 3Draw 18.54.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Cp (regula liniei).

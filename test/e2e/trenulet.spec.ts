@@ -1149,6 +1149,40 @@ test('formele (ADR 0166): o selecție din cvs2 ajunge în atelierul 3D, la „Di
   await faraEroriInJurnal(page);
 });
 
+test('știfturile pe forma din cvs2 (ADR 0288): numărul spus în editor e al grilei alese, cât are piesa', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-extensii="buton"]').click();
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles(ZIP);
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  // un pătrat de 6,5 mm: centrat, încape un știft (6,5 ≥ 2 · (2,4 + 0,8)); pe grila foii, știftul ar sta la 4 + 8k mm de colțul
+  // foii, deci aproape mereu prea aproape de o margine
+  await page.locator('[data-actiune="vedere.proiectare"]').click();
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="6.5mm" height="6.5mm" viewBox="0 0 6.5 6.5"><path d="M0 0 H6.5 V6.5 H0 Z"/></svg>';
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'patrat.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg, 'utf8') });
+  await page.locator('[data-buton="importa"]').click();
+  await page.getByTestId('lista-vectori').locator('li').getByText('patrat').click();
+  await page.locator('[data-context="extensii.trimite-selectia"]').click();
+  await expect(c.locator('#at-forma-info')).toHaveText('1 contur închis, 6,5 × 6,5 mm');
+  await c.locator('#at-f-stifturi [data-v="da"]').click();
+  // cât spune editorul și cât are piesa („Se prinde cu”), pe fiecare grilă
+  const spus = async () => {
+    const t = (await c.locator('#at-f-stifturi-info').textContent()) ?? '';
+    return t.startsWith('Niciun') ? 0 : Number(/^(\d+) /.exec(t)?.[1] ?? NaN);
+  };
+  const are = async () => ((await c.locator('#at-prinde').isHidden()) ? 0
+    : Number(/^(\d+) știft/.exec((await c.locator('#at-prinde-are').textContent()) ?? '')?.[1] ?? NaN));
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText('1 știft pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.');
+  await expect.poll(are).toBe(1);
+  await c.locator('#at-f-grila [data-v="foaie"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,2 mm, cu știfturi pe grila foii');
+  await expect.poll(async () => [await spus(), await are()]).toEqual([0, 0]);
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText('Niciun știft nu încape pe formă.');
+  await expect(c.locator('#at-avert')).toContainText('Niciun știft nu încape pe formă: un știft cere un loc de 6,4 mm, cu 0,8 mm de material în jur.');
+});
+
 test('pornirea (ADR 0139): în clipa lui „pornit”, pagina planificatorului e gata (butonul Circuite are handler), de trei ori la rând', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-extensii="buton"]').click();
