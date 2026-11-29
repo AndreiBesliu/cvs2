@@ -47,6 +47,12 @@ o('E20', P, "        setEroare(t(`proiecte.fisier.refuz.${r.motiv}`, { fisier: f
   "        return undefined;", 'e2e', 'refuzul nu e spus')
 o('E21', P, "      return reciteste().then(() => {\n        const nume = r.proiect.nume;", "      return Promise.resolve().then(() => {\n        const nume = r.proiect.nume;", 'e2e', 'lista nu se recitește după un fișier adus')
 o('E22', P, "    curata();\n    fis.arrayBuffer()", "    fis.arrayBuffer()", 'e2e', 'eroarea de dinainte rămâne după un fișier bun')
+# Fișierul lăsat pe planșă.
+o('E23', 'src/app/App.tsx', "    if (/\\.cvs2$/i.test(fisiere[0].name)) {", "    if (/\\.cvs3$/i.test(fisiere[0].name)) {", 'e2e', 'un .cvs2 lăsat pe planșă pornește importul de vectori')
+o('E24', P, "              <button type=\"button\" data-buton=\"lasat-renunta\" onClick={() => { setLasat(null); }}>", "              <button type=\"button\" data-buton=\"lasat-renunta\" onClick={() => { setLasat(null); aduFisierul(lasat); }}>", 'e2e',
+  '„Renunță” la întrebare aduce totuși fișierul')
+o('E25', 'src/app/App.tsx', "onInchide={() => { setProiecte(false); setFisierProiect(null); }}", "onInchide={() => { setProiecte(false); }}", 'e2e', 'fereastra redeschisă de mână întreabă din nou de fișierul vechi')
+o('E26', P, "  const [lasat, setLasat] = useState<File | null>(fisierLasat ?? null);", "  const [lasat, setLasat] = useState<File | null>(null);", 'e2e', 'fereastra nu întreabă de fișierul lăsat')
 
 SETURI = {}
 E2E = ['test/e2e/proiecte.fisier.spec.ts']

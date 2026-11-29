@@ -42,7 +42,9 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat }: {
+  /** Un `.cvs2` lăsat pe planșă: fereastra întreabă dacă îl aduce în listă. */
+  readonly fisierLasat?: File | null;
   /** Proiectul deschis în fila aceasta. */
   readonly idProiect: string;
   /** Documentul și foaia activă a filei, dacă fila scrie proiectul: la deschidere, cartonașul lui primește desenul de acum. */
@@ -72,6 +74,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** Proiectul pentru care se alege fișierul de descărcat (ADR 0370 §3): arhiva lui, în ambele feluri, și bifa. */
   const [fisier, setFisier] = useState<{ readonly p: ProiectListat; readonly f: FisierPregatit; readonly fara: boolean } | null>(null);
   const intrareFisier = useRef<HTMLInputElement>(null);
+  /** Fișierul lăsat pe planșă, cât se întreabă. */
+  const [lasat, setLasat] = useState<File | null>(fisierLasat ?? null);
   const [ocupat, setOcupat] = useState(false);
   const cutie = useRef<HTMLDivElement>(null);
   /** După o redenumire, focusul se întoarce pe butonul ei. */
@@ -235,6 +239,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
         <h2 id="proiecte-titlu">{t('vedere.proiecte')}</h2>
         <p className="proiecte-intro">{t('proiecte.intro')}</p>
         {lucrare ? <p className="proiecte-lucrare" data-testid="proiecte-lucrare" role="note">{t('proiecte.lucrare')}</p> : null}
+        {lasat ? (
+          <div className="proiecte-fisier" data-testid="proiecte-lasat" role="group">
+            <p>{t('proiecte.fisier.lasat', { fisier: lasat.name })}</p>
+            <div className="proiect-butoane">
+              <button type="button" data-buton="lasat-deschide" onClick={() => { setLasat(null); aduFisierul(lasat); }}>{t('proiecte.fisier.lasat.da')}</button>
+              <button type="button" data-buton="lasat-renunta" onClick={() => { setLasat(null); }}>{t('proiecte.renunta')}</button>
+            </div>
+          </div>
+        ) : null}
         <div className="proiecte-corp">
           <section className="proiecte-lista" aria-labelledby="proiecte-lista-titlu">
             <h3 id="proiecte-lista-titlu">{t('proiecte.lista')}</h3>

@@ -50,6 +50,8 @@ export const enProiecte = {
   'proiecte.fisier.deschide.titlu': 'From a file',
   'proiecte.fisier.deschide': 'Open a file…',
   'proiecte.fisier.deschide.nota': 'A .cvs2 file enters the list as a new project. It overwrites nothing.',
+  'proiecte.fisier.lasat': 'Bring “{fisier}” into the list as a new project? It overwrites nothing.',
+  'proiecte.fisier.lasat.da': 'Bring it',
   'proiecte.fisier.adus': 'Brought project “{nume}” from the file.',
   'proiecte.fisier.adus.fara': 'Brought project “{nume}” from the file. The file was saved without images and reliefs: those are missing here.',
   'proiecte.fisier.adus.lipsa': { one: 'Brought project “{nume}” from the file. One image or relief is missing from the file.', other: 'Brought project “{nume}” from the file. {n} images or reliefs are missing from the file.' },

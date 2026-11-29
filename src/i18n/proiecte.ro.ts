@@ -53,6 +53,8 @@ export const roProiecte = {
   'proiecte.fisier.deschide.titlu': 'Din fișier',
   'proiecte.fisier.deschide': 'Deschide un fișier…',
   'proiecte.fisier.deschide.nota': 'Un fișier .cvs2 intră în listă ca proiect nou. Nu acoperă nimic.',
+  'proiecte.fisier.lasat': 'Aduci „{fisier}” în listă, ca proiect nou? Nu acoperă nimic.',
+  'proiecte.fisier.lasat.da': 'Adu-l',
   'proiecte.fisier.adus': 'Am adus din fișier proiectul „{nume}”.',
   'proiecte.fisier.adus.fara': 'Am adus din fișier proiectul „{nume}”. Fișierul a fost salvat fără imagini și reliefuri: acelea lipsesc aici.',
   'proiecte.fisier.adus.lipsa': { one: 'Am adus din fișier proiectul „{nume}”. O imagine sau un relief lipsește din fișier.', few: 'Am adus din fișier proiectul „{nume}”. {n} imagini sau reliefuri lipsesc din fișier.', other: 'Am adus din fișier proiectul „{nume}”. {n} de imagini sau reliefuri lipsesc din fișier.' },

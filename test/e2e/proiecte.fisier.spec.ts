@@ -247,3 +247,43 @@ test('o imagine de pe foaie trece prin fișier în ambele sensuri: deschis, proi
   expect(i?.fel === 'imagine' && [i.amprenta, i.tip, i.latimePx, i.inaltimePx, Buffer.from(i.octeti).equals(png)]).toEqual([sursa, 'image/png', 4, 2, true]);
 });
 
+test('un .cvs2 lăsat pe planșă deschide fereastra Proiectele cu o întrebare: „Adu-l” îl pune în listă, „Renunță” nu schimbă nimic', async ({ page, browser }) => {
+  const octeti = await fisier(browser, false);
+  await page.goto('/');
+  await pornita(page);
+  const lasa = async (): Promise<void> => {
+    const panza = page.getByTestId('panza');
+    await expect(panza).toHaveAttribute('data-scara', /\d/);
+    const dt = await page.evaluateHandle((b) => {
+      const d = new DataTransfer();
+      d.items.add(new File([new Uint8Array(b)], 'raft.cvs2', { type: 'application/octet-stream' }));
+      return d;
+    }, [...octeti]);
+    await panza.dispatchEvent('dragover', { dataTransfer: dt, clientX: 600, clientY: 400 });
+    await panza.dispatchEvent('drop', { dataTransfer: dt, clientX: 600, clientY: 400 });
+  };
+  const intrebare = page.getByTestId('proiecte-lasat');
+
+  await lasa();
+  await expect(fereastra(page)).toBeVisible();
+  // Nu s-a deschis importul de vectori, iar întrebarea numește fișierul.
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(intrebare).toContainText('Aduci „raft.cvs2” în listă, ca proiect nou?');
+  await intrebare.locator('[data-buton="lasat-renunta"]').click();
+  await expect(intrebare).toHaveCount(0);
+  await expect(cartonase(page)).toHaveCount(1);
+  await fereastra(page).locator('[data-buton="inchide"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+
+  // A doua oară, „Adu-l”: proiectul intră în listă; fereastra redeschisă de mână nu mai întreabă.
+  await lasa();
+  await intrebare.locator('[data-buton="lasat-deschide"]').click();
+  await expect(intrebare).toHaveCount(0);
+  await expect(carton(page, 'Proiect 1 (2)')).toHaveCount(1);
+  await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „Proiect 1 (2)”.');
+  await fereastra(page).locator('[data-buton="inchide"]').click();
+  await deschideFereastra(page);
+  await expect(intrebare).toHaveCount(0);
+  await expect(cartonase(page)).toHaveCount(2);
+});
+
