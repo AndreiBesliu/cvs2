@@ -440,10 +440,16 @@ ale sesiunii principale, cu recomandarea aplicată; rămân la owner.
   nou, legat și el: ultimul care scrie câștigă, dar celălalt e întrebat, fiindcă fișierul s-a schimbat pe disc); legarea
   unui `.cvs2` lăsat pe planșă; semnul „are schimbări nesalvate în fișier” în titlul filei; salvarea singură în fișier, la
   fiecare schimbare.
-- **Cifrele:** unitare 5 (`proiecte.legatura.test.ts`), în browser 19 (`proiecte.legat.spec.ts`, cu fișiere adevărate din
-  sistemul de fișiere privat al originii, OPFS, în locul ferestrelor native: salvarea și Ctrl+S; reîncărcarea; fișierul
-  deschis și legat; proiectul nelegat; fișierul schimbat pe disc; fișierul șters; voia refuzată; „Dezleagă”; panoul
-  proiectului legat; fereastra închisă fără alegere; documentul simplu; proiectul șters de tot; browserul fără ferestre;
-  fereastra Mașina; paleta; engleza; telefonul la 390, 360 și 320 px, cu fontul lat). `proiecte.fisier.spec.ts` (15.C↑b)
-  ia acum drumul fără ferestre, și în Edge.
+- **Ctrl+S și dintr-un câmp.** Celelalte taste ale aplicației rămân ale câmpului în care scrie omul; Ctrl+S salvează și
+  de acolo, altfel browserul ar deschide „Salvează pagina”.
+- **Pornirea.** Judecata lui Ctrl+S și textele ei stau în bucata la cerere (`laCtrlS`, în `proiectLegat.ts`): în pornire
+  rămân acțiunea, tasta și starea mesajului din bara de jos (+0,2 kB; întâi fuseseră +0,5).
+- **Cifrele:** unitare 5 (`proiecte.legatura.test.ts`), în browser 23 (`proiecte.legat.spec.ts`, cu fișiere adevărate din
+  sistemul de fișiere privat al originii, OPFS, în locul ferestrelor native: salvarea și Ctrl+S; reîncărcarea și
+  proiectul legat văzut din alt proiect; fișierul deschis și legat; proiectul nelegat; fișierul schimbat pe disc, la
+  Ctrl+S și din panou; fișierul șters; voia cerută doar când lipsește și refuzul ei; „Dezleagă”; panoul proiectului
+  legat; bifa „Fără imagini și reliefuri” ținută de legătură; o legătură stricată din bază; fereastra închisă fără
+  alegere; documentul simplu; proiectul șters de tot; browserul fără ferestre; fereastra Mașina; un câmp al panoului;
+  paleta; engleza; telefonul la 390, 360 și 320 px, cu fontul lat). `proiecte.fisier.spec.ts` (15.C↑b) ia acum drumul
+  fără ferestre, și în Edge.
 
