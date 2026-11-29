@@ -14,6 +14,7 @@ import { App } from './App.tsx';
 import { esteRutaAdmin, incarcaConfig } from './config.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { deschideProiect } from './proiectLocal.ts';
+import { proiectulFileiAcum } from './proiectFila.ts';
 import { creeazaJurnal, type Context, type Depozit } from './jurnalErori.ts';
 import { creeazaRaportor, descrieStare } from './raportorPornire.ts';
 import { observaCalculele } from '../jobs/observatorCalcul.ts';
@@ -291,8 +292,9 @@ async function porneste(): Promise<void> {
   });
   import('./utilizareLot.ts').then((m) => { m.pornesteColectarea({ config: config.ok ? config.config : null, depozit, versiune: VERSIUNE, limba }); })
     .catch((e: unknown) => { jurnal.adaugaLocala('promisiune', e); });
-  // Proiectul din browser se deschide înainte de prima randare: o comandă dată între timp ar fi acoperită de el.
-  const [proiect, aranjament] = await Promise.all([deschideProiect(), aranjamentGata]);
+  // Proiectul din browser se deschide înainte de prima randare: o comandă dată între timp ar fi acoperită de el. Care
+  // proiect: cel al filei (ADR 0370 §2: ancora, apoi fila, apoi ultimul deschis în browser, altfel cel de până acum).
+  const [proiect, aranjament] = await Promise.all([deschideProiect(proiectulFileiAcum()), aranjamentGata]);
   // Doar mediul omului (`mediu`: IndexedDB lipsă, blocat, plin, termenul) e „doar local”; o bază la altă versiune, o ușă
   // care nu vine sau o excepție a codului nostru pleacă la server (reverificarea 3.2).
   if (proiect.mod === 'fara-memorie' || proiect.mod === 'necitit-acum' || proiect.mod === 'nu-se-deschide') {
