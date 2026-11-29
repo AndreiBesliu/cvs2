@@ -17750,6 +17750,45 @@ următoare din ADR 0370, acceptat).
 - **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
   după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-4 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (felia următoare a liniei Proiectelor, cât CI-ul lotului a-1…a-3 lucrează).
+
+**Started:** 15:15.
+**Completed:** 16:32.
+
+- **Probele întâi:** unitare 5 (coșul pe hârtie), în browser 5 („Duplică”, „Șterge” și „Readu-l”, „Șterge de tot…”,
+  proiectul deschis, cele 30 de zile). Toate cădeau înaintea codului.
+- **Codul:** `proiecteLista.ts` (`sters`, `active`, `sterse`, `zileRamase`, `deGolit`), `proiecteBaza.ts` (`eDeschis`,
+  `duplica`, `sterge`, `readu`, `stergeDeTot`, `golesteCosul`), `Proiectele.tsx` (butoanele, „Proiecte șterse”,
+  întrebarea, rândul de stare), `App.tsx` (coșul, înaintea curățării resurselor); manualul, în ambele limbi.
+- **Găsit la alegerea otrăvurilor:** proiectul șters rămânea „ultimul deschis în browser”; un proiect șters deschis din
+  adresa lui rămânea șters. Trei probe noi, văzute căzând, apoi reparația (`sterge` cu fila; `puneTitlulProiectului`
+  prin `readu`). Întărite: copia ia ultima versiune (proba desenează de două ori), focusul după „Șterge”, „Proiecte
+  șterse” pe telefon, numele unui proiect nou față de cele șterse.
+- **Otrăvurile:** `test/otravuri/15.Ca4.py`, 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect).
+- **Mărimea:** pornirea neschimbată (112,7 kB), totalul 972,7 → 973,8 / 1 200 kB.
+- **Lucrată pe `wip/15.C-proiecte-a4`**, ca împingerile ei să nu oprească porțile lotului a-1…a-3 (`5b6b21b9`).
+
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-5 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (felia următoare a liniei Proiectelor, cât rulau otrăvurile feliei a-4 și porțile lotului).
+
+**Started:** 15:42.
+**Completed:** 17:25.
+
+- **Probele întâi:** unitare 6 (foaia pe scurt, desenul pe hârtie, relieful ca chenar, treptele mărimii, înregistrarea);
+  în browser 5 noi, scrise cât portul e2e era ținut de otrăvurile feliei a-4 și văzute căzând pe build-ul dinainte
+  (7 probe roșii: cele 5 noi și cele două întărite), apoi verzi; cu proba browserului proaspăt, adăugată la otrăvuri, 26 / 26
+  (depozitul, 6 / 6).
+- **Codul:** `miniatura.ts` (nou, pur), `proiecteLista.ts` (`FoaiePeScurt`, `MINIATURA_MAXIMA`, înregistrarea),
+  `proiecteBaza.ts` (`tineMiniatura`, `dupaSalvare`; copia și readucerea), `Proiectele.tsx` (cartonașul), `App.tsx`
+  (apelul de după salvare, desenul dat ferestrei); manualul, în ambele limbi.
+- **Reparat în trecere:** focusul la deschiderea ferestrei, pe proiectul filei și când nu e primul în listă.
+- **Ancorele listei a-4** mutate de felie (U01, U02, E01, E22, E23), aduse la zi și rulate din nou.
+- **Mărimea:** pornirea neschimbată (112,7 kB), totalul 973,8 → 975,2 / 1 200 kB.
+- **Otrăvurile:** `test/otravuri/15.Ca5.py`, 49 / 50 (26 pe hârtie și 23 în browser, toate din prima); a cincizecea, practic echivalentă: fără rândul care pune proiectul filei în listă înaintea desenului, cartonașul lui tot are desen, fiindcă proiectul intră în listă la pornire, prin titlul filei (a-3); rândul apără doar o fereastră deschisă înaintea aceleia. Ancorele listei a-4, rulate din nou: 5 / 5.
+
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și treia unire, Proiectele a-1…a-3 (Model: Claude Fable 5.2)
 
 **Prompt:** „ok, continua” (planul spus: cele trei felii ale Proiectelor, într-un singur lot); ordinul în vigoare, „unește

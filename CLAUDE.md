@@ -553,6 +553,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   browser care ține de un proiect își pune id-ul lui în cheie, ca foaia activă.** Urmează 15.C↑a-4 („Duplică” și coșul de
   30 de zile) și 15.C↑a-5 (miniatura). Felia: pornirea +0,1 kB (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul
   +0,4 kB (972,2 / 1 200).
+  **„Duplică” și „Proiecte șterse”, coșul de 30 de zile (ADR 0370 §6, §8, felia 15.C↑a-4)** gata pe 29.11, pe aceeași
+  linie (ramura `wip/15.C-proiecte-a4`). În fereastra „Proiectele”: „Duplică” (o copie cu ultima versiune, cu numele și
+  „(2)”), „Șterge” (proiectul trece în „Proiecte șterse”: înregistrarea din listă primește `sters`, clipa ștergerii),
+  „Readu-l” (30 de zile, `ZILE_COS`) și „Șterge de tot…” (după o întrebare); după 30 de zile, proiectul pleacă singur la
+  curățarea de la pornire (`golesteCosul`, înaintea curățării imaginilor și reliefurilor). Un proiect deschis în vreo filă
+  nu se șterge (`eDeschis`: blocarea de scriitor, cu Web Locks). Un proiect șters nu rămâne „ultimul deschis”, iar deschis
+  din adresa lui se întoarce în listă. **Lista are și proiecte șterse: cine o citește pentru proiectele omului ia
+  `active(lista)`, iar numele sunt singure doar printre ele. Cine ține ceva pe proiect (versiuni numite, miniaturi,
+  legătura cu un fișier) își șterge partea în `stergeDeTot`.** Urmează 15.C↑a-5 (miniatura). Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,1 kB
+  (973,8 / 1 200, cu 16.A↑f-6).
+  **Desenul foii active și foaia pe scurt pe fiecare proiect (ADR 0370 §1, §6, felia 15.C↑a-5)** gata pe 29.11, pe
+  aceeași linie (ramura `wip/15.C-proiecte-a5`, PR-ul `AndreiBesliu/cvs2#92`, împreună cu a-4). Miniatura e desenul foii active, ca
+  SVG (`src/app/miniatura.ts`, pură: ca în raportul foilor; pe cutii peste 100 000 de caractere), ținută în
+  înregistrarea proiectului împreună cu foaia pe scurt, la 3 s după ultima salvare (`dupaSalvare`) și la deschiderea
+  ferestrei (`tineMiniatura`, într-o singură tranzacție); cartonașul o arată ca imagine. **Cine scrie în înregistrarea
+  unui proiect din afara ferestrei o face într-o singură tranzacție (citește și scrie înregistrarea aceea), nu prin
+  lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Felia: pornirea +0,
+  totalul +1,4 kB (975,2 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
