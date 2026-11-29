@@ -119,8 +119,8 @@ test('punctele din vârfuri sau din afara formei măsoară ca înainte: distanț
   // Din vârf în vârf: într-un vârf se întâlnesc două laturi, deci niciuna nu e „cea apăsată”.
   await clic(page, { x: 20, y: 20 });
   await clic(page, { x: 120, y: 80 });
-  // Diagonala dreptunghiului: √(100² + 60²) = 116,62.
-  await expect(page.getByTestId('masura')).toContainText('116,62');
+  // Diagonala dreptunghiului: √(100² + 60²) = 116,619.
+  await expect(page.getByTestId('masura')).toContainText('116,619 mm');
   await expect(page.getByTestId('masura-laturi')).toHaveCount(0);
   await expect(page.getByTestId('masura-pastreaza-unghi')).toHaveCount(0);
   await page.keyboard.press('Escape');
