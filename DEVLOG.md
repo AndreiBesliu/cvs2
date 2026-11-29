@@ -17722,3 +17722,21 @@ următoare din ADR 0370, acceptat).
 - **Mărimea:** pornirea neschimbată (112,7 kB), totalul 972,7 → 973,8 / 1 200 kB.
 - **Lucrată pe `wip/15.C-proiecte-a4`**, ca împingerile ei să nu oprească porțile lotului a-1…a-3 (`5b6b21b9`).
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-5 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (felia următoare a liniei Proiectelor, cât rulau otrăvurile feliei a-4 și porțile lotului).
+
+**Started:** 15:42.
+**Completed:** — (otrăvurile din browser, în lucru).
+
+- **Probele întâi:** unitare 6 (foaia pe scurt, desenul pe hârtie, relieful ca chenar, treptele mărimii, înregistrarea);
+  în browser 5 noi, scrise cât portul e2e era ținut de otrăvurile feliei a-4 și văzute căzând pe build-ul dinainte
+  (7 probe roșii: cele 5 noi și cele două întărite), apoi verzi (25 / 25; depozitul, 6 / 6).
+- **Codul:** `miniatura.ts` (nou, pur), `proiecteLista.ts` (`FoaiePeScurt`, `MINIATURA_MAXIMA`, înregistrarea),
+  `proiecteBaza.ts` (`tineMiniatura`, `dupaSalvare`; copia și readucerea), `Proiectele.tsx` (cartonașul), `App.tsx`
+  (apelul de după salvare, desenul dat ferestrei); manualul, în ambele limbi.
+- **Reparat în trecere:** focusul la deschiderea ferestrei, pe proiectul filei și când nu e primul în listă.
+- **Ancorele listei a-4** mutate de felie (U01, U02, E01, E22, E23), aduse la zi și rulate din nou.
+- **Mărimea:** pornirea neschimbată (112,7 kB), totalul 973,8 → 975,2 / 1 200 kB.
+- **Otrăvurile:** `test/otravuri/15.Ca5.py`, 26 / 26 pe hârtie; cele 24 din browser, în lucru.
+

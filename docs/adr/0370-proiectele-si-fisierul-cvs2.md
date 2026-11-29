@@ -286,3 +286,35 @@ măsoară și „Proiecte șterse”, cu întrebarea la vedere.
 
 **Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 972,7 → 973,8 / 1 200 (măsurat pe ramură, cu 16.A↑f-6 adusă din `main`).
 **Otrăvurile:** `test/otravuri/15.Ca4.py`, 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect).
+
+## Implementarea (15.C↑a-5, 29.11.2026)
+
+- **Miniatura** (`src/app/miniatura.ts`, pură) e desenul foii active, ca SVG: `scrieSvg` peste `vectoriFoaie`, ca în
+  raportul foilor, cu pagina cât foaia și linia groasă cât a 150-a parte din latura ei mare. Un relief apare ca
+  chenarul lui. Un desen de peste `MINIATURA_MAXIMA` (100 000 de caractere) se arată pe cutii, câte una de formă; dacă
+  nici așa nu încape, rămâne doar foaia.
+- **Foaia pe scurt** (`FoaiePeScurt`): id-ul foii, numele scris de om, locul ei, mărimea, piesele de pe ea și câte foi
+  are proiectul.
+- Amândouă stau în înregistrarea proiectului din listă (`foaie`, `miniatura`), judecate de `esteProiectListat`.
+- **Când se fac:** la 3 secunde după ultima salvare (`dupaSalvare`), din documentul și foaia activă ale salvării
+  aceleia; și la deschiderea ferestrei, pentru proiectul filei, dacă fila îl scrie. Înregistrarea se schimbă într-o
+  singură tranzacție (`tineMiniatura`), ca o salvare, o redenumire sau o ștergere venite între timp să nu se piardă.
+- **Cartonașul** arată desenul ca imagine (`<img>` cu adresă `data:`, deci nimic din el nu rulează), pe „hârtie” albă
+  în ambele teme, și rândul foii: „Foaia 1 · 300 × 200 × 18 mm · 2 piese”, cu „· N foi” când proiectul are mai multe.
+  Un proiect fără desen ținut (nedeschis de când există miniatura) are locul gol. La fel, în „Proiecte șterse”.
+- „Duplică” copiază foaia pe scurt și desenul; „Readu-l” le păstrează.
+
+**Precizări față de §1.** „Cel mult o dată la câteva secunde” e o așteptare de 3 secunde după ultima salvare: cât omul
+desenează, nu se lucrează nimic în plus. Imaginile de pe foaie (ADR 0272) și cotele nu intră în miniatură.
+
+**Găsit în trecere și reparat, cu proba întâi:** la deschiderea ferestrei, focusul cădea pe primul proiect din listă, nu
+pe cel al filei (selectorul din a-2 nu nimerea niciodată). Se vedea doar când proiectul filei nu era primul.
+
+**Probele:** unitare 6 (`proiecte.miniatura.test.ts`: foaia pe scurt, desenul pe hârtie, relieful, cele trei trepte ale
+mărimii, înregistrarea), în browser 5 noi (`proiecte.spec.ts`: cartonașul cu desenul și rândul foii; foaia activă a unui
+proiect cu două foi; desenul ținut singur după salvare; focusul; locul gol al unui proiect mai vechi); probele copiei, ale
+readucerii și cea de pe telefon cer și desenul.
+
+**Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 973,8 → 975,2 / 1 200.
+**Otrăvurile:** `test/otravuri/15.Ca5.py`, 26 / 26 pe hârtie; cele 24 din browser, în lucru la scrierea acestui rând.
+

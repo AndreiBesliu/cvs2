@@ -68,6 +68,11 @@ principală, pe ramura ei, între uniri.
   adresă). **La owner, cu recomandarea aplicată:** „Șterge” nu întreabă (se poate readuce); la „Șterge de tot…”,
   întrebarea poartă numele proiectului, fără ca omul să-l scrie. **Urmează:** 15.C↑a-5 (miniatura și foaia pe scurt),
   apoi b (fișierul `.cvs2`) și c (versiunile).
+- 29.11: **15.C↑a-5 scrisă** (pe `wip/15.C-proiecte-a5`, din vârful lui a-4): desenul foii active și foaia pe scurt pe
+  fiecare proiect (`miniatura.ts`; `tineMiniatura` și `dupaSalvare` în `proiecteBaza.ts`), ținute la 3 s după ultima
+  salvare și la deschiderea ferestrei, copiate la „Duplică”, păstrate la „Readu-l”. Probele: unitare 6, în browser 5 noi;
+  otrăvurile 26 / 26 pe hârtie, cele 24 din browser în lucru. Pornirea +0, totalul +1,4 kB. Reparat în trecere: focusul
+  la deschidere (pe proiectul filei, și când nu e primul). **Urmează:** b (fișierul `.cvs2`), apoi c (versiunile).
 
 ## Capcanele găsite la cercetare
 
@@ -97,6 +102,11 @@ principală, pe ramura ei, între uniri.
   adresă se întoarce în listă (a-4). **Cine ține ceva pe proiect (versiuni numite, miniaturi, legătura cu un fișier)
   își șterge partea în `stergeDeTot` și nu se bazează pe faptul că un id din listă e al unui proiect neșters: lista se
   citește prin `active(...)`.**
+- **Un selector care nu nimerește niciodată trece neobservat cât are o rezervă** (focusul la deschidere, a-2: semnul
+  „deschis aici” stă în capul cartonașului, nu lângă butoane; rezerva punea focusul pe primul proiect). O probă de focus
+  se face cu proiectul filei pe alt loc decât primul.
+- **O miniatură e o imagine (`<img>` cu `data:`), cu textul codat (`encodeURIComponent`):** „#” din culori taie altfel
+  adresa, iar imaginea rămâne goală fără nicio eroare. Proba cere `naturalWidth > 0`.
 - **O probă cu o singură versiune nu deosebește „ultima versiune” de „prima”:** proba copiei desenează de două ori
   înainte de „Duplică” (otrava E03 din a-4 a cerut-o).
 - **Fiecare împingere pe ramură oprește rapidul commit-ului dinainte** (`cancel-in-progress`): hârtiile unei felii și
