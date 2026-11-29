@@ -43,7 +43,7 @@ o('F16', C, "  const motiv = motivOperatie(c.operatie);\n  if (motiv) return { o
 o('F17', C, "  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  return dinValori(operatiePeStrat(",
   "  if (!h) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  return dinValori(operatiePeStrat(",
   'unit', 'o hartă a altei grile primită')
-o('F18', A, "  if (r.amprenta === s.dale) return { ok: true, forma: null };\n", "", 'e2e', 'aceeași hartă tot dă un pas (ok, nu „acelasi”)')
+# F18 (fără garda „aceeași hartă” din ajutor) e echivalentă: `cuStratCopt` întoarce null pentru aceeași hartă; scoasă.
 o('F19', A, "  return { ok: true, forma: cuStratCopt(f, s.id, r.amprenta) };", "  return { ok: true, forma: { ...f, straturi: f.straturi.map((x) => (x.id === s.id ? { ...x, dale: r.amprenta } : x)) } };", 'e2e',
   'stratul nu e copt: își păstrează rețeta')
 o('F20', A, "  const o = operatieDinAlegere(op, el.matrice, f);", "  const o = operatieDinAlegere(op, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, f);", 'e2e',

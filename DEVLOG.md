@@ -17723,3 +17723,19 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   harta din Node; textul cu o singură linie, cu bucle, refuzat). **Otrăvurile:** `19.1e.py`, 21 / 21, martorul a scăpat; E16
   scăpase întâi (Relief SingleLine inclus n-are bucle închise), prinsă cu fontul cu bucle. **Mărimea:** pornirea +0 (cu ușa
   117,8 / 125), totalul +1,2 kB (977,3 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑f, operațiile simple pe strat (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑f”. **Started:** 29.11, 18:21, pe `wip/19.1-relief2` (peste 19.1↑c–e, se unește cu ele).
+**Completed:** 29.11, 18:45, pe `0a16b5ec` (codul în `9d9f63f1`, probele întărite în `81d9c20f` și `0a16b5ec`); fără agenți.
+
+- Sub straturile reliefului ales, **Operațiile pe strat**: scalarea înălțimii, negativul, limita (de sus, de jos) și planul
+  înclinat, adunat sau în locul valorilor, dat pe foaie prin unghi și direcție (z₀ la centrul reliefului) sau prin trei puncte.
+  Golul rămâne gol. Cererea nouă `operatie` a workerului reliefului; sin și cos doar cu + − × ÷ (`sinCosGrade`). Operația coace
+  stratul (ADR 0325, 2a); un pas de anulare.
+- **Proba:** `relief.operatii.test.ts` (7: pur; planul prin trei puncte față de produsul vectorial; prin unghi și direcție; în
+  worker, pe relieful oglindit și pe cel rotit fără oglindă, fiecare celulă pe hârtie; planul de 8° tăiat, judecat de oracolul
+  3D), `relief.operatii.spec.ts` (e2e: negativul pe cupolă, compusul pe hârtie, harta din Node; planul prin trei puncte pe
+  relieful mutat; aceeași hartă fără pas; refuzurile; anularea). **Otrăvurile:** `19.1f.py`, 21 / 21, martorul a scăpat; F12 și
+  F20 scăpaseră întâi (oglinda e o matrice simetrică; relieful stătea pe identitate), prinse după întărire; F15 și F18,
+  echivalente, scoase. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul +3,0 kB (980,3 / 1 200).

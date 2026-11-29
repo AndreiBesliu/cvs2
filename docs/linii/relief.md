@@ -411,3 +411,12 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **Relief SingleLine inclus n-are nicio buclă închisă** (nici „O”): o probă a regulii liniei folosește fixtura cu bucle
     (`test/fixtures/text/relief-bucle.ttf`), altfel trece din lipsa regiunii (otrava E16 a scăpat așa).
   - **Panoul textului acoperă stânga pânzei:** o probă e2e care pune un text cu unealta Text dă clic în dreapta panoului.
+- **29.11: 19.1↑f gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑f”), pe `0a16b5ec`, peste 19.1↑c–e (se unește cu ele):
+  operațiile simple pe strat (scalarea, negativul, limita, planul înclinat prin unghi și direcție sau prin trei puncte), în
+  cererea `operatie` a workerului, stratul copt. Otrăvurile 21 / 21. Pornirea +0, totalul +3,0 kB (980,3 / 1 200). Urmează, la
+  cuvântul owner-ului: 19.1↑g (netezirea și offsetul) sau restul lui 19.1↑c, cu numărul.
+  - **Oglinda unei rotații e o matrice simetrică:** o probă a unei transformări pe relieful oglindit nu deosebește matricea de
+    transpusa ei (otrava F12 a scăpat așa); se probează și pe un relief rotit fără oglindă.
+  - **Un relief importat stă pe matricea identitate:** o probă e2e a unei coordonate de pe foaie mută întâi relieful (F20).
+  - **Trigonometria pe care o compară harta din browser cu cea din Node trece prin seriile nucleului** (`sinCosGrade`,
+    `tanGrade`), nu prin `Math`: Edge și Node diferă pe ultimul bit.
