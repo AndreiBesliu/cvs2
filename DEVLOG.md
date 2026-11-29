@@ -17591,3 +17591,15 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
+
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, ADR 0370 acceptat; 15.C↑a-1 pornită (Model: Claude Fable 5.2)
+
+**Prompt:** răspunsurile owner-ului la formularul celor patru întrebări din ADR 0370: „Tot, cu bifă”; „În browser, fișier
+legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după (Recomandat)”.
+
+**Started:** 14:05.
+
+- **ADR 0370:** acceptat cu 1c, 2a, 3a, 4a: bifa „Fără imagini și reliefuri” la salvarea fișierului, coșul de 30 de
+  zile, legarea de fișier în 15.C↑d, proiectele în cont imediat după (ADR 0371).
+- **15.C↑a-1:** depozitul pe proiecte, fără interfață; probele întâi.
+

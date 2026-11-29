@@ -1813,6 +1813,10 @@
       "ro": "Canelura cu bila și cu toroidala",
       "en": "The groove with the ball and the bull nose"
     },
+    "5018e523c915e176": {
+      "ro": "**Depozitul pe proiecte** (fără mașină; ADR 0370 §1–§2, acceptat de owner pe 29.11 cu 1c, 2a, 3a, 4a; linia Proiectelor, lucrată de sesiunea principală pe `wip/15.C-proiecte`, la „poti incepe 4.Proiectele” al owner-ului). Id-ul proiectului în cheile versiunilor, proiectul filei citit la pornire (ancora, apoi fila, apoi browserul), blocarea și canalul pe proiect, curățarea resurselor care citește toate proiectele. Fără interfață.",
+      "en": "**The store, per project** (no machine; ADR 0370 §1–§2, accepted by the owner on 29.11 with 1c, 2a, 3a, 4a; the Projects line, worked by the main session on `wip/15.C-proiecte`, at the owner's “poti incepe 4.Proiectele”). The project id in the keys of the versions, the tab's project read at startup (the hash, then the tab, then the browser), the lock and the channel per project, the resource cleanup that reads every project. No interface."
+    },
     "5049464b423fd3f8": {
       "ro": "Gata pe 18.11",
       "en": "Done on 18.11"
@@ -4584,6 +4588,10 @@
     "d78e2db8358494b0": {
       "ro": "Degajările aceleiași bucle",
       "en": "Same-loop corner relief"
+    },
+    "d7c7a94a424c0874": {
+      "ro": "Depozitul pe proiecte",
+      "en": "The store, per project"
     },
     "d7cdc162c25b149e": {
       "ro": "numele pluginului, Easy 3Draw",

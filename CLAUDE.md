@@ -2198,6 +2198,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza: **Proiectele: ADR 0370 acceptat** (formularul celor patru întrebări, în sesiunea principală:
+  „Tot, cu bifă”; „În browser, fișier legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după
+  (Recomandat)”, adică 1c, 2a, 3a, 4a):
+  - **fișierul `.cvs2`** e arhiva întreagă (documentul, imaginile de pe foaie, dalele reliefului, miniatura), iar la
+    salvare bifa „Fără imagini și reliefuri” îl face mic; fonturile și „Frezele mele” nu intră în el;
+  - **proiectul stă în browser**, cu versiunile lui; Ctrl+S care scrie înapoi în fișierul deschis vine mai târziu
+    (felia 15.C↑d, în Chrome și Edge);
+  - **„Șterge” duce proiectul în „Proiecte șterse”**, de unde se poate readuce 30 de zile; după aceea pleacă singur;
+  - **proiectele în cont și fluxul telefonului** vin imediat după feliile a–c, pe aceeași linie, cu ADR 0371 și
+    întrebările lor.
+
+  Feliile: 15.C↑a-1 (depozitul pe proiecte, fără interfață; în lucru), a-2 (lista și fereastra „Proiectele”), b
+  (fișierul `.cvs2`), c (versiunile), apoi d și e. Documentul rămâne v32; nimic pe server până la e.
 - 29.11.2026, după-amiaza: **plafonul total 1 200 kB și patru lucruri pornite** („ok, ridica plafonul la 1200 kB si
   porneste cele patru si poti incepe 4.Proiectele”, în sesiunea principală, la lista de la prânz):
   - **plafonul total 1 200 kB** (ADR 0147, scris de sesiunea principală; constanta porții din
