@@ -19,6 +19,8 @@ import type { Matrice } from '../geom/matrice.ts';
 import { distanteLaContur, mascaForma } from './forme.ts';
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
+/** Matricea reliefului, din grilă pe foaie (pentru bazin, care nu importă geometria direct). */
+export type MatriceFoaie = Matrice;
 export type PunctFoaie = { readonly x: number; readonly y: number };
 
 /** Estomparea liniară sau radială, cu reperele pe foaie (în mm ai foii). */

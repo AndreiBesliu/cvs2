@@ -4,7 +4,6 @@
  * umbrit). Fără stare între cereri (ADR 0015): primește octeții dalelor și întoarce octeți; ce se arată e citit din dalele
  * cuantizate, deci e exact ce se salvează și ce se taie (§2).
  */
-import type { Matrice } from '../geom/matrice.ts';
 import { compune, type Mod } from '../relief/compunere.ts';
 import { adancimePng, citestePng, scriePngGri16 } from '../relief/png16.ts';
 import { asezaPeGrila } from '../relief/asezare.ts';
@@ -19,7 +18,7 @@ import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } f
 import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
 import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
 import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
-import { mascaContururi, mascaEstompare, motivEstompare, type Estompare } from '../relief/estompare.ts';
+import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from '../relief/estompare.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -134,7 +133,7 @@ export type CerereRelief =
      */
     readonly tip: 'estompare';
     readonly nx: number; readonly ny: number; readonly celula: number;
-    readonly matrice: Matrice;
+    readonly matrice: MatriceFoaie;
     readonly estompare: Estompare;
   }
   | {
