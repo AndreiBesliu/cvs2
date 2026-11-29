@@ -5,7 +5,8 @@
 # „deschis” din `stergeDeTot` (un proiect din „Proiecte șterse” nu poate fi deschis în altă filă: deschis, se întoarce în
 # listă); ștergerea din magazinul `versiuni` al listei (gol până la felia c); ordinea „întâi coșul, apoi resursele” (cele
 # rămase fără proiect pleacă oricum la curățarea următoare).
-# Ancorele E01, E22 și E23, aduse la zi după felia a-5 (copia ia și desenul; proiectul readus își ține tot ce avea).
+# Ancorele U01, U02, E01, E22 și E23, aduse la zi după felia a-5 (înregistrarea are și foaia pe scurt și desenul; copia le
+# ia; proiectul readus își ține tot ce avea).
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -19,9 +20,9 @@ B = 'src/app/proiecteBaza.ts'
 P = 'src/app/Proiectele.tsx'
 A = 'src/app/App.tsx'
 
-o('U01', L, "\n    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])));", ";", 'unit',
+o('U01', L, "\n    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])))\n", "\n", 'unit',
   'orice `sters` trece drept înregistrare')
-o('U02', L, "(typeof o['sters'] === 'number' && Number.isFinite(o['sters'])));", "typeof o['sters'] === 'number');", 'unit', 'NaN și infinitul trec drept clipa ștergerii')
+o('U02', L, "(typeof o['sters'] === 'number' && Number.isFinite(o['sters'])))\n", "typeof o['sters'] === 'number')\n", 'unit', 'NaN și infinitul trec drept clipa ștergerii')
 o('U03', L, "lista.filter((p) => p.sters === undefined);", "[...lista];", 'unit', 'proiectele șterse rămân în lista din fereastră')
 o('U04', L, ".sort((a, b) => (b.sters ?? 0) - (a.sters ?? 0));", ".sort((a, b) => (a.sters ?? 0) - (b.sters ?? 0));", 'unit', 'cel mai vechi șters, întâi')
 o('U05', L, "lista.filter((p) => p.sters !== undefined).sort(", "[...lista].sort(", 'unit', '„Proiecte șterse” le are și pe cele neșterse')
