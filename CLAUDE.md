@@ -587,6 +587,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   în corpus (`scripts/cvs2-corpus.ts`) și valorile pe hârtie în oracolul Python (`test/oracles-py/cvs2_fisier.py`, pas în
   jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.** Documentul rămâne v33; nimic pe server.
   Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+  **Versiunile proiectului deschis (ADR 0370 §5, felia 15.C↑c)** gata pe 29.11, pe aceeași linie (ramura
+  `wip/15.C-proiecte-c`, peste 15.C↑b). Pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate
+  (ultimele 20), cea mai nouă sus, cu „cea de acum”: numărul, clipa scrierii și acțiunea care a scris-o, în limba de
+  acum; **Deschide ca proiect nou** aduce o versiune veche alături, ca „<nume> (versiunea N)”, prin ușa proiectului
+  salvat, fără să atingă proiectul. Nota fiecărei versiuni (`{ la, actiune }`) stă în lista proiectelor (magazinul
+  `versiuni` al bazei `cncvs2-proiecte-lista`, cheia `[id, rev]`), scrisă de `noteazaSalvarea` odată cu clipa salvării
+  și ținută cât versiunile. **Acțiunea e cea în timpul căreia s-a scris documentul:** registrul o spune
+  (`actiuneInCurs`, `src/ui/actiuni.ts`), iar aplicația o ține minte când scrie istoricul (`actiuneScrisa`, în
+  `App.tsx`): **cine scrie istoricul din alt loc decât `scrie` al contextului face la fel.** **Cine așteaptă salvarea
+  (`asteaptaSalvarea`) așteaptă și nota ei.** O versiune fără notă (de dinaintea feliei) se vede doar cu numărul.
+  Documentul rămâne v33; nimic pe server. Felia: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul
+  +1,0 kB (986,7 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

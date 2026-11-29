@@ -18153,3 +18153,20 @@ acceptat cu 1c: „Tot, cu bifă”). **Started:** 29.11, 20:27, pe `wip/15.C-pr
   regula numelui are proba ei unitară.
 - **Mărimea:** pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
 
+## 2026-11-29 — Linia Proiectelor, în sesiunea principală: 15.C↑c, versiunile proiectului deschis (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele” (linia Proiectelor; ADR 0370
+§5). **Started:** 29.11, 21:25, pe `wip/15.C-proiecte-c` (peste 15.C↑b). **Completed:** 29.11, 21:55 (porțile din CI, la
+coadă).
+
+- **Proba întâi:** partea pură (nota unei versiuni, rândurile, notele de șters, numele cu sufix) și acțiunea în curs a
+  registrului; apoi proba din browser (lista cu clipa și acțiunea, versiunea veche deschisă alături cu bazele comparate,
+  refuzurile, notele ținute cât versiunile, telefonul cu fontul lat).
+- **Codul:** nota fiecărei versiuni în magazinul `versiuni` al listei, scrisă odată cu clipa salvării; acțiunea e cea
+  în timpul căreia s-a scris istoricul (`actiuneInCurs`), nu ultima rulată; panoul „Versiunile” și „Deschide ca proiect
+  nou” în fereastra Proiectele.
+- **Privirea pe capturi** a arătat butoanele versiunilor fără chenar și rândurile lipite: reparate; și panoul
+  „Salvează ca fișier…” din b-2, fără chenar (o culoare care nu există).
+- **Otrăvurile:** 41 / 41 (unitare 18, în browser 23; la prima rulare 40: a doua apăsare pe „Versiunile”, care redeschidea panoul, scăpa fiindcă proba prindea clipa în care era închis; proba cere acum să rămână închis).
+- **Mărimea:** pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul +1,0 kB (986,7 / 1 200).
+
