@@ -1756,6 +1756,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   s, nu 187), distanța mai ieftină, câmpul și cota pe benzi, bazinul cotelor (peste 300 000 de puncte, liniile pe N
   workere). **Programele, octet cu octet**; documentul rămâne v32 (v33, nefolosit); nimic pe server. Feliile: pornirea +0,
   totalul +13,8 kB (961,3 / 1 000).
+  **Plafonul programului, înaintea mișcărilor reliefului (ADR 0324, 1a, felia 18.1↑h-10)** gata pe 29.11, unită în `main` pe
+  29.11 (`0f309dcf`), la „1a, 2a, 3a, pornește refuzul devreme” al owner-ului: finisarea și degroșarea reliefului numără,
+  după cote și înaintea oricărei mișcări, liniile G1 pe care postul le-ar scrie (`PLAFON_LINII`, acum în `src/ir`); peste
+  2 000 000, refuzul spune pasul lateral în jurul căruia programul ar încăpea. La 4000², cu pasul 0,3: refuzul în 84 s, cu
+  1,49 GB în vârf (înainte, 10,6 M de mișcări în 3,1 GB, apoi refuzul postului). **Programele care ies, octet cu octet.**
+  Urmează, din ADR 0324: mișcările reliefului ca un bloc de tăieri în IR și proba senderului pe emulator; plafonul urcă abia
+  după probă, cu un ADR nou. Documentul și serverul, neatinse. Felia: pornirea +0, totalul +0,4 kB (973,8 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2255,6 +2262,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, seara (a optzeci și șasea unire din cloud): **plafonul programului, înaintea mișcărilor reliefului
+  (18.1↑h-10), unit în `main`** (sesiunea principală, ramura `unire-2911i`, peste 16.B↑a). Linia reliefului, ramura
+  `wip/18.1-relief`, `ec773e06`, PR-ul `AndreiBesliu/cvs2#85` (ADR 0324, răspunsul 1a; la „1a, 2a, 3a, pornește refuzul
+  devreme” al owner-ului, spus în sesiunea liniei), unită în `0f309dcf`: finisarea și degroșarea reliefului numără, după
+  cote și înaintea mișcărilor, liniile pe care postul le-ar scrie; peste 2 000 000, refuzul vine devreme și spune pasul
+  lateral cu care programul ar încăpea (la 4000², pasul 0,3: 84 s și 1,49 GB, în loc de 3,1 GB și refuzul postului la
+  capăt). Corectura ADR-ului, scrisă în el: refuzul nu se poate da înaintea cotelor, fiindcă liniile țin de ele.
+  **Programele care ies, octet cu octet** (49 de amprente, aurul plăcii 18); otrăvurile 13 / 13. Documentul rămâne v33;
+  nimic pe server. Ramura avea `main` de dinaintea Proiectelor, deci unirea și-a făcut completul ei, pusă peste 3.Co și
+  16.B↑a (`1c913710`): completul 46273614792, verde (unit 11 241 / 0, 12 sărite pe Linux; e2e 1 080 / 1 080; funcțiile pe
+  emulatoare 142 / 142; paginile 62 / 62); rapidul, verde; în `main`, același cod (`git diff` gol în afara fișierelor
+  `.md`). Pornirea 112,7 kB, totalul 973,8 / 1 200 kB, `/admin` 138,3 / 200, contul 30,3 / 32. Urmează în stivă 19.1↑a și
+  19.1↑b (`unire-2911j`, completul în lucru), apoi lotul Proiectelor (a-4, a-5). **Tot atunci, de la owner, în sesiunea
+  principală, despre cote** (cu două capturi: o foaie de 3500 × 2000 mm, cu cifra cotei abia vizibilă): „numarul nu
+  scaleaza cu desenul, sau, cel putin asa pare”; „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele
+  setate. asta ca un toggle in settings, care este default 'on'”; la întrebarea cum să se vadă cifrele: mărime fixă pe
+  ecran, dar mai mici sub un prag de zoom („ar trebui sa devina mai mici cand se face zoom de 6%. dar nu este clar. cel
+  mai bine, facem sistemul sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”); și
+  „vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. Linia cotelor n-are sesiune (arhivată): le ia
+  sesiunea principală, ca felii ale liniei (10.4↑h și următoarele), cu proba întâi; ce se hotărăște intră în ADR 0330.
 - 29.11.2026, după-amiaza (a optzeci și cincea unire din cloud): **roundover cu decalare (16.B↑a), unit în `main`;
   documentul trece pe v33** (sesiunea principală, ramura `unire-2911h`, peste 3.Co). Linia frezelor, ramura
   `wip/16.B-etapa16`, `629c3103`, PR-ul `AndreiBesliu/cvs2#87` (ADR 0306 §5, acceptat de owner pe 29.11 cu 1a–6a: „am

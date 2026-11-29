@@ -17822,3 +17822,14 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
   propus. Programele, octet cu octet (49 de amprente, aurul plăcii 18; 172 / 172).
 - **Proba:** `reliefFinisare.plafonLinii.test.ts` (8). **Otrăvurile:** `18.1h10.py`, 13 / 13. **Măsurat:** 4000², 0,3, o
   trecere: refuzul în 84 s, cu 1,49 GB în vârf (înainte, 3,1 GB).
+
+## 2026-11-29 — Sesiunea principală: a optzeci și șasea unire (18.1↑h-10, relieful) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (ordinul în vigoare: „unește ce se poate”). **Started:** 29.11, 16:25 (unirea pusă în stivă).
+**Completed:** 29.11, 17:50.
+
+- **Verificat:** completul 46273614792 și rapidul, verzi pe `1c913710` (`unire-2911i`: unit 11 241 / 0, e2e
+  1 080 / 1 080, funcțiile 142 / 142, paginile 62 / 62); PR-ul `AndreiBesliu/cvs2#85`; fără `.lucru/`.
+- **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
+- **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
+  liniilor, nota sesiunii principale.

@@ -155,8 +155,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, după-amiaza (după a optzeci și cincea unire din cloud)
+## Starea pe 29.11.2026, seara (după a optzeci și șasea unire din cloud)
 
+- **29.11, 17:46: 18.1↑h-10 (relieful) unită în `main`** (`0f309dcf`, a optzeci și șasea unire; codul e al lui
+  `1c913710`, cu completul 46273614792 și rapidul verzi). Urmează j (19.1↑a + b, `unire-2911j`, completul 46274297617),
+  refăcut peste registrul acesta.
+- **29.11, 17:40: cererile owner-ului despre cote** (în sesiunea principală): cifra cotei, fixă pe ecran, mai mică sub
+  un prag de zoom reglabil de el din admin; previzualizarea vie la scalarea unui vector, cu cotele, ca un comutator în
+  Setări, pornit implicit; măsurarea simplă a unghiurilor. Linia cotelor n-are sesiune: le lucrează sesiunea
+  principală, pe o ramură din `main`, după stivă (întâi cercetarea și ce se vede azi, apoi proba, apoi codul).
 - **29.11, 17:35: 16.B↑a (frezele) unită în `main`; documentul e v33** (`ef6c832b`, a optzeci și cincea unire; codul e
   al lui `5434b811`, cu completul 46272525920 și rapidul verzi). Scris liniei frezelor (aduce `main` pentru 16.B↑b și
   16.B↑c) și liniei „3D din modele” (v33 e în `main`; ea așteaptă v35). **Un câmp nou pe altă linie ia v38.**
