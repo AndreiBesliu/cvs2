@@ -53,6 +53,17 @@ mult pasul pe trecere sub cea de dinainte (invarianta pasului: trecerea k merge 
 sau profilată, lățimea la față urmează adâncimea, deci canelura se îngustează la capete. Fără câmp, programul de azi, octet cu
 octet.
 
+**Documentul (v34, dat de sesiunea principală pe 29.11):** `canelura` e un câmp opțional al operației, pe orice fel, un obiect:
+`capete`, unul dintre `drept`, `inceput`, `sfarsit`, `amandoua`, `fus` (cerut); `lungimeRampa`, opțional, un număr finit în
+(0, 10 000] mm (plafonul laturii); `forma`, opțional, `liniar` sau `lin` (lipsă = `liniar`); alte chei rămân, neatinse, ca
+la celelalte obiecte ale documentului. Orice altceva (alt fel de valoare, un `capete` necunoscut, o lungime de 0, negativă, NaN,
+infinită sau peste plafon, o formă necunoscută) e refuzat la ușă. Lipsa câmpului înseamnă capete drepte. Potrivirea cu
+operația și cu calea (doar pe un profil pe linie, pe o cale deschisă, lungimea cerută la un capăt în rampă, rampele care încap,
+fără rampa intrării și fără despărțirea foii) o judecă lucrarea, cu motiv, nu ușa: un document cu capete pe un buzunar se
+deschide, dar nu se taie. Migrarea v33 → v34 schimbă doar numărul; un document marcat v33 care are deja `canelura` pe o
+operație (un câmp necunoscut atunci) e refuzat, ca ciocnire. (Numărul: v35 la început, apoi schimbat cu linia „3D din modele”
+de sesiunea principală, fiindcă 16.B↑b a fost gata prima.)
+
 ### §2 Încrucișările împletite
 
 Între canelurile aceleiași operații (sau ale unei piese, după întrebarea 3), fiecare încrucișare are o bandă deasupra și una
@@ -62,6 +73,53 @@ pe sub. Implicit, pe fiecare canelură, încrucișările alternează deasupra / 
 singură („Inversează încrucișarea”, pe desen). Încrucișările se găsesc exact pe geometrie (intersecțiile căilor), nu pe
 celule. Câmpul `incrucisari` ține doar abaterile de la alternarea implicită (locul și cine e deasupra), ca o cale schimbată să
 nu lase încrucișări moarte.
+
+**Precizarea (29.11, înaintea feliei 16.B↑c; de aici scrie oracolul independent):**
+
+- **Unde:** pe o operație de profil pe linie (canelura), cu câmpul nou `incrucisari` (mai jos). Căile operației sunt, în ordine,
+  contururile elementelor ei, în ordinea nodurilor (o cale deschisă sau închisă, orice freză). Fără câmp, programul de azi, octet
+  cu octet.
+- **Încrucișările** sunt punctele în care două căi ale operației (sau aceeași cale, cu ea însăși: un nod celtic e adesea o
+  singură cale închisă) se taie, găsite exact pe geometrie (linii și arce), nu pe celule. Fiecare încrucișare are **două treceri**:
+  câte una pe fiecare cale (pe aceeași cale, două poziții s diferite). Se refuză, cu motiv: o atingere fără tăiere (tangentă), un
+  unghi mai mic de 10° între căi, un punct prin care trec mai mult de două treceri (o încrucișare triplă), o încrucișare la mai
+  puțin de 0,01 mm de capătul unei căi deschise.
+- **Alternarea implicită** (răspunsul 3a), deterministă: căile se iau în ordinea lor; pe fiecare cale, trecerile ei se iau în
+  ordinea poziției s (de la începutul căii; la o cale închisă, de la primul ei vârf), cu „următoarea” = deasupra la începutul
+  fiecărei căi. Pe fiecare trecere: dacă încrucișarea ei n-are încă un sus, trecerea ia „următoarea”, iar cealaltă trecere a
+  încrucișării ia opusul; dacă are, trecerea își păstrează ce i s-a dat. Apoi „următoarea” devine opusul trecerii de acum. (Pe o
+  singură cale închisă, alternarea iese perfectă: între două treceri ale aceleiași încrucișări sunt mereu un număr par de treceri.)
+- **Inversările** (`incrucisari.inversate`): o listă de puncte, în coordonatele piesei; fiecare întoarce încrucișarea cea mai
+  apropiată de el, dacă e la cel mult 0,5 mm (cine era dedesubt trece deasupra), după alternare. Un punct fără încrucișare la
+  0,5 mm nu schimbă nimic și se spune ca avertisment („încrucișarea de la (x, y) nu mai e pe desen”): o cale schimbată nu lasă
+  încrucișări moarte în program.
+- **Trecerea de deasupra** se taie neschimbată (cu adâncimea ei, inclusiv capetele de la §1). Lățimea ei la față, `w`, e
+  lățimea frezei la **adâncimea operației** D (plata: diametrul; V-ul: 2·D·tan(θ/2), cu vârful plat adunat; bila și toroidala:
+  din rază; profilul: 2·r(D)). Nu la adâncimea de acolo: pe rampa unui capăt (§1), canelura e mai adâncă, deci mai lată, la
+  câțiva milimetri de încrucișare; la D, nicio bucată a ei nu e mai lată decât w. (Precizat pe 29.11, cât scria oracolul.)
+- **Trecerea de dedesubt** nu taie în banda de deasupra: pe calea ei, **intervalul oprit** e componenta conexă, care conține
+  poziția încrucișării, a mulțimii {s : distanța de la punctul căii în s la bucata de deasupra < R}, cu R = w/2 + joc + R_d,
+  unde `R_d` e jumătatea lățimii la față a frezei de dedesubt la adâncimea operației (deci și la adâncimi mai mici freza rămâne
+  în afara benzii lărgite cu jocul). **Bucata de deasupra** e arcul căii de deasupra din jurul poziției ei, de lungime
+  h = R / sin 10° de fiecare parte (tăiat la capetele unei căi deschise; pe o cale închisă, peste primul vârf): o încrucișare a
+  unei căi cu ea însăși nu-și măsoară distanța până la ea însăși. Pe intervalul oprit, adâncimea e 0 (freza nu taie); de la
+  capetele lui, adâncimea urcă la loc pe
+  `incrucisari.lungimeRampa`, cu forma `incrucisari.forma` (liniar sau lin, ca la §1), până la adâncimea operației, adică
+  d(s) = D·rampa(dist(s, interval) / L) pe fiecare parte. Două intervale oprite care se ating sau se suprapun pe aceeași cale se
+  unesc. Adâncimea finală a căii e minimul dintre aceasta și cea de la §1 (capetele în rampă). **Se refuză**, cu motiv
+  („încrucișările de la (x, y) și (x, y) sunt prea aproape”), o trecere de deasupra a cărei poziție cade într-un interval oprit al
+  căii ei, lărgit cu rampa de fiecare parte: altfel n-ar mai fi tăiată neschimbată. (Și o buclă prea mică a unei căi cu ea însăși
+  ajunge aici: intervalul trecerii de dedesubt atinge trecerea de deasupra a aceleiași încrucișări.)
+- **Trecerile pe Z:** ca la §1, fiecare trecere k merge la max(−d(s), −a_k), doar unde d(s) > a_{k−1}; o cale cu intervale oprite
+  are deci mai multe bucăți pe trecere, fiecare pornind în aer, pe fundul trecerii dinainte (la prima, fața plăcii).
+- **Câmpul `incrucisari`** (documentul nou: numărul îl dă sesiunea principală): un obiect pe operație, `joc` (mm, finit, în
+  [0, 50]), `lungimeRampa` (mm, finit, în (0, 10 000]), `forma` opțional (`liniar` sau `lin`; lipsă = `liniar`) și `inversate`
+  opțional (o listă de cel mult 10 000 de puncte `{ x, y }`, finite); alte chei rămân. Potrivirea cu operația (doar profilul pe
+  linie) și refuzurile geometrice sunt ale lucrării, nu ale ușii.
+- **Ce verifică oracolul** (pe programul scris, cu simularea): în inelul dintre w/2 și w/2 + joc de calea de deasupra, în jurul
+  fiecărei încrucișări (pe o lungime de w de o parte și de alta a ei), nimic tăiat; pe calea de dedesubt, în afara intervalului
+  oprit lărgit cu rampa, adâncimea operației (sau a capetelor de la §1); pe intervalul oprit, nimic tăiat de trecerea de dedesubt;
+  pasul pe trecere; alternarea și inversările, pe hârtie.
 
 ### §3 Teșirea cu profil
 
@@ -205,6 +263,54 @@ proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiu
   - Otrăvurile: `test/otravuri/16.B-a.py`, 24 / 24 prinse.
 - **Neschimbate:** nimic pe server; programul fără decalare, octet cu octet.
 - **Mărimea:** totalul 968,0 → 968,8 kB (+0,8, cu f-6 în bază; plafonul 1 200), pornirea neschimbată (112,1 / 125).
+
+## Implementarea (16.B↑b)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑b” al owner-ului (§1, răspunsul 2a). Mișcă mașina, deci proba pe
+hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiunea principală: întâi v35, apoi schimbat cu linia
+„3D din modele”, fiindcă 16.B↑b a fost gata prima), lucrat la urmă, după lucrare și fereastră.
+
+- **Adâncimea pe hârtie** (`src/cam/caneluraAdancime.ts`, pur, fără parcurgerea căii, deci și în fereastră): d(s) pe fiecare
+  fel de capete; liniar, d = D·s / L; lin, d = D·sin(π·s / 2L) (un sfert de sinus: panta zero la capătul rampei, deci fără
+  muchie acolo; textul de la §1 spunea „cosinus”, aceeași curbă privită de la celălalt capăt). La „fus”, L = P / 2.
+- **Trecerile** (`noduriTrecere`): trecerea k merge la max(−d(s), −a_k), doar pe intervalul unde d(s) > a_{k−1}, deci
+  pornește în aer, pe fundul trecerii dinainte, și nu taie niciodată mai mult decât pasul. Pe rampa lină, coardele au săgeata
+  sub 0,001 mm (o coardă a sinusului concav stă deasupra lui: nu taie mai adânc decât d(s)).
+- **Drumul** (`src/cam/canelura.ts`, `traseuCanelura`): pe fiecare trecere, rapid deasupra începutului intervalului, coborâre
+  cu avansul de plonjare până la cota de acolo, drumul cu Z-ul nodurilor (elice pe arce, `parcurge`), ridicare la Z-ul sigur.
+  Cu freza în V sau profilată, arcele căii devin coarde sub 0,001 mm (`cuCoarde`): simularea nu le judecă pe elice.
+- **Începutul** e capătul de unde pornește freza: canelura se socotește după **Direcție** (inversul o schimbă). Pe linie,
+  sensul desenului nu se vede pe pânză (decizia din 13.10), deci capetele urmează mersul frezei.
+- **Refuzurile lucrării:** o buclă închisă (n-are capete); lungimea rampei lipsă sau nepozitivă; rampele care trec de calea
+  lor (la „amândouă”, două rampe); canelura doar pe un profil pe linie, fără rampa intrării și fără despărțirea foii; o
+  tăietură cu mai multe căi pe același element. Capetele drepte (sau lipsa câmpului) dau programul de azi, octet cu octet.
+- **Fereastra exportului:** pe un profil pe linie cu toate căile deschise, grupul „Capetele canelurii”, după Sens: cartonașele
+  capetelor, „Lungimea rampei (mm)” (nu la „fus”), cartonașele formei, cu desenul din trecerile lucrării (rândul „pe hârtie”,
+  `hartieRand`, pe cea mai scurtă cale a rândului). Refuzul pe rând (`motivCaneluraRand`) e al lucrării (`motivCanelura`, prin
+  `actiuniExportTipuri.ts`), pe lungimea celei mai scurte căi deschise, socotită în `ExportConectat` (`lungimeCurba`, egală cu
+  `lungimeBucla` a lucrării; o probă le ține egale). Exportă scrie capetele la locul lor, îmbinate cu cele din document (un
+  câmp necunoscut rămâne, forma liniară scrisă rămâne), iar capetele drepte pleacă.
+- **Documentul v34** (§1, „Documentul (v34)”): `canelura` pe operație, judecată la ușă (`src/model/schemaDocument.ts`):
+  `capete` cerut, `lungimeRampa` și `forma` opționale, alte chei păstrate; migrarea v33 → v34 schimbă doar numărul și refuză un
+  v33 care are deja câmpul (`v33v34`, `src/model/migrari.ts`). Lumea îl duce pe tăietură (`src/model/lume.ts`).
+- **Probele:**
+  - `test/unit/canelura.rampa.test.ts`, scrisă întâi: d(s) pe hârtie; secțiunea simulată în lungul liniei cu freza plată Ø6 și
+    cu bila Ø6, față de cea mai mare adâncime de sub freză; poarta pasului pe programul exportat; începutul trecerilor; capetele
+    drepte octet cu octet; refuzurile, cu limitele exacte primite; freza în V pe un semicerc (nicio mișcare pe arc, coardele la
+    sub 0,001 mm de cerc, adâncimea la mijloc).
+  - `test/unit/export.canelura.test.ts`: unde se aplică; refuzul pe rând față de `programDinDocument`, pe o grilă de lungimi și
+    capete; ce scrie Exportă și îmbinarea cu documentul; pe hârtie; lungimea căii ferestrei față de a lucrării; grupul.
+  - `test/e2e/export.canelura.spec.ts`: o linie de 100 mm dintr-un SVG, cu rampele de 20 mm la amândouă capetele: programul
+    descărcat judecat de oracolul simulării față de hârtie, capetele ținute în proiect și citite înapoi, rampele de 60 mm
+    refuzate cu motivul, „Fus”, grupul absent pe o parte și pe o buclă închisă.
+  - Oracolul documentului: secțiunea v34 (`CAMPURI_NOI_O[34]`, `problemeCaneluraO`), cazurile C01–C06 și RK0–RK12,
+    `test/unit/document.v34.oracol.test.ts`, scrisă întâi (roșie pe aplicația v33); corpusul de aur la v34 (o canelură cu
+    rampele line la amândouă capetele).
+  - Otrăvurile: `test/otravuri/16.B-b.py`, 35 / 35 prinse (B14, capetele drepte trecute prin drumul canelurii, scăpase întâi:
+    pe o linie dreaptă cele două drumuri ies la fel; prinsă de capetele drepte pe un semicerc, cu freza în V).
+- **Neschimbate:** nimic pe server; fără capete în rampă, programul de azi, octet cu octet.
+- **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3: adâncimea pe hârtie stă și în workerul CAM, și în fereastră,
+  cu desenul și cartonașele grupului), pornirea neschimbată (112,1 / 125).
 
 ## Se redeschide dacă
 

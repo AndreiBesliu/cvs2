@@ -5,6 +5,7 @@ import type { OrigineXY } from '../ir/montaj.ts';
 import { esteCaleDeschisa, type Document, type Operatie } from '../model/document.ts';
 import type { ElementLume } from '../model/lume.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { lungimeCurba } from '../model/curba.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../model/finisare.ts';
 import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
@@ -202,6 +203,8 @@ function randuriFoii(
         return e !== undefined && esteCaleDeschisa(e.forma);
       }).length,
       noduri: o.noduri.length,
+      // Cea mai scurtă cale deschisă (ADR 0306 §1, felia 16.B↑b): pe ea se judecă rampele canelurii înainte de Exportă.
+      ...((l) => (l !== undefined ? { lungimeCale: l } : {}))(lungimeCaiDeschise(o.noduri.map((n) => dupaIdLume.get(`${inst}/${n}`)))),
       // Găurirea (ADR 0087): doar pe un rând numai cu cercuri.
       cercuri: o.noduri.length > 0 && o.noduri.every((n) => dupaIdLume.get(`${inst}/${n}`)?.forma.tip === 'cerc'),
       // Diametrele cercurilor, ca le citește găurirea (ADR 0291, felia 28.8↑h): fișa spune felul și cercul care nu se găurește.
@@ -233,6 +236,13 @@ function randuriFoii(
         ...(o.tip === 'profil' && o.latura === 'pe-linie' && o.directie ? { directie: o.directie } : {}),
         // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): rândul o arată și o scrie înapoi.
         ...(o.tip === 'profil' && o.decalare !== undefined ? { decalare: o.decalare } : {}),
+        // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): rândul le arată și le scrie înapoi.
+        ...(o.tip === 'profil' && o.canelura !== undefined ? {
+          canelura: {
+            capete: o.canelura.capete, ...(o.canelura.lungimeRampa !== undefined ? { lungimeRampa: o.canelura.lungimeRampa } : {}),
+            ...(o.canelura.forma !== undefined ? { forma: o.canelura.forma } : {}),
+          },
+        } : {}),
         ...(o.tip === 'buzunar' && o.pasLateral !== undefined ? { tip: 'buzunar' as const, pasLateral: o.pasLateral } : {}),
         ...(o.tip === 'buzunar' && o.coborare ? { coborare: o.coborare } : {}),
         ...(o.tip === 'buzunar' && o.strategie ? { strategie: { fel: 'paralel' as const, unghi: o.strategie.unghi } } : {}),
@@ -555,4 +565,18 @@ export function ExportConectat({
       } : {})}
     />
   );
+}
+
+/**
+ * Lungimea celei mai scurte căi a unui rând (mm, în lume), cât toate nodurile lui sunt căi deschise (ADR 0306 §1, felia 16.B↑b):
+ * rampele canelurii trebuie să încapă pe fiecare. Altfel nimic.
+ */
+function lungimeCaiDeschise(el: readonly (ElementLume | undefined)[]): number | undefined {
+  if (el.length === 0) return undefined;
+  let min = Infinity;
+  for (const e of el) {
+    if (e === undefined || !esteContur(e) || !esteCaleDeschisa(e.forma)) return undefined;
+    min = Math.min(min, lungimeCurba(conturElement(e)));
+  }
+  return min;
 }

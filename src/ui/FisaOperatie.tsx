@@ -9,15 +9,19 @@ import { grupuriOperatie, type GrupExport } from './exportGrupuri.ts';
 import { coborareDesen } from './exportDeseneCalcul.ts';
 import {
   DesenAdancime, DesenBanda, DesenCoborare, DesenDopDrept, DesenFreza, DesenFund, DesenGaurire, DesenGolire, DesenIncrustatie,
-  DesenIntrari, DesenLocasDrept, DesenRampa, DesenRest, DesenSens, DesenTreapta, DesenUrechi, type DesenComun,
+  DesenCapete, DesenIntrari, DesenLocasDrept, DesenRampa, DesenRest, DesenSens, DesenTreapta, DesenUrechi, type DesenComun,
 } from './exportDesene.tsx';
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
+  bandaBuna, bandaRand, caneluraAplicabila, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
   campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
+
+/** Capetele canelurii și formele rampei (ADR 0306 §1, felia 16.B↑b), în ordinea cartonașelor. */
+const CAPETE = ['drept', 'inceput', 'sfarsit', 'amandoua', 'fus'] as const;
+const FORME_RAMPA = ['liniar', 'lin'] as const;
 
 /** Pseudo-rândul cu care se cer frezele drepte (fundul plat, frezele de rest, dopul, decuparea benzii): doar frezele plate. */
 export const RAND_DREPT: Pick<Rand, 'tip' | 'latura'> = { tip: 'buzunar', latura: 'interior' };
@@ -261,7 +265,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
     });
   const grupuri = grupuriOperatie({
     tip: p.tip, deschis, inele: p.strategie === 'inele', incrustatie: vc && p.incrustatie, banda: vc && p.incrustatie && p.jurDop === 'banda',
-    incrustatieDreapta: buz && p.incrustatieDreapta,
+    incrustatieDreapta: buz && p.incrustatieDreapta, capete: caneluraAplicabila(p),
   });
   // Desenul fiecărei întrebări (ADR 0290, felia 28.8↑b), din valorile rândului; grupurile fără desen încă, doar explicația.
   const adancimeRand = buz && p.incrustatieDreapta && p.locasInc === 'gaura' && grosimeFoaie !== undefined ? grosimeFoaie : citesteNumar(p.adancime);
@@ -283,6 +287,8 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
         supracursa={cuSupracursa ? supracursaCitita ?? 0 : 0} />;
       case 'sens': return () => <DesenSens sens={p.sens}
         fel={p.tip !== 'profil' || p.latura === 'interior' ? 'gaura' : p.latura} />;
+      case 'capete': return (c) => <DesenCapete c={c} capete={p.capete ?? 'drept'} canelura={h.canelura ?? null} adancime={h.adancime}
+        lungime={citesteNumar(p.lungimeCanelura ?? '')} />;
       case 'rampa': return (c) => <DesenRampa c={c} rampa={p.rampa && !nuProfil} lungime={citesteNumar(p.lungimeRampa)} trecere={trecere} />;
       case 'intrari': return (c) => <DesenIntrari c={c} intrari={p.intrari && p.latura !== 'pe-linie' && !nuProfil} raza={citesteNumar(p.razaIntrare)} />;
       case 'golire': return (c) => <DesenGolire c={c} diametru={citesteNumar(p.diametruScula)} pas={citesteNumar(p.pasLateral)}
@@ -496,6 +502,25 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
             {SENSURI.map((s) => <option key={s} value={s}>{t(CHEI_SENS[s])}</option>)}
           </select>
         </label>
+      </div>);
+      case 'capete': return (<div className="dx-rand">
+        {/* Capetele canelurii (ADR 0306 §1, felia 16.B↑b): începutul e capătul de unde pornește freza (după Direcție). */}
+        <Cartonase data-camp="canelura-capete" poze="capete" eticheta={t('export.canelura.capete')} nume={`capete-${o.cheie}`} valoare={p.capete ?? 'drept'}
+          oprit={doarCitire} titlu={t('export.canelura.capete.titlu')} onAlege={(v) => { schimba(o.cheie, { capete: v }); }}
+          variante={CAPETE.map((v) => ({ v, text: t(`export.canelura.capete.${v}`), nota: t(`export.card.capete.${v}`) }))} />
+        {(p.capete ?? 'drept') !== 'drept' && p.capete !== 'fus' && (
+          <label title={t('export.canelura.lungime.titlu')}>
+            {t('export.canelura.lungime')}
+            <input type="text" inputMode="decimal" value={p.lungimeCanelura ?? ''} data-camp="canelura-lungime" disabled={doarCitire}
+              aria-invalid={!b.canelura} onChange={(ev) => { schimba(o.cheie, { lungimeCanelura: ev.target.value }); }} />
+          </label>
+        )}
+        {(p.capete ?? 'drept') !== 'drept' && (
+          <Cartonase data-camp="canelura-forma" poze="rampa-forma" eticheta={t('export.canelura.forma')} nume={`rampa-forma-${o.cheie}`}
+            valoare={p.formaCanelura ?? 'liniar'} oprit={doarCitire} titlu={t('export.canelura.forma.titlu')}
+            onAlege={(v) => { schimba(o.cheie, { formaCanelura: v }); }}
+            variante={FORME_RAMPA.map((v) => ({ v, text: t(`export.canelura.forma.${v}`), nota: t(`export.card.rampa-forma.${v}`) }))} />
+        )}
       </div>);
       case 'rampa': return (<div className="dx-rand">
         <label className="alegere" title={t('export.rampa.titlu')}>

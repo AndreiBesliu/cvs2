@@ -37,7 +37,7 @@ import {
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand, siluetaTinuta,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -468,6 +468,10 @@ export function DialogExport(
       }))(o.valori.scula?.forma),
       // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a operației, altfel 0.
       decalare: text(o.valori.decalare ?? 0),
+      // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ale operației, altfel drepte; lungimea rampei pornește de la 10 mm.
+      capete: o.valori.canelura?.capete ?? 'drept', lungimeCanelura: text(o.valori.canelura?.lungimeRampa ?? LUNGIME_CANELURA_IMPLICITA),
+      formaCanelura: o.valori.canelura?.forma ?? 'liniar', caiDeschise: o.deschise > 0 && o.deschise === o.noduri,
+      ...(o.lungimeCale !== undefined ? { lungimeCale: o.lungimeCale } : {}),
       directie: o.valori.directie ?? '',
       latura: o.valori.latura, sens: o.valori.sens, adancime: text(o.valori.adancime), pas: text(o.valori.pas),
       urechi: inchise && o.valori.urechi !== null, numarUrechi: text(u.numar), latimeUreche: text(u.latime), grosimeUreche: text(u.grosime),
@@ -703,6 +707,8 @@ export function DialogExport(
     rotunda: p !== undefined && rotundaPermisa(p) && profilPermis(p),
     // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): în marginile siluetei, ca lucrarea.
     decalare: p !== undefined && motivDecalareRand(p) === null,
+    // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ca lucrarea, pe cea mai scurtă cale a rândului.
+    canelura: p !== undefined && motivCaneluraRand(p) === null,
     // Fundul plat (ADR 0091): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
     fund: p !== undefined && (p.tip !== 'vcarve' || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
@@ -736,6 +742,17 @@ export function DialogExport(
     if (m === 'piesa') return t('motiv.decalare-piesa', { r0: fmtFreza.format(fundProfilRand(p.profil ?? [])) });
     if (m === 'deseu') return t('motiv.decalare-deseu', { max: fmtFreza.format(limitaDeseuRand(p)) });
     return t('motiv.decalare-numar');
+  };
+  /** Motivul capetelor canelurii pe un rând (felia 16.B↑b): lungimea rampei, despărțirea foii, rampele față de cale. */
+  const mesajCanelura = (p: Rand): string => {
+    const m = motivCaneluraRand(p);
+    if (m === 'despartire') return t('motiv.canelura-despartire');
+    if (m === 'cale') {
+      return t(p.capete === 'amandoua' ? 'motiv.canelura-cale-doua' : 'motiv.canelura-cale', {
+        lungime: fmtFreza.format(citesteNumar(p.lungimeCanelura ?? '') ?? 0), cale: fmtFreza.format(p.lungimeCale ?? 0),
+      });
+    }
+    return t('motiv.canelura-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
   };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */
   const mesajProfil = (p: Rand): string => {
@@ -858,6 +875,7 @@ export function DialogExport(
   const benziBune = randuri.every((b) => b.banda);
   const puntiDopBune = randuri.every((b) => b.puntiDop);
   const decalariBune = randuri.every((b) => b.decalare);
+  const canelurileBune = randuri.every((b) => b.canelura);
   // Supracursa (ADR 0176): un număr între 0 și maxima lucrării; 0 e voie (fără supracursă).
   const supracursaCitita = citesteNumar(supracursa);
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
@@ -887,6 +905,8 @@ export function DialogExport(
     ...(p.tip === 'buzunar' ? { forma: formaDinRand(p), pasLateral: citesteNumar(p.pasLateral) } : {}),
     ...(p.tip === 'profil' ? { forma: formaDinRand(p), peOParte: p.latura !== 'pe-linie' } : {}),
     ...(decalareDinRand(p) !== undefined && motivDecalareRand(p) === null ? { decalare: decalareDinRand(p) } : {}),
+    // Capetele canelurii (felia 16.B↑b): trecerile lor, pe cea mai scurtă cale a rândului.
+    ...((c) => (c !== undefined ? { canelura: c, lungimeCale: p.lungimeCale } : {}))(caneluraDinRand(p)),
   });
   /**
    * Cercurile unei găuriri pe care freza scrisă nu le poate găuri (ADR 0087): cel mai mare peste două diametre, cel mai mic sub
@@ -954,7 +974,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && decalariBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && canelurileBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1406,7 +1426,10 @@ export function DialogExport(
     // Decalarea (ADR 0306 §5, felia 16.B↑a): doar pe o margine profilată; 0 nu se scrie.
     const dec = decalareDinRand(p);
     const decalare = dec !== undefined ? { decalare: dec } : {};
-    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare }] as const];
+    // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): doar pe un profil pe linie cu căi deschise; drepte nu se scriu.
+    const can = caneluraDinRand(p);
+    const canelura = can !== undefined ? { canelura: can } : {};
+    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare, ...canelura }] as const];
   }));
   // Motivul spune ce câmp e greșit: valorile operației, urechile, sau amândouă (recenzia feliei 2.4).
   const motivInvalid = [
@@ -1434,6 +1457,7 @@ export function DialogExport(
     // Profilul desenat are motivul lui (ADR 0304): primul rând greșit spune care.
     ...(rotundeBune ? [] : [((p) => (p?.formaScula === 'profil' ? mesajProfil(p) : t('motiv.rotunda')))(param[operatii.find((o, i) => !randuri[i]?.rotunda)?.cheie ?? ''])]),
     ...(decalariBune ? [] : ((p) => (p ? [mesajDecalare(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.decalare)?.cheie ?? ''])),
+    ...(canelurileBune ? [] : ((p) => (p ? [mesajCanelura(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.canelura)?.cheie ?? ''])),
     ...(funduriBune ? [] : [t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) })]),
     ...(resturiBune ? [] : [t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula })]),
     ...(strategiiBune ? [] : [t('motiv.strategie-invalida')]),
@@ -1499,6 +1523,7 @@ export function DialogExport(
         return rho !== null ? t('motiv.rotunda-adancime', { raza: fmtFreza.format(rho) }) : t('motiv.rotunda');
       }
       case 'decalare': return mesajDecalare(p);
+      case 'canelura': return mesajCanelura(p);
       case 'fund': return t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) });
       case 'rest': return t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula });
       case 'strategie': return t('motiv.strategie-invalida');
