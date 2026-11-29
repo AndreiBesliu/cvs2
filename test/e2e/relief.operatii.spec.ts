@@ -18,7 +18,8 @@ import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
  * jumătatea de 0 mm. Negativul pe cupolă: vârful compusului rămâne 5, iar cel mai jos punct e jumătatea imaginii plus negativul
  * cupolei, socotit din harta lui. Stratul își pierde rețeta (spus înainte): e copt. Apoi un plan prin trei puncte, în locul valorilor stratului.
  * Fiecare hartă e cea pe care o dă și Node: cupola din rețetă, negativul, apoi planul, dus în grilă cu matricea reliefului din
- * documentul salvat. Refuzurile: trei puncte pe o dreaptă, un câmp greșit. Anularea întoarce negativul.
+ * documentul salvat, după ce relieful a fost mutat. O limită peste tot stratul nu face niciun pas. Refuzurile: trei puncte pe o
+ * dreaptă, un câmp greșit. Anularea întoarce negativul.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -87,6 +88,11 @@ test('negativul pe cupolă: compusul pe hârtie, stratul copt, harta din Node; p
   const zText = `de la ${jos.toFixed(2)} la 5.00 mm`;
   await expect(inaltimi).toHaveText(zText);
 
+  // O limită peste tot stratul: aceeași hartă, deci niciun pas.
+  await op.locator('[data-camp="relief-op-fel"]').selectOption('limita');
+  await op.locator('[data-camp="relief-op-sus"]').fill('100');
+  await op.locator('[data-buton="relief-op-aplica"]').click();
+  await expect(page.getByTestId('relief-op-stare')).toHaveAttribute('data-stare', 'acelasi', { timeout: 30_000 });
   // Refuzurile: un factor greșit (înainte de calcul), trei puncte pe o dreaptă.
   await op.locator('[data-camp="relief-op-fel"]').selectOption('scara');
   await op.locator('[data-camp="relief-op-k"]').fill('0');
@@ -101,14 +107,19 @@ test('negativul pe cupolă: compusul pe hârtie, stratul copt, harta din Node; p
   await op.locator('[data-buton="relief-op-aplica"]').click();
   await expect(page.getByTestId('relief-op-stare')).toHaveAttribute('data-stare', 'plan');
 
-  // Planul prin trei puncte, în locul valorilor stratului: z = 1 + (y − 10) / 30, deci pe cerc, între 1,83 și 2,83 mm.
+  // Relieful mutat cu 15 mm în sus: planul, dat pe foaie, cade altfel pe grila lui (matricea nu mai e identitatea).
+  const y = page.locator('[data-camp="pozitie-y"]'), y0 = Number((await y.inputValue()).replace(',', '.'));
+  await y.fill(String(y0 + 15));
+  await y.press('Enter');
+  await expect(y).toHaveValue(String(y0 + 15));
+  // Planul prin trei puncte, în locul valorilor stratului: z = 1 + (y − 10) / 30.
   const P = [[10, 10, 1], [150, 10, 1], [10, 70, 3]] as const;
   await puncte(P);
   await op.locator('[data-camp="relief-op-inlocuieste"]').check();
   await op.locator('[data-buton="relief-op-aplica"]').click();
   await expect(page.getByTestId('relief-op-stare')).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
-  await expect.poll(async () => relief(await documentSalvat(page, 4)).straturi[1]?.dale).not.toBe(neg.dale);
-  const t4 = await documentSalvat(page, 4), plan = relief(t4).straturi[1]!;
+  await expect.poll(async () => relief(await documentSalvat(page, 5)).straturi[1]?.dale).not.toBe(neg.dale);
+  const t4 = await documentSalvat(page, 5), plan = relief(t4).straturi[1]!;
   const d = incarca(JSON.parse(t4));
   if (!d.ok) throw new Error(d.motiv);
   const el = elementeFoaie(d.doc, 0).find((e) => e.forma.tip === 'relief');
