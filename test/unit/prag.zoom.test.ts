@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SETARI_APLICATIE_IMPLICITE } from '../../shared/setariAplicatie.ts';
 import type { CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
-import { CHEIE_PRAG_ZOOM_COTE, citestePragZoomCote, textPragZoomCote } from '../../src/app/pragZoomCote.ts';
+import { ascultaPragZoomCote, CHEIE_PRAG_ZOOM_COTE, citestePragZoomCote, pragZoomCote, textPragZoomCote, tinePragZoomCote } from '../../src/app/pragZoomCote.ts';
 import { treceSetarile, type DepPreferinte } from '../../src/app/preferinteSincronizare.ts';
 import { PRAG_ZOOM_COTE } from '../../src/app/setariCote.ts';
 
@@ -55,3 +55,24 @@ test('un server mai vechi nu trimite setările aplicației: editorul rămâne cu
   assert.equal(await treceSetarile(stricat.dep), 'la-zi');
   assert.deepEqual(stricat.venite, [{ pragZoomCote: 6 }]);
 });
+
+test('pragul venit din cont se vede pe loc: ascultătorii sunt anunțați o dată; același prag nu anunță nimic; unul stricat cade pe implicit', () => {
+  // În Node nu e stocare: pragul ține cât pagina (ramura „fără stocare”).
+  assert.equal(pragZoomCote(), 6);
+  let anunturi = 0;
+  const opreste = ascultaPragZoomCote(() => { anunturi += 1; });
+  tinePragZoomCote(20);
+  assert.equal(pragZoomCote(), 20);
+  assert.equal(anunturi, 1);
+  tinePragZoomCote(20);
+  assert.equal(anunturi, 1, 'același prag: nimic de anunțat');
+  tinePragZoomCote(8.5);
+  assert.deepEqual([pragZoomCote(), anunturi], [8.5, 2]);
+  // Un prag în afara marginilor (un server stricat): implicitul.
+  tinePragZoomCote(900);
+  assert.deepEqual([pragZoomCote(), anunturi], [6, 3]);
+  opreste();
+  tinePragZoomCote(12);
+  assert.deepEqual([pragZoomCote(), anunturi], [12, 3], 'după oprire, ascultătorul nu mai e anunțat');
+});
+

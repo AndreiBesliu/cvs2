@@ -52,12 +52,13 @@ export function tinePragZoomCote(prag: number): void {
   for (const f of ascultatori) f();
 }
 
-function asculta(f: () => void): () => void {
+/** Ascultă schimbările pragului; întoarce oprirea. */
+export function ascultaPragZoomCote(f: () => void): () => void {
   ascultatori.add(f);
   return () => { ascultatori.delete(f); };
 }
 
 /** Pragul, ca stare React: unul nou, venit din cont, se vede pe loc pe pânză. */
 export function usePragZoomCote(): number {
-  return useSyncExternalStore(asculta, pragZoomCote, pragZoomCote);
+  return useSyncExternalStore(ascultaPragZoomCote, pragZoomCote, pragZoomCote);
 }
