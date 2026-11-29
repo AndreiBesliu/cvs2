@@ -17948,3 +17948,23 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   compusul pe hârtie, conturul; refuzurile; anularea; golul după mod). **Otrăvurile:** `19.1g.py`, 25 / 25, martorul a scăpat;
   G08 (umplutul de la prima celulă a liniei) scăpase întâi, prinsă după întărire; F16 din `19.1f.py`, mutată, prinsă.
   **Mărimea:** pornirea +0 (cu ușa 118,5 / 125), totalul +1,8 kB (988,1 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑h, pantele pereților și estomparea (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑h”. **Started:** 29.11, 19:33, pe `wip/19.1-relief2` (peste 19.1↑c–g, se unește cu ele).
+**Completed:** 29.11, 20:10, pe vârful ramurii (pantele în `e5cf847b`, estomparea în `e6dbe08b` și `bf26b8bb`, probele întărite
+în `5ef740b3` și după); fără agenți.
+
+- **h-1, pantele pereților:** în **Operațiile pe strat**, z′(p) = max_q (z(q) − |p − q| · cot α), cea mai joasă suprafață deasupra
+  stratului cu panta cel mult cot α (unghiul față de verticală); vârfurile rămân, pereții se întind în afară; golul ca la
+  netezire; calculul judecat în worker după valorile stratului (`motivOperatieValori`), cu unghiul cel mai mare care încape.
+- **h-2, estomparea:** secțiunea **Estomparea**: un strat-mască nou, „înmulțește”, copt, pus chiar deasupra stratului ales;
+  liniară, radială sau între două contururi (d₂ / (d₁ + d₂)), cu „Întoarce” și reperele implicite din chenarul reliefului. Nucleul
+  nou `src/relief/estompare.ts`; în `forme.ts`, `distanteLaContur` (contractul nucleului se extinde). O încălcare a regulii
+  `bazinul-fara-interfata` (tipul matricei importat din `geom` în bazin), prinsă de `npm run importuri` și reparată (`bf26b8bb`).
+- **Proba:** `relief.panta.test.ts` și `relief.estompare.test.ts` (câte 5, pe hârtie, pe forță brută, fiecare cu **o tăiere
+  judecată de oracolul 3D**), e2e cu hărțile din Node. **Otrăvurile:** `19.1h.py`, 31 / 31, martorul a scăpat; H03 prinsă după
+  un caz țintit; G14, G25 și F17, cu ancorele mutate, prinse. **Mărimea:** pornirea +0 (cu ușa 118,5 / 125), totalul +3,6 kB
+  (991,7 / 1 200). La e2e-ul pantelor, o primă rulare la 30° a dat „ok” cu altă hartă decât Node; nereprodusă în 7 rulări (seriale
+  și paralele) la 30°, unde rezultatul corect e „acelasi”, nici în 15 la 60°: rămâne de urmărit.
+

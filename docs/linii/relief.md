@@ -439,3 +439,12 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     altfel (otrava G08).
   - **Offsetul naiv are ~3 ns pe vecin;** peste plafonul de calcul se refuză cu raza care încape. Un algoritm O(celule · R)
     (anvelopa semicercurilor pe rânduri) e de făcut doar dacă cineva cere raze mari pe reliefuri mari.
+- **29.11: 19.1↑h gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑h”), peste 19.1↑c–g: pantele pereților (operație pe
+  strat, h-1) și estomparea (strat-mască „înmulțește”, liniară, radială sau între contururi, h-2). Otrăvurile 31 / 31. Pornirea
+  +0, totalul +3,6 kB (991,7 / 1 200). Urmează, la cuvântul owner-ului: 19.1↑i (analiza) sau restul lui 19.1↑c, cu numărul.
+  - **O operație al cărei calcul depinde de valori se judecă în worker, după decodare** (`motivOperatieValori`): judecata de
+    dinainte (`motivOperatie`) nu vede cât urcă stratul.
+  - **O probă pe forță brută cu valori la întâmplare poate să nu atingă un caz rar** (o celulă negativă cu vecinii toți goi, la
+    pantele cu golul ca 0): un caz țintit îl prinde (otrava H03).
+  - **Pantele la un unghi mic n-au ce schimba pe celule mari:** cupola pe celule de 2,5 mm are panta cea mai mare ~0,96, deci
+    la 30° (cot ≈ 1,73) rămâne la fel; o probă care cere o schimbare alege unghiul după panta stratului (60°).

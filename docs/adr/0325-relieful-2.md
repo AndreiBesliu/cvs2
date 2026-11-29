@@ -452,3 +452,44 @@ Probele:
   - **o emisferă îngroșată și netezită, tăiată, judecată de oracolul 3D.**
 - `relief.netezire.spec.ts` (e2e): netezirea și subțierea pe cupolă, cu hărțile din Node, compusul pe hârtie și conturul care
   crește apoi scade; refuzurile (de câte ori 0; o rază sub o celulă, de la worker); anularea; golul implicit după modul stratului.
+
+## Implementarea 19.1↑h (pantele pereților și estomparea)
+
+La „pornește 19.1↑h” al owner-ului, în două părți: pantele (h-1), ca operație pe strat, și estomparea (h-2), ca strat nou.
+
+- **Pantele pereților** (în `vecinatate.ts`, cererea `operatie`, stratul copt): z′(p) = max_q (z(q) − |p − q| · cot α), pe
+  centrele celulelor, deci exact pe grilă: cea mai joasă suprafață deasupra stratului cu panta cel mult cot α între oricare două
+  celule. Vârfurile rămân, pereții se întind în afară, iar fundul unui buzunar urcă lângă pereți (buzunarul se îngustează spre
+  fund, cum cere matrița).
+  - Discul conurilor e tăiat la ρ = (z_max − z_min) · tan α: dincolo, un con dă cel mult z_min, iar celula însăși dă cel puțin
+    atât. Pentru unghiurile de matriță (câteva grade), ρ e mic.
+  - Golul, ca la netezire: „se umple (ca 0)” (golul e și sursă; o celulă goală devine plină doar unde un con trece de 0) sau
+    „rămâne gol”; implicit după modul stratului.
+  - Calculul depinde de cât urcă stratul, deci se judecă după valori: `motivOperatieValori`, în worker, după decodare, cu
+    unghiul cel mai mare care încape spus în motiv. Unghiul e în (0°, 90°), fără capete; tan din seriile nucleului.
+- **Estomparea** (nucleul nou `src/relief/estompare.ts`; cererile `estompare` și `estompare-contururi`): un strat nou,
+  **Estompare**, în modul „înmulțește” (cel existent), copt, cu valori în [0, 1] pe toată grila, pus chiar deasupra stratului
+  ales (implicit cel de sus): coboară lin compusul de sub el spre planul zero. Întreg (1) la primul reper, șters (0) la al
+  doilea, cu „Întoarce” pentru invers:
+  - liniară: proiecția centrului celulei, dus pe foaie cu matricea reliefului, pe segmentul dintre cele două puncte, tăiată la
+    [0, 1];
+  - radială: plină până la o rază, liniar până la a doua, ștearsă dincolo;
+  - între contururi: d₂ / (d₁ + d₂) între ele (regiunile par-impar și distanța exactă la fiecare contur, pe toată grila:
+    `distanteLaContur`, nou în `forme.ts`, același corp cu `distanteForma`, parametrizat cu masca; contractul nucleului se
+    extinde, cel de azi rămâne). Dincolo, valoarea reperului de partea aceea; contururile pot fi unul în celălalt (în ambele
+    ordini) sau separate, iar două regiuni care se suprapun doar în parte se refuză. Formula din §5 (d₁ / (d₁ + d₂)) e varianta
+    întoarsă: aici primul contur e cel întreg, ca la celelalte două.
+  - Reperele nescrise iau valori din chenarul reliefului: liniara, de la mijlocul laturii din stânga la cel din dreapta;
+    radiala, din centru, până la jumătatea laturii mai mici, plină până la 0.
+  - Contururile sunt vectorii aleși alături de relief: întreg pe toți, afară de ultimul ales (Shift + clic), șters pe acela.
+
+Probele:
+- `relief.panta.test.ts`: conul unei celule; buzunarul; golul ca 0 sub un strat negativ; forța brută pe o grilă cu goluri, în
+  ambele feluri ale golului (valorile, golul, deasupra stratului, panta cel mult cot α între oricare două celule); refuzurile și
+  unghiul cel mai mare care încape (și din worker); workerul; **platoul cu pereții la 30°, tăiat, judecat de oracolul 3D**.
+- `relief.estompare.test.ts`: liniara și radiala pe hârtie, pe reliefuri drepte, rotite și oglindite; cercurile concentrice în
+  ambele ordini, cele separate, refuzurile; compusul înmulțit; workerul; **platoul estompat radial, tăiat, judecat de oracolul 3D**.
+- e2e: pantele pe cupolă la 60° (`relief.netezire.spec.ts`), estomparea liniară și radială cu reperele implicite, masca pusă sub
+  alta, refuzurile, anularea și estomparea între două cercuri alese (`relief.estompare.spec.ts`), fiecare hartă egală cu cea din
+  Node.
+
