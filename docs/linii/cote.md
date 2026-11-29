@@ -60,7 +60,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   (ADR 0330, „Cererile owner-ului din 29.11.2026”). Ramura feliei: `wip/10.4-cote-h`, din `main`.
   - **10.4↑h, gata:** cotele au pe pânză mărimea fixă pe ecran („Înălțimea pe ecran”, 12 px), de la pragul de zoom al
     aplicației (6 %) în sus; sub el se micșorează. În `Cote.tsx`, `stil` e stilul pânzei și `stilHartie` cel în mm.
-  - **Urmează:** 10.4↑i (ochiul cotelor pe rândul foii), 10.4↑j (previzualizarea vie la scalare, cu cotele; comutator în
+  - **10.4↑i, gata** (`wip/10.4-cote-i`): ochiul cotelor stă pe rândul foii, pentru orice foaie cu cote.
+  - **Urmează:** 10.4↑j (previzualizarea vie la scalare, cu cotele; comutator în
     Setări, pornit), 10.4↑k (unghiurile în Măsoară: colțul sub maus, două laturi), 10.4↑l (pragul de zoom, reglat din
     `/admin`, prin callable-ul `preferinte`). Rigla (mărimea foii la capăt) e felia 6.W↑, ADR 0060.
 
