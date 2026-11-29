@@ -530,9 +530,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   secțiunea peretelui în V, sfert de cerc convex sau concav, ori linie frântă; ținta e −min(D, S(d)), tăiată în inele
   până la lățimea peretelui, dinăuntru în afară, în treceri cel mult cât pasul, cu cota pe inel niciodată sub cea
   adevărată (`src/cam/tesire.ts`, pură); fundul plat, cu freza dreaptă, la alegere. În Tăierea, rolul „teșire” (după
-  V-carve), cu peretele în panou (`src/app/CampuriTesire.tsx`; regulile pure în `src/model/tesireDoc.ts`). **Fereastra
-  exportului n-are încă rândul teșirii** (`operatieCuRand`): vine în 16.B↑d-4. **Mișcă mașina.** Feliile: pornirea +0
-  (cu ușa +0,2 kB), totalul +3,1 kB.
+  V-carve), cu peretele în panou (`src/app/CampuriTesire.tsx`; regulile pure în `src/model/tesireDoc.ts`). În fereastra
+  exportului (16.B↑d-4, unită în `main` pe 30.11, `6b92f3de`), cartonașul „teșire” în „Tăietura”, grupurile „Peretele”
+  (felul, unghiul sau raza, pasul lateral; linia frântă doar cât o are documentul) și „Fundul plat”, cu secțiunea
+  desenată; Exportă scrie peretele, pasul și fundul cu cheile la locul lor (fără schimbare, aceeași operație, octet cu
+  octet), iar un perete greșit oprește Exportă. **Mișcă mașina.** Feliile: pornirea +0 (cu ușa +0,2 kB), totalul +3,1
+  kB; d-4, pornirea +0, totalul +2,0 kB.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -626,22 +629,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Documentul rămâne v33; nimic pe server. Felia: pornirea +0,1 kB (113,0; cu ușa și cu Atelierul 118,9 / 125), totalul
   +1,0 kB (986,7 / 1 200).
   **Proiectul legat de un fișier (ADR 0370 §4, felia 15.C↑d)** gata pe 30.11, pe aceeași linie (ramura
-  `wip/15.C-proiecte-d`). În Chrome și Edge, „Salvează ca fișier…” și „Deschide un fișier…” trec prin ferestrele de
-  fișiere ale browserului (File System Access), iar proiectul rămâne **legat** de fișierul `.cvs2` ales: **Ctrl+S**
-  (acțiunea `vedere.salveaza-fisier`, „Salvează în fișier”, din orice fereastră și din paletă) îl scrie din nou acolo,
-  fără nicio fereastră, iar bara de jos spune „Salvat în „…”” până la schimbarea următoare. Proiectul stă tot în browser
-  (răspunsul 2a): fișierul e copia lui la zi. Nelegat, Ctrl+S deschide „Proiectele” cu panoul „Salvează ca fișier…”.
-  Regulile pure sunt în `src/app/legaturaFisier.ts`, baza legăturilor (`cncvs2-proiecte-fisiere`, făcută abia la prima
-  legătură) în `src/app/legaturiBaza.ts`, ferestrele browserului și scrierea în `src/app/proiectLegat.ts` (la cerere).
-  **Un fișier schimbat pe disc de la ultima noastră scriere sau citire (clipa modificării, mărimea) nu se acoperă pe
-  tăcute: fereastra întreabă („Scrie peste” / „Renunță”).** Voia de scriere a browserului se cere la Ctrl+S, înaintea
-  oricărei alte așteptări (are nevoie de gestul omului). Copia unui proiect, o versiune veche deschisă alături și un
-  document simplu (`.json`) nu se leagă; un proiect șters de tot își ia legătura (`stergeDeTot`). În Firefox și Safari,
-  fără ferestrele browserului, totul rămâne ca în 15.C↑b (descărcare, câmpul paginii). **O probă e2e care apasă
-  „Salvează” din panoul fișierului sau „Deschide un fișier…” își spune drumul: fără ferestrele browserului (le șterge
-  din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS (`cuFerestre`, în
-  `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate apăsa.** Documentul
-  rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
+  `wip/15.C-proiecte-d`), unită în `main` pe 30.11 (`3e05d33c`). În Chrome și Edge, „Salvează ca fișier…” și „Deschide
+  un fișier…” trec prin ferestrele de fișiere ale browserului (File System Access), iar proiectul rămâne **legat** de
+  fișierul `.cvs2` ales: **Ctrl+S** (acțiunea `vedere.salveaza-fisier`, „Salvează în fișier”, din orice fereastră și din
+  paletă) îl scrie din nou acolo, fără nicio fereastră, iar bara de jos spune „Salvat în „…”” până la schimbarea
+  următoare. Proiectul stă tot în browser (răspunsul 2a): fișierul e copia lui la zi. Nelegat, Ctrl+S deschide
+  „Proiectele” cu panoul „Salvează ca fișier…”. Regulile pure sunt în `src/app/legaturaFisier.ts`, baza legăturilor
+  (`cncvs2-proiecte-fisiere`, făcută abia la prima legătură) în `src/app/legaturiBaza.ts`, ferestrele browserului și
+  scrierea în `src/app/proiectLegat.ts` (la cerere). **Un fișier schimbat pe disc de la ultima noastră scriere sau
+  citire (clipa modificării, mărimea) nu se acoperă pe tăcute: fereastra întreabă („Scrie peste” / „Renunță”).** Voia de
+  scriere a browserului se cere la Ctrl+S, înaintea oricărei alte așteptări (are nevoie de gestul omului). Copia unui
+  proiect, o versiune veche deschisă alături și un document simplu (`.json`) nu se leagă; un proiect șters de tot își ia
+  legătura (`stergeDeTot`). În Firefox și Safari, fără ferestrele browserului, totul rămâne ca în 15.C↑b (descărcare,
+  câmpul paginii). **O probă e2e care apasă „Salvează” din panoul fișierului sau „Deschide un fișier…” își spune drumul:
+  fără ferestrele browserului (le șterge din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS
+  (`cuFerestre`, în `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate
+  apăsa.** Documentul rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -929,6 +932,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `src/app/randListaExport.ts`, cu numerele din `numarDescriere`). Titlul fișei și rândurile reliefului, neschimbate.
   **O probă de mărime care compară un element cu el însuși de dinainte cere ce spune titlul ei** (banda telefonului
   culcat: capul foii nu o înalță). Programul, octet cu octet. Felia: pornirea +0, totalul +0,4 kB.
+  **Probele ferestrei exportului după atribute (felia 28.8↑t), „Tipărește fișa de lucru” (ADR 0293, felia 28.8↑u) și
+  două butoane, „Importă” și „Exportă” (ADR 0294, felia 28.8↑v)** gata pe 29.11, unite în `main` pe 30.11 (`1ed6d8e4`).
+  **t:** o probă a ferestrei caută o fișă după cheia operației (`[data-fisa="op"][data-operatie="e1/e1"]`), nu după loc,
+  iar părțile ei după atribute, nu după clasele de stil: `data-card`, `data-carduri`, `data-poza`, `data-parte`,
+  `data-campuri`, `data-locul`, `data-subtitlu`, `data-locuri-urechi`; clasele `.dx-*` rămân ale stilului. **O probă
+  care numără sau parcurge elemente cere întâi că a găsit cel puțin unul** (altfel trece goală). **u:** după un export
+  cu timpul socotit, în Rezultat › Fișierele, „Tipărește fișa de lucru”: o pagină de lipit lângă mașină (foaia și
+  desenul ei, XY0, Z0, Z-ul sigur, postul, fișierul cu primele 12 caractere ale amprentei SHA-256, frezele în ordinea
+  montării, operațiile în ordinea tăierii, cu timpul fiecăreia); tipărirea e a browserului; calculul pur e `fisaLucru`
+  (`src/ui/fisaLucru.ts`), scrisul `src/ui/FisaLucruTipar.tsx`. **v** (la „vreau sa unim exporturile astea cu g-code.
+  adica, vreau defpat 2 butoate Import/Export. atat!” al owner-ului): în grupul fișierelor al barei de sus, doar
+  **Importă** și **Exportă**; „Exportă” deschide fereastra exportului, cu cartonașele formatului pe rândul titlului
+  (G-code, DXF, SVG, PDF, EPS; `[data-formate] [data-format]`); cu un format de vectori, fereastra arată doar opțiunile
+  lor (`src/app/FisaVectori.tsx`), cu aceiași octeți ca panoul de până acum; formatul ales rămâne pentru deschiderea
+  următoare, în filă. Butonul „Exportă vectori” și controlul `vectori` al aranjamentului au plecat. **„Exportă”
+  (`export.gcode`) nu mai e „Exportă G-code”:** deschide fereastra și e activ și fără operații (cere doar forme pe foaie
+  și dreptul `export-vectori`); programul îl scrie `export.program`, cu regulile de până acum, iar fără el (nicio
+  operație, plan expirat), cu G-code ales, fereastra spune motivul (`export-gcode-oprit`). **O probă care cere un export
+  G-code oprit îl cere în fereastră, iar una care a trecut pe vectori alege întâi `[data-format="gcode"]`; clicul pe un
+  cartonaș se dă pe cartonaș (`[data-card]`), nu pe textul lui.** Programul, octet cu octet; documentul rămâne v36;
+  nimic pe server. Feliile: pornirea +0,2 kB, totalul +2,8 kB.
   **Aldinul și cursivul sintetic (ADR 0123, felia 7.5↑, adusă din etapa 7)** gata pe 02.11, în worktree-ul `wip/7.5-text`:
   bifele **Aldin** și **Cursiv** din panoul textului, pentru orice font. Cursivul înclină fiecare literă față de linia ei de
   bază, exact; aldinul așază literele la înălțimea miezului (h − 2d), le îngroașă cu d prin fațada offsetului
@@ -2437,6 +2461,58 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, noaptea (a o sută treia, a o sută patra și a o sută cincea unire din cloud): **rândul teșirii în fereastra
+  exportului (16.B↑d-4), exportul: probele după atribute, fișa de lucru tipărită și două butoane, „Importă” și „Exportă”
+  (28.8↑t, u, v), și Proiectele: proiectul legat de un fișier (15.C↑d), unite în `main`**, într-o stivă (sesiunea
+  principală, ramurile `unire-3011a` ⊂ `unire-3011b` ⊂ `unire-3011c`, din `382d1e2c`). **16.B↑d-4** (linia frezelor,
+  `99aad221`, PR-ul `AndreiBesliu/cvs2#87`; ADR 0306 §3), unită în `6b92f3de`: teșirea are rând în fereastra exportului:
+  cartonașul „teșire” în „Tăietura”, grupurile „Peretele” (felul, unghiul sau raza, pasul lateral) și „Fundul plat”, cu
+  secțiunea desenată; Exportă scrie peretele, pasul lateral și fundul plat (fără nicio schimbare, aceeași operație,
+  octet cu octet), iar un perete greșit îl oprește, cu motivul în grupul lui; otrăvurile 34 / 34; lucrarea, documentul
+  (v36) și serverul, neschimbate. **28.8↑t, u, v** (linia exportului, `900cee46`, PR-ul `AndreiBesliu/cvs2#93`; ADR 0293
+  și ADR 0294, cu recomandările aplicate, la „ok, porneste 1 si 2” și la „vreau sa unim exporturile astea cu g-code.
+  adica, vreau defpat 2 butoate Import/Export. atat!” ale owner-ului, spuse în sesiunea liniei și raportate de ea),
+  unite în `1ed6d8e4`: **t**, probele ferestrei caută o fișă după cheia operației și părțile ei după atribute, nu după
+  loc și clase (otrăvurile 11 / 11); **u**, „Tipărește fișa de lucru”, în Rezultat › Fișierele: o pagină de lipit lângă
+  mașină, cu foaia și desenul ei, originea, fișierul cu începutul amprentei, frezele în ordinea montării și operațiile
+  în ordinea tăierii, cu timpul fiecăreia (otrăvurile 14 / 14); **v**, în bara de sus rămân două butoane, „Importă” și
+  „Exportă”; „Exportă” deschide fereastra exportului, cu formatul pe rândul titlului (G-code, DXF, SVG, PDF, EPS), iar
+  vectorii se exportă de acolo, cu aceiași octeți ca panoul de până acum; butonul „Exportă vectori” a plecat (otrăvurile
+  15 / 15). Programul, octet cu octet. **15.C↑d** (linia Proiectelor, a sesiunii principale, ramura
+  `wip/15.C-proiecte-d`, PR-ul `AndreiBesliu/cvs2#104`; ADR 0370 §4, răspunsul 2a al owner-ului), unită în `3e05d33c`:
+  în Chrome și Edge, „Salvează ca fișier…” și „Deschide un fișier…” trec prin ferestrele de fișiere ale browserului, iar
+  proiectul rămâne legat de fișierul `.cvs2` ales; **Ctrl+S** („Salvează în fișier”, din orice fereastră, dintr-un câmp
+  și din paletă) îl scrie din nou acolo, iar bara de jos spune „Salvat în „…””; pe un proiect nelegat, Ctrl+S deschide
+  „Proiectele” cu panoul salvării; un fișier schimbat pe disc de la ultima noastră scriere nu se acoperă pe tăcute
+  (fereastra întreabă), iar unul șters se scrie din nou; cartonașul spune fișierul și dacă e la zi, cu „Dezleagă”; în
+  Firefox și Safari, totul rămâne ca în 15.C↑b. Probele: unitare 5, în browser 23, cu fișiere adevărate (OPFS) în locul
+  ferestrelor native; otrăvurile 15 / 15 și 53 / 53. Toate, din prima; controlul pe codul curat, 23 / 23. Documentul
+  rămâne v36; nimic pe server. **Ciocnirile dintre linii, rezolvate mecanic de sesiunea principală și spuse liniilor:**
+  `export.cartonase.spec.ts` (selectorii după atribute ai exportului, cu numărul frezelor: 9 cartonașe, cu teșirea) și
+  `manual.test.ts` (122 de uși: `export.program` în locul butonului vectorilor, plus `vedere.salveaza-fisier`);
+  catalogul controalelor, scris din nou. Porțile, în CI: completul vârfului stivei, pe `3e05d33c` (46317534688, verde):
+  unit 11 583 / 0 (12 sărite, pe Linux), e2e 1 183 / 1 183, funcțiile pe emulatoare 146 / 146, paginile 64 / 64.
+  Completele liniilor, verzi: al frezelor pe `99aad221` (46315901513: unit 11 584 / 0, e2e 1 154 / 1 154), al exportului
+  pe `900cee46` (46315865683: unit 11 570 / 0, e2e 1 159 / 1 159), al lui 15.C↑d pe `46ea76c2` (46316025812: unit 11 569
+  / 0, e2e 1 176 / 1 176); completul treptei b (46317532336) încă rula la unire, iar treapta c o cuprinde. Peste treapta
+  probată au intrat doar documente și traducerile roadmap-ului (`git diff` arată, în afara fișierelor `.md`, doar
+  `docs/traduceri/roadmap.en.json`, verificat local). Completul de confirmare al arborelui frezelor intrat la unirile
+  101–102 (46312184149) a ieșit și el verde (unit 11 564 / 0, e2e 1 153 / 1 153), iar `bad9e41e` și `382d1e2c` sunt pe
+  test din 30.11, 01:05 și 01:12, cu probele de fum bune. Pornirea 113,8 kB (cu ușa și cu Atelierul 119,9 / 125),
+  **totalul 1 021,3 / 1 200 kB**, `/admin` 139,6 / 200. **Alegerile făcute de sesiunea principală la 15.C↑d, la owner:**
+  legătura se face singură la „Salvează ca fișier…” și la „Deschide un fișier…” (nu printr-un buton separat); Ctrl+S
+  scrie cu bifa „Fără imagini și reliefuri” de la ultima salvare; fișierul schimbat pe disc se judecă după clipa
+  modificării și mărime; copia unui proiect și o versiune veche deschisă alături nu sunt legate. **Ce n-a intrat**, la
+  cuvântul lui: același fișier deschis a doua oară (azi vine ca proiect nou), un `.cvs2` lăsat pe planșă legat și el,
+  semnul „nesalvat în fișier” în titlul filei, salvarea singură în fișier. **Tot atunci, ADR 0371 propus** (proiectele
+  în cont și fluxul telefonului, felia 15.C↑e), în `main` ca document: copia în cont la cerere, cu versiuni, fără
+  sincronizare; pe telefon, „Proiectele mele” și „Trimite la mașină”; **șapte întrebări la owner** (fișa etapei 3, „Ce
+  îi trebuie owner-ului”); nicio felie nu pornește fără răspunsuri. **La owner:** de încercat, în Chrome sau Edge,
+  „Salvează ca fișier…”, apoi Ctrl+S după o schimbare; de încercat „Exportă” cu un format de vectori și „Tipărește fișa
+  de lucru”; răspunsurile la ADR 0371; propunerea completului în joburi paralele (3.Bc, ramura
+  `wip/3.Bc-complet-paralel`): rularea de probă 46316740898, verde, a ținut 33 de minute de la pornire la capăt, față de
+  65–80 într-un singur job, cu aceleași probe (unit 11 564, e2e 1 153, emulatoarele 146 și 64); intră în `main` doar la
+  cuvântul lui; proba pe mașină a canelurii, a încrucișărilor și a teșirii, întâi în aer.
 - 30.11.2026, noaptea (a o sută una și a o sută doua unire din cloud): **frezele: canelura cu capetele în rampă (16.B↑b,
   documentul v34), încrucișările împletite (16.B↑c și c-2, v35) și teșirea cu profil (16.B↑d-1…d-3, v36), unite în
   `main`** (sesiunea principală, ramura `unire-2911s3`, peste registrul unirilor 98–100). Linia frezelor, ramura

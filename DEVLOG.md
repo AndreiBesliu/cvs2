@@ -18417,3 +18417,22 @@ rulau completele unirilor. **Completed:** 30.11, 01:10.
 - **Mărimea, cu `main` adus (frezele):** pornirea 113,6 kB (cu ușa și cu Atelierul 119,7 / 125), totalul 1 016,6 /
   1 200. Documentul rămâne v36; nimic pe server.
 
+## 2026-11-30 — Sesiunea principală: unirile 103–105 (16.B↑d-4, exportul 28.8↑t–v, Proiectele 15.C↑d) și ADR 0371 propus (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; rapoartele liniilor frezelor (`99aad221`) și exportului
+(`900cee46`); felia Proiectelor, a sesiunii principale. **Started:** 30.11, 00:20 (stiva `unire-3011a…c`).
+**Completed:** 30.11, 01:45.
+
+- **Stiva:** `main` (`382d1e2c`) + `99aad221` (16.B↑d-4) + `900cee46` (28.8↑t–v) + `wip/15.C-proiecte-d` (15.C↑d), în
+  `6b92f3de`, `1ed6d8e4`, `3e05d33c`. Ciocnirile, două probe, rezolvate mecanic și spuse liniilor
+  (`export.cartonase.spec.ts`: 9 cartonașe, după atribute; `manual.test.ts`: 122 de uși); DEVLOG-ul, fișa etapei 3,
+  catalogul controalelor (scris din nou) și traducerile, ca de obicei.
+- **Porțile:** completul vârfului stivei, pe `3e05d33c` (46317534688), verde: unit 11 583 / 0, e2e 1 183 / 1 183, funcțiile
+  pe emulatoare 146 / 146, paginile 64 / 64. Completele liniilor, verzi: al frezelor pe `99aad221` (46315901513: unit 11 584 / 0, e2e 1 154 / 1 154), al exportului pe `900cee46` (46315865683: unit 11 570 / 0, e2e 1 159 / 1 159), al lui 15.C↑d pe `46ea76c2` (46316025812: unit 11 569 / 0, e2e 1 176 / 1 176); completul treptei b (46317532336) încă rula la unire, iar treapta c o cuprinde.
+- **Registrul:** propoziția teșirii („n-are încă rândul”), înlocuită cu starea de după d-4; paragraful feliilor
+  28.8↑t–v (linia nu scrisese în `CLAUDE.md`); 15.C↑d, „unită în `main`”; decizia; indexul liniilor; două lecții.
+- **ADR 0371 propus** (proiectele în cont și fluxul telefonului), în `main` ca document, cu șapte întrebări în coada
+  owner-ului.
+- **Mărimea:** pornirea 113,8 kB (cu ușa și cu Atelierul 119,9 / 125), totalul 1 021,3 / 1 200, `/admin`
+  139,6 / 200.
+
