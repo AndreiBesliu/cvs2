@@ -842,8 +842,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       () => {
         setEroareSalvare(null);
-        // Lista proiectelor ține minte când a fost salvat fiecare (ADR 0370 §1): la cerere, în afara pornirii.
-        void import('./proiecteBaza.ts').then((m) => m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))).catch(() => undefined);
+        // Lista proiectelor ține minte când a fost salvat fiecare și, puțin după, desenul foii lui active (ADR 0370 §1): la
+        // cerere, în afara pornirii.
+        void import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)).catch(() => undefined);
       },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
@@ -869,9 +870,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
         else jurnal.adauga('salvare', e);
       };
-      import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
-      import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      // Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
+      // care nu le mai folosește nimeni pleacă apoi, la curățarea lor.
+      void import('./proiecteBaza.ts').then((m) => m.golesteCosul(Date.now(), t('proiecte.prefix'))).catch(cadere).then(() => {
+        import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+        // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
+        import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      });
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
@@ -1835,7 +1840,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
-          focusInapoi={focusProiecte.current} />
+          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (
         <DialogLucrare
