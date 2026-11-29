@@ -1088,6 +1088,14 @@ Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din form
 cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
 linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
 
+**Operațiile pe strat:** cu un singur relief ales, sub straturi, secțiunea **Operațiile pe strat** schimbă un strat ales (implicit
+cel de sus): **Scalează înălțimea** (de câte ori, față de planul zero), **Negativul** (înălțimile întoarse: forma „mamă” din cea
+„tată”), **Limita** (cel mult o înălțime, cel puțin alta, sau amândouă) și **Plan înclinat**, adunat la strat sau **În locul
+valorilor stratului**. Planul se dă prin **Unghi și direcție** (cât urcă, încotro, de la X spre Y, și înălțimea la centrul
+reliefului) sau prin **Trei puncte de pe foaie** (X, Y și înălțimea fiecăruia): planul trece exact prin ele, iar trei puncte pe o
+dreaptă nu fac un plan. Celulele goale ale stratului rămân goale. E un pas de anulare; un strat cu rețetă își pierde rețeta,
+spus înainte.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

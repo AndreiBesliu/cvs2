@@ -42,6 +42,7 @@ import { cheieDesen } from './reliefDesen.ts';
 import { tintaStratForma } from '../model/stratForma.ts';
 import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
+import { OperatiiRelief } from './OperatiiRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -797,6 +798,12 @@ export function PanouProprietati({
             <p className="prop-grup">{t('prop.relief.straturi')}</p>
             <StraturiRelief cheie={`${cheie}/${id}`} forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})}
               onSchimba={onStraturi ? (nou) => onStraturi(nou, id) : undefined} />
+            {/* Operațiile pe strat (ADR 0325 §4, felia 19.1↑f): scalarea, negativul, limita, planul înclinat; stratul copt. */}
+            {onStraturi && instanta && f.straturi.length > 0 && (
+              <OperatiiRelief key={`${cheie}/${id}/op`} cheie={`${cheie}/${id}`} doc={doc} idFoaie={foaie?.id} instanta={instanta.id} nod={id} forma={f}
+                dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formeRelief.current.get(`${cheie}/${id}`)}
+                onAplica={(nou) => onStraturi(nou, id)} />
+            )}
             {/* Relieful ca imagine pe 16 biți (ADR 0322): adus la primul clic; cu straturile lipsă din browser, oprit. */}
             <button type="button" data-buton="relief-png" disabled={!d || (png?.cheie === `${cheie}/${id}` && png.stare === 'lucru')}
               onClick={() => {

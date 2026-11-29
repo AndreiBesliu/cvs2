@@ -58,6 +58,25 @@ function sinCosMic(x: number): readonly [number, number] {
   return [x * s, c];
 }
 
+/**
+ * sin și cos ale unghiului t, în grade, oricare ar fi, doar cu + − × ÷ (determinist pe orice motor, ca harta unui strat să fie
+ * aceeași în browser și în Node): unghiul adus în [0°, 90°), apoi în [0°, 45°], cu seriile de mai sus. Multiplii de 90° dau
+ * exact 0 și ±1. Planul înclinat (ADR 0325 §4, felia 19.1↑f) îl folosește pentru direcție.
+ */
+export function sinCosGrade(t: number): readonly [number, number] {
+  const r = t - 360 * Math.floor(t / 360), k = Math.floor(r / 90), x = r - 90 * k;
+  let s: number, c: number;
+  if (x <= 45) [s, c] = sinCosMic((x * PI) / 180);
+  else { const [a, b] = sinCosMic(((90 - x) * PI) / 180); s = b; c = a; }
+  // 0 − x, nu −x: sin 180° e 0, nu −0.
+  switch (k) {
+    case 0: return [s, c];
+    case 1: return [c, 0 - s];
+    case 2: return [0 - s, 0 - c];
+    default: return [0 - c, s];
+  }
+}
+
 /** tan(α), α în grade, pentru 0 < α < 90, doar cu + − × ÷ (determinist pe orice motor; câteva ulp față de `Math.tan`). */
 export function tanGrade(alfa: number): number {
   if (alfa === 45) return 1;

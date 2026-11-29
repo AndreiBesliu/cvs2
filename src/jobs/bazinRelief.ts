@@ -27,7 +27,7 @@ function transferabile(c: CerereRelief): ArrayBuffer[] {
   const t = new Set<ArrayBuffer>();
   // Fereastra simulării (ADR 0322 §5.4): doar un tablou al ei (nu un `ArrayLike` oarecare) trece fără copie.
   if (c.tip === 'din-simulare' && ArrayBuffer.isView(c.simulare.z) && c.simulare.z.buffer instanceof ArrayBuffer) t.add(c.simulare.z.buffer);
-  for (const s of c.tip === 'zero' ? [c.strat] : c.straturi) for (const o of Object.values(s.octeti)) t.add(o.buffer);
+  for (const s of c.tip === 'zero' || c.tip === 'operatie' ? [c.strat] : c.straturi) for (const o of Object.values(s.octeti)) t.add(o.buffer);
   return [...t];
 }
 

@@ -1121,6 +1121,14 @@ thinner ones rise less. Unticked, you write the radius; the other profiles work 
 ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
 text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
 
+**Layer operations:** with a single relief selected, under the layers, the **Layer operations** section changes a chosen layer (the
+top one by default): **Scale the height** (by a factor, from the zero plane), **Negative** (the heights turned over: the “female”
+shape from the “male” one), **Limit** (at most one height, at least another, or both) and **Tilted plane**, added to the layer or
+**Instead of the layer’s values**. The plane is given by **Angle and direction** (how much it rises, which way, from X towards Y,
+and the height at the relief’s centre) or by **Three points on the sheet** (X, Y and the height of each): the plane passes
+exactly through them, and three points on a line do not make a plane. The layer’s empty cells stay empty. It is one undo step;
+a layer with a recipe loses it, said beforehand.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window

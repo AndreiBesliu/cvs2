@@ -375,3 +375,37 @@ Probele:
   - din unealta Text, „Relief din text” alege textul și relieful, iar secțiunea pornește pe Rotunjit cu raza din grosime;
   - stratul „IL” are harta pe care o dă Node din rețetă;
   - textul cu Relief SingleLine e refuzat din panoul textului și din Proprietăți.
+
+## Implementarea 19.1↑f (operațiile simple pe strat)
+
+La „pornește 19.1↑f” al owner-ului, cu răspunsul 2a (operațiile coc stratul).
+
+- **Nucleul** (`src/relief/operatii.ts`, pur) face patru operații: scalarea (z → k · z, cu k > 0), negativul (z → −z), limita
+  (z cel mult L, cel puțin L′; cel puțin o margine, iar L′ ≤ L) și planul (z = a·u + b·v + c în centrul celulei, adunat sau în
+  locul valorii). Golul stratului rămâne gol, la toate.
+- **Planul se dă pe foaie** și e dus în grila reliefului cu matricea lui (`planPeGrila`), în două feluri:
+  - prin unghi și direcție: urcă tan α pe mm în direcția θ (de la X spre Y), cu înălțimea z₀ la centrul reliefului de pe foaie;
+  - prin trei puncte (X, Y, Z): trece exact prin ele; trei puncte pe o dreaptă, văzute de sus, se refuză.
+- **Doar cu + − × ÷:** sin și cos ale direcției vin din seriile nucleului (`sinCosGrade`, nou în `forme.ts`, lângă `tanGrade`;
+  multiplii de 90° dau exact 0 și ±1). Harta e deci aceeași în browser și în Node.
+- **În worker:** cererea `operatie` primește stratul și operația, deja în grilă; o operație greșită dă refuzul nou `operatie`, cu
+  motivul.
+- **În aplicație:** `operatiePeRelief` citește stratul (sau îl reface din rețetă), cere operația și coace stratul
+  (`cuStratCopt`); aceeași hartă nu face niciun pas.
+- **În panou:** secțiunea **Operațiile pe strat** stă în secțiunea Relieful, sub straturi, cu un singur relief ales (nu cere
+  vectori). Are stratul (implicit cel de sus), operația și câmpurile ei, iar pierderea rețetei e spusă înainte.
+  - **Planul înlocuiește doar celulele cu valoare ale stratului:** un plan pe tot relieful se face pe un strat plin (de exemplu
+    unul din imagine).
+
+Probele:
+- `relief.operatii.test.ts`:
+  - pur: fiecare operație, valoare cu valoare, cu golul și refuzurile;
+  - planul prin trei puncte, față de planul oracolului (produsul vectorial al laturilor), plus punctele pe o dreaptă;
+  - planul prin unghi și direcție: z₀ la centru, tan α pe mm, nimic de-a curmezișul; sin și cos față de `Math` sub 1e-15;
+  - alegerea din panou dusă în grilă;
+  - în worker, pe relieful rotit cu 30°, oglindit și mărit de 1,5 ori, fiecare celulă după fiecare operație, pe hârtie;
+  - planul de 8° tăiat, judecat de oracolul 3D.
+- `relief.operatii.spec.ts` (e2e):
+  - negativul pe cupolă, cu compusul pe hârtie (jumătatea imaginii plus negativul cupolei), stratul copt și harta din Node;
+  - planul prin trei puncte, în locul valorilor, cu harta din Node (dus în grilă cu matricea din documentul salvat);
+  - refuzurile (factorul 0, trei puncte pe o dreaptă) și anularea.
