@@ -1044,6 +1044,26 @@ Images are kept in the browser, next to the project, not in the document: on ano
 sheet shows only their place, dashed, and the list says they are missing. An image that no kept version of the project uses
 any more is deleted at a start-up, after at least a day. On a phone, images show but are not placed or changed.
 
+## 3D model
+%% capitol: model3d
+
+A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. It
+reaches the sheet and the cutting in the next slices; for now it is read and shown in its window.
+
+**How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
+  The choice is kept until you reload the page;
+- **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
+  the vertical, and **Mirror in X** / **in Y**;
+- **Size (%)**: the model scaled the same on every axis;
+- **Precision (cell)**: the side of the squares the model is read on from above. Chosen from the size (long side / 4000,
+  at least 0.05 mm, rounded up to 0.05, 0.1, 0.2, 0.25, 0.5 …), it can be typed. Next to it, how much extra material it
+  leaves on a 30° slope (never less than the model).
+
+On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
+numbers), the placed size and the field (the cells). A file that is not an STL, one with no triangle with area, or one
+over 5,000,000 triangles (300 MB) is refused, with the reason.
+
 ## Relief from an image
 %% capitol: relief
 

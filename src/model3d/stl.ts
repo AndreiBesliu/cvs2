@@ -1,0 +1,92 @@
+/**
+ * Cititorul STL (ADR 0351 §1): binar dacă mărimea fișierului e exact 84 + 50 · n, cu n citit la octetul 80 (chiar dacă
+ * începe cu „solid”); altfel ASCII, dacă începe cu „solid” și rândurile `vertex x y z` sunt un multiplu de 3. Normalele și
+ * atributul nu se citesc. ASCII-ul se parcurge pe octeți, rând cu rând, fără un text cât fișierul.
+ */
+import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.ts';
+
+export type MotivStl = 'format' | 'prea-mare' | 'fara-triunghiuri';
+
+export type StlCitit =
+  | { readonly ok: true; readonly T: Retea; readonly scoase: number; readonly fel: 'binar' | 'ascii' }
+  | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };
+
+export type PlafoaneStl = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number };
+
+const SPATIU = (b: number): boolean => b === 0x20 || (b >= 0x09 && b <= 0x0d);
+const CUVANT = (b: number): boolean => (b >= 0x30 && b <= 0x39) || (b >= 0x41 && b <= 0x5a) || (b >= 0x61 && b <= 0x7a) || b === 0x5f;
+const VERTEX = [0x76, 0x65, 0x72, 0x74, 0x65, 0x78], SOLID = [0x73, 0x6f, 0x6c, 0x69, 0x64];
+
+function incepe(o: Uint8Array, i: number, cuvant: readonly number[]): boolean {
+  for (let k = 0; k < cuvant.length; k++) if (o[i + k] !== cuvant[k]) return false;
+  return true;
+}
+
+function gata(T: Float32Array, n: number, fel: 'binar' | 'ascii'): StlCitit {
+  const m = strange(T, n);
+  if (m === 0) return { ok: false, motiv: 'fara-triunghiuri' };
+  return { ok: true, T: (m === n && T.length === 9 * n ? T : T.slice(0, 9 * m)) as Retea, scoase: n - m, fel };
+}
+
+function ascii(o: Uint8Array, maxim: number): StlCitit {
+  let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
+  while (i < o.length && SPATIU(o[i]!)) i++;
+  if (!incepe(o, i, SOLID) || (i + 5 < o.length && CUVANT(o[i + 5]!))) return { ok: false, motiv: 'format' };
+  let T = new Float32Array(9 * 1024), numere = 0;
+  const cap: number[] = [0, 0, 0], coada: number[] = [0, 0, 0];
+  while (i < o.length) {
+    // Un rând: până la LF sau CR.
+    let sf = i;
+    while (sf < o.length && o[sf] !== 0x0a && o[sf] !== 0x0d) sf++;
+    let p = i;
+    while (p < sf && SPATIU(o[p]!)) p++;
+    if (incepe(o, p, VERTEX) && p + 6 < sf && SPATIU(o[p + 6]!)) {
+      p += 6;
+      let cate = 0;
+      for (;;) {
+        while (p < sf && SPATIU(o[p]!)) p++;
+        if (p >= sf) break;
+        const de = p;
+        while (p < sf && !SPATIU(o[p]!)) p++;
+        if (cate < 3) { cap[cate] = de; coada[cate] = p; }
+        cate++;
+      }
+      if (cate === 3) {
+        if (numere + 3 > T.length) {
+          if (numere / 9 >= maxim) return { ok: false, motiv: 'prea-mare' };
+          const mare = new Float32Array(Math.min(2 * T.length, 9 * (maxim + 1)));
+          mare.set(T);
+          T = mare;
+        }
+        for (let q = 0; q < 3; q++) {
+          let s = '';
+          for (let k = cap[q]!; k < coada[q]!; k++) s += String.fromCharCode(o[k]!);
+          T[numere++] = Number(s);
+        }
+      }
+    }
+    i = sf + 1;
+  }
+  if (numere === 0 || numere % 9 !== 0) return { ok: false, motiv: 'format' };
+  if (numere / 9 > maxim) return { ok: false, motiv: 'prea-mare' };
+  return gata(T, numere / 9, 'ascii');
+}
+
+/** Rețeaua canonică a unui fișier STL, sau motivul refuzului. */
+export function citesteStl(octeti: Uint8Array, plafoane: PlafoaneStl = {}): StlCitit {
+  const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
+  if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
+  if (octeti.length >= 84) {
+    const d = new DataView(octeti.buffer, octeti.byteOffset, octeti.byteLength), n = d.getUint32(80, true);
+    if (84 + 50 * n === octeti.length) {
+      if (n > maxim) return { ok: false, motiv: 'prea-mare', triunghiuri: n };
+      const T = new Float32Array(9 * n);
+      for (let k = 0; k < n; k++) {
+        const de = 84 + 50 * k + 12;
+        for (let q = 0; q < 9; q++) T[9 * k + q] = d.getFloat32(de + 4 * q, true);
+      }
+      return gata(T, n, 'binar');
+    }
+  }
+  return ascii(octeti, maxim);
+}

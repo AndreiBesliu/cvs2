@@ -1013,6 +1013,26 @@ Imaginile se țin în browser, lângă proiect, nu în document: pe alt calculat
 lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește nicio versiune păstrată a proiectului se
 șterge la o pornire, după cel puțin o zi. Pe telefon, imaginile se văd, dar nu se pun și nu se schimbă.
 
+## Modelul 3D
+%% capitol: model3d
+
+Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
+Pe planșă și la tăiere vine în feliile următoare; acum se citește și se vede în fereastra lui.
+
+**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`. Fereastra **Model 3D** are, în stânga:
+- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul nu își spune unitatea: alege-o după programul care l-a
+  scris. Alegerea se ține minte până reîncarci pagina;
+- **Fața de sus**: care parte a modelului ajunge sus (Sus, Jos, Față, Spate, Stânga, Dreapta), cu **Rotește 90°** în jurul
+  verticalei, și **Oglindește pe X** / **pe Y**;
+- **Mărimea (%)**: modelul mărit sau micșorat la fel pe toate axele;
+- **Precizia (celula)**: latura pătratelor pe care modelul se citește de sus. Aleasă singură din mărime (latura mare /
+  4000, cel puțin 0,05 mm, rotunjită la 0,05, 0,1, 0,2, 0,25, 0,5 …), se poate scrie de mână. Lângă ea, cât material lasă
+  în plus pe o pantă de 30° (niciodată mai puțin decât modelul).
+
+În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
+mărimea așezată și câmpul (celulele). Un fișier care nu e STL, unul fără niciun triunghi cu arie sau unul peste 5 000 000
+de triunghiuri (300 MB) e refuzat, cu motivul.
+
 ## Relieful din imagine
 %% capitol: relief
 

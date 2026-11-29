@@ -17628,6 +17628,39 @@ schița și întrebările. **Started:** 29.11, 12:00, pe `wip/16.B-etapa16`, din
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
 
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 propus, schița și întrebările (Model: Claude Fable 5.2)
+
+**Prompt:** brief-ul liniei, dat de sesiunea principală la pornirea sesiunii (owner-ul: „ok, ridica plafonul la 1200 kB
+si porneste cele patru si poti incepe 4.Proiectele”): „Începe acum: `git fetch`, `git status`, `git log -5`, citirile de
+mai sus, apoi ADR 0350 propus, schița și întrebările pentru owner.”
+
+**Started:** 14:03.
+**Completed:** 14:11.
+
+- **Citit:** nota liniei, `docs/lucru-in-cloud.md`, nota și ADR-urile reliefului (0310–0313), ADR 0010–0012 și 0015,
+  sonda s5 (§4.3, §4.4, §5).
+- **ADR 0350, propus:** forma `model` pe un element, rețeaua în browser după amprentă, așezarea, câmpul conservativ din
+  triunghiuri (derivat), formatele, zonele, decuparea 3D, oracolul, feliile 20.1↑a–j, mărimea; opt întrebări, cu
+  recomandarea în față.
+- **Schița:** <https://claude.ai/artifact/UH49rYcGS9ik1iZNuqCnbQ> (trei machete, desenul câmpului, feliile, formularul;
+  baza paginii, citită o dată: goală, cum trebuie).
+- **Documentele:** indexul ADR, fișa etapei 3 (jurnalul, coada owner-ului), nota liniei, traducerile roadmap-ului.
+- **Fără cod de produs.** Porțile: rapidul din CI pe commit-ul ramurii; local, traducerile și probele documentelor.
+
+## 2026-11-29 — Linia „3D din modele”: ADR 0350 acceptat; 20.1↑a, oracolul și contractul (Model: Claude Fable 5.2)
+
+**Prompt:** „Da, 1a–8a”
+
+**Started:** 14:12.
+**Completed:** 14:21.
+
+- **ADR 0350:** acceptat, cu toate recomandările; răspunsurile, în ADR și în nota liniei.
+- **ADR 0351:** contractul (rețeaua canonică, așezarea, grila, câmpul conservativ, marginile judecății).
+- **Oracolul:** `test/oracles/model3d.ts` (fără importuri din `src/`), cu drop-cutter-ul exact din oracolul reliefului;
+  proba `test/unit/model3d.oracol.test.ts`, 13 / 13, cu controalele negative căzând.
+- **Fără cod de produs:** mărimea aplicației, neschimbată. Tipurile trec.
+- **Porțile:** rapidul și completul din CI, pe commit-ul ramurii.
+
 ## 2026-11-29 — Sesiunea principală în cloud: Proiectele, ADR 0370 acceptat; 15.C↑a-1 pornită (Model: Claude Fable 5.2)
 
 **Prompt:** răspunsurile owner-ului la formularul celor patru întrebări din ADR 0370: „Tot, cu bifă”; „În browser, fișier
@@ -17733,6 +17766,25 @@ următoare din ADR 0370, acceptat).
 - **Unirea:** `980612cc`, fără ciocniri; arborele are codul lui `68826b0d`. Registrul: rândul de stare, decizia,
   indexul liniilor, nota sesiunii principale.
 - **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
+
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑b, nucleul modelelor (Model: Claude Fable 5.2)
+
+**Prompt:** „continua cu 20.1↑b”. **Started:** 29.11, 14:25, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:08 (ceasul containerului).
+
+- **Probele întâi** (`model3d.nucleu.test.ts`, `model3d.corpus.test.ts`), judecate de oracolul din 20.1↑a.
+- **Nucleul** `src/model3d/`: rețeaua canonică și amprenta, cititorul STL (binar, ASCII), așezarea, câmpul conservativ pe
+  benzi; workerul modelului (`citeste`, `camp`); regula `model3d-doar-model-geom`.
+- **Corpusul Python** cu `trimesh` 5.2.2 (descărcarea, aprobată prin 5a): 8 fișiere citite, 4 refuzate, 22 de așezări;
+  pas nou în CI.
+- **Otrăvurile** 54 / 54 (51 din 56 la prima rulare; trei probe noi, două echivalente scoase cu codul lor).
+- **Mărimea:** aplicația construită nu se schimbă (pornirea +0, totalul +0). Fără interfață: urmează 20.1↑c, cu numărul
+  schemei cerut sesiunii principale.
+
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-1…3, baza, previzualizarea, fereastra „Model 3D” (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑c”. **Started:** 29.11, 15:10, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:35 (părțile
+fără document; forma `model` și „Importă” iau v36, după v35 al frezelor în `main`).
 
 ## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-3 (Model: Claude Fable 5.2)
 
@@ -18025,3 +18077,12 @@ dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-rand
   următor; bara are toată lățimea ferestrei); alte două au arătat reguli de prisos (ruperea grupurilor, lățimea maximă),
   scoase din cod.
 
+## 2026-11-29 — Linia „3D din modele”: 20.1↑c-4, curățarea rețelelor la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu 20.1↑c”
+
+**Started:** 18:05.
+**Completed:** 18:25.
+
+- `main` (`93b54b2b`, v33) adus în ramură; notele liniei trec pe v36 pentru forma `model`.
+- `App.tsx` cheamă curățarea bazei `cncvs2-modele` la pornire; proba e2e și otrava F07.
