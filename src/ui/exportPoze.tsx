@@ -68,6 +68,14 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'relief-margine.trece': <><path className="l" d="M3 34H61V41H3Z" /><path className="l2" d="M12 41V30Q30 12 48 30V41Z" /><circle className="f" cx={53} cy={30} r={4} /></>,
   'relief-z.varf': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V28Q32 -4 50 28V41Z" /><path className="ua" d="M3 12H61" /></>,
   'relief-z.plan': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V32Q32 12 50 32V41Z" /><path className="ua" d="M3 12H61M8 12V20" /></>,
+  // Capetele canelurii (ADR 0306 §1, felia 16.B↑b), văzute din lateral, freza pornind din stânga; forma rampei.
+  'capete.drept': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12V28H56V12Z" /><path className="d" d="M8 6V28H56V6" /></>,
+  'capete.inceput': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L26 28H56V12Z" /><path className="d" d="M8 12L26 28H56V6" /></>,
+  'capete.sfarsit': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12V28H38L56 12Z" /><path className="d" d="M8 6V28H38L56 12" /></>,
+  'capete.amandoua': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L22 28H42L56 12Z" /><path className="d" d="M8 12L22 28H42L56 12" /></>,
+  'capete.fus': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L32 30L56 12Z" /><path className="d" d="M8 12L32 30L56 12" /></>,
+  'rampa-forma.liniar': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M6 12L40 30H61V12Z" /><path className="d" d="M6 12L40 30H58" /></>,
+  'rampa-forma.lin': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M6 12Q22 30 40 30H61V12Z" /><path className="d" d="M6 12Q22 30 40 30H58" /></>,
   // Parcarea de la final (ADR 0291 §3, felia 28.8↑p): freza rămâne deasupra ultimei tăieturi, merge la XY0 sau într-un punct ales.
   'parcare.nu': <>{LEMN}<rect className="d" x={14} y={11} width={26} height={22} rx={3} /><circle className="f" cx={40} cy={22} r={4} /></>,
   'parcare.origine': <>{LEMN}<rect className="d" x={22} y={9} width={30} height={20} rx={3} /><path className="cs" d="M52 19L10 35" /><path className="ua" d="M4 40H14M4 40V30" /><circle className="f" cx={8} cy={36} r={4} /></>,

@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v39: v34–v38 sunt date liniilor, vezi deciziile din 29.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v39: v37 și v38 sunt date liniilor reliefului și „3D din modele”, vezi deciziile din 29.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v34–v38 sunt date liniilor: frezele, relieful, „3D din modele”; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v37 și v38 sunt date liniilor: relieful, „3D din modele”; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -507,6 +507,32 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (proba secțiunii pe hârtie, întâi); fără decalare, programul octet cu octet. **O probă care ține plaja versiunilor
   urcă odată cu schema: după o schemă nouă se rulează toată suita unitară, nu țintit** (linia a pățit-o de două ori).
   Felia: pornirea +0, totalul +0,8 kB (973,4 / 1 200).
+  **Canelura cu capetele în rampă (ADR 0306 §1, felia 16.B↑b; documentul v34)** gata pe 29.11, unită în `main` pe 30.11
+  (`a00845c8`): pe un profil pe linie, pe o cale deschisă, câmpul `canelura` (`capete`: `drept`, `inceput`, `sfarsit`,
+  `amandoua` sau `fus`; `lungimeRampa`; `forma`: `liniar` sau `lin`) face adâncimea să crească în lungul căii, d(s);
+  trecerea k merge la max(−d(s), −a_k), doar unde d(s) trece de trecerea dinainte, deci pornește în aer și nu taie mai
+  mult decât pasul. Adâncimea pe hârtie e pură (`src/cam/caneluraAdancime.ts`, citită și de fereastră), drumul e în
+  `src/cam/canelura.ts`. Începutul e capătul de unde pornește freza (după Direcție). Lucrarea refuză, cu motiv, o buclă
+  închisă, rampele care nu încap, rampa intrării și despărțirea foii; ușa judecă doar forma câmpului. În fereastra
+  exportului, grupul „Capetele canelurii”. **Mișcă mașina**; capetele drepte sau lipsa câmpului dau programul de azi,
+  octet cu octet. Felia: pornirea +0, totalul +3,8 kB.
+  **Încrucișările împletite (ADR 0306 §2, feliile 16.B↑c și 16.B↑c-2; documentul v35)** gata pe 29.11, unite în `main`
+  pe 30.11 (`30775b9a`): câmpul `incrucisari` pe un profil pe linie; unde două căi ale operației se taie, calea de
+  dedesubt se oprește înaintea celei de deasupra (jocul) și iese în rampă, alternând de-a lungul fiecărei căi, cu
+  inversările puse de om în punctele piesei. Lucrarea e `src/cam/incrucisari.ts` (pură), cu refuzurile ei, cu locul: o
+  atingere fără tăiere, un unghi sub 10°, un punct cu mai mult de două treceri, o trecere lângă capătul căii. În
+  fereastra exportului, grupul „Încrucișările” și „Inversează pe desen…” (`src/app/ModIncrucisari.tsx`, un mod al
+  pânzei, la cerere; regula întoarcerii, pură, în `src/app/incrucisariAleseCalcul.ts`). **Oracolul independent e
+  `test/oracles/incrucisari.ts`** (scris doar din ADR, cazurile K1–K13): o regulă nouă a încrucișărilor se judecă acolo,
+  pe programul exportat. **Mișcă mașina.** Feliile: pornirea +0,3 kB, totalul +8,7 kB.
+  **Teșirea cu profil (ADR 0306 §3, feliile 16.B↑d-1…d-3; documentul v36)** gata pe 29.11, unite în `main` pe 30.11
+  (`30775b9a`): operația nouă `tip: 'tesire'`, doar pe contururi închise (regiunea par-impar, ca V-carve-ul), cu
+  secțiunea peretelui în V, sfert de cerc convex sau concav, ori linie frântă; ținta e −min(D, S(d)), tăiată în inele
+  până la lățimea peretelui, dinăuntru în afară, în treceri cel mult cât pasul, cu cota pe inel niciodată sub cea
+  adevărată (`src/cam/tesire.ts`, pură); fundul plat, cu freza dreaptă, la alegere. În Tăierea, rolul „teșire” (după
+  V-carve), cu peretele în panou (`src/app/CampuriTesire.tsx`; regulile pure în `src/model/tesireDoc.ts`). **Fereastra
+  exportului n-are încă rândul teșirii** (`operatieCuRand`): vine în 16.B↑d-4. **Mișcă mașina.** Feliile: pornirea +0
+  (cu ușa +0,2 kB), totalul +3,1 kB.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -575,7 +601,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
   `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
   **Fișierul `.cvs2` (ADR 0370 §3, §4, feliile 15.C↑b-1…b-3)** gata pe 29.11, pe aceeași linie (ramura
-  `wip/15.C-proiecte-b`). În fereastra „Proiectele”: **Salvează ca fișier…** (panoul cu mărimea în ambele feluri și bifa
+  `wip/15.C-proiecte-b`), unite în `main` pe 29.11 (`4ac1eca5`). În fereastra „Proiectele”: **Salvează ca fișier…** (panoul cu mărimea în ambele feluri și bifa
   „Fără imagini și reliefuri”) și **Deschide un fișier…** (fișierul intră în listă ca proiect nou, cu imaginile și
   reliefurile puse în bazele lor; nu acoperă nimic); un `.cvs2` lăsat pe planșă deschide fereastra cu o întrebare; se
   deschid și documentul simplu (`.json`) și cel atașat unei raportări (`.json.gz`). Formatul e pur, în
@@ -588,7 +614,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.** Documentul rămâne v33; nimic pe server.
   Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
   **Versiunile proiectului deschis (ADR 0370 §5, felia 15.C↑c)** gata pe 29.11, pe aceeași linie (ramura
-  `wip/15.C-proiecte-c`, peste 15.C↑b). Pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate
+  `wip/15.C-proiecte-c`, peste 15.C↑b), unită în `main` pe 29.11 (`aec64ab5`). Pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate
   (ultimele 20), cea mai nouă sus, cu „cea de acum”: numărul, clipa scrierii și acțiunea care a scris-o, în limba de
   acum; **Deschide ca proiect nou** aduce o versiune veche alături, ca „<nume> (versiunea N)”, prin ușa proiectului
   salvat, fără să atingă proiectul. Nota fiecărei versiuni (`{ la, actiune }`) stă în lista proiectelor (magazinul
@@ -1611,7 +1637,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Zala separată, la octet. Easy 3Draw 18.52.0 (următoarea, 18.53.0). **O piesă din corpuri repetate se probează pe fiecare
   corp scos din plasă (după numărul de triunghiuri), cu proba că niciunul nu e gol.**
   **3.Cp (întinzătorul șenilei, placa de întindere; ADR 0287, din intervalul pluginului, cu recomandările aplicate)** gata pe
-  29.11, pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Co: în editorul șenilei, „Piesa: Placa
+  29.11, pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Co, unită în `main` pe 29.11
+  (`bf9cc268`): în editorul șenilei, „Piesa: Placa
   de întindere”, o grindă groasă scurtă cu două găuri de știft pe grilă și gaura axului mutată cât lipsește grilei ca șenila
   să stea întinsă (0–7,05 mm pe toată plaja editorului), cu „Strângerea (mm)” (−1 … +1); se face din montajul editorului
   (`senilaIntindere`), iar textul montajului spune unde se prinde și unde ține axul; „Întinderea: Cu plăcile” la „Fă
@@ -2393,6 +2420,103 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, noaptea (a o sută una și a o sută doua unire din cloud): **frezele: canelura cu capetele în rampă (16.B↑b,
+  documentul v34), încrucișările împletite (16.B↑c și c-2, v35) și teșirea cu profil (16.B↑d-1…d-3, v36), unite în
+  `main`** (sesiunea principală, ramura `unire-2911s3`, peste registrul unirilor 98–100). Linia frezelor, ramura
+  `wip/16.B-etapa16`, PR-ul `AndreiBesliu/cvs2#87` (ADR 0306, acceptat de owner pe 29.11 cu 1a–6a; feliile, pornite de
+  el în sesiunea liniei: „continua cu 16.B↑b”, „continua cu 16.B↑c”, „continua cu 16.B↑c-2”, „continua cu 16.B↑d”,
+  raportate de linie). **16.B↑b** (`9dd9abe0`), unită în `a00845c8`: pe un profil pe linie, pe o cale deschisă, câmpul
+  `canelura` (capetele: drepte, la început, la sfârșit, amândouă sau „fus”; lungimea rampei; forma liniară sau lină)
+  face adâncimea să crească în lungul căii; fiecare trecere pornește în aer, pe fundul celei dinainte, și nu taie mai
+  mult decât pasul; în fereastra exportului, grupul „Capetele canelurii”; otrăvurile 35 / 35. **16.B↑c, c-2 și
+  16.B↑d-1…d-3** (`392d4455`), unite în `30775b9a`: **încrucișările împletite**: unde două căi ale aceluiași profil pe
+  linie se taie, calea de dedesubt se oprește înaintea celei de deasupra și iese în rampă, alternând singură de-a lungul
+  fiecărei căi; în fereastra exportului, grupul „Încrucișările” (jocul, rampa, forma) și „Inversează pe desen…”, un mod
+  al pânzei în care un clic întoarce o încrucișare; oracolul independent al încrucișărilor
+  (`test/oracles/incrucisari.ts`, scris de o sesiune nouă doar din ADR, cu acordul owner-ului dat în sesiunea liniei:
+  „Da, pornește agentul (Recommended)”; ~35 de minute, ~645 de mii de tokeni; 31 / 31 cazuri pe hârtie, după două
+  reparații găsite de el); otrăvurile 47 / 47 și 18 / 18. **Teșirea cu profil**: operația nouă `tip: 'tesire'`, doar pe
+  contururi închise, cu peretele în V, rotunjit, scobit sau din linii, tăiat în inele dinăuntru în afară, în treceri cel
+  mult cât pasul, cu fundul plat la alegere; rolul „teșire” în Tăierea, cu peretele în panou; rândul ei din fereastra
+  exportului vine în 16.B↑d-4; otrăvurile 52 / 52 și 26 / 26. **Documentul trece pe v36** (v33 → v34 → v35 → v36,
+  fiecare migrare doar pe număr; un document care are deja câmpul versiunii următoare e o ciocnire), cu oracolul
+  documentului și corpusul de aur la zi. **Toate trei mișcă mașina**: probele pe hârtie și pe oracolul simulării, întâi;
+  fără câmpurile noi, programul de azi, octet cu octet. Nimic pe server. Porțile: completele liniei, verzi pe `9dd9abe0`
+  (46285775292) și pe `392d4455` (46302131869); completul unirii, pe `57c8cc79` (46309022772, verde): unit 11 564 / 0
+  (12 sărite, pe Linux), e2e 1 153 / 1 153, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Refăcute peste
+  `main`-ul de acum, au codul lui `57c8cc79` plus 3.Bb, deja în `main` (doar configurarea probelor:
+  `playwright.config.ts`, scriptul `e2e` din `package.json`); rapidul arborelui care a intrat (`unire-2911s3`), verde;
+  completul aceluiași cod (`unire-2911s2`, 46312184149) încă rula la unire. Pornirea 113,4 kB (cu ușa și cu Atelierul
+  119,5 / 125), **totalul 1 013,7 / 1 200 kB**, `/admin` 139,6 / 200. **Numerele schemei, de acum:** v37 e al reliefului
+  (19.1↑c, `reteta`), v38 al liniei „3D din modele” (forma `model`); **un câmp nou pe altă linie ia v39**, cerut
+  sesiunii principale. **Nedovedit fără mașină:** cele trei, pe lemn (rampele canelurii, golul lăsat la o încrucișare,
+  peretele teșirii față de secțiunea cerută); fișa plăcii etapei 16 e felia 16.B↑f. **La owner:** proba pe mașină a
+  celor trei, întâi în aer; restul listei, neschimbat.
+- 29.11.2026, noaptea (a suta unire din cloud): **Proiectele: versiunile proiectului deschis (15.C↑c), unite în `main`**
+  (sesiunea principală, ramura `unire-2911y`, refăcută pe `unire-2911s2`, peste 3.Cp). Linia Proiectelor, lucrată de
+  sesiunea principală, ramura `wip/15.C-proiecte-c`, `25e2b691`, PR-ul `AndreiBesliu/cvs2#102` (ADR 0370 §5), unită în
+  `aec64ab5`: pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate (ultimele 20), cea mai nouă
+  sus, cu „cea de acum”: numărul, clipa scrierii și acțiunea care a scris-o, în limba de acum; **Deschide ca proiect
+  nou** aduce o versiune veche alături, ca „<nume> (versiunea N)”, prin ușa proiectului salvat, fără să atingă
+  proiectul. Nota fiecărei versiuni stă în lista proiectelor și se ține cât versiunile; acțiunea e cea în timpul căreia
+  s-a scris documentul (`actiuneInCurs`, din registru), nu ultima rulată. O versiune scrisă înaintea feliei se vede doar
+  cu numărul ei. Otrăvurile 41 / 41 (una, prinsă după proba întărită). Documentul rămâne v33; nimic pe server. Porțile,
+  în CI, pe `1053490e` (completul 46303541899, verde, cu 15.C↑b și 3.Cp în el): unit 11 378 / 0 (12 sărite, pe Linux),
+  e2e 1 147 / 1 147, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; rapidul, verde. Refăcută peste `main`-ul
+  reparat (`e14517a0`), are exact codul lui `1053490e` plus reparațiile incidentului, deja în `main` (3.Ba, 3.Bb, limita
+  completului: doar probe și CI). Pornirea 113,1 kB (cu ușa și cu Atelierul 119,0 / 125: mai sunt 6,0 kB), totalul 997,7
+  / 1 200 kB, `/admin` 139,6 / 200. **Publicarea:** pe test e tot `fce097da`; rapidul lui `e14517a0` a fost oprit de
+  împingerea aceasta (rapidul ține o singură rulare pe ramură), deci tot ce e în `main` de la cotele 10.4↑j încoace
+  pleacă într-o singură publicare, cu serverul întâi, după completul de pe `main`. **Alegerile făcute de sesiunea
+  principală, la owner:** versiunile sunt ale proiectului deschis în filă (pentru altul, îl deschizi întâi); se arată ca
+  un panou sub listă, nu ca o filă a ferestrei; proiectul făcut dintr-o versiune se numește „<nume> (versiunea N)”;
+  copia unui proiect și proiectul adus dintr-un fișier pornesc fără note. **Urmează pe linie:** 15.C↑d (proiectul legat
+  de un fișier: Ctrl+S scrie înapoi, în Chrome și Edge) și 15.C↑e (proiectele în cont: întâi ADR 0371, cu întrebările
+  lui). **La owner:** de încercat „Versiunile” pe un proiect în care a lucrat după publicare (versiunile de dinainte
+  n-au dată și acțiune).
+- 29.11.2026, noaptea (a nouăzeci și noua unire din cloud): **placa de întindere a șenilei (3.Cp), unită în `main`**
+  (sesiunea principală, ramura `unire-2911x`, refăcută pe `unire-2911s2`, peste fișierul `.cvs2`). Linia atelierului,
+  ramura `wip/3.Xh-biblioteca-ui`, `3fbb0552`, PR-ul `AndreiBesliu/cvs2#88` (ADR 0287, propus de linie, mers cu
+  recomandările; la același „ok, continua cu felia urmatoare din nota liniei” al owner-ului, repetat după 3.Co, raportat
+  de linie), unită în `bf9cc268`: în editorul șenilei, „Piesa: Placa de întindere”, o grindă groasă scurtă cu două găuri
+  de știft pe grilă și gaura axului mutată exact cât lipsește grilei ca șenila să stea întinsă (0–7,05 mm), cu
+  „Strângerea (mm)” (−1 … +1); lângă „Fă șenila”, „Întinderea: Cu plăcile” pune încă două plăci (implicit, Fără). Zala,
+  lanțul și pinionul ies neschimbate. **Easy 3Draw 18.53.0** (următoarea, 18.54.0); otrăvurile 30 / 30. Doar pachetul
+  extensiei, probele și documentele; aplicația, documentul și serverul, neatinse. Porțile liniei, verzi pe `3fbb0552`
+  (completul 46293617403: unit 11 285 / 0, e2e 1 098 / 1 098, funcțiile pe emulatoare 142 / 142, paginile 62 / 62);
+  unirea, fără nicio ciocnire. Completul ei propriu (46300584747, pe `fa9382be`) a căzut la o probă fără legătură cu
+  felia, `degrosare.spec.ts` (41,2 s la limita de 30 s a testului: incidentul probelor sensibile la timp, reparat în
+  3.Ba); a intrat pe completul stivei, care o cuprinde (46303541899, pe `1053490e`, verde): unit 11 378 / 0 (12 sărite,
+  pe Linux), e2e 1 147 / 1 147, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Refăcută peste `main`-ul reparat,
+  are codul stivei probate plus reparațiile incidentului. Mărimea aplicației, neschimbată de felie. **Alegerile din ADR
+  0287, cu recomandarea aplicată, la owner:** placa de întindere (nu placa excentrică sau rola); strângerea ca un câmp;
+  „Cu plăcile” la „Fă șenila”, implicit Fără. **Nedovedit fără tipărire:** dacă două plăci țin axul drept sub tragere și
+  dacă strângerea 0 e cea bună pentru zalele tipărite. **De urmărit:** `extensii.stari.spec.ts:349` a căzut o dată la
+  linie, local, sub încărcare (8 / 8 singură, 24 / 24 sub încărcare, în CI a trecut). Linia are 3.Cq gata local
+  (știfturile LEGO pe forma din cvs2, ADR 0288, Easy 3Draw 18.54.0): o împinge și o raportează după ce aduce `main`.
+- 29.11.2026, noaptea (a nouăzeci și opta unire din cloud): **Proiectele: fișierul `.cvs2` (15.C↑b-1…b-3), unit în
+  `main`** (sesiunea principală, ramura `unire-2911w`, refăcută pe `unire-2911s2`, din `e14517a0`). Linia Proiectelor,
+  lucrată de sesiunea principală, ramura `wip/15.C-proiecte-b`, `a22f583c`, PR-ul `AndreiBesliu/cvs2#101` (ADR 0370 §3,
+  §4: 1c, „Tot, cu bifă”), unite în `4ac1eca5`: în fereastra „Proiectele”, **Salvează ca fișier…** descarcă
+  `<nume>.cvs2` (documentul, chiar octeții ținuți de browser, desenul de pe cartonaș și, sub amprenta lor, imaginile de
+  pe foi și reliefurile), cu mărimea în ambele feluri și bifa „Fără imagini și reliefuri”; **Deschide un fișier…** îl
+  aduce ca proiect nou, prin ușa proiectului salvat, cu resursele puse în bazele lor, fără să acopere nimic; un `.cvs2`
+  lăsat pe planșă deschide fereastra cu o întrebare; se deschid și documentul simplu (`.json`) și cel atașat unei
+  raportări (`.json.gz`). Formatul are oracolul lui independent, în Python (`test/oracles-py/cvs2_fisier.py`, pas în
+  jobul `oracol-export2d`): recitește fișierele aplicației și scrie el trei, pe care le deschide cititorul aplicației.
+  Otrăvurile 30 / 30, 25 / 26 (una, practic echivalentă) și 11 / 11. Documentul rămâne v33; nimic pe server. Completul
+  ei propriu (46300210162, pe `e77491c5`) a fost oprit de limita de 90 de minute a job-ului, pe un runner lent, fără
+  nicio probă căzută (unit 11 365 / 0, e2e 1 135 / 1 135, funcțiile pe emulatoare 146 / 146; paginile, tăiate): limita e
+  acum 120. A intrat pe completul stivei, care o cuprinde (46303541899, pe `1053490e`, verde): unit 11 378 / 0 (12
+  sărite, pe Linux), e2e 1 147 / 1 147, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; rapidul, verde. Refăcută
+  peste `main`-ul reparat (`e14517a0`), are codul stivei probate plus reparațiile incidentului, deja în `main` (doar
+  probe și CI: `git diff 1053490e aec64ab5` arată, în afara fișierelor `.md`, doar ele). Pornirea 113,1 kB (cu ușa și cu
+  Atelierul 119,0 / 125), totalul 997,7 / 1 200 kB (cu 3.Cp și 15.C↑c). **De ținut minte, pentru linia „3D din
+  modele”:** când forma `model` intră în document (v38), rețeaua modelului își cere locul în fișier (`FelResursa`,
+  corpusul, oracolul Python), altfel fișierul unui proiect o pierde pe tăcute. **Alegerile făcute de sesiunea
+  principală, la owner:** fișierul poartă doar ultima versiune; fonturile și „Frezele mele” nu intră în el; un fișier
+  adus e mereu un proiect nou. **La owner:** de încercat salvarea și deschiderea unui `.cvs2` (și pe alt calculator, cu
+  un proiect cu imagine sau relief).
 - 29.11.2026, noaptea (incident pe `main`; a nouăzeci și șaptea unire din cloud): **completul de pe `main` a ieșit roșu
   la două probe sensibile la timp; reparațiile (3.Ba, 3.Bb, limita completului), unite în `main`** (sesiunea
   principală, ramura `wip/3.Ba-limita-probe`, `1ed52f23`, unită în `e2794530`; doar probe și CI). **Ce a căzut:**

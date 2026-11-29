@@ -287,6 +287,99 @@ export function DesenRampa({ c, rampa, lungime, trecere }: {
   );
 }
 
+/**
+ * Capetele canelurii văzute din lateral (ADR 0306 §1, felia 16.B↑b): calea desfășurată, de la capătul de unde pornește freza;
+ * fundul canelurii și fiecare trecere, din nodurile lucrării (`noduriTrecere`, rândul „pe hârtie”), cu lungimea rampei pe cotă.
+ */
+export function DesenCapete({ c, capete, canelura, adancime, lungime }: {
+  c: DesenComun; capete: 'drept' | 'inceput' | 'sfarsit' | 'amandoua' | 'fus'; canelura: HartieRand['canelura'] | null; adancime: number | null;
+  lungime: number | null;
+}): ReactNode {
+  const y0 = 46, x0 = 22, x1 = 238, D = adancime ?? 0, k = D > 0 ? Math.min(9, 56 / D) : 9;
+  const P = canelura?.lungime ?? 100, xs = (s: number): number => x0 + (s / P) * (x1 - x0), yz = (z: number): number => y0 - z * k;
+  const lemn = <><rect className="l" data-lemn x={6} y={y0} width={248} height={70} /><text x={8} y={y0 - 8}>{t('export.desen.capete.start')}</text></>;
+  if (capete === 'drept' || !canelura || D <= 0) {
+    const yd = y0 + Math.min(D || 3, 7) * k;
+    return (
+      <Desen eticheta={t('export.desen.capete')} data-capete={capete}>
+        {lemn}
+        <path className="g" d={`M${x0} ${y0}V${r(yd)}H${x1}V${y0}Z`} /><path className="d" d={`M${x0} ${y0 - 16}V${r(yd)}H${x1}V${y0 - 16}`} />
+        <Jos tare>{capete === 'drept' ? t('export.desen.capete.drept') : t('export.desen.adancime.lipsa')}</Jos>
+      </Desen>
+    );
+  }
+  // Fundul: pe fiecare s, cea mai adâncă trecere de acolo (fiecare trecere e liniară între nodurile ei).
+  const la = (n: readonly { readonly s: number; readonly z: number }[], s: number): number | null => {
+    const a = n[0], b = n[n.length - 1];
+    if (!a || !b || s < a.s || s > b.s) return null;
+    for (let i = 1; i < n.length; i++) {
+      const p = n[i - 1]!, q = n[i]!;
+      if (s <= q.s) return q.s - p.s > 0 ? p.z + ((q.z - p.z) * (s - p.s)) / (q.s - p.s) : q.z;
+    }
+    return b.z;
+  };
+  const fund: string[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const s = (i / 120) * P;
+    const z = Math.min(0, ...canelura.treceri.map((n) => la(n, s) ?? 0));
+    fund.push(`${r(xs(s))} ${r(yz(z))}`);
+  }
+  const treceri = canelura.treceri.length;
+  const linie = (n: readonly { readonly s: number; readonly z: number }[]): string => n.map((q, i) => `${i === 0 ? 'M' : 'L'}${r(xs(q.s))} ${r(yz(q.z))}`).join('');
+  const L = capete === 'fus' ? P / 2 : Math.min(lungime ?? 0, P), yc = y0 + D * k + 16;
+  const cota = (de: number, pana: number): ReactNode => (
+    <Cota pentru="canelura-lungime" c={c} x1={xs(de)} y1={yc} x2={xs(pana)} y2={yc} text={`${c.f(L)} mm`} tx={(xs(de) + xs(pana)) / 2} ty={yc + 13} />
+  );
+  return (
+    <Desen eticheta={t('export.desen.capete')} data-capete={capete} data-treceri={String(treceri)}>
+      {lemn}
+      <path className="g" d={`M${fund.join('L')}Z`} />
+      {canelura.treceri.map((n, i) => (n.length > 1
+        ? <path key={i} className={i === treceri - 1 ? 'd' : 'd slab'} strokeDasharray={i === treceri - 1 ? undefined : '3 3'} d={linie(n)} /> : null))}
+      <Sv x={x0} y={y0 - 4} g={90} c="dv" />
+      {(capete === 'inceput' || capete === 'amandoua' || capete === 'fus') && L > 0 && cota(0, L)}
+      {(capete === 'sfarsit' || capete === 'amandoua') && L > 0 && cota(P - L, P)}
+      <Cota pentru="adancime" c={c} x1={246} y1={y0} x2={246} y2={y0 + D * k} text={c.f(D)} tx={242} ty={y0 + (D * k) / 2 + 4} anc="end" />
+      <Jos>{t('export.desen.capete.treceri', { n: treceri })}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * O încrucișare văzută de sus (ADR 0306 §2, felia 16.B↑c): banda de deasupra, întreagă; cea de dedesubt, oprită la joc de ea
+ * (adâncimea 0) și coborând la loc pe rampă, mai deschisă. Schematic: jocul și rampa au cotele lor, cu valorile omului.
+ */
+export function DesenIncrucisari({ c, pornit, joc, lungime }: { c: DesenComun; pornit: boolean; joc: number | null; lungime: number | null }): ReactNode {
+  const cy = 64, cx = 130, w = 20, sus = 6, jos = 132;
+  const lemn = <rect className="l" data-lemn x={6} y={sus} width={248} height={jos - sus} />;
+  const deasupra = <rect className="g" x={6} y={cy - w / 2} width={248} height={w} />;
+  if (!pornit) {
+    return (
+      <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="fara">
+        {lemn}{deasupra}<rect className="g" x={cx - w / 2} y={sus} width={w} height={jos - sus} />
+        <Jos tare>{t('export.desen.incrucisari.fara')}</Jos>
+      </Desen>
+    );
+  }
+  const g = Math.max(3, Math.min(14, (joc ?? 0) * 8)), R = Math.max(10, Math.min(26, (lungime ?? 0) * 1.5));
+  const y1 = cy - w / 2 - g, y2 = cy + w / 2 + g;
+  return (
+    <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="da">
+      {lemn}
+      <rect className="g" x={cx - w / 2} y={sus} width={w} height={Math.max(0, y1 - R - sus)} />
+      <rect className="g slab" x={cx - w / 2} y={y1 - R} width={w} height={R} />
+      <rect className="g slab" x={cx - w / 2} y={y2} width={w} height={R} />
+      <rect className="g" x={cx - w / 2} y={y2 + R} width={w} height={Math.max(0, jos - y2 - R)} />
+      {deasupra}
+      <Cota pentru="incrucisari-joc" c={c} x1={cx + w / 2 + 10} y1={y1} x2={cx + w / 2 + 10} y2={cy - w / 2} text={`${c.f(joc ?? 0)} mm`}
+        tx={cx + w / 2 + 16} ty={y1 - 4} anc="start" />
+      <Cota pentru="incrucisari-lungime" c={c} x1={cx - w / 2 - 10} y1={y2} x2={cx - w / 2 - 10} y2={y2 + R} text={`${c.f(lungime ?? 0)} mm`}
+        tx={cx - w / 2 - 16} ty={y2 + R / 2 + 4} anc="end" />
+      <Jos>{t('export.desen.incrucisari')}</Jos>
+    </Desen>
+  );
+}
+
 /** Intrările văzute de sus: un sfert de cerc prin deșeu la intrare și la ieșire, cu raza pe drumul centrului frezei. */
 export function DesenIntrari({ c, intrari, raza }: { c: DesenComun; intrari: boolean; raza: number | null }): ReactNode {
   const R = raza ?? 0, Rp = Math.max(4, Math.min(R * 6, 44)), y = 80, xa = 80, xb = 190;

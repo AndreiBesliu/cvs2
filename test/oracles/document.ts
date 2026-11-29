@@ -288,7 +288,9 @@ export type CategorieO =
   // v29 (ADR 0312 §2): câmpul `finisare` al operației.
   | 'finisare'
   // v30 (ADR 0313 §2): câmpul `degrosare` al operației.
-  | 'degrosare';
+  | 'degrosare'
+  // v36 (ADR 0306 §3, precizarea din 29.11): câmpul `tesire` al operației.
+  | 'tesire';
 
 /** ADR 0037 §2: laturile documentului v10, exact (ASCII, ca `opozitie`). */
 export const LATURI_V10_O = ['interior', 'pe-linie', 'exterior', 'stanga', 'dreapta'] as const;
@@ -327,7 +329,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 33;
+export const SCHEMA_CURENTA_O = 36;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2133,6 +2135,8 @@ export const INCRUSTATIE_O = {
 
 /** Felurile operației, pe versiune (ADR 0069 §1, ADR 0087 §6, ADR 0090 §5). */
 export function felurileO(versiune: number): readonly string[] {
+  // ADR 0306 §3 (v36): teșirea cu profil.
+  if (versiune >= 36) return ['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire'];
   // ADR 0313 §2 (v30): degroșarea reliefului.
   if (versiune >= 30) return ['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare'];
   // ADR 0312 §2 (v29): finisarea reliefului.
@@ -2199,6 +2203,15 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0306 §5, „Documentul (v33)”: „un document marcat v32 care are deja `decalare` pe o operație (un câmp necunoscut atunci)
   // e refuzat, ca ciocnire”.
   33: ['decalare'],
+  // ADR 0306 §1, „Documentul (v34)”: „un document marcat v33 care are deja `canelura` pe o operație (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  34: ['canelura'],
+  // ADR 0306 §2, „Documentul (v35)”: „un document marcat v34 care are deja `incrucisari` pe o operație (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  35: ['incrucisari'],
+  // ADR 0306 §3, „Documentul (v36)”: câmpul `tesire`, necunoscut la v35, e ciocnirea; felul `tesire` îl refuză chiar contractul
+  // v35 (un fel necunoscut).
+  36: ['tesire'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2286,7 +2299,7 @@ export type DocV21O = Liber & { schema: 21; rev: number; piese: PiesaV21O[]; foi
 export type DocV22O = Liber & { schema: 22; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
 
 /** Un document v11 … v24, după numărul lui. */
-export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O;
+export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ajutoarele.
@@ -2643,6 +2656,12 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
       cu('decalare', 'decalare', [` = ${arata(d)} nu e un număr în [−${DECALARE_MAXIMA_O}, ${DECALARE_MAXIMA_O}]`]);
     }
   }
+  // ADR 0306 §1 (v34): `canelura` opțional, pe orice fel, un obiect cu `capete` cerut, `lungimeRampa` și `forma` opționale;
+  // potrivirea cu operația și cu calea e a lucrării, nu a ușii.
+  if (versiune >= 34 && are(op, 'canelura')) cu('canelura', 'canelura', problemeCaneluraO(op['canelura']));
+  // ADR 0306 §2 (v35): `incrucisari` opțional, pe orice fel, un obiect cu `joc` și `lungimeRampa` cerute, `forma` și `inversate`
+  // opționale; potrivirea cu operația și refuzurile geometrice sunt ale lucrării, nu ale ușii.
+  if (versiune >= 35 && are(op, 'incrucisari')) cu('incrucisari', 'incrucisari', problemeIncrucisariO(op['incrucisari']));
   if (versiune >= 26 && esteObiect(op['urechi'])) cu('urechi', 'urechi', problemeLocuriUrechiO(op['urechi'], op['noduri']));
   if (versiune >= 29) {
     // ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; forma lui `finisare` se judecă oriunde apare.
@@ -2655,6 +2674,12 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     if (are(op, 'degrosare')) cu('degrosare', 'degrosare', problemeDegrosareO(op['degrosare']));
     else if (tip === 'degrosare') cu('degrosare', 'degrosare', [' lipsește: e cerut pe o degroșare']);
     if (tip === 'degrosare' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o degroșare']);
+  }
+  if (versiune >= 36) {
+    // ADR 0306 §3 (v36): pe o teșire, `tesire` și `pasLateral` sunt cerute; forma lui `tesire` se judecă oriunde apare.
+    if (are(op, 'tesire')) cu('tesire', 'tesire', problemeTesireO(op['tesire']));
+    else if (tip === 'tesire') cu('tesire', 'tesire', [' lipsește: e cerut pe o teșire']);
+    if (tip === 'tesire' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o teșire']);
   }
   return rez;
 }
@@ -2862,9 +2887,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v33 (o copie; un v33 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV33O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV33O;
+/** Un document primit de ușa curentă, cum iese din ea: v36 (o copie; un v36 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV36O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV36O;
 }
 
 /**
@@ -3901,3 +3926,156 @@ export function ridicaV33O(doc: unknown): DocV33O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV33O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V33_O); }
 export function migreazaV1V33O(v1: DocV1O): DocV33O { return ridicaPanaLaO(v1, SCHEMA_V33_O) as DocV33O; }
 export function migreazaV32V33O(v32: DocV32O): DocV33O { return ridicaPanaLaO(v32, SCHEMA_V33_O) as DocV33O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v34 (ADR 0306 §1, „Documentul (v34)”): capetele canelurii. Scris din ADR:
+// - `canelura` e un câmp opțional al operației, pe orice fel, un obiect: `capete` (cerut) unul dintre drept, inceput, sfarsit,
+//   amandoua, fus; `lungimeRampa` opțional, un număr finit în (0, 10 000] mm; `forma` opțional, liniar sau lin; alte chei rămân;
+// - orice altceva e refuzat la ușă; lipsa câmpului înseamnă capete drepte;
+// - potrivirea cu operația și cu calea o judecă lucrarea (capete pe un buzunar: se deschide, nu se taie);
+// - migrarea v33 → v34 schimbă doar numărul; un v33 care are deja `canelura` pe o operație e o ciocnire (`CAMPURI_NOI_O[34]`).
+
+/** ADR 0306 §1 (v34): felurile capetelor, exact. */
+export const CAPETE_CANELURA_O: readonly string[] = ['drept', 'inceput', 'sfarsit', 'amandoua', 'fus'];
+/** ADR 0306 §1 (v34): formele rampei, exact. */
+export const FORME_RAMPA_O: readonly string[] = ['liniar', 'lin'];
+/** ADR 0306 §1 (v34): lungimea rampei, cel mult atât (mm; plafonul laturii). */
+export const LUNGIME_RAMPA_CANELURA_MAXIMA_O = 10_000;
+export const SCHEMA_V34_O = 34;
+/** v34 (ADR 0306 §1): ca v33; o operație poate avea `canelura`. */
+export type DocV34O = Liber & { schema: 34; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `canelura` (v34), cu calea de sub el (`.capete`, `.lungimeRampa`, `.forma`), sau ca întreg. */
+export function problemeCaneluraO(c: unknown): string[] {
+  if (!esteObiect(c)) return [` = ${arata(c)} nu e un obiect { capete, lungimeRampa?, forma? }`];
+  const rez: string[] = [];
+  if (!are(c, 'capete') || !CAPETE_CANELURA_O.includes(c['capete'] as string)) {
+    rez.push(`.capete = ${are(c, 'capete') ? arata(c['capete']) : '(lipsă)'} nu e ${CAPETE_CANELURA_O.join(' / ')}`);
+  }
+  if (are(c, 'lungimeRampa') && !pozitivPana(c['lungimeRampa'], LUNGIME_RAMPA_CANELURA_MAXIMA_O)) {
+    rez.push(`.lungimeRampa = ${arata(c['lungimeRampa'])} nu e în (0, ${LUNGIME_RAMPA_CANELURA_MAXIMA_O}]`);
+  }
+  if (are(c, 'forma') && !FORME_RAMPA_O.includes(c['forma'] as string)) rez.push(`.forma = ${arata(c['forma'])} nu e ${FORME_RAMPA_O.join(' / ')}`);
+  return rez;
+}
+
+export function verificaV34(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V34_O); }
+export function verificaPanaLaV34O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V34_O); }
+export function ridicaV34O(doc: unknown): DocV34O { return ridicaPanaLaO(doc, SCHEMA_V34_O) as DocV34O; }
+export function usaCurentaV34O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V34_O); }
+export function migreazaV1V34O(v1: DocV1O): DocV34O { return ridicaPanaLaO(v1, SCHEMA_V34_O) as DocV34O; }
+export function migreazaV33V34O(v33: DocV33O): DocV34O { return ridicaPanaLaO(v33, SCHEMA_V34_O) as DocV34O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v35 (ADR 0306 §2, „Documentul (v35)” și precizarea din 29.11): încrucișările împletite. Scris din ADR:
+// - `incrucisari` e un câmp opțional al operației, pe orice fel, un obiect: `joc` (cerut) un număr finit în [0, 50] mm;
+//   `lungimeRampa` (cerut) un număr finit în (0, 10 000] mm; `forma` opțional, liniar sau lin; `inversate` opțional, o listă de
+//   cel mult 10 000 de puncte { x, y } finite (alte chei rămân, și pe puncte); alte chei rămân;
+// - orice altceva e refuzat la ușă; lipsa câmpului înseamnă căile tăiate una peste alta, ca până atunci;
+// - potrivirea cu operația (doar profilul pe linie) și refuzurile geometrice le judecă lucrarea (se deschide, nu se taie);
+// - migrarea v34 → v35 schimbă doar numărul; un v34 care are deja `incrucisari` pe o operație e o ciocnire (`CAMPURI_NOI_O[35]`).
+
+/** ADR 0306 §2 (v35): jocul, cel mult atât (mm; 0 e voie). */
+export const JOC_INCRUCISARI_MAXIM_O = 50;
+/** ADR 0306 §2 (v35): lungimea rampei înapoi, cel mult atât (mm; plafonul laturii). */
+export const LUNGIME_RAMPA_INCRUCISARI_MAXIMA_O = 10_000;
+/** ADR 0306 §2 (v35): inversările, cel mult atâtea puncte. */
+export const INVERSATE_MAXIME_O = 10_000;
+export const SCHEMA_V35_O = 35;
+/** v35 (ADR 0306 §2): ca v34; o operație poate avea `incrucisari`. */
+export type DocV35O = Liber & { schema: 35; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `incrucisari` (v35), cu calea de sub el (`.joc`, `.lungimeRampa`, `.forma`, `.inversate…`), sau ca întreg. */
+export function problemeIncrucisariO(c: unknown): string[] {
+  if (!esteObiect(c)) return [` = ${arata(c)} nu e un obiect { joc, lungimeRampa, forma?, inversate? }`];
+  const rez: string[] = [];
+  const joc = c['joc'];
+  if (!are(c, 'joc') || typeof joc !== 'number' || !Number.isFinite(joc) || joc < 0 || joc > JOC_INCRUCISARI_MAXIM_O) {
+    rez.push(`.joc = ${are(c, 'joc') ? arata(joc) : '(lipsă)'} nu e un număr în [0, ${JOC_INCRUCISARI_MAXIM_O}]`);
+  }
+  if (!are(c, 'lungimeRampa') || !pozitivPana(c['lungimeRampa'], LUNGIME_RAMPA_INCRUCISARI_MAXIMA_O)) {
+    rez.push(`.lungimeRampa = ${are(c, 'lungimeRampa') ? arata(c['lungimeRampa']) : '(lipsă)'} nu e în (0, ${LUNGIME_RAMPA_INCRUCISARI_MAXIMA_O}]`);
+  }
+  if (are(c, 'forma') && !FORME_RAMPA_O.includes(c['forma'] as string)) rez.push(`.forma = ${arata(c['forma'])} nu e ${FORME_RAMPA_O.join(' / ')}`);
+  if (are(c, 'inversate')) {
+    const l = c['inversate'];
+    if (!Array.isArray(l)) rez.push(`.inversate = ${arata(l)} nu e o listă de puncte`);
+    else if (l.length > INVERSATE_MAXIME_O) rez.push(`.inversate are ${l.length} puncte, peste ${INVERSATE_MAXIME_O}`);
+    else {
+      l.forEach((q, k) => {
+        const fin = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+        if (!esteObiect(q) || !fin(q['x']) || !fin(q['y'])) rez.push(`.inversate[${k}] = ${arata(q)} nu e un punct { x, y } finit`);
+      });
+    }
+  }
+  return rez;
+}
+
+export function verificaV35(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V35_O); }
+export function verificaPanaLaV35O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V35_O); }
+export function ridicaV35O(doc: unknown): DocV35O { return ridicaPanaLaO(doc, SCHEMA_V35_O) as DocV35O; }
+export function usaCurentaV35O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V35_O); }
+export function migreazaV1V35O(v1: DocV1O): DocV35O { return ridicaPanaLaO(v1, SCHEMA_V35_O) as DocV35O; }
+export function migreazaV34V35O(v34: DocV34O): DocV35O { return ridicaPanaLaO(v34, SCHEMA_V35_O) as DocV35O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v36 (ADR 0306 §3, „Documentul (v36)” și precizarea din 29.11): teșirea cu profil. Scris din ADR:
+// - felul nou `tesire`, cu `tesire` și `pasLateral` cerute; `tesire` e un obiect cu `sectiune` cerută (alte chei rămân);
+// - `sectiune`, după `fel`: `v` cu `unghi` finit în (0, 180); `rotund` cu `raza` finită în (0, 10 000] și `spre` convex sau
+//   concav; `puncte` cu o listă de 2–200 de perechi [d, z] finite, de la [0, 0], cu d și z care nu scad (alte chei rămân);
+// - forma lui `tesire` se judecă oriunde apare; potrivirea cu desenul (contururile închise, freza, fundul plat) e a lucrării;
+// - migrarea v35 → v36 schimbă doar numărul; un v35 cu câmpul `tesire` e ciocnirea (`CAMPURI_NOI_O[36]`), iar felul `tesire`
+//   îl refuză chiar contractul v35.
+
+/** ADR 0306 §3 (v36): raza peretelui rotund, cel mult atât (mm; plafonul laturii). */
+export const RAZA_SECTIUNE_MAXIMA_O = 10_000;
+/** ADR 0306 §3 (v36): punctele secțiunii, între atâtea. */
+export const PUNCTE_SECTIUNE_O = { min: 2, max: 200 } as const;
+export const SCHEMA_V36_O = 36;
+/** v36 (ADR 0306 §3): ca v35; o operație poate fi `tesire`. */
+export type DocV36O = Liber & { schema: 36; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `tesire` (v36), cu calea de sub el (`.sectiune…`), sau ca întreg. */
+export function problemeTesireO(t: unknown): string[] {
+  if (!esteObiect(t)) return [` = ${arata(t)} nu e un obiect { sectiune }`];
+  const s = t['sectiune'];
+  if (!esteObiect(s)) return [`.sectiune = ${are(t, 'sectiune') ? arata(s) : '(lipsă)'} nu e un obiect { fel, … }`];
+  const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (s['fel'] === 'v') {
+    const u = s['unghi'];
+    return fin(u) && u > 0 && u < 180 ? [] : [`.sectiune.unghi = ${are(s, 'unghi') ? arata(u) : '(lipsă)'} nu e în (0, 180)`];
+  }
+  if (s['fel'] === 'rotund') {
+    const rez: string[] = [];
+    if (!pozitivPana(s['raza'], RAZA_SECTIUNE_MAXIMA_O)) rez.push(`.sectiune.raza = ${are(s, 'raza') ? arata(s['raza']) : '(lipsă)'} nu e în (0, ${RAZA_SECTIUNE_MAXIMA_O}]`);
+    if (s['spre'] !== 'convex' && s['spre'] !== 'concav') rez.push(`.sectiune.spre = ${are(s, 'spre') ? arata(s['spre']) : '(lipsă)'} nu e convex / concav`);
+    return rez;
+  }
+  if (s['fel'] === 'puncte') {
+    const l = s['puncte'];
+    if (!Array.isArray(l)) return [`.sectiune.puncte = ${are(s, 'puncte') ? arata(l) : '(lipsă)'} nu e o listă de perechi [d, z]`];
+    if (l.length < PUNCTE_SECTIUNE_O.min || l.length > PUNCTE_SECTIUNE_O.max) {
+      return [`.sectiune.puncte are ${l.length} puncte, nu ${PUNCTE_SECTIUNE_O.min}–${PUNCTE_SECTIUNE_O.max}`];
+    }
+    const rez: string[] = [];
+    l.forEach((q, k) => {
+      if (!Array.isArray(q) || q.length !== 2 || !fin(q[0]) || !fin(q[1])) rez.push(`.sectiune.puncte[${k}] = ${arata(q)} nu e o pereche [d, z] finită`);
+    });
+    if (rez.length > 0) return rez;
+    const p = l as [number, number][];
+    if (p[0]![0] !== 0 || p[0]![1] !== 0) rez.push(`.sectiune.puncte[0] = ${arata(p[0])} nu e [0, 0]`);
+    for (let k = 1; k < p.length; k++) {
+      if (p[k]![0] < p[k - 1]![0]) rez.push(`.sectiune.puncte[${k}]: d scade (${p[k - 1]![0]} → ${p[k]![0]})`);
+      if (p[k]![1] < p[k - 1]![1]) rez.push(`.sectiune.puncte[${k}]: z scade (${p[k - 1]![1]} → ${p[k]![1]})`);
+    }
+    return rez;
+  }
+  return [`.sectiune.fel = ${are(s, 'fel') ? arata(s['fel']) : '(lipsă)'} nu e v / rotund / puncte`];
+}
+
+export function verificaV36(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V36_O); }
+export function verificaPanaLaV36O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V36_O); }
+export function ridicaV36O(doc: unknown): DocV36O { return ridicaPanaLaO(doc, SCHEMA_V36_O) as DocV36O; }
+export function usaCurentaV36O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V36_O); }
+export function migreazaV1V36O(v1: DocV1O): DocV36O { return ridicaPanaLaO(v1, SCHEMA_V36_O) as DocV36O; }
+export function migreazaV35V36O(v35: DocV35O): DocV36O { return ridicaPanaLaO(v35, SCHEMA_V36_O) as DocV36O; }

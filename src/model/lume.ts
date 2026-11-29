@@ -1,4 +1,5 @@
-import { compune, rotatie, type Matrice } from '../geom/matrice.ts';
+import type { Punct } from '../geom/contur.ts';
+import { aplica, compune, rotatie, type Matrice } from '../geom/matrice.ts';
 import { noduriPiesa, type Document, type FormaDoc, type FundPlat, type Incrustatie, type Instanta, type Nod, type Operatie, type TextePlacuta } from './document.ts';
 import { jsonCanonic } from './jsonCanonic.ts';
 
@@ -119,6 +120,21 @@ export type Taietura = ElementLume & {
   readonly rang?: number;
   /** Decalarea marginii profilate (ADR 0306 §5, v33): doar când operația o are. */
   readonly decalare?: number;
+  /** Capetele în rampă ale canelurii (ADR 0306 §1, felia 16.B↑b): doar când operația le are. */
+  readonly canelura?: Operatie['canelura'];
+  /**
+   * Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): doar când operația le are; inversările, în lume (`p`, prin matricea
+   * instanței) și cum le-a scris omul, în coordonatele piesei (`eticheta`).
+   */
+  readonly incrucisari?: IncrucisariLume;
+};
+
+/** Câmpul `incrucisari` al operației, cu inversările aduse în lume (ADR 0306 §2). */
+export type IncrucisariLume = {
+  readonly joc: number;
+  readonly lungimeRampa: number;
+  readonly forma?: 'liniar' | 'lin';
+  readonly inversate?: readonly { readonly p: Punct; readonly eticheta: Punct }[];
 };
 
 /**
@@ -148,6 +164,14 @@ const CLASA_DESPARTIRE = 3;
 const clasa = (t: Taietura): number =>
   (t.despartire && t.forma.tip === 'cale' && !t.forma.inchis ? CLASA_DESPARTIRE : ORDINE_LATURA[t.latura]);
 
+/** Câmpul `incrucisari` cu inversările duse din coordonatele piesei în lume, prin matricea instanței. */
+function incrucisariInLume(c: NonNullable<Operatie['incrucisari']>, m: Matrice): IncrucisariLume {
+  return {
+    joc: c.joc, lungimeRampa: c.lungimeRampa, ...(c.forma !== undefined ? { forma: c.forma } : {}),
+    ...(c.inversate !== undefined ? { inversate: c.inversate.map((q) => ({ p: aplica(m, { x: q.x, y: q.y }), eticheta: { x: q.x, y: q.y } })) } : {}),
+  };
+}
+
 /**
  * Tăieturile unei foi, în ordinea de tăiere a contractului (ADR 0037 §8): întâi interioarele; apoi cele pe linie (închise
  * și deschise) și tăieturile deschise nemarcate (o fantă în piesă se taie cât piesa e încă prinsă); apoi exterioarele
@@ -174,6 +198,8 @@ export function taieturiFoaie(doc: Document, indexFoaie = 0): Taietura[] {
           ...e, operatie: o.id, tip: o.tip, latura: o.latura, sens: o.sens, adancime: o.adancime, pas: o.pas, scula: o.scula, urechi: o.urechi,
           rampa: o.rampa, intrari: o.intrari, colturi: o.colturi, ...(o.despartire === true ? { despartire: true } : {}),
           ...(o.rang !== undefined ? { rang: o.rang } : {}), ...(o.decalare !== undefined ? { decalare: o.decalare } : {}),
+          ...(o.canelura !== undefined ? { canelura: o.canelura } : {}),
+          ...(o.incrucisari !== undefined ? { incrucisari: incrucisariInLume(o.incrucisari, matriceInstanta(i)) } : {}),
         });
       }
     }
