@@ -937,6 +937,10 @@
       "ro": "3.Cm-5 (grosimea paletelor la elicele mari, ADR 0340)",
       "en": "3.Cm-5 (blade thickness on large propellers, ADR 0340)"
     },
+    "26194bebe11a9068": {
+      "ro": "Proiectele în cont și fluxul telefonului",
+      "en": "Projects in the account and the phone flow"
+    },
     "266e79f8cd60b40f": {
       "ro": "Trasarea din imagine; EPS și AI vechi, cu cititor propriu",
       "en": "Tracing from an image; old EPS and AI, with our own reader"
@@ -1992,6 +1996,10 @@
     "517b543066be9e3b": {
       "ro": "**Fluxul senderului, fără mașină** (ADR 0080; „continua”). Senderul ca mașină de stare pură în `src/machine/`, fără port și fără timp: încărcarea programului (exact octeții exportați, cu amprenta SHA-256; refuzuri cu linia pentru caracterele în afara ASCII, `\\r`, liniile peste 70 de octeți, lipsa WCS-ului, `M6` într-un program străin, finalul fără `\\n`, altă amprentă), citirea răspunsurilor și a rapoartelor pe N axe, apoi fluxul cu cele 11 reguli: fereastra de 128 de octeți, răspunsurile în ordine, eroarea care suspendă (hold) și reluarea, alarma și repornirea care pierd punctul de reluare, sfârșitul doar pe un Idle proaspăt, barierele `M0` / `M1` / `M6` care nu pleacă (cu `M5` la sculă, o singură oprire pentru un grup), citirile `$` doar în repaus. Probat pe emulatorul GRBL: 100 000 de linii și programele plăcilor ajung octet cu octet, fără pierderi. Portul (Web Serial) și panoul mașinii vin în 3.6b. **Treceri:** (1) probele întâi pe emulator, apoi modulele; cinci probe cădeau din ajutorul de probă (comenzile omului date în afara buclei, deci octeții nu ajungeau la emulator), una dintr-o presupunere greșită (un program de 20 de linii pleacă tot înaintea erorii); o probă nouă pentru Idle-ul vechi (pauza `G4`, apoi o mișcare confirmată pe loc); mutațiile: 32 / 33, cea rămasă echivalentă, scoasă din cod, cu o probă pentru eroarea din fața unei bariere.",
       "en": "**The sender flow, without a machine** (ADR 0080; “continua”). The sender as a pure state machine in `src/machine/`, with no port and no clock: loading the program (exactly the exported bytes, with their SHA-256 fingerprint; refusals with the line for characters outside ASCII, `\\r`, lines over 70 bytes, a missing WCS, `M6` in a foreign program, an ending without `\\n`, another fingerprint), reading the replies and the reports on N axes, then the flow with the 11 rules: the 128-byte window, the replies in order, the error that suspends (hold) and the resume, the alarm and the restart that lose the resume point, the end only on a fresh Idle, the `M0` / `M1` / `M6` barriers that are never sent (with `M5` at a tool change, a single stop for a group), the `$` reads only at rest. Proven on the GRBL emulator: 100,000 lines and the plate programs arrive byte for byte, without losses. The port (Web Serial) and the machine panel come in 3.6b. **Passes:** (1) the checks first on the emulator, then the modules; five checks failed because of the test helper (the operator’s commands given outside the loop, so the bytes never reached the emulator), one because of a wrong assumption (a 20-line program is sent whole before the error comes back); a new check for the stale Idle (a `G4` pause, then a move confirmed at once); mutations: 32 / 33, the remaining one equivalent, removed from the code, with a check for the error right before a barrier."
+    },
+    "51c8e70a8147d370": {
+      "ro": "15.C↑e (nicio felie nu pornește fără ele)",
+      "en": "15.C↑e (no slice starts without them)"
     },
     "521f0121bd0e68a2": {
       "ro": "Personalul și Diagnoza",
@@ -3872,6 +3880,10 @@
     "a78bd606d48ede80": {
       "ro": "Extensiile, stările de lângă drumul bun: descoperirea",
       "en": "Extensions, the states beside the happy path: discovery"
+    },
+    "a79f1fe98cfea6f0": {
+      "ro": "Răspunsurile la cele șapte întrebări din [ADR 0371](https://github.com/AndreiBesliu/cvs2/blob/main/docs/adr/0371-proiectele-in-cont.md) (proiectele în cont și fluxul telefonului): salvarea singură în cont, spațiul pe cont, cine poate ține proiecte în cont, ce rămâne la expirarea planului, cine calculează programul pe telefon, drumul fișierelor, ce vede personalul. Recomandările: 1a, 2a, 3a, 4a, 5a, 6a, 7a",
+      "en": "The answers to the seven questions in [ADR 0371](https://github.com/AndreiBesliu/cvs2/blob/main/docs/adr/0371-proiectele-in-cont.md) (projects in the account and the phone flow): automatic saving to the account, the space per account, who may keep projects in the account, what stays when the plan expires, who computes the program on the phone, the path of the files, what staff can see. The recommendations: 1a, 2a, 3a, 4a, 5a, 6a, 7a"
     },
     "a81771a5db28cbb8": {
       "ro": "Emulatorul GRBL 1.1h ca fixtură",

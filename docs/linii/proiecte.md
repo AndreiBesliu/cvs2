@@ -141,4 +141,9 @@ principală, pe ramura ei, între uniri.
   ambele arhive (cu și fără resurse, ca panoul); pe un proiect cu reliefuri mari ajunge una (`pregatesteFisier` cu felul
   cerut, iar fără resurse nici nu le mai citește). Urmează 15.C↑e (proiectele în cont): întâi ADR 0371, cu întrebările
   lui.
+- 30.11: **ADR 0371 propus** (proiectele în cont și fluxul telefonului, felia 15.C↑e): copie în cont la cerere, cu
+  versiuni, fără sincronizare; scheletul versiunii și resursele o singură dată pe cont; totul prin callable, cu
+  capabilitatea `cloud`; pe telefon, „Proiectele mele” și „Trimite la mașină”. Șapte întrebări la owner (salvarea
+  singură, spațiul, cine poate, ce rămâne la expirare, cine calculează pe telefon, drumul fișierelor, ce vede
+  personalul). **Nicio felie nu pornește fără răspunsuri.**
 

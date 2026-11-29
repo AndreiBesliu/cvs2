@@ -1,0 +1,165 @@
+# ADR 0371: Proiectele în cont și fluxul telefonului
+
+**Starea:** propus pe 30.11.2026 de sesiunea principală (linia Proiectelor, felia 15.C↑e), după răspunsul 4a al
+owner-ului la ADR 0370 („Imediat după”: proiectele în cont vin după feliile a–c, pe aceeași linie, cu ADR-ul și
+întrebările lor). **Nicio felie nu pornește fără răspunsurile owner-ului; întrebările sunt la capăt, cu recomandarea în
+față.**
+
+## Problema
+
+Proiectele stau într-un browser (ADR 0370). Fișierul `.cvs2` le duce pe alt calculator, dar de mână. Owner-ul vrea
+(13.11, ADR 0250 §7; 29.11, răspunsul 4a):
+
+- **lista din cont, pe orice calculator**: proiectele lui, oriunde se conectează;
+- **fluxul telefonului**: „proiectele mele → Trimite la mașină”. Pe telefon nu se desenează; se alege un proiect făcut
+  pe calculator și se trimite la mașină, prin WiFi.
+
+Planul aprobat le numește „copiile proiectelor în cloud: urcare și coborâre, cu versiuni, **fără sincronizare**”
+(`PLAN.md` §8.1, rândul 11; +3 felii). `BRIEF.md` §4: cloud-ul se blochează real pe server, după capabilități.
+
+## Ce e azi
+
+- Proiectul: versiunile lui în `cncvs2-proiecte`, lista în `cncvs2-proiecte-lista`, fișierul `.cvs2` (arhiva cu
+  documentul, miniatura și resursele sub amprenta lor SHA-256), legătura cu un fișier de pe disc (15.C↑d).
+- Contul: callable-urile `cont`, `freze` (frezele omului, ca text, cu versiune pe fiecare), `preferinte`, `tichete`
+  (proiectul atașat unei raportări: prin callable, gzip în base64, cel mult 10 MB, ținut în Storage). **Clientul nu
+  citește și nu scrie nimic în Storage și nu citește Firestore**: totul trece prin callable-uri, care verifică dreptul.
+- Capabilitatea `cloud` (proba, planul gratuit, personalul): fără ea, citirea merge, scrierea se refuză.
+- Telefonul: fereastra Mașina merge pe telefon (13.A↑c), senderul prin WiFi la fel (3.6d, 3.6f); „Trimite la mașină”
+  (`export.trimite`, 28.1↑d) calculează programul și îl duce în Mașina.
+
+## Decizia propusă
+
+### 1. Copie în cont, la cerere; nu sincronizare
+
+Proiectul rămâne în browser (ADR 0370). **„Salvează în cont”** urcă starea lui de acum ca o versiune nouă a proiectului
+din cont. **„Din cont”**, în fereastra „Proiectele”, arată proiectele contului, pe orice calculator; **„Adu aici”** îl
+aduce în browser ca proiect, legat de cel din cont (ca legătura cu un fișier, 15.C↑d). De atunci, „Salvează în cont”
+scrie versiunea următoare acolo.
+
+- **Nimic nu se îmbină.** Dacă proiectul din cont are o versiune mai nouă decât cea adusă aici (s-a lucrat pe alt
+  calculator), „Salvează în cont” întreabă: „Scrie ca versiune nouă” (cea de acolo rămâne în lista versiunilor) sau
+  „Adu-o pe cea din cont ca proiect nou”. E aceeași regulă ca la fișierul schimbat pe disc.
+- **Nimic nu pleacă singur** în prima felie. Salvarea singură în cont (pe proiectele alese de om) e întrebarea 1.
+- Cartonașul spune dacă proiectul e și în cont și dacă cel de aici e mai nou, la zi sau mai vechi.
+
+### 2. Ce se ține în cont
+
+- **Scheletul fiecărei versiuni**: arhiva `.cvs2` fără resurse (manifestul, documentul, miniatura). E mic (kB, rar MB).
+- **Resursele** (imaginile de pe foi, hărțile și dalele reliefurilor, mai târziu rețelele modelelor 3D), **o singură
+  dată pe cont, sub amprenta lor**. O versiune nouă urcă doar resursele pe care contul nu le are. Un relief de 60 MB
+  se urcă o dată, oricâte versiuni și proiecte îl folosesc.
+- **Ultimele 10 versiuni** ale fiecărui proiect. Resursele pe care nu le mai numește nicio versiune păstrată pleacă la
+  curățarea de noapte.
+- **Coșul de 30 de zile**, ca în browser: „Șterge din cont” se poate întoarce 30 de zile.
+- Metadatele (numele, mărimile, versiunile, miniatura) în Firestore, sub `conturi/{uid}/proiecte`, **fără nicio regulă:
+  închise clientului**. Fișierele în Storage, sub `proiecte/{uid}/…`, tot închise clientului.
+
+### 3. Drumul fișierelor
+
+Trei drumuri posibile (întrebarea 6):
+
+- **a) prin callable, în bucăți** (recomandat pentru început): clientul trimite fiecare fișier în bucăți de cel mult
+  ~7 MB, prin callable-ul `proiecte`; serverul verifică dreptul, plafonul și amprenta, apoi le scrie în Storage. La
+  coborâre, la fel. Invarianta „clientul nu atinge Storage” rămâne; nu e nevoie de niciun drept nou; se probează pe
+  emulatoare, ca proiectul atașat unui tichet. E mai lent la fișiere foarte mari (un relief de 60 MB: ~9 cereri);
+- **b) adrese semnate**: serverul dă o adresă de urcare valabilă câteva minute, iar browserul urcă direct în Storage.
+  Repede, dar cere de la owner un drept IAM pentru semnare (contul funcțiilor: „Service Account Token Creator”) și nu
+  se poate proba pe emulator (doar pe instanța de test);
+- **c) direct în Storage, cu reguli**: cere schimbarea regulii „clientul nu atinge Storage” și plafonul verificat în
+  reguli (citind Firestore din regulile Storage), mai greu de probat.
+
+Cu a), dacă urcările se dovedesc lente la reliefuri mari, doar drumul resurselor trece pe b), cu un ADR scurt.
+
+### 4. Plafoanele și dreptul
+
+- **Scrierea cere capabilitatea `cloud`**, verificată de server la fiecare cerere. Fără ea, omul își vede proiectele din
+  cont și le poate aduce (ca la freze).
+- **Spațiul pe cont** (întrebarea 2): recomandat 500 MB, setat de owner din `/admin` (fila Setări), cu spațiul folosit
+  de fiecare cont în fila Utilizatori. Peste plafon, „Salvează în cont” e refuzat, cu cât ocupă fiecare proiect.
+- Plafoane fixe, în cod: 200 de proiecte pe cont, 10 versiuni pe proiect, 128 MB o resursă, 1 GB un proiect (cele ale
+  fișierului `.cvs2`), 60 de urcări pe oră pe cont.
+
+### 5. Telefonul
+
+Pe telefon, cu contul deschis, pornirea arată **„Proiectele mele”** (cele din cont), nu planșa goală. Un proiect ales se
+aduce în browserul telefonului (scheletul și resursele lui), apoi **„Trimite la mașină”** face ce face azi: calculează
+programul și îl duce în fereastra Mașina, de unde omul se conectează prin WiFi și pornește (întrebarea 5).
+
+- Proiectul adus pe telefon e **doar de citit** acolo (pe telefon nu se desenează, ADR 0250 §7): nu poate ajunge mai
+  nou decât cel din cont.
+- Programul calculat pe telefon e același, octet cu octet, cu cel de pe calculator (aceeași aplicație, același calcul în
+  worker; diferențele dintre motoarele JavaScript stau sub rotunjirea G-code-ului, ADR 0109). Proba: amprenta SHA-256 a
+  programului, arătată pe ambele.
+
+### 6. Confidențialitatea
+
+- Proiectele din cont sunt conținutul omului, ținut de noi: nota de confidențialitate primește fraza lor (ce ținem,
+  unde, cât).
+- **Personalul nu le vede** (întrebarea 7): nicio permisiune de citire în `/admin`; suportul primește un proiect doar
+  când omul îl atașează unei raportări, ca azi.
+- Ștergerea contului le șterge (felia 14.D↑, exportul și ștergerea datelor).
+- Ce se întâmplă cu ele când planul expiră: întrebarea 4.
+
+## Feliile
+
+| Felia | Ce aduce | Proba |
+|---|---|---|
+| 15.C↑e-1 | Serverul: callable-ul `proiecte` (lista, urcarea și coborârea în bucăți, cu resursele o singură dată pe cont; versiunile; coșul), plafoanele, curățarea de noapte, spațiul folosit. | pe emulatoare: perechi permis / refuzat (fără cont, fără `cloud`, peste plafon, altă amprentă, bucată lipsă); un proiect cu relief, dus-întors, pe aceiași octeți |
+| 15.C↑e-2 | Fereastra „Proiectele”: „Salvează în cont”, secțiunea „Din cont”, „Adu aici”, legătura cu proiectul din cont, întrebarea la versiunea mai nouă din cont. | e2e pe emulatoare, cu două browsere ale aceluiași cont |
+| 15.C↑e-3 | Versiunile din cont și coșul din cont, în fereastră; `/admin`: plafonul în Setări, spațiul folosit în Utilizatori; nota de confidențialitate. | e2e pe emulatoare |
+| 15.C↑e-4 | Telefonul: „Proiectele mele” la pornire, proiectul adus doar de citit, „Trimite la mașină”. | e2e la 390 px, cu mașina simulată; amprenta programului, aceeași ca pe calculator |
+| 15.C↑e-5 | (dacă owner-ul o vrea, întrebarea 1) Salvarea singură în cont, pe proiectele alese. | e2e pe emulatoare |
+
+**Mărimea, estimată:** pornirea +0…0,2 kB (pe telefon, alegerea ecranului de pornire); totalul +8…12 kB (la cerere);
+bucata contului +1…2 kB (e la 30,3 / 32: îi trebuie loc, sau cererile proiectelor într-o bucată a lor). Pe server: o
+funcție nouă și un job de noapte.
+
+**Costul la noi, estimat:** Storage ~0,03 USD pe GB pe lună; 100 de conturi la 500 MB pline înseamnă ~1,5 USD pe lună,
+plus traficul. Funcțiile, la volumul unui atelier, sub pragul gratuit.
+
+## Ce am respins
+
+- **Sincronizarea în ambele sensuri, cu îmbinare** (ca la freze): un document de desen nu se îmbină pe câmpuri fără
+  surprize. Planul aprobat spune „fără sincronizare”.
+- **Proiectul doar în cont** (fără copia din browser): aplicația trebuie să pornească și să taie offline.
+- **Arhiva întreagă la fiecare versiune**: zece versiuni ale unui proiect cu un relief ar ține relieful de zece ori.
+- **Partajarea între conturi**: „bibliotecile partajate” sunt altă felie, cu regulile ei.
+
+## Se redeschide dacă
+
+- urcările prin callable sunt prea lente la reliefuri mari (atunci drumul b pentru resurse);
+- owner-ul vrea proiectele împărțite între oamenii unui atelier;
+- telefonul nu duce calculul unui relief mare (atunci programul gata făcut, ținut în cont lângă proiect: întrebarea 5).
+
+## Întrebările pentru owner
+
+1. **Copie la cerere sau și salvare singură?**
+   a) (recomandat) la cerere: „Salvează în cont” scrie o versiune; nimic nu pleacă singur;
+   b) a, apoi și salvarea singură, ca un comutator pe proiect („ține-l în cont”: se urcă la câteva minute după ultima
+   schimbare), în felia e-5;
+   c) toate proiectele, singure, mereu.
+2. **Cât spațiu are un cont?**
+   a) (recomandat) 500 MB, setat de tine din `/admin`;
+   b) 200 MB;
+   c) 2 GB.
+3. **Cine poate ține proiecte în cont?**
+   a) (recomandat) cine are capabilitatea `cloud` de azi (proba, planul gratuit, personalul); fără ea, le vezi și le
+   aduci, dar nu scrii;
+   b) doar planurile plătite (se hotărăște la facturare; până atunci, ca a).
+4. **Ce se întâmplă cu proiectele din cont când planul expiră?**
+   a) (recomandat) rămân, doar de văzut și de adus, cât există contul; se șterg doar la ștergerea contului sau la
+   cererea omului;
+   b) se șterg la 90 de zile după expirare (cu o frază în nota de confidențialitate).
+5. **Telefonul: cine calculează programul?**
+   a) (recomandat) telefonul, din proiectul adus din cont, cu „Trimite la mașină” de azi;
+   b) calculatorul pune în cont și programele gata făcute, iar telefonul doar le trimite;
+   c) întâi a; b, dacă telefonul nu duce reliefurile mari.
+6. **Drumul fișierelor** (ține de securitate și de ce ai tu de făcut):
+   a) (recomandat) prin funcția serverului, în bucăți: niciun drept nou, totul verificat de server, mai lent la
+   fișiere foarte mari;
+   b) adrese semnate: mai repede, dar îmi dai un drept IAM pentru semnare;
+   c) direct în Storage, cu reguli.
+7. **Personalul vede proiectele clienților din cont?**
+   a) (recomandat) nu; suportul primește un proiect doar atașat unei raportări;
+   b) da, cu o permisiune nouă, scrisă în audit la fiecare citire.
