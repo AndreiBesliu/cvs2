@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 33;
+export const VERSIUNE_SCHEMA = 34;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -128,6 +128,15 @@ export type Nod = ElementNod | GrupNod;
  * `varf` (ADR 0092, documentul v16): diametrul vârfului plat al unei freze de gravare (conul trunchiat), în mm; lipsă = vârful
  * ascuțit. Potrivirea lui cu diametrul o judecă lucrarea.
  */
+/** Capetele canelurii (ADR 0306 §1): ce face adâncimea la capetele căii. */
+export type CaneluraDoc = {
+  capete: 'drept' | 'inceput' | 'sfarsit' | 'amandoua' | 'fus';
+  /** Lungimea rampei pe cale (mm); cerută la `inceput`, `sfarsit`, `amandoua`. */
+  lungimeRampa?: number;
+  /** Lipsă = `liniar`. */
+  forma?: 'liniar' | 'lin';
+  [cheie: string]: unknown;
+};
 export type FormaSculaDoc = FormaV | FormaBila | FormaToroidala | FormaProfil;
 export type FormaV = { tip: 'v'; unghi: number; varf?: number; [cheie: string]: unknown };
 /**
@@ -221,10 +230,16 @@ export type Operatie = {
   urechi: UrechiOperatie | null; rampa: Rampa | null; intrari: Intrari | null; colturi: Colturi | null; despartire?: boolean;
   /**
    * Pe un profil pe o parte cu freza profilată (ADR 0306 §5, documentul v33), cât se mută drumul față de cel al marginii
-   * profilate, în mm: pozitiv spre deșeu, negativ spre piesă (umărul). Lipsă = 0. Limitele (cel mult r(0) spre piesă, sub
-   * R − r(0) spre deșeu) și felul frezei sunt ale lucrării, nu ale ușii.
+   * profilate, în mm: pozitiv spre deșeu, negativ spre piesă (umărul). Lipsă = 0. Limitele (sub r(0) spre piesă, sub
+   * r(d) − r(0) spre deșeu, la adâncimea d) și felul frezei sunt ale lucrării, nu ale ușii.
    */
   decalare?: number;
+  /**
+   * Canelura cu capetele în rampă (ADR 0306 §1, felia 16.B↑b): pe un profil pe linie, pe o cale deschisă, adâncimea crește de la
+   * 0 la `adancime` pe `lungimeRampa` (la „fus”, pe toată lungimea, până la mijloc), liniar sau lin. Lipsă = capete drepte.
+   * Potrivirea cu latura, calea și lungimea o judecă lucrarea.
+   */
+  canelura?: CaneluraDoc;
   /** Pe un buzunar (ADR 0069), distanța dintre inele, în mm; un profil n-o are (ușa o cere doar pe buzunar). */
   pasLateral?: number;
   /** Pe un buzunar (ADR 0076, documentul v12), cum coboară freza în material; lipsă = plonjarea dreaptă (ca în v11). */
@@ -453,7 +468,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 33; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 34; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

@@ -25,6 +25,7 @@ import { cuGauriPrinFoaie, valoriIncrustatie } from '../model/incrustatie.ts';
 import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
 import { traseuVcarve } from './vcarve.ts';
 import { adancimiTreceri, profil } from './profil.ts';
+import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { perete, regiunePastrata, verificaTaietura, type Perete } from './regiune.ts';
 import { apropiereContururi, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
 import { arieCuSemn, inverseaza, LINIE, type Contur, type Punct } from '../geom/contur.ts';
@@ -124,6 +125,15 @@ function refuzFinisareSiBila(doc: Document): string | null {
       // bilă și toroidală ar fi un adaos, al liniei exportului).
       if (o.decalare !== undefined && !(pf?.tip === 'profil' && o.tip === 'profil' && o.latura !== 'pe-linie')) {
         return `${unde}: decalarea e doar a marginii profilate (o freză profilată, pe o parte), nu a acestei operații (T${o.scula.numar})`;
+      }
+      // Capetele în rampă ale canelurii (ADR 0306 §1, felia 16.B↑b): doar pe un profil pe linie, fără rampa intrării (un drum de
+      // coborâre pe buclă) și fără despărțirea foii (o tăietură care trece prin foaie la adâncime). Calea și lungimea rampei le
+      // judecă traseul, pe calea din lume.
+      const can = o.canelura;
+      if (can !== undefined && can.capete !== 'drept') {
+        if (!(o.tip === 'profil' && o.latura === 'pe-linie')) return `${unde}: canelura cu capetele în rampă e doar a profilului pe linie`;
+        if (o.rampa) return `${unde}: canelura cu capetele în rampă nu merge cu rampa intrării: capetele coboară singure`;
+        if (o.despartire === true) return `${unde}: canelura cu capetele în rampă nu merge cu despărțirea foii`;
       }
       // Profilul desenat (ADR 0304 §3): ca freză a operației, pe linie (canelura, 16.A↑f-2) și pe o parte (16.A↑f-4); pe orice
       // freză în plus și pe celelalte operații, refuzat.
@@ -1209,7 +1219,20 @@ export function programDinDocument(
         if (urechi?.bucle) urechi = { ...urechi, bucle: urechi.bucle.map((cs, j) => { const P = lungimeBucla(bucle[j] as Contur); return cs.map((x) => P - x).sort((a, b) => a - b); }) };
       }
     }
-    const tr = traseuProfil(treceri, regimFrezei(t.scula, regim), urechi, t.rampa ? { lungime: t.rampa.lungime } : undefined, intrari, degajari);
+    const can = t.canelura;
+    let tr: ReturnType<typeof traseuProfil>;
+    if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {
+      // Canelura cu capetele în rampă (ADR 0306 §1): pe calea (o singură buclă, deschisă), trecerile cu Z(s). Cu freza în V sau
+      // profilată, arcele devin coarde: simularea nu le taie pe elice.
+      const cale = treceri[0]?.contururi[0];
+      if (!cale || (treceri[0]?.contururi.length ?? 0) !== 1) return { ok: false, motiv: `${t.idLume}: canelura cere o singură cale` };
+      const refuz = motivCanelura(can, lungimeBucla(cale), cale.inchis);
+      if (refuz) return { ok: false, motiv: `${t.idLume}: ${refuz}` };
+      const f = t.scula.forma?.tip;
+      tr = traseuCanelura(f === 'v' || f === 'profil' ? cuCoarde(cale) : cale, treceri.map((x) => x.adancime), can, regimFrezei(t.scula, regim));
+    } else {
+      tr = traseuProfil(treceri, regimFrezei(t.scula, regim), urechi, t.rampa ? { lungime: t.rampa.lungime } : undefined, intrari, degajari);
+    }
     if (!tr.ok) return { ok: false, motiv: `${t.idLume}: ${tr.motiv}` };
     montata(t);
     miscari.push({

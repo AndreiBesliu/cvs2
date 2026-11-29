@@ -319,6 +319,20 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 2;
   },
+  // v34 (ADR 0306 §1): o canelură pe linie, pe o linie deschisă de 50 mm, cu freza plată de Ø6 (T1) și rampele line de 10 mm la
+  // amândouă capetele: 3 mm adâncimea, câte 1,5 mm pe trecere.
+  34: (d) => {
+    const forma = {
+      tip: 'cale', inchis: false, varfuri: [
+        { p: { x: 0, y: 0 }, s: { tip: 'L' } },
+        { p: { x: 50, y: 0 }, s: { tip: 'L' } },
+      ],
+    };
+    adaugaPiesa(d, 'rampe', forma, 520, 390, {
+      latura: 'pe-linie', adancime: 3, pas: 1.5, canelura: { capete: 'amandoua', lungimeRampa: 10, forma: 'lin' },
+    });
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;
