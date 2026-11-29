@@ -12,6 +12,7 @@ import '../utilizatori/utilizatori.css';
 import { useMesajDupaCitire } from './dupaCitire.ts';
 import { IstoricSetari } from './IstoricSetari.tsx';
 import { RaspunsuriRapide } from './RaspunsuriRapide.tsx';
+import { SetariAplicatiei } from './SetariAplicatiei.tsx';
 import { SetariUtilizarii } from './SetariUtilizarii.tsx';
 
 /**
@@ -87,6 +88,7 @@ export function FilaSetari({ con, eu }: { readonly con: Conexiune; readonly eu: 
       </section>
       <RaspunsuriRapide con={con} eu={eu} />
       <SetariUtilizarii con={con} eu={eu} />
+      <SetariAplicatiei con={con} eu={eu} />
     </div>
   );
 }

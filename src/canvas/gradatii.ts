@@ -37,6 +37,34 @@ export function pozitiaRiglelor(v: Vedere, pana: Zona, foaie: { readonly latime:
   return { sus: susVizibila ? { x0, x1, y } : null, stanga: stangaVizibila ? { y0, y1, x } : null };
 }
 
+/** Lățimea unei cifre a riglei, în pixeli (9 px monospațiat), și golul de lângă o gradație sau un capăt. */
+export const LATIME_CIFRA_RIGLA = 5.5;
+const GOL_RIGLA = 3;
+
+/** Mărimea foii, cum se scrie la capătul riglei (felia 6.W↑): la sutimi, fără zerouri de coadă. */
+export const textCapat = (marime: number): string => String(Math.round(marime * 100) / 100);
+
+/**
+ * Capătul riglei (felia 6.W↑): mărimea foii, scrisă în riglă, înaintea capătului ei, oricare ar fi pasul gradațiilor. `de` și
+ * `la` sunt marginile etichetei, în pixeli de la originea riglei (0 al foii). `null`: rigla e prea scurtă pentru etichetă, sau
+ * mărimea ori scara nu sunt numere pozitive.
+ */
+export function capatRigla(marime: number, scara: number): { readonly text: string; readonly de: number; readonly la: number } | null {
+  if (!(marime > 0) || !(scara > 0) || !Number.isFinite(marime) || !Number.isFinite(scara)) return null;
+  const text = textCapat(marime), lung = marime * scara, lat = text.length * LATIME_CIFRA_RIGLA;
+  if (lung < lat + 2 * GOL_RIGLA) return null;
+  const la = lung - GOL_RIGLA;
+  return { text, de: la - lat, la };
+}
+
+/**
+ * Eticheta unei gradații mari (scrisă după linia ei, la `GOL_RIGLA`) ar ajunge sub eticheta capătului, sau la mai puțin de
+ * `GOL_RIGLA` de ea: se sare (linia gradației rămâne). Gradația din capătul foii e mereu așa.
+ */
+export function subCapat(mm: number, text: string, capat: { readonly de: number }, scara: number): boolean {
+  return mm * scara + GOL_RIGLA + text.length * LATIME_CIFRA_RIGLA + GOL_RIGLA > capat.de;
+}
+
 /** Sub atât (mm), o formă nu iese din foaie (zgomotul de calcul al unei forme lipite de margine). */
 export const EPS_COTA = 1e-6;
 

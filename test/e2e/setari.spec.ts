@@ -117,11 +117,16 @@ test('cifrele și capetele, pe loc pe pânză și pe probă; ținute după reîn
 
 test('un număr în afara marginilor e spus și nu se ține; unul bun, cu virgulă, se ține la Enter', async ({ page }) => {
   await cuCota(page);
+  // Pe pânză, cifra are înălțimea de pe ecran din Setări (12 px), oricare ar fi zoomul (felia 10.4↑h).
   const inainte = await cota(page).locator('text').getAttribute('font-size');
+  expect(inainte).toBe('12');
   await deschideSetarile(page);
-  // Pragul cifrelor: peste înălțimea lor pe ecran, cifrele se ascund (rămâne titlul); la 0, nu se ascund niciodată.
-  const px = Number(await cota(page).locator('text').getAttribute('font-size'));
-  expect(px).toBeLessThan(12);
+  // Pragul cifrelor: peste înălțimea lor pe ecran, cifrele se ascund (rămâne titlul); la 0, nu se ascund niciodată. Cu
+  // înălțimea de 8 px și pragul de 12, cifra e sub prag.
+  const ecranul = setare(page, 'cifre.ecran');
+  await ecranul.fill('8');
+  await ecranul.press('Enter');
+  await expect(cota(page).locator('text')).toHaveAttribute('font-size', '8');
   const prag = setare(page, 'comportament.pragCifre');
   await prag.fill('12');
   await prag.press('Enter');
@@ -130,6 +135,8 @@ test('un număr în afara marginilor e spus și nu se ține; unul bun, cu virgul
   await prag.fill('0');
   await prag.press('Enter');
   await expect(cota(page).locator('text')).toHaveCount(1);
+  await ecranul.fill('12');
+  await ecranul.press('Enter');
   await expect(cota(page).locator('text')).toHaveAttribute('font-size', inainte ?? '');
   const camp = setare(page, 'cifre.inaltime');
   await expect(camp).toHaveValue('3,5');
@@ -142,8 +149,9 @@ test('un număr în afara marginilor e spus și nu se ține; unul bun, cu virgul
   await camp.press('Enter');
   await expect(camp).toHaveAttribute('aria-invalid', 'false');
   await expect(dialog(page).locator('.setari-gresit')).toHaveCount(0);
-  const dupa = Number(await cota(page).locator('text').getAttribute('font-size'));
-  expect(dupa / Number(inainte)).toBeCloseTo(2, 3);
+  // Înălțimea în mm e a hârtiei: cota de probă a ferestrei o urmează (7 în loc de 3,5), pânza rămâne la 12 px.
+  await expect(dialog(page).getByTestId('setari-proba').locator('text').first()).toHaveAttribute('font-size', '7');
+  await expect(cota(page).locator('text')).toHaveAttribute('font-size', inainte ?? '');
   // Rotunjirea la un pas: câmpul pasului apare, iar 0,5 e implicitul lui.
   await setare(page, 'cifre.rotunjire').selectOption('pas');
   await expect(setare(page, 'cifre.pas')).toHaveValue('0,5');

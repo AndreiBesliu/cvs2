@@ -832,3 +832,162 @@ pornirea +0). Întrebarea 14, varianta a. Documentul proiectului nu se schimbă:
   (`functions/test/preferinte.emulator.test.ts`, `reguli.emulator.test.ts`) și 2 cap-coadă (`setariCont.emulator.spec.ts`);
   otrăvurile 32 / 32.
 
+
+## Cererile owner-ului din 29.11.2026 și implementarea (10.4↑h)
+
+29.11, în sesiunea principală (linia cotelor n-are sesiune: e arhivată), cu două capturi ale unei foi de 3500 × 2000 mm pe care
+cifra unei cote abia se vedea. Cuvintele lui:
+- „numarul nu scaleaza cu desenul, sau, cel putin asa pare”;
+- „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care este
+  default 'on'”;
+- la întrebarea cum să se vadă cifrele (fixe pe ecran, crescute odată cu cota, sau în mm ca până acum): „ar trebui sa aiba o
+  marime fixa pe ecran, dar, ar trebui sa devina mai mici cand se face zoom de 6%. dar nu este clar. cel mai bine, facem sistemul
+  sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”;
+- „vreau sa pot masura si unghiuri si sa fie simplu de facut asta”;
+- „cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o foaie”;
+- „vreau sa se vada si marimea maxima a foii pe ruler” (rigla: ADR 0060, felie separată).
+
+**Ce era:** valoarea cotei era corectă, dar cifra avea înălțimea în mm pe foaie (3,5 mm din Setări), deci pe o foaie de câțiva
+metri ieșea de 1–2 pixeli, iar sub pragul cifrelor (6 px) nu se mai scria deloc.
+
+**Ce se schimbă (felia 10.4↑h):**
+- **Pe pânză, cotele au mărimea fixă pe ecran.** Cifra are înălțimea din **Setări › Cotele › Înălțimea pe ecran** (8–32 px,
+  implicit 12), la orice zoom de la pragul aplicației în sus. Săgețile, golul și depășirea o urmează, în proporția din setări
+  (`stilPeEcran`, `src/app/setariCote.ts`, pură): desenul cotei e același pe ecran, oricât de mare ar fi foaia.
+- **Sub pragul de zoom** (`PRAG_ZOOM_COTE`, 6 %), cotele se micșorează odată cu desenul (`inaltimePeEcran`), ca să nu acopere
+  foile privite de departe; sub pragul cifrelor din setări (6 px) rămâne doar titlul, ca până acum.
+- **Înălțimea în mm** (1–20, acum „Înălțimea pe hârtie”) rămâne a exportului, a raportului foilor și a lui „Fă desen din cotă”.
+- **Distanțele puse de aplicație urmează cifrele de pe ecran**, în aceeași proporție (`distantaPeEcran`, rotunjită la miimi,
+  fiindcă intră în document): linia de cotă din Setări (10 mm la cifrele de 3,5 mm) la „Cotează selecția” și la „Păstrează”
+  din Măsoară, eticheta unei lungimi (8 mm) și pasul liniilor de bază (două înălțimi de cifră, cât se văd pe ecran la punere).
+  Altfel, pe o foaie mare, linia pusă de aplicație ar sta lipită de formă, sub cifre.
+- **Zoomul în procente are o singură definiție** (`src/ui/zoom.ts`: 100 % e 96 / 25,4 pixeli pe mm), comună cipului din bara
+  de jos și pragului.
+- Setarea nouă (`cifre.ecran`) se ține în browser și în cont, cu celelalte; o versiune mai veche a aplicației o pierde la o
+  scriere a ei (regula din 10.4↑g) și o regăsește la implicit.
+
+Documentul proiectului nu se schimbă (cotele stau pe foaie, în mm); nimic pe server în felia asta; „cotele nu ajung niciodată în
+program”, neatins.
+
+**Alegeri făcute cu recomandarea, la owner:**
+1. înălțimea implicită pe ecran, 12 px, în marginile 8–32;
+2. nu există și varianta „ca pe foaie” (în mm pe pânză): s-ar adăuga ca o alegere în Setări, dacă o cere;
+3. pragul de 6 % e deocamdată o constantă a aplicației; reglarea lui din `/admin` vine în felia ei (mai jos), fiindcă trece prin
+   server;
+4. distanțele puse de aplicație și pasul liniilor de bază urmează cifrele de pe ecran (alternativa: rămân în mm, ca setarea).
+
+**Cifrele:** unitare noi 4 (`cote.setari.test.ts`: zoomul, înălțimea pe ecran, stilul, distanța) și marginile setării; în
+browser, `cote.ecran.spec.ts` (5), cu patru probe vechi aduse la regula nouă (`setari.spec.ts`, `cote.serie.spec.ts` × 2,
+`cote.lungime.spec.ts`) și două întărite (cota arătată sub maus stă unde ajunge cea pusă; cotele foilor vecine au și ele
+mărimea de pe ecran) și una pusă să ceară mărimile de pe hârtie („Fă desen din cotă”). Otrăvurile: `test/otravuri/10.4h.py`,
+41 / 41 (unitare 25 / 25; în browser 16 / 16, una abia după proba întărită).
+
+**Feliile care urmează din aceleași cereri** (sesiunea principală, în ordinea asta, fiecare cu proba întâi):
+
+| Felia | Ce |
+|---|---|
+| 10.4↑i | Ochiul cotelor, pe rândul foii: azi ochiul din „Cote (N)” ascunde deja toate cotele foii active, dar pare al vectorului de deasupra; trece pe rândul foii, pentru orice foaie, cu numele „Ascunde cotele foii” |
+| 10.4↑j | Previzualizarea vie la scalare: cât se trage de un mâner, forma transformată și cotele ei se desenează în timp real (azi, doar conturul cutiei); comutator în Setări, pornit implicit |
+| 10.4↑k | Unghiurile în Măsoară: cu mausul pe un colț, unghiul lui, fără clic; un clic pe o latură, apoi pe alta, unghiul dintre ele, cu „Păstrează” |
+| 10.4↑l | Pragul de zoom al cotelor, reglat de owner din `/admin` (fila Setări): valoarea stă pe server și ajunge la aplicație prin callable-ul `preferinte` |
+
+## Implementarea (10.4↑i)
+
+29.11, pe `wip/10.4-cote-i`, după h. Cererea owner-ului: „cum am acest buton care poate ascunde cotele unui vector, vreau un
+buton care ascunde toate cotele dintr-o foaie”.
+- **Ce era:** ochiul din rândul „Cote (N)” ascundea deja toate cotele foii active (`cncvs2.cote-ascunse` ține foile, nu cotele),
+  dar rândul stă sub piesele foii, deci butonul părea al vectorului de deasupra.
+- **Ce se schimbă:** ochiul stă pe **rândul foii** din listă, înaintea meniului ei (⋯), pentru orice foaie cu cote, și una care
+  nu e cea activă (cu „Toate foile pe pânză”, îi ascunde cotele estompate); o foaie fără cote nu-l are. Rândul „Cote (N)” rămâne
+  cu lista cotelor, fără ochi. Componenta (`OchiCote`) vine din aceeași bucată la cerere ca lista cotelor: pornirea nu crește.
+- **Ascunderea cotelor unui singur vector nu există** (nici înainte): dacă owner-ul o vrea, un ochi pe fiecare cotă din listă.
+- **Cifrele:** în browser, `cote.panou.spec.ts`: proba ochiului, adusă pe rândul foii, și una nouă (două cote pe foaie, foaia
+  vecină, foaia fără cote). Otrăvurile: `test/otravuri/10.4i.py`, 7 / 7.
+
+## Implementarea (10.4↑j)
+
+29.11, pe `wip/10.4-cote-j`, după i. Cererea owner-ului: „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele
+setate. asta ca un toggle in settings, care este default 'on'”.
+- **Ce era:** cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei; forma și cotele legate de ea
+  se refăceau la eliberare.
+- **Documentul provizoriu al gestului** (`documentTransformat`, `src/model/transformare.ts`, pură): rezultatul lui `transforma`
+  (aceeași funcție ca la eliberare, cu aceleași refuzuri), pus în locul instanțelor și pieselor cu același id; ce nu s-a
+  schimbat rămâne același obiect. Nu trece prin istoric și nu ajunge nicăieri în afara editorului.
+- **Ce se vede:** conturul formelor alese, cum ar ieși (punctat, peste pânză; forma de dinainte rămâne dedesubt până la
+  eliberare), și **cotele foii, citite din documentul provizoriu**: o cotă legată de forma trasă își arată măsura de atunci. Se
+  socotește cel mult o dată pe cadru; un gest refuzat (o scară care trece de zero) nu arată nimic. La eliberare, transformarea
+  intră în document ca până acum; la Escape nu rămâne nimic.
+- **Comutatorul:** Setări › **Pânza** (secțiune nouă) › „Previzualizarea vie la scalare și rotire”, pornit implicit, ținut în
+  browser (`cncvs2.panza`, `src/app/setariPanza.ts`); oprit, se vede doar conturul cutiei, ca înainte (de folosit pe desene
+  foarte mari). Nu se ține în cont: callable-ul `preferinte` are doar cheia `cote` (o cheie nouă, la nevoie).
+- **Cuprinde scalarea și rotirea** (același gest al mânerelor). La **mutare**, formele se văd deja mutate, dar cotele lor se
+  refac la eliberare: rămâne de făcut, dacă owner-ul o cere (mutarea e a pânzei, nu a mânerelor).
+- **Cifrele:** unitare 5 (`transformare.previzualizare.test.ts`, `setari.panza.test.ts`), în browser 3
+  (`transformare.previzualizare.spec.ts`: forma și cota urmează mânerul, doar forma aleasă; Escape; setarea oprită, ținută).
+  Otrăvurile 17 / 17 (`test/otravuri/10.4j.py`: 9 unitare, una prinsă abia după proba întărită; 8 în browser).
+
+## Implementarea (10.4↑k)
+
+29.11, pe `wip/10.4-cote-k`, după j. Cererea owner-ului: „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”.
+Unghiul se putea cota (felul Unghi: trei puncte sau două laturi), dar Măsoară arăta doar unghiul liniei față de orizontală.
+
+- **Colțul, fără niciun clic.** În Măsoară, cu cursorul lipit de un vârf în care se întâlnesc două laturi drepte, lângă cursor
+  și în bara de jos apare „Colțul: 90°”, cu un arc mic în colț. E unghiul dintre laturi, în [0°, 180°] (și la un colț
+  concav). **Enter** îl păstrează ca o cotă a unghiului din trei puncte (vârful și cei doi vecini, legate după setare), cu
+  arcul la distanța liniilor puse de aplicație. Un vârf lângă un arc sau o curbă, ori capătul unei căi deschise, n-are colț.
+- **Între două laturi.** Un clic pe o latură dreaptă ține minte și latura (nu într-un vârf: acolo sunt două). Cu amândouă
+  punctele măsurii pe laturi diferite, măsura spune, lângă distanță, „Între laturi: …”: unghiul dintre semidreptele care
+  pleacă din încrucișarea dreptelor lor spre punctele apăsate, deci de partea în care s-a dat clic (30° sau 150°). Se vede
+  de la trecerea cursorului peste a doua latură. **Păstrează unghiul** pune cota unghiului din patru puncte (capetele celor
+  două laturi), cu sectorul acela și cu arcul prin mijlocul celor două puncte. La laturi paralele: „Laturi paralele, la …”
+  (distanța dintre drepte), fără buton.
+- **Ce nu s-a schimbat.** Două puncte măsoară ca înainte (distanța, Δx, Δy, unghiul față de orizontală), cu Enter și
+  „Păstrează” pentru cota aliniată; un clic pe o latură rămâne și un punct al măsurii. Nicio setare nouă, niciun mod nou.
+- **Partea pură:** `src/model/masuraUnghi.ts` (`unghiColt`, `coltContur`, `intreLaturi`, peste `laturiUnghi` și
+  `linieUnghiDinCursor` ale cotei unghiului): valoarea arătată e cea a cotei păstrate.
+- **Respins:** un mod separat „Măsoară unghiul” (încă un buton în bară, iar owner-ul a cerut simplu); al treilea clic ca vârf
+  (ar schimba ce face azi al treilea clic: o măsură nouă).
+- **Cifrele:** unitare 7 (`cote.masura.unghi.test.ts`, pe hârtie), în browser 6 (`cote.masura.unghi.spec.ts`).
+  Otrăvurile 29 / 29 (`test/otravuri/10.4k.py`: 15 unitare, 14 în browser), toate prinse din prima.
+- **Reparat pe 29.11, după completul unirii (roșu la o singură probă):** cipul măsurii crescuse (unghiul dintre laturi și
+  „Păstrează unghiul”), iar pânza se întinde pe sub panouri, deci capătul lui ajungea sub panoul din dreapta; cu fontul
+  lat de pe Linux, butonul nu se mai putea apăsa. Local trecea la 4 px. Acum cipul măsurii și cel al colțului rămân în
+  zona liberă a pânzei (`useInZona`, `src/app/inZona.ts`): ce iese pe dreapta sau jos vine înapoi cât iese; mutat pe
+  amândouă axele ar acoperi punctul lui (iar clicul următor ar cădea pe cip), deci atunci sare deasupra punctului; unul
+  mai lat decât zona își rupe textul. Probele: unitare 4 (`inZona.test.ts`, pe hârtie), în browser 3 noi, cu fontul lat
+  (cipul în zonă și butonul apăsat; măsura lângă colțul din dreapta-jos; cipul unui colț de lângă margine). Otrăvurile
+  reparației 10 / 10 (6 unitare, 4 în browser): în total 39 / 39.
+
+## Implementarea (10.4↑l)
+
+29.11, pe `wip/10.4-cote-l`, după k. Cererea owner-ului: „cel mai bine, facem sistemul sa functioneze asa, si imi lasi in
+admin, posibilitatea sa setez eu valoarea zoom-ului”. Până acum pragul era o constantă a aplicației (6 %, felia 10.4↑h).
+
+- **Ce vede owner-ul.** În `/admin`, fila Setări, secțiunea **Aplicația**: „Pragul de zoom al cotelor (%)”, între 1 și 100,
+  cu cel mult o zecimală, 6 până la prima salvare; „Salvează setările aplicației”; dedesubt, istoricul din audit („pragul
+  de zoom al cotelor: 6 → 8,5 %”). Un prag din afara marginilor ține butonul oprit.
+- **Unde stă.** Documentul `setari/aplicatie` (`pragZoomCote`, `versiune`, cine și când). Îl citește din `/admin` doar
+  owner-ul (regula setărilor); nimeni nu-l scrie din client.
+- **Cum se scrie.** Prin callable-ul `preferinte`, cu acțiunea nouă `aplicatie`: doar owner-ul, pe versiunea văzută (altfel
+  „reîncarcă fila”), cu rândul de audit `setari.aplicatie` în aceeași tranzacție; aceleași valori nu scriu nimic. Fără
+  funcție nouă, fără permisiune nouă: alegerea e a owner-ului, ca la celelalte setări.
+- **Cum ajunge la oameni.** Editorul nu citește Firestore. Citirea setărilor cotelor din cont (`preferinte`, `citeste`)
+  întoarce și `aplicatie`; editorul ține pragul în browser (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`) și îl dă
+  pânzei pe loc (`usePragZoomCote`, în `Cote.tsx`). Rămâne și fără rețea, și după ieșirea din cont. Citirea pleacă unde
+  pleca și până acum (la deschiderea Setărilor, la unealta Cote, la revenirea rețelei), deci **nimic nou la pornire**.
+- **Marginile.** Fără cont, sau înaintea primei citiri: 6 %. Un om vede pragul nou la prima citire a setărilor din cont de
+  după schimbare, nu în clipa schimbării. Un server mai vechi (fără `aplicatie` în răspuns) lasă editorul cu ce are; un
+  prag stricat, de pe server sau din browser, cade pe 6 %.
+- **Contractul:** `shared/setariAplicatie.ts` (implicitul, marginile, cererea judecată strict, citirea cu îngăduință), comun
+  serverului, adminului și editorului. Numele e generic: **o setare nouă a aplicației hotărâtă de owner intră aici, ca alt
+  câmp al aceluiași document**, cu rândul ei în formularul „Aplicația” și în istoric.
+- **La publicare, serverul pleacă înaintea site-ului** (funcția `preferinte` și regulile): un `/admin` nou peste un server
+  vechi ar primi „cererea” refuzată la salvare.
+- **Respins:** pragul ca setare a fiecărui om, în Setări › Cotele (owner-ul l-a cerut al lui, din admin); o citire a
+  setărilor aplicației la pornire (ar adăuga o cerere și cod în pornire pentru o valoare care se schimbă rar).
+- **Cifrele:** unitare 9 noi (`setari.aplicatie.test.ts`, `prag.zoom.test.ts`) și una în `admin.setari.istoric.test.ts`; pe
+  emulatorul Firestore 4 (callable-ul, regula); pagini pe emulatoare 2 (formularul din `/admin`, sosirea în editor); în
+  browser 2 (`cote.ecran.spec.ts`). Otrăvurile 48 / 48: `test/otravuri/10.4l.py` 38 / 38 (unitare 23, una prinsă după întărirea probei, „aceleași setări” în
+  ambele sensuri; pe emulatorul Firestore 12; în browser 3) și `test/otravuri/10.4l-emu.py` 10 / 10 (paginile de pe
+  emulatoare).
+

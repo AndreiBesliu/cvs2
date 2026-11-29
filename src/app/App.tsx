@@ -486,17 +486,24 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /**
    * Un aranjament cu extensia barei într-o coloană mai îngustă decât fereastra (Atelierul, felia 28.1↑c): când o umple
    * modulul editării, după prima potrivire, extensia se rupe pe mai multe rânduri și zona liberă coboară. O singură dată, la
-   * sosirea modulului, foaia se potrivește din nou în zona de acum. Insulele nu au nevoie: acolo locul extensiei e rezervat.
+   * sosirea modulului, foaia se potrivește din nou în zona de acum. În Insule, locul extensiei e rezervat pe un rând, deci
+   * foaia se potrivește din nou doar dacă extensia a ieșit mai înaltă decât locul ei: într-o fereastră în care nu încape pe
+   * un rând (felia 3.Az: la 1280 px are două), altfel al doilea rând ar acoperi rigla și marginea de sus a foii.
    */
   useEffect(() => {
-    if (aranjament.id === ARANJAMENT_MODERN.id) return;
     const ext = document.getElementById('loc-extensie');
     if (!ext || ext.childElementCount > 0) return;
+    const rezervat = ext.offsetHeight;
+    const insule = aranjament.id === ARANJAMENT_MODERN.id;
     let cadru = 0;
     const mo = new MutationObserver(() => {
       if (ext.childElementCount === 0) return;
       mo.disconnect();
-      cadru = requestAnimationFrame(() => { setCadruPotrivire(null); setPotrivire((n) => n + 1); });
+      cadru = requestAnimationFrame(() => {
+        if (insule && ext.offsetHeight <= rezervat) return;
+        setCadruPotrivire(null);
+        setPotrivire((n) => n + 1);
+      });
     });
     mo.observe(ext, { childList: true });
     return () => { mo.disconnect(); cancelAnimationFrame(cadru); };
@@ -842,8 +849,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       () => {
         setEroareSalvare(null);
-        // Lista proiectelor ține minte când a fost salvat fiecare (ADR 0370 §1): la cerere, în afara pornirii.
-        void import('./proiecteBaza.ts').then((m) => m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))).catch(() => undefined);
+        // Lista proiectelor ține minte când a fost salvat fiecare și, puțin după, desenul foii lui active (ADR 0370 §1): la
+        // cerere, în afara pornirii.
+        void import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)).catch(() => undefined);
       },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
@@ -869,16 +877,20 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
         else jurnal.adauga('salvare', e);
       };
-      import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
-      import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      // Rețelele modelelor 3D nefolosite (ADR 0350 §2), la fel.
-      import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      // Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
+      // care nu le mai folosește nimeni pleacă apoi, la curățarea lor.
+      void import('./proiecteBaza.ts').then((m) => m.golesteCosul(Date.now(), t('proiecte.prefix'))).catch(cadere).then(() => {
+        import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+        // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
+        import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+        // Rețelele modelelor 3D nefolosite (ADR 0350 §2), la fel.
+        import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
+      });
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
 
-  const context = (extra: Partial<Pick<ContextDocument, 'deplasare' | 'punct' | 'dinNou' | 'jurnal' | 'alese' | 'operatiiNoi' | 'rolNou' | 'importNou' | 'locImport' | 'imagineImport' | 'pozitieNoua' | 'rotireNoua' | 'stocNou' | 'ghidajeNoi' | 'imaginiNoi' | 'deplasari' | 'formaNoua' | 'transformare' | 'formaEditata' | 'nodEditat' | 'foaieAleasa' | 'foaieTinta' | 'etichetaNoua' | 'cateInTotal' | 'grupareSurori' | 'asezare' | 'textNou'>> = {}): ContextDocument => ({
+  const context = (extra: Partial<Pick<ContextDocument, 'deplasare' | 'punct' | 'dinNou' | 'jurnal' | 'alese' | 'operatiiNoi' | 'rolNou' | 'importNou' | 'locImport' | 'imagineImport' | 'pozitieNoua' | 'rotireNoua' | 'stocNou' | 'ghidajeNoi' | 'imaginiNoi' | 'deplasari' | 'formaNoua' | 'transformare' | 'formaEditata' | 'nodEditat' | 'instantaEditata' | 'foaieAleasa' | 'foaieTinta' | 'etichetaNoua' | 'cateInTotal' | 'grupareSurori' | 'asezare' | 'textNou'>> = {}): ContextDocument => ({
     istoric: () => curenta.current.istoric,
     scrie: (h) => { curenta.current = { ...curenta.current, istoric: h }; setIstoric(h); },
     selectie: () => curenta.current.selectie,
@@ -1555,6 +1567,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               onRotire={(r) => aplicaDinPanou('document.roteste', { rotireNoua: () => r })}
               onForma={(f) => aplicaDinPanou('document.forma', { formaEditata: () => f })}
               onStraturi={(f, nod) => aplicaDinPanou('document.forma', { formaEditata: () => f, nodEditat: () => nod })}
+              onStratForma={(f, instanta, nod) => aplicaDinPanou('document.forma', { formaEditata: () => f, nodEditat: () => nod, instantaEditata: () => instanta })}
               onStoc={(s) => aplicaDinPanou('foaie.stoc', { stocNou: () => s })}
               onRol={(r) => aplicaDinPanou('document.rol', { rolNou: () => r })}
               onOperatii={(noi) => aplicaDinPanou('document.aplica-operatii', { operatiiNoi: () => noi })}
@@ -1836,7 +1849,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
-          focusInapoi={focusProiecte.current} />
+          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (
         <DialogLucrare

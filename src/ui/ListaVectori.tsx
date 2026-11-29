@@ -17,6 +17,8 @@ export const incarcaMeniuFoaie = () => import('./MeniuFoaie.tsx').then(cuMesaje)
 const MeniuFoaie = lazy(() => incarcaMeniuFoaie().then((m) => ({ default: m.MeniuFoaie }), () => ({ default: () => null })));
 /** Rândul cotelor foii active (ADR 0330 §5, felia 10.4↑a-4), tot la cerere: doar o foaie cu cote îl aduce. */
 const ListaCote = lazy(() => import('./ListaCote.tsx').then(cuMesaje).then((m) => ({ default: m.ListaCote }), () => ({ default: () => null })));
+/** Ochiul cotelor unei foi (felia 10.4↑i), pe rândul ei, din aceeași bucată: ascunde toate cotele foii pe pânză. */
+const OchiCote = lazy(() => import('./ListaCote.tsx').then(cuMesaje).then((m) => ({ default: m.OchiCote }), () => ({ default: () => null })));
 
 /**
  * Lista de vectori (owner-ul, la încercarea prototipului de planșe, `BRIEF.md` §16.3): ce stă pe foaie, în ordinea foii.
@@ -132,6 +134,7 @@ export function ListaVectori({ foi, randuri, onAlege, onActiveaza, actiuni }: Pr
               <span className="foaie-nume">{f.eticheta}</span>
               <span className="foaie-detalii">{f.detalii.map((d, k) => <Fragment key={k}>{k > 0 && ' · '}<span>{d}</span></Fragment>)}</span>
             </button>
+            {(f.cote ?? 0) > 0 ? <Suspense fallback={null}><OchiCote foaie={f.id} /></Suspense> : null}
             {actiuni && (
               <button type="button" className="foaie-meniu-buton" data-foaie-meniu={f.id} aria-haspopup="menu" aria-expanded={meniu === f.id}
                 aria-label={t('lista.foaie-meniu')} title={t('lista.foaie-meniu')}

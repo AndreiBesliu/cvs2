@@ -282,3 +282,102 @@ export function judecaCompunere(n: number, straturi: readonly StratO[], primit: 
 export function margineEroareO(d: Extract<DalaO, { fel: 'coduri' }>, v: number): number {
   return d.p / 2 + ulp32O(v);
 }
+
+// ---- Relieful 2 (ADR 0325, felia 19.1↑a): regiunea, distanța la contur și profilurile, pe hârtie ----
+//
+// Contractul, scris din nou aici: celula (i, j) are centrul în ((i + ½) c, (j + ½) c); regiunea e par-impar (raza spre +x numără
+// tăieturile strict la dreapta); în ea, d = distanța euclidiană exactă la contur; afară, gol (NaN). Profilul dă f(d), cu D = cea
+// mai mare d dintre celulele regiunii; înălțimea e min(start + scara · f(d), limita).
+
+/** Un poligon închis, vârfurile la rând (ultimul se leagă de primul). */
+export type PoligonO = readonly (readonly [number, number])[];
+
+/** Distanța de la (px, py) la segmentul [a, b], prin proiecția pe dreaptă, tăiată la capete. */
+export function distantaSegmentO(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/** Par-impar, cu raza spre +x: o latură e tăiată când capetele ei sunt de o parte și de alta a lui py (una strict deasupra). */
+export function inPoligoaneO(px: number, py: number, poligoane: readonly PoligonO[]): boolean {
+  let inauntru = false;
+  for (const pol of poligoane) {
+    for (let k = 0; k < pol.length; k++) {
+      const [ax, ay] = pol[k]!, [bx, by] = pol[(k + 1) % pol.length]!;
+      if ((ay > py) !== (by > py) && ax + ((py - ay) * (bx - ax)) / (by - ay) > px) inauntru = !inauntru;
+    }
+  }
+  return inauntru;
+}
+
+/** Distanța la cel mai apropiat dintre toate laturile tuturor poligoanelor, în regiune; afară, NaN (forța brută). */
+export function distantaPoligoaneO(px: number, py: number, poligoane: readonly PoligonO[]): number {
+  if (!inPoligoaneO(px, py, poligoane)) return NaN;
+  let d = Infinity;
+  for (const pol of poligoane) {
+    for (let k = 0; k < pol.length; k++) {
+      const [ax, ay] = pol[k]!, [bx, by] = pol[(k + 1) % pol.length]!;
+      d = Math.min(d, distantaSegmentO(px, py, ax, ay, bx, by));
+    }
+  }
+  return d;
+}
+
+/** Cercul de rază R în (cx, cy): în disc, R − r. */
+export function distantaCercO(px: number, py: number, cx: number, cy: number, R: number): number {
+  const r = Math.hypot(px - cx, py - cy);
+  return r < R ? R - r : NaN;
+}
+
+/** Inelul dintre razele r1 < r2: între ele, cea mai mică dintre r − r1 și r2 − r. */
+export function distantaInelO(px: number, py: number, cx: number, cy: number, r1: number, r2: number): number {
+  const r = Math.hypot(px - cx, py - cy);
+  return r > r1 && r < r2 ? Math.min(r - r1, r2 - r) : NaN;
+}
+
+/** Punctele unei cubice Bézier, la n pași egali ai parametrului (pentru distanța la o cale curbă, cu o eroare cât coarda). */
+export function puncteCubicaO(
+  p0: readonly [number, number], p1: readonly [number, number], p2: readonly [number, number], p3: readonly [number, number], n: number,
+): [number, number][] {
+  const out: [number, number][] = [];
+  for (let k = 0; k < n; k++) {
+    const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+    out.push([a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]]);
+  }
+  return out;
+}
+
+export type ProfilO =
+  | { readonly fel: 'plan'; readonly inaltime: number }
+  | { readonly fel: 'unghi'; readonly unghi: number }
+  | { readonly fel: 'rotunjit'; readonly raza: number; readonly inaltime: number }
+  | { readonly fel: 'cupola'; readonly inaltime: number };
+
+/** f(d) al profilului, din tabelul ADR-ului (D: cea mai mare distanță din regiune). */
+export function profilO(p: ProfilO, d: number, D: number): number {
+  switch (p.fel) {
+    case 'plan': return p.inaltime;
+    case 'unghi': return d * Math.tan((p.unghi * Math.PI) / 180);
+    case 'rotunjit': { const m = Math.min(d, p.raza); return (p.inaltime / p.raza) * Math.sqrt(p.raza * p.raza - (p.raza - m) * (p.raza - m)); }
+    case 'cupola': { const t = 1 - d / D; return p.inaltime * Math.sqrt(1 - t * t); }
+  }
+}
+
+/** Înălțimea stratului în celula cu distanța d: min(start + scara · f(d), limita), rotunjită la Float32. */
+export function inaltimeFormaO(p: ProfilO, start: number, scara: number, limita: number | undefined, d: number, D: number): number {
+  return Math.fround(Math.min(start + scara * profilO(p, d, D), limita ?? Infinity));
+}
+
+/**
+ * Punctele unui arc dat prin capete și bulge (tan(θ / 4), pozitiv trigonometric), pe altă cale decât din coardă: unghiul
+ * θ = 4 · atan(bulge), raza L / (2 sin(θ / 2)), centrul pe normala din mijlocul coardei, apoi n pași egali ai unghiului.
+ */
+export function puncteArcO(ax: number, ay: number, bx: number, by: number, bulge: number, n: number): [number, number][] {
+  const teta = 4 * Math.atan(bulge), L = Math.hypot(bx - ax, by - ay), r = L / (2 * Math.sin(Math.abs(teta) / 2));
+  // Centrul: la stânga coardei (în sensul a → b) pentru un arc trigonometric mai mic de π, cu distanța r · cos(θ / 2).
+  const mx = (ax + bx) / 2, my = (ay + by) / 2, nxs = -(by - ay) / L, nys = (bx - ax) / L, h = (L / 2) / Math.tan(teta / 2);
+  const cx = mx + nxs * h, cy = my + nys * h, a0 = Math.atan2(ay - cy, ax - cx), out: [number, number][] = [];
+  for (let k = 0; k < n; k++) { const a = a0 + (teta * k) / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return out;
+}

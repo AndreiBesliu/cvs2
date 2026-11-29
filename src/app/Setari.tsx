@@ -25,13 +25,14 @@ import {
 import './setari.css';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
+import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
 export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** Secțiunile ferestrei, în ordine; o secțiune nouă (lipirea, grila, colțurile, ADR 0330 §6) se adaugă aici. */
-export const SECTIUNI_SETARI = ['cote'] as const;
+export const SECTIUNI_SETARI = ['cote', 'panza'] as const;
 export type SectiuneSetari = (typeof SECTIUNI_SETARI)[number];
 
 type Margini = readonly [number, number];
@@ -301,6 +302,7 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.separator', ['limba', 'virgula', 'punct'] as const)} la={(x) => { cifre({ separator: x }); }} />
         <Bifa id={`${id}-cu-unitate`} setare="cifre.cuUnitate" eticheta={t('setari.cote.cu-unitate')} nota={t('setari.cote.cu-unitate.nota')}
           valoare={s.cifre.cuUnitate} la={(x) => { cifre({ cuUnitate: x }); }} />
+        {nr('ecran', 'cifre.ecran', 'setari.cote.ecran', s.cifre.ecran, MARGINI.ecran, (x) => { cifre({ ecran: x }); }, 'setari.cote.ecran.nota')}
         {nr('inaltime', 'cifre.inaltime', 'setari.cote.inaltime', s.cifre.inaltime, MARGINI.inaltime, (x) => { cifre({ inaltime: x }); }, 'setari.cote.inaltime.nota')}
         <Alegere id={`${id}-loc`} setare="cifre.loc" eticheta={t('setari.cote.loc')} valoare={s.cifre.loc}
           valori={v('setari.cote.loc', LOCURI_CIFRA)} la={(x) => { cifre({ loc: x }); }} />
@@ -400,6 +402,20 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
   );
 }
 
+/** Secțiunea Pânza (felia 10.4↑j): cum se poartă pânza cât lucrezi; ținută în browser. */
+function SectiunePanza(): ReactNode {
+  const id = useId();
+  const s = useSetariPanza();
+  return (
+    <div className="setari-sectiune" data-sectiune="panza">
+      <h3 id={`${id}-titlu`}>{t('setari.sectiune.panza')}</h3>
+      <p className="setari-intro">{t('setari.panza.intro')}</p>
+      <Bifa id={`${id}-previzualizare`} setare="panza.previzualizare" eticheta={t('setari.panza.previzualizare')} nota={t('setari.panza.previzualizare.nota')}
+        valoare={s.previzualizare} la={(x) => { schimbaSetariPanza({ ...s, previzualizare: x }); }} />
+    </div>
+  );
+}
+
 export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = null }: {
   /** Secțiunea deschisă la început (⚙ al uneltei Cote: Cotele). */
   readonly sectiune?: SectiuneSetari;
@@ -449,6 +465,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
             ))}
           </nav>
           {aleasa === 'cote' ? <SectiuneCote s={s} virgula={limba === 'ro'} sincron={sincron} /> : null}
+          {aleasa === 'panza' ? <SectiunePanza /> : null}
         </div>
         <div className="butoane">
           <button type="button" data-buton="setari-inchide" onClick={onInchide}>{t('setari.inchide')}</button>

@@ -76,6 +76,9 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Shift adaugă; gestul în modulul editării (`Editare.tsx`, captură înaintea pânzei), geometria în `src/geom/cadru.ts`.
   **Rigla pe marginea foii (ADR 0060)** gata pe 24.10: lungă cât foaia, mutată cu ea, și pe sub bare și panouri (cererea
   owner-ului); linia de cotă pentru formele care ies din foaie (`pozitiaRiglelor`, `cotePeste` în `src/canvas/gradatii.ts`).
+  Din 29.11 (felia 6.W↑, la cererea owner-ului; unită în `main` pe 29.11, `4fb5d741`), fiecare riglă își scrie și capătul:
+  lățimea, respectiv înălțimea foii, și când nu cad pe o gradație rotundă (`capatRigla`, `subCapat`: eticheta gradației
+  de sub capăt se sare).
   **Copierea în rețea și pe cerc (ADR 0061)** gata pe 24.10: `document.copiaza-in-retea`, un pas, piese independente; panoul
   din extensia barei (secțiunea Copiere), cu verdictul comun acțiunii (`motivCopiereRetea`); calculul pur în `src/model/retea.ts`.
   **Editarea nodurilor (ADR 0062)** gata pe 24.10: unealta Noduri (N), prin `document.forma` (nimic nou în pornire); mutarea cu
@@ -104,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v38: v34–v37 sunt date liniilor, vezi deciziile din 29.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v39: v34–v38 sunt date liniilor, vezi deciziile din 29.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -323,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v38 (v34–v37 sunt date liniilor: frezele, „3D din modele”, relieful; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v34–v38 sunt date liniilor: frezele, relieful, „3D din modele”; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -553,6 +556,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   browser care ține de un proiect își pune id-ul lui în cheie, ca foaia activă.** Urmează 15.C↑a-4 („Duplică” și coșul de
   30 de zile) și 15.C↑a-5 (miniatura). Felia: pornirea +0,1 kB (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul
   +0,4 kB (972,2 / 1 200).
+  **„Duplică” și „Proiecte șterse”, coșul de 30 de zile (ADR 0370 §6, §8, felia 15.C↑a-4)** gata pe 29.11, pe aceeași
+  linie (ramura `wip/15.C-proiecte-a4`), unită în `main` pe 29.11 (`b51ed349`). În fereastra „Proiectele”: „Duplică” (o copie cu ultima versiune, cu numele și
+  „(2)”), „Șterge” (proiectul trece în „Proiecte șterse”: înregistrarea din listă primește `sters`, clipa ștergerii),
+  „Readu-l” (30 de zile, `ZILE_COS`) și „Șterge de tot…” (după o întrebare); după 30 de zile, proiectul pleacă singur la
+  curățarea de la pornire (`golesteCosul`, înaintea curățării imaginilor și reliefurilor). Un proiect deschis în vreo filă
+  nu se șterge (`eDeschis`: blocarea de scriitor, cu Web Locks). Un proiect șters nu rămâne „ultimul deschis”, iar deschis
+  din adresa lui se întoarce în listă. **Lista are și proiecte șterse: cine o citește pentru proiectele omului ia
+  `active(lista)`, iar numele sunt singure doar printre ele. Cine ține ceva pe proiect (versiuni numite, miniaturi,
+  legătura cu un fișier) își șterge partea în `stergeDeTot`.** Felia: pornirea +0 (112,7; cu ușa și cu Atelierul 118,5 / 125), totalul +1,1 kB
+  (973,8 / 1 200, cu 16.A↑f-6).
+  **Desenul foii active și foaia pe scurt pe fiecare proiect (ADR 0370 §1, §6, felia 15.C↑a-5)** gata pe 29.11, pe
+  aceeași linie (ramura `wip/15.C-proiecte-a5`, PR-ul `AndreiBesliu/cvs2#92`, împreună cu a-4), unită în `main` pe 29.11 (`b51ed349`). Miniatura e desenul foii active, ca
+  SVG (`src/app/miniatura.ts`, pură: ca în raportul foilor; pe cutii peste 100 000 de caractere), ținută în
+  înregistrarea proiectului împreună cu foaia pe scurt, la 3 s după ultima salvare (`dupaSalvare`) și la deschiderea
+  ferestrei (`tineMiniatura`, într-o singură tranzacție); cartonașul o arată ca imagine. **Cine scrie în înregistrarea
+  unui proiect din afara ferestrei o face într-o singură tranzacție (citește și scrie înregistrarea aceea), nu prin
+  lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
+  `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -677,6 +698,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pe rânduri care trebuie să încapă se probează și cu un font lat** (`--font` pe Verdana; pe Linux, `system-ui` e lat), la 390,
   360 și 320 px. În CI, o probă e2e căzută își lasă urma și captura (`trace` / `screenshot` doar cu `CI`), iar rularea de
   noapte pune contextul paginii în jurnal și păstrează `test-results/` o săptămână: o cădere doar pe Linux se citește de acolo.
+  **Bara de sus și extensia ei, pe două rânduri când nu încap (ADR 0053, completarea din 29.11; felia 3.Az)** gata pe
+  29.11, în sesiunea principală, la cererea owner-ului („as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2
+  randuri”, cu captura ferestrei lui de ~1280 px, unde „3D” ieșea din fereastră), pe `wip/3.Az-extensie-randuri`, unită în `main` pe 29.11 (`4b3a680d`): peste
+  telefon, bara, grupurile ei și extensia se rup pe rânduri; peste 75 rem, rândul barei are o singură coloană (cu trei,
+  extensia lățea grila și nu se rupea); sub 95 rem, butoanele extensiei au 36 px, deci la 1280 px încape pe un rând; foaia
+  se potrivește din nou când extensia iese mai înaltă decât locul ei. **O probă care cere „bara încape la 1280 px” cere și un
+  singur rând (înălțimea sub 60 px): marginea din dreapta singură trece mereu, fiindcă bara se rupe. Un buton nou în
+  extensie nu mai iese din fereastră, dar o poate trece pe două rânduri la 1280 px: `bara.randuri.spec.ts` o spune.**
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -1661,6 +1690,50 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (acum doar cheia `cote`): **o setare nouă a aplicației care se ține în cont intră aici, ca altă cheie, nu într-un
   callable nou.** Pe test și pe live, serverul se publică înaintea site-ului. Cu g, cele „mai târziu” din ADR 0330
   sunt toate făcute. Felia: pornirea +0, totalul +2,9 kB, contul 30,3 / 32.
+  **Cotele au pe pânză mărimea fixă pe ecran (ADR 0330, „Cererile owner-ului din 29.11.2026”, felia 10.4↑h)** gata pe
+  29.11, în sesiunea principală (linia cotelor n-are sesiune), pe `wip/10.4-cote-h`, unită în `main` pe 29.11
+  (`2c68c21b`), la cererea owner-ului („numarul nu
+  scaleaza cu desenul”, cu o foaie de 3,5 m pe care cifra abia se vedea): cifra are pe pânză înălțimea din **Setări ›
+  Cotele › Înălțimea pe ecran** (8–32 px, implicit 12) la orice zoom de la pragul aplicației (`PRAG_ZOOM_COTE`, 6 %) în
+  sus; sub el, cotele se micșorează odată cu desenul. Săgețile, golul, depășirea, linia pusă de aplicație („Cotează
+  selecția”, „Păstrează” din Măsoară), eticheta unei lungimi și pasul liniilor de bază o urmează, în proporția din
+  setări (`stilPeEcran`, `distantaPeEcran`, `src/app/setariCote.ts`, pure). Înălțimea în mm e acum „pe hârtie”:
+  exportul, raportul foilor, „Fă desen din cotă”. **Zoomul în procente are o singură definiție, `src/ui/zoom.ts`.**
+  **În `Cote.tsx`, `stil` e stilul pânzei, iar `stilHartie` cel în mm: ce intră în document sau într-un fișier ia
+  `stilHartie`; o probă e2e care citește mărimi ale unei cote de pe pânză le socotește din scara vederii, nu în mm.**
+  Documentul și serverul, neatinse. Urmează, din aceleași cereri: 10.4↑i (ochiul cotelor pe rândul foii), 10.4↑j
+  (previzualizarea vie la scalare, cu cotele; comutator în Setări, pornit), 10.4↑k (unghiurile în Măsoară), 10.4↑l
+  (pragul de zoom reglat din `/admin`) și, la riglă, mărimea foii scrisă la capăt (6.W↑). Felia: pornirea +0, totalul
+  +0,3 kB (974,1 / 1 200).
+  **Ochiul cotelor, pe rândul foii (ADR 0330, „Implementarea (10.4↑i)”, felia 10.4↑i)** gata pe 29.11, pe
+  `wip/10.4-cote-i`, unită în `main` pe 29.11 (`d37f5223`): ochiul care ascunde cotele unei foi stă pe rândul ei din listă, înaintea lui ⋯, pentru orice foaie
+  cu cote, și una care nu e activă; rândul „Cote (N)” rămâne fără ochi. **O probă e2e ia ochiul de pe rândul foii**
+  (`.lista-vectori [data-foaie] .foaie-cap [data-testid="lista-cote-ochi"]`), nu din `lista-cote`. Felia: pornirea +0.
+  **Previzualizarea vie la scalare și rotire, cu cotele (ADR 0330, „Implementarea (10.4↑j)”, felia 10.4↑j)** gata pe
+  29.11, pe `wip/10.4-cote-j`, unită în `main` pe 29.11 (`4addaab6`): cât se trage de un mâner al uneltei Transformare, formele alese se desenează cum ar ieși,
+  iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, `src/model/transformare.ts`,
+  pură, peste `transforma`); la eliberare intră în document, la Escape nu rămâne nimic. Comutatorul: **Setări › Pânza**
+  (secțiune nouă; `src/app/setariPanza.ts`, `cncvs2.panza`), pornit implicit. **O setare nouă a pânzei intră în
+  `setariPanza.ts` și în secțiunea Pânza. O probă e2e care alege o formă cu altă formă aleasă nu dă clic sub cea aleasă:
+  acolo stă bara plutitoare a selecției, cu butonul de ștergere** (proba feliei a șters așa un cerc).
+  **Unghiurile în Măsoară (ADR 0330, „Implementarea (10.4↑k)”, felia 10.4↑k)** gata pe 29.11, pe `wip/10.4-cote-k`, unită în `main` pe 29.11 (`159d24fe`): cu
+  cursorul pe un colț (două laturi drepte), Măsoară arată unghiul lui fără niciun clic, iar Enter îl păstrează ca o cotă a
+  unghiului; cu amândouă punctele măsurii apăsate pe laturi drepte, măsura spune și unghiul dintre ele, de partea în care
+  s-a dat clic, cu „Păstrează unghiul” (la paralele, distanța dintre ele). Partea pură e `src/model/masuraUnghi.ts`. **Un
+  clic pe o latură, în Măsoară, ține și latura: o probă e2e care măsoară două puncte de pe laturi diferite vede în cip și
+  „Între laturi: …”.**
+  **Un cip plutitor al pânzei care are butoane se ține în zona ei liberă (`useInZona`, `src/app/inZona.ts`): pânza se
+  întinde pe sub panouri, iar proba lui se face și cu fontul lat** (completul unirii a căzut așa: „Păstrează unghiul”,
+  acoperit de panoul din dreapta pe Linux).
+  **Pragul de zoom al cotelor, hotărât de owner din `/admin` (ADR 0330, „Implementarea (10.4↑l)”, felia 10.4↑l)** gata pe
+  29.11, pe `wip/10.4-cote-l`, unită în `main` pe 29.11 (`f5c74714`): în fila Setări a adminului, secțiunea **Aplicația**, cu „Pragul de zoom al cotelor (%)”
+  (1–100, implicit 6) și istoricul lui. Documentul `setari/aplicatie` îl scrie doar owner-ul, prin callable-ul
+  `preferinte` (acțiunea `aplicatie`, pe versiunea văzută, cu auditul `setari.aplicatie`); regula îi dă doar lui citirea.
+  Editorul îl primește cu citirea setărilor din cont (`aplicatie`, în răspunsul lui `citeste`) și îl ține în browser
+  (`cncvs2.cote.prag-zoom`, `src/app/pragZoomCote.ts`); nimic nou la pornire. **O setare nouă a aplicației hotărâtă de
+  owner intră în `shared/setariAplicatie.ts`, ca alt câmp al aceluiași document, cu rândul ei în formularul „Aplicația”
+  (`src/admin/setari/SetariAplicatiei.tsx`) și în istoric (`schimbariAplicatie`).** **Pe test și pe live, serverul se
+  publică înaintea site-ului** (funcția `preferinte`, regulile). Documentul proiectului, neatins.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -1756,6 +1829,35 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   s, nu 187), distanța mai ieftină, câmpul și cota pe benzi, bazinul cotelor (peste 300 000 de puncte, liniile pe N
   workere). **Programele, octet cu octet**; documentul rămâne v32 (v33, nefolosit); nimic pe server. Feliile: pornirea +0,
   totalul +13,8 kB (961,3 / 1 000).
+  **Plafonul programului, înaintea mișcărilor reliefului (ADR 0324, 1a, felia 18.1↑h-10)** gata pe 29.11, unită în `main` pe
+  29.11 (`0f309dcf`), la „1a, 2a, 3a, pornește refuzul devreme” al owner-ului: finisarea și degroșarea reliefului numără,
+  după cote și înaintea oricărei mișcări, liniile G1 pe care postul le-ar scrie (`PLAFON_LINII`, acum în `src/ir`); peste
+  2 000 000, refuzul spune pasul lateral în jurul căruia programul ar încăpea. La 4000², cu pasul 0,3: refuzul în 84 s, cu
+  1,49 GB în vârf (înainte, 10,6 M de mișcări în 3,1 GB, apoi refuzul postului). **Programele care ies, octet cu octet.**
+  Urmează, din ADR 0324: mișcările reliefului ca un bloc de tăieri în IR și proba senderului pe emulator; plafonul urcă abia
+  după probă, cu un ADR nou. Documentul și serverul, neatinse. Felia: pornirea +0, totalul +0,4 kB (973,8 / 1 200).
+  **Relieful 2: stratul din formă (ADR 0325 §1, feliile 19.1↑a și 19.1↑b, aduse din etapa 19)** gata pe 29.11, unite în
+  `main` pe 29.11 (`a9b30218`): cu un relief și vectori aleși, secțiunea **Strat din formă** din panou face un strat nou
+  din contururile lor: profilul (plan, unghi, rotunjit, cupolă) pe distanța exactă de la fiecare celulă la contur, cu
+  înălțimea de start, limita, scara și modul; un pas de anulare. Partea pură e `src/relief/forme.ts` (regiunea
+  par-impar, distanța prin arborele de candidați, doar + − × ÷ și √), calculul în workerul reliefului (cererea
+  `din-forma`); distanța e cea de pe foaie (o matrice neuniformă se refuză). Proba: oracolul pe hârtie (cercul, pătratul,
+  inelul, poligoane la întâmplare față de forța brută) și oracolul 3D pe cupola tăiată. Documentul rămâne v33 (rețeta
+  stratului în document vine cu 19.1↑c, v37 deocamdată); nimic pe server. Feliile: pornirea +0, totalul +4,5 kB
+  (978,3 / 1 200).
+  **3D din modele: cititorul STL, câmpul conservativ, baza modelelor și fereastra „Model 3D” (ADR 0350, ADR 0351, feliile
+  20.1↑a, 20.1↑b și 20.1↑c-1…4, aduse din etapa 20)** gata pe 29.11, în sesiunea cloud a liniei (ramura
+  `wip/20.1-modele3d`), unite în `main` pe 29.11 (`2dc8a1c9`). ADR 0350, acceptat de owner cu „Da, 1a–8a” (în sesiunea
+  liniei). Un `.stl` ales în „Importă…” se citește, se așază și se vede de sus, umbrit, în fereastra „Model 3D”;
+  **„Importă” rămâne oprit până la forma `model` a documentului (v36)**, deci nimic nu ajunge încă pe planșă și nimic nu
+  se taie. Nucleul e `src/model3d/` (`retea.ts`, `stl.ts`, `asezare.ts`, `camp.ts`; regula `model3d-doar-model-geom`),
+  calculat în workerul modelului (`src/jobs/lucratorModel.ts`, `calculModel.ts`, `bazinModel.ts`); rețelele stau în
+  browser (IndexedDB `cncvs2-modele`, `src/app/modelStocare.ts`, după amprentă), iar cele nefolosite pleacă la curățarea
+  de la pornire, după golirea coșului proiectelor. Oracolul independent: `test/oracles/model3d.ts` (drop-cutter-ul
+  exact pe triunghiuri, luat din oracolul reliefului); **corpusul STL e Python** (`test/oracles-py/model3d_corpus.py`,
+  cu `trimesh`, în CI; `test/fixtures/model3d/`). **O rețea de model e o resursă ținută după amprentă: când forma
+  `model` intră în document, își cere locul și în fișierul `.cvs2`** (`FelResursa`, corpusul și oracolul lui; regula de
+  la 15.C↑b). Documentul rămâne v33; nimic pe server. Feliile: pornirea +0, totalul +6,7 kB.
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2255,6 +2357,131 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, noaptea (unirile 92–96 din cloud): **cotele: previzualizarea vie la scalare (10.4↑j), unghiurile în Măsoară
+  (10.4↑k) și pragul de zoom hotărât din `/admin` (10.4↑l); bara de sus pe două rânduri (3.Az); „3D din modele”:
+  cititorul STL, câmpul conservativ și fereastra „Model 3D” (20.1↑a, b, c-1…4), unite în `main`** (sesiunea principală,
+  ramura `unire-2911v`, din `fce097da`). Cotele și bara, lucrate de sesiunea principală la cererile owner-ului din 29.11.
+  **10.4↑j** (`wip/10.4-cote-j`, `66875907`, PR-ul `AndreiBesliu/cvs2#97`), unită în `4addaab6`: cât se trage de un
+  mâner al uneltei Transformare, formele alese se desenează cum ar ieși, cu cotele foii la măsura de atunci;
+  comutatorul stă în Setări › Pânza, pornit implicit (cererea: „cand scalez un vector, vreau sa faca preview activ,
+  inclusiv cu cotele setate. asta ca un toggle in settings, care este default 'on'”); otrăvurile 17 / 17. **10.4↑k**
+  (`wip/10.4-cote-k`, `704c46f6`, PR-ul `#99`), unită în `159d24fe`: cu cursorul pe un colț, Măsoară arată unghiul lui;
+  două laturi apăsate dau unghiul dintre ele, cu „Păstrează unghiul”; la laturi paralele, distanța (cererea: „si vreau
+  sa pot masura si unghiuri si sa fie simplu de facut asta”); otrăvurile 39 / 39. **3.Az** (`wip/3.Az-extensie-randuri`,
+  `53adcdbc`, PR-ul `#98`; ADR 0053, completarea din 29.11), unită în `4b3a680d`: peste telefon, bara de sus și extensia
+  ei se rup pe rânduri când nu încap, iar la 1280 px extensia încape pe un rând (cererea: „as vrea ca atunci cand meniul
+  devine prea lat, sa se lase pe 2 randuri”); otrăvurile 10 / 10. **„3D din modele”** (linia ei, `wip/20.1-modele3d`,
+  `6a16d79c`, PR-ul `#89`; ADR 0350, acceptat de owner cu „Da, 1a–8a”, în sesiunea liniei; ADR 0351), unite în
+  `2dc8a1c9`: oracolul modelelor, scris întâi (20.1↑a); nucleul (`src/model3d/`: cititorul STL, rețeaua, așezarea,
+  câmpul conservativ) și workerul modelului (20.1↑b; otrăvurile 54 / 54); baza `cncvs2-modele`, celula aleasă singură,
+  fereastra „Model 3D” și curățarea rețelelor la pornire (20.1↑c-1…4; otrăvurile 24 / 24, apoi una). Un `.stl` din
+  „Importă…” se citește, se așază și se vede de sus, umbrit; **„Importă” rămâne oprit până la forma `model` (v36)**.
+  **10.4↑l** (`wip/10.4-cote-l`, `67ed0776`, PR-ul `#100`), unită în `f5c74714`: în fila Setări a adminului, secțiunea
+  „Aplicația”, cu „Pragul de zoom al cotelor (%)” (1–100, implicit 6) și istoricul lui; îl scrie doar owner-ul, prin
+  callable-ul `preferinte` (`setari/aplicatie`), iar editorul îl primește cu setările din cont și îl ține în browser
+  (cererea: „imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”); otrăvurile 48 / 48. **La publicare,
+  serverul pleacă înaintea site-ului** (funcția `preferinte`, regulile Firestore). Documentul rămâne v33.
+  **Incidentul de pe drum:** completul primei stive (unirea n, 46292869471) a căzut la un test din 1 119, proba lui
+  10.4↑k: clicul pe „Păstrează unghiul”, acoperit de panoul din dreapta. Cauza, la rădăcină: cipul măsurii ajungea sub
+  panou (pânza trece pe sub docuri), iar cu fontul lat de pe Linux butonul era acoperit de tot (local trecea la 4 px).
+  Reparat pe ramura feliei (`useInZona`, `src/app/inZona.ts`: cipurile plutitoare ale pânzei se țin în zona ei liberă;
+  mutat pe amândouă axele, cipul sare deasupra punctului), cu probele cu fontul lat scrise întâi; stiva, refăcută.
+  Ciocnirile stivei: documentele, catalogul controalelor (scris din nou), traducerile roadmap-ului și `App.tsx`
+  (curățarea rețelelor modelelor, pusă după golirea coșului proiectelor). Porțile, în CI, pe `f5c74714` (completul
+  46299291653, verde): unit 11 351 / 0 (12 sărite, pe Linux), e2e 1 128 / 1 128, funcțiile pe emulatoare 146 / 146,
+  paginile 64 / 64; rapidul, verde. Pornirea 112,9 kB (cu ușa și cu Atelierul 118,7 / 125), totalul
+  992,6 / 1 200 kB, `/admin` 139,6 / 200, contul 30,3 / 32. **`fce097da` (cotele h și i, rigla) e pe test din 29.11, 22:00**
+  (`publica.yml` 46303988498; proba de fum, bună); lotul acesta pleacă acum, cu serverul întâi. **Numerele schemei,
+  hotărâte la raportul liniei frezelor (22:05):** teșirea (16.B↑d, operația `tip: 'tesire'`; la „continua cu 16.B↑d” al
+  owner-ului, raportat de linie) e scrisă și la porți, deci, după regula „felia gata prima ia numărul mai mic”, **v36 e
+  al ei**, cum e în ramura liniei (v34, v35 și v36, toate ale frezelor); **v37 rămâne al reliefului** (19.1↑c, cum e scris
+  la el); **v38 trece la „3D din modele”** (forma `model`, nescrisă încă); **următorul liber, v39**. La 20:30 îi dădusem
+  teșirii v38: nu mai e valabil. **Lotul frezelor:** 16.B↑b (v34), gata pe `9dd9abe0` (completul 46285775292, verde);
+  16.B↑c, c-2 și 16.B↑d-1…d-3, pe `392d4455`, cu completul în lucru (completele lui c căzuseră la
+  `export.privire.spec.ts`: în engleză, la 390 px, o etichetă a desenului încrucișărilor ieșea din fișă; reparat de
+  linie, cu etichete mai scurte); intră peste stivă, cu completul unirii. **De la linii, raportat de ele:** relieful: owner-ul a pornit în sesiunea liniei feliile
+  19.1↑c–f („pornește 19.1↑c”, 16:15; „pornește 19.1↑d”, 17:24; „pornește 19.1↑e”, 17:43; „pornește 19.1↑f”, 18:22);
+  exportul: owner-ul, în sesiunea liniei, la 18:04: „vreau sa unim exporturile astea cu g-code. adica, vreau defpat 2
+  butoate Import/Export. atat!” (feliile 28.8↑t–v, PR-ul `#93`: aduc `main` după 3.Az și își pun probele barei la zi).
+  **Alegerile făcute de sesiunea principală, la owner:** previzualizarea vie se oprește din Setări › Pânza; unghiul unui
+  colț se arată fără clic, iar Enter îl păstrează; cipul măsurii stă în zona liberă a pânzei; în `/admin`, pragul are
+  secțiunea lui („Aplicația”), cu istoric; sub 95 rem, butoanele extensiei barei au 36 px. **La porți, peste lotul
+  acesta:** `unire-2911w` (15.C↑b, fișierul `.cvs2`; completul 46300210162) și `unire-2911x` (3.Cp, placa de întindere
+  a șenilei, Easy 3Draw 18.53.0; completul 46300584747) și `unire-2911y` (15.C↑c, versiunile proiectului deschis,
+  PR-ul `#102`; completul 46303541899).
+- 29.11.2026, seara (a optzeci și noua, a nouăzecea și a nouăzeci și una unire din cloud): **cotele la mărimea de pe ecran
+  (10.4↑h), ochiul cotelor pe rândul foii (10.4↑i) și mărimea foii la capătul riglei (6.W↑), unite în `main`** (sesiunea
+  principală, ramura `unire-2911q`, din `f9f63838`). Toate trei, lucrate de sesiunea principală la cererile owner-ului
+  din 29.11 (linia cotelor n-are sesiune). **10.4↑h** (`wip/10.4-cote-h`, `e1ea1c57`, PR-ul `AndreiBesliu/cvs2#94`; ADR
+  0330, „Cererile owner-ului din 29.11.2026”), unită în `2c68c21b`: cifra unei cote are pe pânză înălțimea din Setări ›
+  Cotele › „Înălțimea pe ecran” (8–32 px, implicit 12) la orice zoom de la prag (6 %) în sus, iar sub el se micșorează
+  odată cu desenul; săgețile, golul și liniile puse de aplicație o urmează; înălțimea în mm rămâne a hârtiei (exportul,
+  raportul, „Fă desen din cotă”); otrăvurile 41 / 41. **10.4↑i** (`wip/10.4-cote-i`, `875f662b`, PR-ul `#95`), unită în
+  `d37f5223`: ochiul care ascunde cotele unei foi stă pe rândul foii din listă, pentru orice foaie cu cote; otrăvurile
+  7 / 7. **6.W↑** (`wip/6.W-rigla`, `95893189`, PR-ul `#96`; ADR 0060, completarea din 29.11), unită în `4fb5d741`:
+  fiecare riglă își scrie capătul, lățimea și înălțimea foii, și când nu cad pe o gradație rotundă; otrăvurile 21 / 21.
+  Documentul rămâne v33; nimic pe server. Cele trei au trecut porțile împreună, în unirea m (`bdd9b960`, peste
+  Proiectele a-4 și a-5); refăcute peste registrul din `main`, cu ciocniri doar în documente, **au exact codul lui
+  `bdd9b960`** (`git diff` gol în afara fișierelor `.md`): completul 46286847530, verde (unit 11 286 / 0, 12 sărite pe
+  Linux; e2e 1 103 / 1 103; funcțiile pe emulatoare 142 / 142; paginile 62 / 62); rapidul 46286847668, verde. Pornirea
+  112,8 kB (cu ușa și cu Atelierul 118,6 / 125), totalul 981,6 / 1 200 kB, `/admin` 138,3 / 200, contul 30,3 / 32.
+  **Alegerile făcute de sesiunea principală, la owner:** 12 px ca mărime implicită a cifrei pe ecran; pragul de zoom
+  rămâne 6 % până la 10.4↑l (reglat de el din `/admin`); ochiul e al foii, iar un ochi pe fiecare cotă e doar o ofertă.
+  **La porți, peste lotul acesta:** unirea n (`d46fa116`: cotele 10.4↑j și 10.4↑k, bara pe două rânduri 3.Az;
+  completul 46292869471). În lucru: 10.4↑l, apoi 15.C↑b (fișierul `.cvs2`).
+- 29.11.2026, seara (a optzeci și opta unire din cloud): **Proiectele: „Duplică” și coșul de 30 de zile (15.C↑a-4),
+  desenul foii pe cartonașul proiectului (15.C↑a-5), unite în `main`** (sesiunea principală, ramura `unire-2911p`, din
+  `14cd04b4`). Linia Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte-a5` (cu a-4 în ea),
+  `ca1ef9ba`, PR-ul `AndreiBesliu/cvs2#92` (ADR 0370 §1, §6, §8: 3a, coșul de 30 de zile), unite în `b51ed349`: în fereastra
+  „Proiectele”, „Duplică” (o copie cu ultima versiune), „Șterge” (proiectul trece în „Proiecte șterse”), „Readu-l” (30
+  de zile) și „Șterge de tot…”; după 30 de zile, proiectul pleacă singur; un proiect deschis în vreo filă nu se șterge.
+  Fiecare cartonaș are desenul foii active și foaia pe scurt, ținute la 3 s după ultima salvare. Otrăvurile: a-4
+  50 / 50, a-5 49 / 50 (una, practic echivalentă). Documentul rămâne v33; nimic pe server. `main` era
+  strămoșul ramurii, deci **arborele unirii e chiar al lui `ca1ef9ba`** și a intrat pe porțile lui: completul
+  46285568871, verde (unit 11 279 / 0, 12 sărite pe Linux; e2e 1 096 / 1 096; funcțiile pe emulatoare 142 / 142;
+  paginile 62 / 62); rapidul, verde. Pornirea 112,7 kB (plafonul 125), totalul 980,9 / 1 200 kB, `/admin` 138,3 / 200.
+  **`main` (`14cd04b4`: Relieful 2, 18.1↑h-10, 16.B↑a, 3.Co) e la publicare pe test** (completul lui 46285479893,
+  verde); lotul acesta pleacă după. **La porți, peste lotul acesta:** unirea m (`bdd9b960`: cotele 10.4↑h și 10.4↑i,
+  rigla 6.W↑; completul 46286847530) și unirea n (`d46fa116`: cotele 10.4↑j și 10.4↑k, bara pe două rânduri 3.Az;
+  completul 46292869471). **Cererile owner-ului din 29.11, seara, în sesiunea principală:** „si, cum am acest buton care poate ascunde cotele unui vector, vreau un buton care ascunde toate cotele dintr-o foaie”
+  (10.4↑i: ochiul cotelor, pe rândul foii); „si vreau sa se vada si marimea maxima a foii pe ruler” (6.W↑); „as vrea ca atunci cand meniul devine prea lat, sa se lase pe 2 randuri”
+  (3.Az, cu o captură a ferestrei lui de ~1280 px). În lucru: 10.4↑l (pragul de zoom al cotelor, reglat din `/admin`),
+  apoi 15.C↑b (fișierul `.cvs2`).
+- 29.11.2026, seara (a optzeci și șaptea unire din cloud): **Relieful 2, stratul din formă (19.1↑a și 19.1↑b), unit în
+  `main`** (sesiunea principală, ramura `unire-2911j`, peste 18.1↑h-10). Linia reliefului, ramura `wip/19.1-relief2`,
+  `6aad4133`, PR-ul `AndreiBesliu/cvs2#91` (ADR 0325 §1; după raportul liniei, owner-ul a acceptat ADR-ul în sesiunea ei
+  cu „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”, apoi „pornește 19.1↑b”: cuvintele, de verificat în transcriere), unite
+  în `a9b30218`: **19.1↑a**, partea pură (`src/relief/forme.ts`: regiunea par-impar din contururi închise, distanța
+  exactă de la centrul fiecărei celule la contur, profilurile plan, unghi, rotunjit și cupolă); **19.1↑b**, „Strat din
+  formă” în panou: relieful ales și vectorii aleși alături dau un strat nou, în workerul reliefului, într-un pas de
+  anulare. Otrăvurile 15 / 15 și 18 / 18. Documentul rămâne v33; nimic pe server. Vârful ramurii mersese mai departe
+  (19.1↑c în lucru, 19.1↑d gata peste ea), deci s-a unit commit-ul raportat. Unirea și-a făcut completul ei, pusă peste
+  stivă (`09f46506`): completul 46274297617, verde (unit 11 268 / 0, 12 sărite pe Linux; e2e 1 081 / 1 081; funcțiile pe
+  emulatoare 142 / 142; paginile 62 / 62); rapidul, verde; în `main`, același cod. La refacerea peste registru, indexul
+  ADR avea rândul 0324 de două ori (cel vechi, „propus”, scos). Pornirea 112,7 kB (cu ușa și cu Atelierul 118,5 / 125),
+  totalul 978,3 / 1 200 kB. **ADR 0325 scrie acum v37** pentru rețeta stratului (19.1↑c), nu v34: numerele sunt cele
+  din decizia de după-amiază (v34 și v35, frezele; v36, „3D din modele”; v37, relieful, deocamdată). **Stiva e goală;**
+  urmează lotul Proiectelor (15.C↑a-4 și a-5) și felia cotelor (10.4↑h), fiecare cu porțile ei.
+- 29.11.2026, seara (a optzeci și șasea unire din cloud): **plafonul programului, înaintea mișcărilor reliefului
+  (18.1↑h-10), unit în `main`** (sesiunea principală, ramura `unire-2911i`, peste 16.B↑a). Linia reliefului, ramura
+  `wip/18.1-relief`, `ec773e06`, PR-ul `AndreiBesliu/cvs2#85` (ADR 0324, răspunsul 1a; la „1a, 2a, 3a, pornește refuzul
+  devreme” al owner-ului, spus în sesiunea liniei), unită în `0f309dcf`: finisarea și degroșarea reliefului numără, după
+  cote și înaintea mișcărilor, liniile pe care postul le-ar scrie; peste 2 000 000, refuzul vine devreme și spune pasul
+  lateral cu care programul ar încăpea (la 4000², pasul 0,3: 84 s și 1,49 GB, în loc de 3,1 GB și refuzul postului la
+  capăt). Corectura ADR-ului, scrisă în el: refuzul nu se poate da înaintea cotelor, fiindcă liniile țin de ele.
+  **Programele care ies, octet cu octet** (49 de amprente, aurul plăcii 18); otrăvurile 13 / 13. Documentul rămâne v33;
+  nimic pe server. Ramura avea `main` de dinaintea Proiectelor, deci unirea și-a făcut completul ei, pusă peste 3.Co și
+  16.B↑a (`1c913710`): completul 46273614792, verde (unit 11 241 / 0, 12 sărite pe Linux; e2e 1 080 / 1 080; funcțiile pe
+  emulatoare 142 / 142; paginile 62 / 62); rapidul, verde; în `main`, același cod (`git diff` gol în afara fișierelor
+  `.md`). Pornirea 112,7 kB, totalul 973,8 / 1 200 kB, `/admin` 138,3 / 200, contul 30,3 / 32. Urmează în stivă 19.1↑a și
+  19.1↑b (`unire-2911j`, completul în lucru), apoi lotul Proiectelor (a-4, a-5). **Tot atunci, de la owner, în sesiunea
+  principală, despre cote** (cu două capturi: o foaie de 3500 × 2000 mm, cu cifra cotei abia vizibilă): „numarul nu
+  scaleaza cu desenul, sau, cel putin asa pare”; „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele
+  setate. asta ca un toggle in settings, care este default 'on'”; la întrebarea cum să se vadă cifrele: mărime fixă pe
+  ecran, dar mai mici sub un prag de zoom („ar trebui sa devina mai mici cand se face zoom de 6%. dar nu este clar. cel
+  mai bine, facem sistemul sa functioneze asa, si imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”); și
+  „vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. Linia cotelor n-are sesiune (arhivată): le ia
+  sesiunea principală, ca felii ale liniei (10.4↑h și următoarele), cu proba întâi; ce se hotărăște intră în ADR 0330.
 - 29.11.2026, după-amiaza (a optzeci și cincea unire din cloud): **roundover cu decalare (16.B↑a), unit în `main`;
   documentul trece pe v33** (sesiunea principală, ramura `unire-2911h`, peste 3.Co). Linia frezelor, ramura
   `wip/16.B-etapa16`, `629c3103`, PR-ul `AndreiBesliu/cvs2#87` (ADR 0306 §5, acceptat de owner pe 29.11 cu 1a–6a: „am

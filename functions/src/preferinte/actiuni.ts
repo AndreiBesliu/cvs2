@@ -3,8 +3,12 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { capabilitatiPlan } from '../../../shared/conturi.ts';
 import { COLECTIE_CONTURI, planEfectiv } from '../../../shared/conturiPlan.ts';
 import {
-  cererePreferinteDin, COLECTIE_PREFERINTE, type CheiePreferinte, type RaspunsCitestePreferinte, type RaspunsScriePreferinte,
+  cererePreferinteDin, cerereSetariAplicatieDin, COLECTIE_PREFERINTE, type CheiePreferinte, type RaspunsCitestePreferinte, type RaspunsScriePreferinte,
 } from '../../../shared/preferinte.ts';
+import {
+  aceleasiSetariAplicatie, CALE_SETARI_APLICATIE, setariAplicatieDin, type RaspunsSetariAplicatie, type SetariAplicatie,
+} from '../../../shared/setariAplicatie.ts';
+import { scrieAudit } from '../audit.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
 
@@ -14,6 +18,10 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * plafonul) și versiunea lui, crescută la fiecare scriere. Scrierea cere capabilitatea `cloud` a planului și versiunea
  * văzută (altfel ciocnire, cu ce e în cont); citirea, doar contul. Documentul e închis clientului: nicio regulă nu-l
  * deschide. Fără audit: sunt datele omului, nu acțiuni ale echipei.
+ *
+ * Setările aplicației hotărâte de owner (felia 10.4↑l; `setari/aplicatie`: pragul de zoom al cotelor) trec tot pe aici:
+ * citirea le întoarce oricui are contul deschis (editorul nu citește Firestore), iar owner-ul le scrie cu acțiunea
+ * `aplicatie`, pe versiunea văzută, cu auditul în aceeași tranzacție.
  */
 
 const intreg = (x: unknown): number => (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : 0);
@@ -26,6 +34,7 @@ function inCont(date: Record<string, unknown> | undefined): { readonly versiune:
 
 const ref = (db: Firestore, uid: string, cheie: CheiePreferinte) =>
   db.collection(COLECTIE_CONTURI).doc(uid).collection(COLECTIE_PREFERINTE).doc(cheie);
+const refAplicatie = (db: Firestore) => db.collection(CALE_SETARI_APLICATIE.colectie).doc(CALE_SETARI_APLICATIE.id);
 
 /** Contul omului și dreptul lui de a scrie (capabilitatea `cloud`, din planul efectiv, ca la deschiderea contului). */
 async function poateScrie(tx: Transaction, db: Firestore, uid: string, acum: number): Promise<boolean> {
@@ -40,8 +49,30 @@ async function poateScrie(tx: Transaction, db: Firestore, uid: string, acum: num
 async function citeste(db: Firestore, uid: string, cheie: CheiePreferinte, acum: number): Promise<RaspunsCitestePreferinte> {
   return db.runTransaction(async (tx) => {
     const scrie = await poateScrie(tx, db, uid, acum);
-    return { ok: true, ...inCont((await tx.get(ref(db, uid, cheie))).data()), poateScrie: scrie };
+    // Setările aplicației (un document lipsă sau stricat: implicitele).
+    const aplicatie = setariAplicatieDin((await tx.get(refAplicatie(db))).data()).setari;
+    return { ok: true, ...inCont((await tx.get(ref(db, uid, cheie))).data()), poateScrie: scrie, aplicatie };
   }, { readOnly: true });
+}
+
+/** Owner-ul schimbă setările aplicației: pe versiunea văzută, cu auditul; aceleași valori nu scriu nimic. */
+async function scrieAplicatia(db: Firestore, uid: string, cerute: SetariAplicatie, vazuta: number, acum: Date): Promise<RaspunsSetariAplicatie> {
+  return db.runTransaction(async (tx) => {
+    if (!(await drepturiIn(tx, db, uid)).owner) throw new HttpsError('permission-denied', 'doar owner-ul schimbă setările aplicației');
+    const r = refAplicatie(db);
+    const s = await tx.get(r);
+    const acolo = setariAplicatieDin(s.exists ? s.data() : undefined);
+    if (acolo.versiune !== vazuta) throw new HttpsError('failed-precondition', 'setările s-au schimbat de când le-ai deschis; reîncarcă fila');
+    // Fără document, în vigoare sunt implicitele: aceleași valori nu scriu nimic.
+    if (aceleasiSetariAplicatie(acolo.setari, cerute)) return { ok: true, schimbat: false, versiune: acolo.versiune };
+    const cand = Timestamp.fromDate(acum);
+    tx.set(r, { schema: 1, ...cerute, versiune: acolo.versiune + 1, modificatLa: cand, modificatDe: uid });
+    scrieAudit(tx, db, {
+      cand, cine: uid, rol: 'owner', actiune: 'setari.aplicatie', tinta: `${CALE_SETARI_APLICATIE.colectie}/${CALE_SETARI_APLICATIE.id}`,
+      inainte: s.exists ? acolo.setari : null, dupa: cerute,
+    });
+    return { ok: true, schimbat: true, versiune: acolo.versiune + 1 };
+  });
 }
 
 async function scrie(db: Firestore, uid: string, cheie: CheiePreferinte, vazuta: number, json: string, acum: Date): Promise<RaspunsScriePreferinte> {
@@ -59,16 +90,17 @@ async function scrie(db: Firestore, uid: string, cheie: CheiePreferinte, vazuta:
 }
 
 /**
- * Callable-ul `preferinte`: `{ actiune: 'citeste', cheie }` sau `{ actiune: 'scrie', cheie, vazuta, json }`; refuzurile sunt
- * `HttpsError`-uri cu motivul.
+ * Callable-ul `preferinte`: `{ actiune: 'citeste', cheie }`, `{ actiune: 'scrie', cheie, vazuta, json }` sau, de la owner,
+ * `{ actiune: 'aplicatie', setari, versiune }`; refuzurile sunt `HttpsError`-uri cu motivul.
  */
 export async function trateazaPreferintele(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(),
-): Promise<RaspunsCitestePreferinte | RaspunsScriePreferinte> {
+): Promise<RaspunsCitestePreferinte | RaspunsScriePreferinte | RaspunsSetariAplicatie> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
-  const c = cererePreferinteDin(data);
+  const c = cerereSetariAplicatieDin(data) ?? cererePreferinteDin(data);
   if (!c) throw new HttpsError('invalid-argument', 'cererea');
   try {
+    if (c.actiune === 'aplicatie') return await scrieAplicatia(db, uid, c.setari, c.versiune, acum);
     if (c.actiune === 'citeste') return await citeste(db, uid, c.cheie, acum.getTime());
     return await scrie(db, uid, c.cheie, c.vazuta, c.json, acum);
   } catch (e) {

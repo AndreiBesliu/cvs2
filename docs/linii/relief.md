@@ -366,5 +366,34 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   așteaptă răspunsul owner-ului la cele trei întrebări (plafonul și ordinea; forma; mai puține puncte).
   - **Înaintea unei optimizări de memorie, întâi plafoanele de pe tot drumul programului:** postul, estimarea și senderul au
     fiecare plafonul lui, iar cel mai mic decide ce iese.
+- **29.11: ADR 0324 acceptat** („1a, 2a, 3a, pornește refuzul devreme”). **18.1↑h-10 gata pe ramură:** după cote, înaintea
+  mișcărilor, liniile scrise sigur se numără prin aceleași parcurgeri ca scrierea (`pentruBucati`, `pentruPunctele`); peste
+  `PLAFON_LINII` (acum în `src/ir`), refuzul, cu pasul în jurul căruia ar încăpea. La 4000², pasul 0,3: refuzul în 84 s, cu
+  1,49 GB în vârf, nu 3,1 GB. Urmează 18.1↑h-11 (blocul de tăieri în IR), la cuvântul owner-ului sau la „continuă”.
+  - **Liniile programului nu se pot ști înaintea cotelor:** palierele se sar și trecerile de sus scriu doar bucățile de sub
+    nivelul lor (un relief plat de 204 800 de puncte, ~7 700 de linii). Un refuz pe numărul punctelor ar fi refuzat programe
+    bune; corectura e în ADR 0324.
+  - **O numărătoare a mișcărilor trece prin aceleași parcurgeri ca scrierea, nu printr-o copie a regulilor:** refactorul a
+    lăsat programele neschimbate (49 de amprente), iar otrăvurile din parcurgeri cad la aurul plăcii 18.
   - **Modelul reliefului e interpolat între centrele celulelor:** un perete „vertical” dintr-o imagine e o pantă de o celulă, deci
     ce lasă o bilă lângă el iese ceva mai mult decât pe hârtie, cu peretele drept; proba e2e cere doar marginea de jos.
+- **29.11: Relieful 2 pornit** (etapa 19, la cuvântul owner-ului transmis de sesiunea principală): ADR 0325 propus, cu schița
+  (<https://claude.ai/artifact/VbJiTrGBivFSbGLtsDusfh>) și șase întrebări; pe ramura `wip/19.1-relief2`, din `main`. Codul
+  (19.1↑a…) pornește după răspunsuri. ADR-urile libere ale liniei: 0326–0329 (apoi 0380–0389, de la sesiunea principală).
+- **29.11: ADR 0325 acceptat** („1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”). **19.1↑a gata pe ramura `wip/19.1-relief2`:** distanța exactă la
+  contur și cele patru profiluri, pure (`src/relief/forme.ts`), față de oracolul pe hârtie. La 4000²: 1,8–2,5 s într-un fir.
+  Urmează 19.1↑b („Strat din formă…”, în workerul reliefului, cu panoul), apoi 19.1↑c (rețeta, v34, cerut întâi sesiunii principale).
+  - **O probă de regiune nu pune centrul unei celule chiar pe contur:** acolo înăuntru și afară sunt ambigue, iar oracolul și
+    codul pot alege diferit fără ca vreunul să greșească.
+  - **Distanța la un arc, în afara baleiajului, e la capătul cel mai apropiat:** o probă doar cu cercuri întregi nu o vede
+    (fiecare direcție e pe un arc); proba poligoanelor din arce la întâmplare o vede.
+- **29.11: 19.1↑b gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑b”): „Strat din formă” în panou (relieful ales și
+  vectorii aleși alături), cererea `din-forma` a workerului reliefului, stratul vizibil prin `document.forma` cu instanța dată
+  (`instantaEditata`). Distanța e cea de pe foaie (G = s · M⁻¹ · W). Cupola din cerc, tăiată, judecată de oracolul 3D; e2e cu
+  harta din browser = harta din Node. Otrăvurile 18 / 18. Pornirea +0, totalul +4,4 kB. Urmează 19.1↑c (rețeta în document,
+  v34, cerută întâi sesiunii principale), apoi 19.1↑d (Zero și Zero Rest).
+  - **Panoul arată relieful doar cu o singură instanță aleasă:** secțiunea „Strat din formă” stă în afara secțiunii Relieful,
+    ca să apară cu mai multe; ținta e citită din arborii pieselor, fără lume (ieftină la fiecare randare).
+  - **O probă a „țintei din afara selecției” folosește o instanță care există:** cu una inexistentă, refuzul vine din altă
+    parte, iar otrava care scoate verificarea scapă (B13).
+
