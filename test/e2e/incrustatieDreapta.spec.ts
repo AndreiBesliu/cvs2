@@ -66,7 +66,7 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   await page.goto('/');
   await dreptunghiMic(page);
   const rol = taierea(page).locator('[data-camp="rol"]');
-  await expect(rol.locator('option')).toHaveText(['exterior', 'interior', 'pe linie', 'buzunar', 'V-carve', 'incrustație în V', 'incrustație cu pereți drepți']);
+  await expect(rol.locator('option')).toHaveText(['exterior', 'interior', 'pe linie', 'buzunar', 'V-carve', 'teșire', 'incrustație în V', 'incrustație cu pereți drepți']);
   await rol.selectOption('incrustatie-drept');
   await expect(taierea(page).locator('[data-camp="inc-lateral"]')).toHaveValue('0,1');
   await expect(taierea(page).locator('[data-camp="inc-fierastrau"]')).toHaveValue('2');

@@ -1,4 +1,4 @@
-import { conversieInBazin, exportInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { conversieInBazin, exportInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
@@ -19,6 +19,7 @@ import { inceputProgram } from '../post/inceput.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
+import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
 import { aleseCuSurori, catePuse, CUTITE_PIESA, type AlegereSurori, type SuroriConversie, type SuroriTaiere } from '../model/surori.ts';
@@ -249,6 +250,14 @@ export function reparaVectorii(doc: Document, cerere: CerereReparare, optiuni: O
  */
 export function leagaVectorii(doc: Document, cerere: CerereLegare, optiuni: OptiuniLegare, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatLegare> {
   return legareInBazin(doc, cerere, optiuni, semnal ? { semnal } : {}, indexFoaie);
+}
+
+/**
+ * Încrucișările unei operații pe fiecare copie a piesei de pe foaie (ADR 0306 §2, felia 16.B↑c-2), în workerul CAM, cu aceeași
+ * funcție ca lucrarea: ce arată modul pânzei „Inversează pe desen…”, cu alternarea implicită (fără inversări).
+ */
+export function incrucisariPeDesen(doc: Document, cerere: CerereIncrucisari, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
+  return incrucisariInBazin(doc, cerere, semnal ? { semnal } : {}, indexFoaie);
 }
 
 /**

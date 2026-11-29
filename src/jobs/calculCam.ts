@@ -16,6 +16,7 @@ import { PLAFON, type Document } from '../model/document.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { repara, verificaPentruPanou, type RezultatReparare, type VerificarePanou } from '../model/reparare.ts';
 import { converteste, type RezultatConversie } from '../model/conversie.ts';
+import { incrucisariPiesei, type RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import { leagaCaile, type RezultatLegare } from '../model/legareCai.ts';
 import { taieInPanouri } from '../model/panouri.ts';
 import { taie, type RezultatTaiere } from '../model/taiere.ts';
@@ -237,7 +238,7 @@ export function calculeazaPotrivirea(doc: Document, dop: number, reliefuri?: Res
 
 /** Răspunsul unei cereri, cu tablourile lui de transferat (ADR 0014). */
 export type RaspunsCalcul = {
-  readonly raspuns: RaspunsExport | RaspunsTraseu | RaspunsSimulare | RaspunsPotrivire | RezumatJob | VerificarePanou | RezultatReparare | RezultatTaiere | RezultatConversie | RezultatLegare
+  readonly raspuns: RaspunsExport | RaspunsTraseu | RaspunsSimulare | RaspunsPotrivire | RezumatJob | VerificarePanou | RezultatReparare | RezultatTaiere | RezultatConversie | RezultatLegare | RezultatIncrucisariPiesei
     | RaspunsCotePlan | Float64Array[];
   readonly transfer: ArrayBuffer[];
 };
@@ -292,6 +293,8 @@ export async function raspunde(c: CerereCam): Promise<RaspunsCalcul> {
       return { raspuns: converteste(c.document, c.cerere, c.indexFoaie ?? 0), transfer: [] };
     case 'legare':
       return { raspuns: leagaCaile(c.document, c.cerere, c.optiuni, c.indexFoaie ?? 0), transfer: [] };
+    case 'incrucisari':
+      return { raspuns: incrucisariPiesei(c.document, c.cerere, c.indexFoaie ?? 0), transfer: [] };
     case 'cote-plan': {
       const r = planulCotelor(c.document, c.fire, c.reliefuri);
       return { raspuns: r, transfer: r.loturi.flatMap((l) => l.cereri.flatMap(transferabileCote)) };

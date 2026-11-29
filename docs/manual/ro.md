@@ -1657,13 +1657,22 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu pereți drepți** (vezi
-[Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
+**V-carve**, **teșire** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
 implicit. Freza în V merge doar pe linie și în V-carve: la V-carve, o freză plată devine una V60 cu același diametru, iar la
 alt rol, o freză în V devine plată. La V-carve, adâncimea e cel mult cât conul frezei (la V60 Ø6, 5,196 mm). Sub rol, **Adâncimea** și **Pasul** se scriu pe toate operațiile formelor alese (cu valori
 diferite, câmpul e gol). O piesă cu mai multe copii își schimbă rolul pentru toate. Traseul arătat se reface singur.
+
+**Teșirea** sapă înăuntrul contururilor închise ale formei (ca V-carve-ul, cu golurile ei) un perete cu secțiunea aleasă, până
+la adâncime, cu orice freză (plată, bilă, toroidală, în V sau profilată): freza coboară inel cu inel spre interior, iar fiecare
+trecere taie cel mult pasul. Sub rol, **Peretele**: **Drept, în unghi (V)**, cu **Unghiul inclus al peretelui** (90° dă un perete
+la 45°), **Rotunjit (muchia rotundă)** sau **Scobit**, cu **Raza peretelui** (implicit cât adâncimea); unde peretele ajunge la
+adâncime, fundul e plat. **Pasul lateral al teșirii** e distanța dintre inele (implicit 10 % din freză; mai mic, peretele iese mai
+neted). La teșire, freza rămâne cea de dinainte; o freză în V cu același unghi ca peretele îl taie exact, iar adâncimea e cel
+mult cât conul ei. Fundul plat al unui V-carve rămâne, ca freză dreaptă a fundului. Un perete desenat din puncte vine doar
+dintr-un proiect care îl are deja.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece
@@ -2133,6 +2142,31 @@ taie doar partea de sus a siluetei, deci rotunjirea iese mai mică. Nota de sub 
 de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel centrul frezei ar ajunge pe desen), iar spre deșeu
 sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
 frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
+
+**Capetele canelurii.** Pe un profil **pe linie**, cu toate căile deschise, grupul **Capetele canelurii** spune cum intră și
+cum iese freza: **Drepte** (coboară drept la fiecare capăt, ca până acum), **La început**, **La sfârșit**, **La amândouă**
+sau **Fus** (adâncimea urcă la 0 spre ambele capete, pe toată lungimea). Pe o rampă, adâncimea crește de la 0 la adâncimea
+canelurii pe **Lungimea rampei (mm)**, **Liniară** (aceeași pantă) sau **Lină** (fără muchie unde se termină rampa); cu o
+freză în V, bilă sau profilată, canelura se subțiază spre capăt. Începutul e capătul de unde pornește freza, deci
+**Direcția** îl schimbă. Fiecare trecere taie cel mult pasul sub cea de dinainte, iar desenul grupului arată fundul și
+trecerile. Rampele trebuie să încapă pe cea mai scurtă cale a rândului (la „La amândouă”, două rampe), iar capetele în rampă
+nu merg cu despărțirea foii: altfel câmpul se înroșește și exportul se oprește, cu motivul.
+
+**Încrucișările împletite.** Pe un profil **pe linie**, cu căi deschise sau închise, bifa **Încrucișări împletite** face din
+căile operației o împletitură: unde două căi se taie (sau o cale cu ea însăși, ca un nod), una trece pe deasupra, neschimbată,
+iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează (deasupra, dedesubt, deasupra), în ordinea căilor
+în operație. Calea de dedesubt se oprește la **Jocul (mm)** de canelura de deasupra (adâncimea 0 acolo) și coboară la loc pe
+**Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
+găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
+un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+
+**Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
+încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de
+dedesubt trece pe deasupra), pe toate copiile piesei de pe foaie; un al doilea clic o pune la loc. Cele întoarse au cercul plin,
+iar banda de sus spune câte sunt. **Gata** (sau Enter) le scrie în proiect, într-un singur pas (Ctrl+Z le scoate), și aduce
+fereastra înapoi; **Renunță** (sau Escape) le lasă cum erau. Lângă buton, fereastra spune câte puncte întoarse are operația; un
+punct rămas fără încrucișare (după ce ai schimbat desenul) pleacă la Gata.
 
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,

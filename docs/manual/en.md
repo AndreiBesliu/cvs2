@@ -1721,7 +1721,7 @@ G-code** window, one card per operation (see [Exporting G-code](#export)); on ex
 
 The **Cutting role** can also be chosen in the properties panel, in the **Cutting** section, for any number of chosen shapes:
 **outside**, **inside**, **on the line**, **left** or **right** (on an open path), **pocket**, **drilling** (circles only),
-**V-carve**, **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
+**V-carve**, **chamfer** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
 [The straight-walled inlay](#incrustatie-drept)). The list shows only the roles that fit all the chosen shapes; “—” when they have different roles. The role is the
 whole shape's: on a letter with holes, outside cuts the outline on the outside and the holes on the inside, while the pocket
 and the V-carve carve the letter with its holes in one go. When the role changes, the cutter, the direction, the depth and the
@@ -1730,6 +1730,15 @@ becomes a V60 of the same diameter, and for another role a V bit becomes flat. F
 cone (5.196 mm for a V60 Ø6). Under the role, **Depth** and **Step down** are
 written on all the operations of the chosen shapes (with different values, the field is empty). A part with several copies
 changes its role for all of them. A shown toolpath updates by itself.
+
+The **chamfer** carves, inside the shape's closed outlines (like the V-carve, with its holes), a wall with the chosen section,
+down to the depth, with any cutter (flat, ball, bull-nose, V or profile): the cutter steps down ring by ring towards the inside,
+and each pass cuts at most the step down. Under the role, **Wall**: **Straight, angled (V)**, with the **Included wall angle**
+(90° gives a 45° wall), **Rounded (round-over)** or **Hollow (cove)**, with the **Wall radius** (by default, the depth); where the
+wall reaches the depth, the bottom is flat. **Chamfer stepover** is the distance between the rings (by default, 10 % of the
+cutter; smaller gives a smoother wall). For a chamfer the cutter stays the one it had; a V bit with the same angle as the wall
+cuts it exactly, and the depth is at most its cone. A V-carve's flat bottom stays, as the bottom's straight cutter. A wall drawn
+from points only comes from a project that already has one.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).
@@ -2221,6 +2230,32 @@ the bit centre would reach the drawing), and towards the waste under how far the
 it the bit would stay entirely in the waste; at the profile's full height, the bit radius minus the flat bottom): past them,
 the field turns red and the export stops, with the limit in the reason. The offset
 works only with a profile bit, on one side.
+
+**The groove ends.** On a profile **on the line**, with all its paths open, the **Groove ends** group says how the bit enters
+and leaves: **Square** (straight down at each end, as before), **At the start**, **At the end**, **At both** or **Spindle**
+(the depth rises to 0 towards both ends, along the whole length). On a ramp, the depth grows from 0 to the groove depth over
+the **Ramp length (mm)**, **Linear** (the same slope) or **Smooth** (no edge where the ramp ends); with a V, ball or profile
+bit the groove narrows towards the end. The start is the end the bit begins from, so **Direction** changes it. Each pass cuts
+at most the step below the one before, and the group's drawing shows the bottom and the passes. The ramps must fit on the
+row's shortest path (with "At both", two ramps), and ramped ends do not work with splitting the sheet: otherwise the field
+turns red and the export stops, with the reason.
+
+**Woven crossings.** On a profile **on the line**, with open or closed paths, the **Woven crossings** box turns the paths of
+the operation into a weave: where two paths cross (or a path crosses itself, like a knot), one goes over, unchanged, and the
+other does not cut next to it. On each path the crossings alternate (over, under, over), in the order of the paths in the
+operation. The path underneath stops at the **Gap (mm)** from the groove on top (depth 0 there) and comes back down over the
+**Ramp length (mm)**, **Linear** or **Smooth**; each pass cuts at most the step below the one before. The crossings are found
+exactly on the drawing; on Export, the toolpath refuses, with the reason and the place: paths that only touch, paths crossing
+at less than 10°, a point where three paths cross, a crossing next to the end of a path, and two crossings too close (the
+passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
+sheet.
+
+**Flip on the drawing…**, below the ramp shape, hides the window and shows the paths of the operation on the canvas, as a weave:
+at each crossing the path underneath is broken and the one on top runs over the gap. A click on a crossing flips it (the path
+underneath goes over), on every copy of the part on the sheet; a second click puts it back. Flipped crossings have a filled
+circle, and the band at the top says how many there are. **Done** (or Enter) writes them to the project in one step (Ctrl+Z
+removes them) and brings the window back; **Cancel** (or Escape) leaves them as they were. Next to the button, the window says
+how many flipped points the operation has; a point left without a crossing (after you changed the drawing) goes on Done.
 
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
