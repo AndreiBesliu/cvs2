@@ -74,6 +74,46 @@ singură („Inversează încrucișarea”, pe desen). Încrucișările se găse
 celule. Câmpul `incrucisari` ține doar abaterile de la alternarea implicită (locul și cine e deasupra), ca o cale schimbată să
 nu lase încrucișări moarte.
 
+**Precizarea (29.11, înaintea feliei 16.B↑c; de aici scrie oracolul independent):**
+
+- **Unde:** pe o operație de profil pe linie (canelura), cu câmpul nou `incrucisari` (mai jos). Căile operației sunt, în ordine,
+  contururile elementelor ei, în ordinea nodurilor (o cale deschisă sau închisă, orice freză). Fără câmp, programul de azi, octet
+  cu octet.
+- **Încrucișările** sunt punctele în care două căi ale operației (sau aceeași cale, cu ea însăși: un nod celtic e adesea o
+  singură cale închisă) se taie, găsite exact pe geometrie (linii și arce), nu pe celule. Fiecare încrucișare are **două treceri**:
+  câte una pe fiecare cale (pe aceeași cale, două poziții s diferite). Se refuză, cu motiv: o atingere fără tăiere (tangentă), un
+  unghi mai mic de 10° între căi, un punct prin care trec mai mult de două treceri (o încrucișare triplă), o încrucișare la mai
+  puțin de 0,01 mm de capătul unei căi deschise.
+- **Alternarea implicită** (răspunsul 3a), deterministă: căile se iau în ordinea lor; pe fiecare cale, trecerile ei se iau în
+  ordinea poziției s (de la începutul căii; la o cale închisă, de la primul ei vârf), cu „următoarea” = deasupra la începutul
+  fiecărei căi. Pe fiecare trecere: dacă încrucișarea ei n-are încă un sus, trecerea ia „următoarea”, iar cealaltă trecere a
+  încrucișării ia opusul; dacă are, trecerea își păstrează ce i s-a dat. Apoi „următoarea” devine opusul trecerii de acum. (Pe o
+  singură cale închisă, alternarea iese perfectă: între două treceri ale aceleiași încrucișări sunt mereu un număr par de treceri.)
+- **Inversările** (`incrucisari.inversate`): o listă de puncte, în coordonatele piesei; fiecare întoarce încrucișarea cea mai
+  apropiată de el, dacă e la cel mult 0,5 mm (cine era dedesubt trece deasupra), după alternare. Un punct fără încrucișare la
+  0,5 mm nu schimbă nimic și se spune ca avertisment („încrucișarea de la (x, y) nu mai e pe desen”): o cale schimbată nu lasă
+  încrucișări moarte în program.
+- **Trecerea de deasupra** se taie neschimbată (cu adâncimea ei, inclusiv capetele de la §1). Lățimea ei la față în punctul
+  încrucișării, `w`, e lățimea frezei ei la adâncimea ei de acolo (plata: diametrul; V-ul: 2·d·tan(θ/2), cu vârful plat adunat;
+  bila și toroidala: din rază; profilul: 2·r(d)).
+- **Trecerea de dedesubt** nu taie în banda de deasupra: pe calea ei, **intervalul oprit** e componenta conexă, care conține
+  poziția încrucișării, a mulțimii {s : distanța de la punctul căii în s la calea de deasupra < w/2 + joc + R_d}, unde `R_d` e
+  jumătatea lățimii la față a frezei de dedesubt la adâncimea operației (deci și la adâncimi mai mici freza rămâne în afara benzii
+  lărgite cu jocul). Pe intervalul oprit, adâncimea e 0 (freza nu taie); de la capetele lui, adâncimea urcă la loc pe
+  `incrucisari.lungimeRampa`, cu forma `incrucisari.forma` (liniar sau lin, ca la §1), până la adâncimea operației, adică
+  d(s) = D·rampa(dist(s, interval) / L) pe fiecare parte. Două intervale oprite care se ating sau se suprapun pe aceeași cale se
+  unesc. Adâncimea finală a căii e minimul dintre aceasta și cea de la §1 (capetele în rampă).
+- **Trecerile pe Z:** ca la §1, fiecare trecere k merge la max(−d(s), −a_k), doar unde d(s) > a_{k−1}; o cale cu intervale oprite
+  are deci mai multe bucăți pe trecere, fiecare pornind în aer, pe fundul trecerii dinainte (la prima, fața plăcii).
+- **Câmpul `incrucisari`** (documentul nou: numărul îl dă sesiunea principală): un obiect pe operație, `joc` (mm, finit, în
+  [0, 50]), `lungimeRampa` (mm, finit, în (0, 10 000]), `forma` opțional (`liniar` sau `lin`; lipsă = `liniar`) și `inversate`
+  opțional (o listă de cel mult 10 000 de puncte `{ x, y }`, finite); alte chei rămân. Potrivirea cu operația (doar profilul pe
+  linie) și refuzurile geometrice sunt ale lucrării, nu ale ușii.
+- **Ce verifică oracolul** (pe programul scris, cu simularea): în inelul dintre w/2 și w/2 + joc de calea de deasupra, în jurul
+  fiecărei încrucișări (pe o lungime de w de o parte și de alta a ei), nimic tăiat; pe calea de dedesubt, în afara intervalului
+  oprit lărgit cu rampa, adâncimea operației (sau a capetelor de la §1); pe intervalul oprit, nimic tăiat de trecerea de dedesubt;
+  pasul pe trecere; alternarea și inversările, pe hârtie.
+
 ### §3 Teșirea cu profil
 
 O operație nouă (`tip: 'tesire'`) pe contururi închise, citite par-impar ca la V-carve: suprafața dorită e
