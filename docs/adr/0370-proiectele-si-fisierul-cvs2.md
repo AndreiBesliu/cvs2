@@ -112,7 +112,7 @@ folosește niciun proiect pleacă la curățarea lor obișnuită. Un proiect des
 | 15.C↑a-1 | Depozitul pe proiecte: id-ul în chei, proiectul filei, blocarea și canalul pe proiect, curățarea care citește toate proiectele. Fără interfață. | unitare pe depozit (două proiecte, două file); proiectul de azi se deschide neschimbat, octet cu octet |
 | 15.C↑a-2 | Lista și fereastra „Proiectele”: proiect nou, deschide, în filă nouă, redenumește; rândul din meniul contului, paleta, Ctrl+O; manualul. | e2e: două proiecte, fiecare cu desenul lui, după reîncărcare |
 | 15.C↑a-3 | Numele proiectului în titlul filei; foaia activă pe proiect; proiectul filei neschimbat cu o lucrare pornită pe mașină. | e2e, cu mașina simulată pentru refuz |
-| 15.C↑a-4 | „Duplică”; „Șterge…” cu „Proiecte șterse” (coșul de 30 de zile, §8). | e2e |
+| 15.C↑a-4 | „Duplică”; „Șterge” cu „Proiecte șterse” (coșul de 30 de zile, §8). | unitare (coșul pe hârtie), e2e |
 | 15.C↑a-5 | Miniatura și foaia pe scurt, pe cartonașul fiecărui proiect. | e2e |
 | 15.C↑b | Fișierul `.cvs2`: „Salvează ca fișier…”, „Deschide un fișier…”, lăsat pe planșă, cu resursele; documentul simplu și `.json.gz`. | oracol independent (Python: `zipfile`, `hashlib`) pe fișierul scris; dus-întors pe aceiași octeți ai documentului; un proiect cu imagine și relief, deschis într-un browser gol |
 | 15.C↑c | Versiunile: lista, data, acțiunea, „Deschide ca proiect nou”. | e2e: o versiune veche deschisă alături, proiectul de acum neatins |
@@ -249,3 +249,40 @@ probe care citeau titlul filei (`fereastra.spec.ts`, `imprimanta.spec.ts`) cer a
 **Mărimea:** pornirea 112,6 → 112,7 kB (cu ușa și cu Atelierul 118,4 → 118,5 / 125), totalul 971,8 → 972,2 / 1 200.
 **Otrăvurile:** `test/otravuri/15.Ca3.py`, 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei).
 
+## Implementarea (15.C↑a-4, 29.11.2026)
+
+- **„Duplică”** (`duplica`, `proiecteBaza.ts`): copia ia ultima versiune a proiectului, cu numărul ei, sub un id nou, și
+  numele lui cu „(2)”. Pentru proiectul filei, fereastra așteaptă întâi salvarea în curs. Imaginile și dalele
+  reliefului nu se copiază: stau în browser după amprentă, deci copia le folosește pe aceleași.
+- **„Șterge”** mută proiectul în **„Proiecte șterse”**: înregistrarea lui din listă primește clipa ștergerii (`sters`),
+  iar versiunile și resursele rămân. Fereastra spune sub listă unde a ajuns proiectul. Secțiunea „Proiecte șterse (N)”
+  apare sub listă doar când are ceva, strânsă; fiecare rând spune câte zile mai poate fi readus.
+- **„Readu-l”** îl pune înapoi în listă; un nume luat între timp primește „(2)”. **„Șterge de tot…”** întreabă pe rând
+  („Ștergi de tot „…”? Nu se mai poate readuce.”), apoi șterge versiunile și înregistrarea.
+- **Un proiect deschis nu se șterge.** Cel al filei are „Șterge” oprit, cu motivul în sfat. Pentru unul deschis în altă
+  filă, fereastra spune să fie închis acolo (`eDeschis`: blocarea de scriitor a proiectului, citită cu Web Locks).
+- **După 30 de zile** (`ZILE_COS`), proiectul pleacă singur la curățarea de la pornire (`golesteCosul`), înaintea
+  curățării imaginilor și a reliefurilor, care le ia apoi pe cele rămase fără proiect.
+- **Numele** sunt singure doar printre proiectele din listă (`active`): numele unui proiect șters e liber la
+  redenumire, la un proiect nou și în numele propus.
+
+**Abaterile de la §8.** „Șterge” nu întreabă și nu are „…”: proiectul se poate readuce, iar întrebarea ar fi un pas în
+plus la fiecare ștergere. Confirmarea de la „Șterge de tot…” e o întrebare pe rând, cu numele proiectului în ea, nu
+numele scris de om. Amândouă se pot întoarce la cuvântul owner-ului.
+
+**Găsite la alegerea otrăvurilor și reparate în felie**, cu probele scrise întâi:
+
+- Proiectul șters rămânea „ultimul deschis în browser” (`cncvs2.proiect`, în `localStorage`), deci o filă nouă s-ar fi
+  deschis chiar pe el. Acum `sterge` trece „ultimul deschis” pe proiectul filei din care s-a șters.
+- Un proiect din „Proiecte șterse”, deschis din adresa lui (un semn de carte, o filă readusă de browser), rămânea
+  șters, cu fila pe el. Acum se întoarce în listă la pornirea filei (`puneTitlulProiectului`, prin `readu`): un proiect
+  în care se lucrează nu e șters.
+
+**Probele:** unitare 5 (`proiecte.lista.test.ts`: înregistrarea unui proiect șters, lista fără cele șterse, zilele
+rămase, ce pleacă după 30 de zile, lista refăcută din versiuni), în browser 9 (`proiecte.spec.ts`: copia, cu ultima
+versiune; ștergerea și readucerea; „Șterge de tot…”; proiectul deschis aici și în altă filă; cele 30 de zile, cu
+ceasul bazei dat înapoi; „ultimul deschis”; numele liber; proiectul șters deschis din adresă). Proba de pe telefon
+măsoară și „Proiecte șterse”, cu întrebarea la vedere.
+
+**Mărimea:** pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 972,7 → 973,7 / 1 200 (măsurat pe ramură, cu 16.A↑f-6 adusă din `main`).
+**Otrăvurile:** `test/otravuri/15.Ca4.py`, 13 / 13 pe hârtie; cele 37 din browser, în lucru la scrierea acestui rând.

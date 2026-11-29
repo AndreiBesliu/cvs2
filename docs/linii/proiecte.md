@@ -61,6 +61,13 @@ principală, pe ramura ei, între uniri.
   Probele: unitară 1, în browser 3; otrăvurile 18 / 18 (4 pe hârtie și 13 în browser din prima; motivul lucrării spus și fără lucrare scăpase, fiindcă proba nu cerea butoanele fără sfat cât nu e nicio lucrare: prinsă după întărirea probei). Pornirea +0,1 kB, totalul +0,4 kB. **Urmează, la rând:** 15.C↑a-4
   („Duplică”, „Șterge…” cu coșul de 30 de zile), 15.C↑a-5 (miniatura și foaia pe scurt), apoi b (fișierul `.cvs2`) și c
   (versiunile).
+- 29.11: **15.C↑a-4 gata** (`cc751baa`, `ef58d68b`, `9d3c19a1`, pe `wip/15.C-proiecte-a4`, din vârful lotului a-1…a-3):
+  „Duplică”, „Șterge” cu „Proiecte șterse” („Readu-l”, „Șterge de tot…”), coșul golit la pornire după 30 de zile.
+  Probele: unitare 5, în browser 9; otrăvurile 13 / 13 pe hârtie, cele 37 din browser în lucru. Pornirea +0, totalul +1,0 kB. Două găuri găsite la
+  alegerea otrăvurilor, reparate cu probele întâi (proiectul șters ca „ultimul deschis”; proiectul șters deschis din
+  adresă). **La owner, cu recomandarea aplicată:** „Șterge” nu întreabă (se poate readuce); la „Șterge de tot…”,
+  întrebarea poartă numele proiectului, fără ca omul să-l scrie. **Urmează:** 15.C↑a-5 (miniatura și foaia pe scurt),
+  apoi b (fișierul `.cvs2`) și c (versiunile).
 
 ## Capcanele găsite la cercetare
 
@@ -85,6 +92,13 @@ principală, pe ramura ei, între uniri.
   (`node scripts/catalog-controale.ts --scrie`).
 - **O probă „nimic nu iese din fereastră” care compară doar cutiile nu vede un text care nu se rupe:** textul iese din
   cutia lui fără s-o lățească. Proba cere și `scrollWidth ≤ clientWidth` pe nume și pe fereastră (otrava E24 din a-2).
+- **Un proiect șters are încă versiuni și poate fi încă „ultimul deschis”** (`cncvs2.proiect`, în `localStorage`): o
+  filă nouă s-ar fi deschis pe el. `sterge` mută „ultimul deschis” pe proiectul filei, iar un proiect șters deschis din
+  adresă se întoarce în listă (a-4). **Cine ține ceva pe proiect (versiuni numite, miniaturi, legătura cu un fișier)
+  își șterge partea în `stergeDeTot` și nu se bazează pe faptul că un id din listă e al unui proiect neșters: lista se
+  citește prin `active(...)`.**
+- **O probă cu o singură versiune nu deosebește „ultima versiune” de „prima”:** proba copiei desenează de două ori
+  înainte de „Duplică” (otrava E03 din a-4 a cerut-o).
 - **Fiecare împingere pe ramură oprește rapidul commit-ului dinainte** (`cancel-in-progress`): hârtiile unei felii și
   felia următoare se împing împreună, o dată, când se cere rapidul pe commit-ul de unit.
 - **`proiectLocal.ts` e în pornire** (7,1 kB rămași sub plafon): lista, fișierul și versiunile stau la cerere.

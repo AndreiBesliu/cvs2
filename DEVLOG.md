@@ -17702,3 +17702,22 @@ următoare din ADR 0370, acceptat).
 - **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
   după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
 
+## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-4 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (felia următoare a liniei Proiectelor, cât CI-ul lotului a-1…a-3 lucrează).
+
+**Started:** 15:15.
+**Completed:** — (otrăvurile din browser, în lucru).
+
+- **Probele întâi:** unitare 5 (coșul pe hârtie), în browser 5 („Duplică”, „Șterge” și „Readu-l”, „Șterge de tot…”,
+  proiectul deschis, cele 30 de zile). Toate cădeau înaintea codului.
+- **Codul:** `proiecteLista.ts` (`sters`, `active`, `sterse`, `zileRamase`, `deGolit`), `proiecteBaza.ts` (`eDeschis`,
+  `duplica`, `sterge`, `readu`, `stergeDeTot`, `golesteCosul`), `Proiectele.tsx` (butoanele, „Proiecte șterse”,
+  întrebarea, rândul de stare), `App.tsx` (coșul, înaintea curățării resurselor); manualul, în ambele limbi.
+- **Găsit la alegerea otrăvurilor:** proiectul șters rămânea „ultimul deschis în browser”; un proiect șters deschis din
+  adresa lui rămânea șters. Trei probe noi, văzute căzând, apoi reparația (`sterge` cu fila; `puneTitlulProiectului`
+  prin `readu`). Întărite: copia ia ultima versiune (proba desenează de două ori), focusul după „Șterge”, „Proiecte
+  șterse” pe telefon, numele unui proiect nou față de cele șterse.
+- **Otrăvurile:** `test/otravuri/15.Ca4.py`, 13 / 13 pe hârtie; cele 37 din browser, în lucru.
+- **Lucrată pe `wip/15.C-proiecte-a4`**, ca împingerile ei să nu oprească porțile lotului a-1…a-3 (`5b6b21b9`).
+
