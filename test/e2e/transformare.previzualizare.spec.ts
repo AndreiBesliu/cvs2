@@ -25,19 +25,33 @@ async function clic(page: Page, p: P): Promise<void> {
   await page.mouse.click(s.x, s.y);
 }
 
-/** Dreptunghiul cu cota lui de sus, apoi unealta Transformare, cu dreptunghiul ales (mânerele la vedere). */
-async function cuCotaSiManere(page: Page): Promise<void> {
+/**
+ * Dreptunghiul cu cota lui de sus, apoi unealta Transformare, cu dreptunghiul ales (mânerele la vedere). Cu `cuCerc`, pe foaie
+ * mai stă un cerc (R15, în (70, 50), înăuntrul dreptunghiului), nealese: previzualizarea nu-l desenează.
+ */
+async function cuCotaSiManere(page: Page, cuCerc = false): Promise<void> {
   await page.goto('/');
   await adauga(page, 'dreptunghi');
+  if (cuCerc) await adauga(page, 'cerc');
   await page.locator('[data-unealta="cote"]').click();
   await expect(strat(page)).toHaveAttribute('data-fel', /.+/);
   await clic(page, { x: 21, y: 79 });
   await clic(page, { x: 119, y: 80.5 });
   await clic(page, { x: 70, y: 100 });
   await expect(cota(page)).toHaveAttribute('data-text', '100');
+  await alegeDreptunghiul(page);
+}
+
+/**
+ * Dreptunghiul, ales cu Selecția (un clic pe latura lui din stânga: sub o formă aleasă stă bara plutitoare a selecției, iar
+ * un clic pe latura de jos, sub cerc, ar cădea pe butoanele ei), apoi unealta Transformare, cu mânerele lui la vedere.
+ */
+async function alegeDreptunghiul(page: Page): Promise<void> {
+  await page.locator('[data-unealta="selectie"]').click();
+  await clic(page, { x: 20, y: 50 });
+  await expect(page.getByTestId('lista-vectori').locator('[data-instanta]').first()).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-unealta="transformare"]').click();
   await expect(page.locator('[data-unealta="transformare"]')).toHaveAttribute('aria-pressed', 'true');
-  await clic(page, { x: 70, y: 20 });
   await expect(page.locator('[data-maner="e"]')).toBeVisible();
 }
 
@@ -63,11 +77,13 @@ async function dreaptaPrevizualizarii(page: Page): Promise<number> {
 }
 
 test('cât se trage de mâner, forma se vede cum ar ieși, iar cota legată arată măsura de atunci; la eliberare intră în document', async ({ page }) => {
-  await cuCotaSiManere(page);
+  await cuCotaSiManere(page, true);
+  await expect(page.getByTestId('lista-vectori').locator('[data-instanta]')).toHaveCount(2);
   await expect(previz(page)).toHaveCount(0);
   // Mânerul din dreapta, dus de la X 120 la X 170: lățimea trece de la 100 la 150 (lipirea poate rotunji la grilă: se citește
   // din cotă, apoi se compară cu forma previzualizată).
   await tragePana(page, 170);
+  // Doar forma aleasă se previzualizează (cercul nealese, nu).
   await expect(previz(page).locator('path')).toHaveCount(1);
   await expect.poll(async () => Number(await cota(page).getAttribute('data-valoare'))).toBeGreaterThan(140);
   const latime = Number(await cota(page).getAttribute('data-valoare'));
@@ -113,9 +129,7 @@ test('Setări › Pânza: cu „Previzualizarea vie” oprită, cât se trage se
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
   await page.reload();
-  await page.locator('[data-unealta="transformare"]').click();
-  await clic(page, { x: 70, y: 20 });
-  await expect(page.locator('[data-maner="e"]')).toBeVisible();
+  await alegeDreptunghiul(page);
   await tragePana(page, 170);
   await expect(page.getByTestId('manere-contur')).toHaveCount(1);
   await expect(previz(page)).toHaveCount(0);
