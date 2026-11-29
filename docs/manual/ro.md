@@ -1059,6 +1059,15 @@ la celula lui, și o pune ca strat nou, ascuns, „înlocuiește”, numit „T�
 ochiul, relieful arată ce rămâne după tăiere (de exemplu lemnul lăsat de bilă lângă un perete); exportat ca imagine pe 16 biți,
 tăietura poate pleca în alt program. Fără operații pe foaie, nimic nu se taie, deci nici stratul nu se face.
 
+**Strat din formă:** alege relieful și, cu Shift + clic, vectorii care îi dau regiunea (contururile închise, citite par-impar:
+un „O” are gol; cele deschise sunt sărite). Secțiunea **Strat din formă** face din ele un strat nou, vizibil, deasupra celorlalte,
+care se taie de îndată. Înălțimea în fiecare celulă vine din distanța d până la contur, pe foaie (un relief mărit o ia la scara
+lui), după **profil**: **Plan** (H peste tot), **În unghi** (d · tan α: un con pe cerc, o piramidă pe pătrat), **Rotunjit**
+(marginea racordată cu raza ρ, apoi platou la H) sau **Cupolă** (H · √(1 − (1 − d / D)²), cu D cea mai mare distanță: pe un cerc
+de rază R, cu H = R, o semisferă). Peste profil: **Înălțimea de start** (adăugată), **Scara** (înmulțește profilul) și
+**Limita** (înălțimea nu trece de ea; gol: fără). **Cum se combină** e modul stratului: „adună” îl pune peste relief, „scade”
+sapă același profil. Stratul e un pas de anulare; în afara regiunii e gol, deci nu atinge restul reliefului.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,
@@ -2080,6 +2089,14 @@ mult înălțimea profilului (la o rotunjire, raza ei): mai adânc, cilindrul fr
 oprește, cu înălțimea în motiv. Lista **Din frezele mele** oferă pe o parte doar profilurile destul de înalte pentru adâncimea
 scrisă. Silueta fără fund plat (care urcă de la axă), urechile, degajările, intrările și despărțirea foii nu merg încă pe o
 margine profilată: exportul se oprește, cu motivul.
+
+**Decalarea marginii.** Pe o margine profilată, sub **Adâncimea**, câmpul **Decalarea (mm)** mută drumul frezei față de
+margine (0 = marginea de mai sus). **Cu minus, spre piesă**: fundul plat al frezei intră în piesă și lasă la adâncime un umăr
+plat, lat cât decalarea, iar rotunjirea începe de la el; de exemplu −1 dă un umăr de 1 mm. **Fără minus, spre deșeu**: freza
+taie doar partea de sus a siluetei, deci rotunjirea iese mai mică. Nota de sub adâncime spune umărul și cât se retrage muchia
+de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel centrul frezei ar ajunge pe desen), iar spre deșeu
+sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
+frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
 
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
