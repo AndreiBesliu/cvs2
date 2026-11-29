@@ -17872,7 +17872,14 @@ panoului „Exportă vectori”: DXF, SVG, PDF, EPS, „Cu conturul foii”, „
   `DialogExport.tsx`, formatul ținut în `App.tsx`; controlul `vectori` al aranjamentului, scos; textele, în modulul
   exportului.
 - **Probele:** `actiuni.export.test.ts`, `export.formate.spec.ts` (4); `vectori.spec.ts`, `cote.export.spec.ts`,
-  `import.spec.ts`, `cont.spec.ts`, pe drumul nou. **Otrăvurile:** `28.8v.py`.
+  `import.spec.ts`, `cont.spec.ts`, `proiect.spec.ts` (motivul în fereastră), pe drumul nou. Suita completă din browser a
+  găsit telefonul culcat (rândul titlului rupt pe două: fișelor le rămâneau 98 px din 120) și proba filei care citește:
+  amândouă reparate, apoi 57 / 57. Proba podului WiFi cade aici și pe bază (mediul, nu felia).
+- **Otrăvurile:** `28.8v.py`, 15 / 15; ancorele `10.4c2.py` E01–E03 și `28.1c.py` C02, mutate pe codul nou.
+- **Mărimea:** pornirea +0,2 kB (112,9; cu ușa și cu Atelierul 118,7 / 125), totalul +0,5 kB (981,2 / 1 200, față de
+  `main` `a9b30218`: 978,4).
+
+**Completed:** 29.11, 19:10.
 
 ## 2026-11-29 — Linia reliefului: Relieful 2, ADR 0325 propus (Model: Claude Opus 5.5)
 
