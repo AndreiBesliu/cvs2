@@ -53,6 +53,14 @@ o('B13', CN, "    const pas = raza > tol ? 2 * Math.acos(1 - tol / raza) : Math.
 o('B14', JB, "    if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {", "    if (can !== undefined && latura === 'pe-linie') {", 'm',
   'capetele drepte trec prin drumul canelurii: alt program decât cel de azi')
 o('B15', LU, "          ...(o.canelura !== undefined ? { canelura: o.canelura } : {}),\n", '', 'm', 'capetele nu ajung la tăietură: canelura dreaptă')
+# ── Documentul (v34) ─────────────────────────────────────────────────────────────────────────────────────────────
+o('D01', 'src/model/schemaDocument.ts', "    capete: v.picklist(['drept', 'inceput', 'sfarsit', 'amandoua', 'fus']),", "    capete: v.string(),", 'd',
+  'ușa primește orice text drept capete')
+o('D02', 'src/model/schemaDocument.ts', "    lungimeRampa: v.optional(pozitiv(PLAFON.latura)),", "    lungimeRampa: v.optional(v.number()),", 'd',
+  'ușa primește o lungime a rampei de 0, negativă sau NaN')
+o('D03', 'src/model/migrari.ts', "      if (ob(o) && Object.hasOwn(o, 'canelura')) {", "      if (false) {", 'd',
+  'un v33 cu `canelura` migrat pe tăcute la v34')
+o('D04', 'src/model/migrari.ts', "  33: v33v34,\n", '', 'd', 'fără migrarea v33 → v34: documentele de ieri nu se mai deschid')
 # ── Fereastra (partea pură) ──────────────────────────────────────────────────────────────────────────────────────────
 o('C01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie' && p.caiDeschise === true;", "  return p.tip === 'profil' && p.latura === 'pe-linie';", 'm',
   'capetele oferite și pe o buclă închisă')
@@ -83,6 +91,7 @@ o('E05', EC, "      ...((l) => (l !== undefined ? { lungimeCale: l } : {}))(lung
   'rândul fără lungimea căii: rampele care nu încap trec de fereastră')
 
 SETURI = {
+    'd': ['test/unit/document.v34.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
     'm': ['test/unit/canelura.rampa.test.ts', 'test/unit/export.canelura.test.ts', 'test/unit/export.grupuri.test.ts'],
 }
 E2E = ['test/e2e/export.canelura.spec.ts']
