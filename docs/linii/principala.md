@@ -155,6 +155,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 29.11.2026, noaptea (după a suta unire din cloud)
+
+- **29.11, 23:31: Proiectele 15.C↑b, 3.Cp a atelierului și Proiectele 15.C↑c unite în `main`** (`4ac1eca5`, `bf9cc268`,
+  `aec64ab5`; unirile 98–100). Dovada: completul stivei (`unire-2911y`, 46303541899, pe `1053490e`, verde: unit
+  11 378 / 0, e2e 1 147 / 1 147, funcțiile pe emulatoare 146 / 146, paginile 64 / 64). Refăcute peste `main`-ul reparat
+  (`e14517a0`), au codul lui `1053490e` plus reparațiile incidentului (doar probe și CI). PR-urile `#101`, `#88`, `#102`.
+  - **Publicarea:** pe test e tot `fce097da`. Rapidul lui `e14517a0` a fost oprit de împingerea lui `aec64ab5` (rapidul
+    ține o singură rulare pe ramură), deci bucla lui a ieșit cu „rapidul nu e verde”. Bucla, pornită din nou pe vârful
+    lui `main` (registrul acesta, doar `.md`: nu pornește alt rapid). Pleacă tot ce e în `main` de la 10.4↑j încoace,
+    cu serverul întâi (funcția `preferinte`, regulile).
+  - **Frezele, la porți peste `main`-ul acesta:** `unire-2911s2` (`b3f18f24`: + 16.B↑b din `9dd9abe0`, + c, c-2,
+    d-1…d-3 din `392d4455`; completul 46312184149). Registrul acesta a intrat peste `aec64ab5`, deci cele două uniri
+    se refac peste el (doar `.md` diferă) și se compară codul. Alt complet în lucru: `unire-2911z` (46309022772).
+    **Nu se împinge cod în `main` cât rulează rapidul lui `aec64ab5`.**
+  - **Mesajele:** atelierului, scris (3.Cp în `main` → aduce `main`, împinge 3.Cq). De scris la unirea frezelor:
+    frezelor (aduce `main`, raportează d-4), reliefului (v36 în `main` → migrarea v36 → v37, raportează c–i),
+    exportului (aduce `main` din nou înaintea raportului t–v); apoi liniei „3D din modele”, când v37 e în `main`.
+
 ## Starea pe 29.11.2026, noaptea (după a nouăzeci și șaptea unire din cloud)
 
 - **29.11, 23:35: incident pe `main`, reparat înainte.** Completul lui `8e2978ba` (46305760705), roșu la două probe
@@ -550,6 +568,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI
   (urma probei căzute) nu se pot descărca din container: gazda lor e oprită de rețeaua mediului.
 - **Un complet „cancelled” fără probe căzute e limita job-ului:** se citesc duratele pașilor (`gh run view --json jobs`).
+- **O împingere cu cod în `main` oprește rapidul commit-ului dinainte** (29.11: `rapid.yml` ține o singură rulare pe
+  ramură, `cancel-in-progress`), deci bucla de publicare a acelui commit iese cu „rapidul nu e verde”. Bucla se
+  pornește pe vârful lui `main`, iar între două împingeri cu cod se lasă rapidul să se termine. Un commit doar cu
+  `.md` (registrul) nu pornește rapidul și nu-l oprește pe cel în lucru.
 
 - **Un set de otrăvuri pe emulatoare are un singur fișier de probă** (29.11, 10.4↑l): două fișiere rulate deodată pe
   același emulator Firestore își șterg datele una alteia, iar baza iese roșie fără nicio otravă (15 căderi). Câte un set
