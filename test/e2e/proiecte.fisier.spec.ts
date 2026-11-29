@@ -7,7 +7,8 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { citesteCvs2 } from '../../src/app/fisierCvs2.ts';
+import { citesteCvs2, scrieCvs2 } from '../../src/app/fisierCvs2.ts';
+import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import { adauga } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
 
@@ -162,7 +163,6 @@ test('un fișier care nu e un proiect e refuzat cu motivul lui, iar lista rămâ
   await expect(eroare).toHaveText('„text.cvs2” nu e un fișier de proiect (.cvs2).');
   await expect(cartonase(page)).toHaveCount(1);
   // O arhivă adevărată, cu documentul stricat: refuzul ușii documentului, cu motivul ei.
-  const { scrieCvs2 } = await import('../../src/app/fisierCvs2.ts');
   const stricat = scrieCvs2({ nume: 'Stricat', data: '2026-11-29T18:30:00.000Z', aplicatie: 'proba', schema: 33, document: '{"schema":33}', resurse: [], miniatura: null, faraResurse: false });
   if (!stricat.ok) throw new Error(stricat.motiv);
   await aduce(page, Buffer.from(stricat.octeti), 'stricat.cvs2');
@@ -178,7 +178,7 @@ test('un fișier care nu e un proiect e refuzat cu motivul lui, iar lista rămâ
 
 /** Un document bun, cel al proiectului filei după un dreptunghi adăugat și scos din nou (textul ținut de browser). */
 async function documentGol(page: Page): Promise<string> {
-  await fereastra(page).locator('[data-buton="inchide"]').click();
+  if (await fereastra(page).isVisible()) await fereastra(page).locator('[data-buton="inchide"]').click();
   await adauga(page, 'dreptunghi');
   await expect(randuri(page)).toHaveCount(1);
   await expect.poll(() => textTinut(page)).toContain('"piese":[{');
@@ -186,3 +186,64 @@ async function documentGol(page: Page): Promise<string> {
   await deschideFereastra(page);
   return text;
 }
+
+test('o imagine de pe foaie trece prin fișier în ambele sensuri: deschis, proiectul o are în browser; salvat din nou, fișierul o are, cu aceiași octeți', async ({ page }) => {
+  await page.goto('/');
+  await pornita(page);
+  // O imagine PNG adevărată (4 × 2 px), făcută în pagină.
+  const png = Buffer.from(await page.evaluate(async () => {
+    const c = new OffscreenCanvas(4, 2), g = c.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.fillStyle = '#c33';
+    g.fillRect(0, 0, 4, 2);
+    return [...new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())];
+  }));
+  const sursa = await sha256(png);
+  // Documentul: cel al unui proiect cu un dreptunghi, cu imaginea pusă pe foaie.
+  const doc = JSON.parse(await documentGol(page)) as { foi: Array<Record<string, unknown>> };
+  doc.foi[0] = { ...doc.foi[0], imagini: [{ id: 'img1', sursa, nume: 'poza.png', x: 10, y: 10, latime: 40, inaltime: 20, rotire: 0, opacitate: 0.4, vizibila: true, fixata: true }] };
+  const scris = scrieCvs2({
+    nume: 'Cu poza', data: '2026-11-29T18:30:00.000Z', aplicatie: 'proba', schema: (doc as unknown as { schema: number }).schema, document: jsonCanonic(doc),
+    resurse: [{ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(png), tip: 'image/png', latimePx: 4, inaltimePx: 2 }], miniatura: null, faraResurse: false,
+  });
+  if (!scris.ok) throw new Error(scris.motiv);
+  await aduce(page, Buffer.from(scris.octeti), 'cu-poza.cvs2');
+  await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „Cu poza”.');
+
+  // Imaginea e în baza imaginilor, cu tipul și mărimea ei din fișier.
+  const pastrata = await page.evaluate(async (cheie) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-imagini');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const x = await new Promise<{ tip: string; latimePx: number; inaltimePx: number; octeti: Blob } | undefined>((ok, eroare) => {
+      const r = db.transaction('imagini').objectStore('imagini').get(cheie);
+      r.onsuccess = () => { ok(r.result as never); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return x ? { tip: x.tip, latimePx: x.latimePx, inaltimePx: x.inaltimePx, marime: x.octeti.size } : null;
+  }, sursa);
+  expect(pastrata).toEqual({ tip: 'image/png', latimePx: 4, inaltimePx: 2, marime: png.length });
+
+  // Deschis, proiectul își arată imaginea în panoul foii, fără „lipsă”.
+  await carton(page, 'Cu poza').locator('[data-buton="deschide"]').click();
+  await expect(page).toHaveTitle('Cu poza · CNC Vector Studio');
+  await expect(page.getByTestId('prop-imagini')).toBeVisible();
+  await expect(page.locator('[data-motiv="imagine-lipsa"]')).toHaveCount(0);
+
+  // Salvat din nou ca fișier: imaginea e în el, cu aceiași octeți.
+  await deschideFereastra(page);
+  await carton(page, 'Cu poza').locator('[data-buton="fisier"]').click();
+  const [d] = await Promise.all([page.waitForEvent('download'), panou(page).locator('[data-buton="fisier-salveaza"]').click()]);
+  // Numele cu diacritice e probat în `fisierCvs2.test.ts`: un browser pornit fără UTF-8 le pierde la descărcare.
+  expect(d.suggestedFilename()).toBe('Cu poza.cvs2');
+  const r = await citesteCvs2(new Uint8Array(await readFile(await d.path())), sha256);
+  expect(r.ok).toBe(true);
+  if (!r.ok) return;
+  expect(r.resurse).toHaveLength(1);
+  const i = r.resurse[0];
+  expect(i?.fel === 'imagine' && [i.amprenta, i.tip, i.latimePx, i.inaltimePx, Buffer.from(i.octeti).equals(png)]).toEqual([sursa, 'image/png', 4, 2, true]);
+});
+

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
 import {
-  caleResursa, citesteCvs2, FORMAT_CVS2, LIMITE_CVS2, scrieCvs2, VERSIUNE_CVS2, type CerereCvs2, type ResursaCvs2,
+  caleResursa, citesteCvs2, FORMAT_CVS2, LIMITE_CVS2, numeFisier, scrieCvs2, VERSIUNE_CVS2, type CerereCvs2, type ResursaCvs2,
 } from '../../src/app/fisierCvs2.ts';
 
 /**
@@ -190,3 +190,14 @@ test('un fișier peste limite e refuzat ca prea mare, înaintea oricărei ampren
   assert.equal((await citesteCvs2(o, numara)).ok, true);
   assert.equal(amprente, 3);
 });
+
+test('numele fișierului: numele proiectului, cu diacriticele lui; semnele oprite de sistemul de fișiere devin liniuțe', () => {
+  assert.equal(numeFisier('Proiect 1'), 'Proiect 1.cvs2');
+  assert.equal(numeFisier('Raft de cărți'), 'Raft de cărți.cvs2');
+  assert.equal(numeFisier('a/b\\c:d*e?f"g<h>i|j'), 'a-b-c-d-e-f-g-h-i-j.cvs2');
+  assert.equal(numeFisier('tab\there'), 'tab-here.cvs2');
+  assert.equal(numeFisier('  Masă.  '), 'Masă.cvs2');
+  assert.equal(numeFisier('...'), 'proiect.cvs2');
+  assert.equal(numeFisier(''), 'proiect.cvs2');
+});
+

@@ -49,6 +49,15 @@ export interface ManifestCvs2 {
   readonly resurse: readonly ResursaManifest[];
 }
 
+/**
+ * Numele fișierului unui proiect: numele lui (cu diacritice), fără semnele pe care un sistem de fișiere nu le primește și
+ * fără punctele și spațiile de la capăt; un nume rămas gol dă `proiect.cvs2`.
+ */
+export function numeFisier(nume: string): string {
+  const curat = [...nume].map((c) => (/[<>:"/\\|?*]/.test(c) || c.charCodeAt(0) < 32 ? '-' : c)).join('').trim().replace(/[. ]+$/, '');
+  return `${curat === '' ? 'proiect' : curat}.cvs2`;
+}
+
 /** Calea unei resurse în arhivă: dosarul felului ei, sub amprentă. */
 export function caleResursa(fel: FelResursa, amprenta: string): string {
   return fel === 'imagine' ? `resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json` : `resurse/relief/dale/${amprenta}`;

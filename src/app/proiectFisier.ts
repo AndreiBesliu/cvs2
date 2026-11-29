@@ -5,7 +5,7 @@
  * să acopere nimic. Formatul e în `fisierCvs2.ts` (pur). Vine la cerere, cu fereastra „Proiectele”.
  */
 import { versiuneDin } from '../../shared/versiune.ts';
-import { citesteCvs2, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
+import { citesteCvs2, numeFisier, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
 import { citeste as citesteImaginea, pastreaza as pastreazaImaginea, surseDinTexte } from './imaginiFoaie.ts';
 import { documentDinText } from './proiectLocal.ts';
 import { citesteLista, proiectDinDocument, ultimaVersiune } from './proiecteBaza.ts';
@@ -28,12 +28,6 @@ async function sha256(o: Uint8Array): Promise<string> {
   let s = '';
   for (const b of h) s += b.toString(16).padStart(2, '0');
   return s;
-}
-
-/** Numele fișierului: numele proiectului, fără semnele pe care un sistem de fișiere nu le primește. */
-export function numeFisier(nume: string): string {
-  const curat = [...nume].map((c) => (/[<>:"/\\|?*]/.test(c) || c.charCodeAt(0) < 32 ? '-' : c)).join('').trim().replace(/[. ]+$/, '');
-  return `${curat === '' ? 'proiect' : curat}.cvs2`;
 }
 
 /** Resursele pe care le numește documentul și sunt în browser, și câte lipsesc. */
