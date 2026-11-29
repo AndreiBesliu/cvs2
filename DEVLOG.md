@@ -17579,7 +17579,7 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 **Prompt:** „ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”
 
 **Started:** 13:50.
-**Completed:** în lucru (Proiectele: cercetarea și ADR 0370).
+**Completed:** 14:10 (plafonul și liniile); Proiectele așteaptă răspunsurile owner-ului la ADR 0370.
 
 - **Plafonul:** ADR 0147 (1 000 → 1 200 kB; pornirea rămâne 125), constanta porții, indexul, traducerea; rapidul pe
   `unire-2911b`.
@@ -17587,3 +17587,7 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
   prin `send_message`; 3D din modele (`wip/20.1-modele3d`, ADR 0350–0369) și Proiectele (`wip/15.C-proiecte`, ADR
   0370–0379, în sesiunea principală), cu notele lor în `docs/linii/`.
 - **De la linia reliefului:** ADR 0324 propus (`a5543e0a`), de unit la rapidul verde.
+- **În `main`:** `6c620127` (rapidul 46259589786, verde). Ramurile `wip/20.1-modele3d` și `wip/15.C-proiecte`, făcute
+  din el; sesiunea liniei 3D din modele, pornită din container (`create_session`).
+- **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
+  versiunile; patru întrebări la owner.

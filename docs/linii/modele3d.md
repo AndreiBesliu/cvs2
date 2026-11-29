@@ -66,4 +66,5 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 ## Starea
 
-- 29.11: nota și ramura, făcute de sesiunea principală. Nimic altceva încă.
+- 29.11: nota și ramura, făcute de sesiunea principală; sesiunea liniei, pornită de ea la 14:03, cu brief-ul ca prim
+  mesaj. Urmează ADR 0350 propus.
