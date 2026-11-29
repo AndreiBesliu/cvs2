@@ -40,8 +40,8 @@ o('F14', F, "    case 1: return [c, 0 - s];", "    case 1: return [c, s];", 'uni
 # F15 (seria pe tot cadranul, fără simetrie) e practic echivalentă: seria până la x²³ e exactă la 1e-15 și la 90°; scoasă.
 o('F16', C, "  const motiv = motivOperatie(c.operatie, g);\n  if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };\n", "", 'unit',
   'workerul nu judecă operația')
-o('F17', C, "  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  return dinValori(operatiePeStrat(",
-  "  if (!h) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  return dinValori(operatiePeStrat(",
+o('F17', C, "  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  const v = grilaDinDale(c.nx, c.ny, d.dale), dupa",
+  "  if (!h) return { ok: false, cod: 'harta' };\n  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);\n  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };\n  const v = grilaDinDale(c.nx, c.ny, d.dale), dupa",
   'unit', 'o hartă a altei grile primită')
 # F18 (fără garda „aceeași hartă” din ajutor) e echivalentă: `cuStratCopt` întoarce null pentru aceeași hartă; scoasă.
 o('F19', A, "  return { ok: true, forma: cuStratCopt(f, s.id, r.amprenta) };", "  return { ok: true, forma: { ...f, straturi: f.straturi.map((x) => (x.id === s.id ? { ...x, dale: r.amprenta } : x)) } };", 'e2e',
