@@ -2224,9 +2224,33 @@ nav button[aria-pressed='true'] {
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  min-width: 3.75rem;
+  min-width: max(3rem, var(--tinta));
   min-height: var(--tinta);
-  padding: 0 var(--sp-3);
+  padding: 0 var(--sp-2);
+}
+
+/*
+ * Pe un ecran scund (telefonul culcat), titlul și formatele stau pe un singur rând, ca fișelor să le rămână locul (o treime
+ * din fereastră): titlul se scurtează cu „…” dacă nu încape (rar: la 640 px încape întreg), cartonașele nu se rup.
+ */
+@media (max-height: 30rem) {
+  .dx-cap {
+    flex-wrap: nowrap;
+    gap: var(--sp-2);
+    padding-inline: var(--sp-3);
+  }
+
+  .dx-cap > h2 {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dialog .dx-carduri.dx-formate {
+    flex: none;
+    flex-wrap: nowrap;
+  }
 }
 
 /* Vectorii (ADR 0294) și motivul unui G-code oprit: în locul listei și al fișelor, cu derularea lor. */
