@@ -1073,6 +1073,10 @@
       "ro": "Personalul",
       "en": "Staff"
     },
+    "2e8b7b05f15e4428": {
+      "ro": "**Unghiurile în Măsoară** (fără mașină; ADR 0330, „Implementarea (10.4↑k)”; în sesiunea principală, pe `wip/10.4-cote-k`, după 10.4↑j, la „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta” al owner-ului). Măsoară arăta doar unghiul liniei față de orizontală. Acum, cu cursorul pe un colț (două laturi drepte), arată unghiul lui fără niciun clic, iar Enter îl păstrează ca o cotă a unghiului; cu amândouă punctele măsurii apăsate pe laturi drepte, măsura spune și unghiul dintre ele, de partea în care s-a dat clic, cu „Păstrează unghiul”; la laturi paralele, distanța dintre ele. Două puncte măsoară ca înainte. **Proba:** `cote.masura.unghi.test.ts` (7, pe hârtie), `cote.masura.unghi.spec.ts` (6). **Otrăvurile:** `10.4k.py`. Documentul și serverul, neatinse.",
+      "en": "**Angles in Measure** (no machine; ADR 0330, “Implementation (10.4↑k)”; in the main session, on `wip/10.4-cote-k`, after 10.4↑j, at the owner's “si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”). Measure showed only the angle of the line from the horizontal. Now, with the pointer on a corner (two straight sides), it shows its angle with no click, and Enter keeps it as an angle dimension; with both points of the measurement clicked on straight sides, the measurement also gives the angle between them, on the side where you clicked, with “Keep the angle”; for parallel sides, the distance between them. Two points measure as before. **Proof:** `cote.masura.unghi.test.ts` (7, on paper), `cote.masura.unghi.spec.ts` (6). **Mutations:** `10.4k.py`. The document and the server, untouched."
+    },
     "2eb47281c87512c5": {
       "ro": "PDF-urile scanate",
       "en": "Scanned PDFs"
@@ -2928,6 +2932,10 @@
     "83fdcd79d7ccb525": {
       "ro": "Extensiile, stările de lângă drumul bun: stările rupte",
       "en": "Extensions, the states beside the happy path: the broken states"
+    },
+    "8406dc53d443f24f": {
+      "ro": "Unghiurile în Măsoară",
+      "en": "Angles in Measure"
     },
     "840a57fccc735807": {
       "ro": "3.Tr (elicea de barcă)",
