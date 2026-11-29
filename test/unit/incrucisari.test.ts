@@ -321,6 +321,7 @@ test('un cerc dedesubt: bucla închisă se taie dintr-o margine a intervalului o
 test('refuzurile: tangenta, sub 10°, încrucișarea triplă, lângă capăt, prea aproape, altă latură, rampa intrării, despărțirea', () => {
   const cazuri: ReadonlyArray<readonly [string, Liber, RegExp]> = [
     ['tangenta', doc(op({ incrucisari: INC }), [A, el('b', { tip: 'cerc', raza: 10 }, 60, 70)]), /se ating fără să se taie/],
+    ['o bucată comună', doc(op({ incrucisari: INC }), [A, el('b', linie(50, 0), 30, 60)]), /se ating fără să se taie \(o bucată comună/],
     ['sub 10°', doc(op({ incrucisari: INC }), [A, el('b', linie(100, 10), 10, 55)]), /se taie sub 10°/],
     ['triplă', doc(op({ noduri: ['a', 'b', 'c'], incrucisari: INC }), [A, B, el('c', linie(100, 100), 10, 10)]), /mai mult de două treceri/],
     ['lângă capăt', doc(op({ incrucisari: INC }), [A, el('b', linie(0, 50), 60, 59.995)]), /prea aproape de capătul/],
@@ -349,4 +350,86 @@ test('cu freza în V: lățimea din con la D; arcele căilor cu treceri de dedes
     assert.ok(r <= 30 + 1e-9 && r >= 30 - 0.0011, `(${x}, ${y}): la ${r} de centru`);
   }
   assert.equal(aleElementului(p, 'i/a').filter((m) => m.tip === 'taiere' && m.la.Z !== undefined && m.la.X === undefined).length, 2);
+});
+
+/** Bucățile de tăiere ale unui element, ca segmente (de unde pornește freza, unde ajunge), cu pozițiile moștenite. */
+function segmenteTaiere(ms: readonly Miscare[]): Array<readonly [readonly [number, number, number], readonly [number, number, number]]> {
+  let x = NaN, y = NaN, z = NaN;
+  const rez: Array<readonly [readonly [number, number, number], readonly [number, number, number]]> = [];
+  for (const m of ms) {
+    if (!('la' in m)) continue;
+    const de = [x, y, z] as const;
+    x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
+    if (m.tip === 'taiere' && Number.isFinite(de[0]) && Number.isFinite(de[1]) && Number.isFinite(de[2])) rez.push([de, [x, y, z]]);
+  }
+  return rez;
+}
+/** Pe segmentele de pe dreapta cu coordonata `fixa` = `v` (axa 0 = x, 1 = y), Z cel mai adânc la poziția `t` a celeilalte axe. */
+function zLa(seg: ReturnType<typeof segmenteTaiere>, fixa: 0 | 1, v: number, t: number): number | null {
+  const alta = fixa === 0 ? 1 : 0;
+  let z: number | null = null;
+  for (const [a, b] of seg) {
+    if (!aproape(a[fixa], v) || !aproape(b[fixa], v)) continue;
+    const lo = Math.min(a[alta], b[alta]), hi = Math.max(a[alta], b[alta]);
+    if (t < lo - 1e-9 || t > hi + 1e-9 || hi - lo < 1e-12) continue;
+    const zz = a[2] + ((b[2] - a[2]) * (t - a[alta])) / (b[alta] - a[alta]);
+    z = z === null ? zz : Math.min(z, zz);
+  }
+  return z;
+}
+
+test('planul unește intervalele care se suprapun: o orizontală dedesubt la două verticale la 10 mm dă un singur interval', () => {
+  // A de la (20, 50); verticalele la x = 50 (întoarsă) și x = 60: [30 ± 6,5] ∪ [40 ± 6,5] = [23,5; 46,5].
+  const a = cale([{ x: 20, y: 50 }, { x: 100, y: 50 }]), b = cale([{ x: 50, y: 20 }, { x: 50, y: 80 }]), c = cale([{ x: 60, y: 20 }, { x: 60, y: 80 }]);
+  const p = planIncrucisari([a, b, c], { ...INC, inversate: [{ p: { x: 50, y: 50 }, eticheta: { x: 50, y: 50 } }] }, 6, 3);
+  if (!p.ok) assert.fail(p.motiv);
+  assert.equal(p.intervale[0]!.length, 1, JSON.stringify(p.intervale[0]));
+  assert.ok(aproape(p.intervale[0]![0]!.a, 23.5) && aproape(p.intervale[0]![0]!.b, 46.5), JSON.stringify(p.intervale[0]));
+});
+
+test('pe o cale închisă, intervalul de peste primul vârf e unul singur: optul pornit din (22, 18), cu încrucișarea întoarsă', () => {
+  // Trecerea de dedesubt e la s = 2√2 (de la (22, 18) spre (0, 40)), deci [2√2 − 6,5; 2√2 + 6,5] trece peste s = 0: un interval,
+  // scris peste capătul buclei, [P + 2√2 − 6,5; P + 2√2 + 6,5].
+  const opt: Contur = { inchis: true, varfuri: [{ x: 22, y: 18 }, { x: 0, y: 40 }, { x: 0, y: 0 }, { x: 40, y: 40 }, { x: 40, y: 0 }].map((p) => ({ p, s: LINIE })) };
+  const P = 22 * Math.SQRT2 + 40 + 40 * Math.SQRT2 + 40 + 18 * Math.SQRT2;
+  const p = planIncrucisari([opt], { ...INC, inversate: [{ p: { x: 20, y: 20 }, eticheta: { x: 20, y: 20 } }] }, 6, 3);
+  if (!p.ok) assert.fail(p.motiv);
+  const iv = p.intervale[0]!;
+  assert.equal(iv.length, 1, JSON.stringify(iv));
+  const s0 = 2 * Math.SQRT2;
+  assert.ok(aproape(iv[0]!.a, P + s0 - 6.5) && aproape(iv[0]!.b, P + s0 + 6.5), JSON.stringify(iv));
+});
+
+test('două intervale apropiate pe aceeași cale: între ele, freza coboară pe rampe până unde se întâlnesc, nu rămâne sus', () => {
+  // A dedesubt la B (x = 60, întoarsă) și la C (x = 80): U = [43,5; 56,5] ∪ [63,5; 76,5]; rampa de 10 din fiecare margine; la
+  // mijloc (s = 60, x = 70) rampele se întâlnesc: d = 3 · 3,5 / 10 = 1,05.
+  const C = el('c', linie(0, 100), 80, 10);
+  const p = program(doc(op({ noduri: ['a', 'b', 'c'], incrucisari: { ...INC, inversate: [{ x: 60, y: 60 }] } }), [A, B, C]));
+  const seg = segmenteTaiere(aleElementului(p, 'i/a'));
+  const dA = (x: number): number => {
+    const s = x - 10, dist = s < 43.5 ? 43.5 - s : s > 76.5 ? s - 76.5 : s > 56.5 && s < 63.5 ? Math.min(s - 56.5, 63.5 - s) : 0;
+    return 3 * Math.min(1, dist / 10);
+  };
+  const z70 = zLa(seg, 1, 60, 70);
+  assert.ok(z70 !== null && aproape(z70, -1.05), `Z la x = 70: ${z70}, pe hârtie −1,05`);
+  for (let x = 10; x <= 110; x += 0.25) {
+    const z = zLa(seg, 1, 60, x);
+    if (z !== null) assert.ok(z >= -dA(x) - 1e-6, `x = ${x}: Z ${z} sub hârtie (−${dA(x)})`);
+  }
+});
+
+test('cu Direcția inversă, intervalul oprit rămâne sub calea de deasupra (pozițiile oglindite, s → P − s)', () => {
+  // B de la (60, 30) la (60, 110), tăiată de la (60, 110) spre (60, 30); trecerea de dedesubt, sub A, la y = 60 (s = 30 pe B,
+  // nesimetric): oprită pe y ∈ [53,5; 66,5], cu rampele de 10 mm.
+  const B2 = el('b', linie(0, 80), 60, 30);
+  const p = program(doc(op({ incrucisari: INC, directie: 'invers' }), [A, B2]));
+  const seg = segmenteTaiere(aleElementului(p, 'i/b'));
+  assert.ok(seg.length > 0 && aproape(seg[0]![0][1], 110), `B pornește din (60, 110): ${JSON.stringify(seg[0])}`);
+  const dB2 = (y: number): number => 3 * Math.min(1, (y < 53.5 ? 53.5 - y : y > 66.5 ? y - 66.5 : 0) / 10);
+  for (let y = 30; y <= 110; y += 0.25) {
+    const z = zLa(seg, 0, 60, y);
+    if (z !== null) assert.ok(z >= -dB2(y) - 1e-6, `y = ${y}: Z ${z} sub hârtie (−${dB2(y)})`);
+  }
+  const z40 = zLa(seg, 0, 60, 40);
+  assert.ok(z40 !== null && aproape(z40, -3), `la y = 40, B la toată adâncimea: ${z40}`);
 });

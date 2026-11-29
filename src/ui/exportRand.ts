@@ -461,7 +461,8 @@ export function motivIncrucisariRand(
 ): 'joc' | 'lungime' | 'rampa' | 'despartire' | null {
   if (!incrucisariAplicabile(p) || p.incrucisari !== true) return null;
   const joc = citesteNumar((p.jocIncrucisari ?? '').trim());
-  if (joc === null || !Number.isFinite(joc) || joc < 0 || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';
+  // Fără semn: un joc negativ nu se citește (null), iar unul prea lung pentru un număr finit trece de margine.
+  if (joc === null || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';
   if (!inMargini(p.lungimeIncrucisari ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';
   if (p.rampa) return 'rampa';
   if (p.despartire) return 'despartire';

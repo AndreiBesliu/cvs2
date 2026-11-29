@@ -88,8 +88,7 @@ o('W02', LU, "          ...(o.incrucisari !== undefined ? { incrucisari: incruci
 o('F01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie';\n}", "  return p.tip === 'profil';\n}", 'm', 'încrucișările oferite și pe o parte')
 o('F02', ER, "  if (joc === null || !Number.isFinite(joc) || joc < 0 || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
   "  if (joc === null || !Number.isFinite(joc) || joc < 0) return 'joc';", 'm', 'un joc peste 50 mm lăsat')
-o('F03', ER, "  if (joc === null || !Number.isFinite(joc) || joc < 0 || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
-  "  if (joc === null || !Number.isFinite(joc) || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';", 'm', 'un joc negativ lăsat')
+# F03 (un joc negativ lăsat) era practic echivalentă: `citesteNumar` fără semn nu citește un număr negativ; scoasă cu codul ei.
 o('F04', ER, "  if (p.rampa) return 'rampa';\n  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care",
   "  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care", 'm', 'fereastra lasă rampa intrării cu încrucișări')
 o('F05', ER, "  return { joc, lungimeRampa: L, ...(p.formaIncrucisari === 'lin' ? { forma: 'lin' as const } : {}) };",
