@@ -512,7 +512,9 @@ Lista **Ce ține fix Alt**, de lângă selector, ținută în browser: **Alt: an
 scalează față de centrul cutiei, oriunde ar sta ancora, iar rotirea e și ea în jurul centrului (ancora rămâne pentru oglindire
 și înclinare).
 
-Cât tragi, eticheta de deasupra arată mărimea și ce fac tastele (de exemplu „50 × 40 mm · pe o axă · față de latura
+Cât tragi, forma se desenează punctat cum ar ieși, iar cotele legate de ea își arată măsura de atunci (**previzualizarea
+vie**; se oprește din **Setări › Pânza**, și atunci se vede doar conturul cutiei). Eticheta de deasupra arată mărimea și ce
+fac tastele (de exemplu „50 × 40 mm · pe o axă · față de latura
 opusă”), iar un punct albastru arată ce rămâne pe loc. Mânerele se lipesc de ghidaje, foaie, celelalte forme și grilă, doar
 pe axa pe care o scalează, cât e pornită lipirea (`Shift+L` o comută). Un **cerc** scalat pe o singură axă devine **elipsă**:
 aceeași elipsă ca una desenată cu Elipsa, cu razele editabile în panou. Arcele unei căi (colțurile unui offset, arcele
@@ -1314,6 +1316,11 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
   jos; **Enter** (sau **Păstrează**) o face cotă aliniată, **Esc** o șterge. Cu **Toate foile pe pânză**, Măsoară se lipește și
   de punctele celorlalte foi, în așezarea lor de pe pânză; o măsură cu un capăt pe altă foaie nu se păstrează („Între foi: doar
   măsura”): foile sunt plăci separate, iar locul lor pe rând se schimbă cu ordinea din listă.
+  **Unghiurile**, tot din Măsoară: ține cursorul pe un colț al unei forme (două laturi drepte care se întâlnesc) și îi vezi
+  unghiul, fără niciun clic („Colțul: 90°”); **Enter** îl păstrează ca o cotă a unghiului. Pentru unghiul dintre două laturi
+  oarecare, dă clic pe una, apoi pe cealaltă: lângă distanța dintre cele două puncte, măsura spune „Între laturi: …”, de
+  partea în care ai dat clic (30° sau 150°, după caz), iar **Păstrează unghiul** îl face cotă. Dacă laturile sunt paralele,
+  măsura spune distanța dintre ele. Un clic chiar într-un vârf măsoară punctul, nu latura.
 
 **Lungimea** (în meniul de clic dreapta): clic dreapta chiar pe conturul unei forme, apoi **Cotează lungimea laturii** (latura
 de sub cursor: o linie, un arc sau o curbă, măsurată pe ea) sau **Cotează lungimea conturului** (tot conturul, deschis sau
@@ -1377,7 +1384,10 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga; acum una singură, **Cotele**. Sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
+stânga: **Cotele** și **Pânza**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
+doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
+greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
 implicit**. Un număr se scrie cu virgulă sau cu punct; unul în afara marginilor rămâne în câmp, spus în roșu, și nu se ține.
 **Închide** (sau Esc) închide fereastra.
 
@@ -2896,7 +2906,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Shift` / `Ctrl` / `Alt`, cât desenezi | pătrat, cerc, pași de 15° / fără proporție (cercul devine elipsă) / din centru (linia, din mijloc) |
 | `Delete`, `Backspace` (cu unealta Noduri și un nod ales) | scoate nodul ales |
 | `Delete`, săgețile, `Esc` (cu unealta Cote și o cotă aleasă) | șterge cota / îi mută linia / o lasă |
-| `Enter` (cu unealta Cote, pe Măsoară) | păstrează măsura ca o cotă aliniată |
+| `Enter` (cu unealta Cote, pe Măsoară) | păstrează măsura ca o cotă aliniată; cu cursorul pe un colț, unghiul lui |
 | `Enter` (cu unealta Pen) | termină calea începută |
 | `Ctrl+Z`, `Ctrl+Y` (cu unealta Pen și o cale începută) | anulează / reface ultimul pas al căii |
 | `Ctrl+Shift+Z` (imediat după o cale terminată cu Pen) | redeschide calea, cu pașii ei |

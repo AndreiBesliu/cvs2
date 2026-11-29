@@ -478,3 +478,26 @@ function inclina(
   }
   return { ok: true, instante: [], piese: [...noiPiese.values()] };
 }
+
+/**
+ * Pură: documentul cum ar arăta după o transformare reușită, fără să treacă prin istoric (previzualizarea vie, felia 10.4↑j):
+ * instanțele și piesele rezultatului iau locul celor cu același id, plăcuțele de pe alte foi la fel. Ce nu s-a schimbat rămâne
+ * același obiect; un rezultat fără nimic, sau o foaie care nu există, dau chiar documentul primit.
+ */
+export function documentTransformat(doc: Document, indexFoaie: number, r: Extract<RezultatTransformare, { readonly ok: true }>): Document {
+  const placute = r.placute ?? [];
+  if (!doc.foi[indexFoaie] || (r.instante.length === 0 && r.piese.length === 0 && placute.length === 0)) return doc;
+  const instante = new Map(r.instante.map((i) => [i.id, i]));
+  const piese = new Map(r.piese.map((x) => [x.id, x]));
+  return {
+    ...doc,
+    piese: piese.size === 0 ? doc.piese : doc.piese.map((x) => piese.get(x.id) ?? x),
+    foi: doc.foi.map((f, k) => {
+      const alte = placute.filter((x) => x.foaie === f.id);
+      if (k !== indexFoaie && alte.length === 0) return f;
+      const noi = new Map(alte.map((x) => [x.vechi.id, x.nou]));
+      return { ...f, instante: f.instante.map((i) => (k === indexFoaie ? instante.get(i.id) : undefined) ?? noi.get(i.id) ?? i) };
+    }),
+  };
+}
+

@@ -17954,3 +17954,30 @@ foaie”. **Started:** 29.11, 18:38, pe `wip/10.4-cote-i`, după 10.4↑h. **Com
 - **În browser:** foaia implicită (300 și 200), o foaie de 305 × 203 („300” și „200” se sar), rigla tăiată la stânga,
   capetele ieșite din pânză. Privit pe o foaie de 3500 × 2000: „3500” și „2000” la capete.
 - **Otrăvurile:** `6.W.py`, 21 / 21 (unitare 11 / 11; în browser 10 / 10).
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑j, previzualizarea vie la scalare, cu cotele (Model: Claude Fable 5.2)
+
+**Prompt:** „cand scalez un vector, vreau sa faca preview activ, inclusiv cu cotele setate. asta ca un toggle in settings, care
+este default 'on'”. **Started:** 29.11, 18:56, pe `wip/10.4-cote-j`, după 10.4↑i. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** documentul provizoriu al gestului, pe hârtie (cota legată măsoară forma scalată), apoi proba din browser,
+  roșie pe aplicația de dinainte (fără formă previzualizată, fără secțiunea Pânza).
+- **Codul:** `documentTransformat` (pură, peste `transforma`); în mânere, documentul provizoriu, o dată pe cadru; conturul
+  formelor alese peste pânză; stratul cotelor citește documentul provizoriu. Setări › Pânza, cu comutatorul pornit implicit.
+- **Găsit în probă, nu în aplicație:** un clic sub o formă aleasă cade pe bara plutitoare a selecției (pe butonul de ștergere);
+  proba alege dreptunghiul de pe latura din stânga.
+- **Otrăvurile:** `10.4j.py`, 17 / 17: unitare 9 / 9 (una abia după proba întărită), în browser 8 / 8.
+
+## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑k, unghiurile în Măsoară (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa pot masura si unghiuri si sa fie simplu de facut asta”. **Started:** 29.11, 19:33, pe
+`wip/10.4-cote-k`, după 10.4↑j. **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi:** partea pură pe hârtie (colțul de 90°, 60°, 135°; între două laturi, 30° sau 150° după partea apăsată;
+  paralelele; clicul chiar în încrucișare), roșie până la modul; apoi proba din browser.
+- **Codul:** `src/model/masuraUnghi.ts`; în `Cote.tsx`, colțul de sub cursor (cip, arc mic, Enter), latura ținută la clic,
+  unghiul dintre laturi în cipul măsurii și în bara de jos, „Păstrează unghiul”.
+- **Ales:** fără mod nou și fără setare nouă; două puncte măsoară ca înainte.
+- **Otrăvurile:** `10.4k.py`, 29 / 29 din prima: unitare 15 / 15, în browser 14 / 14.
+- **Găsit în probă, nu în aplicație:** diagonala dreptunghiului scrisă cu două zecimale (măsura arată trei: 116,619 mm).
+

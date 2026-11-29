@@ -529,7 +529,9 @@ The **What Alt holds fixed** list, next to the picker, kept in the browser: **Al
 then Alt scales about the centre of the box, wherever the anchor is, and rotation is about the centre too (the anchor stays
 for mirroring and skewing).
 
-While you drag, the label above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
+While you drag, the shape is drawn dashed as it would come out, and the dimensions linked to it show their measure at that
+moment (the **live preview**; turn it off in **Settings › Canvas**, and then only the outline of the box shows). The label
+above shows the size and what the keys do (for example “50 × 40 mm · one axis · from the opposite
 side”), and a blue dot shows what stays put. The handles snap to guides, the sheet, the other shapes and the grid, only on the
 axis they scale, while snapping is on (`Shift+L` toggles it). A **circle** scaled on one axis becomes an **ellipse**: the same
 ellipse as one drawn with the Ellipse tool, with its radii editable in the panel. The arcs of a path (the corners of an offset,
@@ -1363,6 +1365,11 @@ have their own colour on the canvas. Pick the type in the bar:
   Measure also snaps to the points of the other sheets, as they sit on the canvas; a measurement with an end on another sheet is
   not kept (“Between sheets: measurement only”): sheets are separate boards, and their place in the row changes with the list
   order.
+  **Angles**, also from Measure: hold the pointer on a corner of a shape (two straight sides that meet) and you see its angle,
+  with no click (“Corner: 90°”); **Enter** keeps it as an angle dimension. For the angle between any two sides, click one,
+  then the other: next to the distance between the two points, the measurement says “Between the sides: …”, on the side
+  where you clicked (30° or 150°, as the case may be), and **Keep the angle** makes it a dimension. If the sides are
+  parallel, the measurement gives the distance between them. A click right on a vertex measures the point, not the side.
 
 **Length** (in the right-click menu): right-click right on a shape’s outline, then **Dimension the side’s length** (the side under
 the cursor: a line, an arc or a curve, measured along it) or **Dimension the contour’s length** (the whole outline, open or closed,
@@ -1432,8 +1439,11 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left; for now just one, **Dimensions**. At the top is the **sample dimension**, drawn with the current
-settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
+sections are on the left: **Dimensions** and **Canvas**. In **Canvas**, **Live preview while scaling and rotating** (on by
+default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
+to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
+very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
+current settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
 field, said in red, and is not kept. **Close** (or Esc) closes the window.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
@@ -3007,7 +3017,7 @@ it, and the app’s interface stays the same.
 | `Shift` / `Ctrl` / `Alt`, while drawing | square, circle, 15° steps / no proportion (the circle becomes an ellipse) / from the centre (the line, from the middle) |
 | `Delete`, `Backspace` (with the Nodes tool and a node chosen) | removes the chosen node |
 | `Delete`, the arrow keys, `Esc` (with the Dimensions tool and a dimension selected) | delete the dimension / move its line / let it go |
-| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension |
+| `Enter` (with the Dimensions tool, on Measure) | keep the measurement as an aligned dimension; with the pointer on a corner, its angle |
 | `Enter` (with the Pen tool) | finishes the path you started |
 | `Ctrl+Z`, `Ctrl+Y` (with the Pen tool and a path started) | undoes / redoes the last step of the path |
 | `Ctrl+Shift+Z` (right after a path finished with the Pen) | reopens the path, with its steps |
