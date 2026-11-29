@@ -38,7 +38,7 @@ o('F10', ER, "    const x = siluetaTinuta(a.puncte) ?? a.puncte, y = siluetaTinu
   "    const x = a.puncte, y = b.puncte;", 'm', 'aceeași siluetă cerută punct cu punct, exact')
 o('F11', ER, "    const aceeasiSilueta = acum?.tip === 'profil' && s.forma?.tip === 'profil' && formeEgale(acum, s.forma);",
   "    const aceeasiSilueta = false;", 'm', 'punctele rândului înlocuite cu cele rotunjite după punerea înapoi')
-o('F12', JB, "(puncteDesenate({ fel: 'desenata', diametru: s.diametru, puncte: s.forma.puncte }) ?? s.forma.puncte)", "s.forma.puncte", 'm',
+o('F12', JB, "(siluetaDinLinii(s.forma.puncte, s.diametru / 2) ?? s.forma.puncte)", "s.forma.puncte", 'm',
   'lucrarea refuză copia și freza pusă înapoi pe același T')
 o('F13', DE, "(siluetaTinuta(profil) ?? profil)", "profil", 'e2e', 'fereastra spune „T7 are două freze” pentru copie și freza pusă înapoi')
 

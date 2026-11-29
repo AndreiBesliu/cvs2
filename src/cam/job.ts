@@ -5,7 +5,7 @@ import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil } from '../model/profilMargine.ts';
-import { puncteDesenate } from '../model/profilFreza.ts';
+import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
@@ -556,7 +556,7 @@ export function programDinDocument(
   // `PAS_PUNCT` (0,0001 mm, felia 16.A↑f-6), ca în „Frezele mele”: copia unui profil și freza „Desenată” pusă înapoi din ea
   // diferă doar prin rotunjire, deci sunt aceeași freză; programul duce silueta primei operații a T-ului.
   const cheieForma = (s: Taietura['scula']): string => (s.forma?.tip === 'profil'
-    ? `profil ${(puncteDesenate({ fel: 'desenata', diametru: s.diametru, puncte: s.forma.puncte }) ?? s.forma.puncte).map(([r, h]) => `${r} ${h}`).join(';')}`
+    ? `profil ${(siluetaDinLinii(s.forma.puncte, s.diametru / 2) ?? s.forma.puncte).map(([r, h]) => `${r} ${h}`).join(';')}`
     : forma(s));
   const freze = new Map<number, Taietura['scula']>();
   // Frezele finisărilor (ADR 0312) intră și ele: același T, aceeași freză, ca la tăieturi.
