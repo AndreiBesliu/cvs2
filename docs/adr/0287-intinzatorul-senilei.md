@@ -60,3 +60,28 @@ aceea strângerea e un câmp).
 
 Nu schimbă zala, lanțul, pinionul și nici lista de azi a lui „Fă șenila” (implicit „Fără”). Nimic în aplicație, nimic pe
 server: doar pachetul extensiei (Easy 3Draw 18.53.0).
+
+## Implementarea (3.Cp)
+
+Felia 3.Cp, pe ramura `wip/3.Xh-biblioteca-ui`, Easy 3Draw 18.53.0:
+
+- **Motorul** (`extensii/trenulet/sursa/lego/lego.ts`):
+  - `montajSenila` e calculul de montaj de până acum, scos din API (`senilaMontaj` îl întoarce neschimbat);
+  - `intindereCote` dă știfturile dintre axe (2–60, întregi), strângerea (−1 … +1, la zecime), s și gaura axului pe placă
+    (`ax` = 16 + s); când pinioanele s-ar atinge, spune asta, iar s e 0;
+  - `placaIntindere` e piesa `{ tip: "senila", piesa: "intindere", dinti, pereche, distanta, strangere }`: conturul, cu
+    capetele rotunde, și cele trei găuri, cu lamaj de 0,8 mm doar la găurile de știft; prinderile sunt cele trei găuri, pe
+    ambele fețe;
+  - `senilaIntindere` (în API) dă cotele pentru atelier.
+- **Atelierul**:
+  - „Piesa: … / Placa de întindere” are explicația și „Strângerea (mm)”; dinții, celălalt pinion și distanța dintre axe
+    refac placa, fiindcă ea se face din montaj;
+  - textul montajului spune unde se prinde placa („în găurile grinzii de la k − 2 și k − 1 știfturi de axul primului pinion”)
+    și unde ține axul, iar când șenila stă deja întinsă pe grilă, o spune;
+  - lângă „Fă șenila”, „Întinderea: Fără / Cu plăcile”; cu plăcile, „Fă șenila” pune încă două plăci, ca placa din editor.
+- **Probele** (scrise întâi):
+  - `test/unit/trenulet.intindere.test.ts`: corpul închis la șase montaje și la patru strângeri; s pe hârtie; cureaua cu
+    axele la 8k + s, egală cu zalele × 12 la opt perechi; cotele pe plasă (găurile, lamajul, capetele, grosimea);
+    prinderile la locurile lor; marginile;
+  - mostrele din `trenulet.prinderi.test.ts` și din `trenulet.model.test.ts`;
+  - e2e: `test/e2e/trenulet.senila.spec.ts`, cu două teste noi.
