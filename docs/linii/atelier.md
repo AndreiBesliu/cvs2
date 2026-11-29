@@ -863,7 +863,7 @@ nota liniei” al owner-ului (29.11), cu recomandările aplicate; pe ramură.** 
 - **Probele:** `trenulet.lant.test.ts` (8 teste pe plasele reale, scrise întâi; zalele lanțului luate din plasă după numărul de
   triunghiuri), mostrele din `trenulet.prinderi.test.ts` (lanțul de 3 zale: 12 capete de găuri, 2 de bară, 4 de clemă) și
   `trenulet.model.test.ts`; e2e în `trenulet.senila.spec.ts` (piesa, STL-ul închis, avertismentul patului, „Fă șenila” în
-  lanț). Otrăvurile: `3.Co.py`.
+  lanț). Otrăvurile: `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, bolțul ultimei zale declarat liber, L08, zalele nerotunjite la întreg, și A04, jocul care nu reface piesa, scăpau; prinse după ce proba cere locurile prinderilor pe hârtie, lanțul de 3,4 zale și cotele după schimbarea jocului).
 - **Nu schimbă nicio piesă de dinainte:** zala separată iese la octet (proba „ultima zală e chiar zala separată” și
   referințele v18), iar „Fă șenila” pune implicit tot zalele una câte una.
 - **Nedovedit fără tipărire:** dacă puntea bolțului peste clemă (0,4 mm dedesubt) iese fără să se lipească, cât de ușor se
@@ -877,5 +877,7 @@ nota liniei” al owner-ului (29.11), cu recomandările aplicate; pe ramură.** 
   nu fie zero (altfel probele de „nicio atingere” trec pe corpuri goale: așa au trecut două, la prima rulare).
 - **Cotele zalei au perturbații de ~1e-4 mm** (corpurile ei sunt mișcate ca să nu-și împartă muchii): o cotă pe hârtie se
   compară la 0,001, nu la 1e-9.
+- **O prindere declarată „liberă” se probează și prin locul ei pe hârtie**: proba prinderilor pe plasă nu vede bolțul unei zale
+  ținut de inelul lărgit al celei de dinainte (golul e cât jocul, deci „liber”); doar locul, cerut pe hârtie, prinde otrava.
 - **Contactul prin „vârfuri în volum” nu vede bolțul în clemă**: vârfurile bolțului stau doar pe capetele lui (la |x| 6,55),
   în afara fălcilor; contactul îl dau vârfurile inelului care intră în bolț. Proba tragerii merge deci în ambele sensuri.
