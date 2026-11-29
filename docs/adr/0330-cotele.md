@@ -948,5 +948,5 @@ Unghiul se putea cota (felul Unghi: trei puncte sau două laturi), dar Măsoară
 - **Respins:** un mod separat „Măsoară unghiul” (încă un buton în bară, iar owner-ul a cerut simplu); al treilea clic ca vârf
   (ar schimba ce face azi al treilea clic: o măsură nouă).
 - **Cifrele:** unitare 7 (`cote.masura.unghi.test.ts`, pe hârtie), în browser 6 (`cote.masura.unghi.spec.ts`).
-  Otrăvurile: `test/otravuri/10.4k.py`.
+  Otrăvurile 29 / 29 (`test/otravuri/10.4k.py`: 15 unitare, 14 în browser), toate prinse din prima.
 
