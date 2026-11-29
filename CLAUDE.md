@@ -2198,6 +2198,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, după-amiaza: **răspunsurile owner-ului la liniile pornite azi; documentul v33, dat liniei frezelor**
+  (cuvintele lui din sesiunile liniilor, verificate de sesiunea principală în transcrierile lor):
+  - **relieful, ADR 0324** (mișcările programului ținute compact; unit în `main` ca document, `1ee546d0`): „1a, 2a, 3a,
+    pornește refuzul devreme” (13:51). Adică: plafonul programului în două trepte (întâi refuzul devreme față de
+    plafonul de azi, 18.1↑h-10; apoi lanțul compact și proba senderului pe emulator; plafonul urcă abia după probă, cu
+    cifrele, într-un ADR nou); mișcările reliefului ca un bloc de tăieri în IR (ADR 0008 rămâne: un singur IR); mai
+    puține puncte pe linie, nu acum (după placa 18). Programele care ies rămân octet cu octet;
+  - **frezele, ADR 0306** (restul etapei 16: 16.B↑a roundover cu decalare, b canelura cu capetele în rampă, c
+    încrucișările împletite, d teșirea cu profil, e Raised Round, f fișa plăcii): răspunsurile în schița liniei
+    (1a–6a) și „am răspuns la întrebări, mergem cu recomandările” (14:06). Încrucișările alternează automat; teșirea și
+    Raised Round sunt trasee din vectori, nu relief. ADR-ul e încă pe ramura liniei (`wip/16.B-etapa16`);
+  - **schema documentului: v33 e al liniei frezelor**, pentru 16.B↑a (câmpul `decalare`, pe un profil pe o parte cu o
+    freză profilată, bilă sau toroidală; migrarea doar pe număr). **Un câmp nou pe altă linie ia v34**, cerut sesiunii
+    principale;
+  - **3D din modele:** ADR 0350 e propus pe ramura liniei, cu schița și opt întrebări; răspunsurile, în sesiunea ei.
+
 - 29.11.2026, după-amiaza: **Proiectele: ADR 0370 acceptat** (formularul celor patru întrebări, în sesiunea principală:
   „Tot, cu bifă”; „În browser, fișier legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Imediat după
   (Recomandat)”, adică 1c, 2a, 3a, 4a):
