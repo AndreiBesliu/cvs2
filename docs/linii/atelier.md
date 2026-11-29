@@ -960,4 +960,10 @@ unirea lui 3.Cp.** Versiunea următoare a pachetului: 18.55.0._
   întreagă, deci o cheie nouă în `STARE0` o schimbă și pe ea).
 - **Un tablou venit din motor (alt context al probei) se compară după `simplu()`** (dus-întors prin JSON): `deepStrictEqual`
   vede prototipul altui context și cade pe două tablouri egale.
+- **De urmărit (29.11):** `extensii.stari.spec.ts:349` (reîncărcarea, linkul bibliotecii) a căzut o dată, local, în lotul e2e
+  al pluginului pe patru lucrători: după `#biblioteca=trenulet`, Escape n-a închis fereastra bibliotecii. N-a mai căzut nici
+  singură (8 / 8), nici sub încărcare (24 / 24 pe opt lucrători), nici cu procesorul încetinit de 20 de ori (6 / 6), iar
+  contextul căderii a fost șters de rulările de după. Ipotezele: tasta ajunsă înaintea ascultătorului pus de efect, sau
+  extensia redeschisă peste bibliotecă, cu focusul în cadrul ei. Nu s-a schimbat nimic pe ghicite; la o cădere următoare, se
+  citește întâi `error-context.md`.
 
