@@ -17785,7 +17785,7 @@ vigoare, „unește ce se poate”.
   avertismentul), `formaStifturi` (API).
 - **Atelierul:** „Știfturi: Fără / Pe grilă” și „Grila” la „Din cvs2”, cu numărul știfturilor; numele piesei; fără știfturi,
   piesa nu ține câmpurile noi.
-- **Probele**, scrise întâi și văzute căzând: `trenulet.stifturiForma.test.ts` (11 teste pe plasa reală), două mostre ale
+- **Probele**, scrise întâi și văzute căzând: `trenulet.stifturiForma.test.ts` (13 teste pe plasa reală), două mostre ale
   prinderilor, `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă), starea implicită în
   `trenulet.file.spec.ts`.
 - **Otrăvurile:** `3.Cq.py`, OTRAVURI_CQ.

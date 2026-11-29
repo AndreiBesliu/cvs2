@@ -1118,6 +1118,13 @@ test('formele (ADR 0166): o selecție din cvs2 ajunge în atelierul 3D, la „Di
   await c.locator('#at-adauga').click();
   await expect(c.locator('#at-lista tr[data-id] td:first-child')).toHaveText(['Formă din cvs2, 5 mm']);
   await expect(c.locator('#at-lista tr[data-id] .pas-n')).toHaveText(['2']);
+  // și în lista salvată e piesa de până acum, fără câmpurile noi: o listă salvată de 18.53.0 se adună cu ea
+  const formeSalvate = async () => {
+    type Lista = { lista?: { def: Record<string, unknown>; bucati?: number }[] };
+    const d = (await stocat(page, 'db:atelier/curent')) as (Lista & { valoare?: Lista }) | undefined;
+    return (d?.valoare?.lista ?? d?.lista ?? []).filter((x) => x.def['tip'] === 'dinCvs2').map((x) => ['stifturi' in x.def, 'grila' in x.def, x.bucati]);
+  };
+  await expect.poll(formeSalvate).toEqual([[false, false, 2]]);
   // exportul CNC: placa 1, „În desenul cvs2” → fereastra Importă a lui cvs2, „Propus de Easy 3Draw”
   await c.locator('[data-mod="2d"]').first().click();
   await c.locator('#btn-export').click();

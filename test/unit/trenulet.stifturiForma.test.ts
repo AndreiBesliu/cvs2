@@ -70,6 +70,13 @@ test('grila: centrată, forma mutată cu 3 mm își păstrează cele 8 știfturi
   assert.deepEqual(locuri(forma(c, { grila: 'alta' })), locuri(forma(c)));
 });
 
+test('la egalitate între așezări, prima din listă: un „L” de 15 × 8 cu colțul 4 × 4 tăiat are știftul la (3,5; 4)', () => {
+  // pe y, doar rândul din mijloc (y 4) încape; pe x, între știfturi (3,5 și 11,5, dar 11,5 e la 0,5 de colțul tăiat) dă unul,
+  // ca și știftul din mijloc (7,5, la 3,5 de colț): amândouă au câte unul, deci rămâne prima, „între” pe x
+  const L15 = [[[0, 0], [15, 0], [15, 4], [11, 4], [11, 8], [0, 8]] as [number, number][]];
+  assert.deepEqual(locuri(forma(L15)), [[3.5, 4]]);
+});
+
 test('marginea: un pătrat de 6,41 mm are un știft, în mijloc; unul de 6,39 mm niciunul, cu avertisment', () => {
   const unu = forma([drept(0, 0, 6.41, 6.41)]);
   assert.deepEqual(locuri(unu), [[3.205, 3.205]]);
@@ -92,6 +99,17 @@ test('găurile: pătratul 40 cu gaura 16 în mijloc are 16 știfturi, niciunul �
     const dx = Math.max(12 - x, 0, x - 28), dy = Math.max(12 - y, 0, y - 28);
     assert.ok(Math.hypot(dx, dy) >= 3.2 - 1e-9, `${x}, ${y}`);
   }
+});
+
+test('o gaură mică lângă știfturi, fără să le acopere centrul, le scoate pe cele prea apropiate', () => {
+  // pătratul 40 cu gaura 22…26: știfturile (20, 20), (28, 20), (20, 28), (28, 28) sunt la √8 ≈ 2,83 < 3,2 mm de colțurile
+  // găurii, deși niciunul nu stă în cutia ei; rămân 25 − 4 = 21
+  const p = forma([drept(0, 0, 40, 40), drept(22, 22, 26, 26)]);
+  const pe = [4, 12, 20, 28, 36];
+  assert.deepEqual(locuri(p), grila(pe, pe).filter(([x, y]) => !([20, 28].includes(x) && [20, 28].includes(y))));
+  // o gaură de 2 × 2 lângă un știft al plăcii 2 × 4 culcate: rămân 7
+  const q = forma([drept(0, 0, 32, 16), drept(17, 9, 19, 11)]);
+  assert.deepEqual(locuri(q), grila([4, 12, 20, 28], [4, 12]).filter(([x, y]) => !(x === 20 && y === 12)));
 });
 
 test('o insulă din gaură își are știftul ei; inelul de 5 mm e prea îngust', () => {
