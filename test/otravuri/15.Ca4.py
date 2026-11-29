@@ -5,6 +5,7 @@
 # „deschis” din `stergeDeTot` (un proiect din „Proiecte șterse” nu poate fi deschis în altă filă: deschis, se întoarce în
 # listă); ștergerea din magazinul `versiuni` al listei (gol până la felia c); ordinea „întâi coșul, apoi resursele” (cele
 # rămase fără proiect pleacă oricum la curățarea următoare).
+# Ancorele E01, E22 și E23, aduse la zi după felia a-5 (copia ia și desenul; proiectul readus își ține tot ce avea).
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -38,7 +39,7 @@ o('U13', L, "  const stiute = new Set(lista.map((x) => x.id));", "  const stiute
   'lista refăcută din versiuni readuce un proiect șters, cu alt nume')
 
 # Duplică
-o('E01', B, "nume: numeLiber(sursa.nume, active(lista).map((x) => x.nume)), creat: acum, schimbat: null };", "nume: sursa.nume, creat: acum, schimbat: null };", 'e2e',
+o('E01', B, "nume: numeLiber(sursa.nume, active(lista).map((x) => x.nume)), creat: acum, schimbat: null,", "nume: sursa.nume, creat: acum, schimbat: null,", 'e2e',
   'copia poartă numele originalului')
 o('E02', B, "    if (ultima) m.put(ultima.value, [copie.id, (ultima.key as [string, number])[1]]);\n", "", 'e2e', 'copia e goală')
 o('E03', B, "m.openCursor(versiunile(id), 'prev')", "m.openCursor(versiunile(id))", 'e2e', 'copia ia prima versiune, nu ultima')
@@ -78,9 +79,9 @@ o('E21', P, "placeholder={lista ? numeNou(lista.map((p) => p.nume), prefix) : ''
   'numele propus ocolește numele unui proiect șters')
 
 # Readu-l
-o('E22', B, "    return { id: x.id, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)), creat: x.creat, schimbat: x.schimbat };",
-  "    return { id: x.id, nume: x.nume, creat: x.creat, schimbat: x.schimbat };", 'e2e', 'proiectul readus ia un nume deja folosit')
-o('E23', B, "    return { id: x.id, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)), creat: x.creat, schimbat: x.schimbat };",
+o('E22', B, "    return { ...rest, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)) };",
+  "    return { ...rest, nume: x.nume };", 'e2e', 'proiectul readus ia un nume deja folosit')
+o('E23', B, "    return { ...rest, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)) };",
   "    return { ...x, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)) };", 'e2e', 'proiectul readus rămâne șters')
 o('E24', P, "if (x) setStare(t('proiecte.stare.readus', { nume: x.nume }));", "if (x) setStare(t('proiecte.stare.readus', { nume: p.nume }));", 'e2e',
   'mesajul readucerii, cu numele vechi')

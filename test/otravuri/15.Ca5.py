@@ -94,6 +94,10 @@ o('E22', P, "                      <li key={p.id} className=\"proiect\" data-pro
 o('E23', P, "                  <li key={p.id} className=\"proiect\" data-proiect={p.id}>\n                    <Miniatura p={p} />\n",
   "                  <li key={p.id} className=\"proiect\" data-proiect={p.id}>\n", 'e2e', 'cartonașul n-are desen')
 
+# Focusul la deschidere
+o('E24', P, "'.proiect:has([data-deschis]) [data-buton=\"deschide\"]'", "'[data-deschis] ~ .proiect-butoane [data-buton=\"deschide\"]'", 'e2e',
+  'focusul cade pe primul proiect din listă, nu pe al filei')
+
 SETURI = {
     'unit': ['test/unit/proiecte.miniatura.test.ts'],
 }
