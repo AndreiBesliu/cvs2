@@ -94,3 +94,54 @@ test('„Fă șenila”: zalele câte cere montajul și cele două pinioane, în
   await expect(page.locator('#at-lista tr td:first-child')).toHaveText(['Zală de șenilă', 'Pinion de șenilă 10']);
   await expect(page.locator('#at-lista tr[data-id] .pas-n')).toHaveText(['22', '2']);
 });
+
+/**
+ * Lanțul tipărit dintr-o bucată (ADR 0286, felia 3.Co): piesa „Lanțul”, cu zalele și jocul încheieturilor; un lanț mai lung
+ * decât încape pe pat o spune; „Fă șenila” în lanț pune bucățile cât încap pe pat (patul implicit, 180 × 180 cu marginea 5).
+ */
+test('lanțul: 10 zale cu jocul 0,4 au 38,4 × 121,6; STL-ul închis; mai multe zale decât încap pe pat, spus în editor', async ({ page }) => {
+  await atelierSenila(page);
+  await page.locator('#at-sn-piesa [data-v="lant"]').click();
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 10 zale, jocul 0,4 mm');
+  // pe hârtie: 9 · 11,6 + 17,2 = 121,6
+  await expect(page.locator('#at-cote')).toContainText('38,4 × 121,6');
+  const descarcare = page.waitForEvent('download');
+  await page.locator('#at-stl').click();
+  const { triunghiuri, rele } = citesteStl(readFileSync(await (await descarcare).path()));
+  expect(triunghiuri).toBeGreaterThan(10_000);
+  expect(rele).toBe(0);
+  // 20 de zale: 19 · 11,6 + 17,2 = 237,6 mm; pe latura de 170 încap 14
+  await seteaza(page, '#at-sn-zale', '20');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 20 de zale, jocul 0,4 mm');
+  await expect(page.locator('#at-avert')).toContainText('Lanțul are 20 de zale (237,6 mm) și nu încape pe patul de 180 × 180 mm: pe el încap cel mult 14 zale.');
+  // 12 zale: 11 · 11,6 + 17,2 = 144,8; cu jocul 0,6, 11 · 11,4 + 17,2 = 142,6 (piesa se reface)
+  await seteaza(page, '#at-sn-zale', '12');
+  await expect(page.locator('#at-cote')).toContainText('38,4 × 144,8');
+  await seteaza(page, '#at-sn-joc', '0.6');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 12 zale, jocul 0,6 mm');
+  await expect(page.locator('#at-cote')).toContainText('38,4 × 142,6');
+  await expect(page.locator('#at-avert')).toBeHidden();
+  await page.locator('#at-sn-gauri [data-v="nu"]').click();
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Lanț de șenilă, 12 zale, jocul 0,6 mm, fără găuri');
+});
+
+test('„Fă șenila” în lanț: bucățile cât încap pe pat, cât mai egale, și cele două pinioane', async ({ page }) => {
+  await atelierSenila(page);
+  // implicit, zalele una câte una (ca până acum)
+  await expect(page.locator('#at-sn-zalele [aria-pressed="true"]')).toHaveAttribute('data-v', 'una');
+  // 10 cu 10 la 8 știfturi: 21 de zale; pe pat încap cel mult 14, deci 11 + 10
+  await page.locator('#at-sn-zalele [data-v="lant"]').click();
+  await expect(page.locator('#at-sn-montaj')).toContainText('În lanț, pe pat încap cel mult 14 zale: 2 bucăți (11 + 10).');
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Zală de șenilă');
+  await page.locator('#at-sn-fa').click();
+  await expect(page.locator('#at-lista tr td:first-child')).toHaveText(['Lanț de șenilă, 11 zale, jocul 0,4 mm', 'Lanț de șenilă, 10 zale, jocul 0,4 mm', 'Pinion de șenilă 10']);
+  await expect(page.locator('#at-lista tr[data-id] .pas-n')).toHaveText(['1', '1', '2']);
+  // axele la 6 știfturi: 2 · 48 + 120 = 216, 18 zale, deci 9 + 9
+  await seteaza(page, '#at-sn-distanta', '6');
+  await expect(page.locator('#at-sn-montaj')).toContainText('2 bucăți (9 + 9)');
+  // pinioanele de 6 la 4 știfturi: 2 · 32 + 72 = 136, 12 zale, dintr-o bucată
+  await seteaza(page, '#at-sn-dinti', '6');
+  await seteaza(page, '#at-sn-pereche', '6');
+  await seteaza(page, '#at-sn-distanta', '4');
+  await expect(page.locator('#at-sn-montaj')).toContainText('Lanțul încape pe pat dintr-o bucată.');
+});

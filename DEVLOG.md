@@ -17629,6 +17629,24 @@ legat mai târziu (Recomandat)”; „Coș de 30 de zile (Recomandat)”; „Ime
   dala altui proiect șterse. Otrăvuri 32 / 32, din prima. Pornirea 112,1 → 112,4 kB, totalul 967,5 → 967,8 / 1 200.
   PR-ul `AndreiBesliu/cvs2#90`.
 
+## 2026-11-29 — Felia 3.Co: lanțul șenilei tipărit dintr-o bucată (ADR 0286) (sesiune cloud)
+
+**Prompt:** „ok, continua cu felia urmatoare din nota liniei”
+**Started:** 29.11, 11:33. **Completed:** 29.11, 12:15 (orele, după ceasul containerului).
+
+- **De ce 3.Co:** prima din cele rămase în nota liniei („lanțul și întinzătorul șenilei, știfturile pe o formă liberă și semnul
+  din bară”), deja în planul ADR 0280. ADR 0286, propus, cu trei alegeri și recomandările aplicate; întinzătorul, felia
+  următoare.
+- **Motorul:** zala de lanț (inelul clemei lărgit la 1,6 + joc și centrat la y −12 + joc, aripa scurtată cu jocul, pereții
+  canalului la 0,35 mm de gol), lanțul (2–40 de zale, jocul 0,2–0,6, la pasul 12 − joc; ultima zală separată, care închide
+  șenila), `senilaLant` (câte încap pe latura mai lungă a patului și bucățile cât mai egale). Zala separată, la octet.
+- **Atelierul:** „Piesa: Lanțul”, cu zalele și jocul; „Zalele: Una câte una / În lanț” la „Fă șenila” (implicit, una câte una).
+- **Probele**, scrise întâi: `trenulet.lant.test.ts` (9 teste pe plasele reale), mostrele prinderilor și ale „Modelului”,
+  `trenulet.senila.spec.ts` (2 teste noi), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Co.py`, 35 / 35 (32 / 35 la prima rulare: L05, L08, A04 scăpau; prinse după probele întărite).
+- **ADR-ul, îndreptat la implementare:** pe patul implicit încap 14 zale la jocul 0,4 (cu pasul tipărit), nu 13.
+- **Mărimea:** Easy 3Draw 18.52.0; aplicația, neschimbată. Nimic pe server.
+
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 
 **Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
