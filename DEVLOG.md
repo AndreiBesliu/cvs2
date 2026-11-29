@@ -17592,6 +17592,20 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Proiectele:** ADR 0370 propus (`a7ac13d8`): depozitul pe proiecte, fișierul `.cvs2` ca arhivă cu resursele,
   versiunile; patru întrebări la owner.
 
+## 2026-11-29 — Sesiunea principală în cloud: ADR 0324 unit; v33 dat frezelor; registrul (Model: Claude Fable 5.2)
+
+**Prompt:** rapoartele liniilor (relieful, frezele), venite ca mesaje între sesiuni; ordinul în vigoare, „unește ce se
+poate”.
+
+**Started:** 14:20.
+**Completed:** 14:40.
+
+- **Relieful:** `9460679c` (18.1↑h-9, ADR 0324, doar documente), unit în `1ee546d0`; rapidul verde pe commit-ul liniei;
+  ciocnirea, doar în DEVLOG. Răspunsul owner-ului („1a, 2a, 3a, pornește refuzul devreme”), verificat în transcriere.
+- **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
+  Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
+- **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
+
 ## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
 
 **Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
