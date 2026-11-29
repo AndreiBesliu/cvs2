@@ -327,7 +327,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 33;
+export const SCHEMA_CURENTA_O = 34;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2199,6 +2199,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0306 §5, „Documentul (v33)”: „un document marcat v32 care are deja `decalare` pe o operație (un câmp necunoscut atunci)
   // e refuzat, ca ciocnire”.
   33: ['decalare'],
+  // ADR 0306 §1, „Documentul (v34)”: „un document marcat v33 care are deja `canelura` pe o operație (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  34: ['canelura'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2286,7 +2289,7 @@ export type DocV21O = Liber & { schema: 21; rev: number; piese: PiesaV21O[]; foi
 export type DocV22O = Liber & { schema: 22; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
 
 /** Un document v11 … v24, după numărul lui. */
-export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O;
+export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ajutoarele.
@@ -2643,6 +2646,9 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
       cu('decalare', 'decalare', [` = ${arata(d)} nu e un număr în [−${DECALARE_MAXIMA_O}, ${DECALARE_MAXIMA_O}]`]);
     }
   }
+  // ADR 0306 §1 (v34): `canelura` opțional, pe orice fel, un obiect cu `capete` cerut, `lungimeRampa` și `forma` opționale;
+  // potrivirea cu operația și cu calea e a lucrării, nu a ușii.
+  if (versiune >= 34 && are(op, 'canelura')) cu('canelura', 'canelura', problemeCaneluraO(op['canelura']));
   if (versiune >= 26 && esteObiect(op['urechi'])) cu('urechi', 'urechi', problemeLocuriUrechiO(op['urechi'], op['noduri']));
   if (versiune >= 29) {
     // ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; forma lui `finisare` se judecă oriunde apare.
@@ -2862,9 +2868,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v33 (o copie; un v33 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV33O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV33O;
+/** Un document primit de ușa curentă, cum iese din ea: v34 (o copie; un v34 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV34O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV34O;
 }
 
 /**
@@ -3901,3 +3907,42 @@ export function ridicaV33O(doc: unknown): DocV33O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV33O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V33_O); }
 export function migreazaV1V33O(v1: DocV1O): DocV33O { return ridicaPanaLaO(v1, SCHEMA_V33_O) as DocV33O; }
 export function migreazaV32V33O(v32: DocV32O): DocV33O { return ridicaPanaLaO(v32, SCHEMA_V33_O) as DocV33O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v34 (ADR 0306 §1, „Documentul (v34)”): capetele canelurii. Scris din ADR:
+// - `canelura` e un câmp opțional al operației, pe orice fel, un obiect: `capete` (cerut) unul dintre drept, inceput, sfarsit,
+//   amandoua, fus; `lungimeRampa` opțional, un număr finit în (0, 10 000] mm; `forma` opțional, liniar sau lin; alte chei rămân;
+// - orice altceva e refuzat la ușă; lipsa câmpului înseamnă capete drepte;
+// - potrivirea cu operația și cu calea o judecă lucrarea (capete pe un buzunar: se deschide, nu se taie);
+// - migrarea v33 → v34 schimbă doar numărul; un v33 care are deja `canelura` pe o operație e o ciocnire (`CAMPURI_NOI_O[34]`).
+
+/** ADR 0306 §1 (v34): felurile capetelor, exact. */
+export const CAPETE_CANELURA_O: readonly string[] = ['drept', 'inceput', 'sfarsit', 'amandoua', 'fus'];
+/** ADR 0306 §1 (v34): formele rampei, exact. */
+export const FORME_RAMPA_O: readonly string[] = ['liniar', 'lin'];
+/** ADR 0306 §1 (v34): lungimea rampei, cel mult atât (mm; plafonul laturii). */
+export const LUNGIME_RAMPA_CANELURA_MAXIMA_O = 10_000;
+export const SCHEMA_V34_O = 34;
+/** v34 (ADR 0306 §1): ca v33; o operație poate avea `canelura`. */
+export type DocV34O = Liber & { schema: 34; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `canelura` (v34), cu calea de sub el (`.capete`, `.lungimeRampa`, `.forma`), sau ca întreg. */
+export function problemeCaneluraO(c: unknown): string[] {
+  if (!esteObiect(c)) return [` = ${arata(c)} nu e un obiect { capete, lungimeRampa?, forma? }`];
+  const rez: string[] = [];
+  if (!are(c, 'capete') || !CAPETE_CANELURA_O.includes(c['capete'] as string)) {
+    rez.push(`.capete = ${are(c, 'capete') ? arata(c['capete']) : '(lipsă)'} nu e ${CAPETE_CANELURA_O.join(' / ')}`);
+  }
+  if (are(c, 'lungimeRampa') && !pozitivPana(c['lungimeRampa'], LUNGIME_RAMPA_CANELURA_MAXIMA_O)) {
+    rez.push(`.lungimeRampa = ${arata(c['lungimeRampa'])} nu e în (0, ${LUNGIME_RAMPA_CANELURA_MAXIMA_O}]`);
+  }
+  if (are(c, 'forma') && !FORME_RAMPA_O.includes(c['forma'] as string)) rez.push(`.forma = ${arata(c['forma'])} nu e ${FORME_RAMPA_O.join(' / ')}`);
+  return rez;
+}
+
+export function verificaV34(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V34_O); }
+export function verificaPanaLaV34O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V34_O); }
+export function ridicaV34O(doc: unknown): DocV34O { return ridicaPanaLaO(doc, SCHEMA_V34_O) as DocV34O; }
+export function usaCurentaV34O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V34_O); }
+export function migreazaV1V34O(v1: DocV1O): DocV34O { return ridicaPanaLaO(v1, SCHEMA_V34_O) as DocV34O; }
+export function migreazaV33V34O(v33: DocV33O): DocV34O { return ridicaPanaLaO(v33, SCHEMA_V34_O) as DocV34O; }

@@ -7,7 +7,7 @@
 /** Un grup al ferestrei: răspunde la o singură întrebare și are, din 28.8↑b, desenul lui. */
 export type GrupExport =
   | 'foi' | 'origine' | 'z0' | 'post' | 'unitati' | 'fisier' | 'schimbare' | 'aer' | 'setari'
-  | 'taietura' | 'freza' | 'adancime' | 'sens' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
+  | 'taietura' | 'freza' | 'adancime' | 'sens' | 'capete' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
   | 'golire' | 'coborare' | 'rest' | 'gaurire' | 'fund' | 'incrustatie' | 'banda' | 'locas' | 'treapta' | 'dop'
   // Operațiile reliefului (felia 18.1↑d-4, ADR 0315): freza, liniile, adaosul (la degroșare), marginea și înălțimea, adâncimea.
   | 'freza-relief' | 'linii' | 'adaos' | 'margine' | 'podea';
@@ -28,6 +28,8 @@ export type FelFisa = {
   readonly banda: boolean;
   /** Buzunarul ca incrustație cu pereți drepți (ADR 0171). */
   readonly incrustatieDreapta: boolean;
+  /** Profilul pe linie cu toate căile deschise (ADR 0306 §1, felia 16.B↑b): are capetele canelurii (drepte sau în rampă). */
+  readonly capete?: boolean;
 };
 
 /**
@@ -37,7 +39,7 @@ export type FelFisa = {
  */
 export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
   const comune: GrupExport[] = ['taietura', 'freza', 'adancime', 'sens'];
-  if (f.tip === 'profil') return f.deschis ? comune : [...comune, 'rampa', 'intrari', 'colturi', 'urechi'];
+  if (f.tip === 'profil') return f.deschis ? (f.capete === true ? [...comune, 'capete'] : comune) : [...comune, 'rampa', 'intrari', 'colturi', 'urechi'];
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];
   if (f.tip === 'vcarve') return [...comune, 'fund', ...(f.incrustatie ? ['incrustatie' as const] : []), ...(f.incrustatie && f.banda ? ['banda' as const] : [])];
   return [...comune, 'golire', ...(f.inele ? ['coborare' as const] : []), 'rest', ...(f.incrustatieDreapta ? ['locas' as const, 'treapta' as const, 'dop' as const] : [])];
@@ -70,6 +72,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): lângă adâncime, unde e și nota marginii.
   decalare: ['adancime'],
   sens: ['sens'],
+  // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): drepte sau în rampă, cu lungimea și forma rampei.
+  'canelura-capete': ['capete'], 'canelura-lungime': ['capete'], 'canelura-forma': ['capete'],
   rampa: ['rampa'], 'rampa-lungime': ['rampa'],
   intrari: ['intrari'], 'intrari-raza': ['intrari'],
   colturi: ['colturi'],
@@ -107,6 +111,8 @@ export type VerdictRand = {
   readonly banda: boolean; readonly puntiDop: boolean;
   /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în marginile ei. */
   readonly decalare: boolean;
+  /** Capetele canelurii (ADR 0306 §1, felia 16.B↑b): lungimea rampei, despărțirea foii, rampele față de lungimea căii. */
+  readonly canelura: boolean;
 };
 
 /**
@@ -115,7 +121,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime', decalare: 'adancime',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',

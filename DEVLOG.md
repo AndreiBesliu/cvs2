@@ -17803,6 +17803,24 @@ următoare din ADR 0370, acceptat).
 **Prompt:** „continua cu 20.1↑c”. **Started:** 29.11, 15:10, pe `wip/20.1-modele3d`. **Completed:** 29.11, 15:35 (părțile
 fără document; forma `model` și „Importă” iau v36, după v35 al frezelor în `main`).
 
+## 2026-11-29 — 16.B↑b: canelura cu capetele în rampă, documentul v34 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑b” (ADR 0306 §1, răspunsul 2a). **Started:** 29.11, 15:15, pe `wip/16.B-etapa16`, după 16.B↑a.
+**Completed:** 29.11.
+
+- **Lucrarea:** pe un profil pe linie, pe o cale deschisă, `canelura` (capetele, lungimea rampei, forma liniară sau lină) face
+  adâncimea în lungul căii d(s); fiecare trecere k merge la max(−d(s), −a_k), doar unde d(s) > a_{k−1}, pornind în aer, pe fundul
+  trecerii dinainte; cu freza în V sau profilată, arcele căii devin coarde sub 0,001 mm. Adâncimea pe hârtie stă în
+  `src/cam/caneluraAdancime.ts`, fără parcurgere, ca s-o citească și fereastra.
+- **Fereastra exportului:** grupul „Capetele canelurii” (cartonașele, lungimea, forma, desenul din trecerile lucrării), cu refuzul
+  pe rând al lucrării, pe cea mai scurtă cale a rândului (`lungimeCurba` = `lungimeBucla`, cu proba); Exportă scrie capetele la
+  locul lor, îmbinate cu documentul. Manualul, în ambele limbi.
+- **Documentul v34** (dat de sesiunea principală: întâi v35, apoi schimbat cu linia „3D din modele”): ușa, migrarea v33 → v34,
+  oracolul (C01–C06, RK0–RK12), probele pe v34, corpusul de aur.
+- **Probele și otrăvurile:** unitare (lucrarea pe hârtie, cu freza plată și cu bila; fereastra; documentul), e2e (o linie de
+  100 mm, judecată de oracolul simulării), otrăvurile 35 / 35 (B14 scăpase întâi pe o linie dreaptă; prinsă pe un arc, cu V).
+- **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3), pornirea neschimbată (112,1 / 125).
+
 ## 2026-11-29 — Sesiunea principală în cloud: Proiectele, 15.C↑a-3 (Model: Claude Fable 5.2)
 
 **Prompt:** „ok, continua” (după planul spus: cele trei felii ale Proiectelor, într-un singur lot).

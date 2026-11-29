@@ -2222,6 +2222,15 @@ it the bit would stay entirely in the waste; at the profile's full height, the b
 the field turns red and the export stops, with the limit in the reason. The offset
 works only with a profile bit, on one side.
 
+**The groove ends.** On a profile **on the line**, with all its paths open, the **Groove ends** group says how the bit enters
+and leaves: **Square** (straight down at each end, as before), **At the start**, **At the end**, **At both** or **Spindle**
+(the depth rises to 0 towards both ends, along the whole length). On a ramp, the depth grows from 0 to the groove depth over
+the **Ramp length (mm)**, **Linear** (the same slope) or **Smooth** (no edge where the ramp ends); with a V, ball or profile
+bit the groove narrows towards the end. The start is the end the bit begins from, so **Direction** changes it. Each pass cuts
+at most the step below the one before, and the group's drawing shows the bottom and the passes. The ramps must fit on the
+row's shortest path (with "At both", two ramps), and ramped ends do not work with splitting the sheet: otherwise the field
+turns red and the export stops, with the reason.
+
 The **From my bits** list, in the Bit group, has the bits from your library (see [My bits](#freze)) that suit the operation's
 cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once picked, the bit puts on the operation its T number
 (its own, if no other bit in the window has it; otherwise that of the same bit, if there is one; otherwise the lowest free one),
