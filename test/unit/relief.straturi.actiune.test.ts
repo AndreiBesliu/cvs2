@@ -76,3 +76,29 @@ test('fără elementul relief (nodEditat greșit) sau cu două instanțe alese: 
   ruleaza(R, 'document.forma', { ...baza, formaEditata: () => RELIEF });
   assert.equal(h, inainte, 'aceeași formă nu scrie nimic în jurnal');
 });
+
+test('stratul din formă (ADR 0325, felia 19.1↑b): cu `instantaEditata`, relieful ales printre vectori primește forma nouă; o instanță din afara selecției, refuzată', () => {
+  // Relieful (i1) și un cerc (i2), aleși amândoi: fără `instantaEditata`, două instanțe alese se refuză, ca până acum.
+  const d = document();
+  const cerc: Nod = { tip: 'element', id: 'c1', matrice: I, forma: { tip: 'cerc', raza: 5 } };
+  const doc: Document = {
+    ...d, piese: [...d.piese, { id: 'p2', operatii: [], radacina: cerc }],
+    foi: [{ ...d.foi[0]!, instante: [...d.foi[0]!.instante, { id: 'i2', piesa: 'p2', x: 30, y: 30, rotire: 0 }] }],
+  };
+  let h = istoricNou(doc);
+  const nou = cuStratNou(RELIEF, { dale: C, nume: 'cupola' })!;
+  const baza: ContextDocument = {
+    // Cercul e ales primul: ținta e cea dată, nu prima aleasă.
+    istoric: () => h, scrie: (n) => { h = n; }, selectie: () => ['i2', 'i1'], selecteaza: () => undefined, formaEditata: () => nou, nodEditat: () => 'r1',
+  };
+  assert.equal(stare(R, 'document.forma', baza).ok, false, 'două instanțe alese, fără ținta dată');
+  assert.equal(stare(R, 'document.forma', { ...baza, instantaEditata: () => 'i3' }).ok, false, 'ținta nu există');
+  assert.equal(stare(R, 'document.forma', { ...baza, selectie: () => ['i2'], instantaEditata: () => 'i1' }).ok, false, 'ținta există, dar nu e aleasă');
+  assert.equal(stare(R, 'document.forma', { ...baza, instantaEditata: () => 'i2', nodEditat: () => 'r1' }).ok, false, 'cercul n-are elementul r1');
+  assert.deepEqual(ruleaza(R, 'document.forma', { ...baza, instantaEditata: () => 'i1' }), { ok: true });
+  assert.deepEqual(reliefDin(h), nou);
+  assert.deepEqual(h.doc.piese[1], doc.piese[1], 'cercul rămâne neatins');
+  assert.ok(incarca(JSON.parse(JSON.stringify(h.doc))).ok, 'ușa');
+  h = anuleaza(h);
+  assert.deepEqual(reliefDin(h), RELIEF, 'anularea, într-un pas');
+});
