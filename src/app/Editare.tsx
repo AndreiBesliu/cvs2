@@ -271,6 +271,7 @@ function usaDeAcum(unealta: Unealta, vedere3d: boolean, activ: boolean, acoperit
   if (document.querySelector('[aria-labelledby="aspect-titlu"]')) return 'vedere.aspect';
   if (document.querySelector('[aria-labelledby="freze-titlu"]')) return 'vedere.freze';
   if (document.querySelector('[aria-labelledby="setari-titlu"]')) return 'vedere.setari';
+  if (document.querySelector('[aria-labelledby="proiecte-titlu"]')) return 'vedere.proiecte';
   if (!activ) return acoperita;
   if (vedere3d) return 'editare.3d';
   return `unealta.${unealta}`;
@@ -324,6 +325,8 @@ export type ProprietatiEditare = {
   readonly onFreze?: () => void;
   /** Fereastra Setări (ADR 0330 §6): din meniul contului și din ⚙ al uneltei Cote. */
   readonly onSetari?: () => void;
+  /** Fereastra „Proiectele” (ADR 0370 §6), din rândul ei din meniul contului. */
+  readonly onProiecte?: () => void;
   /** „Toate foile pe pânză” (ADR 0210 §1): cotele foilor vecine se văd și ele, după setare (ADR 0330, felia a-4). */
   readonly toateFoile?: boolean;
   /** Lipirea mutării, dată pânzei (null: lipirea oprită sau modulul plecat). */
@@ -587,6 +590,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     } else if (id === 'setari') {
       refButonCont.current?.focus();
       p.onSetari?.();
+    } else if (id === 'proiecte') {
+      refButonCont.current?.focus();
+      p.onProiecte?.();
     } else if (id === 'raporteaza') {
       setRaportare(true);
     } else if (id === 'raportari') {
@@ -2169,6 +2175,8 @@ function MeniuCont({ refMeniu, buton, focus, cont, sugestie, sugestieLucreaza, n
         return t('editare.cont.freze');
       case 'setari':
         return t('editare.cont.setari');
+      case 'proiecte':
+        return t('editare.cont.proiecte');
       case 'raporteaza':
         return t('editare.cont.raporteaza');
       case 'sugestie':
@@ -2191,6 +2199,7 @@ function MeniuCont({ refMeniu, buton, focus, cont, sugestie, sugestieLucreaza, n
             <span>{eticheta(id)}</span>
             {id === 'manual' ? <kbd>F1</kbd> : null}
             {id === 'setari' ? <kbd>Ctrl+,</kbd> : null}
+            {id === 'proiecte' ? <kbd>Ctrl+O</kbd> : null}
             {id === 'aspect' ? <small className="meniu-indiciu">{t(`aranjament.${alegereaDeAcum(document.documentElement.dataset).aranjament}`)}</small> : null}
             {id === 'raportari' && necitite > 0 ? (
               <span className="meniu-numar" data-testid="meniu-cont-necitite" title={t('editare.cont.raspunsuri-noi', { n: necitite })}>{necitite}</span>

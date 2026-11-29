@@ -294,7 +294,8 @@ async function porneste(): Promise<void> {
     .catch((e: unknown) => { jurnal.adaugaLocala('promisiune', e); });
   // Proiectul din browser se deschide înainte de prima randare: o comandă dată între timp ar fi acoperită de el. Care
   // proiect: cel al filei (ADR 0370 §2: ancora, apoi fila, apoi ultimul deschis în browser, altfel cel de până acum).
-  const [proiect, aranjament] = await Promise.all([deschideProiect(proiectulFileiAcum()), aranjamentGata]);
+  const idProiect = proiectulFileiAcum();
+  const [proiect, aranjament] = await Promise.all([deschideProiect(idProiect), aranjamentGata]);
   // Doar mediul omului (`mediu`: IndexedDB lipsă, blocat, plin, termenul) e „doar local”; o bază la altă versiune, o ușă
   // care nu vine sau o excepție a codului nostru pleacă la server (reverificarea 3.2).
   if (proiect.mod === 'fara-memorie' || proiect.mod === 'necitit-acum' || proiect.mod === 'nu-se-deschide') {
@@ -312,6 +313,7 @@ async function porneste(): Promise<void> {
           alegeLimba={alegeLimba}
           alegeTema={alegeTema}
           proiect={proiect}
+          idProiect={idProiect}
           aranjament={aranjament}
           actualizare={actualizare}
           progresActualizare={progresActualizare}
