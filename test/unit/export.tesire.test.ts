@@ -89,6 +89,8 @@ test('peretele scris: V-ul în (0°, 180°), sfertul de cerc cu raza pozitivă, 
     assert.equal(sectiuneDinRand(r({ perete: 'convex', razaPerete: x })), null, x);
     assert.deepEqual(campuriPereteGresite(r({ perete: 'convex', razaPerete: x })), ['raza-perete'], x);
   }
+  // Linia frântă nu se scrie din fișă: fără puncte nu se citește, dar nu e un câmp greșit (nu e niciun câmp de reparat).
+  assert.deepEqual(campuriPereteGresite(r({ perete: 'puncte' })), []);
   // Câmpul celuilalt fel nu se judecă: o rază greșită nu oprește un V.
   assert.deepEqual(campuriPereteGresite(r({ razaPerete: 'x' })), []);
   assert.deepEqual(campuriPereteGresite(r({ perete: 'convex', unghiPerete: 'x' })), []);
@@ -125,6 +127,19 @@ test('peretele, pasul lateral și fundul plat ale rândului se scriu; un câmp n
   const f = operatieDinDialog(op, valori(op, { fundPlat: { numar: 5, diametru: 8, pasLateral: 3 } }), SCULA);
   assert.deepEqual([f.fundPlat?.scula.numar, f.fundPlat?.scula.diametru, f.fundPlat?.pasLateral], [5, 8, 3]);
   assert.ok(programDinDocument({ ...incarcaOk(tes()), piese: [{ ...incarcaOk(tes()).piese[0]!, operatii: [f] }] }, REGIM_IMPLICIT).ok);
+});
+
+test('un profil trecut pe teșire își pierde câmpurile profilului (aici direcția pe linie): lucrarea le-ar refuza', () => {
+  const { pasLateral: _p, tesire: _t, fundPlat: _f, ...baza } = tes();
+  void _p; void _t; void _f;
+  const { op: prof } = doc({ ...baza, tip: 'profil', latura: 'pe-linie', directie: 'invers', scula: { numar: 1, nume: 'freza plata', diametru: 6 } });
+  assert.equal(prof.directie, 'invers');
+  const t = operatieDinDialog(prof, valori({ ...prof, pasLateral: 0.6, tesire: { sectiune: { fel: 'v', unghi: 90 } } } as Operatie),
+    { numar: 1, diametru: 6 });
+  assert.equal(t.tip, 'tesire');
+  assert.equal(t.directie, undefined, 'direcția pleacă');
+  const d = incarcaOk(tes());
+  assert.ok(programDinDocument({ ...d, piese: [{ ...d.piese[0]!, operatii: [t] }] }, REGIM_IMPLICIT).ok);
 });
 
 test('trecută pe alt fel, `tesire` pleacă; un V-carve trecut pe teșire primește peretele și pasul lateral ale rândului', () => {

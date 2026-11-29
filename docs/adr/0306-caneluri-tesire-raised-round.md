@@ -161,7 +161,7 @@ Așa teșirea rămâne un traseu din vectori, fără relief, și nu se suprapune
   profilată mai scurtă decât D (conul sau silueta: coada ar freca peretele, ca la V-carve); o regiune în care nici primul inel nu
   încape; peste 2 000 de bucle pe o trecere.
 
-**Documentul (v36, provizoriu: numărul îl dă sesiunea principală la raport).** O operație `tip: 'tesire'`, cu `tesire:
+**Documentul (v36, dat de sesiunea principală pe 29.11, la 22:05: după v35, felia gata prima ia numărul mai mic).** O operație `tip: 'tesire'`, cu `tesire:
 { sectiune }` și `pasLateral` cerute; `latura: 'interior'`, fără urechi, rampă, intrări, degajări sau despărțire; `fundPlat`
 (o singură freză dreaptă, fără frezele de rest) e voie, ca la V-carve. Ușa judecă forma secțiunii (unghiul în (0°, 180°), raza
 pozitivă, 2–200 de puncte de la (0, 0), cu d și z care nu scad); potrivirea cu desenul (contururile închise, conul, profilul)
@@ -457,7 +457,7 @@ Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑c-2” al owner-ului: 
 ## Implementarea (16.B↑d-3)
 
 Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-2: rolul „teșire” în secțiunea Tăierea și peretele în panou. Nu schimbă
-lucrarea și nici documentul (v36, provizoriu).
+lucrarea și nici documentul (v36).
 
 - **Rolul** (`src/model/rol.ts`): în lista Rolului, după V-carve, doar când toate formele piesei sunt contururi închise (și
   sub plafonul nodurilor unei operații). Face o singură teșire pe toate contururile (regiunea par-impar, ca V-carve-ul), pe
@@ -482,8 +482,8 @@ lucrarea și nici documentul (v36, provizoriu).
 
 ## Implementarea (16.B↑d-4)
 
-Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-3: rândul teșirii în fereastra exportului. Nu schimbă lucrarea, documentul (v36,
-provizoriu) sau serverul; fără nicio schimbare în fereastră, Exportă scrie aceeași operație, octet cu octet.
+Pe 29.11, pe `wip/16.B-etapa16`, după 16.B↑d-3: rândul teșirii în fereastra exportului. Nu schimbă lucrarea, documentul (v36) sau
+serverul; fără nicio schimbare în fereastră, Exportă scrie aceeași operație, octet cu octet.
 
 - **Rândul** (`operatieCuRand`, `src/model/formaFrezei.ts`): o teșire are rând cu orice freză pe care rândul o poartă (plata,
   V-ul, bila, toroidala, profilul), cu fundul plat al unei freze drepte și fără frezele de rest (pe operație sau pe fund; lucrarea
