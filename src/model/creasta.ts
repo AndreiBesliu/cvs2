@@ -9,7 +9,7 @@
 import type { FormaSculaDoc, Scula } from './document.ts';
 
 /** Silueta frezei la distanța r de axă (0 ≤ r ≤ R), deasupra vârfului. */
-export function inaltimeFreza(s: Scula, r: number): number {
+export function inaltimeFreza(s: Pick<Scula, 'diametru' | 'forma'>, r: number): number {
   const R = s.diametru / 2;
   const f = s.forma;
   if (f?.tip === 'bila') return R - Math.sqrt(Math.max(0, R * R - r * r));

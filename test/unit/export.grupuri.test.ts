@@ -40,6 +40,9 @@ test('grupurile fiecărui fel de operație, în ordinea din fereastră; ce nu se
   assert.deepEqual(grupuriOperatie(fel({})), ['taietura', 'freza', 'adancime', 'sens', 'rampa', 'intrari', 'colturi', 'urechi']);
   // O cale deschisă: rampa, intrările, degajările și urechile vin într-o versiune următoare (ADR 0037 §12).
   assert.deepEqual(grupuriOperatie(fel({ deschis: true })), ['taietura', 'freza', 'adancime', 'sens']);
+  // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): pe linie, după capete pe căile deschise, înaintea rampei pe cele închise.
+  assert.deepEqual(grupuriOperatie(fel({ deschis: true, capete: true, incrucisari: true })), ['taietura', 'freza', 'adancime', 'sens', 'capete', 'incrucisari']);
+  assert.deepEqual(grupuriOperatie(fel({ incrucisari: true })), ['taietura', 'freza', 'adancime', 'sens', 'incrucisari', 'rampa', 'intrari', 'colturi', 'urechi']);
   assert.deepEqual(grupuriOperatie(fel({ tip: 'gaurire' })), ['taietura', 'freza', 'adancime', 'sens', 'gaurire']);
   assert.deepEqual(grupuriOperatie(fel({ tip: 'buzunar' })), ['taietura', 'freza', 'adancime', 'sens', 'golire', 'coborare', 'rest']);
   // Pe linii paralele, buzunarul coboară prin plonjare: fără grupul coborârii (ADR 0094).
@@ -58,7 +61,7 @@ test('grupurile fiecărui fel de operație, în ordinea din fereastră; ce nu se
 const bun: VerdictRand = {
   scula: true, adancime: true, pas: true, numar: true, latime: true, grosime: true, rampa: true, intrari: true, pasLateral: true, coborare: true,
   retragere: true, vcarve: true, fund: true, varf: true, vPeLinie: true, rotunda: true, rest: true, strategie: true, incrustatie: true, dreapta: true, frezaDop: true,
-  banda: true, puntiDop: true, decalare: true, canelura: true,
+  banda: true, puntiDop: true, decalare: true, canelura: true, incrucisari: true,
 };
 
 test('valoarea greșită se spune în grupul câmpului de reparat', () => {
@@ -69,7 +72,7 @@ test('valoarea greșită se spune în grupul câmpului de reparat', () => {
   assert.deepEqual(grupuriGresite({ ...bun, grosime: false, coborare: false }), ['urechi', 'coborare']);
   assert.deepEqual(verdicteGresite({ ...bun, pas: false, dreapta: false }), [['pas', 'adancime'], ['dreapta', 'dop']]);
   // Fiecare verdict are un grup în care se poate arăta: unul dintre cele ale operațiilor.
-  const toate = new Set([...grupuriOperatie(fel({})), ...grupuriOperatie(fel({ deschis: true, capete: true })), ...grupuriOperatie(fel({ tip: 'buzunar', incrustatieDreapta: true })), ...grupuriOperatie(fel({ tip: 'gaurire' })),
+  const toate = new Set([...grupuriOperatie(fel({})), ...grupuriOperatie(fel({ deschis: true, capete: true, incrucisari: true })), ...grupuriOperatie(fel({ tip: 'buzunar', incrustatieDreapta: true })), ...grupuriOperatie(fel({ tip: 'gaurire' })),
     ...grupuriOperatie(fel({ tip: 'vcarve', incrustatie: true, banda: true }))]);
   for (const [k, g] of Object.entries(GRUP_VERDICT)) assert.ok(toate.has(g), `${k} → ${g}`);
 });

@@ -36,8 +36,8 @@ import {
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
-  type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
+  type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -123,6 +123,11 @@ type Props = {
    * rândului; „Gata” sau „Renunță” o aduc înapoi, cum era.
    */
   readonly onAlegeUrechi?: (cheie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
+  /**
+   * „Inversează pe desen…” (ADR 0306 §2, felia 16.B↑c-2): aplicația ascunde fereastra și pune pânza în modul încrucișărilor
+   * operației `cheie`, cu valorile rândului; „Gata” sau „Renunță” o aduc înapoi, cum era.
+   */
+  readonly onAlegeIncrucisari?: (cheie: string, p: ParametriIncrucisariRand) => void;
   /**
    * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii; lipsă =
    * fără listă (de exemplu, o bibliotecă goală).
@@ -394,7 +399,7 @@ export function DialogExport(
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
     onDeschideInMasina, trimite = false,
-    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, frezeOferite, frezeRelief, bibliotecaToata = null,
+    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief, bibliotecaToata = null,
     finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta,
   }: Props,
 ) {
@@ -471,6 +476,9 @@ export function DialogExport(
       // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ale operației, altfel drepte; lungimea rampei pornește de la 10 mm.
       capete: o.valori.canelura?.capete ?? 'drept', lungimeCanelura: text(o.valori.canelura?.lungimeRampa ?? LUNGIME_CANELURA_IMPLICITA),
       formaCanelura: o.valori.canelura?.forma ?? 'liniar', caiDeschise: o.deschise > 0 && o.deschise === o.noduri,
+      // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): ale operației, altfel nebifate; jocul 0,5, rampa 10.
+      incrucisari: o.valori.incrucisari !== undefined, jocIncrucisari: text(o.valori.incrucisari?.joc ?? JOC_INCRUCISARI_IMPLICIT),
+      lungimeIncrucisari: text(o.valori.incrucisari?.lungimeRampa ?? LUNGIME_INCRUCISARI_IMPLICITA), formaIncrucisari: o.valori.incrucisari?.forma ?? 'liniar',
       ...(o.lungimeCale !== undefined ? { lungimeCale: o.lungimeCale } : {}),
       directie: o.valori.directie ?? '',
       latura: o.valori.latura, sens: o.valori.sens, adancime: text(o.valori.adancime), pas: text(o.valori.pas),
@@ -709,6 +717,8 @@ export function DialogExport(
     decalare: p !== undefined && motivDecalareRand(p) === null,
     // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ca lucrarea, pe cea mai scurtă cale a rândului.
     canelura: p !== undefined && motivCaneluraRand(p) === null,
+    // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul și rampa în margini, fără rampa intrării și fără despărțire.
+    incrucisari: p !== undefined && motivIncrucisariRand(p) === null,
     // Fundul plat (ADR 0091): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
     fund: p !== undefined && (p.tip !== 'vcarve' || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
@@ -753,6 +763,14 @@ export function DialogExport(
       });
     }
     return t('motiv.canelura-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
+  };
+  /** Motivul încrucișărilor împletite pe un rând (felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii. */
+  const mesajIncrucisari = (p: Rand): string => {
+    const m = motivIncrucisariRand(p);
+    if (m === 'joc') return t('motiv.incrucisari-joc', { max: fmtMargine.format(MARGINI_OPERATIE.jocIncrucisari) });
+    if (m === 'rampa') return t('motiv.incrucisari-rampa');
+    if (m === 'despartire') return t('motiv.incrucisari-despartire');
+    return t('motiv.incrucisari-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
   };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */
   const mesajProfil = (p: Rand): string => {
@@ -876,6 +894,7 @@ export function DialogExport(
   const puntiDopBune = randuri.every((b) => b.puntiDop);
   const decalariBune = randuri.every((b) => b.decalare);
   const canelurileBune = randuri.every((b) => b.canelura);
+  const incrucisarileBune = randuri.every((b) => b.incrucisari);
   // Supracursa (ADR 0176): un număr între 0 și maxima lucrării; 0 e voie (fără supracursă).
   const supracursaCitita = citesteNumar(supracursa);
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
@@ -974,7 +993,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && decalariBune && canelurileBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && canelurileBune && incrucisarileBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1429,7 +1448,10 @@ export function DialogExport(
     // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): doar pe un profil pe linie cu căi deschise; drepte nu se scriu.
     const can = caneluraDinRand(p);
     const canelura = can !== undefined ? { canelura: can } : {};
-    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare, ...canelura }] as const];
+    // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): doar pe un profil pe linie, cu bifa; inversările le păstrează scrierea.
+    const inc = incrucisariDinRand(p);
+    const incrucisari = inc !== undefined ? { incrucisari: inc } : {};
+    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare, ...canelura, ...incrucisari }] as const];
   }));
   // Motivul spune ce câmp e greșit: valorile operației, urechile, sau amândouă (recenzia feliei 2.4).
   const motivInvalid = [
@@ -1458,6 +1480,7 @@ export function DialogExport(
     ...(rotundeBune ? [] : [((p) => (p?.formaScula === 'profil' ? mesajProfil(p) : t('motiv.rotunda')))(param[operatii.find((o, i) => !randuri[i]?.rotunda)?.cheie ?? ''])]),
     ...(decalariBune ? [] : ((p) => (p ? [mesajDecalare(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.decalare)?.cheie ?? ''])),
     ...(canelurileBune ? [] : ((p) => (p ? [mesajCanelura(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.canelura)?.cheie ?? ''])),
+    ...(incrucisarileBune ? [] : ((p) => (p ? [mesajIncrucisari(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.incrucisari)?.cheie ?? ''])),
     ...(funduriBune ? [] : [t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) })]),
     ...(resturiBune ? [] : [t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula })]),
     ...(strategiiBune ? [] : [t('motiv.strategie-invalida')]),
@@ -1524,6 +1547,7 @@ export function DialogExport(
       }
       case 'decalare': return mesajDecalare(p);
       case 'canelura': return mesajCanelura(p);
+      case 'incrucisari': return mesajIncrucisari(p);
       case 'fund': return t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) });
       case 'rest': return t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula });
       case 'strategie': return t('motiv.strategie-invalida');
@@ -1801,7 +1825,7 @@ export function DialogExport(
   };
   const contextFisa: ContextFisa = {
     dupaCheie, param: paramVazut, total: ordine.length, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
-    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, frezeRest, grup, frezeOferite, alegeFreza,
+    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
   return (

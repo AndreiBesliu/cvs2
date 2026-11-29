@@ -17960,6 +17960,57 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
 
+## 2026-11-29 — 16.B↑c: încrucișările împletite, documentul v35 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑c” (ADR 0306 §2, cu precizarea din 29.11). Oracolul independent: „Da, pornește agentul
+(Recommended)” (un agent, ~1,5–2,5 h, ~0,8 milioane de tokeni, spuse înainte). **Started:** 29.11, 16:08, pe
+`wip/16.B-etapa16`, după 16.B↑b. **Completed:** 29.11, 18:40.
+
+- **Lucrarea** (`src/cam/incrucisari.ts`, pur; legată în `src/cam/job.ts`): încrucișările căilor unui profil pe linie, exact,
+  cu refuzurile lor; alternarea pe rând, cu inversările din punctele piesei (prin matricea instanței, `src/model/lume.ts`);
+  intervalul oprit pe calea de dedesubt (w și R_d la adâncimea operației), unit cu vecinii și peste primul vârf; drumul cu
+  rampa înapoi, minimul cu capetele de la §1, trecerile pe bucăți, fiecare cel mult pasul.
+- **Fereastra exportului:** grupul „Încrucișările” (bifa, jocul, rampa, forma, desenul cu cotele), cu refuzul pe rând al
+  lucrării; Exportă scrie câmpul îmbinat cu documentul. Manualul, în ambele limbi.
+- **Oracolul independent** (sesiunea nouă, doar din ADR, ~35 min, ~645 000 de tokeni): `test/oracles/incrucisari.ts`, cazurile
+  K1–K13; puntea judecă programul exportat al fiecărui caz: 31 / 31, după două reparații găsite de el (o recursie fără capăt pe
+  o buclă mai scurtă decât fereastra; exact 10° refuzat).
+- **Documentul v35** (dat de sesiunea principală; „3D din modele” trece pe v36): ușa, migrarea v34 → v35, oracolul (I01–I07,
+  RI0–RI18), probele pe v35, corpusul de aur.
+- **Otrăvurile:** 47 / 47 (șase scăpate la prima rulare, prinse cu probe noi; F03 echivalentă, scoasă cu codul ei).
+- **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3), pornirea 112,7 → 112,8 kB (+0,1: lumea duce câmpul).
+- **`main` adus** (16.B↑a, Proiectele a-1…a-3, 3.Co, 18.1↑h-10), întâi peste 16.B↑b (`dc53185b`), apoi aici.
+
+## 2026-11-29 — 16.B↑c-2: „Inversează încrucișarea” pe desen (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑c-2” (ADR 0306 §2, răspunsul 3a). **Started:** 29.11, 19:01, pe `wip/16.B-etapa16`, după 16.B↑c.
+**Completed:** 29.11, 19:45.
+
+- **Încrucișările piesei** (`src/cam/incrucisariPiesei.ts`, în workerul CAM): pe fiecare copie, cu aceeași funcție și ordinea
+  căilor ca lucrarea. **Regula întoarcerii** (`src/app/incrucisariAleseCalcul.ts`, pură): cea mai apropiată, la cel mult 0,5 mm,
+  în coordonatele piesei; punctele moarte pleacă la „Gata”.
+- **Modul pânzei** (`src/app/ModIncrucisari.tsx`, la cerere): „Inversează pe desen…” în fișa operației, împletitura pe fiecare
+  copie, clicul, „Gata” / „Renunță”; nota cu punctele întoarse în fișă. Manualul, în ambele limbi.
+- **Probele:** `incrucisariAlese.test.ts` (10, scrisă întâi; acordul cu programul exportat) și `incrucisari-desen.spec.ts`.
+- **Otrăvurile:** 18 / 18 (R02 și M03 scăpate la prima rulare, prinse cu probe noi).
+- **Mărimea:** totalul 987,8 → 991,1 kB (+3,3), pornirea 112,8 → 113,0 kB (+0,2). Documentul rămâne v35.
+
+## 2026-11-29 — 16.B↑d-1 și 16.B↑d-2: teșirea cu profil, lucrarea și documentul v36 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3, răspunsul 4a). **Started:** 29.11, 19:35, pe `wip/16.B-etapa16`, după 16.B↑c-2.
+**Completed:** 29.11, 21:22.
+
+- **Precizarea §3 și lucrarea pură** (`src/cam/tesire.ts`, 16.B↑d-1): ținta −min(D, S(d)), secțiunile V, sfertul de cerc convex
+  sau concav și linia frântă; cota pe inel prin înjumătățire cu margini sigure (niciodată sub cota adevărată); inelele până la
+  δ_D, dinăuntru în afară, pe treceri cel mult cât pasul; fundul plat cu freza dreaptă, iar colțurile pe care ea nu le atinge,
+  cu freza teșirii.
+- **Documentul v36, provizoriu** (16.B↑d-2): operația `tesire` (ușa, migrarea v35 → v36, oracolul documentului, corpusul de aur)
+  și legarea în lucrare (`src/cam/job.ts`), cu proba programului pe oracolul simulării.
+- **Otrăvurile:** 52 / 52 (11 scăpate la prima rulare: inelul de la δ_D, ordinea și trecerile inelelor, plafonul buclelor,
+  fundul cu o freză dreaptă mai lată, motivul căii deschise, teșirea pe două contururi, pasul, regiunea păstrată, motivul
+  migrării; prinse cu probe noi). S08, echivalentă (o ramură care nu se atinge), scoasă.
+- **Mărimea:** totalul 993,9 → 996,4 kB (+2,5), pornirea 113,1 kB (neschimbată), cu ușa +0,2. Fereastra exportului n-are încă rândul teșirii; rolul în Tăierea vine în 16.B↑d-3.
+
 ## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑h, cotele la mărimea de pe ecran (Model: Claude Fable 5.2)
 
 **Prompt:** „am o problema la ce a facut sesiunea de cote, numarul nu scaleaza cu desenul, sau, cel putin asa pare. si inca o
@@ -18028,6 +18079,20 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
 - **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
 - **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
+
+## 2026-11-29 — 16.B↑d-3: rolul „teșire” în Tăierea (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑d” (ADR 0306 §3). **Started:** 29.11, 21:22, pe `wip/16.B-etapa16`, după 16.B↑d-2.
+**Completed:** 29.11, 21:31.
+
+- **Rolul** (`src/model/rol.ts`): „teșire”, după V-carve, doar pe contururi închise; o operație pe toate contururile, cu freza
+  păstrată, peretele după freză (V-ul cu unghiul ei, altfel 90°), pasul lateral 10 %, adâncimea cel mult conul sau profilul;
+  fundul plat al unui V-carve rămâne, fără frezele de rest; la alt rol, `tesire` pleacă.
+- **Panoul** (`src/app/CampuriTesire.tsx`): peretele (în V, rotunjit, scobit), unghiul, raza, pasul lateral, cu refuzul pe
+  câmp; manualul în ambele limbi.
+- **Probele:** `rol.tesire.test.ts`, `tesireDoc.test.ts`, `tesire.spec.ts` (programul exportat pe oracolul simulării).
+- **Otrăvurile:** 26 / 26 (T05 prinsă cu o probă nouă; E02, echivalentă, scoasă).
+- **Mărimea:** totalul 996,4 → 997,0 kB (+0,6), pornirea 113,1 kB (+0). Documentul rămâne v36 (provizoriu).
 
 ## 2026-11-29 — Linia cotelor, în sesiunea principală: 10.4↑i, ochiul cotelor pe rândul foii (Model: Claude Fable 5.2)
 
