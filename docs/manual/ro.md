@@ -2685,7 +2685,9 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
 - **Deschide un fișier…** aduce un fișier `.cvs2` în listă, ca proiect nou, cu imaginile și reliefurile lui puse în
   browser; nu acoperă nimic (un nume deja folosit primește „(2)”). Un fișier care nu e un proiect, unul stricat sau
   unul salvat de o versiune mai nouă a aplicației e refuzat, cu motivul. Un `.cvs2` **lăsat pe planșă** deschide
-  fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru.
+  fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru. Se deschide și **documentul simplu** al
+  unui proiect (`.json`, sau `.json.gz`, cum îl atașează o raportare): intră în listă cu numele fișierului, fără
+  imagini și reliefuri.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce

@@ -5,7 +5,7 @@
  * să acopere nimic. Formatul e în `fisierCvs2.ts` (pur). Vine la cerere, cu fereastra „Proiectele”.
  */
 import { versiuneDin } from '../../shared/versiune.ts';
-import { citesteCvs2, numeFisier, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
+import { citesteCvs2, felFisier, LIMITE_CVS2, numeDinFisier, numeFisier, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
 import { citeste as citesteImaginea, pastreaza as pastreazaImaginea, surseDinTexte } from './imaginiFoaie.ts';
 import { documentDinText } from './proiectLocal.ts';
 import { citesteLista, proiectDinDocument, ultimaVersiune } from './proiecteBaza.ts';
@@ -85,6 +85,53 @@ export function descarca(nume: string, octeti: Uint8Array<ArrayBuffer>): void {
   setTimeout(() => { URL.revokeObjectURL(adresa); }, 10_000);
 }
 
+/** Textul dezarhivat al unui gzip, oprit la `maxim` octeți; null dacă fluxul e stricat ori trece de limită. */
+async function dinGzip(octeti: Uint8Array, maxim: number): Promise<Uint8Array | null> {
+  const cititor = new Blob([new Uint8Array(octeti)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parti: Uint8Array[] = [];
+  let n = 0;
+  try {
+    for (;;) {
+      const { done, value } = await cititor.read();
+      if (done) break;
+      n += value.length;
+      if (n > maxim) {
+        await cititor.cancel();
+        return null;
+      }
+      parti.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parti) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+/**
+ * Documentul simplu (JSON-ul canonic) sau comprimat cu gzip, cum îl atașează o raportare (ADR 0370 §3): intră în listă ca
+ * proiect nou, cu numele fișierului, fără resurse. Ce nu e un obiect JSON nu e un fișier de proiect.
+ */
+async function deschideDocumentul(octeti: Uint8Array, gzip: boolean, fisier: string, prefix: string, acum: number): Promise<FisierDeschis> {
+  const brut = gzip ? await dinGzip(octeti, LIMITE_CVS2.octetiFisier) : octeti;
+  let text: string | null = null;
+  try {
+    text = brut ? new TextDecoder('utf-8', { fatal: true }).decode(brut) : null;
+  } catch {
+    // Octeți care nu sunt text: nu e un document.
+  }
+  if (text === null || !text.trimStart().startsWith('{')) return { ok: false, motiv: 'nu-e-arhiva' };
+  const d = await documentDinText(text);
+  if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };
+  const proiect = await proiectDinDocument(text, d.doc, numeDinFisier(fisier), prefix, acum);
+  return { ok: true, proiect, faraResurse: false, lipsa: 0 };
+}
+
 export type FisierDeschis =
   | { readonly ok: true; readonly proiect: ProiectListat; readonly faraResurse: boolean; readonly lipsa: number }
   | { readonly ok: false; readonly motiv: MotivCvs2 | 'document'; readonly detaliu?: string };
@@ -93,7 +140,9 @@ export type FisierDeschis =
  * Aduce un fișier `.cvs2` ca proiect nou. Întâi arhiva și ușa documentului (un refuz nu scrie nimic), apoi resursele în
  * bazele lor (cele deja păstrate rămân), apoi proiectul în listă, cu documentul din fișier ca primă versiune.
  */
-export async function deschideFisier(octeti: Uint8Array, prefix: string, acum: number = Date.now()): Promise<FisierDeschis> {
+export async function deschideFisier(octeti: Uint8Array, fisier: string, prefix: string, acum: number = Date.now()): Promise<FisierDeschis> {
+  const fel = felFisier(octeti);
+  if (fel !== 'cvs2') return deschideDocumentul(octeti, fel === 'gzip', fisier, prefix, acum);
   const f = await citesteCvs2(octeti, sha256);
   if (!f.ok) return f;
   const d = await documentDinText(f.document);

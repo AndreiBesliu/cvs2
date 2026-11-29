@@ -2796,7 +2796,9 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
 - **Open a file…** brings a `.cvs2` file into the list as a new project, with its images and reliefs put into the
   browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
   saved by a newer version of the app is refused, with the reason. A `.cvs2` **dropped on the canvas** opens the window
-  with the question “Bring … into the list?”: **Bring it** does the same.
+  with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
+  opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
+  and reliefs.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to

@@ -58,6 +58,21 @@ export function numeFisier(nume: string): string {
   return `${curat === '' ? 'proiect' : curat}.cvs2`;
 }
 
+/**
+ * Felul unui fișier deschis, după primii lui octeți: arhiva proiectului (ZIP), documentul comprimat cu gzip (cum îl atașează
+ * o raportare) sau un text (documentul simplu, JSON). Judecata conținutului e a cititorului fiecăruia.
+ */
+export function felFisier(octeti: Uint8Array): 'cvs2' | 'gzip' | 'text' {
+  if (octeti.length >= 4 && octeti[0] === 0x50 && octeti[1] === 0x4b && octeti[2] === 0x03 && octeti[3] === 0x04) return 'cvs2';
+  if (octeti.length >= 2 && octeti[0] === 0x1f && octeti[1] === 0x8b) return 'gzip';
+  return 'text';
+}
+
+/** Numele proiectului adus dintr-un document simplu: numele fișierului, fără `.json`, `.gz` sau `.json.gz` (oricum scrise). */
+export function numeDinFisier(fisier: string): string {
+  return fisier.replace(/\.gz$/i, '').replace(/\.json$/i, '');
+}
+
 /** Calea unei resurse în arhivă: dosarul felului ei, sub amprentă. */
 export function caleResursa(fel: FelResursa, amprenta: string): string {
   return fel === 'imagine' ? `resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json` : `resurse/relief/dale/${amprenta}`;

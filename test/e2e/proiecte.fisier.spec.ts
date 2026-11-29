@@ -6,6 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { citesteCvs2, scrieCvs2 } from '../../src/app/fisierCvs2.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
@@ -285,5 +286,33 @@ test('un .cvs2 lăsat pe planșă deschide fereastra Proiectele cu o întrebare:
   await deschideFereastra(page);
   await expect(intrebare).toHaveCount(0);
   await expect(cartonase(page)).toHaveCount(2);
+});
+
+test('documentul simplu (.json) și cel atașat unei raportări (.json.gz) se deschid ca proiecte noi, cu numele fișierului; ce nu e un document e refuzat', async ({ page }) => {
+  await page.goto('/');
+  await pornita(page);
+  const text = await documentGol(page);
+  const eroare = fereastra(page).locator('.proiecte-eroare');
+
+  await aduce(page, Buffer.from(text, 'utf8'), 'raft.json');
+  await expect(carton(page, 'raft')).toHaveCount(1);
+  await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „raft”.');
+  await aduce(page, gzipSync(Buffer.from(text, 'utf8')), 'proiect.json.gz');
+  await expect(carton(page, 'proiect')).toHaveCount(1);
+  await expect(cartonase(page)).toHaveCount(3);
+
+  // Un gzip stricat, un JSON care nu e un document, un text oarecare: refuzate, fără proiecte noi.
+  await aduce(page, Buffer.from([0x1f, 0x8b, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8]), 'stricat.json.gz');
+  await expect(eroare).toHaveText('„stricat.json.gz” nu e un fișier de proiect (.cvs2).');
+  await aduce(page, Buffer.from('{"schema":33}', 'utf8'), 'altceva.json');
+  await expect(eroare).toHaveText(/^Documentul din „altceva\.json” nu se deschide: .+/);
+  await aduce(page, gzipSync(Buffer.from('[1,2,3]', 'utf8')), 'lista.json.gz');
+  await expect(eroare).toHaveText('„lista.json.gz” nu e un fișier de proiect (.cvs2).');
+  await expect(cartonase(page)).toHaveCount(3);
+
+  // Proiectul adus din documentul comprimat are desenul.
+  await carton(page, 'proiect').locator('[data-buton="deschide"]').click();
+  await expect(page).toHaveTitle('proiect · CNC Vector Studio');
+  await expect(randuri(page)).toHaveCount(1);
 });
 

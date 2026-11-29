@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
 import {
-  caleResursa, citesteCvs2, FORMAT_CVS2, LIMITE_CVS2, numeFisier, scrieCvs2, VERSIUNE_CVS2, type CerereCvs2, type ResursaCvs2,
+  caleResursa, citesteCvs2, felFisier, FORMAT_CVS2, LIMITE_CVS2, numeDinFisier, numeFisier, scrieCvs2, VERSIUNE_CVS2, type CerereCvs2, type ResursaCvs2,
 } from '../../src/app/fisierCvs2.ts';
 
 /**
@@ -199,5 +199,24 @@ test('numele fișierului: numele proiectului, cu diacriticele lui; semnele oprit
   assert.equal(numeFisier('  Masă.  '), 'Masă.cvs2');
   assert.equal(numeFisier('...'), 'proiect.cvs2');
   assert.equal(numeFisier(''), 'proiect.cvs2');
+});
+
+test('felul unui fișier deschis, după primii octeți: arhiva proiectului, documentul comprimat (gzip) sau textul documentului', () => {
+  assert.equal(felFisier(scris(cerere())), 'cvs2');
+  assert.equal(felFisier(new Uint8Array([0x1f, 0x8b, 8, 0, 0])), 'gzip');
+  assert.equal(felFisier(enc.encode(DOCUMENT)), 'text');
+  assert.equal(felFisier(enc.encode('  \n{"schema":33}')), 'text');
+  assert.equal(felFisier(new Uint8Array(0)), 'text');
+  assert.equal(felFisier(new Uint8Array([0x50, 0x4b])), 'text');
+});
+
+test('numele proiectului adus dintr-un document simplu: numele fișierului, fără extensiile lui', () => {
+  assert.equal(numeDinFisier('raft.json'), 'raft');
+  assert.equal(numeDinFisier('proiect.json.gz'), 'proiect');
+  assert.equal(numeDinFisier('Masă de lucru.JSON.GZ'), 'Masă de lucru');
+  assert.equal(numeDinFisier('desen.gz'), 'desen');
+  assert.equal(numeDinFisier('fara-extensie'), 'fara-extensie');
+  assert.equal(numeDinFisier('v1.2.json'), 'v1.2');
+  assert.equal(numeDinFisier('.json'), '');
 });
 

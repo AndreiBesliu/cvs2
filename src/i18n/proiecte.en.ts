@@ -49,7 +49,7 @@ export const enProiecte = {
   'proiecte.fisier.gol': 'Nothing has been drawn in “{nume}” yet: there is nothing to save.',
   'proiecte.fisier.deschide.titlu': 'From a file',
   'proiecte.fisier.deschide': 'Open a file…',
-  'proiecte.fisier.deschide.nota': 'A .cvs2 file enters the list as a new project. It overwrites nothing.',
+  'proiecte.fisier.deschide.nota': 'A .cvs2 file (or the plain document, .json or .json.gz) enters the list as a new project. It overwrites nothing.',
   'proiecte.fisier.lasat': 'Bring “{fisier}” into the list as a new project? It overwrites nothing.',
   'proiecte.fisier.lasat.da': 'Bring it',
   'proiecte.fisier.adus': 'Brought project “{nume}” from the file.',

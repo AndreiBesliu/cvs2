@@ -29,7 +29,7 @@ o('E09', P, "                {fisier.f.resurse > 0 ? (", "                {fisie
 o('E10', P, "                  <button type=\"button\" data-buton=\"fisier-renunta\" onClick={() => { setFisier(null); }}>", "                  <button type=\"button\" data-buton=\"fisier-renunta\" onClick={() => undefined}>", 'e2e',
   '„Renunță” nu închide panoul')
 # Deschiderea.
-o('E11', A, "  if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };\n", "", 'e2e', 'un document refuzat de ușă intră în listă')
+o('E11', A, "  if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };\n  const dale = new Map(", "  const dale = new Map(", 'e2e', 'un document refuzat de ușă intră în listă')
 o('E12', A, "    if (r.fel === 'imagine') await pastreazaImaginea(new Uint8Array(r.octeti), r.tip, r.latimePx, r.inaltimePx);\n    else if (r.fel === 'harta') {",
   "    if (r.fel === 'harta') {", 'e2e', 'imaginile din fișier nu ajung în browser')
 o('E13', A, "      await pastreazaStrat({ text, amprenta: r.amprenta }, ale);\n", "", 'e2e', 'reliefurile din fișier nu ajung în browser')

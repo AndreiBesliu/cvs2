@@ -167,7 +167,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** „Deschide un fișier…”: fișierul intră în listă ca proiect nou; un refuz își spune motivul și nu schimbă nimic. */
   const aduFisierul = (fis: File): void => {
     curata();
-    fis.arrayBuffer().then((b) => deschideFisier(new Uint8Array(b), prefix)).then((r) => {
+    fis.arrayBuffer().then((b) => deschideFisier(new Uint8Array(b), fis.name, prefix)).then((r) => {
       if (!r.ok) {
         setEroare(t(`proiecte.fisier.refuz.${r.motiv}`, { fisier: fis.name, detaliu: r.detaliu ?? '' }));
         return undefined;
@@ -362,7 +362,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
             <p className="proiecte-nota">{t('proiecte.nou.nota')}</p>
             <h3>{t('proiecte.fisier.deschide.titlu')}</h3>
             <button type="button" data-buton="deschide-fisier" onClick={() => { intrareFisier.current?.click(); }}>{t('proiecte.fisier.deschide')}</button>
-            <input ref={intrareFisier} type="file" accept=".cvs2" hidden data-camp="fisier-proiect"
+            <input ref={intrareFisier} type="file" accept=".cvs2,.json,.gz" hidden data-camp="fisier-proiect"
               onChange={(ev) => {
                 const f = ev.currentTarget.files?.[0];
                 ev.currentTarget.value = '';

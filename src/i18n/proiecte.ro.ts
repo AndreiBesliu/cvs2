@@ -52,7 +52,7 @@ export const roProiecte = {
   'proiecte.fisier.gol': 'În „{nume}” nu s-a desenat încă nimic: n-are ce salva.',
   'proiecte.fisier.deschide.titlu': 'Din fișier',
   'proiecte.fisier.deschide': 'Deschide un fișier…',
-  'proiecte.fisier.deschide.nota': 'Un fișier .cvs2 intră în listă ca proiect nou. Nu acoperă nimic.',
+  'proiecte.fisier.deschide.nota': 'Un fișier .cvs2 (sau documentul simplu, .json ori .json.gz) intră în listă ca proiect nou. Nu acoperă nimic.',
   'proiecte.fisier.lasat': 'Aduci „{fisier}” în listă, ca proiect nou? Nu acoperă nimic.',
   'proiecte.fisier.lasat.da': 'Adu-l',
   'proiecte.fisier.adus': 'Am adus din fișier proiectul „{nume}”.',
