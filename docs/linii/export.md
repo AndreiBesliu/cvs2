@@ -152,6 +152,15 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   browserului (și PDF-ul lui); fișa stă sub `body` doar cât ține tipărirea. Calculul pur în `src/ui/fisaLucru.ts`, scrisul în
   `src/ui/FisaLucruTipar.tsx`, foaia și desenul din `ExportConectat.tsx` (`foaieTipar`, scriitorii aduși la clic). Nimic
   ținut; programul, octet cu octet.
+- **29.11: 28.8↑v gata** (ADR 0294, la „vreau sa unim exporturile astea cu g-code. adica, vreau defpat 2 butoate
+  Import/Export. atat!” al owner-ului). În grupul fișierelor al barei, doar **Importă** și **Exportă**, cu cuvintele (numele
+  întregi, în sfat și în paletă). „Exportă” deschide fereastra exportului, cu cartonașele formatului pe rândul titlului
+  (G-code, DXF, SVG, PDF, EPS; `[data-formate] [data-format]`); cu un format de vectori, fereastra arată doar
+  `FisaVectori` (`src/app/FisaVectori.tsx`, mutat din panoul din editor: aceleași `data-vectori`, aceiași octeți). „Exportă”
+  (`export.gcode`) cere doar forme pe foaie și dreptul `export-vectori`; programul îl scrie `export.program`, cu regulile de
+  până acum; fără el (nicio operație, plan expirat), cu G-code ales, fereastra spune motivul (`export-gcode-oprit`).
+  Formatul ales rămâne pentru deschiderea următoare (în filă); paleta „Exportă G-code”, „Trimite la mașină” și „Editează în
+  Exportă G-code” deschid pe G-code. Controlul `vectori` al aranjamentului a plecat (Insule și Atelier).
 
 ## Ce s-a găsit (23.11)
 
@@ -208,6 +217,10 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   un `id="…"` pe o componentă intră. După o schimbare a câmpurilor, `node scripts/catalog-controale.ts --scrie`
   (`utilizare.catalog.test.ts` cade până atunci). Clicul pe un cartonaș se dă pe cartonaș (`[data-card]`), nu pe textul
   lui: inputul transparent îl acoperă. Tokenurile pozelor stau pe `.dx-ilu` (stilul; o probă caută poza după `[data-poza]`).
+- **„Exportă” nu mai e „Exportă G-code” (din 28.8↑v):** butonul barei (`export.gcode`) deschide fereastra și e activ și fără
+  operații; o probă care cere un export G-code oprit (nicio operație, plan expirat) îl cere în fereastră
+  (`export-gcode-oprit`), iar una care scrie programul trece prin `export.program`. Fereastra se deschide pe formatul ales
+  ultima oară: o probă care trece pe vectori și apoi redeschide pentru G-code alege întâi `[data-format="gcode"]`.
 - **O probă caută după atribute, nu după clase și nu după loc (din 28.8↑t):** o fișă, după `data-operatie`; o parte a ei, după
   `data-*` (lista din „Starea”, 28.8↑t). O clasă `.dx-*` se poate schimba cu stilul, iar locul cu ordinea tăierii. O probă care
   numără sau parcurge elemente cere întâi că a găsit cel puțin unul (altfel trece goală).

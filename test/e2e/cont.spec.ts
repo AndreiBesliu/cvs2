@@ -151,13 +151,16 @@ test('raportările, cu un cont ținut, pe instanța locală: ambele ferestre spu
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('un drept expirat ținut în browser oprește exportul G-code, cu motivul', async ({ page }) => {
+test('un drept expirat ținut în browser oprește exportul G-code, cu motivul (vectorii rămân, ADR 0294)', async ({ page }) => {
   await cuCont(page, 'expirat');
   await page.goto('/');
   await adauga(page, 'dreptunghi');
+  // „Exportă” se deschide (vectorii merg pe orice plan); cu G-code ales, fereastra spune motivul, fără Exportă-ul programului.
   const exporta = page.locator('[data-actiune="export.gcode"]');
-  await expect(exporta).toBeDisabled();
-  await expect(exporta).toHaveAttribute('title', 'Planul contului tău nu include funcția asta (vezi Cont, sus în dreapta).');
+  await expect(exporta).toBeEnabled();
+  await exporta.click();
+  await expect(page.getByTestId('export-gcode-oprit')).toContainText('Planul contului tău nu include funcția asta (vezi Cont, sus în dreapta).');
+  await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
 });
 
 test('cu proba în curs exportul G-code merge, ca fără cont', async ({ page }) => {

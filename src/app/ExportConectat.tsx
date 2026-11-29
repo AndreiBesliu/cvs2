@@ -11,6 +11,8 @@ import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
 import { DialogExport, type ToateFoileExport } from '../ui/DialogExport.tsx';
 import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
+import type { FormatExport } from '../ui/formatExport.ts';
+import { FisaVectori } from './FisaVectori.tsx';
 import { ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
@@ -108,6 +110,15 @@ type Props = {
   readonly onAlegeUrechi?: (a: { readonly piesa: string; readonly operatie: string; readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
   /** Configurația aplicației: „Pune-o înapoi în bibliotecă” trimite freza în cont (ADR 0300 §5, felia 16.A↑b-6); null = doar aici. */
   readonly config?: Config | null;
+  /** Formatul ales (ADR 0294): G-code sau vectorii foii active; schimbarea lui o ține aplicația. */
+  readonly format?: FormatExport;
+  readonly onFormat?: (f: FormatExport) => void;
+  /** Foaia activă în documentul întreg (`toate`): vectorii ei, cu numărul ei în numele fișierului. */
+  readonly indexFoaie?: number;
+  /** „Setările cotelor”, din vectori. */
+  readonly onSetari?: () => void;
+  /** De ce nu se poate scrie un program (nicio operație, planul fără G-code); lipsă = se poate. */
+  readonly gcodeOprit?: string;
 };
 
 /** Plăcuțele foii `k` (toate foile, fără el) cu textul ieșit, cu numele lor și confirmarea aleasă în fereastra CSV; altfel nimic. */
@@ -328,7 +339,7 @@ function randuriFoii(
 export function ExportConectat({
   doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
   supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi,
-  config = null,
+  config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit,
 }: Props) {
   /**
    * Dialogul de export arată operațiile pieselor de pe foaie (ADR 0025): câte un rând pe operație, cu descrierea primului
@@ -510,6 +521,10 @@ export function ExportConectat({
   return (
     <DialogExport
       baza={baza}
+      format={format}
+      {...(onFormat ? { onFormat } : {})}
+      {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
+      vectori={(f) => <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
       {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}

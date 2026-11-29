@@ -35,6 +35,7 @@ import {
 } from '../ui/actiuniImport.ts';
 import type { CerereExport, SetariAer, StareExport } from '../ui/exportRand.ts';
 import type { RezumatJob } from '../ui/actiuniExportTipuri.ts';
+import type { FormatExport } from '../ui/formatExport.ts';
 import { incarcaMeniuFoaie, incarcaNivelPiesa, ListaVectori, type ActiuniFoi, type FoaieLista, type RandLista } from '../ui/ListaVectori.tsx';
 import { useLimba } from '../ui/useLimba.ts';
 import type { RezultatConfig } from './config.ts';
@@ -509,6 +510,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    */
   const [trimiteExport, setTrimiteExport] = useState(false);
   const trimiteLaMasina = useRef(false);
+  // Formatul ferestrei exportului (ADR 0294): G-code sau un format de vectori; se deschide pe cel ales ultima oară în fila asta.
+  const [formatExport, setFormatExport] = useState<FormatExport>('gcode');
+  const formatTinut = useRef<FormatExport>('gcode');
   const fisierImport = useRef<HTMLInputElement>(null);
   /**
    * Importul SVG (ADR 0035 §9): coada fișierelor alese sau lăsate pe planșă (felia 2.8b), pe care dialogul le trece pe
@@ -1108,10 +1112,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       utilizarea.actiune(id, 'ok');
       fisierImport.current?.click();
     }
-    else if (id === 'export.gcode' || id === 'export.trimite') {
+    else if (id === 'export.gcode' || id === 'export.program' || id === 'export.trimite') {
       trimiteLaMasina.current = id === 'export.trimite';
       setTrimiteExport(trimiteLaMasina.current);
       setStareExport(null);
+      // „Exportă” se deschide pe formatul ales ultima oară; programul și „Trimite la mașină”, pe G-code (ADR 0294).
+      setFormatExport(id === 'export.gcode' ? formatTinut.current : 'gcode');
       setDialogExport(true);
     }
     else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });
@@ -1260,7 +1266,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     opresteExportul();
     const ac = new AbortController();
     exportCalcul.current = ac;
-    const r = ruleaza(registruExport, 'export.gcode', contextExport({
+    const r = ruleaza(registruExport, 'export.program', contextExport({
       ...parametri, ...(setariMasina.trim() !== '' ? { setariMasina } : {}),
     }, ++cerereExport.current, ac.signal));
     // Un export refuzat înainte de calcul (nimic de exportat, nicio operație) spune de ce, nu lasă rezultatul vechi.
@@ -1326,6 +1332,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const buton = (
     id: string, atribut: 'data-actiune' | 'data-context',
     extra?: ButtonHTMLAttributes<HTMLButtonElement> & { readonly 'data-icona'?: string }, text = t(eticheta(id)), copil?: ReactNode,
+    sfat = text,
   ) => {
     const s = stareActiune(id);
     const k = tastaActiunii(id);
@@ -1333,7 +1340,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       <button key={id} type="button" disabled={!s.ok} title={s.ok ? undefined : t(s.motiv)} {...{ [atribut]: id }} data-icona={id}
         onClick={() => { executa(id); }} {...extra}>
         <span className="eticheta">{text}</span>
-        <span className="sfat" aria-hidden="true">{text}{s.ok ? k && <kbd>{k}</kbd> : `: ${t(s.motiv)}`}</span>
+        <span className="sfat" aria-hidden="true">{sfat}{s.ok ? k && <kbd>{k}</kbd> : `: ${t(s.motiv)}`}</span>
         {copil}
       </button>
     );
@@ -1374,6 +1381,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (id === 'vedere.tema') return buton(id, atribut, { ...extra, 'data-icona': `tema.${tema}` }, `${t('vedere.tema')}: ${t(`tema.${tema}`)}`);
     // „Trimite la <extensie>” (ADR 0166 §B): doar cât e deschisă o extensie care primește forme, cu numele ei.
     if (id === 'extensii.trimite-selectia') return extensie?.forme ? buton(id, atribut, extra, t('actiune.trimite-la', { nume: extensie.nume })) : null;
+    // „Importă” și „Exportă” (ADR 0294): pe buton, cuvântul; în sfat și în paletă, numele întreg (formatele).
+    if (id === 'import.svg' || id === 'export.gcode') {
+      return buton(id, atribut, extra, t(id === 'import.svg' ? 'actiune.importa.scurt' : 'actiune.exporta.scurt'), undefined, t(eticheta(id)));
+    }
     const p = panouAl(id);
     if (id === 'vedere.traseu') return buton(id, atribut, { ...extra, 'aria-pressed': traseu?.arata === true });
     // Comutatorul foilor de pe pânză (ADR 0210 §1), doar cu mai multe foi.
@@ -1382,16 +1393,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   };
 
   /**
-   * Un control care nu e acțiune: limba, ca butoane apăsate / neapăsate; locul uneltelor (ADR 0052), al exportului
-   * vectorilor (ADR 0104 §8) și al butonului Cont (ADR 0116, lângă temă), umplute de `Editare`; filele ferestrelor și locul
+   * Un control care nu e acțiune: limba, ca butoane apăsate / neapăsate; locul uneltelor (ADR 0052) și al butonului Cont
+   * (ADR 0116, lângă temă), umplute de `Editare`; filele ferestrelor și locul
    * indicatorului lucrării, umplut de fereastra Mașina (ADR 0132).
    */
   const control = (c: IdControl): ReactNode => {
     switch (c) {
       case 'unelte':
         return <div className="loc-unelte" id="loc-unelte" />;
-      case 'vectori':
-        return <div className="loc-vectori" id="loc-vectori" />;
       case 'cont':
         return <div className="loc-cont" id="loc-cont" />;
       case 'admin':
@@ -1556,7 +1565,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               onStoc={(s) => aplicaDinPanou('foaie.stoc', { stocNou: () => s })}
               onRol={(r) => aplicaDinPanou('document.rol', { rolNou: () => r })}
               onOperatii={(noi) => aplicaDinPanou('document.aplica-operatii', { operatiiNoi: () => noi })}
-              onEditeazaOperatii={() => { executa('export.gcode'); }}
+              onEditeazaOperatii={() => { executa('export.program'); }}
               // Tăierea după aranjament (felia 28.1↑d): în Atelier, butoanele mari și „Trimite la mașină”, cu starea acțiunii.
               taierea={aranjament.taierea}
               trimite={stareActiune('export.trimite')}
@@ -1790,6 +1799,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           })}
           // „Pune-o înapoi în bibliotecă” trimite freza și în cont (ADR 0300 §5, felia 16.A↑b-6).
           config={config.ok ? config.config : null}
+          // Formatul (ADR 0294): G-code sau vectorii foii active; ales, rămâne pentru deschiderea următoare.
+          format={formatExport}
+          onFormat={(f: FormatExport) => { formatTinut.current = f; setFormatExport(f); }}
+          indexFoaie={indexActiva}
+          // „Setările cotelor” (din vectori): fereastra exportului se închide, apoi se deschid Setările, ca din panoul de până acum.
+          onSetari={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); contextVedere.setari(); }}
+          // De ce nu se poate scrie un program (nicio operație, planul fără G-code): fereastra îl spune cu G-code ales.
+          {...((s) => (s.ok ? {} : { gcodeOprit: t(s.motiv) }))(stareActiune('export.program'))}
         />
         </div>
       )}

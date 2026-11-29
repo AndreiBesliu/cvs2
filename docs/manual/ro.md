@@ -14,8 +14,8 @@ meniul are două rânduri: sus marca și celelalte butoane, dedesubt filele și 
 celelalte doar iconița.
 
 În fereastra **Proiectare**, pânza ține tot ecranul; deasupra ei plutesc:
-- **bara de sus**: uneltele de desen, Lipire și Grilă, Anulează și Reface și, la capăt, fișierele: importul, „Exportă
-  vectori” și „Exportă G-code”;
+- **bara de sus**: uneltele de desen, Lipire și Grilă, Anulează și Reface și, la capăt, fișierele: **Importă** și
+  **Exportă**;
 - **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
 - jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori, „Arată
@@ -66,7 +66,7 @@ aceeași fereastră, înainte de **Păstrează**.
 
 - **Uneltele de desen** stau într-o coloană, în stânga, cu numele la vedere și cu tasta fiecăreia (Selecție `V`,
   Dreptunghi `R`…); sub ele, Lipire și Grilă.
-- **Bara de sus** are Anulează și Reface cu numele lor, apoi importul, exportul vectorilor și **Exportă G-code**. Extensia
+- **Bara de sus** are Anulează și Reface cu numele lor, apoi **Importă** și **Exportă**. Extensia
   barei (alinierea, oglindirea, copierea, offsetul, booleanul, 3D) stă dedesubt, pe mai multe rânduri când nu încape.
 - **Panourile** stau împreună, în dreapta: **Proprietăți** sus, **Pe foaie** dedesubt.
 - **Tăierea** formei alese stă prima în **Proprietăți**: felul ei din butoane mari (**Exterior**, **Interior**, **Pe linie**,
@@ -742,8 +742,8 @@ Fiecare aliniere se poate anula cu `Ctrl+Z`.
 %% capitol: import
 %% acopera: import.svg, document.importa
 
-Butonul **Importă SVG / DXF / PDF / AI / EPS / WMF / imagine** din bara de sus (primul dintre fișiere, lângă „Exportă vectori” și
-„Exportă G-code”) deschide fereastra de fișiere (poți alege mai multe). Sau tragi fișierele direct pe pânză: fiecare cade cu
+Butonul **Importă** din bara de sus (primul dintre fișiere, lângă **Exportă**; în sfat și în paletă, numele lui întreg:
+**Importă SVG / DXF / PDF / AI / EPS / WMF / imagine**) deschide fereastra de fișiere (poți alege mai multe). Sau tragi fișierele direct pe pânză: fiecare cade cu
 centrul unde îl lași.
 
 Pentru fiecare fișier se deschide o fereastră care arată mărimea desenului și cum se va tăia:
@@ -1395,7 +1395,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).
-- **Exportul:** dacă bifa „Cu cotele” din **Exportă vectori** pornește pusă, numele stratului cotelor (litere fără diacritice,
+- **Exportul:** dacă bifa „Cu cotele” din [exportul vectorilor](#vectori) pornește pusă, numele stratului cotelor (litere fără diacritice,
   cifre, „_” și „-”, cel mult 31, nu numele altui strat; implicit COTE), culoarea lui (în DXF, și cea mai apropiată dintre
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
@@ -1931,10 +1931,14 @@ plin cât e în material. `Esc` sau **×** închid animația; dacă schimbi dese
 
 ## Exportul G-code
 %% capitol: export
-%% acopera: export.gcode
+%% acopera: export.gcode, export.program
 
-**Exportă G-code** deschide fereastra exportului, pentru foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune
-care). Fereastra are trei părți:
+**Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS**) deschide fereastra exportului, pentru
+foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, lângă titlu, alegi ce exporți: **G-code**,
+pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS** ([exportul vectorilor](#vectori)). Fereastra se
+deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
+deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
@@ -2250,11 +2254,11 @@ piesă, cu foaia, de câte ori se taie și cât e folosită), totalurile pe pies
 
 ## Exportul vectorilor
 %% capitol: vectori
-%% acopera: editare.vectori
 
-**Exportă vectori** (în bara de sus, între import și „Exportă G-code”) scrie foaia ca fișier de desen, pentru alte programe (ArtCAM,
-Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru laser:
-- **DXF (R2007)**, implicit, **SVG**, **PDF** sau **EPS**;
+**Exportă** (în bara de sus) deschide fereastra exportului; acolo, sus, alegi **DXF**, **SVG**, **PDF** sau **EPS** în loc
+de G-code, iar fereastra arată doar ce ține de vectori. **Exportă** scrie atunci foaia activă ca fișier de desen, pentru alte
+programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru laser:
+- **DXF** (R2007), **SVG**, **PDF** sau **EPS**;
 - în mm, la scara 1:1, din colțul stânga-jos al foii (în SVG, foaia are mărimea ei în mm);
 - **cercurile, arcele și curbele rămân ce sunt**: cercul e cerc (CIRCLE), liniile și arcele unei forme sunt o polilinie cu
   arce, curbele sunt curbe (SPLINE în DXF, `C` în SVG), fără puncte aproximate. PDF-ul și EPS-ul n-au arce: acolo cercurile

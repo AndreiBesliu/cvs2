@@ -14,8 +14,8 @@ next time it starts. On a phone, the menu has two rows: the brand and the other 
 indicator below; the open tab shows its name, the others only their icon.
 
 In the **Design** window, the canvas fills the screen; floating above it are:
-- the **top bar**: the drawing tools, Snap and Grid, Undo and Redo and, at its end, the files: import, “Export vectors”
-  and “Export G-code”;
+- the **top bar**: the drawing tools, Snap and Grid, Undo and Redo and, at its end, the files: **Import** and
+  **Export**;
 - the **bar extension** just below: alignment, mirroring, copying, offset, the boolean and the 3D view;
 - on the left, the **On the sheet** panel: the sheet's shapes, with the part and operations of each; on the right, the
   **Properties** panel;
@@ -67,7 +67,7 @@ them in the same window before **Keep**.
 
 - The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…);
   below them, Snap and Grid.
-- The **top bar** has Undo and Redo with their names, then import, vector export and **Export G-code**. The bar extension
+- The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
 - The chosen shape's **cut** comes first in **Properties**: its kind as big buttons (**Outside**, **Inside**, **On the
@@ -768,8 +768,8 @@ Each alignment can be undone with `Ctrl+Z`.
 %% capitol: import
 %% acopera: import.svg, document.importa
 
-The **Import SVG / DXF / PDF / AI / EPS / WMF / image** button in the top bar (the first of the files, next to “Export vectors” and
-“Export G-code”) opens the file window (you can pick several). Or drag the files straight onto the canvas: each one lands
+The **Import** button in the top bar (the first of the files, next to **Export**; in its tip and in the palette, its full
+name: **Import SVG / DXF / PDF / AI / EPS / WMF / image**) opens the file window (you can pick several). Or drag the files straight onto the canvas: each one lands
 centred where you drop it.
 
 For each file a window opens that shows the drawing's size and how it will be cut:
@@ -1450,7 +1450,7 @@ account, the settings stay only in this browser, as before.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).
-- **Export:** whether the “With dimensions” tick box in **Export vectors** starts ticked, the dimension layer's name
+- **Export:** whether the “With dimensions” tick box in the [vector export](#vectori) starts ticked, the dimension layer's name
   (unaccented letters, digits, “_” and “-”, at most 31, not another layer's name; COTE by default), its colour (in DXF, also
   the nearest basic AutoCAD colour), the thickness of the dimension lines in PDF and SVG (0.05–1 mm, 0.1 by default),
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
@@ -2003,10 +2003,15 @@ drawing, it closes by itself.
 
 ## Exporting G-code
 %% capitol: export
-%% acopera: export.gcode
+%% acopera: export.gcode, export.program
 
-**Export G-code** opens the export window, for the active sheet (with several [sheets](#foile), the window's title says
-which). The window has three parts:
+**Export** (in the top bar; in the palette, **Export G-code / DXF / SVG / PDF / EPS**) opens the export window, for the
+active sheet (with several [sheets](#foile), the window's title says which). At the top, next to the title, you choose what
+you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS** ([vector
+export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
+in Export G-code” open it on G-code. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
+plan that includes it: without them, with G-code chosen, the window says why, and vectors still work. With G-code, the window
+has three parts:
 - the **list**, on the left: **Sheet and origin**, **Machine and file**, then the [operations](#operatii), in the order they
   are cut. An operation's row shows on its first line the piece's name, if you gave it one (an imported piece takes its name
   from the file), otherwise its shape and size; below, smaller, its place on the sheet; then what it cuts, the bit and the
@@ -2346,11 +2351,11 @@ only, over as many pages as it needs.
 
 ## Exporting vectors
 %% capitol: vectori
-%% acopera: editare.vectori
 
-**Export vectors** (in the top bar, between import and “Export G-code”) writes the sheet as a drawing file, for other programs
-(ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) or for the laser:
-- **DXF (R2007)**, the default, **SVG**, **PDF** or **EPS**;
+**Export** (in the top bar) opens the export window; there, at the top, you choose **DXF**, **SVG**, **PDF** or **EPS**
+instead of G-code, and the window shows only what belongs to vectors. **Export** then writes the active sheet as a drawing
+file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) or for the laser:
+- **DXF** (R2007), **SVG**, **PDF** or **EPS**;
 - in mm, at 1:1 scale, from the lower left corner of the sheet (in SVG, the sheet has its size in mm);
 - **circles, arcs and curves stay what they are**: a circle is a circle (CIRCLE), the lines and arcs of a shape are a
   polyline with arcs, curves are curves (SPLINE in DXF, `C` in SVG), with no approximated points. PDF and EPS have no arcs:

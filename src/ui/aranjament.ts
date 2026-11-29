@@ -46,11 +46,10 @@ export const DESCHIDE_FEREASTRA: { readonly [F in IdFereastra]: string } = {
 
 /** Controalele care nu sunt acțiuni ale registrului: limba (butoanele RO / EN, apăsat = limba de acum). */
 /** `unelte`: locul uneltelor de desen, al lipirii și al alinierii (ADR 0052), umplut de modulul editării, la cerere. */
-/** `vectori`: locul exportului vectorilor (ADR 0088), lângă import și G-code (ADR 0104 §8), umplut tot de modulul editării. */
 /** `cont`: locul butonului Cont (ADR 0116), lângă temă (cererea owner-ului din 01.11), umplut tot de modulul editării. */
 /** `ferestre`: filele ferestrelor aranjamentului (ADR 0132), în ordinea lor; fila ferestrei de acum e apăsată. */
 /** `lucrare`: locul indicatorului lucrării (ADR 0132 §5), umplut de fereastra Mașina, după prima ei deschidere. */
-export const CONTROALE = ['limba', 'unelte', 'vectori', 'cont', 'ferestre', 'lucrare', 'admin'] as const;
+export const CONTROALE = ['limba', 'unelte', 'cont', 'ferestre', 'lucrare', 'admin'] as const;
 export type IdControl = (typeof CONTROALE)[number];
 
 /**
@@ -125,10 +124,10 @@ export const ARANJAMENT_MODERN: Aranjament = {
       { id: 'forme', intrari: [{ control: 'unelte' }] },
       // Duplică și Șterge stau în bara selecției, lângă ea (și Ctrl+D, Delete, paleta): în bara de sus erau a doua oară.
       { id: 'istoric', intrari: [{ actiune: 'istoric.anuleaza' }, { actiune: 'istoric.reface' }] },
-      // Fișierele, împreună și departe de uneltele de desen (cererea owner-ului din 28.10, ADR 0104 §8): importul (SVG, DXF,
-      // PDF, AI), exportul vectorilor și G-code-ul. Primele două doar cu pictograma (eticheta în sfat): uneltele de desen au
-      // intrat în bară (ADR 0052) și altfel „Exportă G-code” ieșea din ecran la 1280 px.
-      { id: 'fisier', intrari: [{ actiune: 'import.svg' }, { control: 'vectori' }, { actiune: 'export.gcode', aspect: 'principal' }] },
+      // Fișierele, împreună și departe de uneltele de desen (cererea owner-ului din 28.10, ADR 0104 §8): doar „Importă” și
+      // „Exportă”, cu cuvintele (ADR 0294, cererea din 29.11: „vreau defpat 2 butoate Import/Export. atat!”); vectorii
+      // (DXF, SVG, PDF, EPS) se aleg în fereastra exportului, lângă G-code.
+      { id: 'fisier', intrari: [{ actiune: 'import.svg', aspect: 'eticheta' }, { actiune: 'export.gcode', aspect: 'principal' }] },
     ],
     unelte: [],
     selectie: [

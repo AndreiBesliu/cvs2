@@ -23,6 +23,7 @@ import { ButonMaiMult, TextScurt } from './TextScurt.tsx';
 import { fisaLucru, type DateOperatieFisa } from './fisaLucru.ts';
 import { FisaLucruTipar, type FoaieTipar } from './FisaLucruTipar.tsx';
 import { Cartonase, Poza } from './exportPoze.tsx';
+import { FORMATE_EXPORT, type FormatExport, type FormatVectori } from './formatExport.ts';
 import {
   cuAceeasiFreza, FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
 } from './FisaOperatie.tsx';
@@ -165,6 +166,15 @@ type Props = {
    * abia la clic; lipsă (sau căzută) = fișa fără foaie și fără desen.
    */
   readonly foaieTipar?: () => Promise<FoaieTipar>;
+  /**
+   * Formatul (ADR 0294, felia 28.8↑v): cartonașele lui stau sub titlu, doar cu `vectori` dat. Cu G-code, fereastra de până
+   * acum; cu un format de vectori, ce dă `vectori` (opțiunile și Exportă-ul lor). Lipsă: G-code.
+   */
+  readonly format?: FormatExport;
+  readonly onFormat?: (f: FormatExport) => void;
+  readonly vectori?: (f: FormatVectori) => ReactNode;
+  /** De ce nu se poate scrie un program (nicio operație, planul fără G-code): cu G-code ales, fereastra îl spune în locul listei. */
+  readonly gcodeOprit?: string;
 };
 
 /**
@@ -403,9 +413,12 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, frezeOferite, frezeRelief, bibliotecaToata = null,
     finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
+    format = 'gcode', onFormat, vectori, gcodeOprit,
   }: Props,
 ) {
   const limba = useLimba();
+  // Un format de vectori ales (ADR 0294): fereastra arată doar vectorii; altfel (G-code), fereastra de până acum.
+  const formatVectori: FormatVectori | null = format === 'gcode' ? null : format;
   // „Toate foile” (ADR 0210 §5): un program pe foaie, într-o arhivă; plăcuțele de judecat sunt atunci ale tuturor foilor. Cu ea,
   // rândurile sunt ale tuturor foilor, grupate pe foi (ADR 0291, 7a, felia 28.8↑q); altfel, ale foii active, ca înainte.
   const [toate, setToate] = useState(false);
@@ -1836,8 +1849,34 @@ export function DialogExport(
         if (afara) onInchide();
       }}>
       <div className="dialog-cutie dialog-export" ref={cutie} tabIndex={-1}>
-        <h2 id="export-titlu">{foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
-          : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        <div className="dx-cap">
+        <h2 id="export-titlu">{formatVectori !== null
+          ? (foaie === undefined ? t('export.titlu.vectori', { format: t(`export.format.${formatVectori}`) })
+            : t('export.titlu.vectori.foaie', { format: t(`export.format.${formatVectori}`), foaie }))
+          : foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
+            : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        {/* Formatul (ADR 0294): G-code sau vectorii foii active, aleși aici, nu din alt buton al barei. */}
+        {vectori && (
+          <div className="dx-carduri dx-formate" data-carduri="" data-formate="" role="group" aria-label={t('export.format')}>
+            {FORMATE_EXPORT.map((f) => (
+              <button key={f} type="button" className="dx-card" data-card={f} data-format={f} aria-pressed={format === f}
+                onClick={() => { onFormat?.(f); }}>
+                <span>{t(`export.format.${f}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
+        {formatVectori !== null && vectori ? vectori(formatVectori) : gcodeOprit !== undefined ? (
+          <>
+            <div className="dx-oprit" data-testid="export-gcode-oprit">
+              <p role="status" className="avertisment">{t('export.gcode.oprit', { motiv: gcodeOprit })}</p>
+            </div>
+            <div className="dx-jos">
+              <div className="butoane"><button type="button" onClick={onInchide}>{t('export.inchide')}</button></div>
+            </div>
+          </>
+        ) : (<>
         <div className="dx-corp">
           <nav className="dx-lista" data-lista aria-label={t('export.lista')}>
             <span className="dx-sectiune">{t('export.lista.inainte')}</span>
@@ -2220,6 +2259,7 @@ export function DialogExport(
             </div>
           ))(motivPeInteles(stare.motiv, descrieri, operatiiLume ?? new Map<string, string>(), limba === 'ro'))}
         </div>
+        </>)}
       </div>
     </div>
   );

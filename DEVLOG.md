@@ -17856,3 +17856,20 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Linia exportului: 28.8↑v, „Importă” și „Exportă”; vectorii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „vreau sa unim exporturile astea cu g-code. adica, vreau defpat 2 butoate Import/Export. atat!” (cu o captură a
+panoului „Exportă vectori”: DXF, SVG, PDF, EPS, „Cu conturul foii”, „Cu cotele (1)”).
+**Started:** 29.11, 18:04.
+
+- **ADR 0294** (acceptat, cu recomandările 1a, 2a, 3a): în bară, doar **Importă** și **Exportă**, cu cuvintele; formatul
+  (G-code, DXF, SVG, PDF, EPS) se alege în fereastra exportului, pe rândul titlului; cu vectori, fereastra arată doar
+  opțiunile lor, aceiași octeți ca panoul de până acum.
+- **Acțiunile:** „Exportă” (`export.gcode`) deschide fereastra, cu forme pe foaie și dreptul `export-vectori`; programul îl
+  scrie `export.program`, cu regulile de până acum; fără el, cu G-code ales, fereastra spune motivul.
+- **Codul:** `src/ui/formatExport.ts`, `src/app/FisaVectori.tsx` (mutat din `Editare.tsx`), cartonașele și corpurile din
+  `DialogExport.tsx`, formatul ținut în `App.tsx`; controlul `vectori` al aranjamentului, scos; textele, în modulul
+  exportului.
+- **Probele:** `actiuni.export.test.ts`, `export.formate.spec.ts` (4); `vectori.spec.ts`, `cote.export.spec.ts`,
+  `import.spec.ts`, `cont.spec.ts`, pe drumul nou. **Otrăvurile:** `28.8v.py`.
