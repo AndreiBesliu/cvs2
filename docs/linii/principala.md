@@ -155,8 +155,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, seara (după a optzeci și șasea unire din cloud)
+## Starea pe 29.11.2026, seara (după a optzeci și șaptea unire din cloud)
 
+- **29.11, 18:40: 19.1↑a și 19.1↑b (Relieful 2) unite în `main`** (`a9b30218`, a optzeci și șaptea unire; codul e al lui
+  `09f46506`, cu completul 46274297617 și rapidul verzi). **Stiva de uniri e goală.** Linia reliefului aduce `main` și
+  raportează 19.1↑c + d (v37, deocamdată) când v34–v36 sunt în `main` sau la schimbul de numere.
+- **Felia cotelor 10.4↑h** (cifrele la mărimea de pe ecran), pe `wip/10.4-cote-h`: codul și probele, împinse; otrăvurile
+  și porțile, în lucru. Apoi 10.4↑i–l și rigla (6.W↑), din cererile owner-ului de azi (ADR 0330).
 - **29.11, 17:46: 18.1↑h-10 (relieful) unită în `main`** (`0f309dcf`, a optzeci și șasea unire; codul e al lui
   `1c913710`, cu completul 46273614792 și rapidul verzi). Urmează j (19.1↑a + b, `unire-2911j`, completul 46274297617),
   refăcut peste registrul acesta.
