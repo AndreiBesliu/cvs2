@@ -137,6 +137,18 @@ export type CaneluraDoc = {
   forma?: 'liniar' | 'lin';
   [cheie: string]: unknown;
 };
+/**
+ * Încrucișările împletite (ADR 0306 §2): `joc` (mm) între banda de deasupra și freza de dedesubt, `lungimeRampa` (mm) a rampei
+ * înapoi la adâncime, `forma` (lipsă = `liniar`) și `inversate`, punctele (în coordonatele piesei) ale încrucișărilor întoarse
+ * față de alternarea implicită.
+ */
+export type IncrucisariDoc = {
+  joc: number;
+  lungimeRampa: number;
+  forma?: 'liniar' | 'lin';
+  inversate?: Array<{ x: number; y: number; [cheie: string]: unknown }>;
+  [cheie: string]: unknown;
+};
 export type FormaSculaDoc = FormaV | FormaBila | FormaToroidala | FormaProfil;
 export type FormaV = { tip: 'v'; unghi: number; varf?: number; [cheie: string]: unknown };
 /**
@@ -240,6 +252,12 @@ export type Operatie = {
    * Potrivirea cu latura, calea și lungimea o judecă lucrarea.
    */
   canelura?: CaneluraDoc;
+  /**
+   * Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): pe un profil pe linie, căile operației se taie; la fiecare încrucișare,
+   * o trecere e deasupra și cealaltă oprită în jurul ei. Lipsă = căile se taie una peste alta, ca până acum. Potrivirea cu
+   * operația și refuzurile geometrice le judecă lucrarea.
+   */
+  incrucisari?: IncrucisariDoc;
   /** Pe un buzunar (ADR 0069), distanța dintre inele, în mm; un profil n-o are (ușa o cere doar pe buzunar). */
   pasLateral?: number;
   /** Pe un buzunar (ADR 0076, documentul v12), cum coboară freza în material; lipsă = plonjarea dreaptă (ca în v11). */
