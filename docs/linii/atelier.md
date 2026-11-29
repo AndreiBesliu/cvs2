@@ -945,7 +945,7 @@ unirea lui 3.Cp.** Versiunea următoare a pachetului: 18.55.0._
   plasa închisă, cu 1 + n corpuri; fără știfturi, aceleași triunghiuri; `formaStifturi`; la grosimea 5), două mostre noi în
   `trenulet.prinderi.test.ts`; e2e în `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată fără câmpurile noi;
   o probă nouă, un pătrat de 6,5 mm: numărul spus e al grilei alese, cât are piesa) și starea
-  implicită în `trenulet.file.spec.ts`. Otrăvurile: `3.Cq.py`.
+  implicită în `trenulet.file.spec.ts`. Otrăvurile: `3.Cq.py`, 30 / 30 (26 / 30 la prima rulare: M06, G05, A01, A07 scăpau; prinse după probele noi).
 - **Nu schimbă nicio piesă de dinainte:** implicit „Știfturi: Fără”, deci forma din cvs2 iese la fel, iar o listă salvată nu se
   schimbă (referințele v18 și amprentele, neatinse).
 - **Nedovedit fără tipărire:** dacă o placă tipărită cu știfturile la 0,8 mm de margine ține piesele LEGO puse peste ea ca o placă

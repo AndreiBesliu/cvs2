@@ -17819,7 +17819,7 @@ vigoare, „unește ce se poate”.
   prinderilor, `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată; un pătrat de 6,5 mm, cu numărul
   grilei alese), starea implicită în
   `trenulet.file.spec.ts`.
-- **Otrăvurile:** `3.Cq.py`, OTRAVURI_CQ.
+- **Otrăvurile:** `3.Cq.py`, 30 / 30 (26 / 30 la prima rulare: M06, G05, A01, A07 scăpau; prinse după probele noi).
 - **Mărimea:** Easy 3Draw 18.54.0; aplicația, neschimbată. Nimic pe server. Locală până la unirea lui 3.Cp (regula liniei).
 
 ## 2026-11-29 — Sesiunea principală în cloud: a optzeci și cincea unire, 16.B↑a (Model: Claude Fable 5.2)
