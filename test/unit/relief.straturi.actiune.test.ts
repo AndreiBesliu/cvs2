@@ -92,7 +92,8 @@ test('stratul din formă (ADR 0325, felia 19.1↑b): cu `instantaEditata`, relie
     istoric: () => h, scrie: (n) => { h = n; }, selectie: () => ['i2', 'i1'], selecteaza: () => undefined, formaEditata: () => nou, nodEditat: () => 'r1',
   };
   assert.equal(stare(R, 'document.forma', baza).ok, false, 'două instanțe alese, fără ținta dată');
-  assert.equal(stare(R, 'document.forma', { ...baza, instantaEditata: () => 'i3' }).ok, false, 'ținta nu e printre cele alese');
+  assert.equal(stare(R, 'document.forma', { ...baza, instantaEditata: () => 'i3' }).ok, false, 'ținta nu există');
+  assert.equal(stare(R, 'document.forma', { ...baza, selectie: () => ['i2'], instantaEditata: () => 'i1' }).ok, false, 'ținta există, dar nu e aleasă');
   assert.equal(stare(R, 'document.forma', { ...baza, instantaEditata: () => 'i2', nodEditat: () => 'r1' }).ok, false, 'cercul n-are elementul r1');
   assert.deepEqual(ruleaza(R, 'document.forma', { ...baza, instantaEditata: () => 'i1' }), { ok: true });
   assert.deepEqual(reliefDin(h), nou);

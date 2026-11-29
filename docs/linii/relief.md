@@ -378,4 +378,13 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     codul pot alege diferit fără ca vreunul să greșească.
   - **Distanța la un arc, în afara baleiajului, e la capătul cel mai apropiat:** o probă doar cu cercuri întregi nu o vede
     (fiecare direcție e pe un arc); proba poligoanelor din arce la întâmplare o vede.
+- **29.11: 19.1↑b gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑b”): „Strat din formă” în panou (relieful ales și
+  vectorii aleși alături), cererea `din-forma` a workerului reliefului, stratul vizibil prin `document.forma` cu instanța dată
+  (`instantaEditata`). Distanța e cea de pe foaie (G = s · M⁻¹ · W). Cupola din cerc, tăiată, judecată de oracolul 3D; e2e cu
+  harta din browser = harta din Node. Otrăvurile 18 / 18. Pornirea +0, totalul +4,4 kB. Urmează 19.1↑c (rețeta în document,
+  v34, cerută întâi sesiunii principale), apoi 19.1↑d (Zero și Zero Rest).
+  - **Panoul arată relieful doar cu o singură instanță aleasă:** secțiunea „Strat din formă” stă în afara secțiunii Relieful,
+    ca să apară cu mai multe; ținta e citită din arborii pieselor, fără lume (ieftină la fiecare randare).
+  - **O probă a „țintei din afara selecției” folosește o instanță care există:** cu una inexistentă, refuzul vine din altă
+    parte, iar otrava care scoate verificarea scapă (B13).
 

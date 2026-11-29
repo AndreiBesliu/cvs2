@@ -200,3 +200,57 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 
 E aproape de ținta de 2 s, în workerul reliefului (19.1↑b). Mărimea nu se schimbă: modulul nu e încă adus de aplicație.
 
+
+## Implementarea 19.1↑b („Strat din formă”)
+
+**Ce face omul:** alege relieful și, cu Shift + clic, vectorii care îi dau regiunea. Panoul are atunci secțiunea **Strat din
+formă**:
+- profilul, înălțimea (sau unghiul), raza racordării, înălțimea de start, limita (gol: fără), scara și modul;
+- **Fă stratul**: un strat nou, vizibil, deasupra celorlalte, numit după profil („Cupolă”), care se taie de îndată.
+
+Cu doar relieful ales, secțiunea Relieful spune să aleagă și vectorii; cu două reliefuri alese, că trebuie unul singur.
+
+**Cum:**
+- **Ținta** (`tintaStratForma`, `src/model/stratForma.ts`, pură, fără lume): un singur element-relief printre instanțele alese.
+  Vectorii sunt celelalte elemente cu contur ale acelorași instanțe, și din grupul reliefului. Se numără închiși și deschiși:
+  cei deschiși sunt săriți și spuși.
+- **Distanța e cea de pe foaie**, ca ce se taie. Un relief mărit uniform de s ori are celula pe foaie c · s, deci contururile
+  intră în grilă prin G = s · M⁻¹ · W (`contururiPeGrila`, `src/relief/formaPeGrila.ts`, pe firul principal). Arcele trec
+  exact, iar o oglindă le întoarce sensul. O matrice care nu e similitudine se refuză (un relief nu se înclină și nu se
+  scalează neuniform, ADR 0310 §1).
+- **Cererea `din-forma`** a workerului reliefului primește contururile gata duse, grila reliefului (`celula`) și celula pe
+  foaie (`celulaFoaie`). Valorile vin din `stratDinForma` (19.1↑a), iar stratul din `dinValori`, ca relieful din imagine
+  (dalele cuantizate, harta, Z-ul, desenul). Un profil greșit sau o regiune fără nicio celulă dau refuzul `forma`.
+- **Stratul pe relief** (`src/app/reliefForma.ts`, adus la primul clic): dalele în baza reliefurilor, apoi `cuStratNou`. Forma
+  nouă trece prin `document.forma`, într-un pas de anulare. Acțiunea primește acum instanța dată (`instantaEditata`), care
+  trebuie să fie printre cele alese; fără ea, rămâne „singura instanță aleasă”.
+- **Câmpurile se citesc la „Fă stratul”**, cu virgula sau punctul zecimal (`citesteNumar`). Greșeala se spune înaintea
+  calculului: un număr greșit, o scară sau o rază de 0, un unghi în afara (0°, 90°). Ce s-a scris se ține cât stă modulul
+  încărcat.
+
+**Proba:**
+- `relief.forma.strat.test.ts` (16):
+  - `contururiPeGrila` (vârfurile duse înapoi pe foaie, semnul bulge-ului sub oglindă, refuzul neuniformului);
+  - cercul pe relief drept, rotit cu 30° și oglindit (cercul orar), rotit cu −117° și mărit de două ori, cu toate cele patru
+    profiluri: fiecare celulă are înălțimea oracolului la distanța de pe foaie, R − |W − C|, în toleranța cuantizării; în
+    afară, gol;
+  - refuzurile;
+  - ținta;
+  - **cupola din cerc, tăiată:** stratul în document (relieful oglindit, instanța rotită cu 25°), programul finisării cu bila
+    Ø4, judecat de oracolul 3D (nicio scobitură în model, podeaua, pasul pe material, rapidele).
+- `relief.straturi.actiune.test.ts`: `document.forma` cu `instantaEditata`: ținta dată, nu prima aleasă; o instanță
+  nealeasă se refuză.
+- `relief.forma.spec.ts` (e2e): relieful din imagine și cercul R15, aleși. Întâi un câmp greșit, spus. Apoi cupola de 6 mm:
+  - stratul salvat e vizibil, „adună”, „Cupolă”;
+  - vârful compusului e 5 + 6 = 11 mm;
+  - **harta din browser = harta din Node**, din documentul salvat;
+  - anularea scoate stratul.
+
+**Otrăvurile:** `test/otravuri/19.1b.py`, 18 / 18, martorul a scăpat. B13 („o instanță din afara selecției se poate edita”)
+scăpase întâi: proba folosea o instanță inexistentă. Acum folosește una reală, nealeasă.
+
+**Mărimea:** pornirea +0 (112,1 kB; cu ușa 117,6, cu Atelierul 117,9 / 125), totalul +4,4 kB (972,4 / 1 200). Partea mare e
+nucleul formelor, adus acum de workerul reliefului.
+
+**Contractul nucleului (ADR 0311)** se extinde, fără să se schimbe: cererea nouă `din-forma`, codul de refuz `forma`, tipul
+`ConturForma`. Baza reliefurilor și oracolul 3D, neatinse.

@@ -1141,6 +1141,10 @@
       "ro": "când ai imprimanta la îndemână",
       "en": "when you have the printer at hand"
     },
+    "31e8437a07214970": {
+      "ro": "**„Strat din formă”: relieful ales și vectorii aleși alături dau un strat nou, în workerul reliefului** (ADR 0325 §1, la „pornește 19.1↑b” al owner-ului; ramura `wip/19.1-relief2`). În panou, secțiunea **Strat din formă** (profilul, înălțimea sau unghiul, raza, startul, limita, scara, modul; „Fă stratul”), cu ținta din selecție (`tintaStratForma`: un singur relief, vectorii închiși și deschiși ai acelorași instanțe). Distanța e cea de pe foaie: contururile intră în grilă prin G = s · M⁻¹ · W (`contururiPeGrila`), o matrice neuniformă se refuză. Cererea nouă `din-forma` a workerului; stratul vizibil, deasupra, prin `document.forma` cu instanța dată (`instantaEditata`), un pas de anulare. **Proba:** `relief.forma.strat.test.ts` (16: oracolul pe hârtie pe relief drept, rotit și oglindit, mărit, cu toate profilurile; refuzurile; ținta; **cupola din cerc tăiată, judecată de oracolul 3D**), `relief.straturi.actiune.test.ts` (ținta dată), `relief.forma.spec.ts` (e2e: harta din browser = harta din Node, vârful 5 + 6 = 11 mm, anularea). **Otrăvurile:** `19.1b.py`, 18 / 18, martorul a scăpat. **Mărimea:** pornirea +0, totalul +4,4 kB (972,4 / 1 200).",
+      "en": "**“Layer from shape”: the chosen relief and the vectors chosen alongside it give a new layer, in the relief worker** (ADR 0325 §1, at the owner's “pornește 19.1↑b”; branch `wip/19.1-relief2`). In the panel, the **Layer from shape** section (profile, height or angle, radius, start, limit, scale, mode; “Make the layer”), with the target from the selection (`tintaStratForma`: a single relief, the closed and open vectors of the same instances). The distance is the one on the sheet: the contours enter the grid through G = s · M⁻¹ · W (`contururiPeGrila`); a non-uniform matrix is refused. The new `din-forma` request of the worker; the layer visible, on top, through `document.forma` with the given instance (`instantaEditata`), one undo step. **Probe:** `relief.forma.strat.test.ts` (16: the oracle on paper on a straight, rotated and mirrored, enlarged relief, with all profiles; the refusals; the target; **the dome from a circle cut, judged by the 3D oracle**), `relief.straturi.actiune.test.ts` (the given target), `relief.forma.spec.ts` (e2e: the map from the browser = the map from Node, the top 5 + 6 = 11 mm, undo). **Poisons:** `19.1b.py`, 18 / 18, the control escaped. **Size:** startup +0, total +4.4 kB (972.4 / 1,200)."
+    },
     "31ff6e67bb98d088": {
       "ro": "**Poarta invariantelor completă** și unealta de otrăvuri (§4.3), cu cele 7 otrăvuri din s4.",
       "en": "**The complete invariant gate** and the poison tool (§4.3), with the 7 poisons from s4."
@@ -1824,6 +1828,10 @@
     "5049464b423fd3f8": {
       "ro": "Gata pe 18.11",
       "en": "Done on 18.11"
+    },
+    "507c6afaecb099d0": {
+      "ro": "„Strat din formă”: relieful ales și vectorii aleși alături dau un strat nou, în workerul…",
+      "en": "“Layer from shape”: the chosen relief and the vectors chosen alongside it give a new layer, in the worker…"
     },
     "508b2f15dfad2a60": {
       "ro": "Sesiunea Web Serial și panoul mașinii",
