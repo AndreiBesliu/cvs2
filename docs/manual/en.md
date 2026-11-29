@@ -1131,8 +1131,10 @@ Gaussian: the **Radius** is how far it reaches (at least one cell), **Passes** r
 volume. **The layer’s empty cells** either **Fill in (as 0)**, so a shape’s edge softens around it, or **Stay empty**; by default
 they fill in on a layer that adds or subtracts. **Thicken or thin** moves the layer’s surface by the **Distance**, like a ball
 rolled over it: a plateau rises or drops by exactly that much, a cap of radius R becomes one of radius R plus or minus the
-distance, and the layer’s outline grows when thickening and shrinks when thinning. On a very large relief, a radius that is too
-large is refused, with the largest one that fits. It is one undo step; a layer with a recipe loses it, said beforehand.
+distance, and the layer’s outline grows when thickening and shrinks when thinning. **Wall draft** leaves no wall of the layer
+steeper than the **Angle from vertical**: a steeper wall spreads outwards until it meets the angle, so the piece comes out of a
+mould, and the peaks stay; the empty cells, as for smoothing. On a very large relief, a radius or an angle that is too large is
+refused, with the largest value that fits. It is one undo step; a layer with a recipe loses it, said beforehand.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

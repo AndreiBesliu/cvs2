@@ -11,7 +11,7 @@
  */
 import type { Matrice } from '../geom/matrice.ts';
 import { sinCosGrade, tanGrade } from './forme.ts';
-import { motivNetezire, motivOffset, netezeste, offsetStrat } from './vecinatate.ts';
+import { motivNetezire, motivOffset, motivPanta, motivPantaPeValori, netezeste, offsetStrat, pantaStrat } from './vecinatate.ts';
 
 export { sinCosGrade };
 
@@ -27,10 +27,14 @@ export type OperatieStrat =
   | { readonly fel: 'plan'; readonly a: number; readonly b: number; readonly c: number; readonly inlocuieste: boolean }
   | Vecinatate;
 
-/** Netezirea (raza în mm, de câte ori, golul umplut sau nu) și offsetul (r > 0 îngroașă, r < 0 subțiază), felia 19.1↑g. */
+/**
+ * Netezirea (raza în mm, de câte ori, golul umplut sau nu) și offsetul (r > 0 îngroașă, r < 0 subțiază), felia 19.1↑g; pantele
+ * pereților (unghiul α față de verticală, în grade, golul umplut sau nu), felia 19.1↑h-1.
+ */
 export type Vecinatate =
   | { readonly fel: 'netezire'; readonly raza: number; readonly ori: number; readonly umple: boolean }
-  | { readonly fel: 'offset'; readonly r: number };
+  | { readonly fel: 'offset'; readonly r: number }
+  | { readonly fel: 'panta'; readonly unghi: number; readonly umple: boolean };
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
 
@@ -47,13 +51,20 @@ export function motivOperatie(o: OperatieStrat, g?: Grila): string | null {
     case 'plan': return finit(o.a) && finit(o.b) && finit(o.c) ? null : 'planul trebuie să aibă coeficienți numere';
     case 'netezire': return motivNetezire(o.raza, o.ori, g);
     case 'offset': return motivOffset(o.r, g);
+    case 'panta': return motivPanta(o.unghi);
   }
+}
+
+/** După valorile stratului: de ce nu se poate face operația (pantele: prea mult calcul pentru cât urcă stratul), sau null. */
+export function motivOperatieValori(o: OperatieStrat, valori: ArrayLike<number>, g: Grila): string | null {
+  return o.fel === 'panta' ? motivPantaPeValori(valori, g, o.unghi, o.umple) : null;
 }
 
 /** Stratul după operație, pe grila `g` (golul rămâne gol); operația, judecată întâi cu `motivOperatie`. */
 export function operatiePeStrat(valori: ArrayLike<number>, g: Grila, o: OperatieStrat): Float32Array {
   if (o.fel === 'netezire') return netezeste(valori, g, o.raza, o.ori, o.umple);
   if (o.fel === 'offset') return offsetStrat(valori, g, o.r);
+  if (o.fel === 'panta') return pantaStrat(valori, g, o.unghi, o.umple);
   const n = g.nx * g.ny, out = new Float32Array(n);
   for (let j = 0; j < g.ny; j++) {
     for (let i = 0; i < g.nx; i++) {

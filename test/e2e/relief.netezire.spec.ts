@@ -10,12 +10,13 @@ import { hartaDinText } from '../../src/relief/harta.ts';
 import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 
 /**
- * Netezirea și subțierea pe strat, în aplicația construită (ADR 0325 §4, felia 19.1↑g): relieful din imagine (160 × 80 mm, 64 × 32
+ * Netezirea și subțierea pe strat, în aplicația construită (ADR 0325 §4, felia 19.1↑g), și pantele pereților (§5, 19.1↑h-1): relieful din imagine (160 × 80 mm, 64 × 32
  * de celule de 2,5 mm, cele 32 de coloane din stânga la 5 mm, restul la 0) și cupola de 6 mm din cercul R15 din (70, 50). Pe cupolă
  * (un strat care adună), golul netezirii se umple implicit; netezită cu raza 5 de două ori, apoi subțiată cu o celulă, fiecare hartă
  * e cea pe care o dă și Node, iar înălțimile compusului se văd pe hârtie (jumătatea imaginii plus stratul). Conturul crește la
  * netezire și scade la subțiere. Refuzurile: de câte ori 0 (înaintea calculului), o rază sub o celulă (de la worker). Anularea
- * întoarce netezirea; cu stratul pus pe „cel mai înalt”, golul implicit devine „rămâne gol”.
+ * întoarce netezirea; cu stratul pus pe „cel mai înalt”, golul implicit devine „rămâne gol”. Pantele pereților (felia 19.1↑h-1) pe
+ * aceeași cupolă, la 60°: harta din Node, conturul care crește, vârful care rămâne; un unghi de 90°, refuzat înaintea calculului.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -43,7 +44,10 @@ const inaltimiText = (v: Float32Array, nx: number): string => {
   return `de la ${jos.toFixed(2)} la ${sus.toFixed(2)} mm`;
 };
 
-test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârtie, conturul; refuzurile; anularea; golul după mod', async ({ page }) => {
+type Operatie = { fel: 'netezire'; raza: number; ori: number; umple: boolean } | { fel: 'offset'; r: number } | { fel: 'panta'; unghi: number; umple: boolean };
+
+/** Relieful din imagine și cupola din cerc (stratul de sus, în modul „adună”), cu harta ei din Node; apoi doar relieful ales. */
+async function cuCupola(page: Page): Promise<{ readonly g: { nx: number; ny: number; celula: number }; readonly cupola: Strat; readonly dom: StratNode }> {
   await page.goto('/');
   await importaRelief(page, 160);
   await adauga(page, 'cerc');
@@ -66,9 +70,16 @@ test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârt
   if (!cupola.reteta) throw new Error('cupola fără rețetă');
   const dom = strat(await reliefInBazin({ tip: 'din-forma', ...g, ...formaDinReteta(cupola.reteta) }), g.nx, g.ny);
   expect(dom.amprenta).toBe(cupola.dale);
+  await randuri(page).first().click();
+  return { g, cupola, dom };
+}
+const cere = (g: { nx: number; ny: number; celula: number }, s: StratNode, o: Operatie) =>
+  reliefInBazin({ tip: 'operatie', ...g, strat: { mod: 'aduna', vizibil: true, harta: s.harta, octeti: s.octeti }, operatie: o });
+
+test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârtie, conturul; refuzurile; anularea; golul după mod', async ({ page }) => {
+  const { g, cupola, dom } = await cuCupola(page);
 
   // Doar relieful ales: netezirea pe stratul de sus, cu golul umplut (stratul adună).
-  await randuri(page).first().click();
   const op = page.getByTestId('prop-relief-operatii'), stare = page.getByTestId('relief-op-stare');
   await expect(op.locator('[data-camp="relief-op-strat"]')).toHaveValue(cupola.id);
   await op.locator('[data-camp="relief-op-fel"]').selectOption('netezire');
@@ -90,9 +101,7 @@ test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârt
   await expect.poll(async () => relief(await documentSalvat(page, 3)).straturi[1]?.dale).not.toBe(cupola.dale);
   const net = relief(await documentSalvat(page, 3)).straturi[1]!;
   expect([net.id, net.nume, net.mod, 'reteta' in net]).toEqual([cupola.id, 'Cupolă', 'aduna', false]);
-  const cere = (s: StratNode, o: { fel: 'netezire'; raza: number; ori: number; umple: boolean } | { fel: 'offset'; r: number }) =>
-    reliefInBazin({ tip: 'operatie', ...g, strat: { mod: 'aduna', vizibil: true, harta: s.harta, octeti: s.octeti }, operatie: o });
-  const n = strat(await cere(dom, { fel: 'netezire', raza: 5, ori: 2, umple: true }), g.nx, g.ny);
+  const n = strat(await cere(g, dom, { fel: 'netezire', raza: 5, ori: 2, umple: true }), g.nx, g.ny);
   expect(net.dale, 'netezirea: harta din browser = harta din Node').toBe(n.amprenta);
   expect(pline(n.v), 'golul umplut: conturul crește').toBeGreaterThan(pline(dom.v));
   const inaltimi = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
@@ -107,7 +116,7 @@ test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârt
   await op.locator('[data-buton="relief-op-aplica"]').click();
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   await expect.poll(async () => relief(await documentSalvat(page, 4)).straturi[1]?.dale).not.toBe(net.dale);
-  const sub = relief(await documentSalvat(page, 4)).straturi[1]!, s = strat(await cere(n, { fel: 'offset', r: -2.5 }), g.nx, g.ny);
+  const sub = relief(await documentSalvat(page, 4)).straturi[1]!, s = strat(await cere(g, n, { fel: 'offset', r: -2.5 }), g.nx, g.ny);
   expect(sub.dale, 'subțierea: harta din browser = harta din Node').toBe(s.amprenta);
   expect(pline(s.v), 'subțiat: conturul scade').toBeLessThan(pline(n.v));
   await expect(inaltimi).toHaveText(inaltimiText(s.v, g.nx));
@@ -119,5 +128,30 @@ test('netezirea și subțierea pe cupolă: hărțile din Node, compusul pe hârt
   await page.locator(`[data-strat="${cupola.id}"] [data-camp="strat-mod"]`).selectOption('inalt');
   await op.locator('[data-camp="relief-op-fel"]').selectOption('netezire');
   await expect(op.locator('[data-camp="relief-op-gol"]')).toHaveValue('ramane');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('pantele pereților pe cupolă, la 60°: harta din Node, conturul crește, vârful rămâne; unghiul de 90°, refuzat', async ({ page }) => {
+  const { g, cupola, dom } = await cuCupola(page);
+  const op = page.getByTestId('prop-relief-operatii'), stare = page.getByTestId('relief-op-stare');
+  await op.locator('[data-camp="relief-op-fel"]').selectOption('panta');
+  await expect(op.locator('[data-camp="relief-op-gol"]')).toHaveValue('umple');
+  await expect(page.getByTestId('relief-op-nota')).toContainText('vârfurile rămân');
+  await op.locator('[data-camp="relief-op-unghiPanta"]').fill('90');
+  await op.locator('[data-buton="relief-op-aplica"]').click();
+  await expect(stare).toHaveText('„Unghiul față de verticală (°)” trebuie să fie sub 90°.');
+  // La 60°, panta cea mai mare e cot 60° ≈ 0,58: marginea cupolei (pe celule de 2,5 mm, ~0,96) e mai abruptă.
+  await expect(op.locator('[data-camp="relief-op-strat"]')).toHaveValue(cupola.id);
+  await op.locator('[data-camp="relief-op-unghiPanta"]').fill('60');
+  await op.locator('[data-buton="relief-op-aplica"]').click();
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect.poll(async () => relief(await documentSalvat(page, 3)).straturi[1]?.dale).not.toBe(cupola.dale);
+  const nou = relief(await documentSalvat(page, 3)).straturi[1]!, p = strat(await cere(g, dom, { fel: 'panta', unghi: 60, umple: true }), g.nx, g.ny);
+  expect(nou.dale, 'pantele: harta din browser = harta din Node').toBe(p.amprenta);
+  expect(pline(p.v), 'pereții se întind în afară: conturul crește').toBeGreaterThan(pline(dom.v));
+  const varf = (v: Float32Array): number => v.reduce((m, x) => (x === x && x > m ? x : m), -Infinity);
+  expect(varf(p.v), 'vârful rămâne').toBe(varf(dom.v));
+  const inaltimi = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
+  await expect(inaltimi).toHaveText(inaltimiText(p.v, g.nx));
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

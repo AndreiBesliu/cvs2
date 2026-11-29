@@ -2,7 +2,8 @@
  * „Operațiile pe strat” în secțiunea Relieful (ADR 0325 §4, răspunsul 2a, feliile 19.1↑f și 19.1↑g): pe un strat al reliefului
  * ales (implicit cel de sus), scalarea înălțimii, negativul, limita, planul înclinat (adunat sau în locul valorilor, prin unghi și
  * direcție, cu înălțimea la centrul reliefului, ori prin trei puncte de pe foaie), netezirea (raza, de câte ori, golul umplut sau
- * nu: implicit umplut pe un strat care adună sau scade, altfel gol) și îngroșarea sau subțierea cu o sferă. Câmpurile se citesc
+ * nu: implicit umplut pe un strat care adună sau scade, altfel gol), îngroșarea sau subțierea cu o sferă și pantele pereților
+ * (19.1↑h-1: unghiul față de verticală, golul ca la netezire). Câmpurile se citesc
  * la „Aplică” (cu virgula sau punctul zecimal), cu greșeala spusă înaintea calculului. Un strat cu rețetă devine copt, spus înainte. Calculul e adus la
  * primul clic (`reliefOperatii.ts`, workerul reliefului), iar forma nouă trece prin registru (un pas de anulare).
  */
@@ -14,7 +15,7 @@ import { ORI_MAXIM } from '../relief/vecinatate.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
 
-const FELURI = ['scara', 'negativ', 'limita', 'plan', 'netezire', 'offset'] as const;
+const FELURI = ['scara', 'negativ', 'limita', 'plan', 'netezire', 'offset', 'panta'] as const;
 type Fel = (typeof FELURI)[number];
 type Prin = 'unghi' | 'puncte';
 type Gol = 'umple' | 'ramane';
@@ -33,10 +34,12 @@ type Campuri = {
   readonly raza: string; readonly ori: string; readonly gol: Gol | null;
   /** Îngroșarea sau subțierea. */
   readonly sens: Sens; readonly distanta: string;
+  /** Pantele pereților: unghiul față de verticală (golul, comun cu netezirea). */
+  readonly unghiPanta: string;
 };
 let tinute: Campuri = {
   fel: 'scara', k: '2', sus: '', jos: '', prin: 'unghi', unghi: '5', directie: '0', z0: '0', inlocuieste: false, puncte: Array<string>(9).fill(''),
-  raza: '1', ori: '1', gol: null, sens: 'ingroasa', distanta: '1',
+  raza: '1', ori: '1', gol: null, sens: 'ingroasa', distanta: '1', unghiPanta: '5',
 };
 
 type Stare = 'lucru' | 'ok' | 'acelasi' | 'plan' | 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'schimbat' | 'camp';
@@ -82,6 +85,12 @@ function alegere(c: Campuri, mod: ModRelief | undefined): OperatieAleasa | { rea
       const d = pozitiv(c.distanta, 'prop.relief.op.distanta');
       if (typeof d !== 'number') return d;
       return { fel: 'offset', r: c.sens === 'ingroasa' ? d : -d };
+    }
+    case 'panta': {
+      const a = pozitiv(c.unghiPanta, 'prop.relief.op.unghiPanta');
+      if (typeof a !== 'number') return a;
+      if (!(a < 90)) return { camp: t('prop.relief.op.unghiPanta'), motiv: 'prop.relief.op.unghi.motiv' };
+      return { fel: 'panta', unghi: a, umple: (c.gol ?? golImplicit(mod)) === 'umple' };
     }
     case 'limita': {
       let sus: number | undefined, jos: number | undefined;
@@ -142,7 +151,7 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
       setStare(a.ok ? { cheie, stare: 'ok', text: t('prop.relief.op.ok', { nume }) } : { cheie, stare: 'refuz', text: t(a.motiv) });
     }, () => { setStare({ cheie, stare: 'eroare' }); });
   };
-  const camp = (cheieCamp: 'k' | 'sus' | 'jos' | 'unghi' | 'directie' | 'z0' | 'raza' | 'ori' | 'distanta'): ReactNode => (
+  const camp = (cheieCamp: 'k' | 'sus' | 'jos' | 'unghi' | 'directie' | 'z0' | 'raza' | 'ori' | 'distanta' | 'unghiPanta'): ReactNode => (
     <label key={cheieCamp}>
       {t(`prop.relief.op.${cheieCamp}`)}
       <input type="text" inputMode={cheieCamp === 'ori' ? 'numeric' : 'decimal'} autoComplete="off" data-camp={`relief-op-${cheieCamp}`} value={c[cheieCamp]} disabled={dezactivat}
@@ -195,9 +204,9 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
           </label>
         </>
       )}
-      {c.fel === 'netezire' && (
+      {(c.fel === 'netezire' || c.fel === 'panta') && (
         <>
-          {camp('raza')}{camp('ori')}
+          {c.fel === 'netezire' ? <>{camp('raza')}{camp('ori')}</> : camp('unghiPanta')}
           <label>
             {t('prop.relief.op.golul')}
             <select data-camp="relief-op-gol" value={c.gol ?? golImplicit(strat?.mod)} disabled={dezactivat} {...titluP}
@@ -206,7 +215,7 @@ export function OperatiiRelief({ cheie, doc, idFoaie, instanta, nod, forma: f, d
               <option value="ramane">{t('prop.relief.op.golul.ramane')}</option>
             </select>
           </label>
-          <p className="prop-nota-piesa" data-testid="relief-op-nota">{t('prop.relief.op.netezire.nota')}</p>
+          <p className="prop-nota-piesa" data-testid="relief-op-nota">{t(c.fel === 'netezire' ? 'prop.relief.op.netezire.nota' : 'prop.relief.op.panta.nota')}</p>
         </>
       )}
       {c.fel === 'offset' && (

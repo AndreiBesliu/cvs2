@@ -17,7 +17,7 @@ import { decodeazaTiffExact, marimeTiff } from '../trasare/tiff.ts';
 import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } from '../relief/dinSimulare.ts';
 import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
 import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
-import { motivOperatie, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
+import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -362,7 +362,9 @@ async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<
   if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
   const d = daleDinHarta(h, (a) => c.strat.octeti[a]);
   if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
-  return dinValori(operatiePeStrat(grilaDinDale(c.nx, c.ny, d.dale), g, c.operatie), g);
+  const v = grilaDinDale(c.nx, c.ny, d.dale), dupa = motivOperatieValori(c.operatie, v, g);
+  if (dupa) return { ok: false, cod: 'operatie', detaliu: dupa };
+  return dinValori(operatiePeStrat(v, g, c.operatie), g);
 }
 
 /**

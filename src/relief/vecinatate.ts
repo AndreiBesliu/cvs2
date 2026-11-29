@@ -14,9 +14,13 @@
  * scade cu r); dincolo de marginea grilei nu se uită (relieful continuă acolo). Cele două sunt duale: subțierea lui f e minus
  * îngroșarea lui −f.
  *
- * Doar + − × ÷ și √ (exp din seria lui `expNeg`), deci aceeași hartă în browser și în Node. Calculul e plafonat (`LUCRU_MAXIM`),
+ * **Pantele pereților** (felia 19.1↑h-1): vezi `pantaStrat`.
+ *
+ * Doar + − × ÷ și √ (exp din seria lui `expNeg`, tan din a lui `forme.ts`), deci aceeași hartă în browser și în Node. Calculul e plafonat (`LUCRU_MAXIM`),
  * cu raza cea mai mare care încape spusă în motiv.
  */
+import { tanGrade } from './forme.ts';
+
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
 
 /** De câte ori se poate netezi, cel mult. */
@@ -171,6 +175,94 @@ export function offsetStrat(valori: ArrayLike<number>, g: Grila, r: number): Flo
   const out = new Float32Array(n);
   for (let k = 0; k < n; k++) out[k] = gros ? (best[k]! > -Infinity ? best[k]! : NaN) : gol[k] ? NaN : best[k]!;
   return out;
+}
+
+/**
+ * Discul pantelor, pe rânduri: pentru fiecare dy din [−B, B], jumătatea w a rândului (celulele cu (dx² + dy²) · c² ≤ ρ², între
+ * centre; −1 dacă n-are niciuna) și coborârea L · d pe fiecare dx.
+ */
+function discPanta(rho: number, celula: number, L: number): { readonly B: number; readonly w: Int32Array; readonly cad: readonly Float64Array[]; readonly celule: number } {
+  const r2 = rho * rho, B = Math.ceil(rho / celula) + 1, w = new Int32Array(2 * B + 1).fill(-1), cad: Float64Array[] = [];
+  let celule = 0;
+  for (let y = -B; y <= B; y++) {
+    let m = -1;
+    for (let x = 0; x <= B; x++) if ((x * x + y * y) * celula * celula <= r2) m = x;
+    w[y + B] = m;
+    const rand = new Float64Array(Math.max(0, 2 * m + 1));
+    for (let x = -m; x <= m; x++) rand[x + m] = L * Math.sqrt((x * x + y * y) * celula * celula);
+    cad.push(rand);
+    celule += rand.length;
+  }
+  return { B, w, cad, celule };
+}
+
+/** cot α (α în grade, în (0°, 90°)), doar cu + − × ÷. */
+const cotGrade = (unghi: number): number => 1 / tanGrade(unghi);
+
+/**
+ * Sursele pantelor și cât urcă ele: valorile (golul, 0 cu `umple`, altfel NaN) și ρ = (z_max − z_min) · tan α, raza dincolo de
+ * care un con nu mai poate câștiga (q la mai mult de ρ dă cel mult z_min, iar p însuși dă cel puțin atât). Null: nicio sursă.
+ */
+function surse(valori: ArrayLike<number>, n: number, unghi: number, umple: boolean): { readonly z: Float64Array; readonly rho: number } | null {
+  const z = new Float64Array(n);
+  let jos = Infinity, sus = -Infinity;
+  for (let k = 0; k < n; k++) {
+    const v = valori[k] ?? NaN, x = v === v ? v : umple ? 0 : NaN;
+    z[k] = x;
+    if (x === x) { if (x < jos) jos = x; if (x > sus) sus = x; }
+  }
+  if (!(sus >= jos)) return null;
+  return { z, rho: (sus - jos) * tanGrade(unghi) };
+}
+
+/**
+ * Pantele pereților (ADR 0325 §5, felia 19.1↑h-1): z′(p) = max_q (z(q) − |p − q| · cot α), cea mai joasă suprafață cu panta cel
+ * mult cot α (pereții la cel puțin α față de verticală) aflată deasupra stratului; vârfurile rămân, pereții se întind în afară.
+ * Golul: cu `umple`, golul e 0 (și sursă), iar o celulă goală devine plină doar unde un con trece de 0; altfel rămâne gol, iar
+ * conurile pleacă doar din celulele pline.
+ */
+export function pantaStrat(valori: ArrayLike<number>, g: Grila, unghi: number, umple: boolean): Float32Array {
+  const { nx, ny } = g, n = nx * ny, out = new Float32Array(n), sr = surse(valori, n, unghi, umple);
+  if (!sr) return out.fill(NaN);
+  const { z } = sr, { B, w, cad } = discPanta(sr.rho, g.celula, cotGrade(unghi)), best = new Float64Array(n).fill(-Infinity);
+  for (let t = 0; t <= 2 * B; t++) {
+    const dy = t - B, m = w[t]!, cc = cad[t]!;
+    if (m < 0) continue;
+    for (let j = 0; j < ny; j++) {
+      const qj = j + dy;
+      if (qj < 0 || qj >= ny) continue;
+      const rq = qj * nx, rp = j * nx;
+      for (let i = 0; i < nx; i++) {
+        const p = rp + i, lo = i - m < 0 ? -i : -m, hi = i + m >= nx ? nx - 1 - i : m, q0 = rq + i;
+        let b = best[p]!;
+        for (let dx = lo; dx <= hi; dx++) { const v = z[q0 + dx]! - cc[dx + m]!; if (v > b) b = v; }
+        best[p] = b;
+      }
+    }
+  }
+  for (let k = 0; k < n; k++) {
+    const v = valori[k] ?? NaN;
+    out[k] = v === v ? best[k]! : umple && best[k]! > 0 ? best[k]! : NaN;
+  }
+  return out;
+}
+
+/** De ce nu se pot face pantele cu unghiul α (fără valori: doar unghiul), sau null. */
+export function motivPanta(unghi: number): string | null {
+  return Number.isFinite(unghi) && unghi > 0 && unghi < 90 ? null : 'unghiul pereților trebuie să fie între 0° și 90° față de verticală, fără capete';
+}
+
+/** Pe valorile stratului: de ce nu se pot face pantele (prea mult calcul, cu unghiul cel mai mare care încape), sau null. */
+export function motivPantaPeValori(valori: ArrayLike<number>, g: Grila, unghi: number, umple: boolean): string | null {
+  const m = motivPanta(unghi);
+  if (m) return m;
+  const n = g.nx * g.ny, sr = surse(valori, n, unghi, umple);
+  if (!sr || n * discPanta(sr.rho, g.celula, 1).celule <= LUCRU_MAXIM) return null;
+  let R = 0;
+  while (n * discPanta((R + 1) * g.celula, g.celula, 1).celule <= LUCRU_MAXIM) R++;
+  const urca = sr.rho / tanGrade(unghi), max = (Math.atan((R * g.celula) / urca) * 180) / Math.PI;
+  const cap = `pantele pereților cer prea mult calcul pe un relief de ${g.nx} × ${g.ny} celule, cu stratul care urcă ${mm(urca)} mm`;
+  return `${cap}: un unghi de cel mult ${String(Math.floor(max * 10 + 1e-7) / 10).replace('.', ',')}° față de verticală`;
 }
 
 /** Un număr de mm în motiv, cu virgula, rotunjit în jos la 0,001. */
