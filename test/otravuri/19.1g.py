@@ -33,7 +33,8 @@ o('G10', V, "      [p, p2] = [p2, p];\n", "", 'unit', 'celulele pline nu trec de
 o('G12', V, "B = Math.ceil(a / celula) + 1,", "B = Math.ceil(a / celula) - 2,", 'unit', 'discul offsetului tăiat pe dy')
 o('G13', V, "    for (let x = -m; x <= m; x++) rand[x + m] = Math.sqrt(r2 - (x * x + y * y) * celula * celula);",
   "    for (let x = -m; x <= m; x++) rand[x + m] = a;", 'unit', 'un cilindru în locul sferei')
-o('G14', V, "lo = i - m < 0 ? -i : -m,", "lo = -m,", 'unit', 'discul trece pe rândul de dinainte la marginea din stânga')
+o('G14', V, "lo = i - m < 0 ? -i : -m, hi = i + m >= nx ? nx - 1 - i : m, q0 = rq + i;\n        let b = best[p]!;\n        if (gros) {",
+  "lo = -m, hi = i + m >= nx ? nx - 1 - i : m, q0 = rq + i;\n        let b = best[p]!;\n        if (gros) {", 'unit', 'discul trece pe rândul de dinainte la marginea din stânga')
 o('G15', V, "            if (zq !== zq) { gol[p] = 1; break; }", "            if (zq !== zq) continue;", 'unit', 'subțierea nu micșorează conturul')
 o('G17', V, "out[k] = gros ? (best[k]! > -Infinity ? best[k]! : NaN)", "out[k] = gros ? best[k]!", 'unit', 'îngroșarea pune −∞ în loc de gol')
 o('G18', R, "  if (o.fel === 'offset') return offsetStrat(valori, g, o.r);", "  if (o.fel === 'offset') return offsetStrat(valori, g, -o.r);", 'unit',
@@ -45,7 +46,7 @@ o('G21', V, "LUCRU_MAXIM / (ori * 2 * n) - 1", "LUCRU_MAXIM / (ori * n) - 1", 'u
 o('G22', V, "ori >= 1 && ori <= ORI_MAXIM", "ori >= 1 && ori <= ORI_MAXIM + 1", 'unit', '21 de treceri primite')
 o('G23', C, "  const motiv = motivOperatie(c.operatie, g);", "  const motiv = motivOperatie(c.operatie);", 'unit', 'workerul nu judecă raza față de celulă')
 o('G24', P, "(mod === 'aduna' || mod === 'scade' ? 'umple' : 'ramane')", "('umple')", 'e2e', 'golul implicit nu ține de modul stratului')
-o('G25', P, "umple: (c.gol ?? golImplicit(mod)) === 'umple' }", "umple: (c.gol ?? golImplicit(mod)) === 'ramane' }", 'e2e', 'golul ales, întors')
+o('G25', P, "fel: 'netezire', raza, ori, umple: (c.gol ?? golImplicit(mod)) === 'umple' }", "fel: 'netezire', raza, ori, umple: (c.gol ?? golImplicit(mod)) === 'ramane' }", 'e2e', 'golul ales, întors')
 o('G26', P, "      return { fel: 'offset', r: c.sens === 'ingroasa' ? d : -d };", "      return { fel: 'offset', r: d };", 'e2e', 'subțierea trimisă ca îngroșare')
 o('G27', P, "      if (ori === null || !Number.isInteger(ori) || ori < 1 || ori > ORI_MAXIM) return { camp: t('prop.relief.op.ori'), motiv: 'prop.relief.op.ori.motiv' };\n",
   "", 'e2e', 'de câte ori 0, trimis la calcul')

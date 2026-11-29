@@ -141,6 +141,12 @@ test('în worker: harta după pante e funcția pură pe harta decodată; refuzul
   }
   const r = await cere(panta(90, true));
   assert.ok(!r.ok && r.cod === 'operatie' && /unghiul/.test(r.detaliu ?? ''), JSON.stringify(r));
+  // Prea mult calcul, judecat de worker după valorile stratului: un strat care urcă 200 mm, la 60°, pe 300² de celule.
+  const mare: G = { nx: 300, ny: 300, celula: 0.5 }, v = new Float32Array(mare.nx * mare.ny);
+  v[0] = 200;
+  const sm = await strat(v, mare.nx, mare.ny);
+  const r2 = await reliefInBazin({ tip: 'operatie', ...mare, strat: { mod: 'aduna', vizibil: true, harta: sm.harta, octeti: { ...sm.octeti } }, operatie: panta(60, true) });
+  assert.ok(!r2.ok && r2.cod === 'operatie' && /prea mult calcul/.test(r2.detaliu ?? ''), JSON.stringify(r2).slice(0, 300));
 });
 
 /** Documentul cu relieful rotit, cu stratul dat, finisat cu bila Ø4. */

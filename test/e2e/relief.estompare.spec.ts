@@ -15,8 +15,8 @@ import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
  * Estomparea, în aplicația construită (ADR 0325 §5, felia 19.1↑h-2): relieful din imagine (160 × 80 mm, 64 × 32 de celule de
  * 2,5 mm, cele 32 de coloane din stânga la 5 mm, restul la 0). Masca liniară cu reperele implicite (de la mijlocul laturii din
  * stânga la cel din dreapta) e 1 − (i + 0,5) / 64 pe fiecare coloană; cea radială, întoarsă, din centru (plină până la 5 mm,
- * ștearsă de la 40, jumătatea laturii mai mici), pe hârtie; fiecare mască e cea pe care o dă și Node, pusă în modul „înmulțește”
- * deasupra stratului ales, iar înălțimile compusului se văd pe hârtie. Refuzurile: o rază nu mai mare decât raza plină
+ * ștearsă de la 40, jumătatea laturii mai mici), pe hârtie, pusă sub masca liniară; fiecare mască e cea pe care o dă și Node, în
+ * modul „înmulțește”, chiar deasupra stratului ales, iar înălțimile compusului se văd pe hârtie. Refuzurile: o rază nu mai mare decât raza plină
  * (înaintea calculului), contururile lipsă (butonul oprit). Apoi între două cercuri concentrice (R15 și R6 din (70, 50)): întreg
  * pe cel mare, șters pe cel mic, ultimul ales, cu raportul distanțelor pe hârtie. Anularea scoate masca.
  */
@@ -84,11 +84,14 @@ test('liniară și radială, cu reperele implicite: masca pe hârtie și din Nod
   await expect(stare).toHaveText('„Șters de la raza (mm)” trebuie să fie mai mare decât raza plină.');
   await est.locator('[data-camp="relief-est-raza"]').fill('');
   await est.locator('[data-camp="relief-est-intoarce"]').check();
+  // Deasupra stratului din imagine (sub masca liniară): masca nouă intră între ele.
   await expect(est.locator('[data-camp="relief-est-strat"]')).toHaveValue(m1.id);
+  await est.locator('[data-camp="relief-est-strat"]').selectOption(r2.straturi[0]!.id);
   await est.locator('[data-buton="relief-est-aplica"]').click();
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   await expect.poll(async () => relief(await documentSalvat(page, 3)).straturi.length).toBe(3);
-  const m2 = relief(await documentSalvat(page, 3)).straturi[2]!;
+  const s3 = relief(await documentSalvat(page, 3)).straturi, m2 = s3[1]!;
+  expect(s3.map((x) => x.id), 'masca nouă stă chiar deasupra stratului din imagine').toEqual([r2.straturi[0]!.id, m2.id, m1.id]);
   const rad = masca(await reliefInBazin({ tip: 'estompare', ...g, matrice: M, estompare: { fel: 'radiala', centru: pe(W / 2, H / 2), plina: 5, raza: 40, intoarce: true } }), g.nx, g.ny);
   expect(m2.dale, 'radială: masca din browser = masca din Node').toBe(rad.amprenta);
   peHartie(rad.v, g.nx, g.ny, (i, j) => {
