@@ -17750,3 +17750,25 @@ următoare din ADR 0370, acceptat).
 - **Lotul:** a-3 a fost lucrată pe `wip/15.C-proiecte-a3`, ca împingerile ei să nu oprească rapidul commit-ului de unit;
   după unirea lui 16.A↑f-6 în `main`, cele trei felii merg împreună, cu un singur complet.
 
+## 2026-11-29 — Linia reliefului: 18.1↑h-9, mișcările ținute compact (ADR 0324, propus) (Model: Claude Opus 5.5)
+
+**Prompt:** „scrie ADR-ul pentru întrebarea 6, mișcările compacte”. **Started:** 29.11, 13:20, pe `wip/18.1-relief`, după unirea
+reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
+
+- **Găsit:** postul refuză peste 2 M de linii (`PLAFON_LINII`, T23), sub plafonul punctelor finisării (20 M); condiția din ADR
+  0310 (4000², pasul 0,3) nu iese oricâtă memorie ar fi.
+- **Măsurat** (1,9 M de mișcări, un script în afara repo-ului): costul pe mișcare al obiectelor, al pachetului, al postului, al
+  amprentei, al simulării și al estimării; simplificarea doar în sus a liniilor, de 1,1–2,1 ori.
+- **ADR 0324:** trei întrebări, cu recomandarea întâi (refuzul devreme, apoi blocul de tăieri în IR și consumatorii fără copii
+  mari, proba senderului; nu încă mai puține puncte). Fără cod de produs.
+
+## 2026-11-29 — Linia reliefului: 18.1↑h-10, plafonul programului, înaintea mișcărilor (Model: Claude Opus 5.5)
+
+**Prompt:** „1a, 2a, 3a, pornește refuzul devreme”. **Started:** 29.11, 13:48, pe `wip/18.1-relief`, după 18.1↑h-9.
+**Completed:** 29.11, 14:21.
+
+- **ADR 0324 acceptat** (1a, 2a, 3a), cu corectura: refuzul poate veni doar după cote, înaintea mișcărilor (liniile țin de cote).
+- **Codul:** `PLAFON_LINII` în `src/ir`; numărătoarea liniilor scrise prin parcurgerile comune cu scrierea; refuzul cu pasul
+  propus. Programele, octet cu octet (49 de amprente, aurul plăcii 18; 172 / 172).
+- **Proba:** `reliefFinisare.plafonLinii.test.ts` (8). **Otrăvurile:** `18.1h10.py`, 13 / 13. **Măsurat:** 4000², 0,3, o
+  trecere: refuzul în 84 s, cu 1,49 GB în vârf (înainte, 3,1 GB).
