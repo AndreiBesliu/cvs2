@@ -92,7 +92,8 @@ in the palette in Islands too.
 - **Pan**: drag with the middle button, or hold Space and drag.
 - **Show the whole sheet** (`Home`): fits the sheet in the space between the panels.
 
-The **rulers**, in mm, sit on the sheet's edges: the top one above it, the left one to its left, as long as the sheet. When
+The **rulers**, in mm, sit on the sheet's edges: the top one above it, the left one to its left, as long as the sheet. Each
+also writes its end: the sheet's width, respectively its height, even when they do not fall on a round tick. When
 you pan and zoom they move with the sheet, under the bars and panels too. If shapes go past the sheet, a **dimension line** continues the ruler and shows by how many mm, on each side.
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
@@ -1355,7 +1356,7 @@ have their own colour on the canvas. Pick the type in the bar:
   the line); then each click on a point puts a new dimension from the end of the one before, with its line on the same line
   (for aligned, at the same distance from its path). **Esc** ends the chain;
 - **Baseline**: like Chain, but all dimensions start at the first point, and each new line sits further from the shape by two
-  text heights (7 mm with 3.5 mm figures), on the same side as the first. Chain and baseline also start from a horizontal,
+  text heights, as they show on screen when you put it down, on the same side as the first. Chain and baseline also start from a horizontal,
   vertical or aligned dimension already put down: select it, then pick the type. Each dimension is one undo step;
 - **Measure** (`M`): two points, no trace. The distance, Δx, Δy and the angle from the horizontal show next to the cursor and
   in the bottom bar; **Enter** (or **Keep**) makes it an aligned dimension, **Esc** clears it. With **All sheets on the canvas**,
@@ -1416,8 +1417,9 @@ closed contours. The new piece has no cut: it is selected, with Select, and in t
 goes with the drawing, in the same undo step; without it, the dimension stays.
 
 In the **list**, under the active sheet's pieces, the **Dimensions (N)** row: open, it shows the sheet's dimensions (the value,
-the type, “unlinked”), and a click on one switches to the Dimensions tool with it selected. The **eye** on the row hides the
-sheet's dimensions on the canvas (it does not delete them; with the Dimensions tool they show anyway). **Show dimensions**
+the type, “unlinked”), and a click on one switches to the Dimensions tool with it selected. The **eye** on the row of a sheet
+that has dimensions (next to its name, before **⋯**) hides all that sheet's dimensions on the canvas, also for a sheet that is
+not the active one (it does not delete them; with the Dimensions tool they show anyway). **Show dimensions**
 (from **Search commands**) hides or shows them all, like the “Dimensions on the canvas” setting. With **All sheets on the
 canvas**, the neighbouring sheets' dimensions show faded next to their sheets (or hidden, from Settings).
 
@@ -1444,11 +1446,16 @@ account, the settings stay only in this browser, as before.
 - **Numbers:** the unit (mm, cm, inch, fractional inch; the drawing stays in mm), the decimals (automatic: 2, in inch 3; or
   0–6), for fractions the smallest fraction (1/2 … 1/64; the number is written reduced: 1 1/2, 3/8), trailing zeros (dropped
   or kept), rounding (to the decimals or to a step, for instance 0.5), the decimal separator (by the app
-  language, comma or point), the unit written after the number, the text height on the sheet (1–20 mm) and the text position
-  (above the line, in the line, with the line broken, or always horizontal).
+  language, comma or point), the unit written after the number, the height on screen (8–32 px), the height on paper (1–20 mm)
+  and the text position (above the line, in the line, with the line broken, or always horizontal). **On the canvas,
+  dimensions keep the same size on screen at any zoom:** the number has the height on screen, and arrows and gaps follow it,
+  so they stay readable on a sheet several metres wide. Seen from very far (below 6 % zoom), they shrink with the drawing,
+  so they do not cover the sheets. The height on paper is for exports, the sheet report and **Make a drawing from the
+  dimension**.
 - **Lines and ends:** the ends (filled arrow, open arrow, oblique tick, dot or none) and their size, the extension lines
   (shown or hidden), their gap from the shape, the overshoot past the dimension line and the dimension line distance for
-  **Keep** in Measure and for **Dimension selection**.
+  **Keep** in Measure and for **Dimension selection**. The sizes are given in mm for the numbers on paper; on the canvas
+  their proportion to the number is kept (the 10 mm distance, with 3.5 mm numbers, is almost three text heights).
 - **Radius, diameter, angle:** the radius and diameter prefixes (by default “R” and “Ø”; at most 8 characters, empty: none),
   angles in decimal degrees (30.5°) or in degrees, minutes and seconds (30°30′0″), the angle decimals (0–4; in degrees,
   minutes and seconds, those of the seconds) and the radius line (from the centre, from outside, or by the figure's position:

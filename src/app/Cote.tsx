@@ -46,7 +46,7 @@ import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { alegeCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
 import './cote.css';
-import { formatCote, optiuniLipireCote, setariCote, stilCote, useSetariCote, type SetariCote } from './setariCote.ts';
+import { distantaPeEcran, formatCote, optiuniLipireCote, PRAG_ZOOM_COTE, setariCote, stilCote, stilPeEcran, useSetariCote, type SetariCote } from './setariCote.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 
@@ -252,7 +252,7 @@ const idCota = idCotaNou;
 const esteSerie = (f: FelUnealta): f is ModSerie => f === 'lant' || f === 'baza';
 /** O serie pornită: starea ei (pură) și capătul din care pleacă cota următoare, cu legătura lui. */
 type Serie = { readonly s: StareSerie; readonly din: Capat };
-/** Depărtarea dintre liniile de bază: două înălțimi de cifră (7 mm la cifrele implicite de 3,5). */
+/** Depărtarea dintre liniile de bază: două înălțimi de cifră, cu stilul pânzei (24 px pe ecran la cifrele implicite de 12 px). */
 const pasBaza = (stil: StilCota): number => 2 * stil.inaltime;
 
 /**
@@ -323,7 +323,12 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     if (!unealta || uidCont === null || config === null) return;
     import('./preferinteSincronizare.ts').then((m) => { m.legaSetarileCotelor(uidCont, config); }, () => undefined);
   }, [unealta, uidCont, config]);
-  const stil = useMemo(() => stilCote(setari), [setari]);
+  // Stilul hârtiei (în mm: exportul, „Fă desen din cotă”) și cel al pânzei (felia 10.4↑h): cifra, capetele și golurile au pe
+  // ecran mărimea aleasă în pixeli, la orice zoom de la pragul aplicației în sus.
+  const stilHartie = useMemo(() => stilCote(setari), [setari]);
+  const stil = useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, PRAG_ZOOM_COTE), [stilHartie, setari.cifre.ecran, vedere.scara]);
+  // Distanțele puse de aplicație (linia din Setări, eticheta unei lungimi) urmează cifrele de pe ecran, în aceeași proporție.
+  const distanta = distantaPeEcran(setari.linii.distanta, stilHartie, stil);
   const format = useMemo(() => formatCote(setari, virgula), [setari, virgula]);
   const foaie = doc.foi[indexFoaie];
   const idFoaie = foaie?.id ?? '';
@@ -447,7 +452,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           const f = await tx.incarcaFont(tx.FONT_COTE);
           if (!f.ok) return { ok: false, motiv: 'editare.cote.motiv.font' };
           const s = acum.current;
-          const g = m.geometrieCota(s.doc, s.indexFoaie, id, { stil: s.stil, format: s.format, cifre: tx.cifreDinFont(f.font) });
+          const g = m.geometrieCota(s.doc, s.indexFoaie, id, { stil: s.stilHartie, format: s.format, cifre: tx.cifreDinFont(f.font) });
           if (!g) return { ok: false, motiv: 'motiv.nimic-ales' };
           const forme: FormaDoc[] = g.contururi.map((k) => ({ tip: 'cale', inchis: k.inchis, varfuri: k.varfuri.map((v) => structuredClone(v)) }));
           const r = s.onDesen(forme, sterge ? s.cote.filter((c) => c.id !== id) : null);
@@ -462,7 +467,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // colțurile cutiei, într-un singur pas. O cerere se face o singură dată, și după o montare din nou a stratului.
   const coteaza = useRef<() => void>(() => undefined);
   coteaza.current = (): void => {
-    const noi = coteSelectie(doc, indexFoaie, selectie, setari.linii.distanta, cote, setari.comportament.legate);
+    const noi = coteSelectie(doc, indexFoaie, selectie, distanta, cote, setari.comportament.legate);
     if (noi.length === 0) {
       setMotiv(t('editare.cote.motiv.selectie'));
       return;
@@ -474,7 +479,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Lungimea laturii sau a conturului de lângă clicul dreapta (felia 10.4↑e-2): o cotă nouă, aleasă (cu panoul ei).
   const lungimea = useRef<(p: Punct, tol: number, pe: 'latura' | 'contur') => void>(() => undefined);
   lungimea.current = (p, tol, pe): void => {
-    const c = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));
+    const c0 = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));
+    // Linia etichetei, pe măsura cifrelor de pe ecran.
+    const c: Cota | null = c0?.linie ? { ...c0, linie: { ...c0.linie, d: distantaPeEcran(c0.linie.d, stilHartie, stil) } } : c0;
     if (!c) {
       setMotiv(t('editare.cote.motiv.latura'));
       return;
@@ -499,8 +506,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
 
   useEffect(() => {
     const el = radacina.current;
@@ -811,7 +818,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           return;
         }
         setMasura(null);
-        if (Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) > 1e-9) puneCota([a, b], 'aliniata', { d: s.setari.linii.distanta });
+        if (Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) > 1e-9) puneCota([a, b], 'aliniata', { d: s.distanta });
         return;
       }
       if (!s.aleasa) return;
@@ -945,7 +952,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
               const m = masura;
               setMasura(null);
               if (m?.b && Math.hypot(m.b.p.x - m.a.p.x, m.b.p.y - m.a.p.y) > 1e-9) {
-                const noua: Cota = { id: idCota(cote), fel: 'aliniata', puncte: [ancoraDin(m.a), ancoraDin(m.b)], linie: { d: setari.linii.distanta } };
+                const noua: Cota = { id: idCota(cote), fel: 'aliniata', puncte: [ancoraDin(m.a), ancoraDin(m.b)], linie: { d: distanta } };
                 const r = onScrie([...cote, noua]);
                 setMotiv(r.ok ? null : t(r.motiv));
               }

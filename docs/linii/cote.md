@@ -56,6 +56,15 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 ## Starea
 
+- **29.11.2026: linia e lucrată de sesiunea principală** (sesiunea liniei e arhivată), la cererile owner-ului din 29.11
+  (ADR 0330, „Cererile owner-ului din 29.11.2026”). Ramura feliei: `wip/10.4-cote-h`, din `main`.
+  - **10.4↑h, gata:** cotele au pe pânză mărimea fixă pe ecran („Înălțimea pe ecran”, 12 px), de la pragul de zoom al
+    aplicației (6 %) în sus; sub el se micșorează. În `Cote.tsx`, `stil` e stilul pânzei și `stilHartie` cel în mm.
+  - **10.4↑i, gata** (`wip/10.4-cote-i`): ochiul cotelor stă pe rândul foii, pentru orice foaie cu cote.
+  - **Urmează:** 10.4↑j (previzualizarea vie la scalare, cu cotele; comutator în
+    Setări, pornit), 10.4↑k (unghiurile în Măsoară: colțul sub maus, două laturi), 10.4↑l (pragul de zoom, reglat din
+    `/admin`, prin callable-ul `preferinte`). Rigla (mărimea foii la capăt) e felia 6.W↑, ADR 0060.
+
 - **24.11:** linia pornită; ramura făcută din `main` (`41233474`), cu `main` adus (`e3a9e512`, A.7).
 - **24.11, ADR 0330 propus**, fără cod de produs: unealta Cote (D), cu felurile în bara ei și „Măsoară” (M); lipirea pe
   puncte; cota legată de formă, dezlegată cinstit; pe foaie, fără schemă nouă (deci v28 poate rămâne liber, dacă owner-ul
@@ -152,6 +161,11 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 ## Capcane găsite
 
+- **Mărimile unei cote de pe pânză nu mai sunt în mm** (10.4↑h): o probă e2e le socotește din scara vederii (cifra, 12 px;
+  săgeata, 12 · 2,5 / 3,5 px; linia pusă de aplicație, 10 / 3,5 din înălțimea cifrei în mm la zoomul de atunci). „Fă desen
+  din cotă”, exportul și raportul rămân în mm (`stilHartie`).
+- **`rev` pe o linie foarte lungă cu diacritice se agață în containerul sesiunii** (două comenzi de citire au stat 30 de
+  minute): capătul unui rând lung se citește cu Python, nu cu `rev | cut | rev`.
 - **Proba pe emulatoare a unui callable se poate rula singură,** fără toată suita: `npx firebase emulators:exec --only firestore
   --project demo-cncvs2 "node --test --test-concurrency=1 functions/test/<proba>.emulator.test.ts"`; cap-coadă, cu
   `--only auth,firestore,functions` și `npx playwright test -c playwright.emulator.config.ts <nume>`, după `npm --prefix

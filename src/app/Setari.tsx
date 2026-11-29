@@ -301,6 +301,7 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.separator', ['limba', 'virgula', 'punct'] as const)} la={(x) => { cifre({ separator: x }); }} />
         <Bifa id={`${id}-cu-unitate`} setare="cifre.cuUnitate" eticheta={t('setari.cote.cu-unitate')} nota={t('setari.cote.cu-unitate.nota')}
           valoare={s.cifre.cuUnitate} la={(x) => { cifre({ cuUnitate: x }); }} />
+        {nr('ecran', 'cifre.ecran', 'setari.cote.ecran', s.cifre.ecran, MARGINI.ecran, (x) => { cifre({ ecran: x }); }, 'setari.cote.ecran.nota')}
         {nr('inaltime', 'cifre.inaltime', 'setari.cote.inaltime', s.cifre.inaltime, MARGINI.inaltime, (x) => { cifre({ inaltime: x }); }, 'setari.cote.inaltime.nota')}
         <Alegere id={`${id}-loc`} setare="cifre.loc" eticheta={t('setari.cote.loc')} valoare={s.cifre.loc}
           valori={v('setari.cote.loc', LOCURI_CIFRA)} la={(x) => { cifre({ loc: x }); }} />
