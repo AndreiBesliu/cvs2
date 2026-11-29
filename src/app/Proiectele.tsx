@@ -95,7 +95,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
       focusDupa.current = null;
     } else if (!primit.current) {
       primit.current = true;
-      (cutie.current?.querySelector<HTMLElement>('[data-deschis] ~ .proiect-butoane [data-buton="deschide"]')
+      (cutie.current?.querySelector<HTMLElement>('.proiect:has([data-deschis]) [data-buton="deschide"]')
         ?? cutie.current?.querySelector<HTMLElement>('[data-buton="deschide"], [data-buton="inchide"]'))?.focus();
     } else if (cutie.current && !cutie.current.contains(document.activeElement)) {
       // Butonul apăsat a plecat odată cu rândul lui (un proiect șters sau readus): focusul rămâne în fereastră.
