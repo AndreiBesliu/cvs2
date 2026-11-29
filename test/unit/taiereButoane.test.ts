@@ -2,7 +2,7 @@
  * Tăierea din butoane mari a Atelierului (ADR 0250, felia 28.1↑d), pe hârtie: − / + mută adâncimea și pasul cu 0,5 mm, fără
  * zecimalele lungi ale virgulei mobile și fără să ajungă la zero; freza comună a operațiilor alese (aceeași freză doar cu
  * același număr, diametru, unghi și vârf); numele rolului cu majusculă, ca pe planșă. „Trimite la mașină” e o acțiune a
- * registrului exportului, cu aceeași stare ca „Exportă G-code”.
+ * registrului exportului, cu aceeași stare ca programul G-code (`export.program`, ADR 0294).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,14 +61,14 @@ const ctx = (d: Document): ContextExport => ({
   rezultat: () => undefined,
 });
 
-test('„Trimite la mașină” e în registrul exportului, cu starea lui „Exportă G-code”: fără forme, fără operații, activ', () => {
+test('„Trimite la mașină” e în registrul exportului, cu starea programului G-code (`export.program`): fără forme, fără operații, activ', () => {
   const r = creeazaRegistru(ACTIUNI_EXPORT, () => true);
   assert.ok(r.actiuni.has('export.trimite'));
   assert.equal(r.actiuni.get('export.trimite')?.eticheta, 'actiune.trimite-masina');
   const gol = documentNou({ latime: 300, inaltime: 200, grosime: 18 });
   const d = docDin({ latime: 300, inaltime: 200, grosime: 18 }, { id: 'e1', forma: { tip: 'cerc', raza: 15 }, matrice: { ...ID, e: 70, f: 50 } });
   const faraOp: Document = { ...d, piese: d.piese.map((p) => ({ ...p, operatii: [] })) };
-  for (const x of [gol, d, faraOp]) assert.deepEqual(stare(r, 'export.trimite', ctx(x)), stare(r, 'export.gcode', ctx(x)));
+  for (const x of [gol, d, faraOp]) assert.deepEqual(stare(r, 'export.trimite', ctx(x)), stare(r, 'export.program', ctx(x)));
   assert.deepEqual(stare(r, 'export.trimite', ctx(gol)), { ok: false, motiv: 'motiv.nimic-de-exportat' });
   assert.deepEqual(stare(r, 'export.trimite', ctx(faraOp)), { ok: false, motiv: 'motiv.nicio-operatie' });
   assert.deepEqual(stare(r, 'export.trimite', ctx(d)), { ok: true });

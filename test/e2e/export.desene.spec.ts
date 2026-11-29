@@ -31,7 +31,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await mausulDeoparte(page);
 }
 
@@ -246,7 +246,7 @@ async function deschideCu(page: Page, forma: 'dreptunghi' | 'cerc'): Promise<voi
   await page.goto('/');
   await adauga(page, forma);
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
   await mausulDeoparte(page);
 }
 
@@ -258,7 +258,7 @@ test('buzunarul: traseul și coborârea pe cartonașe; trecerile laterale, cobor
   await e1.locator('[data-camp="pas"]').fill('6');
   // Traseul: inelele implicit; fiecare variantă cu poza ei.
   await expect(aleasa(e1, 'strategie')).toHaveValue('inele');
-  await expect(e1.locator('[data-alegere="strategie"] .dx-poza')).toHaveCount(2);
+  await expect(e1.locator('[data-alegere="strategie"] [data-poza]')).toHaveCount(2);
   // Ø6 cu pasul lateral 2,4 (40 %): trei urme, două vecine se suprapun 3,6 mm (60 %).
   const g = desen(page, 'e1/e1', 'golire');
   await expect(g.locator('[data-trecere-laterala]')).toHaveCount(3);
@@ -292,7 +292,7 @@ test('buzunarul: traseul și coborârea pe cartonașe; trecerile laterale, cobor
   // Coborârea: plonjarea implicit, cu poza fiecărui fel.
   const cob = desen(page, 'e1/e1', 'coborare');
   await expect(aleasa(e1, 'coborare')).toHaveValue('plonjare');
-  await expect(e1.locator('[data-alegere="coborare"] .dx-poza')).toHaveCount(4);
+  await expect(e1.locator('[data-alegere="coborare"] [data-poza]')).toHaveCount(4);
   await expect(cob).toHaveAttribute('data-coborare', 'plonjare');
   // 10 cu pasul 6 = două treceri de 5: la 3° și 20 mm, ⌈5 / (20 · tan 3°)⌉ = 5 rampe (nu 6, cât ar da pasul scris).
   await alege(e1, 'coborare', 'zigzag');
@@ -401,7 +401,7 @@ test('V-carve-ul și incrustația în V: fundul și secțiunea dopului, desenate
 
   // Lemnul din jurul dopului: fața coborâtă implicit, banda pe cartonașul ei.
   await expect(aleasa(e1, 'inc-jur')).toHaveValue('fata');
-  await expect(e1.locator('[data-alegere="inc-jur"] .dx-poza')).toHaveCount(2);
+  await expect(e1.locator('[data-alegere="inc-jur"] [data-poza]')).toHaveCount(2);
   await expect(e1.locator('[data-grup="banda"]')).toHaveCount(0);
   await alege(e1, 'inc-jur', 'banda');
   await expect(e1.locator('[data-grup="banda"]')).toHaveCount(1);

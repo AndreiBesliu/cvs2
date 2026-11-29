@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul șenilei (3.Ca–3.Co și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei (3.Ca–3.Cp și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -36,12 +36,14 @@ cinstit; 18.45.0), unite în `main` (`6d8abb70`); 3.Cm-3 (ventilatorul ca trusă
 toate feliile făcute.** **3.Cn (ventilatorul în „Modelul”, ADR 0341; 18.51.0), aleasă de linie pe 28.11, la „Porneste
 sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomandările aplicate; unită în `main` pe 28.11
 (`e1b2d6e6`).** **3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286; 18.52.0), la „ok, continua cu felia urmatoare din
-nota liniei” al owner-ului (29.11), cu recomandările aplicate; pe ramură.** Versiunea următoare a pachetului: 18.53.0._
+nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `main` pe 29.11 (`73df8ba5`).** **3.Cp
+(întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
+recomandările aplicate; raportată sesiunii principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.54.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
-  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**; următorul liber, 0287); sesiunea principală a dat liniei și intervalul **0340–0349**,
+  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**; următorul liber, 0288); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**; următorul liber, 0342).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
@@ -881,3 +883,40 @@ nota liniei” al owner-ului (29.11), cu recomandările aplicate; pe ramură.** 
   ținut de inelul lărgit al celei de dinainte (golul e cât jocul, deci „liber”); doar locul, cerut pe hârtie, prinde otrava.
 - **Contactul prin „vârfuri în volum” nu vede bolțul în clemă**: vârfurile bolțului stau doar pe capetele lui (la |x| 6,55),
   în afara fălcilor; contactul îl dau vârfurile inelului care intră în bolț. Proba tragerii merge deci în ambele sensuri.
+
+## 3.Cp, gata (29.11, în cloud): întinzătorul șenilei, placa de întindere (ADR 0287)
+
+- **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11, după 3.Co), întinzătorul era rămas
+  „felia următoare” în ADR 0286 și în planul ADR 0280. O decizie nouă (ce fel de întinzător), deci ADR-ul ei din intervalul
+  pluginului (0287), cu alegerile și recomandările aplicate.
+- **Ce s-a măsurat întâi:** pe toată plaja editorului (60 137 de montaje care nu se ating), șenila stă întinsă cu 0–7,05 mm
+  mai departe de grilă, aproape la fel de des orice valoare; cel mai departe, 39 cu 6 la 12 știfturi (43 de zale).
+- **Unde e:** motorul, `montajSenila` (calculul montajului, scos din API, neschimbat), `intindereCote` (știfturile 2–60,
+  întregi; strângerea −1 … +1, la zecime; `s` = întinsă − 8k + strângerea; `ax` = 16 + s; pinioanele care s-ar atinge: s = 0,
+  cu avertisment), `placaIntindere` (piesa `intindere` a șenilei: conturul cu capetele rotunde, trei straturi ca la grinda
+  groasă, lamajul doar la găurile de știft; prinderile, cele trei găuri pe ambele fețe), `senilaIntindere` (API). Atelierul:
+  `STARE0.senila` (`strangere`, `intinderea`), `numeDef` (cu `stifturiText`), `defCurenta` (placa ține `pereche`, `distanta`,
+  `strangere`), editorul (`#at-sn-piesa` cu „Placa de întindere”, `#at-sn-strangere`, `#at-sn-intinderea`; `montajul()`:
+  celălalt pinion și distanța refac placa), `textIntindere` (unde se prinde placa, unde ține axul), `adaugaSenila` (`placi()`:
+  câte două pe șenilă).
+- **Probele:** `trenulet.intindere.test.ts` (6 teste pe plasa reală, scrise întâi, văzute căzând: corpul închis, s pe hârtie,
+  cureaua cu axele la 8k + s egală cu zalele × 12, cotele pe plasă, prinderile, marginile), mostrele din
+  `trenulet.prinderi.test.ts` și `trenulet.model.test.ts`; e2e în `trenulet.senila.spec.ts` (placa: cotele, STL-ul închis,
+  strângerea, distanța, celălalt pinion; „Fă șenila” cu plăcile) și starea implicită în `trenulet.file.spec.ts`. Otrăvurile:
+  `3.Cp.py`, 30 / 30, din prima rulare.
+- **Privirea:** placa în editor (trei găuri, lamajul la primele două, gaura axului mai departe, fără lamaj) și alegerea piesei
+  pe telefon (390 px: încape, „Placa de întindere” pe două rânduri).
+- **Nu schimbă nicio piesă de dinainte:** zala, lanțul, pinionul ies la fel (referințele v18 și amprentele), iar „Fă șenila” pune
+  implicit tot fără plăci.
+- **Nedovedit fără tipărire:** dacă două plăci țin axul drept sub tragere și dacă strângerea 0 e cea bună pentru zalele
+  tipărite. La owner.
+- **Easy 3Draw 18.53.0.** Versiunea următoare: 18.54.0.
+
+### Reguli și capcane (3.Cp)
+
+- **O versiune nouă se schimbă în probe și ca expresie regulată:** `trenulet.spec.ts` o ține și ca `18\.52\.0` (în
+  `toHaveText(/…/)`); un `sed` doar pe `18.52.0` o lasă în urmă, iar proba cade abia în e2e.
+- **Prisma cu găuri (`prismaGauri`) mișcă vârfurile cu cel mult 0,0002 mm** (ca earcut să nu scoată vârfurile coliniare): cotele
+  pe hârtie ale unei piese făcute cu ea se compară la 0,001, ca la zală; locurile prinderilor rămân exacte.
+- **O piesă care se face din montajul editorului** (perechea, distanța) trebuie refăcută și când se schimbă câmpurile „doar ale
+  editorului”: `montajul()` cheamă `schimbat()` doar pentru placa de întindere, ca zala să rămână aceeași piesă.

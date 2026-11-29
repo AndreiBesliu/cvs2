@@ -1,4 +1,4 @@
-import type { BandaDop, FrezaRest, FundPlat, Incrustatie, IncrustatieDreapta, IncrustatieV, Operatie, Urechi } from '../model/document.ts';
+import type { BandaDop, CaneluraDoc, FrezaRest, IncrucisariDoc, FundPlat, Incrustatie, IncrustatieDreapta, IncrustatieV, Operatie, Urechi } from '../model/document.ts';
 import { cuDegrosare, cuFinisare, type SchimbareDegrosare, type SchimbareFinisare } from '../model/finisare.ts';
 import { PUNTI_DOP_DREPT } from '../model/incrustatie.ts';
 import { formaPeRandRelief } from '../model/formaFrezei.ts';
@@ -222,16 +222,20 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   // octet cu octet ce era.
   const {
     despartire: _vechi, pasLateral: _pas, tip: _tip, coborare: _cob, retragereCompleta: _retr, fundPlat: _fund, directie: _dir, rest: _rest, strategie: _str,
-    incrustatie: _inc, incrustatieDreapta: _incDreapta, ...rest
+    incrustatie: _inc, incrustatieDreapta: _incDreapta, tesire: _tes, ...rest
   } = {
     ...o, ...(v ?? {}), urechi, rampa, intrari, colturi, scula: sculaScrisa(o.scula, scula),
   };
-  void _vechi; void _pas; void _tip; void _cob; void _retr; void _fund; void _dir; void _rest; void _str; void _inc; void _incDreapta;
-  // Decalarea (ADR 0306 §5) e doar a profilului: buzunarul, găurirea și V-carve-ul nu o primesc.
-  const { decalare: _dec, ...faraDecalare } = rest;
-  void _dec;
+  void _vechi; void _pas; void _tip; void _cob; void _retr; void _fund; void _dir; void _rest; void _str; void _inc; void _incDreapta; void _tes;
+  // Decalarea (ADR 0306 §5) și capetele canelurii (§1) sunt doar ale profilului: buzunarul, găurirea și V-carve-ul nu le primesc.
+  const { decalare: _dec, canelura: _can, incrucisari: _incr, ...faraDecalare } = rest;
+  void _dec; void _can; void _incr;
   // Buzunarul (ADR 0069 §1): latura interior, nimic din profil, cu pasul lateral (al rândului, al operației, sau 40 % din D).
   const tip = v === undefined ? o.tip : v.tip ?? 'profil';
+  // Teșirea (ADR 0306 §3, felia 16.B↑d-4): latura interior, nimic din profil, cu peretele, pasul lateral și fundul plat ale
+  // rândului (bifa scoasă: fundul pleacă). Cheile rămân la locul lor din document (`{ ...o }`, apoi atribuiri), iar `tesire` se
+  // ÎMBINĂ (un câmp necunoscut rămâne), ca un Exportă fără nicio schimbare să scrie aceeași operație, octet cu octet.
+  if (tip === 'tesire') return tesireScrisa(o, v, scula);
   // Găurirea (ADR 0087 §1): latura interior, nimic din profil; ieșirea la al câtelea pas, a rândului sau a operației. Implicitul
   // (1) nu se scrie pe o operație care nu-l avea, ca un Exportă fără nicio schimbare să nu scrie o comandă.
   // V-carve-ul (ADR 0090): latura interior, nimic din profil (freza în V o cere CAM-ul, cu motiv). Fundul plat (ADR 0091): al
@@ -275,8 +279,70 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a rândului (0 sau lipsă: câmpul pleacă), sau a operației fără
   // valori din dialog; la locul ei din document, ca un Exportă fără schimbare să scrie aceeași operație.
   const decalare = v === undefined ? o.decalare : v.decalare;
-  const baza = decalare !== undefined ? { ...rest, decalare } : faraDecalare;
+  // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ale rândului (drepte sau lipsă: câmpul pleacă), sau ale operației fără
+  // valori din dialog; tot la locul lor.
+  const canelura = v === undefined ? o.canelura : caneluraScrisa(o.canelura, v.canelura);
+  // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): ale rândului (nebifate: câmpul pleacă), îmbinate cu cele din document,
+  // deci inversările rămân; sau ale operației fără valori din dialog.
+  const incrucisari = v === undefined ? o.incrucisari : incrucisariScrise(o.incrucisari, v.incrucisari);
+  const baza = laLoc(laLoc(laLoc(rest, 'decalare', decalare), 'canelura', canelura), 'incrucisari', incrucisari);
   return { ...baza, tip, ...(despartire ? { despartire: true } : {}), ...(directie ? { directie } : {}) };
+}
+
+/** Câmpurile altor feluri, care nu stau pe o teșire (lucrarea le refuză acolo). */
+const STRAINE_TESIRII = [
+  'despartire', 'coborare', 'retragereCompleta', 'directie', 'rest', 'strategie', 'incrustatie', 'incrustatieDreapta', 'decalare', 'canelura',
+  'incrucisari',
+] as const;
+
+/**
+ * Teșirea scrisă de Exportă (felia 16.B↑d-4): peretele și pasul lateral ale rândului (altfel ale operației; o teșire nouă, V-ul de
+ * 90° și 10 % din freză, ca rolul din Tăierea), fundul plat al rândului (îmbinat cu cel din document, ca la V-carve).
+ */
+function tesireScrisa(o: Operatie, v: ValoriOperatie | undefined, scula: SculaOperatie): Operatie {
+  const fundPlat = v === undefined ? o.fundPlat : v.fundPlat ? fundScris(o.fundPlat, v.fundPlat) : undefined;
+  const pasLateral = v?.pasLateral ?? o.pasLateral ?? Math.round(scula.diametru) / 10;
+  const sectiune = v?.tesire?.sectiune ?? o.tesire?.sectiune ?? { fel: 'v' as const, unghi: 90 };
+  const tesire = { ...(o.tesire ?? {}), sectiune: structuredClone(sectiune) } as NonNullable<Operatie['tesire']>;
+  const r: Record<string, unknown> = {
+    ...o, ...(v ?? {}), scula: sculaScrisa(o.scula, scula), tip: 'tesire', latura: 'interior', urechi: null, rampa: null, intrari: null,
+    colturi: null, pasLateral, tesire,
+  };
+  for (const k of STRAINE_TESIRII) delete r[k];
+  if (fundPlat) r['fundPlat'] = fundPlat;
+  else delete r['fundPlat'];
+  return r as Operatie;
+}
+
+/**
+ * Capetele canelurii scrise (felia 16.B↑b): ale rândului, îmbinate cu cele din document (un câmp necunoscut rămâne, ordinea
+ * cheilor la fel); lungimea pleacă la „fus”, iar forma liniară scrisă în document rămâne (lipsa ei înseamnă tot liniară).
+ */
+function caneluraScrisa(vechi: CaneluraDoc | undefined, nou: ValoriOperatie['canelura']): CaneluraDoc | undefined {
+  if (nou === undefined) return undefined;
+  const r = { ...(vechi ?? {}), ...nou } as Record<string, unknown>;
+  if (nou.lungimeRampa === undefined) delete r['lungimeRampa'];
+  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];
+  return r as CaneluraDoc;
+}
+
+/**
+ * Încrucișările scrise (felia 16.B↑c): ale rândului, îmbinate cu cele din document (inversările și un câmp necunoscut rămân,
+ * ordinea cheilor la fel); forma liniară scrisă în document rămâne (lipsa ei înseamnă tot liniară).
+ */
+function incrucisariScrise(vechi: IncrucisariDoc | undefined, nou: ValoriOperatie['incrucisari']): IncrucisariDoc | undefined {
+  if (nou === undefined) return undefined;
+  const r = { ...(vechi ?? {}), ...nou } as Record<string, unknown>;
+  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];
+  return r as IncrucisariDoc;
+}
+
+/** Câmpul opțional `k` cu valoarea dată, la locul lui din obiect (nou: la capăt); `undefined` îl scoate. */
+function laLoc<T extends object>(o: T, k: string, valoare: unknown): T {
+  const r = { ...o } as Record<string, unknown>;
+  if (valoare === undefined) delete r[k];
+  else r[k] = valoare;
+  return r as T;
 }
 
 /**

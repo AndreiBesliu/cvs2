@@ -15,7 +15,7 @@ test('canelura cu toroidala și cu bila: forma pe rând, raza colțului judecat�
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const forma = rand.locator('[data-camp="forma-scula"]');
   // Pe exterior (din 16.A↑e-6), toate patru, ca pe linie.
   await expect(forma.locator('option')).toHaveText(['plată', 'în V', 'bilă', 'toroidală']);
@@ -70,7 +70,7 @@ test('buzunarul cu bila: creasta lângă pasul lateral, refuzul cu o freză de r
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="buzunar"]').check();
   const forma = rand.locator('[data-camp="forma-scula"]');
   await expect(forma.locator('option')).toHaveText(['plată', 'în V', 'bilă', 'toroidală']);
@@ -123,7 +123,7 @@ test('profilul pe exterior cu bila: nota peretelui, nimic tăiat în piesă, per
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const forma = rand.locator('[data-camp="forma-scula"]');
   await rand.locator('[data-camp="adancime"]').fill('4');
   // Cu freza plată, nicio notă a peretelui.

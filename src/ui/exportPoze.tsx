@@ -19,6 +19,13 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'latura.dreapta': <><path className="c" d="M8 32L56 14" /><path className="d" d="M9.6 36.7L57.6 18.7" /><circle className="f" cx={57.6} cy={18.7} r={4} /></>,
   'latura.buzunar': <>{LEMN}<rect className="g contur" x={12} y={9} width={40} height={26} rx={2} /><rect className="d" x={16} y={13} width={32} height={18} rx={3} /><rect className="d" x={21} y={18} width={22} height={8} rx={2} /></>,
   'latura.vcarve': <><path className="l" d="M3 16H21L32 38L43 16H61V41H3Z" /><path className="f" d="M29 2H35V8H38L32 20L26 8H29Z" /><path className="d" d="M32 21V37" /></>,
+  // Teșirea (ADR 0306 §3, felia 16.B↑d-4): muchia de pe contur coborâtă pe perete până la fundul plat.
+  'latura.tesire': <><path className="l" d="M3 14H19L33 30H61V41H3Z" /><path className="d" d="M19 14L33 30" /><circle className="f" cx={31} cy={20} r={4} /></>,
+  // Peretele teșirii: în V, rotunjit (sfertul de cerc spre piesă), scobit (spre gol), linia frântă.
+  'perete.v': <><path className="l" d="M3 12H22L40 34H61V41H3Z" /><path className="d" d="M22 12L40 34" /></>,
+  'perete.convex': <><path className="l" d="M3 12H18A20 20 0 0 1 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 1 38 32" /></>,
+  'perete.concav': <><path className="l" d="M3 12H18A20 20 0 0 0 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 0 38 32" /></>,
+  'perete.puncte': <><path className="l" d="M3 12H18L24 22L36 26L40 34H61V41H3Z" /><path className="d" d="M18 12L24 22L36 26L40 34" /></>,
   'latura.gaurire': <>{LEMN}<circle className="g contur" cx={16} cy={22} r={5} /><circle className="g contur" cx={32} cy={22} r={5} /><circle className="g contur" cx={48} cy={22} r={5} /><path className="c" d="M45 22h6M48 19v6" /></>,
   'latura.incrustatie': <><path className="l" d="M3 26H21L32 42L43 26H61V43H3Z" /><path className="l2" d="M18 3H46V9H43L32 25L21 9H18Z" /></>,
   'latura.incrustatie-drept': <><path className="l" d="M3 27H20V39H44V27H61V43H3Z" /><path className="l2" d="M14 4H50V10H43V21H21V10H14Z" /></>,
@@ -68,6 +75,14 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'relief-margine.trece': <><path className="l" d="M3 34H61V41H3Z" /><path className="l2" d="M12 41V30Q30 12 48 30V41Z" /><circle className="f" cx={53} cy={30} r={4} /></>,
   'relief-z.varf': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V28Q32 -4 50 28V41Z" /><path className="ua" d="M3 12H61" /></>,
   'relief-z.plan': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V32Q32 12 50 32V41Z" /><path className="ua" d="M3 12H61M8 12V20" /></>,
+  // Capetele canelurii (ADR 0306 §1, felia 16.B↑b), văzute din lateral, freza pornind din stânga; forma rampei.
+  'capete.drept': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12V28H56V12Z" /><path className="d" d="M8 6V28H56V6" /></>,
+  'capete.inceput': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L26 28H56V12Z" /><path className="d" d="M8 12L26 28H56V6" /></>,
+  'capete.sfarsit': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12V28H38L56 12Z" /><path className="d" d="M8 6V28H38L56 12" /></>,
+  'capete.amandoua': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L22 28H42L56 12Z" /><path className="d" d="M8 12L22 28H42L56 12" /></>,
+  'capete.fus': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12L32 30L56 12Z" /><path className="d" d="M8 12L32 30L56 12" /></>,
+  'rampa-forma.liniar': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M6 12L40 30H61V12Z" /><path className="d" d="M6 12L40 30H58" /></>,
+  'rampa-forma.lin': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M6 12Q22 30 40 30H61V12Z" /><path className="d" d="M6 12Q22 30 40 30H58" /></>,
   // Parcarea de la final (ADR 0291 §3, felia 28.8↑p): freza rămâne deasupra ultimei tăieturi, merge la XY0 sau într-un punct ales.
   'parcare.nu': <>{LEMN}<rect className="d" x={14} y={11} width={26} height={22} rx={3} /><circle className="f" cx={40} cy={22} r={4} /></>,
   'parcare.origine': <>{LEMN}<rect className="d" x={22} y={9} width={30} height={20} rx={3} /><path className="cs" d="M52 19L10 35" /><path className="ua" d="M4 40H14M4 40V30" /><circle className="f" cx={8} cy={36} r={4} /></>,
@@ -76,7 +91,7 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
 
 /** Poza unei alegeri, ca SVG decorativ (numele alegerii e textul cartonașului). */
 export const Poza = ({ k }: { k: string }): ReactNode =>
-  <svg className="dx-ilu dx-poza" viewBox="0 0 64 44" aria-hidden="true">{POZE[k] ?? LEMN}</svg>;
+  <svg className="dx-ilu dx-poza" data-poza="" viewBox="0 0 64 44" aria-hidden="true">{POZE[k] ?? LEMN}</svg>;
 
 /** O variantă: valoarea, textul, o notă scurtă sub el; `motiv` o oprește și se scrie în locul notei. */
 export type Varianta<T extends string> = {
@@ -91,7 +106,7 @@ export function Card<T extends string>({ 'data-camp': camp, poze, nume, x, ales,
   'data-camp': string; poze: string; nume: string; x: Varianta<T>; ales: boolean; oprit: boolean; onAlege: (v: T) => void;
 }): ReactNode {
   return (
-    <label className="dx-card" title={x.motiv ?? x.titlu}>
+    <label className="dx-card" data-card={x.v} title={x.motiv ?? x.titlu}>
       <input type="radio" name={nume} value={x.v} checked={ales} disabled={oprit || x.motiv !== undefined} data-camp={camp}
         onChange={() => { onAlege(x.v); }} />
       <Poza k={`${poze}.${x.v}`} />
@@ -105,7 +120,7 @@ export function Card<T extends string>({ 'data-camp': camp, poze, nume, x, ales,
 export const GrupCartonase = ({ eticheta, titlu, mari = false, children, ...rest }: {
   eticheta: string; titlu?: string | undefined; mari?: boolean; children: ReactNode; 'data-alegere'?: string;
 }): ReactNode => (
-  <div className={mari ? 'dx-carduri mari' : 'dx-carduri'} role="radiogroup" aria-label={eticheta} title={titlu} {...rest}>{children}</div>
+  <div className={mari ? 'dx-carduri mari' : 'dx-carduri'} data-carduri="" role="radiogroup" aria-label={eticheta} title={titlu} {...rest}>{children}</div>
 );
 
 /**

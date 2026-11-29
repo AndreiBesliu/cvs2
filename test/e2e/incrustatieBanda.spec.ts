@@ -53,7 +53,7 @@ test('banda dopului în V: alegerile din fereastră, exportul pe placa exactă, 
   // Oracolul potrivirii, pe un dop cu bandă, măsoară ~15 s în browserul probei (o fereastră de 0,1 mm în jurul cercului).
   test.setTimeout(120_000);
   await pregateste(page);
-  const detalii = page.locator('[data-fisa="op"]').first();
+  const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('fata');
   await expect(detalii.locator('[data-camp="banda-latime"]')).toHaveCount(0);
   await alege(detalii, 'inc-jur', 'banda');
@@ -144,7 +144,7 @@ test('banda dopului în V: alegerile din fereastră, exportul pe placa exactă, 
 test('banda fără decupare: placa „cel puțin”, tăietura de mână; ce s-a ales, redeschis; placa goală; conflictul frezei', async ({ page }) => {
   test.setTimeout(90_000);
   await pregateste(page);
-  const rand = page.locator('[data-fisa="op"]').first(), detalii = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await alege(detalii, 'inc-jur', 'banda');
   await detalii.locator('[data-camp="banda-latime"]').fill('10');
   await detalii.locator('[data-camp="banda-punti-numar"]').fill('3');
@@ -275,7 +275,7 @@ test('lemnul din jurul dopului ales din panou: banda pe hârtie înainte de expo
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
   await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop, cu banda îngustă (jocul 0.5 mm)');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const detalii = page.locator('[data-fisa="op"]').first();
+  const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('banda');
   await expect(detalii.locator('[data-camp="banda-latime"]')).toHaveValue('');
   await page.getByRole('button', { name: 'Închide' }).click();

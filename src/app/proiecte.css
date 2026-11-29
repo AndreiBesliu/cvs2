@@ -134,6 +134,8 @@
 }
 
 .dialog-proiecte .proiect-butoane button,
+.dialog-proiecte .proiect-legat button,
+.dialog-proiecte .versiuni-lista button,
 .dialog-proiecte .proiect-redenumire button,
 .dialog-proiecte .proiecte-nou button {
   min-height: var(--tinta, 32px);
@@ -233,3 +235,84 @@
   overflow-wrap: anywhere;
 }
 
+/* Panoul „Salvează ca fișier…” (ADR 0370 §3): sub listă, cât se alege fișierul. */
+.proiecte-fisier {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+}
+
+.proiecte-fisier p {
+  margin: 0;
+}
+
+/* Fișierul de care e legat proiectul (ADR 0370 §4, felia 15.C↑d): numele lui, dacă e la zi, „Dezleagă”. Numele lung se rupe. */
+.proiect-legat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+}
+
+.proiect-legat > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.proiect-legat [data-legat-fisier] {
+  color: var(--t);
+}
+
+.proiect-legat [data-legat-stare='in-urma'] {
+  color: var(--t);
+  font-weight: 600;
+}
+
+.dialog-proiecte .proiect-legat button {
+  min-height: 0;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-2);
+}
+
+/* Versiunile proiectului deschis (ADR 0370 §5): un rând pe versiune, cu butonul ei la capăt. */
+.proiecte-versiuni h4 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.versiuni-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+  max-block-size: 40vh;
+  overflow-y: auto;
+}
+
+.versiuni-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  padding-block-start: var(--sp-2);
+  border-block-start: 1px solid var(--l-margine);
+}
+
+.versiune-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.versiune-cap time {
+  color: var(--t-slab);
+}

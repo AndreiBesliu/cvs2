@@ -8,15 +8,26 @@
  * pe aplicația veche i-ar bloca deschiderea (ADR 0370, „Ce am respins”).
  */
 import type { Document } from '../model/document.ts';
+import { dezleaga } from './legaturiBaza.ts';
 import { CHEIE_PROIECT, numeBlocare } from './proiectFila.ts';
 import { parteTitlu } from './titluFila.ts';
-import { active, deGolit, esteProiectListat, idProiectNou, numeCurat, numeLiber, numeNou, refaLista, type ProiectListat } from './proiecteLista.ts';
+import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
+import {
+  active, deGolit, esteNotaVersiune, esteProiectListat, idProiectNou, notaVersiune, noteDeSters, numeCurat, numeLiber, numeNou, randuriVersiuni, refaLista,
+  type NotaVersiune, type ProiectListat, type RandVersiune,
+} from './proiecteLista.ts';
 
 const BAZA = 'cncvs2-proiecte-lista';
 const PROIECTE = 'proiecte';
-/** Făcut de pe acum pentru lista versiunilor (15.C↑c): un magazin adăugat mai târziu ar cere altă versiune a bazei. */
+/**
+ * Notele versiunilor (ADR 0370 §5, felia 15.C↑c): sub cheia `[id, rev]`, când a fost scrisă versiunea și de ce acțiune.
+ * Magazinul are același nume ca al versiunilor din `cncvs2-proiecte` și e făcut odată cu baza listei.
+ */
 const VERSIUNI = 'versiuni';
 const BAZA_VERSIUNI = 'cncvs2-proiecte';
+/** Cheile unui proiect, `[id, rev]`, în baza versiunilor și în notele lor. */
+const versiunile = (id: string): IDBKeyRange => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
+const revizia = (cheie: IDBValidKey): number => (Array.isArray(cheie) && typeof cheie[1] === 'number' ? cheie[1] : Number.NaN);
 
 const cerere = <T>(r: IDBRequest<T>): Promise<T> => new Promise((ok, eroare) => {
   r.onsuccess = () => { ok(r.result); };
@@ -109,15 +120,30 @@ export function redenumeste(id: string, nume: string, prefix: string, idb: IDBFa
   }, prefix, idb);
 }
 
-/** Proiectul a fost salvat acum: lista ține minte când (ordinea din fereastră). Un proiect care nu e în listă intră în ea. */
-export async function noteazaSalvarea(id: string, acum: number, prefix: string, idb: IDBFactory = indexedDB): Promise<void> {
+/** Versiunea abia salvată: revizia ei și acțiunea în timpul căreia s-a scris documentul (null: în afara oricărei acțiuni). */
+export interface VersiuneSalvata {
+  readonly rev: number;
+  readonly actiune: string | null;
+}
+
+/**
+ * Proiectul a fost salvat acum: lista ține minte când (ordinea din fereastră) și, pentru versiunea scrisă, nota ei (când
+ * și de ce acțiune, ADR 0370 §5); notele se țin cât versiunile. Un proiect care nu e în listă intră în ea.
+ */
+export async function noteazaSalvarea(id: string, acum: number, prefix: string, versiune: VersiuneSalvata | null = null, idb: IDBFactory = indexedDB): Promise<void> {
   // Drumul obișnuit, la fiecare salvare: proiectul e în listă, deci o singură tranzacție, fără baza versiunilor.
   const db = await deschide(idb);
   try {
-    const tx = db.transaction(PROIECTE, 'readwrite');
+    const tx = db.transaction([PROIECTE, VERSIUNI], 'readwrite');
     const m = tx.objectStore(PROIECTE);
     const p: unknown = await cerere(m.get(id));
     if (esteProiectListat(p)) m.put({ ...p, schimbat: acum } satisfies ProiectListat);
+    if (versiune) {
+      const note = tx.objectStore(VERSIUNI);
+      note.put(notaVersiune(acum, versiune.actiune), [id, versiune.rev]);
+      const chei = await cerere(note.getAllKeys(versiunile(id)));
+      for (const rev of noteDeSters(chei.map(revizia), VERSIUNI_PASTRATE)) note.delete([id, rev]);
+    }
     await gata(tx);
     if (esteProiectListat(p)) return;
   } finally {
@@ -159,22 +185,98 @@ const PAUZA_MINIATURA_MS = 3000;
 let ceasMiniatura: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * După o salvare a proiectului filei: lista ține minte clipa, pe loc, și, la `PAUZA_MINIATURA_MS` după ultima salvare,
- * desenul foii active (din documentul și foaia salvării aceleia).
+ * După o salvare a proiectului filei: lista ține minte clipa și nota versiunii scrise (acțiunea care a scris documentul),
+ * pe loc, și, la `PAUZA_MINIATURA_MS` după ultima salvare, desenul foii active (din documentul și foaia salvării aceleia).
  */
-export function dupaSalvare(id: string, acum: number, prefix: string, doc: Document, indexFoaie: number): Promise<void> {
+export function dupaSalvare(id: string, acum: number, prefix: string, doc: Document, indexFoaie: number, actiune: string | null = null): Promise<void> {
   clearTimeout(ceasMiniatura);
   ceasMiniatura = setTimeout(() => { void tineMiniatura(id, doc, indexFoaie, prefix).catch(() => undefined); }, PAUZA_MINIATURA_MS);
-  return noteazaSalvarea(id, acum, prefix);
+  return noteazaSalvarea(id, acum, prefix, { rev: doc.rev, actiune });
 }
-
-/** Cheile versiunilor unui proiect, în baza versiunilor: `[id, rev]`. */
-const versiunile = (id: string): IDBKeyRange => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
 
 function deschideVersiunile(idb: IDBFactory): Promise<IDBDatabase> {
   const r = idb.open(BAZA_VERSIUNI, 1);
   r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(VERSIUNI)) r.result.createObjectStore(VERSIUNI); };
   return cerere(r);
+}
+
+/** Ultima versiune păstrată a proiectului: textul ei (JSON-ul canonic) și revizia; null dacă încă nu s-a desenat în el. */
+export async function ultimaVersiune(id: string, idb: IDBFactory = indexedDB): Promise<{ readonly rev: number; readonly text: string } | null> {
+  const db = await deschideVersiunile(idb);
+  try {
+    const c = await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor(versiunile(id), 'prev'));
+    return c && typeof c.value === 'string' ? { rev: (c.key as [string, number])[1], text: c.value } : null;
+  } finally {
+    db.close();
+  }
+}
+
+/** Revizia ultimei versiuni păstrate a proiectului, fără textul ei; null dacă încă nu s-a desenat în el. */
+export async function ultimaRevizie(id: string, idb: IDBFactory = indexedDB): Promise<number | null> {
+  const db = await deschideVersiunile(idb);
+  try {
+    const c = await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openKeyCursor(versiunile(id), 'prev'));
+    const rev = c ? revizia(c.key) : Number.NaN;
+    return Number.isNaN(rev) ? null : rev;
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Versiunile păstrate ale proiectului (ADR 0370 §5), cea mai nouă întâi, fiecare cu nota ei, cât o știe lista. O notă
+ * stricată se sare: versiunea se vede doar cu revizia.
+ */
+export async function versiunileProiectului(id: string, idb: IDBFactory = indexedDB): Promise<RandVersiune[]> {
+  const v = await deschideVersiunile(idb);
+  let revizii: number[];
+  try {
+    revizii = (await cerere(v.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).getAllKeys(versiunile(id)))).map(revizia);
+  } finally {
+    v.close();
+  }
+  const db = await deschide(idb);
+  try {
+    const m = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI);
+    const [chei, valori] = await Promise.all([cerere(m.getAllKeys(versiunile(id))), cerere(m.getAll(versiunile(id)) as IDBRequest<unknown[]>)]);
+    const note = new Map<number, NotaVersiune>();
+    chei.forEach((k, i) => {
+      const n = valori[i];
+      if (esteNotaVersiune(n)) note.set(revizia(k), n);
+    });
+    return randuriVersiuni(revizii, note);
+  } finally {
+    db.close();
+  }
+}
+
+/** Textul unei versiuni păstrate (JSON-ul canonic), sau null dacă nu mai e păstrată. */
+export async function textVersiune(id: string, rev: number, idb: IDBFactory = indexedDB): Promise<string | null> {
+  const db = await deschideVersiunile(idb);
+  try {
+    const v: unknown = await cerere(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).get([id, rev]));
+    return typeof v === 'string' ? v : null;
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Un proiect nou din documentul unui fișier deschis (ADR 0370 §4): intră în listă cu numele dat (unul folosit primește
+ * „(2)”), cu textul documentului ca primă versiune, sub revizia lui, și cu desenul primei foi pe cartonaș. Nu acoperă nimic.
+ */
+export async function proiectDinDocument(text: string, doc: Document, nume: string, prefix: string, acum: number, idb: IDBFactory = indexedDB): Promise<ProiectListat> {
+  const p = await adaugaProiect(nume, prefix, acum, idb);
+  const db = await deschideVersiunile(idb);
+  try {
+    const tx = db.transaction(VERSIUNI, 'readwrite');
+    tx.objectStore(VERSIUNI).put(text, [p.id, doc.rev]);
+    await gata(tx);
+  } finally {
+    db.close();
+  }
+  await tineMiniatura(p.id, doc, 0, prefix, idb);
+  return (await citesteLista(prefix, null, idb)).find((x) => x.id === p.id) ?? p;
 }
 
 /**
@@ -244,7 +346,7 @@ export function readu(id: string, prefix: string, idb: IDBFactory = indexedDB): 
 }
 
 /**
- * Șterge de tot un proiect: versiunile lui și înregistrarea din listă. Nu se mai poate readuce. Resursele pe care nu le
+ * Șterge de tot un proiect: versiunile lui, înregistrarea din listă și legătura cu fișierul lui. Nu se mai poate readuce. Resursele pe care nu le
  * mai folosește niciun proiect pleacă la curățarea lor obișnuită. Unul deschis în vreo filă nu se șterge.
  */
 export async function stergeDeTot(id: string, idb: IDBFactory = indexedDB): Promise<'ok' | 'deschis'> {
@@ -266,6 +368,8 @@ export async function stergeDeTot(id: string, idb: IDBFactory = indexedDB): Prom
   } finally {
     db.close();
   }
+  // Legătura cu fișierul lui (ADR 0370 §4, felia 15.C↑d); fișierul de pe disc rămâne.
+  await dezleaga(id, idb);
   return 'ok';
 }
 

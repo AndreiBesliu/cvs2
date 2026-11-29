@@ -203,7 +203,7 @@ test('CNC-referinta.svg (ADR 0037 §11, §12): valul vine ca o cale deschisă, c
   await expect(val).toContainText('cale deschisă 150,00 × 34,64, 1 segment, la X 160,00, Y 42,68');
   await expect(val.locator('input[data-camp="latura"]:checked')).toHaveValue('pe-linie');
   // Un rând cu o singură cale deschisă: pe linie, stânga, dreapta (ADR 0037 §12).
-  await expect(val.locator('[data-alegere="latura"] .dx-card > span')).toHaveText(['pe linie', 'stânga', 'dreapta']);
+  await expect(val.locator('[data-alegere="latura"] [data-card] > span')).toHaveText(['pe linie', 'stânga', 'dreapta']);
   // Pe o cale deschisă, urechile vin într-o versiune următoare: nu apar pe fișă, cu nota de ce (ADR 0290).
   await expect(val.locator('[data-camp="urechi"]')).toHaveCount(0);
   await expect(val.locator('[data-nota="nu-se-aplica"]')).toBeVisible();
@@ -741,53 +741,36 @@ test('numele unui strat scris de fișier se taie în dialog la 60 de caractere (
   expect(doc.piese[0]?.radacina.copii[0]?.nume).toBe(lung);
 });
 
-test('fișierele stau împreună în bara de sus (cererea din 28.10): import, exportul vectorilor, G-code; panoul vectorilor peste extensie', async ({ page }) => {
+test('fișierele stau împreună în bara de sus (cererea din 28.10): „Importă” și „Exportă” (ADR 0294); sfatul peste extensie', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   const grup = page.locator('[data-grup="fisier"]');
-  await expect(grup.locator('[data-editare="vectori"]')).toBeVisible();
+  await expect(grup.locator('[data-actiune="export.gcode"]')).toBeVisible();
   const ordine = await grup.locator('button').evaluateAll((b) => b.map((x) => x.getAttribute('data-actiune') ?? x.getAttribute('data-editare')));
-  expect(ordine).toEqual(['import.svg', 'vectori', 'export.gcode']);
-  // Extensia barei nu-l mai are; bara întreagă încape în fereastră, sub meniul global (ADR 0132: marca și grupul din dreapta
-  // au urcat în meniu).
-  await expect(page.locator('#loc-extensie [data-editare="vectori"]')).toHaveCount(0);
+  expect(ordine).toEqual(['import.svg', 'export.gcode']);
+  // Exportul vectorilor nu mai e un buton al lui (stă în fereastra exportului), nici în extensia barei.
+  await expect(page.locator('[data-editare="vectori"]')).toHaveCount(0);
   await expect(page.locator('[data-camp="fisier-svg"]')).toHaveAttribute('accept', /\.dxf,image\/vnd\.dxf,application\/dxf,\.pdf,application\/pdf,\.ai,\.eps,application\/postscript,\.wmf,\.png,\.jpg,\.jpeg,\.jfif,\.webp,\.gif,\.bmp,\.tif,\.tiff,\.stl,model\/stl$/);
   const cutie = async (s: string) => {
     const b = await page.locator(s).boundingBox();
     if (!b) throw new Error(`${s} n-are cutie`);
     return b;
   };
+  // Bara întreagă încape în fereastră, sub meniul global (ADR 0132: marca și grupul din dreapta au urcat în meniu).
   const bara = await cutie('.insula.bara'), meniu = await cutie('.meniu-global');
   expect(bara.x).toBeGreaterThanOrEqual(0);
   expect(bara.x + bara.width).toBeLessThanOrEqual(1280);
   expect(meniu.y + meniu.height).toBeLessThanOrEqual(bara.y);
-  // Sfatul unui buton al barei coboară peste extensie: bara urcă deasupra ei doar cât e nevoie.
+  // Sfatul unui buton al barei (numele întreg al importului, cu formatele) coboară peste extensie: bara urcă deasupra ei doar
+  // cât e nevoie.
   const zBara = () => page.locator('.insula.bara').evaluate((el) => getComputedStyle(el).zIndex);
   await page.mouse.move(640, 600);
   await expect.poll(zBara).toBe('1');
   await page.locator('[data-actiune="import.svg"]').hover();
   await expect.poll(zBara).toBe('3');
+  await expect(page.locator('[data-actiune="import.svg"] .sfat')).toContainText('Importă SVG / DXF / PDF / AI / EPS / WMF / imagine…');
   await page.mouse.move(640, 600);
   await expect.poll(zBara).toBe('1');
-  // Panoul se deschide sub buton, peste extensia lipită dedesubt (cele patru colțuri sunt ale panoului, la lovire), și cu
-  // mausul plecat de pe bară; sfatul butonului nu se mai arată, cât panoul e deschis.
-  const vectori = page.locator('[data-editare="vectori"]');
-  await vectori.click();
-  const panou = page.getByTestId('panou-vectori');
-  await expect(panou).toBeVisible();
-  await page.waitForTimeout(700);
-  expect(await vectori.locator('.sfat').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
-  await page.mouse.move(640, 600);
-  const p = await panou.boundingBox();
-  if (!p) throw new Error('panoul n-are cutie');
-  expect(p.x + p.width).toBeLessThanOrEqual(1280);
-  const colturi = await page.evaluate(([x, y, w, h]) => {
-    const el = document.querySelector('[data-testid="panou-vectori"]');
-    return [[x + 4, y + 4], [x + w - 4, y + 4], [x + 4, y + h - 4], [x + w - 4, y + h - 4]].map(([a, b]) => el?.contains(document.elementFromPoint(a ?? 0, b ?? 0)) === true);
-  }, [p.x, p.y, p.width, p.height] as const);
-  expect(colturi).toEqual([true, true, true, true]);
-  await page.locator('[data-vectori="inchide"]').click();
-  await expect(panou).toHaveCount(0);
 });
 
 /* ── EPS și AI ≤ 8 (ADR 0115) ───────────────────────────────────────────────────────────────────────────────────────── */

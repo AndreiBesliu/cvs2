@@ -12,8 +12,8 @@ import '../i18n/export.ts';
 import { susLaMicron } from './actiuniExportTipuri.ts';
 import { t } from '../i18n/t.ts';
 import {
-  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, treceriLaterale, vcarveDesen, type FelCoborare,
-  type LocuriUrechiDesen,
+  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, treceriLaterale, vcarveDesen, type FelCoborare,
+  type LocuriUrechiDesen, type SectiunePerete,
 } from './exportDeseneCalcul.ts';
 import type { HartieRand } from './exportRand.ts';
 
@@ -283,6 +283,99 @@ export function DesenRampa({ c, rampa, lungime, trecere }: {
         <path className="g" d={`M${x0 - 6} ${y0}V${r(yd)}H250V${y0}Z`} /><path className="d" d={`M${x0} ${y0 - 18}V${r(yd)}H246`} /><Sv x={250} y={yd} g={0} c="dv" />
         <text x={130} y={r(yd + 30)} textAnchor="middle" className="tare">{t('export.desen.rampa.fara')}</text>
       </>)}
+    </Desen>
+  );
+}
+
+/**
+ * Capetele canelurii văzute din lateral (ADR 0306 §1, felia 16.B↑b): calea desfășurată, de la capătul de unde pornește freza;
+ * fundul canelurii și fiecare trecere, din nodurile lucrării (`noduriTrecere`, rândul „pe hârtie”), cu lungimea rampei pe cotă.
+ */
+export function DesenCapete({ c, capete, canelura, adancime, lungime }: {
+  c: DesenComun; capete: 'drept' | 'inceput' | 'sfarsit' | 'amandoua' | 'fus'; canelura: HartieRand['canelura'] | null; adancime: number | null;
+  lungime: number | null;
+}): ReactNode {
+  const y0 = 46, x0 = 22, x1 = 238, D = adancime ?? 0, k = D > 0 ? Math.min(9, 56 / D) : 9;
+  const P = canelura?.lungime ?? 100, xs = (s: number): number => x0 + (s / P) * (x1 - x0), yz = (z: number): number => y0 - z * k;
+  const lemn = <><rect className="l" data-lemn x={6} y={y0} width={248} height={70} /><text x={8} y={y0 - 8}>{t('export.desen.capete.start')}</text></>;
+  if (capete === 'drept' || !canelura || D <= 0) {
+    const yd = y0 + Math.min(D || 3, 7) * k;
+    return (
+      <Desen eticheta={t('export.desen.capete')} data-capete={capete}>
+        {lemn}
+        <path className="g" d={`M${x0} ${y0}V${r(yd)}H${x1}V${y0}Z`} /><path className="d" d={`M${x0} ${y0 - 16}V${r(yd)}H${x1}V${y0 - 16}`} />
+        <Jos tare>{capete === 'drept' ? t('export.desen.capete.drept') : t('export.desen.adancime.lipsa')}</Jos>
+      </Desen>
+    );
+  }
+  // Fundul: pe fiecare s, cea mai adâncă trecere de acolo (fiecare trecere e liniară între nodurile ei).
+  const la = (n: readonly { readonly s: number; readonly z: number }[], s: number): number | null => {
+    const a = n[0], b = n[n.length - 1];
+    if (!a || !b || s < a.s || s > b.s) return null;
+    for (let i = 1; i < n.length; i++) {
+      const p = n[i - 1]!, q = n[i]!;
+      if (s <= q.s) return q.s - p.s > 0 ? p.z + ((q.z - p.z) * (s - p.s)) / (q.s - p.s) : q.z;
+    }
+    return b.z;
+  };
+  const fund: string[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const s = (i / 120) * P;
+    const z = Math.min(0, ...canelura.treceri.map((n) => la(n, s) ?? 0));
+    fund.push(`${r(xs(s))} ${r(yz(z))}`);
+  }
+  const treceri = canelura.treceri.length;
+  const linie = (n: readonly { readonly s: number; readonly z: number }[]): string => n.map((q, i) => `${i === 0 ? 'M' : 'L'}${r(xs(q.s))} ${r(yz(q.z))}`).join('');
+  const L = capete === 'fus' ? P / 2 : Math.min(lungime ?? 0, P), yc = y0 + D * k + 16;
+  const cota = (de: number, pana: number): ReactNode => (
+    <Cota pentru="canelura-lungime" c={c} x1={xs(de)} y1={yc} x2={xs(pana)} y2={yc} text={`${c.f(L)} mm`} tx={(xs(de) + xs(pana)) / 2} ty={yc + 13} />
+  );
+  return (
+    <Desen eticheta={t('export.desen.capete')} data-capete={capete} data-treceri={String(treceri)}>
+      {lemn}
+      <path className="g" d={`M${fund.join('L')}Z`} />
+      {canelura.treceri.map((n, i) => (n.length > 1
+        ? <path key={i} className={i === treceri - 1 ? 'd' : 'd slab'} strokeDasharray={i === treceri - 1 ? undefined : '3 3'} d={linie(n)} /> : null))}
+      <Sv x={x0} y={y0 - 4} g={90} c="dv" />
+      {(capete === 'inceput' || capete === 'amandoua' || capete === 'fus') && L > 0 && cota(0, L)}
+      {(capete === 'sfarsit' || capete === 'amandoua') && L > 0 && cota(P - L, P)}
+      <Cota pentru="adancime" c={c} x1={246} y1={y0} x2={246} y2={y0 + D * k} text={c.f(D)} tx={242} ty={y0 + (D * k) / 2 + 4} anc="end" />
+      <Jos>{t('export.desen.capete.treceri', { n: treceri })}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * O încrucișare văzută de sus (ADR 0306 §2, felia 16.B↑c): banda de deasupra, întreagă; cea de dedesubt, oprită la joc de ea
+ * (adâncimea 0) și coborând la loc pe rampă, mai deschisă. Schematic: jocul și rampa au cotele lor, cu valorile omului.
+ */
+export function DesenIncrucisari({ c, pornit, joc, lungime }: { c: DesenComun; pornit: boolean; joc: number | null; lungime: number | null }): ReactNode {
+  const cy = 64, cx = 130, w = 20, sus = 6, jos = 132;
+  const lemn = <rect className="l" data-lemn x={6} y={sus} width={248} height={jos - sus} />;
+  const deasupra = <rect className="g" x={6} y={cy - w / 2} width={248} height={w} />;
+  if (!pornit) {
+    return (
+      <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="fara">
+        {lemn}{deasupra}<rect className="g" x={cx - w / 2} y={sus} width={w} height={jos - sus} />
+        <Jos tare>{t('export.desen.incrucisari.fara')}</Jos>
+      </Desen>
+    );
+  }
+  const g = Math.max(3, Math.min(14, (joc ?? 0) * 8)), R = Math.max(10, Math.min(26, (lungime ?? 0) * 1.5));
+  const y1 = cy - w / 2 - g, y2 = cy + w / 2 + g;
+  return (
+    <Desen eticheta={t('export.desen.incrucisari')} data-incrucisari="da">
+      {lemn}
+      <rect className="g" x={cx - w / 2} y={sus} width={w} height={Math.max(0, y1 - R - sus)} />
+      <rect className="g slab" x={cx - w / 2} y={y1 - R} width={w} height={R} />
+      <rect className="g slab" x={cx - w / 2} y={y2} width={w} height={R} />
+      <rect className="g" x={cx - w / 2} y={y2 + R} width={w} height={Math.max(0, jos - y2 - R)} />
+      {deasupra}
+      <Cota pentru="incrucisari-joc" c={c} x1={cx + w / 2 + 10} y1={y1} x2={cx + w / 2 + 10} y2={cy - w / 2} text={`${c.f(joc ?? 0)} mm`}
+        tx={cx + w / 2 + 16} ty={y1 - 4} anc="start" />
+      <Cota pentru="incrucisari-lungime" c={c} x1={cx - w / 2 - 10} y1={y2} x2={cx - w / 2 - 10} y2={y2 + R} text={`${c.f(lungime ?? 0)} mm`}
+        tx={cx - w / 2 - 16} ty={y2 + R / 2 + 4} anc="end" />
+      <Jos>{t('export.desen.incrucisari')}</Jos>
     </Desen>
   );
 }
@@ -941,6 +1034,47 @@ export function DesenPodeaRelief({ c, adancime, pas, treceri }: {
       <Cota pentru="relief-pas" c={c} x1={24} y1={yf} x2={24} y2={yf + Math.min(pas, treceri.podea) * k} text={c.f(pas)} tx={19} ty={yf + 12} anc="end" />
       <Cota pentru="relief-adancime" c={c} x1={250} y1={yf} x2={250} y2={yf + adancime * k} text={`${c.f(adancime)} mm`} tx={246} ty={r(yf + adancime * k + 12)} anc="end" />
       <Jos>{t('export.desen.relief.treceri', { n: treceri.n, mm: c.f(pas) })}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * Teșirea în secțiune (ADR 0306 §3, felia 16.B↑d-4): la stânga lemnul de lângă contur, peretele de la muchie până la fund (din
+ * `pereteDesen`, ca lucrarea), apoi fundul plat la −D. Cotele: adâncimea, unghiul V-ului sau raza sfertului de cerc, pasul
+ * lateral al inelelor (două urme pe perete) și, cu fundul plat, diametrul frezei drepte. Schiță la scară liberă.
+ */
+export function DesenPerete({ c, sectiune, adancime, pasLateral, fundPlat, diametruFund }: {
+  c: DesenComun; sectiune: SectiunePerete | null; adancime: number | null; pasLateral: number | null; fundPlat: boolean; diametruFund: number | null;
+}): ReactNode {
+  const p = sectiune ? pereteDesen(sectiune, adancime) : null;
+  if (!p || adancime === null || !sectiune) {
+    return <Desen eticheta={t('export.desen.perete')} data-perete="lipsa"><rect className="l" data-lemn x={6} y={36} width={248} height={80} /><Jos tare>{t('export.desen.perete.lipsa')}</Jos></Desen>;
+  }
+  const y0 = 36, xa = 46, xb = 222;
+  const k = Math.min(56 / adancime, 110 / Math.max(p.latime, adancime / 4));
+  const X = (d: number): number => xa + d * k, Y = (z: number): number => y0 + z * k;
+  const yb = Y(adancime), xw = X(p.latime);
+  const contur = p.puncte.map(([d, z], i) => `${i === 0 ? 'M' : 'L'}${r(X(d))} ${r(Y(z))}`).join('');
+  // Urmele inelelor, deasupra peretelui: la pasul lateral, dinspre contur; doar două, ca să se vadă distanța.
+  const urme = pasLateral !== null && pasLateral > 0 ? [pasLateral, 2 * pasLateral].filter((d) => d < p.latime) : [];
+  const df = fundPlat && diametruFund !== null && diametruFund > 0 ? Math.min(diametruFund * k, xb - xw - 12) : 0, xm = (xw + xb) / 2;
+  return (
+    <Desen eticheta={t('export.desen.perete')} data-perete={sectiune.fel === 'rotund' ? sectiune.spre : sectiune.fel}>
+      <rect className="l" data-lemn x={6} y={y0} width={248} height={r(yb - y0 + 24)} />
+      <path className={fundPlat ? 'g2' : 'g'} d={`${contur}H${xb}V${y0}Z`} />
+      <path className="d" data-perete-linie d={contur} />
+      {urme.length > 0 && <path className="d slab" data-urma-inel d={urme.map((d) => `M${r(X(d))} ${y0 - 12}V${y0 - 2}`).join('')} />}
+      {sectiune.fel === 'v' && <Unghi pentru="unghi-perete" c={c} cx={xa} cy={y0} raza={22} a0={90} a1={90 - sectiune.unghi / 2}
+        text={`${c.f(sectiune.unghi)}°`} tx={xa + 10} ty={y0 + 34} />}
+      {sectiune.fel === 'rotund' && <Cota pentru="raza-perete" c={c} text={`R ${c.f(sectiune.raza)}`} tx={xa + 4} ty={y0 - 6} anc="start" />}
+      {urme.length === 2 && <Cota pentru="pas-lateral-tesire" c={c} x1={X(urme[0]!)} y1={y0 - 18} x2={X(urme[1]!)} y2={y0 - 18} text={c.f(pasLateral ?? 0)}
+        tx={X(urme[1]!) + 6} ty={y0 - 14} anc="start" />}
+      {df > 0 && (<>
+        <rect className="f" data-freza-fund x={r(xm - df / 2)} y={r(y0 - 20)} width={r(df)} height={r(yb - y0 + 20)} />
+        <Cota pentru="fund-diametru" c={c} x1={xm - df / 2} y1={y0 - 26} x2={xm + df / 2} y2={y0 - 26} text={`Ø ${c.fz(diametruFund ?? 0)}`} tx={xm + df / 2 + 6} ty={y0 - 22} anc="start" />
+      </>)}
+      <Cota pentru="adancime" c={c} x1={xb + 14} y1={y0} x2={xb + 14} y2={yb} text={`${c.f(adancime)} mm`} tx={xb + 14} ty={yb + 16} />
+      <Jos>{t('export.desen.perete.jos', { w: c.f(p.latime) })}</Jos>
     </Desen>
   );
 }

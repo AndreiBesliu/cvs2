@@ -53,6 +53,9 @@ export type RestulOperatiei = {
 export function motivFormaPeOperatie(
   tip: TipOperatie, latura: Latura, forma: FormaSculaDoc | undefined, o?: RestulOperatiei, diametru?: number,
 ): MotivForma | null {
+  // Teșirea cu profil (ADR 0306 §3): cota fiecărui inel se socotește din silueta frezei, deci merge orice formă cu siluetă
+  // (plata, V-ul, bila, toroidala, profilul desenat).
+  if (tip === 'tesire') return null;
   // Profilul desenat (ADR 0304 §3, §4): pe linie (canelura, 16.A↑f-2), cu centrul pe vector, ca bila; pe o parte (marginea
   // profilată, 16.A↑f-4), cu centrul la fundul plat al siluetei de desen (deci cere un fund plat) și cu adâncimea cel mult
   // înălțimea profilului (peste ea, cilindrul frezei ar tăia o treaptă în piesă). Buzunarul, găurirea, V-carve-ul și
@@ -124,12 +127,18 @@ export function operatieCuRandRelief(o: Operatie): boolean {
 }
 
 /**
- * Operațiile cu un rând editabil în fereastra exportului: cele pe contur (nu finisarea și degroșarea reliefului, cu rândul lor,
- * `operatieCuRandRelief`), cu freza operației purtată de rând (`formaPeRand`) și cu frezele în plus (de rest, ale fundului plat, ale
- * dopului, a benzii) plate sau în V, ca până acum: rândul nu le poartă o formă rotundă sau un profil, deci Exportă ar face din
- * ea o plată.
+ * Operațiile cu un rând editabil în fereastra exportului: cele pe contur și teșirea (felia 16.B↑d-4), nu finisarea și degroșarea
+ * reliefului (cu rândul lor, `operatieCuRandRelief`), cu freza operației purtată de rând (`formaPeRand`) și cu frezele în plus (de
+ * rest, ale fundului plat, ale dopului, a benzii) plate sau în V, ca până acum: rândul nu le poartă o formă rotundă sau un profil,
+ * deci Exportă ar face din ea o plată.
  */
 export function operatieCuRand(o: Operatie): boolean {
+  // Teșirea (ADR 0306 §3, felia 16.B↑d-4): orice freză pe care rândul o poartă, cu fundul plat al unei freze drepte; fără frezele
+  // de rest (pe operație sau pe fund, refuzate de lucrare la teșire): rândul nu le poartă, deci Exportă le-ar scoate pe tăcute.
+  if (o.tip === 'tesire') {
+    return formaPeRand(o.scula.forma) && (o.rest ?? []).length === 0
+      && (o.fundPlat === undefined || (o.fundPlat.scula.forma === undefined && (o.fundPlat.rest ?? []).length === 0));
+  }
   return o.tip !== 'finisare' && o.tip !== 'degrosare'
     && frezeleOperatiei(o).every((f) => formaPeRand(f.scula.forma)
       && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil')));

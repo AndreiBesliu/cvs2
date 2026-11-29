@@ -552,8 +552,7 @@
   background: transparent;
 }
 
-.loc-unelte,
-.loc-vectori {
+.loc-unelte {
   display: contents;
 }
 
@@ -1077,6 +1076,33 @@
 
 .banda-urechi .motiv-urechi {
   color: var(--rosu, var(--t));
+}
+
+/*
+ * Încrucișările împletite pe desen (ADR 0306 §2, felia 16.B↑c-2): căile operației, ca la urechi, iar la fiecare încrucișare
+ * calea de dedesubt întreruptă și bucata de deasupra peste gol; cele întoarse de mână au cercul plin.
+ */
+.incrucisare-gol {
+  stroke: var(--s-panou);
+  stroke-width: 7;
+  stroke-linecap: butt;
+}
+
+.incrucisare-peste {
+  stroke: var(--l-focus);
+  stroke-width: 2;
+}
+
+.incrucisare-tinta {
+  fill: none;
+  stroke: var(--a);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.incrucisare.intoarsa .incrucisare-tinta {
+  fill: color-mix(in srgb, var(--a) 22%, transparent);
+  stroke-dasharray: none;
 }
 
 /*

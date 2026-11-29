@@ -61,7 +61,6 @@ const USI: readonly Usa[] = [
   { id: 'editare.3d', eticheta: eticheta('editare.3d.arata') },
   { id: 'editare.offset', eticheta: eticheta('editare.offset') },
   { id: 'editare.inclinare', eticheta: eticheta('editare.inclinare') },
-  { id: 'editare.vectori', eticheta: eticheta('editare.vectori') },
   { id: 'editare.verificare', eticheta: eticheta('editare.verificare') },
   // Tăierea vectorilor (ADR 0180): butonul Taie din extensia barei.
   { id: 'editare.taiere', eticheta: eticheta('editare.taiere') },
@@ -101,7 +100,7 @@ const CONTROALE_EDITARE: Readonly<Record<string, string>> = {
   retea: 'document.copiaza-in-retea',
   // Butonul benzii violet (ADR 0210 §2): «Desprinde-o doar pe aceasta».
   desprinde: 'piesa.desprinde',
-  offset: 'editare.offset', inclinare: 'editare.inclinare', vectori: 'editare.vectori', verificare: 'editare.verificare', taiere: 'editare.taiere',
+  offset: 'editare.offset', inclinare: 'editare.inclinare', verificare: 'editare.verificare', taiere: 'editare.taiere',
   conversie: 'editare.conversie',
   'boolean-uneste': 'boolean.uneste', 'boolean-scade': 'boolean.scade', 'boolean-intersecteaza': 'boolean.intersecteaza', 'leaga-caile': 'document.leaga-caile', 'optiuni-legare': 'editare.legare.optiuni', grupeaza: 'document.grupeaza', degrupeaza: 'document.degrupeaza', 'nod-colt': 'unealta.noduri', 'nod-ambele': 'unealta.noduri', 'nod-o-parte': 'unealta.noduri', 'nod-desparte': 'unealta.noduri',
 };
@@ -156,8 +155,10 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // (ADR 0132 §11, felia 14.C↑d), încă una: `editare.admin`. Cotele (ADR 0330, felia 10.4↑a-2), încă două: unealta Cote și
   // acțiunea `foaie.cote`. Fereastra Setări (ADR 0330 §6, felia 10.4↑a-3), încă una: `vedere.setari`. „Arată cotele” (ADR
   // 0330 §5, felia 10.4↑a-4), încă una: `vedere.cote`. „Fă desen din cotă” (ADR 0330 §8, felia 10.4↑d-2), încă una:
-  // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`.
-  assert.equal(USI.length, 121);
+  // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`. „Importă” și
+  // „Exportă” (ADR 0294, felia 28.8↑v): `export.program` (Exportă G-code, din paletă) în locul butonului vectorilor, plecat.
+  // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`.
+  assert.equal(USI.length, 122);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

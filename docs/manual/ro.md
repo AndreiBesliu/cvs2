@@ -14,8 +14,8 @@ meniul are două rânduri: sus marca și celelalte butoane, dedesubt filele și 
 celelalte doar iconița.
 
 În fereastra **Proiectare**, pânza ține tot ecranul; deasupra ei plutesc:
-- **bara de sus**: uneltele de desen, Lipire și Grilă, Anulează și Reface și, la capăt, fișierele: importul, „Exportă
-  vectori” și „Exportă G-code”;
+- **bara de sus**: uneltele de desen, Lipire și Grilă, Anulează și Reface și, la capăt, fișierele: **Importă** și
+  **Exportă**;
 - **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
 - jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori, „Arată
@@ -66,7 +66,7 @@ aceeași fereastră, înainte de **Păstrează**.
 
 - **Uneltele de desen** stau într-o coloană, în stânga, cu numele la vedere și cu tasta fiecăreia (Selecție `V`,
   Dreptunghi `R`…); sub ele, Lipire și Grilă.
-- **Bara de sus** are Anulează și Reface cu numele lor, apoi importul, exportul vectorilor și **Exportă G-code**. Extensia
+- **Bara de sus** are Anulează și Reface cu numele lor, apoi **Importă** și **Exportă**. Extensia
   barei (alinierea, oglindirea, copierea, offsetul, booleanul, 3D) stă dedesubt, pe mai multe rânduri când nu încape.
 - **Panourile** stau împreună, în dreapta: **Proprietăți** sus, **Pe foaie** dedesubt.
 - **Tăierea** formei alese stă prima în **Proprietăți**: felul ei din butoane mari (**Exterior**, **Interior**, **Pe linie**,
@@ -745,8 +745,8 @@ Fiecare aliniere se poate anula cu `Ctrl+Z`.
 %% capitol: import
 %% acopera: import.svg, document.importa
 
-Butonul **Importă SVG / DXF / PDF / AI / EPS / WMF / imagine** din bara de sus (primul dintre fișiere, lângă „Exportă vectori” și
-„Exportă G-code”) deschide fereastra de fișiere (poți alege mai multe). Sau tragi fișierele direct pe pânză: fiecare cade cu
+Butonul **Importă** din bara de sus (primul dintre fișiere, lângă **Exportă**; în sfat și în paletă, numele lui întreg:
+**Importă SVG / DXF / PDF / AI / EPS / WMF / imagine**) deschide fereastra de fișiere (poți alege mai multe). Sau tragi fișierele direct pe pânză: fiecare cade cu
 centrul unde îl lași.
 
 Pentru fiecare fișier se deschide o fereastră care arată mărimea desenului și cum se va tăia:
@@ -1440,7 +1440,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).
-- **Exportul:** dacă bifa „Cu cotele” din **Exportă vectori** pornește pusă, numele stratului cotelor (litere fără diacritice,
+- **Exportul:** dacă bifa „Cu cotele” din [exportul vectorilor](#vectori) pornește pusă, numele stratului cotelor (litere fără diacritice,
   cifre, „_” și „-”, cel mult 31, nu numele altui strat; implicit COTE), culoarea lui (în DXF, și cea mai apropiată dintre
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
@@ -1657,13 +1657,24 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu pereți drepți** (vezi
-[Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
+**V-carve**, **teșire** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
 implicit. Freza în V merge doar pe linie și în V-carve: la V-carve, o freză plată devine una V60 cu același diametru, iar la
 alt rol, o freză în V devine plată. La V-carve, adâncimea e cel mult cât conul frezei (la V60 Ø6, 5,196 mm). Sub rol, **Adâncimea** și **Pasul** se scriu pe toate operațiile formelor alese (cu valori
 diferite, câmpul e gol). O piesă cu mai multe copii își schimbă rolul pentru toate. Traseul arătat se reface singur.
+
+**Teșirea** sapă înăuntrul contururilor închise ale formei (ca V-carve-ul, cu golurile ei) un perete cu secțiunea aleasă, până
+la adâncime, cu orice freză (plată, bilă, toroidală, în V sau profilată): freza coboară inel cu inel spre interior, iar fiecare
+trecere taie cel mult pasul. Sub rol, **Peretele**: **Drept, în unghi (V)**, cu **Unghiul inclus al peretelui** (90° dă un perete
+la 45°), **Rotunjit (muchia rotundă)** sau **Scobit**, cu **Raza peretelui** (implicit cât adâncimea); unde peretele ajunge la
+adâncime, fundul e plat. **Pasul lateral al teșirii** e distanța dintre inele (implicit 10 % din freză; mai mic, peretele iese mai
+neted). La teșire, freza rămâne cea de dinainte; o freză în V cu același unghi ca peretele îl taie exact, iar adâncimea e cel
+mult cât conul ei. Fundul plat al unui V-carve rămâne, ca freză dreaptă a fundului. Un perete desenat din puncte vine doar
+dintr-un proiect care îl are deja. În fereastra exportului, teșirea e un cartonaș al **Tăieturii**: fișa ei are grupul
+**Peretele** (felul, unghiul sau raza, pasul lateral, cu secțiunea desenată) și **Fundul plat**, cu freza dreaptă (fără frezele
+de rest); trecut pe teșire acolo, un rând primește peretele în V la 90° și pasul de 10 % din freză.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece
@@ -1976,18 +1987,27 @@ plin cât e în material. `Esc` sau **×** închid animația; dacă schimbi dese
 
 ## Exportul G-code
 %% capitol: export
-%% acopera: export.gcode
+%% acopera: export.gcode, export.program
 
-**Exportă G-code** deschide fereastra exportului, pentru foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune
-care). Fereastra are trei părți:
+**Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS**) deschide fereastra exportului, pentru
+foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, lângă titlu, alegi ce exporți: **G-code**,
+pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS** ([exportul vectorilor](#vectori)). Fereastra se
+deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
+deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
   titlu numele întreg, cu locul. După export, și **Rezultatul**, cu timpul estimat și câte avertismente are (un
   punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
-  (cu **Deschide în Mașina** și cu **începutul fiecărui fișier**: primele lui linii, cum le citește controlerul, până la
-  prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier, primul desfăcut),
-  **Rezumatul jobului** și **Simularea**. Un clic aduce sus fișa aleasă; cât derulezi,
+  (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
+  citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
+  primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de
+  acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
+  sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
+  frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
+  rezumatul jobului. Cu **Toate foile**, fișa e a foii active, iar fișierul e arhiva. Pe ecran nu se schimbă nimic; după
+  tipărire, butonul rămâne, pentru încă o fișă. Un clic aduce sus fișa aleasă; cât derulezi,
   lista marchează fișa la care ai ajuns. Din tastatură, Enter pe un rând duce focusul pe titlul fișei, iar Tab merge apoi
   în câmpurile ei; un cititor de ecran spune la fiecare câmp explicația grupului lui, întreagă, și greșelile lui. Pe un ecran îngust, lista stă sus, pe un rând care se derulează, cu ordinea tăierii
   la capăt; cu **Butoane mari** (vezi [Aspectul](#aspect)), câmpurile și bifele ferestrei au și ele ținta mare;
@@ -2133,6 +2153,31 @@ taie doar partea de sus a siluetei, deci rotunjirea iese mai mică. Nota de sub 
 de sus. Spre piesă, decalarea rămâne sub fundul plat al siluetei (altfel centrul frezei ar ajunge pe desen), iar spre deșeu
 sub cât se retrage muchia la adâncimea scrisă (altfel freza ar rămâne toată în deșeu; la înălțimea plină a profilului, raza
 frezei minus fundul plat): peste ele, câmpul se înroșește și exportul se oprește, cu limita în motiv. Decalarea merge doar cu freza profilată, pe o parte.
+
+**Capetele canelurii.** Pe un profil **pe linie**, cu toate căile deschise, grupul **Capetele canelurii** spune cum intră și
+cum iese freza: **Drepte** (coboară drept la fiecare capăt, ca până acum), **La început**, **La sfârșit**, **La amândouă**
+sau **Fus** (adâncimea urcă la 0 spre ambele capete, pe toată lungimea). Pe o rampă, adâncimea crește de la 0 la adâncimea
+canelurii pe **Lungimea rampei (mm)**, **Liniară** (aceeași pantă) sau **Lină** (fără muchie unde se termină rampa); cu o
+freză în V, bilă sau profilată, canelura se subțiază spre capăt. Începutul e capătul de unde pornește freza, deci
+**Direcția** îl schimbă. Fiecare trecere taie cel mult pasul sub cea de dinainte, iar desenul grupului arată fundul și
+trecerile. Rampele trebuie să încapă pe cea mai scurtă cale a rândului (la „La amândouă”, două rampe), iar capetele în rampă
+nu merg cu despărțirea foii: altfel câmpul se înroșește și exportul se oprește, cu motivul.
+
+**Încrucișările împletite.** Pe un profil **pe linie**, cu căi deschise sau închise, bifa **Încrucișări împletite** face din
+căile operației o împletitură: unde două căi se taie (sau o cale cu ea însăși, ca un nod), una trece pe deasupra, neschimbată,
+iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează (deasupra, dedesubt, deasupra), în ordinea căilor
+în operație. Calea de dedesubt se oprește la **Jocul (mm)** de canelura de deasupra (adâncimea 0 acolo) și coboară la loc pe
+**Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
+găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
+un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+
+**Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
+încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de
+dedesubt trece pe deasupra), pe toate copiile piesei de pe foaie; un al doilea clic o pune la loc. Cele întoarse au cercul plin,
+iar banda de sus spune câte sunt. **Gata** (sau Enter) le scrie în proiect, într-un singur pas (Ctrl+Z le scoate), și aduce
+fereastra înapoi; **Renunță** (sau Escape) le lasă cum erau. Lângă buton, fereastra spune câte puncte întoarse are operația; un
+punct rămas fără încrucișare (după ce ai schimbat desenul) pleacă la Gata.
 
 Lista **Din frezele mele**, în grupul Freza, are frezele din biblioteca ta (vezi [Frezele mele](#freze)) care merg pe tăietura
 operației: plate pe un profil, un buzunar sau o găurire, în V la V-carve. Aleasă, freza își pune pe operație numărul T (al ei,
@@ -2290,11 +2335,11 @@ piesă, cu foaia, de câte ori se taie și cât e folosită), totalurile pe pies
 
 ## Exportul vectorilor
 %% capitol: vectori
-%% acopera: editare.vectori
 
-**Exportă vectori** (în bara de sus, între import și „Exportă G-code”) scrie foaia ca fișier de desen, pentru alte programe (ArtCAM,
-Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru laser:
-- **DXF (R2007)**, implicit, **SVG**, **PDF** sau **EPS**;
+**Exportă** (în bara de sus) deschide fereastra exportului; acolo, sus, alegi **DXF**, **SVG**, **PDF** sau **EPS** în loc
+de G-code, iar fereastra arată doar ce ține de vectori. **Exportă** scrie atunci foaia activă ca fișier de desen, pentru alte
+programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru laser:
+- **DXF** (R2007), **SVG**, **PDF** sau **EPS**;
 - în mm, la scara 1:1, din colțul stânga-jos al foii (în SVG, foaia are mărimea ei în mm);
 - **cercurile, arcele și curbele rămân ce sunt**: cercul e cerc (CIRCLE), liniile și arcele unei forme sunt o polilinie cu
   arce, curbele sunt curbe (SPLINE în DXF, `C` în SVG), fără puncte aproximate. PDF-ul și EPS-ul n-au arce: acolo cercurile
@@ -2686,7 +2731,7 @@ rămasă cum ai rotit-o. `Esc`, butonul 3D sau o unealtă de desen întorc la p�
 
 ## Proiectele
 %% capitol: proiecte
-%% acopera: vedere.proiecte
+%% acopera: vedere.proiecte, vedere.salveaza-fisier
 
 Browserul ține **mai multe proiecte**, fiecare cu desenul și versiunile lui. Fereastra **Proiectele** (`Ctrl+O`; și din
 meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată pe toate; cel deschis în fila de acum are semnul
@@ -2707,6 +2752,39 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
 - **Șterge** mută proiectul în **Proiecte șterse**, sub listă, fără să întrebe: de acolo, **Readu-l** îl pune înapoi,
   timp de 30 de zile (rândul spune câte au rămas). **Șterge de tot…** îl șterge pe loc, după o întrebare, și nu se mai
   poate readuce; după 30 de zile, proiectul pleacă singur, la o pornire a aplicației.
+- **Salvează ca fișier…** descarcă o copie a proiectului, `<nume>.cvs2`: documentul, desenul de pe cartonaș și, sub
+  amprenta lor, imaginile de pe foi și reliefurile. Panoul spune mărimea în ambele feluri; cu **Fără imagini și
+  reliefuri**, fișierul iese mic, dar pe alt calculator acelea vor lipsi. Proiectul rămâne și în browser: fișierul e o
+  copie, de pus la păstrare sau de dus pe alt calculator. Fonturile tale și „Frezele mele” nu intră în el (literele și
+  frezele folosite sunt deja în document).
+- **Deschide un fișier…** aduce un fișier `.cvs2` în listă, ca proiect nou, cu imaginile și reliefurile lui puse în
+  browser; nu acoperă nimic (un nume deja folosit primește „(2)”). Un fișier care nu e un proiect, unul stricat sau
+  unul salvat de o versiune mai nouă a aplicației e refuzat, cu motivul. Un `.cvs2` **lăsat pe planșă** deschide
+  fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru. Se deschide și **documentul simplu** al
+  unui proiect (`.json`, sau `.json.gz`, cum îl atașează o raportare): intră în listă cu numele fișierului, fără
+  imagini și reliefuri.
+- **Proiectul legat de un fișier** (în Chrome și Edge). „Salvează ca fișier…” deschide fereastra de salvare a
+  browserului: alegi unde stă fișierul, iar proiectul rămâne **legat** de el. La fel un `.cvs2` adus cu „Deschide un
+  fișier…”. De atunci, **`Ctrl+S`** („Salvează în fișier”, și din **Caută o comandă**) scrie proiectul din nou în
+  fișierul lui, fără nicio fereastră; bara de jos spune „Salvat în …”. Proiectul stă tot în browser și se salvează
+  singur: fișierul e copia lui la zi, pe disc.
+  - Cartonașul spune fișierul și dacă e **la zi** sau proiectul **are schimbări mai noi decât fișierul**. **Dezleagă**
+    rupe legătura; fișierul rămâne pe disc, cum era.
+  - Pe un proiect legat, panoul are **Salvează în „…”** (fișierul lui, cu bifa de acum) și **Salvează ca alt fișier…**
+    (legătura trece la fișierul nou; cel vechi rămâne).
+  - După o reîncărcare, browserul poate cere din nou voia de a scrie în fișier: alege „Permite”. Fără ea, nimic nu se
+    scrie, iar bara de jos o spune.
+  - Dacă fișierul **s-a schimbat pe disc** de la ultima salvare făcută de aici (alt program, alt calculator), `Ctrl+S`
+    nu-l acoperă: întreabă. **Scrie peste** îl înlocuiește; ca să vezi întâi ce e în el, adu-l cu „Deschide un
+    fișier…”. Un fișier șters de pe disc se scrie din nou.
+  - Pe un proiect nelegat, `Ctrl+S` deschide panoul „Salvează ca fișier…”. Copia unui proiect („Duplică”), o versiune
+    veche deschisă alături și un document simplu (`.json`) nu sunt legate. În Firefox și Safari nu există legătura:
+    fișierul se descarcă, ca înainte.
+- **Versiunile**, pe proiectul deschis în fila aceasta, arată versiunile lui păstrate (browserul le ține pe ultimele
+  20), cea mai nouă sus, cu semnul **cea de acum**: numărul versiunii, când a fost scrisă și ce acțiune a scris-o
+  (Adaugă dreptunghi, Anulează…). **Deschide ca proiect nou** aduce o versiune veche în listă, alături, ca
+  „<nume> (versiunea N)”; proiectul de acum rămâne cum era. O versiune veche nu se pune niciodată peste proiect. O
+  versiune scrisă înainte ca aplicația să țină aceste note se vede doar cu numărul ei.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
@@ -2910,6 +2988,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Ctrl+K` | Caută o comandă |
 | `Ctrl+,` | Setări |
 | `Ctrl+O` | Proiectele |
+| `Ctrl+S` | Salvează în fișier (proiectul legat de un fișier; altfel, panoul „Salvează ca fișier…”) |
 | `Home` | Arată toată foaia |
 | `PageUp`, `PageDown` | Foaia de dinainte, Foaia următoare (foaia activă, după lista foilor) |
 | `T` | Arată traseul |

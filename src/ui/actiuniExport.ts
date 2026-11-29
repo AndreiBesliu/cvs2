@@ -28,9 +28,18 @@ const deExportat = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' | 'mot
   elementeFoaie(ctx.document(), 0).length === 0 ? 'motiv.nimic-de-exportat'
     : taieturiFoaie(ctx.document(), 0).length === 0 && !areFinisare(ctx.document()) ? 'motiv.nicio-operatie' : true);
 
+/** Ce cere fereastra exportului (ADR 0294): forme pe foaie; vectorii nu cer o operație. */
+const deDeschis = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' => (
+  elementeFoaie(ctx.document(), 0).length === 0 ? 'motiv.nimic-de-exportat' : true);
+
 export const ACTIUNI_EXPORT: readonly Actiune<ContextExport>[] = [
+  // „Exportă” (ADR 0294): butonul din bară, din paletă și al tastei deschide fereastra exportului, cu formatul ales ultima
+  // oară (G-code, DXF, SVG, PDF, EPS). Id-ul rămâne cel de până acum. Dreptul e al vectorilor, pe care îl are orice plan;
+  // G-code-ul își cere dreptul lui în fereastră (`export.program`). Fereastra o deschide aplicația.
+  { id: 'export.gcode', eticheta: 'actiune.exporta', capabilitate: 'export-vectori', activa: deDeschis, ruleaza: () => undefined },
+  // Programul G-code (ADR 0025): Exportă-ul ferestrei, cu G-code ales; din paletă („Exportă G-code”), fereastra pe G-code.
   {
-    id: 'export.gcode',
+    id: 'export.program',
     eticheta: 'actiune.exporta-gcode',
     capabilitate: 'export-gcode',
     activa: deExportat,

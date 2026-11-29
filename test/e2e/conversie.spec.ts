@@ -30,11 +30,11 @@ async function importa(page: Page, entitati: string): Promise<void> {
   await expect(randuri(page)).toHaveCount(1);
 }
 
-/** Câte alegeri „găurire” are rândul primei operații în fereastra exportului (doar pe un rând numai cu cercuri). */
+/** Câte alegeri „găurire” are rândul operației (`e1/exterior`, a importului) în fereastra exportului (doar pe un rând numai cu cercuri). */
 async function gaurire(page: Page): Promise<number> {
   await page.locator('[data-actiune="export.gcode"]').click();
-  // Rândul întâi (fereastra vine la cerere): numărate înainte de el, alegerile ar fi zero și fără conversie.
-  const latura = page.locator('[data-fisa="op"]').first().locator('[data-alegere="latura"]');
+  // Rândul operației (fereastra vine la cerere): numărate înainte de el, alegerile ar fi zero și fără conversie.
+  const latura = page.locator('[data-fisa="op"][data-operatie="e1/exterior"]').locator('[data-alegere="latura"]');
   await expect(latura.locator('input').first()).toBeAttached();
   // Găurirea e pe cartonaș și pe un rând fără cercuri, dar oprită: se numără doar cea care se poate alege (ADR 0290, 28.8↑b-3).
   const n = await latura.locator('input[value="gaurire"]:enabled').count();

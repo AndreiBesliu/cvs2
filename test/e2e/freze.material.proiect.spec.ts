@@ -61,7 +61,7 @@ test('pe „MDF alb 18”, freza aleasă în Tăierea ia setul „MDF”: pasul,
   await expect(taierea(page).locator('[data-camp="pas"]')).toHaveValue('4');
   await expect(taierea(page).locator('[data-nota="freza-material"]')).toHaveText('Cu valorile pentru „MDF”, materialul foii.');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const op = page.locator('[data-fisa="op"]').first();
+  const op = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(op.locator('[data-nota="freza-material"]')).toHaveText('Cu valorile pentru „MDF”, materialul foii.');
   await expect(op.locator('[data-nota="biblioteca-schimbata"]')).toHaveCount(0);
   const g = await exporta(page);
@@ -83,7 +83,7 @@ test('fără potrivire, valorile de lucru; materialul schimbat după alegere ara
   // Pe MDF, după alegere: copia rămâne a placajului, iar fereastra exportului spune diferența.
   await material(page, 'mdf');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const op = page.locator('[data-fisa="op"]').first();
+  const op = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const nota = op.locator('[data-nota="biblioteca-schimbata"]');
   await expect(nota).toContainText('turația 20.000 (aici 18.000)');
   await expect(nota).toContainText('avansul 2.500 (aici 1.000)');

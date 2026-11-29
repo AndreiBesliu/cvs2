@@ -19,7 +19,10 @@ jobs:
     # mai lentă a fost oprită la 30 min în ultimul pas. Noaptea nu e grăbită: 60 de minute.
     # 23.11: job-ul ia 44–60 de minute după runner (pasul rapid 23–35, e2e 16–21); completul unirii lui 3.Tq s-a încheiat
     # verde la 59 min 54 s. Limita e 90, ca un runner lent să nu facă roșu un complet bun.
-    timeout-minutes: 90
+    # 29.11: job-ul ia 65–72 de minute (pasul rapid 30, e2e 29, emulatoarele 8); pe un runner lent (pasul rapid 45,5, e2e
+    # 39,5) completul unei uniri a fost oprit la 90, în ultimul pas, fără nicio probă căzută. Limita e 120. Dacă job-ul
+    # obișnuit trece de 90, se împarte în joburi paralele (unitare, browser, emulatoare), nu i se mai ridică limita.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

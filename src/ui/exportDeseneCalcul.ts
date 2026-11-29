@@ -166,3 +166,51 @@ export function liniiReliefDesen(
   const k = celuleAliniate(pas, celula);
   return { aliniate: true, pas: k * celula, celule: k };
 }
+
+/** Peretele teșirii (ADR 0306 §3), ca în document: V-ul cu unghiul inclus, sfertul de cerc, linia frântă (d, z). */
+export type SectiunePerete =
+  | { readonly fel: 'v'; readonly unghi: number }
+  | { readonly fel: 'rotund'; readonly raza: number; readonly spre: 'convex' | 'concav' }
+  | { readonly fel: 'puncte'; readonly puncte: readonly (readonly [number, number])[] };
+
+/**
+ * Peretele teșirii în secțiune (felia 16.B↑d-4), ca lucrarea (`adancimeSectiune`, `latimeSectiune` din `src/cam/tesire.ts`, cu
+ * proba în `export.desene.test.ts`): de pe contur, de la față (0, 0), pe ținta min(D, S(d)) până la fund, la w(D) de contur
+ * (după capătul secțiunii, peretele coboară vertical). Sfertul de cerc, eșantionat pe 24 de bucăți. Fără valori bune, nimic.
+ */
+export function pereteDesen(s: SectiunePerete, adancime: number | null): { readonly puncte: Array<readonly [number, number]>; readonly latime: number } | null {
+  if (!pozitiv(adancime)) return null;
+  const D = adancime;
+  if (s.fel === 'v') {
+    if (!pozitiv(s.unghi) || s.unghi >= 180) return null;
+    const w = D * Math.tan((s.unghi * Math.PI) / 360);
+    return { puncte: [[0, 0], [w, D]], latime: w };
+  }
+  if (s.fel === 'rotund') {
+    if (!pozitiv(s.raza)) return null;
+    const r = s.raza, L = Math.min(D, r);
+    const S = (d: number): number => (s.spre === 'convex' ? r - Math.sqrt(Math.max(0, r * r - d * d)) : Math.sqrt(Math.max(0, r * r - (r - d) * (r - d))));
+    const w = L >= r ? r : s.spre === 'convex' ? Math.sqrt(r * r - (r - L) * (r - L)) : r - Math.sqrt(r * r - L * L);
+    const puncte: Array<readonly [number, number]> = [];
+    for (let i = 0; i < 24; i++) puncte.push([(w * i) / 24, Math.min(L, S((w * i) / 24))]);
+    puncte.push([w, L]);
+    if (D > r) puncte.push([r, D]);
+    return { puncte, latime: w };
+  }
+  const p = s.puncte;
+  if (p.length < 2 || p[0]![0] !== 0 || p[0]![1] !== 0) return null;
+  for (let k = 1; k < p.length; k++) if (!(p[k]![0] >= p[k - 1]![0] && p[k]![1] >= p[k - 1]![1])) return null;
+  const puncte: Array<readonly [number, number]> = [[0, 0]];
+  for (let k = 0; k + 1 < p.length; k++) {
+    const [da, za] = p[k]!, [db, zb] = p[k + 1]!;
+    if (zb >= D) {
+      const w = zb > za ? da + ((db - da) * (D - za)) / (zb - za) : da;
+      puncte.push([w, D]);
+      return { puncte, latime: w };
+    }
+    puncte.push([db, zb]);
+  }
+  const dn = p[p.length - 1]![0];
+  puncte.push([dn, D]);
+  return { puncte, latime: dn };
+}

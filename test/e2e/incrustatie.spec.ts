@@ -38,7 +38,7 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await page.goto('/');
   await adauga(page, 'cerc');
   const rol = taierea(page).locator('[data-camp="rol"]');
-  await expect(rol.locator('option')).toHaveText(['exterior', 'interior', 'pe linie', 'buzunar', 'găurire', 'V-carve', 'incrustație în V', 'incrustație cu pereți drepți']);
+  await expect(rol.locator('option')).toHaveText(['exterior', 'interior', 'pe linie', 'buzunar', 'găurire', 'V-carve', 'teșire', 'incrustație în V', 'incrustație cu pereți drepți']);
   await rol.selectOption('incrustatie');
   // Adâncimea a devenit conul V60 Ø6 (8 nu încape), jocul 0,5, iar fierăstrăul cât mai rămâne din con (0,5).
   await expect(taierea(page).locator('[data-camp="adancime"]')).toHaveValue('5,196');
@@ -63,10 +63,10 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
 
   // Fereastra exportului: rândul incrustației, cu freza în V, fundul plat și valorile din panou.
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(rand.locator('input[data-camp="latura"]:checked')).toHaveValue('incrustatie');
   await expect(rand.locator('[data-camp="forma-scula"]')).toHaveValue('v');
-  const detalii = page.locator('[data-fisa="op"]').first();
+  const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(detalii.locator('[data-camp="fund-plat"]')).toBeChecked();
   await expect(detalii.locator('[data-camp="inc-joc"]')).toHaveValue('0,5');
   await expect(detalii.locator('[data-camp="inc-acelasi"]')).not.toBeChecked();
@@ -130,9 +130,9 @@ test('incrustația din fereastra exportului: fundul plat bifat singur; „Acela�
   await page.goto('/');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="incrustatie"]').check();
-  const detalii = page.locator('[data-fisa="op"]').first();
+  const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(detalii.locator('[data-camp="fund-plat"]')).toBeChecked();
   await expect(detalii.locator('[data-camp="inc-joc"]')).toHaveValue('0,5');
   await expect(detalii.locator('[data-camp="inc-fierastrau"]')).toHaveValue('2');
@@ -173,7 +173,7 @@ test('fundul doar cu freza V: fără bifa Fund plat, nota, decuparea benzii cu f
   await expect(hartie).toContainText('Semifabricatul dopului');
   await expect(hartie).not.toContainText('doar cu freza V');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const detalii = page.locator('[data-fisa="op"]').first();
+  const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const nota = detalii.locator('.nota-incrustatie');
   await expect(nota).toHaveAttribute('data-fund', 'plat');
   await detalii.locator('[data-camp="fund-plat"]').uncheck();

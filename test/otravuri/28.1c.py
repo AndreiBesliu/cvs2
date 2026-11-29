@@ -24,7 +24,8 @@ RI = 'src/canvas/rigle.css'
 
 # Datele și încărcarea (unitare).
 o('C01', IN, "  atelier: () => import('./atelier.ts').then((m) => m.ARANJAMENT_ATELIER),\n", '', 'atelier', 'Atelierul lipsește din build')
-o('C02', AT, "{ actiune: 'import.svg' }, { control: 'vectori' }, ", "{ actiune: 'import.svg' }, ", 'atelier', 'Atelierul pierde exportul vectorilor')
+# C02, mutată în 28.8↑v (ADR 0294): exportul vectorilor stă în fereastra exportului; bara Atelierului are doar Importă și Exportă.
+o('C02', AT, "{ actiune: 'import.svg', aspect: 'eticheta' }, ", '', 'atelier', 'Atelierul pierde importul')
 o('C03', AT, "docuri: { stanga: [], dreapta: ['proprietati', 'lista'] }", "docuri: { stanga: ['lista'], dreapta: ['proprietati'] }", 'atelier',
   'lista stă în stânga, peste coloana uneltelor')
 o('C04', IN, 'return f ? f() : Promise.reject(', 'return f ? f() : Promise.resolve(ARANJAMENT_MODERN) ?? Promise.reject(', 'atelier',

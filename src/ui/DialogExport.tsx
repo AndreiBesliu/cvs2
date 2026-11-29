@@ -20,7 +20,10 @@ import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
 import { DesenColt, DesenZ0, type DesenComun } from './exportDesene.tsx';
 import { ButonMaiMult, TextScurt } from './TextScurt.tsx';
+import { fisaLucru, type DateOperatieFisa } from './fisaLucru.ts';
+import { FisaLucruTipar, type FoaieTipar } from './FisaLucruTipar.tsx';
 import { Cartonase, Poza } from './exportPoze.tsx';
+import { FORMATE_EXPORT, type FormatExport, type FormatVectori } from './formatExport.ts';
 import {
   cuAceeasiFreza, FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
 } from './FisaOperatie.tsx';
@@ -36,8 +39,9 @@ import {
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
-  type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand, siluetaTinuta,
+  type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
+  campuriPerete, campuriPereteGresite, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -124,6 +128,11 @@ type Props = {
    */
   readonly onAlegeUrechi?: (cheie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number }) => void;
   /**
+   * „Inversează pe desen…” (ADR 0306 §2, felia 16.B↑c-2): aplicația ascunde fereastra și pune pânza în modul încrucișărilor
+   * operației `cheie`, cu valorile rândului; „Gata” sau „Renunță” o aduc înapoi, cum era.
+   */
+  readonly onAlegeIncrucisari?: (cheie: string, p: ParametriIncrucisariRand) => void;
+  /**
    * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii; lipsă =
    * fără listă (de exemplu, o bibliotecă goală).
    */
@@ -158,6 +167,20 @@ type Props = {
    * foile” (cu multe foi, socotirea lor ține). Lipsă: o singură foaie.
    */
   readonly toateFoile?: () => ToateFoileExport;
+  /**
+   * „Tipărește fișa de lucru” (ADR 0293, felia 28.8↑u): foaia exportată, din document (mărimea, materialul, desenul), cerută
+   * abia la clic; lipsă (sau căzută) = fișa fără foaie și fără desen.
+   */
+  readonly foaieTipar?: () => Promise<FoaieTipar>;
+  /**
+   * Formatul (ADR 0294, felia 28.8↑v): cartonașele lui stau sub titlu, doar cu `vectori` dat. Cu G-code, fereastra de până
+   * acum; cu un format de vectori, ce dă `vectori` (opțiunile și Exportă-ul lor). Lipsă: G-code.
+   */
+  readonly format?: FormatExport;
+  readonly onFormat?: (f: FormatExport) => void;
+  readonly vectori?: (f: FormatVectori) => ReactNode;
+  /** De ce nu se poate scrie un program (nicio operație, planul fără G-code): cu G-code ales, fereastra îl spune în locul listei. */
+  readonly gcodeOprit?: string;
 };
 
 /**
@@ -255,9 +278,9 @@ const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, t
       <button type="button" className="dx-nav" data-nav={o.cheie} aria-current={curent} data-gresit={gresit ? '' : undefined}
         onClick={() => { a.du(o.cheie); }}>
         {/* Numele, apoi locul (felia 28.8↑s); fără rândul listei, numele întreg. */}
-        <span className="dx-nume">{o.lista?.nume ?? o.descriere}</span>
-        {o.lista && o.lista.unde !== '' && <span className="dx-unde">{o.lista.unde}</span>}
-        <span className="dx-meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
+        <span className="dx-nume" data-parte="nume">{o.lista?.nume ?? o.descriere}</span>
+        {o.lista && o.lista.unde !== '' && <span className="dx-unde" data-parte="unde">{o.lista.unde}</span>}
+        <span className="dx-meta" data-parte="meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
       </button>
     </div>
 );
@@ -394,11 +417,14 @@ export function DialogExport(
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
     onDeschideInMasina, trimite = false,
-    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, frezeOferite, frezeRelief, bibliotecaToata = null,
-    finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta,
+    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
+    bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
+    format = 'gcode', onFormat, vectori, gcodeOprit,
   }: Props,
 ) {
   const limba = useLimba();
+  // Un format de vectori ales (ADR 0294): fereastra arată doar vectorii; altfel (G-code), fereastra de până acum.
+  const formatVectori: FormatVectori | null = format === 'gcode' ? null : format;
   // „Toate foile” (ADR 0210 §5): un program pe foaie, într-o arhivă; plăcuțele de judecat sunt atunci ale tuturor foilor. Cu ea,
   // rândurile sunt ale tuturor foilor, grupate pe foi (ADR 0291, 7a, felia 28.8↑q); altfel, ale foii active, ca înainte.
   const [toate, setToate] = useState(false);
@@ -468,6 +494,13 @@ export function DialogExport(
       }))(o.valori.scula?.forma),
       // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): a operației, altfel 0.
       decalare: text(o.valori.decalare ?? 0),
+      // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ale operației, altfel drepte; lungimea rampei pornește de la 10 mm.
+      capete: o.valori.canelura?.capete ?? 'drept', lungimeCanelura: text(o.valori.canelura?.lungimeRampa ?? LUNGIME_CANELURA_IMPLICITA),
+      formaCanelura: o.valori.canelura?.forma ?? 'liniar', caiDeschise: o.deschise > 0 && o.deschise === o.noduri,
+      // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): ale operației, altfel nebifate; jocul 0,5, rampa 10.
+      incrucisari: o.valori.incrucisari !== undefined, jocIncrucisari: text(o.valori.incrucisari?.joc ?? JOC_INCRUCISARI_IMPLICIT),
+      lungimeIncrucisari: text(o.valori.incrucisari?.lungimeRampa ?? LUNGIME_INCRUCISARI_IMPLICITA), formaIncrucisari: o.valori.incrucisari?.forma ?? 'liniar',
+      ...(o.lungimeCale !== undefined ? { lungimeCale: o.lungimeCale } : {}),
       directie: o.valori.directie ?? '',
       latura: o.valori.latura, sens: o.valori.sens, adancime: text(o.valori.adancime), pas: text(o.valori.pas),
       urechi: inchise && o.valori.urechi !== null, numarUrechi: text(u.numar), latimeUreche: text(u.latime), grosimeUreche: text(u.grosime),
@@ -477,15 +510,19 @@ export function DialogExport(
       colturi: inchise ? o.valori.colturi?.tip ?? '' : '',
       despartire: !inchise && o.valori.despartire === true,
       tip: inchise && o.valori.tip === 'buzunar' ? 'buzunar' : inchise && o.valori.tip === 'vcarve' ? 'vcarve'
-        : o.cercuri === true && o.valori.tip === 'gaurire' ? 'gaurire' : 'profil',
+        : inchise && o.valori.tip === 'tesire' ? 'tesire' : o.cercuri === true && o.valori.tip === 'gaurire' ? 'gaurire' : 'profil',
+      // Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): al operației, altfel V-ul de 90° (raza pornește de la adâncime).
+      perete: 'v', unghiPerete: text(UNGHI_PERETE_IMPLICIT), razaPerete: text(o.valori.adancime),
+      ...(o.valori.tesire ? campuriPerete(o.valori.tesire.sectiune, text) : {}),
       retragereCompleta: text(o.valori.retragereCompleta ?? 1),
-      pasLateral: text(o.valori.pasLateral ?? pasLateralImplicit(o.valori.scula?.diametru ?? 6)),
+      // Pasul lateral: al operației; altfel 40 % din freză (buzunarul), iar la teșire 10 % (ca rolul din Tăierea).
+      pasLateral: text(o.valori.pasLateral ?? (o.valori.tip === 'tesire' ? Math.round(o.valori.scula?.diametru ?? 6) / 10 : pasLateralImplicit(o.valori.scula?.diametru ?? 6))),
       coborare: o.valori.coborare?.fel ?? 'plonjare',
       unghiCoborare: text(o.valori.coborare && o.valori.coborare.fel !== 'plonjare' ? o.valori.coborare.unghi : UNGHI_COBORARE_IMPLICIT),
       lungimeZigzag: text(o.valori.coborare?.fel === 'zigzag' ? o.valori.coborare.lungime : LUNGIME_ZIGZAG_IMPLICITA),
       razaElice: text(o.valori.coborare?.fel === 'elice' ? o.valori.coborare.raza : razaEliceImplicita(o.valori.scula?.diametru ?? 6)),
       // Fundul plat (ADR 0091 §4): T-ul V-ului + 1, Ø3,175, pasul 40 % din diametru.
-      fundPlat: inchise && o.valori.tip === 'vcarve' && fund !== null,
+      fundPlat: inchise && (o.valori.tip === 'vcarve' || o.valori.tip === 'tesire') && fund !== null,
       numarSculaFund: text(fund?.numar ?? (o.valori.scula?.numar ?? 1) + 1), diametruSculaFund: text(diametruFund),
       pasLateralFund: text(fund?.pasLateral ?? pasLateralImplicit(diametruFund)), origineFund: fund?.origine ?? null,
       // Frezele de rest (ADR 0093), ale buzunarului și ale fundului plat.
@@ -636,6 +673,8 @@ export function DialogExport(
   // stă ascunsă (urechile alese pe desen: Esc e al modului, care îl oprește) sau când Esc și l-a luat altcineva
   // (`defaultPrevented`), nici în mijlocul unei compuneri (IME). Raportul foilor nu stă peste ea: o înlocuiește.
   const radacina = useRef<HTMLDivElement>(null);
+  /** Fișa de lucru de tipărit (ADR 0293), cu foaia ei (sau fără), cât ține tipărirea; null altfel. */
+  const [tipar, setTipar] = useState<{ readonly foaie: FoaieTipar | null } | null>(null);
   const inchide = useRef(onInchide);
   inchide.current = onInchide;
   useEffect(() => {
@@ -695,16 +734,23 @@ export function DialogExport(
     vcarve: p !== undefined && (p.tip !== 'vcarve' || p.formaScula === 'v'),
     // Vârful plat (ADR 0092): de la 0 (ascuțit) până sub diametru.
     varf: p !== undefined && (p.formaScula !== 'v' || ((v, d) => v !== null && d !== null && v >= 0 && v < d)(citesteNumar(p.varfV), citesteNumar(p.diametruScula))),
-    // Freza în V (ADR 0092 §3) taie pe linie sau într-un V-carve; pe o parte, într-un buzunar sau la găurire, nu.
-    vPeLinie: p !== undefined && (p.formaScula !== 'v' || p.tip === 'vcarve' || (p.tip === 'profil' && p.latura === 'pe-linie')),
+    // Freza în V (ADR 0092 §3) taie pe linie, într-un V-carve sau la teșire; pe o parte, într-un buzunar sau la găurire, nu.
+    vPeLinie: p !== undefined && (p.formaScula !== 'v' || p.tip === 'vcarve' || p.tip === 'tesire' || (p.tip === 'profil' && p.latura === 'pe-linie')),
     // Bila și toroidala (ADR 0303): pe linie (canelura, 16.A↑e-4), în buzunar, fără freze de rest și fără incrustație cu
     // pereți drepți (16.A↑e-5), și pe o parte, cu adâncimea cel puțin raza colțului (16.A↑e-6).
     // Profilul desenat (ADR 0304, felia 16.A↑f-3): deocamdată doar pe linie; aceeași verificare a formei, cu motivul lui.
     rotunda: p !== undefined && rotundaPermisa(p) && profilPermis(p),
     // Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a): în marginile siluetei, ca lucrarea.
     decalare: p !== undefined && motivDecalareRand(p) === null,
-    // Fundul plat (ADR 0091): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
-    fund: p !== undefined && (p.tip !== 'vcarve' || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
+    // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): ca lucrarea, pe cea mai scurtă cale a rândului.
+    canelura: p !== undefined && motivCaneluraRand(p) === null,
+    // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul și rampa în margini, fără rampa intrării și fără despărțire.
+    incrucisari: p !== undefined && motivIncrucisariRand(p) === null,
+    // Peretele teșirii (felia 16.B↑d-4): câmpurile felului ales, citite; pasul lateral în (0, R] al frezei teșirii.
+    perete: p !== undefined && (p.tip !== 'tesire' || (campuriPereteGresite(p).length === 0
+      && ((d) => d !== null && inMargini(p.pasLateral, d / 2))(citesteNumar(p.diametruScula)))),
+    // Fundul plat (ADR 0091; la teșire, felia 16.B↑d-4): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
+    fund: p !== undefined && ((p.tip !== 'vcarve' && p.tip !== 'tesire') || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
     adancime: p !== undefined && inMargini(p.adancime, MARGINI_OPERATIE.adancime),
     pas: p !== undefined && inMargini(p.pas, MARGINI_OPERATIE.adancime),
@@ -736,6 +782,32 @@ export function DialogExport(
     if (m === 'piesa') return t('motiv.decalare-piesa', { r0: fmtFreza.format(fundProfilRand(p.profil ?? [])) });
     if (m === 'deseu') return t('motiv.decalare-deseu', { max: fmtFreza.format(limitaDeseuRand(p)) });
     return t('motiv.decalare-numar');
+  };
+  /** Motivele peretelui teșirii pe un rând (felia 16.B↑d-4): unghiul sau raza, cu marginile lor, și pasul lateral. */
+  const mesajePerete = (p: Rand): string[] => [
+    ...campuriPereteGresite(p).map((c) => (c === 'unghi-perete' ? t('motiv.camp.unghi-perete')
+      : t('motiv.camp.raza-perete', { max: fmtFreza.format(MARGINI_OPERATIE.adancime) }))),
+    ...(((d) => d !== null && inMargini(p.pasLateral, d / 2))(citesteNumar(p.diametruScula)) ? []
+      : [t('motiv.pas-lateral-invalid', { max: ((d) => (d !== null ? fmtFreza.format(d / 2) : '–'))(citesteNumar(p.diametruScula)) })]),
+  ];
+  /** Motivul capetelor canelurii pe un rând (felia 16.B↑b): lungimea rampei, despărțirea foii, rampele față de cale. */
+  const mesajCanelura = (p: Rand): string => {
+    const m = motivCaneluraRand(p);
+    if (m === 'despartire') return t('motiv.canelura-despartire');
+    if (m === 'cale') {
+      return t(p.capete === 'amandoua' ? 'motiv.canelura-cale-doua' : 'motiv.canelura-cale', {
+        lungime: fmtFreza.format(citesteNumar(p.lungimeCanelura ?? '') ?? 0), cale: fmtFreza.format(p.lungimeCale ?? 0),
+      });
+    }
+    return t('motiv.canelura-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
+  };
+  /** Motivul încrucișărilor împletite pe un rând (felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii. */
+  const mesajIncrucisari = (p: Rand): string => {
+    const m = motivIncrucisariRand(p);
+    if (m === 'joc') return t('motiv.incrucisari-joc', { max: fmtMargine.format(MARGINI_OPERATIE.jocIncrucisari) });
+    if (m === 'rampa') return t('motiv.incrucisari-rampa');
+    if (m === 'despartire') return t('motiv.incrucisari-despartire');
+    return t('motiv.incrucisari-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
   };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */
   const mesajProfil = (p: Rand): string => {
@@ -785,7 +857,7 @@ export function DialogExport(
         fr?.tip === 'profil' ? fr.puncte : null);
     }
     // Și freza dreaptă a fundului plat (ADR 0091), cu bifa pusă.
-    const nf = p?.tip === 'vcarve' && p.fundPlat ? citesteNumar(p.numarSculaFund) : null, df = p ? citesteNumar(p.diametruSculaFund) : null;
+    const nf = (p?.tip === 'vcarve' || p?.tip === 'tesire') && p.fundPlat ? citesteNumar(p.numarSculaFund) : null, df = p ? citesteNumar(p.diametruSculaFund) : null;
     if (nf !== null && df !== null) adaugaFreza(nf, df, null, null, false, loc('fund'));
     // Și freza dopului cu pereți drepți (ADR 0171, răspunsul 4), cu bifa pusă: același T e aceeași freză și în fișierul dopului.
     const dopPropriu = p?.tip === 'buzunar' && p.incrustatieDreapta && p.frezaDop;
@@ -858,6 +930,10 @@ export function DialogExport(
   const benziBune = randuri.every((b) => b.banda);
   const puntiDopBune = randuri.every((b) => b.puntiDop);
   const decalariBune = randuri.every((b) => b.decalare);
+  const canelurileBune = randuri.every((b) => b.canelura);
+  const incrucisarileBune = randuri.every((b) => b.incrucisari);
+  // Peretele teșirii (felia 16.B↑d-4): câmpurile felului ales și pasul lateral.
+  const peretiiBuni = randuri.every((b) => b.perete);
   // Supracursa (ADR 0176): un număr între 0 și maxima lucrării; 0 e voie (fără supracursă).
   const supracursaCitita = citesteNumar(supracursa);
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
@@ -887,6 +963,8 @@ export function DialogExport(
     ...(p.tip === 'buzunar' ? { forma: formaDinRand(p), pasLateral: citesteNumar(p.pasLateral) } : {}),
     ...(p.tip === 'profil' ? { forma: formaDinRand(p), peOParte: p.latura !== 'pe-linie' } : {}),
     ...(decalareDinRand(p) !== undefined && motivDecalareRand(p) === null ? { decalare: decalareDinRand(p) } : {}),
+    // Capetele canelurii (felia 16.B↑b): trecerile lor, pe cea mai scurtă cale a rândului.
+    ...((c) => (c !== undefined ? { canelura: c, lungimeCale: p.lungimeCale } : {}))(caneluraDinRand(p)),
   });
   /**
    * Cercurile unei găuriri pe care freza scrisă nu le poate găuri (ADR 0087): cel mai mare peste două diametre, cel mai mic sub
@@ -954,7 +1032,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && decalariBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1215,6 +1293,7 @@ export function DialogExport(
       const toate = Object.values(param).flatMap((r) => [
         r.numarScula, ...(r.tip === 'buzunar' ? r.rest.map((x) => x.numar) : []),
         ...(r.tip === 'vcarve' && r.fundPlat ? [r.numarSculaFund, ...r.restFund.map((x) => x.numar)] : []),
+        ...(r.tip === 'tesire' && r.fundPlat ? [r.numarSculaFund] : []),
         ...(r.tip === 'buzunar' && r.incrustatieDreapta && r.frezaDop ? [r.numarSculaDop, ...r.restDop.map((x) => x.numar)] : []),
         ...(r.tip === 'vcarve' && r.incrustatie && r.jurDop === 'banda' && r.decupareBanda && r.frezaBanda ? [r.numarSculaBanda] : []),
       ]);
@@ -1311,6 +1390,18 @@ export function DialogExport(
       if (incrustatie === undefined) return [];
       return [[o.cheie, { scula, latura: 'interior', sens: p.sens, adancime, pas, urechi: null, rampa: null, intrari: null, colturi: null, tip: 'vcarve', fundPlat, incrustatie }] as const];
     }
+    // Teșirea (ADR 0306 §3, felia 16.B↑d-4): latura interior, nimic din profil, cu peretele, pasul lateral și fundul plat (o
+    // freză dreaptă, fără frezele ei de rest: lucrarea le refuză la teșire).
+    if (p.tip === 'tesire') {
+      const sectiune = sectiuneDinRand(p), pasLateral = citesteNumar(p.pasLateral);
+      const numar = citesteNumar(p.numarSculaFund), diametru = citesteNumar(p.diametruSculaFund), pasFund = citesteNumar(p.pasLateralFund);
+      if (sectiune === null || pasLateral === null || (p.fundPlat && (numar === null || diametru === null || pasFund === null))) return [];
+      const fundPlat = p.fundPlat && numar !== null && diametru !== null && pasFund !== null ? { numar, diametru, pasLateral: pasFund, origine: p.origineFund } : null;
+      return [[o.cheie, {
+        scula, latura: 'interior', sens: p.sens, adancime, pas, urechi: null, rampa: null, intrari: null, colturi: null, tip: 'tesire', pasLateral,
+        tesire: { sectiune }, fundPlat,
+      }] as const];
+    }
     // Găurirea (ADR 0087 §1): latura interior, nimic din profil, cu ieșirea la al câtelea pas.
     if (p.tip === 'gaurire') {
       const retragereCompleta = citesteNumar(p.retragereCompleta);
@@ -1406,7 +1497,13 @@ export function DialogExport(
     // Decalarea (ADR 0306 §5, felia 16.B↑a): doar pe o margine profilată; 0 nu se scrie.
     const dec = decalareDinRand(p);
     const decalare = dec !== undefined ? { decalare: dec } : {};
-    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare }] as const];
+    // Capetele canelurii (ADR 0306 §1, felia 16.B↑b): doar pe un profil pe linie cu căi deschise; drepte nu se scriu.
+    const can = caneluraDinRand(p);
+    const canelura = can !== undefined ? { canelura: can } : {};
+    // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): doar pe un profil pe linie, cu bifa; inversările le păstrează scrierea.
+    const inc = incrucisariDinRand(p);
+    const incrucisari = inc !== undefined ? { incrucisari: inc } : {};
+    return [[o.cheie, { scula, latura: p.latura, sens: p.sens, adancime, pas, urechi, rampa, intrari, colturi, ...despartire, ...directie, ...decalare, ...canelura, ...incrucisari }] as const];
   }));
   // Motivul spune ce câmp e greșit: valorile operației, urechile, sau amândouă (recenzia feliei 2.4).
   const motivInvalid = [
@@ -1434,6 +1531,9 @@ export function DialogExport(
     // Profilul desenat are motivul lui (ADR 0304): primul rând greșit spune care.
     ...(rotundeBune ? [] : [((p) => (p?.formaScula === 'profil' ? mesajProfil(p) : t('motiv.rotunda')))(param[operatii.find((o, i) => !randuri[i]?.rotunda)?.cheie ?? ''])]),
     ...(decalariBune ? [] : ((p) => (p ? [mesajDecalare(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.decalare)?.cheie ?? ''])),
+    ...(canelurileBune ? [] : ((p) => (p ? [mesajCanelura(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.canelura)?.cheie ?? ''])),
+    ...(incrucisarileBune ? [] : ((p) => (p ? [mesajIncrucisari(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.incrucisari)?.cheie ?? ''])),
+    ...(peretiiBuni ? [] : ((p) => (p ? mesajePerete(p) : []))(param[operatii.find((o, i) => !randuri[i]?.perete)?.cheie ?? ''])),
     ...(funduriBune ? [] : [t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) })]),
     ...(resturiBune ? [] : [t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula })]),
     ...(strategiiBune ? [] : [t('motiv.strategie-invalida')]),
@@ -1499,6 +1599,10 @@ export function DialogExport(
         return rho !== null ? t('motiv.rotunda-adancime', { raza: fmtFreza.format(rho) }) : t('motiv.rotunda');
       }
       case 'decalare': return mesajDecalare(p);
+      case 'canelura': return mesajCanelura(p);
+      case 'incrucisari': return mesajIncrucisari(p);
+      // Peretele teșirii (felia 16.B↑d-4): fiecare câmp greșit, cu marginile lui.
+      case 'perete': return mesajePerete(p);
       case 'fund': return t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) });
       case 'rest': return t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula });
       case 'strategie': return t('motiv.strategie-invalida');
@@ -1550,13 +1654,13 @@ export function DialogExport(
   // Prima fișă cu o greșeală, în ordinea listei: „du-mă acolo” de lângă Exportă.
   const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;
   /** Tăietura unui rând, ca valoare a cartonașului ei (și poza ei, în listă). */
-  const taieturaRand = (p: Rand): Latura | 'buzunar' | 'gaurire' | 'vcarve' | 'incrustatie' | 'incrustatie-drept' =>
+  const taieturaRand = (p: Rand): Latura | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'incrustatie' | 'incrustatie-drept' =>
     p.tip === 'vcarve' ? (p.incrustatie ? 'incrustatie' : 'vcarve') : p.tip === 'buzunar' ? (p.incrustatieDreapta ? 'incrustatie-drept' : 'buzunar')
-      : p.tip === 'gaurire' ? 'gaurire' : p.latura;
+      : p.tip === 'gaurire' ? 'gaurire' : p.tip === 'tesire' ? 'tesire' : p.latura;
   /** Numele tăieturii unui rând, scurt, pentru listă (aceleași cuvinte ca în lista „Tăietura”). */
   const numeTaietura = (p: Rand): string => p.tip === 'buzunar' ? t(p.incrustatieDreapta ? 'export.latura.incrustatie-drept' : CHEI_LATURA.buzunar)
     : p.tip === 'gaurire' ? t('export.latura.gaurire') : p.tip === 'vcarve' ? t(p.incrustatie ? 'export.latura.incrustatie' : 'export.latura.vcarve')
-      : t(CHEI_LATURA[p.latura]);
+      : p.tip === 'tesire' ? t('export.latura.tesire') : t(CHEI_LATURA[p.latura]);
   const cuRezultat = stare?.ok === true;
   /**
    * Aduce fișa aleasă sus în panou. Cu `cum = 'titlu'` (un rând al listei, „Du-mă la …” al unui refuz), focusul trece pe titlul
@@ -1701,7 +1805,7 @@ export function DialogExport(
           <span id={`${idGrup}-e`} data-descriere hidden>{explicatie}</span>
           <ButonMaiMult deschis={deschisa} onComuta={() => { comutaExplicatia(loc); }} />
         </div>
-        <div className="dx-campuri">
+        <div className="dx-campuri" data-campuri="">
           {corp}
           <div className="dx-greseli" data-greseli aria-live="polite">
             {greseli.map((g, i) => (typeof g === 'string' ? <p className="dx-greseala" data-greseala id={`${idGrup}-g${String(i)}`} key={g}>{g}</p>
@@ -1776,9 +1880,46 @@ export function DialogExport(
   };
   const contextFisa: ContextFisa = {
     dupaCheie, param: paramVazut, total: ordine.length, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
-    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, frezeRest, grup, frezeOferite, alegeFreza,
+    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
+  // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
+  // lucrarea), unite cu rezumatul jobului după cheie; foaia (mărimea, desenul) o cere aplicația abia la clic.
+  const dateFisa = (): ReadonlyMap<string, DateOperatieFisa> => {
+    const m = new Map<string, DateOperatieFisa>();
+    for (const o of operatii) {
+      const p = param[o.cheie];
+      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
+    }
+    for (const f of finisari) {
+      const r = paramRelief[f.cheie];
+      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${sau(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
+    }
+    return m;
+  };
+  const tipareste = async (): Promise<void> => {
+    let f: FoaieTipar | null = null;
+    try {
+      f = foaieTipar ? await foaieTipar() : null;
+    } catch {
+      f = null; // Fără foaie (desenul n-a ieșit): fișa rămâne, fără mărime și fără desen.
+    }
+    setTipar({ foaie: f });
+  };
+  const fisaDeTiparit = tipar && stare?.ok && stare.rezumat.ok ? (
+    <FisaLucruTipar
+      fisa={fisaLucru({
+        rezumat: stare.rezumat, operatii: dateFisa(),
+        // Cu „Toate foile”, arhiva (cu amprenta ei); altfel fișierele descărcate, fiecare cu amprenta lui.
+        fisiere: stare.foi ? [{ nume: stare.foi.arhiva, sha256: stare.sha256 }]
+          : stare.fisiere && stare.fisiere.length > 0 ? stare.fisiere : [{ nume: stare.nume ?? '', sha256: stare.sha256 }],
+      })}
+      foaie={tipar.foaie} numeFoaie={foaie}
+      origine={t('export.fisa-lucru.origine', { colt: t(CHEI_COLT[origine]) })}
+      z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}
+      masina={t('export.fisa-lucru.masina', { post: postAles?.nume ?? post, unitati: unitati === 'inch' ? 'inch' : 'mm' })}
+      zSigur={citesteNumar(aer.zSigur)} limba={limba} onGata={() => { setTipar(null); }} />
+  ) : null;
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-titlu" ref={radacina}
       onPointerDown={(e) => { apasatAfara.current = e.target === e.currentTarget; }}
@@ -1790,19 +1931,45 @@ export function DialogExport(
         if (afara) onInchide();
       }}>
       <div className="dialog-cutie dialog-export" ref={cutie} tabIndex={-1}>
-        <h2 id="export-titlu">{foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
-          : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        <div className="dx-cap">
+        <h2 id="export-titlu">{formatVectori !== null
+          ? (foaie === undefined ? t('export.titlu.vectori', { format: t(`export.format.${formatVectori}`) })
+            : t('export.titlu.vectori.foaie', { format: t(`export.format.${formatVectori}`), foaie }))
+          : foaie === undefined ? t('export.titlu', { post: postAles?.nume ?? '' })
+            : t('export.titlu.foaie', { post: postAles?.nume ?? '', foaie: toate ? t('export.foi.toate', { n: foi ?? 0 }) : foaie })}</h2>
+        {/* Formatul (ADR 0294): G-code sau vectorii foii active, aleși aici, nu din alt buton al barei. */}
+        {vectori && (
+          <div className="dx-carduri dx-formate" data-carduri="" data-formate="" role="group" aria-label={t('export.format')}>
+            {FORMATE_EXPORT.map((f) => (
+              <button key={f} type="button" className="dx-card" data-card={f} data-format={f} aria-pressed={format === f}
+                onClick={() => { onFormat?.(f); }}>
+                <span>{t(`export.format.${f}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
+        {formatVectori !== null && vectori ? vectori(formatVectori) : gcodeOprit !== undefined ? (
+          <>
+            <div className="dx-oprit" data-testid="export-gcode-oprit">
+              <p role="status" className="avertisment">{t('export.gcode.oprit', { motiv: gcodeOprit })}</p>
+            </div>
+            <div className="dx-jos">
+              <div className="butoane"><button type="button" onClick={onInchide}>{t('export.inchide')}</button></div>
+            </div>
+          </>
+        ) : (<>
         <div className="dx-corp">
           <nav className="dx-lista" data-lista aria-label={t('export.lista')}>
             <span className="dx-sectiune">{t('export.lista.inainte')}</span>
             <button type="button" className="dx-nav" data-nav="foaia" aria-current={curent === 'foaia'} data-gresit={supracursaBuna ? undefined : ''}
               onClick={() => { du('foaia', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.foaia')}</span>
-              <span className="dx-meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.foaia')}</span>
+              <span className="dx-meta" data-parte="meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
             </button>
             <button type="button" className="dx-nav" data-nav="masina" aria-current={curent === 'masina'} data-gresit={numeBun && aerBun ? undefined : ''} onClick={() => { du('masina', 'titlu'); }}>
-              <span className="dx-nume">{t('export.fisa.masina')}</span>
-              <span className="dx-meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
+              <span className="dx-nume" data-parte="nume">{t('export.fisa.masina')}</span>
+              <span className="dx-meta" data-parte="meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
             </button>
             <span className="dx-sectiune">{t('export.lista.operatii')}</span>
         <div className="ordine-taierii" data-testid="ordine-taierii">
@@ -1834,9 +2001,9 @@ export function DialogExport(
             {cuRezultat && (
               <button type="button" className="dx-nav" data-nav="rezultatul" aria-current={curent === 'rezultatul'}
                 data-avertisment={stare?.ok && stare.avertismente.length > 0 ? '' : undefined} onClick={() => { du('rezultatul', 'titlu'); }}>
-                <span className="dx-nume">{t('export.fisa.rezultatul')}</span>
+                <span className="dx-nume" data-parte="nume">{t('export.fisa.rezultatul')}</span>
                 {stare?.ok && (
-                  <span className="dx-meta">{[
+                  <span className="dx-meta" data-parte="meta">{[
                     ...(stare.rezumat.ok ? [durata(stare.rezumat.total.secunde, limba)] : []),
                     ...(stare.avertismente.length > 0 ? [t('export.rezultat.meta.avertismente', { n: stare.avertismente.length })] : []),
                   ].join(' · ')}</span>
@@ -1853,11 +2020,11 @@ export function DialogExport(
         {(foi ?? 0) > 1 && (
           <div className="ordine-taierii" data-testid="export-foi-alegere">
             <span className="eticheta">{t('export.foi')}</span>
-            <div className="dx-carduri mari" role="group" aria-label={t('export.foi')}>
-              <button type="button" className="dx-card" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
+            <div className="dx-carduri mari" data-carduri="" role="group" aria-label={t('export.foi')}>
+              <button type="button" className="dx-card" data-card="activa" aria-pressed={!toate} data-foi="activa" onClick={() => { alegeToate(false); }}>
                 <Poza k="foi.activa" /><span>{t('export.foi.activa')}</span>
               </button>
-              <button type="button" className="dx-card" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
+              <button type="button" className="dx-card" data-card="toate" aria-pressed={toate} data-foi="toate" onClick={() => { alegeToate(true); }}>
                 <Poza k="foi.toate" /><span>{t('export.foi.toate', { n: foi ?? 0 })}</span>
               </button>
             </div>
@@ -2048,9 +2215,17 @@ export function DialogExport(
                       ))}
                     </ul>
                   )}
-                  {stare?.ok && onDeschideInMasina && (
+                  {stare?.ok && (onDeschideInMasina || stare.rezumat.ok) && (
                     <div className="butoane">
-                      <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      {onDeschideInMasina && (
+                        <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                      )}
+                      {/* Fișa de lucru (ADR 0293): din rezumatul jobului, deci doar cu timpul socotit. */}
+                      {stare.rezumat.ok && (
+                        <button type="button" data-buton="tipareste-fisa" title={t('export.fisa-lucru.titlu')} onClick={() => { void tipareste(); }}>
+                          {t('export.fisa-lucru')}
+                        </button>
+                      )}
                     </div>
                   )}
                   {/* Începutul fiecărui fișier scris (ADR 0292): în afara regiunii anunțate, ca să nu fie citit la fiecare export. */}
@@ -2080,6 +2255,7 @@ export function DialogExport(
             )}
             {/* Loc sub ultima fișă, ca un clic în listă s-o aducă și pe ea sus. */}
             <div className="dx-capat" aria-hidden="true" />
+            {fisaDeTiparit}
           </div>
         </div>
         <div className="dx-jos">
@@ -2165,6 +2341,7 @@ export function DialogExport(
             </div>
           ))(motivPeInteles(stare.motiv, descrieri, operatiiLume ?? new Map<string, string>(), limba === 'ro'))}
         </div>
+        </>)}
       </div>
     </div>
   );

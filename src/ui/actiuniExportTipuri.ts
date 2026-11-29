@@ -2,7 +2,7 @@ import type { IesireFoaie } from '../cam/iesire.ts';
 import { RAZA_INTRARE_MINIMA, RAZA_INTRARE_MINIMA_RAMPA } from '../cam/intrariMinima.ts';
 import { RAMPA_MINIMA } from '../cam/rampaMinima.ts';
 import {
-  ADAOS_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_V_MAXIM, UNGHI_V_MINIM,
+  ADAOS_MAXIM, JOC_INCRUCISARI_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_V_MAXIM, UNGHI_V_MINIM,
 } from '../model/document.ts';
 export type { Coborare } from '../model/document.ts';
 // Implicitele frezei în V și ale pasului lateral, comune ferestrei exportului și rolului din panou (ADR 0112).
@@ -15,6 +15,8 @@ export { celuleAliniate } from '../cam/celuleAliniate.ts';
 export { INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA } from '../model/document.ts';
 // Banda dopului în V (ADR 0172): lățimea cea mai mică, rotunjirea ei arătată, punțile implicite și ce rămâne sub fața coborâtă.
 export { latimeMinimaBanda, PUNTI_BANDA, PUNTI_DOP_DREPT, REZERVA_BANDA, SUB_FATA_DOPULUI, susLaMicron } from '../model/incrustatie.ts';
+// Capetele canelurii (ADR 0306 §1, felia 16.B↑b): adâncimea pe hârtie și refuzurile lucrării, fără parcurgerea căii.
+export { motivCanelura, type CapeteCanelura, type FormaRampa, type NodCanelura, type ParametriCanelura } from '../cam/caneluraAdancime.ts';
 // Supracursa (ADR 0028 §2, ADR 0176): marginea câmpului din fereastra exportului, aceeași cu a lucrării.
 export { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 // Regimul implicit al lucrării, Z-ul sigur și parcarea (ADR 0291 §3, felia 28.8↑p): valori pure, fără CAM-ul în pornire.
@@ -59,6 +61,8 @@ export const MARGINI_OPERATIE = {
   regimFreza: PLAFON.regimFreza,
   // Operațiile reliefului (ADR 0312 §2, ADR 0313 §2; rândul editabil, felia 18.1↑d-4): pasul lateral, adaosul și planul zero.
   pasLateral: PLAFON.diametruScula / 2, adaos: ADAOS_MAXIM, planZero: PLAN_ZERO_MAXIM,
+  // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul din jurul benzii de deasupra, în mm; rampa, ca a canelurii.
+  jocIncrucisari: JOC_INCRUCISARI_MAXIM,
 } as const;
 
 /**

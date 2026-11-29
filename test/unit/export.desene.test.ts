@@ -16,12 +16,13 @@ import { urechiPeLaturi } from '../../src/cam/urechiLaturi.ts';
 import { ineleBuzunar, type InelBuzunar } from '../../src/cam/buzunar.ts';
 import { intrareElice, intrareRampa, intrareZigzag, rampeZigzag } from '../../src/cam/coborare.ts';
 import { traseuVcarve } from '../../src/cam/vcarve.ts';
+import { adancimeSectiune, latimeSectiune } from '../../src/cam/tesire.ts';
 import type { Operatie } from '../../src/model/document.ts';
 import { valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../../src/model/incrustatie.ts';
 import { conturDreptunghi } from '../../src/geom/contur.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import {
-  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, treceriLaterale, vcarveDesen,
+  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, treceriLaterale, vcarveDesen,
 } from '../../src/ui/exportDeseneCalcul.ts';
 import { hartieRand } from '../../src/app/hartieExport.ts';
 
@@ -245,4 +246,30 @@ test('dopul cu pereți drepți desenat are înălțimea, semifabricatul, tija ș
   const h = dopDreptDesen({ adancime: 6, gaura: false, dop: 'ridicat', sprijin: 'umar', joc: 0.5, fierastrau: 2, treapta: { d: 1.5, s: 3 } });
   assert.ok(h?.treapta && h.treapta.tija === 4 && h.treapta.flansa === 3.5 && h.inaltime === 7.5 && h.grosime === 8.5);
   assert.equal(dopDreptDesen({ adancime: 6, gaura: false, dop: 'ridicat', sprijin: 'umar', joc: 0.5, fierastrau: 2, treapta: { d: 6, s: 3 } }), null);
+});
+
+test('peretele teșirii desenat e secțiunea lucrării: ținta min(D, S(d)) pe perete, fundul la w(D) (felia 16.B↑d-4)', () => {
+  const sectiuni = [
+    { fel: 'v', unghi: 90 }, { fel: 'v', unghi: 60 }, { fel: 'v', unghi: 150 },
+    { fel: 'rotund', raza: 3, spre: 'convex' }, { fel: 'rotund', raza: 3, spre: 'concav' }, { fel: 'rotund', raza: 6, spre: 'concav' },
+    { fel: 'puncte', puncte: [[0, 0], [1, 2], [3, 2.5]] }, { fel: 'puncte', puncte: [[0, 0], [2, 0], [2, 3], [4, 5]] },
+  ] as const;
+  for (const s of sectiuni) {
+    for (const D of [0.5, 2, 4, 8]) {
+      const p = pereteDesen(s, D);
+      assert.ok(p, JSON.stringify(s));
+      assert.ok(aproape(p.latime, latimeSectiune(s, D)), `${JSON.stringify(s)} D=${D}: ${p.latime} față de ${latimeSectiune(s, D)}`);
+      const [d0, z0] = p.puncte[0]!, [dn, zn] = p.puncte[p.puncte.length - 1]!;
+      assert.deepEqual([d0, z0], [0, 0], 'pornește de pe contur, de la față');
+      assert.ok(aproape(dn, p.latime) && aproape(zn, D), 'se oprește la fund, la w(D)');
+      for (let k = 1; k < p.puncte.length; k++) {
+        const [da, za]: readonly [number, number] = p.puncte[k - 1]!, [db, zb]: readonly [number, number] = p.puncte[k]!;
+        assert.ok(db >= da - 1e-12 && zb >= za - 1e-12, 'd și z nu scad');
+        // Pe fiecare punct cu d sub capătul peretelui, z e ținta lucrării (la un pas vertical, oricare capăt al lui).
+        if (db < p.latime - 1e-9 && db > da) assert.ok(aproape(zb, Math.min(D, adancimeSectiune(s, db)), 1e-6), `${JSON.stringify(s)} D=${D} d=${db}`);
+      }
+    }
+  }
+  for (const rau of [{ fel: 'v', unghi: 0 }, { fel: 'v', unghi: 180 }, { fel: 'rotund', raza: 0, spre: 'convex' }] as const) assert.equal(pereteDesen(rau, 4), null);
+  assert.equal(pereteDesen({ fel: 'v', unghi: 90 }, null), null);
 });

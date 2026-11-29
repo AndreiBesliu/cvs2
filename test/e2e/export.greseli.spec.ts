@@ -25,7 +25,7 @@ async function deschide(page: Page): Promise<void> {
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(page.locator('[data-nav]').first()).toBeVisible();
+  await expect(page.locator('[data-nav="foaia"]')).toBeVisible();
 }
 
 test('un T cu două freze: „Dă-i T3” lângă greșeală, pe ambele fișe; roșu doar pe frezele cu T1; un clic o repară', async ({ page }) => {
@@ -66,7 +66,7 @@ test('greșeala pe câmp: pasul, adâncimea, numărul sculei, diametrul și ungh
   // Adâncimea goală pe cerc: greșeala ei, iar rândul din listă spune „—”, nu „ mm”.
   await e2.locator('[data-camp="adancime"]').fill('');
   await expect(e2.locator('[data-grup="adancime"] [data-greseala]')).toHaveText(['Adâncimea: scrie un număr mai mare ca 0, cel mult 1000 mm.']);
-  const meta = page.locator('[data-nav="e2/e2"] .dx-meta');
+  const meta = page.locator('[data-nav="e2/e2"] [data-parte="meta"]');
   await expect(meta).toHaveText(/· T1 Ø6 · —$/);
   // Numărul sculei 0 și diametrul 200: amândouă, fiecare cu greșeala lui; reparat numărul, rămâne doar diametrul.
   await e1.locator('[data-camp="scula"]').fill('0');
@@ -74,10 +74,10 @@ test('greșeala pe câmp: pasul, adâncimea, numărul sculei, diametrul și ungh
   await expect(e1.locator('[data-grup="freza"] [data-greseala]')).toHaveText([
     'Numărul sculei: scrie un număr întreg de la 1 la 999.', 'Diametrul frezei: scrie un număr mai mare ca 0, cel mult 100 mm.',
   ]);
-  await expect(page.locator('[data-nav="e1/e1"] .dx-meta')).toHaveText(/· T0 Ø200 ·/);
+  await expect(page.locator('[data-nav="e1/e1"] [data-parte="meta"]')).toHaveText(/· T0 Ø200 ·/);
   // Un număr gol e „—” și la freză.
   await e1.locator('[data-camp="scula"]').fill('');
-  await expect(page.locator('[data-nav="e1/e1"] .dx-meta')).toHaveText(/· T— Ø200 ·/);
+  await expect(page.locator('[data-nav="e1/e1"] [data-parte="meta"]')).toHaveText(/· T— Ø200 ·/);
   // T2: cu T1, Ø200 s-ar ciocni și cu freza cercului.
   await e1.locator('[data-camp="scula"]').fill('2');
   await expect(e1.locator('[data-grup="freza"] [data-greseala]')).toHaveText(['Diametrul frezei: scrie un număr mai mare ca 0, cel mult 100 mm.']);

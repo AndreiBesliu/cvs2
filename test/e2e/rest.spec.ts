@@ -15,7 +15,7 @@ test('frezele de rest: Ø12, apoi Ø3, din fereastra exportului; fundul plat, Ø
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
-  const rand = page.locator('[data-fisa="op"]').first();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await rand.locator('input[data-camp="latura"][value="buzunar"]').check();
   await rand.locator('[data-camp="diametru"]').fill('12');
   await rand.locator('[data-camp="adancime"]').fill('10');
