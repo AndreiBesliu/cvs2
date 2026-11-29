@@ -1,0 +1,153 @@
+# ADR 0324: Mișcările finisării, ținute compact, și plafonul programului
+
+**Starea:** propus pe 29.11.2026, la cererea owner-ului („scrie ADR-ul pentru întrebarea 6, mișcările compacte”). Linia
+reliefului, felia **18.1↑h-9** (măsurătorile și ADR-ul, fără cod de produs). Răspunde la întrebarea 6 din ADR 0323. Măsurătorile
+sunt fapte. Ce urmează din ele atinge IR-ul (ADR 0008) și plafonul programului (ADR 0023, T23), deci e decizia owner-ului.
+Aici e recomandarea; codul nu pornește înaintea răspunsului.
+
+**Continuă:** ADR 0323, întrebarea 6 („mișcările reliefului ținute în tablouri, până la post, cu un ADR al IR-ului”); ADR 0008
+(un singur IR, în coordonatele documentului; postul aplică montajul); ADR 0023 (plafoanele stau pe artefact, pentru toate ușile;
+bugetul de linii se socotește înaintea generării); ADR 0109 §3 (programul împachetat între workerul CAM și firul principal);
+ADR 0047 (mutările simulării); ADR 0046 (estimarea pe G-code-ul exportat).
+
+## Ce s-a aflat înaintea memoriei: postul nu scrie peste 2 milioane de linii
+
+`PLAFON_LINII` (`src/post/post.ts`, T23: „se reglează cu capacitatea senderului, în etapa 3”) e 2 000 000, iar postul refuză un
+program care trece de el. Plafonul punctelor finisării (`PUNCTE_FINISARE_MAXIM`, 20 000 000) e de 10 ori mai mare. Între cele
+două, lucrarea calculează cotele (zeci de secunde la 4000², chiar și pe workere), ține mișcările (GB), apoi exportul cade la post.
+Programul nu iese.
+
+O finisare are câte un punct la fiecare celulă de calcul de-a lungul liniei, adică 0,05 mm la o celulă a reliefului de 0,1 mm
+(`diviziune`, ADR 0310 §4). Cu o singură trecere pe Z, programul are deci aria / (pasul lateral · 0,05) puncte. Socotit așa:
+
+| Relieful (celula 0,1 mm) | puncte pe linie | pasul lateral cel mai mic sub 2 M de linii | creasta pe plan, bila Ø3 |
+|---|---:|---:|---:|
+| 1000² (100 mm) | 2 000 | 0,2 mm | 0,003 mm |
+| 2000² (200 mm) | 4 000 | 0,5 mm | 0,021 mm |
+| 4000² (400 mm) | 8 000 | 1,7 mm | 0,264 mm |
+
+Cu pasul lateral 0,3 (condiția din ADR 0310), sub plafon încap cel mult ~30 000 mm² de relief, adică ~170 × 170 mm. **Condiția
+din ADR 0310 (4000², pasul 0,3) e refuzată de post, oricâtă memorie ar avea fila:** ar avea ~10,7 M de linii. Măsurătoarea din
+18.1↑h-8 (2000², pasul 0,5, 1,58 M de mișcări, 44 MB de G-code) a stat sub plafon.
+
+## Măsurătorile: cât costă o mișcare, în fiecare formă și la fiecare consumator
+
+Un program de finisare sintetic, pe drumul aplicației: 1 900 001 mișcări, linii de 8 000 de puncte la 0,05 mm (ca la 4000²),
+X, Y și Z pe fiecare punct, avansul de tăiere sau de plonjare. Măsurat în Node 26, în containerul liniei, cu un script în afara
+repo-ului. „Ținut” e memoria rămasă după pas; „vârful” e memoria trecătoare din mijlocul lui. Coloanele de la 10,6 M (4000², pasul
+0,3) și 20 M (plafonul punctelor) sunt socotite din costul pe mișcare.
+
+| Forma sau consumatorul | pe mișcare | la 10,6 M | la 20 M | timpul la 1,9 M |
+|---|---:|---:|---:|---:|
+| mișcările ca obiecte IR (azi, în workerul CAM), ținut | 137 B | 1,45 GB | 2,7 GB | 0,5 s |
+| programul împachetat (ADR 0109 §3), ținut | 34 B | 0,36 GB | 0,68 GB | 0,5 s |
+| despachetat din nou pe firul principal (traseul, animația), în plus | 176 B | 1,9 GB | 3,5 GB | 0,7 s |
+| postul: lista liniilor, vârful | 153 B | 1,6 GB | 3,1 GB | 4,8 s |
+| postul: textul G-code-ului, ținut | 28 B | 0,30 GB | 0,56 GB | |
+| amprenta SHA-256 (octeții textului), vârful | 86 B | 0,91 GB | 1,7 GB | 0,2 s |
+| simularea: pregătirea mutărilor, vârful | 402 B | 4,3 GB | 8,0 GB | 0,6 s |
+| simularea: mutările, ținut | 80 B | 0,85 GB | 1,6 GB | |
+| estimarea pe mișcare (animația), vârful | 167 B | 1,8 GB | 3,3 GB | 13,7 s |
+| blocul propus mai jos (X, Y, Z și avansul pe `Float64`), socotit | 32 B | 0,34 GB | 0,64 GB | |
+
+- **Simultan, la export,** workerul CAM ține obiectele, lista liniilor, textul și octeții amprentei: ~350 B pe mișcare, deci
+  ~3,7 GB la 10,6 M. Pe firul principal, traseul mai adaugă 176 B pe mișcare (obiectele refăcute din pachet).
+- **Sub plafonul programului de azi (2 M),** costul e mic: obiectele, ~0,27 GB; exportul, ~0,7 GB în vârf; traseul, ~0,35 GB
+  pe firul principal. Cât postul nu scrie mai mult de 2 M de linii, mișcările ca obiecte nu sunt problema.
+- **Timpul nu ține de memorie.** Postul ia ~2,5 µs pe linie, deci ~27 s la 10,6 M. Estimarea pe mișcare ia ~7,2 µs pe linie,
+  deci ~77 s la 10,6 M: parcurge textul, iar planificatorul GRBL e secvențial. Ce iese pe mai multe nuclee (cotele) e făcut în
+  18.1↑h-8.
+- **Senderul** (`src/machine/program.ts`) desparte textul în linii și face un obiect pe linie, la fel ca postul (nemăsurat aici).
+
+## Ce mai limitează un program mare, dincolo de memorie
+
+1. **Un singur șir de text** are în V8 (Chrome, Edge, Node) cel mult 536 870 888 de caractere. La 28 de octeți pe mișcare, un
+   G-code ținut ca un singur șir încape până la ~19 M de mișcări, iar lipirea liniilor cere încă o dată pe atât. Peste ~19 M,
+   textul trebuie ținut pe bucăți.
+2. **Legătura serială** (socotit, doar legătura): la 115 200 baud trec ~11 520 de octeți pe secundă, deci ~397 de linii de
+   29 de octeți pe secundă. Segmentele finisării au ~0,05 mm, deci la avansul de 1 000 mm/min mașina cere ~333 de linii pe secundă
+   (84 % din legătură). Peste ~1 190 mm/min, legătura nu mai ține pasul, iar mașina ar aștepta după linii. Un program de
+   10,6 M de linii la 1 000 mm/min ține ~8,8 ore de tăiere. Pentru senderul nostru (etapa 3), asta înseamnă proba pe emulator la
+   mărimea nouă, plus ritmul liniilor pe secundă, nu doar memoria.
+3. **Mai puține puncte pe linie** ar micșora totul (memoria, textul, senderul), dar schimbă programul, deci mișcă mașina.
+   Măsurat pe 1000², pasul 0,5, cu o simplificare doar în sus pe liniile drepte: coarda nu coboară sub niciun vârf scos (deci nu
+   apare nicio scobitură nouă: aceleași XY, doar Z mai sus) și nu urcă peste el cu mai mult de toleranță. Câștigul e mic:
+
+   | Relieful | toleranța 0,001 | 0,0025 | 0,005 | 0,01 mm |
+   |---|---:|---:|---:|---:|
+   | neted (sinusurile din ADR 0323) | 1,9 × | 2,0 × | 2,1 × | 2,1 × |
+   | cu zgomot de ±0,05 mm (ca o fotografie) | 1,1 × | 1,3 × | 1,6 × | 1,9 × |
+
+   Pe o linie, câmpul conservativ are coturi la fiecare celulă de calcul. Doar punctele de sub coardă se pot scoate, adică cam
+   jumătate. O altă cale ar fi punctele pe celula reliefului (0,1 mm), nu pe cea de calcul: de 2 ori mai puține, tot fără
+   scobituri, fiindcă fiecare segment își socotește cota pe toată lungimea lui, dar cu ceva mai mult lemn rămas.
+
+## Variantele
+
+### Plafonul programului și ordinea
+
+- **a) În două trepte (recomandat):**
+  - **Întâi refuzul devreme** față de plafonul de azi (T23 cere bugetul de linii înaintea generării), ca la 5a din ADR 0323.
+    Liniile, punctele de pe trecere și marginea de jos a trecerilor se știu înaintea cotelor, deci o finisare care ar trece de
+    2 M de linii e refuzată în câteva secunde, nu după cote. Motivul spune pasul lateral cel mai mic care încape. Plafonul
+    punctelor finisării se aliniază la cel al programului. Programele care ies, octet cu octet.
+  - **Apoi lanțul compact** (mai jos) și proba senderului pe emulator la 10 M și 20 M de linii: memoria, timpul, nicio linie
+    pierdută, ritmul pe secundă.
+  - **Plafonul programului urcă abia după probă,** cu cifrele, la cuvântul tău, într-un ADR nou (T23 se completează, nu se
+    ocolește).
+- b) Doar refuzul devreme. Plafonul de 2 M rămâne, deci un relief mare se finisează doar cu un pas lateral mare (tabelul de
+  sus).
+- c) Plafonul urcat acum, fără lanțul compact. Workerul CAM ar trece de 3,7 GB la 10,6 M, iar fila ar cădea.
+
+### Forma mișcărilor, pentru lanțul compact
+
+- **a) Un bloc de tăieri în IR (recomandat):** un fel nou de mișcare, `{ tip: 'taieri', puncte: Float64Array, avansuri:
+  Float64Array }`. Înseamnă exact șirul de n mișcări `taiere` cu `la: { X, Y, Z }` și avansul fiecăreia (`puncte` are 3n
+  numere, `avansuri` are n). Îl scriu doar finisarea și degroșarea reliefului, câte unul pe linie (după coborâre). Legăturile,
+  coborârile, ridicările și restul strategiilor rămân obiecte, fiindcă sunt puține. 32 B pe mișcare, de ~4 ori mai puțin decât
+  obiectele. ADR 0008 rămâne neschimbat: tot un singur IR, în coordonatele documentului.
+- b) Tot IR-ul pe coloane (programul împachetat devine IR-ul): uniform (~34 B pe mișcare), dar fiecare strategie CAM, fiecare
+  consumator și sute de probe care construiesc programe din obiecte s-ar rescrie.
+- c) Mișcările rămân obiecte (azi). Merge doar cu plafonul de 2 M.
+
+### Mai puține puncte pe linie
+
+- **a) Nu acum (recomandat):** câștigul măsurat e de 1,1–2,1 ori, schimbă programul (proba pe mașină, placa 18 refăcută) și nu
+  scutește lanțul compact. Se reia după placa 18, cu suprafața măsurată.
+- b) Simplificarea doar în sus, la toleranța proiectului (0,001 mm, T2), cu oracolul 3D.
+- c) Punctele pe celula reliefului, nu pe cea de calcul: de 2 ori mai puține la celula de 0,1 mm.
+
+## Lanțul compact (dacă a și a), pe felii
+
+Fiecare felie are proba întâi. Programul scris e același, octet cu octet: aurul plăcilor, al atelierelor și corpusul CAM, pe
+toate posturile.
+
+1. **18.1↑h-10, refuzul devreme** față de plafonul programului, înaintea cotelor. Plafonul trece în `src/ir` (e al artefactului,
+   T23), iar postul îl reexportă: `cam` nu importă `post`.
+2. **18.1↑h-11, blocul în IR,** fără ca vreo strategie să-l scrie încă. Pentru orice program P, fiecare consumator dă pe P
+   exact ce dă pe P cu blocurile desfăcute în obiecte (`desfa`): postul (textul, liniile mișcărilor), simularea (mutările, bit cu
+   bit), estimarea, verificarea tăișului, traseul, animația, împachetarea (blocul pleacă prin tablourile lui transferate, nu
+   recodat). Indicele unei mișcări rămâne cel din programul desfăcut: refuzurile, liniile mișcărilor și timpii animației.
+3. **18.1↑h-12, relieful scrie blocuri.** Programul desfăcut e cel de azi, la `Object.is` pe fiecare număr.
+4. **18.1↑h-13, consumatorii fără copii mari:**
+   - postul scrie pe bucăți și codează octeții o singură dată, în worker;
+   - amprenta se face pe octeți, cu WebCrypto, fără încă o copie;
+   - octeții pleacă transferați spre firul principal și se descarcă prin `Blob`;
+   - un singur șir de text se face doar la cerere (probele, programele mici);
+   - simularea alocă mutările o singură dată, după ce le numără (80 B ținuți, fără vârful de 402 B);
+   - estimarea parcurge octeții fără să-i despartă în linii, cu timpii într-un `Float64Array`;
+   - pe firul principal, traseul și animația citesc blocurile, fără obiecte.
+5. **18.1↑h-14, senderul pe octeți:** `program.ts` fără un obiect pe linie. Plus proba pe emulatorul GRBL (fixtura din 3.5a) la
+   10 M și 20 M de linii. Senderul e al liniei lui (etapa 3). Felia se cere prin sesiunea principală, sau o face linia reliefului,
+   ca refactor octet cu octet, dacă sesiunea principală așa hotărăște.
+
+După 5, cu cifrele măsurate în browser și pe calculatorul tău, plafonul programului (și al punctelor) poate urca, la cuvântul
+tău, într-un ADR nou.
+
+## Se redeschide dacă
+
+- proba senderului pe emulator pierde linii sau nu ține ritmul la mărimea nouă: plafonul rămâne la ce a trecut proba;
+- un consumator nou al programului (o strategie, o vedere) nu poate citi blocul fără să-l desfacă: atunci varianta b a formei
+  (IR-ul pe coloane);
+- placa 18 arată că punctele dese nu se văd în lemn: atunci simplificarea (b sau c de la „mai puține puncte”) vine înaintea
+  lanțului compact.

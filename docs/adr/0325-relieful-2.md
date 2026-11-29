@@ -111,7 +111,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 |---|---|---|
 | 19.1↑a | distanța exactă la contur și cele patru profiluri, pure, cu oracolul pe hârtie (cercul, pătratul, inelul, litera cu gol) | nu (fără interfață) |
 | 19.1↑b | „Strat din formă…”: vectorii aleși + relieful ales → strat nou, în worker; panoul cu profilul, H, α, ρ, z₀, limita, scara | da: compusul nou se taie (cupola tăiată, judecată de oracolul 3D) |
-| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v33, cu migrarea și corpusul de aur) | nu |
+| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v34, cerut întâi sesiunii principale; v33 e al frezelor, cu migrarea și corpusul de aur) | nu |
 | 19.1↑d | Zero și Zero Rest | da, prin compus |
 | 19.1↑e | relieful din text | da, prin compus |
 | 19.1↑f | operațiile simple: scalarea, negativul, limita, planul înclinat | da, prin compus |
@@ -134,8 +134,8 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 1. **Ce ține un strat din formă sau din text:**
    - **a) Rețeta, în document, lângă dale (recomandat):** contururile, copiate în sistemul reliefului, profilul și valorile. Stratul
      se redeschide și se schimbă (altă înălțime, alt unghi), iar pe un alt calculator, unde dalele lipsesc, se reface din rețetă,
-     cu aceeași amprentă. Cere documentul v33. E mai mult decât pragul: acolo o formă se aplică o dată.
-   - b) Doar dalele (stratul copt), ca un strat din imagine: documentul rămâne v32, dar o schimbare înseamnă alt strat.
+     cu aceeași amprentă. Cere documentul v34 (v33 e al frezelor). E mai mult decât pragul: acolo o formă se aplică o dată.
+   - b) Doar dalele (stratul copt), ca un strat din imagine: documentul nu se schimbă, dar o schimbare înseamnă alt strat.
    - c) Legat de vectorii de pe foaie (se schimbă singur când se mută vectorul): cel mai mult de lucru, cu întrebări noi (vectorul
      șters, piesa pusă de mai multe ori).
 2. **Operațiile pe un strat:**
