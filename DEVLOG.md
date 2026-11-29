@@ -18154,3 +18154,17 @@ unu”). **Started:** 29.11, 22:28. **Completed:** 29.11, 22:40.
   pas, fără nicio probă căzută (runner lent: pasul rapid 45,5 min în loc de 30, e2e 39,5 în loc de 29). Limita job-ului
   e acum 120 de minute, cu motivul în `complet.yml`; dacă job-ul obișnuit trece de 90, se împarte în joburi paralele.
 
+## 2026-11-29 — Sesiunea principală: 3.Bb, probele cu praguri de timp se măsoară singure (Model: Claude Fable 5.2)
+
+**Prompt:** completul de pe `main` (46305760705, pe `8e2978ba`), roșu la două probe din 1 128 („Un CI roșu pe `main` e
+incidentul numărul unu”). **Started:** 29.11, 23:10. **Completed:** 29.11, 23:30.
+
+- **Ce a căzut:** `degrosare.spec.ts` (36,7 s la limita de 30 s; reparată în 3.Ba, încă neintrată în `main`) și
+  `export.viteza.spec.ts:115` (o tastă: 35,3 ms la pragul de 30). Același cod trecuse verde cu o oră înainte, în
+  completul stivei (46299291653).
+- **Cauza:** local, pe codul din `main`, o tastă ține 7,5–8,2 ms; cu 16 lucrători pe 4 nuclee, până la 20 ms, iar
+  deschiderea până la 936 ms (pragul, 1 s). Nu e o regresie de cod: probele sensibile la timp rulează în paralel cu probe
+  grele (bazinele de workere ale CAM-ului, simulării, reliefului, modelelor).
+- **Reparația:** proiectul Playwright `edge-timp` pentru `*.viteza.spec.ts`; `npm run e2e` rulează întâi `edge` și
+  `edge-pwa`, apoi `edge-timp` pe un singur lucrător. Pragurile, neschimbate (sunt ale liniei exportului).
+
