@@ -18118,3 +18118,21 @@ dreapta, „3D” tăiat). **Started:** 29.11, 19:14, pe `wip/3.Az-extensie-rand
 
 - `main` (`93b54b2b`, v33) adus în ramură; notele liniei trec pe v36 pentru forma `model`.
 - `App.tsx` cheamă curățarea bazei `cncvs2-modele` la pornire; proba e2e și otrava F07.
+
+## 2026-11-29 — Sesiunea principală: unirile 92–96 (cotele 10.4↑j, k, l; bara pe două rânduri 3.Az; „3D din modele”) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; cererile owner-ului din 29.11 despre cote și bară; raportul liniei
+„3D din modele” (`6a16d79c`). **Started:** 29.11, 20:55 (stiva `unire-2911v`, refăcută după căderea unirii n).
+**Completed:** 29.11, 22:15.
+
+- **Stiva:** `fce097da` + 10.4↑j (`4addaab6`) + 10.4↑k (`159d24fe`) + 3.Az (`4b3a680d`) + 20.1↑a, b, c-1…4 (`2dc8a1c9`)
+  + 10.4↑l (`f5c74714`). Ciocnirile: documentele, catalogul controalelor (scris din nou), traducerile, `App.tsx`
+  (curățarea rețelelor modelelor, după golirea coșului proiectelor).
+- **Porțile:** completul 46299291653, verde (unit 11 351 / 0, 12 sărite pe Linux; e2e 1 128 / 1 128; funcțiile pe
+  emulatoare 146 / 146; paginile 64 / 64); rapidul, verde. `main` nu se mișcase: au intrat chiar commit-urile probate.
+- **Incidentul:** completul primei stive (46292869471) căzuse la proba lui 10.4↑k (clicul pe „Păstrează unghiul”,
+  acoperit de panoul din dreapta cu fontul lat de pe Linux); reparat la cauză (`useInZona`), cu probele scrise întâi.
+- **Numerele schemei:** v34–v36 frezele (teșirea rămâne v36), v37 relieful, v38 „3D din modele”; următorul liber, v39.
+- **Publicarea:** `fce097da` pe test din 22:00 (proba de fum, bună); lotul acesta pleacă acum, cu serverul întâi.
+- **Mărimea:** pornirea 112,9 kB (cu ușa și cu Atelierul 118,7 / 125), totalul 992,6 / 1 200, `/admin` 139,6 / 200.
+

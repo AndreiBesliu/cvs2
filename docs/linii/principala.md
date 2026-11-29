@@ -155,8 +155,28 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 29.11.2026, seara (după a nouăzeci și una unire din cloud)
+## Starea pe 29.11.2026, noaptea (după a nouăzeci și șasea unire din cloud)
 
+- **29.11, 22:10: cotele 10.4↑j, k și l, bara pe două rânduri (3.Az) și „3D din modele” (20.1↑a, b, c-1…4) unite în
+  `main`** (`4addaab6`, `159d24fe`, `4b3a680d`, `2dc8a1c9`, `f5c74714`; unirile 92–96; `unire-2911v`, cu completul
+  46299291653 și rapidul verzi; `main` nu se mișcase, deci au intrat chiar commit-urile probate). PR-urile `#97`, `#99`,
+  `#98`, `#89`, `#100`.
+  - **Publicarea:** `fce097da` e pe test din 22:00 (proba de fum, bună). Lotul acesta pleacă acum; are funcția
+    `preferinte` și regulile Firestore schimbate, deci serverul pleacă întâi (`scripts/publica.ts` o face singur).
+  - **La porți, una peste alta, din `f5c74714`:** `unire-2911w` (`e77491c5`: + 15.C↑b; completul 46300210162),
+    `unire-2911x` (`fa9382be`: + 3.Cp a atelierului, `3fbb0552`; completul 46300584747), `unire-2911y` (`1053490e`:
+    + 15.C↑c, `25e2b691`, PR-ul `#102`; completul 46303541899). La verde, fiecare se reface peste registrul din `main` și
+    se compară codul cu al unirii probate (`git diff` gol în afara `.md`).
+  - **Numerele schemei, hotărâte la 22:05:** v34, v35, v36 frezele (16.B↑b, c, d: teșirea rămâne v36, cum e în ramura
+    ei); v37 relieful (19.1↑c); v38 „3D din modele” (forma `model`); următorul liber, v39. Scris celor trei linii.
+  - **Lotul frezelor:** `9dd9abe0` (16.B↑b, verde) și `392d4455` (c, c-2, d-1…d-3; completul 46302131869, în lucru).
+    Când linia scrie că e verde: două uniri peste stivă (`unire-2911z`), cu completul lor. Linia nu mai aduce `main`.
+  - **De scris liniilor, acum:** exportul (3.Az și modelele sunt în `main`: aduce `main`, își pune probele barei la zi,
+    raportează 28.8↑t–v); „3D din modele” (feliile ei sunt în `main`).
+  - **De scris mai târziu:** reliefului, când v36 e în `main`; liniei „3D din modele”, când v37 e în `main`; atelierului,
+    când 3.Cp e în `main` (împinge 3.Cq).
+  - **Linia Proiectelor:** b și c, gata; urmează 15.C↑d (proiectul legat de un fișier, Ctrl+S: `showSaveFilePicker`,
+    mânerul ținut în IndexedDB, proba cu mânere OPFS) și 15.C↑e (proiectele în cont: întâi ADR 0371, cu întrebările).
 - **29.11, 20:14: cotele 10.4↑h și 10.4↑i și rigla 6.W↑ unite în `main`** (`2c68c21b`, `d37f5223`, `4fb5d741`; unirile
   89–91; codul e al unirii m, `bdd9b960`, cu completul 46286847530 și rapidul verzi). PR-urile `#94`, `#95`, `#96`.
   - **La porți:** `unire-2911n` (`d46fa116` = m + cotele k `7df83c21`, cu j în ea, + 3.Az `53adcdbc`; completul
@@ -512,6 +532,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   copie de siguranță până spune owner-ul; probele pe imprimanta K1C și pe mașina CNC; `docs/faza0/`.
 
 ## Lecțiile
+
+- **Un set de otrăvuri pe emulatoare are un singur fișier de probă** (29.11, 10.4↑l): două fișiere rulate deodată pe
+  același emulator Firestore își șterg datele una alteia, iar baza iese roșie fără nicio otravă (15 căderi). Câte un set
+  pe fișier (`server`, `reguli`).
+- **O probă care cere „s-a închis” după un clic prinde și clipa în care panoul se redeschide singur** (29.11, 15.C↑c):
+  după `toHaveCount(0)` se mai face un drum până la baze și două cadre, apoi se cere din nou. Otrava care redeschidea
+  panoul scăpa.
+- **Clona otrăvurilor rămâne cu `dist/` al ultimei otrăvi:** înaintea unei rulări pe cod curat se face build din nou
+  (29.11: patru probe „căzute” pe cod bun erau ale otrăvii de dinainte).
 
 Lecțiile generale (probe, porți, mutații, Firestore, capcanele uneltelor) sunt în [lectii.md](lectii.md). Cele mai des
 folosite la unire și publicare:
