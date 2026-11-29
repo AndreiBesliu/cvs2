@@ -4,6 +4,7 @@
  * umbrit). Fără stare între cereri (ADR 0015): primește octeții dalelor și întoarce octeți; ce se arată e citit din dalele
  * cuantizate, deci e exact ce se salvează și ce se taie (§2).
  */
+import type { Matrice } from '../geom/matrice.ts';
 import { compune, type Mod } from '../relief/compunere.ts';
 import { adancimePng, citestePng, scriePngGri16 } from '../relief/png16.ts';
 import { asezaPeGrila } from '../relief/asezare.ts';
@@ -18,6 +19,7 @@ import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } f
 import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
 import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
 import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
+import { mascaContururi, mascaEstompare, motivEstompare, type Estompare } from '../relief/estompare.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -124,6 +126,23 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly strat: StratDeDesenat;
     readonly operatie: OperatieStrat;
+  }
+  | {
+    /**
+     * Estomparea liniară sau radială (ADR 0325 §5, felia 19.1↑h-2): masca pe grila reliefului, cu reperele pe foaie și matricea
+     * reliefului (din grilă pe foaie); răspunsul e stratul-mască, cu valori în [0, 1] pe toată grila.
+     */
+    readonly tip: 'estompare';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly matrice: Matrice;
+    readonly estompare: Estompare;
+  }
+  | {
+    /** Estomparea între două contururi (felia 19.1↑h-2), duse în grila reliefului ca la stratul din formă (`celulaFoaie`). */
+    readonly tip: 'estompare-contururi';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly contururi1: readonly ConturForma[]; readonly contururi2: readonly ConturForma[];
+    readonly intoarce: boolean;
   }
   | {
     /** Relieful ca imagine pe 16 biți (ADR 0322 §1): compusul straturilor vizibile, scris ca PNG gri pe 16 biți. */
@@ -367,6 +386,24 @@ async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<
   return dinValori(operatiePeStrat(v, g, c.operatie), g);
 }
 
+/** Estomparea liniară sau radială (ADR 0325 §5): masca pe grilă; o estompare greșită e refuzul `forma`, cu motivul. */
+async function estompare(c: Extract<CerereRelief, { tip: 'estompare' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
+  const motiv = motivEstompare(c.estompare);
+  if (motiv) return { ok: false, cod: 'forma', detaliu: motiv };
+  return dinValori(mascaEstompare(g, c.matrice, c.estompare), g);
+}
+
+/** Estomparea între contururi (ADR 0325 §5): masca pe grilă; contururile fără „între” dau refuzul `forma`, cu motivul. */
+async function estompareContururi(c: Extract<CerereRelief, { tip: 'estompare-contururi' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const r = mascaContururi({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi1, c.contururi2, c.intoarce);
+  if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
+  return dinValori(r.valori, g);
+}
+
 /**
  * Zero și Zero Rest (ADR 0325 §2): valorile stratului citite din dalele lui, cu partea aleasă a regiunii goală sau 0, apoi
  * stratul nou. Zero pe o regiune fără nicio celulă e refuzul `forma`; tot stratul golit, refuzul `gol`.
@@ -472,7 +509,7 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'spre-png' ? await sprePng(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {

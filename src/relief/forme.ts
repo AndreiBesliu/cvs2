@@ -252,7 +252,21 @@ const BLOC_MIC = 8;
  * capul fișierului.
  */
 export function distanteForma(g: GrilaForma, contururi: readonly Contur[]): Float64Array {
-  const { nx, ny, celula: c } = g, ls = laturi(contururi), m = regiune(g, bucati(ls));
+  const ls = laturi(contururi);
+  return distanteInMasca(g, ls, regiune(g, bucati(ls)));
+}
+
+/**
+ * Distanța exactă de la centrul fiecărei celule a grilei (înăuntru și în afară) la contur (estomparea între contururi, ADR 0325
+ * §5, felia 19.1↑h-2); fără nicio latură, NaN peste tot.
+ */
+export function distanteLaContur(g: GrilaForma, contururi: readonly Contur[]): Float64Array {
+  return distanteInMasca(g, laturi(contururi), new Uint8Array(g.nx * g.ny).fill(1));
+}
+
+/** Distanța exactă la laturile `ls` pe celulele măștii `m` (1); în rest, NaN. */
+function distanteInMasca(g: GrilaForma, ls: readonly Latura[], m: Uint8Array): Float64Array {
+  const { nx, ny, celula: c } = g;
   const d = new Float64Array(nx * ny).fill(NaN);
   if (ls.length === 0) return d;
   // Prefixele celulelor pline, ca un bloc fără nicio celulă a regiunii să se sară.

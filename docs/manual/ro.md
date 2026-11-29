@@ -1103,6 +1103,14 @@ mai abrupt se întinde în afară până la unghi, ca piesa să iasă din matri�
 relief foarte mare, o rază sau un unghi prea mare se refuză, cu cea mai mare valoare care încape. E un pas de anulare; un strat
 cu rețetă își pierde rețeta, spus înainte.
 
+**Estomparea:** cu un relief ales, secțiunea **Estomparea** pune o mască (un strat nou, **Estompare**, în modul „înmulțește”)
+**Deasupra stratului** ales, care coboară lin relieful de sub ea spre planul zero: întreg la primul reper, șters la al doilea.
+**Liniară, între două puncte** (întreg în primul, șters în al doilea), **Radială, din centru** (întreg până la raza plină, șters
+de la rază) sau **Între două contururi**: întreg pe vectorii aleși alături de relief, șters pe ultimul ales (Shift + clic), cu
+contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea implicită: de la mijlocul laturii din stânga a
+reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
+E un pas de anulare.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

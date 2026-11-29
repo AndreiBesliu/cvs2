@@ -43,6 +43,7 @@ import { tintaStratForma } from '../model/stratForma.ts';
 import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
+import { EstompareRelief } from './EstompareRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -858,6 +859,12 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'relief' && tinta.inchise > 0 && (
         <ZeroRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/zero`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
           alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Estomparea (ADR 0325 §5, felia 19.1↑h-2): o mască deasupra unui strat al reliefului ales, cu sau fără vectori alături. */}
+      {onStratForma && tinta.fel === 'relief' && (
+        <EstompareRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/estompare`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
+          idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (

@@ -1136,6 +1136,14 @@ steeper than the **Angle from vertical**: a steeper wall spreads outwards until 
 mould, and the peaks stay; the empty cells, as for smoothing. On a very large relief, a radius or an angle that is too large is
 refused, with the largest value that fits. It is one undo step; a layer with a recipe loses it, said beforehand.
 
+**Fade:** with a relief selected, the **Fade** section adds a mask (a new layer, **Fade**, in the “multiply” mode) **Above the
+layer** chosen, which lowers the relief under it smoothly towards the zero plane: full at the first mark, gone at the second.
+**Linear, between two points** (full at the first, gone at the second), **Radial, from a centre** (full up to the full radius,
+gone from the radius) or **Between two outlines**: full on the vectors chosen next to the relief, gone on the last one chosen
+(Shift + click), with the outlines one inside the other or apart. A mark left empty takes its default: from the middle of the
+relief’s left side to its right side, or from its centre to half of the shorter side. **Reverse** swaps the marks. It is one
+undo step.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window
