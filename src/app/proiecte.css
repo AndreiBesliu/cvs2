@@ -233,3 +233,16 @@
   overflow-wrap: anywhere;
 }
 
+/* Panoul „Salvează ca fișier…” (ADR 0370 §3): sub listă, cât se alege fișierul. */
+.proiecte-fisier {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--margine);
+  border-radius: var(--r-2);
+}
+
+.proiecte-fisier p {
+  margin: 0;
+}
+

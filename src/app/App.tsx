@@ -361,6 +361,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const focusSetari = useRef<Element | null>(null);
   /** Fereastra „Proiectele” (ADR 0370 §6), tot cu locul focusului de dinainte. */
   const [proiecte, setProiecte] = useState(false);
+  /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
+  const [fisierProiect, setFisierProiect] = useState<File | null>(null);
   const focusProiecte = useRef<Element | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
   const salvare = useRef<Promise<unknown>>(Promise.resolve());
@@ -1306,7 +1308,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const pornesteImport = (fisiere: readonly File[], punct: { readonly x: number; readonly y: number } | null, de?: string): void => {
     // Fila care doar citește nu importă (ca butonul, oprit): o lăsare pe planșă nu mai deschide un dialog care rămâne
     // pentru totdeauna la „Se citește fișierul…” (recenzia A).
-    if (!fisiere[0] || doarCiteste(mod)) return;
+    if (!fisiere[0]) return;
+    // Un fișier de proiect nu e un import în desen: îl ia fereastra „Proiectele”, după o întrebare.
+    if (/\.cvs2$/i.test(fisiere[0].name)) {
+      focusProiecte.current = document.activeElement;
+      setFisierProiect(fisiere[0]);
+      setProiecte(true);
+      return;
+    }
+    if (doarCiteste(mod)) return;
     setCoadaImport({ fisiere, punct, ...(de === undefined ? {} : { de }) });
   };
   /**
@@ -1848,7 +1858,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} fisierLasat={fisierProiect} onInchide={() => { setProiecte(false); setFisierProiect(null); }}
           focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (

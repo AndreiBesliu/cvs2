@@ -574,6 +574,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   unui proiect din afara ferestrei o face într-o singură tranzacție (citește și scrie înregistrarea aceea), nu prin
   lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
   `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
+  **Fișierul `.cvs2` (ADR 0370 §3, §4, feliile 15.C↑b-1…b-3)** gata pe 29.11, pe aceeași linie (ramura
+  `wip/15.C-proiecte-b`). În fereastra „Proiectele”: **Salvează ca fișier…** (panoul cu mărimea în ambele feluri și bifa
+  „Fără imagini și reliefuri”) și **Deschide un fișier…** (fișierul intră în listă ca proiect nou, cu imaginile și
+  reliefurile puse în bazele lor; nu acoperă nimic); un `.cvs2` lăsat pe planșă deschide fereastra cu o întrebare; se
+  deschid și documentul simplu (`.json`) și cel atașat unei raportări (`.json.gz`). Formatul e pur, în
+  `src/app/fisierCvs2.ts` (arhiva stocată, cu aceiași octeți din aceleași intrări; cititorul cu refuzurile lui), iar
+  partea din browser în `src/app/proiectFisier.ts` (la cerere, cu fereastra). **Un fișier deschis trece prin ușa
+  proiectului salvat (`documentDinText`, `src/app/proiectLocal.ts`): nu se scrie altă ușă.** **O resursă nouă a
+  documentului, ținută în browser după amprentă (ca imaginile și reliefurile; de pildă rețelele modelelor 3D), își cere
+  felul ei în `fisierCvs2.ts` (`FelResursa`, `caleResursa`), strângerea și punerea la loc în `proiectFisier.ts`, cazul ei
+  în corpus (`scripts/cvs2-corpus.ts`) și valorile pe hârtie în oracolul Python (`test/oracles-py/cvs2_fisier.py`, pas în
+  jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.** Documentul rămâne v33; nimic pe server.
+  Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,

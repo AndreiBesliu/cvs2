@@ -2707,6 +2707,17 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
 - **Șterge** mută proiectul în **Proiecte șterse**, sub listă, fără să întrebe: de acolo, **Readu-l** îl pune înapoi,
   timp de 30 de zile (rândul spune câte au rămas). **Șterge de tot…** îl șterge pe loc, după o întrebare, și nu se mai
   poate readuce; după 30 de zile, proiectul pleacă singur, la o pornire a aplicației.
+- **Salvează ca fișier…** descarcă o copie a proiectului, `<nume>.cvs2`: documentul, desenul de pe cartonaș și, sub
+  amprenta lor, imaginile de pe foi și reliefurile. Panoul spune mărimea în ambele feluri; cu **Fără imagini și
+  reliefuri**, fișierul iese mic, dar pe alt calculator acelea vor lipsi. Proiectul rămâne și în browser: fișierul e o
+  copie, de pus la păstrare sau de dus pe alt calculator. Fonturile tale și „Frezele mele” nu intră în el (literele și
+  frezele folosite sunt deja în document).
+- **Deschide un fișier…** aduce un fișier `.cvs2` în listă, ca proiect nou, cu imaginile și reliefurile lui puse în
+  browser; nu acoperă nimic (un nume deja folosit primește „(2)”). Un fișier care nu e un proiect, unul stricat sau
+  unul salvat de o versiune mai nouă a aplicației e refuzat, cu motivul. Un `.cvs2` **lăsat pe planșă** deschide
+  fereastra cu întrebarea „Aduci … în listă?”: **Adu-l** face același lucru. Se deschide și **documentul simplu** al
+  unui proiect (`.json`, sau `.json.gz`, cum îl atașează o raportare): intră în listă cu numele fișierului, fără
+  imagini și reliefuri.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
