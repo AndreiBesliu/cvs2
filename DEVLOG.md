@@ -17740,3 +17740,23 @@ următoare din ADR 0370, acceptat).
 - **Mărimea:** pornirea neschimbată (112,7 kB), totalul 973,8 → 975,2 / 1 200 kB.
 - **Otrăvurile:** `test/otravuri/15.Ca5.py`, 26 / 26 pe hârtie; cele 24 din browser, în lucru.
 
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și treia unire, Proiectele a-1…a-3 (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (planul spus: cele trei felii ale Proiectelor, într-un singur lot); ordinul în vigoare, „unește
+ce se poate”.
+
+**Started:** 15:48 (unirea pregătită cât rulau porțile).
+**Completed:** 16:50.
+
+- **Verificat:** completul 46266474508 și rapidul 46266472428, verzi pe `5b6b21b9`; PR-ul `AndreiBesliu/cvs2#90`; fără
+  `.lucru/`. Coada CI-ului a fost lungă (șase complete deodată), deci rapidele au stat la rând peste 20 de minute.
+- **Unirea:** `63699ec3`, pregătită într-un worktree separat cât rulau porțile; arborele e al lui `5b6b21b9`.
+- **Registrul:** decizia, rândurile de stare, indexul liniilor, nota sesiunii principale, nota liniei.
+- **Numerele schemei:** v34 dat liniei frezelor (16.B↑b), v35 liniei „3D din modele” (20.1↑c), după un schimb (frezele
+  erau gata prima); cuvintele owner-ului din sesiunile lor, verificate în transcrieri.
+- **Porțile:** unit 11 204 / 0 (12 sărite, pe Linux), e2e 1 077 / 1 077, funcțiile pe emulatoare 142 / 142, paginile
+  62 / 62; pornirea 112,7 kB, totalul 972,6 / 1 200.
+- **Stiva de uniri**, pregătită cât rula completul: 3.Co (atelierul), 16.B↑a (frezele, v33), 18.1↑h-10 și 19.1↑a + b
+  (relieful), fiecare pe ramura ei de unire, cu completul pornit.
+- **Publicarea pe test:** lotul 74, cu 16.A↑f-6, pornită la unire.
+
