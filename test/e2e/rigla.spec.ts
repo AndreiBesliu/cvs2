@@ -80,3 +80,41 @@ test('formele care ies din foaie: linia de cotă continuă rigla, cu cât ies; �
   await scrie(page, 'pozitie-y', '20');
   await expect(page.locator('.rigla-cota')).toHaveCount(0);
 });
+
+test('fiecare riglă își scrie capătul: lățimea și înălțimea foii, și când nu cad pe o gradație; eticheta gradației de sub capăt se sare', async ({ page }) => {
+  await page.goto('/');
+  const sus = page.getByTestId('rigla-sus'), st = page.getByTestId('rigla-stanga');
+  const capSus = page.getByTestId('rigla-capat-sus'), capSt = page.getByTestId('rigla-capat-stanga');
+  await expect(capSus).toHaveText('300');
+  await expect(capSt).toHaveText('200');
+  // Eticheta stă în riglă, înaintea capătului: se termină la 3 px de marginea din dreapta a foii, respectiv de cea de sus.
+  const f = await foaiePeEcran(page);
+  const c = await cutie(page, 'rigla-capat-sus'), cs = await cutie(page, 'rigla-capat-stanga');
+  expect(Math.abs(c.x + c.width - (f.dr - 3)), `capătul de sus se termină la ${c.x + c.width}, foaia la ${f.dr}`).toBeLessThan(1.5);
+  expect(c.x, 'și încape în riglă').toBeGreaterThan(f.st);
+  expect(Math.abs(cs.y - (f.sus + 3)), `capătul din stânga începe la ${cs.y}, foaia la ${f.sus}`).toBeLessThan(1.5);
+  // Gradația din capăt nu-și scrie eticheta a doua oară.
+  await expect(sus.locator('text', { hasText: /^300$/ })).toHaveCount(1);
+  await expect(st.locator('text', { hasText: /^200$/ })).toHaveCount(1);
+
+  // O foaie de 305 × 203: capetele scriu 305 și 203; „300” și „200” ar ajunge sub ele și se sar; „250” și „150” rămân.
+  await scrie(page, 'foaie-latime', '305');
+  await scrie(page, 'foaie-inaltime', '203');
+  await expect(capSus).toHaveText('305');
+  await expect(capSt).toHaveText('203');
+  await expect(sus.locator('text', { hasText: /^300$/ })).toHaveCount(0);
+  await expect(sus.locator('text', { hasText: /^250$/ })).toHaveCount(1);
+  await expect(st.locator('text', { hasText: /^200$/ })).toHaveCount(0);
+  await expect(st.locator('text', { hasText: /^150$/ })).toHaveCount(1);
+
+  // Mărită, cu mausul lângă colțul din stânga-jos, până când capătul din dreapta și cel de sus ies din pânză: riglele nu le
+  // mai scriu (nu sunt la vedere), iar gradațiile rămân.
+  const p = await cutie(page, 'panza');
+  const v = await vedere(page);
+  await page.mouse.move(p.x + v.tx + 20, p.y + v.ty - 20);
+  await page.mouse.wheel(0, -1200);
+  await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara * 3);
+  await expect(capSus).toHaveCount(0);
+  await expect(capSt).toHaveCount(0);
+  expect(await sus.locator('text').count()).toBeGreaterThan(1);
+});
