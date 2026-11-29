@@ -10,19 +10,16 @@ on:
 permissions:
   contents: read
 
+# 30.11 (felia 3.Bc): job-ul unic ajunsese la 65–80 de minute (pasul rapid 30–45, e2e 29–40, emulatoarele 8), iar probele
+# sensibile la timp cădeau când rulau lângă cele grele. Acum sunt patru joburi în paralel, pe mașini separate: nivelul
+# rapid, e2e-ul în două felii, probele cu praguri de timp singure și emulatoarele. Rularea e verde doar cu toate verzi, deci
+# cine o citește (`scripts/cloud/ci-si-publica.sh`, `gh run list --workflow complet.yml`) nu se schimbă.
 jobs:
-  complet:
-    name: Nivelul complet
+  rapid:
+    name: Nivelul rapid
     runs-on: ubuntu-24.04
-    # Testele unitare, nefeliate aici, trec de 10 minute pe mașina CI-ului din felia 2.5c (oracolul intrărilor cu rampă).
-    # 24.10: nivelul rapid singur ia 14–24 min după runner, iar tot job-ul ajunsese la 29,3 min (20.10, verde); o rulare
-    # mai lentă a fost oprită la 30 min în ultimul pas. Noaptea nu e grăbită: 60 de minute.
-    # 23.11: job-ul ia 44–60 de minute după runner (pasul rapid 23–35, e2e 16–21); completul unirii lui 3.Tq s-a încheiat
-    # verde la 59 min 54 s. Limita e 90, ca un runner lent să nu facă roșu un complet bun.
-    # 29.11: job-ul ia 65–72 de minute (pasul rapid 30, e2e 29, emulatoarele 8); pe un runner lent (pasul rapid 45,5, e2e
-    # 39,5) completul unei uniri a fost oprit la 90, în ultimul pas, fără nicio probă căzută. Limita e 120. Dacă job-ul
-    # obișnuit trece de 90, se împarte în joburi paralele (unitare, browser, emulatoare), nu i se mai ridică limita.
-    timeout-minutes: 120
+    # Singur pe mașină, pasul ia 23–45 de minute după runner (unitarele, nefeliate aici, și build-ul determinist).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,22 +31,30 @@ jobs:
         run: npm --prefix functions ci
       - name: Nivelul rapid
         run: npm run rapid
+
+  # E2e-ul pe dist/, în Edge, în două felii (`--shard`, pe fișiere): proiectele `edge` și `edge-pwa`. Probele cu praguri de
+  # timp (`edge-timp`) au jobul lor, mai jos. Local, `npm run e2e` le rulează pe toate, ca înainte.
+  browser:
+    name: E2e pe dist/, în Edge (felia ${{ matrix.felia }} din 2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        felia: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
       - name: Edge, pentru e2e
         run: npx playwright install --with-deps msedge
       - name: Build-ul servit
         run: npm run build
-      - name: E2e pe dist/, în Edge
-        run: npm run e2e
-      # Emulatoarele Auth, Firestore și Functions (ADR 0039, 0040): jurnalul de erori, regulile, callable-urile și pagina
-      # /admin cap-coadă (în Edge, pe dist/). Firestore cere Java ≥ 21.
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Firebase CLI, fixat
-        run: npm install -g firebase-tools@15.18.0
-      - name: Testele pe emulatoare
-        run: npm run test:emulator
+      - name: E2e pe dist/, în Edge (felia ${{ matrix.felia }} din 2)
+        run: npx playwright test --project=edge --project=edge-pwa --shard=${{ matrix.felia }}/2
       # O probă care cade doar aici (Linux, alt font, altă viteză) trebuie să-și spună motivul (13.A↑c): contextul paginii la
       # cădere (`error-context.md`) intră în jurnal, iar urmele și capturile rămân o săptămână, ca artefact.
       - name: Contextul probelor căzute, în jurnal
@@ -64,7 +69,78 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: probe-cazute
+          name: probe-cazute-browser-${{ matrix.felia }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Probele cu praguri de timp (`*.viteza.spec.ts`, felia 3.Bb), singure pe mașina lor, pe un singur lucrător.
+  timp:
+    name: Probele cu praguri de timp, singure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Edge, pentru e2e
+        run: npx playwright install --with-deps msedge
+      - name: Build-ul servit
+        run: npm run build
+      - name: Probele cu praguri de timp
+        run: npx playwright test --project=edge-timp --workers=1
+      - name: Contextul probelor căzute, în jurnal
+        if: failure()
+        run: |
+          find test-results -name error-context.md 2>/dev/null | head -20 | while read -r f; do
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
+
+  # Emulatoarele Auth, Firestore, Functions și Storage (ADR 0039, 0040): jurnalul de erori, regulile, callable-urile și
+  # pagina /admin cap-coadă (în Edge, pe dist/). Firestore cere Java ≥ 21.
+  emulatoare:
+    name: Testele pe emulatoare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Dependențele funcțiilor
+        run: npm --prefix functions ci
+      - name: Edge, pentru paginile de pe emulatoare
+        run: npx playwright install --with-deps msedge
+      - name: Build-ul servit
+        run: npm run build
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Firebase CLI, fixat
+        run: npm install -g firebase-tools@15.18.0
+      - name: Testele pe emulatoare
+        run: npm run test:emulator
+      - name: Contextul probelor căzute, în jurnal
+        if: failure()
+        run: |
+          find test-results -name error-context.md 2>/dev/null | head -20 | while read -r f; do
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
+      - name: Urmele probelor căzute
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: probe-cazute-emulatoare
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
