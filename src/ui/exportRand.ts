@@ -217,15 +217,50 @@ export type FormaRand =
 /** Raza colțului cu care pornește o toroidală aleasă pe rând (ADR 0303, felia 16.A↑e-4), în mm. */
 export const RAZA_COLT_IMPLICITA = 1;
 
-/** Aceeași formă: același fel, cu același unghi și vârf (V) sau aceeași rază a colțului (toroidala); lipsă = plată. */
+/** Pasul la care „Frezele mele” țin punctele unei siluete desenate: `PAS_PUNCT` din model (0,0001 mm), scris aici fiindcă interfața nu-l importă. */
+const PAS_SILUETA = 1e-4;
+/** Cel mult atâtea puncte are o siluetă (`PUNCTE_MAXIM` din model). */
+const PUNCTE_SILUETA = 200;
+// Împărțit la 10 000, ca `rotunjit` din model: împărțirea dă exact numărul zecimal scris.
+const rotunjitSilueta = (x: number): number => Math.round(x / PAS_SILUETA) / 1e4;
+
+/**
+ * Silueta ținută a unui profil (ADR 0304 §5, felia 16.A↑f-6): punctele cum le-ar ține „Frezele mele” într-o freză „Desenată”,
+ * ca `puncteDesenate` din model (paza: `export.profilInapoi.test.ts`): rotunjite la 0,0001 mm, afară de raza capătului; un punct
+ * al cărui r nu mai crește strict după rotunjire pleacă (afară de capăt), iar h nu scade. Null pentru o siluetă care nu se poate
+ * ține așa (sub 2 sau peste 200 de puncte, valori care nu sunt numere, capătul la r ≤ 0).
+ */
+export function siluetaTinuta(puncte: readonly (readonly [number, number])[]): Array<[number, number]> | null {
+  if (puncte.length < 2) return null;
+  const R = puncte[puncte.length - 1]![0];
+  if (!Number.isFinite(R) || !(R > 0)) return null;
+  const rez: Array<[number, number]> = [[0, 0]];
+  for (let i = 1; i < puncte.length; i++) {
+    const ultim = i === puncte.length - 1;
+    const r = ultim ? puncte[i]![0] : rotunjitSilueta(puncte[i]![0]), h = rotunjitSilueta(puncte[i]![1]);
+    if (!Number.isFinite(r) || !Number.isFinite(h)) return null;
+    while (ultim && rez.length > 1 && rez[rez.length - 1]![0] >= R) rez.pop();
+    const [rl, hl] = rez[rez.length - 1]!;
+    if (!ultim && !(r > rl)) continue;
+    rez.push([ultim ? R : r, Math.max(h, hl)]);
+  }
+  return rez.length >= 2 && rez.length <= PUNCTE_SILUETA ? rez : null;
+}
+
+/**
+ * Aceeași formă: același fel, cu același unghi și vârf (V), aceeași rază a colțului (toroidala) sau aceeași siluetă ținută
+ * (profilul, felia 16.A↑f-6: o copie din proiect și freza „Desenată” pusă înapoi din ea diferă doar prin rotunjirea la 0,0001 mm,
+ * deci sunt aceeași freză); lipsă = plată.
+ */
 export function formeEgale(a: FormaRand | undefined, b: FormaRand | undefined): boolean {
   const egal = (x: number, y: number): boolean => Math.abs(x - y) < 1e-9;
   if (a === undefined || b === undefined) return a === b;
   if (a.tip === 'v') return b.tip === 'v' && egal(a.unghi, b.unghi) && egal(a.varf ?? 0, b.varf ?? 0);
   if (a.tip === 'toroidala') return b.tip === 'toroidala' && egal(a.raza, b.raza);
   if (a.tip === 'profil') {
-    return b.tip === 'profil' && a.puncte.length === b.puncte.length
-      && a.puncte.every(([r, h], i) => egal(r, b.puncte[i]![0]) && egal(h, b.puncte[i]![1]));
+    if (b.tip !== 'profil') return false;
+    const x = siluetaTinuta(a.puncte) ?? a.puncte, y = siluetaTinuta(b.puncte) ?? b.puncte;
+    return x.length === y.length && x.every(([r, h], i) => egal(r, y[i]![0]) && egal(h, y[i]![1]));
   }
   return b.tip === 'bila';
 }
@@ -485,7 +520,10 @@ export function stareOrigine(loc: LocFrezaRand, biblioteca: readonly FrezaOferit
 export function cuValorileNoi(p: Rand, unde: UndeFreza, f: FrezaOferita, text: (x: number) => string = String): Partial<Rand> {
   const s = f.scula, d = text(s.diametru), origine = s.origine;
   if (unde === 'scula') {
-    return { diametruScula: d, ...campuriForma(s.forma, text), origineScula: origine };
+    // Aceeași siluetă ținută (felia 16.A↑f-6): punctele rândului rămân, deci Exportă scrie aceeași siluetă, octet cu octet.
+    const acum = formaDinRand(p);
+    const aceeasiSilueta = acum?.tip === 'profil' && s.forma?.tip === 'profil' && formeEgale(acum, s.forma);
+    return { diametruScula: d, ...(aceeasiSilueta ? {} : campuriForma(s.forma, text)), origineScula: origine };
   }
   if (unde === 'fund') return { diametruSculaFund: d, origineFund: origine };
   if (unde === 'dop') return { diametruSculaDop: d, origineDop: origine };
@@ -503,8 +541,8 @@ export function cuValorileNoi(p: Rand, unde: UndeFreza, f: FrezaOferita, text: (
  */
 export type CopieRand = {
   readonly id: string; readonly rev: number; readonly nume: string; readonly numar: number; readonly diametru: number;
-  /** Forma copiei; fără profilul desenat: copia ține doar punctele, nu felul parametric, deci nu se pune înapoi (16.A↑f-3). */
-  readonly forma?: Exclude<FormaRand, { readonly tip: 'profil' }>;
+  /** Forma copiei; un profil (16.A↑f-6) ține punctele siluetei, iar aplicația îl pune înapoi ca freză „Desenată”. */
+  readonly forma?: FormaRand;
   readonly regim?: { readonly turatie: number; readonly avans: number; readonly plonjare: number };
   readonly tais?: number;
   readonly pas: number | null; readonly pasLateral: number | null;
@@ -519,16 +557,13 @@ export type RezultatInapoi =
   | { readonly ok: false; readonly motiv: 'plina' | 'versiune' | 'valori' | 'exista' | 'eroare' };
 
 /**
- * Copia frezei de pe locul `unde` al rândului; null fără origine, pe un loc care nu e pe rând, cu T-ul ori Ø de necitit, sau cu
- * un profil desenat.
+ * Copia frezei de pe locul `unde` al rândului; null fără origine, pe un loc care nu e pe rând sau cu T-ul ori Ø de necitit. Un
+ * profil se copiază cu punctele lui (felia 16.A↑f-6).
  */
 export function copieDeReadus(p: Rand, unde: UndeFreza): CopieRand | null {
   const loc = locuriFreze(p).find((l) => acelasiLoc(l.unde, unde));
   const o = loc?.origine;
   if (!loc || !o) return null;
-  // Profilul desenat (ADR 0304): copia ține punctele, nu felul și valorile profilului parametric, deci n-are freză de pus înapoi
-  // (editorul siluetei desenate vine în f-5).
-  if (loc.forma?.tip === 'profil') return null;
   const numarText = unde === 'scula' ? p.numarScula : unde === 'fund' ? p.numarSculaFund : unde === 'dop' ? p.numarSculaDop
     : unde === 'banda' ? p.numarSculaBanda : (unde.rest === 'fund' ? p.restFund : unde.rest === 'dop' ? p.restDop : p.rest)[unde.k]?.numar;
   const pasLateralText = unde === 'scula' ? (p.tip === 'buzunar' ? p.pasLateral : null) : unde === 'fund' ? p.pasLateralFund

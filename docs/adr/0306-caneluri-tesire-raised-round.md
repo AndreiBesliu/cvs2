@@ -204,6 +204,7 @@ proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiu
     RE0–RE8, `test/unit/document.v33.oracol.test.ts`, scrisă întâi; corpusul de aur la v33 (o margine cu decalarea −1).
   - Otrăvurile: `test/otravuri/16.B-a.py`, 24 / 24 prinse.
 - **Neschimbate:** nimic pe server; programul fără decalare, octet cu octet.
+- **Mărimea:** totalul 968,0 → 968,8 kB (+0,8, cu f-6 în bază; plafonul 1 200), pornirea neschimbată (112,1 / 125).
 
 ## Se redeschide dacă
 

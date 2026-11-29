@@ -10,7 +10,7 @@ gata de unit pe 27.11 (`e5bdde83`, PR-ul #71), UNITĂ (`0d2a8c2c`); 16.A↑e-3 (
 16.A↑e-5 (buzunarul cu bila și cu toroidala, cu creasta pe fund) raportată gata de unit pe 27.11 (`106b4a51`, PR-ul #74);
 16.A↑e-6 (profilul pe o parte cu bila și cu toroidala, cu adâncimea cel puțin raza colțului) pe `wip/16.A-freze-e`, peste ea;
 ADR 0304 PROPUS pe 27.11 (profilul desenat), mers cu recomandările; 16.A↑f-1 (documentul v32, nucleul) și 16.A↑f-2 (canelura) UNITE
-în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); linia n-are felie pornită_
+în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); 16.A↑f-6 („Pune-o înapoi în bibliotecă” pentru o freză profilată, ca „Desenată”) pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului_
 
 Pornită pe 23.11.2026, în sesiunea cloud a liniei, la cererea owner-ului: „Vreau sa pot crea freze l sau profiluri de freze in
 aplicatie si sa le salvez in cont”. Rândurile din prag: „Bibliotecă de freze cu geometrie reală (dreaptă, bilă, toroidală, V,
@@ -22,9 +22,20 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 
 La cuvântul owner-ului transmis de sesiunea principală pe 29.11 („ok, ridica plafonul la 1200 kB si porneste cele patru si poti incepe 4.Proiectele”), linia ia restul etapei 16: canelurile cu capete în rampă și încrucișări împletite, teșirea cu profil, Raised Round și roundover-ul cu decalare. **ADR 0306 propus** (`docs/adr/0306-caneluri-tesire-raised-round.md`), pe `wip/16.B-etapa16`, din `main`; feliile 16.B↑a–f. Schița, cu desenele și formularul celor șase întrebări (răspunsurile se salvează în pagină, în `raspunsuri/owner`, doar de owner; un vizitator obișnuit e refuzat, verificat): <https://claude.ai/artifact/HEdnjCoMmdwCHaNr4dp9uB>. **Acceptat pe 29.11, cu recomandările (1a–6a)**: răspunsurile owner-ului din schiță (12:06), confirmate în sesiune („am răspuns la întrebări, mergem cu recomandările”). **16.B↑a gata pe 29.11** (roundover-ul cu decalare, documentul v33, dat de sesiunea principală la 14:25): câmpul `decalare` pe o margine profilată, cu minus spre piesă (umărul) și fără minus spre deșeu; limita spre deșeu e retragerea muchiei la adâncime, r(d) − r(0), nu R − r(0) (găsită de proba e2e, scrisă în precizarea din §5). Oracolul canelurilor împletite îl scrie o sesiune separată, fără `src/`, înaintea lui 16.B↑c, după ce owner-ul spune „da” la durata și costul în tokeni (cerute de sesiunea principală: schița spunea doar durata). **Un câmp nou ia de acum v34**, cerut întâi sesiunii principale. Următoarea: 16.B↑b (rampele canelurii).
 
-### Unde am rămas (28.11, după-amiaza; pentru o sesiune nouă)
+### Unde am rămas (29.11; pentru o sesiune nouă)
 
-**Linia n-are felie pornită.** Pe 28.11, la cuvântul owner-ului („Porneste sesiunile, pune-le sa continue cu ce aveau la
+**16.A↑f-6, pe `wip/16.A-freze-f6`** (din `main` `2b8a572f`), la „continua cu recomandările” al owner-ului, spus în sesiunea
+liniei pe 29.11: „Pune-o înapoi în bibliotecă” pentru o freză profilată (rotunjirea, ogee-ul, panoul), ca freză „Desenată”, cu
+silueta ținută la 0,0001 mm. „Aceeași siluetă” e acum silueta ținută, în fereastră (`formeEgale`, `siluetaTinuta`, cheia
+ciocnirii T) și în lucrare (`job.ts`, prin `src/model/siluetaTinuta.ts`); rândul își păstrează punctele, deci programul rămâne
+același, octet cu octet. ADR 0304, „Implementarea (16.A↑f-6)”; otrăvurile `test/otravuri/16.A-f6.py`, 13 / 13.
+
+- **De ținut minte:** interfața nu importă modelul, deci `siluetaTinuta` (în `exportRand.ts`) e o copie a lui `siluetaDinLinii`;
+  paza lor e în `export.profilInapoi.test.ts`, pe tot catalogul. O schimbare a rotunjirii se face în amândouă.
+- **Ce urmează după f-6:** d (calibrarea), după placa 4; restul, la cuvântul owner-ului. Idei rămase: un material per foaie cu
+  „Toate foile” (azi, nota se socotește cu foaia activă); fz și Vc ținute în set (3b din ADR 0305).
+
+**Înainte de f-6.** Pe 28.11, la cuvântul owner-ului („Porneste sesiunile, pune-le sa continue cu ce aveau la
 rand”), au intrat în `main` f-5 și g:
 
 - **16.A↑f-5 (silueta desenată în „Frezele mele”)**, unită în `6d593c2a`, din `f5bcb2b9` (PR-ul #83). ADR 0304,
@@ -32,9 +43,8 @@ rand”), au intrat în `main` f-5 și g:
 - **16.A↑g-1…g-3 (valorile pe material, calculatorul avansului)**, unită în `47559857`, cu relieful, din `cb446b9d` (PR-ul #84).
   ADR 0305, cu alegerile 1a–4a ale owner-ului (recomandarea aplicată); otrăvurile `test/otravuri/16.A-g.py`, 36 / 36.
 - Documentul rămâne v32; nimic pe server.
-- **Ce urmează:** d (calibrarea), după placa 4. Orice altceva pornește la cuvântul owner-ului. Idei rămase: „Pune-o înapoi în
-  bibliotecă” pentru o copie cu profil; un material per foaie cu „Toate foile” (azi, nota se socotește cu foaia activă); fz și
-  Vc ținute în set (3b din ADR 0305).
+- **Ce urma atunci:** d (calibrarea), după placa 4; ideile rămase: „Pune-o înapoi în bibliotecă” pentru o copie cu profil
+  (făcută în f-6), un material per foaie cu „Toate foile”, fz și Vc ținute în set.
 - **De ținut minte de pe 28.11:** sesiunea principală poate pune o felie peste o altă unire, pe ramura ei de unire, și cere
   porțile pe un commit anume. Atunci `main` nu se mai aduce în ramură până nu spune ea.
 - **Unealta otrăvurilor:** spec-urile e2e ale unei liste stau în `E2E = [...]`, nu în `SETURI`. Altfel rulează toată suita.

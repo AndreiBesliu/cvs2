@@ -161,6 +161,11 @@ test('același T cu două siluete diferite e două freze: refuzat; aceeași silu
   // Profilul față de bilă, același T: tot două freze.
   assert.match(motiv(doc([op({ scula: scula(1, 8, P(RUND)) }), op({ id: 'o2', scula: scula(1, 8, { tip: 'bila' }), adancime: 0.5 })])), /T1 are două freze/);
   assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)) }), linie2(RUND)])), '');
+  // Aceeași siluetă ținută la 0,0001 mm (felia 16.A↑f-6): punctele mutate cu mai puțin de o jumătate de pas (o copie din proiect
+  // și freza „Desenată” pusă înapoi din ea) sunt aceeași freză; mutate cu un pas întreg, altă siluetă.
+  const muta = (dx: number): Pct[] => RUND.map(([r, hh], k): Pct => (k === 0 || k === RUND.length - 1 ? [r, hh] : [r + dx, hh + dx]));
+  assert.equal(motiv(doc([op({ scula: scula(1, 8, P(RUND)) }), linie2(muta(0.00004))])), '');
+  assert.match(motiv(doc([op({ scula: scula(1, 8, P(RUND)) }), linie2(muta(0.0001))])), /altă siluetă/);
 });
 
 test('raportul foilor numește freza profilată, nu ca pe o plată de același Ø', () => {

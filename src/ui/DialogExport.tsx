@@ -37,7 +37,7 @@ import {
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -760,9 +760,10 @@ export function DialogExport(
   ): void => {
     const m = scule.get(n) ?? new Map<string, string>();
     // Bila (ADR 0312) și toroidala (ADR 0303, cu raza colțului): același diametru cu altă formă e altă freză. ADR 0092: același
-    // unghi cu alt vârf e altă freză. Profilul desenat (ADR 0304): altă siluetă e altă freză.
+    // unghi cu alt vârf e altă freză. Profilul desenat (ADR 0304): altă siluetă e altă freză; aceeași siluetă e cea ținută la
+    // 0,0001 mm (`siluetaTinuta`, felia 16.A↑f-6), ca în lucrare.
     const rotunda = bila || razaColt !== null || profil !== null;
-    const cheie = profil !== null ? `${cheieFreza(d, null, null)} profil ${profil.map(([x, y]) => `${x} ${y}`).join(';')}`
+    const cheie = profil !== null ? `${cheieFreza(d, null, null)} profil ${(siluetaTinuta(profil) ?? profil).map(([x, y]) => `${x} ${y}`).join(';')}`
       : cheieFreza(d, rotunda ? null : u, rotunda ? null : v, bila, bila ? null : razaColt);
     const varf = u !== null && v !== null && v > 0 ? v : null;
     m.set(cheie, profil !== null ? `Ø${fmtFreza.format(d)} mm ${t('export.raport.profilata')}` : bila ? `Ø${fmtFreza.format(d)} mm ${t('export.finisare.forma.bila')}`

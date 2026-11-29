@@ -2208,7 +2208,10 @@ A bit deleted from the library stays in the project, with the note “is no long
 library**: the bit goes back into **My bits** from the project's copy (the name, the T number, the diameter, the shape, the
 working values, the cutting length and the operation's steps; it no longer knows the number of flutes, the note or the group),
 and with the account open it also goes to the account. If its name was taken by another bit in the meantime, it comes back with a
-free name (for example “Flat Ø12 (2)”), which the operations with the same copy take too; **Export** writes it. A bit entered by
+free name (for example “Flat Ø12 (2)”), which the operations with the same copy take too; **Export** writes it. A profile bit
+(roundover, ogee, Roman ogee, raised panel) goes back as a **Drawn** bit, with the project's silhouette: the project knows its
+points, not the profile's kind and values. The points are kept to 0.0001 mm and the row keeps its silhouette, so the program does
+not change; the bit put back and the project's copy are the same bit, on the same T. A bit entered by
 hand that is the same as one in the library (same diameter, same shape) shows as **Entered by hand (as “…”)**, without changing
 anything in the project.
 

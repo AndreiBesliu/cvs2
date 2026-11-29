@@ -2121,7 +2121,10 @@ noi. O freză ștearsă din bibliotecă rămâne în proiect, cu nota „nu mai 
 freza intră la loc în **Frezele mele** din copia proiectului (numele, numărul T, diametrul, forma, valorile de lucru, tăișul și
 pașii operației; numărul de tăișuri, nota și grupul nu le mai știe), iar cu contul deschis pleacă și în cont. Dacă numele ei e
 luat între timp de altă freză, intră cu un nume liber (de pildă „Plată Ø12 (2)”), pe care îl iau și operațiile cu aceeași copie;
-**Exportă** îl scrie. O freză scrisă de mână, la fel cu una din bibliotecă (același diametru, aceeași formă), apare ca **Scrisă
+**Exportă** îl scrie. O freză profilată (rotunjire, ogee, ogee roman, panou ridicat) intră la loc ca freză **Desenată**, cu
+silueta din proiect: proiectul îi știe punctele, nu felul și valorile profilului. Punctele se țin la 0,0001 mm, iar rândul rămâne
+cu silueta lui, deci programul nu se schimbă; freza pusă înapoi și copia din proiect sunt aceeași freză, pe același T. O
+freză scrisă de mână, la fel cu una din bibliotecă (același diametru, aceeași formă), apare ca **Scrisă
 de mână (ca „…”)**, fără să schimbe nimic în proiect.
 
 **Ordinea tăierii** stă în listă, deasupra operațiilor. Operațiile apar în ordinea în care se taie, cu locul lor în stânga (fișa

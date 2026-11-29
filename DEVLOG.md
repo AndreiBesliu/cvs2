@@ -17562,6 +17562,28 @@ ce aveau la rand”): după f-5, „g (valorile pe material), tot cu recomandăr
 - **Mărimea:** totalul 967,5 / 1 000 kB, pornirea 112,1 kB (din completul combinat).
 - **Documentele:** decizia, Stare, nota principală, indexul liniilor; cifra plafonului din decizia reliefului, îndreptată.
 
+## 2026-11-29 — 16.A↑f-6: freza profilată pusă înapoi în bibliotecă, ca „Desenată” (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu recomandările” (owner-ul, în sesiunea liniei frezelor, după ce linia rămăsese fără felie pornită).
+**Started:** 29.11, 08:10, pe `wip/16.A-freze-f6`, din `main` `2b8a572f`. **Completed:** 29.11.
+
+- **Felia recomandată:** „Pune-o înapoi în bibliotecă” pentru o freză profilată, singura limită rămasă din f-3, posibilă
+  acum că biblioteca are felul „Desenată” (f-5). Sesiunea principală, anunțată la pornire.
+- **Probele întâi:** `export.profilInapoi.test.ts` (copia, freza din copie, aceeași siluetă cu martor, numărul T, rândurile
+  după, programul la octet, paza interfață = model pe 30 de profiluri), un caz nou în `canelura.profil.test.ts` (lucrarea) și
+  `export.profilInapoi.spec.ts` (rotunjirea exportată, ștearsă, pusă înapoi, programul la octet; pe alt rând, pe același T).
+- **Codul:** copia ține profilul (`copieDeReadus`); `frezaDinCopie` dă „Desenată”, cu silueta ținută; „aceeași siluetă” e
+  silueta ținută la 0,0001 mm în `formeEgale`, în cheia ciocnirii T și în lucrare (`job.ts`); `cuValorileNoi` păstrează
+  punctele rândului când silueta ținută e aceeași, deci Exportă scrie aceeași siluetă.
+- **Găsit pe drum:** a doua probă e2e a prins că fereastra și lucrarea spuneau „T7 are două freze” pentru copie și freza pusă
+  înapoi (punctele diferă doar prin rotunjire); de aici regula comună a siluetei ținute. Măsurătoarea a arătat că lucrarea
+  trăgea în workerul CAM tot desenul profilurilor doar pentru rotunjire: nucleul a ieșit în `src/model/siluetaTinuta.ts`.
+- **Otrăvurile** (`test/otravuri/16.A-f6.py`): 13 / 13 (12 pe model, 1 e2e); F08 scăpase, fiindcă paza n-avea o siluetă cu
+  h care scade.
+- **Mărimea:** pornirea 112,1 kB, neschimbată (cu ușa și cu Atelierul 117,9 / 125); totalul 967,5 → 968,0 / 1 000 (+0,5 kB, după mutarea rotunjirii; la prima măsurătoare, +1,3).
+- **Documentele:** ADR 0304 („Implementarea (16.A↑f-6)”), fișa etapei 3, nota liniei, manualul în ambele limbi, registrul
+  otrăvurilor, traducerile.
+
 ## 2026-11-29 — Sesiunea principală în cloud: ce se mai poate porni; 16.A↑f-6 pornită (Model: Claude Fable 5.2)
 
 **Prompt:** „ce mai putem porni intr-un worktree separat, ca sa putem face progres?”
@@ -17647,3 +17669,18 @@ poate”.
 - **Frezele:** ADR 0306 acceptat de owner (verificat în transcriere); v33 dat liniei, pentru 16.B↑a; următorul, v34.
   Liniei i-am amintit regula agenților (oracolul canelurilor împletite).
 - **Registrul:** deciziile în `CLAUDE.md`, indexul liniilor, nota sesiunii principale.
+
+## 2026-11-29 — Sesiunea principală în cloud: a optzeci și doua unire, 16.A↑f-6 (Model: Claude Fable 5.2)
+
+**Prompt:** raportul liniei frezelor („16.A↑f-6 gata de unit”), venit ca mesaj între sesiuni; ordinul în vigoare,
+„unește ce se poate”.
+
+**Started:** 15:05.
+**Completed:** 15:15.
+
+- **Verificat:** rapidul verde pe `68826b0d`, completul verde pe `fb4f497e` (același cod: diferă doar documentele lui
+  `main` și constanta plafonului), PR-ul `AndreiBesliu/cvs2#86`, fără `.lucru/`.
+- **Unirea:** `980612cc`, fără ciocniri; arborele are codul lui `68826b0d`. Registrul: rândul de stare, decizia,
+  indexul liniilor, nota sesiunii principale.
+- **De la linii, trecute în registru:** ADR 0325 (Relieful 2) propus; precizarea `decalare` a liniei frezelor.
+
