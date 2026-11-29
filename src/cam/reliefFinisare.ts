@@ -24,7 +24,7 @@
  * plăcii), fără stare.
  */
 import { celuleAliniate } from './celuleAliniate.ts';
-import type { Miscare } from '../ir/ir.ts';
+import { PLAFON_LINII, type Miscare } from '../ir/ir.ts';
 
 /**
  * Forma frezei, cu raza ei: plata, bila, V-ul (unghiul inclus, în grade, și vârful plat, diametrul lui), toroidala (raza
@@ -69,6 +69,8 @@ export type ParametriFinisare = {
    * liniile nu se mai socotesc aici. Altele decât ale planului (alt număr de linii sau de puncte), se socotesc din nou.
    */
   readonly cote?: readonly Float64Array[];
+  /** Plafonul liniilor programului (felia 18.1↑h-10); lipsă: `PLAFON_LINII`, al artefactului (T23). Altul doar în probe. */
+  readonly plafonLinii?: number;
 };
 
 export type RezultatFinisare =
@@ -98,13 +100,30 @@ export type ParametriDegrosare = {
   readonly avansPlonjare: number;
   /** Ca la finisare (`ParametriFinisare.cote`). */
   readonly cote?: readonly Float64Array[];
+  /** Ca la finisare (`ParametriFinisare.plafonLinii`). */
+  readonly plafonLinii?: number;
 };
 
 /** Cel mai mare adaos al unei degroșări (mm), ca în ușa documentului (ADR 0313). */
 export const ADAOS_MAXIM = 10;
 
-/** Cele mai multe puncte (linii × puncte × treceri) ale unei finisări; peste, refuzul (felia 18.1↑h măsoară 4000²). */
+/**
+ * Cele mai multe puncte (linii × puncte × treceri) ale unei finisări; peste, refuzul (felia 18.1↑h măsoară 4000²). E o pază a
+ * memoriei înaintea cotelor, nu plafonul programului: liniile programului le judecă `PLAFON_LINII`, după cote (ADR 0324).
+ */
 export const PUNCTE_FINISARE_MAXIM = 20_000_000;
+
+/**
+ * Cel mai mic pas dintre două puncte vecine ale unei linii la care postul le scrie sigur pe amândouă (felia 18.1↑h-10): peste
+ * √2 · 0,001 mm, X sau Y se schimbă cu mai mult decât rezoluția celor 3 zecimale în mm (cea mai grosieră a contractelor; în
+ * inch, 5 zecimale), deci o coordonată rotunjită e alta și postul scrie o linie.
+ */
+export const PAS_SCRIS = 0.0015;
+
+/** Plafonul liniilor programului unei finisări sau degroșări: cel dat (probele), altfel al artefactului (T23). */
+export function plafonLiniiDe(o: { readonly plafonLinii?: number }): number {
+  return o.plafonLinii ?? PLAFON_LINII;
+}
 
 /** Cât urcă suprafața frezei deasupra vârfului la raza r (r ≤ R). */
 export function urcare(f: FrezaFinisare, r: number): number {
@@ -751,6 +770,66 @@ function treceriRelief(o: ParametriFinisare, so: Socotire): RezultatFinisare {
   return miscariTreceri(plan, toate, cota);
 }
 
+/** Bucățile unei linii la o trecere: punctele de sub nivelul trecerii dinainte, cu câte un vecin de fiecare parte ([a, b]). */
+function pentruBucati(l: LinieZ, fundInainte: number, f: (a: number, b: number) => void): void {
+  const N = l.z.length;
+  let i = 0;
+  while (i < N) {
+    if (!(l.z[i]! < fundInainte - EPS)) { i++; continue; }
+    let j = i;
+    while (j + 1 < N && l.z[j + 1]! < fundInainte - EPS) j++;
+    f(Math.max(0, i - 1), Math.min(N - 1, j + 1));
+    i = j + 1;
+  }
+}
+
+/**
+ * Punctele scrise ale bucății [a, b], de după primul, cu cota la trecere (cel puțin fundul ei): punctele de mijloc ale unui palier
+ * drept (aceeași cotă, pe aceeași linie dreaptă) nu schimbă drumul, deci se sar.
+ */
+function pentruPunctele(z: Float64Array, a: number, b: number, fund: number, f: (q: number, zq: number) => void): void {
+  let pz = Math.max(z[a]!, fund);
+  for (let q = a + 1; q <= b; q++) {
+    const zq = Math.max(z[q]!, fund);
+    if (q < b && zq === pz && Math.max(z[q + 1]!, fund) === zq) continue;
+    f(q, zq);
+    pz = zq;
+  }
+}
+
+/**
+ * O margine de jos a liniilor programului (felia 18.1↑h-10): punctele scrise ale bucăților, de după primul, pe liniile cu pasul
+ * peste `PAS_SCRIS`, la toate cele `n` treceri. Pe o astfel de linie, fiecare e o mișcare `taiere` pe aceeași dreaptă, la cel puțin
+ * pasul liniei de punctul scris dinainte, deci o linie de program; pe liniile mai dese, nimic (verdictul rămâne al postului).
+ */
+function liniiScrise(toate: readonly LinieZ[], n: number, pas: number): number {
+  let s = 0;
+  const numara = (): void => { s++; };
+  for (let k = 1; k <= n; k++) {
+    const fundInainte = -(k - 1) * pas, fund = k === n ? -Infinity : -k * pas;
+    for (const l of toate) {
+      if (l.x.length < 2 || !(Math.hypot(l.x[1]! - l.x[0]!, l.y[1]! - l.y[0]!) > PAS_SCRIS)) continue;
+      pentruBucati(l, fundInainte, (a, b) => { pentruPunctele(l.z, a, b, fund, numara); });
+    }
+  }
+  return s;
+}
+
+/**
+ * Refuzul plafonului programului, cu ce ar ajuta: liniile scad cam cât crește pasul lateral (punctele țin de lungime, liniile de
+ * lățime / pas), deci pasul în jur de care ar încăpea e pasul de acum · liniile / plafon, la celule întregi (aliniat) sau la
+ * sutimi; peste diametrul frezei, doar pasul pe trecere (cu mai multe treceri) sau un relief mai mic.
+ */
+function motivLinii(plan: PlanTreceri, scrise: number, plafon: number, treceri: number): string {
+  const { o, nume, pasFolosit, geom } = plan, R = o.freza.raza;
+  const inceput = `${nume} ar avea peste ${plafon} de linii de program (cel puțin ${scrise}; plafonul programului)`;
+  const dorit = (pasFolosit * scrise) / plafon, c = geom[0]!.r.celula, aliniat = !o.nealiniat && (o.unghi === 0 || o.unghi === 90);
+  const s = aliniat ? Math.ceil(dorit / c - 1e-9) * c : Math.ceil(dorit * 100 - 1e-9) / 100;
+  const mm = (x: number): number => Math.round(x * 1e4) / 1e4;
+  if (s > 2 * R + EPS) return `${inceput}, chiar cu pasul lateral cât diametrul frezei (${mm(2 * R)} mm): ${treceri > 1 ? 'mărește pasul pe trecere sau ' : ''}micșorează relieful`;
+  return `${inceput}: mărește pasul lateral (în jur de ${mm(s)} mm)${treceri > 1 ? ' sau pasul pe trecere' : ''}`;
+}
+
 /** Mișcările, din cotele tuturor liniilor (în ordinea planului); `cota` socotește legăturile dintre linii. */
 function miscariTreceri(plan: PlanTreceri, toate: readonly LinieZ[], cota: Cota): RezultatFinisare {
   const { o, nume, puncte, pasFolosit } = plan, avertismente = [...plan.avertismente];
@@ -766,19 +845,18 @@ function miscariTreceri(plan: PlanTreceri, toate: readonly LinieZ[], cota: Cota)
   }
   const n = Math.max(1, Math.ceil(-adanc / o.pas - 1e-9));
   if (puncte * n > PUNCTE_FINISARE_MAXIM) return { ok: false, motiv: `${nume} ar avea peste ${PUNCTE_FINISARE_MAXIM} de puncte: mărește pasul lateral sau pasul pe trecere` };
+  // Plafonul programului (ADR 0324, felia 18.1↑h-10), înaintea oricărei mișcări: liniile scrise sigur, cu regulile scrierii.
+  const plafon = plafonLiniiDe(o);
+  if (Number.isFinite(plafon)) {
+    const scrise = liniiScrise(toate, n, o.pas);
+    if (scrise > plafon) return { ok: false, motiv: motivLinii(plan, scrise, plafon, n) };
+  }
   const sus = (): void => { m.push({ tip: 'rapida', la: { Z: o.zSigur } }); };
   let unde: { readonly ip: number; readonly x: number; readonly y: number; readonly z: number } | null = null;
   for (let k = 1; k <= n; k++) {
     const fundInainte = -(k - 1) * o.pas, fund = k === n ? -Infinity : -k * o.pas;
     for (const l of toate) {
-      const N = l.z.length;
-      let i = 0;
-      while (i < N) {
-        if (!(l.z[i]! < fundInainte - EPS)) { i++; continue; }
-        let j = i;
-        while (j + 1 < N && l.z[j + 1]! < fundInainte - EPS) j++;
-        // Bucata [i, j], cu câte un punct de fiecare parte.
-        const a = Math.max(0, i - 1), b = Math.min(N - 1, j + 1);
+      pentruBucati(l, fundInainte, (a, b) => {
         const Z = (q: number): number => Math.max(l.z[q]!, fund);
         const x0 = l.x[a]!, y0 = l.y[a]!, z0 = Z(a);
         if (unde !== null && unde.ip === l.ip && legatura(unde, { x: x0, y: y0 })) {
@@ -798,17 +876,13 @@ function miscariTreceri(plan: PlanTreceri, toate: readonly LinieZ[], cota: Cota)
           m.push({ tip: 'taiere', la: { Z: z0 }, avans: o.avansPlonjare });
         }
         let px = x0, py = y0, pz = z0;
-        for (let q = a + 1; q <= b; q++) {
-          const zq = Z(q);
-          // Punctele de mijloc ale unui palier drept (aceeași cotă, pe aceeași linie dreaptă) nu schimbă drumul.
-          if (q < b && zq === pz && Z(q + 1) === zq) continue;
+        pentruPunctele(l.z, a, b, fund, (q, zq) => {
           const xq = l.x[q]!, yq = l.y[q]!;
           m.push({ tip: 'taiere', la: { X: xq, Y: yq, Z: zq }, avans: avansSpre(px, py, pz, xq, yq, zq) });
           px = xq; py = yq; pz = zq;
-        }
+        });
         unde = { ip: l.ip, x: l.x[b]!, y: l.y[b]!, z: Z(b) };
-        i = j + 1;
-      }
+      });
     }
     // Între treceri, freza urcă (la începutul bucății următoare).
     unde = null;

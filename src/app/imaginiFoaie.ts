@@ -10,7 +10,7 @@
  * nimic: o imagine scoasă se poate întoarce cu Ctrl+Z.
  */
 import type { Document } from '../model/document.ts';
-import { texteVersiuni } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectLocal.ts';
 
 /** Opacitatea unei imagini puse pe foaie (ADR 0272 §4): estompată, sub desen. */
 export const OPACITATE_IMAGINE = 0.4;
@@ -156,11 +156,12 @@ export async function curata(folosite: ReadonlySet<string>, pana: number, idb: I
 
 /**
  * Curățarea la pornire (ADR 0272 §2), în fila care scrie: imaginile pe care nu le folosește nici documentul de acum, nici
- * vreo versiune păstrată a proiectului, puse de cel puțin o zi, se șterg. O bază a imaginilor care nu există nu se creează.
+ * vreo versiune păstrată a vreunui proiect din browser (ADR 0370 §7: toate proiectele, nu doar cel al filei), puse de cel
+ * puțin o zi, se șterg. O bază a imaginilor care nu există nu se creează.
  */
 export async function curataLaPornire(doc: Document, idb: IDBFactory = indexedDB): Promise<number> {
   if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
   const folosite = surseFolosite([doc]);
-  for (const s of surseDinTexte(await texteVersiuni(idb))) folosite.add(s);
+  await citesteVersiunile((text) => { for (const s of surseDinTexte([text])) folosite.add(s); }, idb);
   return curata(folosite, Date.now() - PASTRATA_CEL_PUTIN_MS, idb);
 }

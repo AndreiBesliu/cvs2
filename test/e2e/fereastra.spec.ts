@@ -106,7 +106,7 @@ test('indicatorul lucrării: rulează cu procentul și Pauză, pauza cu Reia, di
   const ind = page.getByTestId('indicator-lucrare');
   await expect(ind).toHaveAttribute('data-fel', 'conectata');
   await expect(ind).toContainText('Mașina conectată');
-  await expect(page).toHaveTitle('CNC Vector Studio');
+  await expect(page).toHaveTitle('Proiect 1 · CNC Vector Studio');
   await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lent.nc', mimeType: 'text/plain', buffer: LENT });
   await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'pregatit');
   expect(await intreabaLaIesire(page)).toBe(false);
@@ -115,7 +115,7 @@ test('indicatorul lucrării: rulează cu procentul și Pauză, pauza cu Reia, di
   await expect(ind).toHaveAttribute('data-fel', 'ruleaza');
   await expect(ind).toHaveAttribute('data-culoare', 'verde');
   await expect(ind.locator('[data-masina="indicator"]')).toHaveText(/^Rulează \d+ %$/);
-  await expect(page).toHaveTitle(/^\d+ % · CNC Vector Studio$/);
+  await expect(page).toHaveTitle(/^\d+ % · Proiect 1 · CNC Vector Studio$/);
   expect(await intreabaLaIesire(page)).toBe(true);
 
   // Din Proiectare: indicatorul rămâne, iar Pauză din el oprește mișcarea (Hold); Reia o continuă.
@@ -125,7 +125,7 @@ test('indicatorul lucrării: rulează cu procentul și Pauză, pauza cu Reia, di
   await expect(ind).toHaveAttribute('data-fel', 'pauza');
   await expect(ind).toHaveAttribute('data-culoare', 'portocaliu');
   await expect(page.getByTestId('masina-stare')).toHaveText(/^Hold/);
-  await expect(page).toHaveTitle(/^Pauză \d+ % · CNC Vector Studio$/);
+  await expect(page).toHaveTitle(/^Pauză \d+ % · Proiect 1 · CNC Vector Studio$/);
   expect(await intreabaLaIesire(page)).toBe(true);
   await ind.locator('[data-masina="indicator-reia"]').click();
   await expect(ind).toHaveAttribute('data-fel', 'ruleaza');

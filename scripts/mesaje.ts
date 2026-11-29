@@ -22,6 +22,8 @@ import { en } from '../src/i18n/mesaje.en.ts';
 import { ro } from '../src/i18n/mesaje.ro.ts';
 import { enMasina } from '../src/i18n/masina.en.ts';
 import { roMasina } from '../src/i18n/masina.ro.ts';
+import { enProiecte } from '../src/i18n/proiecte.en.ts';
+import { roProiecte } from '../src/i18n/proiecte.ro.ts';
 import { enSimulare } from '../src/i18n/simulare.en.ts';
 import { roSimulare } from '../src/i18n/simulare.ro.ts';
 import { enTraseu } from '../src/i18n/traseu.en.ts';
@@ -37,6 +39,7 @@ export const DICTIONARE_MODULE: Readonly<Record<ModulMesaje, Readonly<Record<Lim
   imprimanta: { en: enImprimanta, ro: roImprimanta },
   import: { en: enImport, ro: roImport },
   masina: { en: enMasina, ro: roMasina },
+  proiecte: { en: enProiecte, ro: roProiecte },
   simulare: { en: enSimulare, ro: roSimulare },
   traseu: { en: enTraseu, ro: roTraseu },
 };
