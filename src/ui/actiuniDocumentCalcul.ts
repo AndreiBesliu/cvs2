@@ -655,7 +655,7 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       const s = scrie(ctx);
       if (s !== true) return s;
       if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
-      if (ctx.selectie().length > 1) return 'motiv.o-singura-selectie';
+      if (ctx.selectie().length > 1 && !ctx.instantaEditata) return 'motiv.o-singura-selectie';
       const r = comandaForma(ctx);
       return r === null ? 'prop.forma.refuzata' : 'motiv' in r ? r.motiv : true;
     },
@@ -1671,8 +1671,10 @@ function comandaForma(ctx: ContextDocument): { readonly comanda: Comanda | null 
   const f = ctx.formaEditata?.();
   const h = ctx.istoric();
   const alese = ctx.selectie();
-  if (!f || alese.length !== 1) return null;
-  const i = foaieCtx(ctx, h.doc).instante.find((x) => x.id === alese[0]);
+  // Instanța: cea dată (stratul din formă, ADR 0325), dacă e printre cele alese; altfel singura aleasă.
+  const tinta = ctx.instantaEditata ? ctx.instantaEditata() : alese.length === 1 ? alese[0] : undefined;
+  if (!f || tinta === undefined || !alese.includes(tinta)) return null;
+  const i = foaieCtx(ctx, h.doc).instante.find((x) => x.id === tinta);
   const vechi = i ? h.doc.piese.find((p) => p.id === i.piesa) : undefined;
   if (!vechi) return null;
   // Elementul cerut (ADR 0068): rădăcina, dacă e element (fără `nodEditat` sau cu id-ul ei), altfel elementul cu id-ul dat din grup.
