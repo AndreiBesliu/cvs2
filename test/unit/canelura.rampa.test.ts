@@ -166,6 +166,11 @@ test('fără câmp și cu „drept”, programul de azi, octet cu octet', () => 
   const fara = program(doc(op()));
   assert.deepEqual(program(doc(op({ canelura: { capete: 'drept' } }))).miscari, fara.miscari);
   assert.deepEqual(program(doc(op({ canelura: { capete: 'drept', lungimeRampa: 10, forma: 'lin' } }))).miscari, fara.miscari);
+  // Și pe un semicerc, cu freza în V: drumul de azi păstrează arcul (capetele în rampă l-ar tăia în coarde).
+  const v = { numar: 2, nume: 'freza V90', diametru: 6, forma: { tip: 'v', unghi: 90 } };
+  const faraV = program(doc(op({ scula: v }), SEMICERC));
+  assert.ok(faraV.miscari.some((m) => m.tip === 'arc'), 'drumul de azi are arcul');
+  assert.deepEqual(program(doc(op({ scula: v, canelura: { capete: 'drept' } }), SEMICERC)).miscari, faraV.miscari);
 });
 
 test('refuzurile: calea închisă, rampele care nu încap, lungimea lipsă, altă latură, rampa intrării, despărțirea; motivul numește canelura', () => {

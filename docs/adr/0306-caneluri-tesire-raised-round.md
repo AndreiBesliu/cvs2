@@ -206,6 +206,47 @@ proba secțiunii pe hârtie a fost scrisă întâi. Documentul v33 l-a dat sesiu
 - **Neschimbate:** nimic pe server; programul fără decalare, octet cu octet.
 - **Mărimea:** totalul 968,0 → 968,8 kB (+0,8, cu f-6 în bază; plafonul 1 200), pornirea neschimbată (112,1 / 125).
 
+## Implementarea (16.B↑b)
+
+Pe 29.11, pe `wip/16.B-etapa16`, la „continua cu 16.B↑b” al owner-ului (§1, răspunsul 2a). Mișcă mașina, deci proba pe
+hârtie a fost scrisă întâi. Documentul: `canelura` ia **v35** (dat de sesiunea principală; v34 e al liniei 3D din modele),
+lucrat la urmă, după lucrare și fereastră.
+
+- **Adâncimea pe hârtie** (`src/cam/caneluraAdancime.ts`, pur, fără parcurgerea căii, deci și în fereastră): d(s) pe fiecare
+  fel de capete; liniar, d = D·s / L; lin, d = D·sin(π·s / 2L) (un sfert de sinus: panta zero la capătul rampei, deci fără
+  muchie acolo; textul de la §1 spunea „cosinus”, aceeași curbă privită de la celălalt capăt). La „fus”, L = P / 2.
+- **Trecerile** (`noduriTrecere`): trecerea k merge la max(−d(s), −a_k), doar pe intervalul unde d(s) > a_{k−1}, deci
+  pornește în aer, pe fundul trecerii dinainte, și nu taie niciodată mai mult decât pasul. Pe rampa lină, coardele au săgeata
+  sub 0,001 mm (o coardă a sinusului concav stă deasupra lui: nu taie mai adânc decât d(s)).
+- **Drumul** (`src/cam/canelura.ts`, `traseuCanelura`): pe fiecare trecere, rapid deasupra începutului intervalului, coborâre
+  cu avansul de plonjare până la cota de acolo, drumul cu Z-ul nodurilor (elice pe arce, `parcurge`), ridicare la Z-ul sigur.
+  Cu freza în V sau profilată, arcele căii devin coarde sub 0,001 mm (`cuCoarde`): simularea nu le judecă pe elice.
+- **Începutul** e capătul de unde pornește freza: canelura se socotește după **Direcție** (inversul o schimbă). Pe linie,
+  sensul desenului nu se vede pe pânză (decizia din 13.10), deci capetele urmează mersul frezei.
+- **Refuzurile lucrării:** o buclă închisă (n-are capete); lungimea rampei lipsă sau nepozitivă; rampele care trec de calea
+  lor (la „amândouă”, două rampe); canelura doar pe un profil pe linie, fără rampa intrării și fără despărțirea foii; o
+  tăietură cu mai multe căi pe același element. Capetele drepte (sau lipsa câmpului) dau programul de azi, octet cu octet.
+- **Fereastra exportului:** pe un profil pe linie cu toate căile deschise, grupul „Capetele canelurii”, după Sens: cartonașele
+  capetelor, „Lungimea rampei (mm)” (nu la „fus”), cartonașele formei, cu desenul din trecerile lucrării (rândul „pe hârtie”,
+  `hartieRand`, pe cea mai scurtă cale a rândului). Refuzul pe rând (`motivCaneluraRand`) e al lucrării (`motivCanelura`, prin
+  `actiuniExportTipuri.ts`), pe lungimea celei mai scurte căi deschise, socotită în `ExportConectat` (`lungimeCurba`, egală cu
+  `lungimeBucla` a lucrării; o probă le ține egale). Exportă scrie capetele la locul lor, îmbinate cu cele din document (un
+  câmp necunoscut rămâne, forma liniară scrisă rămâne), iar capetele drepte pleacă.
+- **Probele:**
+  - `test/unit/canelura.rampa.test.ts`, scrisă întâi: d(s) pe hârtie; secțiunea simulată în lungul liniei cu freza plată Ø6 și
+    cu bila Ø6, față de cea mai mare adâncime de sub freză; poarta pasului pe programul exportat; începutul trecerilor; capetele
+    drepte octet cu octet; refuzurile, cu limitele exacte primite; freza în V pe un semicerc (nicio mișcare pe arc, coardele la
+    sub 0,001 mm de cerc, adâncimea la mijloc).
+  - `test/unit/export.canelura.test.ts`: unde se aplică; refuzul pe rând față de `programDinDocument`, pe o grilă de lungimi și
+    capete; ce scrie Exportă și îmbinarea cu documentul; pe hârtie; lungimea căii ferestrei față de a lucrării; grupul.
+  - `test/e2e/export.canelura.spec.ts`: o linie de 100 mm dintr-un SVG, cu rampele de 20 mm la amândouă capetele: programul
+    descărcat judecat de oracolul simulării față de hârtie, capetele ținute în proiect și citite înapoi, rampele de 60 mm
+    refuzate cu motivul, „Fus”, grupul absent pe o parte și pe o buclă închisă.
+  - Otrăvurile: `test/otravuri/16.B-b.py`.
+- **Neschimbate:** nimic pe server; fără capete în rampă, programul de azi, octet cu octet.
+- **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3: adâncimea pe hârtie stă și în workerul CAM, și în fereastră,
+  cu desenul și cartonașele grupului), pornirea neschimbată (112,1 / 125).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;
