@@ -17875,3 +17875,14 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   refacere, rândul 0324 apărea de două ori în indexul ADR: cel vechi, scos.
 - **Registrul:** decizia, rândul de stare al Reliefului 2, ADR 0325 (acceptat; v37 în loc de v34), indexul liniilor, nota
   sesiunii principale. Cuvintele owner-ului din sesiunea liniei rămân de verificat în transcriere.
+
+## 2026-11-29 — Sesiunea principală: 6.W↑, rigla își scrie capătul (mărimea foii) (Model: Claude Fable 5.2)
+
+**Prompt:** „si vreau sa se vada si marimea maxima a foii pe ruler” (cu o captură: foaia de 3500 × 2000 mm, rigla oprită la
+„3000”). **Started:** 29.11, 18:48, pe `wip/6.W-rigla` (din `main`). **Completed:** 29.11 (porțile din CI, la coadă).
+
+- **Proba întâi** (unitară, pe hârtie): textul capătului, locul etichetei, eticheta gradației de sub capăt; apoi codul.
+- **Desenul:** pe ambele rigle, capătul scris în riglă, la 3 px de marginea foii, doar cât capătul e pe pânză.
+- **În browser:** foaia implicită (300 și 200), o foaie de 305 × 203 („300” și „200” se sar), rigla tăiată la stânga,
+  capetele ieșite din pânză. Privit pe o foaie de 3500 × 2000: „3500” și „2000” la capete.
+- **Otrăvurile:** `6.W.py`, 21 / 21 (unitare 11 / 11; în browser 10 / 10).
