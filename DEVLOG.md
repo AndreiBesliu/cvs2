@@ -17863,3 +17863,15 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **Proba:** `relief.forma.strat.test.ts` (16, cu cupola tăiată judecată de oracolul 3D), `relief.straturi.actiune.test.ts`,
   `relief.forma.spec.ts` (harta din browser = harta din Node). **Otrăvurile:** `19.1b.py`, 18 / 18. **Mărimea:** pornirea +0,
   totalul +4,4 kB (972,4 / 1 200).
+
+## 2026-11-29 — Sesiunea principală: a optzeci și șaptea unire (19.1↑a și 19.1↑b, Relieful 2) (Model: Claude Fable 5.2)
+
+**Prompt:** „ok, continua” (ordinul în vigoare: „unește ce se poate”). **Started:** 29.11, 16:35 (unirea pusă în stivă).
+**Completed:** 29.11, 18:45.
+
+- **Verificat:** completul 46274297617 și rapidul, verzi pe `09f46506` (`unire-2911j`: unit 11 268 / 0, e2e
+  1 081 / 1 081, funcțiile 142 / 142, paginile 62 / 62); PR-ul `AndreiBesliu/cvs2#91`; fără `.lucru/`.
+- **Unirea:** `6aad4133` peste registrul de dinainte (`e2d08da9`), în `a9b30218`, cu același cod ca unirea testată. La
+  refacere, rândul 0324 apărea de două ori în indexul ADR: cel vechi, scos.
+- **Registrul:** decizia, rândul de stare al Reliefului 2, ADR 0325 (acceptat; v37 în loc de v34), indexul liniilor, nota
+  sesiunii principale. Cuvintele owner-ului din sesiunea liniei rămân de verificat în transcriere.

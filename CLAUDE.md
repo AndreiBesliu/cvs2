@@ -1763,6 +1763,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   1,49 GB în vârf (înainte, 10,6 M de mișcări în 3,1 GB, apoi refuzul postului). **Programele care ies, octet cu octet.**
   Urmează, din ADR 0324: mișcările reliefului ca un bloc de tăieri în IR și proba senderului pe emulator; plafonul urcă abia
   după probă, cu un ADR nou. Documentul și serverul, neatinse. Felia: pornirea +0, totalul +0,4 kB (973,8 / 1 200).
+  **Relieful 2: stratul din formă (ADR 0325 §1, feliile 19.1↑a și 19.1↑b, aduse din etapa 19)** gata pe 29.11, unite în
+  `main` pe 29.11 (`a9b30218`): cu un relief și vectori aleși, secțiunea **Strat din formă** din panou face un strat nou
+  din contururile lor: profilul (plan, unghi, rotunjit, cupolă) pe distanța exactă de la fiecare celulă la contur, cu
+  înălțimea de start, limita, scara și modul; un pas de anulare. Partea pură e `src/relief/forme.ts` (regiunea
+  par-impar, distanța prin arborele de candidați, doar + − × ÷ și √), calculul în workerul reliefului (cererea
+  `din-forma`); distanța e cea de pe foaie (o matrice neuniformă se refuză). Proba: oracolul pe hârtie (cercul, pătratul,
+  inelul, poligoane la întâmplare față de forța brută) și oracolul 3D pe cupola tăiată. Documentul rămâne v33 (rețeta
+  stratului în document vine cu 19.1↑c, v37 deocamdată); nimic pe server. Feliile: pornirea +0, totalul +4,5 kB
+  (978,3 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2262,6 +2271,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 29.11.2026, seara (a optzeci și șaptea unire din cloud): **Relieful 2, stratul din formă (19.1↑a și 19.1↑b), unit în
+  `main`** (sesiunea principală, ramura `unire-2911j`, peste 18.1↑h-10). Linia reliefului, ramura `wip/19.1-relief2`,
+  `6aad4133`, PR-ul `AndreiBesliu/cvs2#91` (ADR 0325 §1; după raportul liniei, owner-ul a acceptat ADR-ul în sesiunea ei
+  cu „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”, apoi „pornește 19.1↑b”: cuvintele, de verificat în transcriere), unite
+  în `a9b30218`: **19.1↑a**, partea pură (`src/relief/forme.ts`: regiunea par-impar din contururi închise, distanța
+  exactă de la centrul fiecărei celule la contur, profilurile plan, unghi, rotunjit și cupolă); **19.1↑b**, „Strat din
+  formă” în panou: relieful ales și vectorii aleși alături dau un strat nou, în workerul reliefului, într-un pas de
+  anulare. Otrăvurile 15 / 15 și 18 / 18. Documentul rămâne v33; nimic pe server. Vârful ramurii mersese mai departe
+  (19.1↑c în lucru, 19.1↑d gata peste ea), deci s-a unit commit-ul raportat. Unirea și-a făcut completul ei, pusă peste
+  stivă (`09f46506`): completul 46274297617, verde (unit 11 268 / 0, 12 sărite pe Linux; e2e 1 081 / 1 081; funcțiile pe
+  emulatoare 142 / 142; paginile 62 / 62); rapidul, verde; în `main`, același cod. La refacerea peste registru, indexul
+  ADR avea rândul 0324 de două ori (cel vechi, „propus”, scos). Pornirea 112,7 kB (cu ușa și cu Atelierul 118,5 / 125),
+  totalul 978,3 / 1 200 kB. **ADR 0325 scrie acum v37** pentru rețeta stratului (19.1↑c), nu v34: numerele sunt cele
+  din decizia de după-amiază (v34 și v35, frezele; v36, „3D din modele”; v37, relieful, deocamdată). **Stiva e goală;**
+  urmează lotul Proiectelor (15.C↑a-4 și a-5) și felia cotelor (10.4↑h), fiecare cu porțile ei.
 - 29.11.2026, seara (a optzeci și șasea unire din cloud): **plafonul programului, înaintea mișcărilor reliefului
   (18.1↑h-10), unit în `main`** (sesiunea principală, ramura `unire-2911i`, peste 16.B↑a). Linia reliefului, ramura
   `wip/18.1-relief`, `ec773e06`, PR-ul `AndreiBesliu/cvs2#85` (ADR 0324, răspunsul 1a; la „1a, 2a, 3a, pornește refuzul
