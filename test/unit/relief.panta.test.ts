@@ -57,6 +57,20 @@ test('pantele: o celulă singură devine un con cu panta cot α; vârfurile răm
     }
   }
   assert.equal(o[13 * g.nx + 15], 0, 'mijlocul buzunarului, departe de pereți, rămâne la 0');
+  // Un strat sub planul zero (−2) cu un gol pătrat: golul ca 0 e o sursă și ridică vecinii lui, cât pereții îi lasă; rămas gol,
+  // nu-i atinge.
+  const w = new Float32Array(n).fill(-2);
+  for (let j = 10; j < 15; j++) for (let i = 10; i < 15; i++) w[j * g.nx + i] = NaN;
+  const a2 = 50, L2 = cot(a2), cu = operatiePeStrat(w, g, panta(a2, true)), fara = operatiePeStrat(w, g, panta(a2, false));
+  for (let j = 0; j < g.ny; j++) {
+    for (let i = 0; i < g.nx; i++) {
+      const k = j * g.nx + i;
+      if (!plin(w[k]!)) { assert.ok(!plin(cu[k]!) && !plin(fara[k]!), `golul (${i}, ${j}): nu trece de 0`); continue; }
+      const di = Math.max(10 - i, 0, i - 14), dj = Math.max(10 - j, 0, j - 14), d = Math.hypot(di, dj) * g.celula;
+      assert.ok(Math.abs(cu[k]! - Math.max(-2, -L2 * d)) < 1e-5, `golul ca 0: (${i}, ${j}) are ${cu[k]}, pe hârtie ${Math.max(-2, -L2 * d)}`);
+      assert.equal(fara[k], -2, `golul rămas gol: (${i}, ${j})`);
+    }
+  }
 });
 
 test('pantele pe forță brută, pe o grilă cu goluri, în ambele feluri ale golului: valorile, golul, deasupra și panta cel mult cot α', () => {
