@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { esteIdProiect } from '../../src/app/proiectFila.ts';
 import {
-  NUME_MAXIM, esteProiectListat, idProiectNou, numeCurat, numeLiber, numeNou, ordonate, refaLista, type ProiectListat,
+  NUME_MAXIM, ZILE_COS, active, deGolit, esteProiectListat, idProiectNou, numeCurat, numeLiber, numeNou, ordonate, refaLista, sterse, zileRamase,
+  type ProiectListat,
 } from '../../src/app/proiecteLista.ts';
 
 const p = (id: string, nume: string, schimbat: number | null = null, creat: number | null = null): ProiectListat => ({ id, nume, creat, schimbat });
@@ -117,3 +118,56 @@ test('în fereastră: întâi proiectul schimbat cel mai de curând; cele fără
   assert.deepEqual(ordonate([p('p000000000002', 'Raft', 50), p('p000000000005', 'Nou', null, 70), p('p000000000004', 'Ușă', 90, 10)]).map((x) => x.nume),
     ['Ușă', 'Nou', 'Raft']);
 });
+
+// ---- Coșul de 30 de zile (ADR 0370 §8, felia 15.C↑a-4) ----
+
+const ZI = 24 * 60 * 60 * 1000;
+const sters = (x: ProiectListat, la: number): ProiectListat => ({ ...x, sters: la });
+
+test('un proiect șters poartă clipa ștergerii: un număr; orice altceva nu e o înregistrare', () => {
+  assert.equal(esteProiectListat(sters(p('proiect', 'Raft'), 5)), true);
+  assert.equal(esteProiectListat({ ...p('proiect', 'Raft'), sters: undefined }), true, 'fără clipă: nu e șters');
+  for (const rau of [null, '5', Number.NaN, Number.POSITIVE_INFINITY, {}]) {
+    assert.equal(esteProiectListat({ ...p('proiect', 'Raft'), sters: rau }), false, JSON.stringify(rau));
+  }
+});
+
+test('lista din fereastră are doar proiectele neșterse; cele șterse stau deoparte, ultimul șters întâi', () => {
+  const lista = [p('p000000000001', 'A', 10), sters(p('p000000000002', 'B', 90), 500), p('p000000000003', 'C', 50), sters(p('p000000000004', 'D', 5), 700)];
+  assert.deepEqual(active(lista).map((x) => x.nume), ['A', 'C']);
+  assert.deepEqual(ordonate(active(lista)).map((x) => x.nume), ['C', 'A']);
+  assert.deepEqual(sterse(lista).map((x) => x.nume), ['D', 'B']);
+  assert.deepEqual(active([]), []);
+  assert.deepEqual(sterse([p('proiect', 'A')]), []);
+});
+
+test('un proiect șters se poate readuce 30 de zile: zilele rămase, rotunjite în sus; la capăt, zero', () => {
+  assert.equal(ZILE_COS, 30);
+  const x = sters(p('proiect', 'Raft'), 1000);
+  assert.equal(zileRamase(x, 1000), 30);
+  assert.equal(zileRamase(x, 1000 + ZI), 29);
+  assert.equal(zileRamase(x, 1000 + ZI + 1), 29, 'o zi începută se numără întreagă');
+  assert.equal(zileRamase(x, 1000 + 29 * ZI + 1), 1);
+  assert.equal(zileRamase(x, 1000 + 30 * ZI), 0);
+  assert.equal(zileRamase(x, 1000 + 400 * ZI), 0);
+  // Ceasul dat înapoi nu dă mai mult de 30 de zile.
+  assert.equal(zileRamase(x, 0), 30);
+  assert.equal(zileRamase(p('proiect', 'Raft'), 1000), null, 'un proiect neșters n-are zile de numărat');
+});
+
+test('după 30 de zile, proiectul șters pleacă de tot: exact la capăt, nu cu o clipă înainte', () => {
+  const lista = [
+    p('p000000000001', 'neșters', 10), sters(p('p000000000002', 'proaspăt', 1), 1000), sters(p('p000000000003', 'la capăt', 1), 1000 - 5 * ZI),
+    sters(p('p000000000004', 'vechi', 1), 1000 - 300 * ZI),
+  ];
+  const acum = 1000 + 25 * ZI;
+  assert.deepEqual(deGolit(lista, acum), ['p000000000003', 'p000000000004']);
+  assert.deepEqual(deGolit(lista, acum - 1), ['p000000000004']);
+  assert.deepEqual(deGolit([], acum), []);
+});
+
+test('lista refăcută din versiuni nu readuce un proiect șters: e cunoscut, cu numele și clipa lui', () => {
+  const lista = [sters(p('p0123456789ab', 'Raft', 9, 1), 500)];
+  assert.deepEqual(refaLista(lista, ['p0123456789ab', 'proiect'], 'Proiect'), [...lista, p('proiect', 'Proiect 1')]);
+});
+

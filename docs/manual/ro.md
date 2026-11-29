@@ -2681,6 +2681,9 @@ Browserul ține **mai multe proiecte**, fiecare cu desenul și versiunile lui. F
 meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată pe toate; cel deschis în fila de acum are semnul
 „deschis aici”.
 
+- Fiecare proiect își arată **desenul foii active** și, sub nume, foaia pe scurt: numele ei, mărimea, câte piese are;
+  cu mai multe foi, și câte are proiectul. Desenul e cel de la ultima salvare (al proiectului deschis aici, cel de
+  acum); un desen foarte mare se arată pe cutiile formelor. Un proiect nedeschis de când există desenul are locul gol.
 - **Deschide** trece fila pe proiectul ales: pagina se reîncarcă pe el, cu istoricul de anulare gol. Nu pierzi nimic:
   fiecare schimbare e deja salvată. „Înapoi la el”, pe proiectul deschis aici, doar închide fereastra.
 - **În filă nouă** deschide proiectul în altă filă a browserului; fila de acum rămâne pe al ei. Două file pot lucra la
@@ -2688,6 +2691,15 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
 - **Redenumește** schimbă numele (cel mult 80 de caractere). Dacă alt proiect îl poartă deja, numele primește „(2)”.
 - **Proiect nou**: scrie un nume (sau lasă-l pe cel propus, „Proiect N”) și apasă „Creează și deschide”. Proiectul nou se
   deschide gol, în fila de acum; cel dinainte rămâne în listă, cu tot ce e în el.
+- **Duplică** face o copie a proiectului, cu ultima lui stare (fără versiunile mai vechi) și cu numele lui urmat de
+  „(2)”. Copia e un proiect de sine stătător; imaginile și reliefurile nu se dublează în browser.
+- **Șterge** mută proiectul în **Proiecte șterse**, sub listă, fără să întrebe: de acolo, **Readu-l** îl pune înapoi,
+  timp de 30 de zile (rândul spune câte au rămas). **Șterge de tot…** îl șterge pe loc, după o întrebare, și nu se mai
+  poate readuce; după 30 de zile, proiectul pleacă singur, la o pornire a aplicației.
+- Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
+  deschis în altă filă fereastra spune să-l închizi acolo.
+- Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
+  singur în listă: un proiect în care lucrezi nu e șters.
 - Lista stă în **acest browser**, ca proiectele: nu pleacă nicăieri. Dacă se pierde, se reface singură din versiunile
   păstrate, cu numele „Proiect N”.
 - O filă își ține proiectul la reîncărcare; o filă nouă îl deschide pe ultimul deschis în browser. Adresa

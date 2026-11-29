@@ -2791,6 +2791,10 @@ The browser keeps **several projects**, each with its drawing and its versions. 
 from the account menu, “Projects…”, and from **Search commands**) shows them all; the one open in this tab is marked
 “open here”.
 
+- Each project shows the **drawing of its active sheet** and, under the name, the sheet in short: its name, its size,
+  how many parts it has; with several sheets, also how many the project has. The drawing is the one from the last save
+  (for the project open here, the current one); a very large drawing is shown as the boxes of its shapes. A project not
+  opened since the drawing exists has an empty place.
 - **Open** switches the tab to the chosen project: the page reloads on it, with an empty undo history. Nothing is lost:
   every change is already saved. “Back to it”, on the project open here, only closes the window.
 - **In a new tab** opens the project in another browser tab; this tab stays on its own. Two tabs can work on two projects
@@ -2798,6 +2802,15 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
 - **Rename** changes the name (at most 80 characters). If another project already has it, the name gets “(2)”.
 - **New project**: type a name (or keep the proposed one, “Project N”) and press “Create and open”. The new project opens
   empty, in this tab; the one from before stays in the list, with everything in it.
+- **Duplicate** makes a copy of the project, with its latest state (without the older versions) and with its name
+  followed by “(2)”. The copy is a project of its own; images and reliefs are not doubled in the browser.
+- **Delete** moves the project to **Deleted projects**, under the list, without asking: from there, **Bring it back**
+  puts it back, for 30 days (the row says how many are left). **Delete for good…** deletes it right away, after a
+  question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.
+- An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
+  open in another tab the window says to close it there.
+- A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
+  the list by itself: a project you work in is not deleted.
 - The list lives in **this browser**, like the projects: it goes nowhere. If it is lost, it rebuilds itself from the kept
   versions, with the names “Project N”.
 - A tab keeps its project across reloads; a new tab opens the last one opened in the browser. The address
