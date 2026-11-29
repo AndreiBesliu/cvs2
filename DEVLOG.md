@@ -17852,3 +17852,24 @@ reliefului în `main` (`b414cfe6`). **Completed:** 29.11, 13:41.
 - **Unirea:** `ec773e06` peste `main` (`93b54b2b`), în `0f309dcf`, cu același cod ca unirea testată.
 - **Registrul:** decizia (cu cererile owner-ului despre cote, din aceeași oră), rândul de stare al reliefului, indexul
   liniilor, nota sesiunii principale.
+
+## 2026-11-29 — 16.B↑c: încrucișările împletite, documentul v35 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 16.B↑c” (ADR 0306 §2, cu precizarea din 29.11). Oracolul independent: „Da, pornește agentul
+(Recommended)” (un agent, ~1,5–2,5 h, ~0,8 milioane de tokeni, spuse înainte). **Started:** 29.11, 16:08, pe
+`wip/16.B-etapa16`, după 16.B↑b. **Completed:** 29.11, 18:40.
+
+- **Lucrarea** (`src/cam/incrucisari.ts`, pur; legată în `src/cam/job.ts`): încrucișările căilor unui profil pe linie, exact,
+  cu refuzurile lor; alternarea pe rând, cu inversările din punctele piesei (prin matricea instanței, `src/model/lume.ts`);
+  intervalul oprit pe calea de dedesubt (w și R_d la adâncimea operației), unit cu vecinii și peste primul vârf; drumul cu
+  rampa înapoi, minimul cu capetele de la §1, trecerile pe bucăți, fiecare cel mult pasul.
+- **Fereastra exportului:** grupul „Încrucișările” (bifa, jocul, rampa, forma, desenul cu cotele), cu refuzul pe rând al
+  lucrării; Exportă scrie câmpul îmbinat cu documentul. Manualul, în ambele limbi.
+- **Oracolul independent** (sesiunea nouă, doar din ADR, ~35 min, ~645 000 de tokeni): `test/oracles/incrucisari.ts`, cazurile
+  K1–K13; puntea judecă programul exportat al fiecărui caz: 31 / 31, după două reparații găsite de el (o recursie fără capăt pe
+  o buclă mai scurtă decât fereastra; exact 10° refuzat).
+- **Documentul v35** (dat de sesiunea principală; „3D din modele” trece pe v36): ușa, migrarea v34 → v35, oracolul (I01–I07,
+  RI0–RI18), probele pe v35, corpusul de aur.
+- **Otrăvurile:** 47 / 47 (șase scăpate la prima rulare, prinse cu probe noi; F03 echivalentă, scoasă cu codul ei).
+- **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3), pornirea 112,7 → 112,8 kB (+0,1: lumea duce câmpul).
+- **`main` adus** (16.B↑a, Proiectele a-1…a-3, 3.Co, 18.1↑h-10), întâi peste 16.B↑b (`dc53185b`), apoi aici.

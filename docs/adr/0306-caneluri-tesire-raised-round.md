@@ -365,10 +365,17 @@ la urmă.
   - Documentul: oracolul documentului (secțiunea v35, `problemeIncrucisariO`), cazurile pe hârtie (I01–I07, RI0–RI18), proba
     cu ușa aplicației (`document.v35.oracol.test.ts`, scrisă întâi: roșie pe aplicația v34); corpusul de aur la v35 (o cale
     deschisă care se taie pe ea însăși, la 90°, cu încrucișarea întoarsă).
-  - Otrăvurile: `test/otravuri/16.B-c.py`, ⟨n⟩.
+  - Otrăvurile: `test/otravuri/16.B-c.py`, 47 / 47 (39 ale lucrării, ale lumii și ale ferestrei, 5 ale documentului, 3 e2e).
+    La prima rulare scăpaseră șase, prinse cu probe noi: o bucată comună a două căi (refuzată cu motivul ei), unirea a două
+    intervale care se suprapun și a două care se ating peste primul vârf al unei căi închise, rampele care se întâlnesc între
+    două intervale apropiate ale aceleiași căi (freza coboară până la ele, nu rămâne sus) și Direcția inversă pe o cale
+    nesimetrică. F03 (un joc negativ lăsat de fereastră) era practic echivalentă: cititorul numerelor nu citește semnul, deci
+    verificarea în plus a plecat cu ea.
 - **Neschimbate:** nimic pe server; fără câmp, sau pe o cale doar deasupra, programul de azi, octet cu octet. Inversarea pe
   pânză vine în 16.B↑c-2.
-- **Mărimea:** ⟨…⟩.
+- **Mărimea:** totalul 977,8 → 983,2 kB (+5,4, peste ținta de +3: lucrarea încrucișărilor stă în workerul CAM, iar grupul
+  ei, cu desenul, în fereastră), pornirea 112,7 → 112,8 kB (+0,1, tot sub plafonul de 125: lumea, care e în pornire, duce
+  câmpul pe tăietură, cu inversările trecute prin matricea instanței).
 
 ## Se redeschide dacă
 
