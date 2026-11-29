@@ -569,17 +569,24 @@ test('un proiect șters nu mai e „ultimul deschis”: o filă nouă se deschid
   expect((await chei(page)).some(([id]) => id === copie)).toBe(true);
 });
 
-test('ștergerea altui proiect lasă „ultimul deschis” cum era', async ({ page }) => {
+test('ștergerea altui proiect lasă „ultimul deschis” cum era', async ({ page, context }) => {
+  // Trei proiecte: cel al filei, o copie deschisă ultima (în altă filă) și a doua copie, care se șterge.
   await page.goto('/');
   await adauga(page, 'cerc');
   await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
-  await proiectNou(page, 'Altul');
-  const altul = await page.evaluate(() => localStorage.getItem('cncvs2.proiect'));
-  expect(altul).toMatch(/^p[0-9a-f]{12}$/);
   await deschideFereastra(page);
-  await carton(page, 'Proiect 1').locator('[data-buton="sterge"]').click();
+  await carton(page, 'Proiect 1').locator('[data-buton="duplica"]').click();
+  await expect(carton(page, 'Proiect 1 (2)')).toHaveCount(1);
+  await carton(page, 'Proiect 1').locator('[data-buton="duplica"]').click();
+  await expect(carton(page, 'Proiect 1 (3)')).toHaveCount(1);
+  const copie = await carton(page, 'Proiect 1 (2)').getAttribute('data-proiect');
+  const [noua] = await Promise.all([context.waitForEvent('page'), carton(page, 'Proiect 1 (2)').locator('[data-buton="fila-noua"]').click()]);
+  await pornita(noua);
+  expect(await page.evaluate(() => localStorage.getItem('cncvs2.proiect'))).toBe(copie);
+  await carton(page, 'Proiect 1 (3)').locator('[data-buton="sterge"]').click();
   await expect(cos(page).locator('summary')).toHaveText('Proiecte șterse (1)');
-  expect(await page.evaluate(() => localStorage.getItem('cncvs2.proiect'))).toBe(altul);
+  // Ultimul deschis e tot prima copie: nici proiectul șters, nici cel al filei din care s-a șters.
+  expect(await page.evaluate(() => localStorage.getItem('cncvs2.proiect'))).toBe(copie);
 });
 
 test('numele unui proiect șters e liber și pentru un proiect nou: cel propus îl ia, fără să-l sară', async ({ page }) => {
