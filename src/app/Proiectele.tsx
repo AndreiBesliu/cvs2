@@ -13,8 +13,10 @@ import '../i18n/proiecte.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { limba, t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, titluProiect, treciPeProiect } from './proiecteBaza.ts';
-import { active, atins, numeCurat, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type ProiectListat } from './proiecteLista.ts';
+import type { Document } from '../model/document.ts';
+import { numeFoaie } from '../model/foi.ts';
+import { adaugaProiect, adresaProiect, citesteLista, duplica, readu, redenumeste, sterge, stergeDeTot, tineMiniatura, titluProiect, treciPeProiect } from './proiecteBaza.ts';
+import { active, atins, numeCurat, numeNou, ordonate, sterse, zileRamase, ZILE_COS, type FoaiePeScurt, type ProiectListat } from './proiecteLista.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -23,9 +25,27 @@ mesaje.catch(() => undefined);
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi }: {
+/** Foaia activă a proiectului, pe scurt: numele ei, mărimea, piesele; cu mai multe foi, și câte are proiectul. */
+const foaiePeRand = (f: FoaiePeScurt): string => [
+  numeFoaie(f.nume === undefined ? { id: f.id } : { id: f.id, nume: f.nume }, f.index, (n) => t('foaia.n', { n })),
+  t('arbore.foaia', { latime: f.latime, inaltime: f.inaltime, grosime: f.grosime }), t('lista.foaie-piese', { n: f.piese }),
+  ...(f.foi > 1 ? [t('proiecte.foi', { n: f.foi })] : []),
+].join(' · ');
+
+/** Desenul foii active, ca imagine: nimic din el nu rulează. Fără desen (un proiect de dinaintea miniaturii), locul rămâne gol. */
+function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
+  return (
+    <div className="proiect-miniatura" data-gol={p.miniatura ? undefined : ''} aria-hidden="true">
+      {p.miniatura ? <img className="proiect-desen" alt="" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(p.miniatura)}`} /> : null}
+    </div>
+  );
+}
+
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen }: {
   /** Proiectul deschis în fila aceasta. */
   readonly idProiect: string;
+  /** Documentul și foaia activă a filei, dacă fila scrie proiectul: la deschidere, cartonașul lui primește desenul de acum. */
+  readonly desen: { readonly doc: Document; readonly indexFoaie: number } | null;
   /** O lucrare e pornită pe mașină din fila aceasta: proiectul filei nu se schimbă (reîncărcarea ar opri-o). */
   readonly lucrare: boolean;
   /** Ultima salvare pornită a proiectului filei: fila nu pleacă pe alt proiect înaintea ei. */
@@ -53,9 +73,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** După o redenumire, focusul se întoarce pe butonul ei. */
   const focusDupa = useRef<string | null>(null);
 
+  // Desenul de la deschiderea ferestrei: cât e deschisă, documentul nu se schimbă.
+  const laDeschidere = useRef(desen);
   useEffect(() => {
     let viu = true;
-    citesteLista(prefix, idProiect).then((l) => { if (viu) setToate(l); }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
+    const d = laDeschidere.current;
+    // Întâi desenul de acum al proiectului filei (o salvare abia făcută încă nu l-a ținut); fără el, lista vine oricum.
+    (d ? tineMiniatura(idProiect, d.doc, d.indexFoaie, prefix).catch(() => undefined) : Promise.resolve())
+      .then(() => citesteLista(prefix, idProiect))
+      .then((l) => { if (viu) setToate(l); }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
     return () => { viu = false; };
   }, [prefix, idProiect]);
   // La închidere (curățarea rulează după ce aplicația nu mai e inertă), focusul se întoarce unde era.
@@ -182,6 +208,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                 const seRedenumeste = redenumit?.id === p.id;
                 return (
                   <li key={p.id} className="proiect" data-proiect={p.id}>
+                    <Miniatura p={p} />
+                    <div className="proiect-corp">
                     {seRedenumeste ? (
                       <form className="proiect-redenumire" onSubmit={salveazaNumele}>
                         <input data-camp="nume" type="text" autoFocus aria-label={t('proiecte.nume')} value={redenumit.text} maxLength={200}
@@ -197,6 +225,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           <strong className="proiect-nume" translate="no">{p.nume}</strong>
                           {aici ? <span className="proiect-deschis" data-deschis="">{t('proiecte.deschis')}</span> : null}
                           <small className="proiect-cand">{data(p)}</small>
+                          {p.foaie ? <small className="proiect-foaie">{foaiePeRand(p.foaie)}</small> : null}
                         </div>
                         <div className="proiect-butoane">
                           <button type="button" data-buton="deschide" disabled={ocupat || (lucrare && !aici)} title={aici ? undefined : oprit}
@@ -213,6 +242,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                         </div>
                       </>
                     )}
+                    </div>
                   </li>
                 );
               })}
@@ -225,6 +255,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                     const zile = zileRamase(p, Date.now()) ?? 0;
                     return (
                       <li key={p.id} className="proiect" data-proiect-sters={p.id}>
+                        <Miniatura p={p} />
+                        <div className="proiect-corp">
                         <div className="proiect-cap">
                           <strong className="proiect-nume" translate="no">{p.nume}</strong>
                           <small className="proiect-cand">{zile > 0 ? t('proiecte.sterse.zile', { n: zile }) : t('proiecte.sterse.azi')}</small>
@@ -241,6 +273,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                             <button type="button" data-buton="sterge-de-tot" onClick={() => { setIntrebare(p.id); }}>{t('proiecte.sterge-de-tot')}</button>
                           </div>
                         )}
+                        </div>
                       </li>
                     );
                   })}

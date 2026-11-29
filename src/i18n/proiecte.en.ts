@@ -10,6 +10,7 @@ export const enProiecte = {
   'proiecte.inapoi': 'Back to it',
   'proiecte.fila-noua': 'In a new tab',
   'proiecte.redenumeste': 'Rename',
+  'proiecte.foi': { one: '{n} sheet', other: '{n} sheets' },
   'proiecte.duplica': 'Duplicate',
   'proiecte.sterge': 'Delete',
   'proiecte.sterge.aici': 'It is open here: open another project, then delete it.',

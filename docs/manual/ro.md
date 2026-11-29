@@ -2639,6 +2639,9 @@ Browserul ține **mai multe proiecte**, fiecare cu desenul și versiunile lui. F
 meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată pe toate; cel deschis în fila de acum are semnul
 „deschis aici”.
 
+- Fiecare proiect își arată **desenul foii active** și, sub nume, foaia pe scurt: numele ei, mărimea, câte piese are;
+  cu mai multe foi, și câte are proiectul. Desenul e cel de la ultima salvare (al proiectului deschis aici, cel de
+  acum); un desen foarte mare se arată pe cutiile formelor. Un proiect nedeschis de când există desenul are locul gol.
 - **Deschide** trece fila pe proiectul ales: pagina se reîncarcă pe el, cu istoricul de anulare gol. Nu pierzi nimic:
   fiecare schimbare e deja salvată. „Înapoi la el”, pe proiectul deschis aici, doar închide fereastra.
 - **În filă nouă** deschide proiectul în altă filă a browserului; fila de acum rămâne pe al ei. Două file pot lucra la

@@ -11,6 +11,24 @@ import { esteIdProiect } from './proiectFila.ts';
 /** Numele unui proiect are cel mult atâtea caractere (numărate ca semne, nu ca unități UTF-16). */
 export const NUME_MAXIM = 80;
 
+/** Foaia activă a proiectului, pe scurt (ADR 0370 §1): ce spune cartonașul despre ea. Numele, doar cel scris de om. */
+export interface FoaiePeScurt {
+  readonly id: string;
+  readonly nume?: string;
+  /** Locul foii în lista foilor, de la 0. */
+  readonly index: number;
+  readonly latime: number;
+  readonly inaltime: number;
+  readonly grosime: number;
+  /** Piesele puse pe foaie. */
+  readonly piese: number;
+  /** Foile proiectului. */
+  readonly foi: number;
+}
+
+/** Miniatura unui proiect (un SVG, ca text) are cel mult atâtea caractere; un desen mai mare se arată pe cutii (`miniatura.ts`). */
+export const MINIATURA_MAXIMA = 100_000;
+
 export interface ProiectListat {
   readonly id: string;
   readonly nume: string;
@@ -20,6 +38,9 @@ export interface ProiectListat {
   readonly schimbat: number | null;
   /** Când a fost mutat în „Proiecte șterse” (ADR 0370 §8); lipsă: nu e șters. De acolo se poate readuce `ZILE_COS` zile. */
   readonly sters?: number | undefined;
+  /** Foaia activă, pe scurt, și desenul ei (ADR 0370 §1), de la ultima salvare văzută; lipsă până atunci. */
+  readonly foaie?: FoaiePeScurt | undefined;
+  readonly miniatura?: string | undefined;
 }
 
 /** Un proiect șters se poate readuce atâtea zile; apoi pleacă de tot, cu versiunile lui. */
@@ -77,13 +98,24 @@ export function idProiectNou(existente: Iterable<string>, aleator: () => Uint8Ar
 }
 
 const data = (x: unknown): boolean => x === null || (typeof x === 'number' && Number.isFinite(x));
+const pozitiv = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x > 0;
+const numar = (x: unknown, minim: number): boolean => typeof x === 'number' && Number.isInteger(x) && x >= minim;
+
+function esteFoaiePeScurt(x: unknown): x is FoaiePeScurt {
+  if (typeof x !== 'object' || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return typeof o['id'] === 'string' && (o['nume'] === undefined || typeof o['nume'] === 'string') && numar(o['index'], 0)
+    && pozitiv(o['latime']) && pozitiv(o['inaltime']) && pozitiv(o['grosime']) && numar(o['piese'], 0) && numar(o['foi'], 1);
+}
 
 /** O înregistrare citită din baza listei are forma unui proiect: orice altceva se sare (și se reface din chei). */
 export function esteProiectListat(x: unknown): x is ProiectListat {
   if (typeof x !== 'object' || x === null) return false;
   const o = x as Record<string, unknown>;
   return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat'])
-    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])));
+    && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])))
+    && (o['foaie'] === undefined || esteFoaiePeScurt(o['foaie']))
+    && (o['miniatura'] === undefined || (typeof o['miniatura'] === 'string' && o['miniatura'] !== '' && o['miniatura'].length <= MINIATURA_MAXIMA));
 }
 
 /**

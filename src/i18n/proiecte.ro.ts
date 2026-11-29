@@ -13,6 +13,7 @@ export const roProiecte = {
   'proiecte.inapoi': 'Înapoi la el',
   'proiecte.fila-noua': 'În filă nouă',
   'proiecte.redenumeste': 'Redenumește',
+  'proiecte.foi': { one: '{n} foaie', few: '{n} foi', other: '{n} de foi' },
   'proiecte.duplica': 'Duplică',
   'proiecte.sterge': 'Șterge',
   'proiecte.sterge.aici': 'E deschis aici: deschide alt proiect, apoi șterge-l.',

@@ -2745,6 +2745,10 @@ The browser keeps **several projects**, each with its drawing and its versions. 
 from the account menu, “Projects…”, and from **Search commands**) shows them all; the one open in this tab is marked
 “open here”.
 
+- Each project shows the **drawing of its active sheet** and, under the name, the sheet in short: its name, its size,
+  how many parts it has; with several sheets, also how many the project has. The drawing is the one from the last save
+  (for the project open here, the current one); a very large drawing is shown as the boxes of its shapes. A project not
+  opened since the drawing exists has an empty place.
 - **Open** switches the tab to the chosen project: the page reloads on it, with an empty undo history. Nothing is lost:
   every change is already saved. “Back to it”, on the project open here, only closes the window.
 - **In a new tab** opens the project in another browser tab; this tab stays on its own. Two tabs can work on two projects

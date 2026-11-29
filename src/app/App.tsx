@@ -842,8 +842,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       () => {
         setEroareSalvare(null);
-        // Lista proiectelor ține minte când a fost salvat fiecare (ADR 0370 §1): la cerere, în afara pornirii.
-        void import('./proiecteBaza.ts').then((m) => m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))).catch(() => undefined);
+        // Lista proiectelor ține minte când a fost salvat fiecare și, puțin după, desenul foii lui active (ADR 0370 §1): la
+        // cerere, în afara pornirii.
+        void import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)).catch(() => undefined);
       },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
@@ -1838,7 +1839,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} onInchide={() => { setProiecte(false); }}
-          focusInapoi={focusProiecte.current} />
+          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}
       {cerereLucrare && (
         <DialogLucrare

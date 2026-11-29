@@ -7,6 +7,7 @@
  * De ce altă bază, nu un magazin nou în `cncvs2-proiecte`: baza aceea ar trece la versiunea 2, iar o filă rămasă deschisă
  * pe aplicația veche i-ar bloca deschiderea (ADR 0370, „Ce am respins”).
  */
+import type { Document } from '../model/document.ts';
 import { CHEIE_PROIECT, numeBlocare } from './proiectFila.ts';
 import { parteTitlu } from './titluFila.ts';
 import { active, deGolit, esteProiectListat, idProiectNou, numeCurat, numeLiber, numeNou, refaLista, type ProiectListat } from './proiecteLista.ts';
@@ -130,6 +131,43 @@ export async function noteazaSalvarea(id: string, acum: number, prefix: string, 
   }, prefix, idb);
 }
 
+/**
+ * Ține în listă foaia pe scurt și miniatura proiectului (ADR 0370 §1): desenul foii `indexFoaie` din documentul dat.
+ * Desenul se face în bucata lui, adusă aici; înregistrarea se schimbă într-o singură tranzacție, ca o salvare, o
+ * redenumire sau o ștergere venite între timp să nu se piardă.
+ */
+export async function tineMiniatura(id: string, doc: Document, indexFoaie: number, prefix: string, idb: IDBFactory = indexedDB): Promise<void> {
+  const m = await import('./miniatura.ts');
+  const foaie = m.foaiePeScurt(doc, indexFoaie), desen = m.miniatura(doc, indexFoaie);
+  if (!foaie || desen === null) return;
+  // Proiectul filei intră în listă și înaintea primei lui salvări.
+  await citesteLista(prefix, id, idb);
+  const db = await deschide(idb);
+  try {
+    const tx = db.transaction(PROIECTE, 'readwrite');
+    const magazin = tx.objectStore(PROIECTE);
+    const p: unknown = await cerere(magazin.get(id));
+    if (esteProiectListat(p)) magazin.put({ ...p, foaie, miniatura: desen } satisfies ProiectListat);
+    await gata(tx);
+  } finally {
+    db.close();
+  }
+}
+
+/** Cât se așteaptă după ultima salvare până se face miniatura: cât omul desenează, nu se lucrează nimic în plus. */
+const PAUZA_MINIATURA_MS = 3000;
+let ceasMiniatura: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * După o salvare a proiectului filei: lista ține minte clipa, pe loc, și, la `PAUZA_MINIATURA_MS` după ultima salvare,
+ * desenul foii active (din documentul și foaia salvării aceleia).
+ */
+export function dupaSalvare(id: string, acum: number, prefix: string, doc: Document, indexFoaie: number): Promise<void> {
+  clearTimeout(ceasMiniatura);
+  ceasMiniatura = setTimeout(() => { void tineMiniatura(id, doc, indexFoaie, prefix).catch(() => undefined); }, PAUZA_MINIATURA_MS);
+  return noteazaSalvarea(id, acum, prefix);
+}
+
 /** Cheile versiunilor unui proiect, în baza versiunilor: `[id, rev]`. */
 const versiunile = (id: string): IDBKeyRange => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
 
@@ -158,7 +196,10 @@ export async function duplica(id: string, prefix: string, acum: number, idb: IDB
   const lista = await citesteLista(prefix, id, idb);
   const sursa = lista.find((x) => x.id === id);
   if (!sursa) return null;
-  const copie: ProiectListat = { id: idProiectNou(lista.map((x) => x.id)), nume: numeLiber(sursa.nume, active(lista).map((x) => x.nume)), creat: acum, schimbat: null };
+  const copie: ProiectListat = {
+    id: idProiectNou(lista.map((x) => x.id)), nume: numeLiber(sursa.nume, active(lista).map((x) => x.nume)), creat: acum, schimbat: null,
+    ...(sursa.foaie ? { foaie: sursa.foaie } : {}), ...(sursa.miniatura ? { miniatura: sursa.miniatura } : {}),
+  };
   const db = await deschideVersiunile(idb);
   try {
     const tx = db.transaction(VERSIUNI, 'readwrite');
@@ -197,7 +238,8 @@ export function readu(id: string, prefix: string, idb: IDBFactory = indexedDB): 
   return scrie((lista) => {
     const x = lista.find((y) => y.id === id);
     if (!x || x.sters === undefined) return null;
-    return { id: x.id, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)), creat: x.creat, schimbat: x.schimbat };
+    const { sters: _sters, ...rest } = x;
+    return { ...rest, nume: numeLiber(x.nume, active(lista).map((y) => y.nume)) };
   }, prefix, idb);
 }
 

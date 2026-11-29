@@ -369,6 +369,9 @@ test('Duplică: copia are desenul și numele cu „(2)”; ce desenezi apoi înt
   await carton(page, 'Proiect 1').locator('[data-buton="duplica"]').click();
   await expect(stare(page)).toHaveText('„Proiect 1 (2)” e copia lui „Proiect 1”.');
   await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Proiect 1 (2)', 'Proiect 1']);
+  // Copia are desenul și foaia pe scurt ale originalului, de la început.
+  await expect(carton(page, 'Proiect 1 (2)').locator('.proiect-foaie')).toHaveText('Foaia 1 · 300 × 200 × 18 mm · 2 piese');
+  expect(await carton(page, 'Proiect 1 (2)').locator('img.proiect-desen').getAttribute('src')).toBe(await carton(page, 'Proiect 1').locator('img.proiect-desen').getAttribute('src'));
   // Copia are doar ultima versiune a originalului (a doua), sub id-ul ei.
   const k = await chei(page);
   const copie = await carton(page, 'Proiect 1 (2)').getAttribute('data-proiect');
@@ -406,6 +409,8 @@ test('Șterge mută proiectul în „Proiecte șterse”; „Readu-l” îl aduc
   await expect(cos(page).locator('summary')).toHaveText('Proiecte șterse (1)');
   await cos(page).locator('summary').click();
   await expect(sters(page, 'Proiect 1').locator('.proiect-cand')).toHaveText('Mai poate fi readus 30 de zile');
+  // Și șters, își arată desenul: după el îl recunoști.
+  await expect(sters(page, 'Proiect 1').locator('img.proiect-desen')).toHaveCount(1);
   // Versiunile lui au rămas în browser.
   expect((await chei(page)).filter(([id]) => id === 'proiect')).toEqual([['proiect', 1]]);
   // Numele lui e liber cât e șters: alt proiect îl poate lua.
@@ -420,6 +425,9 @@ test('Șterge mută proiectul în „Proiecte șterse”; „Readu-l” îl aduc
   await expect(stare(page)).toHaveText('„Proiect 1 (2)” e din nou în listă.');
   await expect(cos(page)).toHaveCount(0);
   await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Proiect 1', 'Proiect 1 (2)']);
+  // Readus, are tot desenul și foaia pe scurt.
+  await expect(carton(page, 'Proiect 1 (2)').locator('img.proiect-desen')).toHaveCount(1);
+  await expect(carton(page, 'Proiect 1 (2)').locator('.proiect-foaie')).toHaveText('Foaia 1 · 300 × 200 × 18 mm · 1 piesă');
   await carton(page, 'Proiect 1 (2)').locator('[data-buton="deschide"]').click();
   await expect(fereastra(page)).toHaveCount(0);
   await pornita(page);
@@ -613,6 +621,134 @@ test('un proiect șters, deschis din nou din adresa lui, se întoarce în listă
   await expect(cos(page)).toHaveCount(0);
 });
 
+// ---- Miniatura și foaia pe scurt (ADR 0370 §1, §6, felia 15.C↑a-5) ----
+
+const desen = (page: Page, nume: string) => carton(page, nume).locator('img.proiect-desen');
+/** SVG-ul din adresa `data:` a unei miniaturi. */
+async function svgDin(img: ReturnType<typeof desen>): Promise<string> {
+  const src = await img.getAttribute('src');
+  expect(src).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
+  return decodeURIComponent((src ?? '').slice((src ?? '').indexOf(',') + 1));
+}
+/** Înregistrarea unui proiect din baza listei, deschisă cum o face aplicația. */
+async function inregistrare(page: Page, id: string): Promise<Record<string, unknown> | null> {
+  return page.evaluate(async (id) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte-lista', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('proiecte', { keyPath: 'id' }); r.result.createObjectStore('versiuni'); };
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const p = await new Promise<unknown>((ok, eroare) => {
+      const r = db.transaction('proiecte').objectStore('proiecte').get(id);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return (p ?? null) as Record<string, unknown> | null;
+  }, id);
+}
+
+test('cartonașul arată desenul foii active și foaia pe scurt; un proiect nou, doar foaia goală', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 1').locator('.proiect-foaie')).toHaveText('Foaia 1 · 300 × 200 × 18 mm · 1 piesă');
+  const svg = await svgDin(desen(page, 'Proiect 1'));
+  expect(svg).toContain('viewBox="0 0 300 200"');
+  expect(svg.split('<circle').length - 1).toBe(1);
+  // Imaginea chiar se desenează (un SVG stricat ar rămâne fără mărime).
+  await expect.poll(() => desen(page, 'Proiect 1').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  // Un proiect nou: foaia goală, fără nicio formă; cel dinainte își păstrează desenul.
+  await fereastra(page).locator('#proiect-nou-nume').fill('Gol');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await deschideFereastra(page);
+  await expect(carton(page, 'Gol').locator('.proiect-foaie')).toHaveText('Foaia 1 · 300 × 200 × 18 mm · 0 piese');
+  const gol = await svgDin(desen(page, 'Gol'));
+  expect(gol).not.toContain('<circle');
+  expect(gol).toContain('<path');
+  expect(await svgDin(desen(page, 'Proiect 1'))).toBe(svg);
+});
+
+test('foaia pe scurt e a foii active și spune câte foi are proiectul, când are mai multe', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await pornita(page);
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(page.getByTestId('lista-vectori').locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'da');
+  await adauga(page, 'cerc');
+  await adauga(page, 'dreptunghi');
+  await expect.poll(async () => (await chei(page)).length).toBeGreaterThan(1);
+  // Și fără fereastră: desenul ținut după salvare e al foii active, a doua.
+  await expect.poll(async () => (await inregistrare(page, 'proiect'))?.['foaie'], { timeout: 20_000 })
+    .toEqual({ id: 'f2', index: 1, latime: 300, inaltime: 200, grosime: 18, piese: 2, foi: 2 });
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 1').locator('.proiect-foaie')).toHaveText('Foaia 2 · 300 × 200 × 18 mm · 2 piese · 2 foi');
+  const svg = await svgDin(desen(page, 'Proiect 1'));
+  expect(svg.split('<circle').length - 1).toBe(1);
+});
+
+test('miniatura se ține singură după salvare, fără fereastră, și urmează desenul', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(async () => String((await inregistrare(page, 'proiect'))?.['miniatura'] ?? ''), { timeout: 20_000 }).toContain('<circle');
+  expect((await inregistrare(page, 'proiect'))?.['foaie']).toEqual({ id: 'f1', index: 0, latime: 300, inaltime: 200, grosime: 18, piese: 1, foi: 1 });
+  await adauga(page, 'dreptunghi');
+  await expect.poll(async () => ((await inregistrare(page, 'proiect'))?.['foaie'] as { piese?: number } | undefined)?.piese, { timeout: 20_000 }).toBe(2);
+  // Numele și clipa salvării au rămas ale proiectului.
+  const p = await inregistrare(page, 'proiect');
+  expect(p?.['nume']).toBe('Proiect 1');
+  expect(typeof p?.['schimbat']).toBe('number');
+});
+
+test('la deschidere, focusul e pe proiectul filei, și când nu e primul în listă', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
+  // „Altul”, salvat mai târziu, stă primul în listă; fila se întoarce apoi pe „Proiect 1”.
+  await proiectNou(page, 'Altul');
+  await adauga(page, 'dreptunghi');
+  await expect.poll(async () => (await chei(page)).length).toBe(2);
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="deschide"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await pornita(page);
+  await deschideFereastra(page);
+  await expect(cartonase(page).locator('.proiect-nume')).toHaveText(['Altul', 'Proiect 1']);
+  await expect(carton(page, 'Proiect 1').locator('[data-buton="deschide"]')).toBeFocused();
+});
+
+test('un proiect de dinaintea miniaturii are locul desenului gol, fără foaia pe scurt', async ({ page }) => {
+  const VECHI = 'p00000000cccc';
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => chei(page)).toEqual([['proiect', 1]]);
+  await page.evaluate(async (VECHI) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const tx = db.transaction('versiuni', 'readwrite');
+    const m = tx.objectStore('versiuni');
+    const r = m.get(['proiect', 1]);
+    r.onsuccess = () => { m.put(r.result, [VECHI, 1]); };
+    await new Promise<void>((ok, eroare) => { tx.oncomplete = () => { ok(); }; tx.onerror = () => { eroare(tx.error); }; });
+    db.close();
+  }, VECHI);
+  await deschideFereastra(page);
+  const vechi = fereastra(page).locator(`[data-proiect="${VECHI}"]`);
+  await expect(vechi).toHaveCount(1);
+  await expect(vechi.locator('.proiect-miniatura')).toHaveAttribute('data-gol', '');
+  await expect(vechi.locator('img')).toHaveCount(0);
+  await expect(vechi.locator('.proiect-foaie')).toHaveCount(0);
+  await expect(desen(page, 'Proiect 1')).toHaveCount(1);
+});
+
 for (const latime of [390, 360, 320]) {
   test(`pe telefon (${latime} px), cu fontul lat și un nume lung, nimic nu iese din fereastră`, async ({ page }) => {
     await page.setViewportSize({ width: latime, height: 700 });
@@ -642,7 +778,7 @@ for (const latime of [390, 360, 320]) {
       for (const n of el.querySelectorAll<HTMLElement>('.proiect-nume')) {
         if (n.scrollWidth > n.clientWidth + 1) rele.push(`numele iese din cutia lui: ${n.scrollWidth} > ${n.clientWidth}`);
       }
-      for (const x of el.querySelectorAll<HTMLElement>('button, input, .proiect-nume, h2, h3, summary, .proiect-cand, .proiect-intrebare p, .proiecte-stare')) {
+      for (const x of el.querySelectorAll<HTMLElement>('button, input, .proiect-nume, h2, h3, summary, .proiect-cand, .proiect-intrebare p, .proiecte-stare, .proiect-miniatura, .proiect-foaie')) {
         const r = x.getBoundingClientRect();
         if (r.width === 0) continue;
         if (r.left < c.left - 0.5 || r.right > c.right + 0.5) rele.push(`${x.tagName} „${(x.textContent ?? '').slice(0, 20)}”: ${r.left}…${r.right}`);
