@@ -243,6 +243,9 @@ hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiun
   `actiuniExportTipuri.ts`), pe lungimea celei mai scurte căi deschise, socotită în `ExportConectat` (`lungimeCurba`, egală cu
   `lungimeBucla` a lucrării; o probă le ține egale). Exportă scrie capetele la locul lor, îmbinate cu cele din document (un
   câmp necunoscut rămâne, forma liniară scrisă rămâne), iar capetele drepte pleacă.
+- **Documentul v34** (§1, „Documentul (v34)”): `canelura` pe operație, judecată la ușă (`src/model/schemaDocument.ts`):
+  `capete` cerut, `lungimeRampa` și `forma` opționale, alte chei păstrate; migrarea v33 → v34 schimbă doar numărul și refuză un
+  v33 care are deja câmpul (`v33v34`, `src/model/migrari.ts`). Lumea îl duce pe tăietură (`src/model/lume.ts`).
 - **Probele:**
   - `test/unit/canelura.rampa.test.ts`, scrisă întâi: d(s) pe hârtie; secțiunea simulată în lungul liniei cu freza plată Ø6 și
     cu bila Ø6, față de cea mai mare adâncime de sub freză; poarta pasului pe programul exportat; începutul trecerilor; capetele
@@ -253,7 +256,11 @@ hârtie a fost scrisă întâi. Documentul: `canelura` ia **v34** (dat de sesiun
   - `test/e2e/export.canelura.spec.ts`: o linie de 100 mm dintr-un SVG, cu rampele de 20 mm la amândouă capetele: programul
     descărcat judecat de oracolul simulării față de hârtie, capetele ținute în proiect și citite înapoi, rampele de 60 mm
     refuzate cu motivul, „Fus”, grupul absent pe o parte și pe o buclă închisă.
-  - Otrăvurile: `test/otravuri/16.B-b.py`.
+  - Oracolul documentului: secțiunea v34 (`CAMPURI_NOI_O[34]`, `problemeCaneluraO`), cazurile C01–C06 și RK0–RK12,
+    `test/unit/document.v34.oracol.test.ts`, scrisă întâi (roșie pe aplicația v33); corpusul de aur la v34 (o canelură cu
+    rampele line la amândouă capetele).
+  - Otrăvurile: `test/otravuri/16.B-b.py`, 35 / 35 prinse (B14, capetele drepte trecute prin drumul canelurii, scăpase întâi:
+    pe o linie dreaptă cele două drumuri ies la fel; prinsă de capetele drepte pe un semicerc, cu freza în V).
 - **Neschimbate:** nimic pe server; fără capete în rampă, programul de azi, octet cu octet.
 - **Mărimea:** totalul 968,8 → 972,6 kB (+3,8, peste ținta de +3: adâncimea pe hârtie stă și în workerul CAM, și în fereastră,
   cu desenul și cartonașele grupului), pornirea neschimbată (112,1 / 125).
