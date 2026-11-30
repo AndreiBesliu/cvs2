@@ -1802,7 +1802,9 @@ at the face everywhere)** (the default: the section spreads over each part's who
 as a wide one) or **From the distance to the edge** (the section is taken from the outline, so a part narrower than the wall
 comes out lower). The wall, the stepover and the flat bottom are the chamfer's. The raised pillow's band does not enter another
 part: the job refuses it, with the place. Switched to **chamfer**, the shape loses its pillow (the wall stays); switched to another
-role, the wall too.
+role, the wall too. In the export window the chamfer's sheet has the **Pillow** group, before the wall: **none**, **raised** or
+**sunk**, **Height** and, when raised, **Band width (mm)**; a band narrower than the bit stops Export, with the reason in the
+group.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

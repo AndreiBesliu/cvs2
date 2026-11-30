@@ -1735,7 +1735,9 @@ ca o teșire până la axă; banda nu e). **Înălțimea pernei**: **Pe lățime
 se întinde pe toată semilățimea fiecărei părți, deci o parte îngustă iese la fel de înaltă ca una lată) sau **Din distanța la
 margine** (secțiunea se ia de la contur, deci o parte mai îngustă decât peretele iese mai joasă). Peretele, pasul lateral și
 fundul plat sunt ai teșirii. Banda pernei ridicate nu intră în altă piesă: lucrarea o refuză, cu locul. Trecută pe **teșire**,
-forma își pierde perna (peretele rămâne); trecută pe alt rol, și peretele.
+forma își pierde perna (peretele rămâne); trecută pe alt rol, și peretele. În fereastra exportului, fișa teșirii are grupul
+**Perna**, înaintea peretelui: **fără**, **ridicată** sau **adâncită**, **Înălțimea** și, la ridicată, **Lățimea benzii (mm)**; o
+bandă mai îngustă decât freza oprește Exportă, cu motivul în grup.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece
