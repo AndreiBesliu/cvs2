@@ -111,7 +111,8 @@ test('din bibliotecă: fereastra, rândul și pagina lui Easy 3Draw (semnul, cap
     await expect(capturi.nth(i)).toHaveAttribute('alt', r.capturi.ro[i]?.alt ?? '?');
   }
   await expect(p.getByTestId('pagina-descriere')).toHaveText(r.despre.ro);
-  await expect(p.getByTestId('extensii-permisiuni').locator('li')).toHaveCount(5);
+  // mașina, formele, imprimanta (din 18.57.0), contul, descărcările, datele
+  await expect(p.getByTestId('extensii-permisiuni').locator('li')).toHaveCount(6);
   const noutati = p.getByTestId('pagina-noutati').locator('li');
   await expect(noutati).toHaveCount(r.noutati.length);
   await expect(noutati.first()).toHaveText(randNou(r.noutati[0], 'ro'));
@@ -243,7 +244,8 @@ test('actualizarea care cere ceva nou: pagina arată ce cere în plus, iar ferea
   // „Ce e nou” (ADR 0232 §C.15): doar versiunile de după cea instalată.
   await expect(fereastra.getByTestId('confirmare-noutati').locator('li').first()).toHaveText(randNou(r.noutati[0], 'ro'));
   await expect(fereastra.getByTestId('extensii-permisiuni-noi').locator('li')).toHaveText([FORME]);
-  await expect(fereastra.getByTestId('extensii-permisiuni').locator('li')).toHaveCount(4);
+  // ce putea 18.6.0 (versiunea de azi fără `forme`): mașina, imprimanta, contul, descărcările, datele
+  await expect(fereastra.getByTestId('extensii-permisiuni').locator('li')).toHaveCount(5);
   await expect(fereastra).toContainText('Datele ei rămân.');
   // Biblioteca de sub confirmare e inertă.
   await expect(biblioteca(page)).toHaveAttribute('inert', '');
