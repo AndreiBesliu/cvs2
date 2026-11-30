@@ -955,8 +955,9 @@ Versiunea următoare a pachetului: 18.57.0._
 
 ### Reguli și capcane (3.Cp)
 
-- **O versiune nouă se schimbă în probe și ca expresie regulată:** `trenulet.spec.ts` o ține și ca `18\.52\.0` (în
-  `toHaveText(/…/)`); un `sed` doar pe `18.52.0` o lasă în urmă, iar proba cade abia în e2e.
+- **Versiunea pachetului, în `trenulet.spec.ts`, vine din manifest** (`VERSIUNE`, `VERSIUNE_RE`, din 3.Ct): înainte o ținea
+  scrisă și ca expresie regulată (`18\.55\.0`), iar un `sed` doar pe `18.55.0` a lăsat-o în urmă de două ori (3.Cp, 3.Ct),
+  cu proba căzută abia în complet. O probă nouă care citește versiunea o ia tot de acolo.
 - **Prisma cu găuri (`prismaGauri`) mișcă vârfurile cu cel mult 0,0002 mm** (ca earcut să nu scoată vârfurile coliniare): cotele
   pe hârtie ale unei piese făcute cu ea se compară la 0,001, ca la zală; locurile prinderilor rămân exacte.
 - **O piesă care se face din montajul editorului** (perechea, distanța) trebuie refăcută și când se schimbă câmpurile „doar ale

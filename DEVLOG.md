@@ -18996,7 +18996,7 @@ modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
 
 **Prompt:** cererea 5 a owner-ului din 30.11 („O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o pot
 modifica”), cu ADR 0342 acceptat (1c, un contur pe treaptă) și ordinea 3.Cs, 3.Ct, 3.Cu a sesiunii principale; alegerea din
-capul ferestrei, stabilită cu linia „3D din modele”. **Started:** 30.11, 17:52. **Completed:** 30.11, 19:15 (orele,
+capul ferestrei, stabilită cu linia „3D din modele”. **Started:** 30.11, 17:52. **Completed:** 30.11, 20:25 (orele,
 după ceasul containerului).
 
 - **Plasa `.cvd`** (dublă precizie: „CVD1”, numărul triunghiurilor, Float64 little-endian): cititorul
@@ -19014,6 +19014,8 @@ după ceasul containerului).
 - **Probele**, scrise întâi (unitare: 6 fișiere noi; în browser: `vectori3d.spec.ts`, `trenulet.desen.spec.ts`); ale liniei
   „3D din modele” și ale tuturor ferestrelor de import trec. Otrăvurile: `3.Ct.py`, 32 / 32 (28 / 32 la prima rulare: trei prinse cu probe noi,
   una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate, 16 / 16.
+- **Completul de pe `83aaf61f` a căzut** la o probă din 1 205 (`trenulet.spec.ts:85`): versiunea scrisă ca expresie
+  regulată (`18\.55\.0`) rămăsese în urmă. Proba își ia acum versiunea din manifest; fișierul întreg, 13 / 13.
 
 ## 2026-11-30 — Sesiunea principală: publicarea pe test a unirilor 115–120 (Model: Claude Opus 5.5)
 
