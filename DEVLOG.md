@@ -18789,3 +18789,15 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Otrăvurile:** `16.B-e5.py`, 17 / 17 (R10 scăpase: un rol salvat cu baza „pernă” s-ar fi pierdut la reîncărcare; proba cere
   acum și citirea lui din browser).
 - **Mărimea:** pornirea 114,1 kB (+0; cu ușa și Atelierul 120,8 / 125), totalul 1 042,2 / 1 200 (+0,4). Documentul neatins.
+
+## 2026-11-30 — 16.B↑e-6: perna pe rândul teșirii din fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4, sub-felia e-6). **Started:** 30.11, 10:46, pe `wip/16.B-etapa16`, după 16.B↑e-5.
+**Completed:** 30.11, 11:10 (porțile în CI).
+
+- **Grupul „Perna”**, înaintea peretelui: fără / ridicată / adâncită, înălțimea și, la ridicată, lățimea benzii; o bandă sub
+  freză oprește Exportă, cu motivul în grup. Exportă îmbină perna rândului în cea din document (fără schimbare, octet cu octet;
+  „fără” o scoate, iar rolul devine „teșire”).
+- **Probele, întâi:** `export.perna.test.ts` (roșie: funcțiile lipseau); `export.perna.spec.ts`; privirea, cu perna ridicată.
+- **Otrăvurile:** `16.B-e6.py`, 12 / 12 (W03 echivalentă: ramura moartă din `tesireScrisa`, scoasă cu ea).
+- **Mărimea:** pornirea 114,1 kB (+0; cu ușa și Atelierul 120,8 / 125), totalul 1 042,9 / 1 200 (+0,7). Documentul neatins.
