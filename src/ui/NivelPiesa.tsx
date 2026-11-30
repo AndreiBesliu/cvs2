@@ -30,6 +30,8 @@ export type OperatieArbore = {
    * cu pereți drepți pe un buzunar (ADR 0171); operația își are dopul, în fișierul lui.
    */
   readonly incrustatie?: { readonly fel: 'v'; readonly joc: number; readonly jurDop?: 'fata' | 'banda' } | { readonly fel: 'drept'; readonly jocLateral: number };
+  /** Perna unei teșiri (ADR 0306 §4): rândul spune perna, ridicată sau adâncită, nu teșirea. */
+  readonly perna?: { readonly sens: 'ridicat' | 'adancit' };
 };
 
 /**
@@ -49,7 +51,7 @@ export function NivelPiesa({ elemente, operatii }: { readonly elemente: number; 
           ? <div className="nod" data-nod="fara-operatii">{t('arbore.fara-operatii')}</div>
           : operatii.map((o) => (
             <div key={o.id} className="nod" data-nod="operatie" data-icona="arbore.operatie">
-              {t(o.tip === 'buzunar' ? 'arbore.buzunar' : o.tip === 'gaurire' ? 'arbore.gaurire' : o.tip === 'vcarve' ? 'arbore.vcarve' : o.tip === 'finisare' ? 'arbore.finisare' : o.tip === 'degrosare' ? 'arbore.degrosare' : o.tip === 'tesire' ? 'arbore.tesire' : 'arbore.operatie', {
+              {t(o.tip === 'buzunar' ? 'arbore.buzunar' : o.tip === 'gaurire' ? 'arbore.gaurire' : o.tip === 'vcarve' ? 'arbore.vcarve' : o.tip === 'finisare' ? 'arbore.finisare' : o.tip === 'degrosare' ? 'arbore.degrosare' : o.tip === 'tesire' ? (o.perna ? (o.perna.sens === 'ridicat' ? 'arbore.perna.ridicat' : 'arbore.perna.adancit') : 'arbore.tesire') : 'arbore.operatie', {
                 n: o.noduri.length, latura: t(`export.latura.${o.latura}`), adancime: n(o.adancime), pas: n(o.pas),
                 t: o.scula.numar, d: n(o.scula.diametru),
               })}
