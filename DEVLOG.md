@@ -19070,3 +19070,25 @@ după ceasul containerului).
 - **Probele**, scrise întâi: `imprimanta.feliere.plase.test.ts` (7, pe hârtie), `model3d.vectori.bazin.test.ts` (+1).
   Otrăvurile: `3.Cu-1.py`, 21 / 21 (plus martorul, scăpat), din prima; ale lui 3.Cs (T01, T03, T05) și 3.Ct (S01), cu
   ancorele mutate în `consolaIntre`, prinse.
+
+## 2026-11-30 — Felia 3.Cu-2: „Din Easy 3Draw” la imprimantă (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11 („Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
+3draw'.”), cu ADR 0342 acceptat (3B, butonul din ambele locuri), după 3.Cu-1; mesajul sesiunii principale de la unirea 122
+(permisiunea `imprimanta` în `ORDINE_SENSIBILITATE`, după `forme`; amprenta nouă a încărcătorului; probele imprimantei false).
+**Started:** 30.11, 21:57. **Completed:** 30.11, 22:20 (orele, după ceasul containerului).
+
+- **Permisiunea `imprimanta`** (după `forme`) și **`host.imprimanta.trimite(piese)`** (`src/extensii/imprimanta.ts`): numele
+  (cel mult 80), bucățile (1–50), plasa `.cvd`; cel mult 50 de piese și 64 MB; refuzurile cu prefixul serviciului.
+  Încărcătorul cadrului, cu amprentă nouă în CSP; `extensii/api.ts` are `imprimanta`.
+- **Fereastra Imprimanta** se deschide cu dialogul „Din desen…” pe piesele primite (titlul „Din Easy 3Draw”), cu lista lor în
+  locul alegerii „Ce se imprimă” (`src/app/PieseEasy3Draw.tsx`): verdictul fiecăreia și „Descarcă STL” pe cele refuzate
+  (`scrieStlBinar`). Treptele, la calitatea aleasă, în workerul modelului; piesele pe bucăți și așezarea, în bucata
+  feliatorului (`pieseDinPlase`).
+- **Extensia de probă `salut`** are „Trimite la imprimantă” (un turn pe bază, de două ori, și același turn întors).
+- **Mărimea:** pornirea 114,2 → 114,3 kB (cu ușa și cu Atelierul 121,0 / 125), totalul 1 066,9 → 1 070,8 / 1 200 kB (+3,9).
+- **Probele**, scrise întâi: `extensii.imprimanta.test.ts` (4), `imprimanta.feliere.plase.test.ts` (+1),
+  `model3d.vectori.bazin.test.ts` (+1, STL-ul), `imprimanta.easy3draw.spec.ts` (3, în browser). Fișierele imprimantei, ale
+  extensiilor, ale bibliotecii și `trenulet.desen`, 130 / 130.
+- **Otrăvurile:** `3.Cu-2.py`, 20 / 20 (plus martorul, scăpat). E03 (fereastra Imprimanta deschisă înainte nu-și deschidea
+  dialogul) scăpase: proba nu avea cazul, deși fereastra rămâne montată după prima deschidere; adăugat, apoi prinsă.
