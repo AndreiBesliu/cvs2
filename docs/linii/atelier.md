@@ -107,6 +107,14 @@ Versiunea următoare a pachetului: 18.57.0._
   modelului (unirea nonzero); CSS-ul comun al coloanei de setări (rândurile cât conținutul, alegerile rupte pe rânduri)
   repară și fereastra reliefului; proba butonului din plugin e `test/e2e/trenulet.desen.spec.ts` (fără versiunea scrisă).
   Otrăvurile: `3.Ct.py`, 32 / 32; ale lui 3.Cs, cu ancorele mutate, 16 / 16.
+- **3.Cu, împărțită:** 3.Cu-1 (partea pură), 3.Cu-2 (fereastra „Din Easy 3Draw” a imprimantei), 3.Cu-3 (permisiunea
+  `imprimanta` și „Trimite la imprimantă” din Easy 3Draw).
+- **3.Cu-1, gata (30.11):** treptele cu primul strat al feliatorului (`strat1`, și în cererea `vectori` a workerului); consola
+  judecată pe treptele vecine (`consolaIntre`, în `consola.ts`; `trepte` nu o mai socotește, `treptePrint` o adaugă, verdictul
+  atelierului neschimbat); benzile date feliatorului așa cum sunt (`benziDate`, `PiesaPlata.benzi`); piesa din trepte, cu
+  toleranța de 1,5 straturi, și așezarea pe pat (`src/cam/feliere/plase.ts`). **De ținut:** secțiunile (grele) rămân în
+  workerul modelului, iar lărgirea cu Cavalier se face pe firul principal, în bucata feliatorului, care o are deja; ancorele
+  consolei din listele lui 3.Cs și 3.Ct s-au mutat în `consolaIntre`.
 
 ## 3.Ca, gata (24.11, în cloud): conectorul perpendicular
 

@@ -176,6 +176,34 @@ linia „3D din modele”.
   ferestrele de import (trasarea, relieful, litofania). Otrăvurile: `test/otravuri/3.Ct.py`, 32 / 32 (trei prinse cu probe
   noi, una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate în `consola.ts`, 16 / 16.
 
+## Implementarea (3.Cu-1)
+
+Felia 3.Cu s-a împărțit: 3.Cu-1, partea pură, fără interfață (pe 30.11); 3.Cu-2, fereastra „Din Easy 3Draw” a imprimantei; 3.Cu-3,
+permisiunea `imprimanta` și „Trimite la imprimantă” din Easy 3Draw.
+
+- **Treptele pe straturile feliatorului:** `trepte` primește `strat1`, grosimea primului strat (la K1C, 0,2 la toate calitățile
+  afară de 0,12, unde primul strat are 0,12): primul strat e [0, strat1], apoi câte `strat`, deci fiecare treaptă ține
+  straturi întregi ale feliatorului. Fără `strat1`, straturile sunt cele de la 3.Cs, la bit. Cererea `vectori` a workerului
+  modelului îl trece mai departe.
+- **Consola, pe treptele vecine (`consolaIntre`, în `consola.ts`):** într-o treaptă straturile sunt egale, deci o consolă poate
+  începe doar la marginea a două trepte: o treaptă peste un gol, ori una care iese din cea de dedesubt lărgită cu toleranța.
+  Plasa nu se mai taie a doua oară, iar secțiunile (partea grea) rămân în workerul modelului; lărgirea cu offsetul lui
+  Cavalier se face pe firul principal, în bucata feliatorului, care îl are deja. `trepte` nu mai socotește consola deloc, iar
+  `treptePrint` o adaugă: verdictul celor 43 de tipuri ale atelierului e același, cu z-ul consolei la mijlocul primului ei strat.
+- **Toleranța: 1,5 straturi** (0,3 mm pe un strat de 0,2, ca la 3.Cs; 0,12 la 0,08, 0,36 la 0,24): unghiul rămâne același
+  (~34° de la orizontală) oricare ar fi stratul.
+- **Benzile date feliatorului (`benziDate`, `PiesaPlata.benzi`):** regiunile treptelor, așa cum sunt, fiecare de la stratul de
+  după cea de dedesubt până la stratul feliatorului de la z-ul ei de sus; doar o fâșie de deasupra, sub jumătate de strat
+  (rotunjirea înălțimii la feliator), pleacă. O piesă cu o singură bandă dă fișierul piesei simple, octet cu octet.
+- **Piesa de imprimat (`piesaDinTrepte`, în `src/cam/feliere/plase.ts`):** contururile primei trepte, înălțimea de la masă,
+  benzile; sau refuzul (consola, cu z-ul ei de la masă; nicio treaptă). **Așezarea pe pat (`aseazaPePat`):** cutiile pieselor
+  (toate benzile), de la cea mai înaltă la cea mai joasă, în rânduri, cu spațiul dintre ele (două brim-uri și 5 mm; fără brim,
+  5 mm); grupul centrat pe pat, sau „nu încape”.
+- **Mărimea:** nimic din interfață nu le folosește încă (3.Cu-2): pornirea și totalul, neschimbate.
+- **Probele:** `imprimanta.feliere.plase.test.ts` (pe hârtie), `model3d.vectori.bazin.test.ts` (`strat1` prin worker); verdictul
+  atelierului, neschimbat. Otrăvurile: `test/otravuri/3.Cu-1.py`; ale lui 3.Cs și 3.Ct, cu ancorele consolei mutate în
+  `consolaIntre`.
+
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
 1. **Piesa în foaie:** c) amândouă, alese în „Importă” (vectorii acum, modelul 3D când e gata) / a) doar vectori / b) doar
