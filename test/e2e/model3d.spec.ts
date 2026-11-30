@@ -161,6 +161,19 @@ test('„Importă” pune piesa: forma `model` în document, rețeaua în baza m
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
 });
 
+test('desenul de pe planșă e cel al așezării din document: semisfera văzută de sus are panta umbrită (lumina din stânga-sus), nu discul plat de dedesubt', async ({ page }) => {
+  await deschide(page, 'semisfera.stl');
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 30 × 30 × 15 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Piesa de 30 × 30 mm din colțul foii: domul. Spre stânga, panta privește spre lumină (mai deschisă decât un plan, 199);
+  // spre dreapta, în umbră. Privit de jos (altă așezare), ar fi un disc plat, 199 peste tot.
+  // Întâi umbra din dreapta (foaia goală, deschisă, n-ar trece), apoi lumina din stânga, mai deschisă decât un plan.
+  await expect.poll(async () => (await culoareLa(page, 24, 15))[0] ?? 255, { timeout: 15_000 }).toBeLessThan(160);
+  expect((await culoareLa(page, 9, 15))[0] ?? 0).toBeGreaterThan(210);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
 const hex = (c: string): string => c.repeat(64);
 
 test('curățarea de la pornire: rețelele vechi pe care nu le folosește niciun proiect pleacă; cele folosite și cele noi rămân', async ({ page }) => {
