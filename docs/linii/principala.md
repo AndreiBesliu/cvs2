@@ -159,10 +159,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 - **30.11, 15:45: frezele 16.B↑e-5 și e-6 unite în `main`** (`f0a50376`, unirea 114; PR-ul `#109`): rolul „pernă” în
   Tăierea și grupul „Perna” în fereastra exportului. Arborele unirii are codul lui `d6878ac1`; completul 46413598697 și
-  rapidul, verzi. **Publicarea:** pe test e `2625c06c` din 15:25; bucla vârfului de acum, pornită.
+  rapidul, verzi. **Publicarea:** `5180cd4d` e pe test din 30.11, 16:46 (completul de pe `main` 46430508041, verde: unit
+  11 772 / 0, e2e 1 196 / 1 196, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; proba de fum, bună). **Pe test e
+  tot ce e în `main`.**
   - **Documentul din `main` e v39.** Următorul număr liber, v40.
-  - **La linii:** frezele, 16.B↑f (fișa plăcii etapei 16, fără mașină), pornită de linie; „3D din modele” așteaptă
-    cuvântul owner-ului pentru 20.1↑c-7; atelierul, relieful și exportul, fără felie pornită.
+  - **La linii:** frezele, 16.B↑f (fișa plăcii etapei 16, fără mașină), pornită de linie; „3D din modele” lucrează din
+    nou (ramura ei s-a mișcat la 16:34: 20.1↑c-7), neraportată încă; atelierul, relieful și exportul, fără felie
+    pornită.
   - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc; cuvântul pentru 20.1↑c-7; fondul semnului lui Easy
     3Draw; creasta pernei la colțurile ascuțite și banda ei implicită (⌈2·D⌉).
 

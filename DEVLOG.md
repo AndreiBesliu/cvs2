@@ -18846,3 +18846,12 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei (rolul și grupul, regula probelor care numără rolurile), decizia, indexul liniilor,
   nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 114 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 15:47 (bucla lui `5180cd4d`).
+**Completed:** 30.11, 16:50.
+
+- **`5180cd4d`** (unirea 114: rolul „pernă” în Tăierea, grupul „Perna” în fereastra exportului): rapidul și completul
+  46430508041, verzi (unit 11 772 / 0, e2e 1 196 / 1 196, funcțiile pe emulatoare 146 / 146, paginile 64 / 64);
+  `publica.yml` 46442132966, verde; pe test din 16:46; proba de fum, bună.
+
