@@ -18910,3 +18910,16 @@ sesiunea ta.”
   46443393279 și rapidul, verzi.
 - **`7866da31`** (ADR 0342 acceptat, `31d67730`, PR-ul `#113`): doar documente; rapidul, verde.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Felia 10.4↑m: cotele pleacă odată cu vectorul șters (Model: Claude Fable 5.2)
+
+**Prompt:** „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” (owner-ul, în
+sesiunea principală). **Started:** 30.11, 17:05. **Completed:** 30.11, 17:50.
+
+- **Proba întâi:** `test/unit/cote.stergere.test.ts`, roșie pe aplicația dinainte (cotele rămâneau, dezlegate).
+- **Codul:** `comandaCoteSterse` și acțiunea `document.sterge-selectia` (`src/ui/actiuniDocument.ts`): o comandă
+  `inlocuieste-cote` în lotul ștergerii.
+- **În browser:** `cote.spec.ts` (ștergerea, anularea, refacerea); `cote.lungime.spec.ts` își ia dezlegarea din mutarea pe o
+  foaie nouă. 9 / 9.
+- **Otrăvurile:** `test/otravuri/10.4m.py`, 10 / 10, din prima. Manualul, ADR 0330, fișa etapei 3, nota liniei.
+

@@ -5,7 +5,7 @@ import { adauga, ecran, vedere } from './ajutor-panza.ts';
  * Lungimea (ADR 0330, felia 10.4↑e-2), în browser: clic dreapta pe latura de sus a dreptunghiului „Adaugă dreptunghi” (100 × 60
  * din (20, 20), mijlocul laturii de sus în (70, 80)), apoi „Cotează lungimea laturii” pune o etichetă „100” legată de latură
  * (unealta Cote pornește, cu cota aleasă). Eticheta se trage; forma lărgită la 150 schimbă cifra, iar „Dezleagă” o oprește
- * acolo; „Cotează lungimea conturului” pune „L 420”; forma ștearsă lasă cota dezlegată, la lungimea ei; anularea o leagă la loc. Un clic dreapta departe de orice contur spune de ce nu se poate.
+ * acolo; „Cotează lungimea conturului” pune „L 420”; forma mutată pe altă foaie lasă cota dezlegată, la lungimea ei; anularea o leagă la loc. Un clic dreapta departe de orice contur spune de ce nu se poate.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -84,11 +84,11 @@ test('latura și conturul, din clic dreapta: „100”, apoi „150” și „L 
   await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'L 420');
 
-  // Forma ștearsă (cu Selecția): conturul se dezleagă, la lungimea lui; latura, liberă, rămâne la 150.
+  // Forma mutată pe o foaie nouă (cu Selecția, din clic dreapta): conturul se dezleagă, la lungimea lui; latura, liberă,
+  // rămâne la 150. (Ștearsă, forma și-ar lua cotele cu ea: felia 10.4↑m, `cote.spec.ts`.)
   await page.locator('[data-unealta="selectie"]').click();
-  const s = await laEcran(page, { x: 20, y: 50 });
-  await page.mouse.click(s.x, s.y);
-  await page.keyboard.press('Delete');
+  await din(page, { x: 20, y: 50 }, 'muta-pe-noua');
+  await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-stare', 'dezlegata');
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'L 420');
   await expect(cote(page).nth(0)).toHaveAttribute('data-text', '150');

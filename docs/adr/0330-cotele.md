@@ -991,3 +991,25 @@ admin, posibilitatea sa setez eu valoarea zoom-ului”. Până acum pragul era o
   ambele sensuri; pe emulatorul Firestore 12; în browser 3) și `test/otravuri/10.4l-emu.py` 10 / 10 (paginile de pe
   emulatoare).
 
+## Cererea owner-ului din 30.11.2026 și implementarea (10.4↑m)
+
+Owner-ul, în sesiunea principală: „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si
+ele.” Schimbă §3 pentru ștergerea cerută de om: până acum, forma ștearsă își lăsa cotele dezlegate, în ultimul loc văzut.
+
+- **Regula:** „Șterge” (acțiunea `document.sterge-selectia`: Delete, meniul de clic dreapta, bara selecției) scoate din foaia
+  activă, în același pas de anulare, cotele cu vreun capăt pus pe o formă ștearsă. Pleacă și cota dintre forma ștearsă și altă
+  formă (n-ar mai măsura nimic) și cea dezlegată între timp de forma aceea (alte noduri): legătura ei o numește încă. Cotele
+  celorlalte forme și cele libere rămân neatinse. Anularea întoarce forma și cotele, legate ca înainte; refacerea le scoate
+  din nou.
+- **Ce rămâne dezlegare (§3):** forma mutată pe altă foaie, cu alte noduri, ori înlocuită de altă formă (booleanul, tăierea,
+  reparațiile, conversia): omul n-a cerut ștergerea a ceea ce a măsurat. Comanda `sterge` a jurnalului, singură, dezleagă ca
+  până acum (`jurnalCote.ts`).
+- **Unde:** `comandaCoteSterse` (`src/ui/actiuniDocument.ts`): o comandă `inlocuieste-cote` în lotul ștergerii. Stă în
+  pachetul de pornire, lângă acțiunea ștergerii (câteva sute de octeți), și nu cere modulul cotelor: regula se uită doar la
+  legătură, nu la starea ei.
+- **Alegerile făcute de sesiunea principală, la owner:** (1) pleacă și cota dintre forma ștearsă și altă formă (alternativa:
+  rămâne, cu capătul acela dezlegat); (2) pleacă și cota dezlegată deja de forma aceea (alternativa: rămâne); (3) o formă
+  înlocuită își lasă cotele dezlegate (alternativa: pleacă și ele).
+- **Probele:** `test/unit/cote.stergere.test.ts` (scrisă întâi, roșie pe aplicația dinainte: 7 teste); în browser,
+  `cote.spec.ts` (ștergerea, anularea, refacerea) și `cote.lungime.spec.ts` (dezlegarea, acum la mutarea pe altă foaie).
+  Otrăvurile: `test/otravuri/10.4m.py`, 10 / 10 (nouă unitare, una în browser), din prima.
