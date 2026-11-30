@@ -1,0 +1,293 @@
+/**
+ * Secțiunile orizontale ale unei plase de triunghiuri și treptele ei (ADR 0342, felia 3.Cs): același calcul pentru piesele
+ * Easy 3Draw puse în foaie ca vectori (un contur pe fiecare treaptă) și pentru „Din Easy 3Draw” la imprimantă (treptele date
+ * feliatorului de azi, ADR 0191). Pur: primește rețeaua canonică (`retea.ts`, 9 numere Float32 pe triunghi).
+ *
+ * - **Secțiunea la z** e regiunea plasei de chiar sub planul z: un vârf cu z_v ≥ z se socotește deasupra (o perturbare
+ *   simbolică), deci niciun triunghi nu e „pe plan”, iar fiecare triunghi tăiat dă exact un segment, cu capetele pe două
+ *   muchii. Punctul de pe o muchie se socotește din capetele ei în ordinea lor lexicografică, deci cele două triunghiuri ale
+ *   muchiei dau același punct, la bit, iar segmentele se leagă după muchie, fără toleranță.
+ * - **Sensul** vine din ordinea vârfurilor (normala în afară): segmentul pleacă de pe muchia care coboară sub plan și ajunge
+ *   pe cea care urcă deasupra, parcursă în ordinea triunghiului. Așa, exteriorul iese trigonometric și golurile orare.
+ * - **Corpurile care se suprapun** (motorul lui Easy 3Draw face o piesă din corpuri închise care se suprapun puțin) se unesc
+ *   cu regula nonzero (`normalizeaza`), apoi contururile se orientează după adâncime (par: trigonometric, impar: orar).
+ * - **O plasă deschisă** la z (un lanț care nu se închide) se refuză: `deschisa`, nu un contur ghicit.
+ * - **Treptele:** straturile de grosimea `strat`, fiecare tăiat pe mijlocul lui; straturile la rând egale (aceeași regiune,
+ *   la `EPS_ARIE`) fac o treaptă. Un strat care iese din cel de dedesubt, lărgit cu `toleranta`, cu mai mult de `EPS_ARIE`
+ *   e o consolă (o punte peste un gol, un corp care plutește, un perete prea înclinat); prima se spune, cu înălțimea și
+ *   aria ei. O piesă fără consolă e „în trepte”: fiecare strat stă pe cel de dedesubt.
+ */
+import { arieCuSemn, inverseaza, inSensTrigonometric, LINIE, type Contur, type Punct, type Varf } from '../geom/contur.ts';
+import { inRegiune } from '../geom/distanta.ts';
+import { normalizeaza } from '../geom/nonzero.ts';
+import { offsetFigura } from '../geom/offset.ts';
+
+/** Sub atâta arie (mm²), două regiuni sunt aceeași regiune, iar o ieșire peste stratul de dedesubt nu contează. */
+export const EPS_ARIE = 1e-4;
+
+/** Un vârf mai aproape de dreapta vecinilor lui decât atât (mm) e pe ea: se scoate (pereții prismelor au diagonale). */
+const EPS_COLINIAR = 1e-7;
+
+export type Sectiune =
+  | { readonly ok: true; readonly contururi: readonly Contur[]; readonly arie: number }
+  | { readonly ok: false; readonly motiv: 'deschisa' | 'normalizare'; readonly detaliu?: string };
+
+/** Vârfurile mai apropiate decât atât (din diagonala cutiei plasei) sunt același vârf: o cusătură a unui STL scris pe felii
+ * (cos 2π față de cos 0), două exportoare care rotunjesc altfel. */
+const SUDURA_RELATIVA = 1e-7;
+
+/**
+ * Plasa pregătită o dată pentru toate secțiunile: vârfurile sudate (fiecare vârf al unui triunghi primește numărul celui mai
+ * vechi vârf aflat la mai puțin de sudură de el, iar coordonatele lui), și z-urile fiecărui triunghi.
+ */
+type Pregatita = { readonly v: Float64Array; readonly t: Int32Array; readonly n: number };
+
+function pregateste(T: Float32Array | Float64Array): Pregatita {
+  const n = Math.floor(T.length / 9);
+  let xm = Infinity, ym = Infinity, zm = Infinity, xM = -Infinity, yM = -Infinity, zM = -Infinity;
+  for (let k = 0; k < 9 * n; k += 3) {
+    xm = Math.min(xm, T[k]!); xM = Math.max(xM, T[k]!);
+    ym = Math.min(ym, T[k + 1]!); yM = Math.max(yM, T[k + 1]!);
+    zm = Math.min(zm, T[k + 2]!); zM = Math.max(zM, T[k + 2]!);
+  }
+  const eps = SUDURA_RELATIVA * Math.max(Math.hypot(xM - xm, yM - ym, zM - zm), 1e-9);
+  const grila = new Map<string, number[]>(), exact = new Map<string, number>();
+  const v: number[] = [], t = new Int32Array(3 * n);
+  for (let k = 0; k < 3 * n; k++) {
+    const x = T[3 * k]!, y = T[3 * k + 1]!, z = T[3 * k + 2]!, cheie = `${x},${y},${z}`;
+    let id = exact.get(cheie);
+    if (id === undefined) {
+      const ix = Math.floor(x / eps), iy = Math.floor(y / eps), iz = Math.floor(z / eps);
+      for (let a = -1; a <= 1 && id === undefined; a++) {
+        for (let b = -1; b <= 1 && id === undefined; b++) {
+          for (let c = -1; c <= 1 && id === undefined; c++) {
+            for (const q of grila.get(`${ix + a},${iy + b},${iz + c}`) ?? []) {
+              if (Math.abs(v[3 * q]! - x) <= eps && Math.abs(v[3 * q + 1]! - y) <= eps && Math.abs(v[3 * q + 2]! - z) <= eps) { id = q; break; }
+            }
+          }
+        }
+      }
+      if (id === undefined) {
+        id = v.length / 3;
+        v.push(x, y, z);
+        const g = `${ix},${iy},${iz}`, l = grila.get(g);
+        if (l) l.push(id);
+        else grila.set(g, [id]);
+      }
+      exact.set(cheie, id);
+    }
+    t[k] = id;
+  }
+  return { v: Float64Array.from(v), t, n };
+}
+
+/** Buclele brute ale secțiunii (fiecare în sensul ei), ori null dacă un lanț nu se închide. */
+function bucle(P: Pregatita, z: number): Punct[][] | null {
+  const { v, t } = P;
+  const a: Punct[] = [], sfarsit: number[] = [];
+  const dupaInceput = new Map<number, number[]>();
+  /** Punctul în care muchia (i, j) taie planul z, din capete în ordinea numerelor lor (la fel pe ambele triunghiuri). */
+  const peMuchie = (i: number, j: number): Punct => {
+    const [p, q] = i < j ? [i, j] : [j, i];
+    const u = (z - v[3 * p + 2]!) / (v[3 * q + 2]! - v[3 * p + 2]!);
+    return { x: v[3 * p]! + u * (v[3 * q]! - v[3 * p]!), y: v[3 * p + 1]! + u * (v[3 * q + 1]! - v[3 * p + 1]!) };
+  };
+  /** Cheia muchiei (i, j): aceeași pe ambele triunghiuri (numărul vârfurilor sudate e sub 2^26). */
+  const cheie = (i: number, j: number): number => (i < j ? i * 67108864 + j : j * 67108864 + i);
+  for (let k = 0; k < P.n; k++) {
+    const id = [t[3 * k]!, t[3 * k + 1]!, t[3 * k + 2]!];
+    if (id[0] === id[1] || id[1] === id[2] || id[0] === id[2]) continue; // un triunghi strâns de sudură
+    const sus = id.map((q) => v[3 * q + 2]! >= z);
+    if (sus[0] === sus[1] && sus[1] === sus[2]) continue;
+    let inceput = -1, capat = -1, pi: Punct | null = null;
+    for (let i = 0; i < 3; i++) {
+      const j = (i + 1) % 3;
+      if (sus[i] === sus[j]) continue;
+      if (sus[i]) { inceput = cheie(id[i]!, id[j]!); pi = peMuchie(id[i]!, id[j]!); } else capat = cheie(id[i]!, id[j]!);
+    }
+    const s = a.length;
+    a.push(pi!);
+    sfarsit.push(capat);
+    const l = dupaInceput.get(inceput);
+    if (l) l.push(s);
+    else dupaInceput.set(inceput, [s]);
+  }
+  const folosit = new Uint8Array(a.length), iesire: Punct[][] = [];
+  for (let i = 0; i < a.length; i++) {
+    if (folosit[i]) continue;
+    const bucla: Punct[] = [];
+    let k = i;
+    for (;;) {
+      folosit[k] = 1;
+      bucla.push(a[k]!);
+      const urm = dupaInceput.get(sfarsit[k]!);
+      const liber = urm?.find((j) => !folosit[j]);
+      if (liber !== undefined) { k = liber; continue; }
+      if (urm?.includes(i)) break;
+      return null;
+    }
+    iesire.push(bucla);
+  }
+  return iesire;
+}
+
+/** Bucla fără punctele dublate și fără vârfurile de pe dreapta vecinilor (repetat, până nu mai scoate nimic). */
+function curata(p: readonly Punct[]): Punct[] {
+  let q = [...p];
+  for (let schimbat = true; schimbat && q.length >= 3;) {
+    schimbat = false;
+    const r: Punct[] = [];
+    for (let i = 0; i < q.length; i++) {
+      const u = r.length > 0 ? r[r.length - 1]! : q[q.length - 1]!, v = q[i]!, w = q[(i + 1) % q.length]!;
+      const dx = w.x - u.x, dy = w.y - u.y, l = Math.hypot(dx, dy);
+      const d = l > 0 ? Math.abs((v.x - u.x) * dy - (v.y - u.y) * dx) / l : Math.hypot(v.x - u.x, v.y - u.y);
+      if (d <= EPS_COLINIAR) { schimbat = true; continue; }
+      r.push(v);
+    }
+    q = r;
+  }
+  return q;
+}
+
+/** Cât se poate abate un contur simplificat de cel adevărat (mm): ține offsetul lui Cavalier departe de segmentele minuscule. */
+const EPS_SIMPLIFICARE = 0.002;
+
+/**
+ * Conturul (doar linii) fără vârfurile care se abat sub `EPS_SIMPLIFICARE` de coarda vecinilor (Douglas–Peucker, pe buclă,
+ * pornit din vârful 0 și din cel mai depărtat de el). Ce scoate rămâne la cel mult atât de contur: o toleranță de 0,2 mm
+ * nu simte diferența.
+ */
+function simplifica(c: Contur): Contur {
+  const p = c.varfuri.map((v) => v.p), n = p.length;
+  if (n <= 4) return c;
+  const pastrat = new Uint8Array(n);
+  let departe = 0, dmax = -1;
+  for (let i = 1; i < n; i++) { const d = Math.hypot(p[i]!.x - p[0]!.x, p[i]!.y - p[0]!.y); if (d > dmax) { dmax = d; departe = i; } }
+  pastrat[0] = 1; pastrat[departe] = 1;
+  const stiva: [number, number][] = [[0, departe], [departe, n]];
+  while (stiva.length > 0) {
+    const [a, b] = stiva.pop()!;
+    const A = p[a]!, B = p[b % n]!, dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy);
+    let k = -1, dk = EPS_SIMPLIFICARE;
+    for (let i = a + 1; i < b; i++) {
+      const q = p[i]!, d = l > 0 ? Math.abs((q.x - A.x) * dy - (q.y - A.y) * dx) / l : Math.hypot(q.x - A.x, q.y - A.y);
+      if (d > dk) { dk = d; k = i; }
+    }
+    if (k < 0) continue;
+    pastrat[k] = 1;
+    stiva.push([a, k], [k, b]);
+  }
+  const varfuri = c.varfuri.filter((_, i) => pastrat[i]);
+  return varfuri.length >= 3 ? { inchis: true, varfuri } : c;
+}
+
+/** Adâncimea fiecărui contur (în câte altele stă) și figura orientată după ea: par trigonometric, impar orar. */
+function dupaAdancime(c: readonly Contur[]): Contur[] {
+  return c.map((x, i) => {
+    const p = x.varfuri[0]!.p;
+    let n = 0;
+    for (let j = 0; j < c.length; j++) if (j !== i && inRegiune(p, [c[j]!])) n++;
+    const t = inSensTrigonometric(x);
+    return n % 2 === 0 ? t : inverseaza(t);
+  });
+}
+
+/** Ordinea canonică: fiecare contur pornit din vârful lui cel mai mic (x, apoi y), contururile sortate după el. */
+function canonic(c: readonly Contur[]): Contur[] {
+  const mic = (p: Punct, q: Punct): boolean => p.x < q.x || (p.x === q.x && p.y < q.y);
+  const rotite = c.map((x) => {
+    let m = 0;
+    x.varfuri.forEach((v, i) => { if (mic(v.p, x.varfuri[m]!.p)) m = i; });
+    return { inchis: true, varfuri: [...x.varfuri.slice(m), ...x.varfuri.slice(0, m)] };
+  });
+  return rotite.sort((x, y) => (mic(x.varfuri[0]!.p, y.varfuri[0]!.p) ? -1 : mic(y.varfuri[0]!.p, x.varfuri[0]!.p) ? 1 : 0));
+}
+
+/** Figura par-impar a contururilor date cu regula nonzero (fiecare cu înfășurarea lui), ori motivul refuzului. */
+function figura(cai: readonly (readonly Varf[])[]): { readonly ok: true; readonly contururi: Contur[]; readonly arie: number } | { readonly ok: false; readonly detaliu: string } {
+  if (cai.length === 0) return { ok: true, contururi: [], arie: 0 };
+  const r = normalizeaza(cai, { regula: 'nonzero' });
+  if (!r.ok) return { ok: false, detaliu: r.motiv };
+  const contururi = canonic(dupaAdancime(r.cai.filter((v) => v.length >= 3).map((varfuri) => ({ inchis: true, varfuri }))));
+  return { ok: true, contururi, arie: contururi.reduce((s, x) => s + arieCuSemn(x), 0) };
+}
+
+/** Secțiunea plasei la z: contururile par-impar (exteriorul trigonometric, golurile orare) și aria regiunii (mm²). */
+export function sectiune(T: Float32Array | Float64Array, z: number): Sectiune {
+  return sectiunePregatita(pregateste(T), z);
+}
+
+function sectiunePregatita(P: Pregatita, z: number): Sectiune {
+  const b = bucle(P, z);
+  if (b === null) return { ok: false, motiv: 'deschisa' };
+  const curate = b.map(curata).map((p) => p.map((q): Varf => ({ p: q, s: LINIE })))
+    .filter((v) => v.length >= 3 && Math.abs(arieCuSemn({ inchis: true, varfuri: v })) > 1e-12);
+  const f = figura(curate);
+  return f.ok ? { ok: true, contururi: f.contururi, arie: f.arie } : { ok: false, motiv: 'normalizare', detaliu: f.detaliu };
+}
+
+export type Treapta3D = { readonly z0: number; readonly z1: number; readonly contururi: readonly Contur[]; readonly arie: number };
+export type Consola = { readonly z: number; readonly arie: number };
+export type Trepte =
+  | { readonly ok: true; readonly trepte: readonly Treapta3D[]; readonly consola: Consola | null; readonly straturi: number }
+  | { readonly ok: false; readonly motiv: 'deschisa' | 'normalizare' | 'offset'; readonly z: number; readonly detaliu?: string };
+
+/** Vârfurile contururilor (cu arcele lor), pentru o reuniune nonzero. */
+const varfuri = (c: readonly Contur[]): (readonly Varf[])[] => c.map((x) => x.varfuri);
+
+/** Aceleași contururi, la bit (ordinea e canonică): calea rapidă a două straturi ale aceleiași prisme. */
+function identice(a: readonly Contur[], b: readonly Contur[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const u = a[i]!.varfuri, w = b[i]!.varfuri;
+    if (u.length !== w.length) return false;
+    for (let j = 0; j < u.length; j++) if (u[j]!.p.x !== w[j]!.p.x || u[j]!.p.y !== w[j]!.p.y) return false;
+  }
+  return true;
+}
+
+/**
+ * Treptele plasei: straturile de grosimea `strat` (de la cel mai de jos punct; ultimul, cât a rămas), tăiate pe mijlocul lor,
+ * cele egale la rând unite într-o treaptă; straturile goale (un gol între corpuri) nu fac treaptă. Prima consolă: primul
+ * strat care iese din cel de dedesubt lărgit cu `toleranta` (mm) cu mai mult de `EPS_ARIE`, ori care stă peste un strat gol.
+ */
+export function trepte(T: Float32Array | Float64Array, o: { readonly strat: number; readonly toleranta: number }): Trepte {
+  let zmin = Infinity, zmax = -Infinity;
+  for (let k = 2; k < T.length; k += 3) { const z = T[k]!; if (z < zmin) zmin = z; if (z > zmax) zmax = z; }
+  if (!(zmax > zmin)) return { ok: true, trepte: [], consola: null, straturi: 0 };
+  const P = pregateste(T);
+  const n = Math.max(1, Math.ceil((zmax - zmin) / o.strat - 1e-9));
+  const lista: { z0: number; z1: number; contururi: readonly Contur[]; arie: number }[] = [];
+  let consola: Consola | null = null;
+  let jos: { contururi: readonly Contur[]; arie: number } | null = null;
+  for (let k = 0; k < n; k++) {
+    const z0 = zmin + k * o.strat, z1 = Math.min(zmin + (k + 1) * o.strat, zmax), z = (z0 + z1) / 2;
+    const s = sectiunePregatita(P, z);
+    if (!s.ok) return { ok: false, motiv: s.motiv, z, ...(s.detaliu === undefined ? {} : { detaliu: s.detaliu }) };
+    if (s.contururi.length === 0) { jos = { contururi: [], arie: 0 }; continue; }
+    let aceeasi = false;
+    if (jos !== null && jos.contururi.length === 0) consola ??= { z, arie: s.arie };
+    else if (jos !== null) {
+      if (identice(jos.contururi, s.contururi)) aceeasi = true;
+      else {
+        const u = figura([...varfuri(jos.contururi), ...varfuri(s.contururi)]);
+        if (!u.ok) return { ok: false, motiv: 'normalizare', z, detaliu: u.detaliu };
+        aceeasi = u.arie - jos.arie <= EPS_ARIE && u.arie - s.arie <= EPS_ARIE;
+        if (!aceeasi && u.arie - jos.arie > EPS_ARIE && consola === null) {
+          const larg = offsetFigura(jos.contururi.map(simplifica), o.toleranta);
+          if (!larg.ok) return { ok: false, motiv: 'offset', z, detaliu: larg.motiv };
+          const conturLarg = larg.regiuni.flatMap((r) => [inSensTrigonometric(r.exterior), ...r.gauri.map((g) => inverseaza(inSensTrigonometric(g)))]);
+          const arieLarga = conturLarg.reduce((a, c) => a + arieCuSemn(c), 0);
+          const ul = figura([...varfuri(conturLarg), ...varfuri(s.contururi)]);
+          if (!ul.ok) return { ok: false, motiv: 'normalizare', z, detaliu: ul.detaliu };
+          if (ul.arie - arieLarga > EPS_ARIE) consola = { z, arie: ul.arie - arieLarga };
+        }
+      }
+    }
+    const ultima = lista[lista.length - 1];
+    if (aceeasi && ultima) ultima.z1 = z1;
+    else lista.push({ z0, z1, contururi: s.contururi, arie: s.arie });
+    jos = s;
+  }
+  return { ok: true, trepte: lista, consola, straturi: n };
+}
