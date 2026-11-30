@@ -1173,6 +1173,10 @@
       "ro": "Personalul",
       "en": "Staff"
     },
+    "2e81202f91c3d5d8": {
+      "ro": "Tăierea plăcii etapei 16 (placa 16), după [fișa ei](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-16.md): MDF 18, T1 freza plată Ø6, T2 bila Ø6, T3 V90; cotele canelurii, încrucișărilor, teșirii și pernei, timpii și `$$`. Și: ce freză de rotunjire ai sau vrei (raza, diametrul), pentru partea marginii cu decalare",
+      "en": "Cutting the stage 16 plate (plate 16), following [its sheet](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-16.md): MDF 18, T1 flat bit Ø6, T2 ball Ø6, T3 V90; the measurements of the groove, the crossings, the chamfer and the pillow, the times and `$$`. Also: which roundover bit you have or want (radius, diameter), for the offset edge part"
+    },
     "2eb47281c87512c5": {
       "ro": "PDF-urile scanate",
       "en": "Scanned PDFs"
@@ -1296,6 +1300,10 @@
     "3251b711986a6b24": {
       "ro": "Unealta Pen și tipurile nodurilor",
       "en": "The Pen tool and the node types"
+    },
+    "3288d72fd84745d4": {
+      "ro": "16.B↑f (canelura, încrucișările, teșirea și perna pe lemn)",
+      "en": "16.B↑f (the groove, the crossings, the chamfer and the pillow in wood)"
     },
     "328f2cfbefdd7047": {
       "ro": "Freza din bibliotecă în secțiunea Tăierea",
@@ -3501,6 +3509,10 @@
       "ro": "Proiectul legat de un fișier: Ctrl+S scrie înapoi, în Chrome și Edge",
       "en": "The project linked to a file: Ctrl+S writes back, in Chrome and Edge"
     },
+    "9211f3da2c3a3ada": {
+      "ro": "când tai",
+      "en": "when you cut"
+    },
     "9227654cbd03f2d6": {
       "ro": "Fereastra exportului se închide la Esc și la un clic în afara ei",
       "en": "The export window closes on Esc and on a click outside it"
@@ -3641,6 +3653,10 @@
       "ro": "**„Pune-o înapoi în bibliotecă” din fereastra exportului** (fără mașină; ADR 0300 §5, „Implementarea (16.A↑b-6)”; la cuvântul owner-ului transmis de sesiunea principală, „ok, porneste 10.4↑c-2 si 16.A↑b-6”, pe `wip/16.A-freze-b6`, peste 16.A↑b-4). Pe nota unei freze șterse din bibliotecă, butonul o pune la loc din copia de pe rând (numele, T-ul, diametrul, forma, valorile de lucru, tăișul, pașii rândului), cu id-ul ei de dinainte și un nume liber, în biblioteca proiectului; în cont reînvie peste semnul ștergerii, prin sincronizarea de azi (fără `cloud`, rămâne în browser). Rândurile cu aceeași copie o iau; cu id-ul încă acolo, nimic suprascris. Probele (întâi): unitare noi 4 și reînvierea cu serverul fals, în Edge 2, pe emulatoare 1; otrăvuri 17 / 17 și 3 / 3 pe emulatoare. Pornirea +0 (111,2), totalul +1,6 kB (891,7 → 893,3 / 1 000), contul neschimbat (30,3 / 32). Nimic pe server; documentul rămâne v28 (din relief).",
       "en": "**“Put it back in the library” from the export window** (no machine; ADR 0300 §5, “Implementation (16.A↑b-6)”; at the owner's word passed on by the main session, “ok, porneste 10.4↑c-2 si 16.A↑b-6”, on `wip/16.A-freze-b6`, on top of 16.A↑b-4). On the note of a bit deleted from the library, the button puts it back from the row's copy (the name, the T, the diameter, the shape, the working values, the cutting length, the row's steps), with its former id and a free name, in the project's library; in the account it comes back to life over the deletion mark, through today's sync (without `cloud`, it stays in the browser). The rows with the same copy take it; with the id still there, nothing is overwritten. The probes (first): 4 new unit ones and the revival with the fake server, 2 in Edge, 1 on the emulators; poisons 17 / 17 and 3 / 3 on the emulators. Startup +0 (111.2), total +1.6 kB (891.7 → 893.3 / 1,000), the account unchanged (30.3 / 32). Nothing on the server; the document stays v28 (from the relief)."
     },
+    "97fa6820400955bd": {
+      "ro": "**Fișa plăcii etapei 16 (placa 16)** (fără mașină; ADR 0306 §7, „Implementarea (16.B↑f)”; după 16.B↑e-6). Pe MDF 18, 200 × 150, cu frezele owner-ului (Ø6: plată T1, bilă T2, V90 T3), patru părți: canelura cu capetele în rampă, încrucișările, teșirea, perna ridicată. Ordinea de mână (rangurile, ADR 0133), deci patru fișiere: T1, T3, T1, T2. Generatorul prin ușa aplicației, aurul (`placa16.aur.test.ts`), cotele prezise de oracolul simulării față de modelele pe hârtie, cu invariantele (`placa16.test.ts`); fișa în `docs/etape/placa-16.md`. Marginea cu decalare cere o freză de rotunjire: întrebarea, la owner. Otrăvurile: `16.B-f.py`.",
+      "en": "**The stage 16 plate sheet (plate 16)** (no machine; ADR 0306 §7, „Implementarea (16.B↑f)”; after 16.B↑e-6). On MDF 18, 200 × 150, with the owner's bits (Ø6: flat T1, ball T2, V90 T3), four parts: the groove with ramped ends, the crossings, the chamfer, the raised pillow. Manual order (the ranks, ADR 0133), hence four files: T1, T3, T1, T2. The generator goes through the app's document door, the golden files (`placa16.aur.test.ts`), the measurements predicted by the simulation oracle against the models on paper, with the invariants (`placa16.test.ts`); the sheet in `docs/etape/placa-16.md`. The offset edge needs a roundover bit: the question is with the owner. Poisons: `16.B-f.py`."
+    },
     "97fe9cbc1aca975e": {
       "ro": "**Escape închide „Frezele mele” oriunde ar fi focusul** (fără mașină; ADR 0300 §3, „Implementarea (16.A↑b-7)”; la cererea sesiunii principale: probele 16.A↑b-4 și 16.A↑b-6 cădeau din când în când pe Escape-ul lui `inBiblioteca`, una deja în `main`; pe `wip/16.A-freze-b7`, din `origin/unire-2511w`). Cauza era în fereastră: Escape se asculta doar pe ea, iar butonul apăsat pleacă din pagină („Salvează” în „Listă”, „Da, șterge”) sau se oprește sub focus („Salvează” în „Configurator”); la fel, un clic pe un text al ferestrei. Tasta cădea pe `body`; o stare rămasă în urmă (întrebarea unei freze deja șterse, „Grup nou…” al ei, redenumirea unui grup deja redenumit) o oprea și cu focusul înăuntru. Acum Escape se ascultă pe `document`, pe urcare, cu `defaultPrevented` (manualul și paleta de deasupra își păstrează tasta), și închide stratul de sus care se vede. Probele (întâi): Escape apăsat exact în clipa plecării butonului (observatorul mutațiilor), în Configurator, după un clic pe titlu, după Enter la redenumire, cu freza ștearsă în altă filă; unealta de sub fereastră rămâne. Înainte: 2 căderi din 50 pe cele două spec-uri; după, 50 / 50. Otrăvuri 6 / 7 în Edge (K03, fără `defaultPrevented`, practic echivalentă azi: niciun strat de deasupra nu oprește Escape fără să-l și țină). Pornirea +0 (111,2), totalul +0,1 kB (896,5 → 896,6 / 1 000), contul neschimbat (30,3 / 32). Nimic pe server; documentul rămâne v28.",
       "en": "**Escape closes “My bits” wherever the focus is** (no machine; ADR 0300 §3, “Implementation (16.A↑b-7)”; at the main session's request: the 16.A↑b-4 and 16.A↑b-6 tests failed now and then on the Escape in `inBiblioteca`, one of them already in `main`; on `wip/16.A-freze-b7`, from `origin/unire-2511w`). The cause was in the window: Escape was listened to only on it, while the pressed button leaves the page (“Save” in “List”, “Yes, delete”) or is disabled under the focus (“Save” in “Configurator”); the same after a click on a text of the window. The key landed on `body`; a stale state (the question of a bit already deleted, its “New group…”, the renaming of a group already renamed) stopped it even with the focus inside. Now Escape is listened to on `document`, while bubbling, with `defaultPrevented` (the manual and the palette above keep their key), and closes the topmost layer that is on screen. The tests (first): Escape pressed exactly when the button leaves (the mutation observer), in Configurator, after a click on the title, after Enter when renaming, with the bit deleted in another tab; the tool under the window stays. Before: 2 failures out of 50 on the two specs; after, 50 / 50. Poisons 6 / 7 in Edge (K03, without `defaultPrevented`, practically equivalent today: no layer above stops Escape without also holding it). Startup +0 (111.2), total +0.1 kB (896.5 → 896.6 / 1 000), account unchanged (30.3 / 32). Nothing on the server; the document stays v28."
@@ -3696,6 +3712,10 @@
     "99c2277b56fe658b": {
       "ro": "Proba grupului 3 pe K1C (3.6s–3.6u, ADR 0194; în `main` din 18.11, pe adresa principală de test: <https://cncvectorstudio-test.web.app/>), după [ghid](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), pașii 9–11: o imprimare scurtă cu notificările pornite și cvs2 în fundal (vine notificarea? sunetul?), istoricul la final (durata, filamentul) și, cu timelapse-ul pornit pe ecranul imprimantei, „Filmul ↗”; jurnalul copiat, dacă ceva nu merge",
       "en": "Test of group 3 on the K1C (3.6s–3.6u, ADR 0194; in `main` since 18.11, on the main test address: <https://cncvectorstudio-test.web.app/>), following the [guide](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), steps 9–11: a short print with the notifications on and cvs2 in the background (does the notification come? the sound?), the history at the end (the duration, the filament) and, with timelapse turned on on the printer's screen, “Video ↗”; the log copied if something does not work"
+    },
+    "9a0d6e873fe9a975": {
+      "ro": "Fișa plăcii etapei 16 (placa 16)",
+      "en": "The stage 16 plate sheet (plate 16)"
     },
     "9a3c1ae6540a935d": {
       "ro": "Progresul etapelor viitoare",

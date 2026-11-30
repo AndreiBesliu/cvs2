@@ -18825,3 +18825,15 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei, propozițiile schemei (v39 în `main`, următorul v40), decizia, indexul liniilor, nota
   sesiunii principale.
 
+
+## 2026-11-30 — 16.B↑f: fișa plăcii etapei 16 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §7, felia f, după e-6). **Started:** 30.11, 13:40, pe `wip/16.B-etapa16`.
+**Completed:** 30.11 (porțile în CI).
+
+- **Placa 16:** MDF 18, 200 × 150, cu frezele owner-ului (plată, bilă, V90, Ø6): canelura cu capetele în rampă, încrucișările,
+  teșirea, perna ridicată. Ordinea de mână (rangurile), deci patru fișiere (T1, T3, T1, T2). Marginea cu decalare cere o freză
+  de rotunjire: întrebarea, în fișă.
+- **Probele:** aurul (octeții și amprentele din fișă) și cotele prezise de oracolul simulării față de modelele pe hârtie, cu
+  invariantele (nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
+- **Aplicația, documentul și serverul, neatinse:** doar probe, fișiere de aur și documente.
