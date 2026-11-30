@@ -18996,8 +18996,8 @@ modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
 
 **Prompt:** cererea 5 a owner-ului din 30.11 („O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o pot
 modifica”), cu ADR 0342 acceptat (1c, un contur pe treaptă) și ordinea 3.Cs, 3.Ct, 3.Cu a sesiunii principale; alegerea din
-capul ferestrei, stabilită cu linia „3D din modele”. **Started:** 30.11, 17:52. **Completed:** în lucru (WIP, cât rulează
-otrăvurile; orele, după ceasul containerului).
+capul ferestrei, stabilită cu linia „3D din modele”. **Started:** 30.11, 17:52. **Completed:** 30.11, 19:15 (orele,
+după ceasul containerului).
 
 - **Plasa `.cvd`** (dublă precizie: „CVD1”, numărul triunghiurilor, Float64 little-endian): cititorul
   `src/model3d/cvd.ts`, scriitorul `Lego.cvd`; `forme.propune` o primește, cu numele curățat fără lista albă a descărcărilor.
