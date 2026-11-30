@@ -282,7 +282,7 @@ Each gesture is a single undo step (`Ctrl+Z`).
 
 ## Drawing
 %% capitol: desen
-%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
+%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.arc, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
 
 The drawing tools are in the top bar; each has a key. Pick the tool, then drag on the canvas. **Draw** makes a new shape, with
 its default operation; the tool stays chosen for the next shape.
@@ -308,8 +308,15 @@ its default operation; the tool stays chosen for the next shape.
 - The ends of the shape snap like anything else (see Snap in [The canvas](#panza)).
 - `Esc` cancels the shape you started; another Esc goes back to Select.
 
+The **Arc** (`A`) is not dragged: you put it with three clicks. The list next to the tool chooses its kind. **Arc:
+through three points** (default): one end, the other end, then a point on the arc; with Shift, the semicircle on the
+cursor's side. **Arc: from the centre**: the centre, the start (the radius), then the end; the arc follows the mouse
+around the centre, in the direction you move it, and can pass half a circle; with Shift, in 15° steps. The points snap
+like everything else; `Backspace` removes the last point, `Esc` gives up the arc you started. The arc is an open path,
+like the line; past half a circle it has a node in the middle. The kind is kept in the browser.
+
 The **default operation** of a new shape: a circle is a hole (inside profile, 8 mm in two passes); a rectangle, an ellipse, a
-polygon and a closed outline are islands (outside profile, 3 mm); a line is cut on the line, a groove of at most 1 mm. The
+polygon and a closed outline are islands (outside profile, 3 mm); a line and an arc are cut on the line, a groove of at most 1 mm. The
 cutter is the sheet's (at first, a Ø6 flat cutter); each operation can have another, in the export window: see [The operations](#operatii).
 
 The command palette also has **Add rectangle** (100 × 60 mm) and **Add circle** (radius 15 mm), which put the shape in a
@@ -3169,7 +3176,7 @@ it, and the app’s interface stays the same.
 | `Home` | Show the whole sheet |
 | `PageUp`, `PageDown` | Previous sheet, Next sheet (the active sheet, along the list of sheets) |
 | `T` | Show toolpath |
-| `V` `S` `N` `K` `B` `R` `O` `E` `L` `P` `X` `D` | the tools: Select, Transform, Nodes, Knife, Pen, Rectangle, Circle, Ellipse, Line, Polygon, Text, Dimensions (the key is also written in the button's corner; Dimensions sits in the bar's extension) |
+| `V` `S` `N` `K` `B` `R` `O` `E` `L` `A` `P` `X` `D` | the tools: Select, Transform, Nodes, Knife, Pen, Rectangle, Circle, Ellipse, Line, Arc, Polygon, Text, Dimensions (the key is also written in the button's corner; Dimensions sits in the bar's extension) |
 | `M` | the Dimensions tool, on Measure |
 | `Shift+H`, `Shift+V` | Flip horizontally, Flip vertically |
 | the arrow keys | move the selection 1 mm (Shift: 10 mm, Alt: 0.1 mm); in the 3D view, rotate the sheet |
