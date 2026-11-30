@@ -68,7 +68,9 @@ o('C01', CR, "  const c = 'latimeMm' in scara ? scara.latimeMm / nx : 25.4 / sca
 o('C02', CR, '  if (nx > LATURA_MAXIMA || ny > LATURA_MAXIMA) return', '  if (nx > LATURA_MAXIMA + 1 || ny > LATURA_MAXIMA + 1) return', 'calc',
   'o imagine de 8193 de pixeli, primită')
 o('C03', CR, "  if (intervalZ(citit) === null) return { ok: false, cod: 'gol' };\n", '', 'calc', 'o imagine toată transparentă, primită')
-o('C04', CR, '    if (!s.vizibil) continue;\n', '', 'calc', 'desenul pune și straturile ascunse')
+o('C04', CR, "    if (!s.vizibil) continue;\n    const h = hartaDinText(s.harta);\n    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' } as const;",
+  "    const h = hartaDinText(s.harta);\n    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' } as const;", 'calc',
+  'desenul pune și straturile ascunse (ancora mutată în straturiCerere, 19.1↑i)')
 o('C05', CR, '  const px = pixeliExacti(bmp) ?? pixeliPrinPanza(bmp);', '  const px = pixeliPrinPanza(bmp);', 'e2e',
   'decodarea prin pânza 2D (alfa premultiplicat: pixelii semitransparenți rotunjiți)')
 

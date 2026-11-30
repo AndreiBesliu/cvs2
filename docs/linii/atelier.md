@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei (3.Ca–3.Cp și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile pe forma din cvs2 (3.Ca–3.Cq și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -38,12 +38,15 @@ sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomand
 (`e1b2d6e6`).** **3.Co (lanțul șenilei tipărit dintr-o bucată, ADR 0286; 18.52.0), la „ok, continua cu felia urmatoare din
 nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `main` pe 29.11 (`73df8ba5`).** **3.Cp
 (întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
-recomandările aplicate; raportată sesiunii principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.54.0._
+recomandările aplicate; unită în `main` pe 29.11 (`bf9cc268`).** **3.Cq (știfturile LEGO pe forma din cvs2,
+ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; unită în `main` pe
+30.11 (`93f18ad4`).** Linia n-are felie pornită: una nouă, la cuvântul owner-ului. Versiunea următoare a pachetului:
+18.55.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
-  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**; următorul liber, 0288); sesiunea principală a dat liniei și intervalul **0340–0349**,
+  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**; următorul liber, 0289); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**; următorul liber, 0342).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
@@ -884,7 +887,7 @@ recomandările aplicate; raportată sesiunii principale după aducerea lui `main
 - **Contactul prin „vârfuri în volum” nu vede bolțul în clemă**: vârfurile bolțului stau doar pe capetele lui (la |x| 6,55),
   în afara fălcilor; contactul îl dau vârfurile inelului care intră în bolț. Proba tragerii merge deci în ambele sensuri.
 
-## 3.Cp, gata (29.11, în cloud): întinzătorul șenilei, placa de întindere (ADR 0287)
+## 3.Cp, gata (29.11, în cloud; unită în `main` în `bf9cc268`): întinzătorul șenilei, placa de întindere (ADR 0287)
 
 - **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11, după 3.Co), întinzătorul era rămas
   „felia următoare” în ADR 0286 și în planul ADR 0280. O decizie nouă (ce fel de întinzător), deci ADR-ul ei din intervalul
@@ -920,3 +923,48 @@ recomandările aplicate; raportată sesiunii principale după aducerea lui `main
   pe hârtie ale unei piese făcute cu ea se compară la 0,001, ca la zală; locurile prinderilor rămân exacte.
 - **O piesă care se face din montajul editorului** (perechea, distanța) trebuie refăcută și când se schimbă câmpurile „doar ale
   editorului”: `montajul()` cheamă `schimbat()` doar pentru placa de întindere, ca zala să rămână aceeași piesă.
+
+## 3.Cq, gata (29.11, în cloud; unită în `main` în `93f18ad4`): știfturile LEGO pe forma din cvs2 (ADR 0288)
+
+- **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11, după 3.Cp), „știfturile LEGO pe o formă
+  liberă” erau lăsate pentru o felie viitoare în ADR 0166 §D (fila „Din cvs2”) și stăteau în lista liniei de la unirea
+  pluginului (06.11). O decizie nouă (unde cade grila, cât material cere un știft), deci ADR-ul ei din intervalul pluginului
+  (0288), cu alegerile și recomandările aplicate.
+- **Unde e:** motorul, `poliForma` (contururile curățate, comune cu `dinCvs2`), `STIFT_FORMA_PERETE` (0,8 mm), `locuriStifturiForma`
+  (centrul pe material, deci într-un număr impar de contururi, și la cel puțin raza știftului + 0,8 de orice margine, cu
+  cutia fiecărui contur sărită când e prea departe; grila centrată: pe fiecare axă un știft în mijloc sau mijlocul între două,
+  dintre cele patru așezări cea cu cele mai multe, la egalitate prima; grila foii: la 4 + 8k mm), `dinCvs2` (câmpurile
+  `stifturi` și `grila`; știfturile cu `stifturi`, ca la placa LEGO, și câte o prindere `stift` pe fața de sus; avertismentul
+  când nu încape niciunul), `formaStifturi` (API, pentru editor). Atelierul: `Def.grila`, `STARE0.dinCvs2` (`stifturi: "nu"`,
+  `grila: "centru"`), `numeDef` („, cu știfturi”, „, cu știfturi pe grila foii”), `defCurenta` (fără știfturi, piesa nu ține
+  câmpurile: o listă salvată se adună ca înainte), editorul (`#at-f-stifturi`, `#at-f-grila`, `#at-f-stifturi-info`, cu
+  numărul știfturilor).
+- **Probele:** `trenulet.stifturiForma.test.ts` (13 teste pe plasa reală, scrise întâi, văzute căzând: 16 × 32 dă 8, oriunde în
+  foaie; 24 × 24 dă 9; la egalitate între așezări, prima (un „L” de 15 × 8); mutată cu 3 mm, centrată tot 8, ca în foaie 6; pătratul de 6,41 are un știft, cel de 6,39 niciunul,
+  cu avertismentul; pătratul 40 cu gaura 16 are 16, fiecare la cel puțin 3,2 mm de gaură; o gaură mică lângă știfturi, fără să
+  le acopere centrul, le scoate pe cele prea apropiate (două cazuri adăugate după otrăvuri); insula din gaură își are știftul;
+  plasa închisă, cu 1 + n corpuri; fără știfturi, aceleași triunghiuri; `formaStifturi`; la grosimea 5), două mostre noi în
+  `trenulet.prinderi.test.ts`; e2e în `trenulet.spec.ts` (alegerea, grila, numărul, numele, cotele, piesa din listă, lista salvată fără câmpurile noi;
+  o probă nouă, un pătrat de 6,5 mm: numărul spus e al grilei alese, cât are piesa) și starea
+  implicită în `trenulet.file.spec.ts`. Otrăvurile: `3.Cq.py`, 30 / 30 (26 / 30 la prima rulare: M06, G05, A01, A07 scăpau; prinse după probele noi).
+- **Nu schimbă nicio piesă de dinainte:** implicit „Știfturi: Fără”, deci forma din cvs2 iese la fel, iar o listă salvată nu se
+  schimbă (referințele v18 și amprentele, neatinse).
+- **Nedovedit fără tipărire:** dacă o placă tipărită cu știfturile la 0,8 mm de margine ține piesele LEGO puse peste ea ca o placă
+  LEGO. La owner.
+- **Ce nu face:** locașurile dedesubt (piesa nu se prinde ea peste știfturi), o felie a lor, la cuvântul owner-ului.
+- **Easy 3Draw 18.54.0.** Versiunea următoare: 18.55.0.
+
+### Reguli și capcane (3.Cq)
+
+- **O piesă care primește un câmp nou opțional** îl scoate în `defCurenta` când are valoarea implicită: altfel `cheieDef` se
+  schimbă și o listă salvată nu se mai adună cu piesa din editor (proba din `trenulet.file.spec.ts` cere starea implicită
+  întreagă, deci o cheie nouă în `STARE0` o schimbă și pe ea).
+- **Un tablou venit din motor (alt context al probei) se compară după `simplu()`** (dus-întors prin JSON): `deepStrictEqual`
+  vede prototipul altui context și cade pe două tablouri egale.
+- **De urmărit (29.11):** `extensii.stari.spec.ts:349` (reîncărcarea, linkul bibliotecii) a căzut o dată, local, în lotul e2e
+  al pluginului pe patru lucrători: după `#biblioteca=trenulet`, Escape n-a închis fereastra bibliotecii. N-a mai căzut nici
+  singură (8 / 8), nici sub încărcare (24 / 24 pe opt lucrători), nici cu procesorul încetinit de 20 de ori (6 / 6), iar
+  contextul căderii a fost șters de rulările de după. Ipotezele: tasta ajunsă înaintea ascultătorului pus de efect, sau
+  extensia redeschisă peste bibliotecă, cu focusul în cadrul ei. Nu s-a schimbat nimic pe ghicite; la o cădere următoare, se
+  citește întâi `error-context.md`.
+

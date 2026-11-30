@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v39: v37 și v38 sunt date liniilor reliefului și „3D din modele”, vezi deciziile din 29.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v39: v38 e dat liniei „3D din modele”, vezi deciziile din 29.11; v37, cu `reteta` pe un strat de relief, ADR 0325, e în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v37 și v38 sunt date liniilor: relieful, „3D din modele”; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v38 e dat liniei „3D din modele”; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -1685,6 +1685,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`senilaIntindere`), iar textul montajului spune unde se prinde și unde ține axul; „Întinderea: Cu plăcile” la „Fă
   șenila” pune încă două plăci (implicit, Fără). Zala, lanțul și pinionul, neschimbate. Easy 3Draw 18.53.0 (următoarea,
   18.54.0). **O piesă care se face din montajul editorului se reface și când se schimbă câmpurile „doar ale editorului”.**
+  **3.Cq (știfturile LEGO pe forma din cvs2; ADR 0288, din intervalul pluginului, cu recomandările aplicate)** gata pe
+  29.11, pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Cp, unită în `main` pe 30.11
+  (`93f18ad4`): la „Din cvs2”, „Știfturi: Pe grilă” pune știfturi pe fața de sus a formei trimise din desen, din 8 în 8
+  mm, doar unde încap întregi, cu 0,8 mm de material în jur (și față de găuri), cu grila centrată pe formă (cea mai bună
+  dintre cele patru așezări) sau ca în foaia cvs2 (la 4 + 8k mm), câte o prindere pe știft; editorul spune câte încap,
+  iar când nu încape niciunul, cât loc cere un știft. Implicit „Fără”: forma de azi, aceleași triunghiuri. Easy 3Draw
+  18.54.0 (următoarea, 18.55.0). **Un câmp nou, opțional, al unei piese se scoate în `defCurenta` când are valoarea
+  implicită, ca o listă salvată să se adune ca înainte.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în
@@ -1945,6 +1953,28 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   inelul, poligoane la întâmplare față de forța brută) și oracolul 3D pe cupola tăiată. Documentul rămâne v33 (rețeta
   stratului în document vine cu 19.1↑c, v37 deocamdată); nimic pe server. Feliile: pornirea +0, totalul +4,5 kB
   (978,3 / 1 200).
+  **Relieful 2: rețeta stratului în document (ADR 0325 §1, felia 19.1↑c; documentul v37), Zero și Zero Rest (§2,
+  19.1↑d), relieful din text (§3, 19.1↑e), operațiile pe strat (§4, 19.1↑f și 19.1↑g), pantele și estomparea (§5,
+  19.1↑h), analiza (§6, 19.1↑i)** gata pe 29.11 și 30.11, unite în `main` pe 30.11 (`a30bf118`). **c:** un strat făcut
+  dintr-o formă își ține rețeta (`reteta` pe strat: contururile în sistemul grilei, profilul și valorile, chiar ce intră
+  în worker; `src/relief/reteta.ts`); unde dalele lipsesc din browser, desenul reface stratul din rețetă și îl pune doar
+  dacă harta lui e cea din `dale`; ✎ redeschide rețeta, „Refă stratul” pune harta și rețeta nouă într-un pas.
+  **Documentul v37:** migrarea v36 → v37 schimbă doar numărul, iar un v36 cu `reteta` pe un strat e o ciocnire; **un
+  câmp nou pe un strat de relief intră în oracolul documentului cu prefixul `strat-relief:`**, nu ca un câmp al
+  operației. **d:** secțiunea „Zero și Zero Rest” (cererea `zero` a workerului): regiunea vectorilor aleși, sau restul,
+  golită ori pusă la 0. **e:** „Relief din text” (și din unealta Text): literele unui text fac un strat rotunjit, cu
+  raza din grosimea literei (dată de worker, ținută în rețetă ca număr); un text cu un font cu o singură linie se
+  refuză. **f, g:** „Operațiile pe strat” (cererea `operatie`): scalarea, negativul, limita, planul înclinat; netezirea
+  gaussiană (marginea oglindită: păstrează volumul și constantele) și îngroșarea sau subțierea cu o sferă
+  (`src/relief/vecinatate.ts`). **h:** „Pantele pereților” și „Estomparea” (un strat-mască în modul „înmulțește”:
+  liniar, radial, între două contururi; `src/relief/estompare.ts`). **i:** „Analiza” în panoul unui relief
+  (`src/relief/analiza.ts`, cererea `analiza`): culorile înălțimii sau pantele, pe planșă și în vederea 3D, cu pragul
+  după freza finisării; vederea se ține în browser (`cncvs2.relief-analiza`), nu în proiect. **O operație pe un strat îl
+  coace** (își pierde rețeta, spus înainte), într-un pas de anulare. **În `src/relief/` nu intră nicio funcție `Math`
+  dependentă de motor** (paza `relief.determinism.test.ts`; sinusul, exp-ul și arctangenta sunt ale nucleului, doar cu +
+  − × ÷ √), deci aceeași hartă în browser și în Node. **O operație al cărei calcul depinde de valori se judecă în
+  worker, după decodare.** Programele reliefurilor neschimbate, octet cu octet; nimic pe server. Feliile: pornirea +0,1
+  kB (cu ușa și cu Atelierul +0,3), totalul +17,0 kB.
   **3D din modele: cititorul STL, câmpul conservativ, baza modelelor și fereastra „Model 3D” (ADR 0350, ADR 0351, feliile
   20.1↑a, 20.1↑b și 20.1↑c-1…4, aduse din etapa 20)** gata pe 29.11, în sesiunea cloud a liniei (ramura
   `wip/20.1-modele3d`), unite în `main` pe 29.11 (`2dc8a1c9`). ADR 0350, acceptat de owner cu „Da, 1a–8a” (în sesiunea
@@ -2393,11 +2423,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     și fișierele părților.** Un rapid
     „cancelled” pe o singură felie, la limită, e împărțirea, nu un test agățat: se citește jurnalul feliei (ultimul
     fișier tipărit e cel dinaintea celui lent). Înaintea unirii se citesc și rapidul, și completul ramurii de unire.
-  - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`.
-    `npm run e2e` rulează întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu
-    praguri de timp, `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori.
-    **O probă din browser care ține în CI peste 15 s își spune limita (`test.setTimeout`), cu motivul lângă ea** (3.Ba).
-    Limita job-ului complet e 120 de minute (din 29.11).
+  - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`. `npm run e2e` rulează
+    întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu praguri de timp,
+    `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori. **O probă din
+    browser care ține în CI peste 15 s își spune limita (`test.setTimeout`), cu motivul lângă ea** (3.Ba). Limita
+    job-ului complet e 120 de minute (din 29.11). **O probă care măsoară bara de sus sau dă hover pe un buton al ei
+    așteaptă întâi modulul editării** (`.insula.bara [data-editare="lipire"]`): butoanele carcasei („Importă”,
+    „Exportă”) se văd înaintea lui și se mută la dreapta când editarea își pune uneltele în bară (3.Bd, după completul
+    roșu de pe `main` din 30.11).
   - Funcțiile, regulile și pagina `/admin` pe emulatoare: `npm run test:emulator` (Java ≥ 21: pe mașina asta, JBR-ul din
     Android Studio, ales de script; în CI, în nivelul complet).
   - Sugestiile personalului acceptate de owner: `node scripts/sugestii.ts` (cele de făcut și cele în lucru, cu nota lui;
@@ -2461,6 +2494,78 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, dimineața (a o sută opta unire din cloud): **Relieful 2: rețeta stratului în document (19.1↑c, documentul
+  v37), Zero și Zero Rest (19.1↑d), relieful din text (19.1↑e), operațiile pe strat (19.1↑f), netezirea și offsetul
+  (19.1↑g), pantele pereților și estomparea (19.1↑h) și analiza reliefului (19.1↑i), unite în `main`** (sesiunea
+  principală, ramura `unire-3011h`, refăcută peste reparația 3.Bd). Linia reliefului, ramura `wip/19.1-relief2`,
+  `f7042855`, PR-ul `AndreiBesliu/cvs2#91` (ADR 0325, acceptat de owner pe 29.11 cu 1a–6a; feliile, pornite de el în
+  sesiunea liniei: „pornește 19.1↑c” … „pornește 19.1↑h” și, pentru analiză, „ok”, raportate de linie), unite în
+  `a30bf118`. **19.1↑c:** un strat făcut dintr-o formă își ține rețeta în document (contururile în sistemul grilei,
+  profilul și valorile, chiar ce intră în workerul reliefului); unde dalele lipsesc din browser, stratul se reface din
+  rețetă; ✎ din lista straturilor o redeschide, iar „Refă stratul” pune harta și rețeta nouă într-un pas de anulare;
+  **documentul trece pe v37** (migrarea v36 → v37 doar pe număr; un v36 cu `reteta` pe un strat e o ciocnire), cu
+  oracolul documentului și corpusul de aur la zi; otrăvurile 18 / 18 și 9 / 9. **19.1↑d:** pe un strat, regiunea
+  vectorilor aleși (Zero) sau restul (Zero Rest) se golește ori se pune la 0; otrăvurile 13 / 13. **19.1↑e:** cu un text
+  printre vectorii aleși, „Relief din text”: literele fac un strat rotunjit, cu raza din grosimea literei; butonul și în
+  unealta Text; otrăvurile 21 / 21. **19.1↑f:** „Operațiile pe strat”: scalarea înălțimii, negativul, limita și planul
+  înclinat (prin unghi și direcție sau prin trei puncte); otrăvurile 21 / 21. **19.1↑g:** netezirea gaussiană (păstrează
+  volumul) și îngroșarea sau subțierea cu o sferă; otrăvurile 25 / 25. **19.1↑h:** pantele pereților (pereții se întind
+  în afară, la un unghi cel mult cât cel cerut) și estomparea (un strat-mască liniar, radial sau între două contururi);
+  otrăvurile 31 / 31. **19.1↑i:** în panoul unui relief, „Analiza”: pe planșă și în vederea 3D, culorile înălțimii sau
+  pantele, cu pragul după freza finisării, și numerele (panta cea mai mare, aria plină, aria peste prag); otrăvurile 41
+  / 42 (una, practic echivalentă). Fiecare operație are proba ei pe hârtie și, unde taie, pe oracolul 3D (suprafața
+  tăiată față de model). **Nu mișcă mașina altfel decât până acum:** programele reliefurilor neschimbate ies octet cu
+  octet. Nimic pe server. **Numerele schemei, de acum:** documentul e v37; **v38 e al liniei „3D din modele”** (forma
+  `model`); **un câmp nou pe altă linie ia v39**, cerut sesiunii principale. Porțile: Porțile liniei, verzi pe
+  `f7042855`: rapidul și completul 46324936132 (e2e 1 193 / 1 193, funcțiile pe emulatoare 146 / 146, paginile 64 / 64);
+  suita unitară, local, 11 686 / 0. Completul unirii, pe `9d450cfb` (46329745544, verde): unit 11 699 / 0 (12 sărite, pe
+  Linux), e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Refăcută peste reparația 3.Bd, unirea
+  are codul arborelui probat plus proba reparată, lista ei de otrăvuri și traducerile roadmap-ului (`git diff`, în afara
+  fișierelor `.md`: `test/e2e/import.spec.ts`, `test/otravuri/3.Bd.py`, `docs/traduceri/roadmap.en.json`); odată cu ea
+  intră și nota liniei atelierului (`34fa7dd7`, un fișier de documentație). Pe test e `7175efe4` din 30.11, 03:52
+  (unirile 103–106; proba de fum, bună); completul lui de pe `main` (46330464932) a ieșit verde. Pornirea 113,9 kB (cu
+  ușa și cu Atelierul 120,2 / 125), **totalul 1 038,3 / 1 200 kB**, `/admin` 139,6 / 200. **Nedovedit fără mașină:**
+  suprafețele tăiate din straturile noi, pe lemn (placa 18 rămâne proba reliefului). **La owner:** de încercat, pe un
+  relief, „Strat din formă” cu ✎, „Relief din text”, operațiile pe strat și „Analiza”; restul listei, neschimbat.
+- 30.11.2026, spre dimineață (incident pe `main`; a o sută șaptea unire din cloud): **completul de pe `main` a ieșit
+  roșu la o probă a barei de sus; reparația (3.Bd, doar proba), unită în `main`** (sesiunea principală, ramura
+  `wip/3.Bd-proba-sfat`, `fdf0dc1b`, unită în `188c3953`). **Ce a căzut:** completul lui `3969b5ac` (46325662488), la o
+  probă din 1 178, `import.spec.ts`, „fișierele stau împreună în bara de sus… sfatul peste extensie”: după hover pe
+  „Importă”, bara a rămas la `z-index` 1, nu 3; unitarele, 11 583 / 0. **Același cod trecuse verde** în completul
+  treptei c a stivei (46317534688) și în cele ale liniilor, deci nu e o regresie a aplicației; din `3969b5ac` nu s-a
+  publicat nimic. **Cauza, la rădăcină, dovedită local:** din 28.8↑v, proba așteaptă butonul „Exportă”, care e al
+  carcasei și se vede înaintea modulului editării (înainte aștepta butonul vectorilor, pus de editare). Când editarea
+  își pune uneltele în bară după hover, „Importă” se mută la dreapta (de la x = 592 la 828 px), cursorul rămâne pe
+  unealta Text, care n-are sfat, iar bara coboară la loc; pe un runner lent, fereastra aceasta de câteva milisecunde s-a
+  nimerit. **Reparația:** proba forțează ordinea rea (modulul editării, întârziat anume cu 600 ms), așteaptă bara
+  întreagă (butonul Lipire) înainte s-o măsoare și cere că bara măsurată chiar are uneltele (înainte, „bara încape la
+  1280 px” putea măsura bara fără unelte). Probele: 12 / 12 cu modulul întârziat; controlul, fără așteptare, cade la
+  paza nouă; otrăvurile 3 / 3. Aplicația, documentul și serverul, neatinse. Porțile: rapidul ramurii, verde pe
+  `fdf0dc1b` (46333517149); fișierul `import.spec.ts` întreg, 23 / 23 local; completul ramurii (46333226836) încă rula
+  la unire: reparația atinge o singură probă, deci n-a mai așteptat după el. Publicarea: pe test e tot `382d1e2c`;
+  completul lui `7175efe4` de pe `main` (46330464932) rula la unire, cu proba nereparată; vârful cu reparația pleacă pe
+  test cu bucla lui. **Regula, de acum:** o probă care măsoară bara de sus sau dă hover pe un buton al ei așteaptă întâi
+  modulul editării (`.insula.bara [data-editare="lipire"]`); un buton al carcasei („Importă”, „Exportă”) nu e semn că
+  bara e gata. Linia exportului, anunțată. **La owner:** nimic de hotărât; propunerea completului în joburi paralele
+  (3.Bc) rămâne la cuvântul lui.
+- 30.11.2026, noaptea (a o sută șasea unire din cloud): **știfturile LEGO pe forma trimisă din cvs2 (3.Cq), unite în
+  `main`** (sesiunea principală, ramura `unire-3011d`, peste stiva unirilor 103–105). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `c8427549`, PR-ul `AndreiBesliu/cvs2#103` (ADR 0288, propus de linie, mers cu recomandările;
+  la același „ok, continua cu felia urmatoare din nota liniei” al owner-ului, repetat după 3.Cp, raportat de linie),
+  unită în `93f18ad4`: în atelierul Easy 3Draw, la „Din cvs2”, „Știfturi: Pe grilă” pune știfturi LEGO pe fața de sus a
+  formei trimise din desen, din 8 în 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur (și față de găuri);
+  grila e centrată pe formă sau, la alegere, ca în foaia cvs2; editorul spune câte încap, iar când nu încape niciunul,
+  cât loc cere un știft. Implicit „Fără”: forma de azi, cu aceleași triunghiuri. **Easy 3Draw 18.54.0** (următoarea,
+  18.55.0); otrăvurile 30 / 30 (patru scăpate la prima rulare, prinse după probele noi). Doar pachetul extensiei,
+  probele și documentele; aplicația, documentul (v36) și serverul, neatinse. Porțile liniei, verzi (completul
+  46312698210 pe `18b0eeb0`, același cod; rapidul pe `c8427549`); completul unirii, pe `8980d4b8` (46320869175, verde):
+  unit 11 596 / 0 (12 sărite, pe Linux), e2e 1 184 / 1 184, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Singura
+  ciocnire, rândul atelierului din indexul liniilor. Mărimea aplicației, neschimbată de felie: pornirea 113,8 kB (cu ușa
+  și cu Atelierul 119,9 / 125), totalul 1 021,3 / 1 200 kB. **Alegerile din ADR 0288, cu recomandarea aplicată, la
+  owner:** grila centrată implicit, cea a foii la alegere; 0,8 mm de material în jurul unui știft; implicit „Fără”.
+  **Nedovedit fără tipărire:** cât de bine țin știfturile pe o formă subțire (3,2 mm) și dacă o cărămidă LEGO intră pe
+  ele cu jocul din calibrare. **De urmărit:** `extensii.stari.spec.ts:349` a mai căzut o dată la linie, local, sub
+  încărcare; în CI a trecut.
 - 30.11.2026, noaptea (a o sută treia, a o sută patra și a o sută cincea unire din cloud): **rândul teșirii în fereastra
   exportului (16.B↑d-4), exportul: probele după atribute, fișa de lucru tipărită și două butoane, „Importă” și „Exportă”
   (28.8↑t, u, v), și Proiectele: proiectul legat de un fișier (15.C↑d), unite în `main`**, într-o stivă (sesiunea

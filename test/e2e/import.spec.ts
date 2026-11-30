@@ -743,6 +743,13 @@ test('numele unui strat scris de fișier se taie în dialog la 60 de caractere (
 
 test('fișierele stau împreună în bara de sus (cererea din 28.10): „Importă” și „Exportă” (ADR 0294); sfatul peste extensie', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
+  // Ordinea rea, forțată (felia 3.Bd, după completul roșu de pe `main` din 30.11): modulul editării vine cu întârziere, ca pe
+  // un runner lent. Butoanele fișierelor sunt ale carcasei și se văd înaintea lui; când editarea își pune uneltele în bară,
+  // ele se mută la dreapta, iar un hover dat înainte rămâne pe o unealtă, fără sfat.
+  await page.route(/\/assets\/Editare-[^/]+\.js$/, async (r) => {
+    await new Promise((ok) => setTimeout(ok, 600));
+    await r.continue();
+  });
   await page.goto('/');
   const grup = page.locator('[data-grup="fisier"]');
   await expect(grup.locator('[data-actiune="export.gcode"]')).toBeVisible();
@@ -756,8 +763,11 @@ test('fișierele stau împreună în bara de sus (cererea din 28.10): „Import�
     if (!b) throw new Error(`${s} n-are cutie`);
     return b;
   };
-  // Bara întreagă încape în fereastră, sub meniul global (ADR 0132: marca și grupul din dreapta au urcat în meniu).
+  // Bara întreagă încape în fereastră, sub meniul global (ADR 0132: marca și grupul din dreapta au urcat în meniu). Întreagă
+  // e abia cu uneltele editării: proba le așteaptă, apoi cere că bara măsurată chiar le are.
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   const bara = await cutie('.insula.bara'), meniu = await cutie('.meniu-global');
+  expect(await page.locator('.insula.bara [data-editare="lipire"]').count()).toBe(1);
   expect(bara.x).toBeGreaterThanOrEqual(0);
   expect(bara.x + bara.width).toBeLessThanOrEqual(1280);
   expect(meniu.y + meniu.height).toBeLessThanOrEqual(bara.y);

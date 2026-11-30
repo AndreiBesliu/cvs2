@@ -12,6 +12,7 @@ import type { Piesa } from '../model/document.ts';
 import type { Font } from '../text/font.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import type { CerereText } from '../ui/actiuniDocument.ts';
+import type { ReliefPentruText } from '../model/stratForma.ts';
 import { citesteNumar, textNumar } from '../ui/numar.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { descarcaInBiblioteca } from './fonturiGoogleClient.ts';
@@ -234,7 +235,7 @@ const curbaDinBloc = (c: CurbaText): CurbaAleasa => ({ contur: { inchis: c.inchi
  * Fonts, permisiunea pentru fonturile sistemului. Modulul textului vine la prima deschidere, fontul la prima folosire;
  * caracterele pe care fontul nu le are se spun pe loc, ca și un font care lipsește de pe calculatorul ăsta.
  */
-export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitire, stil }: {
+export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitire, stil, relief, onRelief }: {
   readonly ancora: Punct | null;
   /** Curba pe care a căzut ancora (ADR 0108 §3): conturul în coordonatele foii și distanța ancorei pe el. */
   readonly curba: { readonly contur: Contur; readonly s: number } | null;
@@ -250,6 +251,12 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
   readonly onInchide: () => void;
   readonly doarCitire: boolean;
   readonly stil: CSSProperties;
+  /**
+   * Relieful din text (ADR 0325 §3, felia 19.1↑e): relieful foii pentru textul editat, sau de ce nu (`reliefPentruText`);
+   * „Relief din text” alege textul și relieful și trece în panoul Proprietăți (`onRelief`).
+   */
+  readonly relief?: ReliefPentruText | null;
+  readonly onRelief?: (relief: string) => void;
 }): ReactElement {
   const [form, setForm] = useState<Formular>(formularSalvat);
   const [modul, setModul] = useState<ModulText | 'eroare' | null>(null);
@@ -710,9 +717,21 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
         {mesaj ? <p className="motiv-retea" role="status" data-testid="text-motiv">{mesaj}</p> : null}
         {editat?.placute ? <p className="nota-retea" data-testid="text-placute">{t('editare.text.placute', { n: editat.placute })}</p>
           : (editat?.pusa ?? 0) > 1 ? <p className="nota-retea" data-testid="text-legata">{t('editare.text.legata', { n: editat?.pusa ?? 0 })}</p> : null}
+        {editat && relief && relief.fel !== 'nu-e-text' && relief.fel !== 'ok' ? (
+          <p className="nota-retea" data-testid="text-relief-nota">
+            {relief.fel === 'linie' ? t('editare.text.relief.linie') : relief.fel === 'fara-relief' ? t('editare.text.relief.fara')
+              : t('editare.text.relief.mai-multe', { n: relief.n })}
+          </p>
+        ) : null}
         <div className="butoane-retea">
           <button type="button" className="principal" data-text="adauga" disabled={!gata || !ancora} onClick={adauga}>{t('editare.text.adauga')}</button>
           {editat ? <button type="button" data-text="aplica" disabled={!gata} onClick={() => { void aplica(); }}>{t('editare.text.aplica')}</button> : null}
+          {editat && relief && relief.fel !== 'nu-e-text' ? (
+            <button type="button" data-text="relief" disabled={relief.fel !== 'ok' || doarCitire} title={t('editare.text.relief.titlu')}
+              onClick={() => { if (relief.fel === 'ok') onRelief?.(relief.relief); }}>
+              {t('editare.text.relief')}
+            </button>
+          ) : null}
           <button type="button" data-text="inchide" onClick={onInchide}>{t('editare.retea.inchide')}</button>
         </div>
       </div>

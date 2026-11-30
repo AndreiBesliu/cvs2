@@ -18,6 +18,8 @@ T = 'src/model/stratForma.ts'
 A = 'src/ui/actiuniDocumentCalcul.ts'
 R = 'src/app/reliefForma.ts'
 P = 'src/app/StratFormaRelief.tsx'
+# Câmpurile profilului, scoase din panou în 19.1↑c-6 (comune cu rețeta și relieful din text); ancorele mutate în 19.1↑i.
+Q = 'src/app/campuriProfil.tsx'
 
 o('B00', G, "/** Contururile de pe foaie `lume`, în sistemul grilei reliefului cu matricea `m` pe foaie, la scara foii (celula grilei × scara). */",
   "/** Contururile de pe foaie `lume`, în sistemul grilei reliefului cu matricea `m` pe foaie, la scara foii (celula grilei × scara).  */", 'unit',
@@ -34,13 +36,13 @@ o('B04', G, "  const g: Matrice = { a: s * inv.a, b: s * inv.b, c: s * inv.c, d:
   'inversa transpusă: un relief rotit primește cercul rotit invers')
 o('B05', G, "  const inv = esteSimilitudine(m, TOLERANTA_SIMILITUDINE_LUME) ? inversa(m) : null;", "  const inv = inversa(m);", 'unit',
   'o matrice neuniformă trece (iar un arc aruncă în loc de refuzul spus)')
-o('B06', C, "  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri);",
-  "  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celula }, c.contururi, c.parametri);", 'unit',
+o('B06', C, "  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri, dinGrosime);",
+  "  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celula }, c.contururi, c.parametri, dinGrosime);", 'unit',
   'grila contururilor cu celula reliefului, nu cu cea de pe foaie (relieful mărit)')
-o('B07', C, "  if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };", "  if (!r.ok) return { ok: false, cod: 'gol', detaliu: r.motiv };", 'unit',
+o('B07', C, "c.parametri, dinGrosime);\n  if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };", "c.parametri, dinGrosime);\n  if (!r.ok) return { ok: false, cod: 'gol', detaliu: r.motiv };", 'unit',
   'refuzul profilului cu codul imaginii goale')
-o('B08', C, "  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };",
-  "  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };", 'unit',
+o('B08', C, "  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };\n  const dinGrosime",
+  "  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };\n  const dinGrosime", 'unit',
   'celula pe foaie nulă trece de cerere')
 o('B09', T, "    else if (f.tip === 'cale' && !f.inchis) deschise++;", "    else if (f.tip === 'cale' && f.inchis) deschise++;", 'unit',
   'închise și deschise numărate invers')
@@ -56,13 +58,13 @@ o('B13', A, "  if (!f || tinta === undefined || !alese.includes(tinta)) return n
 o('B14', A, "      if (ctx.selectie().length > 1 && !ctx.instantaEditata) return 'motiv.o-singura-selectie';",
   "      if (ctx.selectie().length > 1) return 'motiv.o-singura-selectie';", 'unit',
   'cu ținta dată, două instanțe alese tot se refuză')
-o('B15', R, "  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: true });", "  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: false });", 'e2e',
+o('B15', R, "  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: true, reteta });", "  const nou = cuStratNou(f, { dale: r.amprenta, nume, mod, vizibil: false, reteta });", 'e2e',
   'stratul pus ascuns: nu se taie')
 o('B16', R, "  const inchise = contururi.filter((c) => c.inchis);", "  const inchise = contururi.filter((c) => !c.inchis);", 'e2e',
   'doar contururile deschise ajung la worker: nicio regiune')
-o('B17', P, "    return typeof x === 'number' && !(x > 0) ? { camp: eticheta, motiv: 'prop.relief.forma.pozitiv' } : x;",
+o('B17', Q, "    return typeof x === 'number' && !(x > 0) ? { camp: eticheta, motiv: 'prop.relief.forma.pozitiv' } : x;",
   "    return x;", 'e2e', 'scara 0 trece de câmp (refuzul vine abia din worker, ca regiune goală)')
-o('B18', P, "    } else profil = { fel: c.profil, inaltime: h };", "    } else profil = { fel: c.profil, inaltime: h / 2 };", 'e2e',
+o('B18', Q, "    } else profil = { fel: c.profil, inaltime: h };", "    } else profil = { fel: c.profil, inaltime: h / 2 };", 'e2e',
   'înălțimea profilului citită pe jumătate')
 
 

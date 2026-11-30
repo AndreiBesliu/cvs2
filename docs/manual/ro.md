@@ -1035,6 +1035,7 @@ de triunghiuri (300 MB) e refuzat, cu motivul.
 
 ## Relieful din imagine
 %% capitol: relief
+%% acopera: editare.text.relief
 
 Dintr-o imagine (o poză, un logo, o hartă a înălțimilor în gri) se poate face un **relief**: o formă 3D a piesei, cu câte o
 celulă pentru fiecare pixel, a cărei înălțime vine din griul pixelului. Pe planșă, relieful se vede umbrit (lumina din
@@ -1090,6 +1091,57 @@ lui), după **profil**: **Plan** (H peste tot), **În unghi** (d · tan α: un c
 de rază R, cu H = R, o semisferă). Peste profil: **Înălțimea de start** (adăugată), **Scara** (înmulțește profilul) și
 **Limita** (înălțimea nu trece de ea; gol: fără). **Cum se combină** e modul stratului: „adună” îl pune peste relief, „scade”
 sapă același profil. Stratul e un pas de anulare; în afara regiunii e gol, deci nu atinge restul reliefului.
+
+**Rețeta unui strat din formă:** stratul își ține rețeta în proiect (contururile, profilul și valorile). Pe rândul lui din
+**Straturile**, **✎** o redeschide: alt profil sau altă înălțime, cu aceleași contururi, iar **Refă stratul** pune harta nouă în
+același strat (numele, modul și ochiul rămân), într-un pas de anulare. Deschis pe alt calculator, unde dalele stratului nu sunt
+în browser, stratul se reface singur din rețetă, cu exact aceeași hartă.
+
+**Zero și Zero Rest:** cu relieful și vectorii aleși, ca la stratul din formă, secțiunea **Zero și Zero Rest** schimbă un
+strat ales (implicit cel de sus) în regiunea vectorilor: **Înăuntrul regiunii (Zero)** sau **În afara regiunii (Zero Rest)**.
+Celulele de acolo devin **goale** (nu mai ating relieful: se vede ce e sub strat) sau **0** (atinge relieful după modul
+stratului: la „adună” nu schimbă nimic, la „înlocuiește” coboară relieful la planul zero). E un pas de anulare. Un strat cu
+rețetă își pierde rețeta (panoul o spune înainte): devine copt și nu se mai redeschide din ✎.
+
+**Relief din text:** un text pus cu unealta Text se face relief cu literele lui. În panoul textului, pe un text ales, **Relief din
+text** alege textul și relieful foii (când foaia are un singur relief; cu mai multe, alege-le cu Shift + clic) și te duce în
+panoul Proprietăți, unde secțiunea se numește **Relief din text**. Profilul pornește pe **Rotunjit**, cu **Raza: jumătate din
+grosimea cea mai mare a literei**: cea mai groasă trăsătură se rotunjește până la mijlocul ei, cele mai subțiri urcă mai puțin.
+Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din formă. Literele sunt cele care se taie (cu aldinul,
+cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
+linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
+
+**Operațiile pe strat:** cu un singur relief ales, sub straturi, secțiunea **Operațiile pe strat** schimbă un strat ales (implicit
+cel de sus): **Scalează înălțimea** (de câte ori, față de planul zero), **Negativul** (înălțimile întoarse: forma „mamă” din cea
+„tată”), **Limita** (cel mult o înălțime, cel puțin alta, sau amândouă) și **Plan înclinat**, adunat la strat sau **În locul
+valorilor stratului**. Planul se dă prin **Unghi și direcție** (cât urcă, încotro, de la X spre Y, și înălțimea la centrul
+reliefului) sau prin **Trei puncte de pe foaie** (X, Y și înălțimea fiecăruia): planul trece exact prin ele, iar trei puncte pe o
+dreaptă nu fac un plan. Celulele goale ale stratului rămân goale. **Netezirea** e gaussiană: **Raza** e cât ajunge (pe o celulă
+cel puțin), **De câte ori** o repetă (de la 1 la 20), iar volumul stratului rămâne același. **Golul stratului** fie **Se umple
+(ca 0)**, deci marginea unei forme se înmoaie în jur, fie **Rămâne gol**; implicit se umple pe un strat care adună sau scade.
+**Îngroșarea sau subțierea** mută suprafața stratului cu **Distanța**, ca o sferă rostogolită pe ea: un platou urcă sau coboară
+exact cu ea, o calotă de rază R devine una de rază R plus sau minus distanța, iar conturul stratului crește la îngroșare și scade
+la subțiere. **Pantele pereților** nu lasă niciun perete al stratului mai abrupt decât **Unghiul față de verticală**: un perete
+mai abrupt se întinde în afară până la unghi, ca piesa să iasă din matriță, iar vârfurile rămân; golul, ca la netezire. Pe un
+relief foarte mare, o rază sau un unghi prea mare se refuză, cu cea mai mare valoare care încape. E un pas de anulare; un strat
+cu rețetă își pierde rețeta, spus înainte.
+
+**Estomparea:** cu un relief ales, secțiunea **Estomparea** pune o mască (un strat nou, **Estompare**, în modul „înmulțește”)
+**Deasupra stratului** ales, care coboară lin relieful de sub ea spre planul zero: întreg la primul reper, șters la al doilea.
+**Liniară, între două puncte** (întreg în primul, șters în al doilea), **Radială, din centru** (întreg până la raza plină, șters
+de la rază) sau **Între două contururi**: întreg pe vectorii aleși alături de relief, șters pe ultimul ales (Shift + clic), cu
+contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea implicită: de la mijlocul laturii din stânga a
+reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
+E un pas de anulare.
+
+**Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
+**Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**
+(unghiul pantei față de orizontală, de la 0°, aproape alb, la 90°, albastru închis). La pante, **Pragul pantei**: **După freza
+finisării** (o freză V de unghi α urmează pantele până la 90° − α / 2; bila, toroidala și plata urmează orice pantă, deci nimic
+nu e marcat), **Scris** (un unghi strict între 0° și 90°) sau **Fără**; ce trece de prag e roșu. Pantele sunt ale suprafeței care
+se taie: un gol al reliefului e planul zero, deci peretele spre el se vede. Dedesubt, **Panta cea mai mare**, **Aria plină** (a
+celulelor acoperite de cel puțin un strat vizibil) și, cu prag, cât e **Peste prag**. Alegerea rămâne în acest browser, pentru
+toate proiectele; nu schimbă nimic din proiect sau din ce se taie.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

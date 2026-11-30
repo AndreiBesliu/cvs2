@@ -396,4 +396,76 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     ca să apară cu mai multe; ținta e citită din arborii pieselor, fără lume (ieftină la fiecare randare).
   - **O probă a „țintei din afara selecției” folosește o instanță care există:** cu una inexistentă, refuzul vine din altă
     parte, iar otrava care scoate verificarea scapă (B13).
-
+- **30.11: 19.1↑c gata** (la „pornește 19.1↑c”): rețeta stratului din formă în document, **documentul v37** (numărul dat de
+  sesiunea principală pe 30.11, după ce v33–v36 au intrat în `main` cu frezele; v38 e al liniei „3D din modele”, v39 următorul
+  liber). Schema rețetei, refacerea în desen, editarea din ✎ (pe `da87f436`), apoi, cu `main` adus (`31d5e704`): migrarea
+  v36 → v37 (doar numărul; un v36 cu `reteta` pe un strat e ciocnirea), rândul `strat-relief:reteta` în `CAMPURI_NOI_O[37]` (un
+  prefix nou, pe strat: `PE_STRAT_RELIEF_O`), cazurile pe hârtie v37, probele pe v37, corpusul de aur.
+  - **Un câmp nou pe un strat de relief** intră în oracol cu prefixul `strat-relief:`, nu ca un câmp al operației: ciocnirea
+    se caută pe straturile fiecărui relief din arbore, oricât de adânc.
+  - **Cinci probe de lipire țin plafonul schemei** (`degajari.oracol`, `degajari.octeti.oracol`, `degajari.corpus.oracol`,
+    `sens.oracol`, `urechi.oracol`): o schemă nouă care nu schimbă tăierea le urcă plafonul.
+  - **Rețeta e chiar ce intră în worker:** o rețetă scrisă separat de calculul facerii ar putea da altă hartă la refacere.
+  - **Refacerea nu pune nimic în locul unei hărți dacă rețeta dă alta** (nici n-o păstrează în browser).
+- **29.11: 19.1↑d gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑d”), pe `b5409656`, peste 19.1↑c (se unește cu ea):
+  Zero și Zero Rest în panou (stratul, înăuntru sau în afară, golește sau pune la 0), regiunea stratului din formă
+  (`mascaForma`) în cererea `zero` a workerului, stratul copt (își pierde rețeta, spus înainte). Otrăvurile 13 / 13. Pornirea +0,
+  totalul +1,5 kB (976,1 / 1 200). Urmează, la cuvântul owner-ului: 19.1↑e (relieful din text) sau restul lui 19.1↑c, cu numărul.
+  - **Valorile neatinse ale unui strat se recuantizează pe dală:** după Zero, restul stratului și 0-ul stau în ~interval / 65535
+    de valorile de dinainte (un 0 a ieșit −7,5e-6 pe o dală de −0,3…2,9 mm); proba cere toleranța cuantizării, nu egalitatea.
+  - **O alegere implicită „cea de sus” se ține ca „neales”, nu ca id-ul de la montare:** altfel, după un strat nou pus deasupra,
+    panoul rămâne pe cel vechi (găsit de e2e).
+- **29.11: 19.1↑e gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑e”), pe `65a2948a`, peste 19.1↑c–d (se unește cu ele):
+  relieful din text, cu Rotunjit și raza din grosime (D, dată de worker, ținută în rețetă ca număr), textul cu o singură linie
+  refuzat, butonul „Relief din text” din unealta Text. Otrăvurile 21 / 21. Pornirea +0, totalul +1,2 kB (977,3 / 1 200).
+  Urmează, la cuvântul owner-ului: 19.1↑f (operațiile simple) sau restul lui 19.1↑c, cu numărul.
+  - **Cu ρ = D, rotunjitul e chiar cupola** (pe toată regiunea): raza din grosime se deosebește de cupolă abia când omul scrie
+    altă rază.
+  - **Relief SingleLine inclus n-are nicio buclă închisă** (nici „O”): o probă a regulii liniei folosește fixtura cu bucle
+    (`test/fixtures/text/relief-bucle.ttf`), altfel trece din lipsa regiunii (otrava E16 a scăpat așa).
+  - **Panoul textului acoperă stânga pânzei:** o probă e2e care pune un text cu unealta Text dă clic în dreapta panoului.
+- **29.11: 19.1↑f gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑f”), pe `0a16b5ec`, peste 19.1↑c–e (se unește cu ele):
+  operațiile simple pe strat (scalarea, negativul, limita, planul înclinat prin unghi și direcție sau prin trei puncte), în
+  cererea `operatie` a workerului, stratul copt. Otrăvurile 21 / 21. Pornirea +0, totalul +3,0 kB (980,3 / 1 200). Urmează, la
+  cuvântul owner-ului: 19.1↑g (netezirea și offsetul) sau restul lui 19.1↑c, cu numărul.
+  - **Oglinda unei rotații e o matrice simetrică:** o probă a unei transformări pe relieful oglindit nu deosebește matricea de
+    transpusa ei (otrava F12 a scăpat așa); se probează și pe un relief rotit fără oglindă.
+  - **Un relief importat stă pe matricea identitate:** o probă e2e a unei coordonate de pe foaie mută întâi relieful (F20).
+  - **Trigonometria pe care o compară harta din browser cu cea din Node trece prin seriile nucleului** (`sinCosGrade`,
+    `tanGrade`), nu prin `Math`: Edge și Node diferă pe ultimul bit.
+- **29.11: 19.1↑g gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑g”), peste 19.1↑c–f (se unește cu ele): netezirea
+  (gaussiană, raza = 3σ, de N ori, golul umplut sau gol) și îngroșarea sau subțierea cu o sferă, în `src/relief/vecinatate.ts`, în
+  cererea `operatie`, stratul copt. Otrăvurile 25 / 25. Pornirea +0, totalul +1,8 kB (988,1 / 1 200). Urmează, la cuvântul
+  owner-ului: 19.1↑h (estomparea și pantele pereților) sau restul lui 19.1↑c, cu numărul.
+  - **O netezire care trebuie să păstreze volumul și constantele oglindește marginea** (operatorul simetric): renormalizarea la
+    margine (netezirea importului) nu păstrează volumul, iar împărțirea masei pe vecini nu păstrează o constantă.
+  - **Probele umplerii golului pun o celulă plină și pe prima celulă a liniei:** o fereastră glisantă greșită la capăt scapă
+    altfel (otrava G08).
+  - **Offsetul naiv are ~3 ns pe vecin;** peste plafonul de calcul se refuză cu raza care încape. Un algoritm O(celule · R)
+    (anvelopa semicercurilor pe rânduri) e de făcut doar dacă cineva cere raze mari pe reliefuri mari.
+- **29.11: 19.1↑h gata pe ramura `wip/19.1-relief2`** (la „pornește 19.1↑h”), peste 19.1↑c–g: pantele pereților (operație pe
+  strat, h-1) și estomparea (strat-mască „înmulțește”, liniară, radială sau între contururi, h-2). Otrăvurile 31 / 31. Pornirea
+  +0, totalul +3,6 kB (991,7 / 1 200). Urmează, la cuvântul owner-ului: 19.1↑i (analiza) sau restul lui 19.1↑c, cu numărul.
+  - **O operație al cărei calcul depinde de valori se judecă în worker, după decodare** (`motivOperatieValori`): judecata de
+    dinainte (`motivOperatie`) nu vede cât urcă stratul.
+  - **O probă pe forță brută cu valori la întâmplare poate să nu atingă un caz rar** (o celulă negativă cu vecinii toți goi, la
+    pantele cu golul ca 0): un caz țintit îl prinde (otrava H03).
+  - **În `src/relief/` nu intră nicio funcție `Math` dependentă de motor, nici într-un motiv** (paza
+    `relief.determinism.test.ts`): unghiul cel mai mare al pantelor se caută prin înjumătățire cu `tanGrade`, nu cu `Math.atan`
+    (rapidul a căzut pe `f36232ae`, reparat în același lot).
+  - **Pantele la un unghi mic n-au ce schimba pe celule mari:** cupola pe celule de 2,5 mm are panta cea mai mare ~0,96, deci
+    la 30° (cot ≈ 1,73) rămâne la fel; o probă care cere o schimbare alege unghiul după panta stratului (60°).
+- **29.11: 19.1↑i gata pe ramura `wip/19.1-relief2`** (la „ok” al owner-ului, după ce i s-a oferit), peste 19.1↑c–h: analiza
+  reliefului. Pe planșă și în 3D, „Pe planșă”: umbrit, culorile înălțimii sau pantele (cu pragul după freza finisării, scris sau
+  fără, roșu peste el); în panou, scara și numerele (panta cea mai mare, aria plină, aria peste prag). Nucleul nou, pur,
+  `src/relief/analiza.ts`, `atanGrade` în `forme.ts`, cererea `analiza` a workerului. Vederea e a browserului
+  (`cncvs2.relief-analiza`), nu a proiectului. Pornirea +0,1 kB (o bucată comună redenumită), totalul +5,4 kB (997,1 / 1 200).
+  Urmează, la cuvântul owner-ului: 19.1↑j (suprafața, volumul și greutatea) sau restul lui 19.1↑c, cu numărul.
+  - **Compusul pornește de la planul zero, deci n-are goluri** (`compune` umple cu 0): ce numără „celulele pline” se socotește
+    din straturile vizibile (acoperirea), nu din compus; altfel aria e mereu toată grila.
+  - **Un desen de pe planșă care depinde de o vedere se ține după cheia imaginii** (grila, straturile și vederea), cu desenul
+    aceleiași grile ca rezervă cât cel nou se calculează; panoul își ia Z-ul pe cheia desenului (`desenePeCheie`).
+  - **O probă în worker care compară o imagine întreagă o compară octet cu octet, cu primul loc diferit în mesaj:** un
+    `deepEqual` pe 25 000 de octeți diferiți tipărește un diff care a umplut memoria (otrava I21).
+  - **Culorile din 3D nu sunt cele ale scării:** lumina vederii 3D le înmulțește, iar pantele vin din triunghiurile plasei; scara
+    exactă e a planșei.

@@ -23,11 +23,11 @@ export const TERMEN_RELIEF_MS = 60_000;
 type Raspuns = { readonly ok: true; readonly raspuns: RaspunsRelief } | { readonly ok: false; readonly motiv: string };
 
 function transferabile(c: CerereRelief): ArrayBuffer[] {
-  if (c.tip === 'din-imagine' || c.tip === 'din-forma') return [];
+  if (c.tip === 'din-imagine' || c.tip === 'din-forma' || c.tip === 'estompare' || c.tip === 'estompare-contururi') return [];
   const t = new Set<ArrayBuffer>();
   // Fereastra simulării (ADR 0322 §5.4): doar un tablou al ei (nu un `ArrayLike` oarecare) trece fără copie.
   if (c.tip === 'din-simulare' && ArrayBuffer.isView(c.simulare.z) && c.simulare.z.buffer instanceof ArrayBuffer) t.add(c.simulare.z.buffer);
-  for (const s of c.straturi) for (const o of Object.values(s.octeti)) t.add(o.buffer);
+  for (const s of c.tip === 'zero' || c.tip === 'operatie' ? [c.strat] : c.straturi) for (const o of Object.values(s.octeti)) t.add(o.buffer);
   return [...t];
 }
 

@@ -78,6 +78,8 @@ const USI: readonly Usa[] = [
   { id: 'editare.text.crenare', eticheta: eticheta('editare.text.crenare') },
   // Spațierea literelor alese (ADR 0138 §5), rândul de sub textul panoului.
   { id: 'editare.text.spatieri', eticheta: eticheta('editare.text.spatieri') },
+  // Relieful din text (ADR 0325 §3, felia 19.1↑e): butonul din panoul textului.
+  { id: 'editare.text.relief', eticheta: eticheta('editare.text.relief') },
   ...(['uneste', 'scade', 'intersecteaza'] as const).map((b) => ({ id: `boolean.${b}`, eticheta: eticheta(`editare.boolean.${b}`) })),
   // Legarea căilor (ADR 0182, felia 10.3↑o): săgeata opțiunilor, de lângă butonul „Leagă căile” (acțiunea e în registru).
   { id: 'editare.legare.optiuni', eticheta: eticheta('editare.legare.optiuni') },
@@ -157,8 +159,9 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // 0330 §5, felia 10.4↑a-4), încă una: `vedere.cote`. „Fă desen din cotă” (ADR 0330 §8, felia 10.4↑d-2), încă una:
   // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`. „Importă” și
   // „Exportă” (ADR 0294, felia 28.8↑v): `export.program` (Exportă G-code, din paletă) în locul butonului vectorilor, plecat.
-  // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`.
-  assert.equal(USI.length, 122);
+  // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`. Relieful din text (ADR 0325 §3,
+  // felia 19.1↑e), încă una: `editare.text.relief`.
+  assert.equal(USI.length, 123);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
