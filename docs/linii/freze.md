@@ -48,7 +48,9 @@ lângă creastă inelele trec pe deasupra, dar suprafața iese, fiindcă fiecare
   Otrăvurile 17 / 17.
 - **e-6 gata:** grupul „Perna” pe rândul teșirii din fereastra exportului (`campuriPerna`, `pernaDinRand`,
   `campuriPernaGresite` în `exportRand.ts`; scrierea prin îmbinare în `tesireScrisa`). Otrăvurile 12 / 12.
-- **Urmează:** 16.B↑f, fișa plăcii etapei 16 (canelura, încrucișările, teșirea, perna, marginea cu decalare).
+- **16.B↑f gata** (30.11): fișa plăcii 16 (`docs/etape/placa-16.md`), cu generatorul, aurul și cotele prezise; marginea cu
+  decalare așteaptă freza de rotunjire a owner-ului.
+- **Urmează:** nimic pornit; din etapa 16 rămân calibrarea (16.A↑d, după placa 4) și ce iese din tăierea plăcii 16.
 - **De ținut minte:** la perna ridicată, cota crește cu δ, deci a doua încercare a unui offset spre interior se face mai aproape
   de contur (`PRAGURI_INAUNTRU`), nu mai departe, ca la teșire; δ_H se caută cu pragul `PRAG_COTA` (cota calculată sare cu
   zecimi de micron pe palierul de la −H).

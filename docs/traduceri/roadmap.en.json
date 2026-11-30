@@ -1185,6 +1185,10 @@
       "ro": "Personalul",
       "en": "Staff"
     },
+    "2e81202f91c3d5d8": {
+      "ro": "Tăierea plăcii etapei 16 (placa 16), după [fișa ei](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-16.md): MDF 18, T1 freza plată Ø6, T2 bila Ø6, T3 V90; cotele canelurii, încrucișărilor, teșirii și pernei, timpii și `$$`. Și: ce freză de rotunjire ai sau vrei (raza, diametrul), pentru partea marginii cu decalare",
+      "en": "Cutting the stage 16 plate (plate 16), following [its sheet](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-16.md): MDF 18, T1 flat bit Ø6, T2 ball Ø6, T3 V90; the measurements of the groove, the crossings, the chamfer and the pillow, the times and `$$`. Also: which roundover bit you have or want (radius, diameter), for the offset edge part"
+    },
     "2eb47281c87512c5": {
       "ro": "PDF-urile scanate",
       "en": "Scanned PDFs"
@@ -1308,6 +1312,10 @@
     "3251b711986a6b24": {
       "ro": "Unealta Pen și tipurile nodurilor",
       "en": "The Pen tool and the node types"
+    },
+    "3288d72fd84745d4": {
+      "ro": "16.B↑f (canelura, încrucișările, teșirea și perna pe lemn)",
+      "en": "16.B↑f (the groove, the crossings, the chamfer and the pillow in wood)"
     },
     "328f2cfbefdd7047": {
       "ro": "Freza din bibliotecă în secțiunea Tăierea",
@@ -2360,6 +2368,10 @@
     "5d642af2da946d6f": {
       "ro": "Stack-ul",
       "en": "The stack"
+    },
+    "5db6452d848843fd": {
+      "ro": "**Fișa plăcii etapei 16 (placa 16)** (fără mașină; ADR 0306 §7, „Implementarea (16.B↑f)”; după 16.B↑e-6). Pe MDF 18, 200 × 150, cu frezele owner-ului (Ø6: plată T1, bilă T2, V90 T3), patru părți: canelura cu capetele în rampă, încrucișările, teșirea, perna ridicată. Ordinea de mână (rangurile, ADR 0133), deci patru fișiere: T1, T3, T1, T2. Generatorul prin ușa aplicației, aurul (`placa16.aur.test.ts`), cotele prezise de oracolul simulării față de modelele pe hârtie, cu invariantele (`placa16.test.ts`); fișa în `docs/etape/placa-16.md`. Marginea cu decalare cere o freză de rotunjire: întrebarea, la owner. Otrăvurile: `16.B-f.py`, 14 / 14, plus martorul (P02 prinsă după ce proba pasului ia limitele fișei, scrise de mână; P14 echivalentă, scoasă).",
+      "en": "**The stage 16 plate sheet (plate 16)** (no machine; ADR 0306 §7, „Implementarea (16.B↑f)”; after 16.B↑e-6). On MDF 18, 200 × 150, with the owner's bits (Ø6: flat T1, ball T2, V90 T3), four parts: the groove with ramped ends, the crossings, the chamfer, the raised pillow. Manual order (the ranks, ADR 0133), hence four files: T1, T3, T1, T2. The generator goes through the app's document door, the golden files (`placa16.aur.test.ts`), the measurements predicted by the simulation oracle against the models on paper, with the invariants (`placa16.test.ts`); the sheet in `docs/etape/placa-16.md`. The offset edge needs a roundover bit: the question is with the owner. Poisons: `16.B-f.py`, 14 / 14, plus the control (P02 caught once the pass check takes the sheet's limits, written by hand; P14 equivalent, removed)."
     },
     "5dda42393064082b": {
       "ro": "**Relieful din text: literele unui text fac un strat, cu Rotunjit și raza din grosime** (ADR 0325 §3, răspunsul 4a, la „pornește 19.1↑e” al owner-ului; ramura `wip/19.1-relief2`, peste 19.1↑c–d, cu care se unește). Cu un text printre vectorii aleși, secțiunea „Strat din formă” devine **Relief din text**: Rotunjit, 2 mm, cu bifa „Raza: jumătate din grosimea cea mai mare a literei”. Raza e D, cea mai mare distanță la contur, dată de worker (`razaDinGrosime` în `din-forma`); cu ρ = D, rotunjitul e chiar cupola. Rețeta ține raza ca număr, deci refacerea dă aceeași hartă. Stratul primește numele textului; un text cu un font cu o singură linie se refuză, cu motivul. Din unealta Text, butonul **Relief din text** alege textul și singurul relief al foii (`reliefPentruText`) și trece în Proprietăți. **Proba:** `relief.text.test.ts` (5: ρ = D bit cu bit și piciorul unui „T” pe hârtie; „IL” Roboto rotit pe relieful oglindit, fiecare celulă față de oracol; rețeta refăcută; **„IL” tăiat, judecat de oracolul 3D**; ținta și relieful pentru text), `relief.text.spec.ts` (e2e: din unealta Text, harta din Node; textul cu o singură linie, cu bucle, refuzat în ambele panouri). **Otrăvurile:** `19.1e.py`, 21 / 21, martorul a scăpat (E16 scăpase întâi: Relief SingleLine inclus n-are bucle închise; prinsă cu fontul cu bucle). **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul +1,2 kB (977,3 / 1 200).",
@@ -3513,6 +3525,10 @@
       "ro": "Proiectul legat de un fișier: Ctrl+S scrie înapoi, în Chrome și Edge",
       "en": "The project linked to a file: Ctrl+S writes back, in Chrome and Edge"
     },
+    "9211f3da2c3a3ada": {
+      "ro": "când tai",
+      "en": "when you cut"
+    },
     "9227654cbd03f2d6": {
       "ro": "Fereastra exportului se închide la Esc și la un clic în afara ei",
       "en": "The export window closes on Esc and on a click outside it"
@@ -3708,6 +3724,10 @@
     "99c2277b56fe658b": {
       "ro": "Proba grupului 3 pe K1C (3.6s–3.6u, ADR 0194; în `main` din 18.11, pe adresa principală de test: <https://cncvectorstudio-test.web.app/>), după [ghid](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), pașii 9–11: o imprimare scurtă cu notificările pornite și cvs2 în fundal (vine notificarea? sunetul?), istoricul la final (durata, filamentul) și, cu timelapse-ul pornit pe ecranul imprimantei, „Filmul ↗”; jurnalul copiat, dacă ceva nu merge",
       "en": "Test of group 3 on the K1C (3.6s–3.6u, ADR 0194; in `main` since 18.11, on the main test address: <https://cncvectorstudio-test.web.app/>), following the [guide](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), steps 9–11: a short print with the notifications on and cvs2 in the background (does the notification come? the sound?), the history at the end (the duration, the filament) and, with timelapse turned on on the printer's screen, “Video ↗”; the log copied if something does not work"
+    },
+    "9a0d6e873fe9a975": {
+      "ro": "Fișa plăcii etapei 16 (placa 16)",
+      "en": "The stage 16 plate sheet (plate 16)"
     },
     "9a3c1ae6540a935d": {
       "ro": "Progresul etapelor viitoare",
