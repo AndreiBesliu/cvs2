@@ -5,7 +5,7 @@
 fereastra Imprimanta, cum recomandase linia). Propus în aceeași zi de linia atelierului, la două cereri ale owner-ului din
 30.11, scrise în sesiunea principală (registrul din `main`, cererile 5 și 7): „O sa vreau sa pot importa in foaie orice
 piesa din easy 3draw ca sa o pot modifica” și „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
-3draw'.” Feliile 3.Cs–3.Cu pornesc de aici.
+3draw'.” Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs, gata pe 30.11 (secțiunea de mai jos).
 **Atinge:** ADR 0166 (formele între cvs2 și extensii), ADR 0191 (piesele plate pe imprimantă), ADR 0350 (modelele 3D
 importate), ADR 0160 (fereastra extensiei).
 
@@ -91,6 +91,43 @@ Imprimanta, cu același dialog deschis pe piesele trimise.
 Pornirea are acum 120,7 / 125 kB; feliile de mai sus adaugă cel mult ~0,2 kB în ea (numele acțiunilor), restul stă în
 bucățile aduse la cerere. Cererea 1b nu cere nimic de la linie, iar A e o decizie viitoare. După 3.Cu, proba e a
 owner-ului, pe K1C: o decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer.
+
+## Implementarea (3.Cs)
+
+Felia 3.Cs, pe 30.11, pe ramura liniei atelierului: `src/model3d/sectiuni.ts`, pur, fără nicio interfață încă (nimic din
+aplicație nu-l importă: pornirea și totalul, neschimbate).
+
+- **`sectiune(T, z)`:** regiunea plasei de chiar sub planul z (un vârf pe plan e deasupra), ca figură par-impar
+  (exteriorul trigonometric, golurile orare), cu aria ei. Segmentele se leagă după muchie (perechea de vârfuri), cu
+  vârfurile aproape identice sudate (sub 1e-7 din diagonala plasei: cusătura unui STL scris pe felii, unde cos 2π nu e
+  cos 0 la bit); corpurile care se suprapun se unesc cu regula nonzero. Un lanț care nu se închide se refuză (`deschisa`).
+- **`trepte(T, { strat, toleranta })`:** straturile de grosimea `strat`, tăiate pe mijlocul lor; cele egale la rând fac o
+  treaptă; prima consolă e primul strat care iese din cel de dedesubt lărgit cu `toleranta`, ori care stă peste un gol.
+- **Plasa unei piese Easy 3Draw vine în dublă precizie, nu prin STL.** Rotunjirea Float32 face pereții corpurilor
+  suprapuse ale motorului aproape suprapuși (diferă cu ~1e-7 mm), iar unirea nonzero îi refuză („nedecis”): prin STL, 10
+  din 43 de tipuri se refuză (cărămida, pantele, placa turnantă, grinda, conectorii, cupa, șenila, brăduțul LEGO); în dublă
+  precizie, niciunul. Deci 3.Ct și 3.Cu trimit plasa ca numere de 8 octeți, nu ca
+  STL. Un STL importat de altundeva e de obicei o singură plasă închisă (fără corpuri suprapuse), iar acolo Float32 merge
+  (corpusul de mai jos).
+- **Toleranța: 0,3 mm pe un strat de 0,2.** OrcaSlicer nu pune suport în mod implicit peste 30° de la orizontală, adică
+  0,2 / tan 30° = 0,35 mm pe strat; 0,3 rămâne puțin mai strict. Cu 0,2 mm (45°), colțurile dinților care cresc la 45° pe
+  ambele laturi ieșeau din discul de toleranță (un colț se mută cu 0,2·√2 pe diagonală) și dădeau console de 0,02–0,04 mm²
+  pe roata conică și pe cea dublă.
+- **Lista exactă a pieselor în trepte**, la straturi de 0,2 și toleranța de 0,3, cu valorile implicite ale motorului: **14
+  din 43 de tipuri** (afară de „Din cvs2”): știftul Technic, bucșa, bara, rotița, cama, roata conică, coroana, roata conică
+  dublă, roata cu palete și cele cinci decorațiuni (fulgul, steaua, brăduțul, globul, ornamentul). Celelalte 29 au o consolă
+  adevărată: puntea de peste locașul de dedesubt (la 2,1 mm), acoperișul cavității unei cărămizi (la 8,6) sau al unei plăci
+  (la 2,2), bolta arcului, puntea cadrului, paletele elicelor, rotunjimea unui corp culcat. Estimarea din „Contextul” se
+  confirmă, cu încă patru: știftul, bucșa, bara și roata conică dublă (dinții ei cresc la 45°, în toleranță).
+- **Pentru 3.Cu:** o treaptă poate ieși cu până la `toleranta` peste cea de dedesubt (un perete puțin înclinat), deci
+  feliatorul primește regiunile treptelor așa cum sunt, nu „piesa minus treptele terminate sub ea” (ADR 0191): o piramidă
+  întoarsă, tăiată așa, ar ieși prismă.
+- **Ce nu face încă:** umbra piesei văzută de sus (cu 3.Ct, unde o folosește „Importă”); prima grosime de strat diferită
+  (cu 3.Cu); viteza (coroana, 21 968 de triunghiuri pe 40 de straturi, ~2 s pe un fir; 3.Ct și 3.Cu o rulează în worker).
+- **Probele:** `test/unit/model3d.sectiuni.test.ts` (pe hârtie, 18), `model3d.sectiuni.corpus.test.ts` (corpusul independent:
+  `test/oracles-py/sectiuni_corpus.py` scrie 8 plase cu `struct`, le taie cu `trimesh` la 29 de înălțimi, pas nou în CI),
+  `model3d.sectiuni.atelier.test.ts` (verdictul fiecărui tip al motorului; un tip nou își cere rândul). Otrăvurile:
+  `test/otravuri/3.Cs.py`, 16 / 16.
 
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
