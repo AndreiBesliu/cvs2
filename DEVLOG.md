@@ -18609,3 +18609,14 @@ publicare a lui `3969b5ac` a raportat completul roșu). **Completed:** 30.11, 03
 - **Mărimea:** pornirea 113,9 kB (cu ușa și cu Atelierul 120,2 / 125), totalul 1 038,3 / 1 200, `/admin`
   139,6 / 200.
 
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-5, documentul v38 (forma `model`) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, asteapta v35 si continua” (owner-ul); mesajul sesiunii principale din 30.11, 04:10: v37 e în `main`, v38 e al
+liniei.
+
+**Started:** 04:10.
+**Completed:** 04:45.
+
+- `main` (`61fb58ca`, v37) adus în ramură; forma `model` în schema ușii, migrarea v37 → v38, `faraContur`; oracolul
+  documentului la v38, cazurile pe hârtie, proba v38; probele pe versiunea curentă; corpusul de aur la v38.

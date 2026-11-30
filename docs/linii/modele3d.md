@@ -121,6 +121,14 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** baza modelelor citește folosirea din textul documentelor, fără ușă, ca să nu țină de schemă;
     previzualizarea se calculează la cel mult 1024 pe latură, nu la celula care se taie (doar pentru ochi).
 
+- 30.11: **20.1↑c-5 gata pe ramură** (documentul v38, fără interfață; ADR 0350, „Implementarea (20.1↑c-5)”): forma
+  `model` în schema ușii, migrarea v37 → v38, `faraContur` (relieful și modelul), oracolul documentului la v38, cazurile pe
+  hârtie, corpusul de aur la v38. **Un câmp nou al documentului ia de acum v39.** Urmează 20.1↑c-6 (rețeaua în fișierul
+  `.cvs2`) și 20.1↑c-7 („Importă” pe planșă, desenul umbrit, secțiunea Modelul, amprenta câmpului Node = browser).
+  - **De ținut minte:** pentru `--istorie`, clona trebuie să aibă istoria întreagă (`git fetch --unshallow`); o versiune nouă
+    a schemei cere două commit-uri (întâi schema, apoi corpusul, cu rândul ei în `ISTORIE` pe primul). Un câmp derivat
+    ținut în document (`marime`) se scrie din nou de orice cod care schimbă așezarea: scalarea din mânere o înmulțește.
+
 ## Deciziile owner-ului
 
 - 29.11, în sesiunea liniei, la cele opt întrebări din ADR 0350: **„Da, 1a–8a”**. Deci: modelul e un element nou, cu

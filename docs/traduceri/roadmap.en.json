@@ -625,6 +625,10 @@
       "ro": "Tăierea în panouri",
       "en": "Cutting into panels"
     },
+    "18fb8ae2be0df927": {
+      "ro": "**Documentul v38: forma `model`** (ADR 0350 §1, „Implementarea 20.1↑c-5”; numărul dat de sesiunea principală, după v37): elementul ține amprenta rețelei, numele fișierului, triunghiurile, cutia, așezarea, celula și mărimea rețelei așezate; schema ușii (`src/model/schemaDocument.ts`), migrarea v37 → v38 (doar numărul; un v37 cu forma `model` e refuzat), `faraContur` (tăierea, ușile vectorilor, plăcuțele, cotele, CAM-ul 2D și transformările sar modelul, ca relieful; scalarea din mânere doar uniformă). Nicio operație nu referă încă un model. Oracolul documentului, partea v38 (`problemeModeleO`), cazurile pe hârtie (6 valide, 27 de refuzuri), `test/unit/document.v38.oracol.test.ts`, corpusul de aur la v38 (piesa „Vaza”). Fără interfață încă: importul pe planșă vine în 20.1↑c-7, rețeaua în fișierul `.cvs2` în 20.1↑c-6.",
+      "en": "**Document v38: the `model` shape** (ADR 0350 §1, “Implementation 20.1↑c-5”; the number given by the main session, after v37): the element holds the mesh fingerprint, the file name, the triangles, the box, the placement, the cell and the size of the placed mesh; the door schema (`src/model/schemaDocument.ts`), the v37 → v38 migration (only the number; a v37 with the `model` shape is refused), `faraContur` (cutting, the vector doors, the plates, the dimensions, the 2D CAM and the transforms skip the model, as they do the relief; scaling from the handles only proportional). No operation refers to a model yet. The document oracle, the v38 part (`problemeModeleO`), the cases on paper (6 valid, 27 refusals), `test/unit/document.v38.oracol.test.ts`, the golden corpus at v38 (the “Vase” piece). No interface yet: the import onto the board comes in 20.1↑c-7, the mesh in the `.cvs2` file in 20.1↑c-6."
+    },
     "19093c54d4ba0aa1": {
       "ro": "da; **pachetul la ateliere**",
       "en": "yes; **the package to the workshops**"
@@ -2896,6 +2900,10 @@
     "7a561c49522909ee": {
       "ro": "**Simularea și verificarea;** calibrarea; celelalte contracte",
       "en": "**Simulation and verification;** calibration; the other contracts"
+    },
+    "7a7df0108c70c84a": {
+      "ro": "Documentul v38: forma `model`",
+      "en": "Document v38: the `model` shape"
     },
     "7a9b8ac2c3b55d67": {
       "ro": "3.Cp (întinzătorul șenilei, ADR 0287)",
