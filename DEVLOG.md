@@ -18752,3 +18752,24 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **Unirea:** `61cb5dc8` în `5e3ba6a0`, fără nicio ciocnire (arborele e al commit-ului raportat).
 - **Registrul:** paragraful 3.Cr, decizia, indexul liniilor, nota sesiunii principale.
 
+
+## 2026-11-30 — 16.B↑e-4: perna în document (v39) și legată în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4); numărul schemei, v39, dat de sesiunea principală (mesaj între sesiuni, 11:17, ora
+României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. **Completed:** 30.11, 10:31 (porțile în CI).
+
+- **Documentul v39:** `perna` pe operație (`sens`, `inaltime`, `margine`), ușa judecă doar forma; migrarea v38 → v39 doar pe
+  număr, un v38 care are deja `perna` e o ciocnire; oracolul documentului, probele pe v39, corpusul de aur (v38 scrisă de
+  ultimul ei commit, `3be80fc`). Următorul număr liber, v40.
+- **Lucrarea:** o teșire cu `perna` trece prin `traseuPerna` (fără câmp, programul de azi, octet cu octet); pe alt fel,
+  refuzată; etichetele spun „pernă”. Banda pernei ridicate e judecată față de regiunea păstrată (`verificaBanda`): voie în
+  foaia liberă, în deșeu și în piesa ei, nu în altă piesă și nici din gaură în piesa din jur; motivul spune cea mai adâncă
+  intrare. La felul schimbat (rolul, rândul exportului), `perna` pleacă.
+- **Curățenie:** în `distantaAxa`, bucla de dublare era moartă (`distanta(q, prag)` caută singură mai departe); scoasă.
+- **Otrăvurile:** e-4 19 / 19 (B01 prinsă după proba piesei subțiri de lângă contur); e-3 10 / 10 (S05, S07, S11 echivalente,
+  scoase); e-2 9 / 9 (F05 prinsă pe proba nouă); restul lui e-1 prins.
+- **Suita unitară întreagă, local:** 11 757 / 11 770 (12 sărite), o cădere: traducerea rândurilor schimbate, refăcută
+  (`documentatie`, `traducere`: 28 / 28).
+- **Mărimea:** pornirea 114,1 kB (+0), cu ușa 120,5, cu ușa și Atelierul 120,8 / 125 (+0,1, câmpul în schemă); totalul
+  1 041,8 / 1 200 (+2,7). Build-ul determinist, identic.
+- **`main` adus** (`260804b9`, unirea 112), cu DEVLOG-ul îmbinat de `rezolva-devlog.py`.
