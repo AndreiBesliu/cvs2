@@ -24,7 +24,7 @@ export interface LegaturaFisier<M = unknown> {
   readonly maner: M;
   /** Numele fișierului, cum îl are pe disc. */
   readonly fisier: string;
-  /** Fișierul a fost scris fără imagini și reliefuri: Ctrl+S îl scrie la fel. */
+  /** Fișierul a fost scris fără resurse (imagini, reliefuri, modele 3D): Ctrl+S îl scrie la fel. */
   readonly faraResurse: boolean;
   readonly scris: ScrisInFisier;
 }

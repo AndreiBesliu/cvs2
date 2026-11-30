@@ -103,7 +103,7 @@ export interface CerereCvs2 {
   readonly document: string;
   readonly resurse: readonly ResursaCvs2[];
   readonly miniatura: string | null;
-  /** „Fără imagini și reliefuri”: resursele rămân afară. */
+  /** „Fără imagini, reliefuri și modele 3D”: resursele rămân afară. */
   readonly faraResurse: boolean;
 }
 

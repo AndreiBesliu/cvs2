@@ -1,7 +1,7 @@
 /**
  * Felia 15.C↑b-2 (ADR 0370 §3, §4): fișierul `.cvs2` în fereastra „Proiectele”. „Salvează ca fișier…” descarcă o copie a
  * proiectului (documentul, chiar octeții ținuți de browser; miniatura; imaginile și reliefurile sub amprenta lor), cu bifa
- * „Fără imagini și reliefuri”; „Deschide un fișier…” îl aduce ca proiect nou, cu resursele puse în bazele lor. Formatul e
+ * „Fără imagini, reliefuri și modele 3D”; „Deschide un fișier…” îl aduce ca proiect nou, cu resursele puse în bazele lor. Formatul e
  * probat în `test/unit/fisierCvs2.test.ts` și de oracolul Python. Fiecare test are browserul lui, deci bazele lui.
  */
 import { createHash } from 'node:crypto';
@@ -64,7 +64,7 @@ async function textTinut(page: Page): Promise<string> {
   });
 }
 
-/** Deschide panoul „Salvează ca fișier…” al proiectului filei și descarcă fișierul; cu `fara`, bifează întâi „Fără imagini și reliefuri”. */
+/** Deschide panoul „Salvează ca fișier…” al proiectului filei și descarcă fișierul; cu `fara`, bifează întâi „Fără imagini, reliefuri și modele 3D”. */
 async function descarca(page: Page, fara = false): Promise<{ readonly nume: string; readonly octeti: Buffer }> {
   await carton(page, 'Proiect 1').locator('[data-buton="fisier"]').click();
   await expect(panou(page)).toBeVisible();
@@ -125,9 +125,11 @@ test('„Salvează ca fișier…” descarcă proiectul: documentul e chiar text
 
   // Panoul spune mărimea în ambele feluri; bifa e la vedere fiindcă proiectul are un relief.
   await carton(page, 'Proiect 1').locator('[data-buton="fisier"]').click();
-  await expect(panou(page).locator('[data-fisier="marime-cu"]')).toHaveText(/^Cu imagini și reliefuri: [\d,]+ (kB|MB)$/);
+  await expect(panou(page).locator('[data-fisier="marime-cu"]')).toHaveText(/^Cu imagini, reliefuri și modele 3D: [\d,]+ (kB|MB)$/);
   await expect(panou(page).locator('[data-fisier="marime-fara"]')).toHaveText(/^Fără: [\d,]+ (kB|MB)$/);
   await expect(panou(page).locator('[data-camp="fisier-fara-resurse"]')).not.toBeChecked();
+  // Bifa își spune tot ce lasă afară: din 20.1↑c-6, și rețelele modelelor 3D (felia 15.C↑d-2).
+  await expect(panou(page).locator('label:has([data-camp="fisier-fara-resurse"])')).toContainText('Fără imagini, reliefuri și modele 3D');
   await panou(page).locator('[data-buton="fisier-renunta"]').click();
   await expect(panou(page)).toHaveCount(0);
 
@@ -180,13 +182,13 @@ test('„Deschide un fișier…” într-un browser gol aduce proiectul în list
   await expect(page.getByTestId('prop-relief-lipsa')).toHaveCount(0);
 });
 
-test('un fișier salvat „Fără imagini și reliefuri” se deschide, iar relieful lui e spus lipsă din browser', async ({ page, browser }) => {
+test('un fișier salvat „Fără imagini, reliefuri și modele 3D” se deschide, iar relieful lui e spus lipsă din browser', async ({ page, browser }) => {
   const octeti = await fisier(browser, true);
   await page.goto('/');
   await pornita(page);
   await deschideFereastra(page);
   await aduce(page, octeti);
-  await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „Proiect 1 (2)”. Fișierul a fost salvat fără imagini și reliefuri: acelea lipsesc aici.');
+  await expect(page.getByTestId('proiecte-stare')).toHaveText('Am adus din fișier proiectul „Proiect 1 (2)”. Fișierul a fost salvat fără imagini, reliefuri și modele 3D: acelea lipsesc aici.');
   await carton(page, 'Proiect 1 (2)').locator('[data-buton="deschide"]').click();
   await expect(randuri(page)).toHaveCount(2);
   await randuri(page).last().click();

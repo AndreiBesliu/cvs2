@@ -2918,16 +2918,16 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   puts it back, for 30 days (the row says how many are left). **Delete for good…** deletes it right away, after a
   question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.
 - **Save as a file…** downloads a copy of the project, `<name>.cvs2`: the document, the drawing on the card and, under
-  their fingerprints, the images on the sheets and the reliefs. The panel tells the size both ways; with **Without
-  images and reliefs**, the file comes out small, but on another computer those will be missing. The project also stays
+  their fingerprints, the images on the sheets, the reliefs and the 3D models. The panel tells the size both ways; with
+  **Without images, reliefs and 3D models**, the file comes out small, but on another computer those will be missing. The project also stays
   in the browser: the file is a copy, to keep safe or to take to another computer. Your fonts and “My tools” do not go
   into it (the letters and the tools used are already in the document).
-- **Open a file…** brings a `.cvs2` file into the list as a new project, with its images and reliefs put into the
-  browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
+- **Open a file…** brings a `.cvs2` file into the list as a new project, with its images, reliefs and 3D models put into
+  the browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
   saved by a newer version of the app is refused, with the reason. A `.cvs2` **dropped on the canvas** opens the window
   with the question “Bring … into the list?”: **Bring it** does the same. The **plain document** of a project also
-  opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images
-  and reliefs.
+  opens (`.json`, or `.json.gz`, as a report attaches it): it enters the list under the file's name, without images,
+  reliefs and 3D models.
 - **The project linked to a file** (in Chrome and Edge). “Save as a file…” opens the browser's save dialog: you choose
   where the file lives, and the project stays **linked** to it. The same for a `.cvs2` brought in with “Open a file…”.
   From then on, **`Ctrl+S`** (“Save to file”, also from **Search commands**) writes the project to its file again,

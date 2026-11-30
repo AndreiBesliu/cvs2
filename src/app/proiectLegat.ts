@@ -101,7 +101,7 @@ export async function leagaDeschis(id: string, maner: FileSystemFileHandle, citi
 export interface CumSeScrie {
   /** Scrie și peste un fișier schimbat pe disc (omul a ales „Scrie peste”). */
   readonly peste?: boolean;
-  /** Cu sau fără imagini și reliefuri; lipsă: ca ultima oară. */
+  /** Cu sau fără resurse (imagini, reliefuri, modele 3D); lipsă: ca ultima oară. */
   readonly faraResurse?: boolean;
 }
 

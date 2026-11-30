@@ -426,7 +426,7 @@ test('din panou, „Salvează în …” pe un fișier schimbat pe disc întreab
   expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
 });
 
-test('bifa „Fără imagini și reliefuri” ține de legătură: Ctrl+S scrie fișierul cum a fost salvat ultima oară, iar panoul o poate schimba', async ({ page }) => {
+test('bifa „Fără imagini, reliefuri și modele 3D” ține de legătură: Ctrl+S scrie fișierul cum a fost salvat ultima oară, iar panoul o poate schimba', async ({ page }) => {
   await cuFerestre(page);
   await page.goto('/');
   await pornita(page);
@@ -444,7 +444,7 @@ test('bifa „Fără imagini și reliefuri” ține de legătură: Ctrl+S scrie 
   const mic = (await peDisc(page, 'Proiect 1.cvs2'))?.length ?? 0;
   await inchideFereastra(page);
 
-  // Ctrl+S: tot fără imagini și reliefuri.
+  // Ctrl+S: tot fără imagini, reliefuri și modele 3D.
   await adauga(page, 'cerc');
   await expect(randuri(page)).toHaveCount(3);
   await ctrlS(page);
