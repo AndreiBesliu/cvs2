@@ -145,6 +145,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const trimiteContext = useRef<(() => void) | null>(null);
   // Cadrul pornit (lucrul nesalvat, închiderea cerută); întrebarea de la închidere și ce urmează după „Închide oricum”.
   const pornit = useRef<CadruPornit | null>(null);
+  // „Din Easy 3Draw…” cerut cât extensia pornea: cererea pleacă după „pornit” (ADR 0342, felia 3.Cu-3).
+  const cerutaImprimanta = useRef<string | null>(null);
   const seInchide = useRef(false);
   const dupaInchidere = useRef<() => void>(() => {});
   const [intrebare, setIntrebare] = useState(false);
@@ -360,7 +362,17 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   };
   // Descoperirea (ADR 0232 §C): vestea despre o versiune nouă, extensiile în paleta de comenzi, un `.zip` lăsat pe aplicație.
   const versiuniNoi = useVeste(biblioteca, lista, listaCitita);
-  usePaleta(lista, (x) => { setMeniu(null); deschideExtensia(x); });
+  usePaleta(lista, (x) => { setMeniu(null); deschideExtensia(x); }, {
+    // „Din Easy 3Draw…” (ADR 0342, felia 3.Cu-3): pornită, extensia e întrebată pe loc, fără să i se arate fereastra; altfel,
+    // se deschide și e întrebată după „pornit”. Lipsă, pagina ei din bibliotecă.
+    cere: (x) => {
+      setMeniu(null);
+      if (deschisa?.id === x.id && stare.fel === 'pornit' && pornit.current) { pornit.current.cereImprimanta(); return; }
+      cerutaImprimanta.current = x.id;
+      deschideExtensia(x);
+    },
+    lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
+  });
   useZipLasat((f) => { setMeniu(null); setCerere({ fel: 'fisier', fisier: f }); });
   /**
    * „Actualizează la …” dintr-un clic, în meniu (ADR 0230 §D): versiunea nouă nu cere nimic în plus, deci fără fereastră.
@@ -408,7 +420,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       // Contextul de acum: limba, tema și, doar cu permisiunea `cont`, contul (ADR 0164 §B).
       const contextul = () => contextPentruExtensie(limbaRef.current, c.temaDeAcum(), deschisa.manifest.permisiuni, contTinut(), Date.now());
       const h = c.pornesteCadru(container, deschisa, contextul(), (e) => {
-        if (e.tip === 'pornit') { setStare({ fel: 'pornit' }); tineExtensia(deschisa.id); }
+        if (e.tip === 'pornit') {
+          setStare({ fel: 'pornit' });
+          tineExtensia(deschisa.id);
+          if (cerutaImprimanta.current === deschisa.id) { cerutaImprimanta.current = null; pornit.current?.cereImprimanta(); }
+        } else if (e.tip === 'imprimanta-gol') onFereastra();
         else if (e.tip === 'inchide') inchide();
         // Salvările le face extensia întâi; cvs2 repornește cel mult o dată la 2 s, cu cererile dese adunate.
         else if (e.tip === 'reporneste') repornire.cere();

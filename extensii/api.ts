@@ -157,6 +157,12 @@ export interface HostApi {
    */
   readonly imprimanta: {
     trimite(piese: readonly PiesaImprimanta[]): Promise<'deschis'>;
+    /**
+     * `f` dă piesele de imprimat când omul le cere din cvs2 („Din Easy 3Draw…” în fereastra Imprimanta, ADR 0342, felia
+     * 3.Cu-3): cvs2 le deschide ca la `trimite`; o listă goală îi arată omului extensia (unde ea își arată lista). Întoarce
+     * dezabonarea.
+     */
+    laCerere(f: () => readonly PiesaImprimanta[] | Promise<readonly PiesaImprimanta[]>): () => void;
   };
 }
 

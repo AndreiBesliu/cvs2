@@ -7,7 +7,8 @@
  * `host.stocare`, ADR 0128, `host.descarcari`, ADR 0129, `host.masina`, ADR 0160), erorile, „inchide”, „reporneste” (ADR
  * 0165), lucrul nesalvat (ADR 0164, doar când se schimbă) și „inchidere-gata”, după salvările cerute la închidere; de la
  * cvs2, contextul nou, răspunsurile, starea mașinii, la fiecare schimbare, formele trimise de om din desen (ADR 0166, la
- * `host.forme.laPrimire`) și „inchidere” (×), la care rulează salvările date cu `host.laInchidere`.
+ * `host.forme.laPrimire`), cererea pieselor de imprimat (ADR 0342, la `host.imprimanta.laCerere`; răspunsul pleacă înapoi ca
+ * „imprimanta-piese”, gol dacă nu răspunde nimeni) și „inchidere” (×), la care rulează salvările date cu `host.laInchidere`.
  *
  * Textul încărcătorului e fix: amprenta lui SHA-256 stă în CSP-ul aplicației (`shared/csp.ts`), iar proba
  * `test/unit/csp.extensii.test.ts` o recalculează. O schimbare a textului cere amprenta nouă.
@@ -22,7 +23,7 @@ export const INCARCATOR = `(() => {
     void porneste(d, ev.ports[0]);
   });
   async function porneste(d, port) {
-    const cereri = new Map(), ascultatori = new Set(), laMasina = new Set(), laInchidere = new Set(), laForme = new Set();
+    const cereri = new Map(), ascultatori = new Set(), laMasina = new Set(), laInchidere = new Set(), laForme = new Set(), laImprimanta = new Set();
     let nr = 0, context = d.context, masina = null, nesalvat = false;
     const trimite = (m) => { port.postMessage(m); };
     const raporteaza = (x) => { trimite({ tip: 'eroare', mesaj: String((x && x.message) || x), stiva: String((x && x.stack) || '') }); };
@@ -47,6 +48,14 @@ export const INCARCATOR = `(() => {
         for (const f of [...laMasina]) { try { f(masina); } catch (x) { raporteaza(x); } }
       } else if (m && m.tip === 'forme') {
         for (const f of [...laForme]) { try { f(m.forme); } catch (x) { raporteaza(x); } }
+      } else if (m && m.tip === 'imprimanta') {
+        void (async () => {
+          let piese = [];
+          for (const f of [...laImprimanta]) {
+            try { const r = await f(); if (Array.isArray(r) && r.length) { piese = r; break; } } catch (x) { raporteaza(x); }
+          }
+          trimite({ tip: 'imprimanta-piese', piese });
+        })();
       } else if (m && m.tip === 'inchidere') {
         void Promise.allSettled([...laInchidere].map((f) => new Promise((rez) => { rez(f()); }))).then((r) => {
           for (const x of r) if (x.status === 'rejected') raporteaza(x.reason);
@@ -105,7 +114,10 @@ export const INCARCATOR = `(() => {
           laPrimire(f) { laForme.add(f); return () => { laForme.delete(f); }; },
           propune: (nume, date) => cere('forme.propune', nume, date),
         }),
-        imprimanta: Object.freeze({ trimite: (piese) => cere('imprimanta.trimite', piese) }),
+        imprimanta: Object.freeze({
+          trimite: (piese) => cere('imprimanta.trimite', piese),
+          laCerere(f) { laImprimanta.add(f); return () => { laImprimanta.delete(f); }; },
+        }),
       });
       const url = URL.createObjectURL(new Blob([fisiere[d.intrare]], { type: 'text/javascript' }));
       const modul = await import(url);
@@ -120,7 +132,7 @@ export const INCARCATOR = `(() => {
 })();`;
 
 /** Amprenta încărcătorului, în forma din CSP: base64(sha256(INCARCATOR)), verificată de `test/unit/csp.extensii.test.ts`. */
-export const AMPRENTA_INCARCATOR = "'sha256-BJKzgU0O3LWM2DZNVbnkK5RkqIHzuFgXSikWxO55A3I='";
+export const AMPRENTA_INCARCATOR = "'sha256-8/2XyWytrdpU7VSm9DuGABH5mY4Cl3euCoCDtHOMLRE='";
 
 /**
  * CSP-ul propriu al cadrului, peste cel moștenit de la aplicație: fără rețea (nici `fetch`, nici `ws:` spre mașină), scripturi

@@ -2790,6 +2790,13 @@ function init() {
   document.querySelectorAll<HTMLElement>("[data-mod]").forEach(b => { b.onclick = () => alegeMod(b.dataset.mod!); });
   // formele trimise din desenul cvs2 (ADR 0166): în atelierul 3D, la „Din cvs2”; plăcile exportului, spre desenul cvs2
   if (window.cvs2 && window.cvs2.forme) window.cvs2.forme.laPrimire(f => { if (window.Atelier3D) Atelier3D.formeDinCvs2(f); alegeMod("3d"); });
+  // „Din Easy 3Draw…” din fereastra Imprimanta a lui cvs2 (ADR 0342, felia 3.Cu-3): piesele din lista de printat; cu lista
+  // goală, partea 3D cu lista la vedere (cvs2 arată atunci fereastra extensiei)
+  if (window.cvs2 && window.cvs2.imprimanta) window.cvs2.imprimanta.laCerere(() => {
+    const piese = window.Atelier3D ? Atelier3D.deImprimat() : [];
+    if (!piese.length) { alegeMod("3d"); if (window.Atelier3D) Atelier3D.arataLista(); }
+    return piese;
+  });
   $("#cnc-placi").addEventListener("click", inDesenulCvs2);
   $("#btn-la-lista").onclick = () => $("#at-sectiune-lista").scrollIntoView({ block: "start", behavior: "smooth" });
   $("#e-la-3d").onclick = () => { alegeMod("3d"); setTimeout(() => $("#at-sectiune-lista").scrollIntoView({ block: "start" }), 60); };

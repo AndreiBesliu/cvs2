@@ -22,6 +22,7 @@ import {
 import { MATERIALE, type Material } from '../cam/feliere/profil.ts';
 import type { DesenImprimanta } from './DialogDinDesen.tsx';
 import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
+import { cereDinEasy3Draw } from './cerereEasy3Draw.ts';
 import '../i18n/imprimanta.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { limba, t } from '../i18n/t.ts';
@@ -387,6 +388,11 @@ function Conectare({ st, tinute, uita, dinDesen }: {
             <p className="imprimanta-ajutor">{t('imprimanta.felie.din-desen.ajutor')}</p>
           </div>
         )}
+        {/* „Din Easy 3Draw…” (ADR 0342, felia 3.Cu-3), tot fără imprimantă legată. */}
+        <div className="imprimanta-din-desen">
+          <button type="button" data-imprimanta="din-e3d" onClick={cereDinEasy3Draw}>{t('imprimanta.e3d.deschide')}</button>
+          <p className="imprimanta-ajutor">{t('imprimanta.e3d.deschide.ajutor')}</p>
+        </div>
       </section>
     </div>
   );
@@ -1059,10 +1065,12 @@ function Fisiere({ st, stare, alege, porneste, dinDesen, trimitere, cuTrimitere 
         {cuTrimitere && <button type="button" data-imprimanta="trimite" disabled={!legata || st.fisiere === null} onClick={alege}>{t('imprimanta.trimite')}</button>}
         {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}
         {dinDesen !== null && <button type="button" data-imprimanta="din-desen" disabled={trimitere} onClick={(e) => { dinDesen(e.currentTarget); }}>{t('imprimanta.felie.din-desen')}</button>}
+        <button type="button" data-imprimanta="din-e3d" disabled={trimitere} onClick={cereDinEasy3Draw}>{t('imprimanta.e3d.deschide')}</button>
         <button type="button" data-imprimanta="fisiere-reimprospateaza" disabled={!legata} onClick={() => { sesiune.reimprospateaza(); }}>{t('imprimanta.fisiere.reimprospateaza')}</button>
       </div>
       {cuTrimitere && <p className="imprimanta-ajutor">{t('imprimanta.trimite.ajutor')}</p>}
       {dinDesen !== null && <p className="imprimanta-ajutor">{t('imprimanta.felie.din-desen.ajutor')}</p>}
+      <p className="imprimanta-ajutor">{t('imprimanta.e3d.deschide.ajutor')}</p>
     </section>
   );
 }

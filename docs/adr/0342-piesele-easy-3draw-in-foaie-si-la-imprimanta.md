@@ -228,6 +228,28 @@ din fereastra Imprimanta.
   straturi pe 6 mm; cel întors, cu consola la 4,1 mm și STL-ul de 84 + 50 · 24 de octeți; fără permisiune, refuzul).
   Otrăvurile: `test/otravuri/3.Cu-2.py`.
 
+## Implementarea (3.Cu-3)
+
+- **„Trimite la imprimantă”** (Easy 3Draw 18.57.0, cu permisiunea `imprimanta` în manifest), sub lista de printat, doar în cvs2
+  și oprit cât lista e goală: câte o plasă `.cvd` pe piesă, întoarsă cum se printează (ca în arhiva `.zip`), cu bucățile
+  rândului ei, și piesele circuitului, dacă intră pe pat. Peste ce primește cvs2 (50 de piese, 50 de bucăți dintr-una), un
+  mesaj în locul trimiterii.
+- **„Din Easy 3Draw…”**, lângă „Din desen…” în fereastra Imprimanta (și fără imprimantă legată, și în cardul fișierelor):
+  cererea trece prin evenimentul paletei (`cncvs2-extensii`, cu `imprimanta`; `src/app/cerereEasy3Draw.ts`, un modul mic, ca
+  bucata ferestrei să nu tragă feliatorul sau gazda extensiilor). Gazda (`Extensii.tsx`): cu Easy 3Draw pornit, îl întreabă
+  pe loc, fără să-i arate fereastra; închis, îl pornește și îl întreabă după „pornit”; neinstalat, îi deschide pagina din
+  bibliotecă (fără nota „un link îți propune”).
+- **Cererea, în cadru:** mesajul `imprimanta` către încărcător, care cheamă `host.imprimanta.laCerere(f)` (API-ul nou) și
+  întoarce piesele ca `imprimanta-piese`; cvs2 le trece prin același serviciu ca `imprimanta.trimite` (aceleași margini și
+  refuzuri). Fără piese (lista goală, o extensie care nu răspunde, una fără permisiune), se arată fereastra extensiei, iar
+  Easy 3Draw își arată partea 3D cu lista de printat: cât cadrul e ascuns n-are înălțime, deci derularea așteaptă până se
+  vede (`ResizeObserver`). Încărcătorul are amprentă nouă în CSP.
+- **Probele:** `trenulet.imprimanta.spec.ts` (Easy 3Draw construit din surse: din listă, cu cărămida cu consola la 8,7 mm și
+  steaua în trepte; cu el deschis, cu lista goală, închis, neinstalat), un caz cu imprimanta legată în `imprimanta.spec.ts`,
+  evenimentul paletei același în trei locuri (`extensii.descoperire.test.ts`) și controalele numite în manual
+  (`manual.test.ts`, acum și cu lista pieselor din Easy 3Draw: „Descarcă STL” din 3.Cu-2 îi scăpa). Otrăvurile:
+  `test/otravuri/3.Cu-3.py`.
+
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
 1. **Piesa în foaie:** c) amândouă, alese în „Importă” (vectorii acum, modelul 3D când e gata) / a) doar vectori / b) doar

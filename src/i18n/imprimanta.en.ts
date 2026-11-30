@@ -520,4 +520,6 @@ export const enImprimanta = {
   'imprimanta.e3d.eroare': "can't be cut into layers ({motiv})",
   'imprimanta.e3d.stl': 'Download STL',
   'imprimanta.e3d.ajutor': 'Only parts in steps are sliced here: each layer rests on the one below, sticking out by at most a third of a millimetre. A part with something in the air (a bridge, an arch, a blade) leaves as an STL: slice it in OrcaSlicer, with supports.',
+  'imprimanta.e3d.deschide': 'From Easy 3Draw…',
+  'imprimanta.e3d.deschide.ajutor': 'The parts in the Easy 3Draw print list: the stepped ones are sliced here; the others you download as STL for OrcaSlicer.',
 } as const;

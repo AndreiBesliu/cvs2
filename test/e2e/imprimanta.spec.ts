@@ -1606,3 +1606,16 @@ test('codurile explicate (3.6v): un dicționar care n-a venit lasă codul, ca î
   expect(cereri).toEqual(['/coduri/creality-k1.ro.json', '/coduri/creality-k1.ro.json']);
   expect(comenziSet(imp)).toEqual([]);
 });
+
+test('„Din Easy 3Draw…” (3.Cu-3) stă lângă „Din desen…” și cu imprimanta legată; fără Easy 3Draw, deschide pagina lui din bibliotecă', async ({ page }) => {
+  const imp = await porneste({});
+  await deschide(page);
+  await leaga(page, IP);
+  await expect(page.getByTestId('imprimanta-fisiere')).toContainText('caramida-2x4.gcode');
+  const b = page.locator('[data-imprimanta="din-e3d"]');
+  await expect(b).toHaveCount(1);
+  await expect(b).toHaveText('Din Easy 3Draw…');
+  await b.click();
+  await expect(page.getByTestId('biblioteca-pagina')).toHaveAttribute('data-id', 'trenulet');
+  expect(comenziSet(imp)).toEqual([]);
+});

@@ -5,7 +5,7 @@
  * prin port. Serviciile cerute cu `host.cere`: `stocare.*` (ADR 0128, cu permisiunea `stocare`), `descarcari.salveaza` (ADR
  * 0129, cu `descarcari`), `masina.*` (ADR 0160, cu `masina`), `forme.propune` (ADR 0166, cu `forme`); restul se refuză. Cu
  * `masina`, cadrul primește și starea mașinii, la fiecare schimbare; cu `forme`, formele trimise de om din desen
- * (`trimiteForme`). Lucrul nesalvat al extensiei (ADR 0164) stă aici, citit pe loc de × și de reîncărcare; închiderea
+ * (`trimiteForme`); cu `imprimanta`, cererea pieselor de imprimat (`cereImprimanta`, ADR 0342). Lucrul nesalvat al extensiei (ADR 0164) stă aici, citit pe loc de × și de reîncărcare; închiderea
  * cerută (`cereInchiderea`) îi lasă întâi extensiei salvările ei, cel mult cât se dă.
  */
 import type { ContextHost, FormeCvs2 } from '../../extensii/api.ts';
@@ -23,7 +23,9 @@ export type EvenimentCadru =
   | { readonly tip: 'inchide' }
   | { readonly tip: 'reporneste' }
   | { readonly tip: 'esuat'; readonly mesaj: string }
-  | { readonly tip: 'eroare'; readonly mesaj: string; readonly stiva: string };
+  | { readonly tip: 'eroare'; readonly mesaj: string; readonly stiva: string }
+  /** Cererea pieselor de imprimat (`cereImprimanta`) n-a dat nimic de imprimat: lista extensiei e goală, ori ea nu răspunde. */
+  | { readonly tip: 'imprimanta-gol' };
 
 /**
  * Tema lui cvs2 pe care o primește o extensie (`src/app/stil.css`, rădăcina): suprafețele (`--s-panou` e fundalul unui panou;
@@ -90,6 +92,12 @@ export type CadruPornit = {
   readonly context: (c: ContextHost) => void;
   /** Formele trimise de om din desen (ADR 0166 §B), doar spre o extensie cu permisiunea `forme`. */
   readonly trimiteForme: (f: FormeCvs2) => void;
+  /**
+   * Îi cere extensiei piesele de imprimat (ADR 0342, „Din Easy 3Draw…” din fereastra Imprimanta): cu permisiunea `imprimanta`,
+   * piesele date de `host.imprimanta.laCerere` trec prin același serviciu ca `imprimanta.trimite`; fără piese (sau fără
+   * permisiune), evenimentul `imprimanta-gol`.
+   */
+  readonly cereImprimanta: () => void;
   /** Extensia are acum modificări nesalvate (ultimul ei `host.nesalvat`). */
   readonly nesalvat: () => boolean;
   /**
@@ -160,6 +168,12 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       case 'nesalvat':
         nesalvat = m.da === true;
         return;
+      case 'imprimanta-piese':
+        // Răspunsul la `cereImprimanta`: piesele trec prin aceeași ușă ca `imprimanta.trimite`; fără ele, extensia se arată.
+        void servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, 'trimite', [m.piese], imprimanta.trimite)
+          .catch((): RaspunsServiciu => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
+          .then((r) => { if (!r.ok) laEveniment({ tip: 'imprimanta-gol' }); });
+        return;
       case 'inchidere-gata': {
         const gata = typeof m.id === 'number' ? laInchidereGata.get(m.id) : undefined;
         if (gata) gata();
@@ -200,6 +214,10 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
   return {
     context: (c) => { port.postMessage({ tip: 'context', context: c }); },
     trimiteForme: (x) => { if (ext.manifest.permisiuni.includes('forme')) port.postMessage({ tip: 'forme', forme: x }); },
+    cereImprimanta: () => {
+      if (ext.manifest.permisiuni.includes('imprimanta')) port.postMessage({ tip: 'imprimanta' });
+      else laEveniment({ tip: 'imprimanta-gol' });
+    },
     nesalvat: () => nesalvat,
     cereInchiderea: (ms = ASTEPTARE_INCHIDERE_MS) => new Promise<boolean>((rezolva) => {
       const id = ++nrInchidere;

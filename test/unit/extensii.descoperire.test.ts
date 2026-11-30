@@ -175,4 +175,9 @@ test('paleta și gazda extensiilor vorbesc prin același eveniment (numele stă 
   // Gazda ia din paletă doar tipul cererii: un import adevărat ar lega bucata gazdei de a paletei.
   assert.match(gazda, /import type \{ CerereExtensiiPaleta \} from '\.\.\/ui\/Paleta\.tsx';/);
   assert.doesNotMatch(paleta, /from '\.\.\/extensii\//);
+  // Fereastra Imprimanta („Din Easy 3Draw…”, ADR 0342, felia 3.Cu-3) cere tot prin el, cu același nume și doar tipul cererii.
+  const imprimanta = readFileSync(new URL('../../src/app/cerereEasy3Draw.ts', import.meta.url), 'utf8');
+  assert.equal(/const EVENIMENT_EXTENSII = '([^']+)';/.exec(imprimanta)?.[1], dinPaleta);
+  assert.match(imprimanta, /import type \{ CerereExtensiiPaleta \} from '\.\.\/ui\/Paleta\.tsx';/);
+  assert.doesNotMatch(imprimanta, /from '\.\.\/extensii\//);
 });

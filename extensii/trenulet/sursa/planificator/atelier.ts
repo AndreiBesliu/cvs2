@@ -3418,6 +3418,7 @@ var Atelier3D = (function () {
     $("#at-rez-lista").textContent = eroare ? eroare : toate.length ? tr`${toate.length} ${toate.length === 1 ? tr("piesă") : tr("piese")} pe ${placi.length} ${placi.length === 1 ? tr("placă", "pat") : tr("plăci", "pat")} de ${W} × ${H} mm · ≈ ${fmt(grame, 0)} g de filament` : "";
     $("#at-rez-lista").classList.toggle("eroare", !!eroare);
     $<HTMLInputElement>("#at-zip").disabled = !toate.length || !!eroare; $<HTMLInputElement>("#at-goleste").disabled = !lista.length;
+    $<HTMLButtonElement>("#at-la-imprimanta").disabled = !toate.length;
     $("#at-paturi").innerHTML = placi.map((pl, i: number) => {
       const r = pl.piese.map(q => `<rect x="${q.x}" y="${H! - q.y - q.d}" width="${q.w}" height="${q.d}" rx="1.5" fill="${/^tren_/.test(q.nume) ? "var(--fag)" : "var(--caramida)"}" opacity=".85"><title>${q.titlu || q.nume}</title></rect>`).join("");
       return `<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr`Placa ${i + 1}: ${pl.piese.length} piese`}"><rect width="${W}" height="${H}" rx="4" fill="var(--panou-2)" stroke="var(--linie)" stroke-width="2"/>${r}</svg><figcaption>${tr`Placa ${i + 1} · ${pl.piese.length} piese`}</figcaption></figure>`;
@@ -3486,6 +3487,48 @@ var Atelier3D = (function () {
         : cod === "forme:doar-citire" ? tr("Nu am putut deschide piesa în cvs2: fila lui doar citește proiectul.")
         : tr`Nu am putut deschide piesa în cvs2: ${cod}`);
     });
+  }
+  /**
+   * Piesele din lista de printat pentru imprimanta lui cvs2 (ADR 0342, felia 3.Cu-3): câte o plasă `.cvd` (dublă precizie) pe
+   * piesă, întoarsă cum se printează, cu bucățile rândului ei; și ale circuitului, dacă intră pe pat. Peste ce primește cvs2
+   * (50 de piese, 50 de bucăți dintr-una), nimic, cu mesajul.
+   */
+  function deImprimat(): { nume: string; bucati: number; date: Uint8Array }[] {
+    const piese: { nume: string; bucati: number; date: Uint8Array }[] = [];
+    for (const x of lista) {
+      const p = pieseDin(x.def);
+      for (const q of p) piese.push({ nume: (p.length > 1 ? q.titlu : x.nume).slice(0, 80), bucati: x.bucati, date: Lego.cvd(q.tri) });
+    }
+    if (setari.cuTren) for (const p of pieseTren().piese) piese.push({ nume: p.titlu.slice(0, 80), bucati: p.bucati, date: Lego.cvd(p.tri) });
+    if (piese.length > 50 || piese.some(p => p.bucati > 50)) {
+      toast(tr("La imprimantă pleacă cel mult 50 de piese, fiecare de cel mult 50 de ori: împarte lista de printat."));
+      return [];
+    }
+    return piese;
+  }
+  /** „Trimite la imprimantă” (ADR 0342, felia 3.Cu-3): cvs2 trece în fereastra Imprimanta, cu „Din Easy 3Draw” pe piese. */
+  function laImprimanta() {
+    const imprimanta = window.cvs2 && window.cvs2.imprimanta;
+    if (!imprimanta) return;
+    const piese = deImprimat();
+    if (!piese.length) return;
+    imprimanta.trimite(piese).catch((e: unknown) => {
+      const cod = String((e as Error).message || e);
+      toast(cod === "imprimanta:permisiune" ? tr("Nu am putut trimite piesele: Easy 3Draw nu are voie să trimită piese la imprimantă în cvs2.")
+        : tr`Nu am putut trimite piesele la imprimantă: ${cod}`);
+    });
+  }
+  /**
+   * Lista de printat, la vedere: cvs2 a cerut piesele („Din Easy 3Draw…”), dar lista e goală. Cât fereastra extensiei e
+   * ascunsă, cadrul n-are înălțime: derularea așteaptă până se arată.
+   */
+  function arataLista() {
+    const el = document.getElementById("at-sectiune-lista");
+    if (!el) return;
+    const arata = () => el.scrollIntoView({ block: "start" });
+    if (innerHeight > 0) { arata(); return; }
+    const ro = new ResizeObserver(() => { if (innerHeight > 0) { ro.disconnect(); arata(); } });
+    ro.observe(document.documentElement);
   }
   function citeste(c: ReturnType<typeof calculeazaLista>) {
     const R = "\r\n", [W, H] = setari.pat;
@@ -3764,6 +3807,9 @@ var Atelier3D = (function () {
     // „În desenul cvs2” (ADR 0342), lângă „Descarcă STL”: doar în cvs2, cu formele deschise extensiei
     $("#at-in-desen").hidden = !cuForme;
     $("#at-in-desen").onclick = inDesenulCvs2;
+    // „Trimite la imprimantă” (ADR 0342), sub lista de printat: doar în cvs2, cu imprimanta deschisă extensiei
+    $("#at-la-imprimanta").hidden = !(window.cvs2 && window.cvs2.imprimanta);
+    $("#at-la-imprimanta").onclick = laImprimanta;
     $("#at-zip").onclick = descarcaZip;
     $("#at-tabel").addEventListener("click", ev => {
       if ((ev.target as Element).closest<HTMLElement>("#at-la-setari")) { if (window.TrenPentru3D) window.TrenPentru3D.setari(); return; }
@@ -3805,7 +3851,7 @@ var Atelier3D = (function () {
     porneste3D();
     alegeTip(stare.tip);
   }
-  return { init, intra, formeDinCvs2, reimprospateaza: () => { tren.cheie = null; if (pornit) randeazaLista(); }, pat: () => ({ pat: setari.pat.slice(), margine: setari.pat_margine }),
+  return { init, intra, formeDinCvs2, deImprimat, arataLista, reimprospateaza: () => { tren.cheie = null; if (pornit) randeazaLista(); }, pat: () => ({ pat: setari.pat.slice(), margine: setari.pat_margine }),
     // cuplajele printate s-au schimbat in 2D: se scriu in imprimanta aleasa
     printSchimbat: () => { if (imprimante) { Profiluri.memoreaza(imprimante, valoriImprimanta()); salveaza(); } },
     imprimanta: () => { const a = imprimante && imprimante.lista.find(p => p.id === imprimante!.activ); return a ? a.nume : ""; } };

@@ -523,4 +523,6 @@ export const roImprimanta = {
   'imprimanta.e3d.eroare': 'nu se poate tăia în straturi ({motiv})',
   'imprimanta.e3d.stl': 'Descarcă STL',
   'imprimanta.e3d.ajutor': 'Aici se feliază doar piesele în trepte: fiecare strat stă pe cel de dedesubt, cu cel mult o treime de milimetru în afară. O piesă cu o parte în aer (o punte, o boltă, o paletă) pleacă ca STL: o feliezi în OrcaSlicer, cu suport.',
+  'imprimanta.e3d.deschide': 'Din Easy 3Draw…',
+  'imprimanta.e3d.deschide.ajutor': 'Piesele din lista de printat a lui Easy 3Draw: cele în trepte se feliază aici, celelalte le descarci ca STL pentru OrcaSlicer.',
 } as const satisfies DictionarRoPentru<typeof enImprimanta>;

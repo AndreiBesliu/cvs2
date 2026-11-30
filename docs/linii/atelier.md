@@ -123,6 +123,13 @@ Versiunea următoare a pachetului: 18.57.0._
   (`AMPRENTA_INCARCATOR`, apoi `node scripts/firebase-json.ts`), iar fișierul de tipuri al extensiilor
   (`extensii/api.ts`) are `imprimanta`: un adaptor de probă care imită `HostApi` îl primește și el
   (`trenulet.adaptoare.test.ts`). Extensia de probă `salut` are „Trimite la imprimantă”.
+- **3.Cu-3, gata (30.11; Easy 3Draw 18.57.0, cu permisiunea `imprimanta`):** „Trimite la imprimantă” sub lista de printat și
+  „Din Easy 3Draw…” lângă „Din desen…” în fereastra Imprimanta, prin evenimentul paletei (`cncvs2-extensii`, cu
+  `imprimanta`); gazda întreabă Easy 3Draw pornit, îl pornește pe cel închis, ori arată pagina din bibliotecă; răspunsul vine
+  din `host.imprimanta.laCerere`, iar cu lista goală se vede Easy 3Draw, la lista lui. **De ținut:** numele evenimentului stă
+  în trei locuri (paleta, gazda, `src/app/cerereEasy3Draw.ts`), ținute egale de `extensii.descoperire.test.ts`; lista
+  permisiunilor pachetului e scrisă în `trenulet.test.ts`. Cu ea, ADR 0342 are toate feliile; urmează proba owner-ului pe
+  K1C (o decorațiune și o rotiță, din cvs2 și din OrcaSlicer).
 
 ## 3.Ca, gata (24.11, în cloud): conectorul perpendicular
 
