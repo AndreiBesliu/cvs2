@@ -18855,3 +18855,15 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   46430508041, verzi (unit 11 772 / 0, e2e 1 196 / 1 196, funcțiile pe emulatoare 146 / 146, paginile 64 / 64);
   `publica.yml` 46442132966, verde; pe test din 16:46; proba de fum, bună.
 
+## 2026-11-30 — Felia 10.4↑m: cotele pleacă odată cu vectorul șters (Model: Claude Fable 5.2)
+
+**Prompt:** „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” (owner-ul, în
+sesiunea principală). **Started:** 30.11, 17:05. **Completed:** 30.11, 17:50.
+
+- **Proba întâi:** `test/unit/cote.stergere.test.ts`, roșie pe aplicația dinainte (cotele rămâneau, dezlegate).
+- **Codul:** `comandaCoteSterse` și acțiunea `document.sterge-selectia` (`src/ui/actiuniDocument.ts`): o comandă
+  `inlocuieste-cote` în lotul ștergerii.
+- **În browser:** `cote.spec.ts` (ștergerea, anularea, refacerea); `cote.lungime.spec.ts` își ia dezlegarea din mutarea pe o
+  foaie nouă. 9 / 9.
+- **Otrăvurile:** `test/otravuri/10.4m.py`, 10 / 10, din prima. Manualul, ADR 0330, fișa etapei 3, nota liniei.
+

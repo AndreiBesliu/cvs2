@@ -5217,6 +5217,10 @@
       "ro": "Importul EPS și AI ≤ 8, adus din etapa 9",
       "en": "EPS and AI ≤ 8 import, brought forward from stage 9"
     },
+    "dae5610cb736232c": {
+      "ro": "Cotele pleacă odată cu vectorul șters",
+      "en": "Dimensions go away with the deleted vector"
+    },
     "db14e07c4ef0098e": {
       "ro": "înainte să pornim primirea pe live",
       "en": "before we turn receiving on for live"
@@ -5880,6 +5884,10 @@
     "f891c5d216967f65": {
       "ro": "Jog-ul, zero-ul și palparea pe mașina reală",
       "en": "Jog, zero and probing on the real machine"
+    },
+    "f8c669eefd9a0051": {
+      "ro": "**Cotele pleacă odată cu vectorul șters** (fără mașină; ADR 0330, „Cererea owner-ului din 30.11.2026”; în sesiunea principală, pe `wip/10.4-cote-m`, la „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” al owner-ului). Până acum, forma ștearsă își lăsa cotele pe foaie, dezlegate. Acum „Șterge” (Delete, meniul, bara selecției) scoate, în același pas de anulare, cotele foii cu vreun capăt pus pe o formă ștearsă, și cele dintre ea și altă formă; anularea le întoarce pe toate, legate ca înainte. O formă mutată pe altă foaie, cu alte noduri sau înlocuită (unită, tăiată) își lasă cotele dezlegate, ca până acum. Manualul, în ambele limbi. **Probele:** proba unitară întâi, roșie (`cote.stergere.test.ts`, 7); în browser, `cote.spec.ts` și `cote.lungime.spec.ts` (9 / 9). **Otrăvurile:** `test/otravuri/10.4m.py`, 10 / 10, din prima. **Mărimea:** pornirea, câteva sute de octeți (acțiunea ștergerii e în pornire).",
+      "en": "**Dimensions go away with the deleted vector** (no machine; ADR 0330, “The owner's request of 30.11.2026”; in the main session, on `wip/10.4-cote-m`, at the owner's “Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.”). Until now, a deleted shape left its dimensions on the sheet, unlinked. Now “Delete” (the Delete key, the menu, the selection bar) removes, in the same undo step, the sheet's dimensions that have an end put on a deleted shape, including those between it and another shape; undo brings them all back, linked as before. A shape moved to another sheet, with other nodes or replaced (united, cut) leaves its dimensions unlinked, as before. The manual, in both languages. **Tests:** the unit test first, red (`cote.stergere.test.ts`, 7); in the browser, `cote.spec.ts` and `cote.lungime.spec.ts` (9 / 9). **Mutations:** `test/otravuri/10.4m.py`, 10 / 10, on the first run. **Size:** startup, a few hundred bytes (the delete action is in the startup bundle)."
     },
     "f8f9641ed9df785e": {
       "ro": "Dicționarul codurilor controlerului",
