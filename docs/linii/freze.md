@@ -41,7 +41,8 @@ lângă creastă inelele trec pe deasupra, dar suprafața iese, fiindcă fiecare
 - **e-4 gata:** documentul v39 (`perna` pe operație; ADR 0306, „Documentul (v39)”), legarea în `job.ts` (`traseuPerna` când
   câmpul e pus; altfel, octet cu octet ca azi), banda judecată față de regiunea păstrată (`verificaBanda` în `regiune.ts`, piesa
   pernei din `punctInauntru`), `perna` pleacă la alt fel (rolul, rândul exportului). Probele: `perna.program.test.ts`,
-  `document.v39.oracol.test.ts`.
+  `document.v39.oracol.test.ts`. Otrăvurile: e-4 19 / 19, e-3 10 / 10 (S05, S07, S11 echivalente, scoase), e-2 9 / 9, e-1
+  întreagă.
 - **Urmează:** e-5 Tăierea (rolul „pernă” și câmpurile ei în panou; rolul „teșire” scoate atunci perna), e-6 fereastra
   exportului (grupul pernei pe rândul teșirii), apoi 16.B↑f.
 - **De ținut minte:** la perna ridicată, cota crește cu δ, deci a doua încercare a unui offset spre interior se face mai aproape

@@ -603,7 +603,9 @@ Pe 30.11, după 16.B↑e-2: înălțimea scalată pe lățimea locală, ridicat 
 - **Probele:** `test/unit/perna.scalata.test.ts` (ținta și cota pe hârtie, cota față de o căutare densă la ridicat și la adâncit;
   pe fâșia 24 × 6, cu axa pe hârtie: creasta la față pe toată lungimea, unde pe distanță ar fi la −1, nimic sub țintă, peretele cu
   creasta inelelor, banda, foaia neatinsă, trecerile, perna adâncită, freza dreaptă pe bandă; pe axa lucrării, fără toleranța
-  axei, nimic sub țintă, pe fâșie și pe un L, ridicat și adâncit). Otrăvurile: `test/otravuri/16.B-e3.py`.
+  axei, nimic sub țintă, pe fâșie și pe un L, ridicat și adâncit). Otrăvurile: `test/otravuri/16.B-e3.py`, 10 / 10;
+  S05 și S07 (e-ul rotunjit la grilă în partea greșită) sunt practic echivalente, iar S11 echivalentă: `distanta(q, prag)` caută
+  singură mai departe când nu găsește sub prag, deci bucla de dublare din `distantaAxa` era moartă și a fost scoasă (16.B↑e-4).
 
 ## Implementarea (16.B↑e-4)
 
@@ -628,7 +630,8 @@ Pe 30.11: documentul v39 („Documentul (v39)”, mai sus) și legarea în lucra
   (programul exportat, simulat pe oracol: perna ridicată din distanță față de ținta pe hârtie, cea scalată cu banda la −H și
   creasta pe axă, foaia de dincolo de margine neatinsă; adâncita din distanță = teșirea; refuzurile; banda față de altă piesă,
   de piesa ei, de o piesă mică lângă contur și dintr-o gaură); `export.tesire.test.ts`, `rol.tesire.test.ts` (felul schimbat).
-  Otrăvurile: `test/otravuri/16.B-e4.py`.
+  Otrăvurile: `test/otravuri/16.B-e4.py`, 19 / 19 (B01, buclele benzii de lângă contur nejudecate, a scăpat la prima rulare:
+  proba are acum o piesă subțire chiar lângă contur, pe care o ating doar buclele dinspre pernă, nu marginea benzii).
 
 ## Se redeschide dacă
 
