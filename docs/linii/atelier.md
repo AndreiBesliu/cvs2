@@ -106,7 +106,7 @@ Versiunea următoare a pachetului: 18.57.0._
   rând (toate secțiunile deodată trec de plafonul unirii la piesele înalte); totalul +19,0 kB, din care 17,6 în workerul
   modelului (unirea nonzero); CSS-ul comun al coloanei de setări (rândurile cât conținutul, alegerile rupte pe rânduri)
   repară și fereastra reliefului; proba butonului din plugin e `test/e2e/trenulet.desen.spec.ts` (fără versiunea scrisă).
-  Otrăvurile: `3.Ct.py`.
+  Otrăvurile: `3.Ct.py`, 32 / 32; ale lui 3.Cs, cu ancorele mutate, 16 / 16.
 
 ## 3.Ca, gata (24.11, în cloud): conectorul perpendicular
 

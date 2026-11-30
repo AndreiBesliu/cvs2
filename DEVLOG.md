@@ -19012,5 +19012,5 @@ otrăvurile; orele, după ceasul containerului).
 - **Mărimea:** pornirea neschimbată; totalul +19,0 kB (1 047,9 → 1 066,9 / 1 200), din care 17,6 în workerul modelului
   (unirea nonzero); estimarea din ADR (~+2 kB) n-o socotise.
 - **Probele**, scrise întâi (unitare: 6 fișiere noi; în browser: `vectori3d.spec.ts`, `trenulet.desen.spec.ts`); ale liniei
-  „3D din modele” și ale tuturor ferestrelor de import trec. Otrăvurile: `3.Ct.py`, în lucru; ale lui 3.Cs, cu ancorele
-  mutate, după ele.
+  „3D din modele” și ale tuturor ferestrelor de import trec. Otrăvurile: `3.Ct.py`, 32 / 32 (28 / 32 la prima rulare: trei prinse cu probe noi,
+  una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate, 16 / 16.

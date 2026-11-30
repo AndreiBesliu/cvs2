@@ -173,8 +173,8 @@ linia „3D din modele”.
   (piesele), `trenulet.cvd.test.ts` (plasa scrisă de motor, citită la bit de cvs2; cărămida, fără refuz),
   `extensii.forme.test.ts`; în browser, `vectori3d.spec.ts` (STL, `.cvd`, refuzul) și `trenulet.desen.spec.ts` (butonul din
   plugin, cap-coadă). Ale liniei „3D din modele” trec neschimbate (`model3d.spec.ts`, `proiecte.fisier.spec.ts`), la fel toate
-  ferestrele de import (trasarea, relieful, litofania). Otrăvurile: `test/otravuri/3.Ct.py`; ale lui 3.Cs, cu ancorele mutate
-  în `consola.ts`.
+  ferestrele de import (trasarea, relieful, litofania). Otrăvurile: `test/otravuri/3.Ct.py`, 32 / 32 (trei prinse cu probe
+  noi, una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate în `consola.ts`, 16 / 16.
 
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 

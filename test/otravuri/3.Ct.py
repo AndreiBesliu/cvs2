@@ -4,6 +4,8 @@
 # (`model3d.vectori.bazin.test.ts`), importul pregătit (`vectoriImport.test.ts`), scriitorul din motor (`trenulet.cvd.test.ts`),
 # `forme.propune` (`extensii.forme.test.ts`). E2E: fereastra vectorilor (`vectori3d.spec.ts`) și butonul din plugin
 # (`trenulet.desen.spec.ts`). Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# La prima rulare au scăpat C01 (proba compara doar „CVM1”), S01 (proba fără consolă n-avea un gol) și I03 (niciun grup gol
+# în probe): prinse cu probe noi; D01 o prinde `extensii.descarcari.test.ts` (setul „unit2”).
 O = []
 
 
