@@ -18679,3 +18679,14 @@ raportate împreună.
 - **Proba întâi:** `proiecte.fisier.spec.ts` cerea textele noi și cădea pe cele vechi (două probe); apoi 61 / 61 pe
   fișierele proiectelor și ale manualului. Otrăvurile: 3 / 3, din prima.
 
+## 2026-11-30 — Sesiunea principală: unirea 111 (Proiectele, 15.C↑d-2: textele fișierului numesc și modelele 3D) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; felia e a sesiunii principale (linia Proiectelor), urmarea
+unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11, 08:15.
+
+- **Unirea:** `bb5cad29` în `8382a9f8`. `main` nu se mișcase, deci **arborele unirii e chiar al lui `bb5cad29`**.
+- **Porțile:** completul 46356249715, verde: unit 11 713 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146,
+  paginile 64 / 64; rapidul, verde.
+- **Registrul:** decizia, paragrafele fișierului `.cvs2` și ale modelelor (bifa cu numele de acum, regula textelor),
+  indexul liniilor, nota sesiunii principale.
+

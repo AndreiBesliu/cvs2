@@ -604,18 +604,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   lista citită înainte: altfel pierde o salvare, o redenumire sau o ștergere venite între timp.** Urmează 15.C↑b (fișierul
   `.cvs2`) și 15.C↑c (versiunile). Felia: pornirea +0, totalul +1,4 kB (980,9 / 1 200, cu Relieful 2).
   **Fișierul `.cvs2` (ADR 0370 §3, §4, feliile 15.C↑b-1…b-3)** gata pe 29.11, pe aceeași linie (ramura
-  `wip/15.C-proiecte-b`), unite în `main` pe 29.11 (`4ac1eca5`). În fereastra „Proiectele”: **Salvează ca fișier…** (panoul cu mărimea în ambele feluri și bifa
-  „Fără imagini și reliefuri”) și **Deschide un fișier…** (fișierul intră în listă ca proiect nou, cu imaginile și
-  reliefurile puse în bazele lor; nu acoperă nimic); un `.cvs2` lăsat pe planșă deschide fereastra cu o întrebare; se
-  deschid și documentul simplu (`.json`) și cel atașat unei raportări (`.json.gz`). Formatul e pur, în
-  `src/app/fisierCvs2.ts` (arhiva stocată, cu aceiași octeți din aceleași intrări; cititorul cu refuzurile lui), iar
-  partea din browser în `src/app/proiectFisier.ts` (la cerere, cu fereastra). **Un fișier deschis trece prin ușa
-  proiectului salvat (`documentDinText`, `src/app/proiectLocal.ts`): nu se scrie altă ușă.** **O resursă nouă a
-  documentului, ținută în browser după amprentă (ca imaginile și reliefurile; de pildă rețelele modelelor 3D), își cere
-  felul ei în `fisierCvs2.ts` (`FelResursa`, `caleResursa`), strângerea și punerea la loc în `proiectFisier.ts`, cazul ei
-  în corpus (`scripts/cvs2-corpus.ts`) și valorile pe hârtie în oracolul Python (`test/oracles-py/cvs2_fisier.py`, pas în
-  jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.** Documentul rămâne v33; nimic pe server.
-  Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul +4,1 kB (985,7 / 1 200).
+  `wip/15.C-proiecte-b`), unite în `main` pe 29.11 (`4ac1eca5`). În fereastra „Proiectele”: **Salvează ca fișier…**
+  (panoul cu mărimea în ambele feluri și bifa „Fără imagini, reliefuri și modele 3D”) și **Deschide un fișier…**
+  (fișierul intră în listă ca proiect nou, cu imaginile și reliefurile puse în bazele lor; nu acoperă nimic); un `.cvs2`
+  lăsat pe planșă deschide fereastra cu o întrebare; se deschid și documentul simplu (`.json`) și cel atașat unei
+  raportări (`.json.gz`). Formatul e pur, în `src/app/fisierCvs2.ts` (arhiva stocată, cu aceiași octeți din aceleași
+  intrări; cititorul cu refuzurile lui), iar partea din browser în `src/app/proiectFisier.ts` (la cerere, cu fereastra).
+  **Un fișier deschis trece prin ușa proiectului salvat (`documentDinText`, `src/app/proiectLocal.ts`): nu se scrie altă
+  ușă.** **O resursă nouă a documentului, ținută în browser după amprentă (ca imaginile și reliefurile; de pildă
+  rețelele modelelor 3D), își cere felul ei în `fisierCvs2.ts` (`FelResursa`, `caleResursa`), strângerea și punerea la
+  loc în `proiectFisier.ts`, cazul ei în corpus (`scripts/cvs2-corpus.ts`) și valorile pe hârtie în oracolul Python
+  (`test/oracles-py/cvs2_fisier.py`, pas în jobul `oracol-export2d`): altfel fișierul unui proiect o pierde pe tăcute.**
+  **Își cere locul și în textele ferestrei „Proiectele” (eticheta bifei, mărimile, mesajele unui fișier adus,
+  `src/i18n/proiecte.*.ts`) și în manual** (15.C↑d-2, în `main` din 30.11, `8382a9f8`: bifa numește și modelele 3D).
+  Documentul rămâne v33; nimic pe server. Felia: pornirea +0,2 kB (113,0; cu ușa și cu Atelierul 118,8 / 125), totalul
+  +4,1 kB (985,7 / 1 200).
   **Versiunile proiectului deschis (ADR 0370 §5, felia 15.C↑c)** gata pe 29.11, pe aceeași linie (ramura
   `wip/15.C-proiecte-c`, peste 15.C↑b), unită în `main` pe 29.11 (`aec64ab5`). Pe proiectul deschis în filă, butonul **Versiunile** arată versiunile păstrate
   (ultimele 20), cea mai nouă sus, cu „cea de acum”: numărul, clipa scrierii și acțiunea care a scris-o, în limba de
@@ -1996,11 +1999,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   ca „fără contur” ia acum `faraContur` (relieful sau modelul):** tăierea, ușile vectorilor, plăcuțele, cotele, CAM-ul
   2D, transformările; scalarea din mânere a unui model e doar uniformă (motivul `model-neuniform`). **c-6:** felul de
   resursă `model` în fișierul proiectului (`resurse/modele/<amprenta>.cvm`, octeții canonici „CVM1”,
-  `src/app/fisierCvs2.ts`), strâns și pus la loc de `src/app/proiectFisier.ts`, cu corpusul și oracolul Python; „Fără
-  imagini și reliefuri” lasă afară și modelele. **Fără interfață încă:** „Importă” pe planșă, desenul și secțiunea
-  Modelul vin în 20.1↑c-7, cu proba e2e a fișierului. Programele de azi, octet cu octet (în `contur.ts` și `job.ts`,
-  doar un refuz în plus pentru forma `model`). Nimic pe server. Feliile: pornirea +0,2 kB (cu ușa și cu Atelierul 120,7
-  / 125: mai sunt 4,3 kB), totalul +0,6 kB (1 038,9 / 1 200).
+  `src/app/fisierCvs2.ts`), strâns și pus la loc de `src/app/proiectFisier.ts`, cu corpusul și oracolul Python; bifa
+  „Fără imagini, reliefuri și modele 3D” (numele ei din 15.C↑d-2) lasă afară și modelele. **Fără interfață încă:**
+  „Importă” pe planșă, desenul și secțiunea Modelul vin în 20.1↑c-7, cu proba e2e a fișierului. Programele de azi, octet
+  cu octet (în `contur.ts` și `job.ts`, doar un refuz în plus pentru forma `model`). Nimic pe server. Feliile: pornirea
+  +0,2 kB (cu ușa și cu Atelierul 120,7 / 125: mai sunt 4,3 kB), totalul +0,6 kB (1 038,9 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2507,6 +2510,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, dimineața (a o sută unsprezecea unire din cloud): **Proiectele: textele fișierului `.cvs2` numesc și
+  modelele 3D (15.C↑d-2), unite în `main`** (sesiunea principală, ramura `unire-3011m`, din `2819df8a`). Linia
+  Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte-d2`, `bb5cad29`, PR-ul `AndreiBesliu/cvs2#107`
+  (urmarea unirii a o sută zecea: din 20.1↑c-6, bifa „Fără imagini și reliefuri” lăsa afară și rețelele modelelor 3D,
+  fără s-o spună), unită în `8382a9f8`: în fereastra „Proiectele”, bifa e acum **„Fără imagini, reliefuri și modele
+  3D”**, iar mărimea întreagă, nota bifei, mesajele unui fișier adus fără ele sau cu resurse lipsă și refuzul unui
+  fișier stricat numesc și modelele 3D, în română și în engleză; manualul, la fel („Salvează ca fișier…”, „Deschide un
+  fișier…”, „Duplică”). Doar texte: fișierul, documentul (v38) și serverul, neschimbate. Proba, scrisă întâi:
+  `proiecte.fisier.spec.ts` cere eticheta bifei și mărimea cu numele nou (roșie pe textele vechi); 61 / 61 pe fișierele
+  Proiectelor și ale manualului; otrăvurile 3 / 3. Porțile, în CI, pe `bb5cad29` (completul 46356249715, verde): unit 11
+  713 / 0 (12 sărite, pe Linux), e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; rapidul, verde.
+  `main` nu se mișcase, deci **arborele unirii e chiar al lui `bb5cad29`**. Pornirea 114,1 kB (cu ușa și cu Atelierul
+  120,7 / 125), totalul 1 039,1 / 1 200 kB (textele stau în mesajele modulului, date la cerere). **Publicarea:**
+  completul lui `2819df8a` de pe `main` (46356281021) a ieșit verde și publicarea lui pe test a pornit; vârful de acum
+  pleacă după el, cu bucla lui. **Regula, de acum:** o resursă nouă în fișierul `.cvs2` își cere locul și în textele
+  ferestrei „Proiectele” și în manual, nu doar în format. Linia „3D din modele”, anunțată: eticheta e în `main` înaintea
+  lui 20.1↑c-7. **La owner:** lista, neschimbată.
 - 30.11.2026, dimineața (a o sută zecea unire din cloud): **„3D din modele”: documentul v38, cu forma `model`
   (20.1↑c-5), și rețeaua modelului în fișierul `.cvs2` (20.1↑c-6), unite în `main`** (sesiunea principală, ramura
   `unire-3011l`, din `56f1c8e0`). Linia „3D din modele”, ramura `wip/20.1-modele3d`, `bb9ac4e1`, PR-ul

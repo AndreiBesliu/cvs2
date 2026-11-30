@@ -155,6 +155,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, dimineața (după a o sută unsprezecea unire din cloud)
+
+- **30.11, 08:15: Proiectele 15.C↑d-2 unită în `main`** (`8382a9f8`, unirea 111; PR-ul `#107`): bifa fișierului e „Fără
+  imagini, reliefuri și modele 3D”, iar textele și manualul numesc și modelele 3D. Porțile, pe `bb5cad29` (completul
+  46356249715, verde). **Publicarea:** completul lui `2819df8a` de pe `main` (46356281021) a ieșit verde și publicarea
+  lui pe test a pornit; vârful de acum pleacă după el, cu bucla lui.
+  - **Documentul e v38.** Următorul număr liber, v39.
+  - **La linii:** „3D din modele”, 20.1↑c-7 în lucru (anunțată: eticheta e în `main`); celelalte, fără felie pornită.
+  - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc (completul în joburi paralele).
+
 ## Starea pe 30.11.2026, dimineața (după a o sută zecea unire din cloud)
 
 - **30.11, 06:50: „3D din modele” 20.1↑c-5 și c-6 unite în `main`** (`891051ce`, unirea 110; PR-ul `#89`). Arborele unirii
