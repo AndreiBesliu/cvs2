@@ -9,7 +9,7 @@ import { cuMesaje, incarcaLimba, t, type CheieSimpla } from '../i18n/t.ts';
 import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { avertismente, type Avertisment } from '../model/avertismente.ts';
 import { documentNou, type Document, type ImagineFoaie, type LocUreche, type Operatie } from '../model/document.ts';
-import { areRelief, cutieElement } from '../model/forme.ts';
+import { areReliefSauModel, cutieElement } from '../model/forme.ts';
 import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
 import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
 import { elementeFoaie, type ElementLume } from '../model/lume.ts';
@@ -819,10 +819,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const octetiImagini = useOctetiImagini(foaie?.imagini);
   const imaginiFoii = useMemo(() => imaginiPentruPanza(foaie?.imagini, octetiImagini), [foaie?.imagini, octetiImagini]);
   // Reliefurile foii active (ADR 0310 §7): umbrite, peste imagini, sub vectori. În pornire stă doar verificarea; desenul
-  // (`ReliefuriFoii`, cu baza și workerul) vine la cerere, doar cu un relief pe foaie.
+  // (`ReliefuriFoii`, cu baza și workerul) vine la cerere, doar cu un relief sau un model 3D pe foaie (ADR 0350 §8).
   const areReliefuri = useMemo(() => {
     const puse = new Set((foaie?.instante ?? []).map((i) => i.piesa));
-    return doc.piese.some((p) => puse.has(p.id) && areRelief(p.radacina));
+    return doc.piese.some((p) => puse.has(p.id) && areReliefSauModel(p.radacina));
   }, [doc.piese, foaie?.instante]);
   const [imaginiRelief, setImaginiRelief] = useState<readonly ImaginePeFoaie[]>([]);
   const [deseneRelief, setDeseneRelief] = useState<ReadonlyMap<string, { readonly z: { readonly min: number; readonly max: number } | null } | null>>(new Map());

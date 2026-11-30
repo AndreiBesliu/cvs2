@@ -6,7 +6,7 @@ import '../ui/actiuniDocumentCalcul.ts';
 import '../i18n/carcasa.ts';
 import '../i18n/export.ts';
 import { t } from '../i18n/t.ts';
-import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
+import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaModel, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
 import { esteGaura, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
 import { materialFoaie, numeFoaie } from '../model/foi.ts';
@@ -150,6 +150,13 @@ function motivPlacuta(r: Extract<RezultatPlacuta, { readonly ok: false }>): stri
 function reliefuriNod(n: Nod, r: Array<{ readonly id: string; readonly forma: FormaRelief }> = []): Array<{ readonly id: string; readonly forma: FormaRelief }> {
   if (n.tip === 'grup') for (const c of n.copii) reliefuriNod(c, r);
   else if (n.forma.tip === 'relief') r.push({ id: n.id, forma: n.forma });
+  return r;
+}
+
+/** Elementele `model` ale unui arbore (ADR 0350 §1), în ordinea lui. */
+function modeleNod(n: Nod, r: Array<{ readonly id: string; readonly forma: FormaModel }> = []): Array<{ readonly id: string; readonly forma: FormaModel }> {
+  if (n.tip === 'grup') for (const c of n.copii) modeleNod(c, r);
+  else if (n.forma.tip === 'model') r.push({ id: n.id, forma: n.forma });
   return r;
 }
 
@@ -787,6 +794,19 @@ export function PanouProprietati({
           {piesa && instanta.texte && textIese(piesa, instanta.texte) && <p className="camp-motiv" data-testid="placuta-iese">{t('prop.placuta.iese')}</p>}
         </section>
       )}
+      {/* Modelul 3D (ADR 0350 §8, felia 20.1↑c-7): fișierul, triunghiurile, mărimea așezată și precizia câmpului, doar de citit. */}
+      {piesa && modeleNod(piesa.radacina).map(({ id, forma: f }) => (
+        <section key={`${cheie}/model/${id}`} data-testid="prop-model" data-model={id}>
+          <h3>{t('prop.model')}</h3>
+          <dl>
+            {rand(t('prop.model.fisier'), <span translate="no">{f.fisier}</span>)}
+            {rand(t('prop.model.triunghiuri'), String(f.triunghiuri))}
+            {rand(t('prop.model.marime'), t('prop.model.marime.valoare', { x: mm(f.marime[0]), y: mm(f.marime[1]), z: mm(f.marime[2]) }))}
+            {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
+          </dl>
+          <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
+        </section>
+      ))}
       {/* Relieful (ADR 0310 §7): mărimea, grila, Z-ul compusului și straturile, de sus în jos, editabile (ADR 0320). */}
       {piesa && reliefuriNod(piesa.radacina).map(({ id, forma: f }) => {
         const d = desenRelief?.(cheieDesen(f));

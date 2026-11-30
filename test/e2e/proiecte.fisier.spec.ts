@@ -358,3 +358,71 @@ test('documentul simplu (.json) și cel atașat unei raportări (.json.gz) se de
   await expect(randuri(page)).toHaveCount(1);
 });
 
+
+/** Importă `trepte.stl` ca model 3D (ADR 0350, felia 20.1↑c-7) și așteaptă piesa în listă. */
+async function importaModel(page: Page): Promise<void> {
+  const inainte = await randuri(page).count();
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
+  await expect(page.getByTestId('model-previz')).toBeVisible();
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await expect(randuri(page)).toHaveCount(inainte + 1);
+}
+
+/** Amprentele rețelelor din baza modelelor a browserului, sortate. */
+async function inBazaModelelor(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-modele');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    if (!db.objectStoreNames.contains('retele')) { db.close(); return []; }
+    const k = await new Promise<IDBValidKey[]>((ok, eroare) => {
+      const r = db.transaction('retele').objectStore('retele').getAllKeys();
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return (k as string[]).sort();
+  });
+}
+
+test('un model 3D trece prin fișier: salvat, fișierul are rețeaua lui; deschis într-un browser gol, rețeaua e în bază și panoul arată modelul; fără resurse, fișierul n-o are', async ({ page, browser }) => {
+  // Un browser al lui: proiectul cu modelul, salvat cu resurse și fără.
+  const context = await browser.newContext({ locale: 'ro-RO' });
+  await faraFerestre(context);
+  const sursa = await context.newPage();
+  await sursa.goto('/');
+  await pornita(sursa);
+  await importaModel(sursa);
+  await deschideFereastra(sursa);
+  await carton(sursa, 'Proiect 1').locator('[data-buton="fisier"]').click();
+  await expect(panou(sursa).locator('[data-camp="fisier-fara-resurse"]')).toBeVisible();
+  await panou(sursa).locator('[data-buton="fisier-renunta"]').click();
+  const plin = await descarca(sursa);
+  const mic = await descarca(sursa, true);
+  await context.close();
+
+  const r = await citesteCvs2(new Uint8Array(plin.octeti), sha256);
+  if (!r.ok) throw new Error(r.motiv);
+  const modele = r.resurse.filter((x) => x.fel === 'model');
+  expect(modele).toHaveLength(1);
+  const amprenta = modele[0]?.amprenta ?? '';
+  expect(r.document).toContain(`"retea":"${amprenta}"`);
+  const f = await citesteCvs2(new Uint8Array(mic.octeti), sha256);
+  expect(f.ok && f.resurse.length).toBe(0);
+
+  // Într-un browser gol: deschis, rețeaua e în baza modelelor, iar panoul arată modelul.
+  await page.goto('/');
+  await pornita(page);
+  await deschideFereastra(page);
+  await aduce(page, plin.octeti);
+  await expect(carton(page, 'Proiect 1 (2)')).toHaveCount(1);
+  expect(await inBazaModelelor(page)).toEqual([amprenta]);
+  await carton(page, 'Proiect 1 (2)').locator('[data-buton="deschide"]').click();
+  await expect(randuri(page)).toHaveCount(1);
+  await randuri(page).first().click();
+  await expect(page.getByTestId('prop-model')).toContainText('trepte.stl');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

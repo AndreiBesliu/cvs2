@@ -20,6 +20,7 @@ import { utilizarea } from './utilizare.ts';
 import { esteRelief, type RezultatImagine } from '../ui/AlegereRezultat.tsx';
 import { FereastraRelief, type TintaStrat } from './FereastraRelief.tsx';
 import { FereastraModel } from './FereastraModel.tsx';
+import { pregatitModel } from './modelImport.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
 export const mesaje = mesajeGata();
@@ -316,7 +317,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   if (!dinFoaie && dialog.fisier && esteModel(dialog.fisier.nume, '')) {
     const f = dialog.fisier;
     return (
-      <FereastraModel key={`${k}:${f.nume}`} nume={f.nume} octeti={f.octeti}
+      <FereastraModel key={`${k}:${f.nume}`} nume={f.nume} octeti={f.octeti} pregateste={pregatitModel}
         stareImporta={(p) => stareImporta(p, loc)} importa={(p) => importa(p, loc)} onImportat={urmatorul} onInchide={inchide}
         jurnal={(e) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }}
         {...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {})}

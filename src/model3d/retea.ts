@@ -71,3 +71,20 @@ export function cutieRetea(T: Float32Array): { readonly min: [number, number, nu
   }
   return { min, max };
 }
+
+/**
+ * Rețeaua din octeții ei canonici (inversa lui `octetiRetea`), ori null dacă nu sunt octeții unei rețele: alt antet, o
+ * lungime care nu se potrivește cu numărul triunghiurilor, peste plafon. Un număr care nu e finit tot null.
+ */
+export function reteaDinOcteti(o: Uint8Array): Retea | null {
+  if (o.length < 8 || o[0] !== 0x43 || o[1] !== 0x56 || o[2] !== 0x4d || o[3] !== 0x31) return null;
+  const d = new DataView(o.buffer, o.byteOffset, o.byteLength), n = d.getUint32(4, true);
+  if (n > TRIUNGHIURI_MAXIME || o.length !== 8 + 36 * n) return null;
+  const T = new Float32Array(9 * n);
+  for (let k = 0; k < T.length; k++) {
+    const v = d.getFloat32(8 + 4 * k, true);
+    if (!Number.isFinite(v)) return null;
+    T[k] = v;
+  }
+  return T;
+}
