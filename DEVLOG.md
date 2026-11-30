@@ -18910,3 +18910,22 @@ sesiunea ta.”
   46443393279 și rapidul, verzi.
 - **`7866da31`** (ADR 0342 acceptat, `31d67730`, PR-ul `#113`): doar documente; rapidul, verde.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Felia 3.Cs: secțiunile orizontale ale unei plase și treptele ei (sesiune cloud)
+
+**Prompt:** răspunsurile owner-ului la ADR 0342 („Amândouă”, „Un contur pe treaptă”, „Feliatorul de azi”, „Din ambele
+locuri”), cu „codul, după răspunsurile lui, în sesiunea ta” al sesiunii principale; prima felie, 3.Cs.
+**Started:** 30.11, 16:33. **Completed:** 30.11, 16:58 (orele, după ceasul containerului).
+
+- **Modulul:** `src/model3d/sectiuni.ts`, pur, fără interfață: `sectiune(T, z)` și `trepte(T, { strat, toleranta })`.
+  Nimic din aplicație nu-l importă încă: pornirea și totalul, neschimbate.
+- **Găsite pe drum:** prin STL (Float32), 10 din 43 de tipuri ale motorului se refuză la unirea corpurilor suprapuse
+  („nedecis”), deci 3.Ct și 3.Cu trimit plasa în dublă precizie; o cusătură de STL scris pe felii lăsa lanțul deschis, de
+  unde sudura vârfurilor (sub 1e-7 din diagonală); la toleranța de 0,2 mm, colțurile dinților la 45° dădeau console de
+  0,02 mm², deci 0,3 (OrcaSlicer, 30° de la orizontală); offsetul lui Cavalier cădea pe secțiunile cu mii de segmente
+  minuscule ale roților, deci stratul de jos se simplifică (sub 0,002 mm) înaintea lui.
+- **Lista exactă:** 14 din 43 de tipuri sunt în trepte (știftul, bucșa, bara, rotița, cama, roata conică, coroana, roata
+  conică dublă, roata cu palete, cele cinci decorațiuni); restul au o consolă adevărată.
+- **Probele**, scrise întâi: pe hârtie (18), corpusul independent cu `trimesh` (8 plase, 29 de secțiuni; pas nou în CI),
+  verdictul fiecărui tip. Otrăvurile: `3.Cs.py`, 16 / 16 (14 / 20 la prima rulare: patru echivalente, scoase cu codul
+  lor; două prinse cu probe noi). Porțile locale: compilatoarele, regulile de import, probele modulului.

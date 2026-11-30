@@ -44,7 +44,7 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
 „continua” al owner-ului (30.11), ultima din lista rămasă a liniei; unită în `main` pe 30.11 (`5e3ba6a0`).**
 **ADR 0342 (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă), propus pe 30.11, la cererile 5 și 7 ale
 owner-ului din aceeași zi, aduse de sesiunea principală; acceptat de owner în aceeași zi, în sesiunea liniei: 1c, un contur
-pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici.**
+pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11.**
 Versiunea următoare a pachetului: 18.56.0._
 
 ## Numerele liniei
@@ -87,6 +87,12 @@ Versiunea următoare a pachetului: 18.56.0._
 - **Răspunsurile owner-ului** (30.11, în sesiunea liniei): 1c (vectorii și, când e gata, modelul 3D), 2 (câte un contur pe
   fiecare treaptă, implicit), 3B (feliatorul de azi, pe piesele în trepte), 4 **din ambele locuri** (butonul din fereastra
   Imprimanta și „Trimite la imprimantă” în lista de printat a lui Easy 3Draw; linia recomandase doar fereastra Imprimanta).
+- **3.Cs, gata (30.11):** `src/model3d/sectiuni.ts` (secțiunea la z și treptele, cu prima consolă), fără interfață. **De
+  ținut:** plasa unei piese vine în dublă precizie (prin STL, 10 din 43 de tipuri se refuză la unirea corpurilor
+  suprapuse); toleranța e 0,3 mm pe un strat de 0,2 (OrcaSlicer, 30° de la orizontală); 14 din 43 de tipuri sunt în trepte
+  (lista, în ADR 0342, „Implementarea (3.Cs)”, și în `model3d.sectiuni.atelier.test.ts`: un tip nou al motorului își cere
+  rândul acolo); corpusul independent e `test/oracles-py/sectiuni_corpus.py` (trimesh; secțiunea lui cere și scipy și
+  networkx, aduse în CI de scikit-image). Otrăvurile: `3.Cs.py`, 16 / 16.
 - **Feliile:** 3.Cs (modulul secțiunilor, cu oracolul `trimesh` și lista exactă a pieselor în trepte), 3.Ct
   (piesa în foaie, Easy 3Draw 18.56.0), 3.Cu (la imprimantă, permisiunea nouă `imprimanta`). Pornirea: cel mult ~0,2 kB.
 - **Atinge cvs2, nu doar pachetul:** importul (`TIPURI_FORME`), feliatorul și o permisiune nouă; cu linia „3D din modele”
