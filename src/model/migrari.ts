@@ -954,6 +954,24 @@ function v37v38(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v38 → v39 (ADR 0306 §4, felia 16.B↑e-4): perna (Raised Round), câmpul `perna` al operației; schimbă doar numărul. Un v38 care
+ * are deja `perna` pe o operație (un câmp necunoscut atunci) nu e un v38 valid: migrarea îl refuză, ca să nu-l facă v39 pe tăcute.
+ */
+function v38v39(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (ob(o) && Object.hasOwn(o, 'perna')) {
+        return { ok: false, motiv: `operația v38 ${String(o['id'])} din piesa ${String(p['id'])} are deja \`perna\`, pe care v39 îl aduce: nu e un document v38 valid` };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 39 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1007,5 +1025,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   35: v35v36,
   36: v36v37,
   37: v37v38,
+  38: v38v39,
 };
 

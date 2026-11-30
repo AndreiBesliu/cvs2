@@ -297,6 +297,8 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     37: ['strat-relief:reteta'],
     // ADR 0350 §1 (v38): modelul 3D e o formă nouă a elementului, refuzată de forma ei la v37: nicio ciocnire pe operație.
     38: [],
+    // ADR 0306 §4 (v39): `perna` pe operație, necunoscut la v38, deci ciocnirea migrării.
+    39: ['perna'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

@@ -329,7 +329,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 38;
+export const SCHEMA_CURENTA_O = 39;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2217,6 +2217,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0350 §1, „Implementarea 20.1↑c-5” (v38): modelul 3D e o formă nouă a elementului, ca relieful la v28; un v37 cu forma
   // `model` e refuzat de forma lui (o formă necunoscută), deci nu e nicio ciocnire pe operație.
   38: [],
+  // ADR 0306 §4, „Documentul (v39)”: „un document marcat v38 care are deja `perna` pe o operație (un câmp necunoscut atunci) e
+  // refuzat, ca ciocnire”.
+  39: ['perna'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2306,7 +2309,7 @@ export type DocV21O = Liber & { schema: 21; rev: number; piese: PiesaV21O[]; foi
 export type DocV22O = Liber & { schema: 22; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
 
 /** Un document v11 … v24, după numărul lui. */
-export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O | DocV38O;
+export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O | DocV38O | DocV39O;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ajutoarele.
@@ -2669,6 +2672,9 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
   // ADR 0306 §2 (v35): `incrucisari` opțional, pe orice fel, un obiect cu `joc` și `lungimeRampa` cerute, `forma` și `inversate`
   // opționale; potrivirea cu operația și refuzurile geometrice sunt ale lucrării, nu ale ușii.
   if (versiune >= 35 && are(op, 'incrucisari')) cu('incrucisari', 'incrucisari', problemeIncrucisariO(op['incrucisari']));
+  // ADR 0306 §4 (v39): `perna` opțional, pe orice fel, un obiect cu `sens` și `inaltime` cerute, `margine` opțională; potrivirea
+  // cu operația (doar pe o teșire) și marginea față de freză sunt ale lucrării, nu ale ușii.
+  if (versiune >= 39 && are(op, 'perna')) cu('perna', 'perna', problemePernaO(op['perna']));
   if (versiune >= 26 && esteObiect(op['urechi'])) cu('urechi', 'urechi', problemeLocuriUrechiO(op['urechi'], op['noduri']));
   if (versiune >= 29) {
     // ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; forma lui `finisare` se judecă oriunde apare.
@@ -2912,9 +2918,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v38 (o copie; un v38 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV38O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV38O;
+/** Un document primit de ușa curentă, cum iese din ea: v39 (o copie; un v39 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV39O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV39O;
 }
 
 /**
@@ -4309,3 +4315,44 @@ export function ridicaV38O(doc: unknown): DocV38O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV38O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V38_O); }
 export function migreazaV1V38O(v1: DocV1O): DocV38O { return ridicaPanaLaO(v1, SCHEMA_V38_O) as DocV38O; }
 export function migreazaV37V38O(v37: DocV37O): DocV38O { return ridicaPanaLaO(v37, SCHEMA_V38_O) as DocV38O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v39 (ADR 0306 §4, „Documentul (v39)”): perna (Raised Round), câmpul `perna` al operației. Scris din ADR:
+// - `perna` e un câmp opțional al operației, pe orice fel, un obiect: `sens` (cerut) `ridicat` sau `adancit`; `inaltime`
+//   (cerută) `latime` (scalată pe lățimea locală) sau `distanta` (din distanța la contur); `margine` opțională, un număr finit în
+//   (0, 10 000] mm (lățimea benzii coborâte a pernei ridicate); alte chei rămân;
+// - orice altceva e refuzat la ușă; lipsa câmpului înseamnă teșirea de până atunci;
+// - potrivirea cu operația (doar pe o teșire), marginea cerută la perna ridicată și marginea față de diametrul frezei le judecă
+//   lucrarea (se deschide, nu se taie);
+// - migrarea v38 → v39 schimbă doar numărul; un v38 care are deja `perna` pe o operație e o ciocnire (`CAMPURI_NOI_O[39]`).
+
+/** ADR 0306 §4 (v39): marginea benzii, cel mult atât (mm; plafonul laturii). */
+export const MARGINE_PERNA_MAXIMA_O = 10_000;
+export const SENSURI_PERNA_O = ['ridicat', 'adancit'] as const;
+export const INALTIMI_PERNA_O = ['latime', 'distanta'] as const;
+export const SCHEMA_V39_O = 39;
+/** v39 (ADR 0306 §4): ca v38; o operație poate avea `perna`. */
+export type DocV39O = Liber & { schema: 39; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `perna` (v39), cu calea de sub el (`.sens`, `.inaltime`, `.margine`), sau ca întreg. */
+export function problemePernaO(c: unknown): string[] {
+  if (!esteObiect(c)) return [` = ${arata(c)} nu e un obiect { sens, inaltime, margine? }`];
+  const rez: string[] = [];
+  if (!(SENSURI_PERNA_O as readonly unknown[]).includes(c['sens'])) {
+    rez.push(`.sens = ${are(c, 'sens') ? arata(c['sens']) : '(lipsă)'} nu e ${SENSURI_PERNA_O.join(' / ')}`);
+  }
+  if (!(INALTIMI_PERNA_O as readonly unknown[]).includes(c['inaltime'])) {
+    rez.push(`.inaltime = ${are(c, 'inaltime') ? arata(c['inaltime']) : '(lipsă)'} nu e ${INALTIMI_PERNA_O.join(' / ')}`);
+  }
+  if (are(c, 'margine') && !pozitivPana(c['margine'], MARGINE_PERNA_MAXIMA_O)) {
+    rez.push(`.margine = ${arata(c['margine'])} nu e în (0, ${MARGINE_PERNA_MAXIMA_O}]`);
+  }
+  return rez;
+}
+
+export function verificaV39(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V39_O); }
+export function verificaPanaLaV39O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V39_O); }
+export function ridicaV39O(doc: unknown): DocV39O { return ridicaPanaLaO(doc, SCHEMA_V39_O) as DocV39O; }
+export function usaCurentaV39O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V39_O); }
+export function migreazaV1V39O(v1: DocV1O): DocV39O { return ridicaPanaLaO(v1, SCHEMA_V39_O) as DocV39O; }
+export function migreazaV38V39O(v38: DocV38O): DocV39O { return ridicaPanaLaO(v38, SCHEMA_V39_O) as DocV39O; }

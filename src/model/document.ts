@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 38;
+export const VERSIUNE_SCHEMA = 39;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -222,6 +222,13 @@ export type SectiuneTesireDoc =
   | { fel: 'puncte'; puncte: Array<[number, number]>; [cheie: string]: unknown };
 /** Teșirea cu profil (ADR 0306 §3, documentul v36): secțiunea peretelui; potrivirea cu desenul o judecă lucrarea. */
 export type TesireDoc = { sectiune: SectiuneTesireDoc; [cheie: string]: unknown };
+/**
+ * Perna (Raised Round, ADR 0306 §4, documentul v39), pe o teșire: `sens` (ridicat: insula rămâne și foaia coboară în jur, pe o
+ * bandă de lățimea `margine`; adâncit: regiunea coboară), `inaltime` (`latime`: secțiunea întinsă pe lățimea locală, până la axa
+ * medială; `distanta`: din distanța la contur, deci o parte îngustă iese mai joasă). Potrivirea cu operația și marginea față de
+ * freză le judecă lucrarea.
+ */
+export type PernaDoc = { sens: 'ridicat' | 'adancit'; inaltime: 'latime' | 'distanta'; margine?: number; [cheie: string]: unknown };
 export type IncrucisariDoc = {
   joc: number;
   lungimeRampa: number;
@@ -343,6 +350,11 @@ export type Operatie = {
    * inele). Fundul plat cu freza dreaptă e `fundPlat`, ca la V-carve.
    */
   tesire?: TesireDoc;
+  /**
+   * Pe o teșire (ADR 0306 §4, documentul v39), perna: secțiunea teșirii întinsă pe toată forma, ridicată sau adâncită. Lipsă =
+   * teșirea de până acum (§3).
+   */
+  perna?: PernaDoc;
   /** Pe un buzunar (ADR 0069), distanța dintre inele, în mm; un profil n-o are (ușa o cere doar pe buzunar). */
   pasLateral?: number;
   /** Pe un buzunar (ADR 0076, documentul v12), cum coboară freza în material; lipsă = plonjarea dreaptă (ca în v11). */
@@ -571,7 +583,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 38; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 39; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

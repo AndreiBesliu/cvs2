@@ -238,6 +238,14 @@ Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul d
   margine }`, cu numărul schemei cerut sesiunii principale), legarea în lucrare, oracolul documentului, corpusul de aur; e-5 rolul
   în Tăierea și panoul; e-6 rândul din fereastra exportului. Fără câmpul `perna`, programul de azi, octet cu octet.
 
+**Documentul (v39, dat de sesiunea principală pe 30.11, la 11:17).** `perna` e un câmp opțional al operației, pe orice fel, un
+obiect: `sens` (cerut) `ridicat` sau `adancit`; `inaltime` (cerută) `latime` (scalată pe lățimea locală, implicitul ales în
+interfață, răspunsul 5a) sau `distanta`; `margine` opțională, un număr finit în (0, 10 000] mm, lățimea benzii coborâte a pernei
+ridicate; alte chei rămân. Ușa judecă doar forma câmpului. Potrivirea e a lucrării: `perna` doar pe o teșire (pe alt fel, refuz
+cu motiv), marginea cerută la perna ridicată și cel puțin diametrul frezei (refuzurile de mai sus); la perna adâncită, marginea
+nu schimbă nimic. Migrarea v38 → v39 schimbă doar numărul și refuză un v38 care are deja `perna` pe o operație (`v38v39`,
+`src/model/migrari.ts`).
+
 ### §5 Roundover cu decalare
 
 Pe un profil pe o parte cu o freză profilată, bilă sau toroidală (16.A↑e-6, 16.A↑f-4), câmpul nou `decalare` (mm, cu semn):

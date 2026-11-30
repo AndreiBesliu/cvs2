@@ -7087,3 +7087,50 @@ export const REFUZATE_V38: readonly RefuzV18[] = [
   rF('MR25 modelul sub o matrice neuniformă', docM38(model38(), 38, { matrice: M(2, 0, 0, 1, 0, 0) }), 'model', 'piese.0.radacina.copii.1', 'ADR 0350 §1: o similitudine'),
   rF('MR26 un profil care referă modelul', docM38(model38(), 38, { operatii: [opV18({ noduri: ['e', 'r'] })] }), 'model', 'piese.0.operatii.0.noduri', 'ADR 0350 §4: nicio operație nu taie încă un model'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v39 (ADR 0306 §4, „Documentul (v39)”): perna (Raised Round), câmpul `perna` al operației (`{ sens, inaltime, margine? }`:
+// sens ridicat sau adancit, inaltime latime sau distanta, margine în (0, 10 000] mm, alte chei rămân). Potrivirea cu operația
+// (doar pe o teșire) și marginea față de freză sunt ale lucrării. Migrarea v38 → v39 schimbă doar numărul; un v38 care are deja
+// `perna` pe o operație e ciocnirea. Cazurile pe hârtie, scrise din ADR.
+
+const laV39 = (d: Liber): Liber => cuSchema(d, 39);
+/** Documentul dreptunghiului `e` (profilul `o1`) cu operațiile date, implicit v39. */
+const docP39 = (alte: readonly Liber[] = [], schema = 39): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Teșirea `o2` a dreptunghiului (V la 90°, la 4 mm cu pasul 2, inelele la 0,5 mm), cu câmpul `perna` dat. */
+const perna39 = (perna: unknown, v: Liber = {}): Liber => opV18({
+  id: 'o2', tip: 'tesire', adancime: 4, pas: 2, pasLateral: 0.5, tesire: { sectiune: { fel: 'v', unghi: 90 } }, perna, ...v,
+});
+const pr39 = (v: Liber = {}): Liber => ({ sens: 'ridicat', inaltime: 'distanta', margine: 8, ...v });
+
+export const VALIDE_V39: readonly CazV18[] = [
+  ...VALIDE_V38.map((c) => ({ nume: `${c.nume} (v39)`, doc: laV39(c.doc) })),
+  { nume: 'PN01 perna ridicată, înălțimea din distanță, banda de 8 mm (ADR 0306 §4)', doc: docP39([perna39(pr39())]) },
+  { nume: 'PN02 perna adâncită, scalată pe lățime, fără margine', doc: docP39([perna39({ sens: 'adancit', inaltime: 'latime' })]) },
+  { nume: 'PN03 marginea la plafon (10 000) și una foarte mică (0,001)', doc: docP39([perna39(pr39({ inaltime: 'latime', margine: 10_000 })), perna39(pr39({ margine: 0.001 }), { id: 'o3' })]) },
+  { nume: 'PN04 chei necunoscute în pernă rămân', doc: docP39([perna39(pr39({ viitor: { x: 1 } }))]) },
+  { nume: 'PN05 `perna` pe un buzunar (ușa îl primește; lucrarea judecă)', doc: docP39([buzunar({ perna: pr39() })]) },
+  { nume: 'PN06 perna ridicată fără margine (ușa o primește; lucrarea o cere)', doc: docP39([perna39({ sens: 'ridicat', inaltime: 'latime' })]) },
+  { nume: 'PN07 perna adâncită cu margine (ușa o primește; adâncita n-are bandă)', doc: docP39([perna39(pr39({ sens: 'adancit' }))]) },
+];
+
+const opPn = 'piese.0.operatii.1';
+
+export const REFUZATE_V39: readonly RefuzV18[] = [
+  ...REFUZATE_V38.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v40)', doc: docP39([perna39(pr39())], 40), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('PR0 un v38 cu `perna` pe o teșire (ciocnirea migrării)', docP39([perna39(pr39())], 38), 'ciocnire', `${opPn}.perna`, 'ADR 0306 §4: nu e un v38 valid'),
+  rF('PR1 un v38 cu `perna` pe un buzunar (tot ciocnirea: v38 nu are câmpul)', docP39([buzunar({ perna: 'ridicat' })], 38), 'ciocnire', `${opPn}.perna`, 'ADR 0306 §4: nu e un v38 valid'),
+  rF('PR2 perna ca text', docP39([perna39('ridicat')]), 'perna', `${opPn}.perna`, 'ADR 0306 §4: un obiect'),
+  rF('PR3 perna null', docP39([perna39(null)]), 'perna', `${opPn}.perna`, 'ADR 0306 §4: un obiect (lipsa = teșirea)'),
+  rF('PR4 perna ca listă', docP39([perna39([])]), 'perna', `${opPn}.perna`, 'ADR 0306 §4: un obiect, nu o listă'),
+  rF('PR5 sensul lipsă', docP39([perna39({ inaltime: 'latime' })]), 'perna', `${opPn}.perna.sens`, 'ADR 0306 §4: sensul cerut'),
+  rF('PR6 sensul „plat”', docP39([perna39(pr39({ sens: 'plat' }))]), 'perna', `${opPn}.perna.sens`, 'ADR 0306 §4: ridicat sau adancit'),
+  rF('PR7 înălțimea lipsă', docP39([perna39({ sens: 'ridicat', margine: 8 })]), 'perna', `${opPn}.perna.inaltime`, 'ADR 0306 §4: înălțimea cerută'),
+  rF('PR8 înălțimea „fixa”', docP39([perna39(pr39({ inaltime: 'fixa' }))]), 'perna', `${opPn}.perna.inaltime`, 'ADR 0306 §4: latime sau distanta'),
+  rF('PR9 marginea 0', docP39([perna39(pr39({ margine: 0 }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: peste 0'),
+  rF('PR10 marginea negativă', docP39([perna39(pr39({ margine: -1 }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: peste 0'),
+  rF('PR11 marginea 10 000,001', docP39([perna39(pr39({ margine: 10_000.001 }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: cel mult 10 000'),
+  rF('PR12 marginea NaN', docP39([perna39(pr39({ margine: Number.NaN }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: un număr finit'),
+  rF('PR13 marginea ca text', docP39([perna39(pr39({ margine: '8' }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: un număr'),
+];

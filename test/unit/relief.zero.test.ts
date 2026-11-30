@@ -137,7 +137,7 @@ test('cuStratCopt: harta nouă, fără rețetă, cu restul neatins; aceeași har
 /** Documentul cu relieful rotit, cu stratul dat, finisat cu bila Ø4. */
 function doc(dale: string): Document {
   const d = {
-    schema: 38, rev: 0,
+    schema: 39, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, copii: [
