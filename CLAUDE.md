@@ -2068,6 +2068,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `trimesh`, pas în rapid): un caz nou = plasa în generator, apoi `test/fixtures/sectiuni/` regenerat și comis. **Plasa
   unei piese Easy 3Draw vine în dublă precizie:** prin STL (Float32), 10 din 43 de tipuri se refuză la unirea corpurilor
   suprapuse; 14 din 43 sunt în trepte. Felia: pornirea +0, totalul +0.
+  **Piesa Easy 3Draw în foaie, ca vectori (ADR 0342, felia 3.Ct; Easy 3Draw 18.56.0)** gata pe 30.11, pe linia
+  atelierului, unită în `main` pe 30.11 (`9e236730`): în Easy 3Draw, „În desenul cvs2”, lângă „Descarcă STL” (doar în
+  cvs2), trimite plasa în dublă precizie (`.cvd`: „CVD1”, numărul triunghiurilor, Float64; `src/model3d/cvd.ts`) prin
+  `forme.propune`. Fereastra unui model are în cap alegerea **Vectori / Model 3D** (un STL se deschide pe Model 3D, un
+  `.cvd` pe Vectori); vectorii sunt treptele (implicit), conturul văzut de sus sau secțiunea la o înălțime, calculate în
+  workerul modelului (`src/model3d/vectori.ts`); „Importă” pune câte o piesă pe treaptă, aliniate, cu înălțimea în nume,
+  într-un pas. Consola treptelor stă în `src/model3d/consola.ts` (workerul nu aduce Cavalier). **Reparat în felie, în
+  toate ferestrele de import:** `.trasare-comenzi` are `grid-auto-rows: max-content` și `.segmentat` din ea se rupe pe
+  rânduri, deci alegerea de sus nu se mai turtește când setările nu încap (în trasare și în relief, la ferestre scunde).
+  **O probă a extensiei care cere versiunea pachetului o ia din manifest (`VERSIUNE`, `VERSIUNE_RE`), nu scrisă de
+  mână.** Următoarea versiune a pachetului e 18.57.0. Felia: pornirea +0, totalul +19,0 kB (17,6 în workerul modelului,
+  prin unirea nonzero), 1 066,9 / 1 200.
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2582,6 +2594,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, noaptea (a o sută douăzeci și doua unire din cloud): **atelierul: piesa Easy 3Draw în foaie, ca vectori
+  (3.Ct; Easy 3Draw 18.56.0), unită în `main`** (sesiunea principală, ramura `unire-3011x`, din `a8ef3dd0`). Linia
+  atelierului, ramura `wip/3.Xh-biblioteca-ui`, `933be9cf`, PR-ul `AndreiBesliu/cvs2#116` (ADR 0342, răspunsurile
+  owner-ului 1c și „un contur pe fiecare treaptă”; cererea lui din 30.11: „O sa vreau sa pot importa in foaie orice
+  piesa din easy 3draw ca sa o pot modifica”), unită în `9e236730`: „În desenul cvs2” din Easy 3Draw trimite plasa
+  piesei; fereastra unui model are alegerea „Vectori / Model 3D”; vectorii sunt treptele (implicit), conturul de sus sau
+  o secțiune, puși câte o piesă pe treaptă, într-un pas; otrăvurile 32 / 32. Tot în felie, reparația CSS-ului comun al
+  ferestrelor de import (alegerea de sus și rândurile segmentate se turteau la câțiva pixeli când setările nu încăpeau;
+  capturile înainte / după, în pagina liniei: <https://claude.ai/artifact/BGkx1XrNWv1F8Dqv5HaVW4>). Primul complet al
+  liniei căzuse la o probă care ținea versiunea pachetului scrisă de mână; acum o ia din manifest. `main` primise după
+  commit-ul probat doar documente, deci **arborele unirii are exact codul lui `933be9cf`** și a intrat pe porțile lui:
+  completul 46505738836, verde (unit 11 865 / 0, 12 sărite pe Linux; e2e 1 205 / 1 205; funcțiile pe emulatoare 146 /
+  146; paginile 64 / 64); rapidul, verde. Pornirea 114,2 kB (cu ușa și cu Atelierul 120,9 / 125), **totalul 1 066,9 / 1
+  200 kB** (+19,0, spus dinainte de linie). Documentul și serverul, neatinse. **Urmează pe linie 3.Cu** („Din Easy
+  3Draw…” lângă „Din desen…” la imprimantă, cu permisiunea nouă `imprimanta`). **La owner:** de încercat „În desenul
+  cvs2” dintr-o piesă Easy 3Draw (după ce pachetul 18.56.0 ajunge din bibliotecă).
 - 30.11.2026, seara (a o sută douăzeci și una unire din cloud): **atelierul: secțiunile orizontale ale unei plase
   (3.Cs), unite în `main`** (sesiunea principală, ramura `unire-3011v`, din `f8972aec`). Linia atelierului, ramura
   `wip/3.Xh-biblioteca-ui`, `e935b901`, PR-ul `AndreiBesliu/cvs2#116` (ADR 0342, acceptat de owner pe 30.11), unită în

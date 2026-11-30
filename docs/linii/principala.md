@@ -155,6 +155,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, noaptea (după a o sută douăzeci și doua unire)
+
+- **30.11, 23:50: atelierul, 3.Ct (piesa Easy 3Draw în foaie, ca vectori; Easy 3Draw 18.56.0) unită în `main`**
+  (`9e236730`, unirea 122, PR-ul `#116`); arborele unirii are codul lui `933be9cf`; completul 46505738836 și rapidul,
+  verzi. Totalul 1 066,9 / 1 200 kB (+19,0), pornirea neschimbată. **Publicarea:** pe test e `091cab95`; felia aceasta
+  pleacă acum.
+  - **La linii:** atelierul, 3.Cu (la imprimantă), local până la unire; celelalte, fără felie pornită.
+  - **La owner:** de încercat „În desenul cvs2” din Easy 3Draw; capturile reparației CSS a ferestrelor de import (pagina
+    liniei atelierului); restul, neschimbat (3.Bf, imprimanta, placa 16, 20.1↑d, ADR 0371, 3.Bc).
+
 ## Starea pe 30.11.2026, seara (după a o sută douăzeci și una unire)
 
 - **Publicarea:** `091cab95` (unirea 121) e pe test din 22:36 (completul de pe `main` 46493981846, verde: unit 11 839 /
