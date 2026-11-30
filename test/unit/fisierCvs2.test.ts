@@ -103,7 +103,7 @@ test('dus-întors: documentul, resursele cu octeții și datele lor, miniatura �
   assert.equal(r.resurse.length, 3);
 });
 
-test('„Fără imagini și reliefuri”: arhiva n-are resurse, manifestul o spune, iar fișierul se deschide', async () => {
+test('„Fără imagini, reliefuri și modele 3D”: arhiva n-are resurse, manifestul o spune, iar fișierul se deschide', async () => {
   const o = scris(cerere({ faraResurse: true }));
   assert.deepEqual((await intrari(o)).map((x) => x.nume), ['cvs2.json', 'document.json', 'miniatura.svg']);
   const r = await citesteCvs2(o, sha256);
@@ -231,7 +231,7 @@ test('rețeaua unui model 3D (felia 20.1↑c-6): stă sub `resurse/modele/<ampre
   const m = r.resurse.find((x) => x.fel === 'model');
   assert.deepEqual([m?.amprenta, [...(m?.octeti ?? [])]], [sha(RETEA), [...RETEA]]);
   assert.deepEqual(r.manifest.resurse.find((x) => x.fel === 'model'), { cale: caleResursa('model', sha(RETEA)), fel: 'model', amprenta: sha(RETEA), marime: 8 });
-  // „Fără imagini și reliefuri” lasă afară și rețelele.
+  // „Fără imagini, reliefuri și modele 3D” lasă afară și rețelele.
   const fara = await citesteCvs2(scris(cerere({ resurse: [model], faraResurse: true })), sha256);
   assert.ok(fara.ok && fara.resurse.length === 0 && fara.manifest.resurse.length === 0);
 });

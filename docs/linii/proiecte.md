@@ -146,4 +146,8 @@ principală, pe ramura ei, între uniri.
   capabilitatea `cloud`; pe telefon, „Proiectele mele” și „Trimite la mașină”. Șapte întrebări la owner (salvarea
   singură, spațiul, cine poate, ce rămâne la expirare, cine calculează pe telefon, drumul fișierelor, ce vede
   personalul). **Nicio felie nu pornește fără răspunsuri.**
-
+- 30.11: **15.C↑d-2 gata** (pe `wip/15.C-proiecte-d2`, din `main` cu documentul v38): bifa din „Salvează ca fișier…” e
+  „Fără imagini, reliefuri și modele 3D”, iar mesajele despre ce lipsește numesc și modelele 3D (linia „3D din modele”
+  a pus rețelele în fișier în 20.1↑c-6). Doar texte și manualul. **De ținut minte:** un fel nou de resursă în `.cvs2`
+  își cere locul și în textele acestea (`proiecte.fisier.fara`, `.marime-cu`, `.fara.nota`, `.lipsa`, `.adus.fara`,
+  `.adus.lipsa`) și în manual.

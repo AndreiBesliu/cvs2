@@ -18668,3 +18668,14 @@ raportate împreună.
 - **Registrul:** paragraful de stare al feliilor c-5 și c-6, numerele schemei (documentul e v38; v39 liber), decizia,
   indexul liniilor.
 
+## 2026-11-30 — 15.C↑d-2: bifa fișierului de proiect își spune și modelele 3D (Model: Claude Fable 5.2)
+
+**Prompt:** linia Proiectelor, a sesiunii principale; semnalarea liniei „3D din modele” din raportul lui 20.1↑c-6 („bifa
+„Fără imagini și reliefuri” lasă acum afară și modelele”). **Started:** 30.11, 06:50, pe `wip/15.C-proiecte-d2`.
+**Completed:** 30.11, 07:05.
+
+- **Textele** ferestrei „Proiectele” (ambele limbi): bifa, mărimea „cu”, nota ei și mesajele despre ce lipsește numesc
+  și modelele 3D; manualul, la fel. Niciun cod schimbat.
+- **Proba întâi:** `proiecte.fisier.spec.ts` cerea textele noi și cădea pe cele vechi (două probe); apoi 61 / 61 pe
+  fișierele proiectelor și ale manualului. Otrăvurile: 3 / 3, din prima.
+
