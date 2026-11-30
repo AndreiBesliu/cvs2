@@ -15,13 +15,14 @@ TS = 'src/cam/tesire.ts'
 
 o('V01', TS, "  if (!(Rf > 0 && fp.pasLateral > 0 && fp.pasLateral <= Rf)) {", "  if (!(Rf > 0 && fp.pasLateral > 0)) {", 'p',
   'un pas lateral al frezei drepte peste raza ei primit')
-o('F01', PR, "    const zona = zonaIntre(p.contururi, grupe, -(M - Rf), nivelZona(H) - Rf);", "    const zona = zonaIntre(p.contururi, grupe, -(M - Rf), nivelZona(H) + Rf);",
+# F01, F03, F04 mutate în 16.B↑e-3 (marginea `Mb`, zona benzii la înălțimea scalată).
+o('F01', PR, "    const zona = zonaIntre(p.contururi, grupe, -(Mb - Rf), nivelZona(H) - Rf);", "    const zona = zonaIntre(p.contururi, grupe, -(Mb - Rf), nivelZona(H) + Rf);",
   'p', 'zona centrelor frezei drepte până în peretele pernei: bila sare bucăți ale benzii pe care ea nu le-a tăiat')
 o('F02', PR, "      atins = (q) => iz.inauntru(q) || iz.distanta(q, Rf) <= Rf - s / 2;", "      atins = () => true;", 'p',
   'toată banda dată drept atinsă: în colțurile ei rămâne material')
-o('F03', PR, "  const nivelZona = (L: number): number => w - latimeSectiune(sec, L) - MARJA_FUND;", "  const nivelZona = (_L: number): number => w - MARJA_FUND;",
+o('F03', PR, "  const nivelZona = (L: number): number => (scalata ? -MARJA_FUND : w - latimeSectiune(sec, L) - MARJA_FUND);", "  const nivelZona = (_L: number): number => (scalata ? -MARJA_FUND : w - MARJA_FUND);",
   'p', 'freza dreaptă pe fiecare nivel până în creasta pernei: sapă peretele de deasupra nivelului')
-o('F04', PR, "      const zona = zonaIntre(p.contururi, grupe, -M, nivelZona(nivel));", "      const zona = zonaIntre(p.contururi, grupe, -M - 1, nivelZona(nivel));",
+o('F04', PR, "      const zona = zonaIntre(p.contururi, grupe, -Mb, nivelZona(nivel));", "      const zona = zonaIntre(p.contururi, grupe, -Mb - 1, nivelZona(nivel));",
   'p', 'buzunarul frezei drepte dincolo de bandă: taie foaia')
 o('F05', PR, "      if (atins && delta < dH - 1e-9) {", "      if (atins) {", 'p', 'bucățile doar neatinse și pe inelele pernei: peretele de la picior rămâne netăiat')
 o('F06', PR, "      avertismente.push(`freza dreaptă (Ø${fp.diametru}) nu încape în bandă:", "      if (false) avertismente.push(`freza dreaptă (Ø${fp.diametru}) nu încape în bandă:",

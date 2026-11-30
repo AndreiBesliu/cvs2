@@ -217,12 +217,21 @@ Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul d
   dreaptă nu le-a atins (ca la teșire: zona centrelor ei la −H, {−M + R_f ≤ σ ≤ a(H) − R_f}, lărgită cu R_f − s/2). Zonele
   dintre două curbe de nivel sunt buclele celor două margini citite par-impar (curbele de nivel nu se ating). Freza dreaptă care
   nu încape în bandă nu se montează, cu avertisment; banda o face atunci freza pernei. Felia 16.B↑e-2.
-- **Înălțimea scalată pe lățimea locală** (implicită, răspunsul 5a): σ se înlocuiește cu w·σ / (σ + e), e fiind distanța la axa
-  medială curățată (ca la V-carve), deci secțiunea se întinde pe toată semilățimea locală și creasta ajunge la față peste tot (la
-  perna adâncită, la H). Ținta nu mai e constantă pe inele, deci cota se ia pe puncte de-a lungul inelului (cu discul frezei lărgit
-  cât pasul dintre ele, ca Z-ul liniar dintre ele să rămână sigur). Felia 16.B↑e-3.
-- **Refuzurile** (pe lângă ale teșirii): marginea lipsă sau sub diametrul frezei la perna ridicată; până la felia ei,
-  înălțimea scalată (16.B↑e-3), cu motiv.
+- **Înălțimea scalată pe lățimea locală** (implicită, răspunsul 5a): σ se înlocuiește cu σ' = w·σ / (σ + e), e fiind distanța la
+  axa medială curățată ca la V-carve (`taieRamuri`: ramurile reale spre colțurile ascuțite rămân, deci acolo creasta merge până
+  în colț, ca o muchie de acoperiș), deci secțiunea se întinde pe toată semilățimea locală și creasta ajunge la față peste tot (la
+  perna adâncită, la H). Ținta se definește pe axa calculată; e e distanța la o mulțime, deci crește cu cel mult 1 pe mm. Ținta
+  nu mai e constantă pe inele, deci cota se ia pe puncte de-a lungul inelului: într-un punct la δ și la e de axă, marginea de
+  sus max pe r de T(δ + r, e − r) − h(r) la ridicat (σ crește cu cel mult r, e scade cu cel mult r), max de T(δ − r, e + r) − h(r)
+  la adâncit. Punctele stau la cel mult 0,02 mm unul de altul, iar e-ul fiecăruia se micșorează (ridicat) sau se mărește
+  (adâncit) cu pasul dintre ele, apoi se rotunjește la grila de 0,01 mm în aceeași parte (cota unui nod al grilei se ia o dată pe
+  inel): așa cota rămâne sigură pe toată bucata dintre două puncte, iar Z liniar între două cote sigure rămâne sigur. Profilul se
+  simplifică (o linie de la ultimul nod păstrat cât trece peste toate punctele, la cel mult 0,005 mm peste ele). Inelele: la j·s
+  de contur, cât încap, conturul, iar la perna ridicată banda; δ_H e −R (pe axă, e = 0, creasta e la față până la contur), deci
+  inelele dintre −R și contur au și ele profil, iar dincolo de −R cota e −H. Freza dreaptă: doar banda, {−M ≤ σ ≤ −0,002}, pe
+  fiecare nivel; perna adâncită scalată ajunge la H doar pe axă, deci n-are fund plat: freza dreaptă nu se montează, cu
+  avertisment. Felia 16.B↑e-3.
+- **Refuzurile** (pe lângă ale teșirii): marginea lipsă sau sub diametrul frezei la perna ridicată.
 - **Sub-feliile:** e-1 lucrarea pură a pernei ridicate pe distanță (ținta, cota, inelele, banda, trecerile, sensul), cu probele pe
   hârtie și pe oracolul simulării întâi; e-2 freza dreaptă pe bandă; e-3
   înălțimea scalată; e-4 documentul (câmpul `perna` pe teșire: `{ sens: 'ridicat' | 'adancit', inaltime: 'latime' | 'distanta',
@@ -554,6 +563,39 @@ serverul; fără nicio schimbare în fereastră, Exportă scrie aceeași operaț
   lucrare), `export.grupuri.test.ts` (grupurile teșirii), `test/e2e/export.tesire.spec.ts` (cartonașul, grupul, rotunjit cu raza 3,
   refuzul razei 0, programul exportat pe oracolul simulării, fereastra redeschisă), privirea ferestrei (`export.privire.spec.ts`,
   cu teșirea rotunjită și fundul plat, la 1280, 1024 și 390 px, în ambele limbi).
+
+## Implementarea (16.B↑e-1, 16.B↑e-2)
+
+Pe 30.11, pe `wip/16.B-etapa16`, după 16.B↑d-4, la „continua” al owner-ului: lucrarea pură a pernei ridicate cu înălțimea din
+distanță (`src/cam/perna.ts`, `traseuPerna`), după precizarea din §4. Nu e legată încă de document (e-4), deci programul de azi
+nu se schimbă.
+
+- **Comune cu teșirea** (`src/cam/tesire.ts`, octet cu octet): maximul cu margini sigure (`maximSigur`, din `cotaInel`), verificările
+  secțiunii, frezei și contururilor (`motivComun`) și ale frezei drepte (`motivFundPlat`), silueta frezei (`silueta`).
+- **Cota crește cu δ la perna ridicată**, deci a doua încercare a unui offset se face mereu spre δ mai mic (înăuntru, mai aproape
+  de contur; în afară, `offsetFigura` iese cu cel mult 0,0001 mm mai departe): acolo cota e cea de la δ sau mai jos. δ_H se caută
+  cu pragul `PRAG_COTA` (cota calculată sare cu zecimi de micron pe palierul de la −H).
+- **Freza dreaptă (e-2):** zonele {jos ≤ σ ≤ sus} sunt buclele celor două margini, citite par-impar (`zonaIntre`); bucățile
+  benzii lăsate bilei sunt doar pe inelele dincolo de δ_H (unde cota e −H oricum, deci și coardele bucăților rămân sigure).
+- **Probele:** `test/unit/perna.test.ts` (ținta, cota pe hârtie și față de o căutare densă, simulările pe oracol: nimic sub țintă,
+  creasta pe peretele pernei, vârful și foaia neatinse, banda, perna rotundă, o fâșie mai îngustă decât 2w, o gaură, trecerile,
+  inelele, sensul, refuzurile, freza dreaptă cu banda plată, nivelurile ei, cea care nu încape, colțul unui L). Otrăvurile:
+  `test/otravuri/16.B-e1.py` și `16.B-e2.py`.
+
+## Implementarea (16.B↑e-3)
+
+Pe 30.11, după 16.B↑e-2: înălțimea scalată pe lățimea locală, ridicat și adâncit (`traseuPerna`, `cotaPernaScalata`,
+`adancimePernaScalata`, `distantaAxa`), după precizarea din §4. Tot nelegată de document (e-4).
+
+- **Axa** e cea a V-carve-ului (`axaMediala` pe eșantioane la 0,02 mm, `taieRamuri`); distanța la ea se caută întâi până puțin
+  peste cea a punctului de dinainte, apoi dublat (un punct de pe bandă, din afara cutiei axei, ar fi cerut altfel toată grila:
+  17 s în loc de 0,7 s pe fâșia probei).
+- **Alegerea făcută aici, la owner:** la un colț ascuțit, axa curățată ca la V-carve păstrează ramura spre colț, deci perna
+  scalată are acolo o muchie de acoperiș până în colț, la față. Alternativa: ramurile spre colțuri tăiate (capetele rotunjite).
+- **Probele:** `test/unit/perna.scalata.test.ts` (ținta și cota pe hârtie, cota față de o căutare densă la ridicat și la adâncit;
+  pe fâșia 24 × 6, cu axa pe hârtie: creasta la față pe toată lungimea, unde pe distanță ar fi la −1, nimic sub țintă, peretele cu
+  creasta inelelor, banda, foaia neatinsă, trecerile, perna adâncită, freza dreaptă pe bandă; pe axa lucrării, fără toleranța
+  axei, nimic sub țintă, pe fâșie și pe un L, ridicat și adâncit). Otrăvurile: `test/otravuri/16.B-e3.py`.
 
 ## Se redeschide dacă
 

@@ -353,8 +353,8 @@ test('refuzurile, cu motivul', () => {
   assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'distanta' } }), /marginea/);
   assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'distanta', margine: 5.9 } }), /marginea.*6/);
   assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'distanta', margine: Number.NaN } }), /marginea/);
-  assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'latime', margine: M } }), /lățimea locală/);
-  assert.match(motiv({ perna: { sens: 'adancit', inaltime: 'latime' } }), /lățimea locală/);
+  // Înălțimea scalată pe lățimea locală se taie din 16.B↑e-3 (`perna.scalata.test.ts`); marginea o cere și ea.
+  assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'latime' } }), /marginea/);
   assert.match(motiv({ fundPlat: { diametru: 6, pasLateral: 3.5, sens: 'urcare' } }), /freza dreaptă.*pasul trebuie/);
   assert.match(motiv({ sectiune: { fel: 'v', unghi: 0 } }), /unghi/);
   assert.match(motiv({ adancime: 0 }), /adâncime/);
@@ -385,17 +385,21 @@ test('freza dreaptă pe bandă: banda plată la −H, foaia de dincolo neatinsă
   const b = judeca(gcode(r.miscari), G10, BILA_ORACOL);
   const f = judeca(gcode(r.fund), G10, PLATA_ORACOL);
   const marja = Math.max(b.marja, f.marja);
-  let sub = 0, bandaMin = Infinity, bandaMax = -Infinity, foaie = Infinity;
+  const creasta = 3 - Math.sqrt(9 - 0.25 / 2);
+  let sub = 0, perete = 0, bandaMin = Infinity, bandaMax = -Infinity, foaie = Infinity;
   for (let k = 0; k < b.z.length; k++) {
     const { x, y } = centru(k, b.nx, G10);
     const z = Math.min(b.z[k]!, f.z[k]!);
     const s = sigmaDreptunghi(x, y, 0, 0, 24, 16);
     const t = s < -M10 ? 0 : s <= 0 ? -4 : s >= 4 ? 0 : -(4 - s);
     sub = Math.max(sub, t - z);
+    // Peretele pernei îl face tot bila, cu inelele de la piciorul ei (dincoace de δ_H): creasta ca fără freza dreaptă.
+    if (s >= 1.2 && s <= 3.3 && x > 6) perete = Math.max(perete, z - t);
     if (s >= -M10 + 0.05 && s <= -0.05) { bandaMin = Math.min(bandaMin, z); bandaMax = Math.max(bandaMax, z); }
     if (s < -M10 - 0.05) foaie = Math.min(foaie, z);
   }
   assert.ok(sub <= marja + 1e-6, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(perete <= creasta + marja + 2e-3, `peretele pernei la ${perete.toFixed(5)} mm peste țintă (creasta pe hârtie ${creasta.toFixed(5)})`);
   assert.ok(bandaMax <= -4 + marja + 1e-6 && bandaMin >= -4 - marja - 1e-6, `banda între ${bandaMin} și ${bandaMax}`);
   assert.ok(foaie >= -marja - 1e-6, `foaia de dincolo de bandă atinsă: ${foaie}`);
   // Freza dreaptă ajunge peste tot pe bandă, deci bila nu coboară dincolo de δ_H.

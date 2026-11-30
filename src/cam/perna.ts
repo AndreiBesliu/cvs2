@@ -17,16 +17,16 @@ import { inverseaza } from '../geom/contur.ts';
 import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { DISTANTA_MINIMA, offsetFigura, offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import { indexContururi } from './axaMediala.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
-import { lungimeBucla, parcurge } from './parcurgere.ts';
+import { axaMediala, indexContururi } from './axaMediala.ts';
+import { lungimeBucla, parcurge, punctLa, type Nod } from './parcurgere.ts';
 import { bucatiNeatinse } from './rest.ts';
 import {
   adancimeSectiune, BUCLE_MAXIME, latimeSectiune, maximSigur, motivComun, motivFundPlat, PRAG_COTA, silueta, traseuTesire,
   type ParametriTesire, type RezultatTesire, type SculaTesire, type SectiuneTesire,
 } from './tesire.ts';
 import { adancimiTreceri } from './treceri.ts';
-import { grupeRegiune, MARJA_FUND } from './vcarve.ts';
+import { grupeRegiune, MARJA_FUND, PAS_ESANTIOANE, taieRamuri, TOLERANTA_RAMURI } from './vcarve.ts';
 
 /** Forma pernei (ADR 0306 §4): sensul, felul înălțimii și, la ridicat, marginea benzii (mm). */
 export type Perna = {
@@ -60,6 +60,38 @@ export function adancimePerna(sec: SectiuneTesire, H: number, M: number, sigma: 
   return adancimeInsula(sec, H, latimePerna(sec, H), sigma);
 }
 
+/**
+ * Adâncimea țintei la înălțimea scalată (mm sub față): distanța σ se înlocuiește cu σ' = w·σ / (σ + e), e fiind distanța la axa
+ * medială; ridicat, min(H, S(w − σ')) pe insulă, H pe bandă, 0 dincolo de M; adâncit, min(H, S(σ')) în gaură, 0 afară.
+ */
+export function adancimePernaScalata(sec: SectiuneTesire, H: number, M: number, sens: Perna['sens'], sigma: number, e: number): number {
+  const w = latimePerna(sec, H);
+  if (sens === 'adancit') return sigma <= 0 ? 0 : Math.min(H, adancimeSectiune(sec, distantaScalata(w, sigma, e)));
+  if (sigma < -M) return 0;
+  if (sigma <= 0) return H;
+  return adancimeInsula(sec, H, w, distantaScalata(w, sigma, e));
+}
+
+/** σ' = w·σ / (σ + e); pe axă (e = 0), w. */
+function distantaScalata(w: number, sigma: number, e: number): number {
+  return e <= 0 ? w : (w * sigma) / (sigma + e);
+}
+
+/**
+ * Cota la înălțimea scalată, într-un punct la distanța cu semn δ și la e de axă: marginea de sus a țintei sub discul frezei.
+ * Ridicat: un punct la r de centru are σ ≤ δ + r și e ≥ e − r, deci σ' cel mult cel de acolo; adâncit: σ ≥ δ − r și e ≤ e + r,
+ * deci σ' cel puțin. Ținta e monotonă în r în ambele, deci maximul se ia ca la teșire (`maximSigur`).
+ */
+export function cotaPernaScalata(s: SculaTesire, sec: SectiuneTesire, H: number, sens: Perna['sens'], delta: number, e: number): number {
+  const R = s.diametru / 2, h = silueta(s);
+  const A = sens === 'ridicat'
+    ? (r: number): number => -adancimePernaScalata(sec, H, Infinity, 'ridicat', delta + r, Math.max(0, e - r))
+    : (r: number): number => -adancimePernaScalata(sec, H, Infinity, 'adancit', Math.max(0, delta - r), e + r);
+  const B = (r: number): number => -h(r);
+  const z = Math.min(0, maximSigur(R, A, B));
+  return z === 0 ? 0 : z;
+}
+
 /** Z(δ): cota frezei pe inelul la distanța cu semn δ (banda, fără marginea ei: freza nu ajunge acolo). */
 export function cotaPerna(s: SculaTesire, sec: SectiuneTesire, H: number, delta: number): number {
   const R = s.diametru / 2, h = silueta(s), w = latimePerna(sec, H);
@@ -84,7 +116,15 @@ function distantaFund(s: SculaTesire, sec: SectiuneTesire, H: number): number {
 }
 
 type Grupa = { readonly exterior: Contur; readonly gauri: readonly Contur[] };
-type Inel = { readonly z: number; readonly bucle: readonly Contur[]; readonly bucati: readonly (readonly Punct[])[] };
+/**
+ * Un inel: cota cea mai joasă, buclele (cu profilul de cote, la înălțimea scalată; altfel la cota inelului) și, pe bandă, cu
+ * freza dreaptă, doar bucățile pe care ea nu le atinge.
+ */
+type Inel = {
+  readonly z: number;
+  readonly bucle: readonly { readonly c: Contur; readonly noduri: readonly Nod[] | null }[];
+  readonly bucati: readonly (readonly Punct[])[];
+};
 const nuIncape = (motiv: string): boolean => motiv.startsWith('scula nu încape');
 
 /**
@@ -132,29 +172,126 @@ function zonaIntre(contururi: readonly Contur[], grupe: readonly Grupa[], jos: n
   return bucle.length === 0 ? [] : grupeRegiune(bucle);
 }
 
-/** Traseul pernei: perna adâncită pe distanță e teșirea; perna ridicată pe distanță, inelele de la creastă până la bandă. */
+/** Pasul punctelor de pe un inel, la înălțimea scalată (mm): e-ul fiecăruia, micșorat (mărit) cu el, ține cota sigură între ele. */
+const PAS_PUNCTE = 0.02;
+/** Cât poate trece profilul simplificat peste cotele punctelor (mm); niciodată sub ele. */
+const TOLERANTA_PROFIL = 0.005;
+/**
+ * Pasul grilei lui e pe care se ia cota (mm): cota nu scade cu e la ridicat și nu crește la adâncit, deci e-ul unui punct
+ * se rotunjește în jos (ridicat) sau în sus (adâncit) la grilă, iar cota de acolo, ținută pe inel, rămâne sigură.
+ */
+const PAS_E = 0.01;
+
+/**
+ * Distanța la axa medială a regiunii, curățată ca la V-carve (`taieRamuri`), sau motivul. Ținta scalată se definește pe axa
+ * aceasta, deci e e o distanță la o mulțime: crește cu cel mult 1 pe mm, ceea ce face cota pe puncte sigură.
+ */
+export function distantaAxa(contururi: readonly Contur[]): ((q: Punct) => number) | string {
+  const index = indexContururi(contururi);
+  let graf;
+  try {
+    graf = axaMediala(contururi, PAS_ESANTIOANE, index);
+  } catch (e) {
+    return `axa medială: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  const R = graf.noduri.map((q) => index.distanta(q));
+  const { vecini, izolate } = taieRamuri(graf.noduri, graf.vecini, R, TOLERANTA_RAMURI);
+  graf.vecini.forEach((v, i) => { if (v.length === 0) izolate.add(i); });
+  const bucati: Contur[] = [];
+  const latura = (a: Punct, b: Punct): Contur => ({ inchis: true, varfuri: [{ p: a, s: { tip: 'L' } }, { p: b, s: { tip: 'L' } }] });
+  vecini.forEach((v, i) => { for (const j of v) if (j > i) bucati.push(latura(graf.noduri[i]!, graf.noduri[j]!)); });
+  for (const i of izolate) { const q = graf.noduri[i]!; bucati.push(latura(q, { x: q.x + 1e-9, y: q.y })); }
+  if (bucati.length === 0) return 'axa medială a regiunii e goală';
+  const ia = indexContururi(bucati);
+  // Căutarea întâi până puțin peste distanța punctului de dinainte (punctele unui inel stau la sutimi unul de altul, iar e
+  // crește cu cel mult 1 pe mm), apoi dublată: un rezultat sub raza căutată e exact. Fără ea, un punct din afara cutiei axei
+  // (pe bandă) ar cere toată grila.
+  let ultim = 0;
+  return (q) => {
+    for (let c = ultim + 0.05; ; c *= 2) {
+      const d = ia.distanta(q, c);
+      if (d <= c) { ultim = d; return d; }
+      if (c > 1e7) return ia.distanta(q);
+    }
+  };
+}
+
+/**
+ * Profilul pe care îl ia o buclă: cota în puncte la cel mult `PAS_PUNCTE` una de alta, apoi simplificat. Un punct al buclei
+ * între două puncte vecine stă la cel mult pasul p de fiecare, deci are e-ul cel puțin al lor minus p: cota luată cu e-ul
+ * micșorat cu p (`cota(q, p)`) e sigură pe toată bucata dintre ele, iar Z liniar între două cote sigure rămâne sigur.
+ */
+function profil(c: Contur, cota: (q: Punct, p: number) => number): Nod[] {
+  const L = lungimeBucla(c);
+  const n = Math.max(1, Math.ceil(L / PAS_PUNCTE));
+  const pas = L / n;
+  const s: number[] = [], z: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const q = punctLa(c, (i * L) / n);
+    s.push((i * L) / n);
+    z.push(cota(q ? q.p : c.varfuri[0]!.p, pas));
+  }
+  s.push(L);
+  z.push(z[0]!);
+  return simplifica(s, z, TOLERANTA_PROFIL);
+}
+
+/**
+ * Simplificarea profilului (pâlnia pantelor): de la ultimul nod păstrat, linia merge cât poate de departe trecând pe deasupra
+ * fiecărui punct, la cel mult `tol` peste el. O linie peste toate punctele dintre capete e sigură: între două puncte vecine,
+ * cota cerută e sub amândouă, iar linia, între ele, peste cea mai mică.
+ */
+function simplifica(s: readonly number[], z: readonly number[], tol: number): Nod[] {
+  const noduri: Nod[] = [{ s: s[0]!, z: z[0]! }];
+  let k = 0;
+  while (k < s.length - 1) {
+    let jos = -Infinity, sus = Infinity, bun = k + 1;
+    for (let j = k + 1; j < s.length; j++) {
+      const ds = s[j]! - s[k]!;
+      const m = (z[j]! - z[k]!) / ds;
+      if (m < jos || m > sus) break;
+      bun = j;
+      jos = Math.max(jos, m);
+      sus = Math.min(sus, (z[j]! + tol - z[k]!) / ds);
+    }
+    noduri.push({ s: s[bun]!, z: z[bun]! });
+    k = bun;
+  }
+  return noduri;
+}
+
+/** Traseul pernei: perna adâncită pe distanță e teșirea; celelalte, inelele cu cota lor (pe distanță) sau cu profil (scalată). */
 export function traseuPerna(p: ParametriPerna): RezultatTesire {
   const pr = p.perna;
-  if (pr.inaltime === 'latime') return { ok: false, motiv: 'înălțimea scalată pe lățimea locală nu se taie încă: alege înălțimea din distanța la margine' };
-  if (pr.sens === 'adancit') return traseuTesire(p);
+  const scalata = pr.inaltime === 'latime';
+  if (pr.sens === 'adancit' && !scalata) return traseuTesire(p);
   const mc = motivComun(p) ?? motivFundPlat(p);
   if (mc) return { ok: false, motiv: mc };
   const H = p.adancime, R = p.scula.diametru / 2, s = p.pasLateral, M = pr.margine;
-  if (M === undefined || !Number.isFinite(M)) return { ok: false, motiv: `perna ridicată cere marginea benzii coborâte (cel puțin diametrul frezei, ${fix3(2 * R)} mm)` };
-  if (M < 2 * R - 1e-9) return { ok: false, motiv: `marginea benzii, de ${fix3(M)} mm, e sub diametrul frezei (${fix3(2 * R)} mm): freza n-ar încăpea în bandă` };
+  const ridicat = pr.sens === 'ridicat';
+  if (ridicat && (M === undefined || !Number.isFinite(M))) return { ok: false, motiv: `perna ridicată cere marginea benzii coborâte (cel puțin diametrul frezei, ${fix3(2 * R)} mm)` };
+  if (ridicat && M !== undefined && M < 2 * R - 1e-9) return { ok: false, motiv: `marginea benzii, de ${fix3(M)} mm, e sub diametrul frezei (${fix3(2 * R)} mm): freza n-ar încăpea în bandă` };
+  const Mb = ridicat ? M! : 0;
   const sec = p.sectiune;
   const grupe = grupeRegiune(p.contururi);
   const w = latimePerna(sec, H);
-  const dH = distantaFund(p.scula, sec, H);
-  const margineInele = -(M - R);
+  const axa = scalata ? distantaAxa(p.contururi) : null;
+  if (typeof axa === 'string') return { ok: false, motiv: axa };
+  // δ_H: dincolo de el, cota e −H. La înălțimea scalată, pe axă (e = 0) creasta e la față până la contur (ramurile spre colțuri),
+  // deci doar unde discul frezei nu ajunge pe insulă (δ ≤ −R).
+  const dH = ridicat ? (scalata ? -R : distantaFund(p.scula, sec, H)) : 0;
+  const margineInele = -(Mb - R);
   const avertismente: string[] = [];
   // Freza dreaptă (16.B↑e-2): pe nivelul L, buzunarul ei în {−M ≤ σ ≤ a(L)}, a(L) = w − w(L) − 0,002, unde ținta e la cel
-  // puțin L; zona centrelor ei la −H, {−M + Rf ≤ σ ≤ a(H) − Rf}, spune ce bucăți ale benzii nu mai coboară bila.
+  // puțin L (la înălțimea scalată, doar banda: a(L) = −0,002); zona centrelor ei la −H, {−M + Rf ≤ σ ≤ a(H) − Rf}, spune ce
+  // bucăți ale benzii nu mai coboară bila. Perna adâncită scalată ajunge la H doar pe axă: n-are fund plat.
   const fp = p.fundPlat, Rf = fp ? fp.diametru / 2 : 0;
-  const nivelZona = (L: number): number => w - latimeSectiune(sec, L) - MARJA_FUND;
+  const nivelZona = (L: number): number => (scalata ? -MARJA_FUND : w - latimeSectiune(sec, L) - MARJA_FUND);
   let atins: ((q: Punct) => boolean) | null = null;
-  if (fp) {
-    const zona = zonaIntre(p.contururi, grupe, -(M - Rf), nivelZona(H) - Rf);
+  if (fp && !ridicat) {
+    avertismente.push(`perna adâncită cu înălțimea scalată n-are fund plat (ajunge la ${fix3(H)} mm doar pe axă): freza dreaptă (Ø${fp.diametru}) nu se montează`);
+  } else if (fp) {
+    const zona = zonaIntre(p.contururi, grupe, -(Mb - Rf), nivelZona(H) - Rf);
     if (typeof zona === 'string') return { ok: false, motiv: `zona frezei drepte: ${zona}` };
     if (zona.length > 0) {
       const iz = indexContururi(zona.flatMap((g) => [g.exterior, ...g.gauri]));
@@ -163,41 +300,81 @@ export function traseuPerna(p: ParametriPerna): RezultatTesire {
       avertismente.push(`freza dreaptă (Ø${fp.diametru}) nu încape în bandă: banda o fac inelele frezei pernei, la ${fix3(s)} mm unul de altul`);
     }
   }
-  // Distanțele inelelor, de la creastă în afară: δ = w − j·s (peste δ_H), δ_H, apoi banda până la −(M − R), inclusiv el.
+  // Distanțele inelelor, de la creastă (la adâncit, de la axă) în afară.
   const distante: number[] = [];
-  for (let j = 1; w - j * s > dH + 1e-9; j++) distante.push(w - j * s);
-  distante.push(dH);
-  for (let j = 1; dH - j * s > margineInele + 1e-9; j++) distante.push(dH - j * s);
-  if (margineInele < dH - 1e-9) distante.push(margineInele);
-  // Insula e materialul care rămâne: la urcare, în dreapta mersului (exteriorul orar), invers decât la teșire.
-  const orientat = (c: Contur): Contur => (p.sens === 'urcare' ? inverseaza(c) : c);
+  if (scalata) {
+    // Înăuntru, la j·s de contur, cât încap (citite mai jos, în ordinea δ descrescător); apoi conturul și banda.
+    for (let j = 1; ; j++) {
+      const r = bucleSemn(p.contururi, grupe, j * s);
+      if (typeof r === 'string') return { ok: false, motiv: r };
+      if (r.length === 0) break;
+      distante.unshift(j * s);
+    }
+    if (ridicat) {
+      distante.push(0);
+      for (let j = 1; -j * s > dH + 1e-9; j++) distante.push(-j * s);
+      if (dH < -1e-9) distante.push(dH);
+    }
+  } else {
+    for (let j = 1; w - j * s > dH + 1e-9; j++) distante.push(w - j * s);
+    distante.push(dH);
+  }
+  if (ridicat) {
+    for (let j = 1; dH - j * s > margineInele + 1e-9; j++) distante.push(dH - j * s);
+    if (margineInele < dH - 1e-9) distante.push(margineInele);
+  }
+  // Insula e materialul care rămâne: la urcare, în dreapta mersului (exteriorul orar), invers decât la teșire. La adâncit,
+  // ca la teșire.
+  const orientat = (c: Contur): Contur => ((p.sens === 'urcare') === ridicat ? inverseaza(c) : c);
   const inele: Inel[] = [];
   for (const delta of distante) {
     const r = bucleSemn(p.contururi, grupe, delta);
     if (typeof r === 'string') return { ok: false, motiv: r };
-    const bucle = r.reduce((n, x) => n + x.bucle.length, 0);
-    if (bucle > BUCLE_MAXIME) return { ok: false, motiv: `inelul la ${fix3(delta)} mm are ${bucle} de bucle (cel mult ${BUCLE_MAXIME})` };
+    const nrBucle = r.reduce((n, x) => n + x.bucle.length, 0);
+    if (nrBucle > BUCLE_MAXIME) return { ok: false, motiv: `inelul la ${fix3(delta)} mm are ${nrBucle} de bucle (cel mult ${BUCLE_MAXIME})` };
     for (const x of r) {
-      const z = cotaPerna(p.scula, sec, H, x.d);
-      if (!(z < -1e-9) || x.bucle.length === 0) continue;
+      if (x.bucle.length === 0) continue;
       // Pe bandă (dincolo de δ_H, la −H), cu freza dreaptă, doar bucățile pe care ea nu le atinge.
       if (atins && delta < dH - 1e-9) {
+        const z = cotaPerna(p.scula, sec, H, x.d);
         const at = atins;
         const bucati = x.bucle.flatMap((c) => bucatiNeatinse(orientat(c), at, s)).filter((b) => b.length >= 2);
         if (bucati.length > 0) inele.push({ z, bucle: [], bucati });
-      } else {
-        inele.push({ z, bucle: x.bucle, bucati: [] });
+        continue;
       }
+      if (!axa || (ridicat && x.d <= -R)) {
+        const z = cotaPerna(p.scula, sec, H, x.d);
+        if (!(z < -1e-9)) continue;
+        inele.push({ z, bucle: x.bucle.map((c) => ({ c, noduri: null })), bucati: [] });
+        continue;
+      }
+      // Înălțimea scalată: cota pe puncte, cu e-ul fiecăruia micșorat (ridicat) sau mărit (adâncit) cu pasul dintre ele, apoi
+      // rotunjit la grila lui e în aceeași parte; cota fiecărui nod al grilei, o dată pe inel.
+      const d = x.d;
+      const tinute = new Map<number, number>();
+      const cotaGrila = (k: number): number => {
+        let z = tinute.get(k);
+        if (z === undefined) { z = cotaPernaScalata(p.scula, sec, H, pr.sens, d, k * PAS_E); tinute.set(k, z); }
+        return z;
+      };
+      const cota = ridicat
+        ? (q: Punct, pas: number): number => cotaGrila(Math.floor(Math.max(0, axa(q) - pas) / PAS_E))
+        : (q: Punct, pas: number): number => cotaGrila(Math.ceil((axa(q) + pas) / PAS_E));
+      const bucle = x.bucle.map((c) => ({ c, noduri: profil(orientat(c), cota) }));
+      const z = Math.min(...bucle.flatMap((b) => b.noduri.map((q) => q.z)));
+      if (!(z < -1e-9)) continue;
+      inele.push({ z, bucle, bucati: [] });
     }
   }
-  const niveluri = adancimiTreceri(H, p.pas);
+  const adancimeMax = ridicat ? H : Math.max(0, ...inele.map((x) => -x.z));
+  const niveluri = adancimiTreceri(adancimeMax, p.pas);
   if (typeof niveluri === 'string') return { ok: false, motiv: niveluri };
   // Freza dreaptă, întâi: pe fiecare nivel, buzunarul în zona lui (zona unui nivel e în a celui dinainte).
   const fund: Miscare[] = [];
   const sfarsitFund: number[] = [];
   if (fp && atins) {
     for (const nivel of niveluri) {
-      const zona = zonaIntre(p.contururi, grupe, -M, nivelZona(nivel));
+      const zona = zonaIntre(p.contururi, grupe, -Mb, nivelZona(nivel));
       if (typeof zona === 'string') return { ok: false, motiv: `banda la ${fix3(nivel)} mm: ${zona}` };
       for (const g of zona) {
         const ib = ineleBuzunar(g.exterior, Rf, fp.pasLateral, g.gauri);
@@ -224,12 +401,13 @@ export function traseuPerna(p: ParametriPerna): RezultatTesire {
     for (const x of inele) {
       if (!(-x.z > deasupra + 1e-9)) continue;
       const z = Math.max(x.z, -nivel);
-      for (const c0 of x.bucle) {
-        const c = orientat(c0);
-        const L = lungimeBucla(c);
-        const r = parcurge(c, [{ s: 0, z }, { s: L, z }], p.avans, p.avansPlonjare);
+      for (const b of x.bucle) {
+        // Profilul scalat e luat pe bucla orientată; pe trecere, fiecare nod la cel mult nivelul ei.
+        const c = orientat(b.c);
+        const noduri = b.noduri ? b.noduri.map((q) => ({ s: q.s, z: Math.max(q.z, -nivel) })) : [{ s: 0, z }, { s: lungimeBucla(c), z }];
+        const r = parcurge(c, noduri, p.avans, p.avansPlonjare);
         if (!r.ok) return { ok: false, motiv: r.motiv };
-        coboara(c.varfuri[0]!.p, z);
+        coboara(c.varfuri[0]!.p, noduri[0]!.z);
         for (const y of r.miscari) m.push(y);
       }
       for (const b of x.bucati) {
@@ -242,6 +420,6 @@ export function traseuPerna(p: ParametriPerna): RezultatTesire {
   }
   return {
     ok: true, fund, miscari: m, avertismente,
-    statistici: { adancime: H, inele: inele.length, treceri: niveluri.length, sfarsitTreceri, sfarsitFund },
+    statistici: { adancime: adancimeMax, inele: inele.length, treceri: niveluri.length, sfarsitTreceri, sfarsitFund },
   };
 }
