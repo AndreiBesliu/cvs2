@@ -1462,10 +1462,12 @@ Putting one: click the first point, click the second, then take the dimension li
 midpoints of a shape's box, to the sheet's corners, midpoints and centre, and to the grid when it is on. With **Ctrl**, the
 nearest point on the contour; **Alt** reverses snapping, as everywhere.
 
-A dimension put on a shape's points is **linked** to it: move, rotate, scale, flip or skew the shape (also from the panel)
-and the dimension follows and changes its figure. If the shape is deleted, moved to another sheet or gets other nodes (a node
-added or removed), the dimension **unlinks**: it stays where it was last seen, dashed, in red, in the same undo step
-(Ctrl+Z brings both back). “Duplicate sheet” copies the dimensions too, linked to the copy's shapes.
+A dimension put on a shape's points is **linked** to it: move, rotate, scale, flip or skew the shape (also from the
+panel) and the dimension follows and changes its figure. **Delete the shape and the dimensions put on it are deleted
+with it** (those between it and another shape too), in the same undo step: Ctrl+Z brings them all back, linked as
+before. If the shape is moved to another sheet, gets other nodes (a node added or removed) or is replaced by another
+shape (united, subtracted, cut), the dimension **unlinks**: it stays where it was last seen, dashed, in red, in the same
+undo step (Ctrl+Z brings both back). “Duplicate sheet” copies the dimensions too, linked to the copy's shapes.
 
 With the Dimensions tool, a click on a dimension line selects it: drag its ends onto another point (it links to it again),
 drag the line or move it with the arrow keys (1 mm; Shift: 10 mm, Alt: 0.1 mm; for radius, diameter and angle, up and right

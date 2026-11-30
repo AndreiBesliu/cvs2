@@ -1414,9 +1414,11 @@ colțurile, mijloacele și centrul foii și de grila pornită. Cu **Ctrl**, cel 
 inversează lipirea, ca peste tot.
 
 O cotă pusă pe punctele unei forme e **legată** de ea: mutată, rotită, scalată, oglindită sau înclinată forma (și din
-panou), cota o urmează și își schimbă cifra. Ștearsă forma, mutată pe altă foaie sau cu alte noduri (un nod adăugat sau
-scos), cota se **dezleagă**: rămâne în ultimul loc văzut, punctată, în roșu, în același pas de anulare (Ctrl+Z le întoarce
-pe amândouă). „Duplică foaia” copiază și cotele, legate de formele copiei.
+panou), cota o urmează și își schimbă cifra. **Ștearsă forma, cotele puse pe ea se șterg odată cu ea** (și cele dintre
+ea și altă formă), în același pas de anulare: Ctrl+Z le întoarce pe toate, legate ca înainte. Mutată forma pe altă
+foaie, cu alte noduri (un nod adăugat sau scos) ori înlocuită de altă formă (unită, scăzută, tăiată), cota se
+**dezleagă**: rămâne în ultimul loc văzut, punctată, în roșu, în același pas de anulare (Ctrl+Z le întoarce pe
+amândouă). „Duplică foaia” copiază și cotele, legate de formele copiei.
 
 Cu unealta Cote, un clic pe linia unei cote o alege: capetele ei se trag pe alt punct (se leagă din nou de el), linia se
 trage sau se mută cu săgețile (1 mm; Shift: 10 mm, Alt: 0,1 mm; la rază, diametru și unghi, sus și dreapta duc cifra sau

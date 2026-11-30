@@ -234,6 +234,19 @@ export function comenziStergere(start: Document, ids: ReadonlySet<string>, idFoa
   return { comenzi, doc };
 }
 
+/**
+ * Cotele pleacă odată cu vectorul lor (ADR 0330, cererea owner-ului din 30.11.2026): comanda care scoate din foaia curentă
+ * cotele cu vreun capăt pus pe o instanță din `ids` (și pe cele dezlegate între timp de ea: legătura lor o numește încă), sau
+ * nimic. Doar pentru „Șterge”: o formă înlocuită (boolean, tăiere, reparație) își lasă cotele dezlegate, ca până acum.
+ */
+export function comandaCoteSterse(doc: Document, ids: ReadonlySet<string>, idFoaie: string | undefined): Comanda | null {
+  const foaie = foaieCurenta(doc, idFoaie);
+  const cote = foaie.cote;
+  if (!cote || cote.length === 0) return null;
+  const nou = cote.filter((c) => !c.puncte?.some((p) => p.legatura && ids.has(p.legatura.instanta)));
+  return nou.length < cote.length ? { tip: 'inlocuieste-cote', foaie: foaie.id, vechi: cote, nou } : null;
+}
+
 /** Copia făcută cu Ctrl+D stă la 20 mm la dreapta și 20 mm mai jos (ADR 0024, ca în prototip). */
 export const DECALAJ_COPIE = { dx: 20, dy: -20 } as const;
 
@@ -577,7 +590,11 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
     activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : scrie(ctx)),
     ruleaza: (ctx) => {
       const h = ctx.istoric();
-      const c = pas(comenziStergere(h.doc, new Set(ctx.selectie()), ctx.foaie?.()).comenzi);
+      const ids = new Set(ctx.selectie());
+      const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
+      // Cotele formelor șterse pleacă în același pas (felia 10.4↑m): anularea le întoarce odată cu formele.
+      const cote = comenzi.length > 0 ? comandaCoteSterse(h.doc, ids, ctx.foaie?.()) : null;
+      const c = pas(cote ? [...comenzi, cote] : comenzi);
       if (c) ctx.scrie(executa(h, c));
       ctx.selecteaza([]);
     },

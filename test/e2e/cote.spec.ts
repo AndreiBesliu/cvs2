@@ -3,7 +3,7 @@ import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
 /**
  * Unealta Cote (ADR 0330 §5, felia 10.4↑a-2), în browser: D, felurile din bară, pusul în trei clicuri lipit de vârfuri, cota
- * legată care urmează forma, dezlegarea la ștergerea formei și anularea într-un singur pas, Automată pe o latură, Măsoară (M)
+ * legată care urmează forma, cota care pleacă odată cu forma ștearsă (10.4↑m) și anularea într-un singur pas, Automată pe o latură, Măsoară (M)
  * cu Enter, alegerea și Delete, reîncărcarea, Selecția care trece prin cote. Dreptunghiul de probă: „Adaugă dreptunghi”
  * (100 × 60 din (20, 20)), deci vârfurile (20, 20), (120, 20), (120, 80), (20, 80).
  */
@@ -40,7 +40,7 @@ async function tasta(page: Page, k: string): Promise<void> {
 }
 
 // Punctele de probă stau sus pe foaie: jos, la 1280 × 720, bara de jos acoperă marginea foii.
-test('D: o cotă orizontală pe două vârfuri, lipită și legată; scalată forma, cota o urmează; ștearsă, cota se dezleagă, iar anularea le întoarce pe amândouă', async ({ page }) => {
+test('D: o cotă orizontală pe două vârfuri, lipită și legată; scalată forma, cota o urmează; ștearsă forma, pleacă și cota, iar anularea le întoarce pe amândouă', async ({ page }) => {
   await cuDreptunghi(page);
   await tasta(page, 'd');
   await expect(page.locator('[data-unealta="cote"]')).toHaveAttribute('aria-pressed', 'true');
@@ -70,15 +70,20 @@ test('D: o cotă orizontală pe două vârfuri, lipită și legată; scalată fo
   await latime.press('Enter');
   await expect(c).toHaveAttribute('data-text', '150');
 
-  // Ștearsă forma: cota rămâne, dezlegată, în ultimul loc văzut; o singură anulare le întoarce pe amândouă.
+  // Ștearsă forma: pleacă și cota ei (felia 10.4↑m); o singură anulare le întoarce pe amândouă, cu cota legată din nou.
   await clic(page, { x: 70, y: 80 });
   await page.keyboard.press('Delete');
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(0);
-  await expect(c).toHaveAttribute('data-stare', 'dezlegata');
-  await expect(c).toHaveAttribute('data-text', '150');
+  await expect(cote(page)).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(1);
+  await expect(cote(page)).toHaveCount(1);
   await expect(c).toHaveAttribute('data-stare', 'legata');
+  await expect(c).toHaveAttribute('data-text', '150');
+  // Refacerea le scoate din nou pe amândouă.
+  await page.keyboard.press('Control+Shift+z');
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(0);
+  await expect(cote(page)).toHaveCount(0);
 });
 
 test('Automată pe o latură: un clic pe latura stângă îi ia lungimea (60), ca cotă aliniată legată', async ({ page }) => {
