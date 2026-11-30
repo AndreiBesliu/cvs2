@@ -219,8 +219,7 @@ export function sectiune(T: Float32Array | Float64Array, z: number): Sectiune {
 function sectiunePregatita(P: Pregatita, z: number): Sectiune {
   const b = bucle(P, z);
   if (b === null) return { ok: false, motiv: 'deschisa' };
-  const curate = b.map(curata).map((p) => p.map((q): Varf => ({ p: q, s: LINIE })))
-    .filter((v) => v.length >= 3 && Math.abs(arieCuSemn({ inchis: true, varfuri: v })) > 1e-12);
+  const curate = b.map(curata).filter((p) => p.length >= 3).map((p) => p.map((q): Varf => ({ p: q, s: LINIE })));
   const f = figura(curate);
   return f.ok ? { ok: true, contururi: f.contururi, arie: f.arie } : { ok: false, motiv: 'normalizare', detaliu: f.detaliu };
 }

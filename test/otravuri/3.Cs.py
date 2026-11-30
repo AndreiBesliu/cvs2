@@ -3,7 +3,8 @@
 # straturile, egalitatea a două straturi, consola (toleranța, golul), simplificarea dinaintea offsetului.
 # Scoase după prima rulare, cu codul lor: V02 (segmentele întoarse toate: regula nonzero și orientarea după adâncime dau
 # aceeași regiune), V03 (ordinea capetelor muchiei: fiecare punct al buclei îl dă un singur triunghi), V07 (triunghiul
-# strâns de sudură: dă un segment de lungime zero, scos la curățare).
+# strâns de sudură: dă un segment de lungime zero, scos la curățare), V11 (buclele de arie neglijabilă: `normalizeaza` le lasă
+# singură deoparte).
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -22,7 +23,6 @@ o('V06', S, 'const SUDURA_RELATIVA = 1e-7;', 'const SUDURA_RELATIVA = 1e-2;', 's
 o('V08', S, 'if (d <= EPS_COLINIAR) { schimbat = true; continue; }', 'if (d < 0) { schimbat = true; continue; }', 'sect', 'vârfurile coliniare păstrate')
 o('V09', S, "const r = normalizeaza(cai, { regula: 'nonzero' });", "const r = normalizeaza(cai, { regula: 'evenodd' });", 'sect', 'corpurile suprapuse citite par-impar (suprapunerea devine gaură)')
 o('V10', S, 'return n % 2 === 0 ? t : inverseaza(t);', 'return t;', 'sect', 'golurile lăsate în sens trigonometric')
-o('V11', S, '.filter((v) => v.length >= 3 && Math.abs(arieCuSemn({ inchis: true, varfuri: v })) > 1e-12);', '.filter((v) => v.length >= 3);', 'sect', 'buclele de arie zero păstrate')
 o('T01', S, 'const n = Math.max(1, Math.ceil((zmax - zmin) / o.strat - 1e-9));', 'const n = Math.max(1, Math.floor((zmax - zmin) / o.strat));', 'sect', 'ultimul strat, mai subțire, pierdut')
 o('T02', S, 'z = (z0 + z1) / 2;', 'z = z0;', 'sect', 'stratul tăiat la baza lui, nu pe mijloc')
 o('T03', S, 'if (jos !== null && jos.contururi.length === 0) consola ??= { z, arie: s.arie };', 'if (jos !== null && jos.contururi.length === 0) { /* gol */ }', 'sect', 'corpul de deasupra unui gol, fără consolă')
