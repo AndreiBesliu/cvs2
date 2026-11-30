@@ -19115,3 +19115,10 @@ sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0
 - **Otrăvurile:** `3.Cu-3.py`, 17 / 17 (plus martorul, scăpat). Au scăpat întâi E12 și E13 (proba listei goale era deja
   derulată acolo, în 3D): proba pornește acum din 2D, pe o fereastră scundă, cu condiția spusă înainte; așa s-a văzut că
   derularea pe loc nu merge cât cadrul e ascuns (doar înălțimea lui rămâne), reparată cu primul cadru desenat.
+
+## 2026-12-01 — Sesiunea principală: publicarea pe test a unirii 122 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare („Pe test publici liber”). **Started:** 30.11, 23:55. **Completed:** 01.12, 01:20.
+
+- **`637ea835`**: completul de pe `main` 46521630146 și rapidul, verzi; `publica.yml` 46534747887, verde; pe test din
+  01:14; proba de fum, bună.

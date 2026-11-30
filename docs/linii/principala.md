@@ -157,6 +157,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 30.11.2026, noaptea (după a o sută douăzeci și doua unire)
 
+- **Publicarea:** `637ea835` (unirea 122) e pe test din 01.12, 01:14 (completul de pe `main` 46521630146, verde;
+  `publica.yml` 46534747887); proba de fum, bună. **Pe test e tot ce e în `main`.**
 - **30.11, 23:50: atelierul, 3.Ct (piesa Easy 3Draw în foaie, ca vectori; Easy 3Draw 18.56.0) unită în `main`**
   (`9e236730`, unirea 122, PR-ul `#116`); arborele unirii are codul lui `933be9cf`; completul 46505738836 și rapidul,
   verzi. Totalul 1 066,9 / 1 200 kB (+19,0), pornirea neschimbată. **Publicarea:** pe test e `091cab95`; felia aceasta
