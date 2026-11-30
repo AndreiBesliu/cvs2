@@ -589,6 +589,10 @@
       "ro": "3.Xh-2 (ferestrele extensiilor)",
       "en": "3.Xh-2 (the extension windows)"
     },
+    "173a1e7878a91b44": {
+      "ro": "Piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă",
+      "en": "Easy 3Draw parts in the sheet and “From Easy 3Draw” at the printer"
+    },
     "177e163eb20639aa": {
       "ro": "Migrările pure vN → vN+1, cu corpus de aur (de acum există date pe live).",
       "en": "Pure migrations vN → vN+1, with a golden corpus (from now on there is data on live)."
