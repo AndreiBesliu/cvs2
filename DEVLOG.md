@@ -18935,3 +18935,17 @@ sesiunea principală). **Started:** 30.11, 17:05. **Completed:** 30.11, 17:50.
   `atelier.spec.ts`) și manualul (124 de uși) știu și Arcul; catalogul controalelor, scris din nou.
 - **Otrăvurile:** `test/otravuri/6.X.py`, 33 / 33 (30 la prima rulare; o pază de prisos, scoasă; două, prinse după probe mai
   tari). ADR 0051 (completarea din 30.11), fișa etapei 3.
+
+## 2026-11-30 — Felia 3.Be: culorile categoriilor din extensia barei (Model: Claude Fable 5.2)
+
+**Prompt:** „Vreau si ca elementele din submeniu sa poata avea culori pe fundal in functie de categorie, de exemplu
+optiunile de aliniere ar pot avea o culoae de fundal comuna. Ca sa fie usor de recunoscut. Asta vreau sa fie configurabil de
+catre user.” (owner-ul, în sesiunea principală). **Started:** 30.11, 18:20. **Completed:** 30.11, 19:00.
+
+- **Proba întâi:** `test/unit/setari.bara.test.ts` (roșie fără modul), apoi `src/app/setariBara.ts`; proba din browser,
+  `test/e2e/bara.culori.spec.ts`, scrisă înaintea legării în bară.
+- **Codul:** grupurile extensiei (`Editare.tsx`, `span.grup-extensie`), nuanțele și tăriile (`rigle.css`), secțiunea Bara
+  din fereastra Setări (`Setari.tsx`, `setari.css`), textele în ambele limbi, manualul.
+- **Otrăvurile:** `test/otravuri/3.Be.py`, 32 / 32 (30 din 31 la prima rulare; proba lizibilității, înlocuită cu măsurarea
+  contrastului pe ambele teme). ADR 0053 (completarea din 30.11), fișa etapei 3.
+- Pe aceeași ramură: Arcul, adăugat în proba barei pe un rând la 1280 px (`bara.randuri.spec.ts`).

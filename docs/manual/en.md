@@ -1526,12 +1526,21 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions** and **Canvas**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas** and **Toolbar**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
 current settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
 field, said in red, and is not kept. **Close** (or Esc) closes the window.
+
+**Toolbar** holds the **category colours**. The row under the toolbar has seven groups of buttons, separated by lines:
+aligning and distributing; mirroring and skewing; copying and offset; shapes (unite, subtract, join paths, group); trimming,
+converting and dimensions; checking vectors; the 3D view. With **Colours by category** (on by default), each group gets a
+background in its own colour, so you find it at a glance. For each category you pick the colour from the list (blue, teal,
+green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch next to the name shows it. **Colour strength**
+(subtle, normal, strong) changes how strong the background is, for all of them at once. With the box unticked, the row has
+no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
+The colours are kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after

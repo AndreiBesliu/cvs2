@@ -105,3 +105,32 @@ scăpat întâi (bara fără rupere, trei coloane cu goluri) și au cerut proba 
 rândul următor, iar bara are toată lățimea ferestrei. Alte două au arătat reguli de prisos (ruperea grupurilor, lățimea
 maximă), scoase din cod.
 
+
+## Completarea din 30.11.2026 (felia 3.Be): culorile categoriilor din extensie
+
+Cererea owner-ului: „Vreau si ca elementele din submeniu sa poata avea culori pe fundal in functie de categorie, de exemplu
+optiunile de aliniere ar pot avea o culoae de fundal comuna. Ca sa fie usor de recunoscut. Asta vreau sa fie configurabil de
+catre user.”
+- **Categoriile sunt grupurile extensiei**, cele dintre două linii despărțitoare, în ordinea de pe ecran: alinierea și
+  distribuirea; oglindirea și înclinarea; copierea și offsetul; formele (unirea, scăderea, intersecția, legarea căilor,
+  gruparea); tăierea, conversia și cotele; verificarea vectorilor; vederea 3D. Fiecare grup e un `span.grup-extensie` cu
+  `data-categorie`, în jurul secțiunilor lui; n-are margini interioare, deci extensia nu se lățește (la 1280 px rămâne pe un
+  rând).
+- **Fundalul** e nuanța categoriei amestecată cu ce e dedesubt (`color-mix`, 22 %), deci merge pe ambele teme, iar iconițele
+  își păstrează culoarea. Paleta are nouă nume (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri), nu
+  valori alese liber: nuanțele le ține foaia de stil, ca să rămână lizibile.
+- **Omul alege** în **Setări › Bara** (secțiune nouă): bifa „Culori pe categorii”, culoarea fiecărei categorii sau „Fără
+  culoare”, tăria (discretă 12 %, normală 22 %, puternică 36 %) și „Înapoi la implicit”. Cu bifa oprită, alegerile rămân
+  ținute. Setările stau în browser (`cncvs2.bara`, cu versiunea), ca ale pânzei: sunt ale omului, nu ale proiectului.
+- **Codul:** `src/app/setariBara.ts` (pur: citirea, implicitele, `culoareCategorie`), `Editare.tsx` (grupurile),
+  `src/canvas/rigle.css` (nuanțele), `Setari.tsx` (secțiunea).
+- **Alegerile făcute de sesiunea principală, la owner:** culorile sunt **pornite implicit** (alternativa: oprite, pornite de
+  om din Setări); categoriile sunt cele șapte grupuri de azi, nu fiecare buton în parte; fundalul e al grupului întreg, nu al
+  fiecărui buton; paleta e fixă, cu nouă culori (alternativa: orice culoare, cu un selector, cu riscul iconițelor greu de
+  citit); bara de sus (uneltele, Lipire, Importă, Exportă) rămâne fără culori. Setările nu se țin încă în cont (s-ar adăuga
+  ca o cheie nouă a callable-ului `preferinte`).
+- **Proba:** `test/unit/setari.bara.test.ts` (7 teste) și `test/e2e/bara.culori.spec.ts` (4 probe în browser: implicitul cu
+  fundaluri diferite și secțiunile în grupul lor; Setări › Bara, cu păstrarea după reîncărcare; pe fiecare temă, la fiecare
+  tărie, contrastul iconițelor pe fundalul fiecărui grup, de cel puțin 4,5). Otrăvurile: `test/otravuri/3.Be.py`, 32 / 32
+  (30 din 31 la prima rulare: proba „iconițele rămân lizibile” compara o culoare pe care grupul n-o poate schimba, deci a
+  fost înlocuită cu măsurarea contrastului, cu două otrăvuri noi; o pază de prisos a citirii, scoasă înainte).

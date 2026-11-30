@@ -221,3 +221,48 @@
   font-size: var(--fs-2);
   color: var(--t-slab);
 }
+
+/* Secțiunea Bara (felia 3.Be): culoarea fiecărei categorii a extensiei, cu mostra ei lângă nume. */
+.dialog .setari-categorii {
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.dialog .setari-categorii > legend {
+  padding: 0;
+  font-size: var(--fs-2);
+  font-weight: 650;
+  color: var(--t);
+}
+
+.dialog .setari-categorii:disabled {
+  opacity: 0.55;
+}
+
+.dialog .setari-categorie > label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.setari-mostra {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-1);
+}
+
+.setari-mostra[data-culoare] {
+  background: color-mix(in oklab, var(--cat) var(--cat-tarie, 22%), transparent);
+}
+
+.setari-mostra[data-tarie='discreta'] {
+  --cat-tarie: 12%;
+}
+
+.setari-mostra[data-tarie='puternica'] {
+  --cat-tarie: 36%;
+}
