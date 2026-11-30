@@ -545,8 +545,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `src/cam/perna.ts` (`traseuPerna`, pură), legată în `src/cam/job.ts`; fundul plat cu freza dreaptă, pe bandă, la
   alegere; **banda nu intră în altă piesă** (`verificaBanda`, `src/cam/regiune.ts`). Migrarea v38 → v39 schimbă doar
   numărul, iar un v38 cu `perna` e o ciocnire; `perna` pe alt fel de operație se refuză, iar la schimbarea felului
-  pleacă. **Mișcă mașina**; fără câmp, programul de azi, octet cu octet. Fără interfață încă: rolul din Tăierea și
-  grupul din fereastra exportului vin în 16.B↑e-5 și e-6. Feliile: pornirea +0, totalul +2,7 kB.
+  pleacă. **Mișcă mașina**; fără câmp, programul de azi, octet cu octet. **În Tăierea, rolul „pernă”** (16.B↑e-5; după
+  „teșire”: o teșire cu perna ridicată, pe lățime, cu banda ⌈2·D⌉), cu sensul, înălțimea și banda în panou; **în
+  fereastra exportului, grupul „Perna”** pe rândul teșirii (16.B↑e-6: fără, ridicată sau adâncită; o bandă greșită
+  oprește Exportă; fără schimbare, aceeași operație, octet cu octet); unite în `main` pe 30.11 (`f0a50376`). **Un rol
+  nou în Tăierea schimbă probele e2e care numără rolurile** (`rol.spec.ts`, `incrustatie.spec.ts`,
+  `incrustatieDreapta.spec.ts`, `atelier.taiere.spec.ts`). Feliile: pornirea +0, totalul +2,7 kB; e-5 și e-6, +1,1 kB.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2527,6 +2531,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, după-amiaza (a o sută paisprezecea unire din cloud): **frezele: rolul „pernă” în Tăierea (16.B↑e-5) și
+  grupul „Perna” în fereastra exportului (16.B↑e-6), unite în `main`** (sesiunea principală, ramura `unire-3011p`, din
+  `da58f895`). Linia frezelor, ramura `wip/16.B-etapa16`, `d6878ac1`, PR-ul `AndreiBesliu/cvs2#109` (ADR 0306 §4,
+  răspunsurile 4a și 5a ale owner-ului; la același „continua” al lui, raportat de linie), unite în `f0a50376`.
+  **16.B↑e-5:** în Tăierea, rolul „pernă”, după „teșire”: pune o teșire cu perna ridicată, cu înălțimea pe lățimea
+  locală și cu banda ⌈2·D⌉; panoul are sensul, înălțimea și banda (banda, doar la perna ridicată); un rol personalizat
+  ține perna, iar rolul „teșire” o scoate; manualul, în ambele limbi; otrăvurile 17 / 17. **16.B↑e-6:** în fereastra
+  exportului, pe rândul teșirii, grupul „Perna”, înaintea peretelui: fără, ridicată sau adâncită, cu înălțimea și banda;
+  o bandă de necitit, ≤ 0 sau sub diametrul frezei e greșeala grupului și oprește Exportă; fără nicio schimbare,
+  operația rămâne octet cu octet; otrăvurile 12 / 12. **Cu ele, perna se poate alege din aplicație.** Documentul rămâne
+  v39; nimic pe server. De pe drumul liniei: primul ei complet căzuse la cinci probe e2e care numără rolurile din
+  Tăierea („pernă” lipsea din liste), reparate în probe. Ramura avea `main` `2625c06c`; de atunci `main` a primit doar
+  documente, deci **arborele unirii are exact codul lui `d6878ac1`**: completul 46413598697, verde (unit 11 772 / 0, 12
+  sărite pe Linux; e2e 1 196 / 1 196; funcțiile pe emulatoare 146 / 146; paginile 64 / 64); rapidul 46413593679, verde.
+  Pornirea 114,1 kB (cu ușa și cu Atelierul 120,7 / 125), **totalul 1 042,9 / 1 200 kB** (+1,1). **Publicarea:** pe test
+  e `2625c06c` din 30.11, 15:25 (proba de fum, bună); lotul acesta pleacă acum. **La owner, cu recomandarea liniei
+  aplicată:** banda implicită a pernei ridicate e ⌈2·D⌉ (12 mm la Ø6; alternativele: D sau o valoare fixă); proba pe
+  mașină a pernei, întâi în aer. **Urmează pe linie:** 16.B↑f, fișa plăcii etapei 16 (canelura, încrucișările, teșirea,
+  perna, marginea cu decalare), fără mașină: linia o pornește acum, la același „continua” al owner-ului, cum îl citește
+  ea; în registru era „la cuvântul owner-ului”, deci owner-ul o poate opri în sesiunea ei.
 - 30.11.2026, la prânz (a o sută treisprezecea unire din cloud): **frezele: perna ridicată, Raised Round (16.B↑e-1…e-4),
   unite în `main`; documentul trece pe v39** (sesiunea principală, ramura `unire-3011o`, din `c586427b`). Linia
   frezelor, ramura `wip/16.B-etapa16`, `1666d04c` (ADR 0306 §4, acceptat de owner pe 29.11 cu 1a–6a; felia, la

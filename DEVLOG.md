@@ -18837,3 +18837,25 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Probele:** aurul (octeții și amprentele din fișă) și cotele prezise de oracolul simulării față de modelele pe hârtie, cu
   invariantele (nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
 - **Aplicația, documentul și serverul, neatinse:** doar probe, fișiere de aur și documente.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 113 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 13:57 (bucla lui `2625c06c`).
+**Completed:** 30.11, 15:30.
+
+- **`2625c06c`** (unirea 113: perna ridicată, documentul v39): rapidul și completul 46412765407, verzi (unit
+  11 761 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46427807731,
+  verde; pe test din 15:25; proba de fum, bună.
+- PR-ul nou al ramurii frezelor: `AndreiBesliu/cvs2#109` (16.B↑e, cu e-5 și e-6).
+
+## 2026-11-30 — Sesiunea principală: unirea 114 (frezele, 16.B↑e-5 și e-6: perna în Tăierea și în fereastra exportului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei frezelor (`d6878ac1`, PR-ul #109).
+**Started:** 30.11, 15:30. **Completed:** 30.11, 15:45.
+
+- **Verificat înaintea unirii:** commit-ul e pe ramura liniei, cu `2625c06c` în el; rapidul 46413593679 și completul
+  46413598697, verzi (numerele, citite din jurnal); PR-ul `#109` deschis; fără `.lucru/`.
+- **Unirea:** `d6878ac1` în `f0a50376`; ciocnirea, doar în DEVLOG; codul, identic cu al commit-ului probat.
+- **Registrul:** paragraful pernei (rolul și grupul, regula probelor care numără rolurile), decizia, indexul liniilor,
+  nota sesiunii principale.
+
