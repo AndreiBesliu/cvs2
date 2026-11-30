@@ -18782,3 +18782,15 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Mărimea:** pornirea 114,1 kB (+0), cu ușa 120,5, cu ușa și Atelierul 120,8 / 125 (+0,1, câmpul în schemă); totalul
   1 041,8 / 1 200 (+2,7). Build-ul determinist, identic.
 - **`main` adus** (`260804b9`, unirea 112), cu DEVLOG-ul îmbinat de `rezolva-devlog.py`.
+
+## 2026-11-30 — Sesiunea principală: unirea 113 (frezele, 16.B↑e-1…e-4: perna ridicată, documentul v39) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei frezelor (`1666d04c`). **Started:** 30.11,
+13:37. **Completed:** 30.11, 13:55.
+
+- **Verificat înaintea unirii:** commit-ul e pe ramura liniei, cu `260804b9` în el; rapidul 46400874420 și completul
+  46400882611, verzi (numerele, citite din jurnal); fără `.lucru/`. PR-ul `#87` era închis: linia deschide unul nou.
+- **Unirea:** `1666d04c` în `5490cc8e`; ciocnirea, doar în DEVLOG; codul, identic cu al commit-ului probat.
+- **Registrul:** paragraful pernei, propozițiile schemei (v39 în `main`, următorul v40), decizia, indexul liniilor, nota
+  sesiunii principale.
+
