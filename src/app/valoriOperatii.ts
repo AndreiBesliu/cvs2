@@ -228,8 +228,9 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   };
   void _vechi; void _pas; void _tip; void _cob; void _retr; void _fund; void _dir; void _rest; void _str; void _inc; void _incDreapta; void _tes;
   // Decalarea (ADR 0306 §5) și capetele canelurii (§1) sunt doar ale profilului: buzunarul, găurirea și V-carve-ul nu le primesc.
-  const { decalare: _dec, canelura: _can, incrucisari: _incr, ...faraDecalare } = rest;
-  void _dec; void _can; void _incr;
+  // Perna (§4, v39) e doar a teșirii, care s-a întors mai sus (`tesireScrisa`): pe orice alt fel, pleacă.
+  const { decalare: _dec, canelura: _can, incrucisari: _incr, perna: _perna, ...faraDecalare } = rest;
+  void _dec; void _can; void _incr; void _perna;
   // Buzunarul (ADR 0069 §1): latura interior, nimic din profil, cu pasul lateral (al rândului, al operației, sau 40 % din D).
   const tip = v === undefined ? o.tip : v.tip ?? 'profil';
   // Teșirea (ADR 0306 §3, felia 16.B↑d-4): latura interior, nimic din profil, cu peretele, pasul lateral și fundul plat ale
@@ -285,7 +286,10 @@ export function operatieDinDialog(o: Operatie, v: ValoriOperatie | undefined, sc
   // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): ale rândului (nebifate: câmpul pleacă), îmbinate cu cele din document,
   // deci inversările rămân; sau ale operației fără valori din dialog.
   const incrucisari = v === undefined ? o.incrucisari : incrucisariScrise(o.incrucisari, v.incrucisari);
-  const baza = laLoc(laLoc(laLoc(rest, 'decalare', decalare), 'canelura', canelura), 'incrucisari', incrucisari);
+  // Perna (ADR 0306 §4, v39) e doar a teșirii: pe un profil, pleacă.
+  const { perna: _pernaProfil, ...restProfil } = rest;
+  void _pernaProfil;
+  const baza = laLoc(laLoc(laLoc(restProfil, 'decalare', decalare), 'canelura', canelura), 'incrucisari', incrucisari);
   return { ...baza, tip, ...(despartire ? { despartire: true } : {}), ...(directie ? { directie } : {}) };
 }
 

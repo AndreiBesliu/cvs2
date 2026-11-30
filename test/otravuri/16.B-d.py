@@ -41,7 +41,8 @@ o('Z02', TS, "  const B = (r: number): number => -h(r);", "  const B = (_r: numb
 o('Z03', TS, "    const u = A(b) + B(a);", "    const u = A(a) + B(b);", 'l', 'marginea de sus luată pe dos: cota poate ieși sub maxim')
 o('Z04', TS, "    if (u <= jos + PRAG_COTA || b - a < 1e-12 || ++pasi > 200_000) { sus = Math.max(sus, u); continue; }",
   "    if (u <= jos + PRAG_COTA || b - a < 1e-12 || ++pasi > 200_000) { continue; }", 'l', 'bucățile lăsate nu ridică cota: poate ieși sub maxim')
-o('Z05', TS, "  const z = Math.min(0, Math.max(sus, jos));", "  const z = Math.min(0, jos);", 'l', 'doar punctele încercate, fără marginea de sus')
+# Z05 mutată în 16.B↑e-1 (maximul trecut în `maximSigur`, comun cu perna).
+o('Z05', TS, "  return Math.max(sus, jos);", "  return jos;", 'l', 'doar punctele încercate, fără marginea de sus')
 o('Z06', TS, "  if (f?.tip === 'profil') {", "  if (false) {", 'l', 'silueta profilului desenat ignorată')
 # ── Inelele ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('N01', TS, "    const delta = Math.min(j * s, dD);", "    const delta = j * s;", 'l', 'ultimul inel nu se oprește la δ_D: fundul rămâne nefăcut lângă perete')
@@ -69,7 +70,8 @@ o('P04', TS, "    m.push({ tip: 'rapida', la: { Z: p.zSigur } }, { tip: 'rapida'
   "    m.push({ tip: 'rapida', la: { X: q.x, Y: q.y } }, { tip: 'taiere', la: { Z: z }, avans: p.avansPlonjare });", 'l',
   'între bucle, freza merge pe sub suprafață: nu urcă la Z sigur înaintea rapidei')
 # ── Refuzurile lucrării ──────────────────────────────────────────────────────────────────────────────────────────────
-o('R01', TS, "    if (D > con + 1e-9) return { ok: false, motiv:", "    if (false) return { ok: false, motiv:", 'l', 'un con prea scurt primit: coada freacă peretele')
+# R01 mutată în 16.B↑e-1 (verificările trecute în `motivComun`, comune cu perna).
+o('R01', TS, "    if (D > con + 1e-9) return `teșirea cere", "    if (false) return `teșirea cere", 'l', 'un con prea scurt primit: coada freacă peretele')
 o('R02', TS, "  if (f?.tip === 'profil' && D > inaltimeProfil(f.puncte) + 1e-9) {", "  if (false) {", 'l', 'un profil prea scurt primit')
 o('R03', TS, "  if (!(s > 0 && s <= R)) return", "  if (!(s > 0)) return", 'l', 'un pas lateral peste raza frezei primit: rămâne material între inele')
 o('R04', TS, "  if (p.contururi.length === 0 || p.contururi.some((c) => !c.inchis)) return", "  if (p.contururi.length === 0) return", 'l',

@@ -305,6 +305,13 @@ const SchemaOperatieCampuri = v.looseObject({
       }),
     ]),
   })),
+  // ADR 0306 §4 (v39): perna (Raised Round); potrivirea cu operația (doar pe o teșire) și marginea față de freză sunt ale
+  // lucrării.
+  perna: v.optional(v.looseObject({
+    sens: v.picklist(['ridicat', 'adancit']),
+    inaltime: v.picklist(['latime', 'distanta']),
+    margine: v.optional(pozitiv(PLAFON.latura)),
+  })),
   // ADR 0069 §1: pasul lateral al buzunarului; potrivirea lui cu freza și cu felul operației e a lucrării, nu a ușii (ca la
   // latura unei căi deschise, ADR 0037 §2).
   pasLateral: v.optional(pozitiv(PLAFON.diametruScula / 2)),

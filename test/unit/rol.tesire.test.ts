@@ -22,7 +22,7 @@ const V60 = { numar: 4, nume: 'V60', diametru: 6, forma: { tip: 'v', unghi: 60 }
 
 function doc(copii: readonly unknown[], operatii: readonly unknown[] = []): Document {
   const r = incarca({
-    schema: 38, rev: 0,
+    schema: 39, rev: 0,
     piese: [{ id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [...copii] }, operatii: [...operatii] }],
     foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   });
@@ -113,4 +113,15 @@ test('fundul plat al unui V-carve cu freze de rest rămâne fără ele; cu o fre
   const oq = operatiiPentruRol(q, piesa(q), 'tesire')![0]!;
   assert.equal(oq.adancime, 2, 'profilul are 2 mm');
   assert.ok(programDinDocument(cuOperatii(q, [oq])).ok);
+});
+
+test('perna (v39): teșirea refăcută o păstrează; la alt rol, pleacă (lucrarea ar refuza-o)', () => {
+  const perna = { sens: 'ridicat', inaltime: 'distanta', margine: 8 };
+  const t = doc([dreptunghi('a')], [{ ...(profil(BILA) as object), tip: 'tesire', latura: 'interior', pasLateral: 0.4, tesire: { sectiune: { fel: 'v', unghi: 90 } }, perna }]);
+  assert.deepEqual(operatiiPentruRol(t, piesa(t), 'tesire')![0]!.perna, perna);
+  for (const rol of ['vcarve', 'exterior', 'buzunar'] as const) {
+    const ops = operatiiPentruRol(t, piesa(t), rol)!;
+    assert.ok(ops.every((x) => x.perna === undefined), `la ${rol}, perna pleacă`);
+    assert.ok(programDinDocument(cuOperatii(t, ops)).ok, rol);
+  }
 });

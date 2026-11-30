@@ -18702,6 +18702,24 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
   fum, bună.
 
 
+## 2026-11-30 — 16.B↑e-1…e-3: Raised Round, perna ridicată pe distanță, freza dreaptă pe bandă, înălțimea scalată (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4). **Started:** 30.11, 07:40, pe `wip/16.B-etapa16`, după unirea lui 16.B↑d-4.
+**Completed:** 30.11, 09:13 (codul; porțile în CI).
+
+- **Precizarea §4, întâi:** secțiunea teșirii citită de la față, pe muchia de sus a insulei; ținta, cota pe inel, inelele,
+  banda, trecerile și sensul, pe hârtie; sub-feliile e-1…e-6 (e-3, înălțimea scalată, implicită; e-4, documentul, cu numărul
+  cerut sesiunii principale).
+- **e-1:** `src/cam/perna.ts`, lucrarea pură a pernei ridicate pe distanță; perna adâncită pe distanță e teșirea. Teșirea,
+  octet cu octet (`maximSigur`, `motivComun`, comune). Lângă creasta unei părți înguste, cota pe inel trece pe deasupra, dar
+  suprafața iese: probat pe o fâșie mai îngustă decât 2w.
+- **e-2:** freza dreaptă pe bandă, pe niveluri, iar bila doar pe bucățile ei neatinse; probat și pe colțul unui L.
+- **e-3:** înălțimea scalată pe lățimea locală (implicită): σ' = w·σ / (σ + e), cota pe puncte de-a lungul inelului, cu e-ul
+  fiecăruia luat în partea sigură, profilul simplificat doar pe deasupra. Distanța la axă căutată de la cea a punctului vecin
+  (17 s → 0,7 s pe fâșia probei). La un colț ascuțit, creasta merge până în colț (axa ca la V-carve): alegere la owner.
+- **Otrăvurile:** e-1, 25 / 25 (T03, echivalentă, scoasă); ancorele mutate din `16.B-d.py` (Z05, R01), prinse.
+- **Mărimea:** perna nu e legată încă de lucrare (e-4), deci aplicația nu se schimbă.
+
 ## 2026-11-30 — Felia 3.Cr: semnul din bara lui Easy 3Draw e cărămida (sesiune cloud)
 
 **Prompt:** „continua”
@@ -18743,3 +18761,24 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
   1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46402834656, verde; pe test din
   12:47; proba de fum, bună.
 
+
+## 2026-11-30 — 16.B↑e-4: perna în document (v39) și legată în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4); numărul schemei, v39, dat de sesiunea principală (mesaj între sesiuni, 11:17, ora
+României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. **Completed:** 30.11, 10:31 (porțile în CI).
+
+- **Documentul v39:** `perna` pe operație (`sens`, `inaltime`, `margine`), ușa judecă doar forma; migrarea v38 → v39 doar pe
+  număr, un v38 care are deja `perna` e o ciocnire; oracolul documentului, probele pe v39, corpusul de aur (v38 scrisă de
+  ultimul ei commit, `3be80fc`). Următorul număr liber, v40.
+- **Lucrarea:** o teșire cu `perna` trece prin `traseuPerna` (fără câmp, programul de azi, octet cu octet); pe alt fel,
+  refuzată; etichetele spun „pernă”. Banda pernei ridicate e judecată față de regiunea păstrată (`verificaBanda`): voie în
+  foaia liberă, în deșeu și în piesa ei, nu în altă piesă și nici din gaură în piesa din jur; motivul spune cea mai adâncă
+  intrare. La felul schimbat (rolul, rândul exportului), `perna` pleacă.
+- **Curățenie:** în `distantaAxa`, bucla de dublare era moartă (`distanta(q, prag)` caută singură mai departe); scoasă.
+- **Otrăvurile:** e-4 19 / 19 (B01 prinsă după proba piesei subțiri de lângă contur); e-3 10 / 10 (S05, S07, S11 echivalente,
+  scoase); e-2 9 / 9 (F05 prinsă pe proba nouă); restul lui e-1 prins.
+- **Suita unitară întreagă, local:** 11 757 / 11 770 (12 sărite), o cădere: traducerea rândurilor schimbate, refăcută
+  (`documentatie`, `traducere`: 28 / 28).
+- **Mărimea:** pornirea 114,1 kB (+0), cu ușa 120,5, cu ușa și Atelierul 120,8 / 125 (+0,1, câmpul în schemă); totalul
+  1 041,8 / 1 200 (+2,7). Build-ul determinist, identic.
+- **`main` adus** (`260804b9`, unirea 112), cu DEVLOG-ul îmbinat de `rezolva-devlog.py`.

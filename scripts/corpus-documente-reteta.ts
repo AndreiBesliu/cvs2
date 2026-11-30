@@ -401,6 +401,19 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     d['foi'][0]['instante'].push({ id: 'vaza', piesa: 'vaza', x: 470, y: 230, rotire: 0 });
     d['rev'] += 1;
   },
+  // v39 (ADR 0306 §4, „Documentul (v39)”): o pernă ridicată (Raised Round) pe un dreptunghi de 50 × 30 mm cu colțurile de
+  // 12 mm: secțiunea rotundă convexă de 3 mm, înălțimea scalată pe lățimea locală, banda coborâtă de 8 mm, cu fundul plat pe
+  // bandă (freza dreaptă Ø6), la 4 mm.
+  39: (d) => {
+    adaugaPiesa(d, 'perna', { tip: 'dreptunghi', latime: 50, inaltime: 30, razaColt: 12 }, 140, 120, {
+      tip: 'tesire', latura: 'interior', adancime: 4, pas: 2, pasLateral: 0.5,
+      scula: { numar: 9, nume: 'Bilă 6', diametru: 6, forma: { tip: 'bila' } },
+      tesire: { sectiune: { fel: 'rotund', raza: 3, spre: 'convex' } },
+      perna: { sens: 'ridicat', inaltime: 'latime', margine: 8 },
+      fundPlat: { scula: { numar: 1, nume: 'freza plata', diametru: 6 }, pasLateral: 2.4 },
+    });
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;
