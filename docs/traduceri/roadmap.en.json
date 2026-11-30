@@ -349,6 +349,10 @@
       "ro": "3.Xh-3 (fereastra bibliotecii)",
       "en": "3.Xh-3 (the library window)"
     },
+    "0d7429f3e7d23b28": {
+      "ro": "Rețeaua modelului în fișierul `.cvs2`",
+      "en": "The model's mesh in the `.cvs2` file"
+    },
     "0da09ca333b050bc": {
       "ro": "Centrarea pe foaie",
       "en": "Centring on the sheet"
@@ -2568,6 +2572,10 @@
     "6cf8917a733bdadb": {
       "ro": "Calculul CAM în bazinul de workere, adus din etapa 4",
       "en": "CAM computing in the worker pool, brought forward from stage 4"
+    },
+    "6cfd477e4cad09f2": {
+      "ro": "**Rețeaua modelului în fișierul `.cvs2`** (ADR 0350 §2, ADR 0370 §3): felul nou de resursă `model`, sub `resurse/modele/<amprenta>.cvm`, cu octeții canonici „CVM1” (`src/app/fisierCvs2.ts`); „Salvează ca fișier…” strânge rețelele pe care le numește documentul, iar „Deschide un fișier…” le pune în baza modelelor (`src/app/proiectFisier.ts`); „Fără imagini și reliefuri” le lasă și pe ele afară. Corpusul și oracolul Python, cu rețeaua unui triunghi pe hârtie; proba unitară a formatului; otrăvurile 3 / 3. Strângerea și punerea la loc din browser se probează în e2e cu 20.1↑c-7, când un model se poate pune pe planșă.",
+      "en": "**The model's mesh in the `.cvs2` file** (ADR 0350 §2, ADR 0370 §3): the new resource kind `model`, under `resurse/modele/<amprenta>.cvm`, with the canonical “CVM1” bytes (`src/app/fisierCvs2.ts`); “Save as file…” gathers the meshes the document names, and “Open a file…” puts them in the models' database (`src/app/proiectFisier.ts`); “Without images and reliefs” leaves them out too. The corpus and the Python oracle, with the mesh of one triangle on paper; the unit test of the format; the poisons 3 / 3. Gathering and restoring from the browser are tested in e2e with 20.1↑c-7, when a model can be put on the board."
     },
     "6d2b44c49be4450e": {
       "ro": "Printează o elice de barcă (fila „Elice”, piesa „Elice de barcă”: cea implicită, Ø40 cu 3 palete, apoi una cu capac), fără suport, cu partea dinspre barcă pe masă și cu o margine de aderență (brim) din slicer: butucul trebuie să intre pe un ax LEGO, iar dedesubtul paletelor să nu cadă; încearc-o în apă, pe un motor LEGO",

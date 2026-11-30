@@ -128,6 +128,10 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** pentru `--istorie`, clona trebuie să aibă istoria întreagă (`git fetch --unshallow`); o versiune nouă
     a schemei cere două commit-uri (întâi schema, apoi corpusul, cu rândul ei în `ISTORIE` pe primul). Un câmp derivat
     ținut în document (`marime`) se scrie din nou de orice cod care schimbă așezarea: scalarea din mânere o înmulțește.
+- 30.11: **20.1↑c-6 gata pe ramură**: rețeaua modelului în fișierul `.cvs2` (felul `model`, `resurse/modele/<amprenta>.cvm`),
+  strânsă și pusă la loc de `proiectFisier.ts`, cu corpusul și oracolul Python. Proba e2e a strângerii din browser vine cu
+  20.1↑c-7. **De spus liniei Proiectelor:** bifa „Fără imagini și reliefuri” lasă afară și modelele; eticheta ar putea spune
+  „Fără imagini, reliefuri și modele”.
 
 ## Deciziile owner-ului
 

@@ -329,6 +329,15 @@ de aici, nu din cod:
 - **Probele:** cazurile pe hârtie `VALIDE_V38` / `REFUZATE_V38` (`test/oracles/document.cazuri.ts`, 6 valide și 27 de
   refuzuri), `test/unit/document.v38.oracol.test.ts`, corpusul de aur la v38 (piesa „Vaza”).
 
+## Implementarea (20.1↑c-6): rețeaua în fișierul `.cvs2`
+
+Gata pe 30.11.2026. Felul nou de resursă `model` al fișierului proiectului (ADR 0370 §3): octeții canonici „CVM1” ai rețelei
+(ADR 0351 §1), sub `resurse/modele/<amprenta>.cvm`, cu amprenta lor SHA-256 verificată la deschidere, ca la celelalte
+resurse. „Salvează ca fișier…” strânge rețelele pe care le numește documentul (o rețea lipsă din browser se numără la
+„lipsă”), „Deschide un fișier…” le pune în baza modelelor, iar „Fără imagini și reliefuri” le lasă și pe ele afară (eticheta
+bifei rămâne a liniei Proiectelor). Corpusul (`scripts/cvs2-corpus.ts`) și oracolul Python (`test/oracles-py/cvs2_fisier.py`)
+au rețeaua unui triunghi, cu octeții pe hârtie.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

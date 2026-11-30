@@ -18620,3 +18620,14 @@ liniei.
 
 - `main` (`61fb58ca`, v37) adus în ramură; forma `model` în schema ușii, migrarea v37 → v38, `faraContur`; oracolul
   documentului la v38, cazurile pe hârtie, proba v38; probele pe versiunea curentă; corpusul de aur la v38.
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-6, rețeaua modelului în fișierul `.cvs2` (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, asteapta v35 si continua” (owner-ul); sesiunea principală, 30.11, 05:10: c-6 înaintea lui c-7, eventual
+raportate împreună.
+
+**Started:** 05:15.
+**Completed:** 05:40.
+
+- Felul de resursă `model` în `fisierCvs2.ts`, strângerea și punerea la loc în `proiectFisier.ts`, corpusul și oracolul
+  Python, proba unitară, otrăvurile (3 / 3). Otrăvurile lui c-5: 13 / 13 prinse.
