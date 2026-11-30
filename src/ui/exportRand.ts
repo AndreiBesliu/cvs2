@@ -493,6 +493,8 @@ export type SectiuneTesireRand =
   | { readonly fel: 'v'; readonly unghi: number }
   | { readonly fel: 'rotund'; readonly raza: number; readonly spre: 'convex' | 'concav' }
   | { readonly fel: 'puncte'; readonly puncte: readonly (readonly [number, number])[] };
+/** Perna teșirii (ADR 0306 §4), ca în document, fără cheile necunoscute (le păstrează scrierea). */
+export type PernaRand = { readonly sens: 'ridicat' | 'adancit'; readonly inaltime: 'latime' | 'distanta'; readonly margine?: number };
 /** Felul peretelui pe rând: în V, rotunjit (sfertul de cerc convex), scobit (concav), linia frântă (doar arătată). */
 export type FelPereteRand = 'v' | 'convex' | 'concav' | 'puncte';
 /** Peretele implicit al unei teșiri noi (ADR 0306 §3, ca rolul din Tăierea): V-ul de 90° inclus. */
@@ -511,6 +513,35 @@ export function sectiuneDinRand(p: Pick<Rand, 'perete' | 'unghiPerete' | 'razaPe
   }
   const r = citesteNumar((p.razaPerete ?? '').trim());
   return r !== null && r > 0 && r <= MARGINI_OPERATIE.adancime ? { fel: 'rotund', raza: r, spre: fel } : null;
+}
+
+/**
+ * Câmpurile rândului din perna documentului (felia 16.B↑e-6): fără pernă, „” cu înălțimea pe lățime; marginea a pernei sau,
+ * altfel, cea implicită a rolului din Tăierea (2·D rotunjit în sus la mm), ca o pernă aleasă acum să pornească de la ea.
+ */
+export function campuriPerna(p: { readonly sens: 'ridicat' | 'adancit'; readonly inaltime: 'latime' | 'distanta'; readonly margine?: number } | undefined,
+  diametru: number, text: (x: number) => string = String): Pick<Rand, 'perna' | 'inaltimePerna' | 'marginePerna'> {
+  return { perna: p?.sens ?? '', inaltimePerna: p?.inaltime ?? 'latime', marginePerna: text(p?.margine ?? Math.ceil(2 * diametru)) };
+}
+
+/**
+ * Perna scrisă de Exportă (felia 16.B↑e-6): null fără pernă; la ridicată, cu marginea (cerută, un număr cel puțin diametrul
+ * frezei, când acela se citește); la adâncită, fără margine (nu schimbă nimic; scrierea o păstrează pe cea din document);
+ * `undefined` când marginea ridicatei e greșită.
+ */
+export function pernaDinRand(p: Pick<Rand, 'perna' | 'inaltimePerna' | 'marginePerna' | 'diametruScula'>): PernaRand | null | undefined {
+  if (!p.perna) return null;
+  const inaltime = p.inaltimePerna ?? 'latime';
+  if (p.perna === 'adancit') return { sens: 'adancit', inaltime };
+  if (campuriPernaGresite(p).length > 0) return undefined;
+  return { sens: 'ridicat', inaltime, margine: citesteNumar((p.marginePerna ?? '').trim())! };
+}
+
+/** Marginea pernei ridicate greșită (felia 16.B↑e-6): de necitit, cel mult 0 sau sub diametrul frezei (lucrarea ar refuza-o). */
+export function campuriPernaGresite(p: Pick<Rand, 'perna' | 'marginePerna' | 'diametruScula'>): ReadonlyArray<'margine-perna'> {
+  if (p.perna !== 'ridicat') return [];
+  const m = citesteNumar((p.marginePerna ?? '').trim()), d = citesteNumar(p.diametruScula);
+  return m === null || !(m > 0) || (d !== null && d > 0 && m < d) ? ['margine-perna'] : [];
 }
 
 /** Câmpurile peretelui greșite (felia 16.B↑d-4), doar ale felului ales: unghiul la V, raza la sfertul de cerc. */
@@ -749,6 +780,11 @@ export type ValoriOperatie = {
   readonly pasLateral?: number;
   /** Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4), ca în document; doar pe `tip: 'tesire'`. */
   readonly tesire?: { readonly sectiune: SectiuneTesireRand };
+  /**
+   * Perna teșirii (ADR 0306 §4, felia 16.B↑e-6), doar pe `tip: 'tesire'`: sensul, înălțimea și, la perna ridicată, marginea
+   * benzii; `null` = fără pernă (scrisă, o scoate); lipsă = neschimbată.
+   */
+  readonly perna?: PernaRand | null;
   /** Coborârea în buzunar (ADR 0076); lipsă = plonjarea dreaptă. */
   readonly coborare?: Coborare;
   /** Decalarea marginii profilate (ADR 0306 §5, felia 16.B↑a), în mm; lipsă = 0 (câmpul pleacă). */
@@ -1175,6 +1211,11 @@ export type Rand = {
    * Lipsă (un rând care n-a fost niciodată teșire): V-ul de 90°, raza goală.
    */
   readonly perete?: FelPereteRand; readonly unghiPerete?: string; readonly razaPerete?: string;
+  /**
+   * Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): „” fără pernă, ridicată sau adâncită; înălțimea (pe lățime sau din distanță) și
+   * marginea benzii, ca text (doar la ridicată se citește).
+   */
+  readonly perna?: '' | 'ridicat' | 'adancit'; readonly inaltimePerna?: 'latime' | 'distanta'; readonly marginePerna?: string;
   readonly puncteTesire?: readonly (readonly [number, number])[];
   /** Găurirea: la al câtelea pas iese freza din gaură, ca text. */
   readonly retragereCompleta: string;

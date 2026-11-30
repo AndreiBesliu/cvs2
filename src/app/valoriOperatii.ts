@@ -315,6 +315,11 @@ function tesireScrisa(o: Operatie, v: ValoriOperatie | undefined, scula: SculaOp
   for (const k of STRAINE_TESIRII) delete r[k];
   if (fundPlat) r['fundPlat'] = fundPlat;
   else delete r['fundPlat'];
+  // Perna (ADR 0306 §4, felia 16.B↑e-6): a rândului, îmbinată cu cea din document (o cheie necunoscută și marginea unei perne
+  // trecute pe adâncită rămân, cu ordinea cheilor la locul ei); `null` o scoate; lipsă, neschimbată.
+  if (v?.perna === null) delete r['perna'];
+  else if (v?.perna !== undefined) r['perna'] = { ...(o.perna ?? {}), ...v.perna };
+  else if (o.perna !== undefined) r['perna'] = o.perna;
   return r as Operatie;
 }
 
