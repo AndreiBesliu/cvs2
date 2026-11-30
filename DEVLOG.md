@@ -18794,3 +18794,13 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei, propozițiile schemei (v39 în `main`, următorul v40), decizia, indexul liniilor, nota
   sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 113 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 13:57 (bucla lui `2625c06c`).
+**Completed:** 30.11, 15:30.
+
+- **`2625c06c`** (unirea 113: perna ridicată, documentul v39): rapidul și completul 46412765407, verzi (unit
+  11 761 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46427807731,
+  verde; pe test din 15:25; proba de fum, bună.
+- PR-ul nou al ramurii frezelor: `AndreiBesliu/cvs2#109` (16.B↑e, cu e-5 și e-6).
+
