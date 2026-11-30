@@ -366,3 +366,15 @@ Datele noi ale catalogului (punctul 1):
   **18.21.0**, iar 18.20.0 a primit rândul ei de „ce e nou” (elicea de barcă); pachetul e unul singur, cu amândouă.
   Exemplele de mai sus („18.20.0 · din fișierul…”) rămân exemple. **Două linii care schimbă aceeași extensie iau, fiecare,
   versiunea următoare:** cea unită a doua își ia alta la aducerea lui `main`, cu rândul ei de „ce e nou” deasupra.
+
+## Implementarea (3.Cr): semnul din bara extensiei
+
+Felia 3.Cr (30.11.2026, în sesiunea cloud a liniei atelierului, la „continua” al owner-ului; Easy 3Draw 18.55.0) aplică
+alegerea 2a și barei de sus a planificatorului, care purta încă șina de lemn din v18 (ADR 0167, „Limite”):
+
+- `.marca` din `extensii/trenulet/sursa/planificator/body.html` are același desen ca `pictograma.svg` (plăcuța și cărămida),
+  la 24 px; rămâne ascuns cititorului de ecran și, pe telefon, ascuns de bară, ca înainte;
+- pagina de sine stătătoare (claude.ai, `planificator.html`) n-are fișierele pachetului, deci semnul din bară e o copie a
+  desenului, nu o imagine din pachet; `test/unit/trenulet.semn.test.ts` cere cele două desene la fel (formele, ordinea,
+  culorile, viewBox-ul), deci o schimbare a semnului se face în amândouă;
+- întrebarea owner-ului despre fondul semnului (gri-albăstrui, nu cremul din schiță) rămâne deschisă și cuprinde acum și bara.

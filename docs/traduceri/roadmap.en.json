@@ -141,6 +141,10 @@
       "ro": "Roadmap-ul în engleză",
       "en": "The roadmap in English"
     },
+    "05acdf7bfb5abbfa": {
+      "ro": "când deschizi Easy 3Draw",
+      "en": "when you open Easy 3Draw"
+    },
     "05bfb5d8de53c324": {
       "ro": "Utilizarea aplicației: dialogurile, clicurile fine, derularea și zoom-ul",
       "en": "App usage: dialogs, fine-grained clicks, scrolling and zoom"
@@ -180,6 +184,10 @@
     "06f42f4c63cc52bd": {
       "ro": "înaintea unirii lui 3.Xh",
       "en": "before 3.Xh is merged"
+    },
+    "071cc354d6cb3ce0": {
+      "ro": "Semnul din bara lui Easy 3Draw e cărămida",
+      "en": "The sign in Easy 3Draw’s top bar is the brick"
     },
     "072b9e6cb83e4eaf": {
       "ro": "**PWA offline, adusă din etapa 4** (plăcile netăiate: `PLAN.md` §4.6, punctul 7; ADR 0045): workerul la `/sw.js` (ia locul opritorului, șterge cache-urile ediției întâi), toată aplicația în cache (32 de fișiere, 218 kB; afară doar `/admin`), navigările din cache doar pentru `/`, `config.json` cu copie de rezervă, actualizarea oferită (la clic). Recenzia (12 constatări, una mare: login-ul Google) și reverificarea, remediate. **Pe test:** a doua încărcare din cache, 0 octeți din rețea; `/__/auth` și `/admin` din rețea.",
@@ -3093,6 +3101,10 @@
       "ro": "14.B↑: fila Sugestii",
       "en": "14.B↑: the Suggestions tab"
     },
+    "8125dfaf7eb2f6cf": {
+      "ro": "3.Cr (semnul din bară, ADR 0231 2a)",
+      "en": "3.Cr (the sign in the bar, ADR 0231 2a)"
+    },
     "817772890cf4a04b": {
       "ro": "când tipărești o formă din cvs2",
       "en": "when you print a shape from cvs2"
@@ -4029,6 +4041,10 @@
       "ro": "da",
       "en": "yes"
     },
+    "aa858c7538939f7c": {
+      "ro": "Easy 3Draw 18.55.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): deschide-l; în bara lui de sus, în locul șinei de lemn, e cărămida, aceeași ca în bibliotecă și pe fila extensiei. Spune dacă rămâne așa, cu fondul gri-albăstrui (aceeași întrebare ca la 3.Xh-1, acum și pentru bară), sau alt fond",
+      "en": "Easy 3Draw 18.55.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): open it; in its top bar, instead of the wooden rail, there is the brick, the same as in the library and on the extension’s tab. Say whether it stays like this, with the grey-blue background (the same question as at 3.Xh-1, now for the bar too), or another background"
+    },
     "aa8b2a040d1d8ef3": {
       "ro": "Unitatea implicită a unui WMF fără antet placeable (ADR 0117, întrebarea 1: implicit 1/96 țol, ca LibreOffice; sau mm, ca la un DXF fără unități) și un WMF real din programele tale (CorelDRAW, ArtCAM, AutoCAD), de încercat pe instanța de test",
       "en": "The default unit of a WMF without a placeable header (ADR 0117, question 1: 1/96 inch by default, as in LibreOffice; or mm, as for a DXF without units) and a real WMF from your programs (CorelDRAW, ArtCAM, AutoCAD), to try on the test instance"
@@ -4864,6 +4880,10 @@
     "ced4028bab2802b4": {
       "ro": "Easy 3Draw 18.34.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): **alipirea** din vederea „Modelul”. Pune o cărămidă în model, alege un punct de pe ea (sau un număr din „Prinderile ei”), apoi „Alipește în model” cu altă piesă: spune dacă se așază unde te aștepți și dacă punctele sunt ușor de nimerit. Mută și rotește baza: piesa alipită trebuie să o urmeze. Încearcă un ax într-o grindă și o roată pe ax (cu „Glisează”), „Altă prindere”, „Alt loc pe bază”, „Rotește ↻” și „Desprinde”. Spune ce lipsește ca să clădești ceva adevărat (orientarea de mână și verificarea vin în feliile următoare)",
       "en": "Easy 3Draw 18.34.0 (from the Library, on the `biblioteca` channel or on the main test address, once published): **attaching** in the Model view. Put a brick in the model, choose a dot on it (or a number under “Its connections”), then “Attach in the model” with another piece: say whether it lands where you expect and whether the dots are easy to hit. Move and rotate the base: the attached piece must follow it. Try an axle in a beam and a gear on the axle (with “Slide”), “Other connection”, “Other place on the base”, “Rotate ↻” and “Detach”. Say what is missing to build something real (manual orientation and checking come in the next slices)"
+    },
+    "cf0097c3f2895ed2": {
+      "ro": "**Semnul din bara lui Easy 3Draw e cărămida** (fără mașină; la „continua” al owner-ului, ultima din lista rămasă a liniei; ADR 0231, alegerea 2a, aplicată și barei; Easy 3Draw 18.55.0). De ce ea: ADR 0167 lăsase semnul „pentru altă decizie, cu schiță”, iar ADR 0231 l-a ales (cărămida) doar pentru pachet, bibliotecă, meniu și fila din cvs2; bara planificatorului purta încă șina de lemn din v18. **Pagina:** `.marca` din `body.html` are desenul din `pictograma.svg` (plăcuța și cărămida), la 24 px, ascuns cititorului de ecran și, pe telefon, de bară. Proba, scrisă întâi: unitară (`trenulet.semn.test.ts`, 3 teste: același desen ca în pachet, cu formele, ordinea, culorile și viewBox-ul; pătrat, între 20 și 32 px, fără culorile lemnului; ascuns). Privirea: bara pe ambele teme. Otrăvurile: `3.Cr.py`, 10 / 10, din prima rulare. Doar pachetul extensiei; niciun motor și nicio piesă schimbate.",
+      "en": "**The sign in Easy 3Draw’s top bar is the brick** (no machine; at the owner’s “continua”, the last item in the line’s remaining list; ADR 0231, choice 2a, applied to the bar too; Easy 3Draw 18.55.0). Why this one: ADR 0167 left the sign “for another decision, with a sketch”, and ADR 0231 chose it (the brick) only for the package, the library, the menu and the tab in cvs2; the planner’s bar still carried the wooden rail from v18. **The page:** `.marca` in `body.html` has the drawing from `pictograma.svg` (the tile and the brick), at 24 px, hidden from screen readers and, on a phone, by the bar. The test, written first: unit (`trenulet.semn.test.ts`, 3 tests: the same drawing as in the package, with the shapes, their order, the colours and the viewBox; square, between 20 and 32 px, without the wood colours; hidden). The look: the bar in both themes. Mutations: `3.Cr.py`, 10 / 10, on the first run. Only the extension package; no engine and no piece changed."
     },
     "cf05c87d95b55d36": {
       "ro": "Documentul simplu și cel comprimat, deschise ca proiecte",

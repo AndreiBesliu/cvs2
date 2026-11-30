@@ -18701,3 +18701,17 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
   funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46374249124, verde; pe test din 09:33; proba de
   fum, bună.
 
+
+## 2026-11-30 — Felia 3.Cr: semnul din bara lui Easy 3Draw e cărămida (sesiune cloud)
+
+**Prompt:** „continua”
+**Started:** 30.11, 08:04. **Completed:** 30.11, 08:14 (orele, după ceasul containerului).
+
+- **De ce 3.Cr:** ultima din lista rămasă a liniei („lanțul și întinzătorul șenilei, știfturile pe o formă liberă și semnul
+  din bară”). ADR 0231 (2a) alesese cărămida ca semn al lui Easy 3Draw, dar bara planificatorului purta încă șina de lemn din
+  v18. Nicio decizie nouă: nota „Implementarea (3.Cr)” în ADR 0231, o paranteză în „Limitele” ADR 0167.
+- **Pagina:** `.marca` din `body.html` are desenul din `pictograma.svg`, la 24 px, ascuns cititorului de ecran.
+- **Proba**, scrisă întâi și văzută căzând pe șină: `trenulet.semn.test.ts` (3 teste: același desen ca în pachet; pătrat,
+  20–32 px, fără culorile lemnului; ascuns). Privirea: bara pe ambele teme. Lotul unitar al pluginului, 551 / 551.
+- **Otrăvurile:** `3.Cr.py`, 10 / 10, din prima rulare.
+- **Mărimea:** Easy 3Draw 18.55.0; aplicația, neschimbată. Nimic pe server.
