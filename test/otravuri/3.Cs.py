@@ -1,6 +1,9 @@
 # Lista de otrăvuri a feliei 3.Cs (secțiunile orizontale ale unei plase și treptele ei; ADR 0342), 30.11.2026, alese de
 # autor: vârful pe plan, sensul segmentelor, legarea pe muchii, sudura, curățarea, unirea nonzero, orientarea după adâncime,
 # straturile, egalitatea a două straturi, consola (toleranța, golul), simplificarea dinaintea offsetului.
+# Scoase după prima rulare, cu codul lor: V02 (segmentele întoarse toate: regula nonzero și orientarea după adâncime dau
+# aceeași regiune), V03 (ordinea capetelor muchiei: fiecare punct al buclei îl dă un singur triunghi), V07 (triunghiul
+# strâns de sudură: dă un segment de lungime zero, scos la curățare).
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -13,13 +16,9 @@ def o(id, fis, vechi, nou, set, ce):
 S = 'src/model3d/sectiuni.ts'
 
 o('V01', S, 'const sus = id.map((q) => v[3 * q + 2]! >= z);', 'const sus = id.map((q) => v[3 * q + 2]! > z);', 'sect', 'vârful pe plan socotit sub el')
-o('V02', S, 'if (sus[i]) { inceput = cheie(id[i]!, id[j]!); pi = peMuchie(id[i]!, id[j]!); } else capat = cheie(id[i]!, id[j]!);',
-  'if (!sus[i]) { inceput = cheie(id[i]!, id[j]!); pi = peMuchie(id[i]!, id[j]!); } else capat = cheie(id[i]!, id[j]!);', 'sect', 'segmentele întoarse (exteriorul orar)')
-o('V03', S, 'const [p, q] = i < j ? [i, j] : [j, i];', 'const [p, q] = [i, j];', 'sect', 'punctul de pe muchie din ordinea triunghiului (nu la bit pe ambele)')
 o('V04', S, 'if (urm?.includes(i)) break;\n      return null;', 'break;', 'sect', 'un lanț deschis închis cu forța')
 o('V05', S, 'const SUDURA_RELATIVA = 1e-7;', 'const SUDURA_RELATIVA = 0;', 'sect', 'fără sudură')
 o('V06', S, 'const SUDURA_RELATIVA = 1e-7;', 'const SUDURA_RELATIVA = 1e-2;', 'sect', 'sudura prea largă (strânge vârfuri adevărate)')
-o('V07', S, "if (id[0] === id[1] || id[1] === id[2] || id[0] === id[2]) continue; // un triunghi strâns de sudură", '', 'sect', 'triunghiurile strânse de sudură păstrate')
 o('V08', S, 'if (d <= EPS_COLINIAR) { schimbat = true; continue; }', 'if (d < 0) { schimbat = true; continue; }', 'sect', 'vârfurile coliniare păstrate')
 o('V09', S, "const r = normalizeaza(cai, { regula: 'nonzero' });", "const r = normalizeaza(cai, { regula: 'evenodd' });", 'sect', 'corpurile suprapuse citite par-impar (suprapunerea devine gaură)')
 o('V10', S, 'return n % 2 === 0 ? t : inverseaza(t);', 'return t;', 'sect', 'golurile lăsate în sens trigonometric')

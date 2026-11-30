@@ -5,8 +5,9 @@
  *
  * - **Secțiunea la z** e regiunea plasei de chiar sub planul z: un vârf cu z_v ≥ z se socotește deasupra (o perturbare
  *   simbolică), deci niciun triunghi nu e „pe plan”, iar fiecare triunghi tăiat dă exact un segment, cu capetele pe două
- *   muchii. Punctul de pe o muchie se socotește din capetele ei în ordinea lor lexicografică, deci cele două triunghiuri ale
- *   muchiei dau același punct, la bit, iar segmentele se leagă după muchie, fără toleranță.
+ *   muchii. Segmentele se leagă după muchie (perechea de vârfuri sudate), fără toleranță pe puncte: fiecare punct al buclei
+ *   îl dă un singur triunghi, cel pe care muchia coboară sub plan. Un triunghi strâns de sudură (două vârfuri unul) dă un
+ *   segment de lungime zero, scos la curățare.
  * - **Sensul** vine din ordinea vârfurilor (normala în afară): segmentul pleacă de pe muchia care coboară sub plan și ajunge
  *   pe cea care urcă deasupra, parcursă în ordinea triunghiului. Așa, exteriorul iese trigonometric și golurile orare.
  * - **Corpurile care se suprapun** (motorul lui Easy 3Draw face o piesă din corpuri închise care se suprapun puțin) se unesc
@@ -86,9 +87,8 @@ function bucle(P: Pregatita, z: number): Punct[][] | null {
   const { v, t } = P;
   const a: Punct[] = [], sfarsit: number[] = [];
   const dupaInceput = new Map<number, number[]>();
-  /** Punctul în care muchia (i, j) taie planul z, din capete în ordinea numerelor lor (la fel pe ambele triunghiuri). */
-  const peMuchie = (i: number, j: number): Punct => {
-    const [p, q] = i < j ? [i, j] : [j, i];
+  /** Punctul în care muchia p–q taie planul z (îl socotește doar triunghiul pe care muchia coboară sub plan: unul singur). */
+  const peMuchie = (p: number, q: number): Punct => {
     const u = (z - v[3 * p + 2]!) / (v[3 * q + 2]! - v[3 * p + 2]!);
     return { x: v[3 * p]! + u * (v[3 * q]! - v[3 * p]!), y: v[3 * p + 1]! + u * (v[3 * q + 1]! - v[3 * p + 1]!) };
   };
@@ -96,7 +96,6 @@ function bucle(P: Pregatita, z: number): Punct[][] | null {
   const cheie = (i: number, j: number): number => (i < j ? i * 67108864 + j : j * 67108864 + i);
   for (let k = 0; k < P.n; k++) {
     const id = [t[3 * k]!, t[3 * k + 1]!, t[3 * k + 2]!];
-    if (id[0] === id[1] || id[1] === id[2] || id[0] === id[2]) continue; // un triunghi strâns de sudură
     const sus = id.map((q) => v[3 * q + 2]! >= z);
     if (sus[0] === sus[1] && sus[1] === sus[2]) continue;
     let inceput = -1, capat = -1, pi: Punct | null = null;

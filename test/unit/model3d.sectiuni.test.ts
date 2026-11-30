@@ -135,6 +135,20 @@ test('vârfurile aproape identice (o cusătură, ca la un STL scris pe felii) se
   aproape(r.arie, 200);
 });
 
+test('sudura e doar a vârfurilor aproape identice: o placă de 0,1 mm rămâne placă', () => {
+  const r = sectiune(plasa(cutie(0, 0, 0, 20, 20, 0.1)), 0.05);
+  assert.ok(r.ok);
+  aproape(r.arie, 400);
+});
+
+test('lângă vârful unei piramide, bucla de arie neglijabilă nu strică secțiunea', () => {
+  for (const z of [10 - 1e-7, 10 - 1e-9]) {
+    const r = sectiune(new Float64Array(trunchi(10, 0, 0, 10)), z);
+    assert.ok(r.ok, r.ok ? '' : `${r.motiv} ${r.detaliu ?? ''}`);
+    assert.ok(r.arie < 1e-10, `${r.arie}`);
+  }
+});
+
 test('o plasă deschisă (un triunghi lipsă) se refuză', () => {
   const t = cutie(0, 0, 0, 10, 10, 5);
   const r = sectiune(new Float32Array(t.slice(0, t.length - 9)), 2);
@@ -195,6 +209,15 @@ test('toleranța: piramida întoarsă care iese cu 0,1 mm pe strat trece la 0,2;
   assert.ok(abrupta.ok);
   assert.ok(abrupta.consola);
   aproape(abrupta.consola.z, 0.3, 1e-6);
+});
+
+test('o consolă mică (o limbă de 2 mm care iese cu 0,3 mm peste stratul de dedesubt, la toleranța de 0,2) se vede', () => {
+  // limba pornește de la 1,85, deci iese din stratul 1,8–2,0; excesul peste toleranță: 0,1 × 2 = 0,2 mm²
+  const r = trepte(plasa(cutie(0, 0, 0, 10, 10, 2), cutie(4, 0, 1.85, 6, 10.3, 3)), { strat: 0.2, toleranta: 0.2 });
+  assert.ok(r.ok);
+  assert.ok(r.consola);
+  aproape(r.consola.z, 1.9, 1e-6);
+  assert.ok(r.consola.arie > 0.15 && r.consola.arie < 0.3, `aria consolei: ${r.consola.arie}`);
 });
 
 test('o puntă peste o gaură (rama cu capac) e consolă, deși conturul de afară nu iese', () => {
