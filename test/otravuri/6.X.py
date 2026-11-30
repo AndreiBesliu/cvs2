@@ -21,8 +21,8 @@ o('U02', C, "const bulge = Math.tan((Math.PI - fi) / 2);", "const bulge = Math.t
   'bulge-ul din unghiul înscris, nu din suplementul lui (arcul mic în locul celui mare)')
 o('U03', C, "if (Math.abs(cruce) <= 1e-9 * marime) return null;", "if (cruce === Infinity) return null;", 'unit',
   'punctele coliniare nu mai sunt refuzate')
-o('U04', C, "if (!(marime > 0) || (a.x === b.x && a.y === b.y)) return null;", "if (!(marime > 0)) return null;", 'unit',
-  'capetele în același punct nu mai sunt refuzate')
+o('U04', C, "if (Math.abs(cruce) <= 1e-9 * marime) return null;", "if (Math.abs(cruce) < 1e-9 * marime) return null;", 'unit',
+  'două puncte în același loc (produsul 0, mărimea 0) nu mai sunt refuzate')
 o('U05', C, "if (k <= 1) return {", "if (k <= 1e9) return {", 'unit', 'arcul de peste 180° rămâne un singur arc')
 o('U06', C, "const u = cerc.start + cerc.baleiaj / 2;", "const u = cerc.start + cerc.baleiaj / 3;", 'unit',
   'arcul mare, împărțit la o treime, nu la mijloc')
@@ -64,7 +64,7 @@ o('E04', U, "if (e.key === 'Escape') gata();", "if (e.key === 'Escape') scrie(p.
   'Esc scoate doar ultimul punct')
 o('E05', U, "        scrie(p.slice(0, -1));\n        scrieBaleiaj(0);", "        gata();", 'e2e', 'Backspace aruncă tot arcul început')
 o('E06', U, "      e.preventDefault();\n      e.stopImmediatePropagation();\n      if (e.key === 'Escape') gata();",
-  "      e.preventDefault();\n      if (e.key === 'Escape') gata();", 'e2e', 'Esc ajunge și la carcasă (schimbă unealta)')
+  "      if (e.key === 'Escape') gata();", 'e2e', 'tastele arcului început ajung și la editor (Esc schimbă unealta, Delete șterge selecția)')
 o('E07', U, "const f = s.fel === 'trei' ? formaArcTrei(a, b, r.q, e.shiftKey, minim)", "const f = s.fel === 'trei' ? formaArcTrei(a, b, r.q, false, minim)", 'e2e',
   'la clic, Shift nu mai face semicercul')
 o('E08', U, "      const r = lipit(e);\n      urmeaza(r.q);\n      setCursor(r.q);", "      const r = lipit(e);\n      setCursor(r.q);", 'e2e',

@@ -96,6 +96,12 @@ test('cele trei clicuri: Shift face semicercul de partea punctului; fără el, a
   const s0 = liber.forma.varfuri[0]?.s;
   assert.ok(s0 && s0.tip === 'A');
   aproape(s0.bulge, -1, 1e-12);
+  // Săgeata 5 pe coarda 20: bulge = săgeata / jumătatea corzii = 0,5 (pe deasupra, în sensul acelor).
+  const turtit = formaArcTrei(a, b, { x: 10, y: 5 }, false, 0.01);
+  assert.ok(turtit && turtit.forma.tip === 'cale');
+  const s1 = turtit.forma.varfuri[0]?.s;
+  assert.ok(s1 && s1.tip === 'A');
+  aproape(s1.bulge, -0.5, 1e-12);
   assert.equal(formaArcTrei(a, b, { x: 10, y: 0 }, false, 0.01), null, 'punctul pe coardă');
 });
 

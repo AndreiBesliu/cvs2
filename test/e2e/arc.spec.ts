@@ -112,6 +112,13 @@ test('Shift face semicercul de partea cursorului; Backspace scoate ultimul punct
   const d = await salvat(page, 1);
   expect(d.piese[0]?.radacina.forma.varfuri?.[0]?.s).toEqual({ tip: 'A', bulge: 1 });
 
+  // Arcul pus rămâne ales; cu alt arc început, Delete scoate punctul lui, nu arcul ales.
+  await clic(page, { x: 30, y: 80 });
+  await expect(arc(page)).toHaveAttribute('data-puse', '1');
+  await page.keyboard.press('Delete');
+  await expect(arc(page)).toHaveAttribute('data-puse', '0');
+  await expect(randuri(page)).toHaveCount(1);
+
   // Un al treilea punct chiar pe coardă nu face un arc: arcul început rămâne, pentru alt clic.
   await clic(page, { x: 30, y: 80 });
   await clic(page, { x: 90, y: 80 });

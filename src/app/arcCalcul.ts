@@ -28,8 +28,7 @@ export function bulgePrinTrei(a: P, b: P, m: P): number | null {
   const ux = a.x - m.x, uy = a.y - m.y, vx = b.x - m.x, vy = b.y - m.y;
   const cruce = ux * vy - uy * vx, punct = ux * vx + uy * vy;
   const marime = Math.hypot(ux, uy) * Math.hypot(vx, vy);
-  if (!(marime > 0) || (a.x === b.x && a.y === b.y)) return null;
-  // Coliniare: sinusul unghiului din `m`, sub o parte dintr-un miliard.
+  // Coliniare (și două puncte în același loc, unde produsul e 0): sinusul unghiului din `m`, sub o parte dintr-un miliard.
   if (Math.abs(cruce) <= 1e-9 * marime) return null;
   const fi = Math.atan2(Math.abs(cruce), punct);
   const bulge = Math.tan((Math.PI - fi) / 2);
