@@ -39,8 +39,9 @@ sesiunile, pune-le sa continue cu ce aveau la rand” al owner-ului, cu recomand
 nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `main` pe 29.11 (`73df8ba5`).** **3.Cp
 (întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
 recomandările aplicate; unită în `main` pe 29.11 (`bf9cc268`).** **3.Cq (știfturile LEGO pe forma din cvs2,
-ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; raportată sesiunii
-principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.55.0._
+ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; unită în `main` pe
+30.11 (`93f18ad4`).** Linia n-are felie pornită: una nouă, la cuvântul owner-ului. Versiunea următoare a pachetului:
+18.55.0._
 
 ## Numerele liniei
 
@@ -923,7 +924,7 @@ principale după aducerea lui `main`.** Versiunea următoare a pachetului: 18.55
 - **O piesă care se face din montajul editorului** (perechea, distanța) trebuie refăcută și când se schimbă câmpurile „doar ale
   editorului”: `montajul()` cheamă `schimbat()` doar pentru placa de întindere, ca zala să rămână aceeași piesă.
 
-## 3.Cq, gata (29.11, în cloud): știfturile LEGO pe forma din cvs2 (ADR 0288)
+## 3.Cq, gata (29.11, în cloud; unită în `main` în `93f18ad4`): știfturile LEGO pe forma din cvs2 (ADR 0288)
 
 - **De ce felia aceasta:** la „ok, continua cu felia urmatoare din nota liniei” (29.11, după 3.Cp), „știfturile LEGO pe o formă
   liberă” erau lăsate pentru o felie viitoare în ADR 0166 §D (fila „Din cvs2”) și stăteau în lista liniei de la unirea
