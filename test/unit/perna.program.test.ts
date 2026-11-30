@@ -162,6 +162,9 @@ test('banda pernei ridicate în piesa ei (tăiată pe exterior) e voie, și cân
 
 test('banda: o piesă mică chiar lângă contur (σ între −1,5 și −0,5) e prinsă de buclele dinspre perna, nu doar de marginea benzii', () => {
   assert.match(motivJob(doc([tesire({ perna: ridicata() }), exterior('pb', ['b'])], [dreptunghi('b', 44.5, 27, 1, 1)])), /regiunea păstrată: banda pernei lui i\/a (intră|stă) în piesa i\/b/);
+  // O fâșie la σ între −0,2 și −0,1: buclele de dincolo de −R (cea mai apropiată, la −3,243) n-o ajung; doar cele dintre −R și
+  // contur o prind.
+  assert.match(motivJob(doc([tesire({ perna: ridicata() }), exterior('pb', ['b'])], [dreptunghi('b', 44.1, 26, 0.1, 4)])), /regiunea păstrată: banda pernei lui i\/a (intră|stă) în piesa i\/b/);
 });
 
 test('banda: perna într-o gaură a altei piese intră în piesă dacă trece de marginea găurii; e voie dacă gaura e destul de mare', () => {
