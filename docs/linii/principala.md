@@ -157,6 +157,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 30.11.2026, seara (după a o sută douăzeci și una unire)
 
+- **Publicarea:** `091cab95` (unirea 121) e pe test din 22:36 (completul de pe `main` 46493981846, verde: unit 11 839 /
+  0, e2e 1 206 / 1 206, funcțiile pe emulatoare 146 / 146; `publica.yml` 46507887511); proba de fum, bună. **Pe test e
+  tot ce e în `main`.**
 - **30.11, 21:15: atelierul, 3.Cs (modulul secțiunilor) unit în `main`** (`b4adc2c9`, unirea 121, PR-ul `#116`);
   arborele unirii are codul lui `e935b901`; completul 46477693067 și rapidul, verzi. Fără interfață; mărimea,
   neschimbată.

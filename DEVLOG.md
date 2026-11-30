@@ -19009,3 +19009,10 @@ modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
 - **`b4adc2c9`** (3.Cs, `e935b901`, PR-ul `#116`): arborele unirii are codul commit-ului probat; completul 46477693067
   și rapidul, verzi.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 121 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare („Pe test publici liber”). **Started:** 30.11, 21:20. **Completed:** 30.11, 22:40.
+
+- **`091cab95`**: completul de pe `main` 46493981846 și rapidul, verzi; `publica.yml` 46507887511, verde; pe test din
+  22:36; proba de fum, bună.
