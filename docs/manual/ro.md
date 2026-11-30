@@ -1709,7 +1709,7 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **teșire** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+**V-carve**, **teșire** sau **pernă** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
 pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
@@ -1727,6 +1727,17 @@ mult cât conul ei. Fundul plat al unui V-carve rămâne, ca freză dreaptă a f
 dintr-un proiect care îl are deja. În fereastra exportului, teșirea e un cartonaș al **Tăieturii**: fișa ei are grupul
 **Peretele** (felul, unghiul sau raza, pasul lateral, cu secțiunea desenată) și **Fundul plat**, cu freza dreaptă (fără frezele
 de rest); trecut pe teșire acolo, un rând primește peretele în V la 90° și pasul de 10 % din freză.
+
+**Perna** (Raised Round) e o teșire cu perna ei: forma rămâne în relief ca o pernă, cu peretele teșirii pe margine. Sub rol,
+**Perna**: **Ridicată (insula rămâne sus)** (operația coboară și o bandă de jur împrejur, de lățimea din **Lățimea benzii din
+jur**, cel puțin cât freza; implicit 2 × freza, rotunjit în sus la mm) sau **Adâncită (scobită în formă)** (forma se scobește,
+ca o teșire până la axă; banda nu e). **Înălțimea pernei**: **Pe lățimea locală (creasta la față peste tot)** (implicit: secțiunea
+se întinde pe toată semilățimea fiecărei părți, deci o parte îngustă iese la fel de înaltă ca una lată) sau **Din distanța la
+margine** (secțiunea se ia de la contur, deci o parte mai îngustă decât peretele iese mai joasă). Peretele, pasul lateral și
+fundul plat sunt ai teșirii. Banda pernei ridicate nu intră în altă piesă: lucrarea o refuză, cu locul. Trecută pe **teșire**,
+forma își pierde perna (peretele rămâne); trecută pe alt rol, și peretele. În fereastra exportului, fișa teșirii are grupul
+**Perna**, înaintea peretelui: **fără**, **ridicată** sau **adâncită**, **Înălțimea** și, la ridicată, **Lățimea benzii (mm)**; o
+bandă mai îngustă decât freza oprește Exportă, cu motivul în grup.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece

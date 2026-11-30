@@ -43,8 +43,12 @@ lângă creastă inelele trec pe deasupra, dar suprafața iese, fiindcă fiecare
   pernei din `punctInauntru`), `perna` pleacă la alt fel (rolul, rândul exportului). Probele: `perna.program.test.ts`,
   `document.v39.oracol.test.ts`. Otrăvurile: e-4 19 / 19, e-3 10 / 10 (S05, S07, S11 echivalente, scoase), e-2 9 / 9, e-1
   întreagă.
-- **Urmează:** e-5 Tăierea (rolul „pernă” și câmpurile ei în panou; rolul „teșire” scoate atunci perna), e-6 fereastra
-  exportului (grupul pernei pe rândul teșirii), apoi 16.B↑f.
+- **e-5 gata:** rolul „pernă” în Tăierea (`rol.ts`: grupa cu marcaj, recunoașterea, perna implicită `pernaImplicita`; rolul
+  „teșire” o scoate; `rolPersonal.ts`: baza „pernă” e o teșire), câmpurile ei în panou (`CampuriTesire.tsx`), arborele, manualul.
+  Otrăvurile 17 / 17.
+- **e-6 gata:** grupul „Perna” pe rândul teșirii din fereastra exportului (`campuriPerna`, `pernaDinRand`,
+  `campuriPernaGresite` în `exportRand.ts`; scrierea prin îmbinare în `tesireScrisa`). Otrăvurile 12 / 12.
+- **Urmează:** 16.B↑f, fișa plăcii etapei 16 (canelura, încrucișările, teșirea, perna, marginea cu decalare).
 - **De ținut minte:** la perna ridicată, cota crește cu δ, deci a doua încercare a unui offset spre interior se face mai aproape
   de contur (`PRAGURI_INAUNTRU`), nu mai departe, ca la teșire; δ_H se caută cu pragul `PRAG_COTA` (cota calculată sare cu
   zecimi de micron pe palierul de la −H).
@@ -330,6 +334,9 @@ rand”), au intrat în `main` f-5 și g:
 
 ## Capcane
 
+- **Un rol nou în `ROLURI` schimbă cinci liste ale probelor e2e** (16.B↑e-5 a căzut în complet așa): `rol.spec.ts` (două),
+  `incrustatie.spec.ts`, `incrustatieDreapta.spec.ts` și `atelier.taiere.spec.ts` (butoanele, cu majusculă). Se rulează toate
+  cinci înaintea raportului, nu doar proba rolului.
 - **O otravă care scapă pe un caz simetric e doar a cazului** (16.B↑c, J03: cu Direcția inversă, un interval în mijlocul căii se oglindește în el însuși; prinsă pe o cale nesimetrică). La fel, un interval care trece peste primul vârf iese întreg din mers, deci unirea peste capăt se probează pe două intervale care se ating acolo (L07).
 - **Un mod nou al pânzei pornit din fereastra exportului intră în `modDinExport` (`src/app/App.tsx`)**: el ascunde fereastra (cu ce era scris în ea), oprește editorul, comenzile foii și bara selecției, ca la urechi. Ce scrie modul la „Gata” se calculează în modul adus la cerere (16.B↑c-2: `operatiiCuInversate`), nu în aplicație: acolo ar intra în pornire.
 - **Un pas al drumului se probează unde schimbă tăietura, nu unde e doar un nod în plus** (T06: nodul dintre două intervale apropiate contează doar când rampele lor se întâlnesc sub prima trecere).

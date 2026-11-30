@@ -50,6 +50,9 @@ function felModel(baza: Rol): { readonly tip: TipOperatie; readonly latura: Latu
     case 'vcarve':
     case 'tesire':
       return { tip: baza, latura: 'interior' };
+    // Perna (ADR 0306 §4) e o teșire; perna stă pe operația-model.
+    case 'perna':
+      return { tip: 'tesire', latura: 'interior' };
     // Locașul incrustației e un V-carve (ADR 0170 §2); valorile incrustației stau pe operația-model.
     case 'incrustatie-drept':
       return { tip: 'buzunar', latura: 'interior' };

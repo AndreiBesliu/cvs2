@@ -18783,6 +18783,37 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   1 041,8 / 1 200 (+2,7). Build-ul determinist, identic.
 - **`main` adus** (`260804b9`, unirea 112), cu DEVLOG-ul îmbinat de `rezolva-devlog.py`.
 
+## 2026-11-30 — 16.B↑e-5: rolul „pernă” în Tăierea (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4, sub-felia e-5). **Started:** 30.11, 10:32, pe `wip/16.B-etapa16`, după 16.B↑e-4.
+**Completed:** 30.11, 10:55 (porțile în CI).
+
+- **Rolul:** „pernă”, imediat după „teșire”, pe aceleași forme; o operație `tesire` cu `perna`, recunoscută separat de teșire
+  (grupa își declară perna). Perna implicită: ridicată, scalată pe lățime, marginea 2·D rotunjită în sus la mm (alegere la
+  owner). Perna refăcută rămâne; rolul „teșire” o scoate; rolul personalizat cu baza „pernă” e o teșire.
+- **Panoul:** Perna, Înălțimea pernei și, la ridicată, Lățimea benzii din jur, îmbinate în perna fiecărei operații; arborele
+  spune perna; manualul, în ambele limbi.
+- **Probele, întâi:** `rol.perna.test.ts` (7 / 7 roșie); `perna.spec.ts` (câmpurile, refuzul marginii 0, programul pe oracolul
+  simulării: banda la −3, nimic sub țintă, fața și foaia neatinse).
+- **Otrăvurile:** `16.B-e5.py`, 17 / 17 (R10 scăpase: un rol salvat cu baza „pernă” s-ar fi pierdut la reîncărcare; proba cere
+  acum și citirea lui din browser).
+- **Mărimea:** pornirea 114,1 kB (+0; cu ușa și Atelierul 120,8 / 125), totalul 1 042,2 / 1 200 (+0,4). Documentul neatins.
+
+## 2026-11-30 — 16.B↑e-6: perna pe rândul teșirii din fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4, sub-felia e-6). **Started:** 30.11, 10:46, pe `wip/16.B-etapa16`, după 16.B↑e-5.
+**Completed:** 30.11, 11:10 (porțile în CI).
+
+- **Grupul „Perna”**, înaintea peretelui: fără / ridicată / adâncită, înălțimea și, la ridicată, lățimea benzii; o bandă sub
+  freză oprește Exportă, cu motivul în grup. Exportă îmbină perna rândului în cea din document (fără schimbare, octet cu octet;
+  „fără” o scoate, iar rolul devine „teșire”).
+- **Probele, întâi:** `export.perna.test.ts` (roșie: funcțiile lipseau); `export.perna.spec.ts`; privirea, cu perna ridicată.
+- **Otrăvurile:** `16.B-e6.py`, 12 / 12 (W03 echivalentă: ramura moartă din `tesireScrisa`, scoasă cu ea).
+- **Mărimea:** pornirea 114,1 kB (+0; cu ușa și Atelierul 120,8 / 125), totalul 1 042,9 / 1 200 (+0,7). Documentul neatins.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 112 (Model: Claude Fable 5.2)
+
+
 ## 2026-11-30 — Sesiunea principală: unirea 113 (frezele, 16.B↑e-1…e-4: perna ridicată, documentul v39) (Model: Claude Fable 5.2)
 
 **Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei frezelor (`1666d04c`). **Started:** 30.11,

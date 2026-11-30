@@ -84,6 +84,10 @@ async function prinToate(page: Page): Promise<void> {
   await expect(e1.locator('[data-camp="raza-perete"]')).toBeVisible();
   await expect(e1.locator('[data-camp="fund-biblioteca"]')).toBeVisible();
   expect(await ceIese(page), 'teșirea rotunjită cu fundul plat').toEqual([]);
+  // Perna (ADR 0306 §4, felia 16.B↑e-6): ridicată, cu înălțimea și lățimea benzii la vedere.
+  await alege(e1, 'perna', 'ridicat');
+  await expect(e1.locator('[data-camp="margine-perna"]')).toBeVisible();
+  expect(await ceIese(page), 'perna ridicată').toEqual([]);
   // Canelura cu toroidala (ADR 0303, felia 16.A↑e-4): raza colțului, lângă forma frezei.
   await alege(e1, 'latura', 'pe-linie');
   await e1.locator('[data-camp="forma-scula"]').selectOption('toroidala');

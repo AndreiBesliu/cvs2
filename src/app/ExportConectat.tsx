@@ -309,6 +309,8 @@ function randuriFoii(
         // doar așa, `operatieCuRand`).
         ...(o.tip === 'tesire' && o.tesire ? {
           tip: 'tesire' as const, tesire: { sectiune: o.tesire.sectiune },
+          // Perna (ADR 0306 §4, felia 16.B↑e-6): sensul, înălțimea și marginea, fără cheile necunoscute (le păstrează scrierea).
+          perna: o.perna ? { sens: o.perna.sens, inaltime: o.perna.inaltime, ...(o.perna.margine !== undefined ? { margine: o.perna.margine } : {}) } : null,
           ...(o.pasLateral !== undefined ? { pasLateral: o.pasLateral } : {}),
           fundPlat: o.fundPlat ? {
             numar: o.fundPlat.scula.numar, diametru: o.fundPlat.scula.diametru, pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),

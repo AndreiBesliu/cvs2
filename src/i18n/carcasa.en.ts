@@ -552,6 +552,13 @@ export const enCarcasa = {
   'prop.tes.unghi': 'Included wall angle',
   'prop.tes.raza': 'Wall radius',
   'prop.tes.pas-lateral': 'Chamfer stepover',
+  'prop.tes.perna': 'Pillow',
+  'prop.tes.perna.ridicat': 'Raised (the island stays up)',
+  'prop.tes.perna.adancit': 'Sunk (hollowed into the shape)',
+  'prop.tes.perna.inaltime': 'Pillow height',
+  'prop.tes.perna.inaltime.latime': 'Scaled to the local width (crest at the face everywhere)',
+  'prop.tes.perna.inaltime.distanta': 'From the distance to the edge',
+  'prop.tes.perna.margine': 'Width of the band around',
   'prop.freza.valoare-v-varf': 'T{numar}, V {unghi}° with a {varf} mm tip, Ø{diametru} mm',
   'prop.fund': 'Flat floor',
   'prop.rest': 'Rest bits',
@@ -646,6 +653,14 @@ export const enCarcasa = {
   'arbore.tesire': {
     one: 'Chamfer on {n} contour: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
     other: 'Chamfer on {n} contours: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+  },
+  'arbore.perna.ridicat': {
+    one: 'Raised pillow on {n} contour: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+    other: 'Raised pillow on {n} contours: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+  },
+  'arbore.perna.adancit': {
+    one: 'Sunk pillow on {n} contour: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
+    other: 'Sunk pillow on {n} contours: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
   },
   'arbore.finisare': {
     one: 'Finishing on {n} relief: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',

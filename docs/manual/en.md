@@ -1773,7 +1773,7 @@ G-code** window, one card per operation (see [Exporting G-code](#export)); on ex
 
 The **Cutting role** can also be chosen in the properties panel, in the **Cutting** section, for any number of chosen shapes:
 **outside**, **inside**, **on the line**, **left** or **right** (on an open path), **pocket**, **drilling** (circles only),
-**V-carve**, **chamfer** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
+**V-carve**, **chamfer** or **pillow** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
 [The straight-walled inlay](#incrustatie-drept)). The list shows only the roles that fit all the chosen shapes; “—” when they have different roles. The role is the
 whole shape's: on a letter with holes, outside cuts the outline on the outside and the holes on the inside, while the pocket
 and the V-carve carve the letter with its holes in one go. When the role changes, the cutter, the direction, the depth and the
@@ -1793,6 +1793,18 @@ cuts it exactly, and the depth is at most its cone. A V-carve's flat bottom stay
 from points only comes from a project that already has one. In the export window the chamfer is a **Cut type** card: its sheet
 has the **Wall** group (the kind, the angle or the radius, the stepover, with the section drawn) and **Flat bottom**, with the
 straight cutter (without rest cutters); switched to chamfer there, a row gets the 90° V wall and a stepover of 10 % of the cutter.
+
+The **pillow** (Raised Round) is a chamfer with its pillow: the shape stays in relief like a cushion, with the chamfer's wall on its
+edge. Under the role, **Pillow**: **Raised (the island stays up)** (the operation also lowers a band all around, as wide as **Width
+of the band around**, at least the cutter; by default 2 × the cutter, rounded up to a millimetre) or **Sunk (hollowed into the
+shape)** (the shape is hollowed, like a chamfer down to the axis; no band). **Pillow height**: **Scaled to the local width (crest
+at the face everywhere)** (the default: the section spreads over each part's whole half-width, so a narrow part comes out as high
+as a wide one) or **From the distance to the edge** (the section is taken from the outline, so a part narrower than the wall
+comes out lower). The wall, the stepover and the flat bottom are the chamfer's. The raised pillow's band does not enter another
+part: the job refuses it, with the place. Switched to **chamfer**, the shape loses its pillow (the wall stays); switched to another
+role, the wall too. In the export window the chamfer's sheet has the **Pillow** group, before the wall: **none**, **raised** or
+**sunk**, **Height** and, when raised, **Band width (mm)**; a band narrower than the bit stops Export, with the reason in the
+group.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

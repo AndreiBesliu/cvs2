@@ -2,6 +2,8 @@
  * Câmpurile teșirii în secțiunea Tăierea (ADR 0306 §3, felia 16.B↑d-3), când toate operațiile alese sunt teșiri: peretele (în V,
  * rotunjit sau scobit; linia frântă din document doar se arată), unghiul sau raza lui și pasul lateral. Valorile se scriu pe
  * toate teșirile alese; cu valori diferite, câmpul e gol, iar lista arată „—”. Potrivirea cu freza și cu desenul e a lucrării.
+ * Când toate sunt perne (ADR 0306 §4, felia 16.B↑e-5), și perna: sensul, înălțimea și, la perna ridicată, marginea benzii
+ * (îmbinate în perna fiecăreia: o cheie necunoscută rămâne).
  */
 import type { ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
@@ -44,8 +46,31 @@ export function CampuriTesire({ piese, cheie, doarCitire, oprit, onOperatii }: P
     scrie((o) => cuSectiune(o, (s, x) => sectiuneCuFel(s, v, x.adancime)));
   };
   const optiune = (f: FelPerete): ReactNode => <option key={f} value={f} disabled={f === 'puncte'}>{t(`prop.tes.perete.${f}`)}</option>;
+  // Perna (§4): câmpurile ei doar când toate teșirile alese au una; marginea, doar când toate sunt ridicate (la cea adâncită nu
+  // schimbă nimic). Un câmp scris se îmbină în perna fiecăreia.
+  const perne = ops.every((o) => o.perna !== undefined);
+  const sens = perne ? comun((o) => o.perna!.sens) : null;
+  const inaltime = perne ? comun((o) => o.perna!.inaltime) : null;
+  const toateRidicate = perne && ops.every((o) => o.perna!.sens === 'ridicat');
+  const scriePerna = (v: Partial<NonNullable<Operatie['perna']>>): RezultatActiune =>
+    scrie((o) => (o.tip === 'tesire' && o.perna ? { ...o, perna: { ...o.perna, ...v } } : o));
+  const lista = (eticheta: string, numeCamp: string, valoare: string | null, optiuni: ReadonlyArray<readonly [string, string]>,
+    onAlege: (v: string) => void): ReactNode => rand(eticheta, (
+    <select key={`${cheie}/${numeCamp}`} value={valoare ?? ''} data-camp={numeCamp} aria-label={eticheta} disabled={doarCitire} {...titlu}
+      onChange={(ev) => { onAlege(ev.target.value); }}>
+      {valoare === null && <option value="" disabled>{t('prop.rol.diferite')}</option>}
+      {optiuni.map(([x, text]) => <option key={x} value={x}>{text}</option>)}
+    </select>
+  ));
   return (
     <>
+      {perne && lista(t('prop.tes.perna'), 'perna-sens', sens, [['ridicat', t('prop.tes.perna.ridicat')], ['adancit', t('prop.tes.perna.adancit')]],
+        (v) => { if (v === 'ridicat' || v === 'adancit') scriePerna({ sens: v }); })}
+      {perne && lista(t('prop.tes.perna.inaltime'), 'perna-inaltime', inaltime,
+        [['latime', t('prop.tes.perna.inaltime.latime')], ['distanta', t('prop.tes.perna.inaltime.distanta')]],
+        (v) => { if (v === 'latime' || v === 'distanta') scriePerna({ inaltime: v }); })}
+      {toateRidicate && rand(t('prop.tes.perna.margine'), camp(t('prop.tes.perna.margine'), 'perna-margine', comun((o) => o.perna!.margine ?? Number.NaN), 'mm',
+        (x) => (x > 0 ? scriePerna({ margine: x }) : GRESIT)))}
       {rand(t('prop.tes.perete'), (
         <select key={`${cheie}/tes-perete`} value={fel ?? ''} data-camp="tes-perete" aria-label={t('prop.tes.perete')} disabled={doarCitire} {...titlu}
           onChange={(ev) => { alegeFel(ev.target.value); }}>
