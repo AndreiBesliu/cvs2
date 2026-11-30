@@ -192,16 +192,20 @@ test('perna ridicată scalată cu freza dreaptă pe bandă: banda plată, nimic 
   const g: GrilaOracol = { x0: -11, y0: -11, latime: 23, inaltime: 14, celula: 0.1 };
   const b = judeca(gcode(r.miscari), g, BILA), f = judeca(gcode(r.fund), g, { tip: 'plata', diametru: 6 });
   const marja = Math.max(b.marja, f.marja);
-  let sub = 0, bandaMin = Infinity, bandaMax = -Infinity;
+  const creasta = (3 - Math.sqrt(9 - (0.5 / 0.6 / 2) ** 2)) / 0.6 + 0.011 + TOL_AXA;
+  let sub = 0, perete = 0, bandaMin = Infinity, bandaMax = -Infinity;
   for (let k = 0; k < b.z.length; k++) {
     const { x, y } = centru(k, b.nx, g);
     const z = Math.min(b.z[k]!, f.z[k]!);
     const s = sigma(x, y);
     const t = s < -10 ? 0 : s <= 0 ? -4 : -adancimePernaScalata(V90, 4, 10, 'ridicat', s, e(x, y));
     sub = Math.max(sub, t - z);
+    // Peretele pernei îl face tot bila, cu inelele dintre −R și contur: creasta ca fără freza dreaptă.
+    if (s >= 0.5 && s <= 2.4 && x > 6) perete = Math.max(perete, z - t);
     if (s >= -9.95 && s <= -3.05) { bandaMin = Math.min(bandaMin, z); bandaMax = Math.max(bandaMax, z); }
   }
   assert.ok(sub <= marja + TOL_AXA, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(perete <= creasta + marja, `peretele la ${perete.toFixed(5)} mm peste țintă (pe hârtie ${creasta.toFixed(5)})`);
   assert.ok(bandaMax <= -4 + marja + 1e-6 && bandaMin >= -4 - marja - 1e-6, `banda între ${bandaMin} și ${bandaMax}`);
 });
 
