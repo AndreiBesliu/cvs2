@@ -1,11 +1,11 @@
 # ADR 0342: Piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
-**Starea:** propus pe 30.11.2026 de linia atelierului, la două cereri ale owner-ului din 30.11, scrise în sesiunea
-principală (registrul din `main`, cererile 5 și 7): „O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o
-pot modifica” și „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy 3draw'.” **Niciun cod
-înaintea răspunsurilor owner-ului** (întrebările, la capăt). Regula din 27.11 („linia merge înainte cu recomandarea”) nu se
-aplică aici: cererea a doua redeschide o decizie (ADR 0191, „Ce am respins”), iar amândouă ating cvs2, nu doar pachetul
-extensiei.
+**Starea:** acceptat pe 30.11.2026 de owner, în sesiunea liniei atelierului, la cele patru întrebări de la capăt: 1c
+(amândouă), 2 (câte un contur pe fiecare treaptă), 3B (feliatorul de azi) și 4, **din ambele locuri** (nu doar din
+fereastra Imprimanta, cum recomandase linia). Propus în aceeași zi de linia atelierului, la două cereri ale owner-ului din
+30.11, scrise în sesiunea principală (registrul din `main`, cererile 5 și 7): „O sa vreau sa pot importa in foaie orice
+piesa din easy 3draw ca sa o pot modifica” și „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
+3draw'.” Feliile 3.Cs–3.Cu pornesc de aici.
 **Atinge:** ADR 0166 (formele între cvs2 și extensii), ADR 0191 (piesele plate pe imprimantă), ADR 0350 (modelele 3D
 importate), ADR 0160 (fereastra extensiei).
 
@@ -76,21 +76,23 @@ plugin-ul nu ia cod din cvs2 (`extensia-doar-api`). Același modul servește și
 e deschis (fereastra extensiei se ascunde, dar cadrul ei merge mai departe, ADR 0160). Dacă e închis, îl deschide la lista
 de printat, cu „Trimite la imprimantă” la vedere; dacă nu e instalat, duce la biblioteca extensiilor. Plugin-ul primește
 permisiunea nouă `imprimanta` („Trimite piese la imprimantă”), cu locul ei în `ORDINE_SENSIBILITATE`, după `forme`; nu vede
-imprimanta, starea ei sau fișierele din ea, doar trimite plase spre dialog, unde omul alege și apasă.
+imprimanta, starea ei sau fișierele din ea, doar trimite plase spre dialog, unde omul alege și apasă. **Cu răspunsul 4
+(din ambele locuri),** lista de printat din Easy 3Draw are și ea „Trimite la imprimantă”: cvs2 trece în fereastra
+Imprimanta, cu același dialog deschis pe piesele trimise.
 
-## Feliile (după răspunsuri, cu recomandările)
+## Feliile (cu răspunsurile owner-ului)
 
 | Felia | Ce face | Unde | Cât |
 |---|---|---|---|
 | 3.Cs | Modulul secțiunilor: plasa → secțiunile, treptele, conturul de sus; proba pe hârtie (cubul, cilindrul, piramida, plasele din corpuri suprapuse ale motorului) și oracolul independent în Python cu `trimesh` (deja în CI); lista exactă a pieselor în trepte, pe mostrele fiecărui tip | cvs2, pur | ~+4 kB în total, la cerere; pornirea +0 |
 | 3.Ct | Cererea 1a: `stl` în `forme.propune`, alegerea din „Importă” (trepte / umbra / secțiunea), butonul din plugin | cvs2 și plugin (Easy 3Draw 18.56.0) | ~+2 kB; pornirea +0,1 kB |
-| 3.Cu | Cererea 2B: permisiunea `imprimanta`, „Din Easy 3Draw…” lângă „Din desen…”, dialogul cu piesele refuzate și STL-ul lor | cvs2 și plugin | ~+5 kB în bucata feliatorului; pornirea +0,1 kB |
+| 3.Cu | Cererea 2B: permisiunea `imprimanta`, „Din Easy 3Draw…” lângă „Din desen…” și „Trimite la imprimantă” în lista de printat, dialogul cu piesele refuzate și STL-ul lor | cvs2 și plugin | ~+5 kB în bucata feliatorului; pornirea +0,1 kB |
 
 Pornirea are acum 120,7 / 125 kB; feliile de mai sus adaugă cel mult ~0,2 kB în ea (numele acțiunilor), restul stă în
 bucățile aduse la cerere. Cererea 1b nu cere nimic de la linie, iar A e o decizie viitoare. După 3.Cu, proba e a
 owner-ului, pe K1C: o decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer.
 
-## Întrebările pentru owner (recomandarea în față)
+## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
 1. **Piesa în foaie:** c) amândouă, alese în „Importă” (vectorii acum, modelul 3D când e gata) / a) doar vectori / b) doar
    model 3D.

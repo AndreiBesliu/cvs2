@@ -43,14 +43,15 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
 30.11 (`93f18ad4`).** **3.Cr (semnul din bară: cărămida în locul șinei de lemn, după ADR 0231, alegerea 2a; 18.55.0), la
 „continua” al owner-ului (30.11), ultima din lista rămasă a liniei; unită în `main` pe 30.11 (`5e3ba6a0`).**
 **ADR 0342 (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă), propus pe 30.11, la cererile 5 și 7 ale
-owner-ului din aceeași zi, aduse de sesiunea principală; feliile 3.Cs–3.Cu, la răspunsurile lui (niciun cod înainte).**
+owner-ului din aceeași zi, aduse de sesiunea principală; acceptat de owner în aceeași zi, în sesiunea liniei: 1c, un contur
+pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici.**
 Versiunea următoare a pachetului: 18.56.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**; următorul liber, 0289); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, propus; următorul liber, 0343).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; următorul liber, 0343).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -73,7 +74,7 @@ Versiunea următoare a pachetului: 18.56.0._
 | 3.Ck | Balamaua și placa turnantă | despărțite de 3.Cd; pornite pe 26.11 cu jocul din calibrare (de verificat la tipărire): 3.Ck-1 (placa turnantă) și 3.Ck-2 (balamaua), gata (26.11) |
 | 3.Cl | Decorațiunile de Crăciun (ADR 0285) | 3.Cl-1 (fulgul, steaua, brăduțul) și 3.Cl-2 (globul, relieful pe două înălțimi), gata (25.11); 3.Cl-3 (ornamentul cu nume) și 3.Cl-4 (brăduțul LEGO), gata (26.11) |
 
-## ADR 0342, propus (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
+## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
 - **Cererile** (owner-ul, 30.11, în sesiunea principală, registrul din `main`, 5 și 7): „O sa vreau sa pot importa in foaie
   orice piesa din easy 3draw ca sa o pot modifica”; „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from
@@ -83,11 +84,11 @@ Versiunea următoare a pachetului: 18.56.0._
   pe fiecare treaptă, umbra sau o secțiune), prin `forme.propune` cu `stl`, și ca model 3D când „3D din modele” unește
   20.1↑c-7. La imprimantă: „Din Easy 3Draw…” lângă „Din desen…”, cu feliatorul de azi (ADR 0191) pe piesele în trepte;
   restul ca STL pentru OrcaSlicer. Un feliator întreg (punți, suport) rămâne o decizie separată.
-- **Feliile, la răspunsuri:** 3.Cs (modulul secțiunilor, cu oracolul `trimesh` și lista exactă a pieselor în trepte), 3.Ct
+- **Răspunsurile owner-ului** (30.11, în sesiunea liniei): 1c (vectorii și, când e gata, modelul 3D), 2 (câte un contur pe
+  fiecare treaptă, implicit), 3B (feliatorul de azi, pe piesele în trepte), 4 **din ambele locuri** (butonul din fereastra
+  Imprimanta și „Trimite la imprimantă” în lista de printat a lui Easy 3Draw; linia recomandase doar fereastra Imprimanta).
+- **Feliile:** 3.Cs (modulul secțiunilor, cu oracolul `trimesh` și lista exactă a pieselor în trepte), 3.Ct
   (piesa în foaie, Easy 3Draw 18.56.0), 3.Cu (la imprimantă, permisiunea nouă `imprimanta`). Pornirea: cel mult ~0,2 kB.
-- **Întrebările** (în ADR și în coada owner-ului din fișa etapei 3): piesa ca vectori, model 3D sau amândouă (1c); ce
-  vectori ies implicit (câte unul pe treaptă); cât de departe merge felierea (3B); de unde pleacă piesele (butonul din
-  fereastra Imprimanta).
 - **Atinge cvs2, nu doar pachetul:** importul (`TIPURI_FORME`), feliatorul și o permisiune nouă; cu linia „3D din modele”
   (fereastra „Importă” a unui STL, `AndreiBesliu/cvs2#111`) trebuie stabilit cine pune alegerea „vectori / model” acolo.
 
