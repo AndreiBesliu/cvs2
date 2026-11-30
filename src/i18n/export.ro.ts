@@ -141,6 +141,7 @@ export const roExport = {
   'export.latura.gaurire': 'găurire',
   'export.latura.vcarve': 'V-carve',
   'export.latura.tesire': 'teșire',
+  'export.latura.perna': 'pernă',
   'export.latura.finisare': 'finisarea reliefului',
   'export.latura.degrosare': 'degroșarea reliefului',
   'export.latura.relief3d': 'Relief 3D (degroșare și finisare)',

@@ -115,11 +115,11 @@ test('fundul plat al unui V-carve cu freze de rest rămâne fără ele; cu o fre
   assert.ok(programDinDocument(cuOperatii(q, [oq])).ok);
 });
 
-test('perna (v39): teșirea refăcută o păstrează; la alt rol, pleacă (lucrarea ar refuza-o)', () => {
+test('perna (v39): rolul ei o păstrează; rolul „teșire” și celelalte o scot (16.B↑e-5; lucrarea ar refuza-o pe alt fel)', () => {
   const perna = { sens: 'ridicat', inaltime: 'distanta', margine: 8 };
   const t = doc([dreptunghi('a')], [{ ...(profil(BILA) as object), tip: 'tesire', latura: 'interior', pasLateral: 0.4, tesire: { sectiune: { fel: 'v', unghi: 90 } }, perna }]);
-  assert.deepEqual(operatiiPentruRol(t, piesa(t), 'tesire')![0]!.perna, perna);
-  for (const rol of ['vcarve', 'exterior', 'buzunar'] as const) {
+  assert.deepEqual(operatiiPentruRol(t, piesa(t), 'perna')![0]!.perna, perna);
+  for (const rol of ['tesire', 'vcarve', 'exterior', 'buzunar'] as const) {
     const ops = operatiiPentruRol(t, piesa(t), rol)!;
     assert.ok(ops.every((x) => x.perna === undefined), `la ${rol}, perna pleacă`);
     assert.ok(programDinDocument(cuOperatii(t, ops)).ok, rol);
