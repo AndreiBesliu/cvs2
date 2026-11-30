@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { trepte } from '../../src/model3d/sectiuni.ts';
+import { treptePrint } from '../../src/model3d/consola.ts';
 import { L } from './ajutor-plasa-lego.ts';
 
 const OPTIUNI = { strat: 0.2, toleranta: 0.3 } as const;
@@ -42,7 +42,7 @@ test('fiecare tip al motorului (afară de „Din cvs2”) are verdictul lui; lis
   assert.deepEqual([...tipuri].sort(), Object.keys(VERDICT).sort(), 'un tip nou al motorului își cere rândul în VERDICT');
   const gasit: Record<string, boolean> = {};
   for (const tip of tipuri) {
-    const r = trepte(plasa(mostra(tip)), OPTIUNI);
+    const r = treptePrint(plasa(mostra(tip)), OPTIUNI);
     assert.ok(r.ok, `${tip}: ${r.ok ? '' : `${r.motiv} la z ${r.z} ${r.detaliu ?? ''}`}`);
     assert.ok(r.trepte.length >= 1, `${tip}: fără trepte`);
     gasit[tip] = r.consola === null;
@@ -51,28 +51,28 @@ test('fiecare tip al motorului (afară de „Din cvs2”) are verdictul lui; lis
 });
 
 test('consola cărămizii e acoperișul cavității (9,6 − 1 = 8,6: stratul 8,6–8,8); a plăcii, la 3,2 − 1 = 2,2', () => {
-  const caramida = trepte(plasa(mostra('caramida')), OPTIUNI);
+  const caramida = treptePrint(plasa(mostra('caramida')), OPTIUNI);
   assert.ok(caramida.ok && caramida.consola);
   assert.ok(Math.abs(caramida.consola.z - 8.7) < 1e-9, `${caramida.consola.z}`);
-  const placa = trepte(plasa({ tip: 'caramida', celule: rand(4, 2), placi: 1 }), OPTIUNI);
+  const placa = treptePrint(plasa({ tip: 'caramida', celule: rand(4, 2), placi: 1 }), OPTIUNI);
   assert.ok(placa.ok && placa.consola);
   assert.ok(Math.abs(placa.consola.z - 2.3) < 1e-9, `${placa.consola.z}`);
 });
 
 test('decorațiunile sunt o singură treaptă, iar coroana, cu dinții care se subțiază spre vârf, mai multe, tot mai mici', () => {
   for (const tip of ['fulg', 'stea', 'brad', 'glob', 'ornament', 'rotita', 'cama']) {
-    const r = trepte(plasa(mostra(tip)), OPTIUNI);
+    const r = treptePrint(plasa(mostra(tip)), OPTIUNI);
     assert.ok(r.ok);
     assert.equal(r.trepte.length, 1, tip);
   }
-  const coroana = trepte(plasa(mostra('coroana')), OPTIUNI);
+  const coroana = treptePrint(plasa(mostra('coroana')), OPTIUNI);
   assert.ok(coroana.ok && coroana.consola === null);
   assert.ok(coroana.trepte.length > 5, `${coroana.trepte.length}`);
   assert.ok(coroana.trepte[coroana.trepte.length - 1]!.arie < coroana.trepte[0]!.arie / 2, 'vârful dinților, sub jumătate din bază');
 });
 
 test('prin STL (Float32), cărămida se refuză la unire: de aceea plasa unei piese Easy 3Draw vine în dublă precizie', () => {
-  const r = trepte(new Float32Array(L.construieste(mostra('caramida')).tri.flat(2)), OPTIUNI);
+  const r = treptePrint(new Float32Array(L.construieste(mostra('caramida')).tri.flat(2)), OPTIUNI);
   assert.equal(r.ok, false);
   assert.ok(!r.ok && r.motiv === 'normalizare', r.ok ? '' : r.motiv);
 });

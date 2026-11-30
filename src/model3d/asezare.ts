@@ -85,7 +85,7 @@ export type CutieAsezata = {
 };
 
 /** Cutia rețelei după pașii 1–5: `min` e mutarea de la pasul 6. */
-export function cutieAsezata(T: Float32Array, p: AsezarePregatita): CutieAsezata {
+export function cutieAsezata(T: Float32Array | Float64Array, p: AsezarePregatita): CutieAsezata {
   const v = [0, 0, 0], min: [number, number, number] = [Infinity, Infinity, Infinity], max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   for (let k = 0; k < T.length; k += 3) {
     punctAsezat(p, T[k]!, T[k + 1]!, T[k + 2]!, v, 0);
@@ -98,7 +98,7 @@ export function cutieAsezata(T: Float32Array, p: AsezarePregatita): CutieAsezata
 }
 
 /** Rețeaua așezată întreagă, în mm, în [0, L] pe fiecare axă (pentru rețele mici: 72 de octeți pe triunghi). */
-export function asaza(T: Float32Array, a: Asezare3D = {}): { readonly T: Float64Array; readonly marime: readonly [number, number, number] } {
+export function asaza(T: Float32Array | Float64Array, a: Asezare3D = {}): { readonly T: Float64Array; readonly marime: readonly [number, number, number] } {
   const p = pregateste(a), c = cutieAsezata(T, p), out = new Float64Array(T.length);
   for (let k = 0; k < T.length; k += 3) {
     punctAsezat(p, T[k]!, T[k + 1]!, T[k + 2]!, out, k);

@@ -4169,6 +4169,9 @@ main h1 {
   display: grid;
   gap: var(--sp-2);
   align-content: start;
+  /* Rândurile, cât conținutul lor: când setările nu încap, coloana se derulează. Cu rândurile automate, Chrome strângea
+     alegerea de sus („Vectori / Relief”, „Vectori / Model 3D”; `overflow: hidden`) la 6 px, deși avea `min-height`. */
+  grid-auto-rows: max-content;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4347,6 +4350,8 @@ main h1 {
 /* Alegerea Vectori / Relief (ADR 0310 §7) și sensul reliefului, sus în setări: ca butoanele vederii. */
 .trasare-comenzi .segmentat {
   display: inline-flex;
+  /* Cele șase fețe de sus ale unui model nu încap pe un rând în coloana setărilor: se rup, nu ies din ea. */
+  flex-wrap: wrap;
   justify-self: start;
   /* Cu `overflow: hidden`, un rând al grilei setărilor (plină peste înălțimea ei) ar scădea la 0: rămâne cât conținutul. */
   min-height: min-content;

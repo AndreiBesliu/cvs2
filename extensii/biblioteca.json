@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.56.0",
+          "data": "2026-11-30",
+          "ro": "„În desenul cvs2”, lângă „Descarcă STL”: piesa de pe ecran intră în foaia lui cvs2 ca vectori de modificat, câte un contur pe fiecare treaptă (ori conturul văzut de sus, ori secțiunea la o înălțime), sau ca model 3D.",
+          "en": "“Into the cvs2 drawing”, next to “Download STL”: the piece on screen goes into the cvs2 sheet as vectors to edit, an outline on every step (or the outline seen from above, or the section at a height), or as a 3D model."
+        },
+        {
           "versiune": "18.55.0",
           "data": "2026-11-30",
           "ro": "Semnul din bara lui Easy 3Draw e acum cărămida, același cu cel din bibliotecă și de pe fila extensiei, în locul șinei de lemn.",
@@ -280,8 +286,8 @@
           }
         }
       ],
-      "versiune": "18.55.0",
-      "continut": "14990bfa41eef5d6f25e2977fb1f4df28dab32e4bb4f579f846699febeaeeb83"
+      "versiune": "18.56.0",
+      "continut": "cfc3731aa99eb245178ef0ff5fae5e1a63ff8182494273cf5694401fef4ca48e"
     }
   ]
 }

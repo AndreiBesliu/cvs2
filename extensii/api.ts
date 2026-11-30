@@ -136,8 +136,10 @@ export interface HostApi {
    * Formele dintre desen și extensie (ADR 0166), cu permisiunea `forme`:
    * - `laPrimire(f)`: formele pe care omul i le trimite din desen („Trimite la <extensie>”, în bara selecției); întoarce
    *   dezabonarea. Extensia nu citește desenul altfel;
-   * - `propune(nume, date)`: un fișier SVG sau DXF pentru desen (text sau octeți, cât un import, cel mult 16 MB): cvs2 trece
-   *   la Proiectare și deschide fereastra Importă cu el, „Propus de <extensie>”; nimic nu intră în desen fără „Importă”.
+   * - `propune(nume, date)`: un fișier SVG sau DXF pentru desen (text sau octeți, cât un import, cel mult 16 MB), ori plasa
+   *   unei piese 3D, `.cvd` (ADR 0342: „CVD1”, numărul triunghiurilor ca Uint32, apoi 9 numere Float64 pe triunghi, în mm,
+   *   little-endian), deschisă pe „Vectori”: cvs2 trece la Proiectare și deschide fereastra Importă cu el, „Propus de
+   *   <extensie>”; nimic nu intră în desen fără „Importă”.
    *   Răspunsul e `deschis`. Refuzurile: `forme:permisiune`, `:nume`, `:date`, `:prea-mare`, `:ocupat` (alt import e deschis),
    *   `:doar-citire` (fila doar citește), `:indisponibila`.
    */

@@ -12,6 +12,7 @@ import type { ImportPregatit } from '../ui/actiuniImport.ts';
 import { CampNumeric } from '../ui/CampNumeric.tsx';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
+import { AlegereModel, type CeModel } from './AlegereModel.tsx';
 import type { ModelDeImportat } from './modelImport.ts';
 
 /** Cât se așteaptă după o schimbare înainte de previzualizare (un câmp scris cifră cu cifră nu pornește un calcul pe fiecare). */
@@ -46,6 +47,8 @@ type Props = {
   readonly de?: string;
   /** O excepție (un defect, nu un fișier greșit): în jurnalul de erori. */
   readonly jurnal: (e: unknown) => void;
+  /** „Vectori / Model 3D” în capul ferestrei (ADR 0342, felia 3.Ct): pe „Vectori”, aplicația deschide fereastra vectorilor. */
+  readonly alegere?: { readonly ales: CeModel; readonly onAlege: (r: CeModel) => void };
 };
 
 /**
@@ -54,7 +57,7 @@ type Props = {
  * triunghiurile și mărimea așezată. Citirea și câmpul se fac în workerul modelului. „Importă” păstrează întâi rețeaua în
  * baza modelelor, apoi adaugă piesa prin `document.importa`.
  */
-export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal }: Props) {
+export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal, alegere }: Props) {
   const limba = useLimba();
   const nr = (x: number, z = 3): string => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: z }).format(x);
   const [citit, setCitit] = useState<Citit | { readonly ok: false; readonly motiv: CheieSimpla; readonly n?: number } | 'citire'>('citire');
@@ -77,7 +80,8 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
   // Citirea fișierului, o dată, în workerul modelului (copia octeților trece în worker fără încă o copie).
   useEffect(() => {
     const ac = new AbortController();
-    modelInBazin({ tip: 'citeste', format: 'stl', fisier: octeti.slice() }, { semnal: ac.signal, transfera: true }).then((r) => {
+    // Un `.cvd` (plasa dublă din Easy 3Draw, ADR 0342) trece prin rețeaua canonică, ca un STL.
+    modelInBazin({ tip: 'citeste', format: /\.cvd$/i.test(nume) ? 'cvd' : 'stl', fisier: octeti.slice() }, { semnal: ac.signal, transfera: true }).then((r) => {
       if (ac.signal.aborted || r.tip !== 'citeste') return;
       setCitit(r.ok ? r : { ok: false, motiv: REFUZ_CITIRE[r.motiv], ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
     }, (e: unknown) => {
@@ -167,6 +171,7 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
         <div className="trasare-fereastra">
           <div className="trasare-corp">
             <div className="trasare-comenzi" data-testid="model-setari">
+              {alegere && <AlegereModel ales={alegere.ales} onAlege={alegere.onAlege} dezactivat={lucru} />}
               <h3>{t('import.model.titlu')}</h3>
               <p className="mic">{t('import.model.sfat')}</p>
               <fieldset disabled={!gata || lucru}>

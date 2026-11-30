@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { test, expect, type Page } from '@playwright/test';
+import { pachetTrenulet } from '../../scripts/construieste-trenulet.ts';
+import { intraIn3D } from './ajutor-atelier.ts';
+import { faraEroriInJurnal } from './ajutor-jurnal.ts';
+
+/**
+ * „În desenul cvs2” din atelierul Easy 3Draw (ADR 0342, felia 3.Ct), în aplicația construită, cu pachetul construit aici din
+ * sursele lui: butonul stă lângă „Descarcă STL”, doar în cvs2; piesa de pe ecran pleacă ca plasă `.cvd` (dublă precizie) prin
+ * `forme.propune` și ajunge în fereastra Importă a lui cvs2, pe „Vectori”, propusă de Easy 3Draw; „Importă” pune câte o
+ * piesă pe treaptă. Versiunea pachetului o ia din `extensie.json` (o probă nu ține scrisă versiunea unei extensii).
+ */
+test.use({ locale: 'ro-RO' });
+
+const VERSIUNE = (JSON.parse(readFileSync('extensii/trenulet/extensie.json', 'utf8')) as { versiune: string }).versiune;
+const ZIP = { name: `trenulet-${VERSIUNE}.zip`, mimeType: 'application/zip', buffer: Buffer.from(pachetTrenulet().octeti) };
+const cadru = (page: Page) => page.frameLocator('iframe.cadru-extensie');
+
+async function deschide(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.locator('[data-extensii="buton"]').click();
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles(ZIP);
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await page.locator('[data-extensii="buton"]').click();
+  await page.getByTestId('meniu-extensii').locator('[data-extensii="deschide"][data-id="trenulet"]').click();
+  await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit', { timeout: 20_000 });
+}
+
+test('piesa de pe ecran ajunge în fereastra Importă, pe „Vectori”, propusă de Easy 3Draw, și intră în foaie', async ({ page }) => {
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  await expect(c.locator('#at-in-desen')).toBeVisible();
+  await expect(c.locator('#at-in-desen')).toHaveText('În desenul cvs2');
+  await c.locator('#at-in-desen').click();
+  // în cvs2: fereastra vectorilor, cu plasa dublă (`.cvd`), propusă de Easy 3Draw
+  await expect(page.getByTestId('vectori3d-fereastra')).toBeVisible();
+  await expect(page.getByTestId('import-de')).toHaveText('Propus de Easy 3Draw');
+  await expect(page.locator('#import-titlu')).toContainText('.cvd');
+  await expect(page.locator('[data-camp="import-model-ce-vectori"]')).toBeChecked();
+  await expect(page.getByTestId('vectori3d-triunghiuri')).toContainText('(plasă trimisă din Easy 3Draw)');
+  await expect(page.getByTestId('vectori3d-piese')).toHaveText(/^\d+ (piesă|piese|de piese): /);
+  await expect(page.getByTestId('vectori3d-refuz')).toHaveCount(0);
+  const piese = Number(/^(\d+)/.exec((await page.getByTestId('vectori3d-piese').textContent()) ?? '')?.[1]);
+  expect(piese).toBeGreaterThan(0);
+  const randuri = await page.getByTestId('lista-vectori').locator('li').count();
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(randuri + piese);
+  await faraEroriInJurnal(page);
+});
