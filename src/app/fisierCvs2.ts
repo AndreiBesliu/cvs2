@@ -5,7 +5,8 @@
  *   dacă a fost salvat fără resurse și lista resurselor din arhivă (calea, felul, amprenta, mărimea);
  * - `document.json`: JSON-ul canonic al documentului, aceiași octeți pe care îi ține browserul;
  * - `miniatura.svg`, dacă proiectul are una;
- * - `resurse/…`: octeții pe care documentul îi ține doar ca amprentă (imaginile de pe foaie, hărțile și dalele reliefului),
+ * - `resurse/…`: octeții pe care documentul îi ține doar ca amprentă (imaginile de pe foaie, hărțile și dalele reliefului,
+ *   rețelele modelelor 3D: octeții canonici „CVM1”, ADR 0351 §1),
  *   fiecare sub amprenta lui SHA-256.
  *
  * Aceleași intrări dau aceiași octeți (arhiva e stocată, cu data fixă: `src/io/scrieZip.ts`). Cititorul verifică forma
@@ -25,13 +26,14 @@ export const LIMITE_CVS2: LimiteZip = { fisiere: 50_000, octetiFisier: 128 * 102
 const MANIFEST = 'cvs2.json', DOCUMENT = 'document.json', MINIATURA = 'miniatura.svg';
 const AMPRENTA = /^[0-9a-f]{64}$/;
 
-export type FelResursa = 'imagine' | 'harta' | 'dala';
+export type FelResursa = 'imagine' | 'harta' | 'dala' | 'model';
 type Octeti = { readonly amprenta: string; readonly octeti: Uint8Array };
 /** O resursă a proiectului: imaginea are și tipul fișierului și mărimea în pixeli (cum o ține baza imaginilor). */
 export type ResursaCvs2 =
   | (Octeti & { readonly fel: 'imagine'; readonly tip: string; readonly latimePx: number; readonly inaltimePx: number })
   | (Octeti & { readonly fel: 'harta' })
-  | (Octeti & { readonly fel: 'dala' });
+  | (Octeti & { readonly fel: 'dala' })
+  | (Octeti & { readonly fel: 'model' });
 
 /** Rândul unei resurse în manifest. */
 export type ResursaManifest = {
@@ -75,7 +77,8 @@ export function numeDinFisier(fisier: string): string {
 
 /** Calea unei resurse în arhivă: dosarul felului ei, sub amprentă. */
 export function caleResursa(fel: FelResursa, amprenta: string): string {
-  return fel === 'imagine' ? `resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json` : `resurse/relief/dale/${amprenta}`;
+  return fel === 'imagine' ? `resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json`
+    : fel === 'dala' ? `resurse/relief/dale/${amprenta}` : `resurse/modele/${amprenta}.cvm`;
 }
 
 const intregPozitiv = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x > 0;
@@ -147,7 +150,7 @@ function randDin(x: unknown): ResursaManifest | null {
   const d = obiect(x);
   if (!d) return null;
   const fel = d['fel'], amprenta = d['amprenta'], marime = d['marime'];
-  if (fel !== 'imagine' && fel !== 'harta' && fel !== 'dala') return null;
+  if (fel !== 'imagine' && fel !== 'harta' && fel !== 'dala' && fel !== 'model') return null;
   if (typeof amprenta !== 'string' || !AMPRENTA.test(amprenta) || d['cale'] !== caleResursa(fel, amprenta)) return null;
   if (typeof marime !== 'number' || !Number.isSafeInteger(marime) || marime < 0) return null;
   const cale = caleResursa(fel, amprenta);

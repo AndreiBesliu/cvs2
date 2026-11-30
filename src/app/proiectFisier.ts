@@ -1,6 +1,6 @@
 /**
  * Fișierul `.cvs2` al unui proiect, în browser (ADR 0370 §3, §4, felia 15.C↑b-2): strânge ce ține browserul despre proiect
- * (ultima versiune a documentului, imaginile de pe foi și straturile reliefurilor lui, miniatura) și scrie arhiva; la
+ * (ultima versiune a documentului, imaginile de pe foi, straturile reliefurilor și rețelele modelelor 3D, miniatura) și scrie arhiva; la
  * deschidere, trece documentul prin ușa proiectului salvat, pune resursele în bazele lor și adaugă proiectul în listă, fără
  * să acopere nimic. Formatul e în `fisierCvs2.ts` (pur). Vine la cerere, cu fereastra „Proiectele”.
  */
@@ -10,6 +10,7 @@ import { citeste as citesteImaginea, pastreaza as pastreazaImaginea, surseDinTex
 import { documentDinText } from './proiectLocal.ts';
 import { citesteLista, proiectDinDocument, textVersiune, ultimaVersiune } from './proiecteBaza.ts';
 import type { ProiectListat } from './proiecteLista.ts';
+import { citesteRetea, modeleDinTexte, pastreazaRetea } from './modelStocare.ts';
 import { citesteStrat, daleDinText, hartiDinTexte, pastreazaStrat } from './reliefStocare.ts';
 
 export interface FisierPregatit {
@@ -54,6 +55,12 @@ async function resurseleProiectului(text: string): Promise<{ readonly resurse: R
       if (o) resurse.push({ fel: 'dala', amprenta: dala, octeti: o });
       else lipsa += 1;
     }
+  }
+  // Rețelele modelelor 3D (ADR 0350 §2): octeții canonici, sub amprenta lor.
+  for (const retea of modeleDinTexte([text])) {
+    const o = await citesteRetea(retea).catch(() => null);
+    if (o) resurse.push({ fel: 'model', amprenta: retea, octeti: o });
+    else lipsa += 1;
   }
   return { resurse, lipsa };
 }
@@ -165,7 +172,7 @@ export async function deschideFisier(octeti: Uint8Array, fisier: string, prefix:
         if (o) ale[a] = new Uint8Array(o);
       }
       await pastreazaStrat({ text, amprenta: r.amprenta }, ale);
-    }
+    } else if (r.fel === 'model') await pastreazaRetea(r.amprenta, new Uint8Array(r.octeti));
   }
   const proiect = await proiectDinDocument(f.document, d.doc, f.manifest.nume, prefix, acum);
   return { ok: true, proiect, faraResurse: f.manifest.faraResurse, lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev };
