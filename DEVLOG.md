@@ -19014,3 +19014,12 @@ otrăvurile; orele, după ceasul containerului).
 - **Probele**, scrise întâi (unitare: 6 fișiere noi; în browser: `vectori3d.spec.ts`, `trenulet.desen.spec.ts`); ale liniei
   „3D din modele” și ale tuturor ferestrelor de import trec. Otrăvurile: `3.Ct.py`, 32 / 32 (28 / 32 la prima rulare: trei prinse cu probe noi,
   una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate, 16 / 16.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirilor 115–120 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare („Pe test publici liber”). **Started:** 30.11, 18:45. **Completed:** 30.11, 21:00.
+
+- **`5d3dc381`** (unirile 115–116): completul de pe `main` 46465055469 și rapidul, verzi; `publica.yml` 46482815324,
+  verde; pe test din 20:18; proba de fum, bună.
+- **`f208cb46`** (unirile 117–120): completul de pe `main` 46476881617 (unit 11 815 / 0, e2e 1 206 / 1 206, funcțiile pe
+  emulatoare 146 / 146) și rapidul, verzi; `publica.yml` 46489657359, verde; pe test din 20:58; proba de fum, bună.
