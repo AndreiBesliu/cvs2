@@ -163,8 +163,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (completul de pe `main` 46356281021, verde; proba de fum, bună); `92a58bdc` (unirea 111), din 30.11, 09:33 (completul
   46365761681, verde: unit 11 713 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; proba de
   fum, bună). **Pe test e tot ce e în `main`.**
-  - **Documentul e v38.** Următorul număr liber, v39.
-  - **La linii:** „3D din modele”, 20.1↑c-7 în lucru (anunțată: eticheta e în `main`); celelalte, fără felie pornită.
+  - **Documentul din `main` e v38. v39 e al liniei frezelor** (16.B↑e-4, `perna` pe `tesire`; dat pe 30.11, 11:17).
+    Următorul număr liber, v40.
+  - **La linii (30.11, 11:20):** frezele, 16.B↑e-1…e-3 pe ramură (`65defc59`), cu porțile în lucru, apoi e-4; „3D din
+    modele” **așteaptă cuvântul owner-ului pentru 20.1↑c-7** (nu lucrează la ea, cum scria aici; știe de eticheta nouă);
+    atelierul, 3.Cr pe ramură (`4a1dbb15`), neraportată; relieful și exportul, fără felie pornită.
   - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc (completul în joburi paralele).
 
 ## Starea pe 30.11.2026, dimineața (după a o sută zecea unire din cloud)
