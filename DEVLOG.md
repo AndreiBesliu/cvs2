@@ -18900,3 +18900,13 @@ sesiunea ta.”
 - **Răspunsurile owner-ului** (30.11, 16:10, în sesiunea liniei): 1c, câte un contur pe treaptă, 3B și „Din ambele locuri”
   la întrebarea 4 (nu doar din fereastra Imprimanta). ADR 0342 e acceptat; 3.Cu pune „Trimite la imprimantă” și în lista
   de printat a lui Easy 3Draw. Rândul întrebărilor a ieșit din coada owner-ului.
+
+## 2026-11-30 — Sesiunea principală: unirile 115 și 116 („3D din modele” 20.1↑c-7; ADR 0342 al atelierului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, la rapoartele liniilor „3D din modele” și atelier.
+**Started:** 30.11, 18:30. **Completed:** 30.11, 18:45.
+
+- **`a776462a`** (20.1↑c-7, `a783685b`, PR-ul `#111`): arborele unirii are codul commit-ului probat; completul
+  46443393279 și rapidul, verzi.
+- **`7866da31`** (ADR 0342 acceptat, `31d67730`, PR-ul `#113`): doar documente; rapidul, verde.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.

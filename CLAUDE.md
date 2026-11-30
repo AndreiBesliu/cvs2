@@ -2025,6 +2025,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   „Importă” pe planșă, desenul și secțiunea Modelul vin în 20.1↑c-7, cu proba e2e a fișierului. Programele de azi, octet
   cu octet (în `contur.ts` și `job.ts`, doar un refuz în plus pentru forma `model`). Nimic pe server. Feliile: pornirea
   +0,2 kB (cu ușa și cu Atelierul 120,7 / 125: mai sunt 4,3 kB), totalul +0,6 kB (1 038,9 / 1 200).
+  **3D din modele: modelul pe planșă (ADR 0350, felia 20.1↑c-7)** gata pe 30.11, unită în `main` pe 30.11 (`a776462a`):
+  „Importă” din fereastra „Model 3D” pune pe planșă o piesă cu forma `model`, fără operații, într-un pas de anulare.
+  Modelul se desenează umbrit prin stratul reliefurilor (`ReliefuriFoii`, adus la cerere doar pentru o foaie cu relief
+  sau model: `areReliefSauModel`), iar panoul are secțiunea Modelul (fișierul, triunghiurile, mărimea, precizia, nota
+  „nu se taie încă”). Fișierul `.cvs2` duce și aduce rețeaua (proba e2e: rețeaua ajunge în baza unui browser gol). **Un
+  model pe planșă nu se taie încă** (20.1↑d: degroșarea și finisarea lui, la cuvântul owner-ului). Documentul rămâne
+  v39; nimic pe server. Felia: pornirea +0 (cu ușa și cu Atelierul 120,8 / 125), totalul +2,0 kB (1 044,9 / 1 200).
+  **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
+  3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
+  (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
+  fiecare treaptă) sau ca model 3D, alese în „Importă”; la imprimantă, feliatorul de azi pe piesele în trepte, restul ca
+  STL; butonul stă și în fereastra Imprimanta, și în lista de printat a lui Easy 3Draw. Feliile 3.Cs–3.Cu, pe ramura
+  liniei.
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2531,6 +2544,34 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, seara (a o sută cincisprezecea și a o sută șaisprezecea unire din cloud): **„3D din modele”: modelul pe
+  planșă (20.1↑c-7) și atelierul: ADR 0342, acceptat (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă),
+  unite în `main`** (sesiunea principală, ramura `unire-3011r`, din `adc574a4`). **20.1↑c-7** (linia „3D din modele”,
+  ramura `wip/20.1-modele3d`, `a783685b`, PR-ul `AndreiBesliu/cvs2#111`; ADR 0350; pornită de owner în sesiunea liniei,
+  raportat de ea), unită în `a776462a`: „Importă” din fereastra „Model 3D” pune pe planșă o piesă cu forma `model`, fără
+  operații, într-un pas de anulare; pe planșă, modelul se desenează umbrit, iar panoul are secțiunea Modelul (fișierul,
+  triunghiurile, mărimea, precizia, nota „nu se taie încă”); fișierul `.cvs2` duce și aduce rețeaua modelului, probat în
+  browser; manualul, în ambele limbi. Documentul rămâne v39; nimic pe server; otrăvurile 9 / 9 și 8 / 8. `main` primise
+  după commit-ul probat doar documente, deci **arborele unirii are exact codul lui `a783685b`** și a intrat pe porțile
+  lui: completul 46443393279, verde (unit 11 776 / 0, e2e 1 199 / 1 199, funcțiile pe emulatoare 146 / 146, paginile 64
+  / 64); rapidul, verde. Pornirea 114,1 kB (cu ușa și cu Atelierul 120,8 / 125), **totalul 1 044,9 / 1 200 kB** (+2,0).
+  **Un model pe planșă nu se taie încă:** degroșarea și finisarea lui (20.1↑d) pornesc doar la cuvântul owner-ului.
+  **ADR 0342** (linia atelierului, ramura `wip/3.Xh-biblioteca-ui`, `31d67730`, PR-ul `AndreiBesliu/cvs2#113`; doar
+  documente), unit în `7866da31`: răspunsul liniei la cererile 5 și 7 ale owner-ului din 30.11 („O sa vreau sa pot
+  importa in foaie orice piesa din easy 3draw ca sa o pot modifica”; „Vreau ca optiunea 'from drawing' de la printer sa
+  aiba langa ea 'from easy 3draw'.”). **Acceptat de owner în sesiunea liniei, raportat de ea:** piesa vine în foaie și
+  ca vectori, și ca model 3D, alese în „Importă” (1c); vectorii, implicit câte un contur pe fiecare treaptă a piesei
+  (celelalte, umbra și secțiunea la o înălțime, rămân de ales); la imprimantă, „Din Easy 3Draw…” folosește feliatorul de
+  azi pentru piesele în trepte, iar restul ies ca STL pentru OrcaSlicer (3B); piesele pleacă din ambele locuri: butonul
+  din fereastra Imprimanta și „Trimite la imprimantă” din lista de printat a lui Easy 3Draw. Un singur modul în cvs2
+  (`src/model3d/sectiuni.ts`, pur) dă secțiunile orizontale ale plasei pentru amândouă; un feliator întreg, cu punți și
+  suport, rămâne o decizie separată (ar redeschide ADR 0191). Feliile, pe ramura liniei: 3.Cs (modulul secțiunilor, cu
+  oracolul lui), 3.Ct (piesa în foaie; Easy 3Draw 18.56.0), 3.Cu (la imprimantă, cu permisiunea nouă `imprimanta`).
+  **Tot atunci, pe ramurile sesiunii principale, la porți:** 10.4↑m (cotele pleacă odată cu vectorul șters,
+  `AndreiBesliu/cvs2#112`), 6.X↑ (unealta Arc, `#114`) și 3.Be (culorile categoriilor din extensia barei, `#115`); 3.Bf
+  (spațiul mort), întâi cu capturi și o întrebare la owner. **Publicarea:** pe test e `5180cd4d`; lotul acesta pleacă
+  acum. **La owner:** cuvântul pentru 20.1↑d; de încercat un STL pus pe planșă; detaliile imprimantei care nu se leagă;
+  restul listei, neschimbat.
 - 30.11.2026, seara: **șapte cereri ale owner-ului, scrise în sesiunea principală** (cuvintele lui, în ordinea sosirii),
   cu cine le ia:
   1. „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” **Felia 10.4↑m**, a
