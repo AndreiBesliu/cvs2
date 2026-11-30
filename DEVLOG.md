@@ -18690,3 +18690,14 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **Registrul:** decizia, paragrafele fișierului `.cvs2` și ale modelelor (bifa cu numele de acum, regula textelor),
   indexul liniilor, nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: publicările pe test ale unirilor 109–111 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 06:46 (bucla lui `2819df8a`).
+**Completed:** 30.11, 09:35.
+
+- **`2819df8a`** (unirile 109–110, documentul v38): completul de pe `main` 46356281021, verde; `publica.yml`
+  46364596227, verde; pe test din 08:14; proba de fum, bună.
+- **`92a58bdc`** (unirea 111): rapidul și completul 46365761681, verzi (unit 11 713 / 0, e2e 1 194 / 1 194,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46374249124, verde; pe test din 09:33; proba de
+  fum, bună.
+

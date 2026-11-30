@@ -159,8 +159,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 - **30.11, 08:15: Proiectele 15.C↑d-2 unită în `main`** (`8382a9f8`, unirea 111; PR-ul `#107`): bifa fișierului e „Fără
   imagini, reliefuri și modele 3D”, iar textele și manualul numesc și modelele 3D. Porțile, pe `bb5cad29` (completul
-  46356249715, verde). **Publicarea:** completul lui `2819df8a` de pe `main` (46356281021) a ieșit verde și publicarea
-  lui pe test a pornit; vârful de acum pleacă după el, cu bucla lui.
+  46356249715, verde). **Publicarea:** `2819df8a` (unirile 109–110, documentul v38) e pe test din 30.11, 08:14
+  (completul de pe `main` 46356281021, verde; proba de fum, bună); `92a58bdc` (unirea 111), din 30.11, 09:33 (completul
+  46365761681, verde: unit 11 713 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; proba de
+  fum, bună). **Pe test e tot ce e în `main`.**
   - **Documentul e v38.** Următorul număr liber, v39.
   - **La linii:** „3D din modele”, 20.1↑c-7 în lucru (anunțată: eticheta e în `main`); celelalte, fără felie pornită.
   - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc (completul în joburi paralele).
