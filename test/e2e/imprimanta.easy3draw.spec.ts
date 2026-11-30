@@ -80,6 +80,31 @@ test('„Trimite la imprimantă” din extensie: fereastra Imprimanta, cu „Din
   expect(await eroriJurnal(page)).toEqual([]);
 });
 
+test('cu fereastra Imprimanta deschisă înainte (ținută montată), fiecare trimitere îi deschide dialogul, și după „Renunță”', async ({ page }) => {
+  await instaleazaSiDeschide(page, ['stocare', 'imprimanta'], [
+    'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
+    STOCARE,
+  ]);
+  // fereastra Imprimanta, deschisă o dată: de acum rămâne montată, ascunsă cât e alta în față
+  await page.locator('[data-actiune="vedere.imprimanta"]').click();
+  await expect(page.getByTestId('imprimanta')).toBeVisible();
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  for (let i = 0; i < 2; i++) {
+    await page.getByTestId('fila-extensie').click();
+    await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+    await cadru(page).locator('[data-salut="imprimanta"]').click();
+    // extensia de probă adaugă câte un rând pe clic
+    await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText(Array.from({ length: i + 1 }, () => 'imprimanta: deschis'));
+    const d = page.getByTestId('imprimanta-felie');
+    await expect(d).toBeVisible();
+    await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
+    await expect(page.getByTestId('imprimanta-e3d').locator('li')).toHaveCount(2);
+    await d.locator('[data-imprimanta="felie-renunta"]').click();
+    await expect(d).toHaveCount(0);
+  }
+  expect(await eroriJurnal(page)).toEqual([]);
+});
+
 test('fără permisiunea `imprimanta`, cvs2 refuză trimiterea și nu deschide nimic', async ({ page }) => {
   await instaleazaSiDeschide(page, ['stocare'], [STOCARE]);
   await cadru(page).locator('[data-salut="imprimanta"]').click();
