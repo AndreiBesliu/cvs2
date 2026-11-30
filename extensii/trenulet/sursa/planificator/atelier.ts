@@ -3519,12 +3519,12 @@ var Atelier3D = (function () {
     });
   }
   /**
-   * Lista de printat, la vedere: cvs2 a cerut piesele („Din Easy 3Draw…”), dar lista e goală. Cadrul ascuns își păstrează
-   * înălțimea (măsurat în Chromium: 621 px și ascuns), deci derularea merge pe loc, înainte ca cvs2 să arate fereastra.
+   * Lista de printat, la vedere: cvs2 a cerut piesele („Din Easy 3Draw…”), dar lista e goală. Cererea vine cât fereastra
+   * extensiei e ascunsă, iar un cadru ascuns nu se așază (derularea pe loc nu face nimic); la primul cadru desenat, care vine
+   * abia după ce cvs2 arată fereastra, pagina e așezată.
    */
   function arataLista() {
-    const el = document.getElementById("at-sectiune-lista");
-    if (el) el.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => { const el = document.getElementById("at-sectiune-lista"); if (el) el.scrollIntoView({ block: "start" }); });
   }
   function citeste(c: ReturnType<typeof calculeazaLista>) {
     const R = "\r\n", [W, H] = setari.pat;

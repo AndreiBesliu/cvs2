@@ -49,7 +49,9 @@ o('E10', A, '    $<HTMLButtonElement>("#at-la-imprimanta").disabled = !toate.len
 o('E11', A, 'for (const q of p) piese.push({ nume: (p.length > 1 ? q.titlu : x.nume).slice(0, 80), bucati: x.bucati, date: Lego.cvd(q.tri) });',
   'for (const q of p) piese.push({ nume: (p.length > 1 ? q.titlu : x.nume).slice(0, 80), bucati: 1, date: Lego.cvd(q.tri) });', 'e2e',
   'bucățile rândului pierdute')
-o('E12', A, '    if (el) el.scrollIntoView({ block: "start" });', '    void el;', 'e2e', 'lista nederulată la vedere')
+o('E12', A, 'requestAnimationFrame(() => { const el = document.getElementById("at-sectiune-lista"); if (el) el.scrollIntoView({ block: "start" }); });',
+  'const el = document.getElementById("at-sectiune-lista"); if (el) el.scrollIntoView({ block: "start" });', 'e2e',
+  'lista derulată pe loc, cât cadrul e ascuns (nu se așază)')
 o('E13', G, '    if (!piese.length) { alegeMod("3d"); if (window.Atelier3D) Atelier3D.arataLista(); }\n', '', 'e2e',
   'cu lista goală, Easy 3Draw nu arată lista de printat')
 o('E14', N, "        (typeof host.imprimanta.laCerere === 'function' ? host.imprimanta.laCerere(f) : () => {}),", '        (() => {}),', 'e2e',

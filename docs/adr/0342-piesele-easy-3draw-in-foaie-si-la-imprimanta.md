@@ -242,8 +242,9 @@ din fereastra Imprimanta.
 - **Cererea, în cadru:** mesajul `imprimanta` către încărcător, care cheamă `host.imprimanta.laCerere(f)` (API-ul nou) și
   întoarce piesele ca `imprimanta-piese`; cvs2 le trece prin același serviciu ca `imprimanta.trimite` (aceleași margini și
   refuzuri). Fără piese (lista goală, o extensie care nu răspunde, una fără permisiune), se arată fereastra extensiei, iar
-  Easy 3Draw își arată partea 3D cu lista de printat, derulată pe loc (cadrul ascuns își păstrează înălțimea: măsurat în
-  Chromium, 621 px și ascuns). Încărcătorul are amprentă nouă în CSP.
+  Easy 3Draw își arată partea 3D cu lista de printat, derulată la primul cadru desenat: cererea vine cât fereastra e
+  ascunsă, iar un cadru ascuns nu se așază (derularea pe loc nu face nimic, deși înălțimea lui rămâne). Încărcătorul are
+  amprentă nouă în CSP.
 - **Probele:** `trenulet.imprimanta.spec.ts` (Easy 3Draw construit din surse: din listă, cu cărămida cu consola la 8,7 mm și
   steaua în trepte; cu el deschis, cu lista goală, închis, neinstalat), un caz cu imprimanta legată în `imprimanta.spec.ts`,
   evenimentul paletei același în trei locuri (`extensii.descoperire.test.ts`) și controalele numite în manual

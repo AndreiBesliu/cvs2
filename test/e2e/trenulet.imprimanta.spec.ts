@@ -11,8 +11,8 @@ import { faraEroriInJurnal } from './ajutor-jurnal.ts';
  * - „Trimite la imprimantă”, sub lista de printat (doar în cvs2, cu permisiunea `imprimanta`; oprit cât lista e goală): cvs2
  *   trece în fereastra Imprimanta, cu „Din Easy 3Draw” deschis pe piese (cărămida are consolă: STL; steaua e în trepte);
  * - „Din Easy 3Draw…”, lângă „Din desen…” în fereastra Imprimanta: cu Easy 3Draw deschis, îi cere lista fără să-l arate; cu
- *   lista goală, arată Easy 3Draw la lista de printat; închis, îl pornește și îi cere lista; neinstalat, îi deschide pagina din
- *   bibliotecă.
+ *   lista goală, arată Easy 3Draw, în 3D, la lista de printat (pe o fereastră scundă, unde lista e sub margine); închis, îl
+ *   pornește și îi cere lista; neinstalat, îi deschide pagina din bibliotecă.
  * Versiunea pachetului o ia din `extensie.json` (o probă nu ține scrisă versiunea unei extensii).
  */
 test.use({ locale: 'ro-RO' });
@@ -82,11 +82,10 @@ test('„Trimite la imprimantă” din lista de printat: fereastra Imprimanta, c
   await faraEroriInJurnal(page);
 });
 
-test('„Din Easy 3Draw…” cu Easy 3Draw deschis: îi cere lista fără să-l arate; cu lista goală, arată lista lui de printat', async ({ page }) => {
+test('„Din Easy 3Draw…” cu Easy 3Draw deschis: îi cere lista, fără să-l arate', async ({ page }) => {
   await instaleaza(page);
   await deschide(page);
-  const c = cadru(page);
-  await adaugaSteaua(c, 1);
+  await adaugaSteaua(cadru(page), 1);
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   const buton = page.locator('[data-imprimanta="din-e3d"]');
   await expect(buton).toHaveText('Din Easy 3Draw…');
@@ -95,20 +94,24 @@ test('„Din Easy 3Draw…” cu Easy 3Draw deschis: îi cere lista fără să-l
   await expect(page.getByTestId('spatiu-extensie')).toBeHidden();
   await expect(randuri(page)).toHaveCount(1);
   await expect(randuri(page).nth(0)).toContainText('Stea cu 5 colțuri Ø70');
-  await dialog(page).locator('[data-imprimanta="felie-renunta"]').click();
-  await expect(dialog(page)).toHaveCount(0);
-  // lista golită în Easy 3Draw: butonul arată Easy 3Draw, la lista lui de printat
-  await page.getByTestId('fila-extensie').click();
-  await c.locator('#at-goleste').click();
-  await c.locator('#at-goleste-da').click();
+  await faraEroriInJurnal(page);
+});
+
+test('„Din Easy 3Draw…” cu lista goală: arată Easy 3Draw, în 3D, cu lista de printat la vedere', async ({ page }) => {
+  // o fereastră scundă: în 3D, sus pe pagină, lista de printat e sub margine (condiția, spusă mai jos)
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await instaleaza(page);
+  await deschide(page);
+  const c = cadru(page);
   await expect(c.locator('#at-lista tr[data-id]')).toHaveCount(0);
-  // înapoi la planul 2D, sus pe pagină: lista de printat nu se vede (condiția, spusă înainte)
-  await c.locator('[data-mod="2d"]').first().click();
   await c.locator('body').evaluate(() => { window.scrollTo(0, 0); });
-  await expect(c.locator('#at-sectiune-lista'), 'lista nu se vede înainte').not.toBeInViewport();
+  await expect(c.locator('#at-sectiune-lista'), 'în 3D, sus, lista e sub margine').not.toBeInViewport();
+  // înapoi la planul 2D, unde lista nu se vede deloc
+  await c.locator('[data-mod="2d"]').first().click();
+  await expect(c.locator('#at-sectiune-lista'), 'în 2D, lista nu se vede').not.toBeInViewport();
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toBeHidden();
-  await buton.click();
+  await page.locator('[data-imprimanta="din-e3d"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
   await expect(c.locator('[data-mod="3d"]').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(c.locator('#at-sectiune-lista')).toBeInViewport();
