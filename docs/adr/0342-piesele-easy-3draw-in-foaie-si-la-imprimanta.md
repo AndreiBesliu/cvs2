@@ -129,6 +129,53 @@ aplicație nu-l importă: pornirea și totalul, neschimbate).
   `model3d.sectiuni.atelier.test.ts` (verdictul fiecărui tip al motorului; un tip nou își cere rândul). Otrăvurile:
   `test/otravuri/3.Cs.py`, 16 / 16.
 
+## Implementarea (3.Ct)
+
+Felia 3.Ct, pe 30.11, pe ramura liniei atelierului: cererea 1 (piesa în foaie), cu alegerea din capul ferestrei stabilită cu
+linia „3D din modele”.
+
+- **Plasa trimisă din Easy 3Draw e `.cvd`, nu STL** (cum arătase 3.Cs): „CVD1”, numărul triunghiurilor (Uint32), apoi 9
+  numere Float64 pe triunghi, în mm, little-endian (`src/model3d/cvd.ts`, cu refuzurile lui; scriitorul din motor,
+  `Lego.cvd`). `forme.propune` primește `cvd` (`TIPURI_FORME`); numele se curăță ca la descărcări, dar fără lista albă a
+  descărcărilor (`numeCurat`, în `src/extensii/descarcari.ts`), ca o extensie să nu poată descărca `.cvd`-uri doar pentru că le
+  poate propune. Documentația lui `HostApi` spune formatul.
+- **În plugin:** „În desenul cvs2”, lângă „Descarcă STL”, doar în cvs2 (cu formele deschise extensiei), trimite piesa de pe
+  ecran. Easy 3Draw 18.56.0.
+- **Fereastra:** sus în fereastra unui model, „Vectori / Model 3D” (`AlegereModel`, ca „Vectori / Relief / Litofanie” la
+  imagini). Implicit, un STL se deschide pe „Model 3D” (ca azi), iar un `.cvd` pe „Vectori”. Pe „Model 3D”, fereastra liniei
+  „3D din modele” (`FereastraModel`) e neschimbată, afară de alegere și de citirea unui `.cvd` (prin rețeaua canonică
+  Float32, deci amprenta și baza modelelor rămân ca la un STL). Pe „Vectori”, fereastra nouă `FereastraVectori3D`: ce vectori
+  (câte un contur pe fiecare treaptă, implicit; conturul văzut de sus; secțiunea la o înălțime, implicit la mijloc),
+  înălțimea unui strat (0,2 mm), fața de sus, rotirea, mărimea și, doar la un STL, unitatea; fără oglindire (se oglindește în
+  foaie). În dreapta, vectorii văzuți de sus; dedesubt, câte piese ies și mărimea lor.
+- **Calculul, în workerul modelului:** cererea `vectori` (`src/jobs/calculModel.ts`) așază plasa ca modelul (`asaza`, acum și
+  pe Float64), apoi `vectoriPlasei` (`src/model3d/vectori.ts`). Treptele vectorilor nu caută consola: lărgirea cu offsetul lui
+  Cavalier s-a mutat în `src/model3d/consola.ts` (`treptePrint`, pentru imprimantă, 3.Cu), deci workerul nu aduce Cavalier.
+  `citeste` cu `format: 'cvd'` dă și plasa dublă, la bit (pentru vectori), și rețeaua canonică (pentru „Model 3D”).
+- **Umbra** (`umbra`, în `sectiuni.ts`): reuniunea secțiunilor de pe fiecare strat și de lângă fața de jos și cea de sus, pe
+  rând, de jos în sus, cu straturile egale cu cel de dedesubt sărite. **Găsit:** toate deodată trec de plafonul unirii
+  nonzero la o piesă înaltă (o cutie de 200 mm: 1 002 secțiuni, 4 008 laturi suprapuse; la fel o piesă de 5 mm citită în
+  inch).
+- **Importul:** câte o piesă pe grup (pe treaptă), toate din aceeași pagină (cutia plasei așezate), deci aliniate, intrate
+  împreună (`impreuna`) într-un pas de anulare, cu înălțimile în nume („rotita 0–2,4 mm”); laturile din imbricare
+  (`src/app/vectoriImport.ts`).
+- **Găsit pe drum, în CSS-ul comun al ferestrelor de import:** când setările nu încap în coloana lor, Chrome strângea
+  alegerea de sus la 6 px (și „Vectori / Relief” din fereastra reliefului, la o fereastră de 520 px înălțime), iar rândul
+  celor șase fețe de sus tăia textul coloanei la dreapta. Acum rândurile coloanei sunt cât conținutul (coloana se derulează),
+  iar alegerile se rup pe rânduri.
+- **Mărimea:** pornirea neschimbată; totalul +19,0 kB (1 047,9 → 1 066,9 / 1 200). Workerul modelului crește cu 17,6 kB:
+  unirea nonzero (14,4 kB gzip, pe firul principal deja o bucată comună a importului) ajunge și în el. Fereastra, +1,8 kB.
+  Estimarea din tabelul feliilor (~+2 kB) n-a socotit unirea în worker. Alternativa ar fi vectorii pe firul principal (~+2
+  kB), cu pagina oprită 1–2 s la piesele mari (coroana: 21 968 de triunghiuri); regula „un calcul greu stă în workerul lui”
+  a ales workerul.
+- **Probele:** pe hârtie, `model3d.sectiuni.vectori.test.ts` (treptele fără consolă, umbra, cititorul `.cvd`),
+  `model3d.vectori.test.ts` (grupurile), `model3d.vectori.bazin.test.ts` (cererile workerului), `vectoriImport.test.ts`
+  (piesele), `trenulet.cvd.test.ts` (plasa scrisă de motor, citită la bit de cvs2; cărămida, fără refuz),
+  `extensii.forme.test.ts`; în browser, `vectori3d.spec.ts` (STL, `.cvd`, refuzul) și `trenulet.desen.spec.ts` (butonul din
+  plugin, cap-coadă). Ale liniei „3D din modele” trec neschimbate (`model3d.spec.ts`, `proiecte.fisier.spec.ts`), la fel toate
+  ferestrele de import (trasarea, relieful, litofania). Otrăvurile: `test/otravuri/3.Ct.py`; ale lui 3.Cs, cu ancorele mutate
+  în `consola.ts`.
+
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
 1. **Piesa în foaie:** c) amândouă, alese în „Importă” (vectorii acum, modelul 3D când e gata) / a) doar vectori / b) doar

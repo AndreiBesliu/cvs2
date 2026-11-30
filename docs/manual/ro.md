@@ -1046,6 +1046,23 @@ de triunghiuri (300 MB) e refuzat, cu motivul.
 calculator, modelul ajunge doar prin fișierul proiectului (`.cvs2`), altfel planșa arată doar locul lui, punctat. Mânerele îl
 scalează doar la fel pe toate axele.
 
+**Vectori din model.** Sus în fereastră, **Vectori** în loc de **Model 3D** pune piesa în foaie ca vectori, de modificat ca
+oricare altul (cercurile vin ca linii scurte; **Convertește → Arce** le face arce). Ce se pierde: piesa 3D și valorile ei.
+Alegi **Ce vectori**:
+- **Câte un contur pe fiecare treaptă** (implicit): piesa se taie felie cu felie, la mijlocul fiecărui strat (**Înălțimea
+  unui strat**, implicit 0,2 mm, ca la imprimantă); straturile la rând cu același contur fac o treaptă, iar fiecare treaptă
+  devine o piesă, cu înălțimile ei în nume („rotita 0–2,4 mm”). Toate stau aliniate, una peste alta, și intră într-un pas
+  de anulare;
+- **Conturul văzut de sus**: o singură piesă, umbra piesei pe foaie;
+- **Secțiunea la o înălțime**: conturul piesei la înălțimea scrisă (implicit, la mijlocul ei).
+
+Fața de sus, rotirea, mărimea și, la un STL, unitatea lucrează ca la modelul 3D. În dreapta, vectorii văzuți de sus;
+dedesubt, câte piese ies și mărimea lor. O plasă care nu se închide la o înălțime se refuză, cu înălțimea; atunci rămâne
+**Model 3D**.
+
+O piesă trimisă din **Easy 3Draw** („În desenul cvs2”, lângă „Descarcă STL”) vine ca o plasă `.cvd` (în dublă precizie,
+ca să i se unească bine corpurile) și se deschide pe **Vectori**, fără unitate de ales; poate trece și pe **Model 3D**.
+
 ## Relieful din imagine
 %% capitol: relief
 %% acopera: editare.text.relief

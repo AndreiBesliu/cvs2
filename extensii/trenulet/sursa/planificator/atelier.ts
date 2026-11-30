@@ -3470,6 +3470,23 @@ var Atelier3D = (function () {
     const nume = slug(numeDef(curent.def)) || "piesa";
     salveazaFisier(nume + ".stl", Lego.stl(curent.tri, "atelier de caramizi: " + nume).date, "model/stl");
   }
+  /**
+   * „În desenul cvs2” (ADR 0342, felia 3.Ct): plasa piesei de pe ecran, în dublă precizie (`.cvd`), propusă lui cvs2, care o
+   * deschide în fereastra Importă, pe „Vectori” (câte un contur pe fiecare treaptă). Doar în cvs2, cu formele deschise extensiei.
+   */
+  function inDesenulCvs2() {
+    const forme = window.cvs2 && window.cvs2.forme;
+    if (!forme) return;
+    if (!privita) laZi();
+    const p = privita ? { nume: privita.nume, tri: privita.tri } : curent ? { nume: slug(numeDef(curent.def)) || "piesa", tri: curent.tri } : null;
+    if (!p) return;
+    forme.propune(p.nume + ".cvd", Lego.cvd(p.tri)).catch((e: unknown) => {
+      const cod = String((e as Error).message || e);
+      toast(cod === "forme:ocupat" ? tr("Nu am putut deschide piesa în cvs2: acolo e deja deschisă o fereastră de import.")
+        : cod === "forme:doar-citire" ? tr("Nu am putut deschide piesa în cvs2: fila lui doar citește proiectul.")
+        : tr`Nu am putut deschide piesa în cvs2: ${cod}`);
+    });
+  }
   function citeste(c: ReturnType<typeof calculeazaLista>) {
     const R = "\r\n", [W, H] = setari.pat;
     const l = [tr("PIESE DE PRINTAT — din atelierul 3D din Easy 3Draw"), new Date().toLocaleString(Limba.locala), "",
@@ -3744,6 +3761,9 @@ var Atelier3D = (function () {
     };
     $("#at-adauga").onclick = adaugaInLista;
     $("#at-stl").onclick = descarcaSTL;
+    // „În desenul cvs2” (ADR 0342), lângă „Descarcă STL”: doar în cvs2, cu formele deschise extensiei
+    $("#at-in-desen").hidden = !cuForme;
+    $("#at-in-desen").onclick = inDesenulCvs2;
     $("#at-zip").onclick = descarcaZip;
     $("#at-tabel").addEventListener("click", ev => {
       if ((ev.target as Element).closest<HTMLElement>("#at-la-setari")) { if (window.TrenPentru3D) window.TrenPentru3D.setari(); return; }

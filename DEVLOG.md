@@ -18991,3 +18991,26 @@ modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
 - **Stiva `unire-3011s`** (`fdfa9156`, `d66dcb58`, `548f56c9`): completul 46462989265, verde.
 - **`cc211963`** (16.B↑f, `58e601e3`, PR-ul `#110`): doar fișierele plăcii 16 și proba documentației; rapidul, verde.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Felia 3.Ct: piesa Easy 3Draw în foaie, ca vectori sau model 3D (sesiune cloud)
+
+**Prompt:** cererea 5 a owner-ului din 30.11 („O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o pot
+modifica”), cu ADR 0342 acceptat (1c, un contur pe treaptă) și ordinea 3.Cs, 3.Ct, 3.Cu a sesiunii principale; alegerea din
+capul ferestrei, stabilită cu linia „3D din modele”. **Started:** 30.11, 17:52. **Completed:** în lucru (WIP, cât rulează
+otrăvurile; orele, după ceasul containerului).
+
+- **Plasa `.cvd`** (dublă precizie: „CVD1”, numărul triunghiurilor, Float64 little-endian): cititorul
+  `src/model3d/cvd.ts`, scriitorul `Lego.cvd`; `forme.propune` o primește, cu numele curățat fără lista albă a descărcărilor.
+- **Easy 3Draw 18.56.0:** „În desenul cvs2”, lângă „Descarcă STL”, doar în cvs2.
+- **Fereastra:** „Vectori / Model 3D” în capul ferestrei unui model (STL: Model 3D; `.cvd`: Vectori); pe „Vectori”,
+  `FereastraVectori3D` (treptele, implicit; umbra; secțiunea), calculul în workerul modelului (cererea `vectori`); importul,
+  câte o piesă pe treaptă, aliniate, într-un pas.
+- **Găsite pe drum:** umbra, cu toate secțiunile unite deodată, trecea de plafonul unirii la piesele înalte (se strânge acum
+  pe rând); în CSS-ul comun al ferestrelor de import, alegerea de sus se strângea la 6 px când setările nu încăpeau (și la
+  relief), iar rândul celor șase fețe tăia textul. Consola treptelor s-a mutat în `src/model3d/consola.ts`, ca workerul să
+  nu aducă Cavalier.
+- **Mărimea:** pornirea neschimbată; totalul +19,0 kB (1 047,9 → 1 066,9 / 1 200), din care 17,6 în workerul modelului
+  (unirea nonzero); estimarea din ADR (~+2 kB) n-o socotise.
+- **Probele**, scrise întâi (unitare: 6 fișiere noi; în browser: `vectori3d.spec.ts`, `trenulet.desen.spec.ts`); ale liniei
+  „3D din modele” și ale tuturor ferestrelor de import trec. Otrăvurile: `3.Ct.py`, în lucru; ale lui 3.Cs, cu ancorele
+  mutate, după ele.

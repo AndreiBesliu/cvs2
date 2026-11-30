@@ -1077,6 +1077,22 @@ model** section: the file, the triangles, the placed size and the precision. The
 project, not in the document: on another computer the model only arrives through the project file (`.cvs2`), otherwise the
 board shows only its place, dotted. The handles scale it only evenly on every axis.
 
+**Vectors from the model.** At the top of the window, **Vectors** instead of **3D model** puts the part into the sheet as
+vectors, to edit like any other (circles come as short lines; **Convert → Arcs** makes them arcs). What is lost: the 3D part
+and its values. You choose **Which vectors**:
+- **An outline on every step** (default): the part is cut slice by slice, at the middle of each layer (**Layer height**,
+  0.2 mm by default, as on the printer); layers in a row with the same outline make a step, and each step becomes a part,
+  with its heights in the name (“gear 0–2.4 mm”). All of them stay aligned, one over the other, and come in one undo step;
+- **The outline seen from above**: a single part, the shadow of the part on the sheet;
+- **The section at a height**: the outline of the part at the height you write (by default, at its middle).
+
+The top face, the rotation, the size and, for an STL, the unit work as for the 3D model. On the right, the vectors seen
+from above; below, how many parts come out and their size. A mesh that does not close at some height is refused, with the
+height; then **3D model** remains.
+
+A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
+precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
+
 ## Relief from an image
 %% capitol: relief
 %% acopera: editare.text.relief

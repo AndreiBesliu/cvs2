@@ -95,6 +95,14 @@ test('forme.propune: permisiunea, metoda, numele (SVG, DXF), datele, plafonul im
   assert.deepEqual(primite, [['placa_1.DXF', 'application/dxf', 'Salut'], ['cerc.svg', 'image/svg+xml', 'Salut']]);
 });
 
+test('forme.propune: plasa dublă a unei piese 3D (.cvd, ADR 0342, felia 3.Ct) trece, ca octeți; STL-ul, nu', () => {
+  const primite: Array<[string, string]> = [];
+  const bun: PropuneForme = (f) => { primite.push([f.name, f.type]); return null; };
+  assert.deepEqual(servesteFormele(['forme'], 'Easy 3Draw', 'propune', ['rotita_24.cvd', new Uint8Array(8 + 72)], bun), { ok: true, rezultat: 'deschis' });
+  assert.deepEqual(servesteFormele(['forme'], 'Easy 3Draw', 'propune', ['rotita_24.stl', new Uint8Array(84)], bun), { ok: false, eroare: 'forme:nume' });
+  assert.deepEqual(primite, [['rotita_24.cvd', 'application/octet-stream']]);
+});
+
 test('forme.propune: fișierul dat ferestrei Importă are chiar datele trimise', async () => {
   let fisier: File | null = null;
   servesteFormele(['forme'], 'Salut', 'propune', ['f.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'], (f) => { fisier = f; return null; });

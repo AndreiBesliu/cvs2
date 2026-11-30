@@ -19,7 +19,9 @@ import { asezarePeImagine, numeFisierImagine, zonaInPixeli, type ZonaRelativa } 
 import { utilizarea } from './utilizare.ts';
 import { esteRelief, type RezultatImagine } from '../ui/AlegereRezultat.tsx';
 import { FereastraRelief, type TintaStrat } from './FereastraRelief.tsx';
+import type { CeModel } from './AlegereModel.tsx';
 import { FereastraModel } from './FereastraModel.tsx';
+import { FereastraVectori3D } from './FereastraVectori3D.tsx';
 import { pregatitModel } from './modelImport.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
@@ -123,6 +125,8 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   const [pastreazaBifat, setPastreazaBifat] = useState(pastreazaImaginea);
   /** Vectori sau relief (ADR 0310 §7); ref-ul îl citesc și citirile pornite din efecte. */
   const [rezultat, setRezultat] = useState<RezultatImagine>(rezultatTinut);
+  /** „Vectori / Model 3D” pentru fișierul k al cozii (ADR 0342, felia 3.Ct); lipsă: implicitul fișierului. */
+  const [ceModel, setCeModel] = useState<{ readonly k: number; readonly ce: CeModel } | null>(null);
   const rezultatAcum = useRef(rezultat);
   /** Imaginea pentru foaie (ADR 0272): în lucru, și motivul ultimului eșec (până la citirea următoare). */
   const [imagineInLucru, setImagineInLucru] = useState(false);
@@ -313,16 +317,21 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     };
     citeste(dialog.fisier, a, dialog.pxAutomat, dialog.stare === 'citire' ? undefined : dialog.stare);
   };
-  // Modelul 3D (ADR 0350 §8): fereastra „Model 3D”, cu fișierul citit.
+  // Modelul 3D (ADR 0350 §8): fereastra „Model 3D”, cu fișierul citit; pe „Vectori” (ADR 0342, felia 3.Ct), fereastra
+  // vectorilor. Implicit, vectori pentru o piesă trimisă din Easy 3Draw (`.cvd`), modelul pentru un STL.
   if (!dinFoaie && dialog.fisier && esteModel(dialog.fisier.nume, '')) {
     const f = dialog.fisier;
-    return (
-      <FereastraModel key={`${k}:${f.nume}`} nume={f.nume} octeti={f.octeti} pregateste={pregatitModel}
-        stareImporta={(p) => stareImporta(p, loc)} importa={(p) => importa(p, loc)} onImportat={urmatorul} onInchide={inchide}
-        jurnal={(e) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }}
-        {...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {})}
-        {...(de === undefined ? {} : { de })} />
-    );
+    const ce: CeModel = ceModel && ceModel.k === k ? ceModel.ce : /\.cvd$/i.test(f.nume) ? 'vectori' : 'model';
+    const alegere = { ales: ce, onAlege: (r: CeModel): void => { setCeModel({ k, ce: r }); } };
+    const comune = {
+      nume: f.nume, octeti: f.octeti, stareImporta: (p: ImportPregatit) => stareImporta(p, loc), importa: (p: ImportPregatit) => importa(p, loc),
+      onImportat: urmatorul, onInchide: inchide, jurnal: (e: unknown) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }, alegere,
+      ...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {}),
+      ...(de === undefined ? {} : { de }),
+    };
+    return ce === 'vectori'
+      ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />
+      : <FereastraModel key={`${k}:${f.nume}`} pregateste={pregatitModel} {...comune} />;
   }
   // Relieful din imagine (ADR 0310 §7): fereastra lui, cu fișierul citit; nu din imaginea de pe foaie (ADR 0272 §7).
   if (esteRelief(rezultat) && !dinFoaie && dialog.fisier && esteImagine(dialog.fisier.nume)) {

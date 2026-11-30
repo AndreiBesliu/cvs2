@@ -44,8 +44,8 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
 „continua” al owner-ului (30.11), ultima din lista rămasă a liniei; unită în `main` pe 30.11 (`5e3ba6a0`).**
 **ADR 0342 (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă), propus pe 30.11, la cererile 5 și 7 ale
 owner-ului din aceeași zi, aduse de sesiunea principală; acceptat de owner în aceeași zi, în sesiunea liniei: 1c, un contur
-pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11.**
-Versiunea următoare a pachetului: 18.56.0._
+pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11; 3.Ct (piesa în foaie, ca vectori sau model 3D; Easy 3Draw 18.56.0), gata pe 30.11.**
+Versiunea următoare a pachetului: 18.57.0._
 
 ## Numerele liniei
 
@@ -97,6 +97,16 @@ Versiunea următoare a pachetului: 18.56.0._
   (piesa în foaie, Easy 3Draw 18.56.0), 3.Cu (la imprimantă, permisiunea nouă `imprimanta`). Pornirea: cel mult ~0,2 kB.
 - **Atinge cvs2, nu doar pachetul:** importul (`TIPURI_FORME`), feliatorul și o permisiune nouă; cu linia „3D din modele”
   (fereastra „Importă” a unui STL, `AndreiBesliu/cvs2#111`) trebuie stabilit cine pune alegerea „vectori / model” acolo.
+  **Stabilit pe 30.11, la propunerea liniei „3D din modele”:** alegerea stă în capul ferestrei modelului; pe „Vectori”,
+  fereastra e a noastră; pe „Model 3D”, a lor, neschimbată.
+- **3.Ct, gata (30.11):** plasa `.cvd` (dublă precizie; `src/model3d/cvd.ts`, `Lego.cvd`) prin `forme.propune`; „În desenul
+  cvs2” lângă „Descarcă STL”; „Vectori / Model 3D” în capul ferestrei (`AlegereModel`); fereastra `FereastraVectori3D`
+  (treptele, implicit; umbra; secțiunea); cererea `vectori` în workerul modelului; consola mutată în
+  `src/model3d/consola.ts` (`treptePrint`, pentru 3.Cu), ca workerul să nu aducă Cavalier. **De ținut:** umbra se strânge pe
+  rând (toate secțiunile deodată trec de plafonul unirii la piesele înalte); totalul +19,0 kB, din care 17,6 în workerul
+  modelului (unirea nonzero); CSS-ul comun al coloanei de setări (rândurile cât conținutul, alegerile rupte pe rânduri)
+  repară și fereastra reliefului; proba butonului din plugin e `test/e2e/trenulet.desen.spec.ts` (fără versiunea scrisă).
+  Otrăvurile: `3.Ct.py`.
 
 ## 3.Ca, gata (24.11, în cloud): conectorul perpendicular
 

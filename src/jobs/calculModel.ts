@@ -1,17 +1,29 @@
 /**
  * Calculul workerului modelului 3D (ADR 0350 §3, ADR 0351; felia 20.1↑b): fișierul → rețeaua canonică, cu amprenta și
- * cutia ei, și o bandă de rânduri a câmpului conservativ al unei rețele așezate. Fără stare între cereri (ADR 0015): o
+ * cutia ei, și o bandă de rânduri a câmpului conservativ al unei rețele așezate; din felia 3.Ct (ADR 0342), și vectorii unei
+ * piese (treptele, umbra, secțiunea), cu plasa dublă a unui `.cvd`. Fără stare între cereri (ADR 0015): o
  * bandă cere rețeaua, așezarea, celula și rândurile ei, deci benzile unui câmp mare se pot împărți pe mai multe workere.
  * Refuzurile (formatul, plafonul, așezarea, grila, banda) sunt date, nu erori.
  */
-import { cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
+import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
 import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { citesteCvd } from '../model3d/cvd.ts';
 import { intervalZ, umbreste, type Umbrit } from '../relief/umbrire.ts';
-import { amprentaRetea, cutieRetea, type Retea } from '../model3d/retea.ts';
+import { amprentaRetea, canonic, cutieRetea, type Retea } from '../model3d/retea.ts';
 import { citesteStl, type MotivStl } from '../model3d/stl.ts';
+import { vectoriPlasei, type FelVectori, type GrupVectori } from '../model3d/vectori.ts';
 
 export type CerereModel =
-  | { readonly tip: 'citeste'; readonly format: 'stl'; readonly fisier: Uint8Array<ArrayBuffer> }
+  /** `cvd`: plasa în dublă precizie trimisă de Easy 3Draw (ADR 0342, felia 3.Ct). */
+  | { readonly tip: 'citeste'; readonly format: 'stl' | 'cvd'; readonly fisier: Uint8Array<ArrayBuffer> }
+  | {
+    /**
+     * Vectorii unei piese 3D (ADR 0342, felia 3.Ct): plasa (rețeaua canonică, ori plasa dublă a unui `.cvd`), așezată ca
+     * modelul, apoi treptele, umbra sau secțiunea la `z`, în straturi de `strat` mm.
+     */
+    readonly tip: 'vectori'; readonly plasa: Float32Array<ArrayBuffer> | Float64Array<ArrayBuffer>; readonly asezare: Asezare3D;
+    readonly fel: FelVectori; readonly strat: number; readonly z?: number;
+  }
   | {
     readonly tip: 'camp'; readonly retea: Retea; readonly asezare: Asezare3D;
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
@@ -28,7 +40,9 @@ export const LATURA_PREVIZ = 1024;
 export type RaspunsModel =
   | {
     readonly tip: 'citeste'; readonly ok: true; readonly retea: Retea; readonly amprenta: string;
-    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii';
+    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd';
+    /** Doar la `cvd`: plasa în dublă precizie, la bit, pentru vectori (rețeaua canonică e rotunjită la Float32). */
+    readonly plasa?: Float64Array<ArrayBuffer>;
     /** Cutia rețelei, în unitățile fișierului. */
     readonly cutie: { readonly min: readonly [number, number, number]; readonly max: readonly [number, number, number] };
   }
@@ -47,11 +61,30 @@ export type RaspunsModel =
     /** Imaginea umbrită, la celula previzualizării (cel puțin cea cerută), și înălțimile câmpului ei. */
     readonly umbrit: Umbrit; readonly celulaPreviz: number; readonly z: { readonly min: number; readonly max: number } | null;
   }
-  | { readonly tip: 'previzualizare'; readonly ok: false; readonly motiv: MotivCamp };
+  | { readonly tip: 'previzualizare'; readonly ok: false; readonly motiv: MotivCamp }
+  | {
+    readonly tip: 'vectori'; readonly ok: true; readonly grupuri: readonly GrupVectori[];
+    /** Mărimea plasei așezate (Lx, Ly, Lz), în mm: contururile stau în [0, Lx] × [0, Ly]. */
+    readonly marime: readonly [number, number, number];
+  }
+  | { readonly tip: 'vectori'; readonly ok: false; readonly motiv: 'deschisa' | 'normalizare' | MotivAsezare; readonly z?: number };
+
+type MotivAsezare = 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara';
 
 export type MotivCamp = 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara' | 'celula' | 'latura' | 'banda';
 
 export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns: RaspunsModel; readonly transfer: ArrayBuffer[] }> {
+  if (c.tip === 'citeste' && c.format === 'cvd') {
+    const r = citesteCvd(c.fisier);
+    if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
+    const { T, scoase } = canonic(r.T);
+    if (T.length === 0) return { raspuns: { tip: 'citeste', ok: false, motiv: 'fara-triunghiuri' }, transfer: [] };
+    const raspuns: RaspunsModel = {
+      tip: 'citeste', ok: true, retea: T, plasa: r.T, amprenta: await amprentaRetea(T), triunghiuri: T.length / 9, scoase, fel: 'cvd',
+      cutie: cutieRetea(T),
+    };
+    return { raspuns, transfer: [T.buffer, r.T.buffer] };
+  }
   if (c.tip === 'citeste') {
     const r = citesteStl(c.fisier);
     if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
@@ -63,6 +96,11 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
   }
   const rauA = motivAsezare(c.asezare);
   if (rauA !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauA }, transfer: [] };
+  if (c.tip === 'vectori') {
+    const a = asaza(c.plasa, c.asezare), r = vectoriPlasei(a.T, { fel: c.fel, strat: c.strat, ...(c.z === undefined ? {} : { z: c.z }) });
+    if (!r.ok) return { raspuns: { tip: 'vectori', ok: false, motiv: r.motiv, ...(r.z === undefined ? {} : { z: r.z }) }, transfer: [] };
+    return { raspuns: { tip: 'vectori', ok: true, grupuri: r.grupuri, marime: a.marime }, transfer: [] };
+  }
   const p = pregateste(c.asezare), cutie = cutieAsezata(c.retea, p), rauG = motivGrilaModel(cutie.marime, c.celula);
   if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };
   const g = grilaModel(cutie.marime, c.celula);

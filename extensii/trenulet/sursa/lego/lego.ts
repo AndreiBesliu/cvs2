@@ -4505,6 +4505,19 @@ var Lego = (function (glob: typeof globalThis) {
     }
     return { date: new Uint8Array(buf), volum, arie };
   }
+  /**
+   * Plasa piesei pentru desenul cvs2 (ADR 0342, felia 3.Ct): „CVD1”, numărul triunghiurilor, apoi 9 numere Float64 pe
+   * triunghi, little-endian. În dublă precizie, nu ca STL: rotunjirea Float32 face pereții corpurilor suprapuse aproape
+   * suprapuși, iar cvs2 nu le-ar mai putea uni secțiunile.
+   */
+  function cvd(tri: readonly Tri[]): Uint8Array {
+    const buf = new ArrayBuffer(8 + 72 * tri.length), dv = new DataView(buf);
+    dv.setUint32(0, 0x31445643, true); // „CVD1”
+    dv.setUint32(4, tri.length, true);
+    let o = 8;
+    for (const t of tri) for (const q of t) for (const v of q) { dv.setFloat64(o, v, true); o += 8; }
+    return new Uint8Array(buf);
+  }
   function grame(tri: readonly Tri[], umplere = 0.15): number {
     // pereti si fete pline (cam 1,2 mm), restul cu umplerea; PLA, 1,24 g/cm3
     const { volum, arie } = stl(tri), coaja = Math.min(volum, arie * 1.0);
@@ -4559,7 +4572,7 @@ var Lego = (function (glob: typeof globalThis) {
     return tot;
   }
 
-  return { IMPLICIT, seteaza: (s?: Partial<typeof IMPLICIT> | null) => { P = { ...IMPLICIT, ...(s || {}) }; }, parametri: () => P, efective: ef, inaltimi, construieste, calibrare, stl, grame, aseaza, zip,
+  return { IMPLICIT, seteaza: (s?: Partial<typeof IMPLICIT> | null) => { P = { ...IMPLICIT, ...(s || {}) }; }, parametri: () => P, efective: ef, inaltimi, construieste, calibrare, stl, cvd, grame, aseaza, zip,
     // tipurile pe care le știe `construieste`: fiecare stă într-o familie a atelierului (ADR 0281, proba unitară a tabelei)
     tipuri: Object.freeze(Object.keys(TIPURI)),
     // prinderile (ADR 0284, felia 3.Ce): ale unei piese (aceleași ca în `construieste(def).prinderi`), felurile, ce se prinde

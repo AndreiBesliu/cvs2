@@ -37,10 +37,11 @@ const MIME_STL = ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x
 
 /**
  * Un model 3D (ADR 0350 §8, felia 20.1↑c): un `.stl`, ori un fișier cu tipul MIME al unui STL. Nu e un `FormatImport`: nu
- * trece prin ușa vectorilor, ci prin fereastra „Model 3D”, cu workerul modelului.
+ * trece prin ușa vectorilor, ci prin fereastra „Model 3D”, cu workerul modelului. La fel plasa dublă trimisă din Easy 3Draw
+ * (`.cvd`, ADR 0342, felia 3.Ct), deschisă pe „Vectori”.
  */
 export function esteModel(nume: string, tip: string): boolean {
-  return /\.stl$/i.test(nume) || MIME_STL.includes(tip);
+  return /\.(stl|cvd)$/i.test(nume) || MIME_STL.includes(tip);
 }
 
 /**
