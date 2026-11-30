@@ -19050,3 +19050,23 @@ după ceasul containerului).
 - **`9e236730`** (3.Ct, `933be9cf`, PR-ul `#116`): arborele unirii are codul commit-ului probat; completul 46505738836
   și rapidul, verzi.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Felia 3.Cu-1: piesele Easy 3Draw la imprimantă, partea pură (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11 („Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
+3draw'.”), cu ADR 0342 acceptat (3B, butonul din ambele locuri) și ordinea 3.Cs, 3.Ct, 3.Cu a sesiunii principale; 3.Cu s-a
+împărțit în 3.Cu-1 (partea pură), 3.Cu-2 (fereastra imprimantei) și 3.Cu-3 (permisiunea și butonul din Easy 3Draw).
+**Started:** 30.11, 20:45. **Completed:** 30.11, 21:55 (orele, după ceasul containerului).
+
+- **Treptele pe straturile feliatorului:** `trepte` primește `strat1` (primul strat); fără el, straturile de la 3.Cs, la bit.
+  Cererea `vectori` a workerului modelului îl trece mai departe.
+- **Consola, pe treptele vecine:** `consolaIntre` (`src/model3d/consola.ts`); `trepte` nu o mai socotește, `treptePrint` o
+  adaugă. Secțiunile rămân în workerul modelului, lărgirea cu Cavalier merge pe firul principal, în bucata feliatorului.
+  Verdictul celor 43 de tipuri ale atelierului, neschimbat.
+- **Feliatorul:** benzile date așa cum sunt (`benziDate`, `PiesaPlata.benzi`); o singură bandă dă fișierul piesei simple, octet
+  cu octet. `src/cam/feliere/plase.ts`: piesa din trepte (toleranța 1,5 straturi) și așezarea pe pat (rânduri, spațiul de două
+  brim-uri și 5 mm, grupul centrat).
+- **Mărimea:** nimic din interfață nu le folosește încă: pornirea și totalul, neschimbate.
+- **Probele**, scrise întâi: `imprimanta.feliere.plase.test.ts` (7, pe hârtie), `model3d.vectori.bazin.test.ts` (+1).
+  Otrăvurile: `3.Cu-1.py`, 21 / 21 (plus martorul, scăpat), din prima; ale lui 3.Cs (T01, T03, T05) și 3.Ct (S01), cu
+  ancorele mutate în `consolaIntre`, prinse.

@@ -201,8 +201,8 @@ permisiunea `imprimanta` și „Trimite la imprimantă” din Easy 3Draw.
   5 mm); grupul centrat pe pat, sau „nu încape”.
 - **Mărimea:** nimic din interfață nu le folosește încă (3.Cu-2): pornirea și totalul, neschimbate.
 - **Probele:** `imprimanta.feliere.plase.test.ts` (pe hârtie), `model3d.vectori.bazin.test.ts` (`strat1` prin worker); verdictul
-  atelierului, neschimbat. Otrăvurile: `test/otravuri/3.Cu-1.py`; ale lui 3.Cs și 3.Ct, cu ancorele consolei mutate în
-  `consolaIntre`.
+  atelierului, neschimbat. Otrăvurile: `test/otravuri/3.Cu-1.py`, 21 / 21, din prima; ale lui 3.Cs (T01, T03, T05) și 3.Ct (S01),
+  cu ancorele consolei mutate în `consolaIntre`, prinse.
 
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 
