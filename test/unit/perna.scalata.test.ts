@@ -15,7 +15,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adancimePernaScalata, cotaPernaScalata, distantaAxa, traseuPerna, type ParametriPerna } from '../../src/cam/perna.ts';
-import type { SculaTesire, SectiuneTesire } from '../../src/cam/tesire.ts';
+import { PRAG_COTA, type SculaTesire, type SectiuneTesire } from '../../src/cam/tesire.ts';
 import { conturDreptunghi, type Contur } from '../../src/geom/conturBaza.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
@@ -243,3 +243,49 @@ function sigmaPoligon(x: number, y: number, c: Contur): number {
   }
   return inauntru ? d : -d;
 }
+
+test('drumul, des eșantionat (la 0,002 mm), nu coboară nicăieri sub cota cerută acolo, pe axa lucrării: ridicat și adâncit', () => {
+  // Proba exactă a siguranței cotei pe puncte: între două puncte ale profilului, Z e liniar, iar în orice punct c al drumului
+  // trebuie să fie cel puțin marginea de sus a țintei în c (σ pe hârtie, e pe axa lucrării). Oracolul simulării nu vede abateri
+  // de câteva miimi (marja lui); proba aceasta, da.
+  const contur = conturDreptunghi(0, 0, 24, 6, 0);
+  const axa = distantaAxa([contur]);
+  if (typeof axa === 'string') assert.fail(axa);
+  for (const sens of ['ridicat', 'adancit'] as const) {
+    const r = traseuPerna(P({ pas: 4, perna: sens === 'ridicat' ? { sens, inaltime: 'latime', margine: M } : { sens, inaltime: 'latime' } }));
+    if (!r.ok) assert.fail(r.motiv);
+    let x = 0, y = 0, z = 5, sub = 0, puncte = 0;
+    const judeca1 = (px: number, py: number, pz: number): void => {
+      // Pe inelul de la −R, discul frezei atinge insula doar pe margine (la colțul ascuțit, chiar în vârful crestei): σ-ul
+      // calculat iese acolo cu 4e-16 peste −3, iar marginea de sus ar sări la −h(R). Inelul e la −R, deci σ e −R.
+      const s0 = sigma(px, py), s = Math.abs(s0 + 3) < 1e-9 ? -3 : s0;
+      if (sens === 'adancit' && s <= 1e-9) return;
+      const cerut = cotaPernaScalata(BILA6, V90, 4, sens, s, s > 0 || sens === 'ridicat' ? axa({ x: px, y: py }) : 0);
+      sub = Math.max(sub, cerut - pz);
+      puncte++;
+    };
+    for (const q of r.miscari) {
+      if (q.tip !== 'rapida' && q.tip !== 'taiere' && q.tip !== 'arc') continue;
+      const x1 = q.la.X ?? x, y1 = q.la.Y ?? y, z1 = q.la.Z ?? z;
+      const xy = q.la.X !== undefined || q.la.Y !== undefined;
+      if (q.tip === 'taiere' && xy) {
+        const n = Math.max(1, Math.ceil(Math.hypot(x1 - x, y1 - y) / 0.002));
+        for (let i = 0; i <= n; i++) judeca1(x + ((x1 - x) * i) / n, y + ((y1 - y) * i) / n, z + ((z1 - z) * i) / n);
+      } else if (q.tip === 'arc') {
+        const a0 = Math.atan2(y - q.centru.y, x - q.centru.x), raza = Math.hypot(x - q.centru.x, y - q.centru.y);
+        let da = Math.atan2(y1 - q.centru.y, x1 - q.centru.x) - a0;
+        if (q.sens === 'orar' && da > 0) da -= 2 * Math.PI;
+        if (q.sens !== 'orar' && da < 0) da += 2 * Math.PI;
+        const n = Math.max(1, Math.ceil((Math.abs(da) * raza) / 0.002));
+        for (let i = 0; i <= n; i++) {
+          const a = a0 + (da * i) / n;
+          judeca1(q.centru.x + raza * Math.cos(a), q.centru.y + raza * Math.sin(a), z + ((z1 - z) * i) / n);
+        }
+      }
+      x = x1; y = y1; z = z1;
+    }
+    assert.ok(puncte > 10_000, `${sens}: doar ${puncte} puncte judecate`);
+    // Cota drumului și cea cerută sunt două margini de sus, fiecare cu cel mult `PRAG_COTA` peste maxim.
+    assert.ok(sub <= PRAG_COTA, `${sens}: drumul coboară cu ${sub.toFixed(6)} mm sub cota cerută`);
+  }
+});
