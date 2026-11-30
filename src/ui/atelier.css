@@ -33,10 +33,28 @@
   margin-left: 0;
 }
 
-/* Extensia barei, mai lată decât coloana din mijloc, trece pe mai multe rânduri în loc să intre sub panouri. */
+/*
+ * Extensia barei, mai lată decât coloana din mijloc, trece pe mai multe rânduri în loc să intre sub panouri. Cel mult 40rem
+ * (felia 3.Bf): grupurile ei se așază pe două rânduri aproape egale, iar insula e cât ele, nu cât toată coloana (înainte,
+ * al doilea rând avea câteva butoane și restul gol).
+ */
 :root .aplicatie[data-aranjament='atelier'] .extensie {
   flex-wrap: wrap;
-  max-width: 100%;
+  max-width: min(100%, 40rem);
+}
+
+/* Cu densitatea mare (ținte de 48 px), cele două rânduri cer 54rem; mai îngust de atât, extensia trece pe trei. */
+:root[data-densitate='mare'] .aplicatie[data-aranjament='atelier'] .extensie {
+  max-width: min(100%, 54rem);
+}
+
+/* Lipire și Grilă își arată numele, ca uneltele (felia 3.Bf): două butoane late doar cu o iconiță erau mai mult gol. */
+:root .aplicatie[data-aranjament='atelier'] .unelte .bara-editare > button.aliniaza:not(.unealta) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0 8px;
 }
 
 :root .aplicatie[data-aranjament='atelier'] > .doc-dreapta {

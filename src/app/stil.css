@@ -1461,13 +1461,31 @@ nav button[aria-pressed='true'] {
     padding: 0 var(--sp-2);
   }
 
-  /*
-   * La fel butoanele extensiei (felia 3.Az): 36 px, cât ținta, nu 42. Extensia are atunci ~1 140 px, nu ~1 286, și încape pe
-   * un rând la 1280 px (fereastra unui ecran de 1920 px mărit la 150 %), unde „3D” ieșea din fereastră; mai îngust de atât,
-   * trece pe două rânduri.
-   */
-  .extensie button {
-    padding: 0 var(--sp-2);
+}
+
+/*
+ * Butoanele extensiei au 36 px, cât ținta, la orice lățime (felia 3.Bf; până acum, 42 px peste 95rem): iconița de 16 px
+ * avea 13 px de gol de fiecare parte. Extensia are ~1 140 px, nu ~1 286, și încape pe un rând de la 1280 px în sus (felia
+ * 3.Az); mai îngust de atât, trece pe două rânduri.
+ */
+.extensie button {
+  padding: 0 var(--sp-2);
+}
+
+/*
+ * Când extensia nu mai încape pe un rând, grupurile ei se așază pe două rânduri aproape egale, iar insula e cât ele, nu cât
+ * toată fereastra (felia 3.Bf; înainte, al doilea rând avea câteva butoane și restul gol). Pragurile: cu țintele de 36 px,
+ * un rând cere ~1 165 px; cu densitatea mare (48 px), ~1 500 px.
+ */
+@media (min-width: 40.0625rem) and (max-width: 73rem) {
+  :root:not([data-densitate='mare']) .extensie {
+    max-width: min(100% - var(--r-3), 40rem);
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 94rem) {
+  :root[data-densitate='mare'] .extensie {
+    max-width: min(100% - var(--r-3), 54rem);
   }
 }
 

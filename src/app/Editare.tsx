@@ -2059,10 +2059,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             <button type="button" className="aliniaza" aria-pressed={lipire} title={t('editare.lipire-sfat')} aria-label={t('editare.lipire')} data-editare="lipire"
               onClick={comutaLipire}>
               <IconaUnealta u="lipire" />
+              <span className="nume-unealta" aria-hidden="true">{t('editare.lipire')}</span>
             </button>
             <button type="button" className="aliniaza" aria-pressed={grila.pornita} title={t('editare.grila')} aria-label={t('editare.grila')} data-editare="grila"
               onClick={() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); }}>
               <IconaUnealta u="grila" />
+              <span className="nume-unealta" aria-hidden="true">{t('editare.grila')}</span>
             </button>
             {grila.pornita ? (
               <input className="pas-grila" value={textPas} inputMode="decimal" aria-label={t('editare.grila-pas')} data-editare="pas-grila"
