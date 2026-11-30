@@ -18701,3 +18701,21 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
   funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46374249124, verde; pe test din 09:33; proba de
   fum, bună.
 
+
+## 2026-11-30 — 16.B↑e-1…e-3: Raised Round, perna ridicată pe distanță, freza dreaptă pe bandă, înălțimea scalată (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §4). **Started:** 30.11, 07:40, pe `wip/16.B-etapa16`, după unirea lui 16.B↑d-4.
+**Completed:** 30.11, 09:13 (codul; porțile în CI).
+
+- **Precizarea §4, întâi:** secțiunea teșirii citită de la față, pe muchia de sus a insulei; ținta, cota pe inel, inelele,
+  banda, trecerile și sensul, pe hârtie; sub-feliile e-1…e-6 (e-3, înălțimea scalată, implicită; e-4, documentul, cu numărul
+  cerut sesiunii principale).
+- **e-1:** `src/cam/perna.ts`, lucrarea pură a pernei ridicate pe distanță; perna adâncită pe distanță e teșirea. Teșirea,
+  octet cu octet (`maximSigur`, `motivComun`, comune). Lângă creasta unei părți înguste, cota pe inel trece pe deasupra, dar
+  suprafața iese: probat pe o fâșie mai îngustă decât 2w.
+- **e-2:** freza dreaptă pe bandă, pe niveluri, iar bila doar pe bucățile ei neatinse; probat și pe colțul unui L.
+- **e-3:** înălțimea scalată pe lățimea locală (implicită): σ' = w·σ / (σ + e), cota pe puncte de-a lungul inelului, cu e-ul
+  fiecăruia luat în partea sigură, profilul simplificat doar pe deasupra. Distanța la axă căutată de la cea a punctului vecin
+  (17 s → 0,7 s pe fâșia probei). La un colț ascuțit, creasta merge până în colț (axa ca la V-carve): alegere la owner.
+- **Otrăvurile:** e-1, 25 / 25 (T03, echivalentă, scoasă); ancorele mutate din `16.B-d.py` (Z05, R01), prinse.
+- **Mărimea:** perna nu e legată încă de lucrare (e-4), deci aplicația nu se schimbă.
