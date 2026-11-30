@@ -79,6 +79,7 @@ export const ro = {
   'forma.dreptunghi': 'dreptunghi {latime} × {inaltime} la X {x}, Y {y}',
   'forma.cerc': 'cerc R{raza} cu centrul la X {x}, Y {y}',
   'forma.relief': 'relief {latime} × {inaltime}, celula {celula} mm, la X {x}, Y {y}',
+  'forma.model': 'model 3D „{nume}” {latime} × {inaltime} × {h}, la X {x}, Y {y}',
   'forma.cale': {
     one: 'cale {latime} × {inaltime}, {n} segment, la X {x}, Y {y}',
     few: 'cale {latime} × {inaltime}, {n} segmente, la X {x}, Y {y}',

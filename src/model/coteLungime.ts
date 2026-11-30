@@ -8,7 +8,7 @@
 import { apropiat } from '../geom/apropiat.ts';
 import { numarSegmente, type Punct } from '../geom/conturBaza.ts';
 import { cotaVazuta, indexLume, punctLoc } from './cote.ts';
-import type { Cota, Document } from './document.ts';
+import { faraContur, type Cota, type Document } from './document.ts';
 import { chenarElement, cutieElement } from './forme.ts';
 import { elementeFoaie } from './lume.ts';
 
@@ -22,7 +22,7 @@ export const DISTANTA_ETICHETA = 8;
 export function cotaLungimeLa(doc: Document, indexFoaie: number, w: Punct, tol: number, pe: 'latura' | 'contur', id: string): Cota | null {
   let cel: { readonly e: ReturnType<typeof elementeFoaie>[number]; readonly k: number; readonly n: number; readonly d: number } | null = null;
   for (const e of elementeFoaie(doc, indexFoaie)) {
-    if (e.forma.tip === 'relief') continue;
+    if (faraContur(e.forma)) continue;
     const b = cutieElement(e);
     if (w.x < b.minX - tol || w.x > b.maxX + tol || w.y < b.minY - tol || w.y > b.maxY + tol) continue;
     const c = chenarElement(e), n = numarSegmente(c);

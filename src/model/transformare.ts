@@ -14,7 +14,7 @@
 import { inversa } from '../geom/inversa.ts';
 import { aplica, compune, rotatie, translatie } from '../geom/matrice.ts';
 import { TOLERANTA_IMPORT, TOLERANTA_PROIECT } from '../geom/toleranta.ts';
-import { CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, PLAFON, type Document, type FormaDoc, type Instanta, type Matrice, type Nod, type Piesa, type VarfDoc } from './document.ts';
+import { CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, PLAFON, type Document, type FormaDoc, type Instanta, type Matrice, type Nod, type Piesa, type VarfDoc, faraContur, LATURA_RELIEF_MAXIMA } from './document.ts';
 import { blocScalat, blocText, textNeuniformPosibil } from './blocText.ts';
 import { elipsa, parametri } from './formeParametrice.ts';
 import { jsonCanonic } from './jsonCanonic.ts';
@@ -50,7 +50,7 @@ export type Transformare =
  * `relief-neuniform` (ADR 0310 §1): un relief are celula pătrată, deci se scalează doar uniform (celula crește) și nu se
  * înclină; mutarea, rotirea și oglindirea îi schimbă doar matricea.
  */
-export type MotivTransformare = 'colturi-nu-incap' | 'piesa-impartita' | 'scara-invalida' | 'inclinare-arc' | 'unghi-invalid' | 'relief-neuniform';
+export type MotivTransformare = 'colturi-nu-incap' | 'piesa-impartita' | 'scara-invalida' | 'inclinare-arc' | 'unghi-invalid' | 'relief-neuniform' | 'model-neuniform';
 
 /** Cel mai mare unghi de înclinare acceptat, în grade (tan 75° ≈ 3,7). */
 export const UNGHI_MAXIM_INCLINARE = 75;
@@ -88,7 +88,7 @@ function pieseAlese(doc: Document, indexFoaie: number, ids: readonly string[]): 
 
 /** Pură: o formă a instanțelor `ids` ale foii are arce (un cerc, colțuri rotunjite, o cale cu arce): înclinarea le-ar refuza. */
 export function areArce(doc: Document, indexFoaie: number, ids: readonly string[]): boolean {
-  const inNod = (n: Nod): boolean => (n.tip === 'element' ? n.forma.tip !== 'relief' && areArcCale(caleDinForma(n.forma)) : n.copii.some(inNod));
+  const inNod = (n: Nod): boolean => (n.tip === 'element' ? !faraContur(n.forma) && areArcCale(caleDinForma(n.forma)) : n.copii.some(inNod));
   return pieseAlese(doc, indexFoaie, ids).some(({ p }) => inNod(p.radacina));
 }
 
@@ -116,7 +116,7 @@ export function formeScalate(doc: Document, indexFoaie: number, ids: readonly st
       return;
     }
     const f = n.forma;
-    if (f.tip === 'relief') return;
+    if (faraContur(f)) return;
     if (f.tip === 'cerc') r.cerc = true;
     else if (f.tip === 'dreptunghi') r.colturi ||= f.razaColt > 0;
     else r.arce ||= areArcCale(f);
@@ -231,6 +231,17 @@ function scaleazaForma(f: FormaDoc, sx: number, sy: number, colturi: 'pastreaza'
         return 'scara-invalida';
       }
       return { ...f, celula };
+    }
+    case 'model': {
+      // Un model 3D (ADR 0350 §1) se scalează din mânere doar uniform: scara așezării și mărimea rețelei așezate cresc la
+      // fel (o înmulțire), iar celula rămâne; scara pe axe se schimbă din panou (ADR 0350 §3). Grila rămâne în plafon.
+      if (!u) return 'model-neuniform';
+      const k = Math.abs(sx), s0 = f.asezare.scara ?? [1, 1, 1];
+      const marime: [number, number, number] = [f.marime[0] * k, f.marime[1] * k, f.marime[2] * k];
+      if (marime.some((x) => !(x <= PLAFON.latura)) || Math.ceil(marime[0] / f.celula) > LATURA_RELIEF_MAXIMA || Math.ceil(marime[1] / f.celula) > LATURA_RELIEF_MAXIMA) {
+        return 'scara-invalida';
+      }
+      return { ...f, asezare: { ...f.asezare, scara: [s0[0] * k, s0[1] * k, s0[2] * k] }, marime };
     }
     case 'dreptunghi': {
       const latime = f.latime * Math.abs(sx), inaltime = f.inaltime * Math.abs(sy);
@@ -430,6 +441,7 @@ function oglindeste(
  */
 function aplicaFormei(f: FormaDoc, A: Matrice, tolArce: number | null): FormaDoc | MotivTransformare {
   if (f.tip === 'relief') return 'relief-neuniform';
+  if (f.tip === 'model') return 'model-neuniform';
   const c = caleDinForma(f);
   if (tolArce === null && areArcCale(c)) return 'inclinare-arc';
   const { varfuri } = tolArce === null ? c : arceInCubiceCale(c, tolArce);

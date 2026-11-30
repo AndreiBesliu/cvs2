@@ -931,6 +931,29 @@ function v36v37(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v37 → v38 (ADR 0350 §1, felia 20.1↑c): modelul 3D, o formă nouă a elementului; schimbă doar numărul. Un v37 cu un element de
+ * forma `model` (necunoscută la v37) nu e un v37 valid: migrarea îl refuză, ca să nu-l facă v38 pe tăcute.
+ */
+function v37v38(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'model') {
+        return { ok: false, motiv: `elementul v37 ${String(n['id'])} din piesa ${String(p['id'])} are forma \`model\`, pe care v38 o aduce: nu e un document v37 valid` };
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 38 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -983,5 +1006,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   34: v34v35,
   35: v35v36,
   36: v36v37,
+  37: v37v38,
 };
 

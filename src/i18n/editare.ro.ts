@@ -95,6 +95,7 @@ export const roEditare = {
   'editare.transformare.colturi-nu-incap': 'Colțurile rotunjite nu mai încap în dreptunghiul scalat: alege „Colțuri: se scalează” sau micșorează raza.',
   'editare.transformare.inclinare-arc': 'O formă cu arce (un cerc, colțuri rotunjite) se înclină doar cu arcele făcute curbe: bifează „Arcele devin curbe”.',
   'editare.transformare.relief-neuniform': 'Un relief are celula pătrată: se scalează doar proporțional (ține Shift) și nu se înclină.',
+  'editare.transformare.model-neuniform': 'Un model 3D se scalează aici doar proporțional (ține Shift) și nu se înclină; scara pe fiecare axă se schimbă din panou.',
   'editare.inclinare.arce': 'Arcele devin curbe (cercul devine elipsă)',
   'editare.inclinare.arce.titlu': 'Arcele (cercul, colțurile rotunjite) devin curbe Bézier, la cel mult 0,001 mm de arcul înclinat, apoi se înclină cu restul. Fără bifă, cercul rămâne cerc și nu se înclină.',
   'editare.transformare.unghi-invalid': 'Unghiurile înclinării: între −75° și 75°.',

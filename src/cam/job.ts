@@ -1245,6 +1245,7 @@ export function programDinDocument(
       // Arcele sub raza frezei se socotesc pe DESEN (recenzia 2.7b): arcele biarcelor unei cubice nu sunt colțuri, iar o
       // curbă strânsă se spune o dată, nu pe fiecare arc al ei.
       if (t.forma.tip === 'relief') return { ok: false, motiv: `${t.idLume}: un relief nu se taie cu o operație 2D` };
+      if (t.forma.tip === 'model') return { ok: false, motiv: `${t.idLume}: un model 3D nu se taie cu o operație 2D` };
       const desen = conturElement({ forma: t.forma, matrice: t.matrice });
       const curat = curataIntrare(desen);
       for (const r of arceSubRaza(curat.ok ? curat.contur : desen, latura, t.sens, R)) {

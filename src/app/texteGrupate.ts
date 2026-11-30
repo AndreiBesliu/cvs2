@@ -9,6 +9,7 @@ import { blocText } from '../model/blocText.ts';
 import type { Instanta, Matrice, Nod, Piesa } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
 import { cuLitere, matriceInstanta } from '../model/lume.ts';
+import { faraContur } from '../model/document.ts';
 
 /** Un text grupat: grupul lui și cutia literelor lui în lume. */
 export type TextGrupat = { readonly grup: string; readonly cutie: Cutie };
@@ -29,7 +30,7 @@ export function texteGrupate(
   const viziteaza = (n: Nod, sus: Matrice, text: { grup: string; cutie: Cutie } | null): void => {
     const m = compune(sus, n.matrice);
     if (n.tip === 'element') {
-      if (!text || n.forma.tip === 'relief') return;
+      if (!text || faraContur(n.forma)) return;
       text.cutie = uneste(text.cutie, cutieContur(conturElement({ forma: n.forma, matrice: m })));
       return;
     }

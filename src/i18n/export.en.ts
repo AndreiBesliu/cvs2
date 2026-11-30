@@ -657,6 +657,7 @@ export const enExport = {
   'export.lista.forma.dreptunghi': 'rectangle {latime} × {inaltime}',
   'export.lista.forma.cerc': 'circle R{raza}',
   'export.lista.forma.relief': 'relief {latime} × {inaltime}',
+  'export.lista.forma.model': '3D model {latime} × {inaltime}',
   'export.lista.forma.cale': { one: 'path {latime} × {inaltime}, {n} segment', other: 'path {latime} × {inaltime}, {n} segments' },
   'export.lista.forma.cale-deschisa': { one: 'open path {latime} × {inaltime}, {n} segment', other: 'open path {latime} × {inaltime}, {n} segments' },
   'export.lista.unde': 'at X {x}, Y {y}',

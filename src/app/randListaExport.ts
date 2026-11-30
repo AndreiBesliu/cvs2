@@ -21,6 +21,10 @@ function forma(e: Pick<ElementLume, 'forma' | 'matrice'>): string {
     const s = Math.hypot(e.matrice.a, e.matrice.b), f = e.forma;
     return t('export.lista.forma.relief', { latime: nr(f.nx * f.celula * s), inaltime: nr(f.ny * f.celula * s) });
   }
+  if (e.forma.tip === 'model') {
+    const s = Math.hypot(e.matrice.a, e.matrice.b), f = e.forma;
+    return t('export.lista.forma.model', { latime: nr(f.marime[0] * s), inaltime: nr(f.marime[1] * s) });
+  }
   const c = cutieElement(e);
   // O cale deschisă are n − 1 segmente (ADR 0037 §2, §12), ca în numele întreg.
   const n = e.forma.varfuri.length - (e.forma.inchis ? 0 : 1);

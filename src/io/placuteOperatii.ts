@@ -10,7 +10,7 @@
  */
 import type { Contur } from '../geom/conturBaza.ts';
 import { compune, IDENTITATE, type Matrice } from '../geom/matrice.ts';
-import { noduriPiesa, type Latura, type Nod, type Operatie, type Piesa } from '../model/document.ts';
+import { noduriPiesa, type Latura, type Nod, type Operatie, type Piesa, faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
 import { laturiDinImbricare } from './imbricare.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -28,7 +28,7 @@ function elementeLitere(copii: readonly Nod[]): Array<{ readonly id: string; rea
   const viziteaza = (n: Nod, m: Matrice): void => {
     const mn = compune(m, n.matrice);
     if (n.tip === 'element') {
-      if (n.forma.tip !== 'relief') rez.push({ id: n.id, contur: conturElement({ forma: n.forma, matrice: mn }) });
+      if (!faraContur(n.forma)) rez.push({ id: n.id, contur: conturElement({ forma: n.forma, matrice: mn }) });
     }
     else for (const c of n.copii) viziteaza(c, mn);
   };

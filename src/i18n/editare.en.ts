@@ -94,6 +94,7 @@ export const enEditare = {
   'editare.transformare.colturi-nu-incap': 'The rounded corners no longer fit in the scaled rectangle: choose “Corners: scale” or reduce the radius.',
   'editare.transformare.inclinare-arc': 'A shape with arcs (a circle, rounded corners) is skewed only with its arcs made into curves: tick “Arcs become curves”.',
   'editare.transformare.relief-neuniform': 'A relief has square cells: it scales only proportionally (hold Shift) and cannot be skewed.',
+  'editare.transformare.model-neuniform': 'A 3D model scales here only proportionally (hold Shift) and cannot be skewed; the scale on each axis is set in the panel.',
   'editare.inclinare.arce': 'Arcs become curves (the circle becomes an ellipse)',
   'editare.inclinare.arce.titlu': 'The arcs (the circle, rounded corners) become Bézier curves, within 0.001 mm of the skewed arc, then are skewed with the rest. Without the tick, the circle stays a circle and is not skewed.',
   'editare.transformare.unghi-invalid': 'Skew angles: between −75° and 75°.',

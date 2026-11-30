@@ -27,6 +27,10 @@ export function descriere(e: Pick<ElementLume, 'forma' | 'matrice'>): string {
     const s = Math.hypot(e.matrice.a, e.matrice.b), f = e.forma;
     return t('forma.relief', { latime: nr(f.nx * f.celula * s), inaltime: nr(f.ny * f.celula * s), celula: inLimba((f.celula * s).toFixed(3)), x: nr(c.minX), y: nr(c.minY) });
   }
+  if (e.forma.tip === 'model') {
+    const s = Math.hypot(e.matrice.a, e.matrice.b), f = e.forma;
+    return t('forma.model', { nume: f.fisier, latime: nr(f.marime[0] * s), inaltime: nr(f.marime[1] * s), h: nr(f.marime[2] * s), x: nr(c.minX), y: nr(c.minY) });
+  }
   // O cale deschisă are n − 1 segmente și se spune „cale deschisă” (ADR 0037 §2, §12).
   const n = e.forma.varfuri.length - (e.forma.inchis ? 0 : 1);
   return t(e.forma.inchis ? 'forma.cale' : 'forma.cale-deschisa', { latime: nr(c.maxX - c.minX), inaltime: nr(c.maxY - c.minY), n, x: nr(c.minX), y: nr(c.minY) });

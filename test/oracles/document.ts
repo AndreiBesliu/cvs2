@@ -329,7 +329,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 37;
+export const SCHEMA_CURENTA_O = 38;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2214,6 +2214,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   36: ['tesire'],
   // ADR 0325 §1, „Implementarea 19.1↑c” (v37): câmpul `reteta` al unui strat de relief, necunoscut la v36, e ciocnirea.
   37: ['strat-relief:reteta'],
+  // ADR 0350 §1, „Implementarea 20.1↑c-5” (v38): modelul 3D e o formă nouă a elementului, ca relieful la v28; un v37 cu forma
+  // `model` e refuzat de forma lui (o formă necunoscută), deci nu e nicio ciocnire pe operație.
+  38: [],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2303,7 +2306,7 @@ export type DocV21O = Liber & { schema: 21; rev: number; piese: PiesaV21O[]; foi
 export type DocV22O = Liber & { schema: 22; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
 
 /** Un document v11 … v24, după numărul lui. */
-export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O;
+export type DocNouO = DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O | DocV38O;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ajutoarele.
@@ -2776,6 +2779,8 @@ function laV10(doc: Liber, versiune: number): Liber {
   // v28 (ADR 0310 §1): un relief intră în contractul v10 ca un dreptunghi neutru (ca să se judece arborele: id-urile,
   // matricele, numărătoarea); regulile lui le judecă `problemeReliefO`.
   if (versiune >= SCHEMA_V28_O) inlocuiesteReliefuri(c);
+  // v38 (ADR 0350 §1): la fel un model 3D; regulile lui le judecă `problemeModeleO`.
+  if (versiune >= SCHEMA_V38_O) inlocuiesteModele(c);
   for (const { op } of operatiile(c)) {
     op['tip'] = 'profil';
     for (let v = PRIMA_NOUA_O; v <= versiune; v++) {
@@ -2810,6 +2815,7 @@ export function verificaVnO(doc: unknown, versiune: number): string[] {
   for (const { op, unde } of operatiile(doc)) rez.push(...problemeOperatieO(op, versiune, unde));
   if (versiune >= SCHEMA_V23_O) rez.push(...problemeTexteO(doc));
   if (versiune >= SCHEMA_V28_O) rez.push(...problemeReliefO(doc, versiune));
+  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc));
   return rez;
 }
 
@@ -2906,9 +2912,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v37 (o copie; un v37 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV37O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV37O;
+/** Un document primit de ușa curentă, cum iese din ea: v38 (o copie; un v38 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV38O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV38O;
 }
 
 /**
@@ -4189,3 +4195,117 @@ export function ridicaV37O(doc: unknown): DocV37O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV37O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V37_O); }
 export function migreazaV1V37O(v1: DocV1O): DocV37O { return ridicaPanaLaO(v1, SCHEMA_V37_O) as DocV37O; }
 export function migreazaV36V37O(v36: DocV36O): DocV37O { return ridicaPanaLaO(v36, SCHEMA_V37_O) as DocV37O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v38 (ADR 0350 §1–§4, ADR 0351, „Implementarea 20.1↑c-5”): modelul 3D, o formă nouă a elementului. Scris din ADR-uri:
+// - `{ tip: 'model', retea, fisier, triunghiuri, cutie, asezare, celula, marime }`: retea = amprenta rețelei canonice (64 de
+//   cifre hexazecimale mici, ADR 0351 §1); fisier un text de 1 … 200 de caractere; triunghiuri un întreg în [1, 5 000 000]
+//   (plafonul, ADR 0350 §2); cutie `{ min, max }`, câte trei numere finite, cu min ≤ max pe fiecare axă;
+// - asezare (ADR 0351 §2), fiecare câmp opțional: unitate mm / inch / cm / m; fata sus / jos / fata / spate / stanga /
+//   dreapta; tura 0 … 3; unghiuri trei numere finite în ±36 000; oglX, oglY boolean; scara trei numere finite în (0, 10 000];
+// - celula ca a unui relief, în [0,001, 100] mm (ADR 0351 §3); marime trei numere finite în [0, 10 000] mm, cu
+//   ⌈marime[0] / celula⌉ și ⌈marime[1] / celula⌉ cel mult 8192 (grila, ADR 0351 §3);
+// - matricea compusă a elementului față de rădăcina piesei e o similitudine (celula rămâne pătrată, ca la relief);
+// - nicio operație nu referă un model (finisarea și degroșarea lui vin cu felia 20.1↑d);
+// - câmpurile necunoscute ale formei, ale cutiei și ale așezării se păstrează;
+// - migrarea v37 → v38 schimbă doar numărul; un v37 cu forma `model` e refuzat de forma lui.
+
+export const SCHEMA_V38_O = 38;
+/** v38 (ADR 0350 §1): ca v37; un element poate avea forma `model` (judecată de `problemeModeleO`). */
+export type DocV38O = Liber & { schema: 38; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+export const PLAFOANE_MODEL_O = {
+  triunghiuri: 5_000_000, numeFisier: 200, unghi: 36_000, scara: 10_000, celulaMin: 0.001, celulaMax: 100, marime: 10_000, grila: 8192,
+} as const;
+export const UNITATI_MODEL_O = ['mm', 'inch', 'cm', 'm'] as const;
+export const FETE_MODEL_O = ['sus', 'jos', 'fata', 'spate', 'stanga', 'dreapta'] as const;
+
+/** Elementele cu forma `model` ale arborelui (în preordine), cu calea și matricea compusă față de rădăcina piesei. */
+function modeleArbore(radacina: unknown, cale: string): Array<{ readonly nod: Liber; readonly cale: string; readonly m: MatriceO | null }> {
+  const rez: Array<{ readonly nod: Liber; readonly cale: string; readonly m: MatriceO | null }> = [];
+  const stiva: Array<{ readonly n: unknown; readonly cale: string; readonly sus: MatriceO | null }> = [{ n: radacina, cale, sus: IDENTITATE_O }];
+  while (stiva.length > 0) {
+    const x = stiva.pop();
+    if (!x || !esteObiect(x.n)) continue;
+    const mm = x.n['matrice'];
+    const m = x.sus && esteObiect(mm) && ['a', 'b', 'c', 'd', 'e', 'f'].every((k) => typeof mm[k] === 'number')
+      ? compuneO(x.sus, mm as unknown as MatriceO) : null;
+    if (x.n['tip'] === 'element' && esteObiect(x.n['forma']) && x.n['forma']['tip'] === 'model') rez.push({ nod: x.n, cale: x.cale, m });
+    const copii = x.n['copii'];
+    if (x.n['tip'] === 'grup' && Array.isArray(copii)) {
+      for (let k = copii.length - 1; k >= 0; k--) stiva.push({ n: copii[k], cale: `${x.cale}.copii[${k}]`, sus: m });
+    }
+  }
+  return rez;
+}
+
+/** Pune în locul fiecărui model un dreptunghi neutru (1 × 1), pe copia dată (pentru contractul v10 al arborelui). */
+function inlocuiesteModele(doc: Liber): void {
+  const piese = doc['piese'];
+  if (!Array.isArray(piese)) return;
+  piese.forEach((p: unknown, i) => {
+    if (!esteObiect(p)) return;
+    for (const { nod } of modeleArbore(p['radacina'], `piese[${i}].radacina`)) nod['forma'] = { tip: 'dreptunghi', latime: 1, inaltime: 1, razaColt: 0 };
+  });
+}
+
+/** Motivele unei forme `model` (fără prefix: calea o pune cine cheamă); lista goală = bună. */
+export function problemeFormaModelO(f: Liber): string[] {
+  const P = PLAFOANE_MODEL_O, rez: string[] = [];
+  const finitO = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const tripla = (v: unknown, bun: (x: unknown) => boolean): boolean => Array.isArray(v) && v.length === 3 && v.every(bun);
+  const camp = (k: string): string => (are(f, k) ? arata(f[k]) : '(lipsă)');
+  if (typeof f['retea'] !== 'string' || !AMPRENTA_O.test(f['retea'])) rez.push(`.retea = ${camp('retea')} nu e o amprentă SHA-256 (64 de cifre hexazecimale mici)`);
+  if (typeof f['fisier'] !== 'string' || f['fisier'].length < 1 || f['fisier'].length > P.numeFisier) rez.push(`.fisier = ${camp('fisier')} nu e un text de 1 … ${P.numeFisier} caractere`);
+  const t = f['triunghiuri'];
+  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) <= P.triunghiuri)) rez.push(`.triunghiuri = ${camp('triunghiuri')} nu e un întreg în [1, ${P.triunghiuri}]`);
+  const c = f['cutie'];
+  if (!esteObiect(c) || !tripla(c['min'], finitO) || !tripla(c['max'], finitO)) rez.push(`.cutie = ${camp('cutie')} nu are min și max, câte trei numere finite`);
+  else if (![0, 1, 2].every((k) => (c['min'] as number[])[k]! <= (c['max'] as number[])[k]!)) rez.push(`.cutie: min trece de max pe o axă`);
+  const a = f['asezare'];
+  if (!esteObiect(a)) rez.push(`.asezare = ${camp('asezare')} nu e un obiect`);
+  else {
+    if (are(a, 'unitate') && !(UNITATI_MODEL_O as readonly unknown[]).includes(a['unitate'])) rez.push(`.asezare.unitate = ${arata(a['unitate'])} nu e ${UNITATI_MODEL_O.join(' / ')}`);
+    if (are(a, 'fata') && !(FETE_MODEL_O as readonly unknown[]).includes(a['fata'])) rez.push(`.asezare.fata = ${arata(a['fata'])} nu e ${FETE_MODEL_O.join(' / ')}`);
+    if (are(a, 'tura') && ![0, 1, 2, 3].includes(a['tura'] as number)) rez.push(`.asezare.tura = ${arata(a['tura'])} nu e 0 … 3`);
+    if (are(a, 'unghiuri') && !tripla(a['unghiuri'], (g) => finitO(g) && Math.abs(g) <= P.unghi)) rez.push(`.asezare.unghiuri = ${arata(a['unghiuri'])} nu sunt trei numere finite în ±${P.unghi}`);
+    for (const k of ['oglX', 'oglY']) if (are(a, k) && typeof a[k] !== 'boolean') rez.push(`.asezare.${k} = ${arata(a[k])} nu e boolean`);
+    if (are(a, 'scara') && !tripla(a['scara'], (x) => finitO(x) && x > 0 && x <= P.scara)) rez.push(`.asezare.scara = ${arata(a['scara'])} nu sunt trei numere finite în (0, ${P.scara}]`);
+  }
+  const cel = f['celula'];
+  const celBuna = finitO(cel) && cel >= P.celulaMin && cel <= P.celulaMax;
+  if (!celBuna) rez.push(`.celula = ${camp('celula')} nu e în [${P.celulaMin}, ${P.celulaMax}] mm`);
+  const mr = f['marime'];
+  if (!tripla(mr, (x) => finitO(x) && x >= 0 && x <= P.marime)) rez.push(`.marime = ${camp('marime')} nu sunt trei numere finite în [0, ${P.marime}] mm`);
+  else if (celBuna && (Math.ceil((mr as number[])[0]! / (cel as number)) > P.grila || Math.ceil((mr as number[])[1]! / (cel as number)) > P.grila)) rez.push(`: grila trece de ${P.grila} de celule pe o latură`);
+  return rez;
+}
+
+/** Încălcările v38 ale modelelor unui document (categoria `model`); goală = bune. */
+export function problemeModeleO(doc: Liber): string[] {
+  const rez: string[] = [];
+  const piese = doc['piese'];
+  if (!Array.isArray(piese)) return rez;
+  piese.forEach((p: unknown, i) => {
+    if (!esteObiect(p)) return;
+    const ids = new Set<unknown>();
+    for (const { nod, cale, m } of modeleArbore(p['radacina'], `piese[${i}].radacina`)) {
+      ids.add(nod['id']);
+      for (const x of problemeFormaModelO(nod['forma'] as Liber)) rez.push(`[model] ${cale}.forma${x}`);
+      if (m && inMarginiO(m) && !esteSimilitudineO(m)) rez.push(`[model] ${cale}: matricea compusă nu e o similitudine (celula ar ieși dreptunghi): ${JSON.stringify(m)}`);
+    }
+    const ops = p['operatii'];
+    if (!Array.isArray(ops)) return;
+    ops.forEach((o: unknown, k) => {
+      if (!esteObiect(o) || !Array.isArray(o['noduri'])) return;
+      for (const n of o['noduri'] as unknown[]) if (ids.has(n)) rez.push(`[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (nicio operație nu taie încă un model)`);
+    });
+  });
+  return rez;
+}
+
+export function verificaV38(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V38_O); }
+export function verificaPanaLaV38O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V38_O); }
+export function ridicaV38O(doc: unknown): DocV38O { return ridicaPanaLaO(doc, SCHEMA_V38_O) as DocV38O; }
+export function usaCurentaV38O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V38_O); }
+export function migreazaV1V38O(v1: DocV1O): DocV38O { return ridicaPanaLaO(v1, SCHEMA_V38_O) as DocV38O; }
+export function migreazaV37V38O(v37: DocV37O): DocV38O { return ridicaPanaLaO(v37, SCHEMA_V38_O) as DocV38O; }

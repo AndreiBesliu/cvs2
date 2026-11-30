@@ -25,7 +25,7 @@ test('trei pătrate de gri, tăiate cu planul zero la grosimea plăcii: sub fiec
   const st = await stratDinGrila(lit.valori, nx, ny);
   const resurse = { [st.amprenta]: { text: st.text, octeti: Object.fromEntries(st.octeti) } };
   const d = {
-    schema: 37, rev: 0,
+    schema: 38, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [
