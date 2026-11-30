@@ -19023,3 +19023,12 @@ otrăvurile; orele, după ceasul containerului).
   verde; pe test din 20:18; proba de fum, bună.
 - **`f208cb46`** (unirile 117–120): completul de pe `main` 46476881617 (unit 11 815 / 0, e2e 1 206 / 1 206, funcțiile pe
   emulatoare 146 / 146) și rapidul, verzi; `publica.yml` 46489657359, verde; pe test din 20:58; proba de fum, bună.
+
+## 2026-11-30 — Sesiunea principală: unirea 121 (atelierul, 3.Cs, modulul secțiunilor) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, la raportul liniei atelierului. **Started:** 30.11, 21:08.
+**Completed:** 30.11, 21:20.
+
+- **`b4adc2c9`** (3.Cs, `e935b901`, PR-ul `#116`): arborele unirii are codul commit-ului probat; completul 46477693067
+  și rapidul, verzi.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.

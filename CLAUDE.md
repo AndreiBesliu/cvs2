@@ -2060,6 +2060,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   fiecare treaptă) sau ca model 3D, alese în „Importă”; la imprimantă, feliatorul de azi pe piesele în trepte, restul ca
   STL; butonul stă și în fereastra Imprimanta, și în lista de printat a lui Easy 3Draw. Feliile 3.Cs–3.Cu, pe ramura
   liniei.
+  **Secțiunile orizontale ale unei plase (ADR 0342, felia 3.Cs)** gata pe 30.11, pe linia atelierului, unită în `main`
+  pe 30.11 (`b4adc2c9`): `src/model3d/sectiuni.ts`, pur, fără interfață încă (nimic din aplicație nu-l importă):
+  secțiunea unei plase la o înălțime și treptele ei (straturile egale la rând, cu prima consolă; toleranța consolei 0,3
+  mm pe un strat de 0,2, după pragul implicit al OrcaSlicer). Vârfurile aproape identice se sudează, deci o cusătură
+  scrisă pe felii nu lasă conturul deschis. **Corpusul independent e Python** (`test/oracles-py/sectiuni_corpus.py`, cu
+  `trimesh`, pas în rapid): un caz nou = plasa în generator, apoi `test/fixtures/sectiuni/` regenerat și comis. **Plasa
+  unei piese Easy 3Draw vine în dublă precizie:** prin STL (Float32), 10 din 43 de tipuri se refuză la unirea corpurilor
+  suprapuse; 14 din 43 sunt în trepte. Felia: pornirea +0, totalul +0.
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2574,6 +2582,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, seara (a o sută douăzeci și una unire din cloud): **atelierul: secțiunile orizontale ale unei plase
+  (3.Cs), unite în `main`** (sesiunea principală, ramura `unire-3011v`, din `f8972aec`). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `e935b901`, PR-ul `AndreiBesliu/cvs2#116` (ADR 0342, acceptat de owner pe 30.11), unită în
+  `b4adc2c9`: modulul pur `src/model3d/sectiuni.ts` (secțiunea unei plase la o înălțime și treptele ei), fără interfață
+  încă; corpusul independent cu `trimesh`, pas nou în rapid; otrăvurile 16 / 16. `main` primise după commit-ul probat
+  doar documente, deci **arborele unirii are exact codul lui `e935b901`** și a intrat pe porțile lui: completul
+  46477693067, verde (unit 11 839 / 0, 12 sărite pe Linux; e2e 1 206 / 1 206; funcțiile pe emulatoare 146 / 146;
+  paginile 64 / 64); rapidul, verde. Mărimea aplicației, neschimbată (pornirea 114,2 kB, totalul 1 047,8 / 1 200).
+  **Vestea liniei, de ținut minte pentru 3.Ct** (piesa Easy 3Draw în foaie, în lucru pe ramură): totalul crește cu ~19
+  kB, nu cu ~2 kB cât estima ADR-ul (17,6 kB în workerul modelului, prin unirea nonzero, comună pe firul principal);
+  pornirea nu se schimbă; în aceeași felie, reparația CSS-ului comun al ferestrelor de import (`.trasare-comenzi`:
+  alegerea de sus se strângea la 6 px când setările nu încăpeau, și în fereastra reliefului), cu acordul liniei „3D din
+  modele” pentru cererea nouă din workerul ei. Rămân 152 kB sub plafon. **Publicarea:** pe test e `f208cb46`; felia
+  aceasta, fără efect vizibil, pleacă acum.
 - 30.11.2026, seara (unirile 117–120 din cloud): **cotele pleacă odată cu vectorul șters (10.4↑m), unealta Arc (6.X↑),
   culorile categoriilor din extensia barei (3.Be) și fișa plăcii 16 (16.B↑f), unite în `main`** (sesiunea principală, o
   stivă pe ramura `unire-3011s`, din `5d3dc381`, apoi `unire-3011t`). Primele trei sunt ale sesiunii principale, la
