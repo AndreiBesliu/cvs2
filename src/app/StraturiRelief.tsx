@@ -4,12 +4,13 @@
  * elementului, trimisă prin registru (`document.forma`, un pas de anulare): un strat ascuns nu intră în compus, deci nici în ce
  * se taie (ADR 0310 §1).
  */
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import { MODURI_RELIEF, PLAFON, type FormaRelief, type ModRelief } from '../model/document.ts';
 import { cuStrat, mutaStrat, stergeStrat } from '../model/straturiRelief.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { CampText } from '../ui/CampText.tsx';
+import { EditareReteta } from './EditareReteta.tsx';
 
 type Props = {
   /** Cheia elementului (instanța și nodul), ca stările să nu treacă de la un relief la altul. */
@@ -32,6 +33,11 @@ export function StraturiRelief({ cheie, forma: f, dezactivat, titlu, onSchimba }
     return r;
   };
   const sus = [...f.straturi].reverse();
+  // Rețeta deschisă (felia 19.1↑c), pentru relieful de atunci; forma de acum, pentru o refacere terminată după o schimbare.
+  const [reteta, setReteta] = useState<{ readonly cheie: string; readonly id: string } | null>(null);
+  const formaAcum = useRef(f);
+  formaAcum.current = f;
+  const deschis = reteta?.cheie === cheie ? f.straturi.find((x) => x.id === reteta.id) : undefined;
   return (
     <>
       <ul className="prop-straturi" data-testid="prop-relief-straturi">
@@ -58,12 +64,22 @@ export function StraturiRelief({ cheie, forma: f, dezactivat, titlu, onSchimba }
                 onClick={() => { aplica(mutaStrat(f, st.id, 'jos')); }}>↓</button>
               <button type="button" data-buton="strat-sterge" disabled={oprit || f.straturi.length <= 1} aria-label={t('prop.relief.strat.sterge', { nume })}
                 onClick={() => { aplica(stergeStrat(f, st.id)); }}>×</button>
+              {/* Un strat din formă își redeschide rețeta (ADR 0325 §1, felia 19.1↑c). */}
+              {st.reteta && (
+                <button type="button" data-buton="strat-reteta" aria-expanded={reteta?.cheie === cheie && reteta.id === st.id} disabled={oprit}
+                  aria-label={t('prop.relief.strat.reteta', { nume })} {...(titlu ? { title: titlu } : {})}
+                  onClick={() => { setReteta(reteta?.cheie === cheie && reteta.id === st.id ? null : { cheie, id: st.id }); }}>✎</button>
+              )}
               {!st.vizibil && <span className="prop-strat-ascuns">{t('prop.relief.ascuns')}</span>}
             </li>
           );
         })}
       </ul>
       {motiv?.cheie === cheie && <p className="camp-motiv" role="alert" data-motiv="strat">{motiv.text}</p>}
+      {deschis?.reteta && onSchimba && (
+        <EditareReteta key={`${cheie}/${deschis.id}`} forma={f} strat={deschis} dezactivat={oprit} titlu={titlu} formaAcum={() => formaAcum.current}
+          onSchimba={(nou) => aplica(nou)} onInchide={() => { setReteta(null); }} />
+      )}
     </>
   );
 }

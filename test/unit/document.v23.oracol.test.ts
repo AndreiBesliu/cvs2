@@ -292,6 +292,9 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     // ADR 0306 §2 (v35): câmpul `incrucisari` al operației (necunoscut la v34, deci ciocnirea migrării).
     35: ['incrucisari'],
     36: ['tesire'],
+    // ADR 0325 §1 (v37): câmpul `reteta` al unui strat de relief (prefixul `strat-relief:`, necunoscut la v36, deci ciocnirea
+    // migrării), nu un câmp pe operație.
+    37: ['strat-relief:reteta'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

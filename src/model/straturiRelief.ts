@@ -4,7 +4,7 @@
  * dă o formă nouă, cu forma veche neatinsă (jurnalul o pune la loc, cu hărțile ei: dalele rămân în bază după amprentă), sau
  * null când nu e nimic de făcut ori nu se poate (un strat care nu există, ultimul strat, plafonul de straturi).
  */
-import { PLAFON, STRATURI_RELIEF_MAXIM, type Document, type Foaie, type FormaRelief, type ModRelief, type Nod, type StratRelief } from './document.ts';
+import { PLAFON, STRATURI_RELIEF_MAXIM, type Document, type Foaie, type FormaRelief, type ModRelief, type Nod, type RetetaStrat, type StratRelief } from './document.ts';
 
 /** Ce se schimbă la un strat: ochiul, numele (gol = fără nume, arătat după id) și modul. */
 export type SchimbareStrat = { readonly vizibil?: boolean; readonly nume?: string; readonly mod?: ModRelief };
@@ -62,14 +62,47 @@ export function idStratNou(f: FormaRelief): string {
   return `s${n}`;
 }
 
-/** Un strat nou, deasupra tuturor: harta lui (amprenta), numele, modul (implicit „adună”) și vizibilitatea (implicit, vizibil); peste plafon, null. */
+/**
+ * Un strat nou, deasupra tuturor: harta lui (amprenta), numele, modul (implicit „adună”), vizibilitatea (implicit, vizibil) și
+ * rețeta, dacă e un strat din formă (ADR 0325 §1); peste plafon, null.
+ */
 export function cuStratNou(
-  f: FormaRelief, nou: { readonly dale: string; readonly nume: string; readonly mod?: ModRelief; readonly vizibil?: boolean },
+  f: FormaRelief, nou: { readonly dale: string; readonly nume: string; readonly mod?: ModRelief; readonly vizibil?: boolean; readonly reteta?: RetetaStrat },
 ): FormaRelief | null {
   if (f.straturi.length >= STRATURI_RELIEF_MAXIM) return null;
   const n = numeCurat(nou.nume);
-  const s: StratRelief = { id: idStratNou(f), ...(n !== undefined ? { nume: n } : {}), mod: nou.mod ?? 'aduna', vizibil: nou.vizibil ?? true, dale: nou.dale };
+  const s: StratRelief = {
+    id: idStratNou(f), ...(n !== undefined ? { nume: n } : {}), mod: nou.mod ?? 'aduna', vizibil: nou.vizibil ?? true, dale: nou.dale,
+    ...(nou.reteta ? { reteta: nou.reteta } : {}),
+  };
   return { ...f, straturi: [...f.straturi, s] };
+}
+
+/**
+ * Stratul `id` refăcut din rețeta lui schimbată (ADR 0325 §1, felia 19.1↑c): harta nouă și rețeta nouă, cu restul (numele,
+ * modul, ochiul, câmpurile necunoscute) neatins; un strat fără rețetă sau lipsă, ori nimic schimbat, null.
+ */
+export function cuRetetaNoua(f: FormaRelief, id: string, dale: string, reteta: RetetaStrat): FormaRelief | null {
+  const k = f.straturi.findIndex((s) => s.id === id), s = f.straturi[k];
+  if (!s?.reteta) return null;
+  if (s.dale === dale && JSON.stringify(s.reteta) === JSON.stringify(reteta)) return null;
+  const straturi = [...f.straturi];
+  straturi[k] = { ...s, dale, reteta };
+  return { ...f, straturi };
+}
+
+/**
+ * Stratul `id` cu harta nouă dată de o operație (ADR 0325 §2, §4, răspunsul 2a; Zero și Zero Rest, felia 19.1↑d): o operație
+ * coace stratul, deci își pierde rețeta; restul (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
+ * schimbat, null (și rețeta rămâne); stratul lipsă, null.
+ */
+export function cuStratCopt(f: FormaRelief, id: string, dale: string): FormaRelief | null {
+  const k = f.straturi.findIndex((s) => s.id === id), s = f.straturi[k];
+  if (!s || s.dale === dale) return null;
+  const { reteta: _r, ...rest } = s;
+  const straturi = [...f.straturi];
+  straturi[k] = { ...rest, dale };
+  return { ...f, straturi };
 }
 
 /** Câte straturi sunt ascunse: nu intră în compus, deci nici în ce se taie (ADR 0310 §1). */

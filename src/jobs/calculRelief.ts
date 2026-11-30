@@ -15,15 +15,21 @@ import { gri, netezeste, reliefDinPixeli, type OptiuniImagine } from '../relief/
 import { imagineLumina, litofanieDinGri, luminaDinGrosimi } from '../relief/litofanie.ts';
 import { decodeazaTiffExact, marimeTiff } from '../trasare/tiff.ts';
 import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } from '../relief/dinSimulare.ts';
-import { stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
+import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
+import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
+import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
+import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from '../relief/estompare.ts';
 import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
+import { hartaInaltimi, hartaPante, numereAnaliza, pragBun, type NumereAnaliza } from '../relief/analiza.ts';
 
 export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
 export type { DalaModel } from '../relief/model.ts';
 export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
+export type { FelZero, UndeZero } from '../relief/zero.ts';
+export type { OperatieStrat } from '../relief/operatii.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
 export type PixeliRelief = {
@@ -94,6 +100,49 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
     readonly contururi: readonly ConturForma[];
     readonly parametri: ParametriForma;
+    /**
+     * Relieful din text (ADR 0325 §3, 4a): raza rotunjitului e jumătate din grosimea cea mai mare a regiunii (D); răspunsul
+     * o spune (`raza`), ca rețeta s-o țină ca număr.
+     */
+    readonly razaDinGrosime?: boolean;
+  }
+  | {
+    /**
+     * Zero și Zero Rest (ADR 0325 §2, felia 19.1↑d): stratul dat, cu celulele din regiunea contururilor (sau din afara ei) goale
+     * ori 0. Contururile, ca la `din-forma`, sunt în grila reliefului la scara foii (`celulaFoaie`). Răspunsul e stratul nou.
+     */
+    readonly tip: 'zero';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly contururi: readonly ConturForma[];
+    readonly strat: StratDeDesenat;
+    readonly unde: UndeZero; readonly fel: FelZero;
+  }
+  | {
+    /**
+     * O operație simplă pe stratul dat (ADR 0325 §4, felia 19.1↑f): scalarea, negativul, limita sau planul înclinat (cu
+     * coeficienții deja în grila reliefului, `planPeGrila`). Golul rămâne gol; răspunsul e stratul nou.
+     */
+    readonly tip: 'operatie';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly strat: StratDeDesenat;
+    readonly operatie: OperatieStrat;
+  }
+  | {
+    /**
+     * Estomparea liniară sau radială (ADR 0325 §5, felia 19.1↑h-2): masca pe grila reliefului, cu reperele pe foaie și matricea
+     * reliefului (din grilă pe foaie); răspunsul e stratul-mască, cu valori în [0, 1] pe toată grila.
+     */
+    readonly tip: 'estompare';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly matrice: MatriceFoaie;
+    readonly estompare: Estompare;
+  }
+  | {
+    /** Estomparea între două contururi (felia 19.1↑h-2), duse în grila reliefului ca la stratul din formă (`celulaFoaie`). */
+    readonly tip: 'estompare-contururi';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly contururi1: readonly ConturForma[]; readonly contururi2: readonly ConturForma[];
+    readonly intoarce: boolean;
   }
   | {
     /** Relieful ca imagine pe 16 biți (ADR 0322 §1): compusul straturilor vizibile, scris ca PNG gri pe 16 biți. */
@@ -105,6 +154,15 @@ export type CerereRelief =
     readonly tip: 'desen';
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly straturi: readonly StratDeDesenat[];
+    /** Ce se desenează în locul umbririi (ADR 0325 §6, felia 19.1↑i): harta înălțimilor sau a pantelor; lipsă, umbrirea. */
+    readonly harta?: HartaDesen;
+  }
+  | {
+    /** Numerele analizei (ADR 0325 §6, felia 19.1↑i): pe compusul întreg, cu pragul pantei (grade) sau fără. */
+    readonly tip: 'analiza';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly straturi: readonly StratDeDesenat[];
+    readonly prag: number | null;
   }
   | {
     /**
@@ -117,8 +175,11 @@ export type CerereRelief =
     readonly dale: readonly number[];
   };
 
+/** Harta desenată în locul umbririi: înălțimile, sau pantele cu pragul lor (grade, strict între 0 și 90) ori fără. */
+export type HartaDesen = { readonly fel: 'inaltimi' } | { readonly fel: 'pante'; readonly prag: number | null };
+
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
-export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma';
+export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie';
 
 export type RefuzRelief = { readonly ok: false; readonly cod: CodRefuzRelief; readonly detaliu?: string };
 
@@ -132,6 +193,8 @@ export type ReliefDinImagine = {
   readonly umbrit: Umbrit;
   /** Un PNG pe 16 biți (ADR 0322): ce spune fișierul, ca fereastra să ofere Z-ul din el. */
   readonly fisier?: FisierRelief;
+  /** Stratul din formă cu raza din grosime (ADR 0325 §3): raza rotunjitului folosită, D. */
+  readonly raza?: number;
 };
 
 /** Desenul unui relief: Z-ul compusului și imaginea umbrită (redusă cu `k`). */
@@ -141,13 +204,16 @@ export type DesenRelief = {
   readonly umbrit: Umbrit; readonly k: number;
 };
 
+/** Numerele analizei unui relief (ADR 0325 §6). */
+export type AnalizaRelief = { readonly ok: true; readonly tip: 'analiza'; readonly numere: NumereAnaliza };
+
 /** Modelul unui relief: dalele cerute, compuse și reduse cu `k`, fiecare cu Z-ul ei. */
 export type ModelRelief = { readonly ok: true; readonly tip: 'model'; readonly k: number; readonly dale: readonly DalaModel[] };
 
 /** Relieful ca PNG pe 16 biți (ADR 0322). */
 export type PngRelief = { readonly ok: true; readonly tip: 'png'; readonly octeti: Uint8Array<ArrayBuffer> };
 
-export type RaspunsRelief = ReliefDinImagine | DesenRelief | ModelRelief | PngRelief | RefuzRelief;
+export type RaspunsRelief = ReliefDinImagine | DesenRelief | AnalizaRelief | ModelRelief | PngRelief | RefuzRelief;
 
 /** Semnătura unui TIFF clasic (II*\0 sau MM\0*); BigTIFF ajunge și el la cititor, care îl refuză cu numele lui. */
 const esteTiff = (o: Uint8Array): boolean =>
@@ -310,23 +376,83 @@ async function dinSimulare(c: Extract<CerereRelief, { tip: 'din-simulare' }>): P
 async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise<ReliefDinImagine | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
   if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
-  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri);
+  const dinGrosime = c.razaDinGrosime === true && c.parametri.profil.fel === 'rotunjit';
+  const r = stratDinForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi, c.parametri, dinGrosime);
+  if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
+  const st = await dinValori(r.valori, g);
+  return st.ok && dinGrosime ? { ...st, raza: r.dMax } : st;
+}
+
+/**
+ * O operație simplă pe strat (ADR 0325 §4): valorile stratului citite din dalele lui, schimbate de operație, apoi stratul nou;
+ * o operație greșită e refuzul `operatie`, cu motivul nucleului.
+ */
+async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
+  const motiv = motivOperatie(c.operatie, g);
+  if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };
+  const h = hartaDinText(c.strat.harta);
+  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
+  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);
+  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
+  const v = grilaDinDale(c.nx, c.ny, d.dale), dupa = motivOperatieValori(c.operatie, v, g);
+  if (dupa) return { ok: false, cod: 'operatie', detaliu: dupa };
+  return dinValori(operatiePeStrat(v, g, c.operatie), g);
+}
+
+/** Estomparea liniară sau radială (ADR 0325 §5): masca pe grilă; o estompare greșită e refuzul `forma`, cu motivul. */
+async function estompare(c: Extract<CerereRelief, { tip: 'estompare' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
+  const motiv = motivEstompare(c.estompare);
+  if (motiv) return { ok: false, cod: 'forma', detaliu: motiv };
+  return dinValori(mascaEstompare(g, c.matrice, c.estompare), g);
+}
+
+/** Estomparea între contururi (ADR 0325 §5): masca pe grilă; contururile fără „între” dau refuzul `forma`, cu motivul. */
+async function estompareContururi(c: Extract<CerereRelief, { tip: 'estompare-contururi' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const r = mascaContururi({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi1, c.contururi2, c.intoarce);
   if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
   return dinValori(r.valori, g);
 }
 
+/**
+ * Zero și Zero Rest (ADR 0325 §2): valorile stratului citite din dalele lui, cu partea aleasă a regiunii goală sau 0, apoi
+ * stratul nou. Zero pe o regiune fără nicio celulă e refuzul `forma`; tot stratul golit, refuzul `gol`.
+ */
+async function zero(c: Extract<CerereRelief, { tip: 'zero' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const h = hartaDinText(c.strat.harta);
+  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
+  const d = daleDinHarta(h, (a) => c.strat.octeti[a]);
+  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
+  const m = mascaForma({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.contururi);
+  if (c.unde === 'inauntru' && !m.includes(1)) return { ok: false, cod: 'forma', detaliu: 'regiunea nu cuprinde centrul niciunei celule a reliefului' };
+  return dinValori(zeroPeStrat(grilaDinDale(c.nx, c.ny, d.dale), m, c.unde, c.fel), g);
+}
+
 /** Compusul straturilor vizibile ale unei cereri, întreg, sau de ce nu se poate (o hartă greșită, dale lipsă). */
-function compusCerere(c: { readonly nx: number; readonly ny: number; readonly straturi: readonly StratDeDesenat[] }): Float32Array | RefuzRelief {
+/** Straturile vizibile ale cererii, decodate în grila ei; o hartă a altei grile ori dale lipsă, un refuz. */
+function straturiCerere(c: { readonly nx: number; readonly ny: number; readonly straturi: readonly StratDeDesenat[] }) {
   const straturi = [];
   for (const s of c.straturi) {
     if (!s.vizibil) continue;
     const h = hartaDinText(s.harta);
-    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };
+    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' } as const;
     const d = daleDinHarta(h, (a) => s.octeti[a]);
-    if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
+    if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') } as const;
     straturi.push({ mod: s.mod, vizibil: true, valori: grilaDinDale(c.nx, c.ny, d.dale) });
   }
-  return compune(c.nx * c.ny, straturi);
+  return straturi;
+}
+
+function compusCerere(c: { readonly nx: number; readonly ny: number; readonly straturi: readonly StratDeDesenat[] }): Float32Array | RefuzRelief {
+  const straturi = straturiCerere(c);
+  return Array.isArray(straturi) ? compune(c.nx * c.ny, straturi) : straturi;
 }
 
 /**
@@ -360,11 +486,33 @@ function metaPng(t: string | undefined): Omit<FisierRelief, 'adancime'> {
   }
 }
 
+/** Un prag al pantei rău (nici null, nici strict între 0° și 90°): refuzul, cu motivul. */
+function pragRau(prag: number | null): RefuzRelief | null {
+  return prag === null || pragBun(prag) ? null : { ok: false, cod: 'operatie', detaliu: 'pragul pantei trebuie să fie strict între 0° și 90°' };
+}
+
 function desen(c: Extract<CerereRelief, { tip: 'desen' }>): DesenRelief | RefuzRelief {
+  const rau = c.harta?.fel === 'pante' ? pragRau(c.harta.prag) : null;
+  if (rau) return rau;
   const compus = compusCerere(c);
   if (!(compus instanceof Float32Array)) return compus;
-  const k = factorReducere(c.nx, c.ny), r = reduce(compus, c.nx, c.ny, k);
-  return { ok: true, tip: 'desen', z: intervalZ(compus), umbrit: umbreste(r.valori, r.nx, r.ny, c.celula * k), k };
+  const k = factorReducere(c.nx, c.ny), z = intervalZ(compus);
+  // Pantele se socotesc pe compusul întreg (maximul pe bloc); umbrirea și înălțimile, pe grila redusă.
+  if (c.harta?.fel === 'pante') return { ok: true, tip: 'desen', z, umbrit: hartaPante(compus, c.nx, c.ny, c.celula, k, c.harta.prag), k };
+  const r = reduce(compus, c.nx, c.ny, k);
+  const umbrit = c.harta?.fel === 'inaltimi' ? hartaInaltimi(r.valori, r.nx, r.ny, c.celula * k, z) : umbreste(r.valori, r.nx, r.ny, c.celula * k);
+  return { ok: true, tip: 'desen', z, umbrit, k };
+}
+
+function analiza(c: Extract<CerereRelief, { tip: 'analiza' }>): AnalizaRelief | RefuzRelief {
+  const rau = pragRau(c.prag);
+  if (rau) return rau;
+  const straturi = straturiCerere(c);
+  if (!Array.isArray(straturi)) return straturi;
+  // Compusul pornește de la planul zero (fără goluri); aria plină e a celulelor acoperite de cel puțin un strat vizibil.
+  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);
+  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
+  return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperire) };
 }
 
 /**
@@ -404,13 +552,13 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'desen' ? desen(c)
-    : c.tip === 'spre-png' ? await sprePng(c) : model(c);
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'analiza' ? analiza(c) : c.tip === 'spre-png' ? await sprePng(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {
     if (raspuns.tip === 'model') for (const d of raspuns.dale) transfer.push(d.z.buffer);
     else if (raspuns.tip === 'png') transfer.push(raspuns.octeti.buffer);
-    else transfer.push(raspuns.umbrit.rgba.buffer);
+    else if (raspuns.tip !== 'analiza') transfer.push(raspuns.umbrit.rgba.buffer);
     if (raspuns.tip === 'din-imagine') for (const o of Object.values(raspuns.octeti)) transfer.push(o.buffer);
   }
   return { raspuns, transfer };

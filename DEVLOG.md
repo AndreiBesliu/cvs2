@@ -18108,7 +18108,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑a, distanța exactă la contur și profilurile (Model: Claude Opus 5.5)
 
-**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:47, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
+**Prompt:** „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”. **Started:** 29.11, 14:52, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:04.
 
 - **ADR 0325 acceptat.** `src/relief/forme.ts`: regiunea par-impar, distanța exactă (arborele de candidați), cele patru profiluri,
   tangenta proprie. Fără interfață.
@@ -18117,7 +18117,7 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 
 ## 2026-11-29 — Linia reliefului: 19.1↑b, „Strat din formă” (Model: Claude Opus 5.5)
 
-**Prompt:** „pornește 19.1↑b”. **Started:** 29.11, 15:10, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:45.
+**Prompt:** „pornește 19.1↑b”. **Started:** 29.11, 15:20, pe `wip/19.1-relief2`. **Completed:** 29.11, 15:45.
 
 - Panoul: secțiunea **Strat din formă** (relieful ales și vectorii aleși alături; profilul, înălțimea sau unghiul, raza,
   startul, limita, scara, modul). Cererea nouă `din-forma` a workerului reliefului; distanța pe foaie (G = s · M⁻¹ · W);
@@ -18125,6 +18125,67 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **Proba:** `relief.forma.strat.test.ts` (16, cu cupola tăiată judecată de oracolul 3D), `relief.straturi.actiune.test.ts`,
   `relief.forma.spec.ts` (harta din browser = harta din Node). **Otrăvurile:** `19.1b.py`, 18 / 18. **Mărimea:** pornirea +0,
   totalul +4,4 kB (972,4 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑c, rețeta stratului din formă în document (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑c”; numărul, de la sesiunea principală, pe 30.11 la 00:05 („v37 e al tău”). **Started:** 29.11,
+16:15, pe `wip/19.1-relief2`. **Completed:** 30.11, 00:28, pe vârful ramurii (migrarea și oracolul în `fcd7b274`, corpusul de aur
+în commit-ul de după); fără agenți.
+
+- **Documentul v37:** `main` adus (v33–v36, `31d5e704`); migrarea v36 → v37 schimbă doar numărul, iar un v36 cu `reteta` pe un
+  strat de relief e ciocnirea (refuzat, cu motiv). Oracolul documentului: `strat-relief:reteta` în `CAMPURI_NOI_O[37]`, rețeta
+  judecată de la v37, cazurile pe hârtie `VALIDE_V37` / `REFUZATE_V37` (8 valide, 26 de refuzuri), proba
+  `document.v37.oracol.test.ts`; probele care țin versiunea curentă, pe v37 (și plafonul schemei din cinci probe de lipire).
+  Corpusul de aur: adăugirea v37 (stratul „Monograma” al medalionului, cu rețeta). `.cvs2` n-are nevoie de o resursă nouă.
+- Gata local: rețeta pe strat (schema, ușa), refacerea din rețetă în desen, editarea din ✎, câmpurile profilului comune,
+  judecata rețetei în oracolul documentului (35 de frontiere, ușa = oracolul), probele, e2e, otrăvurile `19.1c.py` 18 / 18.
+  Mărimea până acum: pornirea +0, cu ușa +0,2 kB (117,8 / 125), totalul +2,2 kB (974,6 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑d, Zero și Zero Rest (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑d”. **Started:** 29.11, 17:24, pe `wip/19.1-relief2` (stă pe 19.1↑c, se unește cu ea).
+**Completed:** 29.11, 17:45, pe `b5409656` (codul); fără agenți.
+
+- Panoul: secțiunea **Zero și Zero Rest**, lângă „Strat din formă” (relieful ales și vectorii închiși aleși alături): stratul
+  (implicit cel de sus), înăuntru sau în afara regiunii, golește (implicit) sau pune la 0. Cererea nouă `zero` a workerului
+  reliefului, cu regiunea stratului din formă (`mascaForma`) pe foaie; Zero pe o regiune fără nicio celulă se refuză.
+- Operația coace stratul (ADR 0325, 2a): își pierde rețeta (`cuStratCopt`), spus înainte în panou; un pas de anulare.
+- **Proba:** `relief.zero.test.ts` (8: pe hârtie, față de regiunea oracolului, relieful drept, rotit și oglindit, mărit;
+  compusul după mod; buzunarul tăiat, judecat de oracolul 3D), `relief.zero.spec.ts` (harta din browser = harta din Node;
+  anularea întoarce rețeta). E2e-ul a găsit stratul implicit fixat la montare (rămânea cel de jos după un strat nou):
+  reparat. **Otrăvurile:** `19.1d.py`, 13 / 13, martorul a scăpat. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul
+  +1,5 kB (976,1 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑e, relieful din text (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑e”. **Started:** 29.11, 17:43, pe `wip/19.1-relief2` (peste 19.1↑c–d, se unește cu ele).
+**Completed:** 29.11, 18:15, pe `65a2948a` (codul în `88b55100`, proba întărită în `65a2948a`); fără agenți.
+
+- Cu un text printre vectorii aleși, secțiunea „Strat din formă” devine **Relief din text**: Rotunjit, înălțimea 2 mm, bifa
+  „Raza: jumătate din grosimea cea mai mare a literei” (ADR 0325, 4a). Raza e D, dată de worker (`razaDinGrosime` în
+  `din-forma`), și intră în rețetă ca număr. Stratul primește numele textului. Un text cu un font cu o singură linie se refuză.
+- Din unealta Text, butonul **Relief din text** alege textul și singurul relief al foii și trece în Proprietăți.
+- **Proba:** `relief.text.test.ts` (5: ρ = D bit cu bit, pe un „T” pe hârtie; „IL” Roboto rotit pe relieful oglindit, fiecare
+  celulă față de oracol; rețeta refăcută; tăiat, judecat de oracolul 3D; ținta), `relief.text.spec.ts` (e2e: din unealta Text,
+  harta din Node; textul cu o singură linie, cu bucle, refuzat). **Otrăvurile:** `19.1e.py`, 21 / 21, martorul a scăpat; E16
+  scăpase întâi (Relief SingleLine inclus n-are bucle închise), prinsă cu fontul cu bucle. **Mărimea:** pornirea +0 (cu ușa
+  117,8 / 125), totalul +1,2 kB (977,3 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑f, operațiile simple pe strat (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑f”. **Started:** 29.11, 18:22, pe `wip/19.1-relief2` (peste 19.1↑c–e, se unește cu ele).
+**Completed:** 29.11, 18:45, pe `0a16b5ec` (codul în `9d9f63f1`, probele întărite în `81d9c20f` și `0a16b5ec`); fără agenți.
+
+- Sub straturile reliefului ales, **Operațiile pe strat**: scalarea înălțimii, negativul, limita (de sus, de jos) și planul
+  înclinat, adunat sau în locul valorilor, dat pe foaie prin unghi și direcție (z₀ la centrul reliefului) sau prin trei puncte.
+  Golul rămâne gol. Cererea nouă `operatie` a workerului reliefului; sin și cos doar cu + − × ÷ (`sinCosGrade`). Operația coace
+  stratul (ADR 0325, 2a); un pas de anulare.
+- **Proba:** `relief.operatii.test.ts` (7: pur; planul prin trei puncte față de produsul vectorial; prin unghi și direcție; în
+  worker, pe relieful oglindit și pe cel rotit fără oglindă, fiecare celulă pe hârtie; planul de 8° tăiat, judecat de oracolul
+  3D), `relief.operatii.spec.ts` (e2e: negativul pe cupolă, compusul pe hârtie, harta din Node; planul prin trei puncte pe
+  relieful mutat; aceeași hartă fără pas; refuzurile; anularea). **Otrăvurile:** `19.1f.py`, 21 / 21, martorul a scăpat; F12 și
+  F20 scăpaseră întâi (oglinda e o matrice simetrică; relieful stătea pe identitate), prinse după întărire; F15 și F18,
+  echivalente, scoase. **Mărimea:** pornirea +0 (cu ușa 117,8 / 125), totalul +3,0 kB (980,3 / 1 200).
 
 ## 2026-11-29 — Sesiunea principală: a optzeci și șaptea unire (19.1↑a și 19.1↑b, Relieful 2) (Model: Claude Fable 5.2)
 
@@ -18138,6 +18199,42 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
 - **Registrul:** decizia, rândul de stare al Reliefului 2, ADR 0325 (acceptat; v37 în loc de v34), indexul liniilor, nota
   sesiunii principale. Cuvintele owner-ului din sesiunea liniei rămân de verificat în transcriere.
 
+## 2026-11-29 — Linia reliefului: 19.1↑g, netezirea și offsetul pe strat (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑g”. **Started:** 29.11, 19:01, pe `wip/19.1-relief2` (peste 19.1↑c–f, se unește cu ele).
+**Completed:** 29.11, 19:30, pe `5ae56eca` (codul în `92807d7a`, proba întărită în `5ae56eca`); fără agenți.
+
+- În **Operațiile pe strat**, **Netezirea** (gaussiană, raza = cât ajunge, 3σ, de 1 până la 20 de ori; golul se umple, ca 0, sau
+  rămâne gol; implicit umplut pe un strat care adună sau scade) și **Îngroșarea sau subțierea** cu o sferă de rază cât distanța
+  (conturul crește, respectiv scade). Marginea grilei se oglindește: volumul și constantele se păstrează. Nucleul nou, pur,
+  `src/relief/vecinatate.ts` (exp-ul propriu, doar + − × ÷ și √), în cererea `operatie`, cu plafonul de calcul (1,5 · 10⁹
+  vecini) și raza cea mai mare care încape, spusă. Stratul copt; un pas de anulare.
+- **Proba:** `relief.netezire.test.ts` (9: volumul și constanta; vârful izolat; paraboloidul cu 2 · a · N · m₂; platoul ± r,
+  calota, dualitatea; forța brută cu goluri; emisfera R ± r în eroarea din curbură; refuzurile; workerul; emisfera îngroșată și
+  netezită, tăiată, judecată de oracolul 3D), `relief.netezire.spec.ts` (e2e: netezirea și subțierea pe cupolă, hărțile din Node,
+  compusul pe hârtie, conturul; refuzurile; anularea; golul după mod). **Otrăvurile:** `19.1g.py`, 25 / 25, martorul a scăpat;
+  G08 (umplutul de la prima celulă a liniei) scăpase întâi, prinsă după întărire; F16 din `19.1f.py`, mutată, prinsă.
+  **Mărimea:** pornirea +0 (cu ușa 118,5 / 125), totalul +1,8 kB (988,1 / 1 200).
+
+## 2026-11-29 — Linia reliefului: 19.1↑h, pantele pereților și estomparea (Model: Claude Opus 5.5)
+
+**Prompt:** „pornește 19.1↑h”. **Started:** 29.11, 19:33, pe `wip/19.1-relief2` (peste 19.1↑c–g, se unește cu ele).
+**Completed:** 29.11, 20:10, pe vârful ramurii (pantele în `e5cf847b`, estomparea în `e6dbe08b` și `bf26b8bb`, probele întărite
+în `5ef740b3` și după); fără agenți.
+
+- **h-1, pantele pereților:** în **Operațiile pe strat**, z′(p) = max_q (z(q) − |p − q| · cot α), cea mai joasă suprafață deasupra
+  stratului cu panta cel mult cot α (unghiul față de verticală); vârfurile rămân, pereții se întind în afară; golul ca la
+  netezire; calculul judecat în worker după valorile stratului (`motivOperatieValori`), cu unghiul cel mai mare care încape.
+- **h-2, estomparea:** secțiunea **Estomparea**: un strat-mască nou, „înmulțește”, copt, pus chiar deasupra stratului ales;
+  liniară, radială sau între două contururi (d₂ / (d₁ + d₂)), cu „Întoarce” și reperele implicite din chenarul reliefului. Nucleul
+  nou `src/relief/estompare.ts`; în `forme.ts`, `distanteLaContur` (contractul nucleului se extinde). O încălcare a regulii
+  `bazinul-fara-interfata` (tipul matricei importat din `geom` în bazin), prinsă de `npm run importuri` și reparată (`bf26b8bb`).
+- **Proba:** `relief.panta.test.ts` și `relief.estompare.test.ts` (câte 5, pe hârtie, pe forță brută, fiecare cu **o tăiere
+  judecată de oracolul 3D**), e2e cu hărțile din Node. **Otrăvurile:** `19.1h.py`, 31 / 31, martorul a scăpat; H03 prinsă după
+  un caz țintit; G14, G25 și F17, cu ancorele mutate, prinse. **Mărimea:** pornirea +0 (cu ușa 118,5 / 125), totalul +3,6 kB
+  (991,7 / 1 200). La e2e-ul pantelor, o primă rulare la 30° a dat „ok” cu altă hartă decât Node; nereprodusă în 7 rulări (seriale
+  și paralele) la 30°, unde rezultatul corect e „acelasi”, nici în 15 la 60°: rămâne de urmărit.
+
 ## 2026-11-29 — Sesiunea principală: a optzeci și opta unire (Proiectele a-4 și a-5) (Model: Claude Fable 5.2)
 
 **Prompt:** ordinul în vigoare („unește ce se poate”) și „ok, continua”. **Started:** 29.11, 20:05. **Completed:** 29.11, 20:12.
@@ -18146,6 +18243,24 @@ incepe 4.Proiectele”: Relieful 2 e al liniei reliefului). **Started:** 29.11, 
   (completul 46285568871: unit 11 279 / 0, e2e 1 096 / 1 096, emulatoarele 142 / 142 și 62 / 62; rapidul, verde).
 - **La porți:** unirea m (cotele h și i, rigla) și unirea n (cotele j și k, bara pe două rânduri).
 - **În lucru:** 10.4↑l (pragul de zoom al cotelor, din `/admin`).
+
+## 2026-11-29 — Linia reliefului: 19.1↑i, analiza reliefului (Model: Claude Opus 5.5)
+
+**Prompt:** „ok” (la oferta „Pe lista ADR 0325 urmează 19.1↑i: analiza … O pornesc dacă vrei.”). **Started:** 29.11, 21:44, pe
+`wip/19.1-relief2` (peste 19.1↑c–h, se unește cu ele). **Completed:** 29.11, 22:40, pe vârful ramurii (i-1 în `040e7ce5`, i-2 în
+`78853ab5`, documentele și ancorele vechi în `a6f7fcb4`, apoi fișa și registrul); fără agenți.
+
+- **i-1, planșa și numerele:** secțiunea **Analiza** din panoul reliefului: umbrit, culorile înălțimii sau pantele, cu pragul
+  după freza finisării (V-ul: 90° − α / 2), scris sau fără; scara și numerele (panta cea mai mare, aria plină, aria peste prag).
+  Nucleul nou, pur, `src/relief/analiza.ts`, `atanGrade` în `forme.ts`, cererea `analiza` a workerului; vederea ținută în
+  browser, nu în proiect. Găsit la probă: compusul pornește de la planul zero, deci n-are goluri; aria plină se socotește din
+  acoperirea straturilor.
+- **i-2, vederea 3D:** shaderul modelului ia aceeași hartă (înălțimile între fund și vârf, pantele din normală, pragul fiecărui
+  relief).
+- **Proba:** `relief.analiza.test.ts` (10), `relief.desen.test.ts` (+2), `relief.analiza.spec.ts` (2, planșa și 3D); probele vechi
+  ale reliefului și ale 3D, 17 / 17. **Otrăvurile:** `19.1i.py`, 41 / 42, martorul a scăpat; I31 practic echivalentă, înlocuită
+  de I42; ancorele rupte de feliile trecute (C04, B06–B08, B15, B17, B18, D08), mutate și prinse. **Mărimea:** pornirea +0,1 kB
+  (112,8 / 125), totalul +5,4 kB (997,1 / 1 200).
 
 ## 2026-11-29 — 16.B↑d-3: rolul „teșire” în Tăierea (Model: Claude Opus 5.5)
 
