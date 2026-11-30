@@ -16,7 +16,7 @@ import { faraEroriInJurnal } from './ajutor-jurnal.ts';
  * - „Salvează fișierul .json” din exportul CNC ajunge descărcare a browserului, din pagina lui cvs2, cu numele dat de
  *   planificator;
  * - ștergerea circuitului, cu confirmarea lui, rămâne și după reîncărcare; jurnalul local, fără erori;
- * - numele (ADR 0167): „Easy 3Draw” 18.53.0, instalat peste „Planificator Trenuleț” 18.6.0, îi ia locul (același id), cu
+ * - numele (ADR 0167): „Easy 3Draw” 18.54.0, instalat peste „Planificator Trenuleț” 18.6.0, îi ia locul (același id), cu
  *   circuitul lui;
  * - „Trimite la cvs2” (ADR 0160 §D): G-code-ul ovalului de exemplu ajunge în dialogul primirii, cu originea extensiei, iar după
  *   „Primește”, în „Lucrarea primită” din fereastra Mașina; planificatorul spune că cvs2 l-a primit;
@@ -31,7 +31,7 @@ import { faraEroriInJurnal } from './ajutor-jurnal.ts';
 test.use({ locale: 'ro-RO' });
 
 const PACHET = Buffer.from(pachetTrenulet().octeti);
-const ZIP = { name: 'trenulet-18.53.0.zip', mimeType: 'application/zip', buffer: PACHET };
+const ZIP = { name: 'trenulet-18.54.0.zip', mimeType: 'application/zip', buffer: PACHET };
 const cadru = (page: Page) => page.frameLocator('iframe.cadru-extensie');
 /**
  * Cât așteaptă probele cadrul extensiei până la „pornit”: un document separat, în procesul lui, cu pachetul adus din
@@ -82,7 +82,7 @@ test('instalat din fișier: pagina în cadru; circuitul, modul și culoarea păs
   await page.locator('[data-extensii="buton"]').click();
   await page.locator('[data-extensii="fisier-ales"]').setInputFiles(ZIP);
   await expect(page.getByTestId('extensii-instalare').locator('h2')).toHaveText('Instalezi „Easy 3Draw”?');
-  await expect(page.getByTestId('extensii-despre')).toHaveText(/^18\.53\.0 · din fișierul trenulet-18\.53\.0\.zip · \d+ (de )?fișiere, [\d,]+ MB$/);
+  await expect(page.getByTestId('extensii-despre')).toHaveText(/^18\.54\.0 · din fișierul trenulet-18\.54\.0\.zip · \d+ (de )?fișiere, [\d,]+ MB$/);
   await expect(page.getByTestId('extensii-permisiuni').locator('li')).toHaveText([
     'Mașina încarcă programe, le pornește sau le reia doar după confirmarea ta, pune pauză și oprește lucrarea',
     'Formele din desen primește formele pe care i le trimiți din desen și îți propune forme pentru desen (le adaugi tu, din Importă)',
@@ -180,7 +180,7 @@ async function pachetVechi(): Promise<Buffer> {
   })));
 }
 
-test('numele nou (ADR 0167): „Easy 3Draw” 18.53.0, instalat peste „Planificator Trenuleț” 18.6.0, îi ia locul, cu circuitul lui', async ({ page }) => {
+test('numele nou (ADR 0167): „Easy 3Draw” 18.54.0, instalat peste „Planificator Trenuleț” 18.6.0, îi ia locul, cu circuitul lui', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-extensii="buton"]').click();
   await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'trenulet-18.6.0.zip', mimeType: 'application/zip', buffer: await pachetVechi() });
@@ -197,7 +197,7 @@ test('numele nou (ADR 0167): „Easy 3Draw” 18.53.0, instalat peste „Planifi
   await page.locator('[data-extensii="buton"]').click();
   await page.locator('[data-extensii="fisier-ales"]').setInputFiles(ZIP);
   await expect(page.getByTestId('extensii-instalare').locator('h2')).toHaveText('Instalezi „Easy 3Draw”?');
-  await expect(page.getByTestId('extensii-despre')).toContainText('18.53.0 · din fișierul trenulet-18.53.0.zip · ');
+  await expect(page.getByTestId('extensii-despre')).toContainText('18.54.0 · din fișierul trenulet-18.54.0.zip · ');
   await page.locator('[data-extensii="instaleaza"]').click();
   // același id: un singur rând în meniu, cu numele nou; circuitul de dinainte, redeschis
   await page.locator('[data-extensii="buton"]').click();
@@ -1100,6 +1100,34 @@ test('formele (ADR 0166): o selecție din cvs2 ajunge în atelierul 3D, la „Di
   await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 5 mm');
   await c.locator('#at-adauga').click();
   await expect(c.locator('#at-tabel')).toContainText('Formă din cvs2, 5 mm');
+  // știfturile LEGO pe formă (ADR 0288): implicit fără; pe grilă, centrată, 8 (patru de o parte a găurii, patru de cealaltă:
+  // pe rândurile la 4 mm de mijloc, la 16 și 8 mm de mijlocul găurii; pe rândul din mijloc, știftul de la 8 mm ar fi la 8 mm de
+  // gaură, sub 5 + 2,4 + 0,8 = 8,2)
+  await expect(c.locator('#at-f-stifturi [aria-pressed="true"]')).toHaveText('Fără');
+  await expect(c.locator('#at-f-grila')).toHaveCount(0);
+  await c.locator('#at-f-stifturi [data-v="da"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 5 mm, cu știfturi');
+  await expect(c.locator('#at-f-grila [aria-pressed="true"]')).toHaveText('Centrată pe formă');
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText('8 știfturi pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.');
+  await expect(c.locator('#at-cote')).toContainText('× 6,9 mm');
+  await c.locator('#at-f-grila [data-v="foaie"]').click();
+  await expect(c.locator('#at-f-grila [aria-pressed="true"]')).toHaveText('Ca în foaia cvs2');
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 5 mm, cu știfturi pe grila foii');
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText(/^\d+ știft(uri)? pe grila de 8 mm|^Niciun știft/);
+  await c.locator('#at-f-stifturi [data-v="nu"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 5 mm');
+  await expect(c.locator('#at-f-grila')).toHaveCount(0);
+  // fără știfturi e aceeași piesă ca înainte: se adună pe rândul ei
+  await c.locator('#at-adauga').click();
+  await expect(c.locator('#at-lista tr[data-id] td:first-child')).toHaveText(['Formă din cvs2, 5 mm']);
+  await expect(c.locator('#at-lista tr[data-id] .pas-n')).toHaveText(['2']);
+  // și în lista salvată e piesa de până acum, fără câmpurile noi: o listă salvată de 18.53.0 se adună cu ea
+  const formeSalvate = async () => {
+    type Lista = { lista?: { def: Record<string, unknown>; bucati?: number }[] };
+    const d = (await stocat(page, 'db:atelier/curent')) as (Lista & { valoare?: Lista }) | undefined;
+    return (d?.valoare?.lista ?? d?.lista ?? []).filter((x) => x.def['tip'] === 'dinCvs2').map((x) => ['stifturi' in x.def, 'grila' in x.def, x.bucati]);
+  };
+  await expect.poll(formeSalvate).toEqual([[false, false, 2]]);
   // exportul CNC: placa 1, „În desenul cvs2” → fereastra Importă a lui cvs2, „Propus de Easy 3Draw”
   await c.locator('[data-mod="2d"]').first().click();
   await c.locator('#btn-export').click();
@@ -1122,6 +1150,40 @@ test('formele (ADR 0166): o selecție din cvs2 ajunge în atelierul 3D, la „Di
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(randuri + 1);
   await faraEroriInJurnal(page);
+});
+
+test('știfturile pe forma din cvs2 (ADR 0288): numărul spus în editor e al grilei alese, cât are piesa', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-extensii="buton"]').click();
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles(ZIP);
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  // un pătrat de 6,5 mm: centrat, încape un știft (6,5 ≥ 2 · (2,4 + 0,8)); pe grila foii, știftul ar sta la 4 + 8k mm de colțul
+  // foii, deci aproape mereu prea aproape de o margine
+  await page.locator('[data-actiune="vedere.proiectare"]').click();
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="6.5mm" height="6.5mm" viewBox="0 0 6.5 6.5"><path d="M0 0 H6.5 V6.5 H0 Z"/></svg>';
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'patrat.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg, 'utf8') });
+  await page.locator('[data-buton="importa"]').click();
+  await page.getByTestId('lista-vectori').locator('li').getByText('patrat').click();
+  await page.locator('[data-context="extensii.trimite-selectia"]').click();
+  await expect(c.locator('#at-forma-info')).toHaveText('1 contur închis, 6,5 × 6,5 mm');
+  await c.locator('#at-f-stifturi [data-v="da"]').click();
+  // cât spune editorul și cât are piesa („Se prinde cu”), pe fiecare grilă
+  const spus = async () => {
+    const t = (await c.locator('#at-f-stifturi-info').textContent()) ?? '';
+    return t.startsWith('Niciun') ? 0 : Number(/^(\d+) /.exec(t)?.[1] ?? NaN);
+  };
+  const are = async () => ((await c.locator('#at-prinde').isHidden()) ? 0
+    : Number(/^(\d+) știft/.exec((await c.locator('#at-prinde-are').textContent()) ?? '')?.[1] ?? NaN));
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText('1 știft pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.');
+  await expect.poll(are).toBe(1);
+  await c.locator('#at-f-grila [data-v="foaie"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,2 mm, cu știfturi pe grila foii');
+  await expect.poll(async () => [await spus(), await are()]).toEqual([0, 0]);
+  await expect(c.locator('#at-f-stifturi-info')).toHaveText('Niciun știft nu încape pe formă.');
+  await expect(c.locator('#at-avert')).toContainText('Niciun știft nu încape pe formă: un știft cere un loc de 6,4 mm, cu 0,8 mm de material în jur.');
 });
 
 test('pornirea (ADR 0139): în clipa lui „pornit”, pagina planificatorului e gata (butonul Circuite are handler), de trei ori la rând', async ({ page }) => {
