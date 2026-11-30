@@ -24,11 +24,12 @@ import { refuzIncrustatie } from './incrustatie.ts';
 import { cuGauriPrinFoaie, valoriIncrustatie } from '../model/incrustatie.ts';
 import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
 import { traseuVcarve } from './vcarve.ts';
+import { punctInauntru, traseuPerna } from './perna.ts';
 import { traseuTesire } from './tesire.ts';
 import { adancimiTreceri, profil } from './profil.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
-import { perete, regiunePastrata, verificaTaietura, type Perete } from './regiune.ts';
+import { perete, regiunePastrata, verificaBanda, verificaTaietura, type Perete } from './regiune.ts';
 import { apropiereContururi, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
 import { arieCuSemn, inverseaza, LINIE, type Contur, type Punct } from '../geom/contur.ts';
 import { aplica } from '../geom/matrice.ts';
@@ -169,6 +170,8 @@ function refuzFinisareSiBila(doc: Document): string | null {
       // Teșirea cu profil (ADR 0306 §3): secțiunea e doar a ei; ea sapă înăuntrul contururilor, ca V-carve-ul, fără ce e al altor
       // operații (fundul plat cu freza dreaptă e al ei, ca la V-carve).
       if (o.tesire !== undefined && o.tip !== 'tesire') return `${unde}: secțiunea teșirii e doar a unei teșiri`;
+      // Perna (ADR 0306 §4, v39): o teșire întinsă pe toată forma; pe alt fel, refuzată.
+      if (o.perna !== undefined && o.tip !== 'tesire') return `${unde}: perna e doar a unei teșiri`;
       if (o.tip === 'tesire') {
         const straine = (['coborare', 'retragereCompleta', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
         if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale teșirii`;
@@ -917,21 +920,33 @@ export function programDinDocument(
       const fp = op.fundPlat;
       const rt = regimFrezei(t.scula, regim);
       const rf = fp ? regimFrezei(fp.scula, regim) : null;
-      const r = traseuTesire({
-        contururi: ale.map(conturDe), sectiune: sec, adancime: t.adancime, pas: t.pas, pasLateral,
+      const contururiT = ale.map(conturDe);
+      const parametri = {
+        contururi: contururiT, sectiune: sec, adancime: t.adancime, pas: t.pas, pasLateral,
         scula: { diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) }, sens: t.sens,
         avans: rt.avans, avansPlonjare: rt.avansPlonjare, zSigur: regim.zSigur,
         ...(fp && rf ? { fundPlat: { diametru: fp.scula.diametru, pasLateral: fp.pasLateral, sens: t.sens, avans: rf.avans, avansPlonjare: rf.avansPlonjare } } : {}),
-      });
+      };
+      // Perna (ADR 0306 §4, v39): secțiunea teșirii întinsă pe toată forma, ridicată (cu banda de jur împrejur) sau adâncită.
+      const pr = op.perna;
+      const r = pr
+        ? traseuPerna({ ...parametri, perna: { sens: pr.sens, inaltime: pr.inaltime, ...(pr.margine !== undefined ? { margine: pr.margine } : {}) } })
+        : traseuTesire(parametri);
       if (!r.ok) return { ok: false, motiv: `${t.idLume}: ${r.motiv}` };
+      // Banda pernei ridicate scoate material în afara desenului: discul frezei nu intră în altă piesă (invarianta 2).
+      if (r.banda && r.banda.length > 0) {
+        const incalcare = verificaBanda(regiune.regiune, t.idLume, punctInauntru(contururiT), r.banda, D / 2, pereti);
+        if (incalcare) return { ok: false, motiv: incalcare };
+      }
       const nume = `${t.idLume}${ale.length > 1 ? ` (+${ale.length - 1})` : ''}`;
+      const fel = pr ? (pr.sens === 'ridicat' ? 'pernă ridicată' : 'pernă adâncită') : 'teșire';
       if (fp && r.fund.length > 0) {
         monteaza(fp.scula);
-        miscari.push({ tip: 'eticheta', text: `${nume}: teșire, fundul plat cu T${fp.scula.numar} Ø${fp.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+        miscari.push({ tip: 'eticheta', text: `${nume}: ${pr ? 'pernă' : 'teșire'}, fundul plat cu T${fp.scula.numar} Ø${fp.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
         for (const m of r.fund) miscari.push(m);
       }
       montata(t);
-      miscari.push({ tip: 'eticheta', text: `${nume}: teșire, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      miscari.push({ tip: 'eticheta', text: `${nume}: ${fel}, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
       for (const m of r.miscari) miscari.push(m);
       for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
       continue;

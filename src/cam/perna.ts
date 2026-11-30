@@ -15,6 +15,7 @@
  */
 import { inverseaza } from '../geom/contur.ts';
 import type { Contur, Punct } from '../geom/conturBaza.ts';
+import { inRegiune } from '../geom/distanta.ts';
 import { DISTANTA_MINIMA, offsetFigura, offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
@@ -327,9 +328,12 @@ export function traseuPerna(p: ParametriPerna): RezultatTesire {
   // ca la teșire.
   const orientat = (c: Contur): Contur => ((p.sens === 'urcare') === ridicat ? inverseaza(c) : c);
   const inele: Inel[] = [];
+  const banda: Contur[] = [];
   for (const delta of distante) {
     const r = bucleSemn(p.contururi, grupe, delta);
     if (typeof r === 'string') return { ok: false, motiv: r };
+    // Banda (δ < 0): toate buclele ei, tăiate sau acoperite de freza dreaptă, pentru regiunea păstrată.
+    for (const x of r) if (x.d < -1e-9) banda.push(...x.bucle);
     const nrBucle = r.reduce((n, x) => n + x.bucle.length, 0);
     if (nrBucle > BUCLE_MAXIME) return { ok: false, motiv: `inelul la ${fix3(delta)} mm are ${nrBucle} de bucle (cel mult ${BUCLE_MAXIME})` };
     for (const x of r) {
@@ -421,5 +425,30 @@ export function traseuPerna(p: ParametriPerna): RezultatTesire {
   return {
     ok: true, fund, miscari: m, avertismente,
     statistici: { adancime: adancimeMax, inele: inele.length, treceri: niveluri.length, sfarsitTreceri, sfarsitFund },
+    ...(ridicat ? { banda } : {}),
   };
+}
+
+/**
+ * Un punct strict înăuntrul regiunii (contururile citite par-impar), lângă primul contur: de o parte a lui, la cel mult 0,01 mm;
+ * null dacă nu se găsește (un contur degenerat). Pentru regiunea păstrată: piesa în care stă perna.
+ */
+export function punctInauntru(contururi: readonly Contur[]): Punct | null {
+  for (const c of contururi) {
+    const L = lungimeBucla(c);
+    if (!(L > 0)) continue;
+    for (const f of [0.5, 0.25, 0.75, 0.1, 0.9]) {
+      const a = punctLa(c, f * L);
+      if (!a) continue;
+      const n = Math.hypot(a.t.x, a.t.y);
+      if (!(n > 0)) continue;
+      for (const h of [1e-4, 1e-3, 1e-2]) {
+        const st = { x: a.p.x - (a.t.y / n) * h, y: a.p.y + (a.t.x / n) * h };
+        const dr = { x: a.p.x + (a.t.y / n) * h, y: a.p.y - (a.t.x / n) * h };
+        const inSt = inRegiune(st, contururi), inDr = inRegiune(dr, contururi);
+        if (inSt !== inDr) return inSt ? st : dr;
+      }
+    }
+  }
+  return null;
 }

@@ -160,3 +160,14 @@ test('trecută pe alt fel, `tesire` pleacă; un V-carve trecut pe teșire prime�
   const d = incarcaOk(tes());
   assert.ok(programDinDocument({ ...d, piese: [{ ...d.piese[0]!, operatii: [t] }] }, REGIM_IMPLICIT).ok);
 });
+
+test('perna (v39): Exportă fără schimbare o păstrează, octet cu octet; trecută pe alt fel, pleacă (lucrarea ar refuza-o)', () => {
+  const perna = { sens: 'ridicat', inaltime: 'latime', margine: 8 };
+  const { op } = doc(tes({ perna }));
+  assert.equal(JSON.stringify(operatieDinDialog(op, valori(op), SCULA)), JSON.stringify(op));
+  assert.deepEqual(operatieDinDialog(op, valori(op, { pasLateral: 0.3 }), SCULA).perna, perna);
+  for (const tip of ['vcarve', 'buzunar', 'profil'] as const) {
+    const o = operatieDinDialog(op, valori(op, { tip, pasLateral: 2.4 }), SCULA);
+    assert.equal(o.perna, undefined, `pe ${tip}, perna pleacă`);
+  }
+});

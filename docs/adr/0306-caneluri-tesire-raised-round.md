@@ -605,6 +605,31 @@ Pe 30.11, după 16.B↑e-2: înălțimea scalată pe lățimea locală, ridicat 
   creasta inelelor, banda, foaia neatinsă, trecerile, perna adâncită, freza dreaptă pe bandă; pe axa lucrării, fără toleranța
   axei, nimic sub țintă, pe fâșie și pe un L, ridicat și adâncit). Otrăvurile: `test/otravuri/16.B-e3.py`.
 
+## Implementarea (16.B↑e-4)
+
+Pe 30.11: documentul v39 („Documentul (v39)”, mai sus) și legarea în lucrare (`src/cam/job.ts`).
+
+- **Lucrarea:** o teșire cu `perna` trece prin `traseuPerna` (altfel, ca până acum, prin `traseuTesire`: fără câmpul nou,
+  programul de azi, octet cu octet); `perna` pe alt fel de operație se refuză („perna e doar a unei teșiri”). Etichetele
+  programului spun „pernă ridicată” / „pernă adâncită”, iar fundul plat „pernă, fundul plat cu T…”. Perna adâncită din distanță
+  e chiar teșirea: aceleași mișcări.
+- **Banda pernei ridicate și regiunea păstrată (precizare, scrisă înaintea probelor):** banda scoate material în afara desenului,
+  până la marginea ei, la adâncimea pernei. Ca la buzunar, nu desparte nimic de foaie, deci nu e un inel al regiunii păstrate
+  (ADR 0026), dar discul frezei nu intră în altă piesă (invarianta 2). Un punct atins de bandă e voie dacă nu e în K sau dacă e
+  în piesa în care stă perna (cel mai mic inel care cuprinde un punct strict înăuntrul desenului ei; `punctInauntru`); deci
+  banda poate trece de conturul piesei ei în deșeu, poate sta într-o gaură, dar nu trece în altă piesă și nici din gaură în
+  piesa din jurul ei. Se judecă pe buclele centrului frezei cu δ < 0 (`banda`, din `traseuPerna`): primul punct al fiecărei
+  bucle (în ce regiune începe) și marginile care despart o regiune voie de una oprită, la R − ε, ca la orice traseu
+  (`verificaBanda`, `src/cam/regiune.ts`); buclele sunt la cel mult pasul lateral (≤ R) una de alta, deci discurile lor acoperă
+  toată banda. Motivul spune cât intră cel mai mult, pe toate buclele. Pereții tăieturilor pe o parte se judecă la fel.
+- **Felul schimbat:** `perna` rămâne pe o teșire refăcută (rolul din Tăierea, Exportă fără schimbare: aceeași operație, octet cu
+  octet); trecută pe alt fel (rolul, rândul exportului), pleacă (`operatiiPentruRol`, `operatieDinDialog`).
+- **Probele:** `test/unit/document.v39.oracol.test.ts` (ușa, scrisă întâi: roșie pe aplicația v38); `test/unit/perna.program.test.ts`
+  (programul exportat, simulat pe oracol: perna ridicată din distanță față de ținta pe hârtie, cea scalată cu banda la −H și
+  creasta pe axă, foaia de dincolo de margine neatinsă; adâncita din distanță = teșirea; refuzurile; banda față de altă piesă,
+  de piesa ei, de o piesă mică lângă contur și dintr-o gaură); `export.tesire.test.ts`, `rol.tesire.test.ts` (felul schimbat).
+  Otrăvurile: `test/otravuri/16.B-e4.py`.
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

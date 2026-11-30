@@ -202,6 +202,46 @@ export function verificaTaietura(
   return null;
 }
 
+/**
+ * Banda pernei ridicate (ADR 0306 §4, felia 16.B↑e-4): operația scoate material și în afara desenului, până la marginea benzii,
+ * la adâncimea pernei. Ca la buzunar, ce rămâne de jur împrejur nu se desparte de foaie (nu e inel), dar discul frezei nu intră
+ * în altă piesă: un punct atins de bandă e voie dacă nu e în K, sau dacă e în piesa în care stă perna (`interior`, un punct strict
+ * înăuntrul desenului ei). Regiunile se schimbă doar peste un inel, deci se judecă: primul punct al fiecărei bucle (în ce
+ * regiune începe) și marginile care despart o regiune voie de una oprită (discul nu vine la mai puțin de R − ε de ele). Buclele
+ * benzii sunt centrele frezei la δ < 0, la cel mult pasul lateral (≤ R) una de alta: discurile lor acoperă toată banda.
+ * Pereții tăieturilor pe o parte (ADR 0037 §10) se judecă la fel ca la orice traseu.
+ */
+export function verificaBanda(
+  r: Regiune, idLume: string, interior: Punct | null, trasee: readonly Contur[], raza: number, pereti: readonly Perete[] = [],
+): string | null {
+  const iProprie = interior === null ? null : celMaiMicInel(r, interior);
+  const proprie = iProprie !== null && r.inele[iProprie]?.rol === 'piesa' ? iProprie : null;
+  // Regiunea „cel mai mic inel i” (null = foaia liberă): voie dacă nu e piesă, sau dacă e piesa pernei.
+  const voie = (i: number | null): boolean => i === null || r.inele[i]?.rol !== 'piesa' || i === proprie;
+  const oprite = r.inele.filter((x, i) => !(voie(i) && voie(x.parinte)));
+  // Pe toate buclele: cea mai adâncă intrare (prima găsită ar spune mai puțin decât intră banda).
+  let cea: { readonly d: Inel; readonly a: Apropiere } | null = null;
+  let perete: { readonly p: Perete; readonly a: Apropiere } | null = null;
+  for (const traseu of trasee) {
+    const p0 = traseu.varfuri[0]?.p;
+    if (!p0) continue;
+    const i0 = celMaiMicInel(r, p0);
+    if (!voie(i0)) return `${PREFIX_REGIUNE} banda pernei lui ${idLume} stă în piesa ${piesaCare(r, p0)} (lângă X ${fmt(p0.x)}, Y ${fmt(p0.y)})`;
+    const m = margineAtinsa(traseu, oprite, raza);
+    if (m && (!cea || m.a.distanta < cea.a.distanta)) cea = m;
+    const p = pereteAtins(traseu, pereti, raza);
+    if (p && (!perete || p.a.distanta < perete.a.distanta)) perete = p;
+  }
+  if (cea) {
+    const { d, a } = cea;
+    const i = r.inele.indexOf(d);
+    // Oprită e partea dinăuntru (o altă piesă) sau, dacă aceea e voie, partea dinafară (piesa din jurul inelului).
+    const cui = !voie(i) || d.parinte === null ? d.idLume : (r.inele[d.parinte]?.idLume ?? d.idLume);
+    return `${PREFIX_REGIUNE} banda pernei lui ${idLume} intră în piesa ${cui} cu ${catIntra(a, raza)} (lângă X ${fmt(a.q.x)}, Y ${fmt(a.q.y)})`;
+  }
+  return perete ? motivPerete(idLume, perete, raza) : null;
+}
+
 /** Cel mai apropiat perete de traseu, dacă discul de rază R purtat pe el vine mai aproape de R − ε, altfel null. */
 function pereteAtins(traseu: Contur, pereti: readonly Perete[], raza: number): { readonly p: Perete; readonly a: Apropiere } | null {
   if (pereti.length === 0) return null;

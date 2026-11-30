@@ -55,6 +55,11 @@ export type RezultatTesire =
       /** Indicele, în `miscari`, de după fiecare trecere; în `fund`, de după fiecare nivel al frezei drepte. */
       readonly sfarsitTreceri: readonly number[]; readonly sfarsitFund: readonly number[];
     };
+    /**
+     * La perna ridicată (ADR 0306 §4, 16.B↑e-4): buclele centrului frezei în afara conturului (δ < 0), pe toată banda; discurile
+     * lor acoperă tot ce taie operația dincolo de desen, deci pe ele se judecă regiunea păstrată.
+     */
+    readonly banda?: readonly Contur[];
   }
   | { readonly ok: false; readonly motiv: string };
 

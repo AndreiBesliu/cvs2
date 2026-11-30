@@ -347,7 +347,7 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
   const {
     id: _id, tip: tipVechi, noduri: _noduri, latura: _latura, scula: sculaVeche, sens, adancime: adancimeVeche, pas, urechi, rampa, intrari, colturi,
     despartire: _d, pasLateral: pasVechi, coborare: _c, retragereCompleta: _r, fundPlat: fundVechi, directie: _dir, rest: _rest, strategie: _s,
-    incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi, ...necunoscute
+    incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi, perna: pernaVeche, ...necunoscute
   } = prima;
   void _id; void _noduri; void _latura; void _d; void _c; void _r; void _dir; void _rest; void _s; void _deg;
   const scula = frezaPentruRol(doc, sculaVeche, rol);
@@ -389,6 +389,8 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
     tesire: tipVechi === 'tesire' && tesVechi ? structuredClone(tesVechi)
       : { sectiune: scula.forma?.tip === 'v' ? { fel: 'v' as const, unghi: scula.forma.unghi } : { fel: 'v' as const, unghi: 90 } },
     pasLateral: tipVechi === 'tesire' && pasVechi !== undefined && pasVechi <= scula.diametru / 2 ? pasVechi : pasLateralFinisare(scula.diametru),
+    // Perna (ADR 0306 §4, v39): a teșirii refăcute rămâne; la alt rol pleacă (lucrarea ar refuza-o).
+    ...(tipVechi === 'tesire' && pernaVeche ? { perna: pernaVeche } : {}),
   } : null;
   const ops = g.map((x): Operatie => cuNoduri({
     ...structuredClone(necunoscute), id: x.id, tip: x.tip, noduri: [], scula: structuredClone(scula), latura: x.latura, sens, adancime: adancimeRol, pas,
