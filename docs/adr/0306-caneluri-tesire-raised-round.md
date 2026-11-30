@@ -656,6 +656,24 @@ Pe 30.11: rolul „pernă” în secțiunea Tăierea (`src/model/rol.ts`, `src/a
   neatinse). Otrăvurile: `test/otravuri/16.B-e5.py`, 17 / 17 (R10, felul operației-model a rolului personalizat, a scăpat la
   prima rulare: un rol salvat s-ar fi pierdut la reîncărcare; proba cere acum și citirea lui).
 
+## Implementarea (16.B↑e-6)
+
+Pe 30.11: perna pe rândul teșirii din fereastra exportului (`src/ui/FisaOperatie.tsx`, `src/ui/exportRand.ts`,
+`src/app/valoriOperatii.ts`).
+
+- **Grupul „Perna”**, în fișa teșirii, înaintea peretelui: cartonașele **fără**, **ridicată**, **adâncită**; la o pernă,
+  **Înălțimea** (pe lățime / din distanță); la ridicată, **Lățimea benzii (mm)**. Desenul grupului e secțiunea peretelui
+  teșirii. Rândul pornește de la perna documentului, altfel fără, cu marginea implicită a rolului (2·D în sus la mm).
+- **Greșeala:** o bandă de necitit, cel mult 0 sau mai îngustă decât freza (lucrarea ar refuza-o) e roșie pe câmp, cu motivul
+  în grup, iar Exportă e oprit; la adâncită sau fără pernă, banda nu se judecă.
+- **Scrierea:** Exportă îmbină perna rândului în cea din document: fără nicio schimbare, aceeași operație, octet cu octet; o
+  cheie necunoscută și marginea unei perne trecute pe adâncită rămân; „fără” o scoate (rămâne teșirea, iar rolul din Tăierea
+  devine „teșire”).
+- **Probele:** `test/unit/export.perna.test.ts` (scrisă întâi, roșie: câmpurile, citirea, greșeala, scrierea, programul);
+  `test/e2e/export.perna.spec.ts` (grupul, ordinea, câmpurile după sens, refuzul benzii sub freză, programul, panoul după
+  export, „fără”); `export.privire.spec.ts`, cu perna ridicată. Otrăvurile: `test/otravuri/16.B-e6.py`, 12 / 12 (W03, ramura
+  care punea perna înapoi fără valori din dialog, era moartă: scoasă din cod, cu otrava).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

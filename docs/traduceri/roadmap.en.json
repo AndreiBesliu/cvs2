@@ -2325,6 +2325,10 @@
       "ro": "Înclinarea cu arcele făcute curbe",
       "en": "Skewing with the arcs made into curves"
     },
+    "5ccd610488c053f3": {
+      "ro": "**Perna pe rândul teșirii din fereastra exportului** (ADR 0306 §4, „Implementarea (16.B↑e-6)”; după 16.B↑e-5). Grupul „Perna”, înaintea peretelui: fără / ridicată / adâncită, înălțimea și, la ridicată, lățimea benzii; o bandă sub freză oprește Exportă, cu motivul în grup. Exportă îmbină perna rândului în cea din document (fără schimbare, octet cu octet; „fără” o scoate). Probele, întâi (`export.perna.test.ts`, roșie; `export.perna.spec.ts`; privirea). Otrăvurile: `16.B-e6.py`, 12 / 12 (W03 echivalentă, scoasă cu ramura moartă). Documentul neatins.",
+      "en": "**The pillow on the chamfer row of the export window** (ADR 0306 §4, “Implementation (16.B↑e-6)”; after 16.B↑e-5). The “Pillow” group, before the wall: none / raised / sunk, the height and, when raised, the band width; a band narrower than the bit stops Export, with the reason in the group. Export merges the row's pillow into the document's (unchanged, byte for byte; “none” removes it). The probes, first (`export.perna.test.ts`, red; `export.perna.spec.ts`; the look). The poisons: `16.B-e6.py`, 12 / 12 (W03 equivalent, removed with the dead branch). The document untouched."
+    },
     "5d278f346ffbe971": {
       "ro": "Profilul pe o parte cu bila și cu toroidala",
       "en": "The one-side profile with the ball nose and the bull nose"
@@ -3884,6 +3888,10 @@
     "a231156de5256141": {
       "ro": "Rotițele dințate în atelierul Easy 3Draw",
       "en": "Gears in the Easy 3Draw workshop"
+    },
+    "a23242ba11cd6f96": {
+      "ro": "Perna pe rândul teșirii din fereastra exportului",
+      "en": "The pillow on the chamfer row of the export window"
     },
     "a2465e82132174f7": {
       "ro": "Știfturile LEGO pe forma din cvs2",

@@ -46,7 +46,9 @@ lângă creastă inelele trec pe deasupra, dar suprafața iese, fiindcă fiecare
 - **e-5 gata:** rolul „pernă” în Tăierea (`rol.ts`: grupa cu marcaj, recunoașterea, perna implicită `pernaImplicita`; rolul
   „teșire” o scoate; `rolPersonal.ts`: baza „pernă” e o teșire), câmpurile ei în panou (`CampuriTesire.tsx`), arborele, manualul.
   Otrăvurile 17 / 17.
-- **Urmează:** e-6 fereastra exportului (grupul pernei pe rândul teșirii), apoi 16.B↑f.
+- **e-6 gata:** grupul „Perna” pe rândul teșirii din fereastra exportului (`campuriPerna`, `pernaDinRand`,
+  `campuriPernaGresite` în `exportRand.ts`; scrierea prin îmbinare în `tesireScrisa`). Otrăvurile 12 / 12.
+- **Urmează:** 16.B↑f, fișa plăcii etapei 16 (canelura, încrucișările, teșirea, perna, marginea cu decalare).
 - **De ținut minte:** la perna ridicată, cota crește cu δ, deci a doua încercare a unui offset spre interior se face mai aproape
   de contur (`PRAGURI_INAUNTRU`), nu mai departe, ca la teșire; δ_H se caută cu pragul `PRAG_COTA` (cota calculată sare cu
   zecimi de micron pe palierul de la −H).
