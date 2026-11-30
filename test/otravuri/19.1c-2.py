@@ -28,8 +28,8 @@ o('V03', M, "  return { ok: true, doc: { ...doc, schema: 37 } };", "  return { o
 o('V04', M, "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {",
   "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi']) && f['straturi'].length > 1) {", 'unit',
   'ciocnirea se caută doar pe reliefurile cu mai multe straturi')
-o('V05', D, "export const VERSIUNE_SCHEMA = 37;", "export const VERSIUNE_SCHEMA = 36;", 'unit',
-  'aplicația rămâne pe v36 (un v37 e „mai nou”)')
+# V05 (aplicația rămasă pe v36) a rămas fără țintă la v38 (felia 20.1↑c-5, 30.11): versiunea aplicației o păzește acum W03 din
+# `test/otravuri/20.1c-5.py`, cu aceeași probă (un document al versiunii curente, „mai nou” pentru aplicația rămasă în urmă).
 o('V06', Q, "  37: ['strat-relief:reteta'],", "  37: [],", 'unit',
   'oracolul fără ciocnirea v36 → v37 (un v36 cu rețetă urcă pe tăcute)')
 o('V07', Q, "    if (versiune >= 37 && are(s, 'reteta')) for (const x of problemeRetetaO(s['reteta'])) rez.push(`${cs}.reteta${x}`);",
