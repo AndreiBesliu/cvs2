@@ -42,6 +42,10 @@ import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { cheieDesen } from './reliefDesen.ts';
 import { tintaStratForma } from '../model/stratForma.ts';
 import { StratFormaRelief } from './StratFormaRelief.tsx';
+import { ZeroRelief } from './ZeroRelief.tsx';
+import { OperatiiRelief } from './OperatiiRelief.tsx';
+import { EstompareRelief } from './EstompareRelief.tsx';
+import { AnalizaRelief } from './AnalizaRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -796,9 +800,17 @@ export function PanouProprietati({
               {rand(t('prop.relief.z'), d === undefined ? t('prop.relief.z.calcul') : d === null ? t('prop.relief.z.lipsa')
                 : d.z === null ? '—' : t('prop.relief.z.valoare', { min: mm(d.z.min), max: mm(d.z.max) }))}
             </dl>
+            {/* Analiza (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul pantelor, scara și numerele. */}
+            <AnalizaRelief doc={doc} piesa={piesa.id} nod={id} forma={f} z={d === undefined ? undefined : d === null ? null : d.z} />
             <p className="prop-grup">{t('prop.relief.straturi')}</p>
             <StraturiRelief cheie={`${cheie}/${id}`} forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})}
               onSchimba={onStraturi ? (nou) => onStraturi(nou, id) : undefined} />
+            {/* Operațiile pe strat (ADR 0325 §4, felia 19.1↑f): scalarea, negativul, limita, planul înclinat; stratul copt. */}
+            {onStraturi && instanta && f.straturi.length > 0 && (
+              <OperatiiRelief key={`${cheie}/${id}/op`} cheie={`${cheie}/${id}`} doc={doc} idFoaie={foaie?.id} instanta={instanta.id} nod={id} forma={f}
+                dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formeRelief.current.get(`${cheie}/${id}`)}
+                onAplica={(nou) => onStraturi(nou, id)} />
+            )}
             {/* Relieful ca imagine pe 16 biți (ADR 0322): adus la primul clic; cu straturile lipsă din browser, oprit. */}
             <button type="button" data-buton="relief-png" disabled={!d || (png?.cheie === `${cheie}/${id}` && png.stare === 'lucru')}
               onClick={() => {
@@ -845,7 +857,20 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'mai-multe-reliefuri' && <p className="prop-nota-piesa" data-testid="relief-forma-mai-multe">{t('prop.relief.forma.mai-multe')}</p>}
       {onStratForma && tinta.fel === 'relief' && tinta.inchise + tinta.deschise > 0 && (
         <StratFormaRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
-          alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise} dezactivat={doarCitire}
+          alese={alese} instanta={tinta.instanta} nod={tinta.nod} inchise={tinta.inchise} deschise={tinta.deschise}
+          texte={tinta.texte} linie={tinta.linie} numeText={tinta.numeText} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Zero și Zero Rest (ADR 0325 §2, felia 19.1↑d): pe un strat al reliefului ales, cu aceeași regiune. */}
+      {onStratForma && tinta.fel === 'relief' && tinta.inchise > 0 && (
+        <ZeroRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/zero`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
+          alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Estomparea (ADR 0325 §5, felia 19.1↑h-2): o mască deasupra unui strat al reliefului ales, cu sau fără vectori alături. */}
+      {onStratForma && tinta.fel === 'relief' && (
+        <EstompareRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/estompare`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
+          idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (

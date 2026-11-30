@@ -52,12 +52,21 @@ export function intervalZ(valori: ArrayLike<number>): { readonly min: number; re
 }
 
 /** Panta pe o axă din vecinii a și b ai lui z (NaN: lipsă): diferența centrală, pe o parte lângă un gol, 0 fără vecini. */
-function panta(a: number, z: number, b: number, celula: number): number {
+export function panta(a: number, z: number, b: number, celula: number): number {
   const fa = Number.isNaN(a), fb = Number.isNaN(b);
   if (!fa && !fb) return (b - a) / (2 * celula);
   if (!fb) return (b - z) / celula;
   if (!fa) return (z - a) / celula;
   return 0;
+}
+
+/**
+ * Cât de luminată e o celulă cu pantele dx și dy (la scara reală), în [AMBIENT, 1]: normala ∝ (−dz/dx, −dz/dy, 1), față de
+ * lumina din stânga-sus. Comună umbririi și hărții înălțimilor (ADR 0325 §6), ca forma să se vadă la fel în amândouă.
+ */
+export function lumina(dx: number, dy: number): number {
+  const lum = (-dx * LX - dy * LY + LZ) / Math.sqrt(dx * dx + dy * dy + 1);
+  return AMBIENT + (1 - AMBIENT) * Math.max(0, lum);
 }
 
 /** Umbrirea grilei nx × ny (j în sus), cu celula în mm (panta e la scara reală). */
@@ -70,9 +79,7 @@ export function umbreste(valori: ArrayLike<number>, nx: number, ny: number, celu
       const z = v(i, j);
       if (Number.isNaN(z)) continue;
       const dx = panta(v(i - 1, j), z, v(i + 1, j), celula), dy = panta(v(i, j - 1), z, v(i, j + 1), celula);
-      // Normala ∝ (−dz/dx, −dz/dy, 1).
-      const lum = (-dx * LX - dy * LY + LZ) / Math.sqrt(dx * dx + dy * dy + 1);
-      const g = Math.round(255 * (AMBIENT + (1 - AMBIENT) * Math.max(0, lum)));
+      const g = Math.round(255 * lumina(dx, dy));
       const p = 4 * (rand * nx + i);
       rgba[p] = g;
       rgba[p + 1] = g;

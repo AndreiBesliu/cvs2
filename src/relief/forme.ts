@@ -58,6 +58,25 @@ function sinCosMic(x: number): readonly [number, number] {
   return [x * s, c];
 }
 
+/**
+ * sin și cos ale unghiului t, în grade, oricare ar fi, doar cu + − × ÷ (determinist pe orice motor, ca harta unui strat să fie
+ * aceeași în browser și în Node): unghiul adus în [0°, 90°), apoi în [0°, 45°], cu seriile de mai sus. Multiplii de 90° dau
+ * exact 0 și ±1. Planul înclinat (ADR 0325 §4, felia 19.1↑f) îl folosește pentru direcție.
+ */
+export function sinCosGrade(t: number): readonly [number, number] {
+  const r = t - 360 * Math.floor(t / 360), k = Math.floor(r / 90), x = r - 90 * k;
+  let s: number, c: number;
+  if (x <= 45) [s, c] = sinCosMic((x * PI) / 180);
+  else { const [a, b] = sinCosMic(((90 - x) * PI) / 180); s = b; c = a; }
+  // 0 − x, nu −x: sin 180° e 0, nu −0.
+  switch (k) {
+    case 0: return [s, c];
+    case 1: return [c, 0 - s];
+    case 2: return [0 - s, 0 - c];
+    default: return [0 - c, s];
+  }
+}
+
 /** tan(α), α în grade, pentru 0 < α < 90, doar cu + − × ÷ (determinist pe orice motor; câteva ulp față de `Math.tan`). */
 export function tanGrade(alfa: number): number {
   if (alfa === 45) return 1;
@@ -66,8 +85,27 @@ export function tanGrade(alfa: number): number {
   return c / s;
 }
 
-/** De ce nu se poate face stratul cu acești parametri, sau null. */
-export function motivForma(o: ParametriForma): string | null {
+/**
+ * arctan(x), în grade, doar cu + − × ÷ și √ (determinist pe orice motor, ca harta pantelor din analiză, ADR 0325 §6, să fie
+ * aceeași în browser și în Node): peste 1, 90° − arctan(1 / x); apoi unghiul înjumătățit de două ori (arctan y =
+ * 2·arctan(y / (1 + √(1 + y²)))), deci argumentul sub tan(11,25°), și seria lui Taylor (eroarea sub 1e-17 rad). 0 dă 0, ∞ dă 90.
+ */
+export function atanGrade(x: number): number {
+  if (x < 0) return 0 - atanGrade(0 - x);
+  if (x > 1) return 90 - atanGrade(1 / x);
+  let y = x;
+  for (let k = 0; k < 2; k++) y = y / (1 + Math.sqrt(1 + y * y));
+  const y2 = y * y;
+  let s = 0;
+  for (let n = 12; n >= 0; n--) s = 1 / (2 * n + 1) - y2 * s;
+  return (4 * y * s * 180) / PI;
+}
+
+/**
+ * De ce nu se poate face stratul cu acești parametri, sau null. Cu `razaDinGrosime` (relieful din text, ADR 0325 §3), raza
+ * rotunjitului nu se citește: o dă regiunea (D), deci nu se judecă.
+ */
+export function motivForma(o: ParametriForma, razaDinGrosime = false): string | null {
   const finit = (v: number): boolean => Number.isFinite(v);
   if (!finit(o.start)) return 'înălțimea de start trebuie să fie un număr';
   if (!(finit(o.scara) && o.scara > 0)) return 'scara trebuie să fie un număr pozitiv';
@@ -79,7 +117,7 @@ export function motivForma(o: ParametriForma): string | null {
     case 'unghi':
       return finit(p.unghi) && p.unghi > 0 && p.unghi < 90 ? null : 'unghiul trebuie să fie între 0° și 90° (fără capete)';
     case 'rotunjit':
-      if (!(finit(p.raza) && p.raza > 0)) return 'raza racordării trebuie să fie un număr pozitiv';
+      if (!razaDinGrosime && !(finit(p.raza) && p.raza > 0)) return 'raza racordării trebuie să fie un număr pozitiv';
       return finit(p.inaltime) ? null : 'înălțimea profilului trebuie să fie un număr';
   }
 }
@@ -198,6 +236,14 @@ function regiune(g: GrilaForma, bs: readonly Bucata[]): Uint8Array {
   return m;
 }
 
+/**
+ * Regiunea contururilor închise pe grilă (par-impar, cu centrele celulelor): 1 înăuntru, 0 în afară (ADR 0325 §2, Zero și Zero
+ * Rest, felia 19.1↑d). Aceeași regiune ca a stratului din formă.
+ */
+export function mascaForma(g: GrilaForma, contururi: readonly Contur[]): Uint8Array {
+  return regiune(g, bucati(laturi(contururi)));
+}
+
 /** Distanța de la (px, py) la latură. */
 function distanta(l: Latura, px: number, py: number): number {
   if (l.arc) {
@@ -222,7 +268,21 @@ const BLOC_MIC = 8;
  * capul fișierului.
  */
 export function distanteForma(g: GrilaForma, contururi: readonly Contur[]): Float64Array {
-  const { nx, ny, celula: c } = g, ls = laturi(contururi), m = regiune(g, bucati(ls));
+  const ls = laturi(contururi);
+  return distanteInMasca(g, ls, regiune(g, bucati(ls)));
+}
+
+/**
+ * Distanța exactă de la centrul fiecărei celule a grilei (înăuntru și în afară) la contur (estomparea între contururi, ADR 0325
+ * §5, felia 19.1↑h-2); fără nicio latură, NaN peste tot.
+ */
+export function distanteLaContur(g: GrilaForma, contururi: readonly Contur[]): Float64Array {
+  return distanteInMasca(g, laturi(contururi), new Uint8Array(g.nx * g.ny).fill(1));
+}
+
+/** Distanța exactă la laturile `ls` pe celulele măștii `m` (1); în rest, NaN. */
+function distanteInMasca(g: GrilaForma, ls: readonly Latura[], m: Uint8Array): Float64Array {
+  const { nx, ny, celula: c } = g;
   const d = new Float64Array(nx * ny).fill(NaN);
   if (ls.length === 0) return d;
   // Prefixele celulelor pline, ca un bloc fără nicio celulă a regiunii să se sară.
@@ -285,19 +345,25 @@ function profil(p: Profil, d: number, D: number, tan: number): number {
   }
 }
 
-/** Stratul din formă: înălțimile pe grilă (golul în afara regiunii), câte celule are regiunea și D. */
-export function stratDinForma(g: GrilaForma, contururi: readonly Contur[], o: ParametriForma): StratForma {
-  const motiv = motivForma(o);
+/**
+ * Stratul din formă: înălțimile pe grilă (golul în afara regiunii), câte celule are regiunea și D. Cu `razaDinGrosime`
+ * (relieful din text, ADR 0325 §3, răspunsul 4a), raza rotunjitului e D, jumătate din grosimea cea mai mare a regiunii: e
+ * chiar raza scrisă D, bit cu bit (cine o ține, de exemplu rețeta, o ia din `dMax`); pe celelalte profiluri nu schimbă nimic.
+ */
+export function stratDinForma(g: GrilaForma, contururi: readonly Contur[], o: ParametriForma, razaDinGrosime = false): StratForma {
+  const motiv = motivForma(o, razaDinGrosime);
   if (motiv) return { ok: false, motiv };
   const d = distanteForma(g, contururi), n = g.nx * g.ny;
   let D = 0, celule = 0;
   for (let k = 0; k < n; k++) { const v = d[k]!; if (v === v) { celule++; if (v > D) D = v; } }
   if (celule === 0) return { ok: false, motiv: 'regiunea nu cuprinde centrul niciunei celule a reliefului (doar contururile închise fac regiunea)' };
-  const valori = new Float32Array(n).fill(NaN), tan = o.profil.fel === 'unghi' ? tanGrade(o.profil.unghi) : 0, lim = o.limita ?? Infinity;
+  const p: Profil = razaDinGrosime && o.profil.fel === 'rotunjit' ? { ...o.profil, raza: D } : o.profil;
+  if (p.fel === 'rotunjit' && !(p.raza > 0)) return { ok: false, motiv: 'regiunea e prea subțire pentru grila reliefului: n-are grosime' };
+  const valori = new Float32Array(n).fill(NaN), tan = p.fel === 'unghi' ? tanGrade(p.unghi) : 0, lim = o.limita ?? Infinity;
   for (let k = 0; k < n; k++) {
     const v = d[k]!;
     if (v !== v) continue;
-    const z = o.start + o.scara * profil(o.profil, v, D, tan);
+    const z = o.start + o.scara * profil(p, v, D, tan);
     valori[k] = z < lim ? z : lim;
   }
   return { ok: true, valori, celule, dMax: D };

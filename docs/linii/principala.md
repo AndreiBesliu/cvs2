@@ -155,6 +155,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, dimineața (după a o sută opta unire din cloud)
+
+- **30.11, 04:10: Relieful 2 (19.1↑c–i) unit în `main`** (`a30bf118`, unirea 108; PR-ul `#91`). Dovada: completul
+  unirii pe `9d450cfb` (46329745544, verde: unit 11 699 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146,
+  paginile 64 / 64).
+  - **Documentul e v37.** v38, „3D din modele” (linia, anunțată); următorul liber, v39.
+  - **La owner:** cele șapte întrebări din ADR 0371; propunerea completului în joburi paralele (3.Bc); proba pe mașină
+    a canelurii, încrucișărilor și teșirii; tăierea plăcii 18.
+  - **La linii:** frezele, exportul, atelierul și relieful, fără felie pornită; „3D din modele”, forma `model` (v38).
+
 ## Starea pe 30.11.2026, spre dimineață (după a o sută șaptea unire din cloud)
 
 - **30.11, 03:04: completul de pe `main` (`3969b5ac`, 46325662488), roșu** la `import.spec.ts:744` (sfatul peste

@@ -2,7 +2,7 @@
 
 **Starea:** propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
 porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2); **acceptat în aceeași zi, cu „1a, 2a, 3a,
-4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, deocamdată: numărul îl dă sesiunea principală, la raportul lui 19.1↑c), operațiile coc stratul, Zero golește
+4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, dat de sesiunea principală pe 30.11), operațiile coc stratul, Zero golește
 celulele, rotunjitul pentru text, densitatea din materialul foii, ordinea din tabel. Linia reliefului, feliile **19.1↑a…**
 (etapa 19 din `PLAN.md` §5.3, rândul „Relieful 2”). Codul pornește după răspunsurile owner-ului la întrebările de la capăt;
 recomandarea e întâi. Schița, cu profilurile la scară și formularul răspunsurilor:
@@ -113,7 +113,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 |---|---|---|
 | 19.1↑a | distanța exactă la contur și cele patru profiluri, pure, cu oracolul pe hârtie (cercul, pătratul, inelul, litera cu gol) | nu (fără interfață) |
 | 19.1↑b | „Strat din formă…”: vectorii aleși + relieful ales → strat nou, în worker; panoul cu profilul, H, α, ρ, z₀, limita, scara | da: compusul nou se taie (cupola tăiată, judecată de oracolul 3D) |
-| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v37, deocamdată, dat de sesiunea principală: v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
+| 19.1↑c | rețeta în document, dacă răspunsul la întrebarea 1 e „a” (documentul v37, dat de sesiunea principală pe 30.11: v33–v36 sunt ale frezelor, v38 al liniei „3D din modele”; cu migrarea și corpusul de aur) | nu |
 | 19.1↑d | Zero și Zero Rest | da, prin compus |
 | 19.1↑e | relieful din text | da, prin compus |
 | 19.1↑f | operațiile simple: scalarea, negativul, limita, planul înclinat | da, prin compus |
@@ -136,7 +136,7 @@ se scrie. Toate se calculează exact pe grilă, iar pe hârtie, pe o calotă și
 1. **Ce ține un strat din formă sau din text:**
    - **a) Rețeta, în document, lângă dale (recomandat):** contururile, copiate în sistemul reliefului, profilul și valorile. Stratul
      se redeschide și se schimbă (altă înălțime, alt unghi), iar pe un alt calculator, unde dalele lipsesc, se reface din rețetă,
-     cu aceeași amprentă. Cere documentul v37, deocamdată (v33–v35 sunt ale frezelor, v36 al liniei „3D din modele”). E mai mult decât pragul: acolo o formă se aplică o dată.
+     cu aceeași amprentă. Cere documentul v37 (dat de sesiunea principală pe 30.11). E mai mult decât pragul: acolo o formă se aplică o dată.
    - b) Doar dalele (stratul copt), ca un strat din imagine: documentul nu se schimbă, dar o schimbare înseamnă alt strat.
    - c) Legat de vectorii de pe foaie (se schimbă singur când se mută vectorul): cel mai mult de lucru, cu întrebări noi (vectorul
      șters, piesa pusă de mai multe ori).
@@ -254,3 +254,296 @@ nucleul formelor, adus acum de workerul reliefului.
 
 **Contractul nucleului (ADR 0311)** se extinde, fără să se schimbe: cererea nouă `din-forma`, codul de refuz `forma`, tipul
 `ConturForma`. Baza reliefurilor și oracolul 3D, neatinse.
+
+## Implementarea 19.1↑c (rețeta în document)
+
+**Contractul** (câmpul nou, opțional, al unui strat de relief, în **documentul v37**: numărul l-a dat sesiunea principală pe
+30.11, după ce v33–v36 au intrat în `main` cu linia frezelor; v38 e al liniei „3D din modele”):
+
+`reteta`: `{ tip: 'forma', celula, contururi, profil, start, scara, limita? }`. Câmpurile:
+- `celula`: finită, în [0,001, 100] mm, ca a unui relief. E celula pe foaie de la facere: distanțele s-au măsurat la ea.
+- `contururi`: o listă de 1 … 10 000 de contururi închise. Fiecare e `{ varfuri }`, cu cel puțin 2 vârfuri, ca vârfurile unei
+  căi (`{ p: { x, y }, s }`):
+  - x, y finite, în ±10 000 000 mm;
+  - `s` e `L`, `A` (bulge finit, diferit de 0) sau `C` (c1, c2 puncte);
+  - un arc are capetele diferite și raza (L / 4) · (|β| + 1 / |β|) cel mult 10 000 mm (L e coarda);
+  - cu totul, cel mult 50 000 de vârfuri.
+  Sunt în sistemul grilei reliefului, la celula `celula`.
+- `profil`, unul din patru:
+  - `{ fel: 'plan', inaltime }`, cu înălțimea finită;
+  - `{ fel: 'unghi', unghi }`, cu unghiul finit, în (0°, 90°);
+  - `{ fel: 'rotunjit', raza, inaltime }`, cu raza finită > 0 și înălțimea finită;
+  - `{ fel: 'cupola', inaltime }`, cu înălțimea finită.
+- `start` e finit, `scara` e finită și > 0, iar `limita`, dacă e, e finită.
+- Câmpurile necunoscute se păstrează, ca peste tot.
+
+**Migrarea v36 → v37** schimbă doar numărul. Un v36 care are deja `reteta` pe un strat de relief nu e un document v36 valid
+(ciocnirea migrării): ușa îl refuză, cu motivul, nu-l migrează pe tăcute. Oracolul documentului are rândul `strat-relief:reteta`
+în `CAMPURI_NOI_O[37]`, judecata în `problemeRetetaO` (de la v37) și cazurile pe hârtie (`VALIDE_V37`, `REFUZATE_V37`, proba
+`test/unit/document.v37.oracol.test.ts`); corpusul de aur are adăugirea v37 (stratul „Monograma” al medalionului, cu rețeta
+lui). Fișierul `.cvs2` nu cere o resursă nouă: harta stratului refăcut stă tot în baza reliefurilor, sub amprenta din `dale`.
+
+Ușa nu judecă dacă rețeta dă harta din `dale`, fiindcă asta cere calculul. Aplicația o judecă la refacere: o rețetă care dă
+altă hartă nu pune nimic în locul celei lipsă.
+
+**Facerea:** rețeta e chiar ce intră în workerul reliefului (`retetaForma`, `formaDinReteta`, `src/relief/reteta.ts`). Deci
+stratul refăcut din ea, pe orice calculator, are aceeași hartă.
+
+**Refacerea:** desenul reliefului (`reliefDesenCalcul.ts`) citește fiecare strat vizibil. Un strat cu rețetă, ale cărui dale
+lipsesc din browser, se reface din ea (`citesteSauReface`, `src/app/reliefReteta.ts`) și se păstrează în baza reliefurilor.
+Stratul refăcut se pune doar dacă harta lui e cea din document. Fără dale și fără rețetă, relieful rămâne „lipsă”, ca până acum.
+
+**Editarea:** în lista straturilor, ✎ pe un strat din formă redeschide rețeta: profilul și valorile, cu aceleași contururi.
+„Refă stratul” pune harta nouă și rețeta nouă în același strat (`cuRetetaNoua`); numele, modul și ochiul rămân. E un pas de
+anulare, prin `document.forma`.
+
+**Ce nu e încă:**
+- rețeta nu urmează vectorii de pe foaie (răspunsul 1c);
+- o operație pe un strat cu rețetă îl coace (19.1↑f, răspunsul 2a).
+
+## Implementarea 19.1↑d (Zero și Zero Rest)
+
+**Ce face omul:** alege relieful și vectorii (ca la stratul din formă). Secțiunea **Zero și Zero Rest** are:
+- stratul (implicit cel de sus, și după ce se pune unul nou deasupra);
+- unde: înăuntrul regiunii (Zero) sau în afara ei (Zero Rest);
+- celulele: goale (implicit) sau 0.
+
+**Aplică** e un pas de anulare. Pe un strat cu rețetă, panoul spune înainte că stratul o pierde (răspunsul 2a): devine copt.
+
+**Cum:**
+- **Regiunea** e cea a stratului din formă (`mascaForma`, `src/relief/forme.ts`): contururile închise, par-impar, pe centrele
+  celulelor, duse în grilă la scara foii.
+- **Valorile** (`zeroPeStrat`, `src/relief/zero.ts`, pur): în partea aleasă, toate celulele devin goale sau 0, și cele goale
+  („pune la zero” le face 0). Restul rămân bit cu bit.
+- **Stratul nou** vine din cererea `zero` a workerului: stratul ales, citit din dalele lui și cuantizat din nou ca orice strat.
+  0 și restul stau deci în toleranța cuantizării dalei (ADR 0310 §2): 0 nu e o treaptă exactă a plajei unei dale. Pe un strat
+  de −0,3 … 2,9 mm, de exemplu, iese −0,0000075.
+- **Refuzurile:** Zero pe o regiune fără nicio celulă (`forma`); un strat golit de tot (`gol`). În al doilea caz, panoul spune
+  că stratul se șterge din listă, dacă asta vrea omul.
+- **Stratul ales** se citește din baza reliefurilor, ori se reface din rețetă dacă lipsește (`citesteSauReface`). Harta nouă se
+  pune cu `cuStratCopt`: fără rețetă, cu restul neatins. Aceeași hartă înseamnă „nimic de schimbat”, iar rețeta rămâne.
+
+**Proba:**
+- `relief.zero.test.ts` (8):
+  - pe hârtie, cele patru combinații;
+  - stratul după Zero / Zero Rest, pe relief drept, rotit și oglindit, mărit, față de regiunea oracolului;
+  - refuzurile;
+  - compusul după mod (golul nu-l atinge; 0 la „înlocuiește” îl coboară la planul zero);
+  - `cuStratCopt`;
+  - **buzunarul tăiat:** un plan de 4 mm cu un cerc golit, finisat, judecat de oracolul 3D, cu vârful bilei la −4.
+- `relief.zero.spec.ts` (e2e): Zero („pune la zero”) pe cupolă; vârful compusului revine la al imaginii (5 mm); stratul copt
+  are harta pe care o dă și Node; anularea întoarce cupola, cu rețeta.
+  - Proba a găsit stratul implicit ținut de la montare: după ce cupola s-a pus deasupra, secțiunea rămânea pe stratul vechi.
+    Reparat: cât omul n-a ales, e cel de sus.
+
+## Implementarea 19.1↑e (relieful din text)
+
+La „pornește 19.1↑e” al owner-ului, cu răspunsul 4a (Rotunjit, cu raza cât jumătate din grosimea cea mai mare a literei).
+
+- **Raza din grosime:** jumătate din grosimea cea mai mare a literei e D, cea mai mare distanță la contur din regiune (aceeași
+  cu a cupolei). Pe grilă, D e maximul pe centrele celulelor din regiune, deci depinde de grila reliefului; e aceeași cu care se
+  face stratul.
+  - Cu ρ = D, rotunjitul pe toată regiunea e chiar cupola: (H / D) · √(D² − (D − d)²) = H · √(1 − (1 − d / D)²).
+  - Trăsătura cea mai groasă se rotunjește până la mijlocul ei, cele mai subțiri urcă mai puțin.
+  - Altă rază, scrisă de om (bifa scoasă), dă altceva decât cupola.
+- **În worker:** cererea `din-forma` primește `razaDinGrosime`.
+  - Nucleul (`stratDinForma`, al patrulea argument) pune ρ = D după distanțe, iar răspunsul spune raza folosită (`raza`).
+  - Rotunjitul cu raza scrisă D dă, bit cu bit, aceeași hartă.
+  - Pe celelalte profiluri, bifa nu schimbă nimic.
+  - Fără nicio celulă cu grosime (D = 0), refuzul `forma`, cu motivul.
+- **Rețeta:** ține raza folosită ca număr, nu bifa. Rețeta e făcută din cererea de dinainte (contururile, celula), cu raza D
+  pusă în locul celei scrise. Refăcută oriunde, dă aceeași hartă; o redeschidere din ✎ arată raza ca număr.
+- **Ținta** (`tintaStratForma`) numără, printre vectori:
+  - piesele-text, după blocul de pe rădăcină, citit fără schema lui, ca panoul să nu aducă valibot;
+  - pe cele cu trăsături deschise, adică un font cu o singură linie (ADR 0140);
+  - textul, când e unul singur, cu rândurile într-unul.
+- **Textul cu o singură linie se refuză întreg, cu motivul spus:** buclele lui închise (un „O”, un „A”) ar face o regiune, dar
+  ar fi un relief fără sens. Un text cu o singură linie făcut numai din bucle nu se poate deosebi fără font: acela trece, ca o
+  formă.
+- **În panou:** cu un text printre vectori, secțiunea „Strat din formă” se numește **Relief din text**.
+  - Câmpurile ei sunt ținute separat: Rotunjit, înălțimea 2 mm, bifa **Raza: jumătate din grosimea cea mai mare a literei**.
+    Bifată, câmpul razei e oprit.
+  - Stratul primește numele textului (cel mult 40 de caractere), iar starea spune raza folosită.
+- **Din unealta Text:** pe un text ales, butonul **Relief din text** alege textul și relieful foii (`reliefPentruText`) și trece
+  în Proprietăți, cu unealta Selecție. Relieful foii e singura instanță cu relief de pe foaie.
+  - Cu mai multe reliefuri, butonul e oprit, iar nota spune să le alegi cu Shift: ghicitul după loc ar alege uneori greșit.
+  - Fără relief sau cu un text cu o singură linie, butonul e oprit, cu motivul.
+
+Probele:
+- `relief.text.test.ts`:
+  - pur: ρ = D bit cu bit ca raza scrisă D și în toleranța Float32 a cupolei. Pe un „T”, piciorul de 1 mm urcă exact la
+    (3 / D) · √(D² − (D − 0,375)²). Celelalte profiluri, neatinse.
+  - „IL” în Roboto, rotit cu 35°, pe relieful oglindit și rotit cu 20°: ρ e D al oracolului (distanța la literele de pe foaie,
+    par-impar). Fiecare celulă e pe hârtie, iar rețeta, refăcută, dă aceeași hartă.
+  - „IL” tăiat: finisarea judecată de oracolul 3D (fără scobituri, podeaua, pasul).
+  - ținta cu textele și relieful pentru text.
+- `relief.text.spec.ts` (e2e):
+  - din unealta Text, „Relief din text” alege textul și relieful, iar secțiunea pornește pe Rotunjit cu raza din grosime;
+  - stratul „IL” are harta pe care o dă Node din rețetă;
+  - textul cu Relief SingleLine e refuzat din panoul textului și din Proprietăți.
+
+## Implementarea 19.1↑f (operațiile simple pe strat)
+
+La „pornește 19.1↑f” al owner-ului, cu răspunsul 2a (operațiile coc stratul).
+
+- **Nucleul** (`src/relief/operatii.ts`, pur) face patru operații: scalarea (z → k · z, cu k > 0), negativul (z → −z), limita
+  (z cel mult L, cel puțin L′; cel puțin o margine, iar L′ ≤ L) și planul (z = a·u + b·v + c în centrul celulei, adunat sau în
+  locul valorii). Golul stratului rămâne gol, la toate.
+- **Planul se dă pe foaie** și e dus în grila reliefului cu matricea lui (`planPeGrila`), în două feluri:
+  - prin unghi și direcție: urcă tan α pe mm în direcția θ (de la X spre Y), cu înălțimea z₀ la centrul reliefului de pe foaie;
+  - prin trei puncte (X, Y, Z): trece exact prin ele; trei puncte pe o dreaptă, văzute de sus, se refuză.
+- **Doar cu + − × ÷:** sin și cos ale direcției vin din seriile nucleului (`sinCosGrade`, nou în `forme.ts`, lângă `tanGrade`;
+  multiplii de 90° dau exact 0 și ±1). Harta e deci aceeași în browser și în Node.
+- **În worker:** cererea `operatie` primește stratul și operația, deja în grilă; o operație greșită dă refuzul nou `operatie`, cu
+  motivul.
+- **În aplicație:** `operatiePeRelief` citește stratul (sau îl reface din rețetă), cere operația și coace stratul
+  (`cuStratCopt`); aceeași hartă nu face niciun pas.
+- **În panou:** secțiunea **Operațiile pe strat** stă în secțiunea Relieful, sub straturi, cu un singur relief ales (nu cere
+  vectori). Are stratul (implicit cel de sus), operația și câmpurile ei, iar pierderea rețetei e spusă înainte.
+  - **Planul înlocuiește doar celulele cu valoare ale stratului:** un plan pe tot relieful se face pe un strat plin (de exemplu
+    unul din imagine).
+
+Probele:
+- `relief.operatii.test.ts`:
+  - pur: fiecare operație, valoare cu valoare, cu golul și refuzurile;
+  - planul prin trei puncte, față de planul oracolului (produsul vectorial al laturilor), plus punctele pe o dreaptă;
+  - planul prin unghi și direcție: z₀ la centru, tan α pe mm, nimic de-a curmezișul; sin și cos față de `Math` sub 1e-15;
+  - alegerea din panou dusă în grilă;
+  - în worker, pe relieful rotit cu 30°, oglindit și mărit de 1,5 ori, fiecare celulă după fiecare operație, pe hârtie;
+  - planul de 8° tăiat, judecat de oracolul 3D.
+- `relief.operatii.spec.ts` (e2e):
+  - negativul pe cupolă, cu compusul pe hârtie (jumătatea imaginii plus negativul cupolei), stratul copt și harta din Node;
+  - planul prin trei puncte, în locul valorilor, cu harta din Node (dus în grilă cu matricea din documentul salvat);
+  - refuzurile (factorul 0, trei puncte pe o dreaptă) și anularea.
+
+## Implementarea 19.1↑g (netezirea și offsetul)
+
+La „pornește 19.1↑g” al owner-ului. Ambele sunt operații pe strat, ca în 19.1↑f: în workerul reliefului (cererea `operatie`), cu
+stratul copt și un pas de anulare. Nucleul e `src/relief/vecinatate.ts` (pur); `operatii.ts` doar le trimite acolo.
+
+- **Netezirea** e gaussiană, cu raza r în mm luată drept cât ajunge: σ = r / 3, nucleul tăiat la R = ⌊r / c⌋ celule și împărțit
+  la sumă, întâi pe rânduri, apoi pe coloane, de 1 până la 20 de ori. O rază sub o celulă se refuză.
+  - **Marginea grilei se oglindește** (jumătate de celulă dincolo de capăt). Așa, operatorul fiecărei treceri e simetric, cu suma
+    1 pe fiecare rând și pe fiecare coloană: păstrează volumul (Σ z) **și** o valoare constantă. Un nucleu doar renormalizat la
+    margine (ca netezirea de la import) n-ar păstra volumul; unul care doar împarte masa n-ar păstra constanta.
+  - **Golul, la alegere:** „se umple (ca 0)” (golul primește din vecini; o celulă goală devine plină dacă are o celulă plină la cel
+    mult R celule pe linia trecerii) sau „rămâne gol” (fiecare șir de celule pline e netezit singur, cu oglinda la capetele lui).
+    Implicit se umple pe un strat care adună sau scade, unde golul e totuna cu 0 (marginea unei forme se înmoaie în jur); pe
+    celelalte moduri, unde 0 ar schimba compusul, rămâne gol. Volumul se păstrează în ambele.
+  - exp-ul e o serie a lui e^(−x / 16), ridicată apoi la pătrat de patru ori (`expNeg`): doar + − × ÷, deci aceeași hartă în
+    browser și în Node.
+- **Offsetul** e suprafața mutată de o sferă de rază r, pe discul celulelor la cel mult r (între centre): îngroșarea e
+  max (z(q) + √(r² − d²)), subțierea min (z(q) − √(r² − d²)). Un platou urcă sau coboară exact cu r.
+  - **Conturul crește la îngroșare și scade la subțiere, cu r:** îngroșarea umple o celulă goală cu o celulă plină pe disc,
+    subțierea golește una cu o celulă goală pe disc. Așa, emisfera de rază R devine exact emisfera R + r, respectiv R − r, cu
+    conturul ei (fără o treaptă la marginea formei). Dincolo de marginea grilei nu se uită: relieful continuă acolo. Cele două
+    sunt duale: subțierea lui f e minus îngroșarea lui −f, bit cu bit.
+  - În panou: **Sensul** (îngroașă, subțiază) și **Distanța** (mm).
+- **Plafonul de calcul:** ~3 ns pe vecin, măsurat pe 1000². Peste 1,5 · 10⁹ vecini vizitați (netezirea: treceri × 2 × celule ×
+  (2R + 1); offsetul: celule × celulele discului), refuzul spune raza cea mai mare care încape. Pe un relief de 4000 × 4000 de
+  celule de 0,1 mm: netezirea de două ori cu raza de cel mult 1,1 mm, offsetul cu cel mult 0,5 mm. Un algoritm mai rapid pentru
+  offset (anvelopa pe rânduri, O(celule · R)) vine doar dacă cere cineva raze mai mari pe reliefuri mari.
+
+Probele:
+- `relief.netezire.test.ts`, pe hârtie:
+  - netezirea: volumul păstrat în ambele feluri ale golului, pe marginea grilei și cu goluri; constanta, constantă;
+  - un vârf izolat devine produsul ponderilor gaussiene ale oracolului (exp din `Math`);
+  - „golul se umple” umple exact pătratul de N · R celule în jurul celulelor pline, și de la marginea grilei;
+  - un paraboloid cu pantă coboară în interior exact cu 2 · a · N · m₂ (m₂, momentul al doilea al nucleului);
+  - offsetul: platoul ± r; o celulă singură devine o calotă de rază r; dualitatea;
+  - forța brută pe o grilă cu goluri, valorile și conturul;
+  - emisfera R ± r, niciodată de partea greșită a sferei exacte și cel mult cu eroarea de eșantionare de cealaltă
+    (½ · κ · c² / 2, cu κ din curburile celor două sfere);
+  - refuzurile și raza cea mai mare care încape;
+  - workerul (harta lui = funcția pură pe harta decodată);
+  - **o emisferă îngroșată și netezită, tăiată, judecată de oracolul 3D.**
+- `relief.netezire.spec.ts` (e2e): netezirea și subțierea pe cupolă, cu hărțile din Node, compusul pe hârtie și conturul care
+  crește apoi scade; refuzurile (de câte ori 0; o rază sub o celulă, de la worker); anularea; golul implicit după modul stratului.
+
+## Implementarea 19.1↑h (pantele pereților și estomparea)
+
+La „pornește 19.1↑h” al owner-ului, în două părți: pantele (h-1), ca operație pe strat, și estomparea (h-2), ca strat nou.
+
+- **Pantele pereților** (în `vecinatate.ts`, cererea `operatie`, stratul copt): z′(p) = max_q (z(q) − |p − q| · cot α), pe
+  centrele celulelor, deci exact pe grilă: cea mai joasă suprafață deasupra stratului cu panta cel mult cot α între oricare două
+  celule. Vârfurile rămân, pereții se întind în afară, iar fundul unui buzunar urcă lângă pereți (buzunarul se îngustează spre
+  fund, cum cere matrița).
+  - Discul conurilor e tăiat la ρ = (z_max − z_min) · tan α: dincolo, un con dă cel mult z_min, iar celula însăși dă cel puțin
+    atât. Pentru unghiurile de matriță (câteva grade), ρ e mic.
+  - Golul, ca la netezire: „se umple (ca 0)” (golul e și sursă; o celulă goală devine plină doar unde un con trece de 0) sau
+    „rămâne gol”; implicit după modul stratului.
+  - Calculul depinde de cât urcă stratul, deci se judecă după valori: `motivOperatieValori`, în worker, după decodare, cu
+    unghiul cel mai mare care încape spus în motiv. Unghiul e în (0°, 90°), fără capete; tan din seriile nucleului.
+- **Estomparea** (nucleul nou `src/relief/estompare.ts`; cererile `estompare` și `estompare-contururi`): un strat nou,
+  **Estompare**, în modul „înmulțește” (cel existent), copt, cu valori în [0, 1] pe toată grila, pus chiar deasupra stratului
+  ales (implicit cel de sus): coboară lin compusul de sub el spre planul zero. Întreg (1) la primul reper, șters (0) la al
+  doilea, cu „Întoarce” pentru invers:
+  - liniară: proiecția centrului celulei, dus pe foaie cu matricea reliefului, pe segmentul dintre cele două puncte, tăiată la
+    [0, 1];
+  - radială: plină până la o rază, liniar până la a doua, ștearsă dincolo;
+  - între contururi: d₂ / (d₁ + d₂) între ele (regiunile par-impar și distanța exactă la fiecare contur, pe toată grila:
+    `distanteLaContur`, nou în `forme.ts`, același corp cu `distanteForma`, parametrizat cu masca; contractul nucleului se
+    extinde, cel de azi rămâne). Dincolo, valoarea reperului de partea aceea; contururile pot fi unul în celălalt (în ambele
+    ordini) sau separate, iar două regiuni care se suprapun doar în parte se refuză. Formula din §5 (d₁ / (d₁ + d₂)) e varianta
+    întoarsă: aici primul contur e cel întreg, ca la celelalte două.
+  - Reperele nescrise iau valori din chenarul reliefului: liniara, de la mijlocul laturii din stânga la cel din dreapta;
+    radiala, din centru, până la jumătatea laturii mai mici, plină până la 0.
+  - Contururile sunt vectorii aleși alături de relief: întreg pe toți, afară de ultimul ales (Shift + clic), șters pe acela.
+
+Probele:
+- `relief.panta.test.ts`: conul unei celule; buzunarul; golul ca 0 sub un strat negativ; forța brută pe o grilă cu goluri, în
+  ambele feluri ale golului (valorile, golul, deasupra stratului, panta cel mult cot α între oricare două celule); refuzurile și
+  unghiul cel mai mare care încape (și din worker); workerul; **platoul cu pereții la 30°, tăiat, judecat de oracolul 3D**.
+- `relief.estompare.test.ts`: liniara și radiala pe hârtie, pe reliefuri drepte, rotite și oglindite; cercurile concentrice în
+  ambele ordini, cele separate, refuzurile; compusul înmulțit; workerul; **platoul estompat radial, tăiat, judecat de oracolul 3D**.
+- e2e: pantele pe cupolă la 60° (`relief.netezire.spec.ts`), estomparea liniară și radială cu reperele implicite, masca pusă sub
+  alta, refuzurile, anularea și estomparea între două cercuri alese (`relief.estompare.spec.ts`), fiecare hartă egală cu cea din
+  Node.
+
+
+## Implementarea 19.1↑i (analiza: hărțile pe planșă și în 3D, numerele)
+
+La „ok” al owner-ului, după ce i s-a oferit felia, în două părți: planșa și numerele (i-1), vederea 3D (i-2). Nimic nu intră în
+proiect sau în program: analiza e doar o vedere.
+
+- **Ce arată planșa:** în secțiunea **Analiza** a panoului unui relief, „Pe planșă”: **Umbrit** (de azi), **Culorile înălțimii**
+  sau **Pantele**. Alegerea e a browserului, pentru toate reliefurile și proiectele (`cncvs2.relief-analiza`), ca alte vederi.
+  Opțiunea „Culorile înălțimii” din ADR 0310 §12 stă aici, nu într-un meniu Vedere: aplicația n-are încă meniul acela.
+- **Harta înălțimilor** (pur, `src/relief/analiza.ts`): culoarea după Z, între cel mai jos și cel mai înalt punct al compusului,
+  pe o paletă a noastră (albastru, verde-albăstrui, verde, galben, roșu-portocaliu), înmulțită cu lumina umbririi (`lumina`,
+  scoasă din umbrire, aceeași), ca forma să se vadă. Un relief plat ia culoarea de jos. Scara, în panou, între Z-ul de jos și cel
+  de sus.
+- **Harta pantelor:** unghiul pantei fiecărei celule față de orizontală, din gradientul centrat, pe **suprafața care se taie**:
+  compusul (care pornește de la planul zero, deci golul unui strat e 0 în el, ADR 0311 §7); în afara grilei, diferența pe o parte,
+  ca la umbrire (marginea reliefului e a finisării). Paleta fără lumină, de la 0° (aproape alb) la 90° (albastru închis), ca
+  să se citească; ce trece **strict** de prag e roșu. Redusă pentru desen (peste 2 048 de celule pe latură), fiecare bloc ia
+  **panta cea mai mare** a celulelor lui, ca un perete îngust să nu se piardă într-o medie.
+- **Pragul:** „După freza finisării” (implicit): V-ul de unghi α urmează pantele până la 90° − α / 2, cel mai strâmt dintre
+  V-urile finisărilor reliefului; bila, toroidala și plata urmează orice pantă, deci nimic nu e marcat, iar nota o spune.
+  „Scris”: un unghi strict între 0° și 90° (altul se spune lângă câmp și nu se primește). „Fără”.
+- **Numerele** (cererea nouă `analiza` a workerului reliefului, pe compusul întreg): panta cea mai mare, **aria plină** (a
+  celulelor acoperite de cel puțin un strat vizibil: compusul n-are goluri, deci aria lui ar fi mereu toată grila) și, cu prag,
+  aria peste el, cu procentul. Z-ul de jos și de sus rămân rândul de deasupra al panoului.
+- **Unghiul fără funcțiile motorului:** `atanGrade` (în `forme.ts`, lângă `tanGrade`): peste 1, 90° − arctan(1 / x); unghiul
+  înjumătățit de două ori, apoi seria lui Taylor; doar + − × ÷ și √ (paza `relief.determinism`), deci aceeași hartă în browser
+  și în Node. Pragul se compară prin tangentă (`tanGrade`), nu prin unghi.
+- **Pe planșă, fără clipire:** desenul se ține după cheia imaginii (grila, straturile și harta); cât harta nouă se calculează,
+  planșa arată desenul de dinainte al aceluiași relief.
+- **În 3D** (i-2): shaderul modelului ia aceeași hartă. Înălțimile, între fundul modelului desenat (cea mai joasă dală) și vârf;
+  pantele, din normala suprafeței (unghiul lui |n · z|), cu roșul peste pragul fiecărui relief. Paletele, aceleași, trecute
+  shaderului din aceleași constante. Doar pe suprafața modelului (nu pe placă, nu în „Tăiat”); lumina e a vederii 3D, deci
+  culorile nu sunt exact cele ale scării, iar pantele vin din triunghiurile plasei, nu din gradientul centrat: scara exactă e a
+  planșei.
+
+Probele:
+- `relief.analiza.test.ts`: `atanGrade` față de `Math.atan` (sub 1e-11°) și exact la 0, 1 și ∞; pragul V-ului; numerele pe un plan
+  înclinat (atan 0,5, și pe margini), peretele spre un gol (z / 2c), pragul strict la 45° fix, aria din acoperire; paleta;
+  culorile hărții înălțimilor (× lumina) și ale pantelor (maximul blocului oriunde în el, rândul de sus, pragul strict și pe
+  hartă); în worker, umbrirea, cele două hărți și numerele sunt exact funcțiile pure pe compusul decodat, iar pragul rău se
+  refuză.
+- `relief.desen.test.ts`: harta din vedere, pragul după freza finisării (cel mai strâmt V, doar al elementului), cheia imaginii,
+  desenul de rezervă al aceleiași grile, Z-ul din panou.
+- e2e (`relief.analiza.spec.ts`), pe relieful în trepte al probelor: panta 45,0°, aria 12 800 mm², culorile planșei (vârful,
+  baza, planul, treapta roșie peste 40° și culoarea de la 45° sub 50°), aria peste prag (400 mm², 3,1 %), pragul scris rău,
+  vederea după reîncărcare, pragul unei freze V60 (60°); în 3D, culorile vârfului și ale fundului în ambele hărți și pragul
+  fiecărui relief.

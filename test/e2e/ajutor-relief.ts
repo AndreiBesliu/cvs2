@@ -1,20 +1,20 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Relieful pe planșă, pentru probele care au nevoie de unul (ADR 0310, ADR 0312): o imagine de 64 × 32 px, jumătatea din stânga
- * albă, cea din dreapta neagră, adusă prin „Importă…” ca relief, cu `latime` mm pe lățime (1 mm pe celulă la 64), 5 mm înălțime
- * (implicitul ferestrei). Pagina trebuie să fie deschisă; la capăt, piesa reliefului e aleasă și panoul arată secțiunea Relieful.
- * Merge în orice limbă: butoanele se caută după `data-*`.
+ * Relieful pe planșă, pentru probele care au nevoie de unul (ADR 0310, ADR 0312): o imagine de 64 × 32 px (sau `px` × `px` / 2),
+ * jumătatea din stânga albă, cea din dreapta neagră, adusă prin „Importă…” ca relief, cu `latime` mm pe lățime (1 mm pe celulă
+ * la 64), 5 mm înălțime (implicitul ferestrei). Pagina trebuie să fie deschisă; la capăt, piesa reliefului e aleasă și panoul
+ * arată secțiunea Relieful. Merge în orice limbă: butoanele se caută după `data-*`.
  */
-export async function importaRelief(page: Page, latime = 64): Promise<void> {
+export async function importaRelief(page: Page, latime = 64, px = 64): Promise<void> {
   await expect(page.locator('[data-camp="fisier-svg"]')).toBeAttached();
-  await page.evaluate(async () => {
-    const c = new OffscreenCanvas(64, 32), g = c.getContext('2d');
+  await page.evaluate(async (px) => {
+    const c = new OffscreenCanvas(px, px / 2), g = c.getContext('2d');
     if (!g) throw new Error('fără 2D');
     g.fillStyle = '#000';
-    g.fillRect(0, 0, 64, 32);
+    g.fillRect(0, 0, px, px / 2);
     g.fillStyle = '#fff';
-    g.fillRect(0, 0, 32, 32);
+    g.fillRect(0, 0, px / 2, px / 2);
     const b = await c.convertToBlob({ type: 'image/png' });
     const dt = new DataTransfer();
     dt.items.add(new File([b], 'jumatati.png', { type: 'image/png' }));
@@ -22,7 +22,7 @@ export async function importaRelief(page: Page, latime = 64): Promise<void> {
     if (!intrare) throw new Error('fără fereastra de fișiere a importului');
     intrare.files = dt.files;
     intrare.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  }, px);
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await page.getByTestId('import-rezultat').locator('label').filter({ has: page.locator('[data-camp="import-rezultat-relief"]') }).click();
   await page.locator('[data-camp="relief-latime"]').fill(String(latime));

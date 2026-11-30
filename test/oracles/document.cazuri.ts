@@ -6957,3 +6957,70 @@ export const REFUZATE_V36: readonly RefuzV18[] = [
   rF('RS17 o pereche cu z NaN', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], [1, Number.NaN]] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: finită'),
   rF('RS18 un punct ca obiect', docT36([tesire36(sec36({ fel: 'puncte', puncte: [[0, 0], { d: 1, z: 1 }] }))]), 'tesire', `${opTs}.tesire.sectiune.puncte.1`, 'ADR 0306 §3: o pereche [d, z]'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v37 (ADR 0325 §1, „Implementarea 19.1↑c”): rețeta unui strat din formă (`reteta` opțional pe un strat de relief:
+// `{ tip: 'forma', celula, contururi, profil, start, scara, limita? }`, cu marginile din contract). Migrarea v36 → v37
+// schimbă doar numărul; un v36 care are deja `reteta` pe un strat e ciocnirea. Cazurile pe hârtie, scrise din ADR.
+
+const laV37 = (d: Liber): Liber => cuSchema(d, 37);
+/** Un vârf al unei rețete, cu segmentul de după el (implicit linie). */
+const varf37 = (x: number, y: number, s: Liber = { tip: 'L' }): Liber => ({ p: { x, y }, s });
+/** Triunghiul (0, 0), (10, 0), (0, 10), conturul rețetei de pe hârtie. */
+const triunghi37 = (): Liber => ({ varfuri: [varf37(0, 0), varf37(10, 0), varf37(0, 10)] });
+/** O rețetă bună: cupola de 4 mm pe triunghi, celula 0,25, de la 0, la scara 1. */
+const reteta37 = (v: Liber = {}): Liber => ({ tip: 'forma', celula: 0.25, contururi: [triunghi37()], profil: { fel: 'cupola', inaltime: 4 }, start: 0, scara: 1, ...v });
+/** Relieful cu stratul `s1` purtând rețeta dată, în documentul reliefului (implicit v37). */
+const docR37 = (reteta: unknown, schema = 37, strat: Liber = {}): Liber => docRelief28(relief28({ straturi: [strat28({ reteta, ...strat })] }), {}, schema);
+/** Un semicerc de diametru `d` (raza d / 2), de la (0, 0) la (d, 0), cu bulge 1. */
+const semicerc37 = (d: number): Liber => ({ varfuri: [varf37(0, 0, { tip: 'A', bulge: 1 }), varf37(d, 0)] });
+
+export const VALIDE_V37: readonly CazV18[] = [
+  ...VALIDE_V36.map((c) => ({ nume: `${c.nume} (v37)`, doc: laV37(c.doc) })),
+  { nume: 'RR01 un strat cu rețeta cupolei pe un triunghi (ADR 0325 §1)', doc: docR37(reteta37()) },
+  { nume: 'RR02 un strat fără rețetă lângă unul cu rețetă (rețeta e opțională)', doc: docRelief28(relief28({ straturi: [strat28(), strat28({ id: 's2', reteta: reteta37() })] }), {}, 37) },
+  { nume: 'RR03 profilurile: plan negativ, unghi aproape de 0 și de 90, rotunjit cu raza mică', doc: docRelief28(relief28({ straturi: [
+    strat28({ id: 's1', reteta: reteta37({ profil: { fel: 'plan', inaltime: -3 } }) }),
+    strat28({ id: 's2', reteta: reteta37({ profil: { fel: 'unghi', unghi: 0.0001 } }) }),
+    strat28({ id: 's3', reteta: reteta37({ profil: { fel: 'unghi', unghi: 89.9999 } }) }),
+    strat28({ id: 's4', reteta: reteta37({ profil: { fel: 'rotunjit', raza: 0.001, inaltime: 1 } }) }),
+  ] }), {}, 37) },
+  { nume: 'RR04 marginile celulei: 0,001 și 100 mm', doc: docRelief28(relief28({ straturi: [strat28({ id: 's1', reteta: reteta37({ celula: 0.001 }) }), strat28({ id: 's2', reteta: reteta37({ celula: 100 }) })] }), {}, 37) },
+  { nume: 'RR05 limita negativă, startul și scara oarecare, chei necunoscute în rețetă și în profil (rămân)', doc: docR37(reteta37({ limita: -2, start: 1.5, scara: 0.5, viitor: 'x', profil: { fel: 'cupola', inaltime: 4, viitor: 1 } })) },
+  { nume: 'RR06 coordonata ±10 000 000 și semicercul cu raza 10 000 mm', doc: docR37(reteta37({ contururi: [{ varfuri: [varf37(1e7, 0), varf37(0, -1e7), varf37(0, 1)] }, semicerc37(20_000)] })) },
+  { nume: 'RR07 un arc, o cubică și o linie în același contur; două contururi', doc: docR37(reteta37({ contururi: [{ varfuri: [varf37(0, 0, { tip: 'A', bulge: -0.5 }), varf37(10, 0, { tip: 'C', c1: { x: 12, y: 4 }, c2: { x: 8, y: 9 } }), varf37(5, 10)] }, triunghi37()] })) },
+  { nume: 'RR08 50 000 de vârfuri în 10 000 de contururi (plafoanele)', doc: docR37(reteta37({ contururi: Array.from({ length: 10_000 }, (_, k) => ({ varfuri: Array.from({ length: 5 }, (_, i) => varf37(k + i * 0.1, i % 2)) })) })) },
+];
+
+const sR = 'piese.0.radacina.copii.1.forma.straturi.0';
+
+export const REFUZATE_V37: readonly RefuzV18[] = [
+  ...REFUZATE_V36.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v38)', doc: docR37(reteta37(), 38), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('RR0 un v36 cu `reteta` pe un strat de relief (ciocnirea migrării)', docR37(reteta37(), 36), 'ciocnire', `${sR}.reteta`, 'ADR 0325 §1: nu e un v36 valid'),
+  rF('RR1 un v36 cu `reteta` greșită pe un strat (tot ciocnirea: v36 nu are câmpul)', docR37('cupola', 36), 'ciocnire', `${sR}.reteta`, 'ADR 0325 §1: nu e un v36 valid'),
+  rF('RR2 rețeta ca text', docR37('cupola'), 'relief', `${sR}.reteta`, 'ADR 0325 §1: un obiect'),
+  rF('RR3 rețeta null', docR37(null), 'relief', `${sR}.reteta`, 'ADR 0325 §1: un obiect (lipsa = fără rețetă)'),
+  rF('RR4 alt tip decât „forma”', docR37(reteta37({ tip: 'text' })), 'relief', `${sR}.reteta.tip`, 'ADR 0325 §1: tip „forma”'),
+  rF('RR5 celula 0,000999', docR37(reteta37({ celula: 0.000999 })), 'relief', `${sR}.reteta.celula`, 'ADR 0325 §1: celula în [0,001, 100]'),
+  rF('RR6 celula 100,0001', docR37(reteta37({ celula: 100.0001 })), 'relief', `${sR}.reteta.celula`, 'ADR 0325 §1: celula cel mult 100'),
+  rF('RR7 contururile lipsă', docR37(reteta37({ contururi: undefined })), 'relief', `${sR}.reteta.contururi`, 'ADR 0325 §1: o listă'),
+  rF('RR8 nicio contur', docR37(reteta37({ contururi: [] })), 'relief', `${sR}.reteta.contururi`, 'ADR 0325 §1: 1 … 10 000 de contururi'),
+  rF('RR9 10 001 contururi', docR37(reteta37({ contururi: Array.from({ length: 10_001 }, () => triunghi37()) })), 'relief', `${sR}.reteta.contururi`, 'ADR 0325 §1: cel mult 10 000 de contururi'),
+  rF('RR10 50 001 de vârfuri', docR37(reteta37({ contururi: [{ varfuri: Array.from({ length: 50_001 }, (_, i) => varf37(i * 0.001, i % 2)) }] })), 'relief', `${sR}.reteta`, 'ADR 0325 §1: cel mult 50 000 de vârfuri'),
+  rF('RR11 un contur cu un singur vârf', docR37(reteta37({ contururi: [{ varfuri: [varf37(0, 0)] }] })), 'relief', `${sR}.reteta.contururi.0`, 'ADR 0325 §1: cel puțin 2 vârfuri'),
+  rF('RR12 coordonata 10 000 001', docR37(reteta37({ contururi: [{ varfuri: [varf37(1e7 + 1, 0), varf37(0, 0), varf37(0, 1)] }] })), 'relief', `${sR}.reteta.contururi.0.varfuri.0.p`, 'ADR 0325 §1: ±10 000 000'),
+  rF('RR13 un vârf cu y NaN', docR37(reteta37({ contururi: [{ varfuri: [varf37(0, Number.NaN), varf37(1, 0)] }] })), 'relief', `${sR}.reteta.contururi.0.varfuri.0.p`, 'ADR 0325 §1: finit'),
+  rF('RR14 segmentul necunoscut', docR37(reteta37({ contururi: [{ varfuri: [varf37(0, 0, { tip: 'Q' }), varf37(1, 0)] }] })), 'relief', `${sR}.reteta.contururi.0.varfuri.0.s.tip`, 'ADR 0325 §1: L, A sau C'),
+  rF('RR15 un arc cu bulge 0', docR37(reteta37({ contururi: [{ varfuri: [varf37(0, 0, { tip: 'A', bulge: 0 }), varf37(1, 0)] }] })), 'relief', `${sR}.reteta.contururi.0.varfuri.0.s.bulge`, 'ADR 0325 §1: diferit de 0'),
+  rF('RR16 un arc cu capetele în același punct', docR37(reteta37({ contururi: [{ varfuri: [varf37(2, 2, { tip: 'A', bulge: 1 }), varf37(2, 2)] }] })), 'relief', `${sR}.reteta.contururi.0`, 'ADR 0325 §1: capetele diferite'),
+  rF('RR17 semicercul cu raza 10 000,001', docR37(reteta37({ contururi: [semicerc37(20_000.002)] })), 'relief', `${sR}.reteta.contururi.0`, 'ADR 0325 §1: raza cel mult 10 000'),
+  rF('RR18 o cubică fără al doilea mâner', docR37(reteta37({ contururi: [{ varfuri: [varf37(0, 0, { tip: 'C', c1: { x: 1, y: 1 } }), varf37(1, 0)] }] })), 'relief', `${sR}.reteta.contururi.0.varfuri.0.s`, 'ADR 0325 §1: mânerele, puncte'),
+  rF('RR19 profilul „val”', docR37(reteta37({ profil: { fel: 'val', inaltime: 1 } })), 'relief', `${sR}.reteta.profil.fel`, 'ADR 0325 §1: plan, unghi, rotunjit sau cupola'),
+  rF('RR20 unghiul 90', docR37(reteta37({ profil: { fel: 'unghi', unghi: 90 } })), 'relief', `${sR}.reteta.profil.unghi`, 'ADR 0325 §1: în (0, 90)'),
+  rF('RR21 rotunjit cu raza 0', docR37(reteta37({ profil: { fel: 'rotunjit', raza: 0, inaltime: 1 } })), 'relief', `${sR}.reteta.profil.raza`, 'ADR 0325 §1: raza peste 0'),
+  rF('RR22 cupola fără înălțime', docR37(reteta37({ profil: { fel: 'cupola' } })), 'relief', `${sR}.reteta.profil.inaltime`, 'ADR 0325 §1: finită'),
+  rF('RR23 startul lipsă', docR37(reteta37({ start: undefined })), 'relief', `${sR}.reteta.start`, 'ADR 0325 §1: finit'),
+  rF('RR24 scara 0', docR37(reteta37({ scara: 0 })), 'relief', `${sR}.reteta.scara`, 'ADR 0325 §1: peste 0'),
+  rF('RR25 limita ca text', docR37(reteta37({ limita: '3' })), 'relief', `${sR}.reteta.limita`, 'ADR 0325 §1: finită'),
+];
