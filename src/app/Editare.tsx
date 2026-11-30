@@ -50,6 +50,8 @@ import {
   type TipCerut,
 } from '../model/noduri.ts';
 import { formaPen, nodPus, sePoateInchide } from './penCalcul.ts';
+import { FELURI_ARC, type FelArc } from './arcCalcul.ts';
+import { Arc } from './UnealtaArc.tsx';
 import { conturNoduri, drumSvg, formaNoduri, inversa, laturaLovita, nodLovit, noduriPeEcran } from './noduriCalcul.ts';
 import { aplica, IDENTITATE } from '../geom/matrice.ts';
 import { citesteNumar, textNumar } from '../ui/numar.ts';
@@ -96,6 +98,8 @@ type FelColturi = (typeof FELURI_COLTURI)[number];
 const CHEIE_ALT_FIX = 'cncvs2.alt-fix';
 /** De unde pornește cercul (ADR 0240 §C.19): din centru (implicit) sau din colț. */
 const CHEIE_CERC = 'cncvs2.cerc-mod';
+/** Felul uneltei Arc (felia 6.X↑): prin trei puncte (implicit) sau din centru; ținut în browser. */
+const CHEIE_ARC = 'cncvs2.arc-fel';
 /** Numele tastelor din rândul tastelor (ADR 0240 §E.25). */
 const NUME_TASTA = { shift: 'Shift', ctrl: 'Ctrl', alt: 'Alt' } as const;
 const CHEIE_GRILA = 'cncvs2.grila';
@@ -412,6 +416,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   });
   const [altFix, setAltFix] = useState<AltFix>(() => (citeste(CHEIE_ALT_FIX) === 'centru' ? 'centru' : 'ancora'));
   const [modCerc, setModCerc] = useState<ModCerc>(() => (citeste(CHEIE_CERC) === 'colt' ? 'colt' : 'centru'));
+  const [felArc, setFelArc] = useState<FelArc>(() => (citeste(CHEIE_ARC) === 'centru' ? 'centru' : 'trei'));
   const [lipire, setLipire] = useState(() => citeste(CHEIE_LIPIRE) !== '0');
   const [grila, setGrila] = useState<{ readonly pornita: boolean; readonly pas: number }>(() => {
     const s = citeste(CHEIE_GRILA);
@@ -1625,6 +1630,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             return true;
           }} />
       ) : null}
+      {unealta === 'arc' && !vedere3d && !p.doarCitire ? (
+        <Arc vedere={vedere} marime={marime} zona={zona} oprit={!activ} fel={felArc}
+          lipire={(alt) => (lipire !== alt
+            ? (q) => lipeste(tinteToate, { minX: q.x, minY: q.y, maxX: q.x, maxY: q.y }, 0, 0, { toleranta: TOLERANTA_LIPIRE_PX / vedere.scara, grila: pasGrila })
+            : null)}
+          onLinii={setLiniiManere} termina={(f) => { ruleaza('document.deseneaza', { formaNoua: () => f }); }} />
+      ) : null}
       {unealta === 'cutit' && !vedere3d && !p.doarCitire ? (
         <Suspense fallback={null}>
           <UnealtaCutit doc={doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona} loc={locCutit} onGest={puneGestCutit}
@@ -1998,6 +2010,17 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 </select>
               </>
             ) : null}
+            {unealta === 'arc' ? (
+              // Felul arcului (felia 6.X↑): prin trei puncte sau din centru, ținut în browser.
+              <select className="laturi felul-colturi" value={felArc} aria-label={t('editare.arc-fel')} title={t('editare.arc-fel.titlu')} data-editare="arc-fel"
+                onChange={(e) => {
+                  const k: FelArc = e.target.value === 'centru' ? 'centru' : 'trei';
+                  setFelArc(k);
+                  scrieLocal(CHEIE_ARC, k);
+                }}>
+                {FELURI_ARC.map((k) => <option key={k} value={k}>{t(k === 'trei' ? 'editare.arc-fel.trei' : 'editare.arc-fel.centru')}</option>)}
+              </select>
+            ) : null}
             {unealta === 'transformare' ? (
               <>
                 {/* Selectorul ancorei (ADR 0240 §A.2): unul din cele 9 puncte ale cutiei, de unde pornește ancora. */}
@@ -2061,7 +2084,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       })()}
       {/* Rândul tastelor, în bara de jos (ADR 0240 §E.25): ce fac Shift, Ctrl și Alt cu unealta aleasă; cele ținute, pline. */}
       {(() => {
-        const randul = tasteUneltei(unealta, { altFix, cerc: modCerc });
+        const randul = tasteUneltei(unealta, { altFix, cerc: modCerc, arc: felArc });
         return locTaste && activ && !vedere3d && randul.length > 0 ? createPortal(
           <span className="cip taste-unealta" role="note" aria-label={t('editare.taste')} data-testid="taste-unealta">
             {randul.map((k) => (
@@ -2297,6 +2320,12 @@ function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): Reac
     cerc: <circle cx="8" cy="8" r="5.5" className="contur" />,
     elipsa: <ellipse cx="8" cy="8" rx="6" ry="3.8" className="contur" />,
     linie: <line x1="2.5" y1="13.5" x2="13.5" y2="2.5" className="contur" />,
+    arc: (
+      <>
+        <path className="contur" d="M3 13 A10 10 0 0 1 13 3" />
+        <rect x="1.5" y="11.5" width="3" height="3" /><rect x="11.5" y="1.5" width="3" height="3" />
+      </>
+    ),
     poligon: <polygon points="8,2 13.2,5 13.2,11 8,14 2.8,11 2.8,5" className="contur" />,
     text: <path className="contur" d="M3 4.5 V3 H13 V4.5 M8 3 V13.5 M5.5 13.5 H10.5" />,
     cutit: <path className="contur" d="M2 14 L6.2 9.8 M6.2 9.8 L13 3 C14.4 4.4 14.2 6.8 12 9 L8.6 12.2 Z" />,

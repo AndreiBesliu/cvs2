@@ -273,7 +273,7 @@ Fiecare gest e un singur pas de anulare (`Ctrl+Z`).
 
 ## Desenul
 %% capitol: desen
-%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
+%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.arc, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
 
 Uneltele de desen stau în bara de sus; fiecare are o tastă. Alegi unealta, apoi tragi pe pânză. **Desenează** o formă
 nouă, cu operația ei implicită; unealta rămâne aleasă pentru forma următoare.
@@ -298,8 +298,15 @@ nouă, cu operația ei implicită; unealta rămâne aleasă pentru forma următo
 - Capetele formei se lipesc ca orice altceva (vezi Lipire în [Pânza](#panza)).
 - `Esc` anulează forma începută; încă un Esc întoarce la Selecție.
 
+**Arcul** (`A`) nu se trage: se pune din trei clicuri. Lista de lângă unealtă îi alege felul. **Arcul: prin trei
+puncte** (implicit): un capăt, celălalt capăt, apoi un punct de pe arc; cu Shift, semicercul de partea cursorului.
+**Arcul: din centru**: centrul, începutul (raza), apoi sfârșitul; arcul urmează mausul în jurul centrului, în sensul în
+care îl duci, și poate trece de o jumătate de cerc; cu Shift, din 15° în 15°. Punctele se lipesc ca orice altceva;
+`Backspace` scoate ultimul punct pus, `Esc` renunță la arcul început. Arcul e o cale deschisă, ca linia; peste o
+jumătate de cerc are un nod la mijloc. Felul se ține în browser.
+
 **Operația implicită** a unei forme noi: cercul e o gaură (profil interior, 8 mm în două treceri), dreptunghiul, elipsa,
-poligonul și conturul închis sunt insule (profil exterior, 3 mm), iar linia se taie pe linie, un canal de cel mult 1 mm.
+poligonul și conturul închis sunt insule (profil exterior, 3 mm), iar linia și arcul se taie pe linie, un canal de cel mult 1 mm.
 Freza e cea a foii (la început, freza plată Ø6); fiecare operație poate avea alta, în fereastra exportului: vezi [Operațiile](#operatii).
 
 În paleta de comenzi mai sunt **Adaugă dreptunghi** (100 × 60 mm) și **Adaugă cerc** (raza 15 mm), care pun forma într-un
@@ -3063,7 +3070,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Home` | Arată toată foaia |
 | `PageUp`, `PageDown` | Foaia de dinainte, Foaia următoare (foaia activă, după lista foilor) |
 | `T` | Arată traseul |
-| `V` `S` `N` `K` `B` `R` `O` `E` `L` `P` `X` `D` | uneltele: Selecție, Transformare, Noduri, Cuțit, Pen, Dreptunghi, Cerc, Elipsă, Linie, Poligon, Text, Cote (tasta e scrisă și în colțul butonului; Cote stă în extensia barei) |
+| `V` `S` `N` `K` `B` `R` `O` `E` `L` `A` `P` `X` `D` | uneltele: Selecție, Transformare, Noduri, Cuțit, Pen, Dreptunghi, Cerc, Elipsă, Linie, Arc, Poligon, Text, Cote (tasta e scrisă și în colțul butonului; Cote stă în extensia barei) |
 | `M` | unealta Cote, pe Măsoară |
 | `Shift+H`, `Shift+V` | Oglindește orizontal, Oglindește vertical |
 | săgețile | mută selecția 1 mm (Shift: 10 mm, Alt: 0,1 mm); în vederea 3D, rotesc placa |

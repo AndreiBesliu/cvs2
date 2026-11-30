@@ -12,7 +12,7 @@ test.use({ locale: 'ro-RO' });
 const CHEIE = 'cncvs2.aranjament';
 const ATELIER = '{"v":1,"aranjament":"atelier","densitate":"mare"}';
 const BUCATA = '**/assets/atelier-*.js';
-const UNELTE = ['selectie', 'transformare', 'noduri', 'cutit', 'pen', 'dreptunghi', 'cerc', 'elipsa', 'linie', 'poligon', 'text'];
+const UNELTE = ['selectie', 'transformare', 'noduri', 'cutit', 'pen', 'dreptunghi', 'cerc', 'elipsa', 'linie', 'arc', 'poligon', 'text'];
 
 /**
  * Pune alegerea înaintea încărcării (o singură dată pe filă) și ține minte aranjamentul cu care a apărut întâi `.aplicatie`:

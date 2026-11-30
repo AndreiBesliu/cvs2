@@ -97,7 +97,7 @@ const USI: readonly Usa[] = [
  */
 const CONTROALE_EDITARE: Readonly<Record<string, string>> = {
   lipire: 'editare.lipire', grila: 'editare.grila', 'pas-grila': 'editare.grila', laturi: 'unealta.poligon', raza: 'unealta.cerc',
-  ancora: 'unealta.transformare', colturi: 'unealta.transformare', 'alt-fix': 'unealta.transformare', 'cerc-mod': 'unealta.cerc',
+  ancora: 'unealta.transformare', colturi: 'unealta.transformare', 'alt-fix': 'unealta.transformare', 'cerc-mod': 'unealta.cerc', 'arc-fel': 'unealta.arc',
   aliniere: 'editare.aliniere', 'aliniere-bloc': 'editare.aliniere-bloc', 'vedere-3d': 'editare.3d', manual: 'editare.manual', sugestie: 'editare.sugestie', cont: 'editare.cont', admin: 'editare.admin',
   retea: 'document.copiaza-in-retea',
   // Butonul benzii violet (ADR 0210 §2): «Desprinde-o doar pe aceasta».
@@ -160,8 +160,8 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // `foaie.desen-din-cota`. Fereastra „Proiectele” (ADR 0370 §6, felia 15.C↑a-2), încă una: `vedere.proiecte`. „Importă” și
   // „Exportă” (ADR 0294, felia 28.8↑v): `export.program` (Exportă G-code, din paletă) în locul butonului vectorilor, plecat.
   // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`. Relieful din text (ADR 0325 §3,
-  // felia 19.1↑e), încă una: `editare.text.relief`.
-  assert.equal(USI.length, 123);
+  // felia 19.1↑e), încă una: `editare.text.relief`. Unealta Arc (felia 6.X↑), încă una: `unealta.arc`.
+  assert.equal(USI.length, 124);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
