@@ -118,14 +118,53 @@ test('Setări › Bara: bifa oprește culorile; o categorie își schimbă culoa
   expect(await fundal(grup(page, 'aliniere'))).toBe(albastru);
 });
 
-test('pe întuneric, grupurile își păstrează fundalul, iar iconițele rămân lizibile (culoarea textului, neschimbată de grup)', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await porneste(page);
-  const culori: string[] = [];
-  for (const c of CATEGORII) culori.push(await fundal(grup(page, c)));
-  for (const x of culori) expect(x).not.toBe(FARA);
-  expect(new Set(culori).size).toBe(CATEGORII.length);
-  const text = await grup(page, 'aliniere').locator('button').first().evaluate((e) => getComputedStyle(e).color);
-  const alaturi = await page.locator('.insula.bara [data-unealta="dreptunghi"]').evaluate((e) => getComputedStyle(e).color);
-  expect(text).toBe(alaturi);
-});
+/**
+ * Contrastul (WCAG) dintre culoarea iconițelor și fundalul fiecărui grup, așa cum se văd: fundalul grupului e amestecat peste
+ * al insulei, pe un canvas de un pixel. Întoarce și dacă fundalul grupului chiar diferă de al insulei.
+ */
+async function contraste(page: Page): Promise<readonly { readonly categorie: string | null; readonly contrast: number; readonly colorat: boolean }[]> {
+  return page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const x = c.getContext('2d', { willReadFrequently: true })!;
+    const rgb = (straturi: readonly string[]): readonly [number, number, number] => {
+      x.clearRect(0, 0, 1, 1);
+      for (const s of straturi) {
+        x.fillStyle = s;
+        x.fillRect(0, 0, 1, 1);
+      }
+      const d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0];
+    };
+    const lum = (k: readonly [number, number, number]): number => {
+      const f = (v: number): number => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(k[0]) + 0.7152 * f(k[1]) + 0.0722 * f(k[2]);
+    };
+    const insula = getComputedStyle(document.querySelector('#loc-extensie')!).backgroundColor;
+    const fond = rgb([insula]);
+    return Array.from(document.querySelectorAll('#loc-extensie .grup-extensie')).map((g) => {
+      const fundal = rgb([insula, getComputedStyle(g).backgroundColor]);
+      const text = rgb([insula, getComputedStyle(g.querySelector('button')!).color]);
+      const a = lum(fundal), b = lum(text);
+      return { categorie: g.getAttribute('data-categorie'), contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), colorat: fundal.join() !== fond.join() };
+    });
+  });
+}
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`tema ${tema === 'dark' ? 'întunecată' : 'luminoasă'}: la orice tărie, fiecare grup își are fundalul, iar iconițele rămân lizibile pe el (contrast de cel puțin 4,5)`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    for (const tarie of ['discreta', 'normala', 'puternica']) {
+      await page.addInitScript((t) => { localStorage.setItem('cncvs2.bara', JSON.stringify({ v: 1, culori: true, tarie: t, categorii: {} })); }, tarie);
+      await porneste(page);
+      await expect(grup(page, 'aliniere')).toHaveAttribute('data-tarie', tarie);
+      const m = await contraste(page);
+      expect(m.map((k) => k.categorie)).toEqual(CATEGORII);
+      for (const k of m) {
+        expect(k.colorat, `${tarie}, ${k.categorie}: fundalul se vede`).toBe(true);
+        expect(k.contrast, `${tarie}, ${k.categorie}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}

@@ -54,8 +54,10 @@ o('E07', C, ".grup-extensie[data-tarie='discreta'] {\n  --cat-tarie: 12%;", ".gr
   'tăria „discretă”, la fel cu cea puternică')
 o('E08', C, "[data-culoare='rosu'] {\n  --cat: #d93a3a;", "[data-culoare='rosu'] {\n  --cat: #2f6fed;", 'e2e', 'roșul, aceeași nuanță cu albastrul')
 o('E09', C, "[data-culoare='turcoaz'] {\n  --cat: #0e9aa7;", "[data-culoare='turcoaz'] {\n  --cat: #2e9d4f;", 'e2e', 'turcoazul, aceeași nuanță cu verdele')
-o('E10', C, ".grup-extensie {\n  display: inline-flex;", ".grup-extensie {\n  color: #f00;\n  display: inline-flex;", 'e2e',
-  'grupul schimbă culoarea iconițelor')
+o('E10', C, ".grup-extensie[data-tarie='puternica'] {\n  --cat-tarie: 36%;", ".grup-extensie[data-tarie='puternica'] {\n  --cat-tarie: 90%;", 'e2e',
+  'tăria „puternică” atât de tare încât iconițele nu se mai citesc')
+o('E20', C, ".grup-extensie[data-tarie='discreta'] {\n  --cat-tarie: 12%;", ".grup-extensie[data-tarie='discreta'] {\n  --cat-tarie: 0%;", 'e2e',
+  'tăria „discretă” fără niciun fundal')
 o('E11', S, "<fieldset className=\"setari-categorii\" disabled={!s.culori}>", "<fieldset className=\"setari-categorii\" disabled={false}>", 'e2e',
   'cu bifa oprită, alegerile nu se sting')
 o('E12', S, "data-culoare={s.culori && ales !== 'fara' ? ales : undefined} data-tarie={s.tarie}", "data-culoare={ales} data-tarie={s.tarie}", 'e2e',
