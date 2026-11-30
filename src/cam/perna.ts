@@ -205,15 +205,12 @@ export function distantaAxa(contururi: readonly Contur[]): ((q: Punct) => number
   if (bucati.length === 0) return 'axa medială a regiunii e goală';
   const ia = indexContururi(bucati);
   // Căutarea întâi până puțin peste distanța punctului de dinainte (punctele unui inel stau la sutimi unul de altul, iar e
-  // crește cu cel mult 1 pe mm), apoi dublată: un rezultat sub raza căutată e exact. Fără ea, un punct din afara cutiei axei
-  // (pe bandă) ar cere toată grila.
+  // crește cu cel mult 1 pe mm): fără ea, un punct din afara cutiei axei (pe bandă) ar cere toată grila. Dacă nu găsește nimic
+  // acolo, `distanta` caută singură mai departe, deci rezultatul e mereu exact.
   let ultim = 0;
   return (q) => {
-    for (let c = ultim + 0.05; ; c *= 2) {
-      const d = ia.distanta(q, c);
-      if (d <= c) { ultim = d; return d; }
-      if (c > 1e7) return ia.distanta(q);
-    }
+    ultim = ia.distanta(q, ultim + 0.05);
+    return ultim;
   };
 }
 
