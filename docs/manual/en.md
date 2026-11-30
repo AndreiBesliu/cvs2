@@ -1047,8 +1047,9 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 ## 3D model
 %% capitol: model3d
 
-A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. It
-reaches the sheet and the cutting in the next slices; for now it is read and shown in its window.
+A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. On
+the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
+Cutting it (roughing and finishing) comes in a later slice.
 
 **How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
 - **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
@@ -1063,6 +1064,11 @@ reaches the sheet and the cutting in the next slices; for now it is read and sho
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
 numbers), the placed size and the field (the cells). A file that is not an STL, one with no triangle with area, or one
 over 5,000,000 triangles (300 MB) is refused, with the reason.
+
+**Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D
+model** section: the file, the triangles, the placed size and the precision. The mesh is kept in the browser, next to the
+project, not in the document: on another computer the model only arrives through the project file (`.cvs2`), otherwise the
+board shows only its place, dotted. The handles scale it only evenly on every axis.
 
 ## Relief from an image
 %% capitol: relief

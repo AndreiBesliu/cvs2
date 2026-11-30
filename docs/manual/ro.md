@@ -1017,7 +1017,8 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 %% capitol: model3d
 
 Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
-Pe planșă și la tăiere vine în feliile următoare; acum se citește și se vede în fereastra lui.
+Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
+Tăierea lui (degroșarea și finisarea) vine într-o felie următoare.
 
 **Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`. Fereastra **Model 3D** are, în stânga:
 - **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul nu își spune unitatea: alege-o după programul care l-a
@@ -1032,6 +1033,11 @@ Pe planșă și la tăiere vine în feliile următoare; acum se citește și se 
 În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
 mărimea așezată și câmpul (celulele). Un fișier care nu e STL, unul fără niciun triunghi cu arie sau unul peste 5 000 000
 de triunghiuri (300 MB) e refuzat, cu motivul.
+
+**Importă** pune piesa pe planșă, într-un pas de anulare. Cu piesa aleasă, panoul **Proprietăți** are secțiunea **Modelul
+3D**: fișierul, triunghiurile, mărimea așezată și precizia. Rețeaua se ține în browser, lângă proiect, nu în document: pe alt
+calculator, modelul ajunge doar prin fișierul proiectului (`.cvs2`), altfel planșa arată doar locul lui, punctat. Mânerele îl
+scalează doar la fel pe toate axele.
 
 ## Relieful din imagine
 %% capitol: relief

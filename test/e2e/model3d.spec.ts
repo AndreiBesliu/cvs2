@@ -1,4 +1,10 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
+import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
+import { amprentaRetea } from '../../src/model3d/retea.ts';
+import { citesteStl } from '../../src/model3d/stl.ts';
+import { documentSalvat } from './ajutor-document.ts';
 
 /**
  * Fereastra „Model 3D” în aplicația construită (ADR 0350 §8, felia 20.1↑c): un `.stl` ales în „Importă…” se citește în
@@ -23,8 +29,8 @@ test('treptele: 48 de triunghiuri, 40 × 40 × 12 mm, câmpul la precizia aleas�
   await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
   await expect(page.locator('[data-camp="model-celula"]')).toHaveValue('0,05');
   await expect(page.getByTestId('model-previz')).toBeVisible();
-  // „Importă” vine cu documentul (forma `model`), în felia următoare.
-  await expect(page.locator('[data-buton="importa"]')).toBeDisabled();
+  // „Importă” merge din felia 20.1↑c-7, cu documentul v38 (forma `model`).
+  await expect(page.locator('[data-buton="importa"]')).toBeEnabled();
   await expect(page.getByTestId('model-scoase')).toHaveCount(0);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
@@ -77,6 +83,95 @@ test('triunghiurile stricate se numără; refuzurile au motivul lor; Escape și 
     await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
   }
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
+});
+
+/** Octeții rețelei păstrate în baza modelelor, după amprentă, ori null. */
+function inBaza(page: Page, amprenta: string): Promise<number[] | null> {
+  return page.evaluate(async (a) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-modele', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const v = await new Promise<{ octeti?: Uint8Array } | undefined>((ok, eroare) => {
+      const r = db.transaction('retele').objectStore('retele').get(a);
+      r.onsuccess = () => { ok(r.result as { octeti?: Uint8Array } | undefined); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return v?.octeti ? Array.from(v.octeti) : null;
+  }, amprenta);
+}
+
+/** Culoarea medie a pânzei într-un pătrat de 5 × 5 pixeli fizici în jurul punctului (x, y) al foii (mm). */
+function culoareLa(page: Page, x: number, y: number): Promise<number[]> {
+  return page.evaluate(([x, y]) => {
+    const p = document.querySelector<HTMLCanvasElement>('[data-testid="panza"]');
+    if (!p) throw new Error('fără pânză');
+    const scara = Number(p.dataset.scara), tx = Number(p.dataset.tx), ty = Number(p.dataset.ty), dpr = Number(p.dataset.dpr);
+    const c = document.createElement('canvas');
+    c.width = p.width;
+    c.height = p.height;
+    const g = c.getContext('2d');
+    if (!g) throw new Error('fără context 2d');
+    g.drawImage(p, 0, 0);
+    const d = g.getImageData(Math.floor((x * scara + tx) * dpr) - 2, Math.floor((ty - y * scara) * dpr) - 2, 5, 5).data;
+    const s = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] = (s[k] ?? 0) + (d[i + k] ?? 0);
+    return s.map((v) => Math.round(v / (d.length / 4)));
+  }, [x, y] as const);
+}
+
+test('„Importă” pune piesa: forma `model` în document, rețeaua în baza modelelor (amprenta ca în Node), desenul umbrit pe planșă, secțiunea Modelul', async ({ page }) => {
+  const stl = citesteStl(readFileSync('test/fixtures/model3d/trepte.stl'));
+  if (!stl.ok) throw new Error('trepte.stl');
+  const amprenta = await amprentaRetea(stl.T);
+  await deschide(page, 'trepte.stl');
+  await expect(page.getByTestId('model-previz')).toBeVisible();
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  const doc = JSON.parse(await documentSalvat(page, 1)) as {
+    schema: number; piese: Array<{ operatii: unknown[]; radacina: { copii: Array<{ forma: Record<string, unknown> }> } }>;
+  };
+  expect(doc.schema).toBe(VERSIUNE_SCHEMA);
+  expect(doc.piese[0]?.operatii).toEqual([]);
+  expect(doc.piese[0]?.radacina.copii[0]?.forma).toEqual({
+    tip: 'model', retea: amprenta, fisier: 'trepte.stl', triunghiuri: 48, cutie: { min: [0, 0, 0], max: [40, 40, 12] },
+    asezare: {}, celula: 0.05, marime: [40, 40, 12],
+  });
+  // Rețeaua din bază: octeții canonici, cu amprenta din document (aceeași cu cea făcută în Node din același fișier).
+  const octeti = await inBaza(page, amprenta);
+  expect(octeti).not.toBeNull();
+  expect(createHash('sha256').update(Uint8Array.from(octeti ?? [])).digest('hex')).toBe(amprenta);
+  // Pe planșă: vârful treptelor e un plan, umbrit gri (0,25 + 0,75 · √2/2 din alb = 199); foaia din afară rămâne deschisă.
+  await expect.poll(async () => culoareLa(page, 20, 20)).toEqual([199, 199, 199]);
+  expect(Math.min(...await culoareLa(page, 150, 150))).toBeGreaterThan(230);
+  // În listă și în panou: piesa aleasă, cu secțiunea Modelul.
+  await expect(page.getByTestId('lista-vectori').locator('li')).toContainText('trepte');
+  const m = page.getByTestId('prop-model');
+  await expect(m).toBeVisible();
+  await expect(m).toContainText('trepte.stl');
+  await expect(m).toContainText('48');
+  await expect(m).toContainText('40.00 × 40.00 × 12.00 mm');
+  await expect(m).toContainText('0.05 mm');
+  await expect(m).toContainText('nu se taie încă');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+  // Un pas de anulare: piesa pleacă.
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
+});
+
+test('desenul de pe planșă e cel al așezării din document: semisfera văzută de sus are panta umbrită (lumina din stânga-sus), nu discul plat de dedesubt', async ({ page }) => {
+  await deschide(page, 'semisfera.stl');
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 30 × 30 × 15 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Piesa de 30 × 30 mm din colțul foii: domul. Spre stânga, panta privește spre lumină (mai deschisă decât un plan, 199);
+  // spre dreapta, în umbră. Privit de jos (altă așezare), ar fi un disc plat, 199 peste tot.
+  // Întâi umbra din dreapta (foaia goală, deschisă, n-ar trece), apoi lumina din stânga, mai deschisă decât un plan.
+  await expect.poll(async () => (await culoareLa(page, 24, 15))[0] ?? 255, { timeout: 15_000 }).toBeLessThan(160);
+  expect((await culoareLa(page, 9, 15))[0] ?? 0).toBeGreaterThan(210);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
 const hex = (c: string): string => c.repeat(64);
