@@ -54,9 +54,8 @@ o('P12', 'src/cam/caneluraAdancime.ts', "const rampa = (t: number, forma: FormaR
   'rampa liniară devine pătratică: 0,75 la 10 de capăt')
 o('P13', 'src/cam/incrucisari.ts', '  const R = w / 2 + param.joc + rd;', '  const R = w / 2 + param.joc;', 'placa16',
   'banda oprită fără jumătatea frezei de dedesubt: se oprește la 3 de cruce și intră în banda lărgită')
-o('P14', 'src/cam/perna.ts', '  const margineInele = -(Mb - R);', '  const margineInele = -(Mb - 2 * R);', 'placa16',
-  'inelele benzii se opresc cu o rază mai devreme: banda lată de 9 cu bila, freza plată lasă 12 (prinsă doar dacă plata nu acoperă)')
-
+# P14 (inelele benzii pernei oprite cu o rază mai devreme) e echivalentă pe placa asta: freza plată taie toată banda, până la
+# contur, deci inelele bilei de la marginea benzii nu schimbă lemnul. Scoasă; banda fără freza plată o judecă perna.program.test.ts.
 o('P15', 'src/cam/tesire.ts', 'export const PRAG_COTA = 5e-4;', 'export const PRAG_COTA = 5e-2;', 'placa16',
   'cota pe inel lăsată până la 0,05 peste maxim: peretele teșirii și muchia pernei rămân mai sus decât ținta')
 

@@ -210,7 +210,8 @@ test('nimic tăiat în afara celor patru părți, pe toată foaia (la 0,5)', () 
 test('pasul pe material: fiecare fișier, pe lemnul lăsat de cel dinainte, cel mult pasul lui (2,5; 2,5; 1,5; 1,5); nicio rapidă în lemn', () => {
   const F: FrezaO[] = [{ fel: 'plata', R }, { fel: 'v', R, alfa: Math.PI / 4 }, { fel: 'plata', R }, { fel: 'bila', R }];
   const m = materialSecventaO(TEXTE.map((t, k) => ({ pasi: pasiDinGcodeO(t), f: F[k]! })), { x0: 0, y0: 0, x1: 200, y1: 150 }, 0.25, 0, 0.05);
-  const pas = [C.pas, Math.max(C.pas, B.pas), D.pas, Math.max(D.pas, A.pas)];
+  // Pașii fișei, scriși de mână (nu din generator: o operație cu alt pas și-ar muta singură pragul).
+  const pas = [2.5, 2.5, 1.5, 1.5];
   for (const [k, b] of m.blocuri.entries()) {
     assert.ok(b.taiere <= pas[k]! + 0.06, `fișierul ${k + 1}: ${b.taiere} în lemn, la ${b.unde?.x}, ${b.unde?.y}`);
     assert.equal(b.rapida, 0, `fișierul ${k + 1}: o rapidă în lemn`);
