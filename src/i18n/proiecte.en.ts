@@ -61,7 +61,7 @@ export const enProiecte = {
   'proiecte.fisier.refuz.manifest': '“{fisier}” is not a whole project file: its manifest is broken.',
   'proiecte.fisier.refuz.fara-document': '“{fisier}” is not a whole project file: its document is missing.',
   'proiecte.fisier.refuz.mai-nou': '“{fisier}” was saved by a newer version of the app (format {detaliu}). Update the app and try again.',
-  'proiecte.fisier.refuz.amprenta': '“{fisier}” is damaged: an image or a relief in it has other bytes than its fingerprint ({detaliu}).',
+  'proiecte.fisier.refuz.amprenta': '“{fisier}” is damaged: an image, a relief or a 3D model in it has other bytes than its fingerprint ({detaliu}).',
   'proiecte.fisier.refuz.document': 'The document in “{fisier}” does not open: {detaliu}',
   // The project linked to a file (ADR 0370 §4, slice 15.C↑d), in Chrome and Edge.
   'proiecte.fisier.tip': 'CNC Vector Studio project',

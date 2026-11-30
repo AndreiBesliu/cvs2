@@ -15,7 +15,7 @@
  * - rețeaua unui model 3D (felia 20.1↑c-6, ADR 0351 §1): „CVM1”, numărul triunghiurilor 1 (Uint32, little-endian), apoi
  *   triunghiul (0, 0, 0), (10, 0, 0), (0, 10, 5), ca nouă numere Float32 little-endian (44 de octeți).
  *
- * Fișierele: `proiect.cvs2` (cu toate), `fara-resurse.cvs2` (bifa „Fără imagini și reliefuri”), `gol.cvs2` (fără miniatură și
+ * Fișierele: `proiect.cvs2` (cu toate), `fara-resurse.cvs2` (bifa „Fără imagini, reliefuri și modele 3D”), `gol.cvs2` (fără miniatură și
  * fără resurse).
  *
  * `--verifica`: `din-python.cvs2` (același proiect, scris de Python) se deschide și dă exact descrierea; `din-python-stricat.cvs2`

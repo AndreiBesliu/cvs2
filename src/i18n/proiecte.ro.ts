@@ -64,7 +64,7 @@ export const roProiecte = {
   'proiecte.fisier.refuz.manifest': '„{fisier}” nu e un fișier de proiect întreg: manifestul lui e stricat.',
   'proiecte.fisier.refuz.fara-document': '„{fisier}” nu e un fișier de proiect întreg: îi lipsește documentul.',
   'proiecte.fisier.refuz.mai-nou': '„{fisier}” a fost salvat de o versiune mai nouă a aplicației (formatul {detaliu}). Actualizează aplicația și încearcă din nou.',
-  'proiecte.fisier.refuz.amprenta': '„{fisier}” e stricat: o imagine sau un relief din el are alți octeți decât amprenta lui ({detaliu}).',
+  'proiecte.fisier.refuz.amprenta': '„{fisier}” e stricat: o imagine, un relief sau un model 3D din el are alți octeți decât amprenta lui ({detaliu}).',
   'proiecte.fisier.refuz.document': 'Documentul din „{fisier}” nu se deschide: {detaliu}',
   // Proiectul legat de un fișier (ADR 0370 §4, felia 15.C↑d), în Chrome și Edge.
   'proiecte.fisier.tip': 'Proiect CNC Vector Studio',

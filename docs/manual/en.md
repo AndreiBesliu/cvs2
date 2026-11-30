@@ -2913,7 +2913,7 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
 - **New project**: type a name (or keep the proposed one, “Project N”) and press “Create and open”. The new project opens
   empty, in this tab; the one from before stays in the list, with everything in it.
 - **Duplicate** makes a copy of the project, with its latest state (without the older versions) and with its name
-  followed by “(2)”. The copy is a project of its own; images and reliefs are not doubled in the browser.
+  followed by “(2)”. The copy is a project of its own; images, reliefs and 3D models are not doubled in the browser.
 - **Delete** moves the project to **Deleted projects**, under the list, without asking: from there, **Bring it back**
   puts it back, for 30 days (the row says how many are left). **Delete for good…** deletes it right away, after a
   question, and it cannot be brought back; after 30 days, the project leaves by itself, at a start of the app.

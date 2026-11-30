@@ -2800,7 +2800,7 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
 - **Proiect nou**: scrie un nume (sau lasă-l pe cel propus, „Proiect N”) și apasă „Creează și deschide”. Proiectul nou se
   deschide gol, în fila de acum; cel dinainte rămâne în listă, cu tot ce e în el.
 - **Duplică** face o copie a proiectului, cu ultima lui stare (fără versiunile mai vechi) și cu numele lui urmat de
-  „(2)”. Copia e un proiect de sine stătător; imaginile și reliefurile nu se dublează în browser.
+  „(2)”. Copia e un proiect de sine stătător; imaginile, reliefurile și modelele 3D nu se dublează în browser.
 - **Șterge** mută proiectul în **Proiecte șterse**, sub listă, fără să întrebe: de acolo, **Readu-l** îl pune înapoi,
   timp de 30 de zile (rândul spune câte au rămas). **Șterge de tot…** îl șterge pe loc, după o întrebare, și nu se mai
   poate readuce; după 30 de zile, proiectul pleacă singur, la o pornire a aplicației.
