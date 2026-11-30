@@ -18801,3 +18801,13 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Probele, întâi:** `export.perna.test.ts` (roșie: funcțiile lipseau); `export.perna.spec.ts`; privirea, cu perna ridicată.
 - **Otrăvurile:** `16.B-e6.py`, 12 / 12 (W03 echivalentă: ramura moartă din `tesireScrisa`, scoasă cu ea).
 - **Mărimea:** pornirea 114,1 kB (+0; cu ușa și Atelierul 120,8 / 125), totalul 1 042,9 / 1 200 (+0,7). Documentul neatins.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 112 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 11:42 (bucla lui `260804b9`).
+**Completed:** 30.11, 12:50.
+
+- **`260804b9`** (unirea 112, Easy 3Draw 18.55.0): rapidul și completul 46392901444, verzi (unit 11 716 / 0, e2e
+  1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46402834656, verde; pe test din
+  12:47; proba de fum, bună.
+
