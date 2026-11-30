@@ -14,7 +14,7 @@ import { cutieContur, uneste, CUTIE_GOALA, type Cutie } from '../../geom/cutie.t
 import type { Contur } from '../../geom/contur.ts';
 import { consolaIntre, largesteCuOffset } from '../../model3d/consola.ts';
 import type { Treapta3D } from '../../model3d/sectiuni.ts';
-import { MARGINE_PAT, type PieseAlese, type PiesaPlata } from './piese.ts';
+import { MARGINE_PAT, numeObiect, type PieseAlese, type PiesaPlata } from './piese.ts';
 import type { SetariFeliere } from './profil.ts';
 
 /** Cât poate ieși o treaptă peste cea de dedesubt, în straturi (0,3 mm pe un strat de 0,2). */
@@ -97,4 +97,38 @@ export function aseazaPePat(piese: readonly PiesaPlata[], pat: readonly [number,
   const asezate = locuri.sort((a, b) => a.i - b.i).map((l) => mutaPiesa(l.p, ox + l.x - l.c.minX, oy + l.y - l.c.minY));
   const incape = latime <= lat + 1e-9 && adancime <= pat[1] - 2 * MARGINE_PAT + 1e-9;
   return { piese: asezate, deschise: 0, vcarve: 0, refuzate: [], latime, adancime, incape };
+}
+
+/** O piesă trimisă din Easy 3Draw (3.Cu-2): numele de pe ecran, câte bucăți și treptele plasei, pe straturile setărilor. */
+export type PlasaDeImprimat = { readonly nume: string; readonly bucati: number; readonly trepte: readonly Treapta3D[] };
+
+/** O piesă care nu intră în feliatorul de azi: cu consolă (z de la masă), fără trepte, ori cu o lărgire refuzată. */
+export type PlasaRefuzata = { readonly nume: string; readonly bucati: number; readonly i: number } & (
+  | { readonly motiv: 'consola'; readonly z: number }
+  | { readonly motiv: 'gol' }
+  | { readonly motiv: 'eroare'; readonly detaliu: string });
+
+/**
+ * Piesele din Easy 3Draw așezate pe pat (3.Cu-2): fiecare plasă în trepte dă câte o piesă pe bucată („Rotiță 1”, „Rotiță 2”;
+ * una singură, doar numele), cu numele de obiect al imprimantei numerotat pe toate; cele refuzate stau deoparte, cu indicele
+ * lor în listă (pentru STL-ul lor).
+ */
+export function pieseDinPlase(plase: readonly PlasaDeImprimat[], s: SetariFeliere, pat: readonly [number, number]):
+  { readonly alese: PieseAlese; readonly refuzate: readonly PlasaRefuzata[] } {
+  const piese: PiesaPlata[] = [], refuzate: PlasaRefuzata[] = [];
+  let k = 0;
+  plase.forEach((x, i) => {
+    const cine = { nume: x.nume, bucati: x.bucati, i };
+    for (let j = 0; j < x.bucati; j++) {
+      const eticheta = x.bucati === 1 ? x.nume : `${x.nume} ${j + 1}`;
+      const r = piesaDinTrepte({ id: `e${i}-${j}`, nume: numeObiect(x.nume, k), eticheta }, x.trepte, s);
+      if (!r.ok) {
+        refuzate.push(r.motiv === 'consola' ? { ...cine, motiv: 'consola', z: r.z } : r.motiv === 'gol' ? { ...cine, motiv: 'gol' } : { ...cine, motiv: 'eroare', detaliu: r.detaliu });
+        return;
+      }
+      piese.push(r.piesa);
+      k++;
+    }
+  });
+  return { alese: aseazaPePat(piese, pat, spatiuPiese(s)), refuzate };
 }

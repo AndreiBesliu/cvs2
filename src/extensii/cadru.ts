@@ -14,6 +14,7 @@ import { masinaPentruExtensii, type MasinaPentruExtensii } from '../app/lucrare.
 import { servesteDescarcarile } from './descarcari.ts';
 import { depozitDate, type ExtensieInstalata } from './depozit.ts';
 import { servesteFormele, type PropuneForme } from './forme.ts';
+import { servesteImprimanta, type TrimiteImprimanta } from './imprimanta.ts';
 import { FARA_MASINA, servesteMasina, type ServiciiMasina } from './masina.ts';
 import { servesteStocarea, type RaspunsServiciu } from './stocare.ts';
 
@@ -80,6 +81,10 @@ function descarca(nume: string, date: Blob): void {
 export type GazdaForme = { readonly propune: PropuneForme };
 const FARA_FORME: GazdaForme = { propune: () => 'indisponibila' };
 
+/** Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”. */
+export type GazdaImprimanta = { readonly trimite: TrimiteImprimanta };
+const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
+
 /** Ce întoarce `pornesteCadru`: contextul nou, formele trimise, lucrul nesalvat, închiderea cerută și oprirea. */
 export type CadruPornit = {
   readonly context: (c: ContextHost) => void;
@@ -98,7 +103,7 @@ export type CadruPornit = {
 
 /** Pornește extensia în `container`. */
 export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, context: ContextHost, laEveniment: (e: EvenimentCadru) => void,
-  gazda: GazdaMasina, forme: GazdaForme = FARA_FORME): CadruPornit {
+  gazda: GazdaMasina, forme: GazdaForme = FARA_FORME, imprimanta: GazdaImprimanta = FARA_IMPRIMANTA): CadruPornit {
   let nesalvat = false, nrInchidere = 0;
   const laInchidereGata = new Map<number, () => void>();
   const f = document.createElement('iframe');
@@ -130,6 +135,9 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
           ? servesteMasina(cine, metoda, argumente, servicii).catch(() => ({ ok: false, eroare: 'masina:indisponibila' }))
           : serviciu === 'forme'
           ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, forme.propune))
+          : serviciu === 'imprimanta'
+          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite)
+            .catch(() => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
           : Promise.resolve(serviciu === 'descarcari'
             ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, descarca)
             : { ok: false, eroare: `serviciu-necunoscut:${text(m.serviciu, 40)}` });

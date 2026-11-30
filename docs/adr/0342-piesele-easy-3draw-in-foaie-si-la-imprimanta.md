@@ -178,8 +178,9 @@ linia „3D din modele”.
 
 ## Implementarea (3.Cu-1)
 
-Felia 3.Cu s-a împărțit: 3.Cu-1, partea pură, fără interfață (pe 30.11); 3.Cu-2, fereastra „Din Easy 3Draw” a imprimantei; 3.Cu-3,
-permisiunea `imprimanta` și „Trimite la imprimantă” din Easy 3Draw.
+Felia 3.Cu s-a împărțit: 3.Cu-1, partea pură, fără interfață (pe 30.11); 3.Cu-2, permisiunea `imprimanta` și fereastra „Din
+Easy 3Draw” a imprimantei; 3.Cu-3, „Trimite la imprimantă” din lista de printat a lui Easy 3Draw și butonul „Din Easy 3Draw…”
+din fereastra Imprimanta.
 
 - **Treptele pe straturile feliatorului:** `trepte` primește `strat1`, grosimea primului strat (la K1C, 0,2 la toate calitățile
   afară de 0,12, unde primul strat are 0,12): primul strat e [0, strat1], apoi câte `strat`, deci fiecare treaptă ține
@@ -203,6 +204,29 @@ permisiunea `imprimanta` și „Trimite la imprimantă” din Easy 3Draw.
 - **Probele:** `imprimanta.feliere.plase.test.ts` (pe hârtie), `model3d.vectori.bazin.test.ts` (`strat1` prin worker); verdictul
   atelierului, neschimbat. Otrăvurile: `test/otravuri/3.Cu-1.py`, 21 / 21, din prima; ale lui 3.Cs (T01, T03, T05) și 3.Ct (S01),
   cu ancorele consolei mutate în `consolaIntre`, prinse.
+
+## Implementarea (3.Cu-2)
+
+- **Permisiunea `imprimanta`** (în catalog, după `forme`; „Piesele la imprimantă: trimite piese la imprimanta 3D din cvs2; tu le
+  vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)”) și **serviciul `host.imprimanta.trimite(piese)`**
+  (`src/extensii/imprimanta.ts`): fiecare piesă are numele (cel mult 80 de caractere), bucățile (1–50) și plasa `.cvd`, ca
+  octeți sau `Blob`; cel mult 50 de piese și 64 MB. Răspunsul e `deschis`, iar refuzurile au prefixul serviciului
+  (`imprimanta:permisiune`, `date`, `prea-mare`, `ocupat`). Încărcătorul cadrului are amprentă nouă în CSP (politica,
+  neschimbată).
+- **Aplicația** (`App.tsx`) deschide fereastra Imprimanta, iar panoul ei deschide dialogul „Din desen…” pe piesele primite, cu
+  titlul „Din Easy 3Draw”: în locul alegerii „Ce se imprimă”, lista pieselor trimise (`src/app/PieseEasy3Draw.tsx`), fiecare
+  cu bucățile și verdictul: „în trepte: se feliază aici”, „o consolă la z mm: pentru OrcaSlicer, cu suport”, „nimic de
+  imprimat”, ori eroarea plasei. Una refuzată are „Descarcă STL” (STL binar, scris de `scrieStlBinar`, cu normalele din
+  ordinea vârfurilor). Restul dialogului (calitatea, materialul, brim-ul, pauzele, straturile, Salvează și Trimite) e cel de
+  azi.
+- **Treptele, la calitatea aleasă:** câte o cerere `vectori` pe piesă în workerul modelului (`strat`, `strat1` ale calității),
+  din nou doar la altă calitate; consola, piesele pe bucăți („Rotiță 1”, „Rotiță 2”; numele de obiect al imprimantei,
+  numerotat pe toate) și așezarea pe pat, pe firul principal (`pieseDinPlase`, în bucata feliatorului).
+- **Extensia de probă `salut`** are „Trimite la imprimantă”: un turn pe bază, de două ori, și același turn întors.
+- **Probele:** `extensii.imprimanta.test.ts` (serviciul, refuzurile, catalogul), `imprimanta.feliere.plase.test.ts` (piesele din
+  plase), `model3d.vectori.bazin.test.ts` (STL-ul), `imprimanta.easy3draw.spec.ts` (cap-coadă, în browser: turnul feliat, 30 de
+  straturi pe 6 mm; cel întors, cu consola la 4,1 mm și STL-ul de 84 + 50 · 24 de octeți; fără permisiune, refuzul).
+  Otrăvurile: `test/otravuri/3.Cu-2.py`.
 
 ## Întrebările pentru owner (recomandarea în față; răspunsurile, în „Starea”)
 

@@ -14,14 +14,15 @@ export const MANIFEST = 'extensie.json';
 export const LIMITE_PACHET = { fisiere: 256, octetiFisier: 8 * 1024 * 1024, octetiTotal: 16 * 1024 * 1024, octetiPictograma: 8 * 1024 } as const;
 /**
  * Serviciile pe care o extensie le poate cere (ADR 0127 §E): stocarea (ADR 0128), descărcările (ADR 0129), senderul
- * (`masina`, ADR 0160), contul văzut, doar citit (`cont`, ADR 0164), formele dintre desen și extensie (`forme`, ADR 0166).
+ * (`masina`, ADR 0160), contul văzut, doar citit (`cont`, ADR 0164), formele dintre desen și extensie (`forme`, ADR 0166),
+ * piesele trimise la imprimantă (`imprimanta`, ADR 0342, felia 3.Cu-2).
  */
-export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme'];
+export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme', 'imprimanta'];
 /**
  * Ordinea din „Ce poate face” (ADR 0232 §B.6): după cât de sensibilă e fiecare, oricum le-ar înșira manifestul. O permisiune
  * nouă în catalog își primește locul aici (proba o cere).
  */
-const ORDINE_SENSIBILITATE: readonly string[] = ['masina', 'forme', 'cont', 'descarcari', 'stocare'];
+const ORDINE_SENSIBILITATE: readonly string[] = ['masina', 'forme', 'imprimanta', 'cont', 'descarcari', 'stocare'];
 /** Cele marcate anume în listă: mișcă o mașină. */
 export const PERMISIUNI_SENSIBILE: ReadonlySet<string> = new Set(['masina']);
 /** Permisiunile, cele mai sensibile întâi; una pe care ordinea n-o știe rămâne la urmă, în ordinea ei. */

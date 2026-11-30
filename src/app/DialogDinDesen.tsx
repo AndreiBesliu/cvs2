@@ -22,11 +22,12 @@ import { CAMPURI_AVANSATE, cuCalitate, cuMaterial, cuTemperatura, type CampAvans
 import {
   CALITATI, citesteFel, cuPauze, feliaza, K1C, LIMITE, material, MATERIALE, NOTA_PAUZA_MAX, numeFisier, pieseDinDocument, punePauze, puncte,
   setariImplicite, setariValide, timpText,
-  type Brim, type Cale, type Miniatura, type Pauza, type PiesaPlata, type RezultatFeliere, type SetariFeliere, type SursaFeliere,
+  type Brim, type Cale, type Miniatura, type Pauza, type PieseAlese, type PiesaPlata, type RezultatFeliere, type SetariFeliere, type SursaFeliere,
 } from '../cam/feliere/index.ts';
 import { DIN_DESEN } from './fisiereImprimanta.ts';
 import { cost, invatat, type Istoric } from './istoricImprimari.ts';
 import { cheiePauze, citestePauze, scriePauze } from './pauzeDesen.ts';
+import { ListaEasy3Draw, useAleseEasy3Draw, type DinEasy3Draw } from './PieseEasy3Draw.tsx';
 
 /** Desenul de feliat: documentul și instanțele selectate. */
 export type DesenImprimanta = { readonly doc: Document; readonly selectie: readonly string[] };
@@ -221,22 +222,30 @@ function CampNumar({ valoare, procent, pas, la, id, eticheta, unitate, data, dez
   );
 }
 
-export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrieInaltimi = null, istoric = null }: {
-  readonly sursa: () => DesenImprimanta; readonly versiune: string; readonly model: string | null;
+/** Piesele unei surse fără desen (Easy 3Draw): nimic de ales. */
+const FARA_PIESE: PieseAlese = { piese: [], deschise: 0, vcarve: 0, refuzate: [], latime: 0, adancime: 0, incape: true };
+const FARA_E3D: DinEasy3Draw = { piese: [], de: '' };
+
+export function DialogDinDesen({ sursa, versiune = '', easy3draw = null, model, trimite, inchide, scrieInaltimi = null, istoric = null }: {
+  /** Desenul de feliat; lipsă (cu `easy3draw`), piesele vin din Easy 3Draw. */
+  readonly sursa?: () => DesenImprimanta; readonly versiune?: string;
+  /** Piesele trimise din Easy 3Draw (ADR 0342, felia 3.Cu-2): dialogul „Din Easy 3Draw”, fără desen. */
+  readonly easy3draw?: DinEasy3Draw | null;
+  readonly model: string | null;
   readonly trimite: ((f: File) => void) | null; readonly inchide: () => void;
   /** Scrie înălțimea pieselor în proiect (după id; null = scoate); null: proiectul nu se poate scrie. */
   readonly scrieInaltimi?: ((m: ReadonlyMap<string, number | null>) => void) | null;
   /** Istoricul imprimărilor (3.6t): estimarea care învață și costul; null: fără. */
   readonly istoric?: Istoric | null;
 }): ReactNode {
-  const [desen, setDesen] = useState(sursa);
+  const [desen, setDesen] = useState<DesenImprimanta | null>(() => (easy3draw === null && sursa ? sursa() : null));
   const prima = useRef(true);
-  useEffect(() => { if (prima.current) { prima.current = false; return; } setDesen(sursa()); }, [versiune]);
-  const foaie = desen.doc.foi[0];
+  useEffect(() => { if (prima.current) { prima.current = false; return; } if (easy3draw === null && sursa) setDesen(sursa()); }, [versiune]);
+  const foaie = desen?.doc.foi[0];
   const instante = foaie?.instante ?? [];
-  const numePiesa = useMemo(() => new Map(desen.doc.piese.map((p) => [p.id, p.nume])), [desen]);
+  const numePiesa = useMemo(() => new Map((desen?.doc.piese ?? []).map((p) => [p.id, p.nume])), [desen]);
   const numeInstanta = (id: string, k: number): string => numePiesa.get(instante.find((i) => i.id === id)?.piesa ?? '') ?? `#${k + 1}`;
-  const selectate = desen.selectie.filter((id) => instante.some((i) => i.id === id));
+  const selectate = (desen?.selectie ?? []).filter((id) => instante.some((i) => i.id === id));
   const [ce, setCe] = useState<SursaFeliere['fel']>(selectate.length > 0 ? 'selectie' : 'foaie');
   const [piesaAleasa, setPiesa] = useState(selectate[0] ?? instante[0]?.id ?? '');
   const piesa = instante.some((i) => i.id === piesaAleasa) ? piesaAleasa : (instante[0]?.id ?? '');
@@ -254,14 +263,18 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
   // Piesele documentului din alegere (o piesă poate avea mai multe instanțe), cu înălțimea ținută în proiect, dacă o au.
   const pieseAlese = useMemo(() => {
     const ids = new Set(instante.filter((i) => ce === 'foaie' || (ce === 'selectie' ? selectate.includes(i.id) : i.id === piesa)).map((i) => i.piesa));
-    return desen.doc.piese.filter((p) => ids.has(p.id)).map((p) => ({
+    return (desen?.doc.piese ?? []).filter((p) => ids.has(p.id)).map((p) => ({
       id: p.id, nume: p.nume ?? `#${instante.findIndex((i) => i.piesa === p.id) + 1}`, h: inaltimePiesa(p.inaltimeImprimanta),
     }));
   }, [desen, cheieSursa]);
-  const alese = useMemo(() => pieseDinDocument(desen.doc, sursaFel, inaltime, [pat[0], pat[1]], {
+  const dinDesen = useMemo(() => (desen === null ? FARA_PIESE : pieseDinDocument(desen.doc, sursaFel, inaltime, [pat[0], pat[1]], {
     dupaCnc: alegeri.dupaCnc,
     ...(alegeri.inaltimi === 'piese' ? { inaltimi: new Map(pieseAlese.map((p) => [p.id, p.h ?? inaltime])) } : {}),
-  }), [desen, cheieSursa, inaltime, alegeri, pieseAlese]);
+  })), [desen, cheieSursa, inaltime, alegeri, pieseAlese]);
+  // Din Easy 3Draw (3.Cu-2): treptele în worker, la calitatea aleasă; până vin, nicio piesă (și „se lucrează”).
+  const patE3d = useMemo(() => [pat[0], pat[1]] as const, [pat]);
+  const e3d = useAleseEasy3Draw(easy3draw ?? FARA_E3D, s, patE3d);
+  const alese = easy3draw === null ? dinDesen : (e3d?.alese ?? FARA_PIESE);
   // Pauzele (felia 3.6p, ADR 0193 §A): ținute în browser pentru aceleași piese (răspunsul 4a), citite din nou la altă alegere.
   const cheieP = useMemo(() => cheiePauze(alese.piese.map((p) => p.id)), [alese]);
   const [pauze, setPauze] = useState<readonly Pauza[]>(() => citestePauze(cheieP));
@@ -276,8 +289,10 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
   const [lucreaza, setLucreaza] = useState(true);
   // Stratul arătat: 0 = încă neales de om (atunci cel din mijloc), altfel cel ales, cel mult ultimul.
   const [alesStrat, setStrat] = useState(0);
+  const asteaptaE3d = easy3draw !== null && e3d === null;
   useEffect(() => {
     setLucreaza(true);
+    if (asteaptaE3d) return undefined;
     const id = setTimeout(() => {
       const r = alese.incape && alese.piese.length > 0
         ? feliaza(alese.piese, s, { data: dataAntet(new Date()), miniaturi: miniaturi(alese.piese) })
@@ -286,7 +301,7 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
       setLucreaza(false);
     }, 150);
     return () => { clearTimeout(id); };
-  }, [alese, s]);
+  }, [alese, s, asteaptaE3d]);
   const cutie = useRef<HTMLDivElement | null>(null);
   useEffect(() => { cutie.current?.querySelector<HTMLElement>('[data-imprimanta="felie-renunta"]')?.focus(); }, []);
   // Escape oriunde ar fi focusul, doar cât fereastra Imprimanta se vede (felia 3.Ay).
@@ -299,7 +314,7 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
   const inv = istoric !== null && istoric.setari.corecteaza ? invatat(istoric.randuri, istoric.imprimanta, mt.nume) : null;
   const pret = istoric === null || g === null ? null : cost({ durata: g.timp * (inv?.raport ?? 1), filament: g.filamentMm, material: mt.nume }, istoric.setari);
   const avert: string[] = [];
-  if (instante.length === 0) avert.push(t('imprimanta.felie.foaie-goala'));
+  if (easy3draw === null && instante.length === 0) avert.push(t('imprimanta.felie.foaie-goala'));
   if (model !== null && !/k1c/i.test(model.replace(/[\s_-]/g, ''))) avert.push(t('imprimanta.felie.alt-model', { model }));
   if (alese.deschise > 0) avert.push(t('imprimanta.felie.deschise', { n: alese.deschise }));
   for (const r of alese.refuzate) {
@@ -322,7 +337,7 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
   const strat = n === 0 ? 1 : alesStrat === 0 ? Math.ceil(n / 2) : Math.min(alesStrat, n);
   const hReal = n === 0 ? 0 : s.strat1 + (n - 1) * s.strat;
   // Înălțimea cerută: cea pentru toate, sau a celei mai înalte piese ieșite (fiecare cu a ei).
-  const hCerut = alegeri.inaltimi === 'piese' && alese.piese.length > 0 ? Math.max(...alese.piese.map((p) => p.inaltime)) : inaltime;
+  const hCerut = (easy3draw !== null || alegeri.inaltimi === 'piese') && alese.piese.length > 0 ? Math.max(...alese.piese.map((p) => p.inaltime)) : inaltime;
   const fel = g?.plan[strat - 1]?.piese[0]?.fel;
   // Felul stratului ales: rolul, modelul (cu numele lui din listă) și unghiul.
   const cf = fel === undefined ? null : citesteFel(fel);
@@ -351,7 +366,7 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
     if (aici === null) return;
     schimbaPauze(pauzaAici ? pauze.filter((_, i) => pus[i]?.k !== strat) : [...pauze, { h: aici, nota: '' }]);
   };
-  const numeBaza = alese.piese.length === 1 ? alese.piese[0]!.eticheta : (foaie?.nume ?? 'cvs2');
+  const numeBaza = alese.piese.length === 1 ? alese.piese[0]!.eticheta : easy3draw !== null ? easy3draw.de : (foaie?.nume ?? 'cvs2');
   const fisier = (): File | null => {
     if (g === null) return null;
     const f = new File([cuPauze(g.text, pus, K1C.pauza)], numeFisier(numeBaza, mt.tip, timpText(g.timp)), { type: 'text/plain' });
@@ -379,9 +394,11 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
   return (
     <div className="imprimanta-dialog imprimanta-felie" role="dialog" aria-labelledby="imprimanta-felie-titlu" data-testid="imprimanta-felie"
       data-stare={lucreaza ? 'lucreaza' : g === null ? 'gol' : 'gata'} ref={cutie} tabIndex={-1}>
-      <h3 id="imprimanta-felie-titlu">{t('imprimanta.felie.titlu')}</h3>
+      <h3 id="imprimanta-felie-titlu">{t(easy3draw === null ? 'imprimanta.felie.titlu' : 'imprimanta.felie.titlu.e3d')}</h3>
       <div className="imprimanta-felie-corp">
         <div className="imprimanta-felie-setari">
+          {easy3draw !== null && <ListaEasy3Draw e={easy3draw} rez={e3d} />}
+          {easy3draw === null && (<>
           <fieldset className="imprimanta-felie-ce">
             <legend>{t('imprimanta.felie.ce')}</legend>
             <label><input type="radio" name="felie-ce" data-imprimanta="felie-ce-foaie" checked={ce === 'foaie'} onChange={() => { setCe('foaie'); }} />
@@ -424,6 +441,7 @@ export function DialogDinDesen({ sursa, versiune, model, trimite, inchide, scrie
               </div>
             )}
           </fieldset>
+          </>)}
           <div className="imprimanta-felie-doua">
             <label className="imprimanta-camp"><span>{t('imprimanta.felie.material')}</span>
               <select data-imprimanta="felie-material" value={s.material} onChange={(e) => { const id = e.target.value; setS((x) => cuMaterial(x, id)); }}>

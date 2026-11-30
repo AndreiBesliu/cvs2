@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { MATERIALE, type Material } from '../cam/feliere/profil.ts';
 import type { DesenImprimanta } from './DialogDinDesen.tsx';
+import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
 import '../i18n/imprimanta.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { limba, t } from '../i18n/t.ts';
@@ -168,9 +169,14 @@ const textMotiv = (m: MotivImprimanta, st: StareImprimanta): string => t(`imprim
  * `scrieInaltimi`: scrie înălțimea de imprimare a pieselor în proiect (3.6l); null în doar-citire, lipsă fără proiect.
  * `vizibila` și `onDeschide` (3.6s): fereastra e cea de acum; o banda sau o notificare o aduce în față.
  */
-export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila = true, onDeschide }: {
+export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila = true, onDeschide, easy3draw = null }: {
   readonly desen?: SursaDesen; readonly versiuneDesen?: string; readonly scrieInaltimi?: ((m: ReadonlyMap<string, number | null>) => void) | null;
   readonly vizibila?: boolean; readonly onDeschide?: () => void;
+  /**
+   * Piesele trimise din Easy 3Draw (ADR 0342, felia 3.Cu-2), cu un număr care crește la fiecare trimitere: dialogul „Din
+   * Easy 3Draw” se deschide pe ele (în locul unui „Din desen…” deschis).
+   */
+  readonly easy3draw?: (DinEasy3Draw & { readonly k: number }) | null;
 }): ReactNode {
   const st = useSyncExternalStore((f) => sesiune.aboneaza(f), () => sesiune.stare());
   const i = st.imprimanta;
@@ -212,6 +218,10 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
   // trece la trimitere prin `deTrimis`. La închidere, focusul revine la butonul care l-a deschis.
   const [dinDesen, setDinDesen] = useState(false);
   const [deTrimis, setDeTrimis] = useState<{ readonly f: File; readonly k: number } | null>(null);
+  // „Din Easy 3Draw” (3.Cu-2): deschis la fiecare trimitere nouă (`k`), până la Renunță sau la trimiterea fișierului.
+  const [e3dDeschis, setE3dDeschis] = useState(easy3draw !== null);
+  const e3dK = easy3draw?.k ?? 0;
+  useEffect(() => { if (e3dK > 0) { setDinDesen(false); setE3dDeschis(true); } }, [e3dK]);
   const deschizator = useRef<HTMLElement | null>(null);
   const deschideDinDesen = desen === undefined ? null : (el: HTMLElement): void => { deschizator.current = el; setDinDesen(true); };
   const inchideDinDesen = (): void => {
@@ -244,7 +254,13 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
       <Vestiri st={st} stare={stare} strat={viu.strat} setari={setari} vizibila={vizibila} deschide={onDeschide ?? (() => undefined)}
         pauzaFisier={pauzaH === null ? null : { strat: pauzaH.strat, nota: note?.[String(pauzaH.strat)] ?? pauzaH.nota }}
         numeImprimanta={i.nume ?? i.model ?? t('imprimanta.tinuta.fara-nume')} numeFisier={(c) => (c === null ? '' : numeDin(c))} durata={durata} />
-      {dinDesen && desen !== undefined && (
+      {e3dDeschis && easy3draw !== null && (
+        <Suspense fallback={<p role="status">{t('imprimanta.felie.lucreaza')}</p>}>
+          <DialogDinDesen key={easy3draw.k} easy3draw={easy3draw} model={st.imprimanta.model} inchide={() => { setE3dDeschis(false); }} istoric={istoric}
+            trimite={sePoateTrimite ? (f) => { setE3dDeschis(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />
+        </Suspense>
+      )}
+      {dinDesen && desen !== undefined && !e3dDeschis && (
         <Suspense fallback={<p role="status">{t('imprimanta.felie.lucreaza')}</p>}>
           <DialogDinDesen sursa={desen} versiune={versiuneDesen ?? ''} model={st.imprimanta.model} inchide={inchideDinDesen}
             scrieInaltimi={scrieInaltimi ?? null} istoric={istoric}

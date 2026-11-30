@@ -2764,6 +2764,12 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
     târziu; **Renunță** (sau `Escape`) închide fereastra. Fișierul folosește doar comenzile pe care OrcaSlicer le scrie pentru
     K1C: începutul (`START_PRINT`) și sfârșitul (`END_PRINT`) rămân ale imprimantei, cu nivelarea, linia de curățare și răcirea
     lor; fiecare piesă e un obiect pe care imprimanta îl poate sări, dacă se dezlipește.
+- **Din Easy 3Draw:** din extensia Easy 3Draw (cu permisiunea **Piesele la imprimantă**), piesele trimise deschid aici
+  fereastra **Din Easy 3Draw**, aceeași ca „Din desen…”: materialul, calitatea, setările, straturile, salvarea și trimiterea.
+  Sus stă lista pieselor, fiecare cu câte bucăți și verdictul ei: **în trepte: se feliază aici** (fiecare strat stă pe cel de
+  dedesubt, cu cel mult un strat și jumătate în afară), sau **o consolă la … mm** (o punte, o boltă, o paletă în aer), cu
+  **Descarcă STL**, ca s-o feliezi în OrcaSlicer, cu suport. Piesele în trepte se așază singure pe pat, în rânduri, cu loc
+  între ele pentru brim. Nimic nu pleacă la imprimantă fără tine.
 - **O legătură căzută nu oprește imprimarea:** imprimanta merge mai departe din memoria ei. Fereastra spune „Legătura s-a
   pierdut” și încearcă singură s-o refacă; cât lipsește, butoanele sunt oprite. Oprirea de urgență rămâne ecranul imprimantei.
   O imprimantă care tace mai mult de 20 s e luată drept pierdută (legătura poate muri fără să se închidă), iar una care nu mai

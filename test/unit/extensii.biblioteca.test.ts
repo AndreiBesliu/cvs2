@@ -121,8 +121,8 @@ test('starea rândului: Instalează, Actualizează (cu ce cere în plus), Instal
   assert.deepEqual(stareRand(r, instalat('1.10.0')), { fel: 'alta', versiune: '1.10.0' }, 'biblioteca nu coboară versiunea');
   assert.deepEqual(stareRand(r, instalat('1.2.0-proba')), { fel: 'alta', versiune: '1.2.0-proba' });
   // Ce nu știe fila de acum (o permisiune nouă, alt `api`): „Reîncarcă”, chiar și peste una instalată mai veche.
-  assert.deepEqual(stareRand({ ...r, permisiuni: ['stocare', 'imprimanta'] }, undefined), { fel: 'reincarca' });
-  assert.deepEqual(stareRand({ ...r, permisiuni: ['stocare', 'imprimanta'] }, instalat('1.0.0')), { fel: 'reincarca' });
+  assert.deepEqual(stareRand({ ...r, permisiuni: ['stocare', 'camera'] }, undefined), { fel: 'reincarca' });
+  assert.deepEqual(stareRand({ ...r, permisiuni: ['stocare', 'camera'] }, instalat('1.0.0')), { fel: 'reincarca' });
   assert.deepEqual(stareRand({ ...r, api: 2 }, instalat('1.0.0')), { fel: 'reincarca' });
 });
 

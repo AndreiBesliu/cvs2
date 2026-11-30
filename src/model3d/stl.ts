@@ -90,3 +90,25 @@ export function citesteStl(octeti: Uint8Array, plafoane: PlafoaneStl = {}): StlC
   }
   return ascii(octeti, maxim);
 }
+
+/**
+ * STL-ul binar al unei plase (felia 3.Cu-2: piesele Easy 3Draw care nu intră în feliatorul de azi pleacă la OrcaSlicer):
+ * antetul (cel mult 80 de octeți ASCII, completat cu zero), numărul triunghiurilor, apoi pe fiecare normala (din ordinea
+ * vârfurilor; 0 la un triunghi degenerat), cele trei vârfuri în Float32 și doi octeți de atribute, zero.
+ */
+export function scrieStlBinar(T: Float32Array | Float64Array, antet = 'cvs2'): Uint8Array<ArrayBuffer> {
+  const n = Math.floor(T.length / 9), o = new Uint8Array(84 + 50 * n), d = new DataView(o.buffer);
+  for (let i = 0; i < Math.min(80, antet.length); i++) o[i] = antet.charCodeAt(i) & 0x7f;
+  d.setUint32(80, n, true);
+  for (let t = 0; t < n; t++) {
+    const b = 9 * t, ux = T[b + 3]! - T[b]!, uy = T[b + 4]! - T[b + 1]!, uz = T[b + 5]! - T[b + 2]!;
+    const vx = T[b + 6]! - T[b]!, vy = T[b + 7]! - T[b + 1]!, vz = T[b + 8]! - T[b + 2]!;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz);
+    if (l > 0) { nx /= l; ny /= l; nz /= l; } else { nx = 0; ny = 0; nz = 0; }
+    const p = 84 + 50 * t;
+    d.setFloat32(p, nx, true); d.setFloat32(p + 4, ny, true); d.setFloat32(p + 8, nz, true);
+    for (let q = 0; q < 9; q++) d.setFloat32(p + 12 + 4 * q, T[b + q]!, true);
+  }
+  return o;
+}

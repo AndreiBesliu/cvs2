@@ -16,7 +16,7 @@ import { arieCuSemn, type Contur } from '../../src/geom/contur.ts';
 import { conturDreptunghi } from '../../src/geom/conturBaza.ts';
 import { cutieContur, uneste, CUTIE_GOALA, type Cutie } from '../../src/geom/cutie.ts';
 import { feliaza, setariImplicite, type PiesaPlata } from '../../src/cam/feliere/index.ts';
-import { aseazaPePat, piesaDinTrepte, spatiuPiese, TOLERANTA_STRATURI } from '../../src/cam/feliere/plase.ts';
+import { aseazaPePat, piesaDinTrepte, pieseDinPlase, spatiuPiese, TOLERANTA_STRATURI } from '../../src/cam/feliere/plase.ts';
 import { benziDate } from '../../src/cam/feliere/trepte.ts';
 import { consolaIntre, largesteCuOffset, treptePrint } from '../../src/model3d/consola.ts';
 import { trepte, type Treapta3D } from '../../src/model3d/sectiuni.ts';
@@ -171,4 +171,26 @@ test('așezarea pe pat: rânduri cu spațiul cerut, grupul centrat; ce nu încap
   // spațiul dintre piese: cât două brim-uri și 5 mm, fără brim doar 5
   assert.equal(spatiuPiese(S), 2 * S.latimeBrim + 5);
   assert.equal(spatiuPiese({ ...S, brim: 'nu' }), 5);
+});
+
+test('piesele din Easy 3Draw (3.Cu-2): bucățile, numele obiectelor, așezarea; cele cu consolă, deoparte, cu z-ul lor', () => {
+  const rotita = [treapta(0, 2, conturDreptunghi(0, 0, 10, 10))];
+  const caramida = [treapta(0, 1, conturDreptunghi(0, 0, 10, 10)), treapta(1, 2, conturDreptunghi(-3, -3, 16, 16))];
+  const r = pieseDinPlase([
+    { nume: 'Rotiță', bucati: 3, trepte: rotita },
+    { nume: 'Cărămidă', bucati: 2, trepte: caramida },
+    { nume: 'Goală', bucati: 1, trepte: [] },
+  ], S, [220, 220]);
+  assert.equal(r.alese.piese.length, 3);
+  assert.deepEqual(r.alese.piese.map((p) => p.eticheta), ['Rotiță 1', 'Rotiță 2', 'Rotiță 3']);
+  assert.deepEqual(r.alese.piese.map((p) => p.nume), ['Rotita_id_0_copy_0', 'Rotita_id_1_copy_0', 'Rotita_id_2_copy_0']);
+  assert.ok(r.alese.incape);
+  assert.equal(r.refuzate.length, 2);
+  const c = r.refuzate[0]!;
+  assert.ok(c.nume === 'Cărămidă' && c.bucati === 2 && c.motiv === 'consola');
+  aproape(c.z, 1.1);
+  assert.ok(r.refuzate[1]!.nume === 'Goală' && r.refuzate[1]!.motiv === 'gol');
+  // o singură bucată: numele, fără număr
+  const una = pieseDinPlase([{ nume: 'Stea', bucati: 1, trepte: rotita }], S, [220, 220]);
+  assert.deepEqual(una.alese.piese.map((p) => p.eticheta), ['Stea']);
 });

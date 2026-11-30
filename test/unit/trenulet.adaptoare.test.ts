@@ -89,6 +89,7 @@ function gazda(initial: Record<string, unknown> = {}) {
       laPrimire: (f) => { laForme.add(f); return () => { laForme.delete(f); }; },
       propune: async (nume, date) => { g.propuse.push([nume, date]); return 'deschis'; },
     },
+    imprimanta: { trimite: async () => 'deschis' },
   };
   return { g, host };
 }

@@ -2874,6 +2874,12 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
     **Cancel** (or `Escape`) closes the window. The file uses only the commands OrcaSlicer writes for the K1C: the start
     (`START_PRINT`) and the end (`END_PRINT`) stay the printer’s, with its levelling, purge line and cooling; each part is an
     object the printer can skip if it comes loose.
+- **From Easy 3Draw:** from the Easy 3Draw extension (with the **Parts to the printer** permission), the parts it sends open
+  the **From Easy 3Draw** window here, the same as “From drawing…”: the material, the quality, the settings, the layers,
+  saving and sending. At the top is the list of parts, each with how many pieces and its verdict: **in steps: sliced here**
+  (each layer rests on the one below, sticking out by at most one and a half layers), or **an overhang at … mm** (a bridge,
+  an arch, a blade in the air), with **Download STL**, so you slice it in OrcaSlicer, with supports. The parts in steps are
+  laid out on the bed by themselves, in rows, with room between them for a brim. Nothing goes to the printer without you.
 - **A lost connection does not stop the print:** the printer keeps going from its memory. The window says “Connection lost”
   and tries to reconnect by itself; while it is gone, the buttons are off. The emergency stop stays the printer screen. A
   printer silent for more than 20 s counts as lost (a connection can die without closing), and one that no longer answers at

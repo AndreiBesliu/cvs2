@@ -28,6 +28,8 @@ import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import type { PropuneForme } from '../extensii/forme.ts';
+import type { TrimiteImprimanta } from '../extensii/imprimanta.ts';
+import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
 import { actiuneaTastei, tastaActiunii, tastaApasata } from '../ui/scurtaturi.ts';
 import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type RezultatExport } from '../ui/actiuniExport.ts';
 import {
@@ -1380,6 +1382,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return null;
   };
   const [gazdaForme] = useState(() => ({ propune: ((f, de) => propuneForme.current(f, de)) as PropuneForme }));
+  /**
+   * Piesele trimise de o extensie la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw” deschis
+   * pe ele; o trimitere nouă îl redeschide pe ea. Nimic nu pleacă la imprimantă fără om.
+   */
+  const [deImprimat, setDeImprimat] = useState<(DinEasy3Draw & { readonly k: number }) | null>(null);
+  const trimiteImprimanta = useRef<TrimiteImprimanta>(() => 'indisponibila');
+  trimiteImprimanta.current = (piese, de) => {
+    deschideFereastra('imprimanta');
+    setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
+    return null;
+  };
+  const [gazdaImprimanta] = useState(() => ({ trimite: ((p, de) => trimiteImprimanta.current(p, de)) as TrimiteImprimanta }));
   const alesFisier = (lista: FileList | null): void => { pornesteImport(lista ? [...lista] : [], null); };
   const pornesteImportRef = useRef(pornesteImport);
   pornesteImportRef.current = pornesteImport;
@@ -1809,7 +1823,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           <section className="fereastra-imprimanta" aria-label={t('vedere.imprimanta')} hidden={fereastra !== 'imprimanta'}>
             <Suspense fallback={<p className="fereastra-mesaj" role="status" data-testid="imprimanta-incarca">{t('fereastra.imprimanta.incarca')}</p>}>
               <PanouImprimanta desen={desenImprimanta} versiuneDesen={`${doc.rev}|${selectieValida.join(',')}`} scrieInaltimi={scrieInaltimiImprimanta}
-                vizibila={fereastra === 'imprimanta'} onDeschide={() => { deschideFereastra('imprimanta'); }} />
+                vizibila={fereastra === 'imprimanta'} onDeschide={() => { deschideFereastra('imprimanta'); }} easy3draw={deImprimat} />
             </Suspense>
           </section>
         )}
@@ -1951,7 +1965,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       </Suspense>
       <Suspense fallback={null}>
         <Extensii jurnal={jurnal} fereastra={fereastra === FEREASTRA_EXTENSIE} onFereastra={() => { deschideFereastra(FEREASTRA_EXTENSIE); }}
-          onDeschisa={laExtensie} onModal={setModalExtensii} forme={gazdaForme}
+          onDeschisa={laExtensie} onModal={setModalExtensii} forme={gazdaForme} imprimanta={gazdaImprimanta}
           masina={{ activ: primireActiva, monteaza: () => { setMasinaMontata(true); }, trimite: trimiteLucrare }} />
       </Suspense>
     </>

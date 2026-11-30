@@ -17,7 +17,9 @@ import { benziDate, benziPiesa } from './trepte.ts';
 
 export { pieseDinDocument, MARGINE_PAT, type OptiuniPiese, type PieseAlese, type PiesaPlata, type SursaFeliere } from './piese.ts';
 export type { BandaData, Treapta } from './trepte.ts';
-export { aseazaPePat, piesaDinTrepte, spatiuPiese, TOLERANTA_STRATURI, type PiesaRefuzata } from './plase.ts';
+export {
+  aseazaPePat, piesaDinTrepte, pieseDinPlase, spatiuPiese, TOLERANTA_STRATURI, type PiesaRefuzata, type PlasaDeImprimat, type PlasaRefuzata,
+} from './plase.ts';
 export {
   CALITATI, K1C, MATERIALE, LIMITE, setariImplicite, setariValide, material, calitate, MODELE_RAR, MODELE_PLIN, CUSATURI, CALCARI,
   MODELE_CALCARE, FUSTE, GROSIMI_VERTICALE, type SetariFeliere, type Brim,

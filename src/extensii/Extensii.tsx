@@ -43,7 +43,10 @@ import { useLimba } from '../ui/useLimba.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
-import type { CadruPornit, GazdaForme, GazdaMasina } from './cadru.ts';
+import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
+
+/** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
+const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
 import { contextPentruExtensie } from './cont.ts';
 import { FaraStocare, listaExtensii, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { usePaleta, useVeste, useZipLasat } from './descoperire.ts';
@@ -91,7 +94,7 @@ function tastaInMeniu(e: KeyboardEvent<HTMLDivElement>, inchide: () => void): vo
   }
 }
 
-export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, masina, forme }: {
+export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, masina, forme, imprimanta = FARA_IMPRIMANTA }: {
   readonly jurnal: Jurnal;
   /** Fereastra extensiei e cea de acum: fila ei e apăsată. */
   readonly fereastra: boolean;
@@ -109,6 +112,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   readonly masina: GazdaMasina;
   /** Ce dă carcasa formelor propuse de extensie (ADR 0166 §C): fereastra Importă. */
   readonly forme: GazdaForme;
+  /** Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”. */
+  readonly imprimanta?: GazdaImprimanta;
 }): ReactNode {
   const limba = useLimba();
   const [loc] = useState(() => document.getElementById('loc-extensii'));
@@ -170,6 +175,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   masinaRef.current = masina;
   const formeRef = useRef(forme);
   formeRef.current = forme;
+  const imprimantaRef = useRef(imprimanta);
+  imprimantaRef.current = imprimanta;
 
   const reincarca = (): void => {
     void listaExtensii().then(setLista, (e: unknown) => {
@@ -411,7 +418,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         activ: masinaRef.current.activ,
         monteaza: () => { masinaRef.current.monteaza(); },
         trimite: (l, ext) => masinaRef.current.trimite(l, ext),
-      }, { propune: (f, de) => formeRef.current.propune(f, de) });
+      }, { propune: (f, de) => formeRef.current.propune(f, de) }, { trimite: (p, de) => imprimantaRef.current.trimite(p, de) });
       oprire = h.opreste;
       pornit.current = h;
       trimiteContext.current = () => { h.context(contextul()); };

@@ -147,6 +147,24 @@ export interface HostApi {
     laPrimire(f: (forme: FormeCvs2) => void): () => void;
     propune(nume: string, date: string | ArrayBuffer | Uint8Array | Blob): Promise<'deschis'>;
   };
+  /**
+   * Imprimanta 3D (ADR 0342, felia 3.Cu-2), cu permisiunea `imprimanta`:
+   * - `trimite(piese)`: piesele de imprimat, fiecare cu numele de pe ecran (cel mult 80 de caractere), câte bucăți (1–50) și
+   *   plasa ei `.cvd` (ca la `forme.propune`); cel mult 50 de piese și 64 MB în total. cvs2 trece la fereastra Imprimanta și
+   *   deschide „Din Easy 3Draw” cu ele: piesele în trepte se feliază acolo, cele cu o consolă se descarcă ca STL. Extensia nu
+   *   vede imprimanta, iar nimic nu pleacă la ea fără om. Răspunsul e `deschis`. Refuzurile: `imprimanta:permisiune`,
+   *   `:date`, `:prea-mare`, `:ocupat`, `:indisponibila`.
+   */
+  readonly imprimanta: {
+    trimite(piese: readonly PiesaImprimanta[]): Promise<'deschis'>;
+  };
+}
+
+/** O piesă trimisă la imprimantă (ADR 0342, felia 3.Cu-2): numele, câte bucăți și plasa `.cvd`. */
+export interface PiesaImprimanta {
+  readonly nume: string;
+  readonly bucati: number;
+  readonly date: ArrayBuffer | Uint8Array | Blob;
 }
 
 /**
