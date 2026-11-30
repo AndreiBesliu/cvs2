@@ -18715,3 +18715,12 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
   20–32 px, fără culorile lemnului; ascuns). Privirea: bara pe ambele teme. Lotul unitar al pluginului, 551 / 551.
 - **Otrăvurile:** `3.Cr.py`, 10 / 10, din prima rulare.
 - **Mărimea:** Easy 3Draw 18.55.0; aplicația, neschimbată. Nimic pe server.
+
+## 2026-11-30 — Sesiunea principală: documentul v39, dat liniei frezelor (Model: Claude Fable 5.2)
+
+**Prompt:** cererea liniei frezelor (mesaj între sesiuni, 11:14): un număr de schemă pentru 16.B↑e-4. **Started:**
+30.11, 11:15. **Completed:** 30.11, 11:25.
+
+- **v39** e al liniei frezelor (`perna` pe operația `tesire`); următorul liber, v40. Linia, anunțată.
+- **Corectura:** „3D din modele” își așteaptă cuvântul owner-ului pentru 20.1↑c-7 (starea sesiunii ei, citită acum).
+
