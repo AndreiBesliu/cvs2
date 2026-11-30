@@ -159,7 +159,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 - **30.11, 11:40: atelierul 3.Cr unit în `main`** (`5e3ba6a0`, unirea 112; Easy 3Draw 18.55.0; PR-ul `#108`): semnul din
   bara planificatorului e cărămida. Arborele unirii e al lui `61cb5dc8`; completul 46379966799 pe `4a1dbb15` (același
-  cod), verde. **Publicarea:** pe test e `92a58bdc` din 09:33; bucla vârfului de acum, pornită.
+  cod), verde. **Publicarea:** `260804b9` e pe test din 30.11, 12:47 (completul de pe `main` 46392901444, verde: unit 11
+  716 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; proba de fum, bună). **Pe test e tot
+  ce e în `main`.** Rularea de noapte programată (46395433705) a pornit la 11:57 pe același commit.
   - **Documentul din `main` e v38. v39 e al liniei frezelor** (16.B↑e-4, `perna` pe `tesire`). Următorul număr liber,
     v40.
   - **La linii:** frezele, 16.B↑e-1…e-3 pe ramură (`65defc59`), cu porțile în lucru, apoi e-4; „3D din modele” așteaptă

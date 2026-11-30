@@ -18734,3 +18734,12 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **Unirea:** `61cb5dc8` în `5e3ba6a0`, fără nicio ciocnire (arborele e al commit-ului raportat).
 - **Registrul:** paragraful 3.Cr, decizia, indexul liniilor, nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 112 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 11:42 (bucla lui `260804b9`).
+**Completed:** 30.11, 12:50.
+
+- **`260804b9`** (unirea 112, Easy 3Draw 18.55.0): rapidul și completul 46392901444, verzi (unit 11 716 / 0, e2e
+  1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46402834656, verde; pe test din
+  12:47; proba de fum, bună.
+
