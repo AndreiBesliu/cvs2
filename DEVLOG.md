@@ -18655,3 +18655,16 @@ raportate împreună.
   funcțiile pe emulatoare 146 / 146, paginile 64 / 64).
 - **Registrul:** decizia, indexul liniilor, nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: unirea 110 („3D din modele”: 20.1↑c-5 și c-6, documentul v38) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei „3D din modele” (`bb9ac4e1`, PR-ul #89).
+**Started:** 30.11, 06:43. **Completed:** 30.11, 06:50.
+
+- **Unirea:** `bb9ac4e1` în `891051ce`; `main` nu se mișcase, deci arborele e al commit-ului raportat. Porțile: completul
+  46345369889 pe `b4ecc22d` (unit 11 713 / 0, e2e 1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64),
+  rapidul pe `bb9ac4e1`; între ele, doar ce adusese `main` (proba 28.8↑w).
+- **Verificat înainte:** commit-urile corpusului de aur (`9339f7e`, v37; `e8bec51`, v38) rămân în istorie; nicio
+  ciocnire.
+- **Registrul:** paragraful de stare al feliilor c-5 și c-6, numerele schemei (documentul e v38; v39 liber), decizia,
+  indexul liniilor.
+

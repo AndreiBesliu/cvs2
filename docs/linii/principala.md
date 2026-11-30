@@ -155,6 +155,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, dimineața (după a o sută zecea unire din cloud)
+
+- **30.11, 06:50: „3D din modele” 20.1↑c-5 și c-6 unite în `main`** (`891051ce`, unirea 110; PR-ul `#89`). Arborele unirii
+  e al lui `bb9ac4e1`: completul 46345369889 (pe `b4ecc22d`, același cod al aplicației) și rapidul, verzi.
+  - **Documentul e v38.** Următorul număr liber, v39.
+  - **Publicarea:** `61fb58ca` e pe test din 05:31 (Relieful 2; proba de fum, bună); bucla vârfului de acum, pornită.
+  - **De făcut pe linia Proiectelor:** eticheta bifei „Fără imagini și reliefuri” (lasă afară și modelele), înaintea
+    lui 20.1↑c-7.
+  - **La linii:** „3D din modele”, 20.1↑c-7 în lucru; celelalte, fără felie pornită.
+
 ## Starea pe 30.11.2026, dimineața (după a o sută noua unire din cloud)
 
 - **30.11, 05:35: 28.8↑w unită în `main`** (`9b1a95b2`, unirea 109; PR-ul `#106`; doar o probă). Arborele unirii e al lui

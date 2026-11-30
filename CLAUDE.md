@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v39: v38 e dat liniei „3D din modele”, vezi deciziile din 29.11; v37, cu `reteta` pe un strat de relief, ADR 0325, e în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v39; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v38 e dat liniei „3D din modele”; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v39 (v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -1988,6 +1988,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   cu `trimesh`, în CI; `test/fixtures/model3d/`). **O rețea de model e o resursă ținută după amprentă: când forma
   `model` intră în document, își cere locul și în fișierul `.cvs2`** (`FelResursa`, corpusul și oracolul lui; regula de
   la 15.C↑b). Documentul rămâne v33; nimic pe server. Feliile: pornirea +0, totalul +6,7 kB.
+  **3D din modele: documentul v38, forma `model` (ADR 0350 §1, felia 20.1↑c-5) și rețeaua în fișierul `.cvs2` (ADR 0350
+  §2, felia 20.1↑c-6)** gata pe 30.11, unite în `main` pe 30.11 (`891051ce`). **c-5:** elementul de forma `model` ține
+  amprenta rețelei, numele fișierului, triunghiurile (1 … 5 M), cutia, așezarea, celula și mărimea rețelei așezate
+  (grila cel mult 8192; matricea, o similitudine); migrarea v37 → v38 schimbă doar numărul, iar un v37 cu forma `model`
+  e refuzat; nicio operație nu referă încă un model (finisarea și degroșarea lui vin cu 20.1↑d). **Cine sărea relieful
+  ca „fără contur” ia acum `faraContur` (relieful sau modelul):** tăierea, ușile vectorilor, plăcuțele, cotele, CAM-ul
+  2D, transformările; scalarea din mânere a unui model e doar uniformă (motivul `model-neuniform`). **c-6:** felul de
+  resursă `model` în fișierul proiectului (`resurse/modele/<amprenta>.cvm`, octeții canonici „CVM1”,
+  `src/app/fisierCvs2.ts`), strâns și pus la loc de `src/app/proiectFisier.ts`, cu corpusul și oracolul Python; „Fără
+  imagini și reliefuri” lasă afară și modelele. **Fără interfață încă:** „Importă” pe planșă, desenul și secțiunea
+  Modelul vin în 20.1↑c-7, cu proba e2e a fișierului. Programele de azi, octet cu octet (în `contur.ts` și `job.ts`,
+  doar un refuz în plus pentru forma `model`). Nimic pe server. Feliile: pornirea +0,2 kB (cu ușa și cu Atelierul 120,7
+  / 125: mai sunt 4,3 kB), totalul +0,6 kB (1 038,9 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2494,6 +2507,28 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, dimineața (a o sută zecea unire din cloud): **„3D din modele”: documentul v38, cu forma `model`
+  (20.1↑c-5), și rețeaua modelului în fișierul `.cvs2` (20.1↑c-6), unite în `main`** (sesiunea principală, ramura
+  `unire-3011l`, din `56f1c8e0`). Linia „3D din modele”, ramura `wip/20.1-modele3d`, `bb9ac4e1`, PR-ul
+  `AndreiBesliu/cvs2#89` (ADR 0350, acceptat de owner pe 29.11 cu „Da, 1a–8a”; felia, pornită de el în sesiunea liniei,
+  „continua cu 20.1↑c”, raportat de linie), unite în `891051ce`. **c-5:** elementul de forma `model` (amprenta rețelei,
+  fișierul, triunghiurile, cutia, așezarea, celula, mărimea rețelei așezate); **documentul trece pe v38** (migrarea v37
+  → v38 doar pe număr; un v37 cu forma `model` e refuzat), cu oracolul documentului (6 cazuri valide și 27 de refuzuri
+  pe hârtie) și corpusul de aur la zi; nicio operație nu referă încă un model; unde codul sărea relieful ca „fără
+  contur” (tăierea, ușile vectorilor, plăcuțele, cotele, CAM-ul 2D, transformările), sare acum și modelul; otrăvurile 13
+  / 13. **c-6:** rețeaua modelului intră în fișierul proiectului (`resurse/modele/<amprenta>.cvm`), strânsă la „Salvează
+  ca fișier…” și pusă la loc la „Deschide un fișier…”, cu corpusul și oracolul Python; otrăvurile 3 / 3. **Fără
+  interfață încă:** „Importă” pentru un model, desenul lui pe planșă și secțiunea Modelul vin în 20.1↑c-7, deci niciun
+  document de azi nu poate purta un model. **Programele de azi, octet cu octet** (corpusul CAM, aurul plăcilor 1, 2, 4,
+  11, 18, al litofaniei și al atelierelor; în `contur.ts` și `job.ts`, doar un refuz în plus pentru forma `model`).
+  Nimic pe server. `main` nu se mișcase, deci **arborele unirii e chiar al lui `bb9ac4e1`**. Porțile: completul
+  46345369889, verde pe `b4ecc22d` (unit 11 713 / 0, 12 sărite pe Linux; e2e 1 194 / 1 194; funcțiile pe emulatoare 146
+  / 146; paginile 64 / 64); rapidul, verde pe `bb9ac4e1`; între ele, doar ce adusese `main` (proba 28.8↑w, lista ei și
+  traducerile, cu completul lor, 46339099027). Pornirea 114,1 kB (cu ușa și cu Atelierul 120,7 / 125: **mai sunt 4,3
+  kB**), totalul 1 038,9 / 1 200 kB. **Numerele schemei, de acum:** documentul e v38; **un câmp nou ia v39**, cerut
+  sesiunii principale. **Urmarea pe linia Proiectelor** (a sesiunii principale): bifa „Fără imagini și reliefuri” lasă
+  afară și modelele, deci își schimbă eticheta înaintea lui 20.1↑c-7. **Pe test** e `61fb58ca` din 30.11, 05:31
+  (Relieful 2; proba de fum, bună); lotul acesta pleacă acum. **La owner:** lista, neschimbată.
 - 30.11.2026, dimineața (a o sută noua unire din cloud): **proba barei din `export.formate.spec.ts` așteaptă bara
   întreagă (28.8↑w), unită în `main`** (sesiunea principală, ramura `unire-3011k`, din `61fb58ca`). Linia exportului,
   ramura `wip/28.8-export`, `9546b1a2`, PR-ul `AndreiBesliu/cvs2#106` (doar proba; sora reparației 3.Bd, găsită de linie
