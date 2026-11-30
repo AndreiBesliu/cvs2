@@ -633,6 +633,29 @@ Pe 30.11: documentul v39 („Documentul (v39)”, mai sus) și legarea în lucra
   Otrăvurile: `test/otravuri/16.B-e4.py`, 19 / 19 (B01, buclele benzii de lângă contur nejudecate, a scăpat la prima rulare:
   proba are acum o piesă subțire chiar lângă contur, pe care o ating doar buclele dinspre pernă, nu marginea benzii).
 
+## Implementarea (16.B↑e-5)
+
+Pe 30.11: rolul „pernă” în secțiunea Tăierea (`src/model/rol.ts`, `src/app/CampuriTesire.tsx`).
+
+- **Rolul:** „pernă”, imediat după „teșire”, pe aceleași forme (doar contururi închise, cel mult plafonul nodurilor pe
+  operație): o singură operație `tesire` pe toate contururile, cu `perna`. Grupa rolului își declară perna, deci recunoașterea
+  (`rolPiesei`) deosebește o teșire cu pernă (rolul „pernă”) de una fără (rolul „teșire”). Secțiunea, pasul lateral, adâncimea
+  (cel mult conul frezei în V sau înălțimea profilului), freza și fundul plat sunt ca la teșire.
+- **Perna implicită (alegerea feliei, la owner):** ridicată, cu înălțimea scalată pe lățime (răspunsul 5a) și marginea benzii
+  2·D rotunjită în sus la mm (Ø6 → 12, Ø3,175 → 7), deci cel puțin diametrul frezei, cum cere lucrarea. Alternative: D (cea mai
+  îngustă bandă primită) sau un număr fix.
+- **Felul schimbat:** perna refăcută își păstrează valorile (și cheile necunoscute); rolul „teșire” o scoate (peretele rămâne),
+  iar celelalte roluri o scot cu tot cu teșirea. Rolul personalizat cu baza „pernă” ține perna pe operația-model, o teșire.
+- **Panoul:** sub rol, **Perna** (ridicată / adâncită), **Înălțimea pernei** (pe lățimea locală / din distanța la margine) și,
+  doar când toate pernele alese sunt ridicate, **Lățimea benzii din jur**; un câmp scris se îmbină în perna fiecărei operații
+  alese. Arborele spune „Pernă ridicată / adâncită pe N contururi”. Rândul din fereastra exportului vine în 16.B↑e-6 (până
+  atunci, Exportă fără schimbare păstrează perna, iar alt fel ales acolo o scoate).
+- **Probele:** `test/unit/rol.perna.test.ts` (scrisă întâi, 7 / 7 roșie): rolul oferit, grupa, implicitele, perna refăcută,
+  scoasă de teșire, freza, rolul personalizat cu citirea lui din browser; `test/e2e/perna.spec.ts`: câmpurile, refuzul marginii
+  0, programul exportat pe oracolul simulării (banda la −3, nimic sub ținta pe hârtie, fața insulei și foaia de după bandă
+  neatinse). Otrăvurile: `test/otravuri/16.B-e5.py`, 17 / 17 (R10, felul operației-model a rolului personalizat, a scăpat la
+  prima rulare: un rol salvat s-ar fi pierdut la reîncărcare; proba cere acum și citirea lui).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

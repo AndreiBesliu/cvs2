@@ -817,6 +817,10 @@
       "ro": "Freza dreaptă pe banda pernei ridicate",
       "en": "The straight cutter on the band of the raised pillow"
     },
+    "1fe587c20f88ac8a": {
+      "ro": "**Rolul „pernă” în Tăierea** (ADR 0306 §4, „Implementarea (16.B↑e-5)”; după 16.B↑e-4). Rolul nou, imediat după teșire, pe aceleași forme: o operație `tesire` cu `perna`, recunoscută separat de teșire. Perna implicită: ridicată, scalată pe lățime, marginea 2·D rotunjită în sus la mm (alegere la owner). Perna refăcută rămâne; rolul „teșire” o scoate. În panou, Perna, Înălțimea pernei și, la ridicată, Lățimea benzii din jur; arborele spune perna; manualul, în ambele limbi. Probele, întâi (`rol.perna.test.ts`, 7 / 7 roșie; `perna.spec.ts`, programul pe oracolul simulării). Otrăvurile: `16.B-e5.py`, 17 / 17 (R10 prinsă după proba citirii rolului personalizat din browser). Documentul neatins.",
+      "en": "**The “pillow” role in Cutting** (ADR 0306 §4, “Implementation (16.B↑e-5)”; after 16.B↑e-4). The new role, right after chamfer, on the same shapes: one `tesire` operation with `perna`, recognised apart from the chamfer. The default pillow: raised, scaled to the width, the band margin 2·D rounded up to a millimetre (a choice left to the owner). A redone pillow stays; the “chamfer” role removes it. In the panel, Pillow, Pillow height and, when raised, Width of the band around; the tree names the pillow; the manual, in both languages. The probes, first (`rol.perna.test.ts`, 7 / 7 red; `perna.spec.ts`, the program on the simulation oracle). The poisons: `16.B-e5.py`, 17 / 17 (R10 caught after the probe of reading the custom role back from the browser). The document untouched."
+    },
     "2021cb0a946f06c5": {
       "ro": "Scalarea unui arc peste latura documentului",
       "en": "Scaling an arc past the document side"
@@ -2444,6 +2448,10 @@
     "636e9711866c4804": {
       "ro": "Centrul foii ca origine XY0",
       "en": "The sheet centre as the XY0 origin"
+    },
+    "63739ca47e999256": {
+      "ro": "Rolul „pernă” în Tăierea",
+      "en": "The “pillow” role in Cutting"
     },
     "63760521aca66be1": {
       "ro": "V-carve-ul unei piese, o singură regiune",

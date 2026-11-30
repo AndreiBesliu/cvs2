@@ -43,8 +43,10 @@ lângă creastă inelele trec pe deasupra, dar suprafața iese, fiindcă fiecare
   pernei din `punctInauntru`), `perna` pleacă la alt fel (rolul, rândul exportului). Probele: `perna.program.test.ts`,
   `document.v39.oracol.test.ts`. Otrăvurile: e-4 19 / 19, e-3 10 / 10 (S05, S07, S11 echivalente, scoase), e-2 9 / 9, e-1
   întreagă.
-- **Urmează:** e-5 Tăierea (rolul „pernă” și câmpurile ei în panou; rolul „teșire” scoate atunci perna), e-6 fereastra
-  exportului (grupul pernei pe rândul teșirii), apoi 16.B↑f.
+- **e-5 gata:** rolul „pernă” în Tăierea (`rol.ts`: grupa cu marcaj, recunoașterea, perna implicită `pernaImplicita`; rolul
+  „teșire” o scoate; `rolPersonal.ts`: baza „pernă” e o teșire), câmpurile ei în panou (`CampuriTesire.tsx`), arborele, manualul.
+  Otrăvurile 17 / 17.
+- **Urmează:** e-6 fereastra exportului (grupul pernei pe rândul teșirii), apoi 16.B↑f.
 - **De ținut minte:** la perna ridicată, cota crește cu δ, deci a doua încercare a unui offset spre interior se face mai aproape
   de contur (`PRAGURI_INAUNTRU`), nu mai departe, ca la teșire; δ_H se caută cu pragul `PRAG_COTA` (cota calculată sare cu
   zecimi de micron pe palierul de la −H).
