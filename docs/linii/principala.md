@@ -155,6 +155,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, seara (șapte cereri ale owner-ului)
+
+- **30.11, 17:00–18:30: șapte cereri ale owner-ului**, cu cuvintele lui în decizia din `CLAUDE.md`. Ale sesiunii
+  principale: **10.4↑m** (cotele pleacă odată cu vectorul șters; `wip/10.4-cote-m`, `#112`, completul 46454965723), apoi
+  **6.X↑** (unealta Arc), **3.Be** (culorile categoriilor din extensia barei, configurabile) și **3.Bf** (cutiile mai
+  strânse). Ale liniei atelierului, întâi ca propuneri: orice piesă din Easy 3Draw adusă în foaie și „Din Easy 3Draw” în
+  fereastra Imprimanta. Imprimanta care nu se mai leagă: fără cauză în aplicație; detaliile, cerute owner-ului.
+  - **La linii:** frezele, 16.B↑f pe ramură (`#110`); „3D din modele”, 20.1↑c-7 pe ramură (`#111`); neraportate încă.
+
 ## Starea pe 30.11.2026, după-amiaza (după a o sută paisprezecea unire din cloud)
 
 - **30.11, 15:45: frezele 16.B↑e-5 și e-6 unite în `main`** (`f0a50376`, unirea 114; PR-ul `#109`): rolul „pernă” în

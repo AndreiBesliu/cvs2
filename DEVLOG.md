@@ -18855,3 +18855,13 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   46430508041, verzi (unit 11 772 / 0, e2e 1 196 / 1 196, funcțiile pe emulatoare 146 / 146, paginile 64 / 64);
   `publica.yml` 46442132966, verde; pe test din 16:46; proba de fum, bună.
 
+## 2026-11-30 — Sesiunea principală: șapte cereri ale owner-ului, trecute în registru (Model: Claude Fable 5.2)
+
+**Prompt:** mesajele owner-ului din 30.11, de la 17:00 (cotele șterse cu vectorul, unealta Arc, culorile categoriilor,
+spațiul mort, piesele din Easy 3Draw în foaie, imprimanta care nu se mai leagă, „Din Easy 3Draw” la imprimantă).
+**Started:** 30.11, 17:00. **Completed:** 30.11, 18:35 (registrul; feliile, pe ramurile lor).
+
+- Cuvintele lui și cine ia fiecare cerere: decizia din `CLAUDE.md`.
+- Imprimanta: antetul CSP de pe test, citit (`ws:`, `http:`); codul legăturii, neschimbat din 25.11; fără cauză în
+  aplicație.
+

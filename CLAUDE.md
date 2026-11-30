@@ -2531,6 +2531,35 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, seara: **șapte cereri ale owner-ului, scrise în sesiunea principală** (cuvintele lui, în ordinea sosirii),
+  cu cine le ia:
+  1. „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” **Felia 10.4↑m**, a
+     sesiunii principale (linia cotelor n-are sesiune): gata pe `wip/10.4-cote-m` (`AndreiBesliu/cvs2#112`), la porți;
+     se unește când sunt verzi. Schimbă ADR 0330 §3 pentru ștergerea cerută de om.
+  2. „Si vreau si o unealta care sa faca arc de cerc.” **Felia 6.X↑**, a sesiunii principale: o unealtă de desen nouă,
+     cu proba întâi. Gestul recomandat: trei clicuri (un capăt, celălalt capăt, un punct de pe arc), cu „centru,
+     început, sfârșit” ca al doilea fel.
+  3. „Vreau si ca elementele din submeniu sa poata avea culori pe fundal in functie de categorie, de exemplu optiunile
+     de aliniere ar pot avea o culoae de fundal comuna. Ca sa fie usor de recunoscut. Asta vreau sa fie configurabil de
+     catre user.” **Felia 3.Be**, a sesiunii principale (linia designului n-are sesiune): fundalul pe categorii în
+     extensia barei, ales de om în Setări.
+  4. „Pe unele aspecte meniul si uneltele lasa foarte mult spatiu mort. Adica se poate restrange fiecare box.” **Felia
+     3.Bf**, a sesiunii principale: cutiile meniului și ale uneltelor, mai strânse; întâi măsurat pe capturi, cu înainte
+     și după arătate owner-ului.
+  5. „O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o pot modifica” **Linia atelierului**: întâi
+     propunerea (un ADR din intervalul ei) și întrebarea de fond, dacă piesa vine ca vectori (conturul ei, de editat pe
+     foaie) sau ca model 3D (forma `model`, din linia „3D din modele”); niciun cod înaintea răspunsului.
+  6. „Si vad ca nu se mai conecteaza imprimanta” **Cercetat de sesiunea principală, fără cauză găsită în aplicație:**
+     antetul CSP de pe test are `ws:` și `http:` în `connect-src`; codul legăturii nu s-a schimbat din 25.11 (3.Au:
+     starea lucrării, nu legătura; primul cadru al K1C-ului are codul stării); permisiunea rețelei locale se întreabă
+     sub ambele nume; probele cu imprimanta falsă sunt verzi pe `main`. Rămân cauze din afara aplicației (imprimanta la
+     alt IP sau oprită, permisiunea rețelei locale a browserului, altă adresă a aplicației decât cea pe care erau ținute
+     imprimantele): owner-ului i s-au cerut mesajul ferestrei și jurnalul ei.
+  7. „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy 3draw'.” **Linia atelierului**, cu
+     fereastra Imprimanta (linia imprimantei n-are sesiune): întâi propunerea (ce trimite Easy 3Draw imprimantei și pe
+     ce drum: G-code-ul făcut de el, verificat și trimis de cvs2, ori plasa feliată de cvs2).
+  Ordinea sesiunii principale: 10.4↑m (la porți), apoi 6.X↑, 3.Be și 3.Bf, fiecare pe ramura ei, cu proba întâi; unirile
+  liniilor rămân la raport. Alegerile făcute pe drum se spun owner-ului la fiecare felie, cu alternativa.
 - 30.11.2026, după-amiaza (a o sută paisprezecea unire din cloud): **frezele: rolul „pernă” în Tăierea (16.B↑e-5) și
   grupul „Perna” în fereastra exportului (16.B↑e-6), unite în `main`** (sesiunea principală, ramura `unire-3011p`, din
   `da58f895`). Linia frezelor, ramura `wip/16.B-etapa16`, `d6878ac1`, PR-ul `AndreiBesliu/cvs2#109` (ADR 0306 §4,
