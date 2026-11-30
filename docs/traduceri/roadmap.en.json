@@ -725,6 +725,10 @@
       "ro": "Freza toroidală în document, în simulare și în oracol",
       "en": "The bull nose cutter in the document, in the simulation and in the oracle"
     },
+    "1bedf8dec35a88bf": {
+      "ro": "**„Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă** (fără mașină; ADR 0342, răspunsurile 3B și 4, „din ambele locuri”). **Easy 3Draw 18.57.0**, cu permisiunea `imprimanta`: „Trimite la imprimantă” sub lista de printat (câte o plasă pe piesă, cu bucățile ei; și piesele circuitului). **„Din Easy 3Draw…”** lângă „Din desen…” în fereastra Imprimanta, prin evenimentul paletei: Easy 3Draw pornit e întrebat pe loc, cel închis e pornit și întrebat, cel neinstalat își arată pagina din bibliotecă; răspunsul vine din `host.imprimanta.laCerere` (încărcătorul, cu amprentă nouă în CSP); cu lista goală se vede Easy 3Draw, în 3D, la lista lui. Pornirea +0, totalul +0,4 kB (1 071,2 / 1 200); pachetul, 588,7 kB. Probele, scrise întâi: `trenulet.imprimanta.spec.ts` (5), un caz în `imprimanta.spec.ts`, `extensii.descoperire.test.ts`, `manual.test.ts` (și „Descarcă STL” din 3.Cu-2, care îi scăpa). Otrăvurile: `3.Cu-3.py`, 17 / 17; E12 și E13 scăpaseră (proba listei goale era deja derulată, în 3D), prinse după proba pe o fereastră scundă, care a arătat și că derularea pe loc nu merge cât cadrul e ascuns (reparată).",
+      "en": "**“Send to printer” from Easy 3Draw and “From Easy 3Draw…” at the printer** (no machine; ADR 0342, answers 3B and 4, “from both places”). **Easy 3Draw 18.57.0**, with the `imprimanta` permission: “Send to printer” under the print list (one mesh per part, with its count; and the circuit parts). **“From Easy 3Draw…”** next to “From drawing…” in the Printer window, through the palette event: a running Easy 3Draw is asked at once, a closed one is started and asked, a missing one shows its library page; the answer comes from `host.imprimanta.laCerere` (the loader, with a new hash in the CSP); with an empty list, Easy 3Draw shows, in 3D, at its list. Startup +0, total +0.4 kB (1,071.2 / 1,200); the package, 588.7 kB. The tests, written first: `trenulet.imprimanta.spec.ts` (5), a case in `imprimanta.spec.ts`, `extensii.descoperire.test.ts`, `manual.test.ts` (also “Download STL” from 3.Cu-2, which it missed). The poisons: `3.Cu-3.py`, 17 / 17; E12 and E13 had escaped (the empty-list test was already scrolled there, in 3D), caught after the test on a short window, which also showed that scrolling right away does not work while the frame is hidden (fixed)."
+    },
     "1c2122dc6058fc5b": {
       "ro": "Biarcele",
       "en": "Biarcs"
@@ -4560,6 +4564,10 @@
     "bb6a0f611110b2d4": {
       "ro": "Fluxul senderului ca mașini de stare pure (ADR 0080): încărcarea programului (octeții exportați, hash-ul, refuzurile: ASCII, `\\r`, liniile peste 70 de octeți, WCS-ul, `M6` străin, finalul), citirea răspunsurilor și a rapoartelor pe N axe, cele 11 reguli din `docs/PORTARE.md` §3.4 (octeții, răspunsurile, eroarea în flux, bufferul pierdut, sfârșitul, bariera, citirile, hold-ul, timpul real, WCS-ul); probat pe emulator",
       "en": "The sender flow as pure state machines (ADR 0080): loading the program (the exported bytes, the hash, the refusals: ASCII, `\\r`, lines over 70 bytes, the WCS, a foreign `M6`, the ending), reading the replies and the reports on N axes, the 11 rules of `docs/PORTARE.md` §3.4 (the bytes, the replies, the error in the stream, the lost buffer, the end, the barrier, the reads, the hold, realtime, the WCS); proven on the emulator"
+    },
+    "bbbb39831bd250c2": {
+      "ro": "„Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă",
+      "en": "“Send to printer” from Easy 3Draw and “From Easy 3Draw…” at the printer"
     },
     "bbd04b3d00d93505": {
       "ro": "3.Xj (căutarea și categoriile, ADR 0233, acceptat)",

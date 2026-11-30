@@ -19092,3 +19092,26 @@ după ceasul containerului).
   extensiilor, ale bibliotecii și `trenulet.desen`, 130 / 130.
 - **Otrăvurile:** `3.Cu-2.py`, 20 / 20 (plus martorul, scăpat). E03 (fereastra Imprimanta deschisă înainte nu-și deschidea
   dialogul) scăpase: proba nu avea cazul, deși fereastra rămâne montată după prima deschidere; adăugat, apoi prinsă.
+
+## 2026-11-30 — Felia 3.Cu-3: „Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11, cu ADR 0342 acceptat (3B; 4, butonul din ambele locuri), după 3.Cu-2; mesajul
+sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0).
+**Started:** 30.11, 22:25. **Completed:** 30.11, 23:15 (orele, după ceasul containerului).
+
+- **Easy 3Draw 18.57.0**, cu permisiunea `imprimanta`: „Trimite la imprimantă” sub lista de printat (doar în cvs2, oprit cât
+  lista e goală): câte o plasă `.cvd` pe piesă, întoarsă cum se printează, cu bucățile ei, și piesele circuitului, dacă intră
+  pe pat; peste 50 de piese sau 50 de bucăți dintr-una, un mesaj.
+- **„Din Easy 3Draw…”** lângă „Din desen…” în fereastra Imprimanta (și cu imprimanta legată), prin evenimentul paletei
+  (`src/app/cerereEasy3Draw.ts`): Easy 3Draw pornit e întrebat pe loc, cel închis e pornit și întrebat, cel neinstalat își
+  arată pagina din bibliotecă. Răspunsul vine din `host.imprimanta.laCerere` (încărcătorul, cu amprentă nouă în CSP); cu
+  lista goală se vede Easy 3Draw, în 3D, la lista lui, derulată la primul cadru desenat.
+- **Mărimea:** pornirea neschimbată (114,3 kB; cu ușa și cu Atelierul 121,0 / 125), totalul 1 070,8 → 1 071,2 / 1 200 kB;
+  pachetul Easy 3Draw, 588,7 kB.
+- **Probele**, scrise întâi: `trenulet.imprimanta.spec.ts` (5, cu pachetul din surse), un caz în `imprimanta.spec.ts`,
+  `extensii.descoperire.test.ts` (evenimentul, în trei locuri), `manual.test.ts` (și lista pieselor din Easy 3Draw; „Descarcă
+  STL” din 3.Cu-2 îi scăpa); probele care țin permisiunile lui Easy 3Draw, la zi. Fișierele extensiilor, ale bibliotecii, ale
+  imprimantei și ale lui Easy 3Draw: 311 / 315, apoi cele 4 reparate.
+- **Otrăvurile:** `3.Cu-3.py`, 17 / 17 (plus martorul, scăpat). Au scăpat întâi E12 și E13 (proba listei goale era deja
+  derulată acolo, în 3D): proba pornește acum din 2D, pe o fereastră scundă, cu condiția spusă înainte; așa s-a văzut că
+  derularea pe loc nu merge cât cadrul e ascuns (doar înălțimea lui rămâne), reparată cu primul cadru desenat.

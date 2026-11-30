@@ -27,8 +27,8 @@ o('U01', Q, "const EVENIMENT_EXTENSII = 'cncvs2-extensii';", "const EVENIMENT_EX
   'fereastra Imprimanta vorbește pe alt eveniment decât gazda')
 o('U02', J, '"permisiuni": ["stocare", "descarcari", "masina", "cont", "forme", "imprimanta"]',
   '"permisiuni": ["stocare", "descarcari", "masina", "cont", "forme"]', 'unit', 'Easy 3Draw fără permisiunea `imprimanta`')
-o('U03', P, '<button type="button" data-imprimanta="din-e3d" onClick={cereDinEasy3Draw}>', '<button type="button" onClick={cereDinEasy3Draw}>', 'unit',
-  'butonul fără numele lui (nici în manual, nici în probe)')
+o('U03', P, '<button type="button" data-imprimanta="din-e3d" onClick={cereDinEasy3Draw}>', '<button type="button" onClick={cereDinEasy3Draw}>', 'e2e',
+  'butonul fără numele lui (celălalt buton îl păstrează: doar probele din browser îl prind)')
 o('E01', L, "laCerere(f) { laImprimanta.add(f); return () => { laImprimanta.delete(f); }; },", "laCerere(f) { return () => { laImprimanta.delete(f); }; },",
   'e2e', 'încărcătorul nu ține cine răspunde la cerere')
 o('E02', L, "if (Array.isArray(r) && r.length) { piese = r; break; }", "if (Array.isArray(r) && r.length > 1) { piese = r; break; }", 'e2e',
