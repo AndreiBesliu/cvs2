@@ -535,6 +535,36 @@
   gap: var(--sp-2);
 }
 
+/* Piesele trimise din Easy 3Draw (ADR 0342, 3.Cu-2): pe rândul fiecăreia numele și bucățile, sub ele verdictul și, la
+   una refuzată, „Descarcă STL”; ca lista fișierelor din imprimantă. */
+.imprimanta-e3d-lista {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.imprimanta-e3d-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--l-margine);
+}
+
+.imprimanta-e3d-lista li:last-child {
+  border-bottom: 0;
+}
+
+.imprimanta-e3d-nume {
+  font-weight: 600;
+}
+
+.imprimanta-e3d-verdict {
+  flex: 1 1 100%;
+}
+
 /* Înălțimea (felia 3.6l): câmpurile numerice rămân pe două rânduri (eticheta, apoi câmpul), ca în restul dialogului. */
 .imprimanta-felie-ce label.imprimanta-camp {
   display: grid;
