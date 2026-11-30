@@ -18865,3 +18865,16 @@ spațiul mort, piesele din Easy 3Draw în foaie, imprimanta care nu se mai leag�
 - Imprimanta: antetul CSP de pe test, citit (`ws:`, `http:`); codul legăturii, neschimbat din 25.11; fără cauză în
   aplicație.
 
+
+## 2026-11-30 — Felia 6.X↑: unealta Arc, arcul de cerc din trei clicuri (Model: Claude Fable 5.2)
+
+**Prompt:** „Si vreau si o unealta care sa faca arc de cerc.” (owner-ul, în sesiunea principală). **Started:** 30.11,
+17:52. **Completed:** 30.11, 18:15.
+
+- **Proba întâi, pe hârtie:** `test/unit/arc.unealta.test.ts` (11 teste), apoi partea pură, `src/app/arcCalcul.ts`.
+- **Gestul:** `src/app/UnealtaArc.tsx`, montat de `Editare.tsx`; două feluri, prin trei puncte și din centru, ținute în
+  browser (`cncvs2.arc-fel`); tasta A; arcul intră prin `document.deseneaza`, ca o cale deschisă.
+- **În browser:** `test/e2e/arc.spec.ts` (3 probe); probele care numără uneltele barei (`taste-unelte.spec.ts`,
+  `atelier.spec.ts`) și manualul (124 de uși) știu și Arcul; catalogul controalelor, scris din nou.
+- **Otrăvurile:** `test/otravuri/6.X.py`, 33 / 33 (30 la prima rulare; o pază de prisos, scoasă; două, prinse după probe mai
+  tari). ADR 0051 (completarea din 30.11), fișa etapei 3.
