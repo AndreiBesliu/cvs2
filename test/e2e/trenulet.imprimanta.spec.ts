@@ -102,10 +102,15 @@ test('„Din Easy 3Draw…” cu Easy 3Draw deschis: îi cere lista fără să-l
   await c.locator('#at-goleste').click();
   await c.locator('#at-goleste-da').click();
   await expect(c.locator('#at-lista tr[data-id]')).toHaveCount(0);
+  // înapoi la planul 2D, sus pe pagină: lista de printat nu se vede (condiția, spusă înainte)
+  await c.locator('[data-mod="2d"]').first().click();
+  await c.locator('body').evaluate(() => { window.scrollTo(0, 0); });
+  await expect(c.locator('#at-sectiune-lista'), 'lista nu se vede înainte').not.toBeInViewport();
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toBeHidden();
   await buton.click();
   await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+  await expect(c.locator('[data-mod="3d"]').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(c.locator('#at-sectiune-lista')).toBeInViewport();
   await expect(dialog(page)).toHaveCount(0);
   await faraEroriInJurnal(page);
