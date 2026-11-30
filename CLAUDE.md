@@ -2510,6 +2510,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, înainte de prânz: **documentul v39, dat liniei frezelor** (sesiunea principală, la cererea liniei;
+  cuvântul owner-ului pentru felie, „continua”, spus în sesiunea liniei, raportat de ea). Pentru 16.B↑e-4 (Raised Round,
+  ADR 0306 §4): câmpul nou `perna` pe operația `tesire` (`sens`: ridicat sau adâncit; `inaltime`: pe lățimea locală sau
+  pe distanță; `margine`), cu migrarea v38 → v39 doar pe număr și cu un v38 care are deja `perna` refuzat ca ciocnire.
+  Nicio altă linie nu ceruse numărul: 20.1↑c-7 nu cere schemă, iar 19.1↑j și k nu sunt pornite. **Următorul număr liber
+  e v40**, cerut sesiunii principale. Lucrarea pură a feliei (16.B↑e-1 perna ridicată, e-2 freza dreaptă pe bandă, e-3
+  înălțimea scalată pe lățimea locală) e pe ramura liniei (`wip/16.B-etapa16`, `65defc59`), cu porțile în lucru; intră
+  în `main` la raport, cu rapidul și completul verzi. **O corectură:** linia „3D din modele” nu lucrează la 20.1↑c-7
+  („Importă” pentru un model, desenul pe planșă, secțiunea Modelul), cum scria registrul unirilor 110 și 111: își
+  așteaptă cuvântul owner-ului, în sesiunea ei. **Tot atunci:** linia atelierului are 3.Cr pe ramură (`4a1dbb15`),
+  neraportată încă.
 - 30.11.2026, dimineața (a o sută unsprezecea unire din cloud): **Proiectele: textele fișierului `.cvs2` numesc și
   modelele 3D (15.C↑d-2), unite în `main`** (sesiunea principală, ramura `unire-3011m`, din `2819df8a`). Linia
   Proiectelor, lucrată de sesiunea principală, ramura `wip/15.C-proiecte-d2`, `bb5cad29`, PR-ul `AndreiBesliu/cvs2#107`
