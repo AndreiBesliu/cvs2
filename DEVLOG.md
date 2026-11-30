@@ -18752,6 +18752,15 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **Unirea:** `61cb5dc8` în `5e3ba6a0`, fără nicio ciocnire (arborele e al commit-ului raportat).
 - **Registrul:** paragraful 3.Cr, decizia, indexul liniilor, nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 112 (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 11:42 (bucla lui `260804b9`).
+**Completed:** 30.11, 12:50.
+
+- **`260804b9`** (unirea 112, Easy 3Draw 18.55.0): rapidul și completul 46392901444, verzi (unit 11 716 / 0, e2e
+  1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46402834656, verde; pe test din
+  12:47; proba de fum, bună.
+
 
 ## 2026-11-30 — 16.B↑e-4: perna în document (v39) și legată în lucrare (Model: Claude Opus 5.5)
 
@@ -18804,10 +18813,15 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 
 ## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 112 (Model: Claude Fable 5.2)
 
-**Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 11:42 (bucla lui `260804b9`).
-**Completed:** 30.11, 12:50.
 
-- **`260804b9`** (unirea 112, Easy 3Draw 18.55.0): rapidul și completul 46392901444, verzi (unit 11 716 / 0, e2e
-  1 194 / 1 194, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); `publica.yml` 46402834656, verde; pe test din
-  12:47; proba de fum, bună.
+## 2026-11-30 — Sesiunea principală: unirea 113 (frezele, 16.B↑e-1…e-4: perna ridicată, documentul v39) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei frezelor (`1666d04c`). **Started:** 30.11,
+13:37. **Completed:** 30.11, 13:55.
+
+- **Verificat înaintea unirii:** commit-ul e pe ramura liniei, cu `260804b9` în el; rapidul 46400874420 și completul
+  46400882611, verzi (numerele, citite din jurnal); fără `.lucru/`. PR-ul `#87` era închis: linia deschide unul nou.
+- **Unirea:** `1666d04c` în `5490cc8e`; ciocnirea, doar în DEVLOG; codul, identic cu al commit-ului probat.
+- **Registrul:** paragraful pernei, propozițiile schemei (v39 în `main`, următorul v40), decizia, indexul liniilor, nota
+  sesiunii principale.
 

@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v40; v39, cu `perna` pe teșire, ADR 0306 §4, e pe ramura liniei frezelor din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v40; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -536,6 +536,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   desenată; Exportă scrie peretele, pasul și fundul cu cheile la locul lor (fără schimbare, aceeași operație, octet cu
   octet), iar un perete greșit oprește Exportă. **Mișcă mașina.** Feliile: pornirea +0 (cu ușa +0,2 kB), totalul +3,1
   kB; d-4, pornirea +0, totalul +2,0 kB.
+  **Perna ridicată, Raised Round (ADR 0306 §4, feliile 16.B↑e-1…e-4; documentul v39)** gata pe 30.11, unite în `main` pe
+  30.11 (`5490cc8e`): câmpul `perna` pe o teșire (`sens`: `ridicat` sau `adancit`; `inaltime`: `latime`, scalată pe
+  lățimea locală, sau `distanta`; `margine`, lățimea benzii coborâte din jurul pernei ridicate, cel puțin diametrul
+  frezei). Perna ridicată lasă desenul ca o insulă bombată: secțiunea teșirii (V, sfert de cerc convex sau concav, linie
+  frântă), citită de la față, cu banda din jur la adâncimea operației; cu înălțimea pe lățimea locală, creasta ajunge la
+  față peste tot, pe axa medială a V-carve-ului; perna adâncită din distanță e chiar teșirea. Lucrarea e
+  `src/cam/perna.ts` (`traseuPerna`, pură), legată în `src/cam/job.ts`; fundul plat cu freza dreaptă, pe bandă, la
+  alegere; **banda nu intră în altă piesă** (`verificaBanda`, `src/cam/regiune.ts`). Migrarea v38 → v39 schimbă doar
+  numărul, iar un v38 cu `perna` e o ciocnire; `perna` pe alt fel de operație se refuză, iar la schimbarea felului
+  pleacă. **Mișcă mașina**; fără câmp, programul de azi, octet cu octet. Fără interfață încă: rolul din Tăierea și
+  grupul din fereastra exportului vin în 16.B↑e-5 și e-6. Feliile: pornirea +0, totalul +2,7 kB.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2516,6 +2527,30 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, la prânz (a o sută treisprezecea unire din cloud): **frezele: perna ridicată, Raised Round (16.B↑e-1…e-4),
+  unite în `main`; documentul trece pe v39** (sesiunea principală, ramura `unire-3011o`, din `c586427b`). Linia
+  frezelor, ramura `wip/16.B-etapa16`, `1666d04c` (ADR 0306 §4, acceptat de owner pe 29.11 cu 1a–6a; felia, la
+  „continua” al lui, spus în sesiunea liniei și raportat de ea), unite în `5490cc8e`. **Ce aduce:** pe o teșire, câmpul
+  nou `perna`: desenul rămâne ca o insulă bombată (perna ridicată), cu secțiunea teșirii citită de la față și cu o bandă
+  coborâtă de jur împrejur, lată cât marginea aleasă; sau e scobit (perna adâncită). Înălțimea se ia din distanța la
+  contur ori, implicit, scalată pe lățimea locală, deci creasta ajunge la față și pe părțile înguste. **16.B↑e-1:**
+  lucrarea pură a pernei ridicate pe distanță (`src/cam/perna.ts`); **e-2:** freza dreaptă pe bandă, la alegere;
+  **e-3:** înălțimea scalată pe lățimea locală, pe axa medială a V-carve-ului; **e-4:** câmpul în document (**v39**;
+  migrarea v38 → v39 doar pe număr, un v38 cu `perna` e o ciocnire; oracolul documentului și corpusul de aur, la zi) și
+  perna legată în lucrare, cu banda judecată față de regiunea păstrată (nu intră în altă piesă). **Mișcă mașina:**
+  probele pe hârtie și pe oracolul simulării, întâi (nimic sub țintă, creasta, banda, foaia de dincolo neatinsă); fără
+  câmp, programul de azi, octet cu octet. Otrăvurile: e-4 19 / 19, e-3 10 / 10 (trei echivalente, scoase cu codul mort),
+  e-2 9 / 9, e-1 toate prinse. **Fără interfață încă:** rolul „pernă” din Tăierea (e-5) și grupul „Perna” din fereastra
+  exportului (e-6) sunt pe ramură, cu porțile în lucru, raportate separat. Nimic pe server. Ramura avea `main`
+  `260804b9`; de atunci `main` a primit doar documente, deci **arborele unirii are exact codul lui `1666d04c`** (`git
+  diff` gol în afara fișierelor `.md`): completul 46400882611, verde (unit 11 761 / 0, 12 sărite pe Linux; e2e 1 194 / 1
+  194; funcțiile pe emulatoare 146 / 146; paginile 64 / 64); rapidul 46400874420, verde. Pornirea 114,1 kB (cu ușa și cu
+  Atelierul 120,7 / 125), **totalul 1 041,8 / 1 200 kB** (+2,7). **Numerele schemei, de acum:** documentul din `main` e
+  v39; **un câmp nou ia v40**, cerut sesiunii principale. **Publicarea:** pe test e `260804b9` din 30.11, 12:47 (rularea
+  de noapte de pe `main`, 46395433705, verde); lotul acesta pleacă acum. PR-ul vechi al ramurii (`#87`) era închis de la
+  unirea din 29.11: linia deschide unul nou. **La owner, cu recomandarea liniei aplicată:** la un colț ascuțit, creasta
+  pernei scalate merge până în colț, ca o muchie de acoperiș (alternativa: capetele rotunjite); proba pe mașină a
+  pernei, întâi în aer, după e-5 și e-6 (când se poate alege din interfață).
 - 30.11.2026, înainte de prânz (a o sută douăsprezecea unire din cloud): **semnul din bara lui Easy 3Draw e cărămida
   (3.Cr), unit în `main`** (sesiunea principală, ramura `unire-3011n`, din `f7014031`). Linia atelierului, ramura
   `wip/3.Xh-biblioteca-ui`, `61cb5dc8`, PR-ul `AndreiBesliu/cvs2#108` (ADR 0231, alegerea 2a a owner-ului, aplicată acum
