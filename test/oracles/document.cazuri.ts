@@ -7024,3 +7024,66 @@ export const REFUZATE_V37: readonly RefuzV18[] = [
   rF('RR24 scara 0', docR37(reteta37({ scara: 0 })), 'relief', `${sR}.reteta.scara`, 'ADR 0325 §1: peste 0'),
   rF('RR25 limita ca text', docR37(reteta37({ limita: '3' })), 'relief', `${sR}.reteta.limita`, 'ADR 0325 §1: finită'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v38 (ADR 0350 §1–§4, ADR 0351, „Implementarea 20.1↑c-5”): modelul 3D, o formă nouă a elementului (`{ tip: 'model', retea,
+// fisier, triunghiuri, cutie, asezare, celula, marime }`, cu marginile din contract). Nicio operație nu referă un model.
+// Migrarea v37 → v38 schimbă doar numărul; un v37 cu forma `model` e refuzat de forma lui. Cazurile pe hârtie, scrise din ADR.
+
+const laV38 = (d: Liber): Liber => cuSchema(d, 38);
+/** Un model bun: un cub de 20 mm din fișierul „cub.stl”, 12 triunghiuri, așezat drept, celula 0,1, 20 × 20 × 20 mm. */
+const model38 = (v: Liber = {}): Liber => ({
+  tip: 'model', retea: 'cd'.repeat(32), fisier: 'cub.stl', triunghiuri: 12, cutie: { min: [0, 0, 0], max: [20, 20, 20] },
+  asezare: {}, celula: 0.1, marime: [20, 20, 20], ...v,
+});
+/** Documentul cu modelul `r` (în locul reliefului) lângă dreptunghiul `e` (profilul `o1`), implicit v38. */
+const docM38 = (model: Liber, schema = 38, o: { readonly matrice?: MatriceO; readonly operatii?: readonly Liber[] } = {}): Liber => docRelief28(model, o, schema);
+
+export const VALIDE_V38: readonly CazV18[] = [
+  ...VALIDE_V37.map((c) => ({ nume: `${c.nume} (v38)`, doc: laV38(c.doc) })),
+  { nume: 'MM01 un cub de 20 mm, așezat drept (ADR 0350 §1)', doc: docM38(model38()) },
+  { nume: 'MM02 așezarea întreagă: inch, fața „față”, tura 3, unghiurile, oglindirea pe X și pe Y, scara pe axe', doc: docM38(model38({
+    asezare: { unitate: 'inch', fata: 'fata', tura: 3, unghiuri: [10, -20.5, 36_000], oglX: true, oglY: false, scara: [0.5, 2, 10_000] },
+  })) },
+  { nume: 'MM03 un model plat (mărimea 0 pe Z), lângă profilul dreptunghiului (o operație care nu referă modelul)', doc: docM38(model38({ marime: [20, 20, 0], cutie: { min: [0, 0, 1], max: [20, 20, 1] } })) },
+  { nume: 'MM04 grila exact 8192 × 8192 (8192 × 0,1 mm), modelul rotit cu 30° și mutat', doc: docM38(model38({ marime: [819.2, 819.2, 5], triunghiuri: 5_000_000 }), 38, { matrice: M(c30, s30, -s30, c30, 7, 3) }) },
+  { nume: 'MM05 cutia cu valori negative și plată pe Z, numele de 200 de caractere, chei necunoscute (rămân)', doc: docM38(model38({
+    cutie: { min: [-5, -7, 3], max: [5, 7, 3], viitor: 1 }, fisier: 'm'.repeat(200), triunghiuri: 1, marime: [10, 14, 0], celula: 100,
+    asezare: { viitor: 'x' }, viitor: { a: 1 },
+  })) },
+  { nume: 'MM06 celula 0,001 pe un model de 8 mm (8000 de celule)', doc: docM38(model38({ celula: 0.001, marime: [8, 8, 8] })) },
+];
+
+const sM = 'piese.0.radacina.copii.1.forma';
+
+export const REFUZATE_V38: readonly RefuzV18[] = [
+  ...REFUZATE_V37.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v39)', doc: docM38(model38(), 39), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('MR0 un v37 cu forma `model` (forma nu există acolo)', docM38(model38(), 37), 'schema', 'schema', 'ADR 0350 §1: o formă necunoscută la v37'),
+  rF('MR1 amprenta cu litere mari', docM38(model38({ retea: 'CD'.repeat(32) })), 'model', `${sM}.retea`, 'ADR 0351 §1: hexazecimal mic'),
+  rF('MR2 amprenta de 63 de cifre', docM38(model38({ retea: 'c'.repeat(63) })), 'model', `${sM}.retea`, 'ADR 0351 §1: 64 de cifre'),
+  rF('MR3 numele fișierului gol', docM38(model38({ fisier: '' })), 'model', `${sM}.fisier`, 'ADR 0350 §1: un text de 1 … 200'),
+  rF('MR4 numele de 201 caractere', docM38(model38({ fisier: 'm'.repeat(201) })), 'model', `${sM}.fisier`, 'ADR 0350 §1: cel mult 200'),
+  rF('MR5 0 triunghiuri', docM38(model38({ triunghiuri: 0 })), 'model', `${sM}.triunghiuri`, 'ADR 0351 §1: o rețea fără triunghiuri se refuză'),
+  rF('MR6 5 000 001 de triunghiuri', docM38(model38({ triunghiuri: 5_000_001 })), 'model', `${sM}.triunghiuri`, 'ADR 0350 §2: plafonul'),
+  rF('MR7 12,5 triunghiuri', docM38(model38({ triunghiuri: 12.5 })), 'model', `${sM}.triunghiuri`, 'ADR 0350 §1: un întreg'),
+  rF('MR8 cutia fără max', docM38(model38({ cutie: { min: [0, 0, 0] } })), 'model', `${sM}.cutie`, 'ADR 0350 §1: min și max'),
+  rF('MR9 cutia cu min peste max pe Y', docM38(model38({ cutie: { min: [0, 21, 0], max: [20, 20, 20] } })), 'model', `${sM}.cutie`, 'ADR 0350 §1: min ≤ max'),
+  rF('MR10 cutia cu un NaN', docM38(model38({ cutie: { min: [0, 0, Number.NaN], max: [20, 20, 20] } })), 'model', `${sM}.cutie`, 'ADR 0350 §1: finite'),
+  rF('MR11 așezarea lipsă', docM38(model38({ asezare: undefined })), 'model', `${sM}.asezare`, 'ADR 0350 §3: un obiect'),
+  rF('MR12 unitatea „yard”', docM38(model38({ asezare: { unitate: 'yard' } })), 'model', `${sM}.asezare.unitate`, 'ADR 0351 §2.1: mm, inch, cm, m'),
+  rF('MR13 fața „sus2”', docM38(model38({ asezare: { fata: 'sus2' } })), 'model', `${sM}.asezare.fata`, 'ADR 0351 §2.2: una din cele 6 fețe'),
+  rF('MR14 tura 4', docM38(model38({ asezare: { tura: 4 } })), 'model', `${sM}.asezare.tura`, 'ADR 0351 §2.3: 0 … 3'),
+  rF('MR15 unghiurile cu 36 000,5', docM38(model38({ asezare: { unghiuri: [0, 36_000.5, 0] } })), 'model', `${sM}.asezare.unghiuri`, 'ADR 0350 §3: ±36 000'),
+  rF('MR16 doar două unghiuri', docM38(model38({ asezare: { unghiuri: [0, 0] } })), 'model', `${sM}.asezare.unghiuri`, 'ADR 0351 §2.4: trei unghiuri'),
+  rF('MR17 oglindirea ca text', docM38(model38({ asezare: { oglX: 'da' } })), 'model', `${sM}.asezare.oglX`, 'ADR 0351 §2.5: boolean'),
+  rF('MR18 scara 0 pe Z', docM38(model38({ asezare: { scara: [1, 1, 0] } })), 'model', `${sM}.asezare.scara`, 'ADR 0351 §2.5: peste 0'),
+  rF('MR19 scara 10 000,1', docM38(model38({ asezare: { scara: [10_000.1, 1, 1] } })), 'model', `${sM}.asezare.scara`, 'ADR 0350 §3: cel mult 10 000'),
+  rF('MR20 celula 0,000999', docM38(model38({ celula: 0.000999 })), 'model', `${sM}.celula`, 'ADR 0351 §3: în [0,001, 100]'),
+  rF('MR21 celula 100,0001', docM38(model38({ celula: 100.0001 })), 'model', `${sM}.celula`, 'ADR 0351 §3: cel mult 100'),
+  rF('MR22 mărimea negativă pe X', docM38(model38({ marime: [-1, 20, 20] })), 'model', `${sM}.marime`, 'ADR 0351 §2.6: în [0, Lx]'),
+  rF('MR23 mărimea 10 000,1 pe Z', docM38(model38({ marime: [20, 20, 10_000.1] })), 'model', `${sM}.marime`, 'ADR 0350 §1: latura documentului'),
+  rF('MR24 grila de 8193 de celule pe Y', docM38(model38({ marime: [20, 819.3, 20] })), 'model', `${sM}`, 'ADR 0351 §3: cel mult 8192'),
+  rF('MR25 modelul sub o matrice neuniformă', docM38(model38(), 38, { matrice: M(2, 0, 0, 1, 0, 0) }), 'model', 'piese.0.radacina.copii.1', 'ADR 0350 §1: o similitudine'),
+  rF('MR26 un profil care referă modelul', docM38(model38(), 38, { operatii: [opV18({ noduri: ['e', 'r'] })] }), 'model', 'piese.0.operatii.0.noduri', 'ADR 0350 §4: nicio operație nu taie încă un model'),
+];

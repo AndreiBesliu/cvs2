@@ -18,6 +18,7 @@ Folosire: python test/oracles-py/cvs2_fisier.py <dosar>
 import hashlib
 import json
 import os
+import struct
 import sys
 import zipfile
 
@@ -40,16 +41,20 @@ MINIATURA = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><path
 IMAGINE = bytes(range(256))
 DALA = b'CVR1' + bytes(range(16))
 HARTA = ('{"dale":["%s",null],"latime":2}' % sha(DALA)).encode('utf-8')
+# Rețeaua unui model 3D (ADR 0351 §1): „CVM1”, numărul triunghiurilor (Uint32 LE), apoi cele nouă numere Float32 LE.
+RETEA = b'CVM1' + struct.pack('<I', 1) + struct.pack('<9f', 0, 0, 0, 10, 0, 0, 0, 10, 5)
 
 CALE_IMAGINE = 'resurse/imagini/' + sha(IMAGINE)
 CALE_DALA = 'resurse/relief/dale/' + sha(DALA)
 CALE_HARTA = 'resurse/relief/harti/' + sha(HARTA) + '.json'
+CALE_RETEA = 'resurse/modele/' + sha(RETEA) + '.cvm'
 RESURSE = [
     {'cale': CALE_IMAGINE, 'fel': 'imagine', 'amprenta': sha(IMAGINE), 'marime': 256, 'tip': 'image/png', 'latimePx': 640, 'inaltimePx': 480},
     {'cale': CALE_DALA, 'fel': 'dala', 'amprenta': sha(DALA), 'marime': 20},
     {'cale': CALE_HARTA, 'fel': 'harta', 'amprenta': sha(HARTA), 'marime': len(HARTA)},
+    {'cale': CALE_RETEA, 'fel': 'model', 'amprenta': sha(RETEA), 'marime': 44},
 ]
-OCTETI = {CALE_IMAGINE: IMAGINE, CALE_DALA: DALA, CALE_HARTA: HARTA}
+OCTETI = {CALE_IMAGINE: IMAGINE, CALE_DALA: DALA, CALE_HARTA: HARTA, CALE_RETEA: RETEA}
 
 greseli = []
 
@@ -97,6 +102,7 @@ def scrie(dosar, nume, dala, cu_dala=True):
         if cu_dala:
             z.writestr(CALE_DALA, dala)
         z.writestr(CALE_HARTA, HARTA)
+        z.writestr(CALE_RETEA, RETEA)
         z.writestr('miniatura.svg', MINIATURA)
         z.writestr('document.json', DOCUMENT)
         z.writestr(CALE_IMAGINE, IMAGINE)

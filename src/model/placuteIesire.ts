@@ -18,6 +18,7 @@ import { blocText } from './blocText.ts';
 import type { Document, Instanta, Matrice, Nod, Piesa, TextePlacuta } from './document.ts';
 import { conturElement } from './forme.ts';
 import { cuLitere } from './lume.ts';
+import { faraContur } from './document.ts';
 
 /** Conturul plăcuței, în coordonatele piesei, cu cutia lui și dacă e chiar cutia (un dreptunghi drept: ajunge cutia literelor). */
 type Placa = { readonly contur: Contur; readonly cutie: Cutie; readonly dreptunghi: boolean };
@@ -37,8 +38,8 @@ function contururi(radacina: Nod, litere: ReadonlySet<string> | null): { readonl
     const m = compune(x.m, x.nod.matrice);
     if (x.nod.tip === 'element') {
       const forma = x.nod.forma;
-      // Un relief (ADR 0310) nu e nici rama plăcuței, nici o literă.
-      if (forma.tip === 'relief') continue;
+      // Un relief (ADR 0310) sau un model 3D (ADR 0350) nu e nici rama plăcuței, nici o literă.
+      if (faraContur(forma)) continue;
       if (x.text === 'nu') rez.placa.push(conturElement({ forma, matrice: m }));
       else if (x.text === 'masurat') rez.litere.push(conturElement({ forma, matrice: m }));
       continue;

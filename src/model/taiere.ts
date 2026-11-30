@@ -72,6 +72,7 @@ import { punctPe as punctSeg, rafineaza, treceri as langa } from './reparare.ts'
 import { grupeRol, rolPiesei } from './rol.ts';
 import { PLAFON_PERECHI, pentruCavalier } from './verificare.ts';
 import { cuNoduri } from './urechiLocuri.ts';
+import { faraContur } from './document.ts';
 
 /**
  * Cu ce se taie: linia verticală x = X, cea orizontală y = Y (mm ai foii), un ghidaj al foii (ADR 0050), după id, ultima formă
@@ -453,7 +454,7 @@ function bucatiCerc(raza: number, unghiuri: readonly number[]): FormaCale[] {
  */
 function bucatiElement(e: ElementLume, tr: readonly Trecere[]): FormaCale[] {
   const nod = e.forma;
-  if (nod.tip === 'relief') return [];
+  if (faraContur(nod)) return [];
   return nod.tip === 'cerc' ? bucatiCerc(nod.raza, tr.map((x) => Math.PI * (x.k + x.t))) : bucatiCale(caleDinForma(nod), tr);
 }
 
@@ -660,7 +661,7 @@ type Stearsa = { readonly sterge: true };
 /** O instanță dintre `ids` are un relief (ADR 0310): tăierea îl refuză, cu motiv, înaintea oricărui contur. */
 function areRelief(doc: Document, indexFoaie: number, ids: readonly string[]): boolean {
   const alese = new Set(ids);
-  return elementeFoaie(doc, indexFoaie).some((e) => alese.has(e.instanta) && e.forma.tip === 'relief');
+  return elementeFoaie(doc, indexFoaie).some((e) => alese.has(e.instanta) && faraContur(e.forma));
 }
 
 /**
@@ -669,7 +670,7 @@ function areRelief(doc: Document, indexFoaie: number, ids: readonly string[]): b
  */
 function conturTaiat(e: { readonly forma: FormaDoc; readonly matrice: Matrice }): Contur {
   const forma = e.forma;
-  if (forma.tip === 'relief') throw new Error('un relief nu se taie ca un contur');
+  if (faraContur(forma)) throw new Error('un relief sau un model 3D nu se taie ca un contur');
   return conturElement({ forma, matrice: e.matrice });
 }
 

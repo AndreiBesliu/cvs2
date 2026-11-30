@@ -382,6 +382,25 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v38 (ADR 0350 §1, „Implementarea 20.1↑c-5”): un model 3D, „vaza.stl” (2 480 de triunghiuri, în inch), culcat pe fața „față”,
+  // cu un sfert de tură și oglindit pe X, la scara 0,8 și celula 0,1 mm: 60,96 × 40,64 × 25,4 mm după așezare, rotit cu 20° pe
+  // foaie. Rețeaua stă în afara documentului, aici doar amprenta ei.
+  38: (d) => {
+    d['piese'].push({
+      id: 'vaza', nume: 'Vaza', operatii: [],
+      radacina: {
+        tip: 'element', id: 'vaza', matrice: rot(20),
+        forma: {
+          tip: 'model', retea: '5e0b9a7c3d1f2e4a6c8b0d9f7e5a3c1b2d4f6e8a0c9b7d5f3e1a2c4b6d8f0e9a', fisier: 'vaza.stl', triunghiuri: 2480,
+          cutie: { min: [-1.25, -1, 0], max: [1.25, 1, 3] },
+          asezare: { unitate: 'inch', fata: 'fata', tura: 1, oglX: true, scara: [0.8, 0.8, 0.8] },
+          celula: 0.1, marime: [60.96, 40.64, 25.4],
+        },
+      },
+    });
+    d['foi'][0]['instante'].push({ id: 'vaza', piesa: 'vaza', x: 470, y: 230, rotire: 0 });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

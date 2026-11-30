@@ -15,6 +15,7 @@ import type { FormatCifre, StilCota } from '../model/desenCota.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { conturElement, cutieElement } from '../model/forme.ts';
 import { elementeFoaie } from '../model/lume.ts';
+import { faraContur } from '../model/document.ts';
 
 /** Straturile, în ordinea în care se scriu; numele sunt ASCII, ca orice program să le citească la fel. */
 export const STRATURI = ['EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'COTE'] as const;
@@ -142,8 +143,8 @@ export function vectoriFoaie(doc: Document, indexFoaie: number, cuFoaia: boolean
       const raza = e.forma.raza * Math.hypot(m.a, m.b);
       entitati.push({ fel: 'cerc', strat, element: e.idLume, centru: { x: m.e, y: m.f }, raza });
       minX = Math.min(minX, m.e - raza); minY = Math.min(minY, m.f - raza); maxX = Math.max(maxX, m.e + raza); maxY = Math.max(maxY, m.f + raza);
-    } else if (e.forma.tip !== 'relief') {
-      // Relieful (ADR 0310) nu e un vector: exportul 2D îl sare (relieful pleacă prin imaginea gri pe 16 biți, felia 18.1↑g).
+    } else if (!faraContur(e.forma)) {
+      // Relieful (ADR 0310) și modelul 3D (ADR 0350) nu sunt vectori: exportul 2D îl sare (relieful pleacă prin imaginea gri pe 16 biți, felia 18.1↑g).
       for (const x of bucatiContur(conturElement({ forma: e.forma, matrice: e.matrice }), strat, e.idLume)) entitati.push(x);
       const c = cutieElement(e);
       minX = Math.min(minX, c.minX); minY = Math.min(minY, c.minY); maxX = Math.max(maxX, c.maxX); maxY = Math.max(maxY, c.maxY);

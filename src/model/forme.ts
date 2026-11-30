@@ -2,6 +2,7 @@ import { conturCerc, conturDreptunghi, LINIE, type Contur, type Segment } from '
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
 import { transformaContur, type Matrice } from '../geom/matrice.ts';
 import type { FormaContur, FormaDoc, Nod, SegmentDoc } from './document.ts';
+import { faraContur } from './document.ts';
 
 /** Segmentul căii, în forma geometriei: doar câmpurile cu sens (cele necunoscute rămân în document). */
 function segmentCale(s: SegmentDoc): Segment {
@@ -28,7 +29,7 @@ export function conturElement(e: { readonly forma: FormaContur; readonly matrice
 
 /** Un element cu contur (nu relief, ADR 0310 §1): doar el intră în conturul exact, în CAM-ul 2D și în ușile vectorilor. */
 export function esteContur<T extends { readonly forma: FormaDoc }>(e: T): e is T & { readonly forma: FormaContur } {
-  return e.forma.tip !== 'relief';
+  return !faraContur(e.forma);
 }
 
 /** Arborele are un element `relief` (ADR 0310): verificarea ușoară din pornire, care aduce desenul reliefurilor la cerere. */
@@ -42,8 +43,10 @@ export function areRelief(n: Nod): boolean {
  */
 export function chenarElement(e: { readonly forma: FormaDoc; readonly matrice: Matrice }): Contur {
   const f = e.forma;
-  if (f.tip !== 'relief') return conturElement({ forma: f, matrice: e.matrice });
-  return transformaContur(conturDreptunghi(0, 0, f.nx * f.celula, f.ny * f.celula, 0), e.matrice);
+  if (f.tip === 'relief') return transformaContur(conturDreptunghi(0, 0, f.nx * f.celula, f.ny * f.celula, 0), e.matrice);
+  // Modelul 3D (ADR 0350 §1): dreptunghiul rețelei așezate, din colțul stânga-jos (ADR 0351 §2.6), și fără octeți.
+  if (f.tip === 'model') return transformaContur(conturDreptunghi(0, 0, f.marime[0], f.marime[1], 0), e.matrice);
+  return conturElement({ forma: f, matrice: e.matrice });
 }
 
 /** Cutiile exacte, după formă (obiectul ei) și matrice: documentul nu se schimbă pe loc, deci o formă veche nu revine. */

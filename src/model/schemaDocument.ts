@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { compune, esteSimilitudine, IDENTITATE } from '../geom/matrice.ts';
 import {
   areArce, CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, instantaPreaDeparte, LATURA_RELIEF_MAXIMA, MODURI_RELIEF, MODURI_URECHI, noduriPiesa, numara,
-  ADAOS_MAXIM, INVERSARI_MAXIME, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
+  ADAOS_MAXIM, FETE_MODEL, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
   type Document, type Nod, type Piesa,
 } from './document.ts';
 
@@ -131,6 +131,35 @@ const SchemaRelief = v.pipe(
   v.check((f) => f.nx * f.celula <= PLAFON.latura && f.ny * f.celula <= PLAFON.latura, `relieful trece de ${PLAFON.latura} mm pe o latură`),
   v.check((f) => new Set(f.straturi.map((s) => s.id)).size === f.straturi.length, 'două straturi ale reliefului au același id'),
 );
+/**
+ * Modelul 3D (ADR 0350 §1, ADR 0351, documentul v38): amprenta rețelei, numele fișierului, triunghiurile (1 … 5 000 000), cutia
+ * rețelei (finită, min ≤ max), așezarea (unitatea, fața, tura, unghiurile cel mult 36 000°, oglindirea, scara pozitivă),
+ * celula ca a unui relief și mărimea rețelei așezate (0 … latura documentului), cu grila în plafonul reliefului.
+ */
+const Tripla = v.tuple([finit, finit, finit]);
+const unghiModel = v.pipe(v.number(), v.finite(), v.minValue(-UNGHI_MODEL_MAXIM), v.maxValue(UNGHI_MODEL_MAXIM));
+const SchemaModel = v.pipe(
+  v.looseObject({
+    tip: v.literal('model'),
+    retea: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
+    fisier: v.pipe(v.string(), v.minLength(1), v.maxLength(PLAFON.numeLungime)),
+    triunghiuri: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TRIUNGHIURI_MODEL_MAXIM)),
+    cutie: v.looseObject({ min: Tripla, max: Tripla }),
+    asezare: v.looseObject({
+      unitate: v.optional(v.picklist(UNITATI_MODEL)),
+      fata: v.optional(v.picklist(FETE_MODEL)),
+      tura: v.optional(v.picklist([0, 1, 2, 3] as const)),
+      unghiuri: v.optional(v.tuple([unghiModel, unghiModel, unghiModel])),
+      oglX: v.optional(v.boolean()),
+      oglY: v.optional(v.boolean()),
+      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), pozitiv(PLAFON.scara)])),
+    }),
+    celula: v.pipe(v.number(), v.finite(), v.minValue(CELULA_RELIEF_MINIMA), v.maxValue(CELULA_RELIEF_MAXIMA)),
+    marime: v.tuple([intre0(PLAFON.latura), intre0(PLAFON.latura), intre0(PLAFON.latura)]),
+  }),
+  v.check((f) => [0, 1, 2].every((k) => f.cutie.min[k]! <= f.cutie.max[k]!), 'cutia modelului are un colț de jos peste cel de sus'),
+  v.check((f) => Math.ceil(f.marime[0] / f.celula) <= LATURA_RELIEF_MAXIMA && Math.ceil(f.marime[1] / f.celula) <= LATURA_RELIEF_MAXIMA, `grila modelului trece de ${LATURA_RELIEF_MAXIMA} de celule pe o latură`),
+);
 const SchemaForma = v.variant('tip', [
   v.pipe(
     v.looseObject({
@@ -144,6 +173,7 @@ const SchemaForma = v.variant('tip', [
   v.looseObject({ tip: v.literal('cerc'), raza: pozitiv(PLAFON.latura) }),
   SchemaCale,
   SchemaRelief,
+  SchemaModel,
 ]);
 
 const SchemaElement = v.looseObject({ tip: v.literal('element'), id: Id, nume: Nume, forma: SchemaForma, matrice: SchemaMatrice });
@@ -436,9 +466,12 @@ export function matriciInMargini(p: Piesa): string | null {
     if (x.nod.tip === 'element' && areArce(x.nod.forma) && !esteSimilitudine(m)) {
       return `piesa ${p.id}: ${x.nod.id} are arce sub o matrice neuniformă (elipsele vin mai târziu)`;
     }
-    // Celula reliefului rămâne pătrată (ADR 0310 §1): matricea lui compusă e o similitudine.
+    // Celula reliefului rămâne pătrată (ADR 0310 §1): matricea lui compusă e o similitudine. La fel a modelului 3D (ADR 0350 §1).
     if (x.nod.tip === 'element' && x.nod.forma.tip === 'relief' && !esteSimilitudine(m)) {
       return `piesa ${p.id}: relieful ${x.nod.id} stă sub o matrice care nu e o similitudine (celula trebuie să rămână pătrată)`;
+    }
+    if (x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !esteSimilitudine(m)) {
+      return `piesa ${p.id}: modelul ${x.nod.id} stă sub o matrice care nu e o similitudine (celula trebuie să rămână pătrată)`;
     }
     if (x.nod.tip === 'grup') for (const copil of x.nod.copii) stiva.push({ nod: copil, m });
   }
@@ -450,7 +483,7 @@ export function matriciInMargini(p: Piesa): string | null {
  * finisare (ADR 0312 §2) și o degroșare (ADR 0313 §2) referă doar reliefuri, o operație de alt fel niciun relief (ADR 0310
  * §1: ea taie contururi).
  */
-function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: ReadonlySet<string> = new Set()): string | null {
+function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: ReadonlySet<string> = new Set(), modele: ReadonlySet<string> = new Set()): string | null {
   const ids = new Set<string>();
   for (const o of p.operatii) {
     if (ids.has(o.id)) return `piesa ${p.id} are două operații cu id-ul ${o.id}`;
@@ -458,6 +491,9 @@ function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: Re
     if (new Set(o.noduri).size !== o.noduri.length) return `operația ${o.id} din piesa ${p.id} referă un nod de două ori`;
     const lipsa = o.noduri.find((n) => !elemente.has(n));
     if (lipsa !== undefined) return `operația ${o.id} din piesa ${p.id} referă ${lipsa}, care nu e un element al piesei`;
+    // Modelul 3D (v38, ADR 0350 §4): nicio operație nu-l referă încă; finisarea și degroșarea lui vin cu felia 20.1↑d.
+    const model = o.noduri.find((n) => modele.has(n));
+    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: modelele nu se taie încă`;
     if (o.tip === 'finisare' || o.tip === 'degrosare') {
       const felul = o.tip === 'finisare' ? 'finisarea' : 'degroșarea';
       const contur = o.noduri.find((n) => !reliefuri.has(n));
@@ -499,15 +535,17 @@ function problemaDeAnsamblu(d: Document): string | null {
     const ids = new Set<string>();
     const idsElemente = new Set<string>();
     const reliefuri = new Set<string>();
+    const modele = new Set<string>();
     for (const { nod, adancime } of noduriPiesa(p.radacina)) {
       if (adancime > PLAFON.adancime) return `piesa ${p.id} trece de ${PLAFON.adancime} de niveluri`;
       if (ids.has(nod.id)) return `piesa ${p.id} are două noduri cu id-ul ${nod.id}`;
       ids.add(nod.id);
       if (nod.tip === 'element') idsElemente.add(nod.id);
       if (nod.tip === 'element' && nod.forma.tip === 'relief') reliefuri.add(nod.id);
+      if (nod.tip === 'element' && nod.forma.tip === 'model') modele.add(nod.id);
     }
     piese.add(p.id);
-    const op = problemaOperatii(p, idsElemente, reliefuri);
+    const op = problemaOperatii(p, idsElemente, reliefuri, modele);
     if (op) return op;
   }
   const foi = new Set<string>();

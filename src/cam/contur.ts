@@ -14,6 +14,7 @@ export function conturDeTaiat(e: { readonly forma: FormaDoc; readonly matrice: M
   { readonly ok: true; readonly contur: Contur } | { readonly ok: false; readonly motiv: string } {
   // Operațiile 2D referă doar contururi (ușa refuză una pe un relief, ADR 0310 §1).
   if (e.forma.tip === 'relief') return { ok: false, motiv: 'un relief nu se taie ca un contur' };
+  if (e.forma.tip === 'model') return { ok: false, motiv: 'un model 3D nu se taie ca un contur' };
   const c = conturElement({ forma: e.forma, matrice: e.matrice });
   if (!c.varfuri.some((x) => x.s.tip === 'C')) return { ok: true, contur: c };
   const r = conturFaraCubice(c, TOLERANTA_PROIECT);

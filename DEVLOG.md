@@ -18622,6 +18622,29 @@ după ce 3.Bd intră în `main`”, apoi „3.Bd e în `main` … Poți aduce `m
 - **Mărimea:** pornirea 113,9 kB (cu ușa și cu Atelierul 120,2 / 125), totalul 1 038,3 / 1 200, `/admin`
   139,6 / 200.
 
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-5, documentul v38 (forma `model`) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, asteapta v35 si continua” (owner-ul); mesajul sesiunii principale din 30.11, 04:10: v37 e în `main`, v38 e al
+liniei.
+
+**Started:** 04:10.
+**Completed:** 04:45.
+
+- `main` (`61fb58ca`, v37) adus în ramură; forma `model` în schema ușii, migrarea v37 → v38, `faraContur`; oracolul
+  documentului la v38, cazurile pe hârtie, proba v38; probele pe versiunea curentă; corpusul de aur la v38.
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-6, rețeaua modelului în fișierul `.cvs2` (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, asteapta v35 si continua” (owner-ul); sesiunea principală, 30.11, 05:10: c-6 înaintea lui c-7, eventual
+raportate împreună.
+
+**Started:** 05:15.
+**Completed:** 05:40.
+
+- Felul de resursă `model` în `fisierCvs2.ts`, strângerea și punerea la loc în `proiectFisier.ts`, corpusul și oracolul
+  Python, proba unitară, otrăvurile (3 / 3). Otrăvurile lui c-5: 13 / 13 prinse.
+
 ## 2026-11-30 — Sesiunea principală: unirea 109 (exportul, 28.8↑w: proba barei din export.formate) (Model: Claude Fable 5.2)
 
 **Prompt:** ordinul în vigoare, „unește ce se poate”; felia cerută liniei exportului după incidentul din 30.11.

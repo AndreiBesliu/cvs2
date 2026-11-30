@@ -220,3 +220,18 @@ test('numele proiectului adus dintr-un document simplu: numele fișierului, făr
   assert.equal(numeDinFisier('.json'), '');
 });
 
+
+test('rețeaua unui model 3D (felia 20.1↑c-6): stă sub `resurse/modele/<amprenta>.cvm`, cu octeții canonici, și vine înapoi', async () => {
+  const RETEA = new Uint8Array([0x43, 0x56, 0x4d, 0x31, 0, 0, 0, 0]);
+  const model: ResursaCvs2 = { fel: 'model', amprenta: sha(RETEA), octeti: RETEA };
+  assert.equal(caleResursa('model', sha(RETEA)), `resurse/modele/${sha(RETEA)}.cvm`);
+  const r = await citesteCvs2(scris(cerere({ resurse: [imagine, harta, dala, model] })), sha256);
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const m = r.resurse.find((x) => x.fel === 'model');
+  assert.deepEqual([m?.amprenta, [...(m?.octeti ?? [])]], [sha(RETEA), [...RETEA]]);
+  assert.deepEqual(r.manifest.resurse.find((x) => x.fel === 'model'), { cale: caleResursa('model', sha(RETEA)), fel: 'model', amprenta: sha(RETEA), marime: 8 });
+  // „Fără imagini și reliefuri” lasă afară și rețelele.
+  const fara = await citesteCvs2(scris(cerere({ resurse: [model], faraResurse: true })), sha256);
+  assert.ok(fara.ok && fara.resurse.length === 0 && fara.manifest.resurse.length === 0);
+});

@@ -9,6 +9,7 @@
 import { arcEliptic } from '../geom/elipsa.ts';
 import { TOLERANTA_IMPORT } from '../geom/toleranta.ts';
 import type { FormaContur, FormaDoc, VarfDoc } from './document.ts';
+import { faraContur } from './document.ts';
 
 type P = { readonly x: number; readonly y: number };
 
@@ -93,7 +94,7 @@ const unghiNormat = (u: number): number => {
 export function parametri(f: FormaDoc): Parametri | null {
   if (f.tip === 'dreptunghi') return { tip: 'dreptunghi', latime: f.latime, inaltime: f.inaltime, razaColt: f.razaColt };
   if (f.tip === 'cerc') return { tip: 'cerc', raza: f.raza };
-  if (f.tip === 'relief' || !f.inchis) return null;
+  if (faraContur(f) || !f.inchis) return null;
   const v = f.varfuri;
   const n = v.length;
   if (n < 2) return null;

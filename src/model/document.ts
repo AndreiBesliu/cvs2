@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 37;
+export const VERSIUNE_SCHEMA = 38;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -99,7 +99,8 @@ export type FormaDoc =
    * unei căi deschise e `L` și nu se ia în seamă.
    */
   | { tip: 'cale'; inchis: boolean; varfuri: VarfDoc[]; [cheie: string]: unknown }
-  | FormaRelief;
+  | FormaRelief
+  | FormaModel;
 /**
  * Modul unui strat de relief (ADR 0310 §1, ADR 0311 §7): cum se pune peste compusul straturilor de sub el, pe celulele lui
  * negoale.
@@ -136,8 +137,43 @@ export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: 
  * în colțul stânga-jos, și straturile ei, de jos în sus. Matricea compusă a elementului e o similitudine.
  */
 export type FormaRelief = { tip: 'relief'; nx: number; ny: number; celula: number; straturi: StratRelief[]; [cheie: string]: unknown };
-/** O formă cu contur (toate, în afară de relief): ce primesc conturul, clicul pe linie, CAM-ul 2D și ușile de export. */
-export type FormaContur = Exclude<FormaDoc, FormaRelief>;
+/** Unitățile unui model 3D (ADR 0350 §2, ADR 0351 §2.1): mm, inch, cm, m. */
+export const UNITATI_MODEL = ['mm', 'inch', 'cm', 'm'] as const;
+/** Fața de sus a unui model (ADR 0351 §2.2): direcția modelului care ajunge în +Z. */
+export const FETE_MODEL = ['sus', 'jos', 'fata', 'spate', 'stanga', 'dreapta'] as const;
+/**
+ * Așezarea unui model 3D (ADR 0350 §3, ADR 0351 §2), aplicată rețelei înaintea câmpului: unitatea, fața de sus, sferturile de
+ * tură, unghiurile libere (grade, în jurul lui X, Y, Z), oglindirea și scara. Lipsa unui câmp = valoarea neutră.
+ */
+export type AsezareModel = {
+  unitate?: (typeof UNITATI_MODEL)[number]; fata?: (typeof FETE_MODEL)[number]; tura?: 0 | 1 | 2 | 3;
+  unghiuri?: [number, number, number]; oglX?: boolean; oglY?: boolean; scara?: [number, number, number];
+  [cheie: string]: unknown;
+};
+/**
+ * Modelul 3D (ADR 0350 §1, ADR 0351, documentul v38): rețeaua stă în browser, după amprentă (`retea`, SHA-256 a octeților
+ * „CVM1”); documentul ține numele fișierului, triunghiurile, cutia rețelei în unitățile fișierului, așezarea, celula câmpului
+ * și mărimea rețelei așezate (mm, cu colțul de jos în originea elementului), ca planșa să arate chenarul și fără octeți.
+ * Matricea compusă a elementului e o similitudine, ca la relief.
+ */
+export type FormaModel = {
+  tip: 'model'; retea: string; fisier: string; triunghiuri: number;
+  cutie: { min: [number, number, number]; max: [number, number, number]; [cheie: string]: unknown };
+  asezare: AsezareModel; celula: number; marime: [number, number, number];
+  [cheie: string]: unknown;
+};
+/** O formă fără contur (relieful, modelul 3D): nu se taie ca un contur și nu intră în ușile vectorilor. */
+export type FormaFaraContur = FormaRelief | FormaModel;
+/** O formă cu contur (toate, în afară de relief și model): ce primesc conturul, clicul pe linie, CAM-ul 2D și ușile de export. */
+export type FormaContur = Exclude<FormaDoc, FormaFaraContur>;
+/** Forma n-are contur (relief sau model 3D, ADR 0310 §1, ADR 0350 §1). */
+export function faraContur(f: FormaDoc): f is FormaFaraContur {
+  return f.tip === 'relief' || f.tip === 'model';
+}
+/** Plafonul triunghiurilor unui model (ADR 0350 §2, întrebarea 3). */
+export const TRIUNGHIURI_MODEL_MAXIM = 5_000_000;
+/** Cel mai mare unghi liber al așezării, în grade (`src/model3d/asezare.ts`, `UNGHI_MAXIM`). */
+export const UNGHI_MODEL_MAXIM = 36_000;
 /** Cel mult atâtea straturi într-un relief (ADR 0311 §1). */
 export const STRATURI_RELIEF_MAXIM = 32;
 /** Celulele pe o latură a unui relief (ADR 0311 §1, răspunsul 4a la ADR 0310) și marginile celulei, în mm. */
@@ -535,7 +571,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 37; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 38; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {
@@ -561,7 +597,7 @@ export function esteCaleDeschisa(f: FormaDoc): boolean {
 }
 
 export function areArce(f: FormaDoc): boolean {
-  if (f.tip === 'relief') return false;
+  if (faraContur(f)) return false;
   if (f.tip === 'cale') return f.varfuri.some((x) => x.s.tip === 'A');
   return f.tip === 'cerc' || f.razaColt > 0;
 }

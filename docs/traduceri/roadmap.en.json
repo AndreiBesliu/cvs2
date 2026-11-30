@@ -349,6 +349,10 @@
       "ro": "3.Xh-3 (fereastra bibliotecii)",
       "en": "3.Xh-3 (the library window)"
     },
+    "0d7429f3e7d23b28": {
+      "ro": "Rețeaua modelului în fișierul `.cvs2`",
+      "en": "The model's mesh in the `.cvs2` file"
+    },
     "0da09ca333b050bc": {
       "ro": "Centrarea pe foaie",
       "en": "Centring on the sheet"
@@ -624,6 +628,10 @@
     "18e901918b997ed3": {
       "ro": "Tăierea în panouri",
       "en": "Cutting into panels"
+    },
+    "18fb8ae2be0df927": {
+      "ro": "**Documentul v38: forma `model`** (ADR 0350 §1, „Implementarea 20.1↑c-5”; numărul dat de sesiunea principală, după v37): elementul ține amprenta rețelei, numele fișierului, triunghiurile, cutia, așezarea, celula și mărimea rețelei așezate; schema ușii (`src/model/schemaDocument.ts`), migrarea v37 → v38 (doar numărul; un v37 cu forma `model` e refuzat), `faraContur` (tăierea, ușile vectorilor, plăcuțele, cotele, CAM-ul 2D și transformările sar modelul, ca relieful; scalarea din mânere doar uniformă). Nicio operație nu referă încă un model. Oracolul documentului, partea v38 (`problemeModeleO`), cazurile pe hârtie (6 valide, 27 de refuzuri), `test/unit/document.v38.oracol.test.ts`, corpusul de aur la v38 (piesa „Vaza”). Fără interfață încă: importul pe planșă vine în 20.1↑c-7, rețeaua în fișierul `.cvs2` în 20.1↑c-6.",
+      "en": "**Document v38: the `model` shape** (ADR 0350 §1, “Implementation 20.1↑c-5”; the number given by the main session, after v37): the element holds the mesh fingerprint, the file name, the triangles, the box, the placement, the cell and the size of the placed mesh; the door schema (`src/model/schemaDocument.ts`), the v37 → v38 migration (only the number; a v37 with the `model` shape is refused), `faraContur` (cutting, the vector doors, the plates, the dimensions, the 2D CAM and the transforms skip the model, as they do the relief; scaling from the handles only proportional). No operation refers to a model yet. The document oracle, the v38 part (`problemeModeleO`), the cases on paper (6 valid, 27 refusals), `test/unit/document.v38.oracol.test.ts`, the golden corpus at v38 (the “Vase” piece). No interface yet: the import onto the board comes in 20.1↑c-7, the mesh in the `.cvs2` file in 20.1↑c-6."
     },
     "19093c54d4ba0aa1": {
       "ro": "da; **pachetul la ateliere**",
@@ -2569,6 +2577,10 @@
       "ro": "Calculul CAM în bazinul de workere, adus din etapa 4",
       "en": "CAM computing in the worker pool, brought forward from stage 4"
     },
+    "6cfd477e4cad09f2": {
+      "ro": "**Rețeaua modelului în fișierul `.cvs2`** (ADR 0350 §2, ADR 0370 §3): felul nou de resursă `model`, sub `resurse/modele/<amprenta>.cvm`, cu octeții canonici „CVM1” (`src/app/fisierCvs2.ts`); „Salvează ca fișier…” strânge rețelele pe care le numește documentul, iar „Deschide un fișier…” le pune în baza modelelor (`src/app/proiectFisier.ts`); „Fără imagini și reliefuri” le lasă și pe ele afară. Corpusul și oracolul Python, cu rețeaua unui triunghi pe hârtie; proba unitară a formatului; otrăvurile 3 / 3. Strângerea și punerea la loc din browser se probează în e2e cu 20.1↑c-7, când un model se poate pune pe planșă.",
+      "en": "**The model's mesh in the `.cvs2` file** (ADR 0350 §2, ADR 0370 §3): the new resource kind `model`, under `resurse/modele/<amprenta>.cvm`, with the canonical “CVM1” bytes (`src/app/fisierCvs2.ts`); “Save as file…” gathers the meshes the document names, and “Open a file…” puts them in the models' database (`src/app/proiectFisier.ts`); “Without images and reliefs” leaves them out too. The corpus and the Python oracle, with the mesh of one triangle on paper; the unit test of the format; the poisons 3 / 3. Gathering and restoring from the browser are tested in e2e with 20.1↑c-7, when a model can be put on the board."
+    },
     "6d2b44c49be4450e": {
       "ro": "Printează o elice de barcă (fila „Elice”, piesa „Elice de barcă”: cea implicită, Ø40 cu 3 palete, apoi una cu capac), fără suport, cu partea dinspre barcă pe masă și cu o margine de aderență (brim) din slicer: butucul trebuie să intre pe un ax LEGO, iar dedesubtul paletelor să nu cadă; încearc-o în apă, pe un motor LEGO",
       "en": "Print a boat propeller (the “Propeller” tab, the “Boat propeller” piece: the default one, Ø40 with 3 blades, then one with a cap), without supports, boat side down on the bed and with a brim from the slicer: the hub must fit a LEGO axle, and the underside of the blades must not sag; try it in water, on a LEGO motor"
@@ -2900,6 +2912,10 @@
     "7a561c49522909ee": {
       "ro": "**Simularea și verificarea;** calibrarea; celelalte contracte",
       "en": "**Simulation and verification;** calibration; the other contracts"
+    },
+    "7a7df0108c70c84a": {
+      "ro": "Documentul v38: forma `model`",
+      "en": "Document v38: the `model` shape"
     },
     "7a9b8ac2c3b55d67": {
       "ro": "3.Cp (întinzătorul șenilei, ADR 0287)",

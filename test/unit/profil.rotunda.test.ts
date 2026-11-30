@@ -35,7 +35,7 @@ const CALE: Liber = {
 };
 function doc(operatii: readonly Liber[], forma: Liber = DREPTUNGHI): Liber {
   return {
-    schema: 37, rev: 0,
+    schema: 38, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

@@ -680,6 +680,7 @@ export const roExport = {
   'export.lista.forma.dreptunghi': 'dreptunghi {latime} × {inaltime}',
   'export.lista.forma.cerc': 'cerc R{raza}',
   'export.lista.forma.relief': 'relief {latime} × {inaltime}',
+  'export.lista.forma.model': 'model 3D {latime} × {inaltime}',
   'export.lista.forma.cale': {
     one: 'cale {latime} × {inaltime}, {n} segment', few: 'cale {latime} × {inaltime}, {n} segmente', other: 'cale {latime} × {inaltime}, {n} de segmente',
   },

@@ -38,8 +38,8 @@ le redeschide. Sonda: `docs/faza2/sonde/s5-relief` (§4.3, §4.4).
 
 ### 1. Modelul e un element al piesei, cu rețeaua lui (întrebarea 1)
 
-- **Forma nouă `model`**, pe un nod `element`, lângă vectori și reliefuri, în documentul v33 (numărul se cere sesiunii
-  principale la commit-ul migrării). Piesa cu model se pune pe foi și de mai multe ori, ca orice piesă.
+- **Forma nouă `model`**, pe un nod `element`, lângă vectori și reliefuri, în documentul v38 (numărul l-a dat sesiunea
+  principală: v33–v37 au intrat între timp, pe alte linii). Piesa cu model se pune pe foi și de mai multe ori, ca orice piesă.
 - **Ce ține documentul** (puțin, ca la relief): amprenta rețelei, numele fișierului, numărul triunghiurilor, cutia
   rețelei (ca planșa să arate chenarul și fără octeți), unitatea, așezarea (§3) și celula câmpului (§4).
 - **Ce nu ține:** triunghiurile. Ele stau în browser, după amprentă (§2).
@@ -207,7 +207,7 @@ deodată, ca marginea reliefului. Merge la fel pe modele și pe reliefuri (într
 |---|---|---|
 | 20.1↑a | Oracolul (`test/oracles/model3d.ts`) și contractul (ADR 0351): rețeaua canonică, așezarea, câmpul; cazurile pe hârtie, controalele negative | raportul (nimic în aplicație) |
 | 20.1↑b | Nucleul (`src/model3d/`): cititorul STL, rețeaua și amprenta, așezarea, câmpul conservativ pe benzi, workerul modelului; corpusul Python al STL-ului | cifrele pe un STL mare (sonda) |
-| 20.1↑c | Documentul v33 (forma `model`), baza `cncvs2-modele`, „Importă…” cu fereastra „Model 3D”, modelul umbrit pe planșă, secțiunea Modelul | un STL pe planșă |
+| 20.1↑c | Documentul v38 (forma `model`), baza `cncvs2-modele`, „Importă…” cu fereastra „Model 3D”, modelul umbrit pe planșă, secțiunea Modelul | un STL pe planșă |
 | 20.1↑d | Finisarea și degroșarea pe model (cusătura câmpului, rolul „Model 3D”, rândurile exportului), invarianta în poartă, „Modelul / Tăiat” | treptele și semisfera, simulate |
 | 20.1↑e | OBJ și 3MF, cu corpusurile lor | un OBJ, un 3MF |
 | 20.1↑f | Zonele (dreptunghi, vectori, conturul modelului, sărirea zonei din jur, nivelul din jur), pe modele și pe reliefuri | o finisare doar pe o parte a modelului |
@@ -216,7 +216,7 @@ deodată, ca marginea reliefului. Merge la fel pe modele și pe reliefuri (într
 | 20.1↑i | 3DS, VRML, DXF 3D; „Fă relief din model” | un fișier vechi; modelul ca strat de relief |
 | 20.1↑j | STL-ul mare (1–5 M de triunghiuri): timpul și memoria măsurate, plafonul | un model mare |
 
-O felie cu schemă nouă (c; f și g, dacă zona și `deLa` nu încap în v33) își cere numărul sesiunii principale.
+O felie cu schemă nouă (c; f și g, dacă zona și `deLa` nu încap în v38) își cere numărul sesiunii principale.
 
 ### 11. Mărimea
 
@@ -299,6 +299,44 @@ ea nu importă încă nucleul, deci pornirea și totalul rămân cum erau.
   amprenta 0,10 s, câmpul la 0,1 mm (2000²) 1,8 s; una de 4 500 000 (225 MB): 0,36 s, 0,41 s și 4,6 s.
 - **Nedovedit încă:** amprenta câmpului în browser față de Node (vine cu proba e2e din 20.1↑c; nucleul are doar
   + − × ÷, comparații și trigonometria proprie).
+
+## Implementarea (20.1↑c-5): documentul v38
+
+Gata pe 30.11.2026, fără interfață (importul pe planșă vine în 20.1↑c-7). Numărul v38 l-a dat sesiunea principală, după
+v37 (relieful, `reteta`). Contractul formei, precizat aici, ca oracolul (`test/oracles/document.ts`, partea v38) să-l citească
+de aici, nu din cod:
+
+- **Forma:** `{ tip: 'model', retea, fisier, triunghiuri, cutie, asezare, celula, marime }`, pe un nod `element`.
+  - `retea`: amprenta rețelei canonice (ADR 0351 §1), 64 de cifre hexazecimale mici.
+  - `fisier`: numele fișierului importat, un text de 1 … 200 de caractere (numele elementului rămâne `nume`).
+  - `triunghiuri`: un întreg în [1, 5 000 000] (§2, plafonul).
+  - `cutie`: `{ min, max }`, câte trei numere finite, cu min ≤ max pe fiecare axă: cutia rețelei în unitățile fișierului.
+  - `asezare` (ADR 0351 §2), fiecare câmp opțional, lipsa = valoarea neutră: `unitate` (mm / inch / cm / m), `fata` (cele 6),
+    `tura` (0 … 3), `unghiuri` (trei numere finite în ±36 000), `oglX` și `oglY` (boolean), `scara` (trei numere finite în
+    (0, 10 000], ca plafonul scării unui nod).
+  - `celula`: ca a unui relief, în [0,001, 100] mm.
+  - `marime`: mărimea rețelei așezate (mm, cu colțul de jos în originea elementului, ADR 0351 §2.6), trei numere finite în
+    [0, 10 000]; ⌈marime[0] / celula⌉ și ⌈marime[1] / celula⌉ cel mult 8192. E o dată derivată din rețea și din așezare,
+    ținută ca planșa să arate chenarul și fără octeți; o așezare nouă o scrie din nou, odată cu calculul.
+  - Câmpurile necunoscute ale formei, ale cutiei și ale așezării se păstrează.
+- **Matricea compusă** a elementului e o similitudine, ca la relief.
+- **Nicio operație nu referă un model** la v38: finisarea și degroșarea lui vin cu felia 20.1↑d (lărgesc doar judecata
+  operației, fără câmp nou). Un model nu e un contur: tăierea, ușile vectorilor, plăcuțele, cotele și CAM-ul 2D îl sar
+  (`faraContur`, `src/model/document.ts`), ca pe relief.
+- **Scalarea din mânere** e doar uniformă: înmulțește scara așezării și mărimea, cu celula neschimbată și grila în plafon;
+  pe o axă sau înclinată, refuzul `model-neuniform` (scara pe axe e a panoului).
+- **Migrarea v37 → v38** schimbă doar numărul; un v37 cu forma `model` e refuzat, cu motiv.
+- **Probele:** cazurile pe hârtie `VALIDE_V38` / `REFUZATE_V38` (`test/oracles/document.cazuri.ts`, 6 valide și 27 de
+  refuzuri), `test/unit/document.v38.oracol.test.ts`, corpusul de aur la v38 (piesa „Vaza”).
+
+## Implementarea (20.1↑c-6): rețeaua în fișierul `.cvs2`
+
+Gata pe 30.11.2026. Felul nou de resursă `model` al fișierului proiectului (ADR 0370 §3): octeții canonici „CVM1” ai rețelei
+(ADR 0351 §1), sub `resurse/modele/<amprenta>.cvm`, cu amprenta lor SHA-256 verificată la deschidere, ca la celelalte
+resurse. „Salvează ca fișier…” strânge rețelele pe care le numește documentul (o rețea lipsă din browser se numără la
+„lipsă”), „Deschide un fișier…” le pune în baza modelelor, iar „Fără imagini și reliefuri” le lasă și pe ele afară (eticheta
+bifei rămâne a liniei Proiectelor). Corpusul (`scripts/cvs2-corpus.ts`) și oracolul Python (`test/oracles-py/cvs2_fisier.py`)
+au rețeaua unui triunghi, cu octeții pe hârtie.
 
 ## Respinse
 
