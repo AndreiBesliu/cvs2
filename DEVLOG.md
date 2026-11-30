@@ -18595,3 +18595,17 @@ publicare a lui `3969b5ac` a raportat completul roșu). **Completed:** 30.11, 03
   uneltele”. 12 / 12; controlul fără așteptare cade la pază; otrăvurile 3 / 3.
 - **Registrul:** decizia, regula în `CLAUDE.md` (lângă limita probelor lungi), lecția în nota sesiunii principale.
 
+## 2026-11-30 — Sesiunea principală: unirea 108 (Relieful 2: 19.1↑c–i, documentul v37) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei reliefului (`f7042855`, PR-ul #91).
+**Started:** 30.11, 02:35 (`unire-3011h`, pregătită înaintea raportului). **Completed:** 30.11, 04:10.
+
+- **Unirea:** `f7042855` peste unirea 107 (3.Bd), în `a30bf118`; fără ciocniri de cod (fișa etapei 3, catalogul controalelor,
+  traducerile, ca de obicei).
+- **Porțile:** completul unirii pe `9d450cfb` (46329745544), verde: unit 11 699 / 0, e2e 1 194 / 1 194, funcțiile pe
+  emulatoare 146 / 146, paginile 64 / 64. Porțile liniei, verzi pe `f7042855`: rapidul și completul 46324936132 (e2e 1 193 / 1 193, funcțiile pe emulatoare 146 / 146, paginile 64 / 64); suita unitară, local, 11 686 / 0.
+- **Registrul:** paragraful de stare al feliilor 19.1↑c–i (linia nu scrisese în `CLAUDE.md`), numerele schemei
+  (documentul e v37; v38, „3D din modele”; v39 liber), decizia, indexul liniilor.
+- **Mărimea:** pornirea 113,9 kB (cu ușa și cu Atelierul 120,2 / 125), totalul 1 038,3 / 1 200, `/admin`
+  139,6 / 200.
+
