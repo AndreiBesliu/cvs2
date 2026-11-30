@@ -157,6 +157,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 30.11.2026, seara (după unirile 117–120)
 
+- **Publicarea, 30.11, seara:** `5d3dc381` (unirile 115–116: modelul 3D pe planșă, ADR 0342) e pe test din 20:18
+  (completul de pe `main` 46465055469, verde: unit 11 776 / 0, e2e 1 199 / 1 199, funcțiile pe emulatoare 146 / 146;
+  `publica.yml` 46482815324); `f208cb46` (unirile 117–120: cotele șterse cu vectorul, unealta Arc, culorile
+  categoriilor, fișa plăcii 16) e pe test din 20:58 (completul 46476881617, verde: unit 11 815 / 0, e2e 1 206 / 1 206,
+  funcțiile pe emulatoare 146 / 146; `publica.yml` 46489657359). Probele de fum, bune. **Pe test e tot ce e în `main`.**
 - **30.11, seara: 10.4↑m, 6.X↑, 3.Be (ale sesiunii principale) și 16.B↑f (fișa plăcii 16, linia frezelor), unite în
   `main`** (`fdfa9156`, `d66dcb58`, `548f56c9`, `cc211963`; PR-urile `#112`, `#114`, `#115`, `#110`). Stiva
   `unire-3011s`, completul 46462989265, verde; 16.B↑f, doar fișierele plăcii. **Publicarea:** lotul pleacă pe test acum.

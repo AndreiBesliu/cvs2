@@ -18972,3 +18972,12 @@ modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
 - **Stiva `unire-3011s`** (`fdfa9156`, `d66dcb58`, `548f56c9`): completul 46462989265, verde.
 - **`cc211963`** (16.B↑f, `58e601e3`, PR-ul `#110`): doar fișierele plăcii 16 și proba documentației; rapidul, verde.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-11-30 — Sesiunea principală: publicarea pe test a unirilor 115–120 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare („Pe test publici liber”). **Started:** 30.11, 18:45. **Completed:** 30.11, 21:00.
+
+- **`5d3dc381`** (unirile 115–116): completul de pe `main` 46465055469 și rapidul, verzi; `publica.yml` 46482815324,
+  verde; pe test din 20:18; proba de fum, bună.
+- **`f208cb46`** (unirile 117–120): completul de pe `main` 46476881617 (unit 11 815 / 0, e2e 1 206 / 1 206, funcțiile pe
+  emulatoare 146 / 146) și rapidul, verzi; `publica.yml` 46489657359, verde; pe test din 20:58; proba de fum, bună.
