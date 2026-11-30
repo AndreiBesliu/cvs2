@@ -199,18 +199,17 @@ export type Trepte =
   | { readonly ok: true; readonly trepte: readonly Treapta3D[]; readonly consola: Consola | null; readonly straturi: number }
   | { readonly ok: false; readonly motiv: 'deschisa' | 'normalizare' | 'offset'; readonly z: number; readonly detaliu?: string };
 
-/**
- * Lărgirea unei regiuni cu `d` (mm), pentru consolă: contururile ei lărgite (exteriorul trigonometric, golurile orare), ori
- * motivul refuzului. O dă `consola.ts` (offsetul lui Cavalier); modulul de aici n-o aduce.
- */
-export type Largire = (contururi: readonly Contur[], d: number) =>
-  { readonly ok: true; readonly contururi: readonly Contur[] } | { readonly ok: false; readonly detaliu: string };
-
-/** Consola de căutat: toleranța (mm) și lărgirea. Lipsă: treptele, fără consolă (`consola: null`). */
-export type CautaConsola = { readonly toleranta: number; readonly largeste: Largire };
-
 /** Vârfurile contururilor (cu arcele lor), pentru o reuniune nonzero. */
 const varfuri = (c: readonly Contur[]): (readonly Varf[])[] => c.map((x) => x.varfuri);
+
+/**
+ * Reuniunea (nonzero) a două figuri par-impar, orientată după adâncime, cu aria ei; ori motivul normalizării. Consola
+ * imprimantei (`consola.ts`) o folosește pe treptele vecine.
+ */
+export function reuniune(a: readonly Contur[], b: readonly Contur[]):
+  { readonly ok: true; readonly contururi: Contur[]; readonly arie: number } | { readonly ok: false; readonly detaliu: string } {
+  return figura([...varfuri(a), ...varfuri(b)]);
+}
 
 /**
  * Umbra plasei văzută de sus (felia 3.Ct): reuniunea (nonzero) secțiunilor de pe mijlocul fiecărui strat de grosimea `strat`
@@ -253,42 +252,33 @@ function identice(a: readonly Contur[], b: readonly Contur[]): boolean {
 }
 
 /**
- * Treptele plasei: straturile de grosimea `strat` (de la cel mai de jos punct; ultimul, cât a rămas), tăiate pe mijlocul lor,
- * cele egale la rând unite într-o treaptă; straturile goale (un gol între corpuri) nu fac treaptă. Cu `consola`, prima
- * consolă: primul strat care iese din cel de dedesubt lărgit cu `toleranta` (mm) cu mai mult de `EPS_ARIE`, ori care stă
- * peste un strat gol.
+ * Treptele plasei: primul strat de grosimea `strat1` (implicit `strat`, ca la feliatorul imprimantei, felia 3.Cu-1), apoi câte
+ * `strat` (de la cel mai de jos punct; ultimul, cât a rămas), tăiate pe mijlocul lor, cele egale la rând (aceeași regiune, la
+ * `EPS_ARIE`) unite într-o treaptă; straturile goale (un gol între corpuri) nu fac treaptă. Consola (`consola: null` aici) o
+ * socotește imprimanta pe treptele vecine (`consolaIntre`, în `consola.ts`): o treaptă începe doar unde stratul se schimbă.
  */
-export function trepte(T: Float32Array | Float64Array, o: { readonly strat: number; readonly consola?: CautaConsola }): Trepte {
+export function trepte(T: Float32Array | Float64Array, o: { readonly strat: number; readonly strat1?: number }): Trepte {
   let zmin = Infinity, zmax = -Infinity;
   for (let k = 2; k < T.length; k += 3) { const z = T[k]!; if (z < zmin) zmin = z; if (z > zmax) zmax = z; }
   if (!(zmax > zmin)) return { ok: true, trepte: [], consola: null, straturi: 0 };
-  const P = pregateste(T);
-  const n = Math.max(1, Math.ceil((zmax - zmin) / o.strat - 1e-9));
+  const P = pregateste(T), H = zmax - zmin, h1 = o.strat1;
+  // Fără `strat1`, straturile sunt cele de la 3.Cs, la bit (zmin + k · strat).
+  const n = h1 === undefined ? Math.max(1, Math.ceil(H / o.strat - 1e-9)) : H <= h1 ? 1 : 1 + Math.ceil((H - h1) / o.strat - 1e-9);
+  const jos0 = (k: number): number => (h1 === undefined ? zmin + k * o.strat : k === 0 ? zmin : zmin + h1 + (k - 1) * o.strat);
   const lista: { z0: number; z1: number; contururi: readonly Contur[]; arie: number }[] = [];
-  let consola: Consola | null = null;
   let jos: { contururi: readonly Contur[]; arie: number } | null = null;
   for (let k = 0; k < n; k++) {
-    const z0 = zmin + k * o.strat, z1 = Math.min(zmin + (k + 1) * o.strat, zmax), z = (z0 + z1) / 2;
+    const z0 = jos0(k), z1 = Math.min(jos0(k + 1), zmax), z = (z0 + z1) / 2;
     const s = sectiunePregatita(P, z);
     if (!s.ok) return { ok: false, motiv: s.motiv, z, ...(s.detaliu === undefined ? {} : { detaliu: s.detaliu }) };
     if (s.contururi.length === 0) { jos = { contururi: [], arie: 0 }; continue; }
     let aceeasi = false;
-    if (jos !== null && jos.contururi.length === 0) { if (o.consola) consola ??= { z, arie: s.arie }; }
-    else if (jos !== null) {
+    if (jos !== null && jos.contururi.length > 0) {
       if (identice(jos.contururi, s.contururi)) aceeasi = true;
       else {
-        const u = figura([...varfuri(jos.contururi), ...varfuri(s.contururi)]);
+        const u = reuniune(jos.contururi, s.contururi);
         if (!u.ok) return { ok: false, motiv: 'normalizare', z, detaliu: u.detaliu };
         aceeasi = u.arie - jos.arie <= EPS_ARIE && u.arie - s.arie <= EPS_ARIE;
-        if (!aceeasi && u.arie - jos.arie > EPS_ARIE && consola === null && o.consola) {
-          const larg = o.consola.largeste(jos.contururi, o.consola.toleranta);
-          if (!larg.ok) return { ok: false, motiv: 'offset', z, detaliu: larg.detaliu };
-          const conturLarg = larg.contururi;
-          const arieLarga = conturLarg.reduce((a, c) => a + arieCuSemn(c), 0);
-          const ul = figura([...varfuri(conturLarg), ...varfuri(s.contururi)]);
-          if (!ul.ok) return { ok: false, motiv: 'normalizare', z, detaliu: ul.detaliu };
-          if (ul.arie - arieLarga > EPS_ARIE) consola = { z, arie: ul.arie - arieLarga };
-        }
       }
     }
     const ultima = lista[lista.length - 1];
@@ -296,5 +286,5 @@ export function trepte(T: Float32Array | Float64Array, o: { readonly strat: numb
     else lista.push({ z0, z1, contururi: s.contururi, arie: s.arie });
     jos = s;
   }
-  return { ok: true, trepte: lista, consola, straturi: n };
+  return { ok: true, trepte: lista, consola: null, straturi: n };
 }

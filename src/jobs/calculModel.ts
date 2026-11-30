@@ -19,10 +19,11 @@ export type CerereModel =
   | {
     /**
      * Vectorii unei piese 3D (ADR 0342, felia 3.Ct): plasa (rețeaua canonică, ori plasa dublă a unui `.cvd`), așezată ca
-     * modelul, apoi treptele, umbra sau secțiunea la `z`, în straturi de `strat` mm.
+     * modelul, apoi treptele, umbra sau secțiunea la `z`, în straturi de `strat` mm (treptele imprimantei, cu primul strat de
+     * `strat1`, felia 3.Cu-1).
      */
     readonly tip: 'vectori'; readonly plasa: Float32Array<ArrayBuffer> | Float64Array<ArrayBuffer>; readonly asezare: Asezare3D;
-    readonly fel: FelVectori; readonly strat: number; readonly z?: number;
+    readonly fel: FelVectori; readonly strat: number; readonly strat1?: number; readonly z?: number;
   }
   | {
     readonly tip: 'camp'; readonly retea: Retea; readonly asezare: Asezare3D;
@@ -97,7 +98,9 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
   const rauA = motivAsezare(c.asezare);
   if (rauA !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauA }, transfer: [] };
   if (c.tip === 'vectori') {
-    const a = asaza(c.plasa, c.asezare), r = vectoriPlasei(a.T, { fel: c.fel, strat: c.strat, ...(c.z === undefined ? {} : { z: c.z }) });
+    const a = asaza(c.plasa, c.asezare), r = vectoriPlasei(a.T, {
+      fel: c.fel, strat: c.strat, ...(c.strat1 === undefined ? {} : { strat1: c.strat1 }), ...(c.z === undefined ? {} : { z: c.z }),
+    });
     if (!r.ok) return { raspuns: { tip: 'vectori', ok: false, motiv: r.motiv, ...(r.z === undefined ? {} : { z: r.z }) }, transfer: [] };
     return { raspuns: { tip: 'vectori', ok: true, grupuri: r.grupuri, marime: a.marime }, transfer: [] };
   }

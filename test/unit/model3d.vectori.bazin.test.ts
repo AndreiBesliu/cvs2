@@ -69,3 +69,15 @@ test('o așezare greșită se refuză cu motivul ei', async () => {
   assert.ok(r.tip === 'vectori' && !r.ok);
   assert.equal(r.motiv, 'scara');
 });
+
+test('treptele pentru imprimantă: cu primul strat al feliatorului (`strat1`), straturile pornesc de la el', async () => {
+  const turn = new Float64Array([...cutie(0, 0, 0, 20, 20, 0.3), ...cutie(5, 5, 0.25, 15, 15, 1.3)]);
+  const r = await modelInBazin({ tip: 'vectori', plasa: turn, asezare: {}, fel: 'trepte', strat: 0.2, strat1: 0.3 });
+  assert.ok(r.tip === 'vectori' && r.ok);
+  assert.equal(r.grupuri.length, 2);
+  aproape(r.grupuri[0]!.z1, 0.3);
+  // fără el, al doilea strat (0,2–0,4) e deja turnul
+  const v = await modelInBazin({ tip: 'vectori', plasa: turn, asezare: {}, fel: 'trepte', strat: 0.2 });
+  assert.ok(v.tip === 'vectori' && v.ok);
+  aproape(v.grupuri[0]!.z1, 0.2);
+});

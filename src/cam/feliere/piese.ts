@@ -10,7 +10,7 @@
  */
 import { conturDeTaiat } from '../contur.ts';
 import { formeDupaCnc } from './dupaCnc.ts';
-import type { Treapta } from './trepte.ts';
+import type { BandaData, Treapta } from './trepte.ts';
 import type { Contur } from '../../geom/conturBaza.ts';
 import { cutieContur, uneste, CUTIE_GOALA, type Cutie } from '../../geom/cutie.ts';
 import { arieCuSemn } from '../../geom/contur.ts';
@@ -27,11 +27,13 @@ export type SursaFeliere =
 
 /**
  * O piesă de imprimat: instanța, numele obiectului pentru imprimantă, formele (în coordonatele patului, par-impar), înălțimea
- * și, la o piesă „după CNC”, treptele (zonele care se opresc mai jos; golurile prin tot sunt deja în forme).
+ * și, la o piesă „după CNC”, treptele (zonele care se opresc mai jos; golurile prin tot sunt deja în forme). O piesă Easy 3Draw
+ * (felia 3.Cu-1) are benzile ei, date așa cum sunt (`benzi`, cu prima bandă = `contururi`); atunci treptele nu contează.
  */
 export type PiesaPlata = {
   readonly id: string; readonly nume: string; readonly eticheta: string; readonly contururi: readonly Contur[]; readonly inaltime: number;
   readonly trepte?: readonly Treapta[];
+  readonly benzi?: readonly BandaData[];
 };
 
 /** Marginea patului lăsată liberă pe fiecare latură (mm), până se măsoară linia de curățare a imprimantei (ADR 0191). */

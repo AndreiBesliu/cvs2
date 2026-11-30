@@ -33,8 +33,10 @@ o('C02', CV, "  if (o.length !== 8 + 72 * n) return { ok: false, motiv: 'format'
 o('C03', CV, "    if (!Number.isFinite(x)) return { ok: false, motiv: 'format' };\n", "", 'unit', 'un număr nefinit primit')
 o('C04', CV, "  if (n === 0) return { ok: false, motiv: 'fara-triunghiuri' };\n", "", 'unit', 'plasa fără triunghiuri primită')
 o('C05', CV, "const x = d.getFloat64(8 + 8 * k, true);", "const x = d.getFloat64(8 + 8 * k, false);", 'unit', 'numerele citite big-endian')
-o('S01', S, "if (jos !== null && jos.contururi.length === 0) { if (o.consola) consola ??= { z, arie: s.arie }; }",
-  "if (jos !== null && jos.contururi.length === 0) consola ??= { z, arie: s.arie };", 'unit', 'golul socotit consolă și fără cererea ei')
+# S01, din 3.Cu-1: `trepte` nu mai socotește consola (o face `consolaIntre`, în `consola.ts`): ancora, pe întoarcerea ei.
+o('S01', S, "  return { ok: true, trepte: lista, consola: null, straturi: n };",
+  "  return { ok: true, trepte: lista, consola: lista.length > 1 && lista[1]!.z0 > lista[0]!.z1 + 1e-9 ? { z: lista[1]!.z0, arie: 1 } : null, straturi: n };",
+  'unit', 'golul socotit consolă și fără cererea ei')
 o('S02', S, "  zuri.push(zmax - eps);\n", "", 'unit', 'umbra fără secțiunea de lângă fața de sus (piramida întoarsă pierde fața)')
 o('S03', S, "    if (!s.ok) return s;\n    if (s.contururi.length === 0 ||", "    if (!s.ok) continue;\n    if (s.contururi.length === 0 ||", 'unit',
   'umbra unei plase deschise primită')

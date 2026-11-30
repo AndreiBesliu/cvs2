@@ -18,13 +18,14 @@ export type Vectori =
   | { readonly ok: true; readonly grupuri: readonly GrupVectori[] }
   | { readonly ok: false; readonly motiv: 'deschisa' | 'normalizare'; readonly z?: number; readonly detaliu?: string };
 
-export type CerereVectori = { readonly fel: FelVectori; readonly strat: number; readonly z?: number };
+/** `strat1`: grosimea primului strat al treptelor (ca la feliatorul imprimantei, felia 3.Cu-1); lipsă, `strat`. */
+export type CerereVectori = { readonly fel: FelVectori; readonly strat: number; readonly strat1?: number; readonly z?: number };
 
 export function vectoriPlasei(T: Float32Array | Float64Array, o: CerereVectori): Vectori {
   let zmax = 0;
   for (let k = 2; k < T.length; k += 3) if (T[k]! > zmax) zmax = T[k]!;
   if (o.fel === 'trepte') {
-    const r = trepte(T, { strat: o.strat });
+    const r = trepte(T, { strat: o.strat, ...(o.strat1 === undefined ? {} : { strat1: o.strat1 }) });
     if (!r.ok) return { ok: false, motiv: r.motiv === 'deschisa' ? 'deschisa' : 'normalizare', z: r.z, ...(r.detaliu === undefined ? {} : { detaliu: r.detaliu }) };
     return { ok: true, grupuri: r.trepte.map((t) => ({ z0: t.z0, z1: t.z1, contururi: t.contururi })) };
   }
