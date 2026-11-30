@@ -155,6 +155,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, după-amiaza (după a o sută paisprezecea unire din cloud)
+
+- **30.11, 15:45: frezele 16.B↑e-5 și e-6 unite în `main`** (`f0a50376`, unirea 114; PR-ul `#109`): rolul „pernă” în
+  Tăierea și grupul „Perna” în fereastra exportului. Arborele unirii are codul lui `d6878ac1`; completul 46413598697 și
+  rapidul, verzi. **Publicarea:** pe test e `2625c06c` din 15:25; bucla vârfului de acum, pornită.
+  - **Documentul din `main` e v39.** Următorul număr liber, v40.
+  - **La linii:** frezele, 16.B↑f (fișa plăcii etapei 16, fără mașină), pornită de linie; „3D din modele” așteaptă
+    cuvântul owner-ului pentru 20.1↑c-7; atelierul, relieful și exportul, fără felie pornită.
+  - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc; cuvântul pentru 20.1↑c-7; fondul semnului lui Easy
+    3Draw; creasta pernei la colțurile ascuțite și banda ei implicită (⌈2·D⌉).
+
 ## Starea pe 30.11.2026, la prânz (după a o sută treisprezecea unire din cloud)
 
 - **30.11, 13:55: frezele 16.B↑e-1…e-4 unite în `main`** (`5490cc8e`, unirea 113): perna ridicată (Raised Round),

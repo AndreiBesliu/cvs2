@@ -18835,3 +18835,14 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   verde; pe test din 15:25; proba de fum, bună.
 - PR-ul nou al ramurii frezelor: `AndreiBesliu/cvs2#109` (16.B↑e, cu e-5 și e-6).
 
+## 2026-11-30 — Sesiunea principală: unirea 114 (frezele, 16.B↑e-5 și e-6: perna în Tăierea și în fereastra exportului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei frezelor (`d6878ac1`, PR-ul #109).
+**Started:** 30.11, 15:30. **Completed:** 30.11, 15:45.
+
+- **Verificat înaintea unirii:** commit-ul e pe ramura liniei, cu `2625c06c` în el; rapidul 46413593679 și completul
+  46413598697, verzi (numerele, citite din jurnal); PR-ul `#109` deschis; fără `.lucru/`.
+- **Unirea:** `d6878ac1` în `f0a50376`; ciocnirea, doar în DEVLOG; codul, identic cu al commit-ului probat.
+- **Registrul:** paragraful pernei (rolul și grupul, regula probelor care numără rolurile), decizia, indexul liniilor,
+  nota sesiunii principale.
+
