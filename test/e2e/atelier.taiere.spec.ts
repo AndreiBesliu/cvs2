@@ -97,7 +97,7 @@ test('felul tăierii din butoane: rolul de acum apăsat; alt rol se scrie pe pie
   const sus = async (l: Locator): Promise<number> => (await l.boundingBox())?.y ?? Number.NaN;
   expect(await sus(taierea(page))).toBeLessThan(await sus(page.locator('input[data-camp="pozitie-x"]')));
   await expect(taierea(page).locator('legend')).toHaveText('Cum se taie');
-  await expect(taierea(page).locator('[data-rol]')).toHaveText(['Exterior', 'Interior', 'Pe linie', 'Buzunar', 'V-carve', 'Teșire', 'Incrustație în V', 'Incrustație cu pereți drepți']);
+  await expect(taierea(page).locator('[data-rol]')).toHaveText(['Exterior', 'Interior', 'Pe linie', 'Buzunar', 'V-carve', 'Teșire', 'Pernă', 'Incrustație în V', 'Incrustație cu pereți drepți']);
   await expect(taierea(page).locator('select')).toHaveCount(0);
   await expect(rol(page, 'exterior')).toHaveAttribute('aria-pressed', 'true');
   await rol(page, 'interior').click();
