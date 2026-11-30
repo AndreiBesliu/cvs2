@@ -180,6 +180,53 @@ urcă de la margine (ridicat) sau coboară (adâncit), ca o pernă. Două moduri
 margine (o parte îngustă iese mai joasă) sau scalată pe lățimea locală (aceeași înălțime pe toată forma, prin axa medială).
 Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul de jur împrejur, până la o margine aleasă.
 
+**Precizarea (16.B↑e, 30.11).** Ce înseamnă §4 pe geometrie, scris înaintea probelor:
+
+- **Secțiunea e cea a teșirii** (§3: V-ul, sfertul de cerc convex sau concav, linia frântă), citită **de la față**: la teșire
+  descrie muchia de sus a găurii; la perna ridicată, muchia de sus a insulei. Așa „convex” e mereu materialul bombat (gaura cu
+  muchia rotunjită, perna rotunjită), iar „concav” e scobit (gaura ca un bol, perna cu muchia scobită). H e înălțimea pernei
+  (adâncimea operației), w = w(H) lățimea secțiunii până la H (la V, H·tan(θ/2); la un sfert de cerc mai mic decât H sau la o
+  linie frântă care nu ajunge la H, capătul ei, după care peretele e vertical).
+- **Distanța cu semn** σ(p): distanța exactă la contur, pozitivă în regiune (contururile închise, citite par-impar, ca la
+  teșire), negativă în afara ei.
+- **Ținta pernei ridicate, înălțimea din distanță:** adâncimea sub față e min(H, S(w − σ)) pentru 0 < σ < w (secțiunea
+  oglindită: (0, 0) la σ = w, unde începe fața neatinsă a insulei), 0 pentru σ ≥ w, H pe bandă (−M ≤ σ ≤ 0) și 0 dincolo de ea
+  (foaia rămâne). M, **marginea**, e lățimea benzii coborâte de jur împrejur, cel puțin diametrul frezei. Pe un sfert de cerc
+  convex de rază H, perna urcă vertical de la contur și ajunge plată la σ = H, ca o jumătate de cilindru; o parte mai îngustă
+  decât 2w iese mai joasă (creasta ei sub față), cum spune §4.
+- **Perna adâncită, înălțimea din distanță, e chiar teșirea (§3)**: adâncimea min(H, S(σ)), până la axa medială.
+- **Cota pe un inel la δ** (cu semn: înăuntru, conturul, banda): Z(δ) = max pe r în [0, R] de T(δ + r) − h(r), cu T(σ) = minus
+  adâncimea țintei (nedescrescătoare în σ pe σ ≥ −M). E o margine de sus sigură (σ crește cu cel mult 1 pe mm, deci nicio țintă
+  din discul frezei nu e mai sus) și e exactă cât pe normala spre interior σ crește chiar cu 1 pe mm până la punctul maximului,
+  adică departe de axa medială. Lângă creasta unei părți mai înguste decât 2w, inelele de lângă axă rămân deasupra (niciodată
+  sub suprafață), dar suprafața tot iese: un punct de pe ea, la σ, e atins exact de inelul la δ = σ − r* (r*, raza la care se
+  ia maximul), al cărui drum spre el merge pe normală înaintea axei mediale; deci pe o parte îngustă rămâne doar creasta dintre
+  inele, ca pe una lată (proba pe o fâșie mai îngustă decât 2w). Maximul se ia ca la teșire (aceeași înjumătățire cu margini
+  sigure, cel mult 0,0005 mm peste el).
+- **Inelele:** de la creastă în afară, la δ = w − j·s (s, pasul lateral, în (0, R]), cât Z(δ) e sub față; apoi δ_H, cel mai mare
+  δ cu Z(δ) = −H (prin înjumătățire, între −R și w), inclusiv el; apoi banda, la δ_H − j·s, până la −(M − R), inclusiv el (freza
+  atinge marginea benzii, nu foaia de dincolo). Înăuntru, inelele regiunii decalate (`offsetRegiune`); pe contur (|δ| sub
+  rezoluție), conturul însuși; în afară, figura decalată în afară (`offsetFigura`, care umple și găurile mai mici decât banda).
+  Un inel gol (o parte mai îngustă decât δ) se sare.
+- **Trecerile și ordinea** ca la teșire: pe trecerea k, un inel doar dacă Z e sub nivelul k − 1, la max(Z, −nivel k); pe
+  trecere, inelele în ordinea δ descrescător (de la creastă spre banda din afară), fiecare buclă coborâtă din Z-ul de siguranță
+  cu avansul de plonjare. **Sensul e întors față de teșire:** materialul care rămâne e insula, deci la urcare buclele merg cu
+  regiunea în dreapta (exteriorul orar, găurile trigonometric), iar la opoziție invers.
+- **Fundul plat cu freza dreaptă** (răspunsul 4a): pe fiecare nivel L, buzunarul ei în banda lărgită până unde ținta trece de L,
+  {−M ≤ σ ≤ w − w(L) − 0,002}; apoi freza pernei, iar pe banda de la −H doar bucățile pe care freza dreaptă nu le-a atins (ca la
+  teșire). Felia 16.B↑e-2.
+- **Înălțimea scalată pe lățimea locală** (implicită, răspunsul 5a): σ se înlocuiește cu w·σ / (σ + e), e fiind distanța la axa
+  medială curățată (ca la V-carve), deci secțiunea se întinde pe toată semilățimea locală și creasta ajunge la față peste tot (la
+  perna adâncită, la H). Ținta nu mai e constantă pe inele, deci cota se ia pe puncte de-a lungul inelului (cu discul frezei lărgit
+  cât pasul dintre ele, ca Z-ul liniar dintre ele să rămână sigur). Felia 16.B↑e-3.
+- **Refuzurile** (pe lângă ale teșirii): marginea lipsă sau sub diametrul frezei la perna ridicată; până la feliile lor, freza
+  dreaptă pe perna ridicată (16.B↑e-2) și înălțimea scalată (16.B↑e-3), cu motiv.
+- **Sub-feliile:** e-1 lucrarea pură a pernei ridicate pe distanță (ținta, cota, inelele, banda, trecerile, sensul), cu probele pe
+  hârtie și pe oracolul simulării întâi; e-2 freza dreaptă pe bandă; e-3
+  înălțimea scalată; e-4 documentul (câmpul `perna` pe teșire: `{ sens: 'ridicat' | 'adancit', inaltime: 'latime' | 'distanta',
+  margine }`, cu numărul schemei cerut sesiunii principale), legarea în lucrare, oracolul documentului, corpusul de aur; e-5 rolul
+  în Tăierea și panoul; e-6 rândul din fereastra exportului. Fără câmpul `perna`, programul de azi, octet cu octet.
+
 ### §5 Roundover cu decalare
 
 Pe un profil pe o parte cu o freză profilată, bilă sau toroidală (16.A↑e-6, 16.A↑f-4), câmpul nou `decalare` (mm, cu semn):

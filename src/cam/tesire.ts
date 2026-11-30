@@ -117,7 +117,7 @@ export function latimeSectiune(s: SectiuneTesire, L: number): number {
 }
 
 /** Silueta frezei: înălțimea capătului deasupra vârfului la distanța r de axă (0 ≤ r ≤ R). */
-function silueta(s: SculaTesire): (r: number) => number {
+export function silueta(s: SculaTesire): (r: number) => number {
   const f = s.forma;
   if (f?.tip === 'profil') {
     const p = f.puncte;
@@ -143,6 +143,16 @@ export function cotaInel(s: SculaTesire, sec: SectiuneTesire, D: number, delta: 
   const R = s.diametru / 2, h = silueta(s);
   const A = (r: number): number => -Math.min(D, adancimeSectiune(sec, Math.max(0, delta - r)));
   const B = (r: number): number => -h(r);
+  const z = Math.min(0, maximSigur(R, A, B));
+  return z === 0 ? 0 : z;
+}
+
+/**
+ * Maximul pe r în [0, R] al lui A(r) + B(r), cu A nedescrescătoare și B necrescătoare: pe [a, b], cel mult A(b) + B(a), deci
+ * înjumătățirea păstrează doar bucățile a căror margine trece de cel mai bun punct găsit. Întoarce cea mai mare margine
+ * rămasă: niciodată sub maxim, cel mult `PRAG_COTA` peste el (afară de bucățile oprite la 200 000 de pași, care rămân sus).
+ */
+export function maximSigur(R: number, A: (r: number) => number, B: (r: number) => number): number {
   const N = 64;
   let jos = -Infinity;
   const stiva: [number, number][] = [];
@@ -160,8 +170,7 @@ export function cotaInel(s: SculaTesire, sec: SectiuneTesire, D: number, delta: 
     jos = Math.max(jos, A(m) + B(m));
     stiva.push([a, m], [m, b]);
   }
-  const z = Math.min(0, Math.max(sus, jos));
-  return z === 0 ? 0 : z;
+  return Math.max(sus, jos);
 }
 
 /** δ_D: cel mai mic δ cu Z(δ) = −D (Z nu crește cu δ), prin înjumătățire. */
@@ -193,23 +202,31 @@ function bucleLa(grupe: readonly Grupa[], delta: number): Contur[] | string {
 }
 
 /** Traseul teșirii: `fund` (freza dreaptă, întâi; gol dacă nu se montează) și `miscari` (freza teșirii). */
-export function traseuTesire(p: ParametriTesire): RezultatTesire {
+/** De ce teșirea (sau perna, ADR 0306 §4) nu se poate tăia, înaintea fundului plat: secțiunea, adâncimea, pasul, freza, contururile. */
+export function motivComun(p: ParametriTesire): string | null {
   const ms = motivSectiune(p.sectiune);
-  if (ms) return { ok: false, motiv: ms };
+  if (ms) return ms;
   const D = p.adancime, R = p.scula.diametru / 2, s = p.pasLateral;
-  if (!(D > 0 && Number.isFinite(D))) return { ok: false, motiv: `adâncimea teșirii trebuie să fie pozitivă (${D} mm)` };
-  if (!(p.pas > 0)) return { ok: false, motiv: `pasul pe trecere trebuie să fie pozitiv (${p.pas} mm)` };
-  if (!(R > 0 && Number.isFinite(R))) return { ok: false, motiv: `diametrul frezei trebuie să fie pozitiv (${p.scula.diametru} mm)` };
-  if (!(s > 0 && s <= R)) return { ok: false, motiv: `pasul lateral, de ${s} mm, trebuie să fie în (0, ${R}] (raza frezei): altfel rămâne material între inele` };
-  if (p.contururi.length === 0 || p.contururi.some((c) => !c.inchis)) return { ok: false, motiv: 'teșirea cere contururi închise' };
+  if (!(D > 0 && Number.isFinite(D))) return `adâncimea teșirii trebuie să fie pozitivă (${D} mm)`;
+  if (!(p.pas > 0)) return `pasul pe trecere trebuie să fie pozitiv (${p.pas} mm)`;
+  if (!(R > 0 && Number.isFinite(R))) return `diametrul frezei trebuie să fie pozitiv (${p.scula.diametru} mm)`;
+  if (!(s > 0 && s <= R)) return `pasul lateral, de ${s} mm, trebuie să fie în (0, ${R}] (raza frezei): altfel rămâne material între inele`;
+  if (p.contururi.length === 0 || p.contururi.some((c) => !c.inchis)) return 'teșirea cere contururi închise';
   const f = p.scula.forma;
   if (f?.tip === 'v') {
     const con = inaltimeConV(p.scula.diametru, f.unghi, f.varf ?? 0);
-    if (D > con + 1e-9) return { ok: false, motiv: `teșirea cere ${fix3(D)} mm, iar conul frezei în V (Ø${p.scula.diametru}, ${f.unghi}°) are ${fix3(con)} mm: coada ar freca peretele` };
+    if (D > con + 1e-9) return `teșirea cere ${fix3(D)} mm, iar conul frezei în V (Ø${p.scula.diametru}, ${f.unghi}°) are ${fix3(con)} mm: coada ar freca peretele`;
   }
   if (f?.tip === 'profil' && D > inaltimeProfil(f.puncte) + 1e-9) {
-    return { ok: false, motiv: `teșirea cere ${fix3(D)} mm, iar profilul frezei are ${fix3(inaltimeProfil(f.puncte))} mm: coada ar freca peretele` };
+    return `teșirea cere ${fix3(D)} mm, iar profilul frezei are ${fix3(inaltimeProfil(f.puncte))} mm: coada ar freca peretele`;
   }
+  return null;
+}
+
+export function traseuTesire(p: ParametriTesire): RezultatTesire {
+  const mc = motivComun(p);
+  if (mc) return { ok: false, motiv: mc };
+  const D = p.adancime, R = p.scula.diametru / 2, s = p.pasLateral;
   const Rf = p.fundPlat ? p.fundPlat.diametru / 2 : 0;
   if (p.fundPlat && !(Rf > 0 && p.fundPlat.pasLateral > 0 && p.fundPlat.pasLateral <= Rf)) {
     return { ok: false, motiv: `freza dreaptă a fundului (Ø${p.fundPlat.diametru}, pasul lateral ${p.fundPlat.pasLateral} mm): pasul trebuie să fie în (0, raza ei]` };
