@@ -789,6 +789,66 @@
   gap: 2px;
 }
 
+/*
+ * Un grup al extensiei (felia 3.Be): secțiunile dintre două linii despărțitoare. Cu o culoare aleasă (Setări › Bara), grupul
+ * are fundalul categoriei lui, ca să se găsească dintr-o privire; nuanța se amestecă cu ce e dedesubt, deci merge pe ambele
+ * teme, iar iconițele își păstrează culoarea. Grupul nu are margini interioare: nu lățește extensia.
+ */
+.grup-extensie {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--r-1);
+}
+
+.grup-extensie[data-culoare] {
+  background: color-mix(in oklab, var(--cat) var(--cat-tarie, 22%), transparent);
+}
+
+.grup-extensie[data-tarie='discreta'] {
+  --cat-tarie: 12%;
+}
+
+.grup-extensie[data-tarie='puternica'] {
+  --cat-tarie: 36%;
+}
+
+[data-culoare='albastru'] {
+  --cat: #2f6fed;
+}
+
+[data-culoare='turcoaz'] {
+  --cat: #0e9aa7;
+}
+
+[data-culoare='verde'] {
+  --cat: #2e9d4f;
+}
+
+[data-culoare='galben'] {
+  --cat: #d9a400;
+}
+
+[data-culoare='portocaliu'] {
+  --cat: #e8791a;
+}
+
+[data-culoare='rosu'] {
+  --cat: #d93a3a;
+}
+
+[data-culoare='roz'] {
+  --cat: #d6409f;
+}
+
+[data-culoare='violet'] {
+  --cat: #7c4ddb;
+}
+
+[data-culoare='gri'] {
+  --cat: #7a7f87;
+}
+
 /* Motivul unui refuz în extensie (oglindirea unei piese împărțite, ADR 0054). */
 .motiv-extensie {
   margin-left: var(--sp-2);

@@ -44,6 +44,7 @@ import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { elementeFoaie, elementeInstanta, matriceInstanta } from '../model/lume.ts';
+import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
 import {
   adaugaNod, arceInCubice, caleDinForma, caleDinNoduri, manereAfisate, manereNod, mutaManer, mutaNod, schimbaTipNod, stergeNod, tipNod, type FormaCale, type NodCuManere, type ParteNod,
@@ -694,6 +695,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Previzualizarea vie a transformării (felia 10.4↑j; Setări › Pânza, pornită implicit): documentul cum ar arăta cu gestul
   // de acum. Din el se desenează formele alese (conturul lor, peste pânză) și cotele foii; în document intră la eliberare.
   const previzualizareVie = useSetariPanza().previzualizare;
+  // Culorile categoriilor din extensia barei (felia 3.Be): alese de om în Setări › Bara.
+  const setariBarei = useSetariBara();
   const [docPreviz, setDocPreviz] = useState<Document | null>(null);
   const formePreviz = useMemo(() => {
     const f = docPreviz?.foi[indexFoaie];
@@ -1934,24 +1937,25 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             {butonCont}
           </span>
         );
+        // Un grup al extensiei (felia 3.Be): secțiunile dintre două linii despărțitoare, cu fundalul categoriei lor.
+        const grup = (c: CategorieBara, copii: ReactNode): ReactNode => (
+          <span className="grup-extensie" data-categorie={c} data-culoare={culoareCategorie(setariBarei, c) ?? undefined} data-tarie={setariBarei.tarie}>{copii}</span>
+        );
         const sectiuni = (
           <>
-            {aliniereSectiune}
+            {grup('aliniere', aliniereSectiune)}
             <span className="separator" aria-hidden="true" />
-            {oglindireSectiune}
+            {grup('oglindire', oglindireSectiune)}
             <span className="separator" aria-hidden="true" />
-            {copiereSectiune}
-            {offsetSectiune}
+            {grup('copiere', <>{copiereSectiune}{offsetSectiune}</>)}
             <span className="separator" aria-hidden="true" />
-            {booleanSectiune}
+            {grup('forme', booleanSectiune)}
             <span className="separator" aria-hidden="true" />
-            {taiereSectiune}
-            {conversieSectiune}
-            {coteSectiune}
+            {grup('taiere', <>{taiereSectiune}{conversieSectiune}{coteSectiune}</>)}
             <span className="separator" aria-hidden="true" />
-            {verificareSectiune}
+            {grup('verificare', verificareSectiune)}
             <span className="separator" aria-hidden="true" />
-            {vedereSectiune}
+            {grup('vedere', vedereSectiune)}
             {contSectiune ? (
               <>
                 <span className="separator" aria-hidden="true" />

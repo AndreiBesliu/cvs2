@@ -1463,12 +1463,21 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele** și **Pânza**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza** și **Bara**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
 implicit**. Un număr se scrie cu virgulă sau cu punct; unul în afara marginilor rămâne în câmp, spus în roșu, și nu se ține.
 **Închide** (sau Esc) închide fereastra.
+
+În **Bara** stau **culorile categoriilor**. Rândul de sub bara de unelte are șapte grupuri de butoane, despărțite de linii:
+alinierea și distribuirea; oglindirea și înclinarea; copierea și offsetul; formele (unirea, scăderea, legarea căilor,
+gruparea); tăierea, conversia și cotele; verificarea vectorilor; vederea 3D. Cu **Culori pe categorii** (pornită implicit),
+fiecare grup are un fundal de culoarea lui, ca să-l găsești dintr-o privire. Pentru fiecare categorie alegi culoarea din
+listă (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri) sau **Fără culoare**; mostra de lângă nume o
+arată. **Tăria culorilor** (discretă, normală, puternică) schimbă cât de tare e fundalul, la toate deodată. Cu bifa oprită,
+bara rămâne fără fundaluri, iar alegerile se păstrează pentru când o pornești la loc. **Înapoi la implicit** pune culorile
+de la început. Culorile se țin în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
