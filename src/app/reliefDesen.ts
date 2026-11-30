@@ -37,7 +37,15 @@ export function cheieDesen(f: FormaRelief): string {
  * rotirea (grade, trigonometric) și oglindirea (determinantul negativ: întâi oglinda pe orizontala imaginii, apoi rotirea).
  */
 export function asezareRelief(f: FormaRelief, m: Matrice): Pick<ReliefPeFoaie, 'x' | 'y' | 'latime' | 'inaltime' | 'rotire' | 'oglindita'> {
-  const L = f.nx * f.celula, H = f.ny * f.celula, s = Math.hypot(m.a, m.b), oglindita = m.a * m.d - m.b * m.c < 0;
+  return asezareDreptunghi(f.nx * f.celula, f.ny * f.celula, m);
+}
+
+/**
+ * Locul unei imagini de L × H mm cu colțul stânga-jos în originea elementului, sub matricea `m` (o asemănare): centrul,
+ * mărimea, rotirea și oglindirea, ca la relief. Comună desenului modelelor 3D (ADR 0350 §8).
+ */
+export function asezareDreptunghi(L: number, H: number, m: Matrice): Pick<ReliefPeFoaie, 'x' | 'y' | 'latime' | 'inaltime' | 'rotire' | 'oglindita'> {
+  const s = Math.hypot(m.a, m.b), oglindita = m.a * m.d - m.b * m.c < 0;
   const teta = oglindita ? Math.atan2(-m.b, -m.a) : Math.atan2(m.b, m.a);
   return {
     x: m.a * (L / 2) + m.c * (H / 2) + m.e, y: m.b * (L / 2) + m.d * (H / 2) + m.f,

@@ -32,9 +32,12 @@ export function esteContur<T extends { readonly forma: FormaDoc }>(e: T): e is T
   return !faraContur(e.forma);
 }
 
-/** Arborele are un element `relief` (ADR 0310): verificarea ușoară din pornire, care aduce desenul reliefurilor la cerere. */
-export function areRelief(n: Nod): boolean {
-  return n.tip === 'grup' ? n.copii.some(areRelief) : n.forma.tip === 'relief';
+/**
+ * Arborele are un element `relief` sau `model` (ADR 0310, ADR 0350): verificarea ușoară din pornire, care aduce desenul
+ * reliefurilor și al modelelor la cerere.
+ */
+export function areReliefSauModel(n: Nod): boolean {
+  return n.tip === 'grup' ? n.copii.some(areReliefSauModel) : faraContur(n.forma);
 }
 
 /**

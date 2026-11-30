@@ -11,7 +11,7 @@ import { listaDesen } from '../../src/app/desen.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
 import { booleanSelectie } from '../../src/model/boolean.ts';
 import { operatieImplicita, VERSIUNE_SCHEMA, type Document, type FormaRelief, type Matrice, type Nod } from '../../src/model/document.ts';
-import { areRelief, chenarElement, cutieElement, esteContur } from '../../src/model/forme.ts';
+import { areReliefSauModel, chenarElement, cutieElement, esteContur } from '../../src/model/forme.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { elementeFoaie } from '../../src/model/lume.ts';
 import { taie } from '../../src/model/taiere.ts';
@@ -42,11 +42,11 @@ function document(matrice: Matrice = I): Document {
   };
 }
 
-test('documentul de probă trece de ușă; areRelief îl vede doar pe piesa cu relief', () => {
+test('documentul de probă trece de ușă; areReliefSauModel îl vede doar pe piesa cu relief', () => {
   const d = document();
   assert.ok(incarca(structuredClone(d)).ok);
-  assert.equal(areRelief(d.piese[0]!.radacina), true);
-  assert.equal(areRelief(d.piese[1]!.radacina), false);
+  assert.equal(areReliefSauModel(d.piese[0]!.radacina), true);
+  assert.equal(areReliefSauModel(d.piese[1]!.radacina), false);
 });
 
 test('chenarul: dreptunghiul grilei, în lume; cutia lui; desenul îl trasează ca o cale închisă; esteContur îl ține deoparte', () => {

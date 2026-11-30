@@ -155,6 +155,32 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, seara (după a o sută șaisprezecea unire din cloud)
+
+- **30.11, 18:40: „3D din modele” 20.1↑c-7 și ADR 0342 al atelierului, unite în `main`** (`a776462a`, unirea 115, PR-ul
+  `#111`; `7866da31`, unirea 116, PR-ul `#113`, doar documente). c-7: modelul pe planșă („Importă”, desenul umbrit,
+  secțiunea Modelul); arborele unirii are codul lui `a783685b`; completul 46443393279 și rapidul, verzi. ADR 0342:
+  acceptat de owner în sesiunea liniei atelierului (1c, un contur pe treaptă, 3B, din ambele locuri); feliile 3.Cs–3.Cu,
+  pe ramura liniei. **Publicarea:** pe test e `5180cd4d`; lotul acesta pleacă acum.
+  - **Documentul din `main` e v39.** Următorul număr liber, v40.
+  - **Ale sesiunii principale, la porți:** 10.4↑m (`#112`, completul 46454965723), 6.X↑ (unealta Arc, `#114`, completul
+    46459136694, otrăvurile 33 / 33), 3.Be (culorile categoriilor din extensia barei, `#115`, peste Arc, completul
+    46462344139, otrăvurile 32 / 32). Se unesc într-o stivă, cu completul ei, peste `main`-ul acesta. 3.Bf (spațiul
+    mort): măsurat pe capturi; ce se strânge, întrebat la owner.
+  - **La linii:** atelierul pornește 3.Cs (modulul secțiunilor); „3D din modele”, fără felie pornită (20.1↑d, la
+    cuvântul owner-ului); frezele, 16.B↑f pe ramură (`#110`), neraportată; relieful și exportul, fără felie pornită.
+  - **La owner:** cuvântul pentru 20.1↑d; ce cutii să strângem (3.Bf); detaliile imprimantei care nu se leagă; cele
+    șapte întrebări ale ADR 0371; propunerea 3.Bc; fondul semnului lui Easy 3Draw; creasta și banda pernei.
+
+## Starea pe 30.11.2026, seara (șapte cereri ale owner-ului)
+
+- **30.11, 17:00–18:30: șapte cereri ale owner-ului**, cu cuvintele lui în decizia din `CLAUDE.md`. Ale sesiunii
+  principale: **10.4↑m** (cotele pleacă odată cu vectorul șters; `wip/10.4-cote-m`, `#112`, completul 46454965723), apoi
+  **6.X↑** (unealta Arc), **3.Be** (culorile categoriilor din extensia barei, configurabile) și **3.Bf** (cutiile mai
+  strânse). Ale liniei atelierului, întâi ca propuneri: orice piesă din Easy 3Draw adusă în foaie și „Din Easy 3Draw” în
+  fereastra Imprimanta. Imprimanta care nu se mai leagă: fără cauză în aplicație; detaliile, cerute owner-ului.
+  - **La linii:** frezele, 16.B↑f pe ramură (`#110`); „3D din modele”, 20.1↑c-7 pe ramură (`#111`); neraportate încă.
+
 ## Starea pe 30.11.2026, după-amiaza (după a o sută paisprezecea unire din cloud)
 
 - **30.11, 15:45: frezele 16.B↑e-5 și e-6 unite în `main`** (`f0a50376`, unirea 114; PR-ul `#109`): rolul „pernă” în

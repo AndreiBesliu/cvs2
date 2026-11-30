@@ -18860,6 +18860,18 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei (rolul și grupul, regula probelor care numără rolurile), decizia, indexul liniilor,
   nota sesiunii principale.
 
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-7, modelul 3D pe planșă (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (owner-ul, după unirea lui c-5 și c-6 și felia 15.C↑d-2 a liniei Proiectelor).
+
+**Started:** 08:30.
+**Completed:** 09:40.
+
+- „Importă” în fereastra „Model 3D” (`pregatitModel`), desenul umbrit pe planșă (`modelDesen.ts`, `modelDesenCalcul.ts`,
+  `reteaDinOcteti`), secțiunea Modelul 3D în panou, manualul în ambele limbi; probele unitare și e2e (importul, desenul,
+  panoul, fișierul `.cvs2` cu un model). Pornirea +0, totalul +2,1 kB.
+
 ## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 114 (Model: Claude Fable 5.2)
 
 **Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 15:47 (bucla lui `5180cd4d`).
@@ -18869,3 +18881,46 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   46430508041, verzi (unit 11 772 / 0, e2e 1 196 / 1 196, funcțiile pe emulatoare 146 / 146, paginile 64 / 64);
   `publica.yml` 46442132966, verde; pe test din 16:46; proba de fum, bună.
 
+## 2026-11-30 — Sesiunea principală: șapte cereri ale owner-ului, trecute în registru (Model: Claude Fable 5.2)
+
+**Prompt:** mesajele owner-ului din 30.11, de la 17:00 (cotele șterse cu vectorul, unealta Arc, culorile categoriilor,
+spațiul mort, piesele din Easy 3Draw în foaie, imprimanta care nu se mai leagă, „Din Easy 3Draw” la imprimantă).
+**Started:** 30.11, 17:00. **Completed:** 30.11, 18:35 (registrul; feliile, pe ramurile lor).
+
+- Cuvintele lui și cine ia fiecare cerere: decizia din `CLAUDE.md`.
+- Imprimanta: antetul CSP de pe test, citit (`ws:`, `http:`); codul legăturii, neschimbat din 25.11; fără cauză în
+  aplicație.
+
+
+## 2026-11-30 — ADR 0342 propus: piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă (sesiune cloud)
+
+**Prompt:** cererile 5 și 7 ale owner-ului din 30.11, transmise de sesiunea principală: „O sa vreau sa pot importa in foaie
+orice piesa din easy 3draw ca sa o pot modifica” și „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from
+easy 3draw'.”, cu „Pentru amândouă, **întâi propunerea, fără cod**: un ADR scurt, propus (din intervalul tău, 0342–0349),
+cu ce se poate face, variantele, recomandarea în față și întrebările grupate pentru owner; codul, după răspunsurile lui, în
+sesiunea ta.”
+**Started:** 30.11, 15:52. **Completed:** 30.11, 16:18 (orele, după ceasul containerului).
+
+- **Ce s-a citit:** motorul (plasele, `stl`), lista de printat a atelierului, „În desenul cvs2” și `forme.propune` (ADR 0166),
+  feliatorul cvs2 (ADR 0191: doar piese plate, trepte care scad în sus; feliatorul de modele STL, respins), fereastra
+  extensiei (ADR 0160), cititorul STL din cvs2 (ADR 0350) și `AndreiBesliu/cvs2#111`.
+- **ADR 0342, propus:** un singur modul în cvs2, secțiunile orizontale ale plasei (treptele, conturul de sus), pentru
+  amândouă cererile. Piesa în foaie: ca vectori, prin `forme.propune` cu `stl`, și ca model 3D când „3D din modele” e gata.
+  La imprimantă: „Din Easy 3Draw…” lângă „Din desen…”, cu feliatorul de azi pe piesele în trepte, restul ca STL pentru
+  OrcaSlicer; un feliator întreg rămâne o decizie separată. Feliile 3.Cs–3.Cu, la răspunsurile owner-ului.
+- **Patru întrebări** în ADR și în coada owner-ului (fișa etapei 3), cu recomandările 1c, 2 (un contur pe treaptă), 3B, 4
+  (butonul din fereastra Imprimanta).
+- Doar documente: niciun cod, nicio rulare de porți în afara probelor documentației.
+- **Răspunsurile owner-ului** (30.11, 16:10, în sesiunea liniei): 1c, câte un contur pe treaptă, 3B și „Din ambele locuri”
+  la întrebarea 4 (nu doar din fereastra Imprimanta). ADR 0342 e acceptat; 3.Cu pune „Trimite la imprimantă” și în lista
+  de printat a lui Easy 3Draw. Rândul întrebărilor a ieșit din coada owner-ului.
+
+## 2026-11-30 — Sesiunea principală: unirile 115 și 116 („3D din modele” 20.1↑c-7; ADR 0342 al atelierului) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, la rapoartele liniilor „3D din modele” și atelier.
+**Started:** 30.11, 18:30. **Completed:** 30.11, 18:45.
+
+- **`a776462a`** (20.1↑c-7, `a783685b`, PR-ul `#111`): arborele unirii are codul commit-ului probat; completul
+  46443393279 și rapidul, verzi.
+- **`7866da31`** (ADR 0342 acceptat, `31d67730`, PR-ul `#113`): doar documente; rapidul, verde.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
