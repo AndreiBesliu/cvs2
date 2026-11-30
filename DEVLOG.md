@@ -18724,3 +18724,13 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **v39** e al liniei frezelor (`perna` pe operația `tesire`); următorul liber, v40. Linia, anunțată.
 - **Corectura:** „3D din modele” își așteaptă cuvântul owner-ului pentru 20.1↑c-7 (starea sesiunii ei, citită acum).
 
+## 2026-11-30 — Sesiunea principală: unirea 112 (atelierul, 3.Cr: semnul din bara lui Easy 3Draw) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei atelierului (`61cb5dc8`, PR-ul #108).
+**Started:** 30.11, 11:31. **Completed:** 30.11, 11:40.
+
+- **Verificat înaintea unirii:** `main` e strămoșul lui `61cb5dc8`; față de `4a1dbb15` diferă doar fișiere `.md`;
+  completul 46379966799 și rapidele, verzi; PR-ul deschis; fără `.lucru/`; proba semnului, 3 / 3 local.
+- **Unirea:** `61cb5dc8` în `5e3ba6a0`, fără nicio ciocnire (arborele e al commit-ului raportat).
+- **Registrul:** paragraful 3.Cr, decizia, indexul liniilor, nota sesiunii principale.
+
