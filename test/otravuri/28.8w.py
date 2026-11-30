@@ -16,8 +16,10 @@ def o(id, fis, vechi, nou, set, ce):
 CSS = 'src/app/stil.css'
 ANCORA = ".insula.bara:has(:hover > .sfat, :focus-visible > .sfat, .panou-retea) {"
 
-o('W01', CSS, ANCORA, "[data-editare=\"lipire\"] {\n  min-width: 1400px;\n}\n\n" + ANCORA, 'e2e',
-  'o unealtă a editării (Lipire) e mai lată decât fereastra: bara întreagă iese din 1 280 px abia după ce vine editarea')
+# Butoanele editării au `min-width: 34px` din `.bara-editare button` (rigle.css): otrava stă pe o regulă mai specifică.
+o('W01', 'src/canvas/rigle.css', ".bara-editare .aliniaza {\n  padding: 0;", ".bara-editare .aliniaza {\n  padding: 0;\n  min-width: 1400px;",
+  'e2e', 'butoanele de aliniere ale editării (Lipire) sunt mai late decât fereastra: bara întreagă iese din 1 280 px abia după ce '
+  'vine editarea')
 o('W02', CSS, ANCORA, "[data-grup=\"fisier\"] {\n  min-width: 1400px;\n}\n\n" + ANCORA, 'e2e',
   'grupul fișierelor (al carcasei) e mai lat decât fereastra: bara iese din 1 280 px')
 
