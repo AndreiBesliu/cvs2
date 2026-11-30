@@ -155,6 +155,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, seara (după a o sută douăzeci și una unire)
+
+- **30.11, 21:15: atelierul, 3.Cs (modulul secțiunilor) unit în `main`** (`b4adc2c9`, unirea 121, PR-ul `#116`);
+  arborele unirii are codul lui `e935b901`; completul 46477693067 și rapidul, verzi. Fără interfață; mărimea,
+  neschimbată.
+  - **De ținut minte:** 3.Ct (piesa Easy 3Draw în foaie) aduce ~19 kB în total, nu ~2 (workerul modelului); rămân ~152
+    kB sub plafon. Repară și CSS-ul comun al ferestrelor de import.
+  - **La owner:** neschimbat (3.Bf, imprimanta, placa 16, 20.1↑d, ADR 0371, 3.Bc).
+
 ## Starea pe 30.11.2026, seara (după unirile 117–120)
 
 - **Publicarea, 30.11, seara:** `5d3dc381` (unirile 115–116: modelul 3D pe planșă, ADR 0342) e pe test din 20:18
