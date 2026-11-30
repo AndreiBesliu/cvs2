@@ -213,14 +213,16 @@ Ridicat înseamnă că restul foii coboară în jur: operația taie și fundul d
   cu avansul de plonjare. **Sensul e întors față de teșire:** materialul care rămâne e insula, deci la urcare buclele merg cu
   regiunea în dreapta (exteriorul orar, găurile trigonometric), iar la opoziție invers.
 - **Fundul plat cu freza dreaptă** (răspunsul 4a): pe fiecare nivel L, buzunarul ei în banda lărgită până unde ținta trece de L,
-  {−M ≤ σ ≤ w − w(L) − 0,002}; apoi freza pernei, iar pe banda de la −H doar bucățile pe care freza dreaptă nu le-a atins (ca la
-  teșire). Felia 16.B↑e-2.
+  {−M ≤ σ ≤ w − w(L) − 0,002}; apoi freza pernei, iar pe banda de la −H (inelele dincolo de δ_H) doar bucățile pe care freza
+  dreaptă nu le-a atins (ca la teșire: zona centrelor ei la −H, {−M + R_f ≤ σ ≤ a(H) − R_f}, lărgită cu R_f − s/2). Zonele
+  dintre două curbe de nivel sunt buclele celor două margini citite par-impar (curbele de nivel nu se ating). Freza dreaptă care
+  nu încape în bandă nu se montează, cu avertisment; banda o face atunci freza pernei. Felia 16.B↑e-2.
 - **Înălțimea scalată pe lățimea locală** (implicită, răspunsul 5a): σ se înlocuiește cu w·σ / (σ + e), e fiind distanța la axa
   medială curățată (ca la V-carve), deci secțiunea se întinde pe toată semilățimea locală și creasta ajunge la față peste tot (la
   perna adâncită, la H). Ținta nu mai e constantă pe inele, deci cota se ia pe puncte de-a lungul inelului (cu discul frezei lărgit
   cât pasul dintre ele, ca Z-ul liniar dintre ele să rămână sigur). Felia 16.B↑e-3.
-- **Refuzurile** (pe lângă ale teșirii): marginea lipsă sau sub diametrul frezei la perna ridicată; până la feliile lor, freza
-  dreaptă pe perna ridicată (16.B↑e-2) și înălțimea scalată (16.B↑e-3), cu motiv.
+- **Refuzurile** (pe lângă ale teșirii): marginea lipsă sau sub diametrul frezei la perna ridicată; până la felia ei,
+  înălțimea scalată (16.B↑e-3), cu motiv.
 - **Sub-feliile:** e-1 lucrarea pură a pernei ridicate pe distanță (ținta, cota, inelele, banda, trecerile, sensul), cu probele pe
   hârtie și pe oracolul simulării întâi; e-2 freza dreaptă pe bandă; e-3
   înălțimea scalată; e-4 documentul (câmpul `perna` pe teșire: `{ sens: 'ridicat' | 'adancit', inaltime: 'latime' | 'distanta',

@@ -223,14 +223,24 @@ export function motivComun(p: ParametriTesire): string | null {
   return null;
 }
 
+/** De ce freza dreaptă a fundului nu se poate folosi (pasul ei lateral în afara (0, raza ei]), sau null. */
+export function motivFundPlat(p: ParametriTesire): string | null {
+  const fp = p.fundPlat;
+  if (!fp) return null;
+  const Rf = fp.diametru / 2;
+  if (!(Rf > 0 && fp.pasLateral > 0 && fp.pasLateral <= Rf)) {
+    return `freza dreaptă a fundului (Ø${fp.diametru}, pasul lateral ${fp.pasLateral} mm): pasul trebuie să fie în (0, raza ei]`;
+  }
+  return null;
+}
+
 export function traseuTesire(p: ParametriTesire): RezultatTesire {
   const mc = motivComun(p);
   if (mc) return { ok: false, motiv: mc };
   const D = p.adancime, R = p.scula.diametru / 2, s = p.pasLateral;
   const Rf = p.fundPlat ? p.fundPlat.diametru / 2 : 0;
-  if (p.fundPlat && !(Rf > 0 && p.fundPlat.pasLateral > 0 && p.fundPlat.pasLateral <= Rf)) {
-    return { ok: false, motiv: `freza dreaptă a fundului (Ø${p.fundPlat.diametru}, pasul lateral ${p.fundPlat.pasLateral} mm): pasul trebuie să fie în (0, raza ei]` };
-  }
+  const mf = motivFundPlat(p);
+  if (mf) return { ok: false, motiv: mf };
   const grupe = grupeRegiune(p.contururi);
   const sec = p.sectiune;
   const dD = distantaFund(p.scula, sec, D);

@@ -18,7 +18,7 @@ PR = 'src/cam/perna.ts'
 o('T01', PR, "  return latimeSectiune(sec, H);", "  return H;", 'p', 'lățimea secțiunii luată cât H: V-ul de 60° greșit')
 o('T02', PR, "  return Math.min(H, adancimeSectiune(sec, w - sigma));", "  return Math.min(H, adancimeSectiune(sec, sigma));", 'p',
   'secțiunea neoglindită: perna urcă de la creastă spre contur')
-o('T03', PR, "  if (sigma >= w) return 0;\n  return Math.min(H,", "  return Math.min(H,", 'p', 'fără fața neatinsă a insulei peste w')
+# T03 (fără fața neatinsă peste w) e echivalentă: pentru σ ≥ w, w − σ ≤ 0, iar `adancimeSectiune` dă 0 acolo; scoasă.
 o('T04', PR, "  if (sigma < -M) return 0;", "", 'p', 'banda fără margine: foaia de dincolo coborâtă pe hârtie')
 o('T05', PR, "  if (sigma <= 0) return H;", "  if (sigma < 0) return H;", 'p', 'pe contur, ținta e a insulei, nu fundul benzii')
 # ── Cota pe inel ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -38,23 +38,27 @@ o('N03', PR, "  if (margineInele < dH - 1e-9) distante.push(margineInele);", "",
 o('N04', PR, "  const margineInele = -(M - R);", "  const margineInele = -M;", 'p', 'banda până la margine cu centrul frezei: taie foaia de dincolo')
 o('N05', PR, "    const o = offsetFigura(contururi, -delta);", "    const o = offsetFigura(contururi, -delta + 0.25);", 'p',
   'inelele benzii mai departe decât cota lor: rămâne material lângă perna')
-o('N06', PR, "  if (Math.abs(delta) < DISTANTA_MINIMA) return [{ z: cota(0),", "  if (Math.abs(delta) < DISTANTA_MINIMA) return [{ z: cota(-0.5),", 'p',
+# N06 mutată în 16.B↑e-2 (cota se ia acum din distanța întoarsă de `bucleSemn`).
+o('N06', PR, "  if (Math.abs(delta) < DISTANTA_MINIMA) return [{ d: 0,", "  if (Math.abs(delta) < DISTANTA_MINIMA) return [{ d: -0.5,", 'p',
   'conturul tăiat cu cota benzii: freza sapă la piciorul pernei')
-o('N07', PR, "    for (const x of r) if (x.z < -1e-9 && x.bucle.length > 0) inele.push(x);", "    for (const x of r) if (x.z < -1 && x.bucle.length > 0) inele.push(x);", 'p',
+# N07 mutată în 16.B↑e-2.
+o('N07', PR, "      if (!(z < -1e-9) || x.bucle.length === 0) continue;", "      if (!(z < -1) || x.bucle.length === 0) continue;", 'p',
   'inelele de lângă creastă sărite: perna rămâne netăiată sus')
 # ── Trecerile, sensul, plonjarea ─────────────────────────────────────────────────────────────────────────────────────
 o('P01', PR, "      const z = Math.max(x.z, -nivel);", "      const z = x.z;", 'p', 'fiecare inel coboară dintr-o dată la cota lui: mai adânc decât pasul')
 o('P02', PR, "      if (!(-x.z > deasupra + 1e-9)) continue;", "      if (false) continue;", 'p', 'inelele făcute tăiate iar în aer, la fiecare trecere')
 o('P03', PR, "  const orientat = (c: Contur): Contur => (p.sens === 'urcare' ? inverseaza(c) : c);",
   "  const orientat = (c: Contur): Contur => (p.sens === 'urcare' ? c : inverseaza(c));", 'p', 'sensul teșirii: la urcare, insula în stânga')
-o('P04', PR, "        m.push({ tip: 'rapida', la: { Z: p.zSigur } }, { tip: 'rapida', la: { X: q.x, Y: q.y } },",
-  "        m.push({ tip: 'rapida', la: { X: q.x, Y: q.y } },", 'p', 'între bucle, freza trece pe sub pernă: nu urcă la Z sigur')
+# P04 mutată în 16.B↑e-2 (coborârea trecută în `coboara`, comună buclelor și bucăților benzii).
+o('P04', PR, "    m.push({ tip: 'rapida', la: { Z: p.zSigur } }, { tip: 'rapida', la: { X: q.x, Y: q.y } },",
+  "    m.push({ tip: 'rapida', la: { X: q.x, Y: q.y } },", 'p', 'între bucle, freza trece pe sub pernă: nu urcă la Z sigur')
 # ── Refuzurile ───────────────────────────────────────────────────────────────────────────────────────────────────────
 o('R01', PR, "  if (pr.inaltime === 'latime') return", "  if (false) return", 'p', 'înălțimea scalată tăiată ca din distanță, pe tăcute')
 o('R02', PR, "  if (pr.sens === 'adancit') return traseuTesire(p);", "", 'p', 'perna adâncită tăiată ca una ridicată')
-o('R03', PR, "  const mc = motivComun(p);\n  if (mc) return { ok: false, motiv: mc };\n  const H", "  const H", 'p',
+# R03 mutată în 16.B↑e-2 (cu verificarea frezei drepte, `motivFundPlat`).
+o('R03', PR, "  const mc = motivComun(p) ?? motivFundPlat(p);", "  const mc = motivFundPlat(p);", 'p',
   'fără verificările teșirii: secțiunea, adâncimea, pasul, freza, contururile deschise')
-o('R04', PR, "  if (p.fundPlat) return", "  if (false) return", 'p', 'freza dreaptă pe bandă primită și ignorată')
+# R04 (freza dreaptă pe bandă refuzată) a plecat în 16.B↑e-2, odată cu refuzul; otrăvurile frezei drepte sunt în `16.B-e2.py`.
 o('R05', PR, "  if (M === undefined || !Number.isFinite(M)) return", "  if (M === undefined) return", 'p', 'o margine NaN primită')
 o('R06', PR, "  if (M < 2 * R - 1e-9) return", "  if (M < R) return", 'p', 'o bandă mai îngustă decât freza primită')
 

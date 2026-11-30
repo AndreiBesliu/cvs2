@@ -11,6 +11,9 @@
  *   insulei, coborâtă toată; fiecare trecere scoate cel mult pasul.
  * - Inelele (ultimul la −(M − R), δ_H, ordinea pe trecere), sensul (întors față de teșire), refuzurile; perna adâncită pe
  *   distanță e chiar teșirea.
+ * - Freza dreaptă pe bandă (16.B↑e-2): pe fiecare nivel L, buzunarul ei în {−M ≤ σ ≤ w − w(L) − 0,002}; banda plată la −H,
+ *   fiecare nivel cel mult pasul, foaia de dincolo neatinsă; freza pernei coboară pe bandă doar unde ea n-ajunge; când nu
+ *   încape în bandă, avertismentul, iar banda o face freza pernei.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -352,7 +355,7 @@ test('refuzurile, cu motivul', () => {
   assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'distanta', margine: Number.NaN } }), /marginea/);
   assert.match(motiv({ perna: { sens: 'ridicat', inaltime: 'latime', margine: M } }), /lățimea locală/);
   assert.match(motiv({ perna: { sens: 'adancit', inaltime: 'latime' } }), /lățimea locală/);
-  assert.match(motiv({ fundPlat: { diametru: 6, pasLateral: 2.4, sens: 'urcare' } }), /freza dreaptă/);
+  assert.match(motiv({ fundPlat: { diametru: 6, pasLateral: 3.5, sens: 'urcare' } }), /freza dreaptă.*pasul trebuie/);
   assert.match(motiv({ sectiune: { fel: 'v', unghi: 0 } }), /unghi/);
   assert.match(motiv({ adancime: 0 }), /adâncime/);
   assert.match(motiv({ pas: 0 }), /pas/);
@@ -362,3 +365,146 @@ test('refuzurile, cu motivul', () => {
   assert.match(motiv({ scula: { diametru: 8, forma: { tip: 'profil', puncte: [[0, 0], [4, 2]] } } }), /profil/);
 });
 
+
+// ── Freza dreaptă pe bandă (16.B↑e-2) ─────────────────────────────────────────────────────────────────────────────────
+
+const PLATA_ORACOL: SculaOracol = { tip: 'plata', diametru: 6 };
+const M10 = 10;
+const G10: GrilaOracol = { x0: -11, y0: -11, latime: 23, inaltime: 19, celula: 0.1 };
+const PF = (x: Partial<ParametriPerna> = {}): ParametriPerna => P({
+  perna: { sens: 'ridicat', inaltime: 'distanta', margine: M10 }, pas: 1.5,
+  fundPlat: { diametru: 6, pasLateral: 2.4, sens: 'urcare' }, ...x,
+});
+
+test('freza dreaptă pe bandă: banda plată la −H, foaia de dincolo neatinsă, nimic sub țintă; bila nu mai coboară pe bandă', () => {
+  const p = PF();
+  const r = traseuPerna(p);
+  if (!r.ok) assert.fail(r.motiv);
+  assert.ok(r.fund.length > 0, 'freza dreaptă taie');
+  assert.deepEqual(r.avertismente, []);
+  const b = judeca(gcode(r.miscari), G10, BILA_ORACOL);
+  const f = judeca(gcode(r.fund), G10, PLATA_ORACOL);
+  const marja = Math.max(b.marja, f.marja);
+  let sub = 0, bandaMin = Infinity, bandaMax = -Infinity, foaie = Infinity;
+  for (let k = 0; k < b.z.length; k++) {
+    const { x, y } = centru(k, b.nx, G10);
+    const z = Math.min(b.z[k]!, f.z[k]!);
+    const s = sigmaDreptunghi(x, y, 0, 0, 24, 16);
+    const t = s < -M10 ? 0 : s <= 0 ? -4 : s >= 4 ? 0 : -(4 - s);
+    sub = Math.max(sub, t - z);
+    if (s >= -M10 + 0.05 && s <= -0.05) { bandaMin = Math.min(bandaMin, z); bandaMax = Math.max(bandaMax, z); }
+    if (s < -M10 - 0.05) foaie = Math.min(foaie, z);
+  }
+  assert.ok(sub <= marja + 1e-6, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(bandaMax <= -4 + marja + 1e-6 && bandaMin >= -4 - marja - 1e-6, `banda între ${bandaMin} și ${bandaMax}`);
+  assert.ok(foaie >= -marja - 1e-6, `foaia de dincolo de bandă atinsă: ${foaie}`);
+  // Freza dreaptă ajunge peste tot pe bandă, deci bila nu coboară dincolo de δ_H.
+  const { cobori } = citeste(r.miscari, r.statistici.sfarsitTreceri);
+  const dH = 3 - 3 * Math.SQRT2;
+  const pe = cobori.map((c) => sigmaDreptunghi(c.x, c.y, 0, 0, 24, 16)).filter((sg) => sg < dH - 1e-6);
+  assert.deepEqual(pe, [], `bila coboară pe bandă la ${pe.slice(0, 5).map((v) => v.toFixed(3)).join(' ')}`);
+});
+
+test('freza dreaptă pe bandă: fiecare nivel al ei și fiecare trecere a bilei scot cel mult pasul (prefixele, pe oracol)', () => {
+  const r = traseuPerna(PF());
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.statistici.sfarsitFund.length, 3);
+  let inainte = new Float64Array(230 * 190);
+  for (const sf of r.statistici.sfarsitFund) {
+    const o = judeca(gcode(r.fund, sf), G10, PLATA_ORACOL);
+    const acum = Float64Array.from(o.z, (v) => Math.min(v, 0));
+    let max = 0;
+    for (let k = 0; k < acum.length; k++) max = Math.max(max, inainte[k]! - acum[k]!);
+    assert.ok(max <= 1.5 + o.marja + 1e-9, `un nivel al frezei drepte a scos ${max.toFixed(5)} mm`);
+    inainte = acum;
+  }
+  const fundul = inainte;
+  let dinainte = fundul;
+  for (const sf of r.statistici.sfarsitTreceri) {
+    const o = judeca(gcode(r.miscari, sf), G10, BILA_ORACOL);
+    const acum = Float64Array.from(o.z, (v, k) => Math.min(v, fundul[k]!));
+    let max = 0;
+    for (let k = 0; k < acum.length; k++) max = Math.max(max, dinainte[k]! - acum[k]!);
+    assert.ok(max <= 1.5 + o.marja + 1e-9, `o trecere a bilei a scos ${max.toFixed(5)} mm`);
+    dinainte = acum;
+  }
+});
+
+test('freza dreaptă care nu încape în bandă: avertismentul, iar banda o face freza pernei, ca fără ea', () => {
+  // Banda de 6,5 mm, freza dreaptă Ø8: centrele ei ar sta între −2,5 și −4,002, deci nicăieri.
+  const p = P({ fundPlat: { diametru: 8, pasLateral: 3, sens: 'urcare' } });
+  const r = traseuPerna(p);
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.fund.length, 0);
+  assert.ok(r.avertismente.some((a) => /nu încape în bandă/.test(a)), r.avertismente.join(' | '));
+  const fara = traseuPerna(P());
+  if (!fara.ok) assert.fail(fara.motiv);
+  assert.deepEqual(r.miscari, fara.miscari);
+});
+
+test('freza dreaptă pe o insulă cu o gaură: nimic sub țintă, nici în gaură; gaura coborâtă la −H', () => {
+  const insula = [conturDreptunghi(0, 0, 24, 16, 0), conturDreptunghi(9, 5, 6, 6, 0)];
+  const r = traseuPerna(PF({ contururi: insula }));
+  if (!r.ok) assert.fail(r.motiv);
+  const b = judeca(gcode(r.miscari), G10, BILA_ORACOL);
+  const f = judeca(gcode(r.fund), G10, PLATA_ORACOL);
+  const marja = Math.max(b.marja, f.marja);
+  let sub = 0, centruGaura = Infinity;
+  for (let k = 0; k < b.z.length; k++) {
+    const { x, y } = centru(k, b.nx, G10);
+    const z = Math.min(b.z[k]!, f.z[k]!);
+    const exterior = sigmaDreptunghi(x, y, 0, 0, 24, 16);
+    const gaura = sigmaDreptunghi(x, y, 9, 5, 6, 6);
+    const s = gaura > 0 ? -gaura : Math.min(exterior, -gaura);
+    const t = s < -M10 ? 0 : s <= 0 ? -4 : s >= 4 ? 0 : -(4 - s);
+    sub = Math.max(sub, t - z);
+    if (Math.abs(x - 12) < 0.2 && Math.abs(y - 8) < 0.2) centruGaura = Math.min(centruGaura, z);
+  }
+  assert.ok(sub <= marja + 1e-6, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(centruGaura <= -4 + (3 - Math.sqrt(9 - 0.0625)) + marja + 1e-6, `în mijlocul găurii, fundul la ${centruGaura}`);
+});
+
+/** Distanța cu semn la un poligon (pozitivă înăuntru), pe hârtie: cea mai mică distanță la laturi, semnul din paritate. */
+function sigmaPoligon(x: number, y: number, v: readonly (readonly [number, number])[]): number {
+  let d = Infinity, inauntru = false;
+  for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
+    const [ax, ay] = v[j]!, [bx, by] = v[i]!;
+    const lx = bx - ax, ly = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * lx + (y - ay) * ly) / (lx * lx + ly * ly)));
+    d = Math.min(d, Math.hypot(x - ax - t * lx, y - ay - t * ly));
+    if ((ay > y) !== (by > y) && x < ax + ((y - ay) * lx) / ly) inauntru = !inauntru;
+  }
+  return inauntru ? d : -d;
+}
+
+test('freza dreaptă mai lată, pe un L: în colțul benzii unde ea nu ajunge, bila coboară cât fără ea; nimic sub țintă', () => {
+  // L-ul are colțul intrând la (12, 8): în banda de acolo, freza dreaptă Ø12 nu intră în colț, bila Ø6 da.
+  const L: (readonly [number, number])[] = [[0, 0], [24, 0], [24, 8], [12, 8], [12, 16], [0, 16]];
+  const contur: Contur = { inchis: true, varfuri: L.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' as const } })) };
+  const margine = 13;
+  const cu = traseuPerna(P({ contururi: [contur], perna: { sens: 'ridicat', inaltime: 'distanta', margine }, fundPlat: { diametru: 12, pasLateral: 4, sens: 'urcare' } }));
+  const fara = traseuPerna(P({ contururi: [contur], perna: { sens: 'ridicat', inaltime: 'distanta', margine } }));
+  if (!cu.ok || !fara.ok) assert.fail('traseul');
+  assert.ok(cu.fund.length > 0);
+  const g: GrilaOracol = { x0: 8, y0: 4, latime: 14, inaltime: 14, celula: 0.1 };
+  const b = judeca(gcode(cu.miscari), g, BILA_ORACOL);
+  const f = judeca(gcode(cu.fund), g, { tip: 'plata', diametru: 12 });
+  const o = judeca(gcode(fara.miscari), g, BILA_ORACOL);
+  const marja = Math.max(b.marja, f.marja, o.marja);
+  const hs2 = 3 - Math.sqrt(9 - 0.0625);
+  let sub = 0, peste = 0, colt = 0;
+  for (let k = 0; k < b.z.length; k++) {
+    const { x, y } = centru(k, b.nx, g);
+    const z = Math.min(b.z[k]!, f.z[k]!);
+    const s = sigmaPoligon(x, y, L);
+    const t = s < -margine ? 0 : s <= 0 ? -4 : s >= 4 ? 0 : -(4 - s);
+    sub = Math.max(sub, t - z);
+    // Pe bandă, dincolo de piciorul pernei: cu freza dreaptă și bucățile bilei, cel puțin cât bila singură (cu creasta ei).
+    if (s <= -1.5 && s >= -margine + 3) {
+      peste = Math.max(peste, z - o.z[k]!);
+      if (x > 12 && y > 8 && x - 12 < 3 && y - 8 < 3) colt = Math.max(colt, f.z[k]! - z);
+    }
+  }
+  assert.ok(sub <= marja + 1e-6, `tăiat sub țintă: ${sub.toFixed(5)} mm`);
+  assert.ok(peste <= hs2 + marja + 1e-6, `în colțul benzii, ${peste.toFixed(4)} mm mai sus decât cu bila singură`);
+  assert.ok(colt > 0.1, `în colț, bila n-a coborât sub freza dreaptă (${colt.toFixed(4)} mm)`);
+});
