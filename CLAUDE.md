@@ -1685,13 +1685,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`senilaIntindere`), iar textul montajului spune unde se prinde și unde ține axul; „Întinderea: Cu plăcile” la „Fă
   șenila” pune încă două plăci (implicit, Fără). Zala, lanțul și pinionul, neschimbate. Easy 3Draw 18.53.0 (următoarea,
   18.54.0). **O piesă care se face din montajul editorului se reface și când se schimbă câmpurile „doar ale editorului”.**
-  **3.Cq (știfturile LEGO pe forma din cvs2; ADR 0288, din intervalul pluginului, cu recomandările aplicate)** gata pe 29.11,
-  pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Cp: la „Din cvs2”, „Știfturi: Pe grilă” pune
-  știfturi pe fața de sus a formei trimise din desen, din 8 în 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur
-  (și față de găuri), cu grila centrată pe formă (cea mai bună dintre cele patru așezări) sau ca în foaia cvs2 (la 4 + 8k
-  mm), câte o prindere pe știft; editorul spune câte încap, iar când nu încape niciunul, cât loc cere un știft. Implicit
-  „Fără”: forma de azi, aceleași triunghiuri. Easy 3Draw 18.54.0 (următoarea, 18.55.0). **Un câmp nou, opțional, al unei
-  piese se scoate în `defCurenta` când are valoarea implicită, ca o listă salvată să se adune ca înainte.**
+  **3.Cq (știfturile LEGO pe forma din cvs2; ADR 0288, din intervalul pluginului, cu recomandările aplicate)** gata pe
+  29.11, pe ramura liniei atelierului, la același cuvânt al owner-ului, repetat după 3.Cp, unită în `main` pe 30.11
+  (`93f18ad4`): la „Din cvs2”, „Știfturi: Pe grilă” pune știfturi pe fața de sus a formei trimise din desen, din 8 în 8
+  mm, doar unde încap întregi, cu 0,8 mm de material în jur (și față de găuri), cu grila centrată pe formă (cea mai bună
+  dintre cele patru așezări) sau ca în foaia cvs2 (la 4 + 8k mm), câte o prindere pe știft; editorul spune câte încap,
+  iar când nu încape niciunul, cât loc cere un știft. Implicit „Fără”: forma de azi, aceleași triunghiuri. Easy 3Draw
+  18.54.0 (următoarea, 18.55.0). **Un câmp nou, opțional, al unei piese se scoate în `defCurenta` când are valoarea
+  implicită, ca o listă salvată să se adune ca înainte.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în
@@ -2468,6 +2469,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, noaptea (a o sută șasea unire din cloud): **știfturile LEGO pe forma trimisă din cvs2 (3.Cq), unite în
+  `main`** (sesiunea principală, ramura `unire-3011d`, peste stiva unirilor 103–105). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `c8427549`, PR-ul `AndreiBesliu/cvs2#103` (ADR 0288, propus de linie, mers cu recomandările;
+  la același „ok, continua cu felia urmatoare din nota liniei” al owner-ului, repetat după 3.Cp, raportat de linie),
+  unită în `93f18ad4`: în atelierul Easy 3Draw, la „Din cvs2”, „Știfturi: Pe grilă” pune știfturi LEGO pe fața de sus a
+  formei trimise din desen, din 8 în 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur (și față de găuri);
+  grila e centrată pe formă sau, la alegere, ca în foaia cvs2; editorul spune câte încap, iar când nu încape niciunul,
+  cât loc cere un știft. Implicit „Fără”: forma de azi, cu aceleași triunghiuri. **Easy 3Draw 18.54.0** (următoarea,
+  18.55.0); otrăvurile 30 / 30 (patru scăpate la prima rulare, prinse după probele noi). Doar pachetul extensiei,
+  probele și documentele; aplicația, documentul (v36) și serverul, neatinse. Porțile liniei, verzi (completul
+  46312698210 pe `18b0eeb0`, același cod; rapidul pe `c8427549`); completul unirii, pe `8980d4b8` (46320869175, verde):
+  unit 11 596 / 0 (12 sărite, pe Linux), e2e 1 184 / 1 184, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Singura
+  ciocnire, rândul atelierului din indexul liniilor. Mărimea aplicației, neschimbată de felie: pornirea 113,8 kB (cu ușa
+  și cu Atelierul 119,9 / 125), totalul 1 021,3 / 1 200 kB. **Alegerile din ADR 0288, cu recomandarea aplicată, la
+  owner:** grila centrată implicit, cea a foii la alegere; 0,8 mm de material în jurul unui știft; implicit „Fără”.
+  **Nedovedit fără tipărire:** cât de bine țin știfturile pe o formă subțire (3,2 mm) și dacă o cărămidă LEGO intră pe
+  ele cu jocul din calibrare. **De urmărit:** `extensii.stari.spec.ts:349` a mai căzut o dată la linie, local, sub
+  încărcare; în CI a trecut.
 - 30.11.2026, noaptea (a o sută treia, a o sută patra și a o sută cincea unire din cloud): **rândul teșirii în fereastra
   exportului (16.B↑d-4), exportul: probele după atribute, fișa de lucru tipărită și două butoane, „Importă” și „Exportă”
   (28.8↑t, u, v), și Proiectele: proiectul legat de un fișier (15.C↑d), unite în `main`**, într-o stivă (sesiunea
