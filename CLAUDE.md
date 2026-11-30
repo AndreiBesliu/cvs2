@@ -2401,11 +2401,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     și fișierele părților.** Un rapid
     „cancelled” pe o singură felie, la limită, e împărțirea, nu un test agățat: se citește jurnalul feliei (ultimul
     fișier tipărit e cel dinaintea celui lent). Înaintea unirii se citesc și rapidul, și completul ramurii de unire.
-  - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`.
-    `npm run e2e` rulează întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu
-    praguri de timp, `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori.
-    **O probă din browser care ține în CI peste 15 s își spune limita (`test.setTimeout`), cu motivul lângă ea** (3.Ba).
-    Limita job-ului complet e 120 de minute (din 29.11).
+  - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`. `npm run e2e` rulează
+    întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu praguri de timp,
+    `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori. **O probă din
+    browser care ține în CI peste 15 s își spune limita (`test.setTimeout`), cu motivul lângă ea** (3.Ba). Limita
+    job-ului complet e 120 de minute (din 29.11). **O probă care măsoară bara de sus sau dă hover pe un buton al ei
+    așteaptă întâi modulul editării** (`.insula.bara [data-editare="lipire"]`): butoanele carcasei („Importă”,
+    „Exportă”) se văd înaintea lui și se mută la dreapta când editarea își pune uneltele în bară (3.Bd, după completul
+    roșu de pe `main` din 30.11).
   - Funcțiile, regulile și pagina `/admin` pe emulatoare: `npm run test:emulator` (Java ≥ 21: pe mașina asta, JBR-ul din
     Android Studio, ales de script; în CI, în nivelul complet).
   - Sugestiile personalului acceptate de owner: `node scripts/sugestii.ts` (cele de făcut și cele în lucru, cu nota lui;
@@ -2469,6 +2472,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, spre dimineață (incident pe `main`; a o sută șaptea unire din cloud): **completul de pe `main` a ieșit
+  roșu la o probă a barei de sus; reparația (3.Bd, doar proba), unită în `main`** (sesiunea principală, ramura
+  `wip/3.Bd-proba-sfat`, `fdf0dc1b`, unită în `188c3953`). **Ce a căzut:** completul lui `3969b5ac` (46325662488), la o
+  probă din 1 178, `import.spec.ts`, „fișierele stau împreună în bara de sus… sfatul peste extensie”: după hover pe
+  „Importă”, bara a rămas la `z-index` 1, nu 3; unitarele, 11 583 / 0. **Același cod trecuse verde** în completul
+  treptei c a stivei (46317534688) și în cele ale liniilor, deci nu e o regresie a aplicației; din `3969b5ac` nu s-a
+  publicat nimic. **Cauza, la rădăcină, dovedită local:** din 28.8↑v, proba așteaptă butonul „Exportă”, care e al
+  carcasei și se vede înaintea modulului editării (înainte aștepta butonul vectorilor, pus de editare). Când editarea
+  își pune uneltele în bară după hover, „Importă” se mută la dreapta (de la x = 592 la 828 px), cursorul rămâne pe
+  unealta Text, care n-are sfat, iar bara coboară la loc; pe un runner lent, fereastra aceasta de câteva milisecunde s-a
+  nimerit. **Reparația:** proba forțează ordinea rea (modulul editării, întârziat anume cu 600 ms), așteaptă bara
+  întreagă (butonul Lipire) înainte s-o măsoare și cere că bara măsurată chiar are uneltele (înainte, „bara încape la
+  1280 px” putea măsura bara fără unelte). Probele: 12 / 12 cu modulul întârziat; controlul, fără așteptare, cade la
+  paza nouă; otrăvurile 3 / 3. Aplicația, documentul și serverul, neatinse. Porțile: rapidul ramurii, verde pe
+  `fdf0dc1b` (46333517149); fișierul `import.spec.ts` întreg, 23 / 23 local; completul ramurii (46333226836) încă rula
+  la unire: reparația atinge o singură probă, deci n-a mai așteptat după el. Publicarea: pe test e tot `382d1e2c`;
+  completul lui `7175efe4` de pe `main` (46330464932) rula la unire, cu proba nereparată; vârful cu reparația pleacă pe
+  test cu bucla lui. **Regula, de acum:** o probă care măsoară bara de sus sau dă hover pe un buton al ei așteaptă întâi
+  modulul editării (`.insula.bara [data-editare="lipire"]`); un buton al carcasei („Importă”, „Exportă”) nu e semn că
+  bara e gata. Linia exportului, anunțată. **La owner:** nimic de hotărât; propunerea completului în joburi paralele
+  (3.Bc) rămâne la cuvântul lui.
 - 30.11.2026, noaptea (a o sută șasea unire din cloud): **știfturile LEGO pe forma trimisă din cvs2 (3.Cq), unite în
   `main`** (sesiunea principală, ramura `unire-3011d`, peste stiva unirilor 103–105). Linia atelierului, ramura
   `wip/3.Xh-biblioteca-ui`, `c8427549`, PR-ul `AndreiBesliu/cvs2#103` (ADR 0288, propus de linie, mers cu recomandările;

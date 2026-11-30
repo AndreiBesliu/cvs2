@@ -18466,3 +18466,17 @@ rulau completele unirilor. **Completed:** 30.11, 01:10.
   emulatoare 146 / 146, paginile 64 / 64; completul liniei, verde pe `18b0eeb0` (46312698210).
 - **Registrul:** paragraful 3.Cq („unită în `main`”), decizia, indexul liniilor.
 
+## 2026-11-30 — Sesiunea principală: incident pe main (completul roșu 46325662488) și felia 3.Bd (Model: Claude Fable 5.2)
+
+**Prompt:** regula în vigoare, „Un CI roșu pe `main` e incidentul numărul unu”. **Started:** 30.11, 03:04 (bucla de
+publicare a lui `3969b5ac` a raportat completul roșu). **Completed:** 30.11, 03:25.
+
+- **Ce a căzut:** o probă din 1 178, `import.spec.ts:744` (după hover pe „Importă”, bara a rămas la `z-index` 1). Același
+  cod trecuse verde în completul treptei c a stivei și în cele ale liniilor.
+- **Cercetarea:** contextul probei căzute din jurnal (pagina, în regulă); versiunea de dinainte a probei aștepta butonul
+  vectorilor, pus de editare; diagnosticul din browser (`diag.cjs`, `diag2.cjs`, în scratchpad): „Importă” la x = 592
+  înaintea editării și la 828 după; cu hover-ul dat înainte, bara rămâne la 1, cu cursorul pe unealta Text.
+- **Reparația (3.Bd, doar proba):** modulul editării întârziat anume, așteptarea barei întregi, paza „bara măsurată are
+  uneltele”. 12 / 12; controlul fără așteptare cade la pază; otrăvurile 3 / 3.
+- **Registrul:** decizia, regula în `CLAUDE.md` (lângă limita probelor lungi), lecția în nota sesiunii principale.
+

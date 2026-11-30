@@ -155,6 +155,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, spre dimineață (după a o sută șaptea unire din cloud)
+
+- **30.11, 03:04: completul de pe `main` (`3969b5ac`, 46325662488), roșu** la `import.spec.ts:744` (sfatul peste
+  extensie); nimic publicat din el. **30.11, 03:25: reparația 3.Bd (doar proba) unită în `main`** (`188c3953`, unirea
+  107). Publicarea: pe test e tot `382d1e2c`; completul lui `7175efe4` de pe `main` (46330464932) rula la unire, cu proba nereparată; vârful cu reparația pleacă pe test cu bucla lui.
+  - **La linii:** relieful, 19.1↑c–i pe `f7042855` (unirea pregătită pe `unire-3011h`); nota atelierului (`34fa7dd7`)
+    intră cu lotul lui.
+
 ## Starea pe 30.11.2026, noaptea (după a o sută șasea unire din cloud)
 
 - **30.11, 02:35: atelierul 3.Cq unit în `main`** (`93f18ad4`, unirea 106; Easy 3Draw 18.54.0; PR-ul `#103`). Dovada:
@@ -639,3 +647,9 @@ folosite la unire și publicare:
   28.8↑t–v în `export.cartonase.spec.ts`; 28.8↑v și 15.C↑d în `manual.test.ts`).
 - **`rev` se agață pe un rând foarte lung cu diacritice** (rândurile indexului liniilor au mii de caractere): capătul
   unui rând lung se citește cu Python (`l[-900:]`), cu `timeout` în față. O comandă agățată ține sesiunea 30 de minute.
+- **Un buton al carcasei nu e semn că bara de sus e gata:** „Importă” și „Exportă” se văd înaintea modulului editării și
+  se mută la dreapta când el își pune uneltele în bară. O probă care măsoară bara sau dă hover pe un buton al ei
+  așteaptă întâi `.insula.bara [data-editare="lipire"]`, iar ca să nu depindă de noroc își întârzie anume modulul
+  editării (`page.route` pe `/assets/Editare-*.js`) și cere că bara măsurată are uneltele (3.Bd; completul roșu de pe
+  `main` din 30.11, 46325662488). **Când o linie schimbă într-o probă veche elementul așteptat, se uită cine îl punea în
+  pagină:** așteptarea pe butonul vectorilor era, fără s-o spună, așteptarea modulului editării.
