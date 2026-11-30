@@ -338,6 +338,20 @@ resurse. „Salvează ca fișier…” strânge rețelele pe care le numește do
 bifei rămâne a liniei Proiectelor). Corpusul (`scripts/cvs2-corpus.ts`) și oracolul Python (`test/oracles-py/cvs2_fisier.py`)
 au rețeaua unui triunghi, cu octeții pe hârtie.
 
+## Implementarea (20.1↑c-7): modelul pe planșă
+
+Gata pe 30.11.2026. „Importă” din fereastra „Model 3D” pune piesa (`pregatitModel`, `src/app/modelImport.ts`): un singur
+element de forma `model`, fără operații, cu așezarea scrisă doar din câmpurile scrise (o valoare implicită nu intră în
+document), colțul de jos al rețelei așezate în originea elementului; rețeaua se păstrează în baza modelelor înaintea
+importului. Pe planșă, modelul se desenează ca relieful: imaginea umbrită văzută de sus, din câmpul conservativ, la celula
+previzualizării (cel mult 1024 pe latură), sub vectori, cu chenarul elementului (`src/app/modelDesen.ts`; calculul, la
+cerere, în `modelDesenCalcul.ts`: rețeaua citită din bază, `reteaDinOcteti`, apoi workerul modelului). Fără rețea în
+browser, planșa arată doar locul, punctat. Desenul vine cu bucata reliefurilor foii (`ReliefuriFoii`), adusă la cerere
+doar când foaia are un relief sau un model (`areReliefSauModel`): pornirea nu crește. Panoul Proprietăți are secțiunea
+Modelul 3D, doar de citit (fișierul, triunghiurile, mărimea așezată, precizia). Amprenta: rețeaua din baza browserului are
+SHA-256 egală cu cea făcută în Node din același fișier (proba e2e); câmpul, cu aceeași rețea și aceleași operații (+ − × ÷ √),
+se compară Node = browser odată cu tăierea lui (20.1↑d), unde intră în program.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

@@ -18846,3 +18846,14 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei (rolul și grupul, regula probelor care numără rolurile), decizia, indexul liniilor,
   nota sesiunii principale.
 
+
+## 2026-11-30 — Linia „3D din modele”: 20.1↑c-7, modelul 3D pe planșă (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (owner-ul, după unirea lui c-5 și c-6 și felia 15.C↑d-2 a liniei Proiectelor).
+
+**Started:** 08:30.
+**Completed:** 09:40.
+
+- „Importă” în fereastra „Model 3D” (`pregatitModel`), desenul umbrit pe planșă (`modelDesen.ts`, `modelDesenCalcul.ts`,
+  `reteaDinOcteti`), secțiunea Modelul 3D în panou, manualul în ambele limbi; probele unitare și e2e (importul, desenul,
+  panoul, fișierul `.cvs2` cu un model). Pornirea +0, totalul +2,1 kB.

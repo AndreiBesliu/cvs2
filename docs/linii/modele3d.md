@@ -132,6 +132,11 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   strânsă și pusă la loc de `proiectFisier.ts`, cu corpusul și oracolul Python. Proba e2e a strângerii din browser vine cu
   20.1↑c-7. **De spus liniei Proiectelor:** bifa „Fără imagini și reliefuri” lasă afară și modelele; eticheta ar putea spune
   „Fără imagini, reliefuri și modele”.
+- 30.11: **20.1↑c-7 gata pe ramură**: „Importă” pune modelul pe planșă (piesa fără operații), desenul umbrit de sus vine cu
+  bucata reliefurilor foii (`areReliefSauModel`), secțiunea Modelul 3D în panou, probele e2e ale importului și ale
+  fișierului `.cvs2` cu un model. Pornirea +0, totalul +2,1 kB. Urmează 20.1↑d (degroșarea și finisarea modelului).
+  - **De ținut minte:** documentul e v39 în `main` (din linia frezelor); o probă care cere versiunea curentă citește
+    `VERSIUNE_SCHEMA`, nu un număr scris.
 
 ## Deciziile owner-ului
 
