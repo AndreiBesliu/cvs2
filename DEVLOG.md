@@ -18825,6 +18825,20 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
 - **Registrul:** paragraful pernei, propozițiile schemei (v39 în `main`, următorul v40), decizia, indexul liniilor, nota
   sesiunii principale.
 
+
+## 2026-11-30 — 16.B↑f: fișa plăcii etapei 16 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua” (ADR 0306 §7, felia f, după e-6). **Started:** 30.11, 13:40, pe `wip/16.B-etapa16`.
+**Completed:** 30.11 (porțile în CI).
+
+- **Placa 16:** MDF 18, 200 × 150, cu frezele owner-ului (plată, bilă, V90, Ø6): canelura cu capetele în rampă, încrucișările,
+  teșirea, perna ridicată. Ordinea de mână (rangurile), deci patru fișiere (T1, T3, T1, T2). Marginea cu decalare cere o freză
+  de rotunjire: întrebarea, în fișă.
+- **Probele:** aurul (octeții și amprentele din fișă) și cotele prezise de oracolul simulării față de modelele pe hârtie, cu
+  invariantele (nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
+- **Otrăvurile:** `16.B-f.py`, 14 / 14, plus martorul (P02 prinsă după ce proba pasului ia limitele fișei; P14 echivalentă).
+- **Aplicația, documentul și serverul, neatinse:** doar probe, fișiere de aur și documente.
+
 ## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 113 (Model: Claude Fable 5.2)
 
 **Prompt:** regula în vigoare, „Pe test publici liber”. **Started:** 30.11, 13:57 (bucla lui `2625c06c`).
@@ -18929,3 +18943,51 @@ locuri”), cu „codul, după răspunsurile lui, în sesiunea ta” al sesiunii
 - **Probele**, scrise întâi: pe hârtie (18), corpusul independent cu `trimesh` (8 plase, 29 de secțiuni; pas nou în CI),
   verdictul fiecărui tip. Otrăvurile: `3.Cs.py`, 16 / 16 (14 / 20 la prima rulare: patru echivalente, scoase cu codul
   lor; două prinse cu probe noi). Porțile locale: compilatoarele, regulile de import, probele modulului.
+
+## 2026-11-30 — Felia 10.4↑m: cotele pleacă odată cu vectorul șters (Model: Claude Fable 5.2)
+
+**Prompt:** „Cand sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.” (owner-ul, în
+sesiunea principală). **Started:** 30.11, 17:05. **Completed:** 30.11, 17:50.
+
+- **Proba întâi:** `test/unit/cote.stergere.test.ts`, roșie pe aplicația dinainte (cotele rămâneau, dezlegate).
+- **Codul:** `comandaCoteSterse` și acțiunea `document.sterge-selectia` (`src/ui/actiuniDocument.ts`): o comandă
+  `inlocuieste-cote` în lotul ștergerii.
+- **În browser:** `cote.spec.ts` (ștergerea, anularea, refacerea); `cote.lungime.spec.ts` își ia dezlegarea din mutarea pe o
+  foaie nouă. 9 / 9.
+- **Otrăvurile:** `test/otravuri/10.4m.py`, 10 / 10, din prima. Manualul, ADR 0330, fișa etapei 3, nota liniei.
+
+## 2026-11-30 — Felia 6.X↑: unealta Arc, arcul de cerc din trei clicuri (Model: Claude Fable 5.2)
+
+**Prompt:** „Si vreau si o unealta care sa faca arc de cerc.” (owner-ul, în sesiunea principală). **Started:** 30.11,
+17:52. **Completed:** 30.11, 18:15.
+
+- **Proba întâi, pe hârtie:** `test/unit/arc.unealta.test.ts` (11 teste), apoi partea pură, `src/app/arcCalcul.ts`.
+- **Gestul:** `src/app/UnealtaArc.tsx`, montat de `Editare.tsx`; două feluri, prin trei puncte și din centru, ținute în
+  browser (`cncvs2.arc-fel`); tasta A; arcul intră prin `document.deseneaza`, ca o cale deschisă.
+- **În browser:** `test/e2e/arc.spec.ts` (3 probe); probele care numără uneltele barei (`taste-unelte.spec.ts`,
+  `atelier.spec.ts`) și manualul (124 de uși) știu și Arcul; catalogul controalelor, scris din nou.
+- **Otrăvurile:** `test/otravuri/6.X.py`, 33 / 33 (30 la prima rulare; o pază de prisos, scoasă; două, prinse după probe mai
+  tari). ADR 0051 (completarea din 30.11), fișa etapei 3.
+
+## 2026-11-30 — Felia 3.Be: culorile categoriilor din extensia barei (Model: Claude Fable 5.2)
+
+**Prompt:** „Vreau si ca elementele din submeniu sa poata avea culori pe fundal in functie de categorie, de exemplu
+optiunile de aliniere ar pot avea o culoae de fundal comuna. Ca sa fie usor de recunoscut. Asta vreau sa fie configurabil de
+catre user.” (owner-ul, în sesiunea principală). **Started:** 30.11, 18:20. **Completed:** 30.11, 19:00.
+
+- **Proba întâi:** `test/unit/setari.bara.test.ts` (roșie fără modul), apoi `src/app/setariBara.ts`; proba din browser,
+  `test/e2e/bara.culori.spec.ts`, scrisă înaintea legării în bară.
+- **Codul:** grupurile extensiei (`Editare.tsx`, `span.grup-extensie`), nuanțele și tăriile (`rigle.css`), secțiunea Bara
+  din fereastra Setări (`Setari.tsx`, `setari.css`), textele în ambele limbi, manualul.
+- **Otrăvurile:** `test/otravuri/3.Be.py`, 32 / 32 (30 din 31 la prima rulare; proba lizibilității, înlocuită cu măsurarea
+  contrastului pe ambele teme). ADR 0053 (completarea din 30.11), fișa etapei 3.
+- Pe aceeași ramură: Arcul, adăugat în proba barei pe un rând la 1280 px (`bara.randuri.spec.ts`).
+
+## 2026-11-30 — Sesiunea principală: unirile 117–120 (10.4↑m, 6.X↑, 3.Be; 16.B↑f a frezelor) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, după porțile stivei; „Continuam cu opus” (owner-ul, la schimbarea
+modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
+
+- **Stiva `unire-3011s`** (`fdfa9156`, `d66dcb58`, `548f56c9`): completul 46462989265, verde.
+- **`cc211963`** (16.B↑f, `58e601e3`, PR-ul `#110`): doar fișierele plăcii 16 și proba documentației; rapidul, verde.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.

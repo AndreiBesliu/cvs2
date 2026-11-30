@@ -155,6 +155,18 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, seara (după unirile 117–120)
+
+- **30.11, seara: 10.4↑m, 6.X↑, 3.Be (ale sesiunii principale) și 16.B↑f (fișa plăcii 16, linia frezelor), unite în
+  `main`** (`fdfa9156`, `d66dcb58`, `548f56c9`, `cc211963`; PR-urile `#112`, `#114`, `#115`, `#110`). Stiva
+  `unire-3011s`, completul 46462989265, verde; 16.B↑f, doar fișierele plăcii. **Publicarea:** lotul pleacă pe test acum.
+  - **Propunerea 3.Bf** (cutiile mai strânse), pe `wip/3.Bf-spatiu` (peste 3.Be), pe canalul `bara`; neunită, la
+    cuvântul owner-ului.
+  - **La linii:** atelierul, 3.Cs (modulul secțiunilor); „3D din modele” și frezele, fără felie pornită (20.1↑d și
+    16.A↑d, la cuvântul owner-ului, respectiv după placa 4); relieful și exportul, fără felie pornită.
+  - **La owner:** de încercat Arcul, culorile și ștergerea cu cote; 3.Bf; tăierea plăcii 16 și freza de rotunjire;
+    cuvântul pentru 20.1↑d; detaliile imprimantei; cele șapte întrebări ale ADR 0371; propunerea 3.Bc.
+
 ## Starea pe 30.11.2026, seara (după a o sută șaisprezecea unire din cloud)
 
 - **30.11, 18:40: „3D din modele” 20.1↑c-7 și ADR 0342 al atelierului, unite în `main`** (`a776462a`, unirea 115, PR-ul

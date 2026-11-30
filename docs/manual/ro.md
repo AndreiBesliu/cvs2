@@ -273,7 +273,7 @@ Fiecare gest e un singur pas de anulare (`Ctrl+Z`).
 
 ## Desenul
 %% capitol: desen
-%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
+%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.arc, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
 
 Uneltele de desen stau în bara de sus; fiecare are o tastă. Alegi unealta, apoi tragi pe pânză. **Desenează** o formă
 nouă, cu operația ei implicită; unealta rămâne aleasă pentru forma următoare.
@@ -298,8 +298,15 @@ nouă, cu operația ei implicită; unealta rămâne aleasă pentru forma următo
 - Capetele formei se lipesc ca orice altceva (vezi Lipire în [Pânza](#panza)).
 - `Esc` anulează forma începută; încă un Esc întoarce la Selecție.
 
+**Arcul** (`A`) nu se trage: se pune din trei clicuri. Lista de lângă unealtă îi alege felul. **Arcul: prin trei
+puncte** (implicit): un capăt, celălalt capăt, apoi un punct de pe arc; cu Shift, semicercul de partea cursorului.
+**Arcul: din centru**: centrul, începutul (raza), apoi sfârșitul; arcul urmează mausul în jurul centrului, în sensul în
+care îl duci, și poate trece de o jumătate de cerc; cu Shift, din 15° în 15°. Punctele se lipesc ca orice altceva;
+`Backspace` scoate ultimul punct pus, `Esc` renunță la arcul început. Arcul e o cale deschisă, ca linia; peste o
+jumătate de cerc are un nod la mijloc. Felul se ține în browser.
+
 **Operația implicită** a unei forme noi: cercul e o gaură (profil interior, 8 mm în două treceri), dreptunghiul, elipsa,
-poligonul și conturul închis sunt insule (profil exterior, 3 mm), iar linia se taie pe linie, un canal de cel mult 1 mm.
+poligonul și conturul închis sunt insule (profil exterior, 3 mm), iar linia și arcul se taie pe linie, un canal de cel mult 1 mm.
 Freza e cea a foii (la început, freza plată Ø6); fiecare operație poate avea alta, în fereastra exportului: vezi [Operațiile](#operatii).
 
 În paleta de comenzi mai sunt **Adaugă dreptunghi** (100 × 60 mm) și **Adaugă cerc** (raza 15 mm), care pun forma într-un
@@ -1420,9 +1427,11 @@ colțurile, mijloacele și centrul foii și de grila pornită. Cu **Ctrl**, cel 
 inversează lipirea, ca peste tot.
 
 O cotă pusă pe punctele unei forme e **legată** de ea: mutată, rotită, scalată, oglindită sau înclinată forma (și din
-panou), cota o urmează și își schimbă cifra. Ștearsă forma, mutată pe altă foaie sau cu alte noduri (un nod adăugat sau
-scos), cota se **dezleagă**: rămâne în ultimul loc văzut, punctată, în roșu, în același pas de anulare (Ctrl+Z le întoarce
-pe amândouă). „Duplică foaia” copiază și cotele, legate de formele copiei.
+panou), cota o urmează și își schimbă cifra. **Ștearsă forma, cotele puse pe ea se șterg odată cu ea** (și cele dintre
+ea și altă formă), în același pas de anulare: Ctrl+Z le întoarce pe toate, legate ca înainte. Mutată forma pe altă
+foaie, cu alte noduri (un nod adăugat sau scos) ori înlocuită de altă formă (unită, scăzută, tăiată), cota se
+**dezleagă**: rămâne în ultimul loc văzut, punctată, în roșu, în același pas de anulare (Ctrl+Z le întoarce pe
+amândouă). „Duplică foaia” copiază și cotele, legate de formele copiei.
 
 Cu unealta Cote, un clic pe linia unei cote o alege: capetele ei se trag pe alt punct (se leagă din nou de el), linia se
 trage sau se mută cu săgețile (1 mm; Shift: 10 mm, Alt: 0,1 mm; la rază, diametru și unghi, sus și dreapta duc cifra sau
@@ -1462,12 +1471,21 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele** și **Pânza**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza** și **Bara**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
 implicit**. Un număr se scrie cu virgulă sau cu punct; unul în afara marginilor rămâne în câmp, spus în roșu, și nu se ține.
 **Închide** (sau Esc) închide fereastra.
+
+În **Bara** stau **culorile categoriilor**. Rândul de sub bara de unelte are șapte grupuri de butoane, despărțite de linii:
+alinierea și distribuirea; oglindirea și înclinarea; copierea și offsetul; formele (unirea, scăderea, legarea căilor,
+gruparea); tăierea, conversia și cotele; verificarea vectorilor; vederea 3D. Cu **Culori pe categorii** (pornită implicit),
+fiecare grup are un fundal de culoarea lui, ca să-l găsești dintr-o privire. Pentru fiecare categorie alegi culoarea din
+listă (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri) sau **Fără culoare**; mostra de lângă nume o
+arată. **Tăria culorilor** (discretă, normală, puternică) schimbă cât de tare e fundalul, la toate deodată. Cu bifa oprită,
+bara rămâne fără fundaluri, iar alegerile se păstrează pentru când o pornești la loc. **Înapoi la implicit** pune culorile
+de la început. Culorile se țin în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
@@ -3061,7 +3079,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Home` | Arată toată foaia |
 | `PageUp`, `PageDown` | Foaia de dinainte, Foaia următoare (foaia activă, după lista foilor) |
 | `T` | Arată traseul |
-| `V` `S` `N` `K` `B` `R` `O` `E` `L` `P` `X` `D` | uneltele: Selecție, Transformare, Noduri, Cuțit, Pen, Dreptunghi, Cerc, Elipsă, Linie, Poligon, Text, Cote (tasta e scrisă și în colțul butonului; Cote stă în extensia barei) |
+| `V` `S` `N` `K` `B` `R` `O` `E` `L` `A` `P` `X` `D` | uneltele: Selecție, Transformare, Noduri, Cuțit, Pen, Dreptunghi, Cerc, Elipsă, Linie, Arc, Poligon, Text, Cote (tasta e scrisă și în colțul butonului; Cote stă în extensia barei) |
 | `M` | unealta Cote, pe Măsoară |
 | `Shift+H`, `Shift+V` | Oglindește orizontal, Oglindește vertical |
 | săgețile | mută selecția 1 mm (Shift: 10 mm, Alt: 0,1 mm); în vederea 3D, rotesc placa |

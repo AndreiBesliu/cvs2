@@ -674,6 +674,27 @@ Pe 30.11: perna pe rândul teșirii din fereastra exportului (`src/ui/FisaOperat
   export, „fără”); `export.privire.spec.ts`, cu perna ridicată. Otrăvurile: `test/otravuri/16.B-e6.py`, 12 / 12 (W03, ramura
   care punea perna înapoi fără valori din dialog, era moartă: scoasă din cod, cu otrava).
 
+## Implementarea (16.B↑f)
+
+Pe 30.11: fișa plăcii etapei 16, fără mașină (`docs/etape/placa-16.md`, `test/placi/placa-16/`).
+
+- **Placa:** MDF 18, 200 × 150, cu frezele owner-ului (Ø6: plată T1, bilă T2, V90 T3), patru părți: A, canelura cu capetele în
+  rampă (§1: 90 mm, bila, 3, rampe liniare de 20); B, încrucișările (§2: două linii în X la 90°, V90, 2, jocul 1, rampa 5); C,
+  teșirea (§3: cercul Ø50, peretele la 45°, 2,5, fundul plat cu T1); D, perna ridicată (§4: 50 × 30, înălțimea 3 din distanță,
+  muchia un sfert de cerc convex r3, banda de 12 cu T1). Ordinea tăierii e de mână (ADR 0133: teșirea, încrucișările, perna,
+  canelura), ca programul să aibă patru fișiere (T1, T3, T1, T2) în loc de cinci: fundul plat al teșirii și al pernei e al
+  operației lor, deci gruparea pe freză nu le poate strânge.
+- **Marginea cu decalare (§5)** cere o freză de rotunjire, pe care owner-ul n-o are: rămâne în afara plăcii, cu întrebarea în
+  fișă (ce rază și ce diametru), apoi partea ei, E, pe aceeași foaie.
+- **Probele:** `test/unit/placa16.aur.test.ts` (exportul de acum e fișierele de aur, octet cu octet; fișa le poartă
+  amprentele); `test/unit/placa16.test.ts` (fiecare cotă a fișei, prezisă de oracolul simulării pe exportul proaspăt, față de
+  modelul pe hârtie scris din acest ADR: bila coborâtă pe d(s), V90 pe cele două căi cu banda oprită R = w/2 + joc + R_d,
+  min(2,5, σ) la teșire, ținta pernei; plus nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
+  Pe hârtie, două lucruri care nu sunt în ținte: bila taie pe axa unei rampe cu R(√(1 + g²) − 1) mai adânc decât calea
+  (0,034 la panta 0,15), iar la baza muchiei pernei, sub σ = 3 − 3·cos 30° = 0,402, rămâne racordul bilei (deasupra țintei).
+  Otrăvurile: `test/otravuri/16.B-f.py`, 14 / 14, plus martorul (P02 a scăpat cât proba pasului lua limita din generator: acum
+  limitele fișei sunt scrise de mână; P14, inelele benzii pernei, e echivalentă pe placa asta, unde freza plată taie toată banda).
+
 ## Se redeschide dacă
 
 - o placă arată că rampele, încrucișarea sau umărul roundover-ului nu ies ca pe hârtie;

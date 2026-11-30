@@ -25,6 +25,9 @@ import {
 import './setari.css';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
+import {
+  CATEGORII_BARA, CULORI_BARA, SETARI_BARA_IMPLICITE, TARII_BARA, eImplicitBara, schimbaSetariBara, useSetariBara, type CuloareBara,
+} from './setariBara.ts';
 import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -32,7 +35,7 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** Secțiunile ferestrei, în ordine; o secțiune nouă (lipirea, grila, colțurile, ADR 0330 §6) se adaugă aici. */
-export const SECTIUNI_SETARI = ['cote', 'panza'] as const;
+export const SECTIUNI_SETARI = ['cote', 'panza', 'bara'] as const;
 export type SectiuneSetari = (typeof SECTIUNI_SETARI)[number];
 
 type Margini = readonly [number, number];
@@ -416,6 +419,57 @@ function SectiunePanza(): ReactNode {
   );
 }
 
+/**
+ * Secțiunea Bara (felia 3.Be): culorile de fundal ale categoriilor din extensia barei, alese de om; ținute în browser. Cu
+ * bifa oprită, alegerile se sting, dar rămân ținute: pornită la loc, culorile sunt cele de dinainte.
+ */
+function SectiuneBara(): ReactNode {
+  const id = useId();
+  const s = useSetariBara();
+  const culori: readonly { readonly v: CuloareBara | 'fara'; readonly text: string }[] = [
+    ...CULORI_BARA.map((v) => ({ v, text: t(`setari.bara.culoare.${v}`) })),
+    { v: 'fara', text: t('setari.bara.culoare.fara') },
+  ];
+  return (
+    <div className="setari-sectiune" data-sectiune="bara">
+      <h3 id={`${id}-titlu`}>{t('setari.sectiune.bara')}</h3>
+      <p className="setari-intro">{t('setari.bara.intro')}</p>
+      <section className="setari-grup" aria-labelledby={`${id}-grup`} data-grup="bara">
+        <header>
+          <h4 id={`${id}-grup`}>{t('setari.bara.grup')}</h4>
+          <button type="button" className="setari-implicit" data-setari-implicit="bara" disabled={eImplicitBara(s)}
+            onClick={() => { schimbaSetariBara(SETARI_BARA_IMPLICITE); }}>{t('setari.implicit')}</button>
+        </header>
+        <Bifa id={`${id}-culori`} setare="bara.culori" eticheta={t('setari.bara.culori')} nota={t('setari.bara.culori.nota')}
+          valoare={s.culori} la={(x) => { schimbaSetariBara({ ...s, culori: x }); }} />
+        <fieldset className="setari-categorii" disabled={!s.culori}>
+          <legend>{t('setari.bara.categorii')}</legend>
+          <Alegere id={`${id}-tarie`} setare="bara.tarie" eticheta={t('setari.bara.tarie')} valoare={s.tarie}
+            valori={TARII_BARA.map((v) => ({ v, text: t(`setari.bara.tarie.${v}`) }))} la={(x) => { schimbaSetariBara({ ...s, tarie: x }); }} />
+          {CATEGORII_BARA.map((c) => {
+            const ales = s.categorii[c];
+            return (
+              <div key={c} className="setari-rand setari-categorie">
+                <label htmlFor={`${id}-${c}`}>
+                  <span className="setari-mostra" data-mostra={c} data-culoare={s.culori && ales !== 'fara' ? ales : undefined} data-tarie={s.tarie} aria-hidden="true" />
+                  {t(`setari.bara.categorie.${c}`)}
+                </label>
+                <select id={`${id}-${c}`} data-setare={`bara.culoare.${c}`} value={ales}
+                  onChange={(e) => {
+                    const v = culori.find((x) => x.v === e.currentTarget.value);
+                    if (v) schimbaSetariBara({ ...s, categorii: { ...s.categorii, [c]: v.v } });
+                  }}>
+                  {culori.map((x) => <option key={x.v} value={x.v}>{x.text}</option>)}
+                </select>
+              </div>
+            );
+          })}
+        </fieldset>
+      </section>
+    </div>
+  );
+}
+
 export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = null }: {
   /** Secțiunea deschisă la început (⚙ al uneltei Cote: Cotele). */
   readonly sectiune?: SectiuneSetari;
@@ -466,6 +520,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
           </nav>
           {aleasa === 'cote' ? <SectiuneCote s={s} virgula={limba === 'ro'} sincron={sincron} /> : null}
           {aleasa === 'panza' ? <SectiunePanza /> : null}
+          {aleasa === 'bara' ? <SectiuneBara /> : null}
         </div>
         <div className="butoane">
           <button type="button" data-buton="setari-inchide" onClick={onInchide}>{t('setari.inchide')}</button>

@@ -142,7 +142,7 @@ test('cu densitatea mare (butoane de 48 px), la 1440 px extensia nu încape pe u
 });
 
 /** Uneltele cu cele mai late opțiuni în bara de sus. */
-const UNELTE = ['selectie', 'transformare', 'cerc', 'cutit', 'noduri'] as const;
+const UNELTE = ['selectie', 'transformare', 'cerc', 'arc', 'cutit', 'noduri'] as const;
 
 test('bara de sus: la 1280 px rămâne pe un rând cu fiecare unealtă; mai îngust, trece pe două rânduri și nimic nu iese din fereastră', async ({ page }) => {
   await cuDreptunghi(page, 1280);

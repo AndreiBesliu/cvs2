@@ -282,7 +282,7 @@ Each gesture is a single undo step (`Ctrl+Z`).
 
 ## Drawing
 %% capitol: desen
-%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
+%% acopera: unealta.dreptunghi, unealta.cerc, unealta.elipsa, unealta.linie, unealta.arc, unealta.poligon, document.deseneaza, document.adauga-dreptunghi, document.adauga-cerc
 
 The drawing tools are in the top bar; each has a key. Pick the tool, then drag on the canvas. **Draw** makes a new shape, with
 its default operation; the tool stays chosen for the next shape.
@@ -308,8 +308,15 @@ its default operation; the tool stays chosen for the next shape.
 - The ends of the shape snap like anything else (see Snap in [The canvas](#panza)).
 - `Esc` cancels the shape you started; another Esc goes back to Select.
 
+The **Arc** (`A`) is not dragged: you put it with three clicks. The list next to the tool chooses its kind. **Arc:
+through three points** (default): one end, the other end, then a point on the arc; with Shift, the semicircle on the
+cursor's side. **Arc: from the centre**: the centre, the start (the radius), then the end; the arc follows the mouse
+around the centre, in the direction you move it, and can pass half a circle; with Shift, in 15° steps. The points snap
+like everything else; `Backspace` removes the last point, `Esc` gives up the arc you started. The arc is an open path,
+like the line; past half a circle it has a node in the middle. The kind is kept in the browser.
+
 The **default operation** of a new shape: a circle is a hole (inside profile, 8 mm in two passes); a rectangle, an ellipse, a
-polygon and a closed outline are islands (outside profile, 3 mm); a line is cut on the line, a groove of at most 1 mm. The
+polygon and a closed outline are islands (outside profile, 3 mm); a line and an arc are cut on the line, a groove of at most 1 mm. The
 cutter is the sheet's (at first, a Ø6 flat cutter); each operation can have another, in the export window: see [The operations](#operatii).
 
 The command palette also has **Add rectangle** (100 × 60 mm) and **Add circle** (radius 15 mm), which put the shape in a
@@ -1468,10 +1475,12 @@ Putting one: click the first point, click the second, then take the dimension li
 midpoints of a shape's box, to the sheet's corners, midpoints and centre, and to the grid when it is on. With **Ctrl**, the
 nearest point on the contour; **Alt** reverses snapping, as everywhere.
 
-A dimension put on a shape's points is **linked** to it: move, rotate, scale, flip or skew the shape (also from the panel)
-and the dimension follows and changes its figure. If the shape is deleted, moved to another sheet or gets other nodes (a node
-added or removed), the dimension **unlinks**: it stays where it was last seen, dashed, in red, in the same undo step
-(Ctrl+Z brings both back). “Duplicate sheet” copies the dimensions too, linked to the copy's shapes.
+A dimension put on a shape's points is **linked** to it: move, rotate, scale, flip or skew the shape (also from the
+panel) and the dimension follows and changes its figure. **Delete the shape and the dimensions put on it are deleted
+with it** (those between it and another shape too), in the same undo step: Ctrl+Z brings them all back, linked as
+before. If the shape is moved to another sheet, gets other nodes (a node added or removed) or is replaced by another
+shape (united, subtracted, cut), the dimension **unlinks**: it stays where it was last seen, dashed, in red, in the same
+undo step (Ctrl+Z brings both back). “Duplicate sheet” copies the dimensions too, linked to the copy's shapes.
 
 With the Dimensions tool, a click on a dimension line selects it: drag its ends onto another point (it links to it again),
 drag the line or move it with the arrow keys (1 mm; Shift: 10 mm, Alt: 0.1 mm; for radius, diameter and angle, up and right
@@ -1517,12 +1526,21 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions** and **Canvas**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas** and **Toolbar**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
 current settings; each group has **Back to defaults**. A number is typed with a comma or a point; one outside the limits stays in the
 field, said in red, and is not kept. **Close** (or Esc) closes the window.
+
+**Toolbar** holds the **category colours**. The row under the toolbar has seven groups of buttons, separated by lines:
+aligning and distributing; mirroring and skewing; copying and offset; shapes (unite, subtract, join paths, group); trimming,
+converting and dimensions; checking vectors; the 3D view. With **Colours by category** (on by default), each group gets a
+background in its own colour, so you find it at a glance. For each category you pick the colour from the list (blue, teal,
+green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch next to the name shows it. **Colour strength**
+(subtle, normal, strong) changes how strong the background is, for all of them at once. With the box unticked, the row has
+no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
+The colours are kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after
@@ -3175,7 +3193,7 @@ it, and the app’s interface stays the same.
 | `Home` | Show the whole sheet |
 | `PageUp`, `PageDown` | Previous sheet, Next sheet (the active sheet, along the list of sheets) |
 | `T` | Show toolpath |
-| `V` `S` `N` `K` `B` `R` `O` `E` `L` `P` `X` `D` | the tools: Select, Transform, Nodes, Knife, Pen, Rectangle, Circle, Ellipse, Line, Polygon, Text, Dimensions (the key is also written in the button's corner; Dimensions sits in the bar's extension) |
+| `V` `S` `N` `K` `B` `R` `O` `E` `L` `A` `P` `X` `D` | the tools: Select, Transform, Nodes, Knife, Pen, Rectangle, Circle, Ellipse, Line, Arc, Polygon, Text, Dimensions (the key is also written in the button's corner; Dimensions sits in the bar's extension) |
 | `M` | the Dimensions tool, on Measure |
 | `Shift+H`, `Shift+V` | Flip horizontally, Flip vertically |
 | the arrow keys | move the selection 1 mm (Shift: 10 mm, Alt: 0.1 mm); in the 3D view, rotate the sheet |

@@ -231,3 +231,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - **ezdxf decodează `\U+XXXX` doar prin `recover.readfile`** (`ezdxf.read` le lasă scrise): oracolul citește așa.
 - **Lățimile Helvetica** (`src/io/helvetica.ts`) sunt probate pe toate semnele, prin `cote-ascii.pdf` (centrarea unui text
   cu toate semnele ASCII și ° ± × Ø); un semn nou în tabel cere și locul lui în textul acela.
+- **Ștergerea ia cotele (10.4↑m, 30.11):** „Șterge” scoate cotele cu vreun capăt pe forma ștearsă, în același pas
+  (`comandaCoteSterse`, `src/ui/actiuniDocument.ts`, în pornire). Dezlegarea (§3) rămâne pentru mutarea pe altă foaie, alte
+  noduri și formele înlocuite: **o probă din browser care vrea o cotă dezlegată mută forma pe o foaie nouă
+  (`[data-meniu="muta-pe-noua"]`), nu o șterge.**
+

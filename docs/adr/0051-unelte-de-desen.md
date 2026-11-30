@@ -35,3 +35,38 @@ aici ar fi lipit schemele de ea într-o singură bucată la cerere). Pornirea pr
 `test/unit/unelte-desen.test.ts` (fiecare unealtă, cu valori pe hârtie: colțurile, raza, Shift, unghiul, elipsa sub toleranță,
 tragerea prea scurtă), `test/unit/actiuni.editare.test.ts` (acțiunea: un pas, ușa, plafonul, doar-citirea),
 `test/e2e/editare.spec.ts` (fiecare unealtă pe pânză, lipirea de un ghidaj, Escape).
+
+## Completarea din 30.11.2026: unealta Arc (felia 6.X↑)
+
+Cererea owner-ului: „Si vreau si o unealta care sa faca arc de cerc.” Până acum, un arc se obținea doar pe ocolite: un cerc
+tăiat, un colț rotunjit, un import.
+- **Unealta Arc (A)** stă în bară, după Linie. **Nu se trage: se pune din trei clicuri**, ca să se vadă arcul înainte de
+  ultimul. Fiecare punct se lipește ca la celelalte unelte (Alt inversează lipirea); `Backspace` scoate ultimul punct, `Esc`
+  renunță la arcul început (unealta rămâne aleasă), iar un al treilea punct din care nu iese un arc lasă arcul început, pentru
+  alt clic.
+- **Două feluri**, alese din lista de lângă unealtă și ținute în browser (`cncvs2.arc-fel`):
+  - **prin trei puncte** (implicit): un capăt, celălalt capăt, un punct de pe arc; cu Shift, semicercul de partea cursorului;
+  - **din centru**: centrul, începutul (raza), sfârșitul. Arcul urmează mausul în jurul centrului, în sensul în care se mișcă:
+    baleiajul se strânge din mișcare (diferența cea mai scurtă de unghi, adunată), deci trece de o jumătate de cerc fără să
+    sară și scade când mausul se întoarce; se oprește la un cerc fără un grad (cercul întreg e al uneltei Cerc). Cu Shift,
+    din 15° în 15°.
+- **Geometria rămâne exactă** (BRIEF §16.2): arcul e o cale deschisă cu un segment-arc (`bulge` = tan(baleiaj / 4), pozitiv
+  în sens trigonometric), cu originea piesei în primul capăt, ca linia și ca Pen-ul. **Peste 180°, calea are două arce egale**,
+  pe același cerc: bulge-ul rămâne cel mult 1, iar cercul se regăsește bine din capete și la un arc aproape închis. Un arc prea
+  mic (coarda și săgeata sub 3 px) sau cu raza peste plafonul documentului (aproape o dreaptă) nu se pune.
+- **Operația implicită** e a liniilor deschise (pe linie, `adancimeDeschise(grosime)`, o trecere), ca la Linie; forma intră
+  prin `document.deseneaza`, într-un pas de anulare, și trece de aceeași ușă.
+- **Codul:** partea pură în `src/app/arcCalcul.ts` (`bulgePrinTrei`, `formaArc`, `formaArcTrei`, `arcDinCentru`,
+  `baleiajUrmator`, `formaArcCentru`), gestul în `src/app/UnealtaArc.tsx`, montat de `Editare.tsx` cât unealta e aleasă (ca
+  Pen-ul: ascultă pe `window`, la captură, și se oprește cât editorul nu e activ).
+- **Alegerile făcute de sesiunea principală, la owner:** trei clicuri, nu o tragere; felul implicit „prin trei puncte”, cu
+  „din centru” ca al doilea (alternativele: „început, sfârșit, rază” scrisă, ori arcul tangent la ultima linie, ca în Pen);
+  tasta A; arcul rămâne o cale deschisă, nu o formă parametrică nouă (raza și unghiurile lui nu se editează în panou; se
+  editează cu unealta Noduri, ca orice cale). O formă `arc` cu rază și unghiuri în panou ar cere o schemă nouă a documentului.
+- **Proba:** `test/unit/arc.unealta.test.ts` (11 teste, pe hârtie: sfertul și trei sferturi de cerc în ambele sensuri, 400
+  de arce la întâmplare regăsite din cele trei puncte, coliniarele, arcul mare din două arce pe același cerc, limitele, Shift,
+  baleiajul strâns în ambele sensuri) și `test/e2e/arc.spec.ts` (trei probe în browser: tasta, clicurile, forma salvată,
+  anularea, Shift, Backspace, Delete cu un arc ales, Esc, felul din centru cu trei sferturi de cerc, felul ținut după
+  reîncărcare). Probele care numără uneltele barei știu și Arcul (`taste-unelte.spec.ts`, `atelier.spec.ts`,
+  `manual.test.ts`: 124 de uși). Otrăvurile: `test/otravuri/6.X.py`, 33 / 33 (30 la prima rulare; una a arătat o pază de
+  prisos, scoasă: coliniarele acoperă și două puncte în același loc; două, prinse după probe mai tari).
