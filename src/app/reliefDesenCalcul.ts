@@ -1,10 +1,14 @@
 /**
  * Desenul unui relief (ADR 0310 §7), adus la cerere de `reliefDesen.ts`: straturile citite din baza reliefurilor, compuse și
- * umbrite în workerul reliefului (octeții dalelor trec acolo fără copie).
+ * umbrite în workerul reliefului (octeții dalelor trec acolo fără copie). Un strat din formă care lipsește se reface din rețeta
+ * lui (ADR 0325 §1, felia 19.1↑c).
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
+import type { HartaDesen } from '../jobs/calculRelief.ts';
 import type { FormaRelief } from '../model/document.ts';
+import type { NumereAnaliza } from '../relief/analiza.ts';
 import type { Umbrit } from '../relief/umbrire.ts';
+import { citesteSauReface } from './reliefReteta.ts';
 import { citesteStrat } from './reliefStocare.ts';
 
 /** Un relief desenat: imaginea umbrită și Z-ul compusului (null: toate celulele goale). */
@@ -13,20 +17,36 @@ export type DesenFacut = { readonly umbrit: Umbrit; readonly z: { readonly min: 
 /** Câte desene se țin: fiecare are cel mult 2048² px (16 MB). */
 export const DESENE_TINUTE = 12;
 
-/**
- * Imaginea umbrită a reliefului și Z-ul compusului, ori null dacă un strat vizibil lipsește din browser (șters, ori un proiect
- * adus din alt browser).
- */
-export async function deseneazaRelief(f: FormaRelief): Promise<DesenFacut | null> {
+/** Straturile vizibile ale reliefului, citite din browser (cele din formă, refăcute din rețetă), ori null dacă unul lipsește. */
+async function straturiVizibile(f: FormaRelief) {
   const straturi = [];
   for (const s of f.straturi) {
     if (!s.vizibil) continue;
-    const st = await citesteStrat(s.dale);
+    // Un strat din formă lipsă se reface din rețeta lui (ADR 0325 §1), cu aceeași hartă; altfel, lipsă.
+    const st = s.reteta ? await citesteSauReface(f, s) : await citesteStrat(s.dale);
     if (!st) return null;
     straturi.push({ mod: s.mod, vizibil: true, harta: st.text, octeti: st.octeti });
   }
-  const r = await reliefInBazin({ tip: 'desen', nx: f.nx, ny: f.ny, celula: f.celula, straturi }, { transfera: true });
+  return straturi;
+}
+
+/**
+ * Imaginea reliefului (umbrită, sau harta înălțimilor ori a pantelor, ADR 0325 §6) și Z-ul compusului, ori null dacă un strat
+ * vizibil lipsește din browser (șters, ori un proiect adus din alt browser).
+ */
+export async function deseneazaRelief(f: FormaRelief, harta: HartaDesen | null = null): Promise<DesenFacut | null> {
+  const straturi = await straturiVizibile(f);
+  if (!straturi) return null;
+  const r = await reliefInBazin({ tip: 'desen', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(harta ? { harta } : {}) }, { transfera: true });
   return r.ok && r.tip === 'desen' ? { umbrit: r.umbrit, z: r.z } : null;
+}
+
+/** Numerele analizei reliefului (ADR 0325 §6), cu pragul pantei, ori null dacă un strat vizibil lipsește din browser. */
+export async function analizeazaRelief(f: FormaRelief, prag: number | null): Promise<NumereAnaliza | null> {
+  const straturi = await straturiVizibile(f);
+  if (!straturi) return null;
+  const r = await reliefInBazin({ tip: 'analiza', nx: f.nx, ny: f.ny, celula: f.celula, straturi, prag }, { transfera: true });
+  return r.ok && r.tip === 'analiza' ? r.numere : null;
 }
 
 /**

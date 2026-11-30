@@ -360,6 +360,28 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 2;
   },
+  // v37 (ADR 0325 §1, „Implementarea 19.1↑c”): medalionul primește al treilea strat, „Monograma”, făcut dintr-o formă, cu
+  // rețeta lui în document: un pătrat de 40 mm cu latura de sus în arc și o gaură triunghiulară, profilul rotunjit cu raza de
+  // 3 mm și 2 mm înălțime, pe celula de 0,5 mm, de la 0,5 mm, la scara 1, cu limita la 2,5 mm. Dalele coapte stau în afara
+  // documentului, aici doar amprenta lor.
+  37: (d) => {
+    const medalion = d['piese'].find((p: Obj) => p['id'] === 'medalion');
+    const v = (x: number, y: number, s: Obj = { tip: 'L' }): Obj => ({ p: { x, y }, s });
+    medalion['radacina']['forma']['straturi'].push({
+      id: 'monograma', nume: 'Monograma', mod: 'aduna', vizibil: true,
+      dale: '7a1c3e5f9b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
+      reteta: {
+        tip: 'forma', celula: 0.5,
+        contururi: [
+          { varfuri: [v(40, 20), v(80, 20), v(80, 60, { tip: 'A', bulge: 0.25 }), v(40, 60)] },
+          { varfuri: [v(52, 30), v(68, 30), v(60, 48)] },
+        ],
+        profil: { fel: 'rotunjit', raza: 3, inaltime: 2 },
+        start: 0.5, scara: 1, limita: 2.5,
+      },
+    });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

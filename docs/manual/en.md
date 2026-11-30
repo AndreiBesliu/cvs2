@@ -1066,6 +1066,7 @@ over 5,000,000 triangles (300 MB) is refused, with the reason.
 
 ## Relief from an image
 %% capitol: relief
+%% acopera: editare.text.relief
 
 From an image (a photo, a logo, a grey height map) you can make a **relief**: a 3D shape of the part, with one cell for each
 pixel, whose height comes from the pixel's grey. On the board, the relief shows shaded (light from the top left), under the
@@ -1123,6 +1124,57 @@ circle, a pyramid on a square), **Rounded** (the edge filleted with radius ρ, t
 profile: **Start height** (added), **Scale** (multiplies the profile) and **Limit** (the height does not go above it; empty:
 none). **How it combines** is the layer's mode: “add” puts it on top of the relief, “subtract” carves the same profile. The
 layer is one undo step; outside the region it is empty, so it does not touch the rest of the relief.
+
+**The recipe of a layer from shape:** the layer keeps its recipe in the project (the contours, the profile and the values). On
+its row under **Layers**, **✎** reopens it: another profile or another height, with the same contours, and **Remake the layer**
+puts the new map into the same layer (the name, mode and eye stay), in one undo step. Opened on another computer, where the
+layer's tiles are not in the browser, the layer remakes itself from the recipe, with exactly the same map.
+
+**Zero and Zero Rest:** with the relief and the vectors selected, as for a layer from shape, the **Zero and Zero Rest** section
+changes a chosen layer (the top one by default) in the vectors' region: **Inside the region (Zero)** or **Outside the region
+(Zero Rest)**. The cells there become **empty** (they no longer touch the relief: what is under the layer shows) or **0** (it
+touches the relief by the layer's mode: with “add” nothing changes, with “replace” it lowers the relief to the zero plane). It is
+one undo step. A layer with a recipe loses it (the panel says so first): it becomes baked and can no longer be reopened from ✎.
+
+**Relief from text:** a text placed with the Text tool becomes a relief with its letters. In the text panel, on a selected text,
+**Relief from text** selects the text and the sheet's relief (when the sheet has a single relief; with several, select them with
+Shift + click) and takes you to the Properties panel, where the section is called **Relief from text**. The profile starts on
+**Rounded**, with **Radius: half the greatest thickness of the letter**: the thickest stroke is rounded up to its middle, the
+thinner ones rise less. Unticked, you write the radius; the other profiles work as for a layer from shape. The letters are the
+ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
+text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
+
+**Layer operations:** with a single relief selected, under the layers, the **Layer operations** section changes a chosen layer (the
+top one by default): **Scale the height** (by a factor, from the zero plane), **Negative** (the heights turned over: the “female”
+shape from the “male” one), **Limit** (at most one height, at least another, or both) and **Tilted plane**, added to the layer or
+**Instead of the layer’s values**. The plane is given by **Angle and direction** (how much it rises, which way, from X towards Y,
+and the height at the relief’s centre) or by **Three points on the sheet** (X, Y and the height of each): the plane passes
+exactly through them, and three points on a line do not make a plane. The layer’s empty cells stay empty. **Smoothing** is
+Gaussian: the **Radius** is how far it reaches (at least one cell), **Passes** repeats it (from 1 to 20), and the layer keeps its
+volume. **The layer’s empty cells** either **Fill in (as 0)**, so a shape’s edge softens around it, or **Stay empty**; by default
+they fill in on a layer that adds or subtracts. **Thicken or thin** moves the layer’s surface by the **Distance**, like a ball
+rolled over it: a plateau rises or drops by exactly that much, a cap of radius R becomes one of radius R plus or minus the
+distance, and the layer’s outline grows when thickening and shrinks when thinning. **Wall draft** leaves no wall of the layer
+steeper than the **Angle from vertical**: a steeper wall spreads outwards until it meets the angle, so the piece comes out of a
+mould, and the peaks stay; the empty cells, as for smoothing. On a very large relief, a radius or an angle that is too large is
+refused, with the largest value that fits. It is one undo step; a layer with a recipe loses it, said beforehand.
+
+**Fade:** with a relief selected, the **Fade** section adds a mask (a new layer, **Fade**, in the “multiply” mode) **Above the
+layer** chosen, which lowers the relief under it smoothly towards the zero plane: full at the first mark, gone at the second.
+**Linear, between two points** (full at the first, gone at the second), **Radial, from a centre** (full up to the full radius,
+gone from the radius) or **Between two outlines**: full on the vectors chosen next to the relief, gone on the last one chosen
+(Shift + click), with the outlines one inside the other or apart. A mark left empty takes its default: from the middle of the
+relief’s left side to its right side, or from its centre to half of the shorter side. **Reverse** swaps the marks. It is one
+undo step.
+
+**Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
+**Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle
+from the horizontal, from 0°, almost white, to 90°, dark blue). For slopes, **Slope limit**: **From the finishing bit** (a V-bit
+of angle α follows slopes up to 90° − α / 2; a ball, bull nose or flat bit follows any slope, so nothing is marked), **Typed**
+(an angle strictly between 0° and 90°) or **None**; anything steeper than the limit is red. The slopes are those of the surface
+that gets cut: an empty part of the relief is the zero plane, so the wall down to it shows. Below, **Steepest slope**, **Filled
+area** (of the cells covered by at least one visible layer) and, with a limit, how much is **Over the limit**. The choice stays in
+this browser, for all projects; it changes nothing in the project or in what is cut.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

@@ -903,6 +903,34 @@ function v35v36(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v36 → v37 (ADR 0325 §1, „Implementarea 19.1↑c”): rețeta stratului din formă, schimbă doar numărul. Un v36 cu un strat de
+ * relief care are deja `reteta` (un câmp necunoscut la v36) nu e un v36 valid: migrarea îl refuză, ca să nu-l facă v37 pe
+ * tăcute (schema curentă l-ar primi și i-ar reface stratul din rețetă).
+ */
+function v36v37(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {
+        for (const st of f['straturi'] as unknown[]) {
+          if (ob(st) && Object.hasOwn(st, 'reteta')) {
+            return { ok: false, motiv: `stratul v36 ${String(st['id'])} al reliefului ${String(n['id'])} din piesa ${String(p['id'])} are deja \`reteta\`, pe care v37 o aduce: nu e un document v36 valid` };
+          }
+        }
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 37 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -954,5 +982,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   33: v33v34,
   34: v34v35,
   35: v35v36,
+  36: v36v37,
 };
 

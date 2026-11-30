@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asezareRelief, cheieDesen, imaginiReliefuri, reliefuriFoaie } from '../../src/app/reliefDesen.ts';
+import { asezareRelief, cheieDesen, desenePeCheie, desenPentru, imaginiReliefuri, pragFinisare, reliefuriFoaie } from '../../src/app/reliefDesen.ts';
 import { cuPlafon } from '../../src/app/reliefDesenCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document, type FormaRelief, type Matrice } from '../../src/model/document.ts';
 
@@ -74,9 +74,9 @@ test('imaginile pentru pânză: pixelii desenului, ori doar locul (fără octeț
   assert.equal(fara?.cuSelectia, true);
   assert.equal(fara?.opacitate, 1);
   const u = { latime: 2, inaltime: 1, rgba: new Uint8ClampedArray(8) };
-  const [cu] = imaginiReliefuri([a], new Map([[a.cheie, { umbrit: u, z: { min: 0, max: 1 } }]]));
+  const [cu] = imaginiReliefuri([a], new Map([[a.imagine, { umbrit: u, z: { min: 0, max: 1 } }]]));
   assert.equal(cu?.pixeli?.rgba, u.rgba);
-  assert.equal(cu?.sursa, `relief:${a.cheie}`);
+  assert.equal(cu?.sursa, `relief:${a.imagine}`);
   assert.equal(imaginiReliefuri([], new Map()).length, 0);
 });
 
@@ -88,4 +88,65 @@ test('plafonul desenelor ținute: cele mai vechi pleacă, afară de cele folosit
   assert.deepEqual([...cuPlafon(h, [['d', 4]], new Set(['a', 'b', 'c', 'd']), 3).keys()], ['a', 'b', 'c', 'd']);
   // Una recalculată trece la capăt.
   assert.deepEqual([...cuPlafon(h, [['a', 9]], new Set(), 3).entries()], [['b', 2], ['c', 3], ['a', 9]]);
+});
+
+/** Un relief cu două finisări (V90 și V60) pe elementul r1 și una cu bila pe r2, pentru pragul „după freza finisării”. */
+function cuFinisari(): Document {
+  const fin = (id: string, noduri: string[], forma: Record<string, unknown> | undefined) => ({
+    id, tip: 'finisare' as const, noduri, scula: { numar: 1, diametru: 6, ...(forma ? { forma } : {}) }, latura: 'pe-linie' as const, sens: 'urcare' as const,
+    adancime: 1, pas: 1, urechi: null, rampa: null, intrari: null, colturi: null, pasLateral: 0.5, finisare: {},
+  });
+  return {
+    schema: VERSIUNE_SCHEMA, rev: 1,
+    piese: [{
+      id: 'p1', operatii: [fin('o1', ['r1'], { tip: 'v', unghi: 90 }), fin('o2', ['r1'], { tip: 'v', unghi: 60 }), fin('o3', ['r2'], { tip: 'bila' })] as never,
+      radacina: { tip: 'grup', id: 'g', matrice: I, copii: [
+        { tip: 'element', id: 'r1', matrice: I, forma: F },
+        { tip: 'element', id: 'r2', matrice: { ...I, e: 50 }, forma: F },
+        { tip: 'element', id: 'r3', matrice: { ...I, e: 100 }, forma: F },
+      ] },
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 600, inaltime: 400, grosime: 18 }, instante: [{ id: 'i1', piesa: 'p1', x: 0, y: 0, rotire: 0 }] }],
+  };
+}
+
+test('analiza pe planșă (ADR 0325 §6): harta din vedere, pragul după freza finisării (cel mai strâmt V), cheia imaginii', () => {
+  const doc = cuFinisari();
+  // V90 → 45°, V60 → 60°: cel mai strâmt, 45°. Bila nu are prag; un element fără finisare, nici el.
+  assert.equal(pragFinisare(doc, 'p1', 'r1'), 45);
+  assert.equal(pragFinisare(doc, 'p1', 'r2'), null);
+  assert.equal(pragFinisare(doc, 'p1', 'r3'), null);
+  assert.equal(pragFinisare(doc, 'p9', 'r1'), null);
+  const umbrit = reliefuriFoaie(doc, 0), fara = reliefuriFoaie(doc, 0, { harta: 'umbrit', prag: 'freza' });
+  assert.deepEqual(umbrit.map((r) => r.harta), [null, null, null]);
+  assert.deepEqual(fara.map((r) => r.imagine), umbrit.map((r) => r.imagine));
+  assert.deepEqual(reliefuriFoaie(doc, 0, { harta: 'inaltimi', prag: 30 }).map((r) => r.harta), [{ fel: 'inaltimi' }, { fel: 'inaltimi' }, { fel: 'inaltimi' }]);
+  const pante = reliefuriFoaie(doc, 0, { harta: 'pante', prag: 'freza' });
+  assert.deepEqual(pante.map((r) => r.harta), [{ fel: 'pante', prag: 45 }, { fel: 'pante', prag: null }, { fel: 'pante', prag: null }]);
+  assert.deepEqual(reliefuriFoaie(doc, 0, { harta: 'pante', prag: 30 }).map((r) => r.harta), Array(3).fill({ fel: 'pante', prag: 30 }));
+  assert.deepEqual(reliefuriFoaie(doc, 0, { harta: 'pante', prag: 'fara' }).map((r) => r.harta), Array(3).fill({ fel: 'pante', prag: null }));
+  // Aceeași grilă și aceleași straturi: aceeași cheie a desenului; cheia imaginii ține și harta.
+  assert.equal(pante[0]!.cheie, umbrit[0]!.cheie);
+  assert.notEqual(pante[0]!.imagine, umbrit[0]!.imagine);
+  assert.notEqual(pante[0]!.imagine, pante[1]!.imagine);
+  assert.equal(pante[1]!.imagine, pante[2]!.imagine);
+});
+
+test('desenul arătat: cel cu harta lui, altfel unul al aceleiași grile (planșa nu clipește); Z-ul din panou, pe cheia desenului', () => {
+  const doc = cuFinisari(), [u] = reliefuriFoaie(doc, 0), [p] = reliefuriFoaie(doc, 0, { harta: 'pante', prag: 'freza' });
+  assert.ok(u && p);
+  const d = (k: number) => ({ umbrit: { latime: 1, inaltime: 1, rgba: new Uint8ClampedArray([k, 0, 0, 255]) }, z: { min: 0, max: k } });
+  const vechi = d(1), nou = d(2);
+  // Doar umbrirea făcută: pantele o arată pe ea, cu cheia ei (pânza nu decodează nimic nou).
+  assert.deepEqual(desenPentru(new Map([[u.imagine, vechi]]), p), { cheie: u.imagine, desen: vechi });
+  const [im] = imaginiReliefuri([p], new Map([[u.imagine, vechi]]));
+  assert.equal(im?.sursa, `relief:${u.imagine}`);
+  // Cu pantele făcute, ele.
+  assert.deepEqual(desenPentru(new Map([[u.imagine, vechi], [p.imagine, nou]]), p), { cheie: p.imagine, desen: nou });
+  // Un desen lipsă din browser (null) nu ține loc altui relief; nimic făcut: nimic.
+  assert.equal(desenPentru(new Map([['alt', vechi]]), p), undefined);
+  // Z-ul din panou: pe cheia desenului, al hărții de acum întâi.
+  const z = desenePeCheie(new Map([[u.imagine, vechi], [p.imagine, nou]]), [p]);
+  assert.equal(z.get(p.cheie), nou);
+  assert.equal(desenePeCheie(new Map([[u.imagine, vechi]]), [p]).get(p.cheie), vechi);
 });
