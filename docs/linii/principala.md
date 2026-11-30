@@ -155,6 +155,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, dimineața (după a o sută noua unire din cloud)
+
+- **30.11, 05:35: 28.8↑w unită în `main`** (`9b1a95b2`, unirea 109; PR-ul `#106`; doar o probă). Arborele unirii e al lui
+  `9546b1a2`: completul 46339099027, verde.
+  - **Publicarea:** completul de pe `main` al lui `61fb58ca` (46340095051), verde; publicarea, pornită la 05:28. Vârful de
+    acum are în plus doar o probă: pleacă pe test cu lotul următor.
+  - **La linii:** „3D din modele”, 20.1↑c-5 (v38) pe ramură, de raportat cu completul și otrăvurile; exportul, relieful,
+    frezele și atelierul, fără felie pornită.
+
 ## Starea pe 30.11.2026, dimineața (după a o sută opta unire din cloud)
 
 - **30.11, 04:10: Relieful 2 (19.1↑c–i) unit în `main`** (`a30bf118`, unirea 108; PR-ul `#91`). Dovada: completul

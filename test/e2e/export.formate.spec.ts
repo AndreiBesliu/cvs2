@@ -34,6 +34,12 @@ const descarcaVectori = async (page: Page): Promise<string> => {
 
 test('bara: în grupul fișierelor, doar „Importă” și „Exportă”, cu cuvintele; pe foaia goală, „Exportă” e oprit, cu motivul', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
+  // Ordinea rea, forțată (felia 28.8↑w, ca 3.Bd): modulul editării vine cu întârziere, ca pe un runner lent. Butoanele
+  // fișierelor sunt ale carcasei și se văd înaintea lui; bara măsurată atunci n-are uneltele, deci e mai îngustă.
+  await page.route(/\/assets\/Editare-[^/]+\.js$/, async (r) => {
+    await new Promise((ok) => setTimeout(ok, 600));
+    await r.continue();
+  });
   await page.goto('/');
   const grup = page.locator('[data-grup="fisier"]');
   await expect(grup.locator('[data-actiune="export.gcode"]')).toBeVisible();
@@ -50,8 +56,11 @@ test('bara: în grupul fișierelor, doar „Importă” și „Exportă”, cu c
   const exporta = page.locator('[data-actiune="export.gcode"]');
   await expect(exporta).toBeDisabled();
   await expect(exporta).toHaveAttribute('title', 'Desenează întâi ceva.');
-  // Bara întreagă încape în fereastră, sub meniul global.
+  // Bara întreagă încape în fereastră, sub meniul global. Întreagă e abia cu uneltele editării: proba le așteaptă, apoi cere
+  // că bara măsurată chiar le are.
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   const bara = await page.locator('.insula.bara').boundingBox();
+  expect(await page.locator('.insula.bara [data-editare="lipire"]').count()).toBe(1);
   expect(bara!.x + bara!.width).toBeLessThanOrEqual(1280);
 });
 

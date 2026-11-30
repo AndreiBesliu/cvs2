@@ -2494,6 +2494,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, dimineața (a o sută noua unire din cloud): **proba barei din `export.formate.spec.ts` așteaptă bara
+  întreagă (28.8↑w), unită în `main`** (sesiunea principală, ramura `unire-3011k`, din `61fb58ca`). Linia exportului,
+  ramura `wip/28.8-export`, `9546b1a2`, PR-ul `AndreiBesliu/cvs2#106` (doar proba; sora reparației 3.Bd, găsită de linie
+  la cererea sesiunii principale, după incidentul din noaptea aceasta), unită în `9b1a95b2`: primul test al formatelor
+  măsura bara de sus după ce aștepta doar butonul „Exportă”, al carcasei; măsurată înaintea uneltelor editării, bara e
+  mai îngustă, deci proba putea trece fără să fi măsurat bara întreagă (nu cădea: trecea în gol). Acum forțează ordinea
+  rea (modulul editării, întârziat cu 600 ms), așteaptă uneltele și cere că bara măsurată le are. Probele: 12 / 12;
+  controlul, fără așteptare, cade de 3 ori din 3; otrăvurile 2 / 2 (prima variantă a uneia nu schimba nimic: mutată pe
+  regula mai specifică). Aplicația, documentul (v37) și serverul, neatinse. `main` nu se mișcase, deci **arborele unirii
+  e chiar al lui `9546b1a2`** și a intrat pe porțile lui: completul 46339099027, verde (unit 11 699 / 0, 12 sărite pe
+  Linux; e2e 1 194 / 1 194; funcțiile pe emulatoare 146 / 146; paginile 64 / 64); rapidele, verzi. **Tot atunci:**
+  completul de pe `main` al lui `61fb58ca` (46340095051) a ieșit verde, iar publicarea lui pe test a pornit; completul
+  reparației 3.Bd (46333226836) a ieșit și el verde. **De la linii:** „3D din modele” are 20.1↑c-5 (documentul v38,
+  forma `model`) pe ramură, cu rapidul verde, fără complet și fără otrăvuri rulate încă: intră la raportul de unire.
+  **La owner:** lista, neschimbată.
 - 30.11.2026, dimineața (a o sută opta unire din cloud): **Relieful 2: rețeta stratului în document (19.1↑c, documentul
   v37), Zero și Zero Rest (19.1↑d), relieful din text (19.1↑e), operațiile pe strat (19.1↑f), netezirea și offsetul
   (19.1↑g), pantele pereților și estomparea (19.1↑h) și analiza reliefului (19.1↑i), unite în `main`** (sesiunea

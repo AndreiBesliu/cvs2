@@ -161,6 +161,11 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   până acum; fără el (nicio operație, plan expirat), cu G-code ales, fereastra spune motivul (`export-gcode-oprit`).
   Formatul ales rămâne pentru deschiderea următoare (în filă); paleta „Exportă G-code”, „Trimite la mașină” și „Editează în
   Exportă G-code” deschid pe G-code. Controlul `vectori` al aranjamentului a plecat (Insule și Atelier).
+- **30.11: 28.8↑w gata** (doar proba, la cererea sesiunii principale, după completul roșu de pe `main`, 46325662488, și 3.Bd).
+  Primul test din `export.formate.spec.ts` aștepta doar butonul „Exportă”, al carcasei, apoi măsura bara de sus: înaintea
+  modulului editării bara e mai îngustă, deci „încape în 1 280 px” trecea în gol. Acum forțează editarea întârziată (600 ms),
+  așteaptă `.insula.bara [data-editare="lipire"]` și cere că bara măsurată are uneltele. Controlul cade 3 / 3; otrăvurile
+  `28.8w.py`, 2 / 2; proba de dinainte scapă W01 de 3 ori din 3.
 
 ## Ce s-a găsit (23.11)
 
@@ -186,6 +191,12 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 
 ## Capcanele
 
+- **Bara de sus nu e gata când se vede un buton al carcasei (din 28.8↑w, ca 3.Bd):** „Importă” și „Exportă” (`import.svg`,
+  `export.gcode`) se văd înaintea modulului editării. O probă care măsoară bara sau dă hover pe un buton al ei așteaptă întâi
+  `.insula.bara [data-editare="lipire"]`, iar o probă nouă de felul ăsta întârzie anume modulul editării
+  (`page.route(/\/assets\/Editare-[^/]+\.js$/, …)`) și cere că bara măsurată are uneltele.
+- **O otravă CSS pe un buton al editării** stă pe o regulă cel puțin la fel de specifică ca `.bara-editare button`
+  (`src/canvas/rigle.css`): `[data-editare="…"]` singur pierde și nu schimbă nimic.
 - **Selectorii probelor (din 28.8↑a):** o operație e `[data-fisa="op"][data-operatie="…"]` (fișa, cu toate câmpurile ei,
   inclusiv cele de sub bife); în listă, `[data-nav-op="…"]` (locul, „cu N”, mânerul, săgețile) și `[data-nav="…"]` (butonul;
   `foaia`, `masina`, `rezultatul` sau cheia operației). Grupurile: `[data-grup="…"]`, cu `[data-explicatie]` și `[data-greseala]`.

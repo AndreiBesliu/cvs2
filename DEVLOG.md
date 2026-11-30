@@ -18595,6 +18595,19 @@ publicare a lui `3969b5ac` a raportat completul roșu). **Completed:** 30.11, 03
   uneltele”. 12 / 12; controlul fără așteptare cade la pază; otrăvurile 3 / 3.
 - **Registrul:** decizia, regula în `CLAUDE.md` (lângă limita probelor lungi), lecția în nota sesiunii principale.
 
+
+## 2026-11-30 — Linia exportului: felia 28.8↑w (proba barei din `export.formate.spec.ts`) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, „Varianta întâi: fă-o tu, ca felie doar de probe (28.8↑w), pe `wip/28.8-export`,
+după ce 3.Bd intră în `main`”, apoi „3.Bd e în `main` … Poți aduce `main` și porni 28.8↑w”. **Started:** 30.11, 03:25.
+**Completed:** 30.11, 03:50.
+
+- **Căutarea:** în probele schimbate de 28.8↑v, un singur alt loc cu tiparul din 3.Bd: primul test din
+  `export.formate.spec.ts` măsura bara după butonul „Exportă” (al carcasei), deci putea trece fără uneltele editării.
+- **Reparația (doar proba):** editarea întârziată 600 ms, așteptarea pe `.insula.bara [data-editare="lipire"]`, paza
+  „bara măsurată are uneltele”. 12 / 12; controlul fără așteptare cade 3 / 3.
+- **Otrăvurile:** `28.8w.py`, 2 / 2 (după o W01 fără efect, mutată pe regula mai specifică); proba de dinainte scapă W01.
+
 ## 2026-11-30 — Sesiunea principală: unirea 108 (Relieful 2: 19.1↑c–i, documentul v37) (Model: Claude Fable 5.2)
 
 **Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei reliefului (`f7042855`, PR-ul #91).
@@ -18631,3 +18644,14 @@ raportate împreună.
 
 - Felul de resursă `model` în `fisierCvs2.ts`, strângerea și punerea la loc în `proiectFisier.ts`, corpusul și oracolul
   Python, proba unitară, otrăvurile (3 / 3). Otrăvurile lui c-5: 13 / 13 prinse.
+
+## 2026-11-30 — Sesiunea principală: unirea 109 (exportul, 28.8↑w: proba barei din export.formate) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; felia cerută liniei exportului după incidentul din 30.11.
+**Started:** 30.11, 05:30. **Completed:** 30.11, 05:35.
+
+- **Unirea:** `9546b1a2` (ramura `wip/28.8-export`, PR-ul #106) în `9b1a95b2`; `main` nu se mișcase, deci arborele e al
+  commit-ului raportat. Porțile lui: rapidele și completul 46339099027, verzi (unit 11 699 / 0, e2e 1 194 / 1 194,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64).
+- **Registrul:** decizia, indexul liniilor, nota sesiunii principale.
+
