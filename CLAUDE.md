@@ -551,6 +551,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   oprește Exportă; fără schimbare, aceeași operație, octet cu octet); unite în `main` pe 30.11 (`f0a50376`). **Un rol
   nou în Tăierea schimbă probele e2e care numără rolurile** (`rol.spec.ts`, `incrustatie.spec.ts`,
   `incrustatieDreapta.spec.ts`, `atelier.taiere.spec.ts`). Feliile: pornirea +0, totalul +2,7 kB; e-5 și e-6, +1,1 kB.
+  **Fișa plăcii 16 (felia 16.B↑f)** gata pe 30.11, unită în `main` pe 30.11 (`cc211963`), pe linia frezelor, la
+  „continua” al owner-ului: `docs/etape/placa-16.md`, pe MDF 18 de 200 × 150, cu frezele owner-ului (Ø6: plată T1, bilă
+  T2, V90 T3), în patru părți: canelura cu capetele în rampă, încrucișările, teșirea, perna ridicată. Fișierele de aur
+  în `test/placi/placa-16/`, cotele prezise de oracolul simulării în `test/unit/placa16.test.ts`, octeții în
+  `placa16.aur.test.ts`; otrăvurile 14 / 14. Marginea cu decalare cere o freză de rotunjire, pe care owner-ul n-o are:
+  în afara plăcii, cu întrebarea în fișă. Tăierea e a owner-ului.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -795,6 +801,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   se potrivește din nou când extensia iese mai înaltă decât locul ei. **O probă care cere „bara încape la 1280 px” cere și un
   singur rând (înălțimea sub 60 px): marginea din dreapta singură trece mereu, fiindcă bara se rupe. Un buton nou în
   extensie nu mai iese din fereastră, dar o poate trece pe două rânduri la 1280 px: `bara.randuri.spec.ts` o spune.**
+  **Culorile categoriilor din extensia barei (ADR 0053, completarea din 30.11; felia 3.Be)** gata pe 30.11, în sesiunea
+  principală, pe `wip/3.Be-culori`, unită în `main` pe 30.11 (`548f56c9`), la cererea owner-ului („Vreau si ca
+  elementele din submeniu sa poata avea culori pe fundal in functie de categorie […] Asta vreau sa fie configurabil de
+  catre user.”): cele șapte grupuri ale extensiei (`span.grup-extensie`, cu `data-categorie`) au fundalul categoriei
+  lor, pe ambele teme; în Setări › Bara (secțiune nouă), bifa „Culori pe categorii” (pornită implicit), culoarea
+  fiecărei categorii dintr-o paletă de nouă sau „Fără culoare”, tăria și „Înapoi la implicit”, ținute în browser
+  (`cncvs2.bara`, `src/app/setariBara.ts`). **O secțiune nouă a extensiei intră într-un grup al unei categorii** (în
+  `Editare.tsx`, `grup(...)`), iar o categorie nouă, în `CATEGORII_BARA`, cu culoarea ei implicită și textul în ambele
+  limbi. Grupurile n-au margini interioare: extensia nu se lățește.
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -1866,6 +1881,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   owner intră în `shared/setariAplicatie.ts`, ca alt câmp al aceluiași document, cu rândul ei în formularul „Aplicația”
   (`src/admin/setari/SetariAplicatiei.tsx`) și în istoric (`schimbariAplicatie`).** **Pe test și pe live, serverul se
   publică înaintea site-ului** (funcția `preferinte`, regulile). Documentul proiectului, neatins.
+  **Cotele pleacă odată cu vectorul șters (ADR 0330, „Cererea owner-ului din 30.11.2026”, felia 10.4↑m)** gata pe 30.11,
+  în sesiunea principală, pe `wip/10.4-cote-m`, unită în `main` pe 30.11 (`fdfa9156`), la cererea owner-ului („Cand
+  sterg un vector cu cote atasate cotele raman pe foaie, ar trebui sa se stearga si ele.”): „Șterge” scoate, în același
+  pas de anulare, și cotele care au un capăt pe o formă ștearsă (și cota dintre ea și altă formă). O formă înlocuită
+  (boolean, tăiere, reparație) își lasă cotele dezlegate, ca înainte. Comanda cotelor e `comandaCoteSterse`
+  (`src/ui/actiuniDocument.ts`), în lotul ștergerii. **O probă e2e care vrea o cotă dezlegată o face mutând forma pe o
+  foaie nouă** (`cote.lungime.spec.ts`), nu ștergând-o. Documentul și serverul, neatinse.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -2412,6 +2434,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   cerere după prima randare (`src/app/Editare.tsx`); pornirea 99,4 / 100 kB cu ușa (foarte strâmt). **Uneltele de desen
   prin tragere (ADR 0051)** gata pe 20.10, în același modul: dreptunghi, cerc, elipsă, linie, poligon, cu lipirea și
   tastele lor (V, R, O, E, L, P).
+  **Unealta Arc (ADR 0051, completarea din 30.11; felia 6.X↑)** gata pe 30.11, în sesiunea principală, pe `wip/6.X-arc`,
+  unită în `main` pe 30.11 (`d66dcb58`), la cererea owner-ului („Si vreau si o unealta care sa faca arc de cerc.”): Arc
+  (A), în bară, după Linie, pus din trei clicuri; prin trei puncte (capetele, apoi un punct de pe arc; Shift:
+  semicercul) sau din centru (centrul, începutul, sfârșitul; arcul urmează mausul, Shift: pași de 15°), felul ținut în
+  browser (`cncvs2.arc-fel`). Arcul e o cale deschisă cu un segment-arc, cu originea în primul capăt; peste 180°, două
+  arce egale (bulge cel mult 1). Partea pură în `src/app/arcCalcul.ts`, gestul în `src/app/UnealtaArc.tsx`. **O unealtă
+  nouă în bară schimbă probele care numără uneltele** (`taste-unelte.spec.ts`, `atelier.spec.ts`,
+  `bara.randuri.spec.ts`, `manual.test.ts`: ușile 124).
   **Transformările și bara de sus (ADR 0052)** gata pe 20.10: mânerele de scalare și rotire pe selecție (`document.transforma`,
   scalarea exactă a geometriei sau refuzul cu motiv; mânerele sunt doar desen, lovitura e geometrică), Alt inversează lipirea,
   uneltele, Lipire, Grilă și alinierea (sub-bară) în bara de sus, raza cercului. **Unealta Transformare, extensia barei și
@@ -2544,6 +2574,28 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, seara (unirile 117–120 din cloud): **cotele pleacă odată cu vectorul șters (10.4↑m), unealta Arc (6.X↑),
+  culorile categoriilor din extensia barei (3.Be) și fișa plăcii 16 (16.B↑f), unite în `main`** (sesiunea principală, o
+  stivă pe ramura `unire-3011s`, din `5d3dc381`, apoi `unire-3011t`). Primele trei sunt ale sesiunii principale, la
+  cererile owner-ului din 30.11 (decizia „șapte cereri”, mai jos). **10.4↑m** (`wip/10.4-cote-m`, `366abf55`, PR-ul
+  `AndreiBesliu/cvs2#112`), unită în `fdfa9156`: „Șterge” scoate și cotele legate de formele șterse, în același pas de
+  anulare; otrăvurile 10 / 10. **6.X↑** (`wip/6.X-arc`, `92013329`, PR-ul `#114`), unită în `d66dcb58`: unealta Arc (A),
+  din trei clicuri, prin trei puncte sau din centru; otrăvurile 33 / 33 (30 la prima rulare: o pază de prisos, scoasă;
+  două, prinse după probe mai tari). **3.Be** (`wip/3.Be-culori`, `c2207b63`, PR-ul `#115`), unită în `548f56c9`:
+  fundalul pe categorii al grupurilor extensiei, cu Setări › Bara; otrăvurile 32 / 32 (proba lizibilității, înlocuită cu
+  măsurarea contrastului iconițelor pe ambele teme). **16.B↑f** (linia frezelor, `wip/16.B-etapa16`, `58e601e3`, PR-ul
+  `#110`), unită în `cc211963`: fișa plăcii 16, fără mașină; otrăvurile 14 / 14. Documentul rămâne v39; nimic pe server.
+  Porțile stivei: completul 46462989265, verde (unit 11 801 / 0, 12 sărite pe Linux, e2e 1 206 / 1 206, funcțiile pe
+  emulatoare 146 / 146, paginile 64 / 64); 16.B↑f adaugă doar fișierele plăcii și proba documentației, cu rapidul verde
+  pe commit-ul ei și completul liniei verde pe `d96761f5`. Pornirea 114,2 kB (cu ușa și cu Atelierul 120,9 / 125),
+  **totalul 1 047,8 / 1 200 kB**. **Alegerile făcute de sesiunea principală, la owner:** la cote, pleacă și cota dintre
+  forma ștearsă și alta; la Arc, trei clicuri (nu o tragere), „prin trei puncte” implicit, „din centru” al doilea, tasta
+  A, arcul o cale deschisă (nu o formă cu rază în panou, care ar cere o schemă nouă); la culori, pornite implicit,
+  paleta fixă de nouă, grupurile de azi ca categorii, bara de sus fără culori. **Propunerea 3.Bf** (cutiile mai
+  strânse), pe `wip/3.Bf-spatiu`, neunită: pe canalul `bara` (<https://cncvectorstudio-test--bara-rjhydouy.web.app>), în
+  `main` doar la cuvântul owner-ului. **Publicarea:** lotul pleacă pe test acum. **La owner:** de încercat Arcul,
+  culorile și ștergerea cu cote; propunerea 3.Bf; tăierea plăcii 16 și freza de rotunjire; detaliile imprimantei; restul
+  listei, neschimbat.
 - 30.11.2026, seara (a o sută cincisprezecea și a o sută șaisprezecea unire din cloud): **„3D din modele”: modelul pe
   planșă (20.1↑c-7) și atelierul: ADR 0342, acceptat (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă),
   unite în `main`** (sesiunea principală, ramura `unire-3011r`, din `adc574a4`). **20.1↑c-7** (linia „3D din modele”,

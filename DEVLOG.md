@@ -18963,3 +18963,12 @@ catre user.” (owner-ul, în sesiunea principală). **Started:** 30.11, 18:20. 
 - **Otrăvurile:** `test/otravuri/3.Be.py`, 32 / 32 (30 din 31 la prima rulare; proba lizibilității, înlocuită cu măsurarea
   contrastului pe ambele teme). ADR 0053 (completarea din 30.11), fișa etapei 3.
 - Pe aceeași ramură: Arcul, adăugat în proba barei pe un rând la 1280 px (`bara.randuri.spec.ts`).
+
+## 2026-11-30 — Sesiunea principală: unirile 117–120 (10.4↑m, 6.X↑, 3.Be; 16.B↑f a frezelor) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, după porțile stivei; „Continuam cu opus” (owner-ul, la schimbarea
+modelului). **Started:** 30.11, 18:45. **Completed:** 30.11, 19:45.
+
+- **Stiva `unire-3011s`** (`fdfa9156`, `d66dcb58`, `548f56c9`): completul 46462989265, verde.
+- **`cc211963`** (16.B↑f, `58e601e3`, PR-ul `#110`): doar fișierele plăcii 16 și proba documentației; rapidul, verde.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
