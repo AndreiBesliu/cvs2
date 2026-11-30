@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.55.0",
+          "data": "2026-11-30",
+          "ro": "Semnul din bara lui Easy 3Draw e acum cărămida, același cu cel din bibliotecă și de pe fila extensiei, în locul șinei de lemn.",
+          "en": "The sign in Easy 3Draw’s top bar is now the brick, the same as in the library and on the extension’s tab, instead of the wooden rail."
+        },
+        {
           "versiune": "18.54.0",
           "data": "2026-11-29",
           "ro": "Știfturile LEGO pe forma din cvs2: la „Din cvs2”, „Știfturi: Pe grilă” pune știfturi pe fața de sus, din 8 în 8 mm, doar unde încap întregi, cu grila centrată pe formă sau ca în foaia cvs2.",
@@ -274,8 +280,8 @@
           }
         }
       ],
-      "versiune": "18.54.0",
-      "continut": "bddce2623698124e52098c72fcf935de2218639aedc39b610a8ffd994f5c2cf5"
+      "versiune": "18.55.0",
+      "continut": "14990bfa41eef5d6f25e2977fb1f4df28dab32e4bb4f579f846699febeaeeb83"
     }
   ]
 }

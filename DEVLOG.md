@@ -18720,6 +18720,20 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 - **Otrăvurile:** e-1, 25 / 25 (T03, echivalentă, scoasă); ancorele mutate din `16.B-d.py` (Z05, R01), prinse.
 - **Mărimea:** perna nu e legată încă de lucrare (e-4), deci aplicația nu se schimbă.
 
+## 2026-11-30 — Felia 3.Cr: semnul din bara lui Easy 3Draw e cărămida (sesiune cloud)
+
+**Prompt:** „continua”
+**Started:** 30.11, 08:04. **Completed:** 30.11, 08:14 (orele, după ceasul containerului).
+
+- **De ce 3.Cr:** ultima din lista rămasă a liniei („lanțul și întinzătorul șenilei, știfturile pe o formă liberă și semnul
+  din bară”). ADR 0231 (2a) alesese cărămida ca semn al lui Easy 3Draw, dar bara planificatorului purta încă șina de lemn din
+  v18. Nicio decizie nouă: nota „Implementarea (3.Cr)” în ADR 0231, o paranteză în „Limitele” ADR 0167.
+- **Pagina:** `.marca` din `body.html` are desenul din `pictograma.svg`, la 24 px, ascuns cititorului de ecran.
+- **Proba**, scrisă întâi și văzută căzând pe șină: `trenulet.semn.test.ts` (3 teste: același desen ca în pachet; pătrat,
+  20–32 px, fără culorile lemnului; ascuns). Privirea: bara pe ambele teme. Lotul unitar al pluginului, 551 / 551.
+- **Otrăvurile:** `3.Cr.py`, 10 / 10, din prima rulare.
+- **Mărimea:** Easy 3Draw 18.55.0; aplicația, neschimbată. Nimic pe server.
+
 ## 2026-11-30 — Sesiunea principală: documentul v39, dat liniei frezelor (Model: Claude Fable 5.2)
 
 **Prompt:** cererea liniei frezelor (mesaj între sesiuni, 11:14): un număr de schemă pentru 16.B↑e-4. **Started:**
@@ -18727,4 +18741,14 @@ unirii 110. **Started:** 30.11, 06:55 (completul ramurii). **Completed:** 30.11,
 
 - **v39** e al liniei frezelor (`perna` pe operația `tesire`); următorul liber, v40. Linia, anunțată.
 - **Corectura:** „3D din modele” își așteaptă cuvântul owner-ului pentru 20.1↑c-7 (starea sesiunii ei, citită acum).
+
+## 2026-11-30 — Sesiunea principală: unirea 112 (atelierul, 3.Cr: semnul din bara lui Easy 3Draw) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; raportul liniei atelierului (`61cb5dc8`, PR-ul #108).
+**Started:** 30.11, 11:31. **Completed:** 30.11, 11:40.
+
+- **Verificat înaintea unirii:** `main` e strămoșul lui `61cb5dc8`; față de `4a1dbb15` diferă doar fișiere `.md`;
+  completul 46379966799 și rapidele, verzi; PR-ul deschis; fără `.lucru/`; proba semnului, 3 / 3 local.
+- **Unirea:** `61cb5dc8` în `5e3ba6a0`, fără nicio ciocnire (arborele e al commit-ului raportat).
+- **Registrul:** paragraful 3.Cr, decizia, indexul liniilor, nota sesiunii principale.
 

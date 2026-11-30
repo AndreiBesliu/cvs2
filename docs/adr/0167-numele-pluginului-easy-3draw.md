@@ -58,4 +58,5 @@ vine din două locuri:
 ## Limite
 
 - Semnul din bara planificatorului (o șină de lemn) rămâne cel vechi; unul pentru Easy 3Draw e altă decizie, cu schiță.
+  (Decizia s-a luat în ADR 0231, alegerea 2a: cărămida; bara o poartă din felia 3.Cr, 30.11.2026.)
 - Numele vechi rămâne în lucrările primite deja, unde e o dată a lor.

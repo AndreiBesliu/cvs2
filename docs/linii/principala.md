@@ -155,6 +155,18 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 30.11.2026, înainte de prânz (după a o sută douăsprezecea unire din cloud)
+
+- **30.11, 11:40: atelierul 3.Cr unit în `main`** (`5e3ba6a0`, unirea 112; Easy 3Draw 18.55.0; PR-ul `#108`): semnul din
+  bara planificatorului e cărămida. Arborele unirii e al lui `61cb5dc8`; completul 46379966799 pe `4a1dbb15` (același
+  cod), verde. **Publicarea:** pe test e `92a58bdc` din 09:33; bucla vârfului de acum, pornită.
+  - **Documentul din `main` e v38. v39 e al liniei frezelor** (16.B↑e-4, `perna` pe `tesire`). Următorul număr liber,
+    v40.
+  - **La linii:** frezele, 16.B↑e-1…e-3 pe ramură (`65defc59`), cu porțile în lucru, apoi e-4; „3D din modele” așteaptă
+    cuvântul owner-ului pentru 20.1↑c-7; atelierul, relieful și exportul, fără felie pornită.
+  - **La owner:** cele șapte întrebări ale ADR 0371; propunerea 3.Bc; cuvântul pentru 20.1↑c-7; fondul semnului lui Easy
+    3Draw.
+
 ## Starea pe 30.11.2026, dimineața (după a o sută unsprezecea unire din cloud)
 
 - **30.11, 08:15: Proiectele 15.C↑d-2 unită în `main`** (`8382a9f8`, unirea 111; PR-ul `#107`): bifa fișierului e „Fără

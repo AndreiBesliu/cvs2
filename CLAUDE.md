@@ -1696,6 +1696,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   iar când nu încape niciunul, cât loc cere un știft. Implicit „Fără”: forma de azi, aceleași triunghiuri. Easy 3Draw
   18.54.0 (următoarea, 18.55.0). **Un câmp nou, opțional, al unei piese se scoate în `defCurenta` când are valoarea
   implicită, ca o listă salvată să se adune ca înainte.**
+  **3.Cr (semnul din bara lui Easy 3Draw; ADR 0231, alegerea 2a)** gata pe 30.11, pe ramura liniei atelierului, la
+  „continua” al owner-ului, unită în `main` pe 30.11 (`5e3ba6a0`): în bara de sus a planificatorului, semnul e cărămida
+  din `pictograma.svg` (cea din bibliotecă, din meniu și de pe filă), în locul șinei de lemn din v18. Easy 3Draw 18.55.0
+  (următoarea, 18.56.0). **Semnul din bară e o copie a desenului din `pictograma.svg`** (pagina de sine stătătoare n-are
+  fișierele pachetului): **o schimbare a semnului se face în amândouă, iar `test/unit/trenulet.semn.test.ts` le cere la
+  fel.**
   **Cotele pe desen: modelul și proba G-code-ului (ADR 0330, felia 10.4↑a-1, adusă din etapa 10)** gata pe 24.11, în
   sesiunea cloud a liniei (ramura `wip/10.4-cote`), unită în `main` pe 24.11 (`f25249cf`), fără interfață încă. ADR
   0330, acceptat de owner cu 1a–6a și cu nota lui: toate setările cotelor stau într-o fereastră nouă, „Setări”, nu în
@@ -2510,6 +2516,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 30.11.2026, înainte de prânz (a o sută douăsprezecea unire din cloud): **semnul din bara lui Easy 3Draw e cărămida
+  (3.Cr), unit în `main`** (sesiunea principală, ramura `unire-3011n`, din `f7014031`). Linia atelierului, ramura
+  `wip/3.Xh-biblioteca-ui`, `61cb5dc8`, PR-ul `AndreiBesliu/cvs2#108` (ADR 0231, alegerea 2a a owner-ului, aplicată acum
+  și barei de sus a planificatorului; la „continua” al owner-ului din 30.11, spus în sesiunea liniei și raportat de ea),
+  unită în `5e3ba6a0`: în bara de sus a lui Easy 3Draw, semnul e cărămida din pictograma extensiei (cea din bibliotecă,
+  din meniu și de pe filă), în locul șinei de lemn din v18; rămâne ascuns cititorului de ecran și, pe telefon, ascuns de
+  bară, ca înainte. **Easy 3Draw 18.55.0** (următoarea, 18.56.0), cu rândul de „ce e nou”. Proba, scrisă întâi și văzută
+  căzând pe șină (`test/unit/trenulet.semn.test.ts`: aceleași forme, culori și viewBox ca pictograma; semnul pătrat,
+  între 20 și 32 px); otrăvurile 10 / 10. Doar pachetul extensiei, probele și documentele; aplicația, documentul și
+  serverul, neatinse. `main` era strămoșul ramurii, deci **arborele unirii e chiar al lui `61cb5dc8`**, care diferă de
+  `4a1dbb15` doar prin fișiere `.md`: completul 46379966799 pe `4a1dbb15`, verde (unit 11 716 / 0, 12 sărite pe Linux;
+  e2e 1 194 / 1 194; funcțiile pe emulatoare 146 / 146; paginile 64 / 64); rapidul, verde pe `4a1dbb15` și pe
+  `61cb5dc8`. Mărimea aplicației, neschimbată: pornirea 114,1 kB (cu ușa și cu Atelierul 120,7 / 125), totalul 1 039,1 /
+  1 200 kB. **Publicarea:** pe test e `92a58bdc` din 30.11, 09:33 (tot ce era în `main`; proba de fum, bună); felia
+  aceasta pleacă acum. **La owner:** dacă semnul rămâne cu fondul gri-albăstrui al pictogramei (întrebarea din 3.Xh,
+  care cuprinde acum și bara). Lista rămasă a liniei atelierului e goală; o felie nouă pornește la cuvântul owner-ului.
 - 30.11.2026, înainte de prânz: **documentul v39, dat liniei frezelor** (sesiunea principală, la cererea liniei;
   cuvântul owner-ului pentru felie, „continua”, spus în sesiunea liniei, raportat de ea). Pentru 16.B↑e-4 (Raised Round,
   ADR 0306 §4): câmpul nou `perna` pe operația `tesire` (`sens`: ridicat sau adâncit; `inaltime`: pe lățimea locală sau

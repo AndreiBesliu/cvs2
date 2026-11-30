@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile pe forma din cvs2 (3.Ca–3.Cq și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile pe forma din cvs2, semnul din bară (3.Ca–3.Cr și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -40,8 +40,8 @@ nota liniei” al owner-ului (29.11), cu recomandările aplicate; unită în `ma
 (întinzătorul șenilei: placa de întindere, ADR 0287; 18.53.0), la același cuvânt al owner-ului, repetat după 3.Co, cu
 recomandările aplicate; unită în `main` pe 29.11 (`bf9cc268`).** **3.Cq (știfturile LEGO pe forma din cvs2,
 ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu recomandările aplicate; unită în `main` pe
-30.11 (`93f18ad4`).** Linia n-are felie pornită: una nouă, la cuvântul owner-ului. Versiunea următoare a pachetului:
-18.55.0._
+30.11 (`93f18ad4`).** **3.Cr (semnul din bară: cărămida în locul șinei de lemn, după ADR 0231, alegerea 2a; 18.55.0), la
+„continua” al owner-ului (30.11), ultima din lista rămasă a liniei.** Versiunea următoare a pachetului: 18.56.0._
 
 ## Numerele liniei
 
@@ -968,3 +968,26 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
   extensia redeschisă peste bibliotecă, cu focusul în cadrul ei. Nu s-a schimbat nimic pe ghicite; la o cădere următoare, se
   citește întâi `error-context.md`.
 
+## 3.Cr, gata (30.11, în cloud): semnul din bară e cărămida (ADR 0231, alegerea 2a)
+
+- **De ce felia aceasta:** la „continua” al owner-ului (30.11), ultima din lista rămasă a liniei („lanțul și întinzătorul
+  șenilei, știfturile pe o formă liberă și semnul din bară”). ADR 0167 lăsase semnul lui Easy 3Draw pentru „altă decizie, cu
+  schiță”; decizia s-a luat în ADR 0231 (2a: cărămida), dar s-a aplicat doar pachetului, bibliotecii, meniului și filei din
+  cvs2. Bara planificatorului purta încă șina de lemn din v18. Nicio decizie nouă, deci niciun ADR nou: doar nota
+  „Implementarea (3.Cr)” din ADR 0231.
+- **Unde e:** `body.html`, blocul `.marca` din bara de sus: același desen ca `pictograma.svg` (plăcuța gri-albăstrui și
+  cărămida), la 24 px, cu `viewBox="0 0 64 64"`; tot ascuns cititorului de ecran. Pe telefon (sub 520 px) bara îl ascunde, ca
+  înainte. Pagina de sine stătătoare n-are fișierele pachetului, deci semnul e o copie, ținută la fel de probă.
+- **Probele:** `trenulet.semn.test.ts` (3 teste, scrise întâi, văzute căzând pe șină: formele, ordinea, culorile și
+  viewBox-ul, ca în `pictograma.svg`; pătrat, între 20 și 32 px, fără culorile lemnului; ascuns). Privirea: bara pe tema
+  deschisă și pe cea închisă, în pagina de sine stătătoare. Otrăvurile: `3.Cr.py`, 10 / 10, din prima rulare (între ele,
+  semnul din pachet schimbat fără cel din bară).
+- **Nu schimbă nicio piesă și niciun motor** (referințele v18, amprentele plaselor).
+- **Easy 3Draw 18.55.0.** Versiunea următoare: 18.56.0.
+
+### Reguli și capcane (3.Cr)
+
+- **Semnul lui Easy 3Draw stă în două locuri: `pictograma.svg` (pachetul, biblioteca, meniul, fila) și bara din `body.html`.**
+  O schimbare a semnului (de pildă fondul, întrebarea owner-ului din 3.Xh) le schimbă pe amândouă; proba cade altfel.
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: locașurile dedesubt pe forma din cvs2 (ADR 0288)
+  și tipăririle din coada lui (fișa etapei 3).
