@@ -18622,3 +18622,13 @@ după ce 3.Bd intră în `main`”, apoi „3.Bd e în `main` … Poți aduce `m
 - **Mărimea:** pornirea 113,9 kB (cu ușa și cu Atelierul 120,2 / 125), totalul 1 038,3 / 1 200, `/admin`
   139,6 / 200.
 
+## 2026-11-30 — Sesiunea principală: unirea 109 (exportul, 28.8↑w: proba barei din export.formate) (Model: Claude Fable 5.2)
+
+**Prompt:** ordinul în vigoare, „unește ce se poate”; felia cerută liniei exportului după incidentul din 30.11.
+**Started:** 30.11, 05:30. **Completed:** 30.11, 05:35.
+
+- **Unirea:** `9546b1a2` (ramura `wip/28.8-export`, PR-ul #106) în `9b1a95b2`; `main` nu se mișcase, deci arborele e al
+  commit-ului raportat. Porțile lui: rapidele și completul 46339099027, verzi (unit 11 699 / 0, e2e 1 194 / 1 194,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64).
+- **Registrul:** decizia, indexul liniilor, nota sesiunii principale.
+
