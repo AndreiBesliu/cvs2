@@ -10,7 +10,7 @@ import { programDinDocument } from '../../src/cam/job.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document, Operatie, Piesa } from '../../src/model/document.ts';
 import { frezaPentruRol, grupeRol, operatiiPentruRol, ROLURI, roluriOferite, rolPiesei } from '../../src/model/rol.ts';
-import { operatiiPentruRolPersonal, sablonDinPiese } from '../../src/model/rolPersonal.ts';
+import { operatiiPentruRolPersonal, rolPersonalBun, sablonDinPiese } from '../../src/model/rolPersonal.ts';
 import { operatieInMargini } from '../../src/model/schemaDocument.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -123,13 +123,16 @@ test('freza la rolul pernei rămâne oricare; cu V-ul, adâncimea cel mult conul
   assert.deepEqual(o.tesire, { sectiune: { fel: 'v', unghi: 60 } });
 });
 
-test('rolul personalizat cu baza „pernă”: perna intră în operația-model și se pune înapoi', () => {
+test('rolul personalizat cu baza „pernă”: perna intră în operația-model (o teșire), trece de citirea din browser și se pune înapoi', () => {
   const perna = { sens: 'ridicat', inaltime: 'distanta', margine: 10 };
   const t = doc([dreptunghi('a')], [tesire(BILA, { perna })]);
   const s = sablonDinPiese([piesa(t)]);
   assert.ok(s.ok, s.ok ? '' : s.motiv);
   assert.equal(s.sablon.baza, 'perna');
   assert.deepEqual(s.sablon.operatie.perna, perna);
+  assert.equal(s.sablon.operatie.tip, 'tesire', 'operația-model a pernei e o teșire');
+  // Citit înapoi din browser (`cncvs2.roluri`), rolul cere felul operației-model potrivit bazei: altfel s-ar pierde la reîncărcare.
+  assert.ok(rolPersonalBun({ id: 'r1', nume: 'Perna mea', baza: 'perna', operatie: s.sablon.operatie }));
   const d = doc([dreptunghi('a'), dreptunghi('b', 70, 10)], [profil(BILA)]);
   const ops = operatiiPentruRolPersonal(piesa(d), s.sablon)!;
   assert.ok(ops.length === 1);
