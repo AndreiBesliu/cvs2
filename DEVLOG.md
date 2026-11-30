@@ -18865,3 +18865,23 @@ spațiul mort, piesele din Easy 3Draw în foaie, imprimanta care nu se mai leag�
 - Imprimanta: antetul CSP de pe test, citit (`ws:`, `http:`); codul legăturii, neschimbat din 25.11; fără cauză în
   aplicație.
 
+
+## 2026-11-30 — ADR 0342 propus: piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă (sesiune cloud)
+
+**Prompt:** cererile 5 și 7 ale owner-ului din 30.11, transmise de sesiunea principală: „O sa vreau sa pot importa in foaie
+orice piesa din easy 3draw ca sa o pot modifica” și „Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from
+easy 3draw'.”, cu „Pentru amândouă, **întâi propunerea, fără cod**: un ADR scurt, propus (din intervalul tău, 0342–0349),
+cu ce se poate face, variantele, recomandarea în față și întrebările grupate pentru owner; codul, după răspunsurile lui, în
+sesiunea ta.”
+**Started:** 30.11, 15:52. **Completed:** 30.11, 16:12 (orele, după ceasul containerului).
+
+- **Ce s-a citit:** motorul (plasele, `stl`), lista de printat a atelierului, „În desenul cvs2” și `forme.propune` (ADR 0166),
+  feliatorul cvs2 (ADR 0191: doar piese plate, trepte care scad în sus; feliatorul de modele STL, respins), fereastra
+  extensiei (ADR 0160), cititorul STL din cvs2 (ADR 0350) și `AndreiBesliu/cvs2#111`.
+- **ADR 0342, propus:** un singur modul în cvs2, secțiunile orizontale ale plasei (treptele, conturul de sus), pentru
+  amândouă cererile. Piesa în foaie: ca vectori, prin `forme.propune` cu `stl`, și ca model 3D când „3D din modele” e gata.
+  La imprimantă: „Din Easy 3Draw…” lângă „Din desen…”, cu feliatorul de azi pe piesele în trepte, restul ca STL pentru
+  OrcaSlicer; un feliator întreg rămâne o decizie separată. Feliile 3.Cs–3.Cu, la răspunsurile owner-ului.
+- **Patru întrebări** în ADR și în coada owner-ului (fișa etapei 3), cu recomandările 1c, 2 (un contur pe treaptă), 3B, 4
+  (butonul din fereastra Imprimanta).
+- Doar documente: niciun cod, nicio rulare de porți în afara probelor documentației.
