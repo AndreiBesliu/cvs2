@@ -692,7 +692,8 @@ Pe 30.11: fișa plăcii etapei 16, fără mașină (`docs/etape/placa-16.md`, `t
   min(2,5, σ) la teșire, ținta pernei; plus nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
   Pe hârtie, două lucruri care nu sunt în ținte: bila taie pe axa unei rampe cu R(√(1 + g²) − 1) mai adânc decât calea
   (0,034 la panta 0,15), iar la baza muchiei pernei, sub σ = 3 − 3·cos 30° = 0,402, rămâne racordul bilei (deasupra țintei).
-  Otrăvurile: `test/otravuri/16.B-f.py`.
+  Otrăvurile: `test/otravuri/16.B-f.py`, 14 / 14, plus martorul (P02 a scăpat cât proba pasului lua limita din generator: acum
+  limitele fișei sunt scrise de mână; P14, inelele benzii pernei, e echivalentă pe placa asta, unde freza plată taie toată banda).
 
 ## Se redeschide dacă
 

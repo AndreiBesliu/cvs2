@@ -18836,6 +18836,7 @@ României). **Started:** 30.11, 09:22, pe `wip/16.B-etapa16`, după 16.B↑e-3. 
   de rotunjire: întrebarea, în fișă.
 - **Probele:** aurul (octeții și amprentele din fișă) și cotele prezise de oracolul simulării față de modelele pe hârtie, cu
   invariantele (nimic sub țintă, nimic în afara părților, pasul pe material, coborârile, timpul).
+- **Otrăvurile:** `16.B-f.py`, 14 / 14, plus martorul (P02 prinsă după ce proba pasului ia limitele fișei; P14 echivalentă).
 - **Aplicația, documentul și serverul, neatinse:** doar probe, fișiere de aur și documente.
 
 ## 2026-11-30 — Sesiunea principală: publicarea pe test a unirii 113 (Model: Claude Fable 5.2)
