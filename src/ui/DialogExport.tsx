@@ -40,7 +40,7 @@ import {
   copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
-  campuriPerete, campuriPereteGresite, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
+  campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
   type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
@@ -514,6 +514,8 @@ export function DialogExport(
       // Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): al operației, altfel V-ul de 90° (raza pornește de la adâncime).
       perete: 'v', unghiPerete: text(UNGHI_PERETE_IMPLICIT), razaPerete: text(o.valori.adancime),
       ...(o.valori.tesire ? campuriPerete(o.valori.tesire.sectiune, text) : {}),
+      // Perna (ADR 0306 §4, felia 16.B↑e-6): a operației, altfel fără, cu marginea implicită a rolului (2·D în sus la mm).
+      ...campuriPerna(o.valori.perna ?? undefined, o.valori.scula?.diametru ?? 6, text),
       retragereCompleta: text(o.valori.retragereCompleta ?? 1),
       // Pasul lateral: al operației; altfel 40 % din freză (buzunarul), iar la teșire 10 % (ca rolul din Tăierea).
       pasLateral: text(o.valori.pasLateral ?? (o.valori.tip === 'tesire' ? Math.round(o.valori.scula?.diametru ?? 6) / 10 : pasLateralImplicit(o.valori.scula?.diametru ?? 6))),
@@ -749,6 +751,8 @@ export function DialogExport(
     // Peretele teșirii (felia 16.B↑d-4): câmpurile felului ales, citite; pasul lateral în (0, R] al frezei teșirii.
     perete: p !== undefined && (p.tip !== 'tesire' || (campuriPereteGresite(p).length === 0
       && ((d) => d !== null && inMargini(p.pasLateral, d / 2))(citesteNumar(p.diametruScula)))),
+    // Perna (felia 16.B↑e-6): marginea pernei ridicate, citită și cel puțin diametrul frezei (lucrarea, la fel).
+    perna: p !== undefined && (p.tip !== 'tesire' || campuriPernaGresite(p).length === 0),
     // Fundul plat (ADR 0091; la teșire, felia 16.B↑d-4): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
     fund: p !== undefined && ((p.tip !== 'vcarve' && p.tip !== 'tesire') || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
@@ -934,6 +938,8 @@ export function DialogExport(
   const incrucisarileBune = randuri.every((b) => b.incrucisari);
   // Peretele teșirii (felia 16.B↑d-4): câmpurile felului ales și pasul lateral.
   const peretiiBuni = randuri.every((b) => b.perete);
+  // Perna teșirii (felia 16.B↑e-6): marginea pernei ridicate.
+  const perneleBune = randuri.every((b) => b.perna);
   // Supracursa (ADR 0176): un număr între 0 și maxima lucrării; 0 e voie (fără supracursă).
   const supracursaCitita = citesteNumar(supracursa);
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
@@ -1032,7 +1038,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && perneleBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1393,13 +1399,13 @@ export function DialogExport(
     // Teșirea (ADR 0306 §3, felia 16.B↑d-4): latura interior, nimic din profil, cu peretele, pasul lateral și fundul plat (o
     // freză dreaptă, fără frezele ei de rest: lucrarea le refuză la teșire).
     if (p.tip === 'tesire') {
-      const sectiune = sectiuneDinRand(p), pasLateral = citesteNumar(p.pasLateral);
+      const sectiune = sectiuneDinRand(p), pasLateral = citesteNumar(p.pasLateral), perna = pernaDinRand(p);
       const numar = citesteNumar(p.numarSculaFund), diametru = citesteNumar(p.diametruSculaFund), pasFund = citesteNumar(p.pasLateralFund);
-      if (sectiune === null || pasLateral === null || (p.fundPlat && (numar === null || diametru === null || pasFund === null))) return [];
+      if (sectiune === null || pasLateral === null || perna === undefined || (p.fundPlat && (numar === null || diametru === null || pasFund === null))) return [];
       const fundPlat = p.fundPlat && numar !== null && diametru !== null && pasFund !== null ? { numar, diametru, pasLateral: pasFund, origine: p.origineFund } : null;
       return [[o.cheie, {
         scula, latura: 'interior', sens: p.sens, adancime, pas, urechi: null, rampa: null, intrari: null, colturi: null, tip: 'tesire', pasLateral,
-        tesire: { sectiune }, fundPlat,
+        tesire: { sectiune }, perna, fundPlat,
       }] as const];
     }
     // Găurirea (ADR 0087 §1): latura interior, nimic din profil, cu ieșirea la al câtelea pas.
@@ -1534,6 +1540,8 @@ export function DialogExport(
     ...(canelurileBune ? [] : ((p) => (p ? [mesajCanelura(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.canelura)?.cheie ?? ''])),
     ...(incrucisarileBune ? [] : ((p) => (p ? [mesajIncrucisari(p)] : []))(param[operatii.find((o, i) => !randuri[i]?.incrucisari)?.cheie ?? ''])),
     ...(peretiiBuni ? [] : ((p) => (p ? mesajePerete(p) : []))(param[operatii.find((o, i) => !randuri[i]?.perete)?.cheie ?? ''])),
+    ...(perneleBune ? [] : ((p) => (p ? [t('motiv.perna-margine', { d: fmtFreza.format(citesteNumar(p.diametruScula) ?? 0) })] : []))(
+      param[operatii.find((o, i) => !randuri[i]?.perna)?.cheie ?? ''])),
     ...(funduriBune ? [] : [t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) })]),
     ...(resturiBune ? [] : [t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula })]),
     ...(strategiiBune ? [] : [t('motiv.strategie-invalida')]),
@@ -1603,6 +1611,8 @@ export function DialogExport(
       case 'incrucisari': return mesajIncrucisari(p);
       // Peretele teșirii (felia 16.B↑d-4): fiecare câmp greșit, cu marginile lui.
       case 'perete': return mesajePerete(p);
+      // Perna (felia 16.B↑e-6): marginea benzii, cu diametrul frezei.
+      case 'perna': return t('motiv.perna-margine', { d: fmtFreza.format(citesteNumar(p.diametruScula) ?? 0) });
       case 'fund': return t('motiv.fund-plat-invalid', { n: MARGINI_OPERATIE.numarScula, diametru: fmtFreza.format(MARGINI_OPERATIE.diametru) });
       case 'rest': return t('motiv.rest-invalid', { n: MARGINI_OPERATIE.numarScula });
       case 'strategie': return t('motiv.strategie-invalida');

@@ -45,15 +45,15 @@ const valori = (o: Operatie, peste: Partial<ValoriOperatie> = {}): ValoriOperati
 });
 
 test('câmpurile rândului din pernă: fără pernă, marginea implicită 2·D în sus la mm; ridicată și adâncită, ca în document', () => {
-  assert.deepEqual(campuriPerna(undefined, 6, String), { perna: '', inaltimePerna: 'latime', marginePerna: '12' });
-  assert.deepEqual(campuriPerna(undefined, 3.175, String), { perna: '', inaltimePerna: 'latime', marginePerna: '7' });
+  assert.deepEqual(campuriPerna(undefined, 6, String), { perna: 'fara', inaltimePerna: 'latime', marginePerna: '12' });
+  assert.deepEqual(campuriPerna(undefined, 3.175, String), { perna: 'fara', inaltimePerna: 'latime', marginePerna: '7' });
   assert.deepEqual(campuriPerna({ sens: 'ridicat', inaltime: 'distanta', margine: 8.5 }, 6, String), { perna: 'ridicat', inaltimePerna: 'distanta', marginePerna: '8.5' });
   assert.deepEqual(campuriPerna({ sens: 'adancit', inaltime: 'latime' }, 6, String), { perna: 'adancit', inaltimePerna: 'latime', marginePerna: '12' });
 });
 
 test('perna citită din rând: fără pernă null; ridicată cu marginea; adâncită fără margine; greșelile marginii pe câmp', () => {
   const r = (p: Partial<P>): P => ({ perna: 'ridicat', inaltimePerna: 'latime', marginePerna: '12', diametruScula: '6', ...p });
-  assert.equal(pernaDinRand(r({ perna: '' })), null);
+  assert.equal(pernaDinRand(r({ perna: 'fara' })), null);
   assert.deepEqual(pernaDinRand(r({})), { sens: 'ridicat', inaltime: 'latime', margine: 12 });
   assert.deepEqual(pernaDinRand(r({ inaltimePerna: 'distanta', marginePerna: '6,5' })), { sens: 'ridicat', inaltime: 'distanta', margine: 6.5 });
   assert.deepEqual(pernaDinRand(r({ perna: 'adancit', marginePerna: 'x' })), { sens: 'adancit', inaltime: 'latime' }, 'la adâncită, marginea nu se citește');
@@ -66,7 +66,7 @@ test('perna citită din rând: fără pernă null; ridicată cu marginea; adânc
   // Cu un diametru de necitit, marginea se judecă doar cât e număr pozitiv (diametrul își are greșeala lui).
   assert.deepEqual(campuriPernaGresite(r({ diametruScula: 'x', marginePerna: '3' })), []);
   assert.deepEqual(campuriPernaGresite(r({ perna: 'adancit', marginePerna: 'x' })), []);
-  assert.deepEqual(campuriPernaGresite(r({ perna: '', marginePerna: 'x' })), []);
+  assert.deepEqual(campuriPernaGresite(r({ perna: 'fara', marginePerna: 'x' })), []);
 });
 
 test('Exportă fără schimbare: perna rămâne, octet cu octet (ridicată, adâncită cu marginea ei, cu o cheie necunoscută)', () => {

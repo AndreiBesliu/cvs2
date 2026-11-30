@@ -15,7 +15,7 @@ import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
   bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
-  campuriPereteGresite, campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
+  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
@@ -303,6 +303,9 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
       case 'gaurire': return (c) => <DesenGaurire c={c} hartie={h} diametru={citesteNumar(p.diametruScula)} retragere={citesteNumar(p.retragereCompleta)} />;
       // Teșirea (felia 16.B↑d-4): aceeași secțiune la perete și la fundul plat, cu cota câmpului activ.
       case 'perete': return (c) => <DesenPerete c={c} sectiune={sectiuneDinRand(p)} adancime={citesteNumar(p.adancime)} pasLateral={citesteNumar(p.pasLateral)}
+        fundPlat={p.fundPlat} diametruFund={citesteNumar(p.diametruSculaFund)} />;
+      // Perna (felia 16.B↑e-6): secțiunea peretelui teșirii, pe care perna o urcă sau o scobește.
+      case 'perna': return (c) => <DesenPerete c={c} sectiune={sectiuneDinRand(p)} adancime={citesteNumar(p.adancime)} pasLateral={null}
         fundPlat={p.fundPlat} diametruFund={citesteNumar(p.diametruSculaFund)} />;
       case 'fund': return tes ? (c) => <DesenPerete c={c} sectiune={sectiuneDinRand(p)} adancime={citesteNumar(p.adancime)} pasLateral={null}
         fundPlat={p.fundPlat} diametruFund={citesteNumar(p.diametruSculaFund)} /> : (c) => <DesenFund c={c} adancime={citesteNumar(p.adancime)} unghi={citesteNumar(p.unghiV)} fundPlat={p.fundPlat}
@@ -795,6 +798,33 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
           <input type="text" inputMode="decimal" value={p.pasLateral} data-camp="pas-lateral-tesire" disabled={doarCitire}
             aria-invalid={!b.perete && campuriPereteGresite(p).length === 0} onChange={(ev) => { schimba(o.cheie, { pasLateral: ev.target.value }); }} />
         </label>
+      </div>);
+      // Perna teșirii (felia 16.B↑e-6): fără, ridicată sau adâncită; înălțimea; la ridicată, lățimea benzii.
+      case 'perna': return (<div className="dx-rand">
+        <Cartonase data-camp="perna" poze="perna" eticheta={t('export.perna')} nume={`perna-${o.cheie}`} valoare={p.perna ?? 'fara'}
+          oprit={doarCitire} titlu={t('export.perna.titlu')}
+          onAlege={(v: 'fara' | 'ridicat' | 'adancit') => { schimba(o.cheie, { perna: v }); }}
+          variante={[
+            { v: 'fara' as const, text: t('export.perna.fara'), nota: t('export.card.perna.fara') },
+            { v: 'ridicat' as const, text: t('export.perna.ridicat'), nota: t('export.card.perna.ridicat') },
+            { v: 'adancit' as const, text: t('export.perna.adancit'), nota: t('export.card.perna.adancit') },
+          ]} />
+        {p.perna !== undefined && p.perna !== 'fara' && (
+        <Cartonase data-camp="inaltime-perna" poze="inaltime-perna" eticheta={t('export.inaltime-perna')} nume={`inaltime-perna-${o.cheie}`}
+          valoare={p.inaltimePerna ?? 'latime'} oprit={doarCitire} titlu={t('export.inaltime-perna.titlu')}
+          onAlege={(v: 'latime' | 'distanta') => { schimba(o.cheie, { inaltimePerna: v }); }}
+          variante={[
+            { v: 'latime' as const, text: t('export.inaltime-perna.latime'), nota: t('export.card.inaltime-perna.latime') },
+            { v: 'distanta' as const, text: t('export.inaltime-perna.distanta'), nota: t('export.card.inaltime-perna.distanta') },
+          ]} />
+        )}
+        {p.perna === 'ridicat' && (
+        <label title={t('export.margine-perna.titlu')}>
+          {t('export.margine-perna')}
+          <input type="text" inputMode="decimal" value={p.marginePerna ?? ''} data-camp="margine-perna" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriPernaGresite(p).length > 0} onChange={(ev) => { schimba(o.cheie, { marginePerna: ev.target.value }); }} />
+        </label>
+        )}
       </div>);
       case 'fund': return (<div className="dx-rand">
           {(vc || tes) && (

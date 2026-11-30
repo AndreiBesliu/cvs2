@@ -26,6 +26,15 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'perete.convex': <><path className="l" d="M3 12H18A20 20 0 0 1 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 1 38 32" /></>,
   'perete.concav': <><path className="l" d="M3 12H18A20 20 0 0 0 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 0 38 32" /></>,
   'perete.puncte': <><path className="l" d="M3 12H18L24 22L36 26L40 34H61V41H3Z" /><path className="d" d="M18 12L24 22L36 26L40 34" /></>,
+  // Perna (ADR 0306 §4, felia 16.B↑e-6): fără (teșirea), ridicată (insula sus, banda coborâtă), adâncită (scobită); înălțimea
+  // pe lățime (amândouă părțile la față) sau din distanță (partea îngustă mai joasă).
+  'perna.fara': <><path className="l" d="M3 12H18A20 20 0 0 1 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 1 38 32" /></>,
+  'perna.ridicat': <><path className="l" d="M3 30H14Q20 12 32 12Q44 12 50 30H61V41H3Z" /><path className="d" d="M3 30H14Q20 12 32 12Q44 12 50 30H61" /></>,
+  'perna.adancit': <><path className="l" d="M3 12H14Q20 30 32 30Q44 30 50 12H61V41H3Z" /><path className="d" d="M14 12Q20 30 32 30Q44 30 50 12" /></>,
+  'inaltime-perna.latime': <><path className="l" d="M3 30H6Q10 12 20 12Q30 12 34 30H38Q42 12 48 12Q54 12 58 30H61V41H3Z" />
+    <path className="d" d="M6 30Q10 12 20 12Q30 12 34 30M38 30Q42 12 48 12Q54 12 58 30" /></>,
+  'inaltime-perna.distanta': <><path className="l" d="M3 30H6Q10 12 20 12Q30 12 34 30H38Q42 21 48 21Q54 21 58 30H61V41H3Z" />
+    <path className="d" d="M6 30Q10 12 20 12Q30 12 34 30M38 30Q42 21 48 21Q54 21 58 30" /></>,
   'latura.gaurire': <>{LEMN}<circle className="g contur" cx={16} cy={22} r={5} /><circle className="g contur" cx={32} cy={22} r={5} /><circle className="g contur" cx={48} cy={22} r={5} /><path className="c" d="M45 22h6M48 19v6" /></>,
   'latura.incrustatie': <><path className="l" d="M3 26H21L32 42L43 26H61V43H3Z" /><path className="l2" d="M18 3H46V9H43L32 25L21 9H18Z" /></>,
   'latura.incrustatie-drept': <><path className="l" d="M3 27H20V39H44V27H61V43H3Z" /><path className="l2" d="M14 4H50V10H43V21H21V10H14Z" /></>,

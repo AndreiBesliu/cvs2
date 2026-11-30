@@ -516,12 +516,12 @@ export function sectiuneDinRand(p: Pick<Rand, 'perete' | 'unghiPerete' | 'razaPe
 }
 
 /**
- * Câmpurile rândului din perna documentului (felia 16.B↑e-6): fără pernă, „” cu înălțimea pe lățime; marginea a pernei sau,
+ * Câmpurile rândului din perna documentului (felia 16.B↑e-6): fără pernă, `fara` cu înălțimea pe lățime; marginea a pernei sau,
  * altfel, cea implicită a rolului din Tăierea (2·D rotunjit în sus la mm), ca o pernă aleasă acum să pornească de la ea.
  */
 export function campuriPerna(p: { readonly sens: 'ridicat' | 'adancit'; readonly inaltime: 'latime' | 'distanta'; readonly margine?: number } | undefined,
   diametru: number, text: (x: number) => string = String): Pick<Rand, 'perna' | 'inaltimePerna' | 'marginePerna'> {
-  return { perna: p?.sens ?? '', inaltimePerna: p?.inaltime ?? 'latime', marginePerna: text(p?.margine ?? Math.ceil(2 * diametru)) };
+  return { perna: p?.sens ?? 'fara', inaltimePerna: p?.inaltime ?? 'latime', marginePerna: text(p?.margine ?? Math.ceil(2 * diametru)) };
 }
 
 /**
@@ -530,7 +530,7 @@ export function campuriPerna(p: { readonly sens: 'ridicat' | 'adancit'; readonly
  * `undefined` când marginea ridicatei e greșită.
  */
 export function pernaDinRand(p: Pick<Rand, 'perna' | 'inaltimePerna' | 'marginePerna' | 'diametruScula'>): PernaRand | null | undefined {
-  if (!p.perna) return null;
+  if (!p.perna || p.perna === 'fara') return null;
   const inaltime = p.inaltimePerna ?? 'latime';
   if (p.perna === 'adancit') return { sens: 'adancit', inaltime };
   if (campuriPernaGresite(p).length > 0) return undefined;
@@ -1212,10 +1212,10 @@ export type Rand = {
    */
   readonly perete?: FelPereteRand; readonly unghiPerete?: string; readonly razaPerete?: string;
   /**
-   * Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): „” fără pernă, ridicată sau adâncită; înălțimea (pe lățime sau din distanță) și
+   * Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): fără pernă (`fara`), ridicată sau adâncită; înălțimea (pe lățime sau din distanță) și
    * marginea benzii, ca text (doar la ridicată se citește).
    */
-  readonly perna?: '' | 'ridicat' | 'adancit'; readonly inaltimePerna?: 'latime' | 'distanta'; readonly marginePerna?: string;
+  readonly perna?: 'fara' | 'ridicat' | 'adancit'; readonly inaltimePerna?: 'latime' | 'distanta'; readonly marginePerna?: string;
   readonly puncteTesire?: readonly (readonly [number, number])[];
   /** Găurirea: la al câtelea pas iese freza din gaură, ca text. */
   readonly retragereCompleta: string;
@@ -1279,6 +1279,8 @@ export type BunRand = {
   readonly incrucisari: boolean;
   /** Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): câmpurile felului ales și pasul lateral. */
   readonly perete: boolean;
+  /** Perna teșirii (felia 16.B↑e-6): marginea pernei ridicate, citită și cel puțin diametrul frezei. */
+  readonly perna: boolean;
 };
 
 /**

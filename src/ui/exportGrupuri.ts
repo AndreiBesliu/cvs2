@@ -11,6 +11,8 @@ export type GrupExport =
   | 'golire' | 'coborare' | 'rest' | 'gaurire' | 'fund' | 'incrustatie' | 'banda' | 'locas' | 'treapta' | 'dop'
   // Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): felul, unghiul sau raza, pasul lateral.
   | 'perete'
+  // Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): fără, ridicată sau adâncită; înălțimea; marginea benzii.
+  | 'perna'
   // Operațiile reliefului (felia 18.1↑d-4, ADR 0315): freza, liniile, adaosul (la degroșare), marginea și înălțimea, adâncimea.
   | 'freza-relief' | 'linii' | 'adaos' | 'margine' | 'podea';
 
@@ -49,8 +51,8 @@ export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
     return f.deschis ? [...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc] : [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];
   }
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];
-  // Teșirea (felia 16.B↑d-4): peretele, apoi fundul plat (ca la V-carve, fără frezele de rest).
-  if (f.tip === 'tesire') return [...comune, 'perete', 'fund'];
+  // Teșirea (felia 16.B↑d-4): perna (16.B↑e-6), peretele, apoi fundul plat (ca la V-carve, fără frezele de rest).
+  if (f.tip === 'tesire') return [...comune, 'perna', 'perete', 'fund'];
   if (f.tip === 'vcarve') return [...comune, 'fund', ...(f.incrustatie ? ['incrustatie' as const] : []), ...(f.incrustatie && f.banda ? ['banda' as const] : [])];
   return [...comune, 'golire', ...(f.inele ? ['coborare' as const] : []), 'rest', ...(f.incrustatieDreapta ? ['locas' as const, 'treapta' as const, 'dop' as const] : [])];
 }
@@ -94,6 +96,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   'pas-lateral': ['golire'], 'unghi-paralel': ['golire'],
   // Peretele teșirii (felia 16.B↑d-4): felul, unghiul V-ului, raza sfertului de cerc, pasul lateral al inelelor.
   perete: ['perete'], 'unghi-perete': ['perete'], 'raza-perete': ['perete'], 'pas-lateral-tesire': ['perete'],
+  // Perna teșirii (felia 16.B↑e-6): sensul, înălțimea, marginea benzii pernei ridicate.
+  perna: ['perna'], 'inaltime-perna': ['perna'], 'margine-perna': ['perna'],
   coborare: ['coborare'], 'unghi-coborare': ['coborare'], 'lungime-zigzag': ['coborare'], 'raza-elice': ['coborare'], 'rampe-zigzag': ['coborare'],
   'rest-adauga': ['rest'], 'rest-biblioteca': ['rest'], 'rest-scula': ['rest'], 'rest-diametru': ['rest'], 'rest-pas': ['rest'], 'rest-scoate': ['rest'],
   retragere: ['gaurire'],
@@ -131,6 +135,8 @@ export type VerdictRand = {
   readonly incrucisari: boolean;
   /** Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): unghiul V-ului sau raza, citite, și pasul lateral în (0, R]. */
   readonly perete: boolean;
+  /** Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): marginea pernei ridicate, citită și cel puțin diametrul frezei. */
+  readonly perna: boolean;
 };
 
 /**
@@ -139,7 +145,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari', perete: 'perete',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari', perete: 'perete', perna: 'perna',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',
