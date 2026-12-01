@@ -160,8 +160,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 01.12.2026, seara (felia 3.Bg, recenzia din Actions)
+## Starea pe 01.12.2026, seara (după a o sută douăzeci și patra unire: 3.Bg)
 
+- **01.12, 23:10: 3.Bg unită în `main`** (`22849fd3`, unirea 124, PR-ul `#118`); arborele unirii e chiar al lui
+  `fbf5fd40`; completul 46731847127 și rapidul, verzi. **Prima recenzie adevărată așteaptă cheia owner-ului:**
+  workflow-ul nu se pornește înainte ca mediul `claude` să existe (GitHub l-ar crea singur, fără regula „doar `main`”).
 - **01.12, seara: creditul API merge pe recenzia independentă a feliilor, din GitHub Actions** (ADR 0148, felia 3.Bg, pe
   `wip/3.Bg-agent`; decizia owner-ului, în `CLAUDE.md`). Workflow-ul `agent.yml`, scriptul cu Agent SDK în pachetul lui
   (`scripts/agent/sdk/`), partea pură cu proba întâi; otrăvurile 27 / 27. Porțile și unirea, apoi prima rulare

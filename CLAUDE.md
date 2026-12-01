@@ -2094,15 +2094,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer) e a owner-ului. Feliile:
   pornirea +0,1 kB (114,3; cu ușa și cu Atelierul 121,0 / 125), totalul +4,3 kB (1 071,2 / 1 200).
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
-  sesiunea principală, pe `wip/3.Bg-agent`, la decizia owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe
-  `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`, pus de owner), rulează scriptul de pe `main` (Agent SDK, în
-  pachetul lui, `scripts/agent/sdk/`, ~500 MB, doar în workflow) pe commit-ul dat: `claude-opus-5-5`, efortul `high`,
-  cel mult 3 $ pe rulare (SDK-ului i se dau 2,40 $), doar Read, Grep și Glob, fiecare cerere judecată de
-  `decizieUnealta` (doar în depozit, fără `.git`); raportul, fără cheie, în rezumatul jobului și ca artefact. **La
-  fiecare unire, sesiunea principală pornește recenzia pe commit-ul raportat** (`gh workflow run agent.yml --ref main -f
-  cap=<sha> -f felia=<felia> -f adr="<numerele>"`), fără să mai întrebe; oracolele, doar cu „da”-ul owner-ului pe
-  fiecare. **Agent SDK nu intră în aplicație:** configurarea TypeScript a rădăcinii exclude `scripts/agent/sdk/`, iar
-  regulile de import exclud orice `node_modules`. Aplicația, documentul și serverul, neatinse.
+  sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
+  owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
+  pus de owner), rulează scriptul de pe `main` (Agent SDK, în pachetul lui, `scripts/agent/sdk/`, ~500 MB, doar în
+  workflow) pe commit-ul dat: `claude-opus-5-5`, efortul `high`, cel mult 3 $ pe rulare (SDK-ului i se dau 2,40 $), doar
+  Read, Grep și Glob, fiecare cerere judecată de `decizieUnealta` (doar în depozit, fără `.git`); raportul, fără cheie,
+  în rezumatul jobului și ca artefact. **La fiecare unire, sesiunea principală pornește recenzia pe commit-ul raportat**
+  (`gh workflow run agent.yml --ref main -f cap=<sha> -f felia=<felia> -f adr="<numerele>"`), fără să mai întrebe;
+  oracolele, doar cu „da”-ul owner-ului pe fiecare. **Agent SDK nu intră în aplicație:** configurarea TypeScript a
+  rădăcinii exclude `scripts/agent/sdk/`, iar regulile de import exclud orice `node_modules`. Aplicația, documentul și
+  serverul, neatinse. Porțile: completul 46731847127, verde (unit 11 888 / 0, e2e 1 214 / 1 214, funcțiile pe emulatoare
+  146 / 146, paginile 64 / 64); pornirea și totalul, neschimbate (114,3 kB; 1 071,2 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
