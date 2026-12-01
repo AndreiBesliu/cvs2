@@ -1,0 +1,14 @@
+{
+  "name": "cncvs2-agent",
+  "private": true,
+  "description": "Agentul de recenzie din GitHub Actions (ADR 0148): doar Agent SDK, în afara aplicației.",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.333"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.4",
+    "typescript": "7.0.2"
+  }
+}

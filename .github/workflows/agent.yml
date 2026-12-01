@@ -1,0 +1,119 @@
+# Recenzia independentă a unei felii (felia 3.Bg, ADR 0148): un agent Claude (Agent SDK), plătit din creditul API al
+# owner-ului, nu din abonament. Cheia stă în mediul `claude` al depozitului (secretul ANTHROPIC_API_KEY), pe care GitHub îl
+# dă doar workflow-ului pornit de pe `main`. O pornește sesiunea principală la fiecare unire, pe commit-ul raportat de linie:
+#   gh workflow run agent.yml --ref main -f cap=<sha> [-f baza=<sha>] [-f felia=3.Cu-1…3] [-f adr="0342 0191"]
+# Cel mult 3 $ pe rulare (decizia owner-ului din 01.12.2026). Scriptul rulat e cel de pe `main` (`unelte/`), nu cel al
+# commit-ului recenzat (`depozit/`): o ramură nu poate schimba ce face cu cheia. Agentul doar citește `depozit/`: fără
+# comenzi, fără scriere, fără rețea (`scripts/agent/recenzie-calcul.ts`, `decizieUnealta`). Intrările ajung în `run:` doar
+# prin `env:`, niciodată direct în comandă.
+name: agent
+run-name: recenzie ${{ inputs.felia }} ${{ inputs.cap }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      cap:
+        description: Commit-ul recenzat (40 de cifre hexa), cel raportat de linie
+        type: string
+        required: true
+      baza:
+        description: Baza diferenței (gol = strămoșul comun cu main)
+        type: string
+        required: false
+        default: ''
+      felia:
+        description: Felia (de pildă 3.Cu-1…3)
+        type: string
+        required: false
+        default: ''
+      adr:
+        description: ADR-urile feliei (de pildă "0342 0191")
+        type: string
+        required: false
+        default: ''
+      plafon:
+        description: Plafonul în dolari (cel mult 3)
+        type: string
+        required: false
+        default: '3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-${{ inputs.cap }}
+  cancel-in-progress: false
+
+jobs:
+  recenzie:
+    name: Recenzia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: claude
+    steps:
+      - name: Forma intrărilor
+        env:
+          CAP: ${{ inputs.cap }}
+          BAZA: ${{ inputs.baza }}
+        run: |
+          [[ "$CAP" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cap: 40 de cifre hexa mici"; exit 1; }
+          [[ -z "$BAZA" || "$BAZA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::baza: 40 de cifre hexa mici, sau gol"; exit 1; }
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::agentul se pornește doar de pe main"; exit 1; }
+      - name: Uneltele, de pe main
+        uses: actions/checkout@v5
+        with:
+          path: unelte
+          persist-credentials: false
+      - name: Commit-ul recenzat
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.cap }}
+          path: depozit
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Diferența
+        working-directory: depozit
+        env:
+          CAP: ${{ inputs.cap }}
+          BAZA: ${{ inputs.baza }}
+        run: |
+          git fetch --no-tags --quiet origin main
+          if [ -z "$BAZA" ]; then BAZA=$(git merge-base origin/main "$CAP"); fi
+          mkdir -p .agent
+          # Jurnalul și traducerile roadmap-ului nu se dau agentului (zgomot; le poate citi dacă îi trebuie).
+          FARA=(':!DEVLOG.md' ':!docs/traduceri/')
+          git diff "$BAZA" "$CAP" -- . "${FARA[@]}" > .agent/diff.patch
+          git diff --name-only "$BAZA" "$CAP" -- . "${FARA[@]}" > .agent/fisiere.txt
+          git diff --shortstat "$BAZA" "$CAP" -- . "${FARA[@]}" > .agent/statistica.txt
+          [ -s .agent/diff.patch ] || { echo "::error::diferența dintre $BAZA și $CAP e goală"; exit 1; }
+          echo "BAZA=$BAZA" >> "$GITHUB_ENV"
+          cat .agent/statistica.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: unelte/scripts/agent/sdk/package-lock.json
+      - name: Agent SDK (pachetul agentului, în afara aplicației)
+        run: npm ci --prefix unelte/scripts/agent/sdk --no-audit --no-fund
+      - name: Tipurile scriptului
+        run: unelte/scripts/agent/sdk/node_modules/.bin/tsc -p unelte/scripts/agent/sdk/tsconfig.json
+      - name: Recenzia
+        working-directory: depozit
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_AGENT_SDK_CLIENT_APP: cncvs2-recenzie/1
+          CAP: ${{ inputs.cap }}
+          FELIA: ${{ inputs.felia }}
+          ADR: ${{ inputs.adr }}
+          PLAFON: ${{ inputs.plafon }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::lipsește secretul ANTHROPIC_API_KEY din mediul claude (ADR 0148)"; exit 1; }
+          node ../unelte/scripts/agent/sdk/recenzie.ts
+      - name: Raportul, ca artefact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: recenzie-${{ inputs.cap }}
+          path: depozit/.agent/recenzie.md
+          if-no-files-found: ignore
+          retention-days: 30
