@@ -21,7 +21,8 @@ Managed Agents, nu și sesiunile Claude Code. Ce nu se folosește până la expi
   linie, **fără să mai întrebe, cu cel mult 3 $ pe rulare**. Ce găsește ajunge la linie și se repară înaintea unirii.
   Celelalte variante: automat, la fiecare împingere pe PR (plătește și pe felii neterminate) și la o etichetă pusă pe
   PR (mai greu de ținut în frâu la cost).
-- **Oracolele** (mai scumpe, până la 15 $, mai rare) se pornesc doar cu „da”-ul owner-ului pe fiecare, într-o felie a lor.
+- **Oracolele** (mai scumpe, până la 15 $, mai rare) se pornesc doar cu „da”-ul owner-ului pe fiecare, într-o felie a
+  lor.
 - **Cheia** stă în **mediul `claude`** al depozitului, ca secretul `ANTHROPIC_API_KEY`, iar mediul are ca ramură de
   publicare doar `main`. Cheia o face owner-ul în Console, pe organizația lui, și o pune tot el: secretele sunt ale lui.
   Workflow-ul refuză și el o pornire din altă ramură.
@@ -67,6 +68,6 @@ organizației.
 ## Mai târziu
 
 Owner-ul a spus că, la final, creditele vor merge în aplicație („pe la final, le vom folosi in aplicatie”): funcțiile
-Firebase, cu o cheie separată, ținută în Secret Manager, nu în GitHub. Un ADR al lui, atunci. Batch API (jumătate de preț)
-pentru lucrul pe texte (manualul și mesajele în ambele limbi, traducerile roadmap-ului) se poate adăuga pe același
+Firebase, cu o cheie separată, ținută în Secret Manager, nu în GitHub. Un ADR al lui, atunci. Batch API (jumătate de
+preț) pentru lucrul pe texte (manualul și mesajele în ambele limbi, traducerile roadmap-ului) se poate adăuga pe același
 workflow, cu aceeași cheie, la cuvântul owner-ului.

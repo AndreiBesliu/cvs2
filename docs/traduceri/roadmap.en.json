@@ -1677,6 +1677,10 @@
       "ro": "Urechile la locuri alese, cu mausul",
       "en": "Tabs at chosen places, with the mouse"
     },
+    "40d266d8e999219f": {
+      "ro": "Cheia API pentru recenzia din Actions ([ADR 0148](https://github.com/AndreiBesliu/cvs2/blob/main/docs/adr/0148-recenzia-in-actions.md)): o cheie în Console, pe „Andy's Individual Org” (de pildă `cvs2-github-actions`); în GitHub, mediul `claude` (Settings → Environments, ramura de publicare doar `main`), cu secretul `ANTHROPIC_API_KEY`",
+      "en": "The API key for the review in Actions ([ADR 0148](https://github.com/AndreiBesliu/cvs2/blob/main/docs/adr/0148-recenzia-in-actions.md)): a key in the Console, on “Andy's Individual Org” (for example `cvs2-github-actions`); in GitHub, the `claude` environment (Settings → Environments, deployment branch `main` only), with the `ANTHROPIC_API_KEY` secret"
+    },
     "410ba63a2ffcd127": {
       "ro": "când tipărești o șenilă",
       "en": "when you print a track"
@@ -2093,6 +2097,10 @@
       "ro": "Easy 3Draw 18.44.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Cărămizi**, deschide **„Balama”** și apasă **„Fă balamaua”** (jumătatea cu bolțul și cea cu clema); tipărește-le pe amândouă, culcate, fără suport, și prinde clema pe bolț, de sus. Spune: intră fără să crape? se rotește ușor, dar stă unde o lași? Dacă nu, schimbă „Jocul clemei” cu 0,05 mm (mai mare dacă se rotește greu, mai mic dacă nu stă) și spune-mi valoarea bună. Și: e bine din două jumătăți, bolțul și clema (nu dintr-o bucată, cu degete)? ajung lățimile 1 și 2 și lungimile 1–4?",
       "en": "Easy 3Draw 18.44.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Bricks** tab, open **“Hinge”** and press **“Make the hinge”** (the half with the pin and the one with the clip); print both, lying down, without supports, and snap the clip onto the pin from above. Tell me: does it go on without cracking? does it turn easily but stay where you leave it? If not, change “Clip clearance” by 0.05 mm (larger if it turns stiffly, smaller if it does not stay) and tell me the good value. And: is it right as two halves, the pin and the clip (not one piece, with fingers)? are widths 1 and 2 and lengths 1–4 enough?"
     },
+    "516f578da7a9f0ac": {
+      "ro": "cât mai curând (creditul din decembrie expiră pe 15.12)",
+      "en": "as soon as possible (December's credit expires on 15.12)"
+    },
     "517b543066be9e3b": {
       "ro": "**Fluxul senderului, fără mașină** (ADR 0080; „continua”). Senderul ca mașină de stare pură în `src/machine/`, fără port și fără timp: încărcarea programului (exact octeții exportați, cu amprenta SHA-256; refuzuri cu linia pentru caracterele în afara ASCII, `\\r`, liniile peste 70 de octeți, lipsa WCS-ului, `M6` într-un program străin, finalul fără `\\n`, altă amprentă), citirea răspunsurilor și a rapoartelor pe N axe, apoi fluxul cu cele 11 reguli: fereastra de 128 de octeți, răspunsurile în ordine, eroarea care suspendă (hold) și reluarea, alarma și repornirea care pierd punctul de reluare, sfârșitul doar pe un Idle proaspăt, barierele `M0` / `M1` / `M6` care nu pleacă (cu `M5` la sculă, o singură oprire pentru un grup), citirile `$` doar în repaus. Probat pe emulatorul GRBL: 100 000 de linii și programele plăcilor ajung octet cu octet, fără pierderi. Portul (Web Serial) și panoul mașinii vin în 3.6b. **Treceri:** (1) probele întâi pe emulator, apoi modulele; cinci probe cădeau din ajutorul de probă (comenzile omului date în afara buclei, deci octeții nu ajungeau la emulator), una dintr-o presupunere greșită (un program de 20 de linii pleacă tot înaintea erorii); o probă nouă pentru Idle-ul vechi (pauza `G4`, apoi o mișcare confirmată pe loc); mutațiile: 32 / 33, cea rămasă echivalentă, scoasă din cod, cu o probă pentru eroarea din fața unei bariere.",
       "en": "**The sender flow, without a machine** (ADR 0080; “continua”). The sender as a pure state machine in `src/machine/`, with no port and no clock: loading the program (exactly the exported bytes, with their SHA-256 fingerprint; refusals with the line for characters outside ASCII, `\\r`, lines over 70 bytes, a missing WCS, `M6` in a foreign program, an ending without `\\n`, another fingerprint), reading the replies and the reports on N axes, then the flow with the 11 rules: the 128-byte window, the replies in order, the error that suspends (hold) and the resume, the alarm and the restart that lose the resume point, the end only on a fresh Idle, the `M0` / `M1` / `M6` barriers that are never sent (with `M5` at a tool change, a single stop for a group), the `$` reads only at rest. Proven on the GRBL emulator: 100,000 lines and the plate programs arrive byte for byte, without losses. The port (Web Serial) and the machine panel come in 3.6b. **Passes:** (1) the checks first on the emulator, then the modules; five checks failed because of the test helper (the operator’s commands given outside the loop, so the bytes never reached the emulator), one because of a wrong assumption (a 20-line program is sent whole before the error comes back); a new check for the stale Idle (a `G4` pause, then a move confirmed at once); mutations: 32 / 33, the remaining one equivalent, removed from the code, with a check for the error right before a barrier."
@@ -2489,6 +2497,10 @@
       "ro": "Două butoane, „Importă” și „Exportă”",
       "en": "Two buttons, “Import” and “Export”"
     },
+    "636d758c54877976": {
+      "ro": "Recenzia independentă a feliilor",
+      "en": "Independent review of the slices"
+    },
     "636e9711866c4804": {
       "ro": "Centrul foii ca origine XY0",
       "en": "The sheet centre as the XY0 origin"
@@ -2504,6 +2516,10 @@
     "63f9c73a4f385259": {
       "ro": "TIFF-ul ca relief, pe 8 și 16 biți",
       "en": "The TIFF as a relief, on 8 and 16 bits"
+    },
+    "644ff61d74cb5807": {
+      "ro": "**Recenzia independentă a feliilor, din GitHub Actions, pe creditul API** (fără mașină; ADR 0148; în sesiunea principală, pe `wip/3.Bg-agent`, la decizia owner-ului din 01.12: „fiind in faza de dezvoltare mergem cu recomandarea ta. iar pe la final, le vom folosi in aplicatie. deci, ar trebui sa mergem acum pe github actions”, apoi „da” la varianta A). Workflow-ul `agent.yml` (pornit de pe `main`, în mediul `claude`): scriptul de pe `main` (`unelte/`) recenzează commit-ul dat (`depozit/`) prin Agent SDK (`scripts/agent/sdk/`, pachetul lui, ~500 MB, doar în workflow), cu `claude-opus-5-5`, efortul `high`, cel mult 2,40 $ date SDK-ului din 3 $ aprobați; uneltele doar Read, Grep, Glob, fiecare cerere judecată de `decizieUnealta` (cârligul PreToolUse, `onFailure: 'block'`), raportul curățat de cheie (`curataRaport`), în rezumatul jobului și ca artefact. Partea pură, `scripts/agent/recenzie-calcul.ts`, cu proba întâi (`test/unit/agent.recenzie.test.ts`, 9 teste, roșie pe modulul lipsă); scriptul SDK, cu tipurile verificate (`tsc` din pachetul lui) și rulat uscat (`--uscat`) pe diferența lui 3.Cu. Configurarea TypeScript a rădăcinii exclude pachetul agentului, regulile de import exclud orice `node_modules`. Otrăvurile: `test/otravuri/3.Bg.py`, 27 / 27 (24 la prima rulare; o verificare echivalentă scoasă din cod, două probe întărite). Legătura cu SDK-ul (cârligul, costul) se probează la prima rulare adevărată, după ce owner-ul pune cheia.",
+      "en": "**Independent review of the slices, from GitHub Actions, on the API credit** (no machine; ADR 0148; in the main session, on `wip/3.Bg-agent`, at the owner's decision of 01.12: „fiind in faza de dezvoltare mergem cu recomandarea ta. iar pe la final, le vom folosi in aplicatie. deci, ar trebui sa mergem acum pe github actions”, then „da” to option A). The `agent.yml` workflow (started from `main`, in the `claude` environment): the script from `main` (`unelte/`) reviews the given commit (`depozit/`) through the Agent SDK (`scripts/agent/sdk/`, its own package, ~500 MB, only in the workflow), with `claude-opus-5-5`, effort `high`, at most $2.40 given to the SDK out of the $3 approved; tools only Read, Grep, Glob, each request judged by `decizieUnealta` (the PreToolUse hook, `onFailure: 'block'`), the report scrubbed of the key (`curataRaport`), in the job summary and as an artifact. The pure part, `scripts/agent/recenzie-calcul.ts`, test first (`test/unit/agent.recenzie.test.ts`, 9 tests, red on the missing module); the SDK script, type-checked (`tsc` from its package) and dry-run (`--uscat`) on the 3.Cu diff. The root TypeScript config excludes the agent package, the import rules exclude any `node_modules`. Poisons: `test/otravuri/3.Bg.py`, 27 / 27 (24 on the first run; one equivalent check removed from the code, two tests strengthened). The link with the SDK (the hook, the cost) is proven on the first real run, once the owner adds the key."
     },
     "6518f88023cee9a7": {
       "ro": "Pânza v0: stratul de vectori în worker, pe pânză software; pan, zoom, selecție și mutare prin acțiuni; oracolul pânzei (marginea cercului)",
@@ -4417,6 +4433,10 @@
       "ro": "„Calibrează” și „Trasează…” din imaginea de pe foaie",
       "en": "\"Calibrate\" and \"Trace…\" from the image on the sheet"
     },
+    "b577069a9d1688b5": {
+      "ro": "Recenzia independentă a feliilor, din GitHub Actions, pe creditul API",
+      "en": "Independent review of the slices, from GitHub Actions, on the API credit"
+    },
     "b585e6ff16935d58": {
       "ro": "6.V↑–6.V↑c pe test",
       "en": "6.V↑–6.V↑c on test"
@@ -5352,6 +5372,10 @@
     "dc66580b19c6ae48": {
       "ro": "Găurirea",
       "en": "Drilling"
+    },
+    "dc88b5a1a313c5db": {
+      "ro": "3.Bg (prima recenzie adevărată)",
+      "en": "3.Bg (the first real review)"
     },
     "dc929192d3471597": {
       "ro": "Partea documentului care nu depinde de A / D",
