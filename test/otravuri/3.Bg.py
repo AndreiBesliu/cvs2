@@ -19,8 +19,8 @@ o('A02', C, "const FELIA = /^[\\p{L}\\p{N}.↑…\\-–]{0,40}$/u;", "const FELI
   'felia primește orice semn (`;`, `$(`), deci și o comandă')
 o('A03', C, "if (adr.length > 8 ||", "if (adr.length > 9 ||", 'unit', 'nouă ADR-uri trec')
 o('A04', C, "adr.some((x) => !/^\\d{4}$/.test(x))", "adr.some((x) => !/^\\d{3,4}$/.test(x))", 'unit', 'un număr de ADR de 3 cifre trece')
-o('A05', C, "plafon <= 0 || plafon > PLAFON_RECENZIE)", "plafon < 0 || plafon > PLAFON_RECENZIE)", 'unit', 'plafonul 0 trece')
-o('A06', C, "plafon <= 0 || plafon > PLAFON_RECENZIE)", "plafon <= 0 || plafon > 2 * PLAFON_RECENZIE)", 'unit',
+o('A05', C, "if (!(plafon > 0 && plafon", "if (!(plafon >= 0 && plafon", 'unit', 'plafonul 0 trece')
+o('A06', C, "plafon <= PLAFON_RECENZIE))", "plafon <= 2 * PLAFON_RECENZIE))", 'unit',
   'plafonul poate trece de cel aprobat de owner')
 o('A07', C, "if (!(plafon > 0 && plafon <= PLAFON_RECENZIE))", "if (plafon <= 0 || plafon > PLAFON_RECENZIE)", 'unit',
   'un plafon care nu e număr (NaN) trece')
