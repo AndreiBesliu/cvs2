@@ -155,6 +155,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 01.12.2026, noaptea (după a o sută douăzeci și treia unire)
+
+- **01.12, 03:20: atelierul, 3.Cu-1…3 (piesele Easy 3Draw la imprimantă; Easy 3Draw 18.57.0) unite în `main`**
+  (`01fcfcaa`, unirea 123, PR-ul `#117`); arborele unirii e chiar al lui `f962bd5b`; completul 46538061479 și rapidul,
+  verzi. Totalul 1 071,2 / 1 200 kB, pornirea cu ușa și cu Atelierul 121,0 / 125. **Publicarea:** pe test e `637ea835`;
+  lotul pleacă acum.
+  - **La linii:** atelierul, fără felie pornită (ADR 0342 e întreg); celelalte, fără felie pornită.
+  - **La owner:** proba pe K1C a pieselor Easy 3Draw (după ce imprimanta se leagă din nou); restul, neschimbat (3.Bf,
+    imprimanta, placa 16, 20.1↑d, ADR 0371, 3.Bc).
+
 ## Starea pe 30.11.2026, noaptea (după a o sută douăzeci și doua unire)
 
 - **Publicarea:** `637ea835` (unirea 122) e pe test din 01.12, 01:14 (completul de pe `main` 46521630146, verde;

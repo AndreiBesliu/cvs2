@@ -2080,6 +2080,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **O probă a extensiei care cere versiunea pachetului o ia din manifest (`VERSIUNE`, `VERSIUNE_RE`), nu scrisă de
   mână.** Următoarea versiune a pachetului e 18.57.0. Felia: pornirea +0, totalul +19,0 kB (17,6 în workerul modelului,
   prin unirea nonzero), 1 066,9 / 1 200.
+  **Piesele Easy 3Draw la imprimantă (ADR 0342, feliile 3.Cu-1…3; Easy 3Draw 18.57.0)** gata pe 01.12, pe linia
+  atelierului, unite în `main` pe 01.12 (`01fcfcaa`), la cererea owner-ului din 30.11 („Vreau ca optiunea 'from drawing'
+  de la printer sa aiba langa ea 'from easy 3draw'.”). **3.Cu-1** (pură): treptele piesei pe straturile feliatorului (cu
+  prima grosime de strat a profilului), consola judecată între treptele vecine (`consolaIntre`), piesa din trepte
+  (`src/cam/feliere/plase.ts`). **3.Cu-2:** permisiunea nouă `imprimanta` (după `forme` în `ORDINE_SENSIBILITATE`) și
+  `host.imprimanta.trimite`; fereastra Imprimanta are dialogul „Din Easy 3Draw”: piesele cu verdictul fiecăreia; cele în
+  trepte se feliază ca la „Din desen…”, iar cele cu console (de pildă acoperișul cavității unei cărămizi) au motivul și
+  „Descarcă STL”, pentru OrcaSlicer. **3.Cu-3:** „Trimite la imprimantă” sub lista de printat a lui Easy 3Draw și „Din
+  Easy 3Draw…” lângă „Din desen…”: cvs2 întreabă Easy 3Draw (`host.imprimanta.laCerere`), îl pornește dacă e închis și
+  deschide pagina lui din bibliotecă dacă nu e instalat. **Încărcătorul cadrului are amprentă nouă în CSP** (meta-ul și
+  `firebase.json`). Cu ele, ADR 0342 are toate feliile. Următoarea versiune a pachetului e 18.58.0. Proba pe K1C (o
+  decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer) e a owner-ului. Feliile:
+  pornirea +0,1 kB (114,3; cu ușa și cu Atelierul 121,0 / 125), totalul +4,3 kB (1 071,2 / 1 200).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2594,6 +2607,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 01.12.2026, noaptea (a o sută douăzeci și treia unire din cloud): **atelierul: piesele Easy 3Draw la imprimantă
+  (3.Cu-1…3; Easy 3Draw 18.57.0), unite în `main`** (sesiunea principală, ramura `unire-0112b`, din `4e5bfac9`). Linia
+  atelierului, ramura `wip/3.Xh-biblioteca-ui`, `f962bd5b`, PR-ul `AndreiBesliu/cvs2#117` (ADR 0342, răspunsurile
+  owner-ului 3B și „Din ambele locuri”), unite în `01fcfcaa`: „Din Easy 3Draw…” lângă „Din desen…” în fereastra
+  Imprimanta și „Trimite la imprimantă” în lista de printat a lui Easy 3Draw; piesele în trepte se feliază cu feliatorul
+  de azi, cele cu console se descarcă ca STL, cu motivul spus; permisiunea nouă `imprimanta`; încărcătorul cadrului, cu
+  amprentă nouă în CSP (`firebase.json` schimbă doar amprenta). La capturi, linia a găsit lista pieselor fără stil și a
+  reparat-o înaintea raportului (`f962bd5b`, doar CSS); otrăvurile 21 / 21, 20 / 20, 17 / 17 (trei scăpate la prima
+  rulare, prinse după probe mai tari, iar una a scos la iveală derularea care nu mergea cât cadrul extensiei e ascuns).
+  **Arborele unirii e chiar al lui `f962bd5b`** (are tot `main`): completul 46538061479, verde (unit 11 879 / 0, 12
+  sărite pe Linux; e2e 1 214 / 1 214; funcțiile pe emulatoare 146 / 146; paginile 64 / 64); rapidul, verde. Pornirea
+  114,3 kB (cu ușa și cu Atelierul 121,0 / 125: mai sunt 4 kB), **totalul 1 071,2 / 1 200 kB**. Documentul și serverul,
+  neatinse. Capturile pentru owner: <https://claude.ai/artifact/2rCrePXhiKoYp3LYWsso6D>. Cu lotul, ADR 0342 are toate
+  feliile. **La owner:** proba pe K1C (o decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în
+  OrcaSlicer); imprimanta, care nu se leagă, rămâne de lămurit întâi.
 - 30.11.2026, noaptea (a o sută douăzeci și doua unire din cloud): **atelierul: piesa Easy 3Draw în foaie, ca vectori
   (3.Ct; Easy 3Draw 18.56.0), unită în `main`** (sesiunea principală, ramura `unire-3011x`, din `a8ef3dd0`). Linia
   atelierului, ramura `wip/3.Xh-biblioteca-ui`, `933be9cf`, PR-ul `AndreiBesliu/cvs2#116` (ADR 0342, răspunsurile

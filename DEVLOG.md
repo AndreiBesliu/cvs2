@@ -19122,3 +19122,12 @@ sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0
 
 - **`637ea835`**: completul de pe `main` 46521630146 și rapidul, verzi; `publica.yml` 46534747887, verde; pe test din
   01:14; proba de fum, bună.
+
+## 2026-12-01 — Sesiunea principală: unirea 123 (3.Cu-1…3, Easy 3Draw la imprimantă) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”, la raportul liniei atelierului. **Started:** 01.12, 03:14.
+**Completed:** 01.12, 03:25.
+
+- **`01fcfcaa`** (3.Cu-1…3, `f962bd5b`, PR-ul `#117`): arborele unirii e chiar al commit-ului probat; completul
+  46538061479 și rapidul, verzi; `firebase.json` schimbă doar amprenta încărcătorului în CSP.
+- Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
