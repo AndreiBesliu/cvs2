@@ -55,7 +55,8 @@ export function citesteIntrari(env: Readonly<Record<string, string | undefined>>
   if (adr.length > 8 || adr.some((x) => !/^\d{4}$/.test(x))) throw new Error('ADR: cel mult 8 numere de câte 4 cifre');
   const p = (env['PLAFON'] ?? '').trim();
   const plafon = p === '' ? PLAFON_RECENZIE : Number(p.replace(',', '.'));
-  if (!Number.isFinite(plafon) || plafon <= 0 || plafon > PLAFON_RECENZIE) throw new Error(`PLAFON: peste 0 și cel mult ${PLAFON_RECENZIE} $`);
+  // Scris așa, și NaN (un text care nu e număr) cade.
+  if (!(plafon > 0 && plafon <= PLAFON_RECENZIE)) throw new Error(`PLAFON: peste 0 și cel mult ${PLAFON_RECENZIE} $`);
   return { cap, baza: b === '' ? null : b, felia, adr, plafon };
 }
 

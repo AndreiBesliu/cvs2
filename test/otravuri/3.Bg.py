@@ -22,7 +22,8 @@ o('A04', C, "adr.some((x) => !/^\\d{4}$/.test(x))", "adr.some((x) => !/^\\d{3,4}
 o('A05', C, "plafon <= 0 || plafon > PLAFON_RECENZIE)", "plafon < 0 || plafon > PLAFON_RECENZIE)", 'unit', 'plafonul 0 trece')
 o('A06', C, "plafon <= 0 || plafon > PLAFON_RECENZIE)", "plafon <= 0 || plafon > 2 * PLAFON_RECENZIE)", 'unit',
   'plafonul poate trece de cel aprobat de owner')
-o('A07', C, "if (!Number.isFinite(plafon) ||", "if (Number.isNaN(plafon) ||", 'unit', 'plafonul nesfârșit nu se refuză')
+o('A07', C, "if (!(plafon > 0 && plafon <= PLAFON_RECENZIE))", "if (plafon <= 0 || plafon > PLAFON_RECENZIE)", 'unit',
+  'un plafon care nu e număr (NaN) trece')
 o('A08', C, "export const MARJA_PLAFON = 0.8;", "export const MARJA_PLAFON = 1;", 'unit', 'SDK-ul primește tot plafonul, fără marjă')
 o('A09', C, "export const PLAFON_RECENZIE = 3;", "export const PLAFON_RECENZIE = 5;", 'unit', 'plafonul aprobat, schimbat fără owner')
 o('A10', C, "export const MODEL_RECENZIE = 'claude-opus-5-5';", "export const MODEL_RECENZIE = 'claude-sonnet-5-5';", 'unit',

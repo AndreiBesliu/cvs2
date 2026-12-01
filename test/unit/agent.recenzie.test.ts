@@ -78,6 +78,12 @@ test('agentul poate doar citi și căuta în depozit: orice altă unealtă și o
     assert.equal(d.permis, false, `${u} ${JSON.stringify(x)}`);
     if (!d.permis) assert.ok(d.motiv.length > 10, d.motiv);
   }
+  // O unealtă din afara listei se refuză pentru ce e, nu din întâmplare (de pildă, fiindcă n-are un câmp de cale).
+  for (const u of ['Write', 'WebFetch', 'Bash', 'Task']) {
+    const d = decizieUnealta(r, u, { file_path: 'src/a.ts', pattern: 'src/**', url: 'https://example.com', command: 'ls' });
+    assert.equal(d.permis, false, u);
+    if (!d.permis) assert.match(d.motiv, /nu e a recenziei/, u);
+  }
 });
 
 test('raportul nu poate scoate cheia: cheia dată și orice `sk-ant-…` se ascund; un „secret” prea scurt sau lipsă nu atinge textul', () => {
@@ -113,7 +119,8 @@ test('raportul: felia, commit-ul scurt, baza, costul în formatul românesc, sta
   assert.match(gata, /src\/a\.ts:12/);
   assert.match(gata, /plafonul: 3,00 \$/);
   const oprita = raportFinal(i, { stare: 'plafon', cost: 2.47, pasi: 40, text: 'Am apucat să văd …' });
-  assert.match(oprita, /plafon/i);
+  assert.match(oprita, /Starea: oprită la plafon/);
+  assert.match(gata, /Starea: terminată/);
   assert.match(oprita, /Am apucat să văd/);
   assert.match(raportFinal(i, { stare: 'pasi', cost: 0.5, pasi: 80, text: '' }), /pași/);
   assert.match(raportFinal(citesteIntrari({ CAP }), { stare: 'eroare', cost: 0, pasi: 0, text: '' }), /^# Recenzia commit-ului f962bd5b0123/m);
