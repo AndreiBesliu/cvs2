@@ -259,7 +259,7 @@ const CONTROALE_IMPRIMANTA: Readonly<Record<string, string>> = {
   'trimite-oricum': 'imprimanta.trimite.oricum', 'trimite-renunta': 'imprimanta.trimite.renunta', 'trimite-reia': 'imprimanta.trimite.reia',
   'trimite-porneste': 'imprimanta.trimite.porneste', 'trimite-inchide': 'imprimanta.trimite.inchide',
   // Piesele plate din desen (felia 3.6j, ADR 0191): butonul și dialogul lui (`src/app/DialogDinDesen.tsx`).
-  'din-desen': 'imprimanta.felie.din-desen', 'felie-ce-foaie': 'imprimanta.felie.ce.foaie', 'felie-ce-selectie': 'imprimanta.felie.ce.selectie',
+  'din-desen': 'imprimanta.felie.din-desen', 'din-e3d': 'imprimanta.e3d.deschide', 'e3d-stl': 'imprimanta.e3d.stl', 'felie-ce-foaie': 'imprimanta.felie.ce.foaie', 'felie-ce-selectie': 'imprimanta.felie.ce.selectie',
   'felie-ce-piesa': 'imprimanta.felie.ce.piesa', 'felie-piesa': 'imprimanta.felie.ce.piesa', 'felie-inaltime': 'imprimanta.felie.inaltime.camp',
   'felie-material': 'imprimanta.felie.material', 'felie-calitate': 'imprimanta.felie.calitate', 'felie-duza': 'imprimanta.felie.duza',
   'felie-pat': 'imprimanta.felie.pat-temp', 'felie-pereti': 'imprimanta.felie.pereti', 'felie-umplere': 'imprimanta.felie.umplere',
@@ -305,7 +305,8 @@ test('fiecare control al ferestrei Imprimanta (data-imprimanta) e numit în capi
   // Din 3.6r, și placa are controale (anularea unei piese).
   const fereastra = citeste('src/app/PanouImprimanta.tsx') + citeste('src/app/PlacaImprimanta.tsx') + citeste('src/app/VestiriImprimanta.tsx')
     + citeste('src/app/IstoricImprimanta.tsx') + citeste('src/app/EroareImprimanta.tsx');
-  const dialog = citeste('src/app/DialogDinDesen.tsx');
+  // Din 3.Cu-2, și lista pieselor trimise din Easy 3Draw („Descarcă STL”), în dialog.
+  const dialog = citeste('src/app/DialogDinDesen.tsx') + citeste('src/app/PieseEasy3Draw.tsx');
   assert.doesNotMatch(fereastra, /data-imprimanta=\{/);
   assert.doesNotMatch(dialog, /data-imprimanta=\{/);
   // În dialog, câmpurile numerice primesc controlul prin `data="felie-…"` (al lui `CampNumar`).

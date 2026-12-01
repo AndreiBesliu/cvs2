@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { modelInBazin } from '../../src/jobs/bazinModel.ts';
 import { amprentaRetea, canonic } from '../../src/model3d/retea.ts';
-import { citesteStl } from '../../src/model3d/stl.ts';
+import { citesteStl, scrieStlBinar } from '../../src/model3d/stl.ts';
 import { aproape, cutie } from './ajutor-sectiuni.ts';
 
 function cvd(numere: readonly number[]): Uint8Array<ArrayBuffer> {
@@ -68,4 +68,29 @@ test('o așezare greșită se refuză cu motivul ei', async () => {
   const r = await modelInBazin({ tip: 'vectori', plasa: new Float64Array(numere), asezare: { scara: [1, 0, 1] }, fel: 'trepte', strat: 0.2 });
   assert.ok(r.tip === 'vectori' && !r.ok);
   assert.equal(r.motiv, 'scara');
+});
+
+test('treptele pentru imprimantă: cu primul strat al feliatorului (`strat1`), straturile pornesc de la el', async () => {
+  const turn = new Float64Array([...cutie(0, 0, 0, 20, 20, 0.3), ...cutie(5, 5, 0.25, 15, 15, 1.3)]);
+  const r = await modelInBazin({ tip: 'vectori', plasa: turn, asezare: {}, fel: 'trepte', strat: 0.2, strat1: 0.3 });
+  assert.ok(r.tip === 'vectori' && r.ok);
+  assert.equal(r.grupuri.length, 2);
+  aproape(r.grupuri[0]!.z1, 0.3);
+  // fără el, al doilea strat (0,2–0,4) e deja turnul
+  const v = await modelInBazin({ tip: 'vectori', plasa: turn, asezare: {}, fel: 'trepte', strat: 0.2 });
+  assert.ok(v.tip === 'vectori' && v.ok);
+  aproape(v.grupuri[0]!.z1, 0.2);
+});
+
+test('STL-ul unei piese refuzate (3.Cu-2): binar, 84 + 50 · n octeți, citit înapoi de cititorul de azi, cu normalele în afară', () => {
+  const T = new Float64Array(cutie(0, 0, 0, 20, 10, 5));
+  const o = scrieStlBinar(T, 'cvs2 caramida');
+  assert.equal(o.length, 84 + 50 * (T.length / 9));
+  assert.equal(new TextDecoder().decode(o.subarray(0, 13)), 'cvs2 caramida');
+  const r = citesteStl(o);
+  assert.ok(r.ok);
+  assert.deepEqual(Array.from(r.T), Array.from(new Float32Array(T)));
+  // primul triunghi e fața de jos: normala (0, 0, −1)
+  const d = new DataView(o.buffer, o.byteOffset, o.byteLength);
+  assert.deepEqual([d.getFloat32(84, true), d.getFloat32(88, true), d.getFloat32(92, true)], [0, 0, -1]);
 });

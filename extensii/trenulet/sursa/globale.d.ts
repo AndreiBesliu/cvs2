@@ -110,7 +110,11 @@ interface Window {
     readonly amana: (cheie: string, f: () => unknown, ms: number) => void;
     /** Formele dintre desenul cvs2 și pagină (ADR 0166), cu permisiunea `forme`; null pe o gazdă dinainte de 3.Xe. */
     readonly forme: { readonly propune: (nume: string, date: string | Uint8Array) => Promise<'deschis'>;
-      readonly laPrimire: (f: (forme: import('../../api.ts').FormeCvs2) => void) => () => void } | null };
+      readonly laPrimire: (f: (forme: import('../../api.ts').FormeCvs2) => void) => () => void } | null;
+    /** Piesele din lista de printat, la imprimanta lui cvs2 (ADR 0342), cu permisiunea `imprimanta`; null pe o gazdă dinainte
+     *  de 3.Cu-2. `laCerere(f)`: `f` dă piesele când omul le cere din fereastra Imprimanta („Din Easy 3Draw…”). */
+    readonly imprimanta: { readonly trimite: import('../../api.ts').HostApi['imprimanta']['trimite'];
+      readonly laCerere: (f: () => readonly import('../../api.ts').PiesaImprimanta[]) => () => void } | null };
   readonly THREE?: Trei.Biblioteca;
   /** Dicționarul englez al paginii (ADR 0165): pus de intrare doar în engleză, înaintea scripturilor. */
   readonly TexteEN?: Readonly<Record<string, string>>;

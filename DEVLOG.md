@@ -19051,6 +19051,71 @@ după ceasul containerului).
   și rapidul, verzi.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
 
+## 2026-11-30 — Felia 3.Cu-1: piesele Easy 3Draw la imprimantă, partea pură (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11 („Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
+3draw'.”), cu ADR 0342 acceptat (3B, butonul din ambele locuri) și ordinea 3.Cs, 3.Ct, 3.Cu a sesiunii principale; 3.Cu s-a
+împărțit în 3.Cu-1 (partea pură), 3.Cu-2 (fereastra imprimantei) și 3.Cu-3 (permisiunea și butonul din Easy 3Draw).
+**Started:** 30.11, 20:45. **Completed:** 30.11, 21:55 (orele, după ceasul containerului).
+
+- **Treptele pe straturile feliatorului:** `trepte` primește `strat1` (primul strat); fără el, straturile de la 3.Cs, la bit.
+  Cererea `vectori` a workerului modelului îl trece mai departe.
+- **Consola, pe treptele vecine:** `consolaIntre` (`src/model3d/consola.ts`); `trepte` nu o mai socotește, `treptePrint` o
+  adaugă. Secțiunile rămân în workerul modelului, lărgirea cu Cavalier merge pe firul principal, în bucata feliatorului.
+  Verdictul celor 43 de tipuri ale atelierului, neschimbat.
+- **Feliatorul:** benzile date așa cum sunt (`benziDate`, `PiesaPlata.benzi`); o singură bandă dă fișierul piesei simple, octet
+  cu octet. `src/cam/feliere/plase.ts`: piesa din trepte (toleranța 1,5 straturi) și așezarea pe pat (rânduri, spațiul de două
+  brim-uri și 5 mm, grupul centrat).
+- **Mărimea:** nimic din interfață nu le folosește încă: pornirea și totalul, neschimbate.
+- **Probele**, scrise întâi: `imprimanta.feliere.plase.test.ts` (7, pe hârtie), `model3d.vectori.bazin.test.ts` (+1).
+  Otrăvurile: `3.Cu-1.py`, 21 / 21 (plus martorul, scăpat), din prima; ale lui 3.Cs (T01, T03, T05) și 3.Ct (S01), cu
+  ancorele mutate în `consolaIntre`, prinse.
+
+## 2026-11-30 — Felia 3.Cu-2: „Din Easy 3Draw” la imprimantă (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11 („Vreau ca optiunea 'from drawing' de la printer sa aiba langa ea 'from easy
+3draw'.”), cu ADR 0342 acceptat (3B, butonul din ambele locuri), după 3.Cu-1; mesajul sesiunii principale de la unirea 122
+(permisiunea `imprimanta` în `ORDINE_SENSIBILITATE`, după `forme`; amprenta nouă a încărcătorului; probele imprimantei false).
+**Started:** 30.11, 21:57. **Completed:** 30.11, 22:20 (orele, după ceasul containerului).
+
+- **Permisiunea `imprimanta`** (după `forme`) și **`host.imprimanta.trimite(piese)`** (`src/extensii/imprimanta.ts`): numele
+  (cel mult 80), bucățile (1–50), plasa `.cvd`; cel mult 50 de piese și 64 MB; refuzurile cu prefixul serviciului.
+  Încărcătorul cadrului, cu amprentă nouă în CSP; `extensii/api.ts` are `imprimanta`.
+- **Fereastra Imprimanta** se deschide cu dialogul „Din desen…” pe piesele primite (titlul „Din Easy 3Draw”), cu lista lor în
+  locul alegerii „Ce se imprimă” (`src/app/PieseEasy3Draw.tsx`): verdictul fiecăreia și „Descarcă STL” pe cele refuzate
+  (`scrieStlBinar`). Treptele, la calitatea aleasă, în workerul modelului; piesele pe bucăți și așezarea, în bucata
+  feliatorului (`pieseDinPlase`).
+- **Extensia de probă `salut`** are „Trimite la imprimantă” (un turn pe bază, de două ori, și același turn întors).
+- **Mărimea:** pornirea 114,2 → 114,3 kB (cu ușa și cu Atelierul 121,0 / 125), totalul 1 066,9 → 1 070,8 / 1 200 kB (+3,9).
+- **Probele**, scrise întâi: `extensii.imprimanta.test.ts` (4), `imprimanta.feliere.plase.test.ts` (+1),
+  `model3d.vectori.bazin.test.ts` (+1, STL-ul), `imprimanta.easy3draw.spec.ts` (3, în browser). Fișierele imprimantei, ale
+  extensiilor, ale bibliotecii și `trenulet.desen`, 130 / 130.
+- **Otrăvurile:** `3.Cu-2.py`, 20 / 20 (plus martorul, scăpat). E03 (fereastra Imprimanta deschisă înainte nu-și deschidea
+  dialogul) scăpase: proba nu avea cazul, deși fereastra rămâne montată după prima deschidere; adăugat, apoi prinsă.
+
+## 2026-11-30 — Felia 3.Cu-3: „Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă (sesiune cloud)
+
+**Prompt:** cererea 7 a owner-ului din 30.11, cu ADR 0342 acceptat (3B; 4, butonul din ambele locuri), după 3.Cu-2; mesajul
+sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0).
+**Started:** 30.11, 22:25. **Completed:** 30.11, 23:15 (orele, după ceasul containerului).
+
+- **Easy 3Draw 18.57.0**, cu permisiunea `imprimanta`: „Trimite la imprimantă” sub lista de printat (doar în cvs2, oprit cât
+  lista e goală): câte o plasă `.cvd` pe piesă, întoarsă cum se printează, cu bucățile ei, și piesele circuitului, dacă intră
+  pe pat; peste 50 de piese sau 50 de bucăți dintr-una, un mesaj.
+- **„Din Easy 3Draw…”** lângă „Din desen…” în fereastra Imprimanta (și cu imprimanta legată), prin evenimentul paletei
+  (`src/app/cerereEasy3Draw.ts`): Easy 3Draw pornit e întrebat pe loc, cel închis e pornit și întrebat, cel neinstalat își
+  arată pagina din bibliotecă. Răspunsul vine din `host.imprimanta.laCerere` (încărcătorul, cu amprentă nouă în CSP); cu
+  lista goală se vede Easy 3Draw, în 3D, la lista lui, derulată la primul cadru desenat.
+- **Mărimea:** pornirea neschimbată (114,3 kB; cu ușa și cu Atelierul 121,0 / 125), totalul 1 070,8 → 1 071,2 / 1 200 kB;
+  pachetul Easy 3Draw, 588,7 kB.
+- **Probele**, scrise întâi: `trenulet.imprimanta.spec.ts` (5, cu pachetul din surse), un caz în `imprimanta.spec.ts`,
+  `extensii.descoperire.test.ts` (evenimentul, în trei locuri), `manual.test.ts` (și lista pieselor din Easy 3Draw; „Descarcă
+  STL” din 3.Cu-2 îi scăpa); probele care țin permisiunile lui Easy 3Draw, la zi. Fișierele extensiilor, ale bibliotecii, ale
+  imprimantei și ale lui Easy 3Draw: 311 / 315, apoi cele 4 reparate.
+- **Otrăvurile:** `3.Cu-3.py`, 17 / 17 (plus martorul, scăpat). Au scăpat întâi E12 și E13 (proba listei goale era deja
+  derulată acolo, în 3D): proba pornește acum din 2D, pe o fereastră scundă, cu condiția spusă înainte; așa s-a văzut că
+  derularea pe loc nu merge cât cadrul e ascuns (doar înălțimea lui rămâne), reparată cu primul cadru desenat.
+
 ## 2026-12-01 — Sesiunea principală: publicarea pe test a unirii 122 (Model: Claude Opus 5.5)
 
 **Prompt:** ordinul în vigoare („Pe test publici liber”). **Started:** 30.11, 23:55. **Completed:** 01.12, 01:20.

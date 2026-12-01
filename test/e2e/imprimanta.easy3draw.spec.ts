@@ -1,0 +1,114 @@
+import { test, expect, type Page } from '@playwright/test';
+import { impacheteaza, scrieZip } from '../../scripts/impacheteaza-extensie.ts';
+import { citesteZip } from '../../src/extensii/zip.ts';
+import { eroriJurnal } from './ajutor-jurnal.ts';
+
+/**
+ * „Din Easy 3Draw” la imprimantă (ADR 0342, răspunsul 3B, felia 3.Cu-2), în Edge, cu extensia de probă `extensii/salut`:
+ * - permisiunea `imprimanta` se arată la instalare, cu textul ei;
+ * - „Trimite la imprimantă” din extensie (un turn pe bază, de două ori, și același turn întors) duce cvs2 în fereastra
+ *   Imprimanta, cu dialogul „Din Easy 3Draw” deschis: turnul e în trepte și se feliază (două bucăți, 30 de straturi pe
+ *   6 mm, la 0,2), iar cel întors are o consolă la 4,1 mm și „Descarcă STL”, care descarcă plasa lui ca STL binar;
+ * - fără permisiune, cvs2 refuză trimiterea și nu deschide nimic.
+ * Valorile, pe hârtie: baza 20 × 20 × 2, turnul 10 × 10 până la 6; întors, turnul de jos până la 4,1 și baza de la 4 la 6,
+ * deci primul strat care iese e [4; 4,2], cu mijlocul la 4,1.
+ */
+test.use({ locale: 'ro-RO' });
+
+const SALUT = impacheteaza('extensii/salut').octeti;
+
+async function varianta(schimbari: Record<string, unknown>): Promise<Buffer> {
+  const z = await citesteZip(SALUT, { fisiere: 16, octetiFisier: 1 << 20, octetiTotal: 1 << 22 });
+  if (!z.ok) throw new Error('pachetul de probă nu se citește');
+  return Buffer.from(scrieZip(z.intrari.map((i) => {
+    if (i.nume !== 'extensie.json') return i;
+    const m = { ...JSON.parse(new TextDecoder().decode(i.octeti)) as Record<string, unknown>, ...schimbari };
+    return { nume: i.nume, octeti: new TextEncoder().encode(JSON.stringify(m)) };
+  })));
+}
+
+const cadru = (page: Page) => page.frameLocator('iframe.cadru-extensie');
+
+async function instaleazaSiDeschide(page: Page, permisiuni: readonly string[], texte: readonly string[]): Promise<void> {
+  await page.goto('/');
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.0.zip', mimeType: 'application/zip', buffer: await varianta({ permisiuni }) });
+  await expect(page.getByTestId('extensii-permisiuni').locator('li')).toHaveText([...texte]);
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
+  await page.locator('[data-extensii="buton"]').click();
+  await page.getByTestId('meniu-extensii').locator('[data-extensii="deschide"][data-id="salut"]').click();
+  await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit');
+}
+
+const STOCARE = 'Datele în browser își ține datele în browserul acesta (cel mult 16 MB)';
+
+test('„Trimite la imprimantă” din extensie: fereastra Imprimanta, cu „Din Easy 3Draw”; turnul se feliază, cel întors pleacă ca STL', async ({ page }) => {
+  await instaleazaSiDeschide(page, ['stocare', 'imprimanta'], [
+    'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
+    STOCARE,
+  ]);
+  await cadru(page).locator('[data-salut="imprimanta"]').click();
+  await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText('imprimanta: deschis');
+  const d = page.getByTestId('imprimanta-felie');
+  await expect(d).toBeVisible();
+  await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
+  const lista = page.getByTestId('imprimanta-e3d');
+  await expect(lista.locator('legend')).toHaveText('Piesele trimise din Salut');
+  const randuri = lista.locator('li');
+  await expect(randuri).toHaveCount(2);
+  await expect(randuri.nth(0)).toHaveAttribute('data-e3d', 'bun');
+  await expect(randuri.nth(0)).toContainText('Turn');
+  await expect(randuri.nth(0)).toContainText('2 bucăți');
+  await expect(randuri.nth(0)).toContainText('în trepte: se feliază aici');
+  await expect(randuri.nth(1)).toHaveAttribute('data-e3d', 'consola');
+  await expect(randuri.nth(1)).toContainText('o consolă la 4,1 mm');
+  // felierea: cele două turnuri, 30 de straturi la 0,2 mm
+  await expect(d).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.getByTestId('imprimanta-felie-strat')).toHaveText(/\/ 30$/);
+  // STL-ul turnului întors: 84 + 50 · 24 de octeți, cu numele lui
+  const descarcare = page.waitForEvent('download');
+  await randuri.nth(1).locator('[data-imprimanta="e3d-stl"]').click();
+  const f = await descarcare;
+  expect(f.suggestedFilename()).toBe('Turn_intors.stl');
+  const cale = await f.path();
+  const { statSync } = await import('node:fs');
+  expect(statSync(cale).size).toBe(84 + 50 * 24);
+  // Renunță închide dialogul; fereastra Imprimanta rămâne
+  await d.locator('[data-imprimanta="felie-renunta"]').click();
+  await expect(d).toHaveCount(0);
+  await expect(page.getByTestId('imprimanta')).toBeVisible();
+  expect(await eroriJurnal(page)).toEqual([]);
+});
+
+test('cu fereastra Imprimanta deschisă înainte (ținută montată), fiecare trimitere îi deschide dialogul, și după „Renunță”', async ({ page }) => {
+  await instaleazaSiDeschide(page, ['stocare', 'imprimanta'], [
+    'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
+    STOCARE,
+  ]);
+  // fereastra Imprimanta, deschisă o dată: de acum rămâne montată, ascunsă cât e alta în față
+  await page.locator('[data-actiune="vedere.imprimanta"]').click();
+  await expect(page.getByTestId('imprimanta')).toBeVisible();
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  for (let i = 0; i < 2; i++) {
+    await page.getByTestId('fila-extensie').click();
+    await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+    await cadru(page).locator('[data-salut="imprimanta"]').click();
+    // extensia de probă adaugă câte un rând pe clic
+    await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText(Array.from({ length: i + 1 }, () => 'imprimanta: deschis'));
+    const d = page.getByTestId('imprimanta-felie');
+    await expect(d).toBeVisible();
+    await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
+    await expect(page.getByTestId('imprimanta-e3d').locator('li')).toHaveCount(2);
+    await d.locator('[data-imprimanta="felie-renunta"]').click();
+    await expect(d).toHaveCount(0);
+  }
+  expect(await eroriJurnal(page)).toEqual([]);
+});
+
+test('fără permisiunea `imprimanta`, cvs2 refuză trimiterea și nu deschide nimic', async ({ page }) => {
+  await instaleazaSiDeschide(page, ['stocare'], [STOCARE]);
+  await cadru(page).locator('[data-salut="imprimanta"]').click();
+  await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText('imprimanta: imprimanta:permisiune');
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+});

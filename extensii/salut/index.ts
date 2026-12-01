@@ -4,7 +4,8 @@
  * cvs2, stocarea browserului, rețeaua, portul serial, o valoare peste plafon. Din 3.Xd (ADR 0164): contul văzut (cu
  * permisiunea `cont`, altfel „—”), `color-scheme`-ul temei și lucrul nesalvat: „Modifică” o lasă cu modificări nesalvate,
  * „Salvează la închidere” îi dă cvs2-ului o salvare de făcut înainte de ×. Din 3.Xe (ADR 0166): formele primite din desen
- * (câte contururi și cutia lor, sau refuzul) și „Propune o formă”, un dreptunghi SVG de 30 × 20 mm pentru desen. Rezultatele
+ * (câte contururi și cutia lor, sau refuzul) și „Propune o formă”, un dreptunghi SVG de 30 × 20 mm pentru desen. Din 3.Cu-2
+ * (ADR 0342): „Trimite la imprimantă”, un turn pe bază (de două ori) și același turn întors, ca plase `.cvd`. Rezultatele
  * stau pe pagină, pentru probele e2e
  * și pentru om. Scrisă fără framework: DOM-ul cadrului, cu stilurile din `salut.css`.
  */
@@ -17,7 +18,7 @@ const TEXTE = {
     refuzat: 'refuzat', permis: 'PERMIS', deschideri: 'Deschideri', preaMult: 'Scrie prea mult',
     cont: 'Contul', neconectat: 'neconectat', neconfirmat: 'adresa neconfirmată', modifica: 'Modifică (nesalvat)',
     laInchidere: 'Salvează la închidere', lucru: 'Lucrul', salvat: 'salvat', nesalvat: 'nesalvat', reporneste: 'Repornește',
-    forme: 'Formele primite', propune: 'Propune o formă',
+    forme: 'Formele primite', propune: 'Propune o formă', imprimanta: 'Trimite la imprimantă',
   },
   en: {
     titlu: 'Hello from the extension', limba: 'Language: English', tema: 'Theme variables received', fisier: 'The package file',
@@ -25,12 +26,32 @@ const TEXTE = {
     refuzat: 'refused', permis: 'ALLOWED', deschideri: 'Openings', preaMult: 'Write too much',
     cont: 'The account', neconectat: 'signed out', neconfirmat: 'email not confirmed', modifica: 'Change (unsaved)',
     laInchidere: 'Save on close', lucru: 'The work', salvat: 'saved', nesalvat: 'unsaved', reporneste: 'Restart',
-    forme: 'Shapes received', propune: 'Propose a shape',
+    forme: 'Shapes received', propune: 'Propose a shape', imprimanta: 'Send to the printer',
   },
 } as const;
 
 /** Dreptunghiul propus pentru desen: 30 × 20 mm. */
 const DREPTUNGHI = '<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="20mm" viewBox="0 0 30 20"><rect width="30" height="20"/></svg>';
+
+/** Triunghiurile cutiei [x0, x1] × [y0, y1] × [z0, z1], cu normalele în afară (două pe față). */
+function cutie(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): number[] {
+  type P = [number, number, number];
+  const q = (a: P, b: P, c: P, d: P): number[] => [...a, ...b, ...c, ...a, ...c, ...d];
+  return [
+    ...q([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]), ...q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]),
+    ...q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]), ...q([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]),
+    ...q([x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]), ...q([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]),
+  ];
+}
+
+/** Plasa `.cvd` a unor triunghiuri (ADR 0342): „CVD1”, numărul triunghiurilor, Float64 little-endian. */
+function cvd(numere: readonly number[]): Uint8Array {
+  const o = new Uint8Array(8 + 8 * numere.length), d = new DataView(o.buffer);
+  for (let i = 0; i < 4; i++) o[i] = 'CVD1'.charCodeAt(i);
+  d.setUint32(4, numere.length / 9, true);
+  numere.forEach((x, k) => { d.setFloat64(8 + 8 * k, x, true); });
+  return o;
+}
 
 /** Formele primite, pe scurt: câte contururi, câte închise și mărimea cutiei, în mm; sau refuzul. */
 function descrieForme(f: FormeCvs2 | null): string {
@@ -134,6 +155,16 @@ export function activeaza(host: HostApi): Spatiu {
           (e: unknown) => { rand('forme', `forme: ${String((e as Error).message)}`); },
         );
       });
+      // Imprimanta (ADR 0342, felia 3.Cu-2): un turn pe bază (în trepte, de două ori) și același turn întors (cu o consolă).
+      const imprimanta = b('imprimanta', () => {
+        void host.imprimanta.trimite([
+          { nume: 'Turn', bucati: 2, date: cvd([...cutie(0, 0, 0, 20, 20, 2), ...cutie(5, 5, 1.9, 15, 15, 6)]) },
+          { nume: 'Turn întors', bucati: 1, date: cvd([...cutie(5, 5, 0, 15, 15, 4.1), ...cutie(0, 0, 4, 20, 20, 6)]) },
+        ]).then(
+          (r) => { rand('imprimanta', `imprimanta: ${String(r)}`); },
+          (e: unknown) => { rand('imprimanta', `imprimanta: ${String((e as Error).message)}`); },
+        );
+      });
       // Repornirea cerută de extensie (ADR 0165): cvs2 îi reface cadrul; deschiderile cresc cu una.
       const reporneste = b('reporneste', () => { host.reporneste(); });
       const context = (): ContextHost => ({ limba: host.limba, tema: host.tema });
@@ -154,6 +185,7 @@ export function activeaza(host: HostApi): Spatiu {
         laInchidere.textContent = t.laInchidere;
         reporneste.textContent = t.reporneste;
         propune.textContent = t.propune;
+        imprimanta.textContent = t.imprimanta;
         forme.textContent = `${t.forme}: ${descrieForme(primite)}`;
         deschideri.textContent = `${t.deschideri}: ${numar}`;
         void host.fisier('salut.txt')?.text().then((x) => { fisier.textContent = `${t.fisier}: ${x.trim()}`; });

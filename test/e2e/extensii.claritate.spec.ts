@@ -52,7 +52,7 @@ test('„Ce poate face”: mașina prima și marcată, oricum ar înșira-o mani
   // Pagina lui Easy 3Draw (catalogul adevărat): manifestul înșiră stocarea întâi și mașina a treia.
   const p = await paginaDinCatalog(page, 'trenulet');
   const randuri = p.getByTestId('extensii-permisiuni').locator('li');
-  await expect(randuri.locator('strong')).toHaveText(['Mașina', 'Formele din desen', 'Contul (nume, plan)', 'Descărcări', 'Datele în browser']);
+  await expect(randuri.locator('strong')).toHaveText(['Mașina', 'Formele din desen', 'Piesele la imprimantă', 'Contul (nume, plan)', 'Descărcări', 'Datele în browser']);
   await expect(randuri.first()).toHaveAttribute('data-permisiune', 'masina');
   await expect(randuri.first()).toHaveAttribute('data-sensibila', '');
   await expect(p.locator('li[data-sensibila]')).toHaveCount(1);

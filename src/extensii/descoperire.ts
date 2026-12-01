@@ -33,17 +33,25 @@ export function useVeste(catalog: StareCatalog | { readonly fel: 'incarca' } | n
 /** Numele evenimentului prin care paleta vorbește cu gazda; același text stă în `src/ui/Paleta.tsx` (o probă îi ține egali). */
 export const EVENIMENT_PALETA = 'cncvs2-extensii';
 
-/** Paleta de comenzi (ADR 0232 §C.14): gazda răspunde pe loc cu extensiile instalate și o deschide pe cea cerută. */
-export function usePaleta(lista: readonly ExtensieInstalata[], deschide: (x: ExtensieInstalata) => void): void {
-  const acum = useRef({ lista, deschide });
-  acum.current = { lista, deschide };
+/**
+ * Paleta de comenzi (ADR 0232 §C.14): gazda răspunde pe loc cu extensiile instalate și o deschide pe cea cerută. Cu
+ * `imprimanta` (ADR 0342, felia 3.Cu-3), îi cere piesele de imprimat celei instalate (`cere`), ori arată pagina din bibliotecă
+ * a celei lipsă (`lipsa`).
+ */
+export function usePaleta(lista: readonly ExtensieInstalata[], deschide: (x: ExtensieInstalata) => void,
+  imprimanta: { readonly cere: (x: ExtensieInstalata) => void; readonly lipsa: (id: string) => void }): void {
+  const acum = useRef({ lista, deschide, imprimanta });
+  acum.current = { lista, deschide, imprimanta };
   useEffect(() => {
     const cerut = (e: Event): void => {
       const d = (e as CustomEvent<CerereExtensiiPaleta | null>).detail;
       if (!d) return;
       if (d.instalate) d.instalate.push(...acum.current.lista.map((x) => ({ id: x.id, nume: x.manifest.nume })));
       const x = d.deschide === undefined ? undefined : acum.current.lista.find((y) => y.id === d.deschide);
-      if (x) acum.current.deschide(x);
+      if (d.imprimanta === true && d.deschide !== undefined) {
+        if (x) acum.current.imprimanta.cere(x);
+        else acum.current.imprimanta.lipsa(d.deschide);
+      } else if (x) acum.current.deschide(x);
     };
     window.addEventListener(EVENIMENT_PALETA, cerut);
     return () => { window.removeEventListener(EVENIMENT_PALETA, cerut); };

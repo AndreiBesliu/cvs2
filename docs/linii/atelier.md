@@ -107,6 +107,29 @@ Versiunea următoare a pachetului: 18.57.0._
   modelului (unirea nonzero); CSS-ul comun al coloanei de setări (rândurile cât conținutul, alegerile rupte pe rânduri)
   repară și fereastra reliefului; proba butonului din plugin e `test/e2e/trenulet.desen.spec.ts` (fără versiunea scrisă).
   Otrăvurile: `3.Ct.py`, 32 / 32; ale lui 3.Cs, cu ancorele mutate, 16 / 16.
+- **3.Cu, împărțită:** 3.Cu-1 (partea pură), 3.Cu-2 (permisiunea `imprimanta` și fereastra „Din Easy 3Draw” a imprimantei),
+  3.Cu-3 („Trimite la imprimantă” din lista de printat a lui Easy 3Draw, 18.57.0, și butonul „Din Easy 3Draw…” din fereastra
+  Imprimanta).
+- **3.Cu-1, gata (30.11):** treptele cu primul strat al feliatorului (`strat1`, și în cererea `vectori` a workerului); consola
+  judecată pe treptele vecine (`consolaIntre`, în `consola.ts`; `trepte` nu o mai socotește, `treptePrint` o adaugă, verdictul
+  atelierului neschimbat); benzile date feliatorului așa cum sunt (`benziDate`, `PiesaPlata.benzi`); piesa din trepte, cu
+  toleranța de 1,5 straturi, și așezarea pe pat (`src/cam/feliere/plase.ts`). **De ținut:** secțiunile (grele) rămân în
+  workerul modelului, iar lărgirea cu Cavalier se face pe firul principal, în bucata feliatorului, care o are deja; ancorele
+  consolei din listele lui 3.Cs și 3.Ct s-au mutat în `consolaIntre`.
+- **3.Cu-2, gata (30.11):** permisiunea `imprimanta` (după `forme`) și `host.imprimanta.trimite(piese)` (numele, bucățile,
+  plasa `.cvd`; `src/extensii/imprimanta.ts`); aplicația deschide fereastra Imprimanta, cu dialogul „Din desen…” pe piesele
+  primite, titlul „Din Easy 3Draw” și lista lor în locul alegerii „Ce se imprimă” (`src/app/PieseEasy3Draw.tsx`): verdictul
+  fiecăreia și „Descarcă STL” pe cele refuzate. **De ținut:** încărcătorul cadrului are amprentă nouă
+  (`AMPRENTA_INCARCATOR`, apoi `node scripts/firebase-json.ts`), iar fișierul de tipuri al extensiilor
+  (`extensii/api.ts`) are `imprimanta`: un adaptor de probă care imită `HostApi` îl primește și el
+  (`trenulet.adaptoare.test.ts`). Extensia de probă `salut` are „Trimite la imprimantă”.
+- **3.Cu-3, gata (30.11; Easy 3Draw 18.57.0, cu permisiunea `imprimanta`):** „Trimite la imprimantă” sub lista de printat și
+  „Din Easy 3Draw…” lângă „Din desen…” în fereastra Imprimanta, prin evenimentul paletei (`cncvs2-extensii`, cu
+  `imprimanta`); gazda întreabă Easy 3Draw pornit, îl pornește pe cel închis, ori arată pagina din bibliotecă; răspunsul vine
+  din `host.imprimanta.laCerere`, iar cu lista goală se vede Easy 3Draw, la lista lui. **De ținut:** numele evenimentului stă
+  în trei locuri (paleta, gazda, `src/app/cerereEasy3Draw.ts`), ținute egale de `extensii.descoperire.test.ts`; lista
+  permisiunilor pachetului e scrisă în `trenulet.test.ts`. Cu ea, ADR 0342 are toate feliile; urmează proba owner-ului pe
+  K1C (o decorațiune și o rotiță, din cvs2 și din OrcaSlicer).
 
 ## 3.Ca, gata (24.11, în cloud): conectorul perpendicular
 

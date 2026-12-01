@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.57.0",
+          "data": "2026-11-30",
+          "ro": "„Trimite la imprimantă”, sub lista de printat: în cvs2, piesele merg în fereastra Imprimanta; cele în trepte se feliază acolo, celelalte se descarcă ca STL pentru OrcaSlicer. Din fereastră, „Din Easy 3Draw…” îți cere lista.",
+          "en": "“Send to printer”, under the print list: in cvs2, the parts go to the Printer window; the stepped ones are sliced there, the others download as STL for OrcaSlicer. From that window, “From Easy 3Draw…” asks for your list."
+        },
+        {
           "versiune": "18.56.0",
           "data": "2026-11-30",
           "ro": "„În desenul cvs2”, lângă „Descarcă STL”: piesa de pe ecran intră în foaia lui cvs2 ca vectori de modificat, câte un contur pe fiecare treaptă (ori conturul văzut de sus, ori secțiunea la o înălțime), sau ca model 3D.",
@@ -286,8 +292,8 @@
           }
         }
       ],
-      "versiune": "18.56.0",
-      "continut": "cfc3731aa99eb245178ef0ff5fae5e1a63ff8182494273cf5694401fef4ca48e"
+      "versiune": "18.57.0",
+      "continut": "1ff8fd41b0a4aba8d8e15edf34dfc7b1ea33e5179cbf2a19309cf5a8e3ef45eb"
     }
   ]
 }

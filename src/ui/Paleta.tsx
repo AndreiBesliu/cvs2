@@ -17,9 +17,13 @@ export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpl
 /**
  * Extensiile instalate ajung în paletă fără registru (ADR 0232 §C.14), ca pornirea să nu crească: paleta întreabă gazda
  * lor printr-un eveniment pe `window`, iar gazda, dacă e încărcată, răspunde pe loc, în `detail`. Tot prin el, paleta îi
- * cere s-o deschidă pe cea aleasă. Numele evenimentului stă și în gazdă (`src/extensii/descoperire.ts`).
+ * cere s-o deschidă pe cea aleasă. Numele evenimentului stă și în gazdă (`src/extensii/descoperire.ts`). Cu `imprimanta`
+ * („Din Easy 3Draw…” din fereastra Imprimanta, ADR 0342, felia 3.Cu-3, `src/app/PieseEasy3Draw.tsx`), gazda îi cere extensiei
+ * `deschide` piesele de imprimat (pornind-o dacă e închisă), iar dacă nu e instalată, îi deschide pagina din bibliotecă.
  */
-export type CerereExtensiiPaleta = { instalate?: Array<{ id: string; nume: string }>; readonly deschide?: string };
+export type CerereExtensiiPaleta = {
+  instalate?: Array<{ id: string; nume: string }>; readonly deschide?: string; readonly imprimanta?: true;
+};
 const EVENIMENT_EXTENSII = 'cncvs2-extensii';
 const DESCHIDE_EXTENSIA = 'extensii.deschide:';
 const numeleLui = (e: ElementPaleta): string => (e.nume === undefined ? t(e.eticheta) : t(e.eticheta, { nume: e.nume }));

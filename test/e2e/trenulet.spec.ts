@@ -90,6 +90,7 @@ test('instalat din fișier: pagina în cadru; circuitul, modul și culoarea păs
   await expect(page.getByTestId('extensii-permisiuni').locator('li')).toHaveText([
     'Mașina încarcă programe, le pornește sau le reia doar după confirmarea ta, pune pauză și oprește lucrarea',
     'Formele din desen primește formele pe care i le trimiți din desen și îți propune forme pentru desen (le adaugi tu, din Importă)',
+    'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
     'Contul (nume, plan) vede dacă ești conectat, cu ce nume și ce plan (nu adresa, nu parola)',
     'Descărcări salvează fișiere ca descărcări (date și desene, nu programe)',
     'Datele în browser își ține datele în browserul acesta (cel mult 16 MB)',

@@ -13,10 +13,13 @@ import { scrieGcode, type IesireGcode, type Miniatura } from './gcode.ts';
 import { MARGINE_PAT, type PiesaPlata } from './piese.ts';
 import { K1C, type SetariFeliere } from './profil.ts';
 import { brimGrup, fustaGrup, sablonPiesa, type Cale, type SablonPiesa } from './straturi.ts';
-import { benziPiesa } from './trepte.ts';
+import { benziDate, benziPiesa } from './trepte.ts';
 
 export { pieseDinDocument, MARGINE_PAT, type OptiuniPiese, type PieseAlese, type PiesaPlata, type SursaFeliere } from './piese.ts';
-export type { Treapta } from './trepte.ts';
+export type { BandaData, Treapta } from './trepte.ts';
+export {
+  aseazaPePat, piesaDinTrepte, pieseDinPlase, spatiuPiese, TOLERANTA_STRATURI, type PiesaRefuzata, type PlasaDeImprimat, type PlasaRefuzata,
+} from './plase.ts';
 export {
   CALITATI, K1C, MATERIALE, LIMITE, setariImplicite, setariValide, material, calitate, MODELE_RAR, MODELE_PLIN, CUSATURI, CALCARI,
   MODELE_CALCARE, FUSTE, GROSIMI_VERTICALE, type SetariFeliere, type Brim,
@@ -65,7 +68,7 @@ export function feliaza(piese: readonly PiesaPlata[], s: SetariFeliere, opt: { r
   const bune: PiesaPlata[] = [], sabloane: SablonPiesa[] = [], brim: boolean[] = [];
   for (const p of piese) {
     // Benzile (o singură bandă fără trepte), apoi felul fiecărui strat și șablonul.
-    const b = benziPiesa(p.contururi, p.trepte ?? [], p.inaltime, s);
+    const b = p.benzi ? benziDate(p.benzi, s) : benziPiesa(p.contururi, p.trepte ?? [], p.inaltime, s);
     if (typeof b === 'string') { avertismente.push({ fel: 'eroare', piesa: p.eticheta, motiv: b }); continue; }
     const ordine = Array.from({ length: b.n }, (_, i) => (b.regiuni.length === 1 ? felStrat(i + 1, b.n, s) : felStratTrepte(i + 1, b.n, b.inceput, s)));
     const r = sablonPiesa(b.regiuni, s, ordine);

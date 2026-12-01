@@ -143,6 +143,34 @@ export function capsule(c: Contur, r: number): Contur[] {
 /** Benzile unei piese: regiunile (prima, piesa întreagă), straturile la care încep (prima, la 1) și câte straturi are piesa. */
 export type Benzi = { readonly regiuni: readonly (readonly Contur[])[]; readonly inceput: readonly number[]; readonly n: number };
 
+/**
+ * O bandă dată feliatorului așa cum e (felia 3.Cu-1, o treaptă a unei plase Easy 3Draw): regiunea (par-impar) de la z0 la z1
+ * (mm, cu z-ul plasei; prima bandă stă pe masă).
+ */
+export type BandaData = { readonly z0: number; readonly z1: number; readonly contururi: readonly Contur[] };
+
+/**
+ * Benzile unei piese date așa cum sunt (nu „piesa minus treptele terminate sub ea”: o treaptă poate ieși puțin peste cea de
+ * dedesubt, iar o piramidă întoarsă, tăiată așa, ar ieși prismă; ADR 0342, „Pentru 3.Cu”). Fiecare bandă începe la stratul de
+ * după cea de dedesubt și se termină la stratul feliatorului de la z1 (`numarStraturi`). Treptele vin pe straturile
+ * feliatorului, deci fiecare ține cel puțin un strat; doar ultima poate fi o fâșie sub jumătate de strat (rotunjirea
+ * înălțimii), care pleacă. Altfel, motivul.
+ */
+export function benziDate(b: readonly BandaData[], s: SetariFeliere): Benzi | string {
+  if (b.length === 0) return 'fără benzi';
+  const z0 = b[0]!.z0, regiuni: (readonly Contur[])[] = [], inceput: number[] = [];
+  let k = 1;
+  for (let i = 0; i < b.length; i++) {
+    const n = numarStraturi(b[i]!.z1 - z0, s);
+    if (n < k) {
+      if (i === b.length - 1) break;
+      return 'benzile nu sunt pe straturile feliatorului';
+    }
+    regiuni.push(b[i]!.contururi); inceput.push(k); k = n + 1;
+  }
+  return { regiuni, inceput, n: k - 1 };
+}
+
 /** Benzile piesei cu contururile date (par-impar), de înălțimea H, cu treptele ei; sau motivul unui boolean refuzat. */
 export function benziPiesa(contururi: readonly Contur[], trepte: readonly Treapta[], H: number, s: SetariFeliere): Benzi | string {
   const n = numarStraturi(H, s);

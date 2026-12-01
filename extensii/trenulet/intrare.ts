@@ -326,6 +326,13 @@ export function gazdaPeste(host: HostApi, cuMasina: boolean, w: Window = window,
       propune: (nume: string, date: string | Uint8Array) => host.forme.propune(nume, date),
       laPrimire: (f: Parameters<HostApi['forme']['laPrimire']>[0]) => host.forme.laPrimire(f),
     }) : null,
+    // piesele din lista de printat, la imprimanta lui cvs2 (ADR 0342); o gazdă dinainte de 3.Cu-2 nu le are, iar una dinainte
+    // de 3.Cu-3 nu întreabă („Din Easy 3Draw…”)
+    imprimanta: typeof host.imprimanta === 'object' && host.imprimanta !== null ? Object.freeze({
+      trimite: (piese: Parameters<HostApi['imprimanta']['trimite']>[0]) => host.imprimanta.trimite(piese),
+      laCerere: (f: Parameters<HostApi['imprimanta']['laCerere']>[0]): (() => void) =>
+        (typeof host.imprimanta.laCerere === 'function' ? host.imprimanta.laCerere(f) : () => {}),
+    }) : null,
   };
   Object.defineProperty(w, 'cvs2', { value: Object.freeze(cvs2), configurable: false, writable: false });
 }
