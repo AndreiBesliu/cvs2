@@ -157,6 +157,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 01.12.2026, noaptea (după a o sută douăzeci și treia unire)
 
+- **Publicarea:** `d3e143e7` (unirea 123, cu registrul) e pe test din 01.12, 05:12 (completul de pe `main` 46557210662,
+  verde: unit 11 879 / 0, e2e 1 214 / 1 214, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; `publica.yml`
+  46566371175); proba de fum, bună. O repornire a containerului a oprit întâi bucla de publicare; repornită, a mers.
+  **Pe test e tot ce e în `main`.**
 - **01.12, 03:20: atelierul, 3.Cu-1…3 (piesele Easy 3Draw la imprimantă; Easy 3Draw 18.57.0) unite în `main`**
   (`01fcfcaa`, unirea 123, PR-ul `#117`); arborele unirii e chiar al lui `f962bd5b`; completul 46538061479 și rapidul,
   verzi. Totalul 1 071,2 / 1 200 kB, pornirea cu ușa și cu Atelierul 121,0 / 125. **Publicarea:** pe test e `637ea835`;

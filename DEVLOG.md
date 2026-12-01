@@ -19131,3 +19131,10 @@ sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0
 - **`01fcfcaa`** (3.Cu-1…3, `f962bd5b`, PR-ul `#117`): arborele unirii e chiar al commit-ului probat; completul
   46538061479 și rapidul, verzi; `firebase.json` schimbă doar amprenta încărcătorului în CSP.
 - Registrul: `CLAUDE.md` (starea, decizia), indexul liniilor, `docs/linii/principala.md`.
+
+## 2026-12-01 — Sesiunea principală: publicarea pe test a unirii 123 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare (pe test se publică liber). **Started:** 01.12, 03:28. **Completed:** 01.12, 05:15.
+
+- `d3e143e7` pe test (completul de pe `main` 46557210662 și `publica.yml` 46566371175, verzi); proba de fum, bună.
+  Bucla de publicare, oprită de o repornire a containerului, a fost repornită.
