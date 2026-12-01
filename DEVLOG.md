@@ -19152,7 +19152,14 @@ actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:
 
 ## 2026-12-01 — Sesiunea principală: unirea 124 (3.Bg, recenzia din Actions) (Model: Claude Opus 5.5)
 
-**Prompt:** ordinul în vigoare, la porțile verzi ale feliei proprii. **Started:** 01.12, 23:05. **Completed:** 01.12, 23:15.
+**Prompt:** ordinul în vigoare, la porțile verzi ale feliei proprii. **Started:** 01.12, 23:05. **Completed:** 01.12,
+23:15.
 
-- **`22849fd3`** (3.Bg, `fbf5fd40`, PR-ul `#118`): arborele unirii e chiar al commit-ului probat; completul 46731847127 și
-  rapidul, verzi. Prima recenzie, după ce owner-ul pune cheia.
+- **`22849fd3`** (3.Bg, `fbf5fd40`, PR-ul `#118`): arborele unirii e chiar al commit-ului probat; completul
+  46731847127 și rapidul, verzi. Prima recenzie, după ce owner-ul pune cheia.
+
+## 2026-12-02 — Sesiunea principală: publicarea pe test a unirii 124 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare (pe test se publică liber). **Started:** 01.12, 23:15. **Completed:** 02.12, 00:35.
+
+- `a839b261` pe test (completul de pe `main` și `publica.yml` 46759845264, verzi); proba de fum, bună.

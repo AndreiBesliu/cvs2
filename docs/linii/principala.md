@@ -162,6 +162,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 01.12.2026, seara (după a o sută douăzeci și patra unire: 3.Bg)
 
+- **Publicarea:** `a839b261` (unirea 124, cu registrul) e pe test din 02.12, 00:30 (completul de pe `main` 46746828081,
+  verde; `publica.yml` 46759845264); proba de fum, bună. **Pe test e tot ce e în `main`.**
 - **01.12, 23:10: 3.Bg unită în `main`** (`22849fd3`, unirea 124, PR-ul `#118`); arborele unirii e chiar al lui
   `fbf5fd40`; completul 46731847127 și rapidul, verzi. **Prima recenzie adevărată așteaptă cheia owner-ului:**
   workflow-ul nu se pornește înainte ca mediul `claude` să existe (GitHub l-ar crea singur, fără regula „doar `main`”).
