@@ -16,3 +16,5 @@ functions/node_modules/
 
 # Acreditările scrise de google-github-actions/auth în dosarul de lucru (workflow-ul publica, ADR 0044): nu murdăresc arborele.
 gha-creds-*.json
+# Fișierele de lucru ale agentului de recenzie (ADR 0148), scrise de workflow-ul agent.yml.
+.agent/

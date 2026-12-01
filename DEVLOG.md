@@ -19138,3 +19138,14 @@ sesiunii principale de la unirea 122 (următoarea versiune a pachetului, 18.57.0
 
 - `d3e143e7` pe test (completul de pe `main` 46557210662 și `publica.yml` 46566371175, verzi); proba de fum, bună.
   Bucla de publicare, oprită de o repornire a containerului, a fost repornită.
+
+## 2026-12-01 — Sesiunea principală: felia 3.Bg, recenzia independentă din GitHub Actions (Model: Claude Opus 5.5)
+
+**Prompt:** „cum putem folosi aceste credite?” (cu capturile creditului API), apoi „fiind in faza de dezvoltare
+mergem cu recomandarea ta. iar pe la final, le vom folosi in aplicatie. deci, ar trebui sa mergem acum pe github
+actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:** 01.12, 22:45.
+
+- ADR 0148; `.github/workflows/agent.yml`; `scripts/agent/recenzie-calcul.ts` (pur, cu proba întâi:
+  `test/unit/agent.recenzie.test.ts`, 9 teste); `scripts/agent/sdk/` (Agent SDK 0.3.333, pachetul lui, cu tipurile
+  verificate și rulat uscat pe diferența lui 3.Cu); otrăvurile 27 / 27.
+- Configurarea TypeScript a rădăcinii exclude pachetul agentului; regulile de import exclud orice `node_modules`.

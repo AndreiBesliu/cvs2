@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "typeRoots": ["./node_modules/@types"] },
+  "include": ["recenzie.ts", "../recenzie-calcul.ts"],
+  "exclude": []
+}

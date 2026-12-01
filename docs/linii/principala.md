@@ -37,6 +37,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   și reînregistrează amprenta (`node scripts/biblioteca.ts --scrie`, după ULTIMA schimbare; pentru o versiune nepublicată,
   temporar versiunea publicată în `extensii/biblioteca.json`). Două felii ale pluginului în același lot: a doua ia
   versiunea următoare.
+- **Recenzia independentă, înaintea fiecărei uniri (ADR 0148, din 01.12):** după raportul liniei, pe commit-ul raportat,
+  `gh workflow run agent.yml --ref main -f cap=<sha> -f felia=<felia> -f adr="<numerele>"`, fără să mai întrebi owner-ul
+  (cel mult 3 $ pe rulare). Raportul: artefactul `recenzie-<sha>` sau rezumatul jobului. Ce găsește se verifică în cod,
+  se dă liniei și se repară înaintea unirii; decizia unirii spune ce a găsit și cât a costat. Oracolele, doar cu „da”-ul
+  owner-ului pe fiecare. Până când owner-ul pune cheia (mediul `claude`), workflow-ul se oprește la „lipsește secretul”.
 - Porțile unirii, în CI: rapidul la push pe `unire-<data>` și completul pornit pe ea. Cifrele intră în decizie: unitarele
   (trec / cad / sărite), e2e, funcțiile pe emulatoare, paginile pe emulatoare, mărimea pornirii și totalul.
 - Înainte de push: nimic despre găurile aplicației vechi încă live, niciun secret (repo-ul e public); `git status` și
@@ -154,6 +159,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 - **Interfața:** convențională (meniul contului derulant, capul din starea locală); o schimbare de design trece întâi
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
+
+## Starea pe 01.12.2026, seara (felia 3.Bg, recenzia din Actions)
+
+- **01.12, seara: creditul API merge pe recenzia independentă a feliilor, din GitHub Actions** (ADR 0148, felia 3.Bg, pe
+  `wip/3.Bg-agent`; decizia owner-ului, în `CLAUDE.md`). Workflow-ul `agent.yml`, scriptul cu Agent SDK în pachetul lui
+  (`scripts/agent/sdk/`), partea pură cu proba întâi; otrăvurile 27 / 27. Porțile și unirea, apoi prima rulare
+  adevărată, după ce owner-ul pune cheia.
+  - **La owner:** cheia API (Console) și mediul `claude` în GitHub, cu secretul `ANTHROPIC_API_KEY` (coada din fișa
+    etapei 3); restul, neschimbat.
 
 ## Starea pe 01.12.2026, noaptea (după a o sută douăzeci și treia unire)
 

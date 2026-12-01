@@ -2093,6 +2093,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `firebase.json`). Cu ele, ADR 0342 are toate feliile. Următoarea versiune a pachetului e 18.58.0. Proba pe K1C (o
   decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer) e a owner-ului. Feliile:
   pornirea +0,1 kB (114,3; cu ușa și cu Atelierul 121,0 / 125), totalul +4,3 kB (1 071,2 / 1 200).
+  **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
+  sesiunea principală, pe `wip/3.Bg-agent`, la decizia owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe
+  `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`, pus de owner), rulează scriptul de pe `main` (Agent SDK, în
+  pachetul lui, `scripts/agent/sdk/`, ~500 MB, doar în workflow) pe commit-ul dat: `claude-opus-5-5`, efortul `high`,
+  cel mult 3 $ pe rulare (SDK-ului i se dau 2,40 $), doar Read, Grep și Glob, fiecare cerere judecată de
+  `decizieUnealta` (doar în depozit, fără `.git`); raportul, fără cheie, în rezumatul jobului și ca artefact. **La
+  fiecare unire, sesiunea principală pornește recenzia pe commit-ul raportat** (`gh workflow run agent.yml --ref main -f
+  cap=<sha> -f felia=<felia> -f adr="<numerele>"`), fără să mai întrebe; oracolele, doar cu „da”-ul owner-ului pe
+  fiecare. **Agent SDK nu intră în aplicație:** configurarea TypeScript a rădăcinii exclude `scripts/agent/sdk/`, iar
+  regulile de import exclud orice `node_modules`. Aplicația, documentul și serverul, neatinse.
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2607,6 +2617,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 01.12.2026, seara: **creditul API al abonamentului merge, deocamdată, pe recenzia independentă a feliilor, din GitHub
+  Actions** (în sesiunea principală). La „cum putem folosi aceste credite?” (200 $ pe lună, pe „Andy's Individual Org”,
+  care expiră la 14 zile; Agent SDK, API, Batch API, Playground, Managed Agents, nu și sesiunile Claude Code), owner-ul:
+  „fiind in faza de dezvoltare mergem cu recomandarea ta. iar pe la final, le vom folosi in aplicatie. deci, ar trebui
+  sa mergem acum pe github actions”; la varianta A (recenzia pornită de sesiunea principală la fiecare unire, cel mult 3
+  $ pe rulare, fără să mai întrebe; oracolele doar cu „da”-ul lui pe fiecare), „da”. ADR 0148, felia 3.Bg. **Cheia o
+  face și o pune owner-ul** (Console; în GitHub, mediul `claude`, doar `main`, secretul `ANTHROPIC_API_KEY`): e în coada
+  lui, cu termenul creditului din decembrie (15.12). La final, creditele vor merge în aplicație (funcțiile Firebase, cu
+  o cheie separată în Secret Manager), cu un ADR al lor.
 - 01.12.2026, noaptea (a o sută douăzeci și treia unire din cloud): **atelierul: piesele Easy 3Draw la imprimantă
   (3.Cu-1…3; Easy 3Draw 18.57.0), unite în `main`** (sesiunea principală, ramura `unire-0112b`, din `4e5bfac9`). Linia
   atelierului, ramura `wip/3.Xh-biblioteca-ui`, `f962bd5b`, PR-ul `AndreiBesliu/cvs2#117` (ADR 0342, răspunsurile
