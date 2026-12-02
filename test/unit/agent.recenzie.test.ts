@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
-  MODEL_RECENZIE, PLAFON_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleInauntru, citesteIntrari, codIesire, curataRaport, decizieUnealta,
-  plafonSdk, promptRecenzie, raportFinal, stareDin,
+  MODEL_RECENZIE, PLAFON_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleInauntru, caleReala, citesteIntrari, codIesire, curataRaport,
+  decizieUnealta, plafonSdk, promptRecenzie, raportFinal, scoateLegaturile, stareDin,
 } from '../../scripts/agent/recenzie-calcul.ts';
 
 /**
@@ -20,6 +23,10 @@ test('intrările bune: commit-ul recenzat, baza, felia, ADR-urile (fără dublur
   // Fără bază, fără felie, fără ADR-uri, fără plafon: baza se ia de workflow, plafonul e cel aprobat de owner.
   assert.deepEqual(citesteIntrari({ CAP, BAZA: '', FELIA: '', ADR: '' }), { cap: CAP, baza: null, felia: '', adr: [], plafon: PLAFON_RECENZIE });
   for (const felia of ['16.B↑e-5', '10.4↑m', '3.Bg', '28.8↑a–g']) assert.equal(citesteIntrari({ CAP, FELIA: felia }).felia, felia);
+  // Bucățile goale dintre separatori nu sunt ADR-uri greșite (prima recenzie adevărată, 02.12: „0342, ” era refuzat).
+  assert.deepEqual(citesteIntrari({ CAP, ADR: '0342, ' }).adr, ['0342']);
+  assert.deepEqual(citesteIntrari({ CAP, ADR: ', 0342,,0191 ' }).adr, ['0342', '0191']);
+  assert.deepEqual(citesteIntrari({ CAP, ADR: ' , ' }).adr, []);
 });
 
 test('intrările greșite se refuză, cu motivul: commit-ul, baza, felia cu alte semne, ADR-urile, plafonul', () => {
@@ -56,10 +63,13 @@ test('o cale e înăuntrul depozitului doar sub rădăcina lui, fără `.git`; r
     assert.equal(caleInauntru(r, c), false, c);
 });
 
+/** Un disc fără legături simbolice: fiecare cale e chiar calea ei reală. */
+const faraLegaturi = (c: string): string => c;
+
 test('agentul poate doar citi și căuta în depozit: orice altă unealtă și orice cale din afară se refuză, cu motiv', () => {
   const r = '/w/cvs2';
   assert.deepEqual([...UNELTE_RECENZIE], ['Read', 'Grep', 'Glob']);
-  const permis = (u: string, x: unknown): boolean => decizieUnealta(r, u, x).permis;
+  const permis = (u: string, x: unknown): boolean => decizieUnealta(r, u, x, faraLegaturi).permis;
   assert.equal(permis('Read', { file_path: '/w/cvs2/src/a.ts' }), true);
   assert.equal(permis('Read', { file_path: 'docs/adr/0342-piese-easy3draw.md' }), true);
   assert.equal(permis('Grep', { pattern: 'ANTHROPIC_API_KEY' }), true, 'Grep fără cale caută în depozit; modelul de căutare nu e o cale');
@@ -74,16 +84,105 @@ test('agentul poate doar citi și căuta în depozit: orice altă unealtă și o
     ['Grep', { pattern: 'x', path: '/etc' }], ['Grep', { pattern: 'x', path: 7 }],
     ['Glob', { pattern: '/etc/*' }], ['Glob', { pattern: '../**/*' }], ['Glob', { pattern: 'src/../../**' }], ['Glob', { pattern: '*', path: '/proc' }], ['Glob', {}],
   ] as const) {
-    const d = decizieUnealta(r, u, x);
+    const d = decizieUnealta(r, u, x, faraLegaturi);
     assert.equal(d.permis, false, `${u} ${JSON.stringify(x)}`);
     if (!d.permis) assert.ok(d.motiv.length > 10, d.motiv);
   }
   // O unealtă din afara listei se refuză pentru ce e, nu din întâmplare (de pildă, fiindcă n-are un câmp de cale).
   for (const u of ['Write', 'WebFetch', 'Bash', 'Task']) {
-    const d = decizieUnealta(r, u, { file_path: 'src/a.ts', pattern: 'src/**', url: 'https://example.com', command: 'ls' });
+    const d = decizieUnealta(r, u, { file_path: 'src/a.ts', pattern: 'src/**', url: 'https://example.com', command: 'ls' }, faraLegaturi);
     assert.equal(d.permis, false, u);
     if (!d.permis) assert.match(d.motiv, /nu e a recenziei/, u);
   }
+});
+
+test('o legătură simbolică din commit nu scoate agentul din depozit: paza judecă și calea reală (prima recenzie adevărată, 02.12)', () => {
+  const r = '/w/cvs2';
+  const legaturi: Record<string, string> = {
+    '/w/cvs2/docs/x.md': '/proc/self/environ',
+    '/w/cvs2/docs/g': '/w/cvs2/.git',
+    '/w/cvs2/docs/g/config': '/w/cvs2/.git/config',
+    '/w/cvs2/src/casa': '/home/runner',
+  };
+  const reala = (c: string): string | null => (c.includes('lipsa') ? null : legaturi[c] ?? c);
+  const d = (u: string, x: unknown) => decizieUnealta(r, u, x, reala);
+  for (const [u, x] of [
+    ['Read', { file_path: 'docs/x.md' }], ['Read', { file_path: '/w/cvs2/docs/x.md' }], ['Read', { file_path: 'docs/g/config' }],
+    ['Grep', { pattern: 'KEY', path: 'src/casa' }], ['Glob', { pattern: '**', path: 'docs/g' }],
+  ] as const) {
+    const v = d(u, x);
+    assert.equal(v.permis, false, `${u} ${JSON.stringify(x)}`);
+    if (!v.permis) assert.match(v.motiv, /legătură simbolică/, `${u} ${JSON.stringify(x)}`);
+  }
+  // O cale care nu există nu se poate judeca pe disc: se refuză, cu motivul ei.
+  const lipsa = d('Read', { file_path: 'src/lipsa.ts' });
+  assert.equal(lipsa.permis, false);
+  if (!lipsa.permis) assert.match(lipsa.motiv, /nu există/);
+  // Fără legături, aceleași cereri trec; o rădăcină care e ea însăși o legătură (alt disc) nu oprește nimic.
+  assert.equal(d('Read', { file_path: 'src/a.ts' }).permis, true);
+  const mutat = (c: string): string => c.replace(/^\/w\/cvs2/, '/date/cvs2');
+  assert.equal(decizieUnealta(r, 'Read', { file_path: 'src/a.ts' }, mutat).permis, true);
+  assert.equal(decizieUnealta(r, 'Grep', { pattern: 'x', path: '/w/cvs2/docs' }, mutat).permis, true);
+});
+
+/** Un dosar temporar cu depozitul și un „secret” alături; null dacă sistemul nu lasă legături simbolice (Windows fără drepturi). */
+function depozitCuLegaturi(): { radacina: string; secret: string; curata: () => void } | null {
+  const tmp = mkdtempSync(join(tmpdir(), 'cvs2-agent-'));
+  const radacina = join(tmp, 'depozit');
+  mkdirSync(join(radacina, 'docs', 'adanc'), { recursive: true });
+  mkdirSync(join(radacina, '.git'));
+  const secret = join(tmp, 'secret.txt');
+  writeFileSync(secret, 'ANTHROPIC_API_KEY=sk-ant-nu-e-a-ta');
+  writeFileSync(join(radacina, 'docs', 'bun.md'), 'bun');
+  try {
+    symlinkSync(secret, join(radacina, 'docs', 'x.md'));
+    symlinkSync(join(tmp), join(radacina, 'docs', 'adanc', 'sus'));
+    symlinkSync('bun.md', join(radacina, 'docs', 'tot-aici.md'));
+    symlinkSync(secret, join(radacina, '.git', 'legatura-git'));
+  } catch {
+    rmSync(tmp, { recursive: true, force: true });
+    return null;
+  }
+  return { radacina, secret, curata: () => rmSync(tmp, { recursive: true, force: true }) };
+}
+
+test('pe disc: calea reală urmează legătura, iar paza o refuză pe cea care iese din depozit', (t) => {
+  const d = depozitCuLegaturi();
+  if (!d) return t.skip('sistemul nu lasă legături simbolice');
+  try {
+    assert.equal(caleReala(join(d.radacina, 'docs', 'x.md')), caleReala(d.secret));
+    assert.equal(caleReala(join(d.radacina, 'docs', 'nu-exista.md')), null);
+    const v = decizieUnealta(d.radacina, 'Read', { file_path: 'docs/x.md' }, caleReala);
+    assert.equal(v.permis, false);
+    assert.equal(decizieUnealta(d.radacina, 'Read', { file_path: 'docs/bun.md' }, caleReala).permis, true);
+    assert.equal(decizieUnealta(d.radacina, 'Read', { file_path: 'docs/tot-aici.md' }, caleReala).permis, true);
+    assert.equal(decizieUnealta(d.radacina, 'Glob', { pattern: '*', path: 'docs/adanc/sus' }, caleReala).permis, false);
+  } finally {
+    d.curata();
+  }
+});
+
+test('pe disc: legăturile simbolice din commitul recenzat se scot înaintea agentului (afară de .git), iar lista lor se spune', (t) => {
+  const d = depozitCuLegaturi();
+  if (!d) return t.skip('sistemul nu lasă legături simbolice');
+  try {
+    const scoase = scoateLegaturile(d.radacina);
+    assert.deepEqual(scoase, ['docs/adanc/sus', 'docs/tot-aici.md', 'docs/x.md']);
+    for (const f of scoase) assert.equal(existsSync(join(d.radacina, f)), false, f);
+    assert.equal(readFileSync(join(d.radacina, 'docs', 'bun.md'), 'utf8'), 'bun', 'fișierele obișnuite rămân');
+    assert.equal(readFileSync(d.secret, 'utf8').startsWith('ANTHROPIC'), true, 'ținta legăturii nu se atinge');
+    assert.deepEqual(scoateLegaturile(d.radacina), [], 'a doua oară nu mai e nimic');
+  } finally {
+    d.curata();
+  }
+});
+
+test('scriptul agentului scoate legăturile și judecă pe calea reală, înainte să pornească agentul', () => {
+  const s = readFileSync('scripts/agent/sdk/recenzie.ts', 'utf8');
+  const scoate = s.indexOf('scoateLegaturile(radacina)');
+  assert.ok(scoate > 0, 'scriptul cheamă scoateLegaturile(radacina)');
+  assert.ok(scoate < s.indexOf('query({'), 'înaintea agentului');
+  assert.match(s, /decizieUnealta\(radacina, input\.tool_name, input\.tool_input, caleReala\)/);
 });
 
 test('raportul nu poate scoate cheia: cheia dată și orice `sk-ant-…` se ascund; un „secret” prea scurt sau lipsă nu atinge textul', () => {
@@ -94,7 +193,8 @@ test('raportul nu poate scoate cheia: cheia dată și orice `sk-ant-…` se ascu
   assert.match(t, /\[ascuns\] în env/);
   assert.equal(curataRaport('ab cd', ['ab']), 'ab cd', 'un secret sub 8 caractere nu e o cheie; s-ar ascunde cuvinte');
   assert.equal(curataRaport('fără nimic', [undefined]), 'fără nimic');
-  // Cheia, despărțită pe rânduri sau între ghilimele, se ascunde la fel.
+  // Cheia între ghilimele se ascunde la fel. Despărțită pe rânduri sau scrisă altfel, nu: plasa e doar ultima apărare,
+  // cea adevărată e că agentul nu ajunge la cheie (paza căilor, pe calea reală, și legăturile scoase).
   assert.equal(curataRaport(`"${cheie}"`, [cheie]), '"[ascuns]"');
 });
 

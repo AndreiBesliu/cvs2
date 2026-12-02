@@ -12,8 +12,8 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { query, type HookCallback, type Options } from '@anthropic-ai/claude-agent-sdk';
 import {
-  MODEL_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, citesteIntrari, codIesire, curataRaport, decizieUnealta, plafonSdk, promptRecenzie,
-  raportFinal, stareDin, type RezultatRecenzie,
+  MODEL_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleReala, citesteIntrari, codIesire, curataRaport, decizieUnealta, plafonSdk,
+  promptRecenzie, raportFinal, scoateLegaturile, stareDin, type RezultatRecenzie,
 } from '../recenzie-calcul.ts';
 
 const radacina = process.cwd();
@@ -25,7 +25,7 @@ const prompt = promptRecenzie(intrari, { fisiere, statistica: citeste('.agent/st
 /** Fiecare unealtă cerută de agent trece întâi prin judecata pură: doar citire, doar în depozit. */
 const pazaUneltelor: HookCallback = async (input) => {
   if (input.hook_event_name !== 'PreToolUse') return {};
-  const d = decizieUnealta(radacina, input.tool_name, input.tool_input);
+  const d = decizieUnealta(radacina, input.tool_name, input.tool_input, caleReala);
   if (d.permis) return {};
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: d.motiv } };
 };
@@ -50,6 +50,11 @@ if (process.argv.includes('--uscat')) {
   console.log(JSON.stringify({ prompt, optiuni: { ...optiuni, hooks: '(paza uneltelor)' } }, null, 2));
   process.exit(0);
 }
+
+// Legăturile simbolice din commit ies înaintea agentului (după `--uscat`, care nu atinge nimic): prin ele, o căutare
+// fără cale ar ajunge în afara depozitului (3.Bg-2). Diferența le arată mai departe (git), deci recenzia le poate semnala.
+const legaturi = scoateLegaturile(radacina);
+if (legaturi.length) console.log(`Legături simbolice scoase înaintea agentului: ${legaturi.join(', ')}`);
 
 let text = '';
 let rezultat: RezultatRecenzie = { stare: 'eroare', cost: 0, pasi: 0, text: '' };
