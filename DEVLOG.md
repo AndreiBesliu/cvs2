@@ -19163,3 +19163,22 @@ actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:
 **Prompt:** ordinul în vigoare (pe test se publică liber). **Started:** 01.12, 23:15. **Completed:** 02.12, 00:35.
 
 - `a839b261` pe test (completul de pe `main` și `publica.yml` 46759845264, verzi); proba de fum, bună.
+
+## 2026-12-02 — Sesiunea principală: prima recenzie adevărată și felia 3.Bg-2 (Model: Claude Opus 5.5)
+
+**Prompt:** „da-mi si links la fiecare pas” (pașii cheii), apoi capturile Console-ului și ale mediului `claude`.
+**Started:** 02.12, 21:00. **Completed:** 02.12, 21:15.
+
+- Prima recenzie (rularea 46970065431, pe 3.Bg, cu baza `89a2cb3c`): 0,48 $, 12 pași; trei constatări adevărate, cea
+  importantă: paza căilor ocolită de o legătură simbolică. Reparate cu proba întâi (`caleReala`, `scoateLegaturile`,
+  ADR-urile cu virgulă); recenzia reparației (46971336807, 0,45 $): `.agent` făcut din nou de workflow.
+- Otrăvurile: `3.Bg-2.py` 12 / 12; `3.Bg.py`, din nou, 27 / 27. ADR 0148 și fișa etapei 3, la zi.
+
+## 2026-12-02 — Sesiunea principală: unirea 125 (3.Bg-2) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale feliei proprii. **Started:** 02.12, 22:47. **Completed:** 02.12,
+22:55.
+
+- **`6b0b732c`** (3.Bg-2, `05d6c03b`, PR-ul `#119`): arborele unirii e chiar al commit-ului probat; completul
+  46972048965 și rapidul, verzi.
+

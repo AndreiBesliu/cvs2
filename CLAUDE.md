@@ -2105,6 +2105,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   rădăcinii exclude `scripts/agent/sdk/`, iar regulile de import exclud orice `node_modules`. Aplicația, documentul și
   serverul, neatinse. Porțile: completul 46731847127, verde (unit 11 888 / 0, e2e 1 214 / 1 214, funcțiile pe emulatoare
   146 / 146, paginile 64 / 64); pornirea și totalul, neschimbate (114,3 kB; 1 071,2 / 1 200).
+  **Prima recenzie adevărată și reparațiile ei (felia 3.Bg-2)** gata pe 02.12, în sesiunea principală, pe
+  `wip/3.Bg-2-recenzie` (`AndreiBesliu/cvs2#119`), unită în `main` pe 02.12 (`6b0b732c`): după ce owner-ul a pus cheia
+  (`cvs2-github-actions`, Default workspace, **expiră pe 01.01.2027**), prima recenzie (pe 3.Bg, 0,48 $, 12 pași) a
+  găsit că paza căilor judeca doar textul, deci o legătură simbolică din commit o ocolea. Acum paza judecă și calea
+  reală (`caleReala`, dată de script), legăturile din commit se scot înaintea agentului (`scoateLegaturile`), iar pasul
+  „Diferența” își face `.agent` din nou; recenzia reparației (0,45 $) n-a mai găsit nimic de corectitudine sau de
+  securitate. **Pe un commit deja în `main`, baza se dă de mână** (`-f baza=<main dinaintea feliei>`), altfel
+  diferența e goală. **Raportul se citește din jurnalul jobului** (`gh api …/actions/jobs/<id>/logs`): artefactul stă pe
+  o gazdă pe care proxy-ul containerului n-o lasă. Otrăvurile 12 / 12 (și lista 3.Bg, 27 / 27).
   **Raportările (15.B↑b) și imprimanta (3.6g, 3.6h, 3.6i pașii 1–2; ADR 0191 acceptat, codul 3.6j încă pe ramură) unite în
   `main` pe 07.11**, peste biblioteca extensiilor (`b501571`, `6e61bee`, apoi `e9cf6ee` cu DEVLOG-ul bibliotecii): **pornirea
   101,7 (cu ușa 105,3 / 110 kB), totalul 535,0 / 550, /admin 106,5 / 200, contul 29,6 / 32.** **Pe test (și pe live), serverul
@@ -2619,6 +2628,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 02.12.2026, seara (a o sută douăzeci și cincea unire din cloud): **prima recenzie adevărată, din GitHub Actions, și
+  reparațiile ei (3.Bg-2), unite în `main`** (sesiunea principală, ramura `unire-0212a`, din `3ee45c05`). Owner-ul a pus
+  cheia (în Console: „Somewhere else”, numele `cvs2-github-actions`, Default workspace, 30 de zile; în GitHub: mediul
+  `claude`, cu ramura doar `main`, și secretul `ANTHROPIC_API_KEY`), cu pașii și linkurile cerute („da-mi si links la
+  fiecare pas”). Prima recenzie (rularea 46970065431, pe 3.Bg): terminată, 0,48 $, 12 pași, vreo două minute; a găsit
+  trei lucruri adevărate, cel important fiind paza căilor ocolită de o legătură simbolică din commit (spre
+  `/proc/self/environ`, unde stă cheia). Reparate în 3.Bg-2, cu proba întâi; recenzia reparației (46971336807, 0,45 $):
+  nimic de corectitudine sau de securitate, un mărunțiș reparat în felie. Unite în `6b0b732c`; arborele unirii e chiar
+  al lui `05d6c03b`: completul 46972048965, verde (unit 11 893 / 0, 12 sărite pe Linux; e2e 1 214 / 1 214; funcțiile pe
+  emulatoare 146 / 146; paginile 64 / 64); rapidul, verde; mărimile, neschimbate. Aplicația, documentul și serverul,
+  neatinse. **La owner:** cheia nouă înainte de 01.01.2027; „CI pipeline” din Console (fără nicio cheie ținută: Agent
+  SDK o suportă, cere o felie a workflow-ului), la cuvântul lui.
 - 01.12.2026, seara: **creditul API al abonamentului merge, deocamdată, pe recenzia independentă a feliilor, din GitHub
   Actions** (în sesiunea principală). La „cum putem folosi aceste credite?” (200 $ pe lună, pe „Andy's Individual Org”,
   care expiră la 14 zile; Agent SDK, API, Batch API, Playground, Managed Agents, nu și sesiunile Claude Code), owner-ul:

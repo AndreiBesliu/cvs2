@@ -163,6 +163,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 02.12.2026, seara (după a o sută douăzeci și cincea unire: 3.Bg-2)
+
+- **02.12, 22:50: 3.Bg-2 unită în `main`** (`6b0b732c`, unirea 125, PR-ul `#119`); arborele unirii e chiar al lui
+  `05d6c03b`; completul 46972048965 și rapidul, verzi. Publicarea pe test, după completul de pe `main`.
+- **02.12, seara: prima recenzie adevărată** (rularea 46970065431, pe 3.Bg, cu baza `89a2cb3c`): 0,48 $, 12 pași.
+  Paza căilor judeca doar textul (o legătură simbolică din commit o ocolea): reparat în 3.Bg-2, cu proba întâi.
+  Recenzia reparației (46971336807): 0,45 $, nimic de corectitudine sau de securitate. **De acum, recenzia rulează la
+  fiecare unire** (regula din „Unirea, pas cu pas”).
+  - **La owner:** cheia nouă înainte de 01.01.2027 (coada din fișa etapei 3); „CI pipeline”, la cuvântul lui.
+
 ## Starea pe 01.12.2026, seara (după a o sută douăzeci și patra unire: 3.Bg)
 
 - **Publicarea:** `a839b261` (unirea 124, cu registrul) e pe test din 02.12, 00:30 (completul de pe `main` 46746828081,
