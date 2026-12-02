@@ -79,7 +79,10 @@ jobs:
         run: |
           git fetch --no-tags --quiet origin main
           if [ -z "$BAZA" ]; then BAZA=$(git merge-base origin/main "$CAP"); fi
-          mkdir -p .agent
+          # Un `.agent` adus de commit (un dosar sau o legătură simbolică) se scoate: diferența se scrie într-un dosar nou
+          # (recenzia lui 3.Bg-2; altfel agentul ar porni, plătit, fără diferență).
+          rm -rf .agent
+          mkdir .agent
           # Jurnalul și traducerile roadmap-ului nu se dau agentului (zgomot; le poate citi dacă îi trebuie).
           FARA=(':!DEVLOG.md' ':!docs/traduceri/')
           git diff "$BAZA" "$CAP" -- . "${FARA[@]}" > .agent/diff.patch

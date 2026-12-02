@@ -1,13 +1,15 @@
 /**
- * Recenzia independentă a feliilor, din GitHub Actions (felia 3.Bg, ADR 0148). Partea pură, fără Agent SDK: ce intră în
- * workflow, cât lasă agentul să cheltuie, ce fișiere poate citi, ce cere agentului și ce iese în raport. Scriptul care
- * cheamă agentul e `scripts/agent/sdk/recenzie.ts` (pachetul lui, instalat doar în workflow-ul `agent.yml`).
+ * Recenzia independentă a feliilor, din GitHub Actions (felia 3.Bg, ADR 0148). Partea fără Agent SDK: ce intră în
+ * workflow, cât lasă agentul să cheltuie, ce fișiere poate citi, ce cere agentului și ce iese în raport. Doar
+ * `caleReala` și `scoateLegaturile` ating discul (felia 3.Bg-2); restul e pur. Scriptul care cheamă agentul e
+ * `scripts/agent/sdk/recenzie.ts` (pachetul lui, instalat doar în workflow-ul `agent.yml`).
  *
  * Decizia owner-ului din 01.12.2026 („da”, la varianta A): sesiunea principală pornește recenzia la fiecare unire, fără
  * să mai întrebe, cel mult 3 $ pe rulare, din creditul API al organizației lui (nu din abonament). Oracolele, mai
  * scumpe, doar cu „da”-ul lui pe fiecare (o felie a lor, mai târziu).
  */
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { readdirSync, realpathSync, unlinkSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** Plafonul unei recenzii, în dolari, aprobat de owner (ADR 0148). */
 export const PLAFON_RECENZIE = 3;
@@ -51,7 +53,8 @@ export function citesteIntrari(env: Readonly<Record<string, string | undefined>>
   const felia = env['FELIA'] ?? '';
   if (!FELIA.test(felia)) throw new Error('FELIA: litere, cifre, puncte, ↑, … și liniuțe, cel mult 40');
   const a = (env['ADR'] ?? '').trim();
-  const adr = a === '' ? [] : [...new Set(a.split(/[\s,]+/))];
+  // Bucățile goale dintre separatori (o virgulă la capăt) nu sunt ADR-uri.
+  const adr = [...new Set(a.split(/[\s,]+/).filter((x) => x !== ''))];
   if (adr.length > 8 || adr.some((x) => !/^\d{4}$/.test(x))) throw new Error('ADR: cel mult 8 numere de câte 4 cifre');
   const p = (env['PLAFON'] ?? '').trim();
   const plafon = p === '' ? PLAFON_RECENZIE : Number(p.replace(',', '.'));
@@ -76,12 +79,46 @@ export type Decizie = { readonly permis: true } | { readonly permis: false; read
 
 const refuz = (motiv: string): Decizie => ({ permis: false, motiv });
 
+/** Calea reală a unei căi absolute (legăturile simbolice urmate), sau null dacă nu există. */
+export type Rezolvare = (caleAbsoluta: string) => string | null;
+
+/** Citește discul: calea reală, cu legăturile simbolice urmate; null dacă nu există. */
+export const caleReala: Rezolvare = (c) => {
+  try {
+    return realpathSync.native(c);
+  } catch {
+    return null;
+  }
+};
+
 /**
- * Pură: o cerere de unealtă a agentului, judecată înainte să ruleze (cârligul PreToolUse al scriptului). Doar citirea și
- * căutarea, doar în depozit, fără `.git`: agentul nu poate ajunge la cheie (mediul procesului, `/proc`) și nu poate
- * scrie ori trimite nimic.
+ * Atinge discul: scoate legăturile simbolice din depozit, afară de `.git`, și le întoarce (căile relative, cu `/`,
+ * sortate). Commit-ul recenzat poate aduce o legătură spre `/proc/self/environ` (unde stă cheia) sau spre casa
+ * runner-ului: o căutare fără cale (Grep, Glob) n-ar trece prin paza căilor. Ținta legăturii nu se atinge.
  */
-export function decizieUnealta(radacina: string, unealta: string, intrare: unknown): Decizie {
+export function scoateLegaturile(radacina: string): string[] {
+  const scoase: string[] = [];
+  const umbla = (dosar: string, rel: string): void => {
+    for (const e of readdirSync(dosar, { withFileTypes: true })) {
+      if (rel === '' && e.name === '.git') continue;
+      const r = rel === '' ? e.name : `${rel}/${e.name}`;
+      if (e.isSymbolicLink()) {
+        unlinkSync(join(dosar, e.name));
+        scoase.push(r);
+      } else if (e.isDirectory()) umbla(join(dosar, e.name), r);
+    }
+  };
+  umbla(radacina, '');
+  return scoase.sort();
+}
+
+/**
+ * Pură, cu discul dat ca `reala`: o cerere de unealtă a agentului, judecată înainte să ruleze (cârligul PreToolUse al
+ * scriptului). Doar citirea și căutarea, doar în depozit, fără `.git`, și pe text, și pe calea reală (o legătură
+ * simbolică din commit nu scoate agentul afară): agentul nu poate ajunge la cheie (mediul procesului, `/proc`) și nu
+ * poate scrie ori trimite nimic.
+ */
+export function decizieUnealta(radacina: string, unealta: string, intrare: unknown, reala: Rezolvare): Decizie {
   if (!(UNELTE_RECENZIE as readonly string[]).includes(unealta)) return refuz(`Unealta ${unealta} nu e a recenziei: doar Read, Grep și Glob.`);
   const o = typeof intrare === 'object' && intrare !== null ? (intrare as Record<string, unknown>) : null;
   if (!o) return refuz('Cererea uneltei n-are câmpuri.');
@@ -89,7 +126,13 @@ export function decizieUnealta(radacina: string, unealta: string, intrare: unkno
     const v = o[camp];
     if (v === undefined && !obligatorie) return null;
     if (typeof v !== 'string' || v === '') return refuz(`Câmpul ${camp} trebuie să fie o cale.`);
-    return caleInauntru(radacina, v) ? null : refuz(`Calea ${v} e în afara depozitului (sau în .git): recenzia citește doar depozitul.`);
+    if (!caleInauntru(radacina, v)) return refuz(`Calea ${v} e în afara depozitului (sau în .git): recenzia citește doar depozitul.`);
+    const rad = reala(resolve(radacina));
+    const tinta = reala(resolve(radacina, v));
+    if (rad === null || tinta === null) return refuz(`Calea ${v} nu există în depozit.`);
+    return caleInauntru(rad, tinta)
+      ? null
+      : refuz(`Calea ${v} duce, printr-o legătură simbolică, în afara depozitului (sau în .git): recenzia citește doar depozitul.`);
   };
   if (unealta === 'Read') return cale('file_path', true) ?? { permis: true };
   if (unealta === 'Grep') return cale('path', false) ?? { permis: true };

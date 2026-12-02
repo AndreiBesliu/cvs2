@@ -41,7 +41,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   `gh workflow run agent.yml --ref main -f cap=<sha> -f felia=<felia> -f adr="<numerele>"`, fără să mai întrebi owner-ul
   (cel mult 3 $ pe rulare). Raportul: artefactul `recenzie-<sha>` sau rezumatul jobului. Ce găsește se verifică în cod,
   se dă liniei și se repară înaintea unirii; decizia unirii spune ce a găsit și cât a costat. Oracolele, doar cu „da”-ul
-  owner-ului pe fiecare. Până când owner-ul pune cheia (mediul `claude`), workflow-ul se oprește la „lipsește secretul”.
+  owner-ului pe fiecare. Cheia e în mediul `claude` din 02.12 și expiră pe 01.01.2027 (coada owner-ului). Pe un commit
+  deja în `main`, baza se dă de mână (`-f baza=<main dinaintea feliei>`): altfel diferența e goală și workflow-ul se
+  oprește. Raportul se citește din jurnalul jobului (`gh api repos/AndreiBesliu/cvs2/actions/jobs/<id>/logs`);
+  artefactul stă pe o gazdă pe care proxy-ul containerului n-o lasă.
 - Porțile unirii, în CI: rapidul la push pe `unire-<data>` și completul pornit pe ea. Cifrele intră în decizie: unitarele
   (trec / cad / sărite), e2e, funcțiile pe emulatoare, paginile pe emulatoare, mărimea pornirii și totalul.
 - Înainte de push: nimic despre găurile aplicației vechi încă live, niciun secret (repo-ul e public); `git status` și
