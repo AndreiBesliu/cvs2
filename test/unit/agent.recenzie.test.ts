@@ -185,6 +185,15 @@ test('scriptul agentului scoate legăturile și judecă pe calea reală, înaint
   assert.match(s, /decizieUnealta\(radacina, input\.tool_name, input\.tool_input, caleReala\)/);
 });
 
+test('workflow-ul își face `.agent` din nou, curat: un `.agent` adus de commit (de pildă o legătură) nu primește diferența', () => {
+  const y = readFileSync('.github/workflows/agent.yml', 'utf8');
+  const pas = y.slice(y.indexOf('- name: Diferența'), y.indexOf('- uses: actions/setup-node'));
+  const sterge = pas.indexOf('rm -rf .agent');
+  assert.ok(sterge > 0, 'pasul „Diferența” scoate `.agent` adus de commit');
+  assert.ok(sterge < pas.indexOf('mkdir .agent'), 'înainte să-l facă');
+  assert.ok(pas.indexOf('mkdir .agent') < pas.indexOf('> .agent/diff.patch'), 'înainte să scrie diferența');
+});
+
 test('raportul nu poate scoate cheia: cheia dată și orice `sk-ant-…` se ascund; un „secret” prea scurt sau lipsă nu atinge textul', () => {
   const cheie = 'sk-ant-api03-ABCdef_123-xyz';
   const t = curataRaport(`Am găsit ${cheie} în env și altă sk-ant-admin01-QWERTYUIOP; nimic altceva.`, [cheie, undefined, '', 'ab']);
