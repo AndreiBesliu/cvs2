@@ -32,6 +32,11 @@ Managed Agents, nu și sesiunile Claude Code. Ce nu se folosește până la expi
   - Fiecare cerere de unealtă trece printr-un cârlig `PreToolUse` cu judecata pură `decizieUnealta`: doar în
     `depozit/`, fără `.git`, deci nici mediul procesului (`/proc`), nici casa runner-ului. Dacă cârligul cade, cererea
     se refuză (`onFailure: 'block'`).
+  - Paza judecă și **calea reală** (`caleReala`, cu legăturile simbolice urmate), iar legăturile simbolice din commit se
+    scot din `depozit/` înaintea agentului (`scoateLegaturile`, afară de `.git`): o legătură spre `/proc/self/environ`
+    ar fi trecut de paza pe textul căii, iar o căutare fără cale n-ar fi trecut deloc prin pază (felia 3.Bg-2, găsit de
+    prima recenzie adevărată). Un `.agent` adus de commit se scoate și el, iar diferența se scrie într-un dosar nou
+    (găsit de recenzia reparației: altfel agentul pornea, plătit, fără diferență).
   - Permisiunile sunt `dontAsk` (ce ar cere o întrebare se refuză). Checkout-urile n-au acreditări
     (`persist-credentials: false`). Raportul trece prin `curataRaport` (cheia și orice `sk-ant-…` se ascund) înainte să
     fie scris undeva.
@@ -54,7 +59,11 @@ gh workflow run agent.yml --ref main -f cap=<sha-ul raportat> -f felia=<felia> -
 
 Sesiunea principală citește raportul din artefact (sau din rezumatul jobului), îl dă liniei și scrie în raportul de
 unire ce a găsit. Costul estimat al fiecărei rulări e în raport. Costul real se vede în Console, la creditul
-organizației.
+organizației (coloana „Cost” a cheii `cvs2-github-actions`).
+
+Pentru un commit **deja în `main`**, baza implicită (strămoșul comun cu `main`) e chiar commit-ul, deci diferența iese
+goală și workflow-ul se oprește: se dă baza de mână, `main` dinaintea feliei (`-f baza=<sha>`, primul părinte al
+unirii).
 
 ## Consecințe
 
@@ -62,8 +71,21 @@ organizației.
   recenzii. Reîncărcarea automată e oprită, deci un credit terminat oprește cererile, fără plăți.
 - O recenzie e o probă în plus, nu o poartă: completul și rapidul rămân porțile. O constatare se verifică în cod
   înainte de reparație, ca orice recenzie.
-- Legătura scriptului cu Agent SDK (cârligul, starea, costul) nu se poate proba fără cheie. Se probează la prima rulare
-  adevărată, pe commit-ul acestei felii, iar ce iese se scrie aici.
+- Legătura scriptului cu Agent SDK (cârligul, starea, costul) nu se putea proba fără cheie. **Prima rulare adevărată,
+  02.12.2026** (rularea 46970065431, pe felia 3.Bg, cu baza `89a2cb3c`): terminată, **0,48 $** estimați, 12 pași, vreo
+  două minute de la pornire la capăt (recenzia însăși, 83 s). Cârligul, starea, costul și raportul au mers. A găsit trei
+  lucruri, toate adevărate, verificate în cod: paza judeca doar textul căii, deci o legătură simbolică din commit o
+  ocolea (important); `adr="0342, "` era refuzat; un comentariu de probă promitea mai mult decât proba. Reparate în
+  3.Bg-2. Recenzia reparației (rularea 46971336807, 0,45 $, 13 pași): nicio greșeală de corectitudine sau de securitate,
+  două mărunțișuri (ADR-ul încă nescris, la commit-ul recenzat; un `.agent` adus de commit), reparate în aceeași felie.
+- **Cheia** e `cvs2-github-actions`, pe „Default workspace” (fără Admin API), legată de contul owner-ului, și
+  **expiră pe 01.01.2027**: o cheie nouă, pusă în același secret, înainte de atunci (coada owner-ului din fișa etapei
+  3). Expirată, recenzia se oprește la autentificare, fără cost.
+- **Mai târziu, la cuvântul owner-ului:** „CI pipeline” din Console (Workload Identity Federation: GitHub dovedește la
+  fiecare rulare că e workflow-ul de pe `main`, fără nicio cheie ținută). Agent SDK o suportă (variabilele
+  `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_IDENTITY_TOKEN_FILE`, găsite în binarul lui);
+  cere tokenul OIDC al workflow-ului (`id-token: write`) și o regulă de încredere în Console, plus proba că accesul nu
+  expiră la mijlocul unei recenzii. O felie a ei.
 
 ## Mai târziu
 
