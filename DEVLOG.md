@@ -19182,3 +19182,10 @@ actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:
 - **`6b0b732c`** (3.Bg-2, `05d6c03b`, PR-ul `#119`): arborele unirii e chiar al commit-ului probat; completul
   46972048965 și rapidul, verzi.
 
+
+## 2026-12-03 — Sesiunea principală: publicarea pe test a unirii 125 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare (pe test se publică liber). **Started:** 02.12, 22:55. **Completed:** 03.12, 00:05.
+
+- `b60c6d8b` pe test (completul de pe `main` 46988702200 și `publica.yml` 46999497751, verzi); proba de fum, bună.
+  Containerul s-a repornit pe drum: bucla de publicare, pornită din nou.
