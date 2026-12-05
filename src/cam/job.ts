@@ -27,6 +27,7 @@ import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
 import { traseuVcarve } from './vcarve.ts';
 import { punctInauntru, traseuPerna } from './perna.ts';
 import { traseuTesire } from './tesire.ts';
+import { razaTaieturii, traseuTextura } from './textura.ts';
 import { adancimiTreceri, profil } from './profil.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
@@ -176,6 +177,13 @@ function refuzFinisareSiBila(doc: Document): string | null {
       if (o.tip === 'tesire') {
         const straine = (['coborare', 'retragereCompleta', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
         if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale teșirii`;
+      }
+      // Textura din freză (ADR 0307): rândurile și scobiturile sunt doar ale ei; ea sapă o singură trecere de la față, fără ce e al
+      // altor operații.
+      if (o.textura !== undefined && o.tip !== 'textura') return `${unde}: valorile texturii sunt doar ale unei texturi`;
+      if (o.tip === 'textura') {
+        const straine = (['coborare', 'retragereCompleta', 'fundPlat', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
+        if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale texturii`;
       }
       if (o.finisare !== undefined && o.tip !== 'finisare') return `${unde}: valorile finisării sunt doar ale unei finisări a reliefului`;
       if (o.degrosare !== undefined && o.tip !== 'degrosare') return `${unde}: valorile degroșării sunt doar ale unei degroșări a reliefului`;
@@ -675,6 +683,14 @@ export function programDinDocument(
     }
     if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: teșirea cere contururi închise, iar calea e deschisă` };
   }
+  // Textura (ADR 0307), ca teșirea: înăuntrul contururilor închise, fără nimic din profil.
+  for (const t of taieturi) {
+    if (t.tip !== 'textura') continue;
+    if (t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) {
+      return { ok: false, motiv: `${t.idLume}: o textură sapă înăuntrul contururilor, fără urechi, rampă, intrări, degajări sau despărțire` };
+    }
+    if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: textura cere contururi închise, iar calea e deschisă` };
+  }
   // Căile deschise (ADR 0037 §9): laturile care nu se potrivesc cu `inchis`, ce vine mai târziu pe ele și calea degenerată,
   // refuzate cu motiv înaintea regiunii (o cale deschisă n-are arie, deci nu poate fi inel) și a oricărui traseu.
   const refuz = refuzDeschise(taieturi, contururi);
@@ -818,6 +834,8 @@ export function programDinDocument(
   // Teșirile făcute (ADR 0306 §3): contururile unei operații dintr-o instanță sunt o singură regiune, citită par-impar.
   const cheieTesire = (u: Taietura): string => `${u.instanta}\u0000${u.piesa}\u0000${u.operatie}`;
   const tesiriFacute = new Set<string>();
+  // Texturile făcute (ADR 0307): ca teșirea, contururile unei operații dintr-o instanță sunt o singură regiune.
+  const texturiFacute = new Set<string>();
   // Incrustațiile cu pereți drepți făcute (ADR 0171): ca la V-carve, o regiune pe piesă, instanță și valori.
   const cheieDreapta = (u: Taietura): string => {
     const o = operatieDe(u);
@@ -955,6 +973,36 @@ export function programDinDocument(
       }
       montata(t);
       miscari.push({ tip: 'eticheta', text: `${nume}: ${fel}, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      for (const m of r.miscari) miscari.push(m);
+      for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
+      continue;
+    }
+    // Textura din freză (ADR 0307): rândurile peste regiunea operației, cu scobiturile din sămânță, o singură trecere de la față.
+    if (t.tip === 'textura') {
+      const cheie = cheieTesire(t);
+      if (texturiFacute.has(cheie)) continue;
+      texturiFacute.add(cheie);
+      const op = operatieDe(t);
+      const tx = op?.textura, pasLateral = op?.pasLateral;
+      if (!tx || pasLateral === undefined) return { ok: false, motiv: `${t.idLume}: textura n-are valorile ei sau pasul lateral` };
+      const ale = taieturi.filter((u) => u.tip === 'textura' && cheieTesire(u) === cheie);
+      const rt = regimFrezei(t.scula, regim);
+      const r = traseuTextura({
+        contururi: ale.map(conturDe), scula: { diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) },
+        adancime: t.adancime, adancimeMin: tx.adancimeMin, pas: t.pas, pasLateral, unghi: tx.unghi,
+        lungimeMin: tx.lungimeMin, lungimeMax: tx.lungimeMax, suprapunere: tx.suprapunere, samanta: tx.samanta,
+        forma: tx.forma, margine: tx.margine, avans: rt.avans, avansPlonjare: rt.avansPlonjare, zSigur: regim.zSigur,
+      });
+      if (!r.ok) return { ok: false, motiv: `${t.idLume}: ${r.motiv}` };
+      // „Centrul pe desen” (ADR 0307 §3): textura iese peste margine cu raza tăieturii la d_max; discul ei nu intră în altă piesă.
+      if (tx.margine === 'centru') {
+        const contururiT = ale.map(conturDe);
+        const incalcare = verificaBanda(regiune.regiune, t.idLume, punctInauntru(contururiT), contururiT, razaTaieturii({ diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) }, t.adancime), pereti, 'textura');
+        if (incalcare) return { ok: false, motiv: incalcare };
+      }
+      montata(t);
+      const nume = `${t.idLume}${ale.length > 1 ? ` (+${ale.length - 1})` : ''}`;
+      miscari.push({ tip: 'eticheta', text: `${nume}: textură, ${r.statistici.taieturi} scobituri, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
       for (const m of r.miscari) miscari.push(m);
       for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
       continue;

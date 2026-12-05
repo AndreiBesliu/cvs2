@@ -523,6 +523,7 @@ export const roExport = {
   'export.raport.op.vcarve': 'V-carve',
   'export.raport.op.finisare': 'finisarea reliefului',
   'export.raport.op.tesire': 'teșire',
+  'export.raport.op.textura': 'textură',
   'export.raport.op.degrosare': 'degroșarea reliefului',
   'export.raport.bila': 'bilă',
   'export.raport.toroidala': 'toroidală r{raza}',

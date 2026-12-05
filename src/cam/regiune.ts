@@ -61,7 +61,7 @@ export function regiunePastrata(taieturi: readonly Taietura[], contururi?: Reado
     // parte nu e inel (ADR 0037 §10: K nu se schimbă). Nici buzunarul (ADR 0069 §4): scoate material doar până la adâncimea
     // lui, deci nu desparte nimic de foaie. Nici găurirea (ADR 0087 §5): scoate material doar din cercul ei. Nici V-carve-ul
     // (ADR 0090): sapă doar înăuntrul regiunii lui.
-    if (t.tip === 'buzunar' || t.tip === 'gaurire' || t.tip === 'vcarve' || t.tip === 'tesire' || (t.latura !== 'exterior' && t.latura !== 'interior')) continue;
+    if (t.tip === 'buzunar' || t.tip === 'gaurire' || t.tip === 'vcarve' || t.tip === 'tesire' || t.tip === 'textura' || (t.latura !== 'exterior' && t.latura !== 'interior')) continue;
     const x = laturi.get(t.idLume) ?? { exterior: false, interior: false, t };
     x[t.latura] = true;
     laturi.set(t.idLume, x);
@@ -209,10 +209,12 @@ export function verificaTaietura(
  * înăuntrul desenului ei). Regiunile se schimbă doar peste un inel, deci se judecă: primul punct al fiecărei bucle (în ce
  * regiune începe) și marginile care despart o regiune voie de una oprită (discul nu vine la mai puțin de R − ε de ele). Buclele
  * benzii sunt centrele frezei la δ < 0, la cel mult pasul lateral (≤ R) una de alta: discurile lor acoperă toată banda.
- * Pereții tăieturilor pe o parte (ADR 0037 §10) se judecă la fel ca la orice traseu.
+ * Pereții tăieturilor pe o parte (ADR 0037 §10) se judecă la fel ca la orice traseu. Aceeași judecată pentru textura cu
+ * „Centrul pe desen” (ADR 0307 §3): trasee = contururile desenului, raza = raza tăieturii la d_max; `ce` numește tăietura.
  */
 export function verificaBanda(
   r: Regiune, idLume: string, interior: Punct | null, trasee: readonly Contur[], raza: number, pereti: readonly Perete[] = [],
+  ce = 'banda pernei',
 ): string | null {
   const iProprie = interior === null ? null : celMaiMicInel(r, interior);
   const proprie = iProprie !== null && r.inele[iProprie]?.rol === 'piesa' ? iProprie : null;
@@ -226,7 +228,7 @@ export function verificaBanda(
     const p0 = traseu.varfuri[0]?.p;
     if (!p0) continue;
     const i0 = celMaiMicInel(r, p0);
-    if (!voie(i0)) return `${PREFIX_REGIUNE} banda pernei lui ${idLume} stă în piesa ${piesaCare(r, p0)} (lângă X ${fmt(p0.x)}, Y ${fmt(p0.y)})`;
+    if (!voie(i0)) return `${PREFIX_REGIUNE} ${ce} lui ${idLume} stă în piesa ${piesaCare(r, p0)} (lângă X ${fmt(p0.x)}, Y ${fmt(p0.y)})`;
     const m = margineAtinsa(traseu, oprite, raza);
     if (m && (!cea || m.a.distanta < cea.a.distanta)) cea = m;
     const p = pereteAtins(traseu, pereti, raza);
@@ -237,7 +239,7 @@ export function verificaBanda(
     const i = r.inele.indexOf(d);
     // Oprită e partea dinăuntru (o altă piesă) sau, dacă aceea e voie, partea dinafară (piesa din jurul inelului).
     const cui = !voie(i) || d.parinte === null ? d.idLume : (r.inele[d.parinte]?.idLume ?? d.idLume);
-    return `${PREFIX_REGIUNE} banda pernei lui ${idLume} intră în piesa ${cui} cu ${catIntra(a, raza)} (lângă X ${fmt(a.q.x)}, Y ${fmt(a.q.y)})`;
+    return `${PREFIX_REGIUNE} ${ce} lui ${idLume} intră în piesa ${cui} cu ${catIntra(a, raza)} (lângă X ${fmt(a.q.x)}, Y ${fmt(a.q.y)})`;
   }
   return perete ? motivPerete(idLume, perete, raza) : null;
 }

@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 40;
+export const VERSIUNE_SCHEMA = 41;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -229,6 +229,26 @@ export type TesireDoc = { sectiune: SectiuneTesireDoc; [cheie: string]: unknown 
  * freză le judecă lucrarea.
  */
 export type PernaDoc = { sens: 'ridicat' | 'adancit'; inaltime: 'latime' | 'distanta'; margine?: number; [cheie: string]: unknown };
+/** ADR 0307 (v41): cel mai mare unghi al rândurilor texturii, în modul (grade). */
+export const UNGHI_TEXTURA_MAXIM = 360;
+/**
+ * Textura din freză (ADR 0307, documentul v41), pe o operație `textura`: `unghi` (al rândurilor, în grade), lungimea scobiturii
+ * (`lungimeMin` … `lungimeMax`, mm), `suprapunere` (cea mai mare, mm), `adancimeMin` (adâncimea cea mai mică; cea mai mare e
+ * adâncimea operației), `samanta` (un întreg: aceeași sămânță, același program), `forma` scobiturii (`arc`, parabola, sau `v`)
+ * și `margine` (`inauntru`: toată tăietura în desen; `centru`: centrul frezei pe desen). Distanța dintre rânduri e `pasLateral`.
+ * Potrivirea valorilor între ele și cu freza o judecă lucrarea.
+ */
+export type TexturaDoc = {
+  unghi: number;
+  lungimeMin: number;
+  lungimeMax: number;
+  suprapunere: number;
+  adancimeMin: number;
+  samanta: number;
+  forma: 'arc' | 'v';
+  margine: 'inauntru' | 'centru';
+  [cheie: string]: unknown;
+};
 export type IncrucisariDoc = {
   joc: number;
   lungimeRampa: number;
@@ -355,6 +375,11 @@ export type Operatie = {
    * teșirea de până acum (§3).
    */
   perna?: PernaDoc;
+  /**
+   * Pe o textură (ADR 0307, documentul v41), rândurile și scobiturile; cerută pe o textură, împreună cu `pasLateral` (distanța
+   * dintre rânduri).
+   */
+  textura?: TexturaDoc;
   /** Pe un buzunar (ADR 0069), distanța dintre inele, în mm; un profil n-o are (ușa o cere doar pe buzunar). */
   pasLateral?: number;
   /** Pe un buzunar (ADR 0076, documentul v12), cum coboară freza în material; lipsă = plonjarea dreaptă (ca în v11). */
@@ -503,7 +528,7 @@ export const COBORARE_MINIME = { unghi: 0.5, lungime: 1, raza: 0.5 } as const;
  * `vcarve` (ADR 0090, documentul v14) sapă regiunea contururilor închise (par-impar) cu freza în V, pe axa ei medială, până
  * la adâncimea operației (cea maximă); latura e `interior`, ce e al profilului nu există, iar freza trebuie să fie în V.
  */
-export type TipOperatie = 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'finisare' | 'degrosare' | 'tesire';
+export type TipOperatie = 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'finisare' | 'degrosare' | 'tesire' | 'textura';
 /** Cel mai mare număr de pași dintre două ieșiri complete ale găuririi (ADR 0087). */
 export const RETRAGERE_COMPLETA_MAXIMA = 100;
 /**
@@ -583,7 +608,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 40; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 41; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

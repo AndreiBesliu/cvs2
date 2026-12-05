@@ -290,7 +290,9 @@ export type CategorieO =
   // v30 (ADR 0313 §2): câmpul `degrosare` al operației.
   | 'degrosare'
   // v36 (ADR 0306 §3, precizarea din 29.11): câmpul `tesire` al operației.
-  | 'tesire';
+  | 'tesire'
+  // v41 (ADR 0307): câmpul `textura` al operației.
+  | 'textura';
 
 /** ADR 0037 §2: laturile documentului v10, exact (ASCII, ca `opozitie`). */
 export const LATURI_V10_O = ['interior', 'pe-linie', 'exterior', 'stanga', 'dreapta'] as const;
@@ -329,7 +331,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 40;
+export const SCHEMA_CURENTA_O = 41;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2135,6 +2137,8 @@ export const INCRUSTATIE_O = {
 
 /** Felurile operației, pe versiune (ADR 0069 §1, ADR 0087 §6, ADR 0090 §5). */
 export function felurileO(versiune: number): readonly string[] {
+  // ADR 0307 (v41): textura din freză.
+  if (versiune >= 41) return ['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire', 'textura'];
   // ADR 0306 §3 (v36): teșirea cu profil.
   if (versiune >= 36) return ['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire'];
   // ADR 0313 §2 (v30): degroșarea reliefului.
@@ -2220,6 +2224,11 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0306 §4, „Documentul (v39)”: „un document marcat v38 care are deja `perna` pe o operație (un câmp necunoscut atunci) e
   // refuzat, ca ciocnire”.
   39: ['perna'],
+  // v40 (ADR 0350 §4): niciun câmp nou.
+  40: [],
+  // ADR 0307, „Documentul (v41)”: câmpul `textura`, necunoscut la v40, e ciocnirea; felul `textura` îl refuză chiar contractul
+  // v40 (un fel necunoscut).
+  41: ['textura'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2694,6 +2703,12 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     else if (tip === 'tesire') cu('tesire', 'tesire', [' lipsește: e cerut pe o teșire']);
     if (tip === 'tesire' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o teșire']);
   }
+  if (versiune >= 41) {
+    // ADR 0307 (v41): pe o textură, `textura` și `pasLateral` sunt cerute; forma lui `textura` se judecă oriunde apare.
+    if (are(op, 'textura')) cu('textura', 'textura', problemeTexturaO(op['textura']));
+    else if (tip === 'textura') cu('textura', 'textura', [' lipsește: e cerut pe o textură']);
+    if (tip === 'textura' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o textură']);
+  }
   return rez;
 }
 
@@ -2918,9 +2933,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v40 (o copie; un v40 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV40O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV40O;
+/** Un document primit de ușa curentă, cum iese din ea: v41 (o copie; un v41 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV41O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV41O;
 }
 
 /**
@@ -4386,3 +4401,52 @@ export function ridicaV40O(doc: unknown): DocV40O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV40O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V40_O); }
 export function migreazaV1V40O(v1: DocV1O): DocV40O { return ridicaPanaLaO(v1, SCHEMA_V40_O) as DocV40O; }
 export function migreazaV39V40O(v39: DocV39O): DocV40O { return ridicaPanaLaO(v39, SCHEMA_V40_O) as DocV40O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v41 (ADR 0307, „Documentul (v41)”, felia 17.A↑b): textura din freză. Scris din ADR:
+// - felul nou `textura`, cu `textura` și `pasLateral` (distanța dintre rânduri) cerute;
+// - `textura` e un obiect (alte chei rămân) cu: `unghi` finit în [−360, 360]; `lungimeMin` și `lungimeMax` în (0, 10 000];
+//   `suprapunere` finită în [0, 10 000]; `adancimeMin` în (0, 1 000]; `samanta` un întreg în [0, 2³² − 1]; `forma` arc / v;
+//   `margine` inauntru / centru;
+// - forma lui `textura` se judecă oriunde apare; potrivirea valorilor între ele (minima sub maxima, suprapunerea sub lungimea
+//   minimă, adâncimea minimă sub adâncime, adâncimea cel mult pasul) și cu freza e a lucrării;
+// - migrarea v40 → v41 schimbă doar numărul; un v40 cu câmpul `textura` e ciocnirea (`CAMPURI_NOI_O[41]`), iar felul `textura`
+//   îl refuză chiar contractul v40.
+
+export const SCHEMA_V41_O = 41;
+/** ADR 0307 (v41): marginile valorilor texturii. */
+export const TEXTURA_O = { unghi: 360, lungime: 10_000, suprapunere: 10_000, adancime: 1_000, samanta: 2 ** 32 - 1 } as const;
+export const FORME_TEXTURA_O = ['arc', 'v'] as const;
+export const MARGINI_TEXTURA_O = ['inauntru', 'centru'] as const;
+/** v41 (ADR 0307): ca v40; o operație poate fi `textura`. */
+export type DocV41O = Liber & { schema: 41; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** Problemele câmpului `textura` (v41), cu calea de sub el (`.unghi`…), sau ca întreg. */
+export function problemeTexturaO(t: unknown): string[] {
+  if (!esteObiect(t)) return [` = ${arata(t)} nu e un obiect { unghi, lungimeMin, lungimeMax, suprapunere, adancimeMin, samanta, forma, margine }`];
+  const rez: string[] = [];
+  const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const ce = (k: string): string => (are(t, k) ? arata(t[k]) : '(lipsă)');
+  const u = t['unghi'];
+  if (!fin(u) || u < -TEXTURA_O.unghi || u > TEXTURA_O.unghi) rez.push(`.unghi = ${ce('unghi')} nu e în [−${TEXTURA_O.unghi}, ${TEXTURA_O.unghi}]`);
+  for (const k of ['lungimeMin', 'lungimeMax'] as const) {
+    if (!pozitivPana(t[k], TEXTURA_O.lungime)) rez.push(`.${k} = ${ce(k)} nu e în (0, ${TEXTURA_O.lungime}]`);
+  }
+  const s = t['suprapunere'];
+  if (!fin(s) || s < 0 || s > TEXTURA_O.suprapunere) rez.push(`.suprapunere = ${ce('suprapunere')} nu e în [0, ${TEXTURA_O.suprapunere}]`);
+  if (!pozitivPana(t['adancimeMin'], TEXTURA_O.adancime)) rez.push(`.adancimeMin = ${ce('adancimeMin')} nu e în (0, ${TEXTURA_O.adancime}]`);
+  const sa = t['samanta'];
+  if (!(typeof sa === 'number' && Number.isInteger(sa) && sa >= 0 && sa <= TEXTURA_O.samanta)) {
+    rez.push(`.samanta = ${ce('samanta')} nu e un întreg în [0, ${TEXTURA_O.samanta}]`);
+  }
+  if (!(FORME_TEXTURA_O as readonly unknown[]).includes(t['forma'])) rez.push(`.forma = ${ce('forma')} nu e ${FORME_TEXTURA_O.join(' / ')}`);
+  if (!(MARGINI_TEXTURA_O as readonly unknown[]).includes(t['margine'])) rez.push(`.margine = ${ce('margine')} nu e ${MARGINI_TEXTURA_O.join(' / ')}`);
+  return rez;
+}
+
+export function verificaV41(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V41_O); }
+export function verificaPanaLaV41O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V41_O); }
+export function ridicaV41O(doc: unknown): DocV41O { return ridicaPanaLaO(doc, SCHEMA_V41_O) as DocV41O; }
+export function usaCurentaV41O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V41_O); }
+export function migreazaV1V41O(v1: DocV1O): DocV41O { return ridicaPanaLaO(v1, SCHEMA_V41_O) as DocV41O; }
+export function migreazaV40V41O(v40: DocV40O): DocV41O { return ridicaPanaLaO(v40, SCHEMA_V41_O) as DocV41O; }

@@ -657,6 +657,10 @@ export const enCarcasa = {
     one: 'V-carve on {n} contour: up to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
     other: 'V-carve on {n} contours: up to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
   },
+  'arbore.textura': {
+    one: 'Texture on {n} contour: scoops up to {adancime} mm deep, T{t} Ø{d}',
+    other: 'Texture on {n} contours: scoops up to {adancime} mm deep, T{t} Ø{d}',
+  },
   'arbore.tesire': {
     one: 'Chamfer on {n} contour: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',
     other: 'Chamfer on {n} contours: down to {adancime} mm, in passes of {pas} mm, T{t} Ø{d}',

@@ -682,6 +682,11 @@ export const roCarcasa = {
     few: 'V-carve pe {n} contururi: până la {adancime} mm, în treceri de {pas} mm, T{t} Ø{d}',
     other: 'V-carve pe {n} de contururi: până la {adancime} mm, în treceri de {pas} mm, T{t} Ø{d}',
   },
+  'arbore.textura': {
+    one: 'Textură pe {n} contur: scobituri adânci de cel mult {adancime} mm, T{t} Ø{d}',
+    few: 'Textură pe {n} contururi: scobituri adânci de cel mult {adancime} mm, T{t} Ø{d}',
+    other: 'Textură pe {n} de contururi: scobituri adânci de cel mult {adancime} mm, T{t} Ø{d}',
+  },
   'arbore.tesire': {
     one: 'Teșire pe {n} contur: până la {adancime} mm, în treceri de {pas} mm, T{t} Ø{d}',
     few: 'Teșire pe {n} contururi: până la {adancime} mm, în treceri de {pas} mm, T{t} Ø{d}',

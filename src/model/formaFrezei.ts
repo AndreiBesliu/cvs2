@@ -56,6 +56,8 @@ export function motivFormaPeOperatie(
   // Teșirea cu profil (ADR 0306 §3): cota fiecărui inel se socotește din silueta frezei, deci merge orice formă cu siluetă
   // (plata, V-ul, bila, toroidala, profilul desenat).
   if (tip === 'tesire') return null;
+  // Textura din freză (ADR 0307 §7): bila, V-ul, toroidala și plata, cu raza tăieturii din silueta lor; profilul desenat, nu încă.
+  if (tip === 'textura') return forma?.tip === 'profil' ? 'profil' : null;
   // Profilul desenat (ADR 0304 §3, §4): pe linie (canelura, 16.A↑f-2), cu centrul pe vector, ca bila; pe o parte (marginea
   // profilată, 16.A↑f-4), cu centrul la fundul plat al siluetei de desen (deci cere un fund plat) și cu adâncimea cel mult
   // înălțimea profilului (peste ea, cilindrul frezei ar tăia o treaptă în piesă). Buzunarul, găurirea, V-carve-ul și
@@ -139,7 +141,8 @@ export function operatieCuRand(o: Operatie): boolean {
     return formaPeRand(o.scula.forma) && (o.rest ?? []).length === 0
       && (o.fundPlat === undefined || (o.fundPlat.scula.forma === undefined && (o.fundPlat.rest ?? []).length === 0));
   }
-  return o.tip !== 'finisare' && o.tip !== 'degrosare'
+  // Textura (ADR 0307): rândul ei în fereastra exportului vine în felia 17.A↑d; până atunci n-are rând.
+  return o.tip !== 'finisare' && o.tip !== 'degrosare' && o.tip !== 'textura'
     && frezeleOperatiei(o).every((f) => formaPeRand(f.scula.forma)
       && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil')));
 }
