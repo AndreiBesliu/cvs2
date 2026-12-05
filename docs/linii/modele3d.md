@@ -146,3 +146,13 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   cititoarelor, în venv-ul oracolelor și în CI (descărcarea, aprobată); zonele pe operație, și pentru reliefuri;
   decuparea 3D ca rol al modelului, cu „Fă conturul vector”; placa 20 ca placa 18 (MDF de 18 mm, T1 plată Ø6, T2 bilă
   Ø6), cu trepte de 3 mm și semisfera R15.
+- 05.12: **20.1↑d pornită** (cuvântul owner-ului, transmis de sesiunea principală: „porneste si celelalte sesiuni”), pe
+  felii: d-1 (cusătura câmpului în CAM și documentul v40, fără interfață), d-2 (câmpul adus workerului CAM, rolul „Model 3D”,
+  rândurile exportului), d-3 („Modelul / Tăiat” în vederea 3D).
+- 05.12: **20.1↑d-1 gata pe ramură**: `ReliefCam.conservativ`, `reliefDinModel`, câmpurile modelelor printre resursele CAM-ului,
+  documentul v40 (finisarea și degroșarea pe model), oracolul documentului și corpusul de aur la v40. **Un câmp nou al
+  documentului ia de acum v41.**
+  - **De ținut minte:** un model e scalat de matrice ca un întreg (și înălțimile, nu doar celula, ca la relief). Câmpul
+    modelului e deja conservativ, deci CAM-ul îl ia la celula lui, rotunjit în sus, fără modelul prin centre al reliefului.
+    O versiune nouă fără câmp nou cere tot migrarea: o aplicație veche trebuie să spună „versiune mai nouă”, nu un refuz greșit.
+

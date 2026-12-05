@@ -74,6 +74,7 @@ export const ISTORIE: ReadonlyArray<{ readonly versiune: number; readonly commit
   { versiune: 37, commit: '9339f7e' },
   { versiune: 38, commit: '3be80fc' },
   { versiune: 39, commit: '268ebac' },
+  { versiune: 40, commit: 'f7cb7cb' },
 ];
 
 export interface IntrareCorpus {
