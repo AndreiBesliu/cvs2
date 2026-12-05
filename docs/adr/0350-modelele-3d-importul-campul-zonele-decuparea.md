@@ -455,15 +455,17 @@ Gata pe 05.12.2026 (la „continua cu 20.1↑d-4” al owner-ului; recenzia 4756
 - **Un câmp căzut se încearcă din nou**, ca în CAM: un model 3D cu rețeaua lipsă sau cu un motiv intră iar la încărcare
   (`deIncarcat`) la schimbarea următoare a documentului (o rețea adusă între timp), **o singură dată pe schimbare**: vederea
   ține minte documentul la care a încercat ultima dată. Prima variantă, cu o dependență a efectului care urma starea, se
-  relua singură fără sfârșit (1 038 de citiri ale bazei în trei secunde; recenzia 47563837504). Un relief cu straturile lipsă rămâne cum
+  relua singură fără sfârșit (1 038 de citiri ale bazei în trei secunde; recenzia 47563837504). **Cât o încărcare e în
+  curs, reîncercarea n-o anulează** (a doua recenzie, 47564848157: cu un model căzut pe foaie, o editare lua de la capăt
+  calculul altuia): vine la capătul ei, o dată, doar pentru modelul căzut, dacă documentul s-a schimbat între timp. Un relief cu straturile lipsă rămâne cum
   e până i se schimbă forma.
 - **Numele fișierului din motiv** trece prin `t()` (`editare.3d.model.motiv-fisier`), cu ghilimelele fiecărei limbi. Motivul
   câmpului însuși (`motivCamp`) rămâne în română, ca în CAM.
 - **Probele:** `model3d.vedere.test.ts` (aceleași modele, ce se încarcă), `model3d.vedere.spec.ts` (rețeaua adusă înapoi
   cu un import, apoi cu o mutare, după trei secunde fără reîncercare; fără nicio schimbare, starea rămâne „lipsă” și baza nu se
-  mai citește; 6 / 6). Otrăvurile `test/otravuri/20.1d-4.py`: 10 / 11 prinse (N11, bucla), martorul scapă; N07
-  (orice schimbare reia încărcarea) scapă în browser: modelele mici se încarcă înaintea editării următoare, deci se vede
-  doar pe unitar (N01–N03). M08 din `20.1d-3.py`, mutată pe `deIncarcat`: prinsă.
+  mai citește; o editare cât un model se calculează, încetinit anume, și altul e căzut: o singură pornire a calculului, apoi
+  cel căzut se încearcă; 7 / 7). Otrăvurile `test/otravuri/20.1d-4.py`: 13 / 13 prinse (N11 bucla, N12 anularea în curs,
+  N13 reîncercarea de la capăt), martorul scapă. M08 din `20.1d-3.py`, mutată pe `deIncarcat`: prinsă.
 
 ## Respinse
 

@@ -19526,11 +19526,12 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
 ## 2026-12-05 — Linia „3D din modele”: 20.1↑d-4, mărunțișurile recenziei lui d-3 (Model: Claude Opus 5.5)
 
 **Prompt:** „continua cu 20.1↑d-4” (owner-ul, în sesiunea liniei); cele patru mărunțișuri ale recenziei lui 20.1↑d-3
-(47561256756), transmise de sesiunea principală. **Started:** 05.12, 21:50. **Completed:** 05.12, 22:25.
+(47561256756), transmise de sesiunea principală. **Started:** 05.12, 21:50. **Completed:** 05.12, 22:35.
 
 - Vederea 3D reia încărcarea doar când modelele se schimbă (`aceleasiModele`); o mutare doar redesenează. Un model 3D căzut
   se încearcă din nou la schimbarea următoare a documentului (`deIncarcat`). Numele fișierului din motiv, prin `t()`. Punctul
   lipsă de la rândul lui 20.1d-2 din fișa otrăvurilor.
 - Recenzia lui d-4 (47563837504): reîncercarea mergea în buclă (dependența urma starea); acum o dată pe schimbare a
-  documentului, ținut minte. Probele întâi: `model3d.vedere.test.ts` (+2), `model3d.vedere.spec.ts` (+3; 6 / 6). Otrăvurile 10 / 11. Pornirea +0,
+  documentului, ținut minte. A doua recenzie (47564848157): cât o încărcare e în curs, o editare n-o mai anulează; cel căzut
+  se încearcă la capătul ei. Probele întâi: `model3d.vedere.test.ts` (+2), `model3d.vedere.spec.ts` (+4; 7 / 7). Otrăvurile 13 / 13. Pornirea +0,
   totalul 1 081,0 / 1 200.
