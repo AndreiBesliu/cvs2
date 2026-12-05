@@ -245,6 +245,15 @@
   font-size: var(--fs-2);
 }
 
+/* Un grup cu multe alegeri (felul legăturii, felia 10.3↑q) se rupe pe rânduri: fiecare buton cât textul lui, cel puțin o treime. */
+.fel-retea.fel-rupt {
+  flex-wrap: wrap;
+}
+
+.fel-retea.fel-rupt button {
+  flex: 1 1 30%;
+}
+
 .campuri-retea {
   display: grid;
   gap: var(--sp-1) var(--sp-2);

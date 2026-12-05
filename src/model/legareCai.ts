@@ -5,7 +5,7 @@ import { conturElement } from './forme.ts';
 import { elementeFoaie, type ElementLume } from './lume.ts';
 import type { FormaCale } from './noduri.ts';
 import { aplicaSchimbarea, caleBuna, harta, operatiiNod, schimbarea, type Schimbare } from './reparare.ts';
-import { pragGolBun, tolerantaLegareBuna, type OptiuniLegare } from './legareOptiuni.ts';
+import { marimeLegaturaBuna, pragGolBun, tolerantaLegareBuna, type OptiuniLegare } from './legareOptiuni.ts';
 import type { CapatCale } from './legareCapat.ts';
 
 /**
@@ -25,7 +25,7 @@ import type { CapatCale } from './legareCapat.ts';
  *   pleacă din piesa lor, iar o instanță rămasă fără nimic se șterge.
  */
 
-export { OPTIUNI_LEGARE, PRAG_GOL, type GolLegare, type OptiuniLegare } from './legareOptiuni.ts';
+export { FELURI_LEGATURA, OPTIUNI_LEGARE, PRAG_GOL, type FelLegatura, type GolLegare, type OptiuniLegare } from './legareOptiuni.ts';
 
 /**
  * Ce se leagă: căile deschise ale instanțelor alese (comanda „Leagă căile”); cele două forme ale unui rând al verificării
@@ -47,9 +47,12 @@ export type NelegateLegare = { readonly t: number; readonly operatii: number; re
  * De ce nu s-a legat nimic: `toleranta` (opțiunile), `nimic` (nicio cale deschisă), `disparuta` (formele rândului nu mai sunt
  * căi deschise), `prea-departe` (golul, peste opțiuni; `gol` îl dă), `multe` (golurile, între mai mult de două lanțuri), `t`
  * (trei capete într-un punct), `operatii`, `piese` („Degrupează întâi”), `impartita` (piesa pusă de mai multe ori),
- * `transformare` (un arc printr-o matrice neuniformă), `degenerata` (calea legată, fără arie).
+ * `transformare` (un arc printr-o matrice neuniformă; o racordare sau o teșitură în prima cale întinsă neuniform),
+ * `degenerata` (calea legată, fără arie), `nu-se-intalnesc` (felia 10.3↑q: capetele prelungite nu se întâlnesc în față),
+ * `nu-incape` (racordarea sau teșitura e mai mare decât capetele prelungite).
  */
-export type MotivLegare = 'toleranta' | 'nimic' | 'disparuta' | 'prea-departe' | 'multe' | 't' | 'operatii' | 'piese' | 'impartita' | 'transformare' | 'degenerata';
+export type MotivLegare = 'toleranta' | 'nimic' | 'disparuta' | 'prea-departe' | 'multe' | 't' | 'operatii' | 'piese' | 'impartita' | 'transformare'
+  | 'degenerata' | 'nu-se-intalnesc' | 'nu-incape';
 
 export type RezultatLegare =
   | {
@@ -123,7 +126,8 @@ function transformate(v: readonly VarfDoc[], T: Matrice | null): VarfDoc[] | nul
 /** Leagă căile cerute, pe documentul dat (cel din clipa cererii); nimic nu se schimbă în el. */
 export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, indexFoaie = 0): RezultatLegare {
   const tol = o.toleranta;
-  if (!tolerantaLegareBuna(tol) || !pragGolBun(o.pragGol)) {
+  if (!tolerantaLegareBuna(tol) || !pragGolBun(o.pragGol) || (o.legatura === 'racordare' && !marimeLegaturaBuna(o.raza))
+    || (o.legatura === 'tesitura' && !marimeLegaturaBuna(o.tesitura))) {
     return { ok: false, motiv: 'toleranta' };
   }
   const h = harta(doc, indexFoaie);
@@ -162,7 +166,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     });
   }
   const nelegate = { t: 0, operatii: 0, piese: 0, impartite, departe: 0 };
-  let transformare = 0, degenerate = 0, multe = false;
+  let transformare = 0, degenerate = 0, multe = false, nuSeIntalnesc = 0, nuIncape = 0;
   let departe: number | null = null;
   /** De ce nu se leagă două căi (null: se leagă). */
   const refuz = (a: Cale, b: Cale): 'piese' | 'operatii' | null => (a.grup !== b.grup ? 'piese'
@@ -304,6 +308,8 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     if (L.cai.length < 2 && L.inchidere === null) continue;
     const nou = construieste(L, cai, o);
     if (nou === 'transformare') { transformare++; continue; }
+    if (nou === 'nu-se-intalnesc') { nuSeIntalnesc++; continue; }
+    if (nou === 'nu-incape') { nuIncape++; continue; }
     const prima = cai[(L.cai.reduce((m, x) => ((cai[x.i] as Cale).k < (cai[m.i] as Cale).k ? x : m), L.cai[0] as { i: number; inv: boolean })).i] as Cale;
     if (!caleBuna(nou) || (nou.inchis && !areArie(nou, prima.e.matrice, tol))) { degenerate++; continue; }
     schimbarea(schimbari, prima.piesa.id).forme.set(prima.e.nod, nou);
@@ -319,7 +325,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
   }
   if (rezultate === 0) {
     const motiv: MotivLegare = nelegate.piese > 0 ? 'piese' : nelegate.operatii > 0 ? 'operatii' : transformare > 0 ? 'transformare'
-      : degenerate > 0 ? 'degenerata' : nelegate.t > 0 ? 't' : impartite > 0 && cai.length <= 1 ? 'impartita' : multe ? 'multe'
+      : nuSeIntalnesc > 0 ? 'nu-se-intalnesc' : nuIncape > 0 ? 'nu-incape' : degenerate > 0 ? 'degenerata' : nelegate.t > 0 ? 't' : impartite > 0 && cai.length <= 1 ? 'impartita' : multe ? 'multe'
         : departe !== null ? 'prea-departe' : impartite > 0 ? 'impartita' : 'nimic';
     return motiv === 'prea-departe' ? { ok: false, motiv, gol: departe as number } : { ok: false, motiv };
   }
@@ -353,7 +359,7 @@ function areArie(f: FormaCale, m: Matrice, tol: number): boolean {
  * Calea legată a unui lanț: în coordonatele primei căi (prima în document), cu sensul ei; la un lanț închis, începe cu ea.
  * La fiecare lipire, nodul e capătul căii mai devreme în document (sau mijlocul), iar mânerele cubicelor vin cu capetele.
  */
-function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCale | 'transformare' {
+function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCale | 'transformare' | EsecPunte {
   const L: Lant = { cai: [...L0.cai], legaturi: [...L0.legaturi], inchidere: L0.inchidere };
   let p = 0;
   for (let k = 1; k < L.cai.length; k++) if ((cai[(L.cai[k] as { i: number }).i] as Cale).k < (cai[(L.cai[p] as { i: number }).i] as Cale).k) p = k;
@@ -377,7 +383,17 @@ function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCa
   for (let b = 1; b < bucati.length; b++) {
     const q = bucati[b] as { v: VarfDoc[]; k: number };
     if (L.legaturi[b - 1] === 'linie') {
-      r.push(...q.v);
+      const p = punte(r, q.v, o, prima.e.matrice);
+      if (typeof p === 'string') return p;
+      r.length = 0;
+      r.push(...p.coada);
+      const u = r[r.length - 1] as VarfDoc, c0 = p.cap[0] as VarfDoc;
+      if (dist(u.p, c0.p) <= ACELASI) {
+        r[r.length - 1] = { ...u, s: c0.s };
+        r.push(...p.cap.slice(1));
+      } else {
+        r.push(...p.cap);
+      }
     } else {
       const u = r[r.length - 1] as VarfDoc, q0 = q.v[0] as VarfDoc;
       const X = nodul(u.p, kUltim, q0.p, q.k);
@@ -391,7 +407,23 @@ function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCa
     kUltim = q.k;
   }
   if (L.inchidere === null) return { ...prima.forma, inchis: false, varfuri: r };
-  if (L.inchidere === 'linie') return { ...prima.forma, inchis: true, varfuri: r };
+  if (L.inchidere === 'linie') {
+    // Golul de închidere: puntea dintre capătul căii și începutul ei (aceeași cale, la ambele capete).
+    const p = punte(r, r, o, prima.e.matrice);
+    if (typeof p === 'string') return p;
+    const v = [...p.coada];
+    const c0 = p.cap[0] as VarfDoc;
+    if (p.cap.length > r.length) {
+      // Capul a primit un nod nou în față (începutul pe un arc sau o cubică): la prelungire (d = 0) el cade chiar pe capătul
+      // cozii, deci rămâne un singur nod acolo, cu segmentul capului (recenzia 10.3↑q–r: altfel, o linie de lungime zero).
+      const u = v[v.length - 1] as VarfDoc;
+      if (dist(u.p, c0.p) <= ACELASI) v[v.length - 1] = { ...u, s: c0.s };
+      else v.push(c0);
+    }
+    else v[0] = { ...(v[0] as VarfDoc), p: c0.p };
+    if (v.length > 2 && dist((v[v.length - 1] as VarfDoc).p, (v[0] as VarfDoc).p) <= ACELASI) v.pop();
+    return { ...prima.forma, inchis: true, varfuri: v };
+  }
   // Lipirea de închidere: ultimul vârf pleacă; segmentul care venea în el vine în primul, mutat cu nodul.
   const u = r[r.length - 1] as VarfDoc, v0 = r[0] as VarfDoc;
   const X = nodul(u.p, kUltim, v0.p, prima.k);
@@ -402,4 +434,78 @@ function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCa
   const s0 = v0.s.tip === 'C' ? { ...v0.s, c1: mutat(v0.s.c1, d0) } : v0.s;
   varfuri[0] = { ...(varfuri[0] as VarfDoc), p: { ...v0.p, x: X.x, y: X.y }, s: s0 };
   return { ...prima.forma, inchis: true, varfuri };
+}
+
+/** Două puncte mai apropiate de atât (mm, în coordonatele primei căi) sunt același nod după punte. */
+const ACELASI = 1e-9;
+type EsecPunte = 'transformare' | 'nu-se-intalnesc' | 'nu-incape';
+
+const minus = (a: Punct, b: Punct): Punct => ({ x: a.x - b.x, y: a.y - b.y });
+const cruce = (a: Punct, b: Punct): number => a.x * b.y - a.y * b.x;
+const unitar = (v: Punct): Punct | null => {
+  const l = Math.hypot(v.x, v.y);
+  return l > 1e-12 ? { x: v.x / l, y: v.y / l } : null;
+};
+const rotit = (v: Punct, u: number): Punct => ({ x: v.x * Math.cos(u) - v.y * Math.sin(u), y: v.x * Math.sin(u) + v.y * Math.cos(u) });
+
+/** Direcția de mers în ultimul vârf al căii (ultimul ei segment): linia, cubica din mânerul ei, arcul cu jumătate din baleiaj. */
+function tangentaLaCapat(v: readonly VarfDoc[]): Punct | null {
+  const a = v[v.length - 2] as VarfDoc, b = v[v.length - 1] as VarfDoc, s = a.s;
+  if (s.tip === 'C') return unitar(minus(b.p, s.c2)) ?? unitar(minus(b.p, s.c1)) ?? unitar(minus(b.p, a.p));
+  const c = unitar(minus(b.p, a.p));
+  return c && s.tip === 'A' ? rotit(c, 2 * Math.atan(s.bulge)) : c;
+}
+
+/** Direcția de mers în primul vârf al căii (primul ei segment). */
+function tangentaLaStart(v: readonly VarfDoc[]): Punct | null {
+  const a = v[0] as VarfDoc, b = v[1] as VarfDoc, s = a.s;
+  if (s.tip === 'C') return unitar(minus(s.c1, a.p)) ?? unitar(minus(s.c2, a.p)) ?? unitar(minus(b.p, a.p));
+  const c = unitar(minus(b.p, a.p));
+  return c && s.tip === 'A' ? rotit(c, -2 * Math.atan(s.bulge)) : c;
+}
+
+/**
+ * Puntea peste golul dintre capătul căii `coada` și începutul căii `cap` (felia 10.3↑q), după felul legăturii: linia (nimic de
+ * schimbat), curba netedă (cubica cu mânerele pe tangente, la o treime din coardă), prelungirea capetelor pe tangenta lor până se
+ * întâlnesc în X, apoi, pe ele, racordarea (arcul de rază dată, tangent la ambele) sau teșitura (latura la distanța dată de X).
+ * Un capăt care vine pe o linie se mută pe dreapta ei; unul pe arc sau pe curbă primește o linie nouă. Întoarce cele două căi
+ * schimbate (coada se termină cu vârful al cărui segment e puntea; capul începe cu vârful în care ajunge), în coordonatele
+ * primei căi: raza și teșitura, în mm pe foaie, se împart la scara ei (o primă cale întinsă neuniform le refuză).
+ */
+function punte(coada: readonly VarfDoc[], cap: readonly VarfDoc[], o: OptiuniLegare, m: Matrice): { readonly coada: VarfDoc[]; readonly cap: VarfDoc[] } | EsecPunte {
+  const t = [...coada], h = [...cap];
+  if (o.legatura === 'linie') return { coada: t, cap: h };
+  const tA = tangentaLaCapat(t), tB = tangentaLaStart(h);
+  if (!tA || !tB) return 'nu-se-intalnesc';
+  const n = t.length;
+  const P = (t[n - 1] as VarfDoc).p, Q = (h[0] as VarfDoc).p;
+  const capat = t[n - 1] as VarfDoc;
+  if (o.legatura === 'curba') {
+    const k = dist(P, Q) / 3;
+    t[n - 1] = { ...capat, s: { tip: 'C', c1: { x: P.x + tA.x * k, y: P.y + tA.y * k }, c2: { x: Q.x - tB.x * k, y: Q.y - tB.y * k } } };
+    return { coada: t, cap: h };
+  }
+  if (o.legatura !== 'prelungire' && !esteSimilitudine(m, TOLERANTA_SIMILITUDINE_LUME)) return 'transformare';
+  const scara = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+  // X = P + a·tA = Q − b·tB, cu a, b ≥ 0 (în fața capetelor).
+  const w = minus(Q, P);
+  const det = cruce(tA, tB);
+  if (Math.abs(det) < 1e-12) return 'nu-se-intalnesc';
+  const a = cruce(w, tB) / det, b = cruce(tA, w) / det;
+  if (a < -ACELASI || b < -ACELASI) return 'nu-se-intalnesc';
+  const X = { x: P.x + tA.x * a, y: P.y + tA.y * a };
+  const intoarcere = Math.atan2(det, tA.x * tB.x + tA.y * tB.y);
+  const d = o.legatura === 'prelungire' ? 0 : o.legatura === 'tesitura' ? o.tesitura / scara : (o.raza / scara) * Math.tan(Math.abs(intoarcere) / 2);
+  if (d > a + ACELASI || d > b + ACELASI) return 'nu-incape';
+  const T1 = { x: X.x - tA.x * d, y: X.y - tA.y * d }, T2 = { x: X.x + tB.x * d, y: X.y + tB.y * d };
+  const punteS: SegmentDoc = o.legatura === 'racordare' ? { tip: 'A', bulge: Math.tan(intoarcere / 4) } : { tip: 'L' };
+  // Coada: capătul vine în T1 (pe linia lui) sau primește o linie până acolo; segmentul lui e puntea.
+  if ((t[n - 2] as VarfDoc).s.tip === 'L') t[n - 1] = { ...capat, p: { ...capat.p, x: T1.x, y: T1.y }, s: punteS };
+  else if (dist(P, T1) > ACELASI) { t[n - 1] = { ...capat, s: { tip: 'L' } }; t.push({ p: { x: T1.x, y: T1.y }, s: punteS }); }
+  else t[n - 1] = { ...capat, s: punteS };
+  // Capul: începutul vine în T2 (pe linia lui) sau primește o linie de acolo.
+  const h0 = h[0] as VarfDoc;
+  if (h0.s.tip === 'L') h[0] = { ...h0, p: { ...h0.p, x: T2.x, y: T2.y } };
+  else if (dist(Q, T2) > ACELASI) h.unshift({ p: { x: T2.x, y: T2.y }, s: { tip: 'L' } });
+  return { coada: t, cap: h };
 }

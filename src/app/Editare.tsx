@@ -70,7 +70,7 @@ import { alegereaDeAcum } from '../ui/alegereAranjament.ts';
 import { useRaportariNecitite } from './raportariNecitite.ts';
 import type { StareVerificare } from './PanouVerificare.tsx';
 import type { LinieTaiere } from './PanouTaiere.tsx';
-import { optiuniLegare } from './optiuniLegare.ts';
+import { optiuniLegare, useOptiuniLegare } from './optiuniLegare.ts';
 import { capatDeLegat, type CapatCale } from '../model/legareCapat.ts';
 import { PanouLegare } from './PanouLegare.tsx';
 import { motivLegare, textLegare } from './textLegare.ts';
@@ -2651,7 +2651,9 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     return k === null ? null : { element: idLume(f.instanta, f.elemente[ales.e]!.nod), capat: k };
   }, [ales, f]);
   const cheieCapat = capatAles ? `${capatAles.element}#${capatAles.capat}` : '';
-  const partener = useMemo(() => (capatAles ? capatDeLegat(doc, indexFoaie, capatAles, optiuniLegare().toleranta) : null), [cheieCapat, doc, indexFoaie]);
+  // Lipirea vine din depozitul opțiunilor (ascultat): schimbată din panoul legării, partenerul se caută din nou pe loc.
+  const lipireLegare = useOptiuniLegare().toleranta;
+  const partener = useMemo(() => (capatAles ? capatDeLegat(doc, indexFoaie, capatAles, lipireLegare) : null), [cheieCapat, doc, indexFoaie, lipireLegare]);
   const leagaLaNod = (): void => {
     if (!capatAles || !partener || partener === 't' || doarCitire) return;
     void leaga(capatAles, partener).then((m) => {

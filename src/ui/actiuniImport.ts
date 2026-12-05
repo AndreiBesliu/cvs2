@@ -51,10 +51,10 @@ export const ACTIUNI_IMPORT: readonly Actiune<ContextImport>[] = [
       if (!f) return;
       const unitate = ctx.unitate?.();
       const pagina = ctx.pagina?.();
-      const imaginePdf = ctx.imaginePdf?.() === true;
+      const imaginePdf = ctx.imaginePdf?.() === true, leaga = ctx.leaga?.() === true;
       const o = {
         pxPeTol: ctx.pxPeTol(), limba: ctx.limba(), unitateWmf: ctx.unitateWmf?.(), trasare: ctx.trasare?.(), semnal: ctx.semnal,
-        ...(unitate ? { unitate } : {}), ...(pagina ? { pagina } : {}), ...(imaginePdf ? { imaginePdf } : {}),
+        ...(unitate ? { unitate } : {}), ...(pagina ? { pagina } : {}), ...(imaginePdf ? { imaginePdf } : {}), ...(leaga ? { leaga } : {}),
       };
       void previzualizeaza(f, o).then(ctx.rezultat, (e: unknown) => {
         ctx.jurnal?.(e);
