@@ -124,6 +124,27 @@ nu au sens aici.
 5. **Ce vine după textură în etapa 17:** a) ghilotina (grila de tăieturi drepte), b) burghiele multiple, c) exportul pentru laser,
    d) alta. *Recomandat: a, apoi b; laserul la cuvântul tău, după ce vezi textura.*
 
+## Implementarea (17.A↑a)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, după recomandările de mai sus: lucrarea pură, `src/cam/textura.ts` (`traseuTextura`,
+`razaTaieturii`, `RIDICARE`, `ABATERE`, `TAIETURI_MAXIME`).
+
+- **Rândurile:** ⌈H / s⌉, la distanța H / n (cel mult s), primul la jumătate de distanță de margine, deci niciun rând nu stă pe
+  o latură a regiunii. Intervalele, cu regula semideschisă a lui `inRegiune` (un capăt contează o dată), pe linii, arce și cubice.
+- **Scobiturile:** generatorul mulberry32 (doar operații întregi pe 32 de biți); valorile se trag în ordinea rândurilor, a
+  intervalelor și a scobiturilor, de la stânga la dreapta în rândul rotit, deci zigzagul nu schimbă textura. O scobitură de lungime
+  plină își păstrează adâncimea întreagă (o lungime de 9,9999999999 nu o scurtează). Faza nu se aplică texturii regulate.
+- **Scobitura în arc:** N = 2·⌈√(d / 0,005) / 2⌉ segmente egale (par, deci mijlocul e la −d), abaterea de la parabolă d / N².
+- **Drumul:** la fiecare scobitură, freza coboară de la 1 mm la față cu avansul de plonjare (prin aer), apoi taie scobitura;
+  la capăt, Z sigur.
+- **Probele:** `test/unit/textura.test.ts` (13): raza tăieturii pe hârtie; textura regulată pe 100 × 20 („Centrul pe desen”, 40
+  de scobituri cu capetele exacte, zigzagul); „Înăuntru” cu r(1) = √5 (rândurile, capătul de 5,528 adânc de 0,5528); capătul
+  lipit; vârfurile parabolei și ale V-ului; drumul și avansul; sămânța; marginile valorilor la întâmplare; pe oracolul simulării,
+  nimic sub −d_max și nimic în afara desenului (bila, V-ul, toroidala; un inel cu gaură, din arce, rotit la 30°) și mijlocul
+  scobiturii regulate la −d (±0,01).
+- **Otrăvurile:** `test/otravuri/17.A-a.py`, 24 / 24, plus martorul.
+- **Documentul nu se schimbă:** operația intră în document în 17.A↑b (v41, cerut sesiunii principale).
+
 ## Se redeschide dacă
 
 - placa arată că scobitura cu parabola nu seamănă cu o daltă (atunci, un arc de cerc sau forma desenată de om);

@@ -19292,3 +19292,17 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - **`efaf26fb`** (3.Cv, `1d33a570` = `c819b718` + acceptarea ADR 0289, PR-ul `#124`) și **`a92b873c`** (10.4↑n,
   `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
   documente.
+
+## 2026-12-05 — 17.A↑a: textura din freză, lucrarea pură (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (după etapa 16; ADR 0307, propus, cu recomandările). **Started:** 05.12, 14:45, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 15:35 (porțile în CI).
+
+- **Pragul la zi:** rândurile canelurilor, teșirii și Raised Round, ale frezelor desenate și roundover-ului (erau „de făcut”) și
+  al bibliotecii de freze.
+- **ADR 0307 propus:** textura din freză (etapa 17), cu cinci întrebări pentru owner; linia merge cu recomandările.
+- **Lucrarea pură:** `src/cam/textura.ts` (rândurile, intervalele, scobiturile din sămânță, arcul sau V-ul, marginea, drumul,
+  avansul, refuzurile). Probele: `test/unit/textura.test.ts`, 13, cu oracolul simulării.
+- **Otrăvurile:** `17.A-a.py`, 24 / 24, plus martorul.
+- **Documentul nu se schimbă** (v41 vine în 17.A↑b); aplicația nu cheamă încă lucrarea.
+
