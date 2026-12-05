@@ -167,3 +167,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   cele două mărunțișuri ale recenziei lui d-2; otrăvurile 15 / 18 (trei echivalente). Cu ea, 20.1↑d e întreagă.
   - **De ținut minte:** mânerele scalează un model în așezarea lui (`asezare.scara`), nu în matricea elementului; scara
     matricei (`s`) e doar pentru paritatea cu `reliefDinModel`. Desenul redus al unui câmp ia maximul blocului, nu media.
+- 05.12: **20.1↑d-4 gata pe ramură**: mărunțișurile recenziei lui d-3 (încărcarea nereluată la o editare, câmpul căzut
+  încercat din nou, motivul prin `t()`); după două recenzii, reîncercarea fără buclă și fără să anuleze o încărcare în curs; otrăvurile 13 / 13.
+  - **De ținut minte:** în `Vedere3D.tsx`, încărcarea ascultă `pentruIncarcare` (stabil cât modelele rămân la fel), iar
+    redesenarea ascultă `reliefuri`; un efect nou care încarcă ceva al modelelor ia lista stabilă, altfel o editare îl anulează.
+    O dependență a unui efect nu urmează niciodată starea pe care o schimbă efectul însuși: se ține minte documentul încercat.

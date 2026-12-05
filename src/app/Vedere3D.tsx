@@ -13,7 +13,7 @@ import { descriere } from './descriereElement.ts';
 import { incarcaModel, type DalaModel, type ModelIncarcat, type StocareModel } from './modelRelief.ts';
 import { campModelVedere } from './campuriModel.ts';
 import { ModelAnulat } from '../jobs/bazinModel.ts';
-import { texturaCampModel } from './modelVedere3d.ts';
+import { aceleasiModele, deIncarcat, texturaCampModel } from './modelVedere3d.ts';
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
@@ -303,6 +303,16 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   ultim.current = { marime, zona, onInchide };
   // Modelul reliefurilor (ADR 0310 §7): pe o foaie cu reliefuri, vederea pornește pe el; texturile, după piesă și nod.
   const reliefuri = useMemo(() => reliefuriModel(doc), [doc]);
+  // Ce se încarcă (felia 20.1↑d-4): aceeași listă cât locurile, formele și scările rămân, ca o editare care nu atinge modelele
+  // să nu reia (și să anuleze) încărcarea.
+  const deIncarcatRef = useRef(reliefuri);
+  if (!aceleasiModele(deIncarcatRef.current, reliefuri)) deIncarcatRef.current = reliefuri;
+  const pentruIncarcare = deIncarcatRef.current;
+  // Reîncercarea unui model căzut (felia 20.1↑d-4): un număr crescut doar la o schimbare a documentului, cu documentul ținut minte.
+  const [reincercare, setReincercare] = useState(0);
+  const incercatLa = useRef<Document | null>(null);
+  // O încărcare în curs (felia 20.1↑d-4, a doua recenzie): reîncercarea nu o anulează, ci vine după ea.
+  const incarcInCurs = useRef(false);
   const [vedere, setVedere] = useState<'model' | 'taiat'>(() => (reliefuri.length > 0 ? 'model' : 'taiat'));
   const [stareModel, setStareModel] = useState<StareModel>({ fel: 'calcul' });
   const modele = useRef(new Map<string, SlotModel>());
@@ -642,13 +652,13 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   useEffect(() => {
     if (vedere !== 'model') return undefined;
     const ms = modele.current, forme = new Map<string, ReliefModel>();
-    for (const r of reliefuri) if (!forme.has(r.slot)) forme.set(r.slot, r);
+    for (const r of pentruIncarcare) if (!forme.has(r.slot)) forme.set(r.slot, r);
     for (const [k, m] of ms) {
       if (forme.has(k)) continue;
       if (m.tex) gpu.current?.gl.deleteTexture(m.tex);
       ms.delete(k);
     }
-    const deFacut = [...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma || (r.fel === 'model' && ms.get(k)?.s !== r.s));
+    const alese = new Set(deIncarcat(forme, ms)), deFacut = [...forme].filter(([k]) => alese.has(k));
     const stareDin = (): StareModel => {
       const motiv = [...ms.values()].find((m) => m.motiv !== undefined)?.motiv;
       return motiv !== undefined ? { fel: 'eroare', motiv } : { fel: [...ms.values()].some((m) => m.lipsa) ? 'lipsa' : 'gata' };
@@ -659,6 +669,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       return undefined;
     }
     const ctl = new AbortController();
+    incercatLa.current = acum.current.doc;
+    incarcInCurs.current = true;
     setStareModel({ fel: 'calcul' });
     void (async () => {
       for (const [k, x] of deFacut) {
@@ -674,15 +686,36 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         if (ctl.signal.aborted) return;
         aplicaModel(k, f, r, vechi);
       }
+      incarcInCurs.current = false;
       setStareModel(stareDin());
       cere();
+      // Documentul s-a schimbat cât s-a încărcat: un model căzut se încearcă acum, o dată (doar el; ceilalți sunt la zi).
+      if (acum.current.doc !== incercatLa.current && areCazut()) {
+        incercatLa.current = acum.current.doc;
+        setReincercare((n) => n + 1);
+      }
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ReliefAnulat || e instanceof ModelAnulat) return;
+      incarcInCurs.current = false;
       reportError(new Error(`vederea 3D, modelul: ${e instanceof Error ? e.message : String(e)}`));
       setStareModel({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
     });
-    return () => { ctl.abort(); };
-  }, [vedere, reliefuri]);
+    return () => { ctl.abort(); incarcInCurs.current = false; };
+  }, [vedere, pentruIncarcare, reincercare]);
+
+  // Un model căzut (rețeaua lipsă sau un motiv) se încearcă din nou o singură dată pe schimbare reală a documentului (o rețea
+  // adusă între timp), ca în CAM: documentul încercat ultima dată e ținut minte, deci o încărcare căzută nu se reia singură.
+  // Cât o încărcare e în curs, o editare care nu atinge modelele n-o anulează: reîncercarea vine la capătul ei (mai sus).
+  useEffect(() => {
+    if (vedere !== 'model' || doc === incercatLa.current || incarcInCurs.current) return;
+    incercatLa.current = doc;
+    if (areCazut()) setReincercare((n) => n + 1);
+  }, [doc, vedere]);
+
+  /** Un model 3D căzut pe foaie (rețeaua lipsă sau un motiv), de încercat din nou. */
+  function areCazut(): boolean {
+    return [...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined));
+  }
 
   /** Un model încărcat, pus în textura lui: refăcută întreagă (alt factor, altă grilă, prima dată) sau doar dalele lui noi. */
   function aplicaModel(slot: string, f: FormaRelief, r: ModelIncarcat | 'lipsa', vechi: SlotModel | null): void {
@@ -727,7 +760,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     if (c === null || 'motivCamp' in c) {
       ms.set(slot, {
         forma: f, nx: 0, ny: 0, celula: f.celula, s, lipsa: c === null,
-        ...(c === null ? {} : { motiv: `„${f.fisier}”: ${c.motivCamp}` }),
+        ...(c === null ? {} : { motiv: t('editare.3d.model.motiv-fisier', { fisier: f.fisier, motiv: c.motivCamp }) }),
         k: 1, chei: [], w: 0, h: 0, tx: 0, z: gol, min: gol, max: gol, varf: 0, adanc: 0, tex: null,
       });
       return;
@@ -749,8 +782,9 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     if (v === 'taiat' && sim.current.doc === null) simuleaza();
     cere();
   };
-  // O altă hartă a analizei (ADR 0325 §6), aleasă în panou: modelul se redesenează.
-  useEffect(() => { cere(); }, [analiza]);
+  // O altă hartă a analizei (ADR 0325 §6), aleasă în panou: modelul se redesenează. La fel o mutare sau o rotire a unui relief
+  // ori model (aceeași formă, deci nimic de încărcat: felia 20.1↑d-4).
+  useEffect(() => { cere(); }, [analiza, reliefuri]);
   // Un relief scos de pe foaie cât e arătat modelul: vederea trece pe „Tăiat” (comutatorul nu mai are rost).
   useEffect(() => { if (vedere === 'model' && reliefuri.length === 0) alegeVedere('taiat'); }, [reliefuri.length]);
 

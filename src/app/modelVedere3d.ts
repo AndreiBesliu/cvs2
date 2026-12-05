@@ -31,3 +31,34 @@ export function texturaCampModel(c: CampVedere, s: number, maxim: number): Textu
   for (const x of z) { if (x > varf) varf = x; if (x < jos) jos = x; }
   return { k, w, h, z, varf: Number.isFinite(varf) ? varf : 0, jos: Number.isFinite(jos) ? jos : 0 };
 }
+
+/** Ce cere încărcarea unui loc al vederii: locul (piesa / nodul), felul, forma (după obiect) și scara unui model 3D. */
+export type ModelDeIncarcat = { readonly slot: string; readonly fel: 'model' | 'relief'; readonly forma: object; readonly s?: number };
+
+/**
+ * Aceleași modele de încărcat (felia 20.1↑d-4): același loc, aceeași formă și aceeași scară, în aceeași ordine. O schimbare a
+ * documentului care le lasă așa (o mutare, altă piesă, un nume) nu reia încărcarea: altfel, cât editezi, un câmp mare n-ar mai
+ * ieși (anularea îl scoate din memorie când vederea era singura care îl aștepta).
+ */
+export function aceleasiModele(a: readonly ModelDeIncarcat[], b: readonly ModelDeIncarcat[]): boolean {
+  return a.length === b.length && a.every((x, i) => {
+    const y = b[i]!;
+    return x.slot === y.slot && x.fel === y.fel && x.forma === y.forma && (x.s ?? 1) === (y.s ?? 1);
+  });
+}
+
+/**
+ * Locurile de încărcat (felia 20.1↑d-4): unul nou, cu altă formă sau altă scară, ori un model 3D al cărui câmp n-a ieșit
+ * (rețeaua lipsă sau un motiv): acela se încearcă din nou, ca în CAM (un câmp căzut nu rămâne în memorie). Un relief cu
+ * straturile lipsă rămâne cum e până i se schimbă forma.
+ */
+export function deIncarcat(
+  forme: ReadonlyMap<string, Omit<ModelDeIncarcat, 'slot'>>,
+  tinute: ReadonlyMap<string, { readonly forma: object; readonly s: number; readonly lipsa: boolean; readonly motiv?: string | undefined }>,
+): string[] {
+  return [...forme].filter(([k, r]) => {
+    const m = tinute.get(k);
+    if (!m || m.forma !== r.forma) return true;
+    return r.fel === 'model' && (m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined);
+  }).map(([k]) => k);
+}

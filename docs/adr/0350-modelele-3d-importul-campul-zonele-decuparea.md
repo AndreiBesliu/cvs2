@@ -444,6 +444,29 @@ Gata pe 05.12.2026 (la „continua cu 20.1↑d-3” al owner-ului).
   martorul scapă; M07, M08 și M18 sunt practic echivalente azi (mânerele scalează așezarea, nu matricea elementului; anularea
   internă vine doar fără niciun așteptător).
 
+## Implementarea (20.1↑d-4): mărunțișurile recenziei lui d-3
+
+Gata pe 05.12.2026 (la „continua cu 20.1↑d-4” al owner-ului; recenzia 47561256756 a sesiunii principale).
+
+- **Încărcarea nu se mai ia de la capăt la o editare care nu atinge modelele:** vederea reia încărcarea doar când locurile,
+  formele (după obiect) sau scările reliefurilor și modelelor se schimbă (`aceleasiModele`, `src/app/modelVedere3d.ts`); o
+  mutare sau o rotire doar redesenează. Înainte, orice schimbare a documentului anula calculul în curs, iar când vederea era
+  singura care îl aștepta, câmpul ieșea din memorie: pe un model mare, cât editezi, n-ar fi ieșit deloc.
+- **Un câmp căzut se încearcă din nou**, ca în CAM: un model 3D cu rețeaua lipsă sau cu un motiv intră iar la încărcare
+  (`deIncarcat`) la schimbarea următoare a documentului (o rețea adusă între timp), **o singură dată pe schimbare**: vederea
+  ține minte documentul la care a încercat ultima dată. Prima variantă, cu o dependență a efectului care urma starea, se
+  relua singură fără sfârșit (1 038 de citiri ale bazei în trei secunde; recenzia 47563837504). **Cât o încărcare e în
+  curs, reîncercarea n-o anulează** (a doua recenzie, 47564848157: cu un model căzut pe foaie, o editare lua de la capăt
+  calculul altuia): vine la capătul ei, o dată, doar pentru modelul căzut, dacă documentul s-a schimbat între timp. Un relief cu straturile lipsă rămâne cum
+  e până i se schimbă forma.
+- **Numele fișierului din motiv** trece prin `t()` (`editare.3d.model.motiv-fisier`), cu ghilimelele fiecărei limbi. Motivul
+  câmpului însuși (`motivCamp`) rămâne în română, ca în CAM.
+- **Probele:** `model3d.vedere.test.ts` (aceleași modele, ce se încarcă), `model3d.vedere.spec.ts` (rețeaua adusă înapoi
+  cu un import, apoi cu o mutare, după trei secunde fără reîncercare; fără nicio schimbare, starea rămâne „lipsă” și baza nu se
+  mai citește; o editare cât un model se calculează, încetinit anume, și altul e căzut: o singură pornire a calculului, apoi
+  cel căzut se încearcă; 7 / 7). Otrăvurile `test/otravuri/20.1d-4.py`: 13 / 13 prinse (N11 bucla, N12 anularea în curs,
+  N13 reîncercarea de la capăt), martorul scapă. M08 din `20.1d-3.py`, mutată pe `deIncarcat`: prinsă.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
