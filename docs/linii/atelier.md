@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile pe forma din cvs2, semnul din bară (3.Ca–3.Cr și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile și locașurile pe forma din cvs2, semnul din bară (3.Ca–3.Cv și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -44,13 +44,15 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
 „continua” al owner-ului (30.11), ultima din lista rămasă a liniei; unită în `main` pe 30.11 (`5e3ba6a0`).**
 **ADR 0342 (piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă), propus pe 30.11, la cererile 5 și 7 ale
 owner-ului din aceeași zi, aduse de sesiunea principală; acceptat de owner în aceeași zi, în sesiunea liniei: 1c, un contur
-pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11; 3.Ct (piesa în foaie, ca vectori sau model 3D; Easy 3Draw 18.56.0), gata pe 30.11.**
-Versiunea următoare a pachetului: 18.57.0._
+pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11; 3.Ct (piesa în foaie, ca vectori sau model 3D; Easy 3Draw 18.56.0), gata pe 30.11; 3.Cu-1…3 (piesele la imprimantă; 18.57.0), unite în `main` cu unirea 123 (`01fcfcaa`).**
+**3.Cv (locașurile dedesubt pe forma din cvs2, ADR 0289; 18.58.0), la cuvântul owner-ului adus de sesiunea principală pe
+05.12 („porneste si celelalte sesiuni”, apoi „si astea 3?”), cu recomandările aplicate.**
+Versiunea următoare a pachetului: 18.59.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
-  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**; următorul liber, 0289); sesiunea principală a dat liniei și intervalul **0340–0349**,
+  construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; următorul liber, 0343).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
@@ -1053,3 +1055,50 @@ Versiunea următoare a pachetului: 18.57.0._
   O schimbare a semnului (de pildă fondul, întrebarea owner-ului din 3.Xh) le schimbă pe amândouă; proba cade altfel.
 - **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: locașurile dedesubt pe forma din cvs2 (ADR 0288)
   și tipăririle din coada lui (fișa etapei 3).
+
+## 3.Cv, gata (05.12, în cloud): locașurile dedesubt pe forma din cvs2 (ADR 0289)
+
+- **De ce felia aceasta:** la cuvântul owner-ului adus de sesiunea principală pe 05.12 („porneste si celelalte sesiuni”,
+  apoi, despre sesiunea liniei, „si astea 3?”): singura felie fără blocaj din nota liniei (ADR 0288, „Ce nu face”: piesa nu
+  se prinde ea peste știfturi). O decizie nouă (felul fundului, cât material cere un locaș, grosimea, alegerea grilei), deci
+  ADR-ul ei, ultimul din intervalul pluginului (0289), cu recomandările aplicate.
+- **Unde e:** motorul, `locuriForma` (știfturile și locașurile pe aceeași grilă de 8 mm: locașul cu raza știftului LEGO plus
+  jocul de locaș din calibrare, `razaLocasForma`, la cel puțin raza + 0,8 mm de orice margine; grila centrată aleasă întâi
+  după locașuri, apoi după știfturi, iar fără locașuri ca în 3.Cq), `locuriStifturiForma` (doar știfturile, pentru
+  `formaStifturi`), `dinCvs2` cu `locasuri` (stratul locașurilor, adânc cât profilul, cu găurile formei și locașurile, sub
+  restul formei, 0,01 mm peste, ca la cărămizile pline; fiecare locaș în corpul cel mai dinăuntru care îl cuprinde; o
+  prindere `locas` în jos pe fiecare; grosimea cerută, `grosimeLocasuri`, adâncimea + 0,8 mm, rotunjită la sutimi; cele două
+  avertismente), `formaLocuri` (API, pentru editor: locurile și grosimea cerută). Atelierul: `Def.locasuri`,
+  `STARE0.dinCvs2.locasuri` (`"nu"`), `numeDef` („, cu locașuri”, „, cu știfturi și locașuri”, „ pe grila foii”),
+  `defCurenta` (fără locașuri, piesa nu ține câmpul; grila doar cu știfturi sau locașuri), editorul (`#at-f-locasuri`,
+  „Dedesubt: Plin / Cu locașuri”; grila comună; `#at-f-locasuri-info`, refăcut și la o grosime nouă, prin `locuriForma`).
+- **Probele:** `trenulet.locasuriForma.test.ts` (12 teste pe plasa reală, scrise întâi, văzute căzând: 16 × 32 are 8 locașuri,
+  sub știfturi, fiecare o prindere oarbă de 2,1 în jos; pe plasă, locașul gol la 2,4 de centru și lemn la 2,6 și deasupra;
+  6,61 are un locaș, 6,59 niciunul, iar pe 6,5 un știft fără locaș; fâșia de 14,5 × 6,7: două știfturi singure, un locaș
+  singur, iar cu amândouă unul peste altul; grila foii; calibrarea, cu raza 2,6; grosimea, 2,9 da și 2,8 nu, și cu un profil
+  de 2,6 / 2,8, 3,6 mm; găurile, pe plasă și în stratul locașurilor; insula; plasa; fără locașuri, aceleași triunghiuri și
+  prinderi; `formaLocuri`), în `trenulet.prinderi.test.ts` două mostre noi (fiecare locaș ține știftul din două părți), forma
+  calibrată (locașul de 2,8 și jocul de 0,2, pe o formă de 4 mm) și perechea cu cărămida 2 × 4, pe plase; e2e în
+  `trenulet.locasuri.spec.ts` (3: dreptunghiul, cu „Se prinde cu”, grosimea, grila foii, lista salvată; pătratul de 6,5;
+  engleza) și starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cv.py`, 28 / 28 (plus martorul, scăpat). C03 (găurile formei acoperite în stratul locașurilor) scăpase
+  la prima rulare: proba găurilor număra doar prinderile; prinsă după proba pe plasă (gaura și insula, cu `plin`).
+- **Găsită de proba din browser:** la o grosime nouă, numărul locașurilor spus de editor rămânea cel de dinainte (grosimea
+  cheamă `schimbat()`, nu `editor()`); acum textul se socotește într-o funcție, chemată și de grosime.
+- **Nu schimbă nicio piesă de dinainte:** implicit „Dedesubt: Plin”, deci forma din cvs2 iese la fel, cu sau fără știfturi,
+  iar o listă salvată nu se schimbă.
+- **Nedovedit fără tipărire:** dacă o formă tipărită cu locașurile la 0,8 mm de margine se prinde peste o placă LEGO și ține
+  ca o placă LEGO plină. La owner.
+- **Easy 3Draw 18.58.0** (pachetul, 604 580 de octeți). Versiunea următoare: 18.59.0.
+
+### Reguli și capcane (3.Cv)
+
+- **Un câmp nou al piesei schimbă ancorele otrăvurilor celor de dinainte:** 3.Cv a mutat zece în `3.Cq.py` și una în
+  `3.Xe.py` (aduse pe codul nou și rulate din nou). Se găsesc cu `verifica` pe toate listele pluginului, înainte și după
+  (celelalte VOID-uri ale listelor vechi erau dinainte).
+- **Un text al editorului care depinde de un câmp schimbat fără `editor()` (grosimea) se socotește într-o funcție chemată și
+  de câmpul acela**, nu doar la construirea editorului.
+- **O probă care numără prinderi nu vede plasa:** o gaură acoperită în stratul locașurilor trecea (otrava C03); gaura și
+  insula se întreabă pe plasă, cu `plin`.
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: fundul gol, cu tuburi, pe forma din cvs2
+  (alternativa din ADR 0289) și tipăririle din coada lui (fișa etapei 3).

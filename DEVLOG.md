@@ -19208,3 +19208,22 @@ minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Complete
 - 20.1↑d pornită în sesiunea liniei (v40 rezervat pentru ea); sesiuni noi pentru 10.3↑p–r (`wip/10.3p-legare`) și
   pentru felia zoomului, 28.1↑e (`wip/28.1e-zoom`); relieful (19.1↑j, k, ADR 0324) oprit la cuvântul owner-ului; linia
   cotelor (10.4↑n), anunțată de rezervarea lui v40.
+
+## 2026-12-05 — Felia 3.Cv: locașurile dedesubt pe forma din cvs2 (sesiune cloud)
+
+**Prompt:** mesajul sesiunii principale din 05.12, cu cuvântul owner-ului („porneste si celelalte sesiuni”, apoi, despre
+sesiunea liniei, „si astea 3?”): singura felie fără blocaj din nota liniei, locașurile dedesubt pe forma din cvs2 (ADR 0288,
+„Ce nu face”), cu ADR-ul ei, recomandările aplicate și întrebările grupate pentru owner; `main` adus întâi; Easy 3Draw 18.58.0.
+**Started:** 05.12, 10:45. **Completed:** 05.12, 12:05 (ora României).
+
+- **ADR 0289** (ultimul din intervalul pluginului), propus cu recomandările aplicate: locașuri rotunde în fața de jos, pe
+  aceeași grilă cu știfturile, doar unde încap întregi, cu 0,8 mm de material în jur; raza știftului LEGO plus jocul de
+  locaș din calibrare (Ø5); adâncimea din profil și 0,8 mm deasupra (cel puțin 2,9 mm); grila centrată aleasă întâi după
+  locașuri, apoi după știfturi; implicit „Dedesubt: Plin”.
+- **Motorul:** `locuriForma`, `dinCvs2` cu `locasuri`, `formaLocuri` (API). **Atelierul:** „Dedesubt: Plin / Cu locașuri” la
+  „Din cvs2”, grila comună, numărul spus (refăcut și la o grosime nouă: greșeală găsită de proba din browser), numele.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.locasuriForma.test.ts` (12), mostrele și perechea din
+  `trenulet.prinderi.test.ts`, `trenulet.locasuri.spec.ts` (3, și în engleză), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cv.py`, 28 / 28 (plus martorul, scăpat); C03 scăpase (proba găurilor număra doar prinderile), prinsă
+  după proba pe plasă. Ancorele mutate din `3.Cq.py` (zece) și `3.Xe.py` (E18), aduse pe codul nou și rulate din nou.
+- **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.58.0, 604 580 de octeți); aplicația, neatinsă.
