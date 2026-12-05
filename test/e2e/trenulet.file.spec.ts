@@ -203,8 +203,9 @@ test('o listă salvată de 18.14.0 se deschide la fel: piesa din editor, acum pe
   const { senila, elice, eliceBarca, ventilator, conector, conectorUnghi, cremaliera, arc, cama, roataPalete, cadru, melc, fulg, stea, brad, glob, ornament, bradLego, turnanta, balama, dinCvs2, ...stare } = scris.stare as Record<string, unknown>;
   const { dinCvs2: formaVeche, ...stareVeche } = stocat.stare as Record<string, unknown>;
   expect([stare, scris.lista, scris.model]).toEqual([stareVeche, stocat.lista, stocat.model]);
-  // forma din cvs2 își păstrează câmpurile și primește știfturile (3.Cq, ADR 0288), implicit fără, cu grila centrată
-  expect(dinCvs2).toEqual({ ...(formaVeche as Record<string, unknown>), stifturi: 'nu', grila: 'centru' });
+  // forma din cvs2 își păstrează câmpurile și primește știfturile (3.Cq, ADR 0288) și locașurile (3.Cv, ADR 0289), implicit
+  // fără, cu grila centrată
+  expect(dinCvs2).toEqual({ ...(formaVeche as Record<string, unknown>), stifturi: 'nu', locasuri: 'nu', grila: 'centru' });
   expect(senila).toEqual({ piesa: 'zala', gauriStift: 'da', dinti: 10, gaura: 'x', zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: 'una', strangere: 0, intinderea: 'fara' });
   expect(elice).toEqual({ palete: 3, diametru: 72, pas: 0.7, latime: 30, forma: 'rot', paleta: 'rasucita', profil: 'placa', sens: 'dreapta', gaura: 'x', con: 'nu' });
   expect(eliceBarca).toEqual({ palete: 3, diametru: 40, pas: 1, latime: 100, inclinare: 20, pupa: 0, sens: 'dreapta', gaura: 'x', capac: 'nu', piesa: 'elice', joc: 0.8, lungime: 0.5, urechi: 2 });
