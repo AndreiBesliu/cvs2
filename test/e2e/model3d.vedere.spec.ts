@@ -169,3 +169,38 @@ test('o rețea lipsă se încearcă din nou la schimbarea următoare: adusă în
   await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea');
   await expect(p).toHaveAttribute('data-model-dale', '2');
 });
+
+/** Scoate (sau pune înapoi) rețelele din baza modelelor a browserului; întoarce ce era acolo. */
+async function retele(page: Page, puse: readonly unknown[] | null): Promise<unknown[]> {
+  return page.evaluate((puse) => new Promise<unknown[]>((ok, eroare) => {
+    const r = indexedDB.open('cncvs2-modele');
+    r.onerror = () => { eroare(r.error); };
+    r.onsuccess = () => {
+      const tx = r.result.transaction('retele', 'readwrite'), st = tx.objectStore('retele');
+      let erau: unknown[] = [];
+      if (puse === null) {
+        const g = st.getAll();
+        g.onsuccess = () => { erau = g.result; st.clear(); };
+      } else for (const x of puse) st.put(x);
+      tx.oncomplete = () => { r.result.close(); ok(erau); };
+      tx.onerror = () => { eroare(tx.error); };
+    };
+  }), puse);
+}
+
+test('un model căzut se încearcă din nou și la o schimbare care nu atinge modelele (o mutare), cu rețeaua adusă înapoi (20.1↑d-4)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await importaTrepte(page);
+  const erau = await retele(page, null);
+  expect(erau.length).toBe(1);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  await retele(page, erau);
+  const x0 = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  await page.locator('[data-camp="pozitie-x"]').fill(String(x0 + 50));
+  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea');
+  await expect(p).toHaveAttribute('data-model-dale', '1');
+});
