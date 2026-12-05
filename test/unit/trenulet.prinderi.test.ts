@@ -349,6 +349,9 @@ const MOSTRE: readonly (readonly [string, Def, Record<string, number>, { slab?: 
   ['forma din cvs2 cu știfturi, ca în foaie', { tip: 'dinCvs2', contururi: [[[3, 0], [35, 0], [35, 16], [3, 16]]], stifturi: 'da', grila: 'foaie' }, { stift: 6 }],
   ['forma din cvs2 cu locașuri', { tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'da' }, { locas: 8 }],
   ['forma din cvs2 cu știfturi și locașuri, ca în foaie', { tip: 'dinCvs2', contururi: [[[3, 0], [35, 0], [35, 16], [3, 16]]], stifturi: 'da', locasuri: 'da', grila: 'foaie' }, { stift: 6, locas: 6 }],
+  ['forma din cvs2 cu fundul gol', { tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'tuburi' }, { locas: 8 }],
+  ['forma din cvs2 cu știfturi și fundul gol, cât o placă', { tip: 'dinCvs2', contururi: [[[0.1, 0.1], [15.9, 0.1], [15.9, 31.9], [0.1, 31.9]]], stifturi: 'da', locasuri: 'tuburi' }, { stift: 8, locas: 8 }],
+  ['forma din cvs2 cu fundul gol, în inel, groasă', { tip: 'dinCvs2', contururi: [[[0, 0], [40, 0], [40, 40], [0, 40]], [[12, 12], [28, 12], [28, 28], [12, 28]]], grosime: 9.6, locasuri: 'tuburi' }, { locas: 16 }],
 ];
 const numara = (l: readonly Prindere[]): Record<string, number> => { const n: Record<string, number> = {}; for (const c of l) n[c.fel] = (n[c.fel] ?? 0) + 1; return n; };
 
@@ -479,6 +482,11 @@ test('prinderile urmează calibrarea și înălțimile din profilul imprimantei'
     assert.deepEqual(numara(forma.prinderi), { stift: 8, locas: 8 });
     assert.deepEqual([...new Set(forma.prinderi.map((c) => `${c.fel} ${c.lung}`))], ['stift 2.6', 'locas 2.8']);
     forma.prinderi.forEach((c, k) => peMasa(forma, c, `calibrat: forma din cvs2, ${c.fel} ${k}`));
+    // fundul gol (ADR 0343): golul de 2,8 sub capacul de 1 mm cere 3,8 mm; pe 4 mm, golul are 3, iar pereții și tuburile urmează jocul
+    const gol = fa({ tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], grosime: 4, stifturi: 'da', locasuri: 'tuburi' });
+    assert.deepEqual(numara(gol.prinderi), { stift: 8, locas: 8 });
+    assert.deepEqual([...new Set(gol.prinderi.map((c) => `${c.fel} ${c.lung}`))], ['stift 2.6', 'locas 3']);
+    gol.prinderi.forEach((c, k) => peMasa(gol, c, `calibrat: forma din cvs2 cu fundul gol, ${c.fel} ${k}`));
   } finally { Lp.seteaza(null); calibrat = false; }
 });
 
@@ -562,6 +570,7 @@ test('perechile, pe plase: montate, nu se pătrund; mutate cu 0,4 mm într-o par
     ['placa 2 × 2 pe cărămida 2 × 4', primul({ tip: 'caramida', celule: rand(4, 2) }, 'stift', 1), primul({ tip: 'caramida', celule: rand(2, 2), placi: 1 }, 'locas', 0), 4],
     ['placa cu locașuri pe cărămida 1 × 4', primul({ tip: 'caramida', celule: rand(4) }, 'stift', 2), primul({ tip: 'caramida', celule: rand(2, 2), placi: 1, fund: 'locasuri' }, 'locas', 3), 4],
     ['forma din cvs2 cu locașuri pe cărămida 2 × 4', primul({ tip: 'caramida', celule: rand(4, 2) }, 'stift', 5), primul({ tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'da' }, 'locas', 2), 4],
+    ['forma din cvs2 cu fundul gol pe cărămida 2 × 4', primul({ tip: 'caramida', celule: rand(4, 2) }, 'stift', 5), primul({ tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'tuburi' }, 'locas', 2), 4],
     ['cărămida pe știftul lateral', primul({ tip: 'lateral', lung: 2 }, 'stift', 2), primul({ tip: 'caramida', celule: rand(2), placi: 1 }, 'locas', 0), 4],
     ['știftul în grindă', primul({ tip: 'grinda' }, 'gauraStift', 2), primul({ tip: 'stiftTechnic' }, 'stiftTechnic', 0), 3],
     // fără lamaj, gulerul rămâne afară: știftul nu intră în grinda subțire, în placă sau în roată mai mult decât până la guler

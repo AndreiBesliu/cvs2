@@ -291,10 +291,10 @@ var Atelier3D = (function () {
   }
   function numeDef(d: Def): string {
     if (d.tip === "dinCvs2") {
-      // știfturile (ADR 0288) și locașurile (ADR 0289) stau pe aceeași grilă
-      const st = d.stifturi === "da", loc = d.locasuri === "da";
-      return tr`Formă din cvs2, ${fmt(d.grosime ?? 3.2)} mm` + (st && loc ? tr(", cu știfturi și locașuri") : st ? tr(", cu știfturi") : loc ? tr(", cu locașuri") : "")
-        + ((st || loc) && d.grila === "foaie" ? tr(" pe grila foii") : "");
+      // știfturile (ADR 0288), locașurile (ADR 0289) și celulele fundului gol (ADR 0343) stau pe aceeași grilă
+      const st = d.stifturi === "da", loc = d.locasuri === "da", gol = d.locasuri === "tuburi";
+      return tr`Formă din cvs2, ${fmt(d.grosime ?? 3.2)} mm` + (st && loc ? tr(", cu știfturi și locașuri") : st && gol ? tr(", cu știfturi și fundul gol") : st ? tr(", cu știfturi") : loc ? tr(", cu locașuri") : gol ? tr(", cu fundul gol") : "")
+        + ((st || loc || gol) && d.grila === "foaie" ? tr(" pe grila foii") : "");
     }
     if (d.tip === "caramida") {
       const r = dreptunghiDin(d.celule!), fel = d.placi === 1 ? (d.stifturi ? tr("Placă") : tr("Placă netedă")) : d.placi === 3 ? (d.stifturi ? tr("Cărămidă") : tr("Cărămidă netedă")) : tr`Bloc de ${d.placi} plăci${d.stifturi ? "" : tr(", neted")}`;
@@ -594,10 +594,11 @@ var Atelier3D = (function () {
     if (t === "conectorUnghi") { p.mansoane = mansoaneUnghi(p.mansoane); if (p.butuc !== "x" && p.butuc !== "p") delete p.butuc; }
     if (t === "dinCvs2") {
       delete p.deschise; delete p.refuz;
-      // fără știfturi (ADR 0288) și fără locașuri (ADR 0289), piesa de dinainte; cu ele, grila doar când nu e cea centrată
+      // fără știfturi (ADR 0288) și plină dedesubt (fără locașuri, ADR 0289, și fără fundul gol, ADR 0343), piesa de dinainte;
+      // cu ele, grila doar când nu e cea centrată
       if (p.stifturi !== "da") delete p.stifturi;
-      if (p.locasuri !== "da") delete p.locasuri;
-      if ((p.stifturi !== "da" && p.locasuri !== "da") || p.grila !== "foaie") delete p.grila;
+      if (p.locasuri !== "da" && p.locasuri !== "tuburi") delete p.locasuri;
+      if ((p.stifturi !== "da" && !p.locasuri) || p.grila !== "foaie") delete p.grila;
     }
     if (t === "arc") { const q = Lego.arcCote(p); p.lung = q.lung; p.inalt = q.inalt; if (q.bolta === "joasa") p.bolta = "joasa"; else delete p.bolta; }
     if (t === "cadru") { const q = Lego.cadruCote(p); p.lung = q.lung; p.inalt = q.inalt; p.rama = q.rama; if (q.colturi === "tesite") p.colturi = "tesite"; else delete p.colturi; }
@@ -1124,7 +1125,7 @@ var Atelier3D = (function () {
       $("#at-l-fete").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-fete]"); if (!b) return; p.fete = b.dataset.fete!; editor(); schimbat(); };
     } else if (t === "dinCvs2") {
       // forma primită din desenul cvs2 (ADR 0166 §D): mărimea, câte contururi, grosimea; sau ce s-a întâmplat la trimitere
-      const p = stare.dinCvs2, n = p.contururi.length;
+      const p = stare.dinCvs2, n = p.contururi.length, jos = p.locasuri === "da" || p.locasuri === "tuburi" ? p.locasuri : "";
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const c of p.contururi) for (const [x, y] of c) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
       const refuz = p.refuz === "prea-mare" ? tr("Selecția din cvs2 e prea mare: cel mult 10 000 de contururi și 200 000 de puncte.")
@@ -1136,16 +1137,18 @@ var Atelier3D = (function () {
         + (n ? `<p class="mic" id="at-forma-info"></p>
         <div class="at-campuri"><label for="at-f-grosime">Grosime (mm)<input id="at-f-grosime" type="number" min="0.4" max="50" step="0.1" value="${p.grosime}"></label></div>
         <div class="at-rand"><span class="mic">Știfturi:</span>${seg("at-f-stifturi", [["nu", "Fără"], ["da", "Pe grilă"]], p.stifturi === "da" ? "da" : "nu")}</div>
-        <div class="at-rand"><span class="mic">Dedesubt:</span>${seg("at-f-locasuri", [["nu", "Plin"], ["da", "Cu locașuri"]], p.locasuri === "da" ? "da" : "nu")}</div>`
-          + (p.stifturi === "da" || p.locasuri === "da" ? `<div class="at-rand"><span class="mic">Grila:</span>${seg("at-f-grila", [["centru", "Centrată pe formă"], ["foaie", "Ca în foaia cvs2"]], p.grila === "foaie" ? "foaie" : "centru")}</div>` : "")
+        <div class="at-rand"><span class="mic">Dedesubt:</span>${seg("at-f-locasuri", [["nu", "Plin"], ["da", "Cu locașuri"], ["tuburi", "Gol, cu tuburi"]], jos || "nu")}</div>`
+          + (p.stifturi === "da" || jos ? `<div class="at-rand"><span class="mic">Grila:</span>${seg("at-f-grila", [["centru", "Centrată pe formă"], ["foaie", "Ca în foaia cvs2"]], p.grila === "foaie" ? "foaie" : "centru")}</div>` : "")
           + (p.stifturi === "da" ? `<p class="mic" id="at-f-stifturi-info"></p>
         <p class="mic">Știfturi LEGO pe fața de sus, la 8 mm unul de altul, doar unde încap întregi. Centrată pe formă: grila stă simetric pe formă, cu cât mai multe știfturi (un dreptunghi de 16 × 32 mm iese ca o placă 2 × 4). Ca în foaia cvs2: știfturile stau la 4 mm de colțul foii și apoi din 8 în 8, ca o grilă de 8 mm din desen.</p>` : "")
-          + (p.locasuri === "da" ? `<p class="mic" id="at-f-locasuri-info"></p>
-        <p class="mic">Locașuri rotunde în fața de jos, pe aceeași grilă cu știfturile, doar unde încap întregi: forma se prinde peste știfturile unei plăci LEGO, drept pe ele (nu și decalat), iar știfturile ei stau chiar deasupra locașurilor. Locașul are jocul și adâncimea din profilul imprimantei și cere 0,8 mm de material deasupra.</p>` : "") : "");
+          + (jos === "da" ? `<p class="mic" id="at-f-locasuri-info"></p>
+        <p class="mic">Locașuri rotunde în fața de jos, pe aceeași grilă cu știfturile, doar unde încap întregi: forma se prinde peste știfturile unei plăci LEGO, drept pe ele (nu și decalat), iar știfturile ei stau chiar deasupra locașurilor. Locașul are jocul și adâncimea din profilul imprimantei și cere 0,8 mm de material deasupra.</p>` : "")
+          + (jos === "tuburi" ? `<p class="mic" id="at-f-locasuri-info"></p>
+        <p class="mic">Fundul unei cărămizi LEGO, sub celulele de 8 × 8 mm care încap întregi în formă, pe aceeași grilă cu știfturile: pereți, tuburi între patru știfturi și știfturi mici pe rândurile late de unul, ca la „Gol, cu tuburi” al cărămizilor. Restul formei rămâne plin. Forma se prinde peste știfturi și decalat, ca o cărămidă; golul urcă până la 1 mm sub fața de sus.</p>` : "") : "");
       // câte știfturi și locașuri are piesa: aceleași locuri ca ea (grila e aleasă întâi după locașuri, apoi după știfturi); și
       // după o grosime nouă, care poate lăsa forma prea subțire pentru locașuri
       const locuriForma = (): void => {
-        if (p.stifturi === "da" || p.locasuri === "da") {
+        if (p.stifturi === "da" || jos) {
           const l = Lego.formaLocuri(p);
           if (p.stifturi === "da") {
             const k = l.stifturi.length;
@@ -1158,6 +1161,12 @@ var Atelier3D = (function () {
               : k ? tr`${k} ${k === 1 ? tr("locaș") : tr("locașuri")} pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.`
               : tr("Niciun locaș nu încape sub formă.");
           }
+          if (jos === "tuburi") {
+            const k = l.locasuri.length;
+            $("#at-f-locasuri-info").textContent = p.grosime < l.grosimeMinima - 1e-9 ? tr`Forma e prea subțire pentru fundul gol: cere cel puțin ${fmt(l.grosimeMinima)} mm.`
+              : k ? tr`${k} ${k === 1 ? tr("celulă") : tr("celule")} de 8 × 8 mm, doar unde încap întregi: știfturile de dedesubt stau între pereți și tuburi, ca la o cărămidă.`
+              : tr("Nicio celulă de 7,8 × 7,8 mm nu încape sub formă.");
+          }
         }
       };
       if (refuz) $("#at-forma-refuz").textContent = refuz;
@@ -1167,7 +1176,7 @@ var Atelier3D = (function () {
         $("#at-f-grosime").onchange = ev => { const v = +(ev.target as HTMLInputElement).value; if (v >= 0.4 && v <= 50) { p.grosime = Math.round(v * 10) / 10; locuriForma(); schimbat(); } };
         $("#at-f-stifturi").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.stifturi = b.dataset.v!; editor(); schimbat(); };
         $("#at-f-locasuri").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.locasuri = b.dataset.v!; editor(); schimbat(); };
-        if (p.stifturi === "da" || p.locasuri === "da") $("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; editor(); schimbat(); };
+        if (p.stifturi === "da" || jos) $("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; editor(); schimbat(); };
         locuriForma();
       }
     } else if (t === "ax") {

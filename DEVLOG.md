@@ -19382,6 +19382,24 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
   documente.
 
+## 2026-12-05 — Felia 3.Cw: fundul gol, cu tuburi, sub forma din cvs2 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cv).
+**Started:** 05.12, 14:50. **Completed:** 05.12, 16:20 (ora României).
+
+- **ADR 0343** (primul din intervalul 0340–0349 al liniei după cel plin al pluginului), propus cu recomandările aplicate: sub
+  formă, cărămida din celulele de 8 × 8 mm care încap întregi (pătratul de 7,8 mm), golită ca la cărămizile atelierului;
+  restul formei plin; golul până la 1 mm sub fața de sus (cel puțin 3,1 mm); grila întâi după celule; implicit „Plin”.
+- **Motorul:** `fundGol`, `distMargineLinf`, `celulaGol`, `grosimeGol`, `josForma`; `locuriForma` cu `jos`; `dinCvs2` cu
+  `locasuri: "tuburi"`; `formaLocuri`. **Atelierul:** „Dedesubt: Plin / Cu locașuri / Gol, cu tuburi”, numărul celulelor,
+  numele, câmpul ținut.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.fundGolForma.test.ts` (11; dreptunghiul cât o placă e chiar placa 2 × 4
+  a atelierului, punct cu punct), mostrele și perechea din `trenulet.prinderi.test.ts`, `trenulet.fundGol.spec.ts` (3, și în
+  engleză).
+- **Otrăvurile:** `3.Cw.py`, 34 / 34 (plus martorul, scăpat); F03 scăpase (proba se uita la un singur colț al inelului), prinsă
+  pe toate patru colțurile. Ancorele mutate din `3.Cq.py` (șase), `3.Cv.py` (unsprezece) și `3.Xe.py` (E19), rulate din nou.
+- **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.59.0, 606 993 de octeți); aplicația, neatinsă.
+
 ## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul
