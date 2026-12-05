@@ -413,7 +413,13 @@ function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCa
     if (typeof p === 'string') return p;
     const v = [...p.coada];
     const c0 = p.cap[0] as VarfDoc;
-    if (p.cap.length > r.length) v.push(c0);
+    if (p.cap.length > r.length) {
+      // Capul a primit un nod nou în față (începutul pe un arc sau o cubică): la prelungire (d = 0) el cade chiar pe capătul
+      // cozii, deci rămâne un singur nod acolo, cu segmentul capului (recenzia 10.3↑q–r: altfel, o linie de lungime zero).
+      const u = v[v.length - 1] as VarfDoc;
+      if (dist(u.p, c0.p) <= ACELASI) v[v.length - 1] = { ...u, s: c0.s };
+      else v.push(c0);
+    }
     else v[0] = { ...(v[0] as VarfDoc), p: c0.p };
     if (v.length > 2 && dist((v[v.length - 1] as VarfDoc).p, (v[0] as VarfDoc).p) <= ACELASI) v.pop();
     return { ...prima.forma, inchis: true, varfuri: v };

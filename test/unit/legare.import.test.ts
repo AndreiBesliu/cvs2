@@ -58,9 +58,13 @@ test('golul de 2 mm rămâne; un T rămâne nelegat; straturile diferite nu se l
   const t = leagaCapeteleImport([d([0, 0], [50, 0]), d([50, 0], [100, 0]), d([50, 40], [50, 0])]);
   assert.equal(t.cai.length, 3);
   assert.equal(t.t, 1);
-  const s = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'A' }, { ...d([50, 0], [50, 40]), nume: 'B' }]);
+  const s = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'A' }, { ...d([50, 0], [50, 40]), nume: 'B' }], true);
   assert.equal(s.cai.length, 2);
-  const l = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'A' }, { ...d([50, 0], [50, 40]), nume: 'A' }]);
+  // Fără straturi (SVG: numele e `id`-ul fiecărui element, recenzia 10.3↑q–r), numele nu despart nimic.
+  const fs = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'path1' }, { ...d([50, 0], [50, 40]), nume: 'path2' }]);
+  assert.equal(fs.cai.length, 1);
+  assert.equal(fs.cai[0]!.nume, 'path1');
+  const l = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'A' }, { ...d([50, 0], [50, 40]), nume: 'A' }], true);
   assert.equal(l.cai.length, 1);
   assert.equal(l.cai[0]!.nume, 'A');
   const b = Math.tan(Math.PI / 8);
@@ -75,6 +79,22 @@ test('nimic de legat: aceleași căi, în aceeași ordine; o linie dus-întors n
   const cai = [d([0, 0], [10, 0]), d([20, 0], [30, 0])];
   const r = leagaCapeteleImport(cai);
   assert.deepEqual(r.cai, cai);
+  const z = [d([0, 0], [50, 0]), d([50, 0], [0, 0])];
+  assert.deepEqual(leagaCapeteleImport(z).cai, z);
+});
+
+test('două semicercuri pe căi separate: un cerc închis, nu un dus-întors (recenzia 10.3↑q–r: judecata după arie)', () => {
+  // (0, 0) –arc 180°→ (10, 0) și (10, 0) –arc 180°→ (0, 0), același sens: cercul de rază 5, aria 25π.
+  const a = (x: number, y: number): Varf => ({ p: { x, y }, s: { tip: 'A', bulge: 1 } });
+  const r = leagaCapeteleImport([d(a(0, 0), [10, 0]), d(a(10, 0), [0, 0])]);
+  assert.equal(r.cai.length, 1, JSON.stringify(r.cai));
+  assert.equal(r.cai[0]!.inchis, true);
+  assert.equal(r.cai[0]!.varfuri.length, 2);
+  assert.deepEqual([r.legate, r.rezultate, r.inchise], [2, 1, 1]);
+  // O singură cale fără Z, care se întoarce în punctul de plecare prin două arce: tot un cerc închis.
+  const una = leagaCapeteleImport([d(a(0, 0), a(10, 0), [0, 0])]);
+  assert.ok(una.cai.length === 1 && una.cai[0]!.inchis === true && una.cai[0]!.varfuri.length === 2, JSON.stringify(una.cai));
+  // Două linii dus-întors rămân cum erau (fără arie).
   const z = [d([0, 0], [50, 0]), d([50, 0], [0, 0])];
   assert.deepEqual(leagaCapeteleImport(z).cai, z);
 });
@@ -97,6 +117,12 @@ test('prin ușile SVG și PDF: bifa oprită lasă cele patru linii deschise; bif
   const f = { nume: 'linii.svg', octeti: svg };
   const fara = previzualizareSvg(f, 96, 'ro');
   assert.ok(fara.ok && fara.format === 'svg' && fara.deschise === 4 && fara.legate === undefined, JSON.stringify(fara).slice(0, 200));
+  // Căile cu `id` (Inkscape): numele lor nu sunt straturi (recenzia 10.3↑q–r), deci se leagă la fel.
+  const cuId = previzualizareSvg({ nume: 'id.svg', octeti: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="200mm" viewBox="0 0 200 200">'
+    + '<path id="path1" d="M10 10 H60"/><path id="path2" d="M60 10 V60"/><path id="path3" d="M10 60 H60"/><path id="path4" d="M10 60 V10"/></svg>') }, 96, 'ro', true);
+  assert.ok(cuId.ok && cuId.format === 'svg', JSON.stringify(cuId).slice(0, 200));
+  assert.deepEqual([cuId.deschise, cuId.exterioare], [0, 1]);
+  assert.deepEqual(cuId.legate, { legate: 4, rezultate: 1, inchise: 1, t: 0 });
   const cu = previzualizareSvg(f, 96, 'ro', true);
   assert.ok(cu.ok && cu.format === 'svg', JSON.stringify(cu).slice(0, 200));
   assert.deepEqual([cu.deschise, cu.exterioare, cu.interioare], [0, 1, 0]);
@@ -110,4 +136,18 @@ test('prin ușile SVG și PDF: bifa oprită lasă cele patru linii deschise; bif
   assert.deepEqual([pc.deschise, pc.exterioare], [0, 1]);
   assert.deepEqual(pc.legate, { legate: 4, rezultate: 1, inchise: 1, t: 0 });
   assert.ok(Math.abs(pc.latime - 50 * 25.4 / 72) < 1e-9, `${pc.latime}`);
+  // La PDF, numele căii e stratul (OCG): un L pe două straturi rămâne două căi, pe același strat se leagă.
+  const { pdf, flux } = await import('./ajutor-pdf.ts');
+  const straturi = (m2: string) => ({ nume: 'straturi.pdf', octeti: new Uint8Array(pdf([
+    '<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R 6 0 R] /D << >> >> >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R /Resources << /Properties << /M1 5 0 R /M2 6 0 R >> >> >>',
+    flux('', `/OC /M1 BDC 10 10 m 60 10 l S EMC /OC /${m2} BDC 60 10 m 60 60 l S EMC`),
+    '<< /Type /OCG /Name (Taiere) >>',
+    '<< /Type /OCG /Name (Gravare) >>',
+  ])) });
+  const doua = await previzualizarePdf(straturi('M2'), undefined, { leaga: true });
+  assert.ok(doua.ok && doua.format === 'pdf' && doua.deschise === 2, JSON.stringify(doua).slice(0, 300));
+  const unul = await previzualizarePdf(straturi('M1'), undefined, { leaga: true });
+  assert.ok(unul.ok && unul.format === 'pdf' && unul.deschise === 1, JSON.stringify(unul).slice(0, 300));
 });

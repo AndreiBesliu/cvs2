@@ -131,6 +131,23 @@ test('o cale aleasă singură, închisă prin prelungire: pătratul de 40 × 40'
   assert.ok(Math.abs(Math.abs(arie / 2) - 1600) < 1e-9, `aria ${arie / 2}`);
 });
 
+test('o cale aleasă singură, care începe cu un arc, închisă prin prelungire: un singur nod în colț (recenzia 10.3↑q–r)', () => {
+  // (50, 10) –arc orar→ (40, 0) → (0, 0) → (0, 40) → (30, 40): tangenta la start (0, −1), deci golul vine din (0, 1); capătul
+  // spre (1, 0); se întâlnesc în (50, 40). Cinci vârfuri, fără două la rând în același punct (o linie de lungime zero).
+  const arc: VarfDoc = { p: { x: 50, y: 10 }, s: { tip: 'A', bulge: -B22 } };
+  const d = docDin(STOC, f('u', deschisa(arc, [40, 0], [0, 0], [0, 40], [30, 40])));
+  const fo = forma(leagaCaile(d, alese('u'), O({ legatura: 'prelungire' })), 'u');
+  assert.equal(fo.inchis, true);
+  const p = puncte(fo);
+  p.forEach((q, i) => {
+    const r = p[(i + 1) % p.length] as [number, number];
+    assert.ok(Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-6, `vârfurile ${i} și ${(i + 1) % p.length}: ${JSON.stringify(p)}`);
+  });
+  assert.equal(p.length, 5, JSON.stringify(p));
+  assert.ok(p.some((q) => Math.hypot(q[0] - 50, q[1] - 40) < 1e-9), `colțul (50, 40): ${JSON.stringify(p)}`);
+  assert.equal(fo.varfuri.filter((v) => v.s.tip === 'A').length, 1, 'arcul rămâne');
+});
+
 test('capătul pe un arc: tangenta arcului; arcul rămâne, prelungirea e o linie nouă', () => {
   const arc: VarfDoc = { p: { x: 40, y: -10 }, s: { tip: 'A', bulge: B22 } };
   const par = docDin(STOC, f('a', deschisa(arc, [50, 0])), f('b', deschisa([60, 10], [60, 50])));

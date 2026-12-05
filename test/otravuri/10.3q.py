@@ -37,6 +37,9 @@ o('Q15', L, "    if (v.length > 2 && dist((v[v.length - 1] as VarfDoc).p, (v[0] 
 o('Q16', L, "    else v[0] = { ...(v[0] as VarfDoc), p: c0.p };", "    else v[0] = v[0] as VarfDoc;", 'legatura', 'la închidere, începutul nu se mută')
 o('Q17', L, "|| (o.legatura === 'racordare' && !marimeLegaturaBuna(o.raza))", "", 'legatura', 'raza 0 trece')
 o('Q18', L, ": o.legatura === 'tesitura' ? o.tesitura / scara :", ": o.legatura === 'tesitura' ? o.raza / scara :", 'legatura', 'teșitura folosește raza')
+# Recenzia lui 10.3↑q–r: închiderea prin prelungire a unei căi care începe cu un arc nu dublează nodul din colț.
+o('Q19', L, "      if (dist(u.p, c0.p) <= ACELASI) v[v.length - 1] = { ...u, s: c0.s };\n      else v.push(c0);",
+  "      v.push(c0);", 'legatura', 'colțul închiderii dublat, cu o linie de lungime zero')
 # Interfața (e2e).
 o('U01', P, "    legatura: FELURI_LEGATURA.includes(x['legatura'] as FelLegatura) ? x['legatura'] as FelLegatura : 'linie',",
   "    legatura: 'linie',", 'e2e', 'felul legăturii nu se ține')

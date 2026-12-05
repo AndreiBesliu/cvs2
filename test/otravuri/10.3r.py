@@ -25,17 +25,25 @@ o('R03', L, "  if (s.tip === 'A') return { tip: 'A', bulge: -s.bulge };", "  if 
 o('R04', L, "      const X = kS < kD ? u.p : q.p;", "      const X = kS > kD ? u.p : q.p;", 'import', 'nodul e capătul căii de mai târziu')
 o('R05', L, "      r[st] = { p: X, s: q.s.tip === 'C' ? { tip: 'C', c1: mutat(q.s.c1, dQ), c2: q.s.c2 } : q.s };",
   "      r[st] = { p: X, s: q.s };", 'import', 'mânerul cubicei nu vine cu capătul')
-o('R07', L, "      if (varfuri.length < 3) continue;\n", "", 'import', 'dus-întors se închide fără arie')
+o('R07', L, "      if (!(Math.abs(arieCuSemn({ inchis: true, varfuri })) > tol * tol)) continue;\n", "", 'import', 'dus-întors se închide fără arie')
 o('R08', L, "  const rez = cai.flatMap((c, k) => (inLoc.has(k) ? [inLoc.get(k) as CaleImport] : scoase.has(k) ? [] : [c]));",
   "  const rez = [...cai.flatMap((c, k) => (scoase.has(k) ? [] : [c])), ...inLoc.values()];", 'import', 'calea legată ajunge la capătul listei')
 o('R10', C, "  const l = legate(r.cai, leaga);", "  const l = legate(r.cai, false);", 'import', 'ușa SVG nu leagă')
-o('R11', C, ", o.leaga === true);\n  const c = comune(f, l.cai, r.marime);", ", false);\n  const c = comune(f, l.cai, r.marime);", 'import', 'ușa PDF nu leagă')
+o('R11', C, ", o.leaga === true, true);\n  const c = comune(f, l.cai, r.marime);", ", false, true);\n  const c = comune(f, l.cai, r.marime);", 'import', 'ușa PDF nu leagă')
 o('R12', C, "  if (!leaga) return { cai };", "  if (false) return { cai };", 'import', 'fără bifă, se leagă oricum')
 # Interfața (e2e).
 o('U01', I, "      legare={{ bifat: dialog.leaga === true, onSchimba: (leaga) => { tineLeaga(leaga); recitesteCu({ leaga }); } }}",
   "      legare={{ bifat: dialog.leaga === true, onSchimba: (leaga) => { recitesteCu({ leaga }); } }}", 'e2e', 'bifa nu se ține')
 o('U03', D, "              onChange={(e) => { legare.onSchimba(e.target.checked); }} />", "              onChange={() => undefined} />", 'e2e', 'bifa nu face nimic')
 o('U04', 'src/ui/actiuniImport.ts', "...(leaga ? { leaga } : {}),\n      };", "\n      };", 'e2e', 'acțiunea nu duce alegerea la uși')
+
+# Recenzia lui 10.3↑q–r: numele SVG (`id`) nu sunt straturi; închiderea după arie.
+o('R13', L, "  const strat = (j: number): string => (peStraturi ? (cai[des[j >> 1] as number] as CaleImport).nume ?? '' : '');",
+  "  const strat = (j: number): string => (cai[des[j >> 1] as number] as CaleImport).nume ?? '';", 'import', 'id-urile SVG despart căile')
+o('R14', C, ", o.leaga === true, true);\n  const c = comune(f, l.cai, r.marime);", ", o.leaga === true);\n  const c = comune(f, l.cai, r.marime);", 'import',
+  'PDF fără straturi')
+o('R15', L, "      if (!(Math.abs(arieCuSemn({ inchis: true, varfuri })) > tol * tol)) continue;\n", "      if (varfuri.length < 3) continue;\n", 'import',
+  'judecata după numărul vârfurilor: două semicercuri rămân deschise')
 
 SETURI = {
     'import': ['test/unit/legare.import.test.ts'],

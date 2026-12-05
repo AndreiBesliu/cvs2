@@ -1,11 +1,12 @@
-import type { Punct, Segment, Varf } from '../geom/contur.ts';
+import { arieCuSemn, type Punct, type Segment, type Varf } from '../geom/contur.ts';
 import { REZOLUTIE } from '../geom/toleranta.ts';
 import type { CaleImport } from './piesa.ts';
 
 /**
  * Legarea capetelor la importul SVG și PDF (ADR 0182 §7, felia 10.3↑r), la cerere (bifa din fereastra importului, oprită
  * implicit: fișierul spune ce e). Regulile legării căilor (ADR 0182 §2), doar prin lipire, ca importul DXF (ADR 0101 §7):
- * - căile deschise ale aceluiași strat (numele elementului, la PDF; fără nume, toate împreună) cu capetele la cel mult `tol`
+ * - căile deschise ale aceluiași strat (`peStraturi`, la PDF: numele căii e stratul; la SVG numele e `id`-ul fiecărui
+ *   element, deci nu desparte nimic: toate împreună) cu capetele la cel mult `tol`
  *   (0,01 mm) devin o cale; doar câte două capete într-un punct (trei sau mai multe, un T, rămân nelegate, numărate);
  * - nodul lipirii e capătul căii mai devreme în fișier; mânerul unei cubice vine cu capătul ei;
  * - calea legată are sensul primei căi din fișier și îi ia locul (și numele); un lanț ale cărui capete se întâlnesc e închis;
@@ -34,7 +35,7 @@ function inversate(v: readonly Varf[]): Varf[] {
   return v.map((_, j) => ({ p: (v[n - 1 - j] as Varf).p, s: j === n - 1 ? { tip: 'L' } : intors((v[n - 2 - j] as Varf).s) }));
 }
 
-export function leagaCapeteleImport(cai: readonly CaleImport[], tol = REZOLUTIE): LegareImport {
+export function leagaCapeteleImport(cai: readonly CaleImport[], peStraturi = false, tol = REZOLUTIE): LegareImport {
   // Căile deschise, cu ordinea lor în fișier; capătul j: calea j >> 1, începutul (j par) sau sfârșitul (j impar).
   const des = cai.flatMap((c, k) => (c.inchis === false && c.varfuri.length >= 2 ? [k] : []));
   const n = des.length;
@@ -42,7 +43,7 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], tol = REZOLUTIE)
     const v = (cai[des[j >> 1] as number] as CaleImport).varfuri;
     return (j & 1 ? v[v.length - 1] as Varf : v[0] as Varf).p;
   };
-  const strat = (j: number): string => (cai[des[j >> 1] as number] as CaleImport).nume ?? '';
+  const strat = (j: number): string => (peStraturi ? (cai[des[j >> 1] as number] as CaleImport).nume ?? '' : '');
   const tata = Array.from({ length: 2 * n }, (_, i) => i);
   const radacina = (i: number): number => {
     let r = i;
@@ -144,8 +145,9 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], tol = REZOLUTIE)
       const ina = varfuri[varfuri.length - 1] as Varf;
       if (ina.s.tip === 'C') varfuri[varfuri.length - 1] = { p: ina.p, s: { tip: 'C', c1: ina.s.c1, c2: mutat(ina.s.c2, dU) } };
       varfuri[0] = { p: X, s: v0.s.tip === 'C' ? { tip: 'C', c1: mutat(v0.s.c1, d0), c2: v0.s.c2 } : v0.s };
-      // Dus-întors (fără arie): căile rămân cum erau.
-      if (varfuri.length < 3) continue;
+      // Dus-întors (fără arie): căile rămân cum erau. După arie, nu după numărul vârfurilor: două semicercuri fac un cerc
+      // (recenzia 10.3↑q–r).
+      if (!(Math.abs(arieCuSemn({ inchis: true, varfuri })) > tol * tol)) continue;
     }
     const prima = cai[des[(L[0] as { i: number }).i] as number] as CaleImport;
     inLoc.set(Math.min(...bucati.map((x) => x.k)), { ...prima, varfuri, inchis });

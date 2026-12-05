@@ -37,9 +37,9 @@ export type OptiuniPrevizualizare = {
 };
 
 /** Căile ușii, cu capetele legate la cerere (felia 10.3↑r), și ce s-a legat; fără cerere, aceleași căi. */
-function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: { legate: number; rezultate: number; inchise: number; t: number } } {
+function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean, peStraturi = false): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: { legate: number; rezultate: number; inchise: number; t: number } } {
   if (!leaga) return { cai };
-  const r = leagaCapeteleImport(cai);
+  const r = leagaCapeteleImport(cai, peStraturi);
   return { cai: r.cai, legate: { legate: r.legate, rezultate: r.rezultate, inchise: r.inchise, t: r.t } };
 }
 
@@ -118,7 +118,7 @@ export async function previzualizarePdf(f: FisierImport, pagina?: number, o: Opt
   const vectori = r.ok || r.cod !== 'gol';
   if ((r.imagini ?? 0) > 0 && (o.imagine === true || !vectori)) return imagineaPaginii(f, pagina, o, vectori);
   if (!r.ok) return { ...r, format: 'pdf' };
-  const l = legate(r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, ...(c.strat ? { nume: c.strat.slice(0, PLAFON.numeLungime) } : {}) })), o.leaga === true);
+  const l = legate(r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, ...(c.strat ? { nume: c.strat.slice(0, PLAFON.numeLungime) } : {}) })), o.leaga === true, true);
   const c = comune(f, l.cai, r.marime);
   if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'pdf', pagini: r.pagini, avertismente: r.avertismente, imagini: r.imagini };
   return { ...c, format: 'pdf', pagini: r.pagini, pagina: r.pagina, straturi: r.straturi, avertismente: r.avertismente, imagini: r.imagini, ...(l.legate ? { legate: l.legate } : {}) };
