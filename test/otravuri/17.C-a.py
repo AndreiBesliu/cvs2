@@ -54,5 +54,6 @@ o('A14', DX, "      ...(burghiu !== null ? [t('motiv.gaurire.burghiu', { cerc: f
 
 SETURI = {
     'burghiu': ['test/unit/gaurire.burghiu.test.ts', 'test/unit/gravare.test.ts', 'test/unit/alegereFreza.test.ts', 'test/unit/freza.test.ts'],
-    'e2e': ['test/e2e/gaurire.spec.ts'],
 }
+# Setul „e2e” e lista `E2E` (scripts/otravuri.py): fără ea, Playwright ar rula toată suita, pe un lucrător.
+E2E = ['test/e2e/gaurire.spec.ts']
