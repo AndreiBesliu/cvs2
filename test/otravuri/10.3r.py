@@ -62,6 +62,10 @@ o('R21', T, "    x.t > 0 ? t('editare.legare.nelegate.t', { n: x.t }) : '',", " 
   'text', 'un singur T nu se spune')
 o('R22', 'src/i18n/editare.en.ts', "{ one: '{n} gap too wide for the joining options', other: '{n} gaps too wide for the joining options' }",
   "{ one: '{n} gap too wide for the joining options', other: '{n} pairs whose ends do not meet ahead of them' }", 'text', 'în engleză, golul spus ca alt refuz')
+o('R23', 'src/i18n/editare.ro.ts', "    few: '{n} perechi cu capetele pe aceeași dreaptă',\n    other: '{n} de perechi cu capetele pe aceeași dreaptă',",
+  "    few: '{n} perechi cu capetele pe aceeași dreaptă',\n    other: '{n} perechi cu capetele pe aceeași dreaptă',", 'text', 'fără „de” de la 20')
+o('R24', 'src/i18n/editare.ro.ts', "    one: '{n} gol prea mare pentru opțiunile legării',", "    one: '{n} goluri prea mari pentru opțiunile legării',", 'text',
+  '„1 goluri”, ca înainte')
 
 SETURI = {
     'import': ['test/unit/legare.import.test.ts'],
