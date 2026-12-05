@@ -252,3 +252,58 @@ test('Setări: prefixele razei și diametrului, linia razei, inch în fracții; 
   await expect(c).toHaveAttribute('data-text', 'R19/32');
   await expect(proba.locator('[data-fel="orizontala"]')).toHaveAttribute('data-text', '4 3/4');
 });
+
+/**
+ * Cererea owner-ului din 05.12.2026 (felia 10.4↑n): „am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza”. La
+ * Automată, centrul cercului și cadranul lui dădeau o cotă orizontală, care la rotirea cercului cu 30° arăta r · cos 30°.
+ * Acum dau raza: legată, urmează cercul rotit și rămâne R15. Orizontala aleasă anume rămâne orizontală (12,99 la 30°).
+ */
+test('Automată din centrul cercului la cadranul lui: raza, care rămâne R15 după rotirea cercului cu 30° și cu 90°', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await alegeCote(page, 'automata');
+  await clic(page, C);
+  await clic(page, { x: C.x + 15, y: C.y });
+  await expect(strat(page)).toHaveAttribute('data-fix', 'raza');
+  await expect(sfat(page)).toContainText('Du cifra unde vrei');
+  await clic(page, { x: C.x + 25, y: C.y + 4 });
+  await expect(cote(page)).toHaveCount(1);
+  const raza = cote(page).first();
+  await expect(raza).toHaveAttribute('data-fel', 'raza');
+  await expect(raza).toHaveAttribute('data-text', 'R15');
+  // În ordinea cealaltă (cadranul de sus, apoi centrul): tot raza, cu săgeata pe cerc, nu în centru.
+  await clic(page, { x: C.x, y: C.y + 15 });
+  await clic(page, C);
+  await expect(strat(page)).toHaveAttribute('data-fix', 'raza');
+  await clic(page, { x: C.x + 4, y: C.y + 25 });
+  await expect(cote(page)).toHaveCount(2);
+  const sus = cote(page).nth(1);
+  await expect(sus).toHaveAttribute('data-fel', 'raza');
+  const varf = (await sus.locator('polygon.cota-capat').first().getAttribute('points'))?.split(' ')[0]?.split(',').map(Number) ?? [];
+  const peCerc = await peEcran(page, { x: C.x, y: C.y + 15 });
+  expect(Math.hypot((varf[0] ?? 0) - peCerc.x, (varf[1] ?? 0) - peCerc.y)).toBeLessThan(1);
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(1);
+
+  // Martorul: orizontala aleasă anume, între aceleași puncte.
+  await page.getByTestId('cote-fel-orizontala').click();
+  await clic(page, C);
+  await clic(page, { x: C.x + 15, y: C.y });
+  await clic(page, { x: C.x + 7, y: C.y - 8 });
+  await expect(cote(page)).toHaveCount(2);
+  const oriz = cote(page).nth(1);
+  await expect(oriz).toHaveAttribute('data-fel', 'orizontala');
+  await expect(oriz).toHaveAttribute('data-text', '15');
+
+  await page.locator('[data-unealta="selectie"]').click();
+  await clic(page, pePolar(C, 15, 200));
+  const rotire = page.locator('[data-camp="rotire"]');
+  for (const [grade, orizontala] of [['30', '12,99'], ['90', '0']] as const) {
+    await rotire.fill(grade);
+    await rotire.press('Enter');
+    await expect(rotire).toHaveValue(grade);
+    await expect(raza).toHaveAttribute('data-text', 'R15');
+    await expect(raza).toHaveAttribute('data-stare', 'legata');
+    await expect(oriz).toHaveAttribute('data-text', orizontala);
+  }
+});
