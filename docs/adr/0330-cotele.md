@@ -1047,5 +1047,7 @@ centrului, „245,24”, adică 283,17 · cos 30°, cu linia rămasă orizontal�
 - **După unire (felia 10.4↑n-2, din recenzia independentă a unirii, rularea 47514468890):** raza pusă de Automată cedează la
   **Shift**, care dă aliniata oricum, cum scrie manualul (§4): centrul, cadranul, apoi al treilea clic cu Shift dau cota
   aliniată (15), nu raza (R15). Rază, aleasă anume, și unghiul din Automată nu se schimbă la Shift. Manualul spune limpede că
-  raza vine dintr-un punct numit al cercului (cadran, vârf, mijloc), nu dintr-unul pus pe contur cu Ctrl. Proba:
+  raza vine dintr-un punct numit al cercului (cadran, vârf, mijloc), nu dintr-unul pus pe contur cu Ctrl, cu cotele noi
+  legate (setarea implicită); cu setarea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza (§4 de mai sus;
+  fraza condiționată, din recenzia independentă a lui 10.4↑n-2, rularea 47530658637). Proba:
   `cote.cerc.spec.ts`, căzută pe aplicația dinainte; otrăvurile: `test/otravuri/10.4n-2.py`.
