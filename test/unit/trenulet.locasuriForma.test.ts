@@ -155,13 +155,14 @@ test('găurile: pătratul 40 cu gaura 16 are 16 locașuri, niciunul la mai puți
 });
 
 test('plasa: închisă, fără fețe întoarse', () => {
-  for (const [c, d] of [
+  const cazuri: [[number, number][][], Record<string, unknown>][] = [
     [[drept(0, 0, 16, 32)], {}],
     [[drept(0, 0, 16, 32)], { stifturi: 'da' }],
     [[drept(0, 0, 40, 40), drept(12, 12, 28, 28)], { stifturi: 'da', grila: 'foaie' }],
     [[drept(0, 0, 30, 30), drept(5, 5, 25, 25), drept(10, 10, 20, 20)], {}],
-  ] as const) {
-    const r = plasa(forma(c as [number, number][][], d).tri);
+  ];
+  for (const [c, d] of cazuri) {
+    const r = plasa(forma(c, d).tri);
     assert.deepEqual([r.deschise, r.negative], [0, 0]);
   }
 });
