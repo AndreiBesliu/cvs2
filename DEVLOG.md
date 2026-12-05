@@ -19397,3 +19397,13 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
   47525425833, verde; numărul probelor din fișă, îndreptat.
 - Recenziile: 10.3↑q–r a doua (1,39 $, mărunțișuri, pentru 10.3↑r-2), 20.1↑d-2 (1,93 $: înapoi la linie), 10.4↑n-2
   (0,25 $, o frază din manual). Stivele `unire-0512j` (q–r) și `-l` (n-2) în CI; `-k` (d-2) oprită.
+
+## 2026-12-05 — Felia 10.4↑n-2: Shift dă aliniata și între centru și cerc (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a unirii 129, prin sesiunea principală: Shift („aliniată oricum”) și între centrul cercului
+și cadran; manualul, cu punctul numit, în ambele limbi. **Started:** 05.12, 14:50. **Completed:** 05.12, 15:05.
+
+- **Proba întâi:** `cote.cerc.spec.ts` (centrul, cadranul, al treilea clic cu Shift: aliniata 15; fără Shift, R15), căzută pe
+  aplicația dinainte.
+- **Codul:** în `cotaInceputa` (`src/app/Cote.tsx`), raza pusă de Automată cedează la Shift.
+- **Manualul**, în ambele limbi; ADR 0330, fișa etapei 3. **Otrăvurile:** `test/otravuri/10.4n-2.py`.
