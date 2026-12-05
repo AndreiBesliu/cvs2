@@ -19451,6 +19451,17 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.D↑: ADR 0390 propus, laserul ca export vectorial (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (laserul, decizia din 07.10: export vectorial pentru LightBurn /
+RDWorks, fără cod Ruida). **Started:** 05.12, 20:55. **Completed:** 05.12, 21:05 (doar documentul).
+
+- **ADR 0390** propus (primul din intervalul 0390–0399, dat de sesiunea principală): cartonașul „Laser” în fereastra
+  „Exportă”; straturile din rolul CNC (tăiere, marcare, gravare) cu culorile paletei LightBurn; SVG și DXF cu entitățile
+  exacte; puterea și viteza rămân ale programului laserului; feliile pe Z mai târziu. Cinci întrebări; linia merge cu
+  recomandările. Valorile RGB ale paletei LightBurn nu s-au putut citi din container (gazda documentației nu e permisă): se
+  verifică pe LightBurn-ul owner-ului înaintea feliei care le scrie.
+
 ## 2026-12-05 — 17.C↑d: programul băncii de burghie (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (burghiele multiple, ADR 0309 §5). **Started:** 05.12, 20:08,
