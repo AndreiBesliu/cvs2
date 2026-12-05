@@ -115,3 +115,54 @@ test('găurirea se oferă doar pe un rând numai cu cercuri: dreptunghiul n-o ar
   expect(optiuni).not.toContain('gaurire');
   await expect(latura.locator('[data-card]').filter({ has: page.locator('input[value="gaurire"]') })).toContainText('doar pe cercuri');
 });
+
+/**
+ * Găurirea cu burghiul (ADR 0309 §1, felia 17.C↑a): pe rândul găuririi, freza în V merge ca burghiu de la 100°; mai ascuțită,
+ * exportul se oprește, cu motivul. Cu un burghiu, un cerc mai mare decât el e refuzat lângă freză (un burghiu nu merge în
+ * elice). Burghiul Ø30 de 118° pe cercul de Ø30, 10 mm la vârf: ciocănirea în centru (eticheta spune burghiul), iar pe
+ * oracolul simulării, conul la fund, z(q) = −10 + q / tan 59°, nimic în afară.
+ */
+test('găurirea cu burghiul: V-ul de la 100°, cercul mai mare refuzat, conul la fund pe oracolul simulării', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
+  await rand.locator('input[data-camp="latura"][value="gaurire"]').check();
+  await rand.locator('[data-camp="adancime"]').fill('10');
+  await rand.locator('[data-camp="pas"]').fill('3');
+  await rand.locator('[data-camp="diametru"]').fill('30');
+  await rand.locator('[data-camp="forma-scula"]').selectOption('v');
+  const unghi = rand.locator('[data-camp="unghi-v"]');
+  // V90: nu e un burghiu.
+  await unghi.fill('90');
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
+  await expect(page.getByTestId('export-invalid')).toContainText('La găurire merge doar ca burghiu, cu vârful de cel puțin 100°.');
+  // Burghiul de 118°, mai mic decât cercul: refuzat lângă freză, nu în elice.
+  await unghi.fill('118');
+  await rand.locator('[data-camp="diametru"]').fill('20');
+  await expect(rand.locator('[data-grup="freza"] [data-greseala]')).toContainText('Cercul de Ø30 e mai mare decât burghiul (Ø20)');
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
+  // Cât cercul: în centru.
+  await rand.locator('[data-camp="diametru"]').fill('30');
+  await expect(page.locator('[data-buton="exporta"]')).toBeEnabled();
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  await expect(page.getByTestId('export-stare')).toContainText('SHA-256');
+  expect(text).toMatch(/g.?urire cu burghiul, 10 mm/);
+  expect(text).not.toMatch(/\bG[23]\b/);
+  const R = 15, tg = Math.tan((59 * Math.PI) / 180);
+  const g = { x0: 70 - R - 5, y0: 50 - R - 5, latime: 2 * R + 10, inaltime: 2 * R + 10, celula: 0.25 };
+  const o = judeca(text, g, { tip: 'v', diametru: 30, unghi: 118 });
+  let rele = 0, prima = '';
+  for (let j = 0; j < o.ny; j++) {
+    for (let i = 0; i < o.nx; i++) {
+      const x = g.x0 + (i + 0.5) * g.celula, y = g.y0 + (j + 0.5) * g.celula, q = Math.hypot(x - 70, y - 50);
+      if (Math.abs(q - R) < 0.05) continue;
+      const asteptat = q < R ? -10 + q / tg : 0, z = o.z[j * o.nx + i] ?? Number.NaN;
+      if (Math.abs(z - asteptat) > 1e-3) { rele++; if (!prima) prima = `(${x}, ${y}): ${z} în loc de ${asteptat}`; }
+    }
+  }
+  expect(rele, prima).toBe(0);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

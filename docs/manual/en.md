@@ -1991,6 +1991,10 @@ does not have.
   until you change it. A drilling has no tabs, ramp, leads, corner relief or split; holes are cut with the insides.
 - The drilling drawing shows how the app drills with your circles and bit: pecking step by step, or the helix from the side,
   with its turns and the circle the cutter follows. **Clear every … step** appears only where it pecks.
+- **With a drill bit:** choose the **V** shape with the drill's point angle (at least 100°; drill bits are usually 118°), or a
+  drill bit from **My bits**. A drill bit only drills at the centre, by pecking as above, on a circle its own size; a larger
+  circle is refused next to the bit (a drill bit does not cut sideways, so it cannot go in a helix). **The depth is the
+  point's:** the full-diameter part of the hole is the depth minus the point cone (at 118°, radius · 0.6).
 
 **V-carve.** On closed outlines, Cut also offers **V-carve**: the V bit runs along the middle of the shape (its medial axis)
 and goes down at each point as far as fits between the walls: the depth is the distance to the nearest wall divided by
@@ -2022,8 +2026,8 @@ the reason). Two bits with the same T, the same angle and a different tip are tw
 
 **Engraving on the line.** On the line, the bit can also be a V bit: its centre runs exactly on the vector, at the operation's depth,
 and the groove comes out tip + 2 · depth · tan(θ/2) wide (with V90 at 1 mm: 2 mm), with sloped walls. The bit's cone must reach
-the depth, as in a V-carve. **On a side** (outside, inside, left, right), **in a pocket** or **for drilling**, a V bit is
-refused, with the reason: there the job would offset it like a flat bit, and the wall would not come out where it is drawn
+the depth, as in a V-carve. **On a side** (outside, inside, left, right), **in a pocket** or **for drilling** (except a drill
+bit of at least 100°, see [Drilling](#export)), a V bit is refused, with the reason: there the job would offset it like a flat bit, and the wall would not come out where it is drawn
 (chamfering along an outline comes later).
 
 **Smart engraving** is a V-carve with a flat bottom and an engraving bit: the straight bit clears the inside of the letters,

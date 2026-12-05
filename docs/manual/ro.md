@@ -1923,6 +1923,10 @@ operației, scrisă doar cu mișcări simple (G0, G1, G2, G3), fără ciclurile 
   schimbi. Pe o găurire nu există urechi, rampă, intrări, degajări sau despărțire; găurile se taie cu interioarele.
 - Desenul găuririi arată cum o face aplicația cu cercurile și freza ta: ciocănirea pas cu pas, sau elicea din lateral, cu
   turele și cercul pe care merge freza. **Iese la fiecare al … pas** apare doar unde se ciocănește.
+- **Cu burghiul:** alege forma **în V** cu unghiul vârfului burghiului (de cel puțin 100°; burghiele au de obicei 118°), sau un
+  burghiu din **Frezele mele**. Burghiul găurește doar în centru, cu ciocănirea de mai sus, pe un cerc cât el; un cerc mai
+  mare e refuzat lângă freză (un burghiu nu taie lateral, deci nu merge în elice). **Adâncimea e a vârfului:** partea plină a
+  găurii e adâncimea minus conul vârfului (la 118°, raza · 0,6).
 
 **V-carve-ul.** Pe contururi închise, Tăietura are și **V-carve**: freza în V merge pe mijlocul formei (axa ei medială) și
 coboară în fiecare punct cât încape între pereți: adâncimea e distanța până la cel mai apropiat perete împărțită la
@@ -1954,8 +1958,8 @@ T, același unghi și alt vârf sunt două freze: exportul cere numere diferite.
 
 **Gravarea pe linie.** Pe linie, freza poate fi și în V: centrul ei merge exact pe vector, la adâncimea operației, iar canalul
 iese lat de vârful + 2 · adâncimea · tan(θ/2) (la V90 și 1 mm: 2 mm), cu pereții înclinați. Conul frezei trebuie să ajungă la
-adâncime, ca la V-carve. **Pe o parte** (exterior, interior, stânga, dreapta), **într-un buzunar** sau **la găurire**, freza
-în V e refuzată, cu motivul: acolo lucrarea ar decala-o ca pe o freză plată, iar peretele n-ar ieși unde e desenat (teșirea
+adâncime, ca la V-carve. **Pe o parte** (exterior, interior, stânga, dreapta), **într-un buzunar** sau **la găurire** (afară
+de burghiul de cel puțin 100°, vezi [Găurirea](#export)), freza în V e refuzată, cu motivul: acolo lucrarea ar decala-o ca pe o freză plată, iar peretele n-ar ieși unde e desenat (teșirea
 pe contur vine mai târziu).
 
 **Gravarea inteligentă** (smart engrave) e un V-carve cu fund plat și o freză de gravare: freza dreaptă golește interiorul

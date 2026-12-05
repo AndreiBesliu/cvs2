@@ -283,7 +283,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const cuCiocanire = !h.gaurire || !h.gaurire.cercuri.every((c) => c.fel === 'elice') || h.gaurire.cercuri.length === 0 || !b.retragere;
   // Un cerc pe care freza scrisă nu-l poate găuri (greșeala stă în grupul frezei): diametrul frezei e câmpul de schimbat, deci e
   // marcat greșit și primește focusul la „Du-mă la …” (28.8↑h-2).
-  const gauraRea = h.gaurire?.cercuri.some((c) => c.fel === 'mare' || c.fel === 'mic') ?? false;
+  const gauraRea = h.gaurire?.cercuri.some((c) => c.fel === 'mare' || c.fel === 'mic' || c.fel === 'burghiu') ?? false;
   const desen = (g: GrupExport): ((c: DesenComun) => ReactNode) | undefined => {
     switch (g) {
       case 'freza': return (c) => <DesenFreza c={c} numar={p.numarScula} diametru={citesteNumar(p.diametruScula)} v={p.formaScula === 'v'}

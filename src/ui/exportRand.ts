@@ -980,7 +980,13 @@ export type IntrareHartie = {
   readonly canelura?: ParametriCanelura | undefined; readonly lungimeCale?: number | undefined;
 };
 /** Felul găuririi unui cerc (ADR 0087): ca `felGaurire` din lucrare. */
-export type FelGaurireRand = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'gresit';
+export type FelGaurireRand = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'burghiu' | 'gresit';
+
+/**
+ * Cel mai mic unghi al vârfului cu care o freză în V merge la găurire, ca burghiu (ADR 0309 §1): ca `UNGHI_BURGHIU_MINIM` din
+ * model (interfața nu importă modelul; o probă le compară).
+ */
+export const UNGHI_BURGHIU_RAND = 100;
 /** O mișcare pe Z a ciocănirii: tăind în jos, rapid, sau sus (la Z-ul sigur). */
 export type PasCiocanireRand = { readonly z: number; readonly taie: true } | { readonly z: number | 'sus'; readonly taie: false };
 export type HartieRand = {

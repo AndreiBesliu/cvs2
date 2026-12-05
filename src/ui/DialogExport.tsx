@@ -42,7 +42,7 @@ import {
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
   campuriTextura, campuriTexturaGresite, texturaDinRand,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -740,9 +740,11 @@ export function DialogExport(
     vcarve: p !== undefined && (p.tip !== 'vcarve' || p.formaScula === 'v'),
     // Vârful plat (ADR 0092): de la 0 (ascuțit) până sub diametru.
     varf: p !== undefined && (p.formaScula !== 'v' || ((v, d) => v !== null && d !== null && v >= 0 && v < d)(citesteNumar(p.varfV), citesteNumar(p.diametruScula))),
-    // Freza în V (ADR 0092 §3) taie pe linie, într-un V-carve sau la teșire; pe o parte, într-un buzunar sau la găurire, nu.
+    // Freza în V (ADR 0092 §3) taie pe linie, într-un V-carve sau la teșire; pe o parte sau într-un buzunar, nu. La găurire, doar
+    // ca burghiu, cu vârful de cel puțin `UNGHI_BURGHIU_RAND` (ADR 0309 §1).
     vPeLinie: p !== undefined && (p.formaScula !== 'v' || p.tip === 'vcarve' || p.tip === 'tesire' || p.tip === 'textura'
-      || (p.tip === 'profil' && p.latura === 'pe-linie')),
+      || (p.tip === 'profil' && p.latura === 'pe-linie')
+      || (p.tip === 'gaurire' && (citesteNumar(p.unghiV) ?? 0) >= UNGHI_BURGHIU_RAND)),
     // Bila și toroidala (ADR 0303): pe linie (canelura, 16.A↑e-4), în buzunar, fără freze de rest și fără incrustație cu
     // pereți drepți (16.A↑e-5), și pe o parte, cu adâncimea cel puțin raza colțului (16.A↑e-6).
     // Profilul desenat (ADR 0304, felia 16.A↑f-3): deocamdată doar pe linie; aceeași verificare a formei, cu motivul lui.
@@ -984,6 +986,8 @@ export function DialogExport(
     grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0, prinFoaie: cuSupracursa && prinFoaie,
     diametruScula: citesteNumar(p.diametruScula), retragere: citesteNumar(p.retragereCompleta), diametre: diametreRand.get(cheie) ?? [],
     ...(p.tip === 'buzunar' ? { forma: formaDinRand(p), pasLateral: citesteNumar(p.pasLateral) } : {}),
+    // Găurirea cu burghiul (ADR 0309 §1): forma spune dacă cercurile mai mari decât freza merg în elice sau se refuză.
+    ...(p.tip === 'gaurire' ? { forma: formaDinRand(p) } : {}),
     ...(p.tip === 'profil' ? { forma: formaDinRand(p), peOParte: p.latura !== 'pe-linie' } : {}),
     ...(decalareDinRand(p) !== undefined && motivDecalareRand(p) === null ? { decalare: decalareDinRand(p) } : {}),
     // Capetele canelurii (felia 16.B↑b): trecerile lor, pe cea mai scurtă cale a rândului.
@@ -993,17 +997,21 @@ export function DialogExport(
    * Cercurile unei găuriri pe care freza scrisă nu le poate găuri (ADR 0087): cel mai mare peste două diametre, cel mai mic sub
    * freză. Le spune fișa, lângă freză, și opresc Exportă înainte de clic (ADR 0291, felia 28.8↑h).
    */
-  const cercuriRele = (cheie: string, p: Rand | undefined): { readonly mare: number | null; readonly mic: number | null } => {
-    if (!p || p.tip !== 'gaurire' || citesteNumar(p.diametruScula) === null) return { mare: null, mic: null };
+  const cercuriRele = (cheie: string, p: Rand | undefined): { readonly mare: number | null; readonly mic: number | null; readonly burghiu: number | null } => {
+    if (!p || p.tip !== 'gaurire' || citesteNumar(p.diametruScula) === null) return { mare: null, mic: null, burghiu: null };
     const c = hartieRandului(cheie, p).gaurire?.cercuri ?? [];
-    return { mare: c.filter((x) => x.fel === 'mare').at(-1)?.diametru ?? null, mic: c.find((x) => x.fel === 'mic')?.diametru ?? null };
+    return {
+      mare: c.filter((x) => x.fel === 'mare').at(-1)?.diametru ?? null, mic: c.find((x) => x.fel === 'mic')?.diametru ?? null,
+      burghiu: c.filter((x) => x.fel === 'burghiu').at(-1)?.diametru ?? null,
+    };
   };
   const motiveGaura = (cheie: string, p: Rand | undefined): string[] => {
-    const { mare, mic } = cercuriRele(cheie, p), D = p ? citesteNumar(p.diametruScula) : null;
+    const { mare, mic, burghiu } = cercuriRele(cheie, p), D = p ? citesteNumar(p.diametruScula) : null;
     if (D === null) return [];
     return [
       ...(mare !== null ? [t('motiv.gaurire.mare', { cerc: fmtFreza.format(mare), freza: fmtFreza.format(D), minim: fmtFreza.format(mare / 2) })] : []),
       ...(mic !== null ? [t('motiv.gaurire.mic', { cerc: fmtFreza.format(mic), freza: fmtFreza.format(D) })] : []),
+      ...(burghiu !== null ? [t('motiv.gaurire.burghiu', { cerc: fmtFreza.format(burghiu), freza: fmtFreza.format(D) })] : []),
     ];
   };
   const gauriBune = operatii.every((o) => motiveGaura(o.cheie, param[o.cheie]).length === 0);

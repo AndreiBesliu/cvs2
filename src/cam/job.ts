@@ -3,7 +3,7 @@ import { oglindeste } from '../model/parte.ts';
 import { conturDeTaiat } from './contur.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
-import { felFrezei, frezeleOperatiei, motivFormaPeOperatie } from '../model/formaFrezei.ts';
+import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
@@ -601,6 +601,9 @@ export function programDinDocument(
       if (f.varf !== undefined && !(f.varf < t.scula.diametru)) {
         return { ok: false, motiv: `${t.idLume}: vârful frezei în V (T${t.scula.numar}), de ${f.varf} mm, trebuie să fie sub diametrul ei (Ø${t.scula.diametru})` };
       }
+      if (motivForma === 'v-pe-linie' && t.tip === 'gaurire') {
+        return { ok: false, motiv: `${t.idLume}: la o găurire, freza în V (T${t.scula.numar}) merge doar ca burghiu, cu vârful de cel puțin ${UNGHI_BURGHIU_MINIM}° (are ${f.unghi}°)` };
+      }
       if (motivForma === 'v-pe-linie') {
         const unde = t.tip === 'buzunar' ? 'într-un buzunar' : t.tip === 'gaurire' ? 'la o găurire' : 'pe o parte';
         return { ok: false, motiv: `${t.idLume}: freza în V (T${t.scula.numar}) taie pe linie sau într-un V-carve; ${unde}, peretele n-ar ieși unde e desenat` };
@@ -1019,10 +1022,11 @@ export function programDinDocument(
       const g = traseuGaurire({
         centru: cerc.centru, diametru: cerc.diametru, diametruScula: D, adancime: t.adancime, pas: t.pas,
         retragereCompleta: op?.retragereCompleta ?? 1, trigonometric: t.sens === 'urcare', ...regimFrezei(t.scula, regim),
+        burghiu: t.scula.forma?.tip === 'v',
       });
       if (!g.ok) return { ok: false, motiv: `${t.idLume}: ${g.motiv}` };
       montata(t);
-      miscari.push({ tip: 'eticheta', text: `${t.idLume}: cerc, găurire${g.fel === 'elice' ? ' în elice' : ''}, ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      miscari.push({ tip: 'eticheta', text: `${t.idLume}: cerc, găurire${g.fel === 'elice' ? ' în elice' : t.scula.forma?.tip === 'v' ? ' cu burghiul' : ''}, ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
       for (const m of g.miscari) miscari.push(m);
       continue;
     }

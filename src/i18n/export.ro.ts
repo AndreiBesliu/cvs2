@@ -650,6 +650,7 @@ export const roExport = {
   'motiv.camp.pas': 'Pasul: scrie un număr mai mare ca 0, cel mult {max} mm.',
   // Găurirea (ADR 0087), spusă în fișă înainte de clic (ADR 0291, felia 28.8↑h).
   'motiv.gaurire.mare': 'Cercul de Ø{cerc} trece de două diametre ale frezei (Ø{freza}): în centru ar rămâne un miez. Alege o freză de cel puțin Ø{minim}, sau taie-l ca buzunar.',
+  'motiv.gaurire.burghiu': 'Cercul de Ø{cerc} e mai mare decât burghiul (Ø{freza}): un burghiu găurește doar cercul cât el, în centru. Alege un burghiu cât cercul, sau o freză plată (care merge în elice).',
   'motiv.gaurire.mic': 'Cercul de Ø{cerc} e mai mic decât freza (Ø{freza}): găurirea cere o freză cel mult cât cercul.',
   'motiv.fund-plat-invalid': 'Fundul plat: freza dreaptă cere un număr între 1 și {n}, un diametru peste 0, de cel mult {diametru} mm, și un pas lateral peste 0, de cel mult jumătate din diametru.',
   'motiv.perna-margine': 'Lățimea benzii pernei ridicate e un număr cel puțin cât diametrul frezei ({d} mm).',
@@ -674,7 +675,7 @@ export const roExport = {
   'motiv.strategie-invalida': 'Unghiul liniilor paralele: un număr de la 0 până sub 180°.',
   'motiv.rest-invalid': 'Frezele de rest: fiecare cu un număr de sculă între 1 și {n}, un diametru mai mic decât al frezei dinainte și pasul lateral cel mult raza ei.',
   'motiv.varf-invalid': 'Vârful frezei în V: un număr de la 0 (ascuțit) până sub diametrul ei.',
-  'motiv.v-pe-linie': 'Freza în V taie pe linie sau într-un V-carve: pe rândul ei alege „pe linie” sau „V-carve”, ori o freză plată.',
+  'motiv.v-pe-linie': 'Freza în V taie pe linie sau într-un V-carve: pe rândul ei alege „pe linie” sau „V-carve”, ori o freză plată. La găurire merge doar ca burghiu, cu vârful de cel puțin 100°.',
   'motiv.rotunda': 'Freza bilă și cea toroidală taie pe linie (canelura), pe o parte (cu adâncimea cel puțin raza colțului) și în buzunar (fără freze de rest și fără incrustație cu pereți drepți): pe rândul ei alege „pe linie”, mărește adâncimea sau scoate frezele de rest, ori alege altă freză.',
   'motiv.profil': 'Freza profilată taie doar ca profil: pe linie (canelura) sau pe o parte (marginea profilată).',
   'motiv.profil-fund': 'Pe o parte, freza profilată cere un fund plat al siluetei: centrul ei stă la el de desen.',
