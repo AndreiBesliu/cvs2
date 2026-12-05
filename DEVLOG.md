@@ -19420,6 +19420,16 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.A↑e: placa etapei 17, partea texturii (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 17:40, pe `wip/16.B-etapa16`.
+**Completed:** 05.12, 18:45 (porțile în CI).
+
+- **Placa:** MDF 18, 200 × 150, cu bila Ø6 și V90: A, textura regulată (10 scobituri de 10 pe fiecare din cele 6 rânduri);
+  B, textura rolului; C, textura în V, la 45°. Două fișiere (T2, T3), fișa cu amprentele și timpii.
+- **Probele:** `placa17.aur.test.ts` (octeții), `placa17.test.ts` (11: cotele pe oracol față de hârtie, rândurile, invariantele).
+- **Otrăvurile:** `17.A-e.py`, 16 / 16, plus martorul (P12, echivalentă, înlocuită).
+
 ## 2026-12-05 — 17.A↑c: rolul „textură” în Tăierea (Model: Claude Opus 5.5)
 
 **Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 16:45, pe `wip/16.B-etapa16`.

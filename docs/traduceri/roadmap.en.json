@@ -441,6 +441,10 @@
       "ro": "Utilizarea aplicației: pașii dinaintea unei erori",
       "en": "App usage: the steps before an error"
     },
+    "10a63a668ee0e3b3": {
+      "ro": "**Placa etapei 17 (placa 17), partea texturii** (fără mașină; ADR 0307, „Implementarea (17.A↑e)”). Pe MDF 18, 200 × 150, cu bila Ø6 (T2) și V90 (T3): A, textura regulată (6 rânduri la 5, câte 10 scobituri de 10, adânci de 1, „Centrul pe desen”: ținta „10 perioade pe 100,0 ±0,3; adâncimea 1,00 ±0,1” din propunerea de simplitate); B, textura rolului „textură” cu valorile ei implicite; C, textura în V, la 45°, pe un cerc Ø50. Ordinea de mână, deci două fișiere. Generatorul prin ușa aplicației, aurul (`placa17.aur.test.ts`), cotele prezise de oracolul simulării față de modelul pe hârtie, cu invariantele și rândurile fișei (`placa17.test.ts`, 11); fișa în `docs/etape/placa-17.md`, cu timpii (7 min 23 s și 4 min 26 s pe GRBL 1.1h din fabrică). Otrăvurile: `17.A-e.py`, 16 / 16, plus martorul (P12 echivalentă la prima rulare, înlocuită cu numărarea în jos a rândurilor). Ghilotina, burghiele multiple și laserul își pun părțile pe aceeași foaie, în feliile lor.",
+      "en": "**The stage 17 plate (plate 17), the texture part** (no machine; ADR 0307, „Implementarea (17.A↑e)”). On MDF 18, 200 × 150, with the ball Ø6 (T2) and the V90 (T3): A, the regular texture (6 rows at 5, each with 10 scoops of 10, 1 deep, „Centrul pe desen”: the target „10 periods over 100.0 ±0.3; depth 1.00 ±0.1” from the simplicity proposal); B, the texture of the „textură” role with its default values; C, the V texture, at 45°, on a Ø50 circle. Manual order, hence two files. The generator goes through the app's document door, the golden files (`placa17.aur.test.ts`), the measurements predicted by the simulation oracle against the model on paper, with the invariants and the sheet's rows (`placa17.test.ts`, 11); the sheet in `docs/etape/placa-17.md`, with the times (7 min 23 s and 4 min 26 s on factory GRBL 1.1h). Poisons: `17.A-e.py`, 16 / 16, plus the control (P12 equivalent on the first run, replaced by counting the rows down). The guillotine, the multiple drills and the laser put their parts on the same sheet, in their slices."
+    },
     "10b3ffffc47b0db0": {
       "ro": "Unealta Pen și tipurile nodurilor, aduse din etapa 6",
       "en": "The Pen tool and the node types, brought forward from stage 6"
@@ -2437,6 +2441,10 @@
       "ro": "Stack-ul",
       "en": "The stack"
     },
+    "5db49ac8e003596e": {
+      "ro": "17.A↑e (textura pe lemn)",
+      "en": "17.A↑e (the texture on wood)"
+    },
     "5db6452d848843fd": {
       "ro": "**Fișa plăcii etapei 16 (placa 16)** (fără mașină; ADR 0306 §7, „Implementarea (16.B↑f)”; după 16.B↑e-6). Pe MDF 18, 200 × 150, cu frezele owner-ului (Ø6: plată T1, bilă T2, V90 T3), patru părți: canelura cu capetele în rampă, încrucișările, teșirea, perna ridicată. Ordinea de mână (rangurile, ADR 0133), deci patru fișiere: T1, T3, T1, T2. Generatorul prin ușa aplicației, aurul (`placa16.aur.test.ts`), cotele prezise de oracolul simulării față de modelele pe hârtie, cu invariantele (`placa16.test.ts`); fișa în `docs/etape/placa-16.md`. Marginea cu decalare cere o freză de rotunjire: întrebarea, la owner. Otrăvurile: `16.B-f.py`, 14 / 14, plus martorul (P02 prinsă după ce proba pasului ia limitele fișei, scrise de mână; P14 echivalentă, scoasă).",
       "en": "**The stage 16 plate sheet (plate 16)** (no machine; ADR 0306 §7, „Implementarea (16.B↑f)”; after 16.B↑e-6). On MDF 18, 200 × 150, with the owner's bits (Ø6: flat T1, ball T2, V90 T3), four parts: the groove with ramped ends, the crossings, the chamfer, the raised pillow. Manual order (the ranks, ADR 0133), hence four files: T1, T3, T1, T2. The generator goes through the app's document door, the golden files (`placa16.aur.test.ts`), the measurements predicted by the simulation oracle against the models on paper, with the invariants (`placa16.test.ts`); the sheet in `docs/etape/placa-16.md`. The offset edge needs a roundover bit: the question is with the owner. Poisons: `16.B-f.py`, 14 / 14, plus the control (P02 caught once the pass check takes the sheet's limits, written by hand; P14 equivalent, removed)."
@@ -2644,6 +2652,10 @@
     "68e8555ba1a9dd97": {
       "ro": "Camera imprimantei prin WebRTC (ADR 0195): cardul Camera în fereastra Imprimanta, pornit la clic, cu imaginea direct de pe imprimantă (semnalizarea pe 8000, fără niciun server); proba pe imprimanta falsă, cu o cameră falsă într-o a doua pagină, apoi ghidul",
       "en": "The printer camera over WebRTC (ADR 0195): the Camera card in the Printer window, started with a click, with the picture straight from the printer (signalling on 8000, no server at all); tested on the fake printer, with a fake camera in a second page, then the guide"
+    },
+    "68fa502551f14967": {
+      "ro": "Tăierea plăcii etapei 17 (placa 17), partea texturii, după [fișa ei](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-17.md): MDF 18, T2 bila Ø6, T3 V90; cotele texturii regulate (adâncimea, crestele la 10, șanțul), cum arată textura rolului și cea în V, timpii și `$$`. Și: dacă valorile implicite ale rolului „textură” îți plac",
+      "en": "Cutting the stage 17 plate (plate 17), the texture part, following [its sheet](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-17.md): MDF 18, T2 ball Ø6, T3 V90; the measurements of the regular texture (the depth, the ridges at 10, the groove), how the role texture and the V texture look, the times and `$$`. Also: whether you like the default values of the „textură” role"
     },
     "696ecb4953d33ecc": {
       "ro": "Plafonul total 500 kB",
@@ -5456,6 +5468,10 @@
     "db41d30ca93efcf4": {
       "ro": "Teșirea în document și în lucrare",
       "en": "The chamfer in the document and in the job"
+    },
+    "db43234ef3af71fa": {
+      "ro": "Placa etapei 17 (placa 17), partea texturii",
+      "en": "The stage 17 plate (plate 17), the texture part"
     },
     "db7a2118d7389e29": {
       "ro": "Pe canalul `biblioteca` (sau pe adresa principală de test, după publicarea lotului cu 3.Xj): deschide biblioteca, caută („lego”, „draw”), alege un raft din bara de sus și unul de pe pagina lui Easy 3Draw. Cele cinci întrebări din ADR 0233 au răspunsul tău din 24.11 („da, 1a–5a”); spune dacă, la încercare, vrei altfel la vreuna",

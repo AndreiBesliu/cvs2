@@ -244,6 +244,30 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
 - **Otrăvurile:** `test/otravuri/17.A-d.py`, 30 / 30, plus martorul, toate la prima rulare; sămânța (E03, E12) o prinde proba
   care cere programul ferestrei egal cu al rolului.
 
+## Implementarea (17.A↑e)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, fără mașină: partea texturii pe placa etapei 17 (`docs/etape/placa-17.md`).
+
+- **Placa:** MDF 18, foaia 200 × 150, zero XY în colțul stânga-jos, Z0 pe față; bila Ø6 (T2) și V90 (T3), frezele owner-ului.
+  **A, textura regulată** (dreptunghiul de 100 × 30 din (20, 100); rândurile la 0°, la 5; scobiturile de 10, fără suprapunere,
+  toate adânci de 1, în arc; „Centrul pe desen”): ținta din propunerea de simplitate, 10 perioade pe 100 la adâncimea 1. **B,
+  textura rolului** (80 × 40 din (20, 20), valorile implicite ale rolului cu bila Ø6, sămânța piesei). **C, textura în V** (cercul
+  Ø50 cu centrul în (155, 50); rândurile la 45°, la 3; scobiturile între 8 și 16, în V; sămânța 7). Ordinea de mână (rangurile
+  0–2), deci două fișiere: T2 (A și B), T3 (C).
+- **Generatorul** (`test/placi/placa-17/genereaza.ts`) trece documentul prin ușa aplicației și calculul exportului; fișierele de
+  aur stau lângă el, iar `placa17.aur.test.ts` le cere octet cu octet, cu amprentele în fișă.
+- **Cotele pe hârtie** (`placa17.test.ts`, pe exportul proaspăt): pe A, bila coborâtă pe drumul fiecărui rând (parabola pe 16
+  bucăți), comparată cu oracolul simulării pe toată fereastra (la 0,01), mijloacele la 1,00, crestele dintre scobituri (0,19),
+  un sfert de scobitură (0,80), șanțul (4,47 la mijloc, 2,03 pe creastă), lemnul neatins dintre rânduri (0,53), capetele
+  rândului la față (19,44 și 120,56); pe B și C, nimic sub −1 și nimic în afara desenului, rândurile fișei (B: 9 la 3,95; C: 16 la
+  45°, la 3), mișcările scobiturilor (arcul pe 16 bucăți, V-ul pe două). Plus invariantele plăcii: nimic tăiat în afara celor trei
+  părți, pasul pe material cel mult 1,5, nicio rapidă în lemn, nicio coborâre mai repede decât plonjarea.
+- **Timpul** (ADR 0046): 7 min 23 s și 4 min 26 s pe GRBL 1.1h din fabrică; cronometrul owner-ului îl compară, cu ±10 %.
+- **Otrăvurile:** `test/otravuri/17.A-e.py`, 16 / 16, plus martorul: documentul plăcii (marginea, lungimile, adâncimea cea mai
+  mică, forma, unghiul, sămânța) și regulile din CAM pe care le citește placa (N, primul rând la jumătate, numărul rândurilor,
+  parabola, raza la „Înăuntru”, plonjarea, ridicarea dintre scobituri). P12 de la prima rulare era echivalentă, înlocuită.
+- Ghilotina, burghiele multiple și exportul pentru laser își pun părțile pe aceeași foaie (sau pe una mai mare), în feliile lor.
+
 ## Se redeschide dacă
 
 - placa arată că scobitura cu parabola nu seamănă cu o daltă (atunci, un arc de cerc sau forma desenată de om);
