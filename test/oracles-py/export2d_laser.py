@@ -11,9 +11,11 @@ Ce se judecă:
   cel mai apropiat (DXF 62: 7, 5, 1), diferite între ele; în SVG, grupurile în ordinea gravare, marcare, tăiere, iar fiecare
   formă își poartă culoarea stratului ei;
 - formele: fiecare formă cu rol iese o dată, pe stratul ei, cu geometria de pe hârtie (centrul și raza cercurilor, colțurile
-  dreptunghiurilor, colțurile rotunjite ale lui `q` cu bulge = tan 22,5°, capetele liniei deschise);
+  dreptunghiurilor, colțurile rotunjite ale lui `q` cu bulge = tan 22,5°, capetele căilor deschise); un profil puțin adânc
+  (3 pe foaia de 6) e pe MARCARE, iar unul prin foaie, chiar pe linie, și buzunarul prin foaie sunt pe TAIERE (felia 17.D↑a-2);
 - absențele: găurirea (R3 în (130, 40)) și forma fără operație (R2 în (200, 150)) nu ies; nici conturul foii;
-- ordinea tăierii: niciun contur tăiat nu vine după unul care îl cuprinde (ce cade din piesă se taie întâi).
+- ordinea tăierii: niciun contur tăiat, închis sau deschis, nu vine după unul care îl cuprinde (ce cade din piesă se taie
+  întâi); fanta deschisă din ramă, scrisă după ea, vine înaintea ei.
 """
 import math
 import re
@@ -49,14 +51,22 @@ def dreptunghi(x, y, w, h):
 
 # Formele de pe hârtie, pe straturi (din descrierea corpusului). Cercurile: (centrul, raza); dreptunghiurile: colțurile.
 CERCURI = {
-    'GRAVARE': [((110, 85), 6)],                       # rotund, buzunar
-    'TAIERE': [((50, 60), 10), ((210, 50), 5)],         # gaura (interior), qg (interior, (160 + 50, 20 + 30))
+    'GRAVARE': [((110, 85), 6)],                       # rotund, buzunar puțin adânc
+    'MARCARE': [],
+    # gaura (interior), qg (interior, (160 + 50, 20 + 30)), gol (buzunar prin foaie)
+    'TAIERE': [((50, 60), 10), ((210, 50), 5), ((240, 160), 5)],
 }
 DREPTUNGHIURI = {
     'GRAVARE': [dreptunghi(30, 80, 20, 10)],            # v, V-carve
+    'MARCARE': [dreptunghi(60, 35, 20, 10)],            # treapta, profil exterior puțin adânc
     'TAIERE': [dreptunghi(90, 55, 30, 10), dreptunghi(20, 20, 120, 80)],  # fanta, rama
 }
-LINIE = ((30, 30), (130, 30))                           # marcarea, deschisă
+LINII = {
+    'GRAVARE': [],
+    'MARCARE': [((30, 30), (130, 30))],                 # linie, pe linie puțin adâncă
+    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120))],  # fanta2 (pe stânga), prin (pe linie prin foaie)
+}
+NUMAR = 12
 Q = (160, 20, 100, 60, 5)                               # dreptunghiul rotunjit q: x, y, lățimea, înălțimea, raza
 ABSENTE = [((130, 40), 3), ((200, 150), 2)]             # găurirea și forma fără operație
 
@@ -123,30 +133,23 @@ def verifica_dxf(dosar):
         verifica(e.dxf.layer in CULORI, f'laser.dxf: entitate pe stratul {e.dxf.layer}')
         verifica(e.dxf.get('color', 256) == 256, f'laser.dxf: entitatea {e.dxftype()} nu ia culoarea stratului')
     pe = {s: [e for e in ent if e.dxf.layer == s] for s in ORDINE_STRATURI}
-    # Gravarea: cercul R6 și dreptunghiul v.
     cercuri = {s: [((round(e.dxf.center.x, 9), round(e.dxf.center.y, 9)), round(e.dxf.radius, 9)) for e in pe[s] if e.dxftype() == 'CIRCLE']
                for s in ORDINE_STRATURI}
     poli = {s: [e for e in pe[s] if e.dxftype() == 'LWPOLYLINE'] for s in ORDINE_STRATURI}
-    verifica(len(ent) == 8, f'laser.dxf: {len(ent)} entități, nu 8')
-    for s in ('GRAVARE', 'TAIERE'):
+    verifica(len(ent) == NUMAR, f'laser.dxf: {len(ent)} entități, nu {NUMAR}')
+    for s in ORDINE_STRATURI:
         verifica(sorted(cercuri[s]) == sorted(CERCURI[s]), f'laser.dxf: cercurile pe {s}: {cercuri[s]} ≠ {CERCURI[s]}')
-    verifica(cercuri['MARCARE'] == [], 'laser.dxf: un cerc pe MARCARE')
-    for s in ('GRAVARE', 'TAIERE'):
         drepte = [p for p in poli[s] if all(b == 0 for (_, _, _, _, b) in p.get_points('xyseb'))]
-        colturi = [{(round(x, 9), round(y, 9)) for (x, y, *_r) in p.get_points('xyseb')} for p in drepte]
-        for c in drepte:
-            verifica(c.closed, f'laser.dxf: o polilinie dreaptă pe {s} nu e închisă')
+        inchise = [{(round(x, 9), round(y, 9)) for (x, y, *_r) in p.get_points('xyseb')} for p in drepte if p.closed]
         for d in DREPTUNGHIURI[s]:
-            verifica(colturi.count(d) == 1, f'laser.dxf: dreptunghiul {sorted(d)} pe {s} apare de {colturi.count(d)} ori')
+            verifica(inchise.count(d) == 1, f'laser.dxf: dreptunghiul {sorted(d)} pe {s} apare de {inchise.count(d)} ori')
+        verifica(len(inchise) == len(DREPTUNGHIURI[s]), f'laser.dxf: {len(inchise)} polilinii drepte închise pe {s}')
+        deschise = [[(round(x, 9), round(y, 9)) for (x, y, *_r) in p.get_points('xyseb')] for p in drepte if not p.closed]
+        verifica(sorted(deschise) == sorted([list(l) for l in LINII[s]]), f'laser.dxf: căile deschise pe {s}: {deschise}')
     q = [p for p in poli['TAIERE'] if any(b != 0 for (*_r, b) in p.get_points('xyseb'))]
     verifica(len(q) == 1 and q[0].closed, f'laser.dxf: q (rotunjit, închis) apare de {len(q)} ori')
     if q:
         verifica_q_varfuri([(x, y, b) for (x, y, _s, _e, b) in q[0].get_points('xyseb')], 'laser.dxf')
-    linii = poli['MARCARE']
-    verifica(len(linii) == 1, f'laser.dxf: {len(linii)} polilinii pe MARCARE, nu 1')
-    if linii:
-        pts = [(round(x, 9), round(y, 9)) for (x, y, *_r) in linii[0].get_points('xyseb')]
-        verifica(not linii[0].closed and pts == list(LINIE), f'laser.dxf: linia marcată {pts}, închisă: {linii[0].closed}')
     # Absențele: nimic la găurire sau la forma fără operație.
     for (c, r) in ABSENTE:
         for s in ORDINE_STRATURI:
@@ -208,24 +211,25 @@ def verifica_svg(dosar):
                     cutii_taiere.append(cutie_q() if 'A' in d else cutie_entitate('poli', puncte_cale(d)))
             else:
                 verifica(False, f'laser.svg: element {el.tag} în {s}')
-        verifica(sorted(cercuri) == sorted([((float(x), float(y)), float(r)) for ((x, y), r) in CERCURI.get(s, [])]),
+        verifica(sorted(cercuri) == sorted([((float(x), float(y)), float(r)) for ((x, y), r) in CERCURI[s]]),
                  f'laser.svg: cercurile pe {s}: {cercuri}')
         drepte = [p for p in cai if 'A' not in p]
-        if s == 'MARCARE':
-            verifica(len(drepte) == 1 and drepte and 'Z' not in drepte[0] and puncte_cale(drepte[0]) == [tuple(map(float, p)) for p in LINIE],
-                     f'laser.svg: linia marcată {drepte}')
+        deschise = sorted(puncte_cale(p) for p in drepte if 'Z' not in p)
+        verifica(deschise == sorted([[tuple(map(float, q)) for q in l] for l in LINII[s]]), f'laser.svg: căile deschise pe {s}: {deschise}')
+        colturi = [{(round(x, 9), round(y, 9)) for (x, y) in puncte_cale(p)} for p in drepte if 'Z' in p]
+        verifica(len(colturi) == len(DREPTUNGHIURI[s]), f'laser.svg: {len(colturi)} căi drepte închise pe {s}')
+        for d in DREPTUNGHIURI[s]:
+            verifica(colturi.count({(float(x), float(y)) for (x, y) in d}) == 1, f'laser.svg: dreptunghiul {sorted(d)} pe {s}')
+        arce = [p for p in cai if 'A' in p]
+        if s == 'TAIERE':
+            verifica(len(arce) == 1 and arce[0].count('A') == 4 and arce[0].endswith('Z'), f'laser.svg: q are căile {arce}')
+            if arce:
+                raze = [float(x) for x in re.findall(r'A(-?[\d.]+) ', arce[0])]
+                verifica(raze == [5.0] * 4, f'laser.svg: razele colțurilor lui q {raze}')
         else:
-            colturi = [{(round(x, 9), round(y, 9)) for (x, y) in puncte_cale(p)} for p in drepte]
-            for d in DREPTUNGHIURI[s]:
-                verifica(colturi.count({(float(x), float(y)) for (x, y) in d}) == 1, f'laser.svg: dreptunghiul {sorted(d)} pe {s}')
-            if s == 'TAIERE':
-                arce = [p for p in cai if 'A' in p]
-                verifica(len(arce) == 1 and arce[0].count('A') == 4 and arce[0].endswith('Z'), f'laser.svg: q are căile {arce}')
-                if arce:
-                    raze = [float(x) for x in re.findall(r'A(-?[\d.]+) ', arce[0])]
-                    verifica(raze == [5.0] * 4, f'laser.svg: razele colțurilor lui q {raze}')
+            verifica(arce == [], f'laser.svg: arce pe {s}: {arce}')
     verifica(len(culori) == 3, f'laser.svg: culorile straturilor nu sunt diferite: {culori}')
-    verifica(n == 8, f'laser.svg: {n} forme, nu 8')
+    verifica(n == NUMAR, f'laser.svg: {n} forme, nu {NUMAR}')
     verifica_ordinea_taierii(cutii_taiere, 'laser.svg')
     for ((cx, cy), r) in ABSENTE:
         verifica(f'cx="{cx}" cy="{int(H - cy)}" r="{r}"' not in ET.tostring(rad, encoding='unicode'), f'laser.svg: cercul R{r} în ({cx}, {cy}) a ieșit')

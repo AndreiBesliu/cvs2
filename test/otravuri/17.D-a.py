@@ -19,19 +19,20 @@ DX = 'src/io/dxfExport.ts'
 SC = 'src/app/setariCote.ts'
 
 o('L00', LA, "export type FormatLaser = 'svg' | 'dxf';", "export type FormatLaser = 'svg' | 'dxf';\nconst NEFOLOSIT_L = 1;", 'u', 'martorul (trebuie să scape)')
-o('L01', LA, "    case 'profil': return o.latura === 'pe-linie' ? 'MARCARE' : 'TAIERE';", "    case 'profil': return 'TAIERE';", 'u',
-  'pe linie taie, nu marchează')
-o('L02', LA, "    case 'profil': return o.latura === 'pe-linie' ? 'MARCARE' : 'TAIERE';",
-  "    case 'profil': return o.latura === 'pe-linie' || o.latura === 'stanga' ? 'MARCARE' : 'TAIERE';", 'u', 'pe o parte (stânga) marchează')
-o('L03', LA, "    case 'buzunar': case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'buzunar': case 'vcarve': case 'textura': return 'GRAVARE';", 'u', 'teșirea nu iese')
-o('L04', LA, "    case 'buzunar': case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'buzunar': case 'vcarve': case 'tesire': return 'GRAVARE';", 'u', 'textura nu iese')
-o('L05', LA, "    case 'buzunar': case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'buzunar': case 'vcarve': case 'tesire': case 'textura': case 'gaurire': return 'GRAVARE';", 'u', 'găurirea iese ca gravare')
-o('L06', LA, '    .sort((x, y) => y.a - x.a || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => x.k - y.k).map((x) => x.e);', 'u',
+# L01–L07, mutate pe 05.12 pe codul din 17.D↑a-2 (stratul după adâncime, `ordineTaiere`); reparațiile au lista lor, `17.D-a2.py`.
+o('L01', LA, "    case 'profil': return prin || esteGaura(o) ? 'TAIERE' : 'MARCARE';", "    case 'profil': return 'TAIERE';", 'u',
+  'profilul taie la orice adâncime (și pe linie)')
+o('L02', LA, "    case 'profil': return prin || esteGaura(o) ? 'TAIERE' : 'MARCARE';", "    case 'profil': return 'MARCARE';", 'u',
+  'profilul marchează și prin foaie')
+o('L03', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
+  "    case 'vcarve': case 'textura': return 'GRAVARE';", 'u', 'teșirea nu iese')
+o('L04', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
+  "    case 'vcarve': case 'tesire': return 'GRAVARE';", 'u', 'textura nu iese')
+o('L05', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
+  "    case 'vcarve': case 'tesire': case 'textura': case 'gaurire': return 'GRAVARE';", 'u', 'găurirea iese ca gravare')
+o('L06', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => x.k - y.k).map((x) => x.e);', 'u',
   'tăierea în ordinea documentului, nu dinăuntru în afară')
-o('L07', LA, '    .sort((x, y) => y.a - x.a || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => x.a - y.a || x.k - y.k).map((x) => x.e);', 'u',
+o('L07', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => y.r - x.r || x.k - y.k).map((x) => x.e);', 'u',
   'tăierea din afară înăuntru')
 o('L08', LA, "  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere] };",
   "  return { ...v, entitati: [...pe('MARCARE'), ...pe('GRAVARE'), ...taiere] };", 'u', 'marcarea înaintea gravării')
@@ -42,7 +43,9 @@ o('L12', SV, "    const pe = LASER.has(s) ? ` stroke=\"${culoare}\"` : '';", "  
 o('L13', DX, "        if (s === 'COTE' || s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE') {", "        if (s === 'COTE') {", 'u',
   'în DXF, straturile laserului fără culoarea exactă')
 o('L14', VE, "'COTE', 'GRAVARE', 'MARCARE', 'TAIERE',", "'COTE', 'TAIERE', 'MARCARE', 'GRAVARE',", 'u', 'straturile laserului întoarse în fișier')
-o('L15', SC, "'FOAIE', 'GRAVARE', 'MARCARE', 'TAIERE',", "'FOAIE', 'GRAVARE', 'MARCARE',", 'u', 'TAIERE poate fi numele cotelor')
+# L15, întoarsă în 17.D↑a-2: straturile laserului nu mai sunt rezervate pentru cote.
+o('L15', SC, "'GAURIRE', 'FARA_OPERATIE', 'FOAIE'] as const;", "'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'TAIERE'] as const;", 'u',
+  'TAIERE rezervat pentru cote: o setare ținută cade pe implicit')
 o('L16', LA, '    nume: `cncvs2-laser-foaia-${indexFoaie + 1}.${format}`,', '    nume: `cncvs2-foaia-${indexFoaie + 1}.${format}`,', 'u',
   'numele fișierului laserului ca al exportului 2D')
 o('L17', VE, '  doc: Document, indexFoaie: number, cuFoaia: boolean, stratDin: (o: Operatie | undefined) => Strat | null = stratOperatiei,',

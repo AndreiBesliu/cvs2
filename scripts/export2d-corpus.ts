@@ -177,17 +177,25 @@ export const CORPUS_COTE_2 = {
 };
 
 /**
- * Corpusul laserului (ADR 0390, felia 17.D↑a), la schema curentă, exportat ca `laser.svg` și `laser.dxf` (`exportaLaser`).
- * Oracolul lui e `test/oracles-py/export2d_laser.py`, cu valorile pe hârtie scrise din descrierea de aici. Foaia 300 × 200:
+ * Corpusul laserului (ADR 0390, feliile 17.D↑a și 17.D↑a-2), la schema curentă, exportat ca `laser.svg` și `laser.dxf`
+ * (`exportaLaser`). Oracolul lui e `test/oracles-py/export2d_laser.py`, cu valorile pe hârtie scrise din descrierea de aici.
+ * Foaia 300 × 200, groasă de 6; un profil sau un buzunar „prin foaie” are adâncimea 6, unul „puțin adânc”, 3:
  * - piesa P (instanța în (0, 0)):
- *   - `rama`: dreptunghiul 120 × 80 în (20, 20), profil exterior → TAIERE; `gaura`: cercul R10 în (50, 60) și `fanta`:
- *     dreptunghiul 30 × 10 în (90, 55), profil interior → TAIERE, înăuntrul ramei;
- *   - `linie`: calea deschisă (30, 30) → (130, 30), profil pe linie → MARCARE;
- *   - `rotund`: cercul R6 în (110, 85), buzunar → GRAVARE; `v`: dreptunghiul 20 × 10 în (30, 80), V-carve → GRAVARE;
+ *   - `rama`: dreptunghiul 120 × 80 în (20, 20), profil exterior prin foaie → TAIERE; `gaura`: cercul R10 în (50, 60) și
+ *     `fanta`: dreptunghiul 30 × 10 în (90, 55), profil interior prin foaie → TAIERE, înăuntrul ramei;
+ *   - `linie`: calea deschisă (30, 30) → (130, 30), profil pe linie puțin adânc → MARCARE;
+ *   - `rotund`: cercul R6 în (110, 85), buzunar puțin adânc → GRAVARE; `v`: dreptunghiul 20 × 10 în (30, 80), V-carve →
+ *     GRAVARE;
  *   - `burghiu`: cercul R3 în (130, 40), găurire → nu iese; `nota`: cercul R2 în (200, 150), fără operație → nu iese;
- * - piesa Q (instanța în (160, 20)): `q`: dreptunghiul 100 × 60 cu colțurile R5, profil exterior → TAIERE; `qg`: cercul
- *   R5 în (50, 30) al piesei, adică (210, 50), profil interior → TAIERE, înăuntrul lui `q`.
- * Ordinea: GRAVARE (rotund, v), MARCARE (linie), TAIERE cu contururile dinăuntru întâi (gaura, fanta, qg), apoi rama și q.
+ *   - `treapta`: dreptunghiul 20 × 10 în (60, 35), profil exterior puțin adânc → MARCARE (o linie arsă, nu o tăietură);
+ *   - `fanta2`: calea deschisă (95, 70) → (125, 70), profil pe stânga prin foaie → TAIERE, înăuntrul ramei și după ea în
+ *     arbore (se taie înaintea ramei);
+ *   - `prin`: calea deschisă (150, 120) → (290, 120), profil pe linie prin foaie → TAIERE;
+ *   - `gol`: cercul R5 în (240, 160), buzunar prin foaie → TAIERE (o gaură);
+ * - piesa Q (instanța în (160, 20)): `q`: dreptunghiul 100 × 60 cu colțurile R5, profil exterior prin foaie → TAIERE; `qg`:
+ *   cercul R5 în (50, 30) al piesei, adică (210, 50), profil interior prin foaie → TAIERE, înăuntrul lui `q`.
+ * Ordinea: GRAVARE (rotund, v), MARCARE (linie, treapta), TAIERE cu cele dinăuntru întâi, în ordinea arborelui (gaura, fanta,
+ * fanta2, qg), apoi cele de afară (rama, prin, gol, q).
  */
 export const CORPUS_LASER = {
   schema: 41, rev: 0,
@@ -204,12 +212,20 @@ export const CORPUS_LASER = {
           { tip: 'element', id: 'v', matrice: { ...I, e: 30, f: 80 }, forma: { tip: 'dreptunghi', latime: 20, inaltime: 10, razaColt: 0 } },
           { tip: 'element', id: 'burghiu', matrice: { ...I, e: 130, f: 40 }, forma: { tip: 'cerc', raza: 3 } },
           { tip: 'element', id: 'nota', matrice: { ...I, e: 200, f: 150 }, forma: { tip: 'cerc', raza: 2 } },
+          { tip: 'element', id: 'treapta', matrice: { ...I, e: 60, f: 35 }, forma: { tip: 'dreptunghi', latime: 20, inaltime: 10, razaColt: 0 } },
+          { tip: 'element', id: 'fanta2', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(95, 70, L), v(125, 70, L)] } },
+          { tip: 'element', id: 'prin', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(150, 120, L), v(290, 120, L)] } },
+          { tip: 'element', id: 'gol', matrice: { ...I, e: 240, f: 160 }, forma: { tip: 'cerc', raza: 5 } },
         ],
       },
       operatii: [
-        op('t1', ['rama']),
-        op('t2', ['gaura', 'fanta'], { latura: 'interior' }),
+        op('t1', ['rama'], { adancime: 6 }),
+        op('t2', ['gaura', 'fanta'], { latura: 'interior', adancime: 6 }),
         op('m1', ['linie'], { latura: 'pe-linie' }),
+        op('s1', ['treapta']),
+        op('t5', ['fanta2'], { latura: 'stanga', adancime: 6 }),
+        op('t6', ['prin'], { latura: 'pe-linie', adancime: 6 }),
+        op('t7', ['gol'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4, adancime: 6 }),
         op('b1', ['rotund'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
         op('v1', ['v'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),
         op('g1', ['burghiu'], { tip: 'gaurire', latura: 'interior' }),
@@ -223,7 +239,7 @@ export const CORPUS_LASER = {
           { tip: 'element', id: 'qg', matrice: { ...I, e: 50, f: 30 }, forma: { tip: 'cerc', raza: 5 } },
         ],
       },
-      operatii: [op('t3', ['q']), op('t4', ['qg'], { latura: 'interior' })],
+      operatii: [op('t3', ['q'], { adancime: 6 }), op('t4', ['qg'], { latura: 'interior', adancime: 6 })],
     },
   ],
   foi: [{
