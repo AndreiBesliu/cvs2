@@ -182,7 +182,8 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
           ramase.push(b);
           continue;
         }
-        let banda = benziF.find((x) => gros(b) <= x.g + EPS && x.p + lung(b) <= L - mL + EPS);
+        // Bucățile vin cele mai groase întâi, deci încap în grosimea oricărei benzi de dinainte: contează doar lungimea rămasă.
+        let banda = benziF.find((x) => x.p + lung(b) <= L - mL + EPS);
         if (!banda) {
           const ultima = benziF[benziF.length - 1];
           const a = ultima ? ultima.a + ultima.g + dG : start;
