@@ -19292,3 +19292,13 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - **`efaf26fb`** (3.Cv, `1d33a570` = `c819b718` + acceptarea ADR 0289, PR-ul `#124`) și **`a92b873c`** (10.4↑n,
   `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
   documente.
+
+## 2026-12-05 — Felia 10.4↑n-2: Shift dă aliniata și între centru și cerc (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a unirii 129, prin sesiunea principală: Shift („aliniată oricum”) și între centrul cercului
+și cadran; manualul, cu punctul numit, în ambele limbi. **Started:** 05.12, 14:50. **Completed:** 05.12, 15:05.
+
+- **Proba întâi:** `cote.cerc.spec.ts` (centrul, cadranul, al treilea clic cu Shift: aliniata 15; fără Shift, R15), căzută pe
+  aplicația dinainte.
+- **Codul:** în `cotaInceputa` (`src/app/Cote.tsx`), raza pusă de Automată cedează la Shift.
+- **Manualul**, în ambele limbi; ADR 0330, fișa etapei 3. **Otrăvurile:** `test/otravuri/10.4n-2.py`.

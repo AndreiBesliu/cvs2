@@ -343,3 +343,32 @@ test('Automată: centrul și un punct liber de pe cerc (Ctrl, pe contur) nu fac 
   await expect(raza).toHaveAttribute('data-text', 'R15');
   await expect(raza).toHaveAttribute('data-stare', 'legata');
 });
+
+/**
+ * Felia 10.4↑n-2 (recenzia lui 10.4↑n): Shift dă cota aliniată oricum, și între centrul cercului și cadranul lui, unde
+ * Automată pune altfel raza. Martorul: același al treilea clic, fără Shift, dă raza.
+ */
+test('Automată: centrul și cadranul, cu Shift la al treilea clic: aliniata 15, nu raza; fără Shift, raza', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await alegeCote(page, 'automata');
+  await clic(page, C);
+  await clic(page, { x: C.x + 15, y: C.y });
+  await expect(strat(page)).toHaveAttribute('data-fix', 'raza');
+  const loc = await peEcran(page, { x: C.x + 7, y: C.y - 8 });
+  await page.mouse.move(loc.x, loc.y, { steps: 2 });
+  await page.keyboard.down('Shift');
+  await page.mouse.click(loc.x, loc.y);
+  await page.keyboard.up('Shift');
+  await expect(cote(page)).toHaveCount(1);
+  const aliniata = cote(page).first();
+  await expect(aliniata).toHaveAttribute('data-fel', 'aliniata');
+  await expect(aliniata).toHaveAttribute('data-text', '15');
+
+  await clic(page, C);
+  await clic(page, { x: C.x + 15, y: C.y });
+  await clic(page, { x: C.x + 25, y: C.y + 4 });
+  await expect(cote(page)).toHaveCount(2);
+  await expect(cote(page).nth(1)).toHaveAttribute('data-fel', 'raza');
+  await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'R15');
+});

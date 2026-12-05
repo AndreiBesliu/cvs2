@@ -1589,6 +1589,10 @@
       "ro": "**Proba în engleză a pluginului, cu bugetul ei de timp** (fără mașină; scrisă de sesiunea principală, după completul roșu de pe `main` 45888136031, lotul 52). Proba `trenulet.spec.ts:510` trece prin fiecare ecran al lui Easy 3Draw, deci crește cu fiecare piesă nouă a atelierului: în CI, 18 s pe 26.11 dimineața, 25 s seara (douăzeci și cinci de complete citite), apoi 32,7 s, oprită de limita de 30 s la ultimul pas (construcțiile gata); aplicația, în regulă (aceeași probă, verde în completele unirilor din aceeași oră). Acum `test.setTimeout(90_000)`, cu motivul scris lângă el; o felie care o duce peste 60 s o împarte pe ecrane. Controlul: cu 20 s, proba cade local, deci bugetul e cel citit; cu 90 s, verde (25,4 s). Doar proba.",
       "en": "**The plugin's English test, with its own time budget** (no machine; written by the main session, after the red full run on `main` 45888136031, lot 52). The test `trenulet.spec.ts:510` goes through every screen of Easy 3Draw, so it grows with every new workshop piece: in CI, 18 s on 26.11 in the morning, 25 s in the evening (twenty-five full runs read), then 32.7 s, stopped by the 30 s limit at the last step (the ready-made builds); the app is fine (the same test, green in the merge full runs of the same hour). Now `test.setTimeout(90_000)`, with the reason written next to it; a slice that takes it past 60 s splits it by screen. The control: with 20 s, the test fails locally, so the budget is the one read; with 90 s, green (25.4 s). Only the test."
     },
+    "3b617a9658faf3d3": {
+      "ro": "**Shift dă aliniata și între centru și cerc** (fără mașină; ADR 0330, „Cererea owner-ului din 05.12.2026”, după unire; în linia cotelor, pe `wip/10.4-cote-n`, din recenzia independentă a unirii 129). La Automată, centrul și un punct de pe cerc fixau raza de la al doilea clic, deci Shift („aliniată oricum”, manualul) nu mai schimba felul; acum raza pusă de Automată cedează la Shift (`cotaInceputa`, `src/app/Cote.tsx`). Manualul, în ambele limbi: raza vine dintr-un punct numit, nu dintr-unul pus pe contur cu Ctrl. **Proba:** `cote.cerc.spec.ts`, căzută pe aplicația dinainte. **Otrăvurile:** `test/otravuri/10.4n-2.py`. **Mărimea:** în bucata cotelor, la cerere; pornirea, neatinsă.",
+      "en": "**Shift gives the aligned dimension between centre and circle too** (no machine; ADR 0330, “The owner's request of 05.12.2026”, after the merge; in the dimensions line, on `wip/10.4-cote-n`, from the independent review of merge 129). In Automatic, the centre and a point on the circle fixed the radius from the second click, so Shift (“aligned anyway”, the manual) no longer changed the type; now the radius set by Automatic gives way to Shift (`cotaInceputa`, `src/app/Cote.tsx`). The manual, in both languages: the radius comes from a named point, not from one placed on the outline with Ctrl. **Test:** `cote.cerc.spec.ts`, failing on the app before. **Poisons:** `test/otravuri/10.4n-2.py`. **Size:** in the dimensions chunk, on demand; startup untouched."
+    },
     "3bfec4e9ccf48644": {
       "ro": "Șenila în atelier",
       "en": "The track in the workshop"
@@ -3864,6 +3868,10 @@
     "9c5c02377d24e7e8": {
       "ro": "Elicea în atelier",
       "en": "The propeller in the workshop"
+    },
+    "9cc238bb6789b111": {
+      "ro": "Shift dă aliniata și între centru și cerc",
+      "en": "Shift gives the aligned dimension between centre and circle too"
     },
     "9d07669c55d80ab1": {
       "ro": "Scalarea unei piese importate cu arce plate",
