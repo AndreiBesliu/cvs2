@@ -19219,3 +19219,13 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   `legareCai.ts`, în coordonatele primei căi; refuzurile `nu-se-intalnesc` și `nu-incape`. Panoul, pe două rânduri.
 - Probele: `legare.legatura.test.ts` (10, pe hârtie), e2e în `legare.spec.ts` (racordarea și ținerea ei; panoul la 1280 × 720,
   fontul lat, ambele limbi). Otrăvurile `10.3q.py`: 20 / 20 (trei după probe noi). Manualul în ambele limbi.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r, legarea capetelor la importul SVG și PDF (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 12:30. **Completed:** 05.12, 13:20.
+
+- Bifa „Leagă capetele căilor” în fereastra importului (SVG, PDF), oprită implicit, ținută în browser; legarea pură în
+  `src/io/legareImport.ts` (doar lipirea; la PDF, pe același strat), înaintea imbricării, deci un lanț închis intră pe
+  exterior sau pe interior. Manualul în ambele limbi.
+- Probele: `legare.import.test.ts` (5, pe hârtie și prin ușile SVG și PDF), e2e în `legare.spec.ts`. Otrăvurile `10.3r.py`:
+  13 / 13 (cod mort scos). Cu ea, ADR 0182 are toate feliile.

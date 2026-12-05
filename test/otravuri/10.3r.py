@@ -4,7 +4,7 @@
 # piesa închisă la import).
 # Nețintite, cu motivul: textele (e2e-ul citește doar rezultatul); `inchise` în numărătoare (aceeași condiție ca `inchis`);
 # bifa ținută la recitirea cu altă alegere (px-ul, pagina; aceeași linie ca a imaginii paginii). R06 (sensul primei căi) și
-# R09 (închiderea găsită în mersul înainte) au scăpat la prima rulare pe `2bfba50`: erau cod mort (vezi `legareImport.ts`),
+# R09 (închiderea găsită în mersul înainte) au scăpat la prima rulare pe `072569b`: erau cod mort (vezi `legareImport.ts`),
 # scos; R01 era echivalentă (fără `continue`, grupa de trei sărea oricum), rescrisă.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []

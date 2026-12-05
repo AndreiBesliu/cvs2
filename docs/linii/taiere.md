@@ -188,3 +188,9 @@ nu se vede (calea editată rămâne oricum); (3) otrăvurile în clonă cu `node
 comenzi `&&` trimite tot lanțul în fundal (și commit-ul): pune în fundal doar comanda lungă; (2) o probă a textului ieșit
 dintr-un buton se face pe `scrollWidth > clientWidth`, nu pe cutiile butoanelor (care nu se suprapun nici cu textul ieșit);
 (3) în lista pieselor, Shift + clic nu adaugă la alegere: după degrupare, părțile rămân deja alese.
+
+**05.12: 10.3↑r (legarea capetelor la importul SVG și PDF), pe aceeași ramură; ADR 0182 are toate feliile.** `src/io/legareImport.ts`
+(pur, pe firul principal), bifa `leaga-capetele` în `DialogImport.tsx`, ținută în `cncvs2.import.leaga`. Otrăvurile 13 / 13
+(după cod mort scos). **Capcane noi:** (1) o ușă SVG în Node cere `DOMParser` din xmldom (ca `import.actiuni.test.ts`, cu
+`t.after` care îl pune la loc); (2) un algoritm copiat (lanțurile din `legareCai.ts`) poate avea, în forma nouă, ramuri moarte:
+otrăvurile le arată, iar codul mort se scoate, nu se acoperă cu probe.

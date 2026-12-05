@@ -10,7 +10,7 @@ ta”); declanșatorul din ADR 0124, „Se redeschide dacă”: „se discută u
 §6 (unde ajung bucățile tăierii). **Schimbă:** ADR 0124, „Ce am respins”: unirea capetelor a două căi (6a) vine înapoi, ca
 discuția separată cerută atunci de owner („unirea căilor e o discuție separată, mai amplă”). **Documentul:** neschimbat: o cale
 legată e o `cale`, din tipurile de azi; opțiunile legării se țin în browser, ca opțiunile tăierii. **Felia
-10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`; **feliile 10.3↑p și 10.3↑q** pe 05.12, pe `wip/10.3p-legare`.
+10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`; **feliile 10.3↑p, 10.3↑q și 10.3↑r** pe 05.12, pe `wip/10.3p-legare`; cu ele, ADR-ul are toate feliile.
 
 **Problema.** Un desen venit în bucăți are căi deschise ale căror capete se întâlnesc: un SVG sau un PDF cu liniile scrise
 separat, un contur desenat din două căi cu Pen-ul, bucățile rămase după Retează sau Desparte, căile unei trasări din imagine.
@@ -165,6 +165,25 @@ owner-ului din 05.12, prin sesiunea principală):
   mm²); capătul pe un arc și începutul pe un arc; prima cale scalată de 2 și una întinsă neuniform. E2e (`legare.spec.ts`):
   racordarea de 20 refuzată, de 4 legată cu un arc, ținută după reîncărcare; panoul la 1280 × 720, cu fontul lat, în ambele
   limbi, fără text ieșit din butoane.
+
+**Felia 10.3↑r, la cod** (05.12, pe aceeași ramură):
+- **Bifa „Leagă capetele căilor”** în fereastra importului, la SVG și PDF (AI-ul nou e PDF), cât previzualizarea are căi
+  deschise sau cât e bifată; oprită implicit, ținută în browser (`cncvs2.import.leaga`) pentru importurile următoare; o
+  schimbare recitește fișierul, iar fereastra spune câte căi s-au legat (și T-urile rămase). DXF-ul le leagă deja (ADR 0101
+  §7); EPS-ul, WMF-ul și trasarea nu au bifa.
+- **Legarea** (`src/io/legareImport.ts`, pur, pe firul principal, odată cu previzualizarea; fără nimic din worker): căile
+  deschise ale aceluiași strat (numele, la PDF; fără nume, toate) cu capetele la cel mult 0,01 mm, doar câte două într-un
+  punct; nodul e capătul căii mai devreme în fișier, cu mânerul cubicei mutat; sensul primei; calea legată îi ia locul și
+  numele; un lanț care se întoarce în el e închis, deci trece prin imbricare ca orice contur închis (exterior sau interior),
+  nu pe linie; golurile mai mari rămân (aici nu se trag linii); un dus-întors fără arie rămâne cum era. Regulile sunt ale
+  legării căilor (§2), scrise din nou pe căile importului (`legareCai.ts` lucrează pe document și stă în worker).
+- **Alegerile, cu recomandarea aplicată:** (1) doar lipirea, fără linii peste goluri și fără felurile legăturii (un import
+  leagă ce se atinge; ce rămâne se leagă apoi cu „Leagă căile”, cu toate opțiunile); (2) la PDF, doar pe același strat, ca la
+  DXF; (3) bifa ținută în browser, ca opțiunile legării.
+- **Pe hârtie** (`legare.import.test.ts`): pătratul din patru linii (închis, pe locul lui, o cale închisă din fișier
+  neatinsă), L-ul (și cu prima întoarsă; o cale neatinsă rămâne după el), cubica, golul de 2 mm, T-ul, straturile, arcul
+  întors, nimic de legat, dus-întors; ușile SVG și PDF, fără bifă (patru căi deschise) și cu ea (un contur exterior, cu ce
+  s-a legat). E2e (`legare.spec.ts`): bifa oprită, pusă, previzualizarea, piesa închisă pe exterior, bifa ținută.
 
 ## Proba
 
