@@ -141,11 +141,17 @@ test('găurile: pătratul 40 cu gaura 16 are 16 locașuri, niciunul la mai puți
     const dx = Math.max(12 - x, 0, x - 28), dy = Math.max(12 - y, 0, y - 28);
     assert.ok(Math.hypot(dx, dy) >= 3.3 - 1e-9, `${x}, ${y}`);
   }
+  // pe plasă, gaura trece prin toată forma, și prin stratul locașurilor
+  for (const z of [0.5, 1.5, 2.5, 3]) assert.equal(plin(p, [20, 20, z]), false, `gaura e goală la ${z} mm`);
+  assert.equal(plin(p, [10, 20, 1]), true, 'lângă gaură e lemn, în stratul locașurilor');
   // o gaură de 2 × 2 lângă un locaș: rămân 7 (centrul (20, 12) e la √2 ≈ 1,41 de colțul găurii)
   const q = forma([drept(0, 0, 32, 16), drept(17, 9, 19, 11)]);
   assert.deepEqual(locuri(q, 'locas'), grila([4, 12, 20, 28], [4, 12]).filter(([x, y]) => !(x === 20 && y === 12)));
   // pătratul 30, gaura 20, insula 10: doar insula are loc (10 ≥ 6,6); inelul de 5 mm e prea îngust
-  assert.deepEqual(locuri(forma([drept(0, 0, 30, 30), drept(5, 5, 25, 25), drept(10, 10, 20, 20)]), 'locas'), [[15, 15]]);
+  const ins = forma([drept(0, 0, 30, 30), drept(5, 5, 25, 25), drept(10, 10, 20, 20)]);
+  assert.deepEqual(locuri(ins, 'locas'), [[15, 15]]);
+  // pe plasă: inelul e plin, golul dintre inel și insulă e gol, insula e plină în jurul locașului ei, iar locașul, gol
+  assert.deepEqual([[2.5, 15, 1], [7.5, 15, 1], [11, 15, 1], [15, 15, 1], [15, 15, 2.5]].map((q) => plin(ins, q as P3)), [true, false, true, false, true]);
 });
 
 test('plasa: închisă, fără fețe întoarse', () => {
