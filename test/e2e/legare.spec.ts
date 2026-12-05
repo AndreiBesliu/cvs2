@@ -145,6 +145,30 @@ test('Noduri, Leagă: capătul tras peste capătul altei linii le leagă într-u
   await expect(randuri(page)).toHaveCount(2);
 });
 
+test('Noduri, Leagă: lipirea schimbată din opțiunile legării schimbă pe loc butonul, fără altă schimbare a documentului (recenzia 10.3↑p)', async ({ page }) => {
+  // Între capete, 0,5 mm: peste lipirea implicită (0,01), sub cea de 1 mm.
+  await douaLinii(page, [60.5, 10, 60.5, 60]);
+  await randuri(page).nth(1).click();
+  await page.locator('[data-unealta="noduri"]').click();
+  const leaga = page.locator('[data-editare="nod-leaga"]');
+  const la = await ecran(page, await vedere(page));
+  const a = la(60.5, 10);
+  await page.mouse.click(a.x, a.y);
+  await expect(page.getByTestId('noduri')).toHaveAttribute('data-ales', '0');
+  await expect(leaga).toHaveAttribute('data-partener', 'nu');
+  await expect(leaga).toBeDisabled();
+  // Opțiunile legării se deschid și cu unealta Noduri activă; nodul ales rămâne.
+  await page.locator('[data-editare="optiuni-legare"]').click();
+  const panou = page.getByTestId('panou-legare');
+  await expect(panou).toBeVisible();
+  await panou.locator('[data-legare="toleranta"]').fill('1');
+  await expect(leaga).toHaveAttribute('data-partener', 'da');
+  await expect(leaga).toBeEnabled();
+  await panou.locator('[data-legare="toleranta"]').fill('0,1');
+  await expect(leaga).toHaveAttribute('data-partener', 'nu');
+  await expect(leaga).toBeDisabled();
+});
+
 test('Racordarea din opțiunile legării: raza 20 nu încape, raza 4 leagă cu un arc; felul și raza se țin', async ({ page }) => {
   await douaLinii(page, [70, 20, 70, 60]);
   // După degrupare, amândouă rămân alese.

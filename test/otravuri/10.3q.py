@@ -41,6 +41,11 @@ o('Q18', L, ": o.legatura === 'tesitura' ? o.tesitura / scara :", ": o.legatura 
 o('U01', P, "    legatura: FELURI_LEGATURA.includes(x['legatura'] as FelLegatura) ? x['legatura'] as FelLegatura : 'linie',",
   "    legatura: 'linie',", 'e2e', 'felul legăturii nu se ține')
 o('U02', P, "    raza: nr(x['raza'], marimeLegaturaBuna, OPTIUNI_LEGARE.raza),", "    raza: OPTIUNI_LEGARE.raza,", 'e2e', 'raza nu se ține')
+# Recenzia lui 10.3↑p (unită în `main`, 5e68eefb): lipirea schimbată din panou trebuie să caute din nou partenerul.
+o('U03', 'src/app/Editare.tsx', "[cheieCapat, doc, indexFoaie, lipireLegare]", "[cheieCapat, doc, indexFoaie]", 'e2e',
+  'partenerul nu se caută din nou la lipirea schimbată')
+o('U04', 'src/app/Editare.tsx', "  const lipireLegare = useOptiuniLegare().toleranta;", "  const lipireLegare = optiuniLegare().toleranta;", 'e2e',
+  'lipirea citită fără ascultare')
 
 SETURI = {
     'legatura': ['test/unit/legare.legatura.test.ts'],
