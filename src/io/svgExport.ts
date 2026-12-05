@@ -12,11 +12,18 @@ import type { Cutie } from '../geom/cutie.ts';
 import { marimeHelvetica } from './helvetica.ts';
 import { STRATURI, type Entitate, type Strat, type VectoriFoaie } from './vectori.ts';
 
-/** Culoarea fiecărui strat (aceeași familie ca în DXF: exteriorul roșu, interiorul albastru…). */
+/**
+ * Culoarea fiecărui strat (aceeași familie ca în DXF: exteriorul roșu, interiorul albastru…). Straturile laserului (ADR 0390
+ * §3) au culorile pure ale primelor straturi din paleta LightBurn și ale convenției laserelor: tăierea roșie, marcarea
+ * albastră, gravarea neagră.
+ */
 export const CULORI_SVG: Readonly<Record<Strat, string>> = {
   EXTERIOR: '#d62728', INTERIOR: '#1f77b4', PE_LINIE: '#2ca02c', PE_O_PARTE: '#ff7f0e', BUZUNAR: '#9467bd', GAURIRE: '#17becf',
-  FARA_OPERATIE: '#000000', FOAIE: '#7f7f7f', COTE: '#006d8f',
+  FARA_OPERATIE: '#000000', FOAIE: '#7f7f7f', COTE: '#006d8f', GRAVARE: '#000000', MARCARE: '#0000ff', TAIERE: '#ff0000',
 };
+
+/** Straturile laserului: fiecare formă își poartă și ea culoarea, pentru un program care nu moștenește stilul grupului. */
+const LASER: ReadonlySet<Strat> = new Set(['GRAVARE', 'MARCARE', 'TAIERE']);
 
 /** Un număr cu cel mult 6 zecimale (1 nm), fără zerourile de la coadă și fără „-0”. */
 export function nr(x: number): string {
@@ -80,13 +87,14 @@ export function scrieSvg(v: VectoriFoaie, grosime = 0.1, pagina?: Cutie): string
     const cote = s === 'COTE' ? v.stratCote : undefined;
     const nume = cote?.nume ?? s, culoare = cote?.culoare ?? CULORI_SVG[s];
     linii.push(`<g id="${nume}" inkscape:groupmode="layer" inkscape:label="${nume}" fill="none" stroke="${culoare}" stroke-width="${nr(cote?.grosime ?? grosime)}">`);
+    const pe = LASER.has(s) ? ` stroke="${culoare}"` : '';
     for (const e of din) {
       linii.push(e.fel === 'cerc'
-        ? `<circle cx="${nr(e.centru.x)}" cy="${nr(H - e.centru.y)}" r="${nr(e.raza)}"/>`
+        ? `<circle cx="${nr(e.centru.x)}" cy="${nr(H - e.centru.y)}" r="${nr(e.raza)}"${pe}/>`
         : e.fel === 'text' ? text(e, H, culoare)
         : e.fel === 'plin' ? `<path d="${cale(e, H)}" fill="${culoare}" stroke="none"/>`
           : e.fel === 'polilinie' && e.latime ? `<path d="${cale(e, H)}" stroke-width="${nr(e.latime)}"/>`
-            : `<path d="${cale(e, H)}"/>`);
+            : `<path d="${cale(e, H)}"${pe}/>`);
     }
     linii.push('</g>');
   }

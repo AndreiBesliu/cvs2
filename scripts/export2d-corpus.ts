@@ -55,6 +55,7 @@ import { scriePdf } from '../src/io/pdfExport.ts';
 import { scrieEps } from '../src/io/epsExport.ts';
 import { readFileSync } from 'node:fs';
 import { exportaVectori } from '../src/io/exportVectori.ts';
+import { exportaLaser } from '../src/io/laser.ts';
 import { formatImplicit, STIL_IMPLICIT } from '../src/model/desenCota.ts';
 import { cifreDinFont } from '../src/text/cifreCote.ts';
 import { citesteFont } from '../src/text/font.ts';
@@ -175,6 +176,64 @@ export const CORPUS_COTE_2 = {
   }],
 };
 
+/**
+ * Corpusul laserului (ADR 0390, felia 17.D↑a), la schema curentă, exportat ca `laser.svg` și `laser.dxf` (`exportaLaser`).
+ * Oracolul lui e `test/oracles-py/export2d_laser.py`, cu valorile pe hârtie scrise din descrierea de aici. Foaia 300 × 200:
+ * - piesa P (instanța în (0, 0)):
+ *   - `rama`: dreptunghiul 120 × 80 în (20, 20), profil exterior → TAIERE; `gaura`: cercul R10 în (50, 60) și `fanta`:
+ *     dreptunghiul 30 × 10 în (90, 55), profil interior → TAIERE, înăuntrul ramei;
+ *   - `linie`: calea deschisă (30, 30) → (130, 30), profil pe linie → MARCARE;
+ *   - `rotund`: cercul R6 în (110, 85), buzunar → GRAVARE; `v`: dreptunghiul 20 × 10 în (30, 80), V-carve → GRAVARE;
+ *   - `burghiu`: cercul R3 în (130, 40), găurire → nu iese; `nota`: cercul R2 în (200, 150), fără operație → nu iese;
+ * - piesa Q (instanța în (160, 20)): `q`: dreptunghiul 100 × 60 cu colțurile R5, profil exterior → TAIERE; `qg`: cercul
+ *   R5 în (50, 30) al piesei, adică (210, 50), profil interior → TAIERE, înăuntrul lui `q`.
+ * Ordinea: GRAVARE (rotund, v), MARCARE (linie), TAIERE cu contururile dinăuntru întâi (gaura, fanta, qg), apoi rama și q.
+ */
+export const CORPUS_LASER = {
+  schema: 41, rev: 0,
+  piese: [
+    {
+      id: 'P',
+      radacina: {
+        tip: 'grup', id: 'rp', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'rama', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'dreptunghi', latime: 120, inaltime: 80, razaColt: 0 } },
+          { tip: 'element', id: 'gaura', matrice: { ...I, e: 50, f: 60 }, forma: { tip: 'cerc', raza: 10 } },
+          { tip: 'element', id: 'fanta', matrice: { ...I, e: 90, f: 55 }, forma: { tip: 'dreptunghi', latime: 30, inaltime: 10, razaColt: 0 } },
+          { tip: 'element', id: 'linie', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(30, 30, L), v(130, 30, L)] } },
+          { tip: 'element', id: 'rotund', matrice: { ...I, e: 110, f: 85 }, forma: { tip: 'cerc', raza: 6 } },
+          { tip: 'element', id: 'v', matrice: { ...I, e: 30, f: 80 }, forma: { tip: 'dreptunghi', latime: 20, inaltime: 10, razaColt: 0 } },
+          { tip: 'element', id: 'burghiu', matrice: { ...I, e: 130, f: 40 }, forma: { tip: 'cerc', raza: 3 } },
+          { tip: 'element', id: 'nota', matrice: { ...I, e: 200, f: 150 }, forma: { tip: 'cerc', raza: 2 } },
+        ],
+      },
+      operatii: [
+        op('t1', ['rama']),
+        op('t2', ['gaura', 'fanta'], { latura: 'interior' }),
+        op('m1', ['linie'], { latura: 'pe-linie' }),
+        op('b1', ['rotund'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
+        op('v1', ['v'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),
+        op('g1', ['burghiu'], { tip: 'gaurire', latura: 'interior' }),
+      ],
+    },
+    {
+      id: 'Q',
+      radacina: {
+        tip: 'grup', id: 'rq', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'q', matrice: { ...I }, forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 5 } },
+          { tip: 'element', id: 'qg', matrice: { ...I, e: 50, f: 30 }, forma: { tip: 'cerc', raza: 5 } },
+        ],
+      },
+      operatii: [op('t3', ['q']), op('t4', ['qg'], { latura: 'interior' })],
+    },
+  ],
+  foi: [{
+    id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [
+      { id: 'ip', piesa: 'P', x: 0, y: 0, rotire: 0 },
+      { id: 'iq', piesa: 'Q', x: 160, y: 20, rotire: 0 },
+    ],
+  }],
+};
+
 // Doar pornit direct (`node scripts/export2d-corpus.ts <dosar>`): testele îl importă pentru CORPUS, fără să scrie nimic.
 const dosar = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href ? process.argv[2] : undefined;
 if (dosar) {
@@ -219,4 +278,8 @@ if (dosar) {
     writeFileSync(join(dosar, `cote-lungime.${fmt}`), x.text);
   }
   console.log(`corpusul cotelor: 4 cote, apoi 7 (ca DIMENSION și cu cifrele ca text), apoi 2 lungimi, în ${dosar}`);
+  const rl = incarca(structuredClone(CORPUS_LASER));
+  if (!rl.ok) throw new Error(`corpusul laserului nu trece de ușă: ${rl.motiv}`);
+  for (const fmt of ['svg', 'dxf'] as const) writeFileSync(join(dosar, `laser.${fmt}`), exportaLaser(rl.doc, 0, fmt).text);
+  console.log(`corpusul laserului: laser.svg și laser.dxf, în ${dosar}`);
 }

@@ -19,11 +19,13 @@
  * citește înapoi identic), fără exponent.
  */
 import type { FormatCifre, StilCota } from '../model/desenCota.ts';
+import { CULORI_SVG } from './svgExport.ts';
 import { STRATURI, type DefinitieCota, type Entitate, type Strat, type VectoriFoaie } from './vectori.ts';
 
 /** Culoarea AutoCAD (ACI) a fiecărui strat. */
 export const CULORI_DXF: Readonly<Record<Strat, number>> = {
   EXTERIOR: 1, INTERIOR: 5, PE_LINIE: 3, PE_O_PARTE: 30, BUZUNAR: 6, GAURIRE: 4, FARA_OPERATIE: 7, FOAIE: 8, COTE: 4,
+  GRAVARE: 7, MARCARE: 5, TAIERE: 1,
 };
 
 /**
@@ -121,8 +123,9 @@ export function scrieDxf(v: VectoriFoaie): string {
     tabel('LAYER', H.layer, straturi.size, () => {
       for (const [n, { h, s }] of straturi) {
         inregistrare('LAYER', h, H.layer, 'AcDbLayerTableRecord');
-        if (s === 'COTE') {
-          const [aci, exacta] = culoareDxf(v.stratCote?.culoare ?? '#006d8f');
+        if (s === 'COTE' || s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE') {
+          // Cotele și straturile laserului (ADR 0390 §3): și culoarea exactă (420), lângă ACI-ul cel mai apropiat.
+          const [aci, exacta] = culoareDxf(s === 'COTE' ? v.stratCote?.culoare ?? '#006d8f' : CULORI_SVG[s]);
           g(2, n); g(70, '0'); g(62, String(aci)); g(420, String(exacta)); g(6, 'Continuous'); g(370, '-3');
         } else {
           g(2, n); g(70, '0'); g(62, String(s === null ? 7 : CULORI_DXF[s])); g(6, 'Continuous'); g(370, '-3');

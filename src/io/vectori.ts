@@ -17,8 +17,14 @@ import { conturElement, cutieElement } from '../model/forme.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { faraContur } from '../model/document.ts';
 
-/** Straturile, în ordinea în care se scriu; numele sunt ASCII, ca orice program să le citească la fel. */
-export const STRATURI = ['EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'COTE'] as const;
+/**
+ * Straturile, în ordinea în care se scriu; numele sunt ASCII, ca orice program să le citească la fel. Ultimele trei sunt ale
+ * laserului (ADR 0390 §2, `laser.ts`): gravarea, marcarea, tăierea, în ordinea în care le face un laser; exportul 2D nu le
+ * folosește, deci fișierele lui nu le au.
+ */
+export const STRATURI = [
+  'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'COTE', 'GRAVARE', 'MARCARE', 'TAIERE',
+] as const;
 export type Strat = (typeof STRATURI)[number];
 
 export type VarfPolilinie = { readonly x: number; readonly y: number; readonly bulge: number };
@@ -128,8 +134,13 @@ export function bucatiContur(c: Contur, strat: Strat, element: string): Entitate
   return rez;
 }
 
-/** Vectorii foii `indexFoaie`, cu conturul ei dacă `cuFoaia`. */
-export function vectoriFoaie(doc: Document, indexFoaie: number, cuFoaia: boolean): VectoriFoaie {
+/**
+ * Vectorii foii `indexFoaie`, cu conturul ei dacă `cuFoaia`. `stratDin`: stratul formei după operația ei (implicit rolul,
+ * `stratOperatiei`); null o lasă afară, și din cutie (laserul, ADR 0390 §2).
+ */
+export function vectoriFoaie(
+  doc: Document, indexFoaie: number, cuFoaia: boolean, stratDin: (o: Operatie | undefined) => Strat | null = stratOperatiei,
+): VectoriFoaie {
   const foaie = doc.foi[indexFoaie];
   if (!foaie) throw new Error(`foaia ${indexFoaie} nu există`);
   const { latime, inaltime } = foaie.stoc;
@@ -137,7 +148,8 @@ export function vectoriFoaie(doc: Document, indexFoaie: number, cuFoaia: boolean
   const entitati: Entitate[] = [];
   let minX = 0, minY = 0, maxX = latime, maxY = inaltime;
   for (const e of elementeFoaie(doc, indexFoaie)) {
-    const strat = stratOperatiei(piese.get(e.piesa)?.operatii.find((o) => o.noduri.includes(e.nod)));
+    const strat = stratDin(piese.get(e.piesa)?.operatii.find((o) => o.noduri.includes(e.nod)));
+    if (strat === null) continue;
     if (e.forma.tip === 'cerc') {
       const m = e.matrice;
       const raza = e.forma.raza * Math.hypot(m.a, m.b);

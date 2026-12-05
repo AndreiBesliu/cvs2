@@ -126,10 +126,13 @@ export const SETARI_IMPLICITE: SetariCote = {
 };
 
 /**
- * Numele straturilor exportului care nu pot fi ale cotelor: rolurile formelor și conturul foii (`STRATURI` din
- * `src/io/vectori.ts`, fără COTE; o probă le ține la fel) și stratul 0 al DXF-ului. DXF-ul nu deosebește literele mari.
+ * Numele straturilor exportului care nu pot fi ale cotelor: rolurile formelor, conturul foii și straturile laserului
+ * (`STRATURI` din `src/io/vectori.ts`, fără COTE; o probă le ține la fel) și stratul 0 al DXF-ului. DXF-ul nu deosebește
+ * literele mari.
  */
-export const STRATURI_REZERVATE = ['0', 'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE'] as const;
+export const STRATURI_REZERVATE = [
+  '0', 'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'GRAVARE', 'MARCARE', 'TAIERE',
+] as const;
 /** Cât de lung poate fi numele stratului cotelor. */
 export const STRAT_MAXIM = 31;
 /** Pură: numele e bun pentru stratul cotelor: litere ASCII, cifre, „_” și „-”, cel mult `STRAT_MAXIM`, nu al altui strat. */

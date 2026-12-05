@@ -62,6 +62,13 @@ scriu în cod abia după ce sunt citite din LightBurn-ul owner-ului (paleta expo
 cu sursa lângă ele; până atunci, proba judecă doar că straturile au culori diferite și stabile. În DXF, culoarea exactă (codul 420)
 și ACI-ul cel mai apropiat (codul 62), ca la cote.
 
+**Precizarea din 17.D↑a:** culorile sunt cele pure, **tăierea roșie (#ff0000), marcarea albastră (#0000ff), gravarea neagră
+(#000000)**. Sunt convenția obișnuită a atelierelor cu laser (roșu taie, albastru marchează, negru gravează) și chiar primele trei
+culori ale paletei LightBurn (00 negru, 01 albastru, 02 roșu), deci se potrivesc fără „cea mai apropiată” chiar dacă valorile
+exacte ale paletei nu se pot citi de aici; ordinea „00 Tăiere, 01 Marcare, 02 Gravare” de mai sus a plecat. Rămân de văzut pe
+programul laserului owner-ului: culorile citite din SVG și din DXF, iar în DXF negrul, al cărui ACI (7) e „alb sau negru” în
+AutoCAD (culoarea exactă, 420, e neagră).
+
 ### §4 Geometria și formatele
 
 - **Aceleași entități exacte ca exportul 2D** (ADR 0088): cercul ca cerc, arcele ca arce, Bézier-ul exact; în mm, cu originea foii.
@@ -96,6 +103,31 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului) | neschimbat |
 | 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
+
+## Implementarea (17.D↑a)
+
+Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), cu recomandările:
+
+- **Straturile** (`src/io/laser.ts`, pur): `stratLaser` din operația formei (prima care o taie, ca exportul 2D): profilul pe o parte
+  → TAIERE, pe linie → MARCARE; buzunarul, V-carve-ul, teșirea (și perna ei) și textura → GRAVARE; găurirea, finisarea și
+  degroșarea (relieful, modelul 3D) și forma fără operație → nimic. `vectoriLaser` ia vectorii exportului 2D cu stratul laserului
+  (`vectoriFoaie` primește funcția stratului; implicit, rolul de azi) și îi pune în ordinea §4: gravarea, marcarea, apoi tăierea,
+  cu contururile tăiate după adâncimea lor de imbricare, cele mai adânci întâi (`adancimiImbricare`). Fără foaie și fără cote.
+- **Scriitorii:** straturile GRAVARE, MARCARE, TAIERE stau la capătul lui `STRATURI` (în ordinea în care le face laserul), cu
+  culorile lor (`CULORI_SVG`, `CULORI_DXF`); în SVG, fiecare formă a unui strat al laserului își poartă și ea culoarea (un program
+  care nu moștenește stilul grupului o vede la fel); în DXF, straturile laserului au și culoarea exactă (420). Numele lor sunt
+  rezervate (nu pot fi ale cotelor). **Exportul 2D rămâne octet cu octet** (corpusul exportului 2D și al cotelor, comparate pe
+  octeți cu `main`): nu folosește straturile noi, iar scriitorii scriu doar straturile folosite.
+- **Fișierul:** `exportaLaser(doc, foaie, 'svg' | 'dxf')`, `cncvs2-laser-foaia-N.svg` / `.dxf`; cartonașul din fereastra „Exportă”
+  vine în 17.D↑b.
+- **Probele:** `laser.test.ts` (8: straturile pe toate felurile, ordinea corpusului, geometria egală cu a exportului 2D, culorile,
+  SVG-ul, DXF-ul, foaia fără nimic de tăiat și exportul 2D fără straturile laserului, numele rezervate); **oracolul independent
+  Python** (`test/oracles-py/export2d_laser.py`, pas în jobul `oracol-export2d`), pe corpusul laserului (`CORPUS_LASER`, scris de
+  `scripts/export2d-corpus.ts` ca `laser.svg` și `laser.dxf`): straturile, culorile (420 și 62; `stroke` pe grup și pe formă),
+  geometria pe hârtie, absențele, tăierea dinăuntru în afară. 5 otrăvuri date de mână oracolului (ordinea, culoarea gravării,
+  culoarea pe formă, 420, găurirea ieșită), toate prinse.
+- **Otrăvurile:** `test/otravuri/17.D-a.py`.
+- Documentul nu se schimbă; nimic pe server; nicio interfață nouă.
 
 ## Ce am respins
 
