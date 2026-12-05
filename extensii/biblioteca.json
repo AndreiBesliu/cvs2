@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.59.0",
+          "data": "2026-12-05",
+          "ro": "La „Din cvs2”, „Dedesubt: Gol, cu tuburi”: sub formă, fundul unei cărămizi LEGO, cu pereți și tuburi, sub celulele de 8 × 8 mm care încap întregi; forma se prinde peste știfturi și decalat. Cere cel puțin 3,1 mm grosime.",
+          "en": "Under “From cvs2”, “Underside: Hollow, with tubes”: the underside of a LEGO brick, with walls and tubes, under the 8 × 8 mm cells that fit whole; the shape clicks onto studs, offset too. It needs at least 3.1 mm of thickness."
+        },
+        {
           "versiune": "18.58.0",
           "data": "2026-12-05",
           "ro": "La „Din cvs2”, „Dedesubt: Cu locașuri”: locașuri rotunde în fața de jos, pe grila știfturilor, doar unde încap întregi, deci forma din desen se prinde peste o placă LEGO. Cere cel puțin 2,9 mm grosime.",
@@ -298,8 +304,8 @@
           }
         }
       ],
-      "versiune": "18.58.0",
-      "continut": "cbf97fbfe8bb0eddafbcae52c362faa28a4d1af5701e2cee7c0d3a944968d50c"
+      "versiune": "18.59.0",
+      "continut": "aeb161b8b118d93ee6fed0da11b673fcbe641e124eab3448ab539660bc1177fb"
     }
   ]
 }

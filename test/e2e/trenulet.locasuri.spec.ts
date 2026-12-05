@@ -126,7 +126,7 @@ test('în engleză: „Underside: With sockets”, numele, numărul și grosimea
   await page.getByTestId('lista-vectori').locator('li').getByText('placa').click();
   await page.locator('[data-context="extensii.trimite-selectia"]').click();
   await expect(c.locator('#at-tipuri [data-fila="dinCvs2"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(c.locator('#at-f-locasuri button')).toHaveText(['Solid', 'With sockets']);
+  await expect(c.locator('#at-f-locasuri button')).toHaveText(['Solid', 'With sockets', 'Hollow, with tubes']);
   await c.locator('#at-f-locasuri [data-v="da"]').click();
   await c.locator('#at-f-stifturi [data-v="da"]').click();
   await expect(c.locator('#at-nume-piesa')).toHaveText('Shape from cvs2, 3.2 mm, with studs and sockets');
