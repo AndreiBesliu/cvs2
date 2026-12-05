@@ -81,8 +81,8 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], tol = REZOLUTIE)
     partener[b] = a;
   }
 
-  // Lanțurile: fiecare pornește de la cea mai devreme cale nevăzută (deci prima din fișier, neîntoarsă), înapoi până la un
-  // capăt liber, apoi înainte; un lanț închis pornește chiar cu ea.
+  // Lanțurile: fiecare pornește de la cea mai devreme cale nevăzută (deci prima din fișier), înapoi până la un capăt liber,
+  // apoi înainte; un lanț închis (găsit la întoarcere) pornește chiar cu ea.
   const vazute = new Uint8Array(n);
   const inLoc = new Map<number, CaleImport>();
   const scoase = new Set<number>();
@@ -105,16 +105,14 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], tol = REZOLUTIE)
       vazute[b] = 1;
       const p = partener[j ^ 1] as number;
       if (p < 0) break;
-      if (p === start) { inchis = true; break; }
+      if (p === start) break;
       if (vazute[p >> 1]) break;
       j = p;
     }
     if (lant.length < 2 && !inchis) continue;
-    // Sensul primei căi din fișier: lanțul se întoarce dacă ea e parcursă invers; un lanț închis începe cu ea.
-    let L = lant;
-    let p0 = L.reduce((m, x, k) => (x.i < (L[m] as { i: number }).i ? k : m), 0);
-    if ((L[p0] as { inv: boolean }).inv) { L = L.slice().reverse().map((x) => ({ i: x.i, inv: !x.inv })); p0 = L.length - 1 - p0; }
-    if (inchis && p0 > 0) L = [...L.slice(p0), ...L.slice(0, p0)];
+    // Sensul primei căi din fișier: mersul înainte ajunge în ea prin începutul ei (înapoi s-a plecat din el), deci n-o
+    // întoarce; un lanț închis pornește chiar din ea (otrăvurile R06 și R09: întoarcerea și rotirea erau de prisos).
+    const L = lant;
     const bucati = L.map(({ i: b, inv }) => {
       const c = cai[des[b] as number] as CaleImport;
       return { v: inv ? inversate(c.varfuri) : [...c.varfuri], k: des[b] as number };

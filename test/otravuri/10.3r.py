@@ -1,9 +1,11 @@
 # Lista de otrăvuri a feliei 10.3↑r (legarea capetelor la importul SVG și PDF; ADR 0182 §7), 05.12.2026, alese de autor:
-# legarea pură a importului (lipirea, T-ul, straturile, sensul primei, nodul pe capătul primei, mânerul cubicei, arcul întors,
-# lanțul închis, dus-întors, locul în listă), ușile (SVG, PDF: cu bifa, fără ea), apoi interfața (e2e: bifa, ținerea ei,
+# legarea pură a importului (lipirea, T-ul, straturile, nodul pe capătul primei, mânerul cubicei, arcul întors, dus-întors,
+# locul în listă), ușile (SVG, PDF: cu bifa, fără ea), apoi interfața (e2e: bifa, ținerea ei,
 # piesa închisă la import).
 # Nețintite, cu motivul: textele (e2e-ul citește doar rezultatul); `inchise` în numărătoare (aceeași condiție ca `inchis`);
-# bifa ținută la recitirea cu altă alegere (px-ul, pagina; aceeași linie ca a imaginii paginii).
+# bifa ținută la recitirea cu altă alegere (px-ul, pagina; aceeași linie ca a imaginii paginii). R06 (sensul primei căi) și
+# R09 (închiderea găsită în mersul înainte) au scăpat la prima rulare pe `2bfba50`: erau cod mort (vezi `legareImport.ts`),
+# scos; R01 era echivalentă (fără `continue`, grupa de trei sărea oricum), rescrisă.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
@@ -17,17 +19,15 @@ C = 'src/ui/actiuniImportCalcul.ts'
 I = 'src/app/ImportConectat.tsx'
 D = 'src/ui/DialogImport.tsx'
 
-o('R01', L, "    if (m.length > 2) { t++; continue; }", "    if (m.length > 2) { t++; }", 'import', 'un T se leagă')
+o('R01', L, "    if (m.length > 2) { t++; continue; }", "    if (m.length > 2) { continue; }", 'import', 'un T nu se numără')
 o('R02', L, "if (strat(l) === strat(j) && dist(p, capat(l)) <= tol)", "if (dist(p, capat(l)) <= tol)", 'import', 'straturile diferite se leagă')
 o('R03', L, "  if (s.tip === 'A') return { tip: 'A', bulge: -s.bulge };", "  if (s.tip === 'A') return { tip: 'A', bulge: s.bulge };", 'import', 'arcul întors își păstrează semnul')
 o('R04', L, "      const X = kS < kD ? u.p : q.p;", "      const X = kS > kD ? u.p : q.p;", 'import', 'nodul e capătul căii de mai târziu')
 o('R05', L, "      r[st] = { p: X, s: q.s.tip === 'C' ? { tip: 'C', c1: mutat(q.s.c1, dQ), c2: q.s.c2 } : q.s };",
   "      r[st] = { p: X, s: q.s };", 'import', 'mânerul cubicei nu vine cu capătul')
-o('R06', L, "    if ((L[p0] as { inv: boolean }).inv) {", "    if (false) {", 'import', 'calea legată nu ia sensul primei')
 o('R07', L, "      if (varfuri.length < 3) continue;\n", "", 'import', 'dus-întors se închide fără arie')
 o('R08', L, "  const rez = cai.flatMap((c, k) => (inLoc.has(k) ? [inLoc.get(k) as CaleImport] : scoase.has(k) ? [] : [c]));",
   "  const rez = [...cai.flatMap((c, k) => (scoase.has(k) ? [] : [c])), ...inLoc.values()];", 'import', 'calea legată ajunge la capătul listei')
-o('R09', L, "      if (p === start) { inchis = true; break; }", "      if (p === start) { break; }", 'import', 'lanțul care se întoarce în el rămâne deschis')
 o('R10', C, "  const l = legate(r.cai, leaga);", "  const l = legate(r.cai, false);", 'import', 'ușa SVG nu leagă')
 o('R11', C, ", o.leaga === true);\n  const c = comune(f, l.cai, r.marime);", ", false);\n  const c = comune(f, l.cai, r.marime);", 'import', 'ușa PDF nu leagă')
 o('R12', C, "  if (!leaga) return { cai };", "  if (false) return { cai };", 'import', 'fără bifă, se leagă oricum')

@@ -3,8 +3,8 @@
  * capetele la cel mult 0,01 mm, devin o cale, cu regulile legării căilor (doar lipirea; aici nu se trag linii peste goluri):
  * - **un pătrat** din patru linii, una scrisă invers: o cale închisă (0, 0), (50, 0), (50, 50), (0, 50), cu sensul primei,
  *   pe locul ei în listă; o cale închisă din fișier rămâne neatinsă, înaintea lui;
- * - **un L** cu golul de 0,004: (0, 0), (50, 0), (50, 40), capătul celei de-a doua pe al primei; o cubică lipită își mută
- *   mânerul cu capătul;
+ * - **un L** cu golul de 0,004: (0, 0), (50, 0), (50, 40), capătul celei de-a doua pe al primei, iar o cale neatinsă rămâne
+ *   după ea; cu prima scrisă spre stânga, (50, 40), (50, 0), (0, 0); o cubică lipită își mută mânerul cu capătul;
  * - **un gol de 2 mm** rămâne: două căi;
  * - **un T**: trei capete într-un punct rămân nelegate (numărate); **straturi diferite** (numele, la PDF) nu se leagă;
  * - **un arc întors**: bulge-ul cu semn schimbat;
@@ -35,10 +35,15 @@ test('un pătrat din patru linii: o cale închisă, cu sensul primei, pe locul e
 });
 
 test('un L cu golul de 0,004: capătul celei de-a doua pe al primei; mânerul cubicei vine cu capătul', () => {
-  const r = leagaCapeteleImport([d([0, 0], [50, 0]), d([50, 0.004], [50, 40])]);
-  assert.equal(r.cai.length, 1);
+  const altul = d([200, 0], [210, 0]);
+  const r = leagaCapeteleImport([d([0, 0], [50, 0]), d([50, 0.004], [50, 40]), altul]);
+  assert.equal(r.cai.length, 2);
+  assert.equal(r.cai[1], altul, 'calea neatinsă rămâne după cea legată');
   aproape(puncte(r.cai[0]!), [[0, 0], [50, 0], [50, 40]], 'L-ul');
   assert.equal(r.cai[0]!.inchis, false);
+  // Prima scrisă spre stânga: calea legată merge ca ea, cu a doua întoarsă înainte.
+  const inv = leagaCapeteleImport([d([50, 0], [0, 0]), d([50, 0.004], [50, 40])]);
+  aproape(puncte(inv.cai[0]!), [[50, 40], [50, 0], [0, 0]], 'prima întoarsă');
   const cub: Varf = { p: { x: 50, y: 0.004 }, s: { tip: 'C', c1: { x: 60, y: 30 }, c2: { x: 90, y: 30 } } };
   const c = leagaCapeteleImport([d([0, 0], [50, 0]), d(cub, [100, 0])]);
   const s = c.cai[0]!.varfuri[1]!.s;
