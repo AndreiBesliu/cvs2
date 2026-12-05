@@ -19274,3 +19274,18 @@ larg; `main` adus). **Started:** 05.12 12:20. **Completed:** 05.12 12:45.
   și în `douaDegete.ts`: ce face o unealtă chiar la apăsare rămâne.
 - Otrăvurile: E11 prinsă (25 / 25).
 
+
+## 2026-12-05 — Felia 28.1↑e: reparația din recenzia a doua (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale cu recenzia 47515899312 (butoanele de pe planșă peste meniul de clic dreapta și
+peste bara selecției; „sheet” în manualul englez; proba cu două degete care nu verifica ce spune titlul).
+**Started:** 05.12 11:55. **Completed:** 05.12 13:10.
+
+- Probele întâi (`atelier.zoom.spec.ts`), căzute pe codul de dinainte: meniul deschis lângă fiecare grup și bara selecției
+  adusă peste zoom, cu `elementFromPoint` pe o grilă 5 × 5 în suprapunere; vederea 3D deschisă.
+- Cutia `.pe-panza` trece în stratul pânzei (`.lucru`), prima, cu locul din zona liberă (`PePanza`, `App.tsx`); sub vederea
+  3D se ascunde. Verificate, pe stilurile calculate: meniul (15), întrebările (6), bara selecției (2), cipurile și banda
+  urechilor (1, după cutie) stau deasupra.
+- Proba cu două degete: primul deget singur alege forma; după gest, bara selecției e la locul ei (U07, scăpată în e2e
+  înainte, acum prinsă și acolo). Manualul: „free area” / „zona liberă dintre panouri”.
+- Mărimea: +0,3 kB în pornire (115,0; cu ușa și cu Atelierul 121,8 / 125), +0,3 în total.

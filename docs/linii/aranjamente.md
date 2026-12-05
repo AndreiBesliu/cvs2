@@ -18,8 +18,11 @@ foaia” în Atelier, acțiunile `vedere.mareste` / `vedere.micsoreaza`, două d
   - `toHaveText` pe un buton din registru prinde și sfatul ascuns (`.sfat`): proba citește `.eticheta`;
   - atingerile adevărate în e2e: CDP `Input.dispatchTouchEvent`, cu un context `hasTouch: true`; `page.touchscreen.tap`
     pentru un deget;
-  - un gest agățat al primului deget iese la iveală abia la mișcarea următoare a mausului: proba lui e unitară, cu
-    evenimente făcute de mână;
+  - un gest agățat al primului deget nu mută nimic la mișcarea mausului (alt `pointerId`), dar ține bara selecției
+    ascunsă (pânza o ascunde cât ține o mutare): proba e2e o cere vizibilă după gest; proba unitară, cu evenimente făcute
+    de mână, îl prinde direct;
+  - `.lucru` își face propriul strat (`z-index: 0`): ce stă peste pânză și trebuie să rămână sub meniul de clic dreapta și
+    sub bara selecției intră în el, primul, nu alături (recenzia 47515899312: cutia de pe planșă le acoperea);
   - fiecare ascultător de pe fereastră al unei unelte care ține o tragere ascultă și `pointercancel` (recenzia
     47508029922 a găsit Cote fără el).
 - **Rămas, la cuvântul owner-ului:** comutatorul Ghidajele din schiță (azi ghidajele nu se pot ascunde: funcție nouă);

@@ -503,10 +503,18 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     unelte aduse la cerere: selecția, nodurile, mânerele, Pen-ul și mânerele imaginii îl aveau; Cuțitul și formele trec
     prin pânză, care trimite `anulat`; Arcul nu ține o tragere; modurile pânzei (urechile, încrucișările, imaginea)
     ascultă pe cutia lor, nu pe pânză, deci gestul nu le atinge.
+  - **Ce stă peste butoanele de pe planșă:** cutia lor e în stratul pânzei (`.lucru`), prima, cu locul luat din zona
+    liberă (`PePanza`, `App.tsx`): peste desen, dar sub tot ce se deschide peste pânză și vine după ea (meniul de clic
+    dreapta, bara selecției, întrebările pieselor legate, cipurile, banda urechilor). Recenzia independentă a doua
+    (rularea 47515899312) a găsit că, soră cu `.lucru`, le acoperea pe toate: meniul deschis lângă colțul de jos, din
+    dreapta, se lipea sub zoom, iar clicul pe rândurile lui apăsa „Mărește”. Rândul comenzilor foii, suprafața unui mod
+    al pânzei și stratul cotelor stau, ca înainte, sub butoane. Cu vederea 3D deschisă (ea acoperă pânza), butoanele se
+    ascund: ar lucra pe planșa 2D de dedesubt.
   - **Rămas, cu recomandarea aplicată:** comutatorul **Ghidajele** din schiță (al treilea, lângă Lipire și Grilă) nu intră:
     azi ghidajele nu se pot ascunde, deci ar fi o funcție nouă, nu o așezare. Recomandarea: o felie a lui, dacă owner-ul o
     vrea după ce încearcă felia pe tabletă. Tot așa, eticheta plină rămâne „Arată toată foaia” (numele acțiunii din
     registru), nu „Toată foaia” din schiță.
   - Manualul: capitolele „Atelierul” și „Pânza” (ușile 126). Mărimea, față de `main` `da61a062`: pornirea 114,3 → 114,7 kB
     (cu ușa și cu Atelierul 121,0 → 121,5 / 125), totalul 1 071,3 → 1 072,6 / 1 200; cu gestul în pornire, +0,83 kB, de
-    aceea la cerere.
+    aceea la cerere. Cutia în stratul pânzei (după recenzia 47515899312) adaugă încă +0,3 kB în pornire (115,0; cu ușa și
+    cu Atelierul 121,8 / 125) și +0,3 kB în total.
