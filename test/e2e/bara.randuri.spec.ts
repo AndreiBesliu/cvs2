@@ -162,6 +162,13 @@ test('bara de sus: la 1280 px rămâne pe un rând cu fiecare unealtă; mai îng
   const lat = await masoara(page, BARA);
   intreaga(lat, 'bara la 1280, transformare, fontul lat');
   expect(lat.bara.jos - lat.bara.sus, 'bara pe un rând la 1280, cu fontul lat').toBeLessThan(UN_RAND);
+  // Noduri, cu „Leagă” lângă Desparte (felia 10.3↑p): tot pe un rând, cu fontul lat.
+  await page.locator('[data-unealta="noduri"]').click();
+  await expect(page.locator(`${BARA} [data-editare="nod-leaga"]`)).toBeVisible();
+  const latNoduri = await masoara(page, BARA);
+  intreaga(latNoduri, 'bara la 1280, noduri, fontul lat');
+  expect(latNoduri.bara.jos - latNoduri.bara.sus, 'bara pe un rând la 1280, noduri, cu fontul lat').toBeLessThan(UN_RAND);
+  await page.locator('[data-unealta="transformare"]').click();
   // Bara are toată lățimea ferestrei, fără marginile ei (12 px de fiecare parte): într-o fereastră doar cu 26 px mai lată decât
   // ea (dar peste 75 rem), încă încape pe un rând. Cu coloane și goluri între ele pe rândul barei, ar pierde 24 px.
   const latimeBara = Math.ceil(lat.bara.dr - lat.bara.st);
