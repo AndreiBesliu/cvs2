@@ -1013,3 +1013,28 @@ ele.” Schimbă §3 pentru ștergerea cerută de om: până acum, forma ștears
 - **Probele:** `test/unit/cote.stergere.test.ts` (scrisă întâi, roșie pe aplicația dinainte: 7 teste); în browser,
   `cote.spec.ts` (ștergerea, anularea, refacerea) și `cote.lungime.spec.ts` (dezlegarea, acum la mutarea pe altă foaie).
   Otrăvurile: `test/otravuri/10.4m.py`, 10 / 10 (nouă unitare, una în browser), din prima.
+
+## Cererea owner-ului din 05.12.2026 și implementarea (10.4↑n)
+
+Owner-ul, cu două capturi: „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie
+sa reparam asta”. În capturi, un cerc cu o cotă din centru până la marginea din dreapta, „283,17”; rotit cu 30° în jurul
+centrului, „245,24”, adică 283,17 · cos 30°, cu linia rămasă orizontală și capătul mutat pe cerc, la 30°.
+
+- **Ce s-a întâmplat (măsurat, `test/unit/cote.rotire.test.ts`):** cota nu era o rază, ci o orizontală. La Automată, două
+  puncte (centrul, apoi cadranul din dreapta) dădeau felul după locul liniei (`felAutomat`), deci orizontală. Cadranul unui
+  cerc urmează axele elementului (§3), deci la rotire capătul se mută pe cerc cu unghiul rotirii; orizontala măsoară atunci
+  r · |cos θ|, verticala r · |sin θ|, iar aliniata, raza și diametrul rămân (pe cerc și pe arc, la 0°, 30° și 90°).
+- **Reparația:** la Automată, centrul unui cerc sau al unui arc al foii și un punct de pe el (pe un arc, de pe arcul însuși),
+  în orice ordine, dau **raza**, cu centrul întâi (`centrulRazei`, `src/model/cote.ts`, pur, pe geometria foii, deci și cu
+  cotele nelegate). Raza legată urmează cercul la rotire, ca aliniata din a doua captură. Lanțul și linia de bază rămân
+  liniare; Orizontală, Verticală și Aliniată, alese anume, rămân ce sunt.
+- **Alegerile făcute cu recomandarea, la owner:**
+  1. Centrul și orice punct de pe cerc dau raza, nu doar centrul și un cadran (alternativa: doar cadranele).
+  2. Cadranele unui cerc întreg rămân pe axele elementului, nu pe ale lumii, ca în CAD (alternativa: pe axele lumii; o cotă
+     orizontală spre cadran ar rămâne atunci orizontală la rotire, dar raza n-ar mai urma cercul, iar cotele deja puse pe un
+     cerc rotit sau oglindit s-ar muta la deschidere). Documentul nu se schimbă: un proiect salvat se deschide la fel.
+  3. Cotele deja puse rămân cum sunt (o orizontală poate fi voită); una ca a owner-ului se șterge și se pune din nou, ori se
+     pune cu Rază (alternativa: transformarea lor singură, la deschidere, care ar ghici intenția).
+- **Probele:** `test/unit/cote.rotire.test.ts` (captura, tabelul felurilor la rotire, `centrulRazei` cu martorii lui); în
+  browser, `cote.cerc.spec.ts` (centrul și cadranul, în ambele ordini, apoi rotirea cu 30° și 90°: raza rămâne R15, orizontala
+  aleasă anume arată 12,99 și 0), căzută pe aplicația dinainte. Otrăvurile: `test/otravuri/10.4n.py`, 10 / 10, din prima.

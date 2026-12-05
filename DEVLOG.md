@@ -19189,3 +19189,15 @@ actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:
 
 - `b60c6d8b` pe test (completul de pe `main` 46988702200 și `publica.yml` 46999497751, verzi); proba de fum, bună.
   Containerul s-a repornit pe drum: bucla de publicare, pornită din nou.
+
+## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
+
+**Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
+(owner-ul, cu două capturi, prin sesiunea principală). **Started:** 05.12, 07:40. **Completed:** 05.12, 08:30.
+
+- **Reprodus întâi:** `test/unit/cote.rotire.test.ts` (captura: orizontala din centru la cadran, rotită cu 30°, dă
+  r · cos 30°; tabelul felurilor la 0°, 30°, 90°, pe cerc și pe arc) și `cote.cerc.spec.ts`, căzută pe aplicația dinainte.
+- **Cauza:** cota era orizontală (Automată, două puncte); cadranul urmează axele elementului, deci se mută la rotire.
+- **Codul:** `centrulRazei` (`src/model/cote.ts`); în unealtă, centrul și un punct de pe cerc fixează raza (`Cote.tsx`).
+- **Otrăvurile:** `test/otravuri/10.4n.py`, 10 / 10, din prima; `verifica` pe listele 10.4*: aceleași VOID-uri ca pe `main`.
+  Manualul, ADR 0330, fișa etapei 3, nota liniei.
