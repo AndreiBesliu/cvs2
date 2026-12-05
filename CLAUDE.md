@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v40; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v41; v40, cu finisarea și degroșarea pe un model 3D, ADR 0350, e în `main` din 05.12; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v40 (v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v41 (v40 e finisarea și degroșarea pe un model 3D, ADR 0350; v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -2060,6 +2060,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   „nu se taie încă”). Fișierul `.cvs2` duce și aduce rețeaua (proba e2e: rețeaua ajunge în baza unui browser gol). **Un
   model pe planșă nu se taie încă** (20.1↑d: degroșarea și finisarea lui, la cuvântul owner-ului). Documentul rămâne
   v39; nimic pe server. Felia: pornirea +0 (cu ușa și cu Atelierul 120,8 / 125), totalul +2,0 kB (1 044,9 / 1 200).
+  **3D din modele: finisarea și degroșarea pe un model (ADR 0350 §4, felia 20.1↑d-1; documentul v40)** gata pe 05.12, în
+  sesiunea liniei (ramura `wip/20.1-modele3d`), unită în `main` pe 05.12 (`2a43e1cb`), la „porneste si celelalte
+  sesiuni” al owner-ului: câmpul conservativ al rețelei intră în CAM-ul reliefului (`reliefDinModel`,
+  `src/cam/modelCam.ts`), la celula lui, rotunjit în sus la Float32, cu scara similitudinii, planul zero și celulele
+  fără rețea puse la baza modelului; lucrarea caută câmpul după `cheieCampModel` și refuză cu motiv când lipsește.
+  **Documentul v40:** finisarea și degroșarea pot referi un model, orice altă operație pe un model se refuză; migrarea
+  v39 → v40 schimbă doar numărul, iar un v39 cu o operație pe model e refuzat. **Fără interfață încă:** câmpul pe firul
+  principal, rolul „Model 3D” și rândurile exportului vin în 20.1↑d-2. **Mișcă mașina:** proba pe mașină, întâi în aer,
+  după d-2. Programele fără modele, octet cu octet. Felia: pornirea +0, totalul +0,6 kB.
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2634,6 +2643,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, la prânz (a o sută douăzeci și șaptea unire din cloud): **3D din modele: finisarea și degroșarea pe un
+  model în CAM (20.1↑d-1), unită în `main`; documentul trece pe v40** (sesiunea principală, ramura `unire-0512c`, din
+  `f14625be`). Linia „3D din modele”, ramura `wip/20.1-modele3d`, `c69b541f`, PR-ul `AndreiBesliu/cvs2#123` (ADR 0350
+  §4; pornită la „porneste si celelalte sesiuni” al owner-ului), unită în `2a43e1cb`, fără nicio ciocnire. Porțile
+  liniei, verzi pe `c69b541f` (rapidul 47504232689, completul 47504227032); completul unirii, peste 10.3↑p
+  (47510835949), verde: unit 11 918 / 0 (12 sărite, pe Linux), e2e 1 215 / 1 215, funcțiile pe emulatoare 146 / 146,
+  paginile 64 / 64; pornirea 114,3 kB (cu ușa și cu Atelierul 121,0 / 125), totalul 1 072,6 / 1 200. Otrăvurile 18 / 18.
+  **Recenzia independentă:** prima încercare (47510806632) s-a oprit la limita de cheltuieli a contului API („specified
+  API usage limits”), ridicată de owner la 75 $ („am ridicat limita la 75 $”); a doua (47513926700, 2,06 $, 48 de pași):
+  două mărunțișuri, de reparat în d-2 (vaza din corpusul de aur, cu adâncimea 26 pe o placă de 18; refuzul „rețeaua nu e
+  în browser” înșelător cât d-1 rulează fără d-2). **Un câmp nou al documentului ia de acum v41.** Fără interfață încă;
+  nimic pe server.
 - 05.12.2026, dimineața (a o sută douăzeci și șasea unire din cloud): **„Leagă” în unealta Noduri (10.3↑p), unită în
   `main`** (sesiunea principală, ramura `unire-0512a`, din `a7e3f0fe`). Linia tăierii, într-o sesiune cloud nouă,
   pornită la „porneste si celelalte sesiuni” al owner-ului (05.12), ramura `wip/10.3p-legare`, `b4eda07e`, PR-ul

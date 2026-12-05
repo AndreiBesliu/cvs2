@@ -19240,3 +19240,14 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   linie, cu recomandarea (capătul legat, ca la unealta Rază).
 - **`5e68eefb`** (10.3↑p, `b4eda07e`, PR-ul `#121`): recenzia 47506510935 (1,27 $), un mărunțiș, de reparat în 10.3↑q;
   porțile liniei verzi; unirea diferă de commit doar prin documente.
+
+## 2026-12-05 — Sesiunea principală: recenziile de la prânz și unirea 127 (20.1↑d-1) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la rapoartele liniilor; „am ridicat limita la 75 $”. **Started:** 05.12, 12:10.
+**Completed:** 05.12, 14:15.
+
+- Recenzia lui 20.1↑d-1 s-a oprit întâi la limita de cheltuieli a contului API; după ce owner-ul a ridicat-o: 20.1↑d-1
+  (2,06 $, două mărunțișuri), 3.Cv (0,85 $, nimic), 10.4↑n reparată (0,65 $, două mărunțișuri, pentru 10.4↑n-2), 28.1↑e
+  (0,94 $, apoi 1,68 $: înapoi la linie), 10.3↑q–r (1,05 $: înapoi la linie).
+- **`2a43e1cb`** (20.1↑d-1, `c69b541f`, PR-ul `#123`, documentul v40): completul unirii 47510835949, verde.
+- Stivele `unire-0512d`, `-e` (3.Cv, 10.4↑n) în CI; `-f`, `-g` oprite după recenzii.

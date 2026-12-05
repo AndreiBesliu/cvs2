@@ -165,6 +165,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 14:10: 20.1↑d-1 unită în `main`** (`2a43e1cb`, unirea 127, PR-ul `#123`; documentul v40, un câmp nou ia v41).
+  Recenzia a doua (2,06 $): două mărunțișuri, pentru d-2. Prima recenzie căzuse la limita de cheltuieli a contului API,
+  ridicată de owner la 75 $. **În CI:** stiva `unire-0512e` (3.Cv, cu acceptarea ADR 0289, și 10.4↑n); **înapoi la
+  linii, după recenzie:** 28.1↑e (butoanele de pe planșă acoperă meniul de clic dreapta) și 10.3↑q–r (căile SVG cu `id`
+  nu se leagă la import; „Prelungire” dublează un nod pe un arc).
 - **05.12, 11:45: 10.3↑p unită în `main`** (`5e68eefb`, unirea 126, PR-ul `#121`); recenzia (1,27 $): un mărunțiș, de
   reparat în 10.3↑q. **10.4↑n, oprită înaintea unirii:** recenzia (47505190815, 0,47 $) a găsit capătul de pe cerc liber
   când e prins pe contur; linia repară, apoi o recenzie nouă.
