@@ -2565,6 +2565,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   - După 28.1↑d, pe unirea cu `main` `e88dbc1e` (28.1↑c unită, 10.3↑m, 11.3↑b, 12.1↑f-2, 25.6↑, A.1): pornirea 107,1 kB
     (cu ușa 111,1 / 115), totalul 730,2 / 800 (creșterea vine din `main`); bucata Atelierului 0,31 kB, cu pornirea și
     ușa 111,4 / 115. Felia singură, față de baza ei: pornirea +0,1, totalul +1,1.
+  - **Felia zoomului (28.1↑e)** gata pe 05.12, într-o sesiune cloud nouă a liniei (ramura `wip/28.1e-zoom`), unită în
+    `main` pe 05.12 (`42d601fe`), la „porneste si celelalte sesiuni” al owner-ului: zona nouă `panza` a aranjamentului
+    (grupuri în colțurile zonei libere) și controlul `ajutoare`; în Atelier, Lipire și Grilă cu nume sus-stânga, +, − și
+    „Arată toată foaia” jos-dreapta; acțiunile `vedere.mareste` / `vedere.micsoreaza` (în jurul mijlocului zonei libere,
+    și în paletă); două degete pe pânză în orice aranjament (`src/canvas/douaDegete.ts`, la cerere): primul deget
+    primește `pointercancel`, deci **o unealtă nouă care ține o tragere cu ascultători pe fereastră ascultă și
+    `pointercancel`** (Cote nu-l asculta: reparat după recenzie). Cutia `.pe-panza` stă în `.lucru`, sub meniul de clic
+    dreapta și bara selecției, și se ascunde în vederea 3D. Ce a făcut o unealtă chiar la apăsare (un punct pus) rămâne
+    după gest. Pornirea +0,7 kB, totalul +1,4 kB.
   Restul etapei cere o placă tăiată.
 
 **Regulile de proces din plan, pe scurt** (detaliile: `PLAN.md` §4–§5):
@@ -2660,6 +2669,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, după-amiaza (a o sută treizecea unire din cloud): **felia zoomului (28.1↑e), unită în `main`** (sesiunea
+  principală, ramura `unire-0512i`, din `b70f16f2`). Linia aranjamentelor, într-o sesiune cloud nouă (cea veche, pe
+  calculatorul owner-ului, n-a mai fost pornită), ramura `wip/28.1e-zoom`, `df90217`, PR-ul `AndreiBesliu/cvs2#122`,
+  unită în `42d601fe`: Lipire și Grilă cu nume pe planșă, Mărește / Micșorează, „Arată toată foaia” pe planșă în
+  Atelier, ciupirea cu două degete în orice aranjament. **Trei recenzii:** 47508029922 (0,94 $: unealta Cote rămânea cu
+  o tragere agățată după gest; promisiunea „fără urme” prea largă), 47515899312 (1,68 $: butoanele de pe planșă
+  acopereau meniul de clic dreapta și bara selecției), 47525387112 (1,34 $: un număr din fișă, îndreptat la unire).
+  Porțile liniei, verzi pe `df90217`; completul unirii 47525425833, verde: unit 11 945 / 0 (12 sărite, pe Linux), e2e 1
+  234 / 1 234, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu Atelierul 121,8 /
+  125), totalul 1 074,6 / 1 200. Otrăvurile 28 / 28. **Alegerile liniei, cu recomandarea aplicată, la owner:** zona
+  `panza` ca date; gestul în toate aranjamentele; Mărește / Micșorează fără taste; comutatorul Ghidajele din schiță
+  lăsat afară (ghidajele nu se pot ascunde azi); pastilele Lipire / Grilă peste începutul riglei de sus. **Văzut de
+  linie, mai vechi decât felia, la owner:** la 1280 × 720 în Atelier, meniul de clic dreapta e mai înalt decât zona
+  liberă și, deschis jos, urcă sub extensia barei de sus.
 - 05.12.2026, după-amiaza: **etapa 17, pornită pe linia frezelor** (etapa 16 e gata în cod; rămâne doar calibrarea, după
   placa 4). Owner-ul, în sesiunea liniei: „continua, testez mai tarziu”; linia a luat întâi **textura din freză**
   (rândul de prag „Traseu de textură direct din forma frezei, fără relief”; ADR 0307 propus, cu recomandările aplicate;

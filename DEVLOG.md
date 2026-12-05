@@ -19360,3 +19360,12 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 
 - Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
+
+## 2026-12-05 — Sesiunea principală: unirea 130 (28.1↑e) și recenziile de după-amiază (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la rapoartele liniilor. **Started:** 05.12, 15:30. **Completed:** 05.12, 16:50.
+
+- **`42d601fe`** (28.1↑e, `df90217`, PR-ul `#122`), după trei recenzii (0,94 $, 1,68 $, 1,34 $); completul unirii
+  47525425833, verde; numărul probelor din fișă, îndreptat.
+- Recenziile: 10.3↑q–r a doua (1,39 $, mărunțișuri, pentru 10.3↑r-2), 20.1↑d-2 (1,93 $: înapoi la linie), 10.4↑n-2
+  (0,25 $, o frază din manual). Stivele `unire-0512j` (q–r) și `-l` (n-2) în CI; `-k` (d-2) oprită.
