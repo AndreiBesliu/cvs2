@@ -21,7 +21,7 @@ o('M04', MV, "susFloat32((v === v ? v : 0) * s)", "(v === v ? v : 0) * s", 'unit
 o('M05', MV, "  const k = factorModel(c.nx, c.ny, maxim),", "  const k = factorModel(c.nx, c.ny),", 'unit', 'factorul fără latura plăcii video')
 o('M06', V, "    if (e.forma.tip !== 'model') return [];", "    return [];", 'e2e', 'modelele nu intră în vederea modelului')
 o('M07', V, "s: Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) }];", "s: 1 }];", 'e2e', 'scara elementului nu ajunge la înălțimi')
-o('M08', V, " || (r.fel === 'model' && ms.get(k)?.s !== r.s));", "));", 'e2e', 'o scalare cu vederea deschisă nu face din nou textura')
+o('M08', V, " || (r.fel === 'model' && ms.get(k)?.s !== r.s));", ");", 'e2e', 'o scalare cu vederea deschisă nu face din nou textura')
 o('M09', V, "        forma: f, nx: 0, ny: 0, celula: f.celula, s, lipsa: c === null,", "        forma: f, nx: 0, ny: 0, celula: f.celula, s, lipsa: false,", 'e2e',
   'rețeaua lipsă nu e spusă')
 o('M10', V, "    : stareModel.fel === 'lipsa' ? t(lipsaRetea ? 'editare.3d.model.lipsa-retea' : 'editare.3d.model.lipsa')",

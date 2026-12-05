@@ -185,15 +185,21 @@ test('un worker căzut sau un răspuns cu alte rânduri decât cele cerute: lucr
 
 test('după o bandă căzută, celelalte nu se mai cer, iar cele pornite deodată primesc anularea', async () => {
   const a = await forma(0.25), d = doc([a]);
-  for (const [paralel, cade] of [[1, 'raspuns'], [3, 'raspuns'], [1, 'worker'], [3, 'worker']] as const) {
+  // „lent”: benzile pornite deodată nu ascultă anularea și se termină bine, după cea căzută; nici atunci nu se mai cer altele.
+  for (const [paralel, cade] of [[1, 'raspuns'], [3, 'raspuns'], [1, 'worker'], [3, 'worker'], [3, 'lent']] as const) {
     golesteMemoriaCampurilor();
     let cereri = 0;
     const semnale: AbortSignal[] = [];
     const cere: typeof modelInBazin = async (c, o) => {
       const k = cereri++;
       if (o?.semnal) semnale.push(o.semnal);
+      if (cade === 'lent' && k > 0) {
+        const r = await modelInBazin(c, {});
+        await new Promise((ok) => { setTimeout(ok, 20); });
+        return r;
+      }
       if (k === 0) {
-        if (cade === 'worker') throw new ModelCazut('modelul n-a răspuns în 60 s');
+        if (cade === 'worker' || cade === 'lent') throw new ModelCazut('modelul n-a răspuns în 60 s');
         const r = await modelInBazin(c, o);
         return r.tip === 'camp' && r.ok ? { ...r, ny: r.ny + 1 } : r;
       }
