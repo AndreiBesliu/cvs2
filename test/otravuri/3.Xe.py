@@ -86,7 +86,7 @@ o('E17', ARJ, "          { actiune: 'extensii.trimite-selectia', aspect: 'etiche
 # planificatorul
 o('E18', LEG, '      if (adanc(i) % 2 !== 0) return;\n', '', 'lego',
   'găurile formei din cvs2 se ridică și ele, ca niște corpuri')
-o('E19', LEG, '(m < 0 || arii[j]! < arii[m]!)', '(m < 0 || arii[j]! > arii[m]!)', 'lego',
+o('E19', LEG, '(cuprinde(j, i) && (m < 0 || arii[j]! < arii[m]!)', '(cuprinde(j, i) && (m < 0 || arii[j]! > arii[m]!)', 'lego',
   'o insulă dintr-o gaură se socotește gaura conturului din afară, nu a celui care o cuprinde direct')
 o('E20', LEG, 'Number.isFinite(g) ? Math.min(50, Math.max(0.4, g)) : 3.2', 'Number.isFinite(g) ? g : 3.2', 'lego',
   'grosimea formei nu mai e ținută între 0,4 și 50 mm')

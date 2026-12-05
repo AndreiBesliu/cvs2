@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile și locașurile pe forma din cvs2, semnul din bară (3.Ca–3.Cv și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară (3.Ca–3.Cw și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -46,14 +46,17 @@ ADR 0288; 18.54.0), la același cuvânt al owner-ului, repetat după 3.Cp, cu re
 owner-ului din aceeași zi, aduse de sesiunea principală; acceptat de owner în aceeași zi, în sesiunea liniei: 1c, un contur
 pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de aici; 3.Cs (secțiunile orizontale ale unei plase și treptele ei), gata pe 30.11; 3.Ct (piesa în foaie, ca vectori sau model 3D; Easy 3Draw 18.56.0), gata pe 30.11; 3.Cu-1…3 (piesele la imprimantă; 18.57.0), unite în `main` cu unirea 123 (`01fcfcaa`).**
 **3.Cv (locașurile dedesubt pe forma din cvs2, ADR 0289; 18.58.0), la cuvântul owner-ului adus de sesiunea principală pe
-05.12 („porneste si celelalte sesiuni”, apoi „si astea 3?”), cu recomandările aplicate.**
-Versiunea următoare a pachetului: 18.59.0._
+05.12 („porneste si celelalte sesiuni”, apoi „si astea 3?”), cu recomandările aplicate; acceptat cu „ok, mergem cu
+recomandările”; unită în `main` pe 05.12 (`efaf26fb`, `AndreiBesliu/cvs2#124`).** **3.Cw (fundul gol, cu tuburi, pe forma
+din cvs2, ADR 0343; 18.59.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (05.12), cu recomandările
+aplicate.**
+Versiunea următoare a pachetului: 18.60.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; următorul liber, 0343).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**; următorul liber, 0344).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -1103,3 +1106,54 @@ Versiunea următoare a pachetului: 18.59.0._
   insula se întreabă pe plasă, cu `plin`.
 - **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: fundul gol, cu tuburi, pe forma din cvs2
   (alternativa din ADR 0289) și tipăririle din coada lui (fișa etapei 3).
+
+## 3.Cw, gata (05.12, în cloud): fundul gol, cu tuburi, sub forma din cvs2 (ADR 0343)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (05.12, în sesiunea liniei): singura
+  rămasă deschisă în nota liniei, alternativa de la punctul 1 din ADR 0289 („o felie a ei, dacă owner-ul o vrea”). O decizie
+  nouă (unde e gol pe o formă liberă, cât de adânc, ce ține știftul lângă o margine curbă), deci ADR-ul ei, primul din
+  intervalul liniei după cel plin al pluginului (0343), cu recomandările aplicate.
+- **Ce face:** sub formă se desenează o cărămidă din celulele de 8 × 8 mm care încap întregi (pătratul de 7,8 mm, cu jocul de
+  0,1 pe latură, tot în material), golită ca la cărămizile atelierului: golul e uniunea celulelor trasă înăuntru cu jocul și
+  peretele (peretele atinge știftul de dedesubt), tuburile stau unde se întâlnesc patru celule, știfturile mici între două
+  celule vecine fără tub alături; restul formei (marginile curbe, în jurul găurilor) rămâne plin. Golul urcă până la 1 mm sub
+  fața de sus (cel puțin 3,1 mm de formă). Pe un dreptunghi cât o placă LEGO (15,8 × 31,8), piesa e punct cu punct placa
+  2 × 4 a atelierului.
+- **Unde e:** motorul, `celulaGol`, `grosimeGol`, `distMargineLinf` (distanța pe cea mai mare dintre |dx| și |dy|, cu
+  minimul pe latură la un capăt sau unde una dintre ele se anulează ori sunt egale), `JosForma` și `josForma` (ce stă dedesubt,
+  după alegere și grosime), `locuriForma` cu `jos` (celulele măsurate cu `distMargineLinf`), `fundGol` (stratul de jos citit
+  pe paritatea contururilor: corpul, găurile lui, marginile golului; tuburile și știfturile mici ca la `caramida`; capacul),
+  `dinCvs2` cu `locasuri: "tuburi"` (prinderile `locas` adânci cât golul; cele două avertismente), `formaLocuri` (grosimea
+  cerută, a fundului gol). Atelierul: „Dedesubt: Plin / Cu locașuri / Gol, cu tuburi” (`jos` în editor), numele („, cu fundul
+  gol”, „, cu știfturi și fundul gol”, „ pe grila foii”), numărul celulelor (`#at-f-locasuri-info`), `defCurenta` (câmpul
+  `locasuri` ține „da” sau „tuburi”).
+- **Probele:** `trenulet.fundGolForma.test.ts` (11 teste pe plasa reală, scrise întâi, văzute căzând: placa 2 × 4, punct cu
+  punct, pe 1 500 de puncte, și la calibrarea 5; 16 × 32 cu golul, tuburile și fiecare știft ținut din două părți; pragul
+  7,8 / 7,79 și cercul Ø 11 / 11,04; fâșia, placa 1 × 4, cu știfturile mici; grila; grosimea 3,1 / 3,0 / 9,6 și profilul de
+  2,6; găurile, cu inelul fără tuburi între trei celule, pe toate patru colțurile, și insula; plasa, fără muchii împărțite;
+  fără „tuburi”, piesa de azi; `formaLocuri`), în `trenulet.prinderi.test.ts` trei mostre noi, forma calibrată (golul de 3 pe
+  4 mm) și perechea cu cărămida 2 × 4; e2e în `trenulet.fundGol.spec.ts` (3: dreptunghiul, cu „Se prinde cu”, grosimea, grila
+  foii cu și fără știfturi, lista salvată; pătratul de 7,7; engleza) și engleza lui 3.Cv cu trei butoane.
+- **Otrăvurile:** `3.Cw.py`, 34 / 34 (plus martorul, scăpat). F03 (tub și între trei celule) scăpase la prima rulare: proba se
+  uita la colțul inelului unde lipsea celula din stânga-jos, iar otrava punea tubul doar unde lipsea alta; prinsă după proba pe
+  toate patru colțurile dinăuntru. Ancorele mutate din `3.Cq.py` (șase), `3.Cv.py` (unsprezece) și `3.Xe.py` (E19), aduse pe
+  codul nou și rulate din nou: toate prinse.
+- **Nu schimbă nicio piesă de dinainte:** implicit „Dedesubt: Plin”, deci forma din cvs2 iese la fel, cu sau fără știfturi și
+  cu locașuri; o listă salvată nu se schimbă.
+- **Nedovedit fără tipărire:** dacă o formă tipărită cu fundul gol se prinde peste o placă LEGO și ține ca o cărămidă, drept și
+  decalat. La owner.
+- **Easy 3Draw 18.59.0** (pachetul, 606 993 de octeți). Versiunea următoare: 18.60.0.
+
+### Reguli și capcane (3.Cw)
+
+- **O celulă se măsoară pe cea mai mare dintre |dx| și |dy|, nu pe cerc:** cercul de 3,9 încape și unde pătratul de 7,8 nu
+  încape (otrava D01; cercul Ø 11 o prinde).
+- **Fundul gol al unei forme e al unei cărămizi a atelierului:** o schimbare a fundului „tuburi” din `caramida` (peretele,
+  tuburile, știfturile mici) se face și în `fundGol`; proba care o cere e „placa 2 × 4, punct cu punct”, care cade la orice
+  diferență.
+- **O probă a unei reguli pe colțuri (trei celule din patru) se uită la toate colțurile:** o otravă care schimbă doar o
+  latură a regulii scapă altfel (F03).
+- **Un rând nou într-un text al editorului care se repetă (sockets și gol) face ancorele vechi duble:** se lungesc cu rândul
+  de după (`3.Cv.py`, A08, P01, W02).
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui (fișa etapei 3).
+

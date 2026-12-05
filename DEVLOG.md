@@ -19560,6 +19560,24 @@ pe `wip/16.B-etapa16`. **Completed:** 05.12, 18:45 (porțile în CI).
 - **Probele:** `rol.textura.test.ts` (8), `textura.spec.ts`; listele rolurilor din patru probe e2e.
 - **Otrăvurile:** `17.A-c.py`, 27 / 27, plus martorul.
 
+## 2026-12-05 — Felia 3.Cw: fundul gol, cu tuburi, sub forma din cvs2 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cv).
+**Started:** 05.12, 14:50. **Completed:** 05.12, 16:20 (ora României).
+
+- **ADR 0343** (primul din intervalul 0340–0349 al liniei după cel plin al pluginului), propus cu recomandările aplicate: sub
+  formă, cărămida din celulele de 8 × 8 mm care încap întregi (pătratul de 7,8 mm), golită ca la cărămizile atelierului;
+  restul formei plin; golul până la 1 mm sub fața de sus (cel puțin 3,1 mm); grila întâi după celule; implicit „Plin”.
+- **Motorul:** `fundGol`, `distMargineLinf`, `celulaGol`, `grosimeGol`, `josForma`; `locuriForma` cu `jos`; `dinCvs2` cu
+  `locasuri: "tuburi"`; `formaLocuri`. **Atelierul:** „Dedesubt: Plin / Cu locașuri / Gol, cu tuburi”, numărul celulelor,
+  numele, câmpul ținut.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.fundGolForma.test.ts` (11; dreptunghiul cât o placă e chiar placa 2 × 4
+  a atelierului, punct cu punct), mostrele și perechea din `trenulet.prinderi.test.ts`, `trenulet.fundGol.spec.ts` (3, și în
+  engleză).
+- **Otrăvurile:** `3.Cw.py`, 34 / 34 (plus martorul, scăpat); F03 scăpase (proba se uita la un singur colț al inelului), prinsă
+  pe toate patru colțurile. Ancorele mutate din `3.Cq.py` (șase), `3.Cv.py` (unsprezece) și `3.Xe.py` (E19), rulate din nou.
+- **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.59.0, 606 993 de octeți); aplicația, neatinsă.
+
 ## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul
@@ -19631,3 +19649,10 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 - 3.Cw (`d923a6f8`): recenzia 47548121041 (1,26 $, două mărunțișuri, pentru 3.Cw-2); stiva `unire-0512r` în CI.
 - 17.A↑a–e (`bb31def9`, `10facae3`): ciocnire în `test/fixtures/documente/corpus.json` (v40 schimbat de unirea 134),
   întoarsă liniei; recenzia 47550282349 pornită; ADR-urile 0390–0399, ale liniei frezelor.
+
+## 2026-12-05 — Sesiunea principală: unirea 136 (3.Cw) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la poarta verde a stivei. **Started:** 05.12, 20:30. **Completed:** 05.12, 20:40.
+
+- **`44f0ddcc`** (3.Cw, `d923a6f8`, PR-ul `#126`), pe completul stivei `unire-0512r` (47548141044), verde; diferă de
+  stivă doar prin documente. Recenzia 47548121041 (1,26 $): două mărunțișuri, pentru 3.Cw-2.

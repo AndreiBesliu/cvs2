@@ -165,6 +165,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 20:40: 3.Cw unită în `main`** (`44f0ddcc`, unirea 136, PR-ul `#126`), pe completul stivei `unire-0512r`
+  (47548141044, verde); unirea diferă de stivă doar prin documente. Linia anunțată: 3.Cw-2 la cuvântul owner-ului.
 - **05.12, 19:55: 10.3↑r-2 unită în `main`** (`e10f083b`, unirea 135, PR-ul `#129`), pe completul unirii (47547386226,
   verde). În CI: `unire-0512r` (3.Cw, `d923a6f8`, PR-ul `#126`; recenzia: două mărunțișuri, pentru 3.Cw-2). Frezele
   (17.A↑a–e, `#127`): ciocnire în corpusul de aur cu unirea 134 (v40), întoarsă liniei; recenzia lui 17.A↑a–d
