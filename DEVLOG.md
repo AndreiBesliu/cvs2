@@ -19261,3 +19261,16 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   linie, cu recomandarea (capătul legat, ca la unealta Rază).
 - **`5e68eefb`** (10.3↑p, `b4eda07e`, PR-ul `#121`): recenzia 47506510935 (1,27 $), un mărunțiș, de reparat în 10.3↑q;
   porțile liniei verzi; unirea diferă de commit doar prin documente.
+
+## 2026-12-05 — Felia 28.1↑e: reparația din recenzie (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale cu recenzia 47508029922 (Cote fără `pointercancel`; „se anulează fără urme”, prea
+larg; `main` adus). **Started:** 05.12 12:20. **Completed:** 05.12 12:45.
+
+- `main` `f14625b` adus (ciocnire doar în DEVLOG, `rezolva-devlog.py`); catalogul controalelor, 779.
+- Proba întâi (`atelier.zoom.spec.ts`: un capăt de cotă tras de primul deget, apoi al doilea), căzută pe codul de dinainte;
+  `Cote.tsx` ascultă acum `pointercancel` și lasă tragerea; `data-trage` pe stratul cotelor, pentru probă.
+- Trecerea prin celelalte unelte aduse la cerere: doar Cote avea lipsa (lista, în ADR 0250). Limita gestului, scrisă în ADR
+  și în `douaDegete.ts`: ce face o unealtă chiar la apăsare rămâne.
+- Otrăvurile: E11 prinsă (25 / 25).
+

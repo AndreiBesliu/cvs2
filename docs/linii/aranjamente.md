@@ -19,7 +19,9 @@ foaia” în Atelier, acțiunile `vedere.mareste` / `vedere.micsoreaza`, două d
   - atingerile adevărate în e2e: CDP `Input.dispatchTouchEvent`, cu un context `hasTouch: true`; `page.touchscreen.tap`
     pentru un deget;
   - un gest agățat al primului deget iese la iveală abia la mișcarea următoare a mausului: proba lui e unitară, cu
-    evenimente făcute de mână.
+    evenimente făcute de mână;
+  - fiecare ascultător de pe fereastră al unei unelte care ține o tragere ascultă și `pointercancel` (recenzia
+    47508029922 a găsit Cote fără el).
 - **Rămas, la cuvântul owner-ului:** comutatorul Ghidajele din schiță (azi ghidajele nu se pot ascunde: funcție nouă);
   insula zoomului a Insulelor (28.5↑); restul ideilor lui 28.1↑ (F6, zona „mesaj”, Shift + F10…).
 - **Lucrul în cloud:** porțile întregi în CI (`gh workflow run complet.yml --ref wip/28.1e-zoom`), otrăvurile într-o clonă
