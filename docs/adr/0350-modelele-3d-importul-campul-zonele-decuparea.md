@@ -404,6 +404,26 @@ Gata pe 05.12.2026.
   e2e-ul din `test/e2e/model3d.spec.ts` (STL → „Relief 3D” → fereastra exportului → G-code, nimic sub baza modelului).
 - **Corpusul de aur:** vaza v40 se taie până la fundul plăcii (18 mm), ca în §3; înainte avea 26 mm, iar lucrarea o refuza.
 
+**După recenzia independentă a feliei** (rularea 47527826310, 05.12), trei reparații, în aceeași felie:
+
+- **Grila e a rețelei.** Rândurile cerute workerului se luau din `marime` din document, iar workerul își face grila din
+  rețeaua așezată; după o scalare din mânere cele două pot da alt număr de rânduri (20 → 22 mm cu celula 0,5), deci un
+  rând în plus dădea „rețeaua nu e în acest browser”, iar unul în minus un câmp fără rând. Acum firul principal face grila
+  din cutia rețelei așezate (`cutieAsezata`, ca workerul), iar fiecare răspuns se verifică (nx, ny, rândurile, numărul
+  valorilor); altfel, motivul. `marime` din document doar se arată.
+- **Numele rolului: „Model 3D”** pe o piesă doar cu modele (`doarModele`, `src/model/rol.ts`; cheia
+  `export.latura.model3d`), în ambele limbi, cu nota din panou și manualul, cum cere §4. Pe un relief rămâne „Relief 3D”.
+  Recomandarea liniei (un singur nume, „Relief 3D”, pe amândouă) rămâne la owner.
+- **Câmpul pe benzi, ținut în memorie, cu anularea.** Câmpul se cere pe benzi de 256 de rânduri, câte cel mult 4 deodată
+  (`hardwareConcurrency − 1`), fiecare cu termenul ei; se ține pe firul principal, după `cheieCampModel`, cât încape în
+  320 MiB (un câmp de 8192² încape singur), iar cererile deodată pentru același câmp îl așteaptă pe cel început. Semnalul
+  exportului, al traseului, al simulării și al potrivirii ajunge la fiecare cerere a workerului; un calcul anulat de toți
+  cei care îl așteptau pleacă din memorie, iar anularea ajunge la cine a cerut ca `CalculAnulat`. Un worker căzut sau peste
+  termen, ori o grilă refuzată, intră în resurse cu motivul lui (`motivCamp`), iar lucrarea îl spune („câmpul modelului „…”
+  nu s-a putut face: …”), nu „rețeaua lipsește”.
+- **Rămâne pentru mai târziu:** memoria ținută în browser, lângă rețele (IndexedDB), ca un câmp să nu se refacă după o
+  reîncărcare. Azi trăiește cât pagina.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

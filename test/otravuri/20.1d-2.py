@@ -18,8 +18,8 @@ PP = 'src/app/PanouProprietati.tsx'
 
 o('E00', CM, "    if (!retea) return null;", "    if (!retea)  return null;", 'unit', 'martorul: un spațiu (trebuie să scape)')
 o('E01', CM, "      v.set(r.v, nx * j0);", "      v.set(r.v.subarray(nx), nx * j0);", 'unit', 'câmpul pierde un rând din fiecare bandă')
-o('E02', CM, "      { tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }",
-  "      { tip: 'camp', retea, asezare: {}, celula: f.celula, j0, j1 }", 'unit', 'câmpul fără așezarea modelului')
+o('E02', CM, "asezare: f.asezare, celula: f.celula, j0, j1 }", "asezare: {}, celula: f.celula, j0, j1 }", 'unit',
+  'câmpul fără așezarea modelului')
 o('E03', CM, "    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;",
   "    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? new Float32Array(octeti.buffer.slice(8)) : null;", 'unit',
   'octeții stricați trecuți drept rețea')
