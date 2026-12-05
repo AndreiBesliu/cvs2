@@ -12,7 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { campuriTextura, campuriTexturaGresite, texturaDinRand, type Rand, type ValoriOperatie } from '../../src/ui/exportRand.ts';
+import { campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand, type Rand, type ValoriOperatie } from '../../src/ui/exportRand.ts';
 import { operatieDinDialog } from '../../src/app/valoriOperatii.ts';
 import { operatieCuRand, operatieCuRandRelief } from '../../src/model/formaFrezei.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -132,3 +132,21 @@ test('trecută pe alt fel, `textura` pleacă; un profil trecut pe textură prime
   const p = programDinDocument({ ...d, piese: [{ ...d.piese[0]!, operatii: [scris] }] });
   assert.ok(p.ok, p.ok ? '' : p.motiv);
 });
+
+test('distanța dintre rânduri: fereastra primește exact ce primește ușa (peste 0, cel mult 50; recenzia 47550282349)', () => {
+  // Ușa: `pasLateral` în (0, PLAFON.diametruScula / 2].
+  const usa = (x: number): boolean => incarca({
+    schema: VERSIUNE_SCHEMA, rev: 0,
+    piese: [{ id: 'p', operatii: [tx({ pasLateral: x })], radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [
+      { tip: 'element', id: 'a', forma: { tip: 'dreptunghi', latime: 60, inaltime: 30, razaColt: 0 }, matrice: { ...I, e: 15, f: 10 } },
+    ] } }],
+    foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 60, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
+  }).ok;
+  for (const [s, x] of [['0,1', 0.1], ['3,5', 3.5], ['50', 50], ['50,001', 50.001], ['60', 60], ['10000', 10000], ['0', 0]] as const) {
+    assert.equal(pasLateralTexturaBun(s), usa(x), `${s}: fereastra ${pasLateralTexturaBun(s)}, ușa ${usa(x)}`);
+  }
+  assert.equal(pasLateralTexturaBun('50'), true);
+  assert.equal(pasLateralTexturaBun('60'), false);
+  assert.equal(pasLateralTexturaBun('x'), false);
+});
+

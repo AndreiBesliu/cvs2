@@ -175,14 +175,16 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (documentul v41, numărul cerut sesiunii pr
   Eticheta programului: „textură, N scobituri, până la d mm”.
 - **„Centrul pe desen” nu intră în altă piesă:** discul tăieturii la d_max (`razaTaieturii`) se judecă față de regiunea
   păstrată cu judecata benzii pernei (`verificaBanda`, cu numele tăieturii în motiv). Cu „Înăuntru”, textura stă oricum în
-  desen.
+  desen. **Judecata e prudentă** (precizarea din recenzia 47550282349): discul merge pe tot conturul desenului, nu pe rânduri,
+  deci refuză și când rândul de sus, la jumătate de distanță de margine, n-ar ajunge în piesa vecină; cu alt unghi sau cu o
+  distanță mai mică, rândurile ajung până la margine. Motivul spune cât intră discul de pe contur.
 - **Freza:** bila, V-ul, toroidala și plata (`motivFormaPeOperatie`); profilul desenat, refuzat cu motiv. **Fereastra
   exportului n-are încă rând pentru textură** (`operatieCuRand`): rândul vine în 17.A↑d. Prin foaie, nu (`catFoaia`);
   regiunea păstrată n-o socotește perete.
 - **Probele:** `test/unit/textura.program.test.ts` (6): textura regulată exportată pe oracol (40 de scobituri, mijlocul la
   −1 ± 0,01, nimic sub −1); „Înăuntru” la 30°, cu valorile la întâmplare (nimic în afara desenului); aceeași sămânță, același
   program; fiecare valoare schimbată schimbă programul; textura fără rând în fereastră; refuzurile lucrării, cu „Centrul pe
-  desen” care ar intra 0,236 mm în piesa vecină.
+  desen” al cărui disc de pe contur ar intra 0,236 mm în piesa vecină (refuzul prudent de mai sus).
 - **Otrăvurile:** `test/otravuri/17.A-b.py`, 29 / 29, plus martorul. Trei scăpaseră întâi (un v40 cu felul `textura`, forma
   lipsă, unghiul sub −360°): prinse după cazurile TX17–TX19.
 
@@ -231,7 +233,8 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
   cu `traseuTextura` (parabola pe N = 2·⌈√(d / 0,005) / 2⌉ bucăți, V-ul cu mijlocul la −d), iar rândurile, cu direcția fiecărei
   tăieturi a lucrării.
 - **Greșelile:** câmpurile citite în marginile ușii (unghiul în [−360, 360], lungimile în (0, 10 000], suprapunerea în
-  [0, 10 000], adâncimea cea mai mică în (0, 1 000], distanța dintre rânduri în (0, 10 000]); fiecare câmp greșit își spune
+  [0, 10 000], adâncimea cea mai mică în (0, 1 000], distanța dintre rânduri în (0, 50], ca ușa, care o ține cel mult raza plafonului de
+  freză; până la recenzia 47550282349 fereastra primea 10 000, iar ușa refuza apoi cu motivul generic); fiecare câmp greșit își spune
   marginile în grupul Scobiturilor (distanța, la ea) și oprește Exportă. Potrivirea valorilor între ele rămâne a lucrării, cu
   motivul ei.
 - **Ce scrie Exportă** (`texturaScrisa`, `src/app/valoriOperatii.ts`): valorile rândului ÎMBINATE peste textura din document (o
@@ -267,6 +270,16 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, fără mașină: partea texturii pe placa 
   mică, forma, unghiul, sămânța) și regulile din CAM pe care le citește placa (N, primul rând la jumătate, numărul rândurilor,
   parabola, raza la „Înăuntru”, plonjarea, ridicarea dintre scobituri). P12 de la prima rulare era echivalentă, înlocuită.
 - Ghilotina, burghiele multiple și exportul pentru laser își pun părțile pe aceeași foaie (sau pe una mai mare), în feliile lor.
+
+## Reparațiile din recenzia 47550282349 (05.12)
+
+- **Rândul prin capătul unui arc:** `abscise` primea ambele capete ale arcului, deci un rând care trecea exact printr-un vârf
+  dintre două arce (un cerc din două semicercuri, un dreptunghi cu colțuri rotunde, „Centrul pe desen”, unghiul 0) avea
+  abscisele dublate: rândul cel mai lat lipsea, iar cu o gaură se tăia gaura. Acum arcul merge pe bucăți monotone pe Y, cu
+  regula semideschisă a liniei și a cubicei. Probele: cercul drept (cu și fără gaură), pe hârtie și pe oracolul simulării;
+  rombul, „D”-ul din arc și linii și cercul din cubice, cu vârfurile pe rând.
+- **Distanța dintre rânduri:** fereastra și panoul Tăierea primesc ce primește ușa, (0, 50] (`pasLateralTexturaBun`).
+- **Proba benzii:** spune că refuzul e prudent (mai sus).
 
 ## Se redeschide dacă
 

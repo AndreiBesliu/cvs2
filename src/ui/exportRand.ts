@@ -595,6 +595,12 @@ export function texturaDinRand(p: CampuriTexturaRand): TexturaRand | null {
   };
 }
 
+/**
+ * Distanța dintre rândurile texturii, ca ușa documentului: peste 0, cel mult `MARGINI_OPERATIE.pasLateral` (raza plafonului de
+ * freză, 50). Înainte primea până la 10 000, iar ușa refuza apoi cu motivul generic (recenzia 47550282349).
+ */
+export const pasLateralTexturaBun = (s: string): boolean => inMargini(s, MARGINI_OPERATIE.pasLateral);
+
 /** Câmpurile texturii greșite (felia 17.A↑d), cu numele lor. */
 export function campuriTexturaGresite(p: CampuriTexturaRand): readonly CampTextura[] {
   return valoriTextura(p).filter(([, x]) => x === null).map(([c]) => c);

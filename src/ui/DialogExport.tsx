@@ -41,7 +41,7 @@ import {
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
-  campuriTextura, campuriTexturaGresite, texturaDinRand,
+  campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand,
   type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
@@ -764,7 +764,7 @@ export function DialogExport(
     perna: p !== undefined && (p.tip !== 'tesire' || campuriPernaGresite(p).length === 0),
     // Textura (felia 17.A↑d): câmpurile ei citite, în marginile ușii, și distanța dintre rânduri peste 0 (cât de dese, a lucrării).
     textura: p !== undefined && (p.tip !== 'textura' || (campuriTexturaGresite(p).length === 0
-      && inMargini(p.pasLateral, MARGINI_OPERATIE.lungimeTextura))),
+      && pasLateralTexturaBun(p.pasLateral))),
     // Fundul plat (ADR 0091; la teșire, felia 16.B↑d-4): doar cu bifa pusă; pasul lateral cel mult raza frezei drepte.
     fund: p !== undefined && ((p.tip !== 'vcarve' && p.tip !== 'tesire') || !p.fundPlat || (intregInMargini(p.numarSculaFund, MARGINI_OPERATIE.numarScula)
       && inMargini(p.diametruSculaFund, MARGINI_OPERATIE.diametru) && ((d) => d !== null && inMargini(p.pasLateralFund, d / 2))(citesteNumar(p.diametruSculaFund)))),
@@ -812,7 +812,7 @@ export function DialogExport(
       max: fmtMargine.format(c === 'unghi-textura' ? MARGINI_OPERATIE.unghiTextura : c === 'adancime-min-textura' ? MARGINI_OPERATIE.adancimeMinTextura
         : MARGINI_OPERATIE.lungimeTextura),
     })),
-    ...(inMargini(p.pasLateral, MARGINI_OPERATIE.lungimeTextura) ? [] : [t('motiv.camp.pas-lateral-textura', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeTextura) })]),
+    ...(pasLateralTexturaBun(p.pasLateral) ? [] : [t('motiv.camp.pas-lateral-textura', { max: fmtMargine.format(MARGINI_OPERATIE.pasLateral) })]),
   ];
   /** Motivul capetelor canelurii pe un rând (felia 16.B↑b): lungimea rampei, despărțirea foii, rampele față de cale. */
   const mesajCanelura = (p: Rand): string => {

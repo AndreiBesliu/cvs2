@@ -120,7 +120,9 @@ test('lucrarea refuză ce nu e al texturii, cu motiv; „Centrul pe desen” nu 
   assert.match(motivJob(doc([{ ...textura(), tip: 'profil', latura: 'pe-linie', id: 'x' }])), /valorile texturii sunt doar ale unei texturi/);
   assert.match(motivJob(doc([textura({ adancime: 4 })])), /o singură trecere/);
   assert.match(motivJob(doc([textura({ scula: { numar: 5, nume: 'profil', diametru: 6, forma: { tip: 'profil', puncte: [[0, 0], [3, 3]] } } })])), /profil/);
-  // Piesa b stă la 2 mm deasupra lui a: cu „Centrul pe desen”, tăietura bilei la 1 mm (r = √5) intră în ea.
+  // Piesa b stă la 2 mm deasupra lui a. Refuzul e prudent (ADR 0307, recenzia 47550282349): discul tăieturii bilei la 1 mm
+  // (r = √5) se judecă pe tot conturul desenului, deci intră √5 − 2 = 0,236 mm în b, deși rândul de sus (la y = 27,5) ar urca
+  // doar până la ~29,74, sub b (32). Cu alt unghi sau o distanță mai mică, rândurile ajung până la margine.
   assert.match(motivJob(doc([textura()], true)), /textura lui i\/a intră în piesa j\/b cu 0\.236 mm/);
   assert.equal(motivJob(doc([textura({}, { margine: 'inauntru' })], true)), '');
 });

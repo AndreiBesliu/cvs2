@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import {
   RIDICARE, razaTaieturii, traseuTextura, type ParametriTextura, type RezultatTextura, type SculaTextura,
 } from '../../src/cam/textura.ts';
-import { arc, conturDreptunghi, type Contur } from '../../src/geom/conturBaza.ts';
+import { arc, conturDreptunghi, LINIE, type Contur } from '../../src/geom/conturBaza.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
 
@@ -292,3 +292,59 @@ test('refuzurile, cu motivul: adâncimea peste pas, profilul desenat, valorile g
   assert.match(motiv({ contururi: [] }), /contur/);
   assert.match(motiv({ contururi: [conturDreptunghi(0, 0, 4, 4)], margine: 'inauntru' }), /nu încape/);
 });
+
+// ── Rândul prin capetele segmentelor (recenzia lui 17.A↑a–d, 47550282349) ────────────────────────────────────────────────
+
+/** Scobiturile rândului k, ca [min x, max x], sortate. */
+const peRand = (r: Extract<RezultatTextura, { ok: true }>, k: number): [number, number][] =>
+  r.taieturi.filter((t) => t.rand === k).map((t): [number, number] => [Math.min(t.a.x, t.b.x), Math.max(t.a.x, t.b.x)]).sort((u, v) => u[0] - v[0]);
+
+test('rândul care trece exact prin capetele segmentelor (regula semideschisă): cercul din arce, cu și fără gaură; liniile, arcele cu linii, cubicele', () => {
+  // Cercul r20 în (50, 50), din două semicercuri: H = 40, distanța 8, deci 5 rânduri, al treilea la y = 50, prin vârfuri.
+  const P = { margine: 'centru' as const, unghi: 0, pasLateral: 8 };
+  const plin = bun(traseuTextura(parametri({ ...P, contururi: [cerc(50, 50, 20)] })));
+  assert.equal(plin.statistici.randuri, 5);
+  assert.deepEqual(peRand(plin, 2), [[30, 40], [40, 50], [50, 60], [60, 70]], 'rândul cel mai lat, [30, 70]');
+  const cuGaura = bun(traseuTextura(parametri({ ...P, contururi: [cerc(50, 50, 20), conturDreptunghi(45, 45, 10, 10)] })));
+  const r2 = peRand(cuGaura, 2);
+  assert.ok(r2.length > 0);
+  for (const [a, b] of r2) assert.ok(b <= 45 + 1e-9 || a >= 55 - 1e-9, `scobitură în gaură: [${a}, ${b}]`);
+  assert.ok(aproape(r2[0]![0], 30) && aproape(r2.at(-1)![1], 70), 'inelul tăiat de la 30 la 70');
+  assert.ok(r2.some(([, b]) => aproape(b, 45)) && r2.some(([a]) => aproape(a, 55)), 'până la gaură, de ambele părți');
+  // Romb din linii, „D” din arc și linii, cerc din patru cubice: toate cu vârfurile (30, 50) și (70, 50) pe rândul y = 50.
+  const romb: Contur = { inchis: true, varfuri: [{ p: { x: 30, y: 50 }, s: LINIE }, { p: { x: 50, y: 30 }, s: LINIE }, { p: { x: 70, y: 50 }, s: LINIE }, { p: { x: 50, y: 70 }, s: LINIE }] };
+  const de: Contur = { inchis: true, varfuri: [{ p: { x: 30, y: 50 }, s: arc(1) }, { p: { x: 70, y: 50 }, s: LINIE }, { p: { x: 50, y: 70 }, s: LINIE }] };
+  const k = 0.5522847498 * 20;
+  const cubic: Contur = {
+    inchis: true,
+    varfuri: [
+      { p: { x: 70, y: 50 }, s: { tip: 'C', c1: { x: 70, y: 50 + k }, c2: { x: 50 + k, y: 70 } } },
+      { p: { x: 50, y: 70 }, s: { tip: 'C', c1: { x: 50 - k, y: 70 }, c2: { x: 30, y: 50 + k } } },
+      { p: { x: 30, y: 50 }, s: { tip: 'C', c1: { x: 30, y: 50 - k }, c2: { x: 50 - k, y: 30 } } },
+      { p: { x: 50, y: 30 }, s: { tip: 'C', c1: { x: 50 + k, y: 30 }, c2: { x: 70, y: 50 - k } } },
+    ],
+  };
+  for (const [nume, c] of [['rombul', romb], ['„D”-ul', de], ['cercul din cubice', cubic]] as const) {
+    const r = bun(traseuTextura(parametri({ ...P, contururi: [c] })));
+    assert.equal(r.statistici.randuri, 5, nume);
+    const x = peRand(r, 2);
+    assert.equal(x.length, 4, `${nume}: ${JSON.stringify(x)}`);
+    assert.ok(aproape(x[0]![0], 30) && aproape(x[3]![1], 70), `${nume}: ${JSON.stringify(x)}`);
+  }
+});
+
+test('pe oracol, cercul drept prin capetele arcelor: rândul din mijloc tăiat; cu gaura, nimic tăiat în gaură', () => {
+  const G: GrilaOracol = { x0: 25, y0: 25, latime: 50, inaltime: 50, celula: 0.1 };
+  const P = { margine: 'centru' as const, unghi: 0, pasLateral: 8 };
+  const z = (o: ReturnType<typeof judeca>, x: number, y: number): number => o.z[Math.floor((y - G.y0) / G.celula) * o.nx + Math.floor((x - G.x0) / G.celula)]!;
+  const plin = judeca(gcode(bun(traseuTextura(parametri({ ...P, contururi: [cerc(50, 50, 20)] }))).miscari), G, oracolul(BILA6));
+  // La mijlocul fiecărei scobituri (L = 10, de la 30): adâncimea plină.
+  for (const x of [35, 45, 55, 65]) assert.ok(z(plin, x + 0.05, 50.05) < -0.9, `rândul y = 50 tăiat la x = ${x}: ${z(plin, x + 0.05, 50.05)}`);
+  const cuGaura = judeca(gcode(bun(traseuTextura(parametri({ ...P, contururi: [cerc(50, 50, 20), conturDreptunghi(45, 45, 10, 10)] }))).miscari), G, oracolul(BILA6));
+  for (let j = 0; j < cuGaura.ny; j++) for (let i = 0; i < cuGaura.nx; i++) {
+    const x = G.x0 + (i + 0.5) * G.celula, y = G.y0 + (j + 0.5) * G.celula;
+    if (x > 46 && x < 54 && y > 46 && y < 54) assert.ok(cuGaura.z[j * cuGaura.nx + i]! >= -1e-6, `tăiat în gaură la (${x.toFixed(2)}, ${y.toFixed(2)})`);
+  }
+  assert.ok(z(cuGaura, 35.05, 50.05) < -0.9 && z(cuGaura, 60.05, 50.05) < -0.9, 'inelul tăiat pe rândul din mijloc');
+});
+

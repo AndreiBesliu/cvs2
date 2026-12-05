@@ -169,15 +169,25 @@ function abscise(c: Contur, y: number, out: number[]): void {
     if (s.tip === 'L' || (s.tip === 'A' && !(Math.abs(s.bulge) > 1e-12))) {
       if ((a.y > y) !== (b.y > y)) out.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
     } else if (s.tip === 'A') {
+      // Pe bucățile monotone pe Y (rupte în vârful și în fundul cercului), cu regula semideschisă a liniei: un capăt aflat
+      // exact pe rând contează o singură dată. Înainte, unghiul primea ambele capete, deci un rând prin capetele unui cerc
+      // din două semicercuri avea abscisele dublate și rămânea netăiat (recenzia 47550282349).
       const k = cerculArcului(a, b, s.bulge);
-      const h = y - k.centru.y;
-      if (Math.abs(h) >= k.raza) continue;
-      const w = Math.sqrt(k.raza * k.raza - h * h);
-      for (const x of [k.centru.x - w, k.centru.x + w]) {
-        const u = Math.atan2(h, x - k.centru.x);
-        const doiPi = 2 * Math.PI;
-        const rel = k.baleiaj >= 0 ? (((u - k.start) % doiPi) + doiPi) % doiPi : (((k.start - u) % doiPi) + doiPi) % doiPi;
-        if (rel <= Math.abs(k.baleiaj)) out.push(x);
+      const doiPi = 2 * Math.PI, sens = k.baleiaj >= 0 ? 1 : -1, tot = Math.abs(k.baleiaj);
+      const rel = (u: number): number => (((sens * (u - k.start)) % doiPi) + doiPi) % doiPi;
+      const pct: { u: number; p: Punct }[] = [{ u: 0, p: a }, { u: tot, p: b }];
+      for (const u of [Math.PI / 2, -Math.PI / 2]) {
+        const r = rel(u);
+        if (r > 0 && r < tot) pct.push({ u: r, p: { x: k.centru.x, y: k.centru.y + k.raza * Math.sin(u) } });
+      }
+      pct.sort((p, q) => p.u - q.u);
+      for (let j = 0; j + 1 < pct.length; j++) {
+        const p0 = pct[j]!, p1 = pct[j + 1]!;
+        if ((p0.p.y > y) === (p1.p.y > y)) continue;
+        if (p0.p.y === y) { out.push(p0.p.x); continue; }
+        if (p1.p.y === y) { out.push(p1.p.x); continue; }
+        const h = y - k.centru.y, w = Math.sqrt(Math.max(0, k.raza * k.raza - h * h));
+        out.push(Math.cos(k.start + (sens * (p0.u + p1.u)) / 2) >= 0 ? k.centru.x + w : k.centru.x - w);
       }
     } else {
       const ts = [0, ...intoarceri(a.y, s.c1.y, s.c2.y, b.y), 1];

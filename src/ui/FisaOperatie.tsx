@@ -19,7 +19,7 @@ import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
   bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
-  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
+  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
@@ -800,7 +800,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
         <label title={t('export.pas-lateral-textura.titlu')}>
           {t('export.pas-lateral-textura')}
           <input type="text" inputMode="decimal" value={p.pasLateral} data-camp="pas-lateral-textura" disabled={doarCitire} className="unghi-v"
-            aria-invalid={!inMargini(p.pasLateral, MARGINI_OPERATIE.lungimeTextura)} onChange={(ev) => { schimba(o.cheie, { pasLateral: ev.target.value }); }} />
+            aria-invalid={!pasLateralTexturaBun(p.pasLateral)} onChange={(ev) => { schimba(o.cheie, { pasLateral: ev.target.value }); }} />
         </label>
       </div>);
       // Scobiturile (felia 17.A↑d): forma, lungimile, suprapunerea, adâncimea cea mai mică și „Altă variantă” (o sămânță nouă).

@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
-import { UNGHI_TEXTURA_MAXIM, type Operatie, type Piesa, type TexturaDoc } from '../model/document.ts';
+import { PLAFON, UNGHI_TEXTURA_MAXIM, type Operatie, type Piesa, type TexturaDoc } from '../model/document.ts';
 import { cuTextura, samantaUrmatoare } from '../model/texturaDoc.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { CampNumeric } from '../ui/CampNumeric.tsx';
@@ -56,7 +56,8 @@ export function CampuriTextura({ piese, cheie, doarCitire, oprit, onOperatii }: 
       {camp(t('prop.tx.unghi'), 'tx-unghi', comun((o) => tx(o).unghi), '°',
         (x) => (Math.abs(x) <= UNGHI_TEXTURA_MAXIM ? scrieTextura({ unghi: x }) : GRESIT), true)}
       {camp(t('prop.tx.pas-lateral'), 'tx-pas-lateral', comun((o) => o.pasLateral ?? Number.NaN), 'mm',
-        (x) => (x > 0 ? scrie((o) => (o.tip === 'textura' ? { ...o, pasLateral: x } : o)) : GRESIT))}
+        // Ca ușa: peste 0, cel mult raza plafonului de freză (recenzia 47550282349).
+        (x) => (x > 0 && x <= PLAFON.diametruScula / 2 ? scrie((o) => (o.tip === 'textura' ? { ...o, pasLateral: x } : o)) : GRESIT))}
       {camp(t('prop.tx.lungime-min'), 'tx-lungime-min', comun((o) => tx(o).lungimeMin), 'mm', pozitiv((x) => ({ lungimeMin: x })))}
       {camp(t('prop.tx.lungime-max'), 'tx-lungime-max', comun((o) => tx(o).lungimeMax), 'mm', pozitiv((x) => ({ lungimeMax: x })))}
       {camp(t('prop.tx.suprapunere'), 'tx-suprapunere', comun((o) => tx(o).suprapunere), 'mm',

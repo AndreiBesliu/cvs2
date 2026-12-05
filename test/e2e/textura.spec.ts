@@ -64,6 +64,12 @@ test('rolul „textură”: valorile implicite, „Altă variantă” și anular
   await expect(taierea(page).locator('[data-motiv="tx-lungime-min"]')).toBeVisible();
   await camp(page, 'tx-lungime-min').press('Escape');
   await expect(camp(page, 'tx-lungime-min')).toHaveValue('12');
+  // Distanța dintre rânduri peste marginea ușii (50): greșită în câmp, nescrisă (recenzia 47550282349).
+  await camp(page, 'tx-pas-lateral').fill('60');
+  await camp(page, 'tx-pas-lateral').press('Enter');
+  await expect(camp(page, 'tx-pas-lateral')).toHaveAttribute('aria-invalid', 'true');
+  await camp(page, 'tx-pas-lateral').press('Escape');
+  await expect(camp(page, 'tx-pas-lateral')).toHaveValue('4');
 
   // „Altă variantă”: alt program; anularea îl pune exact înapoi.
   const a = miscari(await exporta(page));

@@ -65,6 +65,14 @@ test('textura în fereastra exportului: valorile rolului, grupurile, refuzul lun
   await expect(buton).toBeDisabled();
   await scrie(rand, 'lungime-min-textura', '12');
   await expect(buton).toBeEnabled();
+  // Distanța dintre rânduri peste marginea ușii (50, raza plafonului de freză): greșită aici, nu refuzată după Exportă.
+  await rand.locator('[data-camp="pas-lateral-textura"]').fill('60');
+  await expect(rand.locator('[data-camp="pas-lateral-textura"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(rand).toContainText('Distanța dintre rânduri: scrie un număr mai mare ca 0, cel mult 50 mm.');
+  await expect(buton).toBeDisabled();
+  await scrie(rand, 'pas-lateral-textura', '50');
+  await expect(buton).toBeEnabled();
+  await scrie(rand, 'pas-lateral-textura', '4');
 
   // „Altă variantă”: alt program.
   const a = miscari(await exporta(page));
