@@ -91,7 +91,7 @@ test('(o) refuzurile v41: fiecare document stricat are exact categoria lui, iar 
     if (!p.some((m) => m.includes(loc))) rele.push(`${r.nume}: niciun motiv nu numește ${loc} (${p.join('; ')})`);
   }
   assert.deepEqual(rele, []);
-  assert.equal(REFUZATE_V41.filter((r) => /^TX\d+ /.test(r.nume)).length, 17);
+  assert.equal(REFUZATE_V41.filter((r) => /^TX\d+ /.test(r.nume)).length, 20);
 });
 
 test('(o) ciocnirea v40 → v41 (ADR 0307): `textura` e necunoscut (deci permis) la v40, iar migrarea îl refuză', () => {

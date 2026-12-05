@@ -7218,4 +7218,7 @@ export const REFUZATE_V41: readonly RefuzV18[] = [
   rF('TX14 forma necunoscută', docX41([textura41(tx41({ forma: 'cerc' }))]), 'textura', `${opTx}.textura.forma`, 'ADR 0307: arc sau v'),
   rF('TX15 marginea necunoscută', docX41([textura41(tx41({ margine: 'afara' }))]), 'textura', `${opTx}.textura.margine`, 'ADR 0307: inauntru sau centru'),
   rF('TX16 sămânța lipsă', docX41([textura41((() => { const t = tx41(); delete t['samanta']; return t; })())]), 'textura', `${opTx}.textura.samanta`, 'ADR 0307: cerută'),
+  rF('TX17 unghiul −360,5', docX41([textura41(tx41({ unghi: -360.5 }))]), 'textura', `${opTx}.textura.unghi`, 'ADR 0307: în [−360, 360]'),
+  rF('TX18 forma lipsă', docX41([textura41((() => { const t = tx41(); delete t['forma']; return t; })())]), 'textura', `${opTx}.textura.forma`, 'ADR 0307: cerută'),
+  rF('TX19 un v40 cu felul `textura`, fără câmpul ei (un fel necunoscut la v40)', docX41([opV18({ id: 'o2', tip: 'textura', pasLateral: 5 })], 40), 'operatie', `${opTx}.tip`, 'ADR 0307: nu e un v40 valid'),
 ];
