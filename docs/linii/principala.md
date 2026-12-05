@@ -165,6 +165,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 10:10–10:30: celelalte linii, la „porneste si celelalte sesiuni” al owner-ului** (spus după lista mea cu ce
+  mai au de făcut sesiunile). Pornite: **20.1↑d** (degroșarea și finisarea modelului 3D; sesiunea liniei, cu mesajul;
+  **v40 rezervat pentru ea**, următorul număr v41); **10.3↑p–r** (legarea căilor: „Leagă” în Noduri, felurile legăturii,
+  legarea la import; sesiune nouă, `wip/10.3p-legare`); **felia zoomului, 28.1↑e** (Lipire și Grilă cu nume pe pânză,
+  zoomul de 64 px, gesturile; sesiune nouă în cloud, `wip/28.1e-zoom`, nu sesiunea veche de pe calculatorul owner-ului).
+  **Relieful, pe pauză** (19.1↑j, k și pasul al doilea din ADR 0324): pornit la 10:10, oprit la „dar, punem putin pauza
+  la relief, vreau sa terminam intai cu restul” (10:15). Nepornite, cu motivul: frezele (placa 4 și placa 16), exportul
+  (placa 2; Clasicul), atelierul (proba pe K1C), imprimanta (camera cere imprimanta, care nu se leagă acum), trasarea și
+  incrustațiile (nicio felie hotărâtă), planșele (după etapa 13).
 - **05.12, 10:06 (ora României): linia cotelor, repornită pentru 10.4↑n** (sesiunea `cvs2 · Cotele (10.4↑n): raza la
   rotirea cercului`, ramura `wip/10.4-cote-n`, din `main` `501900f5`). Cererea owner-ului, cu două capturi: „am o
   problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta, poti sa
