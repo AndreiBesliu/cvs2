@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
+
+- **05.12, 10:06 (ora României): linia cotelor, repornită pentru 10.4↑n** (sesiunea `cvs2 · Cotele (10.4↑n): raza la
+  rotirea cercului`, ramura `wip/10.4-cote-n`, din `main` `501900f5`). Cererea owner-ului, cu două capturi: „am o
+  problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta, poti sa
+  faci un wortree pentru asta”, pornită la timerul cerut de el, după resetarea limitei. Ce s-a văzut: 283,17 devine
+  245,24 (= 283,17 · cos 30°); cota pare orizontală din Automată (`felAutomat`), iar cadranul urmează axele elementului
+  (`punctLoc`). Linia reproduce întâi, propune cu recomandarea și merge înainte cu ea; unirea, la raport.
+
 ## Starea pe 02.12.2026, seara (după a o sută douăzeci și cincea unire: 3.Bg-2)
 
 - **02.12, 22:50: 3.Bg-2 unită în `main`** (`6b0b732c`, unirea 125, PR-ul `#119`); arborele unirii e chiar al lui

@@ -19189,3 +19189,13 @@ actions” și „da” (la varianta A). **Started:** 01.12, 21:35. **Completed:
 
 - `b60c6d8b` pe test (completul de pe `main` 46988702200 și `publica.yml` 46999497751, verzi); proba de fum, bună.
   Containerul s-a repornit pe drum: bucla de publicare, pornită din nou.
+
+## 2026-12-05 — Sesiunea principală: linia cotelor, repornită pentru 10.4↑n (Model: Claude Opus 5.5)
+
+**Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam
+asta, poti sa faci un wortree pentru asta. darm asteptam reset-ul usage, care este in 10 min. pune un timer, iar dupa 10
+minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Completed:** 05.12, 10:08.
+
+- Timerul (10:05), apoi sesiunea liniei pe `wip/10.4-cote-n`, cu brief-ul: proba întâi pe cazul owner-ului, cauza,
+  propunerea cu recomandarea, porțile în CI, raportul la sesiunea principală. „Tot” = doar reparația (owner-ul n-a cerut
+  și celelalte felii până la timer).
