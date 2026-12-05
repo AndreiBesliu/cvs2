@@ -19407,3 +19407,11 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
   aplicația dinainte.
 - **Codul:** în `cotaInceputa` (`src/app/Cote.tsx`), raza pusă de Automată cedează la Shift.
 - **Manualul**, în ambele limbi; ADR 0330, fișa etapei 3. **Otrăvurile:** `test/otravuri/10.4n-2.py`.
+
+## 2026-12-05 — Sesiunea principală: unirile 131 (10.3↑q–r) și 132 (10.4↑n-2) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale stivelor. **Started:** 05.12, 17:30. **Completed:** 05.12, 17:55.
+
+- **`f54bd323`** (10.3↑q–r, `63d07728`, PR-ul `#121`) și **`b9f0fc15`** (10.4↑n-2, `6c11327`, PR-ul `#125`), pe
+  completele stivelor 47526610199 și 47530688907, verzi; unirea diferă de stivă doar prin documente.
+- 20.1↑d-2 (`8780caf0`): recenzia nouă 47536030299 (1,45 $, două mărunțișuri, pentru d-3); stiva `unire-0512m` în CI.
