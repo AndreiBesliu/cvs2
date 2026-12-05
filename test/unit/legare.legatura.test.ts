@@ -10,14 +10,20 @@
  * - **prelungire:** capetele, linii, ajung în X: (0, 0), (60, 0), (60, 50) (un singur nod acolo);
  * - **teșitură** de 4: (0, 0), (56, 0), (60, 4), (60, 50);
  * - **racordare** de rază 4: la fel, cu arcul (56, 0) → (60, 4) de 90° spre stânga, bulge tan(22,5°) = 0,41421356, centrul (56, 4);
+ * - **racordarea la 60°:** b pleacă din X + 10·(cos 60°, sin 60°) spre (70; 17,3205): d = 4·tan 30° = 2,3094, T1 = (57,6906; 0),
+ *   T2 = (61,1547; 2), bulge tan 15° = 0,26795;
  * - refuzurile: b (40, 10)–(40, 50), capetele prelungite nu se întâlnesc în față; racordarea de 20 și teșitura de 11 nu încap în
- *   cei 10 mm; capetele paralele (b (60, 10)–(80, 10), spre dreapta) nu se întâlnesc;
+ *   cei 10 mm; capetele paralele (b (60, 10)–(80, 10), spre dreapta) și cele față în față (b (60, 10)–(40, 10), spre stânga) nu
+ *   se întâlnesc;
  * - **o cale închisă singură, prin prelungire:** (40, 10), (40, 0), (0, 0), (0, 40), (30, 40): capetele se întâlnesc în (40, 40),
  *   pătratul de 40 × 40, cu aria 1 600;
  * - **capătul pe un arc:** a se termină cu un sfert de cerc de la (40, −10) la (50, 0), centrul (40, 0), bulge tan(22,5°) (spre
  *   stânga): tangenta la capăt e (0, 1), paralelă cu începutul lui b (60, 10)–(60, 50): refuzul. Cu b (40, 20)–(0, 20) (spre
  *   stânga): X = (50, 20); arcul rămâne, cu o linie nouă (50, 0) → (50, 20), iar începutul lui b, linie, vine în X:
  *   (40, −10), (50, 0), (50, 20), (0, 20);
+ * - **începutul pe un arc:** b pleacă din (60, 10) cu un sfert de cerc orar până în (70, 20) (centrul (70, 10), bulge −tan(22,5°)):
+ *   tangenta la start e (0, 1); prelungirea pune o linie nouă (60, 0) → (60, 10), cu capătul lui a mutat în (60, 0) (un nod):
+ *   (0, 0), (60, 0), (60, 10), (70, 20), segmentele linie, linie, arc;
  * - o instanță scalată de 2 (o similitudine): raza se citește în mm pe foaie, deci 2 în coordonatele primei căi.
  */
 import { test } from 'node:test';
@@ -85,6 +91,16 @@ test('teșitura de 4 și racordarea de rază 4, pe capetele prelungite', () => {
   assert.ok(Math.abs(c.raza - 4) < 1e-12, `raza ${c.raza}`);
 });
 
+test('racordarea la 60°: distanța la colț e raza · tan(30°), arcul de 60°', () => {
+  const c = Math.cos(Math.PI / 3), n = Math.sin(Math.PI / 3);
+  const d = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa([60 + 10 * c, 10 * n], [60 + 20 * c, 20 * n])));
+  const fo = forma(leagaCaile(d, alese('a', 'b'), O({ legatura: 'racordare', raza: 4 })), 'a');
+  const k = 4 * Math.tan(Math.PI / 6);
+  aproape(puncte(fo), [[0, 0], [60 - k, 0], [60 + k * c, k * n], [60 + 20 * c, 20 * n]], 'racordarea');
+  const s = (fo.varfuri[1] as VarfDoc).s;
+  assert.ok(s.tip === 'A' && Math.abs(s.bulge - Math.tan(Math.PI / 12)) < 1e-12, JSON.stringify(s));
+});
+
 test('refuzurile: capetele nu se întâlnesc în față, paralele, racordarea și teșitura care nu încap', () => {
   const inapoi = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa([40, 10], [40, 50])));
   for (const legatura of ['prelungire', 'racordare', 'tesitura'] as const) {
@@ -92,6 +108,10 @@ test('refuzurile: capetele nu se întâlnesc în față, paralele, racordarea ș
   }
   const paralele = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa([60, 10], [80, 10])));
   assert.deepEqual(leagaCaile(paralele, alese('a', 'b'), O({ legatura: 'prelungire' })), { ok: false, motiv: 'nu-se-intalnesc' });
+  const fata = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa([60, 10], [40, 10])));
+  for (const legatura of ['prelungire', 'racordare', 'tesitura'] as const) {
+    assert.deepEqual(leagaCaile(fata, alese('a', 'b'), O({ legatura })), { ok: false, motiv: 'nu-se-intalnesc' }, `față în față, ${legatura}`);
+  }
   assert.deepEqual(leagaCaile(L(), alese('a', 'b'), O({ legatura: 'racordare', raza: 20 })), { ok: false, motiv: 'nu-incape' });
   assert.deepEqual(leagaCaile(L(), alese('a', 'b'), O({ legatura: 'tesitura', tesitura: 11 })), { ok: false, motiv: 'nu-incape' });
   // Cât încape exact: racordarea de 10 se oprește chiar în capete.
@@ -119,6 +139,14 @@ test('capătul pe un arc: tangenta arcului; arcul rămâne, prelungirea e o lini
   const fo = forma(leagaCaile(d, alese('a', 'b'), O({ legatura: 'prelungire' })), 'a');
   aproape(puncte(fo), [[40, -10], [50, 0], [50, 20], [0, 20]], 'arcul și linia nouă');
   assert.equal(segmente(fo), 'ALL');
+});
+
+test('începutul pe un arc: tangenta arcului; linia nouă vine până la el', () => {
+  const arc: VarfDoc = { p: { x: 60, y: 10 }, s: { tip: 'A', bulge: -B22 } };
+  const d = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa(arc, [70, 20])));
+  const fo = forma(leagaCaile(d, alese('a', 'b'), O({ legatura: 'prelungire' })), 'a');
+  aproape(puncte(fo), [[0, 0], [60, 0], [60, 10], [70, 20]], 'linia nouă și arcul');
+  assert.equal(segmente(fo), 'LLA');
 });
 
 test('o primă cale scalată de 2: raza, în mm pe foaie', () => {
