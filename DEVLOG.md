@@ -19319,6 +19319,17 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   Suita unitară întreagă: opt probe ale plajei versiunilor, urcate la 41.
 - **Otrăvurile:** `17.A-b.py`, 29 / 29, plus martorul.
 
+## 2026-12-05 — 17.A↑c: rolul „textură” în Tăierea (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 16:45, pe `wip/16.B-etapa16`.
+**Completed:** 05.12, 17:00 (porțile în CI).
+
+- **Rolul:** după pernă, pe contururi închise, o singură operație `textura`, cu valorile implicite din diametrul frezei și
+  sămânța din id-ul piesei (`src/model/texturaDoc.ts`); freza rămâne, profilul desenat devine bilă.
+- **Panoul:** `src/app/CampuriTextura.tsx` (rândurile, scobiturile, forma, marginea, „Altă variantă”). Manualul, în ambele limbi.
+- **Probele:** `rol.textura.test.ts` (8), `textura.spec.ts`; listele rolurilor din patru probe e2e.
+- **Otrăvurile:** `17.A-c.py`, 27 / 27, plus martorul.
+
 ## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul

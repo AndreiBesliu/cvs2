@@ -186,6 +186,33 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (documentul v41, numărul cerut sesiunii pr
 - **Otrăvurile:** `test/otravuri/17.A-b.py`, 29 / 29, plus martorul. Trei scăpaseră întâi (un v40 cu felul `textura`, forma
   lipsă, unghiul sub −360°): prinse după cazurile TX17–TX19.
 
+## Implementarea (17.A↑c)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările (implicitele le poate schimba owner-ul, pe panou sau în ADR):
+
+- **Rolul „textură”** (`src/model/rol.ts`), după pernă, pe contururi închise: o singură operație `textura` pe toate contururile
+  piesei (regiunea par-impar, ca teșirea). Freza rămâne (bila, V-ul, toroidala, plata); un profil desenat devine o bilă de
+  același diametru (§7). Textura refăcută își păstrează valorile, adâncimea și distanța dintre rânduri; alt rol o scoate.
+- **Valorile implicite** (`src/model/texturaDoc.ts`, după diametrul frezei D): rândurile la 0° și la 2·D / 3 una de alta;
+  scobiturile în arc, între 2·D și 4·D, cu suprapunerea cel mult D / 2; adâncimea cel mult 1 mm și cel mult pasul (o singură
+  trecere, §6), cea mai mică jumătate din ea; „Înăuntru”. **Sămânța** unei texturi noi vine din id-ul piesei (FNV-1a pe 32 de
+  biți), deci două piese texturate nu arată la fel, iar același rol pe aceeași piesă dă aceeași textură.
+- **„Altă variantă”** pune sămânța următoare, (1664525·s + 1013904223) mod 2³², pe fiecare textură aleasă, într-un pas de
+  anulare; din aceeași sămânță, aceeași următoare.
+- **Panoul** (`src/app/CampuriTextura.tsx`, sub rol, când toate operațiile alese sunt texturi): unghiul și distanța dintre
+  rânduri, scobitura cea mai scurtă și cea mai lungă, suprapunerea cea mai mare, adâncimea cea mai mică, forma, marginea și
+  „Altă variantă”. Panoul refuză doar ce ar refuza ușa (o lungime de 0, o suprapunere negativă, un unghi peste 360°); potrivirea
+  valorilor între ele rămâne a lucrării, cu motivul ei la export.
+- **Rolul personalizat** cu baza „textură” are operația-model o textură, cu valorile ei.
+- **Fereastra exportului** n-are încă rând pentru textură (17.A↑d): textura se exportă cu valorile din panou.
+- **Probele:** `test/unit/rol.textura.test.ts` (8: rolul, valorile pe hârtie, sămânța cu vectorii FNV-1a și LCG-ul,
+  `cuTextura`, refacerea, freza, rolul personalizat); `test/e2e/textura.spec.ts` (panoul, refuzul, „Altă variantă” și anularea
+  pe programul exportat, textura regulată pe oracolul simulării: nimic sub −1, nimic în afara dreptunghiului). Listele
+  rolurilor din patru probe e2e au textura.
+- **Otrăvurile:** `test/otravuri/17.A-c.py`, 27 / 27, plus martorul. T06 (alt hash al id-ului) a scăpat întâi, prinsă cu vectorii
+  FNV-1a pe hârtie; E04 și E07 (o scriere din panou pierdută), prinse după ce proba cere scrierea fiecărui câmp și scobiturile
+  întregi la −1; E02 (lungimea 0 primită de panou), echivalentă: acțiunea o refuză singură, cu același motiv.
+
 ## Se redeschide dacă
 
 - placa arată că scobitura cu parabola nu seamănă cu o daltă (atunci, un arc de cerc sau forma desenată de om);

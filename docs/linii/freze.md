@@ -35,8 +35,12 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.A↑b gata** (05.12): operația `textura` în document (v41, cerut sesiunii principale, folosit cât vine răspunsul), legată
   în `src/cam/job.ts`; oracolul documentului (TX01–TX06, TX0–TX19), corpusul de aur la v41, `test/unit/textura.program.test.ts`
   (6). Otrăvurile `17.A-b.py`, 29 / 29. Fereastra exportului n-are încă rând pentru textură (`operatieCuRand`).
-- **Urmează:** 17.A↑c (rolul „textură” în Tăierea), 17.A↑d (rândul în fereastra exportului), 17.A↑e (placa 17, partea
-  texturii).
+- **17.A↑c gata** (05.12): rolul „textură” în Tăierea (după pernă), cu valorile implicite din diametrul frezei
+  (`src/model/texturaDoc.ts`), câmpurile în panou (`src/app/CampuriTextura.tsx`) și „Altă variantă” (sămânța următoare, un pas
+  de anulare); sămânța unei texturi noi vine din id-ul piesei. Probele: `rol.textura.test.ts` (8), `textura.spec.ts`.
+- **Urmează:** 17.A↑d (rândul în fereastra exportului), 17.A↑e (placa 17, partea texturii); apoi restul etapei 17 (ghilotina,
+  burghiele multiple, laserul ca export vectorial), la „ok, continua” al owner-ului (05.12, prin sesiunea principală), fiecare
+  cu ADR-ul ei din intervalul liniei (0308, 0309; apoi cer altul) și cu v42 cerut sesiunii principale, dacă e nevoie.
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor
   (degajările, sensul, urechile, ghidajele, tabelul ciocnirilor din probele v22 și v23); tabelul `CAMPURI_NOI_O` n-are rânduri
   pentru versiunile fără câmp nou pe operație (31, 32, 40).
