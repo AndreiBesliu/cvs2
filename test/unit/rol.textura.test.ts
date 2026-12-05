@@ -98,6 +98,10 @@ test('operațiile rolului: o textură cu valorile implicite, adâncimea cel mult
 
 test('sămânța din id-ul piesei: aceeași pe aceeași piesă, alta pe alta; „Altă variantă” dă una nouă, aceeași din aceeași', () => {
   assert.equal(samantaDin('p'), samantaDin('p'));
+  // Pe hârtie: FNV-1a pe 32 de biți, vectorii autorilor („” → 811c9dc5, „a” → e40c292c, „foobar” → bf9cf968).
+  assert.equal(samantaDin(''), 0x811c9dc5);
+  assert.equal(samantaDin('a'), 0xe40c292c);
+  assert.equal(samantaDin('foobar'), 0xbf9cf968);
   assert.notEqual(samantaDin('p'), samantaDin('q'));
   const q = doc([dreptunghi('a')], [profil(BILA)], 'q');
   assert.equal(operatiiPentruRol(q, piesa(q), 'textura')![0]!.textura!.samanta, samantaDin('q'));
