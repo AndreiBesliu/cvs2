@@ -173,6 +173,8 @@ test('un worker căzut sau un răspuns cu alte rânduri decât cele cerute: lucr
     const rs = await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }), undefined, { cere });
     const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, rs);
     assert.ok(!r.ok && re.test(r.motiv) && !/nu e în acest browser/.test(r.motiv), r.ok ? '' : r.motiv);
+    // Un motiv nu rămâne în memorie: data viitoare câmpul se încearcă din nou și iese.
+    aceleasi((await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) })))[cheieCampModel(a)], a);
   }
 });
 
