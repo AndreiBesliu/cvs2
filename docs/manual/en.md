@@ -659,6 +659,11 @@ first) or if the part is placed more than once.
 
 - **Snap below**: the distance under which two ends become one node (0.01 mm by default);
 - **The gap between two paths**: **With a line** (default), **Line, up to** a given gap (1 mm by default) or **Snap only**;
+- **Link over the gap**: **Line** (default, straight); **Smooth curve**, tangent to both ends; **Extend**: the ends go along
+  their direction until they meet (an end on a line moves along it, one on an arc or a curve gets a new line); **Fillet**, an
+  arc of the given radius (2 mm by default), tangent to the extended ends; **Chamfer**, a side at the given distance (2 mm by
+  default) from the corner of the extended ends. The last three are refused if the extended ends do not meet ahead of them
+  (parallel, or turned back) or if the fillet or the chamfer does not fit in them;
 - **Snapped ends**: **On the first path’s end** (default: the first path stays exact) or **In the middle** (both ends move by
   half);
 - **Different operations**: **Do not join** (default) or **Take the first path’s operation**.
@@ -802,6 +807,11 @@ For each file a window opens that shows the drawing's size and how it will be cu
 - for a WMF without a placeable header, **the unit**: 1/96 inch (px, as in LibreOffice), 1/1440 inch (twip), 0.01 mm, 0.1 mm
   or mm (see below);
 - for a PDF with several pages, **the page** to import (see below);
+- for an SVG or a PDF with open paths, the **Join the path ends** box (off by default: the file says what it is; kept for the
+  next imports): open paths whose ends touch (at most 0.01 mm; in a PDF, only on the same layer) become one path, as in
+  [Joining paths](#legare), by snapping only; one that comes back to itself comes in closed, so on the outside or the inside,
+  not on the line; where three ends meet (a T), they are not joined; larger gaps stay. The window says how many paths were
+  joined;
 - for an image, **the tracing**: how the drawing's pixels become outlines (see below); with **Relief**, at the top of the
   window, the image becomes a relief (see [Relief from an image](#relief));
 - what is not imported or is read differently, with their count (for an SVG: texts, `<use>` clones, images, hidden shapes).
@@ -1457,8 +1467,10 @@ have their own colour on the canvas. Pick the type in the bar:
   makes the angle between them (or, for two parallel sides, the distance between them); a click on a circle takes its
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below
   them, vertical if you take it to the left or right, aligned if you take it between them (**Shift**: aligned anyway). The
-  centre of a circle or arc and a point on it (a quadrant, say), snapped to the circle, give the radius, which stays the same when you rotate the
-  circle. A click right on a vertex or on a side's midpoint starts a two-point dimension;
+  centre of a circle or arc and a named point on it (a quadrant, a vertex, a midpoint) give the radius, which stays the same
+  when you rotate the circle (with **Shift**, still aligned); with **New dimensions are linked to shapes** on (in Settings ›
+  Dimensions), a point placed on the outline with Ctrl gives the usual dimension, and with it off, the centre and a point
+  placed on the outline with Ctrl still give the radius. A click right on a vertex or on a side's midpoint starts a two-point dimension;
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,

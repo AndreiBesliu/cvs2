@@ -1,11 +1,11 @@
 /**
  * Opțiunile legării căilor (ADR 0182 §7, felia 10.3↑o), ținute în browser pentru toate proiectele, aceleași la comanda „Leagă
  * căile” și în panoul Verificare (o singură setare): lipirea (0,01 mm), golul de peste ea (cu o linie; până la N mm; doar
- * lipirea), unde se întâlnesc capetele lipite (pe capătul primei căi; la mijloc) și căile cu operații diferite (nu se leagă;
- * iau operația primei). Implicitele sunt răspunsurile owner-ului; o valoare stricată în browser lasă implicitul ei.
+ * lipirea), unde se întâlnesc capetele lipite (pe capătul primei căi; la mijloc), căile cu operații diferite (nu se leagă;
+ * iau operația primei) și felul legăturii peste gol (felia 10.3↑q: linie, curbă netedă, prelungire, racordare, teșitură). Implicitele sunt răspunsurile owner-ului; o valoare stricată în browser lasă implicitul ei.
  */
 import { useSyncExternalStore } from 'react';
-import { OPTIUNI_LEGARE, pragGolBun, tolerantaLegareBuna, type OptiuniLegare } from '../model/legareOptiuni.ts';
+import { FELURI_LEGATURA, marimeLegaturaBuna, OPTIUNI_LEGARE, pragGolBun, tolerantaLegareBuna, type FelLegatura, type OptiuniLegare } from '../model/legareOptiuni.ts';
 
 const CHEIE = 'cncvs2.legare';
 
@@ -24,6 +24,9 @@ function citeste(): OptiuniLegare {
     pragGol: nr(x['pragGol'], pragGolBun, OPTIUNI_LEGARE.pragGol),
     capete: x['capete'] === 'mijloc' ? 'mijloc' : 'prima',
     operatii: x['operatii'] === 'prima' ? 'prima' : 'refuza',
+    legatura: FELURI_LEGATURA.includes(x['legatura'] as FelLegatura) ? x['legatura'] as FelLegatura : 'linie',
+    raza: nr(x['raza'], marimeLegaturaBuna, OPTIUNI_LEGARE.raza),
+    tesitura: nr(x['tesitura'], marimeLegaturaBuna, OPTIUNI_LEGARE.tesitura),
   };
 }
 
@@ -40,6 +43,7 @@ export function optiuniLegare(): OptiuniLegare {
 export function schimbaOptiuniLegare(o: Partial<OptiuniLegare>): void {
   if (o.toleranta !== undefined && !tolerantaLegareBuna(o.toleranta)) return;
   if (o.pragGol !== undefined && !pragGolBun(o.pragGol)) return;
+  if ((o.raza !== undefined && !marimeLegaturaBuna(o.raza)) || (o.tesitura !== undefined && !marimeLegaturaBuna(o.tesitura))) return;
   acum = { ...optiuniLegare(), ...o };
   try {
     localStorage.setItem(CHEIE, JSON.stringify(acum));

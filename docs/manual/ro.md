@@ -635,6 +635,11 @@ dacă piesa e pusă de mai multe ori.
 
 - **Lipește sub**: distanța sub care două capete devin un nod (implicit 0,01 mm);
 - **Golul dintre două căi**: **Cu linie** (implicit), **Linie, până la** un gol dat (implicit 1 mm) sau **Doar lipire**;
+- **Legătura peste gol**: **Linie** (implicit, dreaptă); **Curbă netedă**, tangentă la ambele capete; **Prelungire**: capetele
+  merg pe direcția lor până se întâlnesc (un capăt pe o linie se mută pe ea, unul pe un arc sau pe o curbă primește o linie
+  nouă); **Racordare**, un arc de raza dată (implicit 2 mm), tangent la capetele prelungite; **Teșitură**, o latură la distanța
+  dată (implicit 2 mm) de colțul capetelor prelungite. Ultimele trei se refuză dacă capetele prelungite nu se întâlnesc în fața
+  lor (paralele, sau întoarse) ori dacă racordarea sau teșitura nu încape în ele;
 - **Capetele lipite**: **Pe capătul primei** (implicit: prima cale rămâne exactă) sau **La mijloc** (ambele capete se mută cu
   jumătate);
 - **Operații diferite**: **Nu leagă** (implicit) sau **Ia operația primei căi**.
@@ -777,6 +782,11 @@ Pentru fiecare fișier se deschide o fereastră care arată mărimea desenului �
 - la un WMF fără antet placeable, **unitatea**: 1/96 țol (px, ca LibreOffice), 1/1440 țol (twip), 0,01 mm, 0,1 mm sau mm
   (vezi mai jos);
 - la un PDF cu mai multe pagini, **pagina** de importat (vezi mai jos);
+- la un SVG și la un PDF cu căi deschise, bifa **Leagă capetele căilor** (oprită implicit: fișierul spune ce e; ținută pentru
+  importurile următoare): căile deschise ale căror capete se ating (la cel mult 0,01 mm; la PDF, doar pe același strat) devin
+  o cale, ca la [Legarea căilor](#legare), doar prin lipire; una care se întoarce în ea însăși intră închisă, deci pe
+  exterior sau pe interior, nu pe linie; unde se întâlnesc trei capete (un T), nu se leagă; golurile mai mari rămân.
+  Fereastra spune câte căi s-au legat;
 - la o imagine, **trasarea**: cum devine desenul din pixeli contururi (vezi mai jos); cu **Relief**, sus în fereastră, din
   imagine se face un relief (vezi [Relieful din imagine](#relief));
 - ce nu se importă sau se citește altfel, cu numărul lor (la un SVG: textele, clonele `<use>`, imaginile, formele ascunse).
@@ -1410,8 +1420,10 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
 - **Automată** (la început): un clic pe o latură dreaptă îi ia lungimea, iar un clic pe altă latură, înainte de locul liniei,
   face unghiul dintre ele (sau, la două laturi paralele, distanța dintre ele); un clic pe un cerc îi ia diametrul, pe un arc
   raza; altfel, două puncte, iar cota e orizontală dacă duci linia deasupra sau dedesubt, verticală dacă o duci la stânga sau
-  la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Centrul unui cerc sau al unui arc și un punct de
-  pe el (un cadran, de pildă), lipite de cerc, dau raza, care rămâne aceeași când rotești cercul. Un clic chiar pe un vârf sau pe mijlocul
+  la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Centrul unui cerc sau al unui arc și un punct numit
+  de pe el (un cadran, un vârf, un mijloc) dau raza, care rămâne aceeași când rotești cercul (cu **Shift**, tot aliniata);
+  cu **Cotele noi sunt legate de forme** pornită (în Setări › Cotele), un punct pus pe contur cu Ctrl dă cota obișnuită,
+  iar cu ea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza. Un clic chiar pe un vârf sau pe mijlocul
   unei laturi începe o cotă din două puncte;
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul

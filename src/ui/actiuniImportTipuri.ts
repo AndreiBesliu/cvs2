@@ -130,6 +130,9 @@ export type AvertismenteImagine = { readonly 'sub-rezolutie': number; readonly '
 /** Unitățile unui DXF (ADR 0101 §2): declarate de fișier, sau alese de om (implicit mm). */
 export type UnitatiImport = { readonly mmPeUnitate: number; readonly declarate: boolean; readonly unitate: UnitateDxf | null };
 
+/** Ce a legat bifa „Leagă capetele căilor” (ADR 0182 §7, felia 10.3↑r), la SVG și PDF; lipsă: bifa oprită. */
+export type LegateImport = { readonly legate: number; readonly rezultate: number; readonly inchise: number; readonly t: number };
+
 type Comune = {
   readonly ok: true;
   readonly pregatit: ImportPregatit;
@@ -154,6 +157,7 @@ export type PrevizualizareImport =
     readonly px: boolean;
     readonly illustrator: boolean;
     readonly avertismente: Avertismente;
+    readonly legate?: LegateImport;
   })
   | (Comune & { readonly format: 'dxf'; readonly unitati: UnitatiImport; readonly avertismente: AvertismenteDxf })
   | (Comune & {
@@ -166,6 +170,7 @@ export type PrevizualizareImport =
     readonly avertismente: AvertismentePdf;
     /** Imaginile paginii (ADR 0270): peste zero, dialogul oferă „Trasează imaginea paginii”. */
     readonly imagini?: number;
+    readonly legate?: LegateImport;
   })
   | (Comune & {
     readonly format: 'eps';
@@ -217,6 +222,8 @@ export type AlegeriImport = {
   readonly trasare?: AlegeriTrasare;
   /** Imaginea paginii unui PDF care are și vectori, trasată în locul lor (ADR 0270); lipsă: vectorii. */
   readonly imaginePdf?: boolean;
+  /** Capetele căilor legate la import, la SVG și PDF (ADR 0182 §7, felia 10.3↑r); lipsă: nelegate. */
+  readonly leaga?: boolean;
 };
 
 export type ContextImport = {
@@ -232,6 +239,8 @@ export type ContextImport = {
   readonly trasare?: () => AlegeriTrasare | undefined;
   /** Trasarea imaginii paginii unui PDF care are și vectori (ADR 0270); lipsă: vectorii. */
   readonly imaginePdf?: () => boolean;
+  /** Capetele căilor legate la import, la SVG și PDF (ADR 0182 §7, felia 10.3↑r); lipsă: nelegate. */
+  readonly leaga?: () => boolean;
   /**
    * Oprirea citirii (ADR 0220): o citire nouă, Renunță, Escape sau fișierul următor o opresc pe cea în curs; trasarea unei
    * imagini își oprește workerul din mijlocul calculului.
