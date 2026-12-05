@@ -65,8 +65,8 @@ o('T08', TD, "forma: 'arc', margine: 'inauntru',", "forma: 'arc', margine: 'cent
 # ── Panoul (e2e) ─────────────────────────────────────────────────────────────────────────────────────────────────────
 o('E01', CT, "onClick={() => { scrie((o) => cuTextura(o, (x) => ({ ...x, samanta: samantaUrmatoare(x.samanta) }))); }}", "onClick={() => { scrie((o) => o); }}", 'e2e',
   '„Altă variantă” nu schimbă nimic')
-o('E02', CT, "'tx-lungime-min', comun((o) => tx(o).lungimeMin), 'mm', pozitiv((x) => ({ lungimeMin: x })))}", "'tx-lungime-min', comun((o) => tx(o).lungimeMin), 'mm', (x) => scrieTextura({ lungimeMin: x }))}", 'e2e',
-  'lungimea 0 primită din panou')
+# E02 (lungimea 0 primită din panou) a ieșit echivalentă: acțiunea refuză singură lungimea 0 (ușa o cere peste 0), cu același
+# motiv lângă câmp; scoasă.
 o('E03', CT, "{camp(t('prop.tx.lungime-max'), 'tx-lungime-max', comun((o) => tx(o).lungimeMax), 'mm', pozitiv((x) => ({ lungimeMax: x })))}", "{camp(t('prop.tx.lungime-max'), 'tx-lungime-max', comun((o) => tx(o).lungimeMax), 'mm', pozitiv((x) => ({ lungimeMin: x })))}", 'e2e',
   'lungimea maximă scrisă ca minimă')
 o('E04', CT, "(x) => (x >= 0 ? scrieTextura({ suprapunere: x }) : GRESIT))}", "(x) => (x > 0 ? scrieTextura({ suprapunere: x }) : GRESIT))}", 'e2e',

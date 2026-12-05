@@ -33,6 +33,9 @@ async function scrie(page: Page, nume: string, valoare: string): Promise<void> {
   await camp(page, nume).fill(valoare);
   await camp(page, nume).press('Enter');
   await expect(camp(page, nume)).toHaveValue(valoare);
+  // Scrisă în document: fără motiv lângă câmp.
+  await expect(camp(page, nume)).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(taierea(page).locator(`[data-motiv="${nume}"]`)).toHaveCount(0);
 }
 
 test('rolul „textură”: valorile implicite, „Altă variantă” și anularea, textura regulată pe oracol', async ({ page }) => {
@@ -80,7 +83,12 @@ test('rolul „textură”: valorile implicite, „Altă variantă” și anular
   await camp(page, 'tx-forma').selectOption('arc');
   await expect(camp(page, 'tx-forma')).toHaveValue('arc');
   const text = await exporta(page);
-  expect(text).toMatch(/textura, \d+ scobituri, pana la 1 mm/);
+  const n = Number(/textura, (\d+) scobituri, pana la 1 mm/.exec(text)?.[1] ?? 0);
+  expect(n, 'scobiturile din etichetă').toBeGreaterThan(50);
+  // Toate adânci de 1: mijlocul scobiturii în arc (N par de segmente) e chiar −1, deci afară de capetele scurtate ale
+  // intervalelor, fiecare scobitură are un vârf la Z-1.000.
+  const laFund = text.split('\n').filter((l) => /Z-1\.000(?!\d)/.test(l)).length;
+  expect(laFund, `${laFund} vârfuri la −1 din ${n} scobituri`).toBeGreaterThanOrEqual(Math.floor(0.8 * n));
   const g = { x0: 16, y0: 16, latime: 108, inaltime: 68, celula: 0.2 };
   const o = judeca(text, g, { tip: 'plata', diametru: 6 });
   expect(o.varf, 'nimic sub −1').toBeGreaterThanOrEqual(-1 - o.marja - 1e-3);
