@@ -81,6 +81,16 @@ o('E10', ST, ".pe-panza button,\n.pe-panza input {\n  pointer-events: auto;\n", 
 o('E11', CO, "    window.addEventListener('pointercancel', anuleaza, true);\n", '', 'e2e',
   'unealta Cote: un capăt tras de primul deget rămâne desenat după gestul cu două degete')
 
+# După recenzia 47515899312: cutia de pe planșă stă în stratul pânzei, sub meniul de clic dreapta și sub bara selecției;
+# vederea 3D o ascunde.
+o('E12', ST, ".pe-panza {\n  position: absolute;\n  z-index: 1;", ".pe-panza {\n  position: absolute;\n  z-index: 20;", 'e2e',
+  'butoanele de pe planșă stau peste meniul de clic dreapta și peste bara selecției')
+o('E13', ST, ".lucru:has(> .panza-cutie .vedere-3d) > .pe-panza {\n  display: none;\n}\n", '', 'e2e',
+  'zoomul și Lipire rămân peste vederea 3D, lucrând pe planșa 2D ascunsă')
+o('E14', AP, 'const nou = { left: z.left - p.left, top: z.top - p.top, width: z.width, height: z.height };',
+  'const nou = { left: z.left - p.left, top: 0, width: z.width, height: z.height };', 'e2e',
+  'cutia de pe planșă nu stă pe zona liberă: Lipire și Grilă urcă sub bare')
+
 SETURI = {
     'zoom': ['test/unit/gesturi.test.ts'],
     'aranjament': ['test/unit/aranjament.test.ts', 'test/unit/aranjamentAtelier.test.ts'],

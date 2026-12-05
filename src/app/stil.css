@@ -301,15 +301,21 @@ button[data-icona]:disabled > .eticheta {
 /*
  * Pe planșă (zona `panza` a aranjamentului, felia 28.1↑e): o cutie cât zona liberă, prin care clicul trece spre pânză;
  * grupurile ei stau în colțuri: `ajutoare` (Lipire și Grilă, cu numele) sus, în stânga; `zoom` jos, în dreapta. Mărimile le
- * dă aranjamentul care o folosește (Atelierul: `src/ui/atelier.css`).
+ * dă aranjamentul care o folosește (Atelierul: `src/ui/atelier.css`). Stă în stratul pânzei (`.lucru`), primul: peste
+ * desen, dar sub tot ce se deschide peste pânză (meniul, bara selecției, cipurile), care vine după el (recenzia 47515899312).
+ * Locul și mărimea i le dă `PePanza` (`App.tsx`), din zona liberă.
  */
 .pe-panza {
-  grid-area: centru;
-  position: relative;
+  position: absolute;
   z-index: 1;
   min-width: 0;
   min-height: 0;
   pointer-events: none;
+}
+
+/* Cu vederea 3D deschisă (ea acoperă pânza), butoanele de pe planșă, care lucrează pe planșa 2D de dedesubt, se ascund. */
+.lucru:has(> .panza-cutie .vedere-3d) > .pe-panza {
+  display: none;
 }
 
 .pe-panza > .grup {

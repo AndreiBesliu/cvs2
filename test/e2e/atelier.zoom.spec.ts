@@ -192,24 +192,43 @@ for (const aranjament of ['Insule', 'Atelier'] as const) {
   });
 }
 
-test('două degete pornite pe o formă: forma nu se mută și nu rămâne niciun gest pe jumătate; primul deget doar o alege', async ({ browser }) => {
+test('două degete, primul pus pe o formă: primul deget singur o alege; după gest forma n-a fost mutată, iar mausul nu mai trage nimic', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 720 }, locale: 'ro-RO' });
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('[data-editare="lipire"]')).toBeVisible();
   await adauga(page, 'dreptunghi');
   const randuri = page.getByTestId('lista-vectori').locator('button[data-instanta]');
-  await expect(randuri).toHaveText(['dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00']);
+  const LOC = 'dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00';
+  await expect(randuri).toHaveText([LOC]);
+  // Nimic ales la început (`adauga` îl alege: un clic pe gol îl lasă).
   const v0 = await vedere(page);
-  const pe = (await ecran(page, v0))(70, 50);
-  // Primul deget pe dreptunghi (l-ar muta, dacă s-ar mișca singur), al doilea alături; apoi amândouă se mută și se depărtează.
-  await douaDegete(page, pe, { x: pe.x + 120, y: pe.y }, { x: pe.x - 30, y: pe.y + 40 }, { x: pe.x + 170, y: pe.y + 40 });
+  const la = await ecran(page, v0);
+  const gol = la(250, 150);
+  await page.mouse.click(gol.x, gol.y);
+  await expect(page.getByTestId('selectie')).toContainText('Nimic selectat');
+  // Primul deget singur pe dreptunghi, fără să se miște: îl alege (ca un clic), fără să-l mute.
+  const pe = la(70, 50);
+  const cdp = await context.newCDPSession(page);
+  const unu = (dx: number, dy: number) => ({ x: pe.x + dx, y: pe.y + dy, id: 1 });
+  const doi = (dx: number, dy: number) => ({ x: pe.x + 120 + dx, y: pe.y + dy, id: 2 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [unu(0, 0)] });
+  await expect(page.getByTestId('selectie')).not.toContainText('Nimic selectat');
+  // Al doilea deget, separat; apoi amândouă se mută și se depărtează (primul, singur, ar fi tras dreptunghiul).
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [unu(0, 0), doi(0, 0)] });
+  for (const k of [1, 2, 3, 4]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [unu(-8 * k, 10 * k), doi(12 * k, 10 * k)] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
   await expect.poll(async () => (await vedere(page)).scara).not.toBeCloseTo(v0.scara, 3);
-  await expect(randuri).toHaveText(['dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00']);
-  // După gest, un deget singur pe gol lucrează ca de obicei: nimic agățat de gestul de dinainte (cadrul selecției, mutarea).
-  const gol = (await ecran(page, await vedere(page)))(250, 150);
-  await page.touchscreen.tap(gol.x, gol.y);
-  await expect(randuri).toHaveText(['dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00']);
+  await expect(randuri).toHaveText([LOC]);
+  // Nimic agățat (otrava U07 din `test/otravuri/28.1e.py`): mausul trecut peste pânză, fără niciun buton apăsat, nu mută
+  // dreptunghiul.
+  const acum = (await ecran(page, await vedere(page)))(70, 50);
+  await page.mouse.move(acum.x, acum.y);
+  await page.mouse.move(acum.x + 150, acum.y + 90, { steps: 6 });
+  await expect(randuri).toHaveText([LOC]);
+  // Și bara selecției e la locul ei: pânza o ascunde cât ține o mutare a selecției, deci una rămasă agățată o ține ascunsă.
+  await expect(page.locator('.bara-selectie')).toBeVisible();
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   await context.close();
 });
@@ -258,4 +277,84 @@ test('unealta Cote: un capăt tras de primul deget, apoi al doilea deget: trager
   await expect(cote.first()).toHaveAttribute('data-text', '100');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   await context.close();
+});
+
+/**
+ * Unde elementul `l` se suprapune cu grupul de pe planșă, punctele unei grile de 5 × 5 (cu 2 px înăuntru) cad pe `l`: nimic de
+ * pe planșă nu-l acoperă acolo. Întoarce punctele rele (gol: bine) și câte s-au judecat.
+ */
+async function libereLaGrup(l: Locator, grup: Locator): Promise<{ rele: string[]; judecate: number }> {
+  const g = await cutie(grup);
+  return l.evaluate((e, g) => {
+    const r = e.getBoundingClientRect();
+    const x0 = Math.max(r.left, g.x) + 2, x1 = Math.min(r.right, g.x + g.width) - 2;
+    const y0 = Math.max(r.top, g.y) + 2, y1 = Math.min(r.bottom, g.y + g.height) - 2;
+    const rele: string[] = [];
+    let judecate = 0;
+    if (x1 <= x0 || y1 <= y0) return { rele, judecate };
+    for (let i = 0; i < 5; i += 1) for (let j = 0; j < 5; j += 1) {
+      const x = x0 + ((x1 - x0) * i) / 4, y = y0 + ((y1 - y0) * j) / 4;
+      const sus = document.elementFromPoint(x, y);
+      judecate += 1;
+      if (sus === null || !(sus === e || e.contains(sus))) rele.push(`${Math.round(x)},${Math.round(y)}: ${sus?.tagName ?? ''} ${sus?.getAttribute('class') ?? ''}`);
+    }
+    return { rele, judecate };
+  }, g);
+}
+
+test('meniul de clic dreapta, deschis lângă butoanele de pe planșă, stă deasupra lor (recenzia 47515899312)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await cuAtelier(page);
+  await deschide(page);
+  const zona = await cutie(page.locator('.zona-libera'));
+  const meniu = page.getByTestId('meniu-context');
+  // Jos, în dreapta (sub zoom), apoi sus, în stânga (sub Lipire și Grilă): meniul se lipește de colțul zonei libere.
+  for (const [x, y, grup] of [[zona.x + zona.width - 6, zona.y + zona.height - 6, zoom(page)], [zona.x + 6, zona.y + 6, ajutoare(page)]] as const) {
+    await page.mouse.click(x, y, { button: 'right' });
+    await expect(meniu).toBeVisible();
+    const { rele, judecate } = await libereLaGrup(meniu, grup);
+    expect(judecate, 'meniul ajunge peste grupul de pe planșă').toBe(25);
+    expect(rele).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(meniu).toHaveCount(0);
+  }
+});
+
+test('bara selecției, adusă lângă zoom, stă deasupra butoanelor de pe planșă (recenzia 47515899312)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await cuAtelier(page);
+  await deschide(page);
+  await adauga(page, 'dreptunghi');
+  // Dreptunghiul tras cu mausul până când mijlocul marginii lui de jos stă chiar deasupra coloanei zoomului: bara selecției
+  // se pune sub el, peste zoom.
+  const z = await cutie(zoom(page));
+  const la = await ecran(page, await vedere(page));
+  const centru = la(70, 50), jos = la(70, 20);
+  const dx = z.x + z.width / 2 - jos.x, dy = z.y - 10 - jos.y;
+  await page.mouse.move(centru.x, centru.y);
+  await page.mouse.down();
+  await page.mouse.move(centru.x + dx / 2, centru.y + dy / 2, { steps: 4 });
+  await page.mouse.move(centru.x + dx, centru.y + dy, { steps: 4 });
+  await page.mouse.up();
+  const bara = page.locator('.bara-selectie');
+  await expect(bara).toBeVisible();
+  const { rele, judecate } = await libereLaGrup(bara, zoom(page));
+  expect(judecate, 'bara ajunge peste zoom').toBe(25);
+  expect(rele).toEqual([]);
+});
+
+test('vederea 3D deschisă acoperă și butoanele de pe planșă: ele lucrează pe planșa 2D, ascunsă dedesubt', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await cuAtelier(page);
+  await deschide(page);
+  await adauga(page, 'dreptunghi');
+  await expect(zoom(page)).toBeVisible();
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(page.getByTestId('vedere-3d')).toBeVisible();
+  await expect(zoom(page)).toBeHidden();
+  await expect(ajutoare(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('vedere-3d')).toHaveCount(0);
+  await expect(zoom(page)).toBeVisible();
+  await expect(ajutoare(page).locator('[data-editare="lipire"]')).toBeVisible();
 });

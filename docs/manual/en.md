@@ -91,8 +91,8 @@ in the palette in Islands too.
 %% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
 
 - **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and, in
-  [Workshop](#atelier), the **+** and **−** buttons in the corner of the sheet) change the zoom by one step, around the
-  middle of the sheet.
+  [Workshop](#atelier), the **+** and **−** buttons in the corner of the canvas) change the zoom by one step, around the
+  middle of the free area between the panels.
 - **Pan**: drag with the middle button, or hold Space and drag.
 - **Two fingers** (on a tablet or a touch screen): move the sheet and, spread or pinched, zoom it in or out.
 - **Show the whole sheet** (`Home`): fits the sheet in the space between the panels.

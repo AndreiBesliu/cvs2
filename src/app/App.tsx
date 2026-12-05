@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Panza } from '../canvas/Panza.tsx';
 import { PAS_ZOOM } from '../canvas/gesturi.ts';
 import { treaptaZoom, type Bucata, type FoaieVecina, type GestDesen, type ImaginePeFoaie, type Lipeste, type Vedere } from '../canvas/protocol.ts';
@@ -282,6 +282,31 @@ function mesajProiect(mod: ModFila, p: ProiectDeschis, motivNecitit: string): st
   if (mod === 'necitit-acum') return t('depozit.necitit-acum');
   if (mod === 'nu-se-deschide' && p.mod === 'nu-se-deschide') return t('depozit.nu-se-deschide', { motiv: p.motiv });
   return null;
+}
+
+/**
+ * Ce stă pe planșă (zona `panza` a aranjamentului, felia 28.1↑e): o cutie cât zona liberă, în stratul pânzei (`.lucru`),
+ * înaintea ei, ca tot ce se deschide peste pânză (meniul de clic dreapta, bara selecției, cipurile, întrebările) să stea
+ * deasupra butoanelor ei (recenzia 47515899312). Locul îl ia din `.zona-libera`, măsurată la fiecare randare și la orice
+ * schimbare de mărime.
+ */
+function PePanza({ zona, eticheta, children }: { readonly zona: { readonly current: HTMLDivElement | null }; readonly eticheta: string; readonly children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  const [loc, setLoc] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const masoara = (): void => {
+    const z = zona.current?.getBoundingClientRect(), p = el.current?.parentElement?.getBoundingClientRect();
+    if (!z || !p) return;
+    const nou = { left: z.left - p.left, top: z.top - p.top, width: z.width, height: z.height };
+    setLoc((v) => (v && v.left === nou.left && v.top === nou.top && v.width === nou.width && v.height === nou.height ? v : nou));
+  };
+  useLayoutEffect(masoara);
+  useEffect(() => {
+    const o = new ResizeObserver(masoara);
+    if (zona.current) o.observe(zona.current);
+    window.addEventListener('resize', masoara);
+    return () => { o.disconnect(); window.removeEventListener('resize', masoara); };
+  }, []);
+  return <div ref={el} className="pe-panza" role="toolbar" aria-label={eticheta} style={loc ?? { visibility: 'hidden' }}>{children}</div>;
 }
 
 export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
@@ -1714,6 +1739,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <input ref={fisierImport} type="file" accept=".svg,image/svg+xml,.dxf,image/vnd.dxf,application/dxf,.pdf,application/pdf,.ai,.eps,application/postscript,.wmf,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp,.tif,.tiff,.stl,model/stl" multiple hidden data-camp="fisier-svg"
           onChange={(e) => { alesFisier(e.target.files); e.target.value = ''; }} />
         <div className="lucru" inert={acoperita}>
+          {/*
+            Ce stă pe planșă (felia 28.1↑e): o cutie cât zona liberă, care lasă clicul să treacă spre pânză; grupurile ei
+            (Lipire și Grilă, zoomul) stau în colțurile ei. Doar în Proiectare și doar dacă aranjamentul are ceva acolo.
+          */}
+          {aranjament.zone.panza.length > 0 && !acoperita && <PePanza zona={zona} eticheta={t('bara.panza')}>{grupuri('panza')}</PePanza>}
           <Panza
             forme={forme}
             foaie={stoc}
@@ -1815,13 +1845,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         </div>
         <div className="doc doc-stanga" inert={acoperita}>{aranjament.docuri.stanga.map(panou)}</div>
         <div className="zona-libera" ref={zona} aria-hidden="true" />
-        {/*
-          Ce stă pe planșă (felia 28.1↑e): o cutie peste zona liberă, cât ea, care lasă clicul să treacă spre pânză; grupurile
-          ei (Lipire și Grilă, zoomul) stau în colțurile ei. Doar în Proiectare și doar dacă aranjamentul are ceva acolo.
-        */}
-        {aranjament.zone.panza.length > 0 && !acoperita && (
-          <div className="pe-panza" role="toolbar" aria-label={t('bara.panza')}>{grupuri('panza')}</div>
-        )}
         <div className="doc doc-dreapta" inert={acoperita}>{aranjament.docuri.dreapta.map(panou)}</div>
         {/*
           Fereastra Mașina (ADR 0132 §4), sub meniu, peste Proiectare: montată la prima deschidere și ținută montată după

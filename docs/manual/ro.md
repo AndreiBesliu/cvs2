@@ -90,7 +90,8 @@ paletă și în Insule.
 %% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
 
 - **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
-  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul mijlocului planșei.
+  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul
+  mijlocului zonei libere dintre panouri.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
 - **Două degete** (pe tabletă sau pe un ecran tactil): mută planșa și, depărtate sau apropiate, o măresc sau o micșorează.
 - **Arată toată foaia** (`Home`): încadrează foaia în spațiul dintre panouri.
