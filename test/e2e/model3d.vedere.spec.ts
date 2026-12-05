@@ -1,0 +1,137 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Modelul 3D în vederea 3D (ADR 0350 §8, felia 20.1↑d-3), în Edge, cu WebGL2: pe o foaie cu un model, vederea pornește pe
+ * „Modelul”, fără simulare, cu modelul din câmpul lui conservativ (ce se poate tăia de sus), vârful la fața plăcii, în golul
+ * lui din placă. Treptele din corpus (`test/oracles-py/model3d_corpus.py`): patru terase pătrate concentrice de 3 mm, deci
+ * vârful (terasa din mijloc, 15–25 mm) la față și terasa de margine (0–5 mm de la margine) la 3 − 12 = −9 mm: cel mai adânc
+ * punct, fiindcă treptele acoperă toată baza. O
+ * mărire a modelului din mânere îi scalează și înălțimile; fără rețeaua din browser, starea o spune.
+ */
+test.use({ locale: 'ro-RO' });
+
+const panza3d = (page: Page) => page.getByTestId('panza-3d');
+
+/** Culoarea (RGB) pixelului de sub punctul (x, y, z) al lumii, în mm, după matricea ultimului cadru (ca în `relief3d.spec.ts`). */
+async function culoareLa(page: Page, x: number, y: number, z: number): Promise<readonly [number, number, number]> {
+  return page.evaluate(([x, y, z]) => {
+    const c = document.querySelector<HTMLCanvasElement>('[data-testid="panza-3d"]');
+    if (!c?.dataset.pv) throw new Error('fără cadru');
+    const m = c.dataset.pv.split(',').map(Number);
+    const cx = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, cy = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!;
+    const cw = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+    const px = Math.floor(((cx / cw + 1) / 2) * c.width), py = Math.floor(((1 - cy / cw) / 2) * c.height);
+    const d = document.createElement('canvas');
+    d.width = c.width;
+    d.height = c.height;
+    const g = d.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.drawImage(c, 0, 0);
+    const p = g.getImageData(px, py, 1, 1).data;
+    return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0] as const;
+  }, [x, y, z] as const);
+}
+
+const lumina = (c: readonly [number, number, number]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/** Treptele, puse pe planșă la 0,5 mm (80 × 80 de celule), în colțul foii. */
+async function importaTrepte(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  // Întâi precizia aleasă singură la citire (altfel ar scrie peste cea de mai jos, dacă citirea vine după).
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
+  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').press('Enter');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await expect(page.getByTestId('prop-model')).toBeVisible();
+}
+
+test('pe o foaie cu un model, vederea pornește pe „Modelul”: vârful treptelor la față, terasa de margine 9 mm mai jos, în golul din placă', async ({ page }) => {
+  // Importul, câmpul în workerul modelului și primul cadru WebGL2: câteva secunde singură, mai mult pe un runner încărcat.
+  test.setTimeout(60_000);
+  await importaTrepte(page);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-vedere', 'model');
+  await expect(page.locator('[data-3d-vedere="model"]')).toHaveAttribute('aria-pressed', 'true');
+  // O textură (tot câmpul), la factorul 1.
+  await expect(p).toHaveAttribute('data-model-dale', '1');
+  await expect(p).toHaveAttribute('data-model-k', '1');
+  await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea');
+  // Fața plăcii, departe de model; vârful (la față); terasa de margine, la −9: mai închisă, deci fața nu o acoperă.
+  const fata = await culoareLa(page, 150, 120, 0), sus = await culoareLa(page, 20, 20, 0), margine = await culoareLa(page, 2.5, 20, -9);
+  expect(Math.abs(lumina(fata) - lumina(sus)), `vârful (${sus.join(' ')}) ca fața (${fata.join(' ')})`).toBeLessThan(6);
+  expect(lumina(fata) - lumina(margine), `terasa (${margine.join(' ')}) mai închisă decât fața (${fata.join(' ')})`).toBeGreaterThan(25);
+  // „Tăiat” simulează placa (fără operații, programul e refuzat, cu motivul); înapoi la model nu se mai face nimic.
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  await expect(p).toHaveAttribute('data-vedere', 'taiat');
+  await expect(p).toHaveAttribute('data-stare', /^(refuz|gata)$/, { timeout: 30_000 });
+  await page.locator('[data-3d-vedere="model"]').click();
+  await expect(p).toHaveAttribute('data-stare', 'gata');
+  await expect(p).toHaveAttribute('data-model-dale', '1');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+/** Centrul unui mâner pe ecran (ca în `ancore.spec.ts`). */
+async function maner(page: Page, m: string): Promise<{ x: number; y: number }> {
+  const b = await page.locator(`[data-maner="${m}"]`).boundingBox();
+  if (!b) throw new Error(`mânerul ${m} n-are cutie`);
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+test('o mutare nu face din nou textura; o mărire a modelului din mânere îi scalează și înălțimile', async ({ page }) => {
+  test.setTimeout(60_000);
+  await importaTrepte(page);
+  // Mărit cam de două ori din colțul de sus-dreapta, cu Shift (proporțional; un model se scalează doar uniform).
+  await page.locator('body').focus();
+  await page.keyboard.press('s');
+  await expect(page.locator('[data-unealta="transformare"]')).toHaveAttribute('aria-pressed', 'true');
+  const ne = await maner(page, 'ne'), sv = await maner(page, 'sv');
+  await page.mouse.move(ne.x, ne.y);
+  await page.keyboard.down('Shift');
+  await page.mouse.down();
+  await page.mouse.move(sv.x + 1.5 * (ne.x - sv.x), sv.y + 1.5 * (ne.y - sv.y), { steps: 4 });
+  await page.mouse.move(sv.x + 2 * (ne.x - sv.x), sv.y + 2 * (ne.y - sv.y), { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-model-dale', '1');
+  // Adâncimea (terasa de margine, 9 mm sub vârf) înmulțită cu scara: cam 18 mm (lipirea poate muta puțin colțul tras).
+  const adancime = async (): Promise<number> => {
+    const m = /cel mai adânc punct la ([\d,]+) mm/.exec(await page.getByTestId('stare-3d-text').innerText());
+    return m ? Number(m[1]!.replace(',', '.')) : NaN;
+  };
+  const d = await adancime();
+  expect(d, 'adâncimea modelului mărit').toBeGreaterThan(16);
+  expect(d).toBeLessThan(20);
+  // Mutat cu 100 mm la dreapta, din panou: aceeași formă și aceeași scară, deci nicio textură nouă; golul se mută cu el.
+  const x0 = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  await page.locator('[data-camp="pozitie-x"]').fill(String(x0 + 100));
+  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  await expect.poll(async () => lumina(await culoareLa(page, 150, 120, 0)) - lumina(await culoareLa(page, x0 + 102.5, 40, -d)), { timeout: 10_000 })
+    .toBeGreaterThan(25);
+  await expect(p).toHaveAttribute('data-model-dale', '1');
+  expect(await adancime()).toBe(d);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('rețeaua lipsă din browser: modelul spune că lipsește, iar fața plăcii rămâne întreagă', async ({ page }) => {
+  test.setTimeout(60_000);
+  await importaTrepte(page);
+  await page.evaluate(() => new Promise<void>((ok, eroare) => {
+    const r = indexedDB.deleteDatabase('cncvs2-modele');
+    r.onsuccess = () => { ok(); };
+    r.onerror = () => { eroare(r.error); };
+    r.onblocked = () => { ok(); };
+  }));
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-text')).toHaveText('Lipsește din acest browser rețeaua unui model 3D: modelul lui nu se arată');
+  await expect(panza3d(page)).toHaveAttribute('data-model-dale', '0');
+});

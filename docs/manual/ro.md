@@ -2845,14 +2845,17 @@ fiecăruia), iar starea din colț o spune.
   lungimea tijei, înălțimea dopului, cleiul de sub tijă (pe umăr; la gaura prin foaie, tija e la nivel cu fața de jos, deci 0)
   sau de deasupra umărului (pe fund) și spațiul dintre plăci sau cât iese dopul decupat peste placă.
 
-- **Modelul / Tăiat**: pe o foaie cu [reliefuri](#relief), sus apar două butoane. **Modelul** (implicit) arată reliefurile
+- **Modelul / Tăiat**: pe o foaie cu [reliefuri](#relief) sau modele 3D, sus apar două butoane. **Modelul** (implicit) arată reliefurile
   foii din dalele lor, fără simulare: fiecare relief stă în golul lui din placă, cu vârful la fața plăcii (cum se va tăia,
   dacă operația nu spune altfel), cu marginea până la fața plăcii; suprafața e chiar relieful salvat, cu o valoare în centrul
   fiecărei celule. Starea spune cât de adânc e cel mai adânc punct; un relief prea mare pentru placa video se desenează mai
   rar (o valoare pe 2 × 2, 4 × 4 … celule), iar starea o spune. Modelul urmează documentul: mutat, rotit ori oglindit,
   relieful se mută pe loc, fără să se încarce din nou, iar un relief schimbat își încarcă doar dalele schimbate. Dacă
   straturile lui lipsesc din browser, starea o spune, iar fața plăcii rămâne întreagă acolo. **Tăiat** simulează placa,
-  ca mai jos, cu [finisarea](#relief) reliefului, dacă o are.
+  ca mai jos, cu [finisarea](#relief) reliefului, dacă o are. Un **model 3D** pus pe foaie apare tot aici, ca un relief:
+  desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
+  micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
+  bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
 
 Culorile: fața plăcii, tăieturile (mai închise cu adâncimea) și, albastru-gri, masa de sacrificiu acolo unde freza a trecut
 prin foaie; în model, relieful are culorile tăieturilor. Dacă schimbi documentul cât vederea e deschisă, starea o spune; „Simulează din nou” îl simulează, cu placa

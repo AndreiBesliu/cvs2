@@ -239,6 +239,8 @@ test('un model pus pe planșă se taie (felia 20.1↑d-2): rolul „Model 3D” 
   test.setTimeout(90_000);
   await deschide(page, 'trepte.stl');
   // O precizie mai grosieră (0,5 mm: 80 × 80 de celule), ca proba să fie scurtă; câmpul e tot cel conservativ.
+  // Întâi precizia aleasă singură la citire (altfel ar scrie peste cea de mai jos, dacă citirea vine după).
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
   await page.locator('[data-camp="model-celula"]').fill('0,5');
   await page.locator('[data-camp="model-celula"]').press('Enter');
   await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
