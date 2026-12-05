@@ -1863,7 +1863,10 @@ the step (by default 1 mm, at most the step), with any bit except a profiled one
 ball of the same diameter). By default the scoops are 2 to 4 bit diameters long, the overlap half a diameter, the rows two thirds
 of a diameter apart, and the shallowest depth half the depth. With equal lengths, overlap 0 and the shallowest depth equal to the
 depth, the texture is regular (equal scoops, aligned). Switched to another role, the shape loses its texture. In the export window
-the texture has no row of its own yet: it is exported with the values from the panel.
+the texture sheet has, under **Cut type** (the **texture** card), the groups **Rows** (the angle and the spacing, drawn from
+above), **Scoops** (arc or V shape, the lengths, the overlap, the shallowest depth and **Another variation**, drawn from the side)
+and **Edge**; an operation switched to texture there gets the role's values from Cutting. A wrong field stops Export, with the
+reason in its group.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

@@ -21,6 +21,13 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'latura.vcarve': <><path className="l" d="M3 16H21L32 38L43 16H61V41H3Z" /><path className="f" d="M29 2H35V8H38L32 20L26 8H29Z" /><path className="d" d="M32 21V37" /></>,
   // Teșirea (ADR 0306 §3, felia 16.B↑d-4): muchia de pe contur coborâtă pe perete până la fundul plat.
   'latura.tesire': <><path className="l" d="M3 14H19L33 30H61V41H3Z" /><path className="d" d="M19 14L33 30" /><circle className="f" cx={31} cy={20} r={4} /></>,
+  // Textura (ADR 0307, felia 17.A↑d): scobituri scurte, în rânduri, pe fața piesei.
+  'latura.textura': <>{LEMN}<path className="d" d="M10 13h10M24 13h12M40 13h14M14 22h12M30 22h10M44 22h10M10 31h14M28 31h12M44 31h10" /></>,
+  // Forma scobiturii: în arc (parabola), în V; marginea: toată tăietura înăuntru, centrul pe desen.
+  'forma-textura.arc': <><path className="l" d="M3 14H14Q32 50 50 14H61V41H3Z" /><path className="d" d="M14 14Q32 50 50 14" /></>,
+  'forma-textura.v': <><path className="l" d="M3 14H14L32 32L50 14H61V41H3Z" /><path className="d" d="M14 14L32 32L50 14" /></>,
+  'margine-textura.inauntru': <><rect className="g contur" x={8} y={8} width={48} height={28} rx={1} /><path className="d" d="M15 15H49M15 22H49M15 29H49" /><circle className="f" cx={49} cy={15} r={4} /></>,
+  'margine-textura.centru': <><rect className="g contur" x={8} y={8} width={48} height={28} rx={1} /><path className="d" d="M8 15H56M8 22H56M8 29H56" /><circle className="f" cx={56} cy={15} r={4} /></>,
   // Peretele teșirii: în V, rotunjit (sfertul de cerc spre piesă), scobit (spre gol), linia frântă.
   'perete.v': <><path className="l" d="M3 12H22L40 34H61V41H3Z" /><path className="d" d="M22 12L40 34" /></>,
   'perete.convex': <><path className="l" d="M3 12H18A20 20 0 0 1 38 32H61V41H3Z" /><path className="d" d="M18 12A20 20 0 0 1 38 32" /></>,

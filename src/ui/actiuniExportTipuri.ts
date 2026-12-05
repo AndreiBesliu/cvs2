@@ -2,13 +2,15 @@ import type { IesireFoaie } from '../cam/iesire.ts';
 import { RAZA_INTRARE_MINIMA, RAZA_INTRARE_MINIMA_RAMPA } from '../cam/intrariMinima.ts';
 import { RAMPA_MINIMA } from '../cam/rampaMinima.ts';
 import {
-  ADAOS_MAXIM, JOC_INCRUCISARI_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_V_MAXIM, UNGHI_V_MINIM,
+  ADAOS_MAXIM, JOC_INCRUCISARI_MAXIM, PLAFON, PLAN_ZERO_MAXIM, type Document, type Latura, COBORARE_MINIME, UNGHI_COBORARE_MAXIM, RETRAGERE_COMPLETA_MAXIMA, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM,
 } from '../model/document.ts';
 export type { Coborare } from '../model/document.ts';
 // Implicitele frezei în V și ale pasului lateral, comune ferestrei exportului și rolului din panou (ADR 0112).
 export { pasLateralImplicit, UNGHI_V_IMPLICIT } from '../model/document.ts';
 // Adaosul implicit al degroșării reliefului (ADR 0313), pentru rândul ei din fereastra exportului (felia 18.1↑d-4).
 export { ADAOS_IMPLICIT } from '../model/document.ts';
+// Valorile implicite ale texturii (ADR 0307, felia 17.A↑d), comune ferestrei exportului și rolului din panou.
+export { ADANCIME_TEXTURA, pasLateralTextura, samantaUrmatoare, texturaImplicita } from '../model/texturaDoc.ts';
 // Câte celule are pasul lateral al liniilor aliniate (ADR 0314): aceeași regulă ca lucrarea, pentru nota pasului folosit.
 export { celuleAliniate } from '../cam/celuleAliniate.ts';
 // Implicitele incrustațiilor (ADR 0170 în V, ADR 0171 cu pereți drepți), pentru rândurile lor din fereastra exportului.
@@ -63,6 +65,9 @@ export const MARGINI_OPERATIE = {
   pasLateral: PLAFON.diametruScula / 2, adaos: ADAOS_MAXIM, planZero: PLAN_ZERO_MAXIM,
   // Încrucișările împletite (ADR 0306 §2, felia 16.B↑c): jocul din jurul benzii de deasupra, în mm; rampa, ca a canelurii.
   jocIncrucisari: JOC_INCRUCISARI_MAXIM,
+  // Textura din freză (ADR 0307, felia 17.A↑d): unghiul rândurilor, lungimile și suprapunerea (plafonul laturii), adâncimea cea mai
+  // mică (plafonul grosimii), ca ușa documentului v41.
+  unghiTextura: UNGHI_TEXTURA_MAXIM, lungimeTextura: PLAFON.latura, adancimeMinTextura: PLAFON.grosime,
 } as const;
 
 /**

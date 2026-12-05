@@ -320,8 +320,8 @@ export function motivProfilRand(
  */
 export function rotundaPermisa(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'rest' | 'incrustatieDreapta' | 'adancime' | 'diametruScula' | 'razaColt'>): boolean {
   if (p.formaScula !== 'bila' && p.formaScula !== 'toroidala') return true;
-  // Teșirea (felia 16.B↑d-4): orice freză rotundă (silueta intră în cota pe inel).
-  if (p.tip === 'tesire') return true;
+  // Teșirea (felia 16.B↑d-4): orice freză rotundă (silueta intră în cota pe inel); textura (felia 17.A↑d), la fel (raza tăieturii).
+  if (p.tip === 'tesire' || p.tip === 'textura') return true;
   if (p.tip === 'profil') {
     if (p.latura === 'pe-linie') return true;
     const d = citesteNumar(p.adancime), rho = razaColtRand(p);
@@ -551,6 +551,63 @@ export function campuriPereteGresite(p: Pick<Rand, 'perete' | 'unghiPerete' | 'r
   return [fel === 'v' ? 'unghi-perete' : 'raza-perete'];
 }
 
+/**
+ * Textura din freză pe rând (ADR 0307, felia 17.A↑d), ca în document: unghiul rândurilor, lungimile scobiturilor, suprapunerea,
+ * adâncimea cea mai mică, sămânța, forma scobiturii și marginea. Distanța dintre rânduri e pasul lateral al rândului.
+ */
+export type TexturaRand = {
+  readonly unghi: number; readonly lungimeMin: number; readonly lungimeMax: number; readonly suprapunere: number; readonly adancimeMin: number;
+  readonly samanta: number; readonly forma: 'arc' | 'v'; readonly margine: 'inauntru' | 'centru';
+};
+type CampuriTexturaRand = Pick<Rand, 'unghiTextura' | 'lungimeMinTextura' | 'lungimeMaxTextura' | 'suprapunereTextura' | 'adancimeMinTextura'
+  | 'formaTextura' | 'margineTextura' | 'samantaTextura'>;
+/** Numele câmpurilor texturii (`data-camp`), în ordinea fișei. */
+export type CampTextura = 'unghi-textura' | 'lungime-min-textura' | 'lungime-max-textura' | 'suprapunere-textura' | 'adancime-min-textura';
+
+/** Valorile câmpurilor texturii, citite (null = de necitit sau în afara marginilor ușii), cu numele fiecăruia. */
+function valoriTextura(p: CampuriTexturaRand): ReadonlyArray<readonly [CampTextura, number | null]> {
+  const M = MARGINI_OPERATIE;
+  // Unghiul are semn (ca în document și în Tăierea); restul, nu.
+  const citit = (s: string | undefined, bun: (x: number) => boolean, semn = false): number | null => {
+    const x = citesteNumar((s ?? '').trim(), semn);
+    return x !== null && bun(x) ? x : null;
+  };
+  return [
+    ['unghi-textura', citit(p.unghiTextura, (x) => Math.abs(x) <= M.unghiTextura, true)],
+    ['lungime-min-textura', citit(p.lungimeMinTextura, (x) => x > 0 && x <= M.lungimeTextura)],
+    ['lungime-max-textura', citit(p.lungimeMaxTextura, (x) => x > 0 && x <= M.lungimeTextura)],
+    ['suprapunere-textura', citit(p.suprapunereTextura, (x) => x >= 0 && x <= M.lungimeTextura)],
+    ['adancime-min-textura', citit(p.adancimeMinTextura, (x) => x > 0 && x <= M.adancimeMinTextura)],
+  ];
+}
+
+/**
+ * Textura pe care o scrie Exportă (felia 17.A↑d), din câmpurile rândului, în marginile ușii (potrivirea lor între ele și cu freza e
+ * a lucrării, cu motivul ei); `null` = un câmp de necitit.
+ */
+export function texturaDinRand(p: CampuriTexturaRand): TexturaRand | null {
+  const v = valoriTextura(p).map(([, x]) => x);
+  if (v.some((x) => x === null)) return null;
+  const [unghi, lungimeMin, lungimeMax, suprapunere, adancimeMin] = v as number[];
+  return {
+    unghi: unghi!, lungimeMin: lungimeMin!, lungimeMax: lungimeMax!, suprapunere: suprapunere!, adancimeMin: adancimeMin!, samanta: p.samantaTextura ?? 1,
+    forma: p.formaTextura ?? 'arc', margine: p.margineTextura ?? 'inauntru',
+  };
+}
+
+/** Câmpurile texturii greșite (felia 17.A↑d), cu numele lor. */
+export function campuriTexturaGresite(p: CampuriTexturaRand): readonly CampTextura[] {
+  return valoriTextura(p).filter(([, x]) => x === null).map(([c]) => c);
+}
+
+/** Câmpurile rândului care scriu textura `x` (inversa lui `texturaDinRand`). */
+export function campuriTextura(x: TexturaRand, text: (n: number) => string = String): CampuriTexturaRand {
+  return {
+    unghiTextura: text(x.unghi), lungimeMinTextura: text(x.lungimeMin), lungimeMaxTextura: text(x.lungimeMax), suprapunereTextura: text(x.suprapunere),
+    adancimeMinTextura: text(x.adancimeMin), formaTextura: x.forma, margineTextura: x.margine, samantaTextura: x.samanta,
+  };
+}
+
 /** Câmpurile rândului care scriu peretele `s` (inversa lui `sectiuneDinRand`); ale celuilalt fel rămân cum sunt. */
 export function campuriPerete(s: SectiuneTesireRand, text: (x: number) => string = String): Partial<Pick<Rand, 'perete' | 'unghiPerete' | 'razaPerete' | 'puncteTesire'>> {
   if (s.fel === 'v') return { perete: 'v', unghiPerete: text(s.unghi) };
@@ -776,8 +833,10 @@ export type ValoriOperatie = {
    * Buzunarul (ADR 0069): `tip: 'buzunar'` cu distanța dintre inele (mm); lipsă = profil. Pe un buzunar, latura e
    * `interior`, iar urechile, rampa, intrările și degajările lipsesc.
    */
-  readonly tip?: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire';
+  readonly tip?: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura';
   readonly pasLateral?: number;
+  /** Textura din freză (ADR 0307, felia 17.A↑d), doar pe `tip: 'textura'`; distanța dintre rânduri e `pasLateral`. */
+  readonly textura?: TexturaRand;
   /** Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4), ca în document; doar pe `tip: 'tesire'`. */
   readonly tesire?: { readonly sectiune: SectiuneTesireRand };
   /**
@@ -865,6 +924,10 @@ export type OperatieExport = {
    * locul pe foaie, pe rândul de dedesubt. Lipsă: lista arată `descriere`, întreg.
    */
   readonly lista?: { readonly nume: string; readonly unde: string };
+  /**
+   * Sămânța unei texturi noi pe rând (ADR 0307, felia 17.A↑d): din id-ul piesei, ca rolul „textură” din Tăierea; lipsă = 1.
+   */
+  readonly samanta?: number;
   /** Toate nodurile operației sunt cercuri: rândul oferă și găurirea (ADR 0087). */
   readonly cercuri?: boolean;
   /**
@@ -898,7 +961,7 @@ export type OperatieExport = {
  * lucrării (`src/app/hartieExport.ts`), nu din copii în interfață: desenele și notele fișei îl doar arată.
  */
 export type IntrareHartie = {
-  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire';
+  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura';
   /** Adâncimea scrisă (null: textul nu se citește) și felul incrustației rândului (gaura: locașul prin foaie, ADR 0175). */
   readonly adancime: number | null; readonly incrustatie: 'fara' | 'alta' | 'gaura';
   readonly pas: number | null;
@@ -1204,7 +1267,7 @@ export type Rand = {
    * Buzunarul (ADR 0069), găurirea (ADR 0087), V-carve-ul (ADR 0090) sau teșirea (ADR 0306 §3, felia 16.B↑d-4): felul rândului;
    * pasul lateral, ca text, rămâne scris și pe un profil.
    */
-  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire';
+  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura';
   /**
    * Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): felul (în V, rotunjit, scobit, linia frântă), unghiul inclus al V-ului și
    * raza sfertului de cerc, ca text; câmpurile celuilalt fel rămân scrise. Linia frântă vine doar din document, doar de citit.
@@ -1217,6 +1280,14 @@ export type Rand = {
    */
   readonly perna?: 'fara' | 'ridicat' | 'adancit'; readonly inaltimePerna?: 'latime' | 'distanta'; readonly marginePerna?: string;
   readonly puncteTesire?: readonly (readonly [number, number])[];
+  /**
+   * Textura din freză (ADR 0307, felia 17.A↑d): unghiul rândurilor, lungimile, suprapunerea și adâncimea cea mai mică, ca text;
+   * forma scobiturii, marginea și sămânța („Altă variantă” o schimbă). Distanța dintre rânduri e `pasLateral`. Lipsă (un rând care
+   * n-a fost niciodată textură): valorile implicite ale rolului, din freză și adâncime.
+   */
+  readonly unghiTextura?: string; readonly lungimeMinTextura?: string; readonly lungimeMaxTextura?: string; readonly suprapunereTextura?: string;
+  readonly adancimeMinTextura?: string; readonly formaTextura?: 'arc' | 'v'; readonly margineTextura?: 'inauntru' | 'centru';
+  readonly samantaTextura?: number;
   /** Găurirea: la al câtelea pas iese freza din gaură, ca text. */
   readonly retragereCompleta: string;
   readonly pasLateral: string;
@@ -1281,6 +1352,8 @@ export type BunRand = {
   readonly perete: boolean;
   /** Perna teșirii (felia 16.B↑e-6): marginea pernei ridicate, citită și cel puțin diametrul frezei. */
   readonly perna: boolean;
+  /** Textura (felia 17.A↑d): câmpurile ei citite, în marginile ușii, și distanța dintre rânduri peste 0. */
+  readonly textura: boolean;
 };
 
 /**

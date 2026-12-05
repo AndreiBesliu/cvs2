@@ -7,6 +7,7 @@ import type { ElementLume } from '../model/lume.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { lungimeCurba } from '../model/curba.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../model/finisare.ts';
+import { samantaDin } from '../model/texturaDoc.ts';
 import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
@@ -208,6 +209,8 @@ function randuriFoii(
     return {
       cheie: `${piesa.id}/${o.id}`,
       descriere: o.noduri.length > 1 ? `${baza} (+${o.noduri.length - 1})` : baza,
+      // Sămânța unei texturi noi pe rând (ADR 0307, felia 17.A↑d): din id-ul piesei, ca rolul din Tăierea.
+      samanta: samantaDin(piesa.id),
       // Rândul din listă (felia 28.8↑s): numele piesei dat de om sau forma, apoi locul, pe rândul de dedesubt.
       lista: randLista(e, piesa, o.noduri.length),
       ...(grosime !== undefined ? { grosime } : {}),
@@ -315,6 +318,15 @@ function randuriFoii(
           fundPlat: o.fundPlat ? {
             numar: o.fundPlat.scula.numar, diametru: o.fundPlat.scula.diametru, pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),
           } : null,
+        } : {}),
+        // Textura (ADR 0307, felia 17.A↑d): valorile ei, fără cheile necunoscute (le păstrează scrierea), și distanța dintre rânduri.
+        ...(o.tip === 'textura' && o.textura ? {
+          tip: 'textura' as const,
+          textura: {
+            unghi: o.textura.unghi, lungimeMin: o.textura.lungimeMin, lungimeMax: o.textura.lungimeMax, suprapunere: o.textura.suprapunere,
+            adancimeMin: o.textura.adancimeMin, samanta: o.textura.samanta, forma: o.textura.forma, margine: o.textura.margine,
+          },
+          ...(o.pasLateral !== undefined ? { pasLateral: o.pasLateral } : {}),
         } : {}),
       },
     };

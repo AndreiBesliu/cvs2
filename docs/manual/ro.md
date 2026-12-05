@@ -1797,8 +1797,10 @@ de la față: adâncimea e cel mult pasul (implicit 1 mm, cel mult pasul), cu or
 recomandată; o freză profilată devine o bilă de același diametru). Implicit, scobiturile au între 2 și 4 diametre ale frezei,
 suprapunerea jumătate de diametru, rândurile la două treimi de diametru, iar adâncimea cea mai mică e jumătate din adâncime. Cu
 lungimile egale, suprapunerea 0 și adâncimea cea mai mică egală cu adâncimea, textura e regulată (scobituri egale, aliniate).
-Trecută pe alt rol, forma își pierde textura. În fereastra exportului, textura nu are încă un rând al ei: se exportă cu valorile
-din panou.
+Trecută pe alt rol, forma își pierde textura. În fereastra exportului, fișa texturii are, sub **Tăietura** (cartonașul
+**textură**), grupurile **Rândurile** (unghiul și distanța dintre ele, desenate de sus), **Scobiturile** (forma în arc sau în V,
+lungimile, suprapunerea, adâncimea cea mai mică și **Altă variantă**, desenate din lateral) și **Marginea**; o operație trecută
+acolo pe textură primește valorile rolului din Tăierea. Un câmp greșit oprește Exportă, cu motivul în grupul lui.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece

@@ -106,9 +106,9 @@ test('fiecare valoare a texturii (și pasul lateral, adâncimea) ajunge în prog
   for (const [ce, extra, tx] of variante) assert.notEqual(await program(extra, tx), referinta, ce);
 });
 
-test('textura n-are încă rând în fereastra exportului (felia 17.A↑d): nici al conturului, nici al reliefului', () => {
+test('textura are rândul conturului în fereastra exportului (felia 17.A↑d), nu al reliefului', () => {
   const o = textura() as unknown as Operatie;
-  assert.equal(operatieCuRand(o), false);
+  assert.equal(operatieCuRand(o), true);
   assert.equal(operatieCuRandRelief(o), false);
 });
 

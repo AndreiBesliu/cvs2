@@ -141,8 +141,10 @@ export function operatieCuRand(o: Operatie): boolean {
     return formaPeRand(o.scula.forma) && (o.rest ?? []).length === 0
       && (o.fundPlat === undefined || (o.fundPlat.scula.forma === undefined && (o.fundPlat.rest ?? []).length === 0));
   }
-  // Textura (ADR 0307): rândul ei în fereastra exportului vine în felia 17.A↑d; până atunci n-are rând.
-  return o.tip !== 'finisare' && o.tip !== 'degrosare' && o.tip !== 'textura'
+  // Textura (ADR 0307, felia 17.A↑d): orice freză pe care rândul o poartă, afară de profilul desenat (lucrarea îl refuză pe
+  // textură, deci rândul nu-l oferă); textura n-are freze în plus.
+  if (o.tip === 'textura') return formaPeRand(o.scula.forma) && o.scula.forma?.tip !== 'profil';
+  return o.tip !== 'finisare' && o.tip !== 'degrosare'
     && frezeleOperatiei(o).every((f) => formaPeRand(f.scula.forma)
       && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil')));
 }
