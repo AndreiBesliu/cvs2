@@ -324,6 +324,13 @@ test('rândul care trece exact prin capetele segmentelor (regula semideschisă):
       { p: { x: 50, y: 30 }, s: { tip: 'C', c1: { x: 50 + k, y: 30 }, c2: { x: 70, y: 50 - k } } },
     ],
   };
+  // Dreptunghiul cu colțuri rotunde (sferturi de cerc, fiecare tăiat de un rând o singură dată, pe partea lui): 0…100 × 0…40,
+  // raza 10, rândurile la 4, 12, 20, 28, 36; la y = 4, colțurile cu centrele (10, 10) și (90, 10) dau x = 10 ∓ 8 și 90 ± 8.
+  const rotunjit = bun(traseuTextura(parametri({ ...P, contururi: [conturDreptunghi(0, 0, 100, 40, 10)], lungimeMin: 4, lungimeMax: 4 })));
+  const jos = peRand(rotunjit, 0);
+  assert.ok(aproape(jos[0]![0], 2, 1e-9) && aproape(jos.at(-1)![1], 98, 1e-9), `colțurile: ${JSON.stringify(jos)}`);
+  const sus = peRand(rotunjit, 4);
+  assert.ok(aproape(sus[0]![0], 2, 1e-9) && aproape(sus.at(-1)![1], 98, 1e-9), `colțurile de sus: ${JSON.stringify(sus)}`);
   for (const [nume, c] of [['rombul', romb], ['„D”-ul', de], ['cercul din cubice', cubic]] as const) {
     const r = bun(traseuTextura(parametri({ ...P, contururi: [c] })));
     assert.equal(r.statistici.randuri, 5, nume);
