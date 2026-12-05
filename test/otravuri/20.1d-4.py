@@ -24,7 +24,7 @@ o('N05', MV, "(m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined)", "(m.s !
 o('N06', MV, "    return r.fel === 'model' && (", "    return (", 'unit', 'un relief cu straturile lipsă se reia la fiecare schimbare')
 o('N07', V, "  if (!aceleasiModele(deIncarcatRef.current, reliefuri)) deIncarcatRef.current = reliefuri;",
   "  deIncarcatRef.current = reliefuri;", 'e2e', 'orice schimbare a documentului reia încărcarea (vederea nu se vede, se probează pe unitar)')
-o('N08', V, "    if ([...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined))) setReincercare((n) => n + 1);",
+o('N08', V, "    if (areCazut()) setReincercare((n) => n + 1);",
   "", 'e2e', 'un model căzut nu se încearcă la schimbarea următoare a documentului')
 o('N11', V, "  }, [vedere, pentruIncarcare, reincercare]);",
   "  }, [vedere, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", 'e2e',
