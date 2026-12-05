@@ -10,8 +10,16 @@ import { daleDinHarta, grilaDinDale } from './strat.ts';
 
 /** Un strat adus: textul hărții și octeții dalelor ei, după amprentă. */
 export type StratResursa = { readonly text: string; readonly octeti: Readonly<Record<string, Uint8Array<ArrayBuffer>>> };
-/** Straturile aduse, după amprenta hărții lor (`StratRelief.dale`). */
-export type ResurseRelief = Readonly<Record<string, StratResursa>>;
+/**
+ * Câmpul conservativ al unui model 3D (ADR 0350 §4, felia 20.1↑d), făcut de workerul modelului pe firul principal: grila și
+ * valorile, rând cu rând (j în sus), NaN fără rețea.
+ */
+export type CampModelResursa = { readonly camp: { readonly nx: number; readonly ny: number; readonly v: Float32Array } };
+/**
+ * Straturile aduse, după amprenta hărții lor (`StratRelief.dale`), și câmpurile modelelor, după cheia lor
+ * (`cheieCampModel`, „model:…”).
+ */
+export type ResurseRelief = Readonly<Record<string, StratResursa | CampModelResursa>>;
 
 /**
  * Compusul unui relief (doar straturile vizibile, de jos în sus, ADR 0310 §1) din resurse; sau amprentele care lipsesc (o
@@ -23,7 +31,7 @@ export function compusDinResurse(
   const straturi: StratValori[] = [], lipsa: string[] = [];
   for (const s of forma.straturi) {
     if (!s.vizibil) continue;
-    const r = resurse[s.dale];
+    const x = resurse[s.dale], r = x && 'text' in x ? x : undefined;
     const h = r ? hartaDinText(r.text) : null;
     if (!r || !h || h.nx !== forma.nx || h.ny !== forma.ny) { lipsa.push(s.dale); continue; }
     const d = daleDinHarta(h, (a) => r.octeti[a]);

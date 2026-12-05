@@ -84,8 +84,8 @@ import {
   COLTURI_IMPLICITE_O, migreazaV1V8O, migreazaV4V8O, migreazaV5V8O, migreazaV6V8O, migreazaV7V8O, ridicaV7O, taieturiV8O, TIPURI_COLTURI_O,
   verificaPanaLaV7O, verificaV7V8, verificaV8, type ColturiO, type DocV8O,
   migreazaV1V9O, migreazaV4V9O, migreazaV8V9O, ridicaV8O, verificaPanaLaV8O, verificaV8V9, verificaV9, type DocV9O,
-  migreazaV1V10O, migreazaV4V10O, ridicaV9O, verificaPanaLaV9O, migreazaV4V11O, verificaPanaLaV10O, migreazaV4V12O, verificaPanaLaV11O, migreazaV4V13O, verificaPanaLaV12O, migreazaV4V14O, verificaPanaLaV13O, migreazaV4V15O, verificaPanaLaV14O, migreazaV4V16O, verificaPanaLaV15O, migreazaV4V17O, verificaPanaLaV16O, migreazaV4V18O, verificaPanaLaV17O, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, verificaPanaLaV18O, verificaPanaLaV19O, verificaPanaLaV20O, verificaPanaLaV21O, verificaPanaLaV22O, verificaPanaLaV23O, verificaPanaLaV24O, verificaPanaLaV25O, verificaPanaLaV26O, verificaPanaLaV27O, verificaPanaLaV28O, verificaPanaLaV29O, verificaPanaLaV30O, verificaPanaLaV31O, verificaPanaLaV32O, verificaPanaLaV33O,
-  verificaPanaLaV34O, verificaPanaLaV35O, verificaPanaLaV36O, verificaPanaLaV37O, verificaPanaLaV38O,
+  migreazaV1V10O, migreazaV4V10O, ridicaV9O, verificaPanaLaV9O, migreazaV4V11O, verificaPanaLaV10O, migreazaV4V12O, verificaPanaLaV11O, migreazaV4V13O, verificaPanaLaV12O, migreazaV4V14O, verificaPanaLaV13O, migreazaV4V15O, verificaPanaLaV14O, migreazaV4V16O, verificaPanaLaV15O, migreazaV4V17O, verificaPanaLaV16O, migreazaV4V18O, verificaPanaLaV17O, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, verificaPanaLaV18O, verificaPanaLaV19O, verificaPanaLaV20O, verificaPanaLaV21O, verificaPanaLaV22O, verificaPanaLaV23O, verificaPanaLaV24O, verificaPanaLaV25O, verificaPanaLaV26O, verificaPanaLaV27O, verificaPanaLaV28O, verificaPanaLaV29O, verificaPanaLaV30O, verificaPanaLaV31O, verificaPanaLaV32O, verificaPanaLaV33O,
+  verificaPanaLaV34O, verificaPanaLaV35O, verificaPanaLaV36O, verificaPanaLaV37O, verificaPanaLaV38O, verificaPanaLaV39O,
 } from '../oracles/document.ts';
 import {
   areRampaPeOperatii, areUrechiPeOperatii, CAZURI_HARTIE, CAZURI_TAIETURI, CORPUS_V1, CORPUS_V2, CORPUS_V3, CORPUS_V4,
@@ -114,7 +114,7 @@ import {
 
 test('(o) versiunea curentă a oracolului e 11 (căile: 2–50 000 de vârfuri, 200 000 în piese, 1 000 000 în lume); sensurile sunt urcare și opozitie; urechile: implicit null, dialogul 4 × 8 × 2, cel mult 100; rampa: implicit null, dialogul 10 mm; intrările: implicit null, dialogul 3 mm, exportul cere ≥ 0,5; colțurile: implicit null, dog-bone sau t-bone', () => {
   // Felia 5.1↑ (ADR 0069): v11, buzunarul.
-  assert.equal(SCHEMA_CURENTA_O, 39);
+  assert.equal(SCHEMA_CURENTA_O, 40);
   assert.deepEqual([PLAFOANE_O.varfuriCaleMin, PLAFOANE_O.varfuriCale, PLAFOANE_O.varfuri, PLAFOANE_O.varfuriLume], [2, 50_000, 200_000, 1_000_000]);
   assert.equal(COLTURI_IMPLICITE_O, null);
   assert.deepEqual([...TIPURI_COLTURI_O], ['dog-bone', 't-bone']);
@@ -144,7 +144,7 @@ for (const { nume, v1, v4 } of MIGRARI_HARTIE) {
     assert.equal(diferenta(migreazaV1V7O(v1), migreazaV4V7O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(ridicaV8O(v1), migreazaV4V8O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(ridicaV9O(v1), migreazaV4V9O(v4 as DocV4O)), undefined);
-    assert.equal(diferenta(ridicaO(v1), migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O))))))))))))))))))))))), undefined);
+    assert.equal(diferenta(ridicaO(v1), migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O)))))))))))))))))))))))), undefined);
     assert.equal(diferenta(migreazaV1V9O(v1), migreazaV4V9O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(migreazaV1V10O(v1), migreazaV4V10O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(migreazaV1V8O(v1), migreazaV4V8O(v4 as DocV4O)), undefined);
@@ -180,7 +180,7 @@ for (const { nume, v3, v4 } of MIGRARI_V3_HARTIE) {
       assert.equal(diferenta(ridicaV7O(v3), migreazaV4V7O(v4 as DocV4O)), undefined);
       assert.equal(diferenta(ridicaV8O(v3), migreazaV4V8O(v4 as DocV4O)), undefined);
       assert.equal(diferenta(ridicaV9O(v3), migreazaV4V9O(v4 as DocV4O)), undefined);
-      assert.equal(diferenta(ridicaO(v3), migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O))))))))))))))))))))))), undefined);
+      assert.equal(diferenta(ridicaO(v3), migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O)))))))))))))))))))))))), undefined);
     }
   });
 }
@@ -269,7 +269,7 @@ for (const caz of CAZURI_TAIETURI) {
   test(`(o) tăieturile oracolului pe hârtie, cu sensul (și urechile null, la v5): ${caz.nume}`, () => {
     assert.deepEqual(verificaO(caz.doc), []);
     // Felia 2.3c-2: `ridicaO` dă v10 (din 5.1↑, v11); tăieturile ADR 0025 se citesc pe lanțul până la 9 (aceleași).
-    assert.equal(ridicaO(caz.doc).schema, 39);
+    assert.equal(ridicaO(caz.doc).schema, 40);
     const v8 = ridicaV9O(caz.doc);
     assert.equal(v8.schema, 9);
     aceleasiTaieturi(taieturiV4O(v8, caz.indexFoaie), caz.taieturi, 'oracolul');
@@ -405,9 +405,9 @@ test('(o) corpusul v5: valid, cu urechi null și cu valori de pe tot intervalul 
   assert.ok(nule > 50 && cu > 100 && laMargini > 20 && capcane >= 5 && necunoscute >= 3, JSON.stringify({ nule, cu, laMargini, capcane, necunoscute }));
 });
 
-test('(o) schema 40, „39” ca text și 38.5 sunt refuzate de oracol (schema 11, de ușa v9); v1, …, v8 ajung la v39 prin lanț (și la v9 prin `ridicaV9O`, la v8 prin `ridicaV8O`, la v7 prin `ridicaV7O`)', () => {
+test('(o) schema 41, „40” ca text și 39.5 sunt refuzate de oracol (schema 11, de ușa v9); v1, …, v8 ajung la v40 prin lanț (și la v9 prin `ridicaV9O`, la v8 prin `ridicaV8O`, la v7 prin `ridicaV7O`)', () => {
   const d = structuredClone(VALIDE_DIFICILE_V8[1]!.doc) as Liber;
-  for (const s of [40, '39', '38', '37', '36', '35', '34', '33', '32', '31', '30', '29', '28', '27', '26', '25', '24', '23', '22', '21', '20', '19', '18', '17', '16', '15', '14', '13', '12', '11', '10', '9', 38.5, 37.5, 36.5, 35.5, 34.5, 33.5, 32.5, 31.5, 30.5, 29.5, 28.5, 27.5, 26.5, 25.5, 24.5, 23.5, 22.5, 21.5, 20.5, 19.5, 18.5, 17.5, 16.5, 15.5, 14.5, 13.5, 12.5, 11.5, 10.5, 9.5, 8.5, 0, null]) {
+  for (const s of [41, '40', '39', '38', '37', '36', '35', '34', '33', '32', '31', '30', '29', '28', '27', '26', '25', '24', '23', '22', '21', '20', '19', '18', '17', '16', '15', '14', '13', '12', '11', '10', '9', 39.5, 38.5, 37.5, 36.5, 35.5, 34.5, 33.5, 32.5, 31.5, 30.5, 29.5, 28.5, 27.5, 26.5, 25.5, 24.5, 23.5, 22.5, 21.5, 20.5, 19.5, 18.5, 17.5, 16.5, 15.5, 14.5, 13.5, 12.5, 11.5, 10.5, 9.5, 8.5, 0, null]) {
     d['schema'] = s;
     assert.deepEqual(categoriiO(verificaO(d)), ['schema'], String(s));
   }
@@ -530,7 +530,11 @@ test('(o) schema 40, „39” ca text și 38.5 sunt refuzate de oracol (schema 1
   // Felia 16.B↑e-4 (ADR 0306 §4): ușa unei aplicații rămase pe 38 refuză un v39; pentru ușa v39, un v8 valid etichetat 39 e valid.
   d['schema'] = 39;
   assert.deepEqual(categoriiO(verificaPanaLaV38O(d)), ['schema']);
-  assert.deepEqual(verificaO(d), [], 'pentru ușa v39, un v8 valid etichetat 39 e un v39 valid');
+  assert.deepEqual(verificaPanaLaV39O(d), [], 'pentru ușa v39, un v8 valid etichetat 39 e un v39 valid');
+  // Felia 20.1↑d (ADR 0350 §4): ușa unei aplicații rămase pe 39 refuză un v40; pentru ușa v40, un v8 valid etichetat 40 e valid.
+  d['schema'] = 40;
+  assert.deepEqual(categoriiO(verificaPanaLaV39O(d)), ['schema']);
+  assert.deepEqual(verificaO(d), [], 'pentru ușa v40, un v8 valid etichetat 40 e un v40 valid');
   // Un v5 etichetat 6 (fără rampă) nu e un v6: [rampa].
   const v5ca6 = structuredClone(VALIDE_DIFICILE_V5[1]!.doc) as Liber;
   v5ca6['schema'] = 6;
@@ -543,25 +547,25 @@ test('(o) schema 40, „39” ca text și 38.5 sunt refuzate de oracol (schema 1
   const v7ca8 = structuredClone(VALIDE_DIFICILE_V7[1]!.doc) as Liber;
   v7ca8['schema'] = 8;
   assert.deepEqual(categoriiO(verificaO(v7ca8)), ['colturi']);
-  assert.equal(ridicaO(CORPUS_V1[0]!.doc).schema, 39);
+  assert.equal(ridicaO(CORPUS_V1[0]!.doc).schema, 40);
   assert.equal(ridicaV9O(CORPUS_V1[0]!.doc).schema, 9);
   assert.equal(ridicaV8O(CORPUS_V1[0]!.doc).schema, 8);
-  assert.equal(ridicaO(CORPUS_V2[0]!.doc).schema, 39);
+  assert.equal(ridicaO(CORPUS_V2[0]!.doc).schema, 40);
   assert.equal(ridicaV9O(CORPUS_V2[0]!.doc).schema, 9);
   assert.equal(ridicaV8O(CORPUS_V2[0]!.doc).schema, 8);
-  assert.equal(ridicaO(faraUrechiPeOperatii(CORPUS_V3[0]!.doc)).schema, 39);
+  assert.equal(ridicaO(faraUrechiPeOperatii(CORPUS_V3[0]!.doc)).schema, 40);
   assert.equal(ridicaV9O(faraUrechiPeOperatii(CORPUS_V3[0]!.doc)).schema, 9);
   assert.equal(ridicaV8O(faraUrechiPeOperatii(CORPUS_V3[0]!.doc)).schema, 8);
-  assert.equal(ridicaO(faraUrechiPeOperatii(CORPUS_V4[0]!.doc)).schema, 39);
+  assert.equal(ridicaO(faraUrechiPeOperatii(CORPUS_V4[0]!.doc)).schema, 40);
   assert.equal(ridicaV9O(faraUrechiPeOperatii(CORPUS_V4[0]!.doc)).schema, 9);
   assert.equal(ridicaV8O(faraUrechiPeOperatii(CORPUS_V4[0]!.doc)).schema, 8);
-  assert.equal(ridicaO(CORPUS_V5[0]!.doc).schema, 39);
+  assert.equal(ridicaO(CORPUS_V5[0]!.doc).schema, 40);
   assert.equal(ridicaV9O(CORPUS_V5[0]!.doc).schema, 9);
   assert.equal(ridicaV8O(CORPUS_V5[0]!.doc).schema, 8);
-  assert.equal(ridicaO(CORPUS_V6[0]!.doc).schema, 39);
+  assert.equal(ridicaO(CORPUS_V6[0]!.doc).schema, 40);
   assert.equal(ridicaV9O(CORPUS_V6[0]!.doc).schema, 9);
   assert.equal(ridicaV8O(CORPUS_V6[0]!.doc).schema, 8);
-  assert.equal(ridicaO(CORPUS_V7[0]!.doc).schema, 39);
+  assert.equal(ridicaO(CORPUS_V7[0]!.doc).schema, 40);
   assert.equal(ridicaV9O(CORPUS_V7[0]!.doc).schema, 9);
   assert.equal(ridicaV8O(CORPUS_V7[0]!.doc).schema, 8);
   assert.equal(ridicaV7O(CORPUS_V6[0]!.doc).schema, 7);
@@ -573,7 +577,7 @@ test('(o) schema 40, „39” ca text și 38.5 sunt refuzate de oracol (schema 1
 
 test('VERSIUNE_SCHEMA e 4–10 (raport: sub 9, testele doar-v9 se sar)', () => {
   // Felia 5.1↑ (ADR 0069): și 11 (buzunarul; documentele vechi se migrează doar cu numărul).
-  assert.ok(V >= 4 && V <= 39, `VERSIUNE_SCHEMA = ${V}`);
+  assert.ok(V >= 4 && V <= 40, `VERSIUNE_SCHEMA = ${V}`);
   console.log(`schema aplicației: ${V}${PE_V9 ? '' : ' (testele doar-v9 se sar)'}`);
 });
 

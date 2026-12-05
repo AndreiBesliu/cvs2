@@ -157,6 +157,8 @@ function puncteRelief(document: Document): number {
     let pe = 0;
     for (const r of f.reliefuri) {
       const m = r.matrice, k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), c = r.forma.celula * k;
+      // Un model 3D (felia 20.1↑d): câmpul lui e la celula lui (fără diviziune), pe mărimea rețelei așezate.
+      if (r.forma.tip === 'model') { pe += (r.forma.marime[0] * k * r.forma.marime[1] * k) / (s * c); continue; }
       let q = 1;
       while (q < 16 && c / q > 0.0625) q *= 2;
       pe += (r.forma.nx * c * r.forma.ny * c) / (s * (c / q));

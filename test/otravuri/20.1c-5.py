@@ -38,18 +38,20 @@ o('W06', S, "Math.ceil(f.marime[1] / f.celula) <= LATURA_RELIEF_MAXIMA, `grila m
 o('W07', S, "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !esteSimilitudine(m)) {",
   "    if (false && x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !esteSimilitudine(m)) {", 'unit',
   'ușa primește un model sub o matrice neuniformă')
-o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: modelele nu se taie încă`;",
-  "", 'unit', 'ușa primește o operație care referă un model')
+# Din 20.1↑d-1 (v40), ancora e refuzul de acum: doar finisarea și degroșarea taie un model.
+o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;",
+  "", 'unit40', 'ușa primește o operație care referă un model')
 o('W09', S, "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), pozitiv(PLAFON.scara)])),",
   "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), v.number()])),", 'unit',
   'ușa primește scara 0 pe Z')
 o('W10', F, "  if (f.tip === 'model') return transformaContur(conturDreptunghi(0, 0, f.marime[0], f.marime[1], 0), e.matrice);",
   "  if (f.tip === 'model') return transformaContur(conturDreptunghi(0, 0, f.marime[1], f.marime[0], 0), e.matrice);", 'chenar',
   'chenarul modelului cu laturile întoarse')
-o('W11', Q, "  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc));", "", 'unit',
+# W11 și W12: ancorele de după 20.1↑d-1 (oracolul v40 trece versiunea și sare finisarea și degroșarea pe model).
+o('W11', Q, "  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc, versiune));", "", 'unit',
   'oracolul nu judecă modelele la v38')
-o('W12', Q, "      for (const n of o['noduri'] as unknown[]) if (ids.has(n)) rez.push(",
-  "      for (const n of o['noduri'] as unknown[]) if (false && ids.has(n)) rez.push(", 'unit',
+o('W12', Q, "        if (!ids.has(n)) continue;\n        rez.push(versiune >= SCHEMA_V40_O",
+  "        continue;\n        rez.push(versiune >= SCHEMA_V40_O", 'unit',
   'oracolul primește o operație pe un model')
 o('W13', Q, "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) <= P.triunghiuri))",
   "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) <= P.triunghiuri * 2))", 'unit',
@@ -60,5 +62,7 @@ o('W13', Q, "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) 
 SETURI = {
     'unit': ['test/unit/document.v38.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
     'chenar': ['test/unit/forme.model.test.ts'],
+    # Din 20.1↑d-1: refuzul de la v40 îl judecă proba ușii pe model și oracolul v40.
+    'unit40': ['test/unit/document.v40.oracol.test.ts', 'test/unit/forme.model.test.ts'],
 }
 E2E = []

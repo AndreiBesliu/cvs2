@@ -77,6 +77,8 @@ export type Caz = {
   readonly nume: string; readonly reliefuri: readonly ReliefCam[]; readonly freza: FrezaFinisare;
   readonly unghi?: number; readonly nealiniat?: boolean; readonly margine?: 'perete' | 'trece';
   readonly pasLateral: number; readonly pas: number; readonly adancime: number;
+  /** Triunghiurile modelului în lume, cu rama, date de probă (un model 3D, felia 20.1↑d-1); lipsă: din cotele reliefurilor. */
+  readonly triunghiuri?: Float64Array;
 };
 
 /** Rulează finisarea și o judecă cu oracolul: scobitura, podeaua, rapidele, pasul pe trecere pe material. */
@@ -88,7 +90,7 @@ export function judeca(c: Caz): { readonly miscari: Miscare[]; readonly pasi: Pa
   const r = finisareRelief(o);
   if (!r.ok) assert.fail(`${c.nume}: ${r.motiv}`);
   const f = frezaO(c.freza);
-  const tri = concat(...c.reliefuri.map(triunghiuriLume), ...(o.margine === 'perete' ? c.reliefuri.map((x) => rama(x, f.R + 2)) : []));
+  const tri = c.triunghiuri ?? concat(...c.reliefuri.map(triunghiuriLume), ...(o.margine === 'perete' ? c.reliefuri.map((x) => rama(x, f.R + 2)) : []));
   const ix = new IndexO(tri, 2);
   const p = pasi(r.miscari, 0, 0);
   // Invarianta 4 și podeaua, pe tot traseul (rapidele stau la Z sigur, deasupra a tot).

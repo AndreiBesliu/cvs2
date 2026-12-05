@@ -7134,3 +7134,40 @@ export const REFUZATE_V39: readonly RefuzV18[] = [
   rF('PR12 marginea NaN', docP39([perna39(pr39({ margine: Number.NaN }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: un număr finit'),
   rF('PR13 marginea ca text', docP39([perna39(pr39({ margine: '8' }))]), 'perna', `${opPn}.perna.margine`, 'ADR 0306 §4: un număr'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v40 (ADR 0350 §4, „Documentul (v40)”, felia 20.1↑d): finisarea și degroșarea pe un model 3D. Niciun câmp nou; o finisare sau o
+// degroșare poate referi un model (și un model lângă un relief), orice altă operație care referă un model e refuzată. Migrarea
+// v39 → v40 schimbă doar numărul; un v39 cu o operație pe un model nu e un v39 valid. Cazurile pe hârtie, scrise din ADR.
+
+const laV40 = (d: Liber): Liber => cuSchema(d, 40);
+/** Documentul cu modelul `r` (cubul v38) lângă dreptunghiul `e` (profilul `o1`), cu operațiile date în plus, implicit v40. */
+const docMF40 = (alte: readonly Liber[] = [], schema = 40, model: Liber = model38()): Liber => docM38(model, schema, { operatii: [opV18(), ...alte] });
+/** Același document, cu un relief `q` lângă model. */
+function docModelSiRelief40(alte: readonly Liber[]): Liber {
+  const d = docMF40(alte);
+  const g = ((d['piese'] as Liber[])[0]!['radacina'] as Liber)['copii'] as Liber[];
+  g.push({ tip: 'element', id: 'q', forma: relief28({ nx: 100, ny: 100, celula: 0.4 }), matrice: M(1, 0, 0, 1, 150, 10) });
+  return d;
+}
+
+export const VALIDE_V40: readonly CazV18[] = [
+  ...VALIDE_V39.map((c) => ({ nume: `${c.nume} (v40)`, doc: laV40(c.doc) })),
+  { nume: 'MF01 finisarea modelului, cu bila (ADR 0350 §4)', doc: docMF40([finisare29()]) },
+  { nume: 'MF02 degroșarea modelului, cu freza plată și adaosul', doc: docMF40([degrosare30()]) },
+  { nume: 'MF03 degroșarea și finisarea aceluiași model, cu planul zero', doc: docMF40([degrosare30({ degrosare: { adaos: 0.5, unghi: 0, planZero: 3 } }), finisare29({ finisare: { unghi: 90, planZero: 3 } })]) },
+  { nume: 'MF04 o finisare pe un model și pe un relief deodată', doc: docModelSiRelief40([finisare29({ noduri: ['r', 'q'] })]) },
+  { nume: 'MF05 finisarea unui model rotit cu 30°, cu așezarea întreagă', doc: docM38(model38({ asezare: { unitate: 'cm', fata: 'spate', tura: 1, oglY: true } }), 40, { matrice: M(c30, s30, -s30, c30, 7, 3), operatii: [opV18(), finisare29()] }) },
+];
+
+const opM40 = 'piese.0.operatii.1';
+
+export const REFUZATE_V40: readonly RefuzV18[] = [
+  ...REFUZATE_V39.filter((r) => !r.nume.startsWith('R01 ') && !r.nume.startsWith('MR26 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v41)', doc: docMF40([finisare29()], 41), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('MF0 un v39 cu finisarea modelului (la v39 nicio operație nu taie un model)', docMF40([finisare29()], 39), 'model', `${opM40}.noduri`, 'ADR 0350 §4: nu e un v39 valid'),
+  rF('MF1 un v39 cu degroșarea modelului', docMF40([degrosare30()], 39), 'model', `${opM40}.noduri`, 'ADR 0350 §4: nu e un v39 valid'),
+  rF('MF2 un profil care referă modelul (doar finisarea și degroșarea îl taie)', docMF40([opV18({ id: 'o2', noduri: ['r'] })]), 'model', `${opM40}.noduri`, 'ADR 0350 §4: doar finisarea și degroșarea'),
+  rF('MF3 un buzunar pe model și pe dreptunghi', docMF40([buzunar({ id: 'o2', noduri: ['e', 'r'] })]), 'model', `${opM40}.noduri`, 'ADR 0350 §4: doar finisarea și degroșarea'),
+  rF('MF4 o finisare pe model și pe dreptunghi (un contur nu e nici relief, nici model)', docMF40([finisare29({ noduri: ['r', 'e'] })]), 'relief', `${opM40}.noduri`, 'ADR 0312 §1, ADR 0350 §4: reliefuri și modele'),
+];

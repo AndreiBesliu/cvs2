@@ -329,7 +329,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 39;
+export const SCHEMA_CURENTA_O = 40;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2821,7 +2821,7 @@ export function verificaVnO(doc: unknown, versiune: number): string[] {
   for (const { op, unde } of operatiile(doc)) rez.push(...problemeOperatieO(op, versiune, unde));
   if (versiune >= SCHEMA_V23_O) rez.push(...problemeTexteO(doc));
   if (versiune >= SCHEMA_V28_O) rez.push(...problemeReliefO(doc, versiune));
-  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc));
+  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc, versiune));
   return rez;
 }
 
@@ -2918,9 +2918,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v39 (o copie; un v39 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV39O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV39O;
+/** Un document primit de ușa curentă, cum iese din ea: v40 (o copie; un v40 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV40O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV40O;
 }
 
 /**
@@ -3837,6 +3837,8 @@ export function problemeReliefO(doc: Liber, versiune: number = SCHEMA_V28_O): st
     if (!esteObiect(p)) return;
     const reliefuri = reliefuriArbore(p['radacina'], `piese[${i}].radacina`);
     const ids = new Set<unknown>();
+    // v40 (ADR 0350 §4): finisarea și degroșarea lucrează și pe modelele 3D; regulile lor le judecă `problemeModeleO`.
+    const modele = new Set<unknown>(versiune >= SCHEMA_V40_O ? modeleArbore(p['radacina'], '').map((x) => x.nod['id']) : []);
     for (const { nod, cale, m } of reliefuri) {
       ids.add(nod['id']);
       for (const x of problemeFormaReliefO(nod['forma'] as Liber, versiune)) rez.push(`[relief] ${cale}.forma${x}`);
@@ -3849,7 +3851,7 @@ export function problemeReliefO(doc: Liber, versiune: number = SCHEMA_V28_O): st
       const pe3d = (versiune >= 29 && o['tip'] === 'finisare') || (versiune >= 30 && o['tip'] === 'degrosare');
       const felul = o['tip'] === 'degrosare' ? 'degroșarea' : 'finisarea';
       for (const n of o['noduri'] as unknown[]) {
-        if (pe3d && !ids.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} nu e un relief (${felul} lucrează doar pe reliefuri)`);
+        if (pe3d && !ids.has(n) && !modele.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} nu e un relief (${felul} lucrează doar pe reliefuri)`);
         if (!pe3d && ids.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un relief (operațiile 2D taie doar contururi)`);
       }
     });
@@ -4286,8 +4288,11 @@ export function problemeFormaModelO(f: Liber): string[] {
   return rez;
 }
 
-/** Încălcările v38 ale modelelor unui document (categoria `model`); goală = bune. */
-export function problemeModeleO(doc: Liber): string[] {
+/**
+ * Încălcările v38 ale modelelor unui document (categoria `model`); goală = bune. De la v40 (ADR 0350 §4), finisarea și
+ * degroșarea pot referi un model; orice altă operație, nu.
+ */
+export function problemeModeleO(doc: Liber, versiune: number = SCHEMA_V38_O): string[] {
   const rez: string[] = [];
   const piese = doc['piese'];
   if (!Array.isArray(piese)) return rez;
@@ -4303,7 +4308,13 @@ export function problemeModeleO(doc: Liber): string[] {
     if (!Array.isArray(ops)) return;
     ops.forEach((o: unknown, k) => {
       if (!esteObiect(o) || !Array.isArray(o['noduri'])) return;
-      for (const n of o['noduri'] as unknown[]) if (ids.has(n)) rez.push(`[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (nicio operație nu taie încă un model)`);
+      if (versiune >= SCHEMA_V40_O && (o['tip'] === 'finisare' || o['tip'] === 'degrosare')) return;
+      for (const n of o['noduri'] as unknown[]) {
+        if (!ids.has(n)) continue;
+        rez.push(versiune >= SCHEMA_V40_O
+          ? `[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (doar finisarea și degroșarea taie un model)`
+          : `[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (nicio operație nu taie încă un model)`);
+      }
     });
   });
   return rez;
@@ -4356,3 +4367,22 @@ export function ridicaV39O(doc: unknown): DocV39O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV39O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V39_O); }
 export function migreazaV1V39O(v1: DocV1O): DocV39O { return ridicaPanaLaO(v1, SCHEMA_V39_O) as DocV39O; }
 export function migreazaV38V39O(v38: DocV38O): DocV39O { return ridicaPanaLaO(v38, SCHEMA_V39_O) as DocV39O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v40 (ADR 0350 §4, „Documentul (v40)”, felia 20.1↑d): finisarea și degroșarea pe un model 3D. Scris din ADR:
+// - o finisare sau o degroșare poate referi, pe lângă reliefuri, elemente de forma `model` (și amândouă în aceeași operație);
+// - orice altă operație care referă un model e refuzată (`[model]`, „doar finisarea și degroșarea taie un model”);
+// - niciun câmp nou: valorile finisării și ale degroșării sunt cele de la v29 și v30;
+// - migrarea v39 → v40 schimbă doar numărul; un v39 cu o operație pe un model nu e un v39 valid (îl refuză regula v38 a
+//   modelelor, „nicio operație nu taie încă un model”), deci nu urcă.
+
+export const SCHEMA_V40_O = 40;
+/** v40 (ADR 0350 §4): ca v39; finisarea și degroșarea pot referi un model 3D. */
+export type DocV40O = Liber & { schema: 40; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV40(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V40_O); }
+export function verificaPanaLaV40O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V40_O); }
+export function ridicaV40O(doc: unknown): DocV40O { return ridicaPanaLaO(doc, SCHEMA_V40_O) as DocV40O; }
+export function usaCurentaV40O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V40_O); }
+export function migreazaV1V40O(v1: DocV1O): DocV40O { return ridicaPanaLaO(v1, SCHEMA_V40_O) as DocV40O; }
+export function migreazaV39V40O(v39: DocV39O): DocV40O { return ridicaPanaLaO(v39, SCHEMA_V40_O) as DocV40O; }
