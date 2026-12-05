@@ -50,7 +50,25 @@ o('R16', L, "    inLoc.set(kPrima, { ...(cai[kPrima] as CaleImport), varfuri, in
   "    inLoc.set(kPrima, { ...(cai[des[(L[0] as { i: number }).i] as number] as CaleImport), varfuri, inchis });", 'import',
   'numele e al primei căi din lanț')
 
+# Felia 10.3↑r-3 (recenzia lui 10.3↑r-2): textul „Nelegate” din `textLegare.ts`, probat de `legare.text.test.ts`.
+T = 'src/app/textLegare.ts'
+o('R17', T, "(['departe', 'nuSeIntalnesc',", "(['nuSeIntalnesc',", 'text', 'golurile prea mari nu se spun')
+o('R18', T, "      .map((k) => (x[k] > 0 ? t(`editare.legare.nelegate.${k}`, { n: x[k] }) : '')),",
+  "      .map((k) => (x[k] > 0 ? t(`editare.legare.nelegate.${k}`, { n: 1 }) : '')),", 'text', 'numărul nu e al numărătorii')
+o('R19', T, "    x.piese > 0 ? t('editare.legare.nelegate.piese', { n: x.piese }) : '',",
+  "    x.piese > 0 ? t('editare.legare.nelegate.operatii', { n: x.piese }) : '',", 'text', 'piesele spuse ca operații')
+o('R20', T, "  ].filter((s) => s !== '');", "  ].filter((s) => s !== '').slice(0, 1);", 'text', 'se spune doar prima numărătoare')
+o('R21', T, "    x.t > 0 ? t('editare.legare.nelegate.t', { n: x.t }) : '',", "    x.t > 1 ? t('editare.legare.nelegate.t', { n: x.t }) : '',",
+  'text', 'un singur T nu se spune')
+o('R22', 'src/i18n/editare.en.ts', "{ one: '{n} gap too wide for the joining options', other: '{n} gaps too wide for the joining options' }",
+  "{ one: '{n} gap too wide for the joining options', other: '{n} pairs whose ends do not meet ahead of them' }", 'text', 'în engleză, golul spus ca alt refuz')
+o('R23', 'src/i18n/editare.ro.ts', "    few: '{n} perechi cu capetele pe aceeași dreaptă',\n    other: '{n} de perechi cu capetele pe aceeași dreaptă',",
+  "    few: '{n} perechi cu capetele pe aceeași dreaptă',\n    other: '{n} perechi cu capetele pe aceeași dreaptă',", 'text', 'fără „de” de la 20')
+o('R24', 'src/i18n/editare.ro.ts', "    one: '{n} gol prea mare pentru opțiunile legării',", "    one: '{n} goluri prea mari pentru opțiunile legării',", 'text',
+  '„1 goluri”, ca înainte')
+
 SETURI = {
     'import': ['test/unit/legare.import.test.ts'],
+    'text': ['test/unit/legare.text.test.ts'],
 }
 E2E = ['test/e2e/legare.spec.ts']
