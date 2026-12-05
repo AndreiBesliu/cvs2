@@ -2169,8 +2169,10 @@ function tastaInMeniu(e: TastaReact<HTMLElement>): void {
 
 /**
  * Meniul de clic dreapta (ADR 0103), la punctul clicului, mutat cât să încapă în zona liberă a pânzei (pânza trece și pe sub
- * panouri, la verificarea pe instanța de test meniul intra sub panoul din dreapta). Primul rând activ primește focusul;
- * săgețile, Home și End trec între rânduri, Enter rulează; motivul unui refuz stă sub rânduri.
+ * panouri, la verificarea pe instanța de test meniul intra sub panoul din dreapta). Nu e mai înalt decât zona: cu mai multe
+ * rânduri decât încap (o fereastră scundă, multe foi), derulează în el (la 1280 × 720, cu „Taie cu ghilotina”, ieșea sub
+ * marginea zonei, felia 17.B↑b-2; `max-height` e al conținutului, deci fără padding și margine). Primul rând activ primește
+ * focusul; săgețile, Home și End trec între rânduri, Enter rulează; motivul unui refuz stă sub rânduri.
  */
 function MeniuContext({ refMeniu, la, zona, articole, motiv }: {
   readonly refMeniu: RefObject<HTMLDivElement | null>; readonly la: Punct; readonly zona: Zona; readonly articole: readonly ArticolMeniu[];
@@ -2188,7 +2190,8 @@ function MeniuContext({ refMeniu, la, zona, articole, motiv }: {
   }, [la, zona, refMeniu]);
   return (
     <div ref={refMeniu} className="meniu-context" role="menu" aria-label={t('editare.meniu')} data-testid="meniu-context"
-      style={{ left: loc.x, top: loc.y }} onKeyDown={tastaInMeniu} onContextMenu={(e) => { e.preventDefault(); }}>
+      style={{ left: loc.x, top: loc.y, maxHeight: `min(70vh, 32rem, calc(${Math.max(0, zona.h - 8)}px - 2 * var(--sp-1) - 2px))` }}
+      onKeyDown={tastaInMeniu} onContextMenu={(e) => { e.preventDefault(); }}>
       {articole.map((a, k) => (a === 'separator' ? <div key={`s${k}`} className="meniu-separator" role="separator" /> : (
         <button key={a.id} type="button" role="menuitem" disabled={!a.activ} data-meniu={a.id} onClick={a.ruleaza}>
           <span>{a.eticheta}</span>
