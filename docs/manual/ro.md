@@ -629,6 +629,11 @@ dacă piesa e pusă de mai multe ori.
 
 - **Lipește sub**: distanța sub care două capete devin un nod (implicit 0,01 mm);
 - **Golul dintre două căi**: **Cu linie** (implicit), **Linie, până la** un gol dat (implicit 1 mm) sau **Doar lipire**;
+- **Legătura peste gol**: **Linie** (implicit, dreaptă); **Curbă netedă**, tangentă la ambele capete; **Prelungire**: capetele
+  merg pe direcția lor până se întâlnesc (un capăt pe o linie se mută pe ea, unul pe un arc sau pe o curbă primește o linie
+  nouă); **Racordare**, un arc de raza dată (implicit 2 mm), tangent la capetele prelungite; **Teșitură**, o latură la distanța
+  dată (implicit 2 mm) de colțul capetelor prelungite. Ultimele trei se refuză dacă capetele prelungite nu se întâlnesc în fața
+  lor (paralele, sau întoarse) ori dacă racordarea sau teșitura nu încape în ele;
 - **Capetele lipite**: **Pe capătul primei** (implicit: prima cale rămâne exactă) sau **La mijloc** (ambele capete se mută cu
   jumătate);
 - **Operații diferite**: **Nu leagă** (implicit) sau **Ia operația primei căi**.
@@ -771,6 +776,11 @@ Pentru fiecare fișier se deschide o fereastră care arată mărimea desenului �
 - la un WMF fără antet placeable, **unitatea**: 1/96 țol (px, ca LibreOffice), 1/1440 țol (twip), 0,01 mm, 0,1 mm sau mm
   (vezi mai jos);
 - la un PDF cu mai multe pagini, **pagina** de importat (vezi mai jos);
+- la un SVG și la un PDF cu căi deschise, bifa **Leagă capetele căilor** (oprită implicit: fișierul spune ce e; ținută pentru
+  importurile următoare): căile deschise ale căror capete se ating (la cel mult 0,01 mm; la PDF, doar pe același strat) devin
+  o cale, ca la [Legarea căilor](#legare), doar prin lipire; una care se întoarce în ea însăși intră închisă, deci pe
+  exterior sau pe interior, nu pe linie; unde se întâlnesc trei capete (un T), nu se leagă; golurile mai mari rămân.
+  Fereastra spune câte căi s-au legat;
 - la o imagine, **trasarea**: cum devine desenul din pixeli contururi (vezi mai jos); cu **Relief**, sus în fereastră, din
   imagine se face un relief (vezi [Relieful din imagine](#relief));
 - ce nu se importă sau se citește altfel, cu numărul lor (la un SVG: textele, clonele `<use>`, imaginile, formele ascunse).

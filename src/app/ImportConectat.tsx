@@ -50,7 +50,30 @@ type StareDialog = AlegeriImport & {
 };
 
 /** Alegerile cu care se citește întâi orice fișier: 1/96 țol, mm (DXF), 1/96 țol (WMF), prima pagină, trasarea implicită. */
-const ALEGERI: AlegeriImport = { pxPeTol: 96, unitate: 'mm', unitateWmf: 'px', pagina: 1, trasare: TRASARE_IMPLICITA };
+const ALEGERI_IMPLICITE: AlegeriImport = { pxPeTol: 96, unitate: 'mm', unitateWmf: 'px', pagina: 1, trasare: TRASARE_IMPLICITA };
+
+/**
+ * Bifa „Leagă capetele căilor” (ADR 0182 §7, felia 10.3↑r), la SVG și PDF: oprită implicit (fișierul spune ce e), ținută în
+ * browser pentru importurile următoare.
+ */
+const CHEIE_LEAGA = 'cncvs2.import.leaga';
+function leagaTinut(): boolean {
+  try {
+    return localStorage.getItem(CHEIE_LEAGA) === '1';
+  } catch {
+    return false;
+  }
+}
+function tineLeaga(b: boolean): void {
+  try {
+    if (b) localStorage.setItem(CHEIE_LEAGA, '1');
+    else localStorage.removeItem(CHEIE_LEAGA);
+  } catch {
+    // Fără stocare: alegerea ține doar cât dialogul.
+  }
+}
+/** Alegerile primei citiri: cele implicite, cu bifa legării ținută în browser. */
+const alegeriInitiale = (): AlegeriImport => (leagaTinut() ? { ...ALEGERI_IMPLICITE, leaga: true } : ALEGERI_IMPLICITE);
 
 /**
  * Bifa „Păstrează imaginea pe foaie” (ADR 0272, răspunsul 1a): oprită implicit, ca până acum; ținută minte cât lucrezi (cât
@@ -104,7 +127,7 @@ type Props = {
  * celelalte formate vin mai târziu. Peste plafon, fișierul nu se citește deloc (ADR 0035 §1).
  */
 function stareInitiala(f: File): StareDialog {
-  const baza = { fisier: null, nume: f.name, ...ALEGERI, pxAutomat: false } as const;
+  const baza = { fisier: null, nume: f.name, ...alegeriInitiale(), pxAutomat: false } as const;
   // O arhivă are fraza ei (ADR 0232 §C.13): o extensie lăsată aici se instalează din meniul Extensii.
   // Un model 3D (ADR 0350 §8): fereastra lui, cu plafonul lui (300 MB, ADR 0350 §2); nu ușa vectorilor.
   if (esteModel(f.name, f.type)) {
@@ -198,10 +221,10 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       if (c !== cerere.current) return;
       const fisier = { nume: f.name, octeti: new Uint8Array(b) };
       // O imagine făcută relief (ADR 0310 §7) sau un model 3D (ADR 0350 §8): fără trasare; fereastra lor își face singură calculul.
-      if ((esteRelief(rezultatAcum.current) && esteImagine(f.name)) || esteModel(f.name, f.type)) setDialog({ fisier, nume: f.name, ...ALEGERI, pxAutomat: false, stare: 'citire' });
-      else citeste(fisier, ALEGERI, false);
+      if ((esteRelief(rezultatAcum.current) && esteImagine(f.name)) || esteModel(f.name, f.type)) setDialog({ fisier, nume: f.name, ...alegeriInitiale(), pxAutomat: false, stare: 'citire' });
+      else citeste(fisier, alegeriInitiale(), false);
     }, (e: unknown) => {
-      if (c === cerere.current) setDialog({ fisier: null, nume: f.name, ...ALEGERI, pxAutomat: false, stare: { ok: false, cod: 'parsare', detaliu: String(e) } });
+      if (c === cerere.current) setDialog({ fisier: null, nume: f.name, ...alegeriInitiale(), pxAutomat: false, stare: { ok: false, cod: 'parsare', detaliu: String(e) } });
     });
   };
   /**
@@ -211,7 +234,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   const incepeDinFoaie = (d: NonNullable<Props['dinFoaie']>): void => {
     const c = ++cerere.current;
     const nume = d.imagine.nume ?? d.imagine.id;
-    const baza = { fisier: null, nume, ...ALEGERI, pxAutomat: false } as const;
+    const baza = { fisier: null, nume, ...ALEGERI_IMPLICITE, pxAutomat: false } as const;
     setDialog({ ...baza, stare: 'citire' });
     citesteImaginea(d.imagine.sursa).then(async (im) => {
       if (c !== cerere.current) return;
@@ -222,7 +245,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       const octeti = new Uint8Array(await im.octeti.arrayBuffer());
       if (c !== cerere.current) return;
       const zona = d.zona ? zonaInPixeli(d.zona, im.latimePx, im.inaltimePx) : null;
-      citeste({ nume: numeFisierImagine(nume, im.tip), octeti }, { ...ALEGERI, trasare: { ...TRASARE_IMPLICITA, zona, latimeIntreaga: d.imagine.latime } }, false);
+      citeste({ nume: numeFisierImagine(nume, im.tip), octeti }, { ...ALEGERI_IMPLICITE, trasare: { ...TRASARE_IMPLICITA, zona, latimeIntreaga: d.imagine.latime } }, false);
     }).catch((e: unknown) => {
       if (c === cerere.current) setDialog({ ...baza, stare: { ok: false, cod: 'imagine-citire', format: 'imagine', detaliu: String(e) } });
     });
@@ -285,7 +308,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       return null;
     };
     pune().catch((e: unknown) => {
-      contextImport(f, ALEGERI, () => undefined).jurnal?.(e);
+      contextImport(f, ALEGERI_IMPLICITE, () => undefined).jurnal?.(e);
       return 'import.imagine-foaie.nepusa' as const;
     }).then((motiv) => {
       if (c !== cerere.current) return;
@@ -305,7 +328,10 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       cerere.current++;
       opresteCitirea();
     } else if (dialog.fisier && dialog.stare === 'citire') {
-      citeste(dialog.fisier, { pxPeTol: dialog.pxPeTol, unitate: dialog.unitate, unitateWmf: dialog.unitateWmf, pagina: dialog.pagina, trasare: dialog.trasare ?? TRASARE_IMPLICITA }, dialog.pxAutomat);
+      citeste(dialog.fisier, {
+        pxPeTol: dialog.pxPeTol, unitate: dialog.unitate, unitateWmf: dialog.unitateWmf, pagina: dialog.pagina, trasare: dialog.trasare ?? TRASARE_IMPLICITA,
+        ...(dialog.leaga ? { leaga: true } : {}),
+      }, dialog.pxAutomat);
     }
   };
   /** Recitirea cu o alegere schimbată: ce e pe ecran (previzualizarea sau refuzul) rămâne acolo până sosește noul rezultat. */
@@ -313,7 +339,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     if (!dialog.fisier) return;
     const a = {
       pxPeTol: dialog.pxPeTol, unitate: dialog.unitate, unitateWmf: dialog.unitateWmf, pagina: dialog.pagina,
-      trasare: dialog.trasare ?? TRASARE_IMPLICITA, ...(dialog.imaginePdf ? { imaginePdf: true } : {}), ...schimbare,
+      trasare: dialog.trasare ?? TRASARE_IMPLICITA, ...(dialog.imaginePdf ? { imaginePdf: true } : {}), ...(dialog.leaga ? { leaga: true } : {}), ...schimbare,
     };
     citeste(dialog.fisier, a, dialog.pxAutomat, dialog.stare === 'citire' ? undefined : dialog.stare);
   };
@@ -325,7 +351,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     const alegere = { ales: ce, onAlege: (r: CeModel): void => { setCeModel({ k, ce: r }); } };
     const comune = {
       nume: f.nume, octeti: f.octeti, stareImporta: (p: ImportPregatit) => stareImporta(p, loc), importa: (p: ImportPregatit) => importa(p, loc),
-      onImportat: urmatorul, onInchide: inchide, jurnal: (e: unknown) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }, alegere,
+      onImportat: urmatorul, onInchide: inchide, jurnal: (e: unknown) => { contextImport(f, ALEGERI_IMPLICITE, () => undefined).jurnal?.(e); }, alegere,
       ...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {}),
       ...(de === undefined ? {} : { de }),
     };
@@ -343,7 +369,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     return (
       <FereastraRelief key={`${k}:${f.nume}`} nume={f.nume} octeti={f.octeti} onAlege={alegeRezultat}
         stareImporta={(p) => stareImporta(p, loc)} importa={(p) => importa(p, loc)} onImportat={urmatorul} onInchide={inchide}
-        jurnal={(e) => { contextImport(f, ALEGERI, () => undefined).jurnal?.(e); }}
+        jurnal={(e) => { contextImport(f, ALEGERI_IMPLICITE, () => undefined).jurnal?.(e); }}
         {...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {})}
         {...(tintaRelief && rezultat === 'relief' ? { tinta: tintaRelief } : {})}
         litofanie={rezultat === 'litofanie'}
@@ -367,6 +393,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       onPagina={(pagina) => { recitesteCu({ pagina }); }}
       imaginePdf={dialog.imaginePdf === true}
       onImaginePdf={(imaginePdf) => { recitesteCu({ imaginePdf }); }}
+      legare={{ bifat: dialog.leaga === true, onSchimba: (leaga) => { tineLeaga(leaga); recitesteCu({ leaga }); } }}
       onImporta={() => {
         // Un dublu-clic nu importă de două ori: clicul e un eveniment discret, deci React închide dialogul înaintea
         // celui de-al doilea (otrava care scotea o gardă de aici a scăpat: garda era cod mort; e2e-ul o arată).

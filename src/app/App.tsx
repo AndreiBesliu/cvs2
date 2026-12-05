@@ -1350,6 +1350,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     pagina: () => a.pagina,
     trasare: () => a.trasare,
     imaginePdf: () => a.imaginePdf === true,
+    leaga: () => a.leaga === true,
     limba: () => limbaActiva,
     doarCitire: () => doarCiteste(mod),
     rezultat,
