@@ -19287,6 +19287,21 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - Probele: `model3d.campuri.test.ts`, rolurile și vaza în `model3d.program.test.ts`, e2e-ul de la STL la G-code; otrăvurile
   6 / 6. Pornirea +0, totalul +0,7 kB (1 073,5 / 1 200).
 
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-2, reparațiile de după recenzie (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 20.1↑d-2 (rularea 47527826310), transmisă de sesiunea principală: grila câmpului din
+`marime` în loc de rețea, numele rolului („Model 3D”, ADR 0350 §4), câmpul fără benzi, memorie și anulare.
+
+**Started:** 14:05.
+**Completed:** 15:30.
+
+- Grila câmpului din rețeaua așezată (`cutieAsezata`), răspunsul workerului verificat (nx, ny, rândurile, valorile).
+- Câmpul pe benzi de 256 de rânduri, câte cel mult 4 deodată, ținut în memorie după cheie (320 MiB); semnalul până la
+  worker, anularea ca `CalculAnulat`; un worker căzut intră ca `motivCamp`, spus de lucrare.
+- Rolul „Model 3D” pe piesele doar cu modele (`doarModele`), în ambele limbi, cu nota și manualul.
+- Probele întâi (`model3d.campuri.test.ts`: `marime` în dezacord, benzile, memoria, anularea, căderea, motivul neținut;
+  `model3d.program.test.ts`: numele rolului; e2e-ul cu eticheta). Otrăvurile 17 / 17. Totalul 1 075,7 / 1 200.
+
 ## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
 
 **Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
