@@ -19454,3 +19454,12 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 17:45. **Completed:** 05.12, 17:55.
 
 - Doar documente: `docs/manual/ro.md`, `en.md` (paragraful Automatei), ADR 0330 (completarea lui 10.4↑n-2). Codul, neschimbat.
+
+## 2026-12-05 — Sesiunea principală: unirea 134 (20.1↑d-2) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la poarta verde a stivei. **Started:** 05.12, 19:15. **Completed:** 05.12, 19:30.
+
+- **`e773a69a`** (20.1↑d-2, `8780caf0`, PR-ul `#123`), pe completul stivei `unire-0512m` (47536538247), verde: unit
+  11 987 (12 sărite, pe Linux), e2e 1 241 / 1 241, emulatoarele 146 / 146 și 64 / 64; diferă de stivă doar prin
+  documente.
+- 10.3↑r-2 (`95231e74`, PR-ul `#129`): rapidul și completul 47539054020, verzi; recenzia 47547021020, în lucru.

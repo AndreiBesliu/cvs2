@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 19:25: 20.1↑d-2 unită în `main`** (`e773a69a`, unirea 134, PR-ul `#123`), pe completul stivei `unire-0512m`
+  (47536538247, verde); unirea diferă de stivă doar prin documente. Linia anunțată: d-3 la cuvântul owner-ului. La
+  porți: 10.3↑r-2 (`95231e74`, PR-ul `#129`), cu rapidul și completul verzi, recenzia în lucru (47547021020).
 - **05.12, 17:50: 10.3↑q–r și 10.4↑n-2 unite în `main`** (`f54bd323`, `b9f0fc15`, unirile 131 și 132), pe completele
   stivelor `unire-0512j` și `-l`, verzi. În CI: `unire-0512m` (20.1↑d-2, după recenzia a doua, 1,45 $), de refăcut peste
   `main` la unire.

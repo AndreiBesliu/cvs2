@@ -2085,6 +2085,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   v39 → v40 schimbă doar numărul, iar un v39 cu o operație pe model e refuzat. **Fără interfață încă:** câmpul pe firul
   principal, rolul „Model 3D” și rândurile exportului vin în 20.1↑d-2. **Mișcă mașina:** proba pe mașină, întâi în aer,
   după d-2. Programele fără modele, octet cu octet. Felia: pornirea +0, totalul +0,6 kB.
+  **3D din modele: modelul se taie din aplicație (ADR 0350 §4, felia 20.1↑d-2)** gata pe 05.12, în sesiunea liniei
+  (ramura `wip/20.1-modele3d`), unită în `main` pe 05.12 (`e773a69a`), la „continua cu 20.1↑d-2” al owner-ului: câmpul
+  fiecărui model degroșat sau finisat pe foaie se face pe firul principal, prin workerul modelului, din rețeaua din baza
+  modelelor (`src/app/campuriModel.ts`), cu grila rețelei (nu `marime` din document), pe benzi de 256 de rânduri, câte
+  cel mult 4 deodată, ținut în memorie după cheie (320 MiB), cu semnalul până la worker; ajunge printre resursele
+  CAM-ului ale exportului, traseului și simulării. O piesă doar cu modele primește în Tăierea rolul „Model 3D”
+  (finisarea și degroșarea, ca la relief); rândurile exportului iau celula și centrul modelului; nota din panou și
+  manualul spun cum se taie. Refuzul „rețeaua nu e în acest browser” apare doar când rețeaua lipsește. **Mișcă mașina:**
+  proba pe mașină, întâi în aer, e a owner-ului. Documentul rămâne v40; nimic pe server. Felia: pornirea +0, totalul
+  1 079,9 / 1 200 kB (cu stiva). 20.1↑d-3 (două mărunțișuri ale recenziei) pornește la cuvântul owner-ului.
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2676,6 +2686,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, seara (a o sută treizeci și patra unire din cloud): **„3D din modele”: modelul 3D se taie din aplicație
+  (20.1↑d-2), unit în `main`** (sesiunea principală, ramura `unire-0512p`, din `dafed3f3`). Linia „3D din modele”,
+  ramura `wip/20.1-modele3d`, `8780caf0`, PR-ul `AndreiBesliu/cvs2#123` (ADR 0350 §4; la „continua cu 20.1↑d-2” al
+  owner-ului, spus în sesiunea liniei), unită în `e773a69a`: câmpul fiecărui model degroșat sau finisat se face din
+  aplicație și ajunge în export, traseu și simulare; rolul „Model 3D” pe piesele doar cu modele; rândurile exportului,
+  cu celula și centrul modelului. Prima recenzie (47527826310) a găsit grila câmpului luată din `marime` din document,
+  rolul fără numele cerut de ADR și câmpul fără benzi, memorie și anulare, reparate de linie cu proba întâi; recenzia
+  nouă (47536030299, 1,45 $), două mărunțișuri, pentru 20.1↑d-3; otrăvurile 17 / 17. Porțile: completul stivei
+  `unire-0512m` (47536538247), verde: unit 11 987 (11 975 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 241 / 1 241,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu Atelierul 121,8 / 125), totalul
+  1 079,9 / 1 200. Unirea diferă de stivă doar prin documente. **Mișcă mașina:** proba pe mașină, întâi în aer, e a
+  owner-ului. **La owner:** numele rolului („Model 3D” separat de „Relief 3D”, cum cere ADR-ul, sau un singur nume, cum
+  recomandă linia); cuvântul pentru 20.1↑d-3.
 - 05.12.2026, după-amiaza (a o sută treizeci și una și a o sută treizeci și doua unire din cloud): **felurile legăturii
   și legarea la import (10.3↑q, 10.3↑r) și Shift „aliniată oricum” între centru și cerc (10.4↑n-2), unite în `main`**
   (sesiunea principală, ramura `unire-0512n`, din `74e95c83`). **10.3↑q–r** (linia tăierii, `63d07728`, PR-ul
