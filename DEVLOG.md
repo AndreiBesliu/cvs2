@@ -19685,3 +19685,12 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 
 - **`44f0ddcc`** (3.Cw, `d923a6f8`, PR-ul `#126`), pe completul stivei `unire-0512r` (47548141044), verde; diferă de
   stivă doar prin documente. Recenzia 47548121041 (1,26 $): două mărunțișuri, pentru 3.Cw-2.
+
+## 2026-12-05 — Sesiunea principală: unirea 137 (etapa 17 a frezelor) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale liniei. **Started:** 05.12, 20:45. **Completed:** 05.12, 22:00.
+
+- **`b1e8c803`** (17.A↑a–e, 17.B↑a–c, 17.C↑a–d, `90a7e5e4`, PR-ul `#127`): recenziile 47550282349, 47557740877,
+  47557748918, 47559455999 (5,27 $ cu toate); completul 47559393050, verde; documentul v41.
+- 20.1↑d-3 și d-4: recenziile 47561256756, 47563837504, 47564848157, 47566373533 (două probleme importante în d-4,
+  reparate de linie); completele liniei, în lucru.
