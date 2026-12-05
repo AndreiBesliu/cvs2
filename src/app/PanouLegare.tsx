@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { t } from '../i18n/t.ts';
-import { pragGolBun, tolerantaLegareBuna, type GolLegare } from '../model/legareOptiuni.ts';
+import { FELURI_LEGATURA, marimeLegaturaBuna, pragGolBun, tolerantaLegareBuna, type FelLegatura, type GolLegare } from '../model/legareOptiuni.ts';
 import { citesteNumar, textNumar } from '../ui/numar.ts';
 import { useInFereastra } from './inFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
@@ -8,8 +8,8 @@ import { schimbaOptiuniLegare, useOptiuniLegare } from './optiuniLegare.ts';
 
 /**
  * Opțiunile legării căilor (ADR 0182 §7, felia 10.3↑o), sub butonul lor din secțiunea booleanului: lipirea (mm), golul dintre
- * două căi (cu o linie; cu o linie până la N mm; doar lipirea), unde se întâlnesc capetele lipite și căile cu operații
- * diferite. Se țin în browser (`optiuniLegare.ts`), aceleași și în panoul Verificare; un număr greșit rămâne în câmp, cu
+ * două căi (cu o linie; cu o linie până la N mm; doar lipirea), felul legăturii peste gol (linie, curbă netedă, prelungire,
+ * racordare cu raza, teșitură cu distanța; felia 10.3↑q), unde se întâlnesc capetele lipite și căile cu operații diferite. Se țin în browser (`optiuniLegare.ts`), aceleași și în panoul Verificare; un număr greșit rămâne în câmp, cu
  * motivul, și nu schimbă nimic. „Leagă căile” leagă alegerea de acum. Esc îl închide.
  */
 export function PanouLegare({ poate, onLeaga, onInchide }: {
@@ -22,13 +22,18 @@ export function PanouLegare({ poate, onLeaga, onInchide }: {
   const virgula = useLimba() === 'ro';
   const [textToleranta, setTextToleranta] = useState(() => textNumar(o.toleranta, virgula));
   const [textPrag, setTextPrag] = useState(() => textNumar(o.pragGol, virgula));
+  const [textRaza, setTextRaza] = useState(() => textNumar(o.raza, virgula));
+  const [textTesitura, setTextTesitura] = useState(() => textNumar(o.tesitura, virgula));
   const radacina = useRef<HTMLDivElement | null>(null);
   useInFereastra(radacina);
   const toleranta = citesteNumar(textToleranta), prag = citesteNumar(textPrag);
   const tolerantaRea = toleranta === null || !tolerantaLegareBuna(toleranta);
   const pragRau = o.gol === 'prag' && (prag === null || !pragGolBun(prag));
+  const raza = citesteNumar(textRaza), tesitura = citesteNumar(textTesitura);
+  const marimeRea = (o.legatura === 'racordare' && (raza === null || !marimeLegaturaBuna(raza)))
+    || (o.legatura === 'tesitura' && (tesitura === null || !marimeLegaturaBuna(tesitura)));
   const radio = <K extends string>(nume: string, valori: readonly K[], ales: K, eticheta: (k: K) => string, schimba: (k: K) => void): ReactElement => (
-    <div className="fel-retea" role="radiogroup" aria-label={t(`editare.legare.${nume}` as 'editare.legare.gol')}>
+    <div className={valori.length > 3 ? 'fel-retea fel-rupt' : 'fel-retea'} role="radiogroup" aria-label={t(`editare.legare.${nume}` as 'editare.legare.gol')}>
       {valori.map((k) => (
         <button key={k} type="button" role="radio" aria-checked={ales === k} aria-pressed={ales === k} data-legare={`${nume}-${k}`}
           onClick={() => { schimba(k); }}>
@@ -71,13 +76,37 @@ export function PanouLegare({ poate, onLeaga, onInchide }: {
           </label>
         </div>
       ) : null}
+      <span className="eticheta-retea">{t('editare.legare.legatura')}</span>
+      {radio<FelLegatura>('legatura', FELURI_LEGATURA, o.legatura, (k) => t(`editare.legare.legatura.${k}`), (k) => { schimbaOptiuniLegare({ legatura: k }); })}
+      {o.legatura === 'racordare' || o.legatura === 'tesitura' ? (
+        <div className="campuri-retea">
+          <label className="camp-retea">
+            <span>{t(o.legatura === 'racordare' ? 'editare.legare.raza' : 'editare.legare.tesitura')}</span>
+            {o.legatura === 'racordare' ? (
+              <input value={textRaza} inputMode="decimal" data-legare="raza" aria-invalid={marimeRea}
+                onChange={(e) => {
+                  setTextRaza(e.target.value);
+                  const x = citesteNumar(e.target.value);
+                  if (x !== null && marimeLegaturaBuna(x)) schimbaOptiuniLegare({ raza: x });
+                }} />
+            ) : (
+              <input value={textTesitura} inputMode="decimal" data-legare="tesitura" aria-invalid={marimeRea}
+                onChange={(e) => {
+                  setTextTesitura(e.target.value);
+                  const x = citesteNumar(e.target.value);
+                  if (x !== null && marimeLegaturaBuna(x)) schimbaOptiuniLegare({ tesitura: x });
+                }} />
+            )}
+          </label>
+        </div>
+      ) : null}
       <span className="eticheta-retea">{t('editare.legare.capete')}</span>
       {radio('capete', ['prima', 'mijloc'] as const, o.capete, (k) => t(`editare.legare.capete.${k}`), (k) => { schimbaOptiuniLegare({ capete: k }); })}
       <span className="eticheta-retea">{t('editare.legare.operatii')}</span>
       {radio('operatii', ['refuza', 'prima'] as const, o.operatii, (k) => t(`editare.legare.operatii.${k}`), (k) => { schimbaOptiuniLegare({ operatii: k }); })}
-      {tolerantaRea || pragRau ? <p className="motiv-retea" role="status" data-testid="motiv-optiuni-legare">{t('editare.legare.motiv.toleranta')}</p> : null}
+      {tolerantaRea || pragRau || marimeRea ? <p className="motiv-retea" role="status" data-testid="motiv-optiuni-legare">{t('editare.legare.motiv.toleranta')}</p> : null}
       <div className="butoane-retea">
-        <button type="button" className="principal" data-legare="leaga" disabled={!poate || tolerantaRea || pragRau} onClick={onLeaga}>
+        <button type="button" className="principal" data-legare="leaga" disabled={!poate || tolerantaRea || pragRau || marimeRea} onClick={onLeaga}>
           {t('actiune.leaga-caile')}
         </button>
         <button type="button" data-legare="inchide" onClick={onInchide}>{t('editare.retea.inchide')}</button>

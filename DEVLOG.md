@@ -19284,6 +19284,34 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - Probele: `legare.noduri.test.ts` (6, pe hârtie, văzute căzând întâi), e2e în `legare.spec.ts` și bara Nodurilor cu fontul lat
   în `bara.randuri.spec.ts`. Otrăvurile `10.3p.py`: 13 / 13.
 
+## 2026-12-05 — Linia tăierii: 10.3↑q, felurile legăturii peste gol (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 11:25. **Completed:** 05.12, 12:30.
+
+- În opțiunile legării, „Legătura peste gol”: linie, curbă netedă, prelungire, racordare (raza), teșitură; puntea în
+  `legareCai.ts`, în coordonatele primei căi; refuzurile `nu-se-intalnesc` și `nu-incape`. Panoul, pe două rânduri.
+- Probele: `legare.legatura.test.ts` (10, pe hârtie), e2e în `legare.spec.ts` (racordarea și ținerea ei; panoul la 1280 × 720,
+  fontul lat, ambele limbi). Otrăvurile `10.3q.py`: 20 / 20 (trei după probe noi). Manualul în ambele limbi.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r, legarea capetelor la importul SVG și PDF (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 12:30. **Completed:** 05.12, 13:20.
+
+- Bifa „Leagă capetele căilor” în fereastra importului (SVG, PDF), oprită implicit, ținută în browser; legarea pură în
+  `src/io/legareImport.ts` (doar lipirea; la PDF, pe același strat), înaintea imbricării, deci un lanț închis intră pe
+  exterior sau pe interior. Manualul în ambele limbi.
+- Probele: `legare.import.test.ts` (5, pe hârtie și prin ușile SVG și PDF), e2e în `legare.spec.ts`. Otrăvurile `10.3r.py`:
+  13 / 13 (cod mort scos). Cu ea, ADR 0182 are toate feliile.
+
+## 2026-12-05 — Sesiunea principală: celelalte linii pornite, relieful pe pauză (Model: Claude Opus 5.5)
+
+**Prompt:** „porneste si celelalte sesiuni”, apoi „dar, punem putin pauza la relief, vreau sa terminam intai cu restul”.
+**Started:** 05.12, 10:10. **Completed:** 05.12, 10:32.
+
+- 20.1↑d pornită în sesiunea liniei (v40 rezervat pentru ea); sesiuni noi pentru 10.3↑p–r (`wip/10.3p-legare`) și
+  pentru felia zoomului, 28.1↑e (`wip/28.1e-zoom`); relieful (19.1↑j, k, ADR 0324) oprit la cuvântul owner-ului; linia
+  cotelor (10.4↑n), anunțată de rezervarea lui v40.
+
 ## 2026-12-05 — Sesiunea principală: unirea 126 (10.3↑p) și recenziile de azi (Model: Claude Opus 5.5)
 
 **Prompt:** ordinul în vigoare, la rapoartele liniilor. **Started:** 05.12, 10:36. **Completed:** 05.12, 11:50.

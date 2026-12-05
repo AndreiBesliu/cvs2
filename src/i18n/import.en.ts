@@ -19,6 +19,12 @@ export const enImport = {
     other: '{n} open paths, cut on the line: a groove at most 1 mm deep (half the sheet, if thinner), in one pass',
   },
   'import.grosime-linie': 'The line width in the file does not count: the groove is as wide as the cutter.',
+  // Joining the ends on import (ADR 0182 §7, slice 10.3↑r).
+  'import.leaga': 'Join the path ends',
+  'import.leaga.sfat': 'Open paths whose ends touch (0.01 mm) become one path; one that comes back to itself, closed (with a profile, not on the line). Larger gaps stay.',
+  'import.leaga.gata': 'Joined: {n} paths, now {c}; closed: {i}.',
+  'import.leaga.nimic': 'No pair of touching ends.',
+  'import.leaga.t': 'Not joined: {n} points with three ends or more.',
   'import.mediane': {
     one: '{n} centre line, cut on the line: a groove at most 1 mm deep (half the sheet, if thinner), in one pass',
     other: '{n} centre lines (open and loops), cut on the line: a groove at most 1 mm deep (half the sheet, if thinner), in one pass',
