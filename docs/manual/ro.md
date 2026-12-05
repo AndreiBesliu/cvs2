@@ -1422,7 +1422,8 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
   raza; altfel, două puncte, iar cota e orizontală dacă duci linia deasupra sau dedesubt, verticală dacă o duci la stânga sau
   la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Centrul unui cerc sau al unui arc și un punct numit
   de pe el (un cadran, un vârf, un mijloc) dau raza, care rămâne aceeași când rotești cercul (cu **Shift**, tot aliniata);
-  un punct pus pe contur cu Ctrl dă cota obișnuită. Un clic chiar pe un vârf sau pe mijlocul
+  cu **Cotele noi sunt legate de forme** pornită (în Setări › Cotele), un punct pus pe contur cu Ctrl dă cota obișnuită,
+  iar cu ea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza. Un clic chiar pe un vârf sau pe mijlocul
   unei laturi începe o cotă din două puncte;
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul

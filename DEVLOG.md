@@ -19415,3 +19415,11 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 - **`f54bd323`** (10.3↑q–r, `63d07728`, PR-ul `#121`) și **`b9f0fc15`** (10.4↑n-2, `6c11327`, PR-ul `#125`), pe
   completele stivelor 47526610199 și 47530688907, verzi; unirea diferă de stivă doar prin documente.
 - 20.1↑d-2 (`8780caf0`): recenzia nouă 47536030299 (1,45 $, două mărunțișuri, pentru d-3); stiva `unire-0512m` în CI.
+
+## 2026-12-05 — Felia 10.4↑n-2, după unire: fraza „pe contur cu Ctrl”, condiționată (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 10.4↑n-2 (rularea 47530658637), prin sesiunea principală: manualul și ADR 0330 să spună
+că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sunt legate de forme” pornită. **Started:** 05.12,
+17:45. **Completed:** 05.12, 17:55.
+
+- Doar documente: `docs/manual/ro.md`, `en.md` (paragraful Automatei), ADR 0330 (completarea lui 10.4↑n-2). Codul, neschimbat.
