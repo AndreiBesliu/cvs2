@@ -166,3 +166,19 @@ test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relie
   assert.ok(!roluriOferite(amestec).includes('finisare'));
   assert.ok(roluriOferite(amestec).includes('exterior'));
 });
+
+test('vaza din corpusul de aur (v40) e o mostră care se taie: fără rețea, lucrarea refuză doar pentru rețeaua lipsă, nu pentru adâncime', async () => {
+  const { readFileSync } = await import('node:fs');
+  const r = incarca(JSON.parse(readFileSync('test/fixtures/documente/asteptat/v40-proiect.json', 'utf8')));
+  if (!r.ok) assert.fail(r.motiv);
+  // Doar vaza, pe foaia ei: celelalte piese (reliefurile, fără dalele lor în Node) s-ar refuza înaintea ei.
+  const foaie = r.doc.foi.find((f) => f.instante.some((i) => i.piesa === 'vaza'));
+  assert.ok(foaie);
+  const doar: Document = {
+    ...r.doc, piese: r.doc.piese.filter((x) => x.id === 'vaza'),
+    foi: [{ ...foaie, instante: foaie.instante.filter((i) => i.piesa === 'vaza') }],
+  };
+  const p = programDinDocument(doar, REGIM_IMPLICIT, 0, false, undefined, {});
+  assert.ok(!p.ok, 'fără rețea nu iese program');
+  assert.match(p.motiv, /rețeaua modelului „[^”]+” nu e în acest browser/);
+});
