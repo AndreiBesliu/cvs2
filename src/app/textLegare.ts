@@ -10,12 +10,12 @@ export function textLegare(r: Extract<RezultatLegare, { readonly ok: true }>): s
     : t('editare.legare.gata', { n: String(r.cai), c: String(r.rezultate), i: String(r.inchise) });
   const x = r.nelegate;
   const parti = [
-    x.t > 0 ? t('editare.legare.nelegate.t', { n: String(x.t) }) : '',
-    x.operatii > 0 ? t('editare.legare.nelegate.operatii', { n: String(x.operatii) }) : '',
-    x.piese > 0 ? t('editare.legare.nelegate.piese', { n: String(x.piese) }) : '',
-    x.impartite > 0 ? t('editare.legare.nelegate.impartite', { n: String(x.impartite) }) : '',
+    x.t > 0 ? t('editare.legare.nelegate.t', { n: x.t }) : '',
+    x.operatii > 0 ? t('editare.legare.nelegate.operatii', { n: x.operatii }) : '',
+    x.piese > 0 ? t('editare.legare.nelegate.piese', { n: x.piese }) : '',
+    x.impartite > 0 ? t('editare.legare.nelegate.impartite', { n: x.impartite }) : '',
     ...(['departe', 'nuSeIntalnesc', 'coliniare', 'nuIncape', 'transformare', 'degenerate'] as const)
-      .map((k) => (x[k] > 0 ? t(`editare.legare.nelegate.${k}`, { n: String(x[k]) }) : '')),
+      .map((k) => (x[k] > 0 ? t(`editare.legare.nelegate.${k}`, { n: x[k] }) : '')),
   ].filter((s) => s !== '');
   return parti.length > 0 ? `${baza} ${t('editare.legare.nelegate', { lista: parti.join('; ') })}` : baza;
 }
