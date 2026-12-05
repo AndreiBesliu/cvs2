@@ -19522,3 +19522,14 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   fiecare pas. Proba importului așteaptă precizia aleasă singură (altfel, uneori, citirea o scria peste cea scrisă).
 - Probele întâi: `model3d.vedere.test.ts` (prinsese rotunjirea în jos la Float32), `model3d.campuri.test.ts`,
   `model3d.vedere.spec.ts` (3 / 3). Otrăvurile 15 / 18 (trei echivalente). Pornirea +0, totalul 1 080,8 / 1 200.
+
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-4, mărunțișurile recenziei lui d-3 (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑d-4” (owner-ul, în sesiunea liniei); cele patru mărunțișuri ale recenziei lui 20.1↑d-3
+(47561256756), transmise de sesiunea principală. **Started:** 05.12, 21:50. **Completed:** 05.12, 22:15.
+
+- Vederea 3D reia încărcarea doar când modelele se schimbă (`aceleasiModele`); o mutare doar redesenează. Un model 3D căzut
+  se încearcă din nou la schimbarea următoare a documentului (`deIncarcat`). Numele fișierului din motiv, prin `t()`. Punctul
+  lipsă de la rândul lui 20.1d-2 din fișa otrăvurilor.
+- Probele întâi: `model3d.vedere.test.ts` (+2), `model3d.vedere.spec.ts` (+2; 5 / 5). Otrăvurile 9 / 10. Pornirea +0,
+  totalul 1 081,0 / 1 200.

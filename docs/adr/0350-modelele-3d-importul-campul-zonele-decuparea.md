@@ -444,6 +444,24 @@ Gata pe 05.12.2026 (la „continua cu 20.1↑d-3” al owner-ului).
   martorul scapă; M07, M08 și M18 sunt practic echivalente azi (mânerele scalează așezarea, nu matricea elementului; anularea
   internă vine doar fără niciun așteptător).
 
+## Implementarea (20.1↑d-4): mărunțișurile recenziei lui d-3
+
+Gata pe 05.12.2026 (la „continua cu 20.1↑d-4” al owner-ului; recenzia 47561256756 a sesiunii principale).
+
+- **Încărcarea nu se mai ia de la capăt la o editare care nu atinge modelele:** vederea reia încărcarea doar când locurile,
+  formele (după obiect) sau scările reliefurilor și modelelor se schimbă (`aceleasiModele`, `src/app/modelVedere3d.ts`); o
+  mutare sau o rotire doar redesenează. Înainte, orice schimbare a documentului anula calculul în curs, iar când vederea era
+  singura care îl aștepta, câmpul ieșea din memorie: pe un model mare, cât editezi, n-ar fi ieșit deloc.
+- **Un câmp căzut se încearcă din nou**, ca în CAM: un model 3D cu rețeaua lipsă sau cu un motiv intră iar la încărcare
+  (`deIncarcat`) la schimbarea următoare a documentului (o rețea adusă între timp). Un relief cu straturile lipsă rămâne cum
+  e până i se schimbă forma.
+- **Numele fișierului din motiv** trece prin `t()` (`editare.3d.model.motiv-fisier`), cu ghilimelele fiecărei limbi. Motivul
+  câmpului însuși (`motivCamp`) rămâne în română, ca în CAM.
+- **Probele:** `model3d.vedere.test.ts` (aceleași modele, ce se încarcă), `model3d.vedere.spec.ts` (rețeaua adusă înapoi
+  cu un import, apoi cu o mutare; 5 / 5). Otrăvurile `test/otravuri/20.1d-4.py`: 9 / 10 prinse, martorul scapă; N07
+  (orice schimbare reia încărcarea) scapă în browser: modelele mici se încarcă înaintea editării următoare, deci se vede
+  doar pe unitar (N01–N03). M08 din `20.1d-3.py`, mutată pe `deIncarcat`: prinsă.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
