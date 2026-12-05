@@ -2146,6 +2146,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   2,9 mm; grila centrată se alege întâi după locașuri; câte o prindere `locas` pe fiecare. Doar pachetul extensiei;
   următoarea versiune, 18.59.0. Intervalul ADR al pluginului (0280–0289) e plin: linia ia de acum din 0343–0349. Proba
   pe imprimantă (o formă cu locașuri peste o placă LEGO), la owner.
+  **Fundul gol, cu tuburi, pe forma din cvs2 (ADR 0343, felia 3.Cw; Easy 3Draw 18.59.0)** gata pe 05.12, pe linia
+  atelierului, unită în `main` pe 05.12 (`44f0ddcc`), cu recomandările aplicate: la „Din cvs2”, „Dedesubt” are a treia
+  alegere, „Gol, cu tuburi”: forma se golește pe dedesubt doar sub celulele întregi de 7,8 mm de pe grila știfturilor,
+  până la 1 mm sub fața de sus (forma are cel puțin 3,1 mm), cu un tub între patru celule și un știft mic unde încap
+  doar două; câte o prindere `locas` pe fiecare celulă. Implicit rămâne „Plin”, piesa de azi, la octet. Doar pachetul
+  extensiei; următoarea versiune, 18.60.0, următorul ADR al liniei, 0344. 3.Cw-2 (cele două mărunțișuri ale recenziei:
+  fâșia de 0,2 mm dintre celule, proba octet cu octet a locașurilor) pornește la cuvântul owner-ului. Proba pe
+  imprimantă, la owner.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2690,6 +2698,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, seara (a o sută treizeci și șasea unire din cloud): **fundul gol, cu tuburi, pe forma din cvs2 (3.Cw; Easy
+  3Draw 18.59.0), unit în `main`** (sesiunea principală, ramura `unire-0512t`, din `c34b82da`). Linia atelierului,
+  `d923a6f8`, PR-ul `AndreiBesliu/cvs2#126` (ADR 0343, cu recomandările aplicate), unită în `44f0ddcc`: „Gol, cu tuburi”
+  la „Dedesubt”, sub celulele întregi de pe grila știfturilor; implicit „Plin”, la octet; otrăvurile 34 / 34. Recenzia
+  (47548121041, 1,26 $): nicio greșeală pe intrări obișnuite, două mărunțișuri (o fantă mai îngustă de 0,2 mm între două
+  celule lasă golul să iasă din contur; proba „octet cu octet” a locașurilor nu are cazul `'da'`), pentru 3.Cw-2.
+  Porțile: completul stivei `unire-0512r` (47548141044), verde: unit 12 000 (11 988 trecute, 12 sărite pe Linux, 0
+  căzute), e2e 1 244 / 1 244, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu
+  Atelierul 121,8 / 125), totalul 1 080,0 / 1 200; Easy 3Draw 592,8 kB. Unirea diferă de stivă doar prin documente. **La
+  owner:** alegerile din ADR 0343 (golul doar sub celulele întregi; adâncimea până la 1 mm sub față; grila aleasă întâi
+  după celule; a treia valoare a câmpului `locasuri`; implicit „Plin”); proba pe imprimantă; cuvântul pentru 3.Cw-2.
 - 05.12.2026, seara (a o sută treizeci și cincea unire din cloud): **10.3↑r-2 (mărunțișurile recenziei lui 10.3↑q–r),
   unită în `main`** (sesiunea principală, ramura `unire-0512q`, din `6321a669`). Linia tăierii, `95231e74`, PR-ul
   `AndreiBesliu/cvs2#129`, unită în `e10f083b`: numele căii legate la import, punțile refuzate spuse lângă o legare

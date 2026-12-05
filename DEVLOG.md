@@ -19502,3 +19502,10 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 - 3.Cw (`d923a6f8`): recenzia 47548121041 (1,26 $, două mărunțișuri, pentru 3.Cw-2); stiva `unire-0512r` în CI.
 - 17.A↑a–e (`bb31def9`, `10facae3`): ciocnire în `test/fixtures/documente/corpus.json` (v40 schimbat de unirea 134),
   întoarsă liniei; recenzia 47550282349 pornită; ADR-urile 0390–0399, ale liniei frezelor.
+
+## 2026-12-05 — Sesiunea principală: unirea 136 (3.Cw) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la poarta verde a stivei. **Started:** 05.12, 20:30. **Completed:** 05.12, 20:40.
+
+- **`44f0ddcc`** (3.Cw, `d923a6f8`, PR-ul `#126`), pe completul stivei `unire-0512r` (47548141044), verde; diferă de
+  stivă doar prin documente. Recenzia 47548121041 (1,26 $): două mărunțișuri, pentru 3.Cw-2.
