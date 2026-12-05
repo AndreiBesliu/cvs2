@@ -19319,3 +19319,9 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   Suita unitară întreagă: opt probe ale plajei versiunilor, urcate la 41.
 - **Otrăvurile:** `17.A-b.py`, 29 / 29, plus martorul.
 
+## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul
+owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
+
+- Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
