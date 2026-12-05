@@ -99,6 +99,27 @@ așezării (`cncvs2.asezare`). §2 folosește ce există: căi deschise, profil 
 5. **Piesele rămase pe foaie:** a) ocupă o bandă întreagă, iar benzile noi vin după ea, b) refuz („Pe benzi” doar pe o foaie
    goală). *Recomandat: a.*
 
+## Implementarea (17.B↑a)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
+
+- **Modelul** (`src/model/asezare.ts`): `OptiuniAsezare.asezarea` (`libera`, implicit, sau `benzi`); pe benzi, cele mai groase
+  bucăți întâi (sortarea stabilă, deci la egalitate ordinea aleasă), fiecare în prima bandă cu loc pe lungime (grosimea nu mai
+  trebuie judecată: bucățile vin cele mai groase întâi, deci încap în orice bandă de dinainte; o otravă care o scotea a ieșit
+  echivalentă, iar condiția a plecat), altfel o bandă nouă după ultima, cu distanța; benzile de-a lungul laturii lungi a fiecărei
+  foi; piesele rămase pe foaie ocupă o bandă de la colț până la latura lor cea mai depărtată, plus distanța lor; ce nu încape trece
+  pe foile următoare goale, apoi pe foi noi. **Rotirea pe benzi** încearcă ambele preferințe (latura lungă de-a lungul benzilor sau
+  peste ele) și o ia pe cea care pune mai multe (aceeași judecată ca azi); pe o foaie în picioare, piesele 40 × 150 culcate dau 6 + 2
+  în loc de 4 + 4. Așezarea liberă, neschimbată.
+- **Fereastra** (`src/app/DialogAsezare.tsx`): „Așezarea: liberă, rând cu rând / pe benzi (ghilotină)”; alegerea se ține în
+  browser cu celelalte (`cncvs2.asezare`; una ținută de dinainte, fără câmp, dă „liberă”). Manualul, în ambele limbi.
+- **Probele:** oracolul independent al ghilotinei (`test/oracles/ghilotina.ts`: tăieturile drepte, căutate singur, și treptele);
+  `asezare.ghilotina.test.ts` (8: oracolul pe hârtie, cu roata de cinci care nu se desparte; foaia culcată și cea în picioare pe
+  hârtie; colțul dreapta-sus; piesele rămase; rotirea; 60 de foi la întâmplare, fiecare în cel mult 2 trepte, la distanța aleasă,
+  în margini; alegerea ținută); `asezare.spec.ts` (fereastra, pe hârtie).
+- **Otrăvurile:** `test/otravuri/17.B-a.py`, 12 / 12, plus martorul (B02 de la prima rulare, echivalentă, înlocuită).
+- Documentul nu se schimbă; nimic pe server.
+
 ## Se redeschide dacă
 
 - owner-ul răspunde altfel la întrebări;

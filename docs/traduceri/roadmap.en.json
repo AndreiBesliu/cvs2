@@ -2105,6 +2105,10 @@
       "ro": "**„Pune-o înapoi în bibliotecă” pentru o freză profilată** (fără mașină; ADR 0304 §5, „Implementarea (16.A↑f-6)”; pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului). Copia unui profil de pe rând (rotunjirea, ogee-ul, ogee-ul roman, panoul ridicat) se pune înapoi ca freză „Desenată”, cu silueta ținută la 0,0001 mm, diametrul, T-ul și valorile copiei (felul și valorile profilului parametric nu se mai știu). „Aceeași siluetă” e acum silueta ținută, în fereastră (nota, numărul T, cheia ciocnirii) și în lucrare, deci copia și freza pusă înapoi sunt aceeași freză, pe același T; rândul își păstrează punctele, iar programul rămâne același, octet cu octet. Probele întâi: unitare (copia, freza din copie, aceeași siluetă cu martor, rândurile după, programul la octet, paza interfață = model pe cele 30 de profiluri ale catalogului; în lucrare, punctele mutate sub o jumătate de pas) și e2e (rotunjirea exportată, ștearsă, pusă înapoi, cu programul la octet; aleasă pe alt rând, pe același T). Otrăvuri 13 / 13 (F08 scăpase: paza n-avea o siluetă cu h care scade). Nimic pe server; documentul rămâne v32. Pornirea neschimbată (112,1 kB; cu ușa și cu Atelierul 117,9 / 125), totalul 967,5 → 968,0 / 1 000.",
       "en": "**“Put it back in the library” for a profile bit** (no machine; ADR 0304 §5, “Implementarea (16.A↑f-6)”; on `wip/16.A-freze-f6`, from `main` `2b8a572f`, at the owner’s “continua cu recomandările”). The copy of a profile on a row (the roundover, the ogee, the Roman ogee, the raised panel) goes back as a “Drawn” bit, with the silhouette kept to 0.0001 mm, the diameter, the T number and the copy’s values (the kind and values of the parametric profile are no longer known). “The same silhouette” is now the kept silhouette, in the window (the note, the T number, the conflict key) and in the job, so the copy and the bit put back are the same bit, on the same T; the row keeps its points, and the program stays the same, byte for byte. Tests first: unit (the copy, the bit from the copy, the same silhouette with a witness, the rows after, the program byte for byte, the interface = model guard on the catalog’s 30 profiles; in the job, points moved by under half a step) and e2e (the roundover exported, deleted, put back, with the program byte for byte; chosen on another row, on the same T). Mutations 13 / 13 (F08 had escaped: the guard had no silhouette with a decreasing h). Nothing on the server; the document stays v32. Startup unchanged (112.1 kB; with the door and the Workshop 117.9 / 125), the total 967.5 → 968.0 / 1,000."
     },
+    "5010f27820f7f868": {
+      "ro": "Ghilotina",
+      "en": "The guillotine"
+    },
     "5049464b423fd3f8": {
       "ro": "Gata pe 18.11",
       "en": "Done on 18.11"
@@ -2944,6 +2948,10 @@
     "74f4161f9ac704b1": {
       "ro": "Conectorul în unghi, axul cu opritor și știftul cu bucșă în atelierul Easy 3Draw",
       "en": "The angled connector, the axle with a stop and the pin with a bush in the Easy 3Draw workshop"
+    },
+    "751b27dc13100ca9": {
+      "ro": "**Ghilotina, așezarea pe benzi** (ADR 0308, propus pe 05.12, linia merge cu recomandările; la „ok, continua” al owner-ului pentru restul etapei 17). În „Așază pe foi”, alegerea „Așezarea: liberă / pe benzi (ghilotină)”: pe benzi, benzile merg de-a lungul laturii lungi a foii, cele mai groase piese întâi, fiecare în prima bandă cu loc, piesele rămase ocupă o bandă întreagă; cu rotirea, ambele orientări, cea care pune mai multe. Foaia se desparte atunci cu tăieturi drepte, în două trepte. Oracolul independent al ghilotinei (`test/oracles/ghilotina.ts`), `asezare.ghilotina.test.ts` (8, cu 60 de foi la întâmplare), `asezare.spec.ts`. Otrăvurile: `17.B-a.py`, 12 / 12, plus martorul (B02 echivalentă, iar condiția ei, de prisos, scoasă din cod). Fără schemă nouă.",
+      "en": "**The guillotine, arranging in strips** (ADR 0308, proposed on 05.12, the line goes ahead with the recommendations; at the owner's „ok, continua” for the rest of stage 17). In „Arrange on sheets”, the choice „Layout: free / in strips (guillotine)”: in strips, the strips run along the long side of the sheet, the thickest parts first, each in the first strip with room, the parts staying on the sheet take a whole strip; with rotation, both orientations, the one that places more. The sheet then comes apart with straight cuts, in two stages. The independent guillotine oracle (`test/oracles/ghilotina.ts`), `asezare.ghilotina.test.ts` (8, with 60 random sheets), `asezare.spec.ts`. Poisons: `17.B-a.py`, 12 / 12, plus the control (B02 equivalent, and its superfluous condition removed from the code). No new schema."
     },
     "753843d5905c2586": {
       "ro": "Fereastra „Exportă G-code”",
@@ -6072,6 +6080,10 @@
     "f4970207b1f8afd3": {
       "ro": "Roadmap, Documentație și Setări",
       "en": "Roadmap, Documentation and Settings"
+    },
+    "f4de93397ebdd7a4": {
+      "ro": "Ghilotina, așezarea pe benzi",
+      "en": "The guillotine, arranging in strips"
     },
     "f57042aaddac9ebc": {
       "ro": "Straturile reliefului, editabile, și imaginea ca strat nou",

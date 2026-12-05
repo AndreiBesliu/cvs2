@@ -43,6 +43,8 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   `export.textura.spec.ts` (2). Cartonașele tăieturii sunt 10 (`export.cartonase.spec.ts`).
 - **17.A↑e gata** (05.12): placa 17, partea texturii (`docs/etape/placa-17.md`, `test/placi/placa-17/`): A regulată, B a rolului,
   C în V; aurul, cotele pe oracol (`placa17.test.ts`), otrăvurile `17.A-e.py` (16 / 16). Tăierea e a owner-ului.
+- **17.B↑a gata** (05.12): ADR 0308 (ghilotina, propus, cu recomandările) și așezarea pe benzi în „Așază pe foi”, cu
+  oracolul ghilotinei (`test/oracles/ghilotina.ts`). Urmează 17.B↑b („Taie cu ghilotina”, liniile comune) și 17.B↑c (placa).
 - **Urmează:** restul etapei 17 (ghilotina,
   burghiele multiple, laserul ca export vectorial), la „ok, continua” al owner-ului (05.12, prin sesiunea principală), fiecare
   cu ADR-ul ei din intervalul liniei (0308, 0309; apoi cer altul) și cu v42 cerut sesiunii principale, dacă e nevoie.

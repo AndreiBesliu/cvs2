@@ -19420,6 +19420,16 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.B↑a: ghilotina, așezarea pe benzi (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). **Started:** 05.12, 18:45,
+pe `wip/16.B-etapa16`. **Completed:** 05.12, 19:50 (porțile în CI).
+
+- **ADR 0308** propus (ghilotina), cu cinci întrebări; linia merge cu recomandările.
+- **„Așază pe foi”:** „Așezarea: liberă / pe benzi (ghilotină)”; benzile de-a lungul laturii lungi, cele mai groase întâi, piesele
+  rămase ocupă o bandă întreagă; rotirea încearcă ambele orientări. Manualul, în ambele limbi.
+- **Probele:** oracolul ghilotinei, `asezare.ghilotina.test.ts` (8), `asezare.spec.ts`. **Otrăvurile:** `17.B-a.py`, 12 / 12.
+
 ## 2026-12-05 — 17.A↑e: placa etapei 17, partea texturii (Model: Claude Opus 5.5)
 
 **Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 17:40, pe `wip/16.B-etapa16`.
