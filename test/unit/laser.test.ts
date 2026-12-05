@@ -53,6 +53,21 @@ test('corpusul laserului: gravarea, marcarea, apoi tăierea cu contururile dină
   assert.deepEqual(v.cutie, { minX: 0, minY: 0, maxX: 300, maxY: 200 });
 });
 
+test('formele care nu ies nu intră nici în vectori, nici în cutie (o formă fără operație în afara foii nu lărgește pagina)', () => {
+  const x = structuredClone(CORPUS_LASER);
+  const nota = x.piese[0]!.radacina.copii.find((c) => c.id === 'nota')!;
+  nota.matrice = { ...nota.matrice, e: 400, f: 300 };
+  const burghiu = x.piese[0]!.radacina.copii.find((c) => c.id === 'burghiu')!;
+  burghiu.matrice = { ...burghiu.matrice, e: -50 };
+  const d = doc(x);
+  const brut = vectoriFoaie(d, 0, false, stratLaser);
+  assert.equal(brut.entitati.length, 8);
+  assert.ok(brut.entitati.every((e) => e.strat !== null));
+  assert.deepEqual(vectoriLaser(d, 0).cutie, { minX: 0, minY: 0, maxX: 300, maxY: 200 });
+  // Exportul 2D le are pe amândouă și se lărgește cât ies.
+  assert.deepEqual(vectoriFoaie(d, 0, false).cutie, { minX: -53, minY: 0, maxX: 402, maxY: 302 });
+});
+
 test('geometria laserului e chiar cea a exportului 2D: aceleași entități ale acelorași elemente, doar alt strat', () => {
   const d = doc(CORPUS_LASER);
   const laser = vectoriLaser(d, 0).entitati;
