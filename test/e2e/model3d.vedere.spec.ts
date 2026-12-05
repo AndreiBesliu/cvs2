@@ -142,3 +142,30 @@ test('rețeaua lipsă din browser: modelul spune că lipsește, iar fața plăci
   await expect(page.getByTestId('stare-3d-text')).toHaveText('Lipsește din acest browser rețeaua unui model 3D: modelul lui nu se arată');
   await expect(panza3d(page)).toHaveAttribute('data-model-dale', '0');
 });
+
+test('o rețea lipsă se încearcă din nou la schimbarea următoare: adusă înapoi cu un import, modelul se arată (20.1↑d-4)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await importaTrepte(page);
+  await page.evaluate(() => new Promise<void>((ok, eroare) => {
+    const r = indexedDB.deleteDatabase('cncvs2-modele');
+    r.onsuccess = () => { ok(); };
+    r.onerror = () => { eroare(r.error); };
+    r.onblocked = () => { ok(); };
+  }));
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  // Același fișier, importat din nou cu vederea deschisă: rețeaua ajunge înapoi în browser, iar documentul se schimbă (o piesă
+  // nouă). Primul model se încearcă din nou și se arată; amândouă sunt gata.
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
+  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').press('Enter');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea');
+  await expect(p).toHaveAttribute('data-model-dale', '2');
+});

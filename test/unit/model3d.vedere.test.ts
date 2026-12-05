@@ -53,3 +53,45 @@ test('maximul blocului e cel puțin fiecare valoare a lui, pe un câmp la întâ
     }
   }
 });
+
+/*
+ * Felia 20.1↑d-4 (recenzia lui d-3): vederea nu reia încărcarea la o schimbare a documentului care lasă modelele la fel (o
+ * mutare, altă piesă, un nume), iar un câmp de model căzut (rețeaua lipsă sau un motiv) se încearcă din nou, ca în CAM.
+ */
+import { aceleasiModele, deIncarcat } from '../../src/app/modelVedere3d.ts';
+
+const fA = { tip: 'model' }, fB = { tip: 'model' }, fR = { tip: 'relief' };
+
+test('aceleași modele: același loc, aceeași formă (obiectul), aceeași scară, în aceeași ordine; matricea nu contează', () => {
+  const a: { slot: string; fel: 'model' | 'relief'; forma: object; s: number; matrice: number }[] = [{ slot: 'p1/e1', fel: 'model' as const, forma: fA, s: 1, matrice: 1 }, { slot: 'p2/e1', fel: 'relief' as const, forma: fR, s: 1, matrice: 2 }];
+  const mutate = a.map((x, i) => ({ ...x, matrice: 9 + i }));
+  assert.ok(aceleasiModele(a, mutate));
+  assert.ok(!aceleasiModele(a, [{ ...a[0]!, forma: fB }, a[1]!]), 'altă formă, chiar egală ca text');
+  assert.ok(!aceleasiModele(a, [{ ...a[0]!, s: 2 }, a[1]!]), 'altă scară');
+  assert.ok(!aceleasiModele(a, [a[0]!]), 'un relief plecat');
+  assert.ok(!aceleasiModele(a, [{ ...a[0]!, slot: 'p3/e1' }, a[1]!]), 'alt loc');
+  assert.ok(!aceleasiModele(a, [a[1]!, a[0]!]), 'altă ordine: alt loc pe poziția lui');
+});
+
+test('de încărcat: un loc nou, altă formă, altă scară, sau un model căzut (lipsă sau cu motiv); un relief lipsă nu se reia singur', () => {
+  const forme = new Map<string, { readonly fel: 'model' | 'relief'; readonly forma: object; readonly s?: number }>([
+    ['nou', { fel: 'model', forma: fA, s: 1 }],
+    ['acelasi', { fel: 'model', forma: fA, s: 1 }],
+    ['scara', { fel: 'model', forma: fA, s: 2 }],
+    ['alta', { fel: 'model', forma: fB, s: 1 }],
+    ['lipsa', { fel: 'model', forma: fA, s: 1 }],
+    ['motiv', { fel: 'model', forma: fA, s: 1 }],
+    ['relief', { fel: 'relief', forma: fR }],
+    ['relief-lipsa', { fel: 'relief', forma: fR }],
+  ]);
+  const tinute = new Map<string, { readonly forma: object; readonly s: number; readonly lipsa: boolean; readonly motiv?: string }>([
+    ['acelasi', { forma: fA, s: 1, lipsa: false }],
+    ['scara', { forma: fA, s: 1, lipsa: false }],
+    ['alta', { forma: fA, s: 1, lipsa: false }],
+    ['lipsa', { forma: fA, s: 1, lipsa: true }],
+    ['motiv', { forma: fA, s: 1, lipsa: false, motiv: 'x' }],
+    ['relief', { forma: fR, s: 1, lipsa: false }],
+    ['relief-lipsa', { forma: fR, s: 1, lipsa: true }],
+  ]);
+  assert.deepEqual(deIncarcat(forme, tinute), ['nou', 'scara', 'alta', 'lipsa', 'motiv']);
+});

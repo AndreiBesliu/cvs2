@@ -148,6 +148,7 @@ export const roEditare = {
   'editare.3d.model.gata-3d': 'Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la {adancime} mm sub ea',
   'editare.3d.model.redus-3d': 'Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la {adancime} mm sub ea; desenat la {pas} mm (o valoare pe {k} × {k} celule)',
   'editare.3d.model.lipsa-retea': 'Lipsește din acest browser rețeaua unui model 3D: modelul lui nu se arată',
+  'editare.3d.model.motiv-fisier': '„{fisier}”: {motiv}',
   'editare.3d.alegere': 'Ce arată vederea 3D: foaia sau un dop',
   'editare.3d.foaia': 'Foaia',
   'editare.3d.dopul': 'Dopul {n}',

@@ -147,6 +147,7 @@ export const enEditare = {
   'editare.3d.model.gata-3d': 'Model: the top of each relief and 3D model at the stock face; the deepest point {adancime} mm below it',
   'editare.3d.model.redus-3d': 'Model: the top of each relief and 3D model at the stock face; the deepest point {adancime} mm below it; drawn at {pas} mm (one value per {k} × {k} cells)',
   'editare.3d.model.lipsa-retea': 'The mesh of a 3D model is missing from this browser: its model is not shown',
+  'editare.3d.model.motiv-fisier': '"{fisier}": {motiv}',
   'editare.3d.alegere': 'What the 3D view shows: the sheet or a plug',
   'editare.3d.foaia': 'Sheet',
   'editare.3d.dopul': 'Plug {n}',
