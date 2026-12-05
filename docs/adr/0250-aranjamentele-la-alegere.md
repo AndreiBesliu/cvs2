@@ -475,3 +475,29 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   - Apoi, pe unirea cu `main` `e88dbc1e` (28.1↑c unită, 10.3↑m, 11.3↑b, 12.1↑f-2, 25.6↑, A.1): pornirea 107,1 kB (cu ușa
     111,1 / 115), totalul 730,2 / 800 (creșterea vine din `main`); bucata Atelierului 0,31 kB, cu pornirea și ușa 111,4
     / 115.
+- **28.1↑e, 05.12: zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete** (ideile turei a zecea, tabla
+  „Navigarea” a schițelor; prima felie a liniei în cloud, ramura `wip/28.1e-zoom`, din `main` `da61a062`):
+  - Aranjamentul are o zonă nouă, `panza`: grupuri care stau pe planșă, în colțurile zonei libere, printr-o cutie cât ea care
+    lasă clicul să treacă spre pânză. Grupul `ajutoare` stă sus, în stânga; grupul `zoom`, jos, în dreapta. Controlul nou
+    `ajutoare` e locul lui Lipire și Grilă: cât un aranjament îl are, modulul editării le pune acolo, cu numele la vedere,
+    nu lângă uneltele de desen. Insulele au zona goală (insula lor de zoom e a lui 28.5↑).
+  - În Atelier: Lipire și Grilă de 56 px, cu numele, cu pasul grilei lângă ele cât e pornită; +, − de 64 × 56 px și
+    „Arată toată foaia”, plin. „Arată toată foaia” a trecut din bara de jos pe planșă (o singură dată pe pagină). Pe
+    telefon (sub 40 rem), zoomul stă pe un rând, iar „Arată toată foaia” doar cu iconița: cu numele, rândul trecea de
+    planșă la 320 px.
+  - Acțiunile noi `vedere.mareste` și `vedere.micsoreaza` (Mărește, Micșorează): un pas de 25 % (`PAS_ZOOM`), în jurul
+    mijlocului zonei libere, deci foaia rămâne în vedere. Sunt în paletă în orice aranjament; fără taste (`+` cere Shift pe
+    tastaturile obișnuite, iar `Ctrl` + `+` e zoomul browserului): rotița rămâne zoomul de la tastatură și maus.
+  - Două degete pe pânză mută și apropie planșa, **în orice aranjament** (nu doar în Atelier: pe tabletă ajută oricum, iar
+    mausul nu trece pe acolo). Uneltele editării ascultă `pointerdown` pe fereastră, la captură, și opresc propagarea,
+    deci gestul ascultă tot acolo, printr-un dispecer pus la montarea pânzei (înaintea lor); logica vine la cerere
+    (`src/canvas/douaDegete.ts`, 0,74 kB). Primul deget lucrează ca până acum; la al doilea, gestul lui primește un
+    `pointercancel` (se anulează fără urme), iar cât stau amândouă jos, mișcările lor sunt ale gestului. Calculul,
+    pur: `src/canvas/gesturi.ts` (zoomul cu un pas, și pentru rotiță) și `vedereaCiupita`.
+  - **Rămas, cu recomandarea aplicată:** comutatorul **Ghidajele** din schiță (al treilea, lângă Lipire și Grilă) nu intră:
+    azi ghidajele nu se pot ascunde, deci ar fi o funcție nouă, nu o așezare. Recomandarea: o felie a lui, dacă owner-ul o
+    vrea după ce încearcă felia pe tabletă. Tot așa, eticheta plină rămâne „Arată toată foaia” (numele acțiunii din
+    registru), nu „Toată foaia” din schiță.
+  - Manualul: capitolele „Atelierul” și „Pânza” (ușile 126). Mărimea, față de `main` `da61a062`: pornirea 114,3 → 114,7 kB
+    (cu ușa și cu Atelierul 121,0 → 121,5 / 125), totalul 1 071,3 → 1 072,6 / 1 200; cu gestul în pornire, +0,83 kB, de
+    aceea la cerere.
