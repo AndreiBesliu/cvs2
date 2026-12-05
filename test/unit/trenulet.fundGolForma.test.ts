@@ -171,6 +171,8 @@ test('găurile: pătratul 40 cu gaura 16: un inel de celule, gaura trece, cu per
   // golul inelului: de la 1,5 la 6,5; peretele din jurul găurii, de la 6,5 la 12
   assert.deepEqual([[1.4, 20, 1], [1.6, 20, 1], [6.4, 20, 1], [6.6, 20, 1], [11.9, 20, 1], [12.1, 20, 1]].map((q) => plin(p, q as P3)), [true, false, false, true, true, false]);
   for (const q of locuri(p, 'locas')) assert.ok(tinut(p, q), `știftul de sub ${q} e ținut din două părți`);
+  // în colțul inelului se întâlnesc doar trei celule: niciun tub (la 2,7 de colțul (8, 8), unde ar fi peretele lui, e gol)
+  assert.equal(plin(p, [5.5, 7, 1]), false, 'niciun tub între trei celule');
   // pătratul 30, gaura 20, insula 10: doar insula are o celulă; inelul de 5 mm rămâne plin
   const ins = forma([drept(0, 0, 30, 30), drept(5, 5, 25, 25), drept(10, 10, 20, 20)]);
   assert.deepEqual(locuri(ins, 'locas'), [[15, 15]]);

@@ -85,10 +85,12 @@ test('„Dedesubt: Gol, cu tuburi” pe un dreptunghi de 16 × 32 mm: 8 celule, 
   await c.locator('#at-f-grila [data-v="foaie"]').click();
   await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,1 mm, cu știfturi și fundul gol pe grila foii');
   await c.locator('#at-adauga').click();
+  // fără știfturi, grila rămâne a fundului gol
+  await c.locator('#at-f-stifturi [data-v="nu"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,1 mm, cu fundul gol pe grila foii');
   // de la fundul gol la locașuri și înapoi la plin: alegerea e una singură
   await c.locator('#at-f-locasuri [data-v="da"]').click();
-  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,1 mm, cu știfturi și locașuri pe grila foii');
-  await c.locator('#at-f-stifturi [data-v="nu"]').click();
+  await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,1 mm, cu locașuri pe grila foii');
   await c.locator('#at-f-locasuri [data-v="nu"]').click();
   await expect(c.locator('#at-nume-piesa')).toHaveText('Formă din cvs2, 3,1 mm');
   await expect(c.locator('#at-f-grila')).toHaveCount(0);
