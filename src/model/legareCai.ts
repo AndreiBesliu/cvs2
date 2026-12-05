@@ -40,8 +40,14 @@ export type CerereLegare =
 
 export type { CapatCale } from './legareCapat.ts';
 
-/** Ce a rămas nelegat: punctele cu trei sau mai multe capete, perechile refuzate și golul peste prag. */
-export type NelegateLegare = { readonly t: number; readonly operatii: number; readonly piese: number; readonly impartite: number; readonly departe: number };
+/**
+ * Ce a rămas nelegat: punctele cu trei sau mai multe capete, perechile refuzate, golul peste prag și punțile refuzate (felurile
+ * legăturii, ca motivele lor; numărate și când altceva din alegere s-a legat, recenzia 10.3↑r-2).
+ */
+export type NelegateLegare = {
+  readonly t: number; readonly operatii: number; readonly piese: number; readonly impartite: number; readonly departe: number;
+  readonly nuSeIntalnesc: number; readonly coliniare: number; readonly nuIncape: number; readonly transformare: number; readonly degenerate: number;
+};
 
 /**
  * De ce nu s-a legat nimic: `toleranta` (opțiunile), `nimic` (nicio cale deschisă), `disparuta` (formele rândului nu mai sunt
@@ -49,10 +55,11 @@ export type NelegateLegare = { readonly t: number; readonly operatii: number; re
  * (trei capete într-un punct), `operatii`, `piese` („Degrupează întâi”), `impartita` (piesa pusă de mai multe ori),
  * `transformare` (un arc printr-o matrice neuniformă; o racordare sau o teșitură în prima cale întinsă neuniform),
  * `degenerata` (calea legată, fără arie), `nu-se-intalnesc` (felia 10.3↑q: capetele prelungite nu se întâlnesc în față),
+ * `coliniare` (capetele, spre golul dintre ele, pe aceeași dreaptă: o linie ruptă, fără colț de prelungit; recenzia 10.3↑r-2),
  * `nu-incape` (racordarea sau teșitura e mai mare decât capetele prelungite).
  */
 export type MotivLegare = 'toleranta' | 'nimic' | 'disparuta' | 'prea-departe' | 'multe' | 't' | 'operatii' | 'piese' | 'impartita' | 'transformare'
-  | 'degenerata' | 'nu-se-intalnesc' | 'nu-incape';
+  | 'degenerata' | 'nu-se-intalnesc' | 'coliniare' | 'nu-incape';
 
 export type RezultatLegare =
   | {
@@ -166,7 +173,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     });
   }
   const nelegate = { t: 0, operatii: 0, piese: 0, impartite, departe: 0 };
-  let transformare = 0, degenerate = 0, multe = false, nuSeIntalnesc = 0, nuIncape = 0;
+  let transformare = 0, degenerate = 0, multe = false, nuSeIntalnesc = 0, coliniare = 0, nuIncape = 0;
   let departe: number | null = null;
   /** De ce nu se leagă două căi (null: se leagă). */
   const refuz = (a: Cale, b: Cale): 'piese' | 'operatii' | null => (a.grup !== b.grup ? 'piese'
@@ -309,6 +316,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     const nou = construieste(L, cai, o);
     if (nou === 'transformare') { transformare++; continue; }
     if (nou === 'nu-se-intalnesc') { nuSeIntalnesc++; continue; }
+    if (nou === 'coliniare') { coliniare++; continue; }
     if (nou === 'nu-incape') { nuIncape++; continue; }
     const prima = cai[(L.cai.reduce((m, x) => ((cai[x.i] as Cale).k < (cai[m.i] as Cale).k ? x : m), L.cai[0] as { i: number; inv: boolean })).i] as Cale;
     if (!caleBuna(nou) || (nou.inchis && !areArie(nou, prima.e.matrice, tol))) { degenerate++; continue; }
@@ -325,7 +333,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
   }
   if (rezultate === 0) {
     const motiv: MotivLegare = nelegate.piese > 0 ? 'piese' : nelegate.operatii > 0 ? 'operatii' : transformare > 0 ? 'transformare'
-      : nuSeIntalnesc > 0 ? 'nu-se-intalnesc' : nuIncape > 0 ? 'nu-incape' : degenerate > 0 ? 'degenerata' : nelegate.t > 0 ? 't' : impartite > 0 && cai.length <= 1 ? 'impartita' : multe ? 'multe'
+      : nuSeIntalnesc > 0 ? 'nu-se-intalnesc' : coliniare > 0 ? 'coliniare' : nuIncape > 0 ? 'nu-incape' : degenerate > 0 ? 'degenerata' : nelegate.t > 0 ? 't' : impartite > 0 && cai.length <= 1 ? 'impartita' : multe ? 'multe'
         : departe !== null ? 'prea-departe' : impartite > 0 ? 'impartita' : 'nimic';
     return motiv === 'prea-departe' ? { ok: false, motiv, gol: departe as number } : { ok: false, motiv };
   }
@@ -337,7 +345,7 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     if (!nou) return { ok: false, motiv: 'degenerata' };
     piese.push(nou);
   }
-  return { ok: true, piese, sterse, cai: caiLegate, rezultate, inchise, nelegate };
+  return { ok: true, piese, sterse, cai: caiLegate, rezultate, inchise, nelegate: { ...nelegate, nuSeIntalnesc, coliniare, nuIncape, transformare, degenerate } };
 }
 
 /** Lanțul parcurs invers: căile în ordine inversă, fiecare întoarsă; legăturile, în ordine inversă. */
@@ -438,7 +446,7 @@ function construieste(L0: Lant, cai: readonly Cale[], o: OptiuniLegare): FormaCa
 
 /** Două puncte mai apropiate de atât (mm, în coordonatele primei căi) sunt același nod după punte. */
 const ACELASI = 1e-9;
-type EsecPunte = 'transformare' | 'nu-se-intalnesc' | 'nu-incape';
+type EsecPunte = 'transformare' | 'nu-se-intalnesc' | 'coliniare' | 'nu-incape';
 
 const minus = (a: Punct, b: Punct): Punct => ({ x: a.x - b.x, y: a.y - b.y });
 const cruce = (a: Punct, b: Punct): number => a.x * b.y - a.y * b.x;
@@ -490,7 +498,12 @@ function punte(coada: readonly VarfDoc[], cap: readonly VarfDoc[], o: OptiuniLeg
   // X = P + a·tA = Q − b·tB, cu a, b ≥ 0 (în fața capetelor).
   const w = minus(Q, P);
   const det = cruce(tA, tB);
-  if (Math.abs(det) < 1e-12) return 'nu-se-intalnesc';
+  // Paralele: pe aceeași dreaptă și spre golul dintre ele, o linie ruptă (refuzul își spune felul); altfel nu se întâlnesc.
+  if (Math.abs(det) < 1e-12) {
+    const lw = Math.hypot(w.x, w.y);
+    const pe = lw > 0 && Math.abs(cruce(tA, w)) <= 1e-9 * lw && tA.x * w.x + tA.y * w.y > 0 && tB.x * w.x + tB.y * w.y > 0;
+    return pe ? 'coliniare' : 'nu-se-intalnesc';
+  }
   const a = cruce(w, tB) / det, b = cruce(tA, w) / det;
   if (a < -ACELASI || b < -ACELASI) return 'nu-se-intalnesc';
   const X = { x: P.x + tA.x * a, y: P.y + tA.y * a };

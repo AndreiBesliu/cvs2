@@ -121,6 +121,40 @@ test('refuzurile: capetele nu se întâlnesc în față, paralele, racordarea ș
   assert.deepEqual(leagaCaile(L(), alese('a', 'b'), O({ legatura: 'racordare', raza: 0 })), { ok: false, motiv: 'toleranta' });
 });
 
+test('capete pe aceeași dreaptă (o linie ruptă): refuzul își spune felul, nu „nu se întâlnesc” (recenzia 10.3↑r-2)', () => {
+  const rupta = docDin(STOC, f('a', deschisa([0, 0], [50, 0])), f('b', deschisa([60, 0], [100, 0])));
+  for (const legatura of ['prelungire', 'racordare', 'tesitura'] as const) {
+    assert.deepEqual(leagaCaile(rupta, alese('a', 'b'), O({ legatura })), { ok: false, motiv: 'coliniare' }, legatura);
+  }
+  // Paralele, dar nu pe aceeași dreaptă: tot „nu se întâlnesc” (proba „paralele” de mai sus). Spate în spate nu există la două
+  // căi: lanțul întoarce a doua, deci capetele dinspre gol se privesc mereu.
+  // Linia le leagă, ca până acum.
+  aproape(puncte(forma(leagaCaile(rupta, alese('a', 'b'), OPTIUNI_LEGARE), 'a')), [[0, 0], [50, 0], [60, 0], [100, 0]], 'linia');
+});
+
+test('o punte refuzată se numără și când altceva din alegere se leagă (recenzia 10.3↑r-2)', () => {
+  // Pătratul din patru linii lipite se închide; cele două paralele, cu un gol, nu se întâlnesc la racordare.
+  const d = docDin(STOC,
+    f('p1', deschisa([0, 0], [40, 0])), f('p2', deschisa([40, 0], [40, 40])), f('p3', deschisa([40, 40], [0, 40])),
+    f('p4', deschisa([0, 40], [0, 0])), f('a', deschisa([100, 0], [150, 0])), f('b', deschisa([160, 10], [180, 10])));
+  const r = leagaCaile(d, alese('p1', 'p2', 'p3', 'p4', 'a', 'b'), O({ legatura: 'racordare', raza: 2 }));
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.deepEqual([r.cai, r.rezultate, r.inchise], [4, 1, 1]);
+  assert.equal(r.nelegate.nuSeIntalnesc, 1, JSON.stringify(r.nelegate));
+  assert.deepEqual([r.nelegate.coliniare, r.nelegate.nuIncape, r.nelegate.transformare, r.nelegate.degenerate], [0, 0, 0, 0]);
+  // La fel, o racordare care nu încape și capetele pe aceeași dreaptă.
+  const n = docDin(STOC,
+    f('p1', deschisa([0, 0], [40, 0])), f('p2', deschisa([40, 0], [40, 40])), f('p3', deschisa([40, 40], [0, 40])),
+    f('p4', deschisa([0, 40], [0, 0])), f('a', deschisa([100, 0], [150, 0])), f('b', deschisa([160, 10], [160, 50])));
+  const rn = leagaCaile(n, alese('p1', 'p2', 'p3', 'p4', 'a', 'b'), O({ legatura: 'racordare', raza: 20 }));
+  assert.ok(rn.ok && rn.nelegate.nuIncape === 1, JSON.stringify(rn));
+  const c = docDin(STOC,
+    f('p1', deschisa([0, 0], [40, 0])), f('p2', deschisa([40, 0], [40, 40])), f('p3', deschisa([40, 40], [0, 40])),
+    f('p4', deschisa([0, 40], [0, 0])), f('a', deschisa([100, 0], [150, 0])), f('b', deschisa([160, 0], [200, 0])));
+  const rc = leagaCaile(c, alese('p1', 'p2', 'p3', 'p4', 'a', 'b'), O({ legatura: 'prelungire' }));
+  assert.ok(rc.ok && rc.nelegate.coliniare === 1, JSON.stringify(rc));
+});
+
 test('o cale aleasă singură, închisă prin prelungire: pătratul de 40 × 40', () => {
   const d = docDin(STOC, f('u', deschisa([40, 10], [40, 0], [0, 0], [0, 40], [30, 40])));
   const fo = forma(leagaCaile(d, alese('u'), O({ legatura: 'prelungire' })), 'u');

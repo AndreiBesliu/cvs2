@@ -64,6 +64,11 @@ test('golul de 2 mm rămâne; un T rămâne nelegat; straturile diferite nu se l
   const fs = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'path1' }, { ...d([50, 0], [50, 40]), nume: 'path2' }]);
   assert.equal(fs.cai.length, 1);
   assert.equal(fs.cai[0]!.nume, 'path1');
+  // Numele e al căii celei mai devreme din fișier, nu al primei din lanț (recenzia 10.3↑r-2): „a” stă înaintea lui „b”, dar
+  // lanțul pleacă din „b” (capătul lui liber, (0, 0)); calea legată stă pe locul lui „a” și se numește „a”.
+  const ord = leagaCapeteleImport([{ ...d([50, 0], [50, 40]), nume: 'a' }, { ...d([0, 0], [50, 0]), nume: 'b' }]);
+  assert.equal(ord.cai.length, 1);
+  assert.equal(ord.cai[0]!.nume, 'a');
   const l = leagaCapeteleImport([{ ...d([0, 0], [50, 0]), nume: 'A' }, { ...d([50, 0], [50, 40]), nume: 'A' }], true);
   assert.equal(l.cai.length, 1);
   assert.equal(l.cai[0]!.nume, 'A');
