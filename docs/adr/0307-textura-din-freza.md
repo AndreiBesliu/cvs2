@@ -137,7 +137,7 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, după recomandările de mai sus: lucrarea 
 - **Scobitura în arc:** N = 2·⌈√(d / 0,005) / 2⌉ segmente egale (par, deci mijlocul e la −d), abaterea de la parabolă d / N².
 - **Drumul:** la fiecare scobitură, freza coboară de la 1 mm la față cu avansul de plonjare (prin aer), apoi taie scobitura;
   la capăt, Z sigur.
-- **Probele:** `test/unit/textura.test.ts` (13): raza tăieturii pe hârtie; textura regulată pe 100 × 20 („Centrul pe desen”, 40
+- **Probele:** `test/unit/textura.test.ts` (15): raza tăieturii pe hârtie; textura regulată pe 100 × 20 („Centrul pe desen”, 40
   de scobituri cu capetele exacte, zigzagul); „Înăuntru” cu r(1) = √5 (rândurile, capătul de 5,528 adânc de 0,5528); capătul
   lipit; vârfurile parabolei și ale V-ului; drumul și avansul; sămânța; marginile valorilor la întâmplare; pe oracolul simulării,
   nimic sub −d_max și nimic în afara desenului (bila, V-ul, toroidala; un inel cu gaură, din arce, rotit la 30°) și mijlocul
@@ -241,7 +241,7 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
   cheie necunoscută rămâne, la locul ei), cu distanța dintre rânduri a rândului; latura interior, fără urechi, rampă, intrări,
   degajări, decalare, canelură, încrucișări, fund plat, teșire sau pernă. Fără nicio schimbare, aceeași operație, octet cu octet.
   Trecută pe alt fel, textura pleacă.
-- **Probele:** `test/unit/export.textura.test.ts` (5), proba desenului în `export.desene.test.ts`, grupurile în
+- **Probele:** `test/unit/export.textura.test.ts` (6), proba desenului în `export.desene.test.ts`, grupurile în
   `export.grupuri.test.ts`; `test/e2e/export.textura.spec.ts` (2: fișa, refuzul, „Altă variantă”, forma, marginea, textura
   regulată pe oracol, redeschiderea; programul ferestrei egal cu al rolului). Cartonașele tăieturii sunt acum 10.
 - **Otrăvurile:** `test/otravuri/17.A-d.py`, 30 / 30, plus martorul, toate la prima rulare; sămânța (E03, E12) o prinde proba

@@ -2017,8 +2017,8 @@ does not have.
   fall over holes of the same depth, they come down together and the head plunges once (with the drilling steps). No drill
   comes down over a place without its hole, and the spindle tool stays above the face; a hole too deep for the bank stays
   with the cutter. The other holes use the row's cutter. The bank needs the controller's outputs: it works on **grblHAL** and
-  **FluidNC**; on the other posts the window warns you and **Export** says why not. With one file per cutter, the bank has
-  its own file, the first.
+  **FluidNC**; on the other posts the window warns you, and if any hole goes to the bank, **Export** says why not. With one
+  file per cutter, the bank has its own file, the first.
 
 **V-carve.** On closed outlines, Cut also offers **V-carve**: the V bit runs along the middle of the shape (its medial axis)
 and goes down at each point as far as fits between the walls: the depth is the distance to the nearest wall divided by

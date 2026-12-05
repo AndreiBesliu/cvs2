@@ -66,7 +66,7 @@ export const enExport = {
   'export.post.descarcat': 'The {nume} program is only downloaded: run it from its own controller (the app’s sender speaks the GRBL family).',
   'export.post.setari': 'Check on the controller before starting: {setari}.',
   'export.banca.nota': 'The drill bank is on ({n} drills, from Settings): holes at the centre the size of one of its drills are drilled by it, first, before the cutters; the rest by the row\'s cutter.',
-  'export.banca.post': '{nume} has no outputs for the drill bank: the export refuses it. Choose grblHAL or FluidNC, or turn the bank off in Settings.',
+  'export.banca.post': '{nume} has no outputs for the drill bank: if any hole goes to the bank, the export stops. Choose grblHAL or FluidNC, or turn the bank off in Settings.',
   'export.unitati': 'Units',
   'export.unitati.mm': 'mm',
   'export.unitati.inch': 'inch (5 decimals)',

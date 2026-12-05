@@ -68,9 +68,9 @@ Găurile băncii se grupează în **coborâri**. O coborâre e o poziție a axul
 - **niciun burghiu coborât peste un loc fără gaura lui:** un burghiu coborât în coborâre e mereu într-o pereche.
 
 Alegerea e **lacomă**: dintre pozițiile date de fiecare pereche posibilă, cea cu cele mai multe găuri; la egalitate, cea cu
-numerele de burghie cele mai mici (burghiele de lângă ax; altfel capul ar putea ieși din cursa mașinii), apoi cea mai mică pe Y,
-apoi pe X; găurile ei pleacă; până nu mai rămâne niciuna (fiecare gaură are cel puțin coborârea ei, cu un singur burghiu). Fiecare
-gaură, o singură dată.
+numerele de burghie cele mai mici (precizarea din 17.C↑c: burghiele de lângă ax; altfel capul ar putea ieși din cursa mașinii),
+apoi cea mai mică pe Y, apoi pe X; găurile ei pleacă; până nu mai rămâne niciuna (fiecare gaură are cel puțin coborârea ei, cu un
+singur burghiu). Fiecare gaură, o singură dată.
 
 ### §5 Programul
 

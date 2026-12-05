@@ -169,6 +169,7 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
     coada: readonly Bucata[], preaMari: string[], locuri: LocAsezat[], pune: (b: Bucata, f: FoaieDeUmplut, u: number, v: number) => void,
   ): Extract<PlanAsezare, { ok: true }> => {
     let rest = [...coada];
+    const ordinea = new Map(coada.map((b, k) => [b, k]));
     const umple = (f: FoaieDeUmplut): void => {
       const oriz = f.W >= f.H;
       const L = oriz ? f.W : f.H, G = oriz ? f.H : f.W;
@@ -177,7 +178,10 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
       const start = f.obstacole.reduce((a, o) => Math.max(a, oriz ? o.v1 + o.gy : o.u1 + o.gx), mG);
       const benziF: { readonly a: number; readonly g: number; p: number }[] = [];
       const ramase: Bucata[] = [];
-      for (const b of rest) {
+      // Cele mai groase întâi, după orientarea acestei foi (o foaie goală următoare poate sta altfel decât foaia țintă); la
+      // egalitate, ordinea cozii (cele mai mari întâi, sau a listei).
+      const peFoaie = [...rest].sort((a, b) => gros(b) - gros(a) || ordinea.get(a)! - ordinea.get(b)!);
+      for (const b of peFoaie) {
         if (!incape(b, f.W, f.H)) {
           ramase.push(b);
           continue;
@@ -219,8 +223,6 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
     const coada: Bucata[] = [];
     const preaMari: string[] = [];
     const W0 = tinta.stoc.latime, H0 = tinta.stoc.inaltime;
-    // Pe benzi, grosimea peste benzi e lățimea pe o foaie în picioare (benzile verticale), înălțimea pe una culcată.
-    const benziVerticale = W0 < H0;
     for (const i of instante) {
       const p = piese.get(i.piesa);
       const b0 = p ? bucata(p, i, i.rotire) : null;
@@ -232,8 +234,6 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
       else preaMari.push(i.id);
     }
     if (opt.ordinea === 'mari') coada.sort((a, b) => b.w * b.h - a.w * a.h);
-    // Pe benzi, cele mai groase întâi (grosimea peste benzi, după foaia țintă); la egalitate, ordinea de mai sus (sortarea e stabilă).
-    if (opt.asezarea === 'benzi') coada.sort((a, b) => (benziVerticale ? b.w - a.w : b.h - a.h));
 
     const locuri: LocAsezat[] = [];
     const pune = (b: Bucata, f: FoaieDeUmplut, u: number, v: number): void => {

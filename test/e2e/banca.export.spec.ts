@@ -11,8 +11,9 @@ const BANCA = { v: 1, pornita: true, pauza: 0.5, pornire: '', oprire: '', burghi
 
 /**
  * Banca de burghie la export (ADR 0309 §5, felia 17.C↑d): cu banca pornită în Setări (ținută în browser), fereastra o spune
- * lângă post; pe GRBL 1.1 avertizează că exportul o refuză, iar Exportă dă motivul; pe grblHAL, gaura cercului (în centru,
- * cât burghiul) se face cu banca, întâi: oracolul independent al băncii judecă octeții descărcați.
+ * lângă post; pe GRBL 1.1 avertizează că exportul se oprește dacă măcar o gaură ajunge la bancă, iar Exportă dă motivul; pe
+ * grblHAL, gaura cercului (în centru, cât burghiul) se face cu banca, întâi: oracolul independent al băncii judecă octeții
+ * descărcați.
  */
 test('banca de burghie la export: nota lângă post, refuzul pe GRBL 1.1, programul pe grblHAL judecat de oracolul băncii', async ({ page }) => {
   await page.addInitScript((b) => { localStorage.setItem('cncvs2.banca', JSON.stringify(b)); }, BANCA);
@@ -26,6 +27,8 @@ test('banca de burghie la export: nota lângă post, refuzul pe GRBL 1.1, progra
   await rand.locator('[data-camp="pas"]').fill('3');
   // GRBL 1.1 (implicit) n-are ieșiri: avertismentul lângă post, iar exportul se refuză, cu motivul.
   await expect(page.locator('[data-nota="banca-post"]')).toContainText('n-are ieșiri pentru banca de burghie');
+  // Postul refuză doar când măcar o gaură ajunge la bancă (recenzia 47557740877): nota nu spune că refuză oricum.
+  await expect(page.locator('[data-nota="banca-post"]')).toContainText('dacă măcar o gaură ajunge la bancă, exportul se oprește');
   await page.locator('[data-buton="exporta"]').click();
   await expect(page.getByTestId('export-stare')).toContainText('n-are ieșiri pentru banca de burghie');
   // grblHAL: nota, apoi programul.

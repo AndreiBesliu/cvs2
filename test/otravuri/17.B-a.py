@@ -16,12 +16,13 @@ AT = 'src/app/asezareTinuta.ts'
 DA = 'src/app/DialogAsezare.tsx'
 
 o('B00', AS, 'export const ASEZARE_MAXIM = 1000;', 'export const ASEZARE_MAXIM = 1000;\nconst NEFOLOSIT_B = 1;', 'u', 'martorul (trebuie să scape)')
-o('B01', AS, "    if (opt.asezarea === 'benzi') coada.sort((a, b) => (benziVerticale ? b.w - a.w : b.h - a.h));\n", '', 'u',
-  'pe benzi, fără cele mai groase întâi')
+# B01 și B02, mutate pe 05.12 pe sortarea pe fiecare foaie (reparația din recenzia 47557740877, `17.B-a2.py`).
+o('B01', AS, '      const peFoaie = [...rest].sort((a, b) => gros(b) - gros(a) || ordinea.get(a)! - ordinea.get(b)!);',
+  '      const peFoaie = [...rest];', 'u', 'pe benzi, fără cele mai groase întâi')
 # B02 de la prima rulare (fără grosimea benzii în potrivire) era echivalentă: bucățile vin cele mai groase întâi, deci încap
 # mereu în grosimea benzilor de dinainte. Condiția, scoasă din cod; în locul ei, ordinea întoarsă.
-o('B02', AS, "    if (opt.asezarea === 'benzi') coada.sort((a, b) => (benziVerticale ? b.w - a.w : b.h - a.h));",
-  "    if (opt.asezarea === 'benzi') coada.sort((a, b) => (benziVerticale ? a.w - b.w : a.h - b.h));", 'u', 'pe benzi, cele mai subțiri întâi')
+o('B02', AS, '      const peFoaie = [...rest].sort((a, b) => gros(b) - gros(a) || ordinea.get(a)! - ordinea.get(b)!);',
+  '      const peFoaie = [...rest].sort((a, b) => gros(a) - gros(b) || ordinea.get(a)! - ordinea.get(b)!);', 'u', 'pe benzi, cele mai subțiri întâi')
 o('B03', AS, '        let banda = benziF.find((x) => x.p + lung(b) <= L - mL + EPS);',
   '        let banda = benziF.find((x) => x.p + lung(b) <= L + EPS);', 'u', 'banda trece de marginea foii')
 o('B04', AS, '          const a = ultima ? ultima.a + ultima.g + dG : start;', '          const a = ultima ? ultima.a + ultima.g : start;', 'u',

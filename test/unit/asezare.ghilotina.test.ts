@@ -116,6 +116,31 @@ test('piesele rămase pe foaie ocupă o bandă întreagă (cu freza lor); benzil
   assert.equal(p.foiNoi, 1);
 });
 
+test('pe hârtie, o foaie goală următoare cu altă orientare: cele mai groase întâi după orientarea ei (recenzia 47557740877)', () => {
+  // f1 (300 × 200, culcată) e plină: R (280 × 180) rămâne la (10, 10), deci banda ei merge până la 195 și nimic nu mai încape.
+  // f2 (200 × 300, în picioare, goală): benzile pe verticală, deci grosimea e lățimea. P1 40 × 60, P2 80 × 50, Q1…Q4 40 × 50,
+  // Q5 40 × 70. După f1 (cele mai înalte întâi: Q5, P1, P2, Q1…Q4), Q5 ar deschide banda 1 groasă de 40, P2 ar intra în ea pe
+  // lungime (u 10…90), iar banda 2 ar începe la 55, peste P2. Pe f2, cele mai late întâi, iar la egalitate ordinea listei (P1,
+  // Q1…Q5): P2 deschide banda 1 (x 10, lată de 80): P2 la y 10, P1 la 65, Q1 la 130, Q2 la 185, Q3 la 240 (240 + 50 = 290);
+  // Q4 nu mai încape (295 + 50 > 290): banda 2, la x 10 + 80 + 5 = 95: Q4 la 10, Q5 la 65.
+  const p0: Array<[string, number, number]> = [
+    ['P1', 40, 60], ['P2', 80, 50], ...[1, 2, 3, 4].map((k): [string, number, number] => [`Q${k}`, 40, 50]), ['Q5', 40, 70],
+  ];
+  const doc = proiect(
+    [foaie('f1', [inst('iR', 'R', 10, 10), ...p0.map(([n]) => inst(`i${n}`, n))]), foaie('f2', [], 200, 300)],
+    [dreptunghi('R', 280, 180), ...p0.map(([n, l, h]) => dreptunghi(n, l, h))],
+  );
+  const p = bun(planAsezare(doc, p0.map(([n]) => `i${n}`), 'f1', benzi()));
+  assert.deepEqual(loc(p), {
+    iP2: [10, 10, 'f2'], iP1: [10, 65, 'f2'], iQ1: [10, 130, 'f2'], iQ2: [10, 185, 'f2'], iQ3: [10, 240, 'f2'],
+    iQ4: [95, 10, 'f2'], iQ5: [95, 65, 'f2'],
+  });
+  assert.equal(p.foiNoi, 0);
+  const c = cutii(doc, p, 'f2');
+  assert.equal(preaAproape(c, 5, 5), null);
+  assert.ok(trepte(c) <= 2);
+});
+
 test('rotirea pe benzi: încearcă ambele orientări și o ia pe cea care pune mai multe pe prima foaie', () => {
   // Foaia în picioare (200 × 300), 8 piese 40 × 150. Fără rotire: benzile verticale, groase de 40 (x 10, 55, 100, 145), câte o
   // piesă pe bandă (165 + 150 > 290): 4 + 4. Rotite (150 × 40): o bandă groasă de 150, piesele la y 10, 55, 100, 145, 190, 235:
@@ -147,6 +172,41 @@ test('pe foi la întâmplare: fiecare foaie așezată pe benzi se desparte cu gh
       const c = cutii(doc, p, f);
       assert.ok(trepte(c) <= 2, `cazul ${caz}, foaia ${f}: ${trepte(c)} trepte`);
       assert.equal(preaAproape(c, o.distantaX, o.distantaY), null, `cazul ${caz}, foaia ${f}: prea aproape`);
+      for (const b of c) {
+        assert.ok(b.x0 >= o.margineX - 1e-6 && b.x1 <= W - o.margineX + 1e-6 && b.y0 >= o.margineY - 1e-6 && b.y1 <= H - o.margineY + 1e-6, `cazul ${caz}: în afara marginilor`);
+      }
+    }
+  }
+});
+
+test('la întâmplare, cu foaia țintă ocupată pe alocuri și o foaie goală următoare de altă mărime și orientare: fără suprapuneri, în 2 trepte', () => {
+  let s = 777;
+  const r = (): number => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+  for (let caz = 0; caz < 80; caz++) {
+    const W1 = 200 + Math.floor(r() * 300), H1 = 200 + Math.floor(r() * 300);
+    const W2 = 150 + Math.floor(r() * 350), H2 = 150 + Math.floor(r() * 350);
+    const n = 4 + Math.floor(r() * 30);
+    const piese = Array.from({ length: n }, (_, k) => dreptunghi(`p${k}`, 10 + Math.floor(r() * 120), 10 + Math.floor(r() * 120)));
+    // R rămâne pe foaia țintă, lipit de colțul de la care se așază, cât o parte din foaie (uneori toată).
+    const rw = 40 + Math.floor(r() * (W1 - 60)), rh = 40 + Math.floor(r() * (H1 - 60));
+    const colt = (['stanga-sus', 'dreapta-sus', 'stanga-jos', 'dreapta-jos'] as const)[caz % 4]!;
+    const rx = colt.startsWith('stanga') ? 10 : W1 - 10 - rw, ry = colt.endsWith('jos') ? 10 : H1 - 10 - rh;
+    const doc = proiect(
+      [foaie('f1', [inst('iR', 'R', rx, ry), ...piese.map((x) => inst(`i${x.id}`, x.id))], W1, H1), foaie('f2', [], W2, H2)],
+      [dreptunghi('R', rw, rh), ...piese],
+    );
+    const o = benzi({ colt, margineX: Math.floor(r() * 12), margineY: Math.floor(r() * 12), distantaX: 3 + Math.floor(r() * 8), distantaY: 3 + Math.floor(r() * 8) });
+    const p = bun(planAsezare(doc, piese.map((x) => `i${x.id}`), 'f1', o));
+    assert.equal(p.locuri.length + p.preaMari.length, n, `cazul ${caz}`);
+    for (const f of new Set(p.locuri.map((l) => l.foaie))) {
+      const [W, H] = f === 'f2' ? [W2, H2] : [W1, H1];
+      const c = cutii(doc, p, f);
+      assert.ok(trepte(c) <= 2, `cazul ${caz}, foaia ${f}: ${trepte(c)} trepte`);
+      const cuR = f === 'f1' ? [...c, { x0: rx, y0: ry, x1: rx + rw, y1: ry + rh }] : c;
+      assert.equal(preaAproape(cuR, o.distantaX, o.distantaY), null, `cazul ${caz}, foaia ${f}: prea aproape`);
       for (const b of c) {
         assert.ok(b.x0 >= o.margineX - 1e-6 && b.x1 <= W - o.margineX + 1e-6 && b.y0 >= o.margineY - 1e-6 && b.y1 <= H - o.margineY + 1e-6, `cazul ${caz}: în afara marginilor`);
       }

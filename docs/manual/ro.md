@@ -1949,7 +1949,8 @@ operației, scrisă doar cu mișcări simple (G0, G1, G2, G3), fără ciclurile 
   adâncime, coboară împreună, iar capul coboară o dată (cu pașii găuririi). Niciun burghiu nu coboară peste un loc fără gaura
   lui, iar scula din ax rămâne deasupra feței; o gaură prea adâncă pentru bancă rămâne frezei. Restul găurilor, cu freza
   rândului. Banca cere ieșirile controlerului: pe **grblHAL** și **FluidNC** merge, pe celelalte posturi fereastra te
-  avertizează, iar **Exportă** spune de ce nu. Cu câte un fișier pe freză, banca are fișierul ei, primul.
+  avertizează, iar dacă măcar o gaură ajunge la bancă, **Exportă** spune de ce nu. Cu câte un fișier pe freză, banca are
+  fișierul ei, primul.
 
 **V-carve-ul.** Pe contururi închise, Tăietura are și **V-carve**: freza în V merge pe mijlocul formei (axa ei medială) și
 coboară în fiecare punct cât încape între pereți: adâncimea e distanța până la cel mai apropiat perete împărțită la

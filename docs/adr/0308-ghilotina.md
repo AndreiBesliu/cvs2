@@ -104,10 +104,10 @@ așezării (`cncvs2.asezare`). §2 folosește ce există: căi deschise, profil 
 
 Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
 
-- **Modelul** (`src/model/asezare.ts`): `OptiuniAsezare.asezarea` (`libera`, implicit, sau `benzi`); pe benzi, cele mai groase
-  bucăți întâi (sortarea stabilă, deci la egalitate ordinea aleasă), fiecare în prima bandă cu loc pe lungime (grosimea nu mai
-  trebuie judecată: bucățile vin cele mai groase întâi, deci încap în orice bandă de dinainte; o otravă care o scotea a ieșit
-  echivalentă, iar condiția a plecat), altfel o bandă nouă după ultima, cu distanța; benzile de-a lungul laturii lungi a fiecărei
+- **Modelul** (`src/model/asezare.ts`): `OptiuniAsezare.asezarea` (`libera`, implicit, sau `benzi`); pe benzi, pe fiecare foaie,
+  cele mai groase bucăți întâi, după orientarea ei (la egalitate, ordinea aleasă; reparația din recenzia 47557740877, mai jos),
+  fiecare în prima bandă cu loc pe lungime (grosimea nu mai trebuie judecată: bucățile vin cele mai groase întâi, deci încap în
+  orice bandă de dinainte a foii; o otravă care o scotea a ieșit echivalentă, iar condiția a plecat), altfel o bandă nouă după ultima, cu distanța; benzile de-a lungul laturii lungi a fiecărei
   foi; piesele rămase pe foaie ocupă o bandă de la colț până la latura lor cea mai depărtată, plus distanța lor; ce nu încape trece
   pe foile următoare goale, apoi pe foi noi. **Rotirea pe benzi** încearcă ambele preferințe (latura lungă de-a lungul benzilor sau
   peste ele) și o ia pe cea care pune mai multe (aceeași judecată ca azi); pe o foaie în picioare, piesele 40 × 150 culcate dau 6 + 2
@@ -120,6 +120,17 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
   în margini; alegerea ținută); `asezare.spec.ts` (fereastra, pe hârtie).
 - **Otrăvurile:** `test/otravuri/17.B-a.py`, 12 / 12, plus martorul (B02 de la prima rulare, echivalentă, înlocuită).
 - Documentul nu se schimbă; nimic pe server.
+
+**Reparația din recenzia 47557740877 (05.12, felia 17.B↑a-2).** Bucățile se sortau o singură dată, după grosimea pe foaia țintă,
+dar fiecare foaie goală următoare își alege singură direcția benzilor (după latura ei lungă). Pe o foaie următoare cu altă
+orientare, „cele mai groase întâi” nu mai ținea, iar fără condiția pe grosime o bucată lată intra pe lungime într-o bandă mai
+îngustă, iar banda următoare începea peste ea (ținta culcată 300 × 200 plină, apoi o foaie goală în picioare 200 × 300: P2, lată
+de 80, în banda de 40 a lui P1, iar banda 2 la 55). Acum fiecare foaie își sortează coada după grosimea pe ea, cu ordinea aleasă la
+egalitate; pe foaia țintă și pe foile noi (ca ea), ordinea e chiar cea de dinainte, deci planurile de azi rămân aceleași (placa
+17, octet cu octet). Probele (`asezare.ghilotina.test.ts`, 10): o foaie următoare în picioare, pe hârtie, cu o egalitate de
+grosime care cere ordinea listei; 80 de cazuri la întâmplare, cu ținta ocupată pe alocuri de o piesă rămasă și o foaie goală
+următoare de altă mărime și orientare: fără suprapuneri (și față de piesa rămasă), în cel mult 2 trepte, în margini. Amândouă
+cădeau pe codul de dinainte. Otrăvurile: `test/otravuri/17.B-a2.py`; B01 și B02 din `17.B-a.py`, mutate pe sortarea nouă.
 
 ## Implementarea (17.B↑b)
 
