@@ -170,3 +170,25 @@ test('Racordarea din opțiunile legării: raza 20 nu încape, raza 4 leagă cu u
   await expect(panou.locator('[data-legare="legatura-racordare"]')).toHaveAttribute('aria-checked', 'true');
   await expect(panou.locator('[data-legare="raza"]')).toHaveValue('4');
 });
+
+for (const locale of ['ro-RO', 'en-US'] as const) {
+  test.describe(locale, () => {
+    test.use({ locale, viewport: { width: 1280, height: 720 } });
+    test('panoul opțiunilor, cu racordarea aleasă, încape la 1280 × 720 cu fontul lat; textul felurilor legăturii stă în butoane', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
+      await page.locator('[data-editare="optiuni-legare"]').click();
+      const panou = page.getByTestId('panou-legare');
+      await panou.locator('[data-legare="legatura-racordare"]').click();
+      await panou.locator('[data-legare="gol-prag"]').click();
+      await expect(panou.locator('[data-legare="raza"]')).toBeVisible();
+      const cutie = await panou.boundingBox();
+      expect(cutie !== null && cutie.y + cutie.height <= 720 && cutie.x + cutie.width <= 1280, `panoul în fereastră: ${JSON.stringify(cutie)}`).toBe(true);
+      const butoane = panou.locator('[data-legare^="legatura-"]');
+      await expect(butoane).toHaveCount(5);
+      // Textul fiecărui fel stă în butonul lui (strânse pe un rând, „Prelungire” ieșea peste „Racordare”).
+      const iesite = await butoane.evaluateAll((bs) => bs.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent));
+      expect(iesite, 'felurile cu textul ieșit din buton').toEqual([]);
+    });
+  });
+}

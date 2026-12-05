@@ -33,7 +33,7 @@ export function PanouLegare({ poate, onLeaga, onInchide }: {
   const marimeRea = (o.legatura === 'racordare' && (raza === null || !marimeLegaturaBuna(raza)))
     || (o.legatura === 'tesitura' && (tesitura === null || !marimeLegaturaBuna(tesitura)));
   const radio = <K extends string>(nume: string, valori: readonly K[], ales: K, eticheta: (k: K) => string, schimba: (k: K) => void): ReactElement => (
-    <div className="fel-retea" role="radiogroup" aria-label={t(`editare.legare.${nume}` as 'editare.legare.gol')}>
+    <div className={valori.length > 3 ? 'fel-retea fel-rupt' : 'fel-retea'} role="radiogroup" aria-label={t(`editare.legare.${nume}` as 'editare.legare.gol')}>
       {valori.map((k) => (
         <button key={k} type="button" role="radio" aria-checked={ales === k} aria-pressed={ales === k} data-legare={`${nume}-${k}`}
           onClick={() => { schimba(k); }}>
