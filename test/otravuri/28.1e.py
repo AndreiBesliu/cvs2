@@ -35,6 +35,12 @@ o('U05', DD, 'return cuPunctul(scara, p, (a1.x + b1.x) / 2, (a1.y + b1.y) / 2);'
   'planșa urmează un singur deget, nu mijlocul lor')
 o('U06', DD, 'const scara = d0 > 0 ? inMargini((v0.scara * d1) / d0) : v0.scara;', 'const scara = inMargini((v0.scara * d1) / d0);', 'zoom',
   'degetele pornite din același punct împart la zero')
+# Mutată din e2e pe 05.12: în aplicație, un gest al primului deget rămas agățat iese la iveală abia la mișcarea următoare a
+# mausului (scăpase în `atelier.zoom.spec.ts`); proba unitară a modulului o prinde direct.
+o('U07', DD, '      anulate.add(c);\n      el.dispatchEvent(c);\n', '', 'zoom',
+  'gestul primului deget (cadrul, mutarea, desenul) rămâne agățat după cele două degete')
+o('U08', DD, "e.pointerType === 'touch' && !anulate.has(e)", "e.pointerType === 'touch'", 'zoom',
+  'pointercancel-ul trimis primului deget e luat drept un deget ridicat: gestul se oprește din prima')
 # Datele aranjamentului, registrul și manualul (unitare).
 o('A01', AT, "      { id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] },\n",
   '', 'aranjament', 'Atelierul pierde zoomul de pe planșă (și „Arată toată foaia”)')
@@ -55,8 +61,6 @@ o('E02', PZ, 'const sx = z ? z.x + z.w / 2 : marime.latime / 2, sy = z ? z.y + z
   'const sx = marime.latime / 2, sy = marime.inaltime / 2;', 'e2e', 'zoomul în jurul pânzei întregi, nu al zonei libere (foaia fuge sub panouri)')
 o('E03', PZ, "const perechi = [['pointerdown', jos], ['pointermove', misca], ['pointerup', sus], ['pointercancel', sus]] as const;",
   "const perechi = [['pointermove', misca], ['pointerup', sus], ['pointercancel', sus]] as const;", 'e2e', 'două degete nu fac nimic')
-o('E04', DD, '      anulate.add(c);\n      el.dispatchEvent(c);\n', '', 'e2e',
-  'gestul primului deget (cadrul, mutarea) rămâne agățat după cele două degete')
 o('E05', ED, "              {locAjutoare ? <span className=\"nume-ajutor\" aria-hidden=\"true\">{t('editare.lipire')}</span> : null}\n", '', 'e2e',
   'Lipire fără nume pe planșă')
 o('E06', ED, '            {locAjutoare ? null : ajutoare}\n', '            {ajutoare}\n', 'e2e', 'Lipire și Grilă de două ori: și în coloana uneltelor')
@@ -64,8 +68,9 @@ o('E07', CS, "  min-width: 64px;\n  min-height: 56px;\n  justify-content: center
   '+ și − mai mici decât ținta de 64 × 56 px a Atelierului')
 o('E08', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] {\n    flex-direction: row;\n  }\n", '', 'e2e',
   'pe telefon, zoomul pe coloană')
-o('E09', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: absolute;",
-  "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: static;", 'e2e',
+# Întărită pe 05.12: doar `position: static` lăsa eticheta tăiată la 1 px (scăpase).
+o('E09', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);",
+  "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: static;\n    white-space: nowrap;", 'e2e',
   'pe telefon, „Arată toată foaia” cu numele: rândul trece de planșă la 320 px')
 o('E10', ST, '  min-height: 0;\n  pointer-events: none;\n}\n\n.pe-panza > .grup {', '  min-height: 0;\n}\n\n.pe-panza > .grup {', 'e2e',
   'cutia de pe planșă oprește atingerile (și clicurile) înainte de pânză')

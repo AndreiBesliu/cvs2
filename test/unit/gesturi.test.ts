@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PAS_ZOOM, zoomInJurul } from '../../src/canvas/gesturi.ts';
-import { vedereaCiupita } from '../../src/canvas/douaDegete.ts';
+import { douaDegete, vedereaCiupita } from '../../src/canvas/douaDegete.ts';
 import { SCARA_MAXIMA, SCARA_MINIMA, type Vedere } from '../../src/canvas/protocol.ts';
 
 /** Punctul foii (mm) de sub un pixel al pânzei, ca în `Panza.laDocument`. */
@@ -81,4 +81,69 @@ test('vedereaCiupita: degetele în același punct nu împart la zero; scara răm
   assert.equal(n.scara, 2);
   const departe = vedereaCiupita({ scara: 900, tx: 0, ty: 0 }, { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 0 }, { x: 1000, y: 0 });
   assert.equal(departe.scara, SCARA_MAXIMA);
+});
+
+/** Un eveniment de indicator, ca în browser: ținta, felul, id-ul, locul; ține minte dacă a fost oprit. */
+type InitEv = { pointerId: number; pointerType: string; clientX: number; clientY: number };
+class Ev {
+  opritaPropagarea = false;
+  readonly cancelable = true;
+  readonly type: string;
+  readonly init: InitEv;
+  readonly target: unknown;
+  constructor(type: string, init: InitEv, target: unknown = null) {
+    this.type = type;
+    this.init = init;
+    this.target = target;
+  }
+  get pointerId(): number { return this.init.pointerId; }
+  get pointerType(): string { return this.init.pointerType; }
+  get clientX(): number { return this.init.clientX; }
+  get clientY(): number { return this.init.clientY; }
+  stopImmediatePropagation(): void { this.opritaPropagarea = true; }
+  preventDefault(): void { /* nimic */ }
+}
+
+test('douaDegete: primul deget trece; al doilea oprește evenimentul, trimite un pointercancel pentru primul și pornește ciupirea', () => {
+  const trimise: Ev[] = [];
+  const g = globalThis as unknown as { PointerEvent?: unknown };
+  const vechi = g.PointerEvent;
+  g.PointerEvent = Ev;
+  try {
+    const panza = {
+      getBoundingClientRect: () => ({ left: 10, top: 20 }),
+      dispatchEvent: (e: Ev) => { trimise.push(e); return true; },
+    };
+    const vederi: Vedere[] = [];
+    const a = douaDegete(() => panza as unknown as HTMLCanvasElement, () => ({ scara: 2, tx: 0, ty: 0 }), (v) => { vederi.push(v); });
+    const ev = (type: string, id: number, x: number, y: number, tip = 'touch'): Ev => new Ev(type, { pointerId: id, pointerType: tip, clientX: x, clientY: y }, panza);
+    const unu = ev('pointerdown', 7, 110, 120);
+    a.jos(unu as unknown as PointerEvent);
+    assert.equal(unu.opritaPropagarea, false, 'primul deget ajunge la unelte');
+    assert.equal(trimise.length, 0);
+    const doi = ev('pointerdown', 8, 210, 120);
+    a.jos(doi as unknown as PointerEvent);
+    assert.equal(doi.opritaPropagarea, true, 'al doilea deget nu ajunge la unelte');
+    assert.equal(trimise.length, 1);
+    assert.equal(trimise[0]?.type, 'pointercancel');
+    assert.equal(trimise[0]?.pointerId, 7);
+    // Pointercancel-ul trimis de gest nu e luat drept ridicarea unui deget.
+    a.sus(trimise[0] as unknown as PointerEvent);
+    const m = ev('pointermove', 8, 310, 120);
+    a.misca(m as unknown as PointerEvent);
+    assert.equal(m.opritaPropagarea, true);
+    aproape(vederi.at(-1)?.scara ?? 0, 4, 'degetele depărtate de două ori');
+    // Un deget ridicat încheie gestul; celălalt nu mai ajunge la unelte până nu se ridică și el.
+    a.sus(ev('pointerup', 7, 110, 120) as unknown as PointerEvent);
+    const ramas = ev('pointermove', 8, 320, 120);
+    a.misca(ramas as unknown as PointerEvent);
+    assert.equal(ramas.opritaPropagarea, true);
+    a.sus(ev('pointerup', 8, 320, 120) as unknown as PointerEvent);
+    // Mausul nu trece pe aici.
+    const maus = ev('pointerdown', 1, 50, 50, 'mouse');
+    a.jos(maus as unknown as PointerEvent);
+    assert.equal(maus.opritaPropagarea, false);
+  } finally {
+    g.PointerEvent = vechi;
+  }
 });
