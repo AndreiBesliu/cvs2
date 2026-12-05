@@ -6,8 +6,10 @@ import { cuPunctul, inMargini, subPixel, type Punct } from './gesturi.ts';
  * de pânză, care pune la montare doar un dispecer pe fereastră (la captură, deci înaintea uneltelor editării, care ascultă tot
  * acolo și opresc propagarea): ordinea rămâne a pânzei, oricând ar sosi bucata asta.
  *
- * Primul deget merge ca până acum (alege, începe cadrul, desenează); la al doilea, gestul lui primește un `pointercancel` (deci
- * se anulează, fără urme), iar cât stau cele două degete jos, mișcările lor sunt doar ale gestului. Un deget ridicat îl
+ * Primul deget merge ca până acum (alege, începe cadrul, desenează); la al doilea, gestul lui primește un `pointercancel`: o
+ * tragere, un cadru sau o formă începută se lasă. Ce a făcut o unealtă chiar la apăsare rămâne (selecția a ales forma de sub
+ * deget, Arcul a pus un punct, Cote a pus primul capăt sau a ales o cotă): al doilea deget nu se poate ști dinainte. Cât stau
+ * cele două degete jos, mișcările lor sunt doar ale gestului. Un deget ridicat îl
  * încheie; cel rămas nu mai pornește nimic până nu se ridică și el. Mausul și creionul nu trec pe aici.
  */
 

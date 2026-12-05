@@ -213,3 +213,49 @@ test('două degete pornite pe o formă: forma nu se mută și nu rămâne niciun
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   await context.close();
 });
+
+test('unealta Cote: un capăt tras de primul deget, apoi al doilea deget: tragerea se lasă, cota rămâne cum era (recenzia 47508029922)', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 720 }, locale: 'ro-RO' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('[data-editare="lipire"]')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  const strat = page.getByTestId('strat-cote');
+  const cote = strat.locator('g[data-cota]');
+  await page.locator('[data-unealta="cote"]').click();
+  await expect(strat).toHaveAttribute('data-fel', /.+/);
+  // Cota orizontală pe vârfurile de sus ale dreptunghiului (20, 80) – (120, 80), cu linia la Y 95 (ca în `cote.spec.ts`).
+  for (const p of [{ x: 21, y: 79 }, { x: 119, y: 80.5 }, { x: 70, y: 95 }]) {
+    const s = (await ecran(page, await vedere(page)))(p.x, p.y);
+    await page.mouse.move(s.x, s.y, { steps: 2 });
+    await page.mouse.click(s.x, s.y);
+  }
+  await expect(cote).toHaveCount(1);
+  await expect(cote.first()).toHaveAttribute('data-text', '100');
+  const v0 = await vedere(page);
+  const la = await ecran(page, v0);
+  // Alegerea cotei: un clic pe linia ei.
+  const linie = la(70, 95);
+  await page.mouse.click(linie.x, linie.y);
+  await expect(strat).toHaveAttribute('data-aleasa', /.+/);
+  // Primul deget pe capătul din dreapta, tras 60 px la dreapta: tragerea a pornit.
+  const capat = la(120, 80);
+  const cdp = await context.newCDPSession(page);
+  const unu = (dx: number) => ({ x: capat.x + dx, y: capat.y, id: 1 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [unu(0)] });
+  for (const dx of [10, 30, 60]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [unu(dx)] });
+  await expect(strat).toHaveAttribute('data-trage', '');
+  // Al doilea deget, apoi amândouă se depărtează și se ridică.
+  const doi = (dx: number) => ({ x: capat.x - 150 - dx, y: capat.y + 80, id: 2 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [unu(60), doi(0)] });
+  for (const k of [1, 2, 3, 4]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [unu(60 + 20 * k), doi(20 * k)] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+  await expect.poll(async () => (await vedere(page)).scara).not.toBeCloseTo(v0.scara, 3);
+  // Nimic agățat: tragerea s-a lăsat, iar cota din document e cea de dinainte.
+  await expect(strat).not.toHaveAttribute('data-trage', '');
+  await expect(cote).toHaveCount(1);
+  await expect(cote.first()).toHaveAttribute('data-text', '100');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+  await context.close();
+});

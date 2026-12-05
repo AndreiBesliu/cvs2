@@ -25,6 +25,7 @@ AP = 'src/app/App.tsx'
 ED = 'src/app/Editare.tsx'
 CS = 'src/ui/atelier.css'
 ST = 'src/app/stil.css'
+CO = 'src/app/Cote.tsx'
 
 # Zoomul și ciupirea, pe hârtie (unitare).
 o('U01', GE, 'export const PAS_ZOOM = 1.25;', 'export const PAS_ZOOM = 1.5;', 'zoom', 'pasul butoanelor nu e 25 %')
@@ -76,6 +77,9 @@ o('E09', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-gr
 # jumătate a regulii: butoanele de pe planșă își iau înapoi clicurile.
 o('E10', ST, ".pe-panza button,\n.pe-panza input {\n  pointer-events: auto;\n", ".pe-panza button,\n.pe-panza input {\n", 'e2e',
   'butoanele de pe planșă nu primesc clicurile: + și Lipire nu fac nimic')
+# După recenzia 47508029922: Cote ascultă `pointercancel`, ca un capăt tras de primul deget să se lase.
+o('E11', CO, "    window.addEventListener('pointercancel', anuleaza, true);\n", '', 'e2e',
+  'unealta Cote: un capăt tras de primul deget rămâne desenat după gestul cu două degete')
 
 SETURI = {
     'zoom': ['test/unit/gesturi.test.ts'],

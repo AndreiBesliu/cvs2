@@ -492,8 +492,17 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     mausul nu trece pe acolo). Uneltele editării ascultă `pointerdown` pe fereastră, la captură, și opresc propagarea,
     deci gestul ascultă tot acolo, printr-un dispecer pus la montarea pânzei (înaintea lor); logica vine la cerere
     (`src/canvas/douaDegete.ts`, 0,74 kB). Primul deget lucrează ca până acum; la al doilea, gestul lui primește un
-    `pointercancel` (se anulează fără urme), iar cât stau amândouă jos, mișcările lor sunt ale gestului. Calculul,
-    pur: `src/canvas/gesturi.ts` (zoomul cu un pas, și pentru rotiță) și `vedereaCiupita`.
+    `pointercancel`, iar cât stau amândouă jos, mișcările lor sunt ale gestului. Calculul, pur: `src/canvas/gesturi.ts`
+    (zoomul cu un pas, și pentru rotiță) și `vedereaCiupita`.
+  - **Ce se anulează și ce nu:** o tragere, un cadru sau o formă începută de primul deget se lasă, fără nimic în
+    document. Ce a făcut o unealtă chiar la apăsare rămâne, fiindcă al doilea deget nu se poate ști dinainte: selecția a
+    ales forma de sub deget, Arcul a pus un punct (cu două puse, primul deget al ciupirii îl termină), Cote a pus primul
+    capăt sau a ales o cotă. Fiecare ascultător de pe fereastră al unei unelte care ține o tragere ascultă și
+    `pointercancel`. Recenzia independentă (rularea 47508029922) a găsit că unealta Cote nu-l asculta: un capăt tras de
+    primul deget rămânea desenat după gest; reparat, cu proba lui în `atelier.zoom.spec.ts`. La trecerea prin celelalte
+    unelte aduse la cerere: selecția, nodurile, mânerele, Pen-ul și mânerele imaginii îl aveau; Cuțitul și formele trec
+    prin pânză, care trimite `anulat`; Arcul nu ține o tragere; modurile pânzei (urechile, încrucișările, imaginea)
+    ascultă pe cutia lor, nu pe pânză, deci gestul nu le atinge.
   - **Rămas, cu recomandarea aplicată:** comutatorul **Ghidajele** din schiță (al treilea, lângă Lipire și Grilă) nu intră:
     azi ghidajele nu se pot ascunde, deci ar fi o funcție nouă, nu o așezare. Recomandarea: o felie a lui, dacă owner-ul o
     vrea după ce încearcă felia pe tabletă. Tot așa, eticheta plină rămâne „Arată toată foaia” (numele acțiunii din
