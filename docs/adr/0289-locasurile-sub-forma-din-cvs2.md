@@ -3,7 +3,8 @@
 **Starea:** propus pe 05.12.2026 de linia atelierului, la cuvântul owner-ului adus de sesiunea principală („porneste si
 celelalte sesiuni”, apoi, despre sesiunea liniei, „si astea 3?”); merge înainte cu recomandările de mai jos (regula din 27.11:
 o alegere a owner-ului se pune grupat, cu recomandarea în față, iar linia merge înainte cu recomandarea), până la cuvântul
-lui. Felia 3.Cv a liniei atelierului (ramura `wip/3.Xh-biblioteca-ui`). Ultimul număr al intervalului 0280–0289 al pluginului.
+lui. **Acceptat de owner pe 05.12.2026, în sesiunea liniei: „ok, mergem cu recomandările”** (toate cinci, cum sunt
+implementate). Felia 3.Cv a liniei atelierului (ramura `wip/3.Xh-biblioteca-ui`). Ultimul număr al intervalului 0280–0289 al pluginului.
 **Continuă:** ADR 0288 („Ce nu face”: piesa nu se prinde ea peste știfturi; locașurile dedesubt, o felie a lor).
 
 ## Contextul

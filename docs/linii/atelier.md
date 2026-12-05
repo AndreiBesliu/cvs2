@@ -1058,6 +1058,7 @@ Versiunea următoare a pachetului: 18.59.0._
 
 ## 3.Cv, gata (05.12, în cloud): locașurile dedesubt pe forma din cvs2 (ADR 0289)
 
+- **ADR 0289, acceptat de owner pe 05.12, în sesiunea liniei: „ok, mergem cu recomandările”** (toate cinci, cum sunt implementate).
 - **De ce felia aceasta:** la cuvântul owner-ului adus de sesiunea principală pe 05.12 („porneste si celelalte sesiuni”,
   apoi, despre sesiunea liniei, „si astea 3?”): singura felie fără blocaj din nota liniei (ADR 0288, „Ce nu face”: piesa nu
   se prinde ea peste știfturi). O decizie nouă (felul fundului, cât material cere un locaș, grosimea, alegerea grilei), deci
