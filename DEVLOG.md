@@ -19228,3 +19228,36 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   linie, cu recomandarea (capătul legat, ca la unealta Rază).
 - **`5e68eefb`** (10.3↑p, `b4eda07e`, PR-ul `#121`): recenzia 47506510935 (1,27 $), un mărunțiș, de reparat în 10.3↑q;
   porțile liniei verzi; unirea diferă de commit doar prin documente.
+
+## 2026-12-05 — Felia 28.1↑e: zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete (ADR 0250) (Model: Claude Opus 5.5)
+
+**Prompt:** brief-ul sesiunii principale pentru linia aranjamentelor („Lucrezi **felia zoomului (28.1↑e)**, pe ramura
+`wip/28.1e-zoom`, făcută din `main` …”), după cuvântul owner-ului din 05.12, „porneste si celelalte sesiuni”, la lista în
+care era întrebarea sesiunii vechi a designului („Pornesc felia zoomului (Lipire și Grilă cu nume, zoomul de 64 px,
+gesturile), sau rămâne pentru mai târziu?”). **Started:** 05.12 10:10. **Completed:** 05.12 12:30.
+
+- **La pornire:** ramura `wip/28.1e-zoom` din `main` `da61a062`; Node 26, `node_modules` prezente. Referința: tabla
+  „Navigarea” a canvas-ului (Atelierul: +, −, „Toată foaia” de 64 × 56 px jos, în dreapta; Lipire, Grilă, Ghidajele de
+  56 px; „Pe tabletă: două degete mută și apropie planșa”) și planșa „C · Întunecat” (Lipire și Grilă ca pastile cu nume,
+  pe planșă, sus, în stânga).
+- **Hotărât cu recomandarea (spus în raport, scris în ADR 0250):** zona nouă `panza` a aranjamentului, nu un câmp
+  special (zoomul și ajutoarele devin date, ca restul barelor); Lipire și Grilă pe planșă, sus (planșa „C”), zoomul jos
+  (tabla „Navigarea”); gestul cu două degete în orice aranjament; Mărește / Micșorează fără taste; comutatorul Ghidajele
+  lăsat afară (azi ghidajele nu se pot ascunde: funcție nouă); eticheta „Arată toată foaia” a registrului, nu „Toată
+  foaia”.
+- **Codul:** `src/canvas/gesturi.ts` (zoomul cu un pas, și pentru rotiță), `src/canvas/douaDegete.ts` (ciupirea, la
+  cerere), `Panza.tsx` (`zoomCerut`, dispecerul pe fereastră), `aranjament.ts` (`panza`, `ajutoare`),
+  `aranjamentAtelier.ts`, `actiuniVedere.ts` (`mareste`, `micsoreaza`), `App.tsx` (cutia `pe-panza`), `Editare.tsx`
+  (Lipire și Grilă prin portal, cu numele), `stil.css` (cutia, iconițele lupei), `atelier.css` (mărimile, telefonul).
+- **Treceri:** (1) gestul nu mergea: uneltele editării iau `pointerdown` pe fereastră, la captură, și opresc propagarea;
+  gestul ascultă acum tot acolo, pus la montarea pânzei, înaintea lor, iar primul deget primește un `pointercancel`;
+  (2) mărimea: cu gestul în pornire, +0,83 kB; mutat la cerere (bucata `douaDegete`, 0,74 kB), +0,43.
+- **Porțile, în container:** tipurile, regulile de import (23 / 23, 0 încălcări), traducerile (0 lipsuri); unitare
+  atinse 37 / 37; e2e `atelier.zoom.spec.ts` 11 / 11 și vecinii (Atelierul, tăierea lui, aranjamentele, bara pe rânduri,
+  ancorele, manualul, carcasa, editarea, ferestrele) 82 / 82. În CI: rapidul și completul pe ramură (numerele, în raport).
+- **Otrăvurile** (`test/otravuri/28.1e.py`, într-o clonă): 24 / 24 prinse (15 unitare, 9 prin e2e); E04 a scăpat în e2e
+  (un gest agățat al primului deget iese la iveală abia la mișcarea următoare a mausului) și e prinsă de proba unitară
+  nouă (U07, cu U08 alături); E09 era slabă (întărită); E10 de dinainte era echivalentă (`.aplicatie` are deja
+  `pointer-events: none`), înlocuită cu clicurile butoanelor de pe planșă.
+- **Mărimea**, față de `main` `da61a062` (măsurat cu `build-determinist.ts` pe amândouă): pornirea 114,3 → 114,7 kB, cu
+  ușa și cu Atelierul 121,0 → 121,5 / 125; totalul 1 071,3 → 1 072,6 / 1 200; bucata Atelierului 0,31 → 0,40 kB.
