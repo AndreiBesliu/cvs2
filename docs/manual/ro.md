@@ -1056,7 +1056,11 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 
 Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
-Tăierea lui (degroșarea și finisarea) vine într-o felie următoare.
+Se taie ca un relief: în secțiunea **Tăierea**, rolul **Model 3D** (degroșarea, apoi finisarea; pe un relief se numește
+**Relief 3D**) sau doar finisarea.
+Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare celulă a preciziei), deci nu intră niciodată în
+model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
+reliefului.
 
 **Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`. Fereastra **Model 3D** are, în stânga:
 - **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul nu își spune unitatea: alege-o după programul care l-a
@@ -1075,7 +1079,8 @@ de triunghiuri (300 MB) e refuzat, cu motivul.
 **Importă** pune piesa pe planșă, într-un pas de anulare. Cu piesa aleasă, panoul **Proprietăți** are secțiunea **Modelul
 3D**: fișierul, triunghiurile, mărimea așezată și precizia. Rețeaua se ține în browser, lângă proiect, nu în document: pe alt
 calculator, modelul ajunge doar prin fișierul proiectului (`.cvs2`), altfel planșa arată doar locul lui, punctat. Mânerele îl
-scalează doar la fel pe toate axele.
+scalează doar la fel pe toate axele. La export, câmpul se face din rețeaua din browser: fără ea (un proiect adus fără
+fișierul lui), exportul spune că rețeaua lipsește.
 
 **Vectori din model.** Sus în fereastră, **Vectori** în loc de **Model 3D** pune piesa în foaie ca vectori, de modificat ca
 oricare altul (cercurile vin ca linii scurte; **Convertește → Arce** le face arce). Ce se pierde: piesa 3D și valorile ei.
@@ -1433,7 +1438,8 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
   raza; altfel, două puncte, iar cota e orizontală dacă duci linia deasupra sau dedesubt, verticală dacă o duci la stânga sau
   la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Centrul unui cerc sau al unui arc și un punct numit
   de pe el (un cadran, un vârf, un mijloc) dau raza, care rămâne aceeași când rotești cercul (cu **Shift**, tot aliniata);
-  un punct pus pe contur cu Ctrl dă cota obișnuită. Un clic chiar pe un vârf sau pe mijlocul
+  cu **Cotele noi sunt legate de forme** pornită (în Setări › Cotele), un punct pus pe contur cu Ctrl dă cota obișnuită,
+  iar cu ea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza. Un clic chiar pe un vârf sau pe mijlocul
   unei laturi începe o cotă din două puncte;
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul

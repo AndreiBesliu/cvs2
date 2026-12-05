@@ -19360,6 +19360,37 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 - **`2a43e1cb`** (20.1↑d-1, `c69b541f`, PR-ul `#123`, documentul v40): completul unirii 47510835949, verde.
 - Stivele `unire-0512d`, `-e` (3.Cv, 10.4↑n) în CI; `-f`, `-g` oprite după recenzii.
 
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-2, modelul 3D se taie din aplicație (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑d-2” (owner-ul, în sesiunea liniei); plus cele două mărunțișuri ale recenziei independente a lui
+20.1↑d-1, transmise de sesiunea principală.
+
+**Started:** 11:45.
+**Completed:** 13:30.
+
+- Câmpul modelelor pe firul principal (`src/app/campuriModel.ts`, prin workerul modelului), dus printre resursele CAM-ului ale
+  exportului, traseului și simulării; rolurile reliefului (finisarea, „Relief 3D”) pe piesele cu modele; rândurile exportului
+  cu celula și centrul modelului; nota din panou și manualul (ambele limbi).
+- Recenzia lui d-1: vaza din corpusul de aur (v40) la 18 mm (fundul plăcii), cu proba prin lucrare și ieșirile corpusului
+  refăcute (doar `v40-proiect.json`); refuzul „rețeaua nu e în acest browser” doar când rețeaua lipsește.
+- Probele: `model3d.campuri.test.ts`, rolurile și vaza în `model3d.program.test.ts`, e2e-ul de la STL la G-code; otrăvurile
+  6 / 6. Pornirea +0, totalul +0,7 kB (1 073,5 / 1 200).
+
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-2, reparațiile de după recenzie (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 20.1↑d-2 (rularea 47527826310), transmisă de sesiunea principală: grila câmpului din
+`marime` în loc de rețea, numele rolului („Model 3D”, ADR 0350 §4), câmpul fără benzi, memorie și anulare.
+
+**Started:** 14:05.
+**Completed:** 15:30.
+
+- Grila câmpului din rețeaua așezată (`cutieAsezata`), răspunsul workerului verificat (nx, ny, rândurile, valorile).
+- Câmpul pe benzi de 256 de rânduri, câte cel mult 4 deodată, ținut în memorie după cheie (320 MiB); semnalul până la
+  worker, anularea ca `CalculAnulat`; un worker căzut intră ca `motivCamp`, spus de lucrare.
+- Rolul „Model 3D” pe piesele doar cu modele (`doarModele`), în ambele limbi, cu nota și manualul.
+- Probele întâi (`model3d.campuri.test.ts`: `marime` în dezacord, benzile, memoria, anularea, căderea, motivul neținut;
+  `model3d.program.test.ts`: numele rolului; e2e-ul cu eticheta). Otrăvurile 17 / 17. Totalul 1 075,7 / 1 200.
+
 ## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
 
 **Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
@@ -19504,3 +19535,41 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 - **`f54bd323`** (10.3↑q–r, `63d07728`, PR-ul `#121`) și **`b9f0fc15`** (10.4↑n-2, `6c11327`, PR-ul `#125`), pe
   completele stivelor 47526610199 și 47530688907, verzi; unirea diferă de stivă doar prin documente.
 - 20.1↑d-2 (`8780caf0`): recenzia nouă 47536030299 (1,45 $, două mărunțișuri, pentru d-3); stiva `unire-0512m` în CI.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r-2, a doua recenzie a lui 10.3↑q–r (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47526583474: patru mărunțișuri, „pentru o felie mică după unire (10.3↑r-2, din
+`main`, cu proba întâi)”. **Started:** 05.12, 17:42. **Completed:** 05.12, 17:55.
+
+- **Proba întâi** (`legare.import.test.ts`, `legare.legatura.test.ts`), căzută pe codul dinainte: numele căii legate la import,
+  refuzul „coliniare”, punțile refuzate numărate lângă o legare reușită.
+- **Codul:** `legareImport.ts` (numele, de la calea cea mai devreme), `legareCai.ts` (`coliniare`, `NelegateLegare` cu
+  punțile refuzate), `textLegare.ts` și textele în ambele limbi.
+- **Otrăvurile:** 10.3q 28 / 28 (Q20–Q24; Q21 după proba treptelor), 10.3r 17 / 17 (R16). ADR 0182, fișa, nota liniei.
+
+## 2026-12-05 — Felia 10.4↑n-2, după unire: fraza „pe contur cu Ctrl”, condiționată (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 10.4↑n-2 (rularea 47530658637), prin sesiunea principală: manualul și ADR 0330 să spună
+că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sunt legate de forme” pornită. **Started:** 05.12,
+17:45. **Completed:** 05.12, 17:55.
+
+- Doar documente: `docs/manual/ro.md`, `en.md` (paragraful Automatei), ADR 0330 (completarea lui 10.4↑n-2). Codul, neschimbat.
+
+## 2026-12-05 — Sesiunea principală: unirea 134 (20.1↑d-2) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la poarta verde a stivei. **Started:** 05.12, 19:15. **Completed:** 05.12, 19:30.
+
+- **`e773a69a`** (20.1↑d-2, `8780caf0`, PR-ul `#123`), pe completul stivei `unire-0512m` (47536538247), verde: unit
+  11 987 (12 sărite, pe Linux), e2e 1 241 / 1 241, emulatoarele 146 / 146 și 64 / 64; diferă de stivă doar prin
+  documente.
+- 10.3↑r-2 (`95231e74`, PR-ul `#129`): rapidul și completul 47539054020, verzi; recenzia 47547021020, în lucru.
+
+## 2026-12-05 — Sesiunea principală: unirea 135 (10.3↑r-2); 3.Cw în stivă; frezele, întoarse (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi. **Started:** 05.12, 19:20. **Completed:** 05.12, 19:55.
+
+- **`e10f083b`** (10.3↑r-2, `95231e74`, PR-ul `#129`): recenzia 47547021020 (0,65 $, un mărunțiș, pentru linie);
+  completul unirii 47547386226, verde.
+- 3.Cw (`d923a6f8`): recenzia 47548121041 (1,26 $, două mărunțișuri, pentru 3.Cw-2); stiva `unire-0512r` în CI.
+- 17.A↑a–e (`bb31def9`, `10facae3`): ciocnire în `test/fixtures/documente/corpus.json` (v40 schimbat de unirea 134),
+  întoarsă liniei; recenzia 47550282349 pornită; ADR-urile 0390–0399, ale liniei frezelor.

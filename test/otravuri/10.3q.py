@@ -50,6 +50,15 @@ o('U03', 'src/app/Editare.tsx', "[cheieCapat, doc, indexFoaie, lipireLegare]", "
 o('U04', 'src/app/Editare.tsx', "  const lipireLegare = useOptiuniLegare().toleranta;", "  const lipireLegare = optiuniLegare().toleranta;", 'e2e',
   'lipirea citită fără ascultare')
 
+# Recenzia lui 10.3↑q–r, felia 10.3↑r-2: capetele pe aceeași dreaptă, punțile refuzate numărate și când altceva se leagă.
+o('Q20', L, "    return pe ? 'coliniare' : 'nu-se-intalnesc';", "    return 'nu-se-intalnesc';", 'legatura', 'capetele coliniare: refuzul vechi')
+o('Q21', L, "tA.x * w.x + tA.y * w.y > 0 && tB.x * w.x + tB.y * w.y > 0", "true", 'legatura', 'orice paralele pe aceeași dreaptă sunt „coliniare”')
+o('Q22', L, "nelegate: { ...nelegate, nuSeIntalnesc, coliniare, nuIncape, transformare, degenerate } };",
+  "nelegate: { ...nelegate, nuSeIntalnesc: 0, coliniare, nuIncape, transformare, degenerate } };", 'legatura', 'refuzul „nu se întâlnesc” se pierde')
+o('Q23', L, "nelegate: { ...nelegate, nuSeIntalnesc, coliniare, nuIncape, transformare, degenerate } };",
+  "nelegate: { ...nelegate, nuSeIntalnesc, coliniare: 0, nuIncape: 0, transformare, degenerate } };", 'legatura', 'refuzurile „coliniare” și „nu încape” se pierd')
+o('Q24', L, "    if (nou === 'coliniare') { coliniare++; continue; }", "    if (nou === 'coliniare') { nuSeIntalnesc++; continue; }", 'legatura', 'coliniarele numărate ca „nu se întâlnesc”')
+
 SETURI = {
     'legatura': ['test/unit/legare.legatura.test.ts'],
     'legatura2': ['test/unit/legare.legatura.test.ts', 'test/unit/legare.test.ts', 'test/unit/legare.noduri.test.ts'],

@@ -324,7 +324,7 @@ export const roCarcasa = {
   'prop.model.marime': 'Mărimea',
   'prop.model.marime.valoare': '{x} × {y} × {z} mm',
   'prop.model.celula': 'Precizia',
-  'prop.model.nota': 'Modelul nu se taie încă: degroșarea și finisarea lui vin într-o felie următoare.',
+  'prop.model.nota': 'Se taie cu degroșarea și finisarea (rolul „Model 3D” din Tăierea), pe câmpul făcut din rețeaua păstrată în acest browser.',
   'prop.relief': 'Relieful',
   'prop.relief.marime': 'Mărimea',
   'prop.relief.celula': 'Celula',

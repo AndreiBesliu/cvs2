@@ -152,6 +152,7 @@ export const enExport = {
   'export.latura.finisare': 'relief finishing',
   'export.latura.degrosare': 'relief roughing',
   'export.latura.relief3d': '3D relief (roughing and finishing)',
+  'export.latura.model3d': '3D model (roughing and finishing)',
   'export.latura.incrustatie': 'V inlay',
   'export.latura.incrustatie-drept': 'straight-walled inlay',
   'export.incrustatie.joc': 'Glue gap (mm)',

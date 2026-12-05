@@ -1086,7 +1086,10 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
-Cutting it (roughing and finishing) comes in a later slice.
+It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
+called **3D relief**) or finishing only.
+The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
+with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
 **How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
 - **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
@@ -1105,7 +1108,8 @@ over 5,000,000 triangles (300 MB) is refused, with the reason.
 **Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D
 model** section: the file, the triangles, the placed size and the precision. The mesh is kept in the browser, next to the
 project, not in the document: on another computer the model only arrives through the project file (`.cvs2`), otherwise the
-board shows only its place, dotted. The handles scale it only evenly on every axis.
+board shows only its place, dotted. The handles scale it only evenly on every axis. On export, the field is made from the mesh in the browser: without it (a
+project brought without its file), the export says the mesh is missing.
 
 **Vectors from the model.** At the top of the window, **Vectors** instead of **3D model** puts the part into the sheet as
 vectors, to edit like any other (circles come as short lines; **Convert → Arcs** makes them arcs). What is lost: the 3D part
@@ -1479,8 +1483,9 @@ have their own colour on the canvas. Pick the type in the bar:
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below
   them, vertical if you take it to the left or right, aligned if you take it between them (**Shift**: aligned anyway). The
   centre of a circle or arc and a named point on it (a quadrant, a vertex, a midpoint) give the radius, which stays the same
-  when you rotate the circle (with **Shift**, still aligned); a point placed on the outline with Ctrl gives the usual
-  dimension. A click right on a vertex or on a side's midpoint starts a two-point dimension;
+  when you rotate the circle (with **Shift**, still aligned); with **New dimensions are linked to shapes** on (in Settings ›
+  Dimensions), a point placed on the outline with Ctrl gives the usual dimension, and with it off, the centre and a point
+  placed on the outline with Ctrl still give the radius. A click right on a vertex or on a side's midpoint starts a two-point dimension;
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,

@@ -415,19 +415,19 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     d['rev'] += 2;
   },
   // v40 (ADR 0350 §4, „Documentul (v40)”): vaza din v38 se degroșează cu freza plată de Ø6 (T1, 0,5 mm adaos, liniile la 0°) și
-  // se finisează cu bila de Ø6 (T9, liniile la 90°, 0,8 mm între ele), amândouă cu vârful modelului la fața plăcii, 26 mm
-  // podeaua, 4 mm pe trecere.
+  // se finisează cu bila de Ø6 (T9, liniile la 90°, 0,8 mm între ele), amândouă cu vârful modelului la fața plăcii, podeaua
+  // la fundul plăcii (18 mm: vaza e mai înaltă, ADR 0350 §3, deci se taie doar până acolo), 4 mm pe trecere.
   40: (d) => {
     const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
     vaza['operatii'].push(
       {
         id: 'degrosare', tip: 'degrosare', noduri: ['vaza'], scula: { numar: 1, nume: 'freza plata', diametru: 6 },
-        latura: 'pe-linie', sens: 'urcare', adancime: 26, pas: 4, pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null,
+        latura: 'pe-linie', sens: 'urcare', adancime: 18, pas: 4, pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null,
         degrosare: { adaos: 0.5, unghi: 0 },
       },
       {
         id: 'finisare', tip: 'finisare', noduri: ['vaza'], scula: { numar: 9, nume: 'Bilă 6', diametru: 6, forma: { tip: 'bila' } },
-        latura: 'pe-linie', sens: 'urcare', adancime: 26, pas: 4, pasLateral: 0.8, urechi: null, rampa: null, intrari: null, colturi: null,
+        latura: 'pe-linie', sens: 'urcare', adancime: 18, pas: 4, pasLateral: 0.8, urechi: null, rampa: null, intrari: null, colturi: null,
         finisare: { unghi: 90 },
       },
     );

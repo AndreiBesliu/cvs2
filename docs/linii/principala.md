@@ -165,6 +165,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 19:55: 10.3↑r-2 unită în `main`** (`e10f083b`, unirea 135, PR-ul `#129`), pe completul unirii (47547386226,
+  verde). În CI: `unire-0512r` (3.Cw, `d923a6f8`, PR-ul `#126`; recenzia: două mărunțișuri, pentru 3.Cw-2). Frezele
+  (17.A↑a–e, `#127`): ciocnire în corpusul de aur cu unirea 134 (v40), întoarsă liniei; recenzia lui 17.A↑a–d
+  (47550282349), în lucru; intervalul ADR nou al liniei: 0390–0399.
+- **05.12, 19:25: 20.1↑d-2 unită în `main`** (`e773a69a`, unirea 134, PR-ul `#123`), pe completul stivei `unire-0512m`
+  (47536538247, verde); unirea diferă de stivă doar prin documente. Linia anunțată: d-3 la cuvântul owner-ului. La
+  porți: 10.3↑r-2 (`95231e74`, PR-ul `#129`), cu rapidul și completul verzi, recenzia în lucru (47547021020).
 - **05.12, 17:50: 10.3↑q–r și 10.4↑n-2 unite în `main`** (`f54bd323`, `b9f0fc15`, unirile 131 și 132), pe completele
   stivelor `unire-0512j` și `-l`, verzi. În CI: `unire-0512m` (20.1↑d-2, după recenzia a doua, 1,45 $), de refăcut peste
   `main` la unire.

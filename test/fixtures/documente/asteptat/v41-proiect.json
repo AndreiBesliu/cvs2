@@ -1748,7 +1748,7 @@
       "nume": "Vaza",
       "operatii": [
         {
-          "adancime": 26,
+          "adancime": 18,
           "colturi": null,
           "degrosare": {
             "adaos": 0.5,
@@ -1773,7 +1773,7 @@
           "urechi": null
         },
         {
-          "adancime": 26,
+          "adancime": 18,
           "colturi": null,
           "finisare": {
             "unghi": 90

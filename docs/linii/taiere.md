@@ -184,13 +184,19 @@ build`; (2) proba e2e a Nodurilor editează a doua cale (cea de mai târziu în 
 nu se vede (calea editată rămâne oricum); (3) otrăvurile în clonă cu `node_modules` legat simbolic din arborele de lucru.
 
 **05.12: 10.3↑q (felurile legăturii peste gol), pe aceeași ramură.** `legatura`, `raza`, `tesitura` în opțiunile legării;
-`punte` în `legareCai.ts`. Otrăvurile 20 / 20 (trei, după probe noi). **Capcane noi:** (1) un `&` la capătul unui lanț de
+`punte` în `legareCai.ts`. Otrăvurile 23 / 23 (trei, după probe noi; trei de la recenzii). **Capcane noi:** (1) un `&` la capătul unui lanț de
 comenzi `&&` trimite tot lanțul în fundal (și commit-ul): pune în fundal doar comanda lungă; (2) o probă a textului ieșit
 dintr-un buton se face pe `scrollWidth > clientWidth`, nu pe cutiile butoanelor (care nu se suprapun nici cu textul ieșit);
 (3) în lista pieselor, Shift + clic nu adaugă la alegere: după degrupare, părțile rămân deja alese.
 
 **05.12: 10.3↑r (legarea capetelor la importul SVG și PDF), pe aceeași ramură; ADR 0182 are toate feliile.** `src/io/legareImport.ts`
-(pur, pe firul principal), bifa `leaga-capetele` în `DialogImport.tsx`, ținută în `cncvs2.import.leaga`. Otrăvurile 13 / 13
-(după cod mort scos). **Capcane noi:** (1) o ușă SVG în Node cere `DOMParser` din xmldom (ca `import.actiuni.test.ts`, cu
+(pur, pe firul principal), bifa `leaga-capetele` în `DialogImport.tsx`, ținută în `cncvs2.import.leaga`. Otrăvurile 16 / 16
+(după cod mort scos; trei de la recenzie). **Capcane noi:** (1) o ușă SVG în Node cere `DOMParser` din xmldom (ca `import.actiuni.test.ts`, cu
 `t.after` care îl pune la loc); (2) un algoritm copiat (lanțurile din `legareCai.ts`) poate avea, în forma nouă, ramuri moarte:
 otrăvurile le arată, iar codul mort se scoate, nu se acoperă cu probe.
+
+**05.12: 10.3↑q–r unite în `main` (`f54bd323`, unirea 131); 10.3↑r-2 (a doua recenzie: numele căii legate la import, punțile
+refuzate numărate, capetele coliniare), pe aceeași ramură, din `main` `ff6cee5`.** Otrăvurile 10.3q 28 / 28, 10.3r 17 / 17.
+**Capcane noi:** (1) „spate în spate” nu există la două căi alese (lanțul o întoarce pe a doua, deci capetele dinspre gol se
+privesc mereu); se face doar cu o cale închisă singură; (2) o ramură unită în `main` se continuă cu `git merge --ff-only
+origin/main`, iar commit-urile noi cer un PR nou.

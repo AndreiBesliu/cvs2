@@ -149,8 +149,9 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], peStraturi = fal
       // (recenzia 10.3↑q–r).
       if (!(Math.abs(arieCuSemn({ inchis: true, varfuri })) > tol * tol)) continue;
     }
-    const prima = cai[des[(L[0] as { i: number }).i] as number] as CaleImport;
-    inLoc.set(Math.min(...bucati.map((x) => x.k)), { ...prima, varfuri, inchis });
+    // Numele și restul câmpurilor: ale căii celei mai devreme din fișier (pe locul ei stă calea legată), nu ale primei din lanț.
+    const kPrima = Math.min(...bucati.map((x) => x.k));
+    inLoc.set(kPrima, { ...(cai[kPrima] as CaleImport), varfuri, inchis });
     for (const x of bucati) scoase.add(x.k);
     legate += bucati.length;
     rezultate++;

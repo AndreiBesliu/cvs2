@@ -191,7 +191,8 @@ function randuriFoii(
   // centrul primului relief.
   const centruRelief = (inst: string, o: Operatie): { readonly x: number; readonly y: number } | null => {
     const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
-    if (!e || e.forma.tip !== 'relief') return null;
+    // Un model 3D (ADR 0350 §4) stă ca un relief: centrul chenarului lui.
+    if (!e || (e.forma.tip !== 'relief' && e.forma.tip !== 'model')) return null;
     const k = cutieContur(chenarElement(e));
     return { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) / 2 };
   };
@@ -341,7 +342,7 @@ function randuriFoii(
     const s = o.scula, deg = o.tip === 'degrosare';
     const fin: { readonly unghi?: number; readonly nealiniat?: true; readonly margine?: 'trece'; readonly planZero?: number } | undefined = deg ? o.degrosare : o.finisare;
     const perechi = piesa.operatii.filter((x) => peRelief(x) && x !== o && x.noduri.some((n) => o.noduri.includes(n))).map((x) => `${piesa.id}/${x.id}`);
-    const celula = e && e.forma.tip === 'relief' ? e.forma.celula * Math.sqrt(Math.abs(e.matrice.a * e.matrice.d - e.matrice.b * e.matrice.c)) : undefined;
+    const celula = e && (e.forma.tip === 'relief' || e.forma.tip === 'model') ? e.forma.celula * Math.sqrt(Math.abs(e.matrice.a * e.matrice.d - e.matrice.b * e.matrice.c)) : undefined;
     // Straturile ascunse ale reliefurilor operației (ADR 0320): nu se taie, iar fișa o spune.
     const ascunse = o.noduri.reduce((n, nod) => ((x) => n + (x && x.forma.tip === 'relief' ? straturiAscunse(x.forma) : 0))(dupaIdLume.get(`${inst}/${nod}`)), 0);
     return {
