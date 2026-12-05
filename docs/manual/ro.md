@@ -184,7 +184,10 @@ urechi pe profilul exterior, fereastra pornește de la 2 × freza + 3 mm, rotunj
 de ce: sub 2 × freza, tăieturile a două piese vecine se unesc, iar urechile dinspre vecini nu mai au lemn de care să se țină.
 O distanță mai mică, dar cel puțin cât freza, se primește, cu un avertisment. La export, aplicația verifică oricum, pe
 program, dacă urechile țin (vezi [Exportul G-code](#export)).
-**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
+**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Așezarea**: liberă, rând cu rând (implicit), sau **pe benzi
+(ghilotină)**: benzile merg de-a lungul laturii lungi a foii, piesele cele mai groase vin întâi, fiecare în prima bandă în
+care încape, iar piesele rămase pe foaie ocupă o bandă întreagă. Așa, foaia se desparte cu tăieturi drepte, de la o margine
+la alta: întâi între benzi, apoi între piesele fiecărei benzi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
 încap mai multe. Înainte de **Așază**, fereastra spune rezultatul („25 de piese pe 2 foi: 15 + 10.”). Alegerile se țin
 minte în browser.
 
@@ -1773,7 +1776,7 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **teșire** sau **pernă** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+**V-carve**, **teșire**, **pernă** sau **textură** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
 pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
@@ -1802,6 +1805,23 @@ fundul plat sunt ai teșirii. Banda pernei ridicate nu intră în altă piesă: 
 forma își pierde perna (peretele rămâne); trecută pe alt rol, și peretele. În fereastra exportului, fișa teșirii are grupul
 **Perna**, înaintea peretelui: **fără**, **ridicată** sau **adâncită**, **Înălțimea** și, la ridicată, **Lățimea benzii (mm)**; o
 bandă mai îngustă decât freza oprește Exportă, cu motivul în grup.
+
+**Textura** umple înăuntrul contururilor închise ale formei (ca teșirea, cu golurile ei) cu scobituri scurte, ca urmele unei
+dălți: rânduri paralele, la **Unghiul rândurilor**, la **Distanța dintre rânduri** una de alta; pe fiecare rând, scobituri una
+după alta, fiecare cu lungimea la întâmplare între **Scobitura cea mai scurtă** și **Scobitura cea mai lungă**, pornită înaintea
+capătului celei de dinainte cu cel mult **Suprapunerea cea mai mare**, și adâncă la întâmplare între **Adâncimea cea mai mică** și
+adâncimea operației. **Scobitura**: **Rotunjită (în arc)** (implicit) sau **În V**. **Marginea**: **Toată tăietura înăuntru**
+(implicit: nimic nu iese din desen) sau **Centrul frezei pe desen** (textura iese peste margine cu jumătatea tăieturii, pentru o
+zonă decupată apoi pe contur; nu intră în altă piesă: lucrarea o refuză, cu locul). Cu aceleași valori, textura iese la fel de
+fiecare dată; **Altă variantă** dă alt model de scobituri, cu aceleași valori (un pas de anulare). Textura e o singură trecere
+de la față: adâncimea e cel mult pasul (implicit 1 mm, cel mult pasul), cu orice freză afară de cea profilată (bila e cea
+recomandată; o freză profilată devine o bilă de același diametru). Implicit, scobiturile au între 2 și 4 diametre ale frezei,
+suprapunerea jumătate de diametru, rândurile la două treimi de diametru, iar adâncimea cea mai mică e jumătate din adâncime. Cu
+lungimile egale, suprapunerea 0 și adâncimea cea mai mică egală cu adâncimea, textura e regulată (scobituri egale, aliniate).
+Trecută pe alt rol, forma își pierde textura. În fereastra exportului, fișa texturii are, sub **Tăietura** (cartonașul
+**textură**), grupurile **Rândurile** (unghiul și distanța dintre ele, desenate de sus), **Scobiturile** (forma în arc sau în V,
+lungimile, suprapunerea, adâncimea cea mai mică și **Altă variantă**, desenate din lateral) și **Marginea**; o operație trecută
+acolo pe textură primește valorile rolului din Tăierea. Un câmp greșit oprește Exportă, cu motivul în grupul lui.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece

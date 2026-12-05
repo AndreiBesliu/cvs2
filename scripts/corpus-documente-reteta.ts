@@ -433,6 +433,16 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     );
     d['rev'] += 2;
   },
+  // v41 (ADR 0307, „Documentul (v41)”): o textură pe un dreptunghi de 60 × 30 mm, cu bila de Ø6 (T9): rândurile la 20°, la
+  // 4 mm, scobiturile în arc de 6–14 mm, suprapuse cu cel mult 2 mm, adânci de 0,4–1 mm, sămânța 2026, „Înăuntru”.
+  41: (d) => {
+    adaugaPiesa(d, 'textura', { tip: 'dreptunghi', latime: 60, inaltime: 30, razaColt: 0 }, 220, 120, {
+      tip: 'textura', latura: 'interior', adancime: 1, pas: 3, pasLateral: 4,
+      scula: { numar: 9, nume: 'Bilă 6', diametru: 6, forma: { tip: 'bila' } },
+      textura: { unghi: 20, lungimeMin: 6, lungimeMax: 14, suprapunere: 2, adancimeMin: 0.4, samanta: 2026, forma: 'arc', margine: 'inauntru' },
+    });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

@@ -22,8 +22,9 @@ import { valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../../
 import { conturDreptunghi } from '../../src/geom/contur.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import {
-  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, treceriLaterale, vcarveDesen,
+  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, scobituraDesen, treceriLaterale, vcarveDesen,
 } from '../../src/ui/exportDeseneCalcul.ts';
+import { traseuTextura } from '../../src/cam/textura.ts';
 import { hartieRand } from '../../src/app/hartieExport.ts';
 
 const aproape = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) <= eps * Math.max(1, Math.abs(a), Math.abs(b));
@@ -272,4 +273,54 @@ test('peretele teșirii desenat e secțiunea lucrării: ținta min(D, S(d)) pe p
   }
   for (const rau of [{ fel: 'v', unghi: 0 }, { fel: 'v', unghi: 180 }, { fel: 'rotund', raza: 0, spre: 'convex' }] as const) assert.equal(pereteDesen(rau, 4), null);
   assert.equal(pereteDesen({ fel: 'v', unghi: 90 }, null), null);
+});
+
+test('scobitura texturii desenată e drumul lucrării: aceleași puncte (u, z), în arc și în V; rândurile la unghiul lor (felia 17.A↑d)', () => {
+  for (const forma of ['arc', 'v'] as const) {
+    for (const d of [0.05, 0.3, 1, 2.5]) {
+      const r = traseuTextura({
+        contururi: [conturDreptunghi(0, 0, 100, 20)], scula: { diametru: 6, forma: { tip: 'bila' } }, adancime: d, adancimeMin: d, pas: 3,
+        pasLateral: 5, unghi: 0, lungimeMin: 10, lungimeMax: 10, suprapunere: 0, samanta: 1, forma, margine: 'centru', avans: 1000,
+        avansPlonjare: 300, zSigur: 5,
+      });
+      if (!r.ok) assert.fail(r.motiv);
+      // Prima scobitură: de la intrarea la Z0 (după poziționare) până la ieșirea la Z0, pe tăieri cu X.
+      const m = r.miscari;
+      const k0 = m.findIndex((x) => x.tip === 'taiere' && x.la.Z === 0 && x.la.X === undefined);
+      const a = m.slice(0, k0).reverse().find((x): x is Extract<Miscare, { tip: 'rapida' }> => x.tip === 'rapida' && x.la.X !== undefined)!;
+      const x0 = a.la.X!, y0 = a.la.Y!;
+      const drum: Array<readonly [number, number, number]> = [[x0, y0, 0]];
+      for (let k = k0 + 1; k < m.length; k++) {
+        const x = m[k]!;
+        if (x.tip !== 'taiere' || x.la.X === undefined) break;
+        drum.push([x.la.X, x.la.Y!, x.la.Z!]);
+        if (x.la.Z === 0) break;
+      }
+      const x1 = drum[drum.length - 1]![0];
+      const desen = scobituraDesen(forma, d);
+      assert.ok(desen, `${forma} ${d}`);
+      assert.equal(desen.length, drum.length, `${forma} d=${d}: ${desen.length} puncte față de ${drum.length}`);
+      desen.forEach(([u, z], i) => {
+        const [x, y, zl] = drum[i]!;
+        assert.ok(aproape(u, (x - x0) / (x1 - x0), 1e-9), `${forma} d=${d} punctul ${i}: u ${u}`);
+        assert.ok(aproape(z, zl, 1e-9), `${forma} d=${d} punctul ${i}: z ${z} față de ${zl}`);
+        assert.ok(aproape(y, y0), 'pe același rând');
+      });
+      assert.ok(desen.some(([, z]) => aproape(z, -d)), 'mijlocul la −d');
+    }
+  }
+  for (const rau of [null, 0, -1, Number.NaN]) assert.equal(scobituraDesen('arc', rau), null);
+  // Rândurile la unghiul lor (trigonometric, față de X): fiecare scobitură merge pe direcția (cos θ, sin θ), dus sau întors.
+  for (const unghi of [0, 30, 90, -45]) {
+    const r = traseuTextura({
+      contururi: [conturDreptunghi(0, 0, 100, 60)], scula: { diametru: 6 }, adancime: 1, adancimeMin: 1, pas: 3, pasLateral: 5, unghi,
+      lungimeMin: 10, lungimeMax: 10, suprapunere: 0, samanta: 1, forma: 'arc', margine: 'centru', avans: 1000, avansPlonjare: 300, zSigur: 5,
+    });
+    if (!r.ok) assert.fail(r.motiv);
+    const c = Math.cos((unghi * Math.PI) / 180), s = Math.sin((unghi * Math.PI) / 180);
+    for (const tt of r.taieturi) {
+      const L = Math.hypot(tt.b.x - tt.a.x, tt.b.y - tt.a.y);
+      assert.ok(aproape(Math.abs(((tt.b.x - tt.a.x) * c + (tt.b.y - tt.a.y) * s) / L), 1, 1e-9), `unghiul ${unghi}`);
+    }
+  }
 });

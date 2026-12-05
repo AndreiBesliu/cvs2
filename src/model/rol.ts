@@ -10,6 +10,7 @@ import {
 import { conturElement, esteContur } from './forme.ts';
 import { inaltimeProfil } from './profilMargine.ts';
 import { elementeInstanta } from './lume.ts';
+import { ADANCIME_TEXTURA, pasLateralTextura, samantaDin, texturaImplicita } from './texturaDoc.ts';
 import { cuNoduri } from './urechiLocuri.ts';
 
 /**
@@ -20,6 +21,7 @@ import { cuNoduri } from './urechiLocuri.ts';
  * - buzunar, V-carve: toate contururile într-o singură operație (regiunea par-impar, cu golurile ei);
  * - teșire (ADR 0306 §3): ca V-carve-ul, o singură operație pe toate contururile, cu secțiunea peretelui;
  * - pernă (ADR 0306 §4, felia 16.B↑e-5): o teșire care își declară perna (`perna`), ridicată sau adâncită;
+ * - textură (ADR 0307, felia 17.A↑c): ca teșirea, o singură operație `textura` pe toate contururile, cu rândurile și scobiturile ei;
  * - incrustație în V (ADR 0170 §5): un V-carve al tuturor contururilor, care își declară dopul (`incrustatie`), cu freza dreaptă
  *   a fundului plat și a feței dopului;
  * - incrustație cu pereți drepți (ADR 0171 §5): un buzunar al tuturor contururilor, care își declară dopul;
@@ -29,12 +31,12 @@ import { cuNoduri } from './urechiLocuri.ts';
  * Un rol se oferă doar dacă se potrivește tuturor formelor piesei.
  */
 export type Rol =
-  | 'exterior' | 'interior' | 'pe-linie' | 'stanga' | 'dreapta' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'perna' | 'incrustatie'
+  | 'exterior' | 'interior' | 'pe-linie' | 'stanga' | 'dreapta' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'perna' | 'textura' | 'incrustatie'
   | 'incrustatie-drept' | 'finisare' | 'relief3d';
 
 /** Rolurile, în ordinea listei din panou (a tăieturii din fereastra exportului). */
 export const ROLURI: readonly Rol[] = [
-  'exterior', 'interior', 'pe-linie', 'stanga', 'dreapta', 'buzunar', 'gaurire', 'vcarve', 'tesire', 'perna', 'incrustatie', 'incrustatie-drept',
+  'exterior', 'interior', 'pe-linie', 'stanga', 'dreapta', 'buzunar', 'gaurire', 'vcarve', 'tesire', 'perna', 'textura', 'incrustatie', 'incrustatie-drept',
   'finisare', 'relief3d',
 ];
 
@@ -93,6 +95,8 @@ export function roluriOferite(p: Piesa): Rol[] {
     tesire: inchise && forme.length <= PLAFON.noduriOperatie,
     // Perna (ADR 0306 §4) e o teșire: aceleași forme.
     perna: inchise && forme.length <= PLAFON.noduriOperatie,
+    // Textura (ADR 0307 §1): regiunea par-impar a unei singure operații, ca teșirea.
+    textura: inchise && forme.length <= PLAFON.noduriOperatie,
     // Locașul incrustației e tot un V-carve (ADR 0170 §2).
     incrustatie: inchise && forme.length <= PLAFON.noduriOperatie,
     // Cu pereți drepți, un buzunar (ADR 0171 §2), tot al unei singure operații: conturul potrivit e al figurii întregi.
@@ -143,6 +147,7 @@ export function grupeRol(p: Piesa, rol: Rol): Grupa[] | null {
     case 'gaurire':
     case 'vcarve':
     case 'tesire':
+    case 'textura':
       return bucati(rol, rol, 'interior', toate);
     case 'perna':
       return bucati('perna', 'tesire', 'interior', toate).map((g) => ({ ...g, perna: true as const }));
@@ -298,6 +303,13 @@ export function frezaPentruRol(doc: Document, s: Scula, rol: Rol): Scula {
   void _forma;
   // Teșirea (ADR 0306 §3) și perna (§4) se taie cu orice formă de freză: rămâne.
   if (rol === 'tesire' || rol === 'perna') return s;
+  // Textura (ADR 0307 §7): bila, V-ul, toroidala și plata rămân; profilul desenat (refuzat de lucrare) devine o bilă de același
+  // diametru, freza recomandată.
+  if (rol === 'textura') {
+    if (s.forma?.tip !== 'profil') return s;
+    const forma: FormaSculaDoc = { tip: 'bila' };
+    return { ...baza, numar: numarFreza(doc, s.diametru, forma), nume: 'freza bila', forma };
+  }
   // Finisarea reliefului (ADR 0312): cu o bilă de același diametru, dacă nu era deja una; bila nu merge altundeva.
   if (rol === 'finisare') {
     // Toroidala (18.1↑e-1, ADR 0319) se taie și ea la finisare: rămâne, ca bila.
@@ -363,7 +375,7 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
   const {
     id: _id, tip: tipVechi, noduri: _noduri, latura: _latura, scula: sculaVeche, sens, adancime: adancimeVeche, pas, urechi, rampa, intrari, colturi,
     despartire: _d, pasLateral: pasVechi, coborare: _c, retragereCompleta: _r, fundPlat: fundVechi, directie: _dir, rest: _rest, strategie: _s,
-    incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi, perna: pernaVeche, ...necunoscute
+    incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi, perna: pernaVeche, textura: texVechi, ...necunoscute
   } = prima;
   void _id; void _noduri; void _latura; void _d; void _c; void _r; void _dir; void _rest; void _s; void _deg;
   const scula = frezaPentruRol(doc, sculaVeche, rol);
@@ -412,9 +424,20 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
     // „teșire” și celelalte o scot (lucrarea ar refuza-o pe alt fel).
     ...(rol === 'perna' ? { perna: tipVechi === 'tesire' && pernaVeche ? pernaVeche : pernaImplicita(scula.diametru) } : {}),
   } : null;
+  // Textura (ADR 0307, felia 17.A↑c): cea de dinainte, dacă era deja una (cu adâncimea și distanța dintre rânduri); altfel adâncimea
+  // cel mult 1 mm și cel mult pasul (o singură trecere, §6), rândurile la 2·D / 3 și valorile implicite, cu sămânța din id-ul
+  // piesei. Alt rol o scoate (lucrarea ar refuza-o pe alt fel).
+  const eraTextura = tipVechi === 'textura' && texVechi !== undefined;
+  const adancimeTx = eraTextura ? adancime : Math.min(ADANCIME_TEXTURA, pas);
+  const tx = rol === 'textura' ? {
+    textura: eraTextura ? structuredClone(texVechi) : texturaImplicita(scula.diametru, adancimeTx, samantaDin(p.id)),
+    pasLateral: eraTextura && pasVechi !== undefined ? pasVechi : pasLateralTextura(scula.diametru),
+  } : null;
   const ops = g.map((x): Operatie => cuNoduri({
-    ...structuredClone(necunoscute), id: x.id, tip: x.tip, noduri: [], scula: structuredClone(scula), latura: x.latura, sens, adancime: adancimeRol, pas,
+    ...structuredClone(necunoscute), id: x.id, tip: x.tip, noduri: [], scula: structuredClone(scula), latura: x.latura, sens,
+    adancime: tx ? adancimeTx : adancimeRol, pas,
     ...structuredClone(extra), ...(x.tip === 'buzunar' ? { pasLateral } : {}), ...(fin ? structuredClone(fin) : {}), ...(tes ? structuredClone(tes) : {}),
+    ...(tx ? structuredClone(tx) : {}),
     ...(incrustatie ? { incrustatie: structuredClone(incrustatie) } : {}), ...(fundPlat ? { fundPlat: structuredClone(fundPlat) } : {}),
   }, [...x.noduri]));
   const singura = finPiesei ?? (p.operatii.length === 1 ? p.operatii[0] : undefined);

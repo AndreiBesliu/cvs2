@@ -12,7 +12,7 @@ import '../i18n/export.ts';
 import { susLaMicron } from './actiuniExportTipuri.ts';
 import { t } from '../i18n/t.ts';
 import {
-  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, treceriLaterale, vcarveDesen, type FelCoborare,
+  bandaDesen, centreUrechiDesen, coborareDesen, dopDreptDesen, incrustatieDesen, pereteDesen, scobituraDesen, treceriLaterale, vcarveDesen, type FelCoborare,
   type LocuriUrechiDesen, type SectiunePerete,
 } from './exportDeseneCalcul.ts';
 import type { HartieRand } from './exportRand.ts';
@@ -1075,6 +1075,103 @@ export function DesenPerete({ c, sectiune, adancime, pasLateral, fundPlat, diame
       </>)}
       <Cota pentru="adancime" c={c} x1={xb + 14} y1={y0} x2={xb + 14} y2={yb} text={`${c.f(adancime)} mm`} tx={xb + 14} ty={yb + 16} />
       <Jos>{t('export.desen.perete.jos', { w: c.f(p.latime) })}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * Rândurile texturii văzute de sus (ADR 0307, felia 17.A↑d): rândurile paralele la unghiul lor față de X (trigonometric), la
+ * distanța dintre ele, cu scobiturile pe ele (întrerupte) și freza pe unul; rândurile merg dus-întors. Schiță: valorile stau pe
+ * cote.
+ */
+export function DesenRanduriTextura({ c, unghi, pas, diametru }: {
+  c: DesenComun; unghi: number | null; pas: number | null; diametru: number | null;
+}): ReactNode {
+  const a = unghi !== null && Number.isFinite(unghi) ? unghi : 0;
+  if (pas === null || !(pas > 0) || !Number.isFinite(pas)) {
+    return <Desen eticheta={t('export.desen.randuri')} data-randuri="lipsa"><rect className="l" data-lemn x={6} y={6} width={248} height={124} /><Jos tare>{t('export.desen.randuri.lipsa')}</Jos></Desen>;
+  }
+  // Cinci rânduri, la 22 px unul de altul, în jurul mijlocului (130, 68), pe direcția (cos θ, −sin θ) a ecranului (Y în jos),
+  // tăiate la marginea lemnului: nimic nu iese din desen.
+  const k = 22, R = diametru !== null && diametru > 0 ? Math.min(10, ((diametru / pas) * k) / 2) : 0;
+  const ux = Math.cos((a * Math.PI) / 180), uy = -Math.sin((a * Math.PI) / 180), nx = -uy, ny = ux;
+  const X0 = 10, X1 = 250, Y0 = 10, Y1 = 126;
+  /** Bucata dreptei P + s·u din lemn, ca [s0, s1], sau null. */
+  const taie = (px: number, py: number): readonly [number, number] | null => {
+    let s0 = -Infinity, s1 = Infinity;
+    for (const [p, u, lo, hi] of [[px, ux, X0, X1], [py, uy, Y0, Y1]] as const) {
+      if (Math.abs(u) < 1e-12) { if (p < lo || p > hi) return null; continue; }
+      const t0 = (lo - p) / u, t1 = (hi - p) / u;
+      s0 = Math.max(s0, Math.min(t0, t1)); s1 = Math.min(s1, Math.max(t0, t1));
+    }
+    return s1 - s0 > 8 ? [s0, s1] : null;
+  };
+  const randuri = [-2, -1, 0, 1, 2].map((i) => ({ i, px: 130 + nx * i * k, py: 68 + ny * i * k })).flatMap((q) => {
+    const b = taie(q.px, q.py);
+    return b ? [{ ...q, s0: b[0], s1: b[1] }] : [];
+  });
+  const pt = (q: { px: number; py: number }, s: number): readonly [number, number] => [q.px + ux * s, q.py + uy * s];
+  const r0 = randuri.find((q) => q.i === 0), r1 = randuri.find((q) => q.i === 1);
+  const sc = r0 && r1 ? Math.max(r0.s0, r1.s0) + 14 : 0;
+  const [cx0, cy0] = r0 ? pt(r0, sc) : [0, 0], [cx1, cy1] = r1 ? pt(r1, sc) : [0, 0];
+  const g = (x: number): number => (x * 180) / Math.PI;
+  return (
+    <Desen eticheta={t('export.desen.randuri')} data-randuri={String(randuri.length)}>
+      <rect className="l" data-lemn x={6} y={6} width={248} height={124} />
+      {randuri.map((q) => {
+        const [xa, ya] = pt(q, q.s0), [xb, yb] = pt(q, q.s1);
+        // Dus-întors: rândurile pare spre +u, cele impare spre −u; vârful la capătul spre care merge freza.
+        const spre = q.i % 2 === 0;
+        return (<g key={q.i}>
+          <path className="g contur" data-rand-textura={q.i + 3} strokeDasharray="22 6" d={`M${r(xa)} ${r(ya)}L${r(xb)} ${r(yb)}`} />
+          <Sv x={spre ? xb : xa} y={spre ? yb : ya} g={spre ? g(Math.atan2(uy, ux)) : g(Math.atan2(-uy, -ux))} c="dv" />
+        </g>);
+      })}
+      {R > 0 && r0 && <circle className="c slab" data-freza-textura cx={130} cy={68} r={r(R)} />}
+      {r0 && r1 && <Cota pentru="pas-lateral-textura" c={c} x1={cx0} y1={cy0} x2={cx1} y2={cy1} text={c.f(pas)} tx={Math.max(cx0, cx1) + 6} ty={(cy0 + cy1) / 2 + 4} anc="start" />}
+      <path className="cs" d="M130 68H246" /><text x={248} y={64} textAnchor="end" className="tare">X</text>
+      <Unghi pentru="unghi-textura" c={c} cx={130} cy={68} raza={40} a0={0} a1={-a} text={`${c.f(a)}°`} tx={176} ty={60} />
+      <Jos>{t('export.desen.randuri.jos')}</Jos>
+    </Desen>
+  );
+}
+
+/**
+ * Scobiturile texturii văzute din lateral, în lungul unui rând (ADR 0307, felia 17.A↑d): una lungă și adâncă (cea mai mare
+ * lungime și adâncimea operației), una scurtă și mică (cele mai mici), prinse una de alta cu suprapunerea, cu forma lucrării
+ * (`scobituraDesen`). Adâncimea e mărită, ca să se vadă; valorile stau pe cote.
+ */
+export function DesenScobituri({ c, forma, lungimeMin, lungimeMax, suprapunere, adancime, adancimeMin }: {
+  c: DesenComun; forma: 'arc' | 'v'; lungimeMin: number | null; lungimeMax: number | null; suprapunere: number | null; adancime: number | null;
+  adancimeMin: number | null;
+}): ReactNode {
+  const mare = scobituraDesen(forma, adancime), mica = scobituraDesen(forma, adancimeMin);
+  const bun = (x: number | null): x is number => x !== null && Number.isFinite(x) && x > 0;
+  if (!mare || !mica || !bun(lungimeMin) || !bun(lungimeMax) || suprapunere === null || !(suprapunere >= 0) || adancime === null || adancimeMin === null) {
+    return <Desen eticheta={t('export.desen.scobituri')} data-scobituri="lipsa"><rect className="l" data-lemn x={6} y={40} width={248} height={70} /><Jos tare>{t('export.desen.scobituri.lipsa')}</Jos></Desen>;
+  }
+  const y0 = 46, x0 = 20, o = Math.min(suprapunere, lungimeMin * 0.9);
+  const total = lungimeMax + lungimeMin - o, kx = 210 / total, kz = Math.min(14, 46 / adancime);
+  const xb = x0 + (lungimeMax - o) * kx;
+  const drum = (p: Array<readonly [number, number]>, xa: number, L: number): string =>
+    p.map(([u, z], i) => `${i === 0 ? 'M' : 'L'}${r(xa + u * L * kx)} ${r(y0 - z * kz)}`).join('');
+  const dm = drum(mare, x0, lungimeMax), dn = drum(mica, xb, lungimeMin);
+  const xe = xb + lungimeMin * kx, yc = y0 - 12;
+  return (
+    <Desen eticheta={t('export.desen.scobituri')} data-scobituri={forma}>
+      <rect className="l" data-lemn x={6} y={y0} width={248} height={70} />
+      <path className="g" d={`${dm}Z`} /><path className="g" d={`${dn}Z`} />
+      <path className="d" data-scobitura="mare" d={dm} /><path className="d" data-scobitura="mica" d={dn} />
+      <Cota pentru="lungime-max-textura" c={c} x1={x0} y1={yc - 14} x2={x0 + lungimeMax * kx} y2={yc - 14} text={c.f(lungimeMax)}
+        tx={x0 + (lungimeMax * kx) / 2} ty={yc - 18} />
+      <Cota pentru="lungime-min-textura" c={c} x1={xb} y1={yc} x2={xe} y2={yc} text={c.f(lungimeMin)} tx={(xb + xe) / 2} ty={yc - 4} />
+      {o > 0 && <Cota pentru="suprapunere-textura" c={c} x1={xb} y1={y0 + adancime * kz + 14} x2={x0 + lungimeMax * kx} y2={y0 + adancime * kz + 14}
+        text={c.f(suprapunere)} tx={x0 + lungimeMax * kx + 4} ty={y0 + adancime * kz + 18} anc="start" />}
+      <Cota pentru="adancime" c={c} x1={x0 + (lungimeMax * kx) / 2} y1={y0} x2={x0 + (lungimeMax * kx) / 2} y2={y0 + adancime * kz}
+        text={c.f(adancime)} tx={x0 + (lungimeMax * kx) / 2 - 4} ty={y0 + (adancime * kz) / 2 + 4} anc="end" />
+      <Cota pentru="adancime-min-textura" c={c} x1={xb + (lungimeMin * kx) / 2} y1={y0} x2={xb + (lungimeMin * kx) / 2} y2={y0 + adancimeMin * kz}
+        text={c.f(adancimeMin)} tx={xb + (lungimeMin * kx) / 2 + 4} ty={y0 + (adancimeMin * kz) / 2 + 4} anc="start" />
+      <Jos>{t(forma === 'v' ? 'export.desen.scobituri.v' : 'export.desen.scobituri.arc')}</Jos>
     </Desen>
   );
 }

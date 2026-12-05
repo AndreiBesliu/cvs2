@@ -17,7 +17,7 @@ const BUN = { tip: 'forma', celula: 0.25, contururi: [triunghi], profil: { fel: 
 
 function usa(reteta: unknown): boolean {
   const d = {
-    schema: 40, rev: 0,
+    schema: 41, rev: 0,
     piese: [{ id: 'p', operatii: [], radacina: { tip: 'element', id: 'r', matrice: I, forma: { tip: 'relief', nx: 10, ny: 10, celula: 1, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: A, reteta }] } } }],
     foi: [{ id: 'f', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   };

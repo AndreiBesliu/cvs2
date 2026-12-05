@@ -13,6 +13,8 @@ export type GrupExport =
   | 'perete'
   // Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): fără, ridicată sau adâncită; înălțimea; marginea benzii.
   | 'perna'
+  // Textura din freză (ADR 0307, felia 17.A↑d): rândurile (unghiul, distanța), scobiturile, marginea.
+  | 'randuri' | 'scobituri' | 'margine-textura'
   // Operațiile reliefului (felia 18.1↑d-4, ADR 0315): freza, liniile, adaosul (la degroșare), marginea și înălțimea, adâncimea.
   | 'freza-relief' | 'linii' | 'adaos' | 'margine' | 'podea';
 
@@ -22,7 +24,7 @@ export const GRUPURI_MASINA: readonly GrupExport[] = ['post', 'unitati', 'fisier
 
 /** Ce știe fișa despre operație ca să-și aleagă grupurile: felul ei și alegerile care aduc grupuri noi. */
 export type FelFisa = {
-  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire';
+  readonly tip: 'profil' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura';
   /** O cale deschisă (ADR 0037 §12): pe linie sau pe o parte, fără rampă, intrări, degajări și urechi. */
   readonly deschis: boolean;
   /** Buzunarul pe inele (nu pe linii paralele): doar atunci are coborâre (ADR 0076, ADR 0094). */
@@ -53,6 +55,8 @@ export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];
   // Teșirea (felia 16.B↑d-4): perna (16.B↑e-6), peretele, apoi fundul plat (ca la V-carve, fără frezele de rest).
   if (f.tip === 'tesire') return [...comune, 'perna', 'perete', 'fund'];
+  // Textura (felia 17.A↑d): rândurile, scobiturile, apoi unde stă (marginea); fără sens (rândurile merg în zigzag).
+  if (f.tip === 'textura') return ['taietura', 'freza', 'adancime', 'randuri', 'scobituri', 'margine-textura'];
   if (f.tip === 'vcarve') return [...comune, 'fund', ...(f.incrustatie ? ['incrustatie' as const] : []), ...(f.incrustatie && f.banda ? ['banda' as const] : [])];
   return [...comune, 'golire', ...(f.inele ? ['coborare' as const] : []), 'rest', ...(f.incrustatieDreapta ? ['locas' as const, 'treapta' as const, 'dop' as const] : [])];
 }
@@ -98,6 +102,11 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   perete: ['perete'], 'unghi-perete': ['perete'], 'raza-perete': ['perete'], 'pas-lateral-tesire': ['perete'],
   // Perna teșirii (felia 16.B↑e-6): sensul, înălțimea, marginea benzii pernei ridicate.
   perna: ['perna'], 'inaltime-perna': ['perna'], 'margine-perna': ['perna'],
+  // Textura (felia 17.A↑d): unghiul și distanța rândurilor; lungimile, suprapunerea, adâncimea cea mai mică, forma și „Altă
+  // variantă”; marginea.
+  'unghi-textura': ['randuri'], 'pas-lateral-textura': ['randuri'],
+  'lungime-min-textura': ['scobituri'], 'lungime-max-textura': ['scobituri'], 'suprapunere-textura': ['scobituri'], 'adancime-min-textura': ['scobituri'],
+  'forma-textura': ['scobituri'], 'varianta-textura': ['scobituri'], 'margine-textura': ['margine-textura'],
   coborare: ['coborare'], 'unghi-coborare': ['coborare'], 'lungime-zigzag': ['coborare'], 'raza-elice': ['coborare'], 'rampe-zigzag': ['coborare'],
   'rest-adauga': ['rest'], 'rest-biblioteca': ['rest'], 'rest-scula': ['rest'], 'rest-diametru': ['rest'], 'rest-pas': ['rest'], 'rest-scoate': ['rest'],
   retragere: ['gaurire'],
@@ -137,6 +146,8 @@ export type VerdictRand = {
   readonly perete: boolean;
   /** Perna teșirii (ADR 0306 §4, felia 16.B↑e-6): marginea pernei ridicate, citită și cel puțin diametrul frezei. */
   readonly perna: boolean;
+  /** Textura (ADR 0307, felia 17.A↑d): câmpurile ei citite, în marginile ușii, și distanța dintre rânduri peste 0. */
+  readonly textura: boolean;
 };
 
 /**
@@ -145,7 +156,7 @@ export type VerdictRand = {
  */
 export const GRUP_VERDICT: Readonly<Record<keyof VerdictRand, GrupExport>> = {
   scula: 'freza', vcarve: 'freza', varf: 'freza', vPeLinie: 'freza', rotunda: 'freza',
-  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari', perete: 'perete', perna: 'perna',
+  adancime: 'adancime', pas: 'adancime', decalare: 'adancime', canelura: 'capete', incrucisari: 'incrucisari', perete: 'perete', perna: 'perna', textura: 'scobituri',
   numar: 'urechi', latime: 'urechi', grosime: 'urechi',
   rampa: 'rampa', intrari: 'intrari',
   pasLateral: 'golire', strategie: 'golire', coborare: 'coborare', rest: 'rest',

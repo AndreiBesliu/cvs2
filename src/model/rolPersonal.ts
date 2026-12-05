@@ -49,6 +49,7 @@ function felModel(baza: Rol): { readonly tip: TipOperatie; readonly latura: Latu
     case 'gaurire':
     case 'vcarve':
     case 'tesire':
+    case 'textura':
       return { tip: baza, latura: 'interior' };
     // Perna (ADR 0306 §4) e o teșire; perna stă pe operația-model.
     case 'perna':

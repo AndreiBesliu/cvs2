@@ -214,3 +214,22 @@ export function pereteDesen(s: SectiunePerete, adancime: number | null): { reado
   puncte.push([dn, D]);
   return { puncte, latime: dn };
 }
+
+/**
+ * O scobitură a texturii văzută din lateral (ADR 0307, felia 17.A↑d), ca lucrarea (`traseuTextura`, cu proba în
+ * `export.desene.test.ts`): punctele (u, z) ale drumului frezei, cu u de la 0 la 1 în lungul scobiturii și z ≤ 0. În arc, parabola
+ * z = −4·d·u·(1 − u) pe N = 2·⌈√(d / 0,005) / 2⌉ bucăți (mijlocul chiar la −d); în V, două drepte, cu mijlocul la −d. Fără o
+ * adâncime bună, nimic.
+ */
+export function scobituraDesen(forma: 'arc' | 'v', adancime: number | null): Array<readonly [number, number]> | null {
+  if (!pozitiv(adancime)) return null;
+  const d = adancime;
+  if (forma === 'v') return [[0, 0], [0.5, -d], [1, 0]];
+  const N = 2 * Math.ceil(Math.sqrt(d / 0.005) / 2);
+  const puncte: Array<readonly [number, number]> = [[0, 0]];
+  for (let j = 1; j <= N; j++) {
+    const u = j / N;
+    puncte.push([u, j === N ? 0 : -4 * d * u * (1 - u)]);
+  }
+  return puncte;
+}
