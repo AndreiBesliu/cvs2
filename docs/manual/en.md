@@ -65,8 +65,10 @@ The choice stays on this device (in the browser): the tablet in the workshop can
 (**Account** menu, **Appearance…** row). The first time, it starts with the dark theme and **Big buttons**; you can change
 them in the same window before **Keep**.
 
-- The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…);
-  below them, Snap and Grid.
+- The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…).
+- **On the sheet**: **Snap** and **Grid**, with their names, in the top left corner (with the grid step next to them while
+  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. Two
+  fingers move and zoom the sheet.
 - The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
@@ -86,10 +88,13 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
 
-- **Zoom**: the mouse wheel, around the cursor.
+- **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and, in
+  [Workshop](#atelier), the **+** and **−** buttons in the corner of the canvas) change the zoom by one step, around the
+  middle of the free area between the panels.
 - **Pan**: drag with the middle button, or hold Space and drag.
+- **Two fingers** (on a tablet or a touch screen): move the sheet and, spread or pinched, zoom it in or out.
 - **Show the whole sheet** (`Home`): fits the sheet in the space between the panels.
 
 The **rulers**, in mm, sit on the sheet's edges: the top one above it, the left one to its left, as long as the sheet. Each
