@@ -10,6 +10,8 @@ import { programDinDocument } from '../../src/cam/job.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
+import { operatieCuRand, operatieCuRandRelief } from '../../src/model/formaFrezei.ts';
+import type { Operatie } from '../../src/model/document.ts';
 import { judeca, type GrilaOracol } from '../oracles/simulare.ts';
 
 type Op = Record<string, unknown>;
@@ -86,6 +88,28 @@ test('aceeași sămânță, același program; alta, alt program', async () => {
   };
   assert.equal(await program(5), await program(5));
   assert.notEqual(await program(5), await program(6));
+});
+
+test('fiecare valoare a texturii (și pasul lateral, adâncimea) ajunge în program: schimbată, alt program', async () => {
+  const baza = { lungimeMin: 6, lungimeMax: 14, suprapunere: 2, adancimeMin: 0.5, samanta: 5 };
+  const program = async (extra: Op, tx: Op) => {
+    const r = await calculeazaExport(deschis(doc([textura(extra, { ...baza, ...tx })])), { origine: 'stanga-jos', z0: 'sus' });
+    if (!r.ok) assert.fail(r.motiv);
+    return r.program.text;
+  };
+  const referinta = await program({}, {});
+  const variante: Array<[string, Op, Op]> = [
+    ['unghiul', {}, { unghi: 15 }], ['lungimea minimă', {}, { lungimeMin: 8 }], ['lungimea maximă', {}, { lungimeMax: 12 }],
+    ['suprapunerea', {}, { suprapunere: 1 }], ['adâncimea minimă', {}, { adancimeMin: 0.8 }], ['forma', {}, { forma: 'v' }],
+    ['marginea', {}, { margine: 'inauntru' }], ['pasul lateral', { pasLateral: 4 }, {}], ['adâncimea', { adancime: 0.9 }, {}],
+  ];
+  for (const [ce, extra, tx] of variante) assert.notEqual(await program(extra, tx), referinta, ce);
+});
+
+test('textura n-are încă rând în fereastra exportului (felia 17.A↑d): nici al conturului, nici al reliefului', () => {
+  const o = textura() as unknown as Operatie;
+  assert.equal(operatieCuRand(o), false);
+  assert.equal(operatieCuRandRelief(o), false);
 });
 
 test('lucrarea refuză ce nu e al texturii, cu motiv; „Centrul pe desen” nu intră în altă piesă', () => {
