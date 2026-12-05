@@ -87,12 +87,15 @@ export const POSTURI_EXPORT: readonly {
   /** Extensia fișierelor (`nc`, `tap`…) și, pe un stick FAT, numele scurte (`CNCVS2.NC`): fără bază aleasă (ADR 0291 §5). */
   readonly extensie: string;
   readonly numeScurt: boolean;
+  /** Controlerul are ieșiri pentru banca de burghie (ADR 0309 §5: grblHAL, FluidNC). */
+  readonly banca: boolean;
 }[] = ID_CONTRACTE.map((id) => {
   const k = CONTRACTE[id];
   return {
     id, nume: k.nume, probat: Object.values(k.surse).every((s) => s.stare === 'probat'),
     strategii: [k.scula.implicita, ...k.scula.acceptate.filter((x) => x !== k.scula.implicita)],
     inch: k.unitati.inch !== null, sender: k.senderAplicatie, setari: k.setari, extensie: k.extensie, numeScurt: k.numeScurt === true,
+    banca: k.banca,
   };
 });
 

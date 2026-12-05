@@ -24,19 +24,22 @@ export type ProgramExportat = {
  * Un fișier al exportului: cu strategia „fișiere separate” (ADR 0084), scula lui; altfel null (programul întreg). `nume`:
  * numele descărcării (`numeFisier`).
  */
-export type FisierExportat = ProgramExportat & { readonly scula: Scula | null; readonly nume: string };
+export type FisierExportat = ProgramExportat & { readonly scula: Scula | null; readonly nume: string; readonly banca?: true };
 
 /**
  * Numele unui fișier exportat: `cncvs2-<origine>.<ext>`, sau, pe sculă, `cncvs2-<origine>-<ordinea>-T<n>.<ext>` (aceeași
- * freză poate reveni: interioarele, apoi exterioarele). Pe un controler care citește de pe un stick FAT (`numeScurt`,
- * RichAuto), cel mult 8 caractere ASCII cu majuscule: `CNCVS2.NC`, `CV<ordinea>T<n>.NC` (s8 Anexa B).
+ * freză poate reveni: interioarele, apoi exterioarele); fișierul băncii de burghie (ADR 0309 §5), `…-<ordinea>-banca.<ext>`.
+ * Pe un controler care citește de pe un stick FAT (`numeScurt`, RichAuto), cel mult 8 caractere ASCII cu majuscule:
+ * `CNCVS2.NC`, `CV<ordinea>T<n>.NC`, `CV<ordinea>B.NC` (s8 Anexa B).
  */
-export function numeFisier(contract: Contract, origine: string, index: number, scula: Scula | null): string {
+export function numeFisier(contract: Contract, origine: string, index: number, scula: Scula | null, banca = false): string {
   if (contract.numeScurt) {
     const ext = contract.extensie.toUpperCase();
+    if (banca) return `CV${index + 1}B.${ext}`;
     return scula ? `CV${index + 1}T${scula.numar}.${ext}` : `CNCVS2.${ext}`;
   }
   const baza = bazaFisier(origine);
+  if (banca) return `${baza}-${index + 1}-banca.${contract.extensie}`;
   return scula ? `${baza}-${index + 1}-T${scula.numar}.${contract.extensie}` : `${baza}.${contract.extensie}`;
 }
 
@@ -72,7 +75,10 @@ export async function exporta(
     for (const f of r.fisiere) {
       const c = await codifica(f, contract.extensie);
       if (!c) return ascii;
-      fisiere.push({ ...c, scula: f.scula, nume: numeFisier(contract, montaj.origine, fisiere.length, f.scula) });
+      fisiere.push({
+        ...c, scula: f.scula, nume: numeFisier(contract, montaj.origine, fisiere.length, f.scula, f.banca === true),
+        ...(f.banca ? { banca: true as const } : {}),
+      });
     }
     const prim = fisiere[0];
     if (!prim) return { ok: false, motiv: 'programul n-are nicio tăiere' };

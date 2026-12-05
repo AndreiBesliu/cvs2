@@ -1521,7 +1521,7 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele**, **Pânza** și **Bara**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza**, **Bara** și **Banca de burghie**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
@@ -1536,6 +1536,17 @@ listă (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri) s
 arată. **Tăria culorilor** (discretă, normală, puternică) schimbă cât de tare e fundalul, la toate deodată. Cu bifa oprită,
 bara rămâne fără fundaluri, iar alegerile se păstrează pentru când o pornești la loc. **Înapoi la implicit** pune culorile
 de la început. Culorile se țin în acest browser.
+
+În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
+piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile
+`M64 P<n>` și `M65 P<n>` (ieșirile digitale imediate ale grblHAL și FluidNC; programul oprește întâi mașina, cu `G4 P0`); le
+schimbi după mașina ta. Pentru fiecare: numărul în bancă, decalajul pe X și pe Y față de ax, vârful coborât față de vârful
+sculei din ax (Z), diametrul, unghiul vârfului (de la 100°) și codurile care îl coboară și îl ridică. Banca are și codurile
+motorului ei (goale, dacă n-are un motor al ei) și pauza după coborâre, cât coboară pistoanele. Un cod e un `M` cu 1–3 cifre,
+cel mult cu `P`, `Q` sau `E` întregi (de pildă `M64 P1`), dar nu unul care oprește programul, axul sau scula (`M0`–`M6`,
+`M30`, `M60`, `M61`): altceva e spus în roșu și oprește banca. Două burghie cu același număr sau în același loc se refuză. Cu
+**Folosește banca de burghie la export**, găurile în centru cât un burghiu al ei se fac cu banca (vezi [Găurirea](#export));
+oprită, ca până acum. Banca e a mașinii, nu a proiectului: se ține în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
@@ -1927,6 +1938,12 @@ operației, scrisă doar cu mișcări simple (G0, G1, G2, G3), fără ciclurile 
   burghiu din **Frezele mele**. Burghiul găurește doar în centru, cu ciocănirea de mai sus, pe un cerc cât el; un cerc mai
   mare e refuzat lângă freză (un burghiu nu taie lateral, deci nu merge în elice). **Adâncimea e a vârfului:** partea plină a
   găurii e adâncimea minus conul vârfului (la 118°, raza · 0,6).
+- **Cu banca de burghie** (pornită din **Setări › Banca de burghie**): fereastra o spune lângă post. Găurile în centru cât un
+  burghiu al băncii se fac cu ea, întâi, înaintea frezelor, cât mai multe deodată: unde burghiele cad peste găuri cu aceeași
+  adâncime, coboară împreună, iar capul coboară o dată (cu pașii găuririi). Niciun burghiu nu coboară peste un loc fără gaura
+  lui, iar scula din ax rămâne deasupra feței; o gaură prea adâncă pentru bancă rămâne frezei. Restul găurilor, cu freza
+  rândului. Banca cere ieșirile controlerului: pe **grblHAL** și **FluidNC** merge, pe celelalte posturi fereastra te
+  avertizează, iar **Exportă** spune de ce nu. Cu câte un fișier pe freză, banca are fișierul ei, primul.
 
 **V-carve-ul.** Pe contururi închise, Tăietura are și **V-carve**: freza în V merge pe mijlocul formei (axa ei medială) și
 coboară în fiecare punct cât încape între pereți: adâncimea e distanța până la cel mai apropiat perete împărțită la

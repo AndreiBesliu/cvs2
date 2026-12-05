@@ -41,6 +41,7 @@ import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
+import { useBanca } from './setariBanca.ts';
 import { randLista } from './randListaExport.ts';
 
 /** Originea frezei din „Frezele mele” a unei scule din document (ADR 0300 §5): numele, id-ul, valorile de lucru, tăișul. */
@@ -382,6 +383,8 @@ export function ExportConectat({
   supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit,
 }: Props) {
+  // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
+  const banca = useBanca();
   /**
    * Dialogul de export arată operațiile pieselor de pe foaie (ADR 0025): câte un rând pe operație, cu descrierea primului
    * ei element în prima instanță a piesei. Freza e comună tuturor, până la schimbarea sculei. Se calculează doar cu
@@ -556,7 +559,8 @@ export function ExportConectat({
         return r !== undefined ? { ...faraRang, rang: r } : faraRang;
       }));
     }
-    onExporta(noi, c);
+    // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii.
+    onExporta(noi, banca.pornita ? { ...c, banca } : c);
   };
 
   return (
@@ -596,6 +600,7 @@ export function ExportConectat({
       onPrinFoaie={onPrinFoaie}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
+      {...(banca.pornita ? { banca: banca.burghie.length } : {})}
       {...(placute ? { placute } : {})}
       {...(placuteToate ? { placuteToate } : {})}
       foi={toate.foi.length}

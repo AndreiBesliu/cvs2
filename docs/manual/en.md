@@ -1574,7 +1574,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas** and **Toolbar**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar** and **Drill bank**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1589,6 +1589,18 @@ green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch nex
 (subtle, normal, strong) changes how strong the background is, for all of them at once. With the box unticked, the row has
 no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
 The colours are kept in this browser.
+
+In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
+piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
+codes `M64 P<n>` and `M65 P<n>` (the immediate digital outputs of grblHAL and FluidNC; the program first stops the machine,
+with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle, the
+lowered tip relative to the spindle tool tip (Z), the diameter, the point angle (from 100°) and the codes that lower and
+raise it. The bank also has its motor codes (empty if it has no motor of its own) and the pause after lowering, while the
+pistons come down. A code is an `M` with 1–3 digits, with at most whole `P`, `Q` or `E` (for example `M64 P1`), but not one
+that stops the program, the spindle or the tool (`M0`–`M6`, `M30`, `M60`, `M61`): anything else is shown in red and stops
+the bank. Two drills with the same number or in the same place are refused. With **Use the drill bank when exporting**,
+holes at the centre the size of one of its drills are drilled by the bank (see [Drilling](#export)); off, as before. The
+bank belongs to the machine, not to the project: it is kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after
@@ -1995,6 +2007,13 @@ does not have.
   drill bit from **My bits**. A drill bit only drills at the centre, by pecking as above, on a circle its own size; a larger
   circle is refused next to the bit (a drill bit does not cut sideways, so it cannot go in a helix). **The depth is the
   point's:** the full-diameter part of the hole is the depth minus the point cone (at 118°, radius · 0.6).
+- **With the drill bank** (turned on in **Settings › Drill bank**): the window says so next to the post. Holes at the centre
+  the size of one of the bank's drills are drilled by it, first, before the cutters, as many at once as possible: where drills
+  fall over holes of the same depth, they come down together and the head plunges once (with the drilling steps). No drill
+  comes down over a place without its hole, and the spindle tool stays above the face; a hole too deep for the bank stays
+  with the cutter. The other holes use the row's cutter. The bank needs the controller's outputs: it works on **grblHAL** and
+  **FluidNC**; on the other posts the window warns you and **Export** says why not. With one file per cutter, the bank has
+  its own file, the first.
 
 **V-carve.** On closed outlines, Cut also offers **V-carve**: the V bit runs along the middle of the shape (its medial axis)
 and goes down at each point as far as fits between the walls: the depth is the distance to the nearest wall divided by

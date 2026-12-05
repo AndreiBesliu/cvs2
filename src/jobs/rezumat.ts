@@ -7,7 +7,9 @@ import type { Program, Scula } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import { profilDinSetari, type ProfilMasina } from '../ir/masina.ts';
 import { PROFIL_GRBL_11H } from '../ir/masini/grbl11h.ts';
+import type { Contract } from '../post/contract.ts';
 import { GRBL_11 } from '../post/contracte/grbl11.ts';
+import { GRBLHAL } from '../post/contracte/grblhal.ts';
 import type { ProgramExportat } from '../post/export.ts';
 import { posteaza } from '../post/post.ts';
 import type { Timpi } from '../sim/animatie.ts';
@@ -85,11 +87,13 @@ export function unesteRezumate(r: readonly RezumatJob[]): RezumatJob {
  * secțiune merge la scula montată atunci (`scule[0]` de la pornire, apoi cea din secțiunea de după fiecare schimbare);
  * opririle pentru schimbare se numără, fără timp (estimarea cu opririle senderului).
  */
-export function rezumatJob(program: Pick<ProgramExportat, 'text' | 'sectiuni'>, scule: readonly Scula[], setari: string | undefined): RezumatJob {
+export function rezumatJob(
+  program: Pick<ProgramExportat, 'text' | 'sectiuni'>, scule: readonly Scula[], setari: string | undefined, banca: readonly string[] = [],
+): RezumatJob {
   const pm = profilMasina(setari);
   if (!pm.ok) return { ok: false, sursa: 'setari', linie: pm.linie, motiv: pm.motiv };
   const profil = pm.profil;
-  const e = estimeazaTimp(program.text, profil, program.sectiuni.map((s) => s.linie), undefined, { opriri: true });
+  const e = estimeazaTimp(program.text, profil, program.sectiuni.map((s) => s.linie), undefined, { opriri: true, banca });
   if (!e.ok) return { ok: false, sursa: 'program', linie: e.linie, motiv: e.motiv };
   const adauga = (la: ReturnType<typeof zero> | undefined, p: Portiune | undefined): void => {
     if (!la || !p) return;
@@ -143,9 +147,24 @@ export function rezumatJob(program: Pick<ProgramExportat, 'text' | 'sectiuni'>, 
  * refuzat de post dă motivul. Îl calculează workerul CAM (ADR 0109); firul principal pune programul lui alături.
  */
 export function rezumatTraseu(program: Program, foaie: Montaj['foaie'], setari: string | undefined): RezumatJob {
-  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: ASTEPTARE_AX });
+  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, contractTimp(program), { asteptareAx: ASTEPTARE_AX });
   if (!r.ok) return { ok: false, sursa: 'program', linie: 0, motiv: r.motiv };
-  return rezumatJob(r, sculeProgram(program), setari);
+  return rezumatJob(r, sculeProgram(program), setari, coduriBanca(program));
+}
+
+/**
+ * Contractul cu care se socotește timpul de lângă traseu: GRBL 1.1, ca înainte; cu banca de burghie (ADR 0309 §5), pe care
+ * GRBL 1.1 n-o are, grblHAL (aceleași mișcări, aceeași regulă a planificatorului).
+ */
+function contractTimp(program: Program): Contract {
+  return program.banca ? GRBLHAL : GRBL_11;
+}
+
+/** Liniile codurilor băncii (coborârea, ridicarea, motorul), pentru estimare: fără timp (ADR 0309 §5). */
+export function coduriBanca(program: Pick<Program, 'banca'>): string[] {
+  const b = program.banca;
+  if (!b) return [];
+  return [...b.burghie.flatMap((u) => [u.coboara, u.ridica]), b.pornire, b.oprire].filter((c) => c !== '');
 }
 
 /** Timpul jobului de lângă traseu, cu programul și mașina lui alături: animația traseului (ADR 0099) pornește din cip. */
@@ -167,10 +186,10 @@ function profilMasina(setari: string | undefined): { ok: true; profil: ProfilMas
  * jobului. `null` când postul refuză programul sau setările `$$` nu se pot citi: animația merge atunci pe timpi simpli.
  */
 export function secundePeMiscare(program: Program, foaie: Montaj['foaie'], setari: string | undefined): (Timpi & { readonly miscari: Float64Array }) | null {
-  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: ASTEPTARE_AX });
+  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, contractTimp(program), { asteptareAx: ASTEPTARE_AX });
   const pm = profilMasina(setari);
   if (!r.ok || !pm.ok) return null;
-  const e = estimeazaTimp(r.text, pm.profil, r.liniiMiscari, undefined, { opriri: true });
+  const e = estimeazaTimp(r.text, pm.profil, r.liniiMiscari, undefined, { opriri: true, banca: coduriBanca(program) });
   if (!e.ok) return null;
   const n = program.miscari.length;
   const miscari = new Float64Array(n);

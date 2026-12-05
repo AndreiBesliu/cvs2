@@ -61,6 +61,8 @@ export const roExport = {
   'export.post.documentat': 'Postul {nume}: scris după documentația controlerului, încă neprobat pe o mașină. Urmărește primul program în aer.',
   'export.post.descarcat': 'Programul pentru {nume} doar se descarcă: îl rulezi de pe controlerul lui (senderul aplicației vorbește familia GRBL).',
   'export.post.setari': 'Verifică pe controler, înainte de pornire: {setari}.',
+  'export.banca.nota': 'Banca de burghie e pornită ({n} burghie, din Setări): găurile în centru cât un burghiu al ei se fac cu ea, întâi, înaintea frezelor; restul, cu freza rândului.',
+  'export.banca.post': '{nume} n-are ieșiri pentru banca de burghie: exportul o refuză. Alege grblHAL sau FluidNC, ori oprește banca din Setări.',
   'export.unitati': 'Unitățile',
   'export.unitati.mm': 'mm',
   'export.unitati.inch': 'inch (5 zecimale)',

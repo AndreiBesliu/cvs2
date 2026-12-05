@@ -102,6 +102,8 @@ type Props = {
    * duce programul în Mașina (închide dialogul). Cu un controler pe care senderul nu-l vorbește, butonul e „Exportă”.
    */
   readonly trimite?: boolean;
+  /** Banca de burghie (ADR 0309 §5), din Setări, doar când e pornită: câte burghie are. */
+  readonly banca?: number;
   /** Foaia exportată (ADR 0210 §5), în titlu, când proiectul are mai multe. */
   readonly foaie?: string;
   /** Numele scris de om al foii active (fără „Foaia N”): propunerea numelui fișierului pornește din el (ADR 0291 §5). */
@@ -420,7 +422,7 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
-    format = 'gcode', onFormat, vectori, gcodeOprit,
+    format = 'gcode', onFormat, vectori, gcodeOprit, banca,
   }: Props,
 ) {
   const limba = useLimba();
@@ -2136,6 +2138,9 @@ export function DialogExport(
         {postAles && postAles.setari.length > 0 && (
           <p className="nota" data-testid="post-setari">{t('export.post.setari', { setari: postAles.setari.join('; ') })}</p>
         )}
+        {banca !== undefined && postAles && (postAles.banca
+          ? <p className="nota" data-nota="banca">{t('export.banca.nota', { n: banca })}</p>
+          : <p className="avertisment" data-nota="banca-post">{t('export.banca.post', { nume: postAles.nume })}</p>)}
               </div>)}
               {grup('unitati', 'masina', <div className="dx-rand">
           <Cartonase data-camp="unitati" poze="unitati" eticheta={t('export.unitati')} nume="unitati" valoare={unitati}

@@ -29,13 +29,15 @@ import {
   CATEGORII_BARA, CULORI_BARA, SETARI_BARA_IMPLICITE, TARII_BARA, eImplicitBara, schimbaSetariBara, useSetariBara, type CuloareBara,
 } from './setariBara.ts';
 import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
+import { burghiuNou, schimbaBanca, useBanca } from './setariBanca.ts';
+import { codBancaBun, MARGINI_BANCA, problemeBanca, type BancaBurghie, type BurghiuBanca, type CampBurghiu } from '../model/bancaBurghie.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
 export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** Secțiunile ferestrei, în ordine; o secțiune nouă (lipirea, grila, colțurile, ADR 0330 §6) se adaugă aici. */
-export const SECTIUNI_SETARI = ['cote', 'panza', 'bara'] as const;
+export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca'] as const;
 export type SectiuneSetari = (typeof SECTIUNI_SETARI)[number];
 
 type Margini = readonly [number, number];
@@ -405,6 +407,85 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
   );
 }
 
+/**
+ * Un cod al băncii de burghie (ADR 0309 §2): ținut la fiecare schimbare; unul greșit e spus lângă el. `gol`: câmpul poate
+ * rămâne gol (motorul băncii).
+ */
+function CampCod({ id, setare, eticheta, nota, valoare, gol, la }: {
+  readonly id: string; readonly setare: string; readonly eticheta: string; readonly nota?: string; readonly valoare: string;
+  readonly gol: boolean; readonly la: (v: string) => void;
+}): ReactNode {
+  const gresit = !(gol && valoare === '') && !codBancaBun(valoare);
+  const descriere = [nota ? `${id}-nota` : '', gresit ? `${id}-gresit` : ''].filter(Boolean).join(' ');
+  return (
+    <Rand id={id} eticheta={eticheta} {...(nota ? { nota } : {})}>
+      <input id={id} type="text" autoComplete="off" spellCheck={false} data-setare={setare} value={valoare} maxLength={24}
+        aria-invalid={gresit} aria-describedby={descriere || undefined} onChange={(e) => { la(e.currentTarget.value); }} />
+      {gresit ? <small id={`${id}-gresit`} className="setari-gresit" role="alert">{t('setari.banca.cod-gresit')}</small> : null}
+    </Rand>
+  );
+}
+
+/**
+ * Secțiunea Banca de burghie (ADR 0309 §2, felia 17.C↑b): burghiele de lângă ax ale mașinii, fiecare cu locul lui față de ax și
+ * codurile care îl coboară și îl ridică; motorul băncii și pauza pistonului. Ținută în browser: e a mașinii, nu a proiectului.
+ */
+function SectiuneBanca({ virgula }: { readonly virgula: boolean }): ReactNode {
+  const id = useId();
+  const b = useBanca();
+  const probleme = problemeBanca(b);
+  const schimba = (x: Partial<BancaBurghie>): void => { schimbaBanca({ ...b, ...x }); };
+  const burghiu = (k: number, x: Partial<BurghiuBanca>): void => { schimba({ burghie: b.burghie.map((u, i) => (i === k ? { ...u, ...x } : u)) }); };
+  const are = (camp: CampBurghiu, k: number): boolean => probleme.some((p) => p.camp === camp && 'burghiu' in p && p.burghiu === k);
+  const D = MARGINI_BANCA.decalaj;
+  const numar = (k: number, camp: 'dx' | 'dy' | 'dz' | 'diametru' | 'unghi' | 'numar', margini: Margini): ReactNode => (
+    <CampNumar id={`${id}-${k}-${camp}`} setare={`banca.${camp}`} eticheta={t(`setari.banca.${camp}`)} valoare={b.burghie[k]![camp]}
+      margini={margini} virgula={virgula} la={(v) => { burghiu(k, { [camp]: v }); }} />
+  );
+  return (
+    <div className="setari-sectiune" data-sectiune="banca">
+      <h3 id={`${id}-titlu`}>{t('setari.sectiune.banca')}</h3>
+      <p className="setari-intro">{t('setari.banca.intro')}</p>
+      <Bifa id={`${id}-pornita`} setare="banca.pornita" eticheta={t('setari.banca.pornita')} nota={t('setari.banca.pornita.nota')}
+        valoare={b.pornita} la={(x) => { schimba({ pornita: x }); }} />
+      {probleme.some((p) => p.camp === 'burghie') ? (
+        <p className="setari-gresit" role="alert" data-banca="burghie-gresit">
+          {b.burghie.length === 0 ? t('setari.banca.fara-burghie') : t('setari.banca.prea-multe', { max: MARGINI_BANCA.burghie })}
+        </p>
+      ) : null}
+      <CampCod id={`${id}-pornire`} setare="banca.pornire" eticheta={t('setari.banca.pornire')} nota={t('setari.banca.motor.nota')}
+        valoare={b.pornire} gol la={(v) => { schimba({ pornire: v }); }} />
+      <CampCod id={`${id}-oprire`} setare="banca.oprire" eticheta={t('setari.banca.oprire')} valoare={b.oprire} gol la={(v) => { schimba({ oprire: v }); }} />
+      <CampNumar id={`${id}-pauza`} setare="banca.pauza" eticheta={t('setari.banca.pauza')} nota={t('setari.banca.pauza.nota')} valoare={b.pauza}
+        margini={[0, MARGINI_BANCA.pauza]} virgula={virgula} la={(v) => { schimba({ pauza: v }); }} />
+      {b.burghie.map((u, k) => (
+        <fieldset key={k} className="setari-burghiu" data-burghiu={k}>
+          <legend>{t('setari.banca.burghiul', { n: u.numar })}</legend>
+          {numar(k, 'numar', [1, MARGINI_BANCA.burghie])}
+          {are('numar', k) ? <small className="setari-gresit" role="alert">{t('setari.banca.numar-dublu')}</small> : null}
+          {numar(k, 'dx', [-D, D])}
+          {numar(k, 'dy', [-D, D])}
+          {are('dx', k) ? <small className="setari-gresit" role="alert">{t('setari.banca.loc-dublu')}</small> : null}
+          {numar(k, 'dz', [-MARGINI_BANCA.dz, MARGINI_BANCA.dz])}
+          {numar(k, 'diametru', [0.1, MARGINI_BANCA.diametru])}
+          {numar(k, 'unghi', [MARGINI_BANCA.unghiMinim, MARGINI_BANCA.unghiMaxim])}
+          <CampCod id={`${id}-${k}-coboara`} setare="banca.coboara" eticheta={t('setari.banca.coboara')} valoare={u.coboara} gol={false}
+            la={(v) => { burghiu(k, { coboara: v }); }} />
+          <CampCod id={`${id}-${k}-ridica`} setare="banca.ridica" eticheta={t('setari.banca.ridica')} valoare={u.ridica} gol={false}
+            la={(v) => { burghiu(k, { ridica: v }); }} />
+          <button type="button" data-banca="scoate" onClick={() => { schimba({ burghie: b.burghie.filter((_, i) => i !== k) }); }}>
+            {t('setari.banca.scoate', { n: u.numar })}
+          </button>
+        </fieldset>
+      ))}
+      <div className="setari-rand">
+        <button type="button" data-banca="adauga" disabled={b.burghie.length >= MARGINI_BANCA.burghie}
+          onClick={() => { schimba({ burghie: [...b.burghie, burghiuNou(b)] }); }}>{t('setari.banca.adauga')}</button>
+      </div>
+    </div>
+  );
+}
+
 /** Secțiunea Pânza (felia 10.4↑j): cum se poartă pânza cât lucrezi; ținută în browser. */
 function SectiunePanza(): ReactNode {
   const id = useId();
@@ -521,6 +602,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
           {aleasa === 'cote' ? <SectiuneCote s={s} virgula={limba === 'ro'} sincron={sincron} /> : null}
           {aleasa === 'panza' ? <SectiunePanza /> : null}
           {aleasa === 'bara' ? <SectiuneBara /> : null}
+          {aleasa === 'banca' ? <SectiuneBanca virgula={limba === 'ro'} /> : null}
         </div>
         <div className="butoane">
           <button type="button" data-buton="setari-inchide" onClick={onInchide}>{t('setari.inchide')}</button>

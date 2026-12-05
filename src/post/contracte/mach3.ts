@@ -13,6 +13,7 @@ export const MACH3: Contract = {
   extensie: 'tap',
   numeScurt: false,
   senderAplicatie: false,
+  banca: false,
   axe: ['X', 'Y', 'Z'],
   zecimaleMm: 3,
   zecimaleInch: 5,

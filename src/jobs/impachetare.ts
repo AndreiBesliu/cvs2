@@ -4,7 +4,7 @@
  * și sculele schimbărilor rămân obiecte, puține. Despachetarea dă exact programul de la intrare: aceleași numere, bit cu
  * bit (și −0), aceleași câmpuri, în aceeași ordine; o axă care lipsea din țintă lipsește și după.
  */
-import type { Axa, Miscare, Pozitie, Program, Scula } from '../ir/ir.ts';
+import type { Axa, BancaIR, Miscare, Pozitie, Program, Scula } from '../ir/ir.ts';
 
 export type ProgramImpachetat = {
   readonly axe: readonly Axa[];
@@ -21,11 +21,16 @@ export type ProgramImpachetat = {
   readonly texte: readonly string[];
   /** Sculele schimbărilor, la rând. */
   readonly scule: readonly Scula[];
+  /** Banca de burghie (ADR 0309 §5), ca obiect: puține burghie. */
+  readonly banca?: BancaIR;
 };
 
-const FELURI = ['rapida', 'taiere', 'arc', 'ax-pornit', 'ax-oprit', 'pauza', 'eticheta', 'schimba-scula'] as const satisfies readonly Miscare['tip'][];
+const FELURI = [
+  'rapida', 'taiere', 'arc', 'ax-pornit', 'ax-oprit', 'pauza', 'eticheta', 'schimba-scula', 'banca', 'burghie',
+] as const satisfies readonly Miscare['tip'][];
 const AXE: readonly Axa[] = ['X', 'Y', 'Z', 'A'];
-const ORAR = 1 << 4, ELEMENT = 1 << 5, OPERATIE = 1 << 6;
+/** Bitul 0 al măștii unei mișcări `banca`: pornită. */
+const ORAR = 1 << 4, ELEMENT = 1 << 5, OPERATIE = 1 << 6, PORNITA = 1;
 
 /** Câte numere ține o mișcare în tablou (ca să-l alocăm o singură dată). */
 function numereMiscare(m: Miscare): number {
@@ -35,7 +40,9 @@ function numereMiscare(m: Miscare): number {
     case 'taiere': return axe + 1;
     case 'arc': return axe + 3;
     case 'ax-pornit': case 'pauza': case 'schimba-scula': return 1;
-    case 'ax-oprit': case 'eticheta': return 0;
+    case 'ax-oprit': case 'eticheta': case 'banca': return 0;
+    // Câte burghie, apoi numerele lor.
+    case 'burghie': return 1 + m.jos.length;
   }
 }
 
@@ -77,9 +84,14 @@ export function impacheteaza(p: Program): ProgramImpachetat {
         masti[i] = (m.element !== undefined ? ELEMENT : 0) | (m.operatie !== undefined ? OPERATIE : 0);
         break;
       case 'schimba-scula': scule.push(m.scula); pune(m.turatie); break;
+      case 'banca': masti[i] = m.pornita ? PORNITA : 0; break;
+      case 'burghie': pune(m.jos.length); for (const b of m.jos) pune(b); break;
     }
   }
-  return { axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, feluri, masti, numere, texte, scule };
+  return {
+    axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, feluri, masti, numere, texte, scule,
+    ...(p.banca !== undefined ? { banca: p.banca } : {}),
+  };
 }
 
 export function despacheteaza(p: ProgramImpachetat): Program {
@@ -118,11 +130,18 @@ export function despacheteaza(p: ProgramImpachetat): Program {
         break;
       }
       case 'schimba-scula': miscari.push({ tip: 'schimba-scula', scula: scule[s++] as Scula, turatie: ia() }); break;
+      case 'banca': miscari.push({ tip: 'banca', pornita: (masca & PORNITA) !== 0 }); break;
+      case 'burghie': {
+        const jos: number[] = [];
+        for (let n = ia(); n > 0; n--) jos.push(ia());
+        miscari.push({ tip: 'burghie', jos });
+        break;
+      }
       default: throw new Error(`programul împachetat are o mișcare de fel necunoscut (${String(feluri[i])}) la ${i}`);
     }
   }
   if (k !== numere.length || t !== texte.length || s !== scule.length) throw new Error('programul împachetat are date în plus');
-  return { axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, miscari };
+  return { axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, miscari, ...(p.banca !== undefined ? { banca: p.banca } : {}) };
 }
 
 /** Tablourile de transferat ale unui program împachetat. */

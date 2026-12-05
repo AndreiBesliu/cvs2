@@ -15,12 +15,15 @@ import {
   degrosareRelief, finisareRelief, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
 } from './reliefFinisare.ts';
-import { AXE_XYZ, type Miscare, type Program, type Scula } from '../ir/ir.ts';
+import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '../ir/ir.ts';
+import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
+import { planBanca, type GauraBanca } from './bancaPlan.ts';
+import { traseuBanca } from './bancaTraseu.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
 import { traseuGaurire } from './gaurire.ts';
-import { diametruCerc } from './gaurireFel.ts';
+import { diametruCerc, felGaurire } from './gaurireFel.ts';
 import { refuzIncrustatie } from './incrustatie.ts';
 import { cuGauriPrinFoaie, valoriIncrustatie } from '../model/incrustatie.ts';
 import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
@@ -462,6 +465,11 @@ export type Regim = {
   readonly avans: number;
   readonly avansPlonjare: number;
   readonly zSigur: number;
+  /**
+   * Banca de burghie a mașinii (ADR 0309 §2, o setare a aplicației, ca Z-ul sigur): pornită, găurile în centru cât un burghiu
+   * al ei se fac cu ea, întâi (§3–§5). Lipsă sau oprită: programul de dinainte, octet cu octet.
+   */
+  readonly banca?: BancaBurghie;
 };
 
 export const REGIM_IMPLICIT: Regim = { turatie: TURATIE_IMPLICITA, avans: AVANS_IMPLICIT, avansPlonjare: PLONJARE_IMPLICITA, zSigur: Z_SIGUR_IMPLICIT };
@@ -703,6 +711,38 @@ export function programDinDocument(
   if (!regiune.ok) return { ok: false, motiv: regiune.motiv };
   const miscari: Miscare[] = [];
   const avertismente: string[] = [];
+  // Banca de burghie (ADR 0309 §3–§5): găurile în centru cu un burghiu de diametrul lor (și cu capul deasupra feței la fund)
+  // se fac cu banca, întâi, cât piesele sunt prinse de foaie; restul, cu freza rândului, ca până acum.
+  const laBanca = new Set<number>();
+  let bancaIR: BancaIR | undefined;
+  const banca = regim.banca;
+  if (banca?.pornita) {
+    if (problemeBanca(banca).length > 0) return { ok: false, motiv: 'banca de burghie are o greșeală (Setări › Banca de burghie)' };
+    const gauri: GauraBanca[] = [];
+    for (const [it, t] of taieturi.entries()) {
+      if (t.tip !== 'gaurire' || t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) continue;
+      const cerc = cercInLume(t);
+      if (typeof cerc === 'string') continue;
+      if (felGaurire(cerc.diametru, t.scula.diametru, t.scula.forma?.tip === 'v') !== 'ciocanire') continue;
+      gauri.push({
+        id: String(it), x: cerc.centru.x, y: cerc.centru.y, diametru: cerc.diametru, adancime: t.adancime, pas: t.pas,
+        retragere: operatieDe(t)?.retragereCompleta ?? 1,
+      });
+    }
+    const plan = planBanca(gauri, banca.burghie);
+    if (plan.coborari.length > 0) {
+      const tr = traseuBanca(plan.coborari, { zSigur: regim.zSigur, avansPlonjare: regim.avansPlonjare, pauza: banca.pauza });
+      if (typeof tr === 'string') return { ok: false, motiv: `banca de burghie: ${tr}` };
+      for (const m of tr) miscari.push(m);
+      for (const c of plan.coborari) for (const x of c.perechi) laBanca.add(Number(x.gaura));
+      bancaIR = {
+        burghie: banca.burghie.map((u) => ({
+          numar: u.numar, dx: u.dx, dy: u.dy, dz: u.dz, diametru: u.diametru, unghi: u.unghi, coboara: u.coboara, ridica: u.ridica,
+        })),
+        pornire: banca.pornire, oprire: banca.oprire,
+      };
+    }
+  }
   // Finisarea pusă de mână înaintea degroșării aceluiași relief (ADR 0313 §4): programul rămâne bun, dar degroșarea taie aproape
   // doar aer.
   for (const { finisare: fi, degrosare: de } of finisariInainteaDegrosarii(pasi)) {
@@ -881,6 +921,8 @@ export function programDinDocument(
           : `${t.idLume}: adâncimea ${t.adancime} mm trece de grosimea foii (${grosime} mm)`,
       };
     }
+    // Găurită de bancă, mai sus (ADR 0309 §5).
+    if (laBanca.has(it)) continue;
     // V-carve-ul (ADR 0090): contururile operației din instanța ei sunt o singură regiune par-impar (literele, cu golurile
     // lor), săpată cu freza în V pe axa ei medială. Ca buzunarul, nu e inel al regiunii păstrate și stă în regiune prin
     // construcție (raza exactă în fiecare punct).
@@ -1429,6 +1471,7 @@ export function programDinDocument(
   }
   const program: Program = {
     axe: AXE_XYZ, scula: initiala ?? scula, turatie: regimFrezei(initialaDoc ?? primaScula, regim).turatie, zSigur: regim.zSigur, miscari,
+    ...(bancaIR ? { banca: bancaIR } : {}),
   };
   // Tăișul (ADR 0300 §5): nicio freză nu coboară mai adânc decât el, pe tot ce taie (treceri, rampe, elice, supracursă).
   const peste = refuzTais(program, freze);
