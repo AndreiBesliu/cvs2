@@ -29,7 +29,7 @@ o('E01', U, "          if (k !== null) {\n            setPuse", "          if (k
   'în browser: Automată nu mai dă raza (orizontala din captura owner-ului)')
 o('E02', U, "capete: k === 0 ? [prim, c] : [c, prim], fix: 'raza'", "capete: [prim, c], fix: 'raza'", 'e2e',
   'în browser: cu punctul de pe cerc întâi, centrul rămâne al doilea (săgeata în centru)')
-o('E03', U, "if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim) {", "if (s.fel !== 'masoara' && n === 1 && prim) {", 'e2e',
+o('E03', U, "if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim && legate) {", "if (s.fel !== 'masoara' && n === 1 && prim && legate) {", 'e2e',
   'în browser: și Orizontala aleasă anume devine rază')
 o('E04', U, "const legate = !s.setari.comportament.legate || (prim?.legatura && c.legatura);", "const legate = true;", 'e2e',
   'în browser: raza și dintr-un capăt liber de pe cerc (Ctrl, pe contur), care nu urmează mutarea cercului (recenzia)')
