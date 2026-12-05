@@ -206,6 +206,7 @@ export const enEditare = {
   'editare.noduri.colt': 'Corner: the node without handles',
   'editare.noduri.ambele': 'Curve on both sides: the handles on one line, the same length',
   'editare.noduri.o-parte': 'Curve on one side (click again: the other side)',
+  'editare.noduri.leaga': 'Join the chosen end to the end of another open path you dragged it onto (or to the start of the same path, which closes it)',
   'editare.noduri.desparte': 'Split the shape at the chosen node: a closed path opens there, an open one becomes two',
   'editare.noduri.capat': 'The end of an open path has a single side.',
   'editare.offset': 'Offset: a contour parallel to the chosen shapes, outwards or inwards',

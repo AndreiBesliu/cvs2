@@ -6,6 +6,7 @@ import { elementeFoaie, type ElementLume } from './lume.ts';
 import type { FormaCale } from './noduri.ts';
 import { aplicaSchimbarea, caleBuna, harta, operatiiNod, schimbarea, type Schimbare } from './reparare.ts';
 import { pragGolBun, tolerantaLegareBuna, type OptiuniLegare } from './legareOptiuni.ts';
+import type { CapatCale } from './legareCapat.ts';
 
 /**
  * Legarea căilor (ADR 0182, felia 10.3↑o): căile deschise ale căror capete se întâlnesc devin o singură cale, cu regulile
@@ -28,12 +29,16 @@ export { OPTIUNI_LEGARE, PRAG_GOL, type GolLegare, type OptiuniLegare } from './
 
 /**
  * Ce se leagă: căile deschise ale instanțelor alese (comanda „Leagă căile”); cele două forme ale unui rând al verificării
- * (doar prin lipire); toate căile deschise ale foii, sau ale instanțelor alese ale verificării (doar prin lipire).
+ * (doar prin lipire); toate căile deschise ale foii, sau ale instanțelor alese ale verificării (doar prin lipire); două capete
+ * alese de om în unealta Noduri (felia 10.3↑p: doar acea pereche, doar prin lipire; aceeași cale cu ea însăși se închide).
  */
 export type CerereLegare =
   | { readonly fel: 'alese'; readonly alese: readonly string[] }
   | { readonly fel: 'capete'; readonly elemente: readonly [string, string] }
-  | { readonly fel: 'toate'; readonly alese: readonly string[] | null };
+  | { readonly fel: 'toate'; readonly alese: readonly string[] | null }
+  | { readonly fel: 'noduri'; readonly capat: CapatCale; readonly alt: CapatCale };
+
+export type { CapatCale } from './legareCapat.ts';
 
 /** Ce a rămas nelegat: punctele cu trei sau mai multe capete, perechile refuzate și golul peste prag. */
 export type NelegateLegare = { readonly t: number; readonly operatii: number; readonly piese: number; readonly impartite: number; readonly departe: number };
@@ -128,6 +133,10 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
   if (c.fel === 'capete') {
     alese = c.elemente.flatMap((id) => toate.filter((e) => e.idLume === id));
     if (alese.length !== 2 || !alese.every(deschisa)) return { ok: false, motiv: 'disparuta' };
+  } else if (c.fel === 'noduri') {
+    const ids = c.capat.element === c.alt.element ? [c.capat.element] : [c.capat.element, c.alt.element];
+    alese = ids.flatMap((id) => toate.filter((e) => e.idLume === id));
+    if (alese.length !== ids.length || !alese.every(deschisa) || (ids.length === 1 && c.capat.capat === c.alt.capat)) return { ok: false, motiv: 'disparuta' };
   } else {
     const inst = c.alese === null ? null : new Set(c.alese);
     alese = toate.filter((e) => (inst === null || inst.has(e.instanta)) && deschisa(e));
@@ -169,8 +178,22 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     while (tata[i] !== r) { const u = tata[i] as number; tata[i] = r; i = u; }
     return r;
   };
+  const partener = new Int32Array(2 * n).fill(-1);
+  const blocat = new Uint8Array(2 * n);
+  if (c.fel === 'noduri') {
+    // Perechea aleasă de om: doar ea, doar prin lipire (golul se spune; aici nu se trag linii).
+    const capatul = (x: CapatCale): number => 2 * cai.findIndex((y) => y.e.idLume === x.element) + x.capat;
+    const a = capatul(c.capat), b = capatul(c.alt);
+    if (a < 0 || b < 0) return { ok: false, motiv: impartite > 0 ? 'impartita' : 'disparuta' };
+    const d = dist(capat(a), capat(b));
+    if (d > tol) return { ok: false, motiv: 'prea-departe', gol: d };
+    const de = refuz(cai[a >> 1] as Cale, cai[b >> 1] as Cale);
+    if (de) return { ok: false, motiv: de };
+    partener[a] = b;
+    partener[b] = a;
+  }
   const celule = new Map<string, number[]>();
-  for (let j = 0; j < 2 * n; j++) {
+  for (let j = 0; j < 2 * n && c.fel !== 'noduri'; j++) {
     const p = capat(j);
     const cx = Math.floor(p.x / tol), cy = Math.floor(p.y / tol);
     for (let dx = -1; dx <= 1; dx++) {
@@ -190,8 +213,6 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     if (m) m.push(j);
     else membri.set(r, [j]);
   }
-  const partener = new Int32Array(2 * n).fill(-1);
-  const blocat = new Uint8Array(2 * n);
   for (const m of membri.values()) {
     if (m.length > 2) { nelegate.t++; for (const j of m) blocat[j] = 1; continue; }
     if (m.length !== 2) continue;
@@ -236,7 +257,8 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
     return [2 * p.i + (p.inv ? 1 : 0), 2 * u.i + (u.inv ? 0 : 1)];
   };
   const deschise = lanturi.filter((l) => l.inchidere === null);
-  if (c.fel !== 'toate' && deschise.length === 2) {
+  const goluri = c.fel === 'alese' || c.fel === 'capete';
+  if (goluri && deschise.length === 2) {
     const [A, B] = deschise as [Lant, Lant];
     let best: { readonly a: number; readonly b: number; readonly d: number } | null = null;
     let refuzuri: 'piese' | 'operatii' | null = null;
@@ -258,13 +280,13 @@ export function leagaCaile(doc: Document, c: CerereLegare, o: OptiuniLegare, ind
       A.legaturi.push('linie', ...B.legaturi);
       lanturi.splice(lanturi.indexOf(B), 1);
     } else if (best) { nelegate.departe++; departe = best.d; } else if (refuzuri && nelegate[refuzuri] === 0) nelegate[refuzuri]++;
-  } else if (c.fel !== 'toate' && deschise.length === 1 && alese.length === 1) {
+  } else if (goluri && deschise.length === 1 && alese.length === 1) {
     const L = deschise[0] as Lant;
     const [a, b] = capeteLant(L);
     const d = dist(capat(a), capat(b));
     if (d <= limita) L.inchidere = 'linie';
     else { nelegate.departe++; departe = d; }
-  } else if (c.fel !== 'toate' && deschise.length > 2) {
+  } else if (goluri && deschise.length > 2) {
     if (limita > 0) multe = true;
     else {
       // Doar lipirea: golul cel mai mic dintre capetele libere a două lanțuri, spus în refuz.

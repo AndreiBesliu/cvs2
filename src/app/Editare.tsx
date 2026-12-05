@@ -43,7 +43,7 @@ import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
-import { elementeFoaie, elementeInstanta, matriceInstanta } from '../model/lume.ts';
+import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
 import {
@@ -71,6 +71,7 @@ import { useRaportariNecitite } from './raportariNecitite.ts';
 import type { StareVerificare } from './PanouVerificare.tsx';
 import type { LinieTaiere } from './PanouTaiere.tsx';
 import { optiuniLegare } from './optiuniLegare.ts';
+import { capatDeLegat, type CapatCale } from '../model/legareCapat.ts';
 import { PanouLegare } from './PanouLegare.tsx';
 import { motivLegare, textLegare } from './textLegare.ts';
 
@@ -943,6 +944,25 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return v.ok ? null : t(v.motiv);
     }, (e: unknown) => (e instanceof calc.CalculAnulat ? null : eroare(e))), eroare);
   };
+  // Leagă, din unealta Noduri (ADR 0182 §5, felia 10.3↑p): capătul căii editate, tras peste capătul altei căi deschise, se
+  // leagă de acela (calculul e al workerului, cu opțiunile legării; doar prin lipire); se aplică prin `document.repara`, iar
+  // după rămâne aleasă instanța căii legate, ca unealta să rămână pe ea.
+  const leagaLaNod = (capat: CapatCale, alt: CapatCale): Promise<string | null> => {
+    if (p.doarCitire) return Promise.resolve(null);
+    const laCerere = doc;
+    const eroare = (e: unknown): string => {
+      reportError(new Error(`legarea la nod: ${e instanceof Error ? e.message : String(e)}`));
+      return t('editare.legare.eroare');
+    };
+    return import('../ui/actiuniExportCalcul.ts').then((calc) => calc.leagaVectorii(laCerere, { fel: 'noduri', capat, alt }, optiuniLegare(), undefined, indexFoaie).then((r) => {
+      if (!r.ok) return motivLegare(r, virgula);
+      const v = ruleaza('document.repara', { reparatie: () => ({ doc: laCerere, piese: r.piese, sterse: r.sterse }) });
+      if (!v.ok) return t(v.motiv);
+      const ramasa = [capat, alt].map((x) => x.element.split('/')[0] as string).find((id) => !r.sterse.includes(id));
+      if (ramasa) ruleaza('selectie.din-lista', { alese: () => [ramasa] });
+      return null;
+    }, (e: unknown) => (e instanceof calc.CalculAnulat ? null : eroare(e))), eroare);
+  };
   // Degruparea (ADR 0103): piesele-grup alese se desfac în părțile lor, prin acțiunea registrului (și din meniul de clic
   // dreapta, din paletă, cu Ctrl+Shift+G). Refuzul se spune lângă butoane, până la altă selecție.
   const [motivDegrupare, setMotivDegrupare] = useState<string | null>(null);
@@ -1610,7 +1630,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             : null)}
           onLinii={setLiniiManere} locBara={locNoduri}
           aplica={(f, nod) => { ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => nod }); }}
-          desparte={desparteLaNod} />
+          desparte={desparteLaNod} leaga={leagaLaNod} />
       ) : null}
       {unealta === 'pen' && !vedere3d && !p.doarCitire ? (
         <Pen vedere={vedere} marime={marime} zona={zona} oprit={!activ}
@@ -2365,7 +2385,12 @@ function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): Reac
  * a conturului pleacă prin `document.forma`, cu elementul ei; dreptunghiul și cercul devin căi la prima schimbare. Apăsările pe
  * noduri și pe mânere nu mai ajung la pânză (nici alegerea, nici mutarea); restul, da.
  */
-function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte }: {
+function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte, leaga }: {
+  /**
+   * Leagă (ADR 0182 §5, felia 10.3↑p): capătul ales al căii editate cu capătul altei căi deschise care îl atinge; promisiunea
+   * dă motivul unui refuz, sau null.
+   */
+  readonly leaga: (capat: CapatCale, alt: CapatCale) => Promise<string | null>;
   /**
    * Desparte (ADR 0181 §4): forma tăiată chiar în nodul ales, ca de foarfeca cuțitului; promisiunea dă motivul unui refuz,
    * sau null.
@@ -2604,6 +2629,23 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       if (!m) setAles(null);
     });
   };
+  // Leagă: nodul ales e capătul unei căi deschise (forma din document, nu cea convertită pentru editare), iar un singur capăt al
+  // altei căi deschise (sau începutul ei) îl atinge, sub lipirea legării. Cu mai multe (un T), butonul rămâne oprit, cu motivul.
+  const capatAles = useMemo((): CapatCale | null => {
+    const fo = ales && typeof f !== 'string' ? f.elemente[ales.e]?.forma : undefined;
+    if (!ales || typeof f === 'string' || !fo || fo.tip !== 'cale' || fo.inchis || fo.varfuri.length < 2) return null;
+    const k = ales.i === 0 ? 0 : ales.i === fo.varfuri.length - 1 ? 1 : null;
+    return k === null ? null : { element: idLume(f.instanta, f.elemente[ales.e]!.nod), capat: k };
+  }, [ales, f]);
+  const cheieCapat = capatAles ? `${capatAles.element}#${capatAles.capat}` : '';
+  const partener = useMemo(() => (capatAles ? capatDeLegat(doc, indexFoaie, capatAles, optiuniLegare().toleranta) : null), [cheieCapat, doc, indexFoaie]);
+  const leagaLaNod = (): void => {
+    if (!capatAles || !partener || partener === 't' || doarCitire) return;
+    void leaga(capatAles, partener).then((m) => {
+      setMotiv(m);
+      if (!m) setAles(null);
+    });
+  };
   const manere = caleAleasa && ales && tipAles !== null ? manereAfisate(caleAleasa, ales.i) : null;
   const total = vizibile.reduce((n, c) => n + c.varfuri.length, 0);
   return (
@@ -2646,6 +2688,11 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
           <button type="button" className="aliniaza" aria-pressed={tipAles === 'inainte' || tipAles === 'inapoi'} disabled={fara} title={t('editare.noduri.o-parte')}
             aria-label={t('editare.noduri.o-parte')} data-editare="nod-o-parte" onClick={() => { schimba('o-parte'); }}>
             <IconaTipNod tip="o-parte" />
+          </button>
+          <button type="button" className="aliniaza" disabled={doarCitire || !partener || partener === 't'}
+            title={partener === 't' ? t('editare.legare.motiv.t') : t('editare.noduri.leaga')}
+            aria-label={t('editare.noduri.leaga')} data-editare="nod-leaga" data-partener={partener === 't' ? 't' : partener ? 'da' : 'nu'} onClick={leagaLaNod}>
+            <IconaLegare />
           </button>
           <button type="button" className="aliniaza" disabled={fara} title={t('editare.noduri.desparte')}
             aria-label={t('editare.noduri.desparte')} data-editare="nod-desparte" onClick={desparteLaNod}>

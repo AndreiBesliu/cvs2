@@ -1,10 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import { documentSalvat } from './ajutor-document.ts';
+import { dxf, linie } from '../unit/ajutor-dxf.ts';
+import { ecran, vedere } from './ajutor-panza.ts';
 
 /**
  * Legarea căilor (ADR 0182, felia 10.3↑o): comanda „Leagă căile” (Ctrl+J, butonul din secțiunea booleanului, opțiunile de sub
  * săgeata ei) și legarea din panoul Verificare (rândul „Capetele a două căi” și „Leagă toate căile”). Căile vin dintr-un SVG
  * (importul DXF le leagă singur): un import e o piesă cu toate formele lui, iar degruparea le face piese singure.
+ *
+ * Felia 10.3↑p (ADR 0182 §5): în unealta Noduri, capătul unei linii, tras (cu lipirea) peste capătul altei linii, face activ
+ * „Leagă”: cele două devin un L, aleasă rămâne calea legată, iar Anulează le pune la loc. Liniile vin dintr-un DXF, pe straturi
+ * diferite (pe același strat, importul le-ar lega singur), degrupate.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -92,4 +98,37 @@ test('Verificarea: „Leagă” pe rândul capetelor a două căi, apoi „Leag�
   await expect(lista.locator('section[data-fel="noduri"]')).toHaveCount(0);
   await expect(lista.locator('section[data-fel="deschis"] li')).toHaveCount(2);
   await expect.poll(() => cai(page)).toEqual([[[false, 3], [false, 3]]]);
+});
+
+test('Noduri, Leagă: capătul tras peste capătul altei linii le leagă într-un L; rămâne aleasă calea legată; Anulează', async ({ page }) => {
+  await page.goto('/');
+  const text = dxf({ antet: [['$INSUNITS', 70, 4]], entitati: linie(10, 10, 60, 10, { strat: 'A' }) + linie(70, 10, 70, 60, { strat: 'B' }) });
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'linii.dxf', mimeType: 'application/dxf', buffer: Buffer.from(text, 'utf8') });
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(randuri(page)).toHaveCount(1);
+  await page.keyboard.press('Control+Shift+KeyG');
+  await expect(randuri(page)).toHaveCount(2);
+  // Se editează a doua linie (cea de mai târziu în document): calea legată ajunge în prima, iar alegerea trece pe ea.
+  await randuri(page).nth(1).click();
+  await page.locator('[data-unealta="noduri"]').click();
+  const leaga = page.locator('[data-editare="nod-leaga"]');
+  await expect(leaga).toBeDisabled();
+  const la = await ecran(page, await vedere(page));
+  // Începutul ei, (70, 10), tras peste capătul primei linii, (60, 10): lipirea îl pune exact acolo.
+  const a = la(70, 10), b = la(60, 10);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 10, a.y, { steps: 3 });
+  await page.mouse.move(b.x, b.y, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByTestId('noduri')).toHaveAttribute('data-ales', '0');
+  await expect(leaga).toHaveAttribute('data-partener', 'da');
+  await expect(leaga).toBeEnabled();
+  await leaga.click();
+  await expect(randuri(page)).toHaveCount(1);
+  await expect(page.getByTestId('noduri')).toHaveAttribute('data-noduri', '3');
+  await expect.poll(() => cai(page)).toEqual([[[false, 3]]]);
+  await page.locator('[data-actiune="istoric.anuleaza"]').click();
+  await expect(randuri(page)).toHaveCount(2);
 });
