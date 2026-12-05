@@ -48,6 +48,10 @@ test('găurile rămase frezei: niciun burghiu de diametrul lor, sau prea adânci
   const p = judeca(g, BANCA5);
   assert.deepEqual(p.ramase, ['mare', 'adanca']);
   assert.equal(p.coborari.length, 1);
+  // Diametrul, cu toleranța găurii (± 0,02): Ø5,02 merge la bancă, Ø5,5 rămâne frezei.
+  const d = judeca([G('in-toleranta', 50, 100, { diametru: 5.02 }), G('alaturi', 82, 100, { diametru: 5.5 })], BANCA5);
+  assert.deepEqual(d.ramase, ['alaturi']);
+  assert.deepEqual(d.coborari.map((c) => c.perechi.map((x) => x.gaura)), [['in-toleranta']]);
   // Cât dz: la 30 mm, capul ajunge exact la față.
   assert.equal(judeca([G('la-limita', 50, 100, { adancime: 30 })], BANCA5).ramase.length, 0);
 });
@@ -56,6 +60,8 @@ test('alegerea lacomă e deterministă: la egalitate, cea mai mică pe Y, apoi p
   const g = [G('s', 300, 200), G('j', 300, 50), G('st', 10, 50)];
   const p = judeca(g, [B(1, 0)]);
   assert.deepEqual(p.coborari.map((c) => c.perechi[0]!.gaura), ['st', 'j', 's']);
+  // Y întâi, apoi X: jos-dreapta înaintea lui sus-stânga (pe X ar fi invers).
+  assert.deepEqual(judeca([G('sus-stanga', 10, 200), G('jos-dreapta', 300, 50)], [B(1, 0)]).coborari.map((c) => c.perechi[0]!.gaura), ['jos-dreapta', 'sus-stanga']);
   const q = judeca([G('a', 50, 100), G('b', 82, 100, { pas: 3 }), G('c', 114, 100, { retragere: 2 })], BANCA5);
   assert.equal(q.coborari.length, 3);
 });

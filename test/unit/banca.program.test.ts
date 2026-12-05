@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
+import { despacheteaza, impacheteaza, transferabileProgram } from '../../src/jobs/impachetare.ts';
 import type { BancaBurghie } from '../../src/model/bancaBurghie.ts';
 import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -124,4 +125,25 @@ test('oracolul băncii prinde ce trebuie (martorii): fără G4 P0, mutare cu bur
   assert.match(judeca(bun.replace('G4 P0.500', 'G4 P0.100')) ?? '', /pauza pistonului/);
   assert.match(judecaProgramBanca(bun, BANCA.burghie, GAURI.map((g) => ({ ...g, pas: 3 })), BANCA.pauza) ?? '', /pasul/);
   assert.match(judecaProgramBanca(bun, BANCA.burghie, GAURI.slice(1), BANCA.pauza) ?? '', /nicio gaură/);
+});
+
+test('doar găurirea în centru merge la bancă: gaura Ø8, în elice cu freza Ø5, rămâne frezei și cu un burghiu Ø8 în bancă (§3)', () => {
+  const cu8: BancaBurghie = {
+    ...BANCA, burghie: [...BANCA.burghie, { numar: 6, dx: 0, dy: 60, dz: -30, diametru: 8, unghi: 118, coboara: 'M64 P6', ridica: 'M65 P6' }],
+  };
+  const r = programDinDocument(deschis(), { ...REGIM_IMPLICIT, banca: cu8 });
+  if (!r.ok) assert.fail(r.motiv);
+  const m = r.program.miscari;
+  assert.deepEqual(m.flatMap((x) => (x.tip === 'eticheta' ? [x.text] : [])), ['banca: coborârea 1, B1 B2 B3 B4 B5, 12 mm', 'i/mare: cerc, găurire în elice, 12 mm']);
+  assert.deepEqual(m.filter((x) => x.tip === 'burghie').map((x) => (x.tip === 'burghie' ? x.jos : [])), [[1, 2, 3, 4, 5], []]);
+});
+
+test('programul cu bancă trece granița workerului exact (pornirea și oprirea băncii, burghiele, banca programului)', () => {
+  const r = programDinDocument(deschis(), { ...REGIM_IMPLICIT, banca: BANCA });
+  if (!r.ok) assert.fail(r.motiv);
+  const pk = impacheteaza(r.program);
+  const d = despacheteaza(structuredClone(pk, { transfer: transferabileProgram(pk) }));
+  assert.deepStrictEqual(d, r.program);
+  assert.equal(JSON.stringify(d), JSON.stringify(r.program));
+  assert.deepEqual(d.miscari.filter((x) => x.tip === 'banca'), [{ tip: 'banca', pornita: true }, { tip: 'banca', pornita: false }]);
 });
