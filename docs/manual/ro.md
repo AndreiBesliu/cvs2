@@ -127,7 +127,7 @@ iese). Un proiect poate avea mai multe foi: vezi [Foile](#foile).
 
 ## Foile
 %% capitol: foile
-%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza
+%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza, document.ghilotina
 
 Un proiect poate avea mai multe foi de material: plăci diferite (alt material, altă grosime) sau piese care nu încap pe una.
 Fiecare foaie are mărimea ei, piesele ei și, dacă vrei, un nume și un material.
@@ -190,6 +190,14 @@ care încape, iar piesele rămase pe foaie ocupă o bandă întreagă. Așa, foa
 la alta: întâi între benzi, apoi între piesele fiecărei benzi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
 încap mai multe. Înainte de **Așază**, fereastra spune rezultatul („25 de piese pe 2 foi: 15 + 10.”). Alegerile se țin
 minte în browser.
+
+**Taie cu ghilotina.** Pe dreptunghiuri așezate pe benzi (vezi **Așază pe foi**), **Taie cu ghilotina** din meniul de clic
+dreapta (sau din paletă) le desparte cu tăieturi drepte, de la o margine la alta: fiecare dreptunghi ales își pierde profilul
+exterior (ce taie înăuntru rămâne), iar liniile vin pe foaie ca o piesă nouă, cu un profil pe linie, prin toată foaia, marcat
+despărțire. Două margini la distanța cât freza au o singură linie, pe mijlocul golului: o tăietură în loc de două. Întâi se taie
+liniile scurte, din benzi, la urmă conturul din afară. Merge doar pe dreptunghiuri paralele cu foaia, tăiate pe dinafară prin
+toată foaia cu aceeași freză plată și același pas, fără urechi, la cel puțin freza unul de altul; altfel bara de jos spune de ce.
+Anularea pune totul la loc, într-un pas.
 
 **Mută și așază la capăt.** În meniul de clic dreapta, lângă **Mută pe**, **Mută și așază la capăt pe** și numele foii mută
 piesele alese pe ea și le așază după piesele ei, cu alegerile ultimei așezări (distanța urcă singură la freză, iar cu urechi

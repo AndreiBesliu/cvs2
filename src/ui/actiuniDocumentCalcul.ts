@@ -41,6 +41,7 @@ import { aplica } from '../geom/matrice.ts';
 import { comenziAsezare, distantaPropusa, planAsezare, type OptiuniAsezare } from '../model/asezare.ts';
 import { coteCopiate } from '../model/cote.ts';
 import { optiuniTinute } from '../app/asezareTinuta.ts';
+import { comenziGhilotina, planGhilotina, type MotivGhilotina } from '../model/ghilotina.ts';
 import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
   alesePreaDeparte, copieArbore, cresteCopia, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
@@ -243,6 +244,11 @@ export function motivCopiereRetea(doc: Document, selectie: readonly string[], r:
  */
 type ComandaText = { readonly ok: true; readonly comanda: Comanda; readonly id: string } | { readonly ok: false; readonly motiv: CheieSimpla };
 const MOTIV_TEXT = { gol: 'motiv.text-gol', includeri: 'motiv.text-includeri', plafon: 'motiv.plafon' } as const;
+/** Refuzurile ghilotinei (ADR 0308 §2), cu textele lor din mesajele editării. */
+const MOTIV_GHILOTINA: Readonly<Record<MotivGhilotina, CheieSimpla>> = {
+  nimic: 'motiv.nicio-selectie', forma: 'motiv.ghilotina-forma', freze: 'motiv.ghilotina-freze', adancime: 'motiv.ghilotina-adancime',
+  urechi: 'motiv.ghilotina-urechi', legata: 'motiv.ghilotina-legata', distanta: 'motiv.ghilotina-distanta', ghilotina: 'motiv.ghilotina-drepte',
+};
 /** De ce o plăcuță nu se poate reface cu textul nou al șablonului (ADR 0210 §4). */
 const MOTIV_PLACUTA = {
   font: 'editare.text.placute.font', aldin: 'editare.text.placute.aldin', caseta: 'editare.text.placute.caseta',
@@ -735,6 +741,26 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       const sterse = new Set(rep.sterse);
       const sel = ctx.selectie();
       if (sel.some((id) => sterse.has(id))) ctx.selecteaza(sel.filter((id) => !sterse.has(id)));
+    },
+  },
+  // Ghilotina (ADR 0308 §2, felia 17.B↑b): dreptunghiurile alese ale foii de lucru își pierd profilul exterior, iar liniile comune
+  // vin ca o piesă nouă, cu despărțirile; un pas. Aleasă rămâne piesa liniilor.
+  'document.ghilotina': {
+    activa: (ctx) => {
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      const doc = ctx.istoric().doc;
+      const p = planGhilotina(doc, ctx.selectie(), foaieCurenta(doc, ctx.foaie?.()).id);
+      return p.ok ? true : MOTIV_GHILOTINA[p.motiv];
+    },
+    ruleaza: (ctx) => {
+      const h = ctx.istoric();
+      const idFoaie = foaieCurenta(h.doc, ctx.foaie?.()).id;
+      const p = planGhilotina(h.doc, ctx.selectie(), idFoaie);
+      if (!p.ok) return;
+      const { comenzi, id } = comenziGhilotina(h.doc, idFoaie, p);
+      ctx.scrie(executa(h, { tip: 'lot', comenzi }));
+      ctx.selecteaza([id]);
     },
   },
   // Tăierea cu o linie dreaptă (ADR 0180, felia 10.3↑): calculată de worker pe documentul de atunci, într-un pas (comanda

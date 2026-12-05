@@ -129,7 +129,7 @@ the dimension line (by how many mm it goes past). A project can have several she
 
 ## Sheets
 %% capitol: foile
-%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza
+%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza, document.ghilotina
 
 A project can have several sheets of material: different boards (another material, another thickness) or parts that do not
 fit on one. Each sheet has its own size, its own parts and, if you like, a name and a material.
@@ -194,6 +194,14 @@ first, each in the first strip it fits in, and the parts staying on the sheet ta
 with straight cuts, from one edge to the other: first between the strips, then between the parts of each strip.
 **Rotation**: none (default) or by 90°, lying down, only when more fit that way. Before **Arrange**, the window says the result (“25 parts on 2
 sheets: 15 + 10.”). The choices are remembered in the browser.
+
+**Cut with the guillotine.** On rectangles arranged in strips (see **Arrange on sheets**), **Cut with the guillotine** in the
+right-click menu (or the palette) separates them with straight cuts, from one edge to the other: each chosen rectangle loses
+its outside profile (what it cuts inside stays), and the lines come onto the sheet as a new part, with an on-the-line profile,
+through the whole sheet, marked as a separation. Two edges one cutter apart get a single line, in the middle of the gap: one cut
+instead of two. The short lines, inside the strips, are cut first, the outside contour last. It works only on rectangles
+parallel to the sheet, cut on the outside through the whole sheet with the same flat cutter and the same step, without tabs, at
+least one cutter apart; otherwise the bottom bar says why. Undo puts everything back, in one step.
 
 **Move and arrange at the end.** In the right-click menu, next to **Move to**, **Move and arrange at the end of** and the
 sheet’s name moves the chosen parts onto it and arranges them after its parts, with the choices of the last arrangement

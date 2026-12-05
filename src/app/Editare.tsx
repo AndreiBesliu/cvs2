@@ -1418,6 +1418,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       { id: 'muta-si-aseaza-noua', eticheta: t('editare.meniu.muta-si-aseaza-noua'), activ: selectie.length > 0 && poate, ruleaza: () => { mutaSiAseaza(null); } },
       ...(p.onAseaza ? [{ id: 'aseaza', eticheta: t('editare.meniu.aseaza'), activ: (foaie?.instante.length ?? 0) > 0 && poate,
         ruleaza: () => { setMeniu(null); p.onAseaza?.(); } }] : []),
+      // Ghilotina (ADR 0308 §2): dreptunghiurile alese, cu tăieturi drepte comune; refuzul își spune motivul în bara de jos.
+      { id: 'ghilotina', eticheta: t('actiune.ghilotina'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.ghilotina'); } },
     ];
   };
 

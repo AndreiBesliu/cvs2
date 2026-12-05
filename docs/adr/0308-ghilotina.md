@@ -62,8 +62,9 @@ mult. Liniile lungi taie la urmă, ca orice despărțire.
   poate cădea (cazul pe hârtie).
 - Cazurile pe hârtie: mărimile de pe benzi (FFDH) pe exemple scrise de mână; nicio suprapunere; distanța cel puțin freza; piesele
   rămase ocupă o bandă întreagă.
-- §2: oracolul simulării pe program: fiecare dreptunghi tăiat exact pe margini (prin toată foaia), nimic tăiat înăuntrul lui; mai puține
-  linii tăiate decât suma perimetrelor; despărțirile la urmă.
+- §2: oracolul simulării pe program: fiecare dreptunghi tăiat exact pe margini (prin toată foaia), nimic tăiat înăuntrul lui;
+  despărțirile la urmă. Pe piese de aceeași mărime, lungimea tăiată scade față de profilele lor (grila pe hârtie); în general nu:
+  liniile merg de la o margine la alta a bucății, și peste deșeu.
 
 ### §4 Documentul
 
