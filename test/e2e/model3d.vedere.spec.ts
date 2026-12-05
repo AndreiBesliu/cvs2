@@ -240,3 +240,54 @@ test('fără nicio schimbare, un model căzut nu se încearcă din nou: starea r
   expect(stari.slice(stari.lastIndexOf('lipsa') - 1), `stările: ${stari.join(' → ')}`).toEqual(['calcul', 'lipsa']);
   expect(stari.filter((s) => s === 'lipsa').length, `stările: ${stari.join(' → ')}`).toBe(1);
 });
+
+test('o editare cât un model se calculează și altul e căzut nu ia calculul de la capăt; cel căzut se încearcă după ea (20.1↑d-4)', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Cererile de câmp către workerul modelului, numărate (o pornire = banda de la rândul 0) și, la cerere, întârziate.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __porniri: number; __incet: number };
+    w.__porniri = 0;
+    w.__incet = 0;
+    const post = Worker.prototype.postMessage as (this: Worker, ...a: unknown[]) => void;
+    Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) {
+      const m = a[0] as { tip?: string; j0?: number } | null;
+      if (m?.tip !== 'camp') { post.apply(this, a); return; }
+      if (m.j0 === 0) w.__porniri++;
+      if (w.__incet > 0) setTimeout(() => { post.apply(this, a); }, w.__incet);
+      else post.apply(this, a);
+    } as typeof Worker.prototype.postMessage;
+  });
+  // A: semisfera, cu rețeaua scoasă din bază; B: treptele, cu rețeaua în bază.
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/semisfera.stl');
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  await expect(page.getByTestId('model-grila')).toContainText('Câmpul:');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  const reteaA = await retele(page, null);
+  expect(reteaA.length).toBe(1);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
+  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').press('Enter');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  const porniri = () => page.evaluate(() => (window as unknown as { __porniri: number }).__porniri);
+  const p0 = await porniri();
+  await page.evaluate(() => { (window as unknown as { __incet: number }).__incet = 4000; });
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect.poll(porniri, { timeout: 10_000 }).toBe(p0 + 1);
+  await expect(p).toHaveAttribute('data-stare', 'calcul');
+  // O editare care nu atinge modelele (B mutat din panou), cât B se calculează: calculul lui merge mai departe.
+  const x0 = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  await page.locator('[data-camp="pozitie-x"]').fill(String(x0 + 20));
+  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  // Rețeaua lui A, adusă înapoi tot cât B se calculează: la capătul lui B, A (doar el) se încearcă din nou, fără altă editare.
+  await retele(page, reteaA);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-model-dale', '2');
+  expect(await porniri(), 'pornirile: B o dată, apoi A o dată').toBe(p0 + 2);
+});

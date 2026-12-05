@@ -311,6 +311,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   // Reîncercarea unui model căzut (felia 20.1↑d-4): un număr crescut doar la o schimbare a documentului, cu documentul ținut minte.
   const [reincercare, setReincercare] = useState(0);
   const incercatLa = useRef<Document | null>(null);
+  // O încărcare în curs (felia 20.1↑d-4, a doua recenzie): reîncercarea nu o anulează, ci vine după ea.
+  const incarcInCurs = useRef(false);
   const [vedere, setVedere] = useState<'model' | 'taiat'>(() => (reliefuri.length > 0 ? 'model' : 'taiat'));
   const [stareModel, setStareModel] = useState<StareModel>({ fel: 'calcul' });
   const modele = useRef(new Map<string, SlotModel>());
@@ -668,6 +670,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     }
     const ctl = new AbortController();
     incercatLa.current = acum.current.doc;
+    incarcInCurs.current = true;
     setStareModel({ fel: 'calcul' });
     void (async () => {
       for (const [k, x] of deFacut) {
@@ -683,23 +686,36 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         if (ctl.signal.aborted) return;
         aplicaModel(k, f, r, vechi);
       }
+      incarcInCurs.current = false;
       setStareModel(stareDin());
       cere();
+      // Documentul s-a schimbat cât s-a încărcat: un model căzut se încearcă acum, o dată (doar el; ceilalți sunt la zi).
+      if (acum.current.doc !== incercatLa.current && areCazut()) {
+        incercatLa.current = acum.current.doc;
+        setReincercare((n) => n + 1);
+      }
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ReliefAnulat || e instanceof ModelAnulat) return;
+      incarcInCurs.current = false;
       reportError(new Error(`vederea 3D, modelul: ${e instanceof Error ? e.message : String(e)}`));
       setStareModel({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
     });
-    return () => { ctl.abort(); };
+    return () => { ctl.abort(); incarcInCurs.current = false; };
   }, [vedere, pentruIncarcare, reincercare]);
 
   // Un model căzut (rețeaua lipsă sau un motiv) se încearcă din nou o singură dată pe schimbare reală a documentului (o rețea
   // adusă între timp), ca în CAM: documentul încercat ultima dată e ținut minte, deci o încărcare căzută nu se reia singură.
+  // Cât o încărcare e în curs, o editare care nu atinge modelele n-o anulează: reîncercarea vine la capătul ei (mai sus).
   useEffect(() => {
-    if (vedere !== 'model' || doc === incercatLa.current) return;
+    if (vedere !== 'model' || doc === incercatLa.current || incarcInCurs.current) return;
     incercatLa.current = doc;
-    if ([...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined))) setReincercare((n) => n + 1);
+    if (areCazut()) setReincercare((n) => n + 1);
   }, [doc, vedere]);
+
+  /** Un model 3D căzut pe foaie (rețeaua lipsă sau un motiv), de încercat din nou. */
+  function areCazut(): boolean {
+    return [...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined));
+  }
 
   /** Un model încărcat, pus în textura lui: refăcută întreagă (alt factor, altă grilă, prima dată) sau doar dalele lui noi. */
   function aplicaModel(slot: string, f: FormaRelief, r: ModelIncarcat | 'lipsa', vechi: SlotModel | null): void {

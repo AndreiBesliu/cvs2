@@ -34,6 +34,11 @@ o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri]);", "  useEffec
 o('N10', V, "    const alese = new Set(deIncarcat(forme, ms)),",
   "    const alese = new Set([...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma).map(([k]) => k)),", 'e2e',
   'alegerea de dinainte (fără reîncercare, fără scară)')
+o('N12', V, "    if (vedere !== 'model' || doc === incercatLa.current || incarcInCurs.current) return;",
+  "    if (vedere !== 'model' || doc === incercatLa.current) return;", 'e2e',
+  'o editare cât se încarcă un model, cu altul căzut, anulează încărcarea (a doua recenzie)')
+o('N13', V, "      if (acum.current.doc !== incercatLa.current && areCazut()) {", "      if (false) {", 'e2e',
+  'un model căzut nu se mai încearcă după o încărcare în timpul căreia s-a editat')
 
 
 # ---- Seturile ----
