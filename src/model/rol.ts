@@ -56,7 +56,8 @@ function analiza(p: Piesa): Analiza {
   if (tinuta) return tinuta;
   // Relieful (ADR 0310) n-are rolurile contururilor: are rolurile lui, finisarea (ADR 0312) și „Relief 3D” (ADR 0313).
   const elemente = elementeInstanta(p.radacina, { id: '', piesa: p.id }, IDENTITATE);
-  const reliefuri = elemente.filter((e) => e.forma.tip === 'relief').map((e) => e.nod);
+  // Un model 3D (ADR 0350 §4, felia 20.1↑d-2) are aceleași roluri: finisarea și degroșarea lui se fac pe câmpul lui.
+  const reliefuri = elemente.filter((e) => e.forma.tip === 'relief' || e.forma.tip === 'model').map((e) => e.nod);
   const forme = elemente.filter(esteContur).map((e): FormaPiesei => {
     const contur = conturElement(e);
     return { id: e.nod, inchis: contur.inchis, cerc: e.forma.tip === 'cerc', contur };

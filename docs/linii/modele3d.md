@@ -155,4 +155,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** un model e scalat de matrice ca un întreg (și înălțimile, nu doar celula, ca la relief). Câmpul
     modelului e deja conservativ, deci CAM-ul îl ia la celula lui, rotunjit în sus, fără modelul prin centre al reliefului.
     O versiune nouă fără câmp nou cere tot migrarea: o aplicație veche trebuie să spună „versiune mai nouă”, nu un refuz greșit.
-
+- 05.12: **20.1↑d-2 gata pe ramură**: câmpul modelelor adus pe firul principal (`src/app/campuriModel.ts`), rolurile
+  reliefului pe piesele cu modele, rândurile exportului; vaza din corpusul de aur la 18 mm; refuzul rețelei doar când lipsește.
+  - **De ținut minte:** resursele CAM-ului (reliefurile și modelele) se fac într-un singur loc, `resurse` din
+    `src/ui/actiuniExportCalcul.ts`; o cerere nouă a workerului CAM care taie relieful le ia de acolo.

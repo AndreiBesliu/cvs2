@@ -6,7 +6,7 @@ import type { Program } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import type { Document } from '../model/document.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
-import { hartiFinisare, ordinePasi } from '../model/finisare.ts';
+import { hartiFinisare, modeleFinisare, ordinePasi } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { bazaFisier, cuBaza } from '../post/numeFisier.ts';
 import { cereMesaje } from '../i18n/laCerere.ts';
@@ -74,14 +74,18 @@ export function operatiiDesprinse(doc: Document, desprinse: readonly ParteDespri
 }
 
 /**
- * Resursele reliefurilor finisate pe foaia documentului (ADR 0312): straturile lor din baza `cncvs2-relief`, citite aici (pe
+ * Resursele reliefurilor și modelelor 3D finisate pe foaia documentului (ADR 0312, ADR 0350 §4): straturile reliefurilor din
+ * baza `cncvs2-relief` și câmpurile modelelor (rețeaua din `cncvs2-modele`, câmpul din workerul modelului), făcute aici (pe
  * firul principal) și trimise workerului CAM. Fără finisări, nimic (și nicio bucată adusă).
  */
 async function resurse(doc: Document): Promise<ResurseRelief | undefined> {
-  const harti = hartiFinisare(doc, 0);
-  if (harti.length === 0) return undefined;
-  const m = await import('../app/reliefStocare.ts');
-  return m.resurseRelief(harti);
+  const harti = hartiFinisare(doc, 0), modele = modeleFinisare(doc, 0).length > 0;
+  if (harti.length === 0 && !modele) return undefined;
+  const [straturi, campuri] = await Promise.all([
+    harti.length === 0 ? {} : import('../app/reliefStocare.ts').then((m) => m.resurseRelief(harti)),
+    modele ? import('../app/campuriModel.ts').then((m) => m.resurseModele(doc, 0)) : {},
+  ]);
+  return { ...straturi, ...campuri };
 }
 
 /** Avertismentele foii, cu al pieselor desprinse la capăt: mesajele exportului întâi (le are deja fereastra care exportă). */

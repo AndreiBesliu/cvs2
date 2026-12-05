@@ -19360,6 +19360,22 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 - **`2a43e1cb`** (20.1↑d-1, `c69b541f`, PR-ul `#123`, documentul v40): completul unirii 47510835949, verde.
 - Stivele `unire-0512d`, `-e` (3.Cv, 10.4↑n) în CI; `-f`, `-g` oprite după recenzii.
 
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-2, modelul 3D se taie din aplicație (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑d-2” (owner-ul, în sesiunea liniei); plus cele două mărunțișuri ale recenziei independente a lui
+20.1↑d-1, transmise de sesiunea principală.
+
+**Started:** 11:45.
+**Completed:** 13:30.
+
+- Câmpul modelelor pe firul principal (`src/app/campuriModel.ts`, prin workerul modelului), dus printre resursele CAM-ului ale
+  exportului, traseului și simulării; rolurile reliefului (finisarea, „Relief 3D”) pe piesele cu modele; rândurile exportului
+  cu celula și centrul modelului; nota din panou și manualul (ambele limbi).
+- Recenzia lui d-1: vaza din corpusul de aur (v40) la 18 mm (fundul plăcii), cu proba prin lucrare și ieșirile corpusului
+  refăcute (doar `v40-proiect.json`); refuzul „rețeaua nu e în acest browser” doar când rețeaua lipsește.
+- Probele: `model3d.campuri.test.ts`, rolurile și vaza în `model3d.program.test.ts`, e2e-ul de la STL la G-code; otrăvurile
+  6 / 6. Pornirea +0, totalul +0,7 kB (1 073,5 / 1 200).
+
 ## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
 
 **Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
