@@ -104,7 +104,7 @@ const CONTROALE_EDITARE: Readonly<Record<string, string>> = {
   desprinde: 'piesa.desprinde',
   offset: 'editare.offset', inclinare: 'editare.inclinare', verificare: 'editare.verificare', taiere: 'editare.taiere',
   conversie: 'editare.conversie',
-  'boolean-uneste': 'boolean.uneste', 'boolean-scade': 'boolean.scade', 'boolean-intersecteaza': 'boolean.intersecteaza', 'leaga-caile': 'document.leaga-caile', 'optiuni-legare': 'editare.legare.optiuni', grupeaza: 'document.grupeaza', degrupeaza: 'document.degrupeaza', 'nod-colt': 'unealta.noduri', 'nod-ambele': 'unealta.noduri', 'nod-o-parte': 'unealta.noduri', 'nod-desparte': 'unealta.noduri',
+  'boolean-uneste': 'boolean.uneste', 'boolean-scade': 'boolean.scade', 'boolean-intersecteaza': 'boolean.intersecteaza', 'leaga-caile': 'document.leaga-caile', 'optiuni-legare': 'editare.legare.optiuni', grupeaza: 'document.grupeaza', degrupeaza: 'document.degrupeaza', 'nod-colt': 'unealta.noduri', 'nod-ambele': 'unealta.noduri', 'nod-o-parte': 'unealta.noduri', 'nod-desparte': 'unealta.noduri', 'nod-leaga': 'unealta.noduri',
 };
 
 // Numele scurt al unei etichete (înaintea parantezei sau a celor două puncte, fără „…”) e cel din `editareCalcul.ts`: același

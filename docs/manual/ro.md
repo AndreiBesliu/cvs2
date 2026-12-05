@@ -710,6 +710,10 @@ unealta [Pen](#pen). Nodul ales își arată mânerele; butoanele din bara de su
   curbă) și îl scoate pe celălalt; încă un clic trece curba pe cealaltă parte;
 - **Desparte**: taie forma chiar în nodul ales, ca [foarfeca cuțitului](#cutit): o cale închisă se deschide acolo, una deschisă
   devine două forme (rămâne aleasă prima). Capătul unei căi deschise nu se desparte.
+- **Leagă**: pe capătul unei căi deschise, tras peste capătul altei căi deschise (lipirea îl pune exact acolo), leagă cele două
+  căi într-una, cu regulile și [opțiunile legării](#legare) (capetele le alegi tu, nu cele mai apropiate; aici nu se trag
+  linii peste goluri). Tras peste începutul aceleiași căi, o închide. Când acolo se întâlnesc mai multe capete, butonul rămâne
+  oprit: nu se știe cu care.
 
 **Trage un mâner** ca să schimbi curba; pe un nod neted, mânerul de pe cealaltă parte se rotește odată cu el (își păstrează
 lungimea). Cu `Alt`, mânerele se despart (nodul rămâne curbă pe ambele părți, dar cu un colț); pe mânerele despărțite, `Alt`

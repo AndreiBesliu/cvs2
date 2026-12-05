@@ -736,6 +736,10 @@ the [Pen](#pen) tool. The chosen node shows its handles; the buttons in the top 
   curve) and removes the other; another click moves the curve to the other side;
 - **Split**: cuts the shape right at the chosen node, like the [knife's scissors](#cutit): a closed path opens there, an open
   one becomes two shapes (the first stays chosen). The end of an open path is not split.
+- **Join**: on the end of an open path, dragged onto the end of another open path (snapping puts it exactly there), joins the
+  two paths into one, with the rules and [options of joining](#legare) (you choose the ends, not the nearest ones; no lines
+  are drawn over gaps here). Dragged onto the start of the same path, it closes it. When several ends meet there, the button
+  stays off: it is not clear which one.
 
 **Drag a handle** to change the curve; on a smooth node, the handle on the other side turns with it (keeping its length). With
 `Alt`, the handles split (the node stays a curve on both sides, but with a corner); on split handles, `Alt` joins them again:

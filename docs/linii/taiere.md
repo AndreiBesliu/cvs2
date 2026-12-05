@@ -175,3 +175,10 @@ comandă nouă activă pe orice alegere schimbă primul rând activ al meniului 
 „Duplică”): activ-o doar unde are ce face (aici, o cale deschisă aleasă); (5) e2e-ul paginii pornește în engleză fără
 `test.use({ locale: 'ro-RO' })`; (6) o comandă întreruptă la repornire poate să nu fi pornit deloc: verifică `MERGE_HEAD`,
 fișierele și patch-ul înainte s-o reiei; pune deoparte cu copii întregi, pas cu pas.
+
+**05.12: 10.3↑p („Leagă” în unealta Noduri) pe `wip/10.3p-legare`** (din `main` `da61a062`; owner-ul: „porneste si celelalte
+sesiuni”, prin sesiunea principală, pentru 10.3↑p, q, r, fiecare raportată separat). Cererea `noduri` a legării (perechea aleasă,
+doar lipire), partenerul în `legareCapat.ts` (ușor, pe firul principal), butonul `nod-leaga` înaintea lui Desparte. Otrăvurile
+13 / 13. **Capcane noi:** (1) în container nu e Edge în PATH, dar `microsoft-edge` există, deci e2e-ul local merge după `npm run
+build`; (2) proba e2e a Nodurilor editează a doua cale (cea de mai târziu în document), altfel alegerea care trece pe calea legată
+nu se vede (calea editată rămâne oricum); (3) otrăvurile în clonă cu `node_modules` legat simbolic din arborele de lucru.
