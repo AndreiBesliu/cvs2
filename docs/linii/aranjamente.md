@@ -6,6 +6,30 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
+**STAREA, 05.12: 28.1↑e GATA pe `wip/28.1e-zoom` (prima felie a liniei în cloud), raportată, neunită.** Felia zoomului:
+zona `panza` a aranjamentului, controlul `ajutoare`, Lipire și Grilă cu nume pe planșă, +, − de 64 × 56 px și „Arată toată
+foaia” în Atelier, acțiunile `vedere.mareste` / `vedere.micsoreaza`, două degete în orice aranjament (ADR 0250,
+„Implementarea”, 28.1↑e).
+- **Capcane văzute în 28.1↑e:**
+  - uneltele editării ascultă `pointerdown` pe fereastră, la captură, și opresc propagarea: un gest nou pe pânză care
+    trebuie să treacă de ele ascultă tot pe fereastră, pus înaintea lor (la montarea pânzei, care e în pornire);
+  - `.aplicatie` are `pointer-events: none`, moștenit: o cutie nouă în grilă lasă clicul să treacă singură, iar butoanele
+    din ea cer `pointer-events: auto`;
+  - `toHaveText` pe un buton din registru prinde și sfatul ascuns (`.sfat`): proba citește `.eticheta`;
+  - atingerile adevărate în e2e: CDP `Input.dispatchTouchEvent`, cu un context `hasTouch: true`; `page.touchscreen.tap`
+    pentru un deget;
+  - un gest agățat al primului deget nu mută nimic la mișcarea mausului (alt `pointerId`), dar ține bara selecției
+    ascunsă (pânza o ascunde cât ține o mutare): proba e2e o cere vizibilă după gest; proba unitară, cu evenimente făcute
+    de mână, îl prinde direct;
+  - `.lucru` își face propriul strat (`z-index: 0`): ce stă peste pânză și trebuie să rămână sub meniul de clic dreapta și
+    sub bara selecției intră în el, primul, nu alături (recenzia 47515899312: cutia de pe planșă le acoperea);
+  - fiecare ascultător de pe fereastră al unei unelte care ține o tragere ascultă și `pointercancel` (recenzia
+    47508029922 a găsit Cote fără el).
+- **Rămas, la cuvântul owner-ului:** comutatorul Ghidajele din schiță (azi ghidajele nu se pot ascunde: funcție nouă);
+  insula zoomului a Insulelor (28.5↑); restul ideilor lui 28.1↑ (F6, zona „mesaj”, Shift + F10…).
+- **Lucrul în cloud:** porțile întregi în CI (`gh workflow run complet.yml --ref wip/28.1e-zoom`), otrăvurile într-o clonă
+  cu `node_modules` legat simbolic, baza de mărime măsurată într-un worktree al lui `origin/main`.
+
 **STAREA, 18.11 15:30: 28.1↑d GATA, raportată, neunită; 28.1↑a–28.1↑c UNITE în `main` (28.1↑c în `4cfe13d2`).**
 - **28.1↑d (tăierea din butoane mari, „Trimite la mașină”):** `c957303b` pe `wip/28.1-aranjamente`, împins, cu `main`
   `e88dbc1e` adus (`a4d26178`); canalul servește `c957303bec4c`. Cod `f36b7ad1` (+ probele `a397c18f`, `7f483d0b`),

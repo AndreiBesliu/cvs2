@@ -19200,6 +19200,39 @@ minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Complete
   propunerea cu recomandarea, porțile în CI, raportul la sesiunea principală. „Tot” = doar reparația (owner-ul n-a cerut
   și celelalte felii până la timer).
 
+## 2026-12-05 — Felia 28.1↑e: zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete (ADR 0250) (Model: Claude Opus 5.5)
+
+**Prompt:** brief-ul sesiunii principale pentru linia aranjamentelor („Lucrezi **felia zoomului (28.1↑e)**, pe ramura
+`wip/28.1e-zoom`, făcută din `main` …”), după cuvântul owner-ului din 05.12, „porneste si celelalte sesiuni”, la lista în
+care era întrebarea sesiunii vechi a designului („Pornesc felia zoomului (Lipire și Grilă cu nume, zoomul de 64 px,
+gesturile), sau rămâne pentru mai târziu?”). **Started:** 05.12 10:10. **Completed:** 05.12 12:30.
+
+- **La pornire:** ramura `wip/28.1e-zoom` din `main` `da61a062`; Node 26, `node_modules` prezente. Referința: tabla
+  „Navigarea” a canvas-ului (Atelierul: +, −, „Toată foaia” de 64 × 56 px jos, în dreapta; Lipire, Grilă, Ghidajele de
+  56 px; „Pe tabletă: două degete mută și apropie planșa”) și planșa „C · Întunecat” (Lipire și Grilă ca pastile cu nume,
+  pe planșă, sus, în stânga).
+- **Hotărât cu recomandarea (spus în raport, scris în ADR 0250):** zona nouă `panza` a aranjamentului, nu un câmp
+  special (zoomul și ajutoarele devin date, ca restul barelor); Lipire și Grilă pe planșă, sus (planșa „C”), zoomul jos
+  (tabla „Navigarea”); gestul cu două degete în orice aranjament; Mărește / Micșorează fără taste; comutatorul Ghidajele
+  lăsat afară (azi ghidajele nu se pot ascunde: funcție nouă); eticheta „Arată toată foaia” a registrului, nu „Toată
+  foaia”.
+- **Codul:** `src/canvas/gesturi.ts` (zoomul cu un pas, și pentru rotiță), `src/canvas/douaDegete.ts` (ciupirea, la
+  cerere), `Panza.tsx` (`zoomCerut`, dispecerul pe fereastră), `aranjament.ts` (`panza`, `ajutoare`),
+  `aranjamentAtelier.ts`, `actiuniVedere.ts` (`mareste`, `micsoreaza`), `App.tsx` (cutia `pe-panza`), `Editare.tsx`
+  (Lipire și Grilă prin portal, cu numele), `stil.css` (cutia, iconițele lupei), `atelier.css` (mărimile, telefonul).
+- **Treceri:** (1) gestul nu mergea: uneltele editării iau `pointerdown` pe fereastră, la captură, și opresc propagarea;
+  gestul ascultă acum tot acolo, pus la montarea pânzei, înaintea lor, iar primul deget primește un `pointercancel`;
+  (2) mărimea: cu gestul în pornire, +0,83 kB; mutat la cerere (bucata `douaDegete`, 0,74 kB), +0,43.
+- **Porțile, în container:** tipurile, regulile de import (23 / 23, 0 încălcări), traducerile (0 lipsuri); unitare
+  atinse 37 / 37; e2e `atelier.zoom.spec.ts` 11 / 11 și vecinii (Atelierul, tăierea lui, aranjamentele, bara pe rânduri,
+  ancorele, manualul, carcasa, editarea, ferestrele) 82 / 82. În CI: rapidul și completul pe ramură (numerele, în raport).
+- **Otrăvurile** (`test/otravuri/28.1e.py`, într-o clonă): 24 / 24 prinse (15 unitare, 9 prin e2e); E04 a scăpat în e2e
+  (un gest agățat al primului deget iese la iveală abia la mișcarea următoare a mausului) și e prinsă de proba unitară
+  nouă (U07, cu U08 alături); E09 era slabă (întărită); E10 de dinainte era echivalentă (`.aplicatie` are deja
+  `pointer-events: none`), înlocuită cu clicurile butoanelor de pe planșă.
+- **Mărimea**, față de `main` `da61a062` (măsurat cu `build-determinist.ts` pe amândouă): pornirea 114,3 → 114,7 kB, cu
+  ușa și cu Atelierul 121,0 → 121,5 / 125; totalul 1 071,3 → 1 072,6 / 1 200; bucata Atelierului 0,31 → 0,40 kB.
+
 ## 2026-12-05 — Linia „3D din modele”: 20.1↑d-1, finisarea și degroșarea pe un model 3D (cusătura câmpului, documentul v40) (Model: Claude Opus 5.5)
 
 **Prompt:** cuvântul owner-ului, transmis de sesiunea principală: „porneste si celelalte sesiuni” (05.12, 10:10), care e
@@ -19251,6 +19284,34 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - Probele: `legare.noduri.test.ts` (6, pe hârtie, văzute căzând întâi), e2e în `legare.spec.ts` și bara Nodurilor cu fontul lat
   în `bara.randuri.spec.ts`. Otrăvurile `10.3p.py`: 13 / 13.
 
+## 2026-12-05 — Linia tăierii: 10.3↑q, felurile legăturii peste gol (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 11:25. **Completed:** 05.12, 12:30.
+
+- În opțiunile legării, „Legătura peste gol”: linie, curbă netedă, prelungire, racordare (raza), teșitură; puntea în
+  `legareCai.ts`, în coordonatele primei căi; refuzurile `nu-se-intalnesc` și `nu-incape`. Panoul, pe două rânduri.
+- Probele: `legare.legatura.test.ts` (10, pe hârtie), e2e în `legare.spec.ts` (racordarea și ținerea ei; panoul la 1280 × 720,
+  fontul lat, ambele limbi). Otrăvurile `10.3q.py`: 20 / 20 (trei după probe noi). Manualul în ambele limbi.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r, legarea capetelor la importul SVG și PDF (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 12:30. **Completed:** 05.12, 13:20.
+
+- Bifa „Leagă capetele căilor” în fereastra importului (SVG, PDF), oprită implicit, ținută în browser; legarea pură în
+  `src/io/legareImport.ts` (doar lipirea; la PDF, pe același strat), înaintea imbricării, deci un lanț închis intră pe
+  exterior sau pe interior. Manualul în ambele limbi.
+- Probele: `legare.import.test.ts` (5, pe hârtie și prin ușile SVG și PDF), e2e în `legare.spec.ts`. Otrăvurile `10.3r.py`:
+  13 / 13 (cod mort scos). Cu ea, ADR 0182 are toate feliile.
+
+## 2026-12-05 — Sesiunea principală: celelalte linii pornite, relieful pe pauză (Model: Claude Opus 5.5)
+
+**Prompt:** „porneste si celelalte sesiuni”, apoi „dar, punem putin pauza la relief, vreau sa terminam intai cu restul”.
+**Started:** 05.12, 10:10. **Completed:** 05.12, 10:32.
+
+- 20.1↑d pornită în sesiunea liniei (v40 rezervat pentru ea); sesiuni noi pentru 10.3↑p–r (`wip/10.3p-legare`) și
+  pentru felia zoomului, 28.1↑e (`wip/28.1e-zoom`); relieful (19.1↑j, k, ADR 0324) oprit la cuvântul owner-ului; linia
+  cotelor (10.4↑n), anunțată de rezervarea lui v40.
+
 ## 2026-12-05 — Sesiunea principală: unirea 126 (10.3↑p) și recenziile de azi (Model: Claude Opus 5.5)
 
 **Prompt:** ordinul în vigoare, la rapoartele liniilor. **Started:** 05.12, 10:36. **Completed:** 05.12, 11:50.
@@ -19259,6 +19320,34 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   linie, cu recomandarea (capătul legat, ca la unealta Rază).
 - **`5e68eefb`** (10.3↑p, `b4eda07e`, PR-ul `#121`): recenzia 47506510935 (1,27 $), un mărunțiș, de reparat în 10.3↑q;
   porțile liniei verzi; unirea diferă de commit doar prin documente.
+
+## 2026-12-05 — Felia 28.1↑e: reparația din recenzie (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale cu recenzia 47508029922 (Cote fără `pointercancel`; „se anulează fără urme”, prea
+larg; `main` adus). **Started:** 05.12 12:20. **Completed:** 05.12 12:45.
+
+- `main` `f14625b` adus (ciocnire doar în DEVLOG, `rezolva-devlog.py`); catalogul controalelor, 779.
+- Proba întâi (`atelier.zoom.spec.ts`: un capăt de cotă tras de primul deget, apoi al doilea), căzută pe codul de dinainte;
+  `Cote.tsx` ascultă acum `pointercancel` și lasă tragerea; `data-trage` pe stratul cotelor, pentru probă.
+- Trecerea prin celelalte unelte aduse la cerere: doar Cote avea lipsa (lista, în ADR 0250). Limita gestului, scrisă în ADR
+  și în `douaDegete.ts`: ce face o unealtă chiar la apăsare rămâne.
+- Otrăvurile: E11 prinsă (25 / 25).
+
+
+## 2026-12-05 — Felia 28.1↑e: reparația din recenzia a doua (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale cu recenzia 47515899312 (butoanele de pe planșă peste meniul de clic dreapta și
+peste bara selecției; „sheet” în manualul englez; proba cu două degete care nu verifica ce spune titlul).
+**Started:** 05.12 11:55. **Completed:** 05.12 13:10.
+
+- Probele întâi (`atelier.zoom.spec.ts`), căzute pe codul de dinainte: meniul deschis lângă fiecare grup și bara selecției
+  adusă peste zoom, cu `elementFromPoint` pe o grilă 5 × 5 în suprapunere; vederea 3D deschisă.
+- Cutia `.pe-panza` trece în stratul pânzei (`.lucru`), prima, cu locul din zona liberă (`PePanza`, `App.tsx`); sub vederea
+  3D se ascunde. Verificate, pe stilurile calculate: meniul (15), întrebările (6), bara selecției (2), cipurile și banda
+  urechilor (1, după cutie) stau deasupra.
+- Proba cu două degete: primul deget singur alege forma; după gest, bara selecției e la locul ei (U07, scăpată în e2e
+  înainte, acum prinsă și acolo). Manualul: „free area” / „zona liberă dintre panouri”.
+- Mărimea: +0,3 kB în pornire (115,0; cu ușa și cu Atelierul 121,8 / 125), +0,3 în total.
 
 ## 2026-12-05 — Sesiunea principală: recenziile de la prânz și unirea 127 (20.1↑d-1) (Model: Claude Opus 5.5)
 
@@ -19348,3 +19437,30 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 
 - Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
+
+## 2026-12-05 — Sesiunea principală: unirea 130 (28.1↑e) și recenziile de după-amiază (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la rapoartele liniilor. **Started:** 05.12, 15:30. **Completed:** 05.12, 16:50.
+
+- **`42d601fe`** (28.1↑e, `df90217`, PR-ul `#122`), după trei recenzii (0,94 $, 1,68 $, 1,34 $); completul unirii
+  47525425833, verde; numărul probelor din fișă, îndreptat.
+- Recenziile: 10.3↑q–r a doua (1,39 $, mărunțișuri, pentru 10.3↑r-2), 20.1↑d-2 (1,93 $: înapoi la linie), 10.4↑n-2
+  (0,25 $, o frază din manual). Stivele `unire-0512j` (q–r) și `-l` (n-2) în CI; `-k` (d-2) oprită.
+
+## 2026-12-05 — Felia 10.4↑n-2: Shift dă aliniata și între centru și cerc (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a unirii 129, prin sesiunea principală: Shift („aliniată oricum”) și între centrul cercului
+și cadran; manualul, cu punctul numit, în ambele limbi. **Started:** 05.12, 14:50. **Completed:** 05.12, 15:05.
+
+- **Proba întâi:** `cote.cerc.spec.ts` (centrul, cadranul, al treilea clic cu Shift: aliniata 15; fără Shift, R15), căzută pe
+  aplicația dinainte.
+- **Codul:** în `cotaInceputa` (`src/app/Cote.tsx`), raza pusă de Automată cedează la Shift.
+- **Manualul**, în ambele limbi; ADR 0330, fișa etapei 3. **Otrăvurile:** `test/otravuri/10.4n-2.py`.
+
+## 2026-12-05 — Sesiunea principală: unirile 131 (10.3↑q–r) și 132 (10.4↑n-2) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale stivelor. **Started:** 05.12, 17:30. **Completed:** 05.12, 17:55.
+
+- **`f54bd323`** (10.3↑q–r, `63d07728`, PR-ul `#121`) și **`b9f0fc15`** (10.4↑n-2, `6c11327`, PR-ul `#125`), pe
+  completele stivelor 47526610199 și 47530688907, verzi; unirea diferă de stivă doar prin documente.
+- 20.1↑d-2 (`8780caf0`): recenzia nouă 47536030299 (1,45 $, două mărunțișuri, pentru d-3); stiva `unire-0512m` în CI.

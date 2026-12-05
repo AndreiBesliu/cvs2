@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
-  SCARA_MAXIMA, SCARA_MINIMA, type CerereDesen, type CerereFoi, type CerereImagini, type FoaieVecina, type FormaDesen, type GestDesen,
+  type CerereDesen, type CerereFoi, type CerereImagini, type FoaieVecina, type FormaDesen, type GestDesen,
   type ImaginePeFoaie, type LinieGhid, type Lipeste, type RaspunsDesen, type Vedere,
 } from './protocol.ts';
 import { vedereaPotrivita } from './potrivire.ts';
+import { zoomInJurul } from './gesturi.ts';
+import type { Ascultatori } from './douaDegete.ts';
 
 type Props = {
   readonly forme: readonly FormaDesen[];
@@ -20,6 +22,11 @@ type Props = {
   readonly zona?: RefObject<HTMLElement | null>;
   /** Crește la fiecare „arată toată foaia”: vederea se potrivește din nou. */
   readonly potrivire?: number;
+  /**
+   * Zoomul cerut din afara pânzei (butoanele − / +, ADR 0250, felia 28.1↑e): la fiecare `n` nou, scara se înmulțește cu
+   * `factor`, în jurul mijlocului zonei libere.
+   */
+  readonly zoomCerut?: { readonly n: number; readonly factor: number };
   /** Ce încadrează potrivirea de acum, în mm ai foii active (toate foile, ADR 0210 §1); fără ea, foaia. */
   readonly cadru?: { readonly x: number; readonly y: number; readonly latime: number; readonly inaltime: number } | null;
   /**
@@ -88,7 +95,7 @@ function culori(): CerereDesen['culori'] {
  * prin registrul de acțiuni.
  */
 export function Panza({
-  forme, foaie, selectie, onClic, onMutare, zona, potrivire, cadru, vecine = FARA_VECINE, onActiveaza, imagini = FARA_IMAGINI, cutie, children,
+  forme, foaie, selectie, onClic, onMutare, zona, potrivire, zoomCerut, cadru, vecine = FARA_VECINE, onActiveaza, imagini = FARA_IMAGINI, cutie, children,
   onCursor, onScara, onFisiere, textLasare, strat, suprapunere, lipeste, desen,
 }: Props) {
   const [trage, setTrage] = useState(false);
@@ -107,6 +114,9 @@ export function Panza({
   const [sageti, setSageti] = useState(0);
   const [trimisa, setTrimisa] = useState(0);
   const gest = useRef<{ tip: 'pan' | 'mutare' | 'apasare' | 'desen'; x0: number; y0: number; v0: Vedere } | null>(null);
+  // Vederea de acum, pentru ascultătorii de pe fereastră (gestul cu două degete).
+  const vedereRef = useRef<Vedere | null>(null);
+  vedereRef.current = vedere;
   const spatiu = useRef(false);
   // Culorile se citesc din CSS la fiecare desen: o temă schimbată (aleasă sau a sistemului) cere un desen nou.
   const [tema, setTema] = useState(0);
@@ -193,6 +203,14 @@ export function Panza({
     w.postMessage(cerere);
   }, [marime, vedere, foaie, forme, selectie, deplasare, tema, vecine, imagini]);
 
+  // Butoanele − / + (felia 28.1↑e): zoomul în jurul mijlocului zonei libere (altfel, al pânzei), ca foaia să rămână în vedere.
+  useEffect(() => {
+    if (!zoomCerut || zoomCerut.n === 0) return;
+    const z = zonaLibera();
+    const sx = z ? z.x + z.w / 2 : marime.latime / 2, sy = z ? z.y + z.h / 2 : marime.inaltime / 2;
+    setVedere((v) => (v ? zoomInJurul(v, zoomCerut.factor, sx, sy) : v));
+  }, [zoomCerut?.n]);
+
   // Scara, spusă afară o dată pe vedere nouă (zoomul din bara de jos).
   useEffect(() => { if (vedere) onScara?.(vedere.scara); }, [vedere]);
 
@@ -226,13 +244,31 @@ export function Panza({
       setVedere((v) => {
         if (!v) return v;
         const p = laDocument(e, v);
-        const scara = Math.min(SCARA_MAXIMA, Math.max(SCARA_MINIMA, v.scara * Math.exp(-e.deltaY * 0.0015)));
-        return { scara, tx: p.sx - p.x * scara, ty: p.sy + p.y * scara };
+        return zoomInJurul(v, Math.exp(-e.deltaY * 0.0015), p.sx, p.sy);
       });
     };
     el.addEventListener('wheel', roata, { passive: false });
     return () => { el.removeEventListener('wheel', roata); };
   }, [laDocument]);
+
+  // Două degete pe pânză (felia 28.1↑e): dispecerul stă pe fereastră de la montare (înaintea uneltelor editării), iar gestul
+  // vine la cerere (`douaDegete.ts`). Până sosește bucata, atingerile merg ca înainte.
+  useEffect(() => {
+    let a: Ascultatori | null = null;
+    let viu = true;
+    void import('./douaDegete.ts').then((m) => {
+      if (viu) a = m.douaDegete(() => panzaRef.current, () => vedereRef.current, setVedere);
+    }, () => undefined);
+    const jos = (e: PointerEvent): void => { a?.jos(e); };
+    const misca = (e: PointerEvent): void => { a?.misca(e); };
+    const sus = (e: PointerEvent): void => { a?.sus(e); };
+    const perechi = [['pointerdown', jos], ['pointermove', misca], ['pointerup', sus], ['pointercancel', sus]] as const;
+    for (const [n, f] of perechi) window.addEventListener(n, f, true);
+    return () => {
+      viu = false;
+      for (const [n, f] of perechi) window.removeEventListener(n, f, true);
+    };
+  }, []);
 
   const apasa = (e: React.PointerEvent<HTMLCanvasElement>): void => {
     if (!vedere) return;

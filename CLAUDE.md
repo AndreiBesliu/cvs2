@@ -1158,6 +1158,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   cărei capăt îl atinge, într-un pas de anulare, prin `document.repara` (cererea `legare`, felul `noduri`, în workerul
   CAM; partenerul, pe firul principal, în `legareCapat.ts`); capetele aceleiași căi o închid; peste un gol sau la un T
   (mai mult de două capete), butonul e oprit, cu motivul. Documentul rămâne v39. Felia: pornirea +0, totalul +0,8 kB.
+  **Felurile legăturii și legarea la import (ADR 0182 §7, feliile 10.3↑q și 10.3↑r)** gata pe 05.12, pe aceeași ramură,
+  unite în `main` pe 05.12 (`f54bd323`): în opțiunile legării, felul legăturii (linie, curbă netedă cu mânerele la ⅓ din
+  coardă, prelungire, racordare, teșitură; raza și teșitura implicite 2 mm, împărțite la scara căii); capetele care nu
+  se întâlnesc sunt refuzate cu motiv, fără să cadă pe linie. La import (SVG și PDF), bifa „Leagă capetele la import”
+  (oprită implicit, ținută în browser) lipește doar capetele, fără linii peste goluri; la PDF, doar căile de pe același
+  strat (la SVG, numele e `id`-ul elementului, deci toate); un lanț închis se judecă după arie. Documentul rămâne v40.
+  Urmează 10.3↑r-2 (mărunțișurile recenziei: numele căii legate, refuzurile pierdute, textul capetelor coliniare).
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -1901,8 +1908,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   rotire arăta r · cos 30°). Acum, în Automată, centrul unui cerc sau arc și un punct **legat** de pe el (cadran, vârf,
   mijloc), în orice ordine, dau o rază, cu centrul întâi (`centrulRazei`, `src/model/cote.ts`); un capăt liber, pus pe
   contur cu Ctrl, dă felul de până acum, cât setarea „legate” e pornită. Cadranele rămân pe axele elementului; cotele
-  deja puse, neschimbate. Documentul rămâne v39. Urmează 10.4↑n-2 (Shift dă „aliniată oricum” și între centru și cerc;
-  manualul, punctul numit).
+  deja puse, neschimbate. Documentul rămâne v39. **10.4↑n-2** (unită pe 05.12, `b9f0fc15`): Shift dă „aliniată oricum”
+  și între centru și cerc; manualul spune punctul numit.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -2565,6 +2572,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   - După 28.1↑d, pe unirea cu `main` `e88dbc1e` (28.1↑c unită, 10.3↑m, 11.3↑b, 12.1↑f-2, 25.6↑, A.1): pornirea 107,1 kB
     (cu ușa 111,1 / 115), totalul 730,2 / 800 (creșterea vine din `main`); bucata Atelierului 0,31 kB, cu pornirea și
     ușa 111,4 / 115. Felia singură, față de baza ei: pornirea +0,1, totalul +1,1.
+  - **Felia zoomului (28.1↑e)** gata pe 05.12, într-o sesiune cloud nouă a liniei (ramura `wip/28.1e-zoom`), unită în
+    `main` pe 05.12 (`42d601fe`), la „porneste si celelalte sesiuni” al owner-ului: zona nouă `panza` a aranjamentului
+    (grupuri în colțurile zonei libere) și controlul `ajutoare`; în Atelier, Lipire și Grilă cu nume sus-stânga, +, − și
+    „Arată toată foaia” jos-dreapta; acțiunile `vedere.mareste` / `vedere.micsoreaza` (în jurul mijlocului zonei libere,
+    și în paletă); două degete pe pânză în orice aranjament (`src/canvas/douaDegete.ts`, la cerere): primul deget
+    primește `pointercancel`, deci **o unealtă nouă care ține o tragere cu ascultători pe fereastră ascultă și
+    `pointercancel`** (Cote nu-l asculta: reparat după recenzie). Cutia `.pe-panza` stă în `.lucru`, sub meniul de clic
+    dreapta și bara selecției, și se ascunde în vederea 3D. Ce a făcut o unealtă chiar la apăsare (un punct pus) rămâne
+    după gest. Pornirea +0,7 kB, totalul +1,4 kB.
   Restul etapei cere o placă tăiată.
 
 **Regulile de proces din plan, pe scurt** (detaliile: `PLAN.md` §4–§5):
@@ -2660,6 +2676,34 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, după-amiaza (a o sută treizeci și una și a o sută treizeci și doua unire din cloud): **felurile legăturii
+  și legarea la import (10.3↑q, 10.3↑r) și Shift „aliniată oricum” între centru și cerc (10.4↑n-2), unite în `main`**
+  (sesiunea principală, ramura `unire-0512n`, din `74e95c83`). **10.3↑q–r** (linia tăierii, `63d07728`, PR-ul
+  `AndreiBesliu/cvs2#121`), unite în `f54bd323`: prima recenzie (47516782413, 1,05 $) a găsit căile SVG cu `id` nelegate
+  la import și „Prelungire” care dubla un nod pe un arc (și un lanț din două arce luat drept dus-întors), reparate cu
+  proba întâi; recenzia nouă (47526583474, 1,39 $), patru mărunțișuri, pentru 10.3↑r-2; otrăvurile 23 / 23 și 16 / 16.
+  **10.4↑n-2** (linia cotelor, `6c11327`, PR-ul `#125`), unită în `b9f0fc15`: recenzia (47530658637, 0,25 $), o frază
+  din manual (condiționată de „Cotele noi sunt legate”), într-un commit de documente al liniei. Porțile: completele
+  stivelor `unire-0512j` (47526610199) și `unire-0512l` (47530688907), verzi: unit 11 962 / 0 (12 sărite, pe Linux), e2e
+  1 240 / 1 240, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu Atelierul 121,8 /
+  125), totalul 1 077,2 / 1 200. Unirea diferă de stivă doar prin documente. **Alegerile liniei tăierii, cu recomandarea
+  aplicată, la owner:** mânerele curbei la ⅓ din coardă; prelungirea, racordarea și teșitura refuzate cu motiv când
+  capetele nu se întâlnesc; raza și teșitura implicite 2 mm; la import doar lipirea capetelor; în PDF doar pe același
+  strat; bifa oprită implicit.
+- 05.12.2026, după-amiaza (a o sută treizecea unire din cloud): **felia zoomului (28.1↑e), unită în `main`** (sesiunea
+  principală, ramura `unire-0512i`, din `b70f16f2`). Linia aranjamentelor, într-o sesiune cloud nouă (cea veche, pe
+  calculatorul owner-ului, n-a mai fost pornită), ramura `wip/28.1e-zoom`, `df90217`, PR-ul `AndreiBesliu/cvs2#122`,
+  unită în `42d601fe`: Lipire și Grilă cu nume pe planșă, Mărește / Micșorează, „Arată toată foaia” pe planșă în
+  Atelier, ciupirea cu două degete în orice aranjament. **Trei recenzii:** 47508029922 (0,94 $: unealta Cote rămânea cu
+  o tragere agățată după gest; promisiunea „fără urme” prea largă), 47515899312 (1,68 $: butoanele de pe planșă
+  acopereau meniul de clic dreapta și bara selecției), 47525387112 (1,34 $: un număr din fișă, îndreptat la unire).
+  Porțile liniei, verzi pe `df90217`; completul unirii 47525425833, verde: unit 11 945 / 0 (12 sărite, pe Linux), e2e 1
+  234 / 1 234, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu Atelierul 121,8 /
+  125), totalul 1 074,6 / 1 200. Otrăvurile 28 / 28. **Alegerile liniei, cu recomandarea aplicată, la owner:** zona
+  `panza` ca date; gestul în toate aranjamentele; Mărește / Micșorează fără taste; comutatorul Ghidajele din schiță
+  lăsat afară (ghidajele nu se pot ascunde azi); pastilele Lipire / Grilă peste începutul riglei de sus. **Văzut de
+  linie, mai vechi decât felia, la owner:** la 1280 × 720 în Atelier, meniul de clic dreapta e mai înalt decât zona
+  liberă și, deschis jos, urcă sub extensia barei de sus.
 - 05.12.2026, după-amiaza: **etapa 17, pornită pe linia frezelor** (etapa 16 e gata în cod; rămâne doar calibrarea, după
   placa 4). Owner-ul, în sesiunea liniei: „continua, testez mai tarziu”; linia a luat întâi **textura din freză**
   (rândul de prag „Traseu de textură direct din forma frezei, fără relief”; ADR 0307 propus, cu recomandările aplicate;

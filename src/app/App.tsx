@@ -1,5 +1,6 @@
-import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Panza } from '../canvas/Panza.tsx';
+import { PAS_ZOOM } from '../canvas/gesturi.ts';
 import { treaptaZoom, type Bucata, type FoaieVecina, type GestDesen, type ImaginePeFoaie, type Lipeste, type Vedere } from '../canvas/protocol.ts';
 import { imaginiPentruPanza, useOctetiImagini } from './octetiImagini.ts';
 import type { StareStrat } from '../canvas/StratTraseu.tsx';
@@ -283,6 +284,31 @@ function mesajProiect(mod: ModFila, p: ProiectDeschis, motivNecitit: string): st
   return null;
 }
 
+/**
+ * Ce stă pe planșă (zona `panza` a aranjamentului, felia 28.1↑e): o cutie cât zona liberă, în stratul pânzei (`.lucru`),
+ * înaintea ei, ca tot ce se deschide peste pânză (meniul de clic dreapta, bara selecției, cipurile, întrebările) să stea
+ * deasupra butoanelor ei (recenzia 47515899312). Locul îl ia din `.zona-libera`, măsurată la fiecare randare și la orice
+ * schimbare de mărime.
+ */
+function PePanza({ zona, eticheta, children }: { readonly zona: { readonly current: HTMLDivElement | null }; readonly eticheta: string; readonly children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  const [loc, setLoc] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const masoara = (): void => {
+    const z = zona.current?.getBoundingClientRect(), p = el.current?.parentElement?.getBoundingClientRect();
+    if (!z || !p) return;
+    const nou = { left: z.left - p.left, top: z.top - p.top, width: z.width, height: z.height };
+    setLoc((v) => (v && v.left === nou.left && v.top === nou.top && v.width === nou.width && v.height === nou.height ? v : nou));
+  };
+  useLayoutEffect(masoara);
+  useEffect(() => {
+    const o = new ResizeObserver(masoara);
+    if (zona.current) o.observe(zona.current);
+    window.addEventListener('resize', masoara);
+    return () => { o.disconnect(); window.removeEventListener('resize', masoara); };
+  }, []);
+  return <div ref={el} className="pe-panza" role="toolbar" aria-label={eticheta} style={loc ?? { visibility: 'hidden' }}>{children}</div>;
+}
+
 export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
   /** Aranjamentul de acum (ADR 0250): cel de la pornire, apoi cel ales în fereastra Aspectul, adus pe loc. */
   const [aranjament, setAranjament] = useState(aranjamentPornire);
@@ -502,6 +528,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     alegeTema(noua);
   };
   const [potrivire, setPotrivire] = useState(0);
+  // Zoomul cerut din butoanele − / + (felia 28.1↑e): pânza îl aplică la fiecare `n` nou.
+  const [zoomCerut, setZoomCerut] = useState({ n: 0, factor: 1 });
   /** Zona pânzei pe care n-o acoperă barele și panourile: foaia se potrivește în ea. */
   const zona = useRef<HTMLDivElement>(null);
   /**
@@ -669,6 +697,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     masina: () => { deschideFereastra('masina'); },
     imprimanta: () => { deschideFereastra('imprimanta'); },
     potriveste: () => { setCadruPotrivire(null); setPotrivire((n) => n + 1); },
+    mareste: () => { setZoomCerut((z) => ({ n: z.n + 1, factor: PAS_ZOOM })); },
+    micsoreaza: () => { setZoomCerut((z) => ({ n: z.n + 1, factor: 1 / PAS_ZOOM })); },
     traseu: () => { comutaTraseu(); },
     'foaia-anterioara': () => { foaiaVecina(-1); },
     'foaia-urmatoare': () => { foaiaVecina(1); },
@@ -1350,6 +1380,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     pagina: () => a.pagina,
     trasare: () => a.trasare,
     imaginePdf: () => a.imaginePdf === true,
+    leaga: () => a.leaga === true,
     limba: () => limbaActiva,
     doarCitire: () => doarCiteste(mod),
     rezultat,
@@ -1488,6 +1519,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         return <div className="loc-admin" id="loc-admin" />;
       case 'lucrare':
         return <div className="loc-lucrare" id="loc-lucrare" />;
+      case 'ajutoare':
+        // Lipire și Grilă cu numele, pe planșă (felia 28.1↑e): le pune modulul editării, care le ține starea.
+        return <div className="loc-ajutoare" id="loc-ajutoare" />;
       case 'ferestre':
         // Fila ferestrei de acum poartă `aria-current`; fiecare filă e acțiunea ei, deci și în paletă și în manual.
         return (
@@ -1706,6 +1740,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <input ref={fisierImport} type="file" accept=".svg,image/svg+xml,.dxf,image/vnd.dxf,application/dxf,.pdf,application/pdf,.ai,.eps,application/postscript,.wmf,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp,.tif,.tiff,.stl,model/stl" multiple hidden data-camp="fisier-svg"
           onChange={(e) => { alesFisier(e.target.files); e.target.value = ''; }} />
         <div className="lucru" inert={acoperita}>
+          {/*
+            Ce stă pe planșă (felia 28.1↑e): o cutie cât zona liberă, care lasă clicul să treacă spre pânză; grupurile ei
+            (Lipire și Grilă, zoomul) stau în colțurile ei. Doar în Proiectare și doar dacă aranjamentul are ceva acolo.
+          */}
+          {aranjament.zone.panza.length > 0 && !acoperita && <PePanza zona={zona} eticheta={t('bara.panza')}>{grupuri('panza')}</PePanza>}
           <Panza
             forme={forme}
             foaie={stoc}
@@ -1726,6 +1765,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             onMutare={(dx, dy) => { ruleazaDocument('document.muta-selectia', context({ deplasare: () => ({ dx, dy }) })); }}
             zona={zona}
             potrivire={potrivire}
+            zoomCerut={zoomCerut}
             cutie={cutieSelectie}
             onCursor={cursor.scrie}
             onScara={scara.scrie}

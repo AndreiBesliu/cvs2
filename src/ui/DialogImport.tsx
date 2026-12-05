@@ -194,6 +194,11 @@ type Props = {
    */
   readonly imaginePdf?: boolean;
   readonly onImaginePdf?: (imagine: boolean) => void;
+  /**
+   * Bifa „Leagă capetele căilor” (ADR 0182 §7, felia 10.3↑r), la SVG și PDF: starea ei și schimbarea (fișierul se recitește);
+   * lipsă: fără bifă.
+   */
+  readonly legare?: { readonly bifat: boolean; readonly onSchimba: (b: boolean) => void };
   /** Se recitește cu altă alegere: previzualizarea de pe ecran e cea veche, deci „Importă” așteaptă. */
   readonly seRecitesc: boolean;
   /** De ce nu se poate importa (plafonul, ușa documentului, fila care doar citește), sau null. */
@@ -242,7 +247,7 @@ type Props = {
  * când contează, unitățile spuse de fișier, straturile unui PDF sau AI și raportul.
  */
 export function DialogImport({
-  nume, stare, pxPeTol, pxAutomat, unitate, unitateWmf, pagina, imaginePdf = false, onImaginePdf, seRecitesc, motiv, onPx, onUnitate,
+  nume, stare, pxPeTol, pxAutomat, unitate, unitateWmf, pagina, imaginePdf = false, onImaginePdf, legare, seRecitesc, motiv, onPx, onUnitate,
   onUnitateWmf, onPagina, onImporta, onInchide, coada, onSari, de, trasare, imagineFoaie, dinFoaie = false, rezultatImagine,
 }: Props) {
   const limba = useLimba();
@@ -316,6 +321,23 @@ export function DialogImport({
           <p data-testid="import-grosime-linie">{t('import.grosime-linie')}</p>
         </>
       ))}
+      {/* Legarea capetelor la import (felia 10.3↑r): la SVG și PDF, cât are ce lega sau cât e bifată; ce a legat. */}
+      {legare && (ok.format === 'svg' || ok.format === 'pdf') && (ok.deschise > 0 || legare.bifat) && (
+        <div className="campuri">
+          <label title={t('import.leaga.sfat')}>
+            <input type="checkbox" data-camp="leaga-capetele" checked={legare.bifat} disabled={seRecitesc}
+              onChange={(e) => { legare.onSchimba(e.target.checked); }} />
+            {t('import.leaga')}
+          </label>
+          {legare.bifat && ok.legate && (
+            <p data-testid="import-legate">
+              {ok.legate.rezultate === 0 ? t('import.leaga.nimic')
+                : t('import.leaga.gata', { n: ok.legate.legate, c: ok.legate.rezultate, i: ok.legate.inchise })}
+              {ok.legate.t > 0 ? ` ${t('import.leaga.t', { n: ok.legate.t })}` : ''}
+            </p>
+          )}
+        </div>
+      )}
       {ok.format === 'dxf' && (ok.unitati.declarate ? (
         <p data-testid="import-unitati">
           {t('import.unitati.declarate', { unitate: ok.unitati.unitate ? t(UNITATE[ok.unitati.unitate]) : t('import.unitati.alta', { mm: mm.format(ok.unitati.mmPeUnitate) }) })}

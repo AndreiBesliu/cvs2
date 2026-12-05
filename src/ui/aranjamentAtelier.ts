@@ -3,7 +3,9 @@
  * panouri și ferestre ca Insulele (`ARANJAMENT_MODERN`), așezate altfel:
  * - uneltele de desen în coloana lor, din stânga, cu numele la vedere (zona `unelte`; pe telefon, un rând jos);
  * - bara de sus cu numele la vedere: Anulează și Reface; „Importă” și „Exportă” (ADR 0294), al doilea plin;
- * - panourile împreună, în dreapta (proprietățile întâi), ca stânga să rămână a uneltelor.
+ * - panourile împreună, în dreapta (proprietățile întâi), ca stânga să rămână a uneltelor;
+ * - pe planșă (felia 28.1↑e, tabla „Navigarea” a schițelor): Lipire și Grilă cu numele, în colțul de sus, din stânga; zoomul
+ *   mare (+, −, „Arată toată foaia”), în colțul de jos, din dreapta. „Arată toată foaia” trece de jos acolo.
  *
  * Datele stau aici, fără CSS, ca proba unitară să le citească; bucata la cerere (`atelier.ts`) le aduce cu CSS-ul lor.
  */
@@ -19,7 +21,11 @@ export const ARANJAMENT_ATELIER: Aranjament = {
     ],
     unelte: [{ id: 'forme', intrari: [{ control: 'unelte' }] }],
     selectie: ARANJAMENT_MODERN.zone.selectie,
-    jos: ARANJAMENT_MODERN.zone.jos,
+    jos: ARANJAMENT_MODERN.zone.jos.map((g) => ({ ...g, intrari: g.intrari.filter((x) => !('actiune' in x && x.actiune === 'vedere.potriveste')) })),
+    panza: [
+      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },
+      { id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] },
+    ],
   },
   docuri: { stanga: [], dreapta: ['proprietati', 'lista'] },
   ferestre: ARANJAMENT_MODERN.ferestre,

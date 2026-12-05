@@ -298,6 +298,78 @@ button[data-icona]:disabled > .eticheta {
 
 /* ── Așezarea: pânza dedesubt, cromul deasupra, într-o grilă transparentă la clic ─────────────────────────────── */
 
+/*
+ * Pe planșă (zona `panza` a aranjamentului, felia 28.1↑e): o cutie cât zona liberă, prin care clicul trece spre pânză;
+ * grupurile ei stau în colțuri: `ajutoare` (Lipire și Grilă, cu numele) sus, în stânga; `zoom` jos, în dreapta. Mărimile le
+ * dă aranjamentul care o folosește (Atelierul: `src/ui/atelier.css`). Stă în stratul pânzei (`.lucru`), primul: peste
+ * desen, dar sub tot ce se deschide peste pânză (meniul, bara selecției, cipurile), care vine după el (recenzia 47515899312).
+ * Locul și mărimea i le dă `PePanza` (`App.tsx`), din zona liberă.
+ */
+.pe-panza {
+  position: absolute;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* Cu vederea 3D deschisă (ea acoperă pânza), butoanele de pe planșă, care lucrează pe planșa 2D de dedesubt, se ascund. */
+.lucru:has(> .panza-cutie .vedere-3d) > .pe-panza {
+  display: none;
+}
+
+.pe-panza > .grup {
+  position: absolute;
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.pe-panza > [data-grup='ajutoare'] {
+  top: var(--sp-3);
+  left: var(--sp-3);
+}
+
+.pe-panza > [data-grup='zoom'] {
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.pe-panza .loc-ajutoare,
+.pe-panza .ajutoare-panza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.pe-panza button,
+.pe-panza input {
+  pointer-events: auto;
+  background: var(--s-panou);
+  border: 1px solid var(--l-margine);
+  box-shadow: var(--umbra-1);
+}
+
+.pe-panza button[aria-pressed='true'] {
+  background: var(--s-ales);
+  border-color: var(--a);
+}
+
+.pe-panza button.principal:enabled {
+  background: var(--a-plin);
+}
+
+/* Sfatul butoanelor din colțul de jos stă la stânga lor: dedesubt ar ieși din ecran. */
+.pe-panza > [data-grup='zoom'] .sfat {
+  top: 50%;
+  left: auto;
+  right: calc(100% + 8px);
+  translate: 0 -50%;
+}
+
+
 .aplicatie {
   position: fixed;
   inset: 0;
@@ -3663,6 +3735,14 @@ main h1 {
 
 [data-icona='vedere.potriveste'] {
   --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4'/%3E%3Crect x='8' y='9' width='8' height='6' rx='1'/%3E%3C/svg%3E");
+}
+
+[data-icona='vedere.mareste'] {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6'/%3E%3C/svg%3E");
+}
+
+[data-icona='vedere.micsoreaza'] {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.8-4.8M7.5 10.5h6'/%3E%3C/svg%3E");
 }
 
 [data-icona='vedere.tema'],

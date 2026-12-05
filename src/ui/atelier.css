@@ -394,3 +394,62 @@
     flex-basis: 100%;
   }
 }
+
+/*
+ * Pe planșă (felia 28.1↑e, tabla „Navigarea” a schițelor): zoomul mare (+, − de 64 × 56 px și „Arată toată foaia”), jos, în
+ * dreapta; Lipire și Grilă de 56 px, cu numele, sus, în stânga.
+ */
+:root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button {
+  min-width: 64px;
+  min-height: 56px;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+:root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button[data-icona]::before {
+  width: 24px;
+  height: 24px;
+  mask-size: 24px 24px;
+}
+
+:root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal::before {
+  display: none;
+}
+
+:root .aplicatie[data-aranjament='atelier'] .pe-panza .ajutoare-panza button {
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: var(--fs-3);
+}
+
+:root .aplicatie[data-aranjament='atelier'] .pe-panza .ajutoare-panza .pas-grila {
+  width: 5.5em;
+  min-height: 56px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  text-align: center;
+}
+
+/*
+ * Pe telefon, zoomul stă pe un rând (pe coloană ar acoperi jumătate din planșa scundă), iar „Arată toată foaia” își arată doar
+ * iconița, ca + și −: cu numele, rândul trecea de planșă la 320 px.
+ */
+@media (max-width: 40rem) {
+  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] {
+    flex-direction: row;
+  }
+
+  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal::before {
+    display: block;
+  }
+
+  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

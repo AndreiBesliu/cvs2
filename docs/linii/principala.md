@@ -165,6 +165,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 17:50: 10.3↑q–r și 10.4↑n-2 unite în `main`** (`f54bd323`, `b9f0fc15`, unirile 131 și 132), pe completele
+  stivelor `unire-0512j` și `-l`, verzi. În CI: `unire-0512m` (20.1↑d-2, după recenzia a doua, 1,45 $), de refăcut peste
+  `main` la unire.
+- **05.12, 16:45: 28.1↑e unită în `main`** (`42d601fe`, unirea 130, PR-ul `#122`), după trei recenzii; completul
+  47525425833, verde. În CI: stiva `unire-0512j` (10.3↑q–r, după recenzia a doua) și `unire-0512l` (10.4↑n-2). Înapoi la
+  linie: 20.1↑d-2 (rândurile câmpului, numele rolului „Model 3D”, memoria și anularea).
 - **05.12, 15:20: linia frezelor ia etapa 17**, la „continua, testez mai tarziu” al owner-ului (în sesiunea ei): întâi
   textura din freză (ADR 0307 propus; **v41 dat ei**, un câmp nou pe altă linie ia v42), apoi, la „ok, continua” al
   owner-ului (aici, la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul lui),

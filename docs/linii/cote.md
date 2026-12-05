@@ -239,3 +239,4 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   `src/model/cote.ts`), nu o orizontală. **Cadranul unui cerc urmează axele elementului:** o cotă orizontală sau verticală
   spre un cadran își schimbă valoarea la rotire (r · cos θ), iar raza, aliniata și diametrul nu.
 
+  Din 10.4↑n-2, **Shift dă aliniata și între centru și cerc** (raza pusă de Automată cedează la Shift, în `cotaInceputa`).

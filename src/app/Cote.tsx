@@ -237,7 +237,9 @@ function cotaInceputa(p: Puse, fel: FelUnealta, w: Punct, shift: boolean): { rea
   const [a, b] = p.capete;
   if (!a || !b) return null;
   // Lanțul și linia de bază își pun prima cotă ca Automata între două puncte: orizontală, verticală sau aliniată.
-  const f: FelCota = p.fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);
+  // Raza pusă de Automată (centrul și un punct de pe cerc, felia 10.4↑n) cedează la Shift, „aliniată oricum” (10.4↑n-2).
+  const fix = p.fix === 'raza' && fel === 'automata' && shift ? null : p.fix;
+  const f: FelCota = fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);
   const linie = linieDin(f, p.capete.map((c) => c.p), w, undefined);
   return linie ? { fel: f, capete: p.capete, linie } : null;
 }
@@ -862,6 +864,13 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       const puncte = (cota.puncte ?? []).map((a, k) => (k === tr.k ? ancoraDin(tr.c) : a));
       scrie(s.cote.map((c) => (c.id === cota.id ? { ...c, puncte } : c)));
     };
+    // O atingere pierdută, sau primul deget al gestului cu două degete (felia 28.1↑e): tragerea se lasă, fără nimic în document.
+    const anuleaza = (e: PointerEvent): void => {
+      if (!apasat || e.pointerId !== apasat.id) return;
+      apasat = null;
+      setTrage(null);
+      setTinta(null);
+    };
     const dublu = (e: MouseEvent): void => {
       const s = acum.current;
       if (e.target !== panza || !s.activ || spatiu || !s.poateDublu()) return;
@@ -945,6 +954,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     window.addEventListener('pointerdown', apasa, true);
     window.addEventListener('pointermove', misca, true);
     window.addEventListener('pointerup', elibereaza, true);
+    window.addEventListener('pointercancel', anuleaza, true);
     window.addEventListener('dblclick', dublu, true);
     window.addEventListener('keydown', tasta, true);
     window.addEventListener('keyup', tasta, true);
@@ -954,6 +964,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       window.removeEventListener('pointerdown', apasa, true);
       window.removeEventListener('pointermove', misca, true);
       window.removeEventListener('pointerup', elibereaza, true);
+      window.removeEventListener('pointercancel', anuleaza, true);
       window.removeEventListener('dblclick', dublu, true);
       window.removeEventListener('keydown', tasta, true);
       window.removeEventListener('keyup', tasta, true);
@@ -1025,7 +1036,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
 
 
   return (
-    <div className="strat-cote" ref={radacina} data-testid="strat-cote" data-fel={unealta ? fel : undefined} data-puse={puse.capete.length} data-fix={puse.fix ?? undefined} data-cerc={puse.cerc ? '' : undefined} data-aleasa={aleasa ?? undefined}
+    <div className="strat-cote" ref={radacina} data-testid="strat-cote" data-fel={unealta ? fel : undefined} data-puse={puse.capete.length} data-fix={puse.fix ?? undefined} data-cerc={puse.cerc ? '' : undefined} data-aleasa={aleasa ?? undefined} data-trage={trage ? '' : undefined}
       data-serie={serie ? serie.s.mod : undefined}
       data-ascunse={vizibile ? undefined : ''} style={setari.comportament.culoare ? ({ '--cota': setari.comportament.culoare } as CSSProperties) : undefined}>
       <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true">

@@ -70,7 +70,7 @@ import { alegereaDeAcum } from '../ui/alegereAranjament.ts';
 import { useRaportariNecitite } from './raportariNecitite.ts';
 import type { StareVerificare } from './PanouVerificare.tsx';
 import type { LinieTaiere } from './PanouTaiere.tsx';
-import { optiuniLegare } from './optiuniLegare.ts';
+import { optiuniLegare, useOptiuniLegare } from './optiuniLegare.ts';
 import { capatDeLegat, type CapatCale } from '../model/legareCapat.ts';
 import { PanouLegare } from './PanouLegare.tsx';
 import { motivLegare, textLegare } from './textLegare.ts';
@@ -655,12 +655,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locAdmin, setLocAdmin] = useState<HTMLElement | null>(null);
   // Locul rândului tastelor (ADR 0240 §E.25), în bara de jos.
   const [locTaste, setLocTaste] = useState<HTMLElement | null>(null);
+  // Locul lui Lipire și Grilă pe planșă (felia 28.1↑e), dacă aranjamentul îl are.
+  const [locAjutoare, setLocAjutoare] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
     setLocCont(document.getElementById('loc-cont'));
     setLocAdmin(document.getElementById('loc-admin'));
     setLocTaste(document.getElementById('loc-taste'));
+    setLocAjutoare(document.getElementById('loc-ajutoare'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1984,6 +1987,30 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             ) : null}
           </>
         );
+        // Lipire și Grilă (ADR 0050, 0052), cu pasul grilei: lângă uneltele de desen, doar iconițele; cu locul lor pe planșă
+        // (controlul `ajutoare`, felia 28.1↑e), acolo, cu numele la vedere.
+        const ajutoare = (
+          <>
+            <button type="button" className="aliniaza" aria-pressed={lipire} title={t('editare.lipire-sfat')} aria-label={t('editare.lipire')} data-editare="lipire"
+              onClick={comutaLipire}>
+              <IconaUnealta u="lipire" />
+              {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.lipire')}</span> : null}
+            </button>
+            <button type="button" className="aliniaza" aria-pressed={grila.pornita} title={t('editare.grila')} aria-label={t('editare.grila')} data-editare="grila"
+              onClick={() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); }}>
+              <IconaUnealta u="grila" />
+              {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.grila')}</span> : null}
+            </button>
+            {grila.pornita ? (
+              <input className="pas-grila" value={textPas} inputMode="decimal" aria-label={t('editare.grila-pas')} data-editare="pas-grila"
+                onChange={(e) => {
+                  setTextPas(e.target.value);
+                  const n = citesteNumar(e.target.value);
+                  if (n !== null && n >= 0.1 && n <= 1000) schimbaGrila({ pornita: true, pas: n });
+                }} />
+            ) : null}
+          </>
+        );
         const bara = (
           <div className={loc ? 'bara-editare bara-sus' : 'bara-editare'} role="toolbar" aria-label={t('editare.bara')} data-testid="bara-editare"
             style={loc ? undefined : { left: zona.x + GROSIME_RIGLA + 8, top: zona.y + zona.h - 52 }}>
@@ -2075,23 +2102,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 </select>
               </>
             ) : null}
-            <span className="separator" aria-hidden="true" />
-            <button type="button" className="aliniaza" aria-pressed={lipire} title={t('editare.lipire-sfat')} aria-label={t('editare.lipire')} data-editare="lipire"
-              onClick={comutaLipire}>
-              <IconaUnealta u="lipire" />
-            </button>
-            <button type="button" className="aliniaza" aria-pressed={grila.pornita} title={t('editare.grila')} aria-label={t('editare.grila')} data-editare="grila"
-              onClick={() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); }}>
-              <IconaUnealta u="grila" />
-            </button>
-            {grila.pornita ? (
-              <input className="pas-grila" value={textPas} inputMode="decimal" aria-label={t('editare.grila-pas')} data-editare="pas-grila"
-                onChange={(e) => {
-                  setTextPas(e.target.value);
-                  const n = citesteNumar(e.target.value);
-                  if (n !== null && n >= 0.1 && n <= 1000) schimbaGrila({ pornita: true, pas: n });
-                }} />
-            ) : null}
+            {locAjutoare ? null : <span className="separator" aria-hidden="true" />}
+            {locAjutoare ? null : ajutoare}
             {locExtensie ? null : sectiuni}
           </div>
         );
@@ -2100,6 +2112,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         return (
           <>
             {loc ? createPortal(bara, loc) : bara}
+            {locAjutoare ? createPortal(<div className="ajutoare-panza">{ajutoare}</div>, locAjutoare) : null}
             {locExtensie ? createPortal(sectiuni, locExtensie) : null}
             {locCont ? createPortal(butonCont, locCont) : null}
             {locAdmin && butonAdmin ? createPortal(butonAdmin, locAdmin) : null}
@@ -2638,7 +2651,9 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     return k === null ? null : { element: idLume(f.instanta, f.elemente[ales.e]!.nod), capat: k };
   }, [ales, f]);
   const cheieCapat = capatAles ? `${capatAles.element}#${capatAles.capat}` : '';
-  const partener = useMemo(() => (capatAles ? capatDeLegat(doc, indexFoaie, capatAles, optiuniLegare().toleranta) : null), [cheieCapat, doc, indexFoaie]);
+  // Lipirea vine din depozitul opțiunilor (ascultat): schimbată din panoul legării, partenerul se caută din nou pe loc.
+  const lipireLegare = useOptiuniLegare().toleranta;
+  const partener = useMemo(() => (capatAles ? capatDeLegat(doc, indexFoaie, capatAles, lipireLegare) : null), [cheieCapat, doc, indexFoaie, lipireLegare]);
   const leagaLaNod = (): void => {
     if (!capatAles || !partener || partener === 't' || doarCitire) return;
     void leaga(capatAles, partener).then((m) => {
