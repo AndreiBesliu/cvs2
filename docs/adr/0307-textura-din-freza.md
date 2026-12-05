@@ -204,7 +204,7 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările (implicitele le poate sc
   „Altă variantă”. Panoul refuză doar ce ar refuza ușa (o lungime de 0, o suprapunere negativă, un unghi peste 360°); potrivirea
   valorilor între ele rămâne a lucrării, cu motivul ei la export.
 - **Rolul personalizat** cu baza „textură” are operația-model o textură, cu valorile ei.
-- **Fereastra exportului** n-are încă rând pentru textură (17.A↑d): textura se exportă cu valorile din panou.
+- **Fereastra exportului** n-avea încă rând pentru textură: îl aduce 17.A↑d.
 - **Probele:** `test/unit/rol.textura.test.ts` (8: rolul, valorile pe hârtie, sămânța cu vectorii FNV-1a și LCG-ul,
   `cuTextura`, refacerea, freza, rolul personalizat); `test/e2e/textura.spec.ts` (panoul, refuzul, „Altă variantă” și anularea
   pe programul exportat, textura regulată pe oracolul simulării: nimic sub −1, nimic în afara dreptunghiului). Listele
@@ -212,6 +212,35 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările (implicitele le poate sc
 - **Otrăvurile:** `test/otravuri/17.A-c.py`, 27 / 27, plus martorul. T06 (alt hash al id-ului) a scăpat întâi, prinsă cu vectorii
   FNV-1a pe hârtie; E04 și E07 (o scriere din panou pierdută), prinse după ce proba cere scrierea fiecărui câmp și scobiturile
   întregi la −1; E02 (lungimea 0 primită de panou), echivalentă: acțiunea o refuză singură, cu același motiv.
+
+## Implementarea (17.A↑d)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
+
+- **Rândul** (`operatieCuRand`, `src/model/formaFrezei.ts`): o textură are rând cu orice freză pe care rândul o poartă (plata,
+  V-ul, bila, toroidala), afară de profilul desenat (lucrarea îl refuză pe textură); textura n-are freze în plus.
+- **Cartonașul „textură”** în Tăietura, după teșire. O operație trecută aici pe textură primește valorile rolului din Tăierea,
+  din freza rândului: adâncimea cel mult 1 mm și cel mult pasul, rândurile la 2·D / 3, scobiturile din `texturaImplicita`, cu
+  sămânța din id-ul piesei (fereastra o primește de la aplicație, `OperatieExport.samanta`); proba din browser cere același
+  program ca rolul din Tăierea. Valorile scrise înainte pe rând rămân.
+- **Grupurile:** **Rândurile** (unghiul, cu semn, și distanța dintre ele, desenate de sus: rândurile tăiate la marginea
+  lemnului, dus-întors), **Scobiturile** (forma în arc sau în V, cartonașe; lungimea cea mai mică și cea mai mare, suprapunerea,
+  adâncimea cea mai mică, „Altă variantă”, desenate din lateral: o scobitură lungă și adâncă, una scurtă și mică, prinse cu
+  suprapunerea) și **Marginea** (cartonașe). Fără grupul sensului: rândurile merg dus-întors.
+- **Desenul scobiturii** (`scobituraDesen`, `src/ui/exportDeseneCalcul.ts`) e drumul lucrării, punct cu punct: proba îl compară
+  cu `traseuTextura` (parabola pe N = 2·⌈√(d / 0,005) / 2⌉ bucăți, V-ul cu mijlocul la −d), iar rândurile, cu direcția fiecărei
+  tăieturi a lucrării.
+- **Greșelile:** câmpurile citite în marginile ușii (unghiul în [−360, 360], lungimile în (0, 10 000], suprapunerea în
+  [0, 10 000], adâncimea cea mai mică în (0, 1 000], distanța dintre rânduri în (0, 10 000]); fiecare câmp greșit își spune
+  marginile în grupul Scobiturilor (distanța, la ea) și oprește Exportă. Potrivirea valorilor între ele rămâne a lucrării, cu
+  motivul ei.
+- **Ce scrie Exportă** (`texturaScrisa`, `src/app/valoriOperatii.ts`): valorile rândului ÎMBINATE peste textura din document (o
+  cheie necunoscută rămâne, la locul ei), cu distanța dintre rânduri a rândului; latura interior, fără urechi, rampă, intrări,
+  degajări, decalare, canelură, încrucișări, fund plat, teșire sau pernă. Fără nicio schimbare, aceeași operație, octet cu octet.
+  Trecută pe alt fel, textura pleacă.
+- **Probele:** `test/unit/export.textura.test.ts` (5), proba desenului în `export.desene.test.ts`, grupurile în
+  `export.grupuri.test.ts`; `test/e2e/export.textura.spec.ts` (2: fișa, refuzul, „Altă variantă”, forma, marginea, textura
+  regulată pe oracol, redeschiderea; programul ferestrei egal cu al rolului). Cartonașele tăieturii sunt acum 10.
 
 ## Se redeschide dacă
 
