@@ -207,6 +207,7 @@ export const roEditare = {
   'editare.noduri.colt': 'Colț: nodul fără mânere',
   'editare.noduri.ambele': 'Curbă pe ambele părți: mânerele pe aceeași dreaptă, cu aceeași lungime',
   'editare.noduri.o-parte': 'Curbă pe o parte (încă un clic: cealaltă parte)',
+  'editare.noduri.leaga': 'Leagă capătul ales de capătul altei căi deschise pe care l-ai tras (ori de începutul aceleiași căi, care se închide)',
   'editare.noduri.desparte': 'Desparte forma în nodul ales: o cale închisă se deschide acolo, una deschisă devine două',
   'editare.noduri.capat': 'Capătul unei căi deschise are o singură parte.',
   'editare.offset': 'Offset: un contur paralel cu formele alese, spre exterior sau spre interior',

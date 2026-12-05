@@ -10,7 +10,7 @@ ta”); declanșatorul din ADR 0124, „Se redeschide dacă”: „se discută u
 §6 (unde ajung bucățile tăierii). **Schimbă:** ADR 0124, „Ce am respins”: unirea capetelor a două căi (6a) vine înapoi, ca
 discuția separată cerută atunci de owner („unirea căilor e o discuție separată, mai amplă”). **Documentul:** neschimbat: o cale
 legată e o `cale`, din tipurile de azi; opțiunile legării se țin în browser, ca opțiunile tăierii. **Felia
-10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`.
+10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`; **felia 10.3↑p** pe 05.12, pe `wip/10.3p-legare`.
 
 **Problema.** Un desen venit în bucăți are căi deschise ale căror capete se întâlnesc: un SVG sau un PDF cu liniile scrise
 separat, un contur desenat din două căi cu Pen-ul, bucățile rămase după Retează sau Desparte, căile unei trasări din imagine.
@@ -117,6 +117,30 @@ aria; documentul de după trecut prin ușă), manualul în ambele limbi, otrăvu
   totalul +4,2 kB (742,0 → 746,2 / 800, A/B în clonă, pe `main` `40487c43` și pe `3ad80ef2`): workerul +2,4 kB (legarea), bucata
   editării +1,6 kB (butoanele, panoul opțiunilor, depozitul, textele), Verificarea +0,2 kB; opțiunile stau într-un modul ușor,
   deci legarea a rămas toată în worker.
+
+**Felia 10.3↑p, la cod** (05.12, ramura `wip/10.3p-legare`, din `main` `da61a062`, la „porneste si celelalte sesiuni” al
+owner-ului din 05.12, prin sesiunea principală):
+- **Cererea `noduri`** (`legareCai.ts`): două capete alese de om (`{ element, capat }`, 0 primul vârf, 1 ultimul); se leagă doar
+  perechea aceea, doar prin lipire, fără grila celorlalte capete (deci un T nu se mai numără: omul a ales); golul peste lipire se
+  refuză (`prea-departe`, cu golul: aici nu se trag linii), la fel operațiile diferite (cu opțiunea „operația primei”) și piesele
+  diferite; același element cu celălalt capăt al lui îl închide; același capăt de două ori e `disparuta`. Restul (sensul primei
+  căi din document, nodul lipirii, piesa pusă de mai multe ori, instanțele șterse) e al legării din 10.3↑o.
+- **Partenerul** (`legareCapat.ts`, ușor: doar lumea, pe firul principal): capetele căilor deschise ale foii la cel mult
+  toleranța legării de capătul ales, în lume; unul singur e partenerul, mai multe (un T) dau `t`, iar butonul rămâne oprit, cu
+  motivul în sfat.
+- **Unealta Noduri:** butonul **Leagă** (`nod-leaga`), înaintea lui Desparte, activ cât nodul ales e capătul unei căi deschise
+  (forma din document) și are un partener; după legare, alegerea trece pe instanța care a rămas (prima în document), ca unealta să
+  rămână pe calea legată. Lipirea de noduri (ADR 0050) aduce capătul exact peste celălalt.
+- **Alegerile, cu recomandarea aplicată** (ADR-ul nu le spunea): (1) capetele trebuie să se atingă (sub lipirea legării), nu
+  doar să fie aproape: golul nu se leagă cu o linie aici (tragerea, cu lipirea, îl închide oricum); (2) același capăt tras
+  peste începutul aceleiași căi o închide (era „capătul altei căi”); (3) unde se întâlnesc mai multe capete, butonul e oprit (nu
+  se alege din listă).
+- **Pe hârtie** (`legare.noduri.test.ts`): L-ul, cu fiecare cale editată; T-ul, cu perechea aleasă legată și a treia cale
+  rămasă; capătul ales, nu cel mai apropiat (al doilea capăt care atinge rămâne nelegat); aceeași cale închisă; golul de 2 mm,
+  operațiile, un capăt dispărut; partenerul (unul, T, peste toleranță, instanța rotită, cercul fără capete). E2e
+  (`legare.spec.ts`): două linii dintr-un DXF, degrupate; începutul celei de-a doua, tras cu lipirea peste capătul primei,
+  „Leagă”, un L de trei noduri, ales, Anulează; în `bara.randuri.spec.ts`, bara Nodurilor tot pe un rând la 1280 px cu fontul
+  lat.
 
 ## Proba
 
