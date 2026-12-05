@@ -19509,3 +19509,16 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 
 - **`44f0ddcc`** (3.Cw, `d923a6f8`, PR-ul `#126`), pe completul stivei `unire-0512r` (47548141044), verde; diferă de
   stivă doar prin documente. Recenzia 47548121041 (1,26 $): două mărunțișuri, pentru 3.Cw-2.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r-3, mesajul „Nelegate” probat (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu felia următoare a liniei” (owner-ul, în sesiunea liniei), după recenzia lui 10.3↑r-2 (47547021020): „mesajul
+„Nelegate” din `src/app/textLegare.ts:17-18` nu e acoperit de nicio probă și de nicio otravă”. **Started:** 05.12, 20:58.
+**Completed:** 05.12, 21:30.
+
+- Proba întâi (`test/unit/legare.text.test.ts`): fiecare numărătoare a legării, cu 1 și cu 3, în română și în engleză, pe hârtie;
+  toate deodată; închiderea unei căi singure; calculul adevărat (un pătrat și o pereche cu golul peste prag). A căzut pe
+  `departe`: golurile peste opțiunile legării se numărau, dar nu se spuneau. Acum se spun („N goluri prea mari pentru opțiunile
+  legării” / „N gaps too wide for the joining options”).
+- Otrăvurile 10.3r R17–R22, toate prinse: 23 / 23.
+

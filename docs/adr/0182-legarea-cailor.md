@@ -209,6 +209,11 @@ A doua recenzie a lui 10.3↑q–r a găsit patru mărunțișuri, reparate în f
   Paralele pe drepte diferite, sau spate în spate (o cale închisă singură), rămân „nu se întâlnesc”;
 - numerele otrăvurilor din nota liniei, aduse la zi.
 
+Recenzia lui 10.3↑r-2 a găsit că nimic nu citea textul „Nelegate” (`textLegare.ts`). Felia 10.3↑r-3 îl probează: fiecare
+numărătoare are textul ei, pe hârtie, în ambele limbi (`legare.text.test.ts`). Proba a găsit că `departe` (golurile peste
+opțiunile legării, când altceva se leagă) se număra, dar nu se spunea; acum se spune: „N goluri prea mari pentru opțiunile
+legării”.
+
 ## Proba
 
 - Pe hârtie: cazurile 1–5 de mai sus, plus refuzurile (operații diferite, două piese cu mai multe forme, o piesă pusă de mai
