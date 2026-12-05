@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 22:00: etapa 17 a frezelor unită în `main`** (`b1e8c803`, unirea 137, PR-ul `#127`): textura (v41),
+  ghilotina, burghiele; patru recenzii, completul 47559393050 verde. Un câmp nou al documentului ia v42. La porți:
+  20.1↑d-3 (`788bbefd`) și 20.1↑d-4 (`ad0d7854`), recenziile curate.
 - **05.12, 20:40: 3.Cw unită în `main`** (`44f0ddcc`, unirea 136, PR-ul `#126`), pe completul stivei `unire-0512r`
   (47548141044, verde); unirea diferă de stivă doar prin documente. Linia anunțată: 3.Cw-2 la cuvântul owner-ului.
 - **05.12, 19:55: 10.3↑r-2 unită în `main`** (`e10f083b`, unirea 135, PR-ul `#129`), pe completul unirii (47547386226,

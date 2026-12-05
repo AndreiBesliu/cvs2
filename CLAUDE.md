@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v41; v40, cu finisarea și degroșarea pe un model 3D, ADR 0350, e în `main` din 05.12; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v42; v41, cu operația `textura`, ADR 0307, e în `main` din 05.12; v40, cu finisarea și degroșarea pe un model 3D, ADR 0350, e în `main` din 05.12; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v41 (v40 e finisarea și degroșarea pe un model 3D, ADR 0350; v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v42 (v41 e textura din freză, ADR 0307; v40 e finisarea și degroșarea pe un model 3D, ADR 0350; v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -557,6 +557,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   în `test/placi/placa-16/`, cotele prezise de oracolul simulării în `test/unit/placa16.test.ts`, octeții în
   `placa16.aur.test.ts`; otrăvurile 14 / 14. Marginea cu decalare cere o freză de rotunjire, pe care owner-ul n-o are:
   în afara plăcii, cu întrebarea în fișă. Tăierea e a owner-ului.
+  **Etapa 17 pe linia frezelor: textura din freză (ADR 0307, feliile 17.A↑a–e; documentul v41), ghilotina (ADR 0308,
+  17.B↑a–c), burghiul și banca de burghie (ADR 0309, 17.C↑a–d)** gata pe 05.12, în sesiunea liniei (ramura
+  `wip/16.B-etapa16`), unite în `main` pe 05.12 (`b1e8c803`), la „continua, testez mai tarziu” și „ok, continua” ale
+  owner-ului. **Textura:** operația nouă `tip: 'textura'` (documentul v41): rânduri la un unghi, cu scobituri în arc sau
+  în V, de lungimi și faze din sămânță, „Înăuntru” sau „Centrul pe desen”, adâncimea cel mult pasul; rolul „textură” în
+  Tăierea (valorile implicite din diametrul frezei, „Altă variantă”) și cartonașul ei în fereastra exportului, cu
+  desenele scobiturii. **Ghilotina:** „Așezarea: pe benzi” în „Așază pe foi” (fiecare foaie își sortează piesele după
+  grosimea pe ea) și „Taie cu ghilotina” (tăieturile drepte comune ale dreptunghiurilor, ca despărțiri prin foaie), cu
+  oracolul independent `test/oracles/ghilotina.ts`. **Burghiele:** la găurire, o freză în V de la 100° e un burghiu
+  (doar în centru); banca de burghie în Setări, gruparea găurilor (`src/cam/bancaPlan.ts`, cu oracolul
+  `test/oracles/banca.ts`) și programul băncii pe grblHAL și FluidNC (restul refuză), primul fișier. **Placa 17**
+  (`docs/etape/placa-17.md`): textura și ghilotina, fără mașină; tăierea e a owner-ului. **Mișcă mașina:** proba pe
+  mașină, întâi în aer. Fără textură, fără bancă și pe așezarea liberă, programele de azi, octet cu octet. ADR-urile
+  următoare ale liniei: 0390–0399 (0390, laserul ca export vectorial, propus). Totalul 1 095,2 / 1 200 kB (+15),
+  pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125). **Un câmp nou al documentului ia v42.**
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2698,6 +2713,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, noaptea (a o sută treizeci și șaptea unire din cloud): **etapa 17 pe linia frezelor: textura (17.A↑a–e,
+  documentul v41), ghilotina (17.B↑a–c) și burghiele (17.C↑a–d), unite în `main`** (sesiunea principală, ramura
+  `unire-0512u`, din `b3c00c2c`). Linia frezelor, `90a7e5e4`, PR-ul `AndreiBesliu/cvs2#127` (ADR 0307, 0308, 0309,
+  propuse de linie, cu recomandările aplicate), unită în `b1e8c803`. Lotul a trecut prin patru recenzii: 47550282349
+  (17.A↑a–d, 1,81 $: un rând prin capătul unui arc numărat de două ori, deci pe un cerc rândul cel mai lat lipsea, iar
+  cu o gaură textura se tăia în gaură; distanța dintre rânduri a ferestrei peste marginea ușii), 47557740877
+  (17.A↑e–17.C↑d, 2,06 $: pe benzi, piesele se suprapuneau pe o foaie următoare cu altă orientare), 47557748918 (0,94 $)
+  și 47559455999 (0,46 $), curate după reparații; plus ciocnirea corpusului de aur cu unirea 134 (v41 refăcut peste
+  v40-ul nou). Porțile, pe `90a7e5e4` (`main` era în ramură, deci arborele unirii e al lui): completul 47559393050,
+  verde: unit 12 112 (12 100 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 252 / 1 252, funcțiile pe emulatoare
+  146 / 146, paginile 64 / 64; pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul 1 095,2 / 1 200. **Mișcă
+  mașina.** **La owner:** tăierea plăcii 17 (textura și ghilotina); proba pe mașină a texturii, a ghilotinei și a băncii
+  (întâi în aer); valorile implicite ale rolului „textură”; ADR 0390 (laserul ca export vectorial), propus.
 - 05.12.2026, seara (a o sută treizeci și șasea unire din cloud): **fundul gol, cu tuburi, pe forma din cvs2 (3.Cw; Easy
   3Draw 18.59.0), unit în `main`** (sesiunea principală, ramura `unire-0512t`, din `c34b82da`). Linia atelierului,
   `d923a6f8`, PR-ul `AndreiBesliu/cvs2#126` (ADR 0343, cu recomandările aplicate), unită în `44f0ddcc`: „Gol, cu tuburi”

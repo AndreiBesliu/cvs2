@@ -672,6 +672,9 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   laCerere('document.taie', 'actiune.taie', (ctx) => (ctx.taiere ? true : 'motiv.nimic-ales')),
   // … și o conversie din panoul Convertește (arce, cercuri, dreptunghiuri), tot calculată de worker, într-un pas.
   laCerere('document.converteste', 'actiune.converteste', (ctx) => (ctx.conversie ? true : 'motiv.nimic-ales')),
+  // Ghilotina (ADR 0308 §2): dreptunghiurile alese, despărțite cu tăieturi drepte comune, din meniul de clic dreapta și din paletă.
+  laCerere('document.ghilotina', 'actiune.ghilotina', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie'
+    : calcul === null ? 'motiv.editare-se-incarca' : true)),
   {
     id: 'istoric.anuleaza',
     eticheta: 'actiune.anuleaza',

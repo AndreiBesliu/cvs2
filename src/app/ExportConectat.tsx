@@ -7,6 +7,7 @@ import type { ElementLume } from '../model/lume.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { lungimeCurba } from '../model/curba.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../model/finisare.ts';
+import { samantaDin } from '../model/texturaDoc.ts';
 import { straturiAscunse } from '../model/straturiRelief.ts';
 import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
@@ -40,6 +41,7 @@ import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
+import { useBanca } from './setariBanca.ts';
 import { randLista } from './randListaExport.ts';
 
 /** Originea frezei din „Frezele mele” a unei scule din document (ADR 0300 §5): numele, id-ul, valorile de lucru, tăișul. */
@@ -209,6 +211,8 @@ function randuriFoii(
     return {
       cheie: `${piesa.id}/${o.id}`,
       descriere: o.noduri.length > 1 ? `${baza} (+${o.noduri.length - 1})` : baza,
+      // Sămânța unei texturi noi pe rând (ADR 0307, felia 17.A↑d): din id-ul piesei, ca rolul din Tăierea.
+      samanta: samantaDin(piesa.id),
       // Rândul din listă (felia 28.8↑s): numele piesei dat de om sau forma, apoi locul, pe rândul de dedesubt.
       lista: randLista(e, piesa, o.noduri.length),
       ...(grosime !== undefined ? { grosime } : {}),
@@ -317,6 +321,15 @@ function randuriFoii(
             numar: o.fundPlat.scula.numar, diametru: o.fundPlat.scula.diametru, pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),
           } : null,
         } : {}),
+        // Textura (ADR 0307, felia 17.A↑d): valorile ei, fără cheile necunoscute (le păstrează scrierea), și distanța dintre rânduri.
+        ...(o.tip === 'textura' && o.textura ? {
+          tip: 'textura' as const,
+          textura: {
+            unghi: o.textura.unghi, lungimeMin: o.textura.lungimeMin, lungimeMax: o.textura.lungimeMax, suprapunere: o.textura.suprapunere,
+            adancimeMin: o.textura.adancimeMin, samanta: o.textura.samanta, forma: o.textura.forma, margine: o.textura.margine,
+          },
+          ...(o.pasLateral !== undefined ? { pasLateral: o.pasLateral } : {}),
+        } : {}),
       },
     };
   }));
@@ -371,6 +384,8 @@ export function ExportConectat({
   supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit,
 }: Props) {
+  // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
+  const banca = useBanca();
   /**
    * Dialogul de export arată operațiile pieselor de pe foaie (ADR 0025): câte un rând pe operație, cu descrierea primului
    * ei element în prima instanță a piesei. Freza e comună tuturor, până la schimbarea sculei. Se calculează doar cu
@@ -545,7 +560,8 @@ export function ExportConectat({
         return r !== undefined ? { ...faraRang, rang: r } : faraRang;
       }));
     }
-    onExporta(noi, c);
+    // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii.
+    onExporta(noi, banca.pornita ? { ...c, banca } : c);
   };
 
   return (
@@ -585,6 +601,7 @@ export function ExportConectat({
       onPrinFoaie={onPrinFoaie}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
+      {...(banca.pornita ? { banca: banca.burghie.length } : {})}
       {...(placute ? { placute } : {})}
       {...(placuteToate ? { placuteToate } : {})}
       foi={toate.foi.length}

@@ -316,8 +316,9 @@ test('redenumirea unui grup: toate frezele lui, cu versiunea crescută; spre un 
 
 test('felurile noi (ADR 0302 §2, felia 16.A↑h-4): bila, toroidala, conica cu vârf rotund, burghiul; în bibliotecă; bila cu CAM din v29', () => {
   assert.deepEqual(FELURI_FREZA.slice(0, 7), ['plata', 'v', 'gravare', 'bila', 'toroidala', 'conica', 'burghiu']);
-  // Toroidala, din 16.A↑e-4 (ADR 0303); profilurile parametrice, din 16.A↑f-3, și silueta desenată, din 16.A↑f-5 (ADR 0304).
-  assert.deepEqual(FELURI_CU_CAM, ['plata', 'v', 'gravare', 'bila', 'toroidala', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata']);
+  // Toroidala, din 16.A↑e-4 (ADR 0303); profilurile parametrice, din 16.A↑f-3, și silueta desenată, din 16.A↑f-5 (ADR 0304);
+  // burghiul, din 17.C↑a (ADR 0309 §1: forma V a vârfului, doar pe găurire).
+  assert.deepEqual(FELURI_CU_CAM, ['plata', 'v', 'gravare', 'bila', 'toroidala', 'burghiu', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata']);
   const BILA: Freza = { ...PLATA6, nume: 'Bilă Ø6', fel: 'bila', tais: undefined };
   const TOR: Freza = { ...PLATA6, nume: 'Toroidală', fel: 'toroidala', raza: 1, tais: undefined };
   const CON: Freza = { ...PLATA6, nume: 'Conică', fel: 'conica', unghi: 15, raza: 0.5, tais: undefined };
@@ -361,13 +362,15 @@ test('felurile noi (ADR 0302 §2, felia 16.A↑h-4): bila, toroidala, conica cu 
   assert.deepEqual(sculaDinFreza(TOR, 5), { numar: 5, nume: 'Toroidală', diametru: 6, forma: { tip: 'toroidala', raza: 1 } });
   // Raza copiei e a frezei, nu una implicită (otrava F15 din 16.A↑e-4: copia cu raza 1).
   assert.deepEqual(sculaDinFreza({ ...TOR, raza: 1.5 }, 5).forma, { tip: 'toroidala', raza: 1.5 });
-  for (const f of [CON, BUR]) assert.throws(() => sculaDinFreza(f), /CAM/u, f.nume);
+  // Burghiul, din 17.C↑a (ADR 0309 §1): forma V a vârfului; conica, încă fără CAM.
+  assert.deepEqual(sculaDinFreza(BUR, 6), { numar: 6, nume: 'Burghiu Ø6', diametru: 6, forma: { tip: 'v', unghi: 118 } });
+  assert.throws(() => sculaDinFreza(CON), /CAM/u, CON.nume);
 });
 
 test('profilurile parametrice (ADR 0302 §1, felia 16.A↑h-5): rotunjirea, ogee-ul, ogee-ul roman, panoul ridicat; cu CAM din 16.A↑f-3', () => {
   // Silueta desenată (16.A↑f-5) vine după profiluri: `freza.desenata.test.ts`.
   assert.deepEqual(FELURI_FREZA, ['plata', 'v', 'gravare', 'bila', 'toroidala', 'conica', 'burghiu', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata']);
-  assert.deepEqual(FELURI_CU_CAM, ['plata', 'v', 'gravare', 'bila', 'toroidala', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata']);
+  assert.deepEqual(FELURI_CU_CAM, ['plata', 'v', 'gravare', 'bila', 'toroidala', 'burghiu', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata']);
   const ROT: Freza = { ...PLATA6, nume: 'Rotunjire R3', fel: 'rotunjire', diametru: 12, raza: 3, tais: undefined };
   const OG: Freza = { ...PLATA6, nume: 'Ogee R3', fel: 'ogee', diametru: 18, raza: 3, tais: undefined };
   const OGR: Freza = { ...PLATA6, nume: 'Ogee roman R3', fel: 'ogee-roman', diametru: 21, raza: 3, treapta: 1.5, tais: undefined };

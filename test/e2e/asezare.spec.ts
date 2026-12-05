@@ -70,6 +70,33 @@ test('„Așază pe foi” din meniul foii: toate de pe foaie, distanța de la f
   expect(erori).toEqual([]);
 });
 
+test('„Pe benzi (ghilotină)” (ADR 0308 §1): cele mai groase întâi, fiecare în prima bandă în care încape; alegerea ținută minte', async ({ page }) => {
+  // Pe hârtie: 3 dreptunghiuri 100 × 60 și 3 cercuri R15 (cutia 30 × 30), pe 300 × 200, din stânga-sus, marginea 10, distanța 6.
+  // Banda 1 (de sus, groasă de 60): dreptunghiurile la x 10 și 116; al treilea nu încape (222 + 100 > 290): banda 2, la 76 de sus,
+  // y = 200 − 76 − 60 = 64. Cercurile, în prima bandă în care încap: două în banda 1, la x 222 și 258 (centrele la 237 și 273,
+  // y = 200 − 10 − 15 = 175), al treilea în banda 2, la x 116 (centrul la 131, y = 200 − 76 − 15 = 109).
+  await page.goto('/');
+  for (let k = 0; k < 3; k++) await adauga(page, 'dreptunghi');
+  for (let k = 0; k < 3; k++) await adauga(page, 'cerc');
+  await expect(randuri(page)).toHaveCount(6);
+  await dinMeniulFoii(page, 'f1');
+  const d = dialog(page);
+  await d.locator('[data-aseaza="toate"]').check();
+  // Fereastra s-a deschis cu cercul ales (fără profil exterior), deci distanța a pornit de la 5; dreptunghiurile cer 6.
+  await d.locator('[data-camp="aseaza-distantaX"]').fill('6');
+  await expect(d.locator('[data-aseaza="asezarea-libera"]')).toBeChecked();
+  await d.locator('[data-aseaza="asezarea-benzi"]').check();
+  await expect(page.getByTestId('aseaza-rezultat')).toHaveText('6 piese pe o foaie.');
+  await d.locator('[data-buton="aseaza"]').click();
+  await expect(d).toHaveCount(0);
+  await expect(randuri(page)).toHaveText([
+    dr(10, 130), dr(116, 130), dr(10, 64),
+    'cerc R15,00 cu centrul la X 237,00, Y 175,00', 'cerc R15,00 cu centrul la X 273,00, Y 175,00', 'cerc R15,00 cu centrul la X 131,00, Y 109,00',
+  ]);
+  await dinMeniulFoii(page, 'f1');
+  await expect(d.locator('[data-aseaza="asezarea-benzi"]')).toBeChecked();
+});
+
 test('meniul de clic dreapta: „Așază pe foi…” cu piesa aleasă; „Mută și așază la capăt pe Foaia 2”, după piesa ei', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'dreptunghi');
@@ -164,5 +191,66 @@ test('cu urechi (felia 11.3↑b): distanța pornește de la 10 (2 × 3,175 + 3, 
   await expect(d).toHaveCount(0);
   const doc = JSON.parse(await documentSalvat(page, 2)) as { foi: Array<{ instante: Array<{ x: number; y: number }> }> };
   expect(doc.foi.map((f) => f.instante.map((i) => [i.x, i.y]))).toEqual([[[10, 130], [120, 130], [10, 60]]]);
+  expect(erori).toEqual([]);
+});
+
+/**
+ * Ghilotina (ADR 0308 §2, felia 17.B↑b): patru dreptunghiuri 100 × 60 ale aceleiași piese, tăiate pe dinafară prin foaia de 18 cu
+ * Ø6. Așezate pe benzi la 6, din stânga-sus (x 10 și 116; y 130 și 64), „Taie cu ghilotina” le scoate profilul și pune pe foaie
+ * șapte linii (pe hârtie: două scurte la x = 113, una lungă la y = 127, conturul), cu profilul pe linie, prin foaie, despărțire;
+ * anularea le pune la loc.
+ */
+const PATRU = {
+  schema: 10, rev: 1,
+  piese: [{
+    id: 'p',
+    radacina: { tip: 'element', id: 'r', forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 }, matrice: I },
+    operatii: [{
+      id: 'o1', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
+      adancime: 18, pas: 6, urechi: null, rampa: null, intrari: null, colturi: null,
+    }],
+  }],
+  foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: ['e1', 'e2', 'e3', 'e4'].map((id) => ({ id, piesa: 'p', x: 20, y: 20, rotire: 0 })) }],
+};
+
+test('„Taie cu ghilotina” din meniul de clic dreapta: profilul scos, liniile ca despărțiri, un pas; anularea le pune la loc', async ({ page }) => {
+  const erori: string[] = [];
+  page.on('pageerror', (e) => { erori.push(e.message); });
+  await page.goto('/');
+  await scrieVersiune(page, PATRU);
+  await page.reload();
+  await expect(randuri(page)).toHaveCount(4);
+  await dinMeniulFoii(page, 'f1');
+  const d = dialog(page);
+  await d.locator('[data-aseaza="asezarea-benzi"]').check();
+  await d.locator('[data-buton="aseaza"]').click();
+  await expect(d).toHaveCount(0);
+  // Aceeași piesă, de patru ori: rândul spune a câta.
+  await expect(randuri(page)).toHaveText([[10, 130], [116, 130], [10, 64], [116, 64]].map(([x, y], k) => `${dr(x!, y!)} (${k + 1} din 4)`));
+  // Toate patru alese (altfel ghilotina refuză: piesa e pusă și în afara alegerii): prima din listă, celelalte cu Shift + clic.
+  await randuri(page).first().click();
+  await expect(page.locator('[data-editare="lipire"]')).toBeAttached();
+  const la = await ecran(page, await vedere(page));
+  await page.keyboard.down('Shift');
+  for (const [x, y] of [[166, 160], [60, 94], [166, 94]] as const) {
+    const p = la(x, y);
+    await page.mouse.click(p.x, p.y);
+  }
+  await page.keyboard.up('Shift');
+  await expect(lista(page).locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(4);
+  await clicDreapta(page, 60, 160);
+  const meniu = page.getByTestId('meniu-context');
+  await expect(meniu.locator('[data-meniu="ghilotina"]')).toHaveText('Taie cu ghilotina');
+  await meniu.locator('[data-meniu="ghilotina"]').click();
+  await expect(randuri(page)).toHaveCount(5);
+  type Doc = { piese: Array<{ id: string; operatii: Array<{ latura: string; despartire?: boolean; adancime: number; noduri: string[] }> }> };
+  const dupa = JSON.parse(await documentSalvat(page, 3)) as Doc;
+  expect(dupa.piese.find((p) => p.id === 'p')?.operatii).toEqual([]);
+  const linii = dupa.piese.find((p) => p.id !== 'p')?.operatii[0];
+  expect([linii?.latura, linii?.despartire, linii?.adancime, linii?.noduri.length]).toEqual(['pe-linie', true, 18, 7]);
+  await page.locator('body').press('Control+z');
+  await expect(randuri(page)).toHaveCount(4);
+  const inapoi = JSON.parse(await documentSalvat(page, 4)) as Doc;
+  expect(inapoi.piese.map((p) => p.operatii.length)).toEqual([1]);
   expect(erori).toEqual([]);
 });

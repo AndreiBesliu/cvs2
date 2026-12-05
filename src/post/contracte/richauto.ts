@@ -14,6 +14,7 @@ export const RICHAUTO: Contract = {
   extensie: 'nc',
   numeScurt: true,
   senderAplicatie: false,
+  banca: false,
   axe: ['X', 'Y', 'Z'],
   zecimaleMm: 3,
   zecimaleInch: 5,

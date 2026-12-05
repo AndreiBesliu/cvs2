@@ -51,7 +51,8 @@ export function hartieRand(i: IntrareHartie): HartieRand {
   }
   if (i.tip !== 'gaurire') return { adancime, treceri, gaurire: null };
   const D = i.diametruScula;
-  const cercuri = i.diametre.map((d) => ({ diametru: d, fel: D === null ? 'gresit' as const : felGaurire(d, D) }));
+  // Cu un burghiu (ADR 0309 §1: freza în V la găurire), doar în centru: un cerc mai mare decât el e refuzat, nu în elice.
+  const cercuri = i.diametre.map((d) => ({ diametru: d, fel: D === null ? 'gresit' as const : felGaurire(d, D, i.forma?.tip === 'v') }));
   const r = i.retragere;
   const ciocanire = treceri && r !== null && Number.isInteger(r) && r >= 1 && cercuri.some((c) => c.fel === 'ciocanire') ? pasiCiocanire(treceri, r) : null;
   return { adancime, treceri, gaurire: { cercuri, ciocanire, ridicare: RETRAGERE_PARTIALA } };

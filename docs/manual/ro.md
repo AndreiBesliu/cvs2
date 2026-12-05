@@ -127,7 +127,7 @@ iese). Un proiect poate avea mai multe foi: vezi [Foile](#foile).
 
 ## Foile
 %% capitol: foile
-%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza
+%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza, document.ghilotina
 
 Un proiect poate avea mai multe foi de material: plăci diferite (alt material, altă grosime) sau piese care nu încap pe una.
 Fiecare foaie are mărimea ei, piesele ei și, dacă vrei, un nume și un material.
@@ -184,9 +184,20 @@ urechi pe profilul exterior, fereastra pornește de la 2 × freza + 3 mm, rotunj
 de ce: sub 2 × freza, tăieturile a două piese vecine se unesc, iar urechile dinspre vecini nu mai au lemn de care să se țină.
 O distanță mai mică, dar cel puțin cât freza, se primește, cu un avertisment. La export, aplicația verifică oricum, pe
 program, dacă urechile țin (vezi [Exportul G-code](#export)).
-**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
+**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Așezarea**: liberă, rând cu rând (implicit), sau **pe benzi
+(ghilotină)**: benzile merg de-a lungul laturii lungi a foii, piesele cele mai groase vin întâi, fiecare în prima bandă în
+care încape, iar piesele rămase pe foaie ocupă o bandă întreagă. Așa, foaia se desparte cu tăieturi drepte, de la o margine
+la alta: întâi între benzi, apoi între piesele fiecărei benzi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
 încap mai multe. Înainte de **Așază**, fereastra spune rezultatul („25 de piese pe 2 foi: 15 + 10.”). Alegerile se țin
 minte în browser.
+
+**Taie cu ghilotina.** Pe dreptunghiuri așezate pe benzi (vezi **Așază pe foi**), **Taie cu ghilotina** din meniul de clic
+dreapta (sau din paletă) le desparte cu tăieturi drepte, de la o margine la alta: fiecare dreptunghi ales își pierde profilul
+exterior (ce taie înăuntru rămâne), iar liniile vin pe foaie ca o piesă nouă, cu un profil pe linie, prin toată foaia, marcat
+despărțire. Două margini la distanța cât freza au o singură linie, pe mijlocul golului: o tăietură în loc de două. Întâi se taie
+liniile scurte, din benzi, la urmă conturul din afară. Merge doar pe dreptunghiuri paralele cu foaia, tăiate pe dinafară prin
+toată foaia cu aceeași freză plată și același pas, fără urechi, la cel puțin freza unul de altul; altfel bara de jos spune de ce.
+Anularea pune totul la loc, într-un pas.
 
 **Mută și așază la capăt.** În meniul de clic dreapta, lângă **Mută pe**, **Mută și așază la capăt pe** și numele foii mută
 piesele alese pe ea și le așază după piesele ei, cu alegerile ultimei așezări (distanța urcă singură la freză, iar cu urechi
@@ -1516,7 +1527,7 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele**, **Pânza** și **Bara**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza**, **Bara** și **Banca de burghie**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
@@ -1531,6 +1542,17 @@ listă (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri) s
 arată. **Tăria culorilor** (discretă, normală, puternică) schimbă cât de tare e fundalul, la toate deodată. Cu bifa oprită,
 bara rămâne fără fundaluri, iar alegerile se păstrează pentru când o pornești la loc. **Înapoi la implicit** pune culorile
 de la început. Culorile se țin în acest browser.
+
+În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
+piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile
+`M64 P<n>` și `M65 P<n>` (ieșirile digitale imediate ale grblHAL și FluidNC; programul oprește întâi mașina, cu `G4 P0`); le
+schimbi după mașina ta. Pentru fiecare: numărul în bancă, decalajul pe X și pe Y față de ax, vârful coborât față de vârful
+sculei din ax (Z), diametrul, unghiul vârfului (de la 100°) și codurile care îl coboară și îl ridică. Banca are și codurile
+motorului ei (goale, dacă n-are un motor al ei) și pauza după coborâre, cât coboară pistoanele. Un cod e un `M` cu 1–3 cifre,
+cel mult cu `P`, `Q` sau `E` întregi (de pildă `M64 P1`), dar nu unul care oprește programul, axul sau scula (`M0`–`M6`,
+`M30`, `M60`, `M61`): altceva e spus în roșu și oprește banca. Două burghie cu același număr sau în același loc se refuză. Cu
+**Folosește banca de burghie la export**, găurile în centru cât un burghiu al ei se fac cu banca (vezi [Găurirea](#export));
+oprită, ca până acum. Banca e a mașinii, nu a proiectului: se ține în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
@@ -1778,7 +1800,7 @@ fereastra **Exportă G-code**, câte o fișă pe operație (vezi [Exportul G-cod
 
 **Rolul de tăiere** se alege și din panoul de proprietăți, în secțiunea **Tăierea**, pentru oricâte forme alese: **exterior**,
 **interior**, **pe linie**, **stânga** sau **dreapta** (pe o cale deschisă), **buzunar**, **găurire** (doar cercuri),
-**V-carve**, **teșire** sau **pernă** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
+**V-carve**, **teșire**, **pernă** sau **textură** (vezi mai jos), **incrustație în V** (vezi [Incrustația în V](#incrustatie)) sau **incrustație cu
 pereți drepți** (vezi [Incrustația cu pereți drepți](#incrustatie-drept)). Lista arată doar rolurile care se potrivesc tuturor formelor alese; „—”, când au roluri diferite. Rolul e al formei
 întregi: pe o literă cu goluri, exteriorul taie conturul pe afară și golurile pe dinăuntru, iar buzunarul și V-carve-ul sapă
 litera cu golurile ei, dintr-o dată. La schimbarea rolului rămân freza, sensul, adâncimea și pasul; restul revine la
@@ -1807,6 +1829,23 @@ fundul plat sunt ai teșirii. Banda pernei ridicate nu intră în altă piesă: 
 forma își pierde perna (peretele rămâne); trecută pe alt rol, și peretele. În fereastra exportului, fișa teșirii are grupul
 **Perna**, înaintea peretelui: **fără**, **ridicată** sau **adâncită**, **Înălțimea** și, la ridicată, **Lățimea benzii (mm)**; o
 bandă mai îngustă decât freza oprește Exportă, cu motivul în grup.
+
+**Textura** umple înăuntrul contururilor închise ale formei (ca teșirea, cu golurile ei) cu scobituri scurte, ca urmele unei
+dălți: rânduri paralele, la **Unghiul rândurilor**, la **Distanța dintre rânduri** una de alta; pe fiecare rând, scobituri una
+după alta, fiecare cu lungimea la întâmplare între **Scobitura cea mai scurtă** și **Scobitura cea mai lungă**, pornită înaintea
+capătului celei de dinainte cu cel mult **Suprapunerea cea mai mare**, și adâncă la întâmplare între **Adâncimea cea mai mică** și
+adâncimea operației. **Scobitura**: **Rotunjită (în arc)** (implicit) sau **În V**. **Marginea**: **Toată tăietura înăuntru**
+(implicit: nimic nu iese din desen) sau **Centrul frezei pe desen** (textura iese peste margine cu jumătatea tăieturii, pentru o
+zonă decupată apoi pe contur; nu intră în altă piesă: lucrarea o refuză, cu locul). Cu aceleași valori, textura iese la fel de
+fiecare dată; **Altă variantă** dă alt model de scobituri, cu aceleași valori (un pas de anulare). Textura e o singură trecere
+de la față: adâncimea e cel mult pasul (implicit 1 mm, cel mult pasul), cu orice freză afară de cea profilată (bila e cea
+recomandată; o freză profilată devine o bilă de același diametru). Implicit, scobiturile au între 2 și 4 diametre ale frezei,
+suprapunerea jumătate de diametru, rândurile la două treimi de diametru, iar adâncimea cea mai mică e jumătate din adâncime. Cu
+lungimile egale, suprapunerea 0 și adâncimea cea mai mică egală cu adâncimea, textura e regulată (scobituri egale, aliniate).
+Trecută pe alt rol, forma își pierde textura. În fereastra exportului, fișa texturii are, sub **Tăietura** (cartonașul
+**textură**), grupurile **Rândurile** (unghiul și distanța dintre ele, desenate de sus), **Scobiturile** (forma în arc sau în V,
+lungimile, suprapunerea, adâncimea cea mai mică și **Altă variantă**, desenate din lateral) și **Marginea**; o operație trecută
+acolo pe textură primește valorile rolului din Tăierea. Un câmp greșit oprește Exportă, cu motivul în grupul lui.
 
 **Freza**, sub pas (cât biblioteca [Frezele mele](#freze) are freze), arată frezele din bibliotecă care merg pe toate formele
 alese: freza în V și cea de gravare doar pe linie și în V-carve, freza plată în rest (nu și în V-carve). Aleasă, freza trece
@@ -1901,6 +1940,17 @@ operației, scrisă doar cu mișcări simple (G0, G1, G2, G3), fără ciclurile 
   schimbi. Pe o găurire nu există urechi, rampă, intrări, degajări sau despărțire; găurile se taie cu interioarele.
 - Desenul găuririi arată cum o face aplicația cu cercurile și freza ta: ciocănirea pas cu pas, sau elicea din lateral, cu
   turele și cercul pe care merge freza. **Iese la fiecare al … pas** apare doar unde se ciocănește.
+- **Cu burghiul:** alege forma **în V** cu unghiul vârfului burghiului (de cel puțin 100°; burghiele au de obicei 118°), sau un
+  burghiu din **Frezele mele**. Burghiul găurește doar în centru, cu ciocănirea de mai sus, pe un cerc cât el; un cerc mai
+  mare e refuzat lângă freză (un burghiu nu taie lateral, deci nu merge în elice). **Adâncimea e a vârfului:** partea plină a
+  găurii e adâncimea minus conul vârfului (la 118°, raza · 0,6).
+- **Cu banca de burghie** (pornită din **Setări › Banca de burghie**): fereastra o spune lângă post. Găurile în centru cât un
+  burghiu al băncii se fac cu ea, întâi, înaintea frezelor, cât mai multe deodată: unde burghiele cad peste găuri cu aceeași
+  adâncime, coboară împreună, iar capul coboară o dată (cu pașii găuririi). Niciun burghiu nu coboară peste un loc fără gaura
+  lui, iar scula din ax rămâne deasupra feței; o gaură prea adâncă pentru bancă rămâne frezei. Restul găurilor, cu freza
+  rândului. Banca cere ieșirile controlerului: pe **grblHAL** și **FluidNC** merge, pe celelalte posturi fereastra te
+  avertizează, iar dacă măcar o gaură ajunge la bancă, **Exportă** spune de ce nu. Cu câte un fișier pe freză, banca are
+  fișierul ei, primul.
 
 **V-carve-ul.** Pe contururi închise, Tăietura are și **V-carve**: freza în V merge pe mijlocul formei (axa ei medială) și
 coboară în fiecare punct cât încape între pereți: adâncimea e distanța până la cel mai apropiat perete împărțită la
@@ -1932,8 +1982,8 @@ T, același unghi și alt vârf sunt două freze: exportul cere numere diferite.
 
 **Gravarea pe linie.** Pe linie, freza poate fi și în V: centrul ei merge exact pe vector, la adâncimea operației, iar canalul
 iese lat de vârful + 2 · adâncimea · tan(θ/2) (la V90 și 1 mm: 2 mm), cu pereții înclinați. Conul frezei trebuie să ajungă la
-adâncime, ca la V-carve. **Pe o parte** (exterior, interior, stânga, dreapta), **într-un buzunar** sau **la găurire**, freza
-în V e refuzată, cu motivul: acolo lucrarea ar decala-o ca pe o freză plată, iar peretele n-ar ieși unde e desenat (teșirea
+adâncime, ca la V-carve. **Pe o parte** (exterior, interior, stânga, dreapta), **într-un buzunar** sau **la găurire** (afară
+de burghiul de cel puțin 100°, vezi [Găurirea](#export)), freza în V e refuzată, cu motivul: acolo lucrarea ar decala-o ca pe o freză plată, iar peretele n-ar ieși unde e desenat (teșirea
 pe contur vine mai târziu).
 
 **Gravarea inteligentă** (smart engrave) e un V-carve cu fund plat și o freză de gravare: freza dreaptă golește interiorul

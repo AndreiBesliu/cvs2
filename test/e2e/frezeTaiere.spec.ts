@@ -63,7 +63,7 @@ test('de la prima pornire, frezele standard: doar cele plate pe un profil; aleas
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('bila și toroidala se oferă pe linie (canelura, ADR 0303, 16.A↑e-4) și pe o parte de la adâncimea razei colțului (16.A↑e-6); profilurile pe linie (16.A↑f-3) și pe o parte până la înălțimea lor (16.A↑f-4); burghiul, nicăieri', async ({ page }) => {
+test('bila și toroidala se oferă pe linie (canelura, ADR 0303, 16.A↑e-4) și pe o parte de la adâncimea razei colțului (16.A↑e-6); profilurile pe linie (16.A↑f-3) și pe o parte până la înălțimea lor (16.A↑f-4); burghiul, nu (doar pe găurire, 17.C↑a)', async ({ page }) => {
   await page.goto('/');
   // Din catalogul ferestrei „Frezele mele”: bilele, toroidalele, burghiele și rotunjirile, în bibliotecă.
   await page.locator('[data-editare="cont"]').click();

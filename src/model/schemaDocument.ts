@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { compune, esteSimilitudine, IDENTITATE } from '../geom/matrice.ts';
 import {
   areArce, CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, instantaPreaDeparte, LATURA_RELIEF_MAXIMA, MODURI_RELIEF, MODURI_URECHI, noduriPiesa, numara,
-  ADAOS_MAXIM, FETE_MODEL, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
+  ADAOS_MAXIM, FETE_MODEL, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
   type Document, type Nod, type Piesa,
 } from './document.ts';
 
@@ -261,7 +261,7 @@ const SchemaUrechiOperatie = v.looseObject({
 
 const SchemaOperatieCampuri = v.looseObject({
   id: Id,
-  tip: v.picklist(['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire']),
+  tip: v.picklist(['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire', 'textura']),
   noduri: v.pipe(v.array(Id), v.minLength(1), v.maxLength(PLAFON.noduriOperatie)),
   scula: SchemaScula,
   latura: v.picklist(['exterior', 'interior', 'pe-linie', 'stanga', 'dreapta']),
@@ -311,6 +311,17 @@ const SchemaOperatieCampuri = v.looseObject({
     sens: v.picklist(['ridicat', 'adancit']),
     inaltime: v.picklist(['latime', 'distanta']),
     margine: v.optional(pozitiv(PLAFON.latura)),
+  })),
+  // ADR 0307 (v41): textura din freză; marginile fiecărei valori aici, potrivirea lor între ele și cu freza e a lucrării.
+  textura: v.optional(v.looseObject({
+    unghi: v.pipe(finit, v.minValue(-UNGHI_TEXTURA_MAXIM), v.maxValue(UNGHI_TEXTURA_MAXIM)),
+    lungimeMin: pozitiv(PLAFON.latura),
+    lungimeMax: pozitiv(PLAFON.latura),
+    suprapunere: v.pipe(finit, v.minValue(0), v.maxValue(PLAFON.latura)),
+    adancimeMin: pozitiv(PLAFON.grosime),
+    samanta: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2 ** 32 - 1)),
+    forma: v.picklist(['arc', 'v']),
+    margine: v.picklist(['inauntru', 'centru']),
   })),
   // ADR 0069 §1: pasul lateral al buzunarului; potrivirea lui cu freza și cu felul operației e a lucrării, nu a ușii (ca la
   // latura unei căi deschise, ADR 0037 §2).
@@ -400,6 +411,8 @@ const SchemaOperatie = v.pipe(
   v.forward(v.check((o) => o.tip !== 'degrosare' || o.pasLateral !== undefined, 'e cerut pe o degroșare'), ['pasLateral']),
   v.forward(v.check((o) => o.tip !== 'tesire' || o.tesire !== undefined, 'e cerut pe o teșire'), ['tesire']),
   v.forward(v.check((o) => o.tip !== 'tesire' || o.pasLateral !== undefined, 'e cerut pe o teșire'), ['pasLateral']),
+  v.forward(v.check((o) => o.tip !== 'textura' || o.textura !== undefined, 'e cerut pe o textură'), ['textura']),
+  v.forward(v.check((o) => o.tip !== 'textura' || o.pasLateral !== undefined, 'e cerut pe o textură'), ['pasLateral']),
 );
 /** `inaltimeImprimanta` (ADR 0191, 3.6l): opțională, fără schemă nouă (nu schimbă tăierea), ca ghidajele foii. */
 const SchemaPiesa = v.looseObject({

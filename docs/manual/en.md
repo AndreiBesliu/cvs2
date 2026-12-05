@@ -129,7 +129,7 @@ the dimension line (by how many mm it goes past). A project can have several she
 
 ## Sheets
 %% capitol: foile
-%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza
+%% acopera: foaie.adauga, foaie.duplica, foaie.sterge, foaie.muta-sus, foaie.muta-jos, foaie.eticheta, selectie.muta-pe-foaie, vedere.foaia-anterioara, vedere.foaia-urmatoare, vedere.toate-foile, foaie.aseaza, selectie.muta-si-aseaza, document.ghilotina
 
 A project can have several sheets of material: different boards (another material, another thickness) or parts that do not
 fit on one. Each sheet has its own size, its own parts and, if you like, a name and a material.
@@ -188,9 +188,20 @@ larger than the sheet stays where it is. No size changes. The distance is at lea
 the window starts at 2 × the cutter + 3 mm, rounded up (10 mm with a 3.175 cutter), and says why: below 2 × the cutter, the
 cuts of two neighbouring parts merge, and the tabs facing the neighbours have no wood left to hold on to. A smaller
 distance, but at least the cutter, is accepted, with a warning. On export, the app checks anyway, on the program, whether
-the tabs hold (see [Exporting G-code](#export)). **Order**: as in the list (default) or largest first. **Rotation**: none
-(default) or by 90°, lying down, only when more fit that way. Before **Arrange**, the window says the result (“25 parts on 2
+the tabs hold (see [Exporting G-code](#export)). **Order**: as in the list (default) or largest first. **Layout**: free, row
+by row (default), or **in strips (guillotine)**: the strips run along the long side of the sheet, the thickest parts come
+first, each in the first strip it fits in, and the parts staying on the sheet take a whole strip. The sheet then comes apart
+with straight cuts, from one edge to the other: first between the strips, then between the parts of each strip.
+**Rotation**: none (default) or by 90°, lying down, only when more fit that way. Before **Arrange**, the window says the result (“25 parts on 2
 sheets: 15 + 10.”). The choices are remembered in the browser.
+
+**Cut with the guillotine.** On rectangles arranged in strips (see **Arrange on sheets**), **Cut with the guillotine** in the
+right-click menu (or the palette) separates them with straight cuts, from one edge to the other: each chosen rectangle loses
+its outside profile (what it cuts inside stays), and the lines come onto the sheet as a new part, with an on-the-line profile,
+through the whole sheet, marked as a separation. Two edges one cutter apart get a single line, in the middle of the gap: one cut
+instead of two. The short lines, inside the strips, are cut first, the outside contour last. It works only on rectangles
+parallel to the sheet, cut on the outside through the whole sheet with the same flat cutter and the same step, without tabs, at
+least one cutter apart; otherwise the bottom bar says why. Undo puts everything back, in one step.
 
 **Move and arrange at the end.** In the right-click menu, next to **Move to**, **Move and arrange at the end of** and the
 sheet’s name moves the chosen parts onto it and arranges them after its parts, with the choices of the last arrangement
@@ -1568,7 +1579,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas** and **Toolbar**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar** and **Drill bank**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1583,6 +1594,18 @@ green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch nex
 (subtle, normal, strong) changes how strong the background is, for all of them at once. With the box unticked, the row has
 no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
 The colours are kept in this browser.
+
+In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
+piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
+codes `M64 P<n>` and `M65 P<n>` (the immediate digital outputs of grblHAL and FluidNC; the program first stops the machine,
+with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle, the
+lowered tip relative to the spindle tool tip (Z), the diameter, the point angle (from 100°) and the codes that lower and
+raise it. The bank also has its motor codes (empty if it has no motor of its own) and the pause after lowering, while the
+pistons come down. A code is an `M` with 1–3 digits, with at most whole `P`, `Q` or `E` (for example `M64 P1`), but not one
+that stops the program, the spindle or the tool (`M0`–`M6`, `M30`, `M60`, `M61`): anything else is shown in red and stops
+the bank. Two drills with the same number or in the same place are refused. With **Use the drill bank when exporting**,
+holes at the centre the size of one of its drills are drilled by the bank (see [Drilling](#export)); off, as before. The
+bank belongs to the machine, not to the project: it is kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after
@@ -1839,7 +1862,7 @@ G-code** window, one card per operation (see [Exporting G-code](#export)); on ex
 
 The **Cutting role** can also be chosen in the properties panel, in the **Cutting** section, for any number of chosen shapes:
 **outside**, **inside**, **on the line**, **left** or **right** (on an open path), **pocket**, **drilling** (circles only),
-**V-carve**, **chamfer** or **pillow** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
+**V-carve**, **chamfer**, **pillow** or **texture** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
 [The straight-walled inlay](#incrustatie-drept)). The list shows only the roles that fit all the chosen shapes; “—” when they have different roles. The role is the
 whole shape's: on a letter with holes, outside cuts the outline on the outside and the holes on the inside, while the pocket
 and the V-carve carve the letter with its holes in one go. When the role changes, the cutter, the direction, the depth and the
@@ -1871,6 +1894,23 @@ part: the job refuses it, with the place. Switched to **chamfer**, the shape los
 role, the wall too. In the export window the chamfer's sheet has the **Pillow** group, before the wall: **none**, **raised** or
 **sunk**, **Height** and, when raised, **Band width (mm)**; a band narrower than the bit stops Export, with the reason in the
 group.
+
+The **texture** fills the inside of the shape's closed outlines (like the chamfer, with its holes) with short scoops, like the
+marks of a gouge: parallel rows at the **Row angle**, **Row spacing** apart; along each row, scoops one after another, each with a
+random length between **Shortest cut** and **Longest cut**, starting before the end of the previous one by at most **Largest
+overlap**, and a random depth between **Shallowest depth** and the operation's depth. **Cut shape**: **Rounded (arc)** (the
+default) or **V**. **Edge**: **Whole cut inside** (the default: nothing leaves the drawing) or **Bit centre on the drawing** (the
+texture runs over the edge by half the cut, for an area cut out on its outline afterwards; it does not enter another part: the
+job refuses it, with the place). With the same values the texture comes out the same every time; **Another variation** gives
+another pattern of scoops with the same values (one undo step). The texture is a single pass from the face: its depth is at most
+the step (by default 1 mm, at most the step), with any bit except a profiled one (the ball is recommended; a profiled bit becomes a
+ball of the same diameter). By default the scoops are 2 to 4 bit diameters long, the overlap half a diameter, the rows two thirds
+of a diameter apart, and the shallowest depth half the depth. With equal lengths, overlap 0 and the shallowest depth equal to the
+depth, the texture is regular (equal scoops, aligned). Switched to another role, the shape loses its texture. In the export window
+the texture sheet has, under **Cut type** (the **texture** card), the groups **Rows** (the angle and the spacing, drawn from
+above), **Scoops** (arc or V shape, the lengths, the overlap, the shallowest depth and **Another variation**, drawn from the side)
+and **Edge**; an operation switched to texture there gets the role's values from Cutting. A wrong field stops Export, with the
+reason in its group.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).
@@ -1968,6 +2008,17 @@ does not have.
   until you change it. A drilling has no tabs, ramp, leads, corner relief or split; holes are cut with the insides.
 - The drilling drawing shows how the app drills with your circles and bit: pecking step by step, or the helix from the side,
   with its turns and the circle the cutter follows. **Clear every … step** appears only where it pecks.
+- **With a drill bit:** choose the **V** shape with the drill's point angle (at least 100°; drill bits are usually 118°), or a
+  drill bit from **My bits**. A drill bit only drills at the centre, by pecking as above, on a circle its own size; a larger
+  circle is refused next to the bit (a drill bit does not cut sideways, so it cannot go in a helix). **The depth is the
+  point's:** the full-diameter part of the hole is the depth minus the point cone (at 118°, radius · 0.6).
+- **With the drill bank** (turned on in **Settings › Drill bank**): the window says so next to the post. Holes at the centre
+  the size of one of the bank's drills are drilled by it, first, before the cutters, as many at once as possible: where drills
+  fall over holes of the same depth, they come down together and the head plunges once (with the drilling steps). No drill
+  comes down over a place without its hole, and the spindle tool stays above the face; a hole too deep for the bank stays
+  with the cutter. The other holes use the row's cutter. The bank needs the controller's outputs: it works on **grblHAL** and
+  **FluidNC**; on the other posts the window warns you, and if any hole goes to the bank, **Export** says why not. With one
+  file per cutter, the bank has its own file, the first.
 
 **V-carve.** On closed outlines, Cut also offers **V-carve**: the V bit runs along the middle of the shape (its medial axis)
 and goes down at each point as far as fits between the walls: the depth is the distance to the nearest wall divided by
@@ -1999,8 +2050,8 @@ the reason). Two bits with the same T, the same angle and a different tip are tw
 
 **Engraving on the line.** On the line, the bit can also be a V bit: its centre runs exactly on the vector, at the operation's depth,
 and the groove comes out tip + 2 · depth · tan(θ/2) wide (with V90 at 1 mm: 2 mm), with sloped walls. The bit's cone must reach
-the depth, as in a V-carve. **On a side** (outside, inside, left, right), **in a pocket** or **for drilling**, a V bit is
-refused, with the reason: there the job would offset it like a flat bit, and the wall would not come out where it is drawn
+the depth, as in a V-carve. **On a side** (outside, inside, left, right), **in a pocket** or **for drilling** (except a drill
+bit of at least 100°, see [Drilling](#export)), a V bit is refused, with the reason: there the job would offset it like a flat bit, and the wall would not come out where it is drawn
 (chamfering along an outline comes later).
 
 **Smart engraving** is a V-carve with a flat bottom and an engraving bit: the straight bit clears the inside of the letters,

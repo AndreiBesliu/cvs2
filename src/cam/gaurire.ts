@@ -35,6 +35,8 @@ export type ParametriGaurire = {
   readonly avans: number;
   readonly avansPlonjare: number;
   readonly zSigur: number;
+  /** Cu un burghiu (ADR 0309 §1: o freză în V la găurire): doar în centru; un cerc mai mare decât el se refuză. */
+  readonly burghiu?: boolean;
 };
 
 export type RezultatGaurire =
@@ -46,7 +48,8 @@ const mm = (x: number): string => String(Math.round(x * 1000) / 1000);
 export function traseuGaurire(p: ParametriGaurire): RezultatGaurire {
   const D = p.diametruScula, Dc = p.diametru;
   if (!(D > 0) || !(Dc > 0)) return { ok: false, motiv: `diametrele trebuie să fie pozitive (cercul Ø${Dc}, freza Ø${D})` };
-  const fel = felGaurire(Dc, D);
+  const fel = felGaurire(Dc, D, p.burghiu === true);
+  if (fel === 'burghiu') return { ok: false, motiv: `cercul de Ø${mm(Dc)} e mai mare decât burghiul (Ø${mm(D)}): un burghiu găurește doar cercul cât el, în centru` };
   if (fel === 'mic') return { ok: false, motiv: `cercul de Ø${mm(Dc)} e mai mic decât freza (Ø${mm(D)}): găurirea cere o freză cel mult cât el` };
   if (fel === 'mare') return { ok: false, motiv: `cercul de Ø${mm(Dc)} trece de două diametre ale frezei (Ø${mm(D)}): în centru ar rămâne un miez, deci e un buzunar` };
   if (!(Number.isInteger(p.retragereCompleta) && p.retragereCompleta >= 1)) {

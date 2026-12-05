@@ -151,20 +151,25 @@ const NUMAR = /^[+-]?(\d+\.?\d*|\.\d+)$/;
  * `opriri` (ADR 0084): programul trece prin senderul aplicației, care nu trimite liniile cu `M0`, `M1` sau `M6` (ADR 0080,
  * regula 6) și oprește până continuă omul. O astfel de linie golește planificatorul, se numără și nu intră în timp. Fără
  * opțiune, estimarea e a programului trimis întreg la GRBL 1.1h, care le refuză (oracolul o judecă așa).
+ *
+ * `banca` (ADR 0309 §5): liniile exacte ale codurilor băncii de burghie (coborârea, ridicarea, motorul). Postul le scrie după
+ * un `G4 P0`, care a golit deja planificatorul, deci n-au timp; pauza pistonului e un `G4` obișnuit, numărat.
  */
 export function estimeazaTimp(
   text: string, profil: ProfilMasina, limite: readonly number[] = [], plafonBlocuri = PLAFON_BLOCURI,
-  optiuni: { readonly opriri?: boolean } = {},
+  optiuni: { readonly opriri?: boolean; readonly banca?: readonly string[] } = {},
 ): EstimareTimp {
   try {
-    return estimeaza(text, profil, limite, plafonBlocuri, optiuni.opriri === true);
+    return estimeaza(text, profil, limite, plafonBlocuri, optiuni.opriri === true, new Set(optiuni.banca ?? []));
   } catch (e) {
     if (e instanceof EroareEstimare) return { ok: false, motiv: e.message, linie: e.linie };
     throw e;
   }
 }
 
-function estimeaza(text: string, profil: ProfilMasina, limite: readonly number[], plafonBlocuri: number, cuOpriri: boolean): EstimareTimp {
+function estimeaza(
+  text: string, profil: ProfilMasina, limite: readonly number[], plafonBlocuri: number, cuOpriri: boolean, banca: ReadonlySet<string>,
+): EstimareTimp {
   const axe: AxaMasina[] = AXE.map((a) => {
     const x = profil.axe[a];
     if (!x) throw new EroareEstimare(0, `profilul ${profil.nume} n-are axa ${a}`);
@@ -332,6 +337,11 @@ function estimeaza(text: string, profil: ProfilMasina, limite: readonly number[]
     }
     const nr = n + 1;
     linieCurenta = nr;
+    // Un cod al băncii: ieșirea se schimbă cu planificatorul gol, fără timp.
+    if (banca.size > 0 && banca.has((linii[n] as string).trim())) {
+      sincronizeaza();
+      continue;
+    }
     const cuvinte = cuvinteLinie(linii[n] as string, nr);
     if (cuvinte.length === 0) continue;
     // O barieră a senderului (M0, M1, M6): linia nu pleacă, programul așteaptă omul.

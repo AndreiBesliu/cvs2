@@ -161,8 +161,9 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // „Exportă” (ADR 0294, felia 28.8↑v): `export.program` (Exportă G-code, din paletă) în locul butonului vectorilor, plecat.
   // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`. Relieful din text (ADR 0325 §3,
   // felia 19.1↑e), încă una: `editare.text.relief`. Unealta Arc (felia 6.X↑), încă una: `unealta.arc`. Zoomul cu un pas
-  // (ADR 0250, felia 28.1↑e), încă două: `vedere.mareste` și `vedere.micsoreaza`.
-  assert.equal(USI.length, 126);
+  // (ADR 0250, felia 28.1↑e), încă două: `vedere.mareste` și `vedere.micsoreaza`. Ghilotina (ADR 0308 §2, felia 17.B↑b), încă
+  // una: `document.ghilotina`.
+  assert.equal(USI.length, 127);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

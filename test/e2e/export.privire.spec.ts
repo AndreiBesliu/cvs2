@@ -72,7 +72,7 @@ async function prinToate(page: Page): Promise<void> {
   await alege(e2, 'inc-treapta', 'interior');
   await expect(e2.locator('[data-camp="inc-treapta-latime"]')).toBeVisible();
   expect(await ceIese(page), 'urechile, rampa, intrările și treapta').toEqual([]);
-  for (const t of ['interior', 'pe-linie', 'buzunar', 'vcarve', 'tesire', 'incrustatie', 'incrustatie-drept']) {
+  for (const t of ['interior', 'pe-linie', 'buzunar', 'vcarve', 'tesire', 'textura', 'incrustatie', 'incrustatie-drept']) {
     await alege(e1, 'latura', t);
     await expect(e1.locator('input[data-camp="latura"]:checked')).toHaveValue(t);
     expect(await ceIese(page), t).toEqual([]);
@@ -88,6 +88,12 @@ async function prinToate(page: Page): Promise<void> {
   await alege(e1, 'perna', 'ridicat');
   await expect(e1.locator('[data-camp="margine-perna"]')).toBeVisible();
   expect(await ceIese(page), 'perna ridicată').toEqual([]);
+  // Textura (ADR 0307, felia 17.A↑d): rândurile, scobiturile și marginea, cu cartonașele și „Altă variantă”.
+  await alege(e1, 'latura', 'textura');
+  await alege(e1, 'forma-textura', 'v');
+  await expect(e1.locator('[data-camp="varianta-textura"]')).toBeVisible();
+  await expect(e1.locator('[data-camp="adancime-min-textura"]')).toBeVisible();
+  expect(await ceIese(page), 'textura în V').toEqual([]);
   // Canelura cu toroidala (ADR 0303, felia 16.A↑e-4): raza colțului, lângă forma frezei.
   await alege(e1, 'latura', 'pe-linie');
   await e1.locator('[data-camp="forma-scula"]').selectOption('toroidala');

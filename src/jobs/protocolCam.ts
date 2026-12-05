@@ -7,6 +7,7 @@ import type { IesireFoaie } from '../cam/iesire.ts';
 import type { CoteRelief } from '../cam/job.ts';
 import type { CerereCote } from '../cam/reliefFinisare.ts';
 import type { Montaj, OrigineXY } from '../ir/montaj.ts';
+import type { BancaBurghie } from '../model/bancaBurghie.ts';
 import type { Document } from '../model/document.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare } from '../model/reparare.ts';
@@ -82,6 +83,11 @@ export type ParametriExport = {
    * pe foi și cere workerului fiecare foaie ca pe un document doar cu ea, fără steagul acesta.
    */
   readonly toateFoile?: boolean;
+  /**
+   * Banca de burghie a mașinii (ADR 0309 §2–§5), din Setări, doar când e pornită: găurile în centru cât un burghiu al ei se fac
+   * cu ea, întâi. Lipsă: programul de dinainte.
+   */
+  readonly banca?: BancaBurghie;
 };
 
 /** Foaia programului, cum o cere simularea. */

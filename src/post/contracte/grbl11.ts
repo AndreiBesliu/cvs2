@@ -12,6 +12,7 @@ export const GRBL_11: Contract = {
   extensie: 'nc',
   numeScurt: false,
   senderAplicatie: true,
+  banca: false,
   axe: ['X', 'Y', 'Z'],
   zecimaleMm: 3,
   zecimaleInch: 5,

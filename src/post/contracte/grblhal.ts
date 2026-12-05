@@ -13,6 +13,7 @@ export const GRBLHAL: Contract = {
   extensie: 'nc',
   numeScurt: false,
   senderAplicatie: true,
+  banca: true,
   axe: ['X', 'Y', 'Z', 'A'],
   zecimaleMm: 3,
   zecimaleInch: 5,
@@ -36,6 +37,7 @@ export const GRBLHAL: Contract = {
   coduriG: ['G0', 'G1', 'G2', 'G3', 'G4', 'G17', 'G20', 'G21', 'G40', 'G49', 'G54', 'G55', 'G56', 'G57', 'G58', 'G59', 'G80', 'G90', 'G94'],
   coduriM: ['M0', 'M3', 'M5', 'M6', 'M30'],
   surse: {
+    banca: { stare: 'documentat', sursa: '`grblHAL/core`, wiki „Additional G- and M-codes”: M62–M65 (ieșirile digitale), dacă driverul le are; G4 golește planificatorul (`mc_dwell`)', citit: '05.12.2026' },
     zecimale: { stare: 'documentat', sursa: `${S8} A.2 și §4.2: regula de arc ca la GRBL (dedus); 3 zecimale în mm, 5 în inch`, citit: CITIT },
     unitati: { stare: 'documentat', sursa: `${S8} A.0 și A.2: G21 / G20, ca GRBL 1.1`, citit: CITIT },
     elice: { stare: 'documentat', sursa: `${S8} A.2: arcele ca la GRBL 1.1, cu elice`, citit: CITIT },

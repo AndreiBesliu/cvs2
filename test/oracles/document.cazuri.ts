@@ -7171,3 +7171,54 @@ export const REFUZATE_V40: readonly RefuzV18[] = [
   rF('MF3 un buzunar pe model și pe dreptunghi', docMF40([buzunar({ id: 'o2', noduri: ['e', 'r'] })]), 'model', `${opM40}.noduri`, 'ADR 0350 §4: doar finisarea și degroșarea'),
   rF('MF4 o finisare pe model și pe dreptunghi (un contur nu e nici relief, nici model)', docMF40([finisare29({ noduri: ['r', 'e'] })]), 'relief', `${opM40}.noduri`, 'ADR 0312 §1, ADR 0350 §4: reliefuri și modele'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v41 (ADR 0307, „Documentul (v41)”, felia 17.A↑b): textura din freză (felul `textura`, cu `textura` și `pasLateral` cerute;
+// `textura` cu `unghi` în [−360, 360], lungimile în (0, 10 000], `suprapunere` în [0, 10 000], `adancimeMin` în (0, 1 000],
+// `samanta` un întreg în [0, 2³² − 1], `forma` arc / v, `margine` inauntru / centru; potrivirea valorilor între ele și cu freza e
+// a lucrării). Migrarea v40 → v41 schimbă doar numărul; un v40 cu `textura` e ciocnirea. Cazurile pe hârtie, scrise din ADR.
+
+const laV41 = (d: Liber): Liber => cuSchema(d, 41);
+/** Documentul dreptunghiului `e`, cu profilul `o1` și operațiile date (implicit v41). */
+const docX41 = (alte: readonly Liber[] = [], schema = 41): Liber => docV18(dreptunghi(), [opV18(), ...alte], schema);
+/** Valorile unei texturi regulate (bila Ø6, scobituri de 10 adânci de 1), cu ce se schimbă. */
+const tx41 = (v: Liber = {}): Liber => ({ unghi: 0, lungimeMin: 10, lungimeMax: 10, suprapunere: 0, adancimeMin: 1, samanta: 1, forma: 'arc', margine: 'inauntru', ...v });
+/** Textura `o2` a dreptunghiului, adâncă de 1 cu pasul 3, rândurile la 5 mm, cu câmpul `textura` dat. */
+const textura41 = (textura: unknown, v: Liber = {}): Liber => opV18({ id: 'o2', tip: 'textura', adancime: 1, pas: 3, pasLateral: 5, textura, ...v });
+
+export const VALIDE_V41: readonly CazV18[] = [
+  ...VALIDE_V40.map((c) => ({ nume: `${c.nume} (v41)`, doc: laV41(c.doc) })),
+  { nume: 'TX01 textura regulată (ADR 0307)', doc: docX41([textura41(tx41())]) },
+  { nume: 'TX02 la întâmplare, în V, „Centrul pe desen”, rândurile la −360° și la 360°', doc: docX41([textura41(tx41({ unghi: -360, lungimeMin: 4, lungimeMax: 20, suprapunere: 3, adancimeMin: 0.2, forma: 'v', margine: 'centru' })), textura41(tx41({ unghi: 360 }), { id: 'o3' })]) },
+  { nume: 'TX03 marginile: sămânța 0 și 2³² − 1, lungimile la plafon, suprapunerea 0 și 10 000', doc: docX41([textura41(tx41({ samanta: 0, lungimeMin: 10_000, lungimeMax: 10_000, suprapunere: 10_000 })), textura41(tx41({ samanta: 2 ** 32 - 1, adancimeMin: 1_000 }), { id: 'o3' })]) },
+  { nume: 'TX04 chei necunoscute în textură rămân', doc: docX41([textura41(tx41({ viitor: { x: 1 } }))]) },
+  { nume: 'TX05 `textura` pe un buzunar (ușa îl primește; lucrarea judecă)', doc: docX41([buzunar({ textura: tx41() })]) },
+  { nume: 'TX06 suprapunerea peste lungimea minimă și adâncimea minimă peste adâncime (ușa le primește; lucrarea judecă)', doc: docX41([textura41(tx41({ suprapunere: 50, adancimeMin: 5 }))]) },
+];
+
+const opTx = 'piese.0.operatii.1';
+
+export const REFUZATE_V41: readonly RefuzV18[] = [
+  ...REFUZATE_V40.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v42)', doc: docX41([textura41(tx41())], 42), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('TX0 un v40 cu `textura` pe un buzunar (ciocnirea migrării)', docX41([buzunar({ textura: tx41() })], 40), 'ciocnire', `${opTx}.textura`, 'ADR 0307: nu e un v40 valid'),
+  rF('TX1 textura fără `textura`', docX41([opV18({ id: 'o2', tip: 'textura', pasLateral: 5 })]), 'textura', `${opTx}.textura`, 'ADR 0307: cerut pe o textură'),
+  rF('TX2 textura fără `pasLateral`', docX41([opV18({ id: 'o2', tip: 'textura', textura: tx41() })]), 'pas-lateral', `${opTx}.pasLateral`, 'ADR 0307: cerut pe o textură'),
+  rF('TX3 textura ca text', docX41([textura41('regulata')]), 'textura', `${opTx}.textura`, 'ADR 0307: un obiect'),
+  rF('TX4 unghiul 360,5', docX41([textura41(tx41({ unghi: 360.5 }))]), 'textura', `${opTx}.textura.unghi`, 'ADR 0307: în [−360, 360]'),
+  rF('TX5 unghiul NaN', docX41([textura41(tx41({ unghi: Number.NaN }))]), 'textura', `${opTx}.textura.unghi`, 'ADR 0307: finit'),
+  rF('TX6 lungimea minimă 0', docX41([textura41(tx41({ lungimeMin: 0 }))]), 'textura', `${opTx}.textura.lungimeMin`, 'ADR 0307: peste 0'),
+  rF('TX7 lungimea maximă 10 000,001 mm', docX41([textura41(tx41({ lungimeMax: 10_000.001 }))]), 'textura', `${opTx}.textura.lungimeMax`, 'ADR 0307: cel mult 10 000'),
+  rF('TX8 suprapunerea negativă', docX41([textura41(tx41({ suprapunere: -0.1 }))]), 'textura', `${opTx}.textura.suprapunere`, 'ADR 0307: cel puțin 0'),
+  rF('TX9 adâncimea minimă 0', docX41([textura41(tx41({ adancimeMin: 0 }))]), 'textura', `${opTx}.textura.adancimeMin`, 'ADR 0307: peste 0'),
+  rF('TX10 adâncimea minimă 1 000,001 mm', docX41([textura41(tx41({ adancimeMin: 1_000.001 }))]), 'textura', `${opTx}.textura.adancimeMin`, 'ADR 0307: cel mult 1 000'),
+  rF('TX11 sămânța cu zecimale', docX41([textura41(tx41({ samanta: 1.5 }))]), 'textura', `${opTx}.textura.samanta`, 'ADR 0307: un întreg'),
+  rF('TX12 sămânța 2³²', docX41([textura41(tx41({ samanta: 2 ** 32 }))]), 'textura', `${opTx}.textura.samanta`, 'ADR 0307: cel mult 2³² − 1'),
+  rF('TX13 sămânța negativă', docX41([textura41(tx41({ samanta: -1 }))]), 'textura', `${opTx}.textura.samanta`, 'ADR 0307: cel puțin 0'),
+  rF('TX14 forma necunoscută', docX41([textura41(tx41({ forma: 'cerc' }))]), 'textura', `${opTx}.textura.forma`, 'ADR 0307: arc sau v'),
+  rF('TX15 marginea necunoscută', docX41([textura41(tx41({ margine: 'afara' }))]), 'textura', `${opTx}.textura.margine`, 'ADR 0307: inauntru sau centru'),
+  rF('TX16 sămânța lipsă', docX41([textura41((() => { const t = tx41(); delete t['samanta']; return t; })())]), 'textura', `${opTx}.textura.samanta`, 'ADR 0307: cerută'),
+  rF('TX17 unghiul −360,5', docX41([textura41(tx41({ unghi: -360.5 }))]), 'textura', `${opTx}.textura.unghi`, 'ADR 0307: în [−360, 360]'),
+  rF('TX18 forma lipsă', docX41([textura41((() => { const t = tx41(); delete t['forma']; return t; })())]), 'textura', `${opTx}.textura.forma`, 'ADR 0307: cerută'),
+  rF('TX19 un v40 cu felul `textura`, fără câmpul ei (un fel necunoscut la v40)', docX41([opV18({ id: 'o2', tip: 'textura', pasLateral: 5 })], 40), 'operatie', `${opTx}.tip`, 'ADR 0307: nu e un v40 valid'),
+];
