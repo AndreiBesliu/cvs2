@@ -19220,3 +19220,5 @@ minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Complete
 - **Codul:** `centrulRazei` (`src/model/cote.ts`); în unealtă, centrul și un punct de pe cerc fixează raza (`Cote.tsx`).
 - **Otrăvurile:** `test/otravuri/10.4n.py`, 10 / 10, din prima; `verifica` pe listele 10.4*: aceleași VOID-uri ca pe `main`.
   Manualul, ADR 0330, fișa etapei 3, nota liniei.
+- **După recenzia independentă (rularea 47505190815):** raza din Automată doar cu ambele capete legate (un capăt lipit pe
+  contur, cu Ctrl, e liber și n-ar urma mutarea cercului); proba în `cote.cerc.spec.ts`, căzută întâi; otrava E04; 11 / 11.

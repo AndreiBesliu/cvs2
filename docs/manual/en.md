@@ -1448,7 +1448,7 @@ have their own colour on the canvas. Pick the type in the bar:
   makes the angle between them (or, for two parallel sides, the distance between them); a click on a circle takes its
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below
   them, vertical if you take it to the left or right, aligned if you take it between them (**Shift**: aligned anyway). The
-  centre of a circle or arc and a point on it (a quadrant, say) give the radius, which stays the same when you rotate the
+  centre of a circle or arc and a point on it (a quadrant, say), snapped to the circle, give the radius, which stays the same when you rotate the
   circle. A click right on a vertex or on a side's midpoint starts a two-point dimension;
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through

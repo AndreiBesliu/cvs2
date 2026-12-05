@@ -1035,6 +1035,12 @@ centrului, „245,24”, adică 283,17 · cos 30°, cu linia rămasă orizontal�
      cerc rotit sau oglindit s-ar muta la deschidere). Documentul nu se schimbă: un proiect salvat se deschide la fel.
   3. Cotele deja puse rămân cum sunt (o orizontală poate fi voită); una ca a owner-ului se șterge și se pune din nou, ori se
      pune cu Rază (alternativa: transformarea lor singură, la deschidere, care ar ghici intenția).
+  4. Cu cotele noi legate (setarea implicită), raza iese doar dacă ambele capete s-au legat; dintr-un punct liber de pe
+     cerc (lipit pe contur, cu Ctrl), Automată dă felul de până acum (găsit de recenzia independentă a feliei: o rază cu
+     capătul liber ar rămâne pe loc la mutarea cercului și ar arăta altă valoare, fără nicio marcă). Alternativa: capătul
+     liber, mutat pe punctul numit cel mai apropiat, ca la unealta Rază; n-am ales-o, fiindcă ar muta un punct ales anume.
+     Cu setarea oprită, toate capetele sunt libere, deci raza iese și din puncte libere, ca orice cotă nelegată.
 - **Probele:** `test/unit/cote.rotire.test.ts` (captura, tabelul felurilor la rotire, `centrulRazei` cu martorii lui); în
   browser, `cote.cerc.spec.ts` (centrul și cadranul, în ambele ordini, apoi rotirea cu 30° și 90°: raza rămâne R15, orizontala
-  aleasă anume arată 12,99 și 0), căzută pe aplicația dinainte. Otrăvurile: `test/otravuri/10.4n.py`, 10 / 10, din prima.
+  aleasă anume arată 12,99 și 0; un capăt liber, pe contur, nu dă raza; raza legată rămâne R15 la mutare), căzută pe aplicația
+  dinainte. Otrăvurile: `test/otravuri/10.4n.py`, 11 / 11.
