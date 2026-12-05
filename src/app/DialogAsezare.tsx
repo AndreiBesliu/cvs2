@@ -1,7 +1,8 @@
 /**
  * Dialogul „Așază pe foi” (ADR 0210 §3, felia 11.3↑; planșa 3 a schiței): ce se așază (piesele alese sau toate de pe foaia
  * activă), colțul de pornire, marginea foii și distanța dintre piese pe X și pe Y (legate implicit; cel puțin freza
- * profilului exterior), ordinea și rotirea (răspunsul 3: ambele moduri, implicit ordinea listei, fără rotire), foile noi și,
+ * profilului exterior), ordinea și rotirea (răspunsul 3: ambele moduri, implicit ordinea listei, fără rotire), așezarea (liberă
+ * sau pe benzi, ghilotina, ADR 0308 §1), foile noi și,
  * înainte de „Așază”, rezultatul („25 de piese pe 2 foi: 15 + 10”). Cu urechi, distanța pornește de la cea propusă pentru
  * ele, iar sub ea apare avertismentul (felia 11.3↑b). Alegerile se țin în browser; „Mută și așază la capăt” le folosește.
  * Vine la cerere, cu mesajele panoului (`carcasa`) și cu calculul acțiunilor.
@@ -53,7 +54,7 @@ export function DialogAsezare({ doc, idFoaie, selectie, stare, aseaza, onInchide
     const d = distantaPropusa(doc, alese.length > 0 ? alese : toate, idFoaie);
     return { ...o, distantaX: Math.max(o.distantaX, d), distantaY: Math.max(o.distantaY, d) };
   });
-  const [alegeri, setAlegeri] = useState<Pick<OptiuniAsezare, 'colt' | 'ordinea' | 'rotirea'>>(tinute);
+  const [alegeri, setAlegeri] = useState<Pick<OptiuniAsezare, 'colt' | 'ordinea' | 'rotirea' | 'asezarea'>>(tinute);
   const [campuri, setCampuri] = useState<Campuri>({
     margineX: String(tinute.margineX), margineY: String(tinute.margineY), distantaX: String(tinute.distantaX), distantaY: String(tinute.distantaY),
   });
@@ -165,6 +166,15 @@ export function DialogAsezare({ doc, idFoaie, selectie, stare, aseaza, onInchide
             <label key={o} className="alegere">
               <input type="radio" name="aseaza-ordinea" data-aseaza={`ordinea-${o}`} checked={alegeri.ordinea === o} onChange={() => { alege({ ordinea: o }); }} />
               {t(`aseaza.ordinea.${o}`)}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="alegeri">
+          <legend>{t('aseaza.asezarea')}</legend>
+          {(['libera', 'benzi'] as const).map((o) => (
+            <label key={o} className="alegere">
+              <input type="radio" name="aseaza-asezarea" data-aseaza={`asezarea-${o}`} checked={alegeri.asezarea === o} onChange={() => { alege({ asezarea: o }); }} />
+              {t(`aseaza.asezarea.${o}`)}
             </label>
           ))}
         </fieldset>

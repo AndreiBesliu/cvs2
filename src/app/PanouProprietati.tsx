@@ -25,6 +25,7 @@ import type { RezultatActiune } from '../ui/actiuni.ts';
 import { PanouRoluri } from './PanouRoluri.tsx';
 import { CampuriFinisare } from './CampuriFinisare.tsx';
 import { CampuriTesire } from './CampuriTesire.tsx';
+import { CampuriTextura } from './CampuriTextura.tsx';
 import { ImaginiFoii } from './ImaginiFoii.tsx';
 import { StraturiRelief } from './StraturiRelief.tsx';
 import { PanouCota } from './PanouCota.tsx';
@@ -572,6 +573,8 @@ export function PanouProprietati({
         <CampuriFinisare doc={doc} piese={piese} cheie={cheie} doarCitire={doarCitire} {...(oprit ? { oprit } : {})} onOperatii={onOperatii} />
         {/* Teșirea (ADR 0306 §3, felia 16.B↑d-3): peretele, unghiul sau raza lui, pasul lateral. */}
         <CampuriTesire piese={piese} cheie={cheie} doarCitire={doarCitire} {...(oprit ? { oprit } : {})} onOperatii={onOperatii} />
+        {/* Textura (ADR 0307, felia 17.A↑c): rândurile, scobiturile, marginea și „Altă variantă”. */}
+        <CampuriTextura piese={piese} cheie={cheie} doarCitire={doarCitire} {...(oprit ? { oprit } : {})} onOperatii={onOperatii} />
         {incrustatii && rand(t('prop.inc.joc'), camp(t('prop.inc.joc'), 'inc-joc', comunInc((i) => i.joc), 'mm', false, (x) => scrieIncrustatie({ joc: x })))}
         {incrustatii && rand(t('prop.inc.fierastrau'), camp(t('prop.inc.fierastrau'), 'inc-fierastrau', comunInc((i) => i.fierastrau), 'mm', false,
           (x) => scrieIncrustatie({ fierastrau: x })))}

@@ -97,6 +97,9 @@ export function cronologie(program: Program, timpi: Timpi): Cronologie {
         break;
       case 'ax-pornit':
       case 'ax-oprit':
+      // Banca (ADR 0309 §5): motorul și burghiele nu mută capul; timpul lor (dacă are) stă pe loc, ca al axului.
+      case 'banca':
+      case 'burghie':
         if (dt > 0) adauga(i, 'ax', dt, p);
         break;
       default: {

@@ -28,6 +28,11 @@ export type Contract = {
   readonly numeScurt: boolean;
   /** Senderul aplicației vorbește controlerului (familia GRBL): exportul ajunge în panoul mașinii (ADR 0125). */
   readonly senderAplicatie: boolean;
+  /**
+   * Banca de burghie (ADR 0309 §5): controlerul are ieșiri digitale programabile (`M62`–`M65`) și pauza care golește
+   * planificatorul (`G4`). Fără ele, un program cu bancă se refuză.
+   */
+  readonly banca: boolean;
   /** Axele pe care le acceptă controlerul, cu cuvântul lor din G-code (T22). */
   readonly axe: readonly Axa[];
   /** Câte zecimale, cu punctul zecimal scris mereu: 3 în mm, 5 în inch (T9, s8 §4.2). */

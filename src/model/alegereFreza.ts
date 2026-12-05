@@ -57,6 +57,8 @@ export function frezePotrivite<F extends Freza>(lista: readonly F[], operatii: R
     // altfel operația n-ar avea rând (bila pe canelură, până la 16.A↑e-4). Relieful își are rândul lui, doar de citit.
     // Diametrul e al frezei din bibliotecă: pe o parte, raza colțului bilei e Ø / 2 (16.A↑e-6).
     const cuRand = (o: Pick<Operatie, 'tip'>): boolean => o.tip !== 'finisare' && o.tip !== 'degrosare';
+    // Burghiul (ADR 0309 §1) doar pe găurire: în document e o freză în V, dar nu taie lateral, deci nici pe linie.
+    if (f.fel === 'burghiu' && operatii.some((o) => o.tip !== 'gaurire')) return false;
     return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru) === null && (!cuRand(o) || formaPeRand(forma)));
   });
 }

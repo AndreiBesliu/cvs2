@@ -24,7 +24,7 @@ export function optiuniTinute(stocare: Stocare | null = stocareBrowser()): Optiu
     const o = { ...ASEZARE_IMPLICITA, ...(brut as Partial<OptiuniAsezare>) };
     const curat: OptiuniAsezare = {
       colt: o.colt, margineX: o.margineX, margineY: o.margineY, distantaX: o.distantaX, distantaY: o.distantaY,
-      ordinea: o.ordinea, rotirea: o.rotirea,
+      ordinea: o.ordinea, rotirea: o.rotirea, asezarea: o.asezarea,
     };
     return COLTURI_ASEZARE.includes(curat.colt) && optiuniValide(curat) ? curat : ASEZARE_IMPLICITA;
   } catch {

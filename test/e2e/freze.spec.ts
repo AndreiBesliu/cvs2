@@ -315,7 +315,7 @@ test('catalogul: grupurile cu mărimile lor, fișa unei freze din catalog, „Pu
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('felurile noi (16.A↑h-4): toroidala și burghiul în editor, cu câmpurile lor; „în curând în proiect” (burghiul) în catalog, toroidala aleasă în proiect (16.A↑e-4)', async ({ page }) => {
+test('felurile noi (16.A↑h-4): toroidala și burghiul în editor, cu câmpurile lor; „în curând în proiect” (conica) în catalog, toroidala (16.A↑e-4) și burghiul (17.C↑a) alese în proiect', async ({ page }) => {
   await page.goto('/');
   const f = await deschideFrezele(page);
   await standard(f);
@@ -346,11 +346,11 @@ test('felurile noi (16.A↑h-4): toroidala și burghiul în editor, cu câmpuril
   await f.locator('[data-freze-fel="v"]').click();
   await expect(camp(f, 'unghi')).toHaveValue('60');
   await f.locator('[data-freze="renunta"]').click();
-  // Catalogul: grupurile noi, cu „în curând” (conica, burghiul); bila și toroidala se aleg în proiect (bila din documentul v29,
-  // ADR 0312; toroidala din 16.A↑e-4, ADR 0303), deci grupurile și fișele lor nu mai spun „în curând”.
+  // Catalogul: grupurile noi, cu „în curând” (conica); bila, toroidala și burghiul se aleg în proiect (bila din documentul v29,
+  // ADR 0312; toroidala din 16.A↑e-4, ADR 0303; burghiul din 17.C↑a, ADR 0309, pe găurire), deci grupurile lor nu mai spun „în curând”.
   await f.locator('[data-freze="catalog-arata"]').click();
   await expect(f.locator('[data-catalog-grup="conica"]')).toContainText('în curând în proiect');
-  await expect(f.locator('[data-catalog-grup="burghiu"]')).toContainText('în curând în proiect');
+  await expect(f.locator('[data-catalog-grup="burghiu"] .freze-curand')).toHaveCount(0);
   await expect(f.locator('[data-catalog-grup="toroidala"] .freze-curand')).toHaveCount(0);
   await expect(f.locator('[data-catalog-grup="plata"] .freze-curand')).toHaveCount(0);
   await expect(f.locator('[data-catalog-grup="bila"] .freze-curand')).toHaveCount(0);

@@ -3,19 +3,23 @@ import '../i18n/export.ts';
 // Durata în cuvinte (`durata.*`) stă în dicționarul traseului, comun cu cipul timpului de lângă traseu (ADR 0046 §8).
 import '../i18n/traseu.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
-import { AVANS_IMPLICIT, laturiOferite, MARGINI_OPERATIE, PLONJARE_IMPLICITA, susLaMicron, TURATIE_IMPLICITA } from './actiuniExportTipuri.ts';
+import {
+  ADANCIME_TEXTURA, AVANS_IMPLICIT, laturiOferite, MARGINI_OPERATIE, pasLateralTextura, PLONJARE_IMPLICITA, samantaUrmatoare, susLaMicron, texturaImplicita,
+  TURATIE_IMPLICITA,
+} from './actiuniExportTipuri.ts';
 import { citesteNumar } from './numar.ts';
 import { grupuriOperatie, type GrupExport } from './exportGrupuri.ts';
 import { coborareDesen } from './exportDeseneCalcul.ts';
 import {
   DesenAdancime, DesenBanda, DesenCoborare, DesenDopDrept, DesenFreza, DesenFund, DesenGaurire, DesenGolire, DesenIncrustatie,
-  DesenCapete, DesenIncrucisari, DesenIntrari, DesenLocasDrept, DesenPerete, DesenRampa, DesenRest, DesenSens, DesenTreapta, DesenUrechi, type DesenComun,
+  DesenCapete, DesenIncrucisari, DesenIntrari, DesenLocasDrept, DesenPerete, DesenRampa, DesenRanduriTextura, DesenRest, DesenScobituri, DesenSens,
+  DesenTreapta, DesenUrechi, type DesenComun,
 } from './exportDesene.tsx';
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
   bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
-  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriSculaGresite, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
+  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
@@ -151,7 +155,7 @@ export interface ContextFisa {
    * scrise. Desenele, nota trecerilor și câmpul ieșirii le citesc de aici, nu din formule copiate.
    */
   readonly hartie: (cheie: string, p: Rand) => HartieRand;
-  readonly taieturaRand: (p: Rand) => Latura | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'incrustatie' | 'incrustatie-drept';
+  readonly taieturaRand: (p: Rand) => Latura | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura' | 'incrustatie' | 'incrustatie-drept';
   readonly text: (x: number) => string;
   readonly fmtFreza: Intl.NumberFormat;
   readonly fmtTrecere: Intl.NumberFormat;
@@ -211,9 +215,10 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const deschis = o.deschise > 0;
   // Pe un buzunar (ADR 0069 §1) și pe o găurire (ADR 0087 §1), ce e al profilului e oprit, cu motivul în titlu, ca pe
   // o cale deschisă.
-  const buz = p.tip === 'buzunar', gaura = p.tip === 'gaurire', vc = p.tip === 'vcarve', tes = p.tip === 'tesire', nuProfil = buz || gaura || vc || tes;
+  const buz = p.tip === 'buzunar', gaura = p.tip === 'gaurire', vc = p.tip === 'vcarve', tes = p.tip === 'tesire', tx = p.tip === 'textura';
+  const nuProfil = buz || gaura || vc || tes || tx;
   const titluDeschis = deschis ? t('export.deschise.titlu') : buz ? t('export.buzunar.nu-se-aplica') : gaura ? t('export.gaurire.nu-se-aplica')
-    : vc ? t('export.vcarve.nu-se-aplica') : tes ? t('export.tesire.nu-se-aplica') : undefined;
+    : vc ? t('export.vcarve.nu-se-aplica') : tes ? t('export.tesire.nu-se-aplica') : tx ? t('export.textura.nu-se-aplica') : undefined;
   const greseli = greseliRand(o.cheie);
   // Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3).
   const oferite = frezeOferite ? frezeOferite(p) : [];
@@ -255,7 +260,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   // Bila și toroidala se oferă pe orice profil (pe linie, canelura; pe o parte, din 16.A↑e-6) și în buzunar (ADR 0303, feliile
   // 16.A↑e-4…e-6); cu freze de rest, cu incrustație cu pereți drepți sau pe o parte sub raza colțului, alegerea se spune
   // greșită (`rotundaPermisa`).
-  const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire';
+  const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire' || p.tip === 'textura';
   // Turația, avansul și plonjarea, doar pe o freză scrisă de mână (ADR 0291 §3, felia 28.8↑p); goale, cele implicite.
   const regimRau = p.origineScula === null ? campuriRegimGresite(p.regimMana) : [];
   // Rezumatul lor, pe rândul strâns: valorile cu care taie freza (cele scrise, cu golurile luate din lucrare).
@@ -278,7 +283,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const cuCiocanire = !h.gaurire || !h.gaurire.cercuri.every((c) => c.fel === 'elice') || h.gaurire.cercuri.length === 0 || !b.retragere;
   // Un cerc pe care freza scrisă nu-l poate găuri (greșeala stă în grupul frezei): diametrul frezei e câmpul de schimbat, deci e
   // marcat greșit și primește focusul la „Du-mă la …” (28.8↑h-2).
-  const gauraRea = h.gaurire?.cercuri.some((c) => c.fel === 'mare' || c.fel === 'mic') ?? false;
+  const gauraRea = h.gaurire?.cercuri.some((c) => c.fel === 'mare' || c.fel === 'mic' || c.fel === 'burghiu') ?? false;
   const desen = (g: GrupExport): ((c: DesenComun) => ReactNode) | undefined => {
     switch (g) {
       case 'freza': return (c) => <DesenFreza c={c} numar={p.numarScula} diametru={citesteNumar(p.diametruScula)} v={p.formaScula === 'v'}
@@ -322,6 +327,12 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
       case 'dop': return (c) => <DesenDopDrept c={c} adancime={adancimeRand} gaura={p.locasInc === 'gaura'} dop={p.dopInc} sprijin={p.sprijinInc}
         joc={citesteNumar(p.jocInc)} fierastrau={citesteNumar(p.fierastrauInc)} treapta={p.treaptaInc} d={citesteNumar(p.adancimeTreapta)}
         s={citesteNumar(p.latimeTreapta)} />;
+      // Textura (felia 17.A↑d): rândurile de sus, scobiturile din lateral, cu forma lucrării.
+      case 'randuri': return (c) => <DesenRanduriTextura c={c} unghi={citesteNumar(p.unghiTextura ?? '')} pas={citesteNumar(p.pasLateral)}
+        diametru={citesteNumar(p.diametruScula)} />;
+      case 'scobituri': return (c) => <DesenScobituri c={c} forma={p.formaTextura ?? 'arc'} lungimeMin={citesteNumar(p.lungimeMinTextura ?? '')}
+        lungimeMax={citesteNumar(p.lungimeMaxTextura ?? '')} suprapunere={citesteNumar(p.suprapunereTextura ?? '')} adancime={citesteNumar(p.adancime)}
+        adancimeMin={citesteNumar(p.adancimeMinTextura ?? '')} />;
       case 'urechi': return (c) => <DesenUrechi c={c} urechi={p.urechi && !nuProfil} mod={p.modUrechi} numar={citesteNumar(p.numarUrechi)}
         alese={o.valori.urechi?.alese ?? 0} latime={citesteNumar(p.latimeUreche)} grosime={citesteNumar(p.grosimeUreche)} grosimeFoaie={grosimeFoaie} />;
       default: return undefined;
@@ -342,6 +353,15 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
               : v === 'incrustatie-drept' ? { ...fara, tip: 'buzunar', incrustatieDreapta: true }
                 // Teșirea nouă (felia 16.B↑d-4): pasul lateral 10 % din freză, ca rolul din Tăierea; peretele rămâne cel scris.
                 : v === 'tesire' ? (p.tip === 'tesire' ? {} : { ...fara, tip: 'tesire', pasLateral: text(Math.round(citesteNumar(p.diametruScula) ?? 6) / 10) })
+                  // Textura nouă (felia 17.A↑d): valorile rolului din Tăierea, din freza rândului: adâncimea cel mult 1 mm și cel mult
+                  // pasul, rândurile la 2·D / 3, sămânța piesei; valorile scrise înainte pe rând rămân.
+                  : v === 'textura' ? (p.tip === 'textura' ? {} : ((d, pas) => {
+                    const adancime = Math.min(ADANCIME_TEXTURA, pas);
+                    return {
+                      ...fara, tip: 'textura' as const, adancime: text(adancime), pasLateral: text(pasLateralTextura(d)),
+                      ...(p.unghiTextura === undefined ? campuriTextura(texturaImplicita(d, adancime, o.samanta ?? 1), text) : {}),
+                    };
+                  })(citesteNumar(p.diametruScula) ?? 6, citesteNumar(p.pas) ?? ADANCIME_TEXTURA))
                   : v === 'buzunar' || v === 'gaurire' || v === 'vcarve' ? { ...fara, tip: v } : { ...fara, tip: 'profil', latura: v });
           }}
           variante={[
@@ -353,6 +373,8 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
               { v: 'vcarve' as const, text: t('export.latura.vcarve'), nota: t('export.card.latura.vcarve') },
               // Teșirea (ADR 0306 §3, felia 16.B↑d-4): peretele de mai jos, la orice freză.
               { v: 'tesire' as const, text: t('export.latura.tesire'), nota: t('export.card.latura.tesire') },
+              // Textura (ADR 0307, felia 17.A↑d): scobiturile în rânduri, cu valorile de mai jos.
+              { v: 'textura' as const, text: t('export.latura.textura'), nota: t('export.card.latura.textura') },
               { v: 'incrustatie' as const, text: t('export.latura.incrustatie'), nota: t('export.card.latura.incrustatie') },
               { v: 'incrustatie-drept' as const, text: t('export.latura.incrustatie-drept'), nota: t('export.card.latura.incrustatie-drept') },
             ]),
@@ -767,6 +789,63 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
           </label>
           </div>
           )}
+      </div>);
+      // Rândurile texturii (felia 17.A↑d): unghiul față de X și distanța dintre ele.
+      case 'randuri': return (<div className="dx-rand">
+        <label title={t('export.unghi-textura.titlu')}>
+          {t('export.unghi-textura')}
+          <input type="text" inputMode="decimal" value={p.unghiTextura ?? ''} data-camp="unghi-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriTexturaGresite(p).includes('unghi-textura')} onChange={(ev) => { schimba(o.cheie, { unghiTextura: ev.target.value }); }} />
+        </label>
+        <label title={t('export.pas-lateral-textura.titlu')}>
+          {t('export.pas-lateral-textura')}
+          <input type="text" inputMode="decimal" value={p.pasLateral} data-camp="pas-lateral-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={!pasLateralTexturaBun(p.pasLateral)} onChange={(ev) => { schimba(o.cheie, { pasLateral: ev.target.value }); }} />
+        </label>
+      </div>);
+      // Scobiturile (felia 17.A↑d): forma, lungimile, suprapunerea, adâncimea cea mai mică și „Altă variantă” (o sămânță nouă).
+      case 'scobituri': return (<div className="dx-rand">
+        <Cartonase data-camp="forma-textura" poze="forma-textura" eticheta={t('export.forma-textura')} nume={`forma-textura-${o.cheie}`}
+          valoare={p.formaTextura ?? 'arc'} oprit={doarCitire} titlu={t('export.forma-textura.titlu')}
+          onAlege={(v: 'arc' | 'v') => { schimba(o.cheie, { formaTextura: v }); }}
+          variante={[
+            { v: 'arc' as const, text: t('export.forma-textura.arc'), nota: t('export.card.forma-textura.arc') },
+            { v: 'v' as const, text: t('export.forma-textura.v'), nota: t('export.card.forma-textura.v') },
+          ]} />
+        <label title={t('export.lungime-min-textura.titlu')}>
+          {t('export.lungime-min-textura')}
+          <input type="text" inputMode="decimal" value={p.lungimeMinTextura ?? ''} data-camp="lungime-min-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriTexturaGresite(p).includes('lungime-min-textura')} onChange={(ev) => { schimba(o.cheie, { lungimeMinTextura: ev.target.value }); }} />
+        </label>
+        <label title={t('export.lungime-max-textura.titlu')}>
+          {t('export.lungime-max-textura')}
+          <input type="text" inputMode="decimal" value={p.lungimeMaxTextura ?? ''} data-camp="lungime-max-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriTexturaGresite(p).includes('lungime-max-textura')} onChange={(ev) => { schimba(o.cheie, { lungimeMaxTextura: ev.target.value }); }} />
+        </label>
+        <label title={t('export.suprapunere-textura.titlu')}>
+          {t('export.suprapunere-textura')}
+          <input type="text" inputMode="decimal" value={p.suprapunereTextura ?? ''} data-camp="suprapunere-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriTexturaGresite(p).includes('suprapunere-textura')} onChange={(ev) => { schimba(o.cheie, { suprapunereTextura: ev.target.value }); }} />
+        </label>
+        <label title={t('export.adancime-min-textura.titlu')}>
+          {t('export.adancime-min-textura')}
+          <input type="text" inputMode="decimal" value={p.adancimeMinTextura ?? ''} data-camp="adancime-min-textura" disabled={doarCitire} className="unghi-v"
+            aria-invalid={campuriTexturaGresite(p).includes('adancime-min-textura')} onChange={(ev) => { schimba(o.cheie, { adancimeMinTextura: ev.target.value }); }} />
+        </label>
+        <button type="button" data-camp="varianta-textura" disabled={doarCitire} title={t('export.varianta-textura.titlu')}
+          onClick={() => { schimba(o.cheie, { samantaTextura: samantaUrmatoare(p.samantaTextura ?? 1) }); }}>
+          {t('export.varianta-textura')}
+        </button>
+      </div>);
+      // Marginea texturii (felia 17.A↑d): toată tăietura înăuntru sau centrul frezei pe desen.
+      case 'margine-textura': return (<div className="dx-rand">
+        <Cartonase data-camp="margine-textura" poze="margine-textura" eticheta={t('export.margine-textura')} nume={`margine-textura-${o.cheie}`}
+          valoare={p.margineTextura ?? 'inauntru'} oprit={doarCitire} titlu={t('export.margine-textura.titlu')}
+          onAlege={(v: 'inauntru' | 'centru') => { schimba(o.cheie, { margineTextura: v }); }}
+          variante={[
+            { v: 'inauntru' as const, text: t('export.margine-textura.inauntru'), nota: t('export.card.margine-textura.inauntru') },
+            { v: 'centru' as const, text: t('export.margine-textura.centru'), nota: t('export.card.margine-textura.centru') },
+          ]} />
       </div>);
       // Peretele teșirii (felia 16.B↑d-4): felul (linia frântă doar cât o are documentul), unghiul sau raza, pasul lateral.
       case 'perete': return (<div className="dx-rand">

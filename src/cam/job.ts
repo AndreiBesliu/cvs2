@@ -3,7 +3,7 @@ import { oglindeste } from '../model/parte.ts';
 import { conturDeTaiat } from './contur.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
-import { felFrezei, frezeleOperatiei, motivFormaPeOperatie } from '../model/formaFrezei.ts';
+import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
@@ -15,18 +15,22 @@ import {
   degrosareRelief, finisareRelief, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
 } from './reliefFinisare.ts';
-import { AXE_XYZ, type Miscare, type Program, type Scula } from '../ir/ir.ts';
+import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '../ir/ir.ts';
+import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
+import { planBanca, type GauraBanca } from './bancaPlan.ts';
+import { traseuBanca } from './bancaTraseu.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
 import { traseuGaurire } from './gaurire.ts';
-import { diametruCerc } from './gaurireFel.ts';
+import { diametruCerc, felGaurire } from './gaurireFel.ts';
 import { refuzIncrustatie } from './incrustatie.ts';
 import { cuGauriPrinFoaie, valoriIncrustatie } from '../model/incrustatie.ts';
 import { figuraDreapta, valoriBuzunarDrept } from './incrustatieDreapta.ts';
 import { traseuVcarve } from './vcarve.ts';
 import { punctInauntru, traseuPerna } from './perna.ts';
 import { traseuTesire } from './tesire.ts';
+import { razaTaieturii, traseuTextura } from './textura.ts';
 import { adancimiTreceri, profil } from './profil.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
@@ -176,6 +180,13 @@ function refuzFinisareSiBila(doc: Document): string | null {
       if (o.tip === 'tesire') {
         const straine = (['coborare', 'retragereCompleta', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
         if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale teșirii`;
+      }
+      // Textura din freză (ADR 0307): rândurile și scobiturile sunt doar ale ei; ea sapă o singură trecere de la față, fără ce e al
+      // altor operații.
+      if (o.textura !== undefined && o.tip !== 'textura') return `${unde}: valorile texturii sunt doar ale unei texturi`;
+      if (o.tip === 'textura') {
+        const straine = (['coborare', 'retragereCompleta', 'fundPlat', 'directie', 'rest', 'strategie', 'incrustatie'] as const).filter((k) => o[k] !== undefined);
+        if (straine.length > 0) return `${unde}: ${straine.join(', ')} ${straine.length === 1 ? 'e al' : 'sunt ale'} altor operații, nu ale texturii`;
       }
       if (o.finisare !== undefined && o.tip !== 'finisare') return `${unde}: valorile finisării sunt doar ale unei finisări a reliefului`;
       if (o.degrosare !== undefined && o.tip !== 'degrosare') return `${unde}: valorile degroșării sunt doar ale unei degroșări a reliefului`;
@@ -455,6 +466,11 @@ export type Regim = {
   readonly avans: number;
   readonly avansPlonjare: number;
   readonly zSigur: number;
+  /**
+   * Banca de burghie a mașinii (ADR 0309 §2, o setare a aplicației, ca Z-ul sigur): pornită, găurile în centru cât un burghiu
+   * al ei se fac cu ea, întâi (§3–§5). Lipsă sau oprită: programul de dinainte, octet cu octet.
+   */
+  readonly banca?: BancaBurghie;
 };
 
 export const REGIM_IMPLICIT: Regim = { turatie: TURATIE_IMPLICITA, avans: AVANS_IMPLICIT, avansPlonjare: PLONJARE_IMPLICITA, zSigur: Z_SIGUR_IMPLICIT };
@@ -594,6 +610,9 @@ export function programDinDocument(
       if (f.varf !== undefined && !(f.varf < t.scula.diametru)) {
         return { ok: false, motiv: `${t.idLume}: vârful frezei în V (T${t.scula.numar}), de ${f.varf} mm, trebuie să fie sub diametrul ei (Ø${t.scula.diametru})` };
       }
+      if (motivForma === 'v-pe-linie' && t.tip === 'gaurire') {
+        return { ok: false, motiv: `${t.idLume}: la o găurire, freza în V (T${t.scula.numar}) merge doar ca burghiu, cu vârful de cel puțin ${UNGHI_BURGHIU_MINIM}° (are ${f.unghi}°)` };
+      }
       if (motivForma === 'v-pe-linie') {
         const unde = t.tip === 'buzunar' ? 'într-un buzunar' : t.tip === 'gaurire' ? 'la o găurire' : 'pe o parte';
         return { ok: false, motiv: `${t.idLume}: freza în V (T${t.scula.numar}) taie pe linie sau într-un V-carve; ${unde}, peretele n-ar ieși unde e desenat` };
@@ -676,6 +695,14 @@ export function programDinDocument(
     }
     if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: teșirea cere contururi închise, iar calea e deschisă` };
   }
+  // Textura (ADR 0307), ca teșirea: înăuntrul contururilor închise, fără nimic din profil.
+  for (const t of taieturi) {
+    if (t.tip !== 'textura') continue;
+    if (t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) {
+      return { ok: false, motiv: `${t.idLume}: o textură sapă înăuntrul contururilor, fără urechi, rampă, intrări, degajări sau despărțire` };
+    }
+    if (esteCaleDeschisa(t.forma)) return { ok: false, motiv: `${t.idLume}: textura cere contururi închise, iar calea e deschisă` };
+  }
   // Căile deschise (ADR 0037 §9): laturile care nu se potrivesc cu `inchis`, ce vine mai târziu pe ele și calea degenerată,
   // refuzate cu motiv înaintea regiunii (o cale deschisă n-are arie, deci nu poate fi inel) și a oricărui traseu.
   const refuz = refuzDeschise(taieturi, contururi);
@@ -685,6 +712,38 @@ export function programDinDocument(
   if (!regiune.ok) return { ok: false, motiv: regiune.motiv };
   const miscari: Miscare[] = [];
   const avertismente: string[] = [];
+  // Banca de burghie (ADR 0309 §3–§5): găurile în centru cu un burghiu de diametrul lor (și cu capul deasupra feței la fund)
+  // se fac cu banca, întâi, cât piesele sunt prinse de foaie; restul, cu freza rândului, ca până acum.
+  const laBanca = new Set<number>();
+  let bancaIR: BancaIR | undefined;
+  const banca = regim.banca;
+  if (banca?.pornita) {
+    if (problemeBanca(banca).length > 0) return { ok: false, motiv: 'banca de burghie are o greșeală (Setări › Banca de burghie)' };
+    const gauri: GauraBanca[] = [];
+    for (const [it, t] of taieturi.entries()) {
+      if (t.tip !== 'gaurire' || t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) continue;
+      const cerc = cercInLume(t);
+      if (typeof cerc === 'string') continue;
+      if (felGaurire(cerc.diametru, t.scula.diametru, t.scula.forma?.tip === 'v') !== 'ciocanire') continue;
+      gauri.push({
+        id: String(it), x: cerc.centru.x, y: cerc.centru.y, diametru: cerc.diametru, adancime: t.adancime, pas: t.pas,
+        retragere: operatieDe(t)?.retragereCompleta ?? 1,
+      });
+    }
+    const plan = planBanca(gauri, banca.burghie);
+    if (plan.coborari.length > 0) {
+      const tr = traseuBanca(plan.coborari, { zSigur: regim.zSigur, avansPlonjare: regim.avansPlonjare, pauza: banca.pauza });
+      if (typeof tr === 'string') return { ok: false, motiv: `banca de burghie: ${tr}` };
+      for (const m of tr) miscari.push(m);
+      for (const c of plan.coborari) for (const x of c.perechi) laBanca.add(Number(x.gaura));
+      bancaIR = {
+        burghie: banca.burghie.map((u) => ({
+          numar: u.numar, dx: u.dx, dy: u.dy, dz: u.dz, diametru: u.diametru, unghi: u.unghi, coboara: u.coboara, ridica: u.ridica,
+        })),
+        pornire: banca.pornire, oprire: banca.oprire,
+      };
+    }
+  }
   // Finisarea pusă de mână înaintea degroșării aceluiași relief (ADR 0313 §4): programul rămâne bun, dar degroșarea taie aproape
   // doar aer.
   for (const { finisare: fi, degrosare: de } of finisariInainteaDegrosarii(pasi)) {
@@ -819,6 +878,8 @@ export function programDinDocument(
   // Teșirile făcute (ADR 0306 §3): contururile unei operații dintr-o instanță sunt o singură regiune, citită par-impar.
   const cheieTesire = (u: Taietura): string => `${u.instanta}\u0000${u.piesa}\u0000${u.operatie}`;
   const tesiriFacute = new Set<string>();
+  // Texturile făcute (ADR 0307): ca teșirea, contururile unei operații dintr-o instanță sunt o singură regiune.
+  const texturiFacute = new Set<string>();
   // Incrustațiile cu pereți drepți făcute (ADR 0171): ca la V-carve, o regiune pe piesă, instanță și valori.
   const cheieDreapta = (u: Taietura): string => {
     const o = operatieDe(u);
@@ -861,6 +922,8 @@ export function programDinDocument(
           : `${t.idLume}: adâncimea ${t.adancime} mm trece de grosimea foii (${grosime} mm)`,
       };
     }
+    // Găurită de bancă, mai sus (ADR 0309 §5).
+    if (laBanca.has(it)) continue;
     // V-carve-ul (ADR 0090): contururile operației din instanța ei sunt o singură regiune par-impar (literele, cu golurile
     // lor), săpată cu freza în V pe axa ei medială. Ca buzunarul, nu e inel al regiunii păstrate și stă în regiune prin
     // construcție (raza exactă în fiecare punct).
@@ -960,6 +1023,36 @@ export function programDinDocument(
       for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
       continue;
     }
+    // Textura din freză (ADR 0307): rândurile peste regiunea operației, cu scobiturile din sămânță, o singură trecere de la față.
+    if (t.tip === 'textura') {
+      const cheie = cheieTesire(t);
+      if (texturiFacute.has(cheie)) continue;
+      texturiFacute.add(cheie);
+      const op = operatieDe(t);
+      const tx = op?.textura, pasLateral = op?.pasLateral;
+      if (!tx || pasLateral === undefined) return { ok: false, motiv: `${t.idLume}: textura n-are valorile ei sau pasul lateral` };
+      const ale = taieturi.filter((u) => u.tip === 'textura' && cheieTesire(u) === cheie);
+      const rt = regimFrezei(t.scula, regim);
+      const r = traseuTextura({
+        contururi: ale.map(conturDe), scula: { diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) },
+        adancime: t.adancime, adancimeMin: tx.adancimeMin, pas: t.pas, pasLateral, unghi: tx.unghi,
+        lungimeMin: tx.lungimeMin, lungimeMax: tx.lungimeMax, suprapunere: tx.suprapunere, samanta: tx.samanta,
+        forma: tx.forma, margine: tx.margine, avans: rt.avans, avansPlonjare: rt.avansPlonjare, zSigur: regim.zSigur,
+      });
+      if (!r.ok) return { ok: false, motiv: `${t.idLume}: ${r.motiv}` };
+      // „Centrul pe desen” (ADR 0307 §3): textura iese peste margine cu raza tăieturii la d_max; discul ei nu intră în altă piesă.
+      if (tx.margine === 'centru') {
+        const contururiT = ale.map(conturDe);
+        const incalcare = verificaBanda(regiune.regiune, t.idLume, punctInauntru(contururiT), contururiT, razaTaieturii({ diametru: D, ...(t.scula.forma ? { forma: t.scula.forma } : {}) }, t.adancime), pereti, 'textura');
+        if (incalcare) return { ok: false, motiv: incalcare };
+      }
+      montata(t);
+      const nume = `${t.idLume}${ale.length > 1 ? ` (+${ale.length - 1})` : ''}`;
+      miscari.push({ tip: 'eticheta', text: `${nume}: textură, ${r.statistici.taieturi} scobituri, până la ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      for (const m of r.miscari) miscari.push(m);
+      for (const a of r.avertismente) avertismente.push(`${t.idLume}: ${a}`);
+      continue;
+    }
     // Găurirea (ADR 0087): în centru, în pași, pe un cerc cât freza; în elice, pe perete, pe unul mai mare. Ca buzunarul, nu
     // e inel al regiunii păstrate (scoate material doar din cercul ei) și stă în cerc prin construcție.
     if (t.tip === 'gaurire') {
@@ -972,10 +1065,11 @@ export function programDinDocument(
       const g = traseuGaurire({
         centru: cerc.centru, diametru: cerc.diametru, diametruScula: D, adancime: t.adancime, pas: t.pas,
         retragereCompleta: op?.retragereCompleta ?? 1, trigonometric: t.sens === 'urcare', ...regimFrezei(t.scula, regim),
+        burghiu: t.scula.forma?.tip === 'v',
       });
       if (!g.ok) return { ok: false, motiv: `${t.idLume}: ${g.motiv}` };
       montata(t);
-      miscari.push({ tip: 'eticheta', text: `${t.idLume}: cerc, găurire${g.fel === 'elice' ? ' în elice' : ''}, ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
+      miscari.push({ tip: 'eticheta', text: `${t.idLume}: cerc, găurire${g.fel === 'elice' ? ' în elice' : t.scula.forma?.tip === 'v' ? ' cu burghiul' : ''}, ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
       for (const m of g.miscari) miscari.push(m);
       continue;
     }
@@ -1378,6 +1472,7 @@ export function programDinDocument(
   }
   const program: Program = {
     axe: AXE_XYZ, scula: initiala ?? scula, turatie: regimFrezei(initialaDoc ?? primaScula, regim).turatie, zSigur: regim.zSigur, miscari,
+    ...(bancaIR ? { banca: bancaIR } : {}),
   };
   // Tăișul (ADR 0300 §5): nicio freză nu coboară mai adânc decât el, pe tot ce taie (treceri, rampe, elice, supracursă).
   const peste = refuzTais(program, freze);

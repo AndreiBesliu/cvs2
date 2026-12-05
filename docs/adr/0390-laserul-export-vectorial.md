@@ -1,0 +1,124 @@
+# ADR 0390: Laserul ca export vectorial pentru LightBurn și RDWorks
+
+**Starea:** propus pe 05.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), după burghiele multiple (ADR
+0309), la „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). Primul număr al intervalului
+0390–0399, dat liniei de sesiunea principală pe 05.12. **Linia merge înainte cu recomandările** (regula din 25.11 și 27.11);
+răspunsurile owner-ului pot schimba orice felie care nu e încă unită. Rândul din prag (`ACOPERIRE-ARTCAM-DESKPROTO.md`):
+„Laser: tăiere / gravare, plus laser 3D în felii pe Z”, cu decizia din 07.10 (`BRIEF.md` §12): laserul owner-ului e o mașină
+separată, cu controler **Ruida (CO2)**, folosită cu RDWorks sau LightBurn, deci rândul din v1 e **un export vectorial**, cu
+**straturi pe culori, câte una pentru fiecare setare de putere și viteză**, și feliile pe Z ca straturi sau fișiere. **Fără cod
+Ruida propriu** (formatul nu e documentat public; regula exclude reverse engineering-ul). G-code-ul de laser pentru GRBL rămâne în
+v1.x.
+
+## Ce e azi
+
+- **Exportul 2D** (ADR 0088, ADR 0089; fereastra „Exportă”, ADR 0294): DXF R2007, SVG, PDF și EPS, cu entitățile exacte (cercul,
+  polilinia cu `bulge`, Bézier-ul ca SPLINE), în coordonatele foii, cu **straturile = rolurile** (EXTERIOR, INTERIOR, PE_LINIE,
+  PE_O_PARTE, BUZUNAR, GAURIRE, FARA_OPERATIE; FOAIE și COTE la cerere), fiecare cu culoarea lui (`CULORI_SVG`, ACI în DXF).
+- Culorile de azi sunt alese pentru citit în CAD, nu pentru un program de laser: LightBurn și RDWorks fac straturile **după
+  culoare**, deci un fișier de azi intră acolo cu straturile amestecate sau cu culori care nu se potrivesc paletei.
+
+## Ce fac alții (referință funcțională)
+
+- **LightBurn** face câte un strat pe fiecare culoare a paletei lui (00, 01, …; plus straturile de unelte, T1 și T2). La import (SVG, DXF, AI), o culoare din fișier merge pe stratul paletei cu aceeași culoare; o culoare din afara paletei, pe
+  cea mai apropiată (de aici ciocniri: două culori apropiate ajung pe același strat). Puterea, viteza, trecerile și felul stratului
+  (linie, umplere, imagine) sunt ale stratului din LightBurn, nu ale fișierului; un atelier le ține în **biblioteca de materiale**
+  a LightBurn. Decalajul razei fasciculului (kerf) e tot o setare a stratului. *Valorile RGB exacte ale paletei nu le-am putut citi
+  din documentația LightBurn (gazda nu e accesibilă din container): se verifică pe LightBurn-ul owner-ului, înaintea feliei care le
+  scrie (§3).*
+- **RDWorks** (controlerele Ruida) face la fel: straturi pe culoare, cu puterea și viteza ale stratului; importă DXF și AI (SVG-ul,
+  după versiune: de verificat pe RDWorks-ul owner-ului).
+- **Programele CAM pentru lemn** exportă pentru laser doar vectori, iar „sensul” fiecărui vector (tăiere, marcare, gravare) îl dă
+  culoarea.
+
+## Decizia (propusă)
+
+### §1 Laserul e un format al ferestrei „Exportă”
+
+Lângă G-code, DXF, SVG, PDF și EPS, cartonașul **Laser**: un fișier de vectori pentru LightBurn sau RDWorks, nu un program. Aplicația
+nu vorbește cu controlerul Ruida și nu scrie puterea în fișier: puterea, viteza și trecerile rămân ale programului laserului (§2).
+Documentul nu se schimbă.
+
+### §2 Straturile laserului, din rolul CNC
+
+Fiecare formă a foii primește un strat al laserului după ce face pe lemn (rolul de azi, ADR 0112):
+
+| Strat laser | Din rolurile | Ce face în programul laserului |
+|---|---|---|
+| **Tăiere** | exterior, interior, pe o parte (cât foaia sau mai adânc decât grosimea dată) | taie prin material |
+| **Marcare** | pe linie (și gravarea pe linie cu freza în V) | o linie arsă, fără să taie |
+| **Gravare** | buzunar, V-carve, teșire, textura, pernă | umplerea suprafeței dinăuntru |
+| (nimic) | fără operație, găurire, relief, model 3D | nu iese în fișier |
+
+Fereastra arată tabelul straturilor (culoarea, numele, câte forme), cu schimbarea stratului unei forme sau a unui rol întreg doar
+pentru export (nu intră în document). **Puterea și viteza nu se scriu în fișier:** fereastra spune, lângă fiecare culoare, ce
+înseamnă; omul își pune o dată setarea în LightBurn (biblioteca de materiale) sau în RDWorks.
+
+### §3 Culorile
+
+Straturile laserului iau **primele culori ale paletei LightBurn** (00 Tăiere, 01 Marcare, 02 Gravare, în ordinea paletei), cu
+valorile RGB exacte ale paletei, ca LightBurn să le pună fiecare pe stratul ei fără potrivirea „cea mai apropiată”. Valorile se
+scriu în cod abia după ce sunt citite din LightBurn-ul owner-ului (paleta exportată ca fișier, sau citite în fereastra stratului),
+cu sursa lângă ele; până atunci, proba judecă doar că straturile au culori diferite și stabile. În DXF, culoarea exactă (codul 420)
+și ACI-ul cel mai apropiat (codul 62), ca la cote.
+
+### §4 Geometria și formatele
+
+- **Aceleași entități exacte ca exportul 2D** (ADR 0088): cercul ca cerc, arcele ca arce, Bézier-ul exact; în mm, cu originea foii.
+  Laserul taie **pe linia desenului**: nu decalăm cu raza fasciculului (e setarea stratului în LightBurn, „Kerf offset”).
+- **SVG implicit** (LightBurn), **DXF** la alegere (RDWorks; și LightBurn), cu un grup sau un strat pe stratul laserului; liniile
+  fără umplere (felul „umplere” e al stratului în programul laserului).
+- **Ordinea:** pe fiecare piesă, contururile dinăuntru înaintea celui de afară (ce cade din piesă se taie întâi), deși LightBurn are
+  și opțiunea lui pentru asta.
+- Foaia (contur) și cotele nu ies decât la cerere, pe un strat al lor, „fără ieșire” (ca LightBurn să nu le taie).
+
+### §5 Laserul 3D în felii pe Z (mai târziu)
+
+Feliile unui relief sau ale unui model 3D la pași pe Z, ca straturi ale laserului (câte o culoare pe felie) sau câte un fișier pe
+felie, vin într-o felie a lor, după primele trei, cu secțiunile din `src/model3d/sectiuni.ts` (ADR 0342) și din relief. Ce alege
+owner-ul hotărăște forma (întrebarea 5).
+
+### §6 Probele
+
+- **Oracolul independent e Python** (ca exportul 2D: ezdxf pentru DXF, un cititor SVG), pe corpusul exportului 2D cu rolurile
+  amestecate: fiecare formă cu rol iese o dată, pe stratul laserului din tabelul §2, cu geometria egală cu cea a exportului 2D
+  (aceleași entități, în aceeași poziție); fără operație, găurire, relief, model: absente; contururile dinăuntru înaintea celui
+  de afară; culorile straturilor diferite între ele.
+- **Fără laser:** exportul 2D de azi, octet cu octet (DXF, SVG, PDF, EPS).
+- **Pe laserul owner-ului:** placa laserului (placaj de 3 mm: o piesă tăiată cu o gaură, o marcare, o gravare), cu fișa ei; tăierea e
+  a owner-ului.
+
+### §7 Feliile
+
+| Felia | Ce aduce | Documentul |
+|---|---|---|
+| 17.D↑a | straturile laserului (§2, pur), SVG și DXF cu culorile lor (§3, §4), oracolul Python | neschimbat |
+| 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
+| 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului) | neschimbat |
+| 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
+
+## Ce am respins
+
+- **Un fișier de proiect LightBurn (`.lbrn`) cu puterea și viteza:** formatul nu e documentat public; l-am scrie ghicind (regula
+  exclude reverse engineering-ul), iar o versiune nouă de LightBurn l-ar putea strica.
+- **Cod Ruida (`.rd`) propriu:** decizia din 07.10.
+- **Un rol „laser” nou în Tăierea, în document (v42):** aceeași piesă se face pe CNC sau pe laser; rolul CNC spune deja ce face
+  fiecare formă, iar o schimbare pentru laser ține doar de export. Se redeschide dacă un atelier lucrează doar cu laserul.
+
+## Întrebările pentru owner (cu recomandarea întâi)
+
+1. **De unde vin straturile laserului:** a) din rolul CNC al fiecărei forme (tabelul §2), cu schimbarea în fereastră doar pentru
+   export; b) un rol laser nou în Tăierea, ținut în document (v42). *Recomandat: a.*
+2. **Puterea și viteza:** a) rămân în LightBurn / RDWorks (biblioteca de materiale), iar fereastra spune ce înseamnă fiecare
+   culoare; b) și o fișă tipărită cu culorile și valorile scrise de om. *Recomandat: a (b, mai târziu, dacă e nevoie).*
+3. **Culorile:** a) paleta LightBurn, cu valorile citite din LightBurn-ul tău; b) culorile de azi ale exportului 2D. *Recomandat: a.*
+4. **Formatul implicit:** a) SVG (LightBurn), cu DXF la alegere (RDWorks); b) doar DXF. *Recomandat: a.* Folosești LightBurn sau
+   RDWorks pe laserul tău?
+5. **Feliile pe Z:** a) câte un strat (o culoare) pe felie, într-un singur fișier; b) câte un fișier pe felie. *Recomandat: a, cât
+   încap în paleta programului laserului, altfel b.*
+
+## Se redeschide dacă
+
+- owner-ul răspunde altfel la întrebări;
+- LightBurn sau RDWorks citesc altfel culorile decât spune §3 (atunci, culorile după ce vede laserul lui);
+- un atelier cere puterea în fișier, cu un format documentat.

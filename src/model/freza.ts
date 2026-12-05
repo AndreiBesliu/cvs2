@@ -26,11 +26,11 @@ export type FelFreza = (typeof FELURI_FREZA)[number];
 /**
  * Felurile pe care CAM-ul le taie azi (ADR 0302 §2): plata, V-ul, gravarea, bila (ADR 0312: pe finisarea reliefului și, din
  * 16.A↑e-3, pe linie) și, din 16.A↑e-4, toroidala (ADR 0303: pe linie); profilurile (16.A↑f-3) și silueta desenată (16.A↑f-5),
- * ca profil desenat (ADR 0304); unde merge fiecare judecă `motivFormaPeOperatie`.
- * Celelalte (conica cu vârf rotund, burghiul, profilurile) stau în bibliotecă și în catalog, „în curând”, dar nu se aleg în
- * proiect până la CAM-ul lor.
+ * ca profil desenat (ADR 0304), iar din 17.C↑a burghiul (ADR 0309 §1: forma V a vârfului, doar pe găurire); unde merge fiecare
+ * judecă `motivFormaPeOperatie`. Conica cu vârf rotund stă în bibliotecă și în catalog, „în curând”, dar nu se alege în proiect
+ * până la CAM-ul ei.
  */
-export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila', 'toroidala', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata'] as const;
+export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila', 'toroidala', 'burghiu', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata'] as const;
 export const areCam = (fel: FelFreza): boolean => (FELURI_CU_CAM as readonly FelFreza[]).includes(fel);
 
 /** Câmpurile unei freze, fără nume (frezele de pornire își primesc numele de la fereastră, în limba omului). */

@@ -18,14 +18,19 @@ export const diametruCerc = (raza: number, m: { readonly a: number; readonly b: 
 
 /**
  * Cum găurește lucrarea un cerc de Ø`Dc` cu freza de Ø`D`: ciocănirea în centru (cercul cât freza, ± `TOLERANTA_GAURA`), elicea
- * pe perete (până la 2·D), sau refuzul: `mic` (cercul mai mic decât freza) și `mare` (peste 2·D, în centru ar rămâne un miez:
- * e un buzunar). `gresit`: un diametru care nu e pozitiv.
+ * pe perete (până la 2·D), sau refuzul: `mic` (cercul mai mic decât freza), `mare` (peste 2·D, în centru ar rămâne un miez:
+ * e un buzunar) și `burghiu` (cu un burghiu, cercul mai mare decât el). `gresit`: un diametru care nu e pozitiv.
  */
-export type FelGaurire = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'gresit';
+export type FelGaurire = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'burghiu' | 'gresit';
 
-export function felGaurire(Dc: number, D: number): FelGaurire {
+/**
+ * `burghiu` (ADR 0309 §1): găurirea cu un burghiu (o freză în V la găurire), care găurește doar în centru; un cerc mai mare decât
+ * el dă `burghiu` (refuzat), nu elicea.
+ */
+export function felGaurire(Dc: number, D: number, burghiu = false): FelGaurire {
   if (!(D > 0) || !(Dc > 0)) return 'gresit';
   if (Dc < D - TOLERANTA_GAURA) return 'mic';
+  if (burghiu && Dc - D > TOLERANTA_GAURA) return 'burghiu';
   if (Dc > 2 * D) return 'mare';
   return Dc - D <= TOLERANTA_GAURA ? 'ciocanire' : 'elice';
 }

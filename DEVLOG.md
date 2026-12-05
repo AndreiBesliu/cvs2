@@ -19413,6 +19413,182 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
   documente.
 
+## 2026-12-05 — 17.A↑a: textura din freză, lucrarea pură (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (după etapa 16; ADR 0307, propus, cu recomandările). **Started:** 05.12, 14:45, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 15:35 (porțile în CI).
+
+- **Pragul la zi:** rândurile canelurilor, teșirii și Raised Round, ale frezelor desenate și roundover-ului (erau „de făcut”) și
+  al bibliotecii de freze.
+- **ADR 0307 propus:** textura din freză (etapa 17), cu cinci întrebări pentru owner; linia merge cu recomandările.
+- **Lucrarea pură:** `src/cam/textura.ts` (rândurile, intervalele, scobiturile din sămânță, arcul sau V-ul, marginea, drumul,
+  avansul, refuzurile). Probele: `test/unit/textura.test.ts`, 13, cu oracolul simulării.
+- **Otrăvurile:** `17.A-a.py`, 24 / 24, plus martorul.
+- **Documentul nu se schimbă** (v41 vine în 17.A↑b); aplicația nu cheamă încă lucrarea.
+
+## 2026-12-05 — 17.A↑b: textura în document (v41) și în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, „Documentul (v41)”). **Started:** 05.12, 15:40, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 16:45 (porțile în CI).
+
+- **Documentul v41:** operația `tip: 'textura'`, cu `pasLateral` și câmpul `textura`; migrarea v40 → v41 doar pe număr, cu
+  ciocnirea. v41 e cerut sesiunii principale; folosit cât vine răspunsul.
+- **Lucrarea:** `src/cam/job.ts` leagă `traseuTextura`; „Centrul pe desen” nu intră în altă piesă; fără rând în fereastra
+  exportului până la 17.A↑d.
+- **Probele:** oracolul documentului (TX01–TX06, TX0–TX19), corpusul de aur la v41, `test/unit/textura.program.test.ts` (6).
+  Suita unitară întreagă: opt probe ale plajei versiunilor, urcate la 41.
+- **Otrăvurile:** `17.A-b.py`, 29 / 29, plus martorul.
+
+## 2026-12-05 — 17.A↑d: rândul texturii în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 17:00, pe `wip/16.B-etapa16`.
+**Completed:** 05.12, 17:40 (porțile în CI).
+
+- **Fereastra:** cartonașul „textură”, cu grupurile Rândurile, Scobiturile și Marginea; trecută pe textură, o operație primește
+  valorile rolului din Tăierea (cu sămânța piesei). Exportă îmbină textura rândului peste cea din document (octet cu octet fără
+  schimbare). Desenul scobiturii, din formulele lucrării, cu proba față de `traseuTextura`. Manualul, în ambele limbi.
+- **Probele:** `export.textura.test.ts` (5), desenul și grupurile; `export.textura.spec.ts` (2, cu programul ferestrei egal cu
+  al rolului); cartonașele tăieturii, 10.
+- **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
+
+## 2026-12-05 — 17.B↑a-2: reparațiile din recenzia 47557740877 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 17.A↑e–17.C↑d: o problemă importantă (benzile), cu proba întâi, plus două
+mărunțișuri; și cel al recenziei reparațiilor (numărul probelor din ADR 0307). **Started:** 05.12, 21:13. **Completed:** 05.12,
+21:30 (porțile în CI).
+
+- **Benzile pe o foaie următoare cu altă orientare** (`src/model/asezare.ts`): bucățile se sortau o singură dată, după grosimea
+  pe foaia țintă; pe o foaie goală următoare cu benzile pe cealaltă direcție, o bucată lată intra într-o bandă îngustă, iar
+  banda următoare începea peste ea. Acum fiecare foaie își sortează coada după grosimea pe ea, cu ordinea aleasă la egalitate
+  (foaia țintă și foile noi, ca înainte; placa 17, octet cu octet). Probele întâi, roșii pe codul de dinainte: o foaie
+  următoare în picioare, pe hârtie; 80 de cazuri la întâmplare cu ținta ocupată și o foaie următoare de altă mărime și
+  orientare. **Otrăvurile:** `17.B-a2.py`, 5 / 5, plus martorul; B01 și B02 din `17.B-a.py`, mutate pe sortarea nouă, prinse.
+- **Mărunțișurile:** nota băncii pe un post fără ieșiri spune că exportul se oprește doar dacă măcar o gaură ajunge la bancă (și
+  manualul, cu proba e2e); ADR 0309 §4 numește precizarea ordinii la egalitate (urma lui 17.C↑b–d era deja pe vârf); ADR 0307,
+  numărul probelor (15, 6).
+
+## 2026-12-05 — 17.A↑a-2: reparațiile din recenzia 47550282349 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 17.A↑a–d: două probleme importante, cu proba întâi, plus un mărunțiș.
+**Started:** 05.12, 20:52. **Completed:** 05.12, 20:59 (porțile în CI).
+
+- **Abscisele arcului** (`src/cam/textura.ts`): un rând exact prin vârful dintre două arce avea capătul numărat de două ori
+  (pe un cerc drept, rândul cel mai lat lipsea; cu o gaură, se tăia gaura). Arcul, pe bucăți monotone pe Y, cu regula
+  semideschisă. Probele întâi (roșii pe codul de dinainte): cercul cu și fără gaură, pe hârtie și pe oracol; rombul, „D”-ul,
+  cercul din cubice.
+- **Distanța dintre rânduri:** fereastra, ca ușa, (0, 50] (`pasLateralTexturaBun`); proba fereastră = ușă, e2e la 60 (panoul
+  Tăierea o refuza deja prin acțiune). **Otrăvurile:** `17.A-a2.py`, 6 / 6, plus martorul (R07, echivalentă, scoasă cu codul ei).
+- **Proba benzii:** refuzul e prudent, spus în probă și în ADR 0307. `main` (`b3c00c2c`) adus.
+
+## 2026-12-05 — 17.D↑: ADR 0390 propus, laserul ca export vectorial (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (laserul, decizia din 07.10: export vectorial pentru LightBurn /
+RDWorks, fără cod Ruida). **Started:** 05.12, 20:55. **Completed:** 05.12, 21:05 (doar documentul).
+
+- **ADR 0390** propus (primul din intervalul 0390–0399, dat de sesiunea principală): cartonașul „Laser” în fereastra
+  „Exportă”; straturile din rolul CNC (tăiere, marcare, gravare) cu culorile paletei LightBurn; SVG și DXF cu entitățile
+  exacte; puterea și viteza rămân ale programului laserului; feliile pe Z mai târziu. Cinci întrebări; linia merge cu
+  recomandările. Valorile RGB ale paletei LightBurn nu s-au putut citi din container (gazda documentației nu e permisă): se
+  verifică pe LightBurn-ul owner-ului înaintea feliei care le scrie.
+
+## 2026-12-05 — 17.C↑d: programul băncii de burghie (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (burghiele multiple, ADR 0309 §5). **Started:** 05.12, 20:08,
+pe `wip/16.B-etapa16`. **Completed:** 05.12, 20:44 (porțile în CI).
+
+- **IR:** `banca` (motorul) și `burghie` (cele coborâte), `Program.banca`; împachetarea pentru worker.
+- **Lucrarea:** găurile în centru cât un burghiu al băncii, grupate (17.C↑c), întâi (`src/cam/bancaTraseu.ts`), fără freză.
+- **Postul:** grblHAL și FluidNC (restul refuză, cu motiv); `G4 P0` înaintea codurilor; axul amânat; fișierul băncii primul.
+- **Simularea, estimarea, fereastra exportului** (nota lângă post). Oracolul pe G-code (`judecaProgramBanca`).
+- **Probele:** `banca.post` (8), `banca.simulare` (2), `banca.traseu` (3), `banca.program` (6), `banca.export.spec.ts`.
+  **Otrăvurile:** `17.C-d.py`, 24 / 24 (D09 și D19, prinse după probe noi). Înaintea raportului, `main` (`c34b82da`) adus:
+  corpusul de aur, v41 peste v40-ul nou (vaza la 18 mm), cerut de sesiunea principală.
+
+## 2026-12-05 — 17.C↑c: gruparea găurilor pe bancă (Model: Claude Opus 5.5)
+
+**Prompt:** același. **Started:** 05.12, 19:59. **Completed:** 05.12, 20:01 (raportată cu 17.C↑d).
+
+- **Planul** (`src/cam/bancaPlan.ts`, pur, ADR 0309 §4): coborârile lacome, fiecare gaură o dată, niciun burghiu peste un loc
+  fără gaura lui, capul deasupra feței. **Oracolul independent** (`test/oracles/banca.ts`); `banca.plan.test.ts` (6).
+
+## 2026-12-05 — 17.C↑b: banca de burghie în Setări (Model: Claude Opus 5.5)
+
+**Prompt:** același. **Started:** 05.12, 19:54. **Completed:** 05.12, 20:08 (raportată cu 17.C↑d).
+
+- **Modelul** (`src/model/bancaBurghie.ts`) și judecata codurilor, cu cele rezervate (M0–M6, M30, M60, M61); ținută în
+  browser (`cncvs2.banca`); secțiunea din Setări; manualul. **Probele:** `banca.model` (4), `banca.setari.spec.ts`.
+  **Otrăvurile:** `17.C-bc.py` (cu c), 24 / 24 (K15 și K20, prinse după probe noi).
+
+## 2026-12-05 — 17.B↑b-2: meniul de clic dreapta nu iese din zona liberă (Model: Claude Opus 5.5)
+
+**Prompt:** completul de pe `99349fed` căzut la `import.spec.ts:521` (meniul cu „Taie cu ghilotina”, 6 px sub zonă, la 1280
+× 720). **Started:** 05.12, 20:14. **Completed:** 05.12, 20:34.
+
+- `max-height` al meniului cât zona, fără padding și margine (era doar 70vh / 32rem). `import.spec.ts` 23 / 23, celelalte
+  spec-uri ale meniului 58 / 58.
+
+## 2026-12-05 — 17.C↑a: găurirea cu burghiul (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (burghiele multiple, ADR 0309). **Started:** 05.12, 19:14, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 19:54 (porțile în CI).
+
+- **ADR 0309** propus (burghiele multiple: găurirea cu burghiul și banca de burghie), cu cinci întrebări; linia merge cu
+  recomandările.
+- **Găurirea cu burghiul:** freza în V de la 100° la găurire, doar în centru, cu adâncimea vârfului; cercul mai mare, refuzat.
+  Biblioteca, fereastra exportului, manualul.
+- **Probele:** `gaurire.burghiu.test.ts` (6), `gaurire.spec.ts`. **Otrăvurile:** `17.C-a.py`, 14 / 14.
+
+## 2026-12-05 — 17.B↑c: placa 17, partea ghilotinei (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308, §5). **Started:** 05.12, 18:58, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 19:14 (porțile în CI).
+
+- **Placa:** partea D (patru dreptunghiuri pe benzi, freza plată Ø6, T1), trecută prin „Taie cu ghilotina” în generator; al
+  treilea fișier, opt linii, câte trei treceri. T2 și T3, neschimbate.
+- **Probele:** `placa17.test.ts` (liniile pe hârtie, dreptunghiurile pe oracolul simulării, pasul pe material), aurul cu trei
+  fișiere. **Otrăvurile:** `17.B-c.py`, 9 / 9.
+
+## 2026-12-05 — 17.B↑b: „Taie cu ghilotina” (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308 §2). **Started:** 05.12, 18:45, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 18:58 (porțile în CI).
+
+- **Modelul:** `src/model/ghilotina.ts` (liniile, planul, comenzile): liniile comune ca despărțiri, profilele exterioare scoase.
+- **Acțiunea:** `document.ghilotina`, în meniul de clic dreapta și în paletă. Manualul, în ambele limbi.
+- **Probele:** `ghilotina.test.ts` (7, cu programul exportat pe oracolul simulării), `asezare.spec.ts`. **Otrăvurile:** `17.B-b.py`,
+  16 / 16.
+
+## 2026-12-05 — 17.B↑a: ghilotina, așezarea pe benzi (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). **Started:** 05.12, 18:33,
+pe `wip/16.B-etapa16`. **Completed:** 05.12, 18:45 (porțile în CI).
+
+- **ADR 0308** propus (ghilotina), cu cinci întrebări; linia merge cu recomandările.
+- **„Așază pe foi”:** „Așezarea: liberă / pe benzi (ghilotină)”; benzile de-a lungul laturii lungi, cele mai groase întâi, piesele
+  rămase ocupă o bandă întreagă; rotirea încearcă ambele orientări. Manualul, în ambele limbi.
+- **Probele:** oracolul ghilotinei, `asezare.ghilotina.test.ts` (8), `asezare.spec.ts`. **Otrăvurile:** `17.B-a.py`, 12 / 12.
+
+## 2026-12-05 — 17.A↑e: placa etapei 17, partea texturii (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 17:40, pe `wip/16.B-etapa16`.
+**Completed:** 05.12, 18:45 (porțile în CI).
+
+- **Placa:** MDF 18, 200 × 150, cu bila Ø6 și V90: A, textura regulată (10 scobituri de 10 pe fiecare din cele 6 rânduri);
+  B, textura rolului; C, textura în V, la 45°. Două fișiere (T2, T3), fișa cu amprentele și timpii.
+- **Probele:** `placa17.aur.test.ts` (octeții), `placa17.test.ts` (11: cotele pe oracol față de hârtie, rândurile, invariantele).
+- **Otrăvurile:** `17.A-e.py`, 16 / 16, plus martorul (P12, echivalentă, înlocuită).
+
+## 2026-12-05 — 17.A↑c: rolul „textură” în Tăierea (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, §9). **Started:** 05.12, 16:45, pe `wip/16.B-etapa16`.
+**Completed:** 05.12, 17:00 (porțile în CI).
+
+- **Rolul:** după pernă, pe contururi închise, o singură operație `textura`, cu valorile implicite din diametrul frezei și
+  sămânța din id-ul piesei (`src/model/texturaDoc.ts`); freza rămâne, profilul desenat devine bilă.
+- **Panoul:** `src/app/CampuriTextura.tsx` (rândurile, scobiturile, forma, marginea, „Altă variantă”). Manualul, în ambele limbi.
+- **Probele:** `rol.textura.test.ts` (8), `textura.spec.ts`; listele rolurilor din patru probe e2e.
+- **Otrăvurile:** `17.A-c.py`, 27 / 27, plus martorul.
+
 ## 2026-12-05 — Felia 3.Cw: fundul gol, cu tuburi, sub forma din cvs2 (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cv).

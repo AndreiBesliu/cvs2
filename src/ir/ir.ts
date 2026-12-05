@@ -59,7 +59,29 @@ export type Miscare =
    * Schimbarea sculei (ADR 0083, s8 §5.4): un eveniment, nu G-code; contractul o traduce într-una din cele 4 strategii.
    * După ea, poziția XY nu se mai știe (omul a mutat freza ca s-o schimbe), iar axul pornește cu turația noii scule.
    */
-  | { readonly tip: 'schimba-scula'; readonly scula: Scula; readonly turatie: number };
+  | { readonly tip: 'schimba-scula'; readonly scula: Scula; readonly turatie: number }
+  /**
+   * Banca de burghie (ADR 0309 §5): motorul ei pornit sau oprit. Programul o pornește înaintea primei coborâri și o oprește
+   * după ultima; între ele, scula din ax rămâne deasupra feței, iar axul principal stă oprit (îl pornește oprirea băncii).
+   */
+  | { readonly tip: 'banca'; readonly pornita: boolean }
+  /**
+   * Burghiele coborâte de acum (numerele băncii, ADR 0309 §5); lista goală le ridică pe toate. Poziția din program rămâne a
+   * vârfului sculei din ax: vârful burghiului b e la (x + dx_b, y + dy_b, z + dz_b). Pauza pistonului e o `pauza` separată.
+   */
+  | { readonly tip: 'burghie'; readonly jos: readonly number[] };
+
+/**
+ * Un burghiu al băncii, cum îl scrie postul (codurile, deja judecate de CAM) și îl taie simularea (decalajul, forma vârfului:
+ * un V cu unghiul lui, diametrul). Numărul e al băncii, nu T.
+ */
+export type BurghiuIR = {
+  readonly numar: number; readonly dx: number; readonly dy: number; readonly dz: number;
+  readonly diametru: number; readonly unghi: number; readonly coboara: string; readonly ridica: string;
+};
+
+/** Banca programului: burghiele și codurile motorului (goale: fără motor al ei). */
+export type BancaIR = { readonly burghie: readonly BurghiuIR[]; readonly pornire: string; readonly oprire: string };
 
 /**
  * Forma muchiei tăietoare a sculei (ADR 0047): freza plată (fără `forma`), bila sau V-ul cu unghiul inclus, în grade, cu
@@ -81,4 +103,6 @@ export type Program = {
   /** Z-ul de siguranță, față de fața de sus a materialului (pozitiv, deasupra). */
   readonly zSigur: number;
   readonly miscari: readonly Miscare[];
+  /** Banca de burghie a programului (ADR 0309 §5); lipsă = fără bancă (atunci `banca` și `burghie` se refuză). */
+  readonly banca?: BancaIR;
 };

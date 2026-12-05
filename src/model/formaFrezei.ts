@@ -17,6 +17,8 @@
  * - Profilul desenat (ADR 0304 §3, §4) merge pe linie (canelura, 16.A↑f-2): centrul pe vector, ca la bilă, deci drumul frezei
  *   plate de același Ø; secțiunea canelurii e oglinda siluetei. Pe o parte (marginea profilată, 16.A↑f-4): centrul la fundul
  *   plat al siluetei r(0) de desen (drumul frezei plate de 2·r(0)), cu adâncimea cel mult înălțimea profilului.
+ * - Burghiul (ADR 0309 §1, felia 17.C↑a) e o freză în V la găurire, cu vârful de cel puțin `UNGHI_BURGHIU_MINIM`: găurește doar
+ *   în centru (cercul cât el), deci n-are decalaj; mai ascuțită, o freză în V are tăișul doar pe con (tija ar freca în gaură).
  * - Freza plată merge în rest.
  */
 import type { FormaBila, FormaSculaDoc, FormaToroidala, FormaV, Latura, Operatie, Scula, TipOperatie } from './document.ts';
@@ -32,6 +34,9 @@ import { fundProfil, inaltimeProfil } from './profilMargine.ts';
  * și pe o parte, marginea profilată; ADR 0304 §3), `profil-adancime` (pe o parte, adâncimea peste înălțimea profilului sau
  * necunoscută) și `profil-fund` (pe o parte, o siluetă fără fund plat: centrul n-ar avea unde sta de desen).
  */
+/** Cel mai mic unghi al vârfului cu care o freză în V merge la găurire, ca burghiu (ADR 0309 §1; burghiele au 118–140°). */
+export const UNGHI_BURGHIU_MINIM = 100;
+
 export type MotivForma = 'vcarve' | 'v-pe-linie' | 'bila' | 'degrosare' | 'toroidala' | 'rotunda-rest' | 'rotunda-incrustatie' | 'rotunda-adancime'
   | 'profil' | 'profil-adancime' | 'profil-fund';
 
@@ -56,6 +61,8 @@ export function motivFormaPeOperatie(
   // Teșirea cu profil (ADR 0306 §3): cota fiecărui inel se socotește din silueta frezei, deci merge orice formă cu siluetă
   // (plata, V-ul, bila, toroidala, profilul desenat).
   if (tip === 'tesire') return null;
+  // Textura din freză (ADR 0307 §7): bila, V-ul, toroidala și plata, cu raza tăieturii din silueta lor; profilul desenat, nu încă.
+  if (tip === 'textura') return forma?.tip === 'profil' ? 'profil' : null;
   // Profilul desenat (ADR 0304 §3, §4): pe linie (canelura, 16.A↑f-2), cu centrul pe vector, ca bila; pe o parte (marginea
   // profilată, 16.A↑f-4), cu centrul la fundul plat al siluetei de desen (deci cere un fund plat) și cu adâncimea cel mult
   // înălțimea profilului (peste ea, cilindrul frezei ar tăia o treaptă în piesă). Buzunarul, găurirea, V-carve-ul și
@@ -87,6 +94,8 @@ export function motivFormaPeOperatie(
   if (forma?.tip === 'bila') return 'bila';
   const v = forma?.tip === 'v';
   if (tip === 'vcarve') return v ? null : 'vcarve';
+  // Găurirea cu burghiul (ADR 0309 §1): doar în centru, deci fără decalaj; lucrarea refuză cercul mai mare decât el.
+  if (v && tip === 'gaurire' && forma.unghi >= UNGHI_BURGHIU_MINIM) return null;
   if (v && !(tip === 'profil' && latura === 'pe-linie')) return 'v-pe-linie';
   return null;
 }
@@ -139,6 +148,9 @@ export function operatieCuRand(o: Operatie): boolean {
     return formaPeRand(o.scula.forma) && (o.rest ?? []).length === 0
       && (o.fundPlat === undefined || (o.fundPlat.scula.forma === undefined && (o.fundPlat.rest ?? []).length === 0));
   }
+  // Textura (ADR 0307, felia 17.A↑d): orice freză pe care rândul o poartă, afară de profilul desenat (lucrarea îl refuză pe
+  // textură, deci rândul nu-l oferă); textura n-are freze în plus.
+  if (o.tip === 'textura') return formaPeRand(o.scula.forma) && o.scula.forma?.tip !== 'profil';
   return o.tip !== 'finisare' && o.tip !== 'degrosare'
     && frezeleOperatiei(o).every((f) => formaPeRand(f.scula.forma)
       && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil')));

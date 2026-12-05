@@ -14,6 +14,7 @@ export const FLUIDNC: Contract = {
   extensie: 'nc',
   numeScurt: false,
   senderAplicatie: true,
+  banca: true,
   axe: ['X', 'Y', 'Z', 'A'],
   zecimaleMm: 3,
   zecimaleInch: 5,
@@ -36,6 +37,7 @@ export const FLUIDNC: Contract = {
   coduriG: ['G0', 'G1', 'G2', 'G3', 'G4', 'G17', 'G20', 'G21', 'G40', 'G49', 'G54', 'G55', 'G56', 'G57', 'G58', 'G59', 'G80', 'G90', 'G94'],
   coduriM: ['M0', 'M3', 'M5', 'M6', 'M30'],
   surse: {
+    banca: { stare: 'documentat', sursa: 'FluidNC, wiki „Supported G-codes”: M62–M65 (ieșirile digitale ale `user_outputs`); G4 golește planificatorul', citit: '05.12.2026' },
     zecimale: { stare: 'documentat', sursa: `${S8} A.3: arcele ca la GRBL; 3 zecimale în mm, 5 în inch`, citit: CITIT },
     unitati: { stare: 'documentat', sursa: `${S8} A.3: G20 / G21`, citit: CITIT },
     elice: { stare: 'documentat', sursa: `${S8} A.3: arcele ca la GRBL, cu elice`, citit: CITIT },

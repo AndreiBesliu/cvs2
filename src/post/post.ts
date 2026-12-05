@@ -1,5 +1,6 @@
 import { baleiajArc, PLAFON_LINII, type Miscare, type Pozitie, type Program, type Scula } from '../ir/ir.ts';
 import { aplicaMontaj, oglindeste, transformareMontaj, type Montaj } from '../ir/montaj.ts';
+import { codBancaPost } from './banca.ts';
 import type { Contract, StrategieScula, Unitati } from './contract.ts';
 import { numar, rotunjit, textAscii } from './numere.ts';
 
@@ -82,9 +83,13 @@ export function posteaza(program: Program, montaj: Montaj, contract: Contract, o
   }
 }
 
-/** Un fișier al strategiei „fișiere separate”: scula lui și programul ei. */
+/**
+ * Un fișier al strategiei „fișiere separate”: scula lui și programul ei. `banca`: fișierul băncii de burghie (ADR 0309 §5),
+ * primul, cu scula din ax deasupra feței (zero-ul Z e al ei).
+ */
 export type FisierScula = {
   readonly scula: Scula; readonly text: string; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[];
+  readonly banca?: true;
 };
 
 /**
@@ -95,15 +100,26 @@ export function posteazaPeScule(
   program: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost,
 ): { readonly ok: true; readonly fisiere: readonly FisierScula[] } | { readonly ok: false; readonly motiv: string } {
   if (!contract.scula.acceptate.includes('fisiere-separate')) return { ok: false, motiv: `${contract.nume} nu acceptă fișiere separate pe sculă` };
+  const fisiere: FisierScula[] = [];
+  // Banca întâi (ADR 0309 §5): de la pornirea ei la oprire, fișierul ei; restul, fără bancă, pe scule, ca până acum.
+  let miscari = program.miscari;
+  const { banca: _banca, ...faraBanca } = program;
+  const m0 = miscari[0];
+  if (m0?.tip === 'banca' && m0.pornita) {
+    const capat = miscari.findIndex((m) => m.tip === 'banca' && !m.pornita);
+    const r = posteaza({ ...program, miscari: capat < 0 ? miscari : miscari.slice(0, capat + 1) }, montaj, contract, { ...optiuni, strategieScula: 'fisiere-separate' });
+    if (!r.ok) return { ok: false, motiv: `banca: ${r.motiv}` };
+    fisiere.push({ scula: program.scula, text: r.text, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni, banca: true });
+    miscari = miscari.slice(capat + 1);
+  }
   const parti: { scula: Scula; turatie: number; miscari: Miscare[] }[] = [{ scula: program.scula, turatie: program.turatie, miscari: [] }];
-  for (const m of program.miscari) {
+  for (const m of miscari) {
     if (m.tip === 'schimba-scula') parti.push({ scula: m.scula, turatie: m.turatie, miscari: [] });
     else parti.at(-1)?.miscari.push(m);
   }
-  const fisiere: FisierScula[] = [];
   for (const p of parti) {
     if (!p.miscari.some((m) => m.tip === 'taiere' || m.tip === 'arc')) continue;
-    const r = posteaza({ ...program, scula: p.scula, turatie: p.turatie, miscari: p.miscari }, montaj, contract, { ...optiuni, strategieScula: 'fisiere-separate' });
+    const r = posteaza({ ...faraBanca, scula: p.scula, turatie: p.turatie, miscari: p.miscari }, montaj, contract, { ...optiuni, strategieScula: 'fisiere-separate' });
     if (!r.ok) return { ok: false, motiv: `T${p.scula.numar}: ${r.motiv}` };
     fisiere.push({ scula: p.scula, text: r.text, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni });
   }
@@ -121,6 +137,26 @@ const DESCRIERE_STRATEGIE: Readonly<Record<Exclude<StrategieScula, 'fisiere-sepa
   'm0-comentariu': 'scula: M0, cu scula in comentariu',
 };
 
+/**
+ * Banca de burghie a programului (ADR 0309 §5), judecată înainte să se scrie ceva: contractul cu ieșiri și cu pauză (ea
+ * golește planificatorul înaintea fiecărei schimbări a burghielor), numerele unice și codurile bune (`codBancaPost`).
+ */
+function judecaBanca(banca: NonNullable<Program['banca']>, k: Contract): void {
+  if (!k.banca) throw new EroarePost(`${k.nume} n-are ieșiri pentru banca de burghie (ADR 0309): exportă pe grblHAL sau FluidNC, ori oprește banca`);
+  if (k.pauza === null) throw new EroarePost(`${k.nume} n-are o pauză documentată (G4): banca nu poate aștepta pistoanele`);
+  const numere = new Set<number>();
+  for (const b of banca.burghie) {
+    if (!Number.isInteger(b.numar) || numere.has(b.numar)) throw new EroarePost(`banca are numărul B${b.numar} greșit sau de două ori`);
+    numere.add(b.numar);
+    for (const c of [b.coboara, b.ridica]) {
+      if (!codBancaPost(c)) throw new EroarePost(`codul „${c}” al burghiului B${b.numar} nu se poate scrie`);
+    }
+  }
+  for (const c of [banca.pornire, banca.oprire]) {
+    if (c !== '' && !codBancaPost(c)) throw new EroarePost(`codul „${c}” al motorului băncii nu se poate scrie`);
+  }
+}
+
 function scrie(
   program: Program, montaj: Montaj, k: Contract, optiuni: OptiuniPost,
 ): { text: string; linii: number; aproximari: number; sectiuni: Sectiune[]; liniiMiscari: number[] } {
@@ -133,6 +169,8 @@ function scrie(
   if (schimbari && strategie === 'fisiere-separate') throw new EroarePost('cu fișiere separate pe sculă, programul se scrie cu posteazaPeScule');
   const inch = optiuni.unitati === 'inch';
   if (inch && k.unitati.inch === null) throw new EroarePost(`${k.nume} citește programe doar în mm`);
+  const banca = program.banca;
+  if (banca) judecaBanca(banca, k);
   /** Din mm în unitatea programului. */
   const u = (mm: number): number => (inch ? mm / MM_PE_INCH : mm);
   const zec = inch ? k.zecimaleInch : k.zecimaleMm;
@@ -300,6 +338,10 @@ function scrie(
   for (const s of k.setari) comentariu(`controler: ${s}`);
   comentariu(`origine ${montaj.origine}, Z0 ${montaj.z0}, foaia ${numar(foaie.latime, 3)} x ${numar(foaie.inaltime, 3)} x ${numar(foaie.grosime, 3)} mm`);
   comentariu(descrieScula(program.scula));
+  // Burghiele băncii (ADR 0309 §5): ce trebuie să fie montat, cu decalajele din setări, pentru cel de la mașină.
+  for (const b of banca?.burghie ?? []) {
+    comentariu(`banca B${b.numar} D${numar(b.diametru, 3)} unghi ${String(b.unghi)} dx ${numar(b.dx, 3)} dy ${numar(b.dy, 3)} dz ${numar(b.dz, 3)}`);
+  }
   if (schimbari && strategie !== 'fisiere-separate') comentariu(DESCRIERE_STRATEGIE[strategie]);
   if (optiuni.iesireConfirmata) {
     const { stanga, dreapta, jos, sus } = optiuni.iesireConfirmata;
@@ -319,10 +361,16 @@ function scrie(
   for (const l of cuScula(k.scula.compensare, program.scula.numar)) adauga(l);
 
   adauga(`G0${cuvinte({ Z: zSigur })}`);
-  pornesteAx(program.turatie);
+  // Cu banca întâi (ADR 0309 §5), axul principal pornește abia la oprirea ei, dacă mai e ceva de tăiat.
+  const prima = program.miscari[0];
+  let axAmanat = prima?.tip === 'banca' && prima.pornita;
+  if (!axAmanat) pornesteAx(program.turatie);
+  let bancaPornita = false;
+  let jos: number[] = [];
+  const nume = (ns: readonly number[]): string => ns.map((n) => `B${n}`).join(' ');
 
   const liniiMiscari: number[] = [];
-  for (const mv of program.miscari) {
+  for (const [i, mv] of program.miscari.entries()) {
     liniiMiscari.push(linii.length);
     switch (mv.tip) {
       case 'rapida': {
@@ -373,6 +421,7 @@ function scrie(
         comentariu(mv.text);
         break;
       case 'schimba-scula': {
+        if (bancaPornita) throw new EroarePost('scula nu se schimbă cu banca pornită');
         const s = mv.scula;
         if (!Number.isInteger(s.numar) || s.numar < 0 || s.numar > SCULA_MAXIMA) throw new EroarePost(`numărul sculei T${s.numar} nu e între 0 și ${SCULA_MAXIMA}`);
         // Înainte: sus, axul oprit; apoi oprirea, cu scula numită.
@@ -400,12 +449,57 @@ function scrie(
         pornesteAx(mv.turatie);
         break;
       }
+      case 'banca': {
+        if (!banca) throw new EroarePost('o mișcare a băncii într-un program fără bancă');
+        if (mv.pornita) {
+          if (bancaPornita) throw new EroarePost('banca e deja pornită');
+          bancaPornita = true;
+          if (banca.pornire !== '') {
+            adauga(banca.pornire);
+            const p = pauza(optiuni.asteptareAx);
+            if (p !== null) adauga(p);
+          }
+        } else {
+          if (!bancaPornita) throw new EroarePost('banca se oprește fără să fi fost pornită');
+          if (jos.length > 0) throw new EroarePost(`burghiele ${nume(jos)} sunt încă jos la oprirea băncii`);
+          bancaPornita = false;
+          if (banca.oprire !== '') adauga(banca.oprire);
+          // Axul principal, doar dacă urmează tăieri ale lui (până la o schimbare a sculei, care îl pornește oricum).
+          if (axAmanat) {
+            axAmanat = false;
+            const urmeaza = program.miscari.slice(i + 1);
+            const capat = urmeaza.findIndex((m) => m.tip === 'schimba-scula');
+            if ((capat < 0 ? urmeaza : urmeaza.slice(0, capat)).some((m) => m.tip === 'taiere' || m.tip === 'arc')) pornesteAx(program.turatie);
+          }
+        }
+        break;
+      }
+      case 'burghie': {
+        if (!banca) throw new EroarePost('o coborâre a burghielor într-un program fără bancă');
+        if (!bancaPornita) throw new EroarePost('o coborâre a burghielor cu banca oprită');
+        for (const n of mv.jos) {
+          if (!banca.burghie.some((b) => b.numar === n)) throw new EroarePost(`burghiul B${n} nu e în bancă`);
+        }
+        const nou = [...new Set(mv.jos)].sort((a, b) => a - b);
+        const urca = jos.filter((n) => !nou.includes(n));
+        const coboara = nou.filter((n) => !jos.includes(n));
+        if (urca.length === 0 && coboara.length === 0) break;
+        // `G4 P0` golește planificatorul (`mc_dwell`): ieșirile se schimbă doar cu mașina oprită, oricum le-ar scrie
+        // controlerul (imediat sau la mișcarea următoare).
+        const p = pauza(0);
+        if (p !== null) adauga(p);
+        for (const n of urca) adauga(banca.burghie.find((b) => b.numar === n)?.ridica ?? '');
+        for (const n of coboara) adauga(banca.burghie.find((b) => b.numar === n)?.coboara ?? '');
+        jos = nou;
+        break;
+      }
       default: {
         const _exhaustiv: never = mv;
         throw new EroarePost(`mișcare necunoscută: ${JSON.stringify(_exhaustiv)}`);
       }
     }
   }
+  if (bancaPornita) throw new EroarePost(`banca rămâne pornită la sfârșitul programului${jos.length > 0 ? `, cu burghiele ${nume(jos)} jos` : ''}`);
 
   sectiuni.push({ linie: linii.length });
   liniiMiscari.push(linii.length);

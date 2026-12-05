@@ -32,7 +32,7 @@ import {
   deTransferat, vederiSimulare, type CerereCam, type DopExportat, type ParametriExport, type ParteDesprinsa, type RaspunsCotePlan, type RaspunsExport,
   type RaspunsPotrivire, type RaspunsSimulare, type RaspunsTraseu,
 } from './protocolCam.ts';
-import { ASTEPTARE_AX, rezumatJob, rezumatTraseu, sculeProgram, unesteRezumate, type RezumatJob } from './rezumat.ts';
+import { ASTEPTARE_AX, coduriBanca, rezumatJob, rezumatTraseu, sculeProgram, unesteRezumate, type RezumatJob } from './rezumat.ts';
 
 /** Aceeași ieșire, pe același traseu: confirmarea omului acoperă exact ce a văzut, nu o ieșire calculată după aceea. */
 function aceeasiIesire(a: IesireFoaie | undefined, b: IesireFoaie): boolean {
@@ -120,7 +120,11 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   // Z-ul sigur și parcarea (ADR 0291 §3, felia 28.8↑p): setările aplicației; fără ele, regimul și finalul de dinainte.
   const aer = motivMiscariAer(p.zSigur, p.parcare);
   if (aer) return { ok: false, motiv: aer };
-  const regim: Regim = p.zSigur === undefined ? REGIM_IMPLICIT : { ...REGIM_IMPLICIT, zSigur: p.zSigur };
+  const regim: Regim = {
+    ...REGIM_IMPLICIT, ...(p.zSigur !== undefined ? { zSigur: p.zSigur } : {}),
+    // Banca de burghie (ADR 0309 §5): doar pe programul foii; dopurile își au fișierele lor, fără ea.
+    ...(p.banca?.pornita ? { banca: p.banca } : {}),
+  };
   const parcare = p.parcare ? { parcare: { x: p.parcare.x, y: p.parcare.y } } : {};
   const job = programFoii(doc, regim, p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);
   if (!job.ok) return job;
@@ -144,7 +148,9 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   // Dopurile incrustațiilor (ADR 0170 §3): câte un program pe semifabricatul lui, cu originea în colțul ales și Z0 mereu pe fața
   // lui. Fața se coboară până dincolo de marginea semifabricatului (în aer), deci ieșirea e a construcției, scrisă în program.
   // Decupările lor trec de placă cu aceeași supracursă ca foaia (ADR 0176).
-  const calculate = dopurileFoii(doc, p.supracursa ?? 0, regim);
+  const { banca: _banca, ...regimDopuri } = regim;
+  void _banca;
+  const calculate = dopurileFoii(doc, p.supracursa ?? 0, regimDopuri);
   if (!calculate.ok) return calculate;
   const dopuri: DopExportat[] = [];
   for (const [k, d] of calculate.dopuri.entries()) {
@@ -165,8 +171,8 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     avertismente: [...job.avertismente, ...calculate.dopuri.flatMap((d) => d.avertismente)],
     // Cu fișiere separate, fiecare are scula lui; altfel, sculele programului, în ordinea în care se montează.
     rezumat: e.fisiere.length > 1
-      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(job.program), p.setariMasina)))
-      : rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina),
+      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(job.program), p.setariMasina, coduriBanca(job.program))))
+      : rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina, coduriBanca(job.program)),
     // Simularea (ADR 0047 §5) pornește pe firul principal după descărcare; mutările ei, de aici: IR-ul rămâne în worker.
     simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),
   };

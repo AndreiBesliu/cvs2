@@ -8,7 +8,10 @@
  *   în segmente; elicea (Z diferit la capete) cu freza plată, cu bila și cu toroidala (nu și cu V-ul);
  * - axa A e refuzată explicit (T22, ADR 0022: simularea e pe XYZ în v1);
  * - o schimbare a sculei (ADR 0084) începe un grup nou, cu scula ei: primul grup e `scula` + `mutari`, celelalte, în ordine,
- *   `apoi`; nucleul le taie pe același câmp, unul după altul.
+ *   `apoi`; nucleul le taie pe același câmp, unul după altul;
+ * - banca de burghie (ADR 0309 §5): cât burghiele sunt jos, fiecare mutare a capului e tăiată și de fiecare burghiu coborât,
+ *   mutată cu (dx, dy, dz), cu vârful lui în V; fiecare burghiu are grupul lui (câmpul ține tăietura cea mai adâncă, deci
+ *   ordinea grupurilor nu schimbă nimic). Un arc cu burghiele jos se refuză (CAM-ul nu-l face).
  */
 import type { Miscare, Program } from '../ir/ir.ts';
 import { ARC_ORAR, ARC_TRIG, LINIE, STRIDE, type DateScula, type GrupSimulare } from './nucleu.ts';
@@ -82,7 +85,35 @@ export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
   let out: number[] = [];
   const grupuri: { scula: DateScula; out: number[] }[] = [{ scula: { forma, diametru: p.scula.diametru }, out }];
   let x: number | undefined, y: number | undefined, z: number | undefined;
+  // Banca: burghiele coborâte de acum și grupul fiecăruia (făcut la prima coborâre).
+  let jos: { dx: number; dy: number; dz: number; out: number[] }[] = [];
+  const grupBurghiu = new Map<number, number[]>();
   for (const [q, m] of p.miscari.entries()) {
+    if (m.tip === 'banca') {
+      if (!p.banca) return refuz('o mișcare a băncii într-un program fără bancă', q);
+      continue;
+    }
+    if (m.tip === 'burghie') {
+      if (!p.banca) return refuz('o coborâre a burghielor într-un program fără bancă', q);
+      const banca = p.banca;
+      jos = [];
+      for (const n of m.jos) {
+        const b = banca.burghie.find((u) => u.numar === n);
+        if (!b) return refuz(`burghiul B${n} nu e în bancă`, q);
+        const forma = { tip: 'v' as const, unghi: b.unghi };
+        const r = sculaRefuzata({ numar: n, nume: `B${n}`, diametru: b.diametru, forma });
+        if (r) return refuz(`burghiul B${n}: ${r}`, q);
+        if (![b.dx, b.dy, b.dz].every(Number.isFinite)) return refuz(`burghiul B${n} are un decalaj care nu e un număr finit`, q);
+        let g = grupBurghiu.get(n);
+        if (!g) {
+          g = [];
+          grupBurghiu.set(n, g);
+          grupuri.push({ scula: { forma, diametru: b.diametru }, out: g });
+        }
+        jos.push({ dx: b.dx, dy: b.dy, dz: b.dz, out: g });
+      }
+      continue;
+    }
     if (m.tip === 'schimba-scula') {
       const r = sculaRefuzata(m.scula);
       if (r) return refuz(r, q);
@@ -103,6 +134,13 @@ export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
       continue;
     }
     const inAer = z >= sus && nz >= sus;
+    if (jos.length > 0) {
+      if (m.tip === 'arc') return refuz('un arc cu burghiele jos nu se simulează (banca doar coboară pe Z)', q);
+      for (const b of jos) {
+        if (z + b.dz >= sus && nz + b.dz >= sus) continue;
+        b.out.push(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);
+      }
+    }
     if (m.tip === 'arc') {
       const r = arc(m, x, y, nx, ny);
       if (typeof r === 'string') return refuz(r, q);

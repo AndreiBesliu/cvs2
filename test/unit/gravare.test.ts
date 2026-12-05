@@ -123,7 +123,8 @@ test('freza în V doar pe linie sau într-un V-carve: pe o parte, într-un buzun
     assert.match(motivJob(doc([{ id: 'l', forma: cale([[20, 50], [60, 50]]) }], [op(['l'], { latura })])), /freza în V \(T1\) taie pe linie sau într-un V-carve; pe o parte/);
   }
   assert.match(motivJob(doc([DR20], [op(['a'], { tip: 'buzunar', latura: 'interior', pasLateral: 1 })])), /freza în V \(T1\) taie pe linie sau într-un V-carve; într-un buzunar/);
-  assert.match(motivJob(doc([{ id: 'c', forma: { tip: 'cerc', raza: 3 }, e: 50, f: 50 }], [op(['c'], { tip: 'gaurire', latura: 'interior' })])), /freza în V \(T1\) taie pe linie sau într-un V-carve; la o găurire/);
+  // La găurire, o freză în V merge doar ca burghiu, de la 100° (ADR 0309 §1, felia 17.C↑a): V90 rămâne refuzată.
+  assert.equal(motivJob(doc([{ id: 'c', forma: { tip: 'cerc', raza: 3 }, e: 50, f: 50 }], [op(['c'], { tip: 'gaurire', latura: 'interior' })])), 'i/c: la o găurire, freza în V (T1) merge doar ca burghiu, cu vârful de cel puțin 100° (are 90°)');
   // Controlul: freza plată pe același exterior trece, iar pe linie freza în V trece.
   assert.equal(motivJob(doc([DR20], [op(['a'], { latura: 'exterior', scula: PLATA })])), '');
   assert.equal(motivJob(doc([DR20], [op(['a'])])), '');
@@ -376,7 +377,7 @@ test('ușa v16: vârful în (0, 100] și direcția invers / scurt (câmpurile ne
   const curat = doc([DR20], [op(['a'])], 15);
   const c = incarca(curat);
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 40 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 41 }, 'doar numărul');
 });
 
 // ── Ce scrie Exportă ─────────────────────────────────────────────────────────────────────────────────────────────────
