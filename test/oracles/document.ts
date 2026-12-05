@@ -2224,8 +2224,6 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0306 §4, „Documentul (v39)”: „un document marcat v38 care are deja `perna` pe o operație (un câmp necunoscut atunci) e
   // refuzat, ca ciocnire”.
   39: ['perna'],
-  // v40 (ADR 0350 §4): niciun câmp nou.
-  40: [],
   // ADR 0307, „Documentul (v41)”: câmpul `textura`, necunoscut la v40, e ciocnirea; felul `textura` îl refuză chiar contractul
   // v40 (un fel necunoscut).
   41: ['textura'],

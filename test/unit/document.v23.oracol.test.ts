@@ -299,6 +299,8 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     38: [],
     // ADR 0306 §4 (v39): `perna` pe operație, necunoscut la v38, deci ciocnirea migrării.
     39: ['perna'],
+    // ADR 0307 (v41): câmpul `textura` al operației (necunoscut la v40, deci ciocnirea migrării; felul îl refuză contractul v40).
+    41: ['textura'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).
