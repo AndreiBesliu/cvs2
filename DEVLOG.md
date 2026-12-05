@@ -19306,3 +19306,16 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - **Otrăvurile:** `17.A-a.py`, 24 / 24, plus martorul.
 - **Documentul nu se schimbă** (v41 vine în 17.A↑b); aplicația nu cheamă încă lucrarea.
 
+## 2026-12-05 — 17.A↑b: textura în document (v41) și în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, testez mai tarziu” (aceeași cerere; ADR 0307, „Documentul (v41)”). **Started:** 05.12, 15:40, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 16:45 (porțile în CI).
+
+- **Documentul v41:** operația `tip: 'textura'`, cu `pasLateral` și câmpul `textura`; migrarea v40 → v41 doar pe număr, cu
+  ciocnirea. v41 e cerut sesiunii principale; folosit cât vine răspunsul.
+- **Lucrarea:** `src/cam/job.ts` leagă `traseuTextura`; „Centrul pe desen” nu intră în altă piesă; fără rând în fereastra
+  exportului până la 17.A↑d.
+- **Probele:** oracolul documentului (TX01–TX06, TX0–TX19), corpusul de aur la v41, `test/unit/textura.program.test.ts` (6).
+  Suita unitară întreagă: opt probe ale plajei versiunilor, urcate la 41.
+- **Otrăvurile:** `17.A-b.py`, 29 / 29, plus martorul.
+

@@ -145,6 +145,47 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, după recomandările de mai sus: lucrarea 
 - **Otrăvurile:** `test/otravuri/17.A-a.py`, 24 / 24, plus martorul.
 - **Documentul nu se schimbă:** operația intră în document în 17.A↑b (v41, cerut sesiunii principale).
 
+## Documentul (v41)
+
+Operația nouă `tip: 'textura'`, pe contururi închise (regiunea par-impar a operației, ca teșirea), cu `pasLateral` (distanța
+dintre rânduri) și câmpul `textura` ceruți:
+
+- `unghi` (grade, finit, în [−360, 360]); `lungimeMin`, `lungimeMax` (mm, peste 0, cel mult 10 000); `suprapunere` (mm, în
+  [0, 10 000]); `adancimeMin` (mm, peste 0, cel mult 1 000; cea mai mare e `adancime` a operației); `samanta` (un întreg în
+  [0, 2³² − 1]); `forma` (`arc` sau `v`); `margine` (`inauntru` sau `centru`). Chei necunoscute rămân.
+- **Ușa judecă doar forma câmpurilor.** Potrivirea lor între ele (lungimile, suprapunerea față de lungimea minimă, adâncimea
+  minimă față de adâncime) și cu freza o judecă lucrarea, cu motiv. `textura` pe alt fel de operație trece de ușă și e refuzată
+  de lucrare.
+- **Migrarea v40 → v41 schimbă doar numărul.** Un v40 care are deja o operație `textura` sau câmpul `textura` pe o operație nu e
+  un v40 valid: e refuzat, cu „v40” în motiv (ciocnirea, ca la v36 și v39).
+
+## Implementarea (17.A↑b)
+
+Gata pe 05.12, pe `wip/16.B-etapa16` (documentul v41, numărul cerut sesiunii principale și folosit cât vine răspunsul):
+
+- **Documentul:** `src/model/document.ts` (`TexturaDoc`, `UNGHI_TEXTURA_MAXIM`, `VERSIUNE_SCHEMA = 41`), schema și cererile pe
+  o textură în `src/model/schemaDocument.ts`, migrarea `v40v41` în `src/model/migrari.ts`. Oracolul documentului are partea v41
+  (`CAMPURI_NOI_O[41]`, felul, câmpurile pe hârtie), cu cazurile TX01–TX06 (valide) și TX0–TX19 (refuzate) în
+  `test/oracles/document.cazuri.ts`, iar proba ușii e `test/unit/document.v41.oracol.test.ts`. Corpusul de aur are v41 (o
+  textură regulată pe un dreptunghi de 60 × 30, sămânța 2026).
+- **Lucrarea** (`src/cam/job.ts`): textura sapă înăuntrul contururilor închise (`latura: 'interior'`), fără urechi, rampă,
+  intrări, degajări sau despărțire, și fără câmpurile altor operații (coborârea, ieșirea la fiecare pas, fundul plat,
+  direcția, frezele de rest, strategia, incrustația); `textura` pe alt fel e refuzată. Contururile unei operații dintr-o
+  instanță sunt o singură regiune (cheia teșirii); valorile ajung în `traseuTextura` cu avansurile frezei și Z-ul sigur.
+  Eticheta programului: „textură, N scobituri, până la d mm”.
+- **„Centrul pe desen” nu intră în altă piesă:** discul tăieturii la d_max (`razaTaieturii`) se judecă față de regiunea
+  păstrată cu judecata benzii pernei (`verificaBanda`, cu numele tăieturii în motiv). Cu „Înăuntru”, textura stă oricum în
+  desen.
+- **Freza:** bila, V-ul, toroidala și plata (`motivFormaPeOperatie`); profilul desenat, refuzat cu motiv. **Fereastra
+  exportului n-are încă rând pentru textură** (`operatieCuRand`): rândul vine în 17.A↑d. Prin foaie, nu (`catFoaia`);
+  regiunea păstrată n-o socotește perete.
+- **Probele:** `test/unit/textura.program.test.ts` (6): textura regulată exportată pe oracol (40 de scobituri, mijlocul la
+  −1 ± 0,01, nimic sub −1); „Înăuntru” la 30°, cu valorile la întâmplare (nimic în afara desenului); aceeași sămânță, același
+  program; fiecare valoare schimbată schimbă programul; textura fără rând în fereastră; refuzurile lucrării, cu „Centrul pe
+  desen” care ar intra 0,236 mm în piesa vecină.
+- **Otrăvurile:** `test/otravuri/17.A-b.py`, 29 / 29, plus martorul. Trei scăpaseră întâi (un v40 cu felul `textura`, forma
+  lipsă, unghiul sub −360°): prinse după cazurile TX17–TX19.
+
 ## Se redeschide dacă
 
 - placa arată că scobitura cu parabola nu seamănă cu o daltă (atunci, un arc de cerc sau forma desenată de om);

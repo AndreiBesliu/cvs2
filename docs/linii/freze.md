@@ -32,8 +32,14 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **Pragul la zi** (`d8b1d53d`): rândurile 48, 49 și 121 ale `ACOPERIRE-ARTCAM-DESKPROTO.md`.
 - **17.A↑a gata** (05.12): lucrarea pură, `src/cam/textura.ts`, cu `test/unit/textura.test.ts` (13) și otrăvurile `17.A-a.py`
   (24 / 24). Aplicația nu o cheamă încă.
-- **Urmează:** 17.A↑b (operația `textura` în document, v41, legată în `job.ts`; oracolul documentului, corpusul de aur), apoi
-  17.A↑c (rolul „textură” în Tăierea), 17.A↑d (rândul în fereastra exportului), 17.A↑e (placa 17, partea texturii).
+- **17.A↑b gata** (05.12): operația `textura` în document (v41, cerut sesiunii principale, folosit cât vine răspunsul), legată
+  în `src/cam/job.ts`; oracolul documentului (TX01–TX06, TX0–TX19), corpusul de aur la v41, `test/unit/textura.program.test.ts`
+  (6). Otrăvurile `17.A-b.py`, 29 / 29. Fereastra exportului n-are încă rând pentru textură (`operatieCuRand`).
+- **Urmează:** 17.A↑c (rolul „textură” în Tăierea), 17.A↑d (rândul în fereastra exportului), 17.A↑e (placa 17, partea
+  texturii).
+- **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor
+  (degajările, sensul, urechile, ghidajele, tabelul ciocnirilor din probele v22 și v23); tabelul `CAMPURI_NOI_O` n-are rânduri
+  pentru versiunile fără câmp nou pe operație (31, 32, 40).
 - **De ținut minte:** valorile la întâmplare se trag mereu de la stânga la dreapta în rândul rotit (zigzagul doar întoarce
   rândurile impare), deci o schimbare a ordinii de tragere schimbă orice program cu textură; o probă care ține valorile pe hârtie
   folosește textura regulată (fără fază).
