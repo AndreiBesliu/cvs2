@@ -241,6 +241,8 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
 - **Probele:** `test/unit/export.textura.test.ts` (5), proba desenului în `export.desene.test.ts`, grupurile în
   `export.grupuri.test.ts`; `test/e2e/export.textura.spec.ts` (2: fișa, refuzul, „Altă variantă”, forma, marginea, textura
   regulată pe oracol, redeschiderea; programul ferestrei egal cu al rolului). Cartonașele tăieturii sunt acum 10.
+- **Otrăvurile:** `test/otravuri/17.A-d.py`, 30 / 30, plus martorul, toate la prima rulare; sămânța (E03, E12) o prinde proba
+  care cere programul ferestrei egal cu al rolului.
 
 ## Se redeschide dacă
 

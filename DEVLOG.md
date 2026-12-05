@@ -19329,7 +19329,7 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   schimbare). Desenul scobiturii, din formulele lucrării, cu proba față de `traseuTextura`. Manualul, în ambele limbi.
 - **Probele:** `export.textura.test.ts` (5), desenul și grupurile; `export.textura.spec.ts` (2, cu programul ferestrei egal cu
   al rolului); cartonașele tăieturii, 10.
-- **Otrăvurile:** `17.A-d.py`, plus martorul.
+- **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
 ## 2026-12-05 — 17.A↑c: rolul „textură” în Tăierea (Model: Claude Opus 5.5)
 
