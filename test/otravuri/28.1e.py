@@ -72,8 +72,10 @@ o('E08', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-gr
 o('E09', CS, "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);",
   "  :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n    position: static;\n    white-space: nowrap;", 'e2e',
   'pe telefon, „Arată toată foaia” cu numele: rândul trece de planșă la 320 px')
-o('E10', ST, '  min-height: 0;\n  pointer-events: none;\n}\n\n.pe-panza > .grup {', '  min-height: 0;\n}\n\n.pe-panza > .grup {', 'e2e',
-  'cutia de pe planșă oprește atingerile (și clicurile) înainte de pânză')
+# E10 de dinainte (fără `pointer-events: none` pe `.pe-panza`) era echivalentă: `.aplicatie` îl are deja, moștenit. Aici, cealaltă
+# jumătate a regulii: butoanele de pe planșă își iau înapoi clicurile.
+o('E10', ST, ".pe-panza button,\n.pe-panza input {\n  pointer-events: auto;\n", ".pe-panza button,\n.pe-panza input {\n", 'e2e',
+  'butoanele de pe planșă nu primesc clicurile: + și Lipire nu fac nimic')
 
 SETURI = {
     'zoom': ['test/unit/gesturi.test.ts'],
