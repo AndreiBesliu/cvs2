@@ -19451,6 +19451,22 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.B↑a-2: reparațiile din recenzia 47557740877 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 17.A↑e–17.C↑d: o problemă importantă (benzile), cu proba întâi, plus două
+mărunțișuri; și cel al recenziei reparațiilor (numărul probelor din ADR 0307). **Started:** 05.12, 21:13. **Completed:** 05.12,
+21:30 (porțile în CI).
+
+- **Benzile pe o foaie următoare cu altă orientare** (`src/model/asezare.ts`): bucățile se sortau o singură dată, după grosimea
+  pe foaia țintă; pe o foaie goală următoare cu benzile pe cealaltă direcție, o bucată lată intra într-o bandă îngustă, iar
+  banda următoare începea peste ea. Acum fiecare foaie își sortează coada după grosimea pe ea, cu ordinea aleasă la egalitate
+  (foaia țintă și foile noi, ca înainte; placa 17, octet cu octet). Probele întâi, roșii pe codul de dinainte: o foaie
+  următoare în picioare, pe hârtie; 80 de cazuri la întâmplare cu ținta ocupată și o foaie următoare de altă mărime și
+  orientare. **Otrăvurile:** `17.B-a2.py`, 5 / 5, plus martorul; B01 și B02 din `17.B-a.py`, mutate pe sortarea nouă, prinse.
+- **Mărunțișurile:** nota băncii pe un post fără ieșiri spune că exportul se oprește doar dacă măcar o gaură ajunge la bancă (și
+  manualul, cu proba e2e); ADR 0309 §4 numește precizarea ordinii la egalitate (urma lui 17.C↑b–d era deja pe vârf); ADR 0307,
+  numărul probelor (15, 6).
+
 ## 2026-12-05 — 17.A↑a-2: reparațiile din recenzia 47550282349 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 17.A↑a–d: două probleme importante, cu proba întâi, plus un mărunțiș.
