@@ -19509,3 +19509,16 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
 
 - **`44f0ddcc`** (3.Cw, `d923a6f8`, PR-ul `#126`), pe completul stivei `unire-0512r` (47548141044), verde; diferă de
   stivă doar prin documente. Recenzia 47548121041 (1,26 $): două mărunțișuri, pentru 3.Cw-2.
+
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-3, modelul 3D în vederea 3D (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu 20.1↑d-3” (owner-ul, în sesiunea liniei); plus cele două mărunțișuri ale recenziei lui 20.1↑d-2,
+transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.12, 21:45.
+
+- „Modelul / Tăiat” și pe o foaie cu un model 3D: modelul din câmpul lui conservativ (`campModelVedere`, memoria CAM-ului),
+  vârful la fața plăcii, scalat cu elementul; textura pură (`texturaCampModel`), redusă cu maximul blocului; rețeaua lipsă și
+  câmpul căzut au textele lor; manualul (ambele limbi).
+- Recenzia lui d-2: după o bandă căzută, celelalte nu se mai cer și cele pornite se opresc; proba grilei golește memoria la
+  fiecare pas. Proba importului așteaptă precizia aleasă singură (altfel, uneori, citirea o scria peste cea scrisă).
+- Probele întâi: `model3d.vedere.test.ts` (prinsese rotunjirea în jos la Float32), `model3d.campuri.test.ts`,
+  `model3d.vedere.spec.ts` (3 / 3). Otrăvurile 15 / 18 (trei echivalente). Pornirea +0, totalul 1 080,8 / 1 200.

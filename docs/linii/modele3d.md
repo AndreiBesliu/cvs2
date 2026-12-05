@@ -163,3 +163,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   rolul „Model 3D” pe modele, câmpul pe benzi, în memorie după cheie, cu anularea și motivul căderii; otrăvurile 17 / 17.
   - **De ținut minte:** grila unui model se ia mereu din rețeaua așezată (`cutieAsezata`), ca în worker; `marime` din
     document doar se arată. Un câmp care n-a putut fi făcut intră în resurse ca `motivCamp`, nu lipsește.
+- 05.12: **20.1↑d-3 gata pe ramură**: modelul în vederea 3D („Modelul / Tăiat”), din câmpul lui, cu memoria CAM-ului;
+  cele două mărunțișuri ale recenziei lui d-2; otrăvurile 15 / 18 (trei echivalente). Cu ea, 20.1↑d e întreagă.
+  - **De ținut minte:** mânerele scalează un model în așezarea lui (`asezare.scara`), nu în matricea elementului; scara
+    matricei (`s`) e doar pentru paritatea cu `reliefDinModel`. Desenul redus al unui câmp ia maximul blocului, nu media.

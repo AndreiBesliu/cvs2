@@ -424,6 +424,26 @@ Gata pe 05.12.2026.
 - **Rămâne pentru mai târziu:** memoria ținută în browser, lângă rețele (IndexedDB), ca un câmp să nu se refacă după o
   reîncărcare. Azi trăiește cât pagina.
 
+## Implementarea (20.1↑d-3): modelul în vederea 3D
+
+Gata pe 05.12.2026 (la „continua cu 20.1↑d-3” al owner-ului).
+
+- **„Modelul / Tăiat”** apare și pe o foaie cu un model 3D (§8): modelul stă în vederea modelului ca un relief, în golul lui
+  din placă, cu vârful la fața plăcii, desenat din **câmpul lui conservativ** (`campModelVedere`, din aceeași memorie ca a
+  CAM-ului): se vede ce poate tăia freza de sus, nu dedesubturile. Celulele fără rețea stau la baza modelului, iar
+  înălțimile se scalează cu elementul, ca în `reliefDinModel`. Textura e pură (`texturaCampModel`,
+  `src/app/modelVedere3d.ts`): o grilă prea mare pentru placa video se reduce cu factorul relieful, dar cu **maximul**
+  blocului (desenul nu coboară sub câmp), cu valorile rotunjite în sus la Float32.
+- **Stările:** rețeaua lipsă din browser are textul ei; un câmp care n-a ieșit dă motivul, cu numele fișierului. O mutare
+  nu face din nou textura; o scalare (care schimbă așezarea modelului), da.
+- **Din recenzia lui d-2:** după o bandă căzută a câmpului, celelalte nu se mai cer, iar cele pornite deodată primesc
+  anularea (un semnal al calculului, legat de al apelantului); proba „grila e a rețelei” golește memoria la fiecare pas.
+- **Probele:** `test/unit/model3d.vedere.test.ts` (textura pe hârtie și pe un câmp la întâmplare), `model3d.campuri.test.ts`
+  (banda căzută), `test/e2e/model3d.vedere.spec.ts` (treptele: vârful la față, terasa de margine la −9, mărirea din mânere
+  și anularea ei cu vederea deschisă, mutarea, rețeaua lipsă). Otrăvurile `test/otravuri/20.1d-3.py`: 15 / 18 prinse;
+  martorul scapă; M07, M08 și M18 sunt practic echivalente azi (mânerele scalează așezarea, nu matricea elementului; anularea
+  internă vine doar fără niciun așteptător).
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
