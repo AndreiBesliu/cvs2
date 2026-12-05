@@ -15,7 +15,7 @@ var Atelier3D = (function () {
     fanta?: boolean; capat?: string; fete?: string; inalt?: number; invers?: boolean; axa?: string; baza?: number; cols?: number; rows?: number; fel?: string;
     mod?: string; unealta?: string; brate?: number[]; unghiuri?: number[]; gauriInd?: string[]; contururi?: [number, number][][]; grosime?: number;
     dinti?: number; unghi?: number; sens?: string; modul?: number; janta?: number; banda?: string; spite?: string; nrSpite?: number; canal?: string;
-    latCanal?: number; pereche?: number; butuc?: string; pinion?: number; piesa?: string; gauriStift?: string; zale?: number; distanta?: number; strangere?: number; grila?: string; cursa?: number;
+    latCanal?: number; pereche?: number; butuc?: string; pinion?: number; piesa?: string; gauriStift?: string; zale?: number; distanta?: number; strangere?: number; grila?: string; locasuri?: string; cursa?: number;
     palete?: number; diametru?: number; pas?: number; latime?: number; paleta?: string; con?: string; inclinare?: number; pupa?: number; capac?: string;
     joc?: number; inel?: string; urechi?: number; opritor?: boolean; mansoane?: [number, string][]; prindere?: string; roata?: number; bolta?: string; disc?: string; rama?: number; colturi?: string;
     linie?: number; ramuri?: number; lungime?: number; miez?: string; agatatoare?: string; varfuri?: number; interior?: number; inaltime?: number; etaje?: number;
@@ -140,7 +140,7 @@ var Atelier3D = (function () {
     bradLego: { piesa: "etaj", diam: 8, placi: 5, margine: "zimti", marime: 28, etaje: 3 },
     // forma trimisă din desenul cvs2 (ADR 0166): doar contururile închise; câte erau deschise și refuzul, pentru om; știfturile
     // LEGO pe fața de sus (ADR 0288), implicit fără, și grila lor (centrată pe formă sau ca în foaia cvs2)
-    dinCvs2: { contururi: [] as [number, number][][], grosime: 3.2, deschise: 0, refuz: "", stifturi: "nu", grila: "centru" },
+    dinCvs2: { contururi: [] as [number, number][][], grosime: 3.2, deschise: 0, refuz: "", stifturi: "nu", locasuri: "nu", grila: "centru" },
   };
   /** Câmpurile editorului de la pornire (înaintea celor ținute minte): de aici își completează piesele construcțiile gata. */
   const STARE0: typeof stare = JSON.parse(JSON.stringify(stare));
@@ -290,8 +290,12 @@ var Atelier3D = (function () {
     return a * b === celule.length ? [Math.min(a, b), Math.max(a, b)] : null;
   }
   function numeDef(d: Def): string {
-    if (d.tip === "dinCvs2") return tr`Formă din cvs2, ${fmt(d.grosime ?? 3.2)} mm`
-      + (d.stifturi === "da" ? (d.grila === "foaie" ? tr(", cu știfturi pe grila foii") : tr(", cu știfturi")) : "");
+    if (d.tip === "dinCvs2") {
+      // știfturile (ADR 0288) și locașurile (ADR 0289) stau pe aceeași grilă
+      const st = d.stifturi === "da", loc = d.locasuri === "da";
+      return tr`Formă din cvs2, ${fmt(d.grosime ?? 3.2)} mm` + (st && loc ? tr(", cu știfturi și locașuri") : st ? tr(", cu știfturi") : loc ? tr(", cu locașuri") : "")
+        + ((st || loc) && d.grila === "foaie" ? tr(" pe grila foii") : "");
+    }
     if (d.tip === "caramida") {
       const r = dreptunghiDin(d.celule!), fel = d.placi === 1 ? (d.stifturi ? tr("Placă") : tr("Placă netedă")) : d.placi === 3 ? (d.stifturi ? tr("Cărămidă") : tr("Cărămidă netedă")) : tr`Bloc de ${d.placi} plăci${d.stifturi ? "" : tr(", neted")}`;
       const lat = d.laterale && d.laterale.some((t: string) => t !== "p");
@@ -590,8 +594,10 @@ var Atelier3D = (function () {
     if (t === "conectorUnghi") { p.mansoane = mansoaneUnghi(p.mansoane); if (p.butuc !== "x" && p.butuc !== "p") delete p.butuc; }
     if (t === "dinCvs2") {
       delete p.deschise; delete p.refuz;
-      // fără știfturi, piesa de dinainte (ADR 0288); cu ele, grila doar când nu e cea centrată
-      if (p.stifturi !== "da") { delete p.stifturi; delete p.grila; } else if (p.grila !== "foaie") delete p.grila;
+      // fără știfturi (ADR 0288) și fără locașuri (ADR 0289), piesa de dinainte; cu ele, grila doar când nu e cea centrată
+      if (p.stifturi !== "da") delete p.stifturi;
+      if (p.locasuri !== "da") delete p.locasuri;
+      if ((p.stifturi !== "da" && p.locasuri !== "da") || p.grila !== "foaie") delete p.grila;
     }
     if (t === "arc") { const q = Lego.arcCote(p); p.lung = q.lung; p.inalt = q.inalt; if (q.bolta === "joasa") p.bolta = "joasa"; else delete p.bolta; }
     if (t === "cadru") { const q = Lego.cadruCote(p); p.lung = q.lung; p.inalt = q.inalt; p.rama = q.rama; if (q.colturi === "tesite") p.colturi = "tesite"; else delete p.colturi; }
@@ -1129,22 +1135,40 @@ var Atelier3D = (function () {
         + (refuz ? `<p class="mic eroare" id="at-forma-refuz"></p>` : "")
         + (n ? `<p class="mic" id="at-forma-info"></p>
         <div class="at-campuri"><label for="at-f-grosime">Grosime (mm)<input id="at-f-grosime" type="number" min="0.4" max="50" step="0.1" value="${p.grosime}"></label></div>
-        <div class="at-rand"><span class="mic">Știfturi:</span>${seg("at-f-stifturi", [["nu", "Fără"], ["da", "Pe grilă"]], p.stifturi === "da" ? "da" : "nu")}</div>`
-          + (p.stifturi === "da" ? `<div class="at-rand"><span class="mic">Grila:</span>${seg("at-f-grila", [["centru", "Centrată pe formă"], ["foaie", "Ca în foaia cvs2"]], p.grila === "foaie" ? "foaie" : "centru")}</div>
-        <p class="mic" id="at-f-stifturi-info"></p>
-        <p class="mic">Știfturi LEGO pe fața de sus, la 8 mm unul de altul, doar unde încap întregi. Centrată pe formă: grila stă simetric pe formă, cu cât mai multe știfturi (un dreptunghi de 16 × 32 mm iese ca o placă 2 × 4). Ca în foaia cvs2: știfturile stau la 4 mm de colțul foii și apoi din 8 în 8, ca o grilă de 8 mm din desen. Dedesubt, forma rămâne plină.</p>` : "") : "");
+        <div class="at-rand"><span class="mic">Știfturi:</span>${seg("at-f-stifturi", [["nu", "Fără"], ["da", "Pe grilă"]], p.stifturi === "da" ? "da" : "nu")}</div>
+        <div class="at-rand"><span class="mic">Dedesubt:</span>${seg("at-f-locasuri", [["nu", "Plin"], ["da", "Cu locașuri"]], p.locasuri === "da" ? "da" : "nu")}</div>`
+          + (p.stifturi === "da" || p.locasuri === "da" ? `<div class="at-rand"><span class="mic">Grila:</span>${seg("at-f-grila", [["centru", "Centrată pe formă"], ["foaie", "Ca în foaia cvs2"]], p.grila === "foaie" ? "foaie" : "centru")}</div>` : "")
+          + (p.stifturi === "da" ? `<p class="mic" id="at-f-stifturi-info"></p>
+        <p class="mic">Știfturi LEGO pe fața de sus, la 8 mm unul de altul, doar unde încap întregi. Centrată pe formă: grila stă simetric pe formă, cu cât mai multe știfturi (un dreptunghi de 16 × 32 mm iese ca o placă 2 × 4). Ca în foaia cvs2: știfturile stau la 4 mm de colțul foii și apoi din 8 în 8, ca o grilă de 8 mm din desen.</p>` : "")
+          + (p.locasuri === "da" ? `<p class="mic" id="at-f-locasuri-info"></p>
+        <p class="mic">Locașuri rotunde în fața de jos, pe aceeași grilă cu știfturile, doar unde încap întregi: forma se prinde peste știfturile unei plăci LEGO, drept pe ele (nu și decalat), iar știfturile ei stau chiar deasupra locașurilor. Locașul are jocul și adâncimea din profilul imprimantei și cere 0,8 mm de material deasupra.</p>` : "") : "");
+      // câte știfturi și locașuri are piesa: aceleași locuri ca ea (grila e aleasă întâi după locașuri, apoi după știfturi); și
+      // după o grosime nouă, care poate lăsa forma prea subțire pentru locașuri
+      const locuriForma = (): void => {
+        if (p.stifturi === "da" || p.locasuri === "da") {
+          const l = Lego.formaLocuri(p);
+          if (p.stifturi === "da") {
+            const k = l.stifturi.length;
+            $("#at-f-stifturi-info").textContent = k ? tr`${k} ${k === 1 ? tr("știft") : tr("știfturi")} pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.`
+              : tr("Niciun știft nu încape pe formă.");
+          }
+          if (p.locasuri === "da") {
+            const k = l.locasuri.length;
+            $("#at-f-locasuri-info").textContent = p.grosime < l.grosimeMinima - 1e-9 ? tr`Forma e prea subțire pentru locașuri: cere cel puțin ${fmt(l.grosimeMinima)} mm.`
+              : k ? tr`${k} ${k === 1 ? tr("locaș") : tr("locașuri")} pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.`
+              : tr("Niciun locaș nu încape sub formă.");
+          }
+        }
+      };
       if (refuz) $("#at-forma-refuz").textContent = refuz;
       if (n) {
         $("#at-forma-info").textContent = tr`${n} ${n === 1 ? tr("contur închis") : tr("contururi închise")}, ${fmt(x1 - x0)} × ${fmt(y1 - y0)} mm`
           + (p.deschise ? tr`; ${p.deschise} ${p.deschise === 1 ? tr("deschis, lăsat afară") : tr("deschise, lăsate afară")}` : "");
-        $("#at-f-grosime").onchange = ev => { const v = +(ev.target as HTMLInputElement).value; if (v >= 0.4 && v <= 50) { p.grosime = Math.round(v * 10) / 10; schimbat(); } };
+        $("#at-f-grosime").onchange = ev => { const v = +(ev.target as HTMLInputElement).value; if (v >= 0.4 && v <= 50) { p.grosime = Math.round(v * 10) / 10; locuriForma(); schimbat(); } };
         $("#at-f-stifturi").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.stifturi = b.dataset.v!; editor(); schimbat(); };
-        if (p.stifturi === "da") {
-          $("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; editor(); schimbat(); };
-          const k = Lego.formaStifturi(p.contururi, p.grila).length;
-          $("#at-f-stifturi-info").textContent = k ? tr`${k} ${k === 1 ? tr("știft") : tr("știfturi")} pe grila de 8 mm, doar unde încap întregi, cu 0,8 mm de material în jur.`
-            : tr("Niciun știft nu încape pe formă.");
-        }
+        $("#at-f-locasuri").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.locasuri = b.dataset.v!; editor(); schimbat(); };
+        if (p.stifturi === "da" || p.locasuri === "da") $("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; editor(); schimbat(); };
+        locuriForma();
       }
     } else if (t === "ax") {
       const p = stare.ax;

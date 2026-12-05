@@ -19221,6 +19221,25 @@ cuvântul lui pentru 20.1↑d; v40, rezervat liniei.
   pentru felia zoomului, 28.1↑e (`wip/28.1e-zoom`); relieful (19.1↑j, k, ADR 0324) oprit la cuvântul owner-ului; linia
   cotelor (10.4↑n), anunțată de rezervarea lui v40.
 
+## 2026-12-05 — Felia 3.Cv: locașurile dedesubt pe forma din cvs2 (sesiune cloud)
+
+**Prompt:** mesajul sesiunii principale din 05.12, cu cuvântul owner-ului („porneste si celelalte sesiuni”, apoi, despre
+sesiunea liniei, „si astea 3?”): singura felie fără blocaj din nota liniei, locașurile dedesubt pe forma din cvs2 (ADR 0288,
+„Ce nu face”), cu ADR-ul ei, recomandările aplicate și întrebările grupate pentru owner; `main` adus întâi; Easy 3Draw 18.58.0.
+**Started:** 05.12, 10:45. **Completed:** 05.12, 12:05 (ora României).
+
+- **ADR 0289** (ultimul din intervalul pluginului), propus cu recomandările aplicate: locașuri rotunde în fața de jos, pe
+  aceeași grilă cu știfturile, doar unde încap întregi, cu 0,8 mm de material în jur; raza știftului LEGO plus jocul de
+  locaș din calibrare (Ø5); adâncimea din profil și 0,8 mm deasupra (cel puțin 2,9 mm); grila centrată aleasă întâi după
+  locașuri, apoi după știfturi; implicit „Dedesubt: Plin”.
+- **Motorul:** `locuriForma`, `dinCvs2` cu `locasuri`, `formaLocuri` (API). **Atelierul:** „Dedesubt: Plin / Cu locașuri” la
+  „Din cvs2”, grila comună, numărul spus (refăcut și la o grosime nouă: greșeală găsită de proba din browser), numele.
+- **Probele**, scrise întâi și văzute căzând: `trenulet.locasuriForma.test.ts` (12), mostrele și perechea din
+  `trenulet.prinderi.test.ts`, `trenulet.locasuri.spec.ts` (3, și în engleză), starea implicită în `trenulet.file.spec.ts`.
+- **Otrăvurile:** `3.Cv.py`, 28 / 28 (plus martorul, scăpat); C03 scăpase (proba găurilor număra doar prinderile), prinsă
+  după proba pe plasă. Ancorele mutate din `3.Cq.py` (zece) și `3.Xe.py` (E18), aduse pe codul nou și rulate din nou.
+- **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.58.0, 604 580 de octeți); aplicația, neatinsă.
+
 ## 2026-12-05 — Linia tăierii: 10.3↑p, „Leagă” în unealta Noduri (Model: Claude Opus 5.5)
 
 **Prompt:** brief-ul sesiunii principale pentru feliile 10.3↑p, 10.3↑q și 10.3↑r (ADR 0182), după „porneste si celelalte
@@ -19267,3 +19286,25 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   refăcute (doar `v40-proiect.json`); refuzul „rețeaua nu e în acest browser” doar când rețeaua lipsește.
 - Probele: `model3d.campuri.test.ts`, rolurile și vaza în `model3d.program.test.ts`, e2e-ul de la STL la G-code; otrăvurile
   6 / 6. Pornirea +0, totalul +0,7 kB (1 073,5 / 1 200).
+
+## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
+
+**Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
+(owner-ul, cu două capturi, prin sesiunea principală). **Started:** 05.12, 10:08. **Completed:** 05.12, 10:20.
+
+- **Reprodus întâi:** `test/unit/cote.rotire.test.ts` (captura: orizontala din centru la cadran, rotită cu 30°, dă
+  r · cos 30°; tabelul felurilor la 0°, 30°, 90°, pe cerc și pe arc) și `cote.cerc.spec.ts`, căzută pe aplicația dinainte.
+- **Cauza:** cota era orizontală (Automată, două puncte); cadranul urmează axele elementului, deci se mută la rotire.
+- **Codul:** `centrulRazei` (`src/model/cote.ts`); în unealtă, centrul și un punct de pe cerc fixează raza (`Cote.tsx`).
+- **Otrăvurile:** `test/otravuri/10.4n.py`, 10 / 10, din prima; `verifica` pe listele 10.4*: aceleași VOID-uri ca pe `main`.
+  Manualul, ADR 0330, fișa etapei 3, nota liniei.
+- **După recenzia independentă (rularea 47505190815):** raza din Automată doar cu ambele capete legate (un capăt lipit pe
+  contur, cu Ctrl, e liber și n-ar urma mutarea cercului); proba în `cote.cerc.spec.ts`, căzută întâi; otrava E04; 11 / 11.
+
+## 2026-12-05 — Sesiunea principală: unirile 128 (3.Cv) și 129 (10.4↑n) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale stivei. **Started:** 05.12, 14:20. **Completed:** 05.12, 14:45.
+
+- **`efaf26fb`** (3.Cv, `1d33a570` = `c819b718` + acceptarea ADR 0289, PR-ul `#124`) și **`a92b873c`** (10.4↑n,
+  `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
+  documente.

@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.58.0",
+          "data": "2026-12-05",
+          "ro": "La „Din cvs2”, „Dedesubt: Cu locașuri”: locașuri rotunde în fața de jos, pe grila știfturilor, doar unde încap întregi, deci forma din desen se prinde peste o placă LEGO. Cere cel puțin 2,9 mm grosime.",
+          "en": "Under “From cvs2”, “Underside: With sockets”: round sockets in the bottom face, on the stud grid, only where they fit whole, so the shape from the drawing clicks onto a LEGO plate. It needs at least 2.9 mm of thickness."
+        },
+        {
           "versiune": "18.57.0",
           "data": "2026-11-30",
           "ro": "„Trimite la imprimantă”, sub lista de printat: în cvs2, piesele merg în fereastra Imprimanta; cele în trepte se feliază acolo, celelalte se descarcă ca STL pentru OrcaSlicer. Din fereastră, „Din Easy 3Draw…” îți cere lista.",
@@ -292,8 +298,8 @@
           }
         }
       ],
-      "versiune": "18.57.0",
-      "continut": "1ff8fd41b0a4aba8d8e15edf34dfc7b1ea33e5179cbf2a19309cf5a8e3ef45eb"
+      "versiune": "18.58.0",
+      "continut": "cbf97fbfe8bb0eddafbcae52c362faa28a4d1af5701e2cee7c0d3a944968d50c"
     }
   ]
 }
