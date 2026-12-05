@@ -187,6 +187,17 @@ Recenzia lui 10.3↑p (după unirea ei în `main`) a găsit un mărunțiș, repa
   întors, nimic de legat, dus-întors; ușile SVG și PDF, fără bifă (patru căi deschise) și cu ea (un contur exterior, cu ce
   s-a legat). E2e (`legare.spec.ts`): bifa oprită, pusă, previzualizarea, piesa închisă pe exterior, bifa ținută.
 
+Recenzia lui 10.3↑q–r a găsit trei greșeli, reparate înainte de unire, fiecare cu proba întâi:
+- **la SVG, numele căii e `id`-ul elementului** (Inkscape îl dă fiecărei căi), nu un strat: legarea grupa capetele după el,
+  deci căile cu `id` nu se legau niciodată. Acum doar ușa PDF grupează pe straturi (`peStraturi`); la SVG, toate împreună,
+  cum spunea regula. Proba: patru linii cu `id`, prin ușa SVG, fac un pătrat închis; un L pe două straturi PDF rămâne două
+  căi, pe același strat se leagă;
+- **închiderea prin prelungire a unei căi care începe cu un arc sau o cubică** lăsa două noduri în colț (coada ajungea în X,
+  iar capul primea în față nodul X), deci o linie de lungime zero, văzută apoi de Verificare și dusă la offset. Acum rămâne
+  un singur nod, cu segmentul capului. Proba: (50, 10) –arc orar→ (40, 0) → (0, 0) → (0, 40) → (30, 40), cinci vârfuri;
+- **la import, un lanț închis se judecă după arie**, nu după numărul vârfurilor: două semicercuri (pe căi separate sau pe
+  aceeași cale fără `Z`) fac un cerc închis; două linii dus-întors rămân cum erau.
+
 ## Proba
 
 - Pe hârtie: cazurile 1–5 de mai sus, plus refuzurile (operații diferite, două piese cu mai multe forme, o piesă pusă de mai
