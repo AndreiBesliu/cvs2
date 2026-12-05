@@ -255,6 +255,7 @@ export const roEditare = {
   'editare.legare.nelegate.operatii': '{n} perechi cu operații diferite',
   'editare.legare.nelegate.piese': '{n} perechi din piese diferite',
   'editare.legare.nelegate.impartite': '{n} căi din piese puse de mai multe ori',
+  'editare.legare.nelegate.departe': '{n} goluri prea mari pentru opțiunile legării',
   'editare.legare.nelegate.nuSeIntalnesc': '{n} perechi ale căror capete nu se întâlnesc în față',
   'editare.legare.nelegate.coliniare': '{n} perechi cu capetele pe aceeași dreaptă',
   'editare.legare.nelegate.nuIncape': '{n} perechi în care racordarea sau teșitura nu încape',

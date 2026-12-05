@@ -254,6 +254,7 @@ export const enEditare = {
   'editare.legare.nelegate.operatii': '{n} pairs with different operations',
   'editare.legare.nelegate.piese': '{n} pairs from different parts',
   'editare.legare.nelegate.impartite': '{n} paths from parts placed more than once',
+  'editare.legare.nelegate.departe': '{n} gaps too wide for the joining options',
   'editare.legare.nelegate.nuSeIntalnesc': '{n} pairs whose ends do not meet ahead of them',
   'editare.legare.nelegate.coliniare': '{n} pairs with their ends on the same straight line',
   'editare.legare.nelegate.nuIncape': '{n} pairs where the fillet or chamfer does not fit',
