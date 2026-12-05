@@ -1985,6 +1985,10 @@
       "ro": "Imprimanta: starea lucrării e necunoscută până vine codul stării",
       "en": "The printer: the job state is unknown until the state code arrives"
     },
+    "4bb99642908c2d34": {
+      "ro": "**Mesajul „Nelegate”, probat** (fără mașină; ADR 0182; recenzia lui 10.3↑r-2; pe aceeași ramură, din `main` `b3c00c2`). Fiecare numărătoare a legării are textul ei, pe hârtie, în ambele limbi; golurile peste opțiunile legării, numărate dar nespuse până acum, se spun la „Nelegate”; la cererea owner-ului, textele au plural („1 pereche”, „3 perechi”, „20 de perechi”). Otrăvurile: 10.3r 25 / 25. Porțile: vezi raportul.",
+      "en": "**The “Not joined” message, tested** (no machine; ADR 0182; review of 10.3↑r-2; on the same branch, from `main` `b3c00c2`). Every count of the joining has its own text, worked out on paper, in both languages; gaps beyond the joining options, counted but never shown until now, are listed under “Not joined”; at the owner's request, the texts have plurals (“1 pair”, “3 pairs”; in Romanian, “20 de perechi”). Poisons: 10.3r 25 / 25. Gates: see the report."
+    },
     "4bc07123aacb475f": {
       "ro": "Raised Round, perna ridicată cu înălțimea din distanță, lucrarea pură",
       "en": "Raised Round, the raised pillow with its height from the distance, the pure toolpath"
@@ -2872,10 +2876,6 @@
     "728386c91d815bc8": {
       "ro": "Aldinul și cursivul sintetic, aduse din etapa 7",
       "en": "Synthetic bold and italic, brought forward from stage 7"
-    },
-    "72c869271d1fa54c": {
-      "ro": "**Mesajul „Nelegate”, probat** (fără mașină; ADR 0182; recenzia lui 10.3↑r-2; pe aceeași ramură, din `main` `b3c00c2`). Fiecare numărătoare a legării are textul ei, pe hârtie, în ambele limbi; golurile peste opțiunile legării, numărate dar nespuse până acum, se spun la „Nelegate”. Otrăvurile: 10.3r 23 / 23. Porțile: vezi raportul.",
-      "en": "**The “Not joined” message, tested** (no machine; ADR 0182; review of 10.3↑r-2; on the same branch, from `main` `b3c00c2`). Every count of the joining has its own text, worked out on paper, in both languages; gaps beyond the joining options, counted but never shown until now, are listed under “Not joined”. Poisons: 10.3r 23 / 23. Gates: see the report."
     },
     "72edfbff79640c20": {
       "ro": "Cota segmentului mai ieftină, exactă",

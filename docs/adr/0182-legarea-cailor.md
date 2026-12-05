@@ -212,7 +212,8 @@ A doua recenzie a lui 10.3↑q–r a găsit patru mărunțișuri, reparate în f
 Recenzia lui 10.3↑r-2 a găsit că nimic nu citea textul „Nelegate” (`textLegare.ts`). Felia 10.3↑r-3 îl probează: fiecare
 numărătoare are textul ei, pe hârtie, în ambele limbi (`legare.text.test.ts`). Proba a găsit că `departe` (golurile peste
 opțiunile legării, când altceva se leagă) se număra, dar nu se spunea; acum se spune: „N goluri prea mari pentru opțiunile
-legării”.
+legării”. La cererea owner-ului („repara si „1 perechi””), textele numărătorilor au plural: „1 pereche”, „3 perechi”,
+„20 de perechi” (în engleză, „1 pair”, „3 pairs”).
 
 ## Proba
 

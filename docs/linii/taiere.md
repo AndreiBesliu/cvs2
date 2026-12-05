@@ -202,5 +202,5 @@ privesc mereu); se face doar cu o cale închisă singură; (2) o ramură unită 
 origin/main`, iar commit-urile noi cer un PR nou.
 
 **05.12: 10.3↑r-2 unită în `main` (`e10f083b`, unirea 135); 10.3↑r-3 (mesajul „Nelegate” probat), pe aceeași ramură, din `main`
-`b3c00c2`.** Proba textului a găsit `departe` numărat, dar nespus: acum se spune. Otrăvurile 10.3r 23 / 23. **Capcană nouă:** o
+`b3c00c2`.** Proba textului a găsit `departe` numărat, dar nespus: acum se spune. La cererea owner-ului, textele au plural. Otrăvurile 10.3r 25 / 25. **Capcană nouă:** o
 probă a unui text cu numere folosește și 1, nu doar 3 (otrava `x.t > 1` trecea cu 3).

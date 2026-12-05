@@ -19521,4 +19521,6 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
   `departe`: golurile peste opțiunile legării se numărau, dar nu se spuneau. Acum se spun („N goluri prea mari pentru opțiunile
   legării” / „N gaps too wide for the joining options”).
 - Otrăvurile 10.3r R17–R22, toate prinse: 23 / 23.
+- Apoi „repara si „1 perechi”” (owner-ul): textele numărătorilor, plurale (one / few / other; în română, „20 de perechi”),
+  probate cu 1, 3 și 20; R18–R22 mutate pe codul nou, R23–R24 noi: 25 / 25.
 
