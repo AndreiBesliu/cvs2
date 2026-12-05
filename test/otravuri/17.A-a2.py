@@ -27,8 +27,8 @@ o('R05', ER, "export const pasLateralTexturaBun = (s: string): boolean => inMarg
   "export const pasLateralTexturaBun = (s: string): boolean => inMargini(s, MARGINI_OPERATIE.lungimeTextura);", 'fereastra',
   'fereastra primește din nou până la 10 000')
 o('R06', DX, "      && pasLateralTexturaBun(p.pasLateral))),", "      )),", 'e2e', 'Exportă activ cu o distanță greșită')
-o('R07', CT, "(x) => (x > 0 && x <= PLAFON.diametruScula / 2 ? scrie(", "(x) => (x > 0 ? scrie(", 'e2e',
-  'panoul scrie o distanță peste marginea ușii')
+# R07 (panoul fără marginea de 50) a scăpat la prima rulare și era echivalentă: acțiunea panoului refuză deja peste marginea
+# ușii, cu același motiv (`GRESIT` e `motiv.operatie-invalida`); marginea de prisos a plecat din cod, proba e2e a rămas.
 
 SETURI = {
     'textura': ['test/unit/textura.test.ts'],

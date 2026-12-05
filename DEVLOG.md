@@ -19460,7 +19460,8 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   (pe un cerc drept, rândul cel mai lat lipsea; cu o gaură, se tăia gaura). Arcul, pe bucăți monotone pe Y, cu regula
   semideschisă. Probele întâi (roșii pe codul de dinainte): cercul cu și fără gaură, pe hârtie și pe oracol; rombul, „D”-ul,
   cercul din cubice.
-- **Distanța dintre rânduri:** fereastra și panoul, ca ușa, (0, 50] (`pasLateralTexturaBun`); proba fereastră = ușă, e2e la 60.
+- **Distanța dintre rânduri:** fereastra, ca ușa, (0, 50] (`pasLateralTexturaBun`); proba fereastră = ușă, e2e la 60 (panoul
+  Tăierea o refuza deja prin acțiune). **Otrăvurile:** `17.A-a2.py`, 6 / 6, plus martorul (R07, echivalentă, scoasă cu codul ei).
 - **Proba benzii:** refuzul e prudent, spus în probă și în ADR 0307. `main` (`b3c00c2c`) adus.
 
 ## 2026-12-05 — 17.D↑: ADR 0390 propus, laserul ca export vectorial (Model: Claude Opus 5.5)

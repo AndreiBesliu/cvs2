@@ -278,7 +278,8 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, fără mașină: partea texturii pe placa 
   abscisele dublate: rândul cel mai lat lipsea, iar cu o gaură se tăia gaura. Acum arcul merge pe bucăți monotone pe Y, cu
   regula semideschisă a liniei și a cubicei. Probele: cercul drept (cu și fără gaură), pe hârtie și pe oracolul simulării;
   rombul, „D”-ul din arc și linii și cercul din cubice, cu vârfurile pe rând.
-- **Distanța dintre rânduri:** fereastra și panoul Tăierea primesc ce primește ușa, (0, 50] (`pasLateralTexturaBun`).
+- **Distanța dintre rânduri:** fereastra primește ce primește ușa, (0, 50] (`pasLateralTexturaBun`); panoul Tăierea o refuza deja
+  prin acțiune (proba e2e o cere).
 - **Proba benzii:** spune că refuzul e prudent (mai sus).
 
 ## Se redeschide dacă
