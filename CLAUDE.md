@@ -2114,6 +2114,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   manualul spun cum se taie. Refuzul „rețeaua nu e în acest browser” apare doar când rețeaua lipsește. **Mișcă mașina:**
   proba pe mașină, întâi în aer, e a owner-ului. Documentul rămâne v40; nimic pe server. Felia: pornirea +0, totalul
   1 079,9 / 1 200 kB (cu stiva). 20.1↑d-3 (două mărunțișuri ale recenziei) pornește la cuvântul owner-ului.
+  **3D din modele: modelul în vederea 3D, „Modelul / Tăiat” (ADR 0350 §8, felia 20.1↑d-3) și reîncercarea fără buclă
+  (felia 20.1↑d-4)** gata pe 05.12, în sesiunea liniei, unite în `main` pe 05.12 (`5fbffcee`, `dd40414a`), la „continua
+  cu 20.1↑d-3” și „continua cu 20.1↑d-4” ale owner-ului (raportate de linie): pe o foaie cu un model 3D, vederea 3D
+  pornește pe „Modelul”, desenat din câmpul conservativ al modelului, din aceeași memorie ca a CAM-ului
+  (`campModelVedere`), cu vârful la fața plăcii și scalat cu elementul; textura e pură (`texturaCampModel`). d-4: o
+  editare care nu atinge modelele nu mai reia încărcarea și nu anulează un calcul în curs; un model căzut se încearcă o
+  singură dată pe schimbare a documentului, după încărcarea în curs; motivul fișierului prin `t()`. Documentul rămâne
+  v41; nimic pe server. Rămâne la owner numele rolului („Model 3D” sau „Relief 3D”).
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2713,6 +2721,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, noaptea (a o sută treizeci și opta și a o sută treizeci și noua unire din cloud): **„3D din modele”:
+  modelul în vederea 3D (20.1↑d-3) și reîncercarea fără buclă (20.1↑d-4), unite în `main`** (sesiunea principală, ramura
+  `unire-0512v`, din `4a04cc85`). Linia „3D din modele”, `788bbefd` și `ad0d7854`, PR-ul `AndreiBesliu/cvs2#131`, unite
+  în `5fbffcee` și `dd40414a`. Recenziile: 47561256756 (d-3, 0,73 $: patru mărunțișuri, făcute în d-4), 47563837504
+  (d-4, 0,33 $: **bucla de reîncercări**, 1 038 de citiri ale bazei în 3 s fără nicio editare, și probele care treceau
+  fără s-o vadă), 47564848157 (0,24 $: o editare anula calculul unui model mare cât pe foaie era un model căzut),
+  47566373533 (0,34 $, curată). Porțile: completul stivei `unire-0512v` (47569222455), verde: unit 12 119 (12 107
+  trecute, 12 sărite pe Linux, 0 căzute), e2e 1 259 / 1 259, funcțiile pe emulatoare 146 / 146, paginile 64 / 64;
+  pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul 1 096,2 / 1 200. **La owner:** numele rolului (linia
+  recomandă „Relief 3D” pentru amândouă).
 - 05.12.2026, noaptea (a o sută treizeci și șaptea unire din cloud): **etapa 17 pe linia frezelor: textura (17.A↑a–e,
   documentul v41), ghilotina (17.B↑a–c) și burghiele (17.C↑a–d), unite în `main`** (sesiunea principală, ramura
   `unire-0512u`, din `b3c00c2c`). Linia frezelor, `90a7e5e4`, PR-ul `AndreiBesliu/cvs2#127` (ADR 0307, 0308, 0309,

@@ -19720,3 +19720,10 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   documentului, ținut minte. A doua recenzie (47564848157): cât o încărcare e în curs, o editare n-o mai anulează; cel căzut
   se încearcă la capătul ei. Probele întâi: `model3d.vedere.test.ts` (+2), `model3d.vedere.spec.ts` (+4; 7 / 7). Otrăvurile 13 / 13. Pornirea +0,
   totalul 1 081,0 / 1 200.
+
+## 2026-12-05 — Sesiunea principală: unirile 138 și 139 (20.1↑d-3, d-4) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la poarta verde a stivei. **Started:** 05.12, 22:05. **Completed:** 05.12, 23:00.
+
+- **`5fbffcee`** (20.1↑d-3, `788bbefd`) și **`dd40414a`** (20.1↑d-4, `ad0d7854`), PR-ul `#131`, pe completul stivei
+  `unire-0512v` (47569222455), verde; recenziile 47561256756, 47563837504, 47564848157, 47566373533.
