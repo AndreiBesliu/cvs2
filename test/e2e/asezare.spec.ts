@@ -70,6 +70,33 @@ test('„Așază pe foi” din meniul foii: toate de pe foaie, distanța de la f
   expect(erori).toEqual([]);
 });
 
+test('„Pe benzi (ghilotină)” (ADR 0308 §1): cele mai groase întâi, fiecare în prima bandă în care încape; alegerea ținută minte', async ({ page }) => {
+  // Pe hârtie: 3 dreptunghiuri 100 × 60 și 3 cercuri R15 (cutia 30 × 30), pe 300 × 200, din stânga-sus, marginea 10, distanța 6.
+  // Banda 1 (de sus, groasă de 60): dreptunghiurile la x 10 și 116; al treilea nu încape (222 + 100 > 290): banda 2, la 76 de sus,
+  // y = 200 − 76 − 60 = 64. Cercurile, în prima bandă în care încap: două în banda 1, la x 222 și 258 (centrele la 237 și 273,
+  // y = 200 − 10 − 15 = 175), al treilea în banda 2, la x 116 (centrul la 131, y = 200 − 76 − 15 = 109).
+  await page.goto('/');
+  for (let k = 0; k < 3; k++) await adauga(page, 'dreptunghi');
+  for (let k = 0; k < 3; k++) await adauga(page, 'cerc');
+  await expect(randuri(page)).toHaveCount(6);
+  await dinMeniulFoii(page, 'f1');
+  const d = dialog(page);
+  await d.locator('[data-aseaza="toate"]').check();
+  // Fereastra s-a deschis cu cercul ales (fără profil exterior), deci distanța a pornit de la 5; dreptunghiurile cer 6.
+  await d.locator('[data-camp="aseaza-distantaX"]').fill('6');
+  await expect(d.locator('[data-aseaza="asezarea-libera"]')).toBeChecked();
+  await d.locator('[data-aseaza="asezarea-benzi"]').check();
+  await expect(page.getByTestId('aseaza-rezultat')).toHaveText('6 piese pe o foaie.');
+  await d.locator('[data-buton="aseaza"]').click();
+  await expect(d).toHaveCount(0);
+  await expect(randuri(page)).toHaveText([
+    dr(10, 130), dr(116, 130), dr(10, 64),
+    'cerc R15,00 cu centrul la X 237,00, Y 175,00', 'cerc R15,00 cu centrul la X 273,00, Y 175,00', 'cerc R15,00 cu centrul la X 131,00, Y 109,00',
+  ]);
+  await dinMeniulFoii(page, 'f1');
+  await expect(d.locator('[data-aseaza="asezarea-benzi"]')).toBeChecked();
+});
+
 test('meniul de clic dreapta: „Așază pe foi…” cu piesa aleasă; „Mută și așază la capăt pe Foaia 2”, după piesa ei', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'dreptunghi');

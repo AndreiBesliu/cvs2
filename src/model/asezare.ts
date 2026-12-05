@@ -32,11 +32,17 @@ export type OptiuniAsezare = {
   readonly ordinea: 'lista' | 'mari';
   /** `fara`: rotirea fiecăreia rămâne; `90`: cu 90° în plus, culcate, când așa încap mai multe. */
   readonly rotirea: 'fara' | '90';
+  /**
+   * `libera`: rând cu rând, ocolind piesele rămase (ca până la ADR 0308); `benzi` (ghilotina, ADR 0308 §1): benzi de-a lungul
+   * laturii lungi a foii, cele mai groase piese întâi, fiecare în prima bandă în care încape; piesele rămase ocupă o bandă
+   * întreagă. Foaia se desparte atunci cu tăieturi drepte, în două trepte.
+   */
+  readonly asezarea: 'libera' | 'benzi';
 };
 
-/** Implicitele (schița, planșa 3): din stânga-sus, marginea 10, distanța 5, ordinea listei, fără rotire. */
+/** Implicitele (schița, planșa 3): din stânga-sus, marginea 10, distanța 5, ordinea listei, fără rotire, așezarea liberă. */
 export const ASEZARE_IMPLICITA: OptiuniAsezare = {
-  colt: 'stanga-sus', margineX: 10, margineY: 10, distantaX: 5, distantaY: 5, ordinea: 'lista', rotirea: 'fara',
+  colt: 'stanga-sus', margineX: 10, margineY: 10, distantaX: 5, distantaY: 5, ordinea: 'lista', rotirea: 'fara', asezarea: 'libera',
 };
 
 /** Cel mult atât (mm), la margini și la distanțe: mai mult e o greșeală de tastare. */
@@ -85,7 +91,8 @@ export function urechiLibere(doc: Document, ids: readonly string[], idFoaie: str
 export function optiuniValide(o: OptiuniAsezare): boolean {
   const n = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= ASEZARE_MAXIM;
   return COLTURI_ASEZARE.includes(o.colt) && n(o.margineX) && n(o.margineY) && n(o.distantaX) && n(o.distantaY)
-    && (o.ordinea === 'lista' || o.ordinea === 'mari') && (o.rotirea === 'fara' || o.rotirea === '90');
+    && (o.ordinea === 'lista' || o.ordinea === 'mari') && (o.rotirea === 'fara' || o.rotirea === '90')
+    && (o.asezarea === 'libera' || o.asezarea === 'benzi');
 }
 
 /** Locul unei instanțe așezate: foaia (id-ul unei foi existente, sau a câta foaie nouă, de la 0), locul și rotirea. */
@@ -155,23 +162,84 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
   });
   const incape = (b: Bucata | null, W: number, H: number): b is Bucata => b !== null && b.w <= W - 2 * mx + EPS && b.h <= H - 2 * my + EPS;
 
-  const varianta = (roteste: boolean): Extract<PlanAsezare, { ok: true }> => {
+  // Pe benzi (ADR 0308 §1): pe fiecare foaie, benzile de-a lungul laturii ei lungi; fiecare bucată în prima bandă în care încape
+  // (pe lungimea rămasă și cel mult cât grosimea benzii), altfel o bandă nouă după ultima; piesele rămase pe foaie ocupă o bandă
+  // întreagă, de la colț până la latura lor cea mai depărtată (cu distanța lor). Ce nu încape trece mai departe, în ordine.
+  const benziPeFoi = (
+    coada: readonly Bucata[], preaMari: string[], locuri: LocAsezat[], pune: (b: Bucata, f: FoaieDeUmplut, u: number, v: number) => void,
+  ): Extract<PlanAsezare, { ok: true }> => {
+    let rest = [...coada];
+    const umple = (f: FoaieDeUmplut): void => {
+      const oriz = f.W >= f.H;
+      const L = oriz ? f.W : f.H, G = oriz ? f.H : f.W;
+      const mL = oriz ? mx : my, mG = oriz ? my : mx, dL = oriz ? dx : dy, dG = oriz ? dy : dx;
+      const lung = (b: Bucata): number => (oriz ? b.w : b.h), gros = (b: Bucata): number => (oriz ? b.h : b.w);
+      const start = f.obstacole.reduce((a, o) => Math.max(a, oriz ? o.v1 + o.gy : o.u1 + o.gx), mG);
+      const benziF: { readonly a: number; readonly g: number; p: number }[] = [];
+      const ramase: Bucata[] = [];
+      for (const b of rest) {
+        if (!incape(b, f.W, f.H)) {
+          ramase.push(b);
+          continue;
+        }
+        let banda = benziF.find((x) => gros(b) <= x.g + EPS && x.p + lung(b) <= L - mL + EPS);
+        if (!banda) {
+          const ultima = benziF[benziF.length - 1];
+          const a = ultima ? ultima.a + ultima.g + dG : start;
+          if (a + gros(b) > G - mG + EPS) {
+            ramase.push(b);
+            continue;
+          }
+          banda = { a, g: gros(b), p: mL };
+          benziF.push(banda);
+        }
+        pune(b, f, oriz ? banda.p : banda.a, oriz ? banda.a : banda.p);
+        banda.p += lung(b) + dL;
+      }
+      rest = ramase;
+    };
+    umple({ id: tinta.id, W: tinta.stoc.latime, H: tinta.stoc.inaltime, obstacole: obstacole(tinta) });
+    let dupa = tinta.id;
+    for (let j = kTinta + 1; j < doc.foi.length && rest.length > 0; j++) {
+      const f = doc.foi[j];
+      if (!f || f.instante.length > 0) break;
+      umple({ id: f.id, W: f.stoc.latime, H: f.stoc.inaltime, obstacole: [] });
+      dupa = f.id;
+    }
+    let foiNoi = 0;
+    // Pe foi noi, ca foaia țintă: fiecare bucată rămasă încape pe una goală (cele prea mari au ieșit), deci fiecare foaie ia una.
+    for (; rest.length > 0; foiNoi++) umple({ id: foiNoi, W: tinta.stoc.latime, H: tinta.stoc.inaltime, obstacole: [] });
+    const rotite = locuri.filter((l) => l.rotire !== instante.find((i) => i.id === l.id)?.rotire).length;
+    return { ok: true, locuri, preaMari, foiNoi, dupa, spre: tinta.id, rotite };
+  };
+
+  // `verticale`: cu rotirea, o piesă care încape în ambele orientări stă cu latura lungă pe verticală (altfel, culcată).
+  const varianta = (roteste: boolean, verticale = false): Extract<PlanAsezare, { ok: true }> => {
     const coada: Bucata[] = [];
     const preaMari: string[] = [];
     const W0 = tinta.stoc.latime, H0 = tinta.stoc.inaltime;
+    // Pe benzi, grosimea peste benzi e lățimea pe o foaie în picioare (benzile verticale), înălțimea pe una culcată.
+    const benziVerticale = W0 < H0;
     for (const i of instante) {
       const p = piese.get(i.piesa);
       const b0 = p ? bucata(p, i, i.rotire) : null;
       const b90 = p && roteste ? bucata(p, i, (i.rotire + 90) % 360) : null;
       const a0 = incape(b0, W0, H0), a90 = incape(b90, W0, H0);
       // Culcată (lățimea cel puțin cât înălțimea), când încap amândouă orientările; altfel cea care încape.
-      const ales = a0 && a90 ? (b0.h > b0.w + EPS ? b90 : b0) : a0 ? b0 : a90 ? b90 : null;
+      const ales = a0 && a90 ? ((verticale ? b0.w > b0.h + EPS : b0.h > b0.w + EPS) ? b90 : b0) : a0 ? b0 : a90 ? b90 : null;
       if (ales) coada.push(ales);
       else preaMari.push(i.id);
     }
     if (opt.ordinea === 'mari') coada.sort((a, b) => b.w * b.h - a.w * a.h);
+    // Pe benzi, cele mai groase întâi (grosimea peste benzi, după foaia țintă); la egalitate, ordinea de mai sus (sortarea e stabilă).
+    if (opt.asezarea === 'benzi') coada.sort((a, b) => (benziVerticale ? b.w - a.w : b.h - a.h));
 
     const locuri: LocAsezat[] = [];
+    const pune = (b: Bucata, f: FoaieDeUmplut, u: number, v: number): void => {
+      const X = stanga ? u : f.W - u - b.w, Y = sus ? f.H - v - b.h : v;
+      locuri.push({ id: b.instanta.id, foaie: f.id, x: r6(X - b.ox), y: r6(Y - b.oy), rotire: b.rotire });
+    };
+    if (opt.asezarea === 'benzi') return benziPeFoi(coada, preaMari, locuri, pune);
     let k = 0;
     // Pe o foaie: rând cu rând, din colț; o piesă care atinge una rămasă sare după ea; un rând fără loc trece sub piesa care
     // l-a oprit. Întoarce prima bucată neașezată.
@@ -195,8 +263,7 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
           u = o.u1 + o.gx;
           continue;
         }
-        const X = stanga ? u : f.W - u - b.w, Y = sus ? f.H - v - b.h : v;
-        locuri.push({ id: b.instanta.id, foaie: f.id, x: r6(X - b.ox), y: r6(Y - b.oy), rotire: b.rotire });
+        pune(b, f, u, v);
         u += b.w + dx;
         rand = Math.max(rand, b.h);
         k++;
@@ -219,14 +286,20 @@ export function planAsezare(doc: Document, ids: readonly string[], din: string, 
 
   const fara = varianta(false);
   if (opt.rotirea === 'fara') return fara;
-  const cu = varianta(true);
+  // Liber: culcate. Pe benzi, ambele preferințe (cu latura lungă de-a lungul benzilor sau peste ele), cea care pune mai multe.
+  const lungPeBenzi = tinta.stoc.latime < tinta.stoc.inaltime;
+  const cu = opt.asezarea === 'benzi' ? [varianta(true, lungPeBenzi), varianta(true, !lungPeBenzi)] : [varianta(true)];
   const scor = (p: Extract<PlanAsezare, { ok: true }>): number[] => {
     const foi = new Set(p.locuri.map((l) => String(l.foaie))).size;
     return [p.preaMari.length, foi, -p.locuri.filter((l) => l.foaie === tinta.id).length];
   };
-  const a = scor(cu), b = scor(fara);
-  const k = a.findIndex((x, j) => x !== b[j]);
-  return k >= 0 && (a[k] ?? 0) < (b[k] ?? 0) ? cu : fara;
+  // Mai bună strict, pe primul criteriu care diferă; la egalitate, cea de dinainte (întâi fără rotire).
+  const maiBuna = (a: Extract<PlanAsezare, { ok: true }>, b: Extract<PlanAsezare, { ok: true }>): boolean => {
+    const x = scor(a), y = scor(b);
+    const k = x.findIndex((v, j) => v !== y[j]);
+    return k >= 0 && (x[k] ?? 0) < (y[k] ?? 0);
+  };
+  return cu.reduce((cel, v) => (maiBuna(v, cel) ? v : cel), fara);
 }
 
 /** Câte piese ajung pe fiecare foaie, în ordinea foilor (existente, apoi cele noi): rezumatul dialogului („15 + 10”). */

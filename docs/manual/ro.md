@@ -184,7 +184,10 @@ urechi pe profilul exterior, fereastra pornește de la 2 × freza + 3 mm, rotunj
 de ce: sub 2 × freza, tăieturile a două piese vecine se unesc, iar urechile dinspre vecini nu mai au lemn de care să se țină.
 O distanță mai mică, dar cel puțin cât freza, se primește, cu un avertisment. La export, aplicația verifică oricum, pe
 program, dacă urechile țin (vezi [Exportul G-code](#export)).
-**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
+**Ordinea**: ca în listă (implicit) sau cele mari întâi. **Așezarea**: liberă, rând cu rând (implicit), sau **pe benzi
+(ghilotină)**: benzile merg de-a lungul laturii lungi a foii, piesele cele mai groase vin întâi, fiecare în prima bandă în
+care încape, iar piesele rămase pe foaie ocupă o bandă întreagă. Așa, foaia se desparte cu tăieturi drepte, de la o margine
+la alta: întâi între benzi, apoi între piesele fiecărei benzi. **Rotirea**: fără (implicit) sau cu 90°, culcate, doar când așa
 încap mai multe. Înainte de **Așază**, fereastra spune rezultatul („25 de piese pe 2 foi: 15 + 10.”). Alegerile se țin
 minte în browser.
 

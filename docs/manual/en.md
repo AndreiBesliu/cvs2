@@ -188,8 +188,11 @@ larger than the sheet stays where it is. No size changes. The distance is at lea
 the window starts at 2 × the cutter + 3 mm, rounded up (10 mm with a 3.175 cutter), and says why: below 2 × the cutter, the
 cuts of two neighbouring parts merge, and the tabs facing the neighbours have no wood left to hold on to. A smaller
 distance, but at least the cutter, is accepted, with a warning. On export, the app checks anyway, on the program, whether
-the tabs hold (see [Exporting G-code](#export)). **Order**: as in the list (default) or largest first. **Rotation**: none
-(default) or by 90°, lying down, only when more fit that way. Before **Arrange**, the window says the result (“25 parts on 2
+the tabs hold (see [Exporting G-code](#export)). **Order**: as in the list (default) or largest first. **Layout**: free, row
+by row (default), or **in strips (guillotine)**: the strips run along the long side of the sheet, the thickest parts come
+first, each in the first strip it fits in, and the parts staying on the sheet take a whole strip. The sheet then comes apart
+with straight cuts, from one edge to the other: first between the strips, then between the parts of each strip.
+**Rotation**: none (default) or by 90°, lying down, only when more fit that way. Before **Arrange**, the window says the result (“25 parts on 2
 sheets: 15 + 10.”). The choices are remembered in the browser.
 
 **Move and arrange at the end.** In the right-click menu, next to **Move to**, **Move and arrange at the end of** and the
