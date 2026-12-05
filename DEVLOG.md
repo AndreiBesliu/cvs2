@@ -19426,3 +19426,11 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 - **Codul:** `legareImport.ts` (numele, de la calea cea mai devreme), `legareCai.ts` (`coliniare`, `NelegateLegare` cu
   punțile refuzate), `textLegare.ts` și textele în ambele limbi.
 - **Otrăvurile:** 10.3q 28 / 28 (Q20–Q24; Q21 după proba treptelor), 10.3r 17 / 17 (R16). ADR 0182, fișa, nota liniei.
+
+## 2026-12-05 — Felia 10.4↑n-2, după unire: fraza „pe contur cu Ctrl”, condiționată (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 10.4↑n-2 (rularea 47530658637), prin sesiunea principală: manualul și ADR 0330 să spună
+că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sunt legate de forme” pornită. **Started:** 05.12,
+17:45. **Completed:** 05.12, 17:55.
+
+- Doar documente: `docs/manual/ro.md`, `en.md` (paragraful Automatei), ADR 0330 (completarea lui 10.4↑n-2). Codul, neschimbat.
