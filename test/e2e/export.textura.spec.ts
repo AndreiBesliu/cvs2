@@ -80,6 +80,9 @@ test('textura în fereastra exportului: valorile rolului, grupurile, refuzul lun
   await alege(rand, 'forma-textura', 'v');
   await expect(rand.locator('svg[data-scobituri="v"]').first()).toBeVisible();
   await alege(rand, 'forma-textura', 'arc');
+  await alege(rand, 'margine-textura', 'centru');
+  await expect(aleasa(rand, 'margine-textura')).toHaveValue('centru');
+  await alege(rand, 'margine-textura', 'inauntru');
   const text = await exporta(page);
   const n = Number(/textura, (\d+) scobituri, pana la 1 mm/.exec(text)?.[1] ?? 0);
   expect(n, 'scobiturile din etichetă').toBeGreaterThan(50);
@@ -108,4 +111,24 @@ test('textura în fereastra exportului: valorile rolului, grupurile, refuzul lun
   await expect(fisa(page).locator('[data-camp="lungime-max-textura"]')).toHaveValue('10');
   await expect(fisa(page).locator('[data-camp="adancime-min-textura"]')).toHaveValue('1');
   await expect(fisa(page).locator('[data-camp="pas-lateral-textura"]')).toHaveValue('4');
+});
+
+test('trecută pe textură în fereastră, piesa dă programul rolului „textură” din Tăierea (aceleași valori, aceeași sămânță)', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  const rol = page.getByTestId('prop-taierea').locator('[data-camp="rol"]');
+  await rol.selectOption('textura');
+  await expect(rol).toHaveValue('textura');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(aleasa(fisa(page), 'latura')).toHaveValue('textura');
+  const dinRol = miscari(await exporta(page));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
+  // Rolul de dinainte (exteriorul), apoi textura aleasă în fereastră.
+  await page.locator('[data-actiune="istoric.anuleaza"]').click();
+  await expect(rol).toHaveValue('exterior');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await alege(fisa(page), 'latura', 'textura');
+  expect(miscari(await exporta(page)), 'același program').toBe(dinRol);
 });
