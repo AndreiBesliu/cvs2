@@ -77,7 +77,7 @@ așezării (`cncvs2.asezare`). §2 folosește ce există: căi deschise, profil 
 |---|---|---|
 | 17.B↑a | așezarea pe benzi în „Așază pe foi” (modelul, dialogul, ținută în browser), cu oracolul ghilotinei | neschimbat |
 | 17.B↑b | „Taie cu ghilotina”: liniile comune pe dreptunghiurile așezate la distanța frezei | neschimbat |
-| 17.B↑c | partea ghilotinei pe placa etapei 17 (fișa, generatorul, cotele pe oracol) | — |
+| 17.B↑c | partea ghilotinei pe placa etapei 17 (fișa, generatorul, cotele pe oracol) | neschimbat |
 
 ## Ce am respins
 
@@ -147,6 +147,26 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
   trec și peste deșeu); scade pe piese de aceeași mărime.
 - **Otrăvurile:** `test/otravuri/17.B-b.py`, 16 / 16, plus martorul.
 - Documentul nu se schimbă; nimic pe server. **Mișcă mașina** (o tăietură nouă): proba pe mașină, cu placa etapei (17.B↑c).
+
+## Implementarea (17.B↑c)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, fără mașină:
+
+- **Placa 17, partea D** (`docs/etape/placa-17.md`, `test/placi/placa-17/genereaza.ts`): patru dreptunghiuri, d1–d3 de 25 × 25 și
+  d4 de 25 × 15, așezate pe benzi la 6 (cât freza plată Ø6, T1), tăiate pe dinafară prin cei 18 mm, cu pasul 6; generatorul le trece
+  prin „Taie cu ghilotina” pe drumul acțiunii (`planGhilotina`, `comenziGhilotina`, într-un lot), deci al treilea fișier
+  (`placa-17-3-T1.nc`) e ce exportă aplicația. Opt linii, de la treapta cea mai adâncă la contur: ajustarea lui d4 (y = 92), două pe
+  x = 163 (linia comună dintre d3 și d4, apoi dintre d1 și d2), y = 113 (dintre rânduri), conturul 132…194 × 82…144; câte trei
+  treceri (−6, −12, −18). T2 și T3, neschimbate.
+- **Probele** (`placa17.test.ts`): liniile pe hârtie, în ordine, cu trecerile; pe oracolul simulării, fiecare dreptunghi tăiat pe
+  margini prin toată foaia (inelul de la 0,3 la 2,7 în afară) și neatins înăuntru; pasul pe material cel mult 6 cu freza plată;
+  nimic tăiat în afara celor patru părți. Aurul (`placa17.aur.test.ts`): trei fișiere, octet cu octet, cu amprentele în fișă;
+  profilele exterioare scoase și operația despărțirii.
+- **Fișa:** cotele (piesele 25,00 × 25,00 și 25,00 × 15,00, ±0,1), prinderea (bandă dublu adezivă sub zona lui D: piesele n-au
+  urechi; bucata prinsă doar pe laturile din stânga și de jos, fiindcă conturul trece la 3 mm de celelalte), timpul (7 min 50 s pe
+  setările din fabrică ale GRBL 1.1h), ce devin măsurătorile (diametrul efectiv al frezei, pielița de pe fund cu supracursa 0).
+- **Otrăvurile:** `test/otravuri/17.B-c.py`, 9 / 9, plus martorul.
+- Documentul nu se schimbă; nimic pe server. Tăierea plăcii e a owner-ului.
 
 ## Se redeschide dacă
 

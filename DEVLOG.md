@@ -19420,6 +19420,16 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.B↑c: placa 17, partea ghilotinei (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308, §5). **Started:** 05.12, 21:10, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 22:30 (porțile în CI).
+
+- **Placa:** partea D (patru dreptunghiuri pe benzi, freza plată Ø6, T1), trecută prin „Taie cu ghilotina” în generator; al
+  treilea fișier, opt linii, câte trei treceri. T2 și T3, neschimbate.
+- **Probele:** `placa17.test.ts` (liniile pe hârtie, dreptunghiurile pe oracolul simulării, pasul pe material), aurul cu trei
+  fișiere. **Otrăvurile:** `17.B-c.py`, 9 / 9.
+
 ## 2026-12-05 — 17.B↑b: „Taie cu ghilotina” (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308 §2). **Started:** 05.12, 19:50, pe

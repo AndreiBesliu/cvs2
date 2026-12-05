@@ -137,6 +137,7 @@ Pe hârtie: V90 la adâncimea d taie 2d la față; scobitura e un V în lung (co
 | d1, d2, d3 | fiecare latură | 25,00 × 25,00 | ±0,1 |
 | d4 | fiecare latură | 25,00 × 15,00 | ±0,1 |
 | colțurile | pe fiecare piesă | drepte (90°) | ±0,5° |
+| diagonalele | d1, d2, d3 | egale între ele, 35,36 | ±0,3 |
 | marginile | de jur împrejur, pe fiecare piesă | tăiate până la fund, fără treaptă | — |
 
 Pe hârtie: centrul frezei merge la R = 3 de fiecare margine, deci între d3 și d4 (la 6 unul de altul) e o singură linie,

@@ -71,7 +71,7 @@ function hartieA(x: number, y: number): number {
 }
 const LATIME_SANT = 2 * Math.sqrt(2 * R * A.adancime - A.adancime ** 2);
 
-test('etichetele: 60 de scobituri pe A (6 rânduri × 10), 46 pe B, 60 pe C, toate până la 1 mm; două fișiere (T2, T3); arcul pe 16 bucăți (A), V-ul pe două (C)', () => {
+test('etichetele: 60 de scobituri pe A (6 rânduri × 10), 46 pe B, 60 pe C, toate până la 1 mm; trei fișiere (T2, T3 și T1, al ghilotinei); arcul pe 16 bucăți (A), V-ul pe două (C)', () => {
   assert.equal(TEXTE.length, 3);
   // D: opt linii, toate despărțiri pe linie, prin foaie, într-un singur fișier (T1).
   assert.deepEqual([...TEXTE[2]!.matchAll(/\((e\d+\/l\d+): cale, pe-linie, 18 mm\)/g)].map((m) => m[1]), Array.from({ length: 8 }, (_, k) => `e8/l${k + 1}`));

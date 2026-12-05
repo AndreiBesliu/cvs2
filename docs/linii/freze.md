@@ -46,9 +46,10 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.B↑a gata** (05.12): ADR 0308 (ghilotina, propus, cu recomandările) și așezarea pe benzi în „Așază pe foi”, cu
   oracolul ghilotinei (`test/oracles/ghilotina.ts`). 
 - **17.B↑b gata** (05.12): „Taie cu ghilotina” (`src/model/ghilotina.ts`, `document.ghilotina`): liniile comune ca despărțiri,
-  profilele exterioare scoase. Urmează 17.B↑c (partea ghilotinei pe placa 17).
-- **Urmează:** restul etapei 17 (ghilotina,
-  burghiele multiple, laserul ca export vectorial), la „ok, continua” al owner-ului (05.12, prin sesiunea principală), fiecare
+  profilele exterioare scoase.
+- **17.B↑c gata** (05.12): placa 17, partea D (ghilotina, fișierul 3 cu freza plată T1): opt linii, liniile pe hârtie și
+  dreptunghiurile pe oracol (`placa17.test.ts`), otrăvurile `17.B-c.py`. Cu ea, ghilotina (ADR 0308) e întreagă.
+- **Urmează:** restul etapei 17 (burghiele multiple, ADR 0309; laserul ca export vectorial), la „ok, continua” al owner-ului (05.12, prin sesiunea principală), fiecare
   cu ADR-ul ei din intervalul liniei (0308, 0309; apoi cer altul) și cu v42 cerut sesiunii principale, dacă e nevoie.
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor
   (degajările, sensul, urechile, ghidajele, tabelul ciocnirilor din probele v22 și v23); tabelul `CAMPURI_NOI_O` n-are rânduri
