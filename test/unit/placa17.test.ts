@@ -11,7 +11,9 @@
  *   de la x = 19,44 la 120,56 la față;
  * - **B, textura rolului** și **C, textura în V**: nimic sub −1 (adâncimea operației), nimic tăiat în afara desenului
  *   („Înăuntru”), cel puțin o scobitură plină; rândurile fișei (B: 9 la 3,95; C: 16 la 45°, la 3).
- * Plus invariantele: nimic tăiat în afara celor trei părți, niciun bloc mai adânc pe material decât pasul lui (1,5), nicio coborâre
+ * - **D, ghilotina** (ADR 0308, felia 17.B↑c): fiecare dreptunghi tăiat exact pe margini, prin toată foaia (inelul de la 0,3 la 2,7
+ *   în afară), nimic înăuntrul lui; opt linii (pe hârtie: ajustarea lui d4 la y = 92, două la x = 163, una la y = 113, conturul).
+ * Plus invariantele: nimic tăiat în afara celor patru părți, niciun bloc mai adânc pe material decât pasul lui (1,5; 6 la D), nicio coborâre
  * mai repede decât plonjarea (300), nicio rapidă în lemn; scobiturile din etichete (60, 46, 60).
  */
 import { test } from 'node:test';
@@ -21,12 +23,12 @@ import { estimeazaTimp } from '../../src/sim/timp.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
 import { coborariRepeziO, materialSecventaO, pasiDinGcodeO, type FrezaO } from '../oracles/relief3d.ts';
 import './limbi.ts';
-import { fisierePlaca17, IN_V as C, REGULATA as A, ROL as B } from '../placi/placa-17/genereaza.ts';
+import { fisierePlaca17, FOAIA, GHILOTINA as D, IN_V as C, REGULATA as A, ROL as B } from '../placi/placa-17/genereaza.ts';
 
 // Pe exportul proaspăt, ca la plăcile 11, 16 și 18: o schimbare în generator sau în CAM cade pe cote, nu doar pe octeți.
 const TEXTE = (await fisierePlaca17()).map((f) => f.text);
 const R = 3;
-const SCULE: SculaOracol[] = [{ tip: 'bila', diametru: 6 }, { tip: 'v', diametru: 6, unghi: 90 }];
+const SCULE: SculaOracol[] = [{ tip: 'bila', diametru: 6 }, { tip: 'v', diametru: 6, unghi: 90 }, { tip: 'plata', diametru: 6 }];
 
 type Sim = { readonly g: GrilaOracol; readonly nx: number; readonly z: Float64Array; readonly marja: number };
 /** Lemnul după toate fișierele (minimul lor), pe o fereastră. */
@@ -70,7 +72,9 @@ function hartieA(x: number, y: number): number {
 const LATIME_SANT = 2 * Math.sqrt(2 * R * A.adancime - A.adancime ** 2);
 
 test('etichetele: 60 de scobituri pe A (6 rânduri × 10), 46 pe B, 60 pe C, toate până la 1 mm; două fișiere (T2, T3); arcul pe 16 bucăți (A), V-ul pe două (C)', () => {
-  assert.equal(TEXTE.length, 2);
+  assert.equal(TEXTE.length, 3);
+  // D: opt linii, toate despărțiri pe linie, prin foaie, într-un singur fișier (T1).
+  assert.deepEqual([...TEXTE[2]!.matchAll(/\((e\d+\/l\d+): cale, pe-linie, 18 mm\)/g)].map((m) => m[1]), Array.from({ length: 8 }, (_, k) => `e8/l${k + 1}`));
   assert.match(TEXTE[0]!, /\(ia\/a1: textura, 60 scobituri, pana la 1 mm\)/);
   assert.match(TEXTE[0]!, /\(ib\/b1: textura, 46 scobituri, pana la 1 mm\)/);
   assert.match(TEXTE[1]!, /\(ic\/c1: textura, 60 scobituri, pana la 1 mm\)/);
@@ -215,7 +219,47 @@ test('B și C: nimic sub −1, nimic în afara desenului („Înăuntru”), cel
   }
 });
 
-test('nimic tăiat în afara celor trei părți, pe toată foaia (la 0,5)', () => {
+test('D, ghilotina: liniile, în ordinea de pe hârtie (de la treapta cea mai adâncă la contur), fiecare în trei treceri până la −18', () => {
+  // Pe hârtie, din dreptunghiuri și R = 3: d4 (jos la 95, mai sus decât d3) se ajustează pe y = 92, între x = 163 (golul de 6
+  // dintre d3 și d4) și marginea zonei (191 + 3); x = 163, jos și sus de y = 113 (golul de 6 dintre rânduri); y = 113 pe toată
+  // zona; apoi conturul zonei, 132…194 × 82…144.
+  const PE_HARTIE = [
+    [163, 92, 194, 92], [163, 82, 163, 113], [163, 113, 163, 144], [132, 113, 194, 113],
+    [132, 82, 194, 82], [194, 82, 194, 144], [194, 144, 132, 144], [132, 144, 132, 82],
+  ];
+  const linii: { start: [number, number]; capat: [number, number]; z: number[] }[] = [];
+  let x = NaN, y = NaN;
+  for (const l of TEXTE[2]!.split('\n')) {
+    if (/^\(e8\/l\d+:/.test(l)) { linii.push({ start: [NaN, NaN], capat: [NaN, NaN], z: [] }); continue; }
+    const c = linii.at(-1);
+    const mx = /X(-?[\d.]+)/.exec(l), my = /Y(-?[\d.]+)/.exec(l), mz = /^G1 Z(-?[\d.]+)/.exec(l);
+    if (mz && c) { c.z.push(Number(mz[1])); if (c.z.length === 1) c.start = [x, y]; }
+    if (mx) x = Number(mx[1]);
+    if (my) y = Number(my[1]);
+    if (c && /^G1 /.test(l) && (mx || my)) c.capat = [x, y];
+  }
+  assert.deepEqual(linii.map((c) => [...c.start, ...c.capat]), PE_HARTIE);
+  for (const c of linii) assert.deepEqual(c.z, [-6, -12, -18]);
+});
+
+test('D, ghilotina: fiecare dreptunghi tăiat exact pe margini, prin toată foaia; nimic înăuntrul lui', () => {
+  const s = sim(128, 78, 70, 70, 0.25);
+  let rau = '';
+  for (let k = 0; k < s.z.length && !rau; k++) {
+    const [x, y] = xy(s, k);
+    const z = s.z[k]!;
+    for (const d of D.dreptunghiuri) {
+      const x0 = d.x, y0 = d.y, x1 = d.x + d.latime, y1 = d.y + d.inaltime;
+      const inauntru = x > x0 + 0.3 && x < x1 - 0.3 && y > y0 + 0.3 && y < y1 - 0.3;
+      const inel = x > x0 - 2.7 && x < x1 + 2.7 && y > y0 - 2.7 && y < y1 + 2.7 && !(x > x0 - 0.3 && x < x1 + 0.3 && y > y0 - 0.3 && y < y1 + 0.3);
+      if (inauntru && z < -s.marja - 1e-3) rau = `${d.id}: tăiat înăuntru la (${x}, ${y}): ${z}`;
+      if (inel && z > -FOAIA.grosime + s.marja + 1e-3) rau = `${d.id}: netăiat lângă margine la (${x}, ${y}): ${z}`;
+    }
+  }
+  assert.equal(rau, '');
+});
+
+test('nimic tăiat în afara celor patru părți, pe toată foaia (la 0,5)', () => {
   const c = sim(0, 0, 200, 150, 0.5);
   const raza = Math.sqrt(2 * R * A.adancime - A.adancime ** 2);
   let n = 0, unde = '';
@@ -224,17 +268,20 @@ test('nimic tăiat în afara celor trei părți, pe toată foaia (la 0,5)', () =
     const inA = x > A.x - 0.6 && x < A.x + A.latime + 0.6 && y > A.y + A.pasLateral / 2 - raza - 0.6 && y < A.y + A.inaltime - A.pasLateral / 2 + raza + 0.6;
     const inB = x > B.x - 0.6 && x < B.x + B.latime + 0.6 && y > B.y - 0.6 && y < B.y + B.inaltime + 0.6;
     const inC = Math.hypot(x - C.cx, y - C.cy) < C.raza + 0.6;
-    if (!inA && !inB && !inC && c.z[k]! < -1e-3) { n++; unde ||= `(${x}, ${y}): ${c.z[k]}`; }
+    // D: zona liniilor (cutia dreptunghiurilor lărgită cu R, drumul), plus raza frezei.
+    const inD = x > 135 - 2 * R - 0.6 && x < 191 + 2 * R + 0.6 && y > 85 - 2 * R - 0.6 && y < 141 + 2 * R + 0.6;
+    if (!inA && !inB && !inC && !inD && c.z[k]! < -1e-3) { n++; unde ||= `(${x}, ${y}): ${c.z[k]}`; }
   }
   assert.equal(n, 0, `tăiat în afară: ${unde}`);
 });
 
-test('pasul pe material: fiecare fișier, pe lemnul lăsat de cel dinainte, cel mult pasul (1,5); nicio rapidă în lemn', () => {
-  const F: FrezaO[] = [{ fel: 'bila', R }, { fel: 'v', R, alfa: Math.PI / 4 }];
+test('pasul pe material: fiecare fișier, pe lemnul lăsat de cel dinainte, cel mult pasul (1,5; 6 la ghilotină); nicio rapidă în lemn', () => {
+  const F: FrezaO[] = [{ fel: 'bila', R }, { fel: 'v', R, alfa: Math.PI / 4 }, { fel: 'plata', R }];
+  const PAS = [1.5, 1.5, 6];
   const m = materialSecventaO(TEXTE.map((t, k) => ({ pasi: pasiDinGcodeO(t), f: F[k]! })), { x0: 0, y0: 0, x1: 200, y1: 150 }, 0.25, 0, 0.05);
   // Pasul fișei, scris de mână (nu din generator).
   for (const [k, b] of m.blocuri.entries()) {
-    assert.ok(b.taiere <= 1.5 + 0.06, `fișierul ${k + 1}: ${b.taiere} în lemn, la ${b.unde?.x}, ${b.unde?.y}`);
+    assert.ok(b.taiere <= PAS[k]! + 0.06, `fișierul ${k + 1}: ${b.taiere} în lemn, la ${b.unde?.x}, ${b.unde?.y}`);
     assert.equal(b.rapida, 0, `fișierul ${k + 1}: o rapidă în lemn`);
   }
 });

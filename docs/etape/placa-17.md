@@ -5,6 +5,8 @@
   adâncimea texturii 1,00 ±0,1”;
 - **textura rolului** „textură” din Tăierea, cu valorile ei implicite pentru bila Ø6: cum arată și că nu iese din desen;
 - **textura în V**, la 45°, pe un cerc: forma V și unghiul rândurilor;
+- **ghilotina** (ADR 0308): patru dreptunghiuri tăiate doar cu linii drepte, prin toată foaia, cu tăietura comună acolo unde
+  stau la un diametru de freză unul de altul; mărimea pieselor și ordinea liniilor;
 - **timpul:** cronometrul față de estimarea aplicației (ADR 0046), cu ±10 %.
 
 Fiecare cotă de mai jos e prezisă de oracolul independent al simulării, pe aceste fișiere (`test/unit/placa17.test.ts`), față
@@ -12,16 +14,21 @@ de modelul pe hârtie. Placa arată dacă lemnul spune același lucru. Asta nu s
 frezelor, bătaia lor, cum se rupe lemnul pe crestele subțiri și timpul.
 
 Programele sunt scrise de aplicație pe drumul ei (`test/placi/placa-17/genereaza.ts`): documentul trece prin ușa aplicației, iar
-exportul pune câte un fișier pe freză, pe contractul GRBL 1.1. Ordinea tăierii e de mână: A și B cu bila, apoi C cu V90.
+exportul pune câte un fișier pe freză, pe contractul GRBL 1.1. Ordinea tăierii e de mână: A și B cu bila, apoi C cu V90. D,
+ghilotina, are profilele exterioare ale celor patru dreptunghiuri înlocuite de „Taie cu ghilotina”, ca în aplicație; liniile ei
+sunt despărțiri, deci vin ultimele, cu freza plată.
 
-**Restul etapei 17** (ghilotina, burghiele multiple, exportul pentru laser) își pune părțile pe aceeași foaie (sau pe una mai
-mare), în feliile lor. Fișa crește odată cu ele.
+**Restul etapei 17** (burghiele multiple, exportul pentru laser) își pune părțile pe aceeași foaie (sau pe una mai mare), în
+feliile lor. Fișa crește odată cu ele.
 
 ## Ce îți trebuie
 
 - O bucată de **MDF de 18 mm**, de cel puțin **200 × 150 mm**.
-- Două freze, amândouă cu Ø6 la partea tăietoare: **bilă** (T2) și **V90** (T3).
+- Trei freze, toate cu Ø6 la partea tăietoare: **bilă** (T2), **V90** (T3) și **plată** (T1), cu tăiș destul de lung pentru
+  18 mm.
 - Un șubler cu tijă de adâncime și o lupă (scobiturile sunt de 1 mm).
+- Bandă dublu adezivă (sau două șuruburi în placa de sacrificiu): ghilotina n-are urechi, deci piesele lui D se desprind la
+  ultima trecere a conturului.
 
 ## Părțile
 
@@ -32,6 +39,7 @@ Coordonatele sunt pe foaie (zero în colțul stânga-jos al bucății), în mm.
 | A, textura regulată | dreptunghiul de 100 × 30 cu colțul în (20, 100) | bilă | 6 rânduri la 0°, la 5; pe fiecare, 10 scobituri de 10, toate adânci de 1, în arc; „Centrul pe desen” |
 | B, textura rolului | dreptunghiul de 80 × 40 cu colțul în (20, 20) | bilă | rânduri la 0°, la 4; scobituri între 12 și 24, suprapuse cel mult 3, adânci între 0,5 și 1, în arc; „Înăuntru”; sămânța piesei |
 | C, textura în V | cercul Ø50 cu centrul în (155, 50) | V90 | rânduri la 45°, la 3; scobituri între 8 și 16, suprapuse cel mult 2, adânci între 0,5 și 1, în V; „Înăuntru”; sămânța 7 |
+| D, ghilotina | d1 25 × 25 în (135, 116), d2 25 × 25 în (166, 116), d3 25 × 25 în (135, 85), d4 25 × 15 în (166, 95) | plată | 8 linii drepte, prin 18, pasul 6: ajustarea lui d4 (y = 92, de la x 163 la 194), două pe x = 163 (de la y 82 la 113 și de la 113 la 144), y = 113 (de la x 132 la 194), apoi conturul 132…194 × 82…144 |
 
 ## Fișierele
 
@@ -39,6 +47,7 @@ Coordonatele sunt pe foaie (zero în colțul stânga-jos al bucății), în mm.
 |---|---|---|---:|---|
 | [placa-17-1-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-1-T2.nc) | bilă Ø6 | A: 60 de scobituri; B: 46 de scobituri | 1 848 | `b569b40f160d27a4139e209b83dd32f01f783fd241b636395b60a51675186273` |
 | [placa-17-2-T3.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-2-T3.nc) | V90 | C: 60 de scobituri | 330 | `1eb6f0342c8c3d0ff4c79c0765970edb8d40ac75322c288c195e66e367ec013e` |
+| [placa-17-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-3-T1.nc) | plată Ø6 | D: 8 linii, câte 3 treceri | 113 | `64e2ff2a0b6663933a64e0fb87fee1c29af2b516eddb1c872d2795ec398cead7` |
 
 Ca să verifici că fișierul de la mașină e exact acesta, rulează în dosarul lui:
 
@@ -48,8 +57,10 @@ Get-FileHash .\placa-17-1-T2.nc -Algorithm SHA256
 
 ## Cum le tai
 
-1. Prinde bucata pe masă. Zero X și Y e în colțul stânga-jos al bucății, iar **Z0 e pe fața de sus a MDF-ului**.
-2. Rulează fișierele în ordine: **1 (T2)**, apoi **2 (T3)**.
+1. Prinde bucata pe masă, pe o placă de sacrificiu, **doar pe laturile din stânga și de jos**: conturul lui D trece la 3 mm de
+   latura din dreapta și de cea de sus. Sub zona lui D (de la x 132 la 194, de la y 82 la 144), bandă dublu adezivă. Zero X și
+   Y e în colțul stânga-jos al bucății, iar **Z0 e pe fața de sus a MDF-ului**.
+2. Rulează fișierele în ordine: **1 (T2)**, apoi **2 (T3)**, apoi **3 (T1)**.
 3. La schimbarea frezei, **refă doar zero Z**, pe fața de sus, cu freza nouă. X și Y rămân.
 
 Regimul e cel implicit al aplicației: axul la 18 000 rot/min, cu o pauză de 3 s după pornire; avansul 1 000 mm/min, plonjarea
@@ -64,10 +75,11 @@ Estimarea aplicației, cu modelul planificatorului GRBL 1.1h:
 |---|---:|---:|
 | placa-17-1-T2.nc | 7 min 23 s | 2 min 29 s |
 | placa-17-2-T3.nc | 4 min 26 s | 1 min 19 s |
+| placa-17-3-T1.nc | 7 min 50 s | 3 min 20 s |
 
 **Cronometrează fiecare fișier**, de la pornire până la oprirea axului, și trimite-mi timpii împreună cu răspunsul mașinii la
 `$$`. Comparația cu estimarea, cu toleranța ±10 %, intră în teste odată cu cotele. Scobiturile sunt multe mișcări scurte, deci
-aici accelerațiile mașinii contează mai mult decât avansul.
+aici accelerațiile mașinii contează mai mult decât avansul; la ghilotină, cele 24 de urcări la Z sigur și plonjările.
 
 ## Ce măsori
 
@@ -118,6 +130,20 @@ mică a unei scobituri întregi e 0,5.
 Pe hârtie: V90 la adâncimea d taie 2d la față; scobitura e un V în lung (coboară liniar până la mijloc și urcă). „Înăuntru”
 ține tăietura la 1 de cerc.
 
+### D, ghilotina (după fișierul 3)
+
+| Cota | Unde | Valoarea | Toleranța |
+|---|---|---:|---:|
+| d1, d2, d3 | fiecare latură | 25,00 × 25,00 | ±0,1 |
+| d4 | fiecare latură | 25,00 × 15,00 | ±0,1 |
+| colțurile | pe fiecare piesă | drepte (90°) | ±0,5° |
+| marginile | de jur împrejur, pe fiecare piesă | tăiate până la fund, fără treaptă | — |
+
+Pe hârtie: centrul frezei merge la R = 3 de fiecare margine, deci între d3 și d4 (la 6 unul de altul) e o singură linie,
+pe x = 163, iar latura de jos a lui d4 (y = 95, mai sus decât a lui d3) se ajustează întâi, pe y = 92. Ordinea e de la treapta cea
+mai adâncă la cea dinafară: ajustarea, cele două linii pe x = 163, linia pe y = 113, apoi conturul. Fiecare linie are trei treceri
+(−6, −12, −18), toate pe același drum. Piesele n-au urechi: rămân legate de rama din jur până la ultima trecere a conturului.
+
 ## Ce devin măsurătorile
 
 - **A, adâncimea la mijloc mai mică sau mai mare decât 1,00:** zero-ul Z sau raza efectivă a bilei. Adâncimea pe creastă (0,19)
@@ -126,4 +152,9 @@ Pe hârtie: V90 la adâncimea d taie 2d la față; scobitura e un V în lung (co
 - **A, creasta dintre rânduri ruptă:** MDF-ul nu ține 0,53; o distanță mai mare între rânduri (6) o lasă mai groasă.
 - **B, C:** cum arată. Spune-mi dacă textura rolului îți place așa sau vrei alte valori implicite (scobiturile mai lungi, mai
   dese, mai adânci).
+- **D, toate piesele mai mici (sau mai mari) cu aceeași valoare:** diametrul efectiv al frezei plate: o piesă iese
+  25 − (D_efectiv − 6). Dacă doar pe o axă, pasul mașinii pe axa aceea (`$100`, `$101`).
+- **D, o pieliță pe fund:** supracursa e 0 pe placă (tăietura merge exact la 18), deci un MDF mai gros de 18 o lasă; spune-mi
+  grosimea măsurată.
+- **D, o piesă mișcată la ultima trecere:** banda nu ține; urechile pe linii drepte sunt o felie a lor.
 - **Timpul:** față de estimare, pe setările mașinii tale (`$$`).

@@ -9,8 +9,11 @@
  *   arc; „Înăuntru”; sămânța din id-ul piesei;
  * - **C, textura în V** (V90): un cerc Ø50 cu centrul în (155, 50); rândurile la 45°, la 3; scobiturile între 8 și 16,
  *   suprapunerea cel mult 2, adâncimea între 0,5 și 1, în V; „Înăuntru”; sămânța 7.
- * Ordinea tăierii e de mână (ADR 0133: rangurile 0–2): A, B (T2), apoi C (T3); două fișiere.
- * Ghilotina, burghiele multiple și laserul (restul etapei 17) își pun părțile pe aceeași foaie, în feliile lor.
+ * - **D, ghilotina** (ADR 0308, felia 17.B↑c; freza plată Ø6): patru dreptunghiuri, trei de 25 × 25 și unul de 25 × 15, așezate pe
+ *   benzi la 6 (cât freza), tăiate pe dinafară prin foaie, despărțite cu „Taie cu ghilotina” (`planGhilotina`, `comenziGhilotina`):
+ *   liniile comune, ca despărțiri, la urmă.
+ * Ordinea tăierii e de mână (ADR 0133: rangurile 0–2): A, B (T2), apoi C (T3); despărțirile ghilotinei, fără rang, la urmă (T1);
+ * trei fișiere. Burghiele multiple și laserul (restul etapei 17) își pun părțile pe aceeași foaie, în feliile lor.
  *
  * Totul pe drumul aplicației: ușa documentului (`incarca`, la versiunea curentă) și calculul exportului (`calculeazaExportul`,
  * câte un fișier pe freză, GRBL 1.1), cu numele de bază `placa-17` (`cuBaza`). Rulat direct (`node test/placi/placa-17/genereaza.ts`),
@@ -24,12 +27,15 @@ import { calculeazaExportul } from '../../../src/jobs/calculCam.ts';
 import type { ParametriExport } from '../../../src/jobs/protocolCam.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../../src/model/document.ts';
 import { incarca } from '../../../src/model/incarcare.ts';
+import { comenziGhilotina, planGhilotina } from '../../../src/model/ghilotina.ts';
+import { executa, istoricNou } from '../../../src/model/jurnal.ts';
 import { pasLateralTextura, samantaDin, texturaImplicita } from '../../../src/model/texturaDoc.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
 
 export const FOAIA = { latime: 200, inaltime: 150, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
 
+export const FREZA_PLATA = { numar: 1, nume: 'freza plata 6', diametru: 6 } as const;
 export const FREZA_BILA = { numar: 2, nume: 'freza bila 6', diametru: 6, forma: { tip: 'bila' } } as const;
 export const FREZA_V90 = { numar: 3, nume: 'freza V90', diametru: 6, forma: { tip: 'v', unghi: 90 } } as const;
 
@@ -41,6 +47,15 @@ export const ROL = { x: 20, y: 20, latime: 80, inaltime: 40, adancime: 1, pas: 1
 export const IN_V = {
   cx: 155, cy: 50, raza: 25, adancime: 1, pas: 1.5, pasLateral: 3, unghi: 45, lungimeMin: 8, lungimeMax: 16, suprapunere: 2, adancimeMin: 0.5,
   samanta: 7,
+} as const;
+
+/** D: dreptunghiurile (colțul stânga-jos, lățimea, înălțimea), tăiate pe dinafară prin foaie cu freza plată, pasul 6. */
+export const GHILOTINA = {
+  pas: 6,
+  dreptunghiuri: [
+    { id: 'd1', x: 135, y: 116, latime: 25, inaltime: 25 }, { id: 'd2', x: 166, y: 116, latime: 25, inaltime: 25 },
+    { id: 'd3', x: 135, y: 85, latime: 25, inaltime: 25 }, { id: 'd4', x: 166, y: 95, latime: 25, inaltime: 15 },
+  ],
 } as const;
 
 /** Parametrii exportului: ca în fereastra lui, cu câte un fișier pe freză. */
@@ -77,17 +92,35 @@ export function documentPlaca17(): Document {
       },
     }),
   ];
+  for (const d of GHILOTINA.dreptunghiuri) {
+    piese.push({
+      id: d.id, nume: `Ghilotina ${d.id}`,
+      radacina: { tip: 'element', id: `${d.id}r`, matrice: { ...I }, forma: { tip: 'dreptunghi', latime: d.latime, inaltime: d.inaltime, razaColt: 0 } },
+      operatii: [{
+        id: `${d.id}x`, noduri: [`${d.id}r`], tip: 'profil', latura: 'exterior', sens: 'urcare', ...fara, scula: { ...FREZA_PLATA },
+        adancime: FOAIA.grosime, pas: GHILOTINA.pas,
+      }],
+    });
+  }
   const instante = [
     { id: 'ia', piesa: 'a', x: A.x, y: A.y, rotire: 0 },
     { id: 'ib', piesa: 'b', x: B.x, y: B.y, rotire: 0 },
     { id: 'ic', piesa: 'c', x: C.cx, y: C.cy, rotire: 0 },
+    ...GHILOTINA.dreptunghiuri.map((d) => ({ id: `i${d.id}`, piesa: d.id, x: d.x, y: d.y, rotire: 0 })),
   ];
   const u = incarca({
     schema: VERSIUNE_SCHEMA, rev: 0, piese,
     foi: [{ id: 'f1', material: MATERIAL, stoc: { ...FOAIA }, instante }],
   });
   if (!u.ok) throw new Error(`documentul plăcii 17 nu trece de ușă: ${u.motiv}`);
-  return u.doc;
+  // „Taie cu ghilotina” pe dreptunghiurile D, pe drumul acțiunii (planul și comenzile ei), într-un pas.
+  const ids = GHILOTINA.dreptunghiuri.map((d) => `i${d.id}`);
+  const plan = planGhilotina(u.doc, ids, 'f1');
+  if (!plan.ok) throw new Error(`placa 17, ghilotina: ${plan.motiv}`);
+  const dupa = executa(istoricNou(u.doc), { tip: 'lot', comenzi: comenziGhilotina(u.doc, 'f1', plan).comenzi }).doc;
+  const v = incarca(JSON.parse(JSON.stringify(dupa)));
+  if (!v.ok) throw new Error(`documentul plăcii 17, după ghilotină, nu trece de ușă: ${v.motiv}`);
+  return v.doc;
 }
 
 /** Fișierele plăcii: numele (cu baza `placa-17`) și textul, în ordinea programului. */
