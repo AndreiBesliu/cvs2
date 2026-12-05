@@ -304,7 +304,7 @@ export const enCarcasa = {
   'prop.model.marime': 'Size',
   'prop.model.marime.valoare': '{x} × {y} × {z} mm',
   'prop.model.celula': 'Precision',
-  'prop.model.nota': 'The model is not cut yet: its roughing and finishing come in a later slice.',
+  'prop.model.nota': 'It is cut by roughing and finishing (the “3D relief” role in Cutting), on the field made from the mesh kept in this browser.',
   'prop.relief': 'Relief',
   'prop.relief.marime': 'Size',
   'prop.relief.celula': 'Cell',

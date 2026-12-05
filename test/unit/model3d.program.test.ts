@@ -145,3 +145,24 @@ test('câmpul lipsă: refuzul spune rețeaua, cu numele fișierului; fără mode
   assert.ok(!r.ok && /rețeaua modelului „semisfera\.stl” nu e în acest browser/.test(r.motiv), r.ok ? 'primit' : r.motiv);
   assert.deepEqual(modeleFinisare(doc(f, [op({})]), 0), []);
 });
+
+test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relief 3D”; operațiile lor trec de ușă și sunt recunoscute', async () => {
+  const { roluriOferite, operatiiPentruRol, rolPiesei } = await import('../../src/model/rol.ts');
+  const f = await forma();
+  const gol: Document = { ...doc(f, []), piese: doc(f, []).piese.map((p) => ({ ...p, radacina: { ...p.radacina, copii: (p.radacina as { copii: unknown[] }).copii.slice(1) } as typeof p.radacina })) };
+  const p = gol.piese[0]!;
+  assert.deepEqual(roluriOferite(p), ['finisare', 'relief3d']);
+  for (const rol of ['finisare', 'relief3d'] as const) {
+    const ops = operatiiPentruRol(gol, p, rol);
+    assert.ok(ops);
+    assert.deepEqual(ops.map((o) => [o.tip, o.noduri]), rol === 'finisare' ? [['finisare', ['m']]] : [['degrosare', ['m']], ['finisare', ['m']]]);
+    const d = { ...gol, piese: [{ ...p, operatii: ops }] };
+    const r = incarca(structuredClone(d));
+    assert.ok(r.ok, r.ok ? '' : r.motiv);
+    assert.equal(rolPiesei(d.piese[0]!), rol);
+  }
+  // Cu un contur alături, rolurile contururilor (ca la relief): modelul nu intră în profil.
+  const amestec = doc(f, []).piese[0]!;
+  assert.ok(!roluriOferite(amestec).includes('finisare'));
+  assert.ok(roluriOferite(amestec).includes('exterior'));
+});
