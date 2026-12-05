@@ -498,15 +498,16 @@ function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: Re
     if (new Set(o.noduri).size !== o.noduri.length) return `operația ${o.id} din piesa ${p.id} referă un nod de două ori`;
     const lipsa = o.noduri.find((n) => !elemente.has(n));
     if (lipsa !== undefined) return `operația ${o.id} din piesa ${p.id} referă ${lipsa}, care nu e un element al piesei`;
-    // Modelul 3D (v38, ADR 0350 §4): nicio operație nu-l referă încă; finisarea și degroșarea lui vin cu felia 20.1↑d.
-    const model = o.noduri.find((n) => modele.has(n));
-    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: modelele nu se taie încă`;
     if (o.tip === 'finisare' || o.tip === 'degrosare') {
+      // Pe reliefuri și, din v40 (ADR 0350 §4, felia 20.1↑d), pe modele 3D.
       const felul = o.tip === 'finisare' ? 'finisarea' : 'degroșarea';
-      const contur = o.noduri.find((n) => !reliefuri.has(n));
-      if (contur !== undefined) return `${felul} ${o.id} din piesa ${p.id} referă ${contur}, care nu e un relief: ${felul} lucrează doar pe reliefuri`;
+      const contur = o.noduri.find((n) => !reliefuri.has(n) && !modele.has(n));
+      if (contur !== undefined) return `${felul} ${o.id} din piesa ${p.id} referă ${contur}, care nu e un relief sau un model 3D: ${felul} lucrează doar pe reliefuri și pe modele`;
       continue;
     }
+    // Modelul 3D (ADR 0350 §4): doar finisarea și degroșarea îl taie.
+    const model = o.noduri.find((n) => modele.has(n));
+    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;
     const relief = o.noduri.find((n) => reliefuri.has(n));
     if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: operațiile 2D taie doar contururi`;
   }

@@ -1177,6 +1177,10 @@
       "ro": "Booleanul formelor",
       "en": "The boolean of shapes"
     },
+    "2d3b8109d631360f": {
+      "ro": "Finisarea și degroșarea pe un model 3D: cusătura câmpului în CAM, documentul v40",
+      "en": "Finishing and roughing on a 3D model: the field seam in CAM, document v40"
+    },
     "2d490c858b139868": {
       "ro": "da; runda 3 la ateliere",
       "en": "yes; round 3 at the workshops"
@@ -6104,6 +6108,10 @@
     "fccd32764b724581": {
       "ro": "**Importul și exportul cu vectori reali**; reparațiile cavalier",
       "en": "**Import and export with real vectors**; the cavalier fixes"
+    },
+    "fcf3c7c03f84c93b": {
+      "ro": "**Finisarea și degroșarea pe un model 3D: cusătura câmpului în CAM, documentul v40** (ADR 0350 §4, „Documentul (v40)”, „Implementarea (20.1↑d-1)”; v40 rezervat de sesiunea principală): `ReliefCam.conservativ` (câmpul dat, la celula lui, fără diviziune), `reliefDinModel` (`src/cam/modelCam.ts`: celula și înălțimile scalate cu matricea, planul zero, celulele fără rețea la baza modelului), câmpurile modelelor printre resursele CAM-ului (`cheieCampModel`), refuzul cu motiv al unui câmp lipsă; ușa v40 (finisarea și degroșarea pot referi un model, restul operațiilor nu), migrarea v39 → v40 (doar numărul; un v39 cu o operație pe model e refuzat), oracolul documentului la v40, corpusul de aur la v40 (vaza degroșată și finisată). Probele: oracolul pe rețeaua adevărată (treptele și semisfera, patru freze, rotite, oglindite, scalate; degroșarea cu adaosul în 3D; programul foii). Fără interfață: rolul „Model 3D”, rândurile exportului și câmpul adus workerului CAM vin în 20.1↑d-2.",
+      "en": "**Finishing and roughing on a 3D model: the field seam in CAM, document v40** (ADR 0350 §4, “Document (v40)”, “Implementation (20.1↑d-1)”; v40 reserved by the main session): `ReliefCam.conservativ` (the given field, at its own cell, without subdivision), `reliefDinModel` (`src/cam/modelCam.ts`: the cell and the heights scaled with the matrix, the zero plane, cells without mesh at the model's base), the models' fields among the CAM resources (`cheieCampModel`), a reasoned refusal for a missing field; the v40 door (finishing and roughing may reference a model, other operations may not), the v39 → v40 migration (only the number; a v39 with an operation on a model is refused), the document oracle at v40, the golden corpus at v40 (the vase roughed and finished). The tests: the oracle on the real mesh (the steps and the hemisphere, four cutters, rotated, mirrored, scaled; roughing with the allowance in 3D; the sheet program). No interface: the “3D model” role, the export rows and the field brought to the CAM worker come in 20.1↑d-2."
     },
     "fcf8ea5e3484b48e": {
       "ro": "**Bazinul cotelor: liniile reliefului pe mai multe workere** (ADR 0323, 1a cu recomandarea aplicată; ramura `wip/18.1-relief`; după 18.1↑h-7). Cu o operație a reliefului peste 300 000 de puncte estimate, exportul, traseul, simularea și potrivirea cer întâi planul (loturile, ca cereri), le calculează pe N workere în paralel (nucleele minus unul, cel mult 8; același `lucratorCam`), apoi primesc cotele, transferate; sub prag, ca înainte. Dacă bazinul cade, programul se face fără cote; o anulare oprește tot. Același program, octet cu octet. În browser, la 2000² cu 3 workere pe 4 nuclee: aceeași amprentă a celor 44 MB de G-code, 23–25 s → 17 s (restul exportului e pe un fir). **Proba:** `bazinCote.test.ts` (5). **Otrăvurile:** `18.1h8.py`, 4 / 4, plus una echivalentă, martorul a scăpat. Pornirea +0, totalul +1,1 kB.",

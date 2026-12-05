@@ -352,6 +352,41 @@ Modelul 3D, doar de citit (fișierul, triunghiurile, mărimea așezată, precizi
 SHA-256 egală cu cea făcută în Node din același fișier (proba e2e); câmpul, cu aceeași rețea și aceleași operații (+ − × ÷ √),
 se compară Node = browser odată cu tăierea lui (20.1↑d), unde intră în program.
 
+## Documentul (v40), felia 20.1↑d
+
+Numărul l-a dat sesiunea principală (05.12, rezervat liniei); următorul liber e v41. Contractul, ca oracolul documentului
+(`test/oracles/document.ts`, partea v40) să-l citească de aici:
+
+- **Finisarea și degroșarea** (v29, v30) pot referi, pe lângă reliefuri, elemente de forma `model`, și amândouă în aceeași
+  operație. Valorile lor rămân cele de la v29 și v30 (unghiul, marginea, planul zero, adaosul): **niciun câmp nou**.
+- **Orice altă operație** care referă un model e refuzată („doar finisarea și degroșarea taie un model”); o finisare care
+  referă un contur rămâne refuzată („nu e un relief sau un model 3D”).
+- **Migrarea v39 → v40** schimbă doar numărul. Un v39 cu o operație pe un model nu e un v39 valid (la v39 nicio operație nu
+  taie un model): migrarea îl refuză, cu motiv, ca să nu-l facă v40 pe tăcute.
+- **De ce o versiune nouă fără câmp nou:** o aplicație v39 refuză orice operație pe un model („modelele nu se taie încă”); cu
+  v40, un document tăiat pe model îi spune „scris de o versiune mai nouă”, nu un refuz greșit.
+
+## Implementarea (20.1↑d-1): cusătura câmpului în CAM
+
+Gata pe 05.12.2026, fără interfață (rolul „Model 3D”, rândurile exportului și câmpul adus workerului CAM vin în 20.1↑d-2).
+
+- **`ReliefCam.conservativ`** (`src/cam/reliefFinisare.ts`): `z` e deja câmpul conservativ pe celulă, deci `pregateste` îl ia ca
+  atare (rotunjit în sus la Float32), la celula lui, fără diviziunea reliefului; restul (liniile, cotele segmentelor, treptele,
+  adaosul, marginea, bazinul cotelor, cu flagul dus în loturi) e codul de azi.
+- **`reliefDinModel`** (`src/cam/modelCam.ts`, pur): câmpul modelului (NaN fără rețea) → `ReliefCam`. Matricea compusă a
+  elementului e o similitudine cu scara s: celula și **înălțimile** se scalează cu s (modelul e scalat ca un întreg). Z-ul se
+  mută ca la relief: cu `planZero`, baza modelului la −planZero; fără el, vârful la fața plăcii. O celulă fără rețea stă la
+  baza modelului.
+- **Resursele CAM-ului** (`ResurseRelief`, `src/relief/resurse.ts`) țin și câmpurile modelelor, după `cheieCampModel` (rețeaua,
+  așezarea, celula; începe cu „model:”). `programDinDocument` refuză, cu motiv, un model al cărui câmp lipsește. Lista
+  operațiilor reliefului de pe foaie (`finisariFoaie`, `degrosariFoaie`) primește și modelele; `modeleFinisare` le spune pe
+  cele care trebuie aduse.
+- **Probele:** `test/unit/model3d.finisare.test.ts`: finisarea pe treptele și pe semisferă, cu bila, plata, toroidala și V-ul,
+  rotite, oglindite, mutate și scalate, judecată de oracol pe triunghiurile adevărate ale rețelei (nicio scobitură, podeaua,
+  pasul pe material, rapidele); degroșarea pe semisferă, cu adaosul în 3D (`judecaDegrosarea`); planul zero. Documentul v40:
+  `test/unit/document.v40.oracol.test.ts` (scrisă întâi, roșie pe aplicația v39), cazurile `VALIDE_V40` / `REFUZATE_V40`,
+  corpusul de aur la v40 (vaza degroșată și finisată).
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

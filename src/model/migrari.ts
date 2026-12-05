@@ -972,6 +972,33 @@ function v38v39(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v39 → v40 (ADR 0350 §4, felia 20.1↑d): finisarea și degroșarea pe un model 3D; schimbă doar numărul. Un v39 cu o operație care
+ * referă un model (la v39, nicio operație nu taie un model) nu e un v39 valid: migrarea îl refuză, ca să nu-l facă v40 pe tăcute.
+ */
+function v39v40(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    const modele = new Set<unknown>(), stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      if (n['tip'] === 'element' && ob(n['forma']) && n['forma']['tip'] === 'model') modele.add(n['id']);
+      if (n['tip'] === 'grup' && Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+    if (modele.size === 0) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      const m = ob(o) && Array.isArray(o['noduri']) ? (o['noduri'] as unknown[]).find((x) => modele.has(x)) : undefined;
+      if (m !== undefined && ob(o)) {
+        return { ok: false, motiv: `operația v39 ${String(o['id'])} din piesa ${String(p['id'])} referă modelul 3D ${String(m)}, pe care doar v40 îl taie: nu e un document v39 valid` };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 40 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1026,5 +1053,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   36: v36v37,
   37: v37v38,
   38: v38v39,
+  39: v39v40,
 };
 

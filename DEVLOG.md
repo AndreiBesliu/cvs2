@@ -19199,3 +19199,16 @@ minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Complete
 - Timerul (10:05), apoi sesiunea liniei pe `wip/10.4-cote-n`, cu brief-ul: proba întâi pe cazul owner-ului, cauza,
   propunerea cu recomandarea, porțile în CI, raportul la sesiunea principală. „Tot” = doar reparația (owner-ul n-a cerut
   și celelalte felii până la timer).
+
+## 2026-12-05 — Linia „3D din modele”: 20.1↑d-1, finisarea și degroșarea pe un model 3D (cusătura câmpului, documentul v40) (Model: Claude Opus 5.5)
+
+**Prompt:** cuvântul owner-ului, transmis de sesiunea principală: „porneste si celelalte sesiuni” (05.12, 10:10), care e
+cuvântul lui pentru 20.1↑d; v40, rezervat liniei.
+
+**Started:** 08:30.
+**Completed:** 11:30.
+
+- Cusătura câmpului în CAM (`ReliefCam.conservativ`, `src/cam/modelCam.ts`), câmpurile modelelor printre resursele CAM-ului,
+  documentul v40 (ușa, migrarea, oracolul, cazurile, corpusul de aur); probele pe oracolul rețelei (treptele, semisfera,
+  patru freze; degroșarea cu adaosul; programul foii). Fără interfață: urmează 20.1↑d-2.
+

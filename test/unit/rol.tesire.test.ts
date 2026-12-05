@@ -22,7 +22,7 @@ const V60 = { numar: 4, nume: 'V60', diametru: 6, forma: { tip: 'v', unghi: 60 }
 
 function doc(copii: readonly unknown[], operatii: readonly unknown[] = []): Document {
   const r = incarca({
-    schema: 39, rev: 0,
+    schema: 40, rev: 0,
     piese: [{ id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [...copii] }, operatii: [...operatii] }],
     foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   });
