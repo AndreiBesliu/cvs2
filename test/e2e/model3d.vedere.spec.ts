@@ -118,6 +118,13 @@ test('o mutare nu face din nou textura; o mărire a modelului din mânere îi sc
     .toBeGreaterThan(25);
   await expect(p).toHaveAttribute('data-model-dale', '1');
   expect(await adancime()).toBe(d);
+  // Anulate pe rând, cu vederea deschisă: mutarea (aceeași textură), apoi mărirea: textura se face din nou, la 9 mm.
+  const anuleaza = page.locator('[data-actiune="istoric.anuleaza"]').first();
+  await anuleaza.click();
+  await expect.poll(async () => Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'))).toBe(x0);
+  await anuleaza.click();
+  await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-model-dale', '2');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
