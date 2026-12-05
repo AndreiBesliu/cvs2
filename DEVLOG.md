@@ -19451,10 +19451,57 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.C↑d: programul băncii de burghie (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (burghiele multiple, ADR 0309 §5). **Started:** 05.12, 20:08,
+pe `wip/16.B-etapa16`. **Completed:** 05.12, 20:44 (porțile în CI).
+
+- **IR:** `banca` (motorul) și `burghie` (cele coborâte), `Program.banca`; împachetarea pentru worker.
+- **Lucrarea:** găurile în centru cât un burghiu al băncii, grupate (17.C↑c), întâi (`src/cam/bancaTraseu.ts`), fără freză.
+- **Postul:** grblHAL și FluidNC (restul refuză, cu motiv); `G4 P0` înaintea codurilor; axul amânat; fișierul băncii primul.
+- **Simularea, estimarea, fereastra exportului** (nota lângă post). Oracolul pe G-code (`judecaProgramBanca`).
+- **Probele:** `banca.post` (8), `banca.simulare` (2), `banca.traseu` (3), `banca.program` (6), `banca.export.spec.ts`.
+  **Otrăvurile:** `17.C-d.py`, 24 / 24 (D09 și D19, prinse după probe noi). Înaintea raportului, `main` (`c34b82da`) adus:
+  corpusul de aur, v41 peste v40-ul nou (vaza la 18 mm), cerut de sesiunea principală.
+
+## 2026-12-05 — 17.C↑c: gruparea găurilor pe bancă (Model: Claude Opus 5.5)
+
+**Prompt:** același. **Started:** 05.12, 19:59. **Completed:** 05.12, 20:01 (raportată cu 17.C↑d).
+
+- **Planul** (`src/cam/bancaPlan.ts`, pur, ADR 0309 §4): coborârile lacome, fiecare gaură o dată, niciun burghiu peste un loc
+  fără gaura lui, capul deasupra feței. **Oracolul independent** (`test/oracles/banca.ts`); `banca.plan.test.ts` (6).
+
+## 2026-12-05 — 17.C↑b: banca de burghie în Setări (Model: Claude Opus 5.5)
+
+**Prompt:** același. **Started:** 05.12, 19:54. **Completed:** 05.12, 20:08 (raportată cu 17.C↑d).
+
+- **Modelul** (`src/model/bancaBurghie.ts`) și judecata codurilor, cu cele rezervate (M0–M6, M30, M60, M61); ținută în
+  browser (`cncvs2.banca`); secțiunea din Setări; manualul. **Probele:** `banca.model` (4), `banca.setari.spec.ts`.
+  **Otrăvurile:** `17.C-bc.py` (cu c), 24 / 24 (K15 și K20, prinse după probe noi).
+
+## 2026-12-05 — 17.B↑b-2: meniul de clic dreapta nu iese din zona liberă (Model: Claude Opus 5.5)
+
+**Prompt:** completul de pe `99349fed` căzut la `import.spec.ts:521` (meniul cu „Taie cu ghilotina”, 6 px sub zonă, la 1280
+× 720). **Started:** 05.12, 20:14. **Completed:** 05.12, 20:34.
+
+- `max-height` al meniului cât zona, fără padding și margine (era doar 70vh / 32rem). `import.spec.ts` 23 / 23, celelalte
+  spec-uri ale meniului 58 / 58.
+
+## 2026-12-05 — 17.C↑a: găurirea cu burghiul (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (burghiele multiple, ADR 0309). **Started:** 05.12, 19:14, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 19:54 (porțile în CI).
+
+- **ADR 0309** propus (burghiele multiple: găurirea cu burghiul și banca de burghie), cu cinci întrebări; linia merge cu
+  recomandările.
+- **Găurirea cu burghiul:** freza în V de la 100° la găurire, doar în centru, cu adâncimea vârfului; cercul mai mare, refuzat.
+  Biblioteca, fereastra exportului, manualul.
+- **Probele:** `gaurire.burghiu.test.ts` (6), `gaurire.spec.ts`. **Otrăvurile:** `17.C-a.py`, 14 / 14.
+
 ## 2026-12-05 — 17.B↑c: placa 17, partea ghilotinei (Model: Claude Opus 5.5)
 
-**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308, §5). **Started:** 05.12, 21:10, pe
-`wip/16.B-etapa16`. **Completed:** 05.12, 22:30 (porțile în CI).
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308, §5). **Started:** 05.12, 18:58, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 19:14 (porțile în CI).
 
 - **Placa:** partea D (patru dreptunghiuri pe benzi, freza plată Ø6, T1), trecută prin „Taie cu ghilotina” în generator; al
   treilea fișier, opt linii, câte trei treceri. T2 și T3, neschimbate.
@@ -19463,8 +19510,8 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 
 ## 2026-12-05 — 17.B↑b: „Taie cu ghilotina” (Model: Claude Opus 5.5)
 
-**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308 §2). **Started:** 05.12, 19:50, pe
-`wip/16.B-etapa16`. **Completed:** 05.12, 21:10 (porțile în CI).
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308 §2). **Started:** 05.12, 18:45, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 18:58 (porțile în CI).
 
 - **Modelul:** `src/model/ghilotina.ts` (liniile, planul, comenzile): liniile comune ca despărțiri, profilele exterioare scoase.
 - **Acțiunea:** `document.ghilotina`, în meniul de clic dreapta și în paletă. Manualul, în ambele limbi.
@@ -19473,8 +19520,8 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 
 ## 2026-12-05 — 17.B↑a: ghilotina, așezarea pe benzi (Model: Claude Opus 5.5)
 
-**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). **Started:** 05.12, 18:45,
-pe `wip/16.B-etapa16`. **Completed:** 05.12, 19:50 (porțile în CI).
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). **Started:** 05.12, 18:33,
+pe `wip/16.B-etapa16`. **Completed:** 05.12, 18:45 (porțile în CI).
 
 - **ADR 0308** propus (ghilotina), cu cinci întrebări; linia merge cu recomandările.
 - **„Așază pe foi”:** „Așezarea: liberă / pe benzi (ghilotină)”; benzile de-a lungul laturii lungi, cele mai groase întâi, piesele

@@ -41,8 +41,9 @@ de 90° sau mai ascuțită are tăișul doar pe con, deci tija ar freca în gaur
 
 ### §2 Banca de burghie (a mașinii, nu a documentului)
 
-O setare a aplicației, ca Z-ul sigur și parcarea (ADR 0291 §3a), ținută în browser, în fereastra exportului, în „Mașina și
-fișierul”: **„Banca de burghie”**, oprită implicit. Banca are:
+O setare a aplicației, ca Z-ul sigur și parcarea (ADR 0291 §3a), ținută în browser: **Setări › Banca de burghie** (precizarea
+din 17.C↑b: o bancă are până la 32 de burghie, cu câte opt câmpuri, deci stă în fereastra Setări, nu în fișa „Mașina și fișierul”
+a exportului, care o rezumă doar), cu **„Folosește banca de burghie la export”**, oprită implicit. Banca are:
 - **burghiele**, 1–32, fiecare cu: numărul lui (al băncii, nu T), decalajul față de ax (dx, dy, mm), diametrul, unghiul vârfului,
   decalajul vârfului coborât pe Z față de vârful sculei din ax (dz, mm), **codul care îl coboară** și **codul care îl ridică**;
 - **pornirea și oprirea motorului băncii** (câte un cod) și **pauza** după coborâre (pistonul), implicit 0,5 s.
@@ -61,11 +62,14 @@ coborâri.
 Găurile băncii se grupează în **coborâri**. O coborâre e o poziție a axului P și o mulțime de perechi (burghiu b, gaură h) cu:
 - centrul găurii la P + (dx_b, dy_b), ± 0,01;
 - diametrul burghiului cel al găurii, ± 0,02;
-- **aceeași cotă a capului:** −adâncimea(h) − dz_b egală pentru toate perechile, ± 0,001; aceleași pas și retragere;
+- **aceeași cotă a capului:** aceeași adâncime și același dz pentru toate perechile (precizarea din 17.C↑c: așa, fiecare vârf
+  coboară cu aceiași pași, deci pasul pe trecere ține pentru fiecare gaură), aceleași pas și retragere;
+- **scula din ax deasupra feței:** la fund, capul e la −adâncime − dz ≥ 0; o gaură prea adâncă pentru bancă rămâne frezei;
 - **niciun burghiu coborât peste un loc fără gaura lui:** un burghiu coborât în coborâre e mereu într-o pereche.
 
-Alegerea e **lacomă**: dintre pozițiile date de fiecare pereche posibilă, cea cu cele mai multe găuri; la egalitate, cea mai mică pe
-Y, apoi pe X; găurile ei pleacă; până nu mai rămâne niciuna (fiecare gaură are cel puțin coborârea ei, cu un singur burghiu). Fiecare
+Alegerea e **lacomă**: dintre pozițiile date de fiecare pereche posibilă, cea cu cele mai multe găuri; la egalitate, cea cu
+numerele de burghie cele mai mici (burghiele de lângă ax; altfel capul ar putea ieși din cursa mașinii), apoi cea mai mică pe Y,
+apoi pe X; găurile ei pleacă; până nu mai rămâne niciuna (fiecare gaură are cel puțin coborârea ei, cu un singur burghiu). Fiecare
 gaură, o singură dată.
 
 ### §5 Programul
@@ -98,7 +102,7 @@ Burghiele orizontale (în cantul piesei), agregatele unghiulare și ferăstrăul
 | Felia | Ce aduce | Documentul |
 |---|---|---|
 | 17.C↑a | găurirea cu burghiul (§1), cu oracolul simulării; burghiul în proiect | neschimbat |
-| 17.C↑b | banca în setări (§2: modelul pur, judecata codurilor, ținută în browser, grupul din „Mașina și fișierul”) | neschimbat |
+| 17.C↑b | banca în setări (§2: modelul pur, judecata codurilor, ținută în browser, secțiunea din Setări) | neschimbat |
 | 17.C↑c | gruparea (§4), pură, cu oracolul independent | neschimbat |
 | 17.C↑d | programul băncii (§5: IR, postul, simularea, estimarea, senderul), fișa pe simulare și pe octeți | neschimbat |
 
@@ -111,8 +115,7 @@ Burghiele orizontale (în cantul piesei), agregatele unghiulare și ferăstrăul
 
 ## Întrebările pentru owner (cu recomandarea întâi)
 
-1. **Unde stă banca:** a) setare a aplicației, în fereastra exportului („Mașina și fișierul”), ca Z-ul sigur; b) în document.
-   *Recomandat: a.*
+1. **Unde stă banca:** a) setare a aplicației (Setări › Banca de burghie), ca Z-ul sigur; b) în document. *Recomandat: a.*
 2. **Adâncimea unei găuri cu burghiu:** a) a vârfului (cel mai de jos punct, ca peste tot), cu partea cilindrică spusă alături;
    b) a umărului (diametrul plin). *Recomandat: a.*
 3. **Ce găuri merg la bancă:** a) toate găurile în centru care au un burghiu de diametrul lor, cât banca e pornită; b) alese pe
@@ -140,6 +143,44 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
 - **Otrăvurile:** `test/otravuri/17.C-a.py`, 14 / 14, plus martorul.
 - Documentul nu se schimbă; nimic pe server. Fără un burghiu în V, programele de azi, octet cu octet (găurirea cu freza plată nu
   s-a atins).
+
+## Implementarea (17.C↑b, 17.C↑c, 17.C↑d)
+
+Gata pe 05.12, pe aceeași ramură, cu recomandările; raportate împreună (b și c singure ar fi pus în `main` o setare fără efect).
+
+- **17.C↑b, banca în Setări.** Modelul pur și judecata (`src/model/bancaBurghie.ts`: `problemeBanca`, `bancaDinDate`, pe câmp),
+  ținerea în browser (`src/app/setariBanca.ts`, cheia `cncvs2.banca`, cu `v: 1`), secțiunea „Banca de burghie” din Setări
+  (burghiele, cu Adaugă / Scoate, motorul, pauza; greșeala lângă câmpul ei). **Codurile:** pe lângă forma din §2, se refuză cele
+  care opresc programul, axul sau scula (`CODURI_REZERVATE`: M0–M6, M30, M60, M61; și cu zerouri în față): un `M30` ar încheia
+  programul, iar un `M0` sau `M6` l-ar opri la sender. Un burghiu nou primește `M64 P<n>` / `M65 P<n>` (ieșirea imediată).
+- **17.C↑c, gruparea** (`src/cam/bancaPlan.ts`, pură, cum scrie §4), cu oracolul independent al planului (`test/oracles/banca.ts`,
+  fără importuri din `src/`) și cazurile pe hârtie (șirul de cinci la 32, două adâncimi, burghiul fără pereche, gaura prea adâncă,
+  diametrul altul).
+- **17.C↑d, programul.** În IR, `{ tip: 'banca', pornita }`, `{ tip: 'burghie', jos }` și `Program.banca` (burghiele, cu codurile
+  lor, și motorul), împachetate în worker ca restul. **Lucrarea** (`src/cam/job.ts`): cu banca pornită și fără greșeli, găurile în
+  centru (felul `ciocanire`, fără urechi, rampă sau intrări) intră în plan; coborârile se scriu întâi (`src/cam/bancaTraseu.ts`):
+  motorul, apoi, pe fiecare coborâre, capul la Z-ul la care vârfurile coborâte stau la Z-ul sigur (zSigur − dz), poziția, burghiele
+  jos, pauza, ciocănirea capului (pașii ADR 0087, mutați cu −dz), capul sus, burghiele sus, pauza; la urmă, motorul oprit. O gaură
+  făcută de bancă nu mai e găurită de freză. O bancă cu greșeli se refuză, cu motivul (Setări). **Postul:** contractul are
+  `banca` (grblHAL și FluidNC: da, documentat; restul: nu, cu motivul „n-are ieșiri pentru banca de burghie”); scrie, în antet,
+  câte un comentariu pe burghiu; **`G4 P0` înaintea fiecărei schimbări de burghie** (golește planificatorul: o ieșire `M64`
+  imediată s-ar schimba altfel cât mașina încă merge, iar una `M62` sincronă abia la mișcarea următoare, deci după pauză); axul
+  principal pornește abia la oprirea băncii, dacă urmează tăieri; refuză o schimbare a sculei cu banca pornită, burghiele lăsate jos
+  la oprire și banca rămasă pornită; codurile, judecate încă o dată (`src/post/banca.ts`, aceeași regulă, cu proba că sunt egale).
+  Cu fișiere pe freză, banca are fișierul ei, primul (`…-1-banca.nc`). **Simularea:** fiecare burghiu coborât taie cu conul lui, la
+  decalajul lui; un arc cu burghiele jos se refuză. **Estimarea:** codurile băncii golesc planificatorul, fără timp; un program cu
+  bancă se estimează pe contractul grblHAL. **Fereastra exportului:** cu banca pornită, nota de lângă post („Banca de burghie e
+  pornită (N burghie)…”), iar pe un post fără ieșiri, avertismentul; Exportă dă motivul. Câte găuri merg la bancă și în câte
+  coborâri (§3) nu se spune încă: ar cere planul în fereastră înaintea exportului, într-o felie a ei.
+- **Probele:** `banca.model` (4), `banca.plan` (6), `banca.traseu` (3, pe hârtie), `banca.post` (8: programul grblHAL pe hârtie,
+  refuzurile, fișierele, fără bancă octet cu octet, estimarea, senderul), `banca.simulare` (2), `banca.program` (6: cinci găuri la
+  32 → o coborâre, întâi, judecată de oracolul independent pe G-code, cu martorii lui; conurile simulate la −12; banca oprită sau
+  fără burghie potrivite: programul de dinainte; gaura în elice rămâne frezei; programul trece exact granița workerului), în browser `banca.setari.spec.ts` și `banca.export.spec.ts` (de la Setări la
+  octeții descărcați, judecați de oracol). **Oracolul pe G-code** (`judecaProgramBanca`): `G4 P0` înaintea codurilor, un burghiu
+  coborât doar cu vârful deasupra feței, nicio mutare XY cu burghiele jos, capul deasupra feței, pauza înaintea materialului,
+  vârfurile în material doar în centrele găurilor de diametrul lor, pasul, adâncimile, burghiele sus la urmă.
+- **Otrăvurile:** `test/otravuri/17.C-bc.py` (b și c) și `test/otravuri/17.C-d.py` (d), plus martorii.
+- Documentul nu se schimbă; nimic pe server. Fără bancă (sau oprită), programele de azi, octet cu octet.
 
 ## Se redeschide dacă
 

@@ -1,4 +1,4 @@
-# Frezele (16.A↑, ADR 0300–0309)
+# Frezele (16.A↑, ADR 0300–0309; 0390–0399)
 
 _cncvs2, biblioteca de freze („Frezele mele”), felia 16.A↑ adusă din etapa 16: ramura `wip/16.A-freze` (din `main`
 `c8b235ab`), ADR-urile 0300–0309 (liber: 0305), canalul `freze`; ADR 0300 ACCEPTAT pe 23.11 („Da, 1a–6a”), ADR 0302 ACCEPTAT pe
@@ -49,8 +49,20 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   profilele exterioare scoase.
 - **17.B↑c gata** (05.12): placa 17, partea D (ghilotina, fișierul 3 cu freza plată T1): opt linii, liniile pe hârtie și
   dreptunghiurile pe oracol (`placa17.test.ts`), otrăvurile `17.B-c.py`. Cu ea, ghilotina (ADR 0308) e întreagă.
-- **Urmează:** restul etapei 17 (burghiele multiple, ADR 0309; laserul ca export vectorial), la „ok, continua” al owner-ului (05.12, prin sesiunea principală), fiecare
-  cu ADR-ul ei din intervalul liniei (0308, 0309; apoi cer altul) și cu v42 cerut sesiunii principale, dacă e nevoie.
+- **17.C↑a gata** (05.12): ADR 0309 propus (burghiele multiple, cu recomandările) și găurirea cu burghiul (freza în V de la
+  100° la găurire, doar în centru; burghiul din bibliotecă, cu CAM).
+- **17.B↑b-2 gata** (05.12): meniul de clic dreapta nu mai iese sub zona liberă (regresia lui 17.B↑b în completul de pe
+  `99349fed`, `import.spec.ts:521`).
+- **17.C↑b–d gata** (05.12, raportate împreună): banca de burghie în Setări (`cncvs2.banca`, codurile judecate, fără cele
+  rezervate), gruparea găurilor (`bancaPlan.ts`, cu oracolul independent) și programul ei (IR, lucrarea, postul pe grblHAL și
+  FluidNC cu `G4 P0`, simularea, estimarea, nota din fereastra exportului), cu oracolul pe G-code. Cu ele, ADR 0309 e întreg,
+  afară de numărul găurilor băncii spus în fereastră (§3, o felie a ei).
+- **ADR-urile de acum:** 0390–0399, date de sesiunea principală pe 05.12 pentru laser și restul etapei 17 (0300–0309 e plin;
+  0380–0389 e al reliefului).
+- **Urmează:** laserul ca export vectorial (LightBurn / RDWorks, fără cod Ruida), cu ADR 0390, la „ok, continua” al owner-ului
+  (05.12, prin sesiunea principală).
+- **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
+  `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor
   (degajările, sensul, urechile, ghidajele, tabelul ciocnirilor din probele v22 și v23); tabelul `CAMPURI_NOI_O` n-are rânduri
   pentru versiunile fără câmp nou pe operație (31, 32, 40).
