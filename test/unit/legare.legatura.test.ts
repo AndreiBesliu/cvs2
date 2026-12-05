@@ -127,7 +127,10 @@ test('capete pe aceeași dreaptă (o linie ruptă): refuzul își spune felul, n
     assert.deepEqual(leagaCaile(rupta, alese('a', 'b'), O({ legatura })), { ok: false, motiv: 'coliniare' }, legatura);
   }
   // Paralele, dar nu pe aceeași dreaptă: tot „nu se întâlnesc” (proba „paralele” de mai sus). Spate în spate nu există la două
-  // căi: lanțul întoarce a doua, deci capetele dinspre gol se privesc mereu.
+  // căi (lanțul întoarce a doua), dar există la o cale închisă singură: treptele de mai jos au capetele pe y = 0, amândouă spre
+  // +x, deci dinspre gol se întorc spatele; nu se întâlnesc.
+  const trepte = docDin(STOC, f('u', deschisa([0, 0], [10, 0], [10, 5], [20, 5], [20, 0], [30, 0])));
+  assert.deepEqual(leagaCaile(trepte, alese('u'), O({ legatura: 'prelungire', pragGol: 50 })), { ok: false, motiv: 'nu-se-intalnesc' });
   // Linia le leagă, ca până acum.
   aproape(puncte(forma(leagaCaile(rupta, alese('a', 'b'), OPTIUNI_LEGARE), 'a')), [[0, 0], [50, 0], [60, 0], [100, 0]], 'linia');
 });
