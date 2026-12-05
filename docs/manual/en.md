@@ -802,6 +802,11 @@ For each file a window opens that shows the drawing's size and how it will be cu
 - for a WMF without a placeable header, **the unit**: 1/96 inch (px, as in LibreOffice), 1/1440 inch (twip), 0.01 mm, 0.1 mm
   or mm (see below);
 - for a PDF with several pages, **the page** to import (see below);
+- for an SVG or a PDF with open paths, the **Join the path ends** box (off by default: the file says what it is; kept for the
+  next imports): open paths whose ends touch (at most 0.01 mm; in a PDF, only on the same layer) become one path, as in
+  [Joining paths](#legare), by snapping only; one that comes back to itself comes in closed, so on the outside or the inside,
+  not on the line; where three ends meet (a T), they are not joined; larger gaps stay. The window says how many paths were
+  joined;
 - for an image, **the tracing**: how the drawing's pixels become outlines (see below); with **Relief**, at the top of the
   window, the image becomes a relief (see [Relief from an image](#relief));
 - what is not imported or is read differently, with their count (for an SVG: texts, `<use>` clones, images, hidden shapes).

@@ -6,6 +6,7 @@ import { PLAFON_IMPORT } from '../io/svgCoduri.ts';
 import { caleInchisa, cutieCai, numeDinFisier, pregateste, type CaleImport } from '../io/piesa.ts';
 import { citesteSvg } from '../io/svg.ts';
 import { citesteWmf } from '../io/wmf.ts';
+import { leagaCapeteleImport } from '../io/legareImport.ts';
 import { PLAFON, type Latura } from '../model/document.ts';
 import { formatDupaAntet, formatImport } from '../io/formatImport.ts';
 import { LINIE, type Punct, type Varf } from '../geom/contur.ts';
@@ -31,7 +32,16 @@ export type OptiuniPrevizualizare = {
   readonly semnal?: AbortSignal | undefined;
   /** Trasarea imaginii paginii unui PDF care are și vectori (ADR 0270), cerută în dialog. */
   readonly imaginePdf?: boolean;
+  /** Capetele căilor legate la import, la SVG și PDF (ADR 0182 §7, felia 10.3↑r), cerută în dialog. */
+  readonly leaga?: boolean;
 };
+
+/** Căile ușii, cu capetele legate la cerere (felia 10.3↑r), și ce s-a legat; fără cerere, aceleași căi. */
+function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: { legate: number; rezultate: number; inchise: number; t: number } } {
+  if (!leaga) return { cai };
+  const r = leagaCapeteleImport(cai);
+  return { cai: r.cai, legate: { legate: r.legate, rezultate: r.rezultate, inchise: r.inchise, t: r.t } };
+}
 
 /** Așezarea imaginii unei pagini PDF (ADR 0270): DPI-ul pe lățimea ei și orientarea (1–8, ca eticheta TIFF). */
 type AsezarePdf = { readonly dpi: number; readonly orientare: number };
@@ -64,12 +74,13 @@ function comune(f: FisierImport, cai: ReadonlyArray<CaleImport>, pagina: { reado
  * nici exterior, nici interior: se taie pe linie, ADR 0037 §11). Piesa o face tot modulul ăsta, la „Importă”
  * (`pregatit.piesa`): așa ea nu intră în pachetul de pornire (felia 2.3c-3).
  */
-export function previzualizareSvg(f: FisierImport, pxPeTol: 96 | 72, limba: string): PrevizualizareImport {
+export function previzualizareSvg(f: FisierImport, pxPeTol: 96 | 72, limba: string, leaga = false): PrevizualizareImport {
   const r = citesteSvg(f.octeti, { pxPeTol, limba });
   if (!r.ok) return { ...r, format: 'svg' };
-  const c = comune(f, r.cai, r.pagina);
+  const l = legate(r.cai, leaga);
+  const c = comune(f, l.cai, r.pagina);
   if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'svg', avertismente: r.avertismente };
-  return { ...c, format: 'svg', px: r.px, illustrator: r.illustrator, avertismente: r.avertismente };
+  return { ...c, format: 'svg', px: r.px, illustrator: r.illustrator, avertismente: r.avertismente, ...(l.legate ? { legate: l.legate } : {}) };
 }
 
 /**
@@ -91,6 +102,8 @@ export function previzualizareDxf(f: FisierImport, unitate?: UnitateDxf): Previz
  */
 export type OptiuniImaginePdf = {
   readonly imagine?: boolean; readonly trasare?: AlegeriTrasare | undefined; readonly semnal?: AbortSignal | undefined;
+  /** Capetele căilor legate (felia 10.3↑r). */
+  readonly leaga?: boolean;
 };
 
 /**
@@ -105,10 +118,10 @@ export async function previzualizarePdf(f: FisierImport, pagina?: number, o: Opt
   const vectori = r.ok || r.cod !== 'gol';
   if ((r.imagini ?? 0) > 0 && (o.imagine === true || !vectori)) return imagineaPaginii(f, pagina, o, vectori);
   if (!r.ok) return { ...r, format: 'pdf' };
-  const cai = r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, ...(c.strat ? { nume: c.strat.slice(0, PLAFON.numeLungime) } : {}) }));
-  const c = comune(f, cai, r.marime);
+  const l = legate(r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, ...(c.strat ? { nume: c.strat.slice(0, PLAFON.numeLungime) } : {}) })), o.leaga === true);
+  const c = comune(f, l.cai, r.marime);
   if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'pdf', pagini: r.pagini, avertismente: r.avertismente, imagini: r.imagini };
-  return { ...c, format: 'pdf', pagini: r.pagini, pagina: r.pagina, straturi: r.straturi, avertismente: r.avertismente, imagini: r.imagini };
+  return { ...c, format: 'pdf', pagini: r.pagini, pagina: r.pagina, straturi: r.straturi, avertismente: r.avertismente, imagini: r.imagini, ...(l.legate ? { legate: l.legate } : {}) };
 }
 
 /**
@@ -395,10 +408,10 @@ export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare):
   if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal, o.pagina);
   if (format === 'pdf' || format === 'eps') {
     return (formatDupaAntet(f.octeti) ?? format) === 'eps' ? previzualizareEps(f)
-      : previzualizarePdf(f, o.pagina, { imagine: o.imaginePdf === true, trasare: o.trasare, semnal: o.semnal });
+      : previzualizarePdf(f, o.pagina, { imagine: o.imaginePdf === true, trasare: o.trasare, semnal: o.semnal, leaga: o.leaga === true });
   }
   if (format === 'wmf') return previzualizareWmf(f, o.unitateWmf);
   if (format === 'dxf') return previzualizareDxf(f, o.unitate);
-  if (format === 'svg') return previzualizareSvg(f, o.pxPeTol, o.limba);
+  if (format === 'svg') return previzualizareSvg(f, o.pxPeTol, o.limba, o.leaga === true);
   return { ok: false, cod: 'tip' };
 }

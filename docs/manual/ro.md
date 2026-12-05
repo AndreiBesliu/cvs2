@@ -776,6 +776,11 @@ Pentru fiecare fișier se deschide o fereastră care arată mărimea desenului �
 - la un WMF fără antet placeable, **unitatea**: 1/96 țol (px, ca LibreOffice), 1/1440 țol (twip), 0,01 mm, 0,1 mm sau mm
   (vezi mai jos);
 - la un PDF cu mai multe pagini, **pagina** de importat (vezi mai jos);
+- la un SVG și la un PDF cu căi deschise, bifa **Leagă capetele căilor** (oprită implicit: fișierul spune ce e; ținută pentru
+  importurile următoare): căile deschise ale căror capete se ating (la cel mult 0,01 mm; la PDF, doar pe același strat) devin
+  o cale, ca la [Legarea căilor](#legare), doar prin lipire; una care se întoarce în ea însăși intră închisă, deci pe
+  exterior sau pe interior, nu pe linie; unde se întâlnesc trei capete (un T), nu se leagă; golurile mai mari rămân.
+  Fereastra spune câte căi s-au legat;
 - la o imagine, **trasarea**: cum devine desenul din pixeli contururi (vezi mai jos); cu **Relief**, sus în fereastră, din
   imagine se face un relief (vezi [Relieful din imagine](#relief));
 - ce nu se importă sau se citește altfel, cu numărul lor (la un SVG: textele, clonele `<use>`, imaginile, formele ascunse).

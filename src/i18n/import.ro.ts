@@ -23,6 +23,12 @@ export const roImport = {
     other: '{n} de căi deschise, tăiate pe linie: un canal de cel mult 1 mm (jumătate din foaie, dacă e mai subțire), într-o trecere',
   },
   'import.grosime-linie': 'Grosimea liniei din fișier nu contează: canalul are diametrul frezei.',
+  // Legarea capetelor la import (ADR 0182 §7, felia 10.3↑r).
+  'import.leaga': 'Leagă capetele căilor',
+  'import.leaga.sfat': 'Căile deschise ale căror capete se ating (0,01 mm) devin o cale; una care se întoarce în ea însăși, închisă (cu profil, nu pe linie). Golurile mai mari rămân.',
+  'import.leaga.gata': 'Legate: {n} căi, acum {c}; închise: {i}.',
+  'import.leaga.nimic': 'Nicio pereche de capete care se ating.',
+  'import.leaga.t': 'Nelegate: {n} puncte cu trei capete sau mai multe.',
   'import.mediane': {
     one: '{n} linie mediană, tăiată pe linie: un canal de cel mult 1 mm (jumătate din foaie, dacă e mai subțire), într-o trecere',
     few: '{n} linii mediane (deschise și bucle), tăiate pe linie: un canal de cel mult 1 mm (jumătate din foaie, dacă e mai subțire), într-o trecere',

@@ -14,6 +14,10 @@ import { ecran, vedere } from './ajutor-panza.ts';
  *
  * Felia 10.3↑q (ADR 0182 §7): din opțiunile legării, „Racordare” cu raza 20 nu încape (refuzul spune de ce), cu raza 4 leagă cu
  * un arc; felul și raza se țin după reîncărcare.
+ *
+ * Felia 10.3↑r (ADR 0182 §7): în fereastra importului unui SVG cu un pătrat din patru linii, bifa „Leagă capetele căilor” e
+ * oprită; bifată, previzualizarea spune ce a legat, iar importul pune un pătrat închis, cu profilul pe exterior; bifa se ține
+ * pentru importul următor.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -192,3 +196,25 @@ for (const locale of ['ro-RO', 'en-US'] as const) {
     });
   });
 }
+
+test('importul SVG: „Leagă capetele căilor”, oprită implicit; bifată, pătratul din patru linii intră închis, pe exterior; se ține', async ({ page }) => {
+  await page.goto('/');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="200mm" viewBox="0 0 200 200">${PATRAT}</svg>`;
+  const fisier = { name: 'linii.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg, 'utf8') };
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisier);
+  const bifa = page.locator('[data-camp="leaga-capetele"]');
+  await expect(bifa).not.toBeChecked();
+  await expect(page.getByTestId('import-deschise')).toContainText('4');
+  await bifa.check();
+  await expect(page.getByTestId('import-legate')).toHaveText('Legate: 4 căi, acum 1; închise: 1.');
+  await expect(page.getByTestId('import-deschise')).toHaveCount(0);
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(() => cai(page)).toEqual([[[true, 4]]]);
+  const d = JSON.parse(await documentSalvat(page, 0)) as { piese: Array<{ operatii: Array<{ latura: string }> }> };
+  expect(d.piese[0]!.operatii.map((o) => o.latura)).toEqual(['exterior']);
+  // Importul următor pornește cu bifa pusă.
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ ...fisier, name: 'din-nou.svg' });
+  await expect(bifa).toBeChecked();
+  await expect(page.getByTestId('import-legate')).toHaveText('Legate: 4 căi, acum 1; închise: 1.');
+});
