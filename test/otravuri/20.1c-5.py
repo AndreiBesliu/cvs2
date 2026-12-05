@@ -40,7 +40,7 @@ o('W07', S, "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !
   'ușa primește un model sub o matrice neuniformă')
 # Din 20.1↑d-1 (v40), ancora e refuzul de acum: doar finisarea și degroșarea taie un model.
 o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;",
-  "", 'unit', 'ușa primește o operație care referă un model')
+  "", 'unit40', 'ușa primește o operație care referă un model')
 o('W09', S, "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), pozitiv(PLAFON.scara)])),",
   "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), v.number()])),", 'unit',
   'ușa primește scara 0 pe Z')
@@ -62,5 +62,7 @@ o('W13', Q, "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) 
 SETURI = {
     'unit': ['test/unit/document.v38.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
     'chenar': ['test/unit/forme.model.test.ts'],
+    # Din 20.1↑d-1: refuzul de la v40 îl judecă proba ușii pe model și oracolul v40.
+    'unit40': ['test/unit/document.v40.oracol.test.ts', 'test/unit/forme.model.test.ts'],
 }
 E2E = []

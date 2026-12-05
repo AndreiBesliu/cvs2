@@ -6,7 +6,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { degrosareRelief, type FrezaFinisare } from '../../src/cam/reliefFinisare.ts';
+import {
+  cotePuncte, degrosareRelief, finisareRelief, float32Sus, loturiCote, planFinisare, pregateste, type FrezaFinisare,
+} from '../../src/cam/reliefFinisare.ts';
+import { cheieCampModel } from '../../src/model/finisare.ts';
+import type { FormaModel } from '../../src/model/document.ts';
 import { reliefDinModel } from '../../src/cam/modelCam.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { asazaO, semisferaO, trepteO } from '../oracles/model3d.ts';
@@ -107,6 +111,40 @@ test('degroșarea pe semisferă, cu adaosul: oracolul degroșării (adaosul în 
     });
     assert.deepEqual(probleme.slice(0, 3), [], `degroșarea ${JSON.stringify(m)}: ${probleme.length} probleme`);
   }
+});
+
+test('câmpul dat intră neschimbat: pe celula lui, fără diviziune, fiecare cotă rotunjită în sus la Float32', () => {
+  const camp = campConservativ(SEMISFERA.T, {}, SEMISFERA.celula);
+  const r = reliefDinModel(camp, SEMISFERA.celula, rot(30, 5, 5), 1.3);
+  const p = pregateste(r), v = p.P.niv[0]!.v;
+  assert.equal(p.h, r.celula);
+  assert.equal(v.length, r.nx * r.ny);
+  for (let k = 0; k < v.length; k++) assert.equal(v[k], float32Sus(r.z[k]!), `celula ${k}`);
+});
+
+test('cotele din loturile bazinului (1, 3, 7), trecute prin granița firelor = finisarea pe model de azi, octet cu octet', () => {
+  const camp = campConservativ(SEMISFERA.T, {}, SEMISFERA.celula);
+  const o = {
+    reliefuri: [reliefDinModel(camp, SEMISFERA.celula, rot(25, 4, 7))], unghi: 30, nealiniat: false, margine: 'perete' as const,
+    pas: 4, adancime: 16, zSigur: Z_SIGUR, avans: 1000, avansPlonjare: 300, pasLateral: 1.5, freza: { fel: 'bila', raza: 3 } as const,
+  };
+  const azi = JSON.stringify(finisareRelief(o)), pl = planFinisare(o);
+  assert.ok(pl.ok, pl.ok ? '' : pl.motiv);
+  for (const k of [1, 3, 7]) {
+    const cote: Float64Array[] = loturiCote(pl.plan, k).flatMap((c) => cotePuncte(structuredClone(c)));
+    assert.equal(JSON.stringify(finisareRelief({ ...o, cote })), azi, `${k} loturi`);
+  }
+});
+
+test('cheia câmpului: aceeași rețea, așezare și celulă dau aceeași cheie; altă așezare sau altă celulă, alta', () => {
+  const f: FormaModel = {
+    tip: 'model', retea: 'ab'.repeat(32), fisier: 'a.stl', triunghiuri: 4, cutie: { min: [0, 0, 0], max: [1, 1, 1] },
+    asezare: { scara: [1, 1, 1] }, celula: 0.1, marime: [1, 1, 1],
+  };
+  assert.equal(cheieCampModel(f), cheieCampModel({ ...f, fisier: 'b.stl' }));
+  assert.notEqual(cheieCampModel(f), cheieCampModel({ ...f, asezare: { scara: [2, 2, 2] } }));
+  assert.notEqual(cheieCampModel(f), cheieCampModel({ ...f, celula: 0.2 }));
+  assert.ok(cheieCampModel(f).startsWith('model:'));
 });
 
 /** Finisarea pe relieful modelului `r`, judecată pe triunghiurile `tri` (rețeaua în lume, cu rama). */
