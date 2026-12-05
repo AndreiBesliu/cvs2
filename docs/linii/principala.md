@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 15:20: linia frezelor ia etapa 17**, la „continua, testez mai tarziu” al owner-ului (în sesiunea ei): întâi
+  textura din freză (ADR 0307 propus; **v41 dat ei**, un câmp nou pe altă linie ia v42), apoi, la „ok, continua” al
+  owner-ului (aici, la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul lui),
+  restul etapei 17, fiecare cu ADR-ul ei; laserul din v1, exportul vectorial (decizia din 07.10).
 - **05.12, 14:40: 3.Cv și 10.4↑n unite în `main`** (`efaf26fb`, `a92b873c`, unirile 128 și 129, PR-urile `#124` și
   `#120`), pe completul stivei `unire-0512e` (47514484015, verde). Liniile anunțate: cotele pornesc 10.4↑n-2 din `main`.
 - **05.12, 14:10: 20.1↑d-1 unită în `main`** (`2a43e1cb`, unirea 127, PR-ul `#123`; documentul v40, un câmp nou ia v41).
