@@ -19415,3 +19415,14 @@ owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 - **`f54bd323`** (10.3↑q–r, `63d07728`, PR-ul `#121`) și **`b9f0fc15`** (10.4↑n-2, `6c11327`, PR-ul `#125`), pe
   completele stivelor 47526610199 și 47530688907, verzi; unirea diferă de stivă doar prin documente.
 - 20.1↑d-2 (`8780caf0`): recenzia nouă 47536030299 (1,45 $, două mărunțișuri, pentru d-3); stiva `unire-0512m` în CI.
+
+## 2026-12-05 — Linia tăierii: 10.3↑r-2, a doua recenzie a lui 10.3↑q–r (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47526583474: patru mărunțișuri, „pentru o felie mică după unire (10.3↑r-2, din
+`main`, cu proba întâi)”. **Started:** 05.12, 17:42. **Completed:** 05.12, 17:55.
+
+- **Proba întâi** (`legare.import.test.ts`, `legare.legatura.test.ts`), căzută pe codul dinainte: numele căii legate la import,
+  refuzul „coliniare”, punțile refuzate numărate lângă o legare reușită.
+- **Codul:** `legareImport.ts` (numele, de la calea cea mai devreme), `legareCai.ts` (`coliniare`, `NelegateLegare` cu
+  punțile refuzate), `textLegare.ts` și textele în ambele limbi.
+- **Otrăvurile:** 10.3q 28 / 28 (Q20–Q24; Q21 după proba treptelor), 10.3r 17 / 17 (R16). ADR 0182, fișa, nota liniei.

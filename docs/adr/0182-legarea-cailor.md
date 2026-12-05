@@ -198,6 +198,17 @@ Recenzia lui 10.3↑q–r a găsit trei greșeli, reparate înainte de unire, fi
 - **la import, un lanț închis se judecă după arie**, nu după numărul vârfurilor: două semicercuri (pe căi separate sau pe
   aceeași cale fără `Z`) fac un cerc închis; două linii dus-întors rămân cum erau.
 
+A doua recenzie a lui 10.3↑q–r a găsit patru mărunțișuri, reparate în felia 10.3↑r-2, fiecare cu proba întâi:
+- **numele căii legate la import** e al căii celei mai devreme din fișier (pe locul ei stă calea legată), cum cere regula, nu al
+  primei căi din lanț: `<path id="a" d="M50 0 V40"/><path id="b" d="M0 0 H50"/>` dă o cale numită „a”;
+- **o punte refuzată se spune și când altceva din alegere se leagă:** `NelegateLegare` numără și `nuSeIntalnesc`, `coliniare`,
+  `nuIncape`, `transformare` și `degenerate`, iar mesajul le pune la „Nelegate”. Până acum apăreau doar ca motiv, când nimic nu
+  se lega;
+- **capetele pe aceeași dreaptă**, spre golul dintre ele (o linie ruptă, de pildă (0, 0)–(50, 0) și (60, 0)–(100, 0)), au
+  refuzul lor, `coliniare` („alege linia”), nu „nu se întâlnesc în fața lor”. Refuzul rămâne: prelungirea n-are colț de făcut.
+  Paralele pe drepte diferite, sau spate în spate (o cale închisă singură), rămân „nu se întâlnesc”;
+- numerele otrăvurilor din nota liniei, aduse la zi.
+
 ## Proba
 
 - Pe hârtie: cazurile 1–5 de mai sus, plus refuzurile (operații diferite, două piese cu mai multe forme, o piesă pusă de mai
