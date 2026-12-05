@@ -3,7 +3,7 @@
  * finisate (câte o operație pe instanță, cu reliefurile ei în lume), ordinea lor în program și hărțile straturilor lor
  * vizibile, pe care firul principal le aduce workerului CAM. Pur.
  */
-import type { Document, FormaRelief, Matrice, Operatie, Scula } from './document.ts';
+import type { Document, FormaModel, FormaRelief, Matrice, Operatie, Scula } from './document.ts';
 import { elementeFoaie, grupeazaPeScula, taieturiFoaie, type Taietura } from './lume.ts';
 import { inaltimeFreza } from './creasta.ts';
 
@@ -13,7 +13,8 @@ import { inaltimeFreza } from './creasta.ts';
  */
 export type FinisareFoaie = {
   readonly piesa: string; readonly instanta: string; readonly operatie: Operatie;
-  readonly reliefuri: ReadonlyArray<{ readonly nod: string; readonly idLume: string; readonly forma: FormaRelief; readonly matrice: Matrice }>;
+  /** Reliefurile și, din felia 20.1↑d (ADR 0350 §4), modelele 3D ale operației: CAM-ul le ia pe amândouă ca pe un câmp. */
+  readonly reliefuri: ReadonlyArray<{ readonly nod: string; readonly idLume: string; readonly forma: FormaRelief | FormaModel; readonly matrice: Matrice }>;
 };
 
 /** Finisările foii `indexFoaie`, în ordinea instanțelor și a operațiilor. */
@@ -41,7 +42,7 @@ function operatiiRelief(doc: Document, indexFoaie: number, tip: 'finisare' | 'de
       const reliefuri: Array<FinisareFoaie['reliefuri'][number]> = [];
       for (const n of o.noduri) {
         const e = lume.find((x) => x.instanta === i.id && x.nod === n);
-        if (e && e.forma.tip === 'relief') reliefuri.push({ nod: n, idLume: e.idLume, forma: e.forma, matrice: e.matrice });
+        if (e && (e.forma.tip === 'relief' || e.forma.tip === 'model')) reliefuri.push({ nod: n, idLume: e.idLume, forma: e.forma, matrice: e.matrice });
       }
       rez.push({ piesa: p.id, instanta: i.id, operatie: o, reliefuri });
     }
@@ -142,8 +143,28 @@ export function creastaPePlan(s: Scula, pasLateral: number): number | null {
  */
 export function hartiFinisare(doc: Document, indexFoaie = 0): string[] {
   const rez = new Set<string>();
-  for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) for (const r of f.reliefuri) for (const s of r.forma.straturi) if (s.vizibil) rez.add(s.dale);
+  for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) for (const r of f.reliefuri) if (r.forma.tip === 'relief') for (const s of r.forma.straturi) if (s.vizibil) rez.add(s.dale);
   return [...rez];
+}
+
+/**
+ * Modelele 3D degroșate și finisate pe foaie (ADR 0350 §4, felia 20.1↑d), fiecare o dată (după cheia câmpului): câmpul lor îl
+ * face firul principal, prin workerul modelului, și îl trimite workerului CAM, lângă dalele reliefurilor.
+ */
+export function modeleFinisare(doc: Document, indexFoaie = 0): FormaModel[] {
+  const rez = new Map<string, FormaModel>();
+  for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) {
+    for (const r of f.reliefuri) if (r.forma.tip === 'model') rez.set(cheieCampModel(r.forma), r.forma);
+  }
+  return [...rez.values()];
+}
+
+/**
+ * Cheia câmpului unui model printre resursele CAM-ului (`ResurseRelief`): rețeaua, așezarea și celula (ce face câmpul,
+ * ADR 0350 §4). Începe cu „model:”, deci nu se poate lua drept amprenta unei hărți de relief (hexazecimală).
+ */
+export function cheieCampModel(f: FormaModel): string {
+  return `model:${JSON.stringify([f.retea, f.asezare, f.celula])}`;
 }
 
 /** Ce se poate schimba din panou pe o finisare (ADR 0312 §2): `null` scoate câmpul opțional (lipsa e implicitul lui). */

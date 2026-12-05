@@ -47,6 +47,11 @@ export type ReliefCam = {
   readonly z: ArrayLike<number>;
   readonly zRand0?: number;
   readonly m: { readonly a: number; readonly b: number; readonly c: number; readonly d: number; readonly e: number; readonly f: number };
+  /**
+   * `z` e deja câmpul conservativ, pe celulă (un model 3D, ADR 0350 §4, felia 20.1↑d-1): maximul rețelei peste pătratul
+   * fiecărei celule, deci se ia ca atare, la celula lui (fără diviziune și fără modelul prin centre al reliefului).
+   */
+  readonly conservativ?: boolean;
 };
 
 export type ParametriFinisare = {
@@ -306,11 +311,24 @@ export type Pregatit = {
 
 /** Exportată pentru proba cotei (`reliefFinisare.cota.test.ts`), ca și `cotaSegment`. */
 export function pregateste(r: ReliefCam, banda?: { readonly j0: number; readonly j1: number }): Pregatit {
-  const q = diviziune(r.celula), mx = r.nx * q, my = r.ny * q, j0 = banda?.j0 ?? 0, j1 = banda?.j1 ?? my;
+  const q = divizare(r), mx = r.nx * q, my = r.ny * q, j0 = banda?.j0 ?? 0, j1 = banda?.j1 ?? my;
+  const F = r.conservativ === true ? campDat(r, j0, j1) : campPeCelula(r.z, r.nx, r.ny, r.celula, q, j0, j1, r.zRand0 ?? 0);
   return {
-    r, P: piramida(campPeCelula(r.z, r.nx, r.ny, r.celula, q, j0, j1, r.zRand0 ?? 0), mx, j1 - j0), h: r.celula / q, mx, my,
+    r, P: piramida(F, mx, j1 - j0), h: r.celula / q, mx, my,
     W: r.nx * r.celula, H: r.ny * r.celula, j0, j1, ultima: -1,
   };
+}
+
+/** Diviziunea celulei: a reliefului (`diviziune`), sau 1 pentru un câmp dat (`ReliefCam.conservativ`). */
+function divizare(r: ReliefCam): number {
+  return r.conservativ === true ? 1 : diviziune(r.celula);
+}
+
+/** Rândurile [j0, j1) ale unui câmp dat (`ReliefCam.conservativ`), rotunjite în sus la Float32, ca piramida să nu coboare. */
+function campDat(r: ReliefCam, j0: number, j1: number): Float32Array {
+  const nx = r.nx, z0 = r.zRand0 ?? 0, F = new Float32Array(nx * (j1 - j0));
+  for (let j = j0; j < j1; j++) for (let i = 0; i < nx; i++) F[(j - j0) * nx + i] = float32Sus(r.z[(j - z0) * nx + i]!);
+  return F;
 }
 
 const copiiF = new Float64Array(4), copiiI = new Int32Array(4), copiiJ = new Int32Array(4);
@@ -490,7 +508,7 @@ type Socotire = { readonly cota: FrezaFinisare; readonly ridicare: number; reado
 type Geometrie = Pick<Pregatit, 'r' | 'h' | 'mx' | 'my' | 'W' | 'H'>;
 
 function geometrie(r: ReliefCam): Geometrie {
-  const q = diviziune(r.celula);
+  const q = divizare(r);
   return { r, h: r.celula / q, mx: r.nx * q, my: r.ny * q, W: r.nx * r.celula, H: r.ny * r.celula };
 }
 
@@ -725,7 +743,7 @@ export function loturiCote(plan: PlanTreceri, k: number): CerereCote[] {
         const r0 = Math.max(0, Math.floor(b.j0 / f) - 1), r1 = Math.min(g.r.ny, Math.ceil(b.j1 / f) + 2);
         const z = new Float64Array(r1 * nx - r0 * nx);
         for (let u = 0; u < z.length; u++) z[u] = g.r.z[r0 * nx + u]!;
-        return { nx, ny: g.r.ny, celula: g.r.celula, m: g.r.m, z, zRand0: r0 };
+        return { nx, ny: g.r.ny, celula: g.r.celula, m: g.r.m, z, zRand0: r0, ...(g.r.conservativ === true ? { conservativ: true } : {}) };
       });
       out.push({
         cota: plan.so.cota, ridicare: plan.so.ridicare, adancime: plan.o.adancime, margine: plan.o.margine, reliefuri, benzi, ip,

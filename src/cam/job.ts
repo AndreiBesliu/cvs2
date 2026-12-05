@@ -8,7 +8,8 @@ import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMarg
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
-import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
+import { cheieCampModel, degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
+import { reliefDinModel } from './modelCam.ts';
 import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
 import {
   degrosareRelief, finisareRelief, planDegrosare, planFinisare,
@@ -219,6 +220,13 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
   const reliefuri: ReliefCam[] = [];
   for (const r of f.reliefuri) {
+    if (r.forma.tip === 'model') {
+      // Modelul 3D (ADR 0350 §4, felia 20.1↑d): câmpul lui, adus de firul principal, la celula lui.
+      const x = (resurse ?? {})[cheieCampModel(r.forma)], camp = x && 'camp' in x ? x.camp : undefined;
+      if (!camp) return { ok: false, motiv: `${r.idLume}: rețeaua modelului „${r.forma.fisier}” nu e în acest browser: importă din nou fișierul sau deschide proiectul unde a fost importat` };
+      reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice, fin.planZero));
+      continue;
+    }
     const c = compusDinResurse(r.forma, resurse ?? {});
     if (!c.ok) {
       return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };

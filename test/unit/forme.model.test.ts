@@ -35,10 +35,10 @@ test('chenarul: dreptunghiul rețelei așezate (30 × 12), din colțul stânga-j
   assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], [-7, 5, 5, 35]);
 });
 
-test('ușa primește documentul cu modelul (fără operații) neschimbat; cu o operație pe model, îl refuză', () => {
+test('ușa primește documentul cu modelul (fără operații) neschimbat; cu un profil pe model, îl refuză (v40: doar finisarea și degroșarea taie un model)', () => {
   const cuOp = doc1(MODEL);
   const refuz = incarca(structuredClone(cuOp));
-  assert.ok(!refuz.ok && /referă modelul 3D p: modelele nu se taie încă/.test(String(refuz.motiv)));
+  assert.ok(!refuz.ok && /referă modelul 3D p: doar finisarea și degroșarea taie un model/.test(String(refuz.motiv)));
   const d: Document = { ...cuOp, piese: cuOp.piese.map((p) => ({ ...p, operatii: [] })) };
   const r = incarca(structuredClone(d));
   assert.ok(r.ok, r.ok ? '' : String(r.motiv));
