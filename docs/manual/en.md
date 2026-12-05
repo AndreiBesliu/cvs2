@@ -1818,7 +1818,7 @@ G-code** window, one card per operation (see [Exporting G-code](#export)); on ex
 
 The **Cutting role** can also be chosen in the properties panel, in the **Cutting** section, for any number of chosen shapes:
 **outside**, **inside**, **on the line**, **left** or **right** (on an open path), **pocket**, **drilling** (circles only),
-**V-carve**, **chamfer** or **pillow** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
+**V-carve**, **chamfer**, **pillow** or **texture** (see below), **V inlay** (see [The V inlay](#incrustatie)) or **straight-walled inlay** (see
 [The straight-walled inlay](#incrustatie-drept)). The list shows only the roles that fit all the chosen shapes; “—” when they have different roles. The role is the
 whole shape's: on a letter with holes, outside cuts the outline on the outside and the holes on the inside, while the pocket
 and the V-carve carve the letter with its holes in one go. When the role changes, the cutter, the direction, the depth and the
@@ -1850,6 +1850,20 @@ part: the job refuses it, with the place. Switched to **chamfer**, the shape los
 role, the wall too. In the export window the chamfer's sheet has the **Pillow** group, before the wall: **none**, **raised** or
 **sunk**, **Height** and, when raised, **Band width (mm)**; a band narrower than the bit stops Export, with the reason in the
 group.
+
+The **texture** fills the inside of the shape's closed outlines (like the chamfer, with its holes) with short scoops, like the
+marks of a gouge: parallel rows at the **Row angle**, **Row spacing** apart; along each row, scoops one after another, each with a
+random length between **Shortest cut** and **Longest cut**, starting before the end of the previous one by at most **Largest
+overlap**, and a random depth between **Shallowest depth** and the operation's depth. **Cut shape**: **Rounded (arc)** (the
+default) or **V**. **Edge**: **Whole cut inside** (the default: nothing leaves the drawing) or **Bit centre on the drawing** (the
+texture runs over the edge by half the cut, for an area cut out on its outline afterwards; it does not enter another part: the
+job refuses it, with the place). With the same values the texture comes out the same every time; **Another variation** gives
+another pattern of scoops with the same values (one undo step). The texture is a single pass from the face: its depth is at most
+the step (by default 1 mm, at most the step), with any bit except a profiled one (the ball is recommended; a profiled bit becomes a
+ball of the same diameter). By default the scoops are 2 to 4 bit diameters long, the overlap half a diameter, the rows two thirds
+of a diameter apart, and the shallowest depth half the depth. With equal lengths, overlap 0 and the shallowest depth equal to the
+depth, the texture is regular (equal scoops, aligned). Switched to another role, the shape loses its texture. In the export window
+the texture has no row of its own yet: it is exported with the values from the panel.
 
 **Cutter**, under the step (while the [My bits](#freze) library has bits), lists the library bits that work on all the chosen
 shapes: a V bit and an engraving bit only on the line and in a V-carve, a flat bit everywhere else (but not in a V-carve).

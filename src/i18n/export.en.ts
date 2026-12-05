@@ -146,6 +146,7 @@ export const enExport = {
   'export.latura.vcarve': 'V-carve',
   'export.latura.tesire': 'chamfer',
   'export.latura.perna': 'pillow',
+  'export.latura.textura': 'texture',
   'export.latura.finisare': 'relief finishing',
   'export.latura.degrosare': 'relief roughing',
   'export.latura.relief3d': '3D relief (roughing and finishing)',
