@@ -50,7 +50,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Traseu de textură direct din forma frezei, fără relief | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Tăieri ghilotină (grilă de tăieturi drepte, nesting aliniat); găurire cu mai multe burghie simultan (drillbanks) | S | v1 (decis 06.10; era v2; 07.10: găurirea multiplă se acceptă pe simulare și pe octeții postului, fiindcă owner-ul n-are bancă de burghie) | în lucru (05.12: ghilotina, așezarea pe benzi și „Taie cu ghilotina”, ADR 0308, feliile 17.B↑a–b, cu partea ei pe placa 17, 17.B↑c; banca de burghie în Setări, gruparea găurilor pe coborâri și programul ei pe grblHAL și FluidNC, ADR 0309, feliile 17.C↑b–d, probate pe simulare și pe octeții postului, cum s-a decis pe 07.10; rămân tăierea plăcii 17 și unirea) | `wip/16.B-etapa16` |
-| Laser: tăiere / gravare, plus laser 3D în felii pe Z | S+D | v1 (decis 06.10; era v2; 07.10: laserul owner-ului are controler Ruida, deci ieșirea e export vectorial pentru LightBurn / RDWorks, cu feliile pe Z ca straturi sau fișiere; G-code de laser pentru GRBL în v1.x) | de făcut | — |
+| Laser: tăiere / gravare, plus laser 3D în felii pe Z | S+D | v1 (decis 06.10; era v2; 07.10: laserul owner-ului are controler Ruida, deci ieșirea e export vectorial pentru LightBurn / RDWorks, cu feliile pe Z ca straturi sau fișiere; G-code de laser pentru GRBL în v1.x) | în lucru (ADR 0390; 17.D↑a: straturile, SVG și DXF, 05.12) | `af57f58f`, `4cc5c3d6` |
 | Asistent 2D pentru mobilier: CSV + DXF pe straturi → nesting, șabloane, rapoarte, etichete | S | v2 | de făcut | — |
 
 ## C. Modelare de relief 2.5D / 3D

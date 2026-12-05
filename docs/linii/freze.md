@@ -59,8 +59,13 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   afară de numărul găurilor băncii spus în fereastră (§3, o felie a ei).
 - **ADR-urile de acum:** 0390–0399, date de sesiunea principală pe 05.12 pentru laser și restul etapei 17 (0300–0309 e plin;
   0380–0389 e al reliefului).
-- **Urmează:** laserul ca export vectorial (LightBurn / RDWorks, fără cod Ruida), cu ADR 0390, la „ok, continua” al owner-ului
-  (05.12, prin sesiunea principală).
+- **Lotul 17.A–C unit în `main`** (unirea 137, `b1e8c803`, 05.12); ramura repornită din `main` (`4a04cc85`).
+- **17.D↑a gata** (05.12): laserul ca export vectorial, partea pură (`src/io/laser.ts`): straturile din rolul CNC (TAIERE,
+  MARCARE, GRAVARE), ordinea (gravarea, marcarea, tăierea dinăuntru în afară), culorile pure (roșu, albastru, negru), SVG și DXF
+  prin scriitorii exportului 2D (neschimbat, octet cu octet), oracolul Python `export2d_laser.py` în jobul `oracol-export2d`.
+- **Urmează:** 17.D↑b (cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export,
+  manualul), apoi 17.D↑c (fișa plăcii laserului). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
+  RDWorks), mai ales negrul în DXF (ACI 7).
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor
