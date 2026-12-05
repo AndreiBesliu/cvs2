@@ -7,7 +7,7 @@ import type { Actiune } from './actiuni.ts';
  */
 export type ContextVedere = {
   readonly [K in 'paleta' | 'lista' | 'proprietati' | 'proiectare' | 'masina' | 'imprimanta' | 'potriveste' | 'tema' | 'traseu' | 'foaia-anterioara'
-    | 'foaia-urmatoare' | 'toate-foile' | 'aspect' | 'freze' | 'setari' | 'cote' | 'proiecte' | 'salveaza-fisier']: () => void
+    | 'foaia-urmatoare' | 'toate-foile' | 'aspect' | 'freze' | 'setari' | 'cote' | 'proiecte' | 'salveaza-fisier' | 'mareste' | 'micsoreaza']: () => void
 };
 
 const vedere = (ce: keyof ContextVedere): Actiune<ContextVedere> => ({
@@ -31,8 +31,9 @@ const vedere = (ce: keyof ContextVedere): Actiune<ContextVedere> => ({
 // (ADR 0330 §5, felia 10.4↑a-4): „Arată cotele”, aceeași setare ca „Cotele pe pânză” din Setări. `proiecte` (ADR 0370 §6, felia
 // 15.C↑a-2): fereastra „Proiectele” (lista proiectelor din browser), cu Ctrl+O; tot ea, din meniul contului.
 // `salveaza-fisier` (ADR 0370 §4, felia 15.C↑d): Ctrl+S scrie proiectul filei în fișierul de care e legat; nelegat, deschide
-// „Proiectele” cu panoul „Salvează ca fișier…”. Nu schimbă documentul.
+// „Proiectele” cu panoul „Salvează ca fișier…”. Nu schimbă documentul. `mareste`, `micsoreaza` (ADR 0250, felia 28.1↑e): zoomul
+// pânzei cu un pas (25 %), în jurul mijlocului zonei libere; butoanele − / + de pe planșă ale Atelierului și paleta.
 export const ACTIUNI_VEDERE: readonly Actiune<ContextVedere>[] = ([
   'paleta', 'lista', 'proprietati', 'proiectare', 'masina', 'imprimanta', 'potriveste', 'tema', 'traseu', 'foaia-anterioara', 'foaia-urmatoare',
-  'toate-foile', 'aspect', 'freze', 'setari', 'cote', 'proiecte', 'salveaza-fisier',
+  'toate-foile', 'aspect', 'freze', 'setari', 'cote', 'proiecte', 'salveaza-fisier', 'mareste', 'micsoreaza',
 ] as const).map(vedere);

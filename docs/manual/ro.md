@@ -65,7 +65,10 @@ Alegerea rămâne pe dispozitivul ăsta (în browser): tableta din atelier poate
 aceeași fereastră, înainte de **Păstrează**.
 
 - **Uneltele de desen** stau într-o coloană, în stânga, cu numele la vedere și cu tasta fiecăreia (Selecție `V`,
-  Dreptunghi `R`…); sub ele, Lipire și Grilă.
+  Dreptunghi `R`…).
+- **Pe planșă**: **Lipire** și **Grilă**, cu numele, în colțul de sus, din stânga (cu pasul grilei lângă ele, cât e
+  pornită); zoomul, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**. Cu două
+  degete muți și apropii planșa.
 - **Bara de sus** are Anulează și Reface cu numele lor, apoi **Importă** și **Exportă**. Extensia
   barei (alinierea, oglindirea, copierea, offsetul, booleanul, 3D) stă dedesubt, pe mai multe rânduri când nu încape.
 - **Panourile** stau împreună, în dreapta: **Proprietăți** sus, **Pe foaie** dedesubt.
@@ -84,10 +87,12 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
 
-- **Zoom**: rotița mausului, în jurul cursorului.
+- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
+  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul mijlocului planșei.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
+- **Două degete** (pe tabletă sau pe un ecran tactil): mută planșa și, depărtate sau apropiate, o măresc sau o micșorează.
 - **Arată toată foaia** (`Home`): încadrează foaia în spațiul dintre panouri.
 
 **Riglele**, în mm, stau pe marginea foii: cea de sus deasupra ei, cea din stânga la stânga ei, lungi cât foaia. Fiecare își
