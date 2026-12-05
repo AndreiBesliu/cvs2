@@ -1451,8 +1451,9 @@ have their own colour on the canvas. Pick the type in the bar:
 - **Automatic** (at first): a click on a straight side takes its length, and a click on another side, before placing the line,
   makes the angle between them (or, for two parallel sides, the distance between them); a click on a circle takes its
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below
-  them, vertical if you take it to the left or right, aligned if you take it between them (**Shift**: aligned anyway). A click
-  right on a vertex or on a side's midpoint starts a two-point dimension;
+  them, vertical if you take it to the left or right, aligned if you take it between them (**Shift**: aligned anyway). The
+  centre of a circle or arc and a point on it (a quadrant, say), snapped to the circle, give the radius, which stays the same when you rotate the
+  circle. A click right on a vertex or on a side's midpoint starts a two-point dimension;
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,

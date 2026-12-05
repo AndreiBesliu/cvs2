@@ -235,4 +235,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   (`comandaCoteSterse`, `src/ui/actiuniDocument.ts`, în pornire). Dezlegarea (§3) rămâne pentru mutarea pe altă foaie, alte
   noduri și formele înlocuite: **o probă din browser care vrea o cotă dezlegată mută forma pe o foaie nouă
   (`[data-meniu="muta-pe-noua"]`), nu o șterge.**
+- **Raza din Automată (10.4↑n, 05.12):** centrul unui cerc sau al unui arc și un punct de pe el dau raza (`centrulRazei`,
+  `src/model/cote.ts`), nu o orizontală. **Cadranul unui cerc urmează axele elementului:** o cotă orizontală sau verticală
+  spre un cadran își schimbă valoarea la rotire (r · cos θ), iar raza, aliniata și diametrul nu.
 

@@ -96,6 +96,40 @@ export function punctAncora(a: AncoraCota, lume: ReadonlyMap<string, ElementLume
   return q === 'noduri' ? { p, stare: 'dezlegata', motiv: 'noduri' } : { p: q, stare: 'legata' };
 }
 
+/**
+ * Raza din Automată (cererea owner-ului din 05.12.2026, felia 10.4↑n): două puncte, dintre care unul e centrul unui cerc sau
+ * al unui arc al foii, iar celălalt stă pe acel cerc (pe un arc, pe arcul însuși), fac o cotă de rază, nu una orizontală sau
+ * verticală, care s-ar schimba la rotirea cercului. Întoarce indicele centrului (0 sau 1), sau null. Toleranța e cea a
+ * cercurilor din cote, 1e-6 · max(1, r); un element se cercetează doar dacă punctul de pe cerc e în cutia lui.
+ */
+export function centrulRazei(a: Punct, b: Punct, lume: ReadonlyMap<string, ElementLume>): 0 | 1 | null {
+  for (const e of lume.values()) {
+    if (e.forma.tip === 'relief' || e.forma.tip === 'model') continue;
+    const k = cutieElement(e);
+    const inCutie = (p: Punct, tol: number): boolean => p.x >= k.minX - tol && p.x <= k.maxX + tol && p.y >= k.minY - tol && p.y <= k.maxY + tol;
+    if (!inCutie(a, 1e-6 * Math.max(1, k.maxX - k.minX)) && !inCutie(b, 1e-6 * Math.max(1, k.maxX - k.minX))) continue;
+    const c = chenarElement(e);
+    for (let i = 0; i < numarSegmente(c); i++) {
+      const { a: s0, b: s1, s } = segment(c, i);
+      if (s.tip !== 'A' || Math.abs(s.bulge) <= 1e-12) continue;
+      const cerc = cerculArcului(s0, s1, s.bulge);
+      const tol = 1e-6 * Math.max(1, cerc.raza);
+      const eCentru = (p: Punct): boolean => Math.hypot(p.x - cerc.centru.x, p.y - cerc.centru.y) <= tol;
+      const peArc = (p: Punct): boolean => {
+        if (Math.abs(Math.hypot(p.x - cerc.centru.x, p.y - cerc.centru.y) - cerc.raza) > tol) return false;
+        // Unghiul punctului față de începutul arcului, în sensul arcului, în [0, 2π); pe arc dacă nu trece de baleiaj.
+        const sens = Math.sign(cerc.baleiaj);
+        let u = sens * (Math.atan2(p.y - cerc.centru.y, p.x - cerc.centru.x) - cerc.start);
+        u = ((u % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        return u <= Math.abs(cerc.baleiaj) + tol / cerc.raza || 2 * Math.PI - u <= tol / cerc.raza;
+      };
+      if (eCentru(a) && peArc(b)) return 0;
+      if (eCentru(b) && peArc(a)) return 1;
+    }
+  }
+  return null;
+}
+
 /** Unghiul dintre două direcții, în grade, în [0, 180]; null dacă una e de lungime zero. */
 function unghi(u: Punct, v: Punct): number | null {
   if ((u.x === 0 && u.y === 0) || (v.x === 0 && v.y === 0)) return null;
