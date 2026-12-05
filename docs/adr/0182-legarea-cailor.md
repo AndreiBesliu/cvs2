@@ -10,7 +10,7 @@ ta”); declanșatorul din ADR 0124, „Se redeschide dacă”: „se discută u
 §6 (unde ajung bucățile tăierii). **Schimbă:** ADR 0124, „Ce am respins”: unirea capetelor a două căi (6a) vine înapoi, ca
 discuția separată cerută atunci de owner („unirea căilor e o discuție separată, mai amplă”). **Documentul:** neschimbat: o cale
 legată e o `cale`, din tipurile de azi; opțiunile legării se țin în browser, ca opțiunile tăierii. **Felia
-10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`; **felia 10.3↑p** pe 05.12, pe `wip/10.3p-legare`.
+10.3↑o** implementată pe 22.11, pe `wip/10.3o-legare`; **feliile 10.3↑p și 10.3↑q** pe 05.12, pe `wip/10.3p-legare`.
 
 **Problema.** Un desen venit în bucăți are căi deschise ale căror capete se întâlnesc: un SVG sau un PDF cu liniile scrise
 separat, un contur desenat din două căi cu Pen-ul, bucățile rămase după Retează sau Desparte, căile unei trasări din imagine.
@@ -141,6 +141,30 @@ owner-ului din 05.12, prin sesiunea principală):
   (`legare.spec.ts`): două linii dintr-un DXF, degrupate; începutul celei de-a doua, tras cu lipirea peste capătul primei,
   „Leagă”, un L de trei noduri, ales, Anulează; în `bara.randuri.spec.ts`, bara Nodurilor tot pe un rând la 1280 px cu fontul
   lat.
+
+**Felia 10.3↑q, la cod** (05.12, pe aceeași ramură):
+- **Opțiunea „Legătura peste gol”** (`legatura`, cu `raza` și `tesitura`, implicit 2 mm, ținute în `cncvs2.legare`): linie
+  (implicit, ca până acum), curbă netedă, prelungire, racordare, teșitură. Se aplică doar golurilor legate cu o linie (între
+  două lanțuri, sau la închiderea unei căi alese singură); lipirile și legările din Verificare și din Noduri rămân lipiri.
+- **Puntea** (`punte`, în `legareCai.ts`, în coordonatele primei căi): tangentele în gol, din ultimul segment al cozii și din
+  primul al capului (linia: direcția ei; arcul: coarda rotită cu jumătate din baleiaj; cubica: mânerul de lângă capăt).
+  **Curba netedă:** cubica cu mânerele pe tangente, la o treime din coardă. **Prelungirea:** X = P + a·tA = Q − b·tB, cu a,
+  b ≥ 0 (în fața capetelor); paralele sau în spate: refuzul `nu-se-intalnesc`. **Racordarea** de rază R: d = R·tan(|α| / 2)
+  de la X pe fiecare latură (α, unghiul cu semn dintre tangente), arcul cu bulge tan(α / 4); **teșitura**: latura între
+  punctele la d de X. Cât d trece de a sau b: `nu-incape`. Un capăt care vine pe o linie se mută pe dreapta ei, unul pe arc
+  sau pe curbă primește o linie nouă; două capete ajunse în același punct devin un nod. Raza și teșitura se citesc în mm pe
+  foaie, deci se împart la scara primei căi; o primă cale întinsă neuniform le refuză (`transformare`).
+- **Alegerile, cu recomandarea aplicată:** (1) mânerele curbei netede la o treime din coardă (ca o cubică Hermite cu
+  tangentele unitare scalate la coardă); (2) capetele care nu se întâlnesc în față se refuză la toate trei felurile de pe
+  capetele prelungite (nu cad înapoi pe linie: omul a ales altceva); (3) implicitul razei și al teșiturii, 2 mm.
+- **Panoul opțiunilor:** grupul „Legătura peste gol”, cu Raza sau Teșitura sub el, pe două rânduri (cinci butoane într-un
+  rând își ieșeau din text); o valoare greșită oprește „Leagă căile”, cu motivul.
+- **Pe hârtie** (`legare.legatura.test.ts`): linia; curba (mânerele); prelungirea (un nod); teșitura de 4; racordarea de 4
+  (centrul și raza) și de 4 la 60° (tan 30°, bulge tan 15°); refuzurile (în spate, paralele, față în față, raza 20 și
+  teșitura 11 care nu încap, raza 10 exact cât încape, raza 0); o cale singură închisă prin prelungire (pătratul de 1 600
+  mm²); capătul pe un arc și începutul pe un arc; prima cale scalată de 2 și una întinsă neuniform. E2e (`legare.spec.ts`):
+  racordarea de 20 refuzată, de 4 legată cu un arc, ținută după reîncărcare; panoul la 1280 × 720, cu fontul lat, în ambele
+  limbi, fără text ieșit din butoane.
 
 ## Proba
 

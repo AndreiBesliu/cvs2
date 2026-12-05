@@ -19210,3 +19210,12 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   legată. Manualul în ambele limbi, catalogul controalelor (779), ADR 0182 („Felia 10.3↑p, la cod”), fișa etapei 3.
 - Probele: `legare.noduri.test.ts` (6, pe hârtie, văzute căzând întâi), e2e în `legare.spec.ts` și bara Nodurilor cu fontul lat
   în `bara.randuri.spec.ts`. Otrăvurile `10.3p.py`: 13 / 13.
+
+## 2026-12-05 — Linia tăierii: 10.3↑q, felurile legăturii peste gol (Model: Claude Opus 5.5)
+
+**Prompt:** același brief (10.3↑p, q, r). **Started:** 05.12, 11:25. **Completed:** 05.12, 12:30.
+
+- În opțiunile legării, „Legătura peste gol”: linie, curbă netedă, prelungire, racordare (raza), teșitură; puntea în
+  `legareCai.ts`, în coordonatele primei căi; refuzurile `nu-se-intalnesc` și `nu-incape`. Panoul, pe două rânduri.
+- Probele: `legare.legatura.test.ts` (10, pe hârtie), e2e în `legare.spec.ts` (racordarea și ținerea ei; panoul la 1280 × 720,
+  fontul lat, ambele limbi). Otrăvurile `10.3q.py`: 20 / 20 (trei după probe noi). Manualul în ambele limbi.

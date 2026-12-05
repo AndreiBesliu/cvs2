@@ -182,3 +182,9 @@ doar lipire), partenerul în `legareCapat.ts` (ușor, pe firul principal), buton
 13 / 13. **Capcane noi:** (1) în container nu e Edge în PATH, dar `microsoft-edge` există, deci e2e-ul local merge după `npm run
 build`; (2) proba e2e a Nodurilor editează a doua cale (cea de mai târziu în document), altfel alegerea care trece pe calea legată
 nu se vede (calea editată rămâne oricum); (3) otrăvurile în clonă cu `node_modules` legat simbolic din arborele de lucru.
+
+**05.12: 10.3↑q (felurile legăturii peste gol), pe aceeași ramură.** `legatura`, `raza`, `tesitura` în opțiunile legării;
+`punte` în `legareCai.ts`. Otrăvurile 20 / 20 (trei, după probe noi). **Capcane noi:** (1) un `&` la capătul unui lanț de
+comenzi `&&` trimite tot lanțul în fundal (și commit-ul): pune în fundal doar comanda lungă; (2) o probă a textului ieșit
+dintr-un buton se face pe `scrollWidth > clientWidth`, nu pe cutiile butoanelor (care nu se suprapun nici cu textul ieșit);
+(3) în lista pieselor, Shift + clic nu adaugă la alegere: după degrupare, părțile rămân deja alese.
