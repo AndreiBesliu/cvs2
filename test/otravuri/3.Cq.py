@@ -17,8 +17,8 @@ AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 # --- motorul: materialul din jurul știftului
 o('M01', LG, 'const STIFT_FORMA_PERETE = 0.8;', 'const STIFT_FORMA_PERETE = 0;', 'forma', 'fără material în jurul știftului')
 o('M02', LG, 'const STIFT_FORMA_PERETE = 0.8;', 'const STIFT_FORMA_PERETE = 1.5;', 'forma', '1,5 mm în jurul știftului')
-o('M03', LG, 'nevoieSt = ef().stiftD / 2 + STIFT_FORMA_PERETE,', 'nevoieSt = ef().stiftD + STIFT_FORMA_PERETE,', 'forma', 'diametrul în loc de rază')
-o('M04', LG, '        if (distMargine(poli[k]!, q) < nevoie - 1e-9) return false;\n', '', 'forma', 'știfturile până la margine (fără distanță)')
+o('M03', LG, 'nevoieSt = ef().stiftD / 2 + STIFT_FORMA_PERETE;', 'nevoieSt = ef().stiftD + STIFT_FORMA_PERETE;', 'forma', 'diametrul în loc de rază')
+o('M04', LG, '        if (dist(poli[k]!, q) < nevoie - 1e-9) return false;\n', '', 'forma', 'știfturile până la margine (fără distanță)')
 o('M05', LG, '      return n % 2 === 1;\n    };', '      return n > 0;\n    };', 'forma', 'știfturi și în găuri')
 o('M06', LG, "        if (q[0] < a[0] - nevoie || q[0] > b[0] + nevoie || q[1] < a[1] - nevoie || q[1] > b[1] + nevoie) continue;", "        if (q[0] < a[0] || q[0] > b[0] || q[1] < a[1] || q[1] > b[1]) continue;", 'forma', 'cutia sărită fără marginea știftului (o gaură lângă știft nu mai contează)')
 # --- motorul: grila
@@ -40,14 +40,14 @@ o('P07', LG, 'un știft cere un loc de ${fmtMm(e.stiftD + 2 * STIFT_FORMA_PERETE
 o('P08', LG, "    formaStifturi: (contururi: unknown, grila: unknown) => locuriStifturiForma(Array.isArray(contururi) ? poliForma(contururi) : [], grila),", "    formaStifturi: (contururi: unknown, grila: unknown) => locuriStifturiForma(Array.isArray(contururi) ? poliForma(contururi) : [], \"centru\"),", 'forma', 'editorul numără mereu pe grila centrată')
 # --- atelierul
 o('A01', AT, '      if (p.stifturi !== "da") delete p.stifturi;\n', '', 'e2e', 'piesa fără știfturi ține câmpul (lista veche nu se mai adună)')
-o('A02', AT, '      if ((p.stifturi !== "da" && p.locasuri !== "da") || p.grila !== "foaie") delete p.grila;', '      delete p.grila;', 'e2e', 'grila foii pierdută în piesă')
-o('A03', AT, '        + ((st || loc) && d.grila === "foaie" ? tr(" pe grila foii") : "");', '        + "";', 'e2e', 'numele nu spune grila foii')
-o('A04', AT, ' : st ? tr(", cu știfturi") : loc ? tr(", cu locașuri") : "")', ' : loc ? tr(", cu locașuri") : "")', 'e2e', 'numele nu spune știfturile')
+o('A02', AT, '      if ((p.stifturi !== "da" && !p.locasuri) || p.grila !== "foaie") delete p.grila;', '      delete p.grila;', 'e2e', 'grila foii pierdută în piesă')
+o('A03', AT, '        + ((st || loc || gol) && d.grila === "foaie" ? tr(" pe grila foii") : "");', '        + "";', 'e2e', 'numele nu spune grila foii')
+o('A04', AT, ' : st ? tr(", cu știfturi") : loc ? tr(", cu locașuri") : gol ? tr(", cu fundul gol") : "")', ' : loc ? tr(", cu locașuri") : gol ? tr(", cu fundul gol") : "")', 'e2e', 'numele nu spune știfturile')
 o('A05', AT, '$("#at-f-stifturi").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.stifturi = b.dataset.v!; editor(); schimbat(); };', '$("#at-f-stifturi").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.stifturi = b.dataset.v!; editor(); };', 'e2e', 'alegerea știfturilor nu reface piesa')
 o('A06', AT, '$("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; editor(); schimbat(); };', '$("#at-f-grila").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.grila = b.dataset.v!; schimbat(); };', 'e2e', 'grila aleasă nu se vede în editor')
 o('A07', AT, '          const l = Lego.formaLocuri(p);', '          const l = Lego.formaLocuri({ ...p, grila: "centru" });', 'e2e', 'numărul spus mereu pe grila centrată')
 o('A08', AT, 'stifturi: "nu", locasuri: "nu", grila: "centru" },', 'stifturi: "da", locasuri: "nu", grila: "centru" },', 'e2e', 'implicit cu știfturi (forma de azi s-ar schimba)')
-o('A09', AT, '          + (p.stifturi === "da" || p.locasuri === "da" ? `<div class="at-rand"><span class="mic">Grila:</span>', '          + (true ? `<div class="at-rand"><span class="mic">Grila:</span>', 'e2e', 'grila arătată și fără știfturi și locașuri')
+o('A09', AT, '          + (p.stifturi === "da" || jos ? `<div class="at-rand"><span class="mic">Grila:</span>', '          + (true ? `<div class="at-rand"><span class="mic">Grila:</span>', 'e2e', 'grila arătată și fără știfturi și locașuri')
 
 SETURI = {
     'forma': ['test/unit/trenulet.stifturiForma.test.ts', 'test/unit/trenulet.prinderi.test.ts', 'test/unit/trenulet.forme.test.ts'],
