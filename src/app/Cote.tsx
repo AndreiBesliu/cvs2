@@ -27,7 +27,7 @@ import { cerculArcului, numarSegmente, segment, type Contur, type Punct } from '
 import { lipestePunct, type FelPunct, type PunctTinta, type SursaPuncte } from '../geom/lipirePuncte.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import {
-  cotaCuDistanta, cotaCuText, cotaCuToleranta, cotaDezlegata, cotaVazuta, felCunoscut, indexLume, lungimeCota, masuraCota, punctAncora, stareCota,
+  centrulRazei, cotaCuDistanta, cotaCuText, cotaCuToleranta, cotaDezlegata, cotaVazuta, felCunoscut, indexLume, lungimeCota, masuraCota, punctAncora, stareCota,
   tolerantaCota, TOLERANTA_MAXIMA, type PunctCota,
 } from '../model/cote.ts';
 import {
@@ -254,6 +254,7 @@ function sfatCote(fel: FelUnealta, p: Puse, aleasa: boolean, serie: boolean): Ch
     if (p.capete.length === 2) return 'editare.cote.sfat.unghi-2';
     return 'editare.cote.sfat.arc';
   }
+  if (p.fix === 'raza' && p.capete.length === 2) return 'editare.cote.sfat.cifra';
   if (p.capete.length === 1) return 'editare.cote.sfat.al-doilea';
   if (p.capete.length === 2) return 'editare.cote.sfat.linia';
   if (aleasa) return 'editare.cote.sfat.aleasa';
@@ -531,8 +532,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
 
   useEffect(() => {
     const el = radacina.current;
@@ -754,6 +755,19 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         const { c } = lipit(e);
         const ultim = s.puse.capete[n - 1];
         if (ultim && Math.hypot(ultim.p.x - c.p.x, ultim.p.y - c.p.y) < 1e-9) return;
+        // Automată (cererea owner-ului din 05.12.2026, felia 10.4↑n): centrul unui cerc sau al unui arc și un punct de pe el
+        // fac raza, cu centrul întâi, ca să urmeze cercul la rotire; între alte două puncte, felul îl alege locul liniei. Cu
+        // cotele noi legate, doar dacă ambele capete s-au legat: un capăt liber (lipit pe contur) ar rămâne pe loc la mutarea
+        // cercului, iar raza ar arăta altă valoare fără nicio marcă (recenzia independentă a feliei).
+        const prim = s.puse.capete[0];
+        const legate = !s.setari.comportament.legate || (prim?.legatura && c.legatura);
+        if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim && legate) {
+          const k = centrulRazei(prim.p, c.p, s.lume);
+          if (k !== null) {
+            setPuse({ ...s.puse, capete: k === 0 ? [prim, c] : [c, prim], fix: 'raza' });
+            return;
+          }
+        }
         setPuse({ ...s.puse, capete: [...s.puse.capete, c] });
         return;
       }

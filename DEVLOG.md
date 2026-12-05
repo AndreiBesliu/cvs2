@@ -19270,3 +19270,17 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   (0,94 $, apoi 1,68 $: înapoi la linie), 10.3↑q–r (1,05 $: înapoi la linie).
 - **`2a43e1cb`** (20.1↑d-1, `c69b541f`, PR-ul `#123`, documentul v40): completul unirii 47510835949, verde.
 - Stivele `unire-0512d`, `-e` (3.Cv, 10.4↑n) în CI; `-f`, `-g` oprite după recenzii.
+
+## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
+
+**Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”
+(owner-ul, cu două capturi, prin sesiunea principală). **Started:** 05.12, 10:08. **Completed:** 05.12, 10:20.
+
+- **Reprodus întâi:** `test/unit/cote.rotire.test.ts` (captura: orizontala din centru la cadran, rotită cu 30°, dă
+  r · cos 30°; tabelul felurilor la 0°, 30°, 90°, pe cerc și pe arc) și `cote.cerc.spec.ts`, căzută pe aplicația dinainte.
+- **Cauza:** cota era orizontală (Automată, două puncte); cadranul urmează axele elementului, deci se mută la rotire.
+- **Codul:** `centrulRazei` (`src/model/cote.ts`); în unealtă, centrul și un punct de pe cerc fixează raza (`Cote.tsx`).
+- **Otrăvurile:** `test/otravuri/10.4n.py`, 10 / 10, din prima; `verifica` pe listele 10.4*: aceleași VOID-uri ca pe `main`.
+  Manualul, ADR 0330, fișa etapei 3, nota liniei.
+- **După recenzia independentă (rularea 47505190815):** raza din Automată doar cu ambele capete legate (un capăt lipit pe
+  contur, cu Ctrl, e liber și n-ar urma mutarea cercului); proba în `cote.cerc.spec.ts`, căzută întâi; otrava E04; 11 / 11.

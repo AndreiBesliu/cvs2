@@ -1404,8 +1404,9 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
 - **Automată** (la început): un clic pe o latură dreaptă îi ia lungimea, iar un clic pe altă latură, înainte de locul liniei,
   face unghiul dintre ele (sau, la două laturi paralele, distanța dintre ele); un clic pe un cerc îi ia diametrul, pe un arc
   raza; altfel, două puncte, iar cota e orizontală dacă duci linia deasupra sau dedesubt, verticală dacă o duci la stânga sau
-  la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Un clic chiar pe un vârf sau pe mijlocul unei
-  laturi începe o cotă din două puncte;
+  la dreapta, aliniată dacă o duci între ele (**Shift**: aliniată oricum). Centrul unui cerc sau al unui arc și un punct de
+  pe el (un cadran, de pildă), lipite de cerc, dau raza, care rămâne aceeași când rotești cercul. Un clic chiar pe un vârf sau pe mijlocul
+  unei laturi începe o cotă din două puncte;
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul
   numit al cercului (vârf, mijloc, cadran) cel mai apropiat de cursor, legat. Pe o linie, o elipsă sau o curbă, refuzat, cu
