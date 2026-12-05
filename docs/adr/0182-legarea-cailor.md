@@ -166,6 +166,8 @@ owner-ului din 05.12, prin sesiunea principală):
   racordarea de 20 refuzată, de 4 legată cu un arc, ținută după reîncărcare; panoul la 1280 × 720, cu fontul lat, în ambele
   limbi, fără text ieșit din butoane.
 
+Recenzia lui 10.3↑p (după unirea ei în `main`) a găsit un mărunțiș, reparat aici: în unealta Noduri, căutarea capătului partener citea lipirea o singură dată, la schimbarea documentului sau a nodului ales, deci o lipire schimbată din panoul legării nu schimba butonul Leagă. Acum lipirea se ascultă din depozitul opțiunilor; panoul se deschide și cu unealta Noduri activă (proba în browser).
+
 **Felia 10.3↑r, la cod** (05.12, pe aceeași ramură):
 - **Bifa „Leagă capetele căilor”** în fereastra importului, la SVG și PDF (AI-ul nou e PDF), cât previzualizarea are căi
   deschise sau cât e bifată; oprită implicit, ținută în browser (`cncvs2.import.leaga`) pentru importurile următoare; o
