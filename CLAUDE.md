@@ -1908,8 +1908,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   rotire arăta r · cos 30°). Acum, în Automată, centrul unui cerc sau arc și un punct **legat** de pe el (cadran, vârf,
   mijloc), în orice ordine, dau o rază, cu centrul întâi (`centrulRazei`, `src/model/cote.ts`); un capăt liber, pus pe
   contur cu Ctrl, dă felul de până acum, cât setarea „legate” e pornită. Cadranele rămân pe axele elementului; cotele
-  deja puse, neschimbate. Documentul rămâne v39. Urmează 10.4↑n-2 (Shift dă „aliniată oricum” și între centru și cerc;
-  manualul, punctul numit).
+  deja puse, neschimbate. Documentul rămâne v39. **10.4↑n-2** (unită pe 05.12, `b9f0fc15`): Shift dă „aliniată oricum”
+  și între centru și cerc; manualul spune punctul numit.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
