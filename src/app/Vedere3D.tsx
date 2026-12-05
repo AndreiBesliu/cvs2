@@ -308,6 +308,9 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   const deIncarcatRef = useRef(reliefuri);
   if (!aceleasiModele(deIncarcatRef.current, reliefuri)) deIncarcatRef.current = reliefuri;
   const pentruIncarcare = deIncarcatRef.current;
+  // Reîncercarea unui model căzut (felia 20.1↑d-4): un număr crescut doar la o schimbare a documentului, cu documentul ținut minte.
+  const [reincercare, setReincercare] = useState(0);
+  const incercatLa = useRef<Document | null>(null);
   const [vedere, setVedere] = useState<'model' | 'taiat'>(() => (reliefuri.length > 0 ? 'model' : 'taiat'));
   const [stareModel, setStareModel] = useState<StareModel>({ fel: 'calcul' });
   const modele = useRef(new Map<string, SlotModel>());
@@ -664,6 +667,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       return undefined;
     }
     const ctl = new AbortController();
+    incercatLa.current = acum.current.doc;
     setStareModel({ fel: 'calcul' });
     void (async () => {
       for (const [k, x] of deFacut) {
@@ -687,8 +691,15 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       setStareModel({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
     });
     return () => { ctl.abort(); };
-    // Un model căzut (lipsă sau cu motiv) se încearcă din nou la schimbarea următoare a documentului (o rețea adusă între timp).
-  }, [vedere, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);
+  }, [vedere, pentruIncarcare, reincercare]);
+
+  // Un model căzut (rețeaua lipsă sau un motiv) se încearcă din nou o singură dată pe schimbare reală a documentului (o rețea
+  // adusă între timp), ca în CAM: documentul încercat ultima dată e ținut minte, deci o încărcare căzută nu se reia singură.
+  useEffect(() => {
+    if (vedere !== 'model' || doc === incercatLa.current) return;
+    incercatLa.current = doc;
+    if ([...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined))) setReincercare((n) => n + 1);
+  }, [doc, vedere]);
 
   /** Un model încărcat, pus în textura lui: refăcută întreagă (alt factor, altă grilă, prima dată) sau doar dalele lui noi. */
   function aplicaModel(slot: string, f: FormaRelief, r: ModelIncarcat | 'lipsa', vechi: SlotModel | null): void {

@@ -197,10 +197,46 @@ test('un model căzut se încearcă din nou și la o schimbare care nu atinge mo
   const p = panza3d(page);
   await expect(p).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
   await retele(page, erau);
+  // Rețeaua e înapoi, dar fără nicio schimbare a documentului nu se încearcă: abia mutarea o aduce.
+  await page.waitForTimeout(2000);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa');
   const x0 = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
   await page.locator('[data-camp="pozitie-x"]').fill(String(x0 + 50));
   await page.locator('[data-camp="pozitie-x"]').press('Enter');
   await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await expect(page.getByTestId('stare-3d-text')).toHaveText('Modelul: vârful fiecărui relief și model 3D la fața plăcii; cel mai adânc punct la 9 mm sub ea');
   await expect(p).toHaveAttribute('data-model-dale', '1');
+});
+
+test('fără nicio schimbare, un model căzut nu se încearcă din nou: starea rămâne „lipsă”, iar baza nu se mai citește (20.1↑d-4)', async ({ page }) => {
+  test.setTimeout(90_000);
+  // Citirile rețelelor din bază și stările vederii, numărate în pagină de la început.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __citiri: number; __stari: string[] };
+    w.__citiri = 0;
+    w.__stari = [];
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (this: IDBObjectStore, ...a: Parameters<IDBObjectStore['get']>) {
+      if (this.name === 'retele') w.__citiri++;
+      return get.apply(this, a);
+    };
+    new MutationObserver(() => {
+      const s = document.querySelector('[data-testid="panza-3d"]')?.getAttribute('data-stare');
+      if (s && w.__stari[w.__stari.length - 1] !== s) w.__stari.push(s);
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-stare'], childList: true });
+  });
+  await importaTrepte(page);
+  await retele(page, null);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  const citiri = () => page.evaluate(() => (window as unknown as { __citiri: number }).__citiri);
+  const n = await citiri();
+  // Trei secunde fără nicio editare: nicio citire în plus, starea n-a mai trecut prin „calcul”.
+  await page.waitForTimeout(3000);
+  expect(await citiri(), 'citirile rețelei, fără nicio schimbare').toBe(n);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa');
+  const stari = await page.evaluate(() => (window as unknown as { __stari: string[] }).__stari);
+  expect(stari.slice(stari.lastIndexOf('lipsa') - 1), `stările: ${stari.join(' → ')}`).toEqual(['calcul', 'lipsa']);
+  expect(stari.filter((s) => s === 'lipsa').length, `stările: ${stari.join(' → ')}`).toBe(1);
 });

@@ -24,13 +24,11 @@ o('N05', MV, "(m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined)", "(m.s !
 o('N06', MV, "    return r.fel === 'model' && (", "    return (", 'unit', 'un relief cu straturile lipsă se reia la fiecare schimbare')
 o('N07', V, "  if (!aceleasiModele(deIncarcatRef.current, reliefuri)) deIncarcatRef.current = reliefuri;",
   "  deIncarcatRef.current = reliefuri;", 'e2e', 'orice schimbare a documentului reia încărcarea (vederea nu se vede, se probează pe unitar)')
-o('N08', V, "stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", "null]);", 'e2e',
-  'un model căzut nu se încearcă la schimbarea următoare a documentului')
-o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri]);", "  useEffect(() => { cere(); }, [analiza]);", 'e2e',
-  'o mutare a modelului nu se redesenează')
-o('N10', V, "    const alese = new Set(deIncarcat(forme, ms)),",
-  "    const alese = new Set([...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma).map(([k]) => k)),", 'e2e',
-  'alegerea de dinainte (fără reîncercare, fără scară)')
+o('N08', V, "    if ([...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined))) setReincercare((n) => n + 1);",
+  "", 'e2e', 'un model căzut nu se încearcă la schimbarea următoare a documentului')
+o('N11', V, "  }, [vedere, pentruIncarcare, reincercare]);",
+  "  }, [vedere, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", 'e2e',
+  'reîncercarea pe o dependență care urmează starea: bucla fără sfârșit (prima variantă a feliei)')
 
 
 # ---- Seturile ----
