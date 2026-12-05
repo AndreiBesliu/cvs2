@@ -1029,7 +1029,8 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 
 Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
-Se taie ca un relief: în secțiunea **Tăierea**, rolul **Relief 3D** (degroșarea, apoi finisarea) sau doar finisarea.
+Se taie ca un relief: în secțiunea **Tăierea**, rolul **Model 3D** (degroșarea, apoi finisarea; pe un relief se numește
+**Relief 3D**) sau doar finisarea.
 Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare celulă a preciziei), deci nu intră niciodată în
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.

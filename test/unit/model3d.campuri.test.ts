@@ -11,7 +11,8 @@ import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { cheieCampModel } from '../../src/model/finisare.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea, octetiRetea } from '../../src/model3d/retea.ts';
-import { resurseModele } from '../../src/app/campuriModel.ts';
+import { golesteMemoriaCampurilor, resurseModele } from '../../src/app/campuriModel.ts';
+import { modelInBazin, ModelAnulat, ModelCazut } from '../../src/jobs/bazinModel.ts';
 import type { Document, FormaModel } from '../../src/model/document.ts';
 import { semisferaO } from '../oracles/model3d.ts';
 
@@ -48,6 +49,8 @@ function doc(forme: readonly FormaModel[], cuFinisare = true): Document {
 }
 
 const baza = (amprente: Record<string, Uint8Array<ArrayBuffer>>) => async (a: string): Promise<Uint8Array<ArrayBuffer> | null> => amprente[a] ?? null;
+
+test.beforeEach(() => { golesteMemoriaCampurilor(); });
 
 test('câmpul fiecărui model finisat: cel al nucleului, celulă cu celulă, sub cheia lui; două așezări, două câmpuri', async () => {
   const a = await forma(0.25), b = await forma(0.5, { scara: [2, 2, 2] }), d = doc([a, b]);
@@ -87,4 +90,95 @@ test('programul făcut cu resursele de pe firul principal: finisarea pe model ie
   const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, rs);
   if (!r.ok) assert.fail(r.motiv);
   assert.ok(r.program.miscari.some((m) => m.tip === 'eticheta' && /finisarea/.test(m.text)));
+});
+
+// ---- Recenzia lui 20.1↑d-2: rândurile din grila rețelei, benzile, memoria, anularea, căderea workerului ----
+
+
+function aceleasi(x: unknown, f: FormaModel): void {
+  const c = campConservativ(T, f.asezare, f.celula);
+  assert.ok(x && typeof x === 'object' && 'camp' in x);
+  const camp = (x as { camp: { nx: number; ny: number; v: Float32Array } }).camp;
+  assert.equal(camp.nx, c.nx);
+  assert.equal(camp.ny, c.ny);
+  assert.equal(camp.v.length, c.v.length);
+  for (let k = 0; k < c.v.length; k++) assert.ok(Object.is(camp.v[k], c.v[k]), `celula ${k}`);
+}
+
+test('grila câmpului e a rețelei, nu `marime` din document: un rând în plus sau în minus în document nu schimbă nimic', async () => {
+  golesteMemoriaCampurilor();
+  const a = await forma(0.5);
+  // Ca după o scalare din mânere (20 → 22 mm): documentul ține o mărime rotunjită altfel decât vârfurile rețelei.
+  for (const dy of [0.5, -0.5, 0.25]) {
+    const f: FormaModel = { ...a, marime: [a.marime[0], a.marime[1] + dy, a.marime[2]] };
+    const rs = await resurseModele(doc([f]), 0, baza({ [a.retea]: octetiRetea(T) }));
+    aceleasi(rs[cheieCampModel(f)], f);
+  }
+});
+
+test('câmpul pe benzi de rânduri, oricât de mici, e același cu cel dintr-o bucată', async () => {
+  golesteMemoriaCampurilor();
+  const a = await forma(0.25), d = doc([a]);
+  for (const banda of [1, 7, 64]) {
+    golesteMemoriaCampurilor();
+    const rs = await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }), undefined, { banda, paralel: 3 });
+    aceleasi(rs[cheieCampModel(a)], a);
+  }
+});
+
+test('memoria după cheie: același model nu se mai citește și nu se mai calculează; altă celulă, da', async () => {
+  golesteMemoriaCampurilor();
+  const a = await forma(0.25), b = await forma(0.5);
+  let citiri = 0, cereri = 0;
+  const citeste = async (x: string): Promise<Uint8Array<ArrayBuffer> | null> => { citiri++; return x === a.retea ? octetiRetea(T) : null; };
+  const cere: typeof modelInBazin = (c, o) => { cereri++; return modelInBazin(c, o); };
+  await resurseModele(doc([a]), 0, citeste, undefined, { cere });
+  const c1 = citiri, r1 = cereri;
+  assert.ok(c1 === 1 && r1 >= 1);
+  const rs = await resurseModele(doc([a]), 0, citeste, undefined, { cere });
+  assert.equal(citiri, c1);
+  assert.equal(cereri, r1);
+  aceleasi(rs[cheieCampModel(a)], a);
+  await resurseModele(doc([b]), 0, citeste, undefined, { cere });
+  assert.equal(citiri, c1 + 1);
+});
+
+test('anularea ajunge la cererile workerului, iar un calcul anulat nu rămâne în memorie', async () => {
+  golesteMemoriaCampurilor();
+  const a = await forma(0.25), d = doc([a]);
+  const ac = new AbortController();
+  const semnale: (AbortSignal | undefined)[] = [];
+  const cere: typeof modelInBazin = (c, o) => { semnale.push(o?.semnal); ac.abort(); return modelInBazin(c, o); };
+  await assert.rejects(resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }), ac.signal, { cere }), ModelAnulat);
+  assert.ok(semnale.length >= 1 && semnale.every((s) => s !== undefined));
+  const rs = await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }));
+  aceleasi(rs[cheieCampModel(a)], a);
+});
+
+test('un worker căzut sau un răspuns cu alte rânduri decât cele cerute: lucrarea spune motivul, nu „rețeaua lipsește”', async () => {
+  const a = await forma(0.25), d = doc([a]);
+  const cazuri: [typeof modelInBazin, RegExp][] = [
+    [() => Promise.reject(new ModelCazut('modelul n-a răspuns în 60 s')), /n-a răspuns în 60 s/],
+    [async (c, o) => {
+      const r = await modelInBazin(c, o);
+      return r.tip === 'camp' && r.ok ? { ...r, ny: r.ny + 1 } : r;
+    }, /câmpul modelului „semisfera\.stl”/],
+    [async (c, o) => {
+      const r = await modelInBazin(c, o);
+      return r.tip === 'camp' && r.ok ? { ...r, v: r.v.slice(r.nx) } : r;
+    }, /câmpul modelului „semisfera\.stl”/],
+  ];
+  for (const [cere, re] of cazuri) {
+    golesteMemoriaCampurilor();
+    const rs = await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }), undefined, { cere });
+    const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, rs);
+    assert.ok(!r.ok && re.test(r.motiv) && !/nu e în acest browser/.test(r.motiv), r.ok ? '' : r.motiv);
+  }
+});
+
+test('traseul anulat cât se face câmpul modelului: respins cu `CalculAnulat`, ca orice calcul al workerului CAM', async () => {
+  const { programTraseu, CalculAnulat } = await import('../../src/ui/actiuniExportCalcul.ts');
+  const a = await forma(0.25), ac = new AbortController();
+  ac.abort();
+  await assert.rejects(programTraseu(doc([a]), ac.signal), CalculAnulat);
 });

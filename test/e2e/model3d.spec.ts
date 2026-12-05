@@ -155,7 +155,7 @@ test('„Importă” pune piesa: forma `model` în document, rețeaua în baza m
   await expect(m).toContainText('48');
   await expect(m).toContainText('40.00 × 40.00 × 12.00 mm');
   await expect(m).toContainText('0.05 mm');
-  await expect(m).toContainText('rolul „Relief 3D” din Tăierea');
+  await expect(m).toContainText('rolul „Model 3D” din Tăierea');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   // Un pas de anulare: piesa pleacă.
   await page.keyboard.press('Control+z');
@@ -234,7 +234,7 @@ test('curățarea de la pornire: rețelele vechi pe care nu le folosește niciun
   await expect.poll(ramase, { timeout: 40_000 }).toEqual([M1, M3]);
 });
 
-test('un model pus pe planșă se taie (felia 20.1↑d-2): rolul „Relief 3D” din Tăierea, rândurile exportului, G-code-ul din câmpul rețelei', async ({ page }) => {
+test('un model pus pe planșă se taie (felia 20.1↑d-2): rolul „Model 3D” din Tăierea, rândurile exportului, G-code-ul din câmpul rețelei', async ({ page }) => {
   // Importul, rolul, fereastra exportului și calculul câmpului în două workere: ~10 s singură, mai mult pe un runner încărcat.
   test.setTimeout(90_000);
   await deschide(page, 'trepte.stl');
@@ -244,6 +244,9 @@ test('un model pus pe planșă se taie (felia 20.1↑d-2): rolul „Relief 3D”
   await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Pe un model, rolul „Relief 3D” se numește „Model 3D” (ADR 0350 §4), cu aceleași operații.
+  const lista = page.locator('select[data-camp="rol"]'), buton = page.locator('button[data-rol="relief3d"]');
+  await expect(lista.locator('option[value="relief3d"]').or(buton)).toHaveText(/^Model 3D \(degroșare și finisare\)$/i);
   await rolRelief3d(page);
   await expect(page.locator('[data-nod="operatie"]')).toHaveCount(2);
   await page.locator('[data-actiune="export.gcode"]').click();

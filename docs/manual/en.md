@@ -1060,7 +1060,8 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
-It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing) or finishing only.
+It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
+called **3D relief**) or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 

@@ -1,4 +1,4 @@
-import { conversieInBazin, exportInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { CalculAnulat, conversieInBazin, exportInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
@@ -76,15 +76,20 @@ export function operatiiDesprinse(doc: Document, desprinse: readonly ParteDespri
 /**
  * Resursele reliefurilor și modelelor 3D finisate pe foaia documentului (ADR 0312, ADR 0350 §4): straturile reliefurilor din
  * baza `cncvs2-relief` și câmpurile modelelor (rețeaua din `cncvs2-modele`, câmpul din workerul modelului), făcute aici (pe
- * firul principal) și trimise workerului CAM. Fără finisări, nimic (și nicio bucată adusă).
+ * firul principal) și trimise workerului CAM. Fără finisări, nimic (și nicio bucată adusă). `semnal` anulează și câmpurile
+ * modelelor (un câmp anulat nu rămâne în memoria lor).
  */
-async function resurse(doc: Document): Promise<ResurseRelief | undefined> {
+async function resurse(doc: Document, semnal?: AbortSignal): Promise<ResurseRelief | undefined> {
   const harti = hartiFinisare(doc, 0), modele = modeleFinisare(doc, 0).length > 0;
   if (harti.length === 0 && !modele) return undefined;
   const [straturi, campuri] = await Promise.all([
     harti.length === 0 ? {} : import('../app/reliefStocare.ts').then((m) => m.resurseRelief(harti)),
-    modele ? import('../app/campuriModel.ts').then((m) => m.resurseModele(doc, 0)) : {},
-  ]);
+    modele ? import('../app/campuriModel.ts').then((m) => m.resurseModele(doc, 0, undefined, semnal)) : {},
+  ]).catch((e: unknown) => {
+    // Un câmp anulat e un calcul anulat, ca al workerului CAM (cine cheamă știe doar `CalculAnulat`).
+    if (semnal?.aborted || (e instanceof Error && e.name === 'ModelAnulat')) throw new CalculAnulat();
+    throw e;
+  });
   return { ...straturi, ...campuri };
 }
 
@@ -103,7 +108,7 @@ async function cuDesprinse(doc: Document, avertismente: readonly string[], despr
  */
 export async function calculeazaExport(doc: Document, p: ParametriExport, semnal?: AbortSignal, toate?: Document): Promise<RezultatExport> {
   if (p.toateFoile && toate) return calculeazaToateFoile(toate, doc.foi[0]?.id ?? '', p, semnal);
-  const r = await exportInBazin(doc, p, semnal ? { semnal } : {}, await resurse(doc));
+  const r = await exportInBazin(doc, p, semnal ? { semnal } : {}, await resurse(doc, semnal));
   if (!r.ok) return r;
   const { simulare, foaie, desprinse, ...rest } = r;
   const undeTine = operatiiDesprinse(doc, desprinse);
@@ -158,7 +163,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       goale.push(nume);
       continue;
     }
-    const r = await exportInBazin(d, baza, semnal ? { semnal } : {}, await resurse(d));
+    const r = await exportInBazin(d, baza, semnal ? { semnal } : {}, await resurse(d, semnal));
     if (!r.ok) return { ok: false, motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei` : `${nume}: ${r.motiv}` };
     facute.push({ k, nume, d, r });
   }
@@ -354,7 +359,7 @@ type DateSimulare = { readonly scula: DateScula; readonly mutari: Float64Array; 
  * schimbat, vederea închisă): promisiunea e respinsă cu `CalculAnulat`.
  */
 export async function programSimulare(doc: Document, semnal?: AbortSignal, dop?: number): Promise<ProgramSimulare> {
-  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, dop, await resurse(doc));
+  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, dop, await resurse(doc, semnal));
   if (!r.ok) return r;
   const { scula, mutari, apoi } = r.simulare;
   const date: DateSimulare = { scula, mutari, ...(apoi ? { apoi } : {}) };
@@ -366,7 +371,7 @@ export async function programSimulare(doc: Document, semnal?: AbortSignal, dop?:
  * în workerul CAM. `semnal` o anulează (altă alegere, un document schimbat, vederea închisă).
  */
 export async function potrivireSimulata(doc: Document, dop: number, semnal?: AbortSignal): Promise<RaspunsPotrivire> {
-  return potrivireInBazin(doc, dop, semnal ? { semnal } : {}, await resurse(doc));
+  return potrivireInBazin(doc, dop, semnal ? { semnal } : {}, await resurse(doc, semnal));
 }
 
 /** Fereastra plăcii întregi, la celula implicită (sau dublată, peste plafonul celulelor: ADR 0047 §1). */
@@ -409,7 +414,7 @@ export async function programTraseu(doc: Document, semnal?: AbortSignal): Promis
   | { readonly ok: true; readonly program: Program; readonly urechiLemn?: readonly { readonly x: number; readonly y: number }[] }
   | { readonly ok: false; readonly motiv: string }
 > {
-  const r = await traseuInBazin(doc, semnal ? { semnal } : {}, await resurse(doc));
+  const r = await traseuInBazin(doc, semnal ? { semnal } : {}, await resurse(doc, semnal));
   return r.ok ? { ok: true, program: despacheteaza(r.program), ...(r.urechiLemn ? { urechiLemn: r.urechiLemn } : {}) } : r;
 }
 

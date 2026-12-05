@@ -1,32 +1,181 @@
 /**
  * Câmpurile modelelor 3D pentru CAM (ADR 0350 §4, felia 20.1↑d-2): pe firul principal, rețeaua fiecărui model degroșat sau
- * finisat pe foaie se citește din baza modelelor (`cncvs2-modele`), câmpul ei conservativ se face în workerul modelului, la
- * celula și așezarea din document, și se pune printre resursele CAM-ului, sub `cheieCampModel`. O rețea lipsă (un proiect adus
- * din alt browser), octeții stricați sau o grilă refuzată nu dau nimic: lucrarea refuză atunci finisarea, cu motivul ei.
- * Adus la cerere, doar pentru o foaie cu un model de tăiat.
+ * finisat pe foaie se citește din baza modelelor (`cncvs2-modele`), câmpul ei conservativ se face în workerul modelului, pe
+ * benzi de rânduri, câte câteva deodată, la celula și așezarea din document, și se pune printre resursele CAM-ului, sub
+ * `cheieCampModel`. Adus la cerere, doar pentru o foaie cu un model de tăiat.
+ *
+ * - **Grila e a rețelei** (cutia ei așezată, `cutieAsezata`), ca în worker: o singură sursă. `marime` din document doar se
+ *   arată; după o scalare din mânere poate fi rotunjită altfel decât vârfurile (recenzia lui d-2).
+ * - **Memoria după cheie:** exportul, traseul, simularea și potrivirea cer același câmp de mai multe ori; un câmp făcut
+ *   rămâne (cât încape în `MEMORIE_OCTETI`), iar cererile deodată pentru același câmp îl așteaptă pe cel început.
+ * - **Anularea** ajunge la fiecare cerere a workerului; un calcul anulat de toți cei care îl așteptau pleacă din memorie.
+ * - **Rețeaua lipsă** (un proiect adus din alt browser) sau octeții ei stricați nu dau nimic: lucrarea spune că lipsește.
+ *   **Un câmp care n-a putut fi făcut** (o grilă refuzată, workerul căzut sau peste termen, un răspuns cu alte rânduri
+ *   decât cele cerute) dă motivul lui (`motivCamp`), spus de lucrare.
  */
 import { cheieCampModel, modeleFinisare } from '../model/finisare.ts';
-import type { Document } from '../model/document.ts';
-import { grilaModel } from '../model3d/camp.ts';
-import { reteaDinOcteti } from '../model3d/retea.ts';
-import { modelInBazin } from '../jobs/bazinModel.ts';
-import type { ResurseRelief } from '../relief/resurse.ts';
+import type { Document, FormaModel } from '../model/document.ts';
+import { grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { cutieAsezata, pregateste } from '../model3d/asezare.ts';
+import { reteaDinOcteti, type Retea } from '../model3d/retea.ts';
+import { modelInBazin, ModelAnulat } from '../jobs/bazinModel.ts';
+import type { CampModelLipsa, CampModelResursa, ResurseRelief } from '../relief/resurse.ts';
 import { citesteRetea } from './modelStocare.ts';
 
 type Citeste = (amprenta: string) => Promise<Uint8Array<ArrayBuffer> | null>;
+type Camp = CampModelResursa['camp'];
+/** Câmpul, motivul pentru care n-a putut fi făcut, sau `null` (rețeaua lipsește). */
+type Rezultat = CampModelResursa | CampModelLipsa | null;
 
-/** Câmpurile modelelor tăiate pe foaia `indexFoaie`, fiecare o dată (după cheia câmpului). `citeste`: baza, înlocuibilă în probe. */
-export async function resurseModele(doc: Document, indexFoaie = 0, citeste: Citeste = citesteRetea, semnal?: AbortSignal): Promise<ResurseRelief> {
+/** Câte rânduri cere o bandă și câte benzi merg deodată (fiecare în workerul ei, cu copia ei a rețelei). */
+export type OptiuniCampuri = {
+  readonly banda?: number;
+  readonly paralel?: number;
+  /** Cererea către workerul modelului: bazinul, înlocuibil în probe. */
+  readonly cere?: typeof modelInBazin;
+};
+
+/** Rândurile unei benzi: la 8192 de celule pe rând, 256 de rânduri sunt 2 M de celule, câteva secunde pe un model mare. */
+export const RANDURI_BANDA = 256;
+/** Cât ține memoria câmpurilor: un câmp de 8192² (256 MiB) încape singur. */
+export const MEMORIE_OCTETI = 320 * 1024 * 1024;
+
+type Intrare = {
+  readonly promisiune: Promise<Rezultat>;
+  readonly anulare: AbortController;
+  asteptari: number;
+  octeti: number;
+};
+const MEMORIE = new Map<string, Intrare>();
+
+/** Golește memoria câmpurilor (probele). */
+export function golesteMemoriaCampurilor(): void {
+  for (const x of MEMORIE.values()) x.anulare.abort();
+  MEMORIE.clear();
+}
+
+function pastreazaInMemorie(cheie: string, octeti: number): void {
+  const x = MEMORIE.get(cheie);
+  if (!x) return;
+  x.octeti = octeti;
+  // Cel mai recent la capăt; cele vechi, terminate, pleacă până încape (cel de acum rămâne oricum).
+  MEMORIE.delete(cheie);
+  MEMORIE.set(cheie, x);
+  let total = 0;
+  for (const y of MEMORIE.values()) total += y.octeti;
+  for (const [k, y] of MEMORIE) {
+    if (total <= MEMORIE_OCTETI || k === cheie) break;
+    if (y.octeti === 0) continue;
+    total -= y.octeti;
+    MEMORIE.delete(k);
+  }
+}
+
+function eroareInMotiv(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+/** Câmpul unei rețele, pe benzi de rânduri, câte `paralel` deodată. Grila e a rețelei așezate. */
+async function campPeBenzi(retea: Retea, f: FormaModel, semnal: AbortSignal, o: OptiuniCampuri): Promise<CampModelResursa | CampModelLipsa> {
+  const cutie = cutieAsezata(retea, pregateste(f.asezare)), rau = motivGrilaModel(cutie.marime, f.celula);
+  if (rau !== null) return { motivCamp: rau === 'celula' ? 'precizia e în afara marginilor' : 'grila are peste 8192 de celule pe o latură' };
+  const { nx, ny } = grilaModel(cutie.marime, f.celula);
+  const banda = Math.max(1, Math.floor(o.banda ?? RANDURI_BANDA));
+  const fire = typeof navigator === 'undefined' ? 2 : navigator.hardwareConcurrency || 2;
+  const paralel = Math.max(1, Math.floor(o.paralel ?? Math.min(4, Math.max(1, fire - 1))));
+  const cere = o.cere ?? modelInBazin;
+  const v = new Float32Array(nx * ny), benzi: [number, number][] = [];
+  for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);
+  let urmatoarea = 0, motiv: string | null = null;
+  async function lucreaza(): Promise<void> {
+    while (motiv === null && urmatoarea < benzi.length) {
+      const [j0, j1] = benzi[urmatoarea++] as [number, number];
+      // Rețeaua se copiază în fiecare worker: e citită de toate benzile.
+      const r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal });
+      if (r.tip !== 'camp') { motiv = 'workerul a răspuns altceva decât un câmp'; return; }
+      if (!r.ok) { motiv = r.motiv === 'banda' ? 'grila workerului are alte rânduri decât cele cerute' : `workerul a refuzat câmpul (${r.motiv})`; return; }
+      if (r.nx !== nx || r.ny !== ny || r.j0 !== j0 || r.j1 !== j1 || r.v.length !== nx * (j1 - j0)) {
+        motiv = `răspunsul workerului are ${r.nx} × ${r.ny} celule (rândurile ${r.j0}–${r.j1}, ${r.v.length} valori), nu ${nx} × ${ny} (rândurile ${j0}–${j1})`;
+        return;
+      }
+      v.set(r.v, nx * j0);
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: Math.min(paralel, benzi.length) }, () => lucreaza()));
+  } catch (e) {
+    if (e instanceof ModelAnulat || semnal.aborted) throw new ModelAnulat();
+    return { motivCamp: eroareInMotiv(e) };
+  }
+  if (motiv !== null) return { motivCamp: motiv };
+  return { camp: { nx, ny, v } };
+}
+
+/** Așteaptă o intrare a memoriei; o anulare a acestui apelant scade așteptările, iar la zero oprește calculul. */
+function asteapta(cheie: string, x: Intrare, semnal: AbortSignal | undefined): Promise<Rezultat> {
+  x.asteptari++;
+  return new Promise<Rezultat>((rezolva, respinge) => {
+    let gata = false;
+    const pleaca = (): void => {
+      if (gata) return;
+      gata = true;
+      x.asteptari--;
+      if (x.asteptari === 0 && x.octeti === 0) {
+        x.anulare.abort();
+        if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);
+      }
+      respinge(new ModelAnulat());
+    };
+    semnal?.addEventListener('abort', pleaca, { once: true });
+    x.promisiune.then((r) => {
+      if (gata) return;
+      gata = true;
+      x.asteptari--;
+      semnal?.removeEventListener('abort', pleaca);
+      rezolva(r);
+    }, (e: unknown) => {
+      if (gata) return;
+      gata = true;
+      x.asteptari--;
+      semnal?.removeEventListener('abort', pleaca);
+      respinge(e);
+    });
+  });
+}
+
+/** Câmpul unui model, din memorie sau făcut acum (o singură dată pentru cererile deodată). */
+function campModel(f: FormaModel, citeste: Citeste, semnal: AbortSignal | undefined, o: OptiuniCampuri): Promise<Rezultat> {
+  if (semnal?.aborted) return Promise.reject(new ModelAnulat());
+  const cheie = cheieCampModel(f), tinuta = MEMORIE.get(cheie);
+  if (tinuta) return asteapta(cheie, tinuta, semnal);
+  const anulare = new AbortController();
+  const promisiune = (async (): Promise<Rezultat> => {
+    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;
+    if (anulare.signal.aborted) throw new ModelAnulat();
+    if (!retea) return null;
+    return campPeBenzi(retea, f, anulare.signal, o);
+  })();
+  const x: Intrare = { promisiune, anulare, asteptari: 0, octeti: 0 };
+  MEMORIE.set(cheie, x);
+  promisiune.then((r) => {
+    // Doar un câmp făcut rămâne: o rețea lipsă sau un motiv se întreabă din nou data viitoare (rețeaua poate veni).
+    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);
+    else if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);
+  }, () => { if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie); });
+  return asteapta(cheie, x, semnal);
+}
+
+/**
+ * Câmpurile modelelor tăiate pe foaia `indexFoaie`, fiecare o dată (după cheia câmpului). `citeste`: baza, înlocuibilă în
+ * probe. `semnal` anulează calculul (respins cu `ModelAnulat`). Un câmp care n-a putut fi făcut intră cu motivul lui.
+ */
+export async function resurseModele(
+  doc: Document, indexFoaie = 0, citeste: Citeste = citesteRetea, semnal?: AbortSignal, o: OptiuniCampuri = {},
+): Promise<ResurseRelief> {
   const rez: Record<string, ResurseRelief[string]> = {};
   for (const f of modeleFinisare(doc, indexFoaie)) {
-    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;
-    if (!retea) continue;
-    const g = grilaModel(f.marime, f.celula);
-    const r = await modelInBazin(
-      { tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0: 0, j1: g.ny },
-      { transfera: true, ...(semnal ? { semnal } : {}) },
-    );
-    if (r.tip === 'camp' && r.ok) rez[cheieCampModel(f)] = { camp: { nx: r.nx, ny: r.ny, v: r.v } };
+    const r = await campModel(f, citeste, semnal, o);
+    if (r !== null) rez[cheieCampModel(f)] = r;
   }
   return rez;
 }

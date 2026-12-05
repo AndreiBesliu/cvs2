@@ -145,6 +145,7 @@ export const roExport = {
   'export.latura.finisare': 'finisarea reliefului',
   'export.latura.degrosare': 'degroșarea reliefului',
   'export.latura.relief3d': 'Relief 3D (degroșare și finisare)',
+  'export.latura.model3d': 'Model 3D (degroșare și finisare)',
   'export.latura.incrustatie': 'incrustație în V',
   'export.latura.incrustatie-drept': 'incrustație cu pereți drepți',
   'export.incrustatie.joc': 'Jocul pentru clei (mm)',
