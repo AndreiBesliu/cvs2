@@ -36,9 +36,10 @@ o('E08', CM, "      if (r.nx !== nx || r.ny !== ny || r.j0 !== j0 || r.j1 !== j1
   "      if (r.nx !== nx || r.j0 !== j0 || r.j1 !== j1) {", 'unit', 'răspunsul cu alt `ny` sau alte valori trece')
 o('E09', CM, "  const cheie = cheieCampModel(f), tinuta = MEMORIE.get(cheie);", "  const cheie = cheieCampModel(f), tinuta = undefined as Intrare | undefined;", 'unit',
   'fără memorie')
-o('E10', CM, "      const r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal });",
-  "      const r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, {});", 'unit', 'semnalul nu ajunge la worker')
-o('E11', CM, "    return { motivCamp: eroareInMotiv(e) };", "    return { camp: { nx, ny, v } };", 'unit', 'workerul căzut lasă un câmp gol, fără motiv')
+# E10 și E11, mutate pe codul lui 20.1↑d-3 (semnalul benzilor e `oprire.signal`; motivul unei benzi căzute, prin `opreste`).
+o('E10', CM, "celula: f.celula, j0, j1 }, { semnal: oprire.signal });",
+  "celula: f.celula, j0, j1 }, {});", 'unit', 'semnalul nu ajunge la worker')
+o('E11', CM, "opreste(eroareInMotiv(e));", "oprire.abort();", 'unit', 'workerul căzut lasă un câmp gol, fără motiv')
 o('E12', CM, "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);\n    else if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);",
   "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);", 'unit', 'un motiv rămâne în memorie (nu se mai încearcă)')
 o('E13', CM, "        x.anulare.abort();\n        if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);", "        x.anulare.abort();", 'unit',

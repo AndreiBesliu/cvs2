@@ -106,12 +106,17 @@ function aceleasi(x: unknown, f: FormaModel): void {
 }
 
 test('grila câmpului e a rețelei, nu `marime` din document: un rând în plus sau în minus în document nu schimbă nimic', async () => {
-  golesteMemoriaCampurilor();
   const a = await forma(0.5);
-  // Ca după o scalare din mânere (20 → 22 mm): documentul ține o mărime rotunjită altfel decât vârfurile rețelei.
+  // Ca după o scalare din mânere (20 → 22 mm): documentul ține o mărime rotunjită altfel decât vârfurile rețelei. Memoria se
+  // golește la fiecare pas (cheia nu ține `marime`), iar cererile numărate arată că fiecare câmp chiar s-a făcut (recenzia
+  // lui d-2: altfel −0,5 și +0,25 luau câmpul din memorie).
   for (const dy of [0.5, -0.5, 0.25]) {
+    golesteMemoriaCampurilor();
+    let cereri = 0;
+    const cere: typeof modelInBazin = (c, o) => { cereri++; return modelInBazin(c, o); };
     const f: FormaModel = { ...a, marime: [a.marime[0], a.marime[1] + dy, a.marime[2]] };
-    const rs = await resurseModele(doc([f]), 0, baza({ [a.retea]: octetiRetea(T) }));
+    const rs = await resurseModele(doc([f]), 0, baza({ [a.retea]: octetiRetea(T) }), undefined, { cere });
+    assert.ok(cereri >= 1, `${dy}: câmpul n-a fost făcut`);
     aceleasi(rs[cheieCampModel(f)], f);
   }
 });
@@ -175,6 +180,40 @@ test('un worker căzut sau un răspuns cu alte rânduri decât cele cerute: lucr
     assert.ok(!r.ok && re.test(r.motiv) && !/nu e în acest browser/.test(r.motiv), r.ok ? '' : r.motiv);
     // Un motiv nu rămâne în memorie: data viitoare câmpul se încearcă din nou și iese.
     aceleasi((await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) })))[cheieCampModel(a)], a);
+  }
+});
+
+test('după o bandă căzută, celelalte nu se mai cer, iar cele pornite deodată primesc anularea', async () => {
+  const a = await forma(0.25), d = doc([a]);
+  // „lent”: benzile pornite deodată nu ascultă anularea și se termină bine, după cea căzută; nici atunci nu se mai cer altele.
+  for (const [paralel, cade] of [[1, 'raspuns'], [3, 'raspuns'], [1, 'worker'], [3, 'worker'], [3, 'lent']] as const) {
+    golesteMemoriaCampurilor();
+    let cereri = 0;
+    const semnale: AbortSignal[] = [];
+    const cere: typeof modelInBazin = async (c, o) => {
+      const k = cereri++;
+      if (o?.semnal) semnale.push(o.semnal);
+      if (cade === 'lent' && k > 0) {
+        const r = await modelInBazin(c, {});
+        await new Promise((ok) => { setTimeout(ok, 20); });
+        return r;
+      }
+      if (k === 0) {
+        if (cade === 'worker' || cade === 'lent') throw new ModelCazut('modelul n-a răspuns în 60 s');
+        const r = await modelInBazin(c, o);
+        return r.tip === 'camp' && r.ok ? { ...r, ny: r.ny + 1 } : r;
+      }
+      // Celelalte benzi pornite deodată așteaptă până le oprește banda căzută.
+      return new Promise((_, respinge) => {
+        if (o?.semnal?.aborted) { respinge(new ModelAnulat()); return; }
+        o?.semnal?.addEventListener('abort', () => { respinge(new ModelAnulat()); }, { once: true });
+      });
+    };
+    const rs = await resurseModele(d, 0, baza({ [a.retea]: octetiRetea(T) }), undefined, { banda: 1, paralel, cere });
+    const x = rs[cheieCampModel(a)];
+    assert.ok(x && 'motivCamp' in x, `${paralel}/${cade}: fără motiv`);
+    assert.ok(cereri <= paralel, `${paralel}/${cade}: ${cereri} cereri după banda căzută`);
+    assert.ok(semnale.every((s) => s.aborted), `${paralel}/${cade}: o bandă pornită n-a primit anularea`);
   }
 });
 

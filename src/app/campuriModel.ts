@@ -86,16 +86,28 @@ async function campPeBenzi(retea: Retea, f: FormaModel, semnal: AbortSignal, o: 
   const cere = o.cere ?? modelInBazin;
   const v = new Float32Array(nx * ny), benzi: [number, number][] = [];
   for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);
+  // Prima bandă căzută oprește lucrul (recenzia lui d-2): nicio bandă nouă nu se mai cere, iar cele pornite deodată primesc
+  // anularea, printr-un semnal al calculului, legat de cel al apelantului.
+  const oprire = new AbortController(), leaga = (): void => { oprire.abort(); };
+  semnal.addEventListener('abort', leaga, { once: true });
   let urmatoarea = 0, motiv: string | null = null;
+  const opreste = (m: string): void => { if (motiv === null) motiv = m; oprire.abort(); };
   async function lucreaza(): Promise<void> {
-    while (motiv === null && urmatoarea < benzi.length) {
+    while (!oprire.signal.aborted && urmatoarea < benzi.length) {
       const [j0, j1] = benzi[urmatoarea++] as [number, number];
       // Rețeaua se copiază în fiecare worker: e citită de toate benzile.
-      const r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal });
-      if (r.tip !== 'camp') { motiv = 'workerul a răspuns altceva decât un câmp'; return; }
-      if (!r.ok) { motiv = r.motiv === 'banda' ? 'grila workerului are alte rânduri decât cele cerute' : `workerul a refuzat câmpul (${r.motiv})`; return; }
+      let r: Awaited<ReturnType<typeof cere>>;
+      try {
+        r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal: oprire.signal });
+      } catch (e) {
+        // O bandă oprită de alta căzută nu e un motiv nou; anularea apelantului urcă mai jos.
+        if (!semnal.aborted && !(e instanceof ModelAnulat && motiv !== null)) opreste(eroareInMotiv(e));
+        return;
+      }
+      if (r.tip !== 'camp') { opreste('workerul a răspuns altceva decât un câmp'); return; }
+      if (!r.ok) { opreste(r.motiv === 'banda' ? 'grila workerului are alte rânduri decât cele cerute' : `workerul a refuzat câmpul (${r.motiv})`); return; }
       if (r.nx !== nx || r.ny !== ny || r.j0 !== j0 || r.j1 !== j1 || r.v.length !== nx * (j1 - j0)) {
-        motiv = `răspunsul workerului are ${r.nx} × ${r.ny} celule (rândurile ${r.j0}–${r.j1}, ${r.v.length} valori), nu ${nx} × ${ny} (rândurile ${j0}–${j1})`;
+        opreste(`răspunsul workerului are ${r.nx} × ${r.ny} celule (rândurile ${r.j0}–${r.j1}, ${r.v.length} valori), nu ${nx} × ${ny} (rândurile ${j0}–${j1})`);
         return;
       }
       v.set(r.v, nx * j0);
@@ -103,10 +115,10 @@ async function campPeBenzi(retea: Retea, f: FormaModel, semnal: AbortSignal, o: 
   }
   try {
     await Promise.all(Array.from({ length: Math.min(paralel, benzi.length) }, () => lucreaza()));
-  } catch (e) {
-    if (e instanceof ModelAnulat || semnal.aborted) throw new ModelAnulat();
-    return { motivCamp: eroareInMotiv(e) };
+  } finally {
+    semnal.removeEventListener('abort', leaga);
   }
+  if (semnal.aborted) throw new ModelAnulat();
   if (motiv !== null) return { motivCamp: motiv };
   return { camp: { nx, ny, v } };
 }
@@ -163,6 +175,16 @@ function campModel(f: FormaModel, citeste: Citeste, semnal: AbortSignal | undefi
     else if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);
   }, () => { if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie); });
   return asteapta(cheie, x, semnal);
+}
+
+/**
+ * Câmpul unui model pentru vederea 3D (felia 20.1↑d-3), din aceeași memorie ca al CAM-ului: `null` dacă rețeaua lipsește,
+ * motivul dacă n-a putut fi făcut; o anulare e respinsă cu `ModelAnulat`.
+ */
+export function campModelVedere(
+  f: FormaModel, semnal?: AbortSignal, citeste: Citeste = citesteRetea, o: OptiuniCampuri = {},
+): Promise<CampModelResursa | CampModelLipsa | null> {
+  return campModel(f, citeste, semnal, o);
 }
 
 /**

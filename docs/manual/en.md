@@ -3005,14 +3005,17 @@ blocks (the deepest point of each), and the status in the corner says so.
   shoulder; in a hole through the sheet, the stem is level with the bottom face, so 0) or above the shoulder (on the bottom)
   and the space between the boards or how much the cut-out plug sticks out above the board.
 
-- **Model / Cut**: on a sheet with [reliefs](#relief), two buttons appear at the top. **Model** (the default) shows the reliefs
+- **Model / Cut**: on a sheet with [reliefs](#relief) or 3D models, two buttons appear at the top. **Model** (the default) shows the reliefs
   of the sheet from their tiles, without simulation: each relief sits in its pocket in the sheet, with its top at the sheet's
   face (how it will be cut, unless the operation says otherwise), with its edge up to the sheet's face; the surface is the
   saved relief itself, with one value at the centre of each cell. The status says how deep the deepest point is; a relief too
   large for the graphics card is drawn more coarsely (one value per 2 × 2, 4 × 4 … cells), and the status says so. The model
   follows the document: moved, rotated or mirrored, the relief moves in place without loading again, and a changed relief
   loads only its changed tiles. If its layers are missing from the browser, the status says so, and the sheet's face stays
-  whole there. **Cut** simulates the sheet, as below, with the relief's [finishing](#relief) if it has one.
+  whole there. **Cut** simulates the sheet, as below, with the relief's [finishing](#relief) if it has one. A **3D model**
+  placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
+  are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
+  more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through
 the sheet; in the model, the relief has the colours of the cuts. If you change the document while the view is open, the status says so; “Simulate again” simulates it, with the
