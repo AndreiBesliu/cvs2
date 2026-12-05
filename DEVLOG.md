@@ -19310,3 +19310,10 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
 - **Otrăvurile:** `3.Cw.py`, 34 / 34 (plus martorul, scăpat); F03 scăpase (proba se uita la un singur colț al inelului), prinsă
   pe toate patru colțurile. Ancorele mutate din `3.Cq.py` (șase), `3.Cv.py` (unsprezece) și `3.Xe.py` (E19), rulate din nou.
 - **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.59.0, 606 993 de octeți); aplicația, neatinsă.
+
+## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul
+owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
+
+- Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
