@@ -29,6 +29,11 @@ o('N08', V, "    if ([...modele.current.values()].some((m) => m.forma.tip === 'm
 o('N11', V, "  }, [vedere, pentruIncarcare, reincercare]);",
   "  }, [vedere, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", 'e2e',
   'reîncercarea pe o dependență care urmează starea: bucla fără sfârșit (prima variantă a feliei)')
+o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri]);", "  useEffect(() => { cere(); }, [analiza]);", 'e2e',
+  'o mutare a modelului nu se redesenează')
+o('N10', V, "    const alese = new Set(deIncarcat(forme, ms)),",
+  "    const alese = new Set([...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma).map(([k]) => k)),", 'e2e',
+  'alegerea de dinainte (fără reîncercare, fără scară)')
 
 
 # ---- Seturile ----
