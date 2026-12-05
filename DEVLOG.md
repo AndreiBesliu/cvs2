@@ -19451,6 +19451,18 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑a-2: laserul, reparațiile din recenzia 47577853477 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 17.D↑a: trei probleme importante, fiecare cu proba întâi, plus mărunțișuri.
+**Started:** 05.12, 23:45. **Completed:** 06.12, 00:40 (porțile în CI).
+
+- **Stratul după adâncime:** profilul prin foaie taie, mai puțin adânc marchează; buzunarul prin foaie taie, mai puțin adânc
+  gravează; gaura incrustației taie (ADR 0390 §2, precizarea).
+- **Ordinea tăierii** (`ordineTaiere`): adâncimea și pentru căile deschise; candidații după cutii, munca sub buget, iar peste
+  buget ordinea după aria cutiei (tot dinăuntru în afară).
+- **Mărunțișurile:** straturile laserului nu mai sunt rezervate pentru cote; proba geometriei pe toate bucățile; contururile
+  amestecate, spuse în ADR; pragul la zi. **Otrăvurile:** `17.D-a2.py` 10 / 10, `17.D-a.py` mutată 16 / 16, 8 pe oracol.
+
 ## 2026-12-05 — 17.D↑a: laserul ca export vectorial, straturile, SVG și DXF (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (prin sesiunea principală), după unirea lotului 17.A–C (unirea

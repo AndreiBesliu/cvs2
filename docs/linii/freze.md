@@ -63,6 +63,8 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.D↑a gata** (05.12): laserul ca export vectorial, partea pură (`src/io/laser.ts`): straturile din rolul CNC (TAIERE,
   MARCARE, GRAVARE), ordinea (gravarea, marcarea, tăierea dinăuntru în afară), culorile pure (roșu, albastru, negru), SVG și DXF
   prin scriitorii exportului 2D (neschimbat, octet cu octet), oracolul Python `export2d_laser.py` în jobul `oracol-export2d`.
+- **17.D↑a-2 gata** (06.12): reparațiile recenziei 47577853477 (stratul după adâncime, căile deschise în ordinea tăierii,
+  imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote).
 - **Urmează:** 17.D↑b (cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export,
   manualul), apoi 17.D↑c (fișa plăcii laserului). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
   RDWorks), mai ales negrul în DXF (ACI 7).
