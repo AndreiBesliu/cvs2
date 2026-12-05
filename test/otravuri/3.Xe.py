@@ -84,7 +84,7 @@ o('E16', DIA, '        {de !== undefined && <p className="mic" data-testid="impo
 o('E17', ARJ, "          { actiune: 'extensii.trimite-selectia', aspect: 'eticheta' },\n", '', 'aranjament',
   'butonul „Trimite la <extensie>” nu mai e în bara selecției')
 # planificatorul
-o('E18', LEG, '    poli.forEach((q, i) => { if (adanc(i) % 2 === 0) tri.push(', '    poli.forEach((q, i) => { if (true) tri.push(', 'lego',
+o('E18', LEG, '      if (adanc(i) % 2 !== 0) return;\n', '', 'lego',
   'găurile formei din cvs2 se ridică și ele, ca niște corpuri')
 o('E19', LEG, '(m < 0 || arii[j]! < arii[m]!)', '(m < 0 || arii[j]! > arii[m]!)', 'lego',
   'o insulă dintr-o gaură se socotește gaura conturului din afară, nu a celui care o cuprinde direct')

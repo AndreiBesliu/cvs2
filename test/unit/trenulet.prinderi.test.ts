@@ -347,6 +347,8 @@ const MOSTRE: readonly (readonly [string, Def, Record<string, number>, { slab?: 
   ['forma din cvs2', { tip: 'dinCvs2', contururi: [[[0, 0], [20, 0], [20, 12], [0, 12]]] }, {}],
   ['forma din cvs2 cu știfturi', { tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], stifturi: 'da' }, { stift: 8 }],
   ['forma din cvs2 cu știfturi, ca în foaie', { tip: 'dinCvs2', contururi: [[[3, 0], [35, 0], [35, 16], [3, 16]]], stifturi: 'da', grila: 'foaie' }, { stift: 6 }],
+  ['forma din cvs2 cu locașuri', { tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'da' }, { locas: 8 }],
+  ['forma din cvs2 cu știfturi și locașuri, ca în foaie', { tip: 'dinCvs2', contururi: [[[3, 0], [35, 0], [35, 16], [3, 16]]], stifturi: 'da', locasuri: 'da', grila: 'foaie' }, { stift: 6, locas: 6 }],
 ];
 const numara = (l: readonly Prindere[]): Record<string, number> => { const n: Record<string, number> = {}; for (const c of l) n[c.fel] = (n[c.fel] ?? 0) + 1; return n; };
 
@@ -472,6 +474,11 @@ test('prinderile urmează calibrarea și înălțimile din profilul imprimantei'
       const [, def] = MOSTRE.find(([n]) => n === nume)!, p = fa(def);
       p.prinderi.forEach((c, k) => peMasa(p, c, `calibrat: ${nume}, ${c.fel} ${k}`));
     }
+    // forma din cvs2 cu locașuri (ADR 0289): locașul de 2,8 cere 3,6 mm de formă, iar jocul de 0,2 îl lărgește
+    const forma = fa({ tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], grosime: 4, stifturi: 'da', locasuri: 'da' });
+    assert.deepEqual(numara(forma.prinderi), { stift: 8, locas: 8 });
+    assert.deepEqual([...new Set(forma.prinderi.map((c) => `${c.fel} ${c.lung}`))], ['stift 2.6', 'locas 2.8']);
+    forma.prinderi.forEach((c, k) => peMasa(forma, c, `calibrat: forma din cvs2, ${c.fel} ${k}`));
   } finally { Lp.seteaza(null); calibrat = false; }
 });
 
@@ -554,6 +561,7 @@ test('perechile, pe plase: montate, nu se pătrund; mutate cu 0,4 mm într-o par
   const perechi: readonly (readonly [string, readonly [CuPrinderi, Prindere], readonly [CuPrinderi, Prindere], number, number?])[] = [
     ['placa 2 × 2 pe cărămida 2 × 4', primul({ tip: 'caramida', celule: rand(4, 2) }, 'stift', 1), primul({ tip: 'caramida', celule: rand(2, 2), placi: 1 }, 'locas', 0), 4],
     ['placa cu locașuri pe cărămida 1 × 4', primul({ tip: 'caramida', celule: rand(4) }, 'stift', 2), primul({ tip: 'caramida', celule: rand(2, 2), placi: 1, fund: 'locasuri' }, 'locas', 3), 4],
+    ['forma din cvs2 cu locașuri pe cărămida 2 × 4', primul({ tip: 'caramida', celule: rand(4, 2) }, 'stift', 5), primul({ tip: 'dinCvs2', contururi: [[[0, 0], [16, 0], [16, 32], [0, 32]]], locasuri: 'da' }, 'locas', 2), 4],
     ['cărămida pe știftul lateral', primul({ tip: 'lateral', lung: 2 }, 'stift', 2), primul({ tip: 'caramida', celule: rand(2), placi: 1 }, 'locas', 0), 4],
     ['știftul în grindă', primul({ tip: 'grinda' }, 'gauraStift', 2), primul({ tip: 'stiftTechnic' }, 'stiftTechnic', 0), 3],
     // fără lamaj, gulerul rămâne afară: știftul nu intră în grinda subțire, în placă sau în roată mai mult decât până la guler

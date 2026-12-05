@@ -3765,8 +3765,14 @@ var Lego = (function (glob: typeof globalThis) {
   /** Contururile primite curățate: doar cele cu cel puțin trei vârfuri și cu arie. */
   const poliForma = (contururi: readonly (readonly (readonly [number, number])[])[]): Poli[] =>
     contururi.map(c => curataPoli(c.map(([x, y]): P2 => [+x, +y]))).filter(q => q.length >= 3 && Math.abs(ariePoli(q)) > 1e-6);
-  /** Materialul de lângă un știft de pe forma din cvs2 (ADR 0288): doi pereți de 0,4 mm. */
+  /** Materialul de lângă un știft sau un locaș de pe forma din cvs2 (ADR 0288, ADR 0289): doi pereți de 0,4 mm. */
   const STIFT_FORMA_PERETE = 0.8;
+  /** Raza locașului de sub forma din cvs2 (ADR 0289): știftul LEGO și jocul de locaș din calibrare, ca la cărămizile pline. */
+  const razaLocasForma = (): number => P.stift_d / 2 + ef().joc;
+  /** Grosimea cerută de locașurile de sub forma din cvs2: adâncimea lor din profil și 0,8 mm de material deasupra. */
+  const grosimeLocasuri = (): number => Math.round((P.locas_h + STIFT_FORMA_PERETE) * 100) / 100;
+  /** Grosimea formei din cvs2: 0,4-50 mm; ce nu e număr ia 3,2. */
+  const grosimeForma = (grosime: unknown): number => { const g = +(grosime as number); return Number.isFinite(g) ? Math.min(50, Math.max(0.4, g)) : 3.2; };
   /** Cutia unui poligon: colțul de jos și cel de sus. */
   const cutiePoli = (q: readonly Pt[]): [P2, P2] => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -3775,19 +3781,21 @@ var Lego = (function (glob: typeof globalThis) {
   };
   /** Un număr de milimetri cu cel mult două zecimale, cu virgula limbii. */
   const fmtMm = (v: number): string => String(Math.round(v * 100) / 100).replace(".", Limba.zecimal);
+  type LocuriForma = { stifturi: P2[]; locasuri: P2[] };
   /**
-   * Locurile știfturilor de pe forma din cvs2 (ADR 0288), în coordonatele foii: pe grila de 8 mm, doar unde știftul stă întreg pe
-   * material (centrul în formă, cu un număr impar de contururi în jur, și la cel puțin raza lui + 0,8 mm de orice margine).
-   * Grila „foaie” stă la 4 + 8k mm de colțul foii; cea centrată stă simetric față de mijlocul cutiei formei, pe fiecare axă cu
-   * mijlocul între două știfturi sau cu un știft în mijloc, iar dintre cele patru așezări e luată cea cu cele mai multe.
+   * Locurile știfturilor de deasupra (ADR 0288) și ale locașurilor de dedesubt (ADR 0289) de pe forma din cvs2, în coordonatele
+   * foii, pe aceeași grilă de 8 mm: fiecare doar unde stă întreg în material (centrul în formă, cu un număr impar de contururi în
+   * jur, și la cel puțin raza lui + 0,8 mm de orice margine). Grila „foaie” stă la 4 + 8k mm de colțul foii; cea centrată stă
+   * simetric față de mijlocul cutiei formei, pe fiecare axă cu mijlocul între două locuri sau cu un loc în mijloc, iar dintre
+   * cele patru așezări e luată cea cu cele mai multe locașuri, apoi cu cele mai multe știfturi (la egalitate, prima).
    */
-  function locuriStifturiForma(poli: readonly Poli[], grila: unknown): P2[] {
-    if (!poli.length) return [];
-    const nevoie = ef().stiftD / 2 + STIFT_FORMA_PERETE, s = P.pas;
+  function locuriForma(poli: readonly Poli[], grila: unknown, cuStifturi: boolean, cuLocasuri: boolean): LocuriForma {
+    if (!poli.length || (!cuStifturi && !cuLocasuri)) return { stifturi: [], locasuri: [] };
+    const s = P.pas, nevoieSt = ef().stiftD / 2 + STIFT_FORMA_PERETE, nevoieLoc = razaLocasForma() + STIFT_FORMA_PERETE;
     const cutii = poli.map(q => cutiePoli(q));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [a, b] of cutii) { x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, b[0]); y1 = Math.max(y1, b[1]); }
-    const peMaterial = (q: P2): boolean => {
+    const peMaterial = (q: P2, nevoie: number): boolean => {
       let n = 0;
       for (let k = 0; k < poli.length; k++) {
         const [a, b] = cutii[k]!;
@@ -3803,23 +3811,35 @@ var Lego = (function (glob: typeof globalThis) {
       for (let t = start - s * Math.ceil((start - lo) / s - 1e-9); t <= hi + 1e-9; t += s) if (t >= lo - 1e-9) v.push(t);
       return v;
     };
-    const puncte = (xs: readonly number[], ys: readonly number[]): P2[] => ys.flatMap(y => xs.map((x): P2 => [x, y])).filter(peMaterial);
+    const puncte = (xs: readonly number[], ys: readonly number[]): LocuriForma => {
+      const toate = ys.flatMap(y => xs.map((x): P2 => [x, y]));
+      return { stifturi: cuStifturi ? toate.filter(q => peMaterial(q, nevoieSt)) : [], locasuri: cuLocasuri ? toate.filter(q => peMaterial(q, nevoieLoc)) : [] };
+    };
     if (grila === "foaie") return puncte(linie(s / 2, x0, x1), linie(s / 2, y0, y1));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    let bun: P2[] = [];
+    let bun: LocuriForma | null = null;
     // la egalitate rămâne prima: între, între; în mijloc, între; între, în mijloc; în mijloc, în mijloc
     for (const [fx, fy] of [[s / 2, s / 2], [0, s / 2], [s / 2, 0], [0, 0]] as const) {
       const p = puncte(linie(cx + fx, x0, x1), linie(cy + fy, y0, y1));
-      if (p.length > bun.length) bun = p;
+      if (!bun || p.locasuri.length > bun.locasuri.length || (p.locasuri.length === bun.locasuri.length && p.stifturi.length > bun.stifturi.length)) bun = p;
     }
-    return bun;
+    return bun!;
   }
-  function dinCvs2({ contururi = [], grosime = 3.2, stifturi: cuStifturi = "nu", grila = "centru" }: {
-    contururi?: readonly (readonly (readonly [number, number])[])[]; grosime?: unknown; stifturi?: unknown; grila?: unknown }): Corp {
+  /** Locurile știfturilor de pe forma din cvs2, fără locașuri (ADR 0288). */
+  const locuriStifturiForma = (poli: readonly Poli[], grila: unknown): P2[] => locuriForma(poli, grila, true, false).stifturi;
+  /** Ce ar avea forma din cvs2 (pentru editor): locurile știfturilor și ale locașurilor, și grosimea cerută de locașuri. */
+  function formaLocuri(d: { contururi?: unknown; grosime?: unknown; stifturi?: unknown; locasuri?: unknown; grila?: unknown } | null | undefined) {
+    const poli = Array.isArray(d?.contururi) ? poliForma(d.contururi) : [], minim = grosimeLocasuri();
+    const r = locuriForma(poli, d?.grila, d?.stifturi === "da", d?.locasuri === "da" && grosimeForma(d?.grosime) >= minim - 1e-9);
+    return { ...r, grosimeMinima: minim };
+  }
+  function dinCvs2({ contururi = [], grosime = 3.2, stifturi: cuStifturi = "nu", locasuri: cuLocasuri = "nu", grila = "centru" }: {
+    contururi?: readonly (readonly (readonly [number, number])[])[]; grosime?: unknown; stifturi?: unknown; locasuri?: unknown; grila?: unknown }): Corp {
     // contururile inchise primite din desenul cvs2 (ADR 0166), ridicate la grosime (0,4-50 mm): un contur cuprins de un numar
     // impar de alte contururi e o gaura a celui care il cuprinde direct (cel mai mic), unul cuprins de un numar par e un corp;
-    // cu stifturile „da” (ADR 0288), stifturi LEGO pe fata de sus, unde incap intregi
-    const g = +(grosime as number), h = Number.isFinite(g) ? Math.min(50, Math.max(0.4, g)) : 3.2;
+    // cu stifturile „da” (ADR 0288), stifturi LEGO pe fata de sus, unde incap intregi; cu locasurile „da” (ADR 0289), locasuri
+    // rotunde in fata de jos, pe aceeasi grila, unde incap intregi si grosimea le ajunge
+    const h = grosimeForma(grosime);
     const poli = poliForma(contururi);
     if (!poli.length) throw new Error(tr("Niciun contur închis de ridicat."));
     const arii = poli.map(q => Math.abs(ariePoli(q)));
@@ -3827,12 +3847,30 @@ var Lego = (function (glob: typeof globalThis) {
     const parinte = poli.map((_, i) => poli.reduce((m: number, _q, j) => (cuprinde(j, i) && (m < 0 || arii[j]! < arii[m]!) ? j : m), -1));
     const adanc = (i: number): number => { let d = 0; for (let k = parinte[i]!; k >= 0; k = parinte[k]!) d++; return d; };
     const tri: Tri[] = [], avert: string[] = [], prinderi: Prindere[] = [];
-    poli.forEach((q, i) => { if (adanc(i) % 2 === 0) tri.push(...prismaGauri(q, poli.filter((_, k) => parinte[k] === i), 0, h)); });
-    if (cuStifturi === "da") {
-      const st = locuriStifturiForma(poli, grila), e = ef();
+    const vreaSt = cuStifturi === "da", vreaLoc = cuLocasuri === "da", ad = P.locas_h, incap = h >= grosimeLocasuri() - 1e-9;
+    const { stifturi: st, locasuri: lc } = locuriForma(poli, grila, vreaSt, vreaLoc && incap);
+    // fiecare locas sta in corpul cel mai dinauntru care il cuprinde (pe material, deci la o adancime para)
+    const corpul = (c: P2): number => poli.reduce((m: number, q, k) => (inPoli(q, c) && (m < 0 || arii[k]! < arii[m]!) ? k : m), -1);
+    const rl = razaLocasForma(), ale = poli.map((): P2[] => []);
+    for (const c of lc) { const k = corpul(c); if (k >= 0) ale[k]!.push(c); }
+    poli.forEach((q, i) => {
+      if (adanc(i) % 2 !== 0) return;
+      const gauri = poli.filter((_, k) => parinte[k] === i);
+      if (!ale[i]!.length) { tri.push(...prismaGauri(q, gauri, 0, h)); return; }
+      // ca la caramizile pline: jos, stratul cu locasurile; deasupra, restul formei (0,01 mm peste)
+      tri.push(...prismaGauri(q, [...gauri, ...ale[i]!.map(c => cerc(c[0], c[1], rl))], 0, ad));
+      tri.push(...prismaGauri(q, gauri, ad - 0.01, h));
+    });
+    if (vreaSt) {
+      const e = ef();
       tri.push(...stifturi(st, h, e.stiftD));
       for (const [x, y] of st) prinderi.push({ fel: "stift", p: [x, y, h], d: SUS, lung: P.stift_h });
       if (!st.length) avert.push(tr`Niciun știft nu încape pe formă: un știft cere un loc de ${fmtMm(e.stiftD + 2 * STIFT_FORMA_PERETE)} mm, cu ${fmtMm(STIFT_FORMA_PERETE)} mm de material în jur.`);
+    }
+    if (vreaLoc) {
+      for (const [x, y] of lc) prinderi.push({ fel: "locas", p: [x, y, 0], d: JOS, lung: ad, orb: true });
+      if (!incap) avert.push(tr`Forma e prea subțire pentru locașuri: un locaș are ${fmtMm(ad)} mm adâncime și cere ${fmtMm(STIFT_FORMA_PERETE)} mm de material deasupra, deci forma trebuie să aibă cel puțin ${fmtMm(grosimeLocasuri())} mm.`);
+      else if (!lc.length) avert.push(tr`Niciun locaș nu încape sub formă: un locaș cere un loc de ${fmtMm(2 * (rl + STIFT_FORMA_PERETE))} mm, cu ${fmtMm(STIFT_FORMA_PERETE)} mm de material în jur.`);
     }
     return { tri, avert, prinderi };
   }
@@ -4657,6 +4695,7 @@ var Lego = (function (glob: typeof globalThis) {
     senilaIntindere: (z1: unknown, z2: unknown, distanta: unknown, strangere: unknown) => intindereCote(z1, z2, distanta, strangere),
     /** Locurile știfturilor de pe forma din cvs2 (ADR 0288), în coordonatele foii, pentru editor. */
     formaStifturi: (contururi: unknown, grila: unknown) => locuriStifturiForma(Array.isArray(contururi) ? poliForma(contururi) : [], grila),
+    formaLocuri,
     // lanțul șenilei (ADR 0286): câte zale încap pe latura mai lungă a patului, la jocul dat (din afara plajei, la margine),
     // și o șenilă de `zale` zale în bucăți cât mai egale, fiecare cât încape (primele, cu o zală în plus)
     senilaLant: (zale: unknown, joc: unknown) => {
