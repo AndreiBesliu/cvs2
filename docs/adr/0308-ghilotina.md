@@ -121,6 +121,33 @@ Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
 - **Otrăvurile:** `test/otravuri/17.B-a.py`, 12 / 12, plus martorul (B02 de la prima rulare, echivalentă, înlocuită).
 - Documentul nu se schimbă; nimic pe server.
 
+## Implementarea (17.B↑b)
+
+Gata pe 05.12, pe `wip/16.B-etapa16`, cu recomandările:
+
+- **Liniile** (`liniiGhilotina`, `src/model/ghilotina.ts`, pură): drumul frezei, la jumătate de freză de margini; zona e cutia
+  tuturor, lărgită cu R. Prima despărțire, cu liniile paralele cu latura lungă a zonei; treptele alternează. Între două grupuri,
+  câte o linie la R de fiecare margine, una singură (pe mijloc) când golul e cât freza (±0,01). O piesă singură în bucata ei își
+  taie marginile care nu stau pe o linie a bucății (ajustarea piesei mai scunde decât banda). Fiecare linie merge pe toată bucata pe
+  care o desparte. Ordinea: cele mai adânci întâi, conturul din afară la urmă. Refuzurile: un gol sub freză, o bucată care nu se mai
+  desparte cu o linie dreaptă.
+- **Planul** (`planGhilotina`): fiecare instanță aleasă e un dreptunghi (un singur profil exterior, pe un nod al cărui contur e un
+  dreptunghi cu colțurile în colțurile cutiei instanței; rotit cu 90° merge, oblic nu), tăiat prin toată foaia, fără urechi, cu
+  aceeași freză plată și același pas; o piesă pusă și în afara alegerii se refuză (și-ar pierde profilul peste tot).
+- **Comenzile** (`comenziGhilotina`), într-un pas: profilul exterior scos din fiecare piesă (o dată pe piesă; ce taie înăuntru
+  rămâne), apoi piesa liniilor (căi deschise, câte un element pe linie, în ordinea tăierii), cu instanța în originea foii și
+  operația ei: profil pe linie, adâncimea cea mai mare a profilelor scoase, freza, pasul și sensul lor, **despărțire**. Lucrarea le
+  taie la urmă (clasa despărțirilor, ADR 0037 §8), în ordinea lor.
+- **Acțiunea** `document.ghilotina` („Taie cu ghilotina”), în meniul de clic dreapta și în paletă; refuzul își spune motivul în
+  bara de jos. Manualul, în ambele limbi.
+- **Probele:** `ghilotina.test.ts` (7: grila pe hârtie, cu lungimea tăiată 1 032 față de 1 376 a profilelor; ajustarea; golul mai mare;
+  refuzurile; 40 de foi așezate pe benzi, judecate independent: fiecare latură acoperită la R, nicio linie în piese; comenzile cu
+  inversa exactă; programul exportat, pe oracolul simulării: marginile tăiate prin foaie, nimic înăuntrul pieselor afară de gaură,
+  gaura înaintea despărțirilor); `asezare.spec.ts` (din fereastră până la anulare). Lungimea tăiată nu scade în general (liniile
+  trec și peste deșeu); scade pe piese de aceeași mărime.
+- **Otrăvurile:** `test/otravuri/17.B-b.py`, 16 / 16, plus martorul.
+- Documentul nu se schimbă; nimic pe server. **Mișcă mașina** (o tăietură nouă): proba pe mașină, cu placa etapei (17.B↑c).
+
 ## Se redeschide dacă
 
 - owner-ul răspunde altfel la întrebări;

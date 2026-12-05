@@ -19420,6 +19420,16 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-05 — 17.B↑b: „Taie cu ghilotina” (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (ADR 0308 §2). **Started:** 05.12, 19:50, pe
+`wip/16.B-etapa16`. **Completed:** 05.12, 21:10 (porțile în CI).
+
+- **Modelul:** `src/model/ghilotina.ts` (liniile, planul, comenzile): liniile comune ca despărțiri, profilele exterioare scoase.
+- **Acțiunea:** `document.ghilotina`, în meniul de clic dreapta și în paletă. Manualul, în ambele limbi.
+- **Probele:** `ghilotina.test.ts` (7, cu programul exportat pe oracolul simulării), `asezare.spec.ts`. **Otrăvurile:** `17.B-b.py`,
+  16 / 16.
+
 ## 2026-12-05 — 17.B↑a: ghilotina, așezarea pe benzi (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (05.12, prin sesiunea principală). **Started:** 05.12, 18:45,
