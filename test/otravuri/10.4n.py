@@ -31,6 +31,8 @@ o('E02', U, "capete: k === 0 ? [prim, c] : [c, prim], fix: 'raza'", "capete: [pr
   'în browser: cu punctul de pe cerc întâi, centrul rămâne al doilea (săgeata în centru)')
 o('E03', U, "if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim) {", "if (s.fel !== 'masoara' && n === 1 && prim) {", 'e2e',
   'în browser: și Orizontala aleasă anume devine rază')
+o('E04', U, "const legate = !s.setari.comportament.legate || (prim?.legatura && c.legatura);", "const legate = true;", 'e2e',
+  'în browser: raza și dintr-un capăt liber de pe cerc (Ctrl, pe contur), care nu urmează mutarea cercului (recenzia)')
 
 SETURI = {'unit': ['test/unit/cote.rotire.test.ts']}
 E2E = ['test/e2e/cote.cerc.spec.ts']

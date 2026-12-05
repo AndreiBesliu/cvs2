@@ -307,3 +307,39 @@ test('Automată din centrul cercului la cadranul lui: raza, care rămâne R15 du
     await expect(oriz).toHaveAttribute('data-text', orizontala);
   }
 });
+
+/**
+ * Recenzia independentă a feliei 10.4↑n: un capăt lipit pe contur (Ctrl) e liber, nu legat. Din el, Automată nu face raza:
+ * o rază cu capătul liber ar arăta altă valoare după mutarea cercului, fără nicio marcă. Rămâne felul de până acum (după
+ * locul liniei), cinstit liber. Martorul: centrul și cadranul, legate, tot raza, care urmează și mutarea.
+ */
+test('Automată: centrul și un punct liber de pe cerc (Ctrl, pe contur) nu fac raza; centrul și cadranul, legate, da, și la mutare', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await alegeCote(page, 'automata');
+  await clic(page, C);
+  const pe = await peEcran(page, pePolar(C, 15, 200));
+  await page.mouse.move(pe.x, pe.y, { steps: 2 });
+  await page.keyboard.down('Control');
+  await page.mouse.click(pe.x, pe.y);
+  await page.keyboard.up('Control');
+  await expect(strat(page)).toHaveAttribute('data-puse', '2');
+  await expect(strat(page)).not.toHaveAttribute('data-fix', 'raza');
+  await page.keyboard.press('Escape');
+
+  await clic(page, C);
+  await clic(page, { x: C.x + 15, y: C.y });
+  await expect(strat(page)).toHaveAttribute('data-fix', 'raza');
+  await clic(page, { x: C.x + 25, y: C.y + 4 });
+  const raza = cote(page).first();
+  await expect(raza).toHaveAttribute('data-text', 'R15');
+  // Cercul mutat cu 10 mm la dreapta: raza, legată la amândouă capetele, rămâne R15.
+  await page.locator('[data-unealta="selectie"]').click();
+  await clic(page, pePolar(C, 15, 200));
+  const x = page.locator('[data-camp="pozitie-x"]');
+  const x0 = Number((await x.inputValue()).replace(',', '.'));
+  await x.fill(String(x0 + 10).replace('.', ','));
+  await x.press('Enter');
+  await expect(raza).toHaveAttribute('data-text', 'R15');
+  await expect(raza).toHaveAttribute('data-stare', 'legata');
+});

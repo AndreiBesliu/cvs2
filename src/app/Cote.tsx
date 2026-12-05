@@ -756,9 +756,12 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         const ultim = s.puse.capete[n - 1];
         if (ultim && Math.hypot(ultim.p.x - c.p.x, ultim.p.y - c.p.y) < 1e-9) return;
         // Automată (cererea owner-ului din 05.12.2026, felia 10.4↑n): centrul unui cerc sau al unui arc și un punct de pe el
-        // fac raza, cu centrul întâi, ca să urmeze cercul la rotire; între alte două puncte, felul îl alege locul liniei.
+        // fac raza, cu centrul întâi, ca să urmeze cercul la rotire; între alte două puncte, felul îl alege locul liniei. Cu
+        // cotele noi legate, doar dacă ambele capete s-au legat: un capăt liber (lipit pe contur) ar rămâne pe loc la mutarea
+        // cercului, iar raza ar arăta altă valoare fără nicio marcă (recenzia independentă a feliei).
         const prim = s.puse.capete[0];
-        if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim) {
+        const legate = !s.setari.comportament.legate || (prim?.legatura && c.legatura);
+        if (s.fel === 'automata' && n === 1 && !s.puse.fix && prim && legate) {
           const k = centrulRazei(prim.p, c.p, s.lume);
           if (k !== null) {
             setPuse({ ...s.puse, capete: k === 0 ? [prim, c] : [c, prim], fix: 'raza' });
