@@ -19388,3 +19388,13 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
 
 - Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
+
+## 2026-12-05 — Felia 10.4↑n-2: Shift dă aliniata și între centru și cerc (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a unirii 129, prin sesiunea principală: Shift („aliniată oricum”) și între centrul cercului
+și cadran; manualul, cu punctul numit, în ambele limbi. **Started:** 05.12, 14:50. **Completed:** 05.12, 15:05.
+
+- **Proba întâi:** `cote.cerc.spec.ts` (centrul, cadranul, al treilea clic cu Shift: aliniata 15; fără Shift, R15), căzută pe
+  aplicația dinainte.
+- **Codul:** în `cotaInceputa` (`src/app/Cote.tsx`), raza pusă de Automată cedează la Shift.
+- **Manualul**, în ambele limbi; ADR 0330, fișa etapei 3. **Otrăvurile:** `test/otravuri/10.4n-2.py`.

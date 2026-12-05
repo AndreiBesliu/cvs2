@@ -237,7 +237,9 @@ function cotaInceputa(p: Puse, fel: FelUnealta, w: Punct, shift: boolean): { rea
   const [a, b] = p.capete;
   if (!a || !b) return null;
   // Lanțul și linia de bază își pun prima cotă ca Automata între două puncte: orizontală, verticală sau aliniată.
-  const f: FelCota = p.fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);
+  // Raza pusă de Automată (centrul și un punct de pe cerc, felia 10.4↑n) cedează la Shift, „aliniată oricum” (10.4↑n-2).
+  const fix = p.fix === 'raza' && fel === 'automata' && shift ? null : p.fix;
+  const f: FelCota = fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);
   const linie = linieDin(f, p.capete.map((c) => c.p), w, undefined);
   return linie ? { fel: f, capete: p.capete, linie } : null;
 }
