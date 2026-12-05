@@ -19293,6 +19293,13 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
   documente.
 
+## 2026-12-05 — Sesiunea principală: etapa 17, pe linia frezelor (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (la mesajul că ghilotina, burghiele multiple și laserul rămân neîncepute până la cuvântul
+owner-ului). **Started:** 05.12, 15:18. **Completed:** 05.12, 15:25.
+
+- Linia frezelor: textura din freză (ADR 0307, v41), apoi restul etapei 17; un câmp nou pe altă linie ia v42.
+
 ## 2026-12-05 — Felia 10.4↑n-2: Shift dă aliniata și între centru și cerc (Model: Claude Opus 5.5)
 
 **Prompt:** recenzia independentă a unirii 129, prin sesiunea principală: Shift („aliniată oricum”) și între centrul cercului

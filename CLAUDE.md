@@ -2660,6 +2660,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, după-amiaza: **etapa 17, pornită pe linia frezelor** (etapa 16 e gata în cod; rămâne doar calibrarea, după
+  placa 4). Owner-ul, în sesiunea liniei: „continua, testez mai tarziu”; linia a luat întâi **textura din freză**
+  (rândul de prag „Traseu de textură direct din forma frezei, fără relief”; ADR 0307 propus, cu recomandările aplicate;
+  operația nouă `tip: 'textura'`, **documentul v41**, dat de sesiunea principală). Apoi, aici, la mesajul că ghilotina,
+  burghiele multiple și laserul din etapa 17 rămân neîncepute până la cuvântul lui: „ok, continua”. Deci linia continuă
+  cu restul etapei 17, fiecare felie cu ADR-ul ei; laserul din v1 rămâne exportul vectorial pentru LightBurn / RDWorks
+  (decizia din 07.10). **Un câmp nou pe altă linie ia v42.** Toate mișcă mașina: oracolul întâi.
 - 05.12.2026, după-amiaza (a o sută douăzeci și opta și a o sută douăzeci și noua unire din cloud): **locașurile
   dedesubt pe forma din cvs2 (3.Cv, Easy 3Draw 18.58.0) și raza din Automată care rămâne la rotirea cercului (10.4↑n),
   unite în `main`** (sesiunea principală, ramura `unire-0512h`, din `38a327fe`). **3.Cv** (linia atelierului,
