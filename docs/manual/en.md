@@ -654,6 +654,11 @@ first) or if the part is placed more than once.
 
 - **Snap below**: the distance under which two ends become one node (0.01 mm by default);
 - **The gap between two paths**: **With a line** (default), **Line, up to** a given gap (1 mm by default) or **Snap only**;
+- **Link over the gap**: **Line** (default, straight); **Smooth curve**, tangent to both ends; **Extend**: the ends go along
+  their direction until they meet (an end on a line moves along it, one on an arc or a curve gets a new line); **Fillet**, an
+  arc of the given radius (2 mm by default), tangent to the extended ends; **Chamfer**, a side at the given distance (2 mm by
+  default) from the corner of the extended ends. The last three are refused if the extended ends do not meet ahead of them
+  (parallel, or turned back) or if the fillet or the chamfer does not fit in them;
 - **Snapped ends**: **On the first path’s end** (default: the first path stays exact) or **In the middle** (both ends move by
   half);
 - **Different operations**: **Do not join** (default) or **Take the first path’s operation**.

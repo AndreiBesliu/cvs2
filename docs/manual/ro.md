@@ -629,6 +629,11 @@ dacă piesa e pusă de mai multe ori.
 
 - **Lipește sub**: distanța sub care două capete devin un nod (implicit 0,01 mm);
 - **Golul dintre două căi**: **Cu linie** (implicit), **Linie, până la** un gol dat (implicit 1 mm) sau **Doar lipire**;
+- **Legătura peste gol**: **Linie** (implicit, dreaptă); **Curbă netedă**, tangentă la ambele capete; **Prelungire**: capetele
+  merg pe direcția lor până se întâlnesc (un capăt pe o linie se mută pe ea, unul pe un arc sau pe o curbă primește o linie
+  nouă); **Racordare**, un arc de raza dată (implicit 2 mm), tangent la capetele prelungite; **Teșitură**, o latură la distanța
+  dată (implicit 2 mm) de colțul capetelor prelungite. Ultimele trei se refuză dacă capetele prelungite nu se întâlnesc în fața
+  lor (paralele, sau întoarse) ori dacă racordarea sau teșitura nu încape în ele;
 - **Capetele lipite**: **Pe capătul primei** (implicit: prima cale rămâne exactă) sau **La mijloc** (ambele capete se mută cu
   jumătate);
 - **Operații diferite**: **Nu leagă** (implicit) sau **Ia operația primei căi**.
