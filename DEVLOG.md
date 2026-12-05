@@ -19209,6 +19209,26 @@ minute porneste tot” (cu două capturi). **Started:** 05.12, 09:52. **Complete
   pentru felia zoomului, 28.1↑e (`wip/28.1e-zoom`); relieful (19.1↑j, k, ADR 0324) oprit la cuvântul owner-ului; linia
   cotelor (10.4↑n), anunțată de rezervarea lui v40.
 
+## 2026-12-05 — Linia tăierii: 10.3↑p, „Leagă” în unealta Noduri (Model: Claude Opus 5.5)
+
+**Prompt:** brief-ul sesiunii principale pentru feliile 10.3↑p, 10.3↑q și 10.3↑r (ADR 0182), după „porneste si celelalte
+sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05.12, 11:20.
+
+- Ramura `wip/10.3p-legare`, din `main` `da61a062`. Cererea `noduri` a legării (perechea aleasă de om, doar prin lipire; aceeași
+  cale se închide), partenerul pe firul principal (`legareCapat.ts`), butonul **Leagă** în bara Nodurilor; alegerea trece pe calea
+  legată. Manualul în ambele limbi, catalogul controalelor (779), ADR 0182 („Felia 10.3↑p, la cod”), fișa etapei 3.
+- Probele: `legare.noduri.test.ts` (6, pe hârtie, văzute căzând întâi), e2e în `legare.spec.ts` și bara Nodurilor cu fontul lat
+  în `bara.randuri.spec.ts`. Otrăvurile `10.3p.py`: 13 / 13.
+
+## 2026-12-05 — Sesiunea principală: unirea 126 (10.3↑p) și recenziile de azi (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la rapoartele liniilor. **Started:** 05.12, 10:36. **Completed:** 05.12, 11:50.
+
+- 10.4↑n (`a1279785`): recenzia 47505190815 (0,47 $) a găsit capătul de pe cerc liber când e prins pe contur; înapoi la
+  linie, cu recomandarea (capătul legat, ca la unealta Rază).
+- **`5e68eefb`** (10.3↑p, `b4eda07e`, PR-ul `#121`): recenzia 47506510935 (1,27 $), un mărunțiș, de reparat în 10.3↑q;
+  porțile liniei verzi; unirea diferă de commit doar prin documente.
+
 ## 2026-12-05 — Felia 10.4↑n: raza din Automată, care rămâne la rotirea cercului (Model: Claude Opus 5.5)
 
 **Prompt:** „am o problema cu cotele, am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza. trebuie sa reparam asta”

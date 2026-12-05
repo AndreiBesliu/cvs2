@@ -1152,6 +1152,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `src/app/optiuniLegare.ts`, cheia `cncvs2.legare`, îl ia de aici, nu din `legareCai.ts`); textele, în `src/app/textLegare.ts`
   (comun cu Verificarea, fără ciclu prin `Editare`). Feliile următoare: 10.3↑p (unealta Noduri), 10.3↑q (felurile legăturii),
   10.3↑r (legarea la import).
+  **„Leagă” în unealta Noduri (ADR 0182, felia 10.3↑p)** gata pe 05.12, în sesiunea cloud a liniei (ramura
+  `wip/10.3p-legare`, din `main` `da61a062`), unită în `main` pe 05.12 (`5e68eefb`), la „porneste si celelalte sesiuni”
+  al owner-ului: cu nodul de capăt al unei căi deschise ales, **Leagă** (înaintea lui Desparte) o unește cu calea al
+  cărei capăt îl atinge, într-un pas de anulare, prin `document.repara` (cererea `legare`, felul `noduri`, în workerul
+  CAM; partenerul, pe firul principal, în `legareCapat.ts`); capetele aceleiași căi o închid; peste un gol sau la un T
+  (mai mult de două capete), butonul e oprit, cu motivul. Documentul rămâne v39. Felia: pornirea +0, totalul +0,8 kB.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2628,6 +2634,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, dimineața (a o sută douăzeci și șasea unire din cloud): **„Leagă” în unealta Noduri (10.3↑p), unită în
+  `main`** (sesiunea principală, ramura `unire-0512a`, din `a7e3f0fe`). Linia tăierii, într-o sesiune cloud nouă,
+  pornită la „porneste si celelalte sesiuni” al owner-ului (05.12), ramura `wip/10.3p-legare`, `b4eda07e`, PR-ul
+  `AndreiBesliu/cvs2#121` (ADR 0182, acceptat pe 21.11), unită în `5e68eefb`: un capăt de cale ales în unealta Noduri se
+  leagă de capătul altei căi pe care îl atinge, într-un pas de anulare. Porțile liniei, verzi pe `b4eda07e` (rapidul
+  47500473030; completul 47500478397: unit 11 899 / 0, e2e 1 215 / 1 215, funcțiile pe emulatoare 146 / 146, paginile 64
+  / 64); unirea diferă de el doar prin DEVLOG și nota sesiunii principale. Otrăvurile 13 / 13. **Recenzia independentă**
+  (47506510935, 1,27 $, 31 de pași): un mărunțiș (toleranța legării lipsă din dependențele căutării partenerului:
+  butonul nu se reface la o toleranță schimbată până la următoarea schimbare a documentului), de reparat de linie în
+  10.3↑q. **Alegerile liniei, cu recomandarea aplicată, la owner:** capetele trebuie să se atingă (peste un gol rămâne
+  „Leagă căile” din panou); capetele aceleiași căi o închid; la un T, butonul e oprit, cu motivul. Tot azi: 10.4↑n (raza
+  la rotirea cercului) a raportat gata, dar recenzia ei a găsit capătul de pe cerc lăsat liber când e prins pe contur
+  (raza greșită la mutarea cercului): linia îl repară înaintea unirii.
 - 02.12.2026, seara (a o sută douăzeci și cincea unire din cloud): **prima recenzie adevărată, din GitHub Actions, și
   reparațiile ei (3.Bg-2), unite în `main`** (sesiunea principală, ramura `unire-0212a`, din `3ee45c05`). Owner-ul a pus
   cheia (în Console: „Somewhere else”, numele `cvs2-github-actions`, Default workspace, 30 de zile; în GitHub: mediul
