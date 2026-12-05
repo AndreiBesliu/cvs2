@@ -49,7 +49,11 @@ export const DESCHIDE_FEREASTRA: { readonly [F in IdFereastra]: string } = {
 /** `cont`: locul butonului Cont (ADR 0116), lângă temă (cererea owner-ului din 01.11), umplut tot de modulul editării. */
 /** `ferestre`: filele ferestrelor aranjamentului (ADR 0132), în ordinea lor; fila ferestrei de acum e apăsată. */
 /** `lucrare`: locul indicatorului lucrării (ADR 0132 §5), umplut de fereastra Mașina, după prima ei deschidere. */
-export const CONTROALE = ['limba', 'unelte', 'cont', 'ferestre', 'lucrare', 'admin'] as const;
+/**
+ * `ajutoare`: locul comutatoarelor Lipire și Grilă cu numele la vedere (ADR 0250, felia 28.1↑e), umplut de modulul editării;
+ * cât un aranjament îl are, ele stau acolo, nu lângă uneltele de desen.
+ */
+export const CONTROALE = ['limba', 'unelte', 'cont', 'ferestre', 'lucrare', 'admin', 'ajutoare'] as const;
 export type IdControl = (typeof CONTROALE)[number];
 
 /**
@@ -66,10 +70,11 @@ export type Grup = { readonly id: string; readonly intrari: readonly Intrare[] }
 
 /**
  * Zonele cu bare: meniul global (sus de tot, în toate ferestrele, ADR 0132), sus (bara de acțiuni a Proiectării), unelte (sus
- * în dreapta), selecția (lângă selecție, pe pânză), jos (starea). Bara selecției își poartă uneltele cu `data-context`,
- * celelalte cu `data-actiune`.
+ * în dreapta), selecția (lângă selecție, pe pânză), jos (starea), panza (pe planșă, în zona liberă, ADR 0250, felia 28.1↑e:
+ * grupul `ajutoare` în colțul de sus, din stânga, grupul `zoom` în colțul de jos, din dreapta). Bara selecției își poartă
+ * uneltele cu `data-context`, celelalte cu `data-actiune`.
  */
-export const ZONE = ['meniu', 'sus', 'unelte', 'selectie', 'jos'] as const;
+export const ZONE = ['meniu', 'sus', 'unelte', 'selectie', 'jos', 'panza'] as const;
 export type IdZona = (typeof ZONE)[number];
 
 /** Docurile panourilor: stânga și dreapta pânzei, de sus în jos. */
@@ -99,7 +104,7 @@ export const COMUTA_PANOU: { readonly [P in IdPanou]: string } = {
 };
 
 /** Zonele care își poartă uneltele cu `data-actiune` (localizatorii e2e le cer unice pe pagină). */
-export const ZONE_CU_DATA_ACTIUNE: readonly IdZona[] = ['meniu', 'sus', 'unelte', 'jos'];
+export const ZONE_CU_DATA_ACTIUNE: readonly IdZona[] = ['meniu', 'sus', 'unelte', 'jos', 'panza'];
 
 /**
  * Șablonul modern (prototipul B, „pânza întâi”, ales de owner pe 13.10): pânza ține tot ecranul, iar zonele plutesc
@@ -148,6 +153,8 @@ export const ARANJAMENT_MODERN: Aranjament = {
       // peste bara principală pe ecranele de laptop. „Toate foile pe pânză” (ADR 0210 §1), lângă ele, doar cu mai multe foi.
       { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { cip: 'jurnal' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }, { actiune: 'vedere.potriveste' }] },
     ],
+    // Insula zoomului din colțul planșei e a feliei 28.5↑ (ADR 0250, ideile turei a zecea); azi, zoomul e jos și pe rotiță.
+    panza: [],
   },
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],

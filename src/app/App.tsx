@@ -1,5 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Panza } from '../canvas/Panza.tsx';
+import { PAS_ZOOM } from '../canvas/gesturi.ts';
 import { treaptaZoom, type Bucata, type FoaieVecina, type GestDesen, type ImaginePeFoaie, type Lipeste, type Vedere } from '../canvas/protocol.ts';
 import { imaginiPentruPanza, useOctetiImagini } from './octetiImagini.ts';
 import type { StareStrat } from '../canvas/StratTraseu.tsx';
@@ -502,6 +503,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     alegeTema(noua);
   };
   const [potrivire, setPotrivire] = useState(0);
+  // Zoomul cerut din butoanele − / + (felia 28.1↑e): pânza îl aplică la fiecare `n` nou.
+  const [zoomCerut, setZoomCerut] = useState({ n: 0, factor: 1 });
   /** Zona pânzei pe care n-o acoperă barele și panourile: foaia se potrivește în ea. */
   const zona = useRef<HTMLDivElement>(null);
   /**
@@ -669,6 +672,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     masina: () => { deschideFereastra('masina'); },
     imprimanta: () => { deschideFereastra('imprimanta'); },
     potriveste: () => { setCadruPotrivire(null); setPotrivire((n) => n + 1); },
+    mareste: () => { setZoomCerut((z) => ({ n: z.n + 1, factor: PAS_ZOOM })); },
+    micsoreaza: () => { setZoomCerut((z) => ({ n: z.n + 1, factor: 1 / PAS_ZOOM })); },
     traseu: () => { comutaTraseu(); },
     'foaia-anterioara': () => { foaiaVecina(-1); },
     'foaia-urmatoare': () => { foaiaVecina(1); },
@@ -1488,6 +1493,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         return <div className="loc-admin" id="loc-admin" />;
       case 'lucrare':
         return <div className="loc-lucrare" id="loc-lucrare" />;
+      case 'ajutoare':
+        // Lipire și Grilă cu numele, pe planșă (felia 28.1↑e): le pune modulul editării, care le ține starea.
+        return <div className="loc-ajutoare" id="loc-ajutoare" />;
       case 'ferestre':
         // Fila ferestrei de acum poartă `aria-current`; fiecare filă e acțiunea ei, deci și în paletă și în manual.
         return (
@@ -1726,6 +1734,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             onMutare={(dx, dy) => { ruleazaDocument('document.muta-selectia', context({ deplasare: () => ({ dx, dy }) })); }}
             zona={zona}
             potrivire={potrivire}
+            zoomCerut={zoomCerut}
             cutie={cutieSelectie}
             onCursor={cursor.scrie}
             onScara={scara.scrie}
@@ -1806,6 +1815,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         </div>
         <div className="doc doc-stanga" inert={acoperita}>{aranjament.docuri.stanga.map(panou)}</div>
         <div className="zona-libera" ref={zona} aria-hidden="true" />
+        {/*
+          Ce stă pe planșă (felia 28.1↑e): o cutie peste zona liberă, cât ea, care lasă clicul să treacă spre pânză; grupurile
+          ei (Lipire și Grilă, zoomul) stau în colțurile ei. Doar în Proiectare și doar dacă aranjamentul are ceva acolo.
+        */}
+        {aranjament.zone.panza.length > 0 && !acoperita && (
+          <div className="pe-panza" role="toolbar" aria-label={t('bara.panza')}>{grupuri('panza')}</div>
+        )}
         <div className="doc doc-dreapta" inert={acoperita}>{aranjament.docuri.dreapta.map(panou)}</div>
         {/*
           Fereastra Mașina (ADR 0132 §4), sub meniu, peste Proiectare: montată la prima deschidere și ținută montată după

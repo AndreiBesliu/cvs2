@@ -29,7 +29,9 @@ test('Atelierul trece de verificare: fiecare acțiune e în registru, nimic de d
 });
 
 test('Atelierul nu pierde nimic față de Insule: aceleași acțiuni, controale, cipuri, panouri și ferestre, doar așezate altfel', () => {
-  assert.deepEqual(intrari(ARANJAMENT_ATELIER), intrari(ARANJAMENT_MODERN));
+  // În plus, doar ce stă pe planșă (felia 28.1↑e): zoomul cu un pas și locul lui Lipire și Grilă cu numele.
+  const PE_PLANSA = ['actiune:vedere.mareste', 'actiune:vedere.micsoreaza', 'control:ajutoare'];
+  assert.deepEqual(intrari(ARANJAMENT_ATELIER), [...intrari(ARANJAMENT_MODERN), ...PE_PLANSA].sort());
   assert.deepEqual(panouri(ARANJAMENT_ATELIER), panouri(ARANJAMENT_MODERN));
   assert.deepEqual(ARANJAMENT_ATELIER.ferestre, ARANJAMENT_MODERN.ferestre);
   // Căutarea comenzilor rămâne în meniul global: orice acțiune a registrului e la îndemână și din paletă.
@@ -68,4 +70,20 @@ test('tăierea din butoane mari (felia 28.1↑d): doar Atelierul; Insulele răm�
   assert.equal(ARANJAMENT_MODERN.taierea, 'lista');
   // „Trimite la mașină” e o acțiune a registrului: în paletă în orice aranjament, nu doar în panoul Atelierului.
   assert.ok(REGISTRU.has('export.trimite'));
+});
+
+test('pe planșă (felia 28.1↑e): Lipire și Grilă cu numele sus, zoomul mare jos; „Arată toată foaia” a trecut de jos acolo', () => {
+  assert.deepEqual(ARANJAMENT_ATELIER.zone.panza.map((g) => [g.id, g.intrari.map(cheieIntrare)]), [
+    ['ajutoare', ['control:ajutoare']],
+    ['zoom', ['actiune:vedere.mareste', 'actiune:vedere.micsoreaza', 'actiune:vedere.potriveste']],
+  ]);
+  const potriveste = ARANJAMENT_ATELIER.zone.panza[1]?.intrari[2];
+  assert.ok(potriveste && 'actiune' in potriveste && potriveste.aspect === 'principal');
+  const jos = ARANJAMENT_ATELIER.zone.jos.flatMap((g) => g.intrari.map(cheieIntrare));
+  assert.ok(!jos.includes('actiune:vedere.potriveste'));
+  // Restul barei de jos, la fel ca în Insule.
+  const josInsule = ARANJAMENT_MODERN.zone.jos.flatMap((g) => g.intrari.map(cheieIntrare)).filter((k) => k !== 'actiune:vedere.potriveste');
+  assert.deepEqual(jos, josInsule);
+  // Insulele n-au nimic pe planșă: insula zoomului lor e a feliei 28.5↑.
+  assert.deepEqual(ARANJAMENT_MODERN.zone.panza, []);
 });
