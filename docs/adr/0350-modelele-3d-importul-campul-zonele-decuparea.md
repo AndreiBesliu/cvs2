@@ -387,6 +387,23 @@ Gata pe 05.12.2026, fără interfață (rolul „Model 3D”, rândurile exportu
   `test/unit/document.v40.oracol.test.ts` (scrisă întâi, roșie pe aplicația v39), cazurile `VALIDE_V40` / `REFUZATE_V40`,
   corpusul de aur la v40 (vaza degroșată și finisată).
 
+## Implementarea (20.1↑d-2): modelul se taie din aplicație
+
+Gata pe 05.12.2026.
+
+- **Câmpul pe firul principal** (`src/app/campuriModel.ts`, adus la cerere): pentru fiecare model degroșat sau finisat pe foaie
+  (`modeleFinisare`), rețeaua se citește din baza modelelor, câmpul conservativ se face în workerul modelului (cererea `camp`,
+  toată grila, la celula și așezarea din document) și se pune printre resursele CAM-ului, sub `cheieCampModel`. Resursele
+  exportului, ale traseului și ale simulării trec printr-un singur loc (`resurse`, `src/ui/actiuniExportCalcul.ts`). O rețea
+  lipsă sau octeții stricați nu dau nimic: lucrarea refuză atunci, cu motivul rețelei lipsă.
+- **Rolurile:** o piesă doar cu modele (sau cu modele și reliefuri) primește rolurile reliefului, finisarea și „Relief 3D”
+  (`analiza`, `src/model/rol.ts`); cu un contur alături, rolurile contururilor, ca la relief.
+- **Rândurile exportului** iau celula și centrul modelului, ca la relief (`src/app/ExportConectat.tsx`).
+- **Probele:** `test/unit/model3d.campuri.test.ts` (câmpul celulă cu celulă față de `campConservativ`, două așezări, rețeaua
+  lipsă, octeții stricați, programul), rolurile în `model3d.program.test.ts`, vaza din corpusul de aur trecută prin lucrare,
+  e2e-ul din `test/e2e/model3d.spec.ts` (STL → „Relief 3D” → fereastra exportului → G-code, nimic sub baza modelului).
+- **Corpusul de aur:** vaza v40 se taie până la fundul plăcii (18 mm), ca în §3; înainte avea 26 mm, iar lucrarea o refuza.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
