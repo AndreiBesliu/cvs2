@@ -37,8 +37,9 @@ o('P09', PG, "        forma: 'v', margine: 'inauntru',", "        forma: 'v', ma
 o('P10', TX, 'export const ABATERE = 0.005;', 'export const ABATERE = 0.01;', 'placa17', 'arcul pe 10 bucăți, nu pe 16')
 o('P11', TX, '    const y = mY.lo + (k + 0.5) * dist;', '    const y = mY.lo + (k + 0.4) * dist;', 'placa17',
   'primul rând nu la jumătate de distanță')
-o('P12', TX, '  const n = Math.max(1, Math.ceil(H / p.pasLateral - EPS));', '  const n = Math.max(1, Math.floor(H / p.pasLateral + 1 - EPS));', 'placa17',
-  'un rând în plus când înălțimea e un multiplu de distanță')
+# P12 de la prima rulare (Math.floor(H / s + 1 − EPS)) era echivalentă: dă ⌈H / s − EPS⌉ pentru orice H. Înlocuită cu numărarea în jos.
+o('P12', TX, '  const n = Math.max(1, Math.ceil(H / p.pasLateral - EPS));', '  const n = Math.max(1, Math.floor(H / p.pasLateral + EPS));', 'placa17',
+  'rândurile numărate în jos: pe B, 8 la 4,44, peste distanța cerută (4)')
 o('P13', TX, "            taie(j === N ? B : lume(x0 + (x1 - x0) * u, r.y), j === N ? 0 : -4 * d * u * (1 - u));",
   "            taie(j === N ? B : lume(x0 + (x1 - x0) * u, r.y), j === N ? 0 : -d * Math.sin(Math.PI * u));", 'placa17',
   'scobitura pe sinus, nu pe parabolă: 0,71 la un sfert pe drum, nu 0,75')
