@@ -1164,7 +1164,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   se întâlnesc sunt refuzate cu motiv, fără să cadă pe linie. La import (SVG și PDF), bifa „Leagă capetele la import”
   (oprită implicit, ținută în browser) lipește doar capetele, fără linii peste goluri; la PDF, doar căile de pe același
   strat (la SVG, numele e `id`-ul elementului, deci toate); un lanț închis se judecă după arie. Documentul rămâne v40.
-  Urmează 10.3↑r-2 (mărunțișurile recenziei: numele căii legate, refuzurile pierdute, textul capetelor coliniare).
+  **10.3↑r-2 (mărunțișurile recenziei lui 10.3↑q–r)** gata pe 05.12, pe aceeași ramură, unită în `main` pe 05.12
+  (`e10f083b`): calea legată la import poartă numele căii celei mai devreme din fișier; o legare reușită spune și
+  punțile refuzate, la „Nelegate” (nu se întâlnesc, coliniare, nu încape, transformarea, degenerate); capetele pe
+  aceeași dreaptă, spre gol, au refuzul `coliniare` („alege linia”) la prelungire, racordare și teșitură. Documentul
+  rămâne v40. Mesajul „Nelegate” nu are încă probă (recenzia): de luat în felia următoare a liniei.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2686,6 +2690,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, seara (a o sută treizeci și cincea unire din cloud): **10.3↑r-2 (mărunțișurile recenziei lui 10.3↑q–r),
+  unită în `main`** (sesiunea principală, ramura `unire-0512q`, din `6321a669`). Linia tăierii, `95231e74`, PR-ul
+  `AndreiBesliu/cvs2#129`, unită în `e10f083b`: numele căii legate la import, punțile refuzate spuse lângă o legare
+  reușită, refuzul nou `coliniare`; otrăvurile 28 / 28 (10.3q) și 17 / 17 (10.3r). Recenzia (47547021020, 0,65 $): un
+  mărunțiș, mesajul „Nelegate” din `textLegare.ts` fără probă, pentru felia următoare a liniei. Porțile: completul
+  unirii (47547386226), verde: unit 11 989 (11 977 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 241 / 1 241, funcțiile
+  pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,0 kB (cu ușa și cu Atelierul 121,8 / 125), totalul
+  1 080,0 / 1 200. Documentul, serverul și programul, neschimbate. **Tot atunci:** linia frezelor primește ADR-urile
+  0390–0399 (laserul și restul etapei 17; 0380–0389 e rezervat reliefului); lotul ei 17.A↑a–e (textura, v41) s-a ciocnit
+  în corpusul de aur cu unirea 134 (v40-ul vazei schimbat), deci se întoarce la linie, care aduce `main` și reface v41.
 - 05.12.2026, seara (a o sută treizeci și patra unire din cloud): **„3D din modele”: modelul 3D se taie din aplicație
   (20.1↑d-2), unit în `main`** (sesiunea principală, ramura `unire-0512p`, din `dafed3f3`). Linia „3D din modele”,
   ramura `wip/20.1-modele3d`, `8780caf0`, PR-ul `AndreiBesliu/cvs2#123` (ADR 0350 §4; la „continua cu 20.1↑d-2” al

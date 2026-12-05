@@ -19474,3 +19474,13 @@ că punctul pus pe contur cu Ctrl dă cota obișnuită doar cu „Cotele noi sun
   11 987 (12 sărite, pe Linux), e2e 1 241 / 1 241, emulatoarele 146 / 146 și 64 / 64; diferă de stivă doar prin
   documente.
 - 10.3↑r-2 (`95231e74`, PR-ul `#129`): rapidul și completul 47539054020, verzi; recenzia 47547021020, în lucru.
+
+## 2026-12-05 — Sesiunea principală: unirea 135 (10.3↑r-2); 3.Cw în stivă; frezele, întoarse (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi. **Started:** 05.12, 19:20. **Completed:** 05.12, 19:55.
+
+- **`e10f083b`** (10.3↑r-2, `95231e74`, PR-ul `#129`): recenzia 47547021020 (0,65 $, un mărunțiș, pentru linie);
+  completul unirii 47547386226, verde.
+- 3.Cw (`d923a6f8`): recenzia 47548121041 (1,26 $, două mărunțișuri, pentru 3.Cw-2); stiva `unire-0512r` în CI.
+- 17.A↑a–e (`bb31def9`, `10facae3`): ciocnire în `test/fixtures/documente/corpus.json` (v40 schimbat de unirea 134),
+  întoarsă liniei; recenzia 47550282349 pornită; ADR-urile 0390–0399, ale liniei frezelor.
