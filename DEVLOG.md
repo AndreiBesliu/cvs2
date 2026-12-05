@@ -19284,3 +19284,11 @@ sesiuni” al owner-ului din 05.12. **Started:** 05.12, 10:15. **Completed:** 05
   Manualul, ADR 0330, fișa etapei 3, nota liniei.
 - **După recenzia independentă (rularea 47505190815):** raza din Automată doar cu ambele capete legate (un capăt lipit pe
   contur, cu Ctrl, e liber și n-ar urma mutarea cercului); proba în `cote.cerc.spec.ts`, căzută întâi; otrava E04; 11 / 11.
+
+## 2026-12-05 — Sesiunea principală: unirile 128 (3.Cv) și 129 (10.4↑n) (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare, la porțile verzi ale stivei. **Started:** 05.12, 14:20. **Completed:** 05.12, 14:45.
+
+- **`efaf26fb`** (3.Cv, `1d33a570` = `c819b718` + acceptarea ADR 0289, PR-ul `#124`) și **`a92b873c`** (10.4↑n,
+  `d0b71c5`, PR-ul `#120`), pe completul stivei `unire-0512e` (47514484015, verde); unirea diferă de stivă doar prin
+  documente.

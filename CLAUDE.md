@@ -1894,6 +1894,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (boolean, tăiere, reparație) își lasă cotele dezlegate, ca înainte. Comanda cotelor e `comandaCoteSterse`
   (`src/ui/actiuniDocument.ts`), în lotul ștergerii. **O probă e2e care vrea o cotă dezlegată o face mutând forma pe o
   foaie nouă** (`cote.lungime.spec.ts`), nu ștergând-o. Documentul și serverul, neatinse.
+  **Raza din Automată, care rămâne la rotirea cercului (ADR 0330, „Cererea owner-ului din 05.12.2026”, felia 10.4↑n)**
+  gata pe 05.12, în sesiunea cloud a liniei cotelor, repornită pentru ea (ramura `wip/10.4-cote-n`), unită în `main` pe
+  05.12 (`a92b873c`), la cererea owner-ului („am trasat o raza, dar, daca rotesc cercul ea nu se pastreaza”): cota din
+  captura lui era orizontală (Automată alegea felul după locul liniei, iar cadranul urmează axele elementului, deci la
+  rotire arăta r · cos 30°). Acum, în Automată, centrul unui cerc sau arc și un punct **legat** de pe el (cadran, vârf,
+  mijloc), în orice ordine, dau o rază, cu centrul întâi (`centrulRazei`, `src/model/cote.ts`); un capăt liber, pus pe
+  contur cu Ctrl, dă felul de până acum, cât setarea „legate” e pornită. Cadranele rămân pe axele elementului; cotele
+  deja puse, neschimbate. Documentul rămâne v39. Urmează 10.4↑n-2 (Shift dă „aliniată oricum” și între centru și cerc;
+  manualul, punctul numit).
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -2108,6 +2117,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `firebase.json`). Cu ele, ADR 0342 are toate feliile. Următoarea versiune a pachetului e 18.58.0. Proba pe K1C (o
   decorațiune și o rotiță tipărite din cvs2, alături de aceleași feliate în OrcaSlicer) e a owner-ului. Feliile:
   pornirea +0,1 kB (114,3; cu ușa și cu Atelierul 121,0 / 125), totalul +4,3 kB (1 071,2 / 1 200).
+  **Locașurile dedesubt pe forma din cvs2 (ADR 0289, felia 3.Cv; Easy 3Draw 18.58.0)** gata pe 05.12, pe linia
+  atelierului, unită în `main` pe 05.12 (`efaf26fb`), la „porneste si celelalte sesiuni” al owner-ului; ADR 0289
+  acceptat de owner în sesiunea liniei („ok, mergem cu recomandările”): la „Din cvs2”, „Dedesubt: Plin / Cu locașuri”
+  (implicit Plin, piesa de azi, la octet): locașuri rotunde pe grila știfturilor, doar unde încap întregi, cu 0,8 mm de
+  material în jur, raza știftului LEGO plus jocul de locaș din calibrare, adâncimea din profil, deci forma are cel puțin
+  2,9 mm; grila centrată se alege întâi după locașuri; câte o prindere `locas` pe fiecare. Doar pachetul extensiei;
+  următoarea versiune, 18.59.0. Intervalul ADR al pluginului (0280–0289) e plin: linia ia de acum din 0343–0349. Proba
+  pe imprimantă (o formă cu locașuri peste o placă LEGO), la owner.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2643,6 +2660,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 05.12.2026, după-amiaza (a o sută douăzeci și opta și a o sută douăzeci și noua unire din cloud): **locașurile
+  dedesubt pe forma din cvs2 (3.Cv, Easy 3Draw 18.58.0) și raza din Automată care rămâne la rotirea cercului (10.4↑n),
+  unite în `main`** (sesiunea principală, ramura `unire-0512h`, din `38a327fe`). **3.Cv** (linia atelierului,
+  `c819b718`, cu acceptarea ADR 0289 deasupra, `1d33a570`, doar documente; PR-ul `AndreiBesliu/cvs2#124`), unită în
+  `efaf26fb`: recenzia 47513934197 (0,85 $), nimic; otrăvurile 28 / 28. **10.4↑n** (linia cotelor, `d0b71c5`, PR-ul
+  `#120`), unită în `a92b873c`: prima recenzie (47505190815, 0,47 $) a găsit capătul de pe cerc liber când e pus pe
+  contur cu Ctrl (raza greșită la mutarea cercului), reparat de linie (raza doar cu ambele capete legate); recenzia nouă
+  (47514468890, 0,65 $), două mărunțișuri, pentru 10.4↑n-2 (Shift „aliniată oricum”; manualul, punctul numit);
+  otrăvurile 11 / 11. Porțile: completul stivei `unire-0512e` (peste 20.1↑d-1) 47514484015, verde: unit 11 936 / 0 (12
+  sărite, pe Linux), e2e 1 220 / 1 220, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 114,3 kB (cu ușa
+  și cu Atelierul 121,0 / 125), totalul 1 073,0 / 1 200. Unirea diferă de stivă doar prin documente. Documentul rămâne
+  v40; nimic pe server.
 - 05.12.2026, la prânz (a o sută douăzeci și șaptea unire din cloud): **3D din modele: finisarea și degroșarea pe un
   model în CAM (20.1↑d-1), unită în `main`; documentul trece pe v40** (sesiunea principală, ramura `unire-0512c`, din
   `f14625be`). Linia „3D din modele”, ramura `wip/20.1-modele3d`, `c69b541f`, PR-ul `AndreiBesliu/cvs2#123` (ADR 0350

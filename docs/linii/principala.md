@@ -165,6 +165,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 14:40: 3.Cv și 10.4↑n unite în `main`** (`efaf26fb`, `a92b873c`, unirile 128 și 129, PR-urile `#124` și
+  `#120`), pe completul stivei `unire-0512e` (47514484015, verde). Liniile anunțate: cotele pornesc 10.4↑n-2 din `main`.
 - **05.12, 14:10: 20.1↑d-1 unită în `main`** (`2a43e1cb`, unirea 127, PR-ul `#123`; documentul v40, un câmp nou ia v41).
   Recenzia a doua (2,06 $): două mărunțișuri, pentru d-2. Prima recenzie căzuse la limita de cheltuieli a contului API,
   ridicată de owner la 75 $. **În CI:** stiva `unire-0512e` (3.Cv, cu acceptarea ADR 0289, și 10.4↑n); **înapoi la
