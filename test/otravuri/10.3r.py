@@ -45,6 +45,11 @@ o('R14', C, ", o.leaga === true, true);\n  const c = comune(f, l.cai, r.marime);
 o('R15', L, "      if (!(Math.abs(arieCuSemn({ inchis: true, varfuri })) > tol * tol)) continue;\n", "      if (varfuri.length < 3) continue;\n", 'import',
   'judecata după numărul vârfurilor: două semicercuri rămân deschise')
 
+# Felia 10.3↑r-2: numele căii legate e al celei mai devreme din fișier.
+o('R16', L, "    inLoc.set(kPrima, { ...(cai[kPrima] as CaleImport), varfuri, inchis });",
+  "    inLoc.set(kPrima, { ...(cai[des[(L[0] as { i: number }).i] as number] as CaleImport), varfuri, inchis });", 'import',
+  'numele e al primei căi din lanț')
+
 SETURI = {
     'import': ['test/unit/legare.import.test.ts'],
 }
