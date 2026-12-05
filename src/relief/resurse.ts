@@ -16,10 +16,15 @@ export type StratResursa = { readonly text: string; readonly octeti: Readonly<Re
  */
 export type CampModelResursa = { readonly camp: { readonly nx: number; readonly ny: number; readonly v: Float32Array } };
 /**
+ * Câmpul unui model care n-a putut fi făcut, deși rețeaua e în browser (workerul căzut sau peste termen, o grilă refuzată, un
+ * răspuns cu alte rânduri decât cele cerute): motivul, spus de lucrare (felia 20.1↑d-2, după recenzie).
+ */
+export type CampModelLipsa = { readonly motivCamp: string };
+/**
  * Straturile aduse, după amprenta hărții lor (`StratRelief.dale`), și câmpurile modelelor, după cheia lor
  * (`cheieCampModel`, „model:…”).
  */
-export type ResurseRelief = Readonly<Record<string, StratResursa | CampModelResursa>>;
+export type ResurseRelief = Readonly<Record<string, StratResursa | CampModelResursa | CampModelLipsa>>;
 
 /**
  * Compusul unui relief (doar straturile vizibile, de jos în sus, ADR 0310 §1) din resurse; sau amprentele care lipsesc (o
