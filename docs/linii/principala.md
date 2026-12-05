@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **05.12, 11:45: 10.3↑p unită în `main`** (`5e68eefb`, unirea 126, PR-ul `#121`); recenzia (1,27 $): un mărunțiș, de
+  reparat în 10.3↑q. **10.4↑n, oprită înaintea unirii:** recenzia (47505190815, 0,47 $) a găsit capătul de pe cerc liber
+  când e prins pe contur; linia repară, apoi o recenzie nouă.
 - **05.12, 10:10–10:30: celelalte linii, la „porneste si celelalte sesiuni” al owner-ului** (spus după lista mea cu ce
   mai au de făcut sesiunile). Pornite: **20.1↑d** (degroșarea și finisarea modelului 3D; sesiunea liniei, cu mesajul;
   **v40 rezervat pentru ea**, următorul număr v41); **10.3↑p–r** (legarea căilor: „Leagă” în Noduri, felurile legăturii,
