@@ -5,6 +5,7 @@ import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { amprentaRetea } from '../../src/model3d/retea.ts';
 import { citesteStl } from '../../src/model3d/stl.ts';
 import { documentSalvat } from './ajutor-document.ts';
+import { rolRelief3d } from './ajutor-relief.ts';
 
 /**
  * Fereastra „Model 3D” în aplicația construită (ADR 0350 §8, felia 20.1↑c): un `.stl` ales în „Importă…” se citește în
@@ -154,7 +155,7 @@ test('„Importă” pune piesa: forma `model` în document, rețeaua în baza m
   await expect(m).toContainText('48');
   await expect(m).toContainText('40.00 × 40.00 × 12.00 mm');
   await expect(m).toContainText('0.05 mm');
-  await expect(m).toContainText('nu se taie încă');
+  await expect(m).toContainText('rolul „Model 3D” din Tăierea');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   // Un pas de anulare: piesa pleacă.
   await page.keyboard.press('Control+z');
@@ -231,4 +232,52 @@ test('curățarea de la pornire: rețelele vechi pe care nu le folosește niciun
   });
   // M2: veche și nefolosită, pleacă (dovada că a rulat curățarea). M1: a altui proiect. M3: pusă acum (plasa de o zi).
   await expect.poll(ramase, { timeout: 40_000 }).toEqual([M1, M3]);
+});
+
+test('un model pus pe planșă se taie (felia 20.1↑d-2): rolul „Model 3D” din Tăierea, rândurile exportului, G-code-ul din câmpul rețelei', async ({ page }) => {
+  // Importul, rolul, fereastra exportului și calculul câmpului în două workere: ~10 s singură, mai mult pe un runner încărcat.
+  test.setTimeout(90_000);
+  await deschide(page, 'trepte.stl');
+  // O precizie mai grosieră (0,5 mm: 80 × 80 de celule), ca proba să fie scurtă; câmpul e tot cel conservativ.
+  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').press('Enter');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Pe un model, rolul „Relief 3D” se numește „Model 3D” (ADR 0350 §4), cu aceleași operații.
+  const lista = page.locator('select[data-camp="rol"]'), buton = page.locator('button[data-rol="relief3d"]');
+  await expect(lista.locator('option[value="relief3d"]').or(buton)).toHaveText(/^Model 3D \(degroșare și finisare\)$/i);
+  await rolRelief3d(page);
+  await expect(page.locator('[data-nod="operatie"]')).toHaveCount(2);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const deg = page.locator('[data-nav-op][data-fel="degrosare"]'), fin = page.locator('[data-nav-op][data-fel="finisare"]');
+  await expect(deg.locator('[data-loc]')).toHaveText('1');
+  await expect(fin.locator('[data-loc]')).toHaveText('2');
+  await fin.locator('[data-nav]').click();
+  // Celula rândului e a modelului: pe 0,5 mm, pasul lateral se rotunjește în jos la celule întregi (ADR 0314).
+  await expect(page.locator('[data-fisa="op"][data-fel="finisare"] [data-nota="relief-pas-folosit"]')).toContainText('o celulă de 0,5 mm');
+  // Modelul stă în colțul foii, deci freza (cu raza ei) iese din foaie: confirmarea, apoi Exportă.
+  await page.locator('[data-buton="exporta"]').click();
+  const iesire = page.getByTestId('iesire-foaie');
+  await expect(iesire).toBeVisible({ timeout: 30_000 });
+  await iesire.getByRole('checkbox').check();
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  const z = { d: [] as number[], f: [] as number[] };
+  let bloc: 'd' | 'f' | null = null;
+  for (const l of text.split('\n')) {
+    if (/^\(.*degrosarea reliefului/.test(l)) bloc = 'd';
+    else if (/^\(.*finisarea reliefului/.test(l)) bloc = 'f';
+    const m = /^G1\b.*Z(-?\d+(?:\.\d+)?)/.exec(l);
+    if (m && bloc) z[bloc].push(Number(m[1]));
+  }
+  // Vârful treptelor (12 mm) la fața plăcii: nimic sub baza modelului (−12), degroșarea cu adaosul de 0,5 deasupra ei.
+  expect(z.d.length).toBeGreaterThan(20);
+  expect(z.f.length).toBeGreaterThan(20);
+  expect(Math.min(...z.f)).toBeGreaterThanOrEqual(-12.0001);
+  expect(Math.min(...z.d)).toBeGreaterThanOrEqual(-11.5001);
+  expect(Math.max(...z.f)).toBeLessThanOrEqual(0.0001);
+  expect(text.indexOf('degrosarea reliefului')).toBeLessThan(text.indexOf('finisarea reliefului'));
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

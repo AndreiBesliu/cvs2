@@ -145,3 +145,51 @@ test('câmpul lipsă: refuzul spune rețeaua, cu numele fișierului; fără mode
   assert.ok(!r.ok && /rețeaua modelului „semisfera\.stl” nu e în acest browser/.test(r.motiv), r.ok ? 'primit' : r.motiv);
   assert.deepEqual(modeleFinisare(doc(f, [op({})]), 0), []);
 });
+
+test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relief 3D”; operațiile lor trec de ușă și sunt recunoscute', async () => {
+  const { roluriOferite, operatiiPentruRol, rolPiesei } = await import('../../src/model/rol.ts');
+  const f = await forma();
+  const gol: Document = { ...doc(f, []), piese: doc(f, []).piese.map((p) => ({ ...p, radacina: { ...p.radacina, copii: (p.radacina as { copii: unknown[] }).copii.slice(1) } as typeof p.radacina })) };
+  const p = gol.piese[0]!;
+  assert.deepEqual(roluriOferite(p), ['finisare', 'relief3d']);
+  for (const rol of ['finisare', 'relief3d'] as const) {
+    const ops = operatiiPentruRol(gol, p, rol);
+    assert.ok(ops);
+    assert.deepEqual(ops.map((o) => [o.tip, o.noduri]), rol === 'finisare' ? [['finisare', ['m']]] : [['degrosare', ['m']], ['finisare', ['m']]]);
+    const d = { ...gol, piese: [{ ...p, operatii: ops }] };
+    const r = incarca(structuredClone(d));
+    assert.ok(r.ok, r.ok ? '' : r.motiv);
+    assert.equal(rolPiesei(d.piese[0]!), rol);
+  }
+  // Cu un contur alături, rolurile contururilor (ca la relief): modelul nu intră în profil.
+  const amestec = doc(f, []).piese[0]!;
+  assert.ok(!roluriOferite(amestec).includes('finisare'));
+  assert.ok(roluriOferite(amestec).includes('exterior'));
+});
+
+test('pe o piesă doar cu modele, rolul „Relief 3D” se numește „Model 3D” (ADR 0350 §4); pe un relief, nu', async () => {
+  const { doarModele } = await import('../../src/model/rol.ts');
+  const { readFileSync } = await import('node:fs');
+  const r = incarca(JSON.parse(readFileSync('test/fixtures/documente/asteptat/v40-proiect.json', 'utf8')));
+  if (!r.ok) assert.fail(r.motiv);
+  const piesa = (id: string) => r.doc.piese.find((p) => p.id === id)!;
+  assert.equal(doarModele(piesa('vaza')), true);
+  assert.equal(doarModele(piesa('medalion')), false);
+  assert.ok(r.doc.piese.filter((p) => p.id !== 'vaza').every((p) => !doarModele(p)));
+});
+
+test('vaza din corpusul de aur (v40) e o mostră care se taie: fără rețea, lucrarea refuză doar pentru rețeaua lipsă, nu pentru adâncime', async () => {
+  const { readFileSync } = await import('node:fs');
+  const r = incarca(JSON.parse(readFileSync('test/fixtures/documente/asteptat/v40-proiect.json', 'utf8')));
+  if (!r.ok) assert.fail(r.motiv);
+  // Doar vaza, pe foaia ei: celelalte piese (reliefurile, fără dalele lor în Node) s-ar refuza înaintea ei.
+  const foaie = r.doc.foi.find((f) => f.instante.some((i) => i.piesa === 'vaza'));
+  assert.ok(foaie);
+  const doar: Document = {
+    ...r.doc, piese: r.doc.piese.filter((x) => x.id === 'vaza'),
+    foi: [{ ...foaie, instante: foaie.instante.filter((i) => i.piesa === 'vaza') }],
+  };
+  const p = programDinDocument(doar, REGIM_IMPLICIT, 0, false, undefined, {});
+  assert.ok(!p.ok, 'fără rețea nu iese program');
+  assert.match(p.motiv, /rețeaua modelului „[^”]+” nu e în acest browser/);
+});

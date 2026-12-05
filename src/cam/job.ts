@@ -223,6 +223,7 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
     if (r.forma.tip === 'model') {
       // Modelul 3D (ADR 0350 §4, felia 20.1↑d): câmpul lui, adus de firul principal, la celula lui.
       const x = (resurse ?? {})[cheieCampModel(r.forma)], camp = x && 'camp' in x ? x.camp : undefined;
+      if (x && 'motivCamp' in x) return { ok: false, motiv: `${r.idLume}: câmpul modelului „${r.forma.fisier}” nu s-a putut face: ${x.motivCamp}` };
       if (!camp) return { ok: false, motiv: `${r.idLume}: rețeaua modelului „${r.forma.fisier}” nu e în acest browser: importă din nou fișierul sau deschide proiectul unde a fost importat` };
       reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice, fin.planZero));
       continue;
