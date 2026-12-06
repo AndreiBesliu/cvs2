@@ -67,6 +67,7 @@ export const enCarcasa = {
   'cont.plan.gratuit': 'Free plan, given by the team: all functions.',
   'cont.plan.personal': 'App staff: all functions.',
   'cont.plan.abonament': 'Paid subscription: the functions of the chosen tier.',
+  'cont.plan.abonament-incheiat': 'The subscription has ended: G-code export and the sender are stopped.',
   'cont.plan.expirat': 'The trial has ended: G-code export and the sender are stopped.',
   'cont.plan.dezactivat': 'The account is deactivated: G-code export and the sender are stopped.',
   'cont.offline': { one: 'Without internet, the rights last {n} day from the last confirmation; then the app asks for a connection.', other: 'Without internet, the rights last {n} days from the last confirmation; then the app asks for a connection.' },

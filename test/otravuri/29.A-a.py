@@ -50,7 +50,7 @@ o('A15', AB, "  if (typeof r['cod'] !== 'string' || !RE_COD.test(r['cod'])) p.ad
 o('A16', AB, "  if (!stripeId(n['stripeProdus'], 'prod')) p.add('nivel-stripe');", '', 'u', 'id-ul produsului Stripe nejudecat')
 o('A17', AB, "    else if (!stripeId(x['stripe'], 'price')) p.add('nivel-stripe');", '', 'u', 'id-ul prețului Stripe nejudecat')
 o('A18', AB, "  if (new Set(ids).size !== ids.length) p.add('nivel-dublu');", '', 'u', 'două niveluri cu același id')
-o('A19', AB, "  const coduri = reduceri.map((r) => (obiect(r) && typeof r['cod'] === 'string' ? r['cod'].toUpperCase() : null));",
+o('A19', AB, "  const coduri = reduceri.map((r) => (obiect(r) && typeof r['cod'] === 'string' ? r['cod'] : null));",
   "  const coduri = reduceri.map((r) => (obiect(r) ? r['id'] : null));", 'u', 'două reduceri cu același cod')
 o('A20', AB, "  if (!Array.isArray(n) || !n.every((x) => typeof x === 'string' && niveluri.has(x)) || new Set(n).size !== n.length) p.add('reducere-niveluri');",
   "  if (!Array.isArray(n)) p.add('reducere-niveluri');", 'u', 'o reducere pe un nivel care nu există')
@@ -64,8 +64,8 @@ o('A24', CT, "((d.plan === 'proba' || d.plan === 'abonament') && d.pana !== null
 o('A25', CT, "    && (d['pana'] === null ? d['plan'] !== 'abonament' : numarBun(d['pana'])) && numarBun(d['calculatLa'])",
   "    && (d['pana'] === null || numarBun(d['pana'])) && numarBun(d['calculatLa'])", 'u',
   'un abonament fără sfârșit e un drept bun')
-o('A26', CT, "  return { plan, capabilitati: capabilitati ? [...capabilitati] : capabilitatiPlan(plan), pana: cuPana ? pana : null, calculatLa: acum, zileOffline };",
-  "  return { plan, capabilitati: capabilitatiPlan(plan), pana: cuPana ? pana : null, calculatLa: acum, zileOffline };", 'u',
+o('A26', CT, "  return plan === 'abonament' && nivel ? { ...d, capabilitati: [...nivel.capabilitati], nivel: nivel.id } : d;",
+  "  return plan === 'abonament' && nivel ? { ...d, nivel: nivel.id } : d;", 'u',
   'dreptul ignoră capabilitățile nivelului')
 
 SETURI = {

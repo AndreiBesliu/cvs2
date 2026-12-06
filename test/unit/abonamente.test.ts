@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
 import { capabilitatiPlan, dreptBun, dreptDin, dreptLaZi, permite, ZI_MS, type Drept } from '../../shared/conturi.ts';
 import {
-  abonamentInVigoare, CATALOG_PORNIRE, catalogDin, GRATIE_IMPLICITA, planCuAbonament, problemeCatalog, type Abonament, type Catalog, type ProblemaCatalog,
+  abonamentDin, abonamentInVigoare, CATALOG_PORNIRE, catalogDin, dreptCalculat, GRATIE_IMPLICITA, planCuAbonament, problemeCatalog,
+  zileGratieDin, type Abonament, type Catalog, type ProblemaCatalog,
 } from '../../shared/abonamente.ts';
 
 const T0 = Date.UTC(2026, 11, 6, 12, 0);
@@ -81,7 +82,7 @@ test('judecata catalogului: un catalog bun trece întreg; fiecare greșeală are
     assert.ok(problemeCatalog(x).includes(cod), `${cod}: ${JSON.stringify(problemeCatalog(x))}`);
     assert.equal(catalogDin(x), null, cod);
   }
-  // Codurile se compară fără majuscule; o reducere fără niveluri merge pe toate; suma fixă, în cenți.
+  // O reducere fără niveluri merge pe toate; suma fixă, în cenți.
   assert.deepEqual(problemeCatalog(cu((c) => { c.reduceri.push(reducere({ niveluri: [], fel: 'suma', valoare: 500, durata: { fel: 'o-data' } })); })), []);
   assert.deepEqual(problemeCatalog(cu((c) => { c.reduceri.push(reducere({ durata: { fel: 'totdeauna' }, pana: T0, maxFolosiri: null })); })), []);
 });
@@ -135,18 +136,48 @@ test('planul cu abonamentul: personal > dezactivat > abonament > gratuit > proba
   assert.deepEqual(plan({ probaPana: T0 }), { plan: 'expirat', nivel: null, capabilitati: capabilitatiPlan('expirat'), pana: null });
 });
 
-test('dreptul unui abonament: cu capabilitățile nivelului, ținut de aplicație până la `pana`, apoi expirat', () => {
+test('dreptul unui abonament: cu capabilitățile și id-ul nivelului, ținut de aplicație până la `pana`, apoi expirat (cu nivelul)', () => {
   const r = planCuAbonament({ tinut: 'proba', probaPana: null, personal: false, abonament: abon({ nivel: 'hobby' }), catalog: CATALOG_PORNIRE, zileGratie: 1, acum: T0 });
-  const d: Drept = dreptDin(r.plan, r.pana, 30, T0, r.capabilitati);
+  const d: Drept = dreptCalculat(r, 30, T0);
   assert.equal(d.plan, 'abonament');
+  assert.equal(d.nivel, 'hobby');
   assert.equal(d.pana, T0 + 21 * ZI_MS);
   assert.ok(dreptBun(d));
   assert.equal(permite(d, 'export-gcode', T0), true);
   assert.equal(permite(d, '3d', T0), false);
+  assert.equal(permite(d, 'cloud', T0), false);
   assert.equal(dreptLaZi(d, T0 + 21 * ZI_MS - 1).plan, 'abonament');
-  assert.equal(dreptLaZi(d, T0 + 21 * ZI_MS).plan, 'expirat');
-  // Fără capabilități date, ca până acum.
+  const dupa = dreptLaZi(d, T0 + 21 * ZI_MS);
+  assert.equal(dupa.plan, 'expirat');
+  assert.equal(dupa.nivel, 'hobby', 'expiratul ține minte că a fost un abonament');
+  // În afara abonamentului: fără nivel.
+  assert.equal('nivel' in dreptCalculat(planCuAbonament({ tinut: 'gratuit', probaPana: null, personal: false, abonament: null, catalog: CATALOG_PORNIRE, zileGratie: 1, acum: T0 }), 7, T0), false);
   assert.deepEqual(dreptDin('gratuit', null, 7, T0).capabilitati, [...CAPABILITATI]);
-  // Un abonament fără `pana` nu e un drept bun.
+  // Un abonament fără `pana` sau fără nivel nu e un drept bun; un nivel greșit, nici.
   assert.equal(dreptBun({ ...d, pana: null }), false);
+  const { nivel: _n, ...faraNivel } = d;
+  assert.equal(dreptBun(faraNivel), false);
+  assert.equal(dreptBun({ ...d, nivel: 'Hobby!' }), false);
+});
+
+test('capcana: planul `abonament` fără nivel n-are nicio capabilitate (un Hobby nu primește cloud din plan)', () => {
+  assert.deepEqual(capabilitatiPlan('abonament'), []);
+  assert.deepEqual(dreptDin('abonament', T0 + ZI_MS, 7, T0).capabilitati, []);
+  const hobby = dreptCalculat(planCuAbonament({ tinut: 'gratuit', probaPana: null, personal: false, abonament: abon({ nivel: 'hobby' }), catalog: CATALOG_PORNIRE, zileGratie: 1, acum: T0 }), 7, T0);
+  assert.equal(hobby.capabilitati.includes('cloud'), false);
+  assert.equal(hobby.capabilitati.includes('3d'), false);
+});
+
+test('citirea din document: abonamentul (cu timpii în ms) și grația din setări, cu marginile lor', () => {
+  const bun = { nivel: 'pro', perioada: 'an', stare: 'past_due', perioadaDe: T0, perioadaPana: T0 + ZI_MS, anulatLaCapat: false };
+  assert.deepEqual(abonamentDin(bun), bun);
+  assert.equal(abonamentDin({ ...bun, stare: 'ceva-nou' })?.stare, 'altceva');
+  for (const rau of [null, {}, { ...bun, nivel: 'Pro' }, { ...bun, perioada: 'zi' }, { ...bun, perioadaPana: 'mâine' }, { ...bun, anulatLaCapat: 1 }]) {
+    assert.equal(abonamentDin(rau), null, JSON.stringify(rau));
+  }
+  assert.equal(zileGratieDin(undefined), GRATIE_IMPLICITA);
+  assert.equal(zileGratieDin({ zileGratie: 0 }), 0);
+  assert.equal(zileGratieDin({ zileGratie: 30 }), 30);
+  assert.equal(zileGratieDin({ zileGratie: 31 }), GRATIE_IMPLICITA);
+  assert.equal(zileGratieDin({ zileGratie: 1.5 }), GRATIE_IMPLICITA);
 });

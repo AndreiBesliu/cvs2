@@ -286,3 +286,59 @@ Felia pură, în `shared/` (Q8–Q11 n-o schimbă; revizia nivelului de la 21a i
 - Proba: `test/unit/abonamente.test.ts` (6 teste, scrisă întâi). Otrăvurile: `test/otravuri/29.A-a.py`, 26 / 26, martorul
   scapă; `A.5` U01 mutată pe filtrul nou. Mărimea: nimic nou în pornire, în afara celor trei texte ale planului (dicționarele
   sunt date, ADR 0095); `shared/abonamente.ts` nu e importat de editor.
+
+## Implementarea (29.A↑b-1, 06.12)
+
+Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a):
+- **Dreptul pe server, într-un singur loc** (`functions/src/conturi/drept.ts`): planul ținut, proba, personalul și abonamentul
+  din `conturi/{uid}.abonament` (timpii Firestore aduși la ms), cu capabilitățile nivelului din `abonamente/catalog` (lipsă
+  sau stricat: niciun nivel, deci abonamentul nu ține) și grația din `setari/conturi.zileGratie`. Îl folosesc deschiderea
+  contului, fila Utilizatori (schimbarea planului), frezele și preferințele: scrierea în cont judecă `cloud` din dreptul
+  calculat, deci un abonat Hobby nu scrie (probat pe emulatoare, cu un Pro alături care scrie).
+- **Capcana închisă:** `capabilitatiPlan('abonament')` e gol; capabilitățile unui abonament vin doar din nivel.
+- **Nivelul în drept** (§C, 7): `Drept.nivel`, doar la abonament, cerut de `dreptBun`; aplicația îl ține și după ce poartă
+  dreptul ca expirat, deci meniul contului și panoul spun „Abonamentul s-a încheiat”, nu „Proba s-a încheiat”.
+- Proba întâi pe partea comună (`abonamente.test.ts`, `meniuCont.test.ts`); pe emulatoare, `freze.emulator.test.ts` și
+  `conturi.emulator.test.ts`. Otrăvurile `29.A-b1`, 11 / 11.
+- Urmează 29.A↑b-2: `administreazaAbonamentele` (catalogul pe server, cu versiunea și auditul, permisiunea
+  `abonamente.administreaza`) și ducerea lui în Stripe, cu Stripe fals.
+
+## Implementarea (29.A↑b-2, 06.12)
+
+- **Permisiunea `abonamente.administreaza`** (Q11 b), în catalogul permisiunilor (14 bife în fila Personal), cu textele ei.
+- **Partea pură** (`shared/abonamenteCatalog.ts`, `pregatesteCatalog`): din catalogul din bază și cel cerut, catalogul de scris
+  și pașii din Stripe. Id-urile Stripe le pune doar serverul (cele trimise de admin se ignoră); un preț schimbat face un preț
+  nou, cu cel vechi de arhivat (abonații rămân pe el, Q8 a); numele sau vizibilitatea schimbate duc produsul la zi; o reducere
+  cu alte condiții face un cupon și un cod nou, iar codul vechi se oprește; „activă” doar pornește sau oprește codul; un nivel
+  scos se arhivează, iar unul cu abonați se refuză (se ascunde, nu se șterge); capabilitățile schimbate cresc `revizie` (câmpul
+  nou al nivelului, 21a) și, cu abonați, cer confirmarea cu numărul lor și cu ce câștigă sau pierd (Q9); versiunea crește.
+- **Callable-ul `administreazaAbonamentele`** (`functions/src/abonamente/actiuni.ts`): `citeste` (catalogul, abonații în vigoare
+  pe fiecare nivel, starea față de Stripe) și `scrie` (pe versiunea văzută, altfel `aborted`; confirmarea întoarsă fără
+  nicio scriere; pașii Stripe prin `PortStripe`, înaintea scrierii, cu cheile de idempotență `cncvs2-catalog-<versiune>-<i>`,
+  deci o reluare după o cădere refolosește ce s-a făcut; catalogul, istoricul `abonamente/catalog/istoric/<versiune>` și
+  auditul `abonamente.catalog` într-o tranzacție). Același catalog nu face o versiune nouă.
+- **Fără Stripe încă:** callable-ul rulează cu portul gol (`fara-stripe`): catalogul se scrie fără id-uri. Portul adevărat
+  (API-ul Stripe prin `fetch`, cu secretul în Secret Manager) vine în 29.A↑b-3, după ce owner-ul pune cheia de test: un
+  secret declarat înainte să existe ar opri publicarea funcțiilor.
+- Proba întâi: `abonamente.catalog.test.ts` (7, pe hârtie) și, pe emulatoare, `abonamente.emulator.test.ts` (10, cu un Stripe
+  fals care ține apelurile și cheile; și pe emulatorul de funcții: 401 fără App Check, 403 fără permisiune, 200 cu ea).
+  Otrăvurile `29.A-b2`, 18 / 18, plus martorul (C04, id-ul produsului crezut, scăpase întâi: proba întărită).
+- Mărimea: nimic în editor; `/admin` primește doar cele două texte ale permisiunii.
+- **Reparațiile recenziei 47688529399** (pe același commit al feliei):
+  - *Abonații* unui nivel sunt toți cei al căror abonament încă există în Stripe (`abonamentExistent`: orice stare în afară
+    de `canceled` și `incomplete_expired`), nu doar cei cu drept acum: o abonată cu plata eșuată după grație ține nivelul (nu
+    se șterge) și intră în numărul confirmării (Q9). Altfel, când plata ei reușește, ar plăti un nivel scos din catalog.
+  - *„De reluat”* (§G 19): o cădere în Stripe scrie catalogul cu id-urile obținute până atunci, iar pașii rămași care poartă
+    ce catalogul nu mai spune (prețul vechi de arhivat, codul vechi de oprit, actualizările, arhivările) se țin în
+    `abonamente/sincronizare` și se refac la salvarea următoare (`combinaPasi`: prețul vechi trece pe prețul nou al aceluiași
+    loc, sau în arhivarea produsului; codul vechi, pe reducerea nouă, sau se oprește). La fel fără port, peste un catalog care
+    are deja id-uri. Starea (`sincronizat`, `de-reluat`, `fara-stripe`) vine din catalog și din pașii ținuți, nu din
+    existența cheii; `citeste` o dă, cu eroarea ultimei scrieri.
+  - *Cheile de idempotență* vin din conținutul pasului (ce trimite în Stripe), nu din poziție: o salvare schimbată după o
+    cădere nu se ciocnește cu cheile de dinainte, iar un pas al cărui răspuns s-a pierdut se reia pe același obiect (probat pe
+    Stripe-ul fals, care ține idempotența ca Stripe). Limita: fereastra Stripe e de 24 de ore; un produs scos și pus la loc cu
+    același text în ea primește produsul de dinainte.
+  - *Lista albă* la scriere și la citire (`catalogCurat`): doar câmpurile știute, capabilitățile în ordinea catalogului din
+    cod, nivelurile reducerilor sortate; aceeași listă în altă ordine e același catalog.
+  - Probele: 12 pe hârtie, 15 pe emulatoare (o cădere la jumătate, apoi o salvare schimbată; un răspuns pierdut; prețul vechi
+    după o cădere; pașii fără port; abonata cu plata eșuată; un câmp străin). Otrăvurile `29.A-b2r`, 14 / 14, plus martorul.

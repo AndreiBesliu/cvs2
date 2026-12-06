@@ -72,6 +72,7 @@ export const roCarcasa = {
   'cont.plan.gratuit': 'Plan gratuit, dat de echipă: toate funcțiile.',
   'cont.plan.personal': 'Personalul aplicației: toate funcțiile.',
   'cont.plan.abonament': 'Abonament plătit: funcțiile nivelului ales.',
+  'cont.plan.abonament-incheiat': 'Abonamentul s-a încheiat: exportul G-code și senderul sunt oprite.',
   'cont.plan.expirat': 'Proba s-a încheiat: exportul G-code și senderul sunt oprite.',
   'cont.plan.dezactivat': 'Contul e dezactivat: exportul G-code și senderul sunt oprite.',
   'cont.offline': {
