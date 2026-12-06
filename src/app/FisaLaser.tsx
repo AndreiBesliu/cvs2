@@ -1,22 +1,24 @@
 /**
- * Laserul în fereastra exportului (ADR 0390 §1–§3, felia 17.D↑b): cartonașul „Laser”, cu fișierul (SVG pentru LightBurn,
- * implicit, sau DXF pentru RDWorks), straturile laserului cu culoarea, ce fac și câte forme au, și tabelul felurilor: pe ce
- * strat merge fiecare fel de formă, cu schimbarea lui doar pentru acest export (nu intră în document). Puterea și viteza rămân
- * ale programului laserului. Modulul laserului (`src/io/laser.ts`) vine la cerere, la deschiderea fișei: nu stă nici în pornire,
- * nici în bucata ferestrei.
+ * Laserul în fereastra exportului (ADR 0390 §1–§3, felia 17.D↑b): cartonașul „Laser”, cu programul laserului (ADR 0391, felia
+ * 17.D↑f: un profil gata, LightBurn implicit, sau Personalizat, reglat aici și ținut în browser), straturile laserului cu
+ * culoarea și numele din profil, ce fac și câte forme au, și tabelul felurilor: pe ce strat merge fiecare fel de formă, cu
+ * schimbarea lui doar pentru acest export (nu intră în document). Puterea și viteza rămân ale programului laserului. Modulul
+ * laserului (`src/io/laser.ts`) vine la cerere, la deschiderea fișei: nu stă nici în pornire, nici în bucata ferestrei.
  */
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
+import { PROFILURI_LASER, problemeProfil, type IdProfil, type ProfilLaser, type ProblemaProfil } from '../io/profilLaser.ts';
 import type { Document } from '../model/document.ts';
+import { citesteAlegereLaser, tineAlegereLaser } from './profilLaserTinut.ts';
 
 type ModulLaser = typeof import('../io/laser.ts');
 type StratLaser = import('../io/laser.ts').StratLaser;
 type FelLaser = import('../io/laser.ts').FelLaser;
 type SchimbariLaser = import('../io/laser.ts').SchimbariLaser;
 
-/** Descarcă textul unui fișier: aceleași caractere, fără nicio prelucrare. */
-function descarcaText(text: string, nume: string, tip: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: tip }));
+/** Descarcă un fișier: textul (aceleași caractere) sau octeții arhivei, fără nicio prelucrare. */
+function descarca(continut: string | Uint8Array<ArrayBuffer>, nume: string, tip: string): void {
+  const url = URL.createObjectURL(new Blob([continut], { type: tip }));
   const a = document.createElement('a');
   a.href = url;
   a.download = nume;
@@ -31,7 +33,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
 }): ReactElement {
   const [m, setM] = useState<ModulLaser | null>(null);
   const [eroare, setEroare] = useState(false);
-  const [fisier, setFisier] = useState<'svg' | 'dxf'>('svg');
+  const [alegere, setAlegere] = useState(citesteAlegereLaser);
   const [schimbari, setSchimbari] = useState<SchimbariLaser>({});
   const [stare, setStare] = useState<string | null>(null);
   useEffect(() => {
@@ -50,28 +52,93 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
     setSchimbari(rest);
     setStare(null);
   };
-  const exporta = (): void => {
-    if (!m) return;
-    const f = m.exportaLaser(doc, indexFoaie, fisier, schimbari);
-    if (f.entitati === 0) { setStare(t('export.laser.gol')); return; }
-    descarcaText(f.text, f.nume, f.tip);
-    setStare(t('export.laser.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) }));
+  const profil: ProfilLaser = alegere.id === 'personalizat' && alegere.personalizat
+    ? alegere.personalizat : PROFILURI_LASER.find((p) => p.id === alegere.id) ?? PROFILURI_LASER[0]!;
+  const probleme = problemeProfil(profil);
+  const problema = (camp: ProblemaProfil['camp']): string | null => {
+    const x = probleme.find((p) => p.camp === camp);
+    return x ? t(`export.laser.problema.${x.motiv}`) : null;
   };
+  /** Alege programul; la primul Personalizat, pornește de la profilul ales până atunci. */
+  const alege = (id: IdProfil): void => {
+    const personalizat = id === 'personalizat' && !alegere.personalizat ? { ...profil, id } : alegere.personalizat ?? undefined;
+    setAlegere({ id, personalizat: personalizat ?? null });
+    tineAlegereLaser(id, id === 'personalizat' ? personalizat : undefined);
+    setStare(null);
+  };
+  /** Schimbă un câmp al Personalizatului și îl ține. */
+  const regleaza = (schimbare: Partial<ProfilLaser>): void => {
+    const nou: ProfilLaser = { ...profil, ...schimbare, id: 'personalizat' };
+    setAlegere({ id: 'personalizat', personalizat: nou });
+    tineAlegereLaser('personalizat', nou);
+    setStare(null);
+  };
+  const exporta = (): void => {
+    if (!m || probleme.length > 0) return;
+    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);
+    if (f.entitati === 0) { setStare(t('export.laser.gol')); return; }
+    descarca(f.arhiva ? new Uint8Array(f.arhiva) : f.text, f.nume, f.tip);
+    setStare(f.arhiva
+      ? t('export.laser.gata.arhiva', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) })
+      : t('export.laser.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) }));
+  };
+  const personal = alegere.id === 'personalizat';
+  const grosime = limba() === 'ro' ? String(profil.grosime).replace('.', ',') : String(profil.grosime);
   const schimbat = Object.keys(schimbari).length > 0;
   return (
     <>
       <div className="dx-vectori dx-laser" data-fisa-laser="">
         <p className="nota">{t('export.laser.nota')}</p>
-        <fieldset className="dx-laser-fisier" role="radiogroup" aria-label={t('export.laser.fisier')}>
-          <legend>{t('export.laser.fisier')}</legend>
-          {(['svg', 'dxf'] as const).map((f) => (
-            <label key={f} className="dx-bifa">
-              <input type="radio" name="laser-fisier" data-laser={f} checked={fisier === f}
-                onChange={() => { setFisier(f); setStare(null); }} />
-              <span>{t(`export.laser.fisier.${f}`)}</span>
+        <label className="dx-laser-program">
+          <span>{t('export.laser.program')}</span>
+          <select data-laser-profil="" value={alegere.id} onChange={(e) => { alege(e.target.value as IdProfil); }}>
+            {PROFILURI_LASER.map((p) => <option key={p.id} value={p.id}>{t(`export.laser.profil.${p.id}`)}</option>)}
+            <option value="personalizat">{t('export.laser.profil.personalizat')}</option>
+          </select>
+        </label>
+        <p className="nota" data-laser-rezumat="">
+          {t('export.laser.rezumat', {
+            format: profil.format.toUpperCase(),
+            linia: profil.format === 'dxf' ? t('export.laser.linia.dxf') : t('export.laser.linia', { g: grosime }),
+            fisiere: t(`export.laser.fisiere.${profil.fisiere}`),
+            gravarea: t(`export.laser.gravare.${profil.format === 'dxf' ? 'linie' : profil.gravare}`),
+          })}
+        </p>
+        <p className="nota" data-laser-despre="">{t(`export.laser.profil.${alegere.id}.nota`)}</p>
+        {personal ? (
+          <fieldset className="dx-laser-personalizat" data-laser-personalizat="">
+            <legend>{t('export.laser.personalizat')}</legend>
+            <label>
+              <span>{t('export.laser.camp.format')}</span>
+              <select data-laser-camp="format" value={profil.format}
+                onChange={(e) => { const f = e.target.value as ProfilLaser['format']; regleaza({ format: f, ...(f === 'dxf' ? { gravare: 'linie' } : {}) }); }}>
+                {(['svg', 'dxf', 'pdf'] as const).map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}
+              </select>
             </label>
-          ))}
-        </fieldset>
+            <label>
+              <span>{t('export.laser.camp.fisiere')}</span>
+              <select data-laser-camp="fisiere" value={profil.fisiere}
+                onChange={(e) => { regleaza({ fisiere: e.target.value as ProfilLaser['fisiere'] }); }}>
+                {(['unul', 'pe-strat'] as const).map((f) => <option key={f} value={f}>{t(`export.laser.fisiere.${f}`)}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>{t('export.laser.camp.gravare')}</span>
+              <select data-laser-camp="gravare" value={profil.gravare} disabled={profil.format === 'dxf'}
+                onChange={(e) => { regleaza({ gravare: e.target.value as ProfilLaser['gravare'] }); }}>
+                {(['linie', 'umpluta'] as const).map((g) => <option key={g} value={g}>{t(`export.laser.gravare.${g}`)}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>{t('export.laser.camp.grosime')}</span>
+              <input type="number" data-laser-camp="grosime" min={0.001} max={1} step={0.001} value={profil.grosime}
+                disabled={profil.format === 'dxf'} aria-invalid={problema('grosime') ? true : undefined}
+                onChange={(e) => { regleaza({ grosime: e.target.valueAsNumber }); }} />
+            </label>
+            {problema('grosime') ? <p className="eroare" data-laser-problema="grosime">{problema('grosime')}</p> : null}
+            {problema('gravare') ? <p className="eroare" data-laser-problema="gravare">{problema('gravare')}</p> : null}
+          </fieldset>
+        ) : null}
         {eroare ? <p role="status" className="avertisment">{t('export.vectori.neincarcat')}</p> : null}
         {m === null && !eroare ? <p className="nota">{t('export.laser.incarc')}</p> : null}
         {m !== null ? (
@@ -85,8 +152,21 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
                 {m.STRATURI_LASER.map((s) => (
                   <tr key={s} data-laser-strat={s}>
                     <th scope="row">
-                      <span className="dx-laser-culoare" style={{ background: m.CULORI_LASER[s] }} aria-hidden="true" />
-                      {t(`export.laser.strat.${s}`)} <span className="nota">{m.CULORI_LASER[s]}</span>
+                      <span className="dx-laser-culoare" style={{ background: profil.culori[s] }} aria-hidden="true" />
+                      {t(`export.laser.strat.${s}`)} <span className="nota" data-laser-cod="">{profil.culori[s]} · {profil.nume[s]}</span>
+                      {personal ? (
+                        <span className="dx-laser-regleaza">
+                          <input type="color" data-laser-culoare={s} value={/^#[0-9a-f]{6}$/i.test(profil.culori[s]) ? profil.culori[s] : '#000000'}
+                            aria-label={t('export.laser.camp.culoare', { strat: t(`export.laser.strat.${s}`) })}
+                            onChange={(e) => { regleaza({ culori: { ...profil.culori, [s]: e.target.value } }); }} />
+                          <input type="text" data-laser-nume={s} value={profil.nume[s]} maxLength={31} spellCheck={false}
+                            aria-label={t('export.laser.camp.nume', { strat: t(`export.laser.strat.${s}`) })}
+                            aria-invalid={problema(`nume-${s}`) ? true : undefined}
+                            onChange={(e) => { regleaza({ nume: { ...profil.nume, [s]: e.target.value } }); }} />
+                        </span>
+                      ) : null}
+                      {problema(`culoare-${s}`) ? <span className="eroare" data-laser-problema={`culoare-${s}`}>{problema(`culoare-${s}`)}</span> : null}
+                      {problema(`nume-${s}`) ? <span className="eroare" data-laser-problema={`nume-${s}`}>{problema(`nume-${s}`)}</span> : null}
                     </th>
                     <td>{t(`export.laser.face.${s}`)}</td>
                     <td data-laser-numar="">{pe(s)}</td>
@@ -133,7 +213,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
       <div className="dx-jos">
         {stare ? <p role="status" className="nota" data-testid="stare-laser">{stare}</p> : null}
         <div className="butoane">
-          <button type="button" data-laser="exporta" disabled={m === null} onClick={exporta}>{t('export.vectori.exporta')}</button>
+          <button type="button" data-laser="exporta" disabled={m === null || probleme.length > 0} onClick={exporta}>{t('export.vectori.exporta')}</button>
           <button type="button" data-laser="inchide" onClick={onInchide}>{t('export.inchide')}</button>
         </div>
       </div>

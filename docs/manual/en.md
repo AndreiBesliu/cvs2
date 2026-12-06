@@ -2653,11 +2653,27 @@ shape with both lines and curves comes out in pieces joined end to end (a polyli
 
 ### The laser
 
-The **Laser** card writes the active sheet for a laser's software (LightBurn or RDWorks): a vector file, not a program. The
-app does not talk to the laser and does not write the power into the file.
-- **File:** **SVG (LightBurn)**, the default, or **DXF (RDWorks)**; the same exact shapes as the vectors, on the drawing's
-  line (the beam offset is the layer's setting in the laser software).
-- **Laser layers**, each with its pure color, as the laser software reads them: **Cut** (red, cuts through the material),
+The **Laser** card writes the active sheet for a laser's software: a vector file, not a program. The app does not talk to the
+laser and does not write the power into the file. The shapes are the same exact shapes as the vectors, on the drawing's line
+(the beam offset is the layer's setting in the laser software).
+- **Laser software** picks how the file looks: the format, each layer's color and name, the line width, one file or one per
+  layer, and the engraving as a line or filled. The line under the list sums them up, and the note under it says what the
+  software reads and what to check on yours:
+  - **LightBurn** (the default): SVG, 0.1 mm lines, one file;
+  - **RDWorks (Ruida)**: DXF, with each layer's exact color;
+  - **LaserGRBL**: a `.zip` archive with one file per layer (`1-GRAVARE.svg`, `2-MARCARE.svg`, `3-TAIERE.svg`, only the layers
+    with shapes), to run one after the other: it does not split layers by color;
+  - **xTool Creative Space**: SVG, one layer per color;
+  - **Glowforge**: SVG, with the engraving as a single filled area (without its islands), since Glowforge engraves fills;
+  - **Print driver (Epilog, Trotec, Universal)**: PDF, with hairlines (0.001″) and the engraving filled; you open it in your
+    drawing program and “print” it to the laser;
+  - **General SVG (Inkscape, Illustrator, CorelDraw)**: SVG, with the layers as Inkscape groups;
+  - **Custom**: you set the **Format** (SVG, DXF, PDF), the **Files**, the **Engraving** (as a line or filled; DXF only as a
+    line), the **Line width (mm)** and, in the layers table, each layer's color and name in the file. A wrong value is shown
+    next to its field and turns **Export** off: the color is `#rrggbb`, a name has 1–31 letters, digits, `_` or `-`, two layers
+    cannot share a color or a name, the width is between 0.001 and 1 mm.
+  The chosen software and the Custom settings stay in this browser, for all projects; they are not part of the project.
+- **Laser layers**, each with the color and name from the software profile (by default, the pure colors): **Cut** (red, cuts through the material),
   **Score** (blue, a burnt line, without cutting) and **Engrave** (black, fills the area inside). The table says how many
   shapes each has. In the file they come in this order: engraving, scoring, then cutting, and in the cut, inner contours before
   outer ones (what falls out of a part is cut first; also a slot entering from the edge).
@@ -2666,10 +2682,10 @@ app does not talk to the laser and does not write the power into the file.
   chamfer and texture engrave. The list next to each kind moves it to another layer or leaves it out (**Not exported**), **for
   this export only**: the project does not change. **Back to the default layers** puts them back. Drilling, relief, 3D models
   and shapes without an operation are not exported.
-- **Power, speed and passes** you set once in the laser software (in LightBurn, in the material library), on each layer's
+- **Power, speed and passes** you set once in the laser software (for example in its material library), on each layer's
   color.
 
-**Export** downloads the file (`cncvs2-laser-foaia-N.svg` or `.dxf`) and says how many entities it has and on how many layers. A
+**Export** downloads the file (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` or `.zip`) and says how many entities it has and on how many layers. A
 shape made of curves and lines can come out as several entities, so the number can be larger than the one in the table.
 
 ## The machine
