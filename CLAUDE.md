@@ -2745,6 +2745,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, dimineața: **laserul exportă pentru orice program de laser; o formă anume pe alt strat, nu acum**
+  (owner-ul, în sesiunea principală, la cele două întrebări ale laserului de după unirea 142: „1. Vreau sa pot exporta
+  pentru laser pentru orice soft.” și „2. Cum recomanzi”). (1) Exportul laserului nu mai e legat de LightBurn și
+  RDWorks: linia frezelor îl face cu **profiluri de program** (culorile straturilor, grosimea liniei, formatul
+  fișierului, numele straturilor, un fișier pe strat pentru programele care nu despart straturile după culoare), cu
+  profiluri gata pentru programele cunoscute și un profil „Personalizat”, reglat de om. Întâi propunerea (un ADR nou din
+  intervalul liniei, 0391), cu întrebările și recomandarea, apoi codul, cu recomandările aplicate; fișa plăcii laserului
+  (17.D↑c) vine după profiluri. Verificarea culorilor într-un program de laser rămâne a owner-ului, pe programul pe care
+  îl folosește. (2) Întrebarea 6 din ADR 0390: a, ajunge schimbarea stratului unui fel întreg; felia 17.D↑e rămâne
+  propusă, nepornită.
 - 06.12.2026, dimineața (a o sută patruzeci și doua unire din cloud): **laserul în fereastra „Exportă” (17.D↑b) și căile
   deschise tăiate înaintea conturului în care intră (17.D↑a-3, a-4, b-2, b-3), unite în `main`** (sesiunea principală,
   ramura `unire-0612a`, din `12bdf30d`). Linia frezelor, `2000e5fa`, PR-ul `AndreiBesliu/cvs2#133`, unită în `b2662bd0`.

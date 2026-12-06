@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, dimineața: owner-ul, la întrebările laserului:** „1. Vreau sa pot exporta pentru laser pentru orice soft.” și
+  „2. Cum recomanzi”. Linia frezelor face profiluri de program (ADR 0391, propus întâi), apoi 17.D↑c; 17.D↑e, nepornită
+  (întrebarea 6: a).
 - **06.12, 07:23: laserul în „Exportă” unit în `main`** (`b2662bd0`, unirea 142, PR-ul `#133`; 17.D↑a-3, b, a-4, b-2,
   b-3), pe completul liniei pe `2000e5fa` (47615829524, verde); unirea diferă doar prin registru. Cinci recenzii; la a
   treia reparație a lui `taieIn`, rescrierea cerută. Pe test: `12bdf30d` (unirea 141). Linia frezelor: 17.D↑c (fișa
