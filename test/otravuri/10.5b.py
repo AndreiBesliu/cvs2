@@ -32,8 +32,10 @@ o('U03', U, "    noua.splice(dupa + 1, 0, k);", "    noua.splice(dupa, 0, k);", 
 o('U04', U, "  if (noua.every((k, i) => k === chei[i])) return { ok: false, motiv: 'unire-deja' };\n", "", 'bara', 'deja unită nu se spune')
 o('U05', U, "      return r === undefined || o.rang === r ? o : { ...o, rang: r };", "      return o;", 'bara', 'rangurile nu se scriu')
 o('U06', U, "    for (let i = noua.length - 1; i >= 0; i--) {", "    for (let i = 0; i < noua.length; i++) {", 'bara', 'după prima pereche, nu după ultima')
-o('E01', E, "      const lovita = instantaLa(s.doc, mx, my, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie) ?? s.traseuLa?.(mx, my, TOLERANTA_CLIC_PX / v.scara) ?? null;",
-  "      const lovita = instantaLa(s.doc, mx, my, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie);", 'e2e', 'clicul pe traseu pornește cadrul')
+o('U07', U, "      if (despre.get(noua[i] as string)?.piesa === piesa) {", "      if (false) {", 'bara',
+  'o operație fără pereche trece înaintea operațiilor deja puse ale piesei (exteriorul înaintea găurii; recenzia 47672564311)')
+o('E01', E, "        ? instantaLa(s.doc, mx, my, tol, s.indexFoaie, true) ?? s.traseuLa(mx, my, tol) ?? instantaLa(s.doc, mx, my, tol, s.indexFoaie)",
+  "        ? instantaLa(s.doc, mx, my, tol, s.indexFoaie)", 'e2e', 'clicul pe traseu pornește cadrul')
 o('P01', P, "      const peste = inaltimeTraseu;", "      const peste = 0;", 'e2e', 'bara traseului sub bara de jos')
 
 SETURI = {

@@ -6,9 +6,9 @@ import { clasaTaieturii, ordineTaieturi, type Taietura } from './lume.ts';
  * imediat după celelalte trasee ale foii tăiate cu aceeași freză, fără schimbarea sculei între ele. Nicio mișcare nouă:
  * doar rangurile operațiilor, scrise ca la Exportă în „A mea” (0 … n−1, pe ordinea de acum a foii).
  *
- * O operație se mută doar în clasa ei (interioarele, pe linie, exterioarele, despărțirile; `clasaTaieturii`): unirea nu
- * duce un exterior înaintea unei tăieturi din interiorul piesei. Una care n-are altă operație cu aceeași freză în clasa ei
- * rămâne unde e.
+ * O operație se mută doar în clasa ei (interioarele, pe linie, exterioarele, despărțirile; `clasaTaieturii`) și nu trece
+ * niciodată înaintea operațiilor piesei ei deja puse: unirea nu duce un exterior înaintea unei tăieturi din interiorul
+ * piesei. Una care n-are altă operație cu aceeași freză în clasa ei rămâne după vecina ei de dinainte (și după piesa ei).
  */
 
 export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja';
@@ -58,6 +58,14 @@ export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: strin
       let i = vechi - 1;
       while (i >= 0 && !noua.includes(chei[i] as string)) i--;
       dupa = i >= 0 ? noua.indexOf(chei[i] as string) : -1;
+    }
+    // Niciodată înaintea operațiilor deja puse ale aceleiași piese (cele dinaintea ei în ordinea de acum): exteriorul piesei
+    // nu trece înaintea găurii ei mutate mai jos (recenzia 47672564311).
+    for (let i = noua.length - 1; i > dupa; i--) {
+      if (despre.get(noua[i] as string)?.piesa === piesa) {
+        dupa = i;
+        break;
+      }
     }
     noua.splice(dupa + 1, 0, k);
   }

@@ -1204,7 +1204,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       if (s.unealta === 'transformare' && s.cutie && s.selectie.length > 0 && (manerLovit(s.cutie, v, p.x, p.y) || ancoraLovita(s.ancoraArata, v, p.x, p.y))) return;
       const mx = (p.x - v.tx) / v.scara, my = (v.ty - p.y) / v.scara;
       // Pe traseu (ADR 0183 §1), clicul alege piesa lui, ca pe o formă: nu pornește cadrul.
-      const lovita = instantaLa(s.doc, mx, my, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie) ?? s.traseuLa?.(mx, my, TOLERANTA_CLIC_PX / v.scara) ?? null;
+      // Ordinea alegerii (ADR 0183 §1): conturul de lângă clic, traseul, apoi forma în care cade (și pentru Shift + clic).
+      const tol = TOLERANTA_CLIC_PX / v.scara;
+      const lovita = s.traseuLa
+        ? instantaLa(s.doc, mx, my, tol, s.indexFoaie, true) ?? s.traseuLa(mx, my, tol) ?? instantaLa(s.doc, mx, my, tol, s.indexFoaie)
+        : instantaLa(s.doc, mx, my, tol, s.indexFoaie);
       // O imagine desfăcută (ADR 0272) ia apăsarea pe mânerele ei și pe interior, în afara liniilor desenului
       // (`ManereImagine`), oricare ascultător ar veni întâi.
       if (!s.doarCitire && s.imaginiDesfacute.some((im) => {

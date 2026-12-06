@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { programDinDocument } from '../../src/cam/job.ts';
 import type { Document } from '../../src/model/document.ts';
 import { istoricNou } from '../../src/model/jurnal.ts';
+import { incarca } from '../../src/model/incarcare.ts';
 import { unesteCuFreza } from '../../src/model/unireFreza.ts';
 import { elementPeTraseu, instantaElementului } from '../../src/app/traseuAlegere.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
@@ -209,4 +210,34 @@ test('„Unește cu freza lui”: după ultima tăietură cu aceeași freză din
   assert.deepEqual(ordine(d), ['a/a', 'A/A', 'T2', 'c/c', 'T1', 'E/E', 'T2', 'D/D', 'T1', 'B/B']);
   // B (T1) trece după E, ultima cu T1 din clasa exterioarelor, nu după A și nu după D (T2).
   assert.deepEqual(ordine(aplica(d, 'B')), ['a/a', 'A/A', 'T2', 'c/c', 'T1', 'E/E', 'B/B', 'T2', 'D/D']);
+});
+
+test('„Unește cu freza lui”: o operație fără pereche nu trece înaintea operațiilor deja puse ale piesei ei (exteriorul după gaură)', () => {
+  // Recenzia 47672564311: B (grup) are o gaură (interior, T1 Ø3) și conturul (exterior, T3 Ø6); C are doar o gaură, cu T1.
+  // Automat: B-int, C-int, B-ext. Unind B: B-int trece după C-int, iar B-ext (fără pereche) nu poate sta înaintea lui B-int.
+  const I0 = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const T1Ø3 = { numar: 1, nume: 'freza 3', diametru: 3 }, T3Ø6 = { numar: 3, nume: 'freza 6', diametru: 6 };
+  const op = (id: string, nod: string, latura: string, scula: object): Record<string, unknown> => ({
+    id, tip: 'profil', noduri: [nod], scula, latura, sens: 'urcare', adancime: 3, pas: 3, urechi: null, rampa: null, intrari: null, colturi: null,
+  });
+  const el = (id: string, forma: object, x: number, y: number): Record<string, unknown> => ({ tip: 'element', id, matrice: { ...I0, e: x, f: y }, forma });
+  const r = incarca({
+    schema: 18, rev: 1,
+    piese: [
+      { id: 'B', radacina: { tip: 'grup', id: 'B-r', matrice: { ...I0 }, copii: [el('ext', { tip: 'dreptunghi', latime: 80, inaltime: 60, razaColt: 0 }, 20, 20), el('int', { tip: 'cerc', raza: 8 }, 60, 50)] },
+        operatii: [op('bi', 'int', 'interior', T1Ø3), op('be', 'ext', 'exterior', T3Ø6)] },
+      { id: 'C', radacina: { tip: 'grup', id: 'C-r', matrice: { ...I0 }, copii: [el('c', { tip: 'cerc', raza: 8 }, 200, 50)] }, operatii: [op('ci', 'c', 'interior', T1Ø3)] },
+    ],
+    foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'iB', piesa: 'B', x: 0, y: 0, rotire: 0 }, { id: 'iC', piesa: 'C', x: 0, y: 0, rotire: 0 }] }],
+  });
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
+  if (!r.ok) return;
+  const d = r.doc;
+  assert.deepEqual(ordine(d), ['iB/int', 'iC/c', 'T3', 'iB/ext']);
+  const u = unesteCuFreza(d, 0, 'iB');
+  assert.ok(u.ok, u.ok ? '' : u.motiv);
+  if (!u.ok) return;
+  const dupa: Document = { ...d, piese: d.piese.map((p) => ({ ...p, operatii: [...(u.operatii.get(p.id) ?? p.operatii)] })) };
+  // Gaura lui B (T1) trece după gaura lui C, iar conturul lui B rămâne după gaura lui: niciodată exteriorul înaintea găurii.
+  assert.deepEqual(ordine(dupa), ['iC/c', 'iB/int', 'T3', 'iB/ext']);
 });
