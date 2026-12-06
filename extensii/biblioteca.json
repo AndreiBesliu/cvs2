@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.61.0",
+          "data": "2026-12-06",
+          "ro": "În „Modelul”, o construcție se salvează ca fișier și se deschide dintr-un fișier, ca o construcție nouă: o poți păstra, duce pe alt calculator sau da cuiva.",
+          "en": "In “Model”, a build can be saved as a file and opened from one, as a new build: you can keep it, take it to another computer or give it to someone."
+        },
+        {
           "versiune": "18.60.0",
           "data": "2026-12-06",
           "ro": "La „Dedesubt: Gol, cu tuburi”, golul nu mai iese din formă când o fantă sau o gaură foarte îngustă stă între două celule: acolo rămâne un perete între ele, ca între două cărămizi puse alături.",
@@ -310,8 +316,8 @@
           }
         }
       ],
-      "versiune": "18.60.0",
-      "continut": "a3af92e26aba63ce3d6d95edd6230d50540bbebd71d2fe78738d3369bfa1828b"
+      "versiune": "18.61.0",
+      "continut": "c642fec486aea036a8ee18ae90e749b08661fc1b1c73b9c4a5133757aa52c856"
     }
   ]
 }

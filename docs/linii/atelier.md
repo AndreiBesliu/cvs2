@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară (3.Ca–3.Cw și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier (3.Ca–3.Cx și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -51,14 +51,17 @@ recomandările”; unită în `main` pe 05.12 (`efaf26fb`, `AndreiBesliu/cvs2#12
 din cvs2, ADR 0343; 18.59.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (05.12), cu recomandările
 aplicate; unită în `main` pe 05.12 (`44f0ddcc`, `AndreiBesliu/cvs2#126`).** **3.Cw-2 (golul nu iese din formă; cele două
 mărunțișuri din recenzia lui 3.Cw; ADR 0343, precizarea din 06.12; 18.60.0), la „continua cu felia urmatoare din nota
-liniei” al owner-ului (06.12).**
-Versiunea următoare a pachetului: 18.61.0._
+liniei” al owner-ului (06.12); unită în `main` pe 06.12 (`c2922541`, `AndreiBesliu/cvs2#138`).** **3.Cx (construcția ca
+fișier: „Salvează ca fișier” și „Deschide un fișier…” în „Modelul”; ADR 0344, din intervalul liniei; 18.61.0), la același
+cuvânt al owner-ului (06.12), cu lista rămasă goală: aleasă de linie din ce lăsase ADR 0284 la 3.Ch, cu recomandările
+aplicate.**
+Versiunea următoare a pachetului: 18.62.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**; următorul liber, 0344).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**; următorul liber, 0345).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -1197,3 +1200,49 @@ Versiunea următoare a pachetului: 18.61.0._
   pe amprente și pe forme la întâmplare, față de motorul vechi.
 - **Un generator de forme la întâmplare nu face contururi care se încrucișează:** o gaură peste o fantă strică și piesa plină
   de azi (nu e un defect al golului).
+
+## 3.Cx, gata (06.12, în cloud): construcția ca fișier (ADR 0344)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (06.12, după unirea lui 3.Cw-2), cu
+  lista rămasă a liniei goală: dintre ce lăsaseră deschis ADR-urile liniei, cea mai folositoare fără tipărire și fără server
+  (ADR 0284, 3.Ch, „Ce n-a intrat: o construcție ca fișier (exportul și importul ei)”). Construcțiile stăteau doar în
+  stocarea extensiei, în browser: nu se puteau duce pe alt calculator, da cuiva sau păstra după ștergerea datelor
+  browserului. O decizie nouă (ce intră în fișier, formatul, deschiderea), deci ADR-ul ei (0344), cu recomandările aplicate.
+  Celelalte rămase, pentru o felie următoare, la cuvântul owner-ului: manivela cutiei de angrenaje, alte construcții gata (un
+  pod, o macara pe șenile), contactul fără prindere în verificare (o piesă culcată peste alta e „plutește”), o construcție
+  gata salvată de om ca șablon.
+- **Ce face:** în blocul construcțiilor din „Modelul”, sub „Construcție nouă”: **„Salvează ca fișier”** (construcția aleasă,
+  ca `<numele ei>.json`, fără diacritice; oprit cât n-are piese) și **„Deschide un fișier…”** (o construcție nouă, după cele de
+  acum, cu numele următor, aleasă; cea aleasă nu se atinge; același fișier se poate deschide din nou). Fișierul are capul
+  `{"format":"easy3draw-constructie","v":1,"nume":…,"piese":[…]}` și o piesă pe rând (definiția, locul, rotirea, culoarea,
+  legătura sau locul liber), cu câmpurile în aceeași ordine. Un fișier rău nu schimbă nimic, cu motivul în mesaj (alt JSON,
+  de pildă circuitul planului 2D; un text care nu e JSON; o versiune mai nouă a formatului; fără piese; peste 1 000 de piese;
+  peste 4 MB); o piesă pe care acest Easy 3Draw n-o știe sau n-o poate face rămâne afară, numărată, iar cele prinse de ea
+  rămân desprinse, la locul lor de rezervă de pe grilă.
+- **Unde e:** motorul, `constructieInFisier`, `constructieDinFisier` (refuzurile `mare`, `json`, `format`, `versiune`, `gol`,
+  `multe`, `nimic`; felurile știute cu `hasOwnProperty` pe `TIPURI`; `seFace`, judecata atelierului; id-urile dublate, goale,
+  lungi sau care nu sunt text, înlocuite), `curataModel` (mutată din `incarca` al atelierului, neschimbată: citirea din
+  stocare și fișierul au aceleași reguli), `FISIER_CONSTRUCTIE_MAX`, `FISIER_PIESE_MAX`. Atelierul: `salveazaConstructia`,
+  `deschideConstructia` (piesele judecate construindu-le, cu `corpSigur`), `motivFisier`; `#at-c-salveaza`, `#at-c-deschide`,
+  câmpul ascuns `#at-c-fisier`.
+- **Probele:** unitare, `trenulet.constructieFisier.test.ts` (8, scrise întâi și văzute căzând: dus-întors, același text pentru
+  aceeași construcție și pentru câmpurile în altă ordine, numele curățat, fiecare refuz, piesele sărite și legăturile lor,
+  felurile care sunt nume ale obiectelor din JavaScript, id-urile dublate, `curataModel` cu regulile din 3.Cf); în browser,
+  `trenulet.constructieFisier.spec.ts` (3: pe pagina de sine stătătoare, salvarea și deschiderea prin fereastra fișierului,
+  de două ori; fișierele rele și piesele sărite, și una pe care motorul o știe dar n-o poate face; în cvs2, în cadrul izolat,
+  descărcarea prin cvs2 și fereastra fișierului din cadru), văzute căzând pe atelierul de dinainte; engleza, în
+  `trenulet.spec.ts` (butoanele și un fișier rău).
+- **Nu schimbă nicio piesă și nicio listă salvată:** modelul din stocare se citește la fel (aceeași funcție, mutată).
+- **Easy 3Draw 18.61.0.** Versiunea următoare: 18.62.0.
+
+### Reguli și capcane (3.Cx)
+
+- **Un `<input type="file">` merge în cadrul izolat al extensiei** (sandbox doar cu `allow-scripts`, fără origine): fereastra
+  sistemului se deschide la clic, iar `File.text()` citește fișierul fără rețea. Proba e în cvs2, nu doar pe pagina de sine
+  stătătoare.
+- **Un fel de piesă citit dintr-un fișier se caută cu `hasOwnProperty`, nu cu `in`:** `"constructor"` sau `"toString"` sunt în
+  orice obiect.
+- **Ce citește motorul dintr-un fișier al omului se judecă și prin construire, în atelier** (`seFace`): o cărămidă fără celule
+  are felul știut, dar aruncă la construire.
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui (fișa etapei 3) și cele
+  rămase din ADR-uri, spuse mai sus.
