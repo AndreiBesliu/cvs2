@@ -66,6 +66,7 @@ const USI: readonly Usa[] = [
   { id: 'editare.taiere', eticheta: eticheta('editare.taiere') },
   // Conversia vectorilor (ADR 0180, felia 10.3↑d): butonul Convertește, lângă Taie.
   { id: 'editare.conversie', eticheta: eticheta('editare.conversie') },
+  { id: 'editare.traseu', eticheta: eticheta('editare.traseu.bara') },
   { id: 'editare.text.fonturi', eticheta: eticheta('editare.text.fonturi') },
   { id: 'editare.text.aldin', eticheta: eticheta('editare.text.aldin') },
   { id: 'editare.text.cursiv', eticheta: eticheta('editare.text.cursiv') },
@@ -163,7 +164,7 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // felia 19.1↑e), încă una: `editare.text.relief`. Unealta Arc (felia 6.X↑), încă una: `unealta.arc`. Zoomul cu un pas
   // (ADR 0250, felia 28.1↑e), încă două: `vedere.mareste` și `vedere.micsoreaza`. Ghilotina (ADR 0308 §2, felia 17.B↑b), încă
   // una: `document.ghilotina`.
-  assert.equal(USI.length, 127);
+  assert.equal(USI.length, 128);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

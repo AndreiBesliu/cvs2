@@ -189,14 +189,19 @@ function docGemeni(): Document {
 
 test('cu copii rotite la unghiuri oarecare, refolosirea dă programul recalculului, la 1e−9 mm, pe tot corpusul CAM', () => {
   let bune = 0;
+  const contor = { refolosite: 0, calculate: 0 };
   const proprii = [{ id: 'pe-hartie', doc: docHartie() }, { id: 'gemeni', doc: docGemeni() }];
   for (const caz of [...proprii, ...CORPUS_CAM]) {
     const doc = cuCopiiRotite(caz.doc);
-    const cu = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, true), fara = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false);
+    const cu = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, contor), fara = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false);
     laFel(cu, fara, caz.id);
     if (cu.ok) bune++;
   }
   assert.ok(bune >= CORPUS_CAM.length / 2 + proprii.length, `cel puțin jumătate din corpus iese (${bune} din ${CORPUS_CAM.length + proprii.length})`);
+  // Profilele chiar vin din memorie: o gardă care le-ar refuza pe toate ar trece comparația de mai sus fără să fi refolosit
+  // nimic. Măsurat pe 06.12: 66 refolosite, 45 calculate (originalele și copiile pe care garda le refuză, ca biarcele unei
+  // cubice tăiate altfel sub rotire); pragul de jos lasă loc corpusului să se schimbe puțin.
+  assert.ok(contor.refolosite >= 50 && contor.refolosite > contor.calculate, JSON.stringify(contor));
 });
 
 test('fără copii, programul octet cu octet: refolosirea pornită și oprită dau același rezultat', () => {
