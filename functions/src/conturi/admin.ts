@@ -1,14 +1,15 @@
 import { Timestamp, type DocumentSnapshot, type Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { dreptDin, MARGINI_SETARI } from '../../../shared/conturi.ts';
+import { MARGINI_SETARI } from '../../../shared/conturi.ts';
 import {
-  acelasiPlan, CALE_SETARI, COLECTIE_CONTURI, MARGINI_PROBA, planDupa, planEfectiv, planVazutDin, schimbareDin, setariCerute, setariDin,
+  acelasiPlan, CALE_SETARI, COLECTIE_CONTURI, MARGINI_PROBA, planDupa, planVazutDin, schimbareDin, setariCerute, setariDin,
   vazutDin, type PlanDocument, type PlanInainte, type RaspunsPlan, type RaspunsSetari,
 } from '../../../shared/conturiPlan.ts';
 import { esteUid } from '../../../shared/personal.ts';
 import { scrieAudit } from '../audit.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
+import { contextDrept, dreptulContului } from './drept.ts';
 
 /**
  * Fila Utilizatori și fila Setări (ADR 0116 §19, §20; felia 14.C↑b). Planul unui cont (gratuit, o probă de N zile de azi,
@@ -51,7 +52,7 @@ async function schimbaPlanul(db: Firestore, uid: string, d: Record<string, unkno
     const c = await tx.get(ref);
     if (!c.exists) throw new HttpsError('not-found', 'contul nu există');
     const alLui = await drepturiIn(tx, db, tinta);
-    const s = await tx.get(db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id));
+    const ctx = await contextDrept(tx, db);
     const curent = planDocumentDin(c);
     const v = vazutDin(curent);
     if (v.plan !== vazut.plan || v.probaPana !== vazut.probaPana) {
@@ -60,7 +61,7 @@ async function schimbaPlanul(db: Firestore, uid: string, d: Record<string, unkno
     const t = acum.getTime();
     const nou = planDupa(curent, schimbare, t);
     const personal = alLui.owner || alLui.permisiuni.size > 0;
-    const drept = dreptDin(planEfectiv(nou.plan, nou.probaPana, personal, t), nou.probaPana, setariDin(s.exists ? s.data() : undefined).zileOffline, t);
+    const drept = dreptulContului({ tinut: nou.plan, probaPana: nou.probaPana, abonament: c.get('abonament') }, personal, ctx, t);
     if (acelasiPlan(nou, curent)) return { ok: true, schimbat: false, drept };
     const cand = Timestamp.fromDate(acum);
     tx.update(ref, {

@@ -1,7 +1,7 @@
 import { Timestamp, type DocumentReference, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { capabilitatiPlan } from '../../../shared/conturi.ts';
-import { COLECTIE_CONTURI, planEfectiv } from '../../../shared/conturiPlan.ts';
+import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
+import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import {
   CALE_SINCRON_FREZE, cerereFrezeDin, COLECTIE_FREZE, FREZE_IN_CONT, PAGINA_FREZE, STERSE_IN_CONT,
   type FrezaInCont, type RaspunsListaFreze, type RaspunsScrieFreze, type RezultatFreza,
@@ -42,14 +42,13 @@ const refSincron = (db: Firestore, uid: string): DocumentReference =>
   db.collection(COLECTIE_CONTURI).doc(uid).collection(CALE_SINCRON_FREZE.colectie).doc(CALE_SINCRON_FREZE.id);
 const colectie = (db: Firestore, uid: string) => db.collection(COLECTIE_CONTURI).doc(uid).collection(COLECTIE_FREZE);
 
-/** Contul omului și dreptul lui de a scrie (capabilitatea `cloud`, din planul efectiv, ca la deschiderea contului). */
+/** Contul omului și dreptul lui de a scrie (capabilitatea `cloud`, din dreptul calculat ca la deschiderea contului, cu abonamentul). */
 async function poateScrie(tx: Transaction, db: Firestore, uid: string, acum: number): Promise<boolean> {
   const drepturi = await drepturiIn(tx, db, uid);
   const c = await tx.get(db.collection(COLECTIE_CONTURI).doc(uid));
   if (!c.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa');
-  const proba: unknown = c.get('probaPana');
-  const plan = planEfectiv(c.get('plan'), proba instanceof Timestamp ? proba.toMillis() : null, drepturi.owner || drepturi.permisiuni.size > 0, acum);
-  return capabilitatiPlan(plan).includes('cloud');
+  const ctx = await contextDrept(tx, db);
+  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).capabilitati.includes('cloud');
 }
 
 async function lista(db: Firestore, uid: string, dupa: number, l: LimiteFreze, acum: number): Promise<RaspunsListaFreze> {

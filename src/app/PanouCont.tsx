@@ -108,6 +108,8 @@ function textPlan(d: Drept, acum: number): string {
   if (z.plan === 'proba') {
     return z.pana === null ? t('cont.plan.expirat') : t('cont.plan.proba', { n: zileRamase(z.pana, acum), data: new Date(z.pana).toLocaleDateString(limba()) });
   }
+  // Un abonament purtat ca expirat (ADR 0400) își ține nivelul: nu e „Proba s-a încheiat”.
+  if (z.plan === 'expirat' && z.nivel !== undefined) return t('cont.plan.abonament-incheiat');
   return t(`cont.plan.${z.plan}`);
 }
 
