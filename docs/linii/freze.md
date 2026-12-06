@@ -98,6 +98,8 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   în rezumatul ferestrei. Ce citește fiecare program e „de verificat pe programul owner-ului” (ADR 0391), nu ghicit.
   O listă cu nume lungi (programele) lățește cartonașul pe telefon cu fontul lat: în CI a ieșit la 405 px din 390, local nu;
   proba de telefon a laserului pune acum fontul lat, iar listele au `min-width: 0` (se strâng în rândul lor).
+  Gravarea umplută e par-impar doar înăuntrul unei operații (recenzia 47633004840): o regulă nouă a umplerii se probează cu
+  două operații suprapuse, nu doar cu insula aceleiași operații.
 - **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
   întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7); întrebările 1–5 din ADR 0391.

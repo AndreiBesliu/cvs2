@@ -131,8 +131,10 @@ Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
 - **Scriitorii** (`svgExport.ts`, `dxfExport.ts`, `pdfExport.ts`) citesc `VectoriFoaie.stilLaser` doar pe cele trei straturi
   ale laserului; fără el (exportul 2D, cotele), aceiași octeți ca înainte. LightBurn și RDWorks scriu fișierele de dinainte,
   octet cu octet (aurul plăcii 17 neschimbat).
-- **Gravarea umplută** (§5): bucățile la rând ale unui element care se leagă cap la cap fac o sub-cale (`subcai`), deci un
-  contur amestecat, scris în bucăți, se umple întreg; cercul e două arce; o cale deschisă rămâne linie.
+- **Gravarea umplută** (§5): câte o cale par-impar pe operație (`grupeUmplere`, `peGrupeUmplere`); bucățile la rând ale unui
+  element care se leagă cap la cap fac o sub-cale (`subcai`), deci un contur amestecat, scris în bucăți, se umple întreg; cercul
+  e două arce; o cale deschisă rămâne linie. Oracolul Python are și corpusul gravării suprapuse (`laser-suprapuse-*`), cu puncte
+  de pe hârtie judecate par-impar pe fiecare cale.
 - **Arhiva** (§6): `scrieZip` (stocată), `1-GRAVARE.svg`… numerotate printre straturile cu forme.
 - **Fereastra:** lista „Programul laserului” în cartonașul „Laser”, cu rezumatul (formatul, linia, fișierele, gravarea) și
   nota programului; Personalizat pornește de la programul ales până atunci, cu câmpurile lui și cu culoarea și numele fiecărui
@@ -141,7 +143,7 @@ Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
 - **Probele:** `test/unit/laser.profiluri.test.ts` (pe hârtie, octet cu octet, Personalizat în cele trei formate, umplerea, PDF-ul,
   arhiva citită cu un cititor al probei, problemele, textul ținut); oracolul Python (`verifica_profiluri`: Glowforge, driverele
   prin PyMuPDF, arhiva LaserGRBL); `test/e2e/export.laser.spec.ts` (lista, PDF-ul, arhiva, Personalizat, problemele, alegerea
-  ținută după reîncărcare, telefonul). Otrăvurile: `test/otravuri/17.D-f.py`, 35 / 35, plus patru date de mână oracolului Python.
+  ținută după reîncărcare, telefonul). Otrăvurile: `test/otravuri/17.D-f.py`, 40 / 40, plus șase date de mână oracolului Python (două pe gravarea suprapusă: totul într-o umplere, câte o umplere pe element).
 - **Fișa plăcii 17** (partea laserului): fișierele de aur sunt ale profilurilor LightBurn și RDWorks; cu alt program, aceleași
   forme, alt fișier.
 
