@@ -605,6 +605,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   operație pentru „Fill Groups Together”, întrebarea 7 la owner). LightBurn și RDWorks scriu fișierele de dinainte,
   octet cu octet. Fișa plăcii 17 are partea laserului (placaj de 3 mm), cu aurul SVG / DXF. Documentul rămâne v41; nimic
   pe server. Totalul 1 103,6 / 1 200 kB, pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
+  **Laserul în felii pe Z (ADR 0390 §5, felia 17.D↑d, d-1…d-5)** gata pe 06.12, pe aceeași ramură, unită în `main` pe
+  06.12 (`ae1be663`, PR-ul `AndreiBesliu/cvs2#135`), cu recomandarea 5a: reliefurile și modelele 3D de pe foaie cu o
+  finisare sau o degroșare ies în exportul laserului ca felii (`src/io/feliiZ.ts`, pure; `src/cam/feliiLaser.ts`, în
+  workerul CAM; grila CAM-ului scoasă în `src/cam/reliefElement.ts`, cu aurul plăcilor neschimbat), câte o felie pe
+  strat (`FELIA-NN`), fiecare cu culoarea ei. Ordinea straturilor, în fișier și în arhivă: gravarea, feliile, marcarea,
+  tăierea la urmă (d-4, reparată înaintea unirii). Câte felii încap într-un fișier depinde de profil (`feliiPeFisier`:
+  culorile paletei rămase după ale profilului); peste ele, arhiva, câte un fișier pe strat, numerotat în ordinea
+  tăierii. Un nume de strat Personalizat de forma `FELIA-NN` se refuză. Cu relieful lipsă din browser, „Exportă” e
+  oprit, cu motivul spus (alegerea liniei, la owner). Fișa plăcii 17 are partea feliilor (o pâlnie în șase felii, apoi
+  decupată). Fără felii, toate profilurile ies octet cu octet ca înainte. Documentul rămâne v41; nimic pe server.
+  Totalul 1 106,7 / 1 200 kB, pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
+  **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
+  unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
+  judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
+  vigoare cu grația de 1 zi, planul efectiv cu abonamentul); capabilitățile noi `3d`, `planse`, `posturi-atelier`;
+  planul `abonament` în drept. Fără server, fără Stripe și fără interfață încă: 29.A↑b (catalogul pe server și în
+  Stripe, pe emulatoare) urmează. **Capcana pentru 29.A↑b:** `capabilitatiPlan('abonament')` dă toate capabilitățile,
+  deci capabilitățile unui abonat se iau din nivel, nu din plan (spus liniei, cu proba).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -1221,6 +1239,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   golurile prea mari pentru opțiunile legării, numărate dar nespuse până acum, se spun; numărătorile au plural („1
   pereche”, „3 perechi”, „20 de perechi”), la cererea owner-ului din sesiunea liniei. Documentul rămâne v41; nimic pe
   server.
+  **Transformarea traseelor, proba pe IR (ADR 0183, felia 10.5↑a)** gata pe 06.12, pe `wip/10.5-trasee`, unită în `main`
+  pe 06.12 (`29a9471a`, PR-ul `AndreiBesliu/cvs2#140`), după răspunsurile owner-ului (1a–4a): traseul se transformă prin
+  piesa lui (mutarea, rotirea, oglindirea și copierea dau trasee exacte, cu sensul de tăiere păstrat la oglindă); proba
+  pe hârtie, segment cu segment, la 1e−9 mm. Refolosirea calculului între copiile rigide fără oglindă
+  (`src/cam/refolosire.ts`) există, dar e **oprită implicit** (întrebarea 5 a ADR-ului, a): pornită, ar muta cu 0,001 mm
+  167 de linii ale plăcii 11. Programul, octet cu octet. Urmează 10.5↑b (bara traseului) și 10.5↑c (fișa plăcii 10).
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2761,6 +2785,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, seara (unirile 149–151 din cloud): **transformarea traseelor (10.5↑a), abonamentele, partea pură (29.A↑a),
+  și laserul în felii pe Z (17.D↑d), unite în `main`**, într-o stivă (sesiunea principală, ramurile `unire-0612h` ⊂ `i`
+  ⊂ `j`, din `7bd47139`). **10.5↑a** (linia tăierii, `b8a62669`, PR-ul `#140`), unită în `29a9471a`: recenzia
+  47661778360 (0,78 $), fără nimic important. **29.A↑a** (linia Abonamentelor, `762f441a`, PR-ul `#141`), unită în
+  `7aa2595e`: recenzia 47663770316 (0,98 $), fără nimic important; capcana capabilităților, spusă liniei pentru 29.A↑b.
+  **17.D↑d** (linia frezelor, `62859bf9`, PR-ul `#135`), unită în `ae1be663`: linia și-a retras singură `a462b797`
+  (feliile ieșeau după tăiere), iar recenzia 47662658644 (0,70 $) a găsit culoarea feliilor repetată în fișierul unic,
+  reparată în d-5; recenzia 47671460514 (0,50 $), curată. Numerele unirilor: 147 n-a fost folosit (unirea pregătită pe
+  `a462b797`, oprită). Porțile: completele stivei 47661862126 (149), 47664294470 (150) și 47671780210 (151), verzi;
+  ultimul: unit 12 202 (12 190 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 266 / 1 266, funcțiile pe emulatoare
+  146 / 146, paginile 64 / 64. Pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul 1 106,7 / 1 200, `/admin`
+  139,7 / 200. **La owner:** întrebarea 5 a ADR 0183 (refolosirea calculului; recomandat oprită); alegerea liniei
+  frezelor (cu relieful lipsă, „Exportă” oprit); tăierea plăcilor 17 (cu feliile) și 10.
 - 06.12.2026, după-amiaza (a o sută patruzeci și opta unire din cloud): **3.Cw-2, golul care nu iese din formă (Easy
   3Draw 18.60.0), unită în `main`** (sesiunea principală, ramura `unire-0612g`, din `09f4a0b9`). Linia atelierului,
   `2a4155ec`, PR-ul `AndreiBesliu/cvs2#138` (ADR 0343, precizarea; cele două mărunțișuri ale recenziei 47548121041),

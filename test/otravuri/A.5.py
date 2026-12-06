@@ -24,7 +24,7 @@ CP = 'src/admin/personal/personal.css'
 RO = 'src/i18n/admin.ro.ts'
 
 # Partea pură (unitare).
-o('U01', V, "['toate', ...PLANURI]", "[...PLANURI, 'toate']", 'utilizatori', '„Toate” ajunge ultimul filtru')
+o('U01', V, "['toate', ...PLANURI.filter(", "[...PLANURI.filter(", 'utilizatori', '„Toate” lipsește din filtre (mutată pe filtrul fără abonament, 29.A↑a)')
 o('U02', V, "f === 'toate' || planAfisat(c, acum) === f", "f === 'toate' || c.plan === f", 'utilizatori',
   'filtrul merge pe planul ținut: o probă trecută rămâne la „Probă”, personalul la planul lui ținut')
 o('U03', V, '{ toate: conturi.length, proba: 0,', '{ toate: 0, proba: 0,', 'utilizatori', '„Toate” arată mereu 0')

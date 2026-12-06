@@ -3,12 +3,16 @@
  * căutarea în conturile încărcate, dreptul pe scurt și istoricul planului din rândurile de audit ale contului.
  */
 import { PLANURI, zileRamase, type Plan } from '../../../shared/conturi.ts';
-import { estePlanTinut, type PlanTinut } from '../../../shared/conturiPlan.ts';
+import { estePlanTinut, type PlanFaraAbonament, type PlanTinut } from '../../../shared/conturiPlan.ts';
 import { simplu, type Intamplare } from '../carcasa/date.ts';
 import { planAfisat, type ContClient } from './date.ts';
 
-export type FiltruPlan = 'toate' | Plan;
-export const FILTRE_PLAN: readonly FiltruPlan[] = ['toate', ...PLANURI];
+/**
+ * Abonamentul (ADR 0400) nu e încă un filtru: fila citește doar planul ținut, nu și abonamentul din `conturi/{uid}`; intră
+ * odată cu fila Utilizatori din felia 29.A↑f.
+ */
+export type FiltruPlan = 'toate' | PlanFaraAbonament;
+export const FILTRE_PLAN: readonly FiltruPlan[] = ['toate', ...PLANURI.filter((p): p is PlanFaraAbonament => p !== 'abonament')];
 
 /** Conturile din planul ales (cel arătat la `acum`), în ordinea citirii. */
 export const pePlan = (conturi: readonly ContClient[], f: FiltruPlan, acum: number): ContClient[] =>

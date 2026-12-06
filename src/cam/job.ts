@@ -8,9 +8,9 @@ import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMarg
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
-import { cheieCampModel, degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
-import { reliefDinModel } from './modelCam.ts';
-import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
+import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
+import type { ResurseRelief } from '../relief/resurse.ts';
+import { reliefElement } from './reliefElement.ts';
 import {
   degrosareRelief, finisareRelief, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
@@ -232,28 +232,10 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
   const reliefuri: ReliefCam[] = [];
   for (const r of f.reliefuri) {
-    if (r.forma.tip === 'model') {
-      // Modelul 3D (ADR 0350 §4, felia 20.1↑d): câmpul lui, adus de firul principal, la celula lui.
-      const x = (resurse ?? {})[cheieCampModel(r.forma)], camp = x && 'camp' in x ? x.camp : undefined;
-      if (x && 'motivCamp' in x) return { ok: false, motiv: `${r.idLume}: câmpul modelului „${r.forma.fisier}” nu s-a putut face: ${x.motivCamp}` };
-      if (!camp) return { ok: false, motiv: `${r.idLume}: rețeaua modelului „${r.forma.fisier}” nu e în acest browser: importă din nou fișierul sau deschide proiectul unde a fost importat` };
-      reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice, fin.planZero));
-      continue;
-    }
-    const c = compusDinResurse(r.forma, resurse ?? {});
-    if (!c.ok) {
-      return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };
-    }
-    let max = -Infinity;
-    for (const v of c.valori) if (v > max) max = v;
-    const dz = fin.planZero !== undefined ? -fin.planZero : -(Number.isFinite(max) ? max : 0);
-    const m = r.matrice, s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
-    const z = new Float64Array(c.valori.length);
-    for (let k = 0; k < z.length; k++) z[k] = c.valori[k]! + dz;
-    reliefuri.push({
-      nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,
-      m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f },
-    });
+    // Grila elementului (relieful sau modelul 3D), aceeași cu a feliilor laserului (`reliefElement.ts`).
+    const g = reliefElement(r, fin.planZero, resurse);
+    if (!g.ok) return g;
+    reliefuri.push(g.r);
   }
   const D = o.scula.diametru, fs = o.scula.forma;
   const rv = regimFrezei(o.scula, regim);

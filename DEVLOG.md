@@ -19451,6 +19451,61 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑d-1: feliile pe Z ale laserului, pure (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea 143: „Continuă cu felia următoare din etapa 17 (ghilotina sau burghiele multiple,
+fiecare cu ADR-ul ei, oracolul întâi), cum ai scris în nota liniei.” Ghilotina și burghiele erau deja în `main` (unirea 137),
+deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a din ADR 0390 (spus sesiunii principale).
+**Started:** 06.12, 11:30. **Completed:** 06.12, 13:05.
+
+- **ADR 0390 §5:** precizarea (ce se feliază, adâncimea pe grila CAM-ului, pragul la jumătate și inclus, conturul, straturile
+  `FELIA-NN` cu cel mult 27 într-un fișier, fereastra) și sub-feliile d-1…d-3; rândul din prag la zi (17.D↑c, 17.D↑f).
+- **`src/io/feliiZ.ts`**, pur: marching squares propriu pe grila cu inel, șaua după media colțurilor, vârfurile coliniare unite,
+  orientarea păstrată la oglindire; 4000² cu 12 felii în 2,1 s.
+- **Probele întâi** (`feliiZ.test.ts`, 9), cu proprietatea pe 60 de grile la întâmplare; a doua trecere: „L”-ul la prag e un
+  triunghi, deci garda ariei a ieșit. **Otrăvurile:** `17.D-d1.py`, 15 / 15.
+
+## 2026-12-06 — 17.D↑d-2: feliile pe Z în exportul laserului (Model: Claude Opus 5.5)
+
+**Prompt:** același, al sesiunii principale („Continuă cu felia următoare din etapa 17…”), cu sub-feliile din ADR 0390 §5.
+**Started:** 06.12, 13:10. **Completed:** 06.12, 14:30 (porțile în CI).
+
+- **Grila:** `src/cam/reliefElement.ts` (scoasă din `job.ts`, aceleași motive) și `src/cam/feliiLaser.ts`: fiecare relief sau
+  model cu finisare sau degroșare, o dată, finisarea întâi; în workerul CAM (cererea `felii-laser`), cu dalele din browser.
+- **Exportul:** straturile `FELIA-NN` după cele trei, cu `PALETA_FELII` (27, fără culorile profilului), prin `straturiScrise` în
+  SVG, DXF și PDF; peste 27 sau pe straturi, arhiva. Fără felii, fișierele de azi, octet cu octet, pe toate profilurile.
+- **Fereastra:** „Feliile pe Z” în cartonașul „Laser” (pasul, câte felii, nota arhivei), cu **Exportă** oprit cât se
+  calculează, cu un pas greșit sau cu relieful lipsă din browser; pluralul românesc („10 felii”, „50 de felii”). Manualul (ro, en).
+- **Probele:** `laser.felii.test.ts` (8), `feliiLaser.foaie.test.ts` (5, cu podeaua finisării și planul zero),
+  `export.laser.felii.spec.ts` (3); **oracolul Python** `export2d_laser_felii.py` (pas în rapid), pe o grilă dată pe hârtie în
+  corpusul exportului 2D. **Otrăvurile:** `17.D-d2.py`, 23 / 23 (E03, întâi echivalentă, mutată pe `straturiScrise`).
+- **17.D↑d-4** (06.12, 15:30–16:20, înaintea unirii; sesiunea principală, anunțată să nu unească `a462b797`): pregătind fișa
+  plăcii, feliile ieșeau după tăiere (piesa s-ar fi decupat înainte să fie gravată, la LaserGRBL sau într-un program care urmează
+  ordinea fișierului). Acum gravarea, feliile, marcarea, tăierea, și arhiva de peste 27 câte un fișier pe strat, numerotate.
+  Probele întâi, roșii pe codul de dinainte; oracolul Python, la fel. Otrăvurile: 25 / 25.
+
+## 2026-12-06 — 17.D↑d-3: partea feliilor din fișa plăcii 17 (Model: Claude Opus 5.5)
+
+**Prompt:** același, al sesiunii principale; sub-felia din ADR 0390 §5. **Started:** 06.12, 16:20. **Completed:** 06.12, 17:00.
+
+- **Fișa plăcii 17**, „Partea laserului, feliile pe Z”: placaj de 3 mm, 60 × 60, o pâlnie conică gravată în șase felii (pasul
+  0,25, diametrele 27,5 … 2,5), apoi pătratul decupat, ultimul; cum o tai, ce măsori, ce devin măsurătorile.
+- **Generatorul** `test/placi/placa-17/felii.ts` (pe drumul aplicației), aurul SVG și DXF; **proba** `placa17.felii.test.ts`:
+  octet cu octet, apoi cititorul ei (fiecare vârf la cel mult 0,01 de cercul de pe hârtie; măsurat 0,005).
+- **Otrăvurile:** `17.D-d3.py`, 7 / 7. Pregătind-o am găsit ordinea greșită a feliilor (17.D↑d-4).
+
+## 2026-12-06 — 17.D↑d-5: reparațiile recenziei 47662658644 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, la recenzia lui `eacd6024`: „Raportează commit-ul reparat cu porțile verzi.” **Started:** 06.12,
+17:50. **Completed:** 06.12, 18:40.
+
+- **Limita fișierului unic, a profilului** (`feliiPeFisier`): culorile paletei rămase după ale profilului. Un Personalizat cu
+  GRAVAREA `#00e000` rămânea cu 26 de culori, iar a 27-a felie lua culoarea primei; acum vine arhiva, iar nota ferestrei spune
+  „Peste 26 de felii”.
+- **Numele `FELIA-` cu cifre**, refuzat pe un strat al profilului (SVG: două grupuri cu același id; DXF: un singur strat).
+- **Comentariile** din `bazinCam.ts` și `actiuniExportCalcul.ts`, înapoi deasupra funcțiilor lor.
+- **Probele întâi**, văzute căzând; **otrăvurile** `17.D-d5.py`, 7 / 7, plus ancorele mutate din d-2 și d-3.
+
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi
@@ -19987,6 +20042,15 @@ adaugă coborârile rapide în material, timpul de 4 min 12 s legat de o probă 
 - `src/model/unireFreza.ts`: „deja unită” când unirea nu câștigă nicio schimbare de sculă; proba recenziei 47672564311, pe un
   caz care câștigă. `test/unit/placa10.test.ts`: toată foaia, coborârile, timpul. Rândul pragului 50: „făcut în cod,
   netăiat”. Otrăvurile 10.5b 17 / 17, 10.5c 9 / 9, martorul scăpat. Neîmpins, până la unirea lui `03163ec`.
+
+## 2026-12-06 — Sesiunea principală: unirile 149–151 (traseele, abonamentele, laserul în felii) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 06.12, 14:35. **Completed:** 06.12, 17:36.
+
+- **`29a9471a`** (10.5↑a), **`7aa2595e`** (29.A↑a), **`ae1be663`** (17.D↑d), într-o stivă, fiecare cu completul ei.
+- Recenziile: 47661778360, 47663770316, 47671460514 (curate); 47662658644 (culoarea feliilor, reparată în d-5);
+  47672564311 (10.5↑b: exteriorul înaintea găurii, reparat de linie); 47673619245 (10.5↑b–c, curată).
+- Pe test: `7bd47139` (unirea 148), proba de fum bună.
 
 ## 2026-12-06 — Linia tăierii: 10.5↑c, fișa plăcii 10, partea traseelor (Model: Claude Opus 5.5)
 

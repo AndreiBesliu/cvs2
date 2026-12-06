@@ -1,13 +1,15 @@
 # ADR 0400: Abonamentele și legătura cu Stripe
 
-**Starea:** acceptat pe 06.12.2026 (Q1–Q7), cu partea catalogului din admin (§G) propusă, cu întrebările Q8–Q11. Propus în
+**Starea:** acceptat pe 06.12.2026 (Q1–Q7, apoi §G, cu Q8–Q11). Propus în
 aceeași zi, în sesiunea cloud a liniei „Abonamentele și Stripe” (felia 29.A↑, adusă din etapa 29; ramura
 `wip/29.A-abonamente`), la decizia owner-ului: „pentru live, vreau sa facem intai si legatura cu Stripe si panoul de
 abonamente”. Primul număr al intervalului 0400–0409. **Răspunsurile owner-ului** (aduse de sesiunea principală): Q1 a, Q2 a
 (cu capabilitățile noi `3d`, `planse`, `posturi-atelier`), Q3 a, **Q4: 1 zi de grație la plata eșuată, setabilă din admin**,
 restul ca la a; Q5 a, Q6 a; la Q7, nici a, nici b: „Vreau o varianta prin care eu pot aplica ori reduceri ori alte modificari
 de preturi, sau de adaugarea unor 'produse' noi. As vrea sa fac asta din adminul nostru, fara sa intru in Stripe de fiecare
-data.” Deci extensia de pe live rămâne neatinsă până la comutare (nu depindem de ea), iar catalogul nu mai stă în cod: stă în
+data.” La §G (aduse tot de sesiunea principală): **Q8 a; Q9: „Li se modifica accesul si sunt atentionati ca planul lor
+ofera altceva acum”** (schimbarea se aplică tuturor abonaților nivelului, care sunt anunțați, §G 21a); **Q10 a; Q11 b**
+(permisiunea nouă `abonamente.administreaza`). Deci extensia de pe live rămâne neatinsă până la comutare (nu depindem de ea), iar catalogul nu mai stă în cod: stă în
 Firestore, scris doar de owner din `/admin` și dus în Stripe de server (§G). **Completează:** ADR 0116 (planurile și dreptul
 de acces), `BRIEF.md` §4 și §7 (modelul și Stripe), `docs/faza2/admin/RAPORT.md` (tranșa P3).
 
@@ -117,7 +119,8 @@ pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinst
 17. **Unde stă:** `abonamente/catalog` (un document, cu versiune) și `abonamente/catalog/istoric/{n}` (fiecare versiune
     publicată). Regulile îl închid clientului; editorul îl primește prin callable-ul `abonament` (`catalog`: doar nivelurile
     vizibile, numele, capabilitățile, prețurile afișate), adminul prin callable-ul nou `administreazaAbonamentele`.
-18. **Cine îl scrie:** doar owner-ul (ca setările conturilor, Q11 a), prin `administreazaAbonamentele`, pe versiunea văzută
+18. **Cine îl scrie:** owner-ul și cine are permisiunea nouă **„Abonamente: administrează”** (`abonamente.administreaza`, Q11 b,
+    în catalogul permisiunilor, ADR 0049), prin `administreazaAbonamentele`, pe versiunea văzută
     (altfel ciocnire), cu auditul în aceeași tranzacție (`audit`, felul `abonamente.*`, valoarea de dinainte și de după).
 19. **Cum ajunge în Stripe** (serverul, cu cheia din Secret Manager): un nivel nou face un Product (cu `metadata.nivel`), un
     preț nou face un Price (`recurring`, EUR, cu `lookup_key` `<nivel>_<perioada>`). **Un preț din Stripe nu se schimbă:** o
@@ -133,6 +136,12 @@ pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinst
     întâi o capabilitate nouă în cod (o felie a ei). Un nivel nu se șterge cât are abonați (Q9 a): se ascunde (nu mai e de
     ales, cei care îl au rămân pe el). O capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor, și se
     aplică tuturor la următorul calcul al dreptului.
+21a. **Abonații anunțați** (Q9): o schimbare a capabilităților unui nivel crește `revizie` pe nivel; contul ține ultima revizie
+    văzută (`conturi/{uid}.abonament.revizieVazuta`). Cât revizia nivelului e mai mare, `cont` întoarce ce s-a schimbat (ce
+    s-a adăugat, ce s-a scos), iar aplicația arată o bandă la deschidere („Planul tău oferă acum altceva”, cu lista) și un
+    rând în panoul „Abonamentul…”; „Am înțeles” o marchează văzută. Emailul, prin extensia „Trigger Email” deja instalată
+    (un document în `mail`), doar după ce domeniul are SPF și DKIM (pasul owner-ului din `BRIEF.md` §7), oprit până atunci.
+    În admin, schimbarea cere confirmarea, cu numărul abonaților nivelului și ce câștigă sau pierd.
 22. **Reducerile** (Q10 a), făcute din admin, duse în Stripe ca Coupon și Promotion Code:
     - felul: procent sau sumă fixă (EUR); durata: o dată, N luni, pentru totdeauna; nivelurile pe care merge; data de sfârșit
       și numărul maxim de folosiri;
@@ -144,7 +153,8 @@ pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinst
     Catalogul din Firestore rămâne sursa; Stripe nu-l suprascrie singur.
 24. **Pe instanță:** fiecare proiect are catalogul lui (test și live); pe live, până la CAEN, catalogul se poate scrie, dar
     nu se duce în Stripe (Q5 a), iar plata spune „vine în curând”.
-25. **Fila Abonamente** din `/admin` (lângă Venituri, doar owner-ul o scrie, `venituri.citeste` o vede): nivelurile (editorul,
+25. **Fila Abonamente** din `/admin` (lângă Venituri; o scrie cine are `abonamente.administreaza`, o vede și cine are
+    `venituri.citeste`): nivelurile (editorul,
     cu capabilitățile ca bife și prețurile), reducerile, istoricul versiunilor, starea legăturii cu Stripe.
 
 ## Ce face owner-ul (sesiunea nu poate: n-are acreditări Firebase, nici cheie Stripe)
@@ -181,7 +191,7 @@ Niciuna nu se lipește în chat.
 - owner-ul vrea credite sau plată pe bucată (azi: fără credite de export, `PLAN.md` §8.2);
 - facturarea fiscală cere alt furnizor decât Stripe.
 
-## 9. Întrebările owner-ului (Q1–Q7 au răspuns, în „Starea”; Q8–Q11, deschise)
+## 9. Întrebările owner-ului (toate au răspuns, în „Starea”)
 
 **Q1. Nivelurile și prețurile.**
 - **a (recomandat):** trei niveluri, cu prețurile ediției întâi: **Hobby** 9,99 €/lună sau 99,99 €/an; **Pro** 19,99 / 199;
@@ -254,3 +264,25 @@ din personal.
 | 29.A↑e | panoul „Abonamentul…” în editor, bucata la cerere; butoanele oprite duc în el | `src/app/` |
 | 29.A↑f | fila Venituri și Diagnoza Stripe în `/admin`; reducerea pe un cont, din Utilizatori | `src/admin/` |
 | 29.A↑g | proba cap-coadă pe test, cu cheile owner-ului și un card de test | instanța de test |
+
+## Implementarea (29.A↑a, 06.12)
+
+Felia pură, în `shared/` (Q8–Q11 n-o schimbă; revizia nivelului de la 21a intră cu 29.A↑b):
+- `shared/abonamente.ts`: forma catalogului (nivelurile, prețurile în cenți EUR cu id-urile Stripe, reducerile) și
+  `problemeCatalog` (fiecare greșeală cu codul ei: id-urile, dublurile, numele și descrierile, capabilitățile din catalogul din
+  cod, prețurile întregi între 1 și 1 000 EUR, id-urile `prod_` / `price_` / `promo_`, codurile promoționale în majuscule,
+  procentul 1–100, suma, durata în luni 1–36, nivelurile reducerii, limitele); `catalogDin` dă null pe un catalog stricat;
+  `CATALOG_PORNIRE` (Hobby, Pro, Atelier, cu prețurile ediției întâi și capabilitățile din Q2 a); `sfarsitAbonament` și
+  `abonamentInVigoare` (activ sau în probă: capătul perioadei plus grația, fără grație dacă e anulat la capăt; plata eșuată:
+  grația de la începutul perioadei neplătite; restul stărilor: nu); `planCuAbonament` (personal > dezactivat > abonament în
+  vigoare > gratuit > proba > expirat; capabilitățile nivelului, și ascuns; un nivel scos din catalog nu dă nimic).
+- Capabilitățile noi `3d`, `planse`, `posturi-atelier` (proba, gratuitul și personalul le au; expiratul le păstrează, fiindcă
+  exportul G-code e oprit oricum). Planul `abonament` în drept: `pana` e sfârșitul abonamentului, cu grația, iar aplicația îl
+  poartă ca expirat după el (`dreptLaZi`); `dreptDin` primește capabilitățile nivelului. `planEfectiv` dă acum
+  `PlanFaraAbonament`; fila Utilizatori nu are încă filtrul „Abonament” (vine cu 29.A↑f). Textele planului în ambele limbi
+  și planul în API-ul extensiilor (`PlanCont`).
+- Grația setabilă (`zileGratie`, 0–30, implicit 1) e aici doar ca parametru; câmpul în setările conturilor și în fila Setări
+  vine cu serverul (29.A↑b–c).
+- Proba: `test/unit/abonamente.test.ts` (6 teste, scrisă întâi). Otrăvurile: `test/otravuri/29.A-a.py`, 26 / 26, martorul
+  scapă; `A.5` U01 mutată pe filtrul nou. Mărimea: nimic nou în pornire, în afara celor trei texte ale planului (dicționarele
+  sunt date, ADR 0095); `shared/abonamente.ts` nu e importat de editor.

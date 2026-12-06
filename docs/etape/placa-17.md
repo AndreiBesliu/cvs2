@@ -20,7 +20,7 @@ sunt despărțiri, deci vin ultimele, cu freza plată.
 
 **Restul etapei 17:** burghiele multiple își pun partea pe aceeași foaie (sau pe una mai mare), în felia lor. **Exportul pentru
 laser** (ADR 0390) are o bucată a lui, de placaj de 3 mm, tăiată pe laser: [Partea laserului](#partea-laserului), la capătul
-fișei.
+fișei; **feliile pe Z** (ADR 0390 §5) au a doua bucată de placaj: [Partea laserului, feliile pe Z](#partea-laserului-feliile-pe-z).
 
 ## Ce îți trebuie
 
@@ -257,3 +257,92 @@ exact 10.
 - **Culorile:** spune-mi pe ce straturi (numerele paletei) le-a pus programul tău; de aici rămâne sau se schimbă §3. Până
   atunci, dacă le pune greșit, alege la „Programul laserului” **Personalizat** și schimbă culoarea stratului în tabel; spune-mi
   culorile cu care a mers, le trec în profilul lui (ADR 0391, „De verificat pe programul owner-ului”).
+
+## Partea laserului, feliile pe Z
+
+**Ce probează:** gravarea unui relief pe laser, în felii (ADR 0390 §5, feliile 17.D↑d-1…d-4), pe laserul tău (Ruida, CO2), cu
+LightBurn sau RDWorks:
+- **feliile:** un relief cu o finisare iese ca straturi `FELIA-01`, `FELIA-02`…, fiecare cu culoarea lui, gravat o dată; un punct e
+  gravat de atâtea ori câți pași are adâncimea lui, deci adâncimea gravată crește în trepte de câte un pas;
+- **ordinea:** feliile înaintea tăierii, ca bucata să nu cadă înainte să fie gravată (ADR 0390 §4);
+- **cât arde o trecere:** din adâncimea treptelor afli puterea și viteza cu care o trecere arde exact un pas.
+
+Fișierele sunt scrise de aplicație pe drumul ei (`test/placi/placa-17/felii.ts`): relieful e un strat din grilă (ca unul
+importat), cu rolul „finisarea reliefului”, documentul trece prin ușa aplicației, feliile se fac ca în workerul CAM, iar exportul
+e cel al cartonașului „Laser”, cu pasul 0,25 și programul **LightBurn** (SVG-ul) sau **RDWorks (Ruida)** (DXF-ul). Pe aceste
+fișiere, `test/unit/placa17.felii.test.ts` citește straturile, ordinea și cercurile cu un cititor al lui, față de valorile de
+mai jos: fiecare vârf stă la cel mult 0,01 de cercul de pe hârtie (măsurat: 0,005 la felia cea mai mică). Asta nu se poate
+dovedi fără laser: cât arde o trecere pe placaj, cât de drept e peretele unei trepte și cum citește programul tău culorile.
+
+### Ce îți trebuie
+
+- O bucată de **placaj de 3 mm**, de cel puțin **70 × 70 mm**.
+- Setările laserului pentru placajul de 3 mm: o tăiere prin el și o umplere (gravare) care arde cam **0,25 mm** pe trecere
+  (pornește de la gravarea ta obișnuită; placa îți spune cât arde de fapt).
+- Un șubler cu tijă de adâncime.
+
+### Piesa
+
+O bucată de 60 × 60, cu zero în colțul stânga-jos.
+
+| Ce | Unde | Stratul | Pe hârtie |
+|---|---|---|---|
+| pâlnia | un con adâncit, cu centrul în (30, 30), raza 15, adânc de 1,5 în centru; în afara lui, fața | `FELIA-01`…`FELIA-06` | relief 40 × 40 (celula 0,25) cu colțul în (10, 10), cu finisarea reliefului; adâncimea la distanța r de centru, d(r) = 1,5 · (1 − r / 15) |
+| conturul | pătratul de la (5, 5) la (55, 55) | Tăiere (roșu) | profil exterior prin foaie |
+
+Cu pasul 0,25, felia k e discul în care d ≥ (k − ½) · 0,25, adică raza 15 · (1 − (k − ½) / 6):
+
+| Felia | Pragul (mm) | Diametrul discului | Adâncimea gravată după felia k (o trecere = 0,25) |
+|---|---:|---:|---:|
+| `FELIA-01` | 0,125 | 27,5 | 0,25 |
+| `FELIA-02` | 0,375 | 22,5 | 0,50 |
+| `FELIA-03` | 0,625 | 17,5 | 0,75 |
+| `FELIA-04` | 0,875 | 12,5 | 1,00 |
+| `FELIA-05` | 1,125 | 7,5 | 1,25 |
+| `FELIA-06` | 1,375 | 2,5 | 1,50 |
+
+În fișier, straturile vin în ordinea `FELIA-01`…`FELIA-06`, apoi Tăiere. Culorile feliilor sunt din paleta LightBurn, altele decât
+roșul, albastrul și negrul.
+
+### Fișierele
+
+| Fișierul | Pentru | Entități | SHA-256 |
+|---|---|---:|---|
+| [placa-17-felii.svg](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-felii.svg) | LightBurn | 7, pe 7 straturi | `582c2bea7ccd5075c41c6ec4958a0be0fecf078d84ed0d18747d7c53175b0cf9` |
+| [placa-17-felii.dxf](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-felii.dxf) | RDWorks (și LightBurn) | 7, pe 7 straturi | `ed729a2efcd85e12769d18ff40da05a7f8a68a34e4355c2dad0d11af19787c1b` |
+
+Din aplicație ies aceiași octeți când pui pe foaie piesa de mai sus și alegi în cartonașul „Laser” pasul **0,25** și programul
+**LightBurn** sau **RDWorks (Ruida)**.
+
+### Cum o tai
+
+1. Deschide `placa-17-felii.svg` în LightBurn (sau `placa-17-felii.dxf` în RDWorks). Trebuie să vezi șapte straturi: șase felii,
+   fiecare un cerc, și roșul, pătratul.
+2. Pe fiecare strat `FELIA-…`, **umplere** (Fill), cu aceeași putere și viteză, cea care arde 0,25. Pe roșu, tăierea prin placaj,
+   fără „Kerf offset”.
+3. Ordinea: `FELIA-01`, …, `FELIA-06`, apoi roșul, **ultimul**. Dacă programul le-a pus altfel în listă, mută roșul la capăt.
+4. Prinde placajul plat pe grătar și taie.
+
+### Ce măsori
+
+| Cota | Unde | Valoarea | Toleranța |
+|---|---|---:|---:|
+| diametrul treptei k | marginea de sus a fiecărei trepte, pe X și pe Y | ca în tabel (27,5 … 2,5) | ±0,3 |
+| adâncimea treptei k | pe mijlocul treptei, de la față | 0,25 · k | — (de aici afli cât arde o trecere) |
+| adâncimea în centru | punctul din mijloc | 1,50 | — |
+| conturul | laturile | 50,00 − lățimea tăieturii | ±0,1 |
+
+Pe hârtie, treapta k e inelul dintre discul feliei k și al feliei k + 1: e gravată de k ori.
+
+### Ce devin măsurătorile
+
+- **Adâncimea unei trepte:** dacă o trecere arde `a` în loc de 0,25, spune-mi `a` și setările cu care a ieșit; pasul din
+  cartonaș trebuie să fie chiar `a` (sau schimbi puterea până arde 0,25), altfel adâncimea gravată iese cu `a / 0,25` mai mare
+  sau mai mică.
+- **Diametrele treptelor:** dacă ies toate mai mari cu aceeași valoare, e lățimea fasciculului (umplerea arde și dincolo de
+  linie); spune-mi cât, ca să știm dacă feliile cer un decalaj înăuntru.
+- **Treptele strâmbe sau neconcentrice:** placajul s-a mișcat între straturi (sau ordinea nu s-a păstrat); spune-mi ce ordine
+  arăta programul.
+- **Culorile:** pe ce straturi a pus programul feliile; dacă le-a unit, alege la „Programul laserului” **Personalizat** și spune-mi
+  culorile cu care a mers (ADR 0391, „De verificat pe programul owner-ului”).
+

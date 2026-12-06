@@ -10,7 +10,7 @@
  */
 import type { Cutie } from '../geom/cutie.ts';
 import { marimeHelvetica } from './helvetica.ts';
-import { peGrupeUmplere, STRATURI, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
+import { peGrupeUmplere, straturiScrise, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /**
  * Culoarea fiecărui strat (aceeași familie ca în DXF: exteriorul roșu, interiorul albastru…). Straturile laserului (ADR 0390
@@ -127,14 +127,14 @@ export function scrieSvg(v: VectoriFoaie, grosime = 0.1, pagina?: Cutie): string
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${nr(w)}mm" height="${nr(h)}mm" viewBox="${nr(x0)} ${nr(y0)} ${nr(w)} ${nr(h)}">`,
   ];
-  for (const s of STRATURI) {
-    const din = v.entitati.filter((e) => e.strat === s);
-    if (din.length === 0) continue;
+  for (const { strat: s, felie, entitati: din } of straturiScrise(v)) {
     const cote = s === 'COTE' ? v.stratCote : undefined;
-    // Straturile laserului, cu stilul profilului programului (ADR 0391 §4): numele, culoarea, grosimea.
+    // Straturile laserului, cu stilul profilului programului (ADR 0391 §4): numele, culoarea, grosimea. O felie pe Z (ADR 0390
+    // §5) are numele și culoarea ei și se gravează ca stratul GRAVARE.
     const stil = LASER.has(s) ? v.stilLaser : undefined;
-    const sl = s as StratLaser;
-    const nume = cote?.nume ?? (stil ? stil.nume[sl] : s), culoare = cote?.culoare ?? (stil ? stil.culori[sl] : CULORI_SVG[s]);
+    const sl = s as StratLaser, fz = felie !== undefined ? v.felii?.[felie - 1] : undefined;
+    const nume = fz?.nume ?? cote?.nume ?? (stil ? stil.nume[sl] : s);
+    const culoare = fz?.culoare ?? cote?.culoare ?? (stil ? stil.culori[sl] : CULORI_SVG[s]);
     linii.push(`<g id="${nume}" inkscape:groupmode="layer" inkscape:label="${nume}" fill="none" stroke="${culoare}" stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">`);
     const pe = LASER.has(s) ? ` stroke="${culoare}"` : '';
     if (s === 'GRAVARE' && stil?.gravareUmpluta) {
