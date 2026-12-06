@@ -93,6 +93,10 @@ AutoCAD (culoarea exactă, 420, e neagră).
   fantă care pornește chiar de pe marginea piesei, pe oricare latură, e înăuntru. **Și din recenzia 47606396836:** mijlocul
   poate atinge și el marginea (vârful unei crestături), deci partea o spune primul punct al coardei care nu e pe margine:
   mijlocul, apoi sferturile, apoi optimile; o coardă toată pe margine (lipită de o latură) nu taie în contur.
+  **Regula de acum (recenzia 47614420078, felia 17.D↑b-3), aceeași în ambele sensuri:** fiecare coardă a căii se împarte în
+  toți parametrii în care atinge marginea (trecerile, atingerile în vârfuri, capetele bucăților coliniare cu o latură); o
+  bucată dintre doi parametri vecini stă toată de o parte a marginii sau toată pe ea, deci mijlocul ei o judecă: calea taie în
+  contur dacă vreo bucată are mijlocul la peste 1e-6 mm de margine și înăuntru. Bucățile de pe margine se sar.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
@@ -205,15 +209,15 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
 
 **Reparațiile din recenziile 47606396836 și 47606388826 (06.12, felia 17.D↑b-2):**
 
-- **Crestătura (47606396836, regresie a lui 17.D↑a-4):** mijlocul unei corzi poate cădea chiar pe margine: o piesă cu o
-  crestătură în V din latura de sus până în (50, 50) și o tăietură (80, 50) → (20, 50), cu capetele înăuntru, care atinge
-  vârful crestăturii exact la mijloc; nicio trecere, iar `inRegiune` pe vârf (raza ridicată, în crestătură) dă „afară”, deci
-  tăietura venea după piesă, și numai într-un sens. Acum (`taieIn`), fără trecere, partea o spune primul punct al coardei la
-  peste `PE_MARGINE` (1e-6 mm) de margine: mijlocul, apoi sferturile, apoi optimile; o coardă toată pe margine nu taie în
-  contur. Munca unei căi deschise față de un candidat, de trei ori corzile × vârfurile (trecerea, depărtarea de margine,
-  partea), în buget. Corpusul are piesa concavă R, cu tăietura prin vârful crestăturii (18 entități); oracolul Python o
-  judecă ca poligon (par-impar, pe 2 000 de puncte ale fiecărei coarde, la peste 1e-6 de laturi), cu martorul, și prinde
-  codul de dinainte.
+- **Crestătura (47606396836, regresie a lui 17.D↑a-4; regula de aici, înlocuită în 17.D↑b-3):** mijlocul unei corzi poate cădea
+  chiar pe margine: o piesă cu o crestătură în V din latura de sus până în (50, 50) și o tăietură (80, 50) → (20, 50), cu
+  capetele înăuntru, care atinge vârful crestăturii exact la mijloc; nicio trecere, iar `inRegiune` pe vârf (raza ridicată, în
+  crestătură) dă „afară”, deci tăietura venea după piesă, și numai într-un sens. Acum (`taieIn`), fără trecere, partea o spune
+  primul punct al coardei la peste `PE_MARGINE` (1e-6 mm) de margine: mijlocul, apoi sferturile, apoi optimile; o coardă toată
+  pe margine nu taie în contur. Munca unei căi deschise față de un candidat, de trei ori corzile × vârfurile (trecerea,
+  depărtarea de margine, partea), în buget. Corpusul are piesa concavă R, cu tăietura prin vârful crestăturii (18 entități);
+  oracolul Python o judecă ca poligon (par-impar, pe 2 000 de puncte ale fiecărei coarde, la peste 1e-6 de laturi), cu martorul,
+  și prinde codul de dinainte.
 - **Cartonașele pe telefonul culcat (47606388826):** ieșeau de 38–40 px, sub ținta de atingere; acum cel puțin `--tinta`.
   Proba țintelor (`tinteMici`, `export.privire.spec.ts`) cere și lățimea; ea a găsit și mânerul și săgețile ordinii mele, cu
   densitatea mare, de 44 px din 48 (în listă, un `nav`, butoanele ieșeau cu 4 px mai înguste), acum cât ținta.
@@ -221,6 +225,30 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
 - **Mărunțișurile:** mesajul exportului spune „entități”, ca la vectori (un contur amestecat iese în mai multe), iar manualul
   la fel; proba „proiectul nu s-a schimbat” compară latura și adâncimea fiecărei operații înainte și după laser; mesajul unui
   G-code oprit spune că merg și vectorii, și laserul.
+
+**Reparația din recenzia 47614420078 (06.12, felia 17.D↑b-3): judecata rescrisă, aceeași în ambele sensuri.**
+
+- **Cazul:** piesa în S, (0, 0), (50, 0), (50, 50), (100, 50), (100, 100), (0, 100), și calea (45, 50) → (95, 50): înăuntru pe
+  x ∈ (45, 50), apoi pe latura (50, 50)–(100, 50). În sensul 45 → 95, raza ridicată nu vedea nicio trecere, iar toate punctele
+  încercate cădeau pe latură, deci calea se tăia după piesă; invers, bine. Oglinda ei (interiorul sub latură) greșea în celălalt
+  sens, și în codul lui 17.D↑a-4. Era a treia reparație a aceleiași funcții, fiecare cu alt caz de margine, toate din aceeași
+  cauză: o judecată care depindea de sensul coardei (raza ridicată, punctele de probă).
+- **Regula de acum** (`atingeri`, `taieIn`, precizarea din §4): fiecare coardă se împarte în parametrii tuturor punctelor în care
+  atinge marginea: laturile exact (trecerea; un vârf la cel mult 1e-6 mm de dreaptă e o atingere, deci și capetele bucăților
+  coliniare), arcele exact (dreapta cu cercul, apoi unghiul pe arc, cu o toleranță la capete), cubicele pe bucăți monotone față
+  de dreapta coardei, prin înjumătățire. Între doi parametri vecini bucata nu atinge marginea, deci mijlocul ei o judecă: la peste
+  1e-6 mm de margine și înăuntru (`inRegiune`, sigur la acea depărtare), calea taie; pe margine, se sare. Nimic nu mai depinde de
+  sens: parametrii și mijloacele sunt aceleași pe cale și pe inversa ei. Arcele și cubicele căii rămân pe corzi, ca până acum.
+- **Munca, socotită după ce face regula:** o unitate pe fiecare pereche; pe o cale deschisă, o unitate pe coardă (cutia ei față
+  de a conturului; o coardă în afara ei se sare), apoi câte un segment al conturului la atingeri (plus pașii înjumătățirii pe
+  cubice) și două treceri prin contur pe fiecare bucată judecată, scăzute pe măsură ce se fac (peste buget, rezerva). Pe hârtie:
+  pătratul (0, 0)–(10, 10) și calea (−5, 5) → (15, 5) → (15, 30) costă 25 de unități (cu 24, rezerva).
+- **Probele:** cazul S și oglinda lui, în ambele sensuri, și căile doar pe latură; **o probă pe proprietăți**: 300 de poligoane,
+  cercuri și lentile din cubice, la întâmplare, pe grila de 0,5 mm, cu căi prin vârfurile lor, prin mijloacele laturilor (deci și
+  de-a lungul lor) și prin puncte oarecare: aceeași judecată pe cale și pe inversa ei, și aceeași ca un eșantionaj dens (4 000 de
+  puncte pe coardă, la peste 1e-6 de margine). Pe codul de dinainte cade (cazul 3, alt rezultat pe inversă); ar fi prins toate
+  cele trei regresii. Corpusul are piesele S și O (oglinda), cu tăieturile lor în sensul în care codul de dinainte greșea (22 de
+  entități); oracolul Python le judecă și prinde codurile lui 17.D↑b-2 și 17.D↑a-4.
 
 ## Implementarea (17.D↑b, 06.12)
 

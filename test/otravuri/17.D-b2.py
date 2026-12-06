@@ -17,24 +17,8 @@ CS = 'src/app/stil.css'
 RO = 'src/i18n/export.ro.ts'
 
 o('C00', LA, 'const PE_MARGINE = 1e-6;', 'const PE_MARGINE = 1e-6;\nconst NEFOLOSIT_C = 1;', 'u', 'martorul (trebuie să scape)')
-o('C01', LA, 'const PROBE_COARDA = [1 / 2, 1 / 4, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 / 8];', 'const PROBE_COARDA = [1 / 2];', 'u',
-  'doar mijlocul coardei (crestătura, nevăzută)')
-o('C02', LA, '      if (distantaLaContur(m, alt) > PE_MARGINE) {', '      if (true) {', 'u',
-  'mijlocul, și când e chiar pe margine (ca 17.D↑a-4)')
-o('C03', LA, '        break;\n', '        return false;\n', 'u',
-  'un punct al coardei afară încheie toată calea (corzile de după, nejudecate)')
-o('C04', LA, '(deschisa ? 3 * puncte.length : 1)', '(deschisa ? 2 * puncte.length : 1)', 'u',
-  'munca depărtării de margine, în afara bugetului')
-o('C05', LA, '''        break;
-      }
-    }
-  }
-  return false;''', '''        break;
-      }
-    }
-    if (inRegiune({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, [alt])) return true;
-  }
-  return false;''', 'u', 'coarda toată pe margine, judecată după mijloc')
+# C01–C05 țineau de punctele de probă ale coardei (17.D↑b-2), scoase odată cu judecata rescrisă în 17.D↑b-3 (recenzia
+# 47614420078): otrăvurile ei sunt în `17.D-b3.py`.
 o('C06', CS, '''  .dialog .dx-formate .dx-card {
     min-width: var(--tinta);
     padding: 0 var(--sp-1);''', '''  .dialog .dx-formate .dx-card {

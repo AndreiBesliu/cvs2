@@ -24,16 +24,16 @@ o('A04', LA, "    case 'buzunar': return prin || esteGaura(o) ? 'buzunar-prin' :
   'buzunarul prin foaie gravat')
 o('A05', LA, '    for (const [j, alt] of p ? contururi.entries() : []) {', '    for (const [j, alt] of p && c.inchis ? contururi.entries() : []) {', 'u',
   'calea deschisă fără adâncime (ca înainte)')
-o('A06', LA, '      if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);', '      if (ramas < 0) return indici;', 'u',
+o('A06', LA, '  const rezerva = (): number[] => indici.sort((x, y) => arie(x) - arie(y) || x - y);', '  const rezerva = (): number[] => indici;', 'u',
   'peste buget, ordinea documentului')
-o('A07', LA, '      if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);',
-  '      if (ramas < 0) return indici.sort((x, y) => arie(y) - arie(x) || x - y);', 'u', 'peste buget, cele mari întâi')
+o('A07', LA, '  const rezerva = (): number[] => indici.sort((x, y) => arie(x) - arie(y) || x - y);',
+  '  const rezerva = (): number[] => indici.sort((x, y) => arie(y) - arie(x) || x - y);', 'u', 'peste buget, cele mari întâi')
 o('A08', LA, '  return indici.sort((x, y) => adancimi[y]! - adancimi[x]! || x - y);', '  return indici.sort((x, y) => adancimi[y]! - adancimi[x]! || y - x);', 'u',
   'la aceeași adâncime, ordinea întoarsă')
 o('A09', LA, '  const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;\n  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime, schimbari);',
   '  const grosime = 18;\n  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime, schimbari);', 'u', 'grosimea foii nu e a foii')
 # A10, mutată pe 06.12 pe judecata din 17.D↑a-3 (`taieIn` pentru căile deschise).
-o('A10', LA, '      if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;', '      if (candidat) a++;', 'u',
+o('A10', LA, '      if (taie) a++;', '      a++;', 'u',
   'cutia ia locul includerii exacte')
 
 SETURI = {

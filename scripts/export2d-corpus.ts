@@ -269,12 +269,40 @@ export const CORPUS_LASER = {
       },
       operatii: [op('t11', ['cresta'], { adancime: 6 }), op('t12', ['prinvarf'], { latura: 'pe-linie', adancime: 6 })],
     },
+    {
+      // Recenzia 47614420078: o piesă în S (o coloană și un pătrat sus-dreapta) și oglinda ei, fiecare cu o tăietură pe linie
+      // prin foaie care intră în piesă și apoi merge pe latura (25, 25)–(50, 25), în sensul în care codul de dinainte greșea.
+      id: 'S',
+      radacina: {
+        tip: 'grup', id: 'rs', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'es', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 0, L), v(25, 0, L), v(25, 25, L), v(50, 25, L), v(50, 50, L), v(0, 50, L),
+          ] } },
+          { tip: 'element', id: 'pes', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(22.5, 25, L), v(47.5, 25, L)] } },
+        ],
+      },
+      operatii: [op('t13', ['es'], { adancime: 6 }), op('t14', ['pes'], { latura: 'pe-linie', adancime: 6 })],
+    },
+    {
+      id: 'O',
+      radacina: {
+        tip: 'grup', id: 'ro', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'eo', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 50, L), v(25, 50, L), v(25, 25, L), v(50, 25, L), v(50, 0, L), v(0, 0, L),
+          ] } },
+          { tip: 'element', id: 'peo', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(47.5, 25, L), v(22.5, 25, L)] } },
+        ],
+      },
+      operatii: [op('t15', ['eo'], { adancime: 6 }), op('t16', ['peo'], { latura: 'pe-linie', adancime: 6 })],
+    },
   ],
   foi: [{
     id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [
       { id: 'ip', piesa: 'P', x: 0, y: 0, rotire: 0 },
       { id: 'iq', piesa: 'Q', x: 160, y: 20, rotire: 0 },
       { id: 'ir', piesa: 'R', x: 160, y: 130, rotire: 0 },
+      { id: 'is', piesa: 'S', x: 20, y: 130, rotire: 0 },
+      { id: 'io', piesa: 'O', x: 80, y: 130, rotire: 0 },
     ],
   }],
 };

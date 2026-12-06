@@ -18,18 +18,6 @@ o('D00', LA, 'const CORZI_MAXIM = 4096;', 'const CORZI_MAXIM = 4096;\nconst NEFO
 o('D01', LA, '        && (deschisa ? seSuprapun(cutii[i]!, b) : p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);',
   '        && (p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);', 'u',
   'candidații căii, după primul vârf (ca înainte)')
-o('D02', LA, '    if (treceMarginea(a, b, alt)) return true;\n    for', '    for', 'u',
-  'fără trecerile marginii, doar punctele coardei')
-o('D03', LA, '        if (inRegiune(m, [alt])) return true;\n', '', 'u',
-  'fără punctul coardei (fanta de pe margine și calea toată înăuntru, nevăzute)')
-o('D04', LA, '    n += traversariSegment(o, RIDICARE_RAZA, ra, rb, r) - traversariSegment(capat, RIDICARE_RAZA, ra, rb, r);',
-  '    n += traversariSegment(o, RIDICARE_RAZA, ra, rb, r);', 'u', 'trecerile de dincolo de capătul coardei, numărate')
-o('D05', LA, '  const rot = (u: Punct): Punct => ({ x: (u.x - p.x) * cos + (u.y - p.y) * sin, y: (u.y - p.y) * cos - (u.x - p.x) * sin });',
-  '  const rot = (u: Punct): Punct => ({ x: (u.x - p.x) * cos + (u.y - p.y) * sin, y: (u.y - p.y) * cos + (u.x - p.x) * sin });', 'u',
-  'rotirea greșită (alt sens)')
-o('D06', LA, "    const r: Segment = s.tip === 'C' ? { tip: 'C', c1: rot(s.c1), c2: rot(s.c2) } : s;", '    const r: Segment = s;', 'u',
-  'punctele de control ale cubicelor conturului, nerotite')
-o('D07', LA, '  return n > 0;\n}', '  return n % 2 === 1;\n}', 'u', 'doar o trecere impară (traversarea, nevăzută)')
 o('D08', LA, '      const m = Math.min(CORZI_MAXIM, Math.max(1, Math.ceil(Math.abs(k.baleiaj) / pas)));', '      const m = 1;', 'u',
   'arcul căii, doar coarda lui')
 o('D09', LA, '      const m = Math.min(CORZI_MAXIM, Math.max(1, Math.ceil(Math.sqrt(M / (8 * ABATERE_COARDA)))));', '      const m = 1;', 'u',
@@ -37,16 +25,8 @@ o('D09', LA, '      const m = Math.min(CORZI_MAXIM, Math.max(1, Math.ceil(Math.s
 o('D10', LA, '        const w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;',
   '        const w0 = u * u * u, w2 = 3 * u * u * t, w1 = 3 * u * t * t, w3 = t * t * t;', 'u', 'cubica căii, cu punctele de control inversate')
 o('D11', LA, '  if (ultim) puncte.push(ultim.p);', '', 'u', 'fără ultimul vârf al căii')
-o('D12', LA, '      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? 3 * puncte.length : 1) : 0);',
-  '      ramas -= 1 + (candidat ? alt.varfuri.length : 0);', 'u', 'munca corzilor, în afara bugetului')
-# Recenzia 47599617696: fanta pornită de pe margine (mijlocul corzii) și munca de două ori; mutate pe codul lui 17.D↑b-2.
-o('D13', LA, '      const m = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };', '      const m = a;', 'u',
-  'primul capăt al corzii în locul mijlocului (ca înainte: fanta de pe latura de sus sau din dreapta, după ramă)')
-o('D14', LA, '      const m = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };', '      const m = b;', 'u',
-  'al doilea capăt al corzii în locul mijlocului')
-o('D15', LA, '  if (puncte.length === 1) return inRegiune(puncte[0]!, [alt]);\n', '', 'u', 'calea dintr-un singur punct nu e văzută')
-o('D16', LA, '(deschisa ? 3 * puncte.length : 1)', '(deschisa ? puncte.length : 1)', 'u',
-  'munca mijloacelor, în afara bugetului (doar trecerile)')
+# D02–D07 și D12–D16 țineau de trecerea pe raza ridicată și de punctele de probă ale coardei (17.D↑a-3, 17.D↑a-4), scoase
+# odată cu judecata rescrisă în 17.D↑b-3 (recenzia 47614420078): otrăvurile ei sunt în `17.D-b3.py`.
 
 SETURI = {
     'u': ['test/unit/laser.test.ts'],

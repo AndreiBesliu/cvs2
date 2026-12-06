@@ -55,8 +55,9 @@ test('schimbarea stratului unui fel doar pentru export: alt strat sau „nu iese
 test('rezumatul foii, pe feluri, în ordinea tabelului: câte forme are fiecare fel și pe ce strat merge', () => {
   const d = doc(CORPUS_LASER);
   assert.deepEqual(rezumatLaser(d, 0), [
-    // rama, gaura, fanta, fanta2, prin, margine, traversa, sus, dreapta (P), q, qg (Q) și cresta, prinvarf (R)
-    { fel: 'profil-prin', forme: 13, strat: 'TAIERE' },
+    // rama, gaura, fanta, fanta2, prin, margine, traversa, sus, dreapta (P), q, qg (Q), cresta, prinvarf (R), es, pes (S) și
+    // eo, peo (O)
+    { fel: 'profil-prin', forme: 17, strat: 'TAIERE' },
     { fel: 'profil', forme: 2, strat: 'MARCARE' }, // linie, treapta
     { fel: 'buzunar-prin', forme: 1, strat: 'TAIERE' }, // gol
     { fel: 'buzunar', forme: 1, strat: 'GRAVARE' }, // rotund
@@ -78,13 +79,14 @@ test('vectorii cu schimbări: profilele puțin adânci tăiate, dinăuntru în a
     // Pe tăiere, cele dinăuntru întâi, în ordinea arborelui: și linia, și treapta (acum tăiate) sunt înăuntrul ramei.
     ['gaura', 'TAIERE'], ['fanta', 'TAIERE'], ['linie', 'TAIERE'], ['treapta', 'TAIERE'], ['fanta2', 'TAIERE'],
     ['margine', 'TAIERE'], ['traversa', 'TAIERE'], ['sus', 'TAIERE'], ['dreapta', 'TAIERE'], ['qg', 'TAIERE'],
-    ['prinvarf', 'TAIERE'], ['rama', 'TAIERE'], ['prin', 'TAIERE'], ['q', 'TAIERE'], ['cresta', 'TAIERE'],
+    ['prinvarf', 'TAIERE'], ['pes', 'TAIERE'], ['peo', 'TAIERE'], ['rama', 'TAIERE'], ['prin', 'TAIERE'], ['q', 'TAIERE'],
+    ['cresta', 'TAIERE'], ['es', 'TAIERE'], ['eo', 'TAIERE'],
   ]);
   const f = exportaLaser(d, 0, 'svg', s);
-  assert.deepEqual([f.entitati, f.straturi], [17, 2]);
+  assert.deepEqual([f.entitati, f.straturi], [21, 2]);
   assert.ok(!f.text.includes('id="MARCARE"'));
-  // Fără schimbări, exportul de până acum (18 forme, 3 straturi).
+  // Fără schimbări, exportul de până acum (22 de forme, 3 straturi).
   const fara = exportaLaser(d, 0, 'svg');
-  assert.deepEqual([fara.entitati, fara.straturi], [18, 3]);
+  assert.deepEqual([fara.entitati, fara.straturi], [22, 3]);
   assert.equal(exportaLaser(d, 0, 'svg', {}).text, fara.text);
 });

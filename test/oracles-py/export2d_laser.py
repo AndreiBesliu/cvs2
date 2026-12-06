@@ -74,13 +74,18 @@ LINII = {
 # Piesa concavă R, pusă în (160, 130): o crestătură în V din latura de sus până în (190, 160) (recenzia 47606396836), și tăietura
 # pe linie prin foaie (210, 160) → (170, 160), cu capetele strict înăuntru, care atinge vârful crestăturii exact la mijloc.
 CRESTATA = [(160, 130), (220, 130), (220, 190), (200, 190), (190, 160), (180, 190), (160, 190)]
-POLIGOANE = {'GRAVARE': [], 'MARCARE': [], 'TAIERE': [CRESTATA]}
-LINII['TAIERE'].append(((210, 160), (170, 160)))
-NUMAR = 18
+# Piesele în S, puse în (20, 130), și oglinda ei, în (80, 130) (recenzia 47614420078): tăieturile pe linie prin foaie intră în
+# piesă și apoi merg pe latura de la y = 155 (bucata dinăuntru are 2,5 mm), fiecare în sensul în care codul de dinainte greșea.
+PIESA_S = [(20, 130), (45, 130), (45, 155), (70, 155), (70, 180), (20, 180)]
+PIESA_O = [(80, 180), (105, 180), (105, 155), (130, 155), (130, 130), (80, 130)]
+POLIGOANE = {'GRAVARE': [], 'MARCARE': [], 'TAIERE': [CRESTATA, PIESA_S, PIESA_O]}
+LINII['TAIERE'] += [((210, 160), (170, 160)), ((42.5, 155), (67.5, 155)), ((127.5, 155), (102.5, 155))]
+NUMAR = 22
 # Căile deschise tăiate care intră în ramă, cu capătul (sau ambele capete) afară ori pe marginea ei: trebuie să vină înaintea ramei.
 INTRA_IN_RAMA = [((0, 95), (40, 95)), ((5, 75), (150, 75)), ((100, 100), (100, 85)), ((140, 50), (125, 50))]
-# Și tăietura prin vârful crestăturii: trebuie să vină înaintea piesei concave.
-INTRA_IN_CRESTATA = [((210, 160), (170, 160))]
+# Și tăietura prin vârful crestăturii și cele prin piesele în S: trebuie să vină înaintea piesei lor.
+INTRA_IN_POLIGON = [(((210, 160), (170, 160)), CRESTATA), (((42.5, 155), (67.5, 155)), PIESA_S),
+                    (((127.5, 155), (102.5, 155)), PIESA_O)]
 Q = (160, 20, 100, 60, 5)                               # dreptunghiul rotunjit q: x, y, lățimea, înălțimea, raza
 ABSENTE = [((130, 40), 3), ((200, 150), 2)]             # găurirea și forma fără operație
 
@@ -206,10 +211,9 @@ def verifica_ordinea_taierii(forme, unde):
         verifica(taie_in(list(l), rama), f'{unde}: judecata nu vede calea {l} intrând în ramă')
         k = [f[1] for f in forme if f[0] == 'cale'].count(list(map(tuple, l)))
         verifica(k == 1, f'{unde}: calea {l} apare de {k} ori printre cele tăiate')
-    cresta = ('poligon', CRESTATA)
-    verifica(sum(1 for f in forme if f[0] == 'poligon') == 1, f'{unde}: piesa concavă nu e printre cele tăiate o dată')
-    for l in INTRA_IN_CRESTATA:
-        verifica(taie_in(list(l), cresta), f'{unde}: judecata nu vede calea {l} intrând în piesa concavă')
+    verifica(sum(1 for f in forme if f[0] == 'poligon') == 3, f'{unde}: piesele concave nu sunt printre cele tăiate, câte o dată')
+    for l, poli in INTRA_IN_POLIGON:
+        verifica(taie_in(list(l), ('poligon', poli)), f'{unde}: judecata nu vede calea {l} intrând în piesa concavă')
         k = [f[1] for f in forme if f[0] == 'cale'].count(list(map(tuple, l)))
         verifica(k == 1, f'{unde}: calea {l} apare de {k} ori printre cele tăiate')
 

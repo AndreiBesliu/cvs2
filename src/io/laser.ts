@@ -11,9 +11,9 @@
  * stratului în programul laserului). Ordinea (§4): gravarea, marcarea, apoi tăierea, iar în tăiere contururile dinăuntru
  * înaintea celor de afară (ce cade dintr-o piesă se taie întâi): `ordineTaiere`. Foaia și cotele nu ies.
  */
-import { cerculArcului, numarSegmente, segment, type Contur, type Punct, type Segment } from '../geom/conturBaza.ts';
+import { cerculArcului, numarSegmente, segment, type Contur, type Punct } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import { distantaLaContur, inRegiune, RIDICARE_RAZA, traversariSegment } from '../geom/distanta.ts';
+import { distantaLaContur, inRegiune } from '../geom/distanta.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
@@ -138,51 +138,137 @@ function corzi(c: Contur): Punct[] {
   return puncte;
 }
 
-/**
- * Coarda de la p la q trece marginea conturului închis `alt`? Conturul se rotește în sistemul corzii (p în origine, q pe +x,
- * arcele își păstrează bulge-ul), iar trecerile se numără pe raza orizontală ridicată a lui `inRegiune`: cele dintre p și q
- * sunt cele din p minus cele din q.
- */
-function treceMarginea(p: Punct, q: Punct, alt: Contur): boolean {
-  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy);
-  if (!(L > 0)) return false;
-  const cos = dx / L, sin = dy / L;
-  const rot = (u: Punct): Punct => ({ x: (u.x - p.x) * cos + (u.y - p.y) * sin, y: (u.y - p.y) * cos - (u.x - p.x) * sin });
-  const o = { x: 0, y: 0 }, capat = { x: L, y: 0 };
-  let n = 0;
-  for (let i = 0; i < numarSegmente(alt); i++) {
-    const { a, b, s } = segment(alt, i);
-    const r: Segment = s.tip === 'C' ? { tip: 'C', c1: rot(s.c1), c2: rot(s.c2) } : s;
-    const ra = rot(a), rb = rot(b);
-    n += traversariSegment(o, RIDICARE_RAZA, ra, rb, r) - traversariSegment(capat, RIDICARE_RAZA, ra, rb, r);
+/** Cât de aproape de margine (mm) un punct e pe margine: nu spune partea (vârful unei crestături, o latură atinsă). */
+const PE_MARGINE = 1e-6;
+/** Toleranța parametrilor: o atingere chiar în capătul coardei sau al unui arc. */
+const EPS_T = 1e-12;
+
+/** Valorile s din (0, 1) în care un polinom Bernstein de gradul 3 (coeficienții h0…h3) își schimbă sensul. */
+function intoarceri(h0: number, h1: number, h2: number, h3: number): number[] {
+  const d0 = h1 - h0, d1 = h2 - h1, d2 = h3 - h2;
+  const A = d0 - 2 * d1 + d2, B = 2 * (d1 - d0), C = d0;
+  const r: number[] = [];
+  if (Math.abs(A) < 1e-15) {
+    if (Math.abs(B) > 1e-15) r.push(-C / B);
+  } else {
+    const D = B * B - 4 * A * C;
+    if (D >= 0) {
+      const q = -(B + Math.sign(B || 1) * Math.sqrt(D)) / 2;
+      r.push(q / A);
+      if (q !== 0) r.push(C / q);
+    }
   }
-  return n > 0;
+  return r.filter((x) => x > 0 && x < 1).sort((x, y) => x - y);
 }
 
-/** Cât de aproape de margine (mm) un punct al coardei nu mai spune partea (vârful unei crestături, o latură atinsă). */
-const PE_MARGINE = 1e-6;
-/** Punctele coardei încercate, în ordine, când nu trece marginea: mijlocul, apoi sferturile, apoi optimile. */
-const PROBE_COARDA = [1 / 2, 1 / 4, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 / 8];
+const bernstein = (h0: number, h1: number, h2: number, h3: number, s: number): number => {
+  const u = 1 - s;
+  return u * u * u * h0 + 3 * u * u * s * h1 + 3 * u * s * s * h2 + s * s * s * h3;
+};
 
 /**
- * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau, fără
- * nicio trecere între capete, interiorul coardei e înăuntru. Fără trecere, interiorul coardei stă de o singură parte a marginii,
- * afară de punctele în care o atinge; partea o spune primul punct al coardei care nu e pe margine: mijlocul, apoi sferturile,
- * apoi optimile. Nu capetele, fiindcă unul poate fi chiar pe margine (recenzia 47599617696: o fantă pornită de pe latura de sus
- * sau din dreapta ieșea „afară”), și nu doar mijlocul, fiindcă și el poate atinge marginea (recenzia 47606396836: vârful unei
- * crestături). O coardă toată pe margine (lipită de o latură) nu taie în contur. O cale dintr-un singur punct, după punctul ei.
+ * Parametrii t din [0, 1] ai coardei p → q în care ea atinge marginea conturului `alt` (recenzia 47614420078): trecerile,
+ * atingerile în vârfuri și capetele bucăților coliniare cu o latură, deci fiecare bucată dintre doi parametri vecini stă
+ * toată de o parte a marginii sau toată pe ea. Laturile și arcele, exact (dreapta cu cercul, apoi unghiul pe arc); cubicele,
+ * pe bucăți monotone față de dreapta coardei, prin înjumătățire. Un vârf la cel mult `PE_MARGINE` de dreaptă e o atingere
+ * (un parametru în plus nu strică nimic: doar împarte coarda). Întoarce și munca: un segment al conturului, o unitate, plus
+ * pașii înjumătățirii pe cubice.
  */
-function taieIn(puncte: readonly Punct[], alt: Contur): boolean {
-  if (puncte.length === 1) return inRegiune(puncte[0]!, [alt]);
+function atingeri(p: Punct, q: Punct, alt: Contur): { t: number[]; munca: number } {
+  const dx = q.x - p.x, dy = q.y - p.y, L2 = dx * dx + dy * dy, L = Math.sqrt(L2);
+  const t: number[] = [];
+  let munca = 0;
+  const adauga = (x: number): void => { if (x >= -EPS_T && x <= 1 + EPS_T) t.push(Math.min(1, Math.max(0, x))); };
+  const proiectie = (x: Punct): number => ((x.x - p.x) * dx + (x.y - p.y) * dy) / L2;
+  const lateral = (x: Punct): number => (dx * (x.y - p.y) - dy * (x.x - p.x)) / L;
+  const peDreapta = (x: Punct): boolean => Math.abs(lateral(x)) <= PE_MARGINE;
+  for (let i = 0; i < numarSegmente(alt); i++) {
+    const { a, b, s } = segment(alt, i);
+    munca++;
+    if (peDreapta(a)) adauga(proiectie(a));
+    if (peDreapta(b)) adauga(proiectie(b));
+    if (s.tip === 'L' || (s.tip === 'A' && Math.abs(s.bulge) <= 1e-12)) {
+      const ha = lateral(a), hb = lateral(b);
+      if (Math.abs(ha) > PE_MARGINE && Math.abs(hb) > PE_MARGINE && (ha > 0) !== (hb > 0)) {
+        const u = ha / (ha - hb);
+        adauga(proiectie({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }));
+      }
+    } else if (s.tip === 'A') {
+      const k = cerculArcului(a, b, s.bulge);
+      if (Math.abs(lateral(k.centru)) > k.raza + PE_MARGINE) continue;
+      const fx = p.x - k.centru.x, fy = p.y - k.centru.y;
+      const B = 2 * (dx * fx + dy * fy), D = B * B - 4 * L2 * (fx * fx + fy * fy - k.raza * k.raza);
+      const rad = D > 0 ? Math.sqrt(D) : 0;
+      for (const u of [(-B - rad) / (2 * L2), (-B + rad) / (2 * L2)]) {
+        const x = { x: p.x + dx * u, y: p.y + dy * u };
+        const unghi = Math.atan2(x.y - k.centru.y, x.x - k.centru.x);
+        const doiPi = 2 * Math.PI;
+        const rel = k.baleiaj >= 0 ? (((unghi - k.start) % doiPi) + doiPi) % doiPi : (((k.start - unghi) % doiPi) + doiPi) % doiPi;
+        if (rel <= Math.abs(k.baleiaj) + 1e-9 || rel >= doiPi - 1e-9) adauga(u);
+      }
+    } else {
+      const h = [lateral(a), lateral(s.c1), lateral(s.c2), lateral(b)] as const;
+      const punct = (u: number): Punct => {
+        const v = 1 - u, k0 = v * v * v, k1 = 3 * v * v * u, k2 = 3 * v * u * u, k3 = u * u * u;
+        return { x: k0 * a.x + k1 * s.c1.x + k2 * s.c2.x + k3 * b.x, y: k0 * a.y + k1 * s.c1.y + k2 * s.c2.y + k3 * b.y };
+      };
+      if (h.every((x) => Math.abs(x) <= PE_MARGINE)) {
+        // Cubica dreaptă, pe dreapta coardei: capetele ei și întoarcerile de-a lungul coardei.
+        const px = [a, s.c1, s.c2, b].map(proiectie) as [number, number, number, number];
+        for (const u of intoarceri(...px)) adauga(proiectie(punct(u)));
+        continue;
+      }
+      const capete = [0, ...intoarceri(...h), 1];
+      for (let k = 0; k + 1 < capete.length; k++) {
+        let s0 = capete[k]!, s1 = capete[k + 1]!;
+        const h0 = bernstein(...h, s0), h1 = bernstein(...h, s1);
+        if (Math.abs(h0) <= PE_MARGINE) adauga(proiectie(punct(s0)));
+        if (Math.abs(h1) <= PE_MARGINE) adauga(proiectie(punct(s1)));
+        if (Math.abs(h0) <= PE_MARGINE || Math.abs(h1) <= PE_MARGINE || (h0 > 0) === (h1 > 0)) continue;
+        const sus0 = h0 > 0;
+        for (let it = 0; it < 64; it++) {
+          munca++;
+          const sm = (s0 + s1) / 2;
+          if (sm === s0 || sm === s1) break;
+          if ((bernstein(...h, sm) > 0) === sus0) s0 = sm; else s1 = sm;
+        }
+        adauga(proiectie(punct((s0 + s1) / 2)));
+      }
+    }
+  }
+  return { t, munca };
+}
+
+/**
+ * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3; regula de acum din recenzia 47614420078, aceeași în ambele
+ * sensuri): fiecare coardă se împarte în parametrii în care atinge marginea (`atingeri`), iar calea taie dacă vreo bucată stă
+ * strict înăuntru: mijlocul ei la peste `PE_MARGINE` de margine (o bucată pe margine, de-a lungul unei laturi, se sare) și
+ * înăuntru după `inRegiune`. Între doi parametri vecini, bucata nu atinge marginea, deci mijlocul ei îi spune partea. O coardă
+ * cu cutia în afara cutiei conturului se sare. Munca se scade din `buget.ramas` cât se face: o unitate pe coardă, `atingeri`,
+ * apoi două treceri prin contur pe fiecare bucată judecată; peste buget, `null`. O cale dintr-un singur punct, după punctul ei.
+ */
+function taieIn(puncte: readonly Punct[], alt: Contur, cutie: Cutie, buget: { ramas: number }): boolean | null {
+  const n = numarSegmente(alt);
+  const inauntru = (m: Punct): boolean => distantaLaContur(m, alt) > PE_MARGINE && inRegiune(m, [alt]);
+  if (puncte.length === 1) {
+    buget.ramas -= 2 * n;
+    return buget.ramas < 0 ? null : inauntru(puncte[0]!);
+  }
   for (let k = 1; k < puncte.length; k++) {
     const a = puncte[k - 1]!, b = puncte[k]!;
-    if (treceMarginea(a, b, alt)) return true;
-    for (const t of PROBE_COARDA) {
-      const m = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-      if (distantaLaContur(m, alt) > PE_MARGINE) {
-        if (inRegiune(m, [alt])) return true;
-        break;
-      }
+    if (--buget.ramas < 0) return null;
+    if (Math.max(a.x, b.x) < cutie.minX || Math.min(a.x, b.x) > cutie.maxX
+      || Math.max(a.y, b.y) < cutie.minY || Math.min(a.y, b.y) > cutie.maxY) continue;
+    const at = atingeri(a, b, alt);
+    buget.ramas -= at.munca;
+    if (buget.ramas < 0) return null;
+    const t = [0, 1, ...at.t].sort((x, y) => x - y);
+    for (let i = 1; i < t.length; i++) {
+      if (t[i]! - t[i - 1]! <= EPS_T) continue;
+      buget.ramas -= 2 * n;
+      if (buget.ramas < 0) return null;
+      const u = (t[i - 1]! + t[i]!) / 2;
+      if (inauntru({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u })) return true;
     }
   }
   return false;
@@ -201,7 +287,8 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
   const cutii: Cutie[] = contururi.map(cutieContur);
   const indici = contururi.map((_c, k) => k);
   const arie = (k: number): number => (cutii[k]!.maxX - cutii[k]!.minX) * (cutii[k]!.maxY - cutii[k]!.minY);
-  let ramas = buget;
+  const rest = { ramas: buget };
+  const rezerva = (): number[] => indici.sort((x, y) => arie(x) - arie(y) || x - y);
   const adancimi: number[] = [];
   for (const [i, c] of contururi.entries()) {
     const p = c.varfuri[0]?.p;
@@ -212,9 +299,12 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
       const deschisa = !c.inchis;
       const candidat = j !== i && alt.inchis
         && (deschisa ? seSuprapun(cutii[i]!, b) : p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);
-      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? 3 * puncte.length : 1) : 0);
-      if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);
-      if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;
+      rest.ramas -= 1 + (candidat && !deschisa ? numarSegmente(alt) : 0);
+      if (rest.ramas < 0) return rezerva();
+      if (!candidat) continue;
+      const taie = deschisa ? taieIn(puncte, alt, b, rest) : inRegiune(p!, [alt]);
+      if (taie === null) return rezerva();
+      if (taie) a++;
     }
     adancimi.push(a);
   }
