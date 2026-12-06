@@ -254,7 +254,7 @@ test('matricea rol × permisiune: toate rolurile alături; un rol se editează p
   await expect(matrice.locator('thead th')).toHaveText(['Permisiunile', 'owner', /^Dezvoltator/, /^Suport/]);
   expect(await matrice.locator('tbody tr').evaluateAll((r) => r.map((x) => [...x.querySelectorAll('th')].map((h) => h.textContent).join(' ')))).toEqual([
     'Erori citește', 'rezolvă', 'Diagnoză', 'Audit citește', 'Documentație', 'Sugestii scrie', 'citește toate', 'Conturi citește', 'administrează', 'Tichete citește', 'răspunde',
-    'Utilizare citește', 'sesiuni',
+    'Utilizare citește', 'sesiuni', 'Abonamente administrează',
   ]);
   await expect(matrice.locator('tbody tr').first().locator('td').first()).toHaveText('tot');
   const are = async (rol: string): Promise<string[]> => page.locator(`[data-celula^="${rol}/"][data-are="true"]`).evaluateAll((c) => c.map((x) => (x.getAttribute('data-celula') ?? '').split('/')[1] ?? ''));
