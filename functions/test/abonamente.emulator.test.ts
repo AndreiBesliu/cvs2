@@ -298,6 +298,9 @@ test('un câmp necunoscut trimis din admin nu ajunge în catalog, în istoric sa
   const toate = JSON.stringify([c, (await db.doc('abonamente/catalog').get()).data(), (await db.doc('abonamente/catalog/istoric/1').get()).data(),
     (await db.collection(COLECTIE_AUDIT).get()).docs.map((d) => d.data())]);
   assert.equal(toate.includes('secret') || toate.includes('extra'), false);
+  // Și un catalog cu un câmp străin ajuns în bază pe altă cale (din consolă): citit, doar câmpurile știute.
+  await db.doc('abonamente/catalog').set({ ...c, strain: 'z', niveluri: c.niveluri.map((n) => ({ ...n, strain: 'z' })) });
+  assert.equal(JSON.stringify((await citeste('own')).catalog).includes('strain'), false);
 });
 
 /** Un token de cont nesemnat (ca în `personal.emulator.test.ts`): emulatorul de funcții nu verifică semnătura. */
