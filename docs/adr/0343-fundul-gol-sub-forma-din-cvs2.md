@@ -71,3 +71,30 @@ locaș din calibrare, cel care ține cărămizile goale de aici).
 
 Nu pune locașuri și gol împreună (o singură alegere, „Dedesubt”). Nu schimbă nicio altă piesă. Nimic în aplicație, nimic pe
 server: doar pachetul extensiei (Easy 3Draw 18.59.0).
+
+## Precizarea din 06.12.2026 (felia 3.Cw-2, după recenzia lui 3.Cw)
+
+La punctul 1, pătratul fiecărei celule e în material, dar golul a două celule vecine trece și peste fâșia de 0,2 mm dintre
+pătratele lor, pe care nu o judeca nimeni. O fantă sau o gaură mai îngustă de 0,2 mm pe linia dintre două celule (de
+exemplu dintr-un SVG) scăpa, iar golul ieșea din formă: plasa rămânea deschisă, iar o gaură mică de acolo ieșea plină jos.
+Găsit de recenzia independentă a lui 3.Cw. De acum (Easy 3Draw 18.60.0):
+
+- **două celule vecine își unesc golul doar unde bucata lui dintre ele e toată în material** (dreptunghiul de la un perete
+  la celălalt, lat de doi pereți, cât e golul acolo); altfel între ele rămâne peretele, ca între două cărămizi puse alături,
+  fără știftul mic;
+- **patru celule au tub doar unde toate patru sunt unite două câte două și pătratul golului din jurul nodului e în
+  material**; altfel acolo rămâne un stâlp, iar între celulele unite stau știfturile mici (fiecare știft de dedesubt e ținut
+  tot din două părți);
+- celulele, prinderile și grosimea cerută nu se schimbă;
+- **fără nicio bucată tăiată, piesa e cea din 18.59.0, octet cu octet:** golul se face ca înainte (uniunea celulelor trasă
+  înăuntru); doar cu o bucată tăiată, pe o grilă de două ori mai deasă. Grila deasă dă același gol și fără tăieturi, dar la
+  celulele care se ating doar în colț conturul pornește din alt vârf, deci alți octeți: de aceea rămân două drumuri.
+
+*Alternativa:* o celulă care ar duce golul peste o tăietură să fie scoasă. Mai puține locuri sub formă, deși pătratul
+fiecăreia e în material; peretele dintre celule le păstrează pe toate.
+
+Probele: fantele de 0,1 și 0,01 mm și gaura de 0,1 mm pe linia dintre două celule (pe ambele axe), gaura din nodul a patru
+celule, fanta doar pe un rând (peretele doar acolo, tubul din nodul întreg rămâne), 40 de forme la întâmplare (plasa
+închisă, fiecare tăietură goală de jos până sus, capacul plin); amprentele formelor de probă față de motorul din 18.59.0 (și
+din 18.58.0, pentru „Plin” și „Cu locașuri”), luat din git. Sonda locală: 600 de forme la întâmplare fără tăieturi ies octet
+cu octet ca în 18.59.0, iar 1 200 cu tăieturi au plasa închisă.
