@@ -2758,6 +2758,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, după-amiaza: **catalogul abonamentelor din `/admin`, răspunsurile owner-ului (ADR 0400 §G, Q8–Q11)**.
+  ADR-ul la zi (`94ab9149`, PR-ul `AndreiBesliu/cvs2#139`) e în `main` (unirea 146, `cbb42bca`): catalogul stă în
+  Firestore, scris prin callable-ul `administreazaAbonamentele`, cu versiune, istoric și audit, iar serverul îl duce în
+  Stripe (un preț schimbat = un preț nou, cel vechi arhivat; reducerile ca Coupon și Promotion Code). Răspunsurile: la o
+  schimbare de preț, **abonații existenți își păstrează prețul vechi** (mutarea lor, o acțiune separată, cu confirmare);
+  la o schimbare a conținutului unui nivel, răspunsul lui: „Li se modifica accesul si sunt atentionati ca planul lor
+  ofera altceva acum” (schimbarea se aplică tuturor abonaților, care sunt anunțați; un nivel cu abonați se ascunde, nu
+  se șterge); **coduri promoționale și reduceri puse pe un cont anume**; catalogul îl scrie **o permisiune nouă,
+  „Abonamente: administrează”**, nu doar owner-ul. Linia pornește 29.A↑a (partea pură, în `shared/`).
 - 06.12.2026, la prânz: **abonamentele, răspunsurile owner-ului la ADR 0400** (cele două formulare, în sesiunea
   principală). ADR-ul, propus de linia Abonamentelor (`dc8b9f81`, PR-ul `AndreiBesliu/cvs2#137`), e în `main` ca
   document (unirea 145, `2fad8259`): o legătură proprie cu Stripe (callable-ul `abonament`, webhook-ul `stripeWebhook`,
