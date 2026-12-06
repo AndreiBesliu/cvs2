@@ -54,6 +54,13 @@ test('id-urile Stripe le pune doar serverul: cele trimise de admin se ignoră, c
   const minciuna = cuNivel(BAZA, 'pro', (n) => ({ ...n, preturi: { ...n.preturi, luna: { suma: 1999, stripe: 'price_ALTUL' } } }));
   const r2 = pregatesteCatalog(BAZA, minciuna, nimeni);
   assert.equal(r2.fel === 'bun' && r2.catalog.niveluri[1]?.preturi.luna.stripe, 'price_proL');
+  // Nici id-ul unui produs: pe un nivel din bază rămâne cel din bază, pe unul nou produsul îl face serverul.
+  const produs = cuNivel(BAZA, 'pro', (n) => ({ ...n, stripeProdus: 'prod_ALTUL' }));
+  const r3 = pregatesteCatalog(BAZA, produs, nimeni);
+  assert.equal(r3.fel === 'bun' && r3.catalog.niveluri[1]?.stripeProdus, 'prod_pro');
+  const nou = pregatesteCatalog(null, cuNivel(CATALOG_PORNIRE, 'pro', (n) => ({ ...n, stripeProdus: 'prod_ALTUL' })), nimeni);
+  assert.equal(nou.fel === 'bun' && nou.catalog.niveluri[1]?.stripeProdus, null);
+  assert.ok(nou.fel === 'bun' && nou.pasi.some((p) => p.fel === 'produs' && p.nivel === 'pro'));
 });
 
 test('un preț schimbat: un preț nou, cu cel vechi de arhivat; numele schimbat: produsul la zi; restul neatins', () => {
