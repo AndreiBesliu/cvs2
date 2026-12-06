@@ -2758,6 +2758,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz: **transformarea traseelor, ADR 0183 acceptat cu recomandările** (formularul celor patru
+  întrebări, în sesiunea principală: „Prin piesa lui”, „Sensul păstrat”, „Ordinea de azi + „Unește cu freza lui””, „Ca
+  azi”, adică 1a–4a). Traseul se transformă prin piesa lui, din locul traseului (clic pe traseu alege piesa; mutarea,
+  rotirea, oglindirea și copierea cu comenzile de azi), cu calculul refolosit între copiile rigide fără oglindire, doar
+  pentru viteză; documentul nu se schimbă. Oglindirea păstrează sensul de tăiere; unirea e ordinea de azi plus „Unește
+  cu freza lui”; copiile care se ating se refuză la export, cele care ies din foaie se spun. ADR-ul, propus de linia
+  tăierii (`9ef67848`, PR-ul `AndreiBesliu/cvs2#136`), e în `main` ca document (unirea 144, `46d923fc`). Feliile: 10.5↑a
+  (oracolul pe IR întâi; mișcă mașina), 10.5↑b (bara traseului), 10.5↑c (fișa plăcii 10, partea traseelor); traseul
+  separat de desen și „Repetă pe masă” nu se fac acum.
 - 06.12.2026, la prânz: **live abia după legătura cu Stripe și panoul de abonamente; o linie nouă, Abonamentele
   (29.A↑)**. Owner-ul a scris în sesiunea liniei cotelor „merge pe live acum”. Linia n-a publicat nimic: ar fi prima
   publicare pe live, care înlocuiește aplicația veche de pe cncvectorstudio.com, iar plăcile 1 și 2 nu sunt tăiate,

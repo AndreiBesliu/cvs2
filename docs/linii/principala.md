@@ -165,6 +165,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 12:36: ADR 0183 în `main` ca document** (unirea 144, `46d923fc`, PR-ul `#136`) și acceptat de owner cu 1a–4a;
+  linia tăierii pornește 10.5↑a (oracolul pe IR întâi), apoi b și c.
 - **06.12, 12:22: live după Stripe și abonamente.** Owner-ul a cerut live („merge pe live acum”, în linia cotelor), apoi
   aici: întâi legătura cu Stripe și panoul de abonamente; funcțiile vechi se șterg la comutare, fără extensii; copia
   locală a aplicației vechi nu mai trebuie. Linia nouă: Abonamentele (29.A↑, ADR 0400–0409, `wip/29.A-abonamente`).
