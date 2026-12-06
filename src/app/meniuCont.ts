@@ -49,6 +49,8 @@ export function capMeniuCont(cont: ContTinut | null, acum: number, l: Limba = li
       rand: d.pana === null ? traduce(l, 'editare.cont.plan.expirat') : traduce(l, 'editare.cont.plan.proba', { n: zileRamase(d.pana, acum) }),
     };
   }
+  // Un abonament purtat ca expirat (ADR 0400) își ține nivelul: nu e „Proba s-a încheiat”.
+  if (d.plan === 'expirat' && d.nivel !== undefined) return { titlu: cont.nume, rand: traduce(l, 'editare.cont.plan.abonament-incheiat') };
   return { titlu: cont.nume, rand: traduce(l, `editare.cont.plan.${d.plan}`) };
 }
 

@@ -1,7 +1,7 @@
 import { Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { capabilitatiPlan } from '../../../shared/conturi.ts';
-import { COLECTIE_CONTURI, planEfectiv } from '../../../shared/conturiPlan.ts';
+import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
+import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import {
   cererePreferinteDin, cerereSetariAplicatieDin, COLECTIE_PREFERINTE, type CheiePreferinte, type RaspunsCitestePreferinte, type RaspunsScriePreferinte,
 } from '../../../shared/preferinte.ts';
@@ -36,14 +36,13 @@ const ref = (db: Firestore, uid: string, cheie: CheiePreferinte) =>
   db.collection(COLECTIE_CONTURI).doc(uid).collection(COLECTIE_PREFERINTE).doc(cheie);
 const refAplicatie = (db: Firestore) => db.collection(CALE_SETARI_APLICATIE.colectie).doc(CALE_SETARI_APLICATIE.id);
 
-/** Contul omului și dreptul lui de a scrie (capabilitatea `cloud`, din planul efectiv, ca la deschiderea contului). */
+/** Contul omului și dreptul lui de a scrie (capabilitatea `cloud`, din dreptul calculat ca la deschiderea contului, cu abonamentul). */
 async function poateScrie(tx: Transaction, db: Firestore, uid: string, acum: number): Promise<boolean> {
   const drepturi = await drepturiIn(tx, db, uid);
   const c = await tx.get(db.collection(COLECTIE_CONTURI).doc(uid));
   if (!c.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa');
-  const proba: unknown = c.get('probaPana');
-  const plan = planEfectiv(c.get('plan'), proba instanceof Timestamp ? proba.toMillis() : null, drepturi.owner || drepturi.permisiuni.size > 0, acum);
-  return capabilitatiPlan(plan).includes('cloud');
+  const ctx = await contextDrept(tx, db);
+  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).capabilitati.includes('cloud');
 }
 
 async function citeste(db: Firestore, uid: string, cheie: CheiePreferinte, acum: number): Promise<RaspunsCitestePreferinte> {
