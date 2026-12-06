@@ -19484,6 +19484,16 @@ deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a di
   ordinea fișierului). Acum gravarea, feliile, marcarea, tăierea, și arhiva de peste 27 câte un fișier pe strat, numerotate.
   Probele întâi, roșii pe codul de dinainte; oracolul Python, la fel. Otrăvurile: 25 / 25.
 
+## 2026-12-06 — 17.D↑d-3: partea feliilor din fișa plăcii 17 (Model: Claude Opus 5.5)
+
+**Prompt:** același, al sesiunii principale; sub-felia din ADR 0390 §5. **Started:** 06.12, 16:20. **Completed:** 06.12, 17:00.
+
+- **Fișa plăcii 17**, „Partea laserului, feliile pe Z”: placaj de 3 mm, 60 × 60, o pâlnie conică gravată în șase felii (pasul
+  0,25, diametrele 27,5 … 2,5), apoi pătratul decupat, ultimul; cum o tai, ce măsori, ce devin măsurătorile.
+- **Generatorul** `test/placi/placa-17/felii.ts` (pe drumul aplicației), aurul SVG și DXF; **proba** `placa17.felii.test.ts`:
+  octet cu octet, apoi cititorul ei (fiecare vârf la cel mult 0,01 de cercul de pe hârtie; măsurat 0,005).
+- **Otrăvurile:** `17.D-d3.py`, 7 / 7. Pregătind-o am găsit ordinea greșită a feliilor (17.D↑d-4).
+
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi

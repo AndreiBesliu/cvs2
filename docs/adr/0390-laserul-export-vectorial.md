@@ -213,6 +213,16 @@ probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare 
   gravată. Acum: gravarea, feliile, marcarea, tăierea, și arhiva câte un fișier pe strat, numerotate. Probele întâi: ordinea
   grupurilor, a grupurilor PDF, a entităților DXF, numele arhivei; oracolul Python, roșu pe codul de dinainte.
 
+## Implementarea (17.D↑d-3, 06.12)
+
+Partea feliilor din fișa plăcii 17 (`docs/etape/placa-17.md`, „Partea laserului, feliile pe Z”): o bucată de placaj de 3 mm,
+60 × 60, cu o pâlnie conică (centrul în (30, 30), raza 15, adâncă de 1,5), gravată în șase felii cu pasul 0,25, cu diametrele
+27,5 … 2,5 pe hârtie, apoi pătratul de 50 × 50 decupat, ultimul. Generatorul (`test/placi/placa-17/felii.ts`) merge pe drumul
+aplicației (stratul din grilă, rolul „finisarea reliefului”, ușa, `feliiLaserFoaie`, `exportaLaser`); fișierele de aur SVG și
+DXF, cu amprentele în fișă; `test/unit/placa17.felii.test.ts` le cere octet cu octet și le citește cu un cititor al lui:
+straturile, ordinea (feliile, apoi tăierea), culorile, fiecare vârf la cel mult 0,01 de cercul de pe hârtie (măsurat: 0,005).
+Otrăvurile `test/otravuri/17.D-d3.py`, 7 / 7. Tăierea e a owner-ului: din ea iese cât arde o trecere pe placaj.
+
 ## Implementarea (17.D↑a)
 
 Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), cu recomandările:

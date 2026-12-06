@@ -115,8 +115,9 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   găsită la fișa plăcii, înaintea unirii).
 - **De ținut minte (17.D↑d-4):** un strat nou într-un export care se taie se pune după ce gravează și înaintea tăierii, în
   toate trei: ordinea straturilor scrise, a entităților (DXF-ul le scrie în ordinea lor) și a fișierelor din arhivă.
-- **Urmează:** 17.D↑d-3 (partea feliilor din fișa plăcii; manualul a venit în d-2); 17.D↑e rămâne propus, nepornit (răspunsul
-  a la întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
+- **17.D↑d-3 gata** (06.12): partea feliilor din fișa plăcii 17 (o pâlnie conică în șase felii, apoi pătratul decupat).
+- **Urmează:** nicio felie a etapei 17 pornită (17.D↑d e întreagă); 17.D↑e rămâne propus, nepornit (răspunsul a la întrebarea 6).
+  **De la owner:** tăierea părții laserului a plăcii 17 (și a bucății cu felii); culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
