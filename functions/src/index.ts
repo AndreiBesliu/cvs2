@@ -26,6 +26,7 @@ import { trateazaContul } from './conturi/actiuni.ts';
 import { administreazaConturile as administreazaConturi } from './conturi/admin.ts';
 import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
+import { trateazaAbonamentele } from './abonamente/actiuni.ts';
 import { memorieNoua, trateazaFonturiGoogle } from './fonturi/google.ts';
 import { REGIUNI } from './regiuni.ts';
 
@@ -139,6 +140,16 @@ export const freze = onCall(
 export const preferinte = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '256MiB', timeoutSeconds: 20 },
   async (cerere) => trateazaPreferintele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
+);
+
+/**
+ * Catalogul abonamentelor (ADR 0400 §G, felia 29.A↑b-2): citit și scris din admin, de owner și de cine are
+ * `abonamente.administreaza`, pe versiunea văzută, cu auditul. Deocamdată fără Stripe (fără cheie, Q5 a): catalogul se
+ * scrie fără id-uri; legătura cu Stripe (cheia din Secret Manager) vine în 29.A↑b-3, după ce owner-ul pune secretul.
+ */
+export const administreazaAbonamentele = onCall(
+  { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 3, memory: '256MiB', timeoutSeconds: 60 },
+  async (cerere) => trateazaAbonamentele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
 );
 
 const memorieGoogle = memorieNoua();

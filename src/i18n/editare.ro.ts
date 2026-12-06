@@ -991,6 +991,7 @@ export const roEditare = {
   'editare.cont.plan.gratuit': 'Plan gratuit',
   'editare.cont.plan.personal': 'Personalul aplicației',
   'editare.cont.plan.abonament': 'Abonament',
+  'editare.cont.plan.abonament-incheiat': 'Abonamentul s-a încheiat',
   'editare.cont.plan.expirat': 'Proba s-a încheiat',
   'editare.cont.plan.dezactivat': 'Contul e dezactivat',
   'editare.cont.neincarcat': 'Contul cere internet: panoul lui nu e în aplicația offline. Clic ca să închizi.',

@@ -1,7 +1,8 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { curataNume, dreptDin, NUME_MAX, ZI_MS, ZILE_PROBA, type RaspunsDeschide, type RaspunsNume } from '../../../shared/conturi.ts';
-import { CALE_SETARI, COLECTIE_CONTURI, planEfectiv, setariDin } from '../../../shared/conturiPlan.ts';
+import { curataNume, NUME_MAX, ZI_MS, ZILE_PROBA, type RaspunsDeschide, type RaspunsNume } from '../../../shared/conturi.ts';
+import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
+import { contextDrept, dreptulContului } from './drept.ts';
 import { normalizeazaEmail } from '../../../shared/personal.ts';
 import { scrieAudit } from '../audit.ts';
 import { raportariNecitite } from '../tichete/actiuni.ts';
@@ -10,8 +11,8 @@ import { drepturiIn } from '../personal/drepturi.ts';
 
 /**
  * Contul clientului (ADR 0116): la prima logare cu adresa verificată se creează `conturi/{uid}`, cu proba de 14 zile; la
- * fiecare deschidere, dreptul de acces se calculează aici, din planul ținut, din drepturile de personal (ADR 0049) și din
- * zilele offline din setări, se scrie în document și se întoarce aplicației. Crearea și numele au auditul lor, în
+ * fiecare deschidere, dreptul de acces se calculează aici (`drept.ts`), din planul ținut, din drepturile de personal
+ * (ADR 0049), din abonament (ADR 0400) și din setări, se scrie în document și se întoarce aplicației. Crearea și numele au auditul lor, în
  * tranzacția acțiunii.
  */
 
@@ -34,8 +35,7 @@ async function deschide(db: Firestore, uid: string, token: TokenCont | null, acu
     const drepturi = await drepturiIn(tx, db, uid);
     const ref = db.collection(COLECTIE_CONTURI).doc(uid);
     const c = await tx.get(ref);
-    const s = await tx.get(db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id));
-    const setari = setariDin(s.exists ? s.data() : undefined);
+    const ctx = await contextDrept(tx, db);
     const t = acum.getTime();
     const cand = Timestamp.fromDate(acum);
     let tinut: unknown = c.get('plan');
@@ -46,7 +46,7 @@ async function deschide(db: Firestore, uid: string, token: TokenCont | null, acu
       probaPana = t + ZILE_PROBA * ZI_MS;
       nume = curataNume(token.name) ?? curataNume(email.split('@')[0]) ?? 'cont';
     }
-    const drept = dreptDin(planEfectiv(tinut, probaPana, drepturi.owner || drepturi.permisiuni.size > 0, t), probaPana, setari.zileOffline, t);
+    const drept = dreptulContului({ tinut, probaPana, abonament: c.exists ? c.get('abonament') : null }, drepturi.owner || drepturi.permisiuni.size > 0, ctx, t);
     if (!c.exists) {
       tx.create(ref, {
         schema: 1, email, nume, creatLa: cand, ultimaLogare: cand, plan: 'proba', probaPana: Timestamp.fromMillis(probaPana ?? t), drept,

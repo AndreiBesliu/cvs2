@@ -29,9 +29,20 @@ export type Plan = (typeof PLANURI)[number];
  */
 const OPRITE: ReadonlySet<Capabilitate> = new Set<Capabilitate>(['export-gcode', 'masina', 'cloud']);
 
+/**
+ * Capabilitățile unui plan. Un abonament n-are niciuna din plan: le are doar pe ale nivelului lui (ADR 0400 §C, `dreptDin` cu
+ * nivelul), ca un abonat Hobby să nu primească tot dintr-un drept calculat fără nivel.
+ */
 export function capabilitatiPlan(plan: Plan): Capabilitate[] {
+  if (plan === 'abonament') return [];
   return plan === 'expirat' || plan === 'dezactivat' ? CAPABILITATI.filter((c) => !OPRITE.has(c)) : [...CAPABILITATI];
 }
+
+/** Id-ul unui nivel de abonament (ADR 0400 §A). */
+export const RE_NIVEL = /^[a-z][a-z0-9-]{1,30}$/;
+
+/** Nivelul unui abonament, cum îl dă serverul dreptului: id-ul și capabilitățile lui din catalog. */
+export type NivelDrept = { readonly id: string; readonly capabilitati: readonly Capabilitate[] };
 
 /** Dreptul de acces, cum îl calculează serverul și îl ține aplicația (ADR 0116 §6, §8). */
 export type Drept = {
@@ -43,12 +54,18 @@ export type Drept = {
   readonly calculatLa: number;
   /** Câte zile îl ține aplicația fără reconfirmare (ADR 0116 §8). */
   readonly zileOffline: number;
+  /**
+   * Nivelul abonamentului (ADR 0400 §C, 7): la `abonament`, și după ce aplicația l-a purtat ca expirat (ca să spună
+   * „Abonamentul s-a încheiat”); lipsă în rest.
+   */
+  readonly nivel?: string;
 };
 
-/** `capabilitati` dă capabilitățile unui abonament (ale nivelului lui, ADR 0400); lipsă, ale planului. */
-export function dreptDin(plan: Plan, pana: number | null, zileOffline: number, acum: number, capabilitati?: readonly Capabilitate[]): Drept {
+/** La `abonament`, `nivel` dă id-ul și capabilitățile nivelului (ADR 0400); fără el, un abonament n-are nimic. */
+export function dreptDin(plan: Plan, pana: number | null, zileOffline: number, acum: number, nivel?: NivelDrept): Drept {
   const cuPana = plan === 'proba' || plan === 'abonament';
-  return { plan, capabilitati: capabilitati ? [...capabilitati] : capabilitatiPlan(plan), pana: cuPana ? pana : null, calculatLa: acum, zileOffline };
+  const d: Drept = { plan, capabilitati: capabilitatiPlan(plan), pana: cuPana ? pana : null, calculatLa: acum, zileOffline };
+  return plan === 'abonament' && nivel ? { ...d, capabilitati: [...nivel.capabilitati], nivel: nivel.id } : d;
 }
 
 const numarBun = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -60,6 +77,7 @@ export function dreptBun(x: unknown): x is Drept {
   return (PLANURI as readonly unknown[]).includes(d['plan']) && Array.isArray(d['capabilitati'])
     && d['capabilitati'].every((c) => typeof c === 'string' && esteCapabilitate(c))
     && (d['pana'] === null ? d['plan'] !== 'abonament' : numarBun(d['pana'])) && numarBun(d['calculatLa'])
+    && (d['nivel'] === undefined ? d['plan'] !== 'abonament' : typeof d['nivel'] === 'string' && RE_NIVEL.test(d['nivel']))
     && numarBun(d['zileOffline']) && Number.isInteger(d['zileOffline'])
     && d['zileOffline'] >= MARGINI_SETARI.zileOffline.min && d['zileOffline'] <= MARGINI_SETARI.zileOffline.max;
 }

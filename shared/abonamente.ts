@@ -1,20 +1,29 @@
 import { CAPABILITATI, esteCapabilitate, type Capabilitate } from './capabilitati.ts';
-import { capabilitatiPlan, ZI_MS, type Plan } from './conturi.ts';
+import { capabilitatiPlan, dreptDin, RE_NIVEL, ZI_MS, type Drept, type Plan } from './conturi.ts';
 import { planEfectiv } from './conturiPlan.ts';
 
 /**
  * Abonamentele (ADR 0400), comune serverului, paginii `/admin` și panoului din editor: forma catalogului (nivelurile, prețurile,
  * reducerile) și judecata lui, catalogul de pornire, valabilitatea unui abonament Stripe cu grația și planul efectiv cu
- * abonamentul. Catalogul stă în Firestore (`abonamente/catalog`), scris doar de owner din admin și dus în Stripe de server
- * (§G); aici e doar forma lui. Nu e în pachetul de pornire și nu importă nimic din `src/`.
+ * abonamentul. Catalogul stă în Firestore (`abonamente/catalog`), scris din admin (owner-ul și cine are
+ * `abonamente.administreaza`, Q11 b) și dus în Stripe de server (§G); aici e doar forma lui. Nu e în pachetul de pornire și nu importă nimic din `src/`.
  */
 
 export const PERIOADE = ['luna', 'an'] as const;
 export type Perioada = (typeof PERIOADE)[number];
 
-/** Grația la plata eșuată, în zile (ADR 0400, Q4: o zi, setabilă din admin). */
+/** Grația la plata eșuată, în zile (ADR 0400, Q4: o zi, setabilă din admin, ca `zileGratie` în `setari/conturi`). */
 export const GRATIE_IMPLICITA = 1;
 export const MARGINI_GRATIE = { min: 0, max: 30 } as const;
+
+/** Catalogul instanței (§G, 17), scris doar de server; închis clientului de regulile implicite. */
+export const CALE_CATALOG = { colectie: 'abonamente', id: 'catalog' } as const;
+
+/** Grația din documentul setărilor conturilor: întreagă, din margini; altfel implicitul. */
+export function zileGratieDin(setari: unknown): number {
+  const v = typeof setari === 'object' && setari !== null ? (setari as Record<string, unknown>)['zileGratie'] : undefined;
+  return typeof v === 'number' && Number.isInteger(v) && v >= MARGINI_GRATIE.min && v <= MARGINI_GRATIE.max ? v : GRATIE_IMPLICITA;
+}
 
 /** Marginile catalogului: sumele în cenți EUR, numărul nivelurilor și al reducerilor, textele. */
 export const MARGINI_CATALOG = {
@@ -44,6 +53,8 @@ export type Nivel = {
   readonly vizibil: boolean;
   readonly preturi: { readonly [P in Perioada]: PretNivel };
   readonly stripeProdus: string | null;
+  /** Crește la fiecare schimbare a capabilităților; abonații o văd ca „planul tău oferă acum altceva” (§G, 21a). */
+  readonly revizie: number;
 };
 
 export type DurataReducere = { readonly fel: 'o-data' } | { readonly fel: 'totdeauna' } | { readonly fel: 'luni'; readonly luni: number };
@@ -81,18 +92,18 @@ export const CATALOG_PORNIRE: Catalog = {
       id: 'hobby', nume: text('Hobby', 'Hobby'),
       descriere: text('Desenul, CAM-ul 2D, G-code pentru familia GRBL, senderul, câte o foaie pe export.',
         'Drawing, 2D CAM, G-code for the GRBL family, the sender, one sheet per export.'),
-      capabilitati: HOBBY, ordine: 1, vizibil: true, preturi: pret(999, 9999), stripeProdus: null,
+      capabilitati: HOBBY, ordine: 1, vizibil: true, preturi: pret(999, 9999), stripeProdus: null, revizie: 0,
     },
     {
       id: 'pro', nume: text('Pro', 'Pro'),
       descriere: text('Tot ce are Hobby, plus relieful și 3D din modele, mai multe foi, biblioteca în cont și posturile atelierelor.',
         'Everything in Hobby, plus relief and 3D from models, several sheets, the library in your account and the workshop posts.'),
-      capabilitati: PRO, ordine: 2, vizibil: true, preturi: pret(1999, 19900), stripeProdus: null,
+      capabilitati: PRO, ordine: 2, vizibil: true, preturi: pret(1999, 19900), stripeProdus: null, revizie: 0,
     },
     {
       id: 'atelier', nume: text('Atelier', 'Workshop'),
       descriere: text('Tot ce are Pro, pentru un atelier de producție.', 'Everything in Pro, for a production workshop.'),
-      capabilitati: [...CAPABILITATI], ordine: 3, vizibil: true, preturi: pret(4999, 49900), stripeProdus: null,
+      capabilitati: [...CAPABILITATI], ordine: 3, vizibil: true, preturi: pret(4999, 49900), stripeProdus: null, revizie: 0,
     },
   ],
   reduceri: [],
@@ -105,7 +116,7 @@ export type ProblemaCatalog =
   | 'nivel-pret' | 'nivel-stripe' | 'reduceri-multe' | 'reducere-id' | 'reducere-cod' | 'reducere-dubla' | 'reducere-valoare'
   | 'reducere-durata' | 'reducere-niveluri' | 'reducere-limite' | 'reducere-stripe';
 
-const RE_ID = /^[a-z][a-z0-9-]{1,30}$/;
+const RE_ID = RE_NIVEL;
 const RE_COD = /^[A-Z0-9]{3,20}$/;
 const RE_CONTROL = /[\u0000-\u001f\u007f]/;
 
@@ -129,7 +140,7 @@ function problemeNivel(n: unknown, p: Set<ProblemaCatalog>): void {
   if (!Array.isArray(c) || c.length === 0 || new Set(c).size !== c.length || !c.every((x) => typeof x === 'string' && esteCapabilitate(x))) {
     p.add('nivel-capabilitati');
   }
-  if (!intreg(n['ordine'], 0, 1000) || typeof n['vizibil'] !== 'boolean') p.add('forma');
+  if (!intreg(n['ordine'], 0, 1000) || typeof n['vizibil'] !== 'boolean' || !intreg(n['revizie'], 0, Number.MAX_SAFE_INTEGER)) p.add('forma');
   if (!stripeId(n['stripeProdus'], 'prod')) p.add('nivel-stripe');
   const pr = n['preturi'];
   if (!obiect(pr)) { p.add('nivel-pret'); return; }
@@ -182,7 +193,7 @@ export function problemeCatalog(x: unknown): ProblemaCatalog[] {
   if (new Set(ids).size !== ids.length) p.add('nivel-dublu');
   const idNiveluri = new Set(ids.filter((i): i is string => typeof i === 'string'));
   for (const r of reduceri) problemeReducere(r, idNiveluri, p);
-  const coduri = reduceri.map((r) => (obiect(r) && typeof r['cod'] === 'string' ? r['cod'].toUpperCase() : null));
+  const coduri = reduceri.map((r) => (obiect(r) && typeof r['cod'] === 'string' ? r['cod'] : null));
   const idRed = reduceri.map((r) => (obiect(r) ? r['id'] : null));
   if (new Set(coduri).size !== coduri.length || new Set(idRed).size !== idRed.length) p.add('reducere-dubla');
   return [...p];
@@ -209,6 +220,21 @@ export type Abonament = {
   readonly perioadaPana: number;
   readonly anulatLaCapat: boolean;
 };
+
+const STARI: readonly StareStripe[] = ['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'incomplete_expired', 'paused'];
+
+/** Abonamentul citit din document (timpii deja în ms); o stare necunoscută devine `altceva` (nu ține); altfel null. */
+export function abonamentDin(x: unknown): Abonament | null {
+  if (!obiect(x)) return null;
+  const { nivel, perioada, stare, perioadaDe, perioadaPana, anulatLaCapat } = x;
+  const timp = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (typeof nivel !== 'string' || !RE_NIVEL.test(nivel) || !(PERIOADE as readonly unknown[]).includes(perioada)) return null;
+  if (!timp(perioadaDe) || !timp(perioadaPana) || typeof anulatLaCapat !== 'boolean' || typeof stare !== 'string') return null;
+  return {
+    nivel, perioada: perioada as Perioada, stare: (STARI as readonly string[]).includes(stare) ? stare as StareStripe : 'altceva',
+    perioadaDe, perioadaPana, anulatLaCapat,
+  };
+}
 
 /**
  * Până când ține abonamentul (ms), sau null dacă nu e în vigoare. Activ sau în probă: până la capătul perioadei, plus grația
@@ -264,4 +290,9 @@ export function planCuAbonament(i: IntrarePlan): PlanCalculat {
     if (nivel) return { plan: 'abonament', nivel: nivel.id, capabilitati: [...nivel.capabilitati], pana: sfarsitAbonament(i.abonament, i.zileGratie) };
   }
   return { plan: fara, nivel: null, capabilitati: capabilitatiPlan(fara), pana: fara === 'proba' ? i.probaPana : null };
+}
+
+/** Dreptul dat aplicației din planul calculat (cu nivelul, la un abonament). */
+export function dreptCalculat(p: PlanCalculat, zileOffline: number, acum: number): Drept {
+  return dreptDin(p.plan, p.pana, zileOffline, acum, p.nivel === null ? undefined : { id: p.nivel, capabilitati: p.capabilitati });
 }

@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './limbi.ts';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
-import { capabilitatiPlan, ZI_MS, type Drept, type Plan } from '../../shared/conturi.ts';
+import { capabilitatiPlan, dreptDin, ZI_MS, type Drept, type Plan } from '../../shared/conturi.ts';
+import { CATALOG_PORNIRE, dreptCalculat, planCuAbonament } from '../../shared/abonamente.ts';
 import { capMeniuCont, initiale, numeButon, randuriMeniuCont } from '../../src/app/meniuCont.ts';
 import type { ContTinut } from '../../src/app/dreptCont.ts';
 import { enEditare } from '../../src/i18n/editare.en.ts';
@@ -94,3 +95,15 @@ test('butonul Cont: primul nume (dintr-o adresă, partea dinaintea lui @) și in
   // O literă din afara planului de bază (doi „code units”) rămâne întreagă.
   assert.equal(initiale('𝓐na Bo'), '𝓐B');
 });
+
+const TA = Date.UTC(2026, 11, 6, 12, 0);
+test('abonamentul (ADR 0400): abonamentul și abonamentul încheiat au textele lor (nu „Proba s-a încheiat”)', () => {
+  const r = planCuAbonament({ tinut: 'proba', probaPana: null, personal: false, abonament: { nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: TA - 10 * ZI_MS, perioadaPana: TA + 20 * ZI_MS, anulatLaCapat: false }, catalog: CATALOG_PORNIRE, zileGratie: 1, acum: TA });
+  const cont = { uid: 'u', email: 'a@b.ro', nume: 'Ana', drept: dreptCalculat(r, 30, TA) };
+  assert.equal(capMeniuCont(cont, TA, 'ro').rand, 'Abonament');
+  assert.equal(capMeniuCont(cont, TA + 22 * ZI_MS, 'ro').rand, 'Abonamentul s-a încheiat');
+  assert.equal(capMeniuCont(cont, TA + 22 * ZI_MS, 'en').rand, 'The subscription has ended');
+  const proba = { ...cont, drept: dreptDin('proba', TA + ZI_MS, 30, TA) };
+  assert.equal(capMeniuCont(proba, TA + 2 * ZI_MS, 'ro').rand, 'Proba s-a încheiat');
+});
+
