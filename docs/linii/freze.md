@@ -64,7 +64,9 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   MARCARE, GRAVARE), ordinea (gravarea, marcarea, tăierea dinăuntru în afară), culorile pure (roșu, albastru, negru), SVG și DXF
   prin scriitorii exportului 2D (neschimbat, octet cu octet), oracolul Python `export2d_laser.py` în jobul `oracol-export2d`.
 - **17.D↑a-2 gata** (06.12): reparațiile recenziei 47577853477 (stratul după adâncime, căile deschise în ordinea tăierii,
-  imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote).
+  imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote); unite în `main` (unirea 141).
+- **17.D↑a-3 gata** (06.12): fanta din margine (recenzia 47585778322): o cale deschisă se taie înaintea fiecărui contur închis
+  în care intră (o coardă îi trece marginea sau e toată înăuntru), și când e desenată de afară sau îl traversează.
 - **Urmează:** 17.D↑b (cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export,
   manualul), apoi 17.D↑c (fișa plăcii laserului). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
   RDWorks), mai ales negrul în DXF (ACI 7).

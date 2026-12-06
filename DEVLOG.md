@@ -19451,6 +19451,18 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑a-3: fanta din margine în ordinea tăierii laserului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47585778322 a lui 17.D↑a-2: fanta care intră în piesă din margine, desenată de
+afară, primea adâncimea ramei și se tăia după ea; o felie mică, cu proba întâi și ADR-ul la zi, înaintea lui 17.D↑b.
+**Started:** 06.12, 01:20 (după unirea 141). **Completed:** 06.12, 03:40 (porțile în CI).
+
+- **Regula:** o cale deschisă e înăuntrul fiecărui contur închis pe care îl taie: o coardă îi trece marginea (exact pe laturile
+  drepte, cu raza ridicată a lui `inRegiune`, în sistemul coardei) sau e toată înăuntru; arcele și cubicele, pe corzi la 0,001 mm.
+- **Probele:** fanta din margine în ambele sensuri, traversările (orizontală, oblică, prin cerc, prin lentila din cubice), arcul
+  și cubicele care intră sau nu (pe hârtie), adâncimea 2, munca în buget. Corpusul și oracolul Python, la zi.
+- **Otrăvurile:** `17.D-a3.py` 12 / 12, `17.D-a2.py` și `17.D-a.py` reluate, 2 pe oracol.
+
 ## 2026-12-06 — 17.D↑a-2: laserul, reparațiile din recenzia 47577853477 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 17.D↑a: trei probleme importante, fiecare cu proba întâi, plus mărunțișuri.

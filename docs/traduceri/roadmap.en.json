@@ -2761,6 +2761,10 @@
       "ro": "Rotițele dințate în atelier",
       "en": "Gears in the workshop"
     },
+    "6a76917cabe498ba": {
+      "ro": "Fanta din margine",
+      "en": "The slot entering from the edge"
+    },
     "6acd2ce3f75f8abf": {
       "ro": "Intrările și ieșirile",
       "en": "Lead-ins and lead-outs"
@@ -5604,6 +5608,10 @@
     "db43234ef3af71fa": {
       "ro": "Placa etapei 17 (placa 17), partea texturii",
       "en": "The stage 17 plate (plate 17), the texture part"
+    },
+    "db49ddb7c3b5d8ba": {
+      "ro": "**Fanta din margine (recenzia 47585778322, `pre_existing`).** Adâncimea unei căi deschise se lua numai după primul vârf: o fantă care intră în ramă din margine, desenată de afară, primea 0, ca rama, și se tăia după ea. Acum o cale deschisă e înăuntrul fiecărui contur închis pe care îl taie (`taieIn`): o coardă îi trece marginea (conturul rotit în sistemul coardei, trecerile pe raza ridicată a lui `inRegiune`) sau calea e toată înăuntru; arcele și cubicele căii, pe corzi la 0,001 mm; munca lor, în buget (ADR 0390 §4, precizarea din 17.D↑a-3). Corpusul cu `margine` și `traversa` (14 entități); oracolul Python judecă și căile deschise (Liang–Barsky, cercul), cu martorul. Otrăvurile `17.D-a3.py` 12 / 12, plus martorul; `17.D-a2.py` (A10 mutată) 10 / 10 și `17.D-a.py` 16 / 16, reluate; 2 pe oracol, date de mână, prinse.",
+      "en": "**The slot entering from the edge (review 47585778322, `pre_existing`).** The depth of an open path was taken from its first vertex only: a slot entering the frame from its edge, drawn from outside, got 0, like the frame, and was cut after it. Now an open path is inside every closed contour it cuts into (`taieIn`): a chord crosses its boundary (the contour rotated into the chord's frame, the crossings on the raised ray of `inRegiune`) or the path is entirely inside; the path's arcs and cubics on chords within 0.001 mm; their work, in the budget (ADR 0390 §4, the clarification from 17.D↑a-3). The corpus with `margine` and `traversa` (14 entities); the Python oracle also judges open paths (Liang–Barsky, the circle), with the control. Poisons `17.D-a3.py` 12 / 12, plus the control; `17.D-a2.py` (A10 moved) 10 / 10 and `17.D-a.py` 16 / 16, re-run; 2 on the oracle, by hand, caught."
     },
     "db7a2118d7389e29": {
       "ro": "Pe canalul `biblioteca` (sau pe adresa principală de test, după publicarea lotului cu 3.Xj): deschide biblioteca, caută („lego”, „draw”), alege un raft din bara de sus și unul de pe pagina lui Easy 3Draw. Cele cinci întrebări din ADR 0233 au răspunsul tău din 24.11 („da, 1a–5a”); spune dacă, la încercare, vrei altfel la vreuna",
