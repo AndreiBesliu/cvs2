@@ -2405,6 +2405,13 @@ nav button[aria-pressed='true'] {
   font-weight: 600;
 }
 
+/* O listă cu nume lungi de programe nu lățește cartonașul: pe telefon, cu fontul lat, trecea de ecran. */
+.dx-laser-program select,
+.dx-laser-personalizat select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .dx-laser-personalizat {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

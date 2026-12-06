@@ -105,6 +105,8 @@ test('Laser: cartonașul, straturile cu culoarea și numărul formelor, un fel m
 test('Laser pe telefon: cartonașele și tabelele încap în lățime, fără derulare pe orizontală', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/');
+  // Fontul lat (13.A↑c): Verdana aici, DejaVu Sans pe Linux. Cu el, lista programelor ieșea din ecran (405 px) în CI.
+  await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
   await page.locator('[data-format="laser"]').click();

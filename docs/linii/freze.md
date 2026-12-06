@@ -96,6 +96,8 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **De ținut minte (17.D↑f):** LightBurn și RDWorks sunt fișierele de dinainte, octet cu octet (aurul plăcii 17 le păzește);
   un profil nou nu schimbă aurul. Un câmp nou al profilului intră în `problemeProfil`, în `personalizatDin` (cu refuzul lui) și
   în rezumatul ferestrei. Ce citește fiecare program e „de verificat pe programul owner-ului” (ADR 0391), nu ghicit.
+  O listă cu nume lungi (programele) lățește cartonașul pe telefon cu fontul lat: în CI a ieșit la 405 px din 390, local nu;
+  proba de telefon a laserului pune acum fontul lat, iar listele au `max-width: 100%`.
 - **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
   întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7); întrebările 1–5 din ADR 0391.
