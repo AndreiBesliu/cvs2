@@ -5553,10 +5553,6 @@
       "ro": "Tasta fiecărei unelte, pe butonul ei",
       "en": "Each tool’s key, on its button"
     },
-    "d4eca9a15b4dbd28": {
-      "ro": "**Catalogul abonamentelor pe server, cu Stripe fals** (fără mașină; ADR 0400 §G; Q8, Q9, Q11 b). Permisiunea `abonamente.administreaza`; `pregatesteCatalog` (id-urile Stripe doar de la server, prețul nou cu cel vechi de arhivat, reducerile, revizia și confirmarea cu numărul abonaților, nivelul cu abonați nu se șterge); callable-ul `administreazaAbonamentele`, pe versiunea văzută, cu istoricul și auditul în tranzacție, pașii Stripe cu chei de idempotență; fără cheie, catalogul se scrie fără Stripe. Otrăvurile `29.A-b2`, 18 / 18. Reparațiile recenziei 47688529399: abonații numărați după existența abonamentului în Stripe, starea „de reluat” cu pașii ținuți după o cădere, cheile de idempotență din conținut, lista albă; otrăvurile `29.A-b2r`, 14 / 14.",
-      "en": "**The subscription catalog on the server, with a fake Stripe** (no machine; ADR 0400 §G; Q8, Q9, Q11 b). The `abonamente.administreaza` permission; `pregatesteCatalog` (Stripe ids only from the server, a new price with the old one to archive, the discounts, the revision and the confirmation with the number of subscribers, a tier with subscribers is not deleted); the `administreazaAbonamentele` callable, on the version seen, with the history and the audit in one transaction, the Stripe steps with idempotency keys; without a key, the catalog is written without Stripe. Poisons `29.A-b2`, 18 / 18. The fixes from review 47688529399: subscribers counted by whether the subscription still exists in Stripe, the “to resume” state with the steps kept after a failure, idempotency keys from the content, the allow-list; poisons `29.A-b2r`, 14 / 14."
-    },
     "d4f4a290efa25772": {
       "ro": "când încerci „Modelul”",
       "en": "when you try the “Model” view"
@@ -5920,6 +5916,10 @@
     "e4053df5f106173a": {
       "ro": "Ușa documentului curent",
       "en": "The current document’s door"
+    },
+    "e416a486707fb3ed": {
+      "ro": "**Catalogul abonamentelor pe server, cu Stripe fals** (fără mașină; ADR 0400 §G; Q8, Q9, Q11 b). Permisiunea `abonamente.administreaza`; `pregatesteCatalog` (id-urile Stripe doar de la server, prețul nou cu cel vechi de arhivat, reducerile, revizia și confirmarea cu numărul abonaților, nivelul cu abonați nu se șterge); callable-ul `administreazaAbonamentele`, pe versiunea văzută, cu istoricul și auditul în tranzacție, pașii Stripe cu chei de idempotență; fără cheie, catalogul se scrie fără Stripe. Otrăvurile `29.A-b2`, 18 / 18. Reparațiile recenziei 47688529399: abonații numărați după existența abonamentului în Stripe, starea „de reluat” cu pașii ținuți după o cădere, cheile de idempotență din conținut, lista albă; otrăvurile `29.A-b2r`, 14 / 14. Reparațiile recenziei 47700698257: rezervarea dinaintea pașilor din Stripe (două salvări deodată, o funcție moartă dusă la capăt de salvarea următoare), generația locului în cheile pașilor care fac un obiect nou; otrăvurile `29.A-b2c`, 9 / 9.",
+      "en": "**The subscription catalog on the server, with a fake Stripe** (no machine; ADR 0400 §G; Q8, Q9, Q11 b). The `abonamente.administreaza` permission; `pregatesteCatalog` (Stripe ids only from the server, a new price with the old one to archive, the discounts, the revision and the confirmation with the number of subscribers, a tier with subscribers is not deleted); the `administreazaAbonamentele` callable, on the version seen, with the history and the audit in one transaction, the Stripe steps with idempotency keys; without a key, the catalog is written without Stripe. Poisons `29.A-b2`, 18 / 18. The fixes from review 47688529399: subscribers counted by whether the subscription still exists in Stripe, the “to resume” state with the steps kept after a failure, idempotency keys from the content, the allow-list; poisons `29.A-b2r`, 14 / 14. The fixes from review 47700698257: a reservation before the Stripe steps (two saves at once, a dead function finished by the next save), the slot's generation in the keys of the steps that make a new object; poisons `29.A-b2c`, 9 / 9."
     },
     "e446504a6a58fa46": {
       "ro": "Freza din „Frezele mele” pe rândurile exportului",

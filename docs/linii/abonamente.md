@@ -49,5 +49,7 @@ felia aceasta.
 - **06.12: 29.A↑b-2 gata**: catalogul pe server (`administreazaAbonamentele`), cu Stripe fals; otrăvurile 18 / 18.
   Recenzia 47688529399: abonații din Stripe, „de reluat” după o cădere, cheile din conținut, lista albă; otrăvurile
   `29.A-b2r`, 14 / 14.
+  Recenzia 47700698257: rezervarea dinaintea pașilor din Stripe (două salvări deodată), generația în chei (o reducere sau un
+  nivel puse la loc); otrăvurile `29.A-b2c`, 9 / 9.
 
 Urmează 29.A↑b-3 (portul Stripe adevărat, după cheia de test a owner-ului), apoi 29.A↑c–g.

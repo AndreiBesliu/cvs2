@@ -336,9 +336,26 @@ Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a
     existența cheii; `citeste` o dă, cu eroarea ultimei scrieri.
   - *Cheile de idempotență* vin din conținutul pasului (ce trimite în Stripe), nu din poziție: o salvare schimbată după o
     cădere nu se ciocnește cu cheile de dinainte, iar un pas al cărui răspuns s-a pierdut se reia pe același obiect (probat pe
-    Stripe-ul fals, care ține idempotența ca Stripe). Limita: fereastra Stripe e de 24 de ore; un produs scos și pus la loc cu
-    același text în ea primește produsul de dinainte.
+    Stripe-ul fals, care ține idempotența ca Stripe). Limita: fereastra Stripe e de 24 de ore. (Un produs scos și pus la loc
+    în ea primea produsul de dinainte: reparat de generația din recenzia 47700698257, mai jos.)
   - *Lista albă* la scriere și la citire (`catalogCurat`): doar câmpurile știute, capabilitățile în ordinea catalogului din
     cod, nivelurile reducerilor sortate; aceeași listă în altă ordine e același catalog.
   - Probele: 12 pe hârtie, 15 pe emulatoare (o cădere la jumătate, apoi o salvare schimbată; un răspuns pierdut; prețul vechi
     după o cădere; pașii fără port; abonata cu plata eșuată; un câmp străin). Otrăvurile `29.A-b2r`, 14 / 14, plus martorul.
+- **Reparațiile recenziei 47700698257:**
+  - *Două salvări deodată.* Versiunea se verifica la citire și la scriere, iar pașii din Stripe stăteau între ele: o salvare
+    care scria prima lăsa catalogul cu prețul arhivat de cealaltă, „sincronizat”. Acum salvarea își face înaintea pașilor o
+    rezervare în `abonamente/sincronizare` (`rezervare`: catalogul de scris, pașii, generațiile, cine), în tranzacția care
+    verifică versiunea; alta, cât rezervarea e în termen (5 minute, peste limita de 60 s a funcției), e oprită (`aborted`, „în
+    lucru”), iar `citeste` dă atunci „de reluat”. Scrierea de la capăt cere ca rezervarea să fie încă a ei.
+  - *O funcție moartă în Stripe.* O rezervare trecută de termen o preia salvarea următoare: o duce la capăt cu aceleași chei
+    (deci cu obiectele făcute deja), cu auditul „dusă de” cel care a preluat-o, iar cererea ei e oprită (catalogul s-a
+    schimbat). Funcția întârziată, dacă se trezește, nu mai scrie peste.
+  - *Generația locului în cheie.* Pașii care fac un obiect nou (produsul, prețul, reducerea) poartă în cheie de câte ori s-a
+    trecut în catalog un obiect pe locul lor (`generatii` în `abonamente/sincronizare`, crescută doar după răspuns): o
+    reducere ștearsă și pusă la loc în 24 de ore primește un cupon și un cod nou, nu codul oprit; un nivel scos și pus la loc,
+    un produs și prețuri noi, nu cele arhivate. Un răspuns pierdut (fără obiect trecut în catalog) păstrează generația, deci
+    refolosește obiectul făcut.
+  - Probele întâi: 4 noi pe emulatoare (două salvări deodată; cursa în care B citește înaintea rezervării lui A, cu un cârlig
+    doar de probă; preluarea după termen, fără obiecte în plus; reducerea și nivelul puse la loc). Otrăvurile `29.A-b2c`,
+    9 / 9, plus martorul (K01, verificarea rezervării la rezervare, scăpase întâi: proba cursei).
