@@ -7,8 +7,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOG_PORNIRE, type Catalog, type Nivel, type Reducere } from '../../shared/abonamente.ts';
-import { pregatesteCatalog } from '../../shared/abonamenteCatalog.ts';
+import {
+  abonamentExistent, abonamentInVigoare, CATALOG_PORNIRE, catalogCurat, type Abonament, type Catalog, type Nivel, type Reducere,
+} from '../../shared/abonamente.ts';
+import { combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare, type PasStripe } from '../../shared/abonamenteCatalog.ts';
 
 /** Catalogul din bază, cu id-urile Stripe puse (cum ar fi după prima sincronizare). */
 const BAZA: Catalog = {
@@ -124,4 +126,84 @@ test('un catalog cerut stricat e refuzat cu greșelile lui', () => {
   const r = pregatesteCatalog(BAZA, { ...BAZA, niveluri: [] , reduceri: [{ ...RED, niveluri: ['nimic'] }] }, nimeni);
   assert.equal(r.fel, 'refuz');
   assert.equal(r.fel === 'refuz' && r.motiv, 'catalog');
+});
+
+/* ── Reparațiile recenziei 47688529399 ──────────────────────────────────────────────────────────────────────────────── */
+
+test('abonații: orice abonament care încă există în Stripe, și fără drept acum (plata poate reveni); nu cel anulat sau expirat', () => {
+  const a = (stare: Abonament['stare']): Abonament => ({ nivel: 'hobby', perioada: 'luna', stare, perioadaDe: 0, perioadaPana: 1, anulatLaCapat: false });
+  for (const s of ['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused', 'altceva'] as const) assert.equal(abonamentExistent(a(s)), true, s);
+  for (const s of ['canceled', 'incomplete_expired'] as const) assert.equal(abonamentExistent(a(s)), false, s);
+  // Ana pe hobby, cu plata eșuată de 3 zile: fără drept (grația, 1 zi), dar încă abonată în Stripe.
+  const ana = { ...a('past_due'), perioadaDe: 0 };
+  assert.equal(abonamentInVigoare(ana, 1, 3 * 86_400_000), false);
+  assert.equal(abonamentExistent(ana), true);
+});
+
+test('lista albă la scriere: un câmp necunoscut nu ajunge în catalog; capabilitățile și nivelurile reducerilor, în ordinea catalogului', () => {
+  const strain = {
+    ...BAZA, extra: 'x',
+    niveluri: BAZA.niveluri.map((n) => ({ ...n, secret: 1, nume: { ...n.nume, alt: 'y' } } as unknown as Nivel)),
+    reduceri: [{ ...RED, niveluri: ['pro', 'atelier'], ascuns: true } as unknown as Reducere],
+  } as unknown as Catalog;
+  const r = pregatesteCatalog(BAZA, strain, nimeni);
+  assert.equal(r.fel, 'bun');
+  if (r.fel !== 'bun') return;
+  assert.equal(stabil(r.catalog).includes('secret') || stabil(r.catalog).includes('extra') || stabil(r.catalog).includes('ascuns') || stabil(r.catalog).includes('alt'), false);
+  assert.deepEqual(r.catalog.reduceri[0]?.niveluri, ['atelier', 'pro']);
+  const invers = cuNivel(BAZA, 'pro', (n) => ({ ...n, capabilitati: [...n.capabilitati].reverse() }));
+  const o = pregatesteCatalog(BAZA, invers, nimeni);
+  assert.equal(o.fel === 'bun' && stabil({ ...o.catalog, versiune: BAZA.versiune }), stabil(catalogCurat(BAZA)));
+});
+
+test('pașii păstrați după o cădere: doar cei care poartă ce catalogul nu mai spune (prețul vechi, codul vechi, actualizările)', () => {
+  const pasi: PasStripe[] = [
+    { fel: 'produs', nivel: 'pro' },
+    { fel: 'pret', nivel: 'pro', perioada: 'luna', suma: 1, vechi: null },
+    { fel: 'pret', nivel: 'pro', perioada: 'an', suma: 2, vechi: 'price_proA' },
+    { fel: 'reducere', reducere: 'r1', vechiCod: null },
+    { fel: 'reducere', reducere: 'r2', vechiCod: 'promo_2' },
+    { fel: 'cod-activ', reducere: 'r3', cod: 'promo_3', activ: false },
+    { fel: 'produs-la-zi', nivel: 'hobby' },
+    { fel: 'produs-arhivat', nivel: 'x', produs: 'prod_x', preturi: [] },
+  ];
+  assert.deepEqual(pasiDePastrat(pasi), [pasi[2], pasi[4], pasi[5], pasi[6], pasi[7]]);
+  assert.deepEqual(pasiDin(JSON.parse(JSON.stringify(pasi))), pasi);
+  assert.deepEqual(pasiDin([{ fel: 'nimic' }, { fel: 'pret', nivel: 'pro' }, 3]), []);
+});
+
+test('pașii combinați: prețul și codul vechi rămase se mută pe pasul nou al aceluiași loc; altfel se arhivează sau se opresc; dublurile cad', () => {
+  const ramasi: PasStripe[] = [
+    { fel: 'pret', nivel: 'pro', perioada: 'an', suma: 17900, vechi: 'price_proA' },
+    { fel: 'pret', nivel: 'hobby', perioada: 'luna', suma: 1099, vechi: 'price_hobbyL' },
+    { fel: 'reducere', reducere: 'r1', vechiCod: 'promo_1' },
+    { fel: 'reducere', reducere: 'r9', vechiCod: 'promo_9' },
+    { fel: 'cod-activ', reducere: 'r3', cod: 'promo_3', activ: false },
+    { fel: 'produs-la-zi', nivel: 'atelier' },
+  ];
+  const noi: PasStripe[] = [
+    { fel: 'pret', nivel: 'pro', perioada: 'an', suma: 18900, vechi: null },
+    { fel: 'produs-arhivat', nivel: 'hobby', produs: 'prod_hobby', preturi: ['price_hobbyA'] },
+    { fel: 'reducere', reducere: 'r1', vechiCod: null },
+    { fel: 'cod-activ', reducere: 'r3', cod: 'promo_3', activ: true },
+    { fel: 'produs-la-zi', nivel: 'atelier' },
+  ];
+  assert.deepEqual(combinaPasi(ramasi, noi), [
+    { fel: 'cod-activ', reducere: 'r9', cod: 'promo_9', activ: false },
+    { fel: 'pret', nivel: 'pro', perioada: 'an', suma: 18900, vechi: 'price_proA' },
+    { fel: 'produs-arhivat', nivel: 'hobby', produs: 'prod_hobby', preturi: ['price_hobbyA', 'price_hobbyL'] },
+    { fel: 'reducere', reducere: 'r1', vechiCod: 'promo_1' },
+    { fel: 'cod-activ', reducere: 'r3', cod: 'promo_3', activ: true },
+    { fel: 'produs-la-zi', nivel: 'atelier' },
+  ]);
+  // Fără pași noi pe aceleași locuri: prețul vechi se arhivează singur, actualizările rămân.
+  assert.deepEqual(combinaPasi([ramasi[0]!, ramasi[5]!], []), [{ fel: 'pret-arhivat', pret: 'price_proA' }, ramasi[5]]);
+});
+
+test('starea față de Stripe vine din catalog și din pașii rămași, nu din existența cheii', () => {
+  assert.equal(stareSincronizare(BAZA, []), 'sincronizat');
+  assert.equal(stareSincronizare(BAZA, [{ fel: 'pret-arhivat', pret: 'price_x' }]), 'de-reluat');
+  assert.equal(stareSincronizare(fara(BAZA), []), 'fara-stripe');
+  assert.equal(stareSincronizare(cuNivel(BAZA, 'pro', (n) => ({ ...n, stripeProdus: null })), []), 'de-reluat');
+  assert.equal(stareSincronizare(null, []), 'fara-stripe');
 });

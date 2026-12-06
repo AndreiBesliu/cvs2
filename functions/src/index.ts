@@ -145,7 +145,8 @@ export const preferinte = onCall(
 /**
  * Catalogul abonamentelor (ADR 0400 §G, felia 29.A↑b-2): citit și scris din admin, de owner și de cine are
  * `abonamente.administreaza`, pe versiunea văzută, cu auditul. Deocamdată fără Stripe (fără cheie, Q5 a): catalogul se
- * scrie fără id-uri; legătura cu Stripe (cheia din Secret Manager) vine în 29.A↑b-3, după ce owner-ul pune secretul.
+ * scrie fără id-uri, iar schimbările care cer pași în Stripe se țin „de reluat”; legătura cu Stripe (cheia din Secret
+ * Manager) vine în 29.A↑b-3, după ce owner-ul pune secretul.
  */
 export const administreazaAbonamentele = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 3, memory: '256MiB', timeoutSeconds: 60 },

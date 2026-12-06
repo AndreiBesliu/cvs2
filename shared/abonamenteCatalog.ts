@@ -1,4 +1,4 @@
-import { problemeCatalog, PERIOADE, type Catalog, type Nivel, type Perioada, type ProblemaCatalog, type Reducere } from './abonamente.ts';
+import { catalogCurat, problemeCatalog, PERIOADE, type Catalog, type Nivel, type Perioada, type ProblemaCatalog, type Reducere } from './abonamente.ts';
 import type { Capabilitate } from './capabilitati.ts';
 
 /**
@@ -14,6 +14,8 @@ export type PasStripe =
   | { readonly fel: 'produs-la-zi'; readonly nivel: string }
   | { readonly fel: 'produs-arhivat'; readonly nivel: string; readonly produs: string; readonly preturi: readonly string[] }
   | { readonly fel: 'pret'; readonly nivel: string; readonly perioada: Perioada; readonly suma: number; readonly vechi: string | null }
+  /** Un preț vechi rămas de arhivat după o cădere, fără prețul nou care să-l înlocuiască. */
+  | { readonly fel: 'pret-arhivat'; readonly pret: string }
   | { readonly fel: 'reducere'; readonly reducere: string; readonly vechiCod: string | null }
   | { readonly fel: 'cod-activ'; readonly reducere: string; readonly cod: string; readonly activ: boolean };
 
@@ -72,9 +74,10 @@ function reducerePregatita(vechi: Reducere | undefined, cerut: Reducere, pasi: P
  * Ce face serverul cu catalogul cerut. `abonati` dă, pe nivel, câți au un abonament în vigoare pe el; `confirmat` e
  * confirmarea dată în admin după ce a văzut numerele.
  */
-export function pregatesteCatalog(vechi: Catalog | null, cerut: Catalog, abonati: Readonly<Record<string, number>>, confirmat = false): Pregatire {
-  const probleme = problemeCatalog(cerut);
+export function pregatesteCatalog(vechi: Catalog | null, cerutBrut: Catalog, abonati: Readonly<Record<string, number>>, confirmat = false): Pregatire {
+  const probleme = problemeCatalog(cerutBrut);
   if (probleme.length > 0) return { fel: 'refuz', motiv: 'catalog', probleme };
+  const cerut = catalogCurat(cerutBrut);
   const ids = new Set(cerut.niveluri.map((n) => n.id));
   const pasi: PasStripe[] = [];
   for (const n of vechi?.niveluri ?? []) {
@@ -96,10 +99,140 @@ export function pregatesteCatalog(vechi: Catalog | null, cerut: Catalog, abonati
   return { fel: 'bun', catalog: { versiune: (vechi?.versiune ?? 0) + 1, niveluri, reduceri }, pasi, confirmari };
 }
 
+/* ── Pașii rămași după o cădere (§G 19) ───────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Pașii care poartă ceva ce catalogul nu mai spune: prețul vechi de arhivat, codul vechi de oprit, produsul de adus la zi sau
+ * de arhivat, codul de pornit sau oprit. Ceilalți (produsul, prețul și reducerea noi, fără nimic vechi) se refac singuri din
+ * id-urile care lipsesc din catalog.
+ */
+export function pasiDePastrat(pasi: readonly PasStripe[]): PasStripe[] {
+  return pasi.filter((p) => (p.fel === 'pret' ? p.vechi !== null : p.fel === 'reducere' ? p.vechiCod !== null : p.fel !== 'produs'));
+}
+
+/**
+ * Pașii de făcut: cei rămași de data trecută, apoi cei noi. Prețul vechi rămas se mută pe prețul nou al aceluiași loc (sau în
+ * arhivarea produsului, dacă nivelul a plecat); codul vechi al unei reduceri, pe reducerea nouă (sau se oprește, dacă reducerea
+ * a plecat); un pas rămas pe care cel nou îl face oricum (același produs, același cod) cade.
+ */
+export function combinaPasi(ramasi: readonly PasStripe[], noi: readonly PasStripe[]): PasStripe[] {
+  const rez = [...noi];
+  const inainte: PasStripe[] = [];
+  const idx = (f: (p: PasStripe) => boolean) => rez.findIndex(f);
+  for (const r of ramasi) {
+    switch (r.fel) {
+      case 'produs':
+        break;
+      case 'pret': {
+        if (r.vechi === null) break;
+        const i = idx((p) => p.fel === 'pret' && p.nivel === r.nivel && p.perioada === r.perioada);
+        const p = rez[i];
+        if (p?.fel === 'pret') {
+          if (p.vechi === null) rez[i] = { ...p, vechi: r.vechi };
+          else if (p.vechi !== r.vechi) inainte.push({ fel: 'pret-arhivat', pret: r.vechi });
+          break;
+        }
+        const a = idx((x) => x.fel === 'produs-arhivat' && x.nivel === r.nivel);
+        const ar = rez[a];
+        if (ar?.fel === 'produs-arhivat') rez[a] = { ...ar, preturi: [...new Set([...ar.preturi, r.vechi])] };
+        else inainte.push({ fel: 'pret-arhivat', pret: r.vechi });
+        break;
+      }
+      case 'pret-arhivat':
+        if (!rez.some((x) => x.fel === 'produs-arhivat' && x.preturi.includes(r.pret))) inainte.push(r);
+        break;
+      case 'reducere': {
+        if (r.vechiCod === null) break;
+        const i = idx((p) => p.fel === 'reducere' && p.reducere === r.reducere);
+        const p = rez[i];
+        if (p?.fel === 'reducere' && p.vechiCod === null) rez[i] = { ...p, vechiCod: r.vechiCod };
+        else if (!(p?.fel === 'reducere' && p.vechiCod === r.vechiCod)) inainte.push({ fel: 'cod-activ', reducere: r.reducere, cod: r.vechiCod, activ: false });
+        break;
+      }
+      case 'cod-activ':
+        if (!rez.some((x) => (x.fel === 'cod-activ' && x.cod === r.cod) || (x.fel === 'reducere' && x.vechiCod === r.cod))) inainte.push(r);
+        break;
+      case 'produs-la-zi':
+        if (!rez.some((x) => (x.fel === 'produs-la-zi' || x.fel === 'produs-arhivat') && x.nivel === r.nivel)) inainte.push(r);
+        break;
+      case 'produs-arhivat':
+        if (!rez.some((x) => x.fel === 'produs-arhivat' && x.produs === r.produs)) inainte.push(r);
+        break;
+    }
+  }
+  return [...inainte, ...rez];
+}
+
+/** Cum stă catalogul față de Stripe, din catalog și din pașii rămași (nu din existența portului). */
+export function stareSincronizare(catalog: Catalog | null, ramasi: readonly PasStripe[]): StareSincronizare {
+  if (catalog === null) return ramasi.length > 0 ? 'de-reluat' : 'fara-stripe';
+  const ids = [
+    ...catalog.niveluri.flatMap((n) => [n.stripeProdus, ...PERIOADE.map((p) => n.preturi[p].stripe)]),
+    ...catalog.reduceri.flatMap((r) => [r.stripeCupon, r.stripeCod]),
+  ];
+  if (ramasi.length > 0) return 'de-reluat';
+  if (ids.every((x) => x !== null)) return 'sincronizat';
+  return ids.every((x) => x === null) ? 'fara-stripe' : 'de-reluat';
+}
+
+const sir = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 200;
+const sirSauNull = (x: unknown): x is string | null => x === null || sir(x);
+
+/** Pașii ținuți, citiți cu îngăduință: un pas de altă formă se sare (cel mult 500). */
+export function pasiDin(x: unknown): PasStripe[] {
+  if (!Array.isArray(x)) return [];
+  const r: PasStripe[] = [];
+  for (const p of x.slice(0, 500)) {
+    if (typeof p !== 'object' || p === null) continue;
+    const o = p as Record<string, unknown>;
+    const nivel = o['nivel'];
+    switch (o['fel']) {
+      case 'produs':
+      case 'produs-la-zi':
+        if (sir(nivel)) r.push({ fel: o['fel'], nivel });
+        break;
+      case 'produs-arhivat':
+        if (sir(nivel) && sir(o['produs']) && Array.isArray(o['preturi']) && o['preturi'].every(sir)) {
+          r.push({ fel: 'produs-arhivat', nivel, produs: o['produs'], preturi: o['preturi'] as string[] });
+        }
+        break;
+      case 'pret': {
+        const per = o['perioada'];
+        if (sir(nivel) && (PERIOADE as readonly unknown[]).includes(per) && typeof o['suma'] === 'number' && sirSauNull(o['vechi'])) {
+          r.push({ fel: 'pret', nivel, perioada: per as Perioada, suma: o['suma'], vechi: o['vechi'] });
+        }
+        break;
+      }
+      case 'pret-arhivat':
+        if (sir(o['pret'])) r.push({ fel: 'pret-arhivat', pret: o['pret'] });
+        break;
+      case 'reducere':
+        if (sir(o['reducere']) && sirSauNull(o['vechiCod'])) r.push({ fel: 'reducere', reducere: o['reducere'], vechiCod: o['vechiCod'] });
+        break;
+      case 'cod-activ':
+        if (sir(o['reducere']) && sir(o['cod']) && typeof o['activ'] === 'boolean') r.push({ fel: 'cod-activ', reducere: o['reducere'], cod: o['cod'], activ: o['activ'] });
+        break;
+    }
+  }
+  return r;
+}
+
+/** JSON cu cheile în ordine (Firestore nu păstrează ordinea cheilor): pentru compararea cataloagelor și cheile pașilor. */
+export function stabil(x: unknown): string {
+  if (Array.isArray(x)) return `[${x.map(stabil).join(',')}]`;
+  if (typeof x === 'object' && x !== null) {
+    return `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${stabil((x as Record<string, unknown>)[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(x);
+}
+
 /* ── Contractul callable-ului `administreazaAbonamentele` (§G, 18) ────────────────────────────────────────────────────────────────── */
 
-/** Cum stă catalogul față de Stripe: dus acolo, scris fără Stripe (fără cheie, sau pe live până la CAEN, Q5 a). */
-export type StareStripe = 'sincronizat' | 'fara-stripe';
+/**
+ * Cum stă catalogul față de Stripe: dus acolo întreg; de reluat (o cădere la jumătate, sau o schimbare scrisă fără port peste
+ * un catalog care are deja id-uri); scris fără Stripe (fără cheie, sau pe live până la CAEN, Q5 a, și fără niciun id).
+ */
+export type StareSincronizare = 'sincronizat' | 'de-reluat' | 'fara-stripe';
 
 export type CerereAbonamente =
   | { readonly actiune: 'citeste' }
@@ -108,13 +241,15 @@ export type CerereAbonamente =
 export type RaspunsCatalog = {
   readonly ok: true;
   readonly catalog: Catalog | null;
-  /** Câți au un abonament în vigoare pe fiecare nivel. */
+  /** Câți au un abonament care încă există în Stripe pe fiecare nivel (și fără drept acum: plata poate reveni). */
   readonly abonati: Readonly<Record<string, number>>;
-  readonly stripe: StareStripe;
+  readonly stripe: StareSincronizare;
+  /** Ce n-a mers la ultima scriere în Stripe (cât catalogul e de reluat). */
+  readonly eroare?: string;
 };
 
 export type RaspunsScrieCatalog =
-  | { readonly ok: true; readonly schimbat: boolean; readonly catalog: Catalog; readonly stripe: StareStripe }
+  | { readonly ok: true; readonly schimbat: boolean; readonly catalog: Catalog; readonly stripe: StareSincronizare; readonly eroare?: string }
   | { readonly ok: false; readonly confirmari: readonly Confirmare[] };
 
 const obiect = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

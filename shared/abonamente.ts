@@ -199,9 +199,33 @@ export function problemeCatalog(x: unknown): ProblemaCatalog[] {
   return [...p];
 }
 
-/** Catalogul citit, dacă e bun; altfel null (serverul nu cade pe un catalog stricat: nu vinde nimic). */
+const ORDINE_CAP = new Map<string, number>(CAPABILITATI.map((c, i) => [c, i]));
+const durataCurata = (d: DurataReducere): DurataReducere => (d.fel === 'luni' ? { fel: 'luni', luni: d.luni } : { fel: d.fel });
+
+/**
+ * Lista albă a unui catalog bun: doar câmpurile știute (un câmp necunoscut trimis din admin nu ajunge în catalog, în istoric
+ * sau în audit), cu capabilitățile în ordinea catalogului din cod și nivelurile reducerilor sortate, deci aceeași listă în
+ * altă ordine e același catalog.
+ */
+export function catalogCurat(c: Catalog): Catalog {
+  return {
+    versiune: c.versiune,
+    niveluri: c.niveluri.map((n) => ({
+      id: n.id, nume: { ro: n.nume.ro, en: n.nume.en }, descriere: { ro: n.descriere.ro, en: n.descriere.en },
+      capabilitati: [...n.capabilitati].sort((a, b) => ORDINE_CAP.get(a)! - ORDINE_CAP.get(b)!), ordine: n.ordine, vizibil: n.vizibil,
+      preturi: { luna: { suma: n.preturi.luna.suma, stripe: n.preturi.luna.stripe }, an: { suma: n.preturi.an.suma, stripe: n.preturi.an.stripe } },
+      stripeProdus: n.stripeProdus, revizie: n.revizie,
+    })),
+    reduceri: c.reduceri.map((r) => ({
+      id: r.id, cod: r.cod, fel: r.fel, valoare: r.valoare, durata: durataCurata(r.durata), niveluri: [...r.niveluri].sort(),
+      pana: r.pana, maxFolosiri: r.maxFolosiri, activa: r.activa, stripeCupon: r.stripeCupon, stripeCod: r.stripeCod,
+    })),
+  };
+}
+
+/** Catalogul citit, dacă e bun (doar câmpurile știute); altfel null (serverul nu cade pe un catalog stricat: nu vinde nimic). */
 export function catalogDin(x: unknown): Catalog | null {
-  return problemeCatalog(x).length === 0 ? (x as Catalog) : null;
+  return problemeCatalog(x).length === 0 ? catalogCurat(x as Catalog) : null;
 }
 
 /* ── Abonamentul și planul efectiv (§C) ────────────────────────────────────────────────────────────────────────────── */
@@ -257,6 +281,15 @@ export function sfarsitAbonament(a: Abonament, zileGratie: number): number | nul
 export function abonamentInVigoare(a: Abonament, zileGratie: number, acum: number): boolean {
   const s = sfarsitAbonament(a, zileGratie);
   return s !== null && acum < s;
+}
+
+/**
+ * Abonamentul încă există în Stripe (poate reveni la plată): orice stare în afară de anulat și de expirat neplătit, chiar fără
+ * drept acum (plata eșuată după grație, neplătit, în pauză). Un nivel cu astfel de abonați nu se șterge, iar schimbarea lui le
+ * cere confirmarea (ADR 0400 §G 21): altfel, când plata reușește, abonatul plătește un nivel care nu mai e în catalog.
+ */
+export function abonamentExistent(a: Abonament): boolean {
+  return a.stare !== 'canceled' && a.stare !== 'incomplete_expired';
 }
 
 export type IntrarePlan = {

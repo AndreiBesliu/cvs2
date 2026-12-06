@@ -12,8 +12,10 @@ import { trateazaAbonamentele, type PortStripe } from '../src/abonamente/actiuni
 /**
  * Catalogul abonamentelor (ADR 0400 §G, felia 29.A↑b-2) pe emulatorul Firestore, cu un Stripe fals: doar owner-ul și
  * `abonamente.administreaza` îl citesc și îl scriu; versiunea văzută; pașii din Stripe (produsele, prețurile noi cu cel
- * vechi arhivat, reducerile) cu chei de idempotență din versiune; catalogul, istoricul și auditul împreună; confirmarea cu
- * numărul abonaților; nivelul cu abonați nu se șterge; fără Stripe, catalogul se scrie fără id-uri.
+ * vechi arhivat, reducerile) cu chei de idempotență din conținutul pasului; catalogul, istoricul și auditul împreună;
+ * confirmarea cu numărul abonaților (orice abonament care încă există în Stripe); nivelul cu abonați nu se șterge; o cădere
+ * la jumătate lasă catalogul „de reluat”, cu ce s-a făcut, iar salvarea următoare reia fără obiecte rămase fără catalog;
+ * fără Stripe, pașii se țin la fel.
  */
 
 const PROIECT = 'demo-cncvs2';
@@ -26,16 +28,33 @@ const db = getFirestore();
 const T0 = new Date(Date.UTC(2026, 11, 6, 15, 0));
 const t = T0.getTime();
 
+/**
+ * Un Stripe fals, cu idempotența lui: aceeași cheie cu aceeași cerere dă același obiect (fără unul nou), aceeași cheie cu
+ * altă cerere e refuzată, ca la Stripe. `obiecte` numără ce s-a făcut de fapt, deci și ce ar rămâne fără catalog.
+ */
 class StripeFals implements PortStripe {
   readonly apeluri: string[] = [];
   readonly chei: string[] = [];
+  readonly facute = new Map<string, { readonly ce: string; readonly k: number }>();
+  obiecte = 0;
   private n = 0;
   cadeLa: string | null = null;
+  /** Stripe face obiectul, dar răspunsul se pierde pe drum. */
+  pierdeRaspunsulLa: string | null = null;
   private pas(ce: string, cheie: string): number {
     if (this.cadeLa !== null && ce.startsWith(this.cadeLa)) throw new Error('Stripe nu răspunde');
+    const v = this.facute.get(cheie);
+    if (v) {
+      if (v.ce !== ce) throw new Error(`cheie refolosită cu altă cerere: ${cheie}`);
+      return v.k;
+    }
     this.apeluri.push(ce);
     this.chei.push(cheie);
-    return ++this.n;
+    const k = ++this.n;
+    if (/^(produs |pret |reducere )/.test(ce)) this.obiecte++;
+    this.facute.set(cheie, { ce, k });
+    if (this.pierdeRaspunsulLa !== null && ce.startsWith(this.pierdeRaspunsulLa)) throw new Error('răspunsul s-a pierdut');
+    return k;
   }
   async produs(n: Nivel, cheie: string) { return `prod_${n.id}${this.pas(`produs ${n.id}`, cheie)}`; }
   async produsLaZi(produs: string, n: Nivel, cheie: string) { this.pas(`produs-la-zi ${produs} ${n.nume.ro}`, cheie); }
@@ -43,6 +62,7 @@ class StripeFals implements PortStripe {
   async pret(produs: string, nivel: string, perioada: Perioada, suma: number, vechi: string | null, cheie: string) {
     return `price_${nivel}${perioada}${this.pas(`pret ${produs} ${nivel}_${perioada} ${suma} ${vechi ?? '-'}`, cheie)}`;
   }
+  async pretArhivat(pret: string, cheie: string) { this.pas(`pret-arhivat ${pret}`, cheie); }
   async reducere(r: Reducere, produse: readonly string[], vechiCod: string | null, cheie: string) {
     const k = this.pas(`reducere ${r.cod} ${produse.join(',')} ${vechiCod ?? '-'}`, cheie);
     return { cupon: `cupon${k}`, cod: `promo_${k}` };
@@ -75,10 +95,11 @@ const scris = (r: RaspunsScrieCatalog): Catalog => {
   return (r as Extract<RaspunsScrieCatalog, { ok: true }>).catalog;
 };
 const cuNivel = (c: Catalog, id: string, f: (n: Nivel) => Nivel): Catalog => ({ ...c, niveluri: c.niveluri.map((n) => (n.id === id ? f(n) : n)) });
-const abonat = (uid: string, nivel: string, stare = 'active') => db.doc(`conturi/${uid}`).set({
+const abonat = (uid: string, nivel: string, stare = 'active', deLa = t - ZI_MS) => db.doc(`conturi/${uid}`).set({
   plan: 'proba', probaPana: Timestamp.fromMillis(t - ZI_MS),
-  abonament: { nivel, perioada: 'luna', stare, perioadaDe: Timestamp.fromMillis(t - ZI_MS), perioadaPana: Timestamp.fromMillis(t + 20 * ZI_MS), anulatLaCapat: false },
+  abonament: { nivel, perioada: 'luna', stare, perioadaDe: Timestamp.fromMillis(deLa), perioadaPana: Timestamp.fromMillis(deLa + 30 * ZI_MS), anulatLaCapat: false },
 });
+const RE_CHEIE = /^cncvs2-[0-9a-f]{40}$/;
 
 test('cine poate: fără om, fără permisiune, cerere greșită: refuzat, fără nicio scriere', async () => {
   assert.equal(await cod(trateazaAbonamentele(db, null, { actiune: 'citeste' }, T0)), 'unauthenticated');
@@ -94,13 +115,15 @@ test('cine poate: fără om, fără permisiune, cerere greșită: refuzat, făr�
   assert.deepEqual(await citeste('ven'), { ok: true, catalog: null, abonati: {}, stripe: 'fara-stripe' });
 });
 
-test('primul catalog, dus în Stripe: produsele, prețurile, id-urile în catalog, istoricul și auditul; cheile din versiune', async () => {
+test('primul catalog, dus în Stripe: produsele, prețurile, id-urile în catalog, istoricul și auditul; cheile din conținut', async () => {
   const s = new StripeFals();
   const c = scris(await scrie('ven', CATALOG_PORNIRE, 0, s));
   assert.equal(c.versiune, 1);
   assert.deepEqual(s.apeluri.slice(0, 4), ['produs hobby', 'pret prod_hobby1 hobby_luna 999 -', 'pret prod_hobby1 hobby_an 9999 -', 'produs pro']);
   assert.equal(s.apeluri.length, 9);
-  assert.deepEqual(s.chei, s.apeluri.map((_, i) => `cncvs2-catalog-1-${i}`));
+  assert.ok(s.chei.every((k) => RE_CHEIE.test(k)));
+  assert.equal(new Set(s.chei).size, 9);
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
   assert.equal(c.niveluri[0]?.stripeProdus, 'prod_hobby1');
   assert.equal(c.niveluri[2]?.preturi.an.stripe, 'price_atelieran9');
   assert.deepEqual((await db.doc('abonamente/catalog').get()).data(), c);
@@ -173,14 +196,71 @@ test('reducerile: cuponul și codul pe produsele nivelurilor; oprirea codului', 
   assert.deepEqual(s3.apeluri, ['cod promo_1 false']);
 });
 
-test('Stripe cade la jumătate: nimic scris; reluarea folosește aceleași chei de idempotență', async () => {
+test('o abonată cu plata eșuată după grație (Stripe încă reîncearcă) e numărată: nivelul ei nu se șterge, iar schimbarea îi cere confirmarea', async () => {
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, new StripeFals()));
+  await abonat('ana', 'hobby', 'past_due', t - 3 * ZI_MS);
+  await abonat('ion', 'pro', 'unpaid', t - 40 * ZI_MS);
+  await abonat('cip', 'pro', 'incomplete_expired');
+  assert.deepEqual((await citeste('own')).abonati, { hobby: 1, pro: 1, atelier: 0 });
+  const fara = { ...c1, niveluri: c1.niveluri.filter((n) => n.id !== 'hobby') };
+  assert.equal(await cod(scrie('own', fara, 1, new StripeFals())), 'invalid-argument');
+  const r = await scrie('own', cuNivel(c1, 'hobby', (n) => ({ ...n, capabilitati: n.capabilitati.filter((x) => x !== 'masina') })), 1, new StripeFals());
+  assert.deepEqual(r, { ok: false, confirmari: [{ nivel: 'hobby', abonati: 1, adaugate: [], scoase: ['masina'] }] });
+  assert.equal((await db.doc('abonamente/catalog').get()).get('versiune'), 1);
+});
+
+test('Stripe cade la jumătate: catalogul se scrie „de reluat”, cu ce s-a făcut; o salvare schimbată reia fără ciocniri și fără obiecte rămase', async () => {
   const s = new StripeFals();
   s.cadeLa = 'produs pro';
-  assert.equal(await cod(scrie('own', CATALOG_PORNIRE, 0, s)), 'internal');
-  assert.equal((await db.doc('abonamente/catalog').get()).exists, false);
-  const s2 = new StripeFals();
-  scris(await scrie('own', CATALOG_PORNIRE, 0, s2));
-  assert.deepEqual(s2.chei.slice(0, 3), s.chei);
+  const r1 = await scrie('own', CATALOG_PORNIRE, 0, s);
+  const c1 = scris(r1);
+  assert.equal(r1.ok && r1.stripe, 'de-reluat');
+  assert.equal(r1.ok && typeof r1.eroare, 'string');
+  assert.equal(c1.niveluri[0]?.stripeProdus, 'prod_hobby1');
+  assert.equal(c1.niveluri[0]?.preturi.an.stripe, 'price_hobbyan3');
+  assert.equal(c1.niveluri[1]?.stripeProdus, null);
+  const citit = await citeste('own');
+  assert.equal(citit.stripe, 'de-reluat');
+  assert.equal(typeof citit.eroare, 'string');
+  assert.equal((await db.collection('errorLogs').get()).size, 1, 'căderea, în jurnalul erorilor');
+  // Adminul schimbă prețul lui Pro și salvează din nou, pe versiunea scrisă la cădere.
+  s.cadeLa = null;
+  const cerut = cuNivel(c1, 'pro', (n) => ({ ...n, preturi: { ...n.preturi, luna: { suma: 2499, stripe: null } } }));
+  const r2 = await scrie('own', cerut, 1, s);
+  const c2 = scris(r2);
+  assert.equal(r2.ok && r2.stripe, 'sincronizat');
+  assert.equal(r2.ok && 'eroare' in r2, false);
+  assert.equal(s.apeluri.filter((a) => a === 'produs hobby').length, 1, 'hobby nu se face de două ori');
+  assert.equal(s.obiecte, 9, 'trei produse și șase prețuri, nimic în plus');
+  assert.ok(s.apeluri.includes('pret prod_pro4 pro_luna 2499 -'));
+  assert.ok(c2.niveluri.every((n) => n.stripeProdus !== null && n.preturi.luna.stripe !== null && n.preturi.an.stripe !== null));
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+  assert.equal((await citeste('own')).eroare, undefined);
+});
+
+test('Stripe face obiectul, dar răspunsul se pierde: reluarea îl refolosește (aceeași cheie), fără unul în plus', async () => {
+  const s = new StripeFals();
+  s.pierdeRaspunsulLa = 'produs pro';
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
+  assert.equal(c1.niveluri[1]?.stripeProdus, null);
+  s.pierdeRaspunsulLa = null;
+  const c2 = scris(await scrie('own', c1, 1, s));
+  assert.equal(c2.niveluri[1]?.stripeProdus, 'prod_pro4');
+  assert.equal(s.obiecte, 9, 'produsul pierdut e refolosit, nu făcut din nou');
+});
+
+test('Stripe cade pe un preț schimbat: prețul vechi rămâne de arhivat și se arhivează la salvarea următoare, și cu altă sumă', async () => {
+  const s = new StripeFals();
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
+  const vechi = c1.niveluri[1]!.preturi.an.stripe!;
+  s.cadeLa = 'pret prod_pro4 pro_an 17900';
+  const c2 = scris(await scrie('own', cuNivel(c1, 'pro', (n) => ({ ...n, preturi: { ...n.preturi, an: { suma: 17900, stripe: null } } })), 1, s));
+  assert.equal(c2.niveluri[1]?.preturi.an.stripe, null);
+  assert.equal((await citeste('own')).stripe, 'de-reluat');
+  s.cadeLa = null;
+  scris(await scrie('own', cuNivel(c2, 'pro', (n) => ({ ...n, preturi: { ...n.preturi, an: { suma: 18900, stripe: null } } })), 2, s));
+  assert.ok(s.apeluri.includes(`pret prod_pro4 pro_an 18900 ${vechi}`), JSON.stringify(s.apeluri));
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
 });
 
 test('fără Stripe (fără cheie, sau pe live până la CAEN): catalogul se scrie fără id-uri; același catalog nu face o versiune nouă', async () => {
@@ -189,6 +269,35 @@ test('fără Stripe (fără cheie, sau pe live până la CAEN): catalogul se scr
   const r = await scrie('own', c, 1, null);
   assert.equal(r.ok && r.schimbat, false);
   assert.equal((await citeste('own')).stripe, 'fara-stripe');
+});
+
+test('fără port peste un catalog cu id-uri: pașii nu se pierd (prețul vechi, codul oprit); reluați când portul există', async () => {
+  const s = new StripeFals();
+  const red: Reducere = {
+    id: 'r1', cod: 'ATELIER20', fel: 'procent', valoare: 20, durata: { fel: 'o-data' }, niveluri: [], pana: null,
+    maxFolosiri: null, activa: true, stripeCupon: null, stripeCod: null,
+  };
+  const c1 = scris(await scrie('own', { ...CATALOG_PORNIRE, reduceri: [red] }, 0, s));
+  const vechi = c1.niveluri[0]!.preturi.luna.stripe!;
+  const cod1 = c1.reduceri[0]!.stripeCod!;
+  const cerut = { ...cuNivel(c1, 'hobby', (n) => ({ ...n, preturi: { ...n.preturi, luna: { suma: 1099, stripe: null } } })), reduceri: [{ ...c1.reduceri[0]!, activa: false }] };
+  const r2 = await scrie('own', cerut, 1, null);
+  assert.equal(r2.ok && r2.stripe, 'de-reluat');
+  assert.equal((await citeste('own')).stripe, 'de-reluat');
+  const c2 = scris(r2);
+  const n = s.apeluri.length;
+  // Aceeași cerere, acum cu portul: se fac pașii ținuți.
+  scris(await scrie('own', c2, 2, s));
+  assert.deepEqual(s.apeluri.slice(n), [`cod ${cod1} false`, `pret prod_hobby1 hobby_luna 1099 ${vechi}`]);
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+});
+
+test('un câmp necunoscut trimis din admin nu ajunge în catalog, în istoric sau în audit', async () => {
+  const strain = { ...CATALOG_PORNIRE, extra: 'x', niveluri: CATALOG_PORNIRE.niveluri.map((n) => ({ ...n, secret: 'y' })) } as unknown as Catalog;
+  const c = scris(await scrie('own', strain, 0, null));
+  const toate = JSON.stringify([c, (await db.doc('abonamente/catalog').get()).data(), (await db.doc('abonamente/catalog/istoric/1').get()).data(),
+    (await db.collection(COLECTIE_AUDIT).get()).docs.map((d) => d.data())]);
+  assert.equal(toate.includes('secret') || toate.includes('extra'), false);
 });
 
 /** Un token de cont nesemnat (ca în `personal.emulator.test.ts`): emulatorul de funcții nu verifică semnătura. */

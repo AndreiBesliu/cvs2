@@ -16,8 +16,8 @@ def o(id, fis, vechi, nou, set, ce):
 PC = 'shared/abonamenteCatalog.ts'
 AC = 'functions/src/abonamente/actiuni.ts'
 
-o('C00', PC, "export type StareStripe = 'sincronizat' | 'fara-stripe';",
-  "export type StareStripe = 'sincronizat' | 'fara-stripe';\nconst NEFOLOSIT_C = 1;", 'u', 'martorul (trebuie să scape)')
+o('C00', PC, "export type StareSincronizare = 'sincronizat' | 'de-reluat' | 'fara-stripe';",
+  "export type StareSincronizare = 'sincronizat' | 'de-reluat' | 'fara-stripe';\nconst NEFOLOSIT_C = 1;", 'u', 'martorul (trebuie să scape)')
 o('C01', PC, "revizie: (vechi?.revizie ?? 0) + (schimbat ? 1 : 0) };", "revizie: (vechi?.revizie ?? 0) };", 'u',
   'revizia nu crește la capabilitățile schimbate')
 o('C02', PC, "  if (confirmari.length > 0 && !confirmat) return { fel: 'confirma', confirmari };\n", '', 'u',
@@ -41,18 +41,18 @@ o('C11', AC, "    if (!eu.permisiuni.has('abonamente.administreaza')) throw", " 
   'oricine din personal (sau orice cont) scrie catalogul')
 o('C12', AC, "  if (vazuta !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');\n",
   '', 'e', 'versiunea văzută nejudecată (o scriere peste alta)')
-o('C13', AC, "  const cheie = (i: number) => `cncvs2-catalog-${catalog.versiune}-${i}`;",
-  "  const cheie = (i: number) => `cncvs2-catalog-${i}`;", 'e', 'cheile de idempotență fără versiune')
-o('C14', AC, "    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: uid, stripe: stareStripe(stripe) });\n",
+o('C13', AC, "    const cheie = cheiePas(continutPas(p, niveluri, reduceri, catalog.versiune));",
+  "    const cheie = cheiePas({ i, versiune: catalog.versiune });", 'e', 'cheile de idempotență după poziție, nu după conținut')
+o('C14', AC, "    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: uid, stripe: stare, ramasi: ramasi.length });\n",
   '', 'e', 'fără istoric')
 o('C15', AC, "      cand, cine: uid, rol: inceput.rol, actiune: 'abonamente.catalog',",
   "      cand, cine: uid, rol: inceput.rol, actiune: 'abonamente.altceva',", 'e', 'auditul cu altă acțiune')
-o('C16', AC, "      return a !== null && abonamentInVigoare(a, zileGratie, acum);", "      return a !== null;", 'e',
-  'abonații numărați și cei încheiați')
+o('C16', AC, "      return a !== null && abonamentExistent(a);", "      return a !== null;", 'e',
+  'abonații numărați și cei anulați')
 o('C17', AC, "  if (p.fel === 'confirma') return { ok: false, confirmari: p.confirmari };",
   "  if (p.fel === 'confirma') return { ok: false, confirmari: [] };", 'e', 'confirmarea fără numărul abonaților')
-o('C18', AC, "  const catalog = stripe ? await faInStripe(stripe, p.catalog, p.pasi) : p.catalog;",
-  "  const catalog = p.catalog;", 'e', 'catalogul scris fără să fie dus în Stripe')
+o('C18', AC, "  const f: Facut = stripe ? await faInStripe(stripe, p.catalog, pasi) : { catalog: p.catalog, facuti: 0, eroare: null };",
+  "  const f: Facut = { catalog: p.catalog, facuti: 0, eroare: null };", 'e', 'catalogul scris fără să fie dus în Stripe')
 
 SETURI = {
     'u': ['test/unit/abonamente.catalog.test.ts'],
