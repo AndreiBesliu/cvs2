@@ -2687,10 +2687,12 @@ laser and does not write the power into the file. The shapes are the same exact 
   relief is engraved in slices, like contour lines. Each point's depth is the one the CNC cuts (the operation's zero plane, at
   most its depth); with **Z step (mm)** (default 0.5), slice k is where the depth is at least (k − ½) × the step, so a point
   2 mm deep, with a step of 0.5, is engraved four times, and the error is at most half a step. The line under the step says
-  how many slices come out. Each slice has its own layer (**FELIA-01**, **FELIA-02**…), after the three, with its own color,
-  engraved like the engraving layer (filled in Glowforge and Printer driver, as a line elsewhere). In the laser software, set
-  each layer's engraving to burn one step. More than 27 slices do not fit in one file: you get an archive, with the file of
-  the three layers and one file per slice (`FELIA-01.svg`…); with LaserGRBL, one file per layer anyway. If the relief or the
+  how many slices come out. Each slice has its own layer (**FELIA-01**, **FELIA-02**…), with its own color, engraved like the
+  engraving layer (filled in Glowforge and Printer driver, as a line elsewhere). In the file, the slices come right after the
+  engraving, before the scoring and the cut: the cut stays last, so the part does not drop out before it is engraved. In the
+  laser software, set each layer's engraving to burn one step. More than 27 slices do not fit in one file: you get an
+  archive, one file per layer, numbered in the order they are cut (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, the cut last), as for
+  LaserGRBL. If the relief or the
   model is not in this browser, the window says which one and **Export** is off: open the project where they were made. The
   step belongs to the export and is not saved in the project.
 - **Power, speed and passes** you set once in the laser software (for example in its material library), on each layer's

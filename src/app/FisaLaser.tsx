@@ -105,7 +105,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
     if (f.entitati === 0) { setStare(t('export.laser.gol')); return; }
     descarca(f.arhiva ? new Uint8Array(f.arhiva) : f.text, f.nume, f.tip);
     setStare(f.arhiva
-      ? t(profil.fisiere === 'unul' ? 'export.laser.gata.felii' : 'export.laser.gata.arhiva', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) })
+      ? t('export.laser.gata.arhiva', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) })
       : t('export.laser.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) }));
   };
   const personal = alegere.id === 'personalizat';

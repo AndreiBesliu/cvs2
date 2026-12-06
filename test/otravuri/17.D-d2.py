@@ -31,17 +31,17 @@ o('E02', L, "  if (p.fisiere === 'unul' && K <= FELII_PE_FISIER) {", "  if (p.fi
   'exact 27 de felii nu mai încap într-un fișier')
 # E03, întâi pe stratul entității din `cuFelii` (laser.ts), a scăpat: e echivalentă, fiindcă `straturiScrise` scrie felia mereu
 # ca stratul gravării, oricare ar fi stratul entității; mutată pe locul care hotărăște.
-o('E03', V, "    if (din.length > 0) rez.push({ strat: 'GRAVARE', felie: i + 1,", "    if (din.length > 0) rez.push({ strat: 'MARCARE', felie: i + 1,", 'u',
+o('E03', V, "    if (din.length > 0) felii.push({ strat: 'GRAVARE', felie: i + 1,", "    if (din.length > 0) felii.push({ strat: 'MARCARE', felie: i + 1,", 'u',
   'feliile, scrise ca marcarea: nu se mai umplu în profilurile cu gravarea umplută')
 o('E04', L, '    felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[i % culori.length]! })),',
   '    felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[0]! })),', 'u',
   'toate feliile cu aceeași culoare')
-o('E05', L, "      ...(scrise.some((x) => x.felie === undefined) ? [{ nume: `${baza}.${p.format}`,",
-  "      ...(scrise.some((x) => x.felie === undefined) ? [{ nume: `straturi.${p.format}`,", 'u',
-  'arhiva de peste 27: fișierul celor trei straturi fără numele foii')
+o('E05', L, "  const fisiere = scrise.map((x, k) => ({ nume: `${k + 1}-${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) }));",
+  "  const fisiere = scrise.map((x) => ({ nume: `${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) }));", 'u',
+  'arhiva: fișierele fără numărul din ordinea tăierii')
 o('E06', L, '  return ids.size;\n}', '  return 0;\n}', 'e2e', 'fereastra nu mai vede reliefurile: nicio secțiune a feliilor')
-o('E07', V, '    if (din.length > 0) rez.push({ strat: \'GRAVARE\', felie: i + 1, entitati: din });',
-  '    if (din.length > 0) rez.push({ strat: \'GRAVARE\', entitati: din });', 'u', 'stratul feliei fără numărul ei (scris ca GRAVARE)')
+o('E07', V, '    if (din.length > 0) felii.push({ strat: \'GRAVARE\', felie: i + 1, entitati: din });',
+  '    if (din.length > 0) felii.push({ strat: \'GRAVARE\', entitati: din });', 'u', 'stratul feliei fără numărul ei (scris ca GRAVARE)')
 o('E08', V, '    const din = v.entitati.filter((e) => e.strat === s && felie(e) === undefined);',
   '    const din = v.entitati.filter((e) => e.strat === s);', 'u', 'feliile intră și în stratul GRAVARE')
 o('E09', S, '    const nume = fz?.nume ?? cote?.nume ?? (stil ? stil.nume[sl] : s);', '    const nume = cote?.nume ?? (stil ? stil.nume[sl] : s);', 'u',
@@ -73,6 +73,13 @@ o('E22', U, '  const pasBun = Number.isFinite(pasFelii) && pasFelii >= PAS_MIN &
   '  const pasBun = Number.isFinite(pasFelii) && pasFelii <= PAS_MAX;', 'e2e', 'pasul 0 trece')
 o('E23', U, "                {nFelii > m.FELII_PE_FISIER && profil.fisiere === 'unul' ? (",
   "                {nFelii > m.FELII_PE_FISIER + 30 && profil.fisiere === 'unul' ? (", 'e2e', 'nota arhivei nu mai apare')
+
+# 17.D↑d-2b: feliile înaintea marcării și a tăierii (tăierea, ultima).
+o('E24', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u',
+  'feliile după tăiere (straturile scrise)')
+o('E25', L, "  const rang = (e: Entitate): number => (e.fel === 'polilinie' && e.felie !== undefined ? 1 :",
+  "  const rang = (e: Entitate): number => (e.fel === 'polilinie' && e.felie !== undefined ? 4 :", 'u',
+  'entitățile feliilor după tăiere (DXF-ul le scrie în ordinea lor)')
 
 SETURI = {
     'u': ['test/unit/laser.felii.test.ts', 'test/unit/feliiLaser.foaie.test.ts'],

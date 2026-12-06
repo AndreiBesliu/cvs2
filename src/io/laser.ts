@@ -376,8 +376,11 @@ function cuFelii(v: VectoriFoaie, felii: FeliiLaser, stil: StilLaser): VectoriFo
       }
     }
   }
+  // Feliile gravează: chiar după gravare, înaintea marcării și a tăierii, deci tăierea rămâne ultima (§4) și în scriitorii care
+  // urmează ordinea entităților (DXF). Sortarea e stabilă: în fiecare strat, ordinea de până acum.
+  const rang = (e: Entitate): number => (e.fel === 'polilinie' && e.felie !== undefined ? 1 : e.strat === 'GRAVARE' ? 0 : e.strat === 'MARCARE' ? 2 : 3);
   return {
-    ...v, entitati: [...v.entitati, ...entitati],
+    ...v, entitati: [...v.entitati, ...entitati].sort((a, b) => rang(a) - rang(b)),
     felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[i % culori.length]! })),
   };
 }
@@ -429,14 +432,9 @@ export function exportaLaser(
     const nume = `${baza}.${p.format}`, text = scrie(v);
     return { nume, tip: TIP[p.format], text, fisiere: [{ nume, text }], entitati, straturi };
   }
-  // Câte un fișier pe strat (ADR 0391 §6) și pe felie; sau, cu prea multe felii pentru un fișier (ADR 0390 §5), fișierul
-  // celor trei straturi și câte unul pe felie.
-  const fisiere = p.fisiere === 'unul'
-    ? [
-      ...(scrise.some((x) => x.felie === undefined) ? [{ nume: `${baza}.${p.format}`, text: scrie({ ...v, entitati: scrise.filter((x) => x.felie === undefined).flatMap((x) => x.entitati) }) }] : []),
-      ...scrise.filter((x) => x.felie !== undefined).map((x) => ({ nume: `${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) })),
-    ]
-    : scrise.map((x, k) => ({ nume: `${k + 1}-${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) }));
+  // Câte un fișier pe strat (ADR 0391 §6), și pe felie, numerotate în ordinea tăierii (tăierea, ultimul); la fel cu prea multe
+  // felii pentru un singur fișier (ADR 0390 §5).
+  const fisiere = scrise.map((x, k) => ({ nume: `${k + 1}-${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) }));
   const z = scrieZip(fisiere.map((f) => ({ nume: f.nume, octeti: new TextEncoder().encode(f.text) })));
   if (!z.ok) throw new Error(`arhiva laserului: ${z.motiv}`);
   return { nume: `${baza}.zip`, tip: 'application/zip', text: '', arhiva: z.octeti, fisiere, entitati, straturi };

@@ -72,7 +72,7 @@ test('Laser cu un relief: pasul, câte felii ies, straturile FELIA-NN în SVG, a
   const z = page.waitForEvent('download');
   await page.locator('[data-laser="exporta"]').click();
   expect((await z).suggestedFilename()).toBe('cncvs2-laser-foaia-1.zip');
-  await expect(page.getByTestId('stare-laser')).toContainText('fișierul straturilor și câte unul pe felie (entități: 50, straturi: 50)');
+  await expect(page.getByTestId('stare-laser')).toContainText('câte un fișier pe strat (entități: 50, straturi: 50)');
 
   // Pasul greșit: spus în cartonaș, cu „Exportă” oprit.
   await pas(page).fill('0');

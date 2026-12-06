@@ -2585,10 +2585,12 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   relieful se gravează în felii, ca niște curbe de nivel. Adâncimea fiecărui punct e cea pe care o taie CNC-ul (planul zero
   al operației, cel mult adâncimea ei); cu **Pasul pe Z (mm)** (implicit 0,5), felia k e locul unde adâncimea e cel puțin
   (k − ½) × pasul, deci un punct adânc de 2 mm, cu pasul 0,5, e gravat de patru ori, iar abaterea e cel mult jumătate de pas.
-  Rândul de sub pas spune câte felii ies. Fiecare felie are stratul ei (**FELIA-01**, **FELIA-02**…), după cele trei, cu o
-  culoare a ei, gravat ca stratul gravării (umplut în Glowforge și în Driver de imprimare, ca linie în rest). În programul
-  laserului reglezi gravarea fiecărui strat să ardă cât pasul. Peste 27 de felii nu încap într-un fișier: vine o arhivă, cu
-  fișierul celor trei straturi și câte un fișier pe felie (`FELIA-01.svg`…); cu LaserGRBL, câte un fișier pe strat, oricum.
+  Rândul de sub pas spune câte felii ies. Fiecare felie are stratul ei (**FELIA-01**, **FELIA-02**…), cu o culoare a ei,
+  gravat ca stratul gravării (umplut în Glowforge și în Driver de imprimare, ca linie în rest). În fișier, feliile vin chiar
+  după gravare, înaintea marcării și a tăierii: tăierea rămâne ultima, ca piesa să nu cadă înainte să fie gravată. În programul
+  laserului reglezi gravarea fiecărui strat să ardă cât pasul. Peste 27 de felii nu încap într-un fișier: vine o arhivă, câte
+  un fișier pe strat, numerotate în ordinea în care se taie (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, tăierea ultima), ca la
+  LaserGRBL.
   Dacă relieful sau modelul nu sunt în acest browser, fereastra spune care și **Exportă** e oprit: deschide proiectul unde au
   fost făcute. Pasul e al exportului, nu intră în proiect.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe

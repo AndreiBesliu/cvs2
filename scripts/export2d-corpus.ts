@@ -340,7 +340,8 @@ export const CORPUS_LASER_SUPRAPUSE = {
  * (100, 40) (x' = 100 − y, y' = 40 + x; centrul celulei (i, j) la ((i + ½)·1,5, (j + ½)·1,5) în grilă), cu adâncimea
  * d(i, j) = min(3, ((7i + 13j + ij) mod 11) · 0,4) (z = −d înaintea podelei; podeaua 3). Cu pasul 0,6 (`laser-felii.svg`,
  * `laser-felii.dxf`, LightBurn și RDWorks): cinci felii, pragurile (k − ½)·0,6. Cu pasul 0,1 (`laser-felii-mult.zip`,
- * LightBurn): 30 de felii, peste cele 27 dintr-un fișier, deci arhiva, cu fișierul ramei și câte unul pe felie.
+ * LightBurn): 30 de felii, peste cele 27 dintr-un fișier, deci arhiva, câte un fișier pe strat, numerotate în ordinea tăierii
+ * (feliile, apoi rama, ultima).
  */
 export const GRILA_FELII: GrilaZ = (() => {
   const nx = 24, ny = 18, z = new Float64Array(nx * ny);

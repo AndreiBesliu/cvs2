@@ -11,9 +11,10 @@ Ce se judecă, pe fiecare felie (§5.4–§5.5):
 - par-impar: fiecare centru al grilei (și al inelului din jur, cu d = 0) e în felie exact când d ≥ prag;
 - fiecare vârf stă pe latura dintre două centre vecine, la interpolarea liniară a pragului (d de o parte ≥ prag, de cealaltă <);
 - conturul de afară e trigonometric, o gaură orară (adâncimea în cuprindere, pe foaie, cu Y în sus); fără vârfuri coliniare;
-- straturile: `FELIA-01`…`FELIA-K` după cele trei, cu culori distincte, altele decât roșul, albastrul și negrul celor trei;
-- SVG-ul (LightBurn) are aceleași contururi ca DXF-ul (RDWorks), ca linie; peste 27 de felii, arhiva: fișierul ramei, apoi
-  câte un fișier pe felie, fiecare doar cu stratul lui.
+- straturile: `FELIA-01`…`FELIA-K` chiar după gravare, înaintea marcării și a tăierii (tăierea e ultima, §4), cu culori
+  distincte, altele decât roșul, albastrul și negrul celor trei;
+- SVG-ul (LightBurn) are aceleași contururi ca DXF-ul (RDWorks), ca linie; peste 27 de felii, arhiva: câte un fișier pe strat,
+  numerotate în ordinea tăierii (feliile, apoi rama, ultima), fiecare doar cu stratul lui.
 """
 import io
 import math
@@ -135,7 +136,7 @@ def judeca_dxf(dosar, praguri):
     verifica(not (set(culori.values()) & TREI), f'laser-felii.dxf: o felie are culoarea unuia dintre cele trei straturi {culori}')
     ent = list(doc.modelspace())
     ordine = [e.dxf.layer for e in ent]
-    asteptata = ['TAIERE', *nume]
+    asteptata = [*nume, 'TAIERE']  # corpusul n-are gravare sau marcare: feliile, apoi tăierea
     verifica(ordine == sorted(ordine, key=asteptata.index), f'laser-felii.dxf: ordinea straturilor {ordine}')
     rama = [e for e in ent if e.dxf.layer == 'TAIERE']
     verifica(len(rama) == 1 and {(round(x, 9), round(y, 9)) for (x, y, *_r) in rama[0].get_points('xyseb')}
@@ -170,8 +171,8 @@ def poligoane_svg(g, ns):
 
 def judeca_svg(dosar, pe_felii, culori):
     grupuri, ns = grupuri_svg(open(f'{dosar}/laser-felii.svg', encoding='utf-8').read())
-    verifica([g.get('id') for g in grupuri] == ['TAIERE', *pe_felii], f'laser-felii.svg: grupurile {[g.get("id") for g in grupuri]}')
-    for g in grupuri[1:]:
+    verifica([g.get('id') for g in grupuri] == [*pe_felii, 'TAIERE'], f'laser-felii.svg: grupurile {[g.get("id") for g in grupuri]}')
+    for g in grupuri[:-1]:
         n = g.get('id')
         verifica(g.get('fill') == 'none', f'laser-felii.svg: {n} nu e ca linie')
         verifica(int(g.get('stroke', '#?')[1:], 16) == culori.get(n), f'laser-felii.svg: {n} are culoarea {g.get("stroke")}, nu ca în DXF')
@@ -191,16 +192,17 @@ def judeca_arhiva(dosar):
     verifica(len(praguri) == 30, f'laser-felii-mult.zip: pe hârtie, {len(praguri)} felii, nu 30')
     z = zipfile.ZipFile(f'{dosar}/laser-felii-mult.zip')
     nume = z.namelist()
-    verifica(nume == ['cncvs2-laser-foaia-1.svg', *[f'FELIA-{k:02d}.svg' for k in range(1, len(praguri) + 1)]],
-             f'laser-felii-mult.zip: fișierele {nume[:3]}… ({len(nume)})')
-    g0, _ = grupuri_svg(z.read(nume[0]).decode('utf-8'))
-    verifica([g.get('id') for g in g0] == ['TAIERE'], f'laser-felii-mult.zip: fișierul ramei are {[g.get("id") for g in g0]}')
+    K = len(praguri)
+    verifica(nume == [*[f'{k}-FELIA-{k:02d}.svg' for k in range(1, K + 1)], f'{K + 1}-TAIERE.svg'],
+             f'laser-felii-mult.zip: fișierele {nume[:3]}… {nume[-1:]} ({len(nume)})')
+    g0, _ = grupuri_svg(z.read(nume[-1]).decode('utf-8'))
+    verifica([g.get('id') for g in g0] == ['TAIERE'], f'laser-felii-mult.zip: ultimul fișier are {[g.get("id") for g in g0]}')
     for k, prag in enumerate(praguri, start=1):
-        f = f'FELIA-{k:02d}.svg'
+        f = f'{k}-FELIA-{k:02d}.svg'
         if f not in nume:
             continue
         g, ns = grupuri_svg(z.read(f).decode('utf-8'))
-        verifica([x.get('id') for x in g] == [f[:-4]], f'laser-felii-mult.zip: {f} are {[x.get("id") for x in g]}')
+        verifica([x.get('id') for x in g] == [f'FELIA-{k:02d}'], f'laser-felii-mult.zip: {f} are {[x.get("id") for x in g]}')
         if g:
             judeca_felia(poligoane_svg(g[0], ns), prag, f'laser-felii-mult.zip, {f}', 1e-6)
     return len(praguri)

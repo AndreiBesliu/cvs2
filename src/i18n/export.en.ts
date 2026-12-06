@@ -49,8 +49,8 @@ export const enExport = {
   'export.laser.felii.gata': { one: '{n} slice comes out.', other: '{n} slices come out.' },
   'export.laser.felii.goale': 'No slices: the depth is under half a step.',
   'export.laser.felii.arhiva': {
-    one: 'More than {n} slice does not fit in one file: you get an archive, with the layers file and one file per slice.',
-    other: 'More than {n} slices do not fit in one file: you get an archive, with the layers file and one file per slice.',
+    one: 'More than {n} slice does not fit in one file: you get an archive, one file per layer, numbered in cutting order (the cut last).',
+    other: 'More than {n} slices do not fit in one file: you get an archive, one file per layer, numbered in cutting order (the cut last).',
   },
   'export.laser.felii.pasGresit': 'The step must be between 0.05 and 10 mm.',
   'export.laser.schimbat': 'You changed the layers for this export only.',
@@ -59,7 +59,6 @@ export const enExport = {
   'export.laser.gol': 'Nothing on the sheet to cut, score or engrave (with the chosen layers).',
   'export.laser.gata': 'Downloaded {nume} (entities: {n}, layers: {s})',
   'export.laser.gata.arhiva': 'Downloaded {nume}: one file per layer (entities: {n}, layers: {s})',
-  'export.laser.gata.felii': 'Downloaded {nume}: the layers file and one file per slice (entities: {n}, layers: {s})',
   'export.laser.problema.umplere-dxf': 'DXF cannot fill the engraving: choose “as a line”.',
   'export.laser.problema.grosime': 'The width is between 0.001 and 1 mm.',
   'export.laser.problema.nume-egale': 'Two layers have the same name.',

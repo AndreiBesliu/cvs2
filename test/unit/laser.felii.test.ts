@@ -15,17 +15,28 @@ import { incarca } from '../../src/model/incarcare.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 } as const;
 
-/** Foaia 100 × 80, groasă de 6, cu un singur contur tăiat (5…95 × 5…75): restul vine din feliile date. */
+/**
+ * Foaia 100 × 80, groasă de 6: conturul tăiat (5…95 × 5…75, prin foaie: TAIERE), un marcaj (10 × 10 în (70, 60), pe linie de
+ * 0,3: MARCARE) și o gravură (10 × 10 în (70, 10), buzunar de 0,3: GRAVARE); restul vine din feliile date.
+ */
 function documentProba(): Document {
   const u = incarca({
     schema: VERSIUNE_SCHEMA, rev: 0,
     piese: [{
       id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [
         { tip: 'element', id: 'con', matrice: { ...I, e: 5, f: 5 }, forma: { tip: 'dreptunghi', latime: 90, inaltime: 70, razaColt: 0 } },
+        { tip: 'element', id: 'mar', matrice: { ...I, e: 70, f: 60 }, forma: { tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 } },
+        { tip: 'element', id: 'gra', matrice: { ...I, e: 70, f: 10 }, forma: { tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 } },
       ] },
       operatii: [{
         id: 't', tip: 'profil', noduri: ['con'], scula: { numar: 1, nume: 'freza plata 6', diametru: 6 }, latura: 'exterior',
         sens: 'urcare', adancime: 6, pas: 3, urechi: null, rampa: null, intrari: null, colturi: null,
+      }, {
+        id: 'm', tip: 'profil', noduri: ['mar'], scula: { numar: 1, nume: 'freza plata 6', diametru: 6 }, latura: 'pe-linie',
+        sens: 'urcare', adancime: 0.3, pas: 0.3, urechi: null, rampa: null, intrari: null, colturi: null,
+      }, {
+        id: 'g', tip: 'buzunar', noduri: ['gra'], scula: { numar: 1, nume: 'freza plata 6', diametru: 6 }, latura: 'interior',
+        sens: 'urcare', adancime: 0.3, pas: 0.3, pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null,
       }],
     }],
     foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 80, grosime: 6 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
@@ -76,9 +87,9 @@ test('fără felii, fișierele de azi, octet cu octet, pe fiecare profil', () =>
   }
 });
 
-test('LightBurn: după TAIERE, câte un strat pe felie, cu culorile listei și câte un contur pe treaptă', () => {
+test('LightBurn: câte un strat pe felie, după gravare și înaintea marcării și a tăierii (tăierea e ultima), cu culorile listei', () => {
   const f = exportaLaser(documentProba(), 0, profil('lightburn'), {}, felii(3));
-  assert.deepEqual(grupe(f.text), ['TAIERE', 'FELIA-01', 'FELIA-02', 'FELIA-03']);
+  assert.deepEqual(grupe(f.text), ['GRAVARE', 'FELIA-01', 'FELIA-02', 'FELIA-03', 'MARCARE', 'TAIERE']);
   for (let k = 1; k <= 3; k++) {
     const n = `FELIA-0${k}`;
     assert.equal(atribut(f.text, n, 'stroke'), PALETA_FELII[k - 1]);
@@ -87,8 +98,8 @@ test('LightBurn: după TAIERE, câte un strat pe felie, cu culorile listei și c
     assert.equal((c.match(/<path /g) ?? []).length, 1, n);
     assert.ok(!c.includes('fill-rule'), `${n}: ca linie`);
   }
-  assert.equal(f.straturi, 4);
-  assert.equal(f.entitati, 1 + 3);
+  assert.equal(f.straturi, 6);
+  assert.equal(f.entitati, 3 + 3);
 });
 
 test('culorile feliilor nu sunt ale celor trei straturi, nici într-un Personalizat cu o culoare din listă', () => {
@@ -117,37 +128,42 @@ test('RDWorks (DXF): straturile feliilor în tabel, cu culoarea exactă, și pol
     assert.match(t, new RegExp(`\\n *2\\n${n}\\n *70\\n0\\n *62\\n\\d+\\n *420\\n${exacta}\\n`), `${n}: în tabel, cu 420`);
     assert.equal((t.match(new RegExp(`LWPOLYLINE\\n *5\\n[0-9A-F]+\\n *330\\n[0-9A-F]+\\n *100\\nAcDbEntity\\n *8\\n${n}\\n`, 'g')) ?? []).length, 1, n);
   }
+  // Entitățile, în ordinea tăierii: gravura, feliile, marcajul, conturul (DXF-ul le scrie în ordinea lor, nu pe straturi).
+  const ordine = [...t.matchAll(/LWPOLYLINE\n *5\n[0-9A-F]+\n *330\n[0-9A-F]+\n *100\nAcDbEntity\n *8\n([^\n]+)\n/g)].map((m) => m[1]);
+  assert.deepEqual(ordine, ['GRAVARE', 'FELIA-01', 'FELIA-02', 'MARCARE', 'TAIERE']);
 });
 
 test('driverele de imprimare (PDF): un grup opțional pe felie, cu numele lui, umplut par-impar', () => {
   const f = exportaLaser(documentProba(), 0, profil('imprimanta'), {}, felii(2));
   assert.ok(f.text.includes('/Name (FELIA-01)') && f.text.includes('/Name (FELIA-02)'));
-  assert.equal((f.text.match(/\nf\*\n/g) ?? []).length, 2, 'o umplere pe felie');
+  assert.equal((f.text.match(/\nf\*\n/g) ?? []).length, 1 + 2, 'o umplere pe felie, plus gravura');
+  const ocg = [...f.text.matchAll(/\/Name \(([^)]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(ocg, ['GRAVARE', 'FELIA-01', 'FELIA-02', 'MARCARE', 'TAIERE'], 'grupurile, în ordinea tăierii');
 });
 
-test('LaserGRBL (câte un fișier pe strat): și câte un fișier pe felie, după cele trei', () => {
+test('LaserGRBL (câte un fișier pe strat): și câte un fișier pe felie, numerotate în ordinea tăierii (tăierea, ultimul)', () => {
   const f = exportaLaser(documentProba(), 0, profil('lasergrbl'), {}, felii(2));
   assert.ok(f.arhiva);
   const z = citesteZip(f.arhiva);
-  assert.deepEqual(z.map((x) => x.nume), ['1-TAIERE.svg', '2-FELIA-01.svg', '3-FELIA-02.svg']);
+  assert.deepEqual(z.map((x) => x.nume), ['1-GRAVARE.svg', '2-FELIA-01.svg', '3-FELIA-02.svg', '4-MARCARE.svg', '5-TAIERE.svg']);
   assert.deepEqual(grupe(z[1]!.text), ['FELIA-01']);
   assert.deepEqual(grupe(z[2]!.text), ['FELIA-02']);
+  assert.deepEqual(grupe(z[4]!.text), ['TAIERE']);
 });
 
-test(`peste ${FELII_PE_FISIER} de felii, într-un singur fișier nu încap: arhiva, fișierul celor trei straturi și câte unul pe felie`, () => {
+test(`peste ${FELII_PE_FISIER} de felii, într-un singur fișier nu încap: arhiva, câte un fișier pe strat, numerotate în ordinea tăierii`, () => {
   const n = FELII_PE_FISIER + 1;
   const f = exportaLaser(documentProba(), 0, profil('lightburn'), {}, felii(n));
   assert.ok(f.arhiva, 'arhivă');
   assert.equal(f.nume, 'cncvs2-laser-foaia-1.zip');
   const z = citesteZip(f.arhiva);
-  assert.equal(z.length, 1 + n);
-  assert.equal(z[0]!.nume, 'cncvs2-laser-foaia-1.svg');
-  assert.deepEqual(grupe(z[0]!.text), ['TAIERE']);
-  assert.equal(z[1]!.nume, 'FELIA-01.svg');
-  assert.equal(z[n]!.nume, `FELIA-${String(n).padStart(2, '0')}.svg`);
-  assert.deepEqual(grupe(z[n]!.text), [`FELIA-${String(n).padStart(2, '0')}`]);
+  const felia = (k: number): string => `FELIA-${String(k).padStart(2, '0')}`;
+  assert.deepEqual(z.map((x) => x.nume), [
+    '1-GRAVARE.svg', ...Array.from({ length: n }, (_, k) => `${k + 2}-${felia(k + 1)}.svg`), `${n + 2}-MARCARE.svg`, `${n + 3}-TAIERE.svg`,
+  ]);
+  for (const [i, x] of z.entries()) assert.deepEqual(grupe(x.text), [x.nume.replace(/^\d+-|\.svg$/g, '')], `${x.nume}: doar stratul lui`);
   // Exact cât încap: tot un singur fișier.
   const tot = exportaLaser(documentProba(), 0, profil('lightburn'), {}, felii(FELII_PE_FISIER));
   assert.equal(tot.arhiva, undefined);
-  assert.equal(grupe(tot.text).length, 1 + FELII_PE_FISIER);
+  assert.equal(grupe(tot.text).length, 3 + FELII_PE_FISIER);
 });
