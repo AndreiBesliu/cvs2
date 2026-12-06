@@ -2758,6 +2758,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz: **live abia după legătura cu Stripe și panoul de abonamente; o linie nouă, Abonamentele
+  (29.A↑)**. Owner-ul a scris în sesiunea liniei cotelor „merge pe live acum”. Linia n-a publicat nimic: ar fi prima
+  publicare pe live, care înlocuiește aplicația veche de pe cncvectorstudio.com, iar plăcile 1 și 2 nu sunt tăiate,
+  exportul Firestore al proiectului live nu e făcut și mediul GitHub `live` nu e pus la punct. La răspunsul liniei,
+  owner-ul: „atunc lasam publicarea pe live pentru sesiunea main”. Aici, la cele trei întrebări ale comutării: „pentru
+  live, vreau sa facem intai si legatura cu Stripe si panoul de abonamente”; funcțiile vechi de pe live (38, cu joburile
+  lor) **se șterg la comutare, fără extensii** (Stripe și Send Email rămân, iar `trialLedger` cu secretul lui, până în
+  2028; lista și comanda i se dau owner-ului atunci); **copia locală a aplicației vechi nu mai trebuie** („Nu mai am
+  nevoie de ea”: rândul ei din fișa etapei 3 a plecat). Deci: linia nouă **Abonamentele și Stripe** (felia 29.A↑, adusă
+  din etapa 29; ADR 0400–0409, ramura `wip/29.A-abonamente`, canalul `abonamente`, nota `docs/linii/abonamente.md`),
+  într-o sesiune cloud nouă: întâi ADR 0400 propus, cu ce conține fiecare nivel (decizia owner-ului, fără implicit,
+  `PLAN.md` §8.2, decizia 23) și cu întrebările, apoi codul, în modul de test al Stripe (contul live e blocat pe CAEN).
+  Comutarea pe live (3.9) vine după ea, cu pașii owner-ului din ADR 0044 (bucket-ul de backup, `pregateste-proiect.sh
+  cncvectorstudio live --pitr`, mediul GitHub `live` cu aprobarea lui, exportul manual de dinainte) și cu fișierul
+  `functions/.env.cncvectorstudio`, care încă lipsește.
 - 06.12.2026, la prânz (a o sută patruzeci și treia unire din cloud): **partea laserului a plăcii 17 (17.D↑c) și
   profilurile programelor de laser (17.D↑f, ADR 0391), unite în `main`** (sesiunea principală, ramura `unire-0612b`, din
   `9dd5447b`). Linia frezelor, `04f78c9c`, PR-ul `AndreiBesliu/cvs2#134`, unită în `2e2575af`. Drumul: completul liniei

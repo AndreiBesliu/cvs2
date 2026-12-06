@@ -2237,10 +2237,6 @@
       "ro": "Cremaliera în atelierul Easy 3Draw",
       "en": "The rack in the Easy 3Draw workshop"
     },
-    "52bf5a3bebab3608": {
-      "ro": "lucrul de zi cu zi după primul live",
-      "en": "day-to-day work after the first live"
-    },
     "52ce6a0258a7b6b8": {
       "ro": "**Selecția cu dreptunghi, ca în CAD** (ADR 0059; „De le stanga la dreapta trebuie sa selectezi toata forma, de la dreapta la stanga se selecteaza toate formele/vectorii atinsi de selectie”). Un dreptunghi tras pe pânză de pe un loc gol: spre dreapta (fereastra, linie plină, albastră) alege doar formele cuprinse în întregime; spre stânga (intersecția, punctată, verde) alege formele al căror contur îl atinge, exact și pe arce și pe curbe. Shift + clic adaugă sau scoate o formă, Shift + tragere adaugă; un clic pe o formă dintr-o selecție multiplă o păstrează, iar tragerea le mută pe toate; alinierea între forme și distribuirea au devenit folosibile. Gestul stă în modulul editării, deci pornirea rămâne neschimbată (cu ușa 99,8 / 100); manualul (Selecția, Alinierea, Scurtăturile) e la zi, în ambele limbi. **Treceri:** (1) geometria (`src/geom/cadru.ts`) cu oracolul prin eșantionare pe 2 000 de contururi aleatoare și controlul negativ (arcul fără baleiaj cade), alegerea pură, gestul, probele e2e; (2) două date greșite în probă (o linie care chiar tăia dreptunghiul, o bandă care chiar atingea cercul), mutarea din pixelii mausului comparată cu toleranță; proba „bucata alegerii care nu vine” a prins că modulul editării importa bucata alegerii (fără ea, nu mai venea nici editarea): calculul formei de sub punct s-a mutat în `src/model/alegere.ts`, comun celor două.",
       "en": "**Rectangle selection, as in CAD** (ADR 0059; “From left to right you have to select the whole shape, from right to left all the shapes/vectors touched by the selection get selected”). A rectangle dragged on the canvas from an empty spot: to the right (the window, solid blue line) it picks only the shapes entirely inside; to the left (the crossing, dashed green) it picks the shapes whose outline it touches, exactly on arcs and curves too. Shift + click adds or removes a shape, Shift + drag adds; a click on a shape in a multiple selection keeps it, and the drag moves them all; aligning between shapes and distributing became usable. The gesture lives in the editing module, so startup stays unchanged (99.8 / 100 with the door); the manual (Selecting, Alignment, Shortcuts) is up to date, in both languages. **Passes:** (1) the geometry (`src/geom/cadru.ts`) with the sampling oracle on 2,000 random outlines and the negative control (the arc without its sweep fails), the pure selection, the gesture, the e2e checks; (2) two wrong data in the check (a line that did cut the rectangle, a band that did touch the circle), the move from mouse pixels compared with a tolerance; the “selection chunk that does not arrive” check caught that the editing module imported the selection chunk (without it, editing did not load either): the computation of the shape under a point moved to `src/model/alegere.ts`, shared by both."
@@ -6036,10 +6032,6 @@
     "eb4b7358cb95c183": {
       "ro": "Relief din imagine; Alinierea pixelilor; Litofanie; Combinarea; Rezoluția 4000²; Straturi; Relief ↔ 16 biți (Degroșarea și Finisarea pornesc, pe relief)",
       "en": "Relief from an image; Pixel alignment; Lithophane; Combining; 4000² resolution; Layers; Relief ↔ 16 bits (Roughing and Finishing start, on relief)"
-    },
-    "eb51b242bf964a3d": {
-      "ro": "Copia locală a aplicației vechi, verificată pe calculatorul de la mașină (decizia 8)",
-      "en": "A local copy of the old app, checked on the computer at the machine (decision 8)"
     },
     "eb6c07717df496b3": {
       "ro": "Piesele puse de mai multe ori, la tăiere și la conversie",

@@ -19912,3 +19912,13 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   fiecare întoarsă liniei și reparată.
 - Completul pe `e9904157`, căzut la lista programului pe telefon (405 > 390 px), reparat de linie.
 - Pe test: `26069789` (unirea 142), proba de fum bună.
+
+## 2026-12-06 — Sesiunea principală: live după Stripe; linia Abonamentelor (Model: Claude Opus 5.5)
+
+**Prompt:** „merge pe live acum” (în linia cotelor), apoi aici „pentru live, vreau sa facem intai si legatura cu
+Stripe si panoul de abonamente”. **Started:** 06.12, 12:16. **Completed:** 06.12, 12:22.
+
+- Decizia, în registru: comutarea pe live după abonamente; funcțiile vechi se șterg la comutare, fără extensii; copia
+  locală a aplicației vechi nu mai trebuie.
+- Linia nouă: `docs/linii/abonamente.md`, rândul ei în index; sesiunea ei, pornită cu brief-ul.
+- Linia tăierii: felia 10.5↑ (transformarea traseelor), întâi ADR 0183 propus.
