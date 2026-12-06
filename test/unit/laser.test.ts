@@ -187,6 +187,21 @@ test('ordinea tăierii: o cale deschisă care intră în contur din margine sau 
   assert.deepEqual(ordineTaiere([rama, cale([140, 100], [100, 60])]), [1, 0], 'fanta din colțul de sus-dreapta');
   assert.deepEqual(ordineTaiere([rama, cale([60, 100], [60, 130])]), [0, 1], 'de pe latura de sus, în afară');
   assert.deepEqual(ordineTaiere([rama, cale([140, 50], [170, 50])]), [0, 1], 'de pe latura din dreapta, în afară');
+  // O tăietură de pe latura de sus până pe cea din dreapta, prin ramă (taie colțul): ambele capete pe margine, doar mijlocul
+  // corzii e înăuntru.
+  assert.deepEqual(ordineTaiere([rama, cale([100, 100], [140, 60])]), [1, 0], 'colțul tăiat între două laturi');
+  assert.deepEqual(ordineTaiere([rama, cale([140, 60], [100, 100])]), [1, 0], 'colțul tăiat, în celălalt sens');
+  // Oblic, spre latura de sus sau din dreapta și dinspre ea, în ambele înclinări: trecerea de lângă capătul de pe margine
+  // cade, după înclinare, înaintea capătului sau după el, deci nici capătul, nici trecerea nu ajung singure.
+  const oblice: [number, number][][] = [
+    [[40, 60], [60, 100]], [[80, 60], [60, 100]], [[100, 40], [140, 50]], [[100, 60], [140, 50]],
+  ];
+  for (const [u, v] of oblice) {
+    assert.deepEqual(ordineTaiere([rama, cale(u!, v!)]), [1, 0], `oblic ${String(u)} → ${String(v)}`);
+    assert.deepEqual(ordineTaiere([rama, cale(v!, u!)]), [1, 0], `oblic ${String(v)} → ${String(u)}`);
+  }
+  // O linie lungă care traversează o gaură mică departe de mijlocul ei: doar cele două treceri o văd.
+  assert.deepEqual(ordineTaiere([conturDreptunghi(60, 40, 20, 20), cale([0, 50], [300, 50])]), [1, 0], 'traversarea, departe de mijloc');
   // O cale dintr-un singur punct, după punctul ei.
   assert.deepEqual(ordineTaiere([rama, cale([60, 50])]), [1, 0], 'un punct înăuntru');
   assert.deepEqual(ordineTaiere([rama, cale([0, 50])]), [0, 1], 'un punct afară');
