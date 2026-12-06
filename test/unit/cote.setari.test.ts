@@ -277,6 +277,7 @@ test('raportul foilor (d-3): implicitul bifei „Cu cotele”, oprit; o valoare 
 });
 
 test('straturile rezervate sunt chiar ale exportului (fără COTE), plus stratul 0 al DXF-ului', () => {
-  assert.deepEqual([...STRATURI_REZERVATE].sort(), ['0', ...STRATURI.filter((s) => s !== 'COTE')].sort());
+  // Fără COTE și fără straturile laserului (ADR 0390): exportul laserului nu scrie cote.
+  assert.deepEqual([...STRATURI_REZERVATE].sort(), ['0', ...STRATURI.filter((s) => s !== 'COTE' && s !== 'GRAVARE' && s !== 'MARCARE' && s !== 'TAIERE')].sort());
   assert.ok(STRATURI.includes('COTE'));
 });

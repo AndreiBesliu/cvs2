@@ -1,0 +1,252 @@
+"""Oracolul independent al laserului ca export vectorial (ADR 0390, felia 17.D↑a): recitește `laser.dxf` (ezdxf) și
+`laser.svg` (cititorul XML al lui Python) și le compară cu valorile pe hârtie ale corpusului laserului.
+
+Corpusul e descris în `scripts/export2d-corpus.ts` (`CORPUS_LASER`); valorile de aici sunt scrise din descriere și din ADR
+(straturile din rolul CNC, §2; culorile, §3; ordinea, §4), nu din codul aplicației (nimic din `src/`). Folosire:
+`python test/oracles-py/export2d_laser.py <dosar>`; codul de ieșire 1 la orice abatere. Cere ezdxf 1.4.4
+(`test/oracles-py/requirements.txt`).
+
+Ce se judecă:
+- straturile: doar GRAVARE (negru), MARCARE (albastru), TAIERE (roșu), cu culoarea exactă (DXF 420, SVG `stroke`) și ACI-ul
+  cel mai apropiat (DXF 62: 7, 5, 1), diferite între ele; în SVG, grupurile în ordinea gravare, marcare, tăiere, iar fiecare
+  formă își poartă culoarea stratului ei;
+- formele: fiecare formă cu rol iese o dată, pe stratul ei, cu geometria de pe hârtie (centrul și raza cercurilor, colțurile
+  dreptunghiurilor, colțurile rotunjite ale lui `q` cu bulge = tan 22,5°, capetele căilor deschise); un profil puțin adânc
+  (3 pe foaia de 6) e pe MARCARE, iar unul prin foaie, chiar pe linie, și buzunarul prin foaie sunt pe TAIERE (felia 17.D↑a-2);
+- absențele: găurirea (R3 în (130, 40)) și forma fără operație (R2 în (200, 150)) nu ies; nici conturul foii;
+- ordinea tăierii: niciun contur tăiat, închis sau deschis, nu vine după unul care îl cuprinde (ce cade din piesă se taie
+  întâi); fanta deschisă din ramă, scrisă după ea, vine înaintea ei.
+"""
+import math
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+import ezdxf
+
+sys.stdout.reconfigure(encoding='utf-8')
+
+TOL = 1e-9
+H = 200.0  # înălțimea foii (300 × 200): SVG-ul are Y în jos, y' = H − y
+probleme = []
+
+
+def verifica(cond, mesaj):
+    if not cond:
+        probleme.append(mesaj)
+
+
+def aproape(a, b, tol=TOL):
+    return abs(a - b) <= tol
+
+
+# Straturile și culorile, din ADR 0390 §3: tăierea roșie, marcarea albastră, gravarea neagră.
+CULORI = {'GRAVARE': (0x000000, 7), 'MARCARE': (0x0000FF, 5), 'TAIERE': (0xFF0000, 1)}
+ORDINE_STRATURI = ['GRAVARE', 'MARCARE', 'TAIERE']
+
+
+def dreptunghi(x, y, w, h):
+    return {(x, y), (x + w, y), (x + w, y + h), (x, y + h)}
+
+
+# Formele de pe hârtie, pe straturi (din descrierea corpusului). Cercurile: (centrul, raza); dreptunghiurile: colțurile.
+CERCURI = {
+    'GRAVARE': [((110, 85), 6)],                       # rotund, buzunar puțin adânc
+    'MARCARE': [],
+    # gaura (interior), qg (interior, (160 + 50, 20 + 30)), gol (buzunar prin foaie)
+    'TAIERE': [((50, 60), 10), ((210, 50), 5), ((240, 160), 5)],
+}
+DREPTUNGHIURI = {
+    'GRAVARE': [dreptunghi(30, 80, 20, 10)],            # v, V-carve
+    'MARCARE': [dreptunghi(60, 35, 20, 10)],            # treapta, profil exterior puțin adânc
+    'TAIERE': [dreptunghi(90, 55, 30, 10), dreptunghi(20, 20, 120, 80)],  # fanta, rama
+}
+LINII = {
+    'GRAVARE': [],
+    'MARCARE': [((30, 30), (130, 30))],                 # linie, pe linie puțin adâncă
+    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120))],  # fanta2 (pe stânga), prin (pe linie prin foaie)
+}
+NUMAR = 12
+Q = (160, 20, 100, 60, 5)                               # dreptunghiul rotunjit q: x, y, lățimea, înălțimea, raza
+ABSENTE = [((130, 40), 3), ((200, 150), 2)]             # găurirea și forma fără operație
+
+
+def cutie_q():
+    x, y, w, h, _ = Q
+    return (x, y, x + w, y + h)
+
+
+def verifica_q_varfuri(varfuri, unde):
+    """Dreptunghiul rotunjit: 8 vârfuri, 4 arce de 90° (bulge tan 22,5°, același semn), pe laturile cutiei."""
+    x0, y0, x1, y1 = cutie_q()
+    r = Q[4]
+    verifica(len(varfuri) == 8, f'{unde}: q are {len(varfuri)} vârfuri, nu 8')
+    arce = [b for (_, _, b) in varfuri if b != 0]
+    verifica(len(arce) == 4, f'{unde}: q are {len(arce)} arce, nu 4')
+    t = math.tan(math.pi / 8)
+    verifica(all(aproape(abs(b), t, 1e-9) for b in arce) and len({b > 0 for b in arce}) == 1,
+             f'{unde}: bulge-urile lui q nu sunt toate ±tan 22,5° cu același semn: {arce}')
+    asteptate = {(x0 + r, y0), (x1 - r, y0), (x1, y0 + r), (x1, y1 - r), (x1 - r, y1), (x0 + r, y1), (x0, y1 - r), (x0, y0 + r)}
+    gasite = {(round(px, 9), round(py, 9)) for (px, py, _) in varfuri}
+    verifica(gasite == asteptate, f'{unde}: vârfurile lui q {sorted(gasite)} ≠ {sorted(asteptate)}')
+
+
+def cutie_entitate(fel, date):
+    if fel == 'cerc':
+        (cx, cy), r = date
+        return (cx - r, cy - r, cx + r, cy + r)
+    xs = [p[0] for p in date]
+    ys = [p[1] for p in date]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def cuprinde(a, b):
+    """Cutia a o cuprinde strict pe b (formele corpusului nu se ating)."""
+    return a[0] < b[0] and a[1] < b[1] and a[2] > b[2] and a[3] > b[3]
+
+
+def verifica_ordinea_taierii(cutii, unde):
+    for i, a in enumerate(cutii):
+        for j in range(i):
+            verifica(not cuprinde(cutii[j], a), f'{unde}: conturul {j} (tăiat) îl cuprinde pe {i}, tăiat după el')
+
+
+def verifica_dxf(dosar):
+    doc = ezdxf.readfile(f'{dosar}/laser.dxf')
+    aud = doc.audit()
+    verifica(len(aud.errors) == 0, f'laser.dxf: {len(aud.errors)} erori la audit')
+    # ezdxf adaugă singur, la citire, stratul `Defpoints` (nu e în fișier).
+    straturi = {l.dxf.name: l for l in doc.layers if l.dxf.name != 'Defpoints'}
+    verifica(set(straturi) == {'0', *ORDINE_STRATURI}, f'laser.dxf: straturile {sorted(straturi)}')
+    for n, (exacta, aci) in CULORI.items():
+        l = straturi.get(n)
+        if l is None:
+            continue
+        verifica(l.dxf.color == aci, f'laser.dxf: {n} are ACI {l.dxf.color}, nu {aci}')
+        verifica(l.dxf.hasattr('true_color') and l.dxf.true_color == exacta,
+                 f'laser.dxf: {n} are culoarea exactă {l.dxf.get("true_color")}, nu {exacta:#08x}')
+    ent = list(doc.modelspace())
+    # Ordinea: toată gravarea, apoi marcarea, apoi tăierea.
+    ordine = [e.dxf.layer for e in ent]
+    verifica(ordine == sorted(ordine, key=ORDINE_STRATURI.index), f'laser.dxf: straturile entităților nu sunt în ordine: {ordine}')
+    for e in ent:
+        verifica(e.dxf.layer in CULORI, f'laser.dxf: entitate pe stratul {e.dxf.layer}')
+        verifica(e.dxf.get('color', 256) == 256, f'laser.dxf: entitatea {e.dxftype()} nu ia culoarea stratului')
+    pe = {s: [e for e in ent if e.dxf.layer == s] for s in ORDINE_STRATURI}
+    cercuri = {s: [((round(e.dxf.center.x, 9), round(e.dxf.center.y, 9)), round(e.dxf.radius, 9)) for e in pe[s] if e.dxftype() == 'CIRCLE']
+               for s in ORDINE_STRATURI}
+    poli = {s: [e for e in pe[s] if e.dxftype() == 'LWPOLYLINE'] for s in ORDINE_STRATURI}
+    verifica(len(ent) == NUMAR, f'laser.dxf: {len(ent)} entități, nu {NUMAR}')
+    for s in ORDINE_STRATURI:
+        verifica(sorted(cercuri[s]) == sorted(CERCURI[s]), f'laser.dxf: cercurile pe {s}: {cercuri[s]} ≠ {CERCURI[s]}')
+        drepte = [p for p in poli[s] if all(b == 0 for (_, _, _, _, b) in p.get_points('xyseb'))]
+        inchise = [{(round(x, 9), round(y, 9)) for (x, y, *_r) in p.get_points('xyseb')} for p in drepte if p.closed]
+        for d in DREPTUNGHIURI[s]:
+            verifica(inchise.count(d) == 1, f'laser.dxf: dreptunghiul {sorted(d)} pe {s} apare de {inchise.count(d)} ori')
+        verifica(len(inchise) == len(DREPTUNGHIURI[s]), f'laser.dxf: {len(inchise)} polilinii drepte închise pe {s}')
+        deschise = [[(round(x, 9), round(y, 9)) for (x, y, *_r) in p.get_points('xyseb')] for p in drepte if not p.closed]
+        verifica(sorted(deschise) == sorted([list(l) for l in LINII[s]]), f'laser.dxf: căile deschise pe {s}: {deschise}')
+    q = [p for p in poli['TAIERE'] if any(b != 0 for (*_r, b) in p.get_points('xyseb'))]
+    verifica(len(q) == 1 and q[0].closed, f'laser.dxf: q (rotunjit, închis) apare de {len(q)} ori')
+    if q:
+        verifica_q_varfuri([(x, y, b) for (x, y, _s, _e, b) in q[0].get_points('xyseb')], 'laser.dxf')
+    # Absențele: nimic la găurire sau la forma fără operație.
+    for (c, r) in ABSENTE:
+        for s in ORDINE_STRATURI:
+            verifica((c, r) not in cercuri[s], f'laser.dxf: cercul R{r} în {c} a ieșit pe {s}')
+    # Ordinea tăierii, după cutiile entităților tăiate, în ordinea fișierului.
+    cutii = []
+    for e in pe['TAIERE']:
+        if e.dxftype() == 'CIRCLE':
+            cutii.append(cutie_entitate('cerc', ((e.dxf.center.x, e.dxf.center.y), e.dxf.radius)))
+        else:
+            pts = [(x, y) for (x, y, *_r) in e.get_points('xyseb')]
+            c = cutie_entitate('poli', pts)
+            cutii.append(cutie_q() if any(b != 0 for (*_r, b) in e.get_points('xyseb')) else c)
+    verifica_ordinea_taierii(cutii, 'laser.dxf')
+    return len(ent)
+
+
+NUM = re.compile(r'-?\d+(?:\.\d+)?')
+
+
+def puncte_cale(d):
+    """Punctele unei căi din linii (M, L, Z): (x, y) cu Y întors înapoi."""
+    verifica(re.fullmatch(r'[MLZ0-9.\- ]+', d) is not None, f'laser.svg: calea {d!r} are altceva decât linii')
+    v = [float(x) for x in NUM.findall(d)]
+    return [(v[k], H - v[k + 1]) for k in range(0, len(v) - 1, 2)]
+
+
+def verifica_svg(dosar):
+    rad = ET.parse(f'{dosar}/laser.svg').getroot()
+    ns = '{http://www.w3.org/2000/svg}'
+    verifica(rad.get('width') == '300mm' and rad.get('height') == '200mm', f'laser.svg: mărimea {rad.get("width")} × {rad.get("height")}')
+    grupuri = [g for g in rad if g.tag == f'{ns}g']
+    verifica([g.get('id') for g in grupuri] == ORDINE_STRATURI, f'laser.svg: grupurile {[g.get("id") for g in grupuri]}')
+    culori = set()
+    n = 0
+    cutii_taiere = []
+    for g in grupuri:
+        s = g.get('id')
+        if s not in CULORI:
+            continue
+        culoare = '#%06x' % CULORI[s][0]
+        culori.add(g.get('stroke'))
+        verifica(g.get('stroke') == culoare and g.get('fill') == 'none', f'laser.svg: {s} are stroke {g.get("stroke")}, fill {g.get("fill")}')
+        cercuri = []
+        cai = []
+        for el in g:
+            n += 1
+            verifica(el.get('stroke') == culoare, f'laser.svg: o formă din {s} are stroke {el.get("stroke")}, nu {culoare}')
+            verifica(el.get('fill') in (None, 'none'), f'laser.svg: o formă din {s} e umplută')
+            if el.tag == f'{ns}circle':
+                c = ((float(el.get('cx')), H - float(el.get('cy'))), float(el.get('r')))
+                cercuri.append(c)
+                if s == 'TAIERE':
+                    cutii_taiere.append(cutie_entitate('cerc', c))
+            elif el.tag == f'{ns}path':
+                cai.append(el.get('d'))
+                if s == 'TAIERE':
+                    d = el.get('d')
+                    cutii_taiere.append(cutie_q() if 'A' in d else cutie_entitate('poli', puncte_cale(d)))
+            else:
+                verifica(False, f'laser.svg: element {el.tag} în {s}')
+        verifica(sorted(cercuri) == sorted([((float(x), float(y)), float(r)) for ((x, y), r) in CERCURI[s]]),
+                 f'laser.svg: cercurile pe {s}: {cercuri}')
+        drepte = [p for p in cai if 'A' not in p]
+        deschise = sorted(puncte_cale(p) for p in drepte if 'Z' not in p)
+        verifica(deschise == sorted([[tuple(map(float, q)) for q in l] for l in LINII[s]]), f'laser.svg: căile deschise pe {s}: {deschise}')
+        colturi = [{(round(x, 9), round(y, 9)) for (x, y) in puncte_cale(p)} for p in drepte if 'Z' in p]
+        verifica(len(colturi) == len(DREPTUNGHIURI[s]), f'laser.svg: {len(colturi)} căi drepte închise pe {s}')
+        for d in DREPTUNGHIURI[s]:
+            verifica(colturi.count({(float(x), float(y)) for (x, y) in d}) == 1, f'laser.svg: dreptunghiul {sorted(d)} pe {s}')
+        arce = [p for p in cai if 'A' in p]
+        if s == 'TAIERE':
+            verifica(len(arce) == 1 and arce[0].count('A') == 4 and arce[0].endswith('Z'), f'laser.svg: q are căile {arce}')
+            if arce:
+                raze = [float(x) for x in re.findall(r'A(-?[\d.]+) ', arce[0])]
+                verifica(raze == [5.0] * 4, f'laser.svg: razele colțurilor lui q {raze}')
+        else:
+            verifica(arce == [], f'laser.svg: arce pe {s}: {arce}')
+    verifica(len(culori) == 3, f'laser.svg: culorile straturilor nu sunt diferite: {culori}')
+    verifica(n == NUMAR, f'laser.svg: {n} forme, nu {NUMAR}')
+    verifica_ordinea_taierii(cutii_taiere, 'laser.svg')
+    for ((cx, cy), r) in ABSENTE:
+        verifica(f'cx="{cx}" cy="{int(H - cy)}" r="{r}"' not in ET.tostring(rad, encoding='unicode'), f'laser.svg: cercul R{r} în ({cx}, {cy}) a ieșit')
+    return n
+
+
+def main(dosar):
+    n_dxf = verifica_dxf(dosar)
+    n_svg = verifica_svg(dosar)
+    if probleme:
+        print('LASERUL: abateri față de hârtie:')
+        for x in probleme:
+            print('  -', x)
+        sys.exit(1)
+    print(f'laserul: DXF {n_dxf} entități și SVG {n_svg} forme, pe 3 straturi (gravare, marcare, tăiere), toate cât pe hârtie; '
+          f'tăierea dinăuntru în afară (ezdxf {ezdxf.__version__})')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else '.tmp/export2d')
