@@ -19455,7 +19455,7 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi
 codul cu recomandările; felia înaintea fișei plăcii) și „Cum recomanzi” la întrebarea 6 din ADR 0390. **Started:** 06.12,
-09:46. **Completed:** 06.12, 10:15 (porțile în CI).
+09:46. **Completed:** 06.12, 11:35 (porțile în CI; a doua trecere, după completul căzut la lista de pe telefon).
 
 - **ADR 0391 propus** (șase întrebări, recomandat a la toate); răspunsul la întrebarea 6 trecut în ADR 0390 (17.D↑e rămâne
   propus, nepornit).
@@ -19466,7 +19466,7 @@ codul cu recomandările; felia înaintea fișei plăcii) și „Cum recomanzi”
 - **Fereastra:** „Programul laserului” în cartonașul „Laser”, cu rezumatul, nota, câmpurile Personalizatului și problemele lângă
   câmp; manualul, în ambele limbi; fișa plăcii 17 spune programele.
 - **Probele:** `laser.profiluri.test.ts` (10), oracolul Python (`verifica_profiluri`), `export.laser.spec.ts` (3).
-- **Otrăvurile:** `17.D-f.py`, 34 / 34, plus martorul, și patru date de mână oracolului Python; ancorele mutate în `17.D-a.py` și `17.D-b.py`, reluate.
+- **Otrăvurile:** `17.D-f.py`, 35 / 35, plus martorul, și patru date de mână oracolului Python; ancorele mutate în `17.D-a.py` și `17.D-b.py`, reluate.
 
 ## 2026-12-06 — 17.D↑c: partea laserului a plăcii 17 (Model: Claude Opus 5.5)
 

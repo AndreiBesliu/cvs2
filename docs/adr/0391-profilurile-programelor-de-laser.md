@@ -130,7 +130,7 @@ Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
 - **Probele:** `test/unit/laser.profiluri.test.ts` (pe hârtie, octet cu octet, Personalizat în cele trei formate, umplerea, PDF-ul,
   arhiva citită cu un cititor al probei, problemele, textul ținut); oracolul Python (`verifica_profiluri`: Glowforge, driverele
   prin PyMuPDF, arhiva LaserGRBL); `test/e2e/export.laser.spec.ts` (lista, PDF-ul, arhiva, Personalizat, problemele, alegerea
-  ținută după reîncărcare, telefonul). Otrăvurile: `test/otravuri/17.D-f.py`, 34 / 34, plus patru date de mână oracolului Python.
+  ținută după reîncărcare, telefonul). Otrăvurile: `test/otravuri/17.D-f.py`, 35 / 35, plus patru date de mână oracolului Python.
 - **Fișa plăcii 17** (partea laserului): fișierele de aur sunt ale profilurilor LightBurn și RDWorks; cu alt program, aceleași
   forme, alt fișier.
 
