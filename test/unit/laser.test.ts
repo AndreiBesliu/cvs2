@@ -214,6 +214,9 @@ test('ordinea tăierii: o cale deschisă care intră în contur din margine sau 
   assert.deepEqual(ordineTaiere([crestatura, cale([20, 50], [80, 50])]), [1, 0], 'crestătura, de la stânga');
   assert.deepEqual(ordineTaiere([crestatura, cale([80, 50], [50, 50], [20, 50])]), [1, 0], 'crestătura, cu vârful în vârful ei');
   assert.deepEqual(ordineTaiere([crestatura, cale([60, 100], [50, 50])]), [0, 1], 'pe latura crestăturii, din afară');
+  // Lipită de latura de jos sau din stânga a ramei (unde un punct de pe margine iese „înăuntru”): tot pe margine, deci nu taie.
+  assert.deepEqual(ordineTaiere([rama, cale([40, 20], [80, 20])]), [0, 1], 'lipită de latura de jos');
+  assert.deepEqual(ordineTaiere([rama, cale([20, 40], [20, 80])]), [0, 1], 'lipită de latura din stânga');
   // O cale dintr-un singur punct, după punctul ei.
   assert.deepEqual(ordineTaiere([rama, cale([60, 50])]), [1, 0], 'un punct înăuntru');
   assert.deepEqual(ordineTaiere([rama, cale([0, 50])]), [0, 1], 'un punct afară');

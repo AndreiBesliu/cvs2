@@ -21,7 +21,8 @@ o('C01', LA, 'const PROBE_COARDA = [1 / 2, 1 / 4, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 
   'doar mijlocul coardei (crestătura, nevăzută)')
 o('C02', LA, '      if (distantaLaContur(m, alt) > PE_MARGINE) {', '      if (true) {', 'u',
   'mijlocul, și când e chiar pe margine (ca 17.D↑a-4)')
-o('C03', LA, '    if (treceMarginea(a, b, alt)) return true;\n    for', '    for', 'u', 'fără trecerile marginii')
+o('C03', LA, '        break;\n', '        return false;\n', 'u',
+  'un punct al coardei afară încheie toată calea (corzile de după, nejudecate)')
 o('C04', LA, '(deschisa ? 3 * puncte.length : 1)', '(deschisa ? 2 * puncte.length : 1)', 'u',
   'munca depărtării de margine, în afara bugetului')
 o('C05', LA, '''        break;
