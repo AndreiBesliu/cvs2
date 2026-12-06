@@ -22,8 +22,8 @@ o('E02', LA, '        adauga(proiectie({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y
   'trecerea unei laturi, nevăzută')
 o('E03', LA, '      if (Math.abs(lateral(k.centru)) > k.raza + PE_MARGINE) continue;', '      continue;', 'u',
   'arcele conturului, nevăzute')
-o('E04', LA, '        if (rel <= Math.abs(k.baleiaj) + 1e-9 || rel >= doiPi - 1e-9) adauga(u);',
-  '        if (rel <= Math.abs(k.baleiaj)) adauga(u);', 'u', 'unghiul pe arc, fără toleranță la capete')
+o('E04', LA, '      for (const u of [(-B - rad) / (2 * L2), (-B + rad) / (2 * L2)]) {',
+  '      for (const u of [(-B - rad) / (2 * L2)]) {', 'u', 'doar una dintre cele două treceri ale cercului')
 o('E05', LA, '        adauga(proiectie(punct((s0 + s1) / 2)));', '', 'u', 'trecerea unei cubice, nevăzută')
 o('E06', LA, '      const capete = [0, ...intoarceri(...h), 1];', '      const capete = [0, 1];', 'u',
   'cubica, fără bucățile monotone')
@@ -45,8 +45,6 @@ o('E13', LA, '    if (--buget.ramas < 0) return null;', '    if (buget.ramas < 0
   'coarda, în afara bugetului')
 o('E14', LA, '    return buget.ramas < 0 ? null : inauntru(puncte[0]!);', '    return buget.ramas < 0 ? null : false;', 'u',
   'calea dintr-un singur punct nu e văzută')
-o('E15', LA, '        for (const u of intoarceri(...px)) adauga(proiectie(punct(u)));\n        continue;',
-  '        continue;', 'u', 'cubica dreaptă, fără capetele ei de-a lungul coardei')
 
 SETURI = {
     'u': ['test/unit/laser.test.ts'],

@@ -13,7 +13,7 @@
  */
 import { cerculArcului, numarSegmente, segment, type Contur, type Punct } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import { distantaLaContur, inRegiune } from '../geom/distanta.ts';
+import { distantaLaContur, inRegiune, peArc } from '../geom/distanta.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
@@ -171,8 +171,8 @@ const bernstein = (h0: number, h1: number, h2: number, h3: number, s: number): n
  * atingerile în vârfuri și capetele bucăților coliniare cu o latură, deci fiecare bucată dintre doi parametri vecini stă
  * toată de o parte a marginii sau toată pe ea. Laturile și arcele, exact (dreapta cu cercul, apoi unghiul pe arc); cubicele,
  * pe bucăți monotone față de dreapta coardei, prin înjumătățire. Un vârf la cel mult `PE_MARGINE` de dreaptă e o atingere
- * (un parametru în plus nu strică nimic: doar împarte coarda). Întoarce și munca: un segment al conturului, o unitate, plus
- * pașii înjumătățirii pe cubice.
+ * (un parametru în plus nu strică nimic: doar împarte coarda; unul lipsă, da). O cubică dreaptă, pe dreapta coardei, dă
+ * capetele ei (vârfuri). Întoarce și munca: un segment al conturului, o unitate, plus pașii înjumătățirii pe cubice.
  */
 function atingeri(p: Punct, q: Punct, alt: Contur): { t: number[]; munca: number } {
   const dx = q.x - p.x, dy = q.y - p.y, L2 = dx * dx + dy * dy, L = Math.sqrt(L2);
@@ -199,12 +199,9 @@ function atingeri(p: Punct, q: Punct, alt: Contur): { t: number[]; munca: number
       const fx = p.x - k.centru.x, fy = p.y - k.centru.y;
       const B = 2 * (dx * fx + dy * fy), D = B * B - 4 * L2 * (fx * fx + fy * fy - k.raza * k.raza);
       const rad = D > 0 ? Math.sqrt(D) : 0;
+      // Capetele arcului sunt vârfuri, deci prinse mai sus când sunt pe dreaptă: unghiul nu cere toleranță.
       for (const u of [(-B - rad) / (2 * L2), (-B + rad) / (2 * L2)]) {
-        const x = { x: p.x + dx * u, y: p.y + dy * u };
-        const unghi = Math.atan2(x.y - k.centru.y, x.x - k.centru.x);
-        const doiPi = 2 * Math.PI;
-        const rel = k.baleiaj >= 0 ? (((unghi - k.start) % doiPi) + doiPi) % doiPi : (((k.start - unghi) % doiPi) + doiPi) % doiPi;
-        if (rel <= Math.abs(k.baleiaj) + 1e-9 || rel >= doiPi - 1e-9) adauga(u);
+        if (peArc(Math.atan2(p.y + dy * u - k.centru.y, p.x + dx * u - k.centru.x), k.start, k.baleiaj)) adauga(u);
       }
     } else {
       const h = [lateral(a), lateral(s.c1), lateral(s.c2), lateral(b)] as const;
@@ -212,12 +209,6 @@ function atingeri(p: Punct, q: Punct, alt: Contur): { t: number[]; munca: number
         const v = 1 - u, k0 = v * v * v, k1 = 3 * v * v * u, k2 = 3 * v * u * u, k3 = u * u * u;
         return { x: k0 * a.x + k1 * s.c1.x + k2 * s.c2.x + k3 * b.x, y: k0 * a.y + k1 * s.c1.y + k2 * s.c2.y + k3 * b.y };
       };
-      if (h.every((x) => Math.abs(x) <= PE_MARGINE)) {
-        // Cubica dreaptă, pe dreapta coardei: capetele ei și întoarcerile de-a lungul coardei.
-        const px = [a, s.c1, s.c2, b].map(proiectie) as [number, number, number, number];
-        for (const u of intoarceri(...px)) adauga(proiectie(punct(u)));
-        continue;
-      }
       const capete = [0, ...intoarceri(...h), 1];
       for (let k = 0; k + 1 < capete.length; k++) {
         let s0 = capete[k]!, s1 = capete[k + 1]!;
