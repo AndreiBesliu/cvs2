@@ -1,11 +1,15 @@
 # ADR 0400: Abonamentele și legătura cu Stripe
 
-**Starea:** propus pe 06.12.2026, în sesiunea cloud a liniei „Abonamentele și Stripe” (felia 29.A↑, adusă din etapa 29;
-ramura `wip/29.A-abonamente`), la decizia owner-ului din 06.12: „pentru live, vreau sa facem intai si legatura cu Stripe si
-panoul de abonamente”. Primul număr al intervalului 0400–0409. **Codul pornește doar după răspunsurile owner-ului** la
-întrebările de la §9: ce conține fiecare nivel se decide înaintea codului de facturare, fără implicit (`PLAN.md` §8.2,
-decizia 23). **Completează:** ADR 0116 (planurile și dreptul de acces), `BRIEF.md` §4 și §7 (modelul și Stripe),
-`docs/faza2/admin/RAPORT.md` (tranșa P3).
+**Starea:** acceptat pe 06.12.2026 (Q1–Q7), cu partea catalogului din admin (§G) propusă, cu întrebările Q8–Q11. Propus în
+aceeași zi, în sesiunea cloud a liniei „Abonamentele și Stripe” (felia 29.A↑, adusă din etapa 29; ramura
+`wip/29.A-abonamente`), la decizia owner-ului: „pentru live, vreau sa facem intai si legatura cu Stripe si panoul de
+abonamente”. Primul număr al intervalului 0400–0409. **Răspunsurile owner-ului** (aduse de sesiunea principală): Q1 a, Q2 a
+(cu capabilitățile noi `3d`, `planse`, `posturi-atelier`), Q3 a, **Q4: 1 zi de grație la plata eșuată, setabilă din admin**,
+restul ca la a; Q5 a, Q6 a; la Q7, nici a, nici b: „Vreau o varianta prin care eu pot aplica ori reduceri ori alte modificari
+de preturi, sau de adaugarea unor 'produse' noi. As vrea sa fac asta din adminul nostru, fara sa intru in Stripe de fiecare
+data.” Deci extensia de pe live rămâne neatinsă până la comutare (nu depindem de ea), iar catalogul nu mai stă în cod: stă în
+Firestore, scris doar de owner din `/admin` și dus în Stripe de server (§G). **Completează:** ADR 0116 (planurile și dreptul
+de acces), `BRIEF.md` §4 și §7 (modelul și Stripe), `docs/faza2/admin/RAPORT.md` (tranșa P3).
 
 ## Ce e azi
 
@@ -42,16 +46,17 @@ ediției întâi prin construcție (clientul nu alege prețul), nu adaugă Fires
 Costul: ~2 callable-uri și un webhook, cu pachetul `stripe` doar în `functions/`. **Extensia rămâne instalată și neatinsă**
 pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinstalarea ei e o decizie separată, la comutare.
 
-## Decizia propusă
+## Decizia
 
 ### A. Catalogul unic
 
-1. Un singur catalog, în `shared/abonamente.ts`: nivelurile (id, numele în ambele limbi, capabilitățile), perioadele (lună,
-   an) și prețurile afișate. Id-urile de preț Stripe stau pe instanță (`price_…` de test pe `cncvectorstudio-test`, de live
-   după CAEN), în configurarea funcțiilor (`functions/.env.<proiect>`): **nu sunt secrete**, dar diferă între conturi.
+1. Un singur catalog, al instanței, în Firestore (`abonamente/catalog`; după răspunsul la Q7, §G): nivelurile (id, numele și
+   descrierea în ambele limbi, capabilitățile, ordinea, vizibil sau ascuns), prețurile fiecăruia (lună, an, în EUR) cu id-urile
+   lor din Stripe, reducerile. În cod (`shared/abonamente.ts`) stau doar forma lui, judecata (ce e un nivel bun) și catalogul
+   de pornire (Hobby, Pro, Atelier, Q1 a), pus o dată din admin.
 2. Serverul refuză orice preț care nu e în catalogul instanței; MRR-ul din admin se socotește din același catalog (nu o copie).
-3. Prețurile se scriu o dată în Stripe (de owner, în modul de test), iar catalogul le citește id-urile; o probă compară
-   sumele din catalog cu ale prețurilor din Stripe (pe test, la publicare), ca să nu existe două cifre.
+3. Catalogul îl scrie doar serverul, la cererea owner-ului din admin, care face și produsele și prețurile în Stripe (§G);
+   owner-ul nu mai scrie prețuri în Stripe de mână.
 
 ### B. Plata și portalul
 
@@ -73,7 +78,8 @@ pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinst
 7. Ordinea pe server: `personal` > `dezactivat` > **abonament în vigoare** (`active`, `trialing`, `past_due` în grație) >
    `gratuit` > `proba` > `expirat`. Dreptul primește `nivel` (null în afara unui abonament). Planul nou ținut e `abonament`;
    `gratuit` și proba rămân ca azi.
-8. **La expirare** (anulat, perioada trecută, grația trecută): ca `expirat` azi (se opresc `export-gcode`, `masina`,
+8. **La expirare** (anulat, perioada trecută, grația trecută; **grația e 1 zi**, Q4, setabilă din fila Setări: `zileGratie`, 0–30,
+   lângă zilele offline): ca `expirat` azi (se opresc `export-gcode`, `masina`,
    `cloud`), proiectele și biblioteca rămân citibile. Grația la plata eșuată se socotește de la începutul perioadei neplătite
    (candidatul din `docs/PORTARE.md` §4, rescris și probat pe server).
 9. Aplicația ține dreptul offline ca azi (7 zile, din admin); un abonament nou se vede la deschiderea contului sau la
@@ -106,15 +112,52 @@ pe live (decizia din `BRIEF.md` §7); codul nostru nu depinde de ea, iar dezinst
     Stripe × planul ținut × timpul); callable-ul refuză orice preț din afara catalogului. Otrăvurile pe ce e critic:
     verificarea semnăturii, lista albă, idempotența, grația.
 
+### G. Catalogul din admin: niveluri, prețuri, reduceri (răspunsul la Q7)
+
+17. **Unde stă:** `abonamente/catalog` (un document, cu versiune) și `abonamente/catalog/istoric/{n}` (fiecare versiune
+    publicată). Regulile îl închid clientului; editorul îl primește prin callable-ul `abonament` (`catalog`: doar nivelurile
+    vizibile, numele, capabilitățile, prețurile afișate), adminul prin callable-ul nou `administreazaAbonamentele`.
+18. **Cine îl scrie:** doar owner-ul (ca setările conturilor, Q11 a), prin `administreazaAbonamentele`, pe versiunea văzută
+    (altfel ciocnire), cu auditul în aceeași tranzacție (`audit`, felul `abonamente.*`, valoarea de dinainte și de după).
+19. **Cum ajunge în Stripe** (serverul, cu cheia din Secret Manager): un nivel nou face un Product (cu `metadata.nivel`), un
+    preț nou face un Price (`recurring`, EUR, cu `lookup_key` `<nivel>_<perioada>`). **Un preț din Stripe nu se schimbă:** o
+    schimbare de preț face un Price nou, mută `lookup_key` pe el (`transfer_lookup_key`) și îl arhivează pe cel vechi
+    (`active: false`). Pașii sunt idempotenți (cheia de idempotență din versiunea catalogului), iar catalogul se scrie abia
+    după ce Stripe a răspuns; o cădere la jumătate lasă versiunea veche și starea „de reluat”, arătată în admin.
+20. **Abonații existenți la o schimbare de preț** (Q8 a): își păstrează prețul vechi (Price-ul arhivat merge mai departe
+    pentru abonamentele care îl au) până își schimbă nivelul sau perioada; adminul arată câți au fiecare preț vechi, cu
+    „Mută-i la prețul nou la reînnoire” ca acțiune separată, cu confirmare (Stripe o face fără proporționare, la capătul
+    perioadei).
+21. **Ce poate conține un nivel („produs”) nou:** numele și descrierea (ro, en), capabilitățile alese din catalogul din cod
+    (`shared/capabilitati.ts`), prețul pe lună și pe an, ordinea, vizibil sau ascuns. **Nu cod nou:** o funcție nouă cere
+    întâi o capabilitate nouă în cod (o felie a ei). Un nivel nu se șterge cât are abonați (Q9 a): se ascunde (nu mai e de
+    ales, cei care îl au rămân pe el). O capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor, și se
+    aplică tuturor la următorul calcul al dreptului.
+22. **Reducerile** (Q10 a), făcute din admin, duse în Stripe ca Coupon și Promotion Code:
+    - felul: procent sau sumă fixă (EUR); durata: o dată, N luni, pentru totdeauna; nivelurile pe care merge; data de sfârșit
+      și numărul maxim de folosiri;
+    - codul promoțional (de pildă `ATELIER20`), scris de om în Checkout (`allow_promotion_codes`), sau aplicat de owner pe
+      abonamentul unui cont, din fila Utilizatori;
+    - o reducere se oprește din admin (Promotion Code inactiv); cei care au primit-o o păstrează cât spune durata ei.
+23. **Schimbări făcute direct în Stripe:** webhook-ul primește `product.*`, `price.*`, `coupon.*`; ce nu vine de la noi (alt preț
+    pe un produs al nostru, un preț schimbat de mână) apare în Diagnoza ca „diferit de catalog”, cu „Ia-l în catalog” sau „Lasă”.
+    Catalogul din Firestore rămâne sursa; Stripe nu-l suprascrie singur.
+24. **Pe instanță:** fiecare proiect are catalogul lui (test și live); pe live, până la CAEN, catalogul se poate scrie, dar
+    nu se duce în Stripe (Q5 a), iar plata spune „vine în curând”.
+25. **Fila Abonamente** din `/admin` (lângă Venituri, doar owner-ul o scrie, `venituri.citeste` o vede): nivelurile (editorul,
+    cu capabilitățile ca bife și prețurile), reducerile, istoricul versiunilor, starea legăturii cu Stripe.
+
 ## Ce face owner-ul (sesiunea nu poate: n-are acreditări Firebase, nici cheie Stripe)
 
 Niciuna nu se lipește în chat.
-1. În Stripe, **modul de test**: produsele și cele 6 prețuri (sau spune dacă cele din ediția întâi sunt încă acolo); trimite
-   doar id-urile `price_…` (nu sunt secrete).
-2. O **cheie restrânsă** de test (Checkout, Customers, Subscriptions, Billing Portal, Invoices: citire / scriere), pusă în
+1. În Stripe, **modul de test**: nimic de creat de mână; produsele și prețurile le face serverul din catalog (§G). Spune doar
+   dacă produsele ediției întâi mai sunt acolo (rămân, neatinse; le poți arhiva tu).
+2. O **cheie restrânsă** de test (Checkout, Customers, Subscriptions, Billing Portal, Invoices, Products, Prices, Coupons,
+   Promotion Codes: citire / scriere), pusă în
    Secret Manager pe `cncvectorstudio-test`: `firebase functions:secrets:set STRIPE_KEY --project cncvectorstudio-test`.
 3. **Portalul clientului** configurat în Stripe (test): ce poate schimba omul (cardul, nivelul, anularea la capăt).
-4. După prima publicare a funcțiilor pe test, **endpoint-ul webhook-ului** în Stripe (test), cu cele 6 evenimente de la §5;
+4. După prima publicare a funcțiilor pe test, **endpoint-ul webhook-ului** în Stripe (test), cu evenimentele de la §5 și
+   `product.*`, `price.*`, `coupon.*` (§G, 23);
    secretul lui (`whsec_…`) în Secret Manager: `firebase functions:secrets:set STRIPE_WEBHOOK_SECRET --project
    cncvectorstudio-test`.
 5. Pentru live, aceiași pași în contul live, abia după CAEN.
@@ -138,7 +181,7 @@ Niciuna nu se lipește în chat.
 - owner-ul vrea credite sau plată pe bucată (azi: fără credite de export, `PLAN.md` §8.2);
 - facturarea fiscală cere alt furnizor decât Stripe.
 
-## 9. Întrebările owner-ului (recomandarea în față)
+## 9. Întrebările owner-ului (Q1–Q7 au răspuns, în „Starea”; Q8–Q11, deschise)
 
 **Q1. Nivelurile și prețurile.**
 - **a (recomandat):** trei niveluri, cu prețurile ediției întâi: **Hobby** 9,99 €/lună sau 99,99 €/an; **Pro** 19,99 / 199;
@@ -186,12 +229,28 @@ entitatea juridică e încă necunoscută (`BRIEF.md` §7).
   (noi nu depindem de ea).
 - b: o folosim totuși (vezi „Ce am respins”).
 
-## Feliile (după răspunsuri)
+**Q8. Abonații existenți, la o schimbare de preț.** a (recomandat): își păstrează prețul vechi până își schimbă nivelul sau
+perioada; mutarea lor la prețul nou, la reînnoire, e o acțiune separată, cu confirmare. b: trec singuri la prețul nou la
+următoarea reînnoire (Stripe le trimite factura nouă). c: trec imediat, cu proporționare.
+
+**Q9. Un nivel cu abonați, schimbat sau scos.** a (recomandat): nu se șterge, doar se ascunde; o capabilitate scoasă se aplică
+tuturor celor de pe nivel, după o confirmare cu numărul lor. b: o schimbare de capabilități face o versiune nouă a nivelului,
+doar pentru abonații noi (cei vechi rămân pe versiunea lor).
+
+**Q10. Reducerile.** a (recomandat): coduri promoționale scrise de om în Checkout și reduceri puse de tine pe un cont anume, din
+fila Utilizatori. b: doar codurile.
+
+**Q11. Cine scrie catalogul.** a (recomandat): doar owner-ul. b: o permisiune nouă, `abonamente.administreaza`, dată și altcuiva
+din personal.
+
+## Feliile
 
 | Felia | Ce | Unde |
 |---|---|---|
-| 29.A↑a | catalogul unic, planul efectiv cu abonamentul și grația (pur, cu probele pe hârtie) | `shared/` |
-| 29.A↑b | webhook-ul și callable-ul `abonament`, pe emulatoare, cu Stripe fals; capabilitățile noi | `functions/` |
-| 29.A↑c | panoul „Abonamentul…” în editor, bucata la cerere | `src/app/` |
-| 29.A↑d | fila Venituri și Diagnoza Stripe în `/admin` | `src/admin/` |
-| 29.A↑e | proba cap-coadă pe test, cu cheile owner-ului și un card de test | instanța de test |
+| 29.A↑a | forma catalogului și judecata lui (nivelurile, prețurile, reducerile), catalogul de pornire, planul efectiv cu abonamentul și grația (1 zi, setabilă), capabilitățile noi `3d`, `planse`, `posturi-atelier`; pur, cu probele pe hârtie | `shared/` |
+| 29.A↑b | `administreazaAbonamentele`: catalogul în Firestore, cu versiunea și auditul, dus în Stripe (produse, prețuri noi, arhivarea celor vechi, reducerile), pe emulatoare, cu Stripe fals | `functions/` |
+| 29.A↑c | webhook-ul și callable-ul `abonament` (catalogul, Checkout, portalul), dreptul cu nivelul | `functions/` |
+| 29.A↑d | fila Abonamente din `/admin` (nivelurile, prețurile, reducerile, istoricul) | `src/admin/` |
+| 29.A↑e | panoul „Abonamentul…” în editor, bucata la cerere; butoanele oprite duc în el | `src/app/` |
+| 29.A↑f | fila Venituri și Diagnoza Stripe în `/admin`; reducerea pe un cont, din Utilizatori | `src/admin/` |
+| 29.A↑g | proba cap-coadă pe test, cu cheile owner-ului și un card de test | instanța de test |
