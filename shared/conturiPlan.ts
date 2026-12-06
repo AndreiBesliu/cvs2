@@ -52,8 +52,11 @@ export function estePlanTinut(x: unknown): x is PlanTinut {
   return (PLANURI_TINUTE as readonly unknown[]).includes(x);
 }
 
+/** Planurile fără abonament: ce dă planul ținut singur (abonamentul îl adaugă `planCuAbonament`, ADR 0400). */
+export type PlanFaraAbonament = Exclude<Plan, 'abonament'>;
+
 /** Planul efectiv, pe server: personalul are tot; o probă trecută (sau fără sfârșit) e expirată. */
-export function planEfectiv(tinut: unknown, probaPana: number | null, personal: boolean, acum: number): Plan {
+export function planEfectiv(tinut: unknown, probaPana: number | null, personal: boolean, acum: number): PlanFaraAbonament {
   if (personal) return 'personal';
   if (tinut === 'gratuit' || tinut === 'dezactivat') return tinut;
   return tinut === 'proba' && probaPana !== null && probaPana > acum ? 'proba' : 'expirat';
