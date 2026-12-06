@@ -20,7 +20,7 @@
  */
 import type { FormatCifre, StilCota } from '../model/desenCota.ts';
 import { CULORI_SVG } from './svgExport.ts';
-import { STRATURI, type DefinitieCota, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
+import { straturiScrise, type DefinitieCota, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /** Culoarea AutoCAD (ACI) a fiecărui strat. */
 export const CULORI_DXF: Readonly<Record<Strat, number>> = {
@@ -65,11 +65,17 @@ export function scrieDxf(v: VectoriFoaie): string {
     blocModel: handle(), sfarsitModel: handle(), blocPaper: handle(), sfarsitPaper: handle(),
     radacina: handle(), grupuri: handle(), layouturi: handle(), layoutModel: handle(), layoutPaper: handle(),
   };
-  const folosite = STRATURI.filter((s) => v.entitati.some((e) => e.strat === s));
-  // Straturile laserului, cu numele și culoarea profilului programului (ADR 0391 §4), când vectorii au stil.
+  const folosite = straturiScrise(v);
+  // Straturile laserului, cu numele și culoarea profilului programului (ADR 0391 §4), când vectorii au stil; o felie pe Z (ADR
+  // 0390 §5), cu numele și culoarea ei.
   const laser = (s: Strat | null): s is StratLaser => s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE';
-  const nume = (s: Strat): string => (s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);
-  const straturi = new Map<string, { readonly h: string; readonly s: Strat | null }>([['0', { h: handle(), s: null }], ...folosite.map((s) => [nume(s), { h: handle(), s }] as const)]);
+  const felia = (k: number | undefined): { readonly nume: string; readonly culoare: string } | undefined => (k === undefined ? undefined : v.felii?.[k - 1]);
+  const nume = (s: Strat, k?: number): string => felia(k)?.nume ?? (s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);
+  const numeEntitate = (e: Entitate): string => nume(e.strat, e.fel === 'polilinie' ? e.felie : undefined);
+  const straturi = new Map<string, { readonly h: string; readonly s: Strat | null; readonly felie?: number }>([
+    ['0', { h: handle(), s: null }],
+    ...folosite.map((x) => [nume(x.strat, x.felie), { h: handle(), s: x.strat, ...(x.felie !== undefined ? { felie: x.felie } : {}) }] as const),
+  ]);
   const entitati = v.entitati.map((e) => ({ e, h: handle() }));
   // Cotele ca DIMENSION: stilul, apoi, pe fiecare cotă, blocul ei (înregistrarea, începutul, sfârșitul) și entitatea.
   const dim = v.dimensiuni;
@@ -123,11 +129,11 @@ export function scrieDxf(v: VectoriFoaie): string {
       }
     });
     tabel('LAYER', H.layer, straturi.size, () => {
-      for (const [n, { h, s }] of straturi) {
+      for (const [n, { h, s, felie }] of straturi) {
         inregistrare('LAYER', h, H.layer, 'AcDbLayerTableRecord');
         if (s === 'COTE' || laser(s)) {
-          // Cotele și straturile laserului (ADR 0390 §3): și culoarea exactă (420), lângă ACI-ul cel mai apropiat.
-          const [aci, exacta] = culoareDxf(s === 'COTE' ? v.stratCote?.culoare ?? '#006d8f' : v.stilLaser?.culori[s] ?? CULORI_SVG[s]);
+          // Cotele, straturile laserului (ADR 0390 §3) și feliile: și culoarea exactă (420), lângă ACI-ul cel mai apropiat.
+          const [aci, exacta] = culoareDxf(felia(felie)?.culoare ?? (s === 'COTE' ? v.stratCote?.culoare ?? '#006d8f' : v.stilLaser?.culori[s] ?? CULORI_SVG[s]));
           g(2, n); g(70, '0'); g(62, String(aci)); g(420, String(exacta)); g(6, 'Continuous'); g(370, '-3');
         } else {
           g(2, n); g(70, '0'); g(62, String(s === null ? 7 : CULORI_DXF[s])); g(6, 'Continuous'); g(370, '-3');
@@ -176,13 +182,13 @@ export function scrieDxf(v: VectoriFoaie): string {
     for (const x of cote) {
       g(0, 'BLOCK'); g(5, x.bloc); g(330, x.br); g(100, 'AcDbEntity');
       g(8, '0'); g(100, 'AcDbBlockBegin'); g(2, x.nume); g(70, '1'); g(10, 0); g(20, 0); g(30, 0); g(3, x.nume); g(1, '');
-      for (const { e, h } of entitati) if (blocul(e) === x.nume) scrieEntitate(g, e, h, x.br, nume(e.strat));
+      for (const { e, h } of entitati) if (blocul(e) === x.nume) scrieEntitate(g, e, h, x.br, numeEntitate(e));
       g(0, 'ENDBLK'); g(5, x.sfarsit); g(330, x.br); g(100, 'AcDbEntity');
       g(8, '0'); g(100, 'AcDbBlockEnd');
     }
   });
   sectiune('ENTITIES', () => {
-    for (const { e, h } of entitati) if (blocul(e) === undefined) scrieEntitate(g, e, h, H.brModel, nume(e.strat));
+    for (const { e, h } of entitati) if (blocul(e) === undefined) scrieEntitate(g, e, h, H.brModel, numeEntitate(e));
     for (const x of cote) scrieDimensiune(g, x.d, x.h, H.brModel, nume('COTE'), x.nume);
   });
   sectiune('OBJECTS', () => {

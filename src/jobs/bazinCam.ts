@@ -17,6 +17,7 @@ import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
+import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
@@ -127,7 +128,8 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
   // încrucișările modului pânzei (felia 16.B↑c-2): un fel nou ar intra întâi în lista albă a serverului (`shared/utilizare.ts`).
   const fel = cerere.fel;
   const spune = (rez: 'ok' | 'eroare' | 'anulat'): void => {
-    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari') return;
+    // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus.
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -276,6 +278,11 @@ export function legareInBazin(document: Document, cerere: CerereLegare, optiuni:
 }
 
 /** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2), pentru modul pânzei. */
+/** Feliile pe Z ale laserului (ADR 0390 §5): documentul văzut din foaie, cu resursele reliefurilor și modelelor lui. */
+export function feliiLaserInBazin(document: Document, pas: number, o: OptiuniCam = {}, reliefuri?: ResurseRelief): Promise<RezultatFeliiLaser> {
+  return calculeaza({ fel: 'felii-laser', document, pas, ...(reliefuri ? { reliefuri } : {}) }, [], o) as Promise<RezultatFeliiLaser>;
+}
+
 export function incrucisariInBazin(document: Document, cerere: CerereIncrucisari, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
   return calculeaza({ fel: 'incrucisari', document, cerere, indexFoaie }, [], o) as Promise<RezultatIncrucisariPiesei>;
 }

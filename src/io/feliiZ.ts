@@ -20,6 +20,9 @@ export type GrilaZ = {
 
 export type FeliaZ = { readonly k: number; readonly prag: number; readonly contururi: readonly Contur[] };
 
+/** Feliile fiecărui relief sau model de pe foaie (id-ul elementului în lume), cum le primește exportul laserului (felia 17.D↑d-2). */
+export type FeliiLaser = readonly { readonly element: string; readonly felii: readonly FeliaZ[] }[];
+
 /** Feliile grilei, de sus în jos (k = 1 e cea mai lată), doar cele cu cel puțin o celulă. */
 export function feliiPeZ(g: GrilaZ, podea: number, pas: number): FeliaZ[] {
   if (!(pas > 0) || !Number.isFinite(pas)) throw new RangeError(`pasul feliilor trebuie să fie pozitiv și finit (${pas})`);
