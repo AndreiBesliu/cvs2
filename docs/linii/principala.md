@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 11:24: laserul pentru orice program unit în `main`** (`2e2575af`, unirea 143, PR-ul `#134`; 17.D↑c, ADR 0391,
+  17.D↑f), pe completul liniei pe `1b0a5497` (47634486729, verde) și rapidele pe `04f78c9c`; unirea diferă doar prin
+  documente. Două recenzii (47633004840: umplerea pe tot stratul, reparată; 47641725680: sfatul LightBurn din manual,
+  îndreptat). Pe test: `26069789` (unirea 142). La owner: întrebarea 7 din ADR 0391.
 - **06.12, dimineața: owner-ul, la întrebările laserului:** „1. Vreau sa pot exporta pentru laser pentru orice soft.” și
   „2. Cum recomanzi”. Linia frezelor face profiluri de program (ADR 0391, propus întâi), apoi 17.D↑c; 17.D↑e, nepornită
   (întrebarea 6: a).

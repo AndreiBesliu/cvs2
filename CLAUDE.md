@@ -592,6 +592,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   sămânță, față de un eșantionaj dens și de calea inversă). Schimbarea stratului unei forme anume e felia propusă
   17.D↑e, după întrebarea 6 a owner-ului. Documentul rămâne v41; nimic pe server. Totalul 1 100,6 / 1 200 kB, pornirea
   115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
+  **Partea laserului a plăcii 17 (felia 17.D↑c) și profilurile programelor de laser (ADR 0391, felia 17.D↑f)** gata pe
+  06.12, pe aceeași ramură, unite în `main` pe 06.12 (`2e2575af`), la „Vreau sa pot exporta pentru laser pentru orice
+  soft” al owner-ului: cartonașul „Laser” are lista programului (LightBurn, RDWorks, Glowforge, Driver de imprimare,
+  Personalizat; ținută în browser), iar fiecare profil spune formatul, culorile și numele straturilor, grosimea liniei
+  și dacă straturile ies într-un fișier sau câte unul pe strat, într-o arhivă. Personalizatul (culorile, numele,
+  grosimea) se ține și el; un câmp greșit oprește Exportă, fără să-l șteargă. **Gravarea umplută se face pe operație:**
+  par-impar doar în interiorul unei operații (insula unui buzunar rămâne goală), câte o cale umplută pe operație, deci
+  două operații suprapuse nu se anulează (Glowforge și Driver de imprimare primesc umplerea gata făcută). LightBurn
+  primește liniile, iar umplerea se alege pe strat: insula și o formă gravată în același buzunar ies la fel, deci
+  rezultatul ca pe CNC, cu amândouă, îl dau azi doar profilurile cu umplerea gata făcută (ADR 0391 §5; gruparea pe
+  operație pentru „Fill Groups Together”, întrebarea 7 la owner). LightBurn și RDWorks scriu fișierele de dinainte,
+  octet cu octet. Fișa plăcii 17 are partea laserului (placaj de 3 mm), cu aurul SVG / DXF. Documentul rămâne v41; nimic
+  pe server. Totalul 1 103,6 / 1 200 kB, pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2745,6 +2758,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz (a o sută patruzeci și treia unire din cloud): **partea laserului a plăcii 17 (17.D↑c) și
+  profilurile programelor de laser (17.D↑f, ADR 0391), unite în `main`** (sesiunea principală, ramura `unire-0612b`, din
+  `9dd5447b`). Linia frezelor, `04f78c9c`, PR-ul `AndreiBesliu/cvs2#134`, unită în `2e2575af`. Drumul: completul liniei
+  pe `e9904157` a căzut la o probă (lista programului, 405 px pe un telefon de 390, cu fontul lat), reparată; recenzia
+  47633004840 (1,13 $) a găsit gravura umplută ca o singură cale par-impar pe tot stratul, deci două operații suprapuse
+  se anulau (un text gravat într-un buzunar ieșea crud), reparată pe operație, cu proba văzută căzând și cu corpusul
+  Python nou; recenzia părții noi, 47641725680 (0,67 $), a găsit în manual un sfat LightBurn care nu putea da ce
+  promitea, îndreptat în `04f78c9c` (doar documente). Otrăvurile 17.D-f 40 / 40. Porțile: completul 47634486729, verde
+  pe `1b0a5497`: unit 12 158 (12 146 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 262 / 1 262, funcțiile pe emulatoare
+  146 / 146, paginile 64 / 64; rapidele pe `04f78c9c` (47642459310, 47642466000), verzi; unirea diferă de `04f78c9c`
+  doar prin documente. Pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul 1 103,6 / 1 200. **La owner:**
+  întrebarea 7 din ADR 0391 (gruparea pe operație în SVG-ul LightBurn, după o încercare în LightBurn); verificarea
+  profilului programului lui (culorile, umplerea gravării); tăierea părții de laser a plăcii 17.
 - 06.12.2026, dimineața: **laserul exportă pentru orice program de laser; o formă anume pe alt strat, nu acum**
   (owner-ul, în sesiunea principală, la cele două întrebări ale laserului de după unirea 142: „1. Vreau sa pot exporta
   pentru laser pentru orice soft.” și „2. Cum recomanzi”). (1) Exportul laserului nu mai e legat de LightBurn și
