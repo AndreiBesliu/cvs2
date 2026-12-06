@@ -206,7 +206,18 @@ origin/main`, iar commit-urile noi cer un PR nou.
 probă a unui text cu numere folosește și 1, nu doar 3 (otrava `x.t > 1` trecea cu 3).
 
 **06.12: ADR 0183 acceptat (1a–4a; feliile 10.5↑a–c, fără d și e), pe `wip/10.5-trasee`; 10.5↑a (profilul refolosit între
-copiile rigide), pe aceeași ramură.** `src/cam/refolosire.ts`, legat în `job.ts` (parametrul `refolosire`, oprit doar de probă).
+copiile rigide), pe aceeași ramură.** `src/cam/refolosire.ts`, legat în `job.ts` (parametrul `refolosire`, oprit implicit; proba îl pornește).
 Otrăvurile 10.5a 9 / 9. **Capcane noi:** (1) „la 1e−9 mm” nu e „octet cu octet”: o rază ca 1,5875 cade pe jumătatea zecimalei
 a treia, iar un 1e−13 o rotunjește în partea cealaltă: amprentele 417570d au căzut în rapid, deci refolosirea e oprită implicit; (2) toate instanțele aceleiași piese au
 aceeași oglindire (oglindirea e în rădăcina piesei), deci relația dintre copii e mereu rigidă, fără oglindă; garda rămâne.
+
+**06.12: 10.5↑b (bara traseului), pe `wip/10.5-trasee`.** `traseuAlegere.ts` (clicul pe traseu), `unireFreza.ts` (unirea, în
+clasa operației), bara în `Editare.tsx`. **Capcane noi:** (1) modulul editării prinde orice apăsare pe gol (cadrul selecției):
+un clic pe ceva nou de pe pânză (traseul) trebuie să treacă și prin `apasa` din `Editare.tsx`, nu doar prin `selectie.la-punct`;
+(2) bara selecției avea locul socotit pentru un rând: un rând în plus sub ea iese sub bara de jos, deci pânza o măsoară.
+
+**06.12: 10.5↑c (fișa plăcii 10, partea traseelor), pe `wip/10.5-trasee`.** Cu ea, feliile ADR 0183 sunt gata (a–c; d și e nu se
+fac). **Capcane noi:** (1) modelul pe hârtie al unui profil pe exterior nu e „la cel mult 2R de contur”: în colțul dinăuntru
+freza lasă racordul ei; (2) proba unei plăci ia cotele din fișă, nu din generator, altfel o otravă în document schimbă și
+modelul; (3) pe contururi închise, latura nu ține de orientarea conturului (`offsetInchis` normalizează), deci `oglindit` din
+`job.ts` contează doar pe căile deschise.

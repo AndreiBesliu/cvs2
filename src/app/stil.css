@@ -1331,6 +1331,34 @@ nav button[aria-pressed='true'] {
   animation: apare 0.15s ease-out 0.3s backwards;
 }
 
+/* Bara traseului (ADR 0183 §1, felia 10.5↑b): sub bara selecției, pe rândul ei, cu nota sensului; se rupe pe rânduri pe ecranele înguste. */
+.bara-selectie > #loc-bara-traseu:not(:empty) {
+  margin-top: 4px;
+}
+.bara-traseu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 4px 6px;
+  border-radius: var(--r-2);
+  max-width: min(36rem, calc(100vw - 32px));
+  animation: apare 0.15s ease-out 0.3s backwards;
+}
+.bara-traseu > button {
+  min-height: var(--tinta);
+  padding: 0 8px;
+}
+.bara-traseu-titlu {
+  font-weight: 600;
+  margin-inline-end: 4px;
+}
+.bara-traseu-nota {
+  flex-basis: 100%;
+  font-size: 0.85em;
+  color: var(--t-slab);
+}
+
 @keyframes apare {
   from {
     opacity: 0;

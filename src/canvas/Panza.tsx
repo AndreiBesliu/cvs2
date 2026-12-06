@@ -109,6 +109,26 @@ export function Panza({
   const [marime, setMarime] = useState({ latime: 0, inaltime: 0, dpr: 1 });
   const [vedere, setVedere] = useState<Vedere | null>(null);
   const [deplasare, setDeplasare] = useState({ dx: 0, dy: 0 });
+  // Înălțimea barei traseului de sub bara selecției (ADR 0183 §1), măsurată: 0 fără ea, deci locul barei rămâne cel de azi.
+  const [inaltimeTraseu, setInaltimeTraseu] = useState(0);
+  // Și jumătatea lățimii barei, cât trece de 96 px (bara traseului e mai lată): bara rămâne întreagă în pânză.
+  const [jumatateBara, setJumatateBara] = useState(96);
+  const observaBara = useRef<ResizeObserver | null>(null);
+  const refBara = useCallback((el: HTMLDivElement | null) => {
+    observaBara.current?.disconnect();
+    observaBara.current = null;
+    setInaltimeTraseu(0);
+    setJumatateBara(96);
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const masoara = (): void => {
+      const t = el.querySelector<HTMLElement>('#loc-bara-traseu');
+      setInaltimeTraseu(t && t.offsetHeight > 0 ? t.offsetHeight + 4 : 0);
+      setJumatateBara(Math.max(96, Math.ceil(el.offsetWidth / 2) + 8));
+    };
+    const o = new ResizeObserver(masoara);
+    o.observe(el);
+    observaBara.current = o;
+  }, []);
   const [linii, setLinii] = useState<readonly LinieGhid[]>([]);
   const [afisata, setAfisata] = useState(0);
   const [sageti, setSageti] = useState(0);
@@ -381,11 +401,13 @@ export function Panza({
     {trage && textLasare && <div className="lasa-aici" data-testid="lasa-aici">{textLasare}</div>}
     {/* Bara selecției: sub cutie dacă încape deasupra barei de jos, altfel deasupra cutiei; ascunsă cât se mută selecția. */}
     {children && cutie && vedere && deplasare.dx === 0 && deplasare.dy === 0 && (() => {
+      // Bara traseului de sub bara selecției (ADR 0183 §1): atât urcă locul barei, ca bara de jos să n-o acopere.
+      const peste = inaltimeTraseu;
       const sub = vedere.ty - cutie.minY * vedere.scara + 12;
-      const top = sub < marime.inaltime - 112 ? sub : vedere.ty - cutie.maxY * vedere.scara - 56;
+      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - peste;
       const left = vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara;
       return (
-        <div className="bara-selectie" style={{ left: Math.min(Math.max(left, 96), marime.latime - 96), top: Math.min(Math.max(top, 72), marime.inaltime - 104) }}>
+        <div ref={refBara} className="bara-selectie" style={{ left: Math.min(Math.max(left, jumatateBara), marime.latime - jumatateBara), top: Math.min(Math.max(top, 72), marime.inaltime - 104 - peste) }}>
           {children}
         </div>
       );

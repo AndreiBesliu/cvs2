@@ -18,7 +18,7 @@ export const NUMIRE: readonly (readonly [string, string])[] = [
   ['data-meniu-cont', 'meniu-cont'], ['data-meniu-foaie-articol', 'meniu-foaie'], ['data-cont', 'cont'], ['data-raport', 'raport'],
   ['data-animatie', 'animatie'], ['data-conversie', 'conversie'], ['data-simulare', 'simulare'], ['data-verificare', 'verificare'],
   ['data-retea', 'retea'], ['data-legare', 'legare'], ['data-grupare', 'grupare'], ['data-vectori', 'vectori'],
-  ['data-icona', 'icona'], ['id', 'id'], ['aria-labelledby', 'eticheta'],
+  ['data-icona', 'icona'], ['data-traseu', 'traseu'], ['id', 'id'], ['aria-labelledby', 'eticheta'],
 ];
 
 /** Prefixele ale căror valori le pune doar codul (id-urile registrului de acțiuni, uneltele): trec după formă, fără catalog. */
