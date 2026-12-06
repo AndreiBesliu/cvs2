@@ -324,3 +324,21 @@ Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a
   fals care ține apelurile și cheile; și pe emulatorul de funcții: 401 fără App Check, 403 fără permisiune, 200 cu ea).
   Otrăvurile `29.A-b2`, 18 / 18, plus martorul (C04, id-ul produsului crezut, scăpase întâi: proba întărită).
 - Mărimea: nimic în editor; `/admin` primește doar cele două texte ale permisiunii.
+- **Reparațiile recenziei 47688529399** (pe același commit al feliei):
+  - *Abonații* unui nivel sunt toți cei al căror abonament încă există în Stripe (`abonamentExistent`: orice stare în afară
+    de `canceled` și `incomplete_expired`), nu doar cei cu drept acum: o abonată cu plata eșuată după grație ține nivelul (nu
+    se șterge) și intră în numărul confirmării (Q9). Altfel, când plata ei reușește, ar plăti un nivel scos din catalog.
+  - *„De reluat”* (§G 19): o cădere în Stripe scrie catalogul cu id-urile obținute până atunci, iar pașii rămași care poartă
+    ce catalogul nu mai spune (prețul vechi de arhivat, codul vechi de oprit, actualizările, arhivările) se țin în
+    `abonamente/sincronizare` și se refac la salvarea următoare (`combinaPasi`: prețul vechi trece pe prețul nou al aceluiași
+    loc, sau în arhivarea produsului; codul vechi, pe reducerea nouă, sau se oprește). La fel fără port, peste un catalog care
+    are deja id-uri. Starea (`sincronizat`, `de-reluat`, `fara-stripe`) vine din catalog și din pașii ținuți, nu din
+    existența cheii; `citeste` o dă, cu eroarea ultimei scrieri.
+  - *Cheile de idempotență* vin din conținutul pasului (ce trimite în Stripe), nu din poziție: o salvare schimbată după o
+    cădere nu se ciocnește cu cheile de dinainte, iar un pas al cărui răspuns s-a pierdut se reia pe același obiect (probat pe
+    Stripe-ul fals, care ține idempotența ca Stripe). Limita: fereastra Stripe e de 24 de ore; un produs scos și pus la loc cu
+    același text în ea primește produsul de dinainte.
+  - *Lista albă* la scriere și la citire (`catalogCurat`): doar câmpurile știute, capabilitățile în ordinea catalogului din
+    cod, nivelurile reducerilor sortate; aceeași listă în altă ordine e același catalog.
+  - Probele: 12 pe hârtie, 15 pe emulatoare (o cădere la jumătate, apoi o salvare schimbată; un răspuns pierdut; prețul vechi
+    după o cădere; pașii fără port; abonata cu plata eșuată; un câmp străin). Otrăvurile `29.A-b2r`, 14 / 14, plus martorul.

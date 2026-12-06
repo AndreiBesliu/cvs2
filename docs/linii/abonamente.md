@@ -47,5 +47,7 @@ felia aceasta.
   otrăvurile 11 / 11 (seturile de pe emulatoare, câte un fișier).
 
 - **06.12: 29.A↑b-2 gata**: catalogul pe server (`administreazaAbonamentele`), cu Stripe fals; otrăvurile 18 / 18.
+  Recenzia 47688529399: abonații din Stripe, „de reluat” după o cădere, cheile din conținut, lista albă; otrăvurile
+  `29.A-b2r`, 14 / 14.
 
 Urmează 29.A↑b-3 (portul Stripe adevărat, după cheia de test a owner-ului), apoi 29.A↑c–g.
