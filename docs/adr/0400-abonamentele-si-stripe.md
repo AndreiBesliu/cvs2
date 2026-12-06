@@ -286,3 +286,19 @@ Felia pură, în `shared/` (Q8–Q11 n-o schimbă; revizia nivelului de la 21a i
 - Proba: `test/unit/abonamente.test.ts` (6 teste, scrisă întâi). Otrăvurile: `test/otravuri/29.A-a.py`, 26 / 26, martorul
   scapă; `A.5` U01 mutată pe filtrul nou. Mărimea: nimic nou în pornire, în afara celor trei texte ale planului (dicționarele
   sunt date, ADR 0095); `shared/abonamente.ts` nu e importat de editor.
+
+## Implementarea (29.A↑b-1, 06.12)
+
+Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a):
+- **Dreptul pe server, într-un singur loc** (`functions/src/conturi/drept.ts`): planul ținut, proba, personalul și abonamentul
+  din `conturi/{uid}.abonament` (timpii Firestore aduși la ms), cu capabilitățile nivelului din `abonamente/catalog` (lipsă
+  sau stricat: niciun nivel, deci abonamentul nu ține) și grația din `setari/conturi.zileGratie`. Îl folosesc deschiderea
+  contului, fila Utilizatori (schimbarea planului), frezele și preferințele: scrierea în cont judecă `cloud` din dreptul
+  calculat, deci un abonat Hobby nu scrie (probat pe emulatoare, cu un Pro alături care scrie).
+- **Capcana închisă:** `capabilitatiPlan('abonament')` e gol; capabilitățile unui abonament vin doar din nivel.
+- **Nivelul în drept** (§C, 7): `Drept.nivel`, doar la abonament, cerut de `dreptBun`; aplicația îl ține și după ce poartă
+  dreptul ca expirat, deci meniul contului și panoul spun „Abonamentul s-a încheiat”, nu „Proba s-a încheiat”.
+- Proba întâi pe partea comună (`abonamente.test.ts`, `meniuCont.test.ts`); pe emulatoare, `freze.emulator.test.ts` și
+  `conturi.emulator.test.ts`. Otrăvurile `29.A-b1`, 11 / 11.
+- Urmează 29.A↑b-2: `administreazaAbonamentele` (catalogul pe server, cu versiunea și auditul, permisiunea
+  `abonamente.administreaza`) și ducerea lui în Stripe, cu Stripe fals.

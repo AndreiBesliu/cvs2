@@ -43,4 +43,7 @@ felia aceasta.
 - **06.12: Q8–Q11 au răspuns** (unirea 146): Q8 a, Q9: abonații anunțați de schimbare (ADR 0400 §G 21a), Q10 a, Q11 b
   (`abonamente.administreaza`).
 
-Feliile 29.A↑b–g din ADR 0400; urmează 29.A↑b (catalogul pe server și în Stripe, pe emulatoare, cu Stripe fals).
+- **06.12: 29.A↑b-1 gata**: dreptul pe server cu abonamentul (`functions/src/conturi/drept.ts`), reparațiile recenziei;
+  otrăvurile 11 / 11 (seturile de pe emulatoare, câte un fișier).
+
+Urmează 29.A↑b-2 (`administreazaAbonamentele` și Stripe, cu Stripe fals), apoi 29.A↑c–g.

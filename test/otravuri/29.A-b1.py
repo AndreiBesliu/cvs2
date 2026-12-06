@@ -2,7 +2,7 @@
 # 06.12.2026, alese de autor: capcana `capabilitatiPlan('abonament')`, nivelul în drept (dat, judecat, ținut după expirare),
 # textul abonamentului încheiat, citirea abonamentului și a grației din document, dreptul calculat pe server (catalogul,
 # grația, abonamentul citit) folosit de deschiderea contului și de scrierile în cont. Prinse de `abonamente.test.ts`,
-# `meniuCont.test.ts` (set `u`) și de probele de pe emulatoare (set `e`, rulate cu `firebase emulators:exec --only firestore`
+# `meniuCont.test.ts` (set `u`) și de probele de pe emulatoare (seturile `e1`, `e2`, câte un fișier, rulate cu `firebase emulators:exec --only firestore`
 # și `node --test --test-concurrency=1` pe fișierele lor). Plus un martor. Se rulează cu `scripts/otravuri.py`, dintr-o
 # clonă, după commit (docs/otravuri.md).
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -37,15 +37,17 @@ o('B07', AB, "    nivel, perioada: perioada as Perioada, stare: (STARI as readon
 o('B08', AB, "  if (typeof nivel !== 'string' || !RE_NIVEL.test(nivel) || !(PERIOADE as readonly unknown[]).includes(perioada)) return null;",
   "  if (typeof nivel !== 'string') return null;", 'u', 'nivelul și perioada nejudecate la citire')
 o('B09', DR, "  return { zileOffline: setariDin(setari).zileOffline, zileGratie: zileGratieDin(setari), catalog: (k.exists ? catalogDin(k.data()) : null) ?? GOL };",
-  "  return { zileOffline: setariDin(setari).zileOffline, zileGratie: 1, catalog: (k.exists ? catalogDin(k.data()) : null) ?? GOL };", 'e',
+  "  return { zileOffline: setariDin(setari).zileOffline, zileGratie: 1, catalog: (k.exists ? catalogDin(k.data()) : null) ?? GOL };", 'e2',
   'grația din setări, ignorată')
 o('B11', DR, "  return abonamentDin({ ...d, perioadaDe: ms(d['perioadaDe']), perioadaPana: ms(d['perioadaPana']) });",
-  "  return abonamentDin(d);", 'e', 'timpii Firestore necitiți (abonamentul nu ține niciodată)')
+  "  return abonamentDin(d);", 'e1', 'timpii Firestore necitiți (abonamentul nu ține niciodată)')
 o('B12', FR, "  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).capabilitati.includes('cloud');",
-  "  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).plan !== 'expirat';", 'e',
+  "  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).plan !== 'expirat';", 'e1',
   'frezele judecă planul, nu capabilitatea (un Hobby scrie)')
 
 SETURI = {
     'u': ['test/unit/abonamente.test.ts', 'test/unit/meniuCont.test.ts'],
-    'e': ['functions/test/freze.emulator.test.ts', 'functions/test/conturi.emulator.test.ts'],
+    # Pe emulatoare, câte un fișier pe set: probele lor împart baza, deci nu rulează în paralel.
+    'e1': ['functions/test/freze.emulator.test.ts'],
+    'e2': ['functions/test/conturi.emulator.test.ts'],
 }

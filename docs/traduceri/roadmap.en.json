@@ -153,6 +153,10 @@
       "ro": "Roadmap-ul în engleză",
       "en": "The roadmap in English"
     },
+    "059841c005d9cfb0": {
+      "ro": "Dreptul pe server cu abonamentul",
+      "en": "The entitlement on the server with the subscription"
+    },
     "05acdf7bfb5abbfa": {
       "ro": "când deschizi Easy 3Draw",
       "en": "when you open Easy 3Draw"
@@ -3512,6 +3516,10 @@
     "86b25daa8ebc943a": {
       "ro": "„Toate foile” cu operațiile fiecărei foi, în fereastra exportului",
       "en": "“All sheets” with the operations of each sheet, in the export window"
+    },
+    "86f94f500f4de827": {
+      "ro": "**Dreptul pe server cu abonamentul** (fără mașină; ADR 0400 §C; cu reparațiile recenziei 47663770316). `functions/src/conturi/drept.ts` calculează dreptul unui cont într-un singur loc (planul ținut, proba, personalul, abonamentul din `conturi/{uid}`, capabilitățile nivelului din `abonamente/catalog`, grația din setări), folosit de deschiderea contului, fila Utilizatori, frezele și preferințele: un abonat Hobby nu scrie în cont (probat pe emulatoare). `capabilitatiPlan('abonament')` gol; nivelul în drept, ținut și după expirare, cu „Abonamentul s-a încheiat”. Otrăvurile `29.A-b1`, 11 / 11.",
+      "en": "**The entitlement on the server with the subscription** (no machine; ADR 0400 §C; with the fixes from review 47663770316). `functions/src/conturi/drept.ts` computes an account’s entitlement in one place (the kept plan, the trial, staff, the subscription from `conturi/{uid}`, the tier’s capabilities from `abonamente/catalog`, the grace period from the settings), used by opening the account, the Users tab, the cutters and the preferences: a Hobby subscriber does not write to the account (tested on the emulators). `capabilitatiPlan('abonament')` empty; the tier in the entitlement, kept also after expiry, with “The subscription has ended”. Mutations `29.A-b1`, 11 / 11."
     },
     "871227fd0d578ae3": {
       "ro": "**Postul familiei GRBL, cu schimbarea sculei** (ADR 0083; „Da, pornește 3.8: postul, cu contractele grblHAL și FluidNC și schimbarea sculei (blocul de după M6), probat pe emulator.”). În fereastra exportului: **Postul** (GRBL 1.1, grblHAL, FluidNC; o notă cât un post e doar documentat, neprobat pe mașină) și **Unitățile** (mm sau inch, G20 cu 5 zecimale și avansul în inch/min). Postul știe schimbarea sculei: oprirea în senderul nostru la `T2 M6` (implicit), M6 la controler (grblHAL, FluidNC), M0 cu comentariu sau câte un fișier pe sculă; după oprire, blocul de după (modalul, WCS-ul, Z sigur, axul cu turația noii scule și pauza). Elicea iese în segmente pe un controler care n-o declară. Jobul cu mai multe freze din document vine în 3.8b, deci schimbarea se probează deocamdată pe emulator, nu din interfață. **Treceri:** (1) contractele și postul, cu programul în mm neschimbat octet cu octet (fișierele de aur ale plăcilor); prin sender, palparea noii scule la oprire a dat întâi ALARM:4 (la Z sigur, freza era sub fața plăcii de 20 mm), corect, deci proba ridică freza cu jog înainte, ca omul; mutațiile: 30 / 31 (F ținut minte peste schimbare, prins de o probă nouă), pe fereastră 4 / 4 prinse de e2e.",
