@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CULORI_LASER, exportaLaser, ordineTaiere, stratLaser, vectoriLaser } from '../../src/io/laser.ts';
-import { conturDreptunghi, LINIE, type Contur } from '../../src/geom/conturBaza.ts';
+import { arc, conturCerc, conturDreptunghi, LINIE, type Contur, type Segment } from '../../src/geom/conturBaza.ts';
 import { exportaVectori } from '../../src/io/exportVectori.ts';
 import { vectoriFoaie, type Entitate } from '../../src/io/vectori.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -26,6 +26,8 @@ const op = (x: Partial<Operatie>): Operatie => ({
 }) as Operatie;
 /** Elementul fiecărei entități (id-ul lumii se termină cu id-ul nodului). */
 const nod = (e: Entitate): string => e.element.split('/').pop()!;
+/** Bulge-ul arcului cu coarda `c` și săgeata `h`: tan(θ/4), cu tan(θ/4) = 2h / c. */
+const sageata = (c: number, h: number): number => (2 * h) / c;
 
 test('stratul laserului din rolul CNC și adâncime: prin foaie taie; mai puțin adânc, profilul marchează, buzunarul gravează', () => {
   // Foaia de 18: un profil de 18 (sau mai adânc) taie, unul de 3 (implicitul) e o linie arsă, nu o tăietură (recenzia 47577853477).
@@ -53,8 +55,10 @@ test('corpusul laserului: gravarea, marcarea, apoi tăierea cu contururile dină
     ['rotund', 'GRAVARE', 'cerc'], ['v', 'GRAVARE', 'polilinie'],
     // Profilele puțin adânci (3 pe foaia de 6) sunt linii arse.
     ['linie', 'MARCARE', 'polilinie'], ['treapta', 'MARCARE', 'polilinie'],
-    // Dinăuntru întâi, în ordinea arborelui: fanta deschisă vine înaintea ramei, deși e după ea în arbore.
-    ['gaura', 'TAIERE', 'cerc'], ['fanta', 'TAIERE', 'polilinie'], ['fanta2', 'TAIERE', 'polilinie'], ['qg', 'TAIERE', 'cerc'],
+    // Dinăuntru întâi, în ordinea arborelui: fanta deschisă vine înaintea ramei, deși e după ea în arbore; la fel fanta din
+    // margine, desenată de afară, și traversarea cu ambele capete afară (17.D↑a-3).
+    ['gaura', 'TAIERE', 'cerc'], ['fanta', 'TAIERE', 'polilinie'], ['fanta2', 'TAIERE', 'polilinie'],
+    ['margine', 'TAIERE', 'polilinie'], ['traversa', 'TAIERE', 'polilinie'], ['qg', 'TAIERE', 'cerc'],
     ['rama', 'TAIERE', 'polilinie'], ['prin', 'TAIERE', 'polilinie'], ['gol', 'TAIERE', 'cerc'], ['q', 'TAIERE', 'polilinie'],
   ]);
   const gaura = v.entitati.find((e) => nod(e) === 'gaura');
@@ -76,7 +80,7 @@ test('formele care nu ies nu intră nici în vectori, nici în cutie (o formă f
   burghiu.matrice = { ...burghiu.matrice, e: -50 };
   const d = doc(x);
   const brut = vectoriFoaie(d, 0, false, (o) => stratLaser(o, 6));
-  assert.equal(brut.entitati.length, 12);
+  assert.equal(brut.entitati.length, 14);
   assert.ok(brut.entitati.every((e) => e.strat !== null));
   assert.deepEqual(vectoriLaser(d, 0).cutie, { minX: 0, minY: 0, maxX: 300, maxY: 200 });
   // Exportul 2D le are pe amândouă și se lărgește cât ies.
@@ -95,7 +99,7 @@ test('geometria laserului e chiar cea a exportului 2D: aceleași bucăți ale ac
       { p: { x: 200, y: 150 }, s: { tip: 'L' } },
     ] },
   } as never);
-  x.piese[0]!.operatii.push({ ...x.piese[0]!.operatii[0]!, id: 't8', noduri: ['amestec'] } as never);
+  x.piese[0]!.operatii.push({ ...x.piese[0]!.operatii[0]!, id: 'ta', noduri: ['amestec'] } as never);
   const d = doc(x);
   const pe = (es: readonly Entitate[]) => {
     const m = new Map<string, Entitate[]>();
@@ -130,6 +134,67 @@ test('ordinea tăierii: o cale deschisă înăuntrul unui contur vine înaintea 
   assert.ok(performance.now() - t0 < 3000, `${performance.now() - t0} ms`);
 });
 
+test('ordinea tăierii: o cale deschisă care intră în contur din margine sau îl traversează vine înaintea lui (17.D↑a-3)', () => {
+  const rama = conturDreptunghi(20, 20, 120, 80);
+  const cale = (...v: [number, number, Segment?][]): Contur => ({ inchis: false, varfuri: v.map(([x, y, s]) => ({ p: { x, y }, s: s ?? LINIE })) });
+  // Recenzia 47585778322: fanta din margine, desenată de afară spre înăuntru și scrisă după ramă, se taie întâi.
+  assert.deepEqual(ordineTaiere([rama, cale([0, 50], [60, 50])]), [1, 0]);
+  // Desenată dinăuntru spre afară, la fel (primul vârf înăuntru).
+  assert.deepEqual(ordineTaiere([rama, cale([60, 50], [0, 50])]), [1, 0]);
+  // Cu ambele capete afară, o traversare a ramei (orizontală, apoi oblică peste colț) o cuprinde și ea.
+  assert.deepEqual(ordineTaiere([rama, cale([0, 50], [200, 50])]), [1, 0]);
+  assert.deepEqual(ordineTaiere([rama, cale([10, 35], [35, 10])]), [1, 0]);
+  // O cale cu un vârf înăuntru, dar cu capetele afară (un „V” care intră și iese).
+  assert.deepEqual(ordineTaiere([rama, cale([0, 50], [60, 60], [0, 70])]), [1, 0]);
+  // Un arc cu capetele afară și coarda afară, care se umflă în ramă (săgeata 15 pe coarda 50: vârful la y = 25); întors, se
+  // umflă în jos (y = −5) și rămâne afară.
+  assert.deepEqual(ordineTaiere([rama, cale([10, 10, arc(-sageata(50, 15))], [60, 10])]), [1, 0], 'arcul care intră');
+  assert.deepEqual(ordineTaiere([rama, cale([10, 10, arc(sageata(50, 15))], [60, 10])]), [0, 1], 'arcul care rămâne afară');
+  // O cubică cu capetele afară, care intră în ramă (punctul ei de la mijloc, la y = (2,5 + 90 + 90 + 2,5) / 8 = 23,125), și una
+  // care rămâne sub ea (cel mai sus, la y = 15).
+  const sus: Segment = { tip: 'C', c1: { x: 20, y: 30 }, c2: { x: 40, y: 30 } };
+  const jos: Segment = { tip: 'C', c1: { x: 20, y: 20 }, c2: { x: 40, y: 20 } };
+  assert.deepEqual(ordineTaiere([rama, cale([10, 2.5, sus], [50, 2.5])]), [1, 0], 'cubica care intră');
+  assert.deepEqual(ordineTaiere([rama, cale([10, 0, jos], [50, 0])]), [0, 1], 'cubica care rămâne sub ramă');
+  // Pe lângă: nici capetele, nici laturile nu intră; ordinea dată rămâne.
+  assert.deepEqual(ordineTaiere([rama, cale([0, 110], [200, 110])]), [0, 1]);
+  assert.deepEqual(ordineTaiere([rama, cale([0, 0], [10, 10])]), [0, 1]);
+  // Un cerc (arce), traversat de o linie cu capetele afară; o linie pe lângă el, nu.
+  const cerc = conturCerc(300, 100, 10);
+  assert.deepEqual(ordineTaiere([cerc, cale([280, 100], [320, 100])]), [1, 0]);
+  assert.deepEqual(ordineTaiere([cerc, cale([280, 112], [320, 112])]), [0, 1]);
+  // Un contur închis din cubice (o lentilă, x 200–260, |y| ≤ 30), traversat oblic prin mijloc; o oblică pe lângă ea, nu. Iar
+  // o cubică nesimetrică a căii urcă peste y = 20 doar lângă primul ei capăt (cel mai sus, (32,1; 22,7)): taie în ținta mică
+  // de acolo, nu și în cea simetrică ei (în jurul lui x = 67).
+  const lentila: Contur = { inchis: true, varfuri: [
+    { p: { x: 200, y: 0 }, s: { tip: 'C', c1: { x: 210, y: 40 }, c2: { x: 250, y: 40 } } },
+    { p: { x: 260, y: 0 }, s: { tip: 'C', c1: { x: 250, y: -40 }, c2: { x: 210, y: -40 } } },
+  ] };
+  assert.deepEqual(ordineTaiere([lentila, cale([215, -50], [245, 50])]), [1, 0], 'oblica prin lentilă');
+  assert.deepEqual(ordineTaiere([lentila, cale([255, -50], [285, 50])]), [0, 1], 'oblica pe lângă lentilă');
+  const strambă: Segment = { tip: 'C', c1: { x: 20, y: 60 }, c2: { x: 100, y: -20 } };
+  assert.deepEqual(ordineTaiere([conturDreptunghi(25, 20, 15, 10), cale([10, 0, strambă], [110, 0])]), [1, 0], 'cubica nesimetrică');
+  assert.deepEqual(ordineTaiere([conturDreptunghi(60, 20, 15, 10), cale([10, 0, strambă], [110, 0])]), [0, 1], 'nu și în oglinda ei');
+  // Două contururi: o fantă care traversează rama și intră într-o gaură a ei are adâncimea 2 (înaintea găurii).
+  const gaura = conturDreptunghi(60, 40, 20, 20);
+  assert.deepEqual(ordineTaiere([rama, gaura, cale([0, 50], [70, 50])]), [2, 1, 0]);
+});
+
+test('ordinea tăierii: munca unei căi deschise (corzile × vârfurile conturului) intră în buget', () => {
+  // O cale de 2 000 de vârfuri pe trei sferturi dintr-un cerc de rază 200 și, în cutia ei, departe de ea, 40 de pătrățele.
+  const n = 2000;
+  const arcLung: Contur = { inchis: false, varfuri: Array.from({ length: n }, (_v, k) => {
+    const u = (1.5 * Math.PI * k) / (n - 1);
+    return { p: { x: 200 + 200 * Math.cos(u), y: 200 + 200 * Math.sin(u) }, s: LINIE };
+  }) };
+  const mici = Array.from({ length: 40 }, (_v, k) => conturDreptunghi(120 + 4 * k, 200, 3, 3));
+  const c = [arcLung, ...mici];
+  // Cu bugetul întreg: nimic nu e în nimic, deci ordinea dată.
+  assert.deepEqual(ordineTaiere(c), c.map((_x, k) => k));
+  // Cu bugetul doar pentru perechi (41 × 41) și încă 1 000: munca corzilor îl trece, deci rezerva, după aria cutiei.
+  assert.deepEqual(ordineTaiere(c, 41 * 41 + 1000), [...mici.map((_m, k) => k + 1), 0]);
+});
+
 test('culorile: tăierea roșie, marcarea albastră, gravarea neagră, diferite între ele (ADR 0390 §3)', () => {
   assert.deepEqual(CULORI_LASER, { TAIERE: '#ff0000', MARCARE: '#0000ff', GRAVARE: '#000000' });
   assert.equal(new Set(Object.values(CULORI_LASER)).size, 3);
@@ -139,12 +204,12 @@ test('SVG-ul laserului: un grup pe strat, în ordinea gravare, marcare, tăiere,
   const f = exportaLaser(doc(CORPUS_LASER), 0, 'svg');
   assert.equal(f.nume, 'cncvs2-laser-foaia-1.svg');
   assert.equal(f.tip, 'image/svg+xml');
-  assert.deepEqual([f.entitati, f.straturi], [12, 3]);
+  assert.deepEqual([f.entitati, f.straturi], [14, 3]);
   const grupuri = [...f.text.matchAll(/<g id="([A-Z_]+)"[^>]* fill="none" stroke="(#[0-9a-f]{6})"/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(grupuri, [['GRAVARE', '#000000'], ['MARCARE', '#0000ff'], ['TAIERE', '#ff0000']]);
   // Fiecare formă își poartă culoarea (un program de laser care nu moștenește stilul grupului o vede la fel).
   const forme = [...f.text.matchAll(/<(circle|path) [^>]*\/>/g)].map((m) => m[0]);
-  assert.equal(forme.length, 12);
+  assert.equal(forme.length, 14);
   for (const x of forme) assert.match(x, / stroke="#(000000|0000ff|ff0000)"/);
   // Gaura (cercul R10 în (50, 60)), cu Y întors: cy = 200 − 60.
   assert.match(f.text, /<circle cx="50" cy="140" r="10" stroke="#ff0000"\/>/);
@@ -171,7 +236,7 @@ test('DXF-ul laserului: straturile cu ACI-ul cel mai apropiat (62) și culoarea 
   }
   assert.deepEqual(ordine, [
     'CIRCLE:GRAVARE', 'LWPOLYLINE:GRAVARE', 'LWPOLYLINE:MARCARE', 'LWPOLYLINE:MARCARE',
-    'CIRCLE:TAIERE', 'LWPOLYLINE:TAIERE', 'LWPOLYLINE:TAIERE', 'CIRCLE:TAIERE',
+    'CIRCLE:TAIERE', 'LWPOLYLINE:TAIERE', 'LWPOLYLINE:TAIERE', 'LWPOLYLINE:TAIERE', 'LWPOLYLINE:TAIERE', 'CIRCLE:TAIERE',
     'LWPOLYLINE:TAIERE', 'LWPOLYLINE:TAIERE', 'CIRCLE:TAIERE', 'LWPOLYLINE:TAIERE',
   ]);
 });

@@ -30,7 +30,9 @@ o('A07', LA, '      if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y
 o('A08', LA, '  return indici.sort((x, y) => adancimi[y]! - adancimi[x]! || x - y);', '  return indici.sort((x, y) => adancimi[y]! - adancimi[x]! || y - x);', 'u',
   'la aceeași adâncime, ordinea întoarsă')
 o('A09', LA, '  const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;', '  const grosime = 18;', 'u', 'grosimea foii nu e a foii')
-o('A10', LA, '      if (candidat && inRegiune(p!, [alt])) a++;', '      if (candidat) a++;', 'u', 'cutia ia locul includerii exacte')
+# A10, mutată pe 06.12 pe judecata din 17.D↑a-3 (`taieIn` pentru căile deschise).
+o('A10', LA, '      if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;', '      if (candidat) a++;', 'u',
+  'cutia ia locul includerii exacte')
 
 SETURI = {
     'u': ['test/unit/laser.test.ts'],

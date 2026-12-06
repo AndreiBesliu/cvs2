@@ -15,7 +15,9 @@ Ce se judecă:
   (3 pe foaia de 6) e pe MARCARE, iar unul prin foaie, chiar pe linie, și buzunarul prin foaie sunt pe TAIERE (felia 17.D↑a-2);
 - absențele: găurirea (R3 în (130, 40)) și forma fără operație (R2 în (200, 150)) nu ies; nici conturul foii;
 - ordinea tăierii: niciun contur tăiat, închis sau deschis, nu vine după unul care îl cuprinde (ce cade din piesă se taie
-  întâi); fanta deschisă din ramă, scrisă după ea, vine înaintea ei.
+  întâi); fanta deschisă din ramă, scrisă după ea, vine înaintea ei; o cale deschisă care taie înăuntrul unui contur închis
+  (intră din margine sau îl traversează cu ambele capete afară) vine înaintea lui (felia 17.D↑a-3): fanta din margine și
+  traversa, scrise după ramă.
 """
 import math
 import re
@@ -64,9 +66,12 @@ DREPTUNGHIURI = {
 LINII = {
     'GRAVARE': [],
     'MARCARE': [((30, 30), (130, 30))],                 # linie, pe linie puțin adâncă
-    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120))],  # fanta2 (pe stânga), prin (pe linie prin foaie)
+    # fanta2 (pe stânga), prin (pe linie prin foaie), margine (intră în ramă din margine), traversa (traversează rama)
+    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120)), ((0, 95), (40, 95)), ((5, 75), (150, 75))],
 }
-NUMAR = 12
+NUMAR = 14
+# Căile deschise tăiate care intră în ramă, cu capătul (sau ambele capete) afară: trebuie să vină înaintea ramei.
+INTRA_IN_RAMA = [((0, 95), (40, 95)), ((5, 75), (150, 75))]
 Q = (160, 20, 100, 60, 5)                               # dreptunghiul rotunjit q: x, y, lățimea, înălțimea, raza
 ABSENTE = [((130, 40), 3), ((200, 150), 2)]             # găurirea și forma fără operație
 
@@ -105,10 +110,58 @@ def cuprinde(a, b):
     return a[0] < b[0] and a[1] < b[1] and a[2] > b[2] and a[3] > b[3]
 
 
-def verifica_ordinea_taierii(cutii, unde):
-    for i, a in enumerate(cutii):
+def segment_in_dreptunghi(p, q, c):
+    """Segmentul pq are o bucată de lungime nenulă strict înăuntrul dreptunghiului c (Liang–Barsky, apoi mijlocul bucății)."""
+    t0, t1 = 0.0, 1.0
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    for (d, a, lo, hi) in ((dx, p[0], c[0], c[2]), (dy, p[1], c[1], c[3])):
+        if d == 0:
+            if not (lo < a < hi):
+                return False
+            continue
+        u0, u1 = (lo - a) / d, (hi - a) / d
+        t0, t1 = max(t0, min(u0, u1)), min(t1, max(u0, u1))
+    if t1 - t0 <= 1e-12:
+        return False
+    m = (p[0] + dx * (t0 + t1) / 2, p[1] + dy * (t0 + t1) / 2)
+    return c[0] < m[0] < c[2] and c[1] < m[1] < c[3]
+
+
+def segment_in_cerc(p, q, c, r):
+    """Segmentul pq trece pe la mai puțin de r de centrul c (are o bucată înăuntrul cercului)."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((c[0] - p[0]) * dx + (c[1] - p[1]) * dy) / l2))
+    return math.hypot(p[0] + t * dx - c[0], p[1] + t * dy - c[1]) < r - 1e-9
+
+
+def taie_in(cale, forma):
+    """Calea deschisă (puncte) taie înăuntrul formei închise: ('cerc', centrul, raza) sau ('dreptunghi', cutia)."""
+    for p, q in zip(cale, cale[1:]):
+        if forma[0] == 'cerc' and segment_in_cerc(p, q, forma[1], forma[2]):
+            return True
+        if forma[0] == 'dreptunghi' and segment_in_dreptunghi(p, q, forma[1]):
+            return True
+    return False
+
+
+def verifica_ordinea_taierii(forme, unde):
+    """`forme`, în ordinea fișierului: ('cerc', centrul, raza), ('dreptunghi', cutia) sau ('cale', punctele)."""
+    cutie = lambda f: cutie_entitate('cerc', (f[1], f[2])) if f[0] == 'cerc' else f[1] if f[0] == 'dreptunghi' else cutie_entitate('poli', f[1])
+    for i, a in enumerate(forme):
         for j in range(i):
-            verifica(not cuprinde(cutii[j], a), f'{unde}: conturul {j} (tăiat) îl cuprinde pe {i}, tăiat după el')
+            b = forme[j]
+            if b[0] == 'cale':
+                continue
+            verifica(not cuprinde(cutie(b), cutie(a)), f'{unde}: conturul {j} (tăiat) îl cuprinde pe {i}, tăiat după el')
+            if a[0] == 'cale':
+                verifica(not taie_in(a[1], b), f'{unde}: calea deschisă {i} taie în conturul {j}, tăiat înaintea ei')
+    # Martorul: căile din ramă chiar intră în ea, deci regula de mai sus le-a judecat.
+    rama = ('dreptunghi', (20, 20, 140, 100))
+    for l in INTRA_IN_RAMA:
+        verifica(taie_in(list(l), rama), f'{unde}: judecata nu vede calea {l} intrând în ramă')
+        k = [f[1] for f in forme if f[0] == 'cale'].count(list(map(tuple, l)))
+        verifica(k == 1, f'{unde}: calea {l} apare de {k} ori printre cele tăiate')
 
 
 def verifica_dxf(dosar):
@@ -154,16 +207,20 @@ def verifica_dxf(dosar):
     for (c, r) in ABSENTE:
         for s in ORDINE_STRATURI:
             verifica((c, r) not in cercuri[s], f'laser.dxf: cercul R{r} în {c} a ieșit pe {s}')
-    # Ordinea tăierii, după cutiile entităților tăiate, în ordinea fișierului.
-    cutii = []
+    # Ordinea tăierii, după formele tăiate, în ordinea fișierului (q, rotunjit, după cutia lui: nicio cale nu trece pe lângă el).
+    forme = []
     for e in pe['TAIERE']:
         if e.dxftype() == 'CIRCLE':
-            cutii.append(cutie_entitate('cerc', ((e.dxf.center.x, e.dxf.center.y), e.dxf.radius)))
+            forme.append(('cerc', (e.dxf.center.x, e.dxf.center.y), e.dxf.radius))
         else:
-            pts = [(x, y) for (x, y, *_r) in e.get_points('xyseb')]
-            c = cutie_entitate('poli', pts)
-            cutii.append(cutie_q() if any(b != 0 for (*_r, b) in e.get_points('xyseb')) else c)
-    verifica_ordinea_taierii(cutii, 'laser.dxf')
+            pts = [(round(x, 9), round(y, 9)) for (x, y, *_r) in e.get_points('xyseb')]
+            if any(b != 0 for (*_r, b) in e.get_points('xyseb')):
+                forme.append(('dreptunghi', cutie_q()))
+            elif e.closed:
+                forme.append(('dreptunghi', cutie_entitate('poli', pts)))
+            else:
+                forme.append(('cale', pts))
+    verifica_ordinea_taierii(forme, 'laser.dxf')
     return len(ent)
 
 
@@ -185,7 +242,7 @@ def verifica_svg(dosar):
     verifica([g.get('id') for g in grupuri] == ORDINE_STRATURI, f'laser.svg: grupurile {[g.get("id") for g in grupuri]}')
     culori = set()
     n = 0
-    cutii_taiere = []
+    forme_taiere = []
     for g in grupuri:
         s = g.get('id')
         if s not in CULORI:
@@ -203,12 +260,17 @@ def verifica_svg(dosar):
                 c = ((float(el.get('cx')), H - float(el.get('cy'))), float(el.get('r')))
                 cercuri.append(c)
                 if s == 'TAIERE':
-                    cutii_taiere.append(cutie_entitate('cerc', c))
+                    forme_taiere.append(('cerc', c[0], c[1]))
             elif el.tag == f'{ns}path':
                 cai.append(el.get('d'))
                 if s == 'TAIERE':
                     d = el.get('d')
-                    cutii_taiere.append(cutie_q() if 'A' in d else cutie_entitate('poli', puncte_cale(d)))
+                    if 'A' in d:
+                        forme_taiere.append(('dreptunghi', cutie_q()))
+                    elif 'Z' in d:
+                        forme_taiere.append(('dreptunghi', cutie_entitate('poli', puncte_cale(d))))
+                    else:
+                        forme_taiere.append(('cale', puncte_cale(d)))
             else:
                 verifica(False, f'laser.svg: element {el.tag} în {s}')
         verifica(sorted(cercuri) == sorted([((float(x), float(y)), float(r)) for ((x, y), r) in CERCURI[s]]),
@@ -230,7 +292,7 @@ def verifica_svg(dosar):
             verifica(arce == [], f'laser.svg: arce pe {s}: {arce}')
     verifica(len(culori) == 3, f'laser.svg: culorile straturilor nu sunt diferite: {culori}')
     verifica(n == NUMAR, f'laser.svg: {n} forme, nu {NUMAR}')
-    verifica_ordinea_taierii(cutii_taiere, 'laser.svg')
+    verifica_ordinea_taierii(forme_taiere, 'laser.svg')
     for ((cx, cy), r) in ABSENTE:
         verifica(f'cx="{cx}" cy="{int(H - cy)}" r="{r}"' not in ET.tostring(rad, encoding='unicode'), f'laser.svg: cercul R{r} în ({cx}, {cy}) a ieșit')
     return n

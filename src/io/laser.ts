@@ -11,9 +11,9 @@
  * stratului în programul laserului). Ordinea (§4): gravarea, marcarea, apoi tăierea, iar în tăiere contururile dinăuntru
  * înaintea celor de afară (ce cade dintr-o piesă se taie întâi): `ordineTaiere`. Foaia și cotele nu ies.
  */
-import type { Contur } from '../geom/conturBaza.ts';
+import { cerculArcului, numarSegmente, segment, type Contur, type Punct, type Segment } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import { inRegiune } from '../geom/distanta.ts';
+import { inRegiune, RIDICARE_RAZA, traversariSegment } from '../geom/distanta.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
@@ -50,17 +50,91 @@ export function stratLaser(o: Operatie | undefined, grosime: number): StratLaser
 }
 
 /**
- * Câtă muncă primește judecata imbricării: fiecare cutie comparată și vârfurile fiecărui contur măsurat (ca în rolurile
- * piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s pe 50 000 de dreptunghiuri identice). Ajunge pentru câteva mii de
- * contururi tăiate; peste el, ordinea după aria cutiei.
+ * Câtă muncă primește judecata imbricării: fiecare pereche de contururi, vârfurile fiecărui contur măsurat și, pentru o cale
+ * deschisă, corzile ei înmulțite cu vârfurile conturului (ca în rolurile piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s
+ * pe 50 000 de dreptunghiuri identice). Ajunge pentru câteva mii de contururi tăiate; peste el, ordinea după aria cutiei.
  */
 export const BUGET_LASER = 20_000_000;
 
+/** Cât se pot depărta corzile unui arc sau ale unei cubice ale unei căi deschise de curba lor (mm), în judecata ordinii. */
+export const ABATERE_COARDA = 1e-3;
+/** Cel mult atâtea corzi pe un arc sau pe o cubică (un arc uriaș rămâne în buget). */
+const CORZI_MAXIM = 4096;
+
 /**
- * Ordinea tăierii (§4): indicii contururilor, cele dinăuntru înaintea celor care le cuprind. Adâncimea unui contur, închis
- * sau deschis, e câte contururi închise (altele) îi conțin primul vârf; candidații sunt cele cu cutia peste el, iar
- * includerea exactă decide. Peste `buget`, ordinea după aria cutiei, crescătoare: un contur cuprins de altul are cutia
- * înăuntrul cutiei lui, deci nu mai mare. La egalitate, ordinea dată.
+ * Punctele unei căi deschise: vârfurile, iar pe arce și pe cubice capetele corzilor, la cel mult `ABATERE_COARDA` de curbă
+ * (arcul: săgeata r(1 − cos(φ/2)); cubica, pe n bucăți egale ale parametrului: cel mult max|B''| / (8n²), cu
+ * max|B''| ≤ 6·max(|P0 − 2P1 + P2|, |P1 − 2P2 + P3|)).
+ */
+function corzi(c: Contur): Punct[] {
+  const puncte: Punct[] = [];
+  const n = numarSegmente(c);
+  for (let i = 0; i < n; i++) {
+    const { a, b, s } = segment(c, i);
+    puncte.push(a);
+    if (s.tip === 'A' && Math.abs(s.bulge) > 1e-12) {
+      const k = cerculArcului(a, b, s.bulge);
+      const pas = k.raza > ABATERE_COARDA ? 2 * Math.acos(1 - ABATERE_COARDA / k.raza) : Math.PI / 2;
+      const m = Math.min(CORZI_MAXIM, Math.max(1, Math.ceil(Math.abs(k.baleiaj) / pas)));
+      for (let j = 1; j < m; j++) {
+        const u = k.start + (k.baleiaj * j) / m;
+        puncte.push({ x: k.centru.x + k.raza * Math.cos(u), y: k.centru.y + k.raza * Math.sin(u) });
+      }
+    } else if (s.tip === 'C') {
+      const d = (p: Punct, q: Punct, r: Punct): number => Math.hypot(p.x - 2 * q.x + r.x, p.y - 2 * q.y + r.y);
+      const M = 6 * Math.max(d(a, s.c1, s.c2), d(s.c1, s.c2, b));
+      const m = Math.min(CORZI_MAXIM, Math.max(1, Math.ceil(Math.sqrt(M / (8 * ABATERE_COARDA)))));
+      for (let j = 1; j < m; j++) {
+        const t = j / m, u = 1 - t;
+        const w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
+        puncte.push({ x: w0 * a.x + w1 * s.c1.x + w2 * s.c2.x + w3 * b.x, y: w0 * a.y + w1 * s.c1.y + w2 * s.c2.y + w3 * b.y });
+      }
+    }
+  }
+  const ultim = c.varfuri[c.varfuri.length - 1];
+  if (ultim) puncte.push(ultim.p);
+  return puncte;
+}
+
+/**
+ * Coarda de la p la q trece marginea conturului închis `alt`? Conturul se rotește în sistemul corzii (p în origine, q pe +x,
+ * arcele își păstrează bulge-ul), iar trecerile se numără pe raza orizontală ridicată a lui `inRegiune`: cele dintre p și q
+ * sunt cele din p minus cele din q.
+ */
+function treceMarginea(p: Punct, q: Punct, alt: Contur): boolean {
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy);
+  if (!(L > 0)) return false;
+  const cos = dx / L, sin = dy / L;
+  const rot = (u: Punct): Punct => ({ x: (u.x - p.x) * cos + (u.y - p.y) * sin, y: (u.y - p.y) * cos - (u.x - p.x) * sin });
+  const o = { x: 0, y: 0 }, capat = { x: L, y: 0 };
+  let n = 0;
+  for (let i = 0; i < numarSegmente(alt); i++) {
+    const { a, b, s } = segment(alt, i);
+    const r: Segment = s.tip === 'C' ? { tip: 'C', c1: rot(s.c1), c2: rot(s.c2) } : s;
+    const ra = rot(a), rb = rot(b);
+    n += traversariSegment(o, RIDICARE_RAZA, ra, rb, r) - traversariSegment(capat, RIDICARE_RAZA, ra, rb, r);
+  }
+  return n > 0;
+}
+
+/**
+ * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau, fără
+ * nicio trecere, calea e toată înăuntru (primul ei punct). Așa se văd și fanta care intră din margine, desenată de afară, și
+ * traversarea cu ambele capete afară.
+ */
+function taieIn(puncte: readonly Punct[], alt: Contur): boolean {
+  for (let k = 1; k < puncte.length; k++) if (treceMarginea(puncte[k - 1]!, puncte[k]!, alt)) return true;
+  return puncte[0] !== undefined && inRegiune(puncte[0], [alt]);
+}
+
+const seSuprapun = (a: Cutie, b: Cutie): boolean => a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
+
+/**
+ * Ordinea tăierii (§4): indicii contururilor, cele dinăuntru înaintea celor care le cuprind. Adâncimea unui contur închis e
+ * câte contururi închise (altele) îi conțin primul vârf (candidații: cele cu cutia peste el; includerea exactă decide); a
+ * unei căi deschise, câte contururi închise taie (`taieIn`, candidații: cele cu cutia peste a ei). Peste `buget`, ordinea
+ * după aria cutiei, crescătoare: un contur cuprins de altul are cutia înăuntrul cutiei lui, deci nu mai mare. La egalitate,
+ * ordinea dată.
  */
 export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER): number[] {
   const cutii: Cutie[] = contururi.map(cutieContur);
@@ -70,13 +144,16 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
   const adancimi: number[] = [];
   for (const [i, c] of contururi.entries()) {
     const p = c.varfuri[0]?.p;
+    const puncte = c.inchis || !p ? [] : corzi(c);
     let a = 0;
     for (const [j, alt] of p ? contururi.entries() : []) {
       const b = cutii[j]!;
-      const candidat = j !== i && alt.inchis && p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY;
-      ramas -= 1 + (candidat ? alt.varfuri.length : 0);
+      const deschisa = !c.inchis;
+      const candidat = j !== i && alt.inchis
+        && (deschisa ? seSuprapun(cutii[i]!, b) : p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);
+      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? puncte.length : 1) : 0);
       if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);
-      if (candidat && inRegiune(p!, [alt])) a++;
+      if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;
     }
     adancimi.push(a);
   }

@@ -84,6 +84,11 @@ AutoCAD (culoarea exactă, 420, e neagră).
   fără umplere (felul „umplere” e al stratului în programul laserului).
 - **Ordinea:** pe fiecare piesă, contururile dinăuntru înaintea celui de afară (ce cade din piesă se taie întâi), deși LightBurn are
   și opțiunea lui pentru asta.
+  **Precizarea din 17.D↑a-3 (recenzia 47585778322):** un contur închis e „dinăuntru” după primul lui vârf; o cale deschisă,
+  după tot ce taie: e înăuntrul unui contur închis dacă îi trece marginea sau dacă stă toată în el. Așa, o fantă care intră
+  în piesă din margine, desenată de afară spre înăuntru, și o tăietură care traversează piesa cu ambele capete afară se taie
+  înaintea conturului piesei (înainte, după primul vârf, primeau adâncimea 0, ca rama, iar la egalitate rama se tăia întâi).
+  Marginea se trece exact pe laturile drepte; arcele și cubicele căii se judecă pe corzile lor, la cel mult 0,001 mm de curbă.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
@@ -133,9 +138,10 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   octeți cu `main`): nu folosește straturile noi, iar scriitorii scriu doar straturile folosite.
 - **Fișierul:** `exportaLaser(doc, foaie, 'svg' | 'dxf')`, `cncvs2-laser-foaia-N.svg` / `.dxf`; cartonașul din fereastra „Exportă”
   vine în 17.D↑b.
-- **Probele:** `laser.test.ts` (10, după 17.D↑a-2: straturile pe toate felurile și adâncimile, ordinea corpusului, cutia fără
+- **Probele:** `laser.test.ts` (12, după 17.D↑a-3; 10 după 17.D↑a-2: straturile pe toate felurile și adâncimile, ordinea corpusului, cutia fără
   formele care nu ies, geometria egală cu a exportului 2D pe toate bucățile, ordinea tăierii cu calea deschisă și peste buget,
-  culorile, SVG-ul, DXF-ul, foaia fără nimic de tăiat și exportul 2D fără straturile laserului, numele cotelor); **oracolul independent
+  culorile, SVG-ul, DXF-ul, foaia fără nimic de tăiat și exportul 2D fără straturile laserului, numele cotelor; din 17.D↑a-3, căile
+  deschise care intră din margine sau traversează, pe linii, arce și cubice, și munca lor în buget); **oracolul independent
   Python** (`test/oracles-py/export2d_laser.py`, pas în jobul `oracol-export2d`), pe corpusul laserului (`CORPUS_LASER`, scris de
   `scripts/export2d-corpus.ts` ca `laser.svg` și `laser.dxf`): straturile, culorile (420 și 62; `stroke` pe grup și pe formă),
   geometria pe hârtie, absențele, tăierea dinăuntru în afară. 5 otrăvuri date de mână oracolului (ordinea, culoarea gravării,
@@ -160,6 +166,19 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   foaie gravat), prinse.
 - **Proba geometriei** compară toate bucățile fiecărui element, în ordinea lor (înainte, doar ultima), pe un contur amestecat.
 - **Contururile amestecate** ies în bucăți deschise (o limită de dinainte a exportului 2D): spusă în §4, cu felia ei propusă.
+
+**Reparația din recenzia 47585778322 (06.12, felia 17.D↑a-3):**
+
+- **Fanta din margine:** adâncimea unei căi deschise se lua numai după primul vârf, deci o fantă care intră în ramă din margine,
+  desenată de afară (ramă (20, 20)–(140, 100), calea (0, 50) → (60, 50), scrisă după ramă), primea 0, ca rama, și se tăia după
+  ea. Acum (`ordineTaiere`, precizarea din §4) o cale deschisă e înăuntrul fiecărui contur închis pe care îl taie: o coardă a
+  ei îi trece marginea (conturul rotit în sistemul coardei, trecerile numărate pe raza orizontală ridicată a lui `inRegiune`,
+  cele dintre capete) sau, fără nicio trecere, primul ei punct e înăuntru. Arcele și cubicele căii, pe corzi
+  (`ABATERE_COARDA`, 0,001 mm: săgeata arcului; la cubică, max|B''| / 8n²), cel mult 4 096 pe segment. Candidații, contururile
+  cu cutia peste cutia căii; munca, corzile × vârfurile conturului, în același buget (peste el, rezerva după aria cutiei).
+- **Corpusul** are două căi noi, `margine` și `traversa` (14 entități); oracolul Python judecă acum și căile deschise: niciuna
+  nu vine după un contur închis în care taie (Liang–Barsky pe dreptunghiuri, distanța la centru pe cercuri), cu martorul că
+  judecata le vede intrând în ramă.
 
 ## Ce am respins
 
