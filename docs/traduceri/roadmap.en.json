@@ -2153,6 +2153,10 @@
       "ro": "Verificarea din vederea „Modelul” a atelierului Easy 3Draw: prinsă, plutește, intră în…",
       "en": "The check in the “Model” view of the Easy 3Draw workshop: held, floats, goes into…"
     },
+    "4eee9a6651a94f11": {
+      "ro": "Feliile pe Z în exportul laserului",
+      "en": "Z slices in the laser export"
+    },
     "4f04f1819dd88bd9": {
       "ro": "Reparațiile din prima recenzie adevărată",
       "en": "The fixes from the first real review"
@@ -6400,6 +6404,10 @@
     "fa41f158f389cb8e": {
       "ro": "Import 3D; Zone; Decupare 3D; **Degroșare 3D; Finisare paralelă** (închise pe STL)",
       "en": "3D import; Zones; 3D trimming; **3D roughing; Parallel finishing** (closed on STL)"
+    },
+    "fa84e59091a1c7d1": {
+      "ro": "**Feliile pe Z în exportul laserului** (ADR 0390 §5, cu recomandarea 5a). Grila CAM-ului scoasă în `src/cam/reliefElement.ts`; `src/cam/feliiLaser.ts` feliază fiecare relief sau model cu finisare sau degroșare o dată (finisarea întâi), în workerul CAM (`felii-laser`), cu dalele din browser. Exportul: straturile `FELIA-NN` după cele trei, culorile din `PALETA_FELII` (fără ale profilului), prin `straturiScrise` în SVG, DXF și PDF; peste 27 sau pe straturi, arhiva; fără felii, octet cu octet. Fereastra: „Feliile pe Z” (pasul, câte felii, nota arhivei), **Exportă** oprit cât se calculează, cu pasul greșit sau cu relieful lipsă; manualul (ro, en), adus din d-3. Probele: unitare 13, e2e 3; oracolul Python pe o grilă dată pe hârtie (pas în rapid). A doua trecere: pluralul românesc al mesajelor („10 felii”, „50 de felii”) și proba de telefon. Otrăvurile `17.D-d2.py`: în lucru (E00–E18: martorul scapă, restul prinse, afară de E03, echivalentă, mutată pe `straturiScrise`).",
+      "en": "**Z slices in the laser export** (ADR 0390 §5, with recommendation 5a). The CAM grid moved out into `src/cam/reliefElement.ts`; `src/cam/feliiLaser.ts` slices each relief or model with a finishing or a roughing once (finishing first), in the CAM worker (`felii-laser`), with the tiles from the browser. The export: the `FELIA-NN` layers after the three, colors from `PALETA_FELII` (without the profile's), through `straturiScrise` in SVG, DXF and PDF; above 27 or per layer, the archive; without slices, byte for byte. The window: “Z slices” (the step, how many slices, the archive note), **Export** off while computing, with a bad step or with the relief missing; the manual (ro, en), brought from d-3. Tests: 13 unit, 3 e2e; the Python oracle on a grid given on paper (a step in the fast tier). Second pass: the Romanian plural of the messages (“10 felii”, “50 de felii”) and the phone test. Poisons `17.D-d2.py`: in progress (E00–E18: the control escapes, the rest caught, except E03, equivalent, moved to `straturiScrise`)."
     },
     "fa91a36583891562": {
       "ro": "Mișcările ținute compact: măsurătorile și ADR-ul",

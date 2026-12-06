@@ -139,8 +139,8 @@ owner-ul hotărăște forma (întrebarea 5).
    felii ies; fără document nou (pasul e al exportului, ca schimbarea straturilor). Grilele vin din browser, ca la CAM.
 
 Sub-feliile: **17.D↑d-1** feliile pure (`src/io/feliiZ.ts`, cu probele pe hârtie și proprietatea §5.4), **17.D↑d-2** feliile în
-exportul laserului (straturile, culorile, arhiva, grilele din browser, fereastra, oracolul Python pe fișier), **17.D↑d-3**
-manualul și partea feliilor din fișa plăcii.
+exportul laserului (straturile, culorile, arhiva, grilele din browser, fereastra, oracolul Python pe fișier; și manualul, adus din
+d-3), **17.D↑d-3** partea feliilor din fișa plăcii.
 
 ### §6 Probele
 
@@ -161,7 +161,7 @@ manualul și partea feliilor din fișa plăcii.
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului): partea laserului a plăcii 17, gata pe 06.12 | neschimbat |
 | 17.D↑e (propusă, nepornită) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg); owner-ul a răspuns la întrebarea 6 cu „a” (06.12): nu se face până nu o cere un desen | neschimbat |
 | 17.D↑f | profilurile programelor de laser (ADR 0391), la „orice soft” al owner-ului; înaintea fișei plăcii | neschimbat |
-| 17.D↑d | feliile pe Z (§5, precizarea din 06.12, cu recomandarea 5a): d-1 pur, d-2 în export, d-3 manualul și placa | neschimbat |
+| 17.D↑d | feliile pe Z (§5, precizarea din 06.12, cu recomandarea 5a): d-1 pur, d-2 în export și manualul, d-3 placa | neschimbat |
 
 ## Implementarea (17.D↑d-1, 06.12)
 
@@ -177,6 +177,31 @@ jumătate și inclus (platoul la prag, centrul izolat, „L”-ul), șaua în am
 pasul greșit, plus proprietatea §5.4 pe 60 de grile la întâmplare (centrele în felie exact când d ≥ prag, cu un par-impar al
 probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare contur cu arie). Otrăvurile: `test/otravuri/17.D-d1.py`,
 15 / 15.
+
+## Implementarea (17.D↑d-2, 06.12)
+
+- **Grila:** cea a finisării, scoasă din `job.ts` în `src/cam/reliefElement.ts` (relieful din compusul straturilor vizibile, cu
+  planul zero; modelul din câmpul lui), cu aceleași motive; `src/cam/feliiLaser.ts` (`feliiLaserFoaie`, pur) ia fiecare relief
+  sau model cu o finisare sau o degroșare o singură dată, finisarea întâi (podeaua și planul zero ei), și îl feliază. Rulează în
+  workerul CAM (cererea `felii-laser`), pe documentul văzut din foaie, cu dalele și câmpurile aduse de firul principal, ca exportul
+  (`feliiLaser`, `src/ui/actiuniExportCalcul.ts`). `src/io` nu importă `src/cam`: feliile intră în export ca date (`FeliiLaser`).
+- **Straturile:** `exportaLaser(…, felii)` adaugă câte o polilinie închisă pe contur, pe stratul gravării, cu numărul feliei
+  (`felie` pe entitate); scriitorii parcurg `straturiScrise` (cele trei, apoi feliile), deci fără felii fișierele de azi, octet cu
+  octet, pe toate profilurile. Numele `FELIA-NN`, culorile din `PALETA_FELII` (27, fără culorile celor trei straturi ale
+  profilului; la nevoie se reiau, doar în arhivă). Peste 27 de felii, sau cu „câte un fișier pe strat”: arhiva (fișierul celor
+  trei straturi, dacă are forme, apoi `FELIA-NN.<format>`; la LaserGRBL, `k-NUME.<format>` pe fiecare strat).
+- **Fereastra:** în cartonașul „Laser”, cu un relief sau un model cu operație pe foaie, „Feliile pe Z”: pasul (0,05–10 mm, implicit
+  0,5; al exportului, nu intră în proiect), câte felii ies (calculate la fiecare schimbare, cu anularea celei de dinainte), nota
+  arhivei. Cât se calculează, cu un pas greșit sau cu relieful lipsă din browser (motivul spus), **Exportă** e oprit: un fișier
+  fără feliile cerute nu pleacă pe tăcute. Nota „nu ies” s-a schimbat: relieful și modelul ies doar ca felii.
+- **Probele:** `laser.felii.test.ts` (8: fără felii octet cu octet pe fiecare profil, LightBurn, culorile și Personalizatul,
+  Glowforge umplut, RDWorks, PDF, LaserGRBL, peste 27), `feliiLaser.foaie.test.ts` (5, pe documentul plăcii 18: gaura calotei la
+  raza de pe hârtie, felia cu felia; dalele lipsă; podeaua finisării înaintea degroșării; planul zero; `reliefuriLaser`),
+  `export.laser.felii.spec.ts` (3: pasul, numărul, SVG-ul cu cinci straturi de 32 × 32, arhiva de 50, pasul greșit; fără relief,
+  nimic; pe telefon, cu fontul lat). **Oracolul independent e Python** (`test/oracles-py/export2d_laser_felii.py`, pas în
+  rapid), pe grila dată pe hârtie în corpusul exportului 2D (`GRILA_FELII`, rotită cu 90°): par-impar pe toate centrele (și pe
+  inel), fiecare vârf la interpolarea pragului pe latura lui, orientarea, fără coliniare, culorile distincte și altele decât ale
+  celor trei, SVG = DXF, arhiva de 30 de felii. Prinde de mână pragul la capătul pasului și vârful la mijlocul laturii.
 
 ## Implementarea (17.D↑a)
 

@@ -106,8 +106,12 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   „Continuă cu felia următoare din etapa 17” al sesiunii principale (ghilotina și burghiele erau deja în `main`).
 - **De ținut minte (17.D↑d-1):** o gardă care nu se atinge niciodată se scoate, nu se păzește cu o probă inventată: „L”-ul la
   prag părea un contur fără arie, dar marching squares îl face triunghi (aria ½), deci valoarea pe hârtie e triunghiul.
-- **Urmează:** 17.D↑d-2 (feliile în exportul laserului: straturile `FELIA-NN`, culorile, arhiva peste 27, grilele din browser
-  într-un worker, fereastra, oracolul Python pe fișier), apoi d-3 (manualul, placa); 17.D↑e rămâne propus, nepornit (răspunsul
+- **17.D↑d-2 gata** (06.12): feliile în exportul laserului (straturile `FELIA-NN`, culorile, arhiva peste 27, grila CAM-ului în
+  worker, „Feliile pe Z” în cartonaș, manualul, oracolul Python pe fișier).
+- **De ținut minte (17.D↑d-2):** un câmp redundant face o otravă echivalentă: stratul entității unei felii nu contează, fiindcă
+  `straturiScrise` scrie felia ca stratul gravării; otrava se pune pe locul care hotărăște. Pluralul românesc are trei forme:
+  „1 felie”, „10 felii”, „50 de felii” (o probă cu „10 de felii” e greșită, nu aplicația).
+- **Urmează:** 17.D↑d-3 (partea feliilor din fișa plăcii; manualul a venit în d-2); 17.D↑e rămâne propus, nepornit (răspunsul
   a la întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,

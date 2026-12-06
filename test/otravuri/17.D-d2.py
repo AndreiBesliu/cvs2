@@ -29,9 +29,10 @@ o('E01', L, '  const culori = PALETA_FELII.filter((c) => !ale.has(c.toLowerCase(
   'o felie poate lua culoarea unuia dintre cele trei straturi (Personalizat)')
 o('E02', L, "  if (p.fisiere === 'unul' && K <= FELII_PE_FISIER) {", "  if (p.fisiere === 'unul' && K < FELII_PE_FISIER) {", 'u',
   'exact 27 de felii nu mai încap într-un fișier')
-o('E03', L, "          entitati.push({ fel: 'polilinie', strat: 'GRAVARE', element: e.element, inchis: true,",
-  "          entitati.push({ fel: 'polilinie', strat: 'MARCARE', element: e.element, inchis: true,", 'u',
-  'feliile, pe marcare: nu se mai umplu în profilurile cu gravarea umplută')
+# E03, întâi pe stratul entității din `cuFelii` (laser.ts), a scăpat: e echivalentă, fiindcă `straturiScrise` scrie felia mereu
+# ca stratul gravării, oricare ar fi stratul entității; mutată pe locul care hotărăște.
+o('E03', V, "    if (din.length > 0) rez.push({ strat: 'GRAVARE', felie: i + 1,", "    if (din.length > 0) rez.push({ strat: 'MARCARE', felie: i + 1,", 'u',
+  'feliile, scrise ca marcarea: nu se mai umplu în profilurile cu gravarea umplută')
 o('E04', L, '    felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[i % culori.length]! })),',
   '    felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[0]! })),', 'u',
   'toate feliile cu aceeași culoare')

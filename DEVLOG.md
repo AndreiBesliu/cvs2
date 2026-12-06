@@ -19465,6 +19465,21 @@ deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a di
 - **Probele întâi** (`feliiZ.test.ts`, 9), cu proprietatea pe 60 de grile la întâmplare; a doua trecere: „L”-ul la prag e un
   triunghi, deci garda ariei a ieșit. **Otrăvurile:** `17.D-d1.py`, 15 / 15.
 
+## 2026-12-06 — 17.D↑d-2: feliile pe Z în exportul laserului (Model: Claude Opus 5.5)
+
+**Prompt:** același, al sesiunii principale („Continuă cu felia următoare din etapa 17…”), cu sub-feliile din ADR 0390 §5.
+**Started:** 06.12, 13:10. **Completed:** 06.12, 14:30 (porțile în CI).
+
+- **Grila:** `src/cam/reliefElement.ts` (scoasă din `job.ts`, aceleași motive) și `src/cam/feliiLaser.ts`: fiecare relief sau
+  model cu finisare sau degroșare, o dată, finisarea întâi; în workerul CAM (cererea `felii-laser`), cu dalele din browser.
+- **Exportul:** straturile `FELIA-NN` după cele trei, cu `PALETA_FELII` (27, fără culorile profilului), prin `straturiScrise` în
+  SVG, DXF și PDF; peste 27 sau pe straturi, arhiva. Fără felii, fișierele de azi, octet cu octet, pe toate profilurile.
+- **Fereastra:** „Feliile pe Z” în cartonașul „Laser” (pasul, câte felii, nota arhivei), cu **Exportă** oprit cât se
+  calculează, cu un pas greșit sau cu relieful lipsă din browser; pluralul românesc („10 felii”, „50 de felii”). Manualul (ro, en).
+- **Probele:** `laser.felii.test.ts` (8), `feliiLaser.foaie.test.ts` (5, cu podeaua finisării și planul zero),
+  `export.laser.felii.spec.ts` (3); **oracolul Python** `export2d_laser_felii.py` (pas în rapid), pe o grilă dată pe hârtie în
+  corpusul exportului 2D. **Otrăvurile:** `17.D-d2.py` (vezi `docs/otravuri.md`).
+
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi
