@@ -14,6 +14,7 @@ import type { FinisareExport } from '../ui/FisaFinisare.tsx';
 import { DialogExport, type ToateFoileExport } from '../ui/DialogExport.tsx';
 import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
 import type { FormatExport } from '../ui/formatExport.ts';
+import { FisaLaser } from './FisaLaser.tsx';
 import { FisaVectori } from './FisaVectori.tsx';
 import { ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
@@ -570,7 +571,9 @@ export function ExportConectat({
       format={format}
       {...(onFormat ? { onFormat } : {})}
       {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
-      vectori={(f) => <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}
+      vectori={(f) => f === 'laser'
+        ? <FisaLaser doc={toate} indexFoaie={indexFoaie} onInchide={onInchide} />
+        : <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
       {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}

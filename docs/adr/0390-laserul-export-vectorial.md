@@ -84,6 +84,19 @@ AutoCAD (culoarea exactă, 420, e neagră).
   fără umplere (felul „umplere” e al stratului în programul laserului).
 - **Ordinea:** pe fiecare piesă, contururile dinăuntru înaintea celui de afară (ce cade din piesă se taie întâi), deși LightBurn are
   și opțiunea lui pentru asta.
+  **Precizarea din 17.D↑a-3 (recenzia 47585778322):** un contur închis e „dinăuntru” după primul lui vârf; o cale deschisă,
+  după tot ce taie: e înăuntrul unui contur închis dacă îi trece marginea sau dacă stă toată în el. Așa, o fantă care intră
+  în piesă din margine, desenată de afară spre înăuntru, și o tăietură care traversează piesa cu ambele capete afară se taie
+  înaintea conturului piesei (înainte, după primul vârf, primeau adâncimea 0, ca rama, iar la egalitate rama se tăia întâi).
+  Marginea se trece exact pe laturile drepte; arcele și cubicele căii se judecă pe corzile lor, la cel mult 0,001 mm de curbă.
+  **Precizarea din recenzia 47599617696:** fără nicio trecere, partea o spune mijlocul unei corzi, nu primul punct al căii: o
+  fantă care pornește chiar de pe marginea piesei, pe oricare latură, e înăuntru. **Și din recenzia 47606396836:** mijlocul
+  poate atinge și el marginea (vârful unei crestături), deci partea o spune primul punct al coardei care nu e pe margine:
+  mijlocul, apoi sferturile, apoi optimile; o coardă toată pe margine (lipită de o latură) nu taie în contur.
+  **Regula de acum (recenzia 47614420078, felia 17.D↑b-3), aceeași în ambele sensuri:** fiecare coardă a căii se împarte în
+  toți parametrii în care atinge marginea (trecerile, atingerile în vârfuri, capetele bucăților coliniare cu o latură); o
+  bucată dintre doi parametri vecini stă toată de o parte a marginii sau toată pe ea, deci mijlocul ei o judecă: calea taie în
+  contur dacă vreo bucată are mijlocul la peste 1e-6 mm de margine și înăuntru. Bucățile de pe margine se sar.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
@@ -114,6 +127,7 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑a | straturile laserului (§2, pur), SVG și DXF cu culorile lor (§3, §4), oracolul Python | neschimbat |
 | 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului) | neschimbat |
+| 17.D↑e (propusă) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg), după răspunsul la întrebarea 6 | neschimbat |
 | 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
 
 ## Implementarea (17.D↑a)
@@ -133,9 +147,10 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   octeți cu `main`): nu folosește straturile noi, iar scriitorii scriu doar straturile folosite.
 - **Fișierul:** `exportaLaser(doc, foaie, 'svg' | 'dxf')`, `cncvs2-laser-foaia-N.svg` / `.dxf`; cartonașul din fereastra „Exportă”
   vine în 17.D↑b.
-- **Probele:** `laser.test.ts` (10, după 17.D↑a-2: straturile pe toate felurile și adâncimile, ordinea corpusului, cutia fără
+- **Probele:** `laser.test.ts` (12, după 17.D↑a-3; 10 după 17.D↑a-2: straturile pe toate felurile și adâncimile, ordinea corpusului, cutia fără
   formele care nu ies, geometria egală cu a exportului 2D pe toate bucățile, ordinea tăierii cu calea deschisă și peste buget,
-  culorile, SVG-ul, DXF-ul, foaia fără nimic de tăiat și exportul 2D fără straturile laserului, numele cotelor); **oracolul independent
+  culorile, SVG-ul, DXF-ul, foaia fără nimic de tăiat și exportul 2D fără straturile laserului, numele cotelor; din 17.D↑a-3, căile
+  deschise care intră din margine sau traversează, pe linii, arce și cubice, și munca lor în buget); **oracolul independent
   Python** (`test/oracles-py/export2d_laser.py`, pas în jobul `oracol-export2d`), pe corpusul laserului (`CORPUS_LASER`, scris de
   `scripts/export2d-corpus.ts` ca `laser.svg` și `laser.dxf`): straturile, culorile (420 și 62; `stroke` pe grup și pe formă),
   geometria pe hârtie, absențele, tăierea dinăuntru în afară. 5 otrăvuri date de mână oracolului (ordinea, culoarea gravării,
@@ -161,6 +176,102 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
 - **Proba geometriei** compară toate bucățile fiecărui element, în ordinea lor (înainte, doar ultima), pe un contur amestecat.
 - **Contururile amestecate** ies în bucăți deschise (o limită de dinainte a exportului 2D): spusă în §4, cu felia ei propusă.
 
+**Reparația din recenzia 47585778322 (06.12, felia 17.D↑a-3):**
+
+- **Fanta din margine:** adâncimea unei căi deschise se lua numai după primul vârf, deci o fantă care intră în ramă din margine,
+  desenată de afară (ramă (20, 20)–(140, 100), calea (0, 50) → (60, 50), scrisă după ramă), primea 0, ca rama, și se tăia după
+  ea. Acum (`ordineTaiere`, precizarea din §4) o cale deschisă e înăuntrul fiecărui contur închis pe care îl taie: o coardă a
+  ei îi trece marginea (conturul rotit în sistemul coardei, trecerile numărate pe raza orizontală ridicată a lui `inRegiune`,
+  cele dintre capete) sau, fără nicio trecere, primul ei punct e înăuntru. Arcele și cubicele căii, pe corzi
+  (`ABATERE_COARDA`, 0,001 mm: săgeata arcului; la cubică, max|B''| / 8n²), cel mult 4 096 pe segment. Candidații, contururile
+  cu cutia peste cutia căii; munca, corzile × vârfurile conturului, în același buget (peste el, rezerva după aria cutiei).
+- **Corpusul** are două căi noi, `margine` și `traversa` (14 entități); oracolul Python judecă acum și căile deschise: niciuna
+  nu vine după un contur închis în care taie (Liang–Barsky pe dreptunghiuri, distanța la centru pe cercuri), cu martorul că
+  judecata le vede intrând în ramă.
+
+**Reparația din recenzia 47599617696 (06.12, după 17.D↑b):**
+
+- **Fanta pornită de pe margine:** fără nicio trecere, partea căii se lua după primul ei punct. Pe un punct chiar de pe
+  margine, raza orizontală ridicată a lui `inRegiune` dă „înăuntru” pe latura de jos și pe cea din stânga a unui dreptunghi,
+  dar „afară” pe cea de sus și pe cea din dreapta: o fantă (100, 100) → (100, 85), pornită de pe latura de sus a ramei
+  (20, 20)–(140, 100), se tăia după ramă. Acum o cale deschisă taie în contur dacă o coardă îi trece marginea **sau mijlocul
+  unei corzi e înăuntru**: fără trecere între capete, interiorul coardei stă de o singură parte a marginii, deci mijlocul ei
+  spune partea, oricare ar fi capătul de pe margine. O cale dintr-un singur punct, după punctul ei. Munca unei căi deschise
+  față de un candidat, de două ori corzile × vârfurile (trecerea și mijlocul), în același buget.
+- **Corpusul** are două fante noi, `sus` și `dreapta`, pornite de pe latura de sus și de pe cea din dreapta a ramei (16
+  entități); oracolul Python le judecă (cu martorul că le vede intrând în ramă) și prinde codul de dinainte. Probele unitare:
+  câte o fantă pornită de pe fiecare latură, în ambele sensuri, colțul, și două căi pornite de pe margine spre afară, care
+  rămân după ramă.
+- **O limită rămasă, spusă aici:** peste buget, rezerva ordonează după aria cutiei. Pentru contururile închise ține (un contur
+  cuprins de altul are cutia mai mică), dar nu și pentru o cale deschisă care traversează piesa: cutia ei poate fi mai mare
+  decât a ramei, deci se taie după ea. Bugetul (20 000 000) e atins doar pe foi uriașe; o rezervă mai bună pentru căile
+  deschise e o felie a ei, dacă o cere un desen adevărat.
+
+**Reparațiile din recenziile 47606396836 și 47606388826 (06.12, felia 17.D↑b-2):**
+
+- **Crestătura (47606396836, regresie a lui 17.D↑a-4; regula de aici, înlocuită în 17.D↑b-3):** mijlocul unei corzi poate cădea
+  chiar pe margine: o piesă cu o crestătură în V din latura de sus până în (50, 50) și o tăietură (80, 50) → (20, 50), cu
+  capetele înăuntru, care atinge vârful crestăturii exact la mijloc; nicio trecere, iar `inRegiune` pe vârf (raza ridicată, în
+  crestătură) dă „afară”, deci tăietura venea după piesă, și numai într-un sens. Acum (`taieIn`), fără trecere, partea o spune
+  primul punct al coardei la peste `PE_MARGINE` (1e-6 mm) de margine: mijlocul, apoi sferturile, apoi optimile; o coardă toată
+  pe margine nu taie în contur. Munca unei căi deschise față de un candidat, de trei ori corzile × vârfurile (trecerea,
+  depărtarea de margine, partea), în buget. Corpusul are piesa concavă R, cu tăietura prin vârful crestăturii (18 entități);
+  oracolul Python o judecă ca poligon (par-impar, pe 2 000 de puncte ale fiecărei coarde, la peste 1e-6 de laturi), cu martorul,
+  și prinde codul de dinainte.
+- **Cartonașele pe telefonul culcat (47606388826):** ieșeau de 38–40 px, sub ținta de atingere; acum cel puțin `--tinta`.
+  Proba țintelor (`tinteMici`, `export.privire.spec.ts`) cere și lățimea; ea a găsit și mânerul și săgețile ordinii mele, cu
+  densitatea mare, de 44 px din 48 (în listă, un `nav`, butoanele ieșeau cu 4 px mai înguste), acum cât ținta.
+- **Abaterea de la §2:** spusă în „Implementarea (17.D↑b)”, cu felia 17.D↑e propusă (§7) și întrebarea 6.
+- **Mărunțișurile:** mesajul exportului spune „entități”, ca la vectori (un contur amestecat iese în mai multe), iar manualul
+  la fel; proba „proiectul nu s-a schimbat” compară latura și adâncimea fiecărei operații înainte și după laser; mesajul unui
+  G-code oprit spune că merg și vectorii, și laserul.
+
+**Reparația din recenzia 47614420078 (06.12, felia 17.D↑b-3): judecata rescrisă, aceeași în ambele sensuri.**
+
+- **Cazul:** piesa în S, (0, 0), (50, 0), (50, 50), (100, 50), (100, 100), (0, 100), și calea (45, 50) → (95, 50): înăuntru pe
+  x ∈ (45, 50), apoi pe latura (50, 50)–(100, 50). În sensul 45 → 95, raza ridicată nu vedea nicio trecere, iar toate punctele
+  încercate cădeau pe latură, deci calea se tăia după piesă; invers, bine. Oglinda ei (interiorul sub latură) greșea în celălalt
+  sens, și în codul lui 17.D↑a-4. Era a treia reparație a aceleiași funcții, fiecare cu alt caz de margine, toate din aceeași
+  cauză: o judecată care depindea de sensul coardei (raza ridicată, punctele de probă).
+- **Regula de acum** (`atingeri`, `taieIn`, precizarea din §4): fiecare coardă se împarte în parametrii tuturor punctelor în care
+  atinge marginea: laturile exact (trecerea; un vârf la cel mult 1e-6 mm de dreaptă e o atingere, deci și capetele bucăților
+  coliniare), arcele exact (dreapta cu cercul, apoi unghiul pe arc, cu o toleranță la capete), cubicele pe bucăți monotone față
+  de dreapta coardei, prin înjumătățire. Între doi parametri vecini bucata nu atinge marginea, deci mijlocul ei o judecă: la peste
+  1e-6 mm de margine și înăuntru (`inRegiune`, sigur la acea depărtare), calea taie; pe margine, se sare. Nimic nu mai depinde de
+  sens: parametrii și mijloacele sunt aceleași pe cale și pe inversa ei. Arcele și cubicele căii rămân pe corzi, ca până acum.
+- **Munca, socotită după ce face regula:** o unitate pe fiecare pereche; pe o cale deschisă, o unitate pe coardă (cutia ei față
+  de a conturului; o coardă în afara ei se sare), apoi câte un segment al conturului la atingeri (plus pașii înjumătățirii pe
+  cubice) și două treceri prin contur pe fiecare bucată judecată, scăzute pe măsură ce se fac (peste buget, rezerva). Pe hârtie:
+  pătratul (0, 0)–(10, 10) și calea (−5, 5) → (15, 5) → (15, 30) costă 25 de unități (cu 24, rezerva).
+- **Probele:** cazul S și oglinda lui, în ambele sensuri, și căile doar pe latură; **o probă pe proprietăți**: 300 de poligoane,
+  cercuri și lentile din cubice, la întâmplare, pe grila de 0,5 mm, cu căi prin vârfurile lor, prin mijloacele laturilor (deci și
+  de-a lungul lor) și prin puncte oarecare: aceeași judecată pe cale și pe inversa ei, și aceeași ca un eșantionaj dens (4 000 de
+  puncte pe coardă, la peste 1e-6 de margine). Pe codul de dinainte cade (cazul 3, alt rezultat pe inversă); ar fi prins toate
+  cele trei regresii. Corpusul are piesele S și O (oglinda), cu tăieturile lor în sensul în care codul de dinainte greșea (22 de
+  entități); oracolul Python le judecă și prinde codurile lui 17.D↑b-2 și 17.D↑a-4.
+
+## Implementarea (17.D↑b, 06.12)
+
+- **Cartonașul „Laser”** în fereastra „Exportă”, al șaselea, după EPS (`FORMATE_EXPORT`); titlul „Exportă vectori (Laser)”;
+  acțiunea din paletă se numește acum „Exportă G-code / DXF / SVG / PDF / EPS / laser…”. Fișa (`src/app/FisaLaser.tsx`) aduce
+  modulul laserului la cerere, la deschidere: nu stă nici în pornire, nici în bucata ferestrei.
+- **Fișierul:** SVG (LightBurn), implicit, sau DXF (RDWorks) (§4, întrebarea 4, cu recomandarea aplicată).
+- **Tabelul straturilor** (§2): culoarea (cu codul ei), numele, ce face și câte forme are fiecare strat.
+- **Felurile** (`FelLaser`, `felLaser`, `STRAT_IMPLICIT`; pure, în `src/io/laser.ts`): profilul prin foaie sau mai puțin adânc,
+  buzunarul prin foaie (și gaura unei incrustații) sau mai puțin adânc, V-carve-ul, teșirea, textura. Tabelul felurilor
+  prezente pe foaie (`rezumatLaser`) are, pe fiecare rând, câte forme și o listă cu stratul: alt strat sau „Nu iese”,
+  **doar pentru acest export** (`SchimbariLaser`, ținute în fereastră, nu în document; „Înapoi la straturile implicite” le
+  scoate). Schimbarea e a unui fel întreg; o formă anume, pe alt strat, rămâne o felie a ei, dacă o cere cineva.
+  **Abaterea de la §2, spusă aici (recenzia 47606388826):** §2 cere schimbarea și pentru o formă anume, nu doar pentru un rol
+  întreg; felia aduce doar felul întreg (felul e mai fin decât rolul: desparte profilul prin foaie de cel mai puțin adânc).
+  Schimbarea unei forme anume e felia 17.D↑e, propusă în §7, cu întrebarea 6 pentru owner.
+- **Puterea și viteza** nu se scriu: fereastra spune unde se pun (§2, întrebarea 2a).
+- Pe telefonul culcat (640 × 360), titlul și cele șase cartonașe stau tot pe un rând: cartonașele, cât textul lor.
+- **Probele:** `laser.straturi.test.ts` (felurile, schimbările, rezumatul, vectorii și fișierul cu schimbări); în browser,
+  `export.laser.spec.ts` (cartonașul, straturile și numerele, un fel mutat, SVG-ul și DXF-ul descărcate, „Nu iese”, înapoi la
+  implicit, proiectul neschimbat, telefonul) și `export.privire.spec.ts`. Otrăvurile: `test/otravuri/17.D-b.py`.
+- Documentul nu se schimbă; nimic pe server. Totalul +3,4 kB (1 099,8 / 1 200), pornirea neschimbată (115,1).
+
 ## Ce am respins
 
 - **Un fișier de proiect LightBurn (`.lbrn`) cu puterea și viteza:** formatul nu e documentat public; l-am scrie ghicind (regula
@@ -180,6 +291,10 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
    RDWorks pe laserul tău?
 5. **Feliile pe Z:** a) câte un strat (o culoare) pe felie, într-un singur fișier; b) câte un fișier pe felie. *Recomandat: a, cât
    încap în paleta programului laserului, altfel b.*
+6. **Stratul unei forme anume (recenzia 47606388826):** §2 cere schimbarea stratului unei forme sau a unui rol întreg doar pentru
+   export, iar 17.D↑b aduce doar felul întreg (de pildă toate profilele mai puțin adânci, pe Tăiere). a) ajunge felul întreg;
+   b) și o formă anume, aleasă din listă sau pe pânză, ținută tot în fereastră (felia 17.D↑e, propusă). *Recomandat: a, până
+   când un desen adevărat cere o formă pe alt strat decât felul ei.*
 
 ## Se redeschide dacă
 

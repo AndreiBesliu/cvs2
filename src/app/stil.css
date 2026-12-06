@@ -2356,6 +2356,15 @@ nav button[aria-pressed='true'] {
     flex: none;
     flex-wrap: nowrap;
   }
+
+  /*
+   * Cu cartonașul „Laser” (17.D↑b), șase pe rând: cât textul lor, ca titlul să încapă întreg la 640 px și cu fontul lat, dar
+   * niciunul sub ținta de atingere (recenzia 47606388826: „PDF” ieșea de 39 px).
+   */
+  .dialog .dx-formate .dx-card {
+    min-width: var(--tinta);
+    padding: 0 var(--sp-1);
+  }
 }
 
 /* Vectorii (ADR 0294) și motivul unui G-code oprit: în locul listei și al fișelor, cu derularea lor. */
@@ -2380,6 +2389,61 @@ nav button[aria-pressed='true'] {
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--tinta);
+}
+
+/* Laserul (ADR 0390, felia 17.D↑b): fișierul, straturile și felurile, în tabele simple, cât fereastra de lată. */
+.dx-laser-fisier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dx-laser-fisier legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.dx-laser table {
+  border-collapse: collapse;
+  max-width: 48rem;
+  width: 100%;
+}
+
+.dx-laser caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--sp-1);
+}
+
+.dx-laser th,
+.dx-laser td {
+  text-align: left;
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--l-margine);
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+.dx-laser thead th {
+  font-weight: 600;
+}
+
+.dx-laser-culoare {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: var(--sp-1);
+  vertical-align: -0.1em;
+  border: 1px solid var(--l-margine);
+  border-radius: 2px;
+}
+
+.dx-laser select {
+  min-height: var(--tinta);
+  max-width: 100%;
 }
 
 .dx-corp {
@@ -2521,6 +2585,11 @@ nav button[aria-pressed='true'] {
   padding-top: var(--sp-2);
   font-size: var(--fs-2);
   color: var(--t-slab);
+}
+
+/* Mânerul și săgețile ordinii mele, cât ținta și în lățime (în listă, un `nav`, ar ieși cu 4 px mai înguste). */
+.dx-nav-op .ordine button {
+  min-width: var(--tinta);
 }
 
 .dx-lista .ordine-taierii {

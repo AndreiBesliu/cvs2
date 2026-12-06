@@ -20,16 +20,17 @@ SC = 'src/app/setariCote.ts'
 
 o('L00', LA, "export type FormatLaser = 'svg' | 'dxf';", "export type FormatLaser = 'svg' | 'dxf';\nconst NEFOLOSIT_L = 1;", 'u', 'martorul (trebuie să scape)')
 # L01–L07, mutate pe 05.12 pe codul din 17.D↑a-2 (stratul după adâncime, `ordineTaiere`); reparațiile au lista lor, `17.D-a2.py`.
-o('L01', LA, "    case 'profil': return prin || esteGaura(o) ? 'TAIERE' : 'MARCARE';", "    case 'profil': return 'TAIERE';", 'u',
+# L01–L05, mutate din nou pe 06.12 pe felurile din 17.D↑b (`felLaser`, cu stratul implicit al fiecărui fel).
+o('L01', LA, "    case 'profil': return prin || esteGaura(o) ? 'profil-prin' : 'profil';", "    case 'profil': return 'profil-prin';", 'u',
   'profilul taie la orice adâncime (și pe linie)')
-o('L02', LA, "    case 'profil': return prin || esteGaura(o) ? 'TAIERE' : 'MARCARE';", "    case 'profil': return 'MARCARE';", 'u',
+o('L02', LA, "    case 'profil': return prin || esteGaura(o) ? 'profil-prin' : 'profil';", "    case 'profil': return 'profil';", 'u',
   'profilul marchează și prin foaie')
-o('L03', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'vcarve': case 'textura': return 'GRAVARE';", 'u', 'teșirea nu iese')
-o('L04', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'vcarve': case 'tesire': return 'GRAVARE';", 'u', 'textura nu iese')
-o('L05', LA, "    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';",
-  "    case 'vcarve': case 'tesire': case 'textura': case 'gaurire': return 'GRAVARE';", 'u', 'găurirea iese ca gravare')
+o('L03', LA, "    case 'vcarve': case 'tesire': case 'textura': return o.tip;",
+  "    case 'vcarve': case 'textura': return o.tip;", 'u', 'teșirea nu iese')
+o('L04', LA, "    case 'vcarve': case 'tesire': case 'textura': return o.tip;",
+  "    case 'vcarve': case 'tesire': return o.tip;", 'u', 'textura nu iese')
+o('L05', LA, "    case 'vcarve': case 'tesire': case 'textura': return o.tip;",
+  "    case 'gaurire': return 'vcarve';\n    case 'vcarve': case 'tesire': case 'textura': return o.tip;", 'u', 'găurirea iese ca gravare')
 o('L06', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => x.k - y.k).map((x) => x.e);', 'u',
   'tăierea în ordinea documentului, nu dinăuntru în afară')
 o('L07', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => y.r - x.r || x.k - y.k).map((x) => x.e);', 'u',

@@ -207,15 +207,21 @@ test.describe('pe telefonul culcat', () => {
       await expect(page.locator(`[data-nav="${nav}"]`)).toHaveAttribute('aria-current', 'true');
     }
     expect(await ceIese(page)).toEqual([]);
+    // Cartonașele formatelor (șase, cu „Laser”), ținte de atingere întregi: cel puțin 44 px pe fiecare latură.
+    await expect(page.locator('[data-formate] [data-card]')).toHaveCount(6);
+    expect(await tinteMici(page, 44, '[data-formate] [data-card]'), 'cartonașele, pe telefonul culcat').toEqual([]);
   });
 });
 
-/** Țintele ferestrei: înălțimea fiecăreia (cel puțin `minim`) și ce lovește clicul în centrul ei (ea sau ceva din ea). */
-function tinteMici(page: Page, minim: number): Promise<string[]> {
-  return page.evaluate((m) => {
+/**
+ * Țintele ferestrei (sau doar cele din `doar`): înălțimea și lățimea fiecăreia (cel puțin `minim`) și ce lovește clicul în
+ * centrul ei (ea sau ceva din ea).
+ */
+function tinteMici(page: Page, minim: number, doar?: string): Promise<string[]> {
+  return page.evaluate(([m, d]) => {
     const cutie = document.querySelector('.dialog-cutie');
     if (!cutie) return ['fără fereastră'];
-    const sel = 'button, select, input[type="text"], label:has(> input[type="checkbox"]), label.alegere, [data-card], [data-regim] > summary, [data-inceput] summary';
+    const sel = d ?? 'button, select, input[type="text"], label:has(> input[type="checkbox"]), label.alegere, [data-card], [data-regim] > summary, [data-inceput] summary';
     const rau: string[] = [];
     for (const e of cutie.querySelectorAll<HTMLElement>(sel)) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
@@ -227,11 +233,13 @@ function tinteMici(page: Page, minim: number): Promise<string[]> {
       if (v && (r.top < v.top || r.bottom > v.bottom)) continue;
       const nume = `${e.tagName.toLowerCase()}${[...e.classList].map((x) => `.${x}`).join('')}${Object.entries(e.dataset).map(([k, x]) => `[${k}=${x ?? ''}]`).join('')}`;
       if (r.height < m - 0.5) rau.push(`${nume}: ${String(Math.round(r.height))} px`);
+      // Și lățimea (recenzia 47606388826: pe telefonul culcat, cartonașele formatelor ieșeau de 30–38 px).
+      if (r.width < m - 0.5) rau.push(`${nume}: ${String(Math.round(r.width))} px lățime`);
       const lovit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (!lovit || !(e.contains(lovit) || lovit.closest('label') === e || (e instanceof HTMLLabelElement && e.contains(lovit)))) rau.push(`${nume}: nelovit`);
     }
     return rau;
-  }, minim);
+  }, [minim, doar] as const);
 }
 
 test.describe('în Atelier, cu densitatea mare', () => {

@@ -69,7 +69,7 @@ test('Exportă: cartonașele formatului; DXF arată doar vectorii și descarcă 
   await adauga(page, 'dreptunghi');
   await deschide(page);
   const formate = page.locator('[data-formate] [data-format]');
-  await expect(formate).toHaveText(['G-code', 'DXF', 'SVG', 'PDF', 'EPS']);
+  await expect(formate).toHaveText(['G-code', 'DXF', 'SVG', 'PDF', 'EPS', 'Laser']);
   await expect(page.locator('[data-format="gcode"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#export-titlu')).toHaveText('Exportă G-code (GRBL 1.1)');
   await expect(page.locator('[data-lista]')).toBeVisible();
@@ -114,6 +114,8 @@ test('cu un plan expirat, „Exportă” se deschide: G-code spune motivul, cu E
   await deschide(page);
   const oprit = page.getByTestId('export-gcode-oprit');
   await expect(oprit).toContainText('Planul contului tău nu include funcția asta');
+  // Și ce merge: vectorii și laserul (recenzia 47606388826).
+  await expect(oprit).toContainText('Vectorii (DXF, SVG, PDF, EPS) și laserul merg.');
   await expect(page.locator('[data-lista]')).toHaveCount(0);
   await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
   await page.locator('[data-format="dxf"]').click();

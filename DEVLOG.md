@@ -19451,6 +19451,70 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑b-3: judecata căii deschise rescrisă, aceeași în ambele sensuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47614420078 a lui 17.D↑b-2 (piesa în S, din nou dependent de sens): „Te rog nu mai
+cârpi raza ridicată și punctele de probă: rescrie judecata pe o regulă care nu depinde de sens”, cu împărțirea coardei în
+atingeri, proba pe proprietăți, cazul în corpus și munca socotită cinstit.
+**Started:** 06.12, 07:50. **Completed:** 06.12, 08:05 (porțile în CI).
+
+- **Regula:** fiecare coardă, împărțită în toți parametrii în care atinge marginea; calea taie dacă vreo bucată are mijlocul
+  la peste 1e-6 mm de margine și înăuntru. Laturile și arcele exact, cubicele pe bucăți monotone.
+- **Probele:** S și oglinda ei; proba pe proprietăți (300 de cazuri, pe inversă și față de un eșantionaj dens); bugetul pe
+  hârtie. Corpusul cu piesele S și O; oracolul Python le judecă.
+- **Otrăvurile:** `17.D-b3.py` 14 / 14 (două scăpate întâi au arătat cod de prisos, scos); listele vechi, retrase sau mutate.
+
+## 2026-12-06 — 17.D↑b-2: crestătura, ținta cartonașelor, „entități” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenziile 47606396836 (17.D↑a-4) și 47606388826 (17.D↑b): „unirea 142 așteaptă o felie de
+reparații (17.D↑b-2, peste `6bfb9024`, fără force-push)”: crestătura cu proba întâi și un caz concav în corpus; cartonașele pe
+telefonul culcat, cu lățimea în proba țintelor; abaterea de la §2 în ADR; „entități”; proba proiectului; `export.gcode.oprit`.
+**Started:** 06.12, 05:15. **Completed:** 06.12, 06:45 (porțile în CI).
+
+- **Crestătura:** fără trecere, partea o spune primul punct al coardei care nu e pe margine (mijlocul, sferturile, optimile);
+  o coardă toată pe margine nu taie. Piesa concavă R în corpus; oracolul Python o judecă ca poligon.
+- **Ținta:** cartonașele formatelor pe telefonul culcat și mânerul și săgețile ordinii mele, cât ținta; proba cere și lățimea.
+- **ADR 0390:** abaterea de la §2, felia 17.D↑e propusă, întrebarea 6.
+- **Mărunțișurile:** „entități”, proba proiectului (latura și adâncimea), laserul în mesajul G-code-ului oprit.
+- **Otrăvurile:** `17.D-b2.py` 9 / 9 (5 unitare, 4 în browser), plus martorul; `17.D-a3.py` mutate, 16 / 16; celelalte liste ale laserului, reluate.
+
+## 2026-12-06 — 17.D↑a-4: fanta pornită de pe margine, înaintea ramei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47599617696 a lui 17.D↑a-3: „Te rog repară 1 cu proba întâi (capetele pe toate
+cele patru laturi, plus un caz în corpus, ca oracolul să-l judece), notează 2 în ADR și raportează un commit nou.”
+**Started:** 06.12, 04:05. **Completed:** 06.12, 05:00 (porțile în CI).
+
+- **Regula:** fără nicio trecere, partea căii o spune mijlocul unei corzi, nu primul ei punct (care poate sta chiar pe margine,
+  unde raza ridicată dă „afară” pe latura de sus și pe cea din dreapta). Munca, de două ori corzile × vârfurile, în buget.
+- **Probele:** fanta de pe fiecare latură, în ambele sensuri; colțul tăiat între două laturi; oblicele; căile de pe margine spre
+  afară; traversarea unei găuri mici departe de mijloc; calea dintr-un punct; bugetul. Corpusul (`sus`, `dreapta`) și oracolul.
+- **ADR 0390:** precizarea din §4; limita rezervei după aria cutiei pentru căile care traversează (punctul 2 al recenziei).
+- **Otrăvurile:** `17.D-a3.py` 16 / 16 (D02, D03, D12 mutate; D13–D16 noi); `17.D-a2.py`, `17.D-a.py`, `17.D-b.py`, reluate.
+
+## 2026-12-06 — 17.D↑b: cartonașul „Laser” în fereastra „Exportă” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea 141: „pornește 17.D↑a-3 …, apoi 17.D↑b” (cartonașul „Laser”, tabelul straturilor,
+schimbarea stratului pentru export, manualul; ADR 0390 §7).
+**Started:** 06.12, 03:30. **Completed:** 06.12, 04:00 (porțile în CI).
+
+- **Fereastra:** al șaselea cartonaș, „Laser”: fișierul (SVG implicit, DXF), straturile (culoarea, ce face, câte forme) și
+  felurile de pe foaie, fiecare cu stratul lui, schimbat doar pentru export; „Înapoi la straturile implicite”.
+- **Modelul:** `felLaser`, `STRAT_IMPLICIT`, `SchimbariLaser`, `rezumatLaser`; vectorii și fișierul primesc schimbările.
+- **Probele:** unitare (felurile, schimbările, rezumatul) și în browser (cartonașul, schimbarea, SVG și DXF, telefonul).
+  Otrăvurile `17.D-b.py` 16 / 16; `17.D-a.py` și `17.D-a2.py`, mutate. Totalul +3,4 kB.
+
+## 2026-12-06 — 17.D↑a-3: fanta din margine în ordinea tăierii laserului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47585778322 a lui 17.D↑a-2: fanta care intră în piesă din margine, desenată de
+afară, primea adâncimea ramei și se tăia după ea; o felie mică, cu proba întâi și ADR-ul la zi, înaintea lui 17.D↑b.
+**Started:** 06.12, 01:20 (după unirea 141). **Completed:** 06.12, 03:40 (porțile în CI).
+
+- **Regula:** o cale deschisă e înăuntrul fiecărui contur închis pe care îl taie: o coardă îi trece marginea (exact pe laturile
+  drepte, cu raza ridicată a lui `inRegiune`, în sistemul coardei) sau e toată înăuntru; arcele și cubicele, pe corzi la 0,001 mm.
+- **Probele:** fanta din margine în ambele sensuri, traversările (orizontală, oblică, prin cerc, prin lentila din cubice), arcul
+  și cubicele care intră sau nu (pe hârtie), adâncimea 2, munca în buget. Corpusul și oracolul Python, la zi.
+- **Otrăvurile:** `17.D-a3.py` 12 / 12, `17.D-a2.py` și `17.D-a.py` reluate, 2 pe oracol.
+
 ## 2026-12-06 — 17.D↑a-2: laserul, reparațiile din recenzia 47577853477 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 17.D↑a: trei probleme importante, fiecare cu proba întâi, plus mărunțișuri.

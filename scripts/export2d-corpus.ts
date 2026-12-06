@@ -192,10 +192,17 @@ export const CORPUS_COTE_2 = {
  *     arbore (se taie înaintea ramei);
  *   - `prin`: calea deschisă (150, 120) → (290, 120), profil pe linie prin foaie → TAIERE;
  *   - `gol`: cercul R5 în (240, 160), buzunar prin foaie → TAIERE (o gaură);
+ *   - `margine`: calea deschisă (0, 95) → (40, 95), profil pe stânga prin foaie → TAIERE, o fantă care intră în ramă din
+ *     marginea ei, desenată de afară (17.D↑a-3: se taie înaintea ramei);
+ *   - `traversa`: calea deschisă (5, 75) → (150, 75), profil pe linie prin foaie → TAIERE, cu ambele capete afară, care
+ *     traversează rama (se taie înaintea ei);
+ *   - `sus` și `dreapta`: căile deschise (100, 100) → (100, 85) și (140, 50) → (125, 50), profil pe linie prin foaie → TAIERE,
+ *     care pornesc chiar de pe latura de sus, respectiv din dreapta, a ramei și intră în ea (recenzia 47599617696: se taie
+ *     înaintea ramei);
  * - piesa Q (instanța în (160, 20)): `q`: dreptunghiul 100 × 60 cu colțurile R5, profil exterior prin foaie → TAIERE; `qg`:
  *   cercul R5 în (50, 30) al piesei, adică (210, 50), profil interior prin foaie → TAIERE, înăuntrul lui `q`.
  * Ordinea: GRAVARE (rotund, v), MARCARE (linie, treapta), TAIERE cu cele dinăuntru întâi, în ordinea arborelui (gaura, fanta,
- * fanta2, qg), apoi cele de afară (rama, prin, gol, q).
+ * fanta2, margine, traversa, sus, dreapta, qg), apoi cele de afară (rama, prin, gol, q).
  */
 export const CORPUS_LASER = {
   schema: 41, rev: 0,
@@ -216,6 +223,10 @@ export const CORPUS_LASER = {
           { tip: 'element', id: 'fanta2', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(95, 70, L), v(125, 70, L)] } },
           { tip: 'element', id: 'prin', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(150, 120, L), v(290, 120, L)] } },
           { tip: 'element', id: 'gol', matrice: { ...I, e: 240, f: 160 }, forma: { tip: 'cerc', raza: 5 } },
+          { tip: 'element', id: 'margine', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(0, 95, L), v(40, 95, L)] } },
+          { tip: 'element', id: 'traversa', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(5, 75, L), v(150, 75, L)] } },
+          { tip: 'element', id: 'sus', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(100, 100, L), v(100, 85, L)] } },
+          { tip: 'element', id: 'dreapta', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(140, 50, L), v(125, 50, L)] } },
         ],
       },
       operatii: [
@@ -225,6 +236,9 @@ export const CORPUS_LASER = {
         op('s1', ['treapta']),
         op('t5', ['fanta2'], { latura: 'stanga', adancime: 6 }),
         op('t6', ['prin'], { latura: 'pe-linie', adancime: 6 }),
+        op('t8', ['margine'], { latura: 'stanga', adancime: 6 }),
+        op('t9', ['traversa'], { latura: 'pe-linie', adancime: 6 }),
+        op('t10', ['sus', 'dreapta'], { latura: 'pe-linie', adancime: 6 }),
         op('t7', ['gol'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4, adancime: 6 }),
         op('b1', ['rotund'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
         op('v1', ['v'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),
@@ -241,11 +255,54 @@ export const CORPUS_LASER = {
       },
       operatii: [op('t3', ['q'], { adancime: 6 }), op('t4', ['qg'], { latura: 'interior', adancime: 6 })],
     },
+    {
+      // Recenzia 47606396836: o piesă concavă, cu o crestătură în V din latura de sus până în (30, 30), și o tăietură pe linie
+      // prin foaie, (50, 30) → (10, 30), cu capetele strict înăuntru, care atinge vârful crestăturii exact la mijloc.
+      id: 'R',
+      radacina: {
+        tip: 'grup', id: 'rr', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'cresta', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 0, L), v(60, 0, L), v(60, 60, L), v(40, 60, L), v(30, 30, L), v(20, 60, L), v(0, 60, L),
+          ] } },
+          { tip: 'element', id: 'prinvarf', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(50, 30, L), v(10, 30, L)] } },
+        ],
+      },
+      operatii: [op('t11', ['cresta'], { adancime: 6 }), op('t12', ['prinvarf'], { latura: 'pe-linie', adancime: 6 })],
+    },
+    {
+      // Recenzia 47614420078: o piesă în S (o coloană și un pătrat sus-dreapta) și oglinda ei, fiecare cu o tăietură pe linie
+      // prin foaie care intră în piesă și apoi merge pe latura (25, 25)–(50, 25), în sensul în care codul de dinainte greșea.
+      id: 'S',
+      radacina: {
+        tip: 'grup', id: 'rs', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'es', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 0, L), v(25, 0, L), v(25, 25, L), v(50, 25, L), v(50, 50, L), v(0, 50, L),
+          ] } },
+          { tip: 'element', id: 'pes', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(22.5, 25, L), v(47.5, 25, L)] } },
+        ],
+      },
+      operatii: [op('t13', ['es'], { adancime: 6 }), op('t14', ['pes'], { latura: 'pe-linie', adancime: 6 })],
+    },
+    {
+      id: 'O',
+      radacina: {
+        tip: 'grup', id: 'ro', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'eo', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 50, L), v(25, 50, L), v(25, 25, L), v(50, 25, L), v(50, 0, L), v(0, 0, L),
+          ] } },
+          { tip: 'element', id: 'peo', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(47.5, 25, L), v(22.5, 25, L)] } },
+        ],
+      },
+      operatii: [op('t15', ['eo'], { adancime: 6 }), op('t16', ['peo'], { latura: 'pe-linie', adancime: 6 })],
+    },
   ],
   foi: [{
     id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [
       { id: 'ip', piesa: 'P', x: 0, y: 0, rotire: 0 },
       { id: 'iq', piesa: 'Q', x: 160, y: 20, rotire: 0 },
+      { id: 'ir', piesa: 'R', x: 160, y: 130, rotire: 0 },
+      { id: 'is', piesa: 'S', x: 20, y: 130, rotire: 0 },
+      { id: 'io', piesa: 'O', x: 80, y: 130, rotire: 0 },
     ],
   }],
 };

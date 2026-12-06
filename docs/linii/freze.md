@@ -64,9 +64,26 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   MARCARE, GRAVARE), ordinea (gravarea, marcarea, tăierea dinăuntru în afară), culorile pure (roșu, albastru, negru), SVG și DXF
   prin scriitorii exportului 2D (neschimbat, octet cu octet), oracolul Python `export2d_laser.py` în jobul `oracol-export2d`.
 - **17.D↑a-2 gata** (06.12): reparațiile recenziei 47577853477 (stratul după adâncime, căile deschise în ordinea tăierii,
-  imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote).
-- **Urmează:** 17.D↑b (cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export,
-  manualul), apoi 17.D↑c (fișa plăcii laserului). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
+  imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote); unite în `main` (unirea 141).
+- **17.D↑a-3 gata** (06.12): fanta din margine (recenzia 47585778322): o cale deschisă se taie înaintea fiecărui contur închis
+  în care intră (o coardă îi trece marginea sau e toată înăuntru), și când e desenată de afară sau îl traversează.
+- **17.D↑b gata** (06.12): cartonașul „Laser” în fereastra „Exportă” (`src/app/FisaLaser.tsx`, modulul laserului la cerere):
+  fișierul SVG / DXF, tabelul straturilor, felurile de pe foaie cu stratul schimbat doar pentru export, manualul.
+- **17.D↑a-4 gata** (06.12): fanta pornită de pe margine (recenzia 47599617696): fără trecere, partea căii o spune mijlocul
+  unei corzi, nu primul ei punct; limita rezervei peste buget pentru căile care traversează, scrisă în ADR 0390. Stă peste
+  17.D↑b pe ramură (fără rescrierea istoriei).
+- **17.D↑b-2 gata** (06.12): reparațiile recenziilor 47606396836 (crestătura: punctul coardei care nu e pe margine) și
+  47606388826 (ținta cartonașelor pe telefonul culcat, abaterea de la §2 scrisă, cu 17.D↑e propusă, „entități”, proba
+  proiectului, laserul în mesajul G-code-ului oprit).
+- **17.D↑b-3 gata** (06.12): judecata căii deschise rescrisă (recenzia 47614420078): coarda împărțită în atingerile cu
+  marginea, mijlocul fiecărei bucăți judecat; aceeași în ambele sensuri, cu o probă pe proprietăți.
+- **De ținut minte (17.D↑b-3):** o regulă geometrică pe margine se probează pe proprietăți (inversa, un eșantionaj dens), nu
+  doar pe cazuri: cele trei regresii ale ordinii laserului au venit fiecare din alt caz de margine al aceleiași cauze.
+- **De ținut minte (17.D↑b-2):** proba țintelor (`tinteMici`) cere acum și lățimea. Pe telefonul culcat, banda listei (rânduri
+  de 38 px) și butoanele „Automată / A mea” (40 px, parțial acoperite) rămân sub 44 px, din 28.8↑l: o felie a lor, dacă se cere.
+- **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
+  cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
+- **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
   RDWorks), mai ales negrul în DXF (ACI 7).
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
