@@ -130,7 +130,8 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑a | straturile laserului (§2, pur), SVG și DXF cu culorile lor (§3, §4), oracolul Python | neschimbat |
 | 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului): partea laserului a plăcii 17, gata pe 06.12 | neschimbat |
-| 17.D↑e (propusă) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg), după răspunsul la întrebarea 6 | neschimbat |
+| 17.D↑e (propusă, nepornită) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg); owner-ul a răspuns la întrebarea 6 cu „a” (06.12): nu se face până nu o cere un desen | neschimbat |
+| 17.D↑f | profilurile programelor de laser (ADR 0391), la „orice soft” al owner-ului; înaintea fișei plăcii | neschimbat |
 | 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
 
 ## Implementarea (17.D↑a)
@@ -324,6 +325,13 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
    export, iar 17.D↑b aduce doar felul întreg (de pildă toate profilele mai puțin adânci, pe Tăiere). a) ajunge felul întreg;
    b) și o formă anume, aleasă din listă sau pe pânză, ținută tot în fereastră (felia 17.D↑e, propusă). *Recomandat: a, până
    când un desen adevărat cere o formă pe alt strat decât felul ei.*
+
+**Răspunsurile owner-ului (06.12, prin sesiunea principală):**
+
+- La întrebarea 4 (și la toată legarea de LightBurn și RDWorks): „Vreau sa pot exporta pentru laser pentru orice soft.”
+  Exportul laserului primește profilurile programelor (ADR 0391, felia 17.D↑f): LightBurn și RDWorks rămân două dintre ele,
+  cu fișierele de azi.
+- La întrebarea 6: „Cum recomanzi”, deci **a**: ajunge schimbarea stratului unui fel întreg; 17.D↑e rămâne propusă, nepornită.
 
 ## Se redeschide dacă
 

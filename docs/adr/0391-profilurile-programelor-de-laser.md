@@ -1,0 +1,154 @@
+# ADR 0391: Profilurile programelor de laser
+
+**Starea:** propus pe 06.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), la răspunsul owner-ului la
+întrebările laserului, adus de sesiunea principală: **„Vreau sa pot exporta pentru laser pentru orice soft.”** Al doilea număr
+al intervalului 0390–0399. **Linia merge înainte cu recomandările** (regula din 25.11 și 27.11); răspunsurile owner-ului pot
+schimba orice felie care nu e încă unită. Lărgește ADR 0390: exportul laserului nu mai e legat de LightBurn și RDWorks.
+
+## Ce e azi
+
+- **ADR 0390:** cartonașul „Laser” din fereastra „Exportă” scrie un SVG (pentru LightBurn) sau un DXF (pentru RDWorks), cu trei
+  straturi, pe culori pure: tăierea roșie (`#ff0000`), marcarea albastră (`#0000ff`), gravarea neagră (`#000000`), cu numele
+  `TAIERE`, `MARCARE`, `GRAVARE`, linii de 0,1 mm, fără umplere, totul într-un fișier.
+- Alt program de laser citește fișierul altfel: unele fac straturile după culoare, altele după umplere, altele după grosimea
+  liniei, iar unele nu fac deloc straturi.
+
+## Ce citesc programele (referință funcțională)
+
+Doar ce spune documentația sau ce spun atelierele care le folosesc; ce n-am putut citi din container rămâne **de verificat pe
+programul owner-ului**, nu ghicit.
+
+- **LightBurn:** un strat pe fiecare culoare a paletei; la import (SVG, DXF, PDF, AI), o culoare merge pe stratul paletei cu
+  aceeași culoare, una din afara paletei pe cea mai apropiată (ADR 0390). Umplerea e felul stratului, nu al fișierului.
+  *De verificat:* valorile RGB exacte ale paletei.
+- **RDWorks** (Ruida): straturi pe culoare, DXF și AI. *De verificat:* SVG-ul, după versiune.
+- **LaserGRBL:** citește SVG, dar nu face straturi sigure după culoare: un ghid Creality spune că nu are straturi, iar atelierele
+  despart fișierul pe culori și pornesc câte o lucrare pe fiecare ([wiki Creality][creality], [LaserGRBL #2114][lgrbl]).
+  *De verificat:* ce face versiunea owner-ului cu culorile unui SVG.
+- **xTool Creative Space:** la importul unui fișier vectorial cu mai multe culori face un strat pe fiecare culoare, cu 8 culori
+  ale lui ([note de versiune V1.3][xtool13], [straturile][xtoolstr]); straturile se taie de sus în jos. *De verificat:* cele 8
+  culori și dacă xTool Studio (noul nume) face la fel.
+- **Glowforge:** o formă umplută, fără linie, se gravează; o linie fără umplere se taie; culorile diferite ale liniilor fac pași
+  separați ([forumul Glowforge][gf1], [ghidul FGCU][gf2]). Marcarea („score”) se alege în aplicația lui, nu prin culoare.
+  *De verificat:* cum arată pașii în aplicația de azi.
+- **Driverele de imprimare** (Epilog, Trotec JobControl, Universal): programul de desen „tipărește” spre laser; o linie
+  „hairline” (la Epilog, 0,001″ = 0,0254 mm = 0,072 pt) e o tăietură vectorială, iar o linie mai groasă sau o umplere se
+  gravează ca imagine; culoarea RGB exactă alege setarea din „Color Mapping” ([Epilog][ep1], [grosimile Epilog][ep2]).
+  *De verificat:* pragul hairline la Trotec JobControl și la Universal (sursele spun 0,01 mm, respectiv 0,001″) și paletele lor.
+  **Trotec Ruby** nu mai cere hairline: face straturile după culoare ([Ruby][ruby]).
+- **Inkscape, Illustrator, CorelDraw:** citesc SVG (cu straturile Inkscape ca grupuri) și PDF; omul face apoi ce cere driverul
+  sau programul lui.
+
+## Decizia (propusă)
+
+### §1 Profilul programului
+
+Un profil spune cum arată fișierul laserului pentru un program; lucrul de dinainte (straturile din ADR 0390 §2, ordinea din §4,
+schimbarea unui fel doar pentru export) rămâne același. Câmpurile:
+
+| Câmpul | Ce spune |
+|---|---|
+| **formatul** | SVG, DXF sau PDF (scriitorii exportului 2D, ADR 0088, ADR 0089) |
+| **culorile** | culoarea fiecăruia dintre cele trei straturi, `#rrggbb` |
+| **numele straturilor** | numele fiecărui strat în fișier (grupul SVG, stratul DXF, stratul PDF); ASCII, 1–31 de caractere: litere, cifre, `_` și `-` |
+| **grosimea liniei** | în mm, 0,001–1; „hairline” e 0,0254 (0,001″) |
+| **fișierele** | un fișier, sau câte unul pe strat, într-o arhivă (pentru programele care nu despart straturile după culoare) |
+| **gravarea** | ca linie (conturul) sau ca suprafață umplută (pentru programele care gravează umplerea); umplută doar în SVG și PDF |
+
+Nu e nevoie de alt format: SVG, DXF și PDF acoperă programele de mai sus (EPS-ul exportului 2D rămâne la cerere, întrebarea 6).
+
+### §2 Profilurile gata
+
+| Profilul | Formatul | Linia | Fișierele | Gravarea | Pentru |
+|---|---|---|---|---|---|
+| **LightBurn** (implicit) | SVG | 0,1 | unul | linie | LightBurn; octet cu octet exportul SVG de azi |
+| **RDWorks** | DXF | — | unul | linie | RDWorks (Ruida); octet cu octet DXF-ul de azi |
+| **LaserGRBL** | SVG | 0,1 | câte unul pe strat | linie | LaserGRBL, LaserWeb și alte programe fără straturi pe culori |
+| **xTool Creative Space** | SVG | 0,1 | unul | linie | xTool (straturile după culoare) |
+| **Glowforge** | SVG | 0,1 | unul | umplută | Glowforge (umplerea se gravează) |
+| **Drivere de imprimare** | PDF | hairline (0,0254) | unul | umplută | Epilog, Trotec JobControl, Universal, din programul de desen |
+| **SVG general** | SVG | 0,1 | unul | linie | Inkscape, Illustrator, CorelDraw, Trotec Ruby și orice program care citește SVG |
+| **Personalizat** | la alegere | la alegere | la alegere | la alegere | orice alt program (§3) |
+
+Toate pornesc cu aceleași culori (roșu, albastru, negru) și aceleași nume (`TAIERE`, `MARCARE`, `GRAVARE`): convenția
+atelierelor și chiar culorile cerute de driverele de imprimare ([Epilog][ep1]); paletele exacte rămân de verificat.
+
+### §3 Personalizat
+
+Omul reglează toate câmpurile din §1, pornind de la profilul ales înainte. Personalizatul e ținut în browser
+(`cncvs2.laser.personalizat`, `v: 1`), iar profilul ales, la fel (`cncvs2.laser.profil`); nu intră în document și nu pleacă pe
+server (întrebarea 4). O valoare greșită (o culoare care nu e `#rrggbb`, două straturi cu aceeași culoare sau același nume, un
+nume cu alte caractere, o grosime în afara marginilor) se spune lângă câmp și oprește „Exportă”. Cu DXF, gravarea e doar linie.
+
+### §4 Scriitorii
+
+Vectorii laserului primesc **stilul straturilor** (`stilLaser`: culorile, numele, grosimea, gravarea umplută), citit de
+scriitorii SVG, DXF și PDF doar pentru straturile laserului. Fără stil, exportul 2D rămâne octet cu octet. Cu profilurile
+LightBurn și RDWorks, fișierele sunt chiar cele de azi (aurul plăcii 17, corpusul laserului).
+
+### §5 Gravarea umplută
+
+Contururile gravării se scriu ca **o singură cale, umplută par-impar**, fără linie: un buzunar cu insule se gravează fără ele,
+ca în CNC. În SVG, `fill-rule="evenodd"` (cercul, ca două arce); în PDF, `f*`. Tăierea și marcarea rămân linii.
+
+### §6 Câte un fișier pe strat
+
+O arhivă stocată (`scrieZip`, aceeași cu „Toate foile”), cu câte un fișier pe stratul care are forme, numerotat în ordinea în
+care le face laserul: `1-GRAVARE.svg`, `2-MARCARE.svg`, `3-TAIERE.svg` (cu numele straturilor profilului). Fiecare are aceeași
+pagină, deci se suprapun exact.
+
+### §7 Probele
+
+- **Pe hârtie**, pe fiecare profil: culorile, numele, grosimea, felul gravării, formatul, numărul fișierelor, citite din fișier.
+- **Octet cu octet:** LightBurn și RDWorks față de exportul de azi (aurul plăcii 17 și corpusul laserului); exportul 2D fără
+  stil, neschimbat.
+- **Oracolul Python** (`test/oracles-py/export2d_laser.py`): corpusul laserului scris și cu profilurile cu gravarea umplută și
+  hairline (PDF, prin PyMuPDF: culorile, grosimea, umplerea par-impar) și cu cel pe straturi (arhiva: un fișier pe strat, aceleași
+  forme ca fișierul întreg).
+
+### §8 Feliile
+
+| Felia | Ce aduce | Documentul |
+|---|---|---|
+| 17.D↑f | profilurile (§1–§6), alegerea în fereastră, Personalizat, manualul, probele; fișa plăcii laserului (17.D↑c) pe profiluri | neschimbat |
+
+## Ce am respins
+
+- **Un profil pentru fiecare model de laser.** Programul decide cum citește fișierul, nu mașina.
+- **Formatele proprii ale programelor** (`.lbrn`, `.rld`, `.xcs`, formatul Glowforge): nedocumentate public sau închise (regula
+  fără reverse engineering, ADR 0390).
+- **Puterea și viteza în profil.** Rămân ale programului laserului (ADR 0390 §2).
+
+## Întrebările pentru owner (cu recomandarea întâi)
+
+1. **Profilurile gata:** a) cele șapte din §2, plus Personalizat; b) mai puține (doar LightBurn, RDWorks și Personalizat);
+   c) altele (spune-le). *Recomandat: a.*
+2. **Gravarea la Glowforge și la drivere:** a) umplută (cum o gravează ele); b) linie, cu umplerea pusă de om în programul lui.
+   *Recomandat: a.*
+3. **Linia „hairline” a driverelor:** a) 0,0254 mm (0,001″, pragul Epilog); b) 0,01 mm (mai sigur la Trotec, de verificat).
+   *Recomandat: a, cu Personalizat pentru celelalte.*
+4. **Personalizatul:** a) în browser; b) și în cont, ca setările cotelor (o felie a ei). *Recomandat: a, până se cere pe două
+   calculatoare.*
+5. **Numele straturilor:** a) `TAIERE`, `MARCARE`, `GRAVARE` în toate profilurile (ASCII, ca azi); b) în limba aplicației.
+   *Recomandat: a: un fișier se citește la fel oriunde.*
+6. **Alt format:** a) nimic peste SVG, DXF, PDF acum; b) și EPS sau AI, dacă le cere un program. *Recomandat: a.*
+
+## Ce rămâne de verificat pe programul owner-ului
+
+Paleta LightBurn (RGB-urile exacte), culorile lui xTool, ce face LaserGRBL cu culorile unui SVG, pașii Glowforge de azi,
+pragul hairline și paletele la Trotec JobControl și la Universal, SVG-ul în RDWorks. Se trec aici, cu sursa, când vin.
+
+## Se redeschide dacă
+
+- un program al owner-ului (sau al unui atelier din probă) citește fișierul altfel decât spune profilul lui;
+- un program cere un format pe care SVG, DXF și PDF nu-l acoperă.
+
+[creality]: https://wiki.creality.com/en/laser-engraver/creality-falcon2-series-troubleshooting/metallic-color-engraving-tutorial
+[lgrbl]: https://github.com/arkypita/LaserGRBL/issues/2114
+[xtool13]: https://support.xtool.com/article/1053
+[xtoolstr]: https://support.xtool.com/article/778
+[gf1]: https://community.glowforge.com/t/which-colours-for-cut-engrave-score/23707
+[gf2]: https://library.fgcu.edu/glowforge/formatting
+[ep1]: https://support.epiloglaser.com/laser-machine/zing/usage-and-operation/using-color-mapping/
+[ep2]: https://epiloglaser.com/assets/img/knowledge-base/tl-line-weights.htm
+[ruby]: https://troteclaser.com/en/helpcenter/software/ruby/setting-up-and-managing-material-parameters
