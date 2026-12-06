@@ -458,6 +458,7 @@ export const roAdmin = {
   'admin.util.plan.expirat': 'Expirat',
   'admin.util.plan.dezactivat': 'Dezactivat',
   'admin.util.plan.personal': 'Personal',
+  'admin.util.plan.abonament': 'Abonament',
   'admin.util.plan-proba': {
     one: 'Probă: încă {n} zi (până pe {data})',
     few: 'Probă: încă {n} zile (până pe {data})',

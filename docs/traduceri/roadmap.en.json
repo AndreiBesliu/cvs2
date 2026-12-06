@@ -361,6 +361,10 @@
       "ro": "Pe test, în Easy 3Draw, partea 3D: „Caută o piesă”, lângă file; scrie „con” sau „roata” și alege din piesele găsite (se deschid cu fila lor, iar rezultatele rămân); Escape sau o filă întorc galeria familiei; pe telefon, câmpul stă pe un rând al lui",
       "en": "On test, in Easy 3Draw, the 3D part: “Find a piece”, next to the tabs; type “con” or “roata” and pick from the pieces found (they open with their tab, and the results stay); Escape or a tab brings back the family’s gallery; on a phone, the field sits on a row of its own"
     },
+    "0cac8f3c522ae393": {
+      "ro": "Abonamentele și legătura cu Stripe",
+      "en": "Subscriptions and the Stripe connection"
+    },
     "0cbaf68fb8031356": {
       "ro": "**Planșele: «Din CSV…»** (fără mașină; ADR 0210 §4, răspunsurile 4 și 5 ale owner-ului, „Da, toate”; „Da, 11.4↑b”, la „Pornesc 11.4↑b («Din CSV…»), întâi cu unirea lui main?”). Întâi `main` adus în ramură (linia ancorelor și 12.1↑c-2; porțile pe codul unit, 404 / 404 e2e). Pe o piesă cu un text, **Din CSV…** face câte o plăcuță pe rândul unui tabel: un fișier `.csv` sau `.txt`, sau celulele lipite din Excel, cu separatorul și codarea (UTF-8 sau Windows-1250) găsite singure; fiecare câmp ia coloana cu același nume, altă coloană, o valoare sau numerotarea; **Fă din textul ales câmpul {Nume}** scrie acoladele în textul piesei (și al unei plăcuțe cu ramă). **Fă N plăcuțe** le face într-un pas, așezate pe foi ca la „Așază pe foi”; panoul spune câte s-au micșorat în casetă. Pornirea neschimbată (cu ușa 109,9 / 110), totalul 565,4 → 571,7 / 600. Otrăvurile: 34 / 34 pe codul final (26 unitare, 8 prin e2e; la prima rulare două echivalente, cu codul lor scos, și patru scăpate, cu probe noi). Rămâne 11.4↑c (textul care iese din plăcuță: roșu, avertismentul sau confirmarea la export). Pe canalul `plansele` al instanței de test.",
       "en": "**Sheets: «From CSV…»** (no machine; ADR 0210 §4, the owner’s answers 4 and 5, “Yes, all”; “Yes, 11.4↑b”, to “Shall I start 11.4↑b («From CSV…»), merging main first?”). First `main` brought into the branch (the anchors line and 12.1↑c-2; the gates on the merged code, 404 / 404 e2e). On a part with a text, **From CSV…** makes one plate per row of a table: a `.csv` or `.txt` file, or cells pasted from Excel, with the separator and the encoding (UTF-8 or Windows-1250) found automatically; each field takes the column with the same name, another column, a value or numbering; **Make the chosen text the field {Name}** writes the braces into the text of the part (also of a plate with a frame). **Make N plates** makes them in one step, arranged on sheets as with “Arrange on sheets”; the panel says how many were shrunk in their box. Startup unchanged (with the door 109.9 / 110), total 565.4 → 571.7 / 600. Mutations: 34 / 34 on the final code (26 unit, 8 through e2e; on the first run two equivalent ones, with their code removed, and four escaped, with new tests). 11.4↑c remains (the text coming out of the plate: red, the warning or the confirmation at export). On the `plansele` channel of the test instance."
@@ -1245,6 +1249,10 @@
       "ro": "Riglele, ghidajele, lipirea și alinierea",
       "en": "Rulers, guides, snapping and alignment"
     },
+    "2e0a5c3ae86e5d60": {
+      "ro": "Abonamentele, partea pură",
+      "en": "Subscriptions, the pure part"
+    },
     "2e1cf19d4b9aaece": {
       "ro": "Jog-ul, zero-ul și palparea pe mașina reală, cu placa de contact; transcrierea lor, rejucată pe emulator",
       "en": "Jog, zero and probing on the real machine, with the touch plate; their transcript, replayed on the emulator"
@@ -1877,6 +1885,10 @@
       "ro": "3.Cf-1 (alipirea la prinderi, ADR 0284)",
       "en": "3.Cf-1 (attaching at connections, ADR 0284)"
     },
+    "4462855352067bc6": {
+      "ro": "Profilul refolosit între copiile rigide ale unei piese",
+      "en": "The profile reused between rigid copies of a piece"
+    },
     "449772f5c59a39f9": {
       "ro": "Forma „cale” în document",
       "en": "The “path” shape in the document"
@@ -2260,10 +2272,6 @@
     "529382429846edbd": {
       "ro": "Cremaliera în atelierul Easy 3Draw",
       "en": "The rack in the Easy 3Draw workshop"
-    },
-    "52bf5a3bebab3608": {
-      "ro": "lucrul de zi cu zi după primul live",
-      "en": "day-to-day work after the first live"
     },
     "52ce6a0258a7b6b8": {
       "ro": "**Selecția cu dreptunghi, ca în CAD** (ADR 0059; „De le stanga la dreapta trebuie sa selectezi toata forma, de la dreapta la stanga se selecteaza toate formele/vectorii atinsi de selectie”). Un dreptunghi tras pe pânză de pe un loc gol: spre dreapta (fereastra, linie plină, albastră) alege doar formele cuprinse în întregime; spre stânga (intersecția, punctată, verde) alege formele al căror contur îl atinge, exact și pe arce și pe curbe. Shift + clic adaugă sau scoate o formă, Shift + tragere adaugă; un clic pe o formă dintr-o selecție multiplă o păstrează, iar tragerea le mută pe toate; alinierea între forme și distribuirea au devenit folosibile. Gestul stă în modulul editării, deci pornirea rămâne neschimbată (cu ușa 99,8 / 100); manualul (Selecția, Alinierea, Scurtăturile) e la zi, în ambele limbi. **Treceri:** (1) geometria (`src/geom/cadru.ts`) cu oracolul prin eșantionare pe 2 000 de contururi aleatoare și controlul negativ (arcul fără baleiaj cade), alegerea pură, gestul, probele e2e; (2) două date greșite în probă (o linie care chiar tăia dreptunghiul, o bandă care chiar atingea cercul), mutarea din pixelii mausului comparată cu toleranță; proba „bucata alegerii care nu vine” a prins că modulul editării importa bucata alegerii (fără ea, nu mai venea nici editarea): calculul formei de sub punct s-a mutat în `src/model/alegere.ts`, comun celor două.",
@@ -3797,9 +3805,17 @@
       "ro": "**PWA:** pornește fără rețea; actualizarea e oferită și blocată cât rulează un job; CSP fără `eval`, probat pe build-ul servit.",
       "en": "**PWA:** starts without a network; the update is offered and blocked while a job runs; CSP without `eval`, checked on the served build."
     },
+    "91a16931f160ca6b": {
+      "ro": "Transformarea traseelor calculate",
+      "en": "Transforming calculated toolpaths"
+    },
     "91d2824fd4986645": {
       "ro": "25.9↑",
       "en": "25.9↑"
+    },
+    "91d4def4d25ac061": {
+      "ro": "**Abonamentele, partea pură** (fără mașină; ADR 0400 §A, §C, §G, acceptat cu Q1–Q7; Q8–Q11 pe recomandare; în sesiunea cloud a liniei Abonamentelor, pe `wip/29.A-abonamente`). `shared/abonamente.ts`: forma catalogului (nivelurile, prețurile în cenți EUR, reducerile) și judecata lui, cu codurile greșelilor; catalogul de pornire (Hobby 9,99 / 99,99, Pro 19,99 / 199, Atelier 49,99 / 499; capabilitățile din Q2 a); abonamentul în vigoare cu grația (1 zi; anularea la capăt fără grație; plata eșuată, de la începutul perioadei neplătite); planul efectiv cu abonamentul. Capabilitățile noi `3d`, `planse`, `posturi-atelier`; planul `abonament` în drept (ținut de aplicație până la `pana`), în textele contului și în API-ul extensiilor. Proba întâi (`abonamente.test.ts`, 6 teste); otrăvurile `29.A-a`, 26 / 26 (`A.5` U01 mutată). Nimic pe server încă; editorul nu importă catalogul.",
+      "en": "**Subscriptions, the pure part** (no machine; ADR 0400 §A, §C, §G, accepted with Q1–Q7; Q8–Q11 on the recommendation; in the cloud session of the Subscriptions line, on `wip/29.A-abonamente`). `shared/abonamente.ts`: the shape of the catalog (the tiers, the prices in EUR cents, the discounts) and its judgment, with the codes of the errors; the starting catalog (Hobby 9.99 / 99.99, Pro 19.99 / 199, Workshop 49.99 / 499; the capabilities from Q2 a); the subscription in force with the grace period (1 day; cancellation at period end without grace; a failed payment, from the start of the unpaid period); the effective plan with the subscription. The new capabilities `3d`, `planse`, `posturi-atelier`; the `abonament` plan in the entitlement (kept by the app until `pana`), in the account texts and in the extensions API. The test first (`abonamente.test.ts`, 6 tests); mutations `29.A-a`, 26 / 26 (`A.5` U01 moved). Nothing on the server yet; the editor does not import the catalog."
     },
     "91ec5d7c1c4bb944": {
       "ro": "**Calculul CAM în bazinul de workere, adus din etapa 4** (fără mașină; ADR 0109; „vreau o subsesiune care sa lucreze la inca ceva la care poate sa lucreze fara sa afecteze celelalte sesiuni”: o sesiune paralelă, în worktree-ul ei, cu felia aleasă de sesiunea părinte; pe plafon, „1”). Exportul (CAM-ul, postul, SHA-256, rezumatul, mutările simulării), „Arată traseul”, timpul din cip și programul vederii 3D se calculează în workerul CAM, câte unul pe calcul, oprit la capăt: pe firul principal, pânza nu mai stă (în Edge, pe 2 304 de forme: la T, cel mai lung gol 633–683 ms → sub 233 ms; la export, ~1,2 s de pânză oprită → niciun gol peste 100 ms cât calculează). Un document schimbat anulează calculul traseului, iar workerul lui se oprește. Programul IR vine împachetat în tablouri transferate și se despachetează exact. Același G-code, octet cu octet: corpusul (14 documente, 25 de seturi de parametri, toate felurile de lucrare, toate posturile și strategiile), plăcile 1 și 2, Edge față de Node. Workerul are copia lui de cavalier și de geometrie (72,7 kB), deci plafonul total 400 → 450 kB, decizia owner-ului; totalul 374,4 → 411,8 / 450, pornirea 97,4 → 97,3 / 110. **Treceri:** (1) pe 29.10, măsurătoarea la poarta mărimii (workerul 70,2 kB; totalul 410,8 / 400, iar pragul de jos, cu postul și estimarea scoase și ele, 401,9), oprirea cu întrebarea, „1”; codecul, protocolul și bazinul, apoi pauza pe ramură. (2) pe 30.10, legăturile (exportul, traseul, cipul timpului, vederea 3D, anularea), regula de import, poarta (CAM-ul doar în worker) și probele. E2e-ul a găsit că Edge 156 și Node 26 diferă pe ultimul bit al funcțiilor matematice (`sin`, `cos`, `atan2`…): dublele CAM-ului diferă cu cel mult 4,65e-7 mm pe curbe, sub rotunjirea G-code-ului (octeții rămân identici); proba compară acum workerul cu același cod pe firul principal (bit cu bit) și cu Node (octeții; dublele în 1e-6 mm). Otrăvurile: 27 / 27 (C07, K01 și K02 au scăpat întâi: probe noi, pauza de 2,001 s și tăietura sub foaie).",
@@ -4389,6 +4405,10 @@
       "ro": "**Desenele fundului plat și ale incrustației în V; lemnul din jurul dopului pe cartonașe** (fără mașină; ADR 0290, „Implementarea 28.8↑d-1”; prima parte a lui 28.8↑d, banda în d-2). Secțiunea V-carve-ului: pereții la D·tan(θ/2) de contur, ca lucrarea, apoi fundul plat al frezei drepte (de la 2·D·tan(θ/2) lățime), inelele V ale unei incrustații fără ea, ori lemnul rămas. Secțiunea incrustației: dopul întors oprit la S = D − g, jocul g, spațiul H, contactul pereților și marginea, ca valorile pe hârtie. Fața coborâtă / banda, cartonașe cu poze. **Găsit pe drum:** frezele apăreau la sutime în desene (Ø 3,18 pentru 3,175), și în desenul frezei din 28.8↑b-1; acum la miime. **Probele:** 2 unitare noi (peretele față de `traseuVcarve`, valorile față de `valoriIncrustatie`), 1 e2e nouă, probele incrustației pe cartonașe; rapidul local 10 055 / 0. **Otrăvurile:** `28.8d1.py`, 15 / 15 (7 unitare, 8 e2e). **Mărimea:** totalul 812,7 / 900 (+1,3 kB), pornirea neschimbată.",
       "en": "**The flat-bottom and V inlay drawings; the wood around the plug as cards** (no machine; ADR 0290, “Implementation of 28.8↑d-1”; the first part of 28.8↑d, the band in d-2). The V-carve section: the walls D·tan(θ/2) from the contour, as the program cuts them, then the straight bit's flat bottom (from 2·D·tan(θ/2) wide), the V rings of an inlay without it, or the wood that stays. The inlay section: the turned plug stopping at S = D − g, the gap g, the space H, the walls' contact and the margin, as the values on paper. Lowered face / band, picture cards. **Found along the way:** the bits showed at hundredths in the drawings (Ø 3.18 for 3.175), the bit drawing from 28.8↑b-1 too; now at thousandths. **Probes:** 2 new unit ones (the wall against `traseuVcarve`, the values against `valoriIncrustatie`), 1 new e2e one, the inlay probes on the cards; the local fast tier 10,055 / 0. **Poisons:** `28.8d1.py`, 15 / 15 (7 unit, 8 e2e). **Size:** total 812.7 / 900 (+1.3 kB), startup unchanged."
     },
+    "a8b4d1d2523312c7": {
+      "ro": "**Profilul refolosit între copiile rigide ale unei piese** (mișcă mașina, la 1e−9 mm; ADR 0183 §2, acceptat cu 1a–4a; ramura `wip/10.5-trasee`, din `main` `46d923f`). Între instanțele aceleiași piese mutate sau rotite (fără oglindire), decalarea conturului se calculează o dată și se transformă, cu garda conturului; restul lucrării rulează pe fiecare copie. Oracolul pe IR: copia mutată, rotită și oglindită, pe hârtie; refolosirea față de recalcul, la 1e−9 mm, pe corpusul CAM cu copii rotite. **Refolosirea e oprită implicit:** la 1e−9 mm, o coordonată pe jumătatea zecimalei se rotunjește uneori în partea cealaltă (placa 11, 167 de linii; 5 programe ale corpusurilor de lipire, cu amprentele 417570d fixate), deci programele rămân octet cu octet; pornirea ei e întrebarea 5 din ADR 0183, pentru owner. Otrăvurile: 10.5a 9 / 9. Porțile: vezi raportul.",
+      "en": "**The profile reused between rigid copies of a piece** (moves the machine, within 1e−9 mm; ADR 0183 §2, accepted with 1a–4a; branch `wip/10.5-trasee`, from `main` `46d923f`). Between instances of the same piece that are moved or rotated (without mirroring), the contour offset is computed once and transformed, with the contour guard; the rest of the work runs on each copy. The oracle on the IR: the moved, rotated and mirrored copy, on paper; reuse against recomputation, within 1e−9 mm, on the CAM corpus with rotated copies. **Reuse is off by default:** within 1e−9 mm, a coordinate on half of the decimal sometimes rounds the other way (plate 11, 167 lines; 5 programs of the snapping corpora, with the pinned 417570d fingerprints), so programs stay byte for byte; turning it on is question 5 of ADR 0183, for the owner. Poisons: 10.5a 9 / 9. Gates: see the report."
+    },
     "a8c6fcf54296f16d": {
       "ro": "Loc în bugetul JavaScript",
       "en": "Room in the JavaScript budget"
@@ -4476,6 +4496,10 @@
     "ab4fdc05ccd5a0f1": {
       "ro": "Lumina pe culori",
       "en": "Lighting on colours"
+    },
+    "ab54d426da7cdaa8": {
+      "ro": "**Golul nu iese din formă; plin și cu locașuri, octet cu octet** (fără mașină; cele două mărunțișuri din recenzia lui 3.Cw, 47548121041, puse de sesiunea principală în felia următoare a liniei; la „continua cu felia urmatoare din nota liniei” al owner-ului, 06.12; ADR 0343, precizarea din 06.12; Easy 3Draw 18.60.0). **(1)** Pătratul fiecărei celule era în material, dar golul a două celule vecine trecea și peste fâșia de 0,2 mm dintre pătratele lor: o fantă de 0,1 mm pe linia dintre ele lăsa plasa deschisă (8 muchii fără pereche), o gaură mică acolo ieșea plină jos. Acum două celule vecine își unesc golul doar unde bucata lui dintre ele e toată în material, altfel rămâne peretele dintre ele (ca între două cărămizi puse alături, fără știftul mic); patru celule au tub doar unde nodul e unit și în material, altfel un stâlp, cu știfturile mici. Fără nicio bucată tăiată, golul se face ca în 18.59.0 (octet cu octet), altfel pe o grilă de două ori mai deasă. **(2)** Proba „cu locașuri, cea din 18.58.0” compară acum chiar cu motorul din 18.58.0: amprentele a 12 forme de probă, cu și fără știfturi, luate cu motorul scos din git (`ajutor-forma-cvs2.ts`); fundul gol fără tăieturi, față de 18.59.0. Probele, scrise întâi și văzute căzând pe motorul din 18.59.0: fantele de 0,1 și 0,01 mm și gaura de 0,1 mm pe linia dintre celule (pe ambele axe), gaura din nod, fanta doar pe rândul de jos, 40 de forme la întâmplare (din sămânță). Sonda locală: 600 de forme fără tăieturi, octet cu octet ca în 18.59.0 (cu un singur drum, 80 diferă doar prin ordinea triunghiurilor, deci două drumuri); 1 200 cu tăieturi, plasa închisă. Otrăvurile: `3.Cw-2.py`, 16 / 16, din prima (L01 și L02, aceeași piesă cu alți octeți, le prind doar amprentele noi: proba veche le scăpa); ancorele mutate în `3.Cw.py` (F01, F02, F03, F05) și `3.Cq.py` (M05), rulate din nou: prinse. Doar pachetul extensiei.",
+      "en": "**The hollow stays inside the shape; plain and with sockets, byte for byte** (no machine; the two minor findings of the 3.Cw review, 47548121041, put by the main session into the line's next slice; at the owner's „continua cu felia urmatoare din nota liniei” (“go on with the next slice in the line note”), 06.12; ADR 0343, the clarification of 06.12; Easy 3Draw 18.60.0). **(1)** Each cell's square was in material, but the hollow of two neighbouring cells also ran over the 0.2 mm strip between their squares: a 0.1 mm slot on the line between them left the mesh open (8 edges without a pair), and a small hole there came out filled at the bottom. Now two neighbouring cells join their hollow only where the piece of it between them is entirely in material; otherwise the wall between them stays (as between two bricks placed side by side, without the small pin); four cells get a tube only where the node is joined and in material, otherwise a pillar, with the small pins. With no piece cut, the hollow is made as in 18.59.0 (byte for byte); otherwise on a grid twice as dense. **(2)** The “with sockets, the one from 18.58.0” test now really compares with the 18.58.0 engine: the fingerprints of 12 test shapes, with and without studs, taken with the engine pulled out of git (`ajutor-forma-cvs2.ts`); the hollow bottom without cuts, against 18.59.0. The tests, written first and seen failing on the 18.59.0 engine: the 0.1 and 0.01 mm slots and the 0.1 mm hole on the line between cells (on both axes), the hole in the node, the slot on the bottom row only, 40 random shapes (seeded). Local probe: 600 shapes without cuts, byte for byte as in 18.59.0 (with a single path, 80 differ only in the order of the triangles, hence two paths); 1,200 with cuts, the mesh closed. Poisons: `3.Cw-2.py`, 16 / 16, at the first run (L01 and L02, the same part with other bytes, are caught only by the new fingerprints: the old test missed them); anchors moved in `3.Cw.py` (F01, F02, F03, F05) and `3.Cq.py` (M05), run again: caught. Only the extension package."
     },
     "ab63838d337db906": {
       "ro": "Tichetele, configurarea, fișa de lucru, șabloanele, copiile în cloud",
@@ -4820,6 +4844,10 @@
     "b842229b4b9f8e94": {
       "ro": "Booleanul",
       "en": "The boolean"
+    },
+    "b86f23a63003505f": {
+      "ro": "Golul nu iese din formă; plin și cu locașuri, octet cu octet",
+      "en": "The hollow stays inside the shape; plain and with sockets, byte for byte"
     },
     "b89668c00070b90f": {
       "ro": "Planificatorul Trenuleț ca extensie",
@@ -6076,10 +6104,6 @@
     "eb4b7358cb95c183": {
       "ro": "Relief din imagine; Alinierea pixelilor; Litofanie; Combinarea; Rezoluția 4000²; Straturi; Relief ↔ 16 biți (Degroșarea și Finisarea pornesc, pe relief)",
       "en": "Relief from an image; Pixel alignment; Lithophane; Combining; 4000² resolution; Layers; Relief ↔ 16 bits (Roughing and Finishing start, on relief)"
-    },
-    "eb51b242bf964a3d": {
-      "ro": "Copia locală a aplicației vechi, verificată pe calculatorul de la mașină (decizia 8)",
-      "en": "A local copy of the old app, checked on the computer at the machine (decision 8)"
     },
     "eb6c07717df496b3": {
       "ro": "Piesele puse de mai multe ori, la tăiere și la conversie",

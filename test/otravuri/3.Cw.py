@@ -31,16 +31,16 @@ o('J01', LG, 'alegere === "tuburi" && h >= grosimeGol() - 1e-9', 'alegere === "t
 o('J02', LG, '    const nevoieJos = jos === "tuburi" ? celulaGol() : razaLocasForma() + STIFT_FORMA_PERETE;',
   '    const nevoieJos = razaLocasForma() + STIFT_FORMA_PERETE;', 'gol', 'celula judecată cât un locaș')
 # --- motorul: golul
-o('F01', LG, 'insetRectiliniu(b, P.joc_lateral + P.perete - e.joc)', 'insetRectiliniu(b, P.perete - e.joc)', 'gol',
+o('F01', LG, '    const d = P.joc_lateral + P.perete - e.joc;', '    const d = P.perete - e.joc;', 'gol',
   'peretele fără jocul de 0,1 (golul mai larg, știftul nu mai e atins)')
-o('F02', LG, 'insetRectiliniu(b, P.joc_lateral + P.perete - e.joc)', 'insetRectiliniu(b, P.joc_lateral + P.perete - 0.1)', 'gol',
+o('F02', LG, '    const d = P.joc_lateral + P.perete - e.joc;', '    const d = P.joc_lateral + P.perete - 0.1;', 'gol',
   'peretele nu urmează calibrarea')
-o('F03', LG, '      if (tuburi.has(cheie(a, b)) || !(are(a - 1, b - 1) && are(a, b - 1) && are(a - 1, b) && are(a, b))) continue;',
-  '      if (tuburi.has(cheie(a, b)) || !(are(a, b - 1) && are(a - 1, b) && are(a, b))) continue;', 'gol', 'tub și între trei celule')
+o('F03', LG, '      if (oriz.has(cheie(a - 1, b - 1)) && oriz.has(cheie(a - 1, b)) && vert.has(cheie(a - 1, b - 1)) && vert.has(cheie(a, b - 1)) &&',
+  '      if (oriz.has(cheie(a - 1, b - 1)) && vert.has(cheie(a - 1, b - 1)) &&', 'gol', 'tub și între trei celule')
 o('F04', LG, '    const ro = P.tub_contact - e.joc, rp = (s / 2 - P.stift_d / 2) - e.joc, tuburi = new Set<string>();',
   '    const ro = P.tub_contact - 0.1, rp = (s / 2 - P.stift_d / 2) - e.joc, tuburi = new Set<string>();', 'gol', 'tubul nu urmează calibrarea')
-o('F05', LG, "      if (are(i + 1, j) && !tuburi.has(cheie(i + 1, j)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));",
-  "      if (are(i + 1, j)) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));", 'gol', 'știfturi mici și lângă tuburi')
+o('F05', LG, "      if (oriz.has(cheie(i, j)) && !tuburi.has(cheie(i + 1, j)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));",
+  "      if (oriz.has(cheie(i, j))) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));", 'gol', 'știfturi mici și lângă tuburi')
 o('F06', LG, '    tri.push(...prismaGauri(q, gauri, h - P.sus, h));\n', '    tri.push(...prismaGauri(q, gauri, h - 0.5, h));\n', 'gol',
   'un gol între pereți și capac')
 o('F07', LG, '    cs.forEach((c, i) => { if (adanc(i) % 2 === 0) tri.push(', '    cs.forEach((c, i) => { if (adanc(i) === 0) tri.push(', 'gol',

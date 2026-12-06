@@ -3,7 +3,7 @@
  * necunoscut, nu inventat), cu planul de arătat la ora citirii și planul văzut, trimis înapoi la o schimbare.
  */
 import { dreptBun, type Plan } from '../../../shared/conturi.ts';
-import { estePlanTinut, planEfectiv, type PlanTinut, type PlanVazut } from '../../../shared/conturiPlan.ts';
+import { estePlanTinut, planEfectiv, type PlanFaraAbonament, type PlanTinut, type PlanVazut } from '../../../shared/conturiPlan.ts';
 import { dataDin } from '../erori/date.ts';
 
 /** Câte conturi aduce lista, cele mai noi întâi (căutarea pe server vine în 14.D↑). */
@@ -43,6 +43,6 @@ export function contDin(uid: string, d: Date_): ContClient {
 }
 
 /** Planul de arătat acum: al personalului, altfel cel efectiv, din planul ținut (o probă trecută e expirată). */
-export function planAfisat(c: ContClient, acum: number): Plan {
+export function planAfisat(c: ContClient, acum: number): PlanFaraAbonament {
   return c.personal ? 'personal' : planEfectiv(c.plan, c.probaPana?.getTime() ?? null, false, acum);
 }

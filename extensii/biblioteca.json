@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.60.0",
+          "data": "2026-12-06",
+          "ro": "La „Dedesubt: Gol, cu tuburi”, golul nu mai iese din formă când o fantă sau o gaură foarte îngustă stă între două celule: acolo rămâne un perete între ele, ca între două cărămizi puse alături.",
+          "en": "With “Underside: Hollow, with tubes”, the hollow no longer leaves the shape when a very narrow slot or hole sits between two cells: a wall stays between them there, as between two bricks side by side."
+        },
+        {
           "versiune": "18.59.0",
           "data": "2026-12-05",
           "ro": "La „Din cvs2”, „Dedesubt: Gol, cu tuburi”: sub formă, fundul unei cărămizi LEGO, cu pereți și tuburi, sub celulele de 8 × 8 mm care încap întregi; forma se prinde peste știfturi și decalat. Cere cel puțin 3,1 mm grosime.",
@@ -304,8 +310,8 @@
           }
         }
       ],
-      "versiune": "18.59.0",
-      "continut": "aeb161b8b118d93ee6fed0da11b673fcbe641e124eab3448ab539660bc1177fb"
+      "versiune": "18.60.0",
+      "continut": "a3af92e26aba63ce3d6d95edd6230d50540bbebd71d2fe78738d3369bfa1828b"
     }
   ]
 }

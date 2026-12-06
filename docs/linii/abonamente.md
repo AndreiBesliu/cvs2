@@ -1,0 +1,46 @@
+# Abonamentele și Stripe (29.A↑, ADR 0400–0409)
+
+_cncvs2, legătura cu Stripe și panoul de abonamente, felia 29.A↑ adusă din etapa 29 („Facturarea (Stripe în mod de test)
+și partea legală”): ramura `wip/29.A-abonamente` (din `main`, 06.12), ADR-urile 0400–0409, canalul `abonamente`; PORNITĂ pe
+06.12, la cuvântul owner-ului; întâi ADR 0400 propus, cu întrebările, apoi codul_
+
+Pornită pe 06.12.2026. Owner-ul a cerut publicarea pe live („merge pe live acum”), apoi, la întrebarea despre comutare:
+„pentru live, vreau sa facem intai si legatura cu Stripe si panoul de abonamente”. Deci comutarea pe live (3.9) vine după
+felia aceasta.
+
+## Ce e deja hotărât
+
+- **Modelul** (`BRIEF.md` §4): mai multe niveluri de la start, toate cu abonament; proba de 14 zile fără card.
+- **Ce conține fiecare nivel:** se decide înaintea codului de facturare, fără implicit (`PLAN.md` §8.2, decizia 23). Linia
+  propune, owner-ul hotărăște.
+- **Stripe** (`BRIEF.md` §4, §7): aceleași produse ca în ediția întâi (catalogul de test: 9,99 / 19,99 / 49,99 pe lună și
+  99,99 / 199 / 499 pe an); plata se construiește și se probează în modul de test; contul live e blocat pe CAEN, deci live-ul
+  nu încasează până atunci.
+- **Capabilitățile** (ADR 0116): planul dă capabilitățile, dintr-un singur catalog, calculat doar pe server (proba, gratuit,
+  personal azi; `shared/conturi.ts`, `shared/conturiPlan.ts`). Exportul G-code și senderul se blochează prin convenție în
+  client; cloud-ul și AI-ul, pe server.
+- **Pe proiectul live** (inventarul din `docs/etape/etapa-03.md`): extensiile `firestore-stripe-payments` și
+  `firestore-send-email` rămân, neatinse de publicarea noastră.
+- **Adminul P3** (`docs/faza2/admin/RAPORT.md`): veniturile (MRR din catalogul unic, eticheta TEST), cozile de eșecuri,
+  verificările Stripe.
+
+## Starea
+
+- **06.12: ADR 0400 propus, apoi acceptat** (unirea 145): Q1 a, Q2 a (cu `3d`, `planse`, `posturi-atelier`), Q3 a, **Q4: 1 zi
+  de grație, setabilă din admin**, Q5 a, Q6 a. La Q7, owner-ul vrea să facă reducerile, prețurile și nivelurile noi din
+  `/admin`, fără Stripe: catalogul stă în Firestore, scris doar de owner, dus în Stripe de server (ADR 0400 §G), cu
+  întrebările Q8–Q11 (abonații existenți la un preț nou, un nivel cu abonați, reducerile, cine scrie catalogul).
+- **Pașii owner-ului** (în ADR, „Ce face owner-ul”): cheia restrânsă de test (cu Products, Prices, Coupons, Promotion Codes)
+  și secretul webhook-ului în Secret Manager pe `cncvectorstudio-test`, portalul clientului configurat; prețurile nu se mai
+  fac de mână în Stripe.
+- **Nesigur, de citit:** dacă proiectul de test are extensia Stripe și produsele ediției întâi (sesiunea cloud n-are
+  acreditări Firebase).
+
+## Ce rămâne
+
+- **06.12: 29.A↑a gata** (pur, în `shared/`): catalogul, judecata lui, catalogul de pornire, planul cu abonamentul și grația,
+  capabilitățile noi; otrăvurile 26 / 26.
+- **06.12: Q8–Q11 au răspuns** (unirea 146): Q8 a, Q9: abonații anunțați de schimbare (ADR 0400 §G 21a), Q10 a, Q11 b
+  (`abonamente.administreaza`).
+
+Feliile 29.A↑b–g din ADR 0400; urmează 29.A↑b (catalogul pe server și în Stripe, pe emulatoare, cu Stripe fals).

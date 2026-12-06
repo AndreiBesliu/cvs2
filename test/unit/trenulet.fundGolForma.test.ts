@@ -13,6 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { L, plasa, plin, muchiiFaraPereche, type P3, type Piesa } from './ajutor-plasa-lego.ts';
+import { FORME, amprentaForme } from './ajutor-forma-cvs2.ts';
 
 type Prindere = { fel: string; p: P3; d: P3; lung: number; orb?: boolean };
 type Locuri = { stifturi: [number, number][]; locasuri: [number, number][]; grosimeMinima: number };
@@ -195,16 +196,145 @@ test('plasa: închisă, fără fețe întoarse, fără muchii împărțite într
   }
 });
 
-test('fără „Gol, cu tuburi”, forma e cea de azi; cu locașuri, cea din 18.58.0', () => {
+test('orice altă alegere a lui „Dedesubt” dă forma plină, ca „Plin”', () => {
   const c = [drept(0, 0, 20, 12)];
   for (const stifturi of ['nu', 'da']) {
     const azi = L.construieste({ tip: 'dinCvs2', contururi: c, grosime: 3.2, stifturi }) as Cu;
-    for (const locasuri of ['nu', undefined, 'altceva', 'Tuburi']) {
+    for (const locasuri of ['nu', undefined, 'altceva', 'Tuburi', 'Da']) {
       const p = L.construieste({ tip: 'dinCvs2', contururi: c, grosime: 3.2, stifturi, locasuri }) as Cu;
-      assert.deepEqual(simplu(p.tri), simplu(azi.tri));
-      assert.deepEqual(simplu(p.prinderi), simplu(azi.prinderi));
+      assert.deepEqual(simplu(p.tri), simplu(azi.tri), String(locasuri));
+      assert.deepEqual(simplu(p.prinderi), simplu(azi.prinderi), String(locasuri));
     }
   }
+});
+
+// Amprentele de mai jos sunt ale motorului dinaintea feliei: „nu” și „da”, cu motorul din 18.58.0 (`1202534a^`, 3.Cv), iar
+// „tuburi”, cu cel din 18.59.0 (`1202534a`, 3.Cw), scoase din git (`git archive <commit> extensii/trenulet/sursa`) și puse
+// prin `amprentaForme`, cu `teste/incarca.js` al lor. O amprentă nouă se ia la fel, de la versiunea care o fixează, nu din
+// codul de azi.
+test('plin și cu locașuri, forma e cea din 18.58.0; fundul gol fără fâșii tăiate, cel din 18.59.0, octet cu octet', () => {
+  // formele de probă au celule (afară de cea prea subțire), deci amprenta trece chiar prin locașuri și prin fundul gol
+  for (const f of FORME) for (const locasuri of ['da', 'tuburi']) {
+    const n = simplu((L.construieste({ tip: 'dinCvs2', grosime: 3.2, ...f, locasuri }) as Cu).prinderi).filter((q) => q.fel === 'locas').length;
+    assert.equal(n > 0, f.nume !== 'prea subțire', `${f.nume}, ${locasuri}: ${n} locuri dedesubt`);
+  }
+  assert.equal(amprentaForme(L, 'nu'), '23e1d0a6858f386d9edcb3ed93fdbf46a4289bd6e063a060179706121fdce30d');
+  assert.equal(amprentaForme(L, 'da'), 'fd2620e9882b33550402a6b62ac9c9a03944ee18c70da912bac3c82c5bb34496');
+  assert.equal(amprentaForme(L, 'tuburi'), 'fe736a997a6727d5ba98a08b78376bf9ad6849acb49474a6b26275667fabdbec');
+});
+
+/** O formă cu tăietura pe linia dintre două celule, pe x (celulele una lângă alta) sau, întoarsă, pe y (una peste alta). */
+const pe = (ax: 'x' | 'y') => ([x, y]: [number, number]): [number, number] => (ax === 'x' ? [x, y] : [y, x]);
+/** Plasa e închisă, fără fețe întoarse și fără muchii împărțite între corpuri. */
+function inchisa(p: Cu, cine: string) {
+  const r = plasa(p.tri);
+  assert.deepEqual([r.deschise, r.negative], [0, 0], `${cine}: plasa`);
+  assert.equal(muchiiFaraPereche(p), 0, `${cine}: muchiile fără pereche`);
+}
+
+test('golul nu iese din formă: o fantă sau o gaură mai îngustă de 0,2 mm între două celule lasă un perete între ele', () => {
+  // pe hârtie: celulele de la 4 și 12 au golurile de la 1,5 la 6,5 și de la 9,5 la 14,5; între ele, peretele de la 6,5 la 9,5
+  // (ca între două cărămizi 1 × 1 puse alături), fără știftul mic (care ar sta la mijlocul laturii, în tăietură); tăietura
+  // trece prin perete, de jos până sus
+  const cazuri: [string, [number, number][][], 'x' | 'y', [number, number]][] = [
+    ['fanta de 0,1 de jos', [[[0, 0], [7.95, 0], [7.95, 5], [8.05, 5], [8.05, 0], [16, 0], [16, 8], [0, 8]]], 'x', [8, 4]],
+    ['fanta de 0,01 de sus', [[[0, 0], [16, 0], [16, 8], [8.005, 8], [8.005, 3], [7.995, 3], [7.995, 8], [0, 8]]], 'x', [8, 4]],
+    ['gaura de 0,1 din fâșie', [drept(0, 0, 16, 8), drept(7.95, 3.95, 8.05, 4.05)], 'x', [8, 4]],
+    ['fanta de 0,1 din stânga, între două celule una peste alta', [[[0, 0], [8, 0], [8, 16], [0, 16], [0, 8.05], [5, 8.05], [5, 7.95], [0, 7.95]]], 'y', [8, 4]],
+  ];
+  for (const [cine, c, ax, taietura] of cazuri) {
+    const t = pe(ax), p = forma(c);
+    inchisa(p, cine);
+    assert.deepEqual(locuri(p, 'locas'), [t([4, 4]), t([12, 4])].sort((a, b) => a[1] - b[1] || a[0] - b[0]), cine);
+    for (const z of [0.5, 1.5, 2.5, 3]) assert.equal(plin(p, [...t(taietura), z] as P3), false, `${cine}: tăietura trece la ${z} mm`);
+    // la (8,5, 6), azi (fără perete) e golul de lângă știftul mic
+    assert.deepEqual([[6.4, 2], [6.6, 2], [9.4, 2], [9.6, 2], [8.5, 6]].map((q) => plin(p, [...t(q as [number, number]), 1] as P3)),
+      [false, true, true, false, true], `${cine}: peretele dintre celule, de la 6,5 la 9,5`);
+    for (const q of [t([4, 4]), t([12, 4])]) assert.ok(tinut(p, q), `${cine}: știftul de sub ${q} e ținut din două părți`);
+  }
+});
+
+test('în nodul a patru celule, o gaură mai mică de 0,2 mm: fără tub, cu un stâlp și știfturile mici; gaura trece', () => {
+  // pe hârtie: golul nu cuprinde pătratul de la 6,5 la 9,5 din jurul nodului (stâlpul, străbătut de gaură); fără tub, între
+  // două celule vecine stă știftul mic, de rază 1,5, la mijlocul laturii
+  const p = forma([drept(0, 0, 16, 16), drept(7.95, 7.95, 8.05, 8.05)]);
+  inchisa(p, 'gaura din nod');
+  assert.deepEqual(locuri(p, 'locas'), grila([4, 12], [4, 12]));
+  for (const z of [0.5, 1.5, 2.5, 3]) assert.equal(plin(p, [8, 8, z]), false, `gaura trece la ${z} mm`);
+  // stâlpul: plin la 9,4 (în tubul de azi, golul lui); fără tub: gol la 2,75 de nod, pe diagonală (azi, peretele tubului),
+  // departe de știfturile mici
+  assert.deepEqual([[9.4, 8, 1], [9.6, 8, 1], [9.94, 9.94, 1], [8, 9.4, 1], [6.6, 6.6, 1]].map((q) => plin(p, q as P3)), [true, false, false, true, true]);
+  // știfturile mici, la (8, 4), (4, 8), (12, 8) și (8, 12)
+  for (const [x, y] of [[8, 4], [4, 8], [12, 8], [8, 12]] as const) {
+    assert.equal(plin(p, [x, y, 1]), true, `știftul mic de la (${x}, ${y})`);
+    // dincolo de știftul mic, spre perete (la 1,8 de mijlocul lui, departe de nod), golul fâșiei
+    assert.equal(plin(p, [x + (x - 8) * 0.45, y + (y - 8) * 0.45, 1]), false, `golul de lângă știftul mic de la (${x}, ${y})`);
+  }
+  for (const q of locuri(p, 'locas')) assert.ok(tinut(p, q), `știftul de sub ${q} e ținut din două părți`);
+});
+
+test('o fantă doar pe rândul de jos: peretele doar acolo; tubul din nodul întreg rămâne, cel de lângă fantă nu', () => {
+  // 24 × 16, șase celule; fanta de 0,1, de jos până la 5, pe linia x = 16 (între celulele de la 12 și 20, pe rândul de jos)
+  const p = forma([[[0, 0], [15.95, 0], [15.95, 5], [16.05, 5], [16.05, 0], [24, 0], [24, 16], [0, 16]]]);
+  inchisa(p, 'fanta pe rândul de jos');
+  assert.deepEqual(locuri(p, 'locas'), grila([4, 12, 20], [4, 12]));
+  for (const z of [0.5, 1.5, 2.5, 3]) assert.equal(plin(p, [16, 4, z]), false, `fanta trece la ${z} mm`);
+  // tubul de la (8, 8), ca în cărămidă; la (16, 8), stâlpul de la 14,5 la 17,5 în locul tubului
+  assert.deepEqual([[8, 8, 1], [8 + 2.75, 8, 1]].map((q) => plin(p, q as P3)), [false, true], 'tubul de la (8, 8)');
+  assert.deepEqual([[16, 8, 1], [16 + 1.94, 8 + 1.94, 1]].map((q) => plin(p, q as P3)), [true, false], 'stâlpul de la (16, 8)');
+  // jos, peretele dintre celulele de la 12 și 20; sus, golul trece de la o celulă la alta, cu știftul mic la (16, 12)
+  assert.deepEqual([[14.4, 2, 1], [14.6, 2, 1], [17.4, 2, 1], [17.6, 2, 1]].map((q) => plin(p, q as P3)), [false, true, true, false], 'peretele de jos');
+  assert.deepEqual([[16, 12, 1], [16, 14, 1], [16, 10, 1]].map((q) => plin(p, q as P3)), [true, false, false], 'sus, știftul mic și golul');
+  for (const q of locuri(p, 'locas')) assert.ok(tinut(p, q), `știftul de sub ${q} e ținut din două părți`);
+});
+
+test('la întâmplare: fante și găuri înguste pe liniile dintre celule; plasa închisă, nimic în afara formei, gaura trece', () => {
+  // dreptunghiuri de 2–4 × 1–3 celule, cu 1–3 tăieturi de 0,005–0,19 mm pe liniile grilei: fante dintr-o margine, de lungime
+  // oarecare, sau găuri mici în fâșii și în noduri; din sămânță, aceleași la fiecare rulare
+  let seed = 20261206;
+  const r = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  let cuNod = 0, cuFanta = 0;
+  for (let k = 0; k < 40; k++) {
+    const nx = 2 + Math.floor(r() * 3), ny = 1 + Math.floor(r() * 3), W = 8 * nx, H = 8 * ny;
+    const ext: [number, number][] = [[0, 0], [W, 0], [W, H], [0, H]], gauri: [number, number][][] = [];
+    const gol: [number, number, number, number][] = [];   // dreptunghiurile tăiate, de verificat (x0, y0, x1, y1)
+    // tăieturile nu se ating între ele (contururile din cvs2 nu se încrucișează)
+    const atinge = (a: number, b: number, c: number, d: number) => gol.some(([e, f, g, h]) => a < g + 0.3 && c > e - 0.3 && b < h + 0.3 && d > f - 0.3);
+    for (let t = 0, n = 1 + Math.floor(r() * 3); t < n; t++) {
+      const w = 0.005 + r() * 0.185;
+      if (r() < 0.5 && nx > 1) {
+        // fantă de jos, pe linia x = 8i, până la y = L
+        const x = 8 * (1 + Math.floor(r() * (nx - 1))), L = 1 + r() * (H - 2);
+        if (atinge(x - w / 2, 0, x + w / 2, L)) continue;
+        const i = ext.findIndex(([px, py], m) => py === 0 && ext[m + 1]![1] === 0 && px < x && ext[m + 1]![0] > x);
+        if (i < 0) continue;
+        ext.splice(i + 1, 0, [x - w / 2, 0], [x - w / 2, L], [x + w / 2, L], [x + w / 2, 0]);
+        gol.push([x - w / 2, 0, x + w / 2, L]);
+        cuFanta++;
+      } else {
+        // gaură mică pe un nod sau la mijlocul unei laturi dintre două celule
+        const i = 1 + Math.floor(r() * Math.max(1, nx - 1)), j = Math.floor(r() * (ny + 1)) * (ny > 1 ? 1 : 0);
+        const x = Math.min(W - 1, 8 * i), y = ny > 1 && r() < 0.5 && j > 0 && j < ny ? 8 * j : 8 * Math.floor(r() * ny) + 4;
+        if (atinge(x - w / 2, y - w / 2, x + w / 2, y + w / 2)) continue;
+        gauri.push(drept(x - w / 2, y - w / 2, x + w / 2, y + w / 2));
+        gol.push([x - w / 2, y - w / 2, x + w / 2, y + w / 2]);
+        if (y % 8 === 0) cuNod++;
+      }
+    }
+    const p = forma([ext, ...gauri], { stifturi: r() < 0.5 ? 'da' : 'nu' });
+    const cine = `forma ${k} (${nx} × ${ny}, ${gol.length} tăieturi)`;
+    inchisa(p, cine);
+    assert.ok(locuri(p, 'locas').length > 0, `${cine}: are celule`);
+    // fiecare tăietură e goală de jos până sus, în mijlocul ei
+    for (const [a, b, c, d] of gol) for (const z of [0.5, 1.5, 2.5, 3.1])
+      assert.equal(plin(p, [(a + c) / 2, (b + d) / 2, z]), false, `${cine}: tăietura de la (${r3(a)}, ${r3(b)}) trece la ${z} mm`);
+    // în afara cutiei nimic; în capac, plin peste tot în afara tăieturilor
+    for (const q of puncte(60, [0.3, 0.3, 2.3], [W - 0.3, H - 0.3, 3.1])) {
+      if (gol.some(([a, b, c, d]) => q[0] > a - 0.05 && q[0] < c + 0.05 && q[1] > b - 0.05 && q[1] < d + 0.05)) continue;
+      assert.equal(plin(p, q), true, `${cine}: capacul, la ${q.map(r3)}`);
+    }
+  }
+  assert.ok(cuFanta >= 15 && cuNod >= 5, `fante ${cuFanta}, găuri în noduri ${cuNod}`);
 });
 
 test('formaLocuri dă celulele, în coordonatele foii, și grosimea cerută de fundul gol (pentru editor)', () => {
