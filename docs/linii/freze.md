@@ -102,8 +102,13 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   două operații suprapuse, nu doar cu insula aceleiași operații.
   Un sfat din manual despre un program de laser spune doar ce poate da fișierul nostru (recenzia 47641725680: o insulă și o
   formă gravată în același buzunar sunt, pentru LightBurn, la fel, deci nicio setare a lui nu le deosebește).
-- **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
-  întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
+- **17.D↑d-1 gata** (06.12): feliile pe Z, pure (`src/io/feliiZ.ts`; ADR 0390 §5, precizarea cu recomandarea 5a), după
+  „Continuă cu felia următoare din etapa 17” al sesiunii principale (ghilotina și burghiele erau deja în `main`).
+- **De ținut minte (17.D↑d-1):** o gardă care nu se atinge niciodată se scoate, nu se păzește cu o probă inventată: „L”-ul la
+  prag părea un contur fără arie, dar marching squares îl face triunghi (aria ½), deci valoarea pe hârtie e triunghiul.
+- **Urmează:** 17.D↑d-2 (feliile în exportul laserului: straturile `FELIA-NN`, culorile, arhiva peste 27, grilele din browser
+  într-un worker, fereastra, oracolul Python pe fișier), apoi d-3 (manualul, placa); 17.D↑e rămâne propus, nepornit (răspunsul
+  a la întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).

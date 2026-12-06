@@ -19451,6 +19451,20 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑d-1: feliile pe Z ale laserului, pure (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea 143: „Continuă cu felia următoare din etapa 17 (ghilotina sau burghiele multiple,
+fiecare cu ADR-ul ei, oracolul întâi), cum ai scris în nota liniei.” Ghilotina și burghiele erau deja în `main` (unirea 137),
+deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a din ADR 0390 (spus sesiunii principale).
+**Started:** 06.12, 11:30. **Completed:** 06.12, 13:05.
+
+- **ADR 0390 §5:** precizarea (ce se feliază, adâncimea pe grila CAM-ului, pragul la jumătate și inclus, conturul, straturile
+  `FELIA-NN` cu cel mult 27 într-un fișier, fereastra) și sub-feliile d-1…d-3; rândul din prag la zi (17.D↑c, 17.D↑f).
+- **`src/io/feliiZ.ts`**, pur: marching squares propriu pe grila cu inel, șaua după media colțurilor, vârfurile coliniare unite,
+  orientarea păstrată la oglindire; 4000² cu 12 felii în 2,1 s.
+- **Probele întâi** (`feliiZ.test.ts`, 9), cu proprietatea pe 60 de grile la întâmplare; a doua trecere: „L”-ul la prag e un
+  triunghi, deci garda ariei a ieșit. **Otrăvurile:** `17.D-d1.py`, 15 / 15.
+
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi

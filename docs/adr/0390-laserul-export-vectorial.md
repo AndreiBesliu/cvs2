@@ -121,7 +121,8 @@ owner-ul hotărăște forma (întrebarea 5).
    cu planul zero al operației (lipsă: vârful la fața plăcii) și cu matricea elementului. Adâncimea fiecărei celule e
    d = min(podeaua, max(0, −z)), unde podeaua e adâncimea operației (finisarea; fără ea, degroșarea). În afara grilei, nimic
    (marginea „perete” a CAM-ului).
-3. **Feliile:** cu pasul Δ (mm), felia k (k = 1…K) e regiunea {d ≥ (k − ½)·Δ}, iar K = numărul de felii cu cel puțin o celulă.
+3. **Feliile:** cu pasul Δ (mm), felia k (k = 1…K) e regiunea {d ≥ (k − ½)·Δ} (pragul inclus), iar K = numărul de felii cu
+   arie: o felie care ar fi doar centre izolate sau o linie de centre chiar la prag nu iese.
    Un punct e ars de n = round(d / Δ) ori, deci abaterea față de adâncime e cel mult Δ / 2 (cu puterea fiecărei treceri
    reglată în programul laserului să ardă Δ). Feliile sunt imbricate: felia k + 1 e cuprinsă în felia k.
 4. **Conturul:** izolinia pragului pe grila celulelor (marching squares propriu, fără bibliotecă: `marchingsquares` e AGPL), cu
@@ -161,6 +162,21 @@ manualul și partea feliilor din fișa plăcii.
 | 17.D↑e (propusă, nepornită) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg); owner-ul a răspuns la întrebarea 6 cu „a” (06.12): nu se face până nu o cere un desen | neschimbat |
 | 17.D↑f | profilurile programelor de laser (ADR 0391), la „orice soft” al owner-ului; înaintea fișei plăcii | neschimbat |
 | 17.D↑d | feliile pe Z (§5, precizarea din 06.12, cu recomandarea 5a): d-1 pur, d-2 în export, d-3 manualul și placa | neschimbat |
+
+## Implementarea (17.D↑d-1, 06.12)
+
+`src/io/feliiZ.ts`, pur (importă doar geometria): `feliiPeZ(grila, podeaua, pasul)` dă feliile de sus în jos, fiecare cu pragul
+ei și contururile închise, în sistemul foii. Grila are forma `ReliefCam` a CAM-ului (`nx`, `ny`, `celula`, `z` rând cu rând,
+matricea), fără să-l importe (`src/io` nu importă `src/cam`). Marching squares pe grila cu inel: laturile se numesc după centrul
+din stânga-jos, fiecare pătrat leagă latura „dinăuntru spre afară” de cea „dinafară spre înăuntru” (interiorul în stânga), șaua
+după media colțurilor; vârfurile duble și cele coliniare în același sens se unesc, iar un contur rămas sub trei vârfuri (centre
+chiar la prag, izolate sau pe o linie) nu iese. Un pătrat cu trei colțuri la prag dă un triunghi (aria ½ celulă²), cum cere
+interpolarea liniară. Pe 4000 × 4000 de celule, 12 felii: 2,1 s și 40 MB (local), deci felierea merge într-un worker în d-2.
+Probele (`test/unit/feliiZ.test.ts`), scrise întâi: platoul (octogonul cu vârfurile și aria pe hârtie), podeaua, pragul la
+jumătate și inclus (platoul la prag, centrul izolat, „L”-ul), șaua în ambele sensuri, gaura (orientarea), matricea și oglindirea,
+pasul greșit, plus proprietatea §5.4 pe 60 de grile la întâmplare (centrele în felie exact când d ≥ prag, cu un par-impar al
+probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare contur cu arie). Otrăvurile: `test/otravuri/17.D-d1.py`,
+15 / 15.
 
 ## Implementarea (17.D↑a)
 
