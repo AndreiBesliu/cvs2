@@ -2758,6 +2758,45 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz: **abonamentele, răspunsurile owner-ului la ADR 0400** (cele două formulare, în sesiunea
+  principală). ADR-ul, propus de linia Abonamentelor (`dc8b9f81`, PR-ul `AndreiBesliu/cvs2#137`), e în `main` ca
+  document (unirea 145, `2fad8259`): o legătură proprie cu Stripe (callable-ul `abonament`, webhook-ul `stripeWebhook`,
+  dreptul doar pe server), nu extensia. Răspunsurile: **trei niveluri, cu prețurile ediției întâi** (Hobby 9,99 / 99,99,
+  Pro 19,99 / 199, Atelier 49,99 / 499, în EUR); **ce conține fiecare, ca propunerea liniei** (Hobby: desenul, CAM-ul
+  2D, G-code GRBL, vectorii, senderul, o foaie pe export; Pro: plus relieful și 3D din modele, incrustațiile, mai multe
+  foi, biblioteca în cont, toate posturile; Atelier: plus mai mulți oameni sau mașini și răspuns prioritar; proba de 14
+  zile, ca Atelier); **„Abonamentul…” în meniul contului**; **1 zi de grație** la o plată eșuată, setabilă din admin
+  (răspunsul lui, în locul celor 7 recomandate), apoi „expirat”; pe live, până la CAEN, **panoul cu „Plata vine în
+  curând”**, cardurile de test doar pe test; **acum doar factura Stripe**, e-Factura cu firma. La extensia de pe live,
+  owner-ul a scris: „Vreau o varianta prin care eu pot aplica ori reduceri ori alte modificari de preturi, sau de
+  adaugarea unor 'produse' noi. As vrea sa fac asta din adminul nostru, fara sa intru in Stripe de fiecare data.” Deci
+  extensia rămâne neatinsă până la comutare, iar catalogul (prețurile, reducerile, produsele noi) se administrează din
+  `/admin`, sincronizat cu Stripe din server: linia îl adaugă în ADR 0400, cu întrebările care ies de aici, înaintea
+  codului (29.A↑a).
+- 06.12.2026, la prânz: **transformarea traseelor, ADR 0183 acceptat cu recomandările** (formularul celor patru
+  întrebări, în sesiunea principală: „Prin piesa lui”, „Sensul păstrat”, „Ordinea de azi + „Unește cu freza lui””, „Ca
+  azi”, adică 1a–4a). Traseul se transformă prin piesa lui, din locul traseului (clic pe traseu alege piesa; mutarea,
+  rotirea, oglindirea și copierea cu comenzile de azi), cu calculul refolosit între copiile rigide fără oglindire, doar
+  pentru viteză; documentul nu se schimbă. Oglindirea păstrează sensul de tăiere; unirea e ordinea de azi plus „Unește
+  cu freza lui”; copiile care se ating se refuză la export, cele care ies din foaie se spun. ADR-ul, propus de linia
+  tăierii (`9ef67848`, PR-ul `AndreiBesliu/cvs2#136`), e în `main` ca document (unirea 144, `46d923fc`). Feliile: 10.5↑a
+  (oracolul pe IR întâi; mișcă mașina), 10.5↑b (bara traseului), 10.5↑c (fișa plăcii 10, partea traseelor); traseul
+  separat de desen și „Repetă pe masă” nu se fac acum.
+- 06.12.2026, la prânz: **live abia după legătura cu Stripe și panoul de abonamente; o linie nouă, Abonamentele
+  (29.A↑)**. Owner-ul a scris în sesiunea liniei cotelor „merge pe live acum”. Linia n-a publicat nimic: ar fi prima
+  publicare pe live, care înlocuiește aplicația veche de pe cncvectorstudio.com, iar plăcile 1 și 2 nu sunt tăiate,
+  exportul Firestore al proiectului live nu e făcut și mediul GitHub `live` nu e pus la punct. La răspunsul liniei,
+  owner-ul: „atunc lasam publicarea pe live pentru sesiunea main”. Aici, la cele trei întrebări ale comutării: „pentru
+  live, vreau sa facem intai si legatura cu Stripe si panoul de abonamente”; funcțiile vechi de pe live (38, cu joburile
+  lor) **se șterg la comutare, fără extensii** (Stripe și Send Email rămân, iar `trialLedger` cu secretul lui, până în
+  2028; lista și comanda i se dau owner-ului atunci); **copia locală a aplicației vechi nu mai trebuie** („Nu mai am
+  nevoie de ea”: rândul ei din fișa etapei 3 a plecat). Deci: linia nouă **Abonamentele și Stripe** (felia 29.A↑, adusă
+  din etapa 29; ADR 0400–0409, ramura `wip/29.A-abonamente`, canalul `abonamente`, nota `docs/linii/abonamente.md`),
+  într-o sesiune cloud nouă: întâi ADR 0400 propus, cu ce conține fiecare nivel (decizia owner-ului, fără implicit,
+  `PLAN.md` §8.2, decizia 23) și cu întrebările, apoi codul, în modul de test al Stripe (contul live e blocat pe CAEN).
+  Comutarea pe live (3.9) vine după ea, cu pașii owner-ului din ADR 0044 (bucket-ul de backup, `pregateste-proiect.sh
+  cncvectorstudio live --pitr`, mediul GitHub `live` cu aprobarea lui, exportul manual de dinainte) și cu fișierul
+  `functions/.env.cncvectorstudio`, care încă lipsește.
 - 06.12.2026, la prânz (a o sută patruzeci și treia unire din cloud): **partea laserului a plăcii 17 (17.D↑c) și
   profilurile programelor de laser (17.D↑f, ADR 0391), unite în `main`** (sesiunea principală, ramura `unire-0612b`, din
   `9dd5447b`). Linia frezelor, `04f78c9c`, PR-ul `AndreiBesliu/cvs2#134`, unită în `2e2575af`. Drumul: completul liniei

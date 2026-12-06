@@ -165,6 +165,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 12:44: ADR 0400 în `main` ca document** (unirea 145, `2fad8259`, PR-ul `#137`); răspunsurile owner-ului: trei
+  niveluri cu prețurile ediției întâi, conținutul propus, panoul în meniul contului, 1 zi de grație, „Plata vine în
+  curând” pe live, factura Stripe; plus catalogul administrat din `/admin` (reducerile, prețurile, produsele noi). Linia
+  îl scrie în ADR, apoi pornește 29.A↑a.
+- **06.12, 12:36: ADR 0183 în `main` ca document** (unirea 144, `46d923fc`, PR-ul `#136`) și acceptat de owner cu 1a–4a;
+  linia tăierii pornește 10.5↑a (oracolul pe IR întâi), apoi b și c.
+- **06.12, 12:22: live după Stripe și abonamente.** Owner-ul a cerut live („merge pe live acum”, în linia cotelor), apoi
+  aici: întâi legătura cu Stripe și panoul de abonamente; funcțiile vechi se șterg la comutare, fără extensii; copia
+  locală a aplicației vechi nu mai trebuie. Linia nouă: Abonamentele (29.A↑, ADR 0400–0409, `wip/29.A-abonamente`).
+  Linia tăierii a primit transformarea traseelor (10.5↑, ADR 0183), întâi ADR-ul și întrebările.
 - **06.12, 11:24: laserul pentru orice program unit în `main`** (`2e2575af`, unirea 143, PR-ul `#134`; 17.D↑c, ADR 0391,
   17.D↑f), pe completul liniei pe `1b0a5497` (47634486729, verde) și rapidele pe `04f78c9c`; unirea diferă doar prin
   documente. Două recenzii (47633004840: umplerea pe tot stratul, reparată; 47641725680: sfatul LightBurn din manual,

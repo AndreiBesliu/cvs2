@@ -19929,3 +19929,23 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   închisă. Un singur drum (doar grila deasă) dădea aceeași geometrie, dar alți octeți la celulele în diagonală: două drumuri.
 - **Otrăvurile:** `3.Cw-2.py`, 16 / 16 din prima (L01 și L02, doar octeți, le prind doar amprentele noi); ancorele mutate în
   `3.Cw.py` (F01, F02, F03, F05) și `3.Cq.py` (M05), rulate din nou: prinse. Doar pachetul extensiei (Easy 3Draw 18.60.0).
+
+## 2026-12-06 — Sesiunea principală: live după Stripe; linia Abonamentelor (Model: Claude Opus 5.5)
+
+**Prompt:** „merge pe live acum” (în linia cotelor), apoi aici „pentru live, vreau sa facem intai si legatura cu
+Stripe si panoul de abonamente”. **Started:** 06.12, 12:16. **Completed:** 06.12, 12:22.
+
+- Decizia, în registru: comutarea pe live după abonamente; funcțiile vechi se șterg la comutare, fără extensii; copia
+  locală a aplicației vechi nu mai trebuie.
+- Linia nouă: `docs/linii/abonamente.md`, rândul ei în index; sesiunea ei, pornită cu brief-ul.
+- Linia tăierii: felia 10.5↑ (transformarea traseelor), întâi ADR 0183 propus.
+
+## 2026-12-06 — Linia tăierii: ADR 0183 propus (transformarea traseelor, felia 10.5↑) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Felia e a ta: 10.5↑ […] Cercetarea […] ADR 0183 propus, cu întrebările pentru
+owner”), după „ok, continua” al owner-ului.
+**Started:** 06.12, 12:13. **Completed:** 06.12, 12:45.
+
+- `docs/adr/0183-transformarea-traseelor.md`, propus: traseul se transformă prin piesa lui, din locul traseului; calculul
+  se refolosește între copiile rigide fără oglindire; „unirea” e ordinea de azi; variantele b (traseul separat de desen) și
+  c (repetarea pe masă) cer schemă nouă. Patru întrebări, cu recomandarea întâi. Fără cod.
