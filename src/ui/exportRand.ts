@@ -985,6 +985,20 @@ export type IntrareHartie = {
   /** Capetele canelurii în rampă (felia 16.B↑b), cum le scrie Exportă, și lungimea căii rândului (lipsă: o cale de schiță). */
   readonly canelura?: ParametriCanelura | undefined; readonly lungimeCale?: number | undefined;
 };
+/**
+ * Un rând de găurire, cum îl dă fereastra planului băncii de burghie (ADR 0309 §3, felia 17.C↑e-2): cheia, freza (cu burghiul,
+ * ADR 0309 §1) și valorile scrise, citite; un rând cu o valoare de necitit nu se dă (Exportă e oprit oricum).
+ */
+export type RandBanca = {
+  readonly cheie: string; readonly diametruScula: number; readonly burghiu: boolean;
+  readonly adancime: number; readonly pas: number; readonly retragere: number;
+};
+/**
+ * Ce spune fereastra despre bancă înainte de Exportă: câte găuri coboară burghiele și în câte coborâri, ca programul (`null`
+ * la coborâri: două găuri suprapuse, cu alte valori, unde gruparea ține de ordinea tăierii), sau banca cu greșeli (lucrarea o
+ * refuză).
+ */
+export type PlanBancaRand = { readonly gauri: number; readonly coborari: number | null } | 'gresita';
 /** Felul găuririi unui cerc (ADR 0087): ca `felGaurire` din lucrare. */
 export type FelGaurireRand = 'ciocanire' | 'elice' | 'mic' | 'mare' | 'burghiu' | 'gresit';
 

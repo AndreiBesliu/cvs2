@@ -20067,6 +20067,17 @@ adaugă coborârile rapide în material, timpul de 4 min 12 s legat de o probă 
   fișierului din cadrul izolat), plus engleza în `trenulet.spec.ts`. Doar pachetul extensiei (Easy 3Draw 18.61.0).
 - **Otrăvurile:** `3.Cx.py`, 28 / 28 (A09, câmpul fișierului negolit, prinsă după proba câmpului golit după un fișier rău).
 
+## 2026-12-06 — 17.C↑e: banca de burghie în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei”. **Started:** 06.12, 18:45. **Completed:** 06.12, 20:00.
+
+- Felia rămasă în nota liniei: ADR 0309 §3, „Fereastra spune câte găuri merg la bancă și în câte coborâri”.
+- 17.C↑e-1: `planBanca` măsurat la 11 s (400 de găuri) și 75 s (800), la fiecare export; acum ~0,14 / ~0,18 s, cu același plan
+  (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare).
+- 17.C↑e-2: nota de lângă post, ca programul (proba pe 150 de documente, față de IR), refăcută pe loc; banca cu greșeli spusă.
+- Otrăvurile 18 / 18 (E05 scăpase: n-aveam două burghie la sub `EPS_LOC`; proba nouă). Pornirea 115,1 kB, totalul 1 108,7 / 1 200
+  (+2,0).
+
 ## 2026-12-06 — Linia tăierii: 10.5↑c, fișa plăcii 10, partea traseelor (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale („10.5↑c (fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și
