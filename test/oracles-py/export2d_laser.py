@@ -17,7 +17,7 @@ Ce se judecă:
 - ordinea tăierii: niciun contur tăiat, închis sau deschis, nu vine după unul care îl cuprinde (ce cade din piesă se taie
   întâi); fanta deschisă din ramă, scrisă după ea, vine înaintea ei; o cale deschisă care taie înăuntrul unui contur închis
   (intră din margine sau îl traversează cu ambele capete afară) vine înaintea lui (felia 17.D↑a-3): fanta din margine și
-  traversa, scrise după ramă.
+  traversa, scrise după ramă, și căile care pornesc chiar de pe latura de sus și din dreapta a ramei (recenzia 47599617696).
 """
 import math
 import re
@@ -66,12 +66,14 @@ DREPTUNGHIURI = {
 LINII = {
     'GRAVARE': [],
     'MARCARE': [((30, 30), (130, 30))],                 # linie, pe linie puțin adâncă
-    # fanta2 (pe stânga), prin (pe linie prin foaie), margine (intră în ramă din margine), traversa (traversează rama)
-    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120)), ((0, 95), (40, 95)), ((5, 75), (150, 75))],
+    # fanta2 (pe stânga), prin (pe linie prin foaie), margine (intră în ramă din margine), traversa (traversează rama), sus și
+    # dreapta (pornesc chiar de pe latura de sus, respectiv din dreapta, a ramei)
+    'TAIERE': [((95, 70), (125, 70)), ((150, 120), (290, 120)), ((0, 95), (40, 95)), ((5, 75), (150, 75)),
+               ((100, 100), (100, 85)), ((140, 50), (125, 50))],
 }
-NUMAR = 14
-# Căile deschise tăiate care intră în ramă, cu capătul (sau ambele capete) afară: trebuie să vină înaintea ramei.
-INTRA_IN_RAMA = [((0, 95), (40, 95)), ((5, 75), (150, 75))]
+NUMAR = 16
+# Căile deschise tăiate care intră în ramă, cu capătul (sau ambele capete) afară ori pe marginea ei: trebuie să vină înaintea ramei.
+INTRA_IN_RAMA = [((0, 95), (40, 95)), ((5, 75), (150, 75)), ((100, 100), (100, 85)), ((140, 50), (125, 50))]
 Q = (160, 20, 100, 60, 5)                               # dreptunghiul rotunjit q: x, y, lățimea, înălțimea, raza
 ABSENTE = [((130, 40), 3), ((200, 150), 2)]             # găurirea și forma fără operație
 

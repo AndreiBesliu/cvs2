@@ -160,13 +160,19 @@ function treceMarginea(p: Punct, q: Punct, alt: Contur): boolean {
 }
 
 /**
- * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau, fără
- * nicio trecere, calea e toată înăuntru (primul ei punct). Așa se văd și fanta care intră din margine, desenată de afară, și
- * traversarea cu ambele capete afară.
+ * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau
+ * mijlocul unei corzi e înăuntru. Fără nicio trecere între capete, interiorul coardei stă de o singură parte a marginii, deci
+ * mijlocul ei spune partea; capetele nu, fiindcă unul poate fi chiar pe margine (recenzia 47599617696: o fantă care pornea de pe
+ * latura de sus sau din dreapta ieșea „afară”). Așa se văd fanta care intră din margine, desenată de afară sau pornită de pe ea,
+ * și traversarea cu ambele capete afară. O cale dintr-un singur punct, după punctul ei.
  */
 function taieIn(puncte: readonly Punct[], alt: Contur): boolean {
-  for (let k = 1; k < puncte.length; k++) if (treceMarginea(puncte[k - 1]!, puncte[k]!, alt)) return true;
-  return puncte[0] !== undefined && inRegiune(puncte[0], [alt]);
+  if (puncte.length === 1) return inRegiune(puncte[0]!, [alt]);
+  for (let k = 1; k < puncte.length; k++) {
+    const a = puncte[k - 1]!, b = puncte[k]!;
+    if (treceMarginea(a, b, alt) || inRegiune({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, [alt])) return true;
+  }
+  return false;
 }
 
 const seSuprapun = (a: Cutie, b: Cutie): boolean => a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
@@ -193,7 +199,7 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
       const deschisa = !c.inchis;
       const candidat = j !== i && alt.inchis
         && (deschisa ? seSuprapun(cutii[i]!, b) : p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);
-      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? puncte.length : 1) : 0);
+      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? 2 * puncte.length : 1) : 0);
       if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);
       if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;
     }

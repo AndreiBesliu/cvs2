@@ -55,8 +55,8 @@ test('schimbarea stratului unui fel doar pentru export: alt strat sau „nu iese
 test('rezumatul foii, pe feluri, în ordinea tabelului: câte forme are fiecare fel și pe ce strat merge', () => {
   const d = doc(CORPUS_LASER);
   assert.deepEqual(rezumatLaser(d, 0), [
-    // rama, gaura, fanta, fanta2, prin, margine, traversa (P) și q, qg (Q)
-    { fel: 'profil-prin', forme: 9, strat: 'TAIERE' },
+    // rama, gaura, fanta, fanta2, prin, margine, traversa, sus, dreapta (P) și q, qg (Q)
+    { fel: 'profil-prin', forme: 11, strat: 'TAIERE' },
     { fel: 'profil', forme: 2, strat: 'MARCARE' }, // linie, treapta
     { fel: 'buzunar-prin', forme: 1, strat: 'TAIERE' }, // gol
     { fel: 'buzunar', forme: 1, strat: 'GRAVARE' }, // rotund
@@ -77,13 +77,14 @@ test('vectorii cu schimbări: profilele puțin adânci tăiate, dinăuntru în a
     ['rotund', 'GRAVARE'], ['v', 'GRAVARE'],
     // Pe tăiere, cele dinăuntru întâi, în ordinea arborelui: și linia, și treapta (acum tăiate) sunt înăuntrul ramei.
     ['gaura', 'TAIERE'], ['fanta', 'TAIERE'], ['linie', 'TAIERE'], ['treapta', 'TAIERE'], ['fanta2', 'TAIERE'],
-    ['margine', 'TAIERE'], ['traversa', 'TAIERE'], ['qg', 'TAIERE'], ['rama', 'TAIERE'], ['prin', 'TAIERE'], ['q', 'TAIERE'],
+    ['margine', 'TAIERE'], ['traversa', 'TAIERE'], ['sus', 'TAIERE'], ['dreapta', 'TAIERE'], ['qg', 'TAIERE'], ['rama', 'TAIERE'],
+    ['prin', 'TAIERE'], ['q', 'TAIERE'],
   ]);
   const f = exportaLaser(d, 0, 'svg', s);
-  assert.deepEqual([f.entitati, f.straturi], [13, 2]);
+  assert.deepEqual([f.entitati, f.straturi], [15, 2]);
   assert.ok(!f.text.includes('id="MARCARE"'));
-  // Fără schimbări, exportul de până acum (14 forme, 3 straturi).
+  // Fără schimbări, exportul de până acum (16 forme, 3 straturi).
   const fara = exportaLaser(d, 0, 'svg');
-  assert.deepEqual([fara.entitati, fara.straturi], [14, 3]);
+  assert.deepEqual([fara.entitati, fara.straturi], [16, 3]);
   assert.equal(exportaLaser(d, 0, 'svg', {}).text, fara.text);
 });

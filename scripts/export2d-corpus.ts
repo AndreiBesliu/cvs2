@@ -196,10 +196,13 @@ export const CORPUS_COTE_2 = {
  *     marginea ei, desenată de afară (17.D↑a-3: se taie înaintea ramei);
  *   - `traversa`: calea deschisă (5, 75) → (150, 75), profil pe linie prin foaie → TAIERE, cu ambele capete afară, care
  *     traversează rama (se taie înaintea ei);
+ *   - `sus` și `dreapta`: căile deschise (100, 100) → (100, 85) și (140, 50) → (125, 50), profil pe linie prin foaie → TAIERE,
+ *     care pornesc chiar de pe latura de sus, respectiv din dreapta, a ramei și intră în ea (recenzia 47599617696: se taie
+ *     înaintea ramei);
  * - piesa Q (instanța în (160, 20)): `q`: dreptunghiul 100 × 60 cu colțurile R5, profil exterior prin foaie → TAIERE; `qg`:
  *   cercul R5 în (50, 30) al piesei, adică (210, 50), profil interior prin foaie → TAIERE, înăuntrul lui `q`.
  * Ordinea: GRAVARE (rotund, v), MARCARE (linie, treapta), TAIERE cu cele dinăuntru întâi, în ordinea arborelui (gaura, fanta,
- * fanta2, margine, traversa, qg), apoi cele de afară (rama, prin, gol, q).
+ * fanta2, margine, traversa, sus, dreapta, qg), apoi cele de afară (rama, prin, gol, q).
  */
 export const CORPUS_LASER = {
   schema: 41, rev: 0,
@@ -222,6 +225,8 @@ export const CORPUS_LASER = {
           { tip: 'element', id: 'gol', matrice: { ...I, e: 240, f: 160 }, forma: { tip: 'cerc', raza: 5 } },
           { tip: 'element', id: 'margine', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(0, 95, L), v(40, 95, L)] } },
           { tip: 'element', id: 'traversa', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(5, 75, L), v(150, 75, L)] } },
+          { tip: 'element', id: 'sus', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(100, 100, L), v(100, 85, L)] } },
+          { tip: 'element', id: 'dreapta', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(140, 50, L), v(125, 50, L)] } },
         ],
       },
       operatii: [
@@ -233,6 +238,7 @@ export const CORPUS_LASER = {
         op('t6', ['prin'], { latura: 'pe-linie', adancime: 6 }),
         op('t8', ['margine'], { latura: 'stanga', adancime: 6 }),
         op('t9', ['traversa'], { latura: 'pe-linie', adancime: 6 }),
+        op('t10', ['sus', 'dreapta'], { latura: 'pe-linie', adancime: 6 }),
         op('t7', ['gol'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4, adancime: 6 }),
         op('b1', ['rotund'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
         op('v1', ['v'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),

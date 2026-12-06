@@ -89,6 +89,8 @@ AutoCAD (culoarea exactă, 420, e neagră).
   în piesă din margine, desenată de afară spre înăuntru, și o tăietură care traversează piesa cu ambele capete afară se taie
   înaintea conturului piesei (înainte, după primul vârf, primeau adâncimea 0, ca rama, iar la egalitate rama se tăia întâi).
   Marginea se trece exact pe laturile drepte; arcele și cubicele căii se judecă pe corzile lor, la cel mult 0,001 mm de curbă.
+  **Precizarea din recenzia 47599617696:** fără nicio trecere, partea o spune mijlocul unei corzi, nu primul punct al căii: o
+  fantă care pornește chiar de pe marginea piesei, pe oricare latură, e înăuntru.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
@@ -179,6 +181,24 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
 - **Corpusul** are două căi noi, `margine` și `traversa` (14 entități); oracolul Python judecă acum și căile deschise: niciuna
   nu vine după un contur închis în care taie (Liang–Barsky pe dreptunghiuri, distanța la centru pe cercuri), cu martorul că
   judecata le vede intrând în ramă.
+
+**Reparația din recenzia 47599617696 (06.12, după 17.D↑b):**
+
+- **Fanta pornită de pe margine:** fără nicio trecere, partea căii se lua după primul ei punct. Pe un punct chiar de pe
+  margine, raza orizontală ridicată a lui `inRegiune` dă „înăuntru” pe latura de jos și pe cea din stânga a unui dreptunghi,
+  dar „afară” pe cea de sus și pe cea din dreapta: o fantă (100, 100) → (100, 85), pornită de pe latura de sus a ramei
+  (20, 20)–(140, 100), se tăia după ramă. Acum o cale deschisă taie în contur dacă o coardă îi trece marginea **sau mijlocul
+  unei corzi e înăuntru**: fără trecere între capete, interiorul coardei stă de o singură parte a marginii, deci mijlocul ei
+  spune partea, oricare ar fi capătul de pe margine. O cale dintr-un singur punct, după punctul ei. Munca unei căi deschise
+  față de un candidat, de două ori corzile × vârfurile (trecerea și mijlocul), în același buget.
+- **Corpusul** are două fante noi, `sus` și `dreapta`, pornite de pe latura de sus și de pe cea din dreapta a ramei (16
+  entități); oracolul Python le judecă (cu martorul că le vede intrând în ramă) și prinde codul de dinainte. Probele unitare:
+  câte o fantă pornită de pe fiecare latură, în ambele sensuri, colțul, și două căi pornite de pe margine spre afară, care
+  rămân după ramă.
+- **O limită rămasă, spusă aici:** peste buget, rezerva ordonează după aria cutiei. Pentru contururile închise ține (un contur
+  cuprins de altul are cutia mai mică), dar nu și pentru o cale deschisă care traversează piesa: cutia ei poate fi mai mare
+  decât a ramei, deci se taie după ea. Bugetul (20 000 000) e atins doar pe foi uriașe; o rezervă mai bună pentru căile
+  deschise e o felie a ei, dacă o cere un desen adevărat.
 
 ## Implementarea (17.D↑b, 06.12)
 
