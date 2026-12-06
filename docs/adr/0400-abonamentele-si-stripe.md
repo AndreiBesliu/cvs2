@@ -254,3 +254,25 @@ din personal.
 | 29.A↑e | panoul „Abonamentul…” în editor, bucata la cerere; butoanele oprite duc în el | `src/app/` |
 | 29.A↑f | fila Venituri și Diagnoza Stripe în `/admin`; reducerea pe un cont, din Utilizatori | `src/admin/` |
 | 29.A↑g | proba cap-coadă pe test, cu cheile owner-ului și un card de test | instanța de test |
+
+## Implementarea (29.A↑a, 06.12)
+
+Felia pură, în `shared/`, cu Q8–Q11 pe recomandare (niciuna nu o schimbă):
+- `shared/abonamente.ts`: forma catalogului (nivelurile, prețurile în cenți EUR cu id-urile Stripe, reducerile) și
+  `problemeCatalog` (fiecare greșeală cu codul ei: id-urile, dublurile, numele și descrierile, capabilitățile din catalogul din
+  cod, prețurile întregi între 1 și 1 000 EUR, id-urile `prod_` / `price_` / `promo_`, codurile promoționale în majuscule,
+  procentul 1–100, suma, durata în luni 1–36, nivelurile reducerii, limitele); `catalogDin` dă null pe un catalog stricat;
+  `CATALOG_PORNIRE` (Hobby, Pro, Atelier, cu prețurile ediției întâi și capabilitățile din Q2 a); `sfarsitAbonament` și
+  `abonamentInVigoare` (activ sau în probă: capătul perioadei plus grația, fără grație dacă e anulat la capăt; plata eșuată:
+  grația de la începutul perioadei neplătite; restul stărilor: nu); `planCuAbonament` (personal > dezactivat > abonament în
+  vigoare > gratuit > proba > expirat; capabilitățile nivelului, și ascuns; un nivel scos din catalog nu dă nimic).
+- Capabilitățile noi `3d`, `planse`, `posturi-atelier` (proba, gratuitul și personalul le au; expiratul le păstrează, fiindcă
+  exportul G-code e oprit oricum). Planul `abonament` în drept: `pana` e sfârșitul abonamentului, cu grația, iar aplicația îl
+  poartă ca expirat după el (`dreptLaZi`); `dreptDin` primește capabilitățile nivelului. `planEfectiv` dă acum
+  `PlanFaraAbonament`; fila Utilizatori nu are încă filtrul „Abonament” (vine cu 29.A↑f). Textele planului în ambele limbi
+  și planul în API-ul extensiilor (`PlanCont`).
+- Grația setabilă (`zileGratie`, 0–30, implicit 1) e aici doar ca parametru; câmpul în setările conturilor și în fila Setări
+  vine cu serverul (29.A↑b–c).
+- Proba: `test/unit/abonamente.test.ts` (6 teste, scrisă întâi). Otrăvurile: `test/otravuri/29.A-a.py`, 26 / 26, martorul
+  scapă; `A.5` U01 mutată pe filtrul nou. Mărimea: nimic nou în pornire, în afara celor trei texte ale planului (dicționarele
+  sunt date, ADR 0095); `shared/abonamente.ts` nu e importat de editor.
