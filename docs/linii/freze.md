@@ -69,6 +69,9 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   în care intră (o coardă îi trece marginea sau e toată înăuntru), și când e desenată de afară sau îl traversează.
 - **17.D↑b gata** (06.12): cartonașul „Laser” în fereastra „Exportă” (`src/app/FisaLaser.tsx`, modulul laserului la cerere):
   fișierul SVG / DXF, tabelul straturilor, felurile de pe foaie cu stratul schimbat doar pentru export, manualul.
+- **17.D↑a-4 gata** (06.12): fanta pornită de pe margine (recenzia 47599617696): fără trecere, partea căii o spune mijlocul
+  unei corzi, nu primul ei punct; limita rezervei peste buget pentru căile care traversează, scrisă în ADR 0390. Stă peste
+  17.D↑b pe ramură (fără rescrierea istoriei).
 - **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
   cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
 - **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau

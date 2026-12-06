@@ -19451,6 +19451,19 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑a-4: fanta pornită de pe margine, înaintea ramei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47599617696 a lui 17.D↑a-3: „Te rog repară 1 cu proba întâi (capetele pe toate
+cele patru laturi, plus un caz în corpus, ca oracolul să-l judece), notează 2 în ADR și raportează un commit nou.”
+**Started:** 06.12, 04:05. **Completed:** 06.12, 05:00 (porțile în CI).
+
+- **Regula:** fără nicio trecere, partea căii o spune mijlocul unei corzi, nu primul ei punct (care poate sta chiar pe margine,
+  unde raza ridicată dă „afară” pe latura de sus și pe cea din dreapta). Munca, de două ori corzile × vârfurile, în buget.
+- **Probele:** fanta de pe fiecare latură, în ambele sensuri; colțul tăiat între două laturi; oblicele; căile de pe margine spre
+  afară; traversarea unei găuri mici departe de mijloc; calea dintr-un punct; bugetul. Corpusul (`sus`, `dreapta`) și oracolul.
+- **ADR 0390:** precizarea din §4; limita rezervei după aria cutiei pentru căile care traversează (punctul 2 al recenziei).
+- **Otrăvurile:** `17.D-a3.py` 16 / 16 (D02, D03, D12 mutate; D13–D16 noi); `17.D-a2.py`, `17.D-a.py`, `17.D-b.py`, reluate.
+
 ## 2026-12-06 — 17.D↑b: cartonașul „Laser” în fereastra „Exportă” (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea 141: „pornește 17.D↑a-3 …, apoi 17.D↑b” (cartonașul „Laser”, tabelul straturilor,
