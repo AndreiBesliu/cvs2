@@ -162,3 +162,51 @@ test('„Unește cu freza lui” refuză cu motiv: nicio altă tăietură cu fre
   const e = cuRang(baza(), { A: 0, B: 1, c: 2, a: 3 });
   assert.deepEqual(unesteCuFreza(e, 0, 'a'), { ok: false, motiv: 'unire-singura' });
 });
+
+test('clicul pe traseu, pe hârtie: cea mai apropiată mișcare câștigă, rapidele nu aleg, arcul doar pe porțiunea lui', () => {
+  const ms: Miscare[] = [
+    // p/1: linia de la (0, 0) la (10, 0); q/1: linia de la (0, 0,3) la (10, 0,3), mai aproape de (5, 0,25).
+    { tip: 'eticheta', text: 'p', element: 'p/1' },
+    { tip: 'rapida', la: { X: 0, Y: 0 } },
+    { tip: 'taiere', la: { X: 10, Y: 0 }, avans: 1000 },
+    { tip: 'eticheta', text: 'q', element: 'q/1' },
+    { tip: 'rapida', la: { X: 0, Y: 0.3 } },
+    { tip: 'taiere', la: { X: 10, Y: 0.3 }, avans: 1000 },
+    // r/1: o deplasare rapidă de-a lungul lui y = 50, de la (20, 50) la (80, 50), apoi sfertul de cerc trigonometric de
+    // rază 10 în jurul lui (0, 100), din (10, 100) în (0, 110), și sfertul orar din (0, 120) în (10, 110), în jurul lui (0, 110).
+    { tip: 'eticheta', text: 'r', element: 'r/1' },
+    { tip: 'rapida', la: { X: 20, Y: 50 } },
+    { tip: 'rapida', la: { X: 80, Y: 50 } },
+    { tip: 'rapida', la: { X: 10, Y: 100 } },
+    { tip: 'arc', la: { X: 0, Y: 110 }, centru: { x: 0, y: 100 }, sens: 'trigonometric', avans: 1000 },
+    { tip: 'eticheta', text: 's', element: 's/1' },
+    { tip: 'rapida', la: { X: 0, Y: 120 } },
+    { tip: 'arc', la: { X: 10, Y: 110 }, centru: { x: 0, y: 110 }, sens: 'orar', avans: 1000 },
+  ];
+  assert.equal(elementPeTraseu(ms, 5, 0.25, 0.5), 'q/1');
+  assert.equal(elementPeTraseu(ms, 5, 0.05, 0.5), 'p/1');
+  assert.equal(elementPeTraseu(ms, 50, 50, 0.5), null);
+  const d = 10 / Math.SQRT2;
+  assert.equal(elementPeTraseu(ms, d, 100 + d, 0.1), 'r/1');
+  // Pe cercul arcului r, dar în afara sfertului lui: nimic.
+  assert.equal(elementPeTraseu(ms, -10, 100, 0.1), null);
+  assert.equal(elementPeTraseu(ms, 0, 90, 0.1), null);
+  // Sfertul orar s: din (0, 120) spre (10, 110), deci prin (d, 110 + d); nu prin (−d, 110 + d).
+  assert.equal(elementPeTraseu(ms, d, 110 + d, 0.1), 's/1');
+  assert.equal(elementPeTraseu(ms, -d, 110 + d, 0.1), null);
+});
+
+test('„Unește cu freza lui”: după ultima tăietură cu aceeași freză din clasă, nu după una cu altă freză', () => {
+  // În plus: D (exterior, T2) și E (exterior, T1). Ordinea de mână: a, A, c, E, D, B.
+  let d = docDin(STOC, dr('A', 20, 20), cerc('a', 50, 40), dr('B', 120, 20), cerc('c', 250, 200, 10), dr('D', 20, 150), dr('E', 120, 150));
+  d = cuOperatie(d, 'A', { latura: 'exterior', scula: T1 });
+  d = cuOperatie(d, 'a', { latura: 'interior', scula: T1 });
+  d = cuOperatie(d, 'B', { latura: 'exterior', scula: T1 });
+  d = cuOperatie(d, 'c', { latura: 'pe-linie', scula: T2, adancime: 1, pas: 1 });
+  d = cuOperatie(d, 'D', { latura: 'exterior', scula: T2 });
+  d = cuOperatie(d, 'E', { latura: 'exterior', scula: T1 });
+  d = cuRang(d, { a: 0, A: 1, c: 2, E: 3, D: 4, B: 5 });
+  assert.deepEqual(ordine(d), ['a/a', 'A/A', 'T2', 'c/c', 'T1', 'E/E', 'T2', 'D/D', 'T1', 'B/B']);
+  // B (T1) trece după E, ultima cu T1 din clasa exterioarelor, nu după A și nu după D (T2).
+  assert.deepEqual(ordine(aplica(d, 'B')), ['a/a', 'A/A', 'T2', 'c/c', 'T1', 'E/E', 'B/B', 'T2', 'D/D']);
+});
