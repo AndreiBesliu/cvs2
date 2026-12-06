@@ -93,7 +93,7 @@ o('E07', PT, '    const personalizat = t === null ? null : personalizatDin(t);',
 o('E08', FL, "    const personalizat = id === 'personalizat' && !alegere.personalizat ? { ...profil, id } : alegere.personalizat ?? undefined;",
   "    const personalizat = id === 'personalizat' && !alegere.personalizat ? { ...PROFILURI_LASER[0]!, id } : alegere.personalizat ?? undefined;", 'e2e',
   'Personalizatul pornește de la LightBurn, nu de la programul ales')
-o('E09', 'src/app/stil.css', '.dx-laser-personalizat select {\n  min-width: 0;\n  max-width: 100%;\n}', '.dx-laser-personalizat select {\n  min-width: 0;\n}', 'e2e',
+o('E09', 'src/app/stil.css', '.dx-laser-personalizat select {\n  min-width: 0;\n}', '.dx-laser-personalizat select {\n}', 'e2e',
   'lista programelor lățește cartonașul: pe telefon, cu fontul lat, iese din ecran (completul din CI)')
 
 SETURI = {
