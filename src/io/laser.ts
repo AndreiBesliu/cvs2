@@ -17,6 +17,7 @@ import { distantaLaContur, inRegiune, peArc } from '../geom/distanta.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
+import { degrosariFoaie, finisariFoaie } from '../model/finisare.ts';
 import { esteGaura } from '../model/incrustatie.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { scrieDxf } from './dxfExport.ts';
@@ -379,6 +380,13 @@ function cuFelii(v: VectoriFoaie, felii: FeliiLaser, stil: StilLaser): VectoriFo
     ...v, entitati: [...v.entitati, ...entitati],
     felii: Array.from({ length: K }, (_, i) => ({ nume: numeFelie(i + 1), culoare: culori[i % culori.length]! })),
   };
+}
+
+/** Câte reliefuri și modele 3D se feliază pe foaie (ADR 0390 §5): cele cu o finisare sau o degroșare, fiecare o dată. */
+export function reliefuriLaser(doc: Document, indexFoaie: number): number {
+  const ids = new Set<string>();
+  for (const f of [...finisariFoaie(doc, indexFoaie), ...degrosariFoaie(doc, indexFoaie)]) for (const r of f.reliefuri) ids.add(r.idLume);
+  return ids.size;
 }
 
 /** Formatul de dinainte de profiluri (17.D↑b): SVG înseamnă profilul LightBurn, DXF profilul RDWorks. */

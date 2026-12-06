@@ -56,6 +56,7 @@ import { scrieEps } from '../src/io/epsExport.ts';
 import { readFileSync } from 'node:fs';
 import { exportaVectori } from '../src/io/exportVectori.ts';
 import { exportaLaser } from '../src/io/laser.ts';
+import { feliiPeZ, type GrilaZ } from '../src/io/feliiZ.ts';
 import { profilLaser } from '../src/io/profilLaser.ts';
 import { formatImplicit, STIL_IMPLICIT } from '../src/model/desenCota.ts';
 import { cifreDinFont } from '../src/text/cifreCote.ts';
@@ -333,6 +334,32 @@ export const CORPUS_LASER_SUPRAPUSE = {
   foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [{ id: 'i', piesa: 'S', x: 0, y: 0, rotire: 0 }] }],
 };
 
+/**
+ * Feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2), foaia 300 × 200, groasă de 6: ramă 50 × 40 în (20, 20), un profil
+ * exterior prin foaie (pe TAIERE), plus feliile unei grile date pe hârtie: 24 × 18 celule de 1,5 mm, rotită cu 90° și mutată în
+ * (100, 40) (x' = 100 − y, y' = 40 + x; centrul celulei (i, j) la ((i + ½)·1,5, (j + ½)·1,5) în grilă), cu adâncimea
+ * d(i, j) = min(3, ((7i + 13j + ij) mod 11) · 0,4) (z = −d înaintea podelei; podeaua 3). Cu pasul 0,6 (`laser-felii.svg`,
+ * `laser-felii.dxf`, LightBurn și RDWorks): cinci felii, pragurile (k − ½)·0,6. Cu pasul 0,1 (`laser-felii-mult.zip`,
+ * LightBurn): 30 de felii, peste cele 27 dintr-un fișier, deci arhiva, cu fișierul ramei și câte unul pe felie.
+ */
+export const GRILA_FELII: GrilaZ = (() => {
+  const nx = 24, ny = 18, z = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) z[j * nx + i] = -(((7 * i + 13 * j + i * j) % 11) * 0.4);
+  return { nx, ny, celula: 1.5, z, m: { a: 0, b: 1, c: -1, d: 0, e: 100, f: 40 } };
+})();
+export const PODEA_FELII = 3;
+export const CORPUS_LASER_FELII = {
+  schema: 41, rev: 0,
+  piese: [{
+    id: 'F',
+    radacina: { tip: 'grup', id: 'rf', matrice: { ...I }, copii: [
+      { tip: 'element', id: 'rama', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'dreptunghi', latime: 50, inaltime: 40, razaColt: 0 } },
+    ] },
+    operatii: [op('t', ['rama'], { adancime: 6 })],
+  }],
+  foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [{ id: 'i', piesa: 'F', x: 0, y: 0, rotire: 0 }] }],
+};
+
 // Doar pornit direct (`node scripts/export2d-corpus.ts <dosar>`): testele îl importă pentru CORPUS, fără să scrie nimic.
 const dosar = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href ? process.argv[2] : undefined;
 if (dosar) {
@@ -390,4 +417,11 @@ if (dosar) {
   writeFileSync(join(dosar, 'laser-suprapuse-glowforge.svg'), exportaLaser(rs.doc, 0, profilLaser('glowforge')!).text);
   writeFileSync(join(dosar, 'laser-suprapuse-imprimanta.pdf'), exportaLaser(rs.doc, 0, profilLaser('imprimanta')!).text);
   console.log(`corpusul laserului: laser.svg, laser.dxf și trei profiluri (Glowforge, drivere, LaserGRBL), în ${dosar}`);
+  const rf = incarca(structuredClone(CORPUS_LASER_FELII));
+  if (!rf.ok) throw new Error(`corpusul feliilor nu trece de ușă: ${rf.motiv}`);
+  const felii = (pas: number) => [{ element: 'grila', felii: feliiPeZ(GRILA_FELII, PODEA_FELII, pas) }];
+  writeFileSync(join(dosar, 'laser-felii.svg'), exportaLaser(rf.doc, 0, profilLaser('lightburn')!, {}, felii(0.6)).text);
+  writeFileSync(join(dosar, 'laser-felii.dxf'), exportaLaser(rf.doc, 0, profilLaser('rdworks')!, {}, felii(0.6)).text);
+  writeFileSync(join(dosar, 'laser-felii-mult.zip'), exportaLaser(rf.doc, 0, profilLaser('lightburn')!, {}, felii(0.1)).arhiva!);
+  console.log(`corpusul feliilor pe Z: laser-felii.svg, laser-felii.dxf (pasul 0,6) și laser-felii-mult.zip (pasul 0,1), în ${dosar}`);
 }

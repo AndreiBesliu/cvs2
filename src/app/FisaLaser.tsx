@@ -8,8 +8,13 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { limba, t } from '../i18n/t.ts';
 import { PROFILURI_LASER, problemeProfil, type IdProfil, type ProfilLaser, type ProblemaProfil } from '../io/profilLaser.ts';
+import type { FeliiLaser } from '../io/feliiZ.ts';
 import type { Document } from '../model/document.ts';
 import { citesteAlegereLaser, tineAlegereLaser } from './profilLaserTinut.ts';
+
+/** Marginile pasului feliilor pe Z (ADR 0390 §5), în mm. */
+const PAS_MIN = 0.05, PAS_MAX = 10;
+type StareFelii = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly felii: FeliiLaser } | { readonly fel: 'refuz'; readonly motiv: string };
 
 type ModulLaser = typeof import('../io/laser.ts');
 type StratLaser = import('../io/laser.ts').StratLaser;
@@ -36,11 +41,32 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
   const [alegere, setAlegere] = useState(citesteAlegereLaser);
   const [schimbari, setSchimbari] = useState<SchimbariLaser>({});
   const [stare, setStare] = useState<string | null>(null);
+  // Feliile pe Z (ADR 0390 §5, felia 17.D↑d-2): pasul exportului (nu intră în document) și feliile calculate în workerul CAM.
+  const [pasFelii, setPasFelii] = useState(0.5);
+  const [felii, setFelii] = useState<StareFelii | null>(null);
   useEffect(() => {
     let viu = true;
     import('../io/laser.ts').then((x) => { if (viu) setM(x); }, () => { if (viu) setEroare(true); });
     return () => { viu = false; };
   }, []);
+  const nReliefuri = useMemo(() => (m ? m.reliefuriLaser(doc, indexFoaie) : 0), [m, doc, indexFoaie]);
+  const pasBun = Number.isFinite(pasFelii) && pasFelii >= PAS_MIN && pasFelii <= PAS_MAX;
+  useEffect(() => {
+    if (nReliefuri === 0 || !pasBun) { setFelii(null); return undefined; }
+    const ctrl = new AbortController();
+    setFelii({ fel: 'calcul' });
+    import('../ui/actiuniExportCalcul.ts')
+      .then((x) => x.feliiLaser(doc, indexFoaie, pasFelii, ctrl.signal))
+      .then((r) => { if (!ctrl.signal.aborted) setFelii(r.ok ? { fel: 'gata', felii: r.elemente } : { fel: 'refuz', motiv: r.motiv }); })
+      .catch((e: unknown) => {
+        if (ctrl.signal.aborted) return;
+        setFelii({ fel: 'refuz', motiv: e instanceof Error ? e.message : String(e) });
+      });
+    return () => { ctrl.abort(); };
+  }, [nReliefuri, pasBun, pasFelii, doc, indexFoaie]);
+  const feliiGata = felii?.fel === 'gata' ? felii.felii : [];
+  const nFelii = feliiGata.reduce((n, e) => Math.max(n, e.felii.length), 0);
+  const feliiOpresc = nReliefuri > 0 && (!pasBun || felii?.fel !== 'gata');
   const randuri = useMemo(() => (m ? m.rezumatLaser(doc, indexFoaie, schimbari) : []), [m, doc, indexFoaie, schimbari]);
   const pe = (s: StratLaser): number => randuri.reduce((n, r) => n + (r.strat === s ? r.forme : 0), 0);
   const schimba = (fel: FelLaser, v: string): void => {
@@ -74,12 +100,12 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
     setStare(null);
   };
   const exporta = (): void => {
-    if (!m || probleme.length > 0) return;
-    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);
+    if (!m || probleme.length > 0 || feliiOpresc) return;
+    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari, feliiGata);
     if (f.entitati === 0) { setStare(t('export.laser.gol')); return; }
     descarca(f.arhiva ? new Uint8Array(f.arhiva) : f.text, f.nume, f.tip);
     setStare(f.arhiva
-      ? t('export.laser.gata.arhiva', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) })
+      ? t(profil.fisiere === 'unul' ? 'export.laser.gata.felii' : 'export.laser.gata.arhiva', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) })
       : t('export.laser.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) }));
   };
   const personal = alegere.id === 'personalizat';
@@ -206,6 +232,27 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
                 </button>
               </p>
             ) : null}
+            {nReliefuri > 0 ? (
+              <fieldset className="dx-laser-felii" data-laser-felii="">
+                <legend>{t('export.laser.felii')}</legend>
+                <p className="nota">{t('export.laser.felii.nota')}</p>
+                <label>
+                  <span>{t('export.laser.felii.pas')}</span>
+                  <input type="number" data-laser-felii-pas="" min={PAS_MIN} max={PAS_MAX} step={0.05} value={Number.isFinite(pasFelii) ? pasFelii : ''}
+                    aria-invalid={pasBun ? undefined : true} onChange={(e) => { setPasFelii(e.target.valueAsNumber); setStare(null); }} />
+                </label>
+                <p role="status" className={felii?.fel === 'refuz' || !pasBun ? 'eroare' : 'nota'} data-laser-felii-stare="">
+                  {!pasBun ? t('export.laser.felii.pasGresit')
+                    : felii === null || felii.fel === 'calcul' ? t('export.laser.felii.calcul')
+                      : felii.fel === 'refuz' ? felii.motiv
+                        : nFelii === 0 ? t('export.laser.felii.goale')
+                          : t('export.laser.felii.gata', { n: nFelii })}
+                </p>
+                {nFelii > m.FELII_PE_FISIER && profil.fisiere === 'unul' ? (
+                  <p className="nota" data-laser-felii-arhiva="">{t('export.laser.felii.arhiva', { n: m.FELII_PE_FISIER })}</p>
+                ) : null}
+              </fieldset>
+            ) : null}
             <p className="nota">{t('export.laser.putere')}</p>
           </>
         ) : null}
@@ -213,7 +260,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
       <div className="dx-jos">
         {stare ? <p role="status" className="nota" data-testid="stare-laser">{stare}</p> : null}
         <div className="butoane">
-          <button type="button" data-laser="exporta" disabled={m === null || probleme.length > 0} onClick={exporta}>{t('export.vectori.exporta')}</button>
+          <button type="button" data-laser="exporta" disabled={m === null || probleme.length > 0 || feliiOpresc} onClick={exporta}>{t('export.vectori.exporta')}</button>
           <button type="button" data-laser="inchide" onClick={onInchide}>{t('export.inchide')}</button>
         </div>
       </div>

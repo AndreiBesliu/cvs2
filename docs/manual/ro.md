@@ -2579,8 +2579,18 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
 - **Pe ce strat merge fiecare fel de formă**, după operația ei: profilul **prin foaie** (adâncimea cel puțin grosimea foii)
   taie, unul **mai puțin adânc** marchează; buzunarul prin foaie (o gaură) taie, unul mai puțin adânc gravează; V-carve-ul,
   teșirea și textura gravează. Lista de lângă fiecare fel îl mută pe alt strat sau îl scoate (**Nu iese**), **doar pentru
-  acest export**: proiectul nu se schimbă. **Înapoi la straturile implicite** le pune la loc. Găurirea, relieful, modelul 3D
-  și formele fără operație nu ies.
+  acest export**: proiectul nu se schimbă. **Înapoi la straturile implicite** le pune la loc. Găurirea și formele fără operație
+  nu ies; relieful și modelul 3D ies doar ca felii pe Z (mai jos).
+- **Feliile pe Z** (doar cu un relief sau un model 3D care are o finisare sau o degroșare): laserul nu sapă în adâncime, deci
+  relieful se gravează în felii, ca niște curbe de nivel. Adâncimea fiecărui punct e cea pe care o taie CNC-ul (planul zero
+  al operației, cel mult adâncimea ei); cu **Pasul pe Z (mm)** (implicit 0,5), felia k e locul unde adâncimea e cel puțin
+  (k − ½) × pasul, deci un punct adânc de 2 mm, cu pasul 0,5, e gravat de patru ori, iar abaterea e cel mult jumătate de pas.
+  Rândul de sub pas spune câte felii ies. Fiecare felie are stratul ei (**FELIA-01**, **FELIA-02**…), după cele trei, cu o
+  culoare a ei, gravat ca stratul gravării (umplut în Glowforge și în Driver de imprimare, ca linie în rest). În programul
+  laserului reglezi gravarea fiecărui strat să ardă cât pasul. Peste 27 de felii nu încap într-un fișier: vine o arhivă, cu
+  fișierul celor trei straturi și câte un fișier pe felie (`FELIA-01.svg`…); cu LaserGRBL, câte un fișier pe strat, oricum.
+  Dacă relieful sau modelul nu sunt în acest browser, fereastra spune care și **Exportă** e oprit: deschide proiectul unde au
+  fost făcute. Pasul e al exportului, nu intră în proiect.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe
   culoarea fiecărui strat.
 - **Gravarea umplută în LightBurn:** profilul LightBurn scrie fiecare formă a gravării ca o linie, iar umplerea o alegi tu pe

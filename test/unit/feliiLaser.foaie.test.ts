@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { feliiLaserFoaie } from '../../src/cam/feliiLaser.ts';
+import { reliefuriLaser } from '../../src/io/laser.ts';
 import type { Document } from '../../src/model/document.ts';
 import { CALOTA, documentPlaca18, RELIEF } from '../placi/placa-18/genereaza.ts';
 
@@ -49,4 +50,42 @@ test('podeaua operației taie adâncimea: cu finisarea la 3 mm, cel mult trei fe
   const r = feliiLaserFoaie(mic, resurse, 1);
   assert.ok(r.ok);
   assert.deepEqual(r.elemente[0]!.felii.map((f) => f.k), [1, 2, 3]);
+  // Cu amândouă, podeaua e a finisării (ADR 0390 §5.2), nu a degroșării: finisarea la 3, degroșarea la 8, tot trei felii.
+  const fin3: Document = { ...doc, piese: doc.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => ({ ...o, adancime: o.tip === 'finisare' ? 3 : 8 })) })) };
+  const r3 = feliiLaserFoaie(fin3, resurse, 1);
+  assert.ok(r3.ok);
+  assert.deepEqual(r3.elemente[0]!.felii.map((f) => f.k), [1, 2, 3]);
+  // Doar cu degroșarea, podeaua ei.
+  const deg3: Document = { ...doc, piese: doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip === 'degrosare').map((o) => ({ ...o, adancime: 3 })) })) };
+  const rd = feliiLaserFoaie(deg3, resurse, 1);
+  assert.ok(rd.ok);
+  assert.deepEqual(rd.elemente[0]!.felii.map((f) => f.k), [1, 2, 3]);
+});
+
+test('fereastra arată feliile doar pentru reliefurile și modelele cu finisare sau degroșare (reliefuriLaser)', async () => {
+  const { doc } = await documentPlaca18();
+  assert.equal(reliefuriLaser(doc, 0), 1, 'relieful plăcii, o dată, deși are și finisarea, și degroșarea');
+  const fara: Document = { ...doc, piese: doc.piese.map((p) => ({ ...p, operatii: [] })) };
+  assert.equal(reliefuriLaser(fara, 0), 0);
+  const doarDeg: Document = { ...doc, piese: doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip === 'degrosare') })) };
+  assert.equal(reliefuriLaser(doarDeg, 0), 1, 'și doar cu degroșarea');
+});
+
+test('planul zero al operației mută adâncimea: cu el cu 1000 mm deasupra modelului, toată grila e la podea, în fiecare felie', async () => {
+  const { doc, resurse } = await documentPlaca18();
+  const sus: Document = {
+    ...doc,
+    piese: doc.piese.map((p) => ({
+      ...p,
+      operatii: p.operatii.map((o) => (o.tip === 'finisare' && o.finisare ? { ...o, finisare: { ...o.finisare, planZero: 1000 } }
+        : o.tip === 'degrosare' && o.degrosare ? { ...o, degrosare: { ...o.degrosare, planZero: 1000 } } : o)),
+    })),
+  };
+  const fin = doc.piese[0]!.operatii.find((o) => o.tip === 'finisare')!;
+  const r = feliiLaserFoaie(sus, resurse, 1);
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
+  const felii = r.elemente[0]!.felii;
+  // Fiecare centru e la podea (adâncimea finisării), deci K = round(podea) felii, fiecare un singur contur, fără gaura calotei.
+  assert.equal(felii.length, Math.floor(fin.adancime + 0.5));
+  for (const f of felii) assert.equal(f.contururi.length, 1, `felia ${f.k}`);
 });
