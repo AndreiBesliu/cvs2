@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 01:20: laserul (17.D↑a și a-2) unit în `main`** (`31e6ca46`, unirea 141, PR-ul `#132`), pe completul stivei
+  `unire-0512x` (47585849798, verde); unirea diferă de stivă doar prin documente. Linia frezelor: 17.D↑a-3 (fanta din
+  margine), apoi 17.D↑b (cartonașul „Laser”). Pe test: `e2e89e55` (unirile 138–139, proba de fum bună); publicarea
+  unirii 140, în drum.
 - **06.12, 00:15: 10.3↑r-3 unită în `main`** (`a3f29c77`, unirea 140, PR-ul `#130`), pe completul unirii (47577064642,
   verde). Laserul (17.D↑a și a-2, `153209eb`, PR-ul `#132`): reparațiile recenziei 47577853477 făcute; recenzia lor
   (47585778322) și completul stivei `unire-0512x` (47585849798), în lucru.

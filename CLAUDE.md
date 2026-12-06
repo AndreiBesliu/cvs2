@@ -572,6 +572,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   mașină, întâi în aer. Fără textură, fără bancă și pe așezarea liberă, programele de azi, octet cu octet. ADR-urile
   următoare ale liniei: 0390–0399 (0390, laserul ca export vectorial, propus). Totalul 1 095,2 / 1 200 kB (+15),
   pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125). **Un câmp nou al documentului ia v42.**
+  **Laserul ca export vectorial, partea pură (ADR 0390, feliile 17.D↑a și 17.D↑a-2)** gata pe 05.12, pe aceeași ramură,
+  unite în `main` pe 06.12 (`31e6ca46`): `src/io/laser.ts` face din foaia activă un fișier de vectori pentru LightBurn
+  sau RDWorks (SVG și DXF), cu trei straturi pe culori: TAIERE (un profil sau un buzunar prin foaie, gaura unei
+  incrustații), MARCARE (un profil mai puțin adânc) și GRAVARE (buzunarul mai puțin adânc, V-carve-ul, teșirea,
+  textura); găurirea și relieful nu ies. Contururile tăiate merg dinăuntru în afară, și căile deschise, cu ordinea sub
+  un buget de calcul (`BUGET_LASER`; peste el, după aria cutiei). Puterea, viteza și trecerile rămân ale programului
+  laserului; fără cod Ruida. Oracolul independent e Python (pas în jobul `oracol-export2d`). **Fără interfață încă:**
+  cartonașul „Laser” în fereastra „Exportă” vine în 17.D↑b, după 17.D↑a-3 (o fantă care intră din margine primește azi
+  adâncimea după primul vârf). Exportul 2D, octet cu octet ca înainte; documentul rămâne v41; nimic pe server. Totalul
+  1 096,4 / 1 200 kB.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2725,6 +2735,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, noaptea (a o sută patruzeci și una unire din cloud): **laserul ca export vectorial, partea pură (17.D↑a și
+  17.D↑a-2), unit în `main`** (sesiunea principală, ramura `unire-0512y`, din `eeda22ad`). Linia frezelor, `153209eb`,
+  PR-ul `AndreiBesliu/cvs2#132` (ADR 0390, propus de linie, cu recomandările aplicate), unită în `31e6ca46`: straturile
+  TAIERE, MARCARE, GRAVARE după rol și adâncime, ordinea dinăuntru în afară, SVG și DXF cu culorile lor. Prima recenzie
+  (47577853477, 0,91 $) a găsit trei lucruri importante (un profil puțin adânc pus pe tăiere, o fantă deschisă tăiată
+  după rama ei, ordinea pătratică fără buget), reparate de linie cu proba întâi (17.D↑a-2, `56c4673f`); recenzia
+  reparațiilor (47585778322, 0,72 $): nimic important, un caz rămas din înainte (o fantă care intră din margine ia
+  adâncimea după primul vârf), pentru 17.D↑a-3. Otrăvurile 10 / 10 (a-2) și 16 / 16 (a, mutate pe codul nou), plus 8
+  date oracolului Python. Porțile: completul stivei `unire-0512x` (47585849798), verde: unit 12 133 (12 121 trecute, 12
+  sărite pe Linux, 0 căzute), e2e 1 259 / 1 259, funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,1 kB
+  (cu ușa și cu Atelierul 122,0 / 125), totalul 1 096,4 / 1 200. Unirea diferă de stivă doar prin documente. **La
+  owner:** ADR 0390; ce program folosește (LightBurn sau RDWorks) și verificarea culorilor straturilor în el, mai ales
+  negrul din DXF (ACI 7 e „alb sau negru” în AutoCAD).
 - 06.12.2026, noaptea (a o sută patruzecea unire din cloud): **10.3↑r-3 (mesajul „Nelegate” probat, golurile prea mari
   spuse, pluralele), unită în `main`** (sesiunea principală, ramura `unire-0512w`, din `e2e89e55`). Linia tăierii,
   `e5358e0c`, PR-ul `AndreiBesliu/cvs2#130`, unită în `a3f29c77`: mărunțișul rămas din recenzia lui 10.3↑r-2 (textul din
