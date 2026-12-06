@@ -192,7 +192,7 @@ test('cu copii rotite la unghiuri oarecare, refolosirea dă programul recalculul
   const proprii = [{ id: 'pe-hartie', doc: docHartie() }, { id: 'gemeni', doc: docGemeni() }];
   for (const caz of [...proprii, ...CORPUS_CAM]) {
     const doc = cuCopiiRotite(caz.doc);
-    const cu = programDinDocument(doc), fara = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false);
+    const cu = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, true), fara = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false);
     laFel(cu, fara, caz.id);
     if (cu.ok) bune++;
   }
@@ -201,7 +201,7 @@ test('cu copii rotite la unghiuri oarecare, refolosirea dă programul recalculul
 
 test('fără copii, programul octet cu octet: refolosirea pornită și oprită dau același rezultat', () => {
   for (const caz of [{ id: 'gemeni', doc: docGemeni() }, ...CORPUS_CAM]) {
-    const cu = programDinDocument(caz.doc), fara = programDinDocument(caz.doc, undefined, 0, false, undefined, undefined, undefined, false);
+    const cu = programDinDocument(caz.doc, undefined, 0, false, undefined, undefined, undefined, true), fara = programDinDocument(caz.doc, undefined, 0, false, undefined, undefined, undefined, false);
     assert.deepEqual(cu, fara, caz.id);
   }
 });
@@ -252,4 +252,9 @@ test('memoria: o copie rigidă nu se calculează a doua oară; una oglindită sa
   assert.equal(calcule, 6);
   // O scalare nu e rigidă.
   assert.equal(relatieRigida(m0, { a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }), null);
+});
+
+test('implicit, refolosirea e oprită: lucrarea dă programul recalculului, octet cu octet (până la decizia owner-ului)', () => {
+  const doc = cuCopiiRotite(docGemeni());
+  assert.deepEqual(programDinDocument(doc), programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false));
 });

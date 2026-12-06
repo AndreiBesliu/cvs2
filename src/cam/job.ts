@@ -529,8 +529,12 @@ function avertismentLaturi(regula: 'lungi' | 'scurte', putine: readonly BuclaPut
 export function programDinDocument(
   doc: Document, regim: Regim = REGIM_IMPLICIT, supracursa = 0, prinFoaie = false, lemn?: FundLemn | 'fara', reliefuri?: ResurseRelief,
   cote?: CoteRelief,
-  /** Refolosirea profilului între copiile rigide (ADR 0183 §2); oprită doar de proba care o compară cu recalculul. */
-  refolosire = true,
+  /**
+   * Refolosirea profilului între copiile rigide (ADR 0183 §2): oprită implicit. La 1e−9 mm de recalcul, dar o coordonată pe
+   * jumătatea ultimei zecimale a postului se rotunjește uneori în partea cealaltă, deci programele cu copii n-ar mai fi octet
+   * cu octet (amprentele 417570d, aurul plăcii 11). Pornirea ei e decizia owner-ului; proba o compară cu recalculul.
+   */
+  refolosire = false,
 ): RezultatJob {
   const foaie = doc.foi[0];
   if (!foaie) return { ok: false, motiv: 'documentul n-are foaie' };

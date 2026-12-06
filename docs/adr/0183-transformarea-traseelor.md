@@ -151,7 +151,16 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   oglindită față de x = 150, segment cu segment; refolosirea față de recalcul, la 1e−9 mm, pe tot corpusul CAM cu fiecare
   instanță pusă încă de două ori, la 37° și la 211,5°, și pe doi gemeni ai aceleiași piese cu operații diferite; fără copii,
   același rezultat cu refolosirea pornită și oprită. Otrăvurile `test/otravuri/10.5a.py`: 9 / 9.
-- **Rotunjirea:** la 1e−9 mm, o coordonată care cade exact pe jumătatea ultimei zecimale a postului (0,0005 mm) poate ieși
-  rotunjită în partea cealaltă. Pe placa 11 (freza Ø3,175, raza 1,5875), ramele au 150 + 17 linii mutate cu 0,001 mm față de
-  recalcul; fișierele de aur și amprentele din fișă sunt refăcute (placa nu e tăiată). Corpusul CAM fără copii și aurul
-  celorlalte plăci, octet cu octet.
+- **Rotunjirea, deci oprită implicit:** la 1e−9 mm, o coordonată care cade exact pe jumătatea ultimei zecimale a postului
+  (0,0005 mm) poate ieși rotunjită în partea cealaltă. Pe placa 11 (freza Ø3,175, raza 1,5875), ramele ar avea 167 de linii
+  mutate cu 0,001 mm; în corpusurile de lipire 2.3a–2.5c (338 de documente, câteva cu copiile aceleiași piese), 5 programe
+  diferă cu 3e−14 mm în IR, iar amprentele lor fixate de sesiunea independentă (`poarta-cale.octeti.oracol.test.ts`, 417570d)
+  nu mai ies. Refolosirea e deci oprită implicit (`refolosire = false` în `programDinDocument`): programul de azi, octet cu
+  octet, peste tot. Pornirea ei (cu amprentele și aurul refăcute) e întrebarea 5, pentru owner.
+
+### Întrebarea 5 (după 10.5↑a)
+
+5. **Refolosirea calculului, cu rotunjirea în partea cealaltă la 1e−9 mm?** **a (recomandat):** rămâne oprită: câștigul e doar
+   viteza decalării (ieftină față de V-carve și buzunar), iar prețul ar fi programe schimbate cu 0,001 mm la jumătatea
+   zecimalei și amprente fixate de o sesiune independentă refăcute. b: pornită, cu aurul plăcii 11 și amprentele 417570d
+   refăcute.

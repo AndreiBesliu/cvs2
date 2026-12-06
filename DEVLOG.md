@@ -19948,5 +19948,6 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 **Started:** 06.12, 12:40. **Completed:** 06.12, 13:10.
 
 - Oracolul întâi (`test/unit/trasee.transformare.test.ts`), apoi `src/cam/refolosire.ts` și legarea în `job.ts`.
-- Placa 11: 167 de linii rotunjite cu 0,001 mm în partea cealaltă; aurul și amprentele refăcute. Otrăvurile 9 / 9.
+- Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
+  oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
 
