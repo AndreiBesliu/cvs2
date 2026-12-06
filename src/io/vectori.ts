@@ -26,6 +26,19 @@ export const STRATURI = [
   'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'COTE', 'GRAVARE', 'MARCARE', 'TAIERE',
 ] as const;
 export type Strat = (typeof STRATURI)[number];
+/** Straturile laserului (ADR 0390 §2): gravarea, marcarea, tăierea. */
+export type StratLaser = 'GRAVARE' | 'MARCARE' | 'TAIERE';
+/**
+ * Stilul straturilor laserului, dat de profilul programului (ADR 0391 §4): culoarea și numele fiecăruia în fișier, grosimea
+ * liniilor (mm) și gravarea ca o singură suprafață umplută par-impar (SVG, PDF; §5). Scriitorii îl citesc doar pe straturile
+ * laserului; fără el, fișierele exportului 2D rămân cele de dinainte.
+ */
+export type StilLaser = {
+  readonly culori: Readonly<Record<StratLaser, string>>;
+  readonly nume: Readonly<Record<StratLaser, string>>;
+  readonly grosime: number;
+  readonly gravareUmpluta: boolean;
+};
 
 export type VarfPolilinie = { readonly x: number; readonly y: number; readonly bulge: number };
 /**
@@ -77,6 +90,8 @@ export type VectoriFoaie = {
    * cotele ca linii și cifre. Celelalte formate nu-l citesc.
    */
   readonly dimensiuni?: { readonly definitii: readonly DefinitieCota[]; readonly stil: StilCota; readonly format: FormatCifre };
+  /** Stilul straturilor laserului (ADR 0391 §4); lipsă: culorile, numele și grosimea de dinainte. */
+  readonly stilLaser?: StilLaser;
 };
 
 /** Rolul unei forme, după prima operație care o taie. */

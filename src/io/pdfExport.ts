@@ -10,9 +10,9 @@
  * Fontul se scrie doar când există text: fără el, fișierul e cel de dinainte.
  */
 import { inHelvetica, marimeHelvetica, sirLiteral } from './helvetica.ts';
-import { CULORI_SVG, nr } from './svgExport.ts';
+import { CULORI_SVG, nr, subcai } from './svgExport.ts';
 import { drumEntitate, rgb, type Comanda } from './drumuri.ts';
-import { STRATURI, type Entitate, type VectoriFoaie } from './vectori.ts';
+import { STRATURI, type Entitate, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /** Punctele tipografice într-un mm. */
 export const PT_PE_MM = 72 / 25.4;
@@ -30,14 +30,41 @@ function textPdf(e: Extract<Entitate, { fel: 'text' }>): string {
   return `BT /F1 ${nr(m)} Tf ${nr(c)} ${nr(s)} ${nr(-s)} ${nr(c)} ${nr(e.p.x - (c * w) / 2)} ${nr(e.p.y - (s * w) / 2)} Tm (${sirLiteral(t.coduri)}) Tj ET`;
 }
 
+const laser = (s: string): s is StratLaser => s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE';
+
+/**
+ * O sub-cale a gravării din bucățile ei (`subcai`): prima cu „m”, celelalte fără (încep unde s-a oprit cea dinainte); închisă,
+ * cu un singur „h” la capăt.
+ */
+function subcalePdf(g: readonly Exclude<Entitate, { fel: 'text' | 'plin' }>[], inchisa: boolean): Comanda[] {
+  const d = g.flatMap((e, k) => {
+    const c = drumEntitate(e).filter((x) => x.op !== 'h');
+    return k === 0 ? c : c.slice(1);
+  });
+  return inchisa ? [...d, { op: 'h' }] : d;
+}
+
 export function scriePdf(v: VectoriFoaie): string {
   const folosite = STRATURI.filter((s) => v.entitati.some((e) => e.strat === s));
   const continut: string[] = [`${PT_PE_MM} 0 0 ${PT_PE_MM} 0 0 cm`, '0.1 w 1 J 1 j'];
   folosite.forEach((s, i) => {
     const cote = s === 'COTE' ? v.stratCote : undefined;
-    const culoare = rgb(cote?.culoare ?? CULORI_SVG[s]);
+    // Straturile laserului, cu culoarea și grosimea profilului programului (ADR 0391 §4).
+    const stil = laser(s) ? v.stilLaser : undefined;
+    const culoare = rgb(cote?.culoare ?? (stil ? stil.culori[s as StratLaser] : CULORI_SVG[s]));
     continut.push(`/OC /OC${i} BDC`, `${culoare} RG`);
     if (cote) continut.push('q', `${culoare} rg`, `${nr(cote.grosime)} w`);
+    if (stil) {
+      continut.push('q', `${nr(stil.grosime)} w`);
+      if (s === 'GRAVARE' && stil.gravareUmpluta) {
+        // Gravarea umplută (ADR 0391 §5): contururile închise într-o singură umplere par-impar; o cale deschisă rămâne linie.
+        const { inchise, deschise } = subcai(v.entitati.filter((e) => e.strat === s));
+        if (inchise.length > 0) continut.push(`${culoare} rg`, ...inchise.map((g) => cale(subcalePdf(g, true))), 'f*');
+        for (const g of deschise) continut.push(cale(subcalePdf(g, false)), 'S');
+        continut.push('Q', 'EMC');
+        return;
+      }
+    }
     for (const e of v.entitati) {
       if (e.strat !== s) continue;
       if (e.fel === 'text') continut.push(textPdf(e));
@@ -45,7 +72,7 @@ export function scriePdf(v: VectoriFoaie): string {
       else if (e.fel === 'polilinie' && e.latime) continut.push('q', `${nr(e.latime)} w`, cale(drumEntitate(e)), 'S', 'Q');
       else continut.push(cale(drumEntitate(e)), 'S');
     }
-    if (cote) continut.push('Q');
+    if (cote || stil) continut.push('Q');
     continut.push('EMC');
   });
   const flux = `${continut.join('\n')}\n`;
@@ -58,7 +85,7 @@ export function scriePdf(v: VectoriFoaie): string {
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     `<< /Type /Page /Parent 2 0 R /MediaBox [${box}] /Resources << /Properties << ${folosite.map((_, i) => `/OC${i} ${5 + i} 0 R`).join(' ')} >>${font} >> /Contents 4 0 R >>`,
     `<< /Length ${flux.length} >>\nstream\n${flux}endstream`,
-    ...folosite.map((s) => `<< /Type /OCG /Name (${s === 'COTE' ? v.stratCote?.nume ?? s : s}) >>`),
+    ...folosite.map((s) => `<< /Type /OCG /Name (${s === 'COTE' ? v.stratCote?.nume ?? s : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s}) >>`),
     ...(cuText ? ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'] : []),
   ];
   let text = '%PDF-1.5\n';

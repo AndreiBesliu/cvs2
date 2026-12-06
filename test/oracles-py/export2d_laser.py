@@ -23,8 +23,10 @@ import math
 import re
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 
 import ezdxf
+import pymupdf
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -356,16 +358,87 @@ def verifica_svg(dosar):
     return n
 
 
+PT = 72 / 25.4      # punctele într-un mm
+HAIRLINE_PT = 0.072  # linia „hairline” a driverelor de imprimare: 0,001″ = 0,072 pt (ADR 0391 §2)
+
+
+def grupuri_svg(rad):
+    ns = '{http://www.w3.org/2000/svg}'
+    return {g.get('id'): g for g in rad if g.tag == f'{ns}g'}
+
+
+def verifica_profiluri(dosar):
+    """Profilurile programelor (ADR 0391): Glowforge (SVG, gravarea umplută), driverele de imprimare (PDF, hairline, umplerea),
+    LaserGRBL (câte un fișier pe strat). Valorile pe hârtie sunt ale corpusului (CERCURI, DREPTUNGHIURI, POLIGOANE)."""
+    intreg = grupuri_svg(ET.parse(f'{dosar}/laser.svg').getroot())
+    gravari = len(CERCURI['GRAVARE']) + len(DREPTUNGHIURI['GRAVARE']) + len(POLIGOANE['GRAVARE'])
+    # Glowforge: o singură cale umplută par-impar pe gravare; marcarea și tăierea, liniile fișierului întreg.
+    gf = grupuri_svg(ET.parse(f'{dosar}/laser-glowforge.svg').getroot())
+    verifica(list(gf) == ORDINE_STRATURI, f'laser-glowforge.svg: grupurile {list(gf)}')
+    g = list(gf['GRAVARE'])
+    verifica(len(g) == 1, f'laser-glowforge.svg: {len(g)} forme pe gravare, nu una')
+    if g:
+        el = g[0]
+        verifica((el.get('fill'), el.get('fill-rule'), el.get('stroke')) == ('#000000', 'evenodd', 'none'),
+                 f'laser-glowforge.svg: gravarea are fill {el.get("fill")}, fill-rule {el.get("fill-rule")}, stroke {el.get("stroke")}')
+        sub = ['M' + x for x in el.get('d', '').split('M') if x]
+        verifica(len(sub) == gravari and all(x.endswith('Z') for x in sub), f'laser-glowforge.svg: sub-căile gravării {sub}')
+        for ((cx, cy), r) in CERCURI['GRAVARE']:
+            cerc = f'M{cx + r} {int(H - cy)}A{r} {r} 0 1 0 {cx - r} {int(H - cy)}A{r} {r} 0 1 0 {cx + r} {int(H - cy)}Z'
+            verifica(cerc in sub, f'laser-glowforge.svg: cercul R{r} în ({cx}, {cy}) lipsește din gravare')
+        drepte = [{(round(x, 9), round(y, 9)) for (x, y) in puncte_cale(x)} for x in sub if 'A' not in x]
+        for d in DREPTUNGHIURI['GRAVARE']:
+            verifica(drepte.count({(float(x), float(y)) for (x, y) in d}) == 1, f'laser-glowforge.svg: dreptunghiul {sorted(d)} din gravare')
+    for s in ('MARCARE', 'TAIERE'):
+        verifica(ET.tostring(gf[s]) == ET.tostring(intreg[s]), f'laser-glowforge.svg: {s} nu e cel al fișierului întreg')
+    # Driverele de imprimare, prin PyMuPDF: linii hairline pe marcare și tăiere, o umplere par-impar pe gravare.
+    pagina = pymupdf.open(f'{dosar}/laser-imprimanta.pdf')[0]
+    desene = pagina.get_drawings()
+    pe = {s: [x for x in desene if x.get('layer') == s] for s in ORDINE_STRATURI}
+    verifica(len(desene) == sum(len(x) for x in pe.values()), 'laser-imprimanta.pdf: un desen în afara straturilor laserului')
+    for s, rgb in (('MARCARE', (0.0, 0.0, 1.0)), ('TAIERE', (1.0, 0.0, 0.0))):
+        verifica(len(pe[s]) == len(list(intreg[s])), f'laser-imprimanta.pdf: {len(pe[s])} linii pe {s}, nu {len(list(intreg[s]))}')
+        for x in pe[s]:
+            verifica(x['type'] == 's' and tuple(x['color']) == rgb and abs(x['width'] - HAIRLINE_PT) < 1e-6,
+                     f'laser-imprimanta.pdf: pe {s}, {x["type"]} {x.get("color")} de {x.get("width")} pt')
+    f = pe['GRAVARE']
+    verifica(len(f) == 1, f'laser-imprimanta.pdf: {len(f)} desene pe gravare, nu o umplere')
+    if f:
+        x = f[0]
+        verifica(x['type'] == 'f' and tuple(x['fill']) == (0.0, 0.0, 0.0) and x['even_odd'] is True,
+                 f'laser-imprimanta.pdf: gravarea e {x["type"]}, {x.get("fill")}, par-impar {x.get("even_odd")}')
+        xs = [cx - r for ((cx, _), r) in CERCURI['GRAVARE']] + [min(p[0] for p in d) for d in DREPTUNGHIURI['GRAVARE']]
+        xd = [cx + r for ((cx, _), r) in CERCURI['GRAVARE']] + [max(p[0] for p in d) for d in DREPTUNGHIURI['GRAVARE']]
+        verifica(aproape(x['rect'].x0 / PT, min(xs), 1e-4) and aproape(x['rect'].x1 / PT, max(xd), 1e-4),
+                 f'laser-imprimanta.pdf: gravarea pe x {x["rect"].x0 / PT} … {x["rect"].x1 / PT}, nu {min(xs)} … {max(xd)}')
+    # LaserGRBL: câte un fișier pe strat, în ordinea laserului, fiecare cu stratul lui din fișierul întreg.
+    with zipfile.ZipFile(f'{dosar}/laser-lasergrbl.zip') as z:
+        nume = z.namelist()
+        verifica(nume == [f'{k + 1}-{s}.svg' for k, s in enumerate(ORDINE_STRATURI)], f'laser-lasergrbl.zip: {nume}')
+        verifica(all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist()), 'laser-lasergrbl.zip: o intrare comprimată')
+        forme = 0
+        for k, s in enumerate(ORDINE_STRATURI):
+            if f'{k + 1}-{s}.svg' not in nume:
+                continue
+            g = grupuri_svg(ET.fromstring(z.read(f'{k + 1}-{s}.svg')))
+            verifica(list(g) == [s] and ET.tostring(g[s]) == ET.tostring(intreg[s]), f'laser-lasergrbl.zip: {k + 1}-{s}.svg are {list(g)}')
+            forme += len(list(g.get(s, [])))
+        verifica(forme == NUMAR, f'laser-lasergrbl.zip: {forme} forme, nu {NUMAR}')
+    return len(desene)
+
+
 def main(dosar):
     n_dxf = verifica_dxf(dosar)
     n_svg = verifica_svg(dosar)
+    n_pdf = verifica_profiluri(dosar)
     if probleme:
         print('LASERUL: abateri față de hârtie:')
         for x in probleme:
             print('  -', x)
         sys.exit(1)
     print(f'laserul: DXF {n_dxf} entități și SVG {n_svg} forme, pe 3 straturi (gravare, marcare, tăiere), toate cât pe hârtie; '
-          f'tăierea dinăuntru în afară (ezdxf {ezdxf.__version__})')
+          f'tăierea dinăuntru în afară (ezdxf {ezdxf.__version__}); profilurile Glowforge, driverele ({n_pdf} desene în PDF, '
+          f'PyMuPDF {pymupdf.__version__}) și LaserGRBL, cât pe hârtie')
 
 
 if __name__ == '__main__':

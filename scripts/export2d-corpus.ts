@@ -56,6 +56,7 @@ import { scrieEps } from '../src/io/epsExport.ts';
 import { readFileSync } from 'node:fs';
 import { exportaVectori } from '../src/io/exportVectori.ts';
 import { exportaLaser } from '../src/io/laser.ts';
+import { profilLaser } from '../src/io/profilLaser.ts';
 import { formatImplicit, STIL_IMPLICIT } from '../src/model/desenCota.ts';
 import { cifreDinFont } from '../src/text/cifreCote.ts';
 import { citesteFont } from '../src/text/font.ts';
@@ -354,5 +355,10 @@ if (dosar) {
   const rl = incarca(structuredClone(CORPUS_LASER));
   if (!rl.ok) throw new Error(`corpusul laserului nu trece de ușă: ${rl.motiv}`);
   for (const fmt of ['svg', 'dxf'] as const) writeFileSync(join(dosar, `laser.${fmt}`), exportaLaser(rl.doc, 0, fmt).text);
-  console.log(`corpusul laserului: laser.svg și laser.dxf, în ${dosar}`);
+  // Profilurile programelor (ADR 0391): gravarea umplută în SVG (Glowforge), hairline și umplerea în PDF (driverele de
+  // imprimare), câte un fișier pe strat într-o arhivă (LaserGRBL).
+  writeFileSync(join(dosar, 'laser-glowforge.svg'), exportaLaser(rl.doc, 0, profilLaser('glowforge')!).text);
+  writeFileSync(join(dosar, 'laser-imprimanta.pdf'), exportaLaser(rl.doc, 0, profilLaser('imprimanta')!).text);
+  writeFileSync(join(dosar, 'laser-lasergrbl.zip'), exportaLaser(rl.doc, 0, profilLaser('lasergrbl')!).arhiva!);
+  console.log(`corpusul laserului: laser.svg, laser.dxf și trei profiluri (Glowforge, drivere, LaserGRBL), în ${dosar}`);
 }
