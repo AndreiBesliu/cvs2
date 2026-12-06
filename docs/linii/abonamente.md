@@ -24,6 +24,17 @@ felia aceasta.
 - **Adminul P3** (`docs/faza2/admin/RAPORT.md`): veniturile (MRR din catalogul unic, eticheta TEST), cozile de eșecuri,
   verificările Stripe.
 
+## Starea
+
+- **06.12: ADR 0400 propus** (`docs/adr/0400-abonamentele-si-stripe.md`), cu cercetarea (extensia față de o legătură
+  proprie: recomandată legătura proprie, callable-ul `abonament` și webhook-ul `stripeWebhook`, cu lista albă pe server) și
+  șapte întrebări la owner (nivelurile și prețurile, ce conține fiecare nivel, panoul, expirarea și grația, live-ul până la
+  CAEN, factura fiscală, extensia de pe live). **Codul pornește doar după răspunsuri.**
+- **Pașii owner-ului** (în ADR, „Ce face owner-ul”): prețurile de test în Stripe (doar id-urile `price_…` în repo), cheia
+  restrânsă și secretul webhook-ului în Secret Manager pe `cncvectorstudio-test`, portalul clientului configurat.
+- **Nesigur, de citit:** dacă proiectul de test are extensia Stripe și produsele ediției întâi (sesiunea cloud n-are
+  acreditări Firebase).
+
 ## Ce rămâne
 
-Totul. Starea, la zi, în rândurile de mai jos.
+Feliile 29.A↑a–e din ADR 0400, după răspunsuri.
