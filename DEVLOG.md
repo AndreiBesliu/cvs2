@@ -19451,6 +19451,23 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi
+codul cu recomandările; felia înaintea fișei plăcii) și „Cum recomanzi” la întrebarea 6 din ADR 0390. **Started:** 06.12,
+09:46. **Completed:** 06.12, 10:15 (porțile în CI).
+
+- **ADR 0391 propus** (șase întrebări, recomandat a la toate); răspunsul la întrebarea 6 trecut în ADR 0390 (17.D↑e rămâne
+  propus, nepornit).
+- **Profilurile:** LightBurn (implicit), RDWorks, LaserGRBL (câte un fișier pe strat, într-o arhivă), xTool, Glowforge
+  (gravarea umplută), driverele de imprimare (PDF, hairline, umplută), SVG general, Personalizat (ținut în browser). Modelul pur
+  `src/io/profilLaser.ts`; scriitorii SVG, DXF și PDF iau stilul doar pe straturile laserului; LightBurn și RDWorks, octet cu
+  octet ca înainte.
+- **Fereastra:** „Programul laserului” în cartonașul „Laser”, cu rezumatul, nota, câmpurile Personalizatului și problemele lângă
+  câmp; manualul, în ambele limbi; fișa plăcii 17 spune programele.
+- **Probele:** `laser.profiluri.test.ts` (10), oracolul Python (`verifica_profiluri`), `export.laser.spec.ts` (3).
+- **Otrăvurile:** `17.D-f.py`, 34 / 34, plus martorul, și patru date de mână oracolului Python; ancorele mutate în `17.D-a.py` și `17.D-b.py`, reluate.
+
 ## 2026-12-06 — 17.D↑c: partea laserului a plăcii 17 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, la raportul lui 17.D↑b-3: „17.D↑c rămâne după unire” (unirea 142, `b2662bd0`), cu „continua,

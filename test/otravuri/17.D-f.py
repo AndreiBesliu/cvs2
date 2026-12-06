@@ -4,7 +4,7 @@
 # straturile cu forme, fiecare doar cu stratul lui), scriitorii (SVG: par-impar, numele și grosimea stilului, sub-căile legate;
 # PDF: `f*`, grosimea, numele straturilor; DXF: numele și culoarea stilului), fereastra (Exportă oprit de o problemă, DXF fără
 # umplere, alegerea ținută, rezumatul). Prinse de `laser.profiluri.test.ts` (setul „u”) și de probele din browser (setul
-# „e2e”). Plus un martor. Încă două, pe oracolul Python (`export2d_laser.py`, `verifica_profiluri`), date de mână
+# „e2e”). Plus un martor. Încă cinci, pe oracolul Python (`export2d_laser.py`, `verifica_profiluri`), date de mână
 # (docs/otravuri.md). Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []

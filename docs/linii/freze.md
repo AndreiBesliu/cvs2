@@ -89,9 +89,16 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   probei în eșantionajul dens, limita de 1e-6 spusă în ADR).
 - **De ținut minte (17.D↑c):** fișa unei plăci stă doar în `docs/etape/placa-NN.md` (build-ul refuză alt nume), deci o placă
   pe altă mașină (laserul) e o secțiune a fișei etapei, nu un fișier nou.
-- **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5) și 17.D↑e (stratul unei forme anume, după întrebarea 6),
-  doar la cuvântul owner-ului. **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului
-  lui (LightBurn sau RDWorks), mai ales negrul în DXF (ACI 7).
+- **17.D↑f gata** (06.12): profilurile programelor de laser (ADR 0391, propus, recomandările 1a–6a aplicate): „Programul
+  laserului” în cartonașul „Laser” (LightBurn, RDWorks, LaserGRBL, xTool, Glowforge, driverele de imprimare, SVG general,
+  Personalizat); modelul pur `src/io/profilLaser.ts`, stilul pe straturile laserului în scriitorii SVG / DXF / PDF, gravarea
+  umplută par-impar (`subcai`), arhiva pe strat; Personalizatul în browser (`src/app/profilLaserTinut.ts`).
+- **De ținut minte (17.D↑f):** LightBurn și RDWorks sunt fișierele de dinainte, octet cu octet (aurul plăcii 17 le păzește);
+  un profil nou nu schimbă aurul. Un câmp nou al profilului intră în `problemeProfil`, în `personalizatDin` (cu refuzul lui) și
+  în rezumatul ferestrei. Ce citește fiecare program e „de verificat pe programul owner-ului” (ADR 0391), nu ghicit.
+- **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
+  întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
+  sau RDWorks), mai ales negrul în DXF (ACI 7); întrebările 1–5 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor

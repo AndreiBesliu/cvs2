@@ -112,6 +112,28 @@ pagină, deci se suprapun exact.
 |---|---|---|
 | 17.D↑f | profilurile (§1–§6), alegerea în fereastră, Personalizat, manualul, probele; fișa plăcii laserului (17.D↑c) pe profiluri | neschimbat |
 
+## Implementarea (17.D↑f)
+
+Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
+- **Modelul** e pur, în `src/io/profilLaser.ts`: `PROFILURI_LASER` (§2, LightBurn primul), `problemeProfil` (§3, câte o problemă
+  pe câmp), `stilDinProfil` (umplerea doar în SVG și PDF), `textPersonalizat` / `personalizatDin` (`v: 1`).
+- **Scriitorii** (`svgExport.ts`, `dxfExport.ts`, `pdfExport.ts`) citesc `VectoriFoaie.stilLaser` doar pe cele trei straturi
+  ale laserului; fără el (exportul 2D, cotele), aceiași octeți ca înainte. LightBurn și RDWorks scriu fișierele de dinainte,
+  octet cu octet (aurul plăcii 17 neschimbat).
+- **Gravarea umplută** (§5): bucățile la rând ale unui element care se leagă cap la cap fac o sub-cale (`subcai`), deci un
+  contur amestecat, scris în bucăți, se umple întreg; cercul e două arce; o cale deschisă rămâne linie.
+- **Arhiva** (§6): `scrieZip` (stocată), `1-GRAVARE.svg`… numerotate printre straturile cu forme.
+- **Fereastra:** lista „Programul laserului” în cartonașul „Laser”, cu rezumatul (formatul, linia, fișierele, gravarea) și
+  nota programului; Personalizat pornește de la programul ales până atunci, cu câmpurile lui și cu culoarea și numele fiecărui
+  strat în tabelul straturilor; o problemă stă lângă câmpul ei și oprește Exportă; în DXF, gravarea și linia sunt oprite.
+  Alegerea: `cncvs2.laser.profil` și `cncvs2.laser.personalizat`, în browser (`src/app/profilLaserTinut.ts`).
+- **Probele:** `test/unit/laser.profiluri.test.ts` (pe hârtie, octet cu octet, Personalizat în cele trei formate, umplerea, PDF-ul,
+  arhiva citită cu un cititor al probei, problemele, textul ținut); oracolul Python (`verifica_profiluri`: Glowforge, driverele
+  prin PyMuPDF, arhiva LaserGRBL); `test/e2e/export.laser.spec.ts` (lista, PDF-ul, arhiva, Personalizat, problemele, alegerea
+  ținută după reîncărcare, telefonul). Otrăvurile: `test/otravuri/17.D-f.py`, 34 / 34, plus patru date de mână oracolului Python.
+- **Fișa plăcii 17** (partea laserului): fișierele de aur sunt ale profilurilor LightBurn și RDWorks; cu alt program, aceleași
+  forme, alt fișier.
+
 ## Ce am respins
 
 - **Un profil pentru fiecare model de laser.** Programul decide cum citește fișierul, nu mașina.

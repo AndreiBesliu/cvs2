@@ -163,8 +163,8 @@ mai adâncă la cea dinafară: ajustarea, cele două linii pe x = 163, linia pe 
 
 ## Partea laserului
 
-**Ce probează:** exportul pentru laser (ADR 0390, feliile 17.D↑a–17.D↑b-3), pe laserul tău (Ruida, CO2), cu LightBurn sau
-RDWorks:
+**Ce probează:** exportul pentru laser (ADR 0390, feliile 17.D↑a–17.D↑b-3; programele, ADR 0391, felia 17.D↑f), pe laserul
+tău (Ruida, CO2), cu LightBurn sau RDWorks:
 - **straturile pe culori:** roșu taie, albastru marchează, negru gravează; programul laserului le pune fiecare pe stratul ei,
   fără „cea mai apropiată” (ADR 0390 §3);
 - **ordinea tăierii:** gaura și fanta înaintea conturului piesei, ca piesa să nu se miște înainte (ADR 0390 §4);
@@ -172,7 +172,8 @@ RDWorks:
   lățimea tăieturii. Din ea afli cât pui la „Kerf offset” în LightBurn.
 
 Fișierele sunt scrise de aplicație pe drumul ei (`test/placi/placa-17/laser.ts`): documentul trece prin ușa aplicației, iar
-exportul e cel al cartonașului „Laser” din fereastra „Exportă”, fără nicio schimbare de strat. Pe aceste fișiere,
+exportul e cel al cartonașului „Laser” din fereastra „Exportă”, fără nicio schimbare de strat, cu programul **LightBurn**
+(SVG-ul) și **RDWorks (Ruida)** (DXF-ul). Pe aceste fișiere,
 `test/unit/placa17.laser.test.ts` citește straturile, culorile, formele și ordinea cu un cititor al lui, față de valorile de mai
 jos. Asta nu se poate dovedi fără laser: cum citește programul tău culorile, lățimea tăieturii și ce face puterea pe placaj.
 
@@ -204,7 +205,10 @@ O etichetă de 60 × 40, cu colțul în (20, 20). Coordonatele sunt pe bucată (
 | [placa-17-laser.svg](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-laser.svg) | LightBurn | 5, pe 3 straturi | `896f7a715b894b465429eaba81cf0855a0e5f31d1cfc2214906d914ce8ecc52a` |
 | [placa-17-laser.dxf](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-laser.dxf) | RDWorks (și LightBurn) | 5, pe 3 straturi | `8a738b4482d2f7bb146d3d36307e9f90d36a68ad6e6fe4d88c232f732166b29d` |
 
-Ca să verifici că fișierul e exact acesta, rulează în dosarul lui:
+Din aplicație ies aceiași octeți când alegi la „Programul laserului” **LightBurn** (SVG-ul) sau **RDWorks (Ruida)**
+(DXF-ul). Cu alt program (LaserGRBL, xTool, Glowforge, driverul de imprimare, Personalizat), formele sunt aceleași, dar
+fișierul diferă (alt format, altă linie, câte un fișier pe strat), deci amprenta nu se mai potrivește. Ca să verifici că
+fișierul e exact acesta, rulează în dosarul lui:
 
 ```powershell
 Get-FileHash .\placa-17-laser.svg -Algorithm SHA256
@@ -250,4 +254,6 @@ exact 10.
 - **Fanta mai scurtă sau strâmbă:** piesa a căzut sau s-a mișcat înaintea fantei: tot ordinea.
 - **Marcajul a trecut prin placaj, sau gravura a ars până la capăt:** puterea straturilor albastru și negru; spune-mi
   valorile cu care a ieșit bine, le trec în fișă.
-- **Culorile:** spune-mi pe ce straturi (numerele paletei) le-a pus programul tău; de aici rămâne sau se schimbă §3.
+- **Culorile:** spune-mi pe ce straturi (numerele paletei) le-a pus programul tău; de aici rămâne sau se schimbă §3. Până
+  atunci, dacă le pune greșit, alege la „Programul laserului” **Personalizat** și schimbă culoarea stratului în tabel; spune-mi
+  culorile cu care a mers, le trec în profilul lui (ADR 0391, „De verificat pe programul owner-ului”).
