@@ -1,4 +1,4 @@
-import { CalculAnulat, conversieInBazin, exportInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
@@ -20,6 +20,7 @@ import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
+import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
 import { aleseCuSurori, catePuse, CUTITE_PIESA, type AlegereSurori, type SuroriConversie, type SuroriTaiere } from '../model/surori.ts';
@@ -259,6 +260,15 @@ export function reparaVectorii(doc: Document, cerere: CerereReparare, optiuni: O
  */
 export function leagaVectorii(doc: Document, cerere: CerereLegare, optiuni: OptiuniLegare, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatLegare> {
   return legareInBazin(doc, cerere, optiuni, semnal ? { semnal } : {}, indexFoaie);
+}
+
+/**
+ * Feliile pe Z ale laserului pe foaia `indexFoaie` (ADR 0390 §5, felia 17.D↑d-2): documentul văzut din ea, cu resursele
+ * reliefurilor și modelelor lui (aduse pe firul principal, ca la export), feliat în workerul CAM. `semnal` anulează calculul.
+ */
+export async function feliiLaser(doc: Document, indexFoaie: number, pas: number, semnal?: AbortSignal): Promise<RezultatFeliiLaser> {
+  const d = doarFoaia(doc, doc.foi[indexFoaie]?.id);
+  return feliiLaserInBazin(d, pas, semnal ? { semnal } : {}, await resurse(d, semnal));
 }
 
 /**

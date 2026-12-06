@@ -148,7 +148,12 @@ export type CerereCam =
   /** Legarea căilor (ADR 0182, felia 10.3↑o): piesele schimbate și instanțele de șters, pe documentul cererii. */
   | { readonly fel: 'legare'; readonly document: Document; readonly cerere: CerereLegare; readonly optiuni: OptiuniLegare; readonly indexFoaie?: number }
   /** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2): ce arată modul pânzei. */
-  | { readonly fel: 'incrucisari'; readonly document: Document; readonly cerere: CerereIncrucisari; readonly indexFoaie?: number };
+  | { readonly fel: 'incrucisari'; readonly document: Document; readonly cerere: CerereIncrucisari; readonly indexFoaie?: number }
+  /**
+   * Feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2): reliefurile și modelele finisate ale foii (documentul văzut din ea),
+   * cu resursele aduse de firul principal, feliate cu pasul dat.
+   */
+  | { readonly fel: 'felii-laser'; readonly document: Document; readonly pas: number; readonly reliefuri?: ResurseRelief };
 
 /** Planul cotelor: loturile fiecărei operații a reliefului, după cheia ei (`cheieRelief`). */
 export type RaspunsCotePlan = { readonly loturi: readonly { readonly cheie: string; readonly cereri: readonly CerereCote[] }[] };

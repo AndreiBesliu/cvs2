@@ -1,9 +1,12 @@
 # ADR 0183 — Transformarea traseelor calculate
 
-**Starea:** propus pe 06.12.2026, pentru felia 10.5↑ (etapa 10, ultimul rând v1 al ei), la cererea sesiunii principale („ADR
-0182 e încheiat. Din etapa 10 rămâne un singur rând v1 […] Felia e a ta: 10.5↑”), după „ok, continua” al owner-ului. Linia
-tăierii și conversiei, ramura `wip/10.5-trasee`, din `main` `7c39ec3`. **Codul pornește după răspunsurile owner-ului.**
-**Închide (propus):** rândul de prag „Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire”
+**Starea:** acceptat pe 06.12.2026: owner-ul a răspuns la toate patru întrebările cu recomandarea (1a, 2a, 3a, 4a; transmis
+de sesiunea principală). Propus pe 06.12.2026, pentru felia 10.5↑ (etapa 10, ultimul rând v1 al ei), la cererea sesiunii
+principale („ADR 0182 e încheiat. Din etapa 10 rămâne un singur rând v1 […] Felia e a ta: 10.5↑”), după „ok, continua” al
+owner-ului. Linia tăierii și conversiei, ramura `wip/10.5-trasee`. **Se fac feliile 10.5↑a, 10.5↑b și 10.5↑c; 10.5↑d și
+10.5↑e nu se fac** (variantele b și c din §4 rămân în afara lui v1). Partea despre ArtCAM din „Ce am aflat” e scrisă din
+memorie și rămâne de verificat.
+**Închide:** rândul de prag „Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire”
 (`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 50) și proba plăcii etapei 10, „traseul oglindit și rotit” (`PLAN.md` §4, rândul 10).
 **Documentul:** neschimbat în recomandare (§4, varianta a); variantele b și c cer o schemă nouă, cu numărul dat de sesiunea
 principală.
@@ -41,7 +44,7 @@ fiecare export, traseu și simulare (ADR 0008).
 - **Profilul mașinii nu știe cursa mesei** [citit, `src/ir/masina.ts`]: doar pașii, vitezele și accelerațiile (`$100`–`$123`);
   `$130`–`$132` nu se citesc. Deci „iese de pe masă” nu se poate judeca azi.
 
-## Decizia propusă
+## Decizia
 
 ### 1. Traseul se transformă prin piesa lui (varianta a, recomandată)
 
@@ -86,14 +89,14 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   unei freze înaintea schimbării sculei. Cere o schemă nouă și cursa mesei (`$130`–`$132` citite din `$$`, sau scrise), ca
   ieșirea de pe masă să se refuze, nu doar să se spună.
 
-## Feliile (propuse; codul după răspunsuri)
+## Feliile
 
 | Felia | Ce face | Mișcă mașina |
 |---|---|---|
 | 10.5↑a | Oracolul transformării pe IR (§5, probele 1–3) și refolosirea calculului între copii (§2), fără nimic vizibil | da (programul copiilor) |
 | 10.5↑b | Bara traseului: clic pe traseu alege piesa; Mută, Rotește, Oglindește, Copiază, „Unește cu freza lui”; avertismentele | nu (comenzile de azi) |
 | 10.5↑c | Fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și rotit 90°, cotele prezise de oracolul simulării | — |
-| 10.5↑d / e | Doar dacă owner-ul alege b sau c (§4), cu ADR-ul completat și schema nouă | da |
+| 10.5↑d / e | Nu se fac: owner-ul a ales a (§4 b și c rămân în afara lui v1) | — |
 
 ## Proba (înaintea codului)
 
@@ -107,7 +110,7 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
 4. **Otrăvurile** pe refolosire (copie oglindită luată din cache, centrul arcului netransformat, sensul arcului inversat,
    operația care citește foaia refolosită) și pe bara traseului.
 
-## Întrebările pentru owner (recomandarea întâi)
+## Întrebările pentru owner (răspunse pe 06.12: 1a, 2a, 3a, 4a)
 
 1. **Ce înseamnă „transformarea traseului” pentru tine?** **a (recomandat):** prin piesa lui, din locul traseului (§1), cu
    refolosirea calculului (§2): nimic nou în document, rândul de prag închis cu ce există plus bara traseului. b: traseul
@@ -132,3 +135,32 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
 - owner-ul alege b sau c (§4);
 - refolosirea calculului (§2) nu dă programul de azi pe corpus, la 1e−9 mm;
 - cursa mesei intră în profilul mașinii (atunci ieșirea de pe masă se poate refuza).
+
+## Implementarea (10.5↑a, 06.12)
+
+- **Ce se refolosește:** doar profilul (decalarea conturului, `profil`), în `src/cam/refolosire.ts`, legat în `src/cam/job.ts`.
+  Cheia e piesa, elementul, operația și parametrii profilului; o copie ia profilul ținut, transformat, doar dacă relația
+  dintre matricele elementelor e o rotire cu translație (fără oglindire, fără scară) și dacă conturul ei în lume e chiar
+  conturul ținut transformat, vârf cu vârf (la 1e−9 mm, bulge-ul la 1e−12). Garda prinde biarcele altfel tăiate ale unei
+  cubice, plăcuțele cu alt text, o adâncime schimbată. Degajările, intrările, urechile, încrucișările, regiunea păstrată
+  rulează pe fiecare copie, peste profilul transformat, ca înainte.
+- **Nu se refolosesc încă:** V-carve-ul, teșirea, textura, buzunarul (buzunarele de aceeași adâncime sunt unul singur, peste
+  piese). V-carve-ul (Delaunay pe eșantioane) poate alege alt triunghi la puncte conciclice sub o rotire, deci n-ar da
+  recalculul la 1e−9 mm: se judecă într-o felie a lui, dacă viteza o cere.
+- **Proba** (`test/unit/trasee.transformare.test.ts`): pe hârtie, copia mutată, cea rotită cu 90° în jurul (150, 100) și cea
+  oglindită față de x = 150, segment cu segment; refolosirea față de recalcul, la 1e−9 mm, pe tot corpusul CAM cu fiecare
+  instanță pusă încă de două ori, la 37° și la 211,5°, și pe doi gemeni ai aceleiași piese cu operații diferite; fără copii,
+  același rezultat cu refolosirea pornită și oprită. Otrăvurile `test/otravuri/10.5a.py`: 9 / 9.
+- **Rotunjirea, deci oprită implicit:** la 1e−9 mm, o coordonată care cade exact pe jumătatea ultimei zecimale a postului
+  (0,0005 mm) poate ieși rotunjită în partea cealaltă. Pe placa 11 (freza Ø3,175, raza 1,5875), ramele ar avea 167 de linii
+  mutate cu 0,001 mm; în corpusurile de lipire 2.3a–2.5c (338 de documente, câteva cu copiile aceleiași piese), 5 programe
+  diferă cu 3e−14 mm în IR, iar amprentele lor fixate de sesiunea independentă (`poarta-cale.octeti.oracol.test.ts`, 417570d)
+  nu mai ies. Refolosirea e deci oprită implicit (`refolosire = false` în `programDinDocument`): programul de azi, octet cu
+  octet, peste tot. Pornirea ei (cu amprentele și aurul refăcute) e întrebarea 5, pentru owner.
+
+### Întrebarea 5 (după 10.5↑a)
+
+5. **Refolosirea calculului, cu rotunjirea în partea cealaltă la 1e−9 mm?** **a (recomandat):** rămâne oprită: câștigul e doar
+   viteza decalării (ieftină față de V-carve și buzunar), iar prețul ar fi programe schimbate cu 0,001 mm la jumătatea
+   zecimalei și amprente fixate de o sesiune independentă refăcute. b: pornită, cu aurul plăcii 11 și amprentele 417570d
+   refăcute.

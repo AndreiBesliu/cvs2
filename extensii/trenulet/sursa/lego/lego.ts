@@ -3858,12 +3858,62 @@ var Lego = (function (glob: typeof globalThis) {
    * ca la `caramida` cu fundul „tuburi”: golul e uniunea celulelor trasă înăuntru cu jocul și cu peretele (peretele atinge
    * știftul de dedesubt), tuburile stau unde se întâlnesc patru celule, iar știfturile mici între două celule vecine fără tub
    * alături; restul corpului rămâne plin, iar capacul de deasupra golului e gros de 1 mm.
+   * Golul nu iese din material (3.Cw-2): fiecare celulă își are pătratul de 7,8 mm în material, dar între două celule vecine
+   * golul trece și peste fâșia de 0,2 mm dintre pătratele lor. Două celule vecine își unesc golul doar unde bucata lui dintre
+   * ele (lată de doi pereți, cât fâșia golului) e toată în material; altfel între ele rămâne peretele, ca între două cărămizi
+   * puse alături, fără știftul mic. La fel, patru celule au tub doar unde toate patru sunt unite și pătratul golului din jurul
+   * nodului e în material; altfel, acolo rămâne un stâlp. Fără nicio fâșie tăiată, piesa e cea din 18.59.0, octet cu octet.
    */
   function fundGol(q: Poli, gauri: readonly Poli[], locuri: readonly P2[], h: number): Tri[] {
     const e = ef(), s = P.pas, zt = h - P.sus + 0.01, [x0, y0] = locuri[0]!, ox = x0 - s / 2, oy = y0 - s / 2, tri: Tri[] = [];
     const celule = locuri.map(([x, y]): Celula => [Math.round((x - x0) / s), Math.round((y - y0) / s)]);
     const S = new Set(celule.map(([i, j]) => cheie(i, j))), are = (i: number, j: number) => S.has(cheie(i, j));
-    const gol = contururi(celule).map(b => insetRectiliniu(b, P.joc_lateral + P.perete - e.joc).map(([x, y]): P2 => [x + ox, y + oy]));
+    const d = P.joc_lateral + P.perete - e.joc;
+    // o bucată a golului dintre celule (un dreptunghi) stă tot în material când nicio margine a corpului sau a găurilor lui nu
+    // trece prin ea (pe cea mai mare dintre |dx| / a și |dy| / b, ca la celule): bucata se suprapune cu pătratele celulelor
+    // ei, care sunt în material, deci fără margini în ea e toată în material
+    const contururiCorp = [q, ...gauri], cutiiCorp = contururiCorp.map(c => cutiePoli(c));
+    const inMaterial = (xa: number, ya: number, xb: number, yb: number): boolean => {
+      const cx = (xa + xb) / 2, cy = (ya + yb) / 2, a = (xb - xa) / 2, b = (yb - ya) / 2;
+      return contururiCorp.every((c, k) => {
+        const [u, v] = cutiiCorp[k]!;
+        return xb < u[0] || xa > v[0] || yb < u[1] || ya > v[1] || distMargineLinf(c.map(([x, y]): P2 => [(x - cx) / a, (y - cy) / b]), [0, 0]) >= 1 - 1e-9;
+      });
+    };
+    // bucățile golului dintre celule: între (i, j) și (i + 1, j); între (i, j) și (i, j + 1); în nodul (a, b), colțul comun al
+    // celulelor (a - 1, b - 1) … (a, b)
+    const oriz = new Set<string>(), vert = new Set<string>(), noduri = new Set<string>();
+    for (const [i, j] of celule) {
+      if (are(i + 1, j) && inMaterial(ox + s * (i + 1) - d, oy + s * j + d, ox + s * (i + 1) + d, oy + s * (j + 1) - d)) oriz.add(cheie(i, j));
+      if (are(i, j + 1) && inMaterial(ox + s * i + d, oy + s * (j + 1) - d, ox + s * (i + 1) - d, oy + s * (j + 1) + d)) vert.add(cheie(i, j));
+    }
+    for (const [i, j] of celule) {
+      const a = i + 1, b = j + 1;
+      if (oriz.has(cheie(a - 1, b - 1)) && oriz.has(cheie(a - 1, b)) && vert.has(cheie(a - 1, b - 1)) && vert.has(cheie(a, b - 1)) &&
+          inMaterial(ox + s * a - d, oy + s * b - d, ox + s * a + d, oy + s * b + d)) noduri.add(cheie(a, b));
+    }
+    // golul: cu toate bucățile unite, uniunea celulelor trasă înăuntru cu d, ca în 18.59.0 (aceleași vârfuri, în aceeași
+    // ordine); altfel, pe o grilă de două ori mai deasă: (2i, 2j) e golul celulei, (2i + 1, 2j) bucata dintre (i, j) și
+    // (i + 1, j), (2i, 2j + 1) cea dintre (i, j) și (i, j + 1), (2a - 1, 2b - 1) nodul (a, b); colțul k al grilei e la d după
+    // linia celulei de dinaintea lui (k par) sau la d înaintea liniei de după (k impar). Grila deasă dă același gol, dar la
+    // celulele care se ating doar în colț conturul pornește din alt vârf, deci n-o folosesc decât unde trebuie.
+    let perechi = 0, patru = 0;
+    for (const [i, j] of celule) {
+      if (are(i + 1, j)) perechi++;
+      if (are(i, j + 1)) perechi++;
+      if (are(i + 1, j) && are(i, j + 1) && are(i + 1, j + 1)) patru++;
+    }
+    let gol: Poli[];
+    if (oriz.size + vert.size === perechi && noduri.size === patru) {
+      gol = contururi(celule).map(b => insetRectiliniu(b, d).map(([x, y]): P2 => [x + ox, y + oy]));
+    } else {
+      const sub: Celula[] = celule.map(([i, j]): Celula => [2 * i, 2 * j]);
+      for (const k of oriz) { const [i, j] = k.split(",").map(Number); sub.push([2 * i! + 1, 2 * j!]); }
+      for (const k of vert) { const [i, j] = k.split(",").map(Number); sub.push([2 * i!, 2 * j! + 1]); }
+      for (const k of noduri) { const [a, b] = k.split(",").map(Number); sub.push([2 * a! - 1, 2 * b! - 1]); }
+      const la = (k: number): number => s * Math.floor(k / 2) + (k % 2 === 0 ? d : s - d);
+      gol = contururi(sub).map(b => b.map(([x, y]): P2 => [ox + la(Math.round(x / s)), oy + la(Math.round(y / s))]));
+    }
     // jos, corpul fără gol și fără găurile lui; insulele din gol (în jurul unei celule care lipsește) sunt pline, cu găurile din
     // ele: un loc e plin când îl cuprind un număr impar de contururi (corpul, găurile, marginile golului)
     const cs = [q, ...gauri, ...gol].map(trig), arii = cs.map(c => ariePoli(c));
@@ -3871,16 +3921,17 @@ var Lego = (function (glob: typeof globalThis) {
     const adanc = (i: number): number => { let d = 0; for (let k = parinte[i]!; k >= 0; k = parinte[k]!) d++; return d; };
     cs.forEach((c, i) => { if (adanc(i) % 2 === 0) tri.push(...prismaGauri(c, cs.filter((_, k) => parinte[k] === i), 0, zt)); });
     tri.push(...prismaGauri(q, gauri, h - P.sus, h));
-    // tuburile, unde se întâlnesc patru celule; știfturile mici, între două celule vecine fără tub alături (ca la cărămidă)
+    // tuburile, în nodurile unite ale celor patru celule; știfturile mici, între două celule unite fără tub alături (ca la
+    // cărămidă)
     const ro = P.tub_contact - e.joc, rp = (s / 2 - P.stift_d / 2) - e.joc, tuburi = new Set<string>();
     for (const [i, j] of celule) for (const [a, b] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]] as P2[]) {
-      if (tuburi.has(cheie(a, b)) || !(are(a - 1, b - 1) && are(a, b - 1) && are(a - 1, b) && are(a, b))) continue;
+      if (tuburi.has(cheie(a, b)) || !noduri.has(cheie(a, b))) continue;
       tuburi.add(cheie(a, b));
       tri.push(...tub(ox + s * a, oy + s * b, ro, Math.min(ro - 0.8, P.stift_d / 2), 0, zt));
     }
     for (const [i, j] of celule) {
-      if (are(i + 1, j) && !tuburi.has(cheie(i + 1, j)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));
-      if (are(i, j + 1) && !tuburi.has(cheie(i, j + 1)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * i + s / 2, oy + s * (j + 1), rp, 0, zt));
+      if (oriz.has(cheie(i, j)) && !tuburi.has(cheie(i + 1, j)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * (i + 1), oy + s * j + s / 2, rp, 0, zt));
+      if (vert.has(cheie(i, j)) && !tuburi.has(cheie(i, j + 1)) && !tuburi.has(cheie(i + 1, j + 1))) tri.push(...cilindru(ox + s * i + s / 2, oy + s * (j + 1), rp, 0, zt));
     }
     return tri;
   }

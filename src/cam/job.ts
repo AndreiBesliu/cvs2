@@ -8,9 +8,9 @@ import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMarg
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
-import { cheieCampModel, degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
-import { reliefDinModel } from './modelCam.ts';
-import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
+import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
+import type { ResurseRelief } from '../relief/resurse.ts';
+import { reliefElement } from './reliefElement.ts';
 import {
   degrosareRelief, finisareRelief, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
@@ -31,7 +31,8 @@ import { traseuVcarve } from './vcarve.ts';
 import { punctInauntru, traseuPerna } from './perna.ts';
 import { traseuTesire } from './tesire.ts';
 import { razaTaieturii, traseuTextura } from './textura.ts';
-import { adancimiTreceri, profil } from './profil.ts';
+import { adancimiTreceri, profil, type ParametriProfil, type RezultatProfil } from './profil.ts';
+import { memorieProfile } from './refolosire.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
 import { perete, regiunePastrata, verificaBanda, verificaTaietura, type Perete } from './regiune.ts';
@@ -231,28 +232,10 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
   const reliefuri: ReliefCam[] = [];
   for (const r of f.reliefuri) {
-    if (r.forma.tip === 'model') {
-      // Modelul 3D (ADR 0350 §4, felia 20.1↑d): câmpul lui, adus de firul principal, la celula lui.
-      const x = (resurse ?? {})[cheieCampModel(r.forma)], camp = x && 'camp' in x ? x.camp : undefined;
-      if (x && 'motivCamp' in x) return { ok: false, motiv: `${r.idLume}: câmpul modelului „${r.forma.fisier}” nu s-a putut face: ${x.motivCamp}` };
-      if (!camp) return { ok: false, motiv: `${r.idLume}: rețeaua modelului „${r.forma.fisier}” nu e în acest browser: importă din nou fișierul sau deschide proiectul unde a fost importat` };
-      reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice, fin.planZero));
-      continue;
-    }
-    const c = compusDinResurse(r.forma, resurse ?? {});
-    if (!c.ok) {
-      return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };
-    }
-    let max = -Infinity;
-    for (const v of c.valori) if (v > max) max = v;
-    const dz = fin.planZero !== undefined ? -fin.planZero : -(Number.isFinite(max) ? max : 0);
-    const m = r.matrice, s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
-    const z = new Float64Array(c.valori.length);
-    for (let k = 0; k < z.length; k++) z[k] = c.valori[k]! + dz;
-    reliefuri.push({
-      nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,
-      m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f },
-    });
+    // Grila elementului (relieful sau modelul 3D), aceeași cu a feliilor laserului (`reliefElement.ts`).
+    const g = reliefElement(r, fin.planZero, resurse);
+    if (!g.ok) return g;
+    reliefuri.push(g.r);
   }
   const D = o.scula.diametru, fs = o.scula.forma;
   const rv = regimFrezei(o.scula, regim);
@@ -528,6 +511,12 @@ function avertismentLaturi(regula: 'lungi' | 'scurte', putine: readonly BuclaPut
 export function programDinDocument(
   doc: Document, regim: Regim = REGIM_IMPLICIT, supracursa = 0, prinFoaie = false, lemn?: FundLemn | 'fara', reliefuri?: ResurseRelief,
   cote?: CoteRelief,
+  /**
+   * Refolosirea profilului între copiile rigide (ADR 0183 §2): oprită implicit. La 1e−9 mm de recalcul, dar o coordonată pe
+   * jumătatea ultimei zecimale a postului se rotunjește uneori în partea cealaltă, deci programele cu copii n-ar mai fi octet
+   * cu octet (amprentele 417570d, aurul plăcii 11). Pornirea ei e decizia owner-ului; proba o compară cu recalculul.
+   */
+  refolosire = false,
 ): RezultatJob {
   const foaie = doc.foi[0];
   if (!foaie) return { ok: false, motiv: 'documentul n-are foaie' };
@@ -756,10 +745,17 @@ export function programDinDocument(
   const putineLaturi: Record<'lungi' | 'scurte', BuclaPutine[]> = { lungi: [], scurte: [] };
   // Profilele tuturor tăieturilor, o dată. Un profil care nu iese se raportează mai jos, la tăietura lui. Pe o parte
   // (ADR 0037 §3), partea pe foaie se inversează sub o matrice care oglindește.
-  const profile = taieturi.map((u) => profil(conturDe(u), {
-    latura: u.latura, sens: u.sens, diametruScula: 2 * razaTraseu(u), adancime: u.adancime, pas: u.pas,
-    oglindit: oglindeste(u.matrice),
-  }));
+  // Între copiile rigide ale unei piese (fără oglindire), profilul se calculează o dată și se transformă (ADR 0183 §2): doar
+  // decalarea conturului, care nu citește vecinii; restul de mai jos rulează pe fiecare copie.
+  const profilTinut = refolosire ? memorieProfile() : null;
+  const profile = taieturi.map((u) => {
+    const p: ParametriProfil = {
+      latura: u.latura, sens: u.sens, diametruScula: 2 * razaTraseu(u), adancime: u.adancime, pas: u.pas,
+      oglindit: oglindeste(u.matrice),
+    };
+    const calcul = (): RezultatProfil => profil(conturDe(u), p);
+    return profilTinut ? profilTinut(`${u.piesa}\u0000${u.nod}\u0000${u.operatie}\u0000${JSON.stringify(p)}`, u.matrice, conturDe(u), calcul) : calcul();
+  });
   // Încrucișările împletite (ADR 0306 §2): un plan pe fiecare operație a fiecărei instanțe, pe căile tăiate, în ordinea
   // operației (cu freza în V sau profilată, cu arcele în coarde, ca drumul de mai jos), înaintea oricărui traseu. Fiecare
   // tăietură își ia intervalele oprite; una fără ele se taie ca până acum.

@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 14:26: 3.Cw-2 unită în `main`** (`c2922541`, unirea 148, PR-ul `#138`), pe completul liniei pe `2a4155ec`;
+  recenzia 47655038542, curată. Frezele: `a462b797` (feliile pe Z) retras de linie pentru ordinea straturilor; tăierea:
+  10.5↑a; abonamentele: 29.A↑a.
 - **06.12, 12:54: ADR 0400 §G (catalogul din admin) în `main`** (unirea 146, `cbb42bca`); Q8 a, Q9 cu cuvintele
   owner-ului (accesul se schimbă pentru toți, cu anunțul), Q10 a, Q11 b (permisiunea nouă). Linia pornește 29.A↑a.
 - **06.12, 12:44: ADR 0400 în `main` ca document** (unirea 145, `2fad8259`, PR-ul `#137`); răspunsurile owner-ului: trei

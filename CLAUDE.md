@@ -2211,9 +2211,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   alegere, „Gol, cu tuburi”: forma se golește pe dedesubt doar sub celulele întregi de 7,8 mm de pe grila știfturilor,
   până la 1 mm sub fața de sus (forma are cel puțin 3,1 mm), cu un tub între patru celule și un știft mic unde încap
   doar două; câte o prindere `locas` pe fiecare celulă. Implicit rămâne „Plin”, piesa de azi, la octet. Doar pachetul
-  extensiei; următoarea versiune, 18.60.0, următorul ADR al liniei, 0344. 3.Cw-2 (cele două mărunțișuri ale recenziei:
-  fâșia de 0,2 mm dintre celule, proba octet cu octet a locașurilor) pornește la cuvântul owner-ului. Proba pe
-  imprimantă, la owner.
+  extensiei; următorul ADR al liniei, 0344. **3.Cw-2 (Easy 3Draw 18.60.0)** gata pe 06.12, la „continua cu felia
+  urmatoare din nota liniei” al owner-ului, unită în `main` pe 06.12 (`c2922541`, PR-ul `AndreiBesliu/cvs2#138`): două
+  celule vecine își unesc golul doar unde fâșia dintre ele e toată în material (altfel rămâne peretele), iar tubul din
+  nodul a patru celule doar unde nodul e întreg (altfel un stâlp), deci o fantă sau o gaură pe linia dintre celule nu
+  mai deschide plasa; fără tăieturi, golul iese octet cu octet ca în 18.59.0, iar „Plin” și „Cu locașuri”, ca în 18.58.0
+  (amprentele a 12 forme, față de motorul de atunci). Următoarea versiune, 18.61.0. Proba pe imprimantă, la owner.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2758,6 +2761,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, după-amiaza (a o sută patruzeci și opta unire din cloud): **3.Cw-2, golul care nu iese din formă (Easy
+  3Draw 18.60.0), unită în `main`** (sesiunea principală, ramura `unire-0612g`, din `09f4a0b9`). Linia atelierului,
+  `2a4155ec`, PR-ul `AndreiBesliu/cvs2#138` (ADR 0343, precizarea; cele două mărunțișuri ale recenziei 47548121041),
+  unită în `c2922541`. Recenzia 47655038542 (1,17 $): nimic de raportat. Otrăvurile 16 / 16. Porțile, pe `2a4155ec`:
+  rapidele 47651098627, 47651121690 și completul 47651091240, verzi; unirea diferă de el doar prin documente. Doar
+  pachetul extensiei: aplicația, documentul și serverul, neatinse. **Cele trei uniri de dinainte (144–146) sunt doar
+  documente:** ADR 0183 propus (`46d923fc`), ADR 0400 propus (`2fad8259`) și la zi (`cbb42bca`), fiecare cu răspunsurile
+  owner-ului scrise în registru. **Laserul în felii pe Z (17.D↑d-1…d-2, `a462b797`) nu e unit:** linia l-a retras
+  singură (feliile ieșeau după stratul tăierii, deci un program care urmează ordinea din fișier decupa piesa înaintea
+  gravurii) și îl repară; recenzia pornită pe el a fost oprită. **La owner, o alegere a liniei:** când relieful lipsește
+  din browser, „Exportă” e oprit, cu motivul spus (cealaltă variantă: fișierul fără felii, cu avertisment).
 - 06.12.2026, după-amiaza: **catalogul abonamentelor din `/admin`, răspunsurile owner-ului (ADR 0400 §G, Q8–Q11)**.
   ADR-ul la zi (`94ab9149`, PR-ul `AndreiBesliu/cvs2#139`) e în `main` (unirea 146, `cbb42bca`): catalogul stă în
   Firestore, scris prin callable-ul `administreazaAbonamentele`, cu versiune, istoric și audit, iar serverul îl duce în

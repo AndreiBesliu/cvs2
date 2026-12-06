@@ -48,7 +48,7 @@ export type VarfPolilinie = { readonly x: number; readonly y: number; readonly b
  */
 export type Entitate =
   | { readonly fel: 'cerc'; readonly strat: Strat; readonly element: string; readonly centru: Punct; readonly raza: number }
-  | { readonly fel: 'polilinie'; readonly strat: Strat; readonly element: string; readonly inchis: boolean; readonly varfuri: readonly VarfPolilinie[]; readonly latime?: number }
+  | { readonly fel: 'polilinie'; readonly strat: Strat; readonly element: string; readonly inchis: boolean; readonly varfuri: readonly VarfPolilinie[]; readonly latime?: number; readonly felie?: number }
   | { readonly fel: 'spline'; readonly strat: Strat; readonly element: string; readonly puncte: readonly Punct[] }
   | { readonly fel: 'plin'; readonly strat: Strat; readonly element: string; readonly puncte: readonly Punct[] }
   | { readonly fel: 'text'; readonly strat: Strat; readonly element: string; readonly text: string; readonly p: Punct; readonly unghi: number; readonly inaltime: number };
@@ -97,7 +97,37 @@ export type VectoriFoaie = {
    * grupă (o operație cu insulele ei), ca două operații suprapuse să nu se anuleze; lipsă: câte o grupă pe element.
    */
   readonly grupeUmplere?: Readonly<Record<string, string>>;
+  /**
+   * Straturile feliilor pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2), după cele trei: numele și culoarea fiecăruia; felia k
+   * e `felii[k − 1]`, iar entitățile ei au `felie: k` (și stratul GRAVARE, gravate ca el). Lipsă: fără felii.
+   */
+  readonly felii?: readonly { readonly nume: string; readonly culoare: string }[];
 };
+
+/** Un strat scris: stratul (al feliilor e GRAVARE), felia lui (dacă e una) și entitățile, în ordinea din vectori. */
+export type StratScris = { readonly strat: Strat; readonly felie?: number; readonly entitati: readonly Entitate[] };
+
+/**
+ * Straturile care se scriu, în ordine: cele din `STRATURI` care au entități (fără ale feliilor), iar feliile (ADR 0390 §5), câte
+ * una, doar cele cu entități, chiar după stratul gravării (și ele gravează), deci înaintea marcării și a tăierii: tăierea rămâne
+ * ultima (§4), și într-un program care urmează ordinea fișierului sau a fișierelor numerotate. Fără felii, exact straturile de
+ * dinainte.
+ */
+export function straturiScrise(v: VectoriFoaie): StratScris[] {
+  const felie = (e: Entitate): number | undefined => (e.fel === 'polilinie' ? e.felie : undefined);
+  const felii: StratScris[] = [];
+  (v.felii ?? []).forEach((_, i) => {
+    const din = v.entitati.filter((e) => felie(e) === i + 1);
+    if (din.length > 0) felii.push({ strat: 'GRAVARE', felie: i + 1, entitati: din });
+  });
+  const rez: StratScris[] = [];
+  for (const s of STRATURI) {
+    const din = v.entitati.filter((e) => e.strat === s && felie(e) === undefined);
+    if (din.length > 0) rez.push({ strat: s, entitati: din });
+    if (s === 'GRAVARE') rez.push(...felii);
+  }
+  return rez;
+}
 
 /** Entitățile pe grupele umplerii (ADR 0391 §5), în ordinea primei apariții; fără grupe, câte una pe element. */
 export function peGrupeUmplere(v: VectoriFoaie, din: readonly Entitate[]): Entitate[][] {
