@@ -19463,7 +19463,7 @@ telefonul culcat, cu lățimea în proba țintelor; abaterea de la §2 în ADR; 
 - **Ținta:** cartonașele formatelor pe telefonul culcat și mânerul și săgețile ordinii mele, cât ținta; proba cere și lățimea.
 - **ADR 0390:** abaterea de la §2, felia 17.D↑e propusă, întrebarea 6.
 - **Mărunțișurile:** „entități”, proba proiectului (latura și adâncimea), laserul în mesajul G-code-ului oprit.
-- **Otrăvurile:** `17.D-b2.py`: 5 / 5 unitare, plus martorul (cele 4 din browser, în lucru); `17.D-a3.py` mutate, 16 / 16; celelalte liste ale laserului, reluate.
+- **Otrăvurile:** `17.D-b2.py` 9 / 9 (5 unitare, 4 în browser), plus martorul; `17.D-a3.py` mutate, 16 / 16; celelalte liste ale laserului, reluate.
 
 ## 2026-12-06 — 17.D↑a-4: fanta pornită de pe margine, înaintea ramei (Model: Claude Opus 5.5)
 
