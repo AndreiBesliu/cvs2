@@ -17,9 +17,10 @@ export const MARGINI_SETARI = { zileOffline: { min: 1, max: 60 }, zilePastrareTi
 
 /**
  * Planurile (ADR 0116 §7). Se țin în document: `proba` (cu sfârșitul ei), `gratuit`, `dezactivat`. Se deduc: `expirat` (proba
- * trecută) și `personal` (cine are drepturi în personal, ADR 0049).
+ * trecută), `personal` (cine are drepturi în personal, ADR 0049) și `abonament` (un abonament Stripe în vigoare, ADR 0400 §C,
+ * cu capabilitățile nivelului lui și sfârșitul în `pana`).
  */
-export const PLANURI = ['proba', 'gratuit', 'expirat', 'dezactivat', 'personal'] as const;
+export const PLANURI = ['proba', 'gratuit', 'expirat', 'dezactivat', 'personal', 'abonament'] as const;
 export type Plan = (typeof PLANURI)[number];
 
 /**
@@ -36,7 +37,7 @@ export function capabilitatiPlan(plan: Plan): Capabilitate[] {
 export type Drept = {
   readonly plan: Plan;
   readonly capabilitati: readonly Capabilitate[];
-  /** Sfârșitul probei (ms), doar la `proba`. */
+  /** Sfârșitul probei (ms), la `proba`; sfârșitul abonamentului plătit, cu grația, la `abonament`. */
   readonly pana: number | null;
   /** Când l-a calculat serverul (ms, ceasul lui). */
   readonly calculatLa: number;
@@ -44,8 +45,10 @@ export type Drept = {
   readonly zileOffline: number;
 };
 
-export function dreptDin(plan: Plan, probaPana: number | null, zileOffline: number, acum: number): Drept {
-  return { plan, capabilitati: capabilitatiPlan(plan), pana: plan === 'proba' ? probaPana : null, calculatLa: acum, zileOffline };
+/** `capabilitati` dă capabilitățile unui abonament (ale nivelului lui, ADR 0400); lipsă, ale planului. */
+export function dreptDin(plan: Plan, pana: number | null, zileOffline: number, acum: number, capabilitati?: readonly Capabilitate[]): Drept {
+  const cuPana = plan === 'proba' || plan === 'abonament';
+  return { plan, capabilitati: capabilitati ? [...capabilitati] : capabilitatiPlan(plan), pana: cuPana ? pana : null, calculatLa: acum, zileOffline };
 }
 
 const numarBun = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -56,18 +59,18 @@ export function dreptBun(x: unknown): x is Drept {
   const d = x as Record<string, unknown>;
   return (PLANURI as readonly unknown[]).includes(d['plan']) && Array.isArray(d['capabilitati'])
     && d['capabilitati'].every((c) => typeof c === 'string' && esteCapabilitate(c))
-    && (d['pana'] === null || numarBun(d['pana'])) && numarBun(d['calculatLa'])
+    && (d['pana'] === null ? d['plan'] !== 'abonament' : numarBun(d['pana'])) && numarBun(d['calculatLa'])
     && numarBun(d['zileOffline']) && Number.isInteger(d['zileOffline'])
     && d['zileOffline'] >= MARGINI_SETARI.zileOffline.min && d['zileOffline'] <= MARGINI_SETARI.zileOffline.max;
 }
 
 /**
  * Dreptul ținut, judecat acum (ADR 0116 §8): după zilele offline fără reconfirmare, după sfârșitul probei, sau cu ceasul
- * dat înapoi cu peste o zi față de calcul, se poartă ca un drept expirat, până la o nouă confirmare de la server.
+ * dat înapoi cu peste o zi față de calcul, ori după sfârșitul abonamentului (ADR 0400), se poartă ca un drept expirat, până la o nouă confirmare de la server.
  */
 export function dreptLaZi(d: Drept, acum: number): Drept {
   if (d.plan === 'expirat' || d.plan === 'dezactivat') return d;
-  const trecut = acum >= d.calculatLa + d.zileOffline * ZI_MS || acum < d.calculatLa - ZI_MS || (d.plan === 'proba' && d.pana !== null && acum >= d.pana);
+  const trecut = acum >= d.calculatLa + d.zileOffline * ZI_MS || acum < d.calculatLa - ZI_MS || ((d.plan === 'proba' || d.plan === 'abonament') && d.pana !== null && acum >= d.pana);
   return trecut ? { ...d, plan: 'expirat', capabilitati: capabilitatiPlan('expirat') } : d;
 }
 

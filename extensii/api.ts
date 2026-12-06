@@ -9,8 +9,8 @@ export type Limba = 'ro' | 'en';
  * neapărat a sistemului; din ADR 0164).
  */
 export type Tema = Readonly<Record<string, string>>;
-/** Planul contului lui cvs2 (ADR 0116): `proba`, `gratuit`, `personal`, sau `expirat`, `dezactivat`. */
-export type PlanCont = 'proba' | 'gratuit' | 'expirat' | 'dezactivat' | 'personal';
+/** Planul contului lui cvs2 (ADR 0116, ADR 0400): `proba`, `gratuit`, `personal`, `abonament`, sau `expirat`, `dezactivat`. */
+export type PlanCont = 'proba' | 'gratuit' | 'expirat' | 'dezactivat' | 'personal' | 'abonament';
 /**
  * Contul lui cvs2, cum îl vede o extensie cu permisiunea `cont` (ADR 0164): conectat sau nu, numele și planul de acum, doar
  * pentru citire; cât adresa contului nu e confirmată, numele e gol și planul null. Nimic din adresă, uid, parolă sau proiecte.

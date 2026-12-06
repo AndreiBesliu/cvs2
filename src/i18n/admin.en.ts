@@ -456,6 +456,7 @@ export const enAdmin = {
   'admin.util.plan.expirat': 'Expired',
   'admin.util.plan.dezactivat': 'Deactivated',
   'admin.util.plan.personal': 'Staff',
+  'admin.util.plan.abonament': 'Subscription',
   'admin.util.plan-proba': { one: 'Trial: {n} day left (until {data})', other: 'Trial: {n} days left (until {data})' },
   'admin.util.plan-expirat': 'The trial expired on {data}',
   'admin.util.creat': 'created {data}',

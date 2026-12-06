@@ -990,6 +990,7 @@ export const roEditare = {
   'editare.cont.plan.proba': { one: 'Proba: încă {n} zi', few: 'Proba: încă {n} zile', other: 'Proba: încă {n} de zile' },
   'editare.cont.plan.gratuit': 'Plan gratuit',
   'editare.cont.plan.personal': 'Personalul aplicației',
+  'editare.cont.plan.abonament': 'Abonament',
   'editare.cont.plan.expirat': 'Proba s-a încheiat',
   'editare.cont.plan.dezactivat': 'Contul e dezactivat',
   'editare.cont.neincarcat': 'Contul cere internet: panoul lui nu e în aplicația offline. Clic ca să închizi.',

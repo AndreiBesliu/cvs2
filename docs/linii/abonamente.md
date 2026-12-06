@@ -38,4 +38,9 @@ felia aceasta.
 
 ## Ce rămâne
 
-Feliile 29.A↑a–g din ADR 0400; 29.A↑a (pur, în `shared/`) pornește acum, cu Q8–Q11 pe recomandare până la răspuns.
+- **06.12: 29.A↑a gata** (pur, în `shared/`): catalogul, judecata lui, catalogul de pornire, planul cu abonamentul și grația,
+  capabilitățile noi; otrăvurile 26 / 26.
+- **06.12: Q8–Q11 au răspuns** (unirea 146): Q8 a, Q9: abonații anunțați de schimbare (ADR 0400 §G 21a), Q10 a, Q11 b
+  (`abonamente.administreaza`).
+
+Feliile 29.A↑b–g din ADR 0400; urmează 29.A↑b (catalogul pe server și în Stripe, pe emulatoare, cu Stripe fals).
