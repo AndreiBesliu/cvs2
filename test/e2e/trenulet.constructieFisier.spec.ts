@@ -97,6 +97,9 @@ test('un fișier rău nu schimbă nimic, cu motivul; o piesă necunoscută răm�
     await fisier(page, nume, text);
     await expect(page.locator('#at-toast'), nume).toHaveText(mesaj);
     await expect(optiuni(page), nume).toHaveText(['Construcția 1', SASIU]);
+    // câmpul s-a golit și aici (blocul nu se reface după un refuz): același fișier, reparat, se poate alege din nou din
+    // fereastra sistemului (care nu trimite „change” pentru același fișier)
+    await expect(page.locator('#at-c-fisier'), nume).toHaveValue('');
     // toast-ul următor trebuie să fie al fișierului următor
     await page.locator('#at-toast').evaluate((e) => { e.textContent = ''; });
   }
