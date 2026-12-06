@@ -109,6 +109,10 @@ jobs:
       # recitite (ezdxf, cititorul XML) și comparate cu hârtia: straturile din rol, culorile, geometria, tăierea dinăuntru în afară.
       - name: Laserul, recitit și comparat cu hârtia
         run: python test/oracles-py/export2d_laser.py .tmp/export2d
+      # Feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2): grila de pe hârtie a corpusului, cu centrele ei de partea bună
+      # a fiecărui prag (par-impar) și vârfurile la interpolarea lui, în DXF, în SVG și în arhiva de peste 27 de felii.
+      - name: Feliile laserului, recitite și comparate cu grila de pe hârtie
+        run: python test/oracles-py/export2d_laser_felii.py .tmp/export2d
       # Importul EPS și AI ≤ 8 (ADR 0115), pe aceleași unelte: generatorul trece fiecare fișier al corpusului prin Ghostscript
       # și îl recitește cu PyMuPDF față de hârtie; fișierele regenerate trebuie să fie chiar cele comise (`test/fixtures/eps`).
       - name: Corpusul importului EPS, prin Ghostscript, egal cu cel comis

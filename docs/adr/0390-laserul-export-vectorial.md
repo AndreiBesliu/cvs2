@@ -113,6 +113,41 @@ Feliile unui relief sau ale unui model 3D la pași pe Z, ca straturi ale laserul
 felie, vin într-o felie a lor, după primele trei, cu secțiunile din `src/model3d/sectiuni.ts` (ADR 0342) și din relief. Ce alege
 owner-ul hotărăște forma (întrebarea 5).
 
+**Precizarea (06.12, felia 17.D↑d, cu recomandarea 5a; linia merge înainte cu recomandările):**
+
+1. **Ce se feliază:** reliefurile și modelele 3D de pe foaie care au o finisare sau o degroșare (rolul „Relief 3D” / „Model 3D”),
+   adică exact ce taie CNC-ul. Un relief sau un model fără operație nu iese, ca orice formă fără operație.
+2. **Adâncimea:** grila suprafeței e chiar cea a CAM-ului: cotele compusului (relieful) sau câmpul conservativ (modelul), puse
+   cu planul zero al operației (lipsă: vârful la fața plăcii) și cu matricea elementului. Adâncimea fiecărei celule e
+   d = min(podeaua, max(0, −z)), unde podeaua e adâncimea operației (finisarea; fără ea, degroșarea). În afara grilei, nimic
+   (marginea „perete” a CAM-ului).
+3. **Feliile:** cu pasul Δ (mm), felia k (k = 1…K) e regiunea {d ≥ (k − ½)·Δ} (pragul inclus), iar K = numărul de felii cu
+   arie: o felie care ar fi doar centre izolate sau o linie de centre chiar la prag nu iese.
+   Un punct e ars de n = round(d / Δ) ori, deci abaterea față de adâncime e cel mult Δ / 2 (cu puterea fiecărei treceri
+   reglată în programul laserului să ardă Δ). Feliile sunt imbricate: felia k + 1 e cuprinsă în felia k.
+4. **Conturul:** izolinia pragului pe grila celulelor (marching squares propriu, fără bibliotecă: `marchingsquares` e AGPL), cu
+   un inel de celule „în afară” de jur împrejur, deci orice contur e închis; un vârf stă pe latura dintre două celule, la
+   interpolarea liniară a pragului; șaua se hotărăște după media celor patru colțuri. Proprietatea pe care o probează oracolul:
+   **fiecare centru de celulă e în felia k exact când d ≥ prag** (par-impar pe contururile feliei), iar fiecare vârf stă la
+   prag pe latura lui. Vârfurile coliniare se unesc.
+5. **Straturile:** feliile sunt straturi ale laserului (`FELIA-01`, `FELIA-02`…), scrise chiar după gravare, înaintea marcării și
+   a tăierii (corectura din 17.D↑d-4: întâi erau după cele trei, deci tăierea venea înaintea feliilor, contra §4), gravate
+   umplut în profilurile cu gravarea umplută și ca linie în celelalte (ca stratul GRAVARE), cu culori dintr-o listă fixă de
+   culori distincte, alta decât a celor trei straturi. Într-un singur fișier intră câte felii are profilul culori rămase în listă:
+   **27** la profilurile gata (30 de culori ale paletei LightBurn, fără cele trei), mai puține la un Personalizat care ia una
+   dintre ele (corectura din 17.D↑d-5: întâi limita era 27 pentru orice profil, deci a 27-a felie a unui astfel de Personalizat
+   lua culoarea primei și cădea pe stratul ei); peste ele, sau cu un profil „câte un fișier pe strat”, câte un fișier pe strat,
+   într-o arhivă, numerotate în ordinea tăierii (5b; tot din 17.D↑d-4: întâi, fișierul celor trei straturi și câte unul pe
+   felie, fără ordine). Un strat al profilului nu se poate numi `FELIA-` cu cifre (17.D↑d-5). Culorile exacte pe paleta fiecărui
+   program rămân de verificat (ADR 0391).
+6. **Fereastra:** în cartonașul „Laser”, cu un relief sau un model pe foaie, „Feliile pe Z”: pasul Δ (implicit 0,5 mm) și câte
+   felii ies; fără document nou (pasul e al exportului, ca schimbarea straturilor). Grilele vin din browser, ca la CAM.
+
+Sub-feliile: **17.D↑d-1** feliile pure (`src/io/feliiZ.ts`, cu probele pe hârtie și proprietatea §5.4), **17.D↑d-2** feliile în
+exportul laserului (straturile, culorile, arhiva, grilele din browser, fereastra, oracolul Python pe fișier; și manualul, adus din
+d-3), **17.D↑d-3** partea feliilor din fișa plăcii, **17.D↑d-4** corectura ordinii (feliile înaintea marcării și a tăierii,
+arhiva numerotată), găsită pregătind d-3.
+
 ### §6 Probele
 
 - **Oracolul independent e Python** (ca exportul 2D: ezdxf pentru DXF, un cititor SVG), pe corpusul exportului 2D cu rolurile
@@ -132,7 +167,72 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului): partea laserului a plăcii 17, gata pe 06.12 | neschimbat |
 | 17.D↑e (propusă, nepornită) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg); owner-ul a răspuns la întrebarea 6 cu „a” (06.12): nu se face până nu o cere un desen | neschimbat |
 | 17.D↑f | profilurile programelor de laser (ADR 0391), la „orice soft” al owner-ului; înaintea fișei plăcii | neschimbat |
-| 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
+| 17.D↑d | feliile pe Z (§5, precizarea din 06.12, cu recomandarea 5a): d-1 pur, d-2 în export și manualul, d-3 placa, d-4 ordinea (feliile înaintea tăierii) | neschimbat |
+
+## Implementarea (17.D↑d-1, 06.12)
+
+`src/io/feliiZ.ts`, pur (importă doar geometria): `feliiPeZ(grila, podeaua, pasul)` dă feliile de sus în jos, fiecare cu pragul
+ei și contururile închise, în sistemul foii. Grila are forma `ReliefCam` a CAM-ului (`nx`, `ny`, `celula`, `z` rând cu rând,
+matricea), fără să-l importe (`src/io` nu importă `src/cam`). Marching squares pe grila cu inel: laturile se numesc după centrul
+din stânga-jos, fiecare pătrat leagă latura „dinăuntru spre afară” de cea „dinafară spre înăuntru” (interiorul în stânga), șaua
+după media colțurilor; vârfurile duble și cele coliniare în același sens se unesc, iar un contur rămas sub trei vârfuri (centre
+chiar la prag, izolate sau pe o linie) nu iese. Un pătrat cu trei colțuri la prag dă un triunghi (aria ½ celulă²), cum cere
+interpolarea liniară. Pe 4000 × 4000 de celule, 12 felii: 2,1 s și 40 MB (local), deci felierea merge într-un worker în d-2.
+Probele (`test/unit/feliiZ.test.ts`), scrise întâi: platoul (octogonul cu vârfurile și aria pe hârtie), podeaua, pragul la
+jumătate și inclus (platoul la prag, centrul izolat, „L”-ul), șaua în ambele sensuri, gaura (orientarea), matricea și oglindirea,
+pasul greșit, plus proprietatea §5.4 pe 60 de grile la întâmplare (centrele în felie exact când d ≥ prag, cu un par-impar al
+probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare contur cu arie). Otrăvurile: `test/otravuri/17.D-d1.py`,
+15 / 15.
+
+## Implementarea (17.D↑d-2, 06.12)
+
+- **Grila:** cea a finisării, scoasă din `job.ts` în `src/cam/reliefElement.ts` (relieful din compusul straturilor vizibile, cu
+  planul zero; modelul din câmpul lui), cu aceleași motive; `src/cam/feliiLaser.ts` (`feliiLaserFoaie`, pur) ia fiecare relief
+  sau model cu o finisare sau o degroșare o singură dată, finisarea întâi (podeaua și planul zero ei), și îl feliază. Rulează în
+  workerul CAM (cererea `felii-laser`), pe documentul văzut din foaie, cu dalele și câmpurile aduse de firul principal, ca exportul
+  (`feliiLaser`, `src/ui/actiuniExportCalcul.ts`). `src/io` nu importă `src/cam`: feliile intră în export ca date (`FeliiLaser`).
+- **Straturile:** `exportaLaser(…, felii)` adaugă câte o polilinie închisă pe contur, pe stratul gravării, cu numărul feliei
+  (`felie` pe entitate), puse chiar după entitățile gravării (sortarea stabilă din `cuFelii`: DXF-ul scrie entitățile în ordinea
+  lor); scriitorii parcurg `straturiScrise` (gravarea, feliile, marcarea, tăierea), deci fără felii fișierele de azi, octet cu
+  octet, pe toate profilurile. Numele `FELIA-NN`, culorile din `PALETA_FELII` (27, fără culorile celor trei straturi ale
+  profilului; la nevoie se reiau, doar în arhivă). Peste culorile rămase (`feliiPeFisier(profil)`: 27 la profilurile gata), sau
+  cu „câte un fișier pe strat”: arhiva, câte un fișier pe strat, `k-NUME.<format>`, în ordinea tăierii.
+- **Fereastra:** în cartonașul „Laser”, cu un relief sau un model cu operație pe foaie, „Feliile pe Z”: pasul (0,05–10 mm, implicit
+  0,5; al exportului, nu intră în proiect), câte felii ies (calculate la fiecare schimbare, cu anularea celei de dinainte), nota
+  arhivei. Cât se calculează, cu un pas greșit sau cu relieful lipsă din browser (motivul spus), **Exportă** e oprit: un fișier
+  fără feliile cerute nu pleacă pe tăcute. Nota „nu ies” s-a schimbat: relieful și modelul ies doar ca felii.
+- **Probele:** `laser.felii.test.ts` (8: fără felii octet cu octet pe fiecare profil, LightBurn, culorile și Personalizatul,
+  Glowforge umplut, RDWorks, PDF, LaserGRBL, peste 27), `feliiLaser.foaie.test.ts` (5, pe documentul plăcii 18: gaura calotei la
+  raza de pe hârtie, felia cu felia; dalele lipsă; podeaua finisării înaintea degroșării; planul zero; `reliefuriLaser`),
+  `export.laser.felii.spec.ts` (3: pasul, numărul, SVG-ul cu cinci straturi de 32 × 32, arhiva de 50, pasul greșit; fără relief,
+  nimic; pe telefon, cu fontul lat). **Oracolul independent e Python** (`test/oracles-py/export2d_laser_felii.py`, pas în
+  rapid), pe grila dată pe hârtie în corpusul exportului 2D (`GRILA_FELII`, rotită cu 90°): par-impar pe toate centrele (și pe
+  inel), fiecare vârf la interpolarea pragului pe latura lui, orientarea, fără coliniare, culorile distincte și altele decât ale
+  celor trei, SVG = DXF, ordinea (feliile înaintea tăierii, în DXF și în SVG), arhiva de 30 de felii, numerotată. Prinde de mână
+  pragul la capătul pasului și vârful la mijlocul laturii.
+- **Corectura 17.D↑d-4 (06.12, înaintea unirii):** pregătind fișa plăcii, feliile ieșeau după stratul tăierii (și în DXF, după
+  entitatea conturului), iar arhiva de peste 27 punea fișierul celor trei straturi alături de felii, fără ordine: la LaserGRBL
+  (`3-TAIERE`, apoi `4-FELIA-01`) sau într-un program care urmează ordinea fișierului, piesa s-ar fi decupat înainte să fie
+  gravată. Acum: gravarea, feliile, marcarea, tăierea, și arhiva câte un fișier pe strat, numerotate. Probele întâi: ordinea
+  grupurilor, a grupurilor PDF, a entităților DXF, numele arhivei; oracolul Python, roșu pe codul de dinainte.
+- **Corectura 17.D↑d-5 (06.12, recenzia 47662658644, înaintea unirii):** limita fișierului unic era 27 pentru orice profil, dar
+  culorile feliilor sunt paleta fără culorile profilului; un Personalizat cu GRAVAREA `#00e000` (prima din listă) rămânea cu 26,
+  iar a 27-a felie lua culoarea primei: în LightBurn și Glowforge, două felii pe un strat, deci, cu umplerea par-impar, zona cea
+  mai adâncă ardea mai rar decât round(d / Δ), contra §5.3. Acum limita e a profilului (`feliiPeFisier`, culorile rămase), în
+  export și în nota ferestrei; `problemeProfil` refuză un nume de strat `FELIA-` cu cifre (fără majuscule: în SVG ar fi fost
+  două grupuri cu același id, în DXF un singur strat). Probele întâi, văzute căzând: exact cazul recenziei (26 de felii într-un
+  fișier, 27 în arhivă), toate profilurile la limita lor, cu culori diferite; în fereastră, nota „Peste 26 de felii” la un
+  Personalizat și niciuna la LightBurn, cu 27 de felii; numele `FELIA-01` refuzat, cu Exportă oprit.
+
+## Implementarea (17.D↑d-3, 06.12)
+
+Partea feliilor din fișa plăcii 17 (`docs/etape/placa-17.md`, „Partea laserului, feliile pe Z”): o bucată de placaj de 3 mm,
+60 × 60, cu o pâlnie conică (centrul în (30, 30), raza 15, adâncă de 1,5), gravată în șase felii cu pasul 0,25, cu diametrele
+27,5 … 2,5 pe hârtie, apoi pătratul de 50 × 50 decupat, ultimul. Generatorul (`test/placi/placa-17/felii.ts`) merge pe drumul
+aplicației (stratul din grilă, rolul „finisarea reliefului”, ușa, `feliiLaserFoaie`, `exportaLaser`); fișierele de aur SVG și
+DXF, cu amprentele în fișă; `test/unit/placa17.felii.test.ts` le cere octet cu octet și le citește cu un cititor al lui:
+straturile, ordinea (feliile, apoi tăierea), culorile, fiecare vârf la cel mult 0,01 de cercul de pe hârtie (măsurat: 0,005).
+Otrăvurile `test/otravuri/17.D-d3.py`, 7 / 7. Tăierea e a owner-ului: din ea iese cât arde o trecere pe placaj.
 
 ## Implementarea (17.D↑a)
 

@@ -265,7 +265,7 @@ test('câte un fișier pe strat (LaserGRBL): o arhivă stocată, 1-GRAVARE, 2-MA
   assert.deepEqual(citesteZip(faraMarcare.arhiva!).map((x) => x.nume), ['1-GRAVARE.svg', '2-TAIERE.svg']);
 });
 
-test('problemele unui profil (ADR 0391 §3): culoarea, culorile egale, numele, numele egale, grosimea, umplerea în DXF', () => {
+test('problemele unui profil (ADR 0391 §3): culoarea, culorile egale, numele, numele egale, numele feliilor, grosimea, umplerea în DXF', () => {
   const b = profilLaser('general')!;
   const camp = (p: ProfilLaser): string[] => problemeProfil(p).map((x) => `${x.camp}:${x.motiv}`);
   assert.deepEqual(camp({ ...b, culori: { ...b.culori, TAIERE: 'red' } }), ['culoare-TAIERE:culoare']);
@@ -275,6 +275,12 @@ test('problemele unui profil (ADR 0391 §3): culoarea, culorile egale, numele, n
   assert.deepEqual(camp({ ...b, nume: { ...b.nume, GRAVARE: '' } }), ['nume-GRAVARE:nume']);
   assert.deepEqual(camp({ ...b, nume: { ...b.nume, GRAVARE: 'X'.repeat(32) } }), ['nume-GRAVARE:nume']);
   assert.deepEqual(camp({ ...b, nume: { ...b.nume, MARCARE: 'taiere' } }), ['nume-TAIERE:nume-egale']);
+  // Numele straturilor feliilor pe Z (ADR 0390 §5, recenzia 47662658644): în SVG ar fi două grupuri cu același id, în DXF un strat.
+  assert.deepEqual(camp({ ...b, nume: { ...b.nume, GRAVARE: 'FELIA-01' } }), ['nume-GRAVARE:nume-felie']);
+  assert.deepEqual(camp({ ...b, nume: { ...b.nume, TAIERE: 'felia-7' } }), ['nume-TAIERE:nume-felie']);
+  assert.deepEqual(camp({ ...b, nume: { ...b.nume, MARCARE: 'FELIA-100' } }), ['nume-MARCARE:nume-felie']);
+  assert.deepEqual(camp({ ...b, nume: { ...b.nume, MARCARE: 'FELIA_01' } }), []);
+  assert.deepEqual(camp({ ...b, nume: { ...b.nume, MARCARE: 'FELIA-A' } }), []);
   assert.deepEqual(camp({ ...b, grosime: 0 }), ['grosime:grosime']);
   assert.deepEqual(camp({ ...b, grosime: 1.5 }), ['grosime:grosime']);
   assert.deepEqual(camp({ ...b, grosime: Number.NaN }), ['grosime:grosime']);
