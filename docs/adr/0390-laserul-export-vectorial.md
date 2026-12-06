@@ -96,7 +96,10 @@ AutoCAD (culoarea exactă, 420, e neagră).
   **Regula de acum (recenzia 47614420078, felia 17.D↑b-3), aceeași în ambele sensuri:** fiecare coardă a căii se împarte în
   toți parametrii în care atinge marginea (trecerile, atingerile în vârfuri, capetele bucăților coliniare cu o latură); o
   bucată dintre doi parametri vecini stă toată de o parte a marginii sau toată pe ea, deci mijlocul ei o judecă: calea taie în
-  contur dacă vreo bucată are mijlocul la peste 1e-6 mm de margine și înăuntru. Bucățile de pe margine se sar.
+  contur dacă vreo bucată are mijlocul la peste 1e-6 mm de margine și înăuntru. Bucățile de pe margine se sar. „Pe margine”
+  e judecat pe mijloc, nu pe toată bucata: o cale care merge la câteva micrometri de o latură, cu un vârf al conturului la
+  puțin peste 1e-6 de dreapta ei, poate ieși „pe margine” deși atinge interiorul cu câțiva micrometri (recenzia 47622009955);
+  ordinea pe laser e aceeași, fiindcă tăietura fasciculului e de o mie de ori mai lată.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
