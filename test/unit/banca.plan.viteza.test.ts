@@ -62,10 +62,17 @@ const alege = <T,>(r: () => number, v: readonly T[]): T => v[Math.floor(r() * v.
 function caz(r: () => number): { gauri: GauraBanca[]; burghie: Burghiu[] } {
   const n = 1 + Math.floor(r() * 10);
   const numere = Array.from({ length: 32 }, (_, i) => i + 1).sort(() => r() - 0.5).slice(0, n);
-  const burghie = numere.map((numar, i) => ({
+  const burghie: Burghiu[] = numere.map((numar, i) => ({
     numar, dx: 32 * (i % 5) + (r() < 0.1 ? 0.004 : 0), dy: 32 * Math.floor(i / 5) + (r() < 0.1 ? -0.006 : 0),
     dz: alege(r, [-30, -30, -30, -25]), diametru: alege(r, [5, 5, 5, 8, 5.01]),
   }));
+  // Un geamăn: alt burghiu la 0,006 mm de unul dintre ele (banca refuză doar același loc, exact), deci o gaură poate cădea sub
+  // amândouă; într-o coborâre, ea merge la unul singur.
+  if (r() < 0.3) {
+    const b = burghie[Math.floor(r() * burghie.length)]!;
+    const liber = Array.from({ length: 32 }, (_, i) => i + 1).find((n) => !burghie.some((u) => u.numar === n));
+    if (liber !== undefined) burghie.push({ ...b, numar: liber, dx: b.dx + 0.006 });
+  }
   const bx = alege(r, [0, 0.995, 1 - EPS_LOC / 2, 10.5, -7.25]), by = alege(r, [0, 0.9999, 3.005, -40]);
   const abatere = (): number => alege(r, [0, 0, 0, 0, 0.003, -0.005, 0.0099, -0.0101, 0.02]);
   const gauri: GauraBanca[] = [];
@@ -95,6 +102,17 @@ test('același plan ca algoritmul din 17.C↑c, pe 600 de cazuri la întâmplare
   }
   // Cazurile chiar grupează (nu doar câte o gaură pe coborâre).
   assert.ok(coborari > 3000 && cuMaiMulte > 500, `${coborari} coborâri, ${cuMaiMulte} cu mai multe găuri`);
+});
+
+test('două burghie la 0,006 mm (banca refuză doar același loc): gaura de sub amândouă merge la unul singur, ca înainte', () => {
+  const gauri = [0, 1, 2].map((k) => ({ id: `g${k}`, x: 50 + 32 * k, y: 100, diametru: 5, adancime: 12, pas: 6, retragere: 1 }));
+  const burghie = [
+    { numar: 1, dx: 0, dy: 0, dz: -30, diametru: 5 }, { numar: 2, dx: 0.006, dy: 0, dz: -30, diametru: 5 },
+    { numar: 3, dx: 32, dy: 0, dz: -30, diametru: 5 }, { numar: 4, dx: 64, dy: 0, dz: -30, diametru: 5 },
+  ];
+  const p = planBanca(gauri, burghie);
+  assert.deepEqual(p, planDeDinainte(gauri, burghie));
+  assert.deepEqual(p.coborari.map((c) => c.perechi.map((x) => `${x.burghiu}:${x.gaura}`)), [['1:g0', '3:g1', '4:g2']]);
 });
 
 test('același plan pe un atelier: 10 piese cu câte 2 șiruri de 20 de găuri la 32, banca de 21; și repede', () => {
