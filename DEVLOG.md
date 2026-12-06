@@ -19932,3 +19932,11 @@ owner”), după „ok, continua” al owner-ului.
 - `docs/adr/0183-transformarea-traseelor.md`, propus: traseul se transformă prin piesa lui, din locul traseului; calculul
   se refolosește între copiile rigide fără oglindire; „unirea” e ordinea de azi; variantele b (traseul separat de desen) și
   c (repetarea pe masă) cer schemă nouă. Patru întrebări, cu recomandarea întâi. Fără cod.
+
+## 2026-12-06 — Linia tăierii: ADR 0183 acceptat (1a–4a) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Owner-ul a răspuns la toate patru cu recomandarea: 1a […] 4a (ca azi). Scrie
+răspunsurile în ADR 0183 (acceptat, 06.12) și pornește feliile […] 10.5↑d și 10.5↑e nu se fac”).
+**Started:** 06.12, 12:36. **Completed:** 06.12, 12:40.
+
+- ADR 0183 acceptat: feliile 10.5↑a–c; d și e nu se fac; partea ArtCAM rămâne de verificat. Indexul ADR la zi.

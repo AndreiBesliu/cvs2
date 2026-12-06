@@ -1,9 +1,12 @@
 # ADR 0183 — Transformarea traseelor calculate
 
-**Starea:** propus pe 06.12.2026, pentru felia 10.5↑ (etapa 10, ultimul rând v1 al ei), la cererea sesiunii principale („ADR
-0182 e încheiat. Din etapa 10 rămâne un singur rând v1 […] Felia e a ta: 10.5↑”), după „ok, continua” al owner-ului. Linia
-tăierii și conversiei, ramura `wip/10.5-trasee`, din `main` `7c39ec3`. **Codul pornește după răspunsurile owner-ului.**
-**Închide (propus):** rândul de prag „Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire”
+**Starea:** acceptat pe 06.12.2026: owner-ul a răspuns la toate patru întrebările cu recomandarea (1a, 2a, 3a, 4a; transmis
+de sesiunea principală). Propus pe 06.12.2026, pentru felia 10.5↑ (etapa 10, ultimul rând v1 al ei), la cererea sesiunii
+principale („ADR 0182 e încheiat. Din etapa 10 rămâne un singur rând v1 […] Felia e a ta: 10.5↑”), după „ok, continua” al
+owner-ului. Linia tăierii și conversiei, ramura `wip/10.5-trasee`. **Se fac feliile 10.5↑a, 10.5↑b și 10.5↑c; 10.5↑d și
+10.5↑e nu se fac** (variantele b și c din §4 rămân în afara lui v1). Partea despre ArtCAM din „Ce am aflat” e scrisă din
+memorie și rămâne de verificat.
+**Închide:** rândul de prag „Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire”
 (`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 50) și proba plăcii etapei 10, „traseul oglindit și rotit” (`PLAN.md` §4, rândul 10).
 **Documentul:** neschimbat în recomandare (§4, varianta a); variantele b și c cer o schemă nouă, cu numărul dat de sesiunea
 principală.
@@ -41,7 +44,7 @@ fiecare export, traseu și simulare (ADR 0008).
 - **Profilul mașinii nu știe cursa mesei** [citit, `src/ir/masina.ts`]: doar pașii, vitezele și accelerațiile (`$100`–`$123`);
   `$130`–`$132` nu se citesc. Deci „iese de pe masă” nu se poate judeca azi.
 
-## Decizia propusă
+## Decizia
 
 ### 1. Traseul se transformă prin piesa lui (varianta a, recomandată)
 
@@ -86,14 +89,14 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   unei freze înaintea schimbării sculei. Cere o schemă nouă și cursa mesei (`$130`–`$132` citite din `$$`, sau scrise), ca
   ieșirea de pe masă să se refuze, nu doar să se spună.
 
-## Feliile (propuse; codul după răspunsuri)
+## Feliile
 
 | Felia | Ce face | Mișcă mașina |
 |---|---|---|
 | 10.5↑a | Oracolul transformării pe IR (§5, probele 1–3) și refolosirea calculului între copii (§2), fără nimic vizibil | da (programul copiilor) |
 | 10.5↑b | Bara traseului: clic pe traseu alege piesa; Mută, Rotește, Oglindește, Copiază, „Unește cu freza lui”; avertismentele | nu (comenzile de azi) |
 | 10.5↑c | Fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și rotit 90°, cotele prezise de oracolul simulării | — |
-| 10.5↑d / e | Doar dacă owner-ul alege b sau c (§4), cu ADR-ul completat și schema nouă | da |
+| 10.5↑d / e | Nu se fac: owner-ul a ales a (§4 b și c rămân în afara lui v1) | — |
 
 ## Proba (înaintea codului)
 
@@ -107,7 +110,7 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
 4. **Otrăvurile** pe refolosire (copie oglindită luată din cache, centrul arcului netransformat, sensul arcului inversat,
    operația care citește foaia refolosită) și pe bara traseului.
 
-## Întrebările pentru owner (recomandarea întâi)
+## Întrebările pentru owner (răspunse pe 06.12: 1a, 2a, 3a, 4a)
 
 1. **Ce înseamnă „transformarea traseului” pentru tine?** **a (recomandat):** prin piesa lui, din locul traseului (§1), cu
    refolosirea calculului (§2): nimic nou în document, rândul de prag închis cu ce există plus bara traseului. b: traseul
