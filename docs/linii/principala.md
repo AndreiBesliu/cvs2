@@ -165,6 +165,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 11:24: laserul pentru orice program unit în `main`** (`2e2575af`, unirea 143, PR-ul `#134`; 17.D↑c, ADR 0391,
+  17.D↑f), pe completul liniei pe `1b0a5497` (47634486729, verde) și rapidele pe `04f78c9c`; unirea diferă doar prin
+  documente. Două recenzii (47633004840: umplerea pe tot stratul, reparată; 47641725680: sfatul LightBurn din manual,
+  îndreptat). Pe test: `26069789` (unirea 142). La owner: întrebarea 7 din ADR 0391.
+- **06.12, dimineața: owner-ul, la întrebările laserului:** „1. Vreau sa pot exporta pentru laser pentru orice soft.” și
+  „2. Cum recomanzi”. Linia frezelor face profiluri de program (ADR 0391, propus întâi), apoi 17.D↑c; 17.D↑e, nepornită
+  (întrebarea 6: a).
+- **06.12, 07:23: laserul în „Exportă” unit în `main`** (`b2662bd0`, unirea 142, PR-ul `#133`; 17.D↑a-3, b, a-4, b-2,
+  b-3), pe completul liniei pe `2000e5fa` (47615829524, verde); unirea diferă doar prin registru. Cinci recenzii; la a
+  treia reparație a lui `taieIn`, rescrierea cerută. Pe test: `12bdf30d` (unirea 141). Linia frezelor: 17.D↑c (fișa
+  plăcii laserului), plus cele trei mărunțișuri ale recenziei 47622009955.
 - **06.12, 01:20: laserul (17.D↑a și a-2) unit în `main`** (`31e6ca46`, unirea 141, PR-ul `#132`), pe completul stivei
   `unire-0512x` (47585849798, verde); unirea diferă de stivă doar prin documente. Linia frezelor: 17.D↑a-3 (fanta din
   margine), apoi 17.D↑b (cartonașul „Laser”). Pe test: `e2e89e55` (unirile 138–139, proba de fum bună); publicarea

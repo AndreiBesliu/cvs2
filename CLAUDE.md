@@ -582,6 +582,29 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   cartonașul „Laser” în fereastra „Exportă” vine în 17.D↑b, după 17.D↑a-3 (o fantă care intră din margine primește azi
   adâncimea după primul vârf). Exportul 2D, octet cu octet ca înainte; documentul rămâne v41; nimic pe server. Totalul
   1 096,4 / 1 200 kB.
+  **Laserul în fereastra „Exportă” (ADR 0390, feliile 17.D↑a-3, 17.D↑b, 17.D↑a-4, 17.D↑b-2 și 17.D↑b-3)** gata pe 06.12,
+  pe aceeași ramură, unite în `main` pe 06.12 (`b2662bd0`): al șaselea cartonaș, „Laser”, după EPS, cu fișierul SVG
+  (LightBurn, implicit) sau DXF (RDWorks), tabelul straturilor (culoarea, ce face, câte forme) și tabelul felurilor
+  prezente pe foaie, unde fiecare fel se poate muta pe alt strat sau pe „Nu iese”, doar pentru acest export
+  (`SchimbariLaser`, ținute în fereastră); fișa (`src/app/FisaLaser.tsx`) aduce modulul laserului la cerere. O cale
+  deschisă (o fantă) se taie înaintea conturului în care intră, și din margine: fiecare coardă se împarte în punctele în
+  care atinge conturul, iar fiecare bucată se judecă separat, deci la fel în ambele sensuri (proba pe 300 de cazuri din
+  sămânță, față de un eșantionaj dens și de calea inversă). Schimbarea stratului unei forme anume e felia propusă
+  17.D↑e, după întrebarea 6 a owner-ului. Documentul rămâne v41; nimic pe server. Totalul 1 100,6 / 1 200 kB, pornirea
+  115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
+  **Partea laserului a plăcii 17 (felia 17.D↑c) și profilurile programelor de laser (ADR 0391, felia 17.D↑f)** gata pe
+  06.12, pe aceeași ramură, unite în `main` pe 06.12 (`2e2575af`), la „Vreau sa pot exporta pentru laser pentru orice
+  soft” al owner-ului: cartonașul „Laser” are lista programului (LightBurn, RDWorks, Glowforge, Driver de imprimare,
+  Personalizat; ținută în browser), iar fiecare profil spune formatul, culorile și numele straturilor, grosimea liniei
+  și dacă straturile ies într-un fișier sau câte unul pe strat, într-o arhivă. Personalizatul (culorile, numele,
+  grosimea) se ține și el; un câmp greșit oprește Exportă, fără să-l șteargă. **Gravarea umplută se face pe operație:**
+  par-impar doar în interiorul unei operații (insula unui buzunar rămâne goală), câte o cale umplută pe operație, deci
+  două operații suprapuse nu se anulează (Glowforge și Driver de imprimare primesc umplerea gata făcută). LightBurn
+  primește liniile, iar umplerea se alege pe strat: insula și o formă gravată în același buzunar ies la fel, deci
+  rezultatul ca pe CNC, cu amândouă, îl dau azi doar profilurile cu umplerea gata făcută (ADR 0391 §5; gruparea pe
+  operație pentru „Fill Groups Together”, întrebarea 7 la owner). LightBurn și RDWorks scriu fișierele de dinainte,
+  octet cu octet. Fișa plăcii 17 are partea laserului (placaj de 3 mm), cu aurul SVG / DXF. Documentul rămâne v41; nimic
+  pe server. Totalul 1 103,6 / 1 200 kB, pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2735,6 +2758,45 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz (a o sută patruzeci și treia unire din cloud): **partea laserului a plăcii 17 (17.D↑c) și
+  profilurile programelor de laser (17.D↑f, ADR 0391), unite în `main`** (sesiunea principală, ramura `unire-0612b`, din
+  `9dd5447b`). Linia frezelor, `04f78c9c`, PR-ul `AndreiBesliu/cvs2#134`, unită în `2e2575af`. Drumul: completul liniei
+  pe `e9904157` a căzut la o probă (lista programului, 405 px pe un telefon de 390, cu fontul lat), reparată; recenzia
+  47633004840 (1,13 $) a găsit gravura umplută ca o singură cale par-impar pe tot stratul, deci două operații suprapuse
+  se anulau (un text gravat într-un buzunar ieșea crud), reparată pe operație, cu proba văzută căzând și cu corpusul
+  Python nou; recenzia părții noi, 47641725680 (0,67 $), a găsit în manual un sfat LightBurn care nu putea da ce
+  promitea, îndreptat în `04f78c9c` (doar documente). Otrăvurile 17.D-f 40 / 40. Porțile: completul 47634486729, verde
+  pe `1b0a5497`: unit 12 158 (12 146 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 262 / 1 262, funcțiile pe emulatoare
+  146 / 146, paginile 64 / 64; rapidele pe `04f78c9c` (47642459310, 47642466000), verzi; unirea diferă de `04f78c9c`
+  doar prin documente. Pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul 1 103,6 / 1 200. **La owner:**
+  întrebarea 7 din ADR 0391 (gruparea pe operație în SVG-ul LightBurn, după o încercare în LightBurn); verificarea
+  profilului programului lui (culorile, umplerea gravării); tăierea părții de laser a plăcii 17.
+- 06.12.2026, dimineața: **laserul exportă pentru orice program de laser; o formă anume pe alt strat, nu acum**
+  (owner-ul, în sesiunea principală, la cele două întrebări ale laserului de după unirea 142: „1. Vreau sa pot exporta
+  pentru laser pentru orice soft.” și „2. Cum recomanzi”). (1) Exportul laserului nu mai e legat de LightBurn și
+  RDWorks: linia frezelor îl face cu **profiluri de program** (culorile straturilor, grosimea liniei, formatul
+  fișierului, numele straturilor, un fișier pe strat pentru programele care nu despart straturile după culoare), cu
+  profiluri gata pentru programele cunoscute și un profil „Personalizat”, reglat de om. Întâi propunerea (un ADR nou din
+  intervalul liniei, 0391), cu întrebările și recomandarea, apoi codul, cu recomandările aplicate; fișa plăcii laserului
+  (17.D↑c) vine după profiluri. Verificarea culorilor într-un program de laser rămâne a owner-ului, pe programul pe care
+  îl folosește. (2) Întrebarea 6 din ADR 0390: a, ajunge schimbarea stratului unui fel întreg; felia 17.D↑e rămâne
+  propusă, nepornită.
+- 06.12.2026, dimineața (a o sută patruzeci și doua unire din cloud): **laserul în fereastra „Exportă” (17.D↑b) și căile
+  deschise tăiate înaintea conturului în care intră (17.D↑a-3, a-4, b-2, b-3), unite în `main`** (sesiunea principală,
+  ramura `unire-0612a`, din `12bdf30d`). Linia frezelor, `2000e5fa`, PR-ul `AndreiBesliu/cvs2#133`, unită în `b2662bd0`.
+  Drumul a trecut prin cinci recenzii: 47599617696 (17.D↑a-3, 0,51 $: fanta pornită de pe latura de sus sau din
+  dreapta), 47606388826 (17.D↑b, 1,06 $: cartonașele sub ținta de atingere pe telefonul culcat; abaterea de la §2),
+  47606396836 (17.D↑a-4, 0,49 $: mijlocul corzii în vârful unei crestături), 47614420078 (17.D↑b-2, 0,59 $: o cale pe o
+  latură, judecată după sens) și 47622009955 (17.D↑b-3, 1,03 $), fără nimic important. La a treia reparație a aceleiași
+  funcții, sesiunea principală a cerut rescrierea judecății pe o regulă care nu depinde de sens (împărțirea corzii la
+  atingeri, cu proba pe proprietăți), nu încă o cârpeală. Otrăvurile: 17.D-b3 14 / 14, 17.D-b2 (în browser) 4 / 4,
+  17.D-a3 5 / 5, 17.D-a2 10 / 10, plus oracolul Python. Porțile, pe `2000e5fa` (unirea diferă doar prin registrul unirii
+  141): completul 47615829524, verde: unit 12 141 (12 129 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 261 / 1 261,
+  funcțiile pe emulatoare 146 / 146, paginile 64 / 64; pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul
+  1 100,6 / 1 200. **La owner:** întrebarea 6 din ADR 0390 (o formă anume pe alt strat, felia 17.D↑e; recomandat: ajunge
+  felul întreg); programul laserului (LightBurn sau RDWorks) și culorile straturilor în el; pe telefonul culcat,
+  rândurile listei exportului (38 px) și „Automată / A mea” (40 px, parțial acoperite), mai vechi, o felie a lor dacă o
+  vrea.
 - 06.12.2026, noaptea (a o sută patruzeci și una unire din cloud): **laserul ca export vectorial, partea pură (17.D↑a și
   17.D↑a-2), unit în `main`** (sesiunea principală, ramura `unire-0512y`, din `eeda22ad`). Linia frezelor, `153209eb`,
   PR-ul `AndreiBesliu/cvs2#132` (ADR 0390, propus de linie, cu recomandările aplicate), unită în `31e6ca46`: straturile

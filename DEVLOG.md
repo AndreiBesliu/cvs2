@@ -19898,3 +19898,31 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   recenziile 47577853477 (trei lucruri importante, reparate) și 47585778322 (fără nimic important; fanta din margine,
   pentru 17.D↑a-3).
 - Pe test: `e2e89e55` (unirile 138–139), proba de fum bună.
+
+## 2026-12-06 — Sesiunea principală: unirea 142 (laserul în „Exportă”) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”, la rapoartele liniei frezelor. **Started:** 06.12, 02:42. **Completed:** 06.12, 07:23.
+
+- **`b2662bd0`** (17.D↑a-3, 17.D↑b, 17.D↑a-4, 17.D↑b-2, 17.D↑b-3; `2000e5fa`, PR-ul `#133`), pe completul liniei
+  (47615829524), verde; recenziile 47599617696, 47606388826, 47606396836, 47614420078 (câte un lucru important, întoarse
+  liniei) și 47622009955 (fără nimic important).
+- La a treia reparație a lui `taieIn`: cerută rescrierea pe împărțirea corzii la atingeri, cu proba pe proprietăți.
+- Pe test: `eeda22ad` (unirea 140) și `12bdf30d` (unirea 141), probele de fum bune.
+
+## 2026-12-06 — Sesiunea principală: laserul pentru orice program (Model: Claude Opus 5.5)
+
+**Prompt:** „1. Vreau sa pot exporta pentru laser pentru orice soft. 2. Cum recomanzi”.
+
+- Decizia scrisă în registru: profiluri de program pentru exportul laserului (ADR 0391, propus de linia frezelor
+  întâi); întrebarea 6 din ADR 0390, a (felul întreg ajunge; 17.D↑e nepornită). Linia frezelor, anunțată.
+
+## 2026-12-06 — Sesiunea principală: unirea 143 (laserul pentru orice program) (Model: Claude Opus 5.5)
+
+**Prompt:** „1. Vreau sa pot exporta pentru laser pentru orice soft. 2. Cum recomanzi”, apoi raportul liniei frezelor.
+**Started:** 06.12, 09:24. **Completed:** 06.12, 11:24.
+
+- **`2e2575af`** (17.D↑c, ADR 0391, 17.D↑f; `04f78c9c`, PR-ul `#134`), pe completul liniei pe `1b0a5497` (47634486729),
+  verde, și rapidele pe `04f78c9c`; recenziile 47633004840 (umplerea pe tot stratul) și 47641725680 (sfatul LightBurn),
+  fiecare întoarsă liniei și reparată.
+- Completul pe `e9904157`, căzut la lista programului pe telefon (405 > 390 px), reparat de linie.
+- Pe test: `26069789` (unirea 142), proba de fum bună.
