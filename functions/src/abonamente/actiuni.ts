@@ -261,8 +261,12 @@ async function preiaRezervarea(db: Firestore, uid: string, stripe: PortStripe | 
   if (r !== null) await duceLaCapat(db, r, stripe, acum, uid);
 }
 
+/** Doar pentru probe: un loc în care o altă salvare poate trece între citire și rezervare (cursa pe care o oprește aceasta). */
+export type CarligeProba = { readonly inainteDeRezervare?: () => Promise<void> };
+
 async function scrie(
   db: Firestore, uid: string, cerut: Catalog, vazuta: number, confirmat: boolean, stripe: PortStripe | null, acum: Date,
+  proba: CarligeProba,
 ): Promise<RaspunsScrieCatalog> {
   let inceput = await cerePermisiunea(db, uid);
   if (inceput.rezervata) {
@@ -287,7 +291,8 @@ async function scrie(
     token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS, cine: uid, rol: inceput.rol,
     catalog: p.catalog, inainte: inceput.catalog, pasi, confirmari: p.confirmari, generatii: inceput.generatii,
   };
-  // Rezervarea, cu versiunea și pașii rămași neschimbați de la citire: altfel, altă salvare a trecut între timp.
+  await proba.inainteDeRezervare?.();
+  // Rezervarea, cu versiunea neschimbată de la citire și fără alta în lucru: altfel, altă salvare a trecut între timp.
   await db.runTransaction(async (tx) => {
     const k = await tx.get(refCatalog(db));
     const s = await tx.get(refSincronizare(db));
@@ -301,7 +306,7 @@ async function scrie(
 
 /** Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }` sau `{ actiune: 'scrie', catalog, vazuta, confirmat }`. */
 export async function trateazaAbonamentele(
-  db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null,
+  db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null, proba: CarligeProba = {},
 ): Promise<RaspunsCatalog | RaspunsScrieCatalog> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereAbonamenteDin(data);
@@ -314,7 +319,7 @@ export async function trateazaAbonamentele(
       const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare } as const;
       return r.eroare === null ? raspuns : { ...raspuns, eroare: r.eroare };
     }
-    return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum);
+    return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum, proba);
   } catch (e) {
     if (e instanceof HttpsError) throw e;
     await logServerError('callable:administreazaAbonamentele', e, { uid, actiune: c.actiune }, db, acum);

@@ -335,6 +335,29 @@ test('două salvări deodată: a doua e oprită cât prima e în Stripe, iar cat
   assert.equal(c3.niveluri[0]?.nume.ro, 'Hobby nou');
 });
 
+test('cursa: B citește catalogul înainte ca A să-și facă rezervarea; la rezervare, B e oprită, iar A își duce salvarea la capăt', async () => {
+  const s = new StripeFals();
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
+  const g = poarta();
+  s.stai = { la: 'pret prod_pro4 pro_an 17900', poarta: g.p };
+  let a: Promise<RaspunsScrieCatalog> | null = null;
+  const sB = new StripeFals();
+  const b = trateazaAbonamentele(db, 'ven', { actiune: 'scrie', catalog: hobbyNume(c1, 'Hobby nou'), vazuta: 1, confirmat: false }, T0, sB, {
+    // B a citit (fără rezervare, versiunea 1); acum pornește A și ajunge în Stripe, după rezervarea lui.
+    inainteDeRezervare: async () => {
+      a = scrie('own', proAn(c1, 17900), 1, s);
+      await pana(() => s.apeluri.some((x) => x.startsWith('pret prod_pro4 pro_an 17900')));
+    },
+  });
+  assert.equal(await cod(b), 'aborted');
+  assert.deepEqual(sB.apeluri, [], 'B nu atinge Stripe');
+  g.deschide();
+  const c2 = scris(await a!);
+  assert.equal(c2.niveluri[1]?.preturi.an.stripe, 'price_proan10');
+  assert.deepEqual((await db.doc('abonamente/catalog').get()).data(), c2);
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+});
+
 test('o salvare oprită în Stripe (funcția moare): după termen, salvarea următoare o duce la capăt cu aceleași chei, fără obiecte în plus', async () => {
   const s = new StripeFals();
   const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
