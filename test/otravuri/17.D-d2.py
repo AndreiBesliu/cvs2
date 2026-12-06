@@ -74,7 +74,7 @@ o('E22', U, '  const pasBun = Number.isFinite(pasFelii) && pasFelii >= PAS_MIN &
 o('E23', U, "                {nFelii > m.FELII_PE_FISIER && profil.fisiere === 'unul' ? (",
   "                {nFelii > m.FELII_PE_FISIER + 30 && profil.fisiere === 'unul' ? (", 'e2e', 'nota arhivei nu mai apare')
 
-# 17.D↑d-2b: feliile înaintea marcării și a tăierii (tăierea, ultima).
+# 17.D↑d-4: feliile înaintea marcării și a tăierii (tăierea, ultima).
 o('E24', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u',
   'feliile după tăiere (straturile scrise)')
 o('E25', L, "  const rang = (e: Entitate): number => (e.fel === 'polilinie' && e.felie !== undefined ? 1 :",

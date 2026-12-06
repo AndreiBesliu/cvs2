@@ -111,6 +111,10 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **De ținut minte (17.D↑d-2):** un câmp redundant face o otravă echivalentă: stratul entității unei felii nu contează, fiindcă
   `straturiScrise` scrie felia ca stratul gravării; otrava se pune pe locul care hotărăște. Pluralul românesc are trei forme:
   „1 felie”, „10 felii”, „50 de felii” (o probă cu „10 de felii” e greșită, nu aplicația).
+- **17.D↑d-4 gata** (06.12): feliile înaintea marcării și a tăierii, arhiva numerotată în ordinea tăierii (corectura lui d-2,
+  găsită la fișa plăcii, înaintea unirii).
+- **De ținut minte (17.D↑d-4):** un strat nou într-un export care se taie se pune după ce gravează și înaintea tăierii, în
+  toate trei: ordinea straturilor scrise, a entităților (DXF-ul le scrie în ordinea lor) și a fișierelor din arhivă.
 - **Urmează:** 17.D↑d-3 (partea feliilor din fișa plăcii; manualul a venit în d-2); 17.D↑e rămâne propus, nepornit (răspunsul
   a la întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.

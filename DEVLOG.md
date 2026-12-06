@@ -19479,6 +19479,10 @@ deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a di
 - **Probele:** `laser.felii.test.ts` (8), `feliiLaser.foaie.test.ts` (5, cu podeaua finisării și planul zero),
   `export.laser.felii.spec.ts` (3); **oracolul Python** `export2d_laser_felii.py` (pas în rapid), pe o grilă dată pe hârtie în
   corpusul exportului 2D. **Otrăvurile:** `17.D-d2.py`, 23 / 23 (E03, întâi echivalentă, mutată pe `straturiScrise`).
+- **17.D↑d-4** (06.12, 15:30–16:20, înaintea unirii; sesiunea principală, anunțată să nu unească `a462b797`): pregătind fișa
+  plăcii, feliile ieșeau după tăiere (piesa s-ar fi decupat înainte să fie gravată, la LaserGRBL sau într-un program care urmează
+  ordinea fișierului). Acum gravarea, feliile, marcarea, tăierea, și arhiva de peste 27 câte un fișier pe strat, numerotate.
+  Probele întâi, roșii pe codul de dinainte; oracolul Python, la fel. Otrăvurile: 25 / 25.
 
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
