@@ -168,19 +168,39 @@ function cuCopiiRotite(doc: Document): Document {
   return d;
 }
 
+/**
+ * Două dreptunghiuri identice în aceeași piesă (unul e celălalt mutat), cu operații diferite: exteriorul pe primul, interiorul
+ * pe al doilea, alt pas. Profilul unuia nu e al celuilalt, deși conturul e același, mutat.
+ */
+function docGemeni(): Document {
+  const dr = (id: string, x: number): Rec => ({ tip: 'element', id, matrice: { ...I, e: x, f: 20 }, forma: { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 5 } });
+  const op = (id: string, nod: string, latura: string, pas: number): Rec => ({
+    id, tip: 'profil', noduri: [nod], scula: { numar: 1, nume: 'freza 6', diametru: 6 }, latura, sens: 'urcare', adancime: 6, pas,
+    urechi: null, rampa: null, intrari: null, colturi: null,
+  });
+  const r = incarca({
+    schema: 18, rev: 1,
+    piese: [{ id: 'g', radacina: { tip: 'grup', id: 'g-r', matrice: { ...I }, copii: [dr('a', 20), dr('b', 120)] }, operatii: [op('x', 'a', 'exterior', 3), op('y', 'b', 'interior', 2)] }],
+    foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'i', piesa: 'g', x: 0, y: 0, rotire: 0 }] }],
+  });
+  if (!r.ok) throw new Error(`gemenii: ușa refuză documentul: ${r.motiv}`);
+  return r.doc;
+}
+
 test('cu copii rotite la unghiuri oarecare, refolosirea dă programul recalculului, la 1e−9 mm, pe tot corpusul CAM', () => {
   let bune = 0;
-  for (const caz of CORPUS_CAM) {
+  const proprii = [{ id: 'pe-hartie', doc: docHartie() }, { id: 'gemeni', doc: docGemeni() }];
+  for (const caz of [...proprii, ...CORPUS_CAM]) {
     const doc = cuCopiiRotite(caz.doc);
     const cu = programDinDocument(doc), fara = programDinDocument(doc, undefined, 0, false, undefined, undefined, undefined, false);
     laFel(cu, fara, caz.id);
     if (cu.ok) bune++;
   }
-  assert.ok(bune >= CORPUS_CAM.length / 2, `cel puțin jumătate din corpus iese (${bune} din ${CORPUS_CAM.length})`);
+  assert.ok(bune >= CORPUS_CAM.length / 2 + proprii.length, `cel puțin jumătate din corpus iese (${bune} din ${CORPUS_CAM.length + proprii.length})`);
 });
 
 test('fără copii, programul octet cu octet: refolosirea pornită și oprită dau același rezultat', () => {
-  for (const caz of CORPUS_CAM) {
+  for (const caz of [{ id: 'gemeni', doc: docGemeni() }, ...CORPUS_CAM]) {
     const cu = programDinDocument(caz.doc), fara = programDinDocument(caz.doc, undefined, 0, false, undefined, undefined, undefined, false);
     assert.deepEqual(cu, fara, caz.id);
   }
@@ -222,6 +242,14 @@ test('memoria: o copie rigidă nu se calculează a doua oară; una oglindită sa
   const mutat: Contur = { ...altul, varfuri: altul.varfuri.map((v, i) => (i === 2 ? { ...v, p: { x: v.p.x + 1e-6, y: v.p.y } } : v)) };
   ia('k', m2, mutat, calcul);
   assert.equal(calcule, 4);
+  // Același contur cu alt bulge (alt arc prin aceleași puncte): calculat.
+  const m3 = compune(translatie(0, 100), rotatie(20)), b = patrat(m3);
+  ia('k', m3, { ...b, varfuri: b.varfuri.map((v) => (v.s.tip === 'A' ? { ...v, s: { tip: 'A', bulge: 0.2 } } : v)) }, calcul);
+  assert.equal(calcule, 5);
+  // Un vârf în plus la capăt (aceleași vârfuri până acolo): calculat.
+  const m4 = compune(translatie(0, 200), rotatie(50)), c4 = patrat(m4);
+  ia('k', m4, { ...c4, varfuri: [...c4.varfuri, { p: aplica(m4, { x: -2, y: 5 }), s: { tip: 'L' } }] }, calcul);
+  assert.equal(calcule, 6);
   // O scalare nu e rigidă.
   assert.equal(relatieRigida(m0, { a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }), null);
 });
