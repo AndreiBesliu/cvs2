@@ -187,3 +187,12 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   avertismentul ieșirii din foaie.
 - **Locul barei:** pânza măsoară bara traseului și urcă bara selecției cu înălțimea ei, ca bara de jos să n-o acopere;
   lățimea măsurată o ține în pânză. Fără bara traseului, locul e cel de azi. Pe telefon nu se desenează (ADR 0250 §7).
+
+## Implementarea (10.5↑c, 06.12)
+
+Fișa plăcii 10, partea traseelor (`docs/etape/placa-10.md`): un L de 70 × 60 cu o gaură Ø12, pe MDF 18 de 300 × 200, cu freza
+plată Ø6 la 2: originalul în (30, 110), oglinda față de x = 150 (piesa ei, cu reflexia în rădăcină, ca după Oglindește
+orizontal) și rotitul cu 90° în (180, 20). Generatorul și fișierul de aur în `test/placi/placa-10/`; cotele prezise de oracolul
+simulării celulă cu celulă, la 0,25 mm, față de modelul pe hârtie (șanțul de 6 în afara L-ului, cu racordul de rază 3 în colțul
+dinăuntru al nișei, și gaura), în `test/unit/placa10.test.ts`; bucla conturului merge orar pe toate trei locurile (urcarea
+păstrată, nu oglinda literală). Restul plăcii etapei 10 (curba în arce, decuparea) se adaugă în aceeași fișă, cu feliile lor.

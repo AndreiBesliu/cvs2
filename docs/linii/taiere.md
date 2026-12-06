@@ -215,3 +215,9 @@ aceeași oglindire (oglindirea e în rădăcina piesei), deci relația dintre co
 clasa operației), bara în `Editare.tsx`. **Capcane noi:** (1) modulul editării prinde orice apăsare pe gol (cadrul selecției):
 un clic pe ceva nou de pe pânză (traseul) trebuie să treacă și prin `apasa` din `Editare.tsx`, nu doar prin `selectie.la-punct`;
 (2) bara selecției avea locul socotit pentru un rând: un rând în plus sub ea iese sub bara de jos, deci pânza o măsoară.
+
+**06.12: 10.5↑c (fișa plăcii 10, partea traseelor), pe `wip/10.5-trasee`.** Cu ea, feliile ADR 0183 sunt gata (a–c; d și e nu se
+fac). **Capcane noi:** (1) modelul pe hârtie al unui profil pe exterior nu e „la cel mult 2R de contur”: în colțul dinăuntru
+freza lasă racordul ei; (2) proba unei plăci ia cotele din fișă, nu din generator, altfel o otravă în document schimbă și
+modelul; (3) pe contururi închise, latura nu ține de orientarea conturului (`offsetInchis` normalizează), deci `oglindit` din
+`job.ts` contează doar pe căile deschise.

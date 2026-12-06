@@ -19968,6 +19968,14 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
   oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
 
+## 2026-12-06 — Linia tăierii: 10.5↑c, fișa plăcii 10, partea traseelor (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („10.5↑c (fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și
+rotit 90°, cu cotele prezise de oracolul simulării)”). **Started:** 06.12, 17:30. **Completed:** 06.12, 18:30.
+
+- `test/placi/placa-10/` (generatorul, fișierul de aur), `docs/etape/placa-10.md`, `test/unit/placa10.test.ts` (oracolul
+  simulării, celulă cu celulă) și `placa10.aur.test.ts`. Rândul pragului 50, făcut. Otrăvurile 10.5c 6 / 6, martorul scăpat.
+
 ## 2026-12-06 — Linia tăierii: 10.5↑b, bara traseului (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale („10.5↑b (bara traseului: clic pe traseu alege piesa; Mută, Rotește,

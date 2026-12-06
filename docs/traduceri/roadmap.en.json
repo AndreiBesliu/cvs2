@@ -4065,6 +4065,10 @@
       "ro": "cât mai curând",
       "en": "as soon as possible"
     },
+    "9bf8fb63e5fde33e": {
+      "ro": "Fișa plăcii 10, partea traseelor",
+      "en": "Plate 10 sheet, the toolpath part"
+    },
     "9bfee6a1921c6e82": {
       "ro": "**Mărunțișurile recenziei lui 20.1↑d-3** (ADR 0350, „Implementarea (20.1↑d-4)”; la „continua cu 20.1↑d-4” al owner-ului; recenzia 47561256756): vederea 3D nu mai ia încărcarea modelelor de la capăt la o editare care nu le atinge (o mutare doar redesenează); un model 3D căzut (rețeaua lipsă, un motiv) se încearcă din nou la schimbarea următoare a documentului, ca în CAM; numele fișierului din motiv prin `t()`; punctul lipsă din fișa otrăvurilor. Probele: unitare 2 noi, e2e 3 noi (6 / 6). **După recenzia 47563837504:** reîncercarea mergea în buclă (dependența efectului urma starea); acum o singură dată pe schimbare a documentului, cu proba „fără nicio schimbare, nicio citire”. **După a doua recenzie (47564848157):** o editare cât se încarcă un model, cu altul căzut, nu mai anulează încărcarea; cel căzut se încearcă la capătul ei (proba cu calculul încetinit anume, o pornire). e2e 7 / 7. Otrăvurile 13 / 13 (martorul scapă). Pornirea +0, totalul 1 081,0 / 1 200.",
       "en": "**Small items from the 20.1↑d-3 review** (ADR 0350, “Implementation (20.1↑d-4)”; at the owner’s “continue with 20.1↑d-4”; review 47561256756): the 3D view no longer restarts loading the models after an edit that does not touch them (a move only redraws); a failed 3D model (missing mesh, a reason) is tried again at the next document change, as in CAM; the file name in the reason goes through `t()`; the missing period in the poison sheet. Tests: 2 new unit, 3 new e2e (6 / 6). **After review 47563837504:** the retry ran in a loop (the effect’s dependency followed the state); now it happens once per document change, with the test “no change, no read”. **After the second review (47564848157):** an edit while one model loads and another has failed no longer cancels the load; the failed one is tried when it ends (test with a deliberately slowed calculation, one start). e2e 7 / 7. Poisons 13 / 13 (the control escapes). Startup +0, total 1,081.0 / 1,200."
@@ -5288,6 +5292,10 @@
     "ccde6f53f513c258": {
       "ro": "Modelele 3D importate",
       "en": "Imported 3D models"
+    },
+    "ccf19477d631da5d": {
+      "ro": "**Fișa plăcii 10, partea traseelor** (ADR 0183; fără mașină). Un L de 70 × 60 cu o gaură Ø12, pe MDF 18 de 300 × 200, cu freza plată Ø6 la 2: originalul, oglinda față de x = 150 (sensul de tăiere păstrat) și rotitul cu 90°. Fișierul de aur în `test/placi/placa-10/`; cotele prezise de oracolul simulării celulă cu celulă (cu racordul din colțul dinăuntru al nișei) și sensul buclei pe toate trei locurile. Tăierea, a owner-ului. Otrăvurile: 10.5c 6 / 6, martorul scăpat. Porțile: vezi raportul.",
+      "en": "**Plate 10 sheet, the toolpath part** (ADR 0183; no machine). An L of 70 × 60 with a Ø12 hole, on 18 mm MDF of 300 × 200, with the Ø6 flat bit at 2: the original, the mirror about x = 150 (cutting direction kept) and the copy rotated 90°. The golden file in `test/placi/placa-10/`; dimensions predicted by the simulation oracle cell by cell (with the fillet in the inner corner of the notch) and the loop direction on all three places. Cutting is the owner's. Poisons: 10.5c 6 / 6, the control survived. Gates: see the report."
     },
     "ccfd4cbed32bc5bf": {
       "ro": "Offsetul",
