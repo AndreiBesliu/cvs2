@@ -100,9 +100,11 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   proba de telefon a laserului pune acum fontul lat, iar listele au `min-width: 0` (se strâng în rândul lor).
   Gravarea umplută e par-impar doar înăuntrul unei operații (recenzia 47633004840): o regulă nouă a umplerii se probează cu
   două operații suprapuse, nu doar cu insula aceleiași operații.
+  Un sfat din manual despre un program de laser spune doar ce poate da fișierul nostru (recenzia 47641725680: o insulă și o
+  formă gravată în același buzunar sunt, pentru LightBurn, la fel, deci nicio setare a lui nu le deosebește).
 - **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
   întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
-  sau RDWorks), mai ales negrul în DXF (ACI 7); întrebările 1–5 din ADR 0391.
+  sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor

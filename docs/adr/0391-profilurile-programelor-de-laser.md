@@ -97,10 +97,28 @@ anulau în locul comun, într-o singură cale par-impar: textul ieșea gol exact
 calea ei, deci locul comun se umple de două ori (ca în CNC, unde ambele operații trec pe acolo). Grupa vine din vectorii
 laserului (`grupeUmplere`: operația elementului, aceeași care îi dă stratul), iar scriitorii o citesc (`peGrupeUmplere`).
 
-**LightBurn** (profilul lui scrie gravarea ca linie; umplerea o pune omul pe strat): după documentația lui, „Fill All Shapes at
-Once” (implicit, [lbfill]) umple tot stratul deodată, iar unde două forme ale aceluiași strat se suprapun lasă gol; „Fill Shapes
-Individually” (și „Fill Groups Together”, cu formele grupate) umple fiecare formă singură ([lbforum]). Manualul îi spune omului să aleagă
-„Fill Shapes Individually” când are gravări suprapuse. De verificat pe programul owner-ului.
+**LightBurn** (profilul lui scrie gravarea ca linie: fiecare entitate a stratului e un `<path>` sau un `<circle>` al ei, în grupul
+stratului, fără nicio grupare pe operație; umplerea o pune omul pe strat). **Ce e sigur, din fișier, nu din LightBurn:** o insulă
+a unui buzunar și o formă gravată în același buzunar (pe `CORPUS_LASER_SUPRAPUSE`: cercul `ins`, R5, și V-carve-ul `lit`, 8 × 6)
+sunt amândouă contururi închise, pe același strat, de aceeași culoare, cuprinse întregi în buzunar. Nimic din fișier nu le
+deosebește, deci orice regulă a lui LightBurn le tratează la fel: ori iese și V-carve-ul gol, ori se gravează și insula. Cu
+exportul de azi, LightBurn **nu poate** da rezultatul CNC-ului pe o gravare care are și insule, și forme gravate peste altele.
+**Ce se știe din documentația și forumul lui** ([lbfill], [lbforum]; gazda documentației nu se poate citi din container, deci
+sunt citite înainte, nu acum): „Fill All Shapes at Once” (implicit) umple tot stratul deodată și lasă gol unde două forme se
+suprapun; „Fill Shapes Individually” umple fiecare formă singură; „Fill Groups Together” umple formele grupate împreună.
+**De verificat pe programul owner-ului:** ce face „Fill Shapes Individually” cu o formă cuprinsă întreagă în alta (gaură sau
+formă umplută); dacă un `<g>` din SVG devine grup în LightBurn; dacă „Fill Groups Together” umple fiecare grup după regula
+par-impar, separat de celelalte. **Ce spune manualul** (recenzia 47641725680): ce nu poate face LightBurn cu exportul de azi;
+„Fill All Shapes at Once” pentru gravările cu insule, fără forme gravate peste altele; „Fill Shapes Individually” pentru forme
+care se suprapun doar în parte; pentru gravările cu amândouă, profilurile care primesc umplerea gata făcută, pe operație
+(Glowforge și driverele de imprimare: fișierul lor e chiar rezultatul CNC-ului, probat de oracolul Python pe
+`laser-suprapuse-*`).
+
+**Propunerea, nu în 17.D↑f (întrebarea 7):** în SVG-ul LightBurn, formele fiecărei operații într-un `<g>` al lor, în grupul
+stratului, pentru „Fill Groups Together”: buzunarul cu insula lui ar fi un grup (umplut par-impar), iar V-carve-ul alt grup,
+deci fiecare ca pe CNC. Merge doar dacă LightBurn face din `<g>` un grup și umple grupele separat (de verificat, mai sus).
+Schimbă octeții profilului LightBurn (azi chiar exportul din ADR 0390) și aurul plăcii 17, deci are felia ei, după ce owner-ul
+încearcă LightBurn.
 
 ### §6 Câte un fișier pe strat
 
@@ -167,10 +185,15 @@ Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
 5. **Numele straturilor:** a) `TAIERE`, `MARCARE`, `GRAVARE` în toate profilurile (ASCII, ca azi); b) în limba aplicației.
    *Recomandat: a: un fișier se citește la fel oriunde.*
 6. **Alt format:** a) nimic peste SVG, DXF, PDF acum; b) și EPS sau AI, dacă le cere un program. *Recomandat: a.*
+7. **Gravarea cu insule și forme gravate peste altele, în LightBurn** (§5, recenzia 47641725680): a) formele fiecărei operații
+   într-un grup al lor în SVG-ul LightBurn, pentru „Fill Groups Together”, într-o felie a ei, după ce încerci în LightBurn că un
+   `<g>` din SVG devine grup și că grupele se umplu separat; b) lăsat cum e, cu Glowforge sau driverele de imprimare pentru
+   cazul acesta. *Recomandat: a, doar după încercarea în LightBurn (altfel b).*
 
 ## Ce rămâne de verificat pe programul owner-ului
 
-Paleta LightBurn (RGB-urile exacte), umplerea lui pe un strat cu forme suprapuse (§5), culorile lui xTool, ce face LaserGRBL cu culorile unui SVG, pașii Glowforge de azi,
+Paleta LightBurn (RGB-urile exacte), umplerea lui (§5: „Fill Shapes Individually” cu o formă cuprinsă în alta, `<g>` din SVG
+ca grup, „Fill Groups Together” pe fiecare grup), culorile lui xTool, ce face LaserGRBL cu culorile unui SVG, pașii Glowforge de azi,
 pragul hairline și paletele la Trotec JobControl și la Universal, SVG-ul în RDWorks. Se trec aici, cu sursa, când vin.
 
 ## Se redeschide dacă

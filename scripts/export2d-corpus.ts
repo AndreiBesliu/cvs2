@@ -205,31 +205,6 @@ export const CORPUS_COTE_2 = {
  * Ordinea: GRAVARE (rotund, v), MARCARE (linie, treapta), TAIERE cu cele dinăuntru întâi, în ordinea arborelui (gaura, fanta,
  * fanta2, margine, traversa, sus, dreapta, qg), apoi cele de afară (rama, prin, gol, q).
  */
-/**
- * Gravarea umplută cu două operații suprapuse (ADR 0391 §5, recenzia 47633004840), foaia 300 × 200, groasă de 6: buzunarul de
- * 3 (`b`) pe `buz`, dreptunghiul 40 × 30 în (10, 10), cu insula lui `ins`, cercul R5 în (30, 25); într-o operație a ei,
- * V-carve-ul (`v`) pe `lit`, dreptunghiul 8 × 6 în (14, 14), înăuntrul buzunarului. Exportat cu Glowforge și cu driverele de
- * imprimare (`laser-suprapuse-glowforge.svg`, `laser-suprapuse-imprimanta.pdf`).
- */
-export const CORPUS_LASER_SUPRAPUSE = {
-  schema: 41, rev: 0,
-  piese: [{
-    id: 'S',
-    radacina: {
-      tip: 'grup', id: 'rs', matrice: { ...I }, copii: [
-        { tip: 'element', id: 'buz', matrice: { ...I, e: 10, f: 10 }, forma: { tip: 'dreptunghi', latime: 40, inaltime: 30, razaColt: 0 } },
-        { tip: 'element', id: 'ins', matrice: { ...I, e: 30, f: 25 }, forma: { tip: 'cerc', raza: 5 } },
-        { tip: 'element', id: 'lit', matrice: { ...I, e: 14, f: 14 }, forma: { tip: 'dreptunghi', latime: 8, inaltime: 6, razaColt: 0 } },
-      ],
-    },
-    operatii: [
-      op('b', ['buz', 'ins'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
-      op('v', ['lit'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),
-    ],
-  }],
-  foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [{ id: 'i', piesa: 'S', x: 0, y: 0, rotire: 0 }] }],
-};
-
 export const CORPUS_LASER = {
   schema: 41, rev: 0,
   piese: [
@@ -331,6 +306,31 @@ export const CORPUS_LASER = {
       { id: 'io', piesa: 'O', x: 80, y: 130, rotire: 0 },
     ],
   }],
+};
+
+/**
+ * Gravarea umplută cu două operații suprapuse (ADR 0391 §5, recenzia 47633004840), foaia 300 × 200, groasă de 6: buzunarul de
+ * 3 (`b`) pe `buz`, dreptunghiul 40 × 30 în (10, 10), cu insula lui `ins`, cercul R5 în (30, 25); într-o operație a ei,
+ * V-carve-ul (`v`) pe `lit`, dreptunghiul 8 × 6 în (14, 14), înăuntrul buzunarului. Exportat cu Glowforge și cu driverele de
+ * imprimare (`laser-suprapuse-glowforge.svg`, `laser-suprapuse-imprimanta.pdf`).
+ */
+export const CORPUS_LASER_SUPRAPUSE = {
+  schema: 41, rev: 0,
+  piese: [{
+    id: 'S',
+    radacina: {
+      tip: 'grup', id: 'rs', matrice: { ...I }, copii: [
+        { tip: 'element', id: 'buz', matrice: { ...I, e: 10, f: 10 }, forma: { tip: 'dreptunghi', latime: 40, inaltime: 30, razaColt: 0 } },
+        { tip: 'element', id: 'ins', matrice: { ...I, e: 30, f: 25 }, forma: { tip: 'cerc', raza: 5 } },
+        { tip: 'element', id: 'lit', matrice: { ...I, e: 14, f: 14 }, forma: { tip: 'dreptunghi', latime: 8, inaltime: 6, razaColt: 0 } },
+      ],
+    },
+    operatii: [
+      op('b', ['buz', 'ins'], { tip: 'buzunar', latura: 'interior', pasLateral: 2.4 }),
+      op('v', ['lit'], { tip: 'vcarve', latura: 'interior', scula: { numar: 3, nume: 'V60', diametru: 12, forma: { tip: 'v', unghi: 60 } } }),
+    ],
+  }],
+  foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [{ id: 'i', piesa: 'S', x: 0, y: 0, rotire: 0 }] }],
 };
 
 // Doar pornit direct (`node scripts/export2d-corpus.ts <dosar>`): testele îl importă pentru CORPUS, fără să scrie nimic.

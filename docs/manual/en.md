@@ -2685,9 +2685,17 @@ laser and does not write the power into the file. The shapes are the same exact 
   and shapes without an operation are not exported.
 - **Power, speed and passes** you set once in the laser software (for example in its material library), on each layer's
   color.
-- **Filled engraving in LightBurn:** by default, LightBurn fills the whole layer at once, and where two shapes of the layer
-  overlap (a V-carve inside a pocket) it leaves a gap. If you have overlapping engravings, choose **Fill shapes individually**
-  for the engraving layer: each shape is filled on its own, with its islands.
+- **Filled engraving in LightBurn:** the LightBurn profile writes each engraved shape as a line, and you choose the fill on
+  the engraving layer. LightBurn sees the shapes, not the operations they come from. An island of a pocket (left untouched on
+  the CNC) and a shape engraved inside the same pocket (a V-carve, cut deeper on the CNC) look the same to it: two closed
+  contours, on the same layer, one inside the other. So they come out the same, either both empty or both engraved, however
+  you set the layer. What is known:
+  - **Fill All Shapes at Once** (the default) leaves a gap where two shapes of the layer overlap. It gives what the CNC cuts
+    when the engraving has islands (the letters of a text, a pocket with an island) but no shape engraved over another.
+  - **Fill Shapes Individually** fills each shape on its own. It is for shapes that only partly overlap (two pockets that
+    touch); what it does with a shape lying entirely inside another is still to be checked.
+  - When the engraving has both islands and shapes engraved over one another, today only the programs that receive the fill
+    ready-made, per operation, give the CNC result: **Glowforge** and **Print driver** (PDF).
 
 **Export** downloads the file (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` or `.zip`) and says how many entities it has and on how many layers. A
 shape made of curves and lines can come out as several entities, so the number can be larger than the one in the table.

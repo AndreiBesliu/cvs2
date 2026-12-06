@@ -2583,9 +2583,17 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   și formele fără operație nu ies.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe
   culoarea fiecărui strat.
-- **Gravarea umplută în LightBurn:** implicit, LightBurn umple tot stratul deodată, iar unde două forme ale stratului se
-  suprapun (un V-carve într-un buzunar) lasă gol. Dacă ai gravări suprapuse, alege pentru stratul gravării **Fill shapes
-  individually**: fiecare formă se umple singură, cu insulele ei.
+- **Gravarea umplută în LightBurn:** profilul LightBurn scrie fiecare formă a gravării ca o linie, iar umplerea o alegi tu pe
+  stratul gravării. LightBurn vede formele, nu operațiile din care vin. O insulă a unui buzunar (pe CNC rămâne neatinsă) și o
+  formă gravată în același buzunar (un V-carve, pe CNC săpat mai adânc) sunt pentru el la fel: două contururi închise, pe
+  același strat, unul în altul. Ies deci la fel, ori amândouă goale, ori amândouă gravate, oricum ai regla stratul. Ce se
+  știe:
+  - **Fill All Shapes at Once** (implicit) lasă gol unde două forme ale stratului se suprapun. Dă ce taie CNC-ul când
+    gravarea are insule (literele unui text, un buzunar cu insulă), dar nicio formă gravată peste alta.
+  - **Fill Shapes Individually** umple fiecare formă singură. E pentru forme care se suprapun doar în parte (două buzunare
+    care se ating); ce face cu o formă cuprinsă întreagă în alta e încă de verificat.
+  - Când gravarea are și insule, și forme gravate una peste alta, rezultatul de pe CNC îl dau azi doar programele care
+    primesc umplerea gata făcută, pe fiecare operație: **Glowforge** și **Driver de imprimare** (PDF).
 
 **Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` sau `.zip`) și spune câte entități are și pe câte straturi. O formă
 făcută din curbe și linii poate ieși în mai multe entități, deci numărul poate trece de cel din tabel.
