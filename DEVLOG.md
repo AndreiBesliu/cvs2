@@ -19451,6 +19451,20 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑b-2: crestătura, ținta cartonașelor, „entități” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenziile 47606396836 (17.D↑a-4) și 47606388826 (17.D↑b): „unirea 142 așteaptă o felie de
+reparații (17.D↑b-2, peste `6bfb9024`, fără force-push)”: crestătura cu proba întâi și un caz concav în corpus; cartonașele pe
+telefonul culcat, cu lățimea în proba țintelor; abaterea de la §2 în ADR; „entități”; proba proiectului; `export.gcode.oprit`.
+**Started:** 06.12, 05:15. **Completed:** 06.12, 06:45 (porțile în CI).
+
+- **Crestătura:** fără trecere, partea o spune primul punct al coardei care nu e pe margine (mijlocul, sferturile, optimile);
+  o coardă toată pe margine nu taie. Piesa concavă R în corpus; oracolul Python o judecă ca poligon.
+- **Ținta:** cartonașele formatelor pe telefonul culcat și mânerul și săgețile ordinii mele, cât ținta; proba cere și lățimea.
+- **ADR 0390:** abaterea de la §2, felia 17.D↑e propusă, întrebarea 6.
+- **Mărunțișurile:** „entități”, proba proiectului (latura și adâncimea), laserul în mesajul G-code-ului oprit.
+- **Otrăvurile:** `17.D-b2.py`: 5 / 5 unitare, plus martorul (cele 4 din browser, în lucru); `17.D-a3.py` mutate, 16 / 16; celelalte liste ale laserului, reluate.
+
 ## 2026-12-06 — 17.D↑a-4: fanta pornită de pe margine, înaintea ramei (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia 47599617696 a lui 17.D↑a-3: „Te rog repară 1 cu proba întâi (capetele pe toate

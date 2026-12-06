@@ -72,6 +72,11 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.D↑a-4 gata** (06.12): fanta pornită de pe margine (recenzia 47599617696): fără trecere, partea căii o spune mijlocul
   unei corzi, nu primul ei punct; limita rezervei peste buget pentru căile care traversează, scrisă în ADR 0390. Stă peste
   17.D↑b pe ramură (fără rescrierea istoriei).
+- **17.D↑b-2 gata** (06.12): reparațiile recenziilor 47606396836 (crestătura: punctul coardei care nu e pe margine) și
+  47606388826 (ținta cartonașelor pe telefonul culcat, abaterea de la §2 scrisă, cu 17.D↑e propusă, „entități”, proba
+  proiectului, laserul în mesajul G-code-ului oprit).
+- **De ținut minte (17.D↑b-2):** proba țintelor (`tinteMici`) cere acum și lățimea. Pe telefonul culcat, banda listei (rânduri
+  de 38 px) și butoanele „Automată / A mea” (40 px, parțial acoperite) rămân sub 44 px, din 28.8↑l: o felie a lor, dacă se cere.
 - **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
   cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
 - **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
