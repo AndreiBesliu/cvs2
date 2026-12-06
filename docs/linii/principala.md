@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 19:31: 10.5↑b și 10.5↑c în `main`** (`30117a9b`, unirea 152, PR-ul `#140`), cu completul unirii verde;
+  pornirea cu ușa și cu Atelierul 122,5 / 125. Pe test: `9a8b8fe8` (149–151). 29.A↑b întoarsă liniei (două lucruri
+  importante).
 - **06.12, 17:36: unirile 149–151 în `main`** (stiva `unire-0612h` ⊂ `i` ⊂ `j`): 10.5↑a (`29a9471a`), 29.A↑a
   (`7aa2595e`), 17.D↑d (`ae1be663`), fiecare cu completul stivei verde. 147 nefolosit. La porți: tăierea, vârful
   `03163ec` (10.5↑b reparat, 10.5↑c, mărunțișurile lui a), recenzia 47673619245 curată.

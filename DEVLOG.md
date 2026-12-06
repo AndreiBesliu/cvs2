@@ -20055,3 +20055,39 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - **Probele**, scrise întâi și văzute căzând: unitare 8, în browser 3 (pagina de sine stătătoare și în cvs2, cu fereastra
   fișierului din cadrul izolat), plus engleza în `trenulet.spec.ts`. Doar pachetul extensiei (Easy 3Draw 18.61.0).
 - **Otrăvurile:** `3.Cx.py`, 28 / 28 (A09, câmpul fișierului negolit, prinsă după proba câmpului golit după un fișier rău).
+
+## 2026-12-06 — Linia tăierii: 10.5↑c, fișa plăcii 10, partea traseelor (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („10.5↑c (fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și
+rotit 90°, cu cotele prezise de oracolul simulării)”). **Started:** 06.12, 17:30. **Completed:** 06.12, 18:30.
+
+- `test/placi/placa-10/` (generatorul, fișierul de aur), `docs/etape/placa-10.md`, `test/unit/placa10.test.ts` (oracolul
+  simulării, celulă cu celulă) și `placa10.aur.test.ts`. Rândul pragului 50, făcut. Otrăvurile 10.5c 6 / 6, martorul scăpat.
+
+## 2026-12-06 — Linia tăierii: 10.5↑b, bara traseului (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („10.5↑b (bara traseului: clic pe traseu alege piesa; Mută, Rotește,
+Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile de azi)”). **Started:** 06.12, 15:00.
+**Completed:** 06.12, 17:30.
+
+- `src/app/traseuAlegere.ts` (clicul pe traseu, pur), `src/model/unireFreza.ts` (unirea pe freză, în clasa operației),
+  `traseuLa` în contextul alegerii și în modulul editării, bara traseului în `Editare.tsx`, locul ei măsurat în `Panza.tsx`.
+- Probele întâi: `test/unit/trasee.bara.test.ts`, `test/e2e/trasee.bara.spec.ts` (și fontul lat, la 1280 și 1024 px).
+  Manualul, în ambele limbi. Otrăvurile: `test/otravuri/10.5b.py`.
+
+## 2026-12-06 — Sesiunea principală: unirile 144–146 (documente) și 148 (3.Cw-2) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 06.12, 12:24. **Completed:** 06.12, 14:26.
+
+- Unirile 144 (ADR 0183), 145 și 146 (ADR 0400), doar documente, cu răspunsurile owner-ului în registru.
+- **`c2922541`** (3.Cw-2; `2a4155ec`, PR-ul `#138`), pe completul liniei (47651091240); recenzia 47655038542, curată.
+- `a462b797` (17.D↑d-1…d-2): unirea pregătită și recenzia 47654602010, oprite la retragerea liniei.
+- Pe test: `7c39ec31` (unirea 143), proba de fum bună.
+
+## 2026-12-06 — Sesiunea principală: unirea 152 (bara traseului, placa 10) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 06.12, 18:10. **Completed:** 06.12, 19:31.
+
+- **`30117a9b`** (10.5↑b, 10.5↑c; `03163ec1`, PR-ul `#140`), pe completul unirii (47683548211), verde.
+- Recenzia 47688529399 pe 29.A↑b (`538bf1c`): două lucruri importante, întoarse liniei.
+- Pe test: `9a8b8fe8` (unirile 149–151), proba de fum bună.

@@ -1245,6 +1245,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pe hârtie, segment cu segment, la 1e−9 mm. Refolosirea calculului între copiile rigide fără oglindă
   (`src/cam/refolosire.ts`) există, dar e **oprită implicit** (întrebarea 5 a ADR-ului, a): pornită, ar muta cu 0,001 mm
   167 de linii ale plăcii 11. Programul, octet cu octet. Urmează 10.5↑b (bara traseului) și 10.5↑c (fișa plăcii 10).
+  **Bara traseului și fișa plăcii 10 (ADR 0183, feliile 10.5↑b și 10.5↑c)** gata pe 06.12, pe aceeași ramură, unite în
+  `main` pe 06.12 (`30117a9b`): cu „Arată traseul” pornit, un clic pe traseu alege piesa lui (ordinea: conturul,
+  traseul, interiorul, și la Shift+clic); sub bara selecției, bara traseului: Mută, Rotește 90°, oglindirea, Copiază… și
+  „Unește cu freza lui” (`src/model/unireFreza.ts`: rangurile prin `document.aplica-operatii`, o operație niciodată
+  înaintea celor deja puse ale piesei ei, deci exteriorul nu trece înaintea găurii), cu nota „Oglindirea păstrează
+  sensul de tăiere”. Fișa plăcii 10 (`docs/etape/placa-10.md`): un L cu gaură, pus de trei ori (originalul, oglinda,
+  rotit cu 90°), pe MDF 18, cu aurul și proba pe oracolul simulării. **Pornirea cu ușa și cu Atelierul e acum
+  122,5 / 125 kB:** o felie care adaugă în pornire își face întâi loc. Documentul rămâne v41; nimic pe server.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2785,6 +2793,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, seara (a o sută cincizeci și doua unire din cloud): **bara traseului (10.5↑b) și fișa plăcii 10 (10.5↑c),
+  unite în `main`** (sesiunea principală, ramura `unire-0612k`, din `9a8b8fe8`). Linia tăierii, `03163ec1`, PR-ul
+  `AndreiBesliu/cvs2#140`, unită în `30117a9b`, cu mărunțișurile recenziei lui 10.5↑a. Recenziile: 47672564311 (10.5↑b:
+  „Unește cu freza lui” punea exteriorul unei piese înaintea găurii ei, reparat de linie, cu proba întâi) și 47673619245
+  (partea nouă, 1,07 $), fără nimic important; trei mărunțișuri (refuzul „deja unită” după schimbările de sculă
+  câștigate, rândul pragului „netăiat”, proba plăcii pe toată foaia) sunt gata local la linie, ca 10.5↑b-2. Porțile:
+  completul liniei 47673394266 pe `03163ec1` și completul unirii 47683548211, verzi: unit 12 219 (12 207 trecute, 12
+  sărite pe Linux, 0 căzute), e2e 1 272 / 1 272, funcțiile pe emulatoare 146 / 146, paginile 64 / 64. Pornirea 115,6 kB
+  (cu ușa și cu Atelierul 122,5 / 125: mai sunt 2,5 kB), totalul 1 108,8 / 1 200. **Abonamentele, 29.A↑b-1…2
+  (`538bf1c`), întoarse liniei:** recenzia 47688529399 a găsit un nivel cu abonați plătitori care se putea șterge și
+  lipsa stării „de reluat” după o cădere în Stripe. **La owner:** tăierea plăcii 10 (întâi în aer); cheia de test Stripe
+  pentru 29.A↑b-3.
 - 06.12.2026, seara (unirile 149–151 din cloud): **transformarea traseelor (10.5↑a), abonamentele, partea pură (29.A↑a),
   și laserul în felii pe Z (17.D↑d), unite în `main`**, într-o stivă (sesiunea principală, ramurile `unire-0612h` ⊂ `i`
   ⊂ `j`, din `7bd47139`). **10.5↑a** (linia tăierii, `b8a62669`, PR-ul `#140`), unită în `29a9471a`: recenzia
