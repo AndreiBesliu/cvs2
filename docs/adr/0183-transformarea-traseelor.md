@@ -1,0 +1,134 @@
+# ADR 0183 — Transformarea traseelor calculate
+
+**Starea:** propus pe 06.12.2026, pentru felia 10.5↑ (etapa 10, ultimul rând v1 al ei), la cererea sesiunii principale („ADR
+0182 e încheiat. Din etapa 10 rămâne un singur rând v1 […] Felia e a ta: 10.5↑”), după „ok, continua” al owner-ului. Linia
+tăierii și conversiei, ramura `wip/10.5-trasee`, din `main` `7c39ec3`. **Codul pornește după răspunsurile owner-ului.**
+**Închide (propus):** rândul de prag „Transformarea traseelor calculate: mutare, rotire, oglindire, copiere, unire”
+(`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 50) și proba plăcii etapei 10, „traseul oglindit și rotit” (`PLAN.md` §4, rândul 10).
+**Documentul:** neschimbat în recomandare (§4, varianta a); variantele b și c cer o schemă nouă, cu numărul dat de sesiunea
+principală.
+
+**Problema.** În ArtCAM (și în ediția întâi a planului), un traseu calculat e un obiect al lui: după calcul se mută, se
+rotește, se oglindește, se copiază pe placă și se unește cu altele, fără să recalculezi și fără să atingi vectorii. Rândul de
+prag cere același lucru. Întrebarea e ce înseamnă el în cvs2, unde traseul nu se ține nicăieri: se calculează din document la
+fiecare export, traseu și simulare (ADR 0008).
+
+## Ce am aflat (cercetarea din 06.12)
+
+- **Traseul în cvs2 nu e un obiect** [citit]. IR-ul (`src/ir/ir.ts`) e un program de mișcări în coordonatele documentului,
+  calculat de `programDinDocument` / `programFoii` (`src/jobs/calculCam.ts`, în workerul CAM) din foaia activă, la fiecare
+  export, la „Arată traseul” (T) și pentru vederea 3D; documentul ține doar operațiile pe piese (rolul, freza, adâncimea,
+  sensul…). Nimic din program nu se păstrează între două calcule.
+- **Fiecare instanță se calculează în lume** [citit, `src/cam/job.ts`]: o piesă pusă de mai multe ori (ADR 0210 §2), mutată,
+  rotită (Transformare, ADR 0052–0053), oglindită (ADR 0054) sau copiată în rețea, pe cerc sau pe curbă (ADR 0061, 0066) își
+  primește traseul calculat din nou, cu matricea ei: exact, cu toate regulile (urechile, degajările, intrările, verificarea
+  vecinătății, `catFoaia`). Pe o parte, sub o matrice care oglindește, partea frezei se inversează (`oglindit: oglindeste(...)`,
+  ADR 0037 §3), deci **sensul de tăiere rămâne cel cerut** (urcarea rămâne urcare, ADR 0027): oglindirea piesei nu e oglindirea
+  literală a traseului.
+- **Transformarea exactă a unui program există deja, o dată** [citit, `src/ir/montaj.ts`, `src/post/post.ts`]: montajul e o
+  afinitate document → mașină, aplicată doar de post, iar o oglindire (determinant negativ) inversează sensul arcelor G2 / G3.
+  Azi e doar o translație (colțurile, centrul, ADR 0291 §6).
+- **„Unirea”** [citit]: programul unei foi e deja unul singur, cu operațiile grupate pe freză (ADR 0084, `grupeazaPeScula`) și
+  ordinea automată sau de mână (ADR 0133, „Ordinea tăierii” din fereastra exportului); foile identice ies o dată, cu `×N`
+  (ADR 0210 §5).
+- **Ce lipsește, de fapt** [dedus]: (1) un loc pe traseu din care să faci aceste lucruri: azi le faci pe desen, iar traseul
+  urmează; (2) refolosirea calculului: o piesă pusă de 40 de ori (sau un relief, un V-carve) se calculează de 40 de ori;
+  (3) un traseu mutat față de desenul lui (desenul rămâne, traseul pleacă) și oglindirea literală; (4) repetarea programului pe
+  masa mașinii, dincolo de foaie.
+- **ArtCAM** [din memorie, de verificat pe documentația din `PlanNou-CNC`, doar ca referință funcțională]: panoul traseelor
+  are „Transform Toolpaths” (mutare, rotire, oglindire, copii în bloc sau pe cerc, pe traseele alese) și „Merge Toolpaths”
+  (traseele cu aceeași freză într-unul singur). Un traseu transformat acolo nu se mai recalculează din vectori.
+- **Profilul mașinii nu știe cursa mesei** [citit, `src/ir/masina.ts`]: doar pașii, vitezele și accelerațiile (`$100`–`$123`);
+  `$130`–`$132` nu se citesc. Deci „iese de pe masă” nu se poate judeca azi.
+
+## Decizia propusă
+
+### 1. Traseul se transformă prin piesa lui (varianta a, recomandată)
+
+„Transformarea traseului” e transformarea piesei care îl poartă, făcută din locul traseului. Cu „Arată traseul” pornit, un
+clic pe o linie a traseului alege piesa (instanța) căreia îi aparține (eticheta `element` din IR), iar bara traseului are
+**Mută**, **Rotește**, **Oglindește**, **Copiază** (rețea, cerc, „Încă…”: comenzile de azi) și **Ordinea** (fereastra
+exportului, la rândul lui). Comenzile sunt cele existente (`document.transforma`, `document.copiaza-in-retea`, copiile legate),
+deci traseul nou e recalculat exact, cu toate regulile; nimic nou în document.
+
+- **Mutarea, rotirea, copierea** (doar rigide: translație, rotire, oglindire, fără scalare): traseul nou e, pe hârtie, chiar
+  transformarea celui de dinainte (§5, proba 1).
+- **Oglindirea păstrează sensul de tăiere** (urcarea rămâne urcare), cum face azi oglindirea piesei; traseul oglindit nu e
+  imaginea literală a celui vechi: ordinea pe buclă e inversă, iar intrările, rampele și urechile se pun din nou pe drumul
+  nou. Se spune lângă buton.
+- **Copiile care se suprapun** (traseele a două copii se ating sau o freză ar intra în altă piesă): refuzul de azi al
+  exportului (regiunea păstrată, ADR 0026 §2), spus și la copiere, ca avertisment; **o copie care iese din foaie**: avertismentul
+  de azi al ieșirii din foaie (felia 1.10, `BRIEF.md` §16.3).
+
+### 2. Calculul se refolosește între copii (doar viteza, fără nimic vizibil)
+
+Două instanțe ale aceleiași piese, cu aceleași operații, care diferă doar printr-o mișcare rigidă **fără oglindire**, au
+același traseu, mutat. Workerul CAM calculează o dată (în sistemul piesei) și pune pentru fiecare copie programul transformat
+exact (punct cu punct, centrele arcelor cu el, sensul arcelor neschimbat). Se refolosește doar ce nu depinde de vecini:
+o operație care citește foaia (urechile „unde ține”, banda unei perne, încrucișările între piese, `verificaBanda`) se
+calculează pe fiecare copie, ca azi. **Proba:** programul cu refolosire = programul de azi, la 1e−9 mm pe coordonate, pe tot
+corpusul CAM cu copii rotite la unghiuri oarecare; fără copii, octet cu octet.
+
+### 3. „Unirea” e ordinea de azi
+
+„Unește traseele” = traseele cu aceeași freză tăiate unul după altul, fără schimbarea sculei între ele: e gruparea pe freză
+(ADR 0084) și „Ordinea tăierii” (ADR 0133). Felia adaugă doar, în bara traseului, „Unește cu freza lui” (trimite rândurile
+alese unul lângă altul în „A mea”) și spune în manual unde e unirea. Fără mișcări noi între trasee (o legătură fără ridicare
+între două operații ar trece prin material neverificat).
+
+### 4. Variantele lăsate owner-ului
+
+- **b. Traseul separat de desen:** pe operație, o listă de transformări (`transformari: [{ matrice }]`), deci traseul
+  tăiat în altă parte decât desenul, sau de mai multe ori fără copii ale desenului; oglindirea la alegere literală (urcarea
+  devine opoziție, spus) sau cu sensul păstrat. Cere o schemă nouă; refolosirea din §2 ar fi aceeași.
+- **c. Repetarea programului pe masă:** în fereastra exportului, „Repetă pe masă” (rânduri × coloane cu pasul, sau o listă de
+  decalaje și rotiri), ținut în proiect pe foaie: același program tăiat pe mai multe foi prinse pe masă, cu toate copiile
+  unei freze înaintea schimbării sculei. Cere o schemă nouă și cursa mesei (`$130`–`$132` citite din `$$`, sau scrise), ca
+  ieșirea de pe masă să se refuze, nu doar să se spună.
+
+## Feliile (propuse; codul după răspunsuri)
+
+| Felia | Ce face | Mișcă mașina |
+|---|---|---|
+| 10.5↑a | Oracolul transformării pe IR (§5, probele 1–3) și refolosirea calculului între copii (§2), fără nimic vizibil | da (programul copiilor) |
+| 10.5↑b | Bara traseului: clic pe traseu alege piesa; Mută, Rotește, Oglindește, Copiază, „Unește cu freza lui”; avertismentele | nu (comenzile de azi) |
+| 10.5↑c | Fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și rotit 90°, cotele prezise de oracolul simulării | — |
+| 10.5↑d / e | Doar dacă owner-ul alege b sau c (§4), cu ADR-ul completat și schema nouă | da |
+
+## Proba (înaintea codului)
+
+1. **Pe hârtie:** un dreptunghi 80 × 50 cu profil exterior Ø6 (urcare), copiat cu translația (120, 0), rotit cu 90° în jurul
+   (150, 100) și oglindit față de x = 150: fiecare mișcare a copiei = transformarea mișcării originalului (translația și
+   rotirea: punct cu punct; arcele, centrul transformat, sensul păstrat); oglinda: aceleași puncte ca imaginea, parcurse invers,
+   cu sensul arcelor păstrat (G2 rămâne G2 pe buclă). Pasul pe trecere și adâncimea, neschimbate.
+2. **Invariantele, pe programul exportat** (oracolele de azi: poarta, buzunarul, simularea): niciodată mai adânc decât pasul;
+   freza nu intră în piesă; sensul de tăiere al fiecărei operații, același în copii (inclusiv în oglindire).
+3. **Fără transformări, programul octet cu octet** (corpusul CAM, aurul plăcilor 1, 2, 4, 11, 16, 17, 18, al atelierelor).
+4. **Otrăvurile** pe refolosire (copie oglindită luată din cache, centrul arcului netransformat, sensul arcului inversat,
+   operația care citește foaia refolosită) și pe bara traseului.
+
+## Întrebările pentru owner (recomandarea întâi)
+
+1. **Ce înseamnă „transformarea traseului” pentru tine?** **a (recomandat):** prin piesa lui, din locul traseului (§1), cu
+   refolosirea calculului (§2): nimic nou în document, rândul de prag închis cu ce există plus bara traseului. b: traseul
+   separat de desen (§4 b, schemă nouă). c: repetarea programului pe masă (§4 c, schemă nouă și cursa mesei). Se pot și
+   combina (a acum, b sau c mai târziu).
+2. **Oglindirea:** **a (recomandat):** sensul de tăiere păstrat (urcarea rămâne urcare), cum oglindește azi piesa. b: și
+   oglindirea literală, la alegere, cu urcarea devenită opoziție, spusă.
+3. **Unirea:** **a (recomandat):** ordinea de azi (gruparea pe freză și „Ordinea tăierii”), plus „Unește cu freza lui” din
+   bara traseului. b: trasee legate fără ridicare între ele (cere verificarea drumului prin material; o felie a ei).
+4. **Copiile care se ating sau ies din foaie:** **a (recomandat):** ca azi: atingerea refuzată la export și spusă la copiere,
+   ieșirea din foaie spusă (avertismentul din bara de jos). b: ambele refuzate la copiere.
+
+## Ce am respins
+
+- **Un traseu ținut în document** (programul calculat salvat și transformat ca obiect): ar dubla sursa de adevăr (ADR 0008),
+  ar rămâne în urmă la orice schimbare a desenului și ar sări peste regulile care citesc foaia.
+- **Scalarea traseului:** nu e o mișcare rigidă: diametrul frezei nu se scalează, deci traseul scalat ar tăia altă formă;
+  scalarea rămâne a desenului.
+
+## Se redeschide dacă
+
+- owner-ul alege b sau c (§4);
+- refolosirea calculului (§2) nu dă programul de azi pe corpus, la 1e−9 mm;
+- cursa mesei intră în profilul mașinii (atunci ieșirea de pe masă se poate refuza).
