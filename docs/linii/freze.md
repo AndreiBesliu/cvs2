@@ -67,8 +67,11 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   imbricarea cu buget și rezerva după aria cutiei; straturile laserului nerezervate pentru cote); unite în `main` (unirea 141).
 - **17.D↑a-3 gata** (06.12): fanta din margine (recenzia 47585778322): o cale deschisă se taie înaintea fiecărui contur închis
   în care intră (o coardă îi trece marginea sau e toată înăuntru), și când e desenată de afară sau îl traversează.
-- **Urmează:** 17.D↑b (cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export,
-  manualul), apoi 17.D↑c (fișa plăcii laserului). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
+- **17.D↑b gata** (06.12): cartonașul „Laser” în fereastra „Exportă” (`src/app/FisaLaser.tsx`, modulul laserului la cerere):
+  fișierul SVG / DXF, tabelul straturilor, felurile de pe foaie cu stratul schimbat doar pentru export, manualul.
+- **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
+  cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
+- **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
   RDWorks), mai ales negrul în DXF (ACI 7).
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
