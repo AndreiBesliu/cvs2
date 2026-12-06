@@ -83,8 +83,15 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   de 38 px) și butoanele „Automată / A mea” (40 px, parțial acoperite) rămân sub 44 px, din 28.8↑l: o felie a lor, dacă se cere.
 - **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
   cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
-- **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
-  RDWorks), mai ales negrul în DXF (ACI 7).
+- **17.D↑c gata** (06.12): partea laserului a plăcii 17 (`docs/etape/placa-17.md`, „Partea laserului”): placaj de 3 mm, o
+  etichetă cu gaură și fantă (tăiere), un marcaj, o gravură; `test/placi/placa-17/laser.ts`, aurul SVG / DXF, proba
+  `placa17.laser.test.ts` cu un cititor al ei. Plus mărunțișurile recenziei 47622009955 (comentariul bugetului, judecata
+  probei în eșantionajul dens, limita de 1e-6 spusă în ADR).
+- **De ținut minte (17.D↑c):** fișa unei plăci stă doar în `docs/etape/placa-NN.md` (build-ul refuză alt nume), deci o placă
+  pe altă mașină (laserul) e o secțiune a fișei etapei, nu un fișier nou.
+- **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5) și 17.D↑e (stratul unei forme anume, după întrebarea 6),
+  doar la cuvântul owner-ului. **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului
+  lui (LightBurn sau RDWorks), mai ales negrul în DXF (ACI 7).
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor

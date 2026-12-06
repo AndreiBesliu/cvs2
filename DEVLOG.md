@@ -19451,6 +19451,20 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑c: partea laserului a plăcii 17 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, la raportul lui 17.D↑b-3: „17.D↑c rămâne după unire” (unirea 142, `b2662bd0`), cu „continua,
+testez mai tarziu” al owner-ului. **Started:** 06.12, 09:23. **Completed:** 06.12, 09:45 (porțile în CI).
+
+- **Placa:** placaj de 3 mm, 100 × 80, o etichetă de 60 × 40 cu gaura Ø20 și o fantă din margine (tăiere, înaintea
+  conturului), un marcaj (marcare) și o gravură (gravare); fișa în `docs/etape/placa-17.md`, „Partea laserului”: lățimea
+  tăieturii `k` măsurată de două ori, „Kerf offset”, marginile găurii și fanta pentru ordine.
+- **Fișierele:** `test/placi/placa-17/laser.ts` (ușa, apoi `exportaLaser`), `placa-17-laser.svg` și `.dxf`; proba
+  `placa17.laser.test.ts` (aurul, apoi un cititor al probei față de valorile pe hârtie).
+- **Mărunțișurile recenziei 47622009955:** comentariul bugetului; eșantionajul dens judecă poligoanele și cercurile cu funcțiile
+  probei; limita de 1e-6, spusă în ADR 0390.
+- **Otrăvurile:** `17.D-c.py`, 7 / 7, plus martorul.
+
 ## 2026-12-06 — 17.D↑b-3: judecata căii deschise rescrisă, aceeași în ambele sensuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia 47614420078 a lui 17.D↑b-2 (piesa în S, din nou dependent de sens): „Te rog nu mai
