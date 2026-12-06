@@ -29,7 +29,11 @@ o('D02', D, "      return m.instantaLa(doc, p.x, p.y, p.toleranta, k, true) ?? c
 o('U01', U, "    return a !== undefined && b !== undefined && a.freza === b.freza && a.clasa === b.clasa;", "    return a !== undefined && b !== undefined && a.freza === b.freza;", 'bara', 'unirea trece în altă clasă')
 o('U02', U, "    return a !== undefined && b !== undefined && a.freza === b.freza && a.clasa === b.clasa;", "    return a !== undefined && b !== undefined && a.clasa === b.clasa;", 'bara', 'unirea ignoră freza')
 o('U03', U, "    noua.splice(dupa + 1, 0, k);", "    noua.splice(dupa, 0, k);", 'bara', 'înaintea perechii, nu după')
-o('U04', U, "  if (noua.every((k, i) => k === chei[i])) return { ok: false, motiv: 'unire-deja' };\n", "", 'bara', 'deja unită nu se spune')
+o('U04', U, "  if (schimbari(noua, despre) >= schimbari(chei, despre)) return { ok: false, motiv: 'unire-deja' };\n", "", 'bara', 'deja unită nu se spune')
+o('U08', U, "  if (schimbari(noua, despre) >= schimbari(chei, despre))", "  if (noua.every((k, i) => k === chei[i]))", 'bara',
+  'deja unită doar când ordinea e identică, nu după schimbările de sculă câștigate (recenzia pe 03163ec)')
+o('U09', U, "despre.get(chei[i] as string)?.freza !== despre.get(chei[i - 1] as string)?.freza) n++", "true) n++", 'bara',
+  'schimbările de sculă numărate pe toate vecinele, nu doar pe cele cu freze diferite')
 o('U05', U, "      return r === undefined || o.rang === r ? o : { ...o, rang: r };", "      return o;", 'bara', 'rangurile nu se scriu')
 o('U06', U, "    for (let i = noua.length - 1; i >= 0; i--) {", "    for (let i = 0; i < noua.length; i++) {", 'bara', 'după prima pereche, nu după ultima')
 o('U07', U, "      if (despre.get(noua[i] as string)?.piesa === piesa) {", "      if (false) {", 'bara',

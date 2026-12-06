@@ -4429,6 +4429,72 @@ var Lego = (function (glob: typeof globalThis) {
     return n;
   }
 
+  // ---------------------------------------------------------------------------------------------- construcția ca fișier (ADR 0344, 3.Cx)
+  /** O piesă a unui model, cum stă în stocare și în fișier: definiția, locul pe grilă (știfturi, plăci), rotirea (sferturi
+   *  de tură), culoarea; `prins`, legătura de altă piesă; `liber`, transformarea unei piese desprinse (ADR 0284, 3.Cf). */
+  type PiesaStocata = { id: string; def: { tip: string } & Record<string, unknown>; x: number; y: number; z: number; rot: number; culoare: string;
+    prins?: { de: string; a: number; b: number; unghi: number; alunec: number }; liber?: { m: number[]; t: [number, number, number] } };
+  /** Piesele unui model din stocare sau dintr-un fișier: doar cele care se pot citi; o legătură fără bază (sau cu piesa
+   *  însăși) nu se ține. Mutată din atelier (citirea din stocare, 3.Cf), neschimbată. */
+  function curataModel(lista: unknown, idNou: () => string): PiesaStocata[] {
+    type Brut = { id?: unknown; def?: { tip?: unknown }; x: number; y: number; z: number; rot: number; culoare: string; prins?: unknown; liber?: unknown };
+    const m = (Array.isArray(lista) ? lista as (Brut | null)[] : [])
+      .filter(x => x && x.def && x.def.tip && x.def.tip !== "calibrare" && Number.isFinite(x.x) && Number.isFinite(x.y) && Number.isFinite(x.z))
+      .map(x => {
+        const m: PiesaStocata = { id: String(x!.id || idNou()), def: x!.def as PiesaStocata["def"], x: Math.round(x!.x), y: Math.round(x!.y), z: Math.round(x!.z), rot: ((Math.round(x!.rot) || 0) % 4 + 4) % 4, culoare: /^#[0-9a-f]{6}$/i.test(x!.culoare) ? x!.culoare : "#c8322b" };
+        // legatura si locul liber (ADR 0284, 3.Cf), doar cu forma buna; daca prinderile chiar se potrivesc judeca motorul
+        const q = x!.prins as Partial<NonNullable<PiesaStocata["prins"]>> | undefined, l = x!.liber as { m?: unknown; t?: unknown } | undefined;
+        if (q && typeof q === "object" && typeof q.de === "string" && Number.isInteger(q.a) && q.a! >= 0 && Number.isInteger(q.b) && q.b! >= 0)
+          m.prins = { de: q.de, a: q.a!, b: q.b!, unghi: Number.isFinite(q.unghi) ? ((q.unghi! % 360) + 360) % 360 : 0, alunec: Number.isFinite(q.alunec) ? Math.max(-200, Math.min(200, q.alunec!)) : 0 };
+        if (l && typeof l === "object" && Array.isArray(l.m) && l.m.length === 9 && Array.isArray(l.t) && l.t.length === 3 && [...l.m, ...l.t].every(v => Number.isFinite(v)))
+          m.liber = { m: (l.m as number[]).slice(), t: [l.t[0] as number, l.t[1] as number, l.t[2] as number] };
+        return m;
+      });
+    for (const x of m) if (x.prins && (x.prins.de === x.id || !m.some(y => y.id === x.prins!.de))) delete x.prins;
+    return m;
+  }
+  const FORMAT_CONSTRUCTIE = "easy3draw-constructie";
+  /** Marginile unui fișier de construcție: cât ține stocarea extensiei într-o valoare (ADR 0128) și numărul pieselor. */
+  const FISIER_CONSTRUCTIE_MAX = 4 * 1024 * 1024, FISIER_PIESE_MAX = 1000;
+  /** Textul fișierului unei construcții: capul (formatul, versiunea, numele), apoi o piesă pe rând, cu câmpurile în aceeași
+   *  ordine (aceeași construcție dă același text). */
+  function constructieInFisier(nume: string, piese: readonly PiesaStocata[]): string {
+    const rand = (p: PiesaStocata) => JSON.stringify({ id: p.id, def: p.def, x: p.x, y: p.y, z: p.z, rot: p.rot, culoare: p.culoare,
+      ...(p.prins ? { prins: { de: p.prins.de, a: p.prins.a, b: p.prins.b, unghi: p.prins.unghi, alunec: p.prins.alunec } } : {}),
+      ...(p.liber ? { liber: { m: p.liber.m, t: p.liber.t } } : {}) });
+    return `{"format":"${FORMAT_CONSTRUCTIE}","v":1,"nume":${JSON.stringify(nume)},"piese":[${piese.length ? "\n" + piese.map(rand).join(",\n") + "\n" : ""}]}\n`;
+  }
+  type CititaFisier = { ok: true; nume: string; piese: PiesaStocata[]; sarite: number }
+    | { ok: false; motiv: "mare" | "json" | "format" | "versiune" | "gol" | "multe" | "nimic" };
+  /** O construcție citită dintr-un fișier, sau refuzul, cu motivul. Piesele pe care motorul nu le știe sau pe care
+   *  atelierul nu le poate face (`seFace`) sunt sărite și numărate; cele prinse de ele rămân, desprinse, la locul lor de
+   *  rezervă de pe grilă. Un id dublat, gol, care nu e text sau mai lung de 64 de caractere primește unul nou (o legătură
+   *  merge la prima piesă cu id-ul ei). */
+  function constructieDinFisier(text: string, idNou: () => string, seFace?: (def: PiesaStocata["def"]) => boolean): CititaFisier {
+    if (typeof text !== "string" || text.length > FISIER_CONSTRUCTIE_MAX) return { ok: false, motiv: "mare" };
+    let o: unknown;
+    try { o = JSON.parse(text); } catch (e) { return { ok: false, motiv: "json" }; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) return { ok: false, motiv: "format" };
+    const f = o as { format?: unknown; v?: unknown; nume?: unknown; piese?: unknown };
+    if (f.format !== FORMAT_CONSTRUCTIE || !Number.isInteger(f.v) || (f.v as number) < 1 || !Array.isArray(f.piese)) return { ok: false, motiv: "format" };
+    if ((f.v as number) > 1) return { ok: false, motiv: "versiune" };
+    if (!f.piese.length) return { ok: false, motiv: "gol" };
+    if (f.piese.length > FISIER_PIESE_MAX) return { ok: false, motiv: "multe" };
+    const vazute = new Set<string>();
+    const bune = f.piese.filter(x => x && typeof x === "object" && !Array.isArray(x)).map(x => {
+      const p = { ...(x as Record<string, unknown>) };
+      p["id"] = typeof p["id"] === "string" && p["id"] && p["id"].length <= 64 && !vazute.has(p["id"]) ? p["id"] : idNou();
+      vazute.add(p["id"] as string);
+      return p;
+    }).filter(x => {
+      const d = x["def"] as { tip?: unknown } | null | undefined;
+      return d && typeof d === "object" && typeof d.tip === "string" && Object.prototype.hasOwnProperty.call(TIPURI, d.tip) && (!seFace || seFace(d as PiesaStocata["def"]));
+    });
+    const piese = curataModel(bune, idNou);
+    if (!piese.length) return { ok: false, motiv: "nimic" };
+    return { ok: true, nume: curataNume(f.nume), piese, sarite: f.piese.length - piese.length };
+  }
+
   // ---------------------------------------------------------------------------------------------- construcțiile gata (ADR 0284, 3.Ci)
   // Cinci construcții de pornire, făcute din parametri: șasiul cu patru roți, cutia de angrenaje, brațul de macara, barca cu
   // elice și ventilatorul (ADR 0341, felia 3.Cn). Prima piesă stă pe grilă (x = y = 0, ridicată cât să atingă masa cea mai de jos piesă); celelalte sunt prinse,
@@ -4733,6 +4799,8 @@ var Lego = (function (glob: typeof globalThis) {
     prinseInLume, seCiocnesc, verificaModel,
     // construcțiile (ADR 0284, 3.Ch): cheia unei piese, piesele unei construcții pe rânduri, timpul de printat, numele
     cheieDef, pieseConstructie, timpPrint, durataPrint, curataNume, numeLiber, nrLiber,
+    // construcția ca fișier (ADR 0344, 3.Cx): piesele unui model citite din stocare sau din fișier, textul fișierului și citirea lui
+    curataModel, constructieInFisier, constructieDinFisier, FISIER_CONSTRUCTIE_MAX, FISIER_PIESE_MAX,
     // construcțiile gata (ADR 0284, 3.Ci): felurile, rapoartele cutiei de angrenaje, roțile șasiului și construcția din parametri
     SABLOANE, rapoarte: Object.keys(RAPOARTE), rotiSasiu: ROTI_SASIU, constructieGata,
     rezumatPrinderi, perechiFeluri, axPentru, stiftPentru,

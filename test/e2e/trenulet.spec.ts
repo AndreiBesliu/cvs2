@@ -1007,6 +1007,11 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await expect(c.locator('#at-c-noua')).toHaveText('New build');
   await expect(c.locator('#at-c-dubla')).toHaveText('Duplicate build');
   await expect(c.locator('#at-c-sterge')).toHaveText('Delete build');
+  // construcția ca fișier (ADR 0344, 3.Cx): butoanele și un fișier care nu e o construcție, în engleză
+  await expect(c.locator('#at-c-salveaza')).toHaveText('Save as a file');
+  await expect(c.locator('#at-c-deschide')).toHaveText('Open a file…');
+  await c.locator('#at-c-fisier').setInputFiles({ name: 'ovalul.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"trenulet-circuit"}') });
+  await expect(c.locator('#at-toast')).toHaveText('The file isn’t an Easy 3Draw build.');
   await expect(c.locator('#at-c-piese thead th')).toHaveText(['Piece', 'Pieces', 'Filament', 'Time']);
   await expect(c.locator('#at-c-piese tbody td').first()).toHaveText('Gear 24');
   await expect(c.locator('#at-c-piese tfoot th')).toHaveText('Total');
