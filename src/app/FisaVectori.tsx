@@ -26,7 +26,7 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
   /** Documentul întreg (numele fișierului poartă numărul foii). */
   readonly doc: Document;
   readonly indexFoaie: number;
-  readonly format: FormatVectori;
+  readonly format: Exclude<FormatVectori, 'laser'>;
   readonly onInchide: () => void;
   readonly onSetari?: () => void;
 }): ReactElement {

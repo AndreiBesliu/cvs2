@@ -2244,10 +2244,10 @@ drawing, it closes by itself.
 %% capitol: export
 %% acopera: export.gcode, export.program
 
-**Export** (in the top bar; in the palette, **Export G-code / DXF / SVG / PDF / EPS**) opens the export window, for the
+**Export** (in the top bar; in the palette, **Export G-code / DXF / SVG / PDF / EPS / laser**) opens the export window, for the
 active sheet (with several [sheets](#foile), the window's title says which). At the top, next to the title, you choose what
-you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS** ([vector
-export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
+you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
+([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
 in Export G-code” open it on G-code. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
 plan that includes it: without them, with G-code chosen, the window says why, and vectors still work. With G-code, the window
 has three parts:
@@ -2650,6 +2650,26 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
 
 **Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions). A
 shape with both lines and curves comes out in pieces joined end to end (a polyline, then a curve).
+
+### The laser
+
+The **Laser** card writes the active sheet for a laser's software (LightBurn or RDWorks): a vector file, not a program. The
+app does not talk to the laser and does not write the power into the file.
+- **File:** **SVG (LightBurn)**, the default, or **DXF (RDWorks)**; the same exact shapes as the vectors, on the drawing's
+  line (the beam offset is the layer's setting in the laser software).
+- **Laser layers**, each with its pure color, as the laser software reads them: **Cut** (red, cuts through the material),
+  **Score** (blue, a burnt line, without cutting) and **Engrave** (black, fills the area inside). The table says how many
+  shapes each has. In the file they come in this order: engraving, scoring, then cutting, and in the cut, inner contours before
+  outer ones (what falls out of a part is cut first; also a slot entering from the edge).
+- **Which layer each kind of shape goes on**, by its operation: a profile **through the sheet** (depth at least the sheet's
+  thickness) cuts, a **shallower** one scores; a pocket through the sheet (a hole) cuts, a shallower one engraves; V-carve,
+  chamfer and texture engrave. The list next to each kind moves it to another layer or leaves it out (**Not exported**), **for
+  this export only**: the project does not change. **Back to the default layers** puts them back. Drilling, relief, 3D models
+  and shapes without an operation are not exported.
+- **Power, speed and passes** you set once in the laser software (in LightBurn, in the material library), on each layer's
+  color.
+
+**Export** downloads the file (`cncvs2-laser-foaia-N.svg` or `.dxf`) and says how many shapes it has and on how many layers.
 
 ## The machine
 %% capitol: masina

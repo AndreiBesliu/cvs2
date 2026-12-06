@@ -2171,9 +2171,9 @@ plin cât e în material. `Esc` sau **×** închid animația; dacă schimbi dese
 %% capitol: export
 %% acopera: export.gcode, export.program
 
-**Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS**) deschide fereastra exportului, pentru
+**Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS / laser**) deschide fereastra exportului, pentru
 foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, lângă titlu, alegi ce exporți: **G-code**,
-pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS** ([exportul vectorilor](#vectori)). Fereastra se
+pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
 deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
 include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg. Cu G-code, fereastra are trei părți:
@@ -2548,6 +2548,26 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
 
 **Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote). O formă cu și linii, și
 curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
+
+### Laserul
+
+Cartonașul **Laser** scrie foaia activă pentru programul unui laser (LightBurn sau RDWorks): un fișier de vectori, nu un
+program. Aplicația nu vorbește cu laserul și nu scrie puterea în fișier.
+- **Fișierul:** **SVG (LightBurn)**, implicit, sau **DXF (RDWorks)**; aceleași forme exacte ca la vectori, pe linia desenului
+  (decalajul fasciculului e setarea stratului în programul laserului).
+- **Straturile laserului**, fiecare cu culoarea lui pură, cum le citește programul laserului: **Tăiere** (roșu, taie prin
+  material), **Marcare** (albastru, o linie arsă, fără să taie) și **Gravare** (negru, umple suprafața dinăuntru). Tabelul
+  spune câte forme are fiecare. În fișier vin în ordinea asta: gravarea, marcarea, apoi tăierea, iar la tăiere contururile
+  dinăuntru înaintea celor de afară (ce cade dintr-o piesă se taie întâi; și o fantă care intră din margine).
+- **Pe ce strat merge fiecare fel de formă**, după operația ei: profilul **prin foaie** (adâncimea cel puțin grosimea foii)
+  taie, unul **mai puțin adânc** marchează; buzunarul prin foaie (o gaură) taie, unul mai puțin adânc gravează; V-carve-ul,
+  teșirea și textura gravează. Lista de lângă fiecare fel îl mută pe alt strat sau îl scoate (**Nu iese**), **doar pentru
+  acest export**: proiectul nu se schimbă. **Înapoi la straturile implicite** le pune la loc. Găurirea, relieful, modelul 3D
+  și formele fără operație nu ies.
+- **Puterea, viteza și trecerile** le pui o dată în programul laserului (în LightBurn, în biblioteca de materiale), pe
+  culoarea fiecărui strat.
+
+**Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg` sau `.dxf`) și spune câte forme are și pe câte straturi.
 
 ## Mașina
 %% capitol: masina

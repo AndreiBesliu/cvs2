@@ -80,7 +80,7 @@ export const en = {
   'forma.cale-deschisa': { one: 'open path {latime} × {inaltime}, {n} segment, at X {x}, Y {y}', other: 'open path {latime} × {inaltime}, {n} segments, at X {x}, Y {y}' },
   'bara.actiuni': 'Actions',
   'actiune.exporta-gcode': 'Export G-code',
-  'actiune.exporta': 'Export G-code / DXF / SVG / PDF / EPS…',
+  'actiune.exporta': 'Export G-code / DXF / SVG / PDF / EPS / laser…',
   'actiune.exporta.scurt': 'Export',
   'actiune.importa.scurt': 'Import',
   'motiv.nimic-de-exportat': 'Draw something first.',

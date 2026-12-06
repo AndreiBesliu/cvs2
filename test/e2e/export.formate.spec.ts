@@ -69,7 +69,7 @@ test('Exportă: cartonașele formatului; DXF arată doar vectorii și descarcă 
   await adauga(page, 'dreptunghi');
   await deschide(page);
   const formate = page.locator('[data-formate] [data-format]');
-  await expect(formate).toHaveText(['G-code', 'DXF', 'SVG', 'PDF', 'EPS']);
+  await expect(formate).toHaveText(['G-code', 'DXF', 'SVG', 'PDF', 'EPS', 'Laser']);
   await expect(page.locator('[data-format="gcode"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#export-titlu')).toHaveText('Exportă G-code (GRBL 1.1)');
   await expect(page.locator('[data-lista]')).toBeVisible();

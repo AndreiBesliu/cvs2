@@ -180,6 +180,25 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   nu vine după un contur închis în care taie (Liang–Barsky pe dreptunghiuri, distanța la centru pe cercuri), cu martorul că
   judecata le vede intrând în ramă.
 
+## Implementarea (17.D↑b, 06.12)
+
+- **Cartonașul „Laser”** în fereastra „Exportă”, al șaselea, după EPS (`FORMATE_EXPORT`); titlul „Exportă vectori (Laser)”;
+  acțiunea din paletă se numește acum „Exportă G-code / DXF / SVG / PDF / EPS / laser…”. Fișa (`src/app/FisaLaser.tsx`) aduce
+  modulul laserului la cerere, la deschidere: nu stă nici în pornire, nici în bucata ferestrei.
+- **Fișierul:** SVG (LightBurn), implicit, sau DXF (RDWorks) (§4, întrebarea 4, cu recomandarea aplicată).
+- **Tabelul straturilor** (§2): culoarea (cu codul ei), numele, ce face și câte forme are fiecare strat.
+- **Felurile** (`FelLaser`, `felLaser`, `STRAT_IMPLICIT`; pure, în `src/io/laser.ts`): profilul prin foaie sau mai puțin adânc,
+  buzunarul prin foaie (și gaura unei incrustații) sau mai puțin adânc, V-carve-ul, teșirea, textura. Tabelul felurilor
+  prezente pe foaie (`rezumatLaser`) are, pe fiecare rând, câte forme și o listă cu stratul: alt strat sau „Nu iese”,
+  **doar pentru acest export** (`SchimbariLaser`, ținute în fereastră, nu în document; „Înapoi la straturile implicite” le
+  scoate). Schimbarea e a unui fel întreg; o formă anume, pe alt strat, rămâne o felie a ei, dacă o cere cineva.
+- **Puterea și viteza** nu se scriu: fereastra spune unde se pun (§2, întrebarea 2a).
+- Pe telefonul culcat (640 × 360), titlul și cele șase cartonașe stau tot pe un rând: cartonașele, cât textul lor.
+- **Probele:** `laser.straturi.test.ts` (felurile, schimbările, rezumatul, vectorii și fișierul cu schimbări); în browser,
+  `export.laser.spec.ts` (cartonașul, straturile și numerele, un fel mutat, SVG-ul și DXF-ul descărcate, „Nu iese”, înapoi la
+  implicit, proiectul neschimbat, telefonul) și `export.privire.spec.ts`. Otrăvurile: `test/otravuri/17.D-b.py`.
+- Documentul nu se schimbă; nimic pe server. Totalul +3,4 kB (1 099,8 / 1 200), pornirea neschimbată (115,1).
+
 ## Ce am respins
 
 - **Un fișier de proiect LightBurn (`.lbrn`) cu puterea și viteza:** formatul nu e documentat public; l-am scrie ghicind (regula

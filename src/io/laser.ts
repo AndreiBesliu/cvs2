@@ -35,18 +35,60 @@ export const CULORI_LASER: Readonly<Record<StratLaser, string>> = {
 const EPS_FOAIE = 1e-9;
 
 /**
- * Stratul laserului al unei forme, după operația ei și grosimea foii (null: nu iese). Prin foaie (cel puțin grosimea ei):
- * profilul și buzunarul taie; mai puțin adânc, profilul marchează (o linie arsă la locul ei), iar buzunarul gravează.
+ * Felurile formelor pentru laser (ADR 0390 §2, felia 17.D↑b), în ordinea tabelului din fereastră: profilul și buzunarul prin
+ * foaie sau mai puțin adânci, V-carve-ul, teșirea, textura. Fereastra schimbă stratul unui fel întreg, doar pentru export.
  */
-export function stratLaser(o: Operatie | undefined, grosime: number): StratLaser | null {
+export type FelLaser = 'profil-prin' | 'profil' | 'buzunar-prin' | 'buzunar' | 'vcarve' | 'tesire' | 'textura';
+export const FELURI_LASER: readonly FelLaser[] = ['profil-prin', 'profil', 'buzunar-prin', 'buzunar', 'vcarve', 'tesire', 'textura'];
+/** Stratul fiecărui fel fără nicio schimbare (ADR 0390 §2, cu precizarea din 17.D↑a-2). */
+export const STRAT_IMPLICIT: Readonly<Record<FelLaser, StratLaser>> = {
+  'profil-prin': 'TAIERE', profil: 'MARCARE', 'buzunar-prin': 'TAIERE', buzunar: 'GRAVARE', vcarve: 'GRAVARE', tesire: 'GRAVARE',
+  textura: 'GRAVARE',
+};
+/** Schimbările stratului, doar pentru export (nu intră în document): un fel → alt strat, sau null (nu iese). */
+export type SchimbariLaser = Readonly<Partial<Record<FelLaser, StratLaser | null>>>;
+
+/**
+ * Felul laserului al unei forme, după operația ei și grosimea foii (null: nu iese). Prin foaie (cel puțin grosimea ei), profilul
+ * și buzunarul (și gaura unei incrustații) sunt „prin”; mai puțin adânci, nu.
+ */
+export function felLaser(o: Operatie | undefined, grosime: number): FelLaser | null {
   if (!o) return null;
   const prin = o.adancime >= grosime - EPS_FOAIE;
   switch (o.tip) {
-    case 'profil': return prin || esteGaura(o) ? 'TAIERE' : 'MARCARE';
-    case 'buzunar': return prin || esteGaura(o) ? 'TAIERE' : 'GRAVARE';
-    case 'vcarve': case 'tesire': case 'textura': return 'GRAVARE';
+    case 'profil': return prin || esteGaura(o) ? 'profil-prin' : 'profil';
+    case 'buzunar': return prin || esteGaura(o) ? 'buzunar-prin' : 'buzunar';
+    case 'vcarve': case 'tesire': case 'textura': return o.tip;
     default: return null;
   }
+}
+
+/**
+ * Stratul laserului al unei forme (null: nu iese): al felului ei, din `schimbari` dacă fereastra l-a schimbat, altfel cel
+ * implicit. Prin foaie, profilul și buzunarul taie; mai puțin adânc, profilul marchează (o linie arsă), iar buzunarul gravează.
+ */
+export function stratLaser(o: Operatie | undefined, grosime: number, schimbari: SchimbariLaser = {}): StratLaser | null {
+  const f = felLaser(o, grosime);
+  if (f === null) return null;
+  return Object.hasOwn(schimbari, f) ? schimbari[f] ?? null : STRAT_IMPLICIT[f];
+}
+
+/** Un rând al tabelului straturilor: felul, câte forme ale foii îl au și pe ce strat merg (null: nu ies). */
+export type RandLaser = { readonly fel: FelLaser; readonly forme: number; readonly strat: StratLaser | null };
+
+/** Rezumatul foii pe feluri, în ordinea `FELURI_LASER`, doar felurile prezente (formele fără contur nu se numără). */
+export function rezumatLaser(doc: Document, indexFoaie: number, schimbari: SchimbariLaser = {}): RandLaser[] {
+  const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;
+  const piese = new Map(doc.piese.map((p) => [p.id, p]));
+  const n = new Map<FelLaser, number>();
+  for (const e of elementeFoaie(doc, indexFoaie)) {
+    if (faraContur(e.forma)) continue;
+    const f = felLaser(piese.get(e.piesa)?.operatii.find((o) => o.noduri.includes(e.nod)), grosime);
+    if (f !== null) n.set(f, (n.get(f) ?? 0) + 1);
+  }
+  return FELURI_LASER.filter((f) => n.has(f)).map((fel) => ({
+    fel, forme: n.get(fel)!, strat: Object.hasOwn(schimbari, fel) ? schimbari[fel] ?? null : STRAT_IMPLICIT[fel],
+  }));
 }
 
 /**
@@ -160,10 +202,13 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
   return indici.sort((x, y) => adancimi[y]! - adancimi[x]! || x - y);
 }
 
-/** Vectorii laserului ai foii `indexFoaie`: gravarea, marcarea, tăierea (dinăuntru în afară, `ordineTaiere`). */
-export function vectoriLaser(doc: Document, indexFoaie: number, buget = BUGET_LASER): VectoriFoaie {
+/**
+ * Vectorii laserului ai foii `indexFoaie`: gravarea, marcarea, tăierea (dinăuntru în afară, `ordineTaiere`), cu straturile
+ * schimbate de fereastră (`schimbari`, doar pentru export).
+ */
+export function vectoriLaser(doc: Document, indexFoaie: number, schimbari: SchimbariLaser = {}, buget = BUGET_LASER): VectoriFoaie {
   const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;
-  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime);
+  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime, schimbari);
   const v = vectoriFoaie(doc, indexFoaie, false, strat);
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
   const ids: string[] = [];
@@ -191,9 +236,9 @@ export type FisierLaser = {
   readonly straturi: number;
 };
 
-/** Fișierul laserului al foii: SVG (LightBurn) sau DXF (RDWorks, și LightBurn). */
-export function exportaLaser(doc: Document, indexFoaie: number, format: FormatLaser): FisierLaser {
-  const v = vectoriLaser(doc, indexFoaie);
+/** Fișierul laserului al foii: SVG (LightBurn) sau DXF (RDWorks, și LightBurn), cu straturile schimbate de fereastră. */
+export function exportaLaser(doc: Document, indexFoaie: number, format: FormatLaser, schimbari: SchimbariLaser = {}): FisierLaser {
+  const v = vectoriLaser(doc, indexFoaie, schimbari);
   return {
     nume: `cncvs2-laser-foaia-${indexFoaie + 1}.${format}`,
     tip: format === 'svg' ? 'image/svg+xml' : 'application/dxf',

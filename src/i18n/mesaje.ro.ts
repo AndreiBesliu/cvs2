@@ -92,7 +92,7 @@ export const ro = {
   },
   'bara.actiuni': 'Acțiuni',
   'actiune.exporta-gcode': 'Exportă G-code',
-  'actiune.exporta': 'Exportă G-code / DXF / SVG / PDF / EPS…',
+  'actiune.exporta': 'Exportă G-code / DXF / SVG / PDF / EPS / laser…',
   'actiune.exporta.scurt': 'Exportă',
   'actiune.importa.scurt': 'Importă',
   'motiv.nimic-de-exportat': 'Desenează întâi ceva.',
