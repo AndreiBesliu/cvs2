@@ -53,6 +53,8 @@ export type Nivel = {
   readonly vizibil: boolean;
   readonly preturi: { readonly [P in Perioada]: PretNivel };
   readonly stripeProdus: string | null;
+  /** Crește la fiecare schimbare a capabilităților; abonații o văd ca „planul tău oferă acum altceva” (§G, 21a). */
+  readonly revizie: number;
 };
 
 export type DurataReducere = { readonly fel: 'o-data' } | { readonly fel: 'totdeauna' } | { readonly fel: 'luni'; readonly luni: number };
@@ -90,18 +92,18 @@ export const CATALOG_PORNIRE: Catalog = {
       id: 'hobby', nume: text('Hobby', 'Hobby'),
       descriere: text('Desenul, CAM-ul 2D, G-code pentru familia GRBL, senderul, câte o foaie pe export.',
         'Drawing, 2D CAM, G-code for the GRBL family, the sender, one sheet per export.'),
-      capabilitati: HOBBY, ordine: 1, vizibil: true, preturi: pret(999, 9999), stripeProdus: null,
+      capabilitati: HOBBY, ordine: 1, vizibil: true, preturi: pret(999, 9999), stripeProdus: null, revizie: 0,
     },
     {
       id: 'pro', nume: text('Pro', 'Pro'),
       descriere: text('Tot ce are Hobby, plus relieful și 3D din modele, mai multe foi, biblioteca în cont și posturile atelierelor.',
         'Everything in Hobby, plus relief and 3D from models, several sheets, the library in your account and the workshop posts.'),
-      capabilitati: PRO, ordine: 2, vizibil: true, preturi: pret(1999, 19900), stripeProdus: null,
+      capabilitati: PRO, ordine: 2, vizibil: true, preturi: pret(1999, 19900), stripeProdus: null, revizie: 0,
     },
     {
       id: 'atelier', nume: text('Atelier', 'Workshop'),
       descriere: text('Tot ce are Pro, pentru un atelier de producție.', 'Everything in Pro, for a production workshop.'),
-      capabilitati: [...CAPABILITATI], ordine: 3, vizibil: true, preturi: pret(4999, 49900), stripeProdus: null,
+      capabilitati: [...CAPABILITATI], ordine: 3, vizibil: true, preturi: pret(4999, 49900), stripeProdus: null, revizie: 0,
     },
   ],
   reduceri: [],
@@ -138,7 +140,7 @@ function problemeNivel(n: unknown, p: Set<ProblemaCatalog>): void {
   if (!Array.isArray(c) || c.length === 0 || new Set(c).size !== c.length || !c.every((x) => typeof x === 'string' && esteCapabilitate(x))) {
     p.add('nivel-capabilitati');
   }
-  if (!intreg(n['ordine'], 0, 1000) || typeof n['vizibil'] !== 'boolean') p.add('forma');
+  if (!intreg(n['ordine'], 0, 1000) || typeof n['vizibil'] !== 'boolean' || !intreg(n['revizie'], 0, Number.MAX_SAFE_INTEGER)) p.add('forma');
   if (!stripeId(n['stripeProdus'], 'prod')) p.add('nivel-stripe');
   const pr = n['preturi'];
   if (!obiect(pr)) { p.add('nivel-pret'); return; }
