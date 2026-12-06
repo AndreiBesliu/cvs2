@@ -88,8 +88,19 @@ LightBurn și RDWorks, fișierele sunt chiar cele de azi (aurul plăcii 17, corp
 
 ### §5 Gravarea umplută
 
-Contururile gravării se scriu ca **o singură cale, umplută par-impar**, fără linie: un buzunar cu insule se gravează fără ele,
-ca în CNC. În SVG, `fill-rule="evenodd"` (cercul, ca două arce); în PDF, `f*`. Tăierea și marcarea rămân linii.
+Contururile gravării se scriu ca **câte o cale pe operație, umplută par-impar**, fără linie: un buzunar cu insule se gravează
+fără ele, ca în CNC. În SVG, `fill-rule="evenodd"` (cercul, ca două arce); în PDF, `f*`. Tăierea și marcarea rămân linii.
+
+**Precizare (recenzia 47633004840):** par-impar doar înăuntrul unei operații (cu insulele ei), în instanța ei, nu peste tot
+stratul. Două operații care se suprapun (un V-carve într-un buzunar, un buzunar în trepte, două buzunare care se ating) se
+anulau în locul comun, într-o singură cale par-impar: textul ieșea gol exact unde CNC-ul taie mai adânc. Acum fiecare operație e
+calea ei, deci locul comun se umple de două ori (ca în CNC, unde ambele operații trec pe acolo). Grupa vine din vectorii
+laserului (`grupeUmplere`: operația elementului, aceeași care îi dă stratul), iar scriitorii o citesc (`peGrupeUmplere`).
+
+**LightBurn** (profilul lui scrie gravarea ca linie; umplerea o pune omul pe strat): după documentația lui, „Fill All Shapes at
+Once” (implicit, [lbfill]) umple tot stratul deodată, iar unde două forme ale aceluiași strat se suprapun lasă gol; „Fill Shapes
+Individually” (și „Fill Groups Together”, cu formele grupate) umple fiecare formă singură ([lbforum]). Manualul îi spune omului să aleagă
+„Fill Shapes Individually” când are gravări suprapuse. De verificat pe programul owner-ului.
 
 ### §6 Câte un fișier pe strat
 
@@ -157,7 +168,7 @@ Gata pe 06.12.2026, pe ramura liniei, cu recomandările aplicate (1a–6a):
 
 ## Ce rămâne de verificat pe programul owner-ului
 
-Paleta LightBurn (RGB-urile exacte), culorile lui xTool, ce face LaserGRBL cu culorile unui SVG, pașii Glowforge de azi,
+Paleta LightBurn (RGB-urile exacte), umplerea lui pe un strat cu forme suprapuse (§5), culorile lui xTool, ce face LaserGRBL cu culorile unui SVG, pașii Glowforge de azi,
 pragul hairline și paletele la Trotec JobControl și la Universal, SVG-ul în RDWorks. Se trec aici, cu sursa, când vin.
 
 ## Se redeschide dacă
@@ -174,3 +185,5 @@ pragul hairline și paletele la Trotec JobControl și la Universal, SVG-ul în R
 [ep1]: https://support.epiloglaser.com/laser-machine/zing/usage-and-operation/using-color-mapping/
 [ep2]: https://epiloglaser.com/assets/img/knowledge-base/tl-line-weights.htm
 [ruby]: https://troteclaser.com/en/helpcenter/software/ruby/setting-up-and-managing-material-parameters
+[lbfill]: https://docs.lightburnsoftware.com/2.0/Reference/CutSettingsEditor/FillMode/
+[lbforum]: https://forum.lightburnsoftware.com/t/overlapping-objects-turn-white/25202

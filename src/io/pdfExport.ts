@@ -12,7 +12,7 @@
 import { inHelvetica, marimeHelvetica, sirLiteral } from './helvetica.ts';
 import { CULORI_SVG, nr, subcai } from './svgExport.ts';
 import { drumEntitate, rgb, type Comanda } from './drumuri.ts';
-import { STRATURI, type Entitate, type StratLaser, type VectoriFoaie } from './vectori.ts';
+import { peGrupeUmplere, STRATURI, type Entitate, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /** Punctele tipografice într-un mm. */
 export const PT_PE_MM = 72 / 25.4;
@@ -57,10 +57,14 @@ export function scriePdf(v: VectoriFoaie): string {
     if (stil) {
       continut.push('q', `${nr(stil.grosime)} w`);
       if (s === 'GRAVARE' && stil.gravareUmpluta) {
-        // Gravarea umplută (ADR 0391 §5): contururile închise într-o singură umplere par-impar; o cale deschisă rămâne linie.
-        const { inchise, deschise } = subcai(v.entitati.filter((e) => e.strat === s));
-        if (inchise.length > 0) continut.push(`${culoare} rg`, ...inchise.map((g) => cale(subcalePdf(g, true))), 'f*');
-        for (const g of deschise) continut.push(cale(subcalePdf(g, false)), 'S');
+        // Gravarea umplută (ADR 0391 §5): contururile închise ale fiecărei operații (cu insulele ei) într-o umplere par-impar;
+        // două operații suprapuse nu se anulează. O cale deschisă rămâne linie.
+        continut.push(`${culoare} rg`);
+        for (const grupa of peGrupeUmplere(v, v.entitati.filter((e) => e.strat === s))) {
+          const { inchise, deschise } = subcai(grupa);
+          if (inchise.length > 0) continut.push(...inchise.map((g) => cale(subcalePdf(g, true))), 'f*');
+          for (const g of deschise) continut.push(cale(subcalePdf(g, false)), 'S');
+        }
         continut.push('Q', 'EMC');
         return;
       }

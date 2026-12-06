@@ -103,7 +103,7 @@ function straturi(x: unknown): Record<StratLaser, string> | null {
 
 /**
  * Personalizatul citit înapoi din text: null pentru un text stricat, de altă versiune sau cu câmpuri de alt tip. Valorile nu se
- * judecă aici: o valoare greșită se arată lângă câmpul ei (`problemeProfil`).
+ * judecă aici: o valoare greșită (și grosimea golită, `null`) se arată lângă câmpul ei (`problemeProfil`).
  */
 export function personalizatDin(text: string): ProfilLaser | null {
   let o: unknown;
@@ -115,6 +115,9 @@ export function personalizatDin(text: string): ProfilLaser | null {
   if (x.format !== 'svg' && x.format !== 'dxf' && x.format !== 'pdf') return null;
   if (x.fisiere !== 'unul' && x.fisiere !== 'pe-strat') return null;
   if (x.gravare !== 'linie' && x.gravare !== 'umpluta') return null;
-  if (!culori || !nume || typeof x.grosime !== 'number') return null;
-  return { id: 'personalizat', format: x.format, culori, nume, grosime: x.grosime, fisiere: x.fisiere, gravare: x.gravare };
+  // O grosime golită de om se ține ca `null` (JSON n-are NaN): se citește înapoi ca NaN, deci ca problemă la câmpul ei, fără
+  // să se piardă restul (recenzia 47633004840).
+  if (!culori || !nume || (typeof x.grosime !== 'number' && x.grosime !== null)) return null;
+  const grosime = x.grosime === null ? Number.NaN : x.grosime;
+  return { id: 'personalizat', format: x.format, culori, nume, grosime, fisiere: x.fisiere, gravare: x.gravare };
 }

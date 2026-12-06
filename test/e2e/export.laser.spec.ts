@@ -214,4 +214,16 @@ test('Laser, programele (ADR 0391): Personalizat cu numele și culorile lui, pro
   await expect(profil).toHaveValue('xtool');
   await profil.selectOption('personalizat');
   await expect(fisa(page).locator('[data-laser-strat="MARCARE"] [data-laser-cod]')).toHaveText('#00ff00 · Score_1');
+  // Grosimea golită (recenzia 47633004840): problema la câmpul ei, Exportă oprit, iar Personalizatul nu se pierde la reîncărcare.
+  await pers.locator('[data-laser-camp="grosime"]').fill('');
+  await expect(fisa(page).locator('[data-laser-problema="grosime"]')).toBeVisible();
+  await expect(fisa(page).locator('[data-laser-rezumat]')).toHaveText('SVG · linia de — mm · un fișier · gravarea ca linie');
+  await expect(page.locator('[data-laser="exporta"]')).toBeDisabled();
+  await page.reload();
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-format="laser"]').click();
+  await expect(profil).toHaveValue('personalizat');
+  await expect(fisa(page).locator('[data-laser-strat="MARCARE"] [data-laser-cod]')).toHaveText('#00ff00 · Score_1');
+  await expect(fisa(page).locator('[data-laser-problema="grosime"]')).toBeVisible();
 });

@@ -176,6 +176,10 @@ test('pe hârtie, ce măsoară owner-ul: marginile găurii, fanta în piesă, ma
     assert.ok(r.x0 - contur.x0 >= 3 && contur.x1 - r.x1 >= 3 && r.y0 - contur.y0 >= 3 && contur.y1 - r.y1 >= 3, 'prea aproape de contur');
     const dx = Math.max(r.x0 - gaura.cx, 0, gaura.cx - r.x1), dy = Math.max(r.y0 - gaura.cy, 0, gaura.cy - r.y1);
     assert.ok(Math.hypot(dx, dy) - gaura.r >= 3, 'prea aproape de gaură');
-    assert.ok(r.x0 - fanta.a[0] >= 1 || fanta.a[0] - r.x1 >= 3 || r.y0 - fanta.b[1] >= 3, 'prea aproape de fantă');
+    // Distanța de la dreptunghi la segmentul fantei (vertical, de la y = fanta.a[1] la fanta.b[1]).
+    const fx = Math.max(r.x0 - fanta.a[0], 0, fanta.a[0] - r.x1);
+    const fy = Math.max(r.y0 - Math.max(fanta.a[1], fanta.b[1]), 0, Math.min(fanta.a[1], fanta.b[1]) - r.y1);
+    assert.equal(fanta.a[0], fanta.b[0], 'fanta nu mai e verticală: proba distanței trebuie refăcută');
+    assert.ok(Math.hypot(fx, fy) >= 3, 'prea aproape de fantă');
   }
 });

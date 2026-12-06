@@ -92,7 +92,24 @@ export type VectoriFoaie = {
   readonly dimensiuni?: { readonly definitii: readonly DefinitieCota[]; readonly stil: StilCota; readonly format: FormatCifre };
   /** Stilul straturilor laserului (ADR 0391 §4); lipsă: culorile, numele și grosimea de dinainte. */
   readonly stilLaser?: StilLaser;
+  /**
+   * Grupa umplerii fiecărui element (ADR 0391 §5): operația lui în instanța lui. Gravarea umplută face câte o cale par-impar pe
+   * grupă (o operație cu insulele ei), ca două operații suprapuse să nu se anuleze; lipsă: câte o grupă pe element.
+   */
+  readonly grupeUmplere?: Readonly<Record<string, string>>;
 };
+
+/** Entitățile pe grupele umplerii (ADR 0391 §5), în ordinea primei apariții; fără grupe, câte una pe element. */
+export function peGrupeUmplere(v: VectoriFoaie, din: readonly Entitate[]): Entitate[][] {
+  const grupe = new Map<string, Entitate[]>();
+  for (const e of din) {
+    const k = v.grupeUmplere?.[e.element] ?? e.element;
+    const g = grupe.get(k);
+    if (g) g.push(e);
+    else grupe.set(k, [e]);
+  }
+  return [...grupe.values()];
+}
 
 /** Rolul unei forme, după prima operație care o taie. */
 export function stratOperatiei(o: Operatie | undefined): Strat {

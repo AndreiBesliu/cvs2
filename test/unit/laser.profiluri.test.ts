@@ -137,18 +137,21 @@ test('Personalizat: culorile, numele și grosimea profilului ajung în SVG, DXF 
   assert.equal([...pdf.matchAll(/^0\.05 w$/gm)].length, 3, 'grosimea, pe fiecare strat al laserului');
 });
 
-test('gravarea umplută (Glowforge): o singură cale par-impar cu toate contururile, fără linie; insula și conturul amestecat închise', () => {
+test('gravarea umplută (Glowforge): o cale par-impar pe operație, fără linie; insula în calea buzunarului ei, conturul amestecat închis', () => {
   const svg = exportaLaser(documentProba(), 0, profilLaser('glowforge')!).text;
   const g = grup(svg, 'GRAVARE');
   const cai = [...g.matchAll(/<(path|circle)\s([^>]*)\/>/g)];
-  assert.equal(cai.length, 1, 'o singură cale în stratul gravării');
-  const at = cai[0]![2]!;
-  assert.match(at, /fill="#000000"/);
-  assert.match(at, /fill-rule="evenodd"/);
-  assert.match(at, /stroke="none"/);
-  const d = /d="([^"]+)"/.exec(at)![1]!;
-  // Trei contururi (dreptunghiul, insula, lacrima): trei M și trei Z; lacrima e o singură sub-cale (cubica, apoi liniile).
-  assert.deepEqual([[...d.matchAll(/M/g)].length, [...d.matchAll(/Z/g)].length], [3, 3]);
+  assert.equal(cai.length, 2, 'o cale pe operație: buzunarul cu insula, lacrima');
+  for (const c of cai) {
+    assert.match(c[2]!, /fill="#000000"/);
+    assert.match(c[2]!, /fill-rule="evenodd"/);
+    assert.match(c[2]!, /stroke="none"/);
+  }
+  const [d0, d1] = cai.map((c) => /d="([^"]+)"/.exec(c[2]!)![1]!);
+  // Buzunarul: dreptunghiul și insula (două M, două Z); lacrima: o singură sub-cale (cubica, apoi liniile).
+  assert.deepEqual([[...d0!.matchAll(/M/g)].length, [...d0!.matchAll(/Z/g)].length], [2, 2]);
+  assert.deepEqual([[...d1!.matchAll(/M/g)].length, [...d1!.matchAll(/Z/g)].length], [1, 1]);
+  const d = d0! + d1!;
   assert.match(d, /M80 70C85 65 85 55 80 50L60 50L60 70L80 70Z/);
   // Cercul ca două arce, înapoi la început.
   assert.match(d, /M35 55A5 5 0 1 0 25 55A5 5 0 1 0 35 55Z/);
@@ -176,12 +179,52 @@ test('sub-căile gravării umplute (ADR 0391 §5): bucățile la rând ale unui 
 test('gravarea umplută cu o linie mutată pe ea: linia rămâne linie, contururile se umplu', () => {
   const svg = exportaLaser(documentProba(), 0, profilLaser('glowforge')!, { profil: 'GRAVARE' }).text;
   const cai = [...grup(svg, 'GRAVARE').matchAll(/<path\s([^>]*)\/>/g)].map((m) => m[1]!);
-  assert.equal(cai.length, 2);
+  assert.equal(cai.length, 3);
   assert.match(cai[0]!, /fill-rule="evenodd"/);
-  assert.match(cai[1]!, /^d="M10 20L40 20" stroke="#000000"$/);
+  assert.match(cai[1]!, /fill-rule="evenodd"/);
+  assert.match(cai[2]!, /^d="M10 20L40 20" stroke="#000000"$/);
 });
 
-test('gravarea umplută în PDF (drivere de imprimare): hairline pe tăiere și marcare, umplerea par-impar (f*) pe gravare', () => {
+/**
+ * Pe hârtie (recenzia 47633004840): două operații de gravare care se suprapun. Buzunarul de 0,3 pe dreptunghiul 40 × 30 cu
+ * colțul în (10, 10), cu insula lui (cercul R5 în (30, 25)), și, într-o operație a ei, un V-carve pe dreptunghiul 8 × 6 cu
+ * colțul în (14, 14), înăuntrul buzunarului. Umplute par-impar laolaltă, V-carve-ul ar ieși gaură în buzunar: lemn crud exact
+ * unde CNC-ul taie mai adânc.
+ */
+function documentSuprapuse(): Document {
+  const u = incarca({
+    schema: VERSIUNE_SCHEMA, rev: 0,
+    piese: [{
+      id: 'p', radacina: {
+        tip: 'grup', id: 'g', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'buz', matrice: { ...I, e: 10, f: 10 }, forma: { tip: 'dreptunghi', latime: 40, inaltime: 30, razaColt: 0 } },
+          { tip: 'element', id: 'ins', matrice: { ...I, e: 30, f: 25 }, forma: { tip: 'cerc', raza: 5 } },
+          { tip: 'element', id: 'lit', matrice: { ...I, e: 14, f: 14 }, forma: { tip: 'dreptunghi', latime: 8, inaltime: 6, razaColt: 0 } },
+        ],
+      },
+      operatii: [
+        op('b', ['buz', 'ins'], { tip: 'buzunar', latura: 'interior', adancime: 0.3, pasLateral: 2.4 }),
+        op('v', ['lit'], { tip: 'vcarve', latura: 'interior', adancime: 1, scula: { ...SCULA, forma: { tip: 'v', unghi: 90 } } }),
+      ],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 80, grosime: 3 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
+  });
+  if (!u.ok) throw new Error(`documentul probei nu trece de ușă: ${u.motiv}`);
+  return u.doc;
+}
+
+test('gravarea umplută, două operații suprapuse: câte o cale par-impar pe operație, cu insulele ei; nicio gaură în buzunar', () => {
+  const svg = exportaLaser(documentSuprapuse(), 0, profilLaser('glowforge')!).text;
+  const cai = [...grup(svg, 'GRAVARE').matchAll(/<path\s([^>]*)\/>/g)].map((m) => /d="([^"]+)"/.exec(m[1]!)![1]!);
+  // Buzunarul cu insula lui într-o cale (două sub-căi), V-carve-ul într-a lui.
+  assert.deepEqual(cai.map((d) => [...d.matchAll(/M/g)].length), [2, 1]);
+  assert.match(cai[0]!, /M35 55A5 5 0 1 0 25 55/);
+  assert.deepEqual(cai[1], 'M14 66L22 66L22 60L14 60L14 66Z');
+  const pdf = exportaLaser(documentSuprapuse(), 0, profilLaser('imprimanta')!).text;
+  assert.equal([...pdf.matchAll(/^f\*$/gm)].length, 2, 'o umplere pe operație');
+});
+
+test('gravarea umplută în PDF (drivere de imprimare): hairline pe tăiere și marcare, o umplere par-impar (f*) pe operație', () => {
   const pdf = exportaLaser(documentProba(), 0, profilLaser('imprimanta')!).text;
   assert.ok(pdf.startsWith('%PDF-1.5'));
   const corp = (nume: string): string => {
@@ -195,7 +238,7 @@ test('gravarea umplută în PDF (drivere de imprimare): hairline pe tăiere și 
   assert.equal([...corp('TAIERE').matchAll(/\nS$/gm)].length, 1);
   const g = corp('GRAVARE');
   assert.match(g, /0 0 0 rg/);
-  assert.equal([...g.matchAll(/^f\*$/gm)].length, 1, 'o singură umplere');
+  assert.equal([...g.matchAll(/^f\*$/gm)].length, 2, 'o umplere pe operație');
   assert.equal([...g.matchAll(/ m$/gm)].length, 3, 'trei sub-căi');
   assert.equal([...g.matchAll(/^h$/gm)].length, 3, 'trei închise');
   assert.doesNotMatch(g, /^S$/m);
@@ -250,4 +293,13 @@ test('Personalizat ținut ca text (v: 1): se citește înapoi la fel; un text st
     JSON.stringify({ ...JSON.parse(textPersonalizat(p)), grosime: '0.1' })]) {
     assert.equal(personalizatDin(rau), null, rau);
   }
+});
+
+test('Personalizat cu grosimea golită (recenzia 47633004840): se ține și se citește înapoi, cu problema la grosime, nu se pierde', () => {
+  const p: ProfilLaser = { ...profilLaser('general')!, id: 'personalizat', nume: { GRAVARE: 'E', MARCARE: 'S', TAIERE: 'C' }, grosime: Number.NaN };
+  const inapoi = personalizatDin(textPersonalizat(p));
+  assert.ok(inapoi, 'Personalizatul cu grosimea golită s-a pierdut');
+  assert.ok(Number.isNaN(inapoi.grosime));
+  assert.deepEqual(inapoi.nume, p.nume);
+  assert.deepEqual(problemeProfil(inapoi).map((x) => x.camp), ['grosime']);
 });

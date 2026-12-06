@@ -10,7 +10,7 @@
  */
 import type { Cutie } from '../geom/cutie.ts';
 import { marimeHelvetica } from './helvetica.ts';
-import { STRATURI, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
+import { peGrupeUmplere, STRATURI, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /**
  * Culoarea fiecărui strat (aceeași familie ca în DXF: exteriorul roșu, interiorul albastru…). Straturile laserului (ADR 0390
@@ -138,12 +138,15 @@ export function scrieSvg(v: VectoriFoaie, grosime = 0.1, pagina?: Cutie): string
     linii.push(`<g id="${nume}" inkscape:groupmode="layer" inkscape:label="${nume}" fill="none" stroke="${culoare}" stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">`);
     const pe = LASER.has(s) ? ` stroke="${culoare}"` : '';
     if (s === 'GRAVARE' && stil?.gravareUmpluta) {
-      // Gravarea umplută (ADR 0391 §5): contururile închise într-o singură cale par-impar, fără linie; o cale deschisă rămâne linie.
-      const { inchise, deschise } = subcai(din);
-      if (inchise.length > 0) {
-        linii.push(`<path d="${inchise.map((g) => subcaleSvg(g, H)).join('')}" fill="${culoare}" fill-rule="evenodd" stroke="none"/>`);
+      // Gravarea umplută (ADR 0391 §5): contururile închise ale fiecărei operații (cu insulele ei) într-o cale par-impar, fără
+      // linie; două operații suprapuse nu se anulează. O cale deschisă rămâne linie.
+      for (const grupa of peGrupeUmplere(v, din)) {
+        const { inchise, deschise } = subcai(grupa);
+        if (inchise.length > 0) {
+          linii.push(`<path d="${inchise.map((g) => subcaleSvg(g, H)).join('')}" fill="${culoare}" fill-rule="evenodd" stroke="none"/>`);
+        }
+        for (const g of deschise) linii.push(`<path d="${subcaleSvg(g, H)}"${pe}/>`);
       }
-      for (const g of deschise) linii.push(`<path d="${subcaleSvg(g, H)}"${pe}/>`);
       linii.push('</g>');
       continue;
     }

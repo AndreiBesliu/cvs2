@@ -2664,7 +2664,8 @@ laser and does not write the power into the file. The shapes are the same exact 
   - **LaserGRBL**: a `.zip` archive with one file per layer (`1-GRAVARE.svg`, `2-MARCARE.svg`, `3-TAIERE.svg`, only the layers
     with shapes), to run one after the other: it does not split layers by color;
   - **xTool Creative Space**: SVG, one layer per color;
-  - **Glowforge**: SVG, with the engraving as a single filled area (without its islands), since Glowforge engraves fills;
+  - **Glowforge**: SVG, with the engraving filled (each operation as one area, without its islands), since Glowforge engraves
+    fills; two operations that overlap stay separate areas, so the shared place is engraved, not left blank;
   - **Print driver (Epilog, Trotec, Universal)**: PDF, with hairlines (0.001″) and the engraving filled; you open it in your
     drawing program and “print” it to the laser;
   - **General SVG (Inkscape, Illustrator, CorelDraw)**: SVG, with the layers as Inkscape groups;
@@ -2684,6 +2685,9 @@ laser and does not write the power into the file. The shapes are the same exact 
   and shapes without an operation are not exported.
 - **Power, speed and passes** you set once in the laser software (for example in its material library), on each layer's
   color.
+- **Filled engraving in LightBurn:** by default, LightBurn fills the whole layer at once, and where two shapes of the layer
+  overlap (a V-carve inside a pocket) it leaves a gap. If you have overlapping engravings, choose **Fill shapes individually**
+  for the engraving layer: each shape is filled on its own, with its islands.
 
 **Export** downloads the file (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` or `.zip`) and says how many entities it has and on how many layers. A
 shape made of curves and lines can come out as several entities, so the number can be larger than the one in the table.

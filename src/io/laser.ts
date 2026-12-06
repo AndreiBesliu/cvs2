@@ -318,6 +318,12 @@ export function vectoriLaser(doc: Document, indexFoaie: number, schimbari: Schim
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
   const ids: string[] = [];
   const contururi: Contur[] = [];
+  // Grupa umplerii (ADR 0391 §5): operația elementului (aceeași care îi dă stratul), în instanța lui.
+  const grupeUmplere: Record<string, string> = {};
+  for (const e of elementeFoaie(doc, indexFoaie)) {
+    const o = piese.get(e.piesa)?.operatii.find((x) => x.noduri.includes(e.nod));
+    if (o) grupeUmplere[e.idLume] = `${e.instanta}/${o.id}`;
+  }
   for (const e of elementeFoaie(doc, indexFoaie)) {
     if (faraContur(e.forma)) continue;
     if (strat(piese.get(e.piesa)?.operatii.find((o) => o.noduri.includes(e.nod))) !== 'TAIERE') continue;
@@ -329,7 +335,7 @@ export function vectoriLaser(doc: Document, indexFoaie: number, schimbari: Schim
   const pe = (s: StratLaser): Entitate[] => v.entitati.filter((e) => e.strat === s);
   const taiere = pe('TAIERE').map((e, k) => ({ e, k, r: loc.get(e.element) ?? 0 }))
     .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);
-  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere] };
+  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere], grupeUmplere };
 }
 
 /** Formatul de dinainte de profiluri (17.D↑b): SVG înseamnă profilul LightBurn, DXF profilul RDWorks. */

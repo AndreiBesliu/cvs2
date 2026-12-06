@@ -83,7 +83,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
       : t('export.laser.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) }));
   };
   const personal = alegere.id === 'personalizat';
-  const grosime = limba() === 'ro' ? String(profil.grosime).replace('.', ',') : String(profil.grosime);
+  const grosime = !Number.isFinite(profil.grosime) ? '—' : limba() === 'ro' ? String(profil.grosime).replace('.', ',') : String(profil.grosime);
   const schimbat = Object.keys(schimbari).length > 0;
   return (
     <>
@@ -131,7 +131,7 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
             </label>
             <label>
               <span>{t('export.laser.camp.grosime')}</span>
-              <input type="number" data-laser-camp="grosime" min={0.001} max={1} step={0.001} value={profil.grosime}
+              <input type="number" data-laser-camp="grosime" min={0.001} max={1} step={0.001} value={Number.isFinite(profil.grosime) ? profil.grosime : ''}
                 disabled={profil.format === 'dxf'} aria-invalid={problema('grosime') ? true : undefined}
                 onChange={(e) => { regleaza({ grosime: e.target.valueAsNumber }); }} />
             </label>

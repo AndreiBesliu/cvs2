@@ -96,6 +96,18 @@ o('E08', FL, "    const personalizat = id === 'personalizat' && !alegere.persona
 o('E09', 'src/app/stil.css', '.dx-laser-personalizat select {\n  min-width: 0;\n}', '.dx-laser-personalizat select {\n}', 'e2e',
   'lista programelor lățește cartonașul: pe telefon, cu fontul lat, iese din ecran (completul din CI)')
 
+# Recenzia 47633004840: gravarea umplută pe operație (nu pe tot stratul), Personalizatul cu grosimea golită.
+o('F27', 'src/io/laser.ts', "    if (o) grupeUmplere[e.idLume] = `${e.instanta}/${o.id}`;", "    if (o) grupeUmplere[e.idLume] = `${e.instanta}`;", 'u',
+  'toate operațiile instanței într-o singură umplere (două operații suprapuse se anulează)')
+o('F28', 'src/io/vectori.ts', '    const k = v.grupeUmplere?.[e.element] ?? e.element;', '    const k = e.element;', 'u',
+  'câte o umplere pe element: insula buzunarului se gravează')
+o('F29', PD, "        for (const grupa of peGrupeUmplere(v, v.entitati.filter((e) => e.strat === s))) {",
+  "        for (const grupa of [v.entitati.filter((e) => e.strat === s)]) {", 'u', 'PDF-ul umple tot stratul într-o singură umplere')
+o('F30', PL, "  if (!culori || !nume || (typeof x.grosime !== 'number' && x.grosime !== null)) return null;",
+  "  if (!culori || !nume || typeof x.grosime !== 'number') return null;", 'u', 'grosimea golită pierde tot Personalizatul')
+o('E10', FL, "  const grosime = !Number.isFinite(profil.grosime) ? '—' : limba()", "  const grosime = limba()", 'e2e',
+  'rezumatul spune „linia de NaN mm” cu grosimea golită')
+
 SETURI = {
     'u': ['test/unit/laser.profiluri.test.ts', 'test/unit/laser.test.ts'],
 }

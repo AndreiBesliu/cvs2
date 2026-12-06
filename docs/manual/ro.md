@@ -2562,7 +2562,8 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   - **LaserGRBL**: o arhivă `.zip` cu câte un fișier pe strat (`1-GRAVARE.svg`, `2-MARCARE.svg`, `3-TAIERE.svg`, doar
     straturile cu forme), de pornit pe rând: el nu desparte straturile după culoare;
   - **xTool Creative Space**: SVG, câte un strat pe culoare;
-  - **Glowforge**: SVG, cu gravarea ca o singură suprafață umplută (fără insulele ei), fiindcă Glowforge gravează umplerea;
+  - **Glowforge**: SVG, cu gravarea umplută (fiecare operație ca o suprafață, fără insulele ei), fiindcă Glowforge gravează
+    umplerea; două operații care se suprapun rămân suprafețe separate, deci locul comun se gravează, nu iese gol;
   - **Driver de imprimare (Epilog, Trotec, Universal)**: PDF, cu liniile „hairline” (0,001″) și gravarea umplută; îl
     deschizi în programul de desen și îl „tipărești” spre laser;
   - **SVG general (Inkscape, Illustrator, CorelDraw)**: SVG, cu straturile ca grupuri Inkscape;
@@ -2582,6 +2583,9 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   și formele fără operație nu ies.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe
   culoarea fiecărui strat.
+- **Gravarea umplută în LightBurn:** implicit, LightBurn umple tot stratul deodată, iar unde două forme ale stratului se
+  suprapun (un V-carve într-un buzunar) lasă gol. Dacă ai gravări suprapuse, alege pentru stratul gravării **Fill shapes
+  individually**: fiecare formă se umple singură, cu insulele ei.
 
 **Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` sau `.zip`) și spune câte entități are și pe câte straturi. O formă
 făcută din curbe și linii poate ieși în mai multe entități, deci numărul poate trece de cel din tabel.
