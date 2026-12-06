@@ -9,6 +9,7 @@ import '../i18n/editare.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, limba, t, type CheieSimpla } from '../i18n/t.ts';
 import type { Document, Ghidaj, Nod } from '../model/document.ts';
+import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import {
@@ -304,7 +305,7 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
-type Extra = Partial<Pick<ContextDocument, 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori'>>;
+type Extra = Partial<Pick<ContextDocument, 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
 const TOLERANTA_CLIC_PX = 4;
@@ -325,6 +326,11 @@ export type ProprietatiEditare = {
   readonly doarCitire: boolean;
   /** Rulează o acțiune a documentului prin ușa aplicației (garda dialogului deschis), cu rezultatul ei (motivul unui refuz). */
   readonly ruleaza: (id: string, extra: Extra) => RezultatActiune;
+  /**
+   * Clicul pe traseu (ADR 0183 §1, felia 10.5↑b): cu „Arată traseul”, instanța mișcării de tăiere de lângă punct (mm), sau
+   * null. Un clic pe traseu nu pornește cadrul selecției: trece la pânză, care alege piesa.
+   */
+  readonly traseuLa?: (x: number, y: number, toleranta: number) => string | null;
   /** Deschide dialogul „Așază pe foi” (ADR 0210 §3), pe foaia activă. */
   readonly onAseaza?: () => void;
   /** Fereastra Aspectul (ADR 0250 §3), din rândul ei din meniul contului. */
@@ -657,6 +663,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locTaste, setLocTaste] = useState<HTMLElement | null>(null);
   // Locul lui Lipire și Grilă pe planșă (felia 28.1↑e), dacă aranjamentul îl are.
   const [locAjutoare, setLocAjutoare] = useState<HTMLElement | null>(null);
+  // Locul barei traseului (ADR 0183 §1, felia 10.5↑b), sub bara selecției, cât traseul e arătat.
+  const [locBaraTraseu, setLocBaraTraseu] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
@@ -664,6 +672,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setLocAdmin(document.getElementById('loc-admin'));
     setLocTaste(document.getElementById('loc-taste'));
     setLocAjutoare(document.getElementById('loc-ajutoare'));
+    setLocBaraTraseu(document.getElementById('loc-bara-traseu'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1048,6 +1057,35 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   const oglindesteRef = useRef(oglindeste);
   oglindesteRef.current = oglindeste;
+  // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului; motivul (sau „Unit”) stă în ea.
+  const [mesajTraseu, setMesajTraseu] = useState<{ readonly text: string; readonly ok: boolean } | null>(null);
+  const selectieTraseu = selectie.join('\u0000');
+  useEffect(() => { setMesajTraseu(null); }, [selectieTraseu]);
+  const rotesteDinTraseu = (): void => {
+    if (!cutie || !ancora || selectie.length === 0 || p.doarCitire) return;
+    const tr: Transformare = { fel: 'rotire', unghi: 90, centru: ancora };
+    const r = transforma(doc, indexFoaie, selectie, tr);
+    if (!r.ok) {
+      setMesajTraseu({ text: t(`editare.transformare.${r.motiv}`), ok: false });
+      return;
+    }
+    setMesajTraseu(null);
+    if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
+  };
+  const unesteDinTraseu = (): void => {
+    if (p.doarCitire) return;
+    const ales = selectie[0];
+    if (selectie.length !== 1 || ales === undefined) {
+      setMesajTraseu({ text: t('editare.traseu.motiv.o-piesa'), ok: false });
+      return;
+    }
+    const r = unesteCuFreza(doc, indexFoaie, ales);
+    if (!r.ok) {
+      setMesajTraseu({ text: t(`editare.traseu.motiv.${r.motiv}`), ok: false });
+      return;
+    }
+    if (ruleaza('document.aplica-operatii', { operatiiNoi: () => r.operatii }).ok) setMesajTraseu({ text: t('editare.traseu.unit'), ok: true });
+  };
   useEffect(() => {
     const apasa = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
@@ -1147,8 +1185,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const ancoraArata = ancora && cutie && manereVazute((cutie.maxX - cutie.minX) * vedere.scara, (cutie.maxY - cutie.minY) * vedere.scara).length > 0 ? ancora : null;
   // Imaginile desfăcute ale foii (ADR 0272 §4): mânerele lor (`ManereImagine`); fixate, clicurile ajung la desen.
   const imaginiDesfacute = useMemo(() => (doc.foi[indexFoaie]?.imagini ?? []).filter((i) => i.vizibila && !i.fixata), [doc, indexFoaie]);
-  const pentruCadru = useRef({ unealta, vedere3d, selectie, doc, vedere, cutie, ruleaza, ancoraArata, indexFoaie, imaginiDesfacute, doarCitire: p.doarCitire, activ });
-  pentruCadru.current = { unealta, vedere3d, selectie, doc, vedere, cutie, ruleaza, ancoraArata, indexFoaie, imaginiDesfacute, doarCitire: p.doarCitire, activ };
+  const pentruCadru = useRef({ unealta, vedere3d, selectie, doc, vedere, cutie, ruleaza, ancoraArata, indexFoaie, imaginiDesfacute, doarCitire: p.doarCitire, activ, traseuLa: p.traseuLa });
+  pentruCadru.current = { unealta, vedere3d, selectie, doc, vedere, cutie, ruleaza, ancoraArata, indexFoaie, imaginiDesfacute, doarCitire: p.doarCitire, activ, traseuLa: p.traseuLa };
   useEffect(() => {
     const el = radacina.current;
     const panza = el?.closest('.panza-cutie')?.querySelector<HTMLCanvasElement>('canvas.panza');
@@ -1164,7 +1202,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       if (e.target !== panza || e.button !== 0 || spatiu || e.defaultPrevented || s.vedere3d || !s.activ || (s.unealta !== 'selectie' && s.unealta !== 'transformare')) return;
       const p = local(e), v = s.vedere;
       if (s.unealta === 'transformare' && s.cutie && s.selectie.length > 0 && (manerLovit(s.cutie, v, p.x, p.y) || ancoraLovita(s.ancoraArata, v, p.x, p.y))) return;
-      const lovita = instantaLa(s.doc, (p.x - v.tx) / v.scara, (v.ty - p.y) / v.scara, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie);
+      const mx = (p.x - v.tx) / v.scara, my = (v.ty - p.y) / v.scara;
+      // Pe traseu (ADR 0183 §1), clicul alege piesa lui, ca pe o formă: nu pornește cadrul.
+      const lovita = instantaLa(s.doc, mx, my, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie) ?? s.traseuLa?.(mx, my, TOLERANTA_CLIC_PX / v.scara) ?? null;
       // O imagine desfăcută (ADR 0272) ia apăsarea pe mânerele ei și pe interior, în afara liniilor desenului
       // (`ManereImagine`), oricare ascultător ar veni întâi.
       if (!s.doarCitire && s.imaginiDesfacute.some((im) => {
@@ -1488,6 +1528,30 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <Manual usa={manual.usa} onInchide={() => { setManual(null); }} />
         </Suspense>
+      ) : null}
+      {/* Bara traseului (ADR 0183 §1, felia 10.5↑b): sub bara selecției, cât traseul e arătat; comenzile de azi pe piesa aleasă. */}
+      {locBaraTraseu && selectie.length > 0 && activ && !vedere3d ? createPortal(
+        <div className="insula bara-traseu" role="toolbar" aria-label={t('editare.traseu.bara')} data-testid="bara-traseu">
+          <span className="bara-traseu-titlu">{t('editare.traseu.titlu')}</span>
+          <button type="button" data-traseu="muta" aria-pressed={unealta === 'transformare'} title={t('editare.traseu.muta.titlu')} disabled={p.doarCitire}
+            onClick={() => { setUnealta('transformare'); }}>{t('editare.traseu.muta')}</button>
+          <button type="button" data-traseu="roteste" title={t('editare.traseu.roteste.titlu')} disabled={p.doarCitire || !cutie}
+            onClick={rotesteDinTraseu}>{t('editare.traseu.roteste')}</button>
+          {(['orizontal', 'vertical'] as const).map((d) => (
+            <button key={d} type="button" data-traseu={`oglindeste-${d}`} title={`${t(`editare.oglindeste.${d}`)}. ${t('editare.traseu.sens')}`}
+              aria-label={t(`editare.oglindeste.${d}`)} disabled={p.doarCitire || !cutie} onClick={() => { oglindeste(d); }}>
+              <IconaOglinda directie={d} />
+            </button>
+          ))}
+          <button type="button" data-traseu="copiaza" aria-expanded={panou === 'retea'} title={t('editare.traseu.copiaza.titlu')} disabled={p.doarCitire}
+            onClick={() => { setPanou('retea'); }}>{t('editare.traseu.copiaza')}</button>
+          <button type="button" data-traseu="uneste" title={t('editare.traseu.uneste.titlu')} disabled={p.doarCitire}
+            onClick={unesteDinTraseu}>{t('editare.traseu.uneste')}</button>
+          <span className="bara-traseu-nota" data-testid="bara-traseu-sens">{t('editare.traseu.sens')}</span>
+          {mesajTraseu ? <span className={mesajTraseu.ok ? 'bara-traseu-nota' : 'motiv-extensie'} role="status" data-testid="bara-traseu-mesaj">{mesajTraseu.text}</span> : null}
+          {motivOglinda ? <span className="motiv-extensie" role="status">{motivOglinda}</span> : null}
+        </div>,
+        locBaraTraseu,
       ) : null}
       {/* Fereastra contului stă pe `body`, peste panouri și peste bare, ca fereastra fonturilor; la fel meniul contului. */}
       {contDeschis ? createPortal(

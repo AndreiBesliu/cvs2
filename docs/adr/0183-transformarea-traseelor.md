@@ -164,3 +164,26 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
    viteza decalării (ieftină față de V-carve și buzunar), iar prețul ar fi programe schimbate cu 0,001 mm la jumătatea
    zecimalei și amprente fixate de o sesiune independentă refăcute. b: pornită, cu aurul plăcii 11 și amprentele 417570d
    refăcute.
+
+## Implementarea (10.5↑b, 06.12)
+
+- **Clicul pe traseu** (`src/app/traseuAlegere.ts`, pur, adus la cerere cu primul traseu arătat): cea mai apropiată mișcare
+  de tăiere (G1, G2, G3; nu G0), la cel mult toleranța clicului (4 px), exactă pe linie și pe arc, dă elementul etichetei ei,
+  deci instanța foii. O schimbare a sculei rupe drumul (poziția nu se mai știe). La clic, ordinea e: un contur de lângă
+  punct, apoi traseul, apoi forma în care cade punctul (`selectie.la-punct`, cu `traseuLa` în context). Modulul editării
+  trece un clic pe traseu la pânză, ca pe o formă (altfel ar porni cadrul selecției).
+- **Bara traseului** (în modulul editării, sub bara selecției, în locul `#loc-bara-traseu`, doar cu traseul arătat):
+  **Mută** pune unealta Transformare; **Rotește 90°** e `document.transforma` (rotire, față de ancoră); oglindirea, cea de azi
+  (`oglindeste`, Shift+H / Shift+V); **Copiază…** deschide panoul de copiere (rețea, cerc, curbă); **Unește cu freza lui**
+  scrie rangurile prin `document.aplica-operatii`. Nota „Oglindirea păstrează sensul de tăiere” stă în bară, la vedere.
+  Nimic nou în document; traseul arătat se calculează din nou singur după fiecare schimbare (ADR 0112 §8).
+- **Unirea** (`src/model/unireFreza.ts`, pur): pe ordinea de acum a foii (`ordineTaieturi`), fiecare operație a piesei trece
+  imediat după ultima operație a foii cu aceeași freză (numărul T și diametrul, ca `grupeazaPeScula`) **din aceeași clasă**
+  (interioarele, pe linie, exterioarele, despărțirile): un exterior nu trece înaintea unei găuri din el. Una fără pereche
+  rămâne unde e. Rangurile 0 … n−1 se scriu pe toate operațiile foii, ca la Exportă în „A mea”. Refuzurile: piesa fără
+  trasee pe foaie, nicio altă tăietură cu freza ei (în clasa ei), deja unită (în ordinea automată, traseele cu aceeași freză
+  stau deja împreună).
+- **Avertismentele** sunt cele de azi: copiile care se ating dau refuzul traseului (semnul de jos), cele care ies din foaie,
+  avertismentul ieșirii din foaie.
+- **Locul barei:** pânza măsoară bara traseului și urcă bara selecției cu înălțimea ei, ca bara de jos să n-o acopere;
+  lățimea măsurată o ține în pânză. Fără bara traseului, locul e cel de azi. Pe telefon nu se desenează (ADR 0250 §7).

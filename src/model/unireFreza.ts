@@ -1,0 +1,75 @@
+import type { Document, Operatie } from './document.ts';
+import { clasaTaieturii, ordineTaieturi, type Taietura } from './lume.ts';
+
+/**
+ * „Unește cu freza lui” (ADR 0183 §3, felia 10.5↑b): traseele piesei unei instanțe trec, în ordinea de mână (ADR 0133),
+ * imediat după celelalte trasee ale foii tăiate cu aceeași freză, fără schimbarea sculei între ele. Nicio mișcare nouă:
+ * doar rangurile operațiilor, scrise ca la Exportă în „A mea” (0 … n−1, pe ordinea de acum a foii).
+ *
+ * O operație se mută doar în clasa ei (interioarele, pe linie, exterioarele, despărțirile; `clasaTaieturii`): unirea nu
+ * duce un exterior înaintea unei tăieturi din interiorul piesei. Una care n-are altă operație cu aceeași freză în clasa ei
+ * rămâne unde e.
+ */
+
+export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja';
+export type Unire =
+  | { readonly ok: true; readonly operatii: ReadonlyMap<string, readonly Operatie[]> }
+  | { readonly ok: false; readonly motiv: MotivUnire };
+
+/** Freza unei tăieturi, ca la gruparea pe sculă (`grupeazaPeScula`): numărul T și diametrul. */
+const cheieFreza = (t: Taietura): string => `${t.scula.numar}/${t.scula.diametru}`;
+const cheieOperatie = (piesa: string, operatie: string): string => `${piesa}\u0000${operatie}`;
+
+/** Rangurile noi pentru „Unește cu freza lui” pe instanța dată a foii `indexFoaie`, sau motivul pentru care nu se schimbă nimic. */
+export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: string): Unire {
+  const foaie = doc.foi[indexFoaie];
+  const piesa = foaie?.instante.find((i) => i.id === instanta)?.piesa;
+  const ordine = ordineTaieturi(doc, indexFoaie);
+  if (piesa === undefined || !ordine.some((t) => t.piesa === piesa)) return { ok: false, motiv: 'unire-fara-taieturi' };
+  // Ordinea de acum, pe operații (prima apariție), cu freza și clasa fiecăreia.
+  const chei: string[] = [];
+  const despre = new Map<string, { readonly piesa: string; readonly operatie: string; readonly freza: string; readonly clasa: number }>();
+  for (const t of ordine) {
+    const k = cheieOperatie(t.piesa, t.operatie);
+    if (despre.has(k)) continue;
+    despre.set(k, { piesa: t.piesa, operatie: t.operatie, freza: cheieFreza(t), clasa: clasaTaieturii(t) });
+    chei.push(k);
+  }
+  const aleseChei = chei.filter((k) => despre.get(k)?.piesa === piesa);
+  const alese = new Set(aleseChei);
+  const perecheFreza = (k: string, l: string): boolean => {
+    const a = despre.get(k), b = despre.get(l);
+    return a !== undefined && b !== undefined && a.freza === b.freza && a.clasa === b.clasa;
+  };
+  if (!aleseChei.some((k) => chei.some((l) => !alese.has(l) && perecheFreza(k, l)))) return { ok: false, motiv: 'unire-singura' };
+  const noua = chei.filter((k) => !alese.has(k));
+  for (const k of aleseChei) {
+    let dupa = -1;
+    for (let i = noua.length - 1; i >= 0; i--) {
+      const l = noua[i];
+      if (l !== undefined && perecheFreza(k, l)) {
+        dupa = i;
+        break;
+      }
+    }
+    if (dupa < 0) {
+      // Fără pereche: după vecina ei de dinainte din ordinea de acum, dacă e deja pusă; altfel la început.
+      const vechi = chei.indexOf(k);
+      let i = vechi - 1;
+      while (i >= 0 && !noua.includes(chei[i] as string)) i--;
+      dupa = i >= 0 ? noua.indexOf(chei[i] as string) : -1;
+    }
+    noua.splice(dupa + 1, 0, k);
+  }
+  if (noua.every((k, i) => k === chei[i])) return { ok: false, motiv: 'unire-deja' };
+  const rang = new Map(noua.map((k, i) => [k, i]));
+  const operatii = new Map<string, readonly Operatie[]>();
+  for (const p of doc.piese) {
+    if (!p.operatii.some((o) => rang.has(cheieOperatie(p.id, o.id)))) continue;
+    operatii.set(p.id, p.operatii.map((o) => {
+      const r = rang.get(cheieOperatie(p.id, o.id));
+      return r === undefined || o.rang === r ? o : { ...o, rang: r };
+    }));
+  }
+  return { ok: true, operatii };
+}

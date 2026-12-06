@@ -210,3 +210,8 @@ copiile rigide), pe aceeași ramură.** `src/cam/refolosire.ts`, legat în `job.
 Otrăvurile 10.5a 9 / 9. **Capcane noi:** (1) „la 1e−9 mm” nu e „octet cu octet”: o rază ca 1,5875 cade pe jumătatea zecimalei
 a treia, iar un 1e−13 o rotunjește în partea cealaltă: amprentele 417570d au căzut în rapid, deci refolosirea e oprită implicit; (2) toate instanțele aceleiași piese au
 aceeași oglindire (oglindirea e în rădăcina piesei), deci relația dintre copii e mereu rigidă, fără oglindă; garda rămâne.
+
+**06.12: 10.5↑b (bara traseului), pe `wip/10.5-trasee`.** `traseuAlegere.ts` (clicul pe traseu), `unireFreza.ts` (unirea, în
+clasa operației), bara în `Editare.tsx`. **Capcane noi:** (1) modulul editării prinde orice apăsare pe gol (cadrul selecției):
+un clic pe ceva nou de pe pânză (traseul) trebuie să treacă și prin `apasa` din `Editare.tsx`, nu doar prin `selectie.la-punct`;
+(2) bara selecției avea locul socotit pentru un rând: un rând în plus sub ea iese sub bara de jos, deci pânza o măsoară.

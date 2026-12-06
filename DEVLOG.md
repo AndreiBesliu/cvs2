@@ -19968,6 +19968,17 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
   oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
 
+## 2026-12-06 — Linia tăierii: 10.5↑b, bara traseului (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („10.5↑b (bara traseului: clic pe traseu alege piesa; Mută, Rotește,
+Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile de azi)”). **Started:** 06.12, 15:00.
+**Completed:** 06.12, 17:30.
+
+- `src/app/traseuAlegere.ts` (clicul pe traseu, pur), `src/model/unireFreza.ts` (unirea pe freză, în clasa operației),
+  `traseuLa` în contextul alegerii și în modulul editării, bara traseului în `Editare.tsx`, locul ei măsurat în `Panza.tsx`.
+- Probele întâi: `test/unit/trasee.bara.test.ts`, `test/e2e/trasee.bara.spec.ts` (și fontul lat, la 1280 și 1024 px).
+  Manualul, în ambele limbi. Otrăvurile: `test/otravuri/10.5b.py`.
+
 ## 2026-12-06 — Sesiunea principală: unirile 144–146 (documente) și 148 (3.Cw-2) (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua”. **Started:** 06.12, 12:24. **Completed:** 06.12, 14:26.
