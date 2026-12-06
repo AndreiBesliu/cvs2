@@ -2349,6 +2349,10 @@
       "ro": "Biblioteca extensiilor, refăcută: tastatura și fontul lat la birou",
       "en": "The extension library, redone: the keyboard and the wide font on the desktop"
     },
+    "57136fe4d01a888a": {
+      "ro": "**Bara traseului** (ADR 0183 §1, §3; nu mișcă mașina: comenzile de azi). Cu „Arată traseul”, un clic pe o linie a traseului alege piesa (un contur de lângă clic câștigă, apoi traseul, apoi interiorul unei forme); sub bara selecției, bara traseului: Mută (unealta Transformare), Rotește 90°, oglindirea orizontală și verticală, Copiază… (panoul de copiere), Unește cu freza lui (rangurile, doar în clasa operației), cu nota „Oglindirea păstrează sensul de tăiere”. Pânza urcă bara selecției cu înălțimea barei traseului, ca bara de jos să n-o acopere. Manualul, în ambele limbi. Otrăvurile: 10.5b 17 / 17 (U07, din recenzia 47672564311: o operație fără pereche nu trece înaintea operațiilor deja puse ale piesei ei). Porțile: vezi raportul.",
+      "en": "**The toolpath bar** (ADR 0183 §1, §3; does not move the machine: today's commands). With “Show toolpath”, a click on a toolpath line selects the part (an outline near the click wins, then the toolpath, then the inside of a shape); under the selection bar, the toolpath bar: Move (the Transform tool), Rotate 90°, horizontal and vertical mirroring, Copy… (the copy panel), Join with its tool (the ranks, only within the operation's class), with the note “Mirroring keeps the cutting direction”. The canvas raises the selection bar by the toolpath bar's height, so the bottom bar does not cover it. The manual, in both languages. Poisons: 10.5b 17 / 17 (U07, from review 47672564311: an operation without a partner never goes before its part's operations already placed). Gates: see the report."
+    },
     "5719f26b67d851c3": {
       "ro": "dopul intră; jocul pe linia de lipire",
       "en": "the plug fits; the play on the glue line"
@@ -3112,10 +3116,6 @@
     "76ba57ac5a38271c": {
       "ro": "Lanțul șenilei tipărit dintr-o bucată",
       "en": "The track chain printed in one piece"
-    },
-    "7727dbf34179e5dd": {
-      "ro": "**Bara traseului** (ADR 0183 §1, §3; nu mișcă mașina: comenzile de azi). Cu „Arată traseul”, un clic pe o linie a traseului alege piesa (un contur de lângă clic câștigă, apoi traseul, apoi interiorul unei forme); sub bara selecției, bara traseului: Mută (unealta Transformare), Rotește 90°, oglindirea orizontală și verticală, Copiază… (panoul de copiere), Unește cu freza lui (rangurile, doar în clasa operației), cu nota „Oglindirea păstrează sensul de tăiere”. Pânza urcă bara selecției cu înălțimea barei traseului, ca bara de jos să n-o acopere. Manualul, în ambele limbi. Otrăvurile: 10.5b 16 / 16. Porțile: vezi raportul.",
-      "en": "**The toolpath bar** (ADR 0183 §1, §3; does not move the machine: today's commands). With “Show toolpath”, a click on a toolpath line selects the part (an outline near the click wins, then the toolpath, then the inside of a shape); under the selection bar, the toolpath bar: Move (the Transform tool), Rotate 90°, horizontal and vertical mirroring, Copy… (the copy panel), Join with its tool (the ranks, only within the operation's class), with the note “Mirroring keeps the cutting direction”. The canvas raises the selection bar by the toolpath bar's height, so the bottom bar does not cover it. The manual, in both languages. Poisons: 10.5b 16 / 16. Gates: see the report."
     },
     "77463cd87505b4ad": {
       "ro": "Utilizarea aplicației: fila Utilizare din admin",

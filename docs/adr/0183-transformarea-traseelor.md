@@ -183,8 +183,8 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   Nimic nou în document; traseul arătat se calculează din nou singur după fiecare schimbare (ADR 0112 §8).
 - **Unirea** (`src/model/unireFreza.ts`, pur): pe ordinea de acum a foii (`ordineTaieturi`), fiecare operație a piesei trece
   imediat după ultima operație a foii cu aceeași freză (numărul T și diametrul, ca `grupeazaPeScula`) **din aceeași clasă**
-  (interioarele, pe linie, exterioarele, despărțirile): un exterior nu trece înaintea unei găuri din el. Una fără pereche
-  rămâne unde e. Rangurile 0 … n−1 se scriu pe toate operațiile foii, ca la Exportă în „A mea”. Refuzurile: piesa fără
+  (interioarele, pe linie, exterioarele, despărțirile) și niciodată înaintea operațiilor deja puse ale piesei ei (recenzia
+  47672564311): un exterior nu trece înaintea unei găuri din el. Una fără pereche rămâne după vecina ei de dinainte. Rangurile 0 … n−1 se scriu pe toate operațiile foii, ca la Exportă în „A mea”. Refuzurile: piesa fără
   trasee pe foaie, nicio altă tăietură cu freza ei (în clasa ei), deja unită (în ordinea automată, traseele cu aceeași freză
   stau deja împreună).
 - **Avertismentele** sunt cele de azi: copiile care se ating dau refuzul traseului (semnul de jos), cele care ies din foaie,
