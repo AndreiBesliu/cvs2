@@ -19494,6 +19494,18 @@ deci felia următoare din notă e 17.D↑d (feliile pe Z), cu recomandarea 5a di
   octet cu octet, apoi cititorul ei (fiecare vârf la cel mult 0,01 de cercul de pe hârtie; măsurat 0,005).
 - **Otrăvurile:** `17.D-d3.py`, 7 / 7. Pregătind-o am găsit ordinea greșită a feliilor (17.D↑d-4).
 
+## 2026-12-06 — 17.D↑d-5: reparațiile recenziei 47662658644 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, la recenzia lui `eacd6024`: „Raportează commit-ul reparat cu porțile verzi.” **Started:** 06.12,
+17:50. **Completed:** 06.12, 18:40.
+
+- **Limita fișierului unic, a profilului** (`feliiPeFisier`): culorile paletei rămase după ale profilului. Un Personalizat cu
+  GRAVAREA `#00e000` rămânea cu 26 de culori, iar a 27-a felie lua culoarea primei; acum vine arhiva, iar nota ferestrei spune
+  „Peste 26 de felii”.
+- **Numele `FELIA-` cu cifre**, refuzat pe un strat al profilului (SVG: două grupuri cu același id; DXF: un singur strat).
+- **Comentariile** din `bazinCam.ts` și `actiuniExportCalcul.ts`, înapoi deasupra funcțiilor lor.
+- **Probele întâi**, văzute căzând; **otrăvurile** `17.D-d5.py`, 7 / 7, plus ancorele mutate din d-2 și d-3.
+
 ## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi

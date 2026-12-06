@@ -116,6 +116,9 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **De ținut minte (17.D↑d-4):** un strat nou într-un export care se taie se pune după ce gravează și înaintea tăierii, în
   toate trei: ordinea straturilor scrise, a entităților (DXF-ul le scrie în ordinea lor) și a fișierelor din arhivă.
 - **17.D↑d-3 gata** (06.12): partea feliilor din fișa plăcii 17 (o pâlnie conică în șase felii, apoi pătratul decupat).
+- **17.D↑d-5 gata** (06.12, recenzia 47662658644): limita fișierului unic e a profilului (culorile rămase ale paletei), iar
+  numele `FELIA-` cu cifre nu se poate da unui strat. **De ținut minte:** o limită care ține de culori se socotește din culorile
+  care rămân după profil, nu din paleta întreagă; proba ei ia un Personalizat care folosește o culoare a paletei.
 - **Urmează:** nicio felie a etapei 17 pornită (17.D↑d e întreagă); 17.D↑e rămâne propus, nepornit (răspunsul a la întrebarea 6).
   **De la owner:** tăierea părții laserului a plăcii 17 (și a bucății cu felii); culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
