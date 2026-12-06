@@ -19451,6 +19451,18 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑b: cartonașul „Laser” în fereastra „Exportă” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea 141: „pornește 17.D↑a-3 …, apoi 17.D↑b” (cartonașul „Laser”, tabelul straturilor,
+schimbarea stratului pentru export, manualul; ADR 0390 §7).
+**Started:** 06.12, 03:30. **Completed:** 06.12, 04:00 (porțile în CI).
+
+- **Fereastra:** al șaselea cartonaș, „Laser”: fișierul (SVG implicit, DXF), straturile (culoarea, ce face, câte forme) și
+  felurile de pe foaie, fiecare cu stratul lui, schimbat doar pentru export; „Înapoi la straturile implicite”.
+- **Modelul:** `felLaser`, `STRAT_IMPLICIT`, `SchimbariLaser`, `rezumatLaser`; vectorii și fișierul primesc schimbările.
+- **Probele:** unitare (felurile, schimbările, rezumatul) și în browser (cartonașul, schimbarea, SVG și DXF, telefonul).
+  Otrăvurile `17.D-b.py` 16 / 16; `17.D-a.py` și `17.D-a2.py`, mutate. Totalul +3,4 kB.
+
 ## 2026-12-06 — 17.D↑a-3: fanta din margine în ordinea tăierii laserului (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia 47585778322 a lui 17.D↑a-2: fanta care intră în piesă din margine, desenată de
