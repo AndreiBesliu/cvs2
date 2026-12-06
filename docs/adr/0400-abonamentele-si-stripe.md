@@ -302,3 +302,25 @@ Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a
   `conturi.emulator.test.ts`. Otrăvurile `29.A-b1`, 11 / 11.
 - Urmează 29.A↑b-2: `administreazaAbonamentele` (catalogul pe server, cu versiunea și auditul, permisiunea
   `abonamente.administreaza`) și ducerea lui în Stripe, cu Stripe fals.
+
+## Implementarea (29.A↑b-2, 06.12)
+
+- **Permisiunea `abonamente.administreaza`** (Q11 b), în catalogul permisiunilor (14 bife în fila Personal), cu textele ei.
+- **Partea pură** (`shared/abonamenteCatalog.ts`, `pregatesteCatalog`): din catalogul din bază și cel cerut, catalogul de scris
+  și pașii din Stripe. Id-urile Stripe le pune doar serverul (cele trimise de admin se ignoră); un preț schimbat face un preț
+  nou, cu cel vechi de arhivat (abonații rămân pe el, Q8 a); numele sau vizibilitatea schimbate duc produsul la zi; o reducere
+  cu alte condiții face un cupon și un cod nou, iar codul vechi se oprește; „activă” doar pornește sau oprește codul; un nivel
+  scos se arhivează, iar unul cu abonați se refuză (se ascunde, nu se șterge); capabilitățile schimbate cresc `revizie` (câmpul
+  nou al nivelului, 21a) și, cu abonați, cer confirmarea cu numărul lor și cu ce câștigă sau pierd (Q9); versiunea crește.
+- **Callable-ul `administreazaAbonamentele`** (`functions/src/abonamente/actiuni.ts`): `citeste` (catalogul, abonații în vigoare
+  pe fiecare nivel, starea față de Stripe) și `scrie` (pe versiunea văzută, altfel `aborted`; confirmarea întoarsă fără
+  nicio scriere; pașii Stripe prin `PortStripe`, înaintea scrierii, cu cheile de idempotență `cncvs2-catalog-<versiune>-<i>`,
+  deci o reluare după o cădere refolosește ce s-a făcut; catalogul, istoricul `abonamente/catalog/istoric/<versiune>` și
+  auditul `abonamente.catalog` într-o tranzacție). Același catalog nu face o versiune nouă.
+- **Fără Stripe încă:** callable-ul rulează cu portul gol (`fara-stripe`): catalogul se scrie fără id-uri. Portul adevărat
+  (API-ul Stripe prin `fetch`, cu secretul în Secret Manager) vine în 29.A↑b-3, după ce owner-ul pune cheia de test: un
+  secret declarat înainte să existe ar opri publicarea funcțiilor.
+- Proba întâi: `abonamente.catalog.test.ts` (7, pe hârtie) și, pe emulatoare, `abonamente.emulator.test.ts` (10, cu un Stripe
+  fals care ține apelurile și cheile; și pe emulatorul de funcții: 401 fără App Check, 403 fără permisiune, 200 cu ea).
+  Otrăvurile `29.A-b2`, 18 / 18, plus martorul (C04, id-ul produsului crezut, scăpase întâi: proba întărită).
+- Mărimea: nimic în editor; `/admin` primește doar cele două texte ale permisiunii.
