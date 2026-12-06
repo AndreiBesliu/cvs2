@@ -285,7 +285,7 @@ test('matricea rol × permisiune: toate rolurile alături; un rol se editează p
   await expect(cap('Dezvoltator').locator('[data-personal="sterge-rol"]')).toBeDisabled();
   await cap('Suport').locator('[data-personal="editeaza"]').click();
   await expect(matrice.locator('[data-personal="nume-rol"]')).toHaveValue('Suport');
-  // O bifă pe permisiune din catalog (12, cu „Utilizare: citește” din A.9a).
+  // O bifă pe permisiune din catalog (14, cu „Abonamente: administrează” din 29.A↑b-1).
   await expect(matrice.locator('input[type="checkbox"]')).toHaveCount(14);
   await expect(celula(page, 'Suport', 'tichete.raspunde').locator('input')).toBeChecked();
   await expect(celula(page, 'Dezvoltator', 'erori.citeste').locator('input')).toHaveCount(0);

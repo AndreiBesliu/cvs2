@@ -71,8 +71,8 @@ function reducerePregatita(vechi: Reducere | undefined, cerut: Reducere, pasi: P
 }
 
 /**
- * Ce face serverul cu catalogul cerut. `abonati` dă, pe nivel, câți au un abonament în vigoare pe el; `confirmat` e
- * confirmarea dată în admin după ce a văzut numerele.
+ * Ce face serverul cu catalogul cerut. `abonati` dă, pe nivel, câți au pe el un abonament care încă există în Stripe;
+ * `confirmat` e confirmarea dată în admin după ce a văzut numerele.
  */
 export function pregatesteCatalog(vechi: Catalog | null, cerutBrut: Catalog, abonati: Readonly<Record<string, number>>, confirmat = false): Pregatire {
   const probleme = problemeCatalog(cerutBrut);

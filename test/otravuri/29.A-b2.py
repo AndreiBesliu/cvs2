@@ -2,7 +2,7 @@
 # `abonamente`, cu Stripe fals; ADR 0400 §G), 06.12.2026, alese de autor: id-urile Stripe puse doar de server, prețul nou
 # și cel vechi de arhivat, revizia și confirmarea cu numărul abonaților (Q9), nivelul cu abonați care nu se șterge, condițiile
 # reducerilor și codurile oprite, versiunea, permisiunea `abonamente.administreaza` (Q11 b), versiunea văzută, cheile de
-# idempotență, istoricul și auditul, abonații numărați doar în vigoare. Prinse de `abonamente.catalog.test.ts` (set `u`) și de
+# idempotență, istoricul și auditul, abonații numărați cât abonamentul încă există în Stripe. Prinse de `abonamente.catalog.test.ts` (set `u`) și de
 # `functions/test/abonamente.emulator.test.ts` (set `e`, rulat cu `firebase emulators:exec --only auth,firestore,functions,storage`
 # și `node --test --test-concurrency=1`). Plus un martor. Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -41,18 +41,18 @@ o('C11', AC, "    if (!eu.permisiuni.has('abonamente.administreaza')) throw", " 
   'oricine din personal (sau orice cont) scrie catalogul')
 o('C12', AC, "  if (vazuta !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');\n",
   '', 'e', 'versiunea văzută nejudecată (o scriere peste alta)')
-o('C13', AC, "    const cheie = cheiePas(continutPas(p, niveluri, reduceri, catalog.versiune));",
+o('C13', AC, "    const cheie = cheiePas(continutPas(p, niveluri, reduceri, catalog.versiune, generatiiInainte));",
   "    const cheie = cheiePas({ i, versiune: catalog.versiune });", 'e', 'cheile de idempotență după poziție, nu după conținut')
-o('C14', AC, "    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: uid, stripe: stare, ramasi: ramasi.length });\n",
+o('C14', AC, "    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: r.cine, stripe: stare, ramasi: ramasi.length });\n",
   '', 'e', 'fără istoric')
-o('C15', AC, "      cand, cine: uid, rol: inceput.rol, actiune: 'abonamente.catalog',",
-  "      cand, cine: uid, rol: inceput.rol, actiune: 'abonamente.altceva',", 'e', 'auditul cu altă acțiune')
+o('C15', AC, "      cand, cine: r.cine, rol: r.rol, actiune: 'abonamente.catalog',",
+  "      cand, cine: r.cine, rol: r.rol, actiune: 'abonamente.altceva',", 'e', 'auditul cu altă acțiune')
 o('C16', AC, "      return a !== null && abonamentExistent(a);", "      return a !== null;", 'e',
   'abonații numărați și cei anulați')
 o('C17', AC, "  if (p.fel === 'confirma') return { ok: false, confirmari: p.confirmari };",
   "  if (p.fel === 'confirma') return { ok: false, confirmari: [] };", 'e', 'confirmarea fără numărul abonaților')
-o('C18', AC, "  const f: Facut = stripe ? await faInStripe(stripe, p.catalog, pasi) : { catalog: p.catalog, facuti: 0, eroare: null };",
-  "  const f: Facut = { catalog: p.catalog, facuti: 0, eroare: null };", 'e', 'catalogul scris fără să fie dus în Stripe')
+o('C18', AC, "  const f: Facut = stripe ? await faInStripe(stripe, r.catalog, r.pasi, r.generatii) : { catalog: r.catalog, facuti: 0, eroare: null, generatii: r.generatii };",
+  "  const f: Facut = { catalog: r.catalog, facuti: 0, eroare: null, generatii: r.generatii };", 'e', 'catalogul scris fără să fie dus în Stripe')
 
 SETURI = {
     'u': ['test/unit/abonamente.catalog.test.ts'],

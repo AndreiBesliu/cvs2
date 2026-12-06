@@ -38,8 +38,8 @@ o('R09', PC, "        if (!rez.some((x) => (x.fel === 'cod-activ' && x.cod === r
 o('R10', PC, "  if (ramasi.length > 0) return 'de-reluat';\n  if (ids.every", "  if (ids.every", 'u', 'pașii rămași nu fac catalogul „de reluat”')
 o('R11', PC, "  return ids.every((x) => x === null) ? 'fara-stripe' : 'de-reluat';", "  return 'fara-stripe';", 'u',
   'un catalog cu id-uri lipsă e „fără Stripe”, nu de reluat')
-o('R12', AC, "  const ramasi = pasiDePastrat(pasi.slice(f.facuti));", "  const ramasi: PasStripe[] = [];", 'e', 'pașii rămași nu se țin')
-o('R13', AC, "      return { catalog: gata(), facuti: i, eroare: e };", "      throw e;", 'e', 'o cădere nu scrie nimic (ce s-a făcut rămâne fără catalog)')
+o('R12', AC, "  const ramasi = pasiDePastrat(r.pasi.slice(f.facuti));", "  const ramasi: PasStripe[] = [];", 'e', 'pașii rămași nu se țin')
+o('R13', AC, "      return { catalog: gata(), facuti: i, eroare: e, generatii };", "      throw e;", 'e', 'o cădere nu scrie nimic (ce s-a făcut rămâne fără catalog)')
 o('R14', AC, "      ramasi: pasiDin(s.get('ramasi')), eroare:", "      ramasi: [] as PasStripe[], eroare:", 'e', 'pașii ținuți nu se citesc la scrierea următoare')
 
 SETURI = {

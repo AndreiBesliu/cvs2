@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { createHash, randomUUID } from 'node:crypto';
+import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { abonamentExistent, CALE_CATALOG, catalogDin, type Catalog, type Nivel, type Perioada, type Reducere } from '../../../shared/abonamente.ts';
 import {
@@ -19,6 +19,12 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * nu se ciocnește cu ea). O cădere la jumătate scrie catalogul cu id-urile obținute până atunci, iar pașii rămași se țin în
  * `abonamente/sincronizare` și se refac la scrierea următoare (§G 19). Fără port (fără cheie, sau pe live până la CAEN,
  * Q5 a), pașii se țin la fel, deci nimic nu se pierde.
+ *
+ * Două salvări deodată: înaintea pașilor din Stripe, salvarea își face o rezervare (în aceeași tranzacție cu versiunea
+ * verificată), iar alta, cât rezervarea e în termen, e oprită. O rezervare trecută de termen (funcția a murit în Stripe) o
+ * duce la capăt salvarea următoare, cu aceleași chei, deci cu obiectele făcute deja. Cheile pașilor care fac un obiect nou
+ * (produsul, prețul, reducerea) poartă și generația locului: un nivel sau o reducere scoase și puse la loc primesc obiecte
+ * noi, nu pe cele arhivate sau oprite, iar un răspuns pierdut (fără obiect trecut în catalog) refolosește obiectul făcut.
  */
 
 /** Ce face serverul în Stripe; cel adevărat cheamă API-ul, probele au unul fals. */
@@ -37,6 +43,41 @@ export interface PortStripe {
 
 const refCatalog = (db: Firestore) => db.collection(CALE_CATALOG.colectie).doc(CALE_CATALOG.id);
 const refSincronizare = (db: Firestore) => db.collection(CALE_CATALOG.colectie).doc('sincronizare');
+
+/** Cât ține o rezervare: peste limita funcției (60 s), deci una vie nu e preluată. */
+export const TERMEN_REZERVARE_MS = 5 * 60_000;
+
+/** Câte obiecte s-au trecut în catalog pe fiecare loc (`produs:<nivel>`, `pret:<nivel>:<perioada>`, `reducere:<id>`). */
+type Generatii = Readonly<Record<string, number>>;
+
+/** O salvare în lucru în Stripe: destul cât s-o ducă la capăt alta, dacă funcția moare. */
+type Rezervare = {
+  readonly token: string; readonly pana: number; readonly cine: string; readonly rol: string | null;
+  readonly catalog: Catalog; readonly inainte: Catalog | null; readonly pasi: readonly PasStripe[];
+  readonly confirmari: unknown; readonly generatii: Generatii;
+};
+
+function generatiiDin(x: unknown): Record<string, number> {
+  const r: Record<string, number> = {};
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) return r;
+  for (const [k, v] of Object.entries(x)) if (typeof v === 'number' && Number.isInteger(v) && v >= 0) r[k] = v;
+  return r;
+}
+
+function rezervareDin(x: unknown): Rezervare | null {
+  if (typeof x !== 'object' || x === null) return null;
+  const o = x as Record<string, unknown>;
+  const pana = o['pana'];
+  const catalog = catalogDin(o['catalog']);
+  if (typeof o['token'] !== 'string' || !(pana instanceof Timestamp) || catalog === null) return null;
+  return {
+    token: o['token'], pana: pana.toMillis(), cine: String(o['cine'] ?? ''), rol: typeof o['rol'] === 'string' ? o['rol'] : null, catalog,
+    inainte: o['inainte'] === null ? null : catalogDin(o['inainte']), pasi: pasiDin(o['pasi']), confirmari: o['confirmari'] ?? [],
+    generatii: generatiiDin(o['generatii']),
+  };
+}
+
+const rezervareScrisa = (r: Rezervare) => ({ ...r, pana: Timestamp.fromMillis(r.pana) });
 
 /**
  * Câți abonați are fiecare nivel din catalog: orice abonament care încă există în Stripe (`abonamentExistent`), chiar fără
@@ -64,23 +105,40 @@ async function cerePermisiunea(db: Firestore, uid: string) {
     return {
       rol: eu.rol, catalog: k.exists ? catalogDin(k.data()) : null, existent: k.exists,
       ramasi: pasiDin(s.get('ramasi')), eroare: typeof eroare === 'string' ? eroare : null,
+      generatii: generatiiDin(s.get('generatii')), rezervare: s.get('rezervare') === undefined ? null : rezervareDin(s.get('rezervare')),
+      rezervata: s.get('rezervare') !== undefined,
     };
   });
 }
 
 /** Ce trimite pasul în Stripe: cheia lui de idempotență vine din asta, deci o cerere schimbată are altă cheie. */
-function continutPas(p: PasStripe, niveluri: ReadonlyMap<string, Nivel>, reduceri: ReadonlyMap<string, Reducere>, versiune: number): unknown {
+/** Locul obiectului făcut de un pas (produsul, prețul, reducerea); `null` pentru pașii care nu fac un obiect nou. */
+function locPas(p: PasStripe): string | null {
+  switch (p.fel) {
+    case 'produs': return `produs:${p.nivel}`;
+    case 'pret': return `pret:${p.nivel}:${p.perioada}`;
+    case 'reducere': return `reducere:${p.reducere}`;
+    default: return null;
+  }
+}
+
+function continutPas(
+  p: PasStripe, niveluri: ReadonlyMap<string, Nivel>, reduceri: ReadonlyMap<string, Reducere>, versiune: number, generatii: Generatii,
+): unknown {
+  // Generația locului: un obiect trecut deja în catalog (apoi scos) nu se refolosește; unul cu răspunsul pierdut, da.
+  const loc = locPas(p);
+  const g = loc === null ? 0 : generatii[loc] ?? 0;
   switch (p.fel) {
     case 'produs': {
       const n = niveluri.get(p.nivel)!;
-      return { p, nume: n.nume, descriere: n.descriere };
+      return { p, nume: n.nume, descriere: n.descriere, g };
     }
     case 'pret':
-      return { p, produs: niveluri.get(p.nivel)!.stripeProdus };
+      return { p, produs: niveluri.get(p.nivel)!.stripeProdus, g };
     case 'reducere': {
       const r = reduceri.get(p.reducere)!;
       const { activa: _a, stripeCupon: _c, stripeCod: _d, ...conditii } = r;
-      return { p, conditii, produse: r.niveluri.map((id) => niveluri.get(id)?.stripeProdus ?? null) };
+      return { p, conditii, produse: r.niveluri.map((id) => niveluri.get(id)?.stripeProdus ?? null), g };
     }
     case 'produs-la-zi': {
       // O actualizare se poate repeta fără rău; versiunea o deosebește de una identică de mai demult (A → B → A).
@@ -94,17 +152,18 @@ function continutPas(p: PasStripe, niveluri: ReadonlyMap<string, Nivel>, reducer
 
 const cheiePas = (continut: unknown) => `cncvs2-${createHash('sha256').update(stabil(continut)).digest('hex').slice(0, 40)}`;
 
-type Facut = { readonly catalog: Catalog; readonly facuti: number; readonly eroare: unknown };
+type Facut = { readonly catalog: Catalog; readonly facuti: number; readonly eroare: unknown; readonly generatii: Generatii };
 
 /** Pașii, în ordine, cu id-urile Stripe puse în catalog; la o cădere, catalogul cu id-urile de până atunci. */
-async function faInStripe(stripe: PortStripe, catalog: Catalog, pasi: readonly PasStripe[]): Promise<Facut> {
+async function faInStripe(stripe: PortStripe, catalog: Catalog, pasi: readonly PasStripe[], generatiiInainte: Generatii): Promise<Facut> {
+  const generatii: Record<string, number> = { ...generatiiInainte };
   const niveluri = new Map(catalog.niveluri.map((n) => [n.id, n]));
   const reduceri = new Map(catalog.reduceri.map((r) => [r.id, r]));
   const gata = (): Catalog => ({
     ...catalog, niveluri: catalog.niveluri.map((n) => niveluri.get(n.id)!), reduceri: catalog.reduceri.map((r) => reduceri.get(r.id)!),
   });
   for (const [i, p] of pasi.entries()) {
-    const cheie = cheiePas(continutPas(p, niveluri, reduceri, catalog.versiune));
+    const cheie = cheiePas(continutPas(p, niveluri, reduceri, catalog.versiune, generatiiInainte));
     try {
       switch (p.fel) {
         case 'produs': {
@@ -141,18 +200,75 @@ async function faInStripe(stripe: PortStripe, catalog: Catalog, pasi: readonly P
           break;
       }
     } catch (e) {
-      return { catalog: gata(), facuti: i, eroare: e };
+      return { catalog: gata(), facuti: i, eroare: e, generatii };
     }
+    const loc = locPas(p);
+    if (loc !== null) generatii[loc] = (generatii[loc] ?? 0) + 1;
   }
-  return { catalog: gata(), facuti: pasi.length, eroare: null };
+  return { catalog: gata(), facuti: pasi.length, eroare: null, generatii };
 }
 
 const EROARE_STRIPE = 'Stripe n-a dus toți pașii; catalogul e salvat cu ce s-a făcut, iar restul se reia la salvarea următoare';
 
+/**
+ * Pașii din Stripe ai unei rezervări, apoi catalogul, pașii rămași, istoricul și auditul, într-o tranzacție care cere ca
+ * rezervarea să fie încă a ei (altfel a dus-o la capăt alta, după termen).
+ */
+async function duceLaCapat(db: Firestore, r: Rezervare, stripe: PortStripe | null, acum: Date, preluata: string | null): Promise<RaspunsScrieCatalog> {
+  const f: Facut = stripe ? await faInStripe(stripe, r.catalog, r.pasi, r.generatii) : { catalog: r.catalog, facuti: 0, eroare: null, generatii: r.generatii };
+  const catalog = f.catalog;
+  const ramasi = pasiDePastrat(r.pasi.slice(f.facuti));
+  const stare = stareSincronizare(catalog, ramasi);
+  const eroare = f.eroare === null ? null : EROARE_STRIPE;
+  if (f.eroare !== null) await logServerError('callable:administreazaAbonamentele', f.eroare, { uid: r.cine, pas: f.facuti, pasi: r.pasi.length }, db, acum);
+  return db.runTransaction(async (tx) => {
+    const s = await tx.get(refSincronizare(db));
+    if (rezervareDin(s.get('rezervare'))?.token !== r.token) {
+      throw new HttpsError('aborted', 'salvarea a durat prea mult și a dus-o la capăt alta; reîncarcă catalogul');
+    }
+    const cand = Timestamp.fromDate(acum);
+    tx.set(refCatalog(db), catalog);
+    tx.set(refSincronizare(db), { ramasi, eroare, cand, versiune: catalog.versiune, generatii: f.generatii });
+    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: r.cine, stripe: stare, ramasi: ramasi.length });
+    scrieAudit(tx, db, {
+      cand, cine: r.cine, rol: r.rol, actiune: 'abonamente.catalog', tinta: `${CALE_CATALOG.colectie}/${CALE_CATALOG.id}`,
+      inainte: r.inainte,
+      dupa: { catalog, confirmari: r.confirmari, pasi: r.pasi.length, facuti: f.facuti, stripe: stare, ...(preluata ? { dusaDe: preluata } : {}) },
+    });
+    const rasp = { ok: true, schimbat: true, catalog, stripe: stare } as const;
+    return eroare === null ? rasp : { ...rasp, eroare };
+  });
+}
+
+const IN_LUCRU = 'altă salvare a catalogului e în lucru în Stripe; încearcă din nou peste un minut';
+
+/** O rezervare trecută de termen (funcția a murit): o preia și o duce la capăt, cu aceleași chei. */
+async function preiaRezervarea(db: Firestore, uid: string, stripe: PortStripe | null, acum: Date): Promise<void> {
+  const r = await db.runTransaction(async (tx) => {
+    const s = await tx.get(refSincronizare(db));
+    if (s.get('rezervare') === undefined) return null;
+    const v = rezervareDin(s.get('rezervare'));
+    if (v === null) {
+      // O rezervare de necitit nu se poate duce la capăt: se scoate, iar catalogul rămâne cel din bază.
+      tx.update(refSincronizare(db), { rezervare: FieldValue.delete() });
+      return null;
+    }
+    if (v.pana > acum.getTime()) throw new HttpsError('aborted', IN_LUCRU);
+    const noua: Rezervare = { ...v, token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS };
+    tx.update(refSincronizare(db), { rezervare: rezervareScrisa(noua) });
+    return noua;
+  });
+  if (r !== null) await duceLaCapat(db, r, stripe, acum, uid);
+}
+
 async function scrie(
   db: Firestore, uid: string, cerut: Catalog, vazuta: number, confirmat: boolean, stripe: PortStripe | null, acum: Date,
 ): Promise<RaspunsScrieCatalog> {
-  const inceput = await cerePermisiunea(db, uid);
+  let inceput = await cerePermisiunea(db, uid);
+  if (inceput.rezervata) {
+    await preiaRezervarea(db, uid, stripe, acum);
+    inceput = await cerePermisiunea(db, uid);
+  }
   const versiune = inceput.catalog?.versiune ?? 0;
   if (inceput.existent && inceput.catalog === null) throw new HttpsError('failed-precondition', 'catalogul din bază e stricat; vezi jurnalul');
   if (vazuta !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');
@@ -167,27 +283,20 @@ async function scrie(
   if (inceput.catalog !== null && stabil({ ...p.catalog, versiune }) === stabil(inceput.catalog) && (stripe === null || pasi.length === 0)) {
     return { ok: true, schimbat: false, catalog: inceput.catalog, stripe: stareSincronizare(inceput.catalog, inceput.ramasi) };
   }
-  const f: Facut = stripe ? await faInStripe(stripe, p.catalog, pasi) : { catalog: p.catalog, facuti: 0, eroare: null };
-  const catalog = f.catalog;
-  const ramasi = pasiDePastrat(pasi.slice(f.facuti));
-  const stare = stareSincronizare(catalog, ramasi);
-  const eroare = f.eroare === null ? null : EROARE_STRIPE;
-  if (f.eroare !== null) await logServerError('callable:administreazaAbonamentele', f.eroare, { uid, pas: f.facuti, pasi: pasi.length }, db, acum);
-  return db.runTransaction(async (tx) => {
+  const rez: Rezervare = {
+    token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS, cine: uid, rol: inceput.rol,
+    catalog: p.catalog, inainte: inceput.catalog, pasi, confirmari: p.confirmari, generatii: inceput.generatii,
+  };
+  // Rezervarea, cu versiunea și pașii rămași neschimbați de la citire: altfel, altă salvare a trecut între timp.
+  await db.runTransaction(async (tx) => {
     const k = await tx.get(refCatalog(db));
+    const s = await tx.get(refSincronizare(db));
+    if (s.get('rezervare') !== undefined) throw new HttpsError('aborted', IN_LUCRU);
     const acum2 = k.exists ? catalogDin(k.data())?.versiune ?? -1 : 0;
     if (acum2 !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat între timp; reîncarcă-l');
-    const cand = Timestamp.fromDate(acum);
-    tx.set(refCatalog(db), catalog);
-    tx.set(refSincronizare(db), { ramasi, eroare, cand, versiune: catalog.versiune });
-    tx.create(refCatalog(db).collection('istoric').doc(String(catalog.versiune)), { catalog, cand, cine: uid, stripe: stare, ramasi: ramasi.length });
-    scrieAudit(tx, db, {
-      cand, cine: uid, rol: inceput.rol, actiune: 'abonamente.catalog', tinta: `${CALE_CATALOG.colectie}/${CALE_CATALOG.id}`,
-      inainte: inceput.catalog, dupa: { catalog, confirmari: p.confirmari, pasi: pasi.length, facuti: f.facuti, stripe: stare },
-    });
-    const r = { ok: true, schimbat: true, catalog, stripe: stare } as const;
-    return eroare === null ? r : { ...r, eroare };
+    tx.set(refSincronizare(db), { rezervare: rezervareScrisa(rez) }, { merge: true });
   });
+  return duceLaCapat(db, rez, stripe, acum, null);
 }
 
 /** Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }` sau `{ actiune: 'scrie', catalog, vazuta, confirmat }`. */
@@ -200,7 +309,9 @@ export async function trateazaAbonamentele(
   try {
     if (c.actiune === 'citeste') {
       const r = await cerePermisiunea(db, uid);
-      const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stareSincronizare(r.catalog, r.ramasi) } as const;
+      // O salvare în lucru (sau oprită) în Stripe: catalogul din bază nu spune încă tot ce e acolo.
+      const stare = r.rezervata ? 'de-reluat' : stareSincronizare(r.catalog, r.ramasi);
+      const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare } as const;
       return r.eroare === null ? raspuns : { ...raspuns, eroare: r.eroare };
     }
     return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum);

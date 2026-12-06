@@ -41,6 +41,13 @@ class StripeFals implements PortStripe {
   cadeLa: string | null = null;
   /** Stripe face obiectul, dar răspunsul se pierde pe drum. */
   pierdeRaspunsulLa: string | null = null;
+  /** Stripe face obiectul, apoi stă (o funcție lentă sau oprită) până se deschide poarta. */
+  stai: { readonly la: string; readonly poarta: Promise<void> } | null = null;
+  private async pasLent(ce: string, cheie: string): Promise<number> {
+    const k = this.pas(ce, cheie);
+    if (this.stai !== null && ce.startsWith(this.stai.la)) await this.stai.poarta;
+    return k;
+  }
   private pas(ce: string, cheie: string): number {
     if (this.cadeLa !== null && ce.startsWith(this.cadeLa)) throw new Error('Stripe nu răspunde');
     const v = this.facute.get(cheie);
@@ -60,7 +67,7 @@ class StripeFals implements PortStripe {
   async produsLaZi(produs: string, n: Nivel, cheie: string) { this.pas(`produs-la-zi ${produs} ${n.nume.ro}`, cheie); }
   async produsArhivat(produs: string, preturi: readonly string[], cheie: string) { this.pas(`arhivat ${produs} ${preturi.join(',')}`, cheie); }
   async pret(produs: string, nivel: string, perioada: Perioada, suma: number, vechi: string | null, cheie: string) {
-    return `price_${nivel}${perioada}${this.pas(`pret ${produs} ${nivel}_${perioada} ${suma} ${vechi ?? '-'}`, cheie)}`;
+    return `price_${nivel}${perioada}${await this.pasLent(`pret ${produs} ${nivel}_${perioada} ${suma} ${vechi ?? '-'}`, cheie)}`;
   }
   async pretArhivat(pret: string, cheie: string) { this.pas(`pret-arhivat ${pret}`, cheie); }
   async reducere(r: Reducere, produse: readonly string[], vechiCod: string | null, cheie: string) {
@@ -90,6 +97,8 @@ const cod = async (p: Promise<unknown>): Promise<string> => {
 const citeste = (uid: string) => trateazaAbonamentele(db, uid, { actiune: 'citeste' }, T0) as Promise<RaspunsCatalog>;
 const scrie = (uid: string, catalog: Catalog, vazuta: number, stripe: PortStripe | null, confirmat = false) =>
   trateazaAbonamentele(db, uid, { actiune: 'scrie', catalog, vazuta, confirmat }, T0, stripe) as Promise<RaspunsScrieCatalog>;
+const scrieLa = (acum: Date, uid: string, catalog: Catalog, vazuta: number, stripe: PortStripe | null) =>
+  trateazaAbonamentele(db, uid, { actiune: 'scrie', catalog, vazuta, confirmat: false }, acum, stripe) as Promise<RaspunsScrieCatalog>;
 const scris = (r: RaspunsScrieCatalog): Catalog => {
   assert.equal(r.ok, true);
   return (r as Extract<RaspunsScrieCatalog, { ok: true }>).catalog;
@@ -289,6 +298,89 @@ test('fără port peste un catalog cu id-uri: pașii nu se pierd (prețul vechi,
   // Aceeași cerere, acum cu portul: se fac pașii ținuți.
   scris(await scrie('own', c2, 2, s));
   assert.deepEqual(s.apeluri.slice(n), [`cod ${cod1} false`, `pret prod_hobby1 hobby_luna 1099 ${vechi}`]);
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+});
+
+const poarta = () => {
+  let deschide = () => {};
+  const p = new Promise<void>((r) => { deschide = r; });
+  return { p, deschide };
+};
+const pana = async (f: () => boolean) => {
+  for (let i = 0; i < 500 && !f(); i++) await new Promise((r) => setTimeout(r, 10));
+  assert.ok(f(), 'n-a ajuns la pasul așteptat');
+};
+const proAn = (c: Catalog, suma: number) => cuNivel(c, 'pro', (n) => ({ ...n, preturi: { ...n.preturi, an: { suma, stripe: null } } }));
+const hobbyNume = (c: Catalog, ro: string) => cuNivel(c, 'hobby', (n) => ({ ...n, nume: { ...n.nume, ro } }));
+
+test('două salvări deodată: a doua e oprită cât prima e în Stripe, iar catalogul rămâne la fel cu Stripe', async () => {
+  const s = new StripeFals();
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
+  const g = poarta();
+  s.stai = { la: 'pret prod_pro4 pro_an 17900', poarta: g.p };
+  const a = scrie('own', proAn(c1, 17900), 1, s);
+  await pana(() => s.apeluri.some((x) => x.startsWith('pret prod_pro4 pro_an 17900')));
+  const sB = new StripeFals();
+  assert.equal(await cod(scrie('ven', hobbyNume(c1, 'Hobby nou'), 1, sB)), 'aborted');
+  assert.deepEqual(sB.apeluri, [], 'B nu atinge Stripe');
+  assert.equal((await citeste('own')).stripe, 'de-reluat', 'cât A e în Stripe, catalogul din bază nu spune tot');
+  g.deschide();
+  const c2 = scris(await a);
+  assert.equal(c2.niveluri[1]?.preturi.an.stripe, 'price_proan10');
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+  assert.deepEqual((await db.doc('abonamente/catalog').get()).data(), c2);
+  // B reia pe versiunea nouă.
+  const c3 = scris(await scrie('ven', hobbyNume(c2, 'Hobby nou'), 2, s));
+  assert.equal(c3.niveluri[1]?.preturi.an.stripe, 'price_proan10');
+  assert.equal(c3.niveluri[0]?.nume.ro, 'Hobby nou');
+});
+
+test('o salvare oprită în Stripe (funcția moare): după termen, salvarea următoare o duce la capăt cu aceleași chei, fără obiecte în plus', async () => {
+  const s = new StripeFals();
+  const c1 = scris(await scrie('own', CATALOG_PORNIRE, 0, s));
+  const g = poarta();
+  s.stai = { la: 'pret prod_pro4 pro_an 17900', poarta: g.p };
+  const a = scrie('own', proAn(c1, 17900), 1, s);
+  await pana(() => s.apeluri.some((x) => x.startsWith('pret prod_pro4 pro_an 17900')));
+  const obiecte = s.obiecte;
+  s.stai = null;
+  // Încă în termen: oprită.
+  assert.equal(await cod(scrieLa(new Date(t + 60_000), 'ven', hobbyNume(c1, 'Hobby nou'), 1, s)), 'aborted');
+  assert.equal((await db.doc('abonamente/catalog').get()).get('versiune'), 1);
+  // După termen: salvarea lui A se duce la capăt, iar cea nouă e oprită (catalogul s-a schimbat).
+  assert.equal(await cod(scrieLa(new Date(t + 10 * 60_000), 'ven', hobbyNume(c1, 'Hobby nou'), 1, s)), 'aborted');
+  const c2 = (await citeste('own')).catalog!;
+  assert.equal(c2.versiune, 2);
+  assert.equal(c2.niveluri[1]?.preturi.an.stripe, 'price_proan10');
+  assert.equal(c2.niveluri[0]?.nume.ro, CATALOG_PORNIRE.niveluri[0]?.nume.ro, 'salvarea nouă nu s-a scris');
+  assert.equal(s.obiecte, obiecte, 'prețul lui A e refolosit, nu făcut din nou');
+  assert.equal((await citeste('own')).stripe, 'sincronizat');
+  // A se trezește: nu mai scrie peste.
+  g.deschide();
+  assert.equal(await cod(a), 'aborted');
+  assert.equal((await db.doc('abonamente/catalog').get()).get('versiune'), 2);
+  assert.equal((await db.collection('abonamente/catalog/istoric').get()).size, 2);
+});
+
+test('o reducere ștearsă și pusă la loc primește un cod nou (cel vechi e oprit); la fel un nivel scos și pus la loc', async () => {
+  const s = new StripeFals();
+  const red: Reducere = {
+    id: 'r1', cod: 'ATELIER20', fel: 'procent', valoare: 20, durata: { fel: 'o-data' }, niveluri: [], pana: null,
+    maxFolosiri: null, activa: true, stripeCupon: null, stripeCod: null,
+  };
+  const c1 = scris(await scrie('own', { ...CATALOG_PORNIRE, reduceri: [red] }, 0, s));
+  const cod1 = c1.reduceri[0]!.stripeCod!;
+  const c2 = scris(await scrie('own', { ...c1, reduceri: [] }, 1, s));
+  assert.ok(s.apeluri.includes(`cod ${cod1} false`));
+  const c3 = scris(await scrie('own', { ...c2, reduceri: [red] }, 2, s));
+  assert.notEqual(c3.reduceri[0]?.stripeCod, cod1, 'codul oprit nu se refolosește');
+  const prod1 = c3.niveluri[0]!.stripeProdus!;
+  const fara = { ...c3, niveluri: c3.niveluri.filter((n) => n.id !== 'hobby') };
+  const c4 = scris(await scrie('own', fara, 3, s));
+  const inapoi = { ...c4, niveluri: [CATALOG_PORNIRE.niveluri[0]!, ...c4.niveluri] };
+  const c5 = scris(await scrie('own', inapoi, 4, s));
+  assert.notEqual(c5.niveluri[0]?.stripeProdus, prod1, 'produsul arhivat nu se refolosește');
+  assert.ok(!['price_hobbyluna2', 'price_hobbyan3'].includes(c5.niveluri[0]!.preturi.luna.stripe!));
   assert.equal((await citeste('own')).stripe, 'sincronizat');
 });
 
