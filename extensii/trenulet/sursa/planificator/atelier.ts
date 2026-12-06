@@ -2438,6 +2438,40 @@ var Atelier3D = (function () {
     constructii.push(c); treciPe(c);
     toast(tr`„${numeC(c)}” e în model.`);
   }
+  // --- construcția ca fișier (ADR 0344, felia 3.Cx)
+  /** „Salvează ca fișier”: construcția aleasă, ca `<numele ei>.json` (fără diacritice); oprit cât n-are piese. */
+  function salveazaConstructia() {
+    const c = tineConstructia();
+    if (!c.model.length) return;
+    const nume = slug(numeC(c)) || "constructie";
+    void salveazaFisier(nume + ".json", Lego.constructieInFisier(c.nume, c.model), "application/json");
+  }
+  /** De ce nu s-a deschis un fișier, pe înțeles. */
+  function motivFisier(m: "mare" | "json" | "format" | "versiune" | "gol" | "multe" | "nimic" | "citire"): string {
+    return m === "mare" ? tr("Fișierul e prea mare: o construcție are cel mult 4 MB.")
+      : m === "versiune" ? tr("Construcția e dintr-o versiune mai nouă a lui Easy 3Draw: actualizează extensia, apoi deschide-o din nou.")
+      : m === "gol" ? tr("Construcția din fișier n-are nicio piesă.")
+      : m === "multe" ? tr`Construcția din fișier are peste ${Lego.FISIER_PIESE_MAX} de piese.`
+      : m === "nimic" ? tr("Nicio piesă din fișier nu se poate face în această versiune a lui Easy 3Draw.")
+      : m === "citire" ? tr("Nu am putut citi fișierul.")
+      : tr("Fișierul nu e o construcție Easy 3Draw.");
+  }
+  /** „Deschide un fișier…”: construcția din fișier, ca o construcție nouă, după cele de acum (cea aleasă nu se atinge), cu
+   *  numele din fișier (luat, cu numărul următor). O piesă pe care atelierul n-o poate face rămâne afară, numărată; un fișier
+   *  rău nu schimbă nimic. */
+  async function deschideConstructia(f: File) {
+    if (f.size > Lego.FISIER_CONSTRUCTIE_MAX) { toast(motivFisier("mare")); return; }
+    let text: string;
+    try { text = await f.text(); } catch (e) { toast(motivFisier("citire")); return; }
+    Lego.seteaza(paramMotor());
+    const r = Lego.constructieDinFisier(text, idNou, def => corpSigur(def as Def) !== null);
+    if (!r.ok) { toast(motivFisier(r.motiv)); return; }
+    tineConstructia();
+    const c: Constructie = { id: idNou(), nume: r.nume ? Lego.numeLiber(constructii.map(numeC), r.nume) : "", nr: Lego.nrLiber(constructii.map(x => x.nr)), model: r.piese as unknown as InModel[] };
+    constructii.push(c); treciPe(c);
+    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite ? "" : " " + (r.sarite === 1 ? tr("O piesă din fișier nu se poate face aici și a rămas afară.")
+      : tr`${r.sarite % 100 === 0 || r.sarite % 100 >= 20 ? tr`${r.sarite} de` : String(r.sarite)} piese din fișier nu se pot face aici și au rămas afară.`)));
+  }
   /** Gramele unei piese, ținute minte după definiție și parametrii motorului (ca în lista de printat). */
   const grameTinute = new Map<string, number>();
   function grameDef(def: Def): number {
@@ -2742,6 +2776,9 @@ var Atelier3D = (function () {
           <button class="btn" type="button" id="at-c-dubla">Dublează construcția</button>
           <button class="btn" type="button" id="at-c-sterge"${constructii.length < 2 ? " disabled" : ""}>Șterge construcția</button>
           <span class="mic" id="at-c-confirma" hidden>${tr("Sigur?")} <button class="btn" type="button" id="at-c-sterge-da">Da, șterge</button></span></div>
+        <div class="at-rand"><button class="btn" type="button" id="at-c-salveaza"${model.length ? "" : " disabled"}>Salvează ca fișier</button>
+          <button class="btn" type="button" id="at-c-deschide">Deschide un fișier…</button>
+          <input type="file" id="at-c-fisier" accept=".json,application/json" hidden></div>
       </div>`;
     // construcțiile gata (ADR 0284, 3.Ci): felul, valorile lui, ce iese pe hârtie și „Fă construcția” (una nouă, după cele de acum).
     // Panoul rămâne cum l-a lăsat omul: starea se citește din pagină acum, nu din `toggle` (vine după, deci o alegere făcută
@@ -2800,6 +2837,15 @@ var Atelier3D = (function () {
     $("#at-c-dubla").onclick = dubleazaConstructia;
     $("#at-c-sterge").onclick = () => { $("#at-c-confirma").hidden = false; };
     $("#at-c-sterge-da").onclick = stergeConstructia;
+    // construcția ca fișier (ADR 0344, 3.Cx): câmpul fișierului se golește înainte de citire, ca același fișier să se poată
+    // deschide din nou
+    $("#at-c-salveaza").onclick = salveazaConstructia;
+    $("#at-c-deschide").onclick = () => $<HTMLInputElement>("#at-c-fisier").click();
+    $<HTMLInputElement>("#at-c-fisier").onchange = ev => {
+      const i = ev.target as HTMLInputElement, f = i.files && i.files[0];
+      i.value = "";
+      if (f) void deschideConstructia(f);
+    };
     const detGata = $<HTMLDetailsElement>("#at-cg");
     detGata.ontoggle = () => { if (!detGata.isConnected) return; gata.deschis = detGata.open; if (gata.deschis) $("#at-cg-info").innerHTML = infoGata(); };
     $<HTMLSelectElement>("#at-cg-fel").onchange = ev => { gata.fel = (ev.target as HTMLSelectElement).value; editorModel(); $("#at-cg-fel").focus(); };
@@ -3672,22 +3718,8 @@ var Atelier3D = (function () {
     imprimante = Profiluri.curata(d.imprimante || imprimante, valoriImprimanta(), tr("Imprimanta mea"));
     puneImprimanta(Profiluri.laDeschidere(imprimante));
     if (Array.isArray(d.lista)) lista = d.lista.filter(x => x && x.def && x.def.tip && x.bucati > 0);
-    /** Piesele unui model din stocare: doar cele care se pot citi; o legătură fără bază (sau cu piesa însăși) nu se ține. */
-    const curataModel = (lista: InModel[]): InModel[] => {
-      const m = lista.filter(x => x && x.def && x.def.tip && x.def.tip !== "calibrare" && Number.isFinite(x.x) && Number.isFinite(x.y) && Number.isFinite(x.z))
-        .map(x => {
-          const m: InModel = { id: String(x.id || idNou()), def: x.def, x: Math.round(x.x), y: Math.round(x.y), z: Math.round(x.z), rot: ((Math.round(x.rot) || 0) % 4 + 4) % 4, culoare: /^#[0-9a-f]{6}$/i.test(x.culoare) ? x.culoare : "#c8322b" };
-          // legatura si locul liber (ADR 0284, 3.Cf), doar cu forma buna; daca prinderile chiar se potrivesc judeca motorul
-          const q = x.prins as Partial<PrinsM> | undefined, l = x.liber as Partial<Transf> | undefined;
-          if (q && typeof q === "object" && typeof q.de === "string" && Number.isInteger(q.a) && q.a! >= 0 && Number.isInteger(q.b) && q.b! >= 0)
-            m.prins = { de: q.de, a: q.a!, b: q.b!, unghi: Number.isFinite(q.unghi) ? ((q.unghi! % 360) + 360) % 360 : 0, alunec: Number.isFinite(q.alunec) ? Math.max(-200, Math.min(200, q.alunec!)) : 0 };
-          if (l && typeof l === "object" && Array.isArray(l.m) && l.m.length === 9 && Array.isArray(l.t) && l.t.length === 3 && [...l.m, ...l.t].every(v => Number.isFinite(v)))
-            m.liber = { m: l.m.slice(), t: [l.t[0]!, l.t[1]!, l.t[2]!] };
-          return m;
-        });
-      for (const x of m) if (x.prins && (x.prins.de === x.id || !m.some(y => y.id === x.prins!.de))) delete x.prins;
-      return m;
-    };
+    /** Piesele unui model din stocare: doar cele care se pot citi (motorul, ADR 0344: aceleași reguli ca la un fișier). */
+    const curataModel = (lista: InModel[]): InModel[] => Lego.curataModel(lista, idNou) as InModel[];
     // construcțiile (ADR 0284, 3.Ch): fiecare intrare cu piese se citește; id-urile și numerele se fac unice, iar un nume
     // luat primește numărul următor. Fără ele, modelul de dinainte e o construcție fără nume.
     const stocate = Array.isArray(d.constructii) ? d.constructii.filter(c => c && typeof c === "object" && Array.isArray(c.model)) : [];

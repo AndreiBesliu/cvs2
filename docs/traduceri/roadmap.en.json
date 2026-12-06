@@ -397,6 +397,10 @@
       "ro": "Backup-ul zilnic al Firestore",
       "en": "Daily Firestore backup"
     },
+    "0dfb00d26cad0451": {
+      "ro": "Construcția ca fișier",
+      "en": "A build as a file"
+    },
     "0e1ddcc15e4b9024": {
       "ro": "Lungimea laturii și a conturului",
       "en": "Side and contour length"
@@ -1448,6 +1452,10 @@
     "33ba9c305d5c3c3e": {
       "ro": "Setările cotelor în cont",
       "en": "Dimension settings in the account"
+    },
+    "33bbdfb465e23289": {
+      "ro": "**Construcția ca fișier** (fără mașină; ADR 0344, din intervalul liniei, propus și mers înainte cu recomandările; rămasă din ADR 0284, 3.Ch: „o construcție ca fișier (exportul și importul ei)”; la „continua cu felia urmatoare din nota liniei” al owner-ului, 06.12, cu lista rămasă a liniei goală; Easy 3Draw 18.61.0). În „Modelul”, sub „Construcție nouă”: **„Salvează ca fișier”** (construcția aleasă, ca `<numele ei>.json`: capul `{\"format\":\"easy3draw-constructie\",\"v\":1,\"nume\":…}` și o piesă pe rând, cu definiția, locul, rotirea, culoarea și legătura; oprit pe o construcție goală) și **„Deschide un fișier…”** (o construcție nouă, după cele de acum, cu numele următor, aleasă; cea aleasă nu se atinge). Un fișier rău nu schimbă nimic, cu motivul (alt JSON, de pildă circuitul planului 2D; un text care nu e JSON; o versiune mai nouă a formatului; fără piese; peste 1 000 de piese; peste 4 MB); o piesă pe care acest Easy 3Draw nu o știe sau n-o poate face (atelierul o construiește întâi) rămâne afară, numărată în mesaj, iar cele prinse de ea rămân desprinse, la locul lor de rezervă. Motorul: `constructieInFisier`, `constructieDinFisier`, iar `curataModel` (citirea modelului din stocare, din 3.Cf) mutată din atelier, neschimbată, ca fișierul și stocarea să aibă aceleași reguli. Fereastra fișierului se deschide și din cadrul izolat al extensiei în cvs2 (probat: sandbox fără origine). Probele, scrise întâi și văzute căzând: unitare 8 (dus-întors, textul, numele, refuzurile, piesele sărite, id-urile dublate, `curataModel`), în browser 3 (pagina de sine stătătoare și în cvs2), plus engleza în `trenulet.spec.ts`. Otrăvurile: `3.Cx.py`, 28 / 28 (A09, câmpul fișierului negolit, scăpase: prinsă după proba câmpului golit după un fișier rău). Doar pachetul extensiei.",
+      "en": "**A build as a file** (no machine; ADR 0344, from the line’s range, proposed and taken forward with the recommendations; left over from ADR 0284, 3.Ch: “a build as a file (exporting and importing it)”; on the owner’s “continua cu felia urmatoare din nota liniei”, 06.12, with the line’s remaining list empty; Easy 3Draw 18.61.0). In “Model”, under “New build”: **“Save as a file”** (the chosen build, as `<its name>.json`: the header `{\"format\":\"easy3draw-constructie\",\"v\":1,\"nume\":…}` and one piece per line, with its definition, place, rotation, colour and link; disabled on an empty build) and **“Open a file…”** (a new build, after the current ones, with the next name, chosen; the chosen one isn’t touched). A bad file changes nothing, with the reason (another JSON, for example the 2D plan’s layout; text that isn’t JSON; a newer version of the format; no pieces; more than 1,000 pieces; over 4 MB); a piece this Easy 3Draw doesn’t know or can’t make (the workshop builds it first) stays out, counted in the message, and the pieces held by it stay unlinked, at their fallback place. The engine: `constructieInFisier`, `constructieDinFisier`, and `curataModel` (reading the model from storage, from 3.Cf) moved from the workshop, unchanged, so the file and the storage follow the same rules. The file picker opens from the extension’s isolated frame in cvs2 too (tested: sandbox without an origin). The tests, written first and seen failing: 8 unit (round trip, the text, the name, the refusals, the skipped pieces, duplicated ids, `curataModel`), 3 in the browser (the standalone page and in cvs2), plus English in `trenulet.spec.ts`. Poisons: `3.Cx.py`, 28 / 28 (A09, the file field not cleared, had escaped: caught after the test of the field cleared after a bad file). Only the extension package."
     },
     "340d49787c5654c9": {
       "ro": "Mișcările finisării, ținute compact",
@@ -3473,6 +3481,10 @@
       "ro": "Unealta Cuțit: Linie, Pen, Liber și Formă",
       "en": "The Knife tool: Line, Pen, Freehand and Shape"
     },
+    "82ee012e24cd7940": {
+      "ro": "3.Cx (construcția ca fișier, ADR 0344)",
+      "en": "3.Cx (a build as a file, ADR 0344)"
+    },
     "82f07098c021e40c": {
       "ro": "**Șenila în atelier** (fără mașină; ADR 0280, acceptat; worktree-ul `rotite`, ramura `wip/3.Tj-roti-senile`; „da si vreau sa pornesti si restul worktrees”). „Șenilă” în fila Roți: zala ca LEGO 57518 (lată de 38,4, cu pasul de 12; bolțul, clema cu strângerea din calibrare, pereții canalului, găurile de știft la alegere) și pinionul ca 57519 (10) și 42529 (14), oricâți dinți de la 6 la 40; montajul pe două pinioane, cu axele în știfturi: zalele, jocul, distanța la care stă întinsă; „Fă șenila”. Zalele legate se îndoaie liber spre pinion, șenila întinsă nu atinge nimic, iar zalele și pinioanele se amestecă cu cele LEGO (0,15 mm pe parte). Pachetul 18.16.0. Unitare 7, e2e 3, otrăvuri 36 / 36. Rămase, la cuvântul owner-ului: lanțul dintr-o bucată, întinzătorul.",
       "en": "**The track in the workshop** (no machine; ADR 0280, accepted; the `rotite` worktree, branch `wip/3.Tj-roti-senile`; “da si vreau sa pornesti si restul worktrees”). “Track” in the Wheels tab: the link like LEGO 57518 (38.4 wide, with a 12 mm pitch; the pin, the clip with the grip from calibration, the channel walls, the pin holes as an option) and the sprocket like 57519 (10) and 42529 (14), any number of teeth from 6 to 40; the mounting on two sprockets, with the axles in studs: the links, the slack, the distance at which it is taut; “Make the track”. The joined links bend freely towards the sprocket, the taut track touches nothing, and the links and sprockets mix with LEGO ones (0.15 mm per side). Package 18.16.0. Unit 7, e2e 3, poisons 36 / 36. Left, at the owner’s word: the one-piece chain, the tensioner."
@@ -3960,6 +3972,10 @@
     "964f0caf9999bee1": {
       "ro": "Piesa Easy 3Draw în foaie, ca vectori sau model 3D",
       "en": "The Easy 3Draw part in the sheet, as vectors or a 3D model"
+    },
+    "966ac18aaf795ebf": {
+      "ro": "când lucrezi cu construcții",
+      "en": "when you work with builds"
     },
     "9671f6598c093560": {
       "ro": "**Planșele, aduse din etapa 11: foaia activă și lista cu foile** (fără mașină; ADR 0210, acceptat pe 07.11: la întrebarea owner-ului „ma intreb cate dintre raspunsuri/optiuni pot coexista ca optiuni pentru utilizator”, apoi „Da, toate”, toate variantele rămân opțiuni, cu recomandarea ca implicit, iar plafonul total urcă la 600 kB; linia deschisă de sesiunea principală, în worktree-ul `plansele`, pe ramura `wip/11.1-plansele`). Rândul de prag „Mai multe foi de material într-un proiect (Sheets) și plăcuțe cu date variabile din CSV (Multi-Plate)” și funcția „Listă de tăiere pe mai multe plăci” cer foile în toată aplicația (până acum lucra doar prima), piesele puse de mai multe ori, așezarea pe foi cu vărsarea, plăcuțele din CSV, exportul pe foi și lista de tăiere, în feliile 11.1↑–11.7. Felia aceasta: **foaia activă** (a ferestrei, ținută în browser) e cea pe care lucrează pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul; **lista** arată foile (numele; mărimea, materialul și câte piese), cu „+ Foaie nouă” și meniul foii (nume, mărime și material, în panou; copia, ordinea, ștergerea cu confirmare); PgUp / PgDn (cu Ctrl, ale browserului) și cipul foii active în bara de jos; **mutarea pieselor** pe altă foaie din meniul de clic dreapta al pânzei sau trăgând rândul, cu locul și rotirea lor, într-un pas; **exportul foii active**, cu foaia în titlu, octet cu octet ca al proiectului doar cu ea. `material` nu intră în schemă: oracolul documentului îl are printre câmpurile necunoscute ale foii, cu orice valoare, deci aplicația îl citește doar ca text. Pornirea 101,5 → 103,7 kB (cu ușa 107,2 / 110), totalul 519,5 → 524,7 / 550. Otrăvurile: 42 / 42 (C01, prinsă după o probă nouă). Pe canalul `plansele` al instanței de test.",
@@ -5636,6 +5652,10 @@
     "d806e0586b324952": {
       "ro": "Supracursa și pe tăieturile cât foaia, la alegere",
       "en": "Overtravel on cuts as deep as the sheet too, by choice"
+    },
+    "d827ff82450fe43f": {
+      "ro": "Easy 3Draw 18.61.0 (din Bibliotecă, după publicare): în **„Modelul”**, fă o construcție (de exemplu „Construcții gata” › Șasiu cu patru roți), apoi **„Salvează ca fișier”**; deschide fișierul cu **„Deschide un fișier…”** (în același browser sau pe alt calculator): vine ca o construcție nouă, „Șasiu cu patru roți 2”, cu aceleași piese, prinse la fel. Alegerile din ADR 0344 (doar construcția, fără lista de printat și imprimanta; fișierul `.json`; deschiderea ca o construcție nouă; o piesă necunoscută lăsată afară, numărată; cel mult 4 MB și 1 000 de piese; butoanele sub „Construcție nouă”) sunt aplicate cu recomandarea; pe alternative, cuvântul tău.",
+      "en": "Easy 3Draw 18.61.0 (from the Library, after publishing): in **“Model”**, make a build (for example “Ready-made builds” › Four-wheel chassis), then **“Save as a file”**; open the file with **“Open a file…”** (in the same browser or on another computer): it comes in as a new build, “Four-wheel chassis 2”, with the same pieces, held the same way. The choices in ADR 0344 (only the build, without the print list and the printer; the `.json` file; opening as a new build; an unknown piece left out, counted; at most 4 MB and 1,000 pieces; the buttons under “New build”) are applied with the recommendation; on the alternatives, your word."
     },
     "d87f3d92a4d38d3b": {
       "ro": "**Setul materialului foii, în proiect** (ADR 0305 §3): Tăierea și fereastra exportului (listele „Din frezele mele”, frezele reliefului, nota bibliotecii, „Ia valorile noi”) dau valorile setului potrivit materialului foii active, cu nota „Cu valorile pentru „MDF”, materialul foii.”; un material schimbat după alegere nu schimbă copia: nota bibliotecii arată diferența. Documentul rămâne v32. Proba e2e citește programul: turația, avansul și plonjarea setului.",
