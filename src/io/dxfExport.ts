@@ -20,7 +20,7 @@
  */
 import type { FormatCifre, StilCota } from '../model/desenCota.ts';
 import { CULORI_SVG } from './svgExport.ts';
-import { STRATURI, type DefinitieCota, type Entitate, type Strat, type VectoriFoaie } from './vectori.ts';
+import { STRATURI, type DefinitieCota, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /** Culoarea AutoCAD (ACI) a fiecărui strat. */
 export const CULORI_DXF: Readonly<Record<Strat, number>> = {
@@ -66,7 +66,9 @@ export function scrieDxf(v: VectoriFoaie): string {
     radacina: handle(), grupuri: handle(), layouturi: handle(), layoutModel: handle(), layoutPaper: handle(),
   };
   const folosite = STRATURI.filter((s) => v.entitati.some((e) => e.strat === s));
-  const nume = (s: Strat): string => (s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : s);
+  // Straturile laserului, cu numele și culoarea profilului programului (ADR 0391 §4), când vectorii au stil.
+  const laser = (s: Strat | null): s is StratLaser => s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE';
+  const nume = (s: Strat): string => (s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);
   const straturi = new Map<string, { readonly h: string; readonly s: Strat | null }>([['0', { h: handle(), s: null }], ...folosite.map((s) => [nume(s), { h: handle(), s }] as const)]);
   const entitati = v.entitati.map((e) => ({ e, h: handle() }));
   // Cotele ca DIMENSION: stilul, apoi, pe fiecare cotă, blocul ei (înregistrarea, începutul, sfârșitul) și entitatea.
@@ -123,9 +125,9 @@ export function scrieDxf(v: VectoriFoaie): string {
     tabel('LAYER', H.layer, straturi.size, () => {
       for (const [n, { h, s }] of straturi) {
         inregistrare('LAYER', h, H.layer, 'AcDbLayerTableRecord');
-        if (s === 'COTE' || s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE') {
+        if (s === 'COTE' || laser(s)) {
           // Cotele și straturile laserului (ADR 0390 §3): și culoarea exactă (420), lângă ACI-ul cel mai apropiat.
-          const [aci, exacta] = culoareDxf(s === 'COTE' ? v.stratCote?.culoare ?? '#006d8f' : CULORI_SVG[s]);
+          const [aci, exacta] = culoareDxf(s === 'COTE' ? v.stratCote?.culoare ?? '#006d8f' : v.stilLaser?.culori[s] ?? CULORI_SVG[s]);
           g(2, n); g(70, '0'); g(62, String(aci)); g(420, String(exacta)); g(6, 'Continuous'); g(370, '-3');
         } else {
           g(2, n); g(70, '0'); g(62, String(s === null ? 7 : CULORI_DXF[s])); g(6, 'Continuous'); g(370, '-3');

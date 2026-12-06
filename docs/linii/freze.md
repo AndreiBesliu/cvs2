@@ -83,8 +83,28 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   de 38 px) și butoanele „Automată / A mea” (40 px, parțial acoperite) rămân sub 44 px, din 28.8↑l: o felie a lor, dacă se cere.
 - **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și
   cartonașele stau pe un rând (`export.privire.spec.ts`); acolo, cartonașele au lățimea textului.
-- **Urmează:** 17.D↑c (fișa plăcii laserului), apoi 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5). **De la owner:** culorile citite pe programul laserului lui (LightBurn sau
-  RDWorks), mai ales negrul în DXF (ACI 7).
+- **17.D↑c gata** (06.12): partea laserului a plăcii 17 (`docs/etape/placa-17.md`, „Partea laserului”): placaj de 3 mm, o
+  etichetă cu gaură și fantă (tăiere), un marcaj, o gravură; `test/placi/placa-17/laser.ts`, aurul SVG / DXF, proba
+  `placa17.laser.test.ts` cu un cititor al ei. Plus mărunțișurile recenziei 47622009955 (comentariul bugetului, judecata
+  probei în eșantionajul dens, limita de 1e-6 spusă în ADR).
+- **De ținut minte (17.D↑c):** fișa unei plăci stă doar în `docs/etape/placa-NN.md` (build-ul refuză alt nume), deci o placă
+  pe altă mașină (laserul) e o secțiune a fișei etapei, nu un fișier nou.
+- **17.D↑f gata** (06.12): profilurile programelor de laser (ADR 0391, propus, recomandările 1a–6a aplicate): „Programul
+  laserului” în cartonașul „Laser” (LightBurn, RDWorks, LaserGRBL, xTool, Glowforge, driverele de imprimare, SVG general,
+  Personalizat); modelul pur `src/io/profilLaser.ts`, stilul pe straturile laserului în scriitorii SVG / DXF / PDF, gravarea
+  umplută par-impar (`subcai`), arhiva pe strat; Personalizatul în browser (`src/app/profilLaserTinut.ts`).
+- **De ținut minte (17.D↑f):** LightBurn și RDWorks sunt fișierele de dinainte, octet cu octet (aurul plăcii 17 le păzește);
+  un profil nou nu schimbă aurul. Un câmp nou al profilului intră în `problemeProfil`, în `personalizatDin` (cu refuzul lui) și
+  în rezumatul ferestrei. Ce citește fiecare program e „de verificat pe programul owner-ului” (ADR 0391), nu ghicit.
+  O listă cu nume lungi (programele) lățește cartonașul pe telefon cu fontul lat: în CI a ieșit la 405 px din 390, local nu;
+  proba de telefon a laserului pune acum fontul lat, iar listele au `min-width: 0` (se strâng în rândul lor).
+  Gravarea umplută e par-impar doar înăuntrul unei operații (recenzia 47633004840): o regulă nouă a umplerii se probează cu
+  două operații suprapuse, nu doar cu insula aceleiași operații.
+  Un sfat din manual despre un program de laser spune doar ce poate da fișierul nostru (recenzia 47641725680: o insulă și o
+  formă gravată în același buzunar sunt, pentru LightBurn, la fel, deci nicio setare a lui nu le deosebește).
+- **Urmează:** 17.D↑d (feliile pe Z, după răspunsul la întrebarea 5); 17.D↑e rămâne propus, nepornit (răspunsul a la
+  întrebarea 6). **De la owner:** tăierea părții laserului a plăcii 17; culorile citite pe programul laserului lui (LightBurn
+  sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,
   `scripts/otravuri.py` rulează toată suita e2e, pe un lucrător (17.C-a.py a ținut așa 30 de minute fără niciun rezultat).
 - **De ținut minte (17.A↑b):** o schemă nouă cere toată suita unitară, nu țintit: opt probe vechi țin plaja versiunilor

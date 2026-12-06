@@ -10,7 +10,7 @@
  */
 import type { Cutie } from '../geom/cutie.ts';
 import { marimeHelvetica } from './helvetica.ts';
-import { STRATURI, type Entitate, type Strat, type VectoriFoaie } from './vectori.ts';
+import { peGrupeUmplere, STRATURI, type Entitate, type Strat, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
 /**
  * Culoarea fiecărui strat (aceeași familie ca în DXF: exteriorul roșu, interiorul albastru…). Straturile laserului (ADR 0390
@@ -69,6 +69,52 @@ function cale(e: Extract<Entitate, { fel: 'polilinie' | 'spline' | 'plin' }>, H:
   return d.join('');
 }
 
+type Bucata = Extract<Entitate, { fel: 'cerc' | 'polilinie' | 'spline' }>;
+const capete = (e: Bucata): readonly [{ x: number; y: number }, { x: number; y: number }] | null =>
+  e.fel === 'cerc' || (e.fel === 'polilinie' && e.inchis) ? null
+    : e.fel === 'spline' ? [e.puncte[0]!, e.puncte[e.puncte.length - 1]!] : [e.varfuri[0]!, e.varfuri[e.varfuri.length - 1]!];
+const acelasiPunct = (a: { x: number; y: number }, b: { x: number; y: number }): boolean => a.x === b.x && a.y === b.y;
+
+/**
+ * Bucățile gravării, legate înapoi în contururi (ADR 0391 §5): un contur amestecat iese în bucăți deschise, una după alta, ale
+ * aceluiași element, cu capetele lipite (`bucatiContur`), deci bucățile la rând ale unui element care se leagă cap la cap fac o
+ * sub-cale; e închisă când ultimul capăt e primul. Cercul și polilinia închisă sunt sub-căi închise singure: n-au capete, deci
+ * bucata de după începe oricum o sub-cale nouă.
+ */
+export function subcai(din: readonly Entitate[]): { readonly inchise: Bucata[][]; readonly deschise: Bucata[][] } {
+  const inchise: Bucata[][] = [], deschise: Bucata[][] = [];
+  let g: Bucata[] = [];
+  const gata = (): void => {
+    if (g.length === 0) return;
+    const a = capete(g[0]!), b = capete(g[g.length - 1]!);
+    (a === null || (b !== null && acelasiPunct(b[1], a[0])) ? inchise : deschise).push(g);
+    g = [];
+  };
+  for (const e of din) {
+    if (e.fel !== 'cerc' && e.fel !== 'polilinie' && e.fel !== 'spline') continue;
+    const c = capete(e), ultim = g[g.length - 1];
+    const ultimCapete = ultim ? capete(ultim) : null;
+    if (c === null || !ultim || ultim.element !== e.element || ultimCapete === null || !acelasiPunct(ultimCapete[1], c[0])) gata();
+    g.push(e);
+  }
+  gata();
+  return { inchise, deschise };
+}
+
+/** O sub-cale SVG din bucățile ei: prima cu „M”, celelalte fără (încep unde s-a oprit cea dinainte); închisă, cu „Z”. */
+function subcaleSvg(g: readonly Bucata[], H: number): string {
+  const d = g.map((e, k) => {
+    if (e.fel === 'cerc') {
+      const x = e.centru.x, y = H - e.centru.y, r = nr(e.raza);
+      return `M${nr(x + e.raza)} ${nr(y)}A${r} ${r} 0 1 0 ${nr(x - e.raza)} ${nr(y)}A${r} ${r} 0 1 0 ${nr(x + e.raza)} ${nr(y)}Z`;
+    }
+    const c = cale(e, H);
+    return k === 0 ? c : c.replace(/^M[^A-Za-z]*/, '');
+  }).join('');
+  const prim = capete(g[0]!), ultim = capete(g[g.length - 1]!);
+  return prim !== null && ultim !== null && acelasiPunct(ultim[1], prim[0]) && !d.endsWith('Z') ? `${d}Z` : d;
+}
+
 /**
  * `grosime`: grosimea liniilor, în mm; implicit 0,1 (fișierul exportat). Previzualizarea mică a raportului foilor (ADR 0210
  * §6) le cere mai groase, cât să se vadă. `pagina`: cutia paginii, în coordonatele foii; implicit, foaia (fișierul exportat
@@ -85,9 +131,25 @@ export function scrieSvg(v: VectoriFoaie, grosime = 0.1, pagina?: Cutie): string
     const din = v.entitati.filter((e) => e.strat === s);
     if (din.length === 0) continue;
     const cote = s === 'COTE' ? v.stratCote : undefined;
-    const nume = cote?.nume ?? s, culoare = cote?.culoare ?? CULORI_SVG[s];
-    linii.push(`<g id="${nume}" inkscape:groupmode="layer" inkscape:label="${nume}" fill="none" stroke="${culoare}" stroke-width="${nr(cote?.grosime ?? grosime)}">`);
+    // Straturile laserului, cu stilul profilului programului (ADR 0391 §4): numele, culoarea, grosimea.
+    const stil = LASER.has(s) ? v.stilLaser : undefined;
+    const sl = s as StratLaser;
+    const nume = cote?.nume ?? (stil ? stil.nume[sl] : s), culoare = cote?.culoare ?? (stil ? stil.culori[sl] : CULORI_SVG[s]);
+    linii.push(`<g id="${nume}" inkscape:groupmode="layer" inkscape:label="${nume}" fill="none" stroke="${culoare}" stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">`);
     const pe = LASER.has(s) ? ` stroke="${culoare}"` : '';
+    if (s === 'GRAVARE' && stil?.gravareUmpluta) {
+      // Gravarea umplută (ADR 0391 §5): contururile închise ale fiecărei operații (cu insulele ei) într-o cale par-impar, fără
+      // linie; două operații suprapuse nu se anulează. O cale deschisă rămâne linie.
+      for (const grupa of peGrupeUmplere(v, din)) {
+        const { inchise, deschise } = subcai(grupa);
+        if (inchise.length > 0) {
+          linii.push(`<path d="${inchise.map((g) => subcaleSvg(g, H)).join('')}" fill="${culoare}" fill-rule="evenodd" stroke="none"/>`);
+        }
+        for (const g of deschise) linii.push(`<path d="${subcaleSvg(g, H)}"${pe}/>`);
+      }
+      linii.push('</g>');
+      continue;
+    }
     for (const e of din) {
       linii.push(e.fel === 'cerc'
         ? `<circle cx="${nr(e.centru.x)}" cy="${nr(H - e.centru.y)}" r="${nr(e.raza)}"${pe}/>`

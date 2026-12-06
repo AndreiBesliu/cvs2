@@ -20,10 +20,13 @@ import { conturElement } from '../model/forme.ts';
 import { esteGaura } from '../model/incrustatie.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { scrieDxf } from './dxfExport.ts';
+import { scriePdf } from './pdfExport.ts';
+import { profilLaser, stilDinProfil, type FormatProfil, type ProfilLaser } from './profilLaser.ts';
+import { scrieZip } from './scrieZip.ts';
 import { CULORI_SVG, scrieSvg } from './svgExport.ts';
-import { vectoriFoaie, type Entitate, type VectoriFoaie } from './vectori.ts';
+import { vectoriFoaie, type Entitate, type StratLaser, type VectoriFoaie } from './vectori.ts';
 
-export type StratLaser = 'GRAVARE' | 'MARCARE' | 'TAIERE';
+export type { StratLaser } from './vectori.ts';
 /** Ordinea în care se scriu (și în care le face laserul): gravarea, marcarea, tăierea. */
 export const STRATURI_LASER: readonly StratLaser[] = ['GRAVARE', 'MARCARE', 'TAIERE'];
 /** Culorile straturilor laserului (ADR 0390 §3), aceleași cu ale scriitorilor. */
@@ -92,9 +95,11 @@ export function rezumatLaser(doc: Document, indexFoaie: number, schimbari: Schim
 }
 
 /**
- * Câtă muncă primește judecata imbricării: fiecare pereche de contururi, vârfurile fiecărui contur măsurat și, pentru o cale
- * deschisă, corzile ei înmulțite cu vârfurile conturului (ca în rolurile piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s
- * pe 50 000 de dreptunghiuri identice). Ajunge pentru câteva mii de contururi tăiate; peste el, ordinea după aria cutiei.
+ * Câtă muncă primește judecata imbricării (ca în rolurile piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s pe 50 000 de
+ * dreptunghiuri identice): o unitate pe fiecare pereche de contururi și segmentele conturului măsurat pentru un contur închis;
+ * pentru o cale deschisă (`taieIn`), o unitate pe coardă, apoi, la o coardă care trece de cutia conturului, segmentele lui la
+ * atingeri și pașii înjumătățirii pe cubice, plus două unități pe segment pentru fiecare bucată judecată. Ajunge pentru câteva
+ * mii de contururi tăiate; peste el, ordinea după aria cutiei.
  */
 export const BUGET_LASER = 20_000_000;
 
@@ -313,6 +318,12 @@ export function vectoriLaser(doc: Document, indexFoaie: number, schimbari: Schim
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
   const ids: string[] = [];
   const contururi: Contur[] = [];
+  // Grupa umplerii (ADR 0391 §5): operația elementului (aceeași care îi dă stratul), în instanța lui.
+  const grupeUmplere: Record<string, string> = {};
+  for (const e of elementeFoaie(doc, indexFoaie)) {
+    const o = piese.get(e.piesa)?.operatii.find((x) => x.noduri.includes(e.nod));
+    if (o) grupeUmplere[e.idLume] = `${e.instanta}/${o.id}`;
+  }
   for (const e of elementeFoaie(doc, indexFoaie)) {
     if (faraContur(e.forma)) continue;
     if (strat(piese.get(e.piesa)?.operatii.find((o) => o.noduri.includes(e.nod))) !== 'TAIERE') continue;
@@ -324,26 +335,45 @@ export function vectoriLaser(doc: Document, indexFoaie: number, schimbari: Schim
   const pe = (s: StratLaser): Entitate[] => v.entitati.filter((e) => e.strat === s);
   const taiere = pe('TAIERE').map((e, k) => ({ e, k, r: loc.get(e.element) ?? 0 }))
     .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);
-  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere] };
+  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere], grupeUmplere };
 }
 
+/** Formatul de dinainte de profiluri (17.D↑b): SVG înseamnă profilul LightBurn, DXF profilul RDWorks. */
 export type FormatLaser = 'svg' | 'dxf';
 export type FisierLaser = {
   readonly nume: string;
   readonly tip: string;
+  /** Textul fișierului unic; la o arhivă (câte un fișier pe strat), gol. */
   readonly text: string;
+  /** Arhiva stocată, cu câte un fișier pe strat (ADR 0391 §6); lipsă: un singur fișier. */
+  readonly arhiva?: Uint8Array;
+  /** Fișierele, cu numele și textul lor: fișierul unic sau cele din arhivă, în ordine. */
+  readonly fisiere: readonly { readonly nume: string; readonly text: string }[];
   readonly entitati: number;
   readonly straturi: number;
 };
 
-/** Fișierul laserului al foii: SVG (LightBurn) sau DXF (RDWorks, și LightBurn), cu straturile schimbate de fereastră. */
-export function exportaLaser(doc: Document, indexFoaie: number, format: FormatLaser, schimbari: SchimbariLaser = {}): FisierLaser {
-  const v = vectoriLaser(doc, indexFoaie, schimbari);
-  return {
-    nume: `cncvs2-laser-foaia-${indexFoaie + 1}.${format}`,
-    tip: format === 'svg' ? 'image/svg+xml' : 'application/dxf',
-    text: format === 'svg' ? scrieSvg(v) : scrieDxf(v),
-    entitati: v.entitati.length,
-    straturi: new Set(v.entitati.map((e) => e.strat)).size,
-  };
+const TIP: Readonly<Record<FormatProfil, string>> = { svg: 'image/svg+xml', dxf: 'application/dxf', pdf: 'application/pdf' };
+
+/**
+ * Fișierul laserului al foii, pentru programul dat de profil (ADR 0391): formatul, culorile și numele straturilor, grosimea,
+ * gravarea umplută, un fișier sau câte unul pe strat (o arhivă stocată, `1-GRAVARE.svg`, …, doar straturile cu forme), cu
+ * straturile schimbate de fereastră. Un format scris (`'svg'`, `'dxf'`) e profilul LightBurn, respectiv RDWorks.
+ */
+export function exportaLaser(doc: Document, indexFoaie: number, profil: FormatLaser | ProfilLaser, schimbari: SchimbariLaser = {}): FisierLaser {
+  const p = typeof profil === 'string' ? profilLaser(profil === 'svg' ? 'lightburn' : 'rdworks')! : profil;
+  const v: VectoriFoaie = { ...vectoriLaser(doc, indexFoaie, schimbari), stilLaser: stilDinProfil(p) };
+  const scrie = (x: VectoriFoaie): string => (p.format === 'svg' ? scrieSvg(x) : p.format === 'dxf' ? scrieDxf(x) : scriePdf(x));
+  const baza = `cncvs2-laser-foaia-${indexFoaie + 1}`;
+  const entitati = v.entitati.length, straturi = new Set(v.entitati.map((e) => e.strat)).size;
+  if (p.fisiere === 'unul') {
+    const nume = `${baza}.${p.format}`, text = scrie(v);
+    return { nume, tip: TIP[p.format], text, fisiere: [{ nume, text }], entitati, straturi };
+  }
+  const fisiere = STRATURI_LASER.filter((s) => v.entitati.some((e) => e.strat === s)).map((s, k) => ({
+    nume: `${k + 1}-${p.nume[s]}.${p.format}`, text: scrie({ ...v, entitati: v.entitati.filter((e) => e.strat === s) }),
+  }));
+  const z = scrieZip(fisiere.map((f) => ({ nume: f.nume, octeti: new TextEncoder().encode(f.text) })));
+  if (!z.ok) throw new Error(`arhiva laserului: ${z.motiv}`);
+  return { nume: `${baza}.zip`, tip: 'application/zip', text: '', arhiva: z.octeti, fisiere, entitati, straturi };
 }

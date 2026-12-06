@@ -18,8 +18,9 @@ exportul pune câte un fișier pe freză, pe contractul GRBL 1.1. Ordinea tăier
 ghilotina, are profilele exterioare ale celor patru dreptunghiuri înlocuite de „Taie cu ghilotina”, ca în aplicație; liniile ei
 sunt despărțiri, deci vin ultimele, cu freza plată.
 
-**Restul etapei 17** (burghiele multiple, exportul pentru laser) își pune părțile pe aceeași foaie (sau pe una mai mare), în
-feliile lor. Fișa crește odată cu ele.
+**Restul etapei 17:** burghiele multiple își pun partea pe aceeași foaie (sau pe una mai mare), în felia lor. **Exportul pentru
+laser** (ADR 0390) are o bucată a lui, de placaj de 3 mm, tăiată pe laser: [Partea laserului](#partea-laserului), la capătul
+fișei.
 
 ## Ce îți trebuie
 
@@ -159,3 +160,100 @@ mai adâncă la cea dinafară: ajustarea, cele două linii pe x = 163, linia pe 
   grosimea măsurată.
 - **D, o piesă mișcată la ultima trecere:** banda nu ține; urechile pe linii drepte sunt o felie a lor.
 - **Timpul:** față de estimare, pe setările mașinii tale (`$$`).
+
+## Partea laserului
+
+**Ce probează:** exportul pentru laser (ADR 0390, feliile 17.D↑a–17.D↑b-3; programele, ADR 0391, felia 17.D↑f), pe laserul
+tău (Ruida, CO2), cu LightBurn sau RDWorks:
+- **straturile pe culori:** roșu taie, albastru marchează, negru gravează; programul laserului le pune fiecare pe stratul ei,
+  fără „cea mai apropiată” (ADR 0390 §3);
+- **ordinea tăierii:** gaura și fanta înaintea conturului piesei, ca piesa să nu se miște înainte (ADR 0390 §4);
+- **tăietura fasciculului:** laserul taie pe linia desenului, fără decalaj, deci piesa iese mai mică și gaura mai mare cu
+  lățimea tăieturii. Din ea afli cât pui la „Kerf offset” în LightBurn.
+
+Fișierele sunt scrise de aplicație pe drumul ei (`test/placi/placa-17/laser.ts`): documentul trece prin ușa aplicației, iar
+exportul e cel al cartonașului „Laser” din fereastra „Exportă”, fără nicio schimbare de strat, cu programul **LightBurn**
+(SVG-ul) și **RDWorks (Ruida)** (DXF-ul). Pe aceste fișiere,
+`test/unit/placa17.laser.test.ts` citește straturile, culorile, formele și ordinea cu un cititor al lui, față de valorile de mai
+jos. Asta nu se poate dovedi fără laser: cum citește programul tău culorile, lățimea tăieturii și ce face puterea pe placaj.
+
+### Ce îți trebuie
+
+- O bucată de **placaj de 3 mm**, de cel puțin **100 × 80 mm**.
+- Setările laserului pentru placajul de 3 mm (din biblioteca ta de materiale): o tăiere prin el, o linie arsă care nu-l
+  trece, o umplere.
+- Un șubler.
+
+### Piesa
+
+O etichetă de 60 × 40, cu colțul în (20, 20). Coordonatele sunt pe bucată (zero în colțul stânga-jos), în mm.
+
+| Ce | Unde | Stratul | Pe hârtie |
+|---|---|---|---|
+| conturul | dreptunghiul de la x 20 la 80, de la y 20 la 60 | Tăiere (roșu) | profil exterior prin foaie |
+| gaura | cercul Ø20 cu centrul în (50, 40) | Tăiere (roșu) | profil interior prin foaie |
+| fanta | linia de la (65, 10) la (65, 30): pornește la 10 sub piesă și intră 10 în ea | Tăiere (roșu) | tăietură pe linie prin foaie |
+| marcajul | dreptunghiul de 12 × 10, de la x 25 la 37, de la y 45 la 55 | Marcare (albastru) | profil pe linie de 0,3 |
+| gravura | pătratul de 10 × 10, de la x 66 la 76, de la y 42 la 52 | Gravare (negru) | buzunar de 0,3 |
+
+În fișier, straturile vin în ordinea gravare, marcare, tăiere, iar pe stratul tăierii: gaura, fanta, apoi conturul.
+
+### Fișierele
+
+| Fișierul | Pentru | Entități | SHA-256 |
+|---|---|---:|---|
+| [placa-17-laser.svg](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-laser.svg) | LightBurn | 5, pe 3 straturi | `896f7a715b894b465429eaba81cf0855a0e5f31d1cfc2214906d914ce8ecc52a` |
+| [placa-17-laser.dxf](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-17/placa-17-laser.dxf) | RDWorks (și LightBurn) | 5, pe 3 straturi | `8a738b4482d2f7bb146d3d36307e9f90d36a68ad6e6fe4d88c232f732166b29d` |
+
+Din aplicație ies aceiași octeți când alegi la „Programul laserului” **LightBurn** (SVG-ul) sau **RDWorks (Ruida)**
+(DXF-ul). Cu alt program (LaserGRBL, xTool, Glowforge, driverul de imprimare, Personalizat), formele sunt aceleași, dar
+fișierul diferă (alt format, altă linie, câte un fișier pe strat), deci amprenta nu se mai potrivește. Ca să verifici că
+fișierul e exact acesta, rulează în dosarul lui:
+
+```powershell
+Get-FileHash .\placa-17-laser.svg -Algorithm SHA256
+```
+
+### Cum o tai
+
+1. Deschide `placa-17-laser.svg` în LightBurn (sau `placa-17-laser.dxf` în RDWorks). **Fără „Kerf offset”** pe stratul roșu:
+   placa măsoară chiar tăietura.
+2. Uită-te întâi la straturi: trebuie să fie exact trei, negru, albastru și roșu, fiecare cu forma lui din tabelul de mai sus.
+   Dacă programul a unit două culori pe un strat sau a pus o formă pe altul, oprește-te și spune-mi (culorile nu se potrivesc
+   cu paleta lui; de aici vine întrebarea din ADR 0390 §3).
+3. Pune setările: roșu, tăiere prin placaj (linie); albastru, linie arsă slab; negru, umplere. Tăierea (roșu) trebuie să fie
+   **ultima** în lista straturilor. Dacă optimizarea ordinii e pornită, lasă formele dinăuntru întâi (sau ordinea din fișier).
+4. Prinde placajul plat pe grătar și taie.
+
+### Ce măsori
+
+`k` e lățimea tăieturii: o afli din piesă și din gaură, iar cele două trebuie să dea același `k`.
+
+| Cota | Unde | Valoarea | Toleranța |
+|---|---|---:|---:|
+| lățimea piesei | latura de jos și cea de sus | 60,00 − k | ±0,1 |
+| înălțimea piesei | latura din stânga și cea din dreapta | 40,00 − k | ±0,1 |
+| diametrul găurii | pe X și pe Y | 20,00 + k | ±0,1 |
+| marginea dintre gaură și piesă | stânga și dreapta | 20,00 − k, egale între ele | ±0,1 |
+| marginea dintre gaură și piesă | jos și sus | 10,00 − k, egale între ele | ±0,1 |
+| fanta | de la latura de jos a piesei, în sus | 10,00 | ±0,2 |
+| fanta | lățimea | k | — |
+| marcajul | pe față; pe spatele plăcii nu se vede | o linie de 12 × 10 | — |
+| gravura | pe față | un pătrat de 10 × 10, umplut uniform | — |
+
+Pe hârtie: fasciculul ia k / 2 de fiecare parte a liniei, deci conturul strânge piesa cu k pe fiecare axă, iar gaura crește
+cu k. Fanta merge de la y = 10 la y = 30, iar și latura piesei, și capătul fantei se mută cu k / 2, deci în piesă rămâne
+exact 10.
+
+### Ce devin măsurătorile
+
+- **k:** pune la „Kerf offset” al stratului roșu k / 2 (LightBurn decalează în afară la contur și înăuntru la gaură). Dacă `k`
+  din piesă și `k` din gaură diferă cu peste 0,05, spune-mi amândouă: fasciculul nu e rotund sau focalizarea nu e bună.
+- **Marginile găurii inegale (peste 0,1):** piesa s-a mișcat până la tăierea găurii, deci ordinea din fișier nu s-a păstrat
+  (sau placajul nu stă plat). Spune-mi și ce ordine arăta programul laserului.
+- **Fanta mai scurtă sau strâmbă:** piesa a căzut sau s-a mișcat înaintea fantei: tot ordinea.
+- **Marcajul a trecut prin placaj, sau gravura a ars până la capăt:** puterea straturilor albastru și negru; spune-mi
+  valorile cu care a ieșit bine, le trec în fișă.
+- **Culorile:** spune-mi pe ce straturi (numerele paletei) le-a pus programul tău; de aici rămâne sau se schimbă §3. Până
+  atunci, dacă le pune greșit, alege la „Programul laserului” **Personalizat** și schimbă culoarea stratului în tabel; spune-mi
+  culorile cu care a mers, le trec în profilul lui (ADR 0391, „De verificat pe programul owner-ului”).

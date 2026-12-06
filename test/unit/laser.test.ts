@@ -233,12 +233,33 @@ const caleDin = (v: readonly { x: number; y: number }[]): Contur => ({ inchis: f
 const caleXY = (...v: [number, number][]): Contur => caleDin(v.map(([x, y]) => ({ x, y })));
 
 /** Eșantionajul dens: un punct al căii, din 4 000 pe fiecare coardă, la peste 1e-6 de margine și înăuntru. */
-function taieInDens(cale: readonly { x: number; y: number }[], c: Contur): boolean {
+/** Judecata unui punct, în eșantionajul dens: înăuntru și la peste 1e-6 de margine. */
+type Judecata = (m: { x: number; y: number }) => boolean;
+/** Judecata aplicației (`distantaLaContur`, `inRegiune`), doar pentru lentilele din cubice. */
+const judecataAplicatiei = (c: Contur): Judecata => (m) => distantaLaContur(m, c) > 1e-6 && inRegiune(m, [c]);
+/** Judecata probei pe un poligon (recenzia lui 17.D↑b-3, mărunțișul 3): par-impar și distanța exactă la fiecare latură. */
+function judecataPoligonului(v: readonly { x: number; y: number }[]): Judecata {
+  return (m) => {
+    let par = false, d = Infinity;
+    for (let k = 0; k < v.length; k++) {
+      const a = v[k]!, b = v[(k + 1) % v.length]!;
+      if ((a.y > m.y) !== (b.y > m.y) && m.x < a.x + ((m.y - a.y) * (b.x - a.x)) / (b.y - a.y)) par = !par;
+      const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+      const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((m.x - a.x) * dx + (m.y - a.y) * dy) / l2));
+      d = Math.min(d, Math.hypot(m.x - a.x - t * dx, m.y - a.y - t * dy));
+    }
+    return par && d > 1e-6;
+  };
+}
+/** Judecata probei pe un cerc: distanța la centru. */
+const judecataCercului = (cx: number, cy: number, raza: number): Judecata => (m) => raza - Math.hypot(m.x - cx, m.y - cy) > 1e-6;
+
+/** Eșantionajul dens: 4 000 de puncte pe fiecare coardă a căii, judecate fiecare; cele de pe margine nu taie. */
+function taieInDens(cale: readonly { x: number; y: number }[], judeca: Judecata): boolean {
   for (let k = 1; k < cale.length; k++) {
     const a = cale[k - 1]!, b = cale[k]!;
     for (let j = 1; j < 4000; j++) {
-      const m = { x: a.x + ((b.x - a.x) * j) / 4000, y: a.y + ((b.y - a.y) * j) / 4000 };
-      if (distantaLaContur(m, c) > 1e-6 && inRegiune(m, [c])) return true;
+      if (judeca({ x: a.x + ((b.x - a.x) * j) / 4000, y: a.y + ((b.y - a.y) * j) / 4000 })) return true;
     }
   }
   return false;
@@ -260,17 +281,20 @@ test('ordinea tăierii: o cale care intră în piesă, apoi merge pe o latură, 
 
 test('ordinea tăierii, pe proprietăți: aceeași judecată pe cale și pe inversa ei, și cât un eșantionaj dens (recenzia 47614420078)', () => {
   // Poligoane și cercuri la întâmplare, pe grila de 0,5 mm, și căi prin vârfurile lor, prin mijloacele laturilor (deci și
-  // de-a lungul laturilor) și prin puncte oarecare ale grilei.
+  // de-a lungul laturilor) și prin puncte oarecare ale grilei. Eșantionajul dens judecă poligoanele și cercurile cu funcțiile
+  // probei, nu cu ale aplicației; doar lentilele din cubice (un caz din cinci) trec prin `distantaLaContur` și `inRegiune`.
   let s = 20261206;
   const r = (): number => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const intreg = (a: number, b: number): number => a + Math.floor(r() * (b - a + 1));
   let inauntru = 0, afara = 0, peMargine = 0;
   for (let caz = 0; caz < 300; caz++) {
     let c: Contur;
+    let judeca: Judecata;
     let repere: { x: number; y: number }[];
     if (caz % 5 === 4) {
       const cx = intreg(2, 6), cy = intreg(2, 6), raza = intreg(1, 3);
       c = conturCerc(cx, cy, raza);
+      judeca = judecataCercului(cx, cy, raza);
       repere = [{ x: cx - raza, y: cy }, { x: cx + raza, y: cy }, { x: cx, y: cy - raza }, { x: cx, y: cy + raza }, { x: cx, y: cy }];
     } else if (caz % 5 === 3) {
       // O lentilă din două cubice, între (x0, y) și (x1, y), umflată cu h în sus și în jos (vârful la 3h/4).
@@ -279,12 +303,14 @@ test('ordinea tăierii, pe proprietăți: aceeași judecată pe cale și pe inve
         { p: { x: x0, y }, s: { tip: 'C', c1: { x: x0 + 1, y: y + h }, c2: { x: x1 - 1, y: y + h } } },
         { p: { x: x1, y }, s: { tip: 'C', c1: { x: x1 - 1, y: y - h }, c2: { x: x0 + 1, y: y - h } } },
       ] };
+      judeca = judecataAplicatiei(c);
       repere = [{ x: x0, y }, { x: x1, y }, { x: (x0 + x1) / 2, y: y + 0.75 * h }, { x: (x0 + x1) / 2, y: y - 0.75 * h },
         { x: (x0 + x1) / 2, y }];
     } else {
       const n = intreg(3, 7);
       const v = Array.from({ length: n }, () => ({ x: intreg(0, 12) / 2, y: intreg(0, 12) / 2 }));
       c = { inchis: true, varfuri: v.map((p) => ({ p, s: LINIE })) };
+      judeca = judecataPoligonului(v);
       repere = [...v, ...v.map((p, k) => ({ x: (p.x + v[(k + 1) % n]!.x) / 2, y: (p.y + v[(k + 1) % n]!.y) / 2 }))];
     }
     const puncte: { x: number; y: number }[] = [];
@@ -296,7 +322,7 @@ test('ordinea tăierii, pe proprietăți: aceeași judecată pe cale și pe inve
     if (puncte.length < 2) continue;
     const dus = ordineTaiere([c, caleDin(puncte)])[0] === 1;
     const intors = ordineTaiere([c, caleDin([...puncte].reverse())])[0] === 1;
-    const dens = taieInDens(puncte, c);
+    const dens = taieInDens(puncte, judeca);
     const unde = `cazul ${String(caz)}: ${JSON.stringify(c.varfuri.map((x) => x.p))} / ${JSON.stringify(puncte)}`;
     assert.equal(dus, intors, `${unde}: alt rezultat pe inversă`);
     assert.equal(dus, dens, `${unde}: alt rezultat decât eșantionajul dens`);

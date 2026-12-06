@@ -26,6 +26,19 @@ export const STRATURI = [
   'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'COTE', 'GRAVARE', 'MARCARE', 'TAIERE',
 ] as const;
 export type Strat = (typeof STRATURI)[number];
+/** Straturile laserului (ADR 0390 §2): gravarea, marcarea, tăierea. */
+export type StratLaser = 'GRAVARE' | 'MARCARE' | 'TAIERE';
+/**
+ * Stilul straturilor laserului, dat de profilul programului (ADR 0391 §4): culoarea și numele fiecăruia în fișier, grosimea
+ * liniilor (mm) și gravarea ca o singură suprafață umplută par-impar (SVG, PDF; §5). Scriitorii îl citesc doar pe straturile
+ * laserului; fără el, fișierele exportului 2D rămân cele de dinainte.
+ */
+export type StilLaser = {
+  readonly culori: Readonly<Record<StratLaser, string>>;
+  readonly nume: Readonly<Record<StratLaser, string>>;
+  readonly grosime: number;
+  readonly gravareUmpluta: boolean;
+};
 
 export type VarfPolilinie = { readonly x: number; readonly y: number; readonly bulge: number };
 /**
@@ -77,7 +90,26 @@ export type VectoriFoaie = {
    * cotele ca linii și cifre. Celelalte formate nu-l citesc.
    */
   readonly dimensiuni?: { readonly definitii: readonly DefinitieCota[]; readonly stil: StilCota; readonly format: FormatCifre };
+  /** Stilul straturilor laserului (ADR 0391 §4); lipsă: culorile, numele și grosimea de dinainte. */
+  readonly stilLaser?: StilLaser;
+  /**
+   * Grupa umplerii fiecărui element (ADR 0391 §5): operația lui în instanța lui. Gravarea umplută face câte o cale par-impar pe
+   * grupă (o operație cu insulele ei), ca două operații suprapuse să nu se anuleze; lipsă: câte o grupă pe element.
+   */
+  readonly grupeUmplere?: Readonly<Record<string, string>>;
 };
+
+/** Entitățile pe grupele umplerii (ADR 0391 §5), în ordinea primei apariții; fără grupe, câte una pe element. */
+export function peGrupeUmplere(v: VectoriFoaie, din: readonly Entitate[]): Entitate[][] {
+  const grupe = new Map<string, Entitate[]>();
+  for (const e of din) {
+    const k = v.grupeUmplere?.[e.element] ?? e.element;
+    const g = grupe.get(k);
+    if (g) g.push(e);
+    else grupe.set(k, [e]);
+  }
+  return [...grupe.values()];
+}
 
 /** Rolul unei forme, după prima operație care o taie. */
 export function stratOperatiei(o: Operatie | undefined): Strat {

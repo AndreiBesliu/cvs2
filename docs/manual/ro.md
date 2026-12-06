@@ -2551,11 +2551,28 @@ curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
 
 ### Laserul
 
-Cartonașul **Laser** scrie foaia activă pentru programul unui laser (LightBurn sau RDWorks): un fișier de vectori, nu un
-program. Aplicația nu vorbește cu laserul și nu scrie puterea în fișier.
-- **Fișierul:** **SVG (LightBurn)**, implicit, sau **DXF (RDWorks)**; aceleași forme exacte ca la vectori, pe linia desenului
-  (decalajul fasciculului e setarea stratului în programul laserului).
-- **Straturile laserului**, fiecare cu culoarea lui pură, cum le citește programul laserului: **Tăiere** (roșu, taie prin
+Cartonașul **Laser** scrie foaia activă pentru programul unui laser: un fișier de vectori, nu un program. Aplicația nu
+vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași forme exacte ca la vectori, pe linia desenului
+(decalajul fasciculului e setarea stratului în programul laserului).
+- **Programul laserului** alege cum arată fișierul: formatul, culoarea și numele fiecărui strat, grosimea liniei, un fișier
+  sau câte unul pe strat și gravarea ca linie sau umplută. Rândul de sub listă le spune pe scurt, iar nota de sub el spune
+  ce citește programul și ce e de verificat pe al tău:
+  - **LightBurn** (implicit): SVG, linia de 0,1 mm, un fișier;
+  - **RDWorks (Ruida)**: DXF, cu culoarea exactă a fiecărui strat;
+  - **LaserGRBL**: o arhivă `.zip` cu câte un fișier pe strat (`1-GRAVARE.svg`, `2-MARCARE.svg`, `3-TAIERE.svg`, doar
+    straturile cu forme), de pornit pe rând: el nu desparte straturile după culoare;
+  - **xTool Creative Space**: SVG, câte un strat pe culoare;
+  - **Glowforge**: SVG, cu gravarea umplută (fiecare operație ca o suprafață, fără insulele ei), fiindcă Glowforge gravează
+    umplerea; două operații care se suprapun rămân suprafețe separate, deci locul comun se gravează, nu iese gol;
+  - **Driver de imprimare (Epilog, Trotec, Universal)**: PDF, cu liniile „hairline” (0,001″) și gravarea umplută; îl
+    deschizi în programul de desen și îl „tipărești” spre laser;
+  - **SVG general (Inkscape, Illustrator, CorelDraw)**: SVG, cu straturile ca grupuri Inkscape;
+  - **Personalizat**: reglezi tu **Formatul** (SVG, DXF, PDF), **Fișierele**, **Gravarea** (ca linie sau umplută; DXF-ul doar
+    ca linie), **Grosimea liniei (mm)** și, în tabelul straturilor, culoarea și numele fiecărui strat în fișier. O valoare
+    greșită se spune lângă câmp și oprește **Exportă**: culoarea e `#rrggbb`, numele are 1–31 de litere, cifre, `_` sau `-`,
+    două straturi nu pot avea aceeași culoare sau același nume, grosimea e între 0,001 și 1 mm.
+  Programul ales și Personalizatul rămân în acest browser, pentru toate proiectele; nu intră în proiect.
+- **Straturile laserului**, fiecare cu culoarea și numele din profilul programului (implicit, culorile pure): **Tăiere** (roșu, taie prin
   material), **Marcare** (albastru, o linie arsă, fără să taie) și **Gravare** (negru, umple suprafața dinăuntru). Tabelul
   spune câte forme are fiecare. În fișier vin în ordinea asta: gravarea, marcarea, apoi tăierea, iar la tăiere contururile
   dinăuntru înaintea celor de afară (ce cade dintr-o piesă se taie întâi; și o fantă care intră din margine).
@@ -2564,10 +2581,21 @@ program. Aplicația nu vorbește cu laserul și nu scrie puterea în fișier.
   teșirea și textura gravează. Lista de lângă fiecare fel îl mută pe alt strat sau îl scoate (**Nu iese**), **doar pentru
   acest export**: proiectul nu se schimbă. **Înapoi la straturile implicite** le pune la loc. Găurirea, relieful, modelul 3D
   și formele fără operație nu ies.
-- **Puterea, viteza și trecerile** le pui o dată în programul laserului (în LightBurn, în biblioteca de materiale), pe
+- **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe
   culoarea fiecărui strat.
+- **Gravarea umplută în LightBurn:** profilul LightBurn scrie fiecare formă a gravării ca o linie, iar umplerea o alegi tu pe
+  stratul gravării. LightBurn vede formele, nu operațiile din care vin. O insulă a unui buzunar (pe CNC rămâne neatinsă) și o
+  formă gravată în același buzunar (un V-carve, pe CNC săpat mai adânc) sunt pentru el la fel: două contururi închise, pe
+  același strat, unul în altul. Ies deci la fel, ori amândouă goale, ori amândouă gravate, oricum ai regla stratul. Ce se
+  știe:
+  - **Fill All Shapes at Once** (implicit) lasă gol unde două forme ale stratului se suprapun. Dă ce taie CNC-ul când
+    gravarea are insule (literele unui text, un buzunar cu insulă), dar nicio formă gravată peste alta.
+  - **Fill Shapes Individually** umple fiecare formă singură. E pentru forme care se suprapun doar în parte (două buzunare
+    care se ating); ce face cu o formă cuprinsă întreagă în alta e încă de verificat.
+  - Când gravarea are și insule, și forme gravate una peste alta, rezultatul de pe CNC îl dau azi doar programele care
+    primesc umplerea gata făcută, pe fiecare operație: **Glowforge** și **Driver de imprimare** (PDF).
 
-**Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg` sau `.dxf`) și spune câte entități are și pe câte straturi. O formă
+**Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg`, `.dxf`, `.pdf` sau `.zip`) și spune câte entități are și pe câte straturi. O formă
 făcută din curbe și linii poate ieși în mai multe entități, deci numărul poate trece de cel din tabel.
 
 ## Mașina

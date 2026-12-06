@@ -2391,19 +2391,70 @@ nav button[aria-pressed='true'] {
   min-height: var(--tinta);
 }
 
-/* Laserul (ADR 0390, felia 17.D↑b): fișierul, straturile și felurile, în tabele simple, cât fereastra de lată. */
-.dx-laser-fisier {
+/* Laserul (ADR 0390, felia 17.D↑b): programul (ADR 0391, felia 17.D↑f), straturile și felurile, în tabele simple, cât
+   fereastra de lată. */
+.dx-laser-program,
+.dx-laser-personalizat label {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-4);
-  margin: 0;
-  padding: 0;
-  border: 0;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
 }
 
-.dx-laser-fisier legend {
-  padding: 0;
+.dx-laser-program > span {
   font-weight: 600;
+}
+
+/* O listă cu nume lungi de programe nu lățește cartonașul: se strânge în rândul ei (pe telefon, cu fontul lat, trecea de ecran). */
+.dx-laser-program select,
+.dx-laser-personalizat select {
+  min-width: 0;
+}
+
+.dx-laser-personalizat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-2);
+  border: 1px solid var(--l-margine);
+  border-radius: 4px;
+}
+
+.dx-laser-personalizat legend {
+  padding: 0 var(--sp-1);
+  font-weight: 600;
+}
+
+.dx-laser-personalizat input[type="number"] {
+  width: 7rem;
+  min-height: var(--tinta);
+}
+
+.dx-laser-regleaza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: var(--sp-1);
+}
+
+.dx-laser-regleaza input {
+  min-height: var(--tinta);
+  max-width: 100%;
+}
+
+.dx-laser-regleaza input[type="color"] {
+  min-width: var(--tinta);
+  padding: 2px;
+}
+
+.dx-laser-regleaza input[type="text"] {
+  width: 10rem;
+}
+
+.dx-laser .eroare {
+  display: block;
+  color: var(--rosu);
 }
 
 .dx-laser table {

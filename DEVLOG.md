@@ -19451,6 +19451,42 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑f: profilurile programelor de laser (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, prin sesiunea principală: „Vreau sa pot exporta pentru laser pentru orice soft.” (întâi ADR 0391, apoi
+codul cu recomandările; felia înaintea fișei plăcii) și „Cum recomanzi” la întrebarea 6 din ADR 0390. **Started:** 06.12,
+09:46. **Completed:** 06.12, 12:40 (porțile în CI; a doua trecere, după completul căzut la lista de pe telefon; a treia, după recenzia 47633004840; documentele, după recenzia 47641725680).
+
+- **ADR 0391 propus** (șase întrebări, recomandat a la toate); răspunsul la întrebarea 6 trecut în ADR 0390 (17.D↑e rămâne
+  propus, nepornit).
+- **Profilurile:** LightBurn (implicit), RDWorks, LaserGRBL (câte un fișier pe strat, într-o arhivă), xTool, Glowforge
+  (gravarea umplută), driverele de imprimare (PDF, hairline, umplută), SVG general, Personalizat (ținut în browser). Modelul pur
+  `src/io/profilLaser.ts`; scriitorii SVG, DXF și PDF iau stilul doar pe straturile laserului; LightBurn și RDWorks, octet cu
+  octet ca înainte.
+- **Fereastra:** „Programul laserului” în cartonașul „Laser”, cu rezumatul, nota, câmpurile Personalizatului și problemele lângă
+  câmp; manualul, în ambele limbi; fișa plăcii 17 spune programele.
+- **Probele:** `laser.profiluri.test.ts` (12), oracolul Python (`verifica_profiluri`, `verifica_suprapuse`), `export.laser.spec.ts` (3).
+- **Recenzia 47633004840:** gravarea umplută pe operație (două operații suprapuse se anulau într-o singură cale pe strat), cu proba și oracolul întâi; Personalizatul cu grosimea golită nu se mai pierde; proba distanței până la fantă în placa 17.
+- **Otrăvurile:** `17.D-f.py`, 40 / 40, plus martorul, și șase date de mână oracolului Python; ancorele mutate în `17.D-a.py` și `17.D-b.py`, reluate.
+- **Recenzia 47641725680** (doar documente): sfatul LightBurn din manual promitea ce exportul nu poate da (o insulă și o formă
+  gravată în același buzunar sunt, pentru LightBurn, la fel); manualul și ADR 0391 §5 spun acum ce se știe, ce e de verificat
+  și că doar Glowforge și driverele dau azi rezultatul CNC-ului pe gravări cu amândouă; gruparea pe operație în SVG-ul LightBurn,
+  propusă (întrebarea 7); comentariul corpusului suprapus mutat după `CORPUS_LASER`; cifrele vechi îndreptate.
+
+## 2026-12-06 — 17.D↑c: partea laserului a plăcii 17 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, la raportul lui 17.D↑b-3: „17.D↑c rămâne după unire” (unirea 142, `b2662bd0`), cu „continua,
+testez mai tarziu” al owner-ului. **Started:** 06.12, 09:23. **Completed:** 06.12, 09:45 (porțile în CI).
+
+- **Placa:** placaj de 3 mm, 100 × 80, o etichetă de 60 × 40 cu gaura Ø20 și o fantă din margine (tăiere, înaintea
+  conturului), un marcaj (marcare) și o gravură (gravare); fișa în `docs/etape/placa-17.md`, „Partea laserului”: lățimea
+  tăieturii `k` măsurată de două ori, „Kerf offset”, marginile găurii și fanta pentru ordine.
+- **Fișierele:** `test/placi/placa-17/laser.ts` (ușa, apoi `exportaLaser`), `placa-17-laser.svg` și `.dxf`; proba
+  `placa17.laser.test.ts` (aurul, apoi un cititor al probei față de valorile pe hârtie).
+- **Mărunțișurile recenziei 47622009955:** comentariul bugetului; eșantionajul dens judecă poligoanele și cercurile cu funcțiile
+  probei; limita de 1e-6, spusă în ADR 0390.
+- **Otrăvurile:** `17.D-c.py`, 7 / 7, plus martorul.
+
 ## 2026-12-06 — 17.D↑b-3: judecata căii deschise rescrisă, aceeași în ambele sensuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia 47614420078 a lui 17.D↑b-2 (piesa în S, din nou dependent de sens): „Te rog nu mai
