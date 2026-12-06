@@ -2211,9 +2211,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   alegere, „Gol, cu tuburi”: forma se golește pe dedesubt doar sub celulele întregi de 7,8 mm de pe grila știfturilor,
   până la 1 mm sub fața de sus (forma are cel puțin 3,1 mm), cu un tub între patru celule și un știft mic unde încap
   doar două; câte o prindere `locas` pe fiecare celulă. Implicit rămâne „Plin”, piesa de azi, la octet. Doar pachetul
-  extensiei; următoarea versiune, 18.60.0, următorul ADR al liniei, 0344. 3.Cw-2 (cele două mărunțișuri ale recenziei:
-  fâșia de 0,2 mm dintre celule, proba octet cu octet a locașurilor) pornește la cuvântul owner-ului. Proba pe
-  imprimantă, la owner.
+  extensiei; următorul ADR al liniei, 0344. **3.Cw-2 (Easy 3Draw 18.60.0)** gata pe 06.12, la „continua cu felia
+  urmatoare din nota liniei” al owner-ului, unită în `main` pe 06.12 (`c2922541`, PR-ul `AndreiBesliu/cvs2#138`): două
+  celule vecine își unesc golul doar unde fâșia dintre ele e toată în material (altfel rămâne peretele), iar tubul din
+  nodul a patru celule doar unde nodul e întreg (altfel un stâlp), deci o fantă sau o gaură pe linia dintre celule nu
+  mai deschide plasa; fără tăieturi, golul iese octet cu octet ca în 18.59.0, iar „Plin” și „Cu locașuri”, ca în 18.58.0
+  (amprentele a 12 forme, față de motorul de atunci). Următoarea versiune, 18.61.0. Proba pe imprimantă, la owner.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2758,6 +2761,50 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, după-amiaza (a o sută patruzeci și opta unire din cloud): **3.Cw-2, golul care nu iese din formă (Easy
+  3Draw 18.60.0), unită în `main`** (sesiunea principală, ramura `unire-0612g`, din `09f4a0b9`). Linia atelierului,
+  `2a4155ec`, PR-ul `AndreiBesliu/cvs2#138` (ADR 0343, precizarea; cele două mărunțișuri ale recenziei 47548121041),
+  unită în `c2922541`. Recenzia 47655038542 (1,17 $): nimic de raportat. Otrăvurile 16 / 16. Porțile, pe `2a4155ec`:
+  rapidele 47651098627, 47651121690 și completul 47651091240, verzi; unirea diferă de el doar prin documente. Doar
+  pachetul extensiei: aplicația, documentul și serverul, neatinse. **Cele trei uniri de dinainte (144–146) sunt doar
+  documente:** ADR 0183 propus (`46d923fc`), ADR 0400 propus (`2fad8259`) și la zi (`cbb42bca`), fiecare cu răspunsurile
+  owner-ului scrise în registru. **Laserul în felii pe Z (17.D↑d-1…d-2, `a462b797`) nu e unit:** linia l-a retras
+  singură (feliile ieșeau după stratul tăierii, deci un program care urmează ordinea din fișier decupa piesa înaintea
+  gravurii) și îl repară; recenzia pornită pe el a fost oprită. **La owner, o alegere a liniei:** când relieful lipsește
+  din browser, „Exportă” e oprit, cu motivul spus (cealaltă variantă: fișierul fără felii, cu avertisment).
+- 06.12.2026, după-amiaza: **catalogul abonamentelor din `/admin`, răspunsurile owner-ului (ADR 0400 §G, Q8–Q11)**.
+  ADR-ul la zi (`94ab9149`, PR-ul `AndreiBesliu/cvs2#139`) e în `main` (unirea 146, `cbb42bca`): catalogul stă în
+  Firestore, scris prin callable-ul `administreazaAbonamentele`, cu versiune, istoric și audit, iar serverul îl duce în
+  Stripe (un preț schimbat = un preț nou, cel vechi arhivat; reducerile ca Coupon și Promotion Code). Răspunsurile: la o
+  schimbare de preț, **abonații existenți își păstrează prețul vechi** (mutarea lor, o acțiune separată, cu confirmare);
+  la o schimbare a conținutului unui nivel, răspunsul lui: „Li se modifica accesul si sunt atentionati ca planul lor
+  ofera altceva acum” (schimbarea se aplică tuturor abonaților, care sunt anunțați; un nivel cu abonați se ascunde, nu
+  se șterge); **coduri promoționale și reduceri puse pe un cont anume**; catalogul îl scrie **o permisiune nouă,
+  „Abonamente: administrează”**, nu doar owner-ul. Linia pornește 29.A↑a (partea pură, în `shared/`).
+- 06.12.2026, la prânz: **abonamentele, răspunsurile owner-ului la ADR 0400** (cele două formulare, în sesiunea
+  principală). ADR-ul, propus de linia Abonamentelor (`dc8b9f81`, PR-ul `AndreiBesliu/cvs2#137`), e în `main` ca
+  document (unirea 145, `2fad8259`): o legătură proprie cu Stripe (callable-ul `abonament`, webhook-ul `stripeWebhook`,
+  dreptul doar pe server), nu extensia. Răspunsurile: **trei niveluri, cu prețurile ediției întâi** (Hobby 9,99 / 99,99,
+  Pro 19,99 / 199, Atelier 49,99 / 499, în EUR); **ce conține fiecare, ca propunerea liniei** (Hobby: desenul, CAM-ul
+  2D, G-code GRBL, vectorii, senderul, o foaie pe export; Pro: plus relieful și 3D din modele, incrustațiile, mai multe
+  foi, biblioteca în cont, toate posturile; Atelier: plus mai mulți oameni sau mașini și răspuns prioritar; proba de 14
+  zile, ca Atelier); **„Abonamentul…” în meniul contului**; **1 zi de grație** la o plată eșuată, setabilă din admin
+  (răspunsul lui, în locul celor 7 recomandate), apoi „expirat”; pe live, până la CAEN, **panoul cu „Plata vine în
+  curând”**, cardurile de test doar pe test; **acum doar factura Stripe**, e-Factura cu firma. La extensia de pe live,
+  owner-ul a scris: „Vreau o varianta prin care eu pot aplica ori reduceri ori alte modificari de preturi, sau de
+  adaugarea unor 'produse' noi. As vrea sa fac asta din adminul nostru, fara sa intru in Stripe de fiecare data.” Deci
+  extensia rămâne neatinsă până la comutare, iar catalogul (prețurile, reducerile, produsele noi) se administrează din
+  `/admin`, sincronizat cu Stripe din server: linia îl adaugă în ADR 0400, cu întrebările care ies de aici, înaintea
+  codului (29.A↑a).
+- 06.12.2026, la prânz: **transformarea traseelor, ADR 0183 acceptat cu recomandările** (formularul celor patru
+  întrebări, în sesiunea principală: „Prin piesa lui”, „Sensul păstrat”, „Ordinea de azi + „Unește cu freza lui””, „Ca
+  azi”, adică 1a–4a). Traseul se transformă prin piesa lui, din locul traseului (clic pe traseu alege piesa; mutarea,
+  rotirea, oglindirea și copierea cu comenzile de azi), cu calculul refolosit între copiile rigide fără oglindire, doar
+  pentru viteză; documentul nu se schimbă. Oglindirea păstrează sensul de tăiere; unirea e ordinea de azi plus „Unește
+  cu freza lui”; copiile care se ating se refuză la export, cele care ies din foaie se spun. ADR-ul, propus de linia
+  tăierii (`9ef67848`, PR-ul `AndreiBesliu/cvs2#136`), e în `main` ca document (unirea 144, `46d923fc`). Feliile: 10.5↑a
+  (oracolul pe IR întâi; mișcă mașina), 10.5↑b (bara traseului), 10.5↑c (fișa plăcii 10, partea traseelor); traseul
+  separat de desen și „Repetă pe masă” nu se fac acum.
 - 06.12.2026, la prânz: **live abia după legătura cu Stripe și panoul de abonamente; o linie nouă, Abonamentele
   (29.A↑)**. Owner-ul a scris în sesiunea liniei cotelor „merge pe live acum”. Linia n-a publicat nimic: ar fi prima
   publicare pe live, care înlocuiește aplicația veche de pe cncvectorstudio.com, iar plăcile 1 și 2 nu sunt tăiate,

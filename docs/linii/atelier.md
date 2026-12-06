@@ -49,8 +49,10 @@ pe treaptă, 3B și butonul din ambele locuri. Feliile 3.Cs–3.Cu pornesc de ai
 05.12 („porneste si celelalte sesiuni”, apoi „si astea 3?”), cu recomandările aplicate; acceptat cu „ok, mergem cu
 recomandările”; unită în `main` pe 05.12 (`efaf26fb`, `AndreiBesliu/cvs2#124`).** **3.Cw (fundul gol, cu tuburi, pe forma
 din cvs2, ADR 0343; 18.59.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (05.12), cu recomandările
-aplicate.**
-Versiunea următoare a pachetului: 18.60.0._
+aplicate; unită în `main` pe 05.12 (`44f0ddcc`, `AndreiBesliu/cvs2#126`).** **3.Cw-2 (golul nu iese din formă; cele două
+mărunțișuri din recenzia lui 3.Cw; ADR 0343, precizarea din 06.12; 18.60.0), la „continua cu felia urmatoare din nota
+liniei” al owner-ului (06.12).**
+Versiunea următoare a pachetului: 18.61.0._
 
 ## Numerele liniei
 
@@ -1157,3 +1159,41 @@ Versiunea următoare a pachetului: 18.60.0._
   de după (`3.Cv.py`, A08, P01, W02).
 - **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui (fișa etapei 3).
 
+## 3.Cw-2, gata (06.12, în cloud): golul nu iese din formă; plin și cu locașuri, octet cu octet (ADR 0343, precizarea)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (06.12, în sesiunea liniei), după
+  unirea lui 3.Cw: sesiunea principală pusese cele două mărunțișuri ale recenziei lui 3.Cw (47548121041) în felia următoare
+  a liniei, „cu proba întâi, la cuvântul owner-ului”.
+- **Ce face:** (1) două celule vecine își unesc golul doar unde bucata lui dintre ele e toată în material; altfel rămâne
+  peretele dintre ele, ca între două cărămizi puse alături, fără știftul mic; patru celule au tub doar unde nodul e unit și în
+  material, altfel un stâlp, cu știfturile mici între celulele unite. Înainte, o fantă mai îngustă de 0,2 mm pe linia dintre
+  două celule lăsa plasa deschisă (8 muchii fără pereche, pe fanta de 0,1), iar o gaură mică acolo ieșea plină jos. (2) Proba
+  „cu locașuri, cea din 18.58.0” compară acum chiar cu motorul din 18.58.0: amprentele a 12 forme de probă, cu și fără
+  știfturi, luate cu motorul scos din git; la fel fundul gol fără tăieturi, față de 18.59.0.
+- **Unde e:** motorul, `fundGol` (`inMaterial`: nicio margine a corpului sau a găurilor în bucată, pe `distMargineLinf` cu
+  axele scalate; `oriz`, `vert`, `noduri`; golul de azi când toate sunt unite, altfel grila deasă cu `contururi` pe
+  sub-celule și colțurile duse la d de liniile celulelor; tuburile pe `noduri`, știfturile mici pe `oriz` / `vert`). Probele:
+  `trenulet.fundGolForma.test.ts` (cinci noi și unul refăcut) și `ajutor-forma-cvs2.ts` (formele de probă și amprenta lor).
+- **Probele:** scrise întâi și văzute căzând pe motorul din 18.59.0 (fantele și găurile pe linia dintre celule, pe ambele
+  axe; gaura din nod; fanta doar pe rândul de jos; 40 de forme la întâmplare, din sămânță); amprentele, verzi pe motorul vechi
+  (sunt dovada, nu o probă care cade). Sonda locală: 600 de forme fără tăieturi, octet cu octet ca în 18.59.0; 1 200 cu
+  tăieturi (trei semințe), plasa închisă.
+- **Otrăvurile:** `3.Cw-2.py`, 16 / 16 (plus martorul, scăpat), din prima. C03 și C04 (bucata judecată întoarsă sau doar la
+  mijloc) le prinde doar proba la întâmplare; L01 și L02 (aceeași piesă, alți octeți) doar amprentele lui 18.58.0, deci proba
+  veche le scăpa; C09 (un singur drum) doar amprenta lui 18.59.0, cu dreptunghiul rotit. Ancorele mutate în `3.Cw.py` (F01,
+  F02, F03, F05) și `3.Cq.py` (M05), aduse pe codul nou și rulate din nou: prinse.
+- **Nu schimbă nicio piesă fără tăieturi:** fundul gol, plin și cu locașuri, octet cu octet ca înainte; o listă salvată nu se
+  schimbă.
+- **Easy 3Draw 18.60.0.** Versiunea următoare: 18.61.0.
+
+### Reguli și capcane (3.Cw-2)
+
+- **O probă „octet cu octet față de versiunea X” se ia cu motorul versiunii X, scos din git** (`git archive <commit>
+  extensii/trenulet/sursa`, cu `teste/incarca.js` al lui), iar amprenta se scrie în probă, cu commit-ul lângă ea; o amprentă
+  luată din codul de azi nu dovedește nimic (proba din 3.Cw compara forma de azi cu ea însăși). CI-ul are doar ultimul commit,
+  deci motorul vechi nu se citește la rulare.
+- **Aceeași geometrie nu înseamnă aceiași octeți:** grila deasă dădea același gol, dar la celulele care se ating doar în colț
+  conturul pornea din alt vârf (80 din 600 de forme la întâmplare). O schimbare care ar trebui să lase piesa la fel se probează
+  pe amprente și pe forme la întâmplare, față de motorul vechi.
+- **Un generator de forme la întâmplare nu face contururi care se încrucișează:** o gaură peste o fantă strică și piesa plină
+  de azi (nu e un defect al golului).

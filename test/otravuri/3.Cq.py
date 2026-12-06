@@ -19,7 +19,7 @@ o('M01', LG, 'const STIFT_FORMA_PERETE = 0.8;', 'const STIFT_FORMA_PERETE = 0;',
 o('M02', LG, 'const STIFT_FORMA_PERETE = 0.8;', 'const STIFT_FORMA_PERETE = 1.5;', 'forma', '1,5 mm în jurul știftului')
 o('M03', LG, 'nevoieSt = ef().stiftD / 2 + STIFT_FORMA_PERETE;', 'nevoieSt = ef().stiftD + STIFT_FORMA_PERETE;', 'forma', 'diametrul în loc de rază')
 o('M04', LG, '        if (dist(poli[k]!, q) < nevoie - 1e-9) return false;\n', '', 'forma', 'știfturile până la margine (fără distanță)')
-o('M05', LG, '      return n % 2 === 1;\n    };', '      return n > 0;\n    };', 'forma', 'știfturi și în găuri')
+o('M05', LG, '      return n % 2 === 1;\n    };\n    // pe o axă', '      return n > 0;\n    };\n    // pe o axă', 'forma', 'știfturi și în găuri')
 o('M06', LG, "        if (q[0] < a[0] - nevoie || q[0] > b[0] + nevoie || q[1] < a[1] - nevoie || q[1] > b[1] + nevoie) continue;", "        if (q[0] < a[0] || q[0] > b[0] || q[1] < a[1] || q[1] > b[1]) continue;", 'forma', 'cutia sărită fără marginea știftului (o gaură lângă știft nu mai contează)')
 # --- motorul: grila
 o('G01', LG, '    if (grila === "foaie") return puncte(linie(s / 2, x0, x1), linie(s / 2, y0, y1));', '    if (grila === "foaie") return puncte(linie(0, x0, x1), linie(0, y0, y1));', 'forma', 'grila foii pe 8k, nu pe 4 + 8k')

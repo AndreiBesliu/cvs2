@@ -19913,6 +19913,23 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
 - Completul pe `e9904157`, căzut la lista programului pe telefon (405 > 390 px), reparat de linie.
 - Pe test: `26069789` (unirea 142), proba de fum bună.
 
+## 2026-12-06 — Felia 3.Cw-2: golul nu iese din formă; plin și cu locașuri, octet cu octet (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cw).
+**Started:** 06.12, 14:13. **Completed:** 06.12, 14:50 (ora României).
+
+- **Cele două mărunțișuri din recenzia lui 3.Cw** (47548121041), puse de sesiunea principală în felia următoare a liniei.
+- **(1) Golul:** două celule vecine își unesc golul doar unde bucata lui dintre ele e toată în material; altfel peretele dintre
+  ele, fără știftul mic; tubul doar în nodurile unite și în material, altfel un stâlp. Fără nicio bucată tăiată, golul de
+  azi (octet cu octet ca 18.59.0); altfel, pe o grilă de două ori mai deasă. ADR 0343, precizarea din 06.12.
+- **(2) Proba „cea din 18.58.0”:** compară acum chiar cu motorul din 18.58.0 (amprentele a 12 forme, luate cu motorul scos
+  din git), iar fundul gol fără tăieturi, cu cel din 18.59.0.
+- **Probele**, scrise întâi și văzute căzând: fantele și găurile pe linia dintre celule, gaura din nod, fanta pe un rând,
+  40 de forme la întâmplare. Sonda locală: 600 de forme fără tăieturi, octet cu octet ca 18.59.0; 1 200 cu tăieturi, plasa
+  închisă. Un singur drum (doar grila deasă) dădea aceeași geometrie, dar alți octeți la celulele în diagonală: două drumuri.
+- **Otrăvurile:** `3.Cw-2.py`, 16 / 16 din prima (L01 și L02, doar octeți, le prind doar amprentele noi); ancorele mutate în
+  `3.Cw.py` (F01, F02, F03, F05) și `3.Cq.py` (M05), rulate din nou: prinse. Doar pachetul extensiei (Easy 3Draw 18.60.0).
+
 ## 2026-12-06 — Sesiunea principală: live după Stripe; linia Abonamentelor (Model: Claude Opus 5.5)
 
 **Prompt:** „merge pe live acum” (în linia cotelor), apoi aici „pentru live, vreau sa facem intai si legatura cu
@@ -19951,3 +19968,11 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
   oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
 
+## 2026-12-06 — Sesiunea principală: unirile 144–146 (documente) și 148 (3.Cw-2) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 06.12, 12:24. **Completed:** 06.12, 14:26.
+
+- Unirile 144 (ADR 0183), 145 și 146 (ADR 0400), doar documente, cu răspunsurile owner-ului în registru.
+- **`c2922541`** (3.Cw-2; `2a4155ec`, PR-ul `#138`), pe completul liniei (47651091240); recenzia 47655038542, curată.
+- `a462b797` (17.D↑d-1…d-2): unirea pregătită și recenzia 47654602010, oprite la retragerea liniei.
+- Pe test: `7c39ec31` (unirea 143), proba de fum bună.
