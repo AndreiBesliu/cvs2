@@ -19451,6 +19451,30 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑a-2: laserul, reparațiile din recenzia 47577853477 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 17.D↑a: trei probleme importante, fiecare cu proba întâi, plus mărunțișuri.
+**Started:** 05.12, 23:45. **Completed:** 06.12, 00:40 (porțile în CI).
+
+- **Stratul după adâncime:** profilul prin foaie taie, mai puțin adânc marchează; buzunarul prin foaie taie, mai puțin adânc
+  gravează; gaura incrustației taie (ADR 0390 §2, precizarea).
+- **Ordinea tăierii** (`ordineTaiere`): adâncimea și pentru căile deschise; candidații după cutii, munca sub buget, iar peste
+  buget ordinea după aria cutiei (tot dinăuntru în afară).
+- **Mărunțișurile:** straturile laserului nu mai sunt rezervate pentru cote; proba geometriei pe toate bucățile; contururile
+  amestecate, spuse în ADR; pragul la zi. **Otrăvurile:** `17.D-a2.py` 10 / 10, `17.D-a.py` mutată 16 / 16, 8 pe oracol.
+
+## 2026-12-05 — 17.D↑a: laserul ca export vectorial, straturile, SVG și DXF (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” al owner-ului pentru restul etapei 17 (prin sesiunea principală), după unirea lotului 17.A–C (unirea
+137). **Started:** 05.12, 22:05. **Completed:** 05.12, 23:15 (porțile în CI).
+
+- **`src/io/laser.ts`** (pur): stratul laserului din rolul CNC (tăiere, marcare, gravare; găurirea, relieful și formele fără
+  operație nu ies), vectorii exportului 2D cu acest strat, gravarea, marcarea, apoi tăierea dinăuntru în afară. Culorile pure:
+  roșu taie, albastru marchează, negru gravează (convenția laserelor și primele culori ale paletei LightBurn; precizarea în ADR
+  0390 §3). SVG cu culoarea și pe fiecare formă; DXF cu culoarea exactă (420). Exportul 2D, octet cu octet.
+- **Probele:** `laser.test.ts` (9) și oracolul independent Python `export2d_laser.py` (pas nou în jobul `oracol-export2d`).
+  **Otrăvurile:** `17.D-a.py`, 16 / 16, plus martorul; încă 5 date de mână oracolului, prinse.
+
 ## 2026-12-05 — 17.B↑a-2: reparațiile din recenzia 47557740877 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 17.A↑e–17.C↑d: o problemă importantă (benzile), cu proba întâi, plus două

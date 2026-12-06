@@ -105,6 +105,10 @@ jobs:
           gs -q -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pdfwrite -dCompressPages=false -sOutputFile=.tmp/export2d/cote-eps.pdf .tmp/export2d/cote.eps
           gs -q -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pdfwrite -dCompressPages=false -sOutputFile=.tmp/export2d/cote-text-eps.pdf .tmp/export2d/cote-text.eps
           python test/oracles-py/export2d_cote.py .tmp/export2d
+      # Laserul ca export vectorial (ADR 0390, felia 17.D↑a): `laser.svg` și `laser.dxf`, scrise tot de `export2d-corpus.ts`,
+      # recitite (ezdxf, cititorul XML) și comparate cu hârtia: straturile din rol, culorile, geometria, tăierea dinăuntru în afară.
+      - name: Laserul, recitit și comparat cu hârtia
+        run: python test/oracles-py/export2d_laser.py .tmp/export2d
       # Importul EPS și AI ≤ 8 (ADR 0115), pe aceleași unelte: generatorul trece fiecare fișier al corpusului prin Ghostscript
       # și îl recitește cu PyMuPDF față de hârtie; fișierele regenerate trebuie să fie chiar cele comise (`test/fixtures/eps`).
       - name: Corpusul importului EPS, prin Ghostscript, egal cu cel comis

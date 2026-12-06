@@ -127,7 +127,9 @@ export const SETARI_IMPLICITE: SetariCote = {
 
 /**
  * Numele straturilor exportului care nu pot fi ale cotelor: rolurile formelor și conturul foii (`STRATURI` din
- * `src/io/vectori.ts`, fără COTE; o probă le ține la fel) și stratul 0 al DXF-ului. DXF-ul nu deosebește literele mari.
+ * `src/io/vectori.ts`, fără COTE și fără straturile laserului; o probă le ține la fel) și stratul 0 al DXF-ului. DXF-ul nu
+ * deosebește literele mari. Straturile laserului (ADR 0390) nu sunt rezervate: exportul laserului nu scrie cote, iar un strat
+ * al cotelor ținut deja cu un nume ca TAIERE ar cădea altfel pe implicit fără niciun mesaj (recenzia 47577853477).
  */
 export const STRATURI_REZERVATE = ['0', 'EXTERIOR', 'INTERIOR', 'PE_LINIE', 'PE_O_PARTE', 'BUZUNAR', 'GAURIRE', 'FARA_OPERATIE', 'FOAIE'] as const;
 /** Cât de lung poate fi numele stratului cotelor. */
