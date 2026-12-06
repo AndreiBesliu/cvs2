@@ -184,6 +184,10 @@ test('Laser, programele (ADR 0391): Personalizat cu numele și culorile lui, pro
   await expect(page.locator('[data-laser="exporta"]')).toBeDisabled();
   await fisa(page).locator('input[data-laser-nume="MARCARE"]').fill('taiere');
   await expect(fisa(page).locator('[data-laser-problema="nume-TAIERE"]')).toHaveText('Două straturi au același nume.');
+  // Numele straturilor feliilor pe Z (ADR 0390 §5) nu se pot lua: ar fi două grupuri cu același id în SVG.
+  await fisa(page).locator('input[data-laser-nume="MARCARE"]').fill('FELIA-01');
+  await expect(fisa(page).locator('[data-laser-problema="nume-MARCARE"]')).toHaveText('Numele FELIA- cu cifre sunt ale feliilor pe Z.');
+  await expect(page.locator('[data-laser="exporta"]')).toBeDisabled();
   await fisa(page).locator('input[data-laser-nume="MARCARE"]').fill('Score_1');
   await expect(page.locator('[data-laser="exporta"]')).toBeEnabled();
   // DXF-ul nu umple: o gravare umplută trece singură pe linie, cu lista oprită, fără nicio problemă.
