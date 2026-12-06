@@ -1183,7 +1183,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`e10f083b`): calea legată la import poartă numele căii celei mai devreme din fișier; o legare reușită spune și
   punțile refuzate, la „Nelegate” (nu se întâlnesc, coliniare, nu încape, transformarea, degenerate); capetele pe
   aceeași dreaptă, spre gol, au refuzul `coliniare` („alege linia”) la prelungire, racordare și teșitură. Documentul
-  rămâne v40. Mesajul „Nelegate” nu are încă probă (recenzia): de luat în felia următoare a liniei.
+  rămâne v40. **10.3↑r-3 (mesajul „Nelegate”, probat)** gata pe 05.12, pe aceeași ramură, unită în `main` pe 05.12
+  (`a3f29c77`): fiecare numărătoare a mesajului are textul ei pe hârtie, în ambele limbi (`legare.text.test.ts`);
+  golurile prea mari pentru opțiunile legării, numărate dar nespuse până acum, se spun; numărătorile au plural („1
+  pereche”, „3 perechi”, „20 de perechi”), la cererea owner-ului din sesiunea liniei. Documentul rămâne v41; nimic pe
+  server.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2721,6 +2725,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, noaptea (a o sută patruzecea unire din cloud): **10.3↑r-3 (mesajul „Nelegate” probat, golurile prea mari
+  spuse, pluralele), unită în `main`** (sesiunea principală, ramura `unire-0512w`, din `e2e89e55`). Linia tăierii,
+  `e5358e0c`, PR-ul `AndreiBesliu/cvs2#130`, unită în `a3f29c77`: mărunțișul rămas din recenzia lui 10.3↑r-2 (textul din
+  `textLegare.ts` fără probă), cu numărătoarea `departe` spusă și pluralul cerut de owner („repara si „1 perechi””,
+  raportat de linie); otrăvurile 25 / 25 (10.3r). Recenzia (47577011273, 0,36 $), curată. Porțile: completul unirii
+  (47577064642), verde: unit 12 123 (12 111 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 259 / 1 259, funcțiile pe
+  emulatoare 146 / 146, paginile 64 / 64; pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125), totalul
+  1 096,2 / 1 200. Documentul, serverul și programul, neschimbate.
 - 05.12.2026, noaptea (a o sută treizeci și opta și a o sută treizeci și noua unire din cloud): **„3D din modele”:
   modelul în vederea 3D (20.1↑d-3) și reîncercarea fără buclă (20.1↑d-4), unite în `main`** (sesiunea principală, ramura
   `unire-0512v`, din `4a04cc85`). Linia „3D din modele”, `788bbefd` și `ad0d7854`, PR-ul `AndreiBesliu/cvs2#131`, unite
