@@ -19958,3 +19958,22 @@ owner”), după „ok, continua” al owner-ului.
 - **`c2922541`** (3.Cw-2; `2a4155ec`, PR-ul `#138`), pe completul liniei (47651091240); recenzia 47655038542, curată.
 - `a462b797` (17.D↑d-1…d-2): unirea pregătită și recenzia 47654602010, oprite la retragerea liniei.
 - Pe test: `7c39ec31` (unirea 143), proba de fum bună.
+
+## 2026-12-06 — Linia tăierii: ADR 0183 acceptat (1a–4a) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Owner-ul a răspuns la toate patru cu recomandarea: 1a […] 4a (ca azi). Scrie
+răspunsurile în ADR 0183 (acceptat, 06.12) și pornește feliile […] 10.5↑d și 10.5↑e nu se fac”).
+**Started:** 06.12, 12:36. **Completed:** 06.12, 12:40.
+
+- ADR 0183 acceptat: feliile 10.5↑a–c; d și e nu se fac; partea ArtCAM rămâne de verificat. Indexul ADR la zi.
+
+## 2026-12-06 — Linia tăierii: 10.5↑a, profilul refolosit între copiile rigide (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („pornește feliile, în ordinea ta: 10.5↑a (oracolul pe IR întâi: fără copii,
+programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fiecare felie se raportează separat”).
+**Started:** 06.12, 12:40. **Completed:** 06.12, 13:10.
+
+- Oracolul întâi (`test/unit/trasee.transformare.test.ts`), apoi `src/cam/refolosire.ts` și legarea în `job.ts`.
+- Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
+  oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
+

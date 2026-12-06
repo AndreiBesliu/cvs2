@@ -1865,6 +1865,10 @@
       "ro": "3.Cf-1 (alipirea la prinderi, ADR 0284)",
       "en": "3.Cf-1 (attaching at connections, ADR 0284)"
     },
+    "4462855352067bc6": {
+      "ro": "Profilul refolosit între copiile rigide ale unei piese",
+      "en": "The profile reused between rigid copies of a piece"
+    },
     "449772f5c59a39f9": {
       "ro": "Forma „cale” în document",
       "en": "The “path” shape in the document"
@@ -4356,6 +4360,10 @@
     "a8975ff227618439": {
       "ro": "**Desenele fundului plat și ale incrustației în V; lemnul din jurul dopului pe cartonașe** (fără mașină; ADR 0290, „Implementarea 28.8↑d-1”; prima parte a lui 28.8↑d, banda în d-2). Secțiunea V-carve-ului: pereții la D·tan(θ/2) de contur, ca lucrarea, apoi fundul plat al frezei drepte (de la 2·D·tan(θ/2) lățime), inelele V ale unei incrustații fără ea, ori lemnul rămas. Secțiunea incrustației: dopul întors oprit la S = D − g, jocul g, spațiul H, contactul pereților și marginea, ca valorile pe hârtie. Fața coborâtă / banda, cartonașe cu poze. **Găsit pe drum:** frezele apăreau la sutime în desene (Ø 3,18 pentru 3,175), și în desenul frezei din 28.8↑b-1; acum la miime. **Probele:** 2 unitare noi (peretele față de `traseuVcarve`, valorile față de `valoriIncrustatie`), 1 e2e nouă, probele incrustației pe cartonașe; rapidul local 10 055 / 0. **Otrăvurile:** `28.8d1.py`, 15 / 15 (7 unitare, 8 e2e). **Mărimea:** totalul 812,7 / 900 (+1,3 kB), pornirea neschimbată.",
       "en": "**The flat-bottom and V inlay drawings; the wood around the plug as cards** (no machine; ADR 0290, “Implementation of 28.8↑d-1”; the first part of 28.8↑d, the band in d-2). The V-carve section: the walls D·tan(θ/2) from the contour, as the program cuts them, then the straight bit's flat bottom (from 2·D·tan(θ/2) wide), the V rings of an inlay without it, or the wood that stays. The inlay section: the turned plug stopping at S = D − g, the gap g, the space H, the walls' contact and the margin, as the values on paper. Lowered face / band, picture cards. **Found along the way:** the bits showed at hundredths in the drawings (Ø 3.18 for 3.175), the bit drawing from 28.8↑b-1 too; now at thousandths. **Probes:** 2 new unit ones (the wall against `traseuVcarve`, the values against `valoriIncrustatie`), 1 new e2e one, the inlay probes on the cards; the local fast tier 10,055 / 0. **Poisons:** `28.8d1.py`, 15 / 15 (7 unit, 8 e2e). **Size:** total 812.7 / 900 (+1.3 kB), startup unchanged."
+    },
+    "a8b4d1d2523312c7": {
+      "ro": "**Profilul refolosit între copiile rigide ale unei piese** (mișcă mașina, la 1e−9 mm; ADR 0183 §2, acceptat cu 1a–4a; ramura `wip/10.5-trasee`, din `main` `46d923f`). Între instanțele aceleiași piese mutate sau rotite (fără oglindire), decalarea conturului se calculează o dată și se transformă, cu garda conturului; restul lucrării rulează pe fiecare copie. Oracolul pe IR: copia mutată, rotită și oglindită, pe hârtie; refolosirea față de recalcul, la 1e−9 mm, pe corpusul CAM cu copii rotite. **Refolosirea e oprită implicit:** la 1e−9 mm, o coordonată pe jumătatea zecimalei se rotunjește uneori în partea cealaltă (placa 11, 167 de linii; 5 programe ale corpusurilor de lipire, cu amprentele 417570d fixate), deci programele rămân octet cu octet; pornirea ei e întrebarea 5 din ADR 0183, pentru owner. Otrăvurile: 10.5a 9 / 9. Porțile: vezi raportul.",
+      "en": "**The profile reused between rigid copies of a piece** (moves the machine, within 1e−9 mm; ADR 0183 §2, accepted with 1a–4a; branch `wip/10.5-trasee`, from `main` `46d923f`). Between instances of the same piece that are moved or rotated (without mirroring), the contour offset is computed once and transformed, with the contour guard; the rest of the work runs on each copy. The oracle on the IR: the moved, rotated and mirrored copy, on paper; reuse against recomputation, within 1e−9 mm, on the CAM corpus with rotated copies. **Reuse is off by default:** within 1e−9 mm, a coordinate on half of the decimal sometimes rounds the other way (plate 11, 167 lines; 5 programs of the snapping corpora, with the pinned 417570d fingerprints), so programs stay byte for byte; turning it on is question 5 of ADR 0183, for the owner. Poisons: 10.5a 9 / 9. Gates: see the report."
     },
     "a8c6fcf54296f16d": {
       "ro": "Loc în bugetul JavaScript",
