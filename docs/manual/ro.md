@@ -2151,7 +2151,7 @@ cel mult cât punțile de groasă. Fără treaptă, sprijinul pe umăr.
 
 ## Traseul pe pânză
 %% capitol: traseu
-%% acopera: vedere.traseu
+%% acopera: vedere.traseu, editare.traseu
 
 **Arată traseul** (`T`, sau butonul din bara de jos) calculează programul documentului și desenează pe pânză drumul frezei:
 tăierile cu verde, mișcările rapide cu gri. Lângă el apare **timpul jobului**, estimat pentru setările mașinii (cele din
@@ -2160,6 +2160,17 @@ fabrică ale GRBL 1.1h, sau setările `$$` lipite în fereastra exportului).
 Cât e arătat, traseul se reface singur după fiecare schimbare (desenul, rolul de tăiere, adâncimea, o anulare): traseul vechi
 se stinge sub „se calculează”, apoi apare cel nou. `T`, pe traseul arătat, îl ascunde. Dacă programul nu se poate calcula,
 semnul de jos spune de ce. Traseul cere WebGL2 în browser.
+
+Cu traseul arătat, un **clic pe traseu** alege piesa căreia îi aparține (un contur de lângă clic câștigă, ca de obicei), iar
+sub bara selecției apare **bara traseului**: **Mută** (unealta Transformare, cu mânerele), **Rotește 90°** (față de ancoră),
+oglindirea orizontală și verticală, **Copiază…** (panoul de copiere în rețea, pe cerc sau pe o curbă) și **Unește cu freza
+lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toate regulile (urechile, intrările, degajările).
+**Oglindirea păstrează sensul de tăiere**: urcarea rămâne urcare, deci traseul oglindit nu e imaginea în oglindă a celui vechi
+(ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
+imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
+mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
+el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Copiile care se ating și cele care ies din foaie se spun
+ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
 Calculul (traseul, timpul, exportul, vederea 3D) rulează separat de desen: pe un proiect mare, pânza nu se oprește cât se
 calculează. Dacă schimbi desenul înainte să fie gata traseul, calculul lui se oprește și pornește din nou, pe desenul de acum.

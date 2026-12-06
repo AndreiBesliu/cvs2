@@ -79,15 +79,22 @@ export function profilTransformat(p: RezultatProfil, r: Matrice): RezultatProfil
  * distincte, cu matricea și conturul lui. O copie nouă ia profilul transformat dacă e una dintre ele mutată rigid; altfel
  * se calculează și intră în memorie.
  */
-export function memorieProfile(): (cheie: string, m: Matrice, c: Contur, calcul: () => RezultatProfil) => RezultatProfil {
+/** Câte profile au venit din memorie și câte s-au calculat (pentru probă: o gardă care le-ar refuza pe toate se vede). */
+export type ContorRefolosire = { refolosite: number; calculate: number };
+
+export function memorieProfile(contor?: ContorRefolosire): (cheie: string, m: Matrice, c: Contur, calcul: () => RezultatProfil) => RezultatProfil {
   const tinute = new Map<string, { readonly m: Matrice; readonly c: Contur; readonly p: RezultatProfil }[]>();
   return (cheie, m, c, calcul) => {
     const lista = tinute.get(cheie) ?? [];
     for (const t of lista) {
       if (!t.p.ok) continue;
       const r = relatieRigida(t.m, m);
-      if (r && esteTransformat(t.c, c, r)) return profilTransformat(t.p, r);
+      if (r && esteTransformat(t.c, c, r)) {
+        if (contor) contor.refolosite++;
+        return profilTransformat(t.p, r);
+      }
     }
+    if (contor) contor.calculate++;
     const p = calcul();
     lista.push({ m, c, p });
     tinute.set(cheie, lista);

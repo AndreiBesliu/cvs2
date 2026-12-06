@@ -2222,7 +2222,7 @@ plus 0.5 mm, or a flange no thicker than the tabs. Without a step, resting on th
 
 ## The toolpath on the canvas
 %% capitol: traseu
-%% acopera: vedere.traseu
+%% acopera: vedere.traseu, editare.traseu
 
 **Show toolpath** (`T`, or the button in the bottom bar) computes the document's program and draws the cutter's path on the
 canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears, estimated for the machine's settings (GRBL
@@ -2231,6 +2231,17 @@ canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears,
 While it is shown, the toolpath updates by itself after every change (the drawing, the cutting role, the depth, an undo): the
 old toolpath dims under “computing”, then the new one appears. `T`, on a shown toolpath, hides it. If the program cannot be
 computed, the note at the bottom says why. The toolpath needs WebGL2 in the browser.
+
+With the toolpath shown, a **click on the toolpath** selects the part it belongs to (an outline near the click wins, as
+usual), and the **toolpath bar** appears under the selection bar: **Move** (the Transform tool, with its handles), **Rotate
+90°** (about the anchor), horizontal and vertical mirroring, **Copy…** (the copy panel: grid, circle or along a curve) and
+**Join with its tool**. Each changes the part, and the toolpath is recalculated exactly, with all the rules (tabs, lead-ins,
+relief cuts). **Mirroring keeps the cutting direction**: climb stays climb, so the mirrored toolpath is not the literal mirror
+image of the old one (the order around the loop and the lead-ins are placed again). **Join with its tool** moves the part's
+toolpaths, in the [cut order](#export), right after the others cut with the same tool, with no tool change between them; the
+order becomes “Mine”. An operation only moves among those of its kind (inside cuts, on-line, outside cuts), so an outside cut
+never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. Copies that
+touch and copies that leave the sheet are reported as before: the toolpath note at the bottom and the off-sheet warning.
 
 The computing (the toolpath, the time, the export, the 3D view) runs apart from the drawing: on a large project, the canvas
 does not stop while it computes. If you change the drawing before the toolpath is ready, its computing stops and starts
