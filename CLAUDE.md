@@ -2758,6 +2758,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, la prânz: **abonamentele, răspunsurile owner-ului la ADR 0400** (cele două formulare, în sesiunea
+  principală). ADR-ul, propus de linia Abonamentelor (`dc8b9f81`, PR-ul `AndreiBesliu/cvs2#137`), e în `main` ca
+  document (unirea 145, `2fad8259`): o legătură proprie cu Stripe (callable-ul `abonament`, webhook-ul `stripeWebhook`,
+  dreptul doar pe server), nu extensia. Răspunsurile: **trei niveluri, cu prețurile ediției întâi** (Hobby 9,99 / 99,99,
+  Pro 19,99 / 199, Atelier 49,99 / 499, în EUR); **ce conține fiecare, ca propunerea liniei** (Hobby: desenul, CAM-ul
+  2D, G-code GRBL, vectorii, senderul, o foaie pe export; Pro: plus relieful și 3D din modele, incrustațiile, mai multe
+  foi, biblioteca în cont, toate posturile; Atelier: plus mai mulți oameni sau mașini și răspuns prioritar; proba de 14
+  zile, ca Atelier); **„Abonamentul…” în meniul contului**; **1 zi de grație** la o plată eșuată, setabilă din admin
+  (răspunsul lui, în locul celor 7 recomandate), apoi „expirat”; pe live, până la CAEN, **panoul cu „Plata vine în
+  curând”**, cardurile de test doar pe test; **acum doar factura Stripe**, e-Factura cu firma. La extensia de pe live,
+  owner-ul a scris: „Vreau o varianta prin care eu pot aplica ori reduceri ori alte modificari de preturi, sau de
+  adaugarea unor 'produse' noi. As vrea sa fac asta din adminul nostru, fara sa intru in Stripe de fiecare data.” Deci
+  extensia rămâne neatinsă până la comutare, iar catalogul (prețurile, reducerile, produsele noi) se administrează din
+  `/admin`, sincronizat cu Stripe din server: linia îl adaugă în ADR 0400, cu întrebările care ies de aici, înaintea
+  codului (29.A↑a).
 - 06.12.2026, la prânz: **transformarea traseelor, ADR 0183 acceptat cu recomandările** (formularul celor patru
   întrebări, în sesiunea principală: „Prin piesa lui”, „Sensul păstrat”, „Ordinea de azi + „Unește cu freza lui””, „Ca
   azi”, adică 1a–4a). Traseul se transformă prin piesa lui, din locul traseului (clic pe traseu alege piesa; mutarea,
