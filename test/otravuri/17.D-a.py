@@ -41,13 +41,13 @@ o('L09', VE, '    if (strat === null) continue;\n', '', 'u', 'formele fără str
 o('L11', SV, "GRAVARE: '#000000', MARCARE: '#0000ff', TAIERE: '#ff0000',", "GRAVARE: '#000000', MARCARE: '#0000ff', TAIERE: '#ee0000',", 'u',
   'tăierea nu e roșul pur')
 o('L12', SV, "    const pe = LASER.has(s) ? ` stroke=\"${culoare}\"` : '';", "    const pe = '';", 'u', 'în SVG, formele fără culoarea lor')
-o('L13', DX, "        if (s === 'COTE' || s === 'GRAVARE' || s === 'MARCARE' || s === 'TAIERE') {", "        if (s === 'COTE') {", 'u',
+o('L13', DX, "        if (s === 'COTE' || laser(s)) {", "        if (s === 'COTE') {", 'u',
   'în DXF, straturile laserului fără culoarea exactă')
 o('L14', VE, "'COTE', 'GRAVARE', 'MARCARE', 'TAIERE',", "'COTE', 'TAIERE', 'MARCARE', 'GRAVARE',", 'u', 'straturile laserului întoarse în fișier')
 # L15, întoarsă în 17.D↑a-2: straturile laserului nu mai sunt rezervate pentru cote.
 o('L15', SC, "'GAURIRE', 'FARA_OPERATIE', 'FOAIE'] as const;", "'GAURIRE', 'FARA_OPERATIE', 'FOAIE', 'TAIERE'] as const;", 'u',
   'TAIERE rezervat pentru cote: o setare ținută cade pe implicit')
-o('L16', LA, '    nume: `cncvs2-laser-foaia-${indexFoaie + 1}.${format}`,', '    nume: `cncvs2-foaia-${indexFoaie + 1}.${format}`,', 'u',
+o('L16', LA, '  const baza = `cncvs2-laser-foaia-${indexFoaie + 1}`;', '  const baza = `cncvs2-foaia-${indexFoaie + 1}`;', 'u',
   'numele fișierului laserului ca al exportului 2D')
 o('L17', VE, '  doc: Document, indexFoaie: number, cuFoaia: boolean, stratDin: (o: Operatie | undefined) => Strat | null = stratOperatiei,',
   "  doc: Document, indexFoaie: number, cuFoaia: boolean, stratDin: (o: Operatie | undefined) => Strat | null = () => 'FARA_OPERATIE',", 'u',

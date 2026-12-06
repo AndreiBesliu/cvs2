@@ -15,6 +15,7 @@ LA = 'src/io/laser.ts'
 FL = 'src/app/FisaLaser.tsx'
 FE = 'src/ui/formatExport.ts'
 CS = 'src/app/stil.css'
+PT = 'src/app/profilLaserTinut.ts'
 
 o('B00', LA, "export type FormatLaser = 'svg' | 'dxf';", "export type FormatLaser = 'svg' | 'dxf';\nconst NEFOLOSIT_B = 1;", 'u', 'martorul (trebuie să scape)')
 o('B01', LA, "  'profil-prin': 'TAIERE', profil: 'MARCARE', 'buzunar-prin': 'TAIERE', buzunar: 'GRAVARE', vcarve: 'GRAVARE', tesire: 'GRAVARE',",
@@ -35,15 +36,17 @@ o('B06', LA, '''  const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;
   const n = new Map<FelLaser, number>();''', 'u', 'rezumatul cu altă grosime decât a foii')
 o('B07', LA, '  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime, schimbari);',
   '  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime);', 'u', 'vectorii fără schimbări')
-o('B08', LA, '  const v = vectoriLaser(doc, indexFoaie, schimbari);', '  const v = vectoriLaser(doc, indexFoaie);', 'u',
+o('B08', LA, '  const v: VectoriFoaie = { ...vectoriLaser(doc, indexFoaie, schimbari), stilLaser: stilDinProfil(p) };',
+  '  const v: VectoriFoaie = { ...vectoriLaser(doc, indexFoaie), stilLaser: stilDinProfil(p) };', 'u',
   'fișierul fără schimbări')
-o('E01', FL, "  const [fisier, setFisier] = useState<'svg' | 'dxf'>('svg');", "  const [fisier, setFisier] = useState<'svg' | 'dxf'>('dxf');", 'e2e',
-  'fișierul implicit e DXF')
+o('E01', PT, "(id !== 'personalizat' || personalizat !== null) ? id : 'lightburn', personalizat };",
+  "(id !== 'personalizat' || personalizat !== null) ? id : 'rdworks', personalizat };", 'e2e',
+  'programul implicit e RDWorks (DXF), nu LightBurn (din 17.D↑f, alegerea stă în `profilLaserTinut.ts`)')
 o('E02', FL, '    setSchimbari(rest);\n', '', 'e2e', 'schimbarea unui fel nu se ține')
-o('E03', FL, '    const f = m.exportaLaser(doc, indexFoaie, fisier, schimbari);', '    const f = m.exportaLaser(doc, indexFoaie, fisier);', 'e2e',
+o('E03', FL, '    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);', '    const f = m.exportaLaser(doc, indexFoaie, profil);', 'e2e',
   'fișierul descărcat fără schimbări')
-o('E04', FL, '    const f = m.exportaLaser(doc, indexFoaie, fisier, schimbari);', "    const f = m.exportaLaser(doc, indexFoaie, 'svg', schimbari);", 'e2e',
-  'mereu SVG, oricare fișier e ales')
+o('E04', FL, '    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);', "    const f = m.exportaLaser(doc, indexFoaie, 'svg', schimbari);", 'e2e',
+  'mereu SVG (LightBurn), oricare program e ales')
 o('E05', FL, "onClick={() => { setSchimbari({}); setStare(null); }}>", "onClick={() => { setStare(null); }}>", 'e2e',
   '„Înapoi la straturile implicite” nu le pune la loc')
 o('E06', FL, '  const pe = (s: StratLaser): number => randuri.reduce((n, r) => n + (r.strat === s ? r.forme : 0), 0);',
