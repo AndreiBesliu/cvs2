@@ -3765,6 +3765,10 @@
       "ro": "**PWA:** pornește fără rețea; actualizarea e oferită și blocată cât rulează un job; CSP fără `eval`, probat pe build-ul servit.",
       "en": "**PWA:** starts without a network; the update is offered and blocked while a job runs; CSP without `eval`, checked on the served build."
     },
+    "91a16931f160ca6b": {
+      "ro": "Transformarea traseelor calculate",
+      "en": "Transforming calculated toolpaths"
+    },
     "91d2824fd4986645": {
       "ro": "25.9↑",
       "en": "25.9↑"

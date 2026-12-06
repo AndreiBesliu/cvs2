@@ -19912,3 +19912,13 @@ transmise de sesiunea principală. **Started:** 05.12, 21:10. **Completed:** 05.
   fiecare întoarsă liniei și reparată.
 - Completul pe `e9904157`, căzut la lista programului pe telefon (405 > 390 px), reparat de linie.
 - Pe test: `26069789` (unirea 142), proba de fum bună.
+
+## 2026-12-06 — Linia tăierii: ADR 0183 propus (transformarea traseelor, felia 10.5↑) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Felia e a ta: 10.5↑ […] Cercetarea […] ADR 0183 propus, cu întrebările pentru
+owner”), după „ok, continua” al owner-ului.
+**Started:** 06.12, 12:13. **Completed:** 06.12, 12:45.
+
+- `docs/adr/0183-transformarea-traseelor.md`, propus: traseul se transformă prin piesa lui, din locul traseului; calculul
+  se refolosește între copiile rigide fără oglindire; „unirea” e ordinea de azi; variantele b (traseul separat de desen) și
+  c (repetarea pe masă) cer schemă nouă. Patru întrebări, cu recomandarea întâi. Fără cod.
