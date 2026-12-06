@@ -165,6 +165,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **06.12, 12:54: ADR 0400 §G (catalogul din admin) în `main`** (unirea 146, `cbb42bca`); Q8 a, Q9 cu cuvintele
+  owner-ului (accesul se schimbă pentru toți, cu anunțul), Q10 a, Q11 b (permisiunea nouă). Linia pornește 29.A↑a.
 - **06.12, 12:44: ADR 0400 în `main` ca document** (unirea 145, `2fad8259`, PR-ul `#137`); răspunsurile owner-ului: trei
   niveluri cu prețurile ediției întâi, conținutul propus, panoul în meniul contului, 1 zi de grație, „Plata vine în
   curând” pe live, factura Stripe; plus catalogul administrat din `/admin` (reducerile, prețurile, produsele noi). Linia
