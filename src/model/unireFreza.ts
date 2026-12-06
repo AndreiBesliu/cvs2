@@ -9,6 +9,7 @@ import { clasaTaieturii, ordineTaieturi, type Taietura } from './lume.ts';
  * O operație se mută doar în clasa ei (interioarele, pe linie, exterioarele, despărțirile; `clasaTaieturii`) și nu trece
  * niciodată înaintea operațiilor piesei ei deja puse: unirea nu duce un exterior înaintea unei tăieturi din interiorul
  * piesei. Una care n-are altă operație cu aceeași freză în clasa ei rămâne după vecina ei de dinainte (și după piesa ei).
+ * Dacă ordinea nouă nu are mai puține schimbări de sculă decât cea de acum, traseele sunt deja unite: nu se scrie nimic.
  */
 
 export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja';
@@ -19,6 +20,13 @@ export type Unire =
 /** Freza unei tăieturi, ca la gruparea pe sculă (`grupeazaPeScula`): numărul T și diametrul. */
 const cheieFreza = (t: Taietura): string => `${t.scula.numar}/${t.scula.diametru}`;
 const cheieOperatie = (piesa: string, operatie: string): string => `${piesa}\u0000${operatie}`;
+
+/** Câte schimbări de freză are ordinea dată a operațiilor (între două operații vecine cu freze diferite). */
+function schimbari(chei: readonly string[], despre: ReadonlyMap<string, { readonly freza: string }>): number {
+  let n = 0;
+  for (let i = 1; i < chei.length; i++) if (despre.get(chei[i] as string)?.freza !== despre.get(chei[i - 1] as string)?.freza) n++;
+  return n;
+}
 
 /** Rangurile noi pentru „Unește cu freza lui” pe instanța dată a foii `indexFoaie`, sau motivul pentru care nu se schimbă nimic. */
 export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: string): Unire {
@@ -69,7 +77,9 @@ export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: strin
     }
     noua.splice(dupa + 1, 0, k);
   }
-  if (noua.every((k, i) => k === chei[i])) return { ok: false, motiv: 'unire-deja' };
+  // „Deja unită” (ADR 0183 §3): unirea nu câștigă nicio schimbare de sculă. Altfel ar scrie rangurile de mână pe toată foaia
+  // fără niciun folos (de pildă, două găuri cu aceeași freză care stau deja una lângă alta, doar în altă ordine).
+  if (schimbari(noua, despre) >= schimbari(chei, despre)) return { ok: false, motiv: 'unire-deja' };
   const rang = new Map(noua.map((k, i) => [k, i]));
   const operatii = new Map<string, readonly Operatie[]>();
   for (const p of doc.piese) {

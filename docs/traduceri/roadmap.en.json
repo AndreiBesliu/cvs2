@@ -1905,6 +1905,10 @@
       "ro": "înainte de Crăciun",
       "en": "before Christmas"
     },
+    "45382dafee482226": {
+      "ro": "„Deja unită” după schimbările de sculă câștigate și placa 10 pe toată foaia",
+      "en": "“Already joined” by the tool changes saved, and plate 10 over the whole sheet"
+    },
     "4568abdbb559ab7c": {
       "ro": "Proba barei din `export.formate.spec.ts` așteaptă bara întreagă",
       "en": "The bar probe in `export.formate.spec.ts` waits for the whole bar"
@@ -6500,6 +6504,10 @@
     "fb9927c0ee12a364": {
       "ro": "Opțiunile liniei mediane",
       "en": "The centre-line options"
+    },
+    "fbabec1321afd2e6": {
+      "ro": "**„Deja unită” după schimbările de sculă câștigate și placa 10 pe toată foaia** (ADR 0183; recenzia sesiunii principale pe `03163ec`). „Unește cu freza lui” refuză acum când ordinea nouă n-ar avea mai puține schimbări de sculă (înainte, doar o ordine identică), deci nu mai scrie rangurile de mână pe toată foaia fără folos; proba recenziei 47672564311 trece pe un caz care chiar câștigă o schimbare. Placa 10: „niciodată sub țintă” și nimic tăiat pe toată foaia, coborârile față de plonjare, timpul fișei legat de estimare. Otrăvurile 10.5b 17 / 17 (U08, U09 noi), 10.5c 9 / 9 (P06–P08 noi; martorul scăpat).",
+      "en": "**“Already joined” by the tool changes saved, and plate 10 over the whole sheet** (ADR 0183; the main session's review of `03163ec`). “Join with its tool” now refuses when the new order would not have fewer tool changes (before, only an identical order), so it no longer writes manual ranks over the whole sheet for nothing; the test from review 47672564311 runs on a case that really saves a tool change. Plate 10: “never below target” and nothing cut over the whole sheet, the plunges against the plunge feed, the sheet's time tied to the estimate. Poisons 10.5b 17 / 17 (U08, U09 new), 10.5c 9 / 9 (P06–P08 new; the control escaped)."
     },
     "fbc97c80ab6da00e": {
       "ro": "3.Cf-2 (răsturnările și jumătățile de pas, ADR 0284)",

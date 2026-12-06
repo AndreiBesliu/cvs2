@@ -20032,6 +20032,17 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Otrăvurile 9 / 9. Rapidul a căzut la amprentele 417570d (rotunjirea în partea cealaltă la jumătatea zecimalei): refolosirea
   oprită implicit, aurul plăcii 11 la loc; pornirea ei, întrebarea 5 din ADR 0183.
 
+## 2026-12-06 — Linia tăierii: 10.5↑b-2, „deja unită” și placa 10 pe toată foaia (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, după recenzia 47673619245 („Pentru felia următoare a liniei: 1. unireFreza.ts:72
+refuză doar dacă ordinea nouă e identică cu cea veche […] 2. ACOPERIRE-ARTCAM-DESKPROTO.md, rândul 50 […] 3. placa10.test.ts:
+adaugă coborârile rapide în material, timpul de 4 min 12 s legat de o probă și „niciodată sub țintă” pe toată foaia”).
+**Started:** 06.12, 18:40. **Completed:** 06.12, 19:40.
+
+- `src/model/unireFreza.ts`: „deja unită” când unirea nu câștigă nicio schimbare de sculă; proba recenziei 47672564311, pe un
+  caz care câștigă. `test/unit/placa10.test.ts`: toată foaia, coborârile, timpul. Rândul pragului 50: „făcut în cod,
+  netăiat”. Otrăvurile 10.5b 17 / 17, 10.5c 9 / 9, martorul scăpat. Neîmpins, până la unirea lui `03163ec`.
+
 ## 2026-12-06 — Sesiunea principală: unirile 149–151 (traseele, abonamentele, laserul în felii) (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua”. **Started:** 06.12, 14:35. **Completed:** 06.12, 17:36.
