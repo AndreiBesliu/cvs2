@@ -204,11 +204,11 @@ Gata pe 06.12, pe aceeași ramură, la „continua cu felia urmatoare din nota l
   programul le ia în ordinea tăierii. Acolo fereastra spune doar găurile („Câte coborâri, abia la export”). Fără nicio gaură:
   „Nicio gaură nu merge la bancă” (freza o face în elice, n-are burghiu de diametrul ei sau e prea adâncă). O bancă cu greșeli
   e spusă ca avertisment (lucrarea refuză exportul cu ea pornită, oricâte găuri ar merge la ea).
-- **Probele:** `banca.plan.viteza.test.ts` (3), `banca.fereastra.test.ts` (4: pe 150 de documente la întâmplare, cu piesa pusă
+- **Probele:** `banca.plan.viteza.test.ts` (4, cu două burghie la sub `EPS_LOC`: banca refuză doar același loc, exact), `banca.fereastra.test.ts` (4: pe 150 de documente la întâmplare, cu piesa pusă
   de două ori și rotită, burghiul în V, găuri în elice, supracursa, fereastra spune găurile și coborârile din IR-ul programului;
   excepția; banca cu greșeli; mai multe foi), `banca.plan.spec.ts` (în browser: zece găuri pe două copii, programul descărcat cu
   aceleași două coborâri; freza Ø4, adâncimea și supracursa schimbate pe loc; banca cu greșeli).
-- **Otrăvurile:** `test/otravuri/17.C-e.py`, plus martorul.
+- **Otrăvurile:** `test/otravuri/17.C-e.py`, 18 / 18, plus martorul (E05, gaura la două burghie, a scăpat la prima rulare: generatorul n-avea burghie la sub `EPS_LOC`; prinsă după proba nouă).
 - Documentul nu se schimbă; nimic pe server; programul băncii, octet cu octet (aceeași grupare).
 
 ## Se redeschide dacă
