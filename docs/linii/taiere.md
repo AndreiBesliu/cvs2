@@ -206,7 +206,7 @@ origin/main`, iar commit-urile noi cer un PR nou.
 probă a unui text cu numere folosește și 1, nu doar 3 (otrava `x.t > 1` trecea cu 3).
 
 **06.12: ADR 0183 acceptat (1a–4a; feliile 10.5↑a–c, fără d și e), pe `wip/10.5-trasee`; 10.5↑a (profilul refolosit între
-copiile rigide), pe aceeași ramură.** `src/cam/refolosire.ts`, legat în `job.ts` (parametrul `refolosire`, oprit doar de probă).
+copiile rigide), pe aceeași ramură.** `src/cam/refolosire.ts`, legat în `job.ts` (parametrul `refolosire`, oprit implicit; proba îl pornește).
 Otrăvurile 10.5a 9 / 9. **Capcane noi:** (1) „la 1e−9 mm” nu e „octet cu octet”: o rază ca 1,5875 cade pe jumătatea zecimalei
 a treia, iar un 1e−13 o rotunjește în partea cealaltă: amprentele 417570d au căzut în rapid, deci refolosirea e oprită implicit; (2) toate instanțele aceleiași piese au
 aceeași oglindire (oglindirea e în rădăcina piesei), deci relația dintre copii e mereu rigidă, fără oglindă; garda rămâne.
