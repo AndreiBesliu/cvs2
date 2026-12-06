@@ -44,13 +44,13 @@ pe drumul ferestrei «Din CSV…»: șablonul, `nume.csv`, literele fiecărei pl
 | Fișierul | Foaia | Freza | Linii | SHA-256 |
 |---|---|---|---:|---|
 | [cncvs2-stanga-jos-foaia-1-1-T3.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-1-1-T3.nc) | 1 | V90 Ø6 (T3): numele | 14 660 | `d04e9de0ccbbe5c9fc84d95e8ac58ed3fe99f8cc2a8cd48710eadae9cab46a55` |
-| [cncvs2-stanga-jos-foaia-1-2-T5.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-1-2-T5.nc) | 1 | plată Ø3,175 (T5): ramele | 762 | `17f63a0d688fab55e67581bb56c6981b7da3bb15e0da7098a2eb0da3e7099710` |
+| [cncvs2-stanga-jos-foaia-1-2-T5.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-1-2-T5.nc) | 1 | plată Ø3,175 (T5): ramele | 762 | `f1bdcecb0e765ebda7656625922ad0fed6724e35be2cdbbd90ee50271870ba96` |
 | [cncvs2-stanga-jos-foaia-2-1-T3.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-2-1-T3.nc) | 2 | V90 Ø6 (T3): numele | 11 516 | `5bff3383bd7af5e8d315b7c6526787778a6b9510955c5ec4b7439060ba034288` |
-| [cncvs2-stanga-jos-foaia-2-2-T5.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-2-2-T5.nc) | 2 | plată Ø3,175 (T5): ramele | 512 | `c8bd486814c880e780826377f6c3a24c8e2b655565e6687d14bb82afc5c64e48` |
+| [cncvs2-stanga-jos-foaia-2-2-T5.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foaia-2-2-T5.nc) | 2 | plată Ø3,175 (T5): ramele | 512 | `d275954523d8992e8281c4fec583e82f1572f1086619cf125e51b00cef20c758` |
 
 Cele patru fișiere vin din arhiva pe care o descarcă „Toate foile”,
 [cncvs2-stanga-jos-foile.zip](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/cncvs2-stanga-jos-foile.zip)
-(SHA-256 `6253e97ad41c29616ed951ace645586f85eff9cc2c0ab5867e267fad4e679111`). Numele plăcuțelor sunt în
+(SHA-256 `3fc11b1d3cbd800cb0427f16e95efd49b82396756595f72ce084a4513862dc55`). Numele plăcuțelor sunt în
 [nume.csv](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-11/nume.csv) (UTF-8 cu BOM). După
 unirea în `main`, fișierele sunt și în checkout-ul principal, în `cncvs2\test\placi\placa-11\`. Ca să verifici că fișierul de
 la mașină e exact acesta, rulează în dosarul lui:
