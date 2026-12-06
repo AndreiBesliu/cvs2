@@ -32,8 +32,7 @@ o('D09', FZ, '    return vert ? { x: (i - 0.5) * s, y: (j - 0.5 + t) * s } : { x
   'interpolarea pe orizontală măsurată de la celălalt capăt')
 o('D10', FZ, "        if ((ux === 0 && uy === 0) || (Math.abs(ux * wy - uy * wx) <= tol && ux * wx + uy * wy > 0)) { schimbat = true; continue; }",
   "        if (ux === 0 && uy === 0) { schimbat = true; continue; }", 'u', 'vârfurile coliniare nu se mai unesc')
-o('D11', FZ, '    if (p.length < 3 || Math.abs(a2) <= 2 * tol) continue;', '    if (p.length < 3) continue;', 'u',
-  'un contur fără arie (un centru chiar la prag) iese')
+o('D11', FZ, '    if (p.length < 3) continue;', '', 'u', 'un contur fără arie (un centru chiar la prag) iese, gol')
 o('D12', FZ, '    if (contururi.length === 0) break;\n', '', 'u', 'o felie fără contururi iese')
 o('D13', FZ, '    const lume = p.map((q) => ({ x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }));',
   '    const lume = p.map((q) => ({ x: m.a * q.x + m.b * q.y + m.e, y: m.c * q.x + m.d * q.y + m.f }));', 'u', 'matricea transpusă')

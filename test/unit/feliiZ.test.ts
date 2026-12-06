@@ -88,6 +88,12 @@ test('pragul la jumătate și inclus: d = 1,4 dă o felie; un platou chiar la 1,
   // Un singur centru la 1,5: felia 2 ar fi un punct (fără arie), deci nu iese.
   const unul = feliiPeZ(grila(3, 3, 1, (i, j) => (i === 1 && j === 1 ? -1.5 : 0)), 10, 1);
   assert.equal(unul.length, 1);
+  // Un „L” din trei centre chiar la 1,5: pătratul dintre ele are trei colțuri înăuntru, deci felia 2 e triunghiul lor (aria ½).
+  const L3 = feliiPeZ(grila(4, 4, 1, (i, j) => ((i === 1 && j === 1) || (i === 2 && j === 1) || (i === 2 && j === 2) ? -1.5 : 0)), 10, 1);
+  assert.equal(L3.length, 2);
+  const t = puncte(L3[1]!.contururi[0]!);
+  assert.equal(t.length, 3);
+  assert.ok(aproape(arie(t), 0.5), `aria ${arie(t)}`);
 });
 
 test('șaua se hotărăște după media colțurilor: unite sub medie, despărțite peste ea', () => {

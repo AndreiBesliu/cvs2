@@ -120,13 +120,9 @@ function izolinii(d: Float64Array, W: number, H: number, prag: number, g: GrilaZ
       }
       p = r;
     }
-    // Un contur fără arie (un singur centru chiar la prag) nu iese.
-    let a2 = 0;
-    for (let q = 0; q < p.length; q++) {
-      const u = p[q]!, w = p[(q + 1) % p.length]!;
-      a2 += u.x * w.y - w.x * u.y;
-    }
-    if (p.length < 3 || Math.abs(a2) <= 2 * tol) continue;
+    // Un contur fără arie (centre chiar la prag, izolate sau pe o linie) rămâne cu mai puțin de trei vârfuri după unire: nu iese.
+    // Un pătrat cu trei colțuri la prag dă deja un triunghi (arie), deci altă formă fără arie nu apare.
+    if (p.length < 3) continue;
     const lume = p.map((q) => ({ x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }));
     if (oglinda) lume.reverse();
     contururi.push({ inchis: true, varfuri: lume.map((q) => ({ p: q, s: LINIE })) });
