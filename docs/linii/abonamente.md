@@ -26,15 +26,16 @@ felia aceasta.
 
 ## Starea
 
-- **06.12: ADR 0400 propus** (`docs/adr/0400-abonamentele-si-stripe.md`), cu cercetarea (extensia față de o legătură
-  proprie: recomandată legătura proprie, callable-ul `abonament` și webhook-ul `stripeWebhook`, cu lista albă pe server) și
-  șapte întrebări la owner (nivelurile și prețurile, ce conține fiecare nivel, panoul, expirarea și grația, live-ul până la
-  CAEN, factura fiscală, extensia de pe live). **Codul pornește doar după răspunsuri.**
-- **Pașii owner-ului** (în ADR, „Ce face owner-ul”): prețurile de test în Stripe (doar id-urile `price_…` în repo), cheia
-  restrânsă și secretul webhook-ului în Secret Manager pe `cncvectorstudio-test`, portalul clientului configurat.
+- **06.12: ADR 0400 propus, apoi acceptat** (unirea 145): Q1 a, Q2 a (cu `3d`, `planse`, `posturi-atelier`), Q3 a, **Q4: 1 zi
+  de grație, setabilă din admin**, Q5 a, Q6 a. La Q7, owner-ul vrea să facă reducerile, prețurile și nivelurile noi din
+  `/admin`, fără Stripe: catalogul stă în Firestore, scris doar de owner, dus în Stripe de server (ADR 0400 §G), cu
+  întrebările Q8–Q11 (abonații existenți la un preț nou, un nivel cu abonați, reducerile, cine scrie catalogul).
+- **Pașii owner-ului** (în ADR, „Ce face owner-ul”): cheia restrânsă de test (cu Products, Prices, Coupons, Promotion Codes)
+  și secretul webhook-ului în Secret Manager pe `cncvectorstudio-test`, portalul clientului configurat; prețurile nu se mai
+  fac de mână în Stripe.
 - **Nesigur, de citit:** dacă proiectul de test are extensia Stripe și produsele ediției întâi (sesiunea cloud n-are
   acreditări Firebase).
 
 ## Ce rămâne
 
-Feliile 29.A↑a–e din ADR 0400, după răspunsuri.
+Feliile 29.A↑a–g din ADR 0400; 29.A↑a (pur, în `shared/`) pornește acum, cu Q8–Q11 pe recomandare până la răspuns.
