@@ -2669,7 +2669,8 @@ app does not talk to the laser and does not write the power into the file.
 - **Power, speed and passes** you set once in the laser software (in LightBurn, in the material library), on each layer's
   color.
 
-**Export** downloads the file (`cncvs2-laser-foaia-N.svg` or `.dxf`) and says how many shapes it has and on how many layers.
+**Export** downloads the file (`cncvs2-laser-foaia-N.svg` or `.dxf`) and says how many entities it has and on how many layers. A
+shape made of curves and lines can come out as several entities, so the number can be larger than the one in the table.
 
 ## The machine
 %% capitol: masina

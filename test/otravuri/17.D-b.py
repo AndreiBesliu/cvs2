@@ -51,7 +51,7 @@ o('E06', FL, '  const pe = (s: StratLaser): number => randuri.reduce((n, r) => n
 o('E07', FE, "export const FORMATE_EXPORT = ['gcode', 'dxf', 'svg', 'pdf', 'eps', 'laser'] as const;",
   "export const FORMATE_EXPORT = ['gcode', 'dxf', 'svg', 'pdf', 'eps'] as const;", 'e2e', 'fără cartonașul „Laser”')
 o('E08', CS, '''  .dialog .dx-formate .dx-card {
-    min-width: 0;
+    min-width: var(--tinta);
     padding: 0 var(--sp-1);
   }
 }''', '}', 'e2e', 'pe ecranul scund, cartonașele cu lățimea de până acum (titlul nu mai încape)')

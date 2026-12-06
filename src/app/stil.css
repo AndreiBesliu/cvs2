@@ -2357,9 +2357,12 @@ nav button[aria-pressed='true'] {
     flex-wrap: nowrap;
   }
 
-  /* Cu cartonașul „Laser” (17.D↑b), șase pe rând: cât textul lor, ca titlul să încapă întreg la 640 px și cu fontul lat. */
+  /*
+   * Cu cartonașul „Laser” (17.D↑b), șase pe rând: cât textul lor, ca titlul să încapă întreg la 640 px și cu fontul lat, dar
+   * niciunul sub ținta de atingere (recenzia 47606388826: „PDF” ieșea de 39 px).
+   */
   .dialog .dx-formate .dx-card {
-    min-width: 0;
+    min-width: var(--tinta);
     padding: 0 var(--sp-1);
   }
 }
@@ -2582,6 +2585,11 @@ nav button[aria-pressed='true'] {
   padding-top: var(--sp-2);
   font-size: var(--fs-2);
   color: var(--t-slab);
+}
+
+/* Mânerul și săgețile ordinii mele, cât ținta și în lățime (în listă, un `nav`, ar ieși cu 4 px mai înguste). */
+.dx-nav-op .ordine button {
+  min-width: var(--tinta);
 }
 
 .dx-lista .ordine-taierii {

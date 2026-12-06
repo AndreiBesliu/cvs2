@@ -114,6 +114,8 @@ test('cu un plan expirat, „Exportă” se deschide: G-code spune motivul, cu E
   await deschide(page);
   const oprit = page.getByTestId('export-gcode-oprit');
   await expect(oprit).toContainText('Planul contului tău nu include funcția asta');
+  // Și ce merge: vectorii și laserul (recenzia 47606388826).
+  await expect(oprit).toContainText('Vectorii (DXF, SVG, PDF, EPS) și laserul merg.');
   await expect(page.locator('[data-lista]')).toHaveCount(0);
   await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
   await page.locator('[data-format="dxf"]').click();

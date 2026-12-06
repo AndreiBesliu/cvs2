@@ -13,7 +13,7 @@
  */
 import { cerculArcului, numarSegmente, segment, type Contur, type Punct, type Segment } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import { inRegiune, RIDICARE_RAZA, traversariSegment } from '../geom/distanta.ts';
+import { distantaLaContur, inRegiune, RIDICARE_RAZA, traversariSegment } from '../geom/distanta.ts';
 import type { Document, Operatie } from '../model/document.ts';
 import { faraContur } from '../model/document.ts';
 import { conturElement } from '../model/forme.ts';
@@ -159,18 +159,31 @@ function treceMarginea(p: Punct, q: Punct, alt: Contur): boolean {
   return n > 0;
 }
 
+/** Cât de aproape de margine (mm) un punct al coardei nu mai spune partea (vârful unei crestături, o latură atinsă). */
+const PE_MARGINE = 1e-6;
+/** Punctele coardei încercate, în ordine, când nu trece marginea: mijlocul, apoi sferturile, apoi optimile. */
+const PROBE_COARDA = [1 / 2, 1 / 4, 3 / 4, 1 / 8, 3 / 8, 5 / 8, 7 / 8];
+
 /**
- * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau
- * mijlocul unei corzi e înăuntru. Fără nicio trecere între capete, interiorul coardei stă de o singură parte a marginii, deci
- * mijlocul ei spune partea; capetele nu, fiindcă unul poate fi chiar pe margine (recenzia 47599617696: o fantă care pornea de pe
- * latura de sus sau din dreapta ieșea „afară”). Așa se văd fanta care intră din margine, desenată de afară sau pornită de pe ea,
- * și traversarea cu ambele capete afară. O cale dintr-un singur punct, după punctul ei.
+ * O cale deschisă taie în conturul închis `alt` (felia 17.D↑a-3, recenzia 47585778322): o coardă îi trece marginea, sau, fără
+ * nicio trecere între capete, interiorul coardei e înăuntru. Fără trecere, interiorul coardei stă de o singură parte a marginii,
+ * afară de punctele în care o atinge; partea o spune primul punct al coardei care nu e pe margine: mijlocul, apoi sferturile,
+ * apoi optimile. Nu capetele, fiindcă unul poate fi chiar pe margine (recenzia 47599617696: o fantă pornită de pe latura de sus
+ * sau din dreapta ieșea „afară”), și nu doar mijlocul, fiindcă și el poate atinge marginea (recenzia 47606396836: vârful unei
+ * crestături). O coardă toată pe margine (lipită de o latură) nu taie în contur. O cale dintr-un singur punct, după punctul ei.
  */
 function taieIn(puncte: readonly Punct[], alt: Contur): boolean {
   if (puncte.length === 1) return inRegiune(puncte[0]!, [alt]);
   for (let k = 1; k < puncte.length; k++) {
     const a = puncte[k - 1]!, b = puncte[k]!;
-    if (treceMarginea(a, b, alt) || inRegiune({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, [alt])) return true;
+    if (treceMarginea(a, b, alt)) return true;
+    for (const t of PROBE_COARDA) {
+      const m = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      if (distantaLaContur(m, alt) > PE_MARGINE) {
+        if (inRegiune(m, [alt])) return true;
+        break;
+      }
+    }
   }
   return false;
 }
@@ -199,7 +212,7 @@ export function ordineTaiere(contururi: readonly Contur[], buget = BUGET_LASER):
       const deschisa = !c.inchis;
       const candidat = j !== i && alt.inchis
         && (deschisa ? seSuprapun(cutii[i]!, b) : p!.x >= b.minX && p!.x <= b.maxX && p!.y >= b.minY && p!.y <= b.maxY);
-      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? 2 * puncte.length : 1) : 0);
+      ramas -= 1 + (candidat ? alt.varfuri.length * (deschisa ? 3 * puncte.length : 1) : 0);
       if (ramas < 0) return indici.sort((x, y) => arie(x) - arie(y) || x - y);
       if (candidat && (deschisa ? taieIn(puncte, alt) : inRegiune(p!, [alt]))) a++;
     }

@@ -2567,7 +2567,8 @@ program. Aplicația nu vorbește cu laserul și nu scrie puterea în fișier.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (în LightBurn, în biblioteca de materiale), pe
   culoarea fiecărui strat.
 
-**Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg` sau `.dxf`) și spune câte forme are și pe câte straturi.
+**Exportă** descarcă fișierul (`cncvs2-laser-foaia-N.svg` sau `.dxf`) și spune câte entități are și pe câte straturi. O formă
+făcută din curbe și linii poate ieși în mai multe entități, deci numărul poate trece de cel din tabel.
 
 ## Mașina
 %% capitol: masina

@@ -255,11 +255,26 @@ export const CORPUS_LASER = {
       },
       operatii: [op('t3', ['q'], { adancime: 6 }), op('t4', ['qg'], { latura: 'interior', adancime: 6 })],
     },
+    {
+      // Recenzia 47606396836: o piesă concavă, cu o crestătură în V din latura de sus până în (30, 30), și o tăietură pe linie
+      // prin foaie, (50, 30) → (10, 30), cu capetele strict înăuntru, care atinge vârful crestăturii exact la mijloc.
+      id: 'R',
+      radacina: {
+        tip: 'grup', id: 'rr', matrice: { ...I }, copii: [
+          { tip: 'element', id: 'cresta', matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: [
+            v(0, 0, L), v(60, 0, L), v(60, 60, L), v(40, 60, L), v(30, 30, L), v(20, 60, L), v(0, 60, L),
+          ] } },
+          { tip: 'element', id: 'prinvarf', matrice: { ...I }, forma: { tip: 'cale', inchis: false, varfuri: [v(50, 30, L), v(10, 30, L)] } },
+        ],
+      },
+      operatii: [op('t11', ['cresta'], { adancime: 6 }), op('t12', ['prinvarf'], { latura: 'pe-linie', adancime: 6 })],
+    },
   ],
   foi: [{
     id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 6 }, instante: [
       { id: 'ip', piesa: 'P', x: 0, y: 0, rotire: 0 },
       { id: 'iq', piesa: 'Q', x: 160, y: 20, rotire: 0 },
+      { id: 'ir', piesa: 'R', x: 160, y: 130, rotire: 0 },
     ],
   }],
 };

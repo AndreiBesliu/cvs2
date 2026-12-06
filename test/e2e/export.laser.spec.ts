@@ -7,11 +7,25 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { adauga } from './ajutor-panza.ts';
+import { aleasa } from './ajutor-export.ts';
 
 test.use({ locale: 'ro-RO' });
 
 const fisa = (page: Page) => page.locator('[data-fisa-laser]');
 const numar = (page: Page, s: string) => fisa(page).locator(`[data-laser-strat="${s}"] [data-laser-numar]`);
+
+/** Operațiile din fereastra G-code: cheia, latura aleasă și adâncimea scrisă, pe fiecare fișă (recenzia 47606388826). */
+async function operatii(page: Page): Promise<string[]> {
+  await page.locator('[data-format="gcode"]').click();
+  const fise = page.locator('[data-fisa="op"]');
+  await expect(fise).toHaveCount(2);
+  const r: string[] = [];
+  for (const f of await fise.all()) {
+    r.push(`${String(await f.getAttribute('data-operatie'))}: ${await aleasa(f, 'latura').inputValue()}, `
+      + `${await f.locator('[data-camp="adancime"]').inputValue()} mm`);
+  }
+  return r;
+}
 
 /** Descarcă fișierul laserului și întoarce numele și textul lui. */
 async function descarca(page: Page): Promise<{ nume: string; text: string }> {
@@ -28,6 +42,9 @@ test('Laser: cartonașul, straturile cu culoarea și numărul formelor, un fel m
   await page.locator('[data-actiune="export.gcode"]').click();
   const formate = page.locator('[data-formate] [data-format]');
   await expect(formate).toHaveText(['G-code', 'DXF', 'SVG', 'PDF', 'EPS', 'Laser']);
+  // Operațiile proiectului, înaintea laserului: dreptunghiul pe exterior, cercul pe interior, fiecare cu adâncimea lui.
+  const inainte = await operatii(page);
+  expect(inainte.map((x) => x.split(':')[1]!.split(',')[0]!.trim()).sort()).toEqual(['exterior', 'interior']);
   await page.locator('[data-format="laser"]').click();
   await expect(page.locator('#export-titlu')).toHaveText('Exportă vectori (Laser)');
   // Fișierul: SVG implicit.
@@ -51,7 +68,7 @@ test('Laser: cartonașul, straturile cu culoarea și numărul formelor, un fel m
   expect(f.text).toContain('id="MARCARE"');
   expect(f.text).not.toContain('id="TAIERE"');
   expect(f.text.match(/stroke="#0000ff"/g)?.length).toBe(3);
-  await expect(page.getByTestId('stare-laser')).toHaveText('Descărcat cncvs2-laser-foaia-1.svg (forme: 2, straturi: 1)');
+  await expect(page.getByTestId('stare-laser')).toHaveText('Descărcat cncvs2-laser-foaia-1.svg (entități: 2, straturi: 1)');
 
   // Profilul mai puțin adânc, mutat pe Tăiere: doar pentru export.
   await fel.first().locator('select').selectOption('TAIERE');
@@ -78,9 +95,8 @@ test('Laser: cartonașul, straturile cu culoarea și numărul formelor, un fel m
   await expect(numar(page, 'MARCARE')).toHaveText('2');
   await expect(page.getByTestId('nota-laser-schimbat')).toHaveCount(0);
 
-  // Proiectul nu s-a schimbat: în G-code, aceleași operații (exterior 3 mm, interior 8 mm).
-  await page.locator('[data-format="gcode"]').click();
-  await expect(page.locator('[data-fisa="op"]')).toHaveCount(2);
+  // Proiectul nu s-a schimbat: în G-code, aceleași operații, cu aceeași latură și adâncime ca înaintea laserului.
+  expect(await operatii(page)).toEqual(inainte);
 });
 
 test('Laser pe telefon: cartonașele și tabelele încap în lățime, fără derulare pe orizontală', async ({ page }) => {

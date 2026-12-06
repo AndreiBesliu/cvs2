@@ -90,7 +90,9 @@ AutoCAD (culoarea exactă, 420, e neagră).
   înaintea conturului piesei (înainte, după primul vârf, primeau adâncimea 0, ca rama, iar la egalitate rama se tăia întâi).
   Marginea se trece exact pe laturile drepte; arcele și cubicele căii se judecă pe corzile lor, la cel mult 0,001 mm de curbă.
   **Precizarea din recenzia 47599617696:** fără nicio trecere, partea o spune mijlocul unei corzi, nu primul punct al căii: o
-  fantă care pornește chiar de pe marginea piesei, pe oricare latură, e înăuntru.
+  fantă care pornește chiar de pe marginea piesei, pe oricare latură, e înăuntru. **Și din recenzia 47606396836:** mijlocul
+  poate atinge și el marginea (vârful unei crestături), deci partea o spune primul punct al coardei care nu e pe margine:
+  mijlocul, apoi sferturile, apoi optimile; o coardă toată pe margine (lipită de o latură) nu taie în contur.
 - **Contururile amestecate (o limită, de dinainte, a exportului 2D):** un contur închis făcut din cubice și din linii sau arce
   iese în bucăți deschise (o SPLINE și o LWPOLYLINE în DXF, două căi în SVG), una lângă alta. Decalajul fasciculului cere o formă
   închisă: în LightBurn, bucățile se unesc la import („Close paths with tolerance” / „Auto-join”) sau după, cu „Auto-join”. Un
@@ -121,6 +123,7 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑a | straturile laserului (§2, pur), SVG și DXF cu culorile lor (§3, §4), oracolul Python | neschimbat |
 | 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului) | neschimbat |
+| 17.D↑e (propusă) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg), după răspunsul la întrebarea 6 | neschimbat |
 | 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
 
 ## Implementarea (17.D↑a)
@@ -200,6 +203,25 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   decât a ramei, deci se taie după ea. Bugetul (20 000 000) e atins doar pe foi uriașe; o rezervă mai bună pentru căile
   deschise e o felie a ei, dacă o cere un desen adevărat.
 
+**Reparațiile din recenziile 47606396836 și 47606388826 (06.12, felia 17.D↑b-2):**
+
+- **Crestătura (47606396836, regresie a lui 17.D↑a-4):** mijlocul unei corzi poate cădea chiar pe margine: o piesă cu o
+  crestătură în V din latura de sus până în (50, 50) și o tăietură (80, 50) → (20, 50), cu capetele înăuntru, care atinge
+  vârful crestăturii exact la mijloc; nicio trecere, iar `inRegiune` pe vârf (raza ridicată, în crestătură) dă „afară”, deci
+  tăietura venea după piesă, și numai într-un sens. Acum (`taieIn`), fără trecere, partea o spune primul punct al coardei la
+  peste `PE_MARGINE` (1e-6 mm) de margine: mijlocul, apoi sferturile, apoi optimile; o coardă toată pe margine nu taie în
+  contur. Munca unei căi deschise față de un candidat, de trei ori corzile × vârfurile (trecerea, depărtarea de margine,
+  partea), în buget. Corpusul are piesa concavă R, cu tăietura prin vârful crestăturii (18 entități); oracolul Python o
+  judecă ca poligon (par-impar, pe 2 000 de puncte ale fiecărei coarde, la peste 1e-6 de laturi), cu martorul, și prinde
+  codul de dinainte.
+- **Cartonașele pe telefonul culcat (47606388826):** ieșeau de 38–40 px, sub ținta de atingere; acum cel puțin `--tinta`.
+  Proba țintelor (`tinteMici`, `export.privire.spec.ts`) cere și lățimea; ea a găsit și mânerul și săgețile ordinii mele, cu
+  densitatea mare, de 44 px din 48 (în listă, un `nav`, butoanele ieșeau cu 4 px mai înguste), acum cât ținta.
+- **Abaterea de la §2:** spusă în „Implementarea (17.D↑b)”, cu felia 17.D↑e propusă (§7) și întrebarea 6.
+- **Mărunțișurile:** mesajul exportului spune „entități”, ca la vectori (un contur amestecat iese în mai multe), iar manualul
+  la fel; proba „proiectul nu s-a schimbat” compară latura și adâncimea fiecărei operații înainte și după laser; mesajul unui
+  G-code oprit spune că merg și vectorii, și laserul.
+
 ## Implementarea (17.D↑b, 06.12)
 
 - **Cartonașul „Laser”** în fereastra „Exportă”, al șaselea, după EPS (`FORMATE_EXPORT`); titlul „Exportă vectori (Laser)”;
@@ -212,6 +234,9 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   prezente pe foaie (`rezumatLaser`) are, pe fiecare rând, câte forme și o listă cu stratul: alt strat sau „Nu iese”,
   **doar pentru acest export** (`SchimbariLaser`, ținute în fereastră, nu în document; „Înapoi la straturile implicite” le
   scoate). Schimbarea e a unui fel întreg; o formă anume, pe alt strat, rămâne o felie a ei, dacă o cere cineva.
+  **Abaterea de la §2, spusă aici (recenzia 47606388826):** §2 cere schimbarea și pentru o formă anume, nu doar pentru un rol
+  întreg; felia aduce doar felul întreg (felul e mai fin decât rolul: desparte profilul prin foaie de cel mai puțin adânc).
+  Schimbarea unei forme anume e felia 17.D↑e, propusă în §7, cu întrebarea 6 pentru owner.
 - **Puterea și viteza** nu se scriu: fereastra spune unde se pun (§2, întrebarea 2a).
 - Pe telefonul culcat (640 × 360), titlul și cele șase cartonașe stau tot pe un rând: cartonașele, cât textul lor.
 - **Probele:** `laser.straturi.test.ts` (felurile, schimbările, rezumatul, vectorii și fișierul cu schimbări); în browser,
@@ -238,6 +263,10 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
    RDWorks pe laserul tău?
 5. **Feliile pe Z:** a) câte un strat (o culoare) pe felie, într-un singur fișier; b) câte un fișier pe felie. *Recomandat: a, cât
    încap în paleta programului laserului, altfel b.*
+6. **Stratul unei forme anume (recenzia 47606388826):** §2 cere schimbarea stratului unei forme sau a unui rol întreg doar pentru
+   export, iar 17.D↑b aduce doar felul întreg (de pildă toate profilele mai puțin adânci, pe Tăiere). a) ajunge felul întreg;
+   b) și o formă anume, aleasă din listă sau pe pânză, ținută tot în fereastră (felia 17.D↑e, propusă). *Recomandat: a, până
+   când un desen adevărat cere o formă pe alt strat decât felul ei.*
 
 ## Se redeschide dacă
 
