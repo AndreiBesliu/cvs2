@@ -1132,6 +1132,22 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     }, () => { if (viu) setTraseuPregatit(null); });
     return () => { viu = false; };
   }, [miscariTraseu, treapta, bugetTraseu]);
+  // Clicul pe traseu (ADR 0183 §1, felia 10.5↑b): calculul lui vine la cerere, cu primul traseu arătat.
+  const [alegereTraseu, setAlegereTraseu] = useState<typeof import('./traseuAlegere.ts') | null>(null);
+  useEffect(() => {
+    if (!miscariTraseu || alegereTraseu) return;
+    import('./traseuAlegere.ts').then((m) => { setAlegereTraseu(m); }, (e: unknown) => { jurnal.adauga('promisiune', e); });
+  }, [miscariTraseu, alegereTraseu, jurnal]);
+  /** Instanța foii active a mișcării de tăiere de lângă un punct (mm), cât traseul e arătat; altfel lipsă. */
+  const instanteFoii = foaie?.instante;
+  const traseuLa = useMemo(() => {
+    if (!alegereTraseu || !miscariTraseu) return undefined;
+    const ids = instanteFoii?.map((i) => i.id) ?? [];
+    return (x: number, y: number, toleranta: number): string | null => {
+      const el = alegereTraseu.elementPeTraseu(miscariTraseu, x, y, toleranta);
+      return el === null ? null : alegereTraseu.instantaElementului(el, ids);
+    };
+  }, [alegereTraseu, miscariTraseu, instanteFoii]);
   // Timpul jobului de lângă traseu (ADR 0046 §8): același calcul ca rezumatul exportului (postul pe montajul stânga-jos, Z0
   // sus, apoi estimarea), în workerul CAM (ADR 0109), după ce traseul s-a desenat; se reface și când se schimbă `$$`, fără
   // CAM. O schimbare îl anulează pe cel vechi.
@@ -1755,10 +1771,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             selectie={selectieDesen}
             onClic={(x, y, toleranta) => {
               const punct = () => ({ x, y, toleranta });
+              // Cu „Arată traseul”, un clic pe traseu alege instanța lui (ADR 0183 §1); un contur de lângă clic câștigă.
+              const peTraseu = traseuLa ? { traseuLa } : {};
               // Un clic dat înaintea modulului alegerii se aplică la sosirea lui tot prin ușă (garda dialogului).
               ruleazaDocument('selectie.la-punct', context({
-                punct,
-                dinNou: () => { ruleazaDocument('selectie.la-punct', context({ punct })); },
+                punct, ...peTraseu,
+                dinNou: () => { ruleazaDocument('selectie.la-punct', context({ punct, ...peTraseu })); },
                 jurnal: (e) => { jurnal.adauga('promisiune', e); },
               }));
             }}
@@ -1784,7 +1802,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               <Suspense fallback={null}>
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
-                  ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
+                  ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
@@ -1842,6 +1860,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 {grupuri('selectie')}
               </div>
             )}
+            {/* Bara traseului (ADR 0183 §1, felia 10.5↑b): o pune modulul editării, sub bara selecției, cât traseul e arătat. */}
+            {selectieValida.length > 0 && traseu?.arata && !modDinExport && modImagine === null && <div id="loc-bara-traseu" />}
           </Panza>
         </div>
         <div className="doc doc-stanga" inert={acoperita}>{aranjament.docuri.stanga.map(panou)}</div>

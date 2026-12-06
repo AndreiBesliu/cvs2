@@ -142,7 +142,7 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   Cheia e piesa, elementul, operația și parametrii profilului; o copie ia profilul ținut, transformat, doar dacă relația
   dintre matricele elementelor e o rotire cu translație (fără oglindire, fără scară) și dacă conturul ei în lume e chiar
   conturul ținut transformat, vârf cu vârf (la 1e−9 mm, bulge-ul la 1e−12). Garda prinde biarcele altfel tăiate ale unei
-  cubice, plăcuțele cu alt text, o adâncime schimbată. Degajările, intrările, urechile, încrucișările, regiunea păstrată
+  cubice și plăcuțele cu alt text; o adâncime sau o freză schimbată o deosebește cheia (parametrii profilului), nu garda. Degajările, intrările, urechile, încrucișările, regiunea păstrată
   rulează pe fiecare copie, peste profilul transformat, ca înainte.
 - **Nu se refolosesc încă:** V-carve-ul, teșirea, textura, buzunarul (buzunarele de aceeași adâncime sunt unul singur, peste
   piese). V-carve-ul (Delaunay pe eșantioane) poate alege alt triunghi la puncte conciclice sub o rotire, deci n-ar da
@@ -150,7 +150,11 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
 - **Proba** (`test/unit/trasee.transformare.test.ts`): pe hârtie, copia mutată, cea rotită cu 90° în jurul (150, 100) și cea
   oglindită față de x = 150, segment cu segment; refolosirea față de recalcul, la 1e−9 mm, pe tot corpusul CAM cu fiecare
   instanță pusă încă de două ori, la 37° și la 211,5°, și pe doi gemeni ai aceleiași piese cu operații diferite; fără copii,
-  același rezultat cu refolosirea pornită și oprită. Otrăvurile `test/otravuri/10.5a.py`: 9 / 9.
+  același rezultat cu refolosirea pornită și oprită; pe corpus, profilele refolosite se și numără (un contor în locul lui `true`),
+  ca o gardă care le-ar refuza pe toate să nu treacă. Otrăvurile `test/otravuri/10.5a.py`: 11 / 11, cu F11 (matricea
+  elementului) și F12 (sensul arcelor inversat), adăugate după recenzia 47661778360. Din „Proba” 4: centrul arcului nu e ținut
+  (arcul e bulge-ul dintre două vârfuri, deci centrul vine din punctele transformate: F06), oglinda luată din memorie e F01, iar
+  o operație care citește foaia nu trece prin memorie (se refolosește doar profilul; F10 prinde cheia).
 - **Rotunjirea, deci oprită implicit:** la 1e−9 mm, o coordonată care cade exact pe jumătatea ultimei zecimale a postului
   (0,0005 mm) poate ieși rotunjită în partea cealaltă. Pe placa 11 (freza Ø3,175, raza 1,5875), ramele ar avea 167 de linii
   mutate cu 0,001 mm; în corpusurile de lipire 2.3a–2.5c (338 de documente, câteva cu copiile aceleiași piese), 5 programe
@@ -164,3 +168,39 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
    viteza decalării (ieftină față de V-carve și buzunar), iar prețul ar fi programe schimbate cu 0,001 mm la jumătatea
    zecimalei și amprente fixate de o sesiune independentă refăcute. b: pornită, cu aurul plăcii 11 și amprentele 417570d
    refăcute.
+
+## Implementarea (10.5↑b, 06.12)
+
+- **Clicul pe traseu** (`src/app/traseuAlegere.ts`, pur, adus la cerere cu primul traseu arătat): cea mai apropiată mișcare
+  de tăiere (G1, G2, G3; nu G0), la cel mult toleranța clicului (4 px), exactă pe linie și pe arc, dă elementul etichetei ei,
+  deci instanța foii. O schimbare a sculei rupe drumul (poziția nu se mai știe). La clic, ordinea e: un contur de lângă
+  punct, apoi traseul, apoi forma în care cade punctul (`selectie.la-punct`, cu `traseuLa` în context). Modulul editării
+  trece un clic pe traseu la pânză, ca pe o formă (altfel ar porni cadrul selecției).
+- **Bara traseului** (în modulul editării, sub bara selecției, în locul `#loc-bara-traseu`, doar cu traseul arătat):
+  **Mută** pune unealta Transformare; **Rotește 90°** e `document.transforma` (rotire, față de ancoră); oglindirea, cea de azi
+  (`oglindeste`, Shift+H / Shift+V); **Copiază…** deschide panoul de copiere (rețea, cerc, curbă); **Unește cu freza lui**
+  scrie rangurile prin `document.aplica-operatii`. Nota „Oglindirea păstrează sensul de tăiere” stă în bară, la vedere.
+  Nimic nou în document; traseul arătat se calculează din nou singur după fiecare schimbare (ADR 0112 §8).
+- **Unirea** (`src/model/unireFreza.ts`, pur): pe ordinea de acum a foii (`ordineTaieturi`), fiecare operație a piesei trece
+  imediat după ultima operație a foii cu aceeași freză (numărul T și diametrul, ca `grupeazaPeScula`) **din aceeași clasă**
+  (interioarele, pe linie, exterioarele, despărțirile) și niciodată înaintea operațiilor deja puse ale piesei ei (recenzia
+  47672564311): un exterior nu trece înaintea unei găuri din el. Una fără pereche rămâne după vecina ei de dinainte. Rangurile 0 … n−1 se scriu pe toate operațiile foii, ca la Exportă în „A mea”. Refuzurile: piesa fără
+  trasee pe foaie, nicio altă tăietură cu freza ei (în clasa ei), deja unită (ordinea nouă n-ar avea mai puține schimbări de
+  sculă decât cea de acum; felia 10.5↑b-2, după recenzia sesiunii principale pe `03163ec`: înainte, doar o ordine identică era
+  „deja unită”, deci două găuri cu aceeași freză, deja vecine, își schimbau locul și rangurile se scriau pe toată foaia).
+- **Avertismentele** sunt cele de azi: copiile care se ating dau refuzul traseului (semnul de jos), cele care ies din foaie,
+  avertismentul ieșirii din foaie.
+- **Locul barei:** pânza măsoară bara traseului și urcă bara selecției cu înălțimea ei, ca bara de jos să n-o acopere;
+  lățimea măsurată o ține în pânză. Fără bara traseului, locul e cel de azi. Pe telefon nu se desenează (ADR 0250 §7).
+
+## Implementarea (10.5↑c, 06.12)
+
+Fișa plăcii 10, partea traseelor (`docs/etape/placa-10.md`): un L de 70 × 60 cu o gaură Ø12, pe MDF 18 de 300 × 200, cu freza
+plată Ø6 la 2: originalul în (30, 110), oglinda față de x = 150 (piesa ei, cu reflexia în rădăcină, ca după Oglindește
+orizontal) și rotitul cu 90° în (180, 20). Generatorul și fișierul de aur în `test/placi/placa-10/`; cotele prezise de oracolul
+simulării celulă cu celulă, la 0,25 mm, față de modelul pe hârtie (șanțul de 6 în afara L-ului, cu racordul de rază 3 în colțul
+dinăuntru al nișei, și gaura), în `test/unit/placa10.test.ts`; bucla conturului merge orar pe toate trei locurile (urcarea
+păstrată, nu oglinda literală). Din 10.5↑b-2: „niciodată sub țintă” și nimic tăiat în afara celor trei locuri, pe
+toată foaia; nicio coborâre mai repede decât plonjarea (300); timpul fișei, 4 min 12 s, egal cu estimarea pe GRBL 1.1h din
+fabrică (acolo viteza maximă e 500 mm/min, deci avansul de 1 000 nu se vede în timp: cronometrul owner-ului se compară cu
+estimarea pe `$$`-ul lui). Restul plăcii etapei 10 (curba în arce, decuparea) se adaugă în aceeași fișă, cu feliile lor.

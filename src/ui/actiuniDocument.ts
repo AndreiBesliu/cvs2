@@ -145,6 +145,11 @@ export type ContextDocument = {
    * se aplică pe aici la sosirea lui (`alegereLaCerere`). Fără ea, se aplică direct.
    */
   readonly dinNou?: () => void;
+  /**
+   * Clicul pe traseu (ADR 0183 §1, felia 10.5↑b): cu „Arată traseul” pornit, instanța foii active căreia îi aparține mișcarea
+   * de tăiere de lângă punct, sau null. Un contur de lângă clic câștigă; traseul vine înaintea interiorului unei forme.
+   */
+  readonly traseuLa?: (x: number, y: number, toleranta: number) => string | null;
   /** Jurnalul de erori al aplicației: modulul alegerii care nu vine. */
   readonly jurnal?: (e: unknown) => void;
   /** Instanțele alese din lista de vectori. */
@@ -286,8 +291,13 @@ export function alegereLaCerere(aduce: () => Promise<Alegere>): { readonly incar
       ctx.selecteaza(id ? (s.length > 1 && s.includes(id) ? s : [id]) : []);
     };
     const k = indexFoaieActiva(doc, ctx.foaie?.());
+    // Conturul de lângă clic, apoi traseul (ADR 0183 §1), apoi forma în care cade clicul.
+    const laPunct = (m: Alegere): string | null => {
+      if (!ctx.traseuLa) return m.instantaLa(doc, p.x, p.y, p.toleranta, k);
+      return m.instantaLa(doc, p.x, p.y, p.toleranta, k, true) ?? ctx.traseuLa(p.x, p.y, p.toleranta) ?? m.instantaLa(doc, p.x, p.y, p.toleranta, k);
+    };
     if (modul) {
-      alege(modul.instantaLa(doc, p.x, p.y, p.toleranta, k));
+      alege(laPunct(modul));
       return;
     }
     ctx.selecteaza([]);
@@ -298,7 +308,7 @@ export function alegereLaCerere(aduce: () => Promise<Alegere>): { readonly incar
         ctx.dinNou();
         return;
       }
-      alege(m.instantaLa(doc, p.x, p.y, p.toleranta, k));
+      alege(laPunct(m));
     }, (e: unknown) => { ctx.jurnal?.(e); });
   };
   return { incarca, ruleaza };

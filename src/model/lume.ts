@@ -164,6 +164,9 @@ const CLASA_DESPARTIRE = 3;
 const clasa = (t: Taietura): number =>
   (t.despartire && t.forma.tip === 'cale' && !t.forma.inchis ? CLASA_DESPARTIRE : ORDINE_LATURA[t.latura]);
 
+/** Clasa unei tăieturi în ordinea programului (interioarele, pe linie, exterioarele, despărțirile), pentru unirea pe freză (ADR 0183 §3). */
+export const clasaTaieturii = clasa;
+
 /** Câmpul `incrucisari` cu inversările duse din coordonatele piesei în lume, prin matricea instanței. */
 function incrucisariInLume(c: NonNullable<Operatie['incrucisari']>, m: Matrice): IncrucisariLume {
   return {
