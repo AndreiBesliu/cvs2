@@ -209,7 +209,8 @@ Gata pe 06.12, pe aceeași ramură, la „continua cu felia urmatoare din nota l
   excepția; banca cu greșeli; mai multe foi), `banca.plan.spec.ts` (în browser: zece găuri pe două copii, programul descărcat cu
   aceleași două coborâri; freza Ø4, adâncimea și supracursa schimbate pe loc; banca cu greșeli).
 - **Otrăvurile:** `test/otravuri/17.C-e.py`, 18 / 18, plus martorul (E05, gaura la două burghie, a scăpat la prima rulare: generatorul n-avea burghie la sub `EPS_LOC`; prinsă după proba nouă).
-- Documentul nu se schimbă; nimic pe server; programul băncii, octet cu octet (aceeași grupare).
+- Documentul nu se schimbă; nimic pe server; programul băncii, octet cu octet (aceeași grupare). Pornirea 115,1 kB, neschimbată; totalul
+  1 108,7 / 1 200 kB (+2,0).
 
 ## Se redeschide dacă
 
