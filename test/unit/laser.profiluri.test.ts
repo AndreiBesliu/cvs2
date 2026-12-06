@@ -6,6 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { exportaLaser } from '../../src/io/laser.ts';
+import { subcai } from '../../src/io/svgExport.ts';
+import type { Entitate } from '../../src/io/vectori.ts';
 import {
   HAIRLINE, PROFILURI_LASER, personalizatDin, problemeProfil, profilLaser, textPersonalizat, type ProfilLaser,
 } from '../../src/io/profilLaser.ts';
@@ -153,6 +155,30 @@ test('gravarea umplută (Glowforge): o singură cale par-impar cu toate conturur
   // Tăierea și marcarea rămân linii.
   assert.doesNotMatch(grup(svg, 'TAIERE'), /fill=/);
   assert.doesNotMatch(grup(svg, 'MARCARE'), /fill=/);
+});
+
+test('sub-căile gravării umplute (ADR 0391 §5): bucățile la rând ale unui element, cap la cap; alt element, altă sub-cale', () => {
+  const pl = (element: string, ...p: [number, number][]): Entitate =>
+    ({ fel: 'polilinie', strat: 'GRAVARE', element, inchis: false, varfuri: p.map(([x, y]) => ({ x, y, bulge: 0 })) });
+  const sp = (element: string, ...p: [number, number][]): Entitate => ({ fel: 'spline', strat: 'GRAVARE', element, puncte: p.map(([x, y]) => ({ x, y })) });
+  // „a” se închide în (0, 0), iar „b” pornește chiar de acolo: sunt două contururi, nu unul.
+  const a = [pl('a', [0, 0], [10, 0]), sp('a', [10, 0], [12, 4], [8, 10], [0, 10]), pl('a', [0, 10], [0, 0])];
+  const b = [pl('b', [0, 0], [-10, 0]), pl('b', [-10, 0], [-10, -10], [0, 0])];
+  const cerc: Entitate = { fel: 'cerc', strat: 'GRAVARE', element: 'c', centru: { x: 30, y: 30 }, raza: 2 };
+  const linie = pl('d', [30, 30], [40, 30]);
+  // Un capăt care nu e începutul celei de după rupe sub-calea: „e” rămâne deschisă.
+  const e = [pl('e', [50, 0], [60, 0]), pl('e', [60, 1], [50, 0])];
+  const r = subcai([...a, ...b, cerc, linie, ...e]);
+  assert.deepEqual(r.inchise, [a, b, [cerc]]);
+  assert.deepEqual(r.deschise, [[linie], [e[0]], [e[1]]]);
+});
+
+test('gravarea umplută cu o linie mutată pe ea: linia rămâne linie, contururile se umplu', () => {
+  const svg = exportaLaser(documentProba(), 0, profilLaser('glowforge')!, { profil: 'GRAVARE' }).text;
+  const cai = [...grup(svg, 'GRAVARE').matchAll(/<path\s([^>]*)\/>/g)].map((m) => m[1]!);
+  assert.equal(cai.length, 2);
+  assert.match(cai[0]!, /fill-rule="evenodd"/);
+  assert.match(cai[1]!, /^d="M10 20L40 20" stroke="#000000"$/);
 });
 
 test('gravarea umplută în PDF (drivere de imprimare): hairline pe tăiere și marcare, umplerea par-impar (f*) pe gravare', () => {

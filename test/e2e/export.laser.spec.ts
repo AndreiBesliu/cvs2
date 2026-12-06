@@ -157,6 +157,7 @@ test('Laser, programele (ADR 0391): Personalizat cu numele și culorile lui, pro
   expect(pdf.octeti.toString('latin1')).toContain('0.0254 w');
   // LaserGRBL: o arhivă, cu câte un fișier pe stratul care are forme.
   await profil.selectOption('lasergrbl');
+  await expect(fisa(page).locator('[data-laser-rezumat]')).toHaveText('SVG · linia de 0,1 mm · câte un fișier pe strat (arhivă) · gravarea ca linie');
   const zip = await descarcaOcteti(page);
   expect(zip.nume).toBe('cncvs2-laser-foaia-1.zip');
   expect(zip.octeti.readUInt32LE(0)).toBe(0x04034b50);
@@ -183,10 +184,14 @@ test('Laser, programele (ADR 0391): Personalizat cu numele și culorile lui, pro
   await expect(fisa(page).locator('[data-laser-problema="nume-TAIERE"]')).toHaveText('Două straturi au același nume.');
   await fisa(page).locator('input[data-laser-nume="MARCARE"]').fill('Score_1');
   await expect(page.locator('[data-laser="exporta"]')).toBeEnabled();
-  // DXF-ul nu umple: gravarea trece singură pe linie, cu lista oprită.
+  // DXF-ul nu umple: o gravare umplută trece singură pe linie, cu lista oprită, fără nicio problemă.
+  await pers.locator('[data-laser-camp="gravare"]').selectOption('umpluta');
+  await expect(fisa(page).locator('[data-laser-rezumat]')).toContainText('gravarea umplută');
   await pers.locator('[data-laser-camp="format"]').selectOption('dxf');
   await expect(pers.locator('[data-laser-camp="gravare"]')).toBeDisabled();
   await expect(pers.locator('[data-laser-camp="gravare"]')).toHaveValue('linie');
+  await expect(fisa(page).locator('[data-laser-problema]')).toHaveCount(0);
+  await expect(page.locator('[data-laser="exporta"]')).toBeEnabled();
   await pers.locator('[data-laser-camp="format"]').selectOption('svg');
   // Alegerea și Personalizatul rămân după reîncărcare (în browser, nu în proiect).
   await page.reload();
@@ -198,4 +203,13 @@ test('Laser, programele (ADR 0391): Personalizat cu numele și culorile lui, pro
   await expect(pers.locator('[data-laser-camp="grosime"]')).toHaveValue('0.05');
   f = await descarca(page);
   expect(f.text).toContain('id="Score_1"');
+  // Și un program gata rămâne ales după reîncărcare, iar Personalizatul își păstrează valorile cât e ales altul.
+  await profil.selectOption('xtool');
+  await page.reload();
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-format="laser"]').click();
+  await expect(profil).toHaveValue('xtool');
+  await profil.selectOption('personalizat');
+  await expect(fisa(page).locator('[data-laser-strat="MARCARE"] [data-laser-cod]')).toHaveText('#00ff00 · Score_1');
 });

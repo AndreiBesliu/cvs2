@@ -64,7 +64,10 @@ o('F18', SV, 'stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">',
 o('F19', SV, '    if (c === null || !ultim || ultim.element !== e.element || ultimCapete === null || !acelasiPunct(ultimCapete[1], c[0])) gata();',
   '    if (c === null || !ultim || ultimCapete === null || !acelasiPunct(ultimCapete[1], c[0])) gata();', 'u',
   'bucățile a două elemente diferite, lipite în aceeași sub-cale')
-o('F20', SV, '    if (c === null) gata();\n', '', 'u', 'cercul nu încheie sub-calea (cercul și bucata de după, una)')
+o('F20', SV, '!acelasiPunct(ultimCapete[1], c[0])) gata();', '!acelasiPunct(ultimCapete[0], c[0])) gata();', 'u',
+  'bucățile legate după începutul celei dinainte, nu după capătul ei')
+o('F26', SV, '    (a === null || (b !== null && acelasiPunct(b[1], a[0])) ? inchise : deschise).push(g);', '    inchise.push(g);', 'u',
+  'o cale deschisă pe gravare, umplută')
 o('F21', PD, "...inchise.map((g) => cale(subcalePdf(g, true))), 'f*');", "...inchise.map((g) => cale(subcalePdf(g, true))), 'f');", 'u',
   'umplerea PDF nonzero (f în loc de f*)')
 o('F22', PD, "      continut.push('q', `${nr(stil.grosime)} w`);", "      continut.push('q', '0.1 w');", 'u',

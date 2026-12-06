@@ -78,7 +78,8 @@ const acelasiPunct = (a: { x: number; y: number }, b: { x: number; y: number }):
 /**
  * Bucățile gravării, legate înapoi în contururi (ADR 0391 §5): un contur amestecat iese în bucăți deschise, una după alta, ale
  * aceluiași element, cu capetele lipite (`bucatiContur`), deci bucățile la rând ale unui element care se leagă cap la cap fac o
- * sub-cale; e închisă când ultimul capăt e primul. Cercul și polilinia închisă sunt sub-căi închise singure.
+ * sub-cale; e închisă când ultimul capăt e primul. Cercul și polilinia închisă sunt sub-căi închise singure: n-au capete, deci
+ * bucata de după începe oricum o sub-cale nouă.
  */
 export function subcai(din: readonly Entitate[]): { readonly inchise: Bucata[][]; readonly deschise: Bucata[][] } {
   const inchise: Bucata[][] = [], deschise: Bucata[][] = [];
@@ -95,7 +96,6 @@ export function subcai(din: readonly Entitate[]): { readonly inchise: Bucata[][]
     const ultimCapete = ultim ? capete(ultim) : null;
     if (c === null || !ultim || ultim.element !== e.element || ultimCapete === null || !acelasiPunct(ultimCapete[1], c[0])) gata();
     g.push(e);
-    if (c === null) gata();
   }
   gata();
   return { inchise, deschise };
