@@ -75,6 +75,10 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.D↑b-2 gata** (06.12): reparațiile recenziilor 47606396836 (crestătura: punctul coardei care nu e pe margine) și
   47606388826 (ținta cartonașelor pe telefonul culcat, abaterea de la §2 scrisă, cu 17.D↑e propusă, „entități”, proba
   proiectului, laserul în mesajul G-code-ului oprit).
+- **17.D↑b-3 gata** (06.12): judecata căii deschise rescrisă (recenzia 47614420078): coarda împărțită în atingerile cu
+  marginea, mijlocul fiecărei bucăți judecat; aceeași în ambele sensuri, cu o probă pe proprietăți.
+- **De ținut minte (17.D↑b-3):** o regulă geometrică pe margine se probează pe proprietăți (inversa, un eșantionaj dens), nu
+  doar pe cazuri: cele trei regresii ale ordinii laserului au venit fiecare din alt caz de margine al aceleiași cauze.
 - **De ținut minte (17.D↑b-2):** proba țintelor (`tinteMici`) cere acum și lățimea. Pe telefonul culcat, banda listei (rânduri
   de 38 px) și butoanele „Automată / A mea” (40 px, parțial acoperite) rămân sub 44 px, din 28.8↑l: o felie a lor, dacă se cere.
 - **De ținut minte (17.D↑b):** un cartonaș nou în rândul formatelor atinge telefonul culcat (640 × 360, fontul lat): titlul și

@@ -1869,6 +1869,10 @@
       "ro": "Proba barei din `export.formate.spec.ts` așteaptă bara întreagă",
       "en": "The bar probe in `export.formate.spec.ts` waits for the whole bar"
     },
+    "4593d3ec7be5259f": {
+      "ro": "Judecata căii deschise rescrisă",
+      "en": ""
+    },
     "45b46a5637d0a242": {
       "ro": "25.5↑",
       "en": "25.5↑"
@@ -5740,6 +5744,10 @@
     "e0a5572a7f66ba1b": {
       "ro": "Fulia în atelier",
       "en": "The pulley in the workshop"
+    },
+    "e0ab9b99280e08fa": {
+      "ro": "**Judecata căii deschise rescrisă, aceeași în ambele sensuri (recenzia 47614420078).** Piesa în S și calea (45, 50) → (95, 50), înăuntru pe x ∈ (45, 50), apoi pe o latură: într-un sens, raza ridicată nu vedea nicio trecere și punctele de probă cădeau toate pe latură, deci calea se tăia după piesă; a treia reparație a aceleiași funcții, toate din aceeași cauză. Acum (`atingeri`, `taieIn`) fiecare coardă se împarte în parametrii tuturor punctelor în care atinge marginea (laturile și arcele exact, cubicele pe bucăți monotone, vârfurile de pe dreapta coardei, deci și capetele bucăților coliniare), iar calea taie dacă vreo bucată are mijlocul la peste 1e-6 mm de margine și înăuntru; nimic nu mai depinde de sens. Munca se scade din buget cât se face (pe hârtie: 25 de unități pe un caz mic). Probele întâi: S și oglinda ei, în ambele sensuri; o probă pe proprietăți (300 de poligoane, cercuri și lentile la întâmplare, cu căi prin vârfuri, de-a lungul laturilor și prin puncte oarecare: același rezultat pe inversă și ca un eșantionaj dens), roșie pe codul de dinainte. Corpusul cu piesele S și O (22 de entități); oracolul Python le judecă și prinde codurile lui 17.D↑b-2 și 17.D↑a-4. Otrăvurile `17.D-b3.py` 14 / 14, plus martorul (E04 și E15 au scăpat întâi: toleranța unghiului pe arc și ramura cubicei drepte erau de prisos, scoase); cele pe codul scos, retrase din `17.D-a3.py` și `17.D-b2.py`; `17.D-a2.py` (A06, A07, A10) mutate, 10 / 10; 1 pe oracol, prinsă.",
+      "en": "**The open path judgement rewritten, the same in both directions (review 47614420078).** The S-shaped piece and the path (45, 50) → (95, 50), inside for x ∈ (45, 50), then along a side: in one direction the raised ray saw no crossing and the probe points all fell on the side, so the path was cut after the piece; the third fix of the same function, all from the same cause. Now (`atingeri`, `taieIn`) each chord is split at the parameters of every point where it touches the edge (sides and arcs exactly, cubics on monotone pieces, the vertices on the chord's line, so also the ends of collinear pieces), and the path cuts in if any piece has its midpoint more than 1e-6 mm from the edge and inside; nothing depends on the direction any more. The work is taken from the budget as it is done (on paper: 25 units on a small case). Tests first: S and its mirror, in both directions; a property test (300 random polygons, circles and lenses, with paths through vertices, along sides and through arbitrary points: the same result on the reverse and as a dense sampling), red on the previous code. The corpus with pieces S and O (22 entities); the Python oracle judges them and catches the code of 17.D↑b-2 and 17.D↑a-4. Poisons `17.D-b3.py` 14 / 14, plus the control (E04 and E15 escaped at first: the angle tolerance on arcs and the straight-cubic branch were redundant, removed); the ones on the removed code, withdrawn from `17.D-a3.py` and `17.D-b2.py`; `17.D-a2.py` (A06, A07, A10) moved, 10 / 10; 1 on the oracle, caught."
     },
     "e0b5b9a288063b7e": {
       "ro": "Selecția cu dreptunghi, ca în CAD",

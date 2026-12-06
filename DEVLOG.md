@@ -19451,6 +19451,19 @@ peste bara selecției; „sheet” în manualul englez; proba cu două degete ca
   al rolului); cartonașele tăieturii, 10.
 - **Otrăvurile:** `17.A-d.py`, 30 / 30, plus martorul.
 
+## 2026-12-06 — 17.D↑b-3: judecata căii deschise rescrisă, aceeași în ambele sensuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia 47614420078 a lui 17.D↑b-2 (piesa în S, din nou dependent de sens): „Te rog nu mai
+cârpi raza ridicată și punctele de probă: rescrie judecata pe o regulă care nu depinde de sens”, cu împărțirea coardei în
+atingeri, proba pe proprietăți, cazul în corpus și munca socotită cinstit.
+**Started:** 06.12, 07:50. **Completed:** 06.12, 08:05 (porțile în CI).
+
+- **Regula:** fiecare coardă, împărțită în toți parametrii în care atinge marginea; calea taie dacă vreo bucată are mijlocul
+  la peste 1e-6 mm de margine și înăuntru. Laturile și arcele exact, cubicele pe bucăți monotone.
+- **Probele:** S și oglinda ei; proba pe proprietăți (300 de cazuri, pe inversă și față de un eșantionaj dens); bugetul pe
+  hârtie. Corpusul cu piesele S și O; oracolul Python le judecă.
+- **Otrăvurile:** `17.D-b3.py` 14 / 14 (două scăpate întâi au arătat cod de prisos, scos); listele vechi, retrase sau mutate.
+
 ## 2026-12-06 — 17.D↑b-2: crestătura, ținta cartonașelor, „entități” (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenziile 47606396836 (17.D↑a-4) și 47606388826 (17.D↑b): „unirea 142 așteaptă o felie de
