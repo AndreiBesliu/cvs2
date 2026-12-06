@@ -1253,6 +1253,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   sensul de tăiere”. Fișa plăcii 10 (`docs/etape/placa-10.md`): un L cu gaură, pus de trei ori (originalul, oglinda,
   rotit cu 90°), pe MDF 18, cu aurul și proba pe oracolul simulării. **Pornirea cu ușa și cu Atelierul e acum
   122,5 / 125 kB:** o felie care adaugă în pornire își face întâi loc. Documentul rămâne v41; nimic pe server.
+  **„Deja unită” după schimbările de sculă câștigate (ADR 0183 §3, felia 10.5↑b-2)** gata pe 06.12, unită în `main` pe
+  06.12 (`b0810a8a`, PR-ul `AndreiBesliu/cvs2#142`): „Unește cu freza lui” refuză când ordinea nouă n-ar avea mai puține
+  schimbări de sculă decât cea de acum (înainte, doar o ordine identică), deci nu mai scrie rangurile pe toată foaia
+  fără folos. Placa 10, pe toată foaia: nimic tăiat în afara celor trei locuri, nicio coborâre mai repede decât
+  plonjarea, timpul fișei (4 min 12 s) pe estimarea pe GRBL 1.1h din fabrică. Rândul 50 din prag: „făcut în cod,
+  netăiat”, cu unirile. Programul, neschimbat; pornirea, neschimbată.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2793,6 +2799,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 06.12.2026, seara (a o sută cincizeci și treia unire din cloud): **„deja unită” după schimbările de sculă câștigate și
+  placa 10 pe toată foaia (10.5↑b-2), unite în `main`** (sesiunea principală, ramura `unire-0612i`, din `3adfaf7d`).
+  Linia tăierii, `wip/10.5-trasee`, `0aa3719e`, PR-ul `AndreiBesliu/cvs2#142` (mărunțișurile recenziei sesiunii
+  principale pe 10.5↑b–c), unită în `b0810a8a`, fără ciocniri: arborele unirii are codul lui `0aa3719e`. Porțile liniei,
+  verzi la prima trecere: completul 47692005101 (unit 12 223, 12 211 trecute, 12 sărite pe Linux, 0 căzute; e2e
+  1 272 / 1 272 și edge-timp 5 / 5; funcțiile pe emulatoare 146 / 146; paginile 64 / 64). Otrăvurile 10.5b 17 / 17
+  unitare, 10.5c 9 / 9. Recenzia 47699941663 (0,65 $), fără nimic important; un mărunțiș (fișa spune „17 / 17” pentru
+  lista întreagă, deși e2e-urile n-au fost rulate din nou), pentru felia următoare a liniei. Pornirea 115,6 kB (cu ușa
+  și cu Atelierul 122,5 / 125), totalul 1 108,8 / 1 200. Unirea 152 e pe test din 20:43 (`3adfaf7d`), cu proba de fum
+  bună. Cu ea, ADR 0183 are toate feliile; la owner rămân întrebarea 5 (refolosirea calculului; recomandat oprită) și
+  tăierea plăcii 10.
 - 06.12.2026, seara (a o sută cincizeci și doua unire din cloud): **bara traseului (10.5↑b) și fișa plăcii 10 (10.5↑c),
   unite în `main`** (sesiunea principală, ramura `unire-0612k`, din `9a8b8fe8`). Linia tăierii, `03163ec1`, PR-ul
   `AndreiBesliu/cvs2#140`, unită în `30117a9b`, cu mărunțișurile recenziei lui 10.5↑a. Recenziile: 47672564311 (10.5↑b:
