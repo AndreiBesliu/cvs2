@@ -1232,6 +1232,9 @@ Versiunea următoare a pachetului: 18.62.0._
   de două ori; fișierele rele și piesele sărite, și una pe care motorul o știe dar n-o poate face; în cvs2, în cadrul izolat,
   descărcarea prin cvs2 și fereastra fișierului din cadru), văzute căzând pe atelierul de dinainte; engleza, în
   `trenulet.spec.ts` (butoanele și un fișier rău).
+- **Otrăvurile:** `3.Cx.py`, 28 / 28 (plus martorul, scăpat). A09 (câmpul fișierului negolit) scăpase: Playwright trimite
+  `change` și pentru același fișier, iar după un fișier bun blocul se reface oricum; prinsă după proba câmpului golit după un
+  fișier rău (acolo blocul nu se reface).
 - **Nu schimbă nicio piesă și nicio listă salvată:** modelul din stocare se citește la fel (aceeași funcție, mutată).
 - **Easy 3Draw 18.61.0.** Versiunea următoare: 18.62.0.
 

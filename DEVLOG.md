@@ -20040,3 +20040,18 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Recenziile: 47661778360, 47663770316, 47671460514 (curate); 47662658644 (culoarea feliilor, reparată în d-5);
   47672564311 (10.5↑b: exteriorul înaintea găurii, reparat de linie); 47673619245 (10.5↑b–c, curată).
 - Pe test: `7bd47139` (unirea 148), proba de fum bună.
+
+## 2026-12-06 — Felia 3.Cx: construcția ca fișier (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cw-2).
+**Started:** 06.12, 20:55. **Completed:** 06.12, 22:00 (ora României).
+
+- **Felia, aleasă de linie** (lista rămasă era goală): din ce lăsase ADR 0284 la 3.Ch, „o construcție ca fișier (exportul și
+  importul ei)”. ADR 0344, din intervalul liniei, propus și mers înainte cu recomandările.
+- **În „Modelul”:** „Salvează ca fișier” (construcția aleasă, `<nume>.json`, capul `easy3draw-constructie` v1, o piesă pe
+  rând; oprit pe o construcție goală) și „Deschide un fișier…” (o construcție nouă, cu numele următor). Un fișier rău nu
+  schimbă nimic, cu motivul; o piesă necunoscută sau care nu se poate face rămâne afară, numărată.
+- **Motorul:** `constructieInFisier`, `constructieDinFisier`; `curataModel` mutată din atelier, neschimbată.
+- **Probele**, scrise întâi și văzute căzând: unitare 8, în browser 3 (pagina de sine stătătoare și în cvs2, cu fereastra
+  fișierului din cadrul izolat), plus engleza în `trenulet.spec.ts`. Doar pachetul extensiei (Easy 3Draw 18.61.0).
+- **Otrăvurile:** `3.Cx.py`, 28 / 28 (A09, câmpul fișierului negolit, prinsă după proba câmpului golit după un fișier rău).
