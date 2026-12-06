@@ -23,7 +23,7 @@ o('P02', FZ, '    const t = (prag - a) / (b - a);', '    const t = 0.5;', 'u', '
 o('P03', RE, '  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);',
   '  const dz = planZero !== undefined ? -planZero : 0;', 'u', 'fără planul zero, vârful reliefului nu mai e la față')
 o('P04', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u', 'feliile după tăiere')
-o('P05', L, '  const culori = PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));', "  const culori = ['#ff0000', ...PALETA_FELII];", 'u',
+o('P05', L, '  return PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));', "  return ['#ff0000', ...PALETA_FELII];", 'u',
   'prima felie, roșie (culoarea tăierii)')
 o('P06', G, '  return PALNIE.adancime * Math.min(1, r / PALNIE.raza);', '  return PALNIE.adancime * Math.min(1, r / 14);', 'u',
   'generatorul: pâlnia cu altă rază decât cea din fișă')

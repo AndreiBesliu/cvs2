@@ -248,8 +248,8 @@ export function FisaLaser({ doc, indexFoaie, onInchide }: {
                         : nFelii === 0 ? t('export.laser.felii.goale')
                           : t('export.laser.felii.gata', { n: nFelii })}
                 </p>
-                {nFelii > m.FELII_PE_FISIER && profil.fisiere === 'unul' ? (
-                  <p className="nota" data-laser-felii-arhiva="">{t('export.laser.felii.arhiva', { n: m.FELII_PE_FISIER })}</p>
+                {nFelii > m.feliiPeFisier(profil) && profil.fisiere === 'unul' ? (
+                  <p className="nota" data-laser-felii-arhiva="">{t('export.laser.felii.arhiva', { n: m.feliiPeFisier(profil) })}</p>
                 ) : null}
               </fieldset>
             ) : null}

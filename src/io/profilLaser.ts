@@ -56,17 +56,20 @@ export function stilDinProfil(p: ProfilLaser): StilLaser {
 export type CampProfil = `culoare-${StratLaser}` | `nume-${StratLaser}` | 'grosime' | 'gravare';
 export type ProblemaProfil = {
   readonly camp: CampProfil;
-  readonly motiv: 'culoare' | 'culori-egale' | 'nume' | 'nume-egale' | 'grosime' | 'umplere-dxf';
+  readonly motiv: 'culoare' | 'culori-egale' | 'nume' | 'nume-egale' | 'nume-felie' | 'grosime' | 'umplere-dxf';
 };
 const RE_CULOARE = /^#[0-9a-f]{6}$/i;
 const RE_NUME = /^[A-Za-z0-9_-]{1,31}$/;
+/** Numele straturilor feliilor pe Z (ADR 0390 §5: `FELIA-01`…), fără majuscule, ca în DXF: un strat nu le poate lua. */
+const RE_FELIE = /^felia-\d+$/i;
 export const GROSIME_MIN = 0.001;
 export const GROSIME_MAX = 1;
 
 /**
  * Ce e greșit într-un profil (§3), câte o problemă pe câmp, în ordinea straturilor: o culoare care nu e `#rrggbb`, două straturi
  * cu aceeași culoare (pe al doilea), un nume gol, prea lung sau cu alte caractere decât litere, cifre, `_` și `-`, două straturi
- * cu același nume (fără majuscule; pe al doilea), o grosime în afara [0,001; 1] mm, gravarea umplută în DXF.
+ * cu același nume (fără majuscule; pe al doilea), un nume al feliilor pe Z (`FELIA-` și cifre, fără majuscule: în SVG ar fi două
+ * grupuri cu același id, în DXF un singur strat), o grosime în afara [0,001; 1] mm, gravarea umplută în DXF.
  */
 export function problemeProfil(p: ProfilLaser): ProblemaProfil[] {
   const rez: ProblemaProfil[] = [];
@@ -80,6 +83,7 @@ export function problemeProfil(p: ProfilLaser): ProblemaProfil[] {
   for (const s of STRATURI) {
     const n = p.nume[s];
     if (!RE_NUME.test(n)) rez.push({ camp: `nume-${s}`, motiv: 'nume' });
+    else if (RE_FELIE.test(n)) rez.push({ camp: `nume-${s}`, motiv: 'nume-felie' });
     else if (nume.has(n.toLowerCase())) rez.push({ camp: `nume-${s}`, motiv: 'nume-egale' });
     else nume.add(n.toLowerCase());
   }

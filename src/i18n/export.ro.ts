@@ -58,6 +58,7 @@ export const roExport = {
   'export.laser.gata.arhiva': 'Descărcat {nume}: câte un fișier pe strat (entități: {n}, straturi: {s})',
   'export.laser.problema.umplere-dxf': 'DXF-ul nu poate umple gravarea: alege „ca linie”.',
   'export.laser.problema.grosime': 'Grosimea e între 0,001 și 1 mm.',
+  'export.laser.problema.nume-felie': 'Numele FELIA- cu cifre sunt ale feliilor pe Z.',
   'export.laser.problema.nume-egale': 'Două straturi au același nume.',
   'export.laser.problema.nume': 'Numele: 1–31 de litere, cifre, _ sau -.',
   'export.laser.problema.culori-egale': 'Două straturi au aceeași culoare.',

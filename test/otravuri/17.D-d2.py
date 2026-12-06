@@ -25,9 +25,9 @@ U = 'src/app/FisaLaser.tsx'
 
 o('E00', L, 'export const FELII_PE_FISIER = PALETA_FELII.length;', 'const NEFOLOSIT_E = 1;\nexport const FELII_PE_FISIER = PALETA_FELII.length;', 'u',
   'martorul (trebuie să scape)')
-o('E01', L, '  const culori = PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));', '  const culori = [...PALETA_FELII];', 'u',
+o('E01', L, '  return PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));', '  return [...PALETA_FELII];', 'u',
   'o felie poate lua culoarea unuia dintre cele trei straturi (Personalizat)')
-o('E02', L, "  if (p.fisiere === 'unul' && K <= FELII_PE_FISIER) {", "  if (p.fisiere === 'unul' && K < FELII_PE_FISIER) {", 'u',
+o('E02', L, "  if (p.fisiere === 'unul' && K <= feliiPeFisier(p)) {", "  if (p.fisiere === 'unul' && K < feliiPeFisier(p)) {", 'u',
   'exact 27 de felii nu mai încap într-un fișier')
 # E03, întâi pe stratul entității din `cuFelii` (laser.ts), a scăpat: e echivalentă, fiindcă `straturiScrise` scrie felia mereu
 # ca stratul gravării, oricare ar fi stratul entității; mutată pe locul care hotărăște.
@@ -71,8 +71,8 @@ o('E21', U, "  const feliiOpresc = nReliefuri > 0 && (!pasBun || felii?.fel !== 
   'pasul greșit nu mai oprește Exportă')
 o('E22', U, '  const pasBun = Number.isFinite(pasFelii) && pasFelii >= PAS_MIN && pasFelii <= PAS_MAX;',
   '  const pasBun = Number.isFinite(pasFelii) && pasFelii <= PAS_MAX;', 'e2e', 'pasul 0 trece')
-o('E23', U, "                {nFelii > m.FELII_PE_FISIER && profil.fisiere === 'unul' ? (",
-  "                {nFelii > m.FELII_PE_FISIER + 30 && profil.fisiere === 'unul' ? (", 'e2e', 'nota arhivei nu mai apare')
+o('E23', U, "                {nFelii > m.feliiPeFisier(profil) && profil.fisiere === 'unul' ? (",
+  "                {nFelii > m.feliiPeFisier(profil) + 30 && profil.fisiere === 'unul' ? (", 'e2e', 'nota arhivei nu mai apare')
 
 # 17.D↑d-4: feliile înaintea marcării și a tăierii (tăierea, ultima).
 o('E24', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u',

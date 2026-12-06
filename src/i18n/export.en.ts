@@ -61,6 +61,7 @@ export const enExport = {
   'export.laser.gata.arhiva': 'Downloaded {nume}: one file per layer (entities: {n}, layers: {s})',
   'export.laser.problema.umplere-dxf': 'DXF cannot fill the engraving: choose “as a line”.',
   'export.laser.problema.grosime': 'The width is between 0.001 and 1 mm.',
+  'export.laser.problema.nume-felie': 'FELIA- names with digits belong to the Z slices.',
   'export.laser.problema.nume-egale': 'Two layers have the same name.',
   'export.laser.problema.nume': 'Name: 1–31 letters, digits, _ or -.',
   'export.laser.problema.culori-egale': 'Two layers have the same color.',

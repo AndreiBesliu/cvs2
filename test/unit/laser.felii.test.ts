@@ -7,9 +7,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exportaLaser, FELII_PE_FISIER, PALETA_FELII } from '../../src/io/laser.ts';
+import { exportaLaser, FELII_PE_FISIER, feliiPeFisier, PALETA_FELII } from '../../src/io/laser.ts';
 import { feliiPeZ, type FeliiLaser, type GrilaZ } from '../../src/io/feliiZ.ts';
-import { profilLaser, type ProfilLaser } from '../../src/io/profilLaser.ts';
+import { PROFILURI_LASER, profilLaser, type ProfilLaser } from '../../src/io/profilLaser.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 
@@ -166,4 +166,42 @@ test(`peste ${FELII_PE_FISIER} de felii, într-un singur fișier nu încap: arhi
   const tot = exportaLaser(documentProba(), 0, profil('lightburn'), {}, felii(FELII_PE_FISIER));
   assert.equal(tot.arhiva, undefined);
   assert.equal(grupe(tot.text).length, 3 + FELII_PE_FISIER);
+});
+
+/** Culorile straturilor feliilor dintr-un SVG (atributul `stroke` al grupurilor `FELIA-NN`). */
+const culoriFelii = (svg: string): string[] =>
+  [...svg.matchAll(/<g id="FELIA-\d+"[^>]*\sstroke="([^"]+)"/g)].map((m) => m[1]!.toLowerCase());
+
+test('un Personalizat cu o culoare a listei (recenzia 47662658644): într-un fișier încap doar culorile rămase; peste ele, arhiva', () => {
+  const p: ProfilLaser = { ...profil('lightburn'), id: 'personalizat', culori: { GRAVARE: PALETA_FELII[0]!, MARCARE: '#0000ff', TAIERE: '#ff0000' } };
+  const n = PALETA_FELII.length - 1;
+  assert.equal(feliiPeFisier(p), n, 'GRAVAREA ia o culoare a listei: rămân 26');
+  // Cât încap: un singur fișier, fiecare felie cu culoarea ei, niciuna a celor trei straturi.
+  const tot = exportaLaser(documentProba(), 0, p, {}, felii(n));
+  assert.equal(tot.arhiva, undefined);
+  const c = culoriFelii(tot.text);
+  assert.equal(c.length, n);
+  assert.equal(new Set(c).size, n, 'două felii cu aceeași culoare ar ajunge pe același strat în LightBurn');
+  for (const x of c) assert.ok(!Object.values(p.culori).map((y) => y.toLowerCase()).includes(x), x);
+  // Încă una: nu mai încape (FELIA-27 ar lua culoarea lui FELIA-01), deci arhiva, câte un fișier pe strat.
+  const peste = exportaLaser(documentProba(), 0, p, {}, felii(n + 1));
+  assert.ok(peste.arhiva, 'arhivă');
+  assert.equal(citesteZip(peste.arhiva).length, 3 + n + 1);
+});
+
+test('oricare profil care scrie un fișier: la limita lui, culorile feliilor sunt toate diferite și altele decât ale straturilor', () => {
+  const personalizate: ProfilLaser[] = [1, 2, 3].map((k) => ({
+    ...profil('lightburn'), id: 'personalizat',
+    culori: { GRAVARE: PALETA_FELII[0]!, MARCARE: k > 1 ? PALETA_FELII[5]!.toUpperCase() : '#0000ff', TAIERE: k > 2 ? PALETA_FELII[26]! : '#ff0000' },
+  }));
+  for (const p of [...PROFILURI_LASER.filter((x) => x.fisiere === 'unul' && x.format === 'svg'), ...personalizate]) {
+    const n = feliiPeFisier(p);
+    assert.ok(n >= PALETA_FELII.length - 3 && n <= PALETA_FELII.length, `${p.id}: ${n}`);
+    const f = exportaLaser(documentProba(), 0, p, {}, felii(n));
+    assert.equal(f.arhiva, undefined, `${p.id}: ${n} felii încap`);
+    const c = culoriFelii(f.text);
+    assert.equal(new Set(c).size, n, `${p.id}: culori diferite`);
+    for (const x of c) assert.ok(!Object.values(p.culori).map((y) => y.toLowerCase()).includes(x), `${p.id}: ${x}`);
+    assert.ok(exportaLaser(documentProba(), 0, p, {}, felii(n + 1)).arhiva, `${p.id}: ${n + 1} felii, arhiva`);
+  }
 });

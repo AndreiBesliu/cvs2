@@ -133,10 +133,13 @@ owner-ul hotărăște forma (întrebarea 5).
 5. **Straturile:** feliile sunt straturi ale laserului (`FELIA-01`, `FELIA-02`…), scrise chiar după gravare, înaintea marcării și
    a tăierii (corectura din 17.D↑d-4: întâi erau după cele trei, deci tăierea venea înaintea feliilor, contra §4), gravate
    umplut în profilurile cu gravarea umplută și ca linie în celelalte (ca stratul GRAVARE), cu culori dintr-o listă fixă de
-   culori distincte, alta decât a celor trei straturi. Într-un singur fișier intră cel mult **27 de felii** (30 de culori ale
-   paletei LightBurn, fără cele trei); peste ele, sau cu un profil „câte un fișier pe strat”, câte un fișier pe strat, într-o
-   arhivă, numerotate în ordinea tăierii (5b; tot din 17.D↑d-4: întâi, fișierul celor trei straturi și câte unul pe felie,
-   fără ordine). Culorile exacte pe paleta fiecărui program rămân de verificat (ADR 0391).
+   culori distincte, alta decât a celor trei straturi. Într-un singur fișier intră câte felii are profilul culori rămase în listă:
+   **27** la profilurile gata (30 de culori ale paletei LightBurn, fără cele trei), mai puține la un Personalizat care ia una
+   dintre ele (corectura din 17.D↑d-5: întâi limita era 27 pentru orice profil, deci a 27-a felie a unui astfel de Personalizat
+   lua culoarea primei și cădea pe stratul ei); peste ele, sau cu un profil „câte un fișier pe strat”, câte un fișier pe strat,
+   într-o arhivă, numerotate în ordinea tăierii (5b; tot din 17.D↑d-4: întâi, fișierul celor trei straturi și câte unul pe
+   felie, fără ordine). Un strat al profilului nu se poate numi `FELIA-` cu cifre (17.D↑d-5). Culorile exacte pe paleta fiecărui
+   program rămân de verificat (ADR 0391).
 6. **Fereastra:** în cartonașul „Laser”, cu un relief sau un model pe foaie, „Feliile pe Z”: pasul Δ (implicit 0,5 mm) și câte
    felii ies; fără document nou (pasul e al exportului, ca schimbarea straturilor). Grilele vin din browser, ca la CAM.
 
@@ -192,8 +195,8 @@ probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare 
   (`felie` pe entitate), puse chiar după entitățile gravării (sortarea stabilă din `cuFelii`: DXF-ul scrie entitățile în ordinea
   lor); scriitorii parcurg `straturiScrise` (gravarea, feliile, marcarea, tăierea), deci fără felii fișierele de azi, octet cu
   octet, pe toate profilurile. Numele `FELIA-NN`, culorile din `PALETA_FELII` (27, fără culorile celor trei straturi ale
-  profilului; la nevoie se reiau, doar în arhivă). Peste 27 de felii, sau cu „câte un fișier pe strat”: arhiva, câte un fișier
-  pe strat, `k-NUME.<format>`, în ordinea tăierii.
+  profilului; la nevoie se reiau, doar în arhivă). Peste culorile rămase (`feliiPeFisier(profil)`: 27 la profilurile gata), sau
+  cu „câte un fișier pe strat”: arhiva, câte un fișier pe strat, `k-NUME.<format>`, în ordinea tăierii.
 - **Fereastra:** în cartonașul „Laser”, cu un relief sau un model cu operație pe foaie, „Feliile pe Z”: pasul (0,05–10 mm, implicit
   0,5; al exportului, nu intră în proiect), câte felii ies (calculate la fiecare schimbare, cu anularea celei de dinainte), nota
   arhivei. Cât se calculează, cu un pas greșit sau cu relieful lipsă din browser (motivul spus), **Exportă** e oprit: un fișier
@@ -212,6 +215,14 @@ probei; fiecare vârf la prag pe latura lui; fără vârfuri coliniare; fiecare 
   (`3-TAIERE`, apoi `4-FELIA-01`) sau într-un program care urmează ordinea fișierului, piesa s-ar fi decupat înainte să fie
   gravată. Acum: gravarea, feliile, marcarea, tăierea, și arhiva câte un fișier pe strat, numerotate. Probele întâi: ordinea
   grupurilor, a grupurilor PDF, a entităților DXF, numele arhivei; oracolul Python, roșu pe codul de dinainte.
+- **Corectura 17.D↑d-5 (06.12, recenzia 47662658644, înaintea unirii):** limita fișierului unic era 27 pentru orice profil, dar
+  culorile feliilor sunt paleta fără culorile profilului; un Personalizat cu GRAVAREA `#00e000` (prima din listă) rămânea cu 26,
+  iar a 27-a felie lua culoarea primei: în LightBurn și Glowforge, două felii pe un strat, deci, cu umplerea par-impar, zona cea
+  mai adâncă ardea mai rar decât round(d / Δ), contra §5.3. Acum limita e a profilului (`feliiPeFisier`, culorile rămase), în
+  export și în nota ferestrei; `problemeProfil` refuză un nume de strat `FELIA-` cu cifre (fără majuscule: în SVG ar fi fost
+  două grupuri cu același id, în DXF un singur strat). Probele întâi, văzute căzând: exact cazul recenziei (26 de felii într-un
+  fișier, 27 în arhivă), toate profilurile la limita lor, cu culori diferite; în fereastră, nota „Peste 26 de felii” la un
+  Personalizat și niciuna la LightBurn, cu 27 de felii; numele `FELIA-01` refuzat, cu Exportă oprit.
 
 ## Implementarea (17.D↑d-3, 06.12)
 

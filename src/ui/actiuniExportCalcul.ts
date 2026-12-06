@@ -263,10 +263,6 @@ export function leagaVectorii(doc: Document, cerere: CerereLegare, optiuni: Opti
 }
 
 /**
- * Încrucișările unei operații pe fiecare copie a piesei de pe foaie (ADR 0306 §2, felia 16.B↑c-2), în workerul CAM, cu aceeași
- * funcție ca lucrarea: ce arată modul pânzei „Inversează pe desen…”, cu alternarea implicită (fără inversări).
- */
-/**
  * Feliile pe Z ale laserului pe foaia `indexFoaie` (ADR 0390 §5, felia 17.D↑d-2): documentul văzut din ea, cu resursele
  * reliefurilor și modelelor lui (aduse pe firul principal, ca la export), feliat în workerul CAM. `semnal` anulează calculul.
  */
@@ -275,6 +271,10 @@ export async function feliiLaser(doc: Document, indexFoaie: number, pas: number,
   return feliiLaserInBazin(d, pas, semnal ? { semnal } : {}, await resurse(d, semnal));
 }
 
+/**
+ * Încrucișările unei operații pe fiecare copie a piesei de pe foaie (ADR 0306 §2, felia 16.B↑c-2), în workerul CAM, cu aceeași
+ * funcție ca lucrarea: ce arată modul pânzei „Inversează pe desen…”, cu alternarea implicită (fără inversări).
+ */
 export function incrucisariPeDesen(doc: Document, cerere: CerereIncrucisari, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
   return incrucisariInBazin(doc, cerere, semnal ? { semnal } : {}, indexFoaie);
 }

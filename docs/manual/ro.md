@@ -2570,7 +2570,8 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   - **Personalizat**: reglezi tu **Formatul** (SVG, DXF, PDF), **Fișierele**, **Gravarea** (ca linie sau umplută; DXF-ul doar
     ca linie), **Grosimea liniei (mm)** și, în tabelul straturilor, culoarea și numele fiecărui strat în fișier. O valoare
     greșită se spune lângă câmp și oprește **Exportă**: culoarea e `#rrggbb`, numele are 1–31 de litere, cifre, `_` sau `-`,
-    două straturi nu pot avea aceeași culoare sau același nume, grosimea e între 0,001 și 1 mm.
+    două straturi nu pot avea aceeași culoare sau același nume, numele `FELIA-` urmat de cifre e al feliilor pe Z, grosimea e
+    între 0,001 și 1 mm.
   Programul ales și Personalizatul rămân în acest browser, pentru toate proiectele; nu intră în proiect.
 - **Straturile laserului**, fiecare cu culoarea și numele din profilul programului (implicit, culorile pure): **Tăiere** (roșu, taie prin
   material), **Marcare** (albastru, o linie arsă, fără să taie) și **Gravare** (negru, umple suprafața dinăuntru). Tabelul
@@ -2588,9 +2589,9 @@ vorbește cu laserul și nu scrie puterea în fișier. Formele sunt aceleași fo
   Rândul de sub pas spune câte felii ies. Fiecare felie are stratul ei (**FELIA-01**, **FELIA-02**…), cu o culoare a ei,
   gravat ca stratul gravării (umplut în Glowforge și în Driver de imprimare, ca linie în rest). În fișier, feliile vin chiar
   după gravare, înaintea marcării și a tăierii: tăierea rămâne ultima, ca piesa să nu cadă înainte să fie gravată. În programul
-  laserului reglezi gravarea fiecărui strat să ardă cât pasul. Peste 27 de felii nu încap într-un fișier: vine o arhivă, câte
-  un fișier pe strat, numerotate în ordinea în care se taie (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, tăierea ultima), ca la
-  LaserGRBL.
+  laserului reglezi gravarea fiecărui strat să ardă cât pasul. Fiecare felie are o culoare a ei, deci peste 27 de felii (mai
+  puține, dacă un Personalizat ia o culoare a feliilor) nu încap într-un fișier: vine o arhivă, câte un fișier pe strat,
+  numerotate în ordinea în care se taie (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, tăierea ultima), ca la LaserGRBL.
   Dacă relieful sau modelul nu sunt în acest browser, fereastra spune care și **Exportă** e oprit: deschide proiectul unde au
   fost făcute. Pasul e al exportului, nu intră în proiect.
 - **Puterea, viteza și trecerile** le pui o dată în programul laserului (de pildă în biblioteca lui de materiale), pe

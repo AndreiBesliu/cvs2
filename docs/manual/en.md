@@ -2672,7 +2672,8 @@ laser and does not write the power into the file. The shapes are the same exact 
   - **Custom**: you set the **Format** (SVG, DXF, PDF), the **Files**, the **Engraving** (as a line or filled; DXF only as a
     line), the **Line width (mm)** and, in the layers table, each layer's color and name in the file. A wrong value is shown
     next to its field and turns **Export** off: the color is `#rrggbb`, a name has 1–31 letters, digits, `_` or `-`, two layers
-    cannot share a color or a name, the width is between 0.001 and 1 mm.
+    cannot share a color or a name, a name `FELIA-` followed by digits belongs to the Z slices, the width is between 0.001 and
+    1 mm.
   The chosen software and the Custom settings stay in this browser, for all projects; they are not part of the project.
 - **Laser layers**, each with the color and name from the software profile (by default, the pure colors): **Cut** (red, cuts through the material),
   **Score** (blue, a burnt line, without cutting) and **Engrave** (black, fills the area inside). The table says how many
@@ -2690,10 +2691,10 @@ laser and does not write the power into the file. The shapes are the same exact 
   how many slices come out. Each slice has its own layer (**FELIA-01**, **FELIA-02**…), with its own color, engraved like the
   engraving layer (filled in Glowforge and Printer driver, as a line elsewhere). In the file, the slices come right after the
   engraving, before the scoring and the cut: the cut stays last, so the part does not drop out before it is engraved. In the
-  laser software, set each layer's engraving to burn one step. More than 27 slices do not fit in one file: you get an
-  archive, one file per layer, numbered in the order they are cut (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, the cut last), as for
-  LaserGRBL. If the relief or the
-  model is not in this browser, the window says which one and **Export** is off: open the project where they were made. The
+  laser software, set each layer's engraving to burn one step. Each slice has a color of its own, so more than 27 slices (fewer,
+  if a Custom profile takes a slice color) do not fit in one file: you get an archive, one file per layer, numbered in the
+  order they are cut (`1-GRAVARE.svg`, `2-FELIA-01.svg`…, the cut last), as for LaserGRBL. If the relief or the model is not
+  in this browser, the window says which one and **Export** is off: open the project where they were made. The
   step belongs to the export and is not saved in the project.
 - **Power, speed and passes** you set once in the laser software (for example in its material library), on each layer's
   color.

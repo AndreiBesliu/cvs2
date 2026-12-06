@@ -277,12 +277,12 @@ export function legareInBazin(document: Document, cerere: CerereLegare, optiuni:
   return calculeaza({ fel: 'legare', document, cerere, optiuni, indexFoaie }, [], o) as Promise<RezultatLegare>;
 }
 
-/** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2), pentru modul pânzei. */
 /** Feliile pe Z ale laserului (ADR 0390 §5): documentul văzut din foaie, cu resursele reliefurilor și modelelor lui. */
 export function feliiLaserInBazin(document: Document, pas: number, o: OptiuniCam = {}, reliefuri?: ResurseRelief): Promise<RezultatFeliiLaser> {
   return calculeaza({ fel: 'felii-laser', document, pas, ...(reliefuri ? { reliefuri } : {}) }, [], o) as Promise<RezultatFeliiLaser>;
 }
 
+/** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2), pentru modul pânzei. */
 export function incrucisariInBazin(document: Document, cerere: CerereIncrucisari, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
   return calculeaza({ fel: 'incrucisari', document, cerere, indexFoaie }, [], o) as Promise<RezultatIncrucisariPiesei>;
 }

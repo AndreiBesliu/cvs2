@@ -350,8 +350,23 @@ export const PALETA_FELII: readonly string[] = [
   '#00a0ff', '#a000a0', '#808080', '#7d87b9', '#bb7784', '#4a6fe3', '#d33f6a', '#8cd78c', '#f0b98d', '#f6c4e1', '#fa9ed4',
   '#500a78', '#b45a00', '#004754', '#86fa88', '#ffdb66',
 ];
-/** Câte felii încap într-un singur fișier (ADR 0390 §5): culorile paletei de după cele trei; peste ele, câte un fișier pe felie. */
+/** Cele mai multe felii care încap într-un singur fișier (ADR 0390 §5), la un profil fără nicio culoare a paletei: toată paleta. */
 export const FELII_PE_FISIER = PALETA_FELII.length;
+
+/** Culorile feliilor pentru un stil: paleta, fără culorile celor trei straturi (un Personalizat poate lua una dintre ele). */
+function culoriFelii(stil: StilLaser): string[] {
+  const ale = new Set(Object.values(stil.culori).map((c) => c.toLowerCase()));
+  return PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));
+}
+
+/**
+ * Câte felii încap într-un singur fișier al profilului (ADR 0390 §5, recenzia 47662658644): câte o culoare pe felie, deci
+ * culorile paletei rămase după cele ale profilului (27 la profilurile gata; mai puține la un Personalizat care ia o culoare a
+ * paletei). Peste ele, două felii ar avea aceeași culoare, deci în LightBurn și Glowforge ar cădea pe același strat: arhiva.
+ */
+export function feliiPeFisier(profil: ProfilLaser): number {
+  return culoriFelii(stilDinProfil(profil)).length;
+}
 /** Numele stratului feliei k (1…): `FELIA-01`. */
 export const numeFelie = (k: number): string => `FELIA-${String(k).padStart(2, '0')}`;
 
@@ -363,8 +378,7 @@ export const numeFelie = (k: number): string => `FELIA-${String(k).padStart(2, '
 function cuFelii(v: VectoriFoaie, felii: FeliiLaser, stil: StilLaser): VectoriFoaie {
   const K = felii.reduce((m, e) => Math.max(m, ...e.felii.map((f) => f.k)), 0);
   if (K === 0) return v;
-  const ale = new Set(Object.values(stil.culori).map((c) => c.toLowerCase()));
-  const culori = PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));
+  const culori = culoriFelii(stil);
   const entitati: Entitate[] = [];
   for (let k = 1; k <= K; k++) {
     for (const e of felii) {
@@ -428,12 +442,12 @@ export function exportaLaser(
   const doar = (x: StratScris): VectoriFoaie => ({ ...v, entitati: x.entitati });
   const numeStrat = (x: StratScris): string => (x.felie !== undefined ? numeFelie(x.felie) : p.nume[x.strat as StratLaser]);
   const K = v.felii?.length ?? 0;
-  if (p.fisiere === 'unul' && K <= FELII_PE_FISIER) {
+  if (p.fisiere === 'unul' && K <= feliiPeFisier(p)) {
     const nume = `${baza}.${p.format}`, text = scrie(v);
     return { nume, tip: TIP[p.format], text, fisiere: [{ nume, text }], entitati, straturi };
   }
-  // Câte un fișier pe strat (ADR 0391 §6), și pe felie, numerotate în ordinea tăierii (tăierea, ultimul); la fel cu prea multe
-  // felii pentru un singur fișier (ADR 0390 §5).
+  // Câte un fișier pe strat (ADR 0391 §6), și pe felie, numerotate în ordinea tăierii (tăierea, ultimul); la fel cu mai multe
+  // felii decât culorile rămase ale paletei (ADR 0390 §5).
   const fisiere = scrise.map((x, k) => ({ nume: `${k + 1}-${numeStrat(x)}.${p.format}`, text: scrie(doar(x)) }));
   const z = scrieZip(fisiere.map((f) => ({ nume: f.nume, octeti: new TextEncoder().encode(f.text) })));
   if (!z.ok) throw new Error(`arhiva laserului: ${z.motiv}`);
