@@ -92,9 +92,11 @@ export function rezumatLaser(doc: Document, indexFoaie: number, schimbari: Schim
 }
 
 /**
- * Câtă muncă primește judecata imbricării: fiecare pereche de contururi, vârfurile fiecărui contur măsurat și, pentru o cale
- * deschisă, corzile ei înmulțite cu vârfurile conturului (ca în rolurile piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s
- * pe 50 000 de dreptunghiuri identice). Ajunge pentru câteva mii de contururi tăiate; peste el, ordinea după aria cutiei.
+ * Câtă muncă primește judecata imbricării (ca în rolurile piesei, ADR 0112, unde recenzia 2.7c a găsit 334 s pe 50 000 de
+ * dreptunghiuri identice): o unitate pe fiecare pereche de contururi și segmentele conturului măsurat pentru un contur închis;
+ * pentru o cale deschisă (`taieIn`), o unitate pe coardă, apoi, la o coardă care trece de cutia conturului, segmentele lui la
+ * atingeri și pașii înjumătățirii pe cubice, plus două unități pe segment pentru fiecare bucată judecată. Ajunge pentru câteva
+ * mii de contururi tăiate; peste el, ordinea după aria cutiei.
  */
 export const BUGET_LASER = 20_000_000;
 

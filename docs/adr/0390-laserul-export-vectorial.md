@@ -126,7 +126,7 @@ owner-ul hotărăște forma (întrebarea 5).
 |---|---|---|
 | 17.D↑a | straturile laserului (§2, pur), SVG și DXF cu culorile lor (§3, §4), oracolul Python | neschimbat |
 | 17.D↑b | cartonașul „Laser” în fereastra „Exportă”, tabelul straturilor, schimbarea stratului pentru export, manualul | neschimbat |
-| 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului) | neschimbat |
+| 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului): partea laserului a plăcii 17, gata pe 06.12 | neschimbat |
 | 17.D↑e (propusă) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg), după răspunsul la întrebarea 6 | neschimbat |
 | 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
 
@@ -250,6 +250,17 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   cele trei regresii. Corpusul are piesele S și O (oglinda), cu tăieturile lor în sensul în care codul de dinainte greșea (22 de
   entități); oracolul Python le judecă și prinde codurile lui 17.D↑b-2 și 17.D↑a-4.
 
+**Mărunțișurile recenziei 47622009955 (06.12, cu felia 17.D↑c):**
+
+- Comentariul lui `BUGET_LASER` spune acum munca de mai sus, nu „corzile înmulțite cu vârfurile conturului”.
+- Eșantionajul dens din proba pe proprietăți judecă poligoanele (par-impar și distanța exactă la latură) și cercurile (distanța
+  la centru) cu funcțiile probei, nu cu `distantaLaContur` și `inRegiune`; doar lentilele din cubice, un caz din cinci, trec
+  încă prin ele (sunt judecate și de oracolul Python, pe piesele corpusului).
+- **O limită spusă, nu reparată:** „pe margine” e judecat pe mijlocul bucății, deci o cale care merge aproape de o latură, la
+  o depărtare care trece de 1e-6 mm doar într-un vârf (un vârf la 1,9e-6 de dreaptă nu împarte coarda, iar mijlocul bucății e
+  la ~1e-6), e judecată pe margine, deși un eșantionaj dens ar găsi câteva puncte înăuntru. Calea e atunci, practic, pe latură:
+  diferența e de ordinul micronului, de o mie de ori sub tăietura fasciculului, iar ordinea pe laser e aceeași.
+
 ## Implementarea (17.D↑b, 06.12)
 
 - **Cartonașul „Laser”** în fereastra „Exportă”, al șaselea, după EPS (`FORMATE_EXPORT`); titlul „Exportă vectori (Laser)”;
@@ -271,6 +282,21 @@ Gata pe 05.12, pe `wip/16.B-etapa16` (repornită din `main` după unirea 137), c
   `export.laser.spec.ts` (cartonașul, straturile și numerele, un fel mutat, SVG-ul și DXF-ul descărcate, „Nu iese”, înapoi la
   implicit, proiectul neschimbat, telefonul) și `export.privire.spec.ts`. Otrăvurile: `test/otravuri/17.D-b.py`.
 - Documentul nu se schimbă; nimic pe server. Totalul +3,4 kB (1 099,8 / 1 200), pornirea neschimbată (115,1).
+
+## Implementarea (17.D↑c, 06.12)
+
+- **Partea laserului a plăcii 17** (`docs/etape/placa-17.md`, „Partea laserului”; §6): o bucată de placaj de 3 mm, 100 × 80, cu
+  o etichetă de 60 × 40: conturul și gaura Ø20 (tăiere), o fantă care intră 10 în piesă din latura de jos (tăiere, înaintea
+  conturului: proba ordinii din §4), un marcaj de 12 × 10 (marcare) și o gravură de 10 × 10 (gravare). Laserul taie pe linie,
+  fără decalaj, deci placa măsoară lățimea tăieturii `k` de două ori (piesa iese cu `k` mai mică, gaura cu `k` mai mare), de unde
+  „Kerf offset” al stratului roșu; marginile egale ale găurii și lungimea fantei spun dacă ordinea s-a păstrat.
+- **Fișierele**, scrise pe drumul aplicației (`test/placi/placa-17/laser.ts`: ușa documentului, apoi `exportaLaser`, fără
+  schimbări de strat): `placa-17-laser.svg` (LightBurn) și `placa-17-laser.dxf` (RDWorks), cu amprentele în fișă.
+- **Proba** (`test/unit/placa17.laser.test.ts`): exportul de acum e aurul, octet cu octet; fișierele se citesc cu un cititor al
+  probei (SVG: grupurile, culorile, căile și cercurile, cu Y întors; DXF: perechile, tabelul straturilor cu ACI și culoarea
+  exactă, entitățile), față de valorile pe hârtie ale fișei: straturile în ordine, ce iese pe fiecare, geometria, gaura și fanta
+  înaintea conturului; cotele pe hârtie ale fișei (marginile găurii, fanta în piesă, marcajul și gravura departe de tăieturi).
+- Aplicația, documentul și serverul, neschimbate. Tăierea plăcii e a owner-ului.
 
 ## Ce am respins
 
