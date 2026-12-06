@@ -49,6 +49,10 @@
       "ro": "Scheletul: `t()` en / ro cu paritatea verificată de compilator, ErrorBoundary + jurnalul local de erori, configul citit de la gazdă, CSP fără `unsafe-eval`",
       "en": "The skeleton: `t()` en / ro with compiler-checked parity, ErrorBoundary + local error log, config read from the host, CSP without `unsafe-eval`"
     },
+    "0284e304e71a8832": {
+      "ro": "Câte găuri merg la banca de burghie și în câte coborâri, în fereastra exportului",
+      "en": "How many holes go to the drill bank and in how many plunges, in the export window"
+    },
     "02d8c983d10002a5": {
       "ro": "Pagina `/admin` reproiectată",
       "en": "The redesigned `/admin` page"
@@ -1256,6 +1260,10 @@
     "2e1cf19d4b9aaece": {
       "ro": "Jog-ul, zero-ul și palparea pe mașina reală, cu placa de contact; transcrierea lor, rejucată pe emulator",
       "en": "Jog, zero and probing on the real machine, with the touch plate; their transcript, replayed on the emulator"
+    },
+    "2e5d296d61133304": {
+      "ro": "**Câte găuri merg la banca de burghie și în câte coborâri, în fereastra exportului** (ADR 0309 §3, „Implementarea (17.C↑e)”; la „continua cu felia urmatoare din nota liniei” al owner-ului). Întâi gruparea (`planBanca`), măsurată: 400 de găuri cu 21 de burghie țineau ~11 s, 800 ~75 s, și la export; acum gaura de lângă un vârf se caută doar în celulele din jurul ei, iar o coborâre-candidat se refolosește cât niciuna dintre găurile ei n-a plecat: ~0,14 / ~0,18 s, cu exact planul de dinainte (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare). Apoi nota de lângă post: „10 găuri merg la bancă, în 2 coborâri.”, refăcută pe loc la freză, adâncime, pas, ieșire și supracursă, cu „Toate foile” pe toate foile (`src/app/bancaFereastra.ts`); coborârile nespuse doar la două găuri suprapuse cu alte valori (acolo le hotărăște ordinea tăierii); „Nicio gaură nu merge la bancă”; banca cu greșeli, ca avertisment. Probele întâi: `banca.plan.viteza.test.ts` (roșie pe timp), `banca.fereastra.test.ts` (pe 150 de documente la întâmplare, fereastra spune găurile și coborârile din IR-ul programului), `banca.plan.spec.ts` (programul descărcat, cu aceleași coborâri). Otrăvurile `17.C-e.py`. Documentul nu se schimbă; programul băncii, octet cu octet. Cu ea, ADR 0309 e întreg.",
+      "en": "**How many holes go to the drill bank and in how many plunges, in the export window** (ADR 0309 §3, “Implementation (17.C↑e)”; at the owner’s “continua cu felia urmatoare din nota liniei”). First the grouping (`planBanca`), measured: 400 holes with 21 drills took ~11 s, 800 ~75 s, at export too; now the hole next to a drill point is looked for only in the cells around it, and a candidate plunge is reused as long as none of its holes has left: ~0.14 / ~0.18 s, with exactly the plan of before (the test against the 17.C↑c algorithm, copied, on 600 random cases). Then the note next to the post: “10 holes go to the bank, in 2 plunges.”, updated on the spot with the cutter, depth, step, exit and overtravel, with “All sheets” over all sheets (`src/app/bancaFereastra.ts`); the plunges left unsaid only for two overlapping holes with other values (there the cutting order decides them); “No hole goes to the bank”; a bank with mistakes, as a warning. Tests first: `banca.plan.viteza.test.ts` (red on time), `banca.fereastra.test.ts` (on 150 random documents, the window gives the holes and plunges of the program’s IR), `banca.plan.spec.ts` (the downloaded program, with the same plunges). Poisons `17.C-e.py`. The document does not change; the bank program, byte for byte. With it, ADR 0309 is complete."
     },
     "2e70801a9db351db": {
       "ro": "Construcțiile din Easy 3Draw",

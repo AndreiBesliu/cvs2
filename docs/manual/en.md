@@ -2012,7 +2012,11 @@ does not have.
   drill bit from **My bits**. A drill bit only drills at the centre, by pecking as above, on a circle its own size; a larger
   circle is refused next to the bit (a drill bit does not cut sideways, so it cannot go in a helix). **The depth is the
   point's:** the full-diameter part of the hole is the depth minus the point cone (at 118°, radius · 0.6).
-- **With the drill bank** (turned on in **Settings › Drill bank**): the window says so next to the post. Holes at the centre
+- **With the drill bank** (turned on in **Settings › Drill bank**): the window says so next to the post and says, before
+  **Export**, how many holes go to the bank and in how many plunges (for example “10 holes go to the bank, in 2 plunges.”),
+  updated as you change the cutter, the depth or the overtravel; with **All sheets**, over all sheets. If two holes sit on top
+  of each other with a different depth, step or exit, only the program knows the plunges, so the window gives just the holes.
+  A bank with a mistake is reported there: the export stops until you fix it. Holes at the centre
   the size of one of the bank's drills are drilled by it, first, before the cutters, as many at once as possible: where drills
   fall over holes of the same depth, they come down together and the head plunges once (with the drilling steps). No drill
   comes down over a place without its hole, and the spindle tool stays above the face; a hole too deep for the bank stays

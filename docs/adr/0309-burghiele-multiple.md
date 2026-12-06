@@ -105,6 +105,7 @@ Burghiele orizontale (în cantul piesei), agregatele unghiulare și ferăstrăul
 | 17.C↑b | banca în setări (§2: modelul pur, judecata codurilor, ținută în browser, secțiunea din Setări) | neschimbat |
 | 17.C↑c | gruparea (§4), pură, cu oracolul independent | neschimbat |
 | 17.C↑d | programul băncii (§5: IR, postul, simularea, estimarea, senderul), fișa pe simulare și pe octeți | neschimbat |
+| 17.C↑e | câte găuri merg la bancă și în câte coborâri, în fereastră (§3); gruparea, repede, cu același plan | neschimbat |
 
 ## Ce am respins
 
@@ -171,7 +172,7 @@ Gata pe 05.12, pe aceeași ramură, cu recomandările; raportate împreună (b �
   decalajul lui; un arc cu burghiele jos se refuză. **Estimarea:** codurile băncii golesc planificatorul, fără timp; un program cu
   bancă se estimează pe contractul grblHAL. **Fereastra exportului:** cu banca pornită, nota de lângă post („Banca de burghie e
   pornită (N burghie)…”), iar pe un post fără ieșiri, avertismentul; Exportă dă motivul. Câte găuri merg la bancă și în câte
-  coborâri (§3) nu se spune încă: ar cere planul în fereastră înaintea exportului, într-o felie a ei.
+  coborâri (§3) nu se spune încă: ar cere planul în fereastră înaintea exportului, într-o felie a ei (17.C↑e, mai jos).
 - **Probele:** `banca.model` (4), `banca.plan` (6), `banca.traseu` (3, pe hârtie), `banca.post` (8: programul grblHAL pe hârtie,
   refuzurile, fișierele, fără bancă octet cu octet, estimarea, senderul), `banca.simulare` (2), `banca.program` (6: cinci găuri la
   32 → o coborâre, întâi, judecată de oracolul independent pe G-code, cu martorii lui; conurile simulate la −12; banca oprită sau
@@ -181,6 +182,34 @@ Gata pe 05.12, pe aceeași ramură, cu recomandările; raportate împreună (b �
   vârfurile în material doar în centrele găurilor de diametrul lor, pasul, adâncimile, burghiele sus la urmă.
 - **Otrăvurile:** `test/otravuri/17.C-bc.py` (b și c) și `test/otravuri/17.C-d.py` (d), plus martorii.
 - Documentul nu se schimbă; nimic pe server. Fără bancă (sau oprită), programele de azi, octet cu octet.
+
+## Implementarea (17.C↑e)
+
+Gata pe 06.12, pe aceeași ramură, la „continua cu felia urmatoare din nota liniei” al owner-ului.
+
+- **17.C↑e-1, gruparea repede, cu același plan.** Măsurat la pornirea feliei: `planBanca` căuta fiecare gaură prin toată lista
+  și refăcea toate coborârile la fiecare pas, deci 400 de găuri cu 21 de burghie (o foaie de corpuri cu sistemul de 32) țineau
+  ~11 s, iar 800 ~75 s, și la export, și (cu fereastra) la fiecare tastă. Acum gaura de lângă un vârf se caută doar în celulele de
+  1 mm din jurul lui (cu marginea 2·`EPS_LOC`), iar dintre cele bune se ia cea mai devreme în listă, ca înainte; o
+  coborâre-candidat se refolosește cât niciuna dintre găurile ei n-a plecat (găurile plecate doar scot candidați, deci fiecare
+  gaură găsită rămâne prima bună). **Planul e exact cel de dinainte:** proba (`banca.plan.viteza.test.ts`) îl compară cu
+  algoritmul din 17.C↑c, copiat neschimbat, pe 600 de cazuri la întâmplare (găuri la marginea lui `EPS_LOC`, pe marginile
+  celulelor, suprapuse, numere de burghie amestecate, alt dz) și pe un atelier; 400 / 800 de găuri: ~0,14 / ~0,18 s.
+- **17.C↑e-2, planul în fereastră (§3).** Cu banca pornită, nota de lângă post spune, înainte de Exportă: „10 găuri merg la
+  bancă, în 2 coborâri.” (`src/app/bancaFereastra.ts`: `foaieBanca`, cercurile găuririlor fiecărui rând în toate instanțele de
+  pe foaie; `planFereastra`, cu felul găuririi, adâncimea tăiată cu supracursa și `planBanca`), refăcut pe loc când se schimbă
+  freza, adâncimea, pasul, ieșirea sau supracursa; cu „Toate foile”, planul fiecărei foi, adunat. **Precizare:** câte găuri merg
+  la bancă nu ține de ordinea găurilor (toate cele cu un burghiu potrivit ajung într-o coborâre), deci fereastra îl spune exact;
+  coborârile țin de ordine doar la două găuri la sub 2·`EPS_LOC` una de alta, cu alte valori (adâncime, pas, ieșire), unde
+  programul le ia în ordinea tăierii. Acolo fereastra spune doar găurile („Câte coborâri, abia la export”). Fără nicio gaură:
+  „Nicio gaură nu merge la bancă” (freza o face în elice, n-are burghiu de diametrul ei sau e prea adâncă). O bancă cu greșeli
+  e spusă ca avertisment (lucrarea refuză exportul cu ea pornită, oricâte găuri ar merge la ea).
+- **Probele:** `banca.plan.viteza.test.ts` (3), `banca.fereastra.test.ts` (4: pe 150 de documente la întâmplare, cu piesa pusă
+  de două ori și rotită, burghiul în V, găuri în elice, supracursa, fereastra spune găurile și coborârile din IR-ul programului;
+  excepția; banca cu greșeli; mai multe foi), `banca.plan.spec.ts` (în browser: zece găuri pe două copii, programul descărcat cu
+  aceleași două coborâri; freza Ø4, adâncimea și supracursa schimbate pe loc; banca cu greșeli).
+- **Otrăvurile:** `test/otravuri/17.C-e.py`, plus martorul.
+- Documentul nu se schimbă; nimic pe server; programul băncii, octet cu octet (aceeași grupare).
 
 ## Se redeschide dacă
 

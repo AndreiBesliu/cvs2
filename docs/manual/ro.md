@@ -1944,7 +1944,11 @@ operației, scrisă doar cu mișcări simple (G0, G1, G2, G3), fără ciclurile 
   burghiu din **Frezele mele**. Burghiul găurește doar în centru, cu ciocănirea de mai sus, pe un cerc cât el; un cerc mai
   mare e refuzat lângă freză (un burghiu nu taie lateral, deci nu merge în elice). **Adâncimea e a vârfului:** partea plină a
   găurii e adâncimea minus conul vârfului (la 118°, raza · 0,6).
-- **Cu banca de burghie** (pornită din **Setări › Banca de burghie**): fereastra o spune lângă post. Găurile în centru cât un
+- **Cu banca de burghie** (pornită din **Setări › Banca de burghie**): fereastra o spune lângă post și spune, înainte de
+  **Exportă**, câte găuri merg la bancă și în câte coborâri (de pildă „10 găuri merg la bancă, în 2 coborâri.”), refăcut pe loc
+  când schimbi freza, adâncimea sau supracursa; cu **Toate foile**, pe toate foile. Dacă două găuri stau una peste alta cu altă
+  adâncime, alt pas sau altă ieșire, coborârile le știe abia programul, deci fereastra spune doar găurile. O bancă cu greșeli e
+  spusă acolo: exportul se oprește până o repari. Găurile în centru cât un
   burghiu al băncii se fac cu ea, întâi, înaintea frezelor, cât mai multe deodată: unde burghiele cad peste găuri cu aceeași
   adâncime, coboară împreună, iar capul coboară o dată (cu pașii găuririi). Niciun burghiu nu coboară peste un loc fără gaura
   lui, iar scula din ax rămâne deasupra feței; o gaură prea adâncă pentru bancă rămâne frezei. Restul găurilor, cu freza

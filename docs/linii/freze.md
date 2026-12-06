@@ -56,7 +56,7 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.C↑b–d gata** (05.12, raportate împreună): banca de burghie în Setări (`cncvs2.banca`, codurile judecate, fără cele
   rezervate), gruparea găurilor (`bancaPlan.ts`, cu oracolul independent) și programul ei (IR, lucrarea, postul pe grblHAL și
   FluidNC cu `G4 P0`, simularea, estimarea, nota din fereastra exportului), cu oracolul pe G-code. Cu ele, ADR 0309 e întreg,
-  afară de numărul găurilor băncii spus în fereastră (§3, o felie a ei).
+  afară de numărul găurilor băncii spus în fereastră (§3, o felie a ei: 17.C↑e, mai jos).
 - **ADR-urile de acum:** 0390–0399, date de sesiunea principală pe 05.12 pentru laser și restul etapei 17 (0300–0309 e plin;
   0380–0389 e al reliefului).
 - **Lotul 17.A–C unit în `main`** (unirea 137, `b1e8c803`, 05.12); ramura repornită din `main` (`4a04cc85`).
@@ -119,7 +119,16 @@ recomandările (1c, 2a, 3a, 4a, 5a).
 - **17.D↑d-5 gata** (06.12, recenzia 47662658644): limita fișierului unic e a profilului (culorile rămase ale paletei), iar
   numele `FELIA-` cu cifre nu se poate da unui strat. **De ținut minte:** o limită care ține de culori se socotește din culorile
   care rămân după profil, nu din paleta întreagă; proba ei ia un Personalizat care folosește o culoare a paletei.
-- **Urmează:** nicio felie a etapei 17 pornită (17.D↑d e întreagă); 17.D↑e rămâne propus, nepornit (răspunsul a la întrebarea 6).
+- **17.C↑e gata** (06.12, la „continua cu felia urmatoare din nota liniei” al owner-ului): ultima parte a ADR 0309 (§3). Întâi
+  gruparea băncii, repede, cu același plan (17.C↑e-1: 400 de găuri cu 21 de burghie țineau ~11 s, 800 ~75 s, și la export;
+  acum ~0,14 / ~0,18 s, cu proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri). Apoi nota de lângă post spune, înainte
+  de Exportă, câte găuri merg la bancă și în câte coborâri (17.C↑e-2, `src/app/bancaFereastra.ts`), ca programul (proba pe 150
+  de documente, față de IR), refăcută pe loc; o bancă cu greșeli, ca avertisment. Cu ea, ADR 0309 e întreg.
+- **De ținut minte (17.C↑e):** un număr spus de fereastră pentru un calcul al lucrării se probează față de programul însuși
+  (IR-ul), pe documente la întâmplare; unde rezultatul ține de ordinea tăierii, pe care fereastra nu o reface, fereastra tace
+  (aici, coborârile la două găuri suprapuse cu alte valori), nu ghicește. Un algoritm care va rula la fiecare tastă se măsoară
+  întâi pe mărimi de atelier.
+- **Urmează:** nicio felie a etapei 17 pornită (17.D↑d și 17.C↑ sunt întregi); 17.D↑e rămâne propus, nepornit (răspunsul a la întrebarea 6).
   **De la owner:** tăierea părții laserului a plăcii 17 (și a bucății cu felii); culorile citite pe programul laserului lui (LightBurn
   sau RDWorks), mai ales negrul în DXF (ACI 7), și umplerea în LightBurn (ADR 0391 §5); întrebările 1–5 și 7 din ADR 0391.
 - **De ținut minte (17.C):** o listă de otrăvuri cu set „e2e” își numește spec-urile în `E2E` (nu în `SETURI`): fără ea,

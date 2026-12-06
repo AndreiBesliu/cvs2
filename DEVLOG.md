@@ -20040,3 +20040,12 @@ programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fieca
 - Recenziile: 47661778360, 47663770316, 47671460514 (curate); 47662658644 (culoarea feliilor, reparată în d-5);
   47672564311 (10.5↑b: exteriorul înaintea găurii, reparat de linie); 47673619245 (10.5↑b–c, curată).
 - Pe test: `7bd47139` (unirea 148), proba de fum bună.
+
+## 2026-12-06 — 17.C↑e: banca de burghie în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei”. **Started:** 06.12, 18:45. **Completed:** 06.12, 20:30.
+
+- Felia rămasă în nota liniei: ADR 0309 §3, „Fereastra spune câte găuri merg la bancă și în câte coborâri”.
+- 17.C↑e-1: `planBanca` măsurat la 11 s (400 de găuri) și 75 s (800), la fiecare export; acum ~0,14 / ~0,18 s, cu același plan
+  (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare).
+- 17.C↑e-2: nota de lângă post, ca programul (proba pe 150 de documente, față de IR), refăcută pe loc; banca cu greșeli spusă.
