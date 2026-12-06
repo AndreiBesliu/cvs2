@@ -113,6 +113,34 @@ Feliile unui relief sau ale unui model 3D la pași pe Z, ca straturi ale laserul
 felie, vin într-o felie a lor, după primele trei, cu secțiunile din `src/model3d/sectiuni.ts` (ADR 0342) și din relief. Ce alege
 owner-ul hotărăște forma (întrebarea 5).
 
+**Precizarea (06.12, felia 17.D↑d, cu recomandarea 5a; linia merge înainte cu recomandările):**
+
+1. **Ce se feliază:** reliefurile și modelele 3D de pe foaie care au o finisare sau o degroșare (rolul „Relief 3D” / „Model 3D”),
+   adică exact ce taie CNC-ul. Un relief sau un model fără operație nu iese, ca orice formă fără operație.
+2. **Adâncimea:** grila suprafeței e chiar cea a CAM-ului: cotele compusului (relieful) sau câmpul conservativ (modelul), puse
+   cu planul zero al operației (lipsă: vârful la fața plăcii) și cu matricea elementului. Adâncimea fiecărei celule e
+   d = min(podeaua, max(0, −z)), unde podeaua e adâncimea operației (finisarea; fără ea, degroșarea). În afara grilei, nimic
+   (marginea „perete” a CAM-ului).
+3. **Feliile:** cu pasul Δ (mm), felia k (k = 1…K) e regiunea {d ≥ (k − ½)·Δ}, iar K = numărul de felii cu cel puțin o celulă.
+   Un punct e ars de n = round(d / Δ) ori, deci abaterea față de adâncime e cel mult Δ / 2 (cu puterea fiecărei treceri
+   reglată în programul laserului să ardă Δ). Feliile sunt imbricate: felia k + 1 e cuprinsă în felia k.
+4. **Conturul:** izolinia pragului pe grila celulelor (marching squares propriu, fără bibliotecă: `marchingsquares` e AGPL), cu
+   un inel de celule „în afară” de jur împrejur, deci orice contur e închis; un vârf stă pe latura dintre două celule, la
+   interpolarea liniară a pragului; șaua se hotărăște după media celor patru colțuri. Proprietatea pe care o probează oracolul:
+   **fiecare centru de celulă e în felia k exact când d ≥ prag** (par-impar pe contururile feliei), iar fiecare vârf stă la
+   prag pe latura lui. Vârfurile coliniare se unesc.
+5. **Straturile:** feliile sunt straturi ale laserului după cele trei (`FELIA-01`, `FELIA-02`…), gravate umplut în profilurile
+   cu gravarea umplută și ca linie în celelalte (ca stratul GRAVARE), cu culori dintr-o listă fixă de culori distincte, alta
+   decât a celor trei straturi. Într-un singur fișier intră cel mult **27 de felii** (30 de culori ale paletei LightBurn, fără cele
+   trei); peste ele, sau cu un profil „câte un fișier pe strat”, câte un fișier pe felie, în arhivă (5b). Culorile exacte pe
+   paleta fiecărui program rămân de verificat (ADR 0391).
+6. **Fereastra:** în cartonașul „Laser”, cu un relief sau un model pe foaie, „Feliile pe Z”: pasul Δ (implicit 0,5 mm) și câte
+   felii ies; fără document nou (pasul e al exportului, ca schimbarea straturilor). Grilele vin din browser, ca la CAM.
+
+Sub-feliile: **17.D↑d-1** feliile pure (`src/io/feliiZ.ts`, cu probele pe hârtie și proprietatea §5.4), **17.D↑d-2** feliile în
+exportul laserului (straturile, culorile, arhiva, grilele din browser, fereastra, oracolul Python pe fișier), **17.D↑d-3**
+manualul și partea feliilor din fișa plăcii.
+
 ### §6 Probele
 
 - **Oracolul independent e Python** (ca exportul 2D: ezdxf pentru DXF, un cititor SVG), pe corpusul exportului 2D cu rolurile
@@ -132,7 +160,7 @@ owner-ul hotărăște forma (întrebarea 5).
 | 17.D↑c | fișa plăcii laserului (fără mașină; tăierea e a owner-ului): partea laserului a plăcii 17, gata pe 06.12 | neschimbat |
 | 17.D↑e (propusă, nepornită) | schimbarea stratului **unei forme anume** doar pentru export (§2; în 17.D↑b doar a unui fel întreg); owner-ul a răspuns la întrebarea 6 cu „a” (06.12): nu se face până nu o cere un desen | neschimbat |
 | 17.D↑f | profilurile programelor de laser (ADR 0391), la „orice soft” al owner-ului; înaintea fișei plăcii | neschimbat |
-| 17.D↑d | feliile pe Z (§5), după răspunsul la întrebarea 5 | neschimbat |
+| 17.D↑d | feliile pe Z (§5, precizarea din 06.12, cu recomandarea 5a): d-1 pur, d-2 în export, d-3 manualul și placa | neschimbat |
 
 ## Implementarea (17.D↑a)
 
