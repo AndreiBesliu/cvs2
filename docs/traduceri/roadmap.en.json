@@ -1861,6 +1861,10 @@
       "ro": "3.Cf-1 (alipirea la prinderi, ADR 0284)",
       "en": "3.Cf-1 (attaching at connections, ADR 0284)"
     },
+    "4462855352067bc6": {
+      "ro": "Profilul refolosit între copiile rigide ale unei piese",
+      "en": "The profile reused between rigid copies of a piece"
+    },
     "449772f5c59a39f9": {
       "ro": "Forma „cale” în document",
       "en": "The “path” shape in the document"
@@ -4580,6 +4584,10 @@
     "b0bd74ff72e4e581": {
       "ro": "Documentația admin",
       "en": "Admin documentation"
+    },
+    "b0d06a4c5823d1fe": {
+      "ro": "**Profilul refolosit între copiile rigide ale unei piese** (mișcă mașina, la 1e−9 mm; ADR 0183 §2, acceptat cu 1a–4a; ramura `wip/10.5-trasee`, din `main` `46d923f`). Între instanțele aceleiași piese mutate sau rotite (fără oglindire), decalarea conturului se calculează o dată și se transformă, cu garda conturului; restul lucrării rulează pe fiecare copie. Oracolul pe IR: copia mutată, rotită și oglindită, pe hârtie; refolosirea față de recalcul, la 1e−9 mm, pe corpusul CAM cu copii rotite. Pe placa 11, 167 de linii rotunjite cu 0,001 mm în partea cealaltă (raza 1,5875 cade pe jumătatea zecimalei): aurul și amprentele refăcute. Otrăvurile: 10.5a 9 / 9. Porțile: vezi raportul.",
+      "en": "**The profile reused between rigid copies of a piece** (moves the machine, within 1e−9 mm; ADR 0183 §2, accepted with 1a–4a; branch `wip/10.5-trasee`, from `main` `46d923f`). Between instances of the same piece that are moved or rotated (without mirroring), the contour offset is computed once and transformed, with the contour guard; the rest of the work runs on each copy. The oracle on the IR: the moved, rotated and mirrored copy, on paper; reuse against recomputation, within 1e−9 mm, on the CAM corpus with rotated copies. On plate 11, 167 lines rounded by 0.001 mm the other way (radius 1.5875 falls on half of the decimal): the gold files and fingerprints regenerated. Poisons: 10.5a 9 / 9. Gates: see the report."
     },
     "b138aab7f81c53fb": {
       "ro": "V-carve-ul, adus din etapa 8",

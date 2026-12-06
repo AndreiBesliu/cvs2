@@ -19940,3 +19940,13 @@ răspunsurile în ADR 0183 (acceptat, 06.12) și pornește feliile […] 10.5↑
 **Started:** 06.12, 12:36. **Completed:** 06.12, 12:40.
 
 - ADR 0183 acceptat: feliile 10.5↑a–c; d și e nu se fac; partea ArtCAM rămâne de verificat. Indexul ADR la zi.
+
+## 2026-12-06 — Linia tăierii: 10.5↑a, profilul refolosit între copiile rigide (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („pornește feliile, în ordinea ta: 10.5↑a (oracolul pe IR întâi: fără copii,
+programul octet cu octet; cu copii, la 1e−9 mm față de recalcul) […] Fiecare felie se raportează separat”).
+**Started:** 06.12, 12:40. **Completed:** 06.12, 13:10.
+
+- Oracolul întâi (`test/unit/trasee.transformare.test.ts`), apoi `src/cam/refolosire.ts` și legarea în `job.ts`.
+- Placa 11: 167 de linii rotunjite cu 0,001 mm în partea cealaltă; aurul și amprentele refăcute. Otrăvurile 9 / 9.
+

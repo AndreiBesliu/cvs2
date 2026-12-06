@@ -135,3 +135,23 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
 - owner-ul alege b sau c (§4);
 - refolosirea calculului (§2) nu dă programul de azi pe corpus, la 1e−9 mm;
 - cursa mesei intră în profilul mașinii (atunci ieșirea de pe masă se poate refuza).
+
+## Implementarea (10.5↑a, 06.12)
+
+- **Ce se refolosește:** doar profilul (decalarea conturului, `profil`), în `src/cam/refolosire.ts`, legat în `src/cam/job.ts`.
+  Cheia e piesa, elementul, operația și parametrii profilului; o copie ia profilul ținut, transformat, doar dacă relația
+  dintre matricele elementelor e o rotire cu translație (fără oglindire, fără scară) și dacă conturul ei în lume e chiar
+  conturul ținut transformat, vârf cu vârf (la 1e−9 mm, bulge-ul la 1e−12). Garda prinde biarcele altfel tăiate ale unei
+  cubice, plăcuțele cu alt text, o adâncime schimbată. Degajările, intrările, urechile, încrucișările, regiunea păstrată
+  rulează pe fiecare copie, peste profilul transformat, ca înainte.
+- **Nu se refolosesc încă:** V-carve-ul, teșirea, textura, buzunarul (buzunarele de aceeași adâncime sunt unul singur, peste
+  piese). V-carve-ul (Delaunay pe eșantioane) poate alege alt triunghi la puncte conciclice sub o rotire, deci n-ar da
+  recalculul la 1e−9 mm: se judecă într-o felie a lui, dacă viteza o cere.
+- **Proba** (`test/unit/trasee.transformare.test.ts`): pe hârtie, copia mutată, cea rotită cu 90° în jurul (150, 100) și cea
+  oglindită față de x = 150, segment cu segment; refolosirea față de recalcul, la 1e−9 mm, pe tot corpusul CAM cu fiecare
+  instanță pusă încă de două ori, la 37° și la 211,5°, și pe doi gemeni ai aceleiași piese cu operații diferite; fără copii,
+  același rezultat cu refolosirea pornită și oprită. Otrăvurile `test/otravuri/10.5a.py`: 9 / 9.
+- **Rotunjirea:** la 1e−9 mm, o coordonată care cade exact pe jumătatea ultimei zecimale a postului (0,0005 mm) poate ieși
+  rotunjită în partea cealaltă. Pe placa 11 (freza Ø3,175, raza 1,5875), ramele au 150 + 17 linii mutate cu 0,001 mm față de
+  recalcul; fișierele de aur și amprentele din fișă sunt refăcute (placa nu e tăiată). Corpusul CAM fără copii și aurul
+  celorlalte plăci, octet cu octet.
