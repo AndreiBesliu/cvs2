@@ -115,6 +115,15 @@ test('plata: prețul din catalog (nu de la client), clientul Stripe făcut o dat
   assert.match(s.apeluri.at(-1)!, /^checkout cus_1 price_hobbyluna /);
 });
 
+test('două plăți deodată pe un cont fără client Stripe: un singur client (cheia contului), același în cont', async () => {
+  const s = new StripeFals();
+  const plata = { actiune: 'plateste', nivel: 'pro', perioada: 'luna' };
+  await Promise.all([cheama(plata, { stripe: s }), cheama(plata, { stripe: s })]);
+  assert.equal(s.apeluri.filter((a) => a.startsWith('client')).length, 1);
+  assert.deepEqual(s.apeluri.filter((a) => a.startsWith('checkout')).map((a) => a.split(' ')[1]), ['cus_1', 'cus_1']);
+  assert.equal((await db.doc('conturi/om').get()).get('stripe.client'), 'cus_1');
+});
+
 test('un nivel ascuns, necunoscut sau fără preț în Stripe nu se vinde; fără Stripe: plata indisponibilă', async () => {
   const s = new StripeFals();
   assert.equal(await cod(cheama({ actiune: 'plateste', nivel: 'atelier', perioada: 'luna' }, { stripe: s })), 'failed-precondition');
