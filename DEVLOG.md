@@ -20131,6 +20131,15 @@ Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile 
   29.A↑b, reparate de linie); 47700571880, oprită la numele feliei, fără cost.
 - Pe test: `6de90f0f` (unirea 153), proba de fum bună.
 
+## 2026-12-07 — Sesiunea principală: unirile 154–156 pe test, liniile repornite (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 07.12, 10:43. **Completed:** 07.12, 10:46.
+
+- Pe test: `7a45f474` (unirile 154–156, serverul întâi), proba de fum bună.
+- Liniile repornite: Abonamentele (29.A↑c, d), „3D din modele” (20.1↑e), atelierul (3.Cx-2); frezele și tăierea, câte o
+  propunere pentru owner; relieful, în pauză.
+- Nota liniei atelierului (`264d6bb4`), unită.
+
 ## 2026-12-07 — Linia „3D din modele”: 20.1↑e, OBJ și 3MF (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (owner-ul, în sesiunea principală, transmis de ea: „Continuă cu 20.1↑e (OBJ și 3MF, cu
@@ -20141,4 +20150,3 @@ corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
 - Corpusul întâi (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate; martorii `trimesh` și ElementTree), apoi
   `model3d.formate.test.ts` și `model3d.formate.spec.ts` (3 / 3). `.gitattributes`: `*.obj` și `*.3mf` binare (finalurile
   CRLF ale fixturii rămân). Otrăvurile 21 / 21. Pornirea +0, totalul 1 113,1 / 1 200.
-
