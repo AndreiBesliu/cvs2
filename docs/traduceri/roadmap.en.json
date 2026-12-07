@@ -4769,6 +4769,10 @@
       "ro": "Regula de umplere",
       "en": "The fill rule"
     },
+    "b2af20aee51d360e": {
+      "ro": "**Fereastra Setări cu înălțimea fixă** (fără mașină; ADR 0330, „Cererea owner-ului din 07.12.2026”; în sesiunea principală, pe `wip/3.Bh-setari`; la cererea owner-ului: „vreau sa aiba inaltime fixa”). Cutia are aceeași înălțime pe orice secțiune (46 rem, strânsă pe un ecran scund); titlul, lista secțiunilor și „Închide” stau pe loc, iar doar secțiunea aleasă se derulează; pe telefon, lista deasupra. Doar CSS-ul ferestrei. **Proba:** `setari.inaltime.spec.ts` (3 probe în browser, la patru mărimi de ecran, una cu fontul lat), căzută pe aplicația dinainte; probele care deschid Setările, 62 / 62. **Otrăvurile:** `3.Bh.py`, 4 / 4; H03 și H04 (rândurile corpului) au scăpat ca echivalente și au fost scoase odată cu regulile lor. Documentul și serverul, neatinse; pornirea +0.",
+      "en": "**The Settings window at a fixed height** (no machine; ADR 0330, “The owner’s request of 07.12.2026”; in the main session, on `wip/3.Bh-setari`; at the owner’s request: “I want it to have a fixed height”). The box has the same height on every section (46 rem, shrunk on a short screen); the title, the list of sections and “Close” stay put, and only the chosen section scrolls; on a phone, the list sits on top. Only the window’s CSS. **Tests:** `setari.inaltime.spec.ts` (3 browser tests, at four screen sizes, one with the wide font), failing on the app before; the tests that open Settings, 62 / 62. **Poisons:** `3.Bh.py`, 4 / 4; H03 and H04 (the body’s rows) escaped as equivalent and were removed together with their rules. The document and the server, untouched; startup +0."
+    },
     "b2e03bf294452ae1": {
       "ro": "Supracursa și pe tăieturile cât foaia",
       "en": "Overtravel on cuts as deep as the sheet too"
@@ -5636,6 +5640,10 @@
     "d4d00339903ec776": {
       "ro": "Tasta fiecărei unelte, pe butonul ei",
       "en": "Each tool’s key, on its button"
+    },
+    "d4ec43a340e51d8d": {
+      "ro": "Fereastra Setări cu înălțimea fixă",
+      "en": "The Settings window at a fixed height"
     },
     "d4f4a290efa25772": {
       "ro": "când încerci „Modelul”",
