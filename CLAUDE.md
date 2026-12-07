@@ -107,7 +107,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `test/oracles/document.ts` (peste partea v1–v10), cazurile pe hârtie la finalul lui `test/oracles/document.cazuri.ts`, proba
   cu ușa aplicației în `test/unit/document.v22.oracol.test.ts` (din 08.11, cu incrustațiile din v20–v22) și, pentru v23 (literele
   plăcuțelor, 11.4↑, în `main` din 13.11), în `test/unit/document.v23.oracol.test.ts`. **Un câmp nou al documentului
-  (v42; v41, cu operația `textura`, ADR 0307, e în `main` din 05.12; v40, cu finisarea și degroșarea pe un model 3D, ADR 0350, e în `main` din 05.12; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
+  (v43; v42, cu `lungimeLibera` și `coada` pe frezele operațiilor, ADR 0392, e în `main` din 07.12; v41, cu operația `textura`, ADR 0307, e în `main` din 05.12; v40, cu finisarea și degroșarea pe un model 3D, ADR 0350, e în `main` din 05.12; v39, cu `perna` pe teșire, ADR 0306 §4, e în `main` din 30.11; v38, cu forma `model` a elementului, ADR 0350, și v37, cu `reteta` pe un strat de relief, ADR 0325, sunt în `main` din 30.11; v36, cu operația `tesire`, v35, cu `incrucisari`, și v34, cu `canelura`, ADR 0306, sunt în `main` din 30.11; v33, cu `decalare` pe operație, ADR 0306, e în `main` din 29.11; v32, cu forma `profil` a frezei, ADR 0304, e în `main` din 27.11; v31, cu forma toroidalei, ADR 0303, din 27.11; v30, cu degroșarea reliefului, ADR 0313, din 26.11; v29, cu finisarea reliefului și freza bilă, ADR 0312, din 25.11; v28, cu forma `relief`, ADR
   0310, din 24.11; v27, cu `biblioteca`, `regim` și `tais` pe frezele
   operațiilor, ADR 0300) intră acolo, ca rangul și incrustația:** rândul
   lui în `CAMPURI_NOI_O` (ciocnirea migrării), judecata în `problemeOperatieO`, frontierele pe hârtie, iar probele care țin
@@ -326,7 +326,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   buzunarul, liniile paralele, frezele de rest, găurirea, V-ul, fundul plat, dopurile), turația primei freze montate
   și a celei noi la schimbare. **Fără valori, programul de azi, octet cu octet;** același T cu două turații și o
   adâncime peste tăiș se refuză. Fără interfață încă: urmează 16.A↑b-2 (lista „Freza” pe rândurile exportului și în
-  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v42 (v41 e textura din freză, ADR 0307; v40 e finisarea și degroșarea pe un model 3D, ADR 0350; v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
+  Tăierea) și 16.A↑b-3 (nota schimbării din bibliotecă). **Un câmp nou al documentului ia v43 (v42 e lungimea liberă și coada frezei, ADR 0392; v41 e textura din freză, ADR 0307; v40 e finisarea și degroșarea pe un model 3D, ADR 0350; v39 e perna pe teșire, ADR 0306 §4; v38 e forma `model`, ADR 0350; v37 e rețeta stratului de relief, ADR 0325; v28 e relieful, ADR 0310; v29, finisarea lui, ADR 0312; v30, degroșarea lui, ADR 0313; v31, forma toroidalei, ADR 0303; v32, profilul desenat al frezei, ADR 0304; v33, decalarea marginii profilate, v34, capetele canelurii, v35, încrucișările, și v36, teșirea, ADR 0306). O probă e2e care
   citește documentul salvat cere versiunea curentă:** `placute.spec.ts` a căzut în completul liniei cu `schema: 26`.
   **Biblioteca de freze în cont (ADR 0300 §3, §7, felia 16.A↑c)** gata pe 24.11, unită în `main` pe 24.11
   (`6b74074d`), la „b, pornește 16.A↑c” al owner-ului: callable-ul `freze` (`functions/src/freze/`, contractul în
@@ -571,7 +571,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`docs/etape/placa-17.md`): textura și ghilotina, fără mașină; tăierea e a owner-ului. **Mișcă mașina:** proba pe
   mașină, întâi în aer. Fără textură, fără bancă și pe așezarea liberă, programele de azi, octet cu octet. ADR-urile
   următoare ale liniei: 0390–0399 (0390, laserul ca export vectorial, propus). Totalul 1 095,2 / 1 200 kB (+15),
-  pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125). **Un câmp nou al documentului ia v42.**
+  pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125). **Un câmp nou al documentului ia v43 (v42 e al coliziunii).**
   **Gruparea pe banca de burghie, repede, și numărul coborârilor în fereastra exportului (ADR 0309 §3, §4, felia
   17.C↑e)** gata pe 06.12, pe aceeași ramură, unită în `main` pe 06.12 (`f592969e`, PR-ul `AndreiBesliu/cvs2#144`):
   `planBanca` (`src/cam/bancaPlan.ts`) caută găurile într-un index de celule de 1 mm, cu exact planul din 17.C↑c, deci
@@ -624,6 +624,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   oprit, cu motivul spus (alegerea liniei, la owner). Fișa plăcii 17 are partea feliilor (o pâlnie în șase felii, apoi
   decupată). Fără felii, toate profilurile ies octet cu octet ca înainte. Documentul rămâne v41; nimic pe server.
   Totalul 1 106,7 / 1 200 kB, pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125).
+  **Coliziunea cu mandrina și cu motorul (ADR 0392, feliile 21.A↑a…c-2, aduse din etapa 21; documentul v42)** gata pe
+  07.12, pe linia frezelor (ramura `wip/16.B-etapa16`), unită în `main` pe 07.12 (`67f00c4f`, PR-ul
+  `AndreiBesliu/cvs2#144`), la „Pornește (Recommended)” al owner-ului: rândul 100 din prag, „făcut în cod, netăiat”.
+  **a:** judecata pură (`src/sim/coliziune.ts`, doar + − × ÷ √: filtrul ieftin, apoi nucleul simulării pe o fereastră,
+  mutare cu mutare) și oracolul independent (`test/oracles/coliziune.ts`, fără importuri din `src/`). **b:**
+  **documentul v42**: `lungimeLibera` și `coada` pe orice freză a unei operații, ca `tais` (migrarea doar pe număr); în
+  „Frezele mele”, grupul „Prinderea în mandrină”, copiat în proiect cu tăișul; **Setări › Mandrina și motorul**
+  (`cncvs2.mandrina`: cilindru sau con, motorul, marja, cu desenul din lateral). **c-1:** workerul CAM judecă programul
+  foii cu frezele care au lungimea liberă și cu mașina din Setări; o atingere oprește exportul, cu lista (operația, ce
+  atinge, T, cât lipsește, unde) și „Du-mă la …”; pe 2D, „Exportă oricum”, cu programul octet cu octet; pe relief și pe
+  model, fără confirmare. **c-2:** pe finisare și degroșare, cu lungimea liberă și tăișul știute, refuzul pesimist al
+  tăișului lasă locul judecății exacte a cozii. **Fără lungimea liberă, totul ca înainte, octet cu octet;** nimic pe
+  server; otrăvurile 22 / 22, 18 / 18, 14 / 14, 21 / 21, 9 / 9. **Recenzia (47886163259) a găsit o scăpare (ADR 0392
+  §5): cu mașina dată și un program pe care simularea nu-l primește, finisarea scutită de tăiș ieșea nejudecată**
+  (`calculCam.ts`); reparată de linie ca 21.A↑c-3 (PR-ul `#157`), la porți. **Valorile mandrinei, ale motorului și
+  lungimea liberă se măsoară pe mașina owner-ului;** până atunci, implicitele din Setări. **Un câmp nou al documentului
+  ia v43.**
   **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
   unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
   judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
@@ -662,6 +679,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   vii ale aceluiași cont ca `abonament-dublu`, fără să sară între ele, cu dublura în jurnalul erorilor. Perioada e în
   secunde în contractul portului (`perioadaDeS`, `perioadaPanaS`), înmulțită cu 1 000 în webhook. Cheile de idempotență
   cuprind toți parametrii. Limitele știute, scrise în ADR 0400: abonamentul se citește fără comparație de ordine.
+  **29.A↑c-4** gata pe 07.12, unită în `main` pe 07.12 (`24f8e725`, PR-ul `AndreiBesliu/cvs2#155`), după recenzia lui
+  c-3 (47855801559): o a doua cerere `plateste` care a citit contul și Stripe înaintea sesiunii întoarse altei ferestre
+  nu mai crește seria orbește (tranzacția nu scrie nimic, cererea se uită din nou în Stripe); când abonamentul ținut se
+  încheie, webhook-ul pune în cont abonamentul încă viu al aceluiași client (`abonamenteleClientului`, rezultatul
+  `inlocuit`), deci omul nu plătește fără drept. Probele pe emulatoare, scrise întâi; otrăvurile 10 / 10. Stripe-ul
+  rămâne cel fals până la 29.A↑b-3 (cheile owner-ului).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -923,6 +946,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   telefon, lista deasupra. Doar `src/app/setari.css`. **O secțiune nouă de setări nu mai trebuie să încapă în fereastră:
   se derulează în ea.** **După `scripts/otravuri.py … e2e`, `dist/` rămâne cu ultima otravă: build din nou înaintea
   capturilor sau a altor probe** (capturile feliei arătaseră întâi un defect care era doar otrava H06).
+  **3.Bh-2** gata pe 07.12, unită în `main` pe 07.12 (`9f618147`, PR-ul `AndreiBesliu/cvs2#153`): recenzia lui 3.Bh
+  (47855782226) a găsit cota de probă din Setări › Cotele ieșind tăiată cu 16 px cât secțiunea se derulează (`top` era
+  socotit pentru vechiul container al derulării); acum se lipește de marginea secțiunii (`top: 0`). Proba, căzută cu
+  13,5 px pe codul de dinainte; otrăvurile H07, H08. Recenzia (47873288164), curată.
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -1316,6 +1343,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   găsit ghidul de jos ales greșit când ghidurile sunt de feluri diferite (media lui y nu e pe lungime): întors liniei ca
   10.6↑a-2**, înaintea lui 10.6↑b (textul în anvelopă). Întrebările din ADR 0184, la owner, cu recomandarea
   implementată.
+  **10.6↑a-2 (reparațiile recenziei anvelopei)** gata pe 07.12, unită în `main` pe 07.12 (`1a429ff6`, PR-ul
+  `AndreiBesliu/cvs2#156`): ghidul de jos se alege după media lui y pe lungime (integrala pe parcurgere), nu din
+  eșantioane; pe X, un ghid vertical în lățimea formelor se refuză (`ghid-x`), nu se sare pe tăcute; la «Desprinde și
+  convertește», ghidurile nu se mai desprind. Otrăvurile 30 / 30. Recenzia (47886180309): un lucru important doar în
+  oracol și un mărunțiș, făcute de linie ca 10.6↑a-3, la porți împreună cu 10.6↑b (textul în anvelopă).
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2257,6 +2289,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **3D din modele: importul OBJ și 3MF (ADR 0350, felia 20.1↑e)** gata pe 07.12, în sesiunea liniei, unită în `main` pe
   07.12 (`73ac3a8b`, PR-ul `AndreiBesliu/cvs2#146`), la „ok, continua” al owner-ului: „Importă…” citește și OBJ și 3MF,
   ca STL-ul, cu corpusurile lor. Documentul rămâne v41 (niciun câmp nou); mărimea pornirii, neschimbată.
+  **20.1↑e-2** gata pe 07.12, unită în `main` pe 07.12 (`a8a6f2d7`, PR-ul `AndreiBesliu/cvs2#154`), după recenzia lui
+  20.1↑e (47855819496): 3MF-ul de producție (Bambu Studio, OrcaSlicer: componenta cu `p:path`) ia obiectul din partea
+  arătată a arhivei; un număr stricat al unui vârf refuză fișierul; formatul se alege după antet, apoi după nume;
+  plafonul instanțelor componentelor (1 000 000); comentariile XML nu mai sunt etichete. Otrăvurile 15 / 15; documentul
+  rămâne v42; pornirea +0.
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2329,6 +2366,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`imprimanta.easy3draw.spec.ts:83`) cădea uneori și pe `main`:** clicul dat chiar după ce fereastra extensiei reapare
   ajunge pe `iframe`, nu în cadru; o probă nouă care dă clic după ce fereastra reapare trece prin `clicDupaReaparitie`
   (`test/e2e/ajutor-extensii.ts`). Reparația, doar în probe, vine ca 3.Cu-4.
+  **3.Cu-4** gata pe 07.12, unită în `main` pe 07.12 (`e70a2ac4`, PR-ul `AndreiBesliu/cvs2#152`), doar probe: proba
+  forțează ordinea rea (clicul pe filă, apoi imediat clicul la mijlocul butonului din cadru), iar `clicDupaReaparitie`
+  repetă clicul doar dacă butonul nu l-a primit (`reapare`, opțional). Otrăvurile 4 / 4. Recenzia (47887031011), curată.
+  Pachetul, neschimbat (18.62.0; următoarea, 18.63.0).
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2873,6 +2914,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, seara (unirile 163–168 din cloud): **cota de probă din Setări (3.Bh-2), coliziunea cu mandrina și cu
+  motorul (21.A↑a…c-2, documentul v42), reparațiile anvelopei (10.6↑a-2), proba imprimantei din Easy 3Draw (3.Cu-4),
+  reparațiile importului OBJ și 3MF (20.1↑e-2) și ale Abonamentelor (29.A↑c-4), unite în `main`**, în stive (sesiunea
+  principală, `unire-0712m` … `q`). **163, 3.Bh-2** (sesiunea principală, `aadb7945`, PR-ul `#153`), unită în
+  `9f618147`. **164, 21.A↑a…c-2** (linia frezelor, `44ebcd91`, PR-ul `#144`), unită în `67f00c4f`: **documentul v42 e al
+  coliziunii; un câmp nou ia v43.** **165, 10.6↑a-2** (linia tăierii, `b557c676`, PR-ul `#156`), unită în `1a429ff6`.
+  **166, 3.Cu-4** (linia atelierului, `678786b0`, PR-ul `#152`), unită în `e70a2ac4`. **167, 20.1↑e-2** (linia „3D din
+  modele”, `3addc7da`, PR-ul `#154`), unită în `a8a6f2d7`. **168, 29.A↑c-4** (linia Abonamentelor, `996166a0`, PR-ul
+  `#155`), unită în `24f8e725`. Porțile: completele stivelor 47869814285 (163–165), 47871654465 (166) și 47882771939
+  (167–168), verzi; ultimul: unit 12 349 (12 337 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 296 / 1 296 și edge-timp
+  5 / 5, funcțiile pe emulatoare 198 / 198, paginile 64 / 64; pornirea 115,6 kB, totalul 1 121,0 / 1 200, `/admin`
+  139,8 / 200. Recenziile: 3.Bh-2 (47873288164) și 3.Cu-4 (47887031011), curate; 10.6↑a-2 (47886180309), un lucru
+  important doar în oracol, întors liniei ca 10.6↑a-3; **21.A (47886163259), o scăpare (finisarea scutită de tăiș,
+  nejudecată când simularea refuză programul), întoarsă liniei ca 21.A↑c-3, cu prioritate**; 20.1↑e-2 și 29.A↑c-4, în
+  lucru (47896697988, 47896713012). **La owner:** valorile mandrinei și ale motorului și lungimea liberă a frezelor,
+  măsurate pe mașina lui (până atunci, implicitele); restul listei, neschimbat.
 - 07.12.2026, după-amiaza (unirile 158–162 din cloud): **anvelopa vectorilor (10.6↑a), mesajul fișierului stricat din
   Easy 3Draw (3.Cx-2), fereastra Setări cu înălțimea fixă (3.Bh), reparațiile Abonamentelor (29.A↑c-3) și importul OBJ
   și 3MF (20.1↑e), unite în `main`** (sesiunea principală). **158, 10.6↑a** (linia tăierii, `9c760b7a`, PR-ul `#149`),

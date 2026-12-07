@@ -20298,3 +20298,11 @@ raportat, cu porțile verzi; documentul rămâne v41.”
   antet, apoi după nume; plafonul instanțelor (1 000 000); comentariile XML sărite; „prea-mare” fără număr are textul lui.
 - Probele întâi: unitare +9, corpusul +3 fișiere (martorul ElementTree citește și `p:path`), e2e +4 (și fereastra
   „Vectori”). Otrăvurile `20.1e-2.py` 15 / 15 (G08 după proba nouă); ancorele lui `20.1e.py` mutate. Documentul rămâne v41.
+
+## 2026-12-07 — Sesiunea principală: unirile 163–168 și 3.Bh-2 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (unește ce se poate). **Started:** 07.12, 15:40. **Completed:** 07.12, 20:59.
+
+- **`9f618147`** (3.Bh-2), **`67f00c4f`** (21.A↑a…c-2, v42), **`1a429ff6`** (10.6↑a-2), **`e70a2ac4`** (3.Cu-4),
+  **`24f8e725`** (stiva: 20.1↑e-2, 29.A↑c-4), pe completele lor.
+- Recenziile: 3.Bh-2 și 3.Cu-4 curate; 21.A și 10.6↑a-2, câte un lucru important, întoarse liniilor; două rulează.

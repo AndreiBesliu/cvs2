@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 20:59: unirile 163–168 în `main`** (`24f8e725`): 3.Bh-2, 21.A↑a…c-2 (v42; un câmp nou ia v43), 10.6↑a-2,
+  3.Cu-4, 20.1↑e-2, 29.A↑c-4. La linii, la porți: 21.A↑c-3 (`#157`, prioritar), 10.6↑a-3 și 10.6↑b (`#156`); 29.A↑d în
+  lucru. Recenziile lui 20.1↑e-2 și 29.A↑c-4 rulează. Publicarea lui `24f8e725` pe test, pornită (serverul întâi).
 - **07.12, 15:35: unirile 158–162 în `main`** (`73ac3a8b`): 10.6↑a, 3.Cx-2, 3.Bh, 29.A↑c-3, 20.1↑e. Recenziile lui 3.Bh,
   29.A↑c-3 și 20.1↑e rulează; 10.6↑a-2 la linia tăierii. La linii: 29.A↑d, ADR 0392, 3.Cu-4. Pe test: `499c0fba`;
   publicarea lui `73ac3a8b`, pornită.
