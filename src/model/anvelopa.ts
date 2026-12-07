@@ -18,7 +18,7 @@
 import { numarSegmente, segment, type Contur, type Punct } from '../geom/contur.ts';
 import type { Cutie } from '../geom/cutie.ts';
 import type { VarfDoc } from './document.ts';
-import { derivataPe, punctPe, type Seg } from './reparare.ts';
+import { derivataPe, punctPe, type Seg } from '../geom/segPunct.ts';
 
 export type GhidareAnvelopa = 'lungime' | 'x';
 
@@ -174,6 +174,23 @@ export function harta(jos: Parcurgere, sus: Parcurgere, k: Cutie): Harta {
       dy: { x: (S.p.x - J.p.x) / h, y: (S.p.y - J.p.y) / h },
     };
   } };
+}
+
+/**
+ * Harta dintre două ghiduri citite (`jos`, `sus`), pentru cutia `k` a formelor, pe lungime sau pe X; null dacă pe X un ghid nu
+ * merge doar într-un sens, nu acoperă lățimea cutiei sau stă vertical undeva în ea (un semicerc cât cutia, la capete: acolo n-are
+ * derivată, deci formele s-ar sări). Verticala se caută pe 65 de u-uri egale și pe rupturile ghidurilor (recenzia lui 10.6↑a).
+ * Comună conversiei (`conversie.ts`) și textului în anvelopă (`text/inAnvelopa.ts`, felia 10.6↑b).
+ */
+export function hartaGhiduri(jos: Ghid, sus: Ghid, k: Cutie, ghidare: GhidareAnvelopa): Harta | null {
+  const pj = ghidare === 'x' ? peX(jos, k.minX, k.maxX) : peLungime(jos);
+  const ps = ghidare === 'x' ? peX(sus, k.minX, k.maxX) : peLungime(sus);
+  if (!pj || !ps) return null;
+  if (ghidare === 'x') {
+    const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];
+    if (us.some((u) => !pj.la(u) || !ps.la(u))) return null;
+  }
+  return harta(pj, ps, k);
 }
 
 /** Parametrii (în (0, 1)) la care segmentul trece peste una din verticalele x = xk: schimbările de semn, prin înjumătățire. */

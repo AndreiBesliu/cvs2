@@ -14,6 +14,7 @@ import { noduriPiesa, type GrupNod, type Nod, type Piesa, type TextePlacuta } fr
 import { textePiesei, valoriPlacutei } from '../model/placute.ts';
 import { aseazaText, type ParametriText, type TextAsezat } from './asezare.ts';
 import type { Font } from './font.ts';
+import { aseazaInAnvelopa } from './inAnvelopa.ts';
 import { aseazaPeCurba } from './peCurba.ts';
 import { litereText, piesaText, type RezultatPiesaText } from './piesaText.ts';
 
@@ -22,7 +23,7 @@ import { litereText, piesaText, type RezultatPiesaText } from './piesaText.ts';
  * îngroșa (`aldin`), textul nu încape în casetă nici la cea mai mică înălțime (`caseta`), curba blocului fără lungime
  * (`curba`), imbricarea contururilor peste plafonul ei (`includeri`).
  */
-export type MotivPlacuta = 'font' | 'aldin' | 'caseta' | 'curba' | 'includeri';
+export type MotivPlacuta = 'font' | 'aldin' | 'caseta' | 'curba' | 'anvelopa' | 'includeri';
 
 export type RezultatPlacuta =
   | {
@@ -45,7 +46,7 @@ export type RezultatPlacuta =
  * mare (ADR 0142, `inaltimeInCaseta`), deci plăcuța cu un text mai scurt crește la loc.
  */
 function parametriBloc(bloc: BlocText, continut: string): ParametriText {
-  const { amprenta: _a, spatieri: _s, curba: _c, font: _f, numeFont: _n, unitate: _u, ...rest } = bloc;
+  const { amprenta: _a, spatieri: _s, curba: _c, anvelopa: _v, font: _f, numeFont: _n, unitate: _u, ...rest } = bloc;
   return { ...rest, continut };
 }
 
@@ -54,6 +55,11 @@ function aseazaBloc(font: Font, bloc: BlocText, continut: string): TextAsezat | 
   const drept = aseazaText(font, parametriBloc(bloc, continut));
   if (drept.raport['aldin-esuat'] > 0) return 'aldin';
   if (drept.raport['caseta-prea-mica'] > 0) return 'caseta';
+  // Textul în anvelopă (ADR 0184, felia 10.6↑b): drept, apoi prin harta anvelopei.
+  if (bloc.anvelopa) {
+    const a = aseazaInAnvelopa(drept, bloc.anvelopa);
+    return a === 'anvelopa' ? 'anvelopa' : a;
+  }
   const c = bloc.curba;
   if (!c) return drept;
   const pe = aseazaPeCurba(drept, {

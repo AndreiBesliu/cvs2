@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState, type 
 import { createPortal } from 'react-dom';
 import { cuMesaje, t } from '../i18n/t.ts';
 import type { Contur } from '../geom/conturBaza.ts';
-import { aldinMaxim, LIMITE_TEXT, majusculaBloc, POZITII_PE_CURBA, type BlocText, type CurbaText } from '../model/blocText.ts';
+import { aldinMaxim, LIMITE_TEXT, majusculaBloc, POZITII_PE_CURBA, type AnvelopaText, type BlocText, type CurbaText } from '../model/blocText.ts';
 import { FONT_IMPLICIT, FONTURI_INCLUSE } from '../text/fonturi.ts';
 import { numeVarianta, sursaFont } from '../text/iduriFont.ts';
 import { majusculaDinMarime, marimeDinMajuscula, raportMajuscula, rotunjesteMarime, UNITATI_MARIME, type UnitateMarime } from '../text/marime.ts';
@@ -159,6 +159,7 @@ function salveaza(f: Formular): void {
  */
 function parametri(
   f: Formular, numeFont: string | null, curba: CurbaAleasa | null, linie: boolean, raport: number | null, exacta: MarimeExacta | null,
+  anvelopa: AnvelopaText | null = null,
 ): Omit<BlocText, 'amprenta'> | 'continut' | 'inaltime' | 'proportii' | 'spatiere' | 'interlinie' | 'distanta' | 'aldin' | 'cursiv' | 'caseta' | 'asteapta' {
   if (f.continut.trim() === '' || f.continut.length > LIMITE_TEXT.caractere) return 'continut';
   // În pt, majuscula depinde de font (ADR 0138 §1): până vine fontul, nu e nimic de arătat (și nici de spus).
@@ -214,6 +215,8 @@ function parametri(
     ...bloc, ...(numeFont ? { numeFont: numeFont.slice(0, LIMITE_TEXT.numeFont) } : {}), ...(pe ? { curba: pe } : {}),
     ...(aldin > 0 ? { aldin } : {}), ...(cursiv !== 0 ? { cursiv } : {}), ...(f.textVertical ? { vertical: true as const } : {}),
     ...(caseta ? { caseta } : {}),
+    // Textul în anvelopă (ADR 0184, felia 10.6↑b): anvelopa blocului editat rămâne, cât textul nu stă pe o curbă.
+    ...(anvelopa && !pe ? { anvelopa } : {}),
     // ADR 0138: unitatea (doar pentru panou), proporțiile și crenarea oprită; lipsă, ca înainte.
     ...(f.unitate !== 'mm' ? { unitate: f.unitate } : {}), ...(proportii ? { proportii } : {}), ...(f.crenare ? {} : { crenare: false as const }),
     // Spațierile literelor alese (ADR 0138 §5): în marginile blocului prin felul în care se fac (`cuGoluri`, `dupaEditare`).
@@ -268,6 +271,8 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
   const [descarc, setDescarc] = useState(false);
   // „Pe linie dreaptă”: textul nu urmează curba (cea aleasă acum sau a textului editat), deși are una.
   const [drept, setDrept] = useState(false);
+  // «Scoate din anvelopă» (ADR 0184, felia 10.6↑b): textul editat se așază drept și pierde anvelopa la «Aplică».
+  const [faraAnvelopa, setFaraAnvelopa] = useState(false);
   // Mărimea arătată după o conversie, cu valoarea ei exactă (ADR 0138 §1); majuscula unui text ales în pt, până vine fontul.
   const [exacta, setExacta] = useState<MarimeExacta | null>(null);
   const [asteaptaMarime, setAsteaptaMarime] = useState<number | null>(null);
@@ -328,6 +333,7 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
     setCampSpatiu(null);
     setMotiv(null);
     setDrept(false);
+    setFaraAnvelopa(false);
   }, [cheieEditat]);
   // O ancoră nouă (pe o curbă sau nu) pornește din nou pe curbă.
   const cheieCurba = curba ? `${curba.s}:${curba.contur.varfuri.length}:${ancora?.x ?? ''}:${ancora?.y ?? ''}` : null;
@@ -382,15 +388,23 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
   };
   // Un font cu o singură linie (ADR 0140): trăsături de gravat, fără aldin.
   const linieFont = rezFont?.ok === true && rezFont.font.linie;
-  const p = parametri(form, FONTURI_INCLUSE.some((f) => f.id === form.font) ? null : numeFont(form.font), curbaActiva, linieFont, raport, exacta);
-  const asezat = useMemo(() => {
-    if (modul === null || modul === 'eroare' || !rezFont?.ok || typeof p === 'string') return null;
+  const anvelopaBloc = editat?.bloc.anvelopa ?? null;
+  const p = parametri(form, FONTURI_INCLUSE.some((f) => f.id === form.font) ? null : numeFont(form.font), curbaActiva, linieFont, raport, exacta,
+    faraAnvelopa ? null : anvelopaBloc);
+  const asezatTot = useMemo((): { readonly a: TextAsezat | null; readonly anvelopaRea: boolean } => {
+    if (modul === null || modul === 'eroare' || !rezFont?.ok || typeof p === 'string') return { a: null, anvelopaRea: false };
     const dreptul = modul.aseazaText(rezFont.font, p);
-    if (!p.curba) return dreptul;
+    // Textul în anvelopă (ADR 0184, felia 10.6↑b): așezat drept, apoi trecut prin harta anvelopei din bloc.
+    if (p.anvelopa) {
+      const r = modul.aseazaInAnvelopa(dreptul, p.anvelopa);
+      return r === 'anvelopa' ? { a: null, anvelopaRea: true } : { a: r, anvelopaRea: false };
+    }
+    if (!p.curba) return { a: dreptul, anvelopaRea: false };
     const c = p.curba;
-    return modul.aseazaPeCurba(dreptul, { contur: { inchis: c.inchis, varfuri: c.varfuri }, s: c.s, pozitie: c.pozitie, distanta: c.distanta,
-      invers: c.invers, orientare: c.orientare, intinsa: c.intinsa }, dreptul.majuscula, p.aliniere);
+    return { a: modul.aseazaPeCurba(dreptul, { contur: { inchis: c.inchis, varfuri: c.varfuri }, s: c.s, pozitie: c.pozitie, distanta: c.distanta,
+      invers: c.invers, orientare: c.orientare, intinsa: c.intinsa }, dreptul.majuscula, p.aliniere), anvelopaRea: false };
   }, [modul, rezFont, typeof p === 'string' ? p : JSON.stringify(p)]);
+  const asezat = asezatTot.a;
   const lungimeCurba = useMemo(() => (curbaPosibila && modul !== null && modul !== 'eroare' ? modul.lungimeCurba(curbaPosibila.contur) : 0), [curbaPosibila, modul]);
 
   // Spațierea literelor alese (ADR 0138 §5): golurile atinse de alegerea din câmpul textului și valoarea lor comună.
@@ -424,6 +438,7 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
     if (rezFont && !rezFont.ok) return textIncarcare(rezFont, numeFont(form.font));
     if (typeof p === 'string' && p !== 'asteapta' && !(p === 'continut' && form.continut === '')) return t(`editare.text.gresit.${p}`);
     if (spatiuGresit) return t('editare.text.gresit.spatiu-ales');
+    if (asezatTot.anvelopaRea) return t('editare.text.anvelopa.rea');
     if (asezat && asezat.raport['aldin-esuat'] > 0) return t('editare.text.aldin-esuat', { n: asezat.raport['aldin-esuat'] });
     if (asezat && asezat.raport['caseta-prea-mica'] > 0) return t('editare.text.caseta.prea-mica');
     if (asezat && asezat.caractereLipsa.length > 0) return t('editare.text.lipsa', { n: asezat.raport.lipsa, caractere: asezat.caractereLipsa.join(' ') });
@@ -637,6 +652,15 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
           </label>
         )) : null}
         {stareCaseta ? <p className="nota-retea" data-testid="text-caseta">{stareCaseta}</p> : null}
+        {anvelopaBloc ? (
+          <div data-testid="text-anvelopa">
+            {faraAnvelopa ? null : <p className="nota-retea">{t('editare.text.anvelopa.nota')}</p>}
+            <label className="bifa-retea">
+              <input type="checkbox" checked={faraAnvelopa} data-text="fara-anvelopa" onChange={(e) => { setFaraAnvelopa(e.target.checked); }} />
+              <span>{t('editare.text.anvelopa.scoate')}</span>
+            </label>
+          </div>
+        ) : null}
         {curbaPosibila && form.textVertical ? <p className="nota-retea" data-testid="text-vertical-curba">{t('editare.text.vertical.curba')}</p> : null}
         {curbaPosibila && !form.textVertical && form.caseta !== 'fara' ? (
           <p className="nota-retea" data-testid="text-caseta-curba">{t('editare.text.caseta.curba')}</p>

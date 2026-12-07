@@ -18,6 +18,7 @@ export { aseazaText, type ParametriText, type TextAsezat } from './asezare.ts';
 export { cifreDinFont, FONT_COTE } from './cifreCote.ts';
 export { piesaText, type RezultatPiesaText } from './piesaText.ts';
 export { aseazaPeCurba, type TextPeCurba } from './peCurba.ts';
+export { aseazaInAnvelopa } from './inAnvelopa.ts';
 export { lungimeCurba } from '../model/curba.ts';
 export type { Font } from './font.ts';
 export { adaugaFisier, adaugaGoogle, FaraStocare, listaBiblioteca, stergeFont, type FontSalvat, type RezultatAdaugare } from './biblioteca.ts';

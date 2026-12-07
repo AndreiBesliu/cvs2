@@ -14,7 +14,8 @@ import { ecran, vedere } from './ajutor-panza.ts';
  *   o toleranță în afara 0,001 … 1 mm oprește butonul, cu motivul; „În dreptunghi” sare calea deschisă, numărată.
  * - **Anvelopa** (felia 10.6↑a, ADR 0184): un dreptunghi și două linii orizontale alese ultimele (Shift + clic, în listă) ca
  *   ghiduri: dreptunghiul ajunge între ele (pe hârtie: 200 × 20, doar linii, abaterea 0); cu două forme alese, butonul stă oprit,
- *   cu motivul; Anulează îl pune la loc.
+ *   cu motivul; Anulează îl pune la loc. Pe un text (felia 10.6↑b): textul rămâne text, cu anvelopa în bloc (ghidurile în
+ *   sistemul textului); unealta Text îl editează și spune anvelopa; „Scoate din anvelopă” și Aplică îl pun drept.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -177,4 +178,72 @@ test('Anvelopa: dreptunghiul ales întâi ajunge între cele două linii alese u
   await page.keyboard.press('Escape');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   expect(await colturi(5)).toEqual(['10.000000,150.000000', '10.000000,200.000000', '110.000000,150.000000', '110.000000,200.000000']);
+});
+
+test('Anvelopa pe un text (felia 10.6↑b): textul rămâne text, panoul Text spune anvelopa; „Scoate din anvelopă” îl pune drept', async ({ page }) => {
+  type Nod = { tip: string; matrice: { e: number; f: number }; text?: { anvelopa?: { ghidare: string; jos: Array<{ p: { x: number; y: number } }> } }; copii?: Nod[]; forma?: { varfuri?: Array<{ p: { x: number; y: number } }> } };
+  type Doc = { piese: Array<{ id: string; radacina: Nod }>; foi: Array<{ instante: Array<{ piesa: string; x: number; y: number }> }> };
+  // Ghidurile: două linii, la y = 10 și y = 40.
+  await importa(page, lwpolilinie([[10, 10], [210, 10]], false, { strat: 'JOS' }));
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf('SUS.dxf', dxf({ antet: [['$INSUNITS', 70, 4]], entitati: lwpolilinie([[10, 40], [210, 40]], false, { strat: 'SUS' }) })));
+  await page.click('[data-buton="importa"]');
+  await expect(page.locator('.dialog')).toHaveCount(0);
+  // Textul „HI” de 10 mm, din (160, 20) (panoul Text stă în colțul din stânga-sus al pânzei).
+  await page.locator('[data-unealta="text"]').click();
+  await page.locator('[data-text="continut"]').fill('HI');
+  await page.locator('[data-text="inaltime"]').fill('10');
+  const la = await ecran(page, await vedere(page));
+  const a = la(160, 20);
+  await page.mouse.click(a.x, a.y);
+  await page.click('[data-text="adauga"]');
+  await expect(randuri(page)).toHaveCount(3);
+  // Textul din listă, apoi ghidurile cu Shift + clic pe pânză.
+  await page.locator('[data-unealta="selectie"]').click();
+  await randuri(page).nth(2).click();
+  for (const y of [10, 40]) {
+    const p = la(60, y);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(p.x, p.y);
+    await page.keyboard.up('Shift');
+  }
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(3);
+  await page.locator('[data-editare="conversie"]').click();
+  await page.locator('[data-conversie="anvelopa"]').click();
+  await expect(stare(page)).toContainText('Forme deformate:');
+  // În documentul salvat, textul are anvelopa: ghidul de jos e linia de la y = 10, în sistemul textului (mutată cu instanța).
+  const text = async (rev: number): Promise<{ readonly anvelopa: unknown; readonly varf: { x: number; y: number }; readonly inst: { x: number; y: number }; readonly minY: number }> => {
+    const d = JSON.parse(await documentSalvat(page, rev)) as Doc;
+    const p = d.piese.find((x) => x.radacina.text);
+    const inst = d.foi[0]?.instante.find((i) => i.piesa === p?.id);
+    // Un vârf al literelor departe de ghiduri (la mijlocul dintre ele, y = 25: un clic pe ghid ar pune textul pe curbă) și de
+    // panoul Text (în stânga pânzei): cel mai aproape de (190, 25). Pe foaie, cu matricele grupurilor și ale elementelor (doar
+    // mutări: textul nu e întors).
+    const ix = inst?.x ?? 0, iy = inst?.y ?? 0;
+    const toate = (p?.radacina.copii ?? []).flatMap((g) => (g.copii ?? []).flatMap((e) => (e.forma?.varfuri ?? [])
+      .map((q) => ({ x: ix + g.matrice.e + e.matrice.e + q.p.x, y: iy + g.matrice.f + e.matrice.f + q.p.y }))));
+    const dist = (q: { x: number; y: number }): number => Math.hypot(q.x - 190, q.y - 25);
+    const varf = toate.reduce((m, q) => (dist(q) < dist(m) ? q : m), toate[0] ?? { x: 0, y: 0 });
+    return { anvelopa: p?.radacina.text?.anvelopa ?? null, varf, inst: { x: ix, y: iy }, minY: Math.min(...toate.map((q) => q.y)) };
+  };
+  const dupa = await text(4);
+  const { x, y } = dupa.inst;
+  expect(dupa.anvelopa).toMatchObject({ ghidare: 'lungime', jos: [{ p: { x: 10 - x, y: 10 - y } }, { p: { x: 210 - x, y: 10 - y } }] });
+  // Unealta Text, pe text: panoul îl editează și spune anvelopa; „Scoate din anvelopă” și Aplică îl pun drept.
+  await page.keyboard.press('Escape');
+  await page.locator('[data-unealta="text"]').click();
+  const pe = la(dupa.varf.x, dupa.varf.y);
+  await page.mouse.click(pe.x, pe.y);
+  await expect(page.locator('[data-text="continut"]')).toHaveValue('HI');
+  await expect(page.getByTestId('text-anvelopa')).toContainText('Textul stă într-o anvelopă');
+  // Aplică fără nicio schimbare: textul se reașază prin anvelopă, deci literele coboară tot până la ghidul de jos (y = 10).
+  expect(dupa.minY).toBeCloseTo(10, 2);
+  await page.click('[data-text="aplica"]');
+  const reasezat = await text(5);
+  expect(reasezat.anvelopa).not.toBeNull();
+  expect(reasezat.minY).toBeCloseTo(10, 2);
+  await page.locator('[data-text="fara-anvelopa"]').check();
+  await page.click('[data-text="aplica"]');
+  // Scos din anvelopă: drept, din ancoră, deci literele încep pe linia de bază (y = 20).
+  await expect.poll(async () => (await text(6)).anvelopa).toBeNull();
+  expect((await text(6)).minY).toBeCloseTo(20, 0);
 });

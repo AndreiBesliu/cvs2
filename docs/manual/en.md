@@ -366,7 +366,7 @@ on the line. The Pen stays chosen for the next path.
 
 ## Text
 %% capitol: text
-%% acopera: unealta.text, document.text, editare.text.fonturi, editare.text.aldin, editare.text.cursiv, editare.text.vertical, editare.text.caseta, editare.text.unitate, editare.text.proportii.latime, editare.text.proportii.inaltime, editare.text.crenare, editare.text.spatieri
+%% acopera: unealta.text, document.text, editare.text.fonturi, editare.text.aldin, editare.text.cursiv, editare.text.vertical, editare.text.caseta, editare.text.unitate, editare.text.proportii.latime, editare.text.proportii.inaltime, editare.text.crenare, editare.text.spatieri, editare.text.anvelopa.scoate
 
 The **Text** tool (`X`; `T` is “Show toolpath”) writes text to cut. With it chosen:
 - a **click on the sheet** puts the anchor (a cross): there the baseline of the first line starts (left aligned), has its
@@ -430,6 +430,13 @@ the bold stay as you wrote them, in mm. Under the fields, the panel says the hei
 the text does not fit even at the smallest height (for example, with too large a space between letters), it says so and
 does not put it on the sheet. The box does not move the text: it still starts at the anchor. Text in a box stays straight
 (it does not follow a curve), it can be vertical, and uniform scaling grows the box too.
+
+**Text in an envelope**: a text picked alone with two guides and distorted with **Envelope** (in the Convert panel, below)
+stays a text, if it sits straight on the sheet (not rotated, not mirrored) and does not follow a curve. The panel says the
+text sits in an envelope: on **Apply**, the new text is laid out straight and stretched again between the guides it had
+(copied into the text, so the guides on the sheet can be moved or deleted), with the same guiding and the same tolerance.
+**Remove from envelope** lays it out straight, on **Apply**. Uniform scaling grows the guides too; dragged only in width or
+only in height, like a rotation before the distortion, the text becomes vectors.
 
 **Single-line fonts** (engraving, “stick” fonts) have no filled letters, only strokes: the cutter goes once along each line.
 Relief SingleLine is included; one you load into My fonts (TTF, OTF or an SVG font, the format of the Hershey and EMS
@@ -1670,7 +1677,7 @@ button:
   point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
   of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
   **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
-  rectangle stays four lines.
+  rectangle stays four lines. A text picked alone stays a text (see [Text](#text)).
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
   nodes, if all of it lies within the tolerance of it: a Ø100 circle drawn with 64 sides stays Ø100 (its sides stray from the
   circle by 0.06 mm). **With the diameter** given (8 mm by default), any closed shape becomes that circle, at the centre of

@@ -1021,6 +1021,10 @@
       "ro": "Fereastra Mașina adusă în fundal după pornire",
       "en": "The Machine window, loaded in the background after startup"
     },
+    "2433c9503c565bdb": {
+      "ro": "**Textul în anvelopă** (ADR 0184, secțiunea nouă, cu recomandările aplicate: „10.6↑b poate porni … cu recomandările tale aplicate”, de la sesiunea principală). Un text ales singur între două ghiduri și deformat cu **Deformează** rămâne **text**: blocul lui primește `anvelopa` (ghidurile copiate, în sistemul așezării, ghidarea, toleranța) și amprenta contururilor deformate; la editare (unealta Text, **Aplică**), textul se așază drept și trece prin aceeași hartă, iar panoul o spune, cu **Scoate din anvelopă**. Doar drept pe foaie (neîntors, neoglindit), singur, fără curbă și fără altă anvelopă; altfel vectori, ca în 10.6↑a. Scalarea uniformă crește ghidurile, cea neuniformă îl face vectori; plăcuțele unui șablon își întind literele prin anvelopă. Blocul se scrie pe firul principal, în `document.converteste` (`model/anvelopaText.ts`): în workerul CAM, valibot ar fi adus +4,1 kB (măsurat; trecerea 1). Harta e comună (`hartaGhiduri`, `conturGhid`), punctul și derivata segmentului mutate în `geom/segPunct.ts`, ca textul să n-aducă repararea. Probele întâi: `test/unit/anvelopa.text.test.ts` (Roboto, oracolul independent pe contururi, reașezarea la 1e-9 mm, un text nou judecat între ghidurile din bloc, plăcuțele, cazurile care devin vectori, scalarea, schema) și e2e în `conversie.spec.ts` (trecerea 2: clicul pe text cădea pe ghid sau sub panou). Programul neschimbat; documentul, neschimbat. Pornirea +0, totalul +3,3 kB (bucata comună a textului și a acțiunilor +2,3, acțiunile +0,5, textul +0,4, blocul +0,2). Otrăvurile: 10.6b, vezi raportul. Porțile: vezi raportul.",
+      "en": "**Text in an envelope** (ADR 0184, new section, with the recommendations applied: “10.6↑b can start … with your recommendations applied”, from the main session). A text picked alone between two guides and distorted with **Distort** stays a **text**: its block gets `anvelopa` (the guides copied, in the text's layout system, the guiding, the tolerance) and the fingerprint of the distorted outlines; on editing (the Text tool, **Apply**), the text is laid out straight and goes through the same map, and the panel says so, with **Remove from envelope**. Only straight on the sheet (not rotated, not mirrored), alone, without a curve and without another envelope; otherwise vectors, as in 10.6↑a. Uniform scaling grows the guides, non-uniform scaling turns it into vectors; the plates of a template stretch their letters through the envelope. The block is written on the main thread, in `document.converteste` (`model/anvelopaText.ts`): in the CAM worker, valibot would have added +4.1 kB (measured; pass 1). The map is shared (`hartaGhiduri`, `conturGhid`), the segment's point and derivative moved to `geom/segPunct.ts`, so the text does not bring in the repair. Tests first: `test/unit/anvelopa.text.test.ts` (Roboto, the independent oracle on the outlines, the re-layout at 1e-9 mm, a new text judged between the guides in the block, the plates, the cases that become vectors, scaling, the schema) and e2e in `conversie.spec.ts` (pass 2: the click on the text landed on a guide or under the panel). Program unchanged; document unchanged. Startup +0, total +3.3 kB (the chunk shared by the text and the actions +2.3, the actions +0.5, the text +0.4, the block +0.2). Poisons: 10.6b, see the report. Gates: see the report."
+    },
     "2456922dcfc331c6": {
       "ro": "Imprimarea văzută din cvs2",
       "en": "The print, seen from cvs2"
@@ -3992,6 +3996,10 @@
     "95328bd32db84d66": {
       "ro": "3.Tt (înclinarea spre pupa)",
       "en": "3.Tt (rake towards the stern)"
+    },
+    "953b880032fdb607": {
+      "ro": "Textul în anvelopă",
+      "en": "Text in an envelope"
     },
     "9544221e9fec5a06": {
       "ro": "senzorul, palparea XY, reluarea, planarea",

@@ -3,8 +3,8 @@
 **Starea:** acceptat pe 07.12.2026, cu recomandările aplicate: owner-ul a ales „Pornește cu recomandările” la propunerea liniei
 (transmis de sesiunea principală). Întrebările de mai jos rămân deschise, cu recomandarea implementată: owner-ul le poate
 schimba oricând, fiecare cu felia ei. Linia tăierii și conversiei, ramura `wip/10.3p-legare` (din `main` `cc5ad3f`).
-**Se face:** felia 10.6↑a (anvelopa pentru vectori). **Urmează:** 10.6↑b (textul în anvelopă), la raport. **Nu e al
-liniei:** 10.6↑c (anvelopa unui relief, a liniei reliefului).
+**Se face:** felia 10.6↑a (anvelopa pentru vectori), apoi 10.6↑b (textul în anvelopă, mai jos), tot cu recomandările
+aplicate. **Nu e al liniei:** 10.6↑c (anvelopa unui relief, a liniei reliefului).
 **Închide (în parte):** rândul de prag „Deformare în anvelopă (între două curbe), pentru vectori și reliefuri”
 (`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 28; `PLAN.md` §4, rândul 24, etapa 22): partea vectorilor.
 **Documentul:** neschimbat (forma deformată e o cale obișnuită, din linii și cubice).
@@ -76,6 +76,43 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
    proiecție” (fiecare punct pe normala ghidului), ca o felie nouă.
 4. **Ce iese?** a) linii și cubice, sub toleranță (implementat); b) și arce, unde se poate (Arce, după, face asta deja);
    c) o polilinie deasă (mai simplu, dar fișiere mari și noduri multe).
+
+## Textul în anvelopă (felia 10.6↑b, 07.12.2026)
+
+Pornită la cuvântul sesiunii principale, după recenzia lui 10.6↑a („cu recomandările tale aplicate”); întrebările de mai jos
+rămân la owner, cu recomandarea implementată.
+
+1. **Ce face:** un text ales **singur** (în afară de cele două ghiduri) și deformat cu **Deformează** rămâne **text**: blocul
+   lui (ADR 0105 §4) primește câmpul `anvelopa` (ghidurile de jos și de sus, copiate, în **sistemul așezării textului**, plus
+   ghidarea și toleranța) și amprenta contururilor deformate. La editare (unealta Text, **Aplică**), textul se așază drept și
+   trece prin aceeași hartă (`text/inAnvelopa.ts`): cutia e a textului drept nou, deci un text mai lung se întinde tot între
+   ghiduri. Panoul Text o spune, iar **Scoate din anvelopă** îl pune drept la Aplică (blocul pierde câmpul).
+2. **Unde se scrie blocul:** pe firul principal, în acțiunea `document.converteste` (`model/anvelopaText.ts`), după ce workerul
+   a deformat contururile ca la orice formă: blocul se citește cu valibot, iar workerul CAM nu-l are (în worker, +4,1 kB;
+   măsurat). Panoul trimite acțiunii cererea anvelopei (`ConversieCalculata.anvelopa`). Harta e una singură, comună conversiei
+   și textului (`hartaGhiduri`, `conturGhid`), deci textul reașezat iese ca cel deformat întâi (la rotunjirea dublelor).
+3. **Rămâne text doar** cu blocul valid, fără curbă (ADR 0108) și fără altă anvelopă, nu o plăcuță, cu instanța neîntoarsă și
+   rădăcina fără matrice (sistemul așezării e atunci al foii, mutat). Altfel textul devine vectori, ca în 10.6↑a (blocul nu
+   se mai potrivește cu contururile). Un text în anvelopă nu stă și pe o curbă (schema o refuză).
+4. **Transformările:** mutarea și rotirea instanței după deformare țin textul (ghidurile sunt în sistemul lui); scalarea
+   uniformă crește și ghidurile (`blocScalat`); cea neuniformă îl face vectori (`textNeuniformPosibil`). Plăcuțele unui șablon
+   cu un text în anvelopă își așază literele prin ea (refuzul nou `anvelopa`, dacă nu se poate).
+5. **Documentul:** neschimbat (blocul de text nu e o schemă a documentului: un câmp necunoscut al lui se păstrează și de o
+   versiune care nu-l știe, care taie la fel). Programul nu se schimbă: textul taie contururile, ca înainte.
+6. **Proba:** `test/unit/anvelopa.text.test.ts` (Roboto, pe hârtie: blocul, ghidurile mutate cu (−300, −300), oracolul
+   independent pe contururi, pe lungime și pe X; reașezarea dă aceleași contururi la 1e-9 mm, un text nou e judecat de oracol
+   între ghidurile din bloc; întors, oglindit, ales cu altă formă sau deja în anvelopă: vectori; scalarea; schema);
+   `test/e2e/conversie.spec.ts` („HI” între două linii, prin interfață: blocul salvat, panoul Text, Scoate din anvelopă).
+
+### Întrebările textului (cu recomandarea implementată)
+
+5. **Când rămâne text?** a) doar ales singur, drept pe foaie (implementat: harta în sistemul textului e atunci harta de pe
+   foaie); b) și întors (harta în sistemul textului, deci altă deformare decât cea văzută pe foaie); c) și cu alte forme alese
+   (cutia comună ar trebui ținută în bloc).
+6. **Ghidurile:** a) copiate în text la Deformează (implementat: ghidurile de pe foaie se pot muta sau șterge); b) legate de
+   ghidurile de pe foaie (anvelopa „vie”, întrebarea 2c, cu documentul nou).
+7. **Un text deja în anvelopă, deformat din nou:** a) devine vectori (implementat); b) i se înlocuiește anvelopa (textul drept
+   s-ar reface din bloc, cu fontul, pe firul principal).
 
 ## Se redeschide dacă
 

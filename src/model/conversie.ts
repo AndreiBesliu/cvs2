@@ -31,7 +31,8 @@ import { conturElement, esteContur } from './forme.ts';
 import { faraContur } from './document.ts';
 import { elementeInstanta, matriceInstanta, type ElementLume } from './lume.ts';
 import { abatere } from './abatereContur.ts';
-import { anvelopaContur, citesteGhid, harta, peLungime, peX, type GhidareAnvelopa, type Harta } from './anvelopa.ts';
+import { anvelopaContur, citesteGhid, hartaGhiduri, type GhidareAnvelopa, type Harta } from './anvelopa.ts';
+import { conturGhid } from './ghidAnvelopa.ts';
 import { netezesteCale } from './netezire.ts';
 import { punctPe } from './reparare.ts';
 import { TOLERANTA_MAXIMA, TOLERANTA_MINIMA } from './verificareLimite.ts';
@@ -467,14 +468,8 @@ function hartaAnvelopa(doc: Document, c: Extract<CerereConversie, { fel: 'anvelo
     return inst && p ? elementeInstanta(p.radacina, inst, matriceInstanta(inst)) : null;
   };
   const ghid = (id: string): ReturnType<typeof citesteGhid> => {
-    const es = (lumeInstanta(id) ?? []).filter((e) => !faraContur(e.forma));
-    const e0 = es[0];
-    if (es.length !== 1 || !e0 || !esteContur(e0)) return null;
-    try {
-      return citesteGhid(conturElement(e0));
-    } catch {
-      return null;
-    }
+    const w = conturGhid(lumeInstanta(id) ?? []);
+    return w ? citesteGhid(w) : null;
   };
   const g1 = ghid(c.alese[c.alese.length - 2] as string), g2 = ghid(c.alese[c.alese.length - 1] as string);
   if (!g1 || !g2) return { ok: false, motiv: 'ghid' };
@@ -492,16 +487,8 @@ function hartaAnvelopa(doc: Document, c: Extract<CerereConversie, { fel: 'anvelo
     }
   }
   if (!(k.maxX - k.minX > 1e-9 && k.maxY - k.minY > 1e-9)) return { ok: false, motiv: 'anvelopa-cutie' };
-  const pj = c.ghidare === 'x' ? peX(jos, k.minX, k.maxX) : peLungime(jos);
-  const ps = c.ghidare === 'x' ? peX(sus, k.minX, k.maxX) : peLungime(sus);
-  if (!pj || !ps) return { ok: false, motiv: 'ghid-x' };
-  // Pe X, un ghid vertical undeva în lățimea formelor (un semicerc cât cutia, la capete) n-are derivată acolo: se refuză tot cu
-  // `ghid-x`, nu se sar formele pe tăcute (recenzia lui 10.6↑a). Se încearcă pe 65 de u-uri egale și pe rupturile ghidurilor.
-  if (c.ghidare === 'x') {
-    const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];
-    if (us.some((u) => !pj.la(u) || !ps.la(u))) return { ok: false, motiv: 'ghid-x' };
-  }
-  return { ok: true, harta: harta(pj, ps, k) };
+  const H = hartaGhiduri(jos, sus, k, c.ghidare);
+  return H ? { ok: true, harta: H } : { ok: false, motiv: 'ghid-x' };
 }
 
 /** Conversia formelor alese pe foaia de lucru (ADR 0180 §8, §10): piesele schimbate (aceleași id-uri) și ce s-a întâmplat. */

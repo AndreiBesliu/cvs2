@@ -356,7 +356,7 @@ pe linie. Pen-ul rămâne ales pentru calea următoare.
 
 ## Textul
 %% capitol: text
-%% acopera: unealta.text, document.text, editare.text.fonturi, editare.text.aldin, editare.text.cursiv, editare.text.vertical, editare.text.caseta, editare.text.unitate, editare.text.proportii.latime, editare.text.proportii.inaltime, editare.text.crenare, editare.text.spatieri
+%% acopera: unealta.text, document.text, editare.text.fonturi, editare.text.aldin, editare.text.cursiv, editare.text.vertical, editare.text.caseta, editare.text.unitate, editare.text.proportii.latime, editare.text.proportii.inaltime, editare.text.crenare, editare.text.spatieri, editare.text.anvelopa.scoate
 
 Unealta **Text** (`X`; `T` e „Arată traseul”) scrie text de tăiat. Cu ea aleasă:
 - un **clic pe foaie** pune ancora (o cruce): acolo începe linia de bază a primului rând (aliniat la stânga), îi stă
@@ -418,6 +418,13 @@ litere și aldinul rămân cum le-ai scris, în mm. Sub câmpuri, panoul spune �
 textul nu încape nici la cea mai mică înălțime (de pildă, cu un spațiu dintre litere prea mare), o spune și nu-l pune pe
 foaie. Caseta nu mută textul: el pornește tot din ancoră. Textul în casetă stă drept (nu urmează o curbă), poate fi vertical,
 iar scalarea uniformă crește și caseta.
+
+**Textul în anvelopă**: un text ales singur cu două ghiduri și deformat cu **Anvelopă** (în panoul Convertește, mai jos)
+rămâne text, dacă stă drept pe foaie (neîntors, neoglindit) și nu urmează o curbă. Panoul spune că textul stă într-o anvelopă:
+la **Aplică**, textul nou se așază drept și se întinde din nou între ghidurile de atunci (copiate în text, deci ghidurile de
+pe foaie se pot muta sau șterge), cu aceeași ghidare și aceeași toleranță. **Scoate din anvelopă** îl pune drept, la
+**Aplică**. Scalarea uniformă crește și ghidurile; trasă doar în lățime sau doar în înălțime, ca și o rotire înaintea
+deformării, textul devine vectori.
 
 **Fonturile cu o singură linie** (de gravură, „stick”) n-au litere pline, ci trăsături: freza merge o dată pe fiecare linie.
 Relief SingleLine e inclus; unul încărcat de tine în Fonturile mele (TTF, OTF sau un font SVG, formatul fonturilor de
@@ -1613,7 +1620,7 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   rămâne la x-ul lui și doar urcă sau coboară între ghiduri (ghidurile trebuie să meargă doar spre dreapta și să acopere
   lățimea formelor). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
   **toleranța** (implicit 0,01 mm); un cerc sau un dreptunghi devin căi. Cu două linii drepte și paralele, un dreptunghi
-  rămâne patru linii.
+  rămâne patru linii. Un text ales singur rămâne text (vezi [Textul](#text)).
 - **În cerc**: **doar dacă e cerc** (toleranța implicită 0,1 mm), forma devine cercul care trece prin nodurile ei, dacă stă
   toată la cel mult toleranța de el: un cerc Ø100 desenat cu 64 de laturi rămâne Ø100 (laturile lui se abat de cerc cu
   0,06 mm). **Cu diametrul** dat (implicit 8 mm), orice formă închisă devine cercul acela, în centrul cutiei ei: semnele de

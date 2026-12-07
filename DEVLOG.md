@@ -20185,3 +20185,15 @@ o observație. […] Raportează 10.6↑a-2 ca un commit, cu porțile verzi. Dup
 
 - Ghidul de jos, după media lui y pe lungime (trapezele tabelului); pe X, ghidul vertical în lățimea formelor refuzat cu
   `ghid-x`; ghidurile scoase din întrebarea surorilor. Probele întâi (`anvelopa.recenzie.test.ts`), otrăvurile R01–R06.
+
+## 2026-12-07 — 10.6↑b: textul în anvelopă (Model: Claude Opus 5.5)
+
+**Prompt (de la sesiunea principală):** „10.6↑b (textul în anvelopă) poate porni de acum, din `main` după unire sau din
+`b557c67`, cu recomandările tale aplicate (alegerea owner-ului pentru anvelopă a fost „Pornește cu recomandările”). Regulile de
+până acum.”
+
+**Started:** 07.12 16:50. **Completed:** 07.12 19:30.
+
+- Un text ales singur, deformat cu Anvelopă, rămâne text: anvelopa în bloc (ghidurile în sistemul textului), reașezat la
+  editare prin aceeași hartă, cu „Scoate din anvelopă” în panou. Blocul se scrie pe firul principal (valibot ar fi adus
+  +4,1 kB în workerul CAM). ADR 0184, secțiunea „Textul în anvelopă”, cu trei întrebări noi. Otrăvurile 10.6b.

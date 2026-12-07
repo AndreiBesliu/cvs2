@@ -1,3 +1,4 @@
+import { cuTextInAnvelopa } from '../model/anvelopaText.ts';
 import { CUTIE_GOALA, uneste, type Cutie } from '../geom/cutie.ts';
 import { IDENTITATE, rotatie } from '../geom/matrice.ts';
 // Doar tipul: piesa importului o face modulul previzualizării, adus la cerere (`ImportPregatit.piesa`, felia 2.3c-3).
@@ -252,7 +253,7 @@ const MOTIV_GHILOTINA: Readonly<Record<MotivGhilotina, CheieSimpla>> = {
 /** De ce o plăcuță nu se poate reface cu textul nou al șablonului (ADR 0210 §4). */
 const MOTIV_PLACUTA = {
   font: 'editare.text.placute.font', aldin: 'editare.text.placute.aldin', caseta: 'editare.text.placute.caseta',
-  curba: 'editare.text.placute.curba', includeri: 'editare.text.placute.includeri',
+  curba: 'editare.text.placute.curba', anvelopa: 'editare.text.placute.anvelopa', includeri: 'editare.text.placute.includeri',
 } as const;
 
 /**
@@ -1366,6 +1367,8 @@ function judecaConversia(h: Istoric, c: ConversieCalculata): ComandaTaiere {
     baza = x.doc;
     piese = x.piese;
   }
+  // Un text ales singur în anvelopă rămâne text (ADR 0184, felia 10.6↑b): blocul lui, cu anvelopa și amprenta nouă.
+  if (c.anvelopa) piese = cuTextInAnvelopa(baza, c.anvelopa, piese, c.anvelopa.foaie);
   const vechi = new Map(baza.piese.map((p) => [p.id, p]));
   for (const p of piese) {
     const v = vechi.get(p.id);

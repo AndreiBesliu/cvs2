@@ -79,6 +79,8 @@ const USI: readonly Usa[] = [
   { id: 'editare.text.crenare', eticheta: eticheta('editare.text.crenare') },
   // Spațierea literelor alese (ADR 0138 §5), rândul de sub textul panoului.
   { id: 'editare.text.spatieri', eticheta: eticheta('editare.text.spatieri') },
+  // Textul în anvelopă (ADR 0184, felia 10.6↑b): bifa care îl scoate.
+  { id: 'editare.text.anvelopa.scoate', eticheta: eticheta('editare.text.anvelopa.scoate') },
   // Relieful din text (ADR 0325 §3, felia 19.1↑e): butonul din panoul textului.
   { id: 'editare.text.relief', eticheta: eticheta('editare.text.relief') },
   ...(['uneste', 'scade', 'intersecteaza'] as const).map((b) => ({ id: `boolean.${b}`, eticheta: eticheta(`editare.boolean.${b}`) })),
@@ -163,8 +165,8 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // „Salvează în fișier” (ADR 0370 §4, felia 15.C↑d), încă una: `vedere.salveaza-fisier`. Relieful din text (ADR 0325 §3,
   // felia 19.1↑e), încă una: `editare.text.relief`. Unealta Arc (felia 6.X↑), încă una: `unealta.arc`. Zoomul cu un pas
   // (ADR 0250, felia 28.1↑e), încă două: `vedere.mareste` și `vedere.micsoreaza`. Ghilotina (ADR 0308 §2, felia 17.B↑b), încă
-  // una: `document.ghilotina`.
-  assert.equal(USI.length, 128);
+  // una: `document.ghilotina`. Textul în anvelopă (ADR 0184, felia 10.6↑b), încă una: `editare.text.anvelopa.scoate`.
+  assert.equal(USI.length, 129);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
