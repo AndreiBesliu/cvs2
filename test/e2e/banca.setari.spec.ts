@@ -23,7 +23,7 @@ test('Setări › Banca de burghie: burghiele adăugate, codurile judecate, locu
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   await deschide(page);
   const s = sectiune(page);
-  await expect(dialog(page).locator('[data-setari-sectiune]')).toHaveText(['Cotele', 'Pânza', 'Bara', 'Banca de burghie']);
+  await expect(dialog(page).locator('[data-setari-sectiune]')).toHaveText(['Cotele', 'Pânza', 'Bara', 'Banca de burghie', 'Mandrina și motorul']);
   // Implicit, oprită și fără burghie: nimic greșit.
   await expect(s.locator('[data-setare="banca.pornita"]')).not.toBeChecked();
   await expect(s.locator('[role="alert"]')).toHaveCount(0);

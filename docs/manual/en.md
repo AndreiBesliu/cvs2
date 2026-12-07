@@ -1579,7 +1579,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas**, **Toolbar** and **Drill bank**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1606,6 +1606,15 @@ that stops the program, the spindle or the tool (`M0`–`M6`, `M30`, `M60`, `M61
 the bank. Two drills with the same number or in the same place are refused. With **Use the drill bank when exporting**,
 holes at the centre the size of one of its drills are drilled by the bank (see [Drilling](#export)); off, as before. The
 bank belongs to the machine, not to the project: it is kept in this browser.
+
+In **Collet and spindle** you describe the nut that holds the bit and the machine’s spindle, so the export can tell whether
+they would touch the wood in a deep cut (only for bits with the **stick-out** written in “My bits”). The **Collet shape** is
+a **Cylinder** (an ER nut, with the **Collet diameter**) or a **Cone** (a nut tapered towards the bit, with the **Bottom
+diameter**, at the face of the nut, and the **Top diameter**); then the **Collet height** (from the face of the nut up to the
+spindle), the **Spindle diameter** (the widest part above) and the **Margin** (wood closer than this counts as a touch). The
+drawing above the fields shows them from the side. The starting values (cylinder Ø32 × 20 mm, spindle Ø80 mm, margin 1 mm)
+are only a start: **measure them on your machine**, with calipers, with the nut tightened. **Back to defaults** puts them
+back. They belong to the machine, not to the project: they are kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after

@@ -1527,7 +1527,7 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele**, **Pânza**, **Bara** și **Banca de burghie**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza**, **Bara**, **Banca de burghie** și **Mandrina și motorul**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
@@ -1553,6 +1553,15 @@ cel mult cu `P`, `Q` sau `E` întregi (de pildă `M64 P1`), dar nu unul care opr
 `M30`, `M60`, `M61`): altceva e spus în roșu și oprește banca. Două burghie cu același număr sau în același loc se refuză. Cu
 **Folosește banca de burghie la export**, găurile în centru cât un burghiu al ei se fac cu banca (vezi [Găurirea](#export));
 oprită, ca până acum. Banca e a mașinii, nu a proiectului: se ține în acest browser.
+
+În **Mandrina și motorul** descrii piulița care strânge freza și motorul mașinii, ca exportul să spună dacă ar atinge lemnul
+într-o tăietură adâncă (doar pe frezele cu **lungimea liberă** scrisă în „Frezele mele”). **Forma mandrinei** e un
+**Cilindru** (o piuliță ER, cu **Diametrul mandrinei**) sau un **Con** (o piuliță subțiată spre freză, cu **Diametrul de jos**,
+la fața piuliței, și **Diametrul de sus**); apoi **Înălțimea mandrinei** (de la fața piuliței până la motor), **Diametrul
+motorului** (partea cea mai lată de deasupra) și **Marja** (lemnul mai aproape decât atât e socotit atingere). Desenul de
+deasupra câmpurilor le arată din lateral. Valorile de pornire (cilindru Ø32 × 20 mm, motorul Ø80 mm, marja 1 mm) sunt doar
+de început: **se măsoară pe mașina ta**, cu un șubler, cu piulița strânsă. **Înapoi la implicit** le pune la loc. Sunt ale
+mașinii, nu ale proiectului: se țin în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
