@@ -217,7 +217,6 @@
 @media (width < 40rem) {
   .setari-corp {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
   }
 
   .setari-sectiuni {
