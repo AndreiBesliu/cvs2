@@ -20159,3 +20159,13 @@ recomandările”).
 
 - Frezele: ADR 0392 (rândul 100), cu v42; tăierea: 10.6↑a (anvelopa, ADR 0184), cu recomandările aplicate.
 - `7dd08839` (documentele lui 10.5↑b-2) în `main`; completul de noapte pe `7a45f474`, verde.
+
+## 2026-12-07 — 21.A↑a: coliziunea cu mandrina, judecata pură și oracolul (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea). **Started:**
+07.12, 11:40. **Completed:** 07.12, 12:50.
+
+- ADR 0392 propus (rândul 100 din prag), cu trei întrebări și recomandările aplicate; v42 e al liniei.
+- Oracolul independent (`test/oracles/coliziune.ts`) întâi, apoi judecata aplicației (`src/sim/coliziune.ts`): filtrul ieftin,
+  nucleul simulării mutare cu mutare, pe bucăți, cu dalele mărginite (30–300 ms pe cazurile de probă).
+- Cazurile pe hârtie la fel în amândouă; otrăvurile 22 / 22 (A06, R02 prinse după probele primei atingeri).

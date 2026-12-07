@@ -140,6 +140,25 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   rândurile impare), deci o schimbare a ordinii de tragere schimbă orice program cu textură; o probă care ține valorile pe hârtie
   folosește textura regulată (fără fază).
 
+### Coliziunea cu mandrina și cu motorul (07.12, ADR 0392 propus; rândul 100 din prag)
+
+La „Pornește (Recommended)” al owner-ului (07.12, în sesiunea principală, transmis de ea), pe propunerea liniei; v42 e al
+liniei. **ADR 0392 propus**, cu trei întrebări (refuz sau avertisment, cilindru sau con, coada exactă și pe 2D); linia merge cu
+recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la alegere; coada exactă doar pe relief și model).
+
+- **21.A↑a gata** (07.12): oracolul independent `test/oracles/coliziune.ts` (scris întâi, fără importuri din `src/`; ia doar
+  cititorul de G-code și silueta din oracolul simulării) și judecata aplicației `src/sim/coliziune.ts` (pură; filtrul ieftin,
+  apoi nucleul simulării pe o fereastră, mutare cu mutare, pe bucăți de 4 celule, cu dalele mărginite). Cazurile pe hârtie
+  (`test/unit/coliziune.oracol.test.ts`, 9; `test/unit/coliziune.test.ts`, 10): plonjarea (coada 21, mandrina 6), buzunarul
+  adânc (6; de 50, motorul 6), valea îngustă (mandrina 6) și cea largă (nimic, deși mai adâncă decât tăișul și L), conul în
+  ambele sensuri, coada groasă, arcele, două freze la rând. Aplicația nu o cheamă încă. Otrăvurile `21.A-a.py`, 22 / 22.
+- **De ținut minte (21.A↑a):** lemnul nu trece de fața plăcii, deci o parte la h deasupra vârfului poate atinge doar sub
+  −(h − m): filtrul e exact și scoate costul din aproape toate programele. Un program de probă scris de mână taie exact cât
+  promite: valea mea lăsa o fâșie netăiată sub buză (rândurile se opreau cu 0,5 mm înainte), iar coada o vedea; rândurile trec
+  acum de buză. Pe pereți în pantă, lipsa diferă între grile cu panta × diferența jumătăților de diagonală.
+- **Urmează:** 21.A↑b (documentul v42: `lungimeLibera` și `coada` pe freză; „Frezele mele”; Setări › Mandrina și motorul),
+  apoi 21.A↑c (verdictul în export, tăișul exact pe relief și model, manualul).
+
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
 **16.B↑e (Raised Round), pe `wip/16.B-etapa16`**, la „continua” al owner-ului, spus în sesiunea liniei pe 30.11, după unirea
