@@ -1165,6 +1165,10 @@
       "ro": "Verificarea și repararea vectorilor; Cote; Tăierea și conversia; Transformarea traseelor",
       "en": "Checking and repairing vectors; Dimensions; Cutting and conversion; Transforming toolpaths"
     },
+    "2a30bb82297d37ec": {
+      "ro": "Setări › Mandrina și motorul",
+      "en": "Settings › Collet and spindle"
+    },
     "2a61a730f0af4c8e": {
       "ro": "25.4↑b",
       "en": "25.4↑b"
@@ -5712,6 +5716,10 @@
     "d827ff82450fe43f": {
       "ro": "Easy 3Draw 18.61.0 (din Bibliotecă, după publicare): în **„Modelul”**, fă o construcție (de exemplu „Construcții gata” › Șasiu cu patru roți), apoi **„Salvează ca fișier”**; deschide fișierul cu **„Deschide un fișier…”** (în același browser sau pe alt calculator): vine ca o construcție nouă, „Șasiu cu patru roți 2”, cu aceleași piese, prinse la fel. Alegerile din ADR 0344 (doar construcția, fără lista de printat și imprimanta; fișierul `.json`; deschiderea ca o construcție nouă; o piesă necunoscută lăsată afară, numărată; cel mult 4 MB și 1 000 de piese; butoanele sub „Construcție nouă”) sunt aplicate cu recomandarea; pe alternative, cuvântul tău.",
       "en": "Easy 3Draw 18.61.0 (from the Library, after publishing): in **“Model”**, make a build (for example “Ready-made builds” › Four-wheel chassis), then **“Save as a file”**; open the file with **“Open a file…”** (in the same browser or on another computer): it comes in as a new build, “Four-wheel chassis 2”, with the same pieces, held the same way. The choices in ADR 0344 (only the build, without the print list and the printer; the `.json` file; opening as a new build; an unknown piece left out, counted; at most 4 MB and 1,000 pieces; the buttons under “New build”) are applied with the recommendation; on the alternatives, your word."
+    },
+    "d8570879a5a9ad21": {
+      "ro": "**Setări › Mandrina și motorul** (ADR 0392 §1, §4). Secțiunea nouă din Setări: forma mandrinei (cilindru, implicit, cu diametrul lui; con, cu diametrul de jos și cel de sus), înălțimea ei, diametrul motorului și marja, cu valorile de pornire (cilindru Ø32 × 20, motorul Ø80, marja 1) spuse ca doar de început („se măsoară pe mașina ta”), un desen din lateral care le urmează și „Înapoi la implicit”. Ținute în browser (`cncvs2.mandrina`, cu versiunea), ca banca de burghie. Modelul pur `src/model/mandrina.ts` (marginile, problemele pe câmp, citirea din date, mașina judecății cu forma lui `MasinaSim`), ținerea în `src/app/setariMandrina.ts`. Judecata nu e chemată încă (21.A↑c). Otrăvurile `21.A-b3.py`, 14 / 14, plus martorul (C06, „implicit” fără fel, scăpase: proba cu doar felul schimbat). Pornirea neschimbată, totalul +1,2 kB (1 112,6 / 1 200).",
+      "en": "**Settings › Collet and spindle** (ADR 0392 §1, §4). The new Settings section: the collet shape (cylinder, the default, with its diameter; cone, with the bottom and top diameters), its height, the spindle diameter and the margin, with the starting values (cylinder Ø32 × 20, spindle Ø80, margin 1) said to be only a start (“measure them on your machine”), a side drawing that follows them and “Back to defaults”. Kept in the browser (`cncvs2.mandrina`, with its version), like the drill bank. The pure model `src/model/mandrina.ts` (the bounds, the problems per field, reading from data, the judgement’s machine with the shape of `MasinaSim`), the storage in `src/app/setariMandrina.ts`. The judgement is not called yet (21.A↑c). The poisons `21.A-b3.py`, 14 / 14, plus the witness (C06, “default” without the shape, had escaped: the probe with only the shape changed). Startup unchanged, total +1.2 kB (1,112.6 / 1,200)."
     },
     "d87f3d92a4d38d3b": {
       "ro": "**Setul materialului foii, în proiect** (ADR 0305 §3): Tăierea și fereastra exportului (listele „Din frezele mele”, frezele reliefului, nota bibliotecii, „Ia valorile noi”) dau valorile setului potrivit materialului foii active, cu nota „Cu valorile pentru „MDF”, materialul foii.”; un material schimbat după alegere nu schimbă copia: nota bibliotecii arată diferența. Documentul rămâne v32. Proba e2e citește programul: turația, avansul și plonjarea setului.",

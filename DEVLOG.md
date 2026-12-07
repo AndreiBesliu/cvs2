@@ -20180,3 +20180,13 @@ recomandările”).
 - „Frezele mele”: grupul „Prinderea în mandrină”, fișa, JSON, CSV; copiate în proiect ca tăișul (Tăierea, exportul, nota,
   „Pune-o înapoi”). Fără ele, totul ca înainte.
 - Otrăvurile `21.A-b.py`, 18 / 18 (F04, a doua pază a formei, echivalentă, scoasă; F11 prinsă după proba nouă).
+
+## 2026-12-07 — 21.A↑b-3: Setări › Mandrina și motorul (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:20. **Completed:** 07.12, 13:50.
+
+- Secțiunea nouă din Setări: cilindru sau con, diametrele, înălțimea, motorul, marja, cu desenul din lateral și „Înapoi la
+  implicit”; ținute în browser (`cncvs2.mandrina`); valorile de pornire, doar de început.
+- Modelul pur dă mașina judecății (`masinaColiziune`); judecata nu e chemată încă (21.A↑c).
+- Otrăvurile `21.A-b3.py`, 14 / 14 (C06 prinsă după proba nouă); pornirea neschimbată, totalul +1,2 kB.

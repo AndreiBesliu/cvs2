@@ -112,7 +112,7 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 | 21.A↑b-3 | Setări › Mandrina și motorul (ținute în browser, `cncvs2.mandrina`) | nu |
 | 21.A↑c | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”), tăișul exact pe relief și model (§5), manualul, e2e | nu (programul, octet cu octet) |
 
-## Implementarea (21.A↑a, 21.A↑b-1, 21.A↑b-2)
+## Implementarea (21.A↑a, 21.A↑b-1…b-3)
 
 - **21.A↑a** (07.12): oracolul independent `test/oracles/coliziune.ts`, apoi judecata pură `src/sim/coliziune.ts` (§2), fără
   interfață.
@@ -122,6 +122,10 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
   marginile ușii și nota „se măsoară pe mașina ta”), pe fișă, în JSON și în CSV (`lungime_libera`, `coada`). Copiate pe freza din
   proiect odată cu tăișul, la fel scoase („Scrisă de mână”, o freză fără ele), comparate de nota bibliotecii și păstrate de
   „Pune-o înapoi”. Potrivirea lor (lungimea liberă față de tăiș, coada față de freză) rămâne a exportului (21.A↑c).
+- **21.A↑b-3** (07.12): Setări › Mandrina și motorul (`cncvs2.mandrina`): forma (cilindru sau con), diametrele, înălțimea,
+  motorul și marja, cu marginile închise (diametrele 1–300, înălțimea 1–200, motorul 1–500, marja 0–10 mm) și un desen din
+  lateral. Valorile de pornire ale conului (Ø22 jos, Ø32 sus) sunt și ele doar de început. Modelul (`src/model/mandrina.ts`)
+  dă mașina judecății cu forma lui `MasinaSim`, fără import din simulare.
 
 ## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
 

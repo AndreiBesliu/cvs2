@@ -166,8 +166,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   `OrigineFreza` / `diferenteFreza` (nota), `CopieRand` / `copieDeReadus` / `copieRelief`, `frezaDinCopie`; CSV-ul are
   coloanele în ordinea lui `COLOANE_CSV`, iar probele care o țin (`frezeFisier.test.ts`, `freza.desenata.test.ts`) și
   manualul se schimbă odată cu ea.
-- **Urmează:** 21.A↑b-3 (Setări › Mandrina și motorul, ținute în browser, `cncvs2.mandrina`), apoi 21.A↑c (verdictul în
-  export, tăișul exact pe relief și model, manualul).
+- **21.A↑b-3 gata** (07.12): Setări › Mandrina și motorul (`cncvs2.mandrina`), cu desenul din lateral; modelul pur
+  `src/model/mandrina.ts` dă mașina judecății (`masinaColiziune`). Otrăvurile `21.A-b3.py`, 14 / 14.
+- **Urmează:** 21.A↑c (verdictul în export, în workerul CAM: frezele cu lungimea liberă după T, mașina din Setări; refuzul pe
+  relief și model, „Exportă oricum” pe 2D; tăișul exact pe relief și model; manualul).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
