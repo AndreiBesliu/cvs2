@@ -2548,8 +2548,10 @@ spindle](#setari): where the shank, collet or spindle would go into the wood lef
 touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
 where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
 measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
-for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. A bit without a stick-out
-is not judged.
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
+with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
+appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
+the depth, as long as nothing touches. A bit without a stick-out is not judged.
 
 **Parts that come loose.** On every export, the app follows the program down to the bottom face of the sheet: where the
 cutter goes through the whole sheet and what wood is left on the bottom, connected to the sheet's edge. A part cut on the

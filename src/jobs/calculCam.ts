@@ -29,7 +29,8 @@ import { potrivireaDreapta } from '../sim/potrivireDreapta.ts';
 import { potrivireaTrepte } from '../sim/potrivireTrepte.ts';
 import { pregatesteProgram, type ProgramSimulat } from '../sim/program.ts';
 import { judecaColiziunea } from '../sim/coliziune.ts';
-import { frezeColiziune, operatii3D } from '../model/frezeColiziune.ts';
+import { frezeColiziune, frezeDocument, operatii3D, operatiiTaisExact } from '../model/frezeColiziune.ts';
+import { refuzTais } from '../cam/regimFreza.ts';
 import type { MasinaColiziune } from '../model/mandrina.ts';
 import type { Program } from '../ir/ir.ts';
 import { despacheteaza, impacheteaza, transferabileProgram } from './impachetare.ts';
@@ -161,6 +162,11 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     if (!aceeasiIesire(p.confirmareIesire, iesire)) {
       return { ok: false, motiv: 'freza iese din foaie: exportul cere confirmarea ta', cereConfirmare: iesire };
     }
+  }
+  // Fără mașină în cerere, coada nu se judecă exact: tăișul operațiilor 3D scutite de el (ADR 0392 §5) se judecă ca azi.
+  if (!p.masina && operatiiTaisExact(doc).size > 0) {
+    const peste = refuzTais(job.program, frezeDocument(doc));
+    if (peste) return { ok: false, motiv: peste };
   }
   // Coada, mandrina, motorul (ADR 0392 §3): refuz; pe 2D, „Exportă oricum” cu aceeași listă. Programul nu se schimbă.
   const coliziuni = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);

@@ -5,7 +5,7 @@
  * judecă pesimist, lungimea liberă cea mai mică, tăișul cel mai mic și coada cea mai groasă. Forma e a lui `AnsambluSim`
  * (`src/sim/coliziune.ts`), fără import: modelul nu știe de simulare.
  */
-import type { Document } from './document.ts';
+import type { Document, Scula } from './document.ts';
 import { frezeleOperatiei } from './formaFrezei.ts';
 
 export type FrezaColiziune = { readonly lungime: number; readonly tais?: number; readonly coada?: number };
@@ -37,5 +37,28 @@ export function frezeColiziune(doc: Document): Map<number, FrezaColiziune> {
 export function operatii3D(doc: Document): Set<string> {
   const rez = new Set<string>();
   for (const p of doc.piese) for (const o of p.operatii) if (o.tip === 'finisare' || o.tip === 'degrosare') rez.add(`${p.id}/${o.id}`);
+  return rez;
+}
+
+/**
+ * Operațiile pe relief și pe model al căror tăiș se judecă exact (ADR 0392 §5): toate frezele lor au lungimea liberă și tăișul.
+ * Pe ele, refuzul pesimist al tăișului (`refuzTais`) nu se dă; coada se judecă la export, pe lemnul de atunci. Fără mașină în
+ * cererea exportului, tăișul se judecă din nou ca azi (nimic nu trece nejudecat).
+ */
+export function operatiiTaisExact(doc: Document): Set<string> {
+  const rez = new Set<string>();
+  for (const p of doc.piese) {
+    for (const o of p.operatii) {
+      if (o.tip !== 'finisare' && o.tip !== 'degrosare') continue;
+      if (frezeleOperatiei(o).every(({ scula: s }) => s.lungimeLibera !== undefined && s.tais !== undefined)) rez.add(`${p.id}/${o.id}`);
+    }
+  }
+  return rez;
+}
+
+/** Frezele documentului după T (prima copie a fiecărui număr, ca în lucrare), pentru refuzul tăișului. */
+export function frezeDocument(doc: Document): Map<number, Scula> {
+  const rez = new Map<number, Scula>();
+  for (const p of doc.piese) for (const o of p.operatii) for (const { scula: s } of frezeleOperatiei(o)) if (!rez.has(s.numar)) rez.set(s.numar, s);
   return rez;
 }
