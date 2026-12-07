@@ -214,3 +214,21 @@ test('funcția pe emulatorul de funcții: GET 405; POST fără secretul din Secr
   assert.deepEqual(await r.json(), { ok: false, motiv: 'neconfigurat' });
   assert.equal((await db.collection(COLECTIE_EVENIMENTE).get()).size, 0);
 });
+
+test('două livrări deodată ale aceluiași eveniment: amândouă 200, una scrie, cealaltă e „deja”, fără eroare', async () => {
+  const s = new StripeFals();
+  s.abonamente.set('sub_1', sub());
+  const corp = checkout();
+  const r = await Promise.all([trimite(corp, s), trimite(corp, s), trimite(corp, s)]);
+  assert.deepEqual(r.map((x) => x.status), [200, 200, 200]);
+  assert.equal(r.filter((x) => /"scris"/.test(x.corp)).length, 1);
+  assert.equal((await cont())['abonament'].nivel, 'pro');
+});
+
+test('un preț cu alt interval decât luna sau anul: refuzat ca din afara catalogului', async () => {
+  const s = new StripeFals();
+  s.abonamente.set('sub_1', sub({ perioada: null }));
+  await trimite(checkout(), s);
+  assert.equal((await cont())['abonament'], undefined);
+  assert.equal((await evenimentTinut('evt_c1'))?.['rezultat'], 'produs-necunoscut');
+});
