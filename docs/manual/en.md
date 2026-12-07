@@ -1661,7 +1661,7 @@ account, the settings stay only in this browser, as before.
 %% acopera: editare.conversie, document.converteste
 
 **Convert** (the button with the polygon turning into a circle, next to Cut, in the bar's extension) changes the form of the
-chosen shapes without changing their place, their names or their operations. The panel has four blocks, each with its
+chosen shapes without changing their place, their names or their operations. The panel has five blocks, each with its
 button:
 - **Arcs instead of curves**: each curve becomes arcs and lines, straying from it no more than the **tolerance** (0.01 mm by
   default); lines and arcs stay. With **and the short lines lying on a circle** (ticked by default), a run of short lines
@@ -1672,6 +1672,14 @@ button:
   curves stay, and the new curve joins them without a kink; sharp corners (where the path turns by more than 60°) stay
   corners. Steps smaller than four times the tolerance are not corners: for a stepped trace to become a curve, choose a
   tolerance as large as the steps.
+- **Envelope**: the chosen shapes are stretched between two guide curves, like text on an arc, but whole. The guides are the
+  **last two shapes picked** (Shift + click), each a single open path (a line, an arc, a curve): the lower one holds the bottom
+  edge of the shapes, the other the top edge, whichever you picked first; the guides stay. **Along the guides** (the default)
+  stretches the width of the shapes over the whole length of each guide, starting from its left end; **Along X** keeps each
+  point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
+  of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
+  **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
+  rectangle stays four lines.
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
   nodes, if all of it lies within the tolerance of it: a Ø100 circle drawn with 64 sides stays Ø100 (its sides stray from the
   circle by 0.06 mm). **With the diameter** given (8 mm by default), any closed shape becomes that circle, at the centre of

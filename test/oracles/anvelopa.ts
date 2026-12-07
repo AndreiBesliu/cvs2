@@ -1,0 +1,132 @@
+/**
+ * Oracolul anvelopei (ADR 0184, felia 10.6↑a), scris separat de aplicație: citește formele cu cititorul oracolului tăierii
+ * (`./taiere.ts`, fără nimic din `src/`), își eșantionează ghidurile des (4 096 de puncte pe fiecare segment curb), le
+ * parcurge după lungime sau după X cu tabelul lui, și judecă rezultatul după definiția din ADR, nu după cum e calculat:
+ * - **cutia:** dreptunghiul tuturor eșantioanelor formelor vechi; **jos** e ghidul cu media y mai mică, iar pe lungime ghidul
+ *   pornește din capătul cu x mai mic;
+ * - **harta:** P(u, v) = (1 − v) · J(u) + v · S(u), cu u și v în cutie;
+ * - **acoperirea:** fiecare punct al formelor vechi, trecut prin hartă, stă la cel mult toleranța (cu o marjă a tabelului) de
+ *   formele noi;
+ * - **nimic inventat:** fiecare punct al formelor noi stă la cel mult toleranța de imaginea densă a formelor vechi (cu un vârf
+ *   în plus unde forma veche trece peste o îmbinare a unui ghid: acolo harta are colț, iar coarda l-ar tăia);
+ * - **aceleași forme:** tot atâtea, cu aceeași închidere, în aceeași ordine.
+ */
+import { distantaLaForme, esantioane, type FormaOracol } from './taiere.ts';
+
+type P = { readonly x: number; readonly y: number };
+export type GhidareOracol = 'lungime' | 'x';
+
+/** Un ghid ca polilinie deasă, cu lungimea parcursă și indicii îmbinărilor dintre segmentele lui. */
+type Tabel = { readonly p: readonly P[]; readonly s: readonly number[]; readonly imbinari: readonly number[] };
+
+function tabel(f: FormaOracol): Tabel {
+  const n = 4096;
+  let p = esantioane(f, n);
+  // esantioane pune n + 1 puncte pe segment: îmbinarea segmentelor k − 1 și k e la indicele k · (n + 1).
+  let imbinari = Array.from({ length: f.seg.length - 1 }, (_, k) => (k + 1) * (n + 1));
+  const a = p[0] as P, z = p[p.length - 1] as P;
+  if (z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y)) {
+    p = [...p].reverse();
+    imbinari = imbinari.map((i) => p.length - i);
+  }
+  const s = [0];
+  for (let i = 1; i < p.length; i++) s.push((s[i - 1] as number) + Math.hypot((p[i] as P).x - (p[i - 1] as P).x, (p[i] as P).y - (p[i - 1] as P).y));
+  return { p, s, imbinari };
+}
+
+function laLungime(T: Tabel, u: number): P {
+  const L = T.s[T.s.length - 1] as number, s = Math.max(0, Math.min(L, u * L));
+  let lo = 0, hi = T.s.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((T.s[m] as number) <= s) lo = m; else hi = m; }
+  const s0 = T.s[lo] as number, s1 = T.s[hi] as number, a = T.p[lo] as P, b = T.p[hi] as P, k = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+
+function laX(p: readonly P[], x: number): P {
+  let lo = 0, hi = p.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((p[m] as P).x <= x) lo = m; else hi = m; }
+  const a = p[lo] as P, b = p[hi] as P, k = b.x > a.x ? (x - a.x) / (b.x - a.x) : 0;
+  return { x, y: a.y + (b.y - a.y) * k };
+}
+
+const medieY = (T: Tabel): number => T.p.reduce((s, q) => s + q.y, 0) / T.p.length;
+
+/**
+ * Harta anvelopei, pe hârtie: din ghiduri, cutia formelor vechi și felul ghidării; cu x-urile foii la care harta are colț
+ * (îmbinările ghidurilor), ca imaginea deasă a formelor vechi să-și pună un vârf acolo.
+ */
+export function hartaOracol(o: { readonly ghiduri: readonly [FormaOracol, FormaOracol]; readonly forme: readonly FormaOracol[]; readonly ghidare: GhidareOracol }): { readonly h: (q: P) => P; readonly colturiX: readonly number[] } {
+  const t1 = tabel(o.ghiduri[0]), t2 = tabel(o.ghiduri[1]);
+  const [J, S] = medieY(t1) <= medieY(t2) ? [t1, t2] : [t2, t1];
+  const jx = [...J.p].sort((a, b) => a.x - b.x), sx = [...S.p].sort((a, b) => a.x - b.x);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const f of o.forme) for (const q of esantioane(f, 1024)) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+  const colturiX = [J, S].flatMap((T) => T.imbinari.map((i) => (o.ghidare === 'x'
+    ? (T.p[i] as P).x
+    : x0 + ((T.s[i] as number) / (T.s[T.s.length - 1] as number)) * (x1 - x0))));
+  const h = (q: P): P => {
+    const u = (q.x - x0) / (x1 - x0), v = (q.y - y0) / (y1 - y0);
+    const j = o.ghidare === 'x' ? laX(jx, q.x) : laLungime(J, u);
+    const s = o.ghidare === 'x' ? laX(sx, q.x) : laLungime(S, u);
+    return { x: (1 - v) * j.x + v * s.x, y: (1 - v) * j.y + v * s.y };
+  };
+  return { h, colturiX };
+}
+
+/** Eșantioanele formei, cu un punct în plus unde trece peste una din verticalele x = xk (interpolat între vecini). */
+function cuColturi(q: readonly P[], xs: readonly number[]): P[] {
+  const rez: P[] = [];
+  for (let i = 0; i < q.length; i++) {
+    const a = q[i] as P, b = q[i + 1];
+    rez.push(a);
+    if (!b) continue;
+    const tot: Array<{ readonly t: number; readonly p: P }> = [];
+    for (const x of xs) {
+      if ((a.x - x) * (b.x - x) < 0) {
+        const t = (x - a.x) / (b.x - a.x);
+        tot.push({ t, p: { x, y: a.y + (b.y - a.y) * t } });
+      }
+    }
+    rez.push(...tot.sort((u, v) => u.t - v.t).map((z) => z.p));
+  }
+  return rez;
+}
+
+/** Cea mai mare distanță găsită și abaterile peste limită, ca text. */
+export function judecaAnvelopa(o: {
+  readonly inainte: readonly FormaOracol[];
+  readonly dupa: readonly FormaOracol[];
+  readonly ghiduri: readonly [FormaOracol, FormaOracol];
+  readonly ghidare: GhidareOracol;
+  readonly toleranta: number;
+  /** Marja tabelului (lungimea citită din polilinii dese), în mm; implicit 1e-3 din toleranță plus 1e-6. */
+  readonly marja?: number;
+}): { readonly rau: string[]; readonly maxim: number } {
+  const rau: string[] = [];
+  if (o.inainte.length !== o.dupa.length) rau.push(`formele: ${String(o.inainte.length)} înainte, ${String(o.dupa.length)} după`);
+  o.inainte.forEach((f, i) => { if (o.dupa[i] && o.dupa[i].inchis !== f.inchis) rau.push(`forma ${String(i)}: închiderea s-a schimbat`); });
+  const { h: H, colturiX } = hartaOracol({ ghiduri: o.ghiduri, forme: o.inainte, ghidare: o.ghidare });
+  const lim = o.toleranta + (o.marja ?? 1e-3 * o.toleranta + 1e-6);
+  let maxim = 0;
+  // Acoperirea: imaginea fiecărui punct vechi, pe formele noi.
+  for (const f of o.inainte) {
+    for (const q of esantioane(f, 48)) {
+      const d = distantaLaForme(H(q), o.dupa);
+      maxim = Math.max(maxim, d);
+      if (d > lim && rau.length < 12) rau.push(`acoperirea: (${q.x.toFixed(3)}, ${q.y.toFixed(3)}) la ${d.toFixed(5)} mm de formele noi`);
+    }
+  }
+  // Nimic inventat: punctele noi, pe imaginea deasă a formelor vechi (polilinii, cu marja coardelor lor).
+  const imagine: FormaOracol[] = o.inainte.map((f) => {
+    const q = cuColturi(esantioane(f, 512), colturiX).map(H);
+    return { inchis: false, seg: q.slice(1).map((b, k) => ({ fel: 'L' as const, a: q[k] as P, b })) };
+  });
+  for (const f of o.dupa) {
+    for (const q of esantioane(f, 48)) {
+      const d = distantaLaForme(q, imagine);
+      maxim = Math.max(maxim, d);
+      if (d > lim && rau.length < 24) rau.push(`inventat: (${q.x.toFixed(3)}, ${q.y.toFixed(3)}) la ${d.toFixed(5)} mm de imaginea veche`);
+    }
+  }
+  return { rau, maxim };
+}

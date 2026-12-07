@@ -20215,3 +20215,18 @@ recomandările”).
   simulării), grupul câmpului nou `confirma-coliziune` în harta ferestrei.
 - Otrăvurile `21.A-c2.py`, 9 / 9; cu ea, ADR 0392 are toate feliile, iar rândul 100 din prag e „făcut în cod, netăiat”.
 
+## 2026-12-07 — Linia tăierii: 10.6↑a, anvelopa vectorilor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Owner-ul a ales, în sesiunea principală, la propunerea ta: „Pornește cu
+recomandările”, adică anvelopa (10.6↑a, ADR 0184)”). **Started:** 07.12, 11:45. **Completed:** 07.12, 15:30.
+
+- ADR 0184; `src/model/anvelopa.ts` (harta, ghidurile, bucățile Hermite), felul `anvelopa` în `conversie.ts`, blocul
+  „Anvelopă” în `PanouConversie.tsx`; oracolul `test/oracles/anvelopa.ts`, corpusul din sămânță, probele pe hârtie, e2e.
+- Manualul (ro, en), rândul pragului 28 „în lucru”. Pornirea +0, totalul +2,3 kB.
+
+## 2026-12-07 — Sesiunea principală: unirea 157 (29.A↑c) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 07.12, 12:26. **Completed:** 07.12, 12:29.
+
+- **`c78c6a42`** (29.A↑c, linia Abonamentelor, PR-ul `#147`), pe completul liniei 47807304411, verde.
+- Recenzia 47820404420 pornită (baza `7a45f474`, capul `5a04ab4b`).

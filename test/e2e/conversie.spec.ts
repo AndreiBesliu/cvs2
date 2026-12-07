@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { dxf, lwpolilinie } from '../unit/ajutor-dxf.ts';
+import { documentSalvat } from './ajutor-document.ts';
+import { ecran, vedere } from './ajutor-panza.ts';
 
 /**
  * Conversia vectorilor (felia 10.3↑d, ADR 0180 §8, §10), în Edge, pe DXF-uri importate:
@@ -10,6 +12,9 @@ import { dxf, lwpolilinie } from '../unit/ajutor-dxf.ts';
  *   măsurate în Node pe același poligon); Arce le face apoi 32 de arce; „Păstrează” 0 oprește butonul, cu motivul; Anulează.
  * - **Arce:** o polilinie de 32 de linii pe un semicerc R50 rămâne la 0,01 mm (săgeata 0,06 nu încape) și devine un arc la 0,1;
  *   o toleranță în afara 0,001 … 1 mm oprește butonul, cu motivul; „În dreptunghi” sare calea deschisă, numărată.
+ * - **Anvelopa** (felia 10.6↑a, ADR 0184): un dreptunghi și două linii orizontale alese ultimele (Shift + clic, în listă) ca
+ *   ghiduri: dreptunghiul ajunge între ele (pe hârtie: 200 × 20, doar linii, abaterea 0); cu două forme alese, butonul stă oprit,
+ *   cu motivul; Anulează îl pune la loc.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -118,4 +123,58 @@ test('Netezește: poligonul cu 200 de laturi devine 14 curbe netede, la 0,008 mm
   await page.locator('[data-editare="conversie"]').click();
   await page.locator('[data-conversie="netezire"]').click();
   await expect(stare(page)).toHaveText('Forme schimbate: 1; linii înlocuite: 200; curbe noi: 14; abaterea cea mai mare: 0,008 mm.');
+});
+
+test('Anvelopa: dreptunghiul ales întâi ajunge între cele două linii alese ultimele; cu două forme, butonul stă oprit; Anulează', async ({ page }) => {
+  await importa(page, lwpolilinie([[10, 150], [110, 150], [110, 200], [10, 200]], true, { strat: 'FORMA' }));
+  for (const [nume, y] of [['JOS', 10], ['SUS', 30]] as const) {
+    await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf(`${nume}.dxf`, dxf({ antet: [['$INSUNITS', 70, 4]], entitati: lwpolilinie([[10, y], [210, y]], false, { strat: nume }) })));
+    await page.click('[data-buton="importa"]');
+    await expect(page.locator('.dialog')).toHaveCount(0);
+  }
+  await expect(randuri(page)).toHaveCount(3);
+  // Dreptunghiul din listă, apoi ghidurile cu Shift + clic pe pânză (ordinea alegerii: ghidurile la urmă).
+  await randuri(page).nth(0).click();
+  await expect(page.locator('[data-editare="lipire"]')).toBeAttached();
+  const la = await ecran(page, await vedere(page));
+  const shiftClic = async (x: number, y: number): Promise<void> => {
+    const p = la(x, y);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(p.x, p.y);
+    await page.keyboard.up('Shift');
+  };
+  await shiftClic(110, 10);
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(2);
+  await page.locator('[data-editare="conversie"]').click();
+  await expect(page.locator('[data-conversie="anvelopa"]')).toBeDisabled();
+  await expect(panou(page)).toContainText('Alege formele de deformat, apoi cele două ghiduri (Shift + clic).');
+  await expect(page.locator('[data-conversie="anvelopa-lungime"]')).toBeChecked();
+  await shiftClic(110, 30);
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(3);
+  await page.locator('[data-conversie="anvelopa"]').click();
+  await expect(stare(page)).toHaveText('Forme deformate: 1; curbe: 0, linii: 4; abaterea cea mai mare: 0 mm.');
+  await expect(randuri(page)).toHaveCount(3);
+  // În documentul salvat (a patra versiune), vârfurile dreptunghiului, pe foaie, sunt colțurile dintre ghiduri.
+  const colturi = async (rev: number): Promise<string[]> => {
+    type M = { a: number; b: number; c: number; d: number; e: number; f: number };
+    type Nod = { tip: string; matrice: M; forma?: { varfuri?: Array<{ p: { x: number; y: number } }> }; copii?: Nod[] };
+    type Doc = { piese: Array<{ id: string; radacina: Nod }>; foi: Array<{ instante: Array<{ piesa: string; x: number; y: number }> }> };
+    const d = JSON.parse(await documentSalvat(page, rev)) as Doc;
+    const inst = d.foi[0]?.instante[0];
+    const piesa = d.piese.find((p) => p.id === inst?.piesa);
+    if (!inst || !piesa) return [];
+    const ori = (m: M, n: M): M => ({ a: m.a * n.a + m.c * n.b, b: m.b * n.a + m.d * n.b, c: m.a * n.c + m.c * n.d, d: m.b * n.c + m.d * n.d, e: m.a * n.e + m.c * n.f + m.e, f: m.b * n.e + m.d * n.f + m.f });
+    const rez: string[] = [];
+    const umbla = (n: Nod, m: M): void => {
+      const k = ori(m, n.matrice);
+      for (const { p } of n.forma?.varfuri ?? []) rez.push(`${(k.a * p.x + k.c * p.y + k.e).toFixed(6)},${(k.b * p.x + k.d * p.y + k.f).toFixed(6)}`);
+      for (const c of n.copii ?? []) umbla(c, k);
+    };
+    umbla(piesa.radacina, { a: 1, b: 0, c: 0, d: 1, e: inst.x, f: inst.y });
+    return rez.sort();
+  };
+  expect(await colturi(4)).toEqual(['10.000000,10.000000', '10.000000,30.000000', '210.000000,10.000000', '210.000000,30.000000']);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-actiune="istoric.anuleaza"]').click();
+  expect(await colturi(5)).toEqual(['10.000000,150.000000', '10.000000,200.000000', '110.000000,150.000000', '110.000000,200.000000']);
 });
