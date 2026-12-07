@@ -23,7 +23,8 @@ export const TERMEN_MODEL_MS = 60_000;
 type Raspuns = { readonly ok: true; readonly raspuns: RaspunsModel } | { readonly ok: false; readonly motiv: string };
 
 function transferabile(c: CerereModel): ArrayBuffer[] {
-  return [c.tip === 'citeste' ? c.fisier.buffer : c.tip === 'vectori' ? c.plasa.buffer : c.retea.buffer];
+  if (c.tip === 'citeste') return [c.fisier.buffer, ...Object.values(c.parti ?? {}).map((p) => p.buffer)];
+  return [c.tip === 'vectori' ? c.plasa.buffer : c.retea.buffer];
 }
 
 function inWorker(cerere: CerereModel, semnal: AbortSignal | undefined, termenMs: number, transfera: boolean): Promise<RaspunsModel> {

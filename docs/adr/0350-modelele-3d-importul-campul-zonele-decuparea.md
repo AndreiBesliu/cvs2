@@ -485,8 +485,30 @@ sesiunea principală).
 - **Probele:** corpusul (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate), `model3d.corpus.test.ts`,
   `model3d.formate.test.ts` (cazurile de margine), `model3d.formate.spec.ts` (3 / 3). Otrăvurile `test/otravuri/20.1e.py`:
   21 / 21 prinse (F14 și F19 după probele întărite), martorul scapă.
-- **Nedovedit:** un fișier real al owner-ului în fiecare format (se redeschide aici, cu cazul lui în corpus); un 3MF cu
-  extensia de producție (părți de model în alte fișiere ale arhivei) se citește doar din partea principală.
+- **Nedovedit:** un fișier real al owner-ului în fiecare format (se redeschide aici, cu cazul lui în corpus). Până la
+  20.1↑e-2, un 3MF cu extensia de producție (părți de model în alte fișiere ale arhivei) se refuza; de atunci se citește.
+
+## Implementarea (20.1↑e-2): reparațiile recenziei
+
+Gata pe 07.12.2026, la cererea sesiunii principale, după recenzia lui 20.1↑e (47855819496: nimic important, mărunțișuri):
+
+- **Extensia de producție** (Bambu Studio, OrcaSlicer): fereastra dă workerului și celelalte părți de model ale arhivei
+  (`.model`, după cale); o componentă sau un articol cu `p:path` ia obiectul din partea arătată, nu pe cel cu același id
+  din partea principală (înainte, prefixul se arunca: refuz, ori, cu id-ul potrivit, altă geometrie, pe tăcute). O parte
+  lipsă, cu altă unitate sau fără obiectul cerut refuză fișierul.
+- **Un număr stricat** al unui vârf (OBJ sau 3MF: `abc`, `NaN`, `Infinity`, un atribut gol) refuză fișierul, cum cere ADR
+  0351 §1, nu doar triunghiul lui.
+- **Formatul după antet, apoi după nume** (§5): o arhivă ZIP e un 3MF, un STL binar se recunoaște după mărime, „solid” la
+  început e un STL text; un `.cvd` rămâne după nume.
+- **Plafonul instanțelor:** cel mult 1 000 000 de obiecte puse, cu toate instanțele componentelor (32 de niveluri, câte două
+  spre următorul, ar fi cerut 2³² de vizite cu o plasă goală); peste, „prea-mare”.
+- **Comentariile XML** nu mai sunt etichete; un DTD scris doar într-un comentariu nu refuză fișierul.
+- **„prea-mare” fără număr:** când cititorul nu știe câte triunghiuri are fișierul (mărimea, un STL text, OBJ, 3MF), textul
+  nu mai spune „0 triunghiuri” (`import.model.refuz.prea-mare-fisier`).
+- **Probele:** `model3d.formate.test.ts` (+9), corpusul (`productie.3mf`, `refuzat-numar.obj`, `refuzat-parte-lipsa.3mf`;
+  martorul ElementTree citește și `p:path`), e2e: fereastra „Model 3D” (3MF-ul de producție, 3MF-ul salvat ca `.stl`) și
+  fereastra „Vectori” cu OBJ și 3MF (unitatea, refuzurile, arhiva). Otrăvurile `test/otravuri/20.1e-2.py`: 15 / 15 prinse
+  (G08 după proba aceluiași id în două părți), martorul scapă.
 
 ## Respinse
 

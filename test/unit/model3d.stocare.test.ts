@@ -41,5 +41,5 @@ test('ușa modelelor: un .stl, .obj sau .3mf (orice majuscule) sau tipul MIME al
   assert.equal(formatImport('piesa.obj', 'model/obj'), null);
   assert.equal(formatImport('piesa.3mf', 'model/3mf'), null);
   // Formatul cititorului, după extensie; fără ea (un STL dat doar cu tipul MIME), al apelantului.
-  assert.deepEqual(['a.stl', 'a.OBJ', 'a.3Mf', 'a.cvd', 'a'].map(formatModel), ['stl', 'obj', '3mf', 'cvd', null]);
+  assert.deepEqual(['a.stl', 'a.OBJ', 'a.3Mf', 'a.cvd', 'a'].map((n) => formatModel(n)), ['stl', 'obj', '3mf', 'cvd', null]);
 });

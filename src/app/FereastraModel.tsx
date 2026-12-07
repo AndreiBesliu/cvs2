@@ -77,14 +77,14 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
   // Citirea fișierului, o dată, în workerul modelului (copia octeților trece în worker fără încă o copie). Un `.cvd` (plasa
   // dublă din Easy 3Draw, ADR 0342) trece prin rețeaua canonică, ca un STL; un 3MF, desfăcut întâi (felia 20.1↑e).
   useEffect(() => {
-    const ac = new AbortController(), format = formatModel(nume) ?? 'stl';
+    const ac = new AbortController(), format = formatModel(nume, octeti) ?? 'stl';
     cerereCitire(nume, octeti).then(async (c) => {
       if ('refuz' in c) { if (!ac.signal.aborted) setCitit({ ok: false, motiv: cheieRefuzCitire(format, c.refuz) }); return; }
       const r = await modelInBazin(c, { semnal: ac.signal, transfera: true });
       if (ac.signal.aborted || r.tip !== 'citeste') return;
       // Unitatea scrisă în fișier (3MF) e deja aplicată: rețeaua e în mm.
       if (r.ok && r.unitate !== undefined) setUnitate('mm');
-      setCitit(r.ok ? r : { ok: false, motiv: cheieRefuzCitire(format, r.motiv), ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
+      setCitit(r.ok ? r : { ok: false, motiv: cheieRefuzCitire(format, r.motiv, r.triunghiuri), ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
     }).catch((e: unknown) => {
       if (e instanceof ModelAnulat || ac.signal.aborted) return;
       jurnal(e);

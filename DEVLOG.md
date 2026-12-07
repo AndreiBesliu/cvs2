@@ -20285,3 +20285,16 @@ nu o așteptare mai lungă), reprodu-o forțând ordinea rea, apoi repar-o cu pr
 - **Ordinea rea, forțată:** un clic imediat după fila se pierde în 79 din 80 de cazuri; proba de dinainte, cu el, cade 6 din 6.
 - **Reparația (doar probe):** proba trece prin ajutor, care primește gestul care aduce fereastra (`reapare`); 90 / 90 pe fișier.
 - **Otrăvurile:** `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat); E02 și E03 din `3.Cu-2.py`, rulate din nou, prinse.
+
+## 2026-12-07 — Linia „3D din modele”: 20.1↑e-2, reparațiile recenziei lui 20.1↑e (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, după recenzia 47855819496: „Fă-le ca felie mică, 20.1↑e-2, cu probele întâi: 1. Un
+3MF de la Bambu Studio / OrcaSlicer […] 7. Fereastra „Vectori” cu OBJ / 3MF n-are nicio probă […]. Un singur commit
+raportat, cu porțile verzi; documentul rămâne v41.”
+
+**Started:** 07.12 15:45. **Completed:** 07.12 17:30.
+
+- 3MF-ul de producție se citește (`p:path`, partea arătată, unitatea ei); numerele stricate refuză fișierul; formatul după
+  antet, apoi după nume; plafonul instanțelor (1 000 000); comentariile XML sărite; „prea-mare” fără număr are textul lui.
+- Probele întâi: unitare +9, corpusul +3 fișiere (martorul ElementTree citește și `p:path`), e2e +4 (și fereastra
+  „Vectori”). Otrăvurile `20.1e-2.py` 15 / 15 (G08 după proba nouă); ancorele lui `20.1e.py` mutate. Documentul rămâne v41.
