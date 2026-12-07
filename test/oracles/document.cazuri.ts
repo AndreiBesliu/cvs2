@@ -7222,3 +7222,58 @@ export const REFUZATE_V41: readonly RefuzV18[] = [
   rF('TX18 forma lipsă', docX41([textura41((() => { const t = tx41(); delete t['forma']; return t; })())]), 'textura', `${opTx}.textura.forma`, 'ADR 0307: cerută'),
   rF('TX19 un v40 cu felul `textura`, fără câmpul ei (un fel necunoscut la v40)', docX41([opV18({ id: 'o2', tip: 'textura', pasLateral: 5 })], 40), 'operatie', `${opTx}.tip`, 'ADR 0307: nu e un v40 valid'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v42 (ADR 0392 §1, felia 21.A↑b): lungimea liberă și coada frezei, pe orice freză a unei operații (`lungimeLibera` în
+// (0, 1 000], `coada` în (0, 100]; potrivirea lor față de tăiș și de freză e a judecății de la export). Migrarea v41 → v42
+// schimbă doar numărul; un v41 care le are deja pe o freză e ciocnirea; pe operație (nu pe o freză) sunt câmpuri necunoscute.
+// Cazurile pe hârtie, scrise din ADR.
+
+const laV42 = (d: Liber): Liber => cuSchema(d, 42);
+/** Lungimea liberă de 25 mm și coada de 6 mm (o freză Ø6 prinsă cu 25 mm afară), cu ce se schimbă. */
+const prindere42 = (v: Liber = {}): Liber => ({ lungimeLibera: 25, coada: 6, ...v });
+/** Freza plată T`numar` Ø`diametru` din bibliotecă (ca la v27), prinsă cu `prindere42`. */
+const freza42 = (numar: number, diametru: number, v: Liber = {}): Liber => ({ ...freza27(numar, diametru), ...prindere42(), ...v });
+/** Un buzunar cu frezele de rest, toate prinse. */
+const buzunarRest42 = (v: Liber = {}): Liber => buzunar({ scula: freza42(1, 12), rest: [{ scula: freza42(2, 3, { coada: 3 }), pasLateral: 1.2 }], ...v });
+/** Un V-carve cu fundul plat și freza lui de rest, toate prinse. */
+const vcarveFund42 = (v: Liber = {}): Liber => vcarve({
+  scula: { ...frezaV27(2, 6, 90), ...prindere42() },
+  fundPlat: fund({ scula: freza42(3, 6), rest: [{ scula: freza42(4, 3, { coada: 3 }), pasLateral: 1.2 }] }),
+  ...v,
+});
+/** Incrustația dreaptă cu frezele dopului prinse. */
+const incrustatieDreapta42 = (v: Liber = {}): Liber => buzunar({ scula: freza42(1, 6), incrustatie: incD({ frezeDop: [{ scula: freza42(5, 2, { coada: 3.175 }), pasLateral: 0.8 }] }), ...v });
+/** Incrustația în V cu banda tăiată de o freză prinsă. */
+const incrustatieBanda42 = (v: Liber = {}): Liber => vcarve({ scula: frezaV27(2, 6, 90), incrustatie: incB(banda({ freza: freza42(5, 3, { coada: 3 }) })), ...v });
+
+export const VALIDE_V42: readonly CazV18[] = [
+  ...VALIDE_V41.map((c) => ({ nume: `${c.nume} (v42)`, doc: laV42(c.doc) })),
+  { nume: 'MD01 freza profilului prinsă cu 25 mm afară, coada Ø6 (ADR 0392 §1)', doc: docV18(D, [opV18({ scula: freza42(1, 6) })], 42) },
+  { nume: 'MD02 doar lungimea liberă (coada lipsă = diametrul frezei)', doc: docV18(D, [opV18({ scula: { ...plata(1, 6), lungimeLibera: 30 } })], 42) },
+  { nume: 'MD03 marginile: lungimea liberă 1 000 și 0,001 mm, coada 100 și 0,001 mm', doc: docV18(D, [opV18({ scula: freza42(1, 6, { lungimeLibera: 1_000, coada: 100 }) }), opV18({ id: 'o2', scula: freza42(2, 3, { lungimeLibera: 0.001, coada: 0.001 }) })], 42) },
+  { nume: 'MD04 frezele de rest, fundul plat și freza lui de rest, prinse', doc: docV18(D, [buzunarRest42(), vcarveFund42({ id: 'v2' })], 42) },
+  { nume: 'MD05 frezele dopului drept și freza benzii, prinse', doc: docV18(D, [incrustatieDreapta42(), incrustatieBanda42({ id: 'v2' })], 42) },
+  { nume: 'MD06 lungimea liberă sub tăiș și coada mai lată decât freza (ușa le primește; potrivirea e a judecății de la export)', doc: docV18(D, [opV18({ scula: freza42(1, 6, { tais: 22, lungimeLibera: 10, coada: 12 }) })], 42) },
+  { nume: 'MD07 câmpurile pe operație, nu pe freză: necunoscute, rămân', doc: docV18(D, [opV18({ lungimeLibera: 'oricât', coada: null })], 42) },
+];
+
+export const REFUZATE_V42: readonly RefuzV18[] = [
+  ...REFUZATE_V41.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v43)', doc: docV18(D, [opV18({ scula: freza42(1, 6) })], 43), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('MC0 un v41 cu `lungimeLibera` pe scula operației (ciocnirea migrării)', docV(41, opV18({ scula: { ...plata(1, 6), lungimeLibera: 25 } })), 'ciocnire', `${opC}.scula.lungimeLibera`, 'ADR 0392 §1: nu e un v41 valid'),
+  rF('MC1 un v41 cu `coada` pe o freză de rest', docV(41, buzunar({ scula: plata(1, 12), rest: [{ ...rest1(2, 3, 1.2), scula: { ...plata(2, 3), coada: 3 } }] })), 'ciocnire', `${opC}.rest.0.scula.coada`, 'ADR 0392 §1: pe orice freză'),
+  rF('MC2 un v41 cu `lungimeLibera` pe freza benzii (chiar null)', docV(41, vcarve({ incrustatie: incB(banda({ freza: { ...plata(5, 3), lungimeLibera: null } })) })), 'ciocnire', `${opC}.incrustatie.banda.freza.lungimeLibera`, 'ADR 0392 §1: pe orice freză'),
+  rF('MC3 un v41 cu `coada` pe freza fundului plat', docV(41, vcarve({ fundPlat: fund({ scula: { ...plata(3, 3.175), coada: 3.175 } }) })), 'ciocnire', `${opC}.fundPlat.scula.coada`, 'ADR 0392 §1: pe orice freză'),
+  rF('MD1 lungimea liberă 0', docV(42, opV18({ scula: freza42(1, 6, { lungimeLibera: 0 }) })), 'scula', `${opC}.scula.lungimeLibera`, 'ADR 0392 §1: peste 0'),
+  rF('MD2 lungimea liberă 1 000,001 mm', docV(42, opV18({ scula: freza42(1, 6, { lungimeLibera: 1_000.001 }) })), 'scula', `${opC}.scula.lungimeLibera`, 'ADR 0392 §1: cel mult 1 000'),
+  rF('MD3 coada negativă', docV(42, opV18({ scula: freza42(1, 6, { coada: -6 }) })), 'scula', `${opC}.scula.coada`, 'ADR 0392 §1: peste 0'),
+  rF('MD4 coada 100,001 mm', docV(42, opV18({ scula: freza42(1, 6, { coada: 100.001 }) })), 'scula', `${opC}.scula.coada`, 'ADR 0392 §1: cel mult 100'),
+  rF('MD5 lungimea liberă ca text', docV(42, opV18({ scula: freza42(1, 6, { lungimeLibera: '25' }) })), 'scula', `${opC}.scula.lungimeLibera`, 'ADR 0392 §1: un număr'),
+  rF('MD6 lungimea liberă NaN', docV(42, opV18({ scula: freza42(1, 6, { lungimeLibera: Number.NaN }) })), 'scula', `${opC}.scula.lungimeLibera`, 'ADR 0392 §1: finită'),
+  rF('MD7 coada 0 pe o freză de rest', docV(42, buzunarRest42({ rest: [{ scula: freza42(2, 3, { coada: 0 }), pasLateral: 1.2 }] })), 'rest', `${opC}.rest.0.scula.coada`, 'ADR 0392 §1: peste 0, pe orice freză'),
+  rF('MD8 lungimea liberă null pe freza fundului plat', docV(42, vcarveFund42({ fundPlat: fund({ scula: freza42(3, 6, { lungimeLibera: null }) }) })), 'fund-plat', `${opC}.fundPlat.scula.lungimeLibera`, 'ADR 0392 §1: un număr, pe orice freză'),
+  rF('MD9 coada infinită pe freza benzii', docV(42, incrustatieBanda42({ incrustatie: incB(banda({ freza: freza42(5, 3, { coada: Number.POSITIVE_INFINITY }) })) })), 'incrustatie', `${opC}.incrustatie.banda.freza.coada`, 'ADR 0392 §1: cel mult 100, pe orice freză'),
+  rF('MD10 lungimea liberă negativă pe o freză a dopului', docV(42, incrustatieDreapta42({ incrustatie: incD({ frezeDop: [{ scula: freza42(5, 2, { lungimeLibera: -1 }), pasLateral: 0.8 }] }) })), 'incrustatie', `${opC}.incrustatie.frezeDop.0.scula.lungimeLibera`, 'ADR 0392 §1: peste 0, pe orice freză'),
+  rF('MD11 coada pe freza fundului de rest: 1 000', docV(42, vcarveFund42({ fundPlat: fund({ scula: freza42(3, 6), rest: [{ scula: freza42(4, 3, { coada: 1_000 }), pasLateral: 1.2 }] }) })), 'fund-plat', `${opC}.fundPlat.rest.0.scula.coada`, 'ADR 0392 §1: cel mult 100, pe orice freză'),
+];

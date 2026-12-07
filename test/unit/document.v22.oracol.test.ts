@@ -276,6 +276,13 @@ test('(o) ciocnirile: fiecare câmp nou, pe un document al versiunii dinainte, s
     39: ['perna'],
     // ADR 0307 (v41): câmpul `textura` al operației (necunoscut la v40, deci ciocnirea migrării; felul îl refuză contractul v40).
     41: ['textura'],
+    // ADR 0392 §1 (v42): lungimea liberă și coada, pe orice freză a unei operații (ca `tais`), necunoscute la v41.
+    42: [
+      'scula.lungimeLibera', 'scula.coada', 'rest[].scula.lungimeLibera', 'rest[].scula.coada', 'fundPlat.scula.lungimeLibera',
+      'fundPlat.scula.coada', 'fundPlat.rest[].scula.lungimeLibera', 'fundPlat.rest[].scula.coada',
+      'incrustatie.frezeDop[].scula.lungimeLibera', 'incrustatie.frezeDop[].scula.coada', 'incrustatie.banda.freza.lungimeLibera',
+      'incrustatie.banda.freza.coada',
+    ],
   });
   const op = docV18({ tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 }, [{ id: 'o', scula: { forma: { varf: 1 } }, fundPlat: { scula: { forma: { varf: 1 } }, rest: [] }, pasLateral: 1, coborare: 1, retragereCompleta: 1, directie: 1, rest: 1, strategie: 1, rang: 1, incrustatie: { jocLateral: 1, dop: 1, sprijin: 1, frezeDop: 1, banda: 1 } }]);
   // Rândul 23 e al instanței (`texte`, ADR 0210 §7): îl judecă proba v23; aici, pașii pe operație, până la v22.

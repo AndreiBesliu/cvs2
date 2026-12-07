@@ -1105,7 +1105,9 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
 numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
 cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
-the objects of the build, with their components and moves. Colours, materials and textures are skipped. A file that cannot
+the objects of the build, with their components and moves, also those in other files of the archive (as Bambu Studio
+and OrcaSlicer write them). The format is recognised from the content, not only from the name: a 3MF saved as `.stl` is
+still read as a 3MF. Colours, materials and textures are skipped. A file that cannot
 be read, one with no triangle with area, or one over 5,000,000 triangles (300 MB) is refused, with the reason.
 
 **Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D
@@ -1582,7 +1584,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas**, **Toolbar** and **Drill bank**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1609,6 +1611,15 @@ that stops the program, the spindle or the tool (`M0`–`M6`, `M30`, `M60`, `M61
 the bank. Two drills with the same number or in the same place are refused. With **Use the drill bank when exporting**,
 holes at the centre the size of one of its drills are drilled by the bank (see [Drilling](#export)); off, as before. The
 bank belongs to the machine, not to the project: it is kept in this browser.
+
+In **Collet and spindle** you describe the nut that holds the bit and the machine’s spindle, so the export can tell whether
+they would touch the wood in a deep cut (only for bits with the **stick-out** written in “My bits”). The **Collet shape** is
+a **Cylinder** (an ER nut, with the **Collet diameter**) or a **Cone** (a nut tapered towards the bit, with the **Bottom
+diameter**, at the face of the nut, and the **Top diameter**); then the **Collet height** (from the face of the nut up to the
+spindle), the **Spindle diameter** (the widest part above) and the **Margin** (wood closer than this counts as a touch). The
+drawing above the fields shows them from the side. The starting values (cylinder Ø32 × 20 mm, spindle Ø80 mm, margin 1 mm)
+are only a start: **measure them on your machine**, with calipers, with the nut tightened. **Back to defaults** puts them
+back. They belong to the machine, not to the project: they are kept in this browser.
 
 With the **account open**, the dimension settings are also kept in the account: on another computer, with the same account,
 they come by themselves, when the Settings window or the Dimensions tool opens. A change goes to the account 2 seconds after
@@ -1800,6 +1811,10 @@ Points are kept to 0.0001 mm. The details of a drawn bit show the diameter, the 
   below half the diameter. For a profile, the diameter changes by itself only if the one you wrote cannot hold it;
 - **Diameter** (at most 100 mm), **Cutting length** (if you know it; for V and engraving bits, at least the cone),
   **Flutes** (if you know them) and **Preferred T** (1–999, the number on the tool holder);
+- **Holding in the collet**: **Stick-out** (how far the bit sticks out of the collet, from the tip to the nut, at most
+  1,000 mm) and **Shank diameter** (empty: the bit's). Both are optional; with the stick-out filled in, the export checks
+  whether the collet or the spindle would touch the wood. They are copied onto the project's bit along with the cutting
+  length, and the "changed in the library" note compares them like the other values;
 - **Working values**: **Spindle speed** (rpm), **Feed** and **Plunge** (mm/min), **Step-down** (mm) and **Stepover** (% of
   the diameter, at most 50);
 - **Note**: the maker, the code, where it came from;
@@ -1833,7 +1848,7 @@ missing ones.
 **Export…** saves the library to the file `frezele-mele.cvs2freze.json`, which you bring in with **Import…** on another
 computer. **Import…** also reads a CSV (saved from Excel, for example) with a header row and the columns `nume`, `fel`
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` or `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (the T), `turatie`, `avans`, `plonjare`, `pas`,
-`pas_lateral`, `tais`, `taisuri`, `nota`, `grup` and `puncte`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
+`pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
 the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
 1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; with `;`, numbers may use a decimal comma.
 Before importing, you choose what happens to a name that already exists: **Keep both** (the default; the new one gets
@@ -2539,6 +2554,17 @@ exactly this file reaches the machine). If the cutter would leave the sheet, the
 export asks you to confirm that nothing is in the way there (clamps, screws); the confirmation is written in the program's
 header. After an export this app's sender sends (the GRBL family), **Open in Machine** closes the window and loads the program
 in [the Machine](#masina), without starting it.
+
+**The shank, collet or spindle that would touch the wood.** A bit that has its stick-out in the project (how far it sticks
+out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
+spindle](#setari): where the shank, collet or spindle would go into the wood left, the export stops. The window lists every
+touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
+where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
+measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
+with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
+appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
+the depth, as long as nothing touches. A bit without a stick-out is not judged.
 
 **Parts that come loose.** On every export, the app follows the program down to the bottom face of the sheet: where the
 cutter goes through the whole sheet and what wood is left on the bottom, connected to the sheet's edge. A part cut on the

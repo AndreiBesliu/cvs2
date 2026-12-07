@@ -1018,6 +1018,30 @@ function v40v41(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v41 → v42 (ADR 0392 §1, felia 21.A↑b): lungimea liberă și coada frezei schimbă doar numărul. Un v41 poate avea, ca
+ * necunoscute, câmpurile `lungimeLibera` sau `coada` pe una din frezele unei operații, pe care v42 le folosește: un astfel de
+ * document nu e un v41 valid, iar migrarea îl refuză, ca să nu-l facă v42 pe tăcute.
+ */
+function v41v42(doc: Brut): ReturnType<Migrare> {
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (typeof p !== 'object' || p === null) continue;
+    const piesa = p as Brut;
+    for (const o of Array.isArray(piesa['operatii']) ? piesa['operatii'] as unknown[] : []) {
+      if (typeof o !== 'object' || o === null) continue;
+      for (const [cale, s] of frezeOperatie(o as Brut)) {
+        for (const camp of ['lungimeLibera', 'coada']) {
+          if (Object.hasOwn(s, camp)) {
+            return { ok: false, motiv: `operația v41 ${String((o as Brut)['id'])} din piesa ${String(piesa['id'])} are în ${cale} câmpul „${camp}”, pe care v42 îl folosește: nu e un document v41 valid` };
+          }
+        }
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 42 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1074,5 +1098,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   38: v38v39,
   39: v39v40,
   40: v40v41,
+  41: v41v42,
 };
 

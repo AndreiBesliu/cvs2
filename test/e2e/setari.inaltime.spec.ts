@@ -84,6 +84,16 @@ async function probaInaltimii(page: Page): Promise<void> {
   });
   expect(ultimul).not.toBeNull();
   expect(ultimul!.jos).toBeLessThanOrEqual(ultimul!.josSectiune + 0.5);
+  // Cota de probă rămâne lipită sus, întreagă la vedere, cât secțiunea e derulată până jos (3.Bh-2, recenzia 47855782226:
+  // cu `top` socotit pentru vechiul container al derulării, ieșea tăiată cu 16 px).
+  const proba = await sectiune.evaluate((el) => {
+    const p = el.querySelector('[data-testid="setari-proba"]');
+    if (!(p instanceof HTMLElement)) return null;
+    return { sus: p.getBoundingClientRect().top, susSectiune: el.getBoundingClientRect().top };
+  });
+  expect(proba, 'cota de probă există').not.toBeNull();
+  expect(proba!.sus, 'cota de probă nu iese deasupra secțiunii').toBeGreaterThanOrEqual(proba!.susSectiune - 0.5);
+  expect(proba!.sus, 'cota de probă stă lipită sus').toBeLessThanOrEqual(proba!.susSectiune + 4);
 }
 
 test('pe calculator (1280 × 800 și 1920 × 1080): aceeași înălțime pe toate secțiunile; doar secțiunea se derulează', async ({ page }) => {

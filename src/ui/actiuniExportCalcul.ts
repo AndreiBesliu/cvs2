@@ -165,7 +165,15 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       continue;
     }
     const r = await exportInBazin(d, baza, semnal ? { semnal } : {}, await resurse(d, semnal));
-    if (!r.ok) return { ok: false, motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei` : `${nume}: ${r.motiv}` };
+    if (!r.ok) {
+      return {
+        ok: false,
+        motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei`
+          // Coliziunea (ADR 0392 §3): lista și „Exportă oricum” sunt ale foii exportate singure, ca ieșirea.
+          : 'coliziuni' in r ? `${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`
+          : `${nume}: ${r.motiv}`,
+      };
+    }
     facute.push({ k, nume, d, r });
   }
   const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? facute[0];
@@ -348,7 +356,9 @@ export async function convertesteVectorii(doc: Document, cerere: CerereConversie
   const o = semnal ? { semnal } : {};
   const r = await conversieInBazin(doc, cerere, o, indexFoaie);
   if (r.ok || r.motiv !== 'impartita') return r;
-  const s = await surori(doc, cerere.alese, indexFoaie, true, 'converteste', semnal, laIntrebare);
+  // Ghidurile anvelopei (ultimele două alese) rămân neatinse (ADR 0184 §2): nu se desprind. Ca `deSchimbat` din conversie, fără
+  // importul modelului în bucata acțiunilor.
+  const s = await surori(doc, cerere.fel === 'anvelopa' ? cerere.alese.slice(0, -2) : cerere.alese, indexFoaie, true, 'converteste', semnal, laIntrebare);
   if (s.alegere === null) return { ok: false, motiv: 'renuntat' };
   if (s.alegere === 'piesa') {
     const x = await conversieInBazin(doc, { ...cerere, surori: 'piesa' }, o, indexFoaie);

@@ -448,6 +448,11 @@ function convertesteElement(e: ElementLume, nod: ElementNod, p: Piesa, c: Cerere
   return cuForma(nod, e, { tip: 'dreptunghi', latime: fit.latime, inaltime: fit.inaltime, razaColt: fit.raza }, fit.m);
 }
 
+/** Instanțele pe care conversia le poate schimba: toate cele alese, afară de ghidurile anvelopei (ultimele două, ADR 0184 §2). */
+export function deSchimbat(c: CerereConversie): readonly string[] {
+  return c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese;
+}
+
 /**
  * Harta anvelopei (ADR 0184): ghidurile sunt ultimele două instanțe alese, fiecare o singură cale deschisă; cel cu media y mai
  * mică e cel de jos. Cutia e a tuturor formelor celorlalte instanțe alese, pe foaie (reliefurile și modelele nu intră).
@@ -490,6 +495,12 @@ function hartaAnvelopa(doc: Document, c: Extract<CerereConversie, { fel: 'anvelo
   const pj = c.ghidare === 'x' ? peX(jos, k.minX, k.maxX) : peLungime(jos);
   const ps = c.ghidare === 'x' ? peX(sus, k.minX, k.maxX) : peLungime(sus);
   if (!pj || !ps) return { ok: false, motiv: 'ghid-x' };
+  // Pe X, un ghid vertical undeva în lățimea formelor (un semicerc cât cutia, la capete) n-are derivată acolo: se refuză tot cu
+  // `ghid-x`, nu se sar formele pe tăcute (recenzia lui 10.6↑a). Se încearcă pe 65 de u-uri egale și pe rupturile ghidurilor.
+  if (c.ghidare === 'x') {
+    const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];
+    if (us.some((u) => !pj.la(u) || !ps.la(u))) return { ok: false, motiv: 'ghid-x' };
+  }
   return { ok: true, harta: harta(pj, ps, k) };
 }
 
@@ -504,7 +515,7 @@ export function converteste(doc: Document, c: CerereConversie, indexFoaie = 0): 
   const anv = c.fel === 'anvelopa' ? hartaAnvelopa(doc, c, foaie) : null;
   if (anv && !anv.ok) return anv;
   const H = anv?.ok ? anv.harta : null;
-  const alese = new Set(c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese);
+  const alese = new Set(deSchimbat(c));
   const folosiri = new Map<string, number>();
   for (const f of doc.foi) for (const i of f.instante) folosiri.set(i.piesa, (folosiri.get(i.piesa) ?? 0) + 1);
   const piese = new Map(doc.piese.map((p) => [p.id, p]));

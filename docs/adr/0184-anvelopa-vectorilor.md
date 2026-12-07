@@ -19,14 +19,17 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
    niciun buton nou în bară, nicio acțiune nouă: aplicarea trece prin `document.converteste` (un lot de `inlocuieste-piesa`),
    într-un pas de anulare, doar dacă desenul nu s-a schimbat cât s-a calculat. Pornirea: +0 kB.
 2. **Ghidurile:** ultimele două forme alese (Shift + clic), ca la cuțitul-formă al tăierii (ADR 0180 §3). Fiecare trebuie să
-   fie o singură cale deschisă, cu lungime (linii, arce, cubice). **Jos** e ghidul cu media y mai mică (pe el stă marginea de
-   jos a cutiei formelor), ordinea alegerii lor nu contează. Ghidurile rămân neschimbate.
+   fie o singură cale deschisă, cu lungime (linii, arce, cubice). **Jos** e ghidul cu media y mai mică, pe lungime (integrala
+   lui y pe parcurgere, împărțită la lungime; din 10.6↑a-2, deci nu depinde de felul segmentelor), iar pe el stă marginea de
+   jos a cutiei formelor; ordinea alegerii lor nu contează. Ghidurile rămân neschimbate, și la «Desprinde și convertește»: un
+   ghid pus de mai multe ori nu se desprinde (10.6↑a-2).
 3. **Harta:** cutia comună a celorlalte forme alese, pe foaie, e [x0, x1] × [y0, y1]; un punct are u = (x − x0) / (x1 − x0) și
    v = (y − y0) / (y1 − y0) și ajunge în P = (1 − v) · J(u) + v · S(u). Două ghidări:
    - **Pe lungimea ghidurilor** (implicit): J(u) e punctul de la fracțiunea u din lungimea ghidului, pornit din capătul lui cu
      x mai mic (așa, un ghid desenat de la dreapta la stânga nu întoarce forma);
    - **Pe X:** J(u) e punctul ghidului de la x-ul punctului: fiecare punct urcă sau coboară, fără să se mute pe X; ghidul
-     trebuie să meargă doar într-un sens pe X și să acopere lățimea formelor (altfel refuzul `ghid-x`).
+     trebuie să meargă doar într-un sens pe X, fără să stea vertical în lățimea formelor (un semicerc cât cutia, la capete),
+     și să acopere lățimea formelor (altfel refuzul `ghid-x`).
 4. **Ieșirea:** fiecare segment al unei forme devine bucăți de cubică Hermite, cu capetele și tangentele hărții (derivata ei,
    prin regula lanțului); o bucată se primește doar dacă, în 12 puncte ale intervalului, stă la cel mult toleranța de punctul
    hărții cu același parametru (o margine de sus a abaterii Hausdorff), altfel se înjumătățește (cel mult 14 niveluri).
@@ -55,7 +58,10 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
   0,005, 0,01 și 0,05 mm; documentul de după trece de ușă, ghidurile rămân neschimbate.
 - **Pe hârtie** (`test/unit/anvelopa.test.ts`): dreptunghiul între ghiduri drepte paralele (pe lungime și pe X), pătratul
   sub un ghid înclinat (trapezul), dreptunghiul între semicercurile de 50 și 100 (laturile pe cercuri, prin (0, 50) și
-  (0, 100)), refuzurile, piesa pusă de două ori.
+  (0, 100)), refuzurile, piesa pusă de două ori. Din 10.6↑a-2 (`test/unit/anvelopa.recenzie.test.ts`, după recenzia
+  independentă): media pe lungime a unei linii, a unei polilinii cu laturi inegale și a unui semicerc; acoperișul de jos sub o
+  linie înclinată apropiată, ales în ambele ordini, cu orientarea citită pe primul colț; semicercul cât cutia, pe X, refuzat;
+  la «Desprinde și convertește», ghidul pus de două ori rămâne aceeași piesă.
 - **În browser** (`test/e2e/conversie.spec.ts`): un dreptunghi și două linii dintr-un DXF; cu două forme alese, butonul stă
   oprit; cu trei, dreptunghiul ajunge între linii (vârfurile din documentul salvat); Anulează îl pune la loc.
 

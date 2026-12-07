@@ -331,7 +331,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 41;
+export const SCHEMA_CURENTA_O = 42;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2227,6 +2227,8 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0307, „Documentul (v41)”: câmpul `textura`, necunoscut la v40, e ciocnirea; felul `textura` îl refuză chiar contractul
   // v40 (un fel necunoscut).
   41: ['textura'],
+  // ADR 0392 §1 (v42): „un v41 care le are deja e o ciocnire”, pe oricare din frezele operației, ca la v27.
+  42: FREZE_OPERATIE_O.flatMap((f) => ['lungimeLibera', 'coada'].map((c) => `${f}.${c}`)),
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2408,6 +2410,7 @@ export function problemeSculaO(scula: unknown, versiune: number): string[] {
   rez.push(...problemeRazaToroidalaO(scula, versiune));
   rez.push(...problemeCapatProfilO(scula, versiune));
   if (versiune >= 27) rez.push(...problemeFrezaV27O(scula));
+  if (versiune >= 42) rez.push(...problemeFrezaV42O(scula));
   return rez;
 }
 
@@ -2655,6 +2658,7 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
   if (versiune >= 31 && esteObiect(scula)) cu('scula', 'scula', problemeRazaToroidalaO(scula, versiune));
   if (versiune >= 32 && esteObiect(scula)) cu('scula', 'scula', problemeCapatProfilO(scula, versiune));
   if (versiune >= 27 && esteObiect(scula)) cu('scula', 'scula', problemeFrezaV27O(scula));
+  if (versiune >= 42 && esteObiect(scula)) cu('scula', 'scula', problemeFrezaV42O(scula));
   if (versiune >= 15 && are(op, 'fundPlat')) cu('fund-plat', 'fundPlat', problemeFundPlatO(op['fundPlat'], versiune));
   if (versiune >= 16 && are(op, 'directie') && !(DIRECTII_O as readonly unknown[]).includes(op['directie'])) {
     cu('directie', 'directie', [` = ${arata(op['directie'])} nu e ${DIRECTII_O.join(' / ')}`]);
@@ -2931,9 +2935,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v41 (o copie; un v41 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV41O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV41O;
+/** Un document primit de ușa curentă, cum iese din ea: v42 (o copie; un v42 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV42O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV42O;
 }
 
 /**
@@ -4448,3 +4452,32 @@ export function ridicaV41O(doc: unknown): DocV41O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV41O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V41_O); }
 export function migreazaV1V41O(v1: DocV1O): DocV41O { return ridicaPanaLaO(v1, SCHEMA_V41_O) as DocV41O; }
 export function migreazaV40V41O(v40: DocV40O): DocV41O { return ridicaPanaLaO(v40, SCHEMA_V41_O) as DocV41O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v42 (ADR 0392 §1, felia 21.A↑b): lungimea liberă și coada frezei, pentru coliziunea cu mandrina. Scris din ADR:
+// - pe orice freză a unei operații (căile din `FREZE_OPERATIE_O`), două câmpuri opționale: `lungimeLibera` în (0, 1 000] și
+//   `coada` în (0, 100]; ușa judecă doar marginile, potrivirea lor (față de tăiș, față de freză) e a judecății de la export;
+// - migrarea v41 → v42 schimbă doar numărul; un v41 care are deja unul din câmpuri pe o freză e ciocnirea (`CAMPURI_NOI_O[42]`);
+//   în afara unei freze (pe operație) sunt câmpuri necunoscute.
+
+export const SCHEMA_V42_O = 42;
+/** ADR 0392 §1 (v42): marginile lungimii libere (ca adâncimea unei operații) și ale diametrului cozii (ca al frezei). */
+export const FREZA_V42_O = { lungimeLibera: 1_000, coada: 100 } as const;
+/** v42 (ADR 0392 §1): ca v41; frezele operațiilor pot avea `lungimeLibera` și `coada`. */
+export type DocV42O = Liber & { schema: 42; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** ADR 0392 §1 (v42): lungimea liberă și coada unei freze, ca listă de motive (goală = bune). */
+export function problemeFrezaV42O(s: Liber): string[] {
+  const rez: string[] = [];
+  for (const k of ['lungimeLibera', 'coada'] as const) {
+    if (are(s, k) && !pozitivPana(s[k], FREZA_V42_O[k])) rez.push(`.${k} = ${arata(s[k])} nu e în (0, ${FREZA_V42_O[k]}]`);
+  }
+  return rez;
+}
+
+export function verificaV42(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V42_O); }
+export function verificaPanaLaV42O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V42_O); }
+export function ridicaV42O(doc: unknown): DocV42O { return ridicaPanaLaO(doc, SCHEMA_V42_O) as DocV42O; }
+export function usaCurentaV42O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V42_O); }
+export function migreazaV1V42O(v1: DocV1O): DocV42O { return ridicaPanaLaO(v1, SCHEMA_V42_O) as DocV42O; }
+export function migreazaV41V42O(v41: DocV41O): DocV42O { return ridicaPanaLaO(v41, SCHEMA_V42_O) as DocV42O; }

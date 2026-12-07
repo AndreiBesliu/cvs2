@@ -15,7 +15,7 @@ export const FORMAT_FREZE = 'cncvs2-freze';
 export const VERSIUNE_FISIER_FREZE = 1;
 
 /** Coloanele CSV, în ordinea din manual. */
-export const COLOANE_CSV = ['nume', 'fel', 'diametru', 'unghi', 'varf', 'numar', 'turatie', 'avans', 'plonjare', 'pas', 'pas_lateral', 'tais', 'taisuri', 'nota', 'grup', 'raza', 'treapta', 'puncte'] as const;
+export const COLOANE_CSV = ['nume', 'fel', 'diametru', 'unghi', 'varf', 'numar', 'turatie', 'avans', 'plonjare', 'pas', 'pas_lateral', 'tais', 'taisuri', 'nota', 'grup', 'raza', 'treapta', 'puncte', 'lungime_libera', 'coada'] as const;
 type ColoanaCsv = (typeof COLOANE_CSV)[number];
 
 export type MotivFisierFreze = 'gol' | 'json' | 'format' | 'versiune' | 'coloane' | 'prea-mare' | 'prea-multe';
@@ -124,6 +124,7 @@ function dinCsv(text: string): CitireFreze {
       pas: nr('pas') ?? (fel === 'plata' ? diametru / 2 : 1),
       pasLateral: nr('pas_lateral') ?? 40,
       tais: nr('tais'), taisuri: nr('taisuri'), puncte: pct,
+      lungimeLibera: nr('lungime_libera'), coada: nr('coada'),
       ...(nota === '' ? {} : { nota }),
       ...(grup === '' ? {} : { grup }),
     };

@@ -74,8 +74,20 @@ class StripeFals implements PortStripePlata {
   async abonamenteVii(client: string) {
     return this.vii.get(client) ?? 0;
   }
+  /** Ținută închisă, prima citire a sesiunii deschise își ia răspunsul acum și îl întoarce abia când o deschide proba (o citire veche). */
+  poartaSesiunii: Promise<void> | null = null;
+  laPoartaSesiunii: () => void = () => {};
+  citiriSesiune = 0;
   async sesiuneDeschisa(client: string) {
-    return [...this.sesiuni.values()].find((s) => s.client === client && s.stare === 'open') ?? null;
+    this.citiriSesiune++;
+    const r = [...this.sesiuni.values()].find((s) => s.client === client && s.stare === 'open') ?? null;
+    if (this.poartaSesiunii !== null) {
+      const p = this.poartaSesiunii;
+      this.poartaSesiunii = null;
+      this.laPoartaSesiunii();
+      await p;
+    }
+    return r;
   }
   async expiraSesiunea(id: string) {
     this.apeluri.push(`expira ${id}`);
@@ -298,4 +310,41 @@ test('cu prima sesiune încă pe drum spre Stripe: aceeași cerere, din alt tab 
     else assert.equal(((rb[0] as PromiseRejectedResult).reason as HttpsError).code, 'aborted');
     assert.equal(s.deschise(), 1, nivel);
   }
+});
+
+test('dublu clic: a doua cerere vede seria crescută, citește Stripe înaintea primei sesiuni și intră în tranzacție după ce aceea s-a întors: tot o singură sesiune deschisă', async () => {
+  for (const [nivel, perioada] of [['pro', 'luna'], ['hobby', 'an']] as const) {
+    await db.doc('conturi/om').set({ email: 'om@exemplu.ro', plan: 'proba', probaPana: Timestamp.fromMillis(t + 3 * ZI_MS), stripe: { client: 'cus_om' } });
+    const s = new StripeFals();
+    // A: seria 0 → 1, apoi ținută pe drum spre Stripe.
+    let deschideA = () => {};
+    s.poarta = new Promise<void>((r) => { deschideA = r; });
+    const aLaPoarta = new Promise<void>((r) => { s.laPoarta = r; });
+    const a = cheama({ actiune: 'plateste', nivel: 'pro', perioada: 'luna' }, { stripe: s });
+    await aLaPoarta;
+    // B citește contul (seria 1) și Stripe (încă nicio sesiune), apoi rămâne ținut între citire și tranzacție.
+    let deschideB = () => {};
+    s.poartaSesiunii = new Promise<void>((r) => { deschideB = r; });
+    const bLaPoarta = new Promise<void>((r) => { s.laPoartaSesiunii = r; });
+    const b = trateazaAbonamentul(db, 'om', TOKEN, { actiune: 'plateste', nivel, perioada }, { stripe: s, origine: undefined, instanta: 'test', acum: new Date(t + 200) });
+    await bLaPoarta;
+    // A primește sesiunea și scrie seria întoarsă.
+    deschideA();
+    const ra = await a as RaspunsPlata;
+    assert.equal((await db.doc('conturi/om').get()).get('stripe.sesiuneCheckoutSerie'), 1);
+    deschideB();
+    const rb = await b as RaspunsPlata;
+    assert.equal(s.deschise(), 1, `${nivel}: o singură sesiune deschisă`);
+    if (nivel === 'pro') assert.equal(rb.url, ra.url, 'același preț: aceeași sesiune');
+    else assert.notEqual(rb.url, ra.url, 'alt preț: prima e închisă, a doua e cea deschisă');
+  }
+});
+
+test('un abonament viu în Stripe, fără nicio sesiune de-a noastră (făcut în Stripe de mână): portalul, nicio sesiune nouă', async () => {
+  await db.doc('conturi/om').set({ email: 'om@exemplu.ro', plan: 'proba', probaPana: Timestamp.fromMillis(t + 3 * ZI_MS), stripe: { client: 'cus_om' } });
+  const s = new StripeFals();
+  s.vii.set('cus_om', 1);
+  const r = await cheama({ actiune: 'plateste', nivel: 'pro', perioada: 'luna' }, { stripe: s }) as RaspunsPlata;
+  assert.equal(r.fel, 'portal');
+  assert.equal(s.sesiuni.size, 0);
 });

@@ -16,18 +16,18 @@ PL = 'functions/src/abonamente/plata.ts'
 WH = 'functions/src/abonamente/webhook.ts'
 
 o('X00', PL, "const PE_DRUM_MS = 60_000;", "const PE_DRUM_MS = 60_000;\nconst NEFOLOSIT_X = 1;", 'p', 'martorul (trebuie să scape)')
-o('X01', PL, "    if (await ctx.stripe.abonamenteVii(client) > 0) return portal(client);\n", '', 'p',
+o('X01', PL, "    // A doua plată nu se dă (§B 4), nici cât abonamentul plătit încă n-a ajuns în cont prin webhook: întâi ce spune Stripe.\n    if (await ctx.stripe.abonamenteVii(client) > 0) return portal(client);\n", '', 'p',
   'plătită, cât webhook-ul n-a scris în cont: a doua sesiune')
-o('X02', PL, "    if (deschisa !== null && deschisa.pret === pret) return { ok: true, fel: 'checkout', url: deschisa.url };\n", '', 'p',
+o('X02', PL, "      if (d !== null && d.pret === pret) return { ok: true, fel: 'checkout', url: d.url };\n", '', 'p',
   'sesiunea deschisă nu se refolosește')
-o('X03', PL, "    if (deschisa !== null) await ctx.stripe.expiraSesiunea(deschisa.id);\n", '', 'p',
+o('X03', PL, "        await ctx.stripe!.expiraSesiunea(d.id);\n", '', 'p',
   'sesiunea pe alt preț rămâne deschisă (două de plătit)')
-o('X04', PL, "      if (acum !== vazuta || peDrum) return aceeasi ? acum : null;", "      if (acum !== vazuta || peDrum) return acum;", 'p',
+o('X04', PL, "        if (acum !== vazuta || peDrum) return aceeasi ? acum : null;", "        if (acum !== vazuta || peDrum) return acum;", 'p',
   'o cerere diferită, deodată, ia seria celeilalte (două sesiuni)')
-o('X05', PL, "      if (acum !== vazuta || peDrum) return aceeasi ? acum : null;", "      if (acum !== vazuta) return aceeasi ? acum : null;", 'p',
+o('X05', PL, "        if (acum !== vazuta || peDrum) return aceeasi ? acum : null;", "        if (acum !== vazuta) return aceeasi ? acum : null;", 'p',
   'sesiunea pe drum spre Stripe nu e văzută (a doua sesiune, sau alta pe alt preț)')
-o('X11', PL, "      const intoarsa = acum > 0 && numarSerie(d.get('stripe.sesiuneCheckoutSerie')) === acum;",
-  "      const intoarsa = false;", 'p', 'o sesiune expirată e luată drept pe drum (aceeași sesiune moartă, din nou)')
+o('X11', PL, "        const intoarsa = acum > 0 && numarSerie(d.get('stripe.sesiuneCheckoutSerie')) === acum;",
+  "        const intoarsa = false;", 'p', 'o sesiune expirată e luată drept pe drum (aceeași sesiune moartă, din nou)')
 o('X06', PL, "    const s = await ctx.stripe.checkout(cerere, cheie({ checkout: cerere, serie }));",
   "    const s = await ctx.stripe.checkout(cerere, cheie({ checkout: cerere, serie, cand: ctx.acum.getTime() }));", 'p',
   'cheia ține de ceas (al doilea tab, mai târziu, altă sesiune)')
@@ -35,7 +35,7 @@ o('X07', WH, "      else if (altul) r = 'abonament-dublu';\n", '', 'w', 'cu dou�
 o('X08', WH, "      const tinutExistent = tinut === tinutInainte\n        ? tinutAcum !== null && abonamentExistent(tinutAcum)\n        : stareTinuta",
   "      const tinutExistent = false\n        ? tinutAcum !== null && abonamentExistent(tinutAcum)\n        : stareTinuta", 'w',
   'cel ținut judecat după starea din cont, rămasă în urmă')
-o('X09', WH, "perioadaDe: Timestamp.fromMillis(a.perioadaDeS * 1000),", "perioadaDe: Timestamp.fromMillis(a.perioadaDeS),", 'w',
+o('X09', WH, "perioadaDe: Timestamp.fromMillis(s.perioadaDeS * 1000),", "perioadaDe: Timestamp.fromMillis(s.perioadaDeS),", 'w',
   'perioada scrisă în 1970 (secundele luate drept milisecunde)')
 o('X10', WH, "  if (rezultat === 'abonament-dublu') {", "  if (rezultat === ('niciodata' as never)) {", 'w', 'dublura nu ajunge în jurnal')
 

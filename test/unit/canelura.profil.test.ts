@@ -29,7 +29,7 @@ const op = (v: Liber): Liber => ({
 });
 function doc(operatii: readonly Liber[]): Liber {
   return {
-    schema: 41, rev: 0,
+    schema: 42, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

@@ -77,10 +77,11 @@
   font-size: var(--fs-3);
 }
 
-/* Cota de probă: deasupra grupurilor, ținută la vedere cât se derulează. */
+/* Cota de probă: deasupra grupurilor, ținută la vedere cât se derulează. Se derulează secțiunea (3.Bh), deci se lipește de
+   marginea ei de sus (3.Bh-2: `top` era socotit pentru marginea dinăuntru a cutiei, iar proba ieșea tăiată cu 16 px). */
 .setari-proba {
   position: sticky;
-  top: calc(-1 * var(--sp-4));
+  top: 0;
   z-index: 1;
   margin: 0 0 var(--sp-3);
   padding: var(--sp-2);
@@ -292,4 +293,34 @@
 .dialog .setari-burghiu > legend {
   font-weight: 600;
   padding: 0 4px;
+}
+
+/* Mandrina și motorul văzute din lateral (felia 21.A↑b-3): doar de privit, valorile sunt în câmpuri. */
+.setari-mandrina-desen {
+  margin: 0 0 var(--sp-3);
+}
+
+.setari-mandrina-desen svg {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: 10rem;
+  margin: 0 auto;
+}
+
+.setari-mandrina-desen rect,
+.setari-mandrina-desen polygon {
+  fill: none;
+  stroke: var(--t-slab);
+  stroke-width: 1;
+}
+
+.setari-mandrina-desen .setari-mandrina-piulita {
+  stroke: var(--cota);
+  stroke-width: 1.5;
+}
+
+.setari-mandrina-desen text {
+  fill: var(--t);
+  font-family: var(--font, system-ui, sans-serif);
 }

@@ -1066,3 +1066,8 @@ ferestrei s-a schimbat (`src/app/setari.css`); setările, textele și documentul
 `test/e2e/setari.inaltime.spec.ts` (aceeași cutie și același loc al listei pe toate secțiunile, dus și întors; cutia
 însăși nu se derulează; „Închide” în ecran; Cotele se derulează în ele; la 1280 × 800, 1920 × 1080, 1280 × 640 cu fontul
 lat și 390 × 844), căzută pe aplicația dinainte; otrăvurile: `test/otravuri/3.Bh.py`.
+
+**3.Bh-2.** Recenzia independentă a lui 3.Bh (rularea 47855782226) a găsit cota de probă, ținută lipită sus cât se
+derulează, cu `top` socotit pentru vechiul container al derulării (cutia ferestrei, cu 16 px sus): în secțiune ieșea
+tăiată cu 16 px. Acum se lipește de marginea de sus a secțiunii (`top: 0`). Proba, în `setari.inaltime.spec.ts` (căzută
+cu 13,5 px pe codul de dinainte); otrăvurile H07 și H08 din `test/otravuri/3.Bh.py`.

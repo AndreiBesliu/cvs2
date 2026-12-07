@@ -428,9 +428,35 @@ Recenzia independentă 47820404420 a găsit un lucru important și trei mărunț
   instanțe (alt canal de test), cu sesiunea primei pe drum, are altă amprentă și e refuzată, deși ar plăti același lucru:
   omul reîncearcă după un minut.
 - Probele întâi: 3 + 1 noi pe `abonament.emulator.test.ts` (12 acum; între ele, o cerere ținută anume pe drum spre Stripe) și
-  2 pe `abonamente.webhook.emulator.test.ts` (14). Otrăvurile `29.A-c3`, 12 / 12 (X05 și X06 scăpate întâi: proba cu cererea pe
+  2 pe `abonamente.webhook.emulator.test.ts` (14). Otrăvurile `29.A-c3`, 11 / 11 (X05 și X06 scăpate întâi: proba cu cererea pe
   drum; ea a găsit și o a doua sesiune pe același preț, reparată), plus martorul; listele `29.A-c1` și `29.A-c2` rulate din nou
   pe ancorele mutate.
+
+## Reparațiile recenziei lui 29.A↑c-3 (29.A↑c-4, 07.12)
+
+Recenzia independentă 47855801559 a găsit două lucruri importante și un mărunțiș; toate reparate, cu proba întâi.
+
+- **Dublul clic.** O cerere care citește contul cu seria crescută și Stripe înaintea sesiunii întoarse a celeilalte ferestre
+  (deci nu vede nicio sesiune deschisă) ajungea în tranzacție după ce sesiunea se întorsese și lua „întoarsă, nevăzută
+  deschisă” drept „întoarsă, apoi expirată”: creștea seria și cerea a doua sesiune. Acum, cu seria întoarsă și necăutată
+  după întoarcere, tranzacția nu scrie nimic, iar cererea se uită din nou în Stripe (abonamentele vii, apoi sesiunea
+  deschisă: același preț, aceeași sesiune; alt preț, o închide) și abia apoi crește seria, cu reverificarea ținută minte pe
+  seria văzută. După trei încercări fără liniște, refuzul de până acum (`aborted`). Proba ține a doua cerere anume între
+  citirea din Stripe și tranzacție, cu prima sesiune întoarsă între ele, pe același preț și pe alt preț.
+- **Dublura „înghițită” rămânea fără drept.** Cu două abonamente vii, evenimentele celui ne-ținut se țin ca
+  `abonament-dublu` și Stripe nu le mai trimite; la încheierea celui ținut, contul trecea pe încheiat, deși celălalt era viu
+  (omul plătea fără drept până la următorul eveniment al celuilalt: la anual, până la un an). Acum, când abonamentul ținut se
+  încheie, webhook-ul cere abonamentele clientului (`PortStripeWebhook.abonamenteleClientului`, `subscriptions.list` cu
+  `status: 'all'` în 29.A↑b-3) și pune în cont pe cel încă viu, din catalog, al aceluiași client (cel cu perioada cea mai
+  lungă, apoi după id); evenimentul e ținut ca `inlocuit`, cu id-ul înlocuitorului. Fără unul, contul trece pe încheiat, ca
+  înainte. Clientul fiecărui abonament se judecă și în webhook, nu doar în adaptor. Lista se cere doar la încheierea celui
+  ținut, nu la fiecare eveniment.
+- **Numărul otrăvurilor lui 29.A↑c-3** era 11 plus martorul, nu 12: îndreptat aici, în fișă, în `docs/otravuri.md` și în nota
+  liniei.
+- Probele întâi: 1 + 1 noi pe `abonament.emulator.test.ts` (14 acum: dublul clic; un abonament viu fără nicio sesiune a
+  noastră, care păstrează prima întrebare din Stripe) și 2 pe `abonamente.webhook.emulator.test.ts` (16; proba dublurii
+  închide acum chiar abonamentul ținut). Otrăvurile `29.A-c4`, 10 / 10, plus martorul; `29.A-c1` (20 / 20), `29.A-c2`
+  (14 / 14) și `29.A-c3` (11 / 11) rulate din nou pe ancorele mutate.
 
 ## Implementarea (29.A↑d, 07.12)
 

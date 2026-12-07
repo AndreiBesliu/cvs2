@@ -184,6 +184,8 @@ export const enExport = {
   'export.biblioteca.camp.avans': 'the feed',
   'export.biblioteca.camp.plonjare': 'the plunge',
   'export.biblioteca.camp.tais': 'the cutting length',
+  'export.biblioteca.camp.lungime-libera': 'the stick-out',
+  'export.biblioteca.camp.coada': 'the shank diameter',
   'export.freza.biblioteca.titlu': 'A bit from “My bits”: the T number, diameter, step and its cutting values come from it. A diameter changed by hand makes it “Entered by hand”.',
   'export.freza.diametru': 'Bit Ø (mm)',
   'export.freza.forma': 'Bit shape',
@@ -556,6 +558,14 @@ export const enExport = {
   'export.iesire.sus': '{mm} mm at the top',
   'export.iesire.unde': 'Where: {etichete}',
   'export.iesire.confirma': 'I checked that nothing is in the way there (clamps, screws): the bit may cut outside the sheet. The confirmation is written in the program header.',
+  'export.coliziune.titlu': 'The shank, the collet or the spindle would touch the wood:',
+  'export.coliziune.rand': '{unde}: the {parte} of bit T{n}, {lipsa} mm too low; first touch with the tip at X {x}, Y {y}, Z {z}.',
+  'export.coliziune.parte.coada': 'shank',
+  'export.coliziune.parte.mandrina': 'collet',
+  'export.coliziune.parte.motorul': 'spindle',
+  'export.coliziune.ce': 'Pick a bit that sticks out further from the collet (the stick-out, in “My bits”), reduce the depth or check the measurements in Settings › Collet and spindle.',
+  'export.coliziune.treiD': 'On a relief or a model, the wood is exactly the one in the project: the export cannot go through. Pick a bit that sticks out further from the collet or reduce the depth.',
+  'export.coliziune.confirma': 'Export anyway: I know it touches in the project, but the wood on the machine is different (a board cut earlier, a thinner one).',
   // The plates whose text comes out of them (ADR 0210 §4, answer 5; slice 11.4↑c).
   'export.placute.iese': {
     one: 'The text comes out of the plate “{nume}”: it is red in the list.',

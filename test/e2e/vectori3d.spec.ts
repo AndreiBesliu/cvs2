@@ -91,3 +91,41 @@ test('un .cvd stricat se refuză cu motivul lui, fără nimic în foaie', async 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
 });
+
+/*
+ * OBJ și 3MF pe „Vectori” (felia 20.1↑e-2): unitatea se alege la un OBJ, iar la un 3MF e cea din fișier (alegerea ascunsă);
+ * arhiva 3MF se desface și aici; refuzurile spun formatul. Valorile, ca în `model3d.formate.spec.ts`.
+ */
+test('un OBJ pe „Vectori”: unitatea la alegere; un 3MF: unitatea din fișier, fără alegere', async ({ page }) => {
+  await alege(page, 'tetraedru-negativ.obj');
+  await page.locator('[data-camp="import-model-ce-vectori"]').check();
+  await expect(page.getByTestId('vectori3d-fereastra')).toBeVisible();
+  await expect(page.getByTestId('vectori3d-triunghiuri')).toHaveText('4 triunghiuri (OBJ)');
+  await expect(page.locator('[data-camp="vectori3d-unitate-inch"]')).toHaveCount(1);
+  await page.locator('[data-camp="vectori3d-fel-umbra"]').check();
+  await expect(page.getByTestId('vectori3d-piese')).toHaveText('1 piesă: 4 × 3 mm');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/componente.3mf');
+  await page.locator('[data-camp="import-model-ce-vectori"]').check();
+  await expect(page.getByTestId('vectori3d-triunghiuri')).toHaveText('24 de triunghiuri (3MF)');
+  await expect(page.locator('[data-camp="vectori3d-unitate-mm"]')).toHaveCount(0);
+  await page.locator('[data-camp="vectori3d-fel-umbra"]').check();
+  // Pe hârtie: cutia 2 × 1 cm și copia ei rotită, unite: 3,5 × 2,25 cm, în mm.
+  await expect(page.getByTestId('vectori3d-piese')).toHaveText('1 piesă: 35 × 22,5 mm');
+  await faraEroriInJurnal(page);
+});
+
+test('pe „Vectori”, refuzurile spun formatul: un OBJ cu un număr stricat, o arhivă 3MF stricată', async ({ page }) => {
+  await alege(page, 'refuzat-numar.obj');
+  await page.locator('[data-camp="import-model-ce-vectori"]').check();
+  await expect(page.getByTestId('vectori3d-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat.');
+  await expect(page.locator('[data-buton="importa"]')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/refuzat-nu-zip.3mf');
+  await page.locator('[data-camp="import-model-ce-vectori"]').check();
+  await expect(page.getByTestId('vectori3d-refuz')).toContainText('Fișierul nu e un 3MF citibil');
+  await expect(page.locator('[data-buton="importa"]')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(0);
+});

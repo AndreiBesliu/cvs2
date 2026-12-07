@@ -5,7 +5,8 @@
  * - **pe lungime** (implicit): J(u) e punctul de la fracțiunea u din lungimea ghidului, pornit din capătul cu x mai mic;
  * - **pe X**: J(u) e punctul ghidului de la x = x0 + u · (x1 − x0); ghidul trebuie să meargă doar spre dreapta (sau doar spre
  *   stânga) și să acopere toată lățimea cutiei.
- * Ghidul de jos e cel cu media y mai mică (al marginii y0 a cutiei); ordinea alegerii lor nu contează.
+ * Ghidul de jos e cel cu media y mai mică (al marginii y0 a cutiei), media fiind pe lungime (integrala lui y pe parcurgere,
+ * împărțită la lungime), deci nu depinde de felul segmentelor; ordinea alegerii lor nu contează.
  *
  * Fiecare segment al unei forme devine bucăți de curbă: pe intervalul [t0, t1] al parametrului lui, cubica Hermite cu capetele
  * și tangentele hărții (tangentele, prin derivata ei: ∂P/∂u · u′ + ∂P/∂v · v′); bucata se primește doar dacă, în 12 puncte ale
@@ -56,20 +57,21 @@ export function citesteGhid(c: Contur): Ghid | null {
   const a = (seg[0] as Seg).a, z = (seg[m - 1] as Seg).b;
   if (z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y)) seg = seg.reverse().map(inversSeg);
   const par: number[] = [0], lung: number[] = [0];
-  let prev = (seg[0] as Seg).a, L = 0, sy = 0, ny = 0;
+  // Media lui y pe lungime: trapezele tabelului (exacte pe o linie, ca tabelul pe arce și cubice).
+  let prev = (seg[0] as Seg).a, L = 0, sy = 0;
   for (let k = 0; k < seg.length; k++) {
     const g = seg[k] as Seg;
     const n = g.s.tip === 'L' ? 1 : PE_SEGMENT;
     for (let j = 1; j <= n; j++) {
-      const p = punctPe(g, j / n);
-      L += dist(p, prev);
+      const p = punctPe(g, j / n), ds = dist(p, prev);
+      L += ds;
+      sy += ((p.y + prev.y) / 2) * ds;
       prev = p;
       par.push(k + j / n);
       lung.push(L);
-      sy += p.y; ny++;
     }
   }
-  return L > 1e-9 ? { seg, par, lung, lungime: L, mediaY: sy / Math.max(1, ny) } : null;
+  return L > 1e-9 ? { seg, par, lung, lungime: L, mediaY: sy / L } : null;
 }
 
 /** Segmentul și parametrul lui pentru parametrul global g. */

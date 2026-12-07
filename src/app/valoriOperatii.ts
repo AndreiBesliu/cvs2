@@ -23,17 +23,21 @@ function cuOrigine(
   if (origine === undefined) return x;
   if (origine === null) {
     if (!vechi?.biblioteca) return cuRegimMana(x, regimMana);
-    const { biblioteca: _b, regim: _r, tais: _t, ...fara } = x;
-    void _b; void _r; void _t;
+    const { biblioteca: _b, regim: _r, tais: _t, lungimeLibera: _l, coada: _c, ...fara } = x;
+    void _b; void _r; void _t; void _l; void _c;
     return cuRegimMana({ ...fara, nume: numeMana }, regimMana);
   }
   const c: Record<string, unknown> = {
     ...x, nume: origine.nume, biblioteca: { id: origine.biblioteca.id, rev: origine.biblioteca.rev },
     ...(origine.regim ? { regim: { turatie: origine.regim.turatie, avans: origine.regim.avans, plonjare: origine.regim.plonjare } } : {}),
     ...(origine.tais !== undefined ? { tais: origine.tais } : {}),
+    ...(origine.lungimeLibera !== undefined ? { lungimeLibera: origine.lungimeLibera } : {}),
+    ...(origine.coada !== undefined ? { coada: origine.coada } : {}),
   };
   if (origine.regim === undefined) delete c['regim'];
   if (origine.tais === undefined) delete c['tais'];
+  if (origine.lungimeLibera === undefined) delete c['lungimeLibera'];
+  if (origine.coada === undefined) delete c['coada'];
   return c as Operatie['scula'];
 }
 

@@ -138,27 +138,54 @@ export async function trateazaAbonamentul(
     }
     // A doua plată nu se dă (§B 4), nici cât abonamentul plătit încă n-a ajuns în cont prin webhook: întâi ce spune Stripe.
     if (await ctx.stripe.abonamenteVii(client) > 0) return portal(client);
-    const deschisa = await ctx.stripe.sesiuneDeschisa(client);
-    if (deschisa !== null && deschisa.pret === pret) return { ok: true, fel: 'checkout', url: deschisa.url };
-    if (deschisa !== null) await ctx.stripe.expiraSesiunea(deschisa.id);
+    // Sesiunea deschisă acum: același preț, aceeași sesiune; alt preț, închisă (cererea nouă e cea de pe urmă).
+    let inchisa = false;
+    const deschisaAcum = async (): Promise<RaspunsPlata | 'niciuna'> => {
+      const d = await ctx.stripe!.sesiuneDeschisa(client);
+      if (d !== null && d.pret === pret) return { ok: true, fel: 'checkout', url: d.url };
+      if (d !== null) {
+        await ctx.stripe!.expiraSesiunea(d.id);
+        inchisa = true;
+      }
+      return 'niciuna';
+    };
+    const intai = await deschisaAcum();
+    if (intai !== 'niciuna') return intai;
     // Seria sesiunilor contului: o crește doar cine a văzut-o neschimbată și își lasă cererea lângă ea. O cerere care găsește
     // seria crescută între timp (altă fereastră, chiar acum) ia aceeași cheie dacă cere același lucru, deci de la Stripe
     // aceeași sesiune; dacă cere altceva, e refuzată: două sesiuni deschise ar însemna două plăți.
     const cerere: CerereCheckout = { client, pret, uid, succes: `${baza}/?abonament=platit`, renuntare: `${baza}/?abonament=renuntat` };
     const amprenta = cheie({ checkout: cerere });
-    const vazuta = numarSerie(cont.get('stripe.serieCheckout'));
-    const serie = await db.runTransaction(async (tx) => {
-      const d = await tx.get(refCont);
-      const acum = numarSerie(d.get('stripe.serieCheckout'));
-      const aceeasi = d.get('stripe.cerereCheckout') === amprenta;
-      // Sesiunea seriei de acum e pe drum spre Stripe: cerută de curând, încă neîntoarsă și nevăzută deschisă.
-      const la = d.get('stripe.cerereCheckoutLa') as unknown;
-      const intoarsa = acum > 0 && numarSerie(d.get('stripe.sesiuneCheckoutSerie')) === acum;
-      const peDrum = acum > 0 && !intoarsa && deschisa === null && typeof la === 'number' && ctx.acum.getTime() - la < PE_DRUM_MS;
-      if (acum !== vazuta || peDrum) return aceeasi ? acum : null;
-      tx.update(refCont, { 'stripe.serieCheckout': vazuta + 1, 'stripe.cerereCheckout': amprenta, 'stripe.cerereCheckoutLa': ctx.acum.getTime() });
-      return vazuta + 1;
-    });
+    let vazuta = numarSerie(cont.get('stripe.serieCheckout'));
+    // Seria a cărei sesiune, întoarsă de Stripe, am căutat-o deschisă după ce s-a întors și n-am găsit-o: încheiată.
+    let verificata = -1;
+    let serie: number | null = null;
+    for (let incercare = 0; ; incercare++) {
+      const r = await db.runTransaction(async (tx): Promise<number | null | { reverifica: number }> => {
+        const d = await tx.get(refCont);
+        const acum = numarSerie(d.get('stripe.serieCheckout'));
+        const aceeasi = d.get('stripe.cerereCheckout') === amprenta;
+        const la = d.get('stripe.cerereCheckoutLa') as unknown;
+        const intoarsa = acum > 0 && numarSerie(d.get('stripe.sesiuneCheckoutSerie')) === acum;
+        // Sesiunea seriei de acum e pe drum spre Stripe: cerută de curând, încă neîntoarsă și nevăzută deschisă.
+        const peDrum = acum > 0 && !intoarsa && !inchisa && typeof la === 'number' && ctx.acum.getTime() - la < PE_DRUM_MS;
+        if (acum !== vazuta || peDrum) return aceeasi ? acum : null;
+        // Întoarsă, dar căutarea noastră în Stripe poate fi fost dinaintea ei (un dublu clic): ne uităm din nou, după ea.
+        if (intoarsa && verificata !== acum) return { reverifica: acum };
+        tx.update(refCont, { 'stripe.serieCheckout': vazuta + 1, 'stripe.cerereCheckout': amprenta, 'stripe.cerereCheckoutLa': ctx.acum.getTime() });
+        return vazuta + 1;
+      });
+      if (r === null || typeof r === 'number') {
+        serie = r;
+        break;
+      }
+      if (incercare >= 2) break;
+      if (await ctx.stripe.abonamenteVii(client) > 0) return portal(client);
+      const dupa = await deschisaAcum();
+      if (dupa !== 'niciuna') return dupa;
+      vazuta = r.reverifica;
+      verificata = r.reverifica;
+    }
     if (serie === null) throw new HttpsError('aborted', 'o plată tocmai a început în altă fereastră; încearcă din nou');
     const s = await ctx.stripe.checkout(cerere, cheie({ checkout: cerere, serie }));
     await db.runTransaction(async (tx) => {

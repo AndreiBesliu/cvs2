@@ -56,7 +56,8 @@ fișier: „Salvează ca fișier” și „Deschide un fișier…” în „Mode
 cuvânt al owner-ului (06.12), cu lista rămasă goală: aleasă de linie din ce lăsase ADR 0284 la 3.Ch, cu recomandările
 aplicate; unită în `main` pe 06.12 (`8027e9f1`, `AndreiBesliu/cvs2#143`).** **3.Cx-2 (un fișier de construcție stricat are
 motivul lui; mărunțișul recenziei lui 3.Cx; 18.62.0), la „ok, continua” al owner-ului (07.12, adus de sesiunea principală).**
-Versiunea următoare a pachetului: 18.63.0._
+**3.Cu-4 (proba instabilă `imprimanta.easy3draw.spec.ts:83`, din 3.Cu-2, reparată la cauză; doar probe), la cererea sesiunii
+principale (07.12).** Versiunea următoare a pachetului: 18.63.0._
 
 ## Numerele liniei
 
@@ -1267,3 +1268,32 @@ Versiunea următoare a pachetului: 18.63.0._
 - **Easy 3Draw 18.62.0.** Versiunea următoare: 18.63.0.
 - **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: manivela cutiei de angrenaje, alte
   construcții gata, contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.
+
+## 3.Cu-4, gata (07.12, în cloud): proba instabilă din 3.Cu-2, reparată la cauză
+
+- **De ce:** sesiunea principală (07.12), după ce linia „3D din modele” a văzut `imprimanta.easy3draw.spec.ts:83` căzând de 1
+  din 8 ori pe `main` curat (2 din 8 pe ramura ei): la a doua trecere, al doilea clic pe „Trimite la imprimantă” din cadru nu
+  adăuga rândul. Cerința: cauza, nu o așteptare mai lungă, reprodusă forțând ordinea rea, apoi reparată cu proba întâi.
+- **Cauza:** clicul era dat chiar după ce fereastra extensiei reapare (fila). Cadrul e alt proces, iar până se desenează din
+  nou, Chrome dă clicul paginii cvs2, pe elementul `iframe`, nu cadrului; verificările lui Playwright, făcute în cadru, trec.
+  Văzut cu ascultători pe pagină și în cadru: la căderea reprodusă (2 din 12, local), clicul a ajuns în pagină, pe `IFRAME`,
+  la ~73 ms după fila, iar cadrul n-a primit nimic. Repo-ul avea deja ajutorul pentru cursa asta, `clicDupaReaparitie`
+  (`test/e2e/ajutor-extensii.ts`, din 07.11, folosit de celelalte patru probe care dau clic după fila); proba din 3.Cu-2 nu-l
+  folosea.
+- **Ordinea rea, forțată:** un clic dat imediat după fila (`page.mouse.click`, la mijlocul butonului) se pierde în 79 din 80
+  de cazuri. Cu el în locul clicului probei de dinainte, proba cade de 6 ori din 6.
+- **Reparația (doar probe):** proba trece prin `clicDupaReaparitie`, iar ajutorul primește gestul care aduce fereastra
+  (`reapare`): semnul clicului se pune înaintea lui, cât cadrul e ascuns, deci clicul forțat (care, rar, ajunge) nu mai
+  primește unul în plus; ajutorul repetă doar clicul care n-a ajuns. Ordinea rea se forțează la fiecare rulare: fișierul,
+  repetat de 30 de ori pe cinci lucrători, 90 / 90. Aplicația, neschimbată.
+- **Otrăvurile:** `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat; una lăsată afară, cu motivul, în listă); E02 și E03 din
+  `3.Cu-2.py` (dialogul nu se deschide, nici la a doua trimitere), rulate din nou pe proba schimbată.
+- **Easy 3Draw neschimbat** (18.62.0). Versiunea următoare: 18.63.0.
+
+### Reguli și capcane (3.Cu-4)
+
+- **Orice clic în cadrul extensiei care urmează imediat după ce fereastra ei reapare (fila, după altă fereastră) trece prin
+  `clicDupaReaparitie`,** cu gestul în `reapare` când proba vrea ordinea rea; un clic simplu se poate pierde (Chrome îl dă
+  paginii cvs2 până se desenează din nou cadrul). O probă nouă a extensiilor se citește și pentru asta.
+- **Cine schimbă fereastra la un clic din cadru (aici, „Trimite la imprimantă” duce la Imprimanta)** nu pune după clicul forțat
+  o aserțiune despre fereastra extensiei: când clicul forțat ajunge, fereastra a plecat deja.
