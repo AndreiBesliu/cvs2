@@ -638,9 +638,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   tăișului lasă locul judecății exacte a cozii. **Fără lungimea liberă, totul ca înainte, octet cu octet;** nimic pe
   server; otrăvurile 22 / 22, 18 / 18, 14 / 14, 21 / 21, 9 / 9. **Recenzia (47886163259) a găsit o scăpare (ADR 0392
   §5): cu mașina dată și un program pe care simularea nu-l primește, finisarea scutită de tăiș ieșea nejudecată**
-  (`calculCam.ts`); reparată de linie ca 21.A↑c-3 (PR-ul `#157`), la porți. **Valorile mandrinei, ale motorului și
-  lungimea liberă se măsoară pe mașina owner-ului;** până atunci, implicitele din Setări. **Un câmp nou al documentului
-  ia v43.**
+  (`calculCam.ts`); reparată de linie ca 21.A↑c-3 (PR-ul `#157`), unită în `main` pe 07.12 (`44df9d8f`, mai jos).
+  **Valorile mandrinei, ale motorului și lungimea liberă se măsoară pe mașina owner-ului;** până atunci, implicitele din
+  Setări. **Un câmp nou al documentului ia v43.**
+  **21.A↑c-3** gata pe 07.12, unită în `main` pe 07.12 (`44df9d8f`, PR-ul `AndreiBesliu/cvs2#157`): cu c-2, exportul
+  judeca din nou tăișul finisărilor și degroșărilor scutite doar fără mașină în cerere; cu mașina dată, un program pe
+  care simularea nu-l primește (o elice cu V pe aceeași foaie) lăsa judecata fără verdict, iar G-code-ul ieșea. Acum
+  `coliziuniFoii` spune și dacă s-a judecat, iar orice drum fără judecată (fără mașină, fără freze cu lungimea liberă,
+  program nesimulabil) judecă tăișul ca azi: nimic nu trece nejudecat (ADR 0392 §5). Probele întâi
+  (`coliziune.tais3d.test.ts`, căzute pe codul de dinainte); otrăvurile `21.A-c3`, cu ancorele mutate în `21.A-c1` și
+  `21.A-c2`. Recenzia (47922355708, 0,52 $): un mărunțiș, un comentariu, trimis liniei. Documentul rămâne v42.
   **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
   unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
   judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
@@ -685,6 +692,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   încheie, webhook-ul pune în cont abonamentul încă viu al aceluiași client (`abonamenteleClientului`, rezultatul
   `inlocuit`), deci omul nu plătește fără drept. Probele pe emulatoare, scrise întâi; otrăvurile 10 / 10. Stripe-ul
   rămâne cel fals până la 29.A↑b-3 (cheile owner-ului).
+  **Fila Abonamente din `/admin` (ADR 0400 §E, §G, Q9, Q11 b; felia 29.A↑d)** gata pe 07.12, unită în `main` pe 07.12
+  (`1931ef16`, de pe ramura `wip/29.A-abonamente`): în grupul Clienți, după Utilizatori, pentru owner și cine are
+  „Abonamente: administrează”: starea față de Stripe (sincronizat, de reluat, fără Stripe, cu ultima eroare), nivelurile
+  (numele și descrierea în ambele limbi, capabilitățile ca bife, prețul pe lună și pe an în euro, ordinea, vizibil,
+  abonații fiecăruia; „Scoate” oprit cât are abonați), reducerile (codul, procent sau sumă, durata, nivelurile, ziua de
+  sfârșit, folosirile) și istoricul versiunilor (ultimele 20, din `citeste`). Fără catalog în bază, „Pornește de la
+  catalogul de pornire”; nimic salvat fără „Salvează”. O schimbare de capabilități pe un nivel cu abonați întoarce
+  confirmarea (câți sunt, ce câștigă și ce pierd) și se salvează abia după „Confirmă și salvează”. Formularul e pur
+  (`src/admin/abonamente/formular.ts`: prețurile ca text în euro, greșelile pe câmp cu codurile judecății de pe server).
+  Fila stă în pagina `/admin`: 139,8 → 147,7 / 200 kB. Otrăvurile 15 / 15. **Recenzia (47930612569, 0,68 $) a găsit două
+  lucruri importante:** un nivel nou cu id-ul schimbat, apoi încă unul nou, primeau aceeași cheie internă (`nou:${id}`),
+  iar primul se pierdea la prima tastare; fila scria „1 abonați”, iar proba e2e cerea chiar textul greșit. Întoarse
+  liniei ca 29.A↑d-2, înaintea lui 29.A↑e. **29.A↑c-5** gata pe 07.12, unită în `main` pe 07.12 (`7e98768c`, PR-ul
+  `#159`), mărunțișurile recenziei lui c-4 (47897299759): abonamentul care ia locul celui încheiat se alege întâi după
+  drept (activ sau în probă, apoi cu plata întârziată, apoi restul), apoi după capătul perioadei și id; limita „după
+  trei încercări” din plată, care nu se putea atinge, e acum o eroare internă la a doua reverificare; orele lui c-4 în
+  fișă. Otrăvurile `29.A-c5`. Stripe-ul rămâne cel fals până la 29.A↑b-3.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -1348,6 +1372,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   eșantioane; pe X, un ghid vertical în lățimea formelor se refuză (`ghid-x`), nu se sare pe tăcute; la «Desprinde și
   convertește», ghidurile nu se mai desprind. Otrăvurile 30 / 30. Recenzia (47886180309): un lucru important doar în
   oracol și un mărunțiș, făcute de linie ca 10.6↑a-3, la porți împreună cu 10.6↑b (textul în anvelopă).
+  **Textul în anvelopă (ADR 0184, „Textul în anvelopă”; felia 10.6↑b) și 10.6↑a-3** gata pe 07.12, unite în `main` pe
+  07.12 (`f25b7d62`, PR-ul `AndreiBesliu/cvs2#156`). **10.6↑b:** un text ales singur între două ghiduri și deformat cu
+  **Deformează** rămâne text: blocul lui primește `anvelopa` (ghidurile copiate, în sistemul așezării textului,
+  ghidarea, toleranța) și amprenta contururilor deformate; la editare (unealta Text, Aplică), textul se așază drept și
+  trece prin aceeași hartă (`text/inAnvelopa.ts`), iar panoul Text o spune, cu **Scoate din anvelopă**. Doar drept pe
+  foaie, singur, fără curbă și fără altă anvelopă; altfel vectori, ca în 10.6↑a. Blocul se scrie pe firul principal, în
+  `document.converteste` (`model/anvelopaText.ts`; în workerul CAM, valibot ar fi adus +4,1 kB); harta e comună
+  (`hartaGhiduri`, `conturGhid`). Documentul și programul, neschimbate (blocul de text nu e o schemă a documentului).
+  **10.6↑a-3:** oracolul independent alege și el ghidul de jos pe lungime, cu 12 cazuri din sămânță cu ghidurile
+  apropiate, de feluri diferite; proba «Desprinde și convertește» cere numărul din întrebarea surorilor. Recenzia
+  (47915956288, 1,73 $): un mărunțiș, pentru 10.6↑b-2, la cuvântul owner-ului. **Întrebările 5–7 din ADR 0184, la owner,
+  cu recomandarea implementată:** textul rămâne text doar ales singur, drept pe foaie; ghidurile copiate în text la
+  Deformează (nu legate de cele de pe foaie); un text deja în anvelopă, deformat din nou, devine vectori.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2370,6 +2407,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   forțează ordinea rea (clicul pe filă, apoi imediat clicul la mijlocul butonului din cadru), iar `clicDupaReaparitie`
   repetă clicul doar dacă butonul nu l-a primit (`reapare`, opțional). Otrăvurile 4 / 4. Recenzia (47887031011), curată.
   Pachetul, neschimbat (18.62.0; următoarea, 18.63.0).
+  **Manivela cutiei de angrenaje (3.Cy) și podul cu arce (3.Cz), ADR 0284, partea E; Easy 3Draw 18.64.0** gata pe 07.12,
+  pe linia atelierului, la „continua cu felia urmatoare din nota liniei” al owner-ului, unite în `main` pe 07.12
+  (`f997d851`, PR-ul `AndreiBesliu/cvs2#158`). **3.Cy:** în „Construcții gata”, la cutia de angrenaje, „Manivela: Cu
+  manivelă / Fără” (implicit cu): axul de intrare cu un știft în plus, bucșa de la perete, grinda groasă cu gaura de ax
+  în prima gaură și știftul de 3 ca mâner în ultima, în sus; brațul, cel mai lung care, rotit, rămâne la 1 mm de masă (8
+  mm la cutiile cu roți de 24, 16 mm la cele cu roata de 40); fără manivelă, cutia de dinainte, octet cu octet
+  (amprentele în probă). **3.Cz:** al șaselea fel de construcție gata, „Pod cu arce”: arcele 1 × n alăturate, pe masă;
+  puntea, o placă n × W, pe ele; parapetul pe margini; lungimea (4–16), lățimea (3–8), înălțimea arcelor (1–4 cărămizi),
+  bolta înaltă sau joasă; ce iese pe hârtie: deschiderea, înălțimea sub boltă și puntea. Probele, scrise întâi
+  (`trenulet.sabloane.manivela.test.ts`, `trenulet.sabloane.pod.test.ts`, e2e în panou și în engleză); otrăvurile
+  24 / 24 și 19 / 19, din prima. **Un fel nou de construcție gata intră la capătul lui `SABLOANE`** și atinge probele
+  care numără felurile. Doar pachetul extensiei (612 792 octeți); versiunea următoare, 18.65.0.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2914,6 +2963,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, noaptea (unirile 169–173 din cloud): **textul în anvelopă (10.6↑b, cu 10.6↑a-3), tăișul operațiilor 3D
+  judecat și când simularea refuză programul (21.A↑c-3), fila Abonamente din `/admin` (29.A↑d), manivela și podul cu
+  arce din Easy 3Draw (3.Cy, 3.Cz; 18.64.0) și mărunțișurile Abonamentelor (29.A↑c-5), unite în `main`**, în stive
+  (sesiunea principală, `unire-0712r` … `v`). **169** (linia tăierii, `9523c66b`, PR-ul `#156`), unită în `f25b7d62`;
+  **170** (linia frezelor, `77ccc14b`, PR-ul `#157`), unită în `44df9d8f`; **171** (linia Abonamentelor, `5e55dca2`,
+  ramura `wip/29.A-abonamente`), unită în `1931ef16`; **172** (linia atelierului, `3d56602a`, PR-ul `#158`), unită în
+  `f997d851`; **173** (linia Abonamentelor, `1ea5041d`, PR-ul `#159`), unită în `7e98768c`. Porțile: completele
+  47900887717 (169), 47907812499 (170), 47914599740 (171) și 47930002020 (stiva 172–173), verzi; ultimul: unit 12 374
+  (12 362 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 298 / 1 298 și edge-timp 5 / 5, funcțiile pe emulatoare
+  200 / 200, paginile 67 / 67; pornirea 115,6 kB, totalul 1 124,7 / 1 200, `/admin` 147,7 / 200. Recenziile: 10.6↑b
+  (47915956288) și 21.A↑c-3 (47922355708), câte un mărunțiș; 20.1↑e-2 (47897281923), trei mărunțișuri, trimise liniei;
+  29.A↑c-4 (47897299759), trei mărunțișuri, făcute în c-5; **29.A↑d (47930612569), două lucruri importante (cheile
+  ciocnite ale nivelurilor noi, pluralul „1 abonați”), întoarse liniei ca 29.A↑d-2, înaintea lui 29.A↑e**; 3.Cy
+  (47943573318) și 29.A↑c-5 (47943577654), în lucru. Nimic din Abonamente nu atinge pe cineva: Stripe-ul rămâne cel fals
+  până la cheile owner-ului. **La owner:** întrebările 5–7 din ADR 0184 (textul în anvelopă), cu recomandarea
+  implementată; cuvântul pentru 10.6↑b-2; restul listei, neschimbat.
 - 07.12.2026, seara (unirile 163–168 din cloud): **cota de probă din Setări (3.Bh-2), coliziunea cu mandrina și cu
   motorul (21.A↑a…c-2, documentul v42), reparațiile anvelopei (10.6↑a-2), proba imprimantei din Easy 3Draw (3.Cu-4),
   reparațiile importului OBJ și 3MF (20.1↑e-2) și ale Abonamentelor (29.A↑c-4), unite în `main`**, în stive (sesiunea

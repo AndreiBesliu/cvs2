@@ -20367,3 +20367,11 @@ raportat, cu porțile verzi; documentul rămâne v41.”
 - **Probele, scrise întâi:** unitare 3, e2e în panou și în engleză; listele de feluri din probele vechi, la zi.
 - **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; V01, A02 din `3.Cn.py`, mutate și prinse.
 - **Easy 3Draw 18.64.0** (612 792 octeți); împinsă după unirea lui 3.Cy.
+
+## 2026-12-07 — Sesiunea principală: unirile 169–173 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (unește ce se poate). **Started:** 07.12, 21:00. **Completed:** 07.12, 23:35.
+
+- **`f25b7d62`** (10.6↑b, 10.6↑a-3), **`44df9d8f`** (21.A↑c-3), **`1931ef16`** (29.A↑d), **`7e98768c`** (stiva:
+  3.Cy și 3.Cz, 29.A↑c-5), pe completele lor.
+- Recenziile: 10.6↑b și 21.A↑c-3, câte un mărunțiș; 29.A↑d, două lucruri importante, întoarse liniei (29.A↑d-2).
