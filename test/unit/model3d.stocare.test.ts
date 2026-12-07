@@ -30,10 +30,16 @@ test('ce se șterge: rețelele nefolosite și vechi; cele folosite sau puse de c
   assert.deepEqual(modeleDeSters(pastrate, new Set(), acum + 1), [A, B, C]);
 });
 
-test('ușa modelelor: un .stl (orice majuscule) sau tipul MIME al unui STL; altfel nu, iar ușa vectorilor nu-l ia', async () => {
+test('ușa modelelor: un .stl, .obj sau .3mf (orice majuscule) sau tipul MIME al unuia; altfel nu, iar ușa vectorilor nu-l ia', async () => {
   const { esteModel, formatImport } = await import('../../src/io/formatImport.ts');
-  for (const n of ['piesa.stl', 'PIESA.STL', 'a.b.Stl']) assert.ok(esteModel(n, ''), n);
-  for (const tip of ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x.stl-ascii', 'application/vnd.ms-pki.stl']) assert.ok(esteModel('fara-extensie', tip), tip);
-  for (const n of ['piesa.stl.svg', 'stl', 'piesa.obj', 'piesa.svg']) assert.ok(!esteModel(n, ''), n);
+  const { formatModel } = await import('../../src/app/citireModel.ts');
+  for (const n of ['piesa.stl', 'PIESA.STL', 'a.b.Stl', 'piesa.obj', 'PIESA.OBJ', 'piesa.3mf', 'Piesa.3MF']) assert.ok(esteModel(n, ''), n);
+  for (const tip of ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x.stl-ascii', 'application/vnd.ms-pki.stl', 'model/obj', 'model/3mf',
+    'application/vnd.ms-package.3dmanufacturing-3dmodel+xml']) assert.ok(esteModel('fara-extensie', tip), tip);
+  for (const n of ['piesa.stl.svg', 'stl', 'piesa.obj.txt', 'piesa.svg', 'piesa.3mf.zip']) assert.ok(!esteModel(n, ''), n);
   assert.equal(formatImport('piesa.stl', 'model/stl'), null);
+  assert.equal(formatImport('piesa.obj', 'model/obj'), null);
+  assert.equal(formatImport('piesa.3mf', 'model/3mf'), null);
+  // Formatul cititorului, după extensie; fără ea (un STL dat doar cu tipul MIME), al apelantului.
+  assert.deepEqual(['a.stl', 'a.OBJ', 'a.3Mf', 'a.cvd', 'a'].map(formatModel), ['stl', 'obj', '3mf', 'cvd', null]);
 });

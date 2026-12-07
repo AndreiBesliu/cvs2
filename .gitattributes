@@ -16,6 +16,8 @@ test/fixtures/documente/** -text
 *.wmf binary
 *.emf binary
 *.stl binary
+*.obj binary
+*.3mf binary
 *.ttf binary
 *.otf binary
 *.zip binary

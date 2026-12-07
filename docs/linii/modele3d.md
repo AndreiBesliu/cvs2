@@ -172,3 +172,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** în `Vedere3D.tsx`, încărcarea ascultă `pentruIncarcare` (stabil cât modelele rămân la fel), iar
     redesenarea ascultă `reliefuri`; un efect nou care încarcă ceva al modelelor ia lista stabilă, altfel o editare îl anulează.
     O dependență a unui efect nu urmează niciodată starea pe care o schimbă efectul însuși: se ține minte documentul încercat.
+- 07.12: **20.1↑e gata pe ramură**: OBJ și 3MF, cu corpusurile lor; otrăvurile 21 / 21.
+  - **De ținut minte:** `src/model3d/` nu poate importa cititorul `.zip` (`src/extensii/zip.ts`): arhiva 3MF o desface
+    fereastra, workerul primește partea de model. Un format nou își adaugă fixturile în `model3d_corpus.py` și extensia în
+    `.gitattributes` (ca binar: altfel git îi schimbă finalurile de rând). Următoarele în tabel: zonele (20.1↑f), decuparea,
+    placa 20; 3DS, VRML și DXF 3D, mai târziu.

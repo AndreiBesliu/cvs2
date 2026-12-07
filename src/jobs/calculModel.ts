@@ -10,12 +10,17 @@ import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../mode
 import { citesteCvd } from '../model3d/cvd.ts';
 import { intervalZ, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { amprentaRetea, canonic, cutieRetea, type Retea } from '../model3d/retea.ts';
+import { citesteObj } from '../model3d/obj.ts';
 import { citesteStl, type MotivStl } from '../model3d/stl.ts';
+import { citeste3mf } from '../model3d/trimf.ts';
 import { vectoriPlasei, type FelVectori, type GrupVectori } from '../model3d/vectori.ts';
 
 export type CerereModel =
-  /** `cvd`: plasa în dublă precizie trimisă de Easy 3Draw (ADR 0342, felia 3.Ct). */
-  | { readonly tip: 'citeste'; readonly format: 'stl' | 'cvd'; readonly fisier: Uint8Array<ArrayBuffer> }
+  /**
+   * `cvd`: plasa în dublă precizie trimisă de Easy 3Draw (ADR 0342, felia 3.Ct); `obj` și `3mf` (felia 20.1↑e): la 3MF,
+   * doar partea de model (XML), scoasă din arhivă în fereastră (`src/app/citireModel.ts`).
+   */
+  | { readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf'; readonly fisier: Uint8Array<ArrayBuffer> }
   | {
     /**
      * Vectorii unei piese 3D (ADR 0342, felia 3.Ct): plasa (rețeaua canonică, ori plasa dublă a unui `.cvd`), așezată ca
@@ -41,7 +46,11 @@ export const LATURA_PREVIZ = 1024;
 export type RaspunsModel =
   | {
     readonly tip: 'citeste'; readonly ok: true; readonly retea: Retea; readonly amprenta: string;
-    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd';
+    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd' | 'obj' | '3mf';
+    /** Ce s-a sărit, numărat (liniile și punctele unui OBJ, suporturile unui 3MF). */
+    readonly sarite?: number;
+    /** Unitatea scrisă în fișier (3MF), deja aplicată: rețeaua e în mm. */
+    readonly unitate?: string;
     /** Doar la `cvd`: plasa în dublă precizie, la bit, pentru vectori (rețeaua canonică e rotunjită la Float32). */
     readonly plasa?: Float64Array<ArrayBuffer>;
     /** Cutia rețelei, în unitățile fișierului. */
@@ -87,11 +96,11 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns, transfer: [T.buffer, r.T.buffer] };
   }
   if (c.tip === 'citeste') {
-    const r = citesteStl(c.fisier);
+    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier) : citesteStl(c.fisier);
     if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
     const raspuns: RaspunsModel = {
       tip: 'citeste', ok: true, retea: r.T, amprenta: await amprentaRetea(r.T), triunghiuri: r.T.length / 9, scoase: r.scoase, fel: r.fel,
-      cutie: cutieRetea(r.T),
+      cutie: cutieRetea(r.T), ...(r.sarite ? { sarite: r.sarite } : {}), ...(r.unitate === undefined ? {} : { unitate: r.unitate }),
     };
     return { raspuns, transfer: [r.T.buffer] };
   }

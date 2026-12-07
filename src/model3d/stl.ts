@@ -7,11 +7,21 @@ import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.
 
 export type MotivStl = 'format' | 'prea-mare' | 'fara-triunghiuri';
 
-export type StlCitit =
-  | { readonly ok: true; readonly T: Retea; readonly scoase: number; readonly fel: 'binar' | 'ascii' }
+/**
+ * Un model citit (STL; din felia 20.1↑e și OBJ, 3MF): rețeaua canonică, triunghiurile scoase (nefinite, degenerate), felul;
+ * `sarite`: ce s-a sărit, numărat (liniile și punctele unui OBJ, obiectele de suport ale unui 3MF); `unitate`: unitatea
+ * scrisă în fișier (3MF), deja aplicată (rețeaua e atunci în mm).
+ */
+export type ModelCitit =
+  | {
+    readonly ok: true; readonly T: Retea; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'obj' | '3mf';
+    readonly sarite?: number; readonly unitate?: string;
+  }
   | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };
+export type StlCitit = ModelCitit;
 
-export type PlafoaneStl = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number };
+export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number };
+export type PlafoaneStl = PlafoaneModel;
 
 const SPATIU = (b: number): boolean => b === 0x20 || (b >= 0x09 && b <= 0x0d);
 const CUVANT = (b: number): boolean => (b >= 0x30 && b <= 0x39) || (b >= 0x41 && b <= 0x5a) || (b >= 0x61 && b <= 0x7a) || b === 0x5f;
