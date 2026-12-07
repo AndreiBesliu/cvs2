@@ -168,8 +168,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   manualul se schimbă odată cu ea.
 - **21.A↑b-3 gata** (07.12): Setări › Mandrina și motorul (`cncvs2.mandrina`), cu desenul din lateral; modelul pur
   `src/model/mandrina.ts` dă mașina judecății (`masinaColiziune`). Otrăvurile `21.A-b3.py`, 14 / 14.
-- **Urmează:** 21.A↑c (verdictul în export, în workerul CAM: frezele cu lungimea liberă după T, mașina din Setări; refuzul pe
-  relief și model, „Exportă oricum” pe 2D; tăișul exact pe relief și model; manualul).
+- **21.A↑c-1 gata** (07.12): verdictul în export, în workerul CAM (frezele cu lungimea liberă după T, din document; mașina din
+  Setări, în cerere); refuzul cu lista, „Exportă oricum” doar pe 2D, cu aceeași listă; „Toate foile” spune foaia. Otrăvurile
+  `21.A-c1.py`, 19 / 19.
+- **Urmează:** 21.A↑c-2 (tăișul exact pe relief și model, §5: refuzul tăișului înlocuit de judecata cozii; proba e2e pe relief,
+  fără „Exportă oricum”, care prinde și K17 din lista c-1).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

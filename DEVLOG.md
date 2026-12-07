@@ -20190,3 +20190,14 @@ recomandările”).
   implicit”; ținute în browser (`cncvs2.mandrina`); valorile de pornire, doar de început.
 - Modelul pur dă mașina judecății (`masinaColiziune`); judecata nu e chemată încă (21.A↑c).
 - Otrăvurile `21.A-b3.py`, 14 / 14 (C06 prinsă după proba nouă); pornirea neschimbată, totalul +1,2 kB.
+
+## 2026-12-07 — 21.A↑c-1: coliziunea cu mandrina și cu motorul la export (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:25. **Completed:** 07.12, 13:50.
+
+- Workerul CAM judecă programul foii cu frezele care au lungimea liberă (din document, după T) și cu mandrina și motorul din
+  Setări: o atingere oprește exportul, cu lista (operația, ce atinge, T, cât lipsește, unde) și „Du-mă la …”.
+- Pe 2D, „Exportă oricum” trimite înapoi aceeași listă, iar programul iese octet cu octet; pe relief și pe model, fără
+  confirmare. „Toate foile” spune foaia. Manualul, în ambele limbi.
+- Otrăvurile `21.A-c1.py`, 19 / 19 (K18 prinsă după proba motorului); pornirea neschimbată, totalul +3,0 kB (1 115,6 / 1 200).

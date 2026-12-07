@@ -110,9 +110,10 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 | 21.A↑b-1 | Documentul v42 (`lungimeLibera`, `coada`): schema, migrarea, oracolul documentului, corpusul de aur | nu |
 | 21.A↑b-2 | „Frezele mele” (câmpurile, CSV, JSON), copia în proiect (Tăierea, rândurile exportului, nota bibliotecii, „Pune-o înapoi”) | nu |
 | 21.A↑b-3 | Setări › Mandrina și motorul (ținute în browser, `cncvs2.mandrina`) | nu |
-| 21.A↑c | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”), tăișul exact pe relief și model (§5), manualul, e2e | nu (programul, octet cu octet) |
+| 21.A↑c-1 | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”, „Toate foile”), manualul, e2e | nu (programul, octet cu octet) |
+| 21.A↑c-2 | Tăișul exact pe relief și model (§5): coada judecată în locul refuzului tăișului; proba e2e pe relief, fără „Exportă oricum” | nu (programul, octet cu octet) |
 
-## Implementarea (21.A↑a, 21.A↑b-1…b-3)
+## Implementarea (21.A↑a, 21.A↑b-1…b-3, 21.A↑c-1)
 
 - **21.A↑a** (07.12): oracolul independent `test/oracles/coliziune.ts`, apoi judecata pură `src/sim/coliziune.ts` (§2), fără
   interfață.
@@ -126,6 +127,17 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
   motorul și marja, cu marginile închise (diametrele 1–300, înălțimea 1–200, motorul 1–500, marja 0–10 mm) și un desen din
   lateral. Valorile de pornire ale conului (Ø22 jos, Ø32 sus) sunt și ele doar de început. Modelul (`src/model/mandrina.ts`)
   dă mașina judecății cu forma lui `MasinaSim`, fără import din simulare.
+- **21.A↑c-1** (07.12): judecata la export, în workerul CAM (`calculeazaExportul`), după confirmarea ieșirii din foaie și
+  înaintea postului: frezele din document cu lungimea liberă (`frezeColiziune`: după T, de pe orice freză a unei operații; pe
+  același T cu copii diferite, pesimist), mașina din Setări (`ParametriExport.masina`). Fără mașină în cerere (un apel vechi) sau
+  fără nicio freză cu lungimea liberă, nicio judecată. Refuzul (`RaspunsExport` cu `coliziuni` și `confirmabil`) poartă fiecare
+  atingere cu `treiD` (operația e o finisare sau o degroșare, `operatii3D`). Pe 2D, „Exportă oricum” trimite înapoi lista primită
+  (`confirmareColiziuni`), iar exportul trece doar pe exact aceleași atingeri (JSON egal); programul nu se schimbă. Pe relief și
+  pe model, `confirmabil` e fals și nicio listă nu trece. La „Toate foile”, refuzul spune foaia („exportă foaia singură, ca să
+  vezi unde”), ca ieșirea din foaie. În fereastră, blocul `data-testid="coliziune"`: un rând pe atingere (`data-coliziune` =
+  partea), „Du-mă la …” la prima operație, bifa doar pe 2D; Exportă oprit fără ea. **Pe 2D, coada nu poate atinge:** tăișul e
+  judecat înainte (refuzul lui: adâncimea peste tăiș), deci sub tăiș coada stă deasupra feței; coada judecată exact vine în c-2,
+  pe relief și model (§5).
 
 ## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
 
