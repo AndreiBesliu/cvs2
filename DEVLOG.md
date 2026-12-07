@@ -20203,3 +20203,15 @@ recomandările”).
 - Găsit și reparat: o freză care și iese din foaie, și atinge alterna refuzurile; ieșirea bifată pleacă acum și după refuzul
   atingerilor.
 - Otrăvurile `21.A-c1.py`, 21 / 21 (K18 prinsă după proba motorului); pornirea neschimbată, totalul +3,0 kB (1 115,6 / 1 200).
+
+## 2026-12-07 — 21.A↑c-2: tăișul exact pe relief și pe model (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:55. **Completed:** 07.12, 14:20.
+
+- Pe o finisare sau o degroșare cu lungimea liberă și tăișul știute, refuzul pesimist al tăișului lasă locul judecății exacte a
+  cozii, la export; fără mașină în cerere, tăișul ca azi; pe 2D, ca azi.
+- Găsite și reparate: rândul v42 lipsea din probele plajei versiunilor, `Math.hypot` în judecata coliziunii (nucleul
+  simulării), grupul câmpului nou `confirma-coliziune` în harta ferestrei.
+- Otrăvurile `21.A-c2.py`, 9 / 9; cu ea, ADR 0392 are toate feliile, iar rândul 100 din prag e „făcut în cod, netăiat”.
+

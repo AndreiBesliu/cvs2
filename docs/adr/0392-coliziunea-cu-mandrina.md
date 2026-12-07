@@ -113,7 +113,7 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 | 21.A↑c-1 | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”, „Toate foile”), manualul, e2e | nu (programul, octet cu octet) |
 | 21.A↑c-2 | Tăișul exact pe relief și model (§5): coada judecată în locul refuzului tăișului; proba e2e pe relief, fără „Exportă oricum” | nu (programul, octet cu octet) |
 
-## Implementarea (21.A↑a, 21.A↑b-1…b-3, 21.A↑c-1)
+## Implementarea (21.A↑a, 21.A↑b-1…b-3, 21.A↑c-1, 21.A↑c-2)
 
 - **21.A↑a** (07.12): oracolul independent `test/oracles/coliziune.ts`, apoi judecata pură `src/sim/coliziune.ts` (§2), fără
   interfață.
@@ -139,6 +139,11 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
   refuzul atingerilor (workerul judecă întâi ieșirea): altfel, o freză care și iese, și atinge alterna cele două refuzuri. **Pe 2D, coada nu poate atinge:** tăișul e
   judecat înainte (refuzul lui: adâncimea peste tăiș), deci sub tăiș coada stă deasupra feței; coada judecată exact vine în c-2,
   pe relief și model (§5).
+- **21.A↑c-2** (07.12): §5. `refuzTais` primește operațiile scutite (`operatiiTaisExact`: finisările și degroșările ale căror
+  freze au toate lungimea liberă și tăișul), după cheia `piesă/operație` a etichetei; orice etichetă schimbă operația curentă,
+  iar una fără cheie (banca de burghie) o scoate, deci mutările de după ea se judecă pesimist. Lucrarea (`programDinDocument`)
+  le scutește, deci „Arată traseul”, timpul și vederea 3D nu le mai refuză; exportul le judecă exact cu coada (§2). Un export
+  fără mașină în cerere (un apel vechi) judecă din nou tăișul lor ca azi (`frezeDocument`), ca nimic să nu treacă nejudecat.
 
 ## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
 

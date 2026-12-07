@@ -171,8 +171,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
 - **21.A↑c-1 gata** (07.12): verdictul în export, în workerul CAM (frezele cu lungimea liberă după T, din document; mașina din
   Setări, în cerere); refuzul cu lista, „Exportă oricum” doar pe 2D, cu aceeași listă; „Toate foile” spune foaia. Otrăvurile
   `21.A-c1.py`, 21 / 21. Ieșirea din foaie bifată pleacă și după refuzul atingerilor (altfel refuzurile se alternau).
-- **Urmează:** 21.A↑c-2 (tăișul exact pe relief și model, §5: refuzul tăișului înlocuit de judecata cozii; proba e2e pe relief,
-  fără „Exportă oricum”, care prinde și K17 din lista c-1).
+- **21.A↑c-2 gata** (07.12): pe relief și pe model, cu lungimea liberă și tăișul știute, refuzul tăișului lasă locul judecății
+  exacte a cozii, la export; fără mașină în cerere, tăișul ca azi. Otrăvurile `21.A-c2.py`, 9 / 9. Cu ea, ADR 0392 are toate
+  feliile; rândul 100 din prag e „făcut în cod, netăiat”.
+- **Urmează:** nimic pornit; ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
