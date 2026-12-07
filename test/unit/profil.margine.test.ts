@@ -28,7 +28,7 @@ const op = (v: Liber): Liber => ({
 });
 function doc(operatii: readonly Liber[], forma: Liber = { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 0 }): Liber {
   return {
-    schema: 41, rev: 0,
+    schema: 42, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'e', forma, matrice: { ...I, e: 20, f: 20 } }] },

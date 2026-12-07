@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 41;
+export const VERSIUNE_SCHEMA = 42;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -284,11 +284,13 @@ export type OrigineFreza = { id: string; rev: number; [cheie: string]: unknown }
 export type RegimFreza = { turatie: number; avans: number; plonjare: number; [cheie: string]: unknown };
 /**
  * Scula unei operații. Din v27 (ADR 0300 §5): `biblioteca` (originea copiei, fără efect asupra tăierii), `regim` (valorile de
- * lucru ale frezei) și `tais` (lungimea tăișului, mm: o adâncime mai mare e refuzată la export).
+ * lucru ale frezei) și `tais` (lungimea tăișului, mm: o adâncime mai mare e refuzată la export). Din v42 (ADR 0392 §1):
+ * `lungimeLibera` (cât iese freza din mandrină, de la vârf la fața piuliței, mm) și `coada` (diametrul cozii, mm; lipsă = al
+ * frezei), pentru coliziunea cu mandrina și cu motorul; fără `lungimeLibera`, nimic nu se judecă.
  */
 export type Scula = {
   numar: number; nume: string; diametru: number; forma?: FormaSculaDoc;
-  biblioteca?: OrigineFreza; regim?: RegimFreza; tais?: number; [cheie: string]: unknown;
+  biblioteca?: OrigineFreza; regim?: RegimFreza; tais?: number; lungimeLibera?: number; coada?: number; [cheie: string]: unknown;
 };
 export const UNGHI_V_MINIM = 1;
 export const UNGHI_V_MAXIM = 179;
@@ -608,7 +610,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 41; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 42; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

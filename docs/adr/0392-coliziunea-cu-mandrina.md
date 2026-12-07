@@ -48,7 +48,9 @@ Unde stau valorile:
   piuliței) și **diametrul cozii** (implicit, diametrul frezei). În „Frezele mele” ca două câmpuri opționale, în JSON, în CSV și
   în cont (fără schemă nouă acolo: sincronizarea îmbină orice câmp). Pe copia din proiect, ca `tais`: câmpurile opționale
   `lungimeLibera` și `coada` pe orice freză a unei operații (**documentul v42**; migrarea v41 → v42 schimbă doar numărul, iar un
-  v41 care le are deja e o ciocnire);
+  v41 care le are deja e o ciocnire). Ușa judecă doar marginile: `lungimeLibera` în (0, 1 000] (ca adâncimea unei operații),
+  `coada` în (0, 100] (ca diametrul frezei); potrivirea lor (lungimea liberă față de tăiș, coada față de freză) e a judecății
+  de la export;
 - **pe mașină**: mandrina (cilindru sau con, diametrele, înălțimea), motorul (diametrul) și marja, în **Setări › Mandrina și
   motorul**, ținute în browser (`cncvs2.mandrina`), ca banca de burghie (ADR 0309 §2): aceeași piesă se taie pe mașini diferite.
   Valorile de pornire (mandrina Ø 32 × 20 mm, motorul Ø 80 mm, marja 1 mm) sunt doar de început: **se măsoară pe mașina omului**,
