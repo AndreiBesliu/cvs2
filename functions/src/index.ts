@@ -28,6 +28,8 @@ import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
 import { trateazaAbonamentele } from './abonamente/actiuni.ts';
 import { trateazaWebhook } from './abonamente/webhook.ts';
+import { trateazaAbonamentul } from './abonamente/plata.ts';
+import { instantaDinProiect } from './instanta.ts';
 import { memorieNoua, trateazaFonturiGoogle } from './fonturi/google.ts';
 import { REGIUNI } from './regiuni.ts';
 
@@ -152,6 +154,20 @@ export const preferinte = onCall(
 export const administreazaAbonamentele = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 3, memory: '256MiB', timeoutSeconds: 60 },
   async (cerere) => trateazaAbonamentele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
+);
+
+/**
+ * Abonamentul omului (ADR 0400 §B 4, felia 29.A↑c): catalogul pentru panoul „Abonamentul…”, plata (Checkout, cu prețul ales
+ * aici din catalog) și portalul clientului. Fără cheia Stripe încă (29.A↑b-3): catalogul se arată, plata e „indisponibilă”.
+ */
+export const abonament = onCall(
+  { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '256MiB', timeoutSeconds: 30 },
+  async (cerere) => {
+    const origine = cerere.rawRequest.headers.origin;
+    return trateazaAbonamentul(getFirestore(), cerere.auth?.uid ?? null, cerere.auth?.token ?? null, cerere.data, {
+      stripe: null, origine: typeof origine === 'string' ? origine : undefined, instanta: instantaDinProiect(), acum: new Date(),
+    });
+  },
 );
 
 /**
