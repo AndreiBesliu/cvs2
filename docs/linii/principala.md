@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 10:46: liniile repornite** („ok, continua”): Abonamentele (29.A↑c, apoi d, pe emulatoare), „3D din modele”
+  (20.1↑e), atelierul (3.Cx-2). Frezele și tăierea trimit propuneri, pentru owner. Relieful, în pauză. Pe test:
+  `7a45f474` (154–156), proba de fum bună. Completul de noapte rulează pe `7a45f474`.
 - **07.12, 00:01: unirile 154–156 în `main`** (stiva `unire-0612k` ⊂ `l` ⊂ `m`): 3.Cx (`8027e9f1`), 17.C↑e (`f592969e`),
   29.A↑b (`c4785c6c`), fiecare cu completul stivei verde. Pe test: `6de90f0f` (153). La porți: nimic. Abonamentele
   așteaptă cheile Stripe ale owner-ului (29.A↑b-3).
