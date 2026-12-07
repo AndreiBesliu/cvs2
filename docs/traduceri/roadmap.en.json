@@ -165,6 +165,10 @@
       "ro": "Otrăvurile elicelor, rulate din nou pe codul de azi",
       "en": "The propeller mutation lists, rerun on today’s code"
     },
+    "05665356abf70dd5": {
+      "ro": "Mărunțișurile recenziei lui 29.A↑c-4",
+      "en": "Small fixes from the 29.A↑c-4 review"
+    },
     "0576698832e7cabf": {
       "ro": "Roadmap-ul în engleză",
       "en": "The roadmap in English"
@@ -5896,6 +5900,10 @@
     "d9cc034c7bd644f6": {
       "ro": "**Probele cu praguri de timp se măsoară singure** (fără mașină; doar probe și CI; în sesiunea principală, după completul roșu de pe `main`, 46305760705). Pe același cod care trecuse verde cu o oră înainte, proba de viteză a ferestrei exportului a măsurat o tastă de 35 ms la pragul de 30 (local, singură: 8 ms; sub încărcare: până la 20 ms), în același complet în care `degrosare.spec.ts` a trecut de limita ei (3.Ba). Cauza comună: probe sensibile la timp, rulate în paralel cu probe grele (bazinele de workere) pe cele 4 nuclee ale runner-ului. Probele `*.viteza.spec.ts` au acum proiectul lor Playwright, `edge-timp`, iar `npm run e2e` le rulează după celelalte, pe un singur lucrător; pragurile lor rămân cum sunt. Tot aici: limita job-ului complet e 120 de minute (un complet oprit la 90 pe un runner lent, fără nicio probă căzută).",
       "en": "**Tests with time thresholds are measured alone** (no machine; tests and CI only; in the main session, after the red complete run on `main`, 46305760705). On the same code that had gone green an hour earlier, the export window's speed test measured a 35 ms keystroke against the 30 ms threshold (locally, alone: 8 ms; under load: up to 20 ms), in the same run in which `degrosare.spec.ts` went past its limit (3.Ba). The common cause: time-sensitive tests running in parallel with heavy ones (the worker pools) on the runner's 4 cores. The `*.viteza.spec.ts` tests now have their own Playwright project, `edge-timp`, and `npm run e2e` runs them after the others, on a single worker; their thresholds stay as they are. Also here: the complete job's limit is 120 minutes (one complete run was stopped at 90 on a slow runner, with no failed test)."
+    },
+    "d9d12edbf5a506cc": {
+      "ro": "**Mărunțișurile recenziei lui 29.A↑c-4** (47897299759; fără mașină; ADR 0400 §B 5). Înlocuitorul unui abonament ținut și încheiat se alege întâi după drept (activ, în probă), apoi după plata întârziată, apoi după capătul perioadei: unul neplătit cu perioada mai lungă nu mai trece înaintea celui activ. Reverificarea din plată se cere cel mult o dată: limita „după trei încercări”, care nu se putea atinge, e acum o invariantă (eroare internă, în jurnal). Orele lui c-4 din fișă, îndreptate; lista `29.A-c4` spune de ce n-are Y04. Proba întâi: 1 nouă pe webhook (17 acum). Otrăvurile `29.A-c5` 4 / 4, plus martorul.",
+      "en": "**Small fixes from the 29.A↑c-4 review** (47897299759; no machine; ADR 0400 §B 5). The replacement for a held subscription that ended is chosen first by entitlement (active, trialing), then by late payment, then by the end of the period: an unpaid one with a longer period no longer goes before the active one. The re-check in the payment is asked at most once: the “after three tries” limit, which could not be reached, is now an invariant (an internal error, logged). The c-4 hours in the sheet, corrected; the `29.A-c4` list says why it has no Y04. Test first: 1 new on the webhook (17 now). Poisons `29.A-c5` 4 / 4, plus the control."
     },
     "d9d3eb54bd3c9502": {
       "ro": "**Fișa operației ca componentă de sine stătătoare** (fără mașină; ADR 0290, „Implementarea 28.8↑f-3”; încheie 28.8↑f și linia). `FisaOperatie` randează fișa unei operații din `ContextFisa`, iar tipurile rândului și ajutoarele lui pure trec în `src/ui/exportRand.ts`, fără ciclu; Clasicul și Pas cu pas o pot lua. Nimic schimbat pe ecran: spec-urile e2e care deschid exportul, 296 / 296. **Probele:** 3 adăugate (locul fișei, câmpul frezei la conflict, adâncimea în masă); rapidul local 10 123 / 0. **Otrăvurile:** `28.8f3.py`, 7 / 7 (e2e; două scăpate întâi au întărit probele).",

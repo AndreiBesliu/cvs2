@@ -145,11 +145,14 @@ export async function trateazaWebhook(
   const tinutAcum = tinutInainte !== null && tinutInainte !== a.id ? await ctx.stripe.abonament(tinutInainte) : null;
   // Cel ținut se încheie: un alt abonament încă viu al clientului (o dublură ținută ca „abonament-dublu”, ale cărei evenimente
   // Stripe nu le mai trimite) îi ia locul acum, altfel omul ar plăti fără drept până la următorul lui eveniment.
+  // Întâi cel cu drept acum (activ, în probă), apoi cel cu plata întârziată (are grația), apoi restul care încă există; între
+  // ei, capătul perioadei cel mai târziu, apoi id-ul (aceeași alegere la orice ordine a listei din Stripe).
+  const treaptaDrept = (x: AbonamentStripe) => (x.stare === 'active' || x.stare === 'trialing' ? 0 : x.stare === 'past_due' ? 1 : 2);
   const nivelul = (x: AbonamentStripe) => catalog?.niveluri.find((n) => n.stripeProdus !== null && n.stripeProdus === x.produs) ?? null;
   const inlocuitor = tinutInainte === a.id && !abonamentExistent(a)
     ? (await ctx.stripe.abonamenteleClientului(a.client))
       .filter((x) => x.id !== a.id && x.client === a.client && abonamentExistent(x) && x.perioada !== null && nivelul(x) !== null)
-      .sort((x, y) => y.perioadaPanaS - x.perioadaPanaS || (x.id < y.id ? -1 : 1))[0] ?? null
+      .sort((x, y) => treaptaDrept(x) - treaptaDrept(y) || y.perioadaPanaS - x.perioadaPanaS || (x.id < y.id ? -1 : 1))[0] ?? null
     : null;
 
   let scrisAbonament = a.id;

@@ -441,14 +441,17 @@ Recenzia independentă 47855801559 a găsit două lucruri importante și un măr
   deschisă” drept „întoarsă, apoi expirată”: creștea seria și cerea a doua sesiune. Acum, cu seria întoarsă și necăutată
   după întoarcere, tranzacția nu scrie nimic, iar cererea se uită din nou în Stripe (abonamentele vii, apoi sesiunea
   deschisă: același preț, aceeași sesiune; alt preț, o închide) și abia apoi crește seria, cu reverificarea ținută minte pe
-  seria văzută. După trei încercări fără liniște, refuzul de până acum (`aborted`). Proba ține a doua cerere anume între
+  seria văzută. Reverificarea se cere cel mult o dată: după ea, a doua tranzacție vede fie aceeași serie, deja verificată
+  (crește seria), fie alta (aceeași cheie sau refuzul de până acum, `aborted`); o a doua cerere ar fi o invariantă
+  încălcată, deci o eroare internă, în jurnal (29.A↑c-5, recenzia 47897299759). Proba ține a doua cerere anume între
   citirea din Stripe și tranzacție, cu prima sesiune întoarsă între ele, pe același preț și pe alt preț.
 - **Dublura „înghițită” rămânea fără drept.** Cu două abonamente vii, evenimentele celui ne-ținut se țin ca
   `abonament-dublu` și Stripe nu le mai trimite; la încheierea celui ținut, contul trecea pe încheiat, deși celălalt era viu
   (omul plătea fără drept până la următorul eveniment al celuilalt: la anual, până la un an). Acum, când abonamentul ținut se
   încheie, webhook-ul cere abonamentele clientului (`PortStripeWebhook.abonamenteleClientului`, `subscriptions.list` cu
-  `status: 'all'` în 29.A↑b-3) și pune în cont pe cel încă viu, din catalog, al aceluiași client (cel cu perioada cea mai
-  lungă, apoi după id); evenimentul e ținut ca `inlocuit`, cu id-ul înlocuitorului. Fără unul, contul trece pe încheiat, ca
+  `status: 'all'` în 29.A↑b-3) și pune în cont pe cel încă viu, din catalog, al aceluiași client: întâi unul cu drept acum (activ
+  sau în probă), apoi cu plata întârziată (are grația), apoi restul care încă există; între ei, cel cu capătul perioadei
+  cel mai târziu, apoi după id (29.A↑c-5); evenimentul e ținut ca `inlocuit`, cu id-ul înlocuitorului. Fără unul, contul trece pe încheiat, ca
   înainte. Clientul fiecărui abonament se judecă și în webhook, nu doar în adaptor. Lista se cere doar la încheierea celui
   ținut, nu la fiecare eveniment.
 - **Numărul otrăvurilor lui 29.A↑c-3** era 11 plus martorul, nu 12: îndreptat aici, în fișă, în `docs/otravuri.md` și în nota
@@ -478,3 +481,16 @@ Recenzia independentă 47855801559 a găsit două lucruri importante și un măr
   pe emulatoare, iar fila în browser pe emulatoare (`fila-abonamente.emulator.spec.ts`, 3: catalogul de pornire, un preț
   schimbat și o greșeală pe câmp, confirmarea cu abonații, rolul). Otrăvurile `29.A-d`, 15 / 15, plus martorul (D11 scăpată
   întâi: proba ordinii bifelor).
+
+## Mărunțișurile recenziei lui 29.A↑c-4 (29.A↑c-5, 07.12)
+
+Recenzia 47897299759 n-a găsit nimic important; trei mărunțișuri, făcute aici:
+
+- **Înlocuitorul ales după drept.** Abonamentul care ia locul celui ținut și încheiat se alegea doar după capătul perioadei,
+  deci unul neplătit (`unpaid`), cu perioada mai lungă, trecea înaintea unuia activ. Acum: întâi activ sau în probă, apoi cu
+  plata întârziată, apoi restul care încă există; între ei, capătul perioadei, apoi id-ul. Proba întâi, cu patru candidați
+  (neplătit, plata întârziată, în probă, activ) și apoi fără niciunul cu drept.
+- **Limita reverificării din plată.** „După trei încercări” nu se putea atinge: a doua tranzacție nu mai cere reverificarea
+  (vezi mai sus). Limita e acum spusă ca invariantă: o a doua cerere e o eroare internă, în jurnal, nu un `aborted`.
+- **Orele lui 29.A↑c-4 din fișă** se suprapuneau cu ale lui c-3; îndreptate (17:40–19:40). Lista `29.A-c4` spune de ce
+  n-are Y04.

@@ -283,6 +283,28 @@ test('două abonamente vii ale aceluiași cont: contul rămâne pe cel ținut, f
   assert.equal((await evenimentTinut('evt_a3'))?.['abonament'], 'sub_B');
 });
 
+test('înlocuitorul se alege întâi după drept (activ, în probă), apoi după capătul perioadei: nu cel neplătit cu perioada mai lungă', async () => {
+  const s = new StripeFals();
+  s.abonamente.set('sub_A', sub({ id: 'sub_A' }));
+  await trimite(checkout('evt_a', 'om', 'sub_A'), s);
+  s.abonamente.set('sub_A', sub({ id: 'sub_A', stare: 'canceled' }));
+  // Neplătit, cu perioada cea mai lungă: există în Stripe, dar n-are drept.
+  s.abonamente.set('sub_U', sub({ id: 'sub_U', stare: 'unpaid', perioadaPanaS: 1_900_000_000 }));
+  s.abonamente.set('sub_P', sub({ id: 'sub_P', stare: 'past_due', perioadaPanaS: 1_890_000_000 }));
+  // Cu drept: cel în probă se termină mai devreme decât cel activ, deci câștigă cel activ.
+  s.abonamente.set('sub_T', sub({ id: 'sub_T', stare: 'trialing', perioadaPanaS: 1_799_000_000 }));
+  s.abonamente.set('sub_B', sub({ id: 'sub_B', produs: 'prod_hobby', perioada: 'luna', perioadaPanaS: 1_800_000_000 }));
+  const r = await trimite(eveniment('evt_a2', 'customer.subscription.deleted', { id: 'sub_A', customer: 'cus_om' }), s);
+  assert.match(r.corp, /"inlocuit"/);
+  assert.equal((await cont())['stripe'].abonament, 'sub_B');
+  // Fără niciunul cu drept: tot unul care există, cel cu plata întârziată înaintea celui neplătit (are grația).
+  s.abonamente.set('sub_B', sub({ id: 'sub_B', stare: 'canceled' }));
+  s.abonamente.set('sub_T', sub({ id: 'sub_T', stare: 'canceled' }));
+  const r2 = await trimite(eveniment('evt_b2', 'customer.subscription.deleted', { id: 'sub_B', customer: 'cus_om' }), s);
+  assert.match(r2.corp, /"inlocuit"/);
+  assert.equal((await cont())['stripe'].abonament, 'sub_P');
+});
+
 test('cel ținut se încheie, fără alt abonament viu (sau doar cu unul din afara catalogului): contul trece pe încheiat', async () => {
   const s = new StripeFals();
   s.abonamente.set('sub_A', sub({ id: 'sub_A' }));
