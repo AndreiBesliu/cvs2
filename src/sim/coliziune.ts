@@ -181,9 +181,11 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
   const judecaBucata = (U: Unealta, ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag: number): void => {
     const P = U.parti!;
     const zMin = Math.min(az, bz);
+    // Părțile care pot coborî sub fața plăcii pe bucata asta (filtrul, pe parte), cea mai lată și cea mai joasă dintre ele.
+    const parti = P.filter((q) => zMin < -(q.jos - m));
+    if (parti.length === 0) return;
     let rq = 0, josMin = Infinity;
-    for (const q of P) if (zMin < -(q.jos - m)) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }
-    if (rq === 0) return;
+    for (const q of parti) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }
     const pad = pad0 + sag;
     rq += m + pad;
     const prag = zMin + josMin - m;
@@ -192,8 +194,7 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
     const i0 = Math.max(0, Math.floor((cx0 - F.x0) / F.celula)), i1 = Math.min(F.nx - 1, Math.floor((cx1 - F.x0) / F.celula));
     const j0 = Math.max(0, Math.floor((cy0 - F.y0) / F.celula)), j1 = Math.min(F.ny - 1, Math.floor((cy1 - F.y0) / F.celula));
     if (i0 > i1 || j0 > j1) return;
-    // Cheile atingerilor bucății (o parte, pe operația și elementul de acum) și părțile care pot coborî sub față.
-    const parti = P.filter((q) => zMin < -(q.jos - m));
+    // Cheile atingerilor bucății (o parte, pe operația și elementul de acum).
     const chei = parti.map((q) => `${U.numar}|${operatie ?? ''}|${element ?? ''}|${q.parte}`);
     const cel = F.celula, umbra = (cel * SH_LAT * Math.SQRT2) / 2;
     const vii: number[] = [];

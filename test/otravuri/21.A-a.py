@@ -23,8 +23,7 @@ o('A04', C, "  out.push({ parte: 'motorul', jos: L + H, sus: Infinity, raza: () 
   "  out.push({ parte: 'motorul', jos: L, sus: Infinity, raza: () => rm, rMax: rm });", 'u', 'motorul pornește de la fața piuliței, nu de deasupra ei')
 o('A05', C, "    out.push({ parte: 'coada', jos: a.tais, sus: L, raza: () => rc, rMax: rc });",
   "    out.push({ parte: 'coada', jos: L, sus: L, raza: () => rc, rMax: rc });", 'u', 'coada începe la lungimea liberă, nu la tăiș')
-o('A06', C, '    for (const q of P) if (zMin < -(q.jos - m)) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }',
-  '    for (const q of P) if (zMin < -q.jos) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }', 'u',
+o('A06', C, '    const parti = P.filter((q) => zMin < -(q.jos - m));', '    const parti = P.filter((q) => zMin < -q.jos);', 'u',
   'marja uitată în filtrul bucății: o parte se judecă abia sub fața ei, nu cu marja')
 o('A07', C, '              const lipsa = v - (z + q.jos - m);', '              const lipsa = v - (z + q.jos);', 'u', 'cât lipsește, fără marjă')
 o('A08', C, '              const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);', '              const t = zlo <= zhi ? lo : hi, z = Math.max(zlo, zhi);', 'u',

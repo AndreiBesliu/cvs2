@@ -82,6 +82,9 @@ test('buzunarul adânc 20 × 20 × 30: mandrina lipsește cu 6; de 50: motorul c
   const r30 = judeca(60, program(PLATA6, b30), { 1: { lungime: 25 } });
   assert.deepEqual(maxime(r30), { mandrina: 6 });
   caOracolul(60, [{ bucati: b30, scula: PLATA6, a: { lungime: 25 } }], MASINA, r30);
+  // Fără coadă, mandrina e partea cea mai joasă: prima atingere vine în plonjarea treptei de −30, imediat sub −24 (marja).
+  const prima = r30.judecata ? r30.atingeri.find((x) => x.parte === 'mandrina')!.prima : null;
+  assert.ok(prima && prima.z < -24 && prima.z >= -25.01, JSON.stringify(prima));
   const b50 = bucatiBuzunar({ cx: 30, cy: 30, latura: 20, adancime: 50, pas: 10, R: 3, peste: 3 });
   const r50 = judeca(60, program(PLATA6, b50), { 1: { lungime: 25 } });
   assert.deepEqual(maxime(r50), { mandrina: 26, motorul: 6 });

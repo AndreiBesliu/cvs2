@@ -34,6 +34,9 @@ test('plonjarea la −30 în placa plină: coada (tăiș 10) lipsește cu 21, ma
   const prima = r.prime.find((a) => a.parte === 'mandrina')!;
   assert.ok(prima.la[2] < -24 && prima.la[2] > -24.2, `prima atingere la ${prima.la[2]}`);
   assert.ok(prima.lipsa >= 0 && prima.lipsa < 0.2);
+  // Prima atingere a cozii: imediat sub −9 (filtrul ei: z < 0 − (10 − 1)).
+  const primaCoada = r.prime.find((a) => a.parte === 'coada')!;
+  assert.ok(primaCoada.la[2] < -9 && primaCoada.la[2] > -9.2, `prima atingere a cozii la ${primaCoada.la[2]}`);
 });
 
 test('fără tăiș, coada nu se judecă; cu L = 35, mandrina rămâne deasupra feței', () => {
