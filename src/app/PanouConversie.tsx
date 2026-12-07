@@ -19,7 +19,8 @@ mesaje.catch(() => undefined);
 /**
  * Panoul Convertește (ADR 0180 §8, §9, §10, §11; feliile 10.3↑d și 10.3↑e), adus la cerere din extensia barei: **Arce în locul
  * curbelor** (cu „și liniile scurte care stau pe un cerc”), **Netezește** (cu „Păstrează liniile mai lungi de”), **În cerc** și
- * **În dreptunghi** („doar dacă e”, la toleranța rândului, sau cu mărimea dată), fiecare cu butonul lui. Calculul e al workerului CAM, pe documentul din clipa clicului; conversia se aplică
+ * **În dreptunghi** („doar dacă e”, la toleranța rândului, sau cu mărimea dată) și **Anvelopă** (ADR 0184, felia 10.6↑a: între
+ * ultimele două forme alese, pe lungimea lor sau pe X), fiecare cu butonul lui. Calculul e al workerului CAM, pe documentul din clipa clicului; conversia se aplică
  * prin acțiunea `document.converteste`, într-un pas de anulare, doar dacă desenul nu s-a schimbat între timp. Panoul spune ce
  * s-a făcut (formele, curbele, arcele, abaterea cea mai mare) și de ce au rămas celelalte.
  */
@@ -44,8 +45,10 @@ function textRezultat(c: CerereConversie, r: Extract<RezultatConversie, { ok: tr
   const n = String(r.convertite), a = numar(r.abatere, virgula);
   const dat = (c.fel === 'cerc' && c.diametru !== null) || (c.fel === 'dreptunghi' && c.marime !== null);
   const parti = [r.convertite === 0
-    ? t(c.fel === 'arce' ? (c.linii ? 'editare.conversie.nimic.arce-linii' : 'editare.conversie.nimic.arce') : c.fel === 'netezire' ? 'editare.conversie.nimic.netezire' : 'editare.conversie.nimic')
-    : c.fel === 'arce'
+    ? t(c.fel === 'arce' ? (c.linii ? 'editare.conversie.nimic.arce-linii' : 'editare.conversie.nimic.arce') : c.fel === 'netezire' ? 'editare.conversie.nimic.netezire' : c.fel === 'anvelopa' ? 'editare.conversie.nimic.anvelopa' : 'editare.conversie.nimic')
+    : c.fel === 'anvelopa'
+      ? t('editare.conversie.gata.anvelopa', { n, curbe: String(r.curbe), linii: String(r.linii), a })
+      : c.fel === 'arce'
       ? t('editare.conversie.gata.arce', { n, curbe: String(r.curbe), arce: String(r.arce), linii: String(r.linii), a })
       : c.fel === 'netezire'
         ? t('editare.conversie.gata.netezire', { n, linii: String(r.linii), curbe: String(r.curbe), a })
@@ -55,7 +58,7 @@ function textRezultat(c: CerereConversie, r: Extract<RezultatConversie, { ok: tr
     if (r.abatereMinima !== null) parti.push(t('editare.conversie.abatere-minima', { a: numar(r.abatereMinima, virgula) }));
   }
   if (r.operatie > 0) parti.push(t('editare.conversie.operatie', { n: String(r.operatie) }));
-  const sarite = c.fel === 'arce' ? 'editare.conversie.sarite.arce' : c.fel === 'netezire' ? 'editare.conversie.sarite.netezire' : 'editare.conversie.sarite';
+  const sarite = c.fel === 'arce' ? 'editare.conversie.sarite.arce' : c.fel === 'netezire' ? 'editare.conversie.sarite.netezire' : c.fel === 'anvelopa' ? 'editare.conversie.sarite.anvelopa' : 'editare.conversie.sarite';
   if (r.sarite > 0) parti.push(t(sarite, { n: String(r.sarite) }));
   return parti.join(' ');
 }
@@ -75,6 +78,8 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
   const [linii, setLinii] = useState(true);
   const [tolNetezire, setTolNetezire] = useState(() => textNumar(0.01, virgula));
   const [pastreaza, setPastreaza] = useState(() => textNumar(5, virgula));
+  const [ghidare, setGhidare] = useState<'lungime' | 'x'>('lungime');
+  const [tolAnvelopa, setTolAnvelopa] = useState(() => textNumar(0.01, virgula));
   const [modCerc, setModCerc] = useState<'daca' | 'diametru'>('daca');
   const [tolCerc, setTolCerc] = useState(() => textNumar(0.1, virgula));
   const [diametru, setDiametru] = useState(() => textNumar(8, virgula));
@@ -97,6 +102,10 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
   const tn = toleranta(tolNetezire), lp = marime(pastreaza);
   const cerereNetezire: CerereConversie | null = tn === null || lp === null ? null : { fel: 'netezire', alese, toleranta: tn, pastreaza: lp };
   const motivNetezire = tn === null ? t('editare.conversie.motiv.toleranta') : lp === null ? t('editare.conversie.motiv.valoare') : null;
+  // Anvelopa (ADR 0184): ultimele două forme alese sunt ghidurile, deci cere cel puțin trei.
+  const tv = toleranta(tolAnvelopa);
+  const cerereAnvelopa: CerereConversie | null = tv === null || selectie.length < 3 ? null : { fel: 'anvelopa', alese, toleranta: tv, ghidare };
+  const motivAnvelopa = selectie.length < 3 ? t('editare.conversie.anvelopa.motiv') : tv === null ? t('editare.conversie.motiv.toleranta') : null;
   const cerereCerc: CerereConversie | null = modCerc === 'daca'
     ? (tc === null ? null : { fel: 'cerc', alese, toleranta: tc, diametru: null })
     : (d === null ? null : { fel: 'cerc', alese, toleranta: TOLERANTA_MAXIMA, diametru: d });
@@ -186,6 +195,28 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
         {motivNetezire ? <p className="motiv-retea">{motivNetezire}</p> : null}
         <div className="butoane-retea">
           <button type="button" data-conversie="netezire" disabled={!cerereNetezire || opreste} onClick={() => { ruleaza(cerereNetezire); }}>{t('editare.conversie.netezire.buton')}</button>
+        </div>
+      </fieldset>
+      <fieldset className="campuri-taiere">
+        <legend>{t('editare.conversie.anvelopa')}</legend>
+        <p className="stare-taiere">{t('editare.conversie.anvelopa.text')}</p>
+        <label className="bifa-taiere" title={t('editare.conversie.anvelopa.lungime.titlu')}>
+          <input type="radio" name="conversie-anvelopa" checked={ghidare === 'lungime'} data-conversie="anvelopa-lungime" onChange={() => { setGhidare('lungime'); }} />
+          <span>{t('editare.conversie.anvelopa.lungime')}</span>
+        </label>
+        <label className="bifa-taiere" title={t('editare.conversie.anvelopa.x.titlu')}>
+          <input type="radio" name="conversie-anvelopa" checked={ghidare === 'x'} data-conversie="anvelopa-x" onChange={() => { setGhidare('x'); }} />
+          <span>{t('editare.conversie.anvelopa.x')}</span>
+        </label>
+        <label className="rand-taiere" title={t('editare.conversie.toleranta.titlu')}>
+          <span aria-hidden="true" />
+          <span>{t('editare.conversie.toleranta')}</span>
+          {camp(tolAnvelopa, setTolAnvelopa, 'toleranta-anvelopa', t('editare.conversie.toleranta'))}
+          <span>mm</span>
+        </label>
+        {motivAnvelopa ? <p className="motiv-retea">{motivAnvelopa}</p> : null}
+        <div className="butoane-retea">
+          <button type="button" data-conversie="anvelopa" disabled={!cerereAnvelopa || opreste} onClick={() => { ruleaza(cerereAnvelopa); }}>{t('editare.conversie.anvelopa.buton')}</button>
         </div>
       </fieldset>
       <fieldset className="campuri-taiere">
