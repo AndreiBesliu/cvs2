@@ -10,31 +10,39 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { judecaCampulO, asazaO } from '../oracles/model3d.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
-import { citesteStl } from '../../src/model3d/stl.ts';
+import { citesteFisierModel, formatModel } from '../../src/app/citireModel.ts';
 import { asaza, type Asezare3D } from '../../src/model3d/asezare.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 
 const DOSAR = new URL('../fixtures/model3d/', import.meta.url);
 type Caz = { asezare: Asezare3D; marime: [number, number, number]; puncte: Array<[number, number, number]> };
 type Fisier = {
-  nume: string; fel: 'binar' | 'ascii'; triunghiuri: number; scoase: number; amprenta: string;
+  nume: string; fel: 'binar' | 'ascii' | 'obj' | '3mf'; triunghiuri: number; scoase: number; amprenta: string; sarite?: number; unitate?: string;
   hartie: { cutie: [[number, number, number], [number, number, number]] }; cazuri: Caz[];
 };
 const ASTEPTAT = JSON.parse(readFileSync(new URL('asteptat.json', DOSAR), 'utf8')) as { fisiere: Fisier[]; refuzate: Array<{ nume: string; motiv: string }> };
 const octeti = (nume: string): Uint8Array => new Uint8Array(readFileSync(new URL(nume, DOSAR)));
+/** Fișierul, citit pe drumul aplicației (formatul din nume; 3MF dezarhivat, apoi cititorul formatului). */
+async function citeste(nume: string) {
+  const f = formatModel(nume);
+  assert.ok(f !== null && f !== 'cvd', nume);
+  return citesteFisierModel(f, octeti(nume));
+}
 
-test('corpusul STL: fiecare fișier din dosar e în asteptat.json, și invers', () => {
+test('corpusul: fiecare fișier din dosar e în asteptat.json, și invers', () => {
   const scrise = [...ASTEPTAT.fisiere.map((f) => f.nume), ...ASTEPTAT.refuzate.map((f) => f.nume), 'asteptat.json'].sort();
   assert.deepEqual(readdirSync(DOSAR).sort(), scrise);
   assert.ok(ASTEPTAT.fisiere.length >= 8 && ASTEPTAT.refuzate.length >= 4);
 });
 
-test('corpusul STL: felul, triunghiurile, cele scoase, amprenta și cutia de pe hârtie', async () => {
+test('corpusul (STL, OBJ, 3MF): felul, triunghiurile, cele scoase și sărite, unitatea, amprenta și cutia de pe hârtie', async () => {
   let scoase = 0;
   for (const f of ASTEPTAT.fisiere) {
-    const r = citesteStl(octeti(f.nume));
+    const r = await citeste(f.nume);
     assert.ok(r.ok, f.nume);
     assert.equal(r.fel, f.fel, f.nume);
+    assert.equal(r.sarite ?? 0, f.sarite ?? 0, `${f.nume}: sărite`);
+    assert.equal(r.unitate, f.unitate, `${f.nume}: unitatea`);
     assert.equal(r.T.length / 9, f.triunghiuri, f.nume);
     assert.equal(r.scoase, f.scoase, f.nume);
     assert.equal(await amprentaRetea(r.T), f.amprenta, f.nume);
@@ -44,21 +52,22 @@ test('corpusul STL: felul, triunghiurile, cele scoase, amprenta și cutia de pe 
     }
     scoase += f.scoase;
   }
-  assert.equal(scoase, 3, 'corpusul are și triunghiuri de scos');
+  assert.equal(scoase, 4, 'corpusul are și triunghiuri de scos');
+  assert.ok(ASTEPTAT.fisiere.filter((f) => f.fel === 'obj').length >= 3 && ASTEPTAT.fisiere.filter((f) => f.fel === '3mf').length >= 3);
 });
 
-test('corpusul STL: fișierele refuzate, fiecare cu motivul lui', () => {
+test('corpusul: fișierele refuzate, fiecare cu motivul lui', async () => {
   for (const f of ASTEPTAT.refuzate) {
-    const r = citesteStl(octeti(f.nume));
+    const r = await citeste(f.nume);
     assert.ok(!r.ok, f.nume);
     assert.equal(r.motiv, f.motiv, f.nume);
   }
 });
 
-test('corpusul STL: mărimea fiecărei așezări e cea a lui trimesh, iar câmpul nu e sub niciun punct al suprafeței', () => {
+test('corpusul: mărimea fiecărei așezări e cea a lui trimesh, iar câmpul nu e sub niciun punct al suprafeței', async () => {
   let cazuri = 0, puncte = 0;
   for (const f of ASTEPTAT.fisiere) {
-    const r = citesteStl(octeti(f.nume));
+    const r = await citeste(f.nume);
     assert.ok(r.ok);
     for (const caz of f.cazuri) {
       const nume = `${f.nume} ${JSON.stringify(caz.asezare)}`, a = asaza(r.T, caz.asezare);
@@ -80,9 +89,9 @@ test('corpusul STL: mărimea fiecărei așezări e cea a lui trimesh, iar câmpu
   assert.ok(cazuri >= 20 && puncte > 4000, `${cazuri} cazuri, ${puncte} de puncte`);
 });
 
-test('corpusul STL: un câmp care nu vede pereții (ca eșantionul în nod, respins de ADR 0012) cade sub punctele suprafeței', () => {
+test('corpusul STL: un câmp care nu vede pereții (ca eșantionul în nod, respins de ADR 0012) cade sub punctele suprafeței', async () => {
   // Controlul negativ al probei de mai sus, pe trepte.
-  const f = ASTEPTAT.fisiere.find((x) => x.nume === 'trepte.stl')!, r = citesteStl(octeti(f.nume));
+  const f = ASTEPTAT.fisiere.find((x) => x.nume === 'trepte.stl')!, r = await citeste(f.nume);
   assert.ok(r.ok);
   const caz = f.cazuri[0]!, c = 2.5, camp = campConservativ(r.T, caz.asezare, c);
   // Îl facem din câmpul bun, coborând fiecare celulă la minimul vecinelor ei (ce dă un eșantion care nu vede peretele).

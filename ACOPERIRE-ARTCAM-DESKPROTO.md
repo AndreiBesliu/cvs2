@@ -85,7 +85,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 ## D. Prelucrare 3D a modelelor
 | Capabilitate | Sursă | Etapă | Stare | Commit |
 |---|---|---|---|---|
-| Import 3D din rețele de triunghiuri: STL, OBJ, 3MF, 3DS, VRML, DXF 3D; poziționare, scalare, oglindire, rotire, alegerea feței | S+D | v1 | de făcut | — |
+| Import 3D din rețele de triunghiuri: STL, OBJ, 3MF, 3DS, VRML, DXF 3D; poziționare, scalare, oglindire, rotire, alegerea feței | S+D | v1 | în lucru (STL, OBJ, 3MF, așezarea: gata; 3DS, VRML, DXF 3D: de făcut) | 20.1↑c, 20.1↑e |
 | Import de modele cu suprafețe exacte: IGES, STEP, 3DM, Parasolid, SolidWorks, Inventor și altele (rând nou) | S | mai | de făcut | — |
 | Degroșare 3D (în trepte Z) | S+D | v1 | în lucru: pe reliefuri, făcută pe 26.11 (ADR 0313, documentul v30): treptele Z cu pasul, pe liniile paralele ale finisării, cu adaosul pentru finisare, freza plată, rolul „Relief 3D”; netăiată încă pe lemn (placa reliefului); pe modelele 3D importate, după importul lor | a3f8f8f0, 69783c5a, 7b1856c2 |
 | Finisare paralelă (la orice unghi) | S+D | v1 | în lucru: pe reliefuri, făcută pe 25.11 (ADR 0312, documentul v29): liniile paralele la orice unghi, cu bila, freza plată sau V-ul, trecerile pe Z cel mult cât pasul; netăiată încă pe lemn (placa reliefului); pe modelele 3D importate, după importul lor | f7ca20b6 |

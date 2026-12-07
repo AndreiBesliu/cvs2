@@ -23,6 +23,8 @@ import math
 import os
 import struct
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 
 import numpy as np
 import trimesh
@@ -95,6 +97,169 @@ def stl_ascii(t, nume='corpus', sfarsit='\n'):
         r += ['  endloop', ' endfacet']
     r += ['endsolid ' + nume, '']
     return sfarsit.join(r).encode('ascii')
+
+
+# ── OBJ și 3MF: scriitorii (felia 20.1↑e, ADR 0350 §5, ADR 0351 §1) ─────────────────────────────────────────────────────
+
+P_CUB = [(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (10.0, 10.0, 0.0), (0.0, 10.0, 0.0), (0.0, 0.0, 10.0), (10.0, 0.0, 10.0), (10.0, 10.0, 10.0), (0.0, 10.0, 10.0)]
+FETE_CUB = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+
+
+def evantai(varfuri, fete):
+    """Triunghiurile fețelor (indici de la 0), împărțite în evantai din primul vârf: (a, b, c), (a, c, d), …"""
+    t = []
+    for f in fete:
+        for k in range(1, len(f) - 1):
+            t.append(varfuri[f[0]] + varfuri[f[k]] + varfuri[f[k + 1]])
+    return t
+
+
+def obj_cub():
+    """Cubul, ca OBJ cu de toate: comentarii, `mtllib`, `o`, `vt`, `vn`, `usemtl`, `s`, fețe cu `v/vt/vn`, `v//vn`, `v` și
+    `v/vt` (o formă pe față, cum cere formatul)."""
+    r = ['# cubul corpusului', 'mtllib cub.mtl', 'o cub']
+    r += ['v %r %r %r' % p for p in P_CUB]
+    r += ['vt 0 0', 'vt 1 0', 'vn 0 0 -1', 'vn 0 0 1', 'usemtl lemn', 's off']
+    forme = ['%d/1/1', '%d//2', '%d', '%d/2']
+    for k, f in enumerate(FETE_CUB):
+        r.append('f ' + ' '.join(forme[k % 4] % (i + 1) for i in f))
+    return ('\n'.join(r) + '\n').encode('ascii')
+
+
+P_TETRA = [(0.0, 0.0, 0.0), (4.0, 0.0, 0.0), (0.0, 3.0, 0.0), (0.0, 0.0, 2.0)]
+FETE_TETRA = [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)]
+
+
+def obj_tetra():
+    """Tetraedrul, cu CRLF, coordonata w, indici negativi (fiecare față după vârfurile ei) și o linie și un punct, sărite."""
+    r, n = ['g tetraedru'], 0
+    for k, p in enumerate(P_TETRA):
+        r.append('v %r %r %r 1.0' % p)
+        n += 1
+    r += ['l 1 2', 'p 3']
+    for f in FETE_TETRA:
+        r.append('f ' + ' '.join(str(i - n) for i in f))
+    return ('\r\n'.join(r) + '\r\n').encode('ascii')
+
+
+def hexagon():
+    """Un hexagon regulat (raza 10, vârfurile la miimi), o singură față, și un triunghi fără arie (trei puncte în linie)."""
+    v = [(round(10 * math.cos(math.pi * k / 3), 3), round(10 * math.sin(math.pi * k / 3), 3), 0.0) for k in range(6)]
+    v += [(0.0, 0.0, 1.0), (1.0, 0.0, 1.0), (2.0, 0.0, 1.0)]
+    return v, [(0, 1, 2, 3, 4, 5), (6, 7, 8)]
+
+
+def obj_hexagon():
+    v, fete = hexagon()
+    r = ['v %r %r %r' % p for p in v] + ['f ' + ' '.join(str(i + 1) for i in f) for f in fete]
+    return ('\n'.join(r) + '\n').encode('ascii')
+
+
+NS_3MF = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
+TIPURI_3MF = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+              '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>\n')
+
+
+def rels_3mf(tinta='/3D/3dmodel.model'):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="%s" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+            '</Relationships>\n' % tinta)
+
+
+def obiect_mesh(id, varfuri, fete, tip='model'):
+    vs = ''.join('<vertex x="%r" y="%r" z="%r"/>' % p for p in varfuri)
+    ts = ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % t for t in fete)
+    return '<object id="%d" type="%s"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>' % (id, tip, vs, ts)
+
+
+def model_3mf(unitate, obiecte, articole, inainte=''):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n%s<model unit="%s" xml:lang="en-US" xmlns="%s">\n<resources>%s</resources>\n'
+            '<build>%s</build>\n</model>\n' % (inainte, unitate, NS_3MF, ''.join(obiecte), ''.join(articole))).encode('utf-8')
+
+
+def arhiva_3mf(intrari, comprima):
+    """Arhiva (intrările în ordine, data fixă), stocată sau cu deflate."""
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, 'w') as z:
+        for nume, date in intrari:
+            info = zipfile.ZipInfo(nume, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED if comprima else zipfile.ZIP_STORED
+            z.writestr(info, date)
+    return b.getvalue()
+
+
+def pachet_3mf(model, comprima=False, cale='3D/3dmodel.model'):
+    return arhiva_3mf([('[Content_Types].xml', TIPURI_3MF.encode()), ('_rels/.rels', rels_3mf('/' + cale).encode()), (cale, model)], comprima)
+
+
+def tri_fete(fete):
+    """Triunghiurile unei liste de fețe cu patru vârfuri, ca indici (evantaiul)."""
+    return [t for f in fete for t in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))]
+
+
+def cutie_varfuri(x0, y0, z0, x1, y1, z1):
+    return [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+
+
+UNITATI_3MF = {'micron': 0.001, 'millimeter': 1.0, 'centimeter': 10.0, 'inch': 25.4, 'foot': 304.8, 'meter': 1000.0}
+
+
+def transforma(m, p):
+    """Un vârf prin matricea 3MF (12 numere, vectorul rând): x' = x·m00 + y·m10 + z·m20 + m30, în ordinea asta."""
+    x, y, z = p
+    return (x * m[0] + y * m[3] + z * m[6] + m[9], x * m[1] + y * m[4] + z * m[7] + m[10], x * m[2] + y * m[5] + z * m[8] + m[11])
+
+
+def triunghiuri_3mf(model):
+    """Al doilea cititor al lui 3dmodel.model (ElementTree, din biblioteca standard): articolele construcției în ordine,
+    componentele în adâncime, transformările aplicate pe rând, din interior spre afară, apoi unitatea; obiectele de suport
+    sărite, numărate."""
+    rad = ET.fromstring(model)
+    u = UNITATI_3MF[rad.get('unit', 'millimeter')]
+    q = lambda n: '{%s}%s' % (NS_3MF, n)
+    obiecte = {o.get('id'): o for o in rad.find(q('resources')).findall(q('object'))}
+    t, sarite = [], [0]
+
+    def mat(s):
+        return [float(x) for x in s.split()] if s else None
+
+    def din(id, lant):
+        o = obiecte[id]
+        if o.get('type', 'model') in ('support', 'solidsupport'):
+            sarite[0] += 1
+            return
+        m = o.find(q('mesh'))
+        if m is not None:
+            vs = [(float(v.get('x')), float(v.get('y')), float(v.get('z'))) for v in m.find(q('vertices')).findall(q('vertex'))]
+            for tr in m.find(q('triangles')).findall(q('triangle')):
+                tri = []
+                for k in ('v1', 'v2', 'v3'):
+                    p = vs[int(tr.get(k))]
+                    for mm in lant:
+                        p = transforma(mm, p)
+                    tri += [c * u for c in p]
+                t.append(tuple(tri))
+        c = o.find(q('components'))
+        if c is not None:
+            for comp in c.findall(q('component')):
+                mm = mat(comp.get('transform'))
+                din(comp.get('objectid'), ([mm] if mm else []) + lant)
+
+    for it in rad.find(q('build')).findall(q('item')):
+        mm = mat(it.get('transform'))
+        din(it.get('objectid'), [mm] if mm else [])
+    return t, sarite[0], rad.get('unit', 'millimeter')
+
+
+MODEL_CUB = model_3mf('millimeter', [obiect_mesh(1, P_CUB, tri_fete(FETE_CUB))], ['<item objectid="1"/>'])
+MODEL_COMPONENTE = model_3mf('centimeter', [
+    obiect_mesh(1, cutie_varfuri(0.0, 0.0, 0.0, 2.0, 1.0, 0.5), tri_fete(FETE_CUB)),
+    '<object id="2" type="model"><components><component objectid="1"/>'
+    '<component objectid="1" transform="0 1 0 -1 0 0 0 0 1 3.5 0.25 0"/></components></object>',
+    obiect_mesh(3, cutie_varfuri(5.0, 5.0, 0.0, 6.0, 6.0, 1.0), tri_fete(FETE_CUB), 'support'),
+], ['<item objectid="2" transform="1 0 0 0 1 0 0 0 1 0.125 0 1"/>', '<item objectid="3"/>'])
+MODEL_INCH = model_3mf('inch', [obiect_mesh(7, cutie_varfuri(0.0, 0.0, 0.0, 1.0, 2.0, 0.5), tri_fete(FETE_CUB))], ['<item objectid="7"/>'])
 
 
 # ── Rețeaua canonică și amprenta (ADR 0351 §1), a treia implementare ───────────────────────────────────────────────────
@@ -214,11 +379,37 @@ FISIERE = [
     ('stricate.stl', stl_ascii(STRICATE).replace(b'inf', b'nan'), STRICATE, 'ascii', {'cutie': [[-2.5, 1, 0.25], [3.5, 4, 2]]}, [{}]),
 ]
 
+HEX_V, HEX_F = hexagon()
+T_HEX = evantai(HEX_V, HEX_F)
+T_COMPONENTE, SARITE_COMPONENTE, _ = triunghiuri_3mf(MODEL_COMPONENTE)
+T_INCH_3MF = triunghiuri_3mf(MODEL_INCH)[0]
+
+# OBJ și 3MF (felia 20.1↑e): numele, octeții, triunghiurile pe hârtie (în mm la 3MF), felul, hârtia, așezările, apoi
+# câte s-au sărit (linii, puncte; obiectele de suport) și unitatea fișierului (3MF).
+ALTE = [
+    ('cub.obj', obj_cub(), CUB, 'obj', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}], 0, None),
+    ('tetraedru-negativ.obj', obj_tetra(), TETRA, 'obj', {'cutie': [[0, 0, 0], [4, 3, 2]], 'aria': 13.0 + math.sqrt(61.0), 'volum': 4.0},
+     [{'fata': 'fata'}], 2, None),
+    ('hexagon.obj', obj_hexagon(), T_HEX, 'obj', {'cutie': [[-10, -8.66, 0], [10, 8.66, 0]]}, [{}], 0, None),
+    ('cub.3mf', pachet_3mf(MODEL_CUB), CUB, '3mf', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}], 0, 'millimeter'),
+    ('componente.3mf', pachet_3mf(MODEL_COMPONENTE, comprima=True), T_COMPONENTE, '3mf', {'cutie': [[1.25, 0.0, 10.0], [36.25, 22.5, 15.0]]},
+     [{}, {'tura': 1}], 1, 'centimeter'),  # cutia 2 × 1 × 0,5 cm, a doua oară x' = 3,5 − y, y' = x + 0,25; apoi (0,125, 0, 1), × 10
+    ('inch.3mf', pachet_3mf(MODEL_INCH), T_INCH_3MF, '3mf', {'cutie': [[0, 0, 0], [25.4, 50.8, 12.7]], 'aria': 7.0 * 25.4 ** 2, 'volum': 25.4 ** 3},
+     [{}], 0, 'inch'),
+]
+
 REFUZATE = [
     ('refuzat-text.stl', b'un fisier oarecare, nu un model\n', 'format'),
     ('refuzat-trunchiat.stl', stl_binar(TETRA)[:-7], 'format'),
     ('refuzat-varfuri.stl', b'solid a\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nvertex 0 0 1\nendsolid a\n', 'format'),
     ('refuzat-degenerat.stl', stl_binar([(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0)]), 'fara-triunghiuri'),
+    ('refuzat-index.obj', b'v 0 0 0\nv 1 0 0\nf 1 2 3\n', 'format'),
+    ('refuzat-fara-fete.obj', b'v 0 0 0\nv 1 0 0\nv 0 1 0\n', 'fara-triunghiuri'),
+    ('refuzat-fara-model.3mf', arhiva_3mf([('[Content_Types].xml', TIPURI_3MF.encode())], False), 'format'),
+    ('refuzat-doctype.3mf', pachet_3mf(model_3mf('millimeter', [obiect_mesh(1, P_CUB, tri_fete(FETE_CUB))], ['<item objectid="1"/>'],
+                                                 '<!DOCTYPE model [<!ENTITY a "x">]>\n')), 'format'),
+    ('refuzat-index.3mf', pachet_3mf(model_3mf('millimeter', [obiect_mesh(1, P_TETRA, [(0, 1, 4)])], ['<item objectid="1"/>'])), 'format'),
+    ('refuzat-nu-zip.3mf', b'PK nu e o arhiva', 'format'),
 ]
 
 
@@ -245,9 +436,40 @@ def construieste():
         intrare['cazuri'] = [caz(bune, a) for a in asezari]
         fisiere[nume] = octeti
         asteptat['fisiere'].append(intrare)
-    # Aceeași rețea, scrisă binar și ASCII, are aceeași amprentă.
+    for nume, octeti, scris, fel, hartie, asezari, sarite, unitate in ALTE:
+        bune = canonic(scris)
+        intrare = {'nume': nume, 'fel': fel, 'triunghiuri': len(bune), 'scoase': len(scris) - len(bune), 'amprenta': amprenta(bune),
+                   'hartie': hartie, 'sarite': sarite}
+        if unitate is not None:
+            intrare['unitate'] = unitate
+        v = np.array(bune, dtype=np.float64).reshape(-1, 3)
+        assert np.allclose([v.min(axis=0), v.max(axis=0)], hartie['cutie'], atol=1e-3), (nume, v.min(axis=0), v.max(axis=0))
+        if fel == 'obj':
+            # Martorul: trimesh recitește OBJ-ul (fără prelucrare); fețele, după ce scoate și el triunghiul fără arie.
+            m = trimesh.load(io.BytesIO(octeti), file_type='obj', process=False)
+            arii = trimesh.triangles.area(m.triangles)
+            assert int((arii > 0).sum()) == len(bune), (nume, len(m.faces), int((arii > 0).sum()), len(bune))
+            cu_arie = m.triangles[arii > 0].reshape(-1, 3)
+            assert np.allclose([cu_arie.min(axis=0), cu_arie.max(axis=0)], [v.min(axis=0), v.max(axis=0)], atol=1e-6), nume
+        else:
+            # Al doilea cititor e ElementTree (biblioteca standard): aceleași triunghiuri ca hârtia, apoi aria și volumul,
+            # din trimesh, pe rețeaua citită.
+            with zipfile.ZipFile(io.BytesIO(octeti)) as z:
+                t2, s2, u2 = triunghiuri_3mf(z.read('3D/3dmodel.model'))
+            assert canonic(t2) == bune and s2 == sarite and u2 == unitate, nume
+            m = trimesh.Trimesh(vertices=v, faces=np.arange(len(v)).reshape(-1, 3), process=False)
+        if 'aria' in hartie:
+            # Relativ: în inch, vârfurile în mm (× 25,4) sunt rotunjite la Float32.
+            assert abs(m.area - hartie['aria']) < 1e-6 * hartie['aria'] and abs(abs(m.volume) - hartie['volum']) < 1e-6 * hartie['volum'], (nume, m.area, m.volume)
+        with np.errstate(invalid='ignore'):  # hexagonul e plat: volumul 0, centrul de masă nedefinit
+            intrare['martor'] = {'aria': float(m.area), 'volum': float(m.volume)}
+        intrare['cazuri'] = [caz(bune, a) for a in asezari]
+        fisiere[nume] = octeti
+        asteptat['fisiere'].append(intrare)
+    # Aceeași rețea, scrisă binar și ASCII, are aceeași amprentă; cubul și tetraedrul, la fel în OBJ și 3MF.
     dupa = {f['nume']: f['amprenta'] for f in asteptat['fisiere']}
     assert dupa['cub.stl'] == dupa['cub-ascii.stl'] and dupa['tetraedru-solid-binar.stl'] == dupa['tetraedru-crlf.stl']
+    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
     for nume, octeti, motiv in REFUZATE:
         fisiere[nume] = octeti
         asteptat['refuzate'].append({'nume': nume, 'motiv': motiv})
@@ -274,7 +496,13 @@ def main():
     if VERIFICA:
         for nume, octeti in fisiere.items():
             with open(os.path.join(IESIRE, nume), 'rb') as f:
-                assert f.read() == octeti, 'alți octeți în ' + nume
+                comis = f.read()
+            if nume.endswith('.3mf') and octeti[:2] == b'PK' and len(octeti) > 30:
+                # Deflate-ul poate ieși altfel cu alt zlib: arhivele se compară pe intrări (numele și octeții lor).
+                with zipfile.ZipFile(io.BytesIO(comis)) as a, zipfile.ZipFile(io.BytesIO(octeti)) as b:
+                    assert [(i.filename, a.read(i)) for i in a.infolist()] == [(i.filename, b.read(i)) for i in b.infolist()], 'alte intrări în ' + nume
+            else:
+                assert comis == octeti, 'alți octeți în ' + nume
         with open(os.path.join(IESIRE, 'asteptat.json'), encoding='utf-8') as f:
             aproape(json.load(f), json.loads(json.dumps(asteptat)))
         assert sorted(os.listdir(IESIRE)) == sorted(list(fisiere) + ['asteptat.json']), 'fișiere în plus sau în minus'
