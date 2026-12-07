@@ -26,15 +26,16 @@ o('K04', F, '        const tais = minim(v?.tais, s.tais), coada = maxim(v?.coada
   '        const tais = minim(v?.tais, s.tais), coada = minim(v?.coada, s.coada);', 'u', 'coada cea mai subțire pe același T')
 o('K05', F, "      for (const { scula: s } of frezeleOperatiei(o)) {", "      for (const s of [o.scula]) {", 'u', 'doar freza operației (fără rest, fund plat)')
 o('K06', F, "if (o.tip === 'finisare' || o.tip === 'degrosare') rez.add", "if (o.tip === 'finisare') rez.add", 'u', 'degroșarea nu e 3D')
-o('K07', C, '  if (!masina) return [];\n  const freze', '  if (!masina) return [];\n  if (masina.marja >= 0) return [];\n  const freze', 'u', 'nicio judecată')
-o('K08', C, '  return r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) }));',
-  '  return r.atingeri.map((a) => ({ ...a, treiD: false }));', 'u', 'reliefurile se pot confirma')
+o('K07', C, '  if (!masina) return nejudecat;\n  const freze', '  if (!masina) return nejudecat;\n  if (masina.marja >= 0) return nejudecat;\n  const freze', 'u', 'nicio judecată')
+o('K08', C, '  return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) })) };',
+  '  return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: false })) };', 'u', 'reliefurile se pot confirma')
 o('K09', C, '    const confirmabil = coliziuni.every((c) => !c.treiD);', '    const confirmabil = true;', 'u', 'confirmabil și pe relief')
 o('K10', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', '    if (!confirmabil || p.confirmareColiziuni === undefined) {', 'u',
   'orice listă confirmă')
 o('K11', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', '    if (!aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', 'u',
   'pe relief, confirmarea trece')
-o('K12', C, '  const coliziuni = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);', '  const coliziuni: Coliziune[] = [];', 'u', 'judecata nu se face la export')
+o('K12', C, '  const { judecata, atingeri: coliziuni } = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);',
+  '  const judecata = false, coliziuni: Coliziune[] = [];', 'u', 'judecata nu se face la export')
 o('K13', A, "          : 'coliziuni' in r ? `${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`\n",
   '', 'u', '„Toate foile” cu motivul brut')
 o('K14', X, "    onExporta(noi, banca.pornita ? { ...c, banca, masina } : { ...c, masina });", "    onExporta(noi, banca.pornita ? { ...c, banca } : c);", 'e2e',

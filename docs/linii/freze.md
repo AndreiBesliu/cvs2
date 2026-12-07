@@ -174,6 +174,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
 - **21.A↑c-2 gata** (07.12): pe relief și pe model, cu lungimea liberă și tăișul știute, refuzul tăișului lasă locul judecății
   exacte a cozii, la export; fără mașină în cerere, tăișul ca azi. Otrăvurile `21.A-c2.py`, 9 / 9. Cu ea, ADR 0392 are toate
   feliile; rândul 100 din prag e „făcut în cod, netăiat”.
+- **Lotul 21.A↑a–c-2 unit în `main`** (07.12, unirea 164, `67f00c4f`).
+- **21.A↑c-3 gata** (07.12, recenzia 47886163259): tăișul operațiilor 3D scutite se judecă ca azi ori de câte ori judecata
+  exactă a coliziunii nu se poate face, și cu mașina dată (o elice cu V pe aceeași foaie lăsa finisarea nejudecată); degroșarea,
+  judecată exact la export. Otrăvurile `21.A-c3.py`, 5 / 5. **Regula de ținut:** o scutire a tăișului e legată de o judecată
+  care chiar s-a făcut, nu de prezența mașinii în cerere.
 - **Urmează:** nimic pornit; ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)

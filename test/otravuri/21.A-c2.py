@@ -29,7 +29,7 @@ o('T05', F, "      if (o.tip !== 'finisare' && o.tip !== 'degrosare') continue;\
 o('T06', F, "every(({ scula: s }) => s.lungimeLibera !== undefined && s.tais !== undefined)", "every(({ scula: s }) => s.tais !== undefined)", 'u',
   'scutite și fără lungime liberă')
 o('T07', J, '  const peste = refuzTais(program, freze, operatiiTaisExact(doc));', '  const peste = refuzTais(program, freze);', 'u', 'lucrarea nu scutește nimic')
-o('T08', C, '  if (!p.masina && operatiiTaisExact(doc).size > 0) {', '  if (false) {', 'u', 'fără mașină, tăișul scutit trece nejudecat')
+o('T08', C, '  if (!judecata && operatiiTaisExact(doc).size > 0) {', '  if (false) {', 'u', 'fără mașină, tăișul scutit trece nejudecat')
 o('T09', D, "            {confirmabile && (\n              <label>", "            {true && (\n              <label>", 'e2e',
   'bifa „Exportă oricum” și pe relief (K17 din lista c-1)')
 
