@@ -20130,3 +20130,14 @@ Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile 
 - Recenziile: 47701787200, 47708422527, 47711638101 (fără nimic important); 47700698257 (două lucruri importante în
   29.A↑b, reparate de linie); 47700571880, oprită la numele feliei, fără cost.
 - Pe test: `6de90f0f` (unirea 153), proba de fum bună.
+
+## 2026-12-07 — Felia 3.Cx-2: un fișier de construcție stricat are motivul lui (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „ok, continua” (owner-ul, în sesiunea principală, 07.12), adus de sesiunea principală: „Fă mărunțișul recenziei lui
+3.Cx ca felie mică (3.Cx-2, Easy 3Draw 18.62.0, cu rândul de „ce e nou”)”.
+**Started:** 07.12, 12:46. **Completed:** 07.12, 13:05 (ora României).
+
+- **Mărunțișul recenziei lui 3.Cx** (47701787200): motivul `json` (un text care nu e JSON întreg) primea mesajul unui fișier
+  care nu e o construcție. Acum are mesajul lui, în ambele limbi (ADR 0344 §4); doar `motivFisier` din atelier.
+- **Probele**, scrise întâi și văzute căzând: fișierul rupt, pe pagina de sine stătătoare și în engleză.
+- **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat). Doar pachetul extensiei (Easy 3Draw 18.62.0).

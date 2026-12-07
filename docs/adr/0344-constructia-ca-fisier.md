@@ -58,3 +58,13 @@ ca fișierul `.cvs2` al proiectelor din cvs2 (ADR 0370).
 Nu ține construcțiile în cont (felia salvării în cont a pluginului, cu server). Nu deschide un fișier lăsat pe pagină
 (tras peste ea). Nu salvează mai multe construcții într-un fișier. Nu schimbă nicio piesă și niciun fișier STL. Nimic în
 aplicație, nimic pe server: doar pachetul extensiei (Easy 3Draw 18.61.0).
+
+## Implementarea (3.Cx-2, 07.12.2026)
+
+Recenzia independentă a lui 3.Cx (47701787200) a găsit că un fișier stricat (un text care nu e JSON întreg, de pildă tăiat
+la copiere; motivul `json` al motorului) primea în atelier mesajul unui fișier care nu e o construcție („Fișierul nu e o
+construcție Easy 3Draw.”), deși punctul 4 cere un motiv pe fiecare refuz. Acum are mesajul lui: „Fișierul e stricat: textul
+lui nu e un JSON întreg (poate s-a tăiat la copiere).” (în engleză, „The file is damaged: its text isn’t complete JSON (it may
+have been cut off while copying).”). Motorul era deja corect; s-a schimbat doar atelierul (`motivFisier`). Proba e2e, scrisă
+întâi și văzută căzând, pe pagina de sine stătătoare și în engleză; otrăvurile `3.Cx-2.py`, 4 / 4. Felia 3.Cx-2 a liniei
+atelierului, Easy 3Draw 18.62.0.
