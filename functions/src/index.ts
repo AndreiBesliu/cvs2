@@ -6,7 +6,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
-import { onCall } from 'firebase-functions/v2/https';
+import { onCall, onRequest } from 'firebase-functions/v2/https';
 import { defineString } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { createRequire } from 'node:module';
@@ -27,6 +27,9 @@ import { administreazaConturile as administreazaConturi } from './conturi/admin.
 import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
 import { trateazaAbonamentele } from './abonamente/actiuni.ts';
+import { trateazaWebhook } from './abonamente/webhook.ts';
+import { trateazaAbonamentul } from './abonamente/plata.ts';
+import { instantaDinProiect } from './instanta.ts';
 import { memorieNoua, trateazaFonturiGoogle } from './fonturi/google.ts';
 import { REGIUNI } from './regiuni.ts';
 
@@ -151,6 +154,41 @@ export const preferinte = onCall(
 export const administreazaAbonamentele = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 3, memory: '256MiB', timeoutSeconds: 60 },
   async (cerere) => trateazaAbonamentele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
+);
+
+/**
+ * Abonamentul omului (ADR 0400 §B 4, felia 29.A↑c): catalogul pentru panoul „Abonamentul…”, plata (Checkout, cu prețul ales
+ * aici din catalog) și portalul clientului. Fără cheia Stripe încă (29.A↑b-3): catalogul se arată, plata e „indisponibilă”.
+ */
+export const abonament = onCall(
+  { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '256MiB', timeoutSeconds: 30 },
+  async (cerere) => {
+    const origine = cerere.rawRequest.headers.origin;
+    return trateazaAbonamentul(getFirestore(), cerere.auth?.uid ?? null, cerere.auth?.token ?? null, cerere.data, {
+      stripe: null, origine: typeof origine === 'string' ? origine : undefined, instanta: instantaDinProiect(), acum: new Date(),
+    });
+  },
+);
+
+/**
+ * Webhook-ul Stripe (ADR 0400 §B 5, felia 29.A↑c): public (îl cheamă Stripe), cu semnătura verificată pe corpul brut,
+ * fiecare eveniment o singură dată, abonamentul citit din Stripe și scris în `conturi/{uid}`, cu dreptul. Fără secret și fără
+ * cheia Stripe încă: răspunde 503, deci Stripe reia evenimentele după ce owner-ul le pune; secretul vine din Secret Manager
+ * în 29.A↑b-3 (un secret declarat înainte să existe ar opri publicarea funcțiilor).
+ */
+export const stripeWebhook = onRequest(
+  { region: REGIUNI.callable, invoker: 'public', maxInstances: 5, memory: '256MiB', timeoutSeconds: 30 },
+  async (cerere, raspuns) => {
+    if (cerere.method !== 'POST') {
+      raspuns.status(405).send('');
+      return;
+    }
+    const antet = cerere.headers['stripe-signature'];
+    const r = await trateazaWebhook(getFirestore(), { corp: cerere.rawBody, antet: Array.isArray(antet) ? antet[0] : antet }, {
+      secret: process.env['STRIPE_WEBHOOK_SECRET'] ?? null, stripe: null, acum: new Date(),
+    });
+    raspuns.status(r.status).type('application/json').send(r.corp);
+  },
 );
 
 const memorieGoogle = memorieNoua();

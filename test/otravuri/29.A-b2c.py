@@ -23,8 +23,8 @@ o('K03', AC, "    if (v.pana > acum.getTime()) throw new HttpsError('aborted', I
 o('K04', AC, "  if (r !== null) await duceLaCapat(db, r, stripe, acum, uid);", "  void r;", 'e',
   'rezervarea trecută de termen nu se duce la capăt (ce s-a făcut în Stripe se pierde)')
 o('K05', AC, "    const noua: Rezervare = { ...v, token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS };",
-  "    const noua: Rezervare = { ...v, catalog: { ...v.catalog, versiune: v.catalog.versiune + 1 }, token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS };",
-  'e', 'preluarea face pașii cu alte chei (obiecte în plus)')
+  "    const noua: Rezervare = { ...v, generatii: Object.fromEntries(Object.entries(v.generatii).map(([k, x]) => [k, x + 1])), token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS };",
+  'e', 'preluarea face pașii cu alte generații, deci alte chei (obiecte în plus)')
 o('K06', AC, "  const g = loc === null ? 0 : generatii[loc] ?? 0;", "  const g = 0;", 'e',
   'fără generație: reducerea și nivelul puse la loc primesc obiectele oprite sau arhivate')
 o('K07', AC, "    if (loc !== null) generatii[loc] = (generatii[loc] ?? 0) + 1;\n", '', 'e', 'generația nu crește')

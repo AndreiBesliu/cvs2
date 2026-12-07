@@ -105,7 +105,7 @@ async function cerePermisiunea(db: Firestore, uid: string) {
     return {
       rol: eu.rol, catalog: k.exists ? catalogDin(k.data()) : null, existent: k.exists,
       ramasi: pasiDin(s.get('ramasi')), eroare: typeof eroare === 'string' ? eroare : null,
-      generatii: generatiiDin(s.get('generatii')), rezervare: s.get('rezervare') === undefined ? null : rezervareDin(s.get('rezervare')),
+      generatii: generatiiDin(s.get('generatii')),
       rezervata: s.get('rezervare') !== undefined,
     };
   });

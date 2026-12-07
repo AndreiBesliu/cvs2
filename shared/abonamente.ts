@@ -288,7 +288,7 @@ export function abonamentInVigoare(a: Abonament, zileGratie: number, acum: numbe
  * drept acum (plata eșuată după grație, neplătit, în pauză). Un nivel cu astfel de abonați nu se șterge, iar schimbarea lui le
  * cere confirmarea (ADR 0400 §G 21): altfel, când plata reușește, abonatul plătește un nivel care nu mai e în catalog.
  */
-export function abonamentExistent(a: Abonament): boolean {
+export function abonamentExistent(a: { readonly stare: string }): boolean {
   return a.stare !== 'canceled' && a.stare !== 'incomplete_expired';
 }
 

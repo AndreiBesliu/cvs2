@@ -165,6 +165,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 12:29: 29.A↑c în `main`** (`c78c6a42`, unirea 157, PR-ul `#147`), pe completul liniei; recenzia 47820404420
+  rulează. Publicarea pe test, cu serverul întâi. La linii: 29.A↑d (la porți), 20.1↑e, 3.Cx-2, ADR 0392, 10.6↑a.
 - **07.12, 11:39: owner-ul a pornit coliziunea cu mandrina (frezele, ADR 0392, v42) și anvelopa (tăierea, 10.6↑a, ADR
   0184).** Completul de noapte pe `7a45f474`, verde. `7dd08839` (documentele tăierii) în `main`. La linii: 29.A↑c,
   20.1↑e, 3.Cx-2, ADR 0392, 10.6↑a. Un câmp nou pe altă linie: v43.
