@@ -43,4 +43,13 @@ felia aceasta.
 - **06.12: Q8–Q11 au răspuns** (unirea 146): Q8 a, Q9: abonații anunțați de schimbare (ADR 0400 §G 21a), Q10 a, Q11 b
   (`abonamente.administreaza`).
 
-Feliile 29.A↑b–g din ADR 0400; urmează 29.A↑b (catalogul pe server și în Stripe, pe emulatoare, cu Stripe fals).
+- **06.12: 29.A↑b-1 gata**: dreptul pe server cu abonamentul (`functions/src/conturi/drept.ts`), reparațiile recenziei;
+  otrăvurile 11 / 11 (seturile de pe emulatoare, câte un fișier).
+
+- **06.12: 29.A↑b-2 gata**: catalogul pe server (`administreazaAbonamentele`), cu Stripe fals; otrăvurile 18 / 18.
+  Recenzia 47688529399: abonații din Stripe, „de reluat” după o cădere, cheile din conținut, lista albă; otrăvurile
+  `29.A-b2r`, 14 / 14.
+  Recenzia 47700698257: rezervarea dinaintea pașilor din Stripe (două salvări deodată), generația în chei (o reducere sau un
+  nivel puse la loc); otrăvurile `29.A-b2c`, 9 / 9.
+
+Urmează 29.A↑b-3 (portul Stripe adevărat, după cheia de test a owner-ului), apoi 29.A↑c–g.

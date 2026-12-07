@@ -20078,6 +20078,17 @@ adaugă coborârile rapide în material, timpul de 4 min 12 s legat de o probă 
   fișierului din cadrul izolat), plus engleza în `trenulet.spec.ts`. Doar pachetul extensiei (Easy 3Draw 18.61.0).
 - **Otrăvurile:** `3.Cx.py`, 28 / 28 (A09, câmpul fișierului negolit, prinsă după proba câmpului golit după un fișier rău).
 
+## 2026-12-06 — 17.C↑e: banca de burghie în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei”. **Started:** 06.12, 18:45. **Completed:** 06.12, 20:00.
+
+- Felia rămasă în nota liniei: ADR 0309 §3, „Fereastra spune câte găuri merg la bancă și în câte coborâri”.
+- 17.C↑e-1: `planBanca` măsurat la 11 s (400 de găuri) și 75 s (800), la fiecare export; acum ~0,14 / ~0,18 s, cu același plan
+  (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare).
+- 17.C↑e-2: nota de lângă post, ca programul (proba pe 150 de documente, față de IR), refăcută pe loc; banca cu greșeli spusă.
+- Otrăvurile 18 / 18 (E05 scăpase: n-aveam două burghie la sub `EPS_LOC`; proba nouă). Pornirea 115,1 kB, totalul 1 108,7 / 1 200
+  (+2,0).
+
 ## 2026-12-06 — Linia tăierii: 10.5↑c, fișa plăcii 10, partea traseelor (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale („10.5↑c (fișa plăcii 10, partea traseelor: traseul oglindit față de x = 150 și
@@ -20121,3 +20132,30 @@ Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile 
 - **`b0810a8a`** (10.5↑b-2, linia tăierii, PR-ul `#142`), pe completul liniei 47692005101, verde.
 - Recenzia 47699941663 (0,65 $): un mărunțiș (numărătoarea otrăvurilor din fișă), pentru linie.
 - Pe test: `3adfaf7d` (unirea 152), proba de fum bună.
+
+## 2026-12-07 — Sesiunea principală: unirile 154–156 (3.Cx, 17.C↑e, 29.A↑b) (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 06.12, 20:55. **Completed:** 07.12, 00:01.
+
+- **`8027e9f1`** (3.Cx), **`f592969e`** (17.C↑e), **`c4785c6c`** (29.A↑b), într-o stivă, fiecare cu completul ei.
+- Recenziile: 47701787200, 47708422527, 47711638101 (fără nimic important); 47700698257 (două lucruri importante în
+  29.A↑b, reparate de linie); 47700571880, oprită la numele feliei, fără cost.
+- Pe test: `6de90f0f` (unirea 153), proba de fum bună.
+
+## 2026-12-07 — Sesiunea principală: unirile 154–156 pe test, liniile repornite (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”. **Started:** 07.12, 10:43. **Completed:** 07.12, 10:46.
+
+- Pe test: `7a45f474` (unirile 154–156, serverul întâi), proba de fum bună.
+- Liniile repornite: Abonamentele (29.A↑c, d), „3D din modele” (20.1↑e), atelierul (3.Cx-2); frezele și tăierea, câte o
+  propunere pentru owner; relieful, în pauză.
+- Nota liniei atelierului (`264d6bb4`), unită.
+
+## 2026-12-07 — Sesiunea principală: coliziunea cu mandrina și anvelopa, pornite (Model: Claude Opus 5.5)
+
+**Prompt:** formularul din sesiunea principală (frezele: „Pornește (Recommended)”; tăierea: „Pornește cu
+recomandările”).
+**Started:** 07.12, 11:18. **Completed:** 07.12, 11:39.
+
+- Frezele: ADR 0392 (rândul 100), cu v42; tăierea: 10.6↑a (anvelopa, ADR 0184), cu recomandările aplicate.
+- `7dd08839` (documentele lui 10.5↑b-2) în `main`; completul de noapte pe `7a45f474`, verde.

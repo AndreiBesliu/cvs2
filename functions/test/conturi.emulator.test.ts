@@ -5,6 +5,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
 import { NUME_MAX, ZI_MS, ZILE_PROBA, type RaspunsDeschide, type RaspunsNume } from '../../shared/conturi.ts';
+import { CATALOG_PORNIRE } from '../../shared/abonamente.ts';
 import { COLECTIE_AUDIT } from '../src/audit.ts';
 import { trateazaContul, type TokenCont } from '../src/conturi/actiuni.ts';
 
@@ -148,4 +149,26 @@ test('numele afișat: curățat, cu auditul; același nume nu e o schimbare; în
   assert.deepEqual(a.map((x) => x['actiune']), ['conturi.creeaza', 'conturi.nume']);
   assert.deepEqual(a[1]?.['inainte'], { nume: 'Ana Popescu' });
   assert.deepEqual(a[1]?.['dupa'], { nume: 'Ana Maria' });
+});
+
+test('abonamentul (ADR 0400 §C): deschiderea dă planul `abonament`, cu nivelul, capabilitățile lui și sfârșitul cu grația din setări', async () => {
+  const t = T0.getTime();
+  await deschide('ana');
+  await db.doc('abonamente/catalog').set(CATALOG_PORNIRE);
+  await db.doc('setari/conturi').set({ zileOffline: 7, zilePastrareTichete: 365, zileGratie: 2 });
+  await db.doc('conturi/ana').update({
+    abonament: { nivel: 'hobby', perioada: 'an', stare: 'active', perioadaDe: Timestamp.fromMillis(t - ZI_MS), perioadaPana: Timestamp.fromMillis(t + 30 * ZI_MS), anulatLaCapat: false },
+  });
+  const r = verificat(await deschide('ana'));
+  assert.equal(r.drept.plan, 'abonament');
+  assert.equal(r.drept.nivel, 'hobby');
+  assert.equal(r.drept.pana, t + 32 * ZI_MS);
+  assert.deepEqual(r.drept.capabilitati, ['desen', 'cam', 'export-gcode', 'export-vectori', 'masina']);
+  assert.deepEqual((await cont('ana'))?.['drept'], r.drept);
+  // Plata eșuată, grația trecută: înapoi la planul ținut (proba încă în curs).
+  await db.doc('conturi/ana').update({ 'abonament.stare': 'past_due', 'abonament.perioadaDe': Timestamp.fromMillis(t - 3 * ZI_MS) });
+  const r2 = verificat(await deschide('ana'));
+  assert.equal(r2.drept.plan, 'proba');
+  assert.deepEqual(r2.drept.capabilitati, [...CAPABILITATI]);
+  assert.equal('nivel' in r2.drept, false);
 });

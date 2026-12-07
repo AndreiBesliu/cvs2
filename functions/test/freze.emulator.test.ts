@@ -7,6 +7,7 @@ import {
   FREZE_IN_CONT, LOT_FREZE, OCTETI_FREZA, type RaspunsListaFreze, type RaspunsScrieFreze,
 } from '../../shared/freze.ts';
 import { ZI_MS } from '../../shared/conturi.ts';
+import { CATALOG_PORNIRE } from '../../shared/abonamente.ts';
 import { trateazaFrezele, type LimiteFreze } from '../src/freze/actiuni.ts';
 
 /**
@@ -216,4 +217,26 @@ test('fără capabilitatea `cloud` (proba trecută, contul dezactivat): lista me
     assert.equal((await lista(uid, 0)).poateScrie, true);
     assert.deepEqual((await scrie(uid, [{ id: 'b', vazuta: 0 }])).rezultate, [{ id: 'b', stare: 'scrisa', versiune: 1 }]);
   }
+});
+
+test('abonamentul (ADR 0400): un abonat Hobby nu scrie (fără `cloud` în nivel), unul Pro da; fără catalog, abonamentul nu ține', async () => {
+  const t = T0.getTime();
+  const abon = (nivel: string) => ({
+    nivel, perioada: 'luna', stare: 'active', perioadaDe: Timestamp.fromMillis(t - 5 * ZI_MS), perioadaPana: Timestamp.fromMillis(t + 25 * ZI_MS),
+    anulatLaCapat: false,
+  });
+  // Proba trecută: fără abonament n-ar scrie; abonamentul hotărăște.
+  await db.doc('conturi/hob').set({ plan: 'proba', probaPana: Timestamp.fromMillis(t - ZI_MS), abonament: abon('hobby') });
+  await db.doc('conturi/pro').set({ plan: 'proba', probaPana: Timestamp.fromMillis(t - ZI_MS), abonament: abon('pro') });
+  // Fără catalog în bază: nici Pro nu scrie.
+  assert.equal(await cod(scrie('pro', [{ id: 'b', vazuta: 0 }])), 'permission-denied');
+  await db.doc('abonamente/catalog').set(CATALOG_PORNIRE);
+  assert.equal((await lista('hob', 0)).poateScrie, false);
+  assert.equal(await cod(scrie('hob', [{ id: 'b', vazuta: 0 }])), 'permission-denied');
+  assert.equal(await documente('hob'), 0);
+  assert.equal((await lista('pro', 0)).poateScrie, true);
+  assert.deepEqual((await scrie('pro', [{ id: 'b', vazuta: 0 }])).rezultate, [{ id: 'b', stare: 'scrisa', versiune: 1 }]);
+  // Gratuitul dat din admin are tot, oricare i-ar fi abonamentul expirat.
+  await db.doc('conturi/gra').set({ plan: 'gratuit', probaPana: null, abonament: { ...abon('hobby'), stare: 'canceled' } });
+  assert.equal((await lista('gra', 0)).poateScrie, true);
 });
