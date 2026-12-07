@@ -20176,6 +20176,17 @@ recomandările”, adică anvelopa (10.6↑a, ADR 0184)”). **Started:** 07.12,
 - **Probele**, scrise întâi și văzute căzând: fișierul rupt, pe pagina de sine stătătoare și în engleză.
 - **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat). Doar pachetul extensiei (Easy 3Draw 18.62.0).
 
+## 2026-12-07 — Linia „3D din modele”: 20.1↑e, OBJ și 3MF (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, în sesiunea principală, transmis de ea: „Continuă cu 20.1↑e (OBJ și 3MF, cu
+corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
+
+- Cititoarele OBJ și 3MF (`src/model3d/obj.ts`, `trimf.ts`), contractul în ADR 0351 §1; arhiva 3MF desfăcută în fereastră
+  (`src/app/citireModel.ts`); ambele ferestre de import le citesc; unitatea din 3MF; manualul (ambele limbi).
+- Corpusul întâi (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate; martorii `trimesh` și ElementTree), apoi
+  `model3d.formate.test.ts` și `model3d.formate.spec.ts` (3 / 3). `.gitattributes`: `*.obj` și `*.3mf` binare (finalurile
+  CRLF ale fixturii rămân). Otrăvurile 21 / 21. Pornirea +0, totalul 1 113,1 / 1 200.
+
 ## 2026-12-07 — Felia 3.Cu-4: proba instabilă din 3.Cu-2, reparată la cauză (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** de la sesiunea principală (07.12): „o probă instabilă a liniei tale, găsită de linia „3D din modele”:
@@ -20189,4 +20200,3 @@ nu o așteptare mai lungă), reprodu-o forțând ordinea rea, apoi repar-o cu pr
 - **Ordinea rea, forțată:** un clic imediat după fila se pierde în 79 din 80 de cazuri; proba de dinainte, cu el, cade 6 din 6.
 - **Reparația (doar probe):** proba trece prin ajutor, care primește gestul care aduce fereastra (`reapare`); 90 / 90 pe fișier.
 - **Otrăvurile:** `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat); E02 și E03 din `3.Cu-2.py`, rulate din nou, prinse.
-

@@ -1,22 +1,37 @@
 /* Fereastra Setări (ADR 0330 §6, felia 10.4↑a-3): vine cu bucata ei, la cerere. Secțiunile în stânga, secțiunea aleasă în
    dreapta; sub 40 rem, secțiunile stau deasupra, pe un rând. Culorile textului sunt cele derivate ale temei (`--t`,
    `--t-slab`), deci contrastul ține în ambele teme. */
-.dialog-setari {
+/* Înălțimea e aceeași pe orice secțiune (felia 3.Bh, cererea owner-ului din 07.12): titlul, lista secțiunilor și „Închide”
+   stau pe loc, iar doar secțiunea aleasă se derulează, înăuntrul ei. Pe un ecran scund, înălțimea maximă a dialogurilor
+   (`.dialog-cutie`, ecranul fără 2 rem) o strânge cât încape. */
+.dialog-cutie.dialog-setari {
   width: min(52rem, calc(100vw - 2rem));
+  height: 46rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
 }
 
 .setari-corp {
   display: grid;
   grid-template-columns: 10rem 1fr;
   gap: var(--sp-4);
-  align-items: start;
+  min-height: 0;
 }
 
 .setari-sectiuni {
   display: grid;
   gap: var(--sp-1);
-  position: sticky;
-  top: 0;
+  align-self: start;
+}
+
+/* Secțiunea aleasă se derulează singură; marginea dinăuntru ține inelul focusului și bara de derulare departe de câmpuri. */
+.setari-sectiune {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 2px var(--sp-2) 2px 2px;
 }
 
 .setari-sectiuni button {
@@ -205,7 +220,6 @@
   }
 
   .setari-sectiuni {
-    position: static;
     display: flex;
     flex-wrap: wrap;
   }

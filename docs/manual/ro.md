@@ -1054,7 +1054,8 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 ## Modelul 3D
 %% capitol: model3d
 
-Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
+Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ** sau **3MF**) devine o formă 3D a
+piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
 Se taie ca un relief: în secțiunea **Tăierea**, rolul **Model 3D** (degroșarea, apoi finisarea; pe un relief se numește
 **Relief 3D**) sau doar finisarea.
@@ -1062,9 +1063,10 @@ Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare c
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
 
-**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`. Fereastra **Model 3D** are, în stânga:
-- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul nu își spune unitatea: alege-o după programul care l-a
-  scris. Alegerea se ține minte până reîncarci pagina;
+**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj` sau `.3mf`. Fereastra **Model 3D** are, în stânga:
+- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul și OBJ-ul nu își spun unitatea: alege-o după programul
+  care l-a scris. Alegerea se ține minte până reîncarci pagina. Un 3MF își scrie unitatea: modelul se citește în mm, iar
+  alegerea e oprită;
 - **Fața de sus**: care parte a modelului ajunge sus (Sus, Jos, Față, Spate, Stânga, Dreapta), cu **Rotește 90°** în jurul
   verticalei, și **Oglindește pe X** / **pe Y**;
 - **Mărimea (%)**: modelul mărit sau micșorat la fel pe toate axele;
@@ -1073,8 +1075,10 @@ reliefului.
   în plus pe o pantă de 30° (niciodată mai puțin decât modelul).
 
 În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
-mărimea așezată și câmpul (celulele). Un fișier care nu e STL, unul fără niciun triunghi cu arie sau unul peste 5 000 000
-de triunghiuri (300 MB) e refuzat, cu motivul.
+ce s-a sărit (liniile și punctele unui OBJ, suporturile unui 3MF), mărimea așezată și câmpul (celulele). Dintr-un OBJ se
+citește doar geometria (fețele cu mai mult de trei vârfuri se împart în triunghiuri); dintr-un 3MF, obiectele construcției,
+cu componentele și mutările lor. Culorile, materialele și texturile se sar. Un fișier care nu se poate citi, unul fără
+niciun triunghi cu arie sau unul peste 5 000 000 de triunghiuri (300 MB) e refuzat, cu motivul.
 
 **Importă** pune piesa pe planșă, într-un pas de anulare. Cu piesa aleasă, panoul **Proprietăți** are secțiunea **Modelul
 3D**: fișierul, triunghiurile, mărimea așezată și precizia. Rețeaua se ține în browser, lângă proiect, nu în document: pe alt

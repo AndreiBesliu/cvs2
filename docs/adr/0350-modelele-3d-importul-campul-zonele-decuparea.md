@@ -467,6 +467,27 @@ Gata pe 05.12.2026 (la „continua cu 20.1↑d-4” al owner-ului; recenzia 4756
   cel căzut se încearcă; 7 / 7). Otrăvurile `test/otravuri/20.1d-4.py`: 13 / 13 prinse (N11 bucla, N12 anularea în curs,
   N13 reîncercarea de la capăt), martorul scapă. M08 din `20.1d-3.py`, mutată pe `deIncarcat`: prinsă.
 
+## Implementarea (20.1↑e): OBJ și 3MF
+
+Gata pe 07.12.2026 (din tabelul de mai sus, fără decizie nouă; pornită la „ok, continua” al owner-ului, transmis de
+sesiunea principală).
+
+- **Cititoarele proprii** (§5), cu contractul exact în ADR 0351 §1: `src/model3d/obj.ts` (vârfurile și fețele, indicii
+  negativi, evantaiul; liniile și punctele sărite, numărate) și `src/model3d/trimf.ts` (partea de model a unui 3MF: articolele
+  construcției, componentele în adâncime, transformările din interior spre afară, unitatea fișierului în mm, suporturile
+  sărite; un DTD refuză fișierul, deci garda entităților nu mai trebuie).
+- **Arhiva 3MF o desface fereastra** (`src/app/citireModel.ts`, cu cititorul `.zip` al aplicației): regula de import a lui
+  `src/model3d/` nu lasă cititorul de arhive acolo, iar workerul primește doar partea de model. Fereastra „Model 3D” și cea
+  a vectorilor citesc ambele formate; unitatea unui 3MF e cea din fișier (alegerea ei, oprită); ce s-a sărit se spune.
+- **Martorii** (răspunsul 5): OBJ-ul îl recitește `trimesh`; încărcătorul 3MF al lui `trimesh` cere `lxml` și `networkx`,
+  care nu sunt în venv-ul oracolelor, deci 3MF-ul îl recitește un al doilea cititor din biblioteca standard (ElementTree),
+  iar `trimesh` dă doar aria și volumul. Cubul și tetraedrul au aceeași amprentă în STL, OBJ și 3MF.
+- **Probele:** corpusul (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate), `model3d.corpus.test.ts`,
+  `model3d.formate.test.ts` (cazurile de margine), `model3d.formate.spec.ts` (3 / 3). Otrăvurile `test/otravuri/20.1e.py`:
+  21 / 21 prinse (F14 și F19 după probele întărite), martorul scapă.
+- **Nedovedit:** un fișier real al owner-ului în fiecare format (se redeschide aici, cu cazul lui în corpus); un 3MF cu
+  extensia de producție (părți de model în alte fișiere ale arhivei) se citește doar din partea principală.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

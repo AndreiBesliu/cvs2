@@ -18,6 +18,20 @@ operațiilor, rotunjirile). O schimbare față de ADR 0350 §3, scrisă la §2.6
 - **STL:** fișierul e binar dacă mărimea lui e exact 84 + 50 · n, cu n citit la octetul 80 (chiar dacă începe cu
   „solid”); altfel e ASCII dacă începe cu „solid” și are un număr de rânduri `vertex x y z` multiplu de 3; altfel se
   refuză. Normalele și atributul din fișier nu se citesc.
+- **OBJ** (felia 20.1↑e): rândurile `v x y z [w]` (primele trei numere) și `f a b c …`; indicele unui vârf e numărul de
+  dinaintea primului „/”, de la 1, iar unul negativ e față de vârfurile scrise până la față (−1: ultimul). O față cu k
+  vârfuri dă k − 2 triunghiuri, în evantai din primul: (a, b, c), (a, c, d), … Un indice 0, nefracționar sau în afara
+  vârfurilor, un vârf cu mai puțin de trei numere ori o față cu mai puțin de trei indici refuză fișierul. Liniile (`l`) și
+  punctele (`p`) se sar, numărate; restul se ignoră. Fără unitate (se alege în fereastră).
+- **3MF** (felia 20.1↑e): arhiva o desface fereastra (partea țintită de relația `3dmodel` din `_rels/.rels`, altfel
+  `3D/3dmodel.model`); workerul primește doar partea de model. Un `<!DOCTYPE>` sau un `<!ENTITY>` refuză fișierul.
+  Triunghiurile ies în ordinea articolelor din `<build>`; un obiect își dă întâi plasa, apoi componentele, în ordine, în
+  adâncime (un ciclu, un obiect lipsă sau peste 32 de niveluri refuză fișierul). Un vârf trece prin transformări pe rând,
+  din interior spre afară (a componentei, a obiectului care o cuprinde, …, a articolului), fiecare în dublă precizie, exact
+  așa: x' = x·m00 + y·m10 + z·m20 + m30 (y' și z' la fel, cu coloanele 1 și 2), adunate de la stânga; apoi se înmulțește cu
+  unitatea fișierului, în mm (micron 0,001, millimeter 1, centimeter 10, inch 25,4, foot 304,8, meter 1000; alta refuză),
+  apoi rotunjirea la Float32 de mai sus. Rețeaua unui 3MF e deci în mm, iar unitatea scrisă în fișier se spune. Obiectele
+  `support` și `solidsupport` se sar, numărate.
 
 ## 2. Așezarea
 
