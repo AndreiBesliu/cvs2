@@ -57,5 +57,8 @@ felia aceasta.
   (catalogul pentru panou, plata cu prețul din catalog, portalul); otrăvurile `29.A-c1`, 20 / 20, și `29.A-c2`, 14 / 14.
   Mărunțișurile recenziei 47711638101, făcute (K05 pe generații; `rezervare` scos din citirea permisiunii).
 
-Urmează 29.A↑d (fila Abonamente din `/admin`), apoi 29.A↑e–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
+- **07.12: 29.A↑c-3 gata**: reparațiile recenziei 47820404420 (a doua plată nu se dă, două abonamente vii nu fac contul să
+  sară, perioada în secunde, cheile cu toți parametrii); otrăvurile `29.A-c3`, 12 / 12.
+
+Urmează 29.A↑d (fila Abonamente din `/admin`, gata deoparte, de pus peste c-3), apoi 29.A↑e–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
