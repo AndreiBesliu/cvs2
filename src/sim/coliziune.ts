@@ -127,7 +127,8 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
       if (x !== undefined && y !== undefined && z !== undefined && nx !== undefined && ny !== undefined && nz !== undefined
         && u.parti && !jos && Math.min(z, nz) < u.prag) {
         let r = 0;
-        if (mi.tip === 'arc') r = Math.hypot(x - mi.centru.x, y - mi.centru.y);
+        // Fără `Math.hypot` în nucleu (poate diferi între motoare): doar + − × ÷ √.
+        if (mi.tip === 'arc') { const ax = x - mi.centru.x, ay = y - mi.centru.y; r = Math.sqrt(ax * ax + ay * ay); }
         const cx = mi.tip === 'arc' ? mi.centru.x : 0, cy = mi.tip === 'arc' ? mi.centru.y : 0;
         if (mi.tip === 'arc') { bx0 = Math.min(bx0, cx - r); bx1 = Math.max(bx1, cx + r); by0 = Math.min(by0, cy - r); by1 = Math.max(by1, cy + r); }
         bx0 = Math.min(bx0, x, nx); bx1 = Math.max(bx1, x, nx); by0 = Math.min(by0, y, ny); by1 = Math.max(by1, y, ny);
@@ -318,7 +319,7 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
         px = ux; py = uy; pz = uz;
       }
     } else {
-      const n = judecat ? Math.max(1, Math.ceil(Math.max(Math.hypot(nx - x, ny - y), Math.abs(nz - z)) / pas)) : 1;
+      const n = judecat ? Math.max(1, Math.ceil(Math.max(Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)), Math.abs(nz - z)) / pas)) : 1;
       let px = x, py = y, pz = z;
       for (let k = 1; k <= n; k++) {
         const ux = k === n ? nx : x + ((nx - x) * k) / n, uy = k === n ? ny : y + ((ny - y) * k) / n, uz = k === n ? nz : z + ((nz - z) * k) / n;

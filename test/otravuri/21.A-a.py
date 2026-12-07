@@ -29,7 +29,7 @@ o('A07', C, '              const lipsa = v - (z + q.jos - m);', '              c
 o('A08', C, '              const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);', '              const t = zlo <= zhi ? lo : hi, z = Math.max(zlo, zhi);', 'u',
   'Z-ul cel mai sus al vârfului pe porțiune, nu cel mai jos')
 o('A09', C, '    taieLinie(F, T, ax, ay, az, bx, by, bz);\n', '', 'u', 'lemnul nu se taie niciodată (mutările liniare)')
-o('A10', C, '      const n = judecat ? Math.max(1, Math.ceil(Math.max(Math.hypot(nx - x, ny - y), Math.abs(nz - z)) / pas)) : 1;',
+o('A10', C, '      const n = judecat ? Math.max(1, Math.ceil(Math.max(Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)), Math.abs(nz - z)) / pas)) : 1;',
   '      const n = 1;', 'u', 'mutarea întreagă ca o singură bucată (prima atingere sare la capătul de jos)')
 o('A11', C, "      if (mi.tip === 'schimba-scula') { u = unealta(mi.scula); continue; }",
   "      if (mi.tip === 'schimba-scula') { continue; }", 'u', 'filtrul nu vede schimbarea sculei: a doua freză nu se judecă')

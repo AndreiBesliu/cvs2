@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { incarca, jsonCanonic } from '../../src/model/incarcare.ts';
 import {
   categoriiO, diferenta, migreazaV8V9O, migreazaV9V10O, migreazaV10V11O, ridicaO, ridicaV9O, taieturiV8O, verificaO, verificaPanaLaV8O, verificaPanaLaV9O, verificaV8,
-  verificaV8V9, verificaV9, type DocV10O, type DocV9O, type Liber, migreazaV10V12O, migreazaV11V12O, migreazaV10V13O, migreazaV12V13O, migreazaV10V14O, migreazaV13V14O, migreazaV10V15O, migreazaV14V15O, migreazaV15V16O, migreazaV10V16O, migreazaV16V17O, migreazaV10V17O, migreazaV17V18O, migreazaV10V18O, ridicaPanaLaO, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O
+  verificaV8V9, verificaV9, type DocV10O, type DocV9O, type Liber, migreazaV10V12O, migreazaV11V12O, migreazaV10V13O, migreazaV12V13O, migreazaV10V14O, migreazaV13V14O, migreazaV10V15O, migreazaV14V15O, migreazaV15V16O, migreazaV10V16O, migreazaV16V17O, migreazaV10V17O, migreazaV17V18O, migreazaV10V18O, ridicaPanaLaO, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O, migreazaV41V42O
 } from '../oracles/document.ts';
 import { CORPUS_V8, VALIDE_DIFICILE_V8, OTRAVURI_V8 } from '../oracles/document.cazuri.ts';
 import {
@@ -54,7 +54,7 @@ for (const { nume, v8, v9 } of MIGRARI_V8_HARTIE) {
     assert.equal(diferenta(migreazaV8V9O(v8), v9), undefined);
     assert.equal(diferenta(ridicaV9O(v8), v9), undefined);
     // Felia 2.3c-2: `ridicaO` dă v10 (doar numărul, ADR 0037 §2).
-    assert.equal(diferenta(ridicaO(v8), migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV17V18O(migreazaV16V17O(migreazaV15V16O(migreazaV14V15O(migreazaV13V14O(migreazaV12V13O(migreazaV11V12O(migreazaV10V11O(migreazaV9V10O(v9 as DocV9O))))))))))))))))))))))))))))))))), undefined);
+    assert.equal(diferenta(ridicaO(v8), migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV17V18O(migreazaV16V17O(migreazaV15V16O(migreazaV14V15O(migreazaV13V14O(migreazaV12V13O(migreazaV11V12O(migreazaV10V11O(migreazaV9V10O(v9 as DocV9O)))))))))))))))))))))))))))))))))), undefined);
     assert.deepEqual(verificaV9(v9), []);
     assert.deepEqual(verificaO(v9), []);
     assert.deepEqual(verificaPanaLaV8O(v8), [], 'ușa unei aplicații pe 8');

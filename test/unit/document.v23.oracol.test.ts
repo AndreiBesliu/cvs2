@@ -301,6 +301,13 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     39: ['perna'],
     // ADR 0307 (v41): câmpul `textura` al operației (necunoscut la v40, deci ciocnirea migrării; felul îl refuză contractul v40).
     41: ['textura'],
+    // ADR 0392 §1 (v42): lungimea liberă și coada, pe orice freză a unei operații (ca `tais`), necunoscute la v41.
+    42: [
+      'scula.lungimeLibera', 'scula.coada', 'rest[].scula.lungimeLibera', 'rest[].scula.coada', 'fundPlat.scula.lungimeLibera',
+      'fundPlat.scula.coada', 'fundPlat.rest[].scula.lungimeLibera', 'fundPlat.rest[].scula.coada',
+      'incrustatie.frezeDop[].scula.lungimeLibera', 'incrustatie.frezeDop[].scula.coada', 'incrustatie.banda.freza.lungimeLibera',
+      'incrustatie.banda.freza.coada',
+    ],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

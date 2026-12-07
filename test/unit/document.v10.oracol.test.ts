@@ -18,7 +18,7 @@ import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { taieturiFoaie } from '../../src/model/lume.ts';
 import {
   categoriiO, diferenta, migreazaV10V11O, ridicaO, SCHEMA_CURENTA_O, taieturiV8O, verificaO, verificaPanaLaV9O, verificaV10, verificaV9, type DocV8O, type DocV9O,
-  type Liber, migreazaV10V12O, migreazaV11V12O, migreazaV10V13O, migreazaV12V13O, migreazaV10V14O, migreazaV13V14O, migreazaV10V15O, migreazaV14V15O, migreazaV10V16O, migreazaV15V16O, migreazaV10V17O, migreazaV16V17O, migreazaV10V18O, migreazaV17V18O, ridicaPanaLaO, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O
+  type Liber, migreazaV10V12O, migreazaV11V12O, migreazaV10V13O, migreazaV12V13O, migreazaV10V14O, migreazaV13V14O, migreazaV10V15O, migreazaV14V15O, migreazaV10V16O, migreazaV15V16O, migreazaV10V17O, migreazaV16V17O, migreazaV10V18O, migreazaV17V18O, ridicaPanaLaO, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O, migreazaV41V42O
 } from '../oracles/document.ts';
 import { migreazaV9V10O, ridicaV10O, taieturiV10O, verificaO10, verificaV9V10, type DocV10O } from '../oracles/document.v10.ts';
 import {
@@ -125,7 +125,7 @@ test('(o) oracolul e pe v29: SCHEMA_CURENTA_O = 29, `ridicaO` dă v29 (lanțul p
   for (const { nume, doc } of [...v9Mici(), ...REFUZATE_V9.map((r) => ({ nume: r.nume, doc: r.doc as DocV9O })), ...PRIMITE_V9.map((c) => ({ nume: c.nume, doc: c.doc as unknown as DocV9O }))]) {
     assert.deepEqual(verificaO(doc), verificaV9V10(doc), nume);
     if (verificaO(doc).length === 0) {
-      assert.equal(diferenta(ridicaO(doc), migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV17V18O(migreazaV16V17O(migreazaV15V16O(migreazaV14V15O(migreazaV13V14O(migreazaV12V13O(migreazaV11V12O(migreazaV10V11O(migreazaV9V10O(doc))))))))))))))))))))))))))))))))), undefined, nume);
+      assert.equal(diferenta(ridicaO(doc), migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV17V18O(migreazaV16V17O(migreazaV15V16O(migreazaV14V15O(migreazaV13V14O(migreazaV12V13O(migreazaV11V12O(migreazaV10V11O(migreazaV9V10O(doc)))))))))))))))))))))))))))))))))), undefined, nume);
       n++;
     }
   }
