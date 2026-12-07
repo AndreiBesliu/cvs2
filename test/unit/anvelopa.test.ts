@@ -95,7 +95,7 @@ test('refuzurile, cu motivul lor', () => {
   assert.deepEqual(cere([f, j, scurt], 'x'), { ok: false, motiv: 'ghid-x' });
   // Un ghid care acoperă doar o parte din lățimea formelor (cutia [510, 610]): tot refuzat.
   const partial = pune('q', cale([[0, 30], [560, 30]]));
-  assert.deepEqual(cere([f, j, partial], 'x'), { ok: false, motiv: 'ghid-x' });
+  assert.deepEqual(cere([f, pune('l', cale([[0, 0], [700, 0]])), partial], 'x'), { ok: false, motiv: 'ghid-x' });
   const intors = pune('z', cale([[0, 30], [800, 40], [600, 50]]));
   assert.deepEqual(cere([pune('f', cale(dreptunghi, true), 0, 0), j, intors], 'x'), { ok: false, motiv: 'ghid-x' });
   const plat = pune('p', cale([[0, 0], [100, 0]]), 500, 500);
