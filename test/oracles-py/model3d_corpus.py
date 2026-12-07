@@ -155,6 +155,7 @@ def obj_hexagon():
     return ('\n'.join(r) + '\n').encode('ascii')
 
 
+NS_PRODUCTIE = 'http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
 NS_3MF = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 TIPURI_3MF = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
               '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -211,21 +212,27 @@ def transforma(m, p):
     return (x * m[0] + y * m[3] + z * m[6] + m[9], x * m[1] + y * m[4] + z * m[7] + m[10], x * m[2] + y * m[5] + z * m[8] + m[11])
 
 
-def triunghiuri_3mf(model):
+def triunghiuri_3mf(model, parti=None):
     """Al doilea cititor al lui 3dmodel.model (ElementTree, din biblioteca standard): articolele construcției în ordine,
     componentele în adâncime, transformările aplicate pe rând, din interior spre afară, apoi unitatea; obiectele de suport
-    sărite, numărate."""
+    sărite, numărate. `parti`: celelalte părți de model ale arhivei (calea, fără „/” în față), pentru componentele cu
+    `p:path` (extensia de producție, felia 20.1↑e-2)."""
     rad = ET.fromstring(model)
     u = UNITATI_3MF[rad.get('unit', 'millimeter')]
     q = lambda n: '{%s}%s' % (NS_3MF, n)
-    obiecte = {o.get('id'): o for o in rad.find(q('resources')).findall(q('object'))}
+    cale_p = '{%s}path' % NS_PRODUCTIE
+    radacini = {None: rad}
+    for c, date in (parti or {}).items():
+        radacini[c] = ET.fromstring(date)
+        assert radacini[c].get('unit', 'millimeter') == rad.get('unit', 'millimeter')
+    obiecte = {(c, o.get('id')): o for c, r in radacini.items() for o in r.find(q('resources')).findall(q('object'))}
     t, sarite = [], [0]
 
     def mat(s):
         return [float(x) for x in s.split()] if s else None
 
-    def din(id, lant):
-        o = obiecte[id]
+    def din(id, lant, cale=None):
+        o = obiecte[(cale, id)]
         if o.get('type', 'model') in ('support', 'solidsupport'):
             sarite[0] += 1
             return
@@ -244,7 +251,8 @@ def triunghiuri_3mf(model):
         if c is not None:
             for comp in c.findall(q('component')):
                 mm = mat(comp.get('transform'))
-                din(comp.get('objectid'), ([mm] if mm else []) + lant)
+                p = comp.get(cale_p)
+                din(comp.get('objectid'), ([mm] if mm else []) + lant, cale if p is None else p.lstrip('/'))
 
     for it in rad.find(q('build')).findall(q('item')):
         mm = mat(it.get('transform'))
@@ -259,6 +267,20 @@ MODEL_COMPONENTE = model_3mf('centimeter', [
     '<component objectid="1" transform="0 1 0 -1 0 0 0 0 1 3.5 0.25 0"/></components></object>',
     obiect_mesh(3, cutie_varfuri(5.0, 5.0, 0.0, 6.0, 6.0, 1.0), tri_fete(FETE_CUB), 'support'),
 ], ['<item objectid="2" transform="1 0 0 0 1 0 0 0 1 0.125 0 1"/>', '<item objectid="3"/>'])
+# Ca la Bambu Studio și OrcaSlicer (extensia de producție): plasa stă în alt fișier al arhivei, iar partea principală o
+# trimite cu `p:path`, cu o mutare; cutia 2 × 1 × 0,5 mm, mutată cu (10, 20, 0).
+MODEL_PRODUCTIE_PARTE = model_3mf('millimeter', [obiect_mesh(1, cutie_varfuri(0.0, 0.0, 0.0, 2.0, 1.0, 0.5), tri_fete(FETE_CUB))], [])
+MODEL_PRODUCTIE = model_3mf('millimeter', [
+    '<object id="2" type="model"><components><component xmlns:p="%s" p:path="/3D/Objects/object_1.model" objectid="1" '
+    'transform="1 0 0 0 1 0 0 0 1 10 20 0"/></components></object>' % NS_PRODUCTIE], ['<item objectid="2"/>'])
+PARTI_PRODUCTIE = {'3D/Objects/object_1.model': MODEL_PRODUCTIE_PARTE}
+
+
+def pachet_productie(parti):
+    return arhiva_3mf([('[Content_Types].xml', TIPURI_3MF.encode()), ('_rels/.rels', rels_3mf().encode()),
+                       ('3D/3dmodel.model', MODEL_PRODUCTIE)] + list(parti.items()), True)
+
+
 MODEL_INCH = model_3mf('inch', [obiect_mesh(7, cutie_varfuri(0.0, 0.0, 0.0, 1.0, 2.0, 0.5), tri_fete(FETE_CUB))], ['<item objectid="7"/>'])
 
 
@@ -383,6 +405,7 @@ HEX_V, HEX_F = hexagon()
 T_HEX = evantai(HEX_V, HEX_F)
 T_COMPONENTE, SARITE_COMPONENTE, _ = triunghiuri_3mf(MODEL_COMPONENTE)
 T_INCH_3MF = triunghiuri_3mf(MODEL_INCH)[0]
+T_PRODUCTIE = triunghiuri_3mf(MODEL_PRODUCTIE, PARTI_PRODUCTIE)[0]
 
 # OBJ și 3MF (felia 20.1↑e): numele, octeții, triunghiurile pe hârtie (în mm la 3MF), felul, hârtia, așezările, apoi
 # câte s-au sărit (linii, puncte; obiectele de suport) și unitatea fișierului (3MF).
@@ -396,6 +419,8 @@ ALTE = [
      [{}, {'tura': 1}], 1, 'centimeter'),  # cutia 2 × 1 × 0,5 cm, a doua oară x' = 3,5 − y, y' = x + 0,25; apoi (0,125, 0, 1), × 10
     ('inch.3mf', pachet_3mf(MODEL_INCH), T_INCH_3MF, '3mf', {'cutie': [[0, 0, 0], [25.4, 50.8, 12.7]], 'aria': 7.0 * 25.4 ** 2, 'volum': 25.4 ** 3},
      [{}], 0, 'inch'),
+    ('productie.3mf', pachet_productie(PARTI_PRODUCTIE), T_PRODUCTIE, '3mf', {'cutie': [[10, 20, 0], [12, 21, 0.5]], 'aria': 7.0, 'volum': 1.0},
+     [{}], 0, 'millimeter'),
 ]
 
 REFUZATE = [
@@ -410,6 +435,9 @@ REFUZATE = [
                                                  '<!DOCTYPE model [<!ENTITY a "x">]>\n')), 'format'),
     ('refuzat-index.3mf', pachet_3mf(model_3mf('millimeter', [obiect_mesh(1, P_TETRA, [(0, 1, 4)])], ['<item objectid="1"/>'])), 'format'),
     ('refuzat-nu-zip.3mf', b'PK nu e o arhiva', 'format'),
+    # Felia 20.1↑e-2: un număr stricat refuză fișierul; o parte arătată de `p:path` care lipsește din arhivă, la fel.
+    ('refuzat-numar.obj', b'v 0 0 0\nv 1 0 0\nv 0 1 abc\nf 1 2 3\n', 'format'),
+    ('refuzat-parte-lipsa.3mf', pachet_productie({}), 'format'),
 ]
 
 
@@ -455,7 +483,8 @@ def construieste():
             # Al doilea cititor e ElementTree (biblioteca standard): aceleași triunghiuri ca hârtia, apoi aria și volumul,
             # din trimesh, pe rețeaua citită.
             with zipfile.ZipFile(io.BytesIO(octeti)) as z:
-                t2, s2, u2 = triunghiuri_3mf(z.read('3D/3dmodel.model'))
+                alte = {n: z.read(n) for n in z.namelist() if n.endswith('.model') and n != '3D/3dmodel.model'}
+                t2, s2, u2 = triunghiuri_3mf(z.read('3D/3dmodel.model'), alte)
             assert canonic(t2) == bune and s2 == sarite and u2 == unitate, nume
             m = trimesh.Trimesh(vertices=v, faces=np.arange(len(v)).reshape(-1, 3), process=False)
         if 'aria' in hartie:

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -8,6 +9,9 @@ import { test, expect, type Page } from '@playwright/test';
  */
 
 test.use({ locale: 'ro-RO' });
+
+const FORMAT_3MF = 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față '
+  + 'care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește.';
 
 async function deschide(page: Page, fisier: string): Promise<void> {
   await page.goto('/');
@@ -52,11 +56,29 @@ test('un 3MF: componentele cu transformările lor, în centimetri (citite în mm
 
 test('refuzurile spun formatul fișierului: un OBJ cu o față spre un vârf lipsă, un 3MF cu DTD, o arhivă stricată', async ({ page }) => {
   await deschide(page, 'refuzat-index.obj');
-  await expect(page.getByTestId('model-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere.');
+  await expect(page.getByTestId('model-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat.');
   for (const f of ['refuzat-doctype.3mf', 'refuzat-nu-zip.3mf']) {
     await deschide(page, f);
-    await expect(page.getByTestId('model-refuz'), f).toHaveText('Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD sau o față care trimite la un vârf care nu există.');
+    await expect(page.getByTestId('model-refuz'), f).toHaveText(FORMAT_3MF);
     await expect(page.locator('[data-buton="importa"]')).toBeDisabled();
   }
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('un 3MF cu plasa în alt fișier al arhivei (ca la Bambu Studio și OrcaSlicer) se citește; fără acel fișier, refuzul', async ({ page }) => {
+  await deschide(page, 'productie.3mf');
+  await expect(page.getByTestId('model-triunghiuri')).toHaveText('12 triunghiuri (3MF)');
+  // Pe hârtie: cutia 2 × 1 × 0,5 mm din `3D/Objects/object_1.model`.
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 2 × 1 × 0,5 mm');
+  await deschide(page, 'refuzat-parte-lipsa.3mf');
+  await expect(page.getByTestId('model-refuz')).toHaveText(FORMAT_3MF);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('formatul se alege după antet: un 3MF salvat ca .stl se citește ca 3MF', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'cub-redenumit.stl', mimeType: 'model/stl', buffer: readFileSync('test/fixtures/model3d/cub.3mf') });
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  await expect(page.getByTestId('model-triunghiuri')).toHaveText('12 triunghiuri (3MF)');
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 10 × 10 × 10 mm');
 });

@@ -42,7 +42,10 @@ export function citesteObj(octeti: Uint8Array, plafoane: PlafoaneModel = {}): Mo
         if (p >= sf) break;
         const a = p;
         while (p < sf && !SPATIU(o[p]!)) p++;
-        V[nv + cate++] = Number(cuvant(o, a, p));
+        const x = Number(cuvant(o, a, p));
+        // Un număr stricat (`abc`, `NaN`, `Infinity`) refuză fișierul (ADR 0351 §1), nu doar triunghiul lui.
+        if (!Number.isFinite(x)) return { ok: false, motiv: 'format' };
+        V[nv + cate++] = x;
       }
       if (cate < 3) return { ok: false, motiv: 'format' };
       nv += 3;

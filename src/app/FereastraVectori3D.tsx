@@ -65,14 +65,14 @@ export function FereastraVectori3D({ nume, octeti, stareImporta, importa, onImpo
 
   // Citirea fișierului, o dată, în workerul modelului.
   useEffect(() => {
-    const ac = new AbortController(), format = cvd ? 'cvd' : formatModel(nume) ?? 'stl';
+    const ac = new AbortController(), format = cvd ? 'cvd' : formatModel(nume, octeti) ?? 'stl';
     // Un 3MF se desface întâi (felia 20.1↑e); unitatea lui, scrisă în fișier, e deja aplicată (rețeaua e în mm).
     (cvd ? Promise.resolve({ tip: 'citeste', format: 'cvd', fisier: octeti.slice() } as const) : cerereCitire(nume, octeti)).then(async (c) => {
       if ('refuz' in c) { if (!ac.signal.aborted) setCitit({ ok: false, motiv: cheieRefuzCitire(format, c.refuz) }); return; }
       const r = await modelInBazin(c, { semnal: ac.signal, transfera: true });
       if (ac.signal.aborted || r.tip !== 'citeste') return;
       if (r.ok && r.unitate !== undefined) setUnitate('mm');
-      const motivCitire = cvd && r.ok === false && r.motiv === 'format' ? 'import.vectori3d.refuz.cvd' : r.ok ? null : cheieRefuzCitire(format, r.motiv);
+      const motivCitire = cvd && r.ok === false && r.motiv === 'format' ? 'import.vectori3d.refuz.cvd' : r.ok ? null : cheieRefuzCitire(format, r.motiv, r.triunghiuri);
       setCitit(r.ok ? r : { ok: false, motiv: motivCitire ?? 'import.model.refuz.altul', ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
     }).catch((e: unknown) => {
       if (e instanceof ModelAnulat || ac.signal.aborted) return;

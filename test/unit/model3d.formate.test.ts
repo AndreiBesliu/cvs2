@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citesteObj } from '../../src/model3d/obj.ts';
 import { citeste3mf } from '../../src/model3d/trimf.ts';
-import { cheieRefuzCitire, parteModel3mf } from '../../src/app/citireModel.ts';
+import { cheieRefuzCitire, formatModel, parteModel3mf } from '../../src/app/citireModel.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
 
 /**
@@ -85,6 +85,101 @@ test('textul refuzului: doar „formatul” diferă după fișier', () => {
   assert.equal(cheieRefuzCitire('obj', 'format'), 'import.model.refuz.format-obj');
   assert.equal(cheieRefuzCitire('3mf', 'format'), 'import.model.refuz.format-3mf');
   assert.equal(cheieRefuzCitire('stl', 'format'), 'import.model.refuz.format');
-  assert.equal(cheieRefuzCitire('obj', 'prea-mare'), 'import.model.refuz.prea-mare');
+  assert.equal(cheieRefuzCitire('obj', 'prea-mare', 7), 'import.model.refuz.prea-mare');
   assert.equal(cheieRefuzCitire('3mf', 'fara-triunghiuri'), 'import.model.refuz.fara-triunghiuri');
+});
+
+/*
+ * Felia 20.1↑e-2 (recenzia lui 20.1↑e): un număr stricat refuză fișierul, comentariile XML nu sunt etichete, extensia de
+ * producție (Bambu Studio, OrcaSlicer: componenta cu `p:path` spre alt fișier al arhivei), plafonul instanțelor,
+ * formatul ales după antet, refuzul „prea-mare” fără un număr de triunghiuri necunoscut.
+ */
+test('OBJ și 3MF: un număr stricat refuză fișierul („format”), nu doar triunghiul', () => {
+  for (const text of ['v 0 0 0\nv 1 0 0\nv 0 1 abc\nf 1 2 3\n', 'v 0 0 0\nv 1 0 0\nv 0 1 NaN\nf 1 2 3\n', 'v 0 0 0\nv 1 0 0\nv 0 1 Infinity\nf 1 2 3\n']) {
+    const r = citesteObj(enc(text));
+    assert.ok(!r.ok && r.motiv === 'format', text);
+  }
+  for (const x of ['abc', '', 'NaN', 'Infinity']) {
+    const r = citeste3mf(model('millimeter', TRI.replace('x="1"', `x="${x}"`), '<item objectid="1"/>'));
+    assert.ok(!r.ok && r.motiv === 'format', x);
+  }
+});
+
+test('3MF: un comentariu XML nu e o etichetă', () => {
+  const r = citeste3mf(model('millimeter', `<!-- <object id="1"><mesh/></object> -->${TRI}<!-- <item objectid="1"/> -->`, '<item objectid="1"/>'));
+  assert.ok(r.ok);
+  assert.equal(r.T.length, 9);
+  // Un DTD scris doar într-un comentariu nu e un DTD.
+  assert.ok(citeste3mf(model('millimeter', TRI, '<item objectid="1"/>', '<!-- <!DOCTYPE model> -->')).ok);
+});
+
+const PRODUCTIE = 'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06"';
+const principal = (comp: string, unit = 'millimeter'): Uint8Array<ArrayBuffer> => enc(
+  `<?xml version="1.0"?><model unit="${unit}" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" ${PRODUCTIE}><resources>`
+  + `<object id="2" type="model"><components>${comp}</components></object></resources><build><item objectid="2"/></build></model>`);
+const parte = (unit = 'millimeter'): Uint8Array<ArrayBuffer> => enc(
+  `<?xml version="1.0"?><model unit="${unit}" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>`
+  + `${TRI.replace('x="1"', 'x="5"')}</resources><build/></model>`);
+
+test('3MF cu extensia de producție: componenta cu p:path ia obiectul din fișierul arătat, nu pe cel cu același id din partea principală', () => {
+  // Partea principală are și ea un obiect 1 (alt triunghi): dacă p:path s-ar ignora, ar ieși acesta, pe tăcute.
+  const princ = enc(new TextDecoder().decode(principal('<component p:path="/3D/Objects/object_1.model" objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0 10"/>'))
+    .replace('<resources>', `<resources>${TRI}`));
+  const r = citeste3mf(princ, {}, { '3d/objects/object_1.model': parte() });
+  assert.ok(r.ok);
+  assert.deepEqual([...r.T], [0, 0, 10, 5, 0, 10, 0, 1, 10]);
+});
+
+test('3MF cu extensia de producție: fișierul lipsă, o unitate diferită în parte, un obiect lipsă în parte refuză („format”)', () => {
+  const c = '<component p:path="/3D/Objects/object_1.model" objectid="1"/>';
+  for (const [p, parti] of [
+    [principal(c), {}],
+    [principal(c), { '3d/objects/object_1.model': parte('inch') }],
+    [principal('<component p:path="/3D/Objects/object_1.model" objectid="7"/>'), { '3d/objects/object_1.model': parte() }],
+  ] as const) {
+    const r = citeste3mf(p, {}, parti);
+    assert.ok(!r.ok && r.motiv === 'format');
+  }
+});
+
+test('3MF: plafonul instanțelor de componente (32 de niveluri, câte două spre următorul, plasa goală la capăt) refuză repede', () => {
+  let resurse = '<object id="0"><mesh><vertices/><triangles/></mesh></object>';
+  for (let k = 1; k <= 31; k++) resurse += `<object id="${k}"><components><component objectid="${k - 1}"/><component objectid="${k - 1}"/></components></object>`;
+  const t0 = Date.now(), r = citeste3mf(model('millimeter', resurse, '<item objectid="31"/>'));
+  assert.ok(!r.ok && r.motiv === 'prea-mare');
+  assert.ok(Date.now() - t0 < 5000, 'refuzul vine înaintea celor 2³¹ apeluri');
+  // Puține instanțe ale aceleiași piese trec.
+  let mic = TRI;
+  for (let k = 2; k <= 5; k++) mic += `<object id="${k}"><components><component objectid="${k - 1}"/><component objectid="${k - 1}"/></components></object>`;
+  const bun = citeste3mf(model('millimeter', mic, '<item objectid="5"/>'));
+  assert.ok(bun.ok);
+  assert.equal(bun.T.length / 9 + bun.scoase, 16);
+});
+
+test('3MF: arhiva dă cititorului și celelalte părți de model, după cale (fără „/” în față, litere mici)', async () => {
+  const z = scrieZip([{ nume: '3D/3dmodel.model', octeti: enc('M') }, { nume: '3D/Objects/Object_1.model', octeti: enc('P') }, { nume: 'Metadata/x.png', octeti: enc('I') }]);
+  assert.ok(z.ok);
+  const p = await parteModel3mf(z.octeti);
+  assert.ok(p.ok);
+  assert.deepEqual(Object.keys(p.parti), ['3d/objects/object_1.model']);
+  assert.equal(new TextDecoder().decode(p.parti['3d/objects/object_1.model']), 'P');
+});
+
+test('formatul se alege după antet, apoi după nume', () => {
+  const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0]);
+  assert.equal(formatModel('piesa.stl', zip), '3mf');
+  assert.equal(formatModel('piesa.obj', enc('solid x\nendsolid x\n')), 'stl');
+  const binar = new Uint8Array(84 + 50);
+  new DataView(binar.buffer).setUint32(80, 1, true);
+  assert.equal(formatModel('piesa.obj', binar), 'stl');
+  assert.equal(formatModel('piesa.obj', enc('v 0 0 0\n')), 'obj');
+  assert.equal(formatModel('piesa.3mf', enc('v 0 0 0\n')), '3mf');
+  assert.equal(formatModel('piesa', enc('v 0 0 0\n')), null);
+  assert.equal(formatModel('piesa.cvd', zip), 'cvd');
+});
+
+test('„prea-mare” fără numărul triunghiurilor are textul lui, fără „0 triunghiuri”', () => {
+  assert.equal(cheieRefuzCitire('stl', 'prea-mare', 9), 'import.model.refuz.prea-mare');
+  assert.equal(cheieRefuzCitire('stl', 'prea-mare'), 'import.model.refuz.prea-mare-fisier');
+  assert.equal(cheieRefuzCitire('3mf', 'prea-mare'), 'import.model.refuz.prea-mare-fisier');
 });
