@@ -135,7 +135,8 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
   (`confirmareColiziuni`), iar exportul trece doar pe exact aceleași atingeri (JSON egal); programul nu se schimbă. Pe relief și
   pe model, `confirmabil` e fals și nicio listă nu trece. La „Toate foile”, refuzul spune foaia („exportă foaia singură, ca să
   vezi unde”), ca ieșirea din foaie. În fereastră, blocul `data-testid="coliziune"`: un rând pe atingere (`data-coliziune` =
-  partea), „Du-mă la …” la prima operație, bifa doar pe 2D; Exportă oprit fără ea. **Pe 2D, coada nu poate atinge:** tăișul e
+  partea), „Du-mă la …” la prima operație, bifa doar pe 2D; Exportă oprit fără ea. Ieșirea din foaie bifată pleacă și după
+  refuzul atingerilor (workerul judecă întâi ieșirea): altfel, o freză care și iese, și atinge alterna cele două refuzuri. **Pe 2D, coada nu poate atinge:** tăișul e
   judecat înainte (refuzul lui: adâncimea peste tăiș), deci sub tăiș coada stă deasupra feței; coada judecată exact vine în c-2,
   pe relief și model (§5).
 

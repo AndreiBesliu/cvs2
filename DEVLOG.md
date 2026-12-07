@@ -20200,4 +20200,6 @@ recomandările”).
   Setări: o atingere oprește exportul, cu lista (operația, ce atinge, T, cât lipsește, unde) și „Du-mă la …”.
 - Pe 2D, „Exportă oricum” trimite înapoi aceeași listă, iar programul iese octet cu octet; pe relief și pe model, fără
   confirmare. „Toate foile” spune foaia. Manualul, în ambele limbi.
-- Otrăvurile `21.A-c1.py`, 19 / 19 (K18 prinsă după proba motorului); pornirea neschimbată, totalul +3,0 kB (1 115,6 / 1 200).
+- Găsit și reparat: o freză care și iese din foaie, și atinge alterna refuzurile; ieșirea bifată pleacă acum și după refuzul
+  atingerilor.
+- Otrăvurile `21.A-c1.py`, 21 / 21 (K18 prinsă după proba motorului); pornirea neschimbată, totalul +3,0 kB (1 115,6 / 1 200).

@@ -170,7 +170,7 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   `src/model/mandrina.ts` dă mașina judecății (`masinaColiziune`). Otrăvurile `21.A-b3.py`, 14 / 14.
 - **21.A↑c-1 gata** (07.12): verdictul în export, în workerul CAM (frezele cu lungimea liberă după T, din document; mașina din
   Setări, în cerere); refuzul cu lista, „Exportă oricum” doar pe 2D, cu aceeași listă; „Toate foile” spune foaia. Otrăvurile
-  `21.A-c1.py`, 19 / 19.
+  `21.A-c1.py`, 21 / 21. Ieșirea din foaie bifată pleacă și după refuzul atingerilor (altfel refuzurile se alternau).
 - **Urmează:** 21.A↑c-2 (tăișul exact pe relief și model, §5: refuzul tăișului înlocuit de judecata cozii; proba e2e pe relief,
   fără „Exportă oricum”, care prinde și K17 din lista c-1).
 
