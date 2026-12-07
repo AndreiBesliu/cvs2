@@ -1730,6 +1730,10 @@ Punctele se țin la 0,0001 mm. Fișa unei freze desenate arată diametrul, **În
   doar dacă cel scris nu-l cuprinde;
 - **Diametrul** (cel mult 100 mm), **Lungimea tăișului** (dacă o știi; la V și la gravare, cel puțin cât conul),
   **Tăișuri** (dacă le știi) și **T preferat** (1–999, numărul de pe portscule);
+- **Prinderea în mandrină**: **Lungimea liberă** (cât iese freza din mandrină, de la vârf la piuliță, cel mult 1 000 mm) și
+  **Diametrul cozii** (gol: al frezei). Amândouă sunt opționale; cu lungimea liberă scrisă, exportul verifică dacă mandrina
+  sau motorul ar atinge lemnul. Se copiază pe freza din proiect odată cu tăișul, iar nota „s-a schimbat în bibliotecă” le
+  compară ca pe celelalte valori;
 - **Valorile de lucru**: **Turația** (rot/min), **Avansul** și **Plonjarea** (mm/min), **Pasul pe trecere** (mm) și
   **Pasul lateral** (% din diametru, cel mult 50);
 - **Nota**: producătorul, codul, de unde e;
@@ -1762,7 +1766,7 @@ dată: una ștearsă nu revine singură. Cu biblioteca goală, **Adaugă frezele
 **Exportă…** salvează biblioteca în fișierul `frezele-mele.cvs2freze.json`, pe care îl aduci cu **Importă…** pe alt
 calculator. **Importă…** citește și un CSV (salvat, de exemplu, din Excel), cu un rând de antet și coloanele `nume`, `fel`
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` sau `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (T-ul), `turatie`, `avans`, `plonjare`, `pas`,
-`pas_lateral`, `tais`, `taisuri`, `nota`, `grup` și `puncte`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
+`pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` și `coada`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
 T-ul e 1, turația 18 000, avansul 1 000, plonjarea 300, pasul cât raza (la freza plată) sau 1 mm, iar pasul lateral 40 %.
 Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Înainte de import alegi ce se
 întâmplă cu un nume care există deja: **Păstrează-le pe amândouă** (implicit; cea nouă primește „(2)”), **Înlocuiește** sau

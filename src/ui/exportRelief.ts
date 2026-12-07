@@ -266,6 +266,7 @@ export function copieRelief(r: RandRelief): CopieRand | null {
   return {
     id: o.biblioteca.id, rev: o.biblioteca.rev, nume: o.nume, numar, diametru, ...(forma ? { forma } : {}),
     ...(o.regim ? { regim: o.regim } : {}), ...(o.tais !== undefined ? { tais: o.tais } : {}),
+    ...(o.lungimeLibera !== undefined ? { lungimeLibera: o.lungimeLibera } : {}), ...(o.coada !== undefined ? { coada: o.coada } : {}),
     pas: citesteNumar(r.pas), pasLateral: citesteNumar(r.pasLateral),
   };
 }

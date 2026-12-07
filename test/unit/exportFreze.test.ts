@@ -72,3 +72,21 @@ test('numărul T al rândului: al bibliotecii cât e liber, altfel al unei freze
   assert.equal(numarPentruRand([{ numar: 4, diametru: 12, forma: { tip: 'v', unghi: 90 } }], v), 4);
   assert.equal(numarPentruRand([{ numar: 4, diametru: 12, forma: { tip: 'v', unghi: 60 } }], v), 1);
 });
+
+test('lungimea liberă și coada (ADR 0392 §1): scrise cu originea, după tăiș; scoase de „Scrisă de mână” și de o freză fără ele', () => {
+  const prinsa: OrigineFreza = { ...ORIGINE, lungimeLibera: 25, coada: 12 };
+  const o = cu({ numar: 6, diametru: 12, origine: prinsa });
+  assert.deepEqual(o.scula, {
+    numar: 6, nume: 'Plată Ø12', diametru: 12, biblioteca: { id: 'p12', rev: 3 }, regim: { turatie: 16000, avans: 2000, plonjare: 600 }, tais: 30,
+    lungimeLibera: 25, coada: 12,
+  });
+  const din: Operatie = { ...OP, scula: o.scula } as Operatie;
+  // Scrisă de mână (alt diametru): pleacă împreună cu originea și tăișul.
+  assert.deepEqual(operatieDinDialog(din, undefined, { numar: 6, diametru: 10, origine: null }).scula, { numar: 6, nume: 'freza plata', diametru: 10 });
+  // Altă freză din bibliotecă, fără ele: nu rămân ale celei de dinainte.
+  assert.deepEqual(operatieDinDialog(din, undefined, { numar: 6, diametru: 12, origine: ORIGINE }).scula, {
+    numar: 6, nume: 'Plată Ø12', diametru: 12, biblioteca: { id: 'p12', rev: 3 }, regim: { turatie: 16000, avans: 2000, plonjare: 600 }, tais: 30,
+  });
+  // Fără nicio schimbare: aceeași scula, la octet.
+  assert.equal(JSON.stringify(operatieDinDialog(din, undefined, { numar: 6, diametru: 12, origine: prinsa }).scula), JSON.stringify(din.scula));
+});

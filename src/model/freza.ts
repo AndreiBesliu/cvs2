@@ -53,6 +53,13 @@ export type FrezaFaraNume = {
   readonly puncte?: ReadonlyArray<readonly [number, number]> | undefined;
   /** Lungimea tăișului, în mm (la V și la gravare, cel puțin conul). */
   readonly tais?: number | undefined;
+  /**
+   * Cât iese freza din mandrină, de la vârf la fața piuliței, în mm (ADR 0392 §1): cu ea, exportul judecă atingerea mandrinei
+   * și a motorului; fără ea, nimic. Potrivirea față de tăiș e a exportului.
+   */
+  readonly lungimeLibera?: number | undefined;
+  /** Diametrul cozii, în mm (ADR 0392 §1); lipsă = diametrul frezei. */
+  readonly coada?: number | undefined;
   /** Numărul de tăișuri (pentru calculatorul avansului, felia g). */
   readonly taisuri?: number | undefined;
   /** Numărul T preferat (de pe portscule sau din magazie). */
@@ -97,6 +104,9 @@ export const MARGINI_FREZA = {
   /** Unghiul teșiturii panoului, față de fața plăcii: sub 90°. */
   unghiPanou: 89,
   tais: PLAFON.adancimeOperatie,
+  /** Lungimea liberă, cât adâncimea unei operații, și coada, cât diametrul frezei (ADR 0392 §1: marginile ușii documentului). */
+  lungimeLibera: PLAFON.adancimeOperatie,
+  coada: PLAFON.diametruScula,
   taisuri: 12,
   turatie: PLAFON.regimFreza,
   avans: PLAFON.regimFreza,
@@ -111,7 +121,7 @@ export const MARGINI_FREZA = {
   material: 40,
 } as const;
 
-export type CampFreza = 'nume' | 'diametru' | 'unghi' | 'varf' | 'tais' | 'taisuri' | 'numar' | 'turatie' | 'avans' | 'plonjare'
+export type CampFreza = 'nume' | 'diametru' | 'unghi' | 'varf' | 'tais' | 'lungimeLibera' | 'coada' | 'taisuri' | 'numar' | 'turatie' | 'avans' | 'plonjare'
   | 'pas' | 'pasLateral' | 'nota' | 'grup' | 'raza' | 'treapta' | 'puncte' | 'materiale';
 /**
  * Ce nu e bine la punctele siluetei desenate: lipsesc (sau nu sunt o listă), sunt sub 2 sau peste 200, un punct nu e o pereche
@@ -296,6 +306,8 @@ export function problemeFreza(f: Freza, alte: readonly FrezaSalvata[] = [], id: 
     if (m) p.tais = m;
     else if (!p.diametru && !p.unghi && !p.varf && !p.raza && !p.treapta && !p.puncte && f.tais! < inaltimeCon(f) - 1e-9) p.tais = 'con';
   }
+  if (f.lungimeLibera !== undefined) pune('lungimeLibera', interval(f.lungimeLibera, MARGINI_FREZA.lungimeLibera));
+  if (f.coada !== undefined) pune('coada', interval(f.coada, MARGINI_FREZA.coada));
   if (f.taisuri !== undefined) pune('taisuri', interval(f.taisuri, MARGINI_FREZA.taisuri, true));
   pune('turatie', interval(f.turatie, MARGINI_FREZA.turatie, true));
   pune('avans', interval(f.avans, MARGINI_FREZA.avans));
@@ -371,7 +383,7 @@ const opt = (x: unknown): boolean => x === undefined || finit(x);
 function formaFreza(x: Record<string, unknown>): boolean {
   return typeof x['nume'] === 'string' && (FELURI_FREZA as readonly unknown[]).includes(x['fel'])
     && ['diametru', 'numar', 'turatie', 'avans', 'plonjare', 'pas', 'pasLateral'].every((k) => finit(x[k]))
-    && ['unghi', 'varf', 'raza', 'treapta', 'tais', 'taisuri'].every((k) => opt(x[k]))
+    && ['unghi', 'varf', 'raza', 'treapta', 'tais', 'lungimeLibera', 'coada', 'taisuri'].every((k) => opt(x[k]))
     && (x['nota'] === undefined || typeof x['nota'] === 'string')
     && (x['grup'] === undefined || typeof x['grup'] === 'string')
     && (x['materiale'] === undefined || Array.isArray(x['materiale']))
@@ -593,6 +605,9 @@ export type CopieProiect = {
     | { readonly tip: 'profil'; readonly puncte: ReadonlyArray<readonly [number, number]> };
   readonly regim?: { readonly turatie: number; readonly avans: number; readonly plonjare: number };
   readonly tais?: number;
+  /** Lungimea liberă și coada copiei (ADR 0392 §1), dacă le are. */
+  readonly lungimeLibera?: number;
+  readonly coada?: number;
   readonly pas: number | null; readonly pasLateral: number | null;
 };
 
@@ -623,6 +638,8 @@ export function frezaDinCopie(c: CopieProiect): Freza {
     ...(f?.tip === 'toroidala' ? { raza: f.raza } : {}),
     ...(puncte !== null ? { puncte } : {}),
     ...(c.tais !== undefined ? { tais: c.tais } : {}),
+    ...(c.lungimeLibera !== undefined ? { lungimeLibera: c.lungimeLibera } : {}),
+    ...(c.coada !== undefined ? { coada: c.coada } : {}),
     numar: c.numar, turatie: regim.turatie, avans: regim.avans, plonjare: regim.plonjare, pas, pasLateral,
   };
 }

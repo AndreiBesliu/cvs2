@@ -181,6 +181,8 @@ export const roExport = {
   'export.biblioteca.camp.avans': 'avansul',
   'export.biblioteca.camp.plonjare': 'plonjarea',
   'export.biblioteca.camp.tais': 'tăișul',
+  'export.biblioteca.camp.lungime-libera': 'lungimea liberă',
+  'export.biblioteca.camp.coada': 'diametrul cozii',
   'export.freza.biblioteca.titlu': 'O freză din „Frezele mele”: numărul T, diametrul, pasul și valorile ei de lucru vin din ea. Un diametru schimbat de mână o face „Scrisă de mână”.',
   'export.freza.diametru': 'Freza Ø (mm)',
   'export.freza.forma': 'Forma frezei',

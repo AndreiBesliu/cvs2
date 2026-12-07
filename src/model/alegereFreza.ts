@@ -13,13 +13,16 @@ import { areCam, sculaDinFreza, type Freza, type FrezaSalvata } from './freza.ts
 import { formaPeRand, motivFormaPeOperatie, type RestulOperatiei } from './formaFrezei.ts';
 import { numarPrintre, sculeProiect } from './rol.ts';
 
-/** Copia frezei din bibliotecă, cu numărul dat: forma, originea (id, versiunea), valorile de lucru și tăișul, dacă îl are. */
+/** Copia frezei din bibliotecă, cu numărul dat: forma, originea (id, versiunea), valorile de lucru, tăișul, lungimea liberă și coada, dacă le are. */
 export function sculaDinBiblioteca(f: FrezaSalvata, numar: number): Scula {
   return {
     ...sculaDinFreza(f, numar),
     biblioteca: { id: f.id, rev: f.rev },
     regim: { turatie: f.turatie, avans: f.avans, plonjare: f.plonjare },
     ...(f.tais !== undefined && Number.isFinite(f.tais) ? { tais: f.tais } : {}),
+    // ADR 0392 §1 (v42): cât iese freza din mandrină și coada ei, pentru judecata coliziunii de la export.
+    ...(f.lungimeLibera !== undefined && Number.isFinite(f.lungimeLibera) ? { lungimeLibera: f.lungimeLibera } : {}),
+    ...(f.coada !== undefined && Number.isFinite(f.coada) ? { coada: f.coada } : {}),
   };
 }
 

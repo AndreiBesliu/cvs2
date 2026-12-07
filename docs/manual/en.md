@@ -1789,6 +1789,10 @@ Points are kept to 0.0001 mm. The details of a drawn bit show the diameter, the 
   below half the diameter. For a profile, the diameter changes by itself only if the one you wrote cannot hold it;
 - **Diameter** (at most 100 mm), **Cutting length** (if you know it; for V and engraving bits, at least the cone),
   **Flutes** (if you know them) and **Preferred T** (1–999, the number on the tool holder);
+- **Holding in the collet**: **Stick-out** (how far the bit sticks out of the collet, from the tip to the nut, at most
+  1,000 mm) and **Shank diameter** (empty: the bit's). Both are optional; with the stick-out filled in, the export checks
+  whether the collet or the spindle would touch the wood. They are copied onto the project's bit along with the cutting
+  length, and the "changed in the library" note compares them like the other values;
 - **Working values**: **Spindle speed** (rpm), **Feed** and **Plunge** (mm/min), **Step-down** (mm) and **Stepover** (% of
   the diameter, at most 50);
 - **Note**: the maker, the code, where it came from;
@@ -1822,7 +1826,7 @@ missing ones.
 **Export…** saves the library to the file `frezele-mele.cvs2freze.json`, which you bring in with **Import…** on another
 computer. **Import…** also reads a CSV (saved from Excel, for example) with a header row and the columns `nume`, `fel`
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` or `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (the T), `turatie`, `avans`, `plonjare`, `pas`,
-`pas_lateral`, `tais`, `taisuri`, `nota`, `grup` and `puncte`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
+`pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
 the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
 1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; with `;`, numbers may use a decimal comma.
 Before importing, you choose what happens to a name that already exists: **Keep both** (the default; the new one gets
