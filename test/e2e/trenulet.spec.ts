@@ -1012,6 +1012,9 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await expect(c.locator('#at-c-deschide')).toHaveText('Open a file…');
   await c.locator('#at-c-fisier').setInputFiles({ name: 'ovalul.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"trenulet-circuit"}') });
   await expect(c.locator('#at-toast')).toHaveText('The file isn’t an Easy 3Draw build.');
+  // și unul stricat, tăiat la mijloc (3.Cx-2)
+  await c.locator('#at-c-fisier').setInputFiles({ name: 'rupt.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"easy3draw-constructie"') });
+  await expect(c.locator('#at-toast')).toHaveText('The file is damaged: its text isn’t complete JSON (it may have been cut off while copying).');
   await expect(c.locator('#at-c-piese thead th')).toHaveText(['Piece', 'Pieces', 'Filament', 'Time']);
   await expect(c.locator('#at-c-piese tbody td').first()).toHaveText('Gear 24');
   await expect(c.locator('#at-c-piese tfoot th')).toHaveText('Total');
