@@ -32,7 +32,14 @@ o('A15', A, "    const x = pe(g, t), y = pe(g, t + spre);", "    const x = pe(g,
 o('A16', A, "  if (!c.inchis) {\n    const ultim", "  if (false) {\n    const ultim", 'anv', 'ultimul vârf al unei căi deschise lipsește')
 o('A17', A, "      if (fa === 0) { rez.push(i / N); continue; }", "      if (fa === 0) continue;", 'anv', 'o trecere chiar pe un eșantion nu taie segmentul (găsită de A15)')
 o('C01', C, "  const [jos, sus] = g1.mediaY <= g2.mediaY ? [g1, g2] : [g2, g1];", "  const [jos, sus] = [g1, g2];", 'anv', 'ordinea alegerii hotărăște care e jos')
-o('C02', C, "  const alese = new Set(c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese);", "  const alese = new Set(c.alese);", 'anv', 'ghidurile se deformează și ele')
+o('C02', C, "  const alese = new Set(deSchimbat(c));", "  const alese = new Set(c.alese);", 'anv', 'ghidurile se deformează și ele')
+# 10.6↑a-2: ce a găsit recenzia independentă a lui 10.6↑a.
+o('R01', A, "      sy += ((p.y + prev.y) / 2) * ds;", "      sy += p.y * ds;", 'anv', 'media lui y din capătul fiecărei bucăți, nu din trapez')
+o('R02', A, "      sy += ((p.y + prev.y) / 2) * ds;", "      sy += (p.y + prev.y) / 2;", 'anv', 'media lui y nu e pe lungime (fiecare punct al tabelului cântărește la fel)')
+o('R03', C, "    if (us.some((u) => !pj.la(u) || !ps.la(u))) return { ok: false, motiv: 'ghid-x' };", "", 'anv', 'pe X, un ghid vertical la marginea formelor nu se refuză')
+o('R04', C, "    const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];", "    const us = [0.5];", 'anv', 'ghidul vertical căutat doar la mijloc')
+o('R05', C, "  return c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese;", "  return c.alese;", 'anv', 'deSchimbat ține și ghidurile')
+o('R06', 'src/ui/actiuniExportCalcul.ts', "  const s = await surori(doc, cerere.fel === 'anvelopa' ? cerere.alese.slice(0, -2) : cerere.alese, indexFoaie", "  const s = await surori(doc, cerere.alese, indexFoaie", 'anv', 'la «Desprinde și convertește», ghidul pus de mai multe ori se desprinde și el')
 o('C03', C, "  if (c.alese.length < 3) return { ok: false, motiv: 'anvelopa-alese' };\n", "", 'anv', 'fără forme de deformat, nu se refuză')
 o('C04', C, "  if (!(k.maxX - k.minX > 1e-9 && k.maxY - k.minY > 1e-9)) return { ok: false, motiv: 'anvelopa-cutie' };\n", "", 'anv', 'o cutie fără înălțime trece')
 o('C05', C, "    if (es.length !== 1 || !e0 || !esteContur(e0)) return null;", "    if (!e0 || !esteContur(e0)) return null;", 'anv', 'un ghid din mai multe forme primit')
@@ -42,6 +49,6 @@ o('P01', P, "  const cerereAnvelopa: CerereConversie | null = tv === null || sel
 o('P02', P, "{ fel: 'anvelopa', alese, toleranta: tv, ghidare }", "{ fel: 'anvelopa', alese, toleranta: tv, ghidare: 'x' }", 'e2e', 'ghidarea aleasă ignorată (pe X mereu)')
 
 SETURI = {
-    'anv': ['test/unit/anvelopa.test.ts', 'test/unit/anvelopa.oracol.test.ts'],
+    'anv': ['test/unit/anvelopa.test.ts', 'test/unit/anvelopa.oracol.test.ts', 'test/unit/anvelopa.recenzie.test.ts'],
 }
 E2E = ['test/e2e/conversie.spec.ts']

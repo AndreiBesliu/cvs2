@@ -20261,3 +20261,13 @@ corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
 - **`61b0ba5a`** (10.6↑a), **`c08d084e`** (3.Cx-2), **`73ac3a8b`** (stiva: 3.Bh, 29.A↑c-3, 20.1↑e), pe completele lor.
 - 3.Bh, scrisă aici: proba întâi (căzută pe codul de dinainte), otrăvurile 4 / 4.
 - Recenziile: 47834292840 (10.6↑a, un lucru important, întors liniei), 47849413130 (3.Cx-2, curată); trei rulează.
+
+## 2026-12-07 — 10.6↑a-2: ce a găsit recenzia independentă a anvelopei (Model: Claude Opus 5.5)
+
+**Prompt (de la sesiunea principală):** „recenzia lui 10.6↑a (47834292840, 1,04 $) a găsit un lucru important, un mărunțiș și
+o observație. […] Raportează 10.6↑a-2 ca un commit, cu porțile verzi. După el, 10.6↑b (textul în anvelopă), la cuvântul meu.”
+
+**Started:** 07.12 15:05. **Completed:** 07.12 16:00.
+
+- Ghidul de jos, după media lui y pe lungime (trapezele tabelului); pe X, ghidul vertical în lățimea formelor refuzat cu
+  `ghid-x`; ghidurile scoase din întrebarea surorilor. Probele întâi (`anvelopa.recenzie.test.ts`), otrăvurile R01–R06.
