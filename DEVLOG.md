@@ -20148,3 +20148,12 @@ recomandările”).
 
 - Frezele: ADR 0392 (rândul 100), cu v42; tăierea: 10.6↑a (anvelopa, ADR 0184), cu recomandările aplicate.
 - `7dd08839` (documentele lui 10.5↑b-2) în `main`; completul de noapte pe `7a45f474`, verde.
+
+## 2026-12-07 — Linia tăierii: 10.6↑a, anvelopa vectorilor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Owner-ul a ales, în sesiunea principală, la propunerea ta: „Pornește cu
+recomandările”, adică anvelopa (10.6↑a, ADR 0184)”). **Started:** 07.12, 11:45. **Completed:** 07.12, 15:30.
+
+- ADR 0184; `src/model/anvelopa.ts` (harta, ghidurile, bucățile Hermite), felul `anvelopa` în `conversie.ts`, blocul
+  „Anvelopă” în `PanouConversie.tsx`; oracolul `test/oracles/anvelopa.ts`, corpusul din sămânță, probele pe hârtie, e2e.
+- Manualul (ro, en), rândul pragului 28 „în lucru”. Pornirea +0, totalul +2,3 kB.

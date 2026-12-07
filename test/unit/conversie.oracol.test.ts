@@ -101,7 +101,7 @@ function aplica(d: Document, piese: readonly Piesa[], mesaj: string): Document {
 }
 
 /** Conversia unei singure forme, judecată: rezultatul aplicației, formele înainte și după și judecata oracolului. */
-function judeca(f: { readonly piesa: Piesa; readonly instanta: Instanta }, c: CerereConversie, mesaj: string) {
+function judeca(f: { readonly piesa: Piesa; readonly instanta: Instanta }, c: Exclude<CerereConversie, { fel: 'anvelopa' }>, mesaj: string) {
   const d = document([f]);
   const r = converteste(d, c);
   assert.ok(r.ok, `${mesaj}: refuzat`);
