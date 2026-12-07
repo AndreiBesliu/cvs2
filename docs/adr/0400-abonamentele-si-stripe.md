@@ -396,3 +396,24 @@ Fără cheile Stripe (owner-ul nu le-a pus încă): totul pe emulatoare, cu Stri
 - **Pasul owner-ului de la 4** („Ce face owner-ul”): adresa endpoint-ului e a funcției `stripeWebhook` de pe
   `cncvectorstudio-test`, în `europe-central2` (o spune consola Firebase după publicare); evenimentele: cele de la §5, plus
   `product.*`, `price.*`, `coupon.*`.
+
+## Implementarea (29.A↑d, 07.12)
+
+- **Fila Abonamente** din `/admin` (`src/admin/abonamente/FilaAbonamente.tsx`, în grupul Clienți, după Utilizatori), pentru
+  owner și cine are „Abonamente: administrează” (permisiunea `venituri.citeste` vine cu fila Venituri, 29.A↑f): starea față
+  de Stripe (sincronizat, de reluat, fără Stripe, cu ultima eroare), nivelurile (numele și descrierea în ambele limbi,
+  capabilitățile ca bife, prețul pe lună și pe an în euro, ordinea, vizibil; abonații fiecăruia; „Scoate” oprit cât are
+  abonați), reducerile (codul, procent sau sumă, durata, nivelurile, ziua de sfârșit, folosirile, activă) și istoricul
+  versiunilor. Fără catalog în bază: „Pornește de la catalogul de pornire”, nimic salvat fără „Salvează”. O schimbare de
+  capabilități pe un nivel cu abonați întoarce confirmarea (numărul lor, ce câștigă și ce pierd; Q9) și se salvează abia
+  după „Confirmă și salvează”. Fila stă în pagina `/admin` (nu o bucată a ei): `/admin` 147,7 / 200 kB.
+- **Formularul** (`src/admin/abonamente/formular.ts`, pur): prețurile ca text în euro (virgula sau punctul, până la 2
+  zecimale; arătate cu separatorul limbii), ziua de sfârșit (sfârșitul zilei, UTC), nivelul și reducerea noi (id liber,
+  nivelul ascuns până e gata), catalogul cerut cu greșelile pe câmp și aceleași coduri ale judecății ca pe server, înainte de
+  „Salvează”; id-urile Stripe rămân ale catalogului citit.
+- **Istoricul în citire:** `citeste` întoarce și ultimele 20 de versiuni (`istoric`: versiunea, când, cine, starea față de
+  Stripe, pașii rămași), după numărul versiunii, nu după ceas.
+- Probele întâi: `admin.abonamente.test.ts` (7), filele și bara (`admin.personal.test.ts`, `admin.carcasa.test.ts`), istoricul
+  pe emulatoare, iar fila în browser pe emulatoare (`fila-abonamente.emulator.spec.ts`, 3: catalogul de pornire, un preț
+  schimbat și o greșeală pe câmp, confirmarea cu abonații, rolul). Otrăvurile `29.A-d`, 15 / 15, plus martorul (D11 scăpată
+  întâi: proba ordinii bifelor).
