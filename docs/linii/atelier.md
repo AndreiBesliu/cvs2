@@ -1247,5 +1247,8 @@ Versiunea următoare a pachetului: 18.62.0._
   orice obiect.
 - **Ce citește motorul dintr-un fișier al omului se judecă și prin construire, în atelier** (`seFace`): o cărămidă fără celule
   are felul știut, dar aruncă la construire.
-- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui (fișa etapei 3) și cele
-  rămase din ADR-uri, spuse mai sus.
+- **Unită în `main` pe 06.12** (unirea 154, `8027e9f1`). Recenzia 47701787200, nimic important; un mărunțiș, pentru felia
+  următoare: un fișier stricat (motivul `json`, de pildă tăiat la mijloc) primește același mesaj ca unul care nu e o
+  construcție („Fișierul nu e o construcție Easy 3Draw.”), deși ADR 0344 §4 cere un motiv pe fiecare refuz.
+- **Lista rămasă a liniei:** doar mărunțișul de mai sus. Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui
+  (fișa etapei 3) și cele rămase din ADR-uri, spuse mai sus.

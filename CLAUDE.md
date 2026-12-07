@@ -2827,6 +2827,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, la prânz: **liniile pornesc ce nu cere decizia owner-ului** („ok, continua”, în sesiunea principală, după
+  raportul unirilor 154–156, care spunea că nicio linie n-are o felie de unit). Sesiunea principală le-a scris la 10:50:
+  **Abonamentele**, 29.A↑c (webhook-ul și callable-ul `abonament`, dreptul cu nivelul), apoi 29.A↑d (fila Abonamente din
+  `/admin`), pe emulatoare, cu Stripe-ul fals; 29.A↑b-3 rămâne la cheile de test ale owner-ului. **„3D din modele”**,
+  20.1↑e (OBJ și 3MF); numele rolului și proba pe mașină rămân la owner. **Atelierul**, 3.Cx-2 (mesajul unui fișier
+  stricat, ca ADR 0344 §4; Easy 3Draw 18.62.0); nota liniei (`264d6bb4`) intră cu registrul. **Frezele și tăierea** n-au
+  o felie următoare fără owner: trimit câte o propunere (rânduri din prag, intervalul ADR, recomandarea), pusă
+  owner-ului; nu pornesc nimic până atunci. **Relieful rămâne în pauză** (linia a primit de la owner mesaje de pornire
+  și de pauză care se bat cap în cap și așteaptă cuvântul lui limpede: j, apoi k, apoi ADR 0324), iar cotele n-au nimic
+  de pornit. Pe test: `7a45f474` (unirile 154–156), proba de fum bună.
 - 07.12.2026, noaptea (unirile 154–156 din cloud): **construcția ca fișier în Easy 3Draw (3.Cx), banca de burghie repede
   cu numărul coborârilor în fereastra exportului (17.C↑e) și catalogul abonamentelor pe server, cu sincronizarea pe
   Stripe-ul fals (29.A↑b), unite în `main`**, într-o stivă (sesiunea principală, ramurile `unire-0612k` ⊂ `l` ⊂ `m`, din
