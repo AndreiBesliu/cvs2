@@ -655,6 +655,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   portul adevărat încă:** amândouă primesc `stripe: null` (webhook-ul răspunde 503, callable-ul `unavailable`) până la
   29.A↑b-3, cu cheile owner-ului. La publicare, serverul pleacă înaintea site-ului (`stripeWebhook`, `abonament`,
   indexul TTL). Nimic în editor; mărimile, neschimbate.
+  **Reparațiile recenziei lui 29.A↑c (felia 29.A↑c-3)** gata pe 07.12, unite în `main` pe 07.12 (`73ac3a8b`, PR-ul
+  `AndreiBesliu/cvs2#150`): `plateste` întreabă Stripe prin port, deci cu un abonament viu al clientului trimite în
+  portal, iar cu o sesiune Checkout deschisă pe același preț o dă pe aceeași (cheia ține de seria sesiunilor contului,
+  crescută într-o tranzacție, nu de minut); cu o sesiune pe alt preț, o închide întâi. Webhook-ul ține două abonamente
+  vii ale aceluiași cont ca `abonament-dublu`, fără să sară între ele, cu dublura în jurnalul erorilor. Perioada e în
+  secunde în contractul portului (`perioadaDeS`, `perioadaPanaS`), înmulțită cu 1 000 în webhook. Cheile de idempotență
+  cuprind toți parametrii. Limitele știute, scrise în ADR 0400: abonamentul se citește fără comparație de ordine.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -908,6 +915,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`cncvs2.bara`, `src/app/setariBara.ts`). **O secțiune nouă a extensiei intră într-un grup al unei categorii** (în
   `Editare.tsx`, `grup(...)`), iar o categorie nouă, în `CATEGORII_BARA`, cu culoarea ei implicită și textul în ambele
   limbi. Grupurile n-au margini interioare: extensia nu se lățește.
+  **Fereastra Setări cu înălțimea fixă (ADR 0330, „Cererea owner-ului din 07.12.2026”; felia 3.Bh)** gata pe 07.12, în
+  sesiunea principală, pe `wip/3.Bh-setari`, unită în `main` pe 07.12 (`73ac3a8b`, PR-ul `AndreiBesliu/cvs2#151`), la
+  cererea owner-ului („ma deranjeaza cand fereastra asta isi tot schimba inaltimea atat de mult, face navigarea foarte
+  aiurea. vreau sa aiba inaltime fixa”): cutia are 46 rem pe orice secțiune, strânsă pe un ecran scund de înălțimea
+  maximă a dialogurilor; titlul, lista secțiunilor și „Închide” stau pe loc, iar doar secțiunea aleasă se derulează; pe
+  telefon, lista deasupra. Doar `src/app/setari.css`. **O secțiune nouă de setări nu mai trebuie să încapă în fereastră:
+  se derulează în ea.** **După `scripts/otravuri.py … e2e`, `dist/` rămâne cu ultima otravă: build din nou înaintea
+  capturilor sau a altor probe** (capturile feliei arătaseră întâi un defect care era doar otrava H06).
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -1291,6 +1306,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   fără folos. Placa 10, pe toată foaia: nimic tăiat în afara celor trei locuri, nicio coborâre mai repede decât
   plonjarea, timpul fișei (4 min 12 s) pe estimarea pe GRBL 1.1h din fabrică. Rândul 50 din prag: „făcut în cod,
   netăiat”, cu unirile. Programul, neschimbat; pornirea, neschimbată.
+  **Deformarea vectorilor în anvelopă (ADR 0184, felia 10.6↑a)** gata pe 07.12, pe linia tăierii (ramura
+  `wip/10.3p-legare`), unită în `main` pe 07.12 (`61b0ba5a`, PR-ul `AndreiBesliu/cvs2#149`), la „Pornește cu
+  recomandările” al owner-ului: în panoul Convertește, blocul „Anvelopă” întinde formele alese între două ghiduri
+  (ultimele două forme alese; cel de jos, după y-ul mediu), pe lungime (implicit) sau pe X, ca cubice Hermite verificate
+  sub toleranță, cu rupturi la colțurile ghidurilor (cel mult 20 000 de segmente pe formă), în workerul CAM, într-un pas
+  (`fel: 'anvelopa'` al conversiei). Oracolul independent e `test/oracles/anvelopa.ts` (harta pe hârtie, punct cu punct;
+  corpusul din sămânță, 36 de cazuri). Programul, octet cu octet; documentul rămâne v41. **Recenzia (47834292840) a
+  găsit ghidul de jos ales greșit când ghidurile sunt de feluri diferite (media lui y nu e pe lungime): întors liniei ca
+  10.6↑a-2**, înaintea lui 10.6↑b (textul în anvelopă). Întrebările din ADR 0184, la owner, cu recomandarea
+  implementată.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2229,6 +2254,9 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   editare care nu atinge modelele nu mai reia încărcarea și nu anulează un calcul în curs; un model căzut se încearcă o
   singură dată pe schimbare a documentului, după încărcarea în curs; motivul fișierului prin `t()`. Documentul rămâne
   v41; nimic pe server. Rămâne la owner numele rolului („Model 3D” sau „Relief 3D”).
+  **3D din modele: importul OBJ și 3MF (ADR 0350, felia 20.1↑e)** gata pe 07.12, în sesiunea liniei, unită în `main` pe
+  07.12 (`73ac3a8b`, PR-ul `AndreiBesliu/cvs2#146`), la „ok, continua” al owner-ului: „Importă…” citește și OBJ și 3MF,
+  ca STL-ul, cu corpusurile lor. Documentul rămâne v41 (niciun câmp nou); mărimea pornirii, neschimbată.
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2295,6 +2323,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   iar o piesă necunoscută rămâne afară, numărată. Citirea și scrierea sunt ale motorului (`Lego.constructieInFisier`,
   `constructieDinFisier`; `curataModel` mutată în motor). Merge și în cadrul izolat din cvs2. Următoarea versiune,
   18.62.0; următorul ADR al liniei, 0345. Proba pe imprimantă (3.Cw), la owner.
+  **3.Cx-2 (Easy 3Draw 18.62.0)** gata pe 07.12, unită în `main` pe 07.12 (`c08d084e`, PR-ul `AndreiBesliu/cvs2#145`):
+  un fișier de construcție stricat (un text care nu e JSON întreg) primește mesajul lui, în ambele limbi, ca ADR 0344
+  §4. Recenzia (47849413130), curată. Următoarea versiune a pachetului, 18.63.0. **O probă a imprimantei din Easy 3Draw
+  (`imprimanta.easy3draw.spec.ts:83`) cădea uneori și pe `main`:** clicul dat chiar după ce fereastra extensiei reapare
+  ajunge pe `iframe`, nu în cadru; o probă nouă care dă clic după ce fereastra reapare trece prin `clicDupaReaparitie`
+  (`test/e2e/ajutor-extensii.ts`). Reparația, doar în probe, vine ca 3.Cu-4.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2839,6 +2873,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, după-amiaza (unirile 158–162 din cloud): **anvelopa vectorilor (10.6↑a), mesajul fișierului stricat din
+  Easy 3Draw (3.Cx-2), fereastra Setări cu înălțimea fixă (3.Bh), reparațiile Abonamentelor (29.A↑c-3) și importul OBJ
+  și 3MF (20.1↑e), unite în `main`** (sesiunea principală). **158, 10.6↑a** (linia tăierii, `9c760b7a`, PR-ul `#149`),
+  unită în `61b0ba5a`, exact arborele probat: recenzia 47834292840 (1,04 $) a găsit ghidul de jos ales greșit
+  (important), un mărunțiș și o observație, întoarse liniei ca 10.6↑a-2. **159, 3.Cx-2** (linia atelierului, `54b12398`,
+  PR-ul `#145`), unită în `c08d084e`, pe completul ramurii de unire 47834347381 (refăcută peste 158); recenzia
+  47849413130, curată. **160, 3.Bh** (sesiunea principală, `a9944eb9`, PR-ul `#151`), la cererea owner-ului din aceeași
+  după-amiază: „ma deranjeaza cand fereastra asta isi tot schimba inaltimea atat de mult, face navigarea foarte aiurea.
+  vreau sa aiba inaltime fixa”. **161, 29.A↑c-3** (linia Abonamentelor, `b43162f8`, PR-ul `#150`): reparațiile recenziei
+  47820404420 (a doua plată, perioada în secunde). **162, 20.1↑e** (linia „3D din modele”, `04a6c2e4`, PR-ul `#146`).
+  Ultimele trei, într-o stivă (`unire-0712i` ⊂ `j` ⊂ `k`), pe completul vârfului ei, 47839526469, verde: unit 12 278
+  (12 266 trecute, 12 sărite pe Linux, 0 căzute), e2e 1 284 / 1 284 și edge-timp 5 / 5, funcțiile pe emulatoare
+  194 / 194, paginile 64 / 64; pornirea 115,6 kB, totalul 1 115,4 / 1 200, `/admin` 139,8 / 200. Recenziile lor rulează
+  (47855782226, 47855801559, 47855819496). Tot atunci: 29.A↑c (unirea 157) e pe test (`499c0fba`), proba de fum bună;
+  linia atelierului repară proba instabilă a imprimantei din Easy 3Draw (3.Cu-4, doar probe).
 - 07.12.2026, după-amiaza (a o sută cincizeci și șaptea unire din cloud): **webhook-ul Stripe și callable-ul
   `abonament`, pe emulatoare (29.A↑c), unite în `main`** (sesiunea principală, ramura `unire-0712d`, din `cc5ad3fc`).
   Linia Abonamentelor, `974f6538` (felia `bf822cfb`…`5a04ab4b`, cu `main` adus), PR-ul `#147` (ADR 0400, „Implementarea

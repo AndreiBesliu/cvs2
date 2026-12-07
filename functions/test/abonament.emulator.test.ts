@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { CATALOG_PORNIRE, type Catalog } from '../../shared/abonamente.ts';
 import type { RaspunsCatalogCont, RaspunsPlata } from '../../shared/abonamentCont.ts';
 import { ZI_MS } from '../../shared/conturi.ts';
-import { trateazaAbonamentul, type CerereCheckout, type PortStripePlata } from '../src/abonamente/plata.ts';
+import { trateazaAbonamentul, type CerereCheckout, type PortStripePlata, type SesiuneCheckout } from '../src/abonamente/plata.ts';
 
 /**
  * Callable-ul `abonament` (ADR 0400 §B 4, felia 29.A↑c) pe emulatorul Firestore, cu un Stripe fals: catalogul pentru panou
@@ -36,6 +36,10 @@ const CATALOG: Catalog = {
 class StripeFals implements PortStripePlata {
   readonly apeluri: string[] = [];
   readonly chei = new Map<string, string>();
+  /** Sesiunile Checkout, după cheia de idempotență (aceeași cheie, aceeași sesiune, ca la Stripe). */
+  readonly sesiuni = new Map<string, SesiuneCheckout & { client: string; stare: 'open' | 'expired' | 'complete' }>();
+  /** Abonamentele vii ale fiecărui client. */
+  readonly vii = new Map<string, number>();
   private n = 0;
   async client(uid: string, email: string, cheie: string) {
     const v = this.chei.get(cheie);
@@ -45,13 +49,49 @@ class StripeFals implements PortStripePlata {
     this.chei.set(cheie, id);
     return id;
   }
+  /** Ținută închisă, prima cerere Checkout așteaptă aici (pe drum spre Stripe) până o deschide proba. */
+  poarta: Promise<void> | null = null;
+  laPoarta: () => void = () => {};
   async checkout(c: CerereCheckout, cheie: string) {
+    if (this.poarta !== null) {
+      const p = this.poarta;
+      this.poarta = null;
+      this.laPoarta();
+      await p;
+    }
+    const v = this.sesiuni.get(cheie);
+    if (v) return v;
     this.apeluri.push(`checkout ${c.client} ${c.pret} ${c.uid} ${c.succes} ${c.renuntare} ${cheie.length > 0}`);
-    return `https://checkout.stripe.com/c/pay/cs_${++this.n}`;
+    const id = `cs_${++this.n}`;
+    const s = { id, url: `https://checkout.stripe.com/c/pay/${id}`, pret: c.pret, client: c.client, stare: 'open' as const };
+    this.sesiuni.set(cheie, s);
+    return s;
   }
   async portal(client: string, intoarcere: string) {
     this.apeluri.push(`portal ${client} ${intoarcere}`);
     return `https://billing.stripe.com/p/session/bps_${++this.n}`;
+  }
+  async abonamenteVii(client: string) {
+    return this.vii.get(client) ?? 0;
+  }
+  async sesiuneDeschisa(client: string) {
+    return [...this.sesiuni.values()].find((s) => s.client === client && s.stare === 'open') ?? null;
+  }
+  async expiraSesiunea(id: string) {
+    this.apeluri.push(`expira ${id}`);
+    for (const s of this.sesiuni.values()) if (s.id === id) s.stare = 'expired';
+  }
+  /** Omul plătește sesiunea: abonamentul e viu în Stripe, webhook-ul încă n-a scris nimic în cont. */
+  plateste(url: string) {
+    for (const s of this.sesiuni.values()) {
+      if (s.url === url) {
+        s.stare = 'complete';
+        this.vii.set(s.client, (this.vii.get(s.client) ?? 0) + 1);
+      }
+    }
+  }
+  deschise() {
+    return [...this.sesiuni.values()].filter((s) => s.stare === 'open').length;
   }
 }
 
@@ -112,15 +152,18 @@ test('plata: prețul din catalog (nu de la client), clientul Stripe făcut o dat
   assert.equal((await db.doc('conturi/om').get()).get('stripe.client'), 'cus_1');
   await cheama({ actiune: 'plateste', nivel: 'hobby', perioada: 'luna' }, { stripe: s });
   assert.equal(s.apeluri.filter((a) => a.startsWith('client')).length, 1, 'clientul e făcut o singură dată');
+  assert.match(s.apeluri.at(-2)!, /^expira cs_2$/, 'sesiunea pe alt preț e închisă');
   assert.match(s.apeluri.at(-1)!, /^checkout cus_1 price_hobbyluna /);
+  assert.equal(s.deschise(), 1);
 });
 
 test('două plăți deodată pe un cont fără client Stripe: un singur client (cheia contului), același în cont', async () => {
   const s = new StripeFals();
   const plata = { actiune: 'plateste', nivel: 'pro', perioada: 'luna' };
-  await Promise.all([cheama(plata, { stripe: s }), cheama(plata, { stripe: s })]);
-  assert.equal(s.apeluri.filter((a) => a.startsWith('client')).length, 1);
-  assert.deepEqual(s.apeluri.filter((a) => a.startsWith('checkout')).map((a) => a.split(' ')[1]), ['cus_1', 'cus_1']);
+  const [a, b] = await Promise.all([cheama(plata, { stripe: s }), cheama(plata, { stripe: s })]) as RaspunsPlata[];
+  assert.equal(s.apeluri.filter((x) => x.startsWith('client')).length, 1);
+  assert.equal(a!.url, b!.url, 'aceeași sesiune');
+  assert.equal(s.deschise(), 1);
   assert.equal((await db.doc('conturi/om').get()).get('stripe.client'), 'cus_1');
 });
 
@@ -196,4 +239,63 @@ test('callable-ul pe emulatorul de funcții: 401 fără App Check; catalogul cu 
   assert.deepEqual(result.niveluri.map((n) => n.id), ['hobby', 'pro']);
   const p = await cheamaHttp({ actiune: 'plateste', nivel: 'pro', perioada: 'an' }, { 'X-Firebase-AppCheck': 'proba', Authorization: `Bearer ${tokenNesemnat('om')}` });
   assert.equal(p.status, 503);
+});
+
+test('a doua plată nu se dă cât prima sesiune e deschisă: aceeași sesiune, oricât mai târziu; după plată, portalul', async () => {
+  const s = new StripeFals();
+  const plata = { actiune: 'plateste', nivel: 'pro', perioada: 'luna' };
+  const a = await cheama(plata, { stripe: s }) as RaspunsPlata;
+  // Al doilea tab, o oră mai târziu (cheia nu mai ține de minut).
+  const b = await trateazaAbonamentul(db, 'om', TOKEN, plata, { stripe: s, origine: undefined, instanta: 'test', acum: new Date(t + 3600_000) }) as RaspunsPlata;
+  assert.equal(b.fel, 'checkout');
+  assert.equal(b.url, a.url);
+  assert.equal(s.deschise(), 1);
+  // Plătită; webhook-ul n-a scris încă în cont: tot portalul, nu a doua sesiune.
+  s.plateste(a.url);
+  const c = await cheama(plata, { stripe: s }) as RaspunsPlata;
+  assert.equal(c.fel, 'portal');
+  assert.equal(s.apeluri.filter((x) => x.startsWith('checkout')).length, 1);
+});
+
+test('o sesiune încheiată fără plată (expirată): următoarea cerere face una nouă, cu altă cheie', async () => {
+  const s = new StripeFals();
+  const plata = { actiune: 'plateste', nivel: 'pro', perioada: 'an' };
+  const a = await cheama(plata, { stripe: s }) as RaspunsPlata;
+  await s.expiraSesiunea(a.url.split('/').at(-1)!);
+  const b = await cheama(plata, { stripe: s }) as RaspunsPlata;
+  assert.notEqual(b.url, a.url);
+  assert.equal(s.deschise(), 1);
+});
+
+test('două plăți deodată pe niveluri diferite: o singură sesiune deschisă; cealaltă e refuzată (aborted) sau o închide pe prima', async () => {
+  for (let i = 0; i < 4; i++) {
+    await db.doc('conturi/om').set({ email: 'om@exemplu.ro', plan: 'proba', probaPana: Timestamp.fromMillis(t + 3 * ZI_MS), stripe: { client: 'cus_om' } });
+    const s = new StripeFals();
+    const r = await Promise.allSettled([
+      cheama({ actiune: 'plateste', nivel: 'pro', perioada: 'luna' }, { stripe: s }),
+      cheama({ actiune: 'plateste', nivel: 'hobby', perioada: 'an' }, { stripe: s }),
+    ]);
+    for (const x of r) if (x.status === 'rejected') assert.equal((x.reason as HttpsError).code, 'aborted');
+    assert.ok(r.some((x) => x.status === 'fulfilled'));
+    assert.equal(s.deschise(), 1, `runda ${i}`);
+  }
+});
+
+test('cu prima sesiune încă pe drum spre Stripe: aceeași cerere, din alt tab mai târziu, primește aceeași sesiune; alta e refuzată', async () => {
+  for (const [nivel, perioada, asteptat] of [['pro', 'luna', 'aceeasi'], ['hobby', 'an', 'aborted']] as const) {
+    await db.doc('conturi/om').set({ email: 'om@exemplu.ro', plan: 'proba', probaPana: Timestamp.fromMillis(t + 3 * ZI_MS), stripe: { client: 'cus_om' } });
+    const s = new StripeFals();
+    let deschide = () => {};
+    s.poarta = new Promise<void>((r) => { deschide = r; });
+    const intrata = new Promise<void>((r) => { s.laPoarta = r; });
+    const a = cheama({ actiune: 'plateste', nivel: 'pro', perioada: 'luna' }, { stripe: s });
+    await intrata;
+    const b = trateazaAbonamentul(db, 'om', TOKEN, { actiune: 'plateste', nivel, perioada }, { stripe: s, origine: undefined, instanta: 'test', acum: new Date(t + 20_000) });
+    const rb = await Promise.allSettled([b]);
+    deschide();
+    const ra = await a as RaspunsPlata;
+    if (asteptat === 'aceeasi') assert.equal((rb[0] as PromiseFulfilledResult<RaspunsPlata>).value.url, ra.url);
+    else assert.equal(((rb[0] as PromiseRejectedResult).reason as HttpsError).code, 'aborted');
+    assert.equal(s.deschise(), 1, nivel);
+  }
 });

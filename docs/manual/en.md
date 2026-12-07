@@ -1091,16 +1091,17 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 ## 3D model
 %% capitol: model3d
 
-A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. On
+A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
 It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
 called **3D relief**) or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
-**How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
-- **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
-  The choice is kept until you reload the page;
+**How to open one:** from “Import…”, choose an `.stl`, `.obj` or `.3mf` file. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. STL and OBJ files do not state their unit: choose it from the program that
+  wrote the file. The choice is kept until you reload the page. A 3MF writes its unit: the model is read in mm, and the
+  choice is turned off;
 - **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
   the vertical, and **Mirror in X** / **in Y**;
 - **Size (%)**: the model scaled the same on every axis;
@@ -1109,8 +1110,10 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
   leaves on a 30° slope (never less than the model).
 
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
-numbers), the placed size and the field (the cells). A file that is not an STL, one with no triangle with area, or one
-over 5,000,000 triangles (300 MB) is refused, with the reason.
+numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
+cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
+the objects of the build, with their components and moves. Colours, materials and textures are skipped. A file that cannot
+be read, one with no triangle with area, or one over 5,000,000 triangles (300 MB) is refused, with the reason.
 
 **Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D
 model** section: the file, the triangles, the placed size and the precision. The mesh is kept in the browser, next to the

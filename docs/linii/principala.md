@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 15:35: unirile 158–162 în `main`** (`73ac3a8b`): 10.6↑a, 3.Cx-2, 3.Bh, 29.A↑c-3, 20.1↑e. Recenziile lui 3.Bh,
+  29.A↑c-3 și 20.1↑e rulează; 10.6↑a-2 la linia tăierii. La linii: 29.A↑d, ADR 0392, 3.Cu-4. Pe test: `499c0fba`;
+  publicarea lui `73ac3a8b`, pornită.
 - **07.12, 12:29: 29.A↑c în `main`** (`c78c6a42`, unirea 157, PR-ul `#147`), pe completul liniei; recenzia 47820404420
   rulează. Publicarea pe test, cu serverul întâi. La linii: 29.A↑d (la porți), 20.1↑e, 3.Cx-2, ADR 0392, 10.6↑a.
 - **07.12, 11:39: owner-ul a pornit coliziunea cu mandrina (frezele, ADR 0392, v42) și anvelopa (tăierea, 10.6↑a, ADR

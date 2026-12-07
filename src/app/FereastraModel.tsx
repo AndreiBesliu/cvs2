@@ -6,7 +6,7 @@ import type { Asezare3D, Fata, Unitate } from '../model3d/asezare.ts';
 import { FETE, UNITATI } from '../model3d/asezare.ts';
 import { celulaAutomata } from '../model3d/camp.ts';
 import { octetiRetea, type Retea } from '../model3d/retea.ts';
-import type { MotivStl } from '../model3d/stl.ts';
+import { cerereCitire, cheieRefuzCitire, formatModel } from './citireModel.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import type { ImportPregatit } from '../ui/actiuniImport.ts';
 import { CampNumeric } from '../ui/CampNumeric.tsx';
@@ -21,9 +21,6 @@ const ASTEPTARE_MS = 200;
 /** Unitatea aleasă, ținută cât stă modulul încărcat (un atelier își primește STL-urile din același program). */
 let unitateTinuta: Unitate = 'mm';
 
-const REFUZ_CITIRE: Readonly<Record<MotivStl, CheieSimpla>> = {
-  format: 'import.model.refuz.format', 'prea-mare': 'import.model.refuz.prea-mare', 'fara-triunghiuri': 'import.model.refuz.fara-triunghiuri',
-};
 const REFUZ_CAMP: Readonly<Record<MotivCamp, CheieSimpla>> = {
   celula: 'import.model.refuz.celula', latura: 'import.model.refuz.latura', banda: 'import.model.refuz.altul',
   unitate: 'import.model.refuz.asezare', fata: 'import.model.refuz.asezare', tura: 'import.model.refuz.asezare',
@@ -77,14 +74,18 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
   useEffect(() => { cutie.current?.focus(); }, []);
   useEscapeFereastra(onInchide);
 
-  // Citirea fișierului, o dată, în workerul modelului (copia octeților trece în worker fără încă o copie).
+  // Citirea fișierului, o dată, în workerul modelului (copia octeților trece în worker fără încă o copie). Un `.cvd` (plasa
+  // dublă din Easy 3Draw, ADR 0342) trece prin rețeaua canonică, ca un STL; un 3MF, desfăcut întâi (felia 20.1↑e).
   useEffect(() => {
-    const ac = new AbortController();
-    // Un `.cvd` (plasa dublă din Easy 3Draw, ADR 0342) trece prin rețeaua canonică, ca un STL.
-    modelInBazin({ tip: 'citeste', format: /\.cvd$/i.test(nume) ? 'cvd' : 'stl', fisier: octeti.slice() }, { semnal: ac.signal, transfera: true }).then((r) => {
+    const ac = new AbortController(), format = formatModel(nume) ?? 'stl';
+    cerereCitire(nume, octeti).then(async (c) => {
+      if ('refuz' in c) { if (!ac.signal.aborted) setCitit({ ok: false, motiv: cheieRefuzCitire(format, c.refuz) }); return; }
+      const r = await modelInBazin(c, { semnal: ac.signal, transfera: true });
       if (ac.signal.aborted || r.tip !== 'citeste') return;
-      setCitit(r.ok ? r : { ok: false, motiv: REFUZ_CITIRE[r.motiv], ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
-    }, (e: unknown) => {
+      // Unitatea scrisă în fișier (3MF) e deja aplicată: rețeaua e în mm.
+      if (r.ok && r.unitate !== undefined) setUnitate('mm');
+      setCitit(r.ok ? r : { ok: false, motiv: cheieRefuzCitire(format, r.motiv), ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });
+    }).catch((e: unknown) => {
       if (e instanceof ModelAnulat || ac.signal.aborted) return;
       jurnal(e);
       setCitit({ ok: false, motiv: 'import.model.refuz.altul' });
@@ -174,7 +175,7 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
               {alegere && <AlegereModel ales={alegere.ales} onAlege={alegere.onAlege} dezactivat={lucru} />}
               <h3>{t('import.model.titlu')}</h3>
               <p className="mic">{t('import.model.sfat')}</p>
-              <fieldset disabled={!gata || lucru}>
+              <fieldset disabled={!gata || lucru || (gata && citit.unitate !== undefined)}>
                 <legend>{t('import.model.unitate')}</legend>
                 <div className="segmentat" role="radiogroup" aria-label={t('import.model.unitate')}>
                   {(Object.keys(UNITATI) as Unitate[]).map((u) => (
@@ -184,7 +185,9 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
                     </label>
                   ))}
                 </div>
-                <p className="mic">{t('import.model.unitate.sfat')}</p>
+                <p className="mic" data-testid="model-unitate-sfat">
+                  {gata && citit.unitate !== undefined ? t('import.model.unitate.fisier', { unitate: citit.unitate }) : t('import.model.unitate.sfat')}
+                </p>
               </fieldset>
               <fieldset disabled={!gata || lucru}>
                 <legend>{t('import.model.fata')}</legend>
@@ -233,6 +236,7 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
                 <>
                   <p data-testid="model-triunghiuri">{t('import.model.triunghiuri', { n: citit.triunghiuri, fel: t(`import.model.fel.${citit.fel}`) })}</p>
                   {citit.scoase > 0 && <p className="mic" data-testid="model-scoase">{t('import.model.scoase', { n: citit.scoase })}</p>}
+                  {(citit.sarite ?? 0) > 0 && <p className="mic" data-testid="model-sarite">{t('import.model.sarite', { n: citit.sarite ?? 0 })}</p>}
                 </>
               )}
               {ok && (

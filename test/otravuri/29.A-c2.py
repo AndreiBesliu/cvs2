@@ -24,13 +24,13 @@ o('P03', PL, "    const nivel = catalog?.niveluri.find((n) => n.id === c.nivel &
 o('P04', PL, "    if (!email || token?.email_verified !== true) throw", "    if (!email) throw", 'e', 'plata fără adresa confirmată')
 o('P05', PL, "    if (!cont.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă');\n", '', 'e',
   'plata pentru un cont nedeschis')
-o('P06', PL, "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && abonamentExistent(ab)) {",
-  "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && ab.stare === 'active') {", 'e',
+o('P06', PL, "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && abonamentExistent(ab)) return portal(tinut);",
+  "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && ab.stare === 'active') return portal(tinut);", 'e',
   'un cont cu plata eșuată primește a doua plată (două abonamente)')
 o('P07', PL, "        if (typeof altul === 'string' && altul !== '') return altul;\n        tx.update(refCont, { 'stripe.client': nou });",
   "        void altul;", 'e', 'clientul Stripe nu se ține în cont')
-o('P08', PL, "      const nou = await ctx.stripe.client(uid, email, cheie({ client: uid }));",
-  "      const nou = await ctx.stripe.client(uid, email, cheie({ client: uid, cand: ctx.acum.getTime() + Math.random() }));", 'e',
+o('P08', PL, "      const nou = await ctx.stripe.client(uid, email, cheie({ client: uid, email }));",
+  "      const nou = await ctx.stripe.client(uid, email, cheie({ client: uid, email, cand: ctx.acum.getTime() + Math.random() }));", 'e',
   'cheia clientului nu e a contului (două cereri, doi clienți)')
 o('P09', PL, "  if (origine !== undefined && (o.exacte.includes(origine) || (o.tipar !== null && o.tipar.test(origine)))) return origine;",
   "  if (origine !== undefined) return origine;", 'e', 'întoarcerea pe orice adresă (o origine străină)')

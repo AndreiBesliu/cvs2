@@ -45,7 +45,7 @@ o('W12', WH, "  const nivel = catalog?.niveluri.find((n) => n.stripeProdus !== n
 o('W13', WH, "  if (nivel === null || a.perioada === null) {", "  if (nivel === null) {", 'e', 'o perioadă străină trece')
 o('W14', WH, "      if (client !== null && client !== a.client) r = 'client-diferit';\n      else ", "      ", 'e',
   'abonamentul altui client Stripe se scrie în contul omului')
-o('W15', WH, "      else if (tinut !== null && tinut !== a.id && tinutExistent && !nouExistent) r = 'alt-abonament';\n", '', 'e',
+o('W15', WH, "      else if (altul && !nouExistent) r = 'alt-abonament';\n", '', 'e',
   'un abonament vechi, anulat, calcă peste cel nou')
 o('W16', WH, "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id, drept,",
   "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id,", 'e',
