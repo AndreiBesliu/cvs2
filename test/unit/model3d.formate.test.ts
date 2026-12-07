@@ -48,11 +48,13 @@ test('3MF: transformarea componentei înaintea celei a articolului, apoi unitate
   assert.deepEqual([...r.T], [0, 1000, 0, 0, 2000, 0, -1000, 1000, 0]);
 });
 
-test('3MF: refuzuri — un ciclu, un obiect lipsă, o transformare cu 11 numere, unitatea necunoscută, un indice prea mare, un DTD', () => {
+test('3MF: refuzuri — un ciclu, un obiect lipsă, o transformare cu 11 sau 13 numere ori cu unul stricat, unitatea necunoscută, un indice prea mare, un DTD', () => {
   const cazuri = [
     model('millimeter', '<object id="1"><components><component objectid="2"/></components></object><object id="2"><components><component objectid="1"/></components></object>', '<item objectid="1"/>'),
     model('millimeter', TRI, '<item objectid="9"/>'),
     model('millimeter', TRI, '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0"/>'),
+    model('millimeter', TRI, '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0 0 7"/>'),
+    model('millimeter', TRI, '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0 x"/>'),
     model('furlong', TRI, '<item objectid="1"/>'),
     model('millimeter', TRI.replace('v3="2"', 'v3="3"'), '<item objectid="1"/>'),
     model('millimeter', TRI, '<item objectid="1"/>', '<!DOCTYPE model>'),
