@@ -77,10 +77,11 @@
   font-size: var(--fs-3);
 }
 
-/* Cota de probă: deasupra grupurilor, ținută la vedere cât se derulează. */
+/* Cota de probă: deasupra grupurilor, ținută la vedere cât se derulează. Se derulează secțiunea (3.Bh), deci se lipește de
+   marginea ei de sus (3.Bh-2: `top` era socotit pentru marginea dinăuntru a cutiei, iar proba ieșea tăiată cu 16 px). */
 .setari-proba {
   position: sticky;
-  top: calc(-1 * var(--sp-4));
+  top: 0;
   z-index: 1;
   margin: 0 0 var(--sp-3);
   padding: var(--sp-2);

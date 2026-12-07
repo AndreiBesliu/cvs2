@@ -18,6 +18,10 @@ o('H05', C, "  height: 46rem;\n", "  height: 46rem;\n  max-height: none;\n", 'e2
   'pe un ecran scund, cutia nu se mai strânge și iese din ecran')
 o('H06', C, "  grid-template-rows: auto minmax(0, 1fr) auto;\n  overflow: hidden;", "  grid-template-rows: auto auto auto;\n  overflow: hidden;", 'e2e',
   'corpul nu mai e strâns între titlu și „Închide”')
+o('H07', C, "  position: sticky;\n  top: 0;\n  z-index: 1;", "  position: sticky;\n  top: calc(-1 * var(--sp-4));\n  z-index: 1;", 'e2e',
+  'cota de probă, lipită după vechiul container al derulării: iese tăiată sus (3.Bh-2)')
+o('H08', C, "  position: sticky;\n  top: 0;\n  z-index: 1;", "  position: static;\n  top: 0;\n  z-index: 1;", 'e2e',
+  'cota de probă nu mai stă la vedere cât se derulează (3.Bh-2)')
 # H03 și H04 (rândurile corpului, `minmax(0, 1fr)`, pe calculator și pe telefon) au scăpat: erau echivalente (grila
 # întinde singură rândurile cât corpul, iar secțiunea, fiind derulabilă, nu-l împinge), deci regulile au fost scoase.
 
