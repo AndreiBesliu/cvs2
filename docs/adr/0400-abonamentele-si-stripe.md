@@ -389,10 +389,45 @@ Fără cheile Stripe (owner-ul nu le-a pus încă): totul pe emulatoare, cu Stri
 - **Ce cere portul adevărat** (29.A↑b-3): clientul (`customers`, cu `metadata.uid`), sesiunea Checkout (`mode: subscription`,
   `client_reference_id`, `subscription_data.metadata.uid`, `allow_promotion_codes`), sesiunea portalului și citirea
   abonamentului (starea, produsul și intervalul prețului, perioada curentă, care în API-ul din 2025 stă pe articolul
-  abonamentului, anularea la capăt).
+  abonamentului, anularea la capăt). Din 29.A↑c-3: capetele perioadei **în secunde**, cum le dă Stripe (`perioadaDeS`,
+  `perioadaPanaS`); abonamentele vii ale clientului (`subscriptions.list`, fără `canceled` și `incomplete_expired`), sesiunea
+  Checkout deschisă a clientului (`checkout.sessions.list`, `status: open`) și închiderea ei (`expire`); un răspuns 409 al
+  cheii de idempotență încă în lucru (`idempotency_key_in_use`) se reia după o clipă, nu se întoarce omului.
 - Probele întâi: `abonamente.semnatura.test.ts` (6), pe emulatoare `abonamente.webhook.emulator.test.ts` (12) și
-  `abonament.emulator.test.ts` (9), amândouă și prin emulatorul de funcții, plus regulile (abonamentele și evenimentele,
+  `abonament.emulator.test.ts` (8), amândouă și prin emulatorul de funcții, plus regulile (abonamentele și evenimentele,
   închise clientului). Otrăvurile `29.A-c1`, 20 / 20, și `29.A-c2`, 14 / 14, fiecare cu martorul.
 - **Pasul owner-ului de la 4** („Ce face owner-ul”): adresa endpoint-ului e a funcției `stripeWebhook` de pe
   `cncvectorstudio-test`, în `europe-central2` (o spune consola Firebase după publicare); evenimentele: cele de la §5, plus
   `product.*`, `price.*`, `coupon.*`.
+
+## Reparațiile recenziei lui 29.A↑c (29.A↑c-3, 07.12)
+
+Recenzia independentă 47820404420 a găsit un lucru important și trei mărunțișuri; toate reparate, cu proba întâi.
+
+- **A doua plată nu se dă (§B 4)**, nici cât abonamentul plătit încă n-a ajuns în cont. După client, `plateste` întreabă
+  Stripe: cu un abonament viu al clientului, portalul; cu o sesiune Checkout deschisă pe același preț, aceeași sesiune
+  (oricât mai târziu, din orice tab: cheia nu mai ține de minut); pe alt preț, o închide întâi. Cheia sesiunii ține de
+  **seria sesiunilor contului** (`stripe.serieCheckout`), crescută într-o tranzacție doar de cine a văzut-o neschimbată, cu
+  cererea lângă ea (`stripe.cerereCheckout`, amprenta) și clipa (`stripe.cerereCheckoutLa`); sesiunea întoarsă de Stripe își
+  notează seria (`stripe.sesiuneCheckoutSerie`). O cerere care găsește seria crescută între timp, sau sesiunea seriei încă pe
+  drum spre Stripe (cerută de sub un minut, neîntoarsă, nevăzută deschisă), ia aceeași cheie dacă cere același lucru (deci
+  aceeași sesiune), altfel e refuzată (`aborted`, „o plată tocmai a început în altă fereastră”). O sesiune întoarsă și apoi
+  expirată nu oprește nimic: următoarea cerere crește seria.
+- **Webhook-ul, cu două abonamente vii ale aceluiași cont** (o cursă a Stripe pe care plata n-o mai lasă, dar care nu se
+  poate exclude): contul rămâne pe cel ținut, fără să sară între ele; evenimentul e ținut ca `abonament-dublu`, iar dublura
+  merge în jurnalul erorilor, pentru owner. Cel ținut se judecă după starea lui de acum din Stripe, nu după cea din cont: un
+  abonament anulat în Stripe, a cărui anulare încă n-a sosit, nu-l oprește pe cel nou.
+- **Perioada vine în secunde**, cum o dă Stripe (`AbonamentStripe.perioadaDeS` / `perioadaPanaS`); webhook-ul o înmulțește cu
+  1 000. Proba: un moment exact pe hârtie (nici 1970, nici anul 58 000).
+- Cheia clientului ține și adresa de e-mail, iar a sesiunii toată cererea (prețul, clientul, omul, adresele de întoarcere):
+  aceeași cheie nu mai poate purta alți parametri.
+- **Limitele știute:** (1) abonamentul se citește din Stripe în afara tranzacției, fără o comparație de ordine: două livrări
+  deodată pentru același abonament, cu o schimbare de stare chiar între cele două citiri, pot lăsa în cont starea mai veche
+  până la evenimentul următor al abonamentului (Stripe trimite unul la fiecare schimbare și la fiecare factură); o ordine după
+  `created` al evenimentului ar respinge uneori citirea mai nouă, deci nu ajută. (2) O cerere din altă origine a aceleiași
+  instanțe (alt canal de test), cu sesiunea primei pe drum, are altă amprentă și e refuzată, deși ar plăti același lucru:
+  omul reîncearcă după un minut.
+- Probele întâi: 3 + 1 noi pe `abonament.emulator.test.ts` (12 acum; între ele, o cerere ținută anume pe drum spre Stripe) și
+  2 pe `abonamente.webhook.emulator.test.ts` (14). Otrăvurile `29.A-c3`, 12 / 12 (X05 și X06 scăpate întâi: proba cu cererea pe
+  drum; ea a găsit și o a doua sesiune pe același preț, reparată), plus martorul; listele `29.A-c1` și `29.A-c2` rulate din nou
+  pe ancorele mutate.
