@@ -494,3 +494,20 @@ Recenzia 47897299759 n-a găsit nimic important; trei mărunțișuri, făcute ai
   (vezi mai sus). Limita e acum spusă ca invariantă: o a doua cerere e o eroare internă, în jurnal, nu un `aborted`.
 - **Orele lui 29.A↑c-4 din fișă** se suprapuneau cu ale lui c-3; îndreptate (17:40–19:40). Lista `29.A-c4` spune de ce
   n-are Y04.
+
+## Reparațiile recenziei lui 29.A↑d (29.A↑d-2, 07.12)
+
+Recenzia 47930612569 a găsit două lucruri importante și două mărunțișuri, toate reparate aici, cu probele întâi:
+
+- **Două niveluri noi primeau aceeași cheie.** Cheia unui rând nou era `nou:<id>`, fixată la creare, iar id-ul se schimbă
+  din câmpul „Id”; primul id liber putea fi iar unul folosit deja ca cheie (un nivel nou redenumit, apoi încă unul). Atunci
+  scrisul într-un card le înlocuia pe amândouă, „Scoate” le scotea pe amândouă, iar greșelile pe câmp se amestecau. Acum
+  cheia unui rând nou e un contor (`nou-n:<k>`, `nou-r:<k>`), unic în formular, fără legătură cu id-ul.
+- **„1 abonați”.** Numărul abonaților (pe card și în confirmarea Q9) are acum plural: „1 abonat”, „3 abonați”, „20 de
+  abonați”; în engleză, „1 subscriber”.
+- **„Ordinea” și „Luni” se pot goli.** Erau numere în formular, deci un câmp golit nu se schimba. Acum sunt text, ca
+  prețurile; golul (sau altceva decât un număr) e o greșeală pe câmp și oprește „Salvează”.
+- **„Salvează” oprit cât se recitește catalogul.** Mesajul salvării vine abia cu citirea de după (tiparul din 3.At,
+  `useMesajDupaCitire`): până atunci butonul rămâne oprit, iar ce s-ar scrie nu mai e aruncat de citire. Proba din browser a
+  arătat și pierderea: un nivel nou adăugat după mesaj, dar înaintea citirii, dispărea.
+

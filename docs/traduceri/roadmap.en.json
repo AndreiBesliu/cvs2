@@ -13,6 +13,10 @@
       "ro": "**Modelul 3D pe planșă** (ADR 0350 §1, §8, „Implementarea 20.1↑c-7”): „Importă” din fereastra „Model 3D” pune piesa cu un element de forma `model`, fără operații, într-un pas de anulare (`pregatitModel`, `src/app/modelImport.ts`); pe planșă modelul se vede umbrit de sus, din câmpul conservativ (rețeaua citită din baza modelelor, câmpul în workerul modelului: `src/app/modelDesen.ts`, `modelDesenCalcul.ts`), adus cu desenul reliefurilor (`areReliefSauModel`); panoul are secțiunea Modelul 3D (fișierul, triunghiurile, mărimea, precizia, doar de citit). Probele: unitare (piesa, rețeaua din octeți), e2e (importul, desenul, panoul, fișierul `.cvs2` cu un model, dus-întors); otrăvurile în `test/otravuri/20.1c-7.py`. Pornirea +0, totalul +2,1 kB.",
       "en": "**The 3D model on the board** (ADR 0350 §1, §8, “Implementation 20.1↑c-7”): “Import” in the “3D model” window puts the part with an element of form `model`, without operations, in one undo step (`pregatitModel`, `src/app/modelImport.ts`); on the board the model shows shaded from above, from the conservative field (the mesh read from the model store, the field in the model worker: `src/app/modelDesen.ts`, `modelDesenCalcul.ts`), loaded with the relief drawing (`areReliefSauModel`); the panel has the 3D model section (the file, the triangles, the size, the precision, read-only). Tests: unit (the part, the mesh from bytes), e2e (the import, the drawing, the panel, the `.cvs2` file with a model, round trip); the poisons in `test/otravuri/20.1c-7.py`. Startup +0, total +2.1 kB."
     },
+    "00469053699642b6": {
+      "ro": "**Reparațiile recenziei lui 29.A↑d** (47930612569; fără mașină; ADR 0400 §G 25). Cheia unui rând nou din fila Abonamente e un contor, nu id-ul: două niveluri noi (unul redenumit, apoi încă unul) nu se mai suprascriu. Numărul abonaților cu plural („1 abonat”, „20 de abonați”). „Ordinea” și „Luni” se pot goli: text în formular, golul e greșeală pe câmp. Mesajul salvării vine abia cu citirea de după, deci „Salvează” rămâne oprit până atunci și nimic scris nu se pierde. Probele întâi: 3 unitare noi (10 acum), 1 pe emulatoare. Otrăvurile `29.A-d2` 12 / 12 (9 unitare, 3 pe emulatoare), plus martorul; G07, scrisă întâi cu o greșeală de sintaxă, refăcută.",
+      "en": "**Fixes from the 29.A↑d review** (47930612569; no machine; ADR 0400 §G 25). The key of a new row in the Subscriptions tab is a counter, not the id: two new tiers (one renamed, then another) no longer overwrite each other. The subscriber count with plurals (“1 subscriber”, “20 subscribers”). “Order” and “Months” can be emptied: text in the form, an empty field is a field error. The save message comes only with the read that follows, so “Save” stays off until then and nothing typed is lost. Tests first: 3 new unit tests (10 now), 1 on the emulators. Poisons `29.A-d2` 12 / 12 (9 unit, 3 on the emulators), plus the control; G07, first written with a syntax error, redone."
+    },
     "006ba82dcae32e62": {
       "ro": "3D din modele: propunerea",
       "en": "3D from models: the proposal"
@@ -6720,6 +6724,10 @@
     "fb246777842bae23": {
       "ro": "Poarta invariantelor completă și unealta de otrăvuri",
       "en": "The complete invariant gate and the poison tool"
+    },
+    "fb98fe64f236fb57": {
+      "ro": "Reparațiile recenziei lui 29.A↑d",
+      "en": "Fixes from the 29.A↑d review"
     },
     "fb9927c0ee12a364": {
       "ro": "Opțiunile liniei mediane",
