@@ -20175,3 +20175,13 @@ recomandările”, adică anvelopa (10.6↑a, ADR 0184)”). **Started:** 07.12,
   care nu e o construcție. Acum are mesajul lui, în ambele limbi (ADR 0344 §4); doar `motivFisier` din atelier.
 - **Probele**, scrise întâi și văzute căzând: fișierul rupt, pe pagina de sine stătătoare și în engleză.
 - **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat). Doar pachetul extensiei (Easy 3Draw 18.62.0).
+
+## 2026-12-07 — 10.6↑a-2: ce a găsit recenzia independentă a anvelopei (Model: Claude Opus 5.5)
+
+**Prompt (de la sesiunea principală):** „recenzia lui 10.6↑a (47834292840, 1,04 $) a găsit un lucru important, un mărunțiș și
+o observație. […] Raportează 10.6↑a-2 ca un commit, cu porțile verzi. După el, 10.6↑b (textul în anvelopă), la cuvântul meu.”
+
+**Started:** 07.12 15:05. **Completed:** 07.12 16:00.
+
+- Ghidul de jos, după media lui y pe lungime (trapezele tabelului); pe X, ghidul vertical în lățimea formelor refuzat cu
+  `ghid-x`; ghidurile scoase din întrebarea surorilor. Probele întâi (`anvelopa.recenzie.test.ts`), otrăvurile R01–R06.

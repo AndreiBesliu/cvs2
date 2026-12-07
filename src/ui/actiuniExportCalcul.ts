@@ -348,7 +348,9 @@ export async function convertesteVectorii(doc: Document, cerere: CerereConversie
   const o = semnal ? { semnal } : {};
   const r = await conversieInBazin(doc, cerere, o, indexFoaie);
   if (r.ok || r.motiv !== 'impartita') return r;
-  const s = await surori(doc, cerere.alese, indexFoaie, true, 'converteste', semnal, laIntrebare);
+  // Ghidurile anvelopei (ultimele două alese) rămân neatinse (ADR 0184 §2): nu se desprind. Ca `deSchimbat` din conversie, fără
+  // importul modelului în bucata acțiunilor.
+  const s = await surori(doc, cerere.fel === 'anvelopa' ? cerere.alese.slice(0, -2) : cerere.alese, indexFoaie, true, 'converteste', semnal, laIntrebare);
   if (s.alegere === null) return { ok: false, motiv: 'renuntat' };
   if (s.alegere === 'piesa') {
     const x = await conversieInBazin(doc, { ...cerere, surori: 'piesa' }, o, indexFoaie);

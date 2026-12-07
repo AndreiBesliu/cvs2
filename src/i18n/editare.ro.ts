@@ -958,7 +958,7 @@ export const roEditare = {
   'editare.conversie.sarite.anvelopa': 'Sărite: {n} (forme care nu s-au putut citi sau șabloane de plăcuțe).',
   'editare.conversie.motiv.anvelopa-alese': 'Alege cel puțin o formă de deformat și, la urmă, cele două ghiduri.',
   'editare.conversie.motiv.ghid': 'Fiecare ghid trebuie să fie o singură cale deschisă, cu lungime (o linie, un arc, o curbă).',
-  'editare.conversie.motiv.ghid-x': 'Pe X, fiecare ghid trebuie să meargă doar într-un sens pe X și să acopere toată lățimea formelor.',
+  'editare.conversie.motiv.ghid-x': 'Pe X, fiecare ghid trebuie să meargă doar într-un sens pe X, fără să stea vertical, și să acopere toată lățimea formelor.',
   'editare.conversie.motiv.anvelopa-cutie': 'Formele alese n-au lățime sau înălțime: n-au ce întinde.',
   'editare.conversie.motiv.prea-multe': 'Anvelopa ar face o formă din peste 20 000 de segmente; mărește toleranța.',
   'editare.retea.nicio-selectie': 'Alege întâi formele de copiat.',

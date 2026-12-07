@@ -900,7 +900,7 @@ export const enEditare = {
   'editare.conversie.sarite.anvelopa': 'Skipped: {n} (shapes that could not be read, or plate templates).',
   'editare.conversie.motiv.anvelopa-alese': 'Pick at least one shape to distort and, last, the two guides.',
   'editare.conversie.motiv.ghid': 'Each guide must be a single open path with a length (a line, an arc, a curve).',
-  'editare.conversie.motiv.ghid-x': 'Along X, each guide must run one way only in X and cover the whole width of the shapes.',
+  'editare.conversie.motiv.ghid-x': 'Along X, each guide must run one way only in X, never vertical, and cover the whole width of the shapes.',
   'editare.conversie.motiv.anvelopa-cutie': 'The picked shapes have no width or height: nothing to stretch.',
   'editare.conversie.motiv.prea-multe': 'The envelope would make a shape of more than 20,000 segments; raise the tolerance.',
   'editare.retea.nicio-selectie': 'Choose the shapes to copy first.',
