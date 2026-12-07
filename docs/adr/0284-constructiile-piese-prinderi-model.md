@@ -932,3 +932,28 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
   cutia gata (se scoate din panou); (2) brațul ales singur după înălțimea axului (8 sau 16 mm), nu un câmp; alternativa:
   pereții cu o cărămidă mai înalți, ca brațul să fie mereu de 16; (3) mânerul, știftul Technic de 3 (nu un ax cu o
   bucșă); (4) grinda groasă, mai tare la tipărire decât cea subțire.
+
+## Implementat (3.Cz, 07.12.2026)
+
+- **De ce:** la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12, repetat după 3.Cy): prima dintre cele
+  rămase, „alte construcții” lăsate la 3.Ci (un pod, o macara pe șenile); întâi podul, din piese care există (arcul din
+  3.Cd). Fără ADR nou: e în planul de mai sus (partea E).
+- **Ce vede omul.** În „Construcții gata”, al șaselea fel, **„Pod cu arce”**, cu Lungimea (4–16 știfturi, implicit 8),
+  Lățimea (3–8, implicit 4), Înălțimea arcelor (1–4 cărămizi, implicit 2) și Bolta (Înaltă, implicit / Joasă); ce iese pe
+  hârtie: „Sub boltă: 48,2 mm lățime și 17,6 mm înălțime; puntea, la 22,4 mm de masă.”
+- **Cum e făcut:** W arce 1 × n (piesa „arc”), alăturate, cu picioarele pe masă (primul, pe grilă); puntea, o placă n × W,
+  pe știfturile primului arc, iar celelalte arce, prinse dedesubtul ei, câte unul pe fiecare rând de știfturi; parapetul,
+  câte o cărămidă 1 × n pe primul și pe ultimul rând al punții. Pe hârtie, din cotele arcului: deschiderea w = 8 · (n − 2)
+  + 0,2, arcul înalt de H = 9,6 · c, bolta înaltă la s = min(w / 2, H − 1,6), cea joasă la jumătate, puntea la H + 3,2.
+- **Motorul** (`lego.ts`): `"pod"` în `SABLOANE` (după ventilator, deci felurile de până acum rămân în aceeași ordine),
+  ramura lui în `constructieGata`, cotele `deschidere`, `sub`, `punte`. **Atelierul** (`atelier.ts`): felul în listă,
+  `CAMPURI_GATA.pod`, valorile implicite, fraza în `infoGata`.
+- **Probele.** Unitară, scrisă întâi (`test/unit/trenulet.sabloane.pod.test.ts`, 3 teste): felul și implicitele (piesele,
+  cotele), la patru mărimi verificarea din 3.Cg, piesele, așezarea lor (arcele pe rânduri, pe masă; puntea pe arce, cât ele;
+  parapetul pe margini) și cotele de pe hârtie; marginile, cu un avertisment fiecare. Probele vechi care numărau felurile, la
+  zi (și „pod” nu mai e exemplul de fel necunoscut). E2e (`trenulet.sabloane.spec.ts`): câmpurile, ce iese pe hârtie,
+  marginea lățimii, podul pus și verificat, cu piesele lui; proba în engleză din cvs2 (`trenulet.spec.ts`).
+- **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.64.0: 612 792 octeți (18.63.0, 611 896); aplicația, neschimbată.
+- **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) numele „Pod cu arce” (nu doar „Pod”); (2) parapetul pus
+  mereu (se scoate din model, piesă cu piesă); (3) lățimea de cel puțin 3, ca între parapete să rămână un rând de
+  știfturi; (4) macaraua pe șenile, cealaltă construcție lăsată la 3.Ci, rămâne o felie următoare.
