@@ -654,6 +654,12 @@ export function DialogExport(
     setRiscAcceptat(false);
   }
   const bifat = cere !== undefined && confirmata === cere;
+  /**
+   * Ieșirea trimisă la Exportă: cea bifată acum, sau, cât fereastra arată atingerile mandrinei (ADR 0392 §3), cea bifată la
+   * exportul dinainte: workerul judecă întâi ieșirea, apoi atingerile, deci după refuzul lor ieșirea confirmată pleacă din nou
+   * (altfel cele două refuzuri s-ar alterna). După un export reușit, ieșirea cere iar bifa.
+   */
+  const iesireTrimisa = bifat ? cere : coliziuni !== undefined ? confirmata : null;
   // Plăcuțele cu textul ieșit (răspunsul 5): bifa ține lista văzută; cu confirmarea aleasă, fără ea nu se exportă.
   const pl = toate ? placuteToate : placute;
   /**
@@ -2440,7 +2446,7 @@ export function DialogExport(
               if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite) return;
               onExporta({
                 origine, z0, post, unitati, valori: valori(), valoriRelief: valoriReliefToate(), ...(scule.size > 1 && strategie ? { strategieScula: strategie } : {}),
-                ...(cere && bifat ? { confirmareIesire: cere } : {}), ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
+                ...(iesireTrimisa ? { confirmareIesire: iesireTrimisa } : {}), ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
                 ordine: ordineMea, ...(toate ? { toateFoile: true } : {}),
                 // Fără supracursă (0), cererea e cea de dinainte (ADR 0176); cu ea, și bifa tăieturilor cât foaia (ADR 0177).
                 ...(cuSupracursa && supracursaCitita !== null ? { supracursa: supracursaCitita, ...(prinFoaie ? { prinFoaie: true } : {}) } : {}),

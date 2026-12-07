@@ -49,7 +49,12 @@ o('K19', D, "lipsa: text(Math.round(c.maxima.lipsa * 10) / 10),", "lipsa: text(M
 # oricum, iar workerul judecă din nou lista.
 o('K21', R, "'export.coliziune.parte.mandrina': 'mandrina',", "'export.coliziune.parte.mandrina': 'coada',", 'e2e', 'textul părții greșit')
 
+o('K22', D, '  const iesireTrimisa = bifat ? cere : coliziuni !== undefined ? confirmata : null;', '  const iesireTrimisa = bifat ? cere : null;', 'e2e',
+  'ieșirea confirmată nu mai pleacă după refuzul coliziunii (refuzurile se alternează)')
+o('K23', D, '  const iesireTrimisa = bifat ? cere : coliziuni !== undefined ? confirmata : null;', '  const iesireTrimisa = bifat ? cere : confirmata;', 'e2e',
+  'ieșirea confirmată pleacă și după un export reușit (un export repetat n-ar mai cere bifa)')
+
 SETURI = {
     'u': ['test/unit/coliziune.freze.test.ts', 'test/unit/coliziune.export.test.ts', 'test/unit/export.foi.test.ts'],
 }
-E2E = ['test/e2e/coliziune.export.spec.ts']
+E2E = ['test/e2e/coliziune.export.spec.ts', 'test/e2e/export.spec.ts']

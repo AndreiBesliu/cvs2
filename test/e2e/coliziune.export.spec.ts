@@ -102,3 +102,29 @@ test('motorul (Ø80) peste o mandrină scurtă și subțire coboară în lemnul 
   await expect(bloc.locator('[data-coliziune="motorul"]')).toContainText('motorul frezei T1');
   await expect(bloc.locator('[data-coliziune="mandrina"]')).toHaveCount(0);
 });
+
+test('freza iese din foaie și atinge mandrina: ambele confirmări, una după alta, și exportul trece', async ({ page }) => {
+  // Profilul pe dinafară al dreptunghiului de la X 1: drumul frezei Ø6 trece de latura stângă (ieșirea), iar la 30 mm adâncime
+  // mandrina coboară în lemnul de lângă (coliziunea). Confirmarea ieșirii rămâne trimisă și după refuzul coliziunii.
+  const d = docCu({ numar: 1, nume: 'Plată Ø6', diametru: 6, lungimeLibera: 25 }) as unknown as {
+    piese: { operatii: Record<string, unknown>[] }[]; foi: { instante: Record<string, unknown>[] }[];
+  };
+  d.piese[0]!.operatii[0] = { ...d.piese[0]!.operatii[0], tip: 'profil', latura: 'exterior' };
+  delete d.piese[0]!.operatii[0]['pasLateral'];
+  d.foi[0]!.instante[0] = { ...d.foi[0]!.instante[0], x: 1 };
+  await deschide(page, undefined, d);
+  const exporta = page.locator('[data-buton="exporta"]');
+  await exporta.click();
+  const iesire = page.getByTestId('iesire-foaie');
+  await expect(iesire).toBeVisible();
+  await iesire.getByRole('checkbox').check();
+  await exporta.click();
+  const bloc = page.getByTestId('coliziune');
+  await expect(bloc).toBeVisible();
+  await bloc.locator('[data-camp="confirma-coliziune"]').check();
+  const descarcare = page.waitForEvent('download');
+  await exporta.click();
+  await descarcare;
+  await expect(page.getByTestId('coliziune')).toHaveCount(0);
+  await expect(page.getByTestId('iesire-foaie')).toHaveCount(0);
+});
