@@ -643,6 +643,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   iar o reducere sau un nivel scos și pus la loc primește obiecte noi. **Fără cheile Stripe încă:** 29.A↑b-3 (portul
   adevărat, pe test) cere cheile de test ale owner-ului în Secret Manager. La publicare, serverul pleacă înaintea
   site-ului (funcția `abonamente`, regulile). Mărimea, neschimbată (`/admin` 139,8 / 200).
+  **Webhook-ul Stripe și callable-ul `abonament`, pe emulatoare (ADR 0400, felia 29.A↑c)** gata pe 07.12, pe aceeași
+  linie, unită în `main` pe 07.12 (`c78c6a42`, PR-ul `AndreiBesliu/cvs2#147`), la „ok, continua” al owner-ului: funcția
+  HTTP `stripeWebhook` (doar POST) verifică singură semnătura Stripe (HMAC-SHA256, v1, toleranța 300 s, comparare în
+  timp constant; fără pachetul `stripe`), citește abonamentul din Stripe prin port (ordinea evenimentelor nu contează)
+  și ține fiecare eveniment o singură dată (`stripeEvenimente/{evt}`, în aceeași tranzacție cu contul, TTL 30 de zile);
+  pe cont scrie `abonament` (nivelul, perioada, starea, capetele perioadei, anularea la capăt), clientul Stripe și
+  dreptul refăcut. Callable-ul `abonament` (App Check) dă catalogul nivelurilor vizibile (fără id-uri Stripe), plata
+  (prețul îl alege serverul, cu adresa confirmată; cu un abonament existent, portalul) și portalul; adresele de
+  întoarcere, doar de pe originile instanței. `abonamente/*` și `stripeEvenimente` rămân închise clientului. **Fără
+  portul adevărat încă:** amândouă primesc `stripe: null` (webhook-ul răspunde 503, callable-ul `unavailable`) până la
+  29.A↑b-3, cu cheile owner-ului. La publicare, serverul pleacă înaintea site-ului (`stripeWebhook`, `abonament`,
+  indexul TTL). Nimic în editor; mărimile, neschimbate.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2827,6 +2839,28 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, după-amiaza (a o sută cincizeci și șaptea unire din cloud): **webhook-ul Stripe și callable-ul
+  `abonament`, pe emulatoare (29.A↑c), unite în `main`** (sesiunea principală, ramura `unire-0712d`, din `cc5ad3fc`).
+  Linia Abonamentelor, `974f6538` (felia `bf822cfb`…`5a04ab4b`, cu `main` adus), PR-ul `#147` (ADR 0400, „Implementarea
+  (29.A↑c)”), unită în `c78c6a42`; arborele diferă de cel probat doar prin documente. Porțile liniei, pe `974f6538`:
+  completul 47807304411, verde (unit 12 260, 12 248 trecute, 12 sărite pe Linux, 0 căzute; e2e 1 277 / 1 277 și
+  edge-timp 5 / 5; funcțiile pe emulatoare 188 / 188; paginile 64 / 64). Otrăvurile `29.A-c1` 20 / 20 și `29.A-c2`
+  14 / 14; cele două mărunțișuri ale recenziei 47711638101, făcute. Recenzia independentă, pornită (47820404420). **La
+  owner:** cheile de test Stripe (`STRIPE_KEY`, apoi `STRIPE_WEBHOOK_SECRET`) pentru 29.A↑b-3; după publicarea lui b-3,
+  endpoint-ul webhook-ului înregistrat în Stripe (test), cu cele șase evenimente, la adresa pe care o dă linia atunci.
+  29.A↑d (fila Abonamente din `/admin`) e pe ramură, cu porțile în lucru.
+- 07.12.2026, la prânz: **două felii noi, pornite de owner: coliziunea cu mandrina (freze) și anvelopa vectorilor
+  (tăiere)** (formularul din sesiunea principală, la propunerile celor două linii). **Frezele:** „Pornește
+  (Recommended)”: rândul 100 din prag, „Detectarea coliziunii cu mandrina (collet) și cu motorul” (etapa 21), ADR 0392
+  propus, cu întrebările lui și recomandările liniei aplicate (refuz, cu „Exportă oricum” doar pentru 2D; mandrina
+  cilindru, cu conul la alegere), apoi codul; oracolul independent întâi; G-code-ul rămâne octet cu octet, iar
+  „ocolirea” nu se face acum. **Documentul v42 e al frezelor** (lungimea liberă pe copia frezei din proiect); un câmp
+  nou pe altă linie ia v43. Rândul 105 (modelul mai înalt decât freza, din felii) nu pornește. **Tăierea:** „Pornește cu
+  recomandările”: rândul 28, partea vectorilor, deformarea în anvelopă (felia 10.6↑a, ADR 0184): formele alese întinse
+  între două curbe, liniar sau pe lungime, în workerul CAM, sub o toleranță; ADR-ul și codul, cu recomandările liniei
+  aplicate, fără să aștepte răspunsurile; programul rămâne octet cu octet; oracolul independent întâi. 10.6↑b (textul în
+  anvelopă) după a; c (anvelopa pe relief), nu. Tot atunci: mărunțișul recenziei lui 10.5↑b-2 (`d4aea59`, doar
+  documente) unit în `main` (`7dd08839`); completul de noapte pe `7a45f474`, verde (47794914955).
 - 07.12.2026, la prânz: **liniile pornesc ce nu cere decizia owner-ului** („ok, continua”, în sesiunea principală, după
   raportul unirilor 154–156, care spunea că nicio linie n-are o felie de unit). Sesiunea principală le-a scris la 10:50:
   **Abonamentele**, 29.A↑c (webhook-ul și callable-ul `abonament`, dreptul cu nivelul), apoi 29.A↑d (fila Abonamente din

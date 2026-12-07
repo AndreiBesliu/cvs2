@@ -27,8 +27,13 @@ export type AbonamentStripe = {
   readonly produs: string;
   /** Intervalul prețului (lună, an); null pentru altceva. */
   readonly perioada: Perioada | null;
-  readonly perioadaDe: number;
-  readonly perioadaPana: number;
+  /**
+   * Capetele perioadei curente, **în secunde** (Unix), cum le dă Stripe (`current_period_start` / `current_period_end`; din
+   * API-ul 2025, pe item-ul abonamentului). Webhook-ul le înmulțește cu 1 000: un adaptor care ar da milisecunde ar scrie
+   * anul 58 000, unul care le-ar împărți ar scrie 1970 (recenzia lui 29.A↑c).
+   */
+  readonly perioadaDeS: number;
+  readonly perioadaPanaS: number;
   readonly anulatLaCapat: boolean;
 };
 
@@ -45,7 +50,7 @@ const FELURI = new Set([
   'invoice.paid', 'invoice.payment_failed',
 ]);
 
-export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament';
+export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu';
 
 type Raspuns = { readonly status: number; readonly corp: string };
 const raspuns = (status: number, o: Record<string, unknown>): Raspuns => ({ status, corp: JSON.stringify(o) });
@@ -129,9 +134,13 @@ export async function trateazaWebhook(
   const uid = tinta.uid ?? (a.uid !== null && RE_UID.test(a.uid) ? a.uid : null) ?? await omulClientului(db, a.client);
   if (uid === null) return tine('fara-cont', null, a.id);
 
+  // Abonamentul ținut în cont, altul decât acesta: starea lui de acum, din Stripe (nu cea din cont, care poate fi rămasă în urmă).
+  const ref = db.collection(COLECTIE_CONTURI).doc(uid);
+  const tinutInainte = sir((await ref.get()).get('stripe.abonament'));
+  const tinutAcum = tinutInainte !== null && tinutInainte !== a.id ? await ctx.stripe.abonament(tinutInainte) : null;
+
   const rezultat = await db.runTransaction(async (tx): Promise<Rezultat | 'deja'> => {
     if ((await tx.get(refEv)).exists) return 'deja';
-    const ref = db.collection(COLECTIE_CONTURI).doc(uid);
     const c = await tx.get(ref);
     const drepturi = await drepturiIn(tx, db, uid);
     const context = await contextDrept(tx, db);
@@ -140,16 +149,21 @@ export async function trateazaWebhook(
     else {
       const client = sir(c.get('stripe.client'));
       const tinut = sir(c.get('stripe.abonament'));
-      const ab = c.get('abonament') as unknown;
-      const stareTinuta = sir(obiect(ab)?.['stare']);
-      const tinutExistent = stareTinuta !== null && abonamentExistent({ stare: stareTinuta });
+      const stareTinuta = sir(obiect(c.get('abonament'))?.['stare']);
+      const tinutExistent = tinut === tinutInainte
+        ? tinutAcum !== null && abonamentExistent(tinutAcum)
+        : stareTinuta !== null && abonamentExistent({ stare: stareTinuta });
+      const altul = tinut !== null && tinut !== a.id && tinutExistent;
       const nouExistent = abonamentExistent(a);
       if (client !== null && client !== a.client) r = 'client-diferit';
-      else if (tinut !== null && tinut !== a.id && tinutExistent && !nouExistent) r = 'alt-abonament';
+      else if (altul && !nouExistent) r = 'alt-abonament';
+      // Două abonamente vii ale aceluiași cont (§B 4 nu dă a doua plată, dar o cursă a Stripe poate): contul rămâne pe cel
+      // ținut, fără să sară între ele, iar owner-ul află din jurnalul erorilor.
+      else if (altul) r = 'abonament-dublu';
       else {
         const abonament = {
-          nivel: nivel.id, perioada: a.perioada, stare: a.stare, perioadaDe: Timestamp.fromMillis(a.perioadaDe),
-          perioadaPana: Timestamp.fromMillis(a.perioadaPana), anulatLaCapat: a.anulatLaCapat,
+          nivel: nivel.id, perioada: a.perioada, stare: a.stare, perioadaDe: Timestamp.fromMillis(a.perioadaDeS * 1000),
+          perioadaPana: Timestamp.fromMillis(a.perioadaPanaS * 1000), anulatLaCapat: a.anulatLaCapat,
         };
         const drept = dreptulContului({ ...contPlanDin(c), abonament }, drepturi.owner || drepturi.permisiuni.size > 0, context, acum);
         // Câmp cu câmp: `abonament.revizieVazuta` (ADR 0400 §G 21a) rămâne.
@@ -166,5 +180,8 @@ export async function trateazaWebhook(
     });
     return r;
   });
+  if (rezultat === 'abonament-dublu') {
+    await logServerError('webhook:stripe/dublu', new Error(`contul ${uid} are două abonamente vii: ${tinutInainte ?? '?'} și ${a.id}`), { uid, abonament: a.id }, db, ctx.acum);
+  }
   return raspuns(200, { ok: true, rezultat });
 }
