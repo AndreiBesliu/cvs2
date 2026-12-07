@@ -572,6 +572,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   mașină, întâi în aer. Fără textură, fără bancă și pe așezarea liberă, programele de azi, octet cu octet. ADR-urile
   următoare ale liniei: 0390–0399 (0390, laserul ca export vectorial, propus). Totalul 1 095,2 / 1 200 kB (+15),
   pornirea 115,1 kB (cu ușa și cu Atelierul 122,0 / 125). **Un câmp nou al documentului ia v42.**
+  **Gruparea pe banca de burghie, repede, și numărul coborârilor în fereastra exportului (ADR 0309 §3, §4, felia
+  17.C↑e)** gata pe 06.12, pe aceeași ramură, unită în `main` pe 06.12 (`f592969e`, PR-ul `AndreiBesliu/cvs2#144`):
+  `planBanca` (`src/cam/bancaPlan.ts`) caută găurile într-un index de celule de 1 mm, cu exact planul din 17.C↑c, deci
+  programul băncii iese octet cu octet ca înainte (800 de găuri, 21 de burghie: ~75 s → sub 1 s; proba față de
+  algoritmul vechi, copiat, pe 600 de cazuri la întâmplare). Fereastra „Exportă G-code” spune lângă post „N găuri merg
+  la bancă, în M coborâri.”, pe foaia activă sau pe toate foile, refăcut pe loc (`src/app/bancaFereastra.ts`); o bancă
+  cu greșeli, ca greșeală; două găuri pe același loc cu alte valori: doar găurile. Cu ea, ADR 0309 are toate feliile.
+  Documentul rămâne v41; nimic pe server; totalul +2,0 kB, pornirea +0.
   **Laserul ca export vectorial, partea pură (ADR 0390, feliile 17.D↑a și 17.D↑a-2)** gata pe 05.12, pe aceeași ramură,
   unite în `main` pe 06.12 (`31e6ca46`): `src/io/laser.ts` face din foaia activă un fișier de vectori pentru LightBurn
   sau RDWorks (SVG și DXF), cu trei straturi pe culori: TAIERE (un profil sau un buzunar prin foaie, gaura unei
@@ -623,6 +631,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   planul `abonament` în drept. Fără server, fără Stripe și fără interfață încă: 29.A↑b (catalogul pe server și în
   Stripe, pe emulatoare) urmează. **Capcana pentru 29.A↑b:** `capabilitatiPlan('abonament')` dă toate capabilitățile,
   deci capabilitățile unui abonat se iau din nivel, nu din plan (spus liniei, cu proba).
+  **Catalogul abonamentelor pe server și sincronizarea cu Stripe, pe emulatoare (ADR 0400, felia 29.A↑b)** gata pe
+  06.12, pe aceeași linie, unită în `main` pe 07.12 (`c4785c6c`, PR-ul `AndreiBesliu/cvs2#141`), după două runde de
+  recenzie (47688529399, 47700698257): callable-ul `abonamente` ține catalogul nivelurilor, prețurilor și reducerilor în
+  `abonamente/catalog` (fără nicio regulă: închis clientului), scris doar cu „Abonamente: administrează” (permisiunea
+  nouă, a 14-a), cu lista albă la scriere și la citire, și îl sincronizează cu Stripe (pe Stripe-ul fals, care ține
+  idempotența ca Stripe). Un nivel cu abonați care încă există în Stripe nu se șterge, iar o schimbare care le ia ceva
+  cere confirmarea (Q9). O salvare își pune întâi o rezervare (5 min) în `abonamente/sincronizare`, în aceeași
+  tranzacție cu versiunea; una căzută la jumătate rămâne „de reluat”, cu pașii ținuți, reluați la salvarea următoare.
+  Cheile de idempotență poartă conținutul pasului și generația locului: un răspuns pierdut se reia pe același obiect,
+  iar o reducere sau un nivel scos și pus la loc primește obiecte noi. **Fără cheile Stripe încă:** 29.A↑b-3 (portul
+  adevărat, pe test) cere cheile de test ale owner-ului în Secret Manager. La publicare, serverul pleacă înaintea
+  site-ului (funcția `abonamente`, regulile). Mărimea, neschimbată (`/admin` 139,8 / 200).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2254,7 +2274,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   celule vecine își unesc golul doar unde fâșia dintre ele e toată în material (altfel rămâne peretele), iar tubul din
   nodul a patru celule doar unde nodul e întreg (altfel un stâlp), deci o fantă sau o gaură pe linia dintre celule nu
   mai deschide plasa; fără tăieturi, golul iese octet cu octet ca în 18.59.0, iar „Plin” și „Cu locașuri”, ca în 18.58.0
-  (amprentele a 12 forme, față de motorul de atunci). Următoarea versiune, 18.61.0. Proba pe imprimantă, la owner.
+  (amprentele a 12 forme, față de motorul de atunci). Proba pe imprimantă, la owner.
+  **Construcția ca fișier (ADR 0344, felia 3.Cx; Easy 3Draw 18.61.0)** gata pe 06.12, la „continua cu felia urmatoare
+  din nota liniei” al owner-ului, unită în `main` pe 06.12 (`8027e9f1`, PR-ul `AndreiBesliu/cvs2#143`): în „Modelul”,
+  „Salvează ca fișier” descarcă construcția aleasă ca JSON (capul `easy3draw-constructie`, v1, o piesă pe rând), iar
+  „Deschide un fișier…” face din el o construcție nouă, după cele de acum, cu piesele și legăturile ei; un fișier rău
+  (alt JSON, stricat, o versiune mai nouă, gol, peste 1 000 de piese sau 4 MB) nu schimbă nimic și își spune motivul,
+  iar o piesă necunoscută rămâne afară, numărată. Citirea și scrierea sunt ale motorului (`Lego.constructieInFisier`,
+  `constructieDinFisier`; `curataModel` mutată în motor). Merge și în cadrul izolat din cvs2. Următoarea versiune,
+  18.62.0; următorul ADR al liniei, 0345. Proba pe imprimantă (3.Cw), la owner.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2799,6 +2827,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, noaptea (unirile 154–156 din cloud): **construcția ca fișier în Easy 3Draw (3.Cx), banca de burghie repede
+  cu numărul coborârilor în fereastra exportului (17.C↑e) și catalogul abonamentelor pe server, cu sincronizarea pe
+  Stripe-ul fals (29.A↑b), unite în `main`**, într-o stivă (sesiunea principală, ramurile `unire-0612k` ⊂ `l` ⊂ `m`, din
+  `6de90f0f`). **3.Cx** (linia atelierului, `af7bc296`, PR-ul `#143`; ADR 0344, propus de linie, cu recomandările),
+  unită în `8027e9f1`: recenzia 47701787200 (0,91 $), un mărunțiș (un fișier stricat primește mesajul „nu e o
+  construcție”). **17.C↑e** (linia frezelor, `8d11da36`, PR-ul `#144`), unită în `f592969e`: recenzia 47708422527 (1,43
+  $), un mărunțiș (fereastra tace uneori la găuri suprapuse, cum scrie ADR-ul). **29.A↑b** (linia Abonamentelor,
+  `4a8a600c`, PR-ul `#141`), unită în `c4785c6c`: recenzia 47700698257 (0,91 $, pe toată felia) găsise două lucruri
+  importante noi (două salvări simultane; o reducere sau un nivel pus la loc în 24 h primea obiectele oprite), reparate
+  de linie (rezervarea dinaintea pașilor, generația în chei); recenzia reparațiilor 47711638101 (0,80 $), două
+  mărunțișuri. Prima pornire a recenziei (47700571880) s-a oprit la nume, fără cost: numele feliei are cel mult 40 de
+  caractere, fără paranteze. Unirea 154 pregătită întâi pentru Abonamente (`unire-0612j`) a fost oprită. Porțile:
+  completele 47701823735 (154), 47708485436 (155) și 47712071533 (156), verzi; ultimul: unit 12 254 (12 242 trecute, 12
+  sărite pe Linux, 0 căzute), e2e 1 277 / 1 277 și edge-timp 5 / 5, funcțiile pe emulatoare 167 / 167, paginile 64 / 64.
+  Pornirea 115,6 kB (cu ușa și cu Atelierul 122,5 / 125), totalul 1 110,8 / 1 200, `/admin` 139,8 / 200. Unirea 153 e pe
+  test (`6de90f0f`), cu proba de fum bună. **La owner:** alegerile ADR 0344 (fișierul JSON, nu arhivă; deschis, mereu o
+  construcție nouă; piesele necunoscute afară; limitele 4 MB și 1 000 de piese); cheile de test Stripe pentru 29.A↑b-3;
+  restul listei, neschimbat.
 - 06.12.2026, seara (a o sută cincizeci și treia unire din cloud): **„deja unită” după schimbările de sculă câștigate și
   placa 10 pe toată foaia (10.5↑b-2), unite în `main`** (sesiunea principală, ramura `unire-0612i`, din `3adfaf7d`).
   Linia tăierii, `wip/10.5-trasee`, `0aa3719e`, PR-ul `AndreiBesliu/cvs2#142` (mărunțișurile recenziei sesiunii
