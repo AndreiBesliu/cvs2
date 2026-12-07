@@ -25,7 +25,7 @@ o('G04', RO, "'admin.ab.abonati': { one: '1 abonat', few: '{n} abonați', other:
   '„20 abonați”, fără „de”')
 o('G05', RO, "one: '„{nivel}”: 1 abonat.'", "one: '„{nivel}”: 1 abonați.'", 'u', 'confirmarea spune „1 abonați”')
 o('G06', FO, "    if (ordine === null) greseala(n.cheie, 'ordine');\n", '', 'u', 'ordinea goală se păstrează pe tăcute')
-o('G07', FO, "      if (luni === null) greseala(r.cheie, 'luni');\n", '', 'u', 'lunile goale se păstrează pe tăcute')
+o('G07', FO, "      if (luni === null) greseala(r.cheie, 'luni');", "      if (luni === null) void 0;", 'u', 'lunile goale se păstrează pe tăcute')
 o('G08', FO, "      else durata = { fel: 'luni', luni };\n", '', 'u', 'lunile scrise nu ajung în catalog')
 o('G09', FO, "an: textEuro(n.preturi.an.suma, limba), ordine: String(n.ordine), existent: true", "an: textEuro(n.preturi.an.suma, limba), ordine: '', existent: true", 'u',
   'ordinea citită din catalog lipsește din câmp')
