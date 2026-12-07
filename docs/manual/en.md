@@ -2542,6 +2542,15 @@ export asks you to confirm that nothing is in the way there (clamps, screws); th
 header. After an export this app's sender sends (the GRBL family), **Open in Machine** closes the window and loads the program
 in [the Machine](#masina), without starting it.
 
+**The shank, collet or spindle that would touch the wood.** A bit that has its stick-out in the project (how far it sticks
+out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
+spindle](#setari): where the shank, collet or spindle would go into the wood left, the export stops. The window lists every
+touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
+where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
+measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. A bit without a stick-out
+is not judged.
+
 **Parts that come loose.** On every export, the app follows the program down to the bottom face of the sheet: where the
 cutter goes through the whole sheet and what wood is left on the bottom, connected to the sheet's edge. A part cut on the
 outside with tabs that no connected wood reaches any more (usually because the cuts of neighbouring parts merge and its tabs

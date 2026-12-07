@@ -2448,6 +2448,14 @@ nu e nimic în cale (cleme, șuruburi); confirmarea se scrie în antetul program
 senderul aplicației (familia GRBL), **Deschide în Mașina** închide fereastra și încarcă programul în [Mașina](#masina), fără
 să-l pornească.
 
+**Coada, mandrina sau motorul care ar atinge lemnul.** O freză care are în proiect lungimea liberă (cât iese din
+mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
+unde coada, mandrina sau motorul ar intra în lemnul rămas, exportul se oprește. Fereastra arată fiecare atingere: operația,
+ce ar atinge (coada, mandrina sau motorul), freza T, cu câți milimetri e prea jos și unde ar atinge prima dată, cu „Du-mă la
+…” la operația ei. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
+tăietură 2D, bifa **Exportă oricum** lasă exportul să treacă (programul nu se schimbă, octet cu octet); pe un relief sau un
+model 3D, nu: acolo lemnul atins e chiar cel din desen. O freză fără lungimea liberă nu e judecată.
+
 **Piesele care se desprind.** La fiecare export, aplicația urmărește programul până la fața de jos a foii: unde trece freza
 prin toată foaia și ce lemn rămâne pe fund, legat de marginea foii. O piesă tăiată pe dinafară cu urechi, la care nu mai
 ajunge niciun pic de lemn legat (de obicei fiindcă tăieturile pieselor vecine se unesc, iar urechile ei dau în gol), s-ar

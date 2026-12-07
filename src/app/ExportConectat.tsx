@@ -43,6 +43,8 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
 import { useBanca } from './setariBanca.ts';
+import { setariMandrina } from './setariMandrina.ts';
+import { masinaColiziune } from '../model/mandrina.ts';
 import { foaieBanca, planFereastra, type FoaieBanca } from './bancaFereastra.ts';
 import { randLista } from './randListaExport.ts';
 
@@ -581,8 +583,10 @@ export function ExportConectat({
         return r !== undefined ? { ...faraRang, rang: r } : faraRang;
       }));
     }
-    // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii.
-    onExporta(noi, banca.pornita ? { ...c, banca } : c);
+    // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii. Mandrina și motorul
+    // (ADR 0392 §1): din Setări, mereu; workerul judecă doar frezele cu lungimea liberă.
+    const masina = masinaColiziune(setariMandrina());
+    onExporta(noi, banca.pornita ? { ...c, banca, masina } : { ...c, masina });
   };
 
   return (

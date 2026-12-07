@@ -5,7 +5,7 @@ import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
-  type ParametriCanelura,
+  type ParametriCanelura, type Coliziune,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar } from './numar.ts';
 
@@ -1117,7 +1117,11 @@ export type StareExport =
     /** Începutul fiecărui fișier scris (ADR 0292): primele linii, până la prima mișcare de tăiere. */
     readonly inceput?: readonly InceputFisier[];
   }
-  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare?: IesireFoaie };
+  | {
+    readonly ok: false; readonly motiv: string; readonly cereConfirmare?: IesireFoaie;
+    /** Atingerile cozii, mandrinei sau motorului (ADR 0392 §3), cu „Exportă oricum” doar când `confirmabil`. */
+    readonly coliziuni?: readonly Coliziune[]; readonly confirmabil?: boolean;
+  };
 
 /** Câte nume de plăcuțe arată nota exportului; restul, „…”. */
 export const PLACUTE_NUMITE = 5;

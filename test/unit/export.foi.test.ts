@@ -12,6 +12,7 @@ import { crc32 } from '../../src/io/crc32.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
+import { MANDRINA_IMPLICITA, masinaColiziune } from '../../src/model/mandrina.ts';
 import { faraComentarii, foiIdentice, numeInArhiva } from '../../src/post/foi.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { docDin, ID } from './ajutor-document.ts';
@@ -202,6 +203,18 @@ test('„Toate foile” cu o foaie din care iese freza: refuz cu numele ei (se e
   const r = await calculeazaExport(doarFoaia(iese, 'f1'), { origine: 'stanga-jos', z0: 'sus', toateFoile: true }, undefined, iese);
   assert.equal(r.ok, false);
   assert.equal(!r.ok && r.motiv, 'Foaia 2: freza iese din foaie; exportă foaia singură, cu confirmarea ei');
+});
+
+test('„Toate foile” cu o foaie pe care mandrina ar atinge lemnul (ADR 0392 §3): refuz cu numele ei (se exportă singură, ca să vezi unde)', async () => {
+  const d = patruFoi();
+  // Cercul foii 2, tăiat cu o freză ieșită doar 5 mm din mandrină: la adâncimea profilului, mandrina coboară în lemnul din jur.
+  const scurta: Document = { ...d, piese: d.piese.map((p) => (p.id === 'c' ? { ...p, operatii: p.operatii.map((o) => ({ ...o, scula: { ...o.scula, lungimeLibera: 5 } })) } : p)) };
+  const masina = masinaColiziune(MANDRINA_IMPLICITA);
+  const r = await calculeazaExport(doarFoaia(scurta, 'f1'), { origine: 'stanga-jos', z0: 'sus', toateFoile: true, masina }, undefined, scurta);
+  assert.equal(r.ok, false);
+  assert.equal(!r.ok && r.motiv, 'Foaia 2: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde');
+  // Fără mașină în cerere, aceeași arhivă ca azi.
+  assert.ok((await calculeazaExport(doarFoaia(scurta, 'f1'), { origine: 'stanga-jos', z0: 'sus', toateFoile: true }, undefined, scurta)).ok);
 });
 
 test('numele ales (ADR 0291 §5): baza lui în arhivă, în numele din ea și în programul pentru Mașina; octeții, aceiași', async () => {

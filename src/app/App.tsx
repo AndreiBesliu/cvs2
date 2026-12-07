@@ -803,7 +803,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           setStareExport((v) => (v?.ok && v.simulare === 'calcul' ? { ...v, simulare: s } : v));
         }, (e: unknown) => { jurnal.adauga('promisiune', e); });
       } else {
-        setStareExport('cereConfirmare' in r ? { ok: false, motiv: r.motiv, cereConfirmare: r.cereConfirmare } : { ok: false, motiv: r.motiv });
+        setStareExport('cereConfirmare' in r ? { ok: false, motiv: r.motiv, cereConfirmare: r.cereConfirmare }
+          : 'coliziuni' in r ? { ok: false, motiv: r.motiv, coliziuni: r.coliziuni, confirmabil: r.confirmabil } : { ok: false, motiv: r.motiv });
       }
     },
   });

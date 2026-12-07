@@ -567,6 +567,14 @@ export const roExport = {
   'export.iesire.sus': '{mm} mm sus',
   'export.iesire.unde': 'Unde: {etichete}',
   'export.iesire.confirma': 'Am verificat că acolo nu e nimic în cale (cleme, șuruburi): freza poate tăia și în afara foii. Confirmarea se scrie în antetul programului.',
+  'export.coliziune.titlu': 'Coada, mandrina sau motorul ar atinge lemnul:',
+  'export.coliziune.rand': '{unde}: {parte} frezei T{n}, cu {lipsa} mm prea jos; prima atingere cu vârful la X {x}, Y {y}, Z {z}.',
+  'export.coliziune.parte.coada': 'coada',
+  'export.coliziune.parte.mandrina': 'mandrina',
+  'export.coliziune.parte.motorul': 'motorul',
+  'export.coliziune.ce': 'Alege o freză care iese mai mult din mandrină (lungimea liberă, în „Frezele mele”), micșorează adâncimea sau verifică măsurile din Setări › Mandrina și motorul.',
+  'export.coliziune.treiD': 'Pe relief și pe model, lemnul e chiar cel din proiect: exportul nu poate trece. Alege o freză care iese mai mult din mandrină sau micșorează adâncimea.',
+  'export.coliziune.confirma': 'Exportă oricum: știu că atinge în proiect, dar lemnul de pe mașină e altul (o placă tăiată dinainte, mai subțire).',
   // Plăcuțele cu textul ieșit din ele (ADR 0210 §4, răspunsul 5; felia 11.4↑c).
   'export.placute.iese': {
     one: 'Textul iese din plăcuța „{nume}”: e cu roșu în listă.',
