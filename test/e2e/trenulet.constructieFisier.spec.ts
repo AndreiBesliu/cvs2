@@ -5,7 +5,8 @@
  * - „Deschide un fișier…” face din fișier o construcție nouă, după cele de acum, cu numele următor („Șasiu cu patru roți 2”)
  *   și aceleași piese (cu legăturile lor), aleasă; același fișier se poate deschide din nou;
  * - un fișier rău nu schimbă nimic, cu motivul: alt JSON (circuitul planului 2D), un text care nu e JSON, o versiune mai nouă,
- *   fără piese, peste 4 MB; o piesă pe care acest Easy 3Draw n-o știe rămâne afară, iar mesajul o spune.
+ *   fără piese, peste 4 MB; un fișier stricat (tăiat la mijloc) are motivul lui (3.Cx-2); o piesă pe care acest Easy 3Draw
+ *   n-o știe rămâne afară, iar mesajul o spune.
  * Pe pagina de sine stătătoare (din aceleași surse ca pachetul) și în cvs2, în cadrul izolat al extensiei (descărcarea prin
  * cvs2, fereastra fișierului din cadru). Șasiul gata are 13 piese (ADR 0284, 3.Ci).
  */
@@ -87,7 +88,8 @@ test('un fișier rău nu schimbă nimic, cu motivul; o piesă necunoscută răm�
   const rele: [string, string | Buffer, string][] = [
     // circuitul exportat din planul 2D e alt JSON
     ['ovalul.json', JSON.stringify({ format: 'trenulet-circuit', nume: 'Ovalul', piese: [] }), 'Fișierul nu e o construcție Easy 3Draw.'],
-    ['rupt.json', '{"format":"easy3draw-constructie"', 'Fișierul nu e o construcție Easy 3Draw.'],
+    // un fișier tăiat la mijloc are motivul lui (ADR 0344 §4: „unul stricat”), nu pe al unui fișier care nu e o construcție
+    ['rupt.json', '{"format":"easy3draw-constructie"', 'Fișierul e stricat: textul lui nu e un JSON întreg (poate s-a tăiat la copiere).'],
     ['nou.json', JSON.stringify({ ...bun, v: 2 }), 'Construcția e dintr-o versiune mai nouă a lui Easy 3Draw: actualizează extensia, apoi deschide-o din nou.'],
     ['gol.json', JSON.stringify({ ...bun, piese: [] }), 'Construcția din fișier n-are nicio piesă.'],
     ['necunoscut.json', JSON.stringify({ ...bun, piese: [{ ...bun.piese[0], def: { tip: 'navaSpatiala' } }] }), 'Nicio piesă din fișier nu se poate face în această versiune a lui Easy 3Draw.'],

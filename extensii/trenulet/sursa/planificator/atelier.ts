@@ -2454,6 +2454,7 @@ var Atelier3D = (function () {
       : m === "multe" ? tr`Construcția din fișier are peste ${Lego.FISIER_PIESE_MAX} de piese.`
       : m === "nimic" ? tr("Nicio piesă din fișier nu se poate face în această versiune a lui Easy 3Draw.")
       : m === "citire" ? tr("Nu am putut citi fișierul.")
+      : m === "json" ? tr("Fișierul e stricat: textul lui nu e un JSON întreg (poate s-a tăiat la copiere).")
       : tr("Fișierul nu e o construcție Easy 3Draw.");
   }
   /** „Deschide un fișier…”: construcția din fișier, ca o construcție nouă, după cele de acum (cea aleasă nu se atinge), cu
