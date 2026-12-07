@@ -140,6 +140,42 @@ recomandările (1c, 2a, 3a, 4a, 5a).
   rândurile impare), deci o schimbare a ordinii de tragere schimbă orice program cu textură; o probă care ține valorile pe hârtie
   folosește textura regulată (fără fază).
 
+### Coliziunea cu mandrina și cu motorul (07.12, ADR 0392 propus; rândul 100 din prag)
+
+La „Pornește (Recommended)” al owner-ului (07.12, în sesiunea principală, transmis de ea), pe propunerea liniei; v42 e al
+liniei. **ADR 0392 propus**, cu trei întrebări (refuz sau avertisment, cilindru sau con, coada exactă și pe 2D); linia merge cu
+recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la alegere; coada exactă doar pe relief și model).
+
+- **21.A↑a gata** (07.12): oracolul independent `test/oracles/coliziune.ts` (scris întâi, fără importuri din `src/`; ia doar
+  cititorul de G-code și silueta din oracolul simulării) și judecata aplicației `src/sim/coliziune.ts` (pură; filtrul ieftin,
+  apoi nucleul simulării pe o fereastră, mutare cu mutare, pe bucăți de 4 celule, cu dalele mărginite). Cazurile pe hârtie
+  (`test/unit/coliziune.oracol.test.ts`, 9; `test/unit/coliziune.test.ts`, 10): plonjarea (coada 21, mandrina 6), buzunarul
+  adânc (6; de 50, motorul 6), valea îngustă (mandrina 6) și cea largă (nimic, deși mai adâncă decât tăișul și L), conul în
+  ambele sensuri, coada groasă, arcele, două freze la rând. Aplicația nu o cheamă încă. Otrăvurile `21.A-a.py`, 22 / 22.
+- **De ținut minte (21.A↑a):** lemnul nu trece de fața plăcii, deci o parte la h deasupra vârfului poate atinge doar sub
+  −(h − m): filtrul e exact și scoate costul din aproape toate programele. Un program de probă scris de mână taie exact cât
+  promite: valea mea lăsa o fâșie netăiată sub buză (rândurile se opreau cu 0,5 mm înainte), iar coada o vedea; rândurile trec
+  acum de buză. Pe pereți în pantă, lipsa diferă între grile cu panta × diferența jumătăților de diagonală.
+- **21.A↑b-1 și 21.A↑b-2 gata** (07.12): documentul v42 (`lungimeLibera` în (0, 1 000], `coada` în (0, 100] pe orice freză a
+  unei operații; migrarea doar pe număr, un v41 cu ele e o ciocnire; oracolul documentului, corpusul de aur) și câmpurile în
+  „Frezele mele” (editorul, fișa, JSON, CSV `lungime_libera` / `coada`), copiate în proiect ca tăișul (Tăierea, rândurile
+  exportului, nota bibliotecii, „Pune-o înapoi”). Fără ele, totul ca înainte. Otrăvurile `21.A-b.py`, 18 / 18 (F11 prinsă după proba nouă:
+  freza luată pe rând, exportată și redeschisă, fără notă).
+- **De ținut minte (21.A↑b):** un câmp nou al frezei din bibliotecă care trece în proiect urmează drumul lui `tais`:
+  `sculaDinBiblioteca`, `origineDin` (ExportConectat), `cuOrigine` (scos de „Scrisă de mână” și de o origine fără el),
+  `OrigineFreza` / `diferenteFreza` (nota), `CopieRand` / `copieDeReadus` / `copieRelief`, `frezaDinCopie`; CSV-ul are
+  coloanele în ordinea lui `COLOANE_CSV`, iar probele care o țin (`frezeFisier.test.ts`, `freza.desenata.test.ts`) și
+  manualul se schimbă odată cu ea.
+- **21.A↑b-3 gata** (07.12): Setări › Mandrina și motorul (`cncvs2.mandrina`), cu desenul din lateral; modelul pur
+  `src/model/mandrina.ts` dă mașina judecății (`masinaColiziune`). Otrăvurile `21.A-b3.py`, 14 / 14.
+- **21.A↑c-1 gata** (07.12): verdictul în export, în workerul CAM (frezele cu lungimea liberă după T, din document; mașina din
+  Setări, în cerere); refuzul cu lista, „Exportă oricum” doar pe 2D, cu aceeași listă; „Toate foile” spune foaia. Otrăvurile
+  `21.A-c1.py`, 21 / 21. Ieșirea din foaie bifată pleacă și după refuzul atingerilor (altfel refuzurile se alternau).
+- **21.A↑c-2 gata** (07.12): pe relief și pe model, cu lungimea liberă și tăișul știute, refuzul tăișului lasă locul judecății
+  exacte a cozii, la export; fără mașină în cerere, tăișul ca azi. Otrăvurile `21.A-c2.py`, 9 / 9. Cu ea, ADR 0392 are toate
+  feliile; rândul 100 din prag e „făcut în cod, netăiat”.
+- **Urmează:** nimic pornit; ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
+
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
 **16.B↑e (Raised Round), pe `wip/16.B-etapa16`**, la „continua” al owner-ului, spus în sesiunea liniei pe 30.11, după unirea

@@ -165,7 +165,15 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       continue;
     }
     const r = await exportInBazin(d, baza, semnal ? { semnal } : {}, await resurse(d, semnal));
-    if (!r.ok) return { ok: false, motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei` : `${nume}: ${r.motiv}` };
+    if (!r.ok) {
+      return {
+        ok: false,
+        motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei`
+          // Coliziunea (ADR 0392 §3): lista și „Exportă oricum” sunt ale foii exportate singure, ca ieșirea.
+          : 'coliziuni' in r ? `${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`
+          : `${nume}: ${r.motiv}`,
+      };
+    }
     facute.push({ k, nume, d, r });
   }
   const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? facute[0];

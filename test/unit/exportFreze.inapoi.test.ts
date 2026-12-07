@@ -143,3 +143,14 @@ test('rândurile după: locul apăsat ia freza pusă înapoi; celelalte, doar da
   assert.deepEqual(rr['a']!.rest[0]!.origine, pusa.scula.origine);
   assert.equal(rr['a']!.rest[1]!.origine, null);
 });
+
+test('copia de pe rând ține și lungimea liberă și coada (ADR 0392 §1), iar freza din copie le păstrează', () => {
+  const c = copieDeReadus(rand({ origineScula: { ...P12, lungimeLibera: 40, coada: 12 } }), 'scula');
+  assert.deepEqual(c, {
+    id: 'std-plata-12', rev: 3, nume: 'Plată Ø12', numar: 6, diametru: 12, regim: { turatie: 16000, avans: 1400, plonjare: 350 }, tais: 30,
+    lungimeLibera: 40, coada: 12, pas: 4, pasLateral: null,
+  });
+  const f = frezaDinCopie(c!);
+  assert.equal(f.lungimeLibera, 40);
+  assert.equal(f.coada, 12);
+});

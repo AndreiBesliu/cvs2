@@ -126,7 +126,7 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   'relief-biblioteca': ['freza-relief'], 'relief-scula': ['freza-relief'], 'relief-diametru': ['freza-relief'], 'relief-forma': ['freza-relief'], 'relief-unghi-v': ['freza-relief'],
   'relief-varf-v': ['freza-relief'], 'relief-raza-colt': ['freza-relief'], 'relief-pas-lateral': ['linii'], 'relief-unghi': ['linii'], 'relief-aliniat': ['linii'], 'relief-adaos': ['adaos'],
   'relief-margine': ['margine'], 'relief-z': ['margine'], 'relief-plan-zero': ['margine'], 'relief-adancime': ['podea'], 'relief-pas': ['podea'],
-  'confirma-iesire': [], 'confirma-placute': [], 'confirma-ordine': [],
+  'confirma-iesire': [], 'confirma-coliziune': [], 'confirma-placute': [], 'confirma-ordine': [],
 };
 
 /** Verdictul fiecărei verificări a unui rând (`randBun` din fereastră): `false` = valoarea e greșită. */

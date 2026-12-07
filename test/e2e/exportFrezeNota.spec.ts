@@ -131,3 +131,32 @@ test('frezele în plus: nota pe fundul plat și pe o freză de rest; recunoaște
   await e1.locator('[data-camp="unghi-v"]').fill('60');
   await expect(e1.locator('[data-camp="freza-biblioteca"] option:checked')).toHaveText('Scrisă de mână (ca „V60 Ø6”)');
 });
+
+test('lungimea liberă și coada (ADR 0392 §1): luate pe rând din bibliotecă, citite înapoi din document fără notă; schimbate acolo, nota le numește', async ({ page }) => {
+  await page.goto('/');
+  await inBiblioteca(page, 'Plată Ø6', { lungimeLibera: '30', coada: '6' });
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const e1 = fisa(page, 'e1/e1');
+  await e1.locator('[data-camp="freza-biblioteca"]').selectOption({ label: 'Plată Ø6' });
+  await expect(page.locator('[data-nota^="biblioteca-"]')).toHaveCount(0);
+  await exporta(page);
+  // Redeschisă, freza vine din document: cu lungimea liberă și coada ei, deci tot la zi.
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(e1).toBeVisible();
+  await expect(page.locator('[data-nota^="biblioteca-"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-fisa="op"]')).toHaveCount(0);
+  // Schimbate în bibliotecă: nota le spune, „Ia valorile noi” le ia, Exportă le scrie.
+  await inBiblioteca(page, 'Plată Ø6', { lungimeLibera: '35', coada: '8' });
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(schimbata(e1)).toContainText('lungimea liberă 35 (aici 30)');
+  await expect(schimbata(e1)).toContainText('diametrul cozii 8 (aici 6)');
+  await schimbata(e1).locator('[data-buton="ia-valorile-noi"]').click();
+  await expect(schimbata(e1)).toHaveCount(0);
+  await exporta(page);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(e1).toBeVisible();
+  await expect(page.locator('[data-nota^="biblioteca-"]')).toHaveCount(0);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

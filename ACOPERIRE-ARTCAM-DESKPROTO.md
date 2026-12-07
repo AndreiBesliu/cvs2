@@ -97,7 +97,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Zone: limitate (dreptunghi sau vector), libere, imbricate (cu găuri), contur automat al modelului, sărirea zonei din jur | S+D | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Punți de susținere în 3D | S+D | v1.x | de făcut | — |
 | Avans adaptat: redus automat la tăiere cu toată lățimea și optimizat pentru volum constant de material scos (Optifeed) | S+D | v1.x | de făcut | — |
-| Detectarea coliziunii cu mandrina (collet) și cu motorul | D | v1 (decis 06.10; era v1.x) | de făcut | — |
+| Detectarea coliziunii cu mandrina (collet) și cu motorul | D | v1 (decis 06.10; era v1.x) | făcut în cod, netăiat (07.12, ADR 0392, cu recomandările aplicate: lungimea liberă și coada pe freză, documentul v42; mandrina, cilindru sau con, și motorul în Setări; judecata exactă pe lemnul de atunci, la export, în workerul CAM; refuzul cu lista, „Exportă oricum” doar pe 2D; pe relief și pe model, coada judecată exact în locul refuzului pesimist al tăișului; fără ocolire) | — |
 | Vizualizarea zonelor inaccesibile (undercut) | D | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Decupare 3D: profil cu Z absolut în jurul piesei sculptate, cu punți și intrări / ieșiri | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Piese mari segmentate pe dale (toolpath panelling) | S | v1.x | de făcut | — |

@@ -1538,7 +1538,7 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele**, **Pânza**, **Bara** și **Banca de burghie**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza**, **Bara**, **Banca de burghie** și **Mandrina și motorul**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
@@ -1564,6 +1564,15 @@ cel mult cu `P`, `Q` sau `E` întregi (de pildă `M64 P1`), dar nu unul care opr
 `M30`, `M60`, `M61`): altceva e spus în roșu și oprește banca. Două burghie cu același număr sau în același loc se refuză. Cu
 **Folosește banca de burghie la export**, găurile în centru cât un burghiu al ei se fac cu banca (vezi [Găurirea](#export));
 oprită, ca până acum. Banca e a mașinii, nu a proiectului: se ține în acest browser.
+
+În **Mandrina și motorul** descrii piulița care strânge freza și motorul mașinii, ca exportul să spună dacă ar atinge lemnul
+într-o tăietură adâncă (doar pe frezele cu **lungimea liberă** scrisă în „Frezele mele”). **Forma mandrinei** e un
+**Cilindru** (o piuliță ER, cu **Diametrul mandrinei**) sau un **Con** (o piuliță subțiată spre freză, cu **Diametrul de jos**,
+la fața piuliței, și **Diametrul de sus**); apoi **Înălțimea mandrinei** (de la fața piuliței până la motor), **Diametrul
+motorului** (partea cea mai lată de deasupra) și **Marja** (lemnul mai aproape decât atât e socotit atingere). Desenul de
+deasupra câmpurilor le arată din lateral. Valorile de pornire (cilindru Ø32 × 20 mm, motorul Ø80 mm, marja 1 mm) sunt doar
+de început: **se măsoară pe mașina ta**, cu un șubler, cu piulița strânsă. **Înapoi la implicit** le pune la loc. Sunt ale
+mașinii, nu ale proiectului: se țin în acest browser.
 
 Cu **contul deschis**, setările cotelor stau și în cont: pe alt calculator, cu același cont, vin singure, la deschiderea
 ferestrei Setări sau a uneltei Cote. O schimbare pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum
@@ -1749,6 +1758,10 @@ Punctele se țin la 0,0001 mm. Fișa unei freze desenate arată diametrul, **În
   doar dacă cel scris nu-l cuprinde;
 - **Diametrul** (cel mult 100 mm), **Lungimea tăișului** (dacă o știi; la V și la gravare, cel puțin cât conul),
   **Tăișuri** (dacă le știi) și **T preferat** (1–999, numărul de pe portscule);
+- **Prinderea în mandrină**: **Lungimea liberă** (cât iese freza din mandrină, de la vârf la piuliță, cel mult 1 000 mm) și
+  **Diametrul cozii** (gol: al frezei). Amândouă sunt opționale; cu lungimea liberă scrisă, exportul verifică dacă mandrina
+  sau motorul ar atinge lemnul. Se copiază pe freza din proiect odată cu tăișul, iar nota „s-a schimbat în bibliotecă” le
+  compară ca pe celelalte valori;
 - **Valorile de lucru**: **Turația** (rot/min), **Avansul** și **Plonjarea** (mm/min), **Pasul pe trecere** (mm) și
   **Pasul lateral** (% din diametru, cel mult 50);
 - **Nota**: producătorul, codul, de unde e;
@@ -1781,7 +1794,7 @@ dată: una ștearsă nu revine singură. Cu biblioteca goală, **Adaugă frezele
 **Exportă…** salvează biblioteca în fișierul `frezele-mele.cvs2freze.json`, pe care îl aduci cu **Importă…** pe alt
 calculator. **Importă…** citește și un CSV (salvat, de exemplu, din Excel), cu un rând de antet și coloanele `nume`, `fel`
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` sau `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (T-ul), `turatie`, `avans`, `plonjare`, `pas`,
-`pas_lateral`, `tais`, `taisuri`, `nota`, `grup` și `puncte`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
+`pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` și `coada`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
 T-ul e 1, turația 18 000, avansul 1 000, plonjarea 300, pasul cât raza (la freza plată) sau 1 mm, iar pasul lateral 40 %.
 Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Înainte de import alegi ce se
 întâmplă cu un nume care există deja: **Păstrează-le pe amândouă** (implicit; cea nouă primește „(2)”), **Înlocuiește** sau
@@ -2453,6 +2466,16 @@ exact fișierul ăsta). Dacă freza ar ieși din foaie, fereastra spune cu cât 
 nu e nimic în cale (cleme, șuruburi); confirmarea se scrie în antetul programului. După un export pe care îl trimite
 senderul aplicației (familia GRBL), **Deschide în Mașina** închide fereastra și încarcă programul în [Mașina](#masina), fără
 să-l pornească.
+
+**Coada, mandrina sau motorul care ar atinge lemnul.** O freză care are în proiect lungimea liberă (cât iese din
+mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
+unde coada, mandrina sau motorul ar intra în lemnul rămas, exportul se oprește. Fereastra arată fiecare atingere: operația,
+ce ar atinge (coada, mandrina sau motorul), freza T, cu câți milimetri e prea jos și unde ar atinge prima dată, cu „Du-mă la
+…” la operația ei. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
+tăietură 2D, bifa **Exportă oricum** lasă exportul să treacă (programul nu se schimbă, octet cu octet); pe un relief sau un
+model 3D, nu: acolo lemnul atins e chiar cel din desen. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
+tăișului (tăietura mai adâncă decât tăișul) nu mai apare: coada e judecată exact, pe lemnul rămas, deci un relief adânc cu pereții
+în pantă se taie și cu o freză mai scurtă decât adâncimea, dacă nimic n-atinge. O freză fără lungimea liberă nu e judecată.
 
 **Piesele care se desprind.** La fiecare export, aplicația urmărește programul până la fața de jos a foii: unde trece freza
 prin toată foaia și ce lemn rămâne pe fund, legat de marginea foii. O piesă tăiată pe dinafară cu urechi, la care nu mai

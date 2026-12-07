@@ -63,7 +63,7 @@ const CAMP_DIFERENTA: Readonly<Record<DiferentaFreza['camp'], CheieSimpla>> = {
   nume: 'export.biblioteca.camp.nume', diametru: 'export.biblioteca.camp.diametru', forma: 'export.biblioteca.camp.forma',
   unghi: 'export.biblioteca.camp.unghi', varf: 'export.biblioteca.camp.varf', raza: 'export.biblioteca.camp.raza', silueta: 'export.biblioteca.camp.silueta',
   turatie: 'export.biblioteca.camp.turatie', avans: 'export.biblioteca.camp.avans', plonjare: 'export.biblioteca.camp.plonjare',
-  tais: 'export.biblioteca.camp.tais',
+  tais: 'export.biblioteca.camp.tais', lungimeLibera: 'export.biblioteca.camp.lungime-libera', coada: 'export.biblioteca.camp.coada',
 };
 
 /**

@@ -52,11 +52,13 @@ type Ciorna = { readonly fel: FelFreza; readonly puncte: readonly PunctText[]; r
 type CampText = 'nume' | 'nota' | 'grup';
 const CAMPURI_NUMERE: readonly Exclude<CampFreza, CampText | 'puncte' | 'materiale'>[] = [
   'diametru', 'unghi', 'varf', 'raza', 'treapta', 'tais', 'taisuri', 'numar', 'turatie', 'avans', 'plonjare', 'pas', 'pasLateral',
+  'lungimeLibera', 'coada',
 ];
-const OPTIONALE: ReadonlySet<CampFreza> = new Set(['tais', 'taisuri', 'raza', 'treapta']);
+const OPTIONALE: ReadonlySet<CampFreza> = new Set(['tais', 'taisuri', 'raza', 'treapta', 'lungimeLibera', 'coada']);
 /** Cel mai mare număr al fiecărui câmp, pentru mesajul marginilor. */
 const MAXIM: Readonly<Partial<Record<CampFreza, number>>> = {
   diametru: MARGINI_FREZA.diametru, tais: MARGINI_FREZA.tais, taisuri: MARGINI_FREZA.taisuri, numar: MARGINI_FREZA.numar,
+  lungimeLibera: MARGINI_FREZA.lungimeLibera, coada: MARGINI_FREZA.coada,
   turatie: MARGINI_FREZA.turatie, avans: MARGINI_FREZA.avans, plonjare: MARGINI_FREZA.plonjare, pas: MARGINI_FREZA.pas,
   pasLateral: MARGINI_FREZA.pasLateral,
 };
@@ -103,6 +105,7 @@ function ciornaDin(f: Freza, ro: boolean, numeGol = false): Ciorna {
     fel: f.fel, nume: numeGol ? '' : f.nume, nota: f.nota ?? '', grup: f.grup ?? '',
     diametru: fara(f.diametru, ro), unghi: fara(f.unghi ?? UNGHI_V_IMPLICIT, ro), varf: fara(f.varf, ro), raza: fara(f.raza, ro),
     treapta: fara(f.treapta, ro), tais: fara(f.tais, ro),
+    lungimeLibera: fara(f.lungimeLibera, ro), coada: fara(f.coada, ro),
     taisuri: fara(f.taisuri, ro), numar: fara(f.numar, ro), turatie: fara(f.turatie, ro), avans: fara(f.avans, ro),
     plonjare: fara(f.plonjare, ro), pas: fara(f.pas, ro), pasLateral: fara(f.pasLateral, ro),
     puncte: (f.puncte ?? []).map(([r, h]): PunctText => [fara(r, ro), fara(h, ro)]),
@@ -246,6 +249,8 @@ function numeCamp(k: string): string {
     case 'varf': return t('freze.varf');
     case 'tais': return t('freze.tais');
     case 'taisuri': return t('freze.taisuri');
+    case 'lungimeLibera': return t('freze.lungime-libera');
+    case 'coada': return t('freze.coada');
     case 'numar': return t('freze.numar');
     case 'turatie': return t('freze.turatie');
     case 'avans': return t('freze.avans');
@@ -788,6 +793,9 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     if (arePuncte(f.fel)) geometria.push(['inaltime', t('freze.inaltime'), `${nr(inaltimeCon(f))} ${mm}`]);
     if (f.tais !== undefined) geometria.push(['tais', t('freze.tais'), `${nr(f.tais)} ${mm}`]);
     if (f.taisuri !== undefined) geometria.push(['taisuri', t('freze.taisuri'), nr(f.taisuri)]);
+    // ADR 0392 §1: cât iese din mandrină și coada, dacă le are (cu ele, exportul judecă atingerea mandrinei).
+    if (f.lungimeLibera !== undefined) geometria.push(['lungimeLibera', t('freze.lungime-libera'), `${nr(f.lungimeLibera)} ${mm}`]);
+    if (f.coada !== undefined) geometria.push(['coada', t('freze.coada'), `${nr(f.coada)} ${mm}`]);
     if (!dinCat) geometria.push(['numar', t('freze.numar'), `T${f.numar}`]);
     const lucru: readonly (readonly [string, string, string])[] = [
       ['turatie', t('freze.turatie'), `${nr(f.turatie)} ${t('freze.unitate.rpm')}`],
@@ -1115,6 +1123,14 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
                   {camp('tais', t('freze.tais'), t('freze.unitate.mm'))}
                   {camp('taisuri', t('freze.taisuri'), null)}
                   {camp('numar', t('freze.numar'), null)}
+                </div>
+              </fieldset>
+              <fieldset data-freze-grup-campuri="prinderea">
+                <legend>{t('freze.prinderea')}</legend>
+                <p className="freze-ajutor">{t('freze.prinderea.nota')}</p>
+                <div className="freze-grila">
+                  {camp('lungimeLibera', t('freze.lungime-libera'), t('freze.unitate.mm'))}
+                  {camp('coada', t('freze.coada'), t('freze.unitate.mm'))}
                 </div>
               </fieldset>
               <fieldset>

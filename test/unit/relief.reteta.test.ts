@@ -107,7 +107,7 @@ test('cuStratNou ține rețeta; cuRetetaNoua schimbă doar harta și rețeta str
 function document(reteta: unknown): unknown {
   const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
   return {
-    schema: 41, rev: 0,
+    schema: 42, rev: 0,
     piese: [{ id: 'p', operatii: [], radacina: { tip: 'element', id: 'r', matrice: I, forma: { ...RELIEF, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: A, reteta }] } } }],
     foi: [{ id: 'f', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   };

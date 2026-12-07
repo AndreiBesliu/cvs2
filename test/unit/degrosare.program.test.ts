@@ -59,7 +59,7 @@ const degrosare = (v: Liber = {}): Liber => op({
 
 function doc(amprenta: string, operatii: readonly Liber[]): Document {
   const d = {
-    schema: 41, rev: 0,
+    schema: 42, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
