@@ -14,6 +14,7 @@
  */
 import { arieCuSemn, cerculArcului, segment, type Contur, type Punct, type Segment } from '../geom/contur.ts';
 import { IDENTITATE } from '../geom/matrice.ts';
+import { derivataPe, punctPe, type Seg } from '../geom/segPunct.ts';
 import { autointersectii } from '../geom/offset.ts';
 import { noduriPiesa, PLAFON, type Document, type ElementNod, type Nod, type Operatie, type Piesa, type PunctDoc, type VarfDoc } from './document.ts';
 import { conturElement } from './forme.ts';
@@ -330,40 +331,8 @@ function unesteSiruri(f: FormaCale, siruri: ReadonlyArray<{ readonly a: number; 
 
 // ——— Bucla: unde trec cele două drumuri prin punctul de încrucișare ———
 
-export type Seg = { readonly a: Punct; readonly b: Punct; readonly s: Segment };
-
-export function punctPe(g: Seg, t: number): Punct {
-  const { a, b, s } = g;
-  if (s.tip === 'C') {
-    const u = 1 - t;
-    const k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
-    return { x: k0 * a.x + k1 * s.c1.x + k2 * s.c2.x + k3 * b.x, y: k0 * a.y + k1 * s.c1.y + k2 * s.c2.y + k3 * b.y };
-  }
-  if (s.tip === 'A' && Math.abs(s.bulge) > 1e-12) {
-    const { centru, raza, start, baleiaj } = cerculArcului(a, b, s.bulge);
-    const u = start + baleiaj * t;
-    return { x: centru.x + raza * Math.cos(u), y: centru.y + raza * Math.sin(u) };
-  }
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-}
-
-/** Derivata segmentului după parametrul lui (ADR 0184 o folosește pentru tangentele hărții). */
-export function derivataPe(g: Seg, t: number): Punct {
-  const { a, b, s } = g;
-  if (s.tip === 'C') {
-    const u = 1 - t;
-    return {
-      x: 3 * (u * u * (s.c1.x - a.x) + 2 * u * t * (s.c2.x - s.c1.x) + t * t * (b.x - s.c2.x)),
-      y: 3 * (u * u * (s.c1.y - a.y) + 2 * u * t * (s.c2.y - s.c1.y) + t * t * (b.y - s.c2.y)),
-    };
-  }
-  if (s.tip === 'A' && Math.abs(s.bulge) > 1e-12) {
-    const { raza, start, baleiaj } = cerculArcului(a, b, s.bulge);
-    const u = start + baleiaj * t;
-    return { x: -raza * baleiaj * Math.sin(u), y: raza * baleiaj * Math.cos(u) };
-  }
-  return { x: b.x - a.x, y: b.y - a.y };
-}
+// Segmentul și punctul / derivata lui stau în `geom/segPunct.ts` (le folosește și textul în anvelopă, fără restul reparării).
+export { derivataPe, punctPe, type Seg } from '../geom/segPunct.ts';
 
 /** Parametrii la care segmentul trece pe lângă X (minimele locale ale distanței, cel mult `eps`), cel mai apropiat întâi. */
 export function treceri(g: Seg, X: Punct, eps: number): number[] {

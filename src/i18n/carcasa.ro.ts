@@ -257,6 +257,7 @@ export const roCarcasa = {
   'prop.placuta.motiv.aldin': 'Aldinul n-a putut îngroșa o literă a plăcuței.',
   'prop.placuta.motiv.caseta': 'Textul plăcuței nu încape în casetă nici la cea mai mică înălțime.',
   'prop.placuta.motiv.curba': 'Curba textului n-are lungime: literele plăcuței nu se pot face.',
+  'prop.placuta.motiv.anvelopa': 'Textul nu se poate întinde în anvelopa lui: literele plăcuței nu se pot face.',
   'prop.placuta.motiv.includeri': 'Literele plăcuței au prea multe contururi ca să le judec golurile.',
   'prop.placuta.motiv.modul': 'Modulul textului nu s-a putut aduce: reîncarcă pagina.',
   'prop.placuta.csv': 'Din CSV…',

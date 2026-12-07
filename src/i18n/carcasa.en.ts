@@ -241,6 +241,7 @@ export const enCarcasa = {
   'prop.placuta.motiv.aldin': 'Bold could not thicken a letter of the plate.',
   'prop.placuta.motiv.caseta': 'The text of the plate does not fit the box even at the smallest height.',
   'prop.placuta.motiv.curba': 'The curve of the text has no length: the letters of the plate cannot be made.',
+  'prop.placuta.motiv.anvelopa': 'The text cannot be stretched in its envelope: the letters of the plate cannot be made.',
   'prop.placuta.motiv.includeri': 'The letters of the plate have too many outlines to work out their holes.',
   'prop.placuta.motiv.modul': 'The text module could not be loaded: reload the page.',
   'prop.placuta.csv': 'From CSV…',

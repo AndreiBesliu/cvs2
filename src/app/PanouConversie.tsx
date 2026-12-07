@@ -142,7 +142,8 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
           setStare({ fel: 'gata', text, rau: true });
           return;
         }
-        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}) });
+        const anvelopa = c.fel === 'anvelopa' ? { alese: c.alese, ghidare: c.ghidare, toleranta: c.toleranta, foaie: laCerere.foi[indexFoaie]?.id ?? '' } : null;
+        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa ? { anvelopa } : {}) });
         setStare(v.ok ? { fel: 'gata', text, rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
       }, (e: unknown) => { if (!(e instanceof calc.CalculAnulat)) cade(e); });
     }, cade);

@@ -2,7 +2,7 @@
  * Oracolul anvelopei (ADR 0184, felia 10.6↑a), scris separat de aplicație: citește formele cu cititorul oracolului tăierii
  * (`./taiere.ts`, fără nimic din `src/`), își eșantionează ghidurile des (4 096 de puncte pe fiecare segment curb), le
  * parcurge după lungime sau după X cu tabelul lui, și judecă rezultatul după definiția din ADR, nu după cum e calculat:
- * - **cutia:** dreptunghiul tuturor eșantioanelor formelor vechi; **jos** e ghidul cu media y mai mică, iar pe lungime ghidul
+ * - **cutia:** dreptunghiul tuturor eșantioanelor formelor vechi; **jos** e ghidul cu media y pe lungime mai mică, iar pe lungime ghidul
  *   pornește din capătul cu x mai mic;
  * - **harta:** P(u, v) = (1 − v) · J(u) + v · S(u), cu u și v în cutie;
  * - **acoperirea:** fiecare punct al formelor vechi, trecut prin hartă, stă la cel mult toleranța (cu o marjă a tabelului) de
@@ -49,7 +49,17 @@ function laX(p: readonly P[], x: number): P {
   return { x, y: a.y + (b.y - a.y) * k };
 }
 
-const medieY = (T: Tabel): number => T.p.reduce((s, q) => s + q.y, 0) / T.p.length;
+/** Media lui y pe lungimea ghidului (ADR 0184, 10.6↑a-2): fiecare coardă a poliliniei dese cântărește cât lungimea ei. */
+function medieY(T: Tabel): number {
+  const L = T.s[T.s.length - 1] as number;
+  if (!(L > 0)) return T.p.reduce((s, q) => s + q.y, 0) / T.p.length;
+  let m = 0;
+  for (let i = 1; i < T.p.length; i++) m += ((T.p[i] as P).y + (T.p[i - 1] as P).y) / 2 * ((T.s[i] as number) - (T.s[i - 1] as number));
+  return m / L;
+}
+
+/** Media lui y pe lungimea unui ghid, cum o vede oracolul (pentru probele pe hârtie). */
+export const medieYOracol = (f: FormaOracol): number => medieY(tabel(f));
 
 /**
  * Harta anvelopei, pe hârtie: din ghiduri, cutia formelor vechi și felul ghidării; cu x-urile foii la care harta are colț

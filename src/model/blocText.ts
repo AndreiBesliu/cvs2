@@ -11,6 +11,7 @@
  */
 import * as v from 'valibot';
 import { amprentaContururi } from './amprentaBloc.ts';
+import { TOLERANTA_MAXIMA, TOLERANTA_MINIMA } from './verificareLimite.ts';
 import type { Nod } from './document.ts';
 
 export const ALINIERI_TEXT = ['stanga', 'centru', 'dreapta'] as const;
@@ -75,6 +76,23 @@ export const SchemaCurbaText = v.object({
 
 export type CurbaText = v.InferOutput<typeof SchemaCurbaText>;
 
+/** Un ghid al anvelopei unui text (ADR 0184, felia 10.6↑b): o cale deschisă, în sistemul așezării textului. */
+const SchemaGhidText = v.pipe(SchemaCurbaText.entries.varfuri, v.check((x) => x.length >= 2, 'un ghid are cel puțin două vârfuri'));
+
+/**
+ * Textul în anvelopă (ADR 0184, felia 10.6↑b): ghidurile de jos și de sus (copii ale celor alese la «Deformează», în sistemul
+ * așezării textului, deci aceleași la orice mutare a instanței), ghidarea și toleranța. Textul se așază drept, apoi trece
+ * prin harta anvelopei, la fiecare editare; cutia e a textului așezat drept.
+ */
+export const SchemaAnvelopaText = v.object({
+  jos: SchemaGhidText,
+  sus: SchemaGhidText,
+  ghidare: v.picklist(['lungime', 'x']),
+  toleranta: numar(TOLERANTA_MINIMA, TOLERANTA_MAXIMA),
+});
+
+export type AnvelopaText = v.InferOutput<typeof SchemaAnvelopaText>;
+
 /**
  * Caseta textului (ADR 0142): limitat de ea (cu înălțimea cerută, micșorată doar cât să încapă) sau scalat la ea (cea mai
  * mare care încape); lățimea și înălțimea ei, în mm.
@@ -110,6 +128,8 @@ export const SchemaBlocText = v.pipe(
     numeFont: v.optional(v.pipe(v.string(), v.maxLength(LIMITE_TEXT.numeFont))),
     /** Textul pe curbă (ADR 0108); lipsă: textul e drept, din ancoră. */
     curba: v.optional(SchemaCurbaText),
+    /** Textul în anvelopă (ADR 0184, felia 10.6↑b); lipsă: textul nu e deformat. */
+    anvelopa: v.optional(SchemaAnvelopaText),
     inaltime: numar(LIMITE_TEXT.inaltimeMinima, LIMITE_TEXT.inaltimeMaxima),
     spatiere: numar(-LIMITE_TEXT.spatiere, LIMITE_TEXT.spatiere),
     interlinie: numar(LIMITE_TEXT.interlinieMinima, LIMITE_TEXT.interlinieMaxima),
@@ -141,6 +161,8 @@ export const SchemaBlocText = v.pipe(
   v.check((b) => !(b.vertical && b.curba), 'textul vertical nu stă pe o curbă'),
   // Un text în casetă stă drept: caseta e a unui text care nu urmează o curbă (ADR 0142).
   v.check((b) => !(b.caseta && b.curba), 'textul în casetă nu stă pe o curbă'),
+  // Un text în anvelopă nu stă și pe o curbă (ADR 0184, felia 10.6↑b): anvelopa e a textului drept.
+  v.check((b) => !(b.anvelopa && b.curba), 'textul în anvelopă nu stă pe o curbă'),
 );
 
 export type BlocText = v.InferOutput<typeof SchemaBlocText>;
@@ -186,6 +208,9 @@ export function blocScalat(inainte: Nod, dupa: Nod, lx: number, ly: number, unif
     distanta: b.curba.distanta * s,
   };
   if (curba && Math.abs(curba.distanta) > LIMITE_TEXT.distantaCurba) return fara;
+  // Ghidurile anvelopei cresc cu textul (ADR 0184, felia 10.6↑b): harta unui text scalat e harta scalată a textului.
+  const ghidScalat = (g: NonNullable<BlocText['anvelopa']>['jos']) => g.map((x) => ({ p: p(x.p), s: x.s.tip === 'C' ? { tip: 'C' as const, c1: p(x.s.c1), c2: p(x.s.c2) } : x.s }));
+  const anvelopa = b.anvelopa && { ...b.anvelopa, jos: ghidScalat(b.anvelopa.jos), sus: ghidScalat(b.anvelopa.sus) };
   // Caseta crește cu textul (ADR 0142): același text încape la fel în caseta scalată.
   const caseta = b.caseta && (b.caseta.fel === 'limita'
     ? { ...b.caseta, latime: b.caseta.latime * s, inaltime: b.caseta.inaltime * s, ceruta: b.caseta.ceruta * s }
@@ -195,14 +220,18 @@ export function blocScalat(inainte: Nod, dupa: Nod, lx: number, ly: number, unif
     ...dupa,
     text: {
       ...b, inaltime, spatiere: b.spatiere * s, ...(aldin !== undefined ? { aldin } : {}), ...(curba ? { curba } : {}), ...(caseta ? { caseta } : {}),
+      ...(anvelopa ? { anvelopa } : {}),
       ...(spatieri ? { spatieri } : {}),
       amprenta: amprentaContururi(dupa.copii),
     },
   };
 }
 
-/** Un text care rămâne text la o scalare neuniformă (ADR 0138 §4): drept (nu pe o curbă) și fără aldin. */
-export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !((b.aldin ?? 0) > 0);
+/**
+ * Un text care rămâne text la o scalare neuniformă (ADR 0138 §4): drept (nu pe o curbă, nu în anvelopă: ADR 0184, felia
+ * 10.6↑b) și fără aldin.
+ */
+export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !b.anvelopa && !((b.aldin ?? 0) > 0);
 
 /**
  * Scalarea neuniformă (lx, ly) a unui text (ADR 0138 §4). Un text drept (nu pe o curbă), fără aldin, scalat așa e exact un

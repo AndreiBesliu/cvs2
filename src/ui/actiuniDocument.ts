@@ -105,7 +105,14 @@ export type TaiereCalculata = {
 /** Numărul gravat al unui panou, calculat de blocul panourilor (felia 10.3↑n). */
 export type NumarPanouCalculat = { readonly nume: string; readonly ids: readonly string[]; readonly piesa: Piesa; readonly x: number; readonly y: number };
 /** O conversie calculată de worker (ADR 0180, felia 10.3↑d): piesele schimbate, cu aceleași id-uri, pe documentul `doc`. */
-export type ConversieCalculata = { readonly doc: Document; readonly piese: readonly Piesa[]; readonly surori?: SuroriConversie };
+export type ConversieCalculata = {
+  readonly doc: Document; readonly piese: readonly Piesa[]; readonly surori?: SuroriConversie;
+  /**
+   * Anvelopa (ADR 0184, felia 10.6↑b): cererea și foaia lucrului, ca un text ales singur să rămână text (blocul lui primește
+   * anvelopa pe firul principal, `model/anvelopaText.ts`).
+   */
+  readonly anvelopa?: { readonly alese: readonly string[]; readonly ghidare: 'lungime' | 'x'; readonly toleranta: number; readonly foaie: string };
+};
 
 export type ContextDocument = {
   readonly istoric: () => Istoric;
