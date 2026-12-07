@@ -3,6 +3,8 @@
  * Documentul pleacă copiat (e text și numere); tablourile mari (octeții programului, mutările simulării, programul IR
  * împachetat) se transferă, nu se copiază (ADR 0014).
  */
+import type { MasinaColiziune } from '../model/mandrina.ts';
+import type { AtingereSim } from '../sim/coliziune.ts';
 import type { IesireFoaie } from '../cam/iesire.ts';
 import type { CoteRelief } from '../cam/job.ts';
 import type { CerereCote } from '../cam/reliefFinisare.ts';
@@ -88,7 +90,23 @@ export type ParametriExport = {
    * cu ea, întâi. Lipsă: programul de dinainte.
    */
   readonly banca?: BancaBurghie;
+  /**
+   * Mandrina, motorul și marja mașinii (ADR 0392 §1, felia 21.A↑c-1), din Setări: cu ele, frezele cu lungimea liberă se judecă
+   * pe programul foii. Lipsă: nicio judecată (exportul de dinainte).
+   */
+  readonly masina?: MasinaColiziune;
+  /**
+   * Atingerile pe care omul le-a văzut și a ales „Exportă oricum” (ADR 0392 §3), așa cum le-a primit: trec doar dacă sunt exact
+   * cele calculate acum și niciuna nu e pe relief sau pe model.
+   */
+  readonly confirmareColiziuni?: readonly Coliziune[];
 };
+
+/**
+ * O atingere a cozii, a mandrinei sau a motorului (ADR 0392 §2): a judecății, cu `treiD` pe o operație pe relief sau pe model
+ * (finisarea, degroșarea), unde exportul nu are „Exportă oricum”.
+ */
+export type Coliziune = AtingereSim & { readonly treiD: boolean };
 
 /** Foaia programului, cum o cere simularea. */
 export type FoaieCam = { readonly latime: number; readonly inaltime: number; readonly grosime: number };
@@ -173,7 +191,12 @@ export type RaspunsExport =
   }
   | { readonly ok: false; readonly motiv: string }
   /** Freza iese din foaie și omul n-a confirmat încă exact ieșirea asta: nu se scrie nimic. */
-  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare: IesireFoaie };
+  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare: IesireFoaie }
+  /**
+   * Coada, mandrina sau motorul ar atinge lemnul (ADR 0392 §3): nu se scrie nimic. `confirmabil`: toate atingerile sunt pe 2D,
+   * deci „Exportă oricum” e îngăduit (cu aceeași listă trimisă înapoi).
+   */
+  | { readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean };
 
 /** Traseul (ADR 0038 §2), cu centrele urechilor „unde ține” (ADR 0211, b), în lume: semnele lor de pe pânză. */
 export type RaspunsTraseu =

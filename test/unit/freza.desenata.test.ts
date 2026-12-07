@@ -208,7 +208,7 @@ test('fișierul: JSON-ul poartă punctele dus-întors; CSV-ul le citește din co
   const r = citesteFisierFreze(enc(text));
   assert.ok(r.ok);
   assert.deepEqual(r.freze, [DESENATA]);
-  assert.equal(COLOANE_CSV[COLOANE_CSV.length - 1], 'puncte');
+  assert.equal(COLOANE_CSV.indexOf('puncte'), COLOANE_CSV.indexOf('treapta') + 1);
   // `;` cu virgula zecimală; perechile despărțite de „|”, r și h de un spațiu; diametrul lipsă vine din ultimul punct.
   const csv = 'nume;fel;diametru;numar;puncte\nM;desenata;;7;0 0 | 2 0 | 3 1,5 | 6 4\nN;desenata;12;8;0 0|2 0|3 1,5|6 4\n'
     + 'Greșită;desenata;12;9;0 0|3 2|2 1|6 4\nFără;desenata;12;9;\n';

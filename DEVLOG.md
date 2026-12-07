@@ -20052,6 +20052,17 @@ adaugă coborârile rapide în material, timpul de 4 min 12 s legat de o probă 
   47672564311 (10.5↑b: exteriorul înaintea găurii, reparat de linie); 47673619245 (10.5↑b–c, curată).
 - Pe test: `7bd47139` (unirea 148), proba de fum bună.
 
+## 2026-12-06 — 17.C↑e: banca de burghie în fereastra exportului (Model: Claude Opus 5.5)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei”. **Started:** 06.12, 18:45. **Completed:** 06.12, 20:00.
+
+- Felia rămasă în nota liniei: ADR 0309 §3, „Fereastra spune câte găuri merg la bancă și în câte coborâri”.
+- 17.C↑e-1: `planBanca` măsurat la 11 s (400 de găuri) și 75 s (800), la fiecare export; acum ~0,14 / ~0,18 s, cu același plan
+  (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare).
+- 17.C↑e-2: nota de lângă post, ca programul (proba pe 150 de documente, față de IR), refăcută pe loc; banca cu greșeli spusă.
+- Otrăvurile 18 / 18 (E05 scăpase: n-aveam două burghie la sub `EPS_LOC`; proba nouă). Pornirea 115,1 kB, totalul 1 108,7 / 1 200
+  (+2,0).
+
 ## 2026-12-06 — Felia 3.Cx: construcția ca fișier (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, în sesiunea liniei atelierului, după unirea lui 3.Cw-2).
@@ -20148,6 +20159,61 @@ recomandările”).
 
 - Frezele: ADR 0392 (rândul 100), cu v42; tăierea: 10.6↑a (anvelopa, ADR 0184), cu recomandările aplicate.
 - `7dd08839` (documentele lui 10.5↑b-2) în `main`; completul de noapte pe `7a45f474`, verde.
+
+## 2026-12-07 — 21.A↑a: coliziunea cu mandrina, judecata pură și oracolul (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea). **Started:**
+07.12, 11:40. **Completed:** 07.12, 12:50.
+
+- ADR 0392 propus (rândul 100 din prag), cu trei întrebări și recomandările aplicate; v42 e al liniei.
+- Oracolul independent (`test/oracles/coliziune.ts`) întâi, apoi judecata aplicației (`src/sim/coliziune.ts`): filtrul ieftin,
+  nucleul simulării mutare cu mutare, pe bucăți, cu dalele mărginite (30–300 ms pe cazurile de probă).
+- Cazurile pe hârtie la fel în amândouă; otrăvurile 22 / 22 (A06, R02 prinse după probele primei atingeri).
+
+## 2026-12-07 — 21.A↑b-1 și 21.A↑b-2: documentul v42, lungimea liberă și coada în „Frezele mele” (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea; v42 dat liniei).
+**Started:** 07.12, 12:50. **Completed:** 07.12, 13:20.
+
+- Documentul v42: `lungimeLibera` și `coada` pe orice freză a unei operații, cu marginile ușii; migrarea doar pe număr, un v41
+  cu ele e o ciocnire; oracolul documentului, probele pe 42, corpusul de aur.
+- „Frezele mele”: grupul „Prinderea în mandrină”, fișa, JSON, CSV; copiate în proiect ca tăișul (Tăierea, exportul, nota,
+  „Pune-o înapoi”). Fără ele, totul ca înainte.
+- Otrăvurile `21.A-b.py`, 18 / 18 (F04, a doua pază a formei, echivalentă, scoasă; F11 prinsă după proba nouă).
+
+## 2026-12-07 — 21.A↑b-3: Setări › Mandrina și motorul (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:20. **Completed:** 07.12, 13:50.
+
+- Secțiunea nouă din Setări: cilindru sau con, diametrele, înălțimea, motorul, marja, cu desenul din lateral și „Înapoi la
+  implicit”; ținute în browser (`cncvs2.mandrina`); valorile de pornire, doar de început.
+- Modelul pur dă mașina judecății (`masinaColiziune`); judecata nu e chemată încă (21.A↑c).
+- Otrăvurile `21.A-b3.py`, 14 / 14 (C06 prinsă după proba nouă); pornirea neschimbată, totalul +1,2 kB.
+
+## 2026-12-07 — 21.A↑c-1: coliziunea cu mandrina și cu motorul la export (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:25. **Completed:** 07.12, 13:50.
+
+- Workerul CAM judecă programul foii cu frezele care au lungimea liberă (din document, după T) și cu mandrina și motorul din
+  Setări: o atingere oprește exportul, cu lista (operația, ce atinge, T, cât lipsește, unde) și „Du-mă la …”.
+- Pe 2D, „Exportă oricum” trimite înapoi aceeași listă, iar programul iese octet cu octet; pe relief și pe model, fără
+  confirmare. „Toate foile” spune foaia. Manualul, în ambele limbi.
+- Găsit și reparat: o freză care și iese din foaie, și atinge alterna refuzurile; ieșirea bifată pleacă acum și după refuzul
+  atingerilor.
+- Otrăvurile `21.A-c1.py`, 21 / 21 (K18 prinsă după proba motorului); pornirea neschimbată, totalul +3,0 kB (1 115,6 / 1 200).
+
+## 2026-12-07 — 21.A↑c-2: tăișul exact pe relief și pe model (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea).
+**Started:** 07.12, 13:55. **Completed:** 07.12, 14:20.
+
+- Pe o finisare sau o degroșare cu lungimea liberă și tăișul știute, refuzul pesimist al tăișului lasă locul judecății exacte a
+  cozii, la export; fără mașină în cerere, tăișul ca azi; pe 2D, ca azi.
+- Găsite și reparate: rândul v42 lipsea din probele plajei versiunilor, `Math.hypot` în judecata coliziunii (nucleul
+  simulării), grupul câmpului nou `confirma-coliziune` în harta ferestrei.
+- Otrăvurile `21.A-c2.py`, 9 / 9; cu ea, ADR 0392 are toate feliile, iar rândul 100 din prag e „făcut în cod, netăiat”.
 
 ## 2026-12-07 — Linia tăierii: 10.6↑a, anvelopa vectorilor (Model: Claude Opus 5.5)
 

@@ -142,7 +142,7 @@ export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
       }
     }
     if (m.tip === 'arc') {
-      const r = arc(m, x, y, nx, ny);
+      const r = baleiajSimulat(m, x, y, nx, ny);
       if (typeof r === 'string') return refuz(r, q);
       if (z !== nz && (forma.tip === 'v' || forma.tip === 'profil') && !inAer) {
         return refuz(`elicea cu ${forma.tip === 'v' ? 'V-ul' : 'profilul'} nu se simulează încă (doar cu freza plată, cu bila și cu toroidala)`, q);
@@ -174,7 +174,7 @@ const BALEIAJ_AMBIGUU = 1e-9;
  * mașină). Un arc cu capetele diferite la sub 10⁻⁹ rad e de aceea refuzat: departe de prag, regulile coincid. CAM-ul nu dă
  * astfel de arce (sub 10⁻⁶ mm, arcul devine linie). Refuzat și: centrul în start, capetele pe raze diferite.
  */
-function arc(m: Extract<Miscare, { tip: 'arc' }>, x: number, y: number, nx: number, ny: number): number | string {
+export function baleiajSimulat(m: Extract<Miscare, { tip: 'arc' }>, x: number, y: number, nx: number, ny: number): number | string {
   const { x: cx, y: cy } = m.centru;
   if (!Number.isFinite(cx) || !Number.isFinite(cy)) return 'arcul are centrul nefinit';
   const r0 = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)), r1 = Math.sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy));

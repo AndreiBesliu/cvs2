@@ -5,7 +5,7 @@ import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
-  type ParametriCanelura,
+  type ParametriCanelura, type Coliziune,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar } from './numar.ts';
 
@@ -57,11 +57,16 @@ export type SculaOperatie = {
 };
 /** Turația (rot/min), avansul și plonjarea (mm/min) unei freze, ca în document (v27). */
 export type ValoriLucru = { readonly turatie: number; readonly avans: number; readonly plonjare: number };
-/** Originea unei freze din „Frezele mele” (ADR 0300 §5): numele, id-ul și versiunea, valorile de lucru și tăișul, dacă le are. */
+/**
+ * Originea unei freze din „Frezele mele” (ADR 0300 §5): numele, id-ul și versiunea, valorile de lucru, tăișul și (ADR 0392 §1)
+ * lungimea liberă și coada, dacă le are.
+ */
 export type OrigineFreza = {
   readonly nume: string; readonly biblioteca: { readonly id: string; readonly rev: number };
   readonly regim?: { readonly turatie: number; readonly avans: number; readonly plonjare: number };
   readonly tais?: number;
+  readonly lungimeLibera?: number;
+  readonly coada?: number;
 };
 /**
  * O freză din bibliotecă oferită unui rând (ADR 0300 §4): copia ei (T-ul preferat, Ø, forma, originea), pasul pe trecere și pasul
@@ -661,7 +666,8 @@ export function locuriFreze(p: Rand): LocFrezaRand[] {
 
 /** O valoare a frezei care diferă între proiect și bibliotecă (ADR 0300 §5): câmpul, valoarea de aici și cea din bibliotecă. */
 export type DiferentaFreza = {
-  readonly camp: 'nume' | 'diametru' | 'forma' | 'unghi' | 'varf' | 'raza' | 'silueta' | 'turatie' | 'avans' | 'plonjare' | 'tais';
+  readonly camp: 'nume' | 'diametru' | 'forma' | 'unghi' | 'varf' | 'raza' | 'silueta' | 'turatie' | 'avans' | 'plonjare' | 'tais'
+    | 'lungimeLibera' | 'coada';
   readonly aici: number | string | null; readonly acolo: number | string | null;
 };
 
@@ -700,6 +706,8 @@ export function diferenteFreza(loc: LocFrezaRand, f: FrezaOferita): DiferentaFre
   pune('avans', o?.regim?.avans ?? null, r.regim?.avans ?? null);
   pune('plonjare', o?.regim?.plonjare ?? null, r.regim?.plonjare ?? null);
   pune('tais', o?.tais ?? null, r.tais ?? null);
+  pune('lungimeLibera', o?.lungimeLibera ?? null, r.lungimeLibera ?? null);
+  pune('coada', o?.coada ?? null, r.coada ?? null);
   return rez;
 }
 
@@ -766,6 +774,8 @@ export type CopieRand = {
   readonly forma?: FormaRand;
   readonly regim?: { readonly turatie: number; readonly avans: number; readonly plonjare: number };
   readonly tais?: number;
+  readonly lungimeLibera?: number;
+  readonly coada?: number;
   readonly pas: number | null; readonly pasLateral: number | null;
 };
 
@@ -795,6 +805,7 @@ export function copieDeReadus(p: Rand, unde: UndeFreza): CopieRand | null {
   return {
     id: o.biblioteca.id, rev: o.biblioteca.rev, nume: o.nume, numar, diametru, ...(loc.forma ? { forma: loc.forma } : {}),
     ...(o.regim ? { regim: o.regim } : {}), ...(o.tais !== undefined ? { tais: o.tais } : {}),
+    ...(o.lungimeLibera !== undefined ? { lungimeLibera: o.lungimeLibera } : {}), ...(o.coada !== undefined ? { coada: o.coada } : {}),
     pas: citesteNumar(p.pas), pasLateral: pasLateralText === null ? null : citesteNumar(pasLateralText),
   };
 }
@@ -1106,7 +1117,11 @@ export type StareExport =
     /** Începutul fiecărui fișier scris (ADR 0292): primele linii, până la prima mișcare de tăiere. */
     readonly inceput?: readonly InceputFisier[];
   }
-  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare?: IesireFoaie };
+  | {
+    readonly ok: false; readonly motiv: string; readonly cereConfirmare?: IesireFoaie;
+    /** Atingerile cozii, mandrinei sau motorului (ADR 0392 §3), cu „Exportă oricum” doar când `confirmabil`. */
+    readonly coliziuni?: readonly Coliziune[]; readonly confirmabil?: boolean;
+  };
 
 /** Câte nume de plăcuțe arată nota exportului; restul, „…”. */
 export const PLACUTE_NUMITE = 5;

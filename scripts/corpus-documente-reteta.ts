@@ -443,6 +443,15 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v42 (ADR 0392 §1): un profil pe dinafară al unui pătrat de 40 mm, cu freza plată Ø6 (T10) prinsă cu 25 mm afară, coada Ø6 și
+  // tăișul de 22 mm; adânc de 12, deci judecata de la export are ce socoti (mandrina la 25 de vârf, lemnul la 12).
+  42: (d) => {
+    adaugaPiesa(d, 'prindere', { tip: 'dreptunghi', latime: 40, inaltime: 40, razaColt: 0 }, 300, 120, {
+      latura: 'exterior', adancime: 12, pas: 3,
+      scula: { numar: 10, nume: 'Plată 6, prinsă la 25', diametru: 6, tais: 22, lungimeLibera: 25, coada: 6 },
+    });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

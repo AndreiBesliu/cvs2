@@ -55,6 +55,7 @@ import { cuTaieturiPrinFoaie } from './prinFoaie.ts';
 import { SUPRACURSA_MAXIMA } from './supracursaMaxima.ts';
 import { traseuProfil } from './traseu.ts';
 import { refuzTais, regimFrezei } from './regimFreza.ts';
+import { operatiiTaisExact } from '../model/frezeColiziune.ts';
 import { AVANS_IMPLICIT, PLONJARE_IMPLICITA, TURATIE_IMPLICITA, Z_SIGUR_IMPLICIT } from './regimExport.ts';
 import {
   centreDeLa, coloaneUrechi, EPS_VARF, geometrieUrechi, inZonaUrechii, pornireInGol, proiectiePeBucla, urecheCareNuIncape, urechiPeBucla, type GeometrieUrechi,
@@ -1471,8 +1472,9 @@ export function programDinDocument(
     axe: AXE_XYZ, scula: initiala ?? scula, turatie: regimFrezei(initialaDoc ?? primaScula, regim).turatie, zSigur: regim.zSigur, miscari,
     ...(bancaIR ? { banca: bancaIR } : {}),
   };
-  // Tăișul (ADR 0300 §5): nicio freză nu coboară mai adânc decât el, pe tot ce taie (treceri, rampe, elice, supracursă).
-  const peste = refuzTais(program, freze);
+  // Tăișul (ADR 0300 §5): nicio freză nu coboară mai adânc decât el, pe tot ce taie (treceri, rampe, elice, supracursă). Pe
+  // relief și pe model, cu lungimea liberă și tăișul știute, coada se judecă exact la export (ADR 0392 §5), nu aici.
+  const peste = refuzTais(program, freze, operatiiTaisExact(doc));
   if (peste) return { ok: false, motiv: peste };
   return { ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}) };
 }

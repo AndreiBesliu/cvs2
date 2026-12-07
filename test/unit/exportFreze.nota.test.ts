@@ -116,3 +116,12 @@ test('valorile noi: diametrul, forma și originea frezei din bibliotecă, pe loc
     { restFund: [{ numar: '4', diametru: '2.5', pas: '0.8', origine: nou }, { numar: '5', diametru: '1', pas: '0.4' }] });
   assert.deepEqual(cuValorileNoi(r, { rest: 'dop', k: 0 }, din(nou, 2.5)), {});
 });
+
+test('diferențele: lungimea liberă și coada (ADR 0392 §1) se compară ca tăișul', () => {
+  const loc = locuriFreze(rand({ origineScula: { ...P6, lungimeLibera: 25 } }))[0]!;
+  assert.deepEqual(diferenteFreza(loc, din({ ...P6, lungimeLibera: 30, coada: 8 }, 6)), [
+    { camp: 'lungimeLibera', aici: 25, acolo: 30 },
+    { camp: 'coada', aici: null, acolo: 8 },
+  ]);
+  assert.deepEqual(diferenteFreza(loc, din({ ...P6, lungimeLibera: 25 }, 6)), []);
+});

@@ -9,7 +9,7 @@ import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
   PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, propunereNume, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
-  type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
+  type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
@@ -629,6 +629,14 @@ export function DialogExport(
    */
   const [confirmata, setConfirmata] = useState<IesireFoaie | null>(null);
   /**
+   * Atingerile cozii, mandrinei sau motorului (ADR 0392 §3): „Exportă oricum” ține chiar lista primită, doar pe 2D (`confirmabil`);
+   * un export nou aduce altă listă, deci nebifată.
+   */
+  const coliziuni = stare && !stare.ok ? stare.coliziuni : undefined;
+  const confirmabile = coliziuni !== undefined && stare !== null && !stare.ok && stare.confirmabil === true;
+  const [coliziuniVazute, setColiziuniVazute] = useState<readonly Coliziune[] | null>(null);
+  const coliziuniBifate = confirmabile && coliziuniVazute === coliziuni;
+  /**
    * În fila care scrie, documentul nu se schimbă sub dialog (aplicația e inertă, scrierile oprite). În cea care citește,
    * o versiune nouă venită de la scriitor (sau preluarea scrierii) aduce `baza` nouă: valorile operațiilor se iau din nou
    * din document, ca dialogul să nu arate una și să exporte alta, iar după preluare să nu scrie înapoi valori vechi peste
@@ -640,11 +648,18 @@ export function DialogExport(
     setParam(dinDocument(toate && toateFoile ? cuCelelalte(toateFoile().operatii) : operatiiFoaie));
     setParamRelief(dinFinisari(toate && toateFoile ? cuCeleRelief(toateFoile().finisari) : finisariFoaie));
     setConfirmata(null);
+    setColiziuniVazute(null);
     setOrdineFoaie(dinRanguri());
     setOrdineToate(undefined);
     setRiscAcceptat(false);
   }
   const bifat = cere !== undefined && confirmata === cere;
+  /**
+   * Ieșirea trimisă la Exportă: cea bifată acum, sau, cât fereastra arată atingerile mandrinei (ADR 0392 §3), cea bifată la
+   * exportul dinainte: workerul judecă întâi ieșirea, apoi atingerile, deci după refuzul lor ieșirea confirmată pleacă din nou
+   * (altfel cele două refuzuri s-ar alterna). După un export reușit, ieșirea cere iar bifa.
+   */
+  const iesireTrimisa = bifat ? cere : coliziuni !== undefined ? confirmata : null;
   // Plăcuțele cu textul ieșit (răspunsul 5): bifa ține lista văzută; cu confirmarea aleasă, fără ea nu se exportă.
   const pl = toate ? placuteToate : placute;
   /**
@@ -2367,6 +2382,37 @@ export function DialogExport(
             </label>
           </div>
         )}
+        {coliziuni && coliziuni.length > 0 && (
+          <div className="confirmare-iesire" data-testid="coliziune">
+            <div role="alert">
+              <p><strong>{t('export.coliziune.titlu')}</strong></p>
+              <ul>
+                {coliziuni.map((c) => (
+                  <li key={`${c.operatie ?? ''}|${c.element ?? ''}|${c.numar}|${c.parte}`} data-coliziune={c.parte} data-trei-d={c.treiD || undefined}>
+                    {t('export.coliziune.rand', {
+                      unde: (c.operatie !== undefined ? dupaCheie.get(c.operatie)?.descriere : undefined) ?? (c.element !== undefined ? descrieri.get(c.element) : undefined) ?? c.operatie ?? '',
+                      n: String(c.numar), parte: t(`export.coliziune.parte.${c.parte}`), lipsa: text(Math.round(c.maxima.lipsa * 10) / 10),
+                      x: text(Math.round(c.prima.x * 10) / 10), y: text(Math.round(c.prima.y * 10) / 10), z: text(Math.round(c.prima.z * 10) / 10),
+                    })}
+                  </li>
+                ))}
+              </ul>
+              <p>{t(confirmabile ? 'export.coliziune.ce' : 'export.coliziune.treiD')}</p>
+            </div>
+            {((cheie) => (cheie !== undefined && dupaCheie.has(cheie) ? (
+              <button type="button" className="dx-du" data-du-coliziune={cheie} onClick={() => { du(cheie, 'titlu'); }}>
+                {t('export.du', { nume: dupaCheie.get(cheie)?.descriere ?? cheie })}
+              </button>
+            ) : null))(coliziuni[0]?.operatie)}
+            {confirmabile && (
+              <label>
+                <input type="checkbox" checked={coliziuniBifate} data-camp="confirma-coliziune"
+                  onChange={(e) => { setColiziuniVazute(e.target.checked ? coliziuni : null); }} />
+                {t('export.coliziune.confirma')}
+              </label>
+            )}
+          </div>
+        )}
         {pl && textPlacute && (pl.confirmare ? (
           <div className="confirmare-iesire" data-testid="placute-iesire">
             <div role="alert"><p>{textPlacute}</p></div>
@@ -2394,13 +2440,14 @@ export function DialogExport(
             <p role="status" className="nota" data-nota="unde-tine-puse">{t('export.urechi.undeTine.puse', { n: undeTinePuse })}</p>
           )}
         <div className="butoane">
-          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite}
+          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite}
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
               if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite) return;
               onExporta({
                 origine, z0, post, unitati, valori: valori(), valoriRelief: valoriReliefToate(), ...(scule.size > 1 && strategie ? { strategieScula: strategie } : {}),
-                ...(cere && bifat ? { confirmareIesire: cere } : {}), ordine: ordineMea, ...(toate ? { toateFoile: true } : {}),
+                ...(iesireTrimisa ? { confirmareIesire: iesireTrimisa } : {}), ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
+                ordine: ordineMea, ...(toate ? { toateFoile: true } : {}),
                 // Fără supracursă (0), cererea e cea de dinainte (ADR 0176); cu ea, și bifa tăieturilor cât foaia (ADR 0177).
                 ...(cuSupracursa && supracursaCitita !== null ? { supracursa: supracursaCitita, ...(prinFoaie ? { prinFoaie: true } : {}) } : {}),
                 // Numele ales (ADR 0291 §5) pleacă doar când nu e chiar baza de azi: altfel, cererea de dinainte.
@@ -2414,7 +2461,7 @@ export function DialogExport(
           <button type="button" onClick={onInchide}>{t('export.inchide')}</button>
           {onRaport && <button type="button" data-buton="raport" onClick={() => { onRaport({ origine, z0 }); }}>{t('export.raport.deschide')}</button>}
         </div>
-          {stare && !stare.ok && !cere && ((m) => (
+          {stare && !stare.ok && !cere && !coliziuni && ((m) => (
             <div className="dx-invalid">
               <p role="status" className="avertisment" data-testid="export-stare">{t('export.eroare', { motiv: m.text })}</p>
               {m.cheie !== null && dupaCheie.has(m.cheie) && (

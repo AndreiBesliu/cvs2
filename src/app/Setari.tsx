@@ -30,6 +30,8 @@ import {
 } from './setariBara.ts';
 import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
 import { burghiuNou, schimbaBanca, useBanca } from './setariBanca.ts';
+import { schimbaMandrina, useMandrina } from './setariMandrina.ts';
+import { eMandrinaImplicita, MANDRINA_IMPLICITA, MARGINI_MANDRINA, type FelMandrina, type SetariMandrina } from '../model/mandrina.ts';
 import { codBancaBun, MARGINI_BANCA, problemeBanca, type BancaBurghie, type BurghiuBanca, type CampBurghiu } from '../model/bancaBurghie.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -37,7 +39,7 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** Secțiunile ferestrei, în ordine; o secțiune nouă (lipirea, grila, colțurile, ADR 0330 §6) se adaugă aici. */
-export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca'] as const;
+export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca', 'mandrina'] as const;
 export type SectiuneSetari = (typeof SECTIUNI_SETARI)[number];
 
 type Margini = readonly [number, number];
@@ -427,6 +429,76 @@ function CampCod({ id, setare, eticheta, nota, valoare, gol, la }: {
 }
 
 /**
+ * Mandrina și motorul văzute din lateral (ADR 0392 §1), după valorile de acum: motorul sus, mandrina (cilindru sau con) sub el,
+ * freza dedesubt, cu o lungime liberă doar de arătat (a fiecărei freze stă în „Frezele mele”). Doar de privit: valorile sunt în
+ * câmpuri.
+ */
+function DesenMandrina({ s, virgula }: { readonly s: SetariMandrina; readonly virgula: boolean }): ReactNode {
+  const jos = s.fel === 'cilindru' ? s.diametru : s.jos, sus = s.fel === 'cilindru' ? s.diametru : s.sus;
+  // Cifrele, cam a 12-a parte din desen; lângă mandrină le trebuie loc de vreo 6 semne de fiecare parte.
+  const lat = Math.max(jos, sus), hMotor = Math.min(Math.max(s.motor * 0.4, 12), 40), L = 25;
+  const yM = hMotor, yP = yM + s.inaltime, H = yP + L + 4;
+  const fs0 = Math.max(s.motor, lat, H) / 12;
+  const W = Math.max(s.motor, lat + 12 * fs0) + 8, fs = Math.max(W, H) / 12, cx = W / 2;
+  const n = (v: number): string => textNumar(v, virgula);
+  return (
+    <figure className="setari-mandrina-desen">
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" data-mandrina="desen" data-fel={s.fel}>
+        <rect className="setari-mandrina-motor" x={cx - s.motor / 2} y={0} width={s.motor} height={hMotor} vectorEffect="non-scaling-stroke" />
+        <polygon className="setari-mandrina-piulita" data-mandrina="piulita" vectorEffect="non-scaling-stroke"
+          points={`${cx - sus / 2},${yM} ${cx + sus / 2},${yM} ${cx + jos / 2},${yP} ${cx - jos / 2},${yP}`} />
+        <rect className="setari-mandrina-freza" x={cx - 3} y={yP} width={6} height={L} vectorEffect="non-scaling-stroke" />
+        <text x={cx} y={hMotor / 2} fontSize={fs} textAnchor="middle" dominantBaseline="middle">Ø{n(s.motor)}</text>
+        <text x={cx + lat / 2 + fs / 2} y={(yM + yP) / 2} fontSize={fs} dominantBaseline="middle">{n(s.inaltime)}</text>
+        <text x={cx - lat / 2 - fs / 2} y={(yM + yP) / 2} fontSize={fs} textAnchor="end" dominantBaseline="middle">
+          {s.fel === 'cilindru' ? `Ø${n(s.diametru)}` : `Ø${n(s.jos)}–${n(s.sus)}`}
+        </text>
+      </svg>
+    </figure>
+  );
+}
+
+/**
+ * Secțiunea Mandrina și motorul (ADR 0392 §1, §4, felia 21.A↑b-3): piulița care strânge freza (cilindru sau con) și motorul
+ * mașinii, cu marja, pentru judecata coliziunii de la export. Ținută în browser: e a mașinii, nu a proiectului; valorile de
+ * pornire sunt doar de început.
+ */
+function SectiuneMandrina({ virgula }: { readonly virgula: boolean }): ReactNode {
+  const id = useId();
+  const s = useMandrina();
+  const schimba = (x: Partial<SetariMandrina>): void => { schimbaMandrina({ ...s, ...x }); };
+  const nr = (camp: 'diametru' | 'jos' | 'sus' | 'inaltime' | 'motor' | 'marja', margini: Margini, nota?: string): ReactNode => (
+    <CampNumar id={`${id}-${camp}`} setare={`mandrina.${camp}`} eticheta={t(`setari.mandrina.${camp}`)} {...(nota ? { nota } : {})}
+      valoare={s[camp]} margini={margini} virgula={virgula} la={(v) => { schimba({ [camp]: v }); }} />
+  );
+  const D = MARGINI_MANDRINA.diametru;
+  return (
+    <div className="setari-sectiune" data-sectiune="mandrina">
+      <h3 id={`${id}-titlu`}>{t('setari.sectiune.mandrina')}</h3>
+      <p className="setari-intro">{t('setari.mandrina.intro')}</p>
+      <section className="setari-grup" aria-labelledby={`${id}-grup`} data-grup="mandrina">
+        <header>
+          <h4 id={`${id}-grup`}>{t('setari.mandrina.grup')}</h4>
+          <button type="button" className="setari-implicit" data-setari-implicit="mandrina" disabled={eMandrinaImplicita(s)}
+            onClick={() => { schimbaMandrina(MANDRINA_IMPLICITA); }}>{t('setari.implicit')}</button>
+        </header>
+        <p className="setari-nota-grup">{t('setari.mandrina.masoara')}</p>
+        <DesenMandrina s={s} virgula={virgula} />
+        <Alegere<FelMandrina> id={`${id}-fel`} setare="mandrina.fel" eticheta={t('setari.mandrina.fel')} nota={t('setari.mandrina.fel.nota')}
+          valoare={s.fel} valori={(['cilindru', 'con'] as const).map((v) => ({ v, text: t(`setari.mandrina.fel.${v}`) }))}
+          la={(v) => { schimba({ fel: v }); }} />
+        {s.fel === 'cilindru' ? nr('diametru', D) : null}
+        {s.fel === 'con' ? nr('jos', D, t('setari.mandrina.jos.nota')) : null}
+        {s.fel === 'con' ? nr('sus', D) : null}
+        {nr('inaltime', MARGINI_MANDRINA.inaltime, t('setari.mandrina.inaltime.nota'))}
+        {nr('motor', MARGINI_MANDRINA.motor, t('setari.mandrina.motor.nota'))}
+        {nr('marja', MARGINI_MANDRINA.marja, t('setari.mandrina.marja.nota'))}
+      </section>
+    </div>
+  );
+}
+
+/**
  * Secțiunea Banca de burghie (ADR 0309 §2, felia 17.C↑b): burghiele de lângă ax ale mașinii, fiecare cu locul lui față de ax și
  * codurile care îl coboară și îl ridică; motorul băncii și pauza pistonului. Ținută în browser: e a mașinii, nu a proiectului.
  */
@@ -603,6 +675,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
           {aleasa === 'panza' ? <SectiunePanza /> : null}
           {aleasa === 'bara' ? <SectiuneBara /> : null}
           {aleasa === 'banca' ? <SectiuneBanca virgula={limba === 'ro'} /> : null}
+          {aleasa === 'mandrina' ? <SectiuneMandrina virgula={limba === 'ro'} /> : null}
         </div>
         <div className="butoane">
           <button type="button" data-buton="setari-inchide" onClick={onInchide}>{t('setari.inchide')}</button>

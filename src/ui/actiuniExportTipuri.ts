@@ -122,7 +122,8 @@ export function laturiOferite(deschise: number, noduri: number, curenta: LaturaE
  * Parametrii exportului și rezumatul jobului: definiți lângă calculul lor, în workerul CAM (ADR 0109,
  * `src/jobs/protocolCam.ts`, `src/jobs/rezumat.ts`); interfața le citește de aici, ca tipuri.
  */
-import type { DopExportat, DopSimulat, ParametriExport } from '../jobs/protocolCam.ts';
+import type { Coliziune, DopExportat, DopSimulat, ParametriExport } from '../jobs/protocolCam.ts';
+export type { Coliziune };
 import type { RezumatJob } from '../jobs/rezumat.ts';
 export type { DopSimulat, ParametriExport, RaspunsPotrivire } from '../jobs/protocolCam.ts';
 import type { PotrivireV } from '../sim/potrivire.ts';
@@ -224,7 +225,9 @@ export type RezultatExport =
   }
   | { readonly ok: false; readonly motiv: string }
   /** Freza iese din foaie și omul n-a confirmat încă exact ieșirea asta: nu se scrie nimic. */
-  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare: IesireFoaie };
+  | { readonly ok: false; readonly motiv: string; readonly cereConfirmare: IesireFoaie }
+  /** Coada, mandrina sau motorul ar atinge lemnul (ADR 0392 §3): pe 2D (`confirmabil`), „Exportă oricum” cu aceeași listă. */
+  | { readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean };
 
 /**
  * O foaie din arhiva „Toate foile” (ADR 0210 §5): numele ei, numele foilor identice cu ea (ies o dată, ×N), fișierele ei din

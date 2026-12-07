@@ -28,10 +28,15 @@ import { potrivireaV } from '../sim/potrivire.ts';
 import { potrivireaDreapta } from '../sim/potrivireDreapta.ts';
 import { potrivireaTrepte } from '../sim/potrivireTrepte.ts';
 import { pregatesteProgram, type ProgramSimulat } from '../sim/program.ts';
+import { judecaColiziunea } from '../sim/coliziune.ts';
+import { frezeColiziune, frezeDocument, operatii3D, operatiiTaisExact } from '../model/frezeColiziune.ts';
+import { refuzTais } from '../cam/regimFreza.ts';
+import type { MasinaColiziune } from '../model/mandrina.ts';
+import type { Program } from '../ir/ir.ts';
 import { despacheteaza, impacheteaza, transferabileProgram } from './impachetare.ts';
 import {
   deTransferat, vederiSimulare, type CerereCam, type DopExportat, type ParametriExport, type ParteDesprinsa, type RaspunsCotePlan, type RaspunsExport,
-  type RaspunsPotrivire, type RaspunsSimulare, type RaspunsTraseu,
+  type Coliziune, type RaspunsPotrivire, type RaspunsSimulare, type RaspunsTraseu,
 } from './protocolCam.ts';
 import { ASTEPTARE_AX, coduriBanca, rezumatJob, rezumatTraseu, sculeProgram, unesteRezumate, type RezumatJob } from './rezumat.ts';
 
@@ -42,6 +47,24 @@ function aceeasiIesire(a: IesireFoaie | undefined, b: IesireFoaie): boolean {
   const [x, y] = [a.depasire, b.depasire];
   return egal(x.stanga, y.stanga) && egal(x.dreapta, y.dreapta) && egal(x.jos, y.jos) && egal(x.sus, y.sus);
 }
+
+/**
+ * Coliziunea cu mandrina și cu motorul (ADR 0392 §2, felia 21.A↑c-1), pe programul foii: frezele cu lungimea liberă din document,
+ * mașina din cerere. Fără mașină sau fără nicio freză cu lungimea liberă, nicio judecată (costul zero); un program pe care
+ * simularea nu-l primește nu se judecă aici (îl spune simularea). Fiecare atingere știe dacă e pe relief sau pe model.
+ */
+function coliziuniFoii(doc: Document, program: Program, stoc: { readonly latime: number; readonly inaltime: number }, masina: MasinaColiziune | undefined): Coliziune[] {
+  if (!masina) return [];
+  const freze = frezeColiziune(doc);
+  if (freze.size === 0) return [];
+  const r = judecaColiziunea({ foaie: stoc, program, freze, masina });
+  if (!r.judecata) return [];
+  const treiD = operatii3D(doc);
+  return r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) }));
+}
+
+/** Confirmarea „Exportă oricum” trece doar pe exact atingerile calculate acum (aceleași locuri, aceleași lipsuri). */
+const aceleasiColiziuni = (a: readonly Coliziune[] | undefined, b: readonly Coliziune[]): boolean => a !== undefined && JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Numele fișierului unui dop (ADR 0170 §3): al programului foii, cu `-dop-<N>` după origine (`cncvs2-stanga-jos-dop-1.nc`,
@@ -138,6 +161,19 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     }
     if (!aceeasiIesire(p.confirmareIesire, iesire)) {
       return { ok: false, motiv: 'freza iese din foaie: exportul cere confirmarea ta', cereConfirmare: iesire };
+    }
+  }
+  // Fără mașină în cerere, coada nu se judecă exact: tăișul operațiilor 3D scutite de el (ADR 0392 §5) se judecă ca azi.
+  if (!p.masina && operatiiTaisExact(doc).size > 0) {
+    const peste = refuzTais(job.program, frezeDocument(doc));
+    if (peste) return { ok: false, motiv: peste };
+  }
+  // Coada, mandrina, motorul (ADR 0392 §3): refuz; pe 2D, „Exportă oricum” cu aceeași listă. Programul nu se schimbă.
+  const coliziuni = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);
+  if (coliziuni.length > 0) {
+    const confirmabil = coliziuni.every((c) => !c.treiD);
+    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {
+      return { ok: false, motiv: 'coada, mandrina sau motorul ar atinge lemnul', coliziuni, confirmabil };
     }
   }
   const contract = CONTRACTE[p.post ?? 'grbl-11'];

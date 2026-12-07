@@ -222,6 +222,10 @@ const SchemaScula = v.pipe(v.looseObject({
     plonjare: pozitiv(PLAFON.regimFreza),
   })),
   tais: v.optional(pozitiv(PLAFON.adancimeOperatie)),
+  // ADR 0392 §1 (v42): lungimea liberă (cât iese din mandrină) și diametrul cozii, pentru coliziunea cu mandrina; atingerea o
+  // judecă exportul.
+  lungimeLibera: v.optional(pozitiv(PLAFON.adancimeOperatie)),
+  coada: v.optional(pozitiv(PLAFON.diametruScula)),
 }),
 // ADR 0303 §1: raza colțului toroidalei e sub jumătatea diametrului (o singură scriere: cât jumătatea lui e o bilă).
 v.forward(v.check((s) => s.forma?.tip !== 'toroidala' || s.forma.raza < s.diametru / 2,
