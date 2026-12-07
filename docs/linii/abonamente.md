@@ -65,6 +65,8 @@ felia aceasta.
   istoricul); otrăvurile `29.A-d`, 15 / 15.
 - **07.12: 29.A↑c-5 gata**: mărunțișurile recenziei 47897299759 (înlocuitorul ales întâi după drept, limita reverificării
   ca invariantă, orele din fișă); otrăvurile `29.A-c5`, 4 / 4.
+- **07.12: 29.A↑d-2 gata**: reparațiile recenziei 47930612569 (cheile rândurilor noi unice, pluralul abonaților, „Ordinea”
+  și „Luni” golibile, „Salvează” oprit până la citirea de după); otrăvurile `29.A-d2`, 12 / 12.
 
 Urmează 29.A↑e (panoul „Abonamentul…” în editor), apoi 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.

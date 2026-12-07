@@ -90,6 +90,53 @@ test('owner-ul: catalogul de pornire pus din filă, un preț schimbat, o greșea
   await expect(page.locator('[data-nivel]')).toHaveCount(3);
 });
 
+test('recenzia 47930612569: două niveluri noi rămân două; „Ordinea” se poate goli; „Salvează” oprit cât se recitește catalogul', async ({ page }) => {
+  test.setTimeout(120_000);
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="abonamente"]').first().click();
+  await page.locator('[data-ab="porneste"]').click();
+  await page.locator('[data-ab="salveaza"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 1', LENT);
+  // Un nivel nou, redenumit, apoi încă unul (primul id liber e iar `nivel-1`): scrisul în al doilea nu-l atinge pe primul.
+  await page.locator('[data-ab="nivel-nou"]').click();
+  await nivel(page, 'nivel-1').locator('[data-camp="id"]').fill('scoala');
+  await page.locator('[data-ab="nivel-nou"]').click();
+  await expect(page.locator('[data-nivel]')).toHaveCount(5);
+  await nivel(page, 'nivel-1').locator('[data-camp="nume-ro"]').fill('Doi');
+  await expect(nivel(page, 'scoala')).toHaveCount(1);
+  await expect(nivel(page, 'scoala').locator('[data-camp="nume-ro"]')).toHaveValue('');
+  await expect(page.locator('[data-nivel]')).toHaveCount(5);
+  await nivel(page, 'scoala').locator('[data-ab="scoate-nivel"]').click();
+  await expect(page.locator('[data-nivel]')).toHaveCount(4);
+  await expect(nivel(page, 'nivel-1').locator('[data-camp="nume-ro"]')).toHaveValue('Doi');
+  await page.locator('[data-ab="renunta"]').click();
+  // „Ordinea” golită: câmpul roșu, „Salvează” oprit; scrisă din nou, merge.
+  const ordine = nivel(page, 'pro').locator('[data-camp="ordine"]');
+  await ordine.fill('');
+  await expect(ordine).toHaveValue('');
+  await expect(ordine).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('[data-ab="salveaza"]')).toBeDisabled();
+  await ordine.fill('5');
+  await expect(ordine).toHaveAttribute('aria-invalid', 'false');
+  // Salvată, cu citirea de după ținută: butonul rămâne oprit și mesajul nu apare până sosește ea.
+  let elibereaza = (): void => {};
+  const tinut = new Promise<void>((ok) => { elibereaza = ok; });
+  let tinute = 0;
+  const citire = (u: URL): boolean => u.pathname.endsWith('/administreazaAbonamentele');
+  await page.route(citire, async (r) => {
+    if ((r.request().postData() ?? '').includes('"citeste"')) { tinute += 1; await tinut; }
+    await r.continue();
+  });
+  await page.locator('[data-ab="salveaza"]').click();
+  await expect.poll(() => tinute, { message: 'citirea de după e ținută', ...LENT }).toBe(1);
+  await expect(page.locator('[data-ab="salveaza"]')).toBeDisabled();
+  await expect(page.locator('[data-ab="gata"]')).toHaveCount(0);
+  elibereaza();
+  await page.unroute(citire);
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
+  await expect(nivel(page, 'pro').locator('[data-camp="ordine"]')).toHaveValue('5');
+});
+
 test('o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor și ce pierd; nivelul nu se scoate', async ({ page }) => {
   test.setTimeout(120_000);
   await intraCuRolul(page, 'owner');
@@ -104,13 +151,13 @@ test('o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu num
   });
   await page.reload();
   await page.locator('[data-fila="abonamente"]').first().click();
-  await expect(nivel(page, 'pro').locator('[data-ab="abonati"]')).toHaveText('1 abonați', LENT);
+  await expect(nivel(page, 'pro').locator('[data-ab="abonati"]')).toHaveText('1 abonat', LENT);
   await expect(nivel(page, 'pro').locator('[data-ab="scoate-nivel"]')).toBeDisabled();
   await nivel(page, 'pro').locator('[data-cap="cloud"]').uncheck();
   await page.locator('[data-ab="salveaza"]').click();
   const confirma = page.locator('[data-ab="confirma"]');
   await expect(confirma).toBeVisible(LENT);
-  await expect(confirma.locator('[data-confirmare="pro"]')).toContainText('1 abonați');
+  await expect(confirma.locator('[data-confirmare="pro"]')).toContainText('„pro”: 1 abonat.');
   await expect(confirma.locator('[data-confirmare="pro"]')).toContainText('Pierd: Biblioteca în cont');
   await page.locator('[data-ab="confirma-da"]').click();
   await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);

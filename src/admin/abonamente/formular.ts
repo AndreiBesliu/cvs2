@@ -15,6 +15,8 @@ export type NivelFormular = {
   readonly nivel: Nivel;
   readonly luna: string;
   readonly an: string;
+  /** Ordinea, ca text: se poate goli cât scrii (recenzia 47930612569). */
+  readonly ordine: string;
   /** Nivelul era în catalogul citit: id-ul nu se mai schimbă. */
   readonly existent: boolean;
 };
@@ -27,12 +29,14 @@ export type ReducereFormular = {
   /** Ziua de sfârșit (`aaaa-ll-zz`), sau gol. */
   readonly pana: string;
   readonly maxFolosiri: string;
+  /** Numărul de luni al unei durate „luni”, ca text (gol pentru celelalte durate). */
+  readonly luni: string;
 };
 
 export type Formular = { readonly versiune: number; readonly niveluri: readonly NivelFormular[]; readonly reduceri: readonly ReducereFormular[] };
 
 export type GreseliFormular = {
-  /** Câmpurile de neînțeles, după cheia rândului: `luna`, `an`, `valoare`, `pana`, `maxFolosiri`. */
+  /** Câmpurile de neînțeles, după cheia rândului: `luna`, `an`, `ordine`, `valoare`, `luni`, `pana`, `maxFolosiri`. */
   readonly campuri: Readonly<Record<string, readonly string[]>>;
   readonly probleme: readonly ProblemaCatalog[];
 };
@@ -69,12 +73,22 @@ export function sfarsitZi(text: string): number | null {
 export function formularDin(c: Catalog, limba: 'ro' | 'en'): Formular {
   return {
     versiune: c.versiune,
-    niveluri: c.niveluri.map((n) => ({ cheie: `n:${n.id}`, nivel: n, luna: textEuro(n.preturi.luna.suma, limba), an: textEuro(n.preturi.an.suma, limba), existent: true })),
+    niveluri: c.niveluri.map((n) => ({ cheie: `n:${n.id}`, nivel: n, luna: textEuro(n.preturi.luna.suma, limba), an: textEuro(n.preturi.an.suma, limba), ordine: String(n.ordine), existent: true })),
     reduceri: c.reduceri.map((r) => ({
       cheie: `r:${r.id}`, reducere: r, valoare: r.fel === 'procent' ? String(r.valoare) : textEuro(r.valoare, limba),
       pana: r.pana === null ? '' : ziDin(r.pana), maxFolosiri: r.maxFolosiri === null ? '' : String(r.maxFolosiri),
+      luni: r.durata.fel === 'luni' ? String(r.durata.luni) : '',
     })),
   };
+}
+
+/**
+ * Cheia unui rând nou: `<prefix><n>`, cu n peste toate cheile de acest fel din formular. Nu ține de id: id-ul se schimbă din
+ * câmpul „Id”, iar primul id liber poate fi iar unul deja folosit ca cheie (recenzia 47930612569: două niveluri cu aceeași cheie).
+ */
+function cheieNoua(prefix: string, chei: readonly string[]): string {
+  const n = Math.max(0, ...chei.filter((c) => c.startsWith(prefix)).map((c) => Number(c.slice(prefix.length))).filter(Number.isInteger));
+  return `${prefix}${n + 1}`;
 }
 
 /** Primul id liber de forma `<baza>-<n>`. */
@@ -89,7 +103,7 @@ export function cuNivelNou(f: Formular): Formular {
     id, nume: { ro: '', en: '' }, descriere: { ro: '', en: '' }, capabilitati: ['desen'], ordine, vizibil: false,
     preturi: { luna: { suma: 0, stripe: null }, an: { suma: 0, stripe: null } }, stripeProdus: null, revizie: 0,
   };
-  return { ...f, niveluri: [...f.niveluri, { cheie: `nou:${id}`, nivel, luna: '', an: '', existent: false }] };
+  return { ...f, niveluri: [...f.niveluri, { cheie: cheieNoua('nou-n:', f.niveluri.map((n) => n.cheie)), nivel, luna: '', an: '', ordine: String(ordine), existent: false }] };
 }
 
 export function cuReducereNoua(f: Formular): Formular {
@@ -98,7 +112,7 @@ export function cuReducereNoua(f: Formular): Formular {
     id, cod: '', fel: 'procent', valoare: 0, durata: { fel: 'o-data' }, niveluri: [], pana: null, maxFolosiri: null, activa: true,
     stripeCupon: null, stripeCod: null,
   };
-  return { ...f, reduceri: [...f.reduceri, { cheie: `nou:${id}`, reducere, valoare: '', pana: '', maxFolosiri: '' }] };
+  return { ...f, reduceri: [...f.reduceri, { cheie: cheieNoua('nou-r:', f.reduceri.map((r) => r.cheie)), reducere, valoare: '', pana: '', maxFolosiri: '', luni: '' }] };
 }
 
 export const cuCapabilitate = (n: Nivel, c: Capabilitate, are: boolean): Nivel => ({
@@ -116,17 +130,25 @@ export function catalogDinFormular(f: Formular): { readonly ok: true; readonly c
     const an = centiDin(n.an);
     if (luna === null) greseala(n.cheie, 'luna');
     if (an === null) greseala(n.cheie, 'an');
-    return { ...n.nivel, preturi: { luna: { ...n.nivel.preturi.luna, suma: luna ?? 0 }, an: { ...n.nivel.preturi.an, suma: an ?? 0 } } };
+    const ordine = /^\d{1,3}$/.test(n.ordine.trim()) ? Number(n.ordine.trim()) : null;
+    if (ordine === null) greseala(n.cheie, 'ordine');
+    return { ...n.nivel, ordine: ordine ?? n.nivel.ordine, preturi: { luna: { ...n.nivel.preturi.luna, suma: luna ?? 0 }, an: { ...n.nivel.preturi.an, suma: an ?? 0 } } };
   });
   const reduceri = f.reduceri.map((r): Reducere => {
     const valoare = r.reducere.fel === 'procent' ? (/^\d{1,3}$/.test(r.valoare.trim()) ? Number(r.valoare.trim()) : null) : centiDin(r.valoare);
     if (valoare === null) greseala(r.cheie, 'valoare');
+    let durata = r.reducere.durata;
+    if (durata.fel === 'luni') {
+      const luni = /^\d{1,2}$/.test(r.luni.trim()) ? Number(r.luni.trim()) : null;
+      if (luni === null) greseala(r.cheie, 'luni');
+      else durata = { fel: 'luni', luni };
+    }
     const pana = r.pana.trim() === '' ? null : sfarsitZi(r.pana);
     if (r.pana.trim() !== '' && pana === null) greseala(r.cheie, 'pana');
     const m = r.maxFolosiri.trim();
     const maxFolosiri = m === '' ? null : /^\d{1,6}$/.test(m) ? Number(m) : null;
     if (m !== '' && maxFolosiri === null) greseala(r.cheie, 'maxFolosiri');
-    return { ...r.reducere, cod: r.reducere.cod.trim().toUpperCase(), valoare: valoare ?? 0, pana, maxFolosiri };
+    return { ...r.reducere, cod: r.reducere.cod.trim().toUpperCase(), valoare: valoare ?? 0, durata, pana, maxFolosiri };
   });
   const catalog: Catalog = { versiune: f.versiune, niveluri, reduceri };
   const probleme = problemeCatalog(catalog);
