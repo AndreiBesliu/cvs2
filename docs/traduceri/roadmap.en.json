@@ -4513,6 +4513,10 @@
       "ro": "Întinzătorul șenilei: placa de întindere",
       "en": "The track tensioner: the tensioner plate"
     },
+    "a6b55172a51f24d6": {
+      "ro": "**Manivela cutiei de angrenaje gata** (fără mașină; ADR 0284, partea E: lăsată la 3.Ci; la „continua cu felia urmatoare din nota liniei” al owner-ului, cu lista rămasă a liniei goală; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.63.0). În „Construcții gata”, la cutia de angrenaje, câmpul „Manivela” (Cu manivelă, implicit / Fără). Manivela, din piesele atelierului, pe axul de intrare, în fața primului perete: axul cu un știft mai lung, bucșa de la perete, grinda groasă cu gaura de ax în prima gaură, bucșa care o ține și știftul de 3 ca mâner, în sus. Brațul e cel mai lung (2 sau 3 găuri) care, rotit, rămâne la 1 mm de masă: 8 mm la cutiile cu roți de 24, 16 mm la cele cu roata de 40. Fără manivelă, cutia de dinainte, octet cu octet (amprentele, în probă). Probele: unitare 3 (cotele pe hârtie față de fața peretelui, mânerul în sus, masa, amprentele), scrise întâi; e2e în panou și în engleză. Doar pachetul extensiei se schimbă.",
+      "en": "**The crank of the ready-made gearbox** (no machine; ADR 0284, part E: left out at 3.Ci; at the owner's “continua cu felia urmatoare din nota liniei”, with the line's remaining list empty; in the line's cloud session, on `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.63.0). In “Ready-made builds”, for the gearbox, the “Crank” field (With a crank, the default / None). The crank, made from the workshop's pieces, on the input axle, in front of the first wall: the axle one stud longer, the bush by the wall, the thick beam with the axle hole in its first hole, the bush that holds it and the 3-long pin as the handle, pointing up. The arm is the longest (2 or 3 holes) that, turned, stays 1 mm above the table: 8 mm on the boxes with 24-tooth gears, 16 mm on those with the 40-tooth gear. Without a crank, the gearbox from before, byte for byte (the fingerprints, in the test). The tests: 3 unit tests (the paper dimensions from the wall's face, the handle up, the table, the fingerprints), written first; e2e in the panel and in English. Only the extension's package changes."
+    },
     "a6da42f42b6cfdae": {
       "ro": "Senderul (complet); §10 Senzor de lungime, Colțul XY, Override + jurnal, Planarea",
       "en": "The sender (complete); §10 Tool length sensor, XY corner, Override + log, Surfacing"
@@ -5344,6 +5348,10 @@
     "c45ae6619f4d2a9f": {
       "ro": "Publicarea pe live, partea fără conturi (ADR 0044): amprenta `meta/deployment` pe ținte, scrisă de scriptul de publicare și citită de Diagnoză; `publica.ts` pentru ambele instanțe (live doar din workflow, în mediul `live`; hosting-ul doar cu `dist/` al commit-ului); workflow-ul `publica` (sha pe `main`, rapid verde, pe live același sha publicat întreg pe test; WIF); contul dedicat al backup-ului din `.env`; scriptul de Cloud Shell al owner-ului. 10 sabotaje prinse. **Pe test:** amprenta întreagă din `ee1357454fb0`; garda a refuzat un `dist/` vechi. **Pașii owner-ului pe test făcuți (18.10):** workflow-ul a publicat pe test (a doua rulare verde, după API-ul Cloud Billing și contul backup-ului ca parametru); joburile de backup rulează cu `backup-cncvs2`. Rămâne live (3.9).",
       "en": "Publishing to live, the part without accounts (ADR 0044): the `meta/deployment` fingerprint on the targets, written by the publishing script and read by Diagnostics; `publica.ts` for both instances (live only from the workflow, in the `live` environment; hosting only with the commit's `dist/`); the `publica` workflow (a sha on `main`, rapid green, on live the same sha published in full on test; WIF); the backup's dedicated account from `.env`; the owner's Cloud Shell script. 10 sabotages caught. **On test:** the full fingerprint from `ee1357454fb0`; the guard refused an old `dist/`. **The owner's steps on test done (18.10):** the workflow published on test (the second green run, after the Cloud Billing API and the backup account as a parameter); the backup jobs run as `backup-cncvs2`. Live remains (3.9)."
+    },
+    "c476b6632457bf74": {
+      "ro": "Manivela cutiei de angrenaje gata",
+      "en": "The crank of the ready-made gearbox"
     },
     "c47d47f8c00b422a": {
       "ro": "Text, text pe cale, fonturi",
