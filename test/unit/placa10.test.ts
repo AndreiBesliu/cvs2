@@ -11,7 +11,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PROFIL_GRBL_11H } from '../../src/ir/masini/grbl11h.ts';
+import { estimeazaTimp } from '../../src/sim/timp.ts';
 import { judeca } from '../oracles/simulare.ts';
+import { coborariRepeziO, pasiDinGcodeO } from '../oracles/relief3d.ts';
 import './limbi.ts';
 import { fisierePlaca10 } from '../placi/placa-10/genereaza.ts';
 
@@ -21,6 +24,10 @@ const L = [[0, 0], [70, 0], [70, 25], [25, 25], [25, 60], [0, 60]] as const;
 const GAURA = { x: 12.5, y: 45, raza: 6 } as const;
 const ORIGINAL = { x: 30, y: 110 } as const;
 const AXA_OGLINZII = 150;
+const FOAIE = { latime: 300, inaltime: 200 } as const;
+const PLONJARE = 300;
+/** Timpul din fișă (4 min 12 s), estimat pe GRBL 1.1h din fabrică. */
+const TIMP_FISA = 4 * 60 + 12;
 const ROTIT = { x: 180, y: 20 } as const;
 
 const TEXT = (await fisierePlaca10()).map((f) => f.text);
@@ -153,4 +160,32 @@ test('placa 10: oglinda păstrează sensul de tăiere (urcarea): bucla conturulu
   for (const [loc, v] of Object.entries(a)) assert.ok(v < 0, `${loc}: aria cu semn ${v} (orar = negativă)`);
   // Aria drumului (L-ul decalat cu 3, colțurile fără arce, din capete): aceeași pe toate trei, deci același drum, mutat.
   assert.ok(Math.abs(a.original - a.oglinda) < 1e-6 && Math.abs(a.original - a.rotit) < 1e-6, JSON.stringify(a));
+});
+
+test('placa 10: niciodată sub țintă pe toată foaia: cel mai jos punct al foii e la −2, iar în afara celor trei locuri nimic nu e tăiat', () => {
+  const c = 0.5;
+  const o = sim(0, 0, FOAIE.latime, FOAIE.inaltime, c);
+  const tol = Math.max(o.marja, 0.002) + 0.008;
+  let jos = Infinity;
+  for (const z of o.z) if (z < jos) jos = z;
+  assert.ok(Math.abs(jos + ADANCIME) <= tol, `cel mai jos: ${jos}`);
+  // Doar celulele din cele trei ferestre au lemn scos: în afara lor, foaia e întreagă.
+  let afara = 0;
+  for (let k = 0; k < o.z.length; k++) {
+    const x = ((k % o.nx) + 0.5) * c, y = (Math.floor(k / o.nx) + 0.5) * c;
+    const inFereastra = Object.values(FERESTRE).some(([x0, y0, w, h]) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h);
+    if (!inFereastra && o.z[k]! < -tol) afara++;
+  }
+  assert.equal(afara, 0, `${afara} celule tăiate în afara celor trei locuri`);
+});
+
+test('placa 10, coborârea: nicio mutare nu coboară mai repede decât avansul de plonjare (300)', () => {
+  assert.deepEqual(coborariRepeziO(pasiDinGcodeO(TEXT[0]!), PLONJARE, 0.01, 0.001).slice(0, 3), []);
+});
+
+test('placa 10, timpul din fișă: 4 min 12 s, estimat pe GRBL 1.1h din fabrică (îl compară cronometrul owner-ului, ±10 %)', () => {
+  const e = estimeazaTimp(TEXT[0]!, PROFIL_GRBL_11H);
+  assert.ok(e.ok);
+  if (!e.ok) return;
+  assert.equal(Math.round(e.total.secunde), TIMP_FISA, `${e.total.secunde} s`);
 });

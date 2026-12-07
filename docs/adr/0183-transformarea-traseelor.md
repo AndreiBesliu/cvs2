@@ -185,8 +185,9 @@ alese unul lângă altul în „A mea”) și spune în manual unde e unirea. F�
   imediat după ultima operație a foii cu aceeași freză (numărul T și diametrul, ca `grupeazaPeScula`) **din aceeași clasă**
   (interioarele, pe linie, exterioarele, despărțirile) și niciodată înaintea operațiilor deja puse ale piesei ei (recenzia
   47672564311): un exterior nu trece înaintea unei găuri din el. Una fără pereche rămâne după vecina ei de dinainte. Rangurile 0 … n−1 se scriu pe toate operațiile foii, ca la Exportă în „A mea”. Refuzurile: piesa fără
-  trasee pe foaie, nicio altă tăietură cu freza ei (în clasa ei), deja unită (în ordinea automată, traseele cu aceeași freză
-  stau deja împreună).
+  trasee pe foaie, nicio altă tăietură cu freza ei (în clasa ei), deja unită (ordinea nouă n-ar avea mai puține schimbări de
+  sculă decât cea de acum; felia 10.5↑b-2, după recenzia sesiunii principale pe `03163ec`: înainte, doar o ordine identică era
+  „deja unită”, deci două găuri cu aceeași freză, deja vecine, își schimbau locul și rangurile se scriau pe toată foaia).
 - **Avertismentele** sunt cele de azi: copiile care se ating dau refuzul traseului (semnul de jos), cele care ies din foaie,
   avertismentul ieșirii din foaie.
 - **Locul barei:** pânza măsoară bara traseului și urcă bara selecției cu înălțimea ei, ca bara de jos să n-o acopere;
@@ -199,4 +200,7 @@ plată Ø6 la 2: originalul în (30, 110), oglinda față de x = 150 (piesa ei, 
 orizontal) și rotitul cu 90° în (180, 20). Generatorul și fișierul de aur în `test/placi/placa-10/`; cotele prezise de oracolul
 simulării celulă cu celulă, la 0,25 mm, față de modelul pe hârtie (șanțul de 6 în afara L-ului, cu racordul de rază 3 în colțul
 dinăuntru al nișei, și gaura), în `test/unit/placa10.test.ts`; bucla conturului merge orar pe toate trei locurile (urcarea
-păstrată, nu oglinda literală). Restul plăcii etapei 10 (curba în arce, decuparea) se adaugă în aceeași fișă, cu feliile lor.
+păstrată, nu oglinda literală). Din 10.5↑b-2: „niciodată sub țintă” și nimic tăiat în afara celor trei locuri, pe
+toată foaia; nicio coborâre mai repede decât plonjarea (300); timpul fișei, 4 min 12 s, egal cu estimarea pe GRBL 1.1h din
+fabrică (acolo viteza maximă e 500 mm/min, deci avansul de 1 000 nu se vede în timp: cronometrul owner-ului se compară cu
+estimarea pe `$$`-ul lui). Restul plăcii etapei 10 (curba în arce, decuparea) se adaugă în aceeași fișă, cu feliile lor.

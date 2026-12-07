@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import '../i18n/export.ts';
 // Durata în cuvinte (`durata.*`) stă în dicționarul traseului, comun cu cipul timpului de lângă traseu (ADR 0046 §8).
@@ -42,7 +42,7 @@ import {
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
   campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand,
-  type ValoriOperatie, type HartieRand, type IntrareHartie, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
+  type ValoriOperatie, type HartieRand, type IntrareHartie, type RandBanca, type PlanBancaRand, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
 type Props = {
@@ -104,6 +104,11 @@ type Props = {
   readonly trimite?: boolean;
   /** Banca de burghie (ADR 0309 §5), din Setări, doar când e pornită: câte burghie are. */
   readonly banca?: number;
+  /**
+   * Planul băncii (ADR 0309 §3, felia 17.C↑e-2), dat doar cu banca pornită: câte găuri merg la ea și în câte coborâri, pe
+   * rândurile de găurire citite, ca programul de la Exportă (foaia activă sau, cu „Toate foile”, toate).
+   */
+  readonly planBanca?: (c: { readonly randuri: readonly RandBanca[]; readonly toateFoile: boolean; readonly supracursa: number; readonly prinFoaie: boolean }) => PlanBancaRand;
   /** Foaia exportată (ADR 0210 §5), în titlu, când proiectul are mai multe. */
   readonly foaie?: string;
   /** Numele scris de om al foii active (fără „Foaia N”): propunerea numelui fișierului pornește din el (ADR 0291 §5). */
@@ -412,6 +417,16 @@ function ListaFoi({ foi: r, sha256, limba }: { readonly foi: RezumatFoi; readonl
 }
 
 /**
+ * Nota planului băncii (ADR 0309 §3, felia 17.C↑e-2): câte găuri merg la bancă și în câte coborâri; fără coborâri (`null`),
+ * două găuri stau una peste alta cu alte valori, iar numărul lor îl știe abia programul.
+ */
+function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | null }): string {
+  if (p.gauri === 0) return t('export.banca.niciuna');
+  const gauri = t('export.banca.gauri', { n: p.gauri });
+  return p.coborari === null ? t('export.banca.faraCoborari', { gauri }) : t('export.banca.plan', { gauri, coborari: t('export.banca.coborari', { n: p.coborari }) });
+}
+
+/**
  * Exportul G-code: colțul de origine, Z0, freza și profilul fiecărei operații. Operațiile vin din document și se scriu
  * înapoi în el la Exportă, ca o singură comandă (ADR 0025): se salvează și se anulează cu Ctrl+Z.
  */
@@ -422,7 +437,7 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
-    format = 'gcode', onFormat, vectori, gcodeOprit, banca,
+    format = 'gcode', onFormat, vectori, gcodeOprit, banca, planBanca,
   }: Props,
 ) {
   const limba = useLimba();
@@ -966,6 +981,21 @@ export function DialogExport(
   const supracursaBuna = supracursaCitita !== null && Number.isFinite(supracursaCitita) && supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;
   // Bifa tăieturilor cât foaia (ADR 0177) are ce schimba doar cu o supracursă bună, peste 0.
   const cuSupracursa = supracursaBuna && supracursaCitita !== null && supracursaCitita > 0;
+  /**
+   * Câte găuri merg la bancă și în câte coborâri (ADR 0309 §3, felia 17.C↑e-2): rândurile de găurire citite (unul cu o valoare
+   * de necitit oprește oricum Exportă), cu supracursa și bifa ca la Exportă; refăcut doar când ele se schimbă.
+   */
+  const randuriBanca: RandBanca[] = planBanca ? operatii.flatMap((o) => {
+    const p = param[o.cheie];
+    if (!p || p.tip !== 'gaurire') return [];
+    const d = citesteNumar(p.diametruScula), a = citesteNumar(p.adancime), pas = citesteNumar(p.pas), r = citesteNumar(p.retragereCompleta);
+    if (d === null || !(d > 0) || a === null || !(a > 0) || pas === null || !(pas > 0) || r === null || !Number.isInteger(r) || r < 1) return [];
+    return [{ cheie: o.cheie, diametruScula: d, burghiu: formaDinRand(p)?.tip === 'v', adancime: a, pas, retragere: r }];
+  }) : [];
+  const supracursaBanca = cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0, prinFoaieBanca = cuSupracursa && prinFoaie;
+  const cheieBanca = JSON.stringify([randuriBanca, toate, supracursaBanca, prinFoaieBanca]);
+  // Dependențele: funcția și `cheieBanca`, care le cuprinde pe toate celelalte.
+  const planB = useMemo(() => planBanca?.({ randuri: randuriBanca, toateFoile: toate, supracursa: supracursaBanca, prinFoaie: prinFoaieBanca }), [planBanca, cheieBanca]);
   // O incrustație cu pereți drepți și gaură prin foaie (ADR 0175): singura care trece mereu prin foaie, deci are golul ei în desenul Z0.
   // Rândurile văzute (cu foaia activă, fără cele ale altor foi aduse de „Toate foile”): „Pe toate (N)” le numără doar pe ele.
   const paramVazut: Readonly<Record<string, Rand>> = Object.keys(param).length === operatii.length ? param
@@ -2141,6 +2171,9 @@ export function DialogExport(
         {banca !== undefined && postAles && (postAles.banca
           ? <p className="nota" data-nota="banca">{t('export.banca.nota', { n: banca })}</p>
           : <p className="avertisment" data-nota="banca-post">{t('export.banca.post', { nume: postAles.nume })}</p>)}
+        {planB !== undefined && (planB === 'gresita'
+          ? <p className="avertisment" data-nota="banca-gresita">{t('export.banca.gresita')}</p>
+          : <p className="nota" data-nota="banca-plan">{textPlanBanca(planB)}</p>)}
               </div>)}
               {grup('unitati', 'masina', <div className="dx-rand">
           <Cartonase data-camp="unitati" poze="unitati" eticheta={t('export.unitati')} nume="unitati" valoare={unitati}

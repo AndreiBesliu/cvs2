@@ -165,6 +165,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 00:01: unirile 154–156 în `main`** (stiva `unire-0612k` ⊂ `l` ⊂ `m`): 3.Cx (`8027e9f1`), 17.C↑e (`f592969e`),
+  29.A↑b (`c4785c6c`), fiecare cu completul stivei verde. Pe test: `6de90f0f` (153). La porți: nimic. Abonamentele
+  așteaptă cheile Stripe ale owner-ului (29.A↑b-3).
+- **06.12, 20:52: 10.5↑b-2 în `main`** (`b0810a8a`, unirea 153, PR-ul `#142`), pe completul liniei; recenzia 47699941663
+  curată. Pe test: `3adfaf7d` (unirea 152), proba de fum bună. Linia tăierii n-are altă felie pornită. 29.A↑b, încă la
+  linie (reparația recenziei 47688529399).
 - **06.12, 19:31: 10.5↑b și 10.5↑c în `main`** (`30117a9b`, unirea 152, PR-ul `#140`), cu completul unirii verde;
   pornirea cu ușa și cu Atelierul 122,5 / 125. Pe test: `9a8b8fe8` (149–151). 29.A↑b întoarsă liniei (două lucruri
   importante).

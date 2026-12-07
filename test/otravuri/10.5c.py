@@ -2,7 +2,7 @@
 # (axa oglinzii, rotirea, adâncimea, gaura, reflexia din rădăcină) și regula din CAM pe care o citește placa (sensul buclei
 # închise, ales după latură și sens, nu după orientarea conturului oglindit: urcarea păstrată). Fiecare trebuie prinsă de cotele prezise de oracolul
 # simulării (setul „placa10”, pe exportul proaspăt), nu de proba de aur, care cade la orice schimbare a programului. Plus un
-# martor, care nu schimbă nimic și trebuie să scape.
+# martor, care nu schimbă nimic și trebuie să scape. P06–P08 (felia 10.5↑b-2): toată foaia, plonjarea, timpul din fișă.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
@@ -25,6 +25,15 @@ o('P04', PG, "export const GAURA = { x: 12.5, y: 45, raza: 6 } as const;", "expo
   'placa10', 'gaura Ø10, nu Ø12')
 o('P05', PG, "    tip: 'grup', id: `g${id}`, matrice: oglindita ? { ...I, a: -1 } : { ...I },", "    tip: 'grup', id: `g${id}`, matrice: { ...I },",
   'placa10', 'piesa oglinzii fără reflexia din rădăcină: O e o copie mutată, nu oglinda')
+o('P06', PG, "    { id: 'r', piesa: 'l', x: ROTIT.x, y: ROTIT.y, rotire: ROTIT.rotire },\n",
+  "    { id: 'r', piesa: 'l', x: ROTIT.x, y: ROTIT.y, rotire: ROTIT.rotire },\n    { id: 'x', piesa: 'l', x: 20, y: 15, rotire: 0 },\n", 'placa10',
+  'un al patrulea L, în colțul liber al foii (doar proba pe toată foaia îl vede)')
+o('P07', PG, "export const FREZA = { numar: 1, nume: 'freza plata 6', diametru: 6 } as const;",
+  "export const FREZA = { numar: 1, nume: 'freza plata 6', diametru: 6, regim: { turatie: 18000, avans: 1000, plonjare: 1000 } } as const;",
+  'placa10', 'plonjarea cu 1 000 mm/min, nu 300 (coborârea repede în lemn)')
+o('P08', PG, "export const FREZA = { numar: 1, nume: 'freza plata 6', diametru: 6 } as const;",
+  "export const FREZA = { numar: 1, nume: 'freza plata 6', diametru: 6, regim: { turatie: 18000, avans: 400, plonjare: 300 } } as const;",
+  'placa10', 'avansul 400 mm/min, nu 1 000: timpul nu mai e cel din fișă (de la 500 în sus nu se schimbă: viteza maximă a lui GRBL din fabrică, $110–$112)')
 o('C01', P, "    const inversate = (p.latura === 'exterior') === (p.sens === 'urcare');\n    contururi = inversate",
   "    const inversate = ((p.latura === 'exterior') === (p.sens === 'urcare')) !== (p.oglindit === true);\n    contururi = inversate", 'placa10',
   'oglinda literală: bucla piesei oglindite merge invers (opoziție în loc de urcare)')

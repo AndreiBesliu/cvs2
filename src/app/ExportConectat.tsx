@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
@@ -21,7 +21,7 @@ import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
-  CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, Rand, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
+  CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, PlanBancaRand, Rand, RandBanca, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
 } from '../ui/exportRand.ts';
 import { frezeleOperatiei, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
 import { frezePeRanduri, frezePotrivite, pasLateralDin, sculaDinBiblioteca } from '../model/alegereFreza.ts';
@@ -43,6 +43,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
 import { useBanca } from './setariBanca.ts';
+import { foaieBanca, planFereastra, type FoaieBanca } from './bancaFereastra.ts';
 import { randLista } from './randListaExport.ts';
 
 /** Originea frezei din „Frezele mele” a unei scule din document (ADR 0300 §5): numele, id-ul, valorile de lucru, tăișul. */
@@ -388,6 +389,20 @@ export function ExportConectat({
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
   /**
+   * Cercurile găuririlor pe foi (ADR 0309 §3, felia 17.C↑e-2), doar cu banca pornită: ale foii active, iar ale tuturor foilor
+   * abia când fereastra le cere („Toate foile”), o singură dată pe document.
+   */
+  const foiBanca = useMemo(() => {
+    if (!banca.pornita) return null;
+    let toateFoi: FoaieBanca[] | null = null;
+    return { activa: foaieBanca(doc, 0), toate: (): FoaieBanca[] => (toateFoi ??= toate.foi.map((_, k) => foaieBanca(toate, k))) };
+  }, [doc, toate, banca.pornita]);
+  /** Câte găuri merg la bancă și în câte coborâri, cu valorile rândurilor din fereastră (`planFereastra`). */
+  const planBanca = useCallback((c: { readonly randuri: readonly RandBanca[]; readonly toateFoile: boolean; readonly supracursa: number; readonly prinFoaie: boolean }): PlanBancaRand => {
+    if (!foiBanca) return { gauri: 0, coborari: 0 };
+    return planFereastra(c.toateFoile ? foiBanca.toate() : [foiBanca.activa], c.randuri, banca, c.supracursa, c.prinFoaie);
+  }, [foiBanca, banca]);
+  /**
    * Dialogul de export arată operațiile pieselor de pe foaie (ADR 0025): câte un rând pe operație, cu descrierea primului
    * ei element în prima instanță a piesei. Freza e comună tuturor, până la schimbarea sculei. Se calculează doar cu
    * dialogul deschis, liniar (o hartă a pieselor, o mulțime a celor văzute), o dată pe document și pe limbă.
@@ -604,7 +619,7 @@ export function ExportConectat({
       onPrinFoaie={onPrinFoaie}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
-      {...(banca.pornita ? { banca: banca.burghie.length } : {})}
+      {...(banca.pornita ? { banca: banca.burghie.length, planBanca } : {})}
       {...(placute ? { placute } : {})}
       {...(placuteToate ? { placuteToate } : {})}
       foi={toate.foi.length}

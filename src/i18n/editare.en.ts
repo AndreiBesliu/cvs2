@@ -929,6 +929,7 @@ export const enEditare = {
   'editare.cont.plan.gratuit': 'Free plan',
   'editare.cont.plan.personal': 'App staff',
   'editare.cont.plan.abonament': 'Subscription',
+  'editare.cont.plan.abonament-incheiat': 'The subscription has ended',
   'editare.cont.plan.expirat': 'The trial has ended',
   'editare.cont.plan.dezactivat': 'The account is deactivated',
   'editare.cont.neincarcat': 'The account needs internet: its panel is not in the offline app. Click to close.',
