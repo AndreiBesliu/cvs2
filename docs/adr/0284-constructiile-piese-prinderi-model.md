@@ -922,7 +922,12 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
   `trenulet.sabloane.test.ts`, bucșele cutiei: câte două pe ax, plus a manivelei. E2e (`trenulet.sabloane.spec.ts`):
   câmpul și alegerile lui, ce iese pe hârtie la 1 : 3, 1 : 9, 1 : 1 și 1 : 5, cutia fără manivelă și cea cu manivelă,
   puse și verificate, cu piesele lor; proba în engleză din cvs2 (`trenulet.spec.ts`), fraza manivelei.
-- **Mărimea:** doar pachetul extensiei (Easy 3Draw 18.63.0); aplicația, neschimbată; nimic pe server.
+- **Otrăvurile:** `test/otravuri/3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima: implicitul, „nu”, avertismentul,
+  axul de intrare, bucșele, roata lui, grinda, bucșa din afară, gaura de ax, știftul și mânerul, rotirea, brațul și masa,
+  cota, câmpul din panou, fraza și engleza. Ancorele M17, M18 și M24 din `3.Ci.py`, mutate pe codul nou, rulate din nou:
+  prinse.
+- **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.63.0: 611 896 octeți (18.62.0, 611 020); aplicația, neschimbată;
+  nimic pe server.
 - **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) manivela, pe axul de intrare, în față, pusă implicit în
   cutia gata (se scoate din panou); (2) brațul ales singur după înălțimea axului (8 sau 16 mm), nu un câmp; alternativa:
   pereții cu o cărămidă mai înalți, ca brațul să fie mereu de 16; (3) mânerul, știftul Technic de 3 (nu un ax cu o

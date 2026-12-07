@@ -1318,8 +1318,9 @@ pachetului: 18.64.0._
   manivelă, luate înaintea feliei; pozițiile pe hârtie față de fața peretelui, mânerul în sus, masa; valoarea
   necunoscută), plus bucșele în `trenulet.sabloane.test.ts`; în browser, `trenulet.sabloane.spec.ts` (câmpul, textele,
   cutiile puse), văzută căzând pe atelierul de dinainte; engleza, în `trenulet.spec.ts`.
-- **Otrăvurile:** `3.Cy.py` (rezultatul, mai jos); ancorele M17, M18 și M24 din `3.Ci.py`, mutate pe codul nou.
-- **Easy 3Draw 18.63.0.** Versiunea următoare: 18.64.0.
+- **Otrăvurile:** `3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima; ancorele M17, M18 și M24 din `3.Ci.py`, mutate pe
+  codul nou și rulate din nou: prinse. Privită pe randare (1 : 3 și 1 : 5): grinda în sus, mânerul spre afară.
+- **Easy 3Draw 18.63.0** (611 896 octeți; 18.62.0, 611 020). Versiunea următoare: 18.64.0.
 - **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: alte construcții gata (un pod, o macara pe
   șenile), contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.
 
