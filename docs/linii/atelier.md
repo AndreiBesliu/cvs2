@@ -54,8 +54,9 @@ mărunțișuri din recenzia lui 3.Cw; ADR 0343, precizarea din 06.12; 18.60.0), 
 liniei” al owner-ului (06.12); unită în `main` pe 06.12 (`c2922541`, `AndreiBesliu/cvs2#138`).** **3.Cx (construcția ca
 fișier: „Salvează ca fișier” și „Deschide un fișier…” în „Modelul”; ADR 0344, din intervalul liniei; 18.61.0), la același
 cuvânt al owner-ului (06.12), cu lista rămasă goală: aleasă de linie din ce lăsase ADR 0284 la 3.Ch, cu recomandările
-aplicate.**
-Versiunea următoare a pachetului: 18.62.0._
+aplicate; unită în `main` pe 06.12 (`8027e9f1`, `AndreiBesliu/cvs2#143`).** **3.Cx-2 (un fișier de construcție stricat are
+motivul lui; mărunțișul recenziei lui 3.Cx; 18.62.0), la „ok, continua” al owner-ului (07.12, adus de sesiunea principală).**
+Versiunea următoare a pachetului: 18.63.0._
 
 ## Numerele liniei
 
@@ -1250,5 +1251,19 @@ Versiunea următoare a pachetului: 18.62.0._
 - **Unită în `main` pe 06.12** (unirea 154, `8027e9f1`). Recenzia 47701787200, nimic important; un mărunțiș, pentru felia
   următoare: un fișier stricat (motivul `json`, de pildă tăiat la mijloc) primește același mesaj ca unul care nu e o
   construcție („Fișierul nu e o construcție Easy 3Draw.”), deși ADR 0344 §4 cere un motiv pe fiecare refuz.
-- **Lista rămasă a liniei:** doar mărunțișul de mai sus. Ce mai e deschis, la cuvântul owner-ului: tipăririle din coada lui
-  (fișa etapei 3) și cele rămase din ADR-uri, spuse mai sus.
+- **Lista rămasă a liniei:** doar mărunțișul de mai sus (făcut în 3.Cx-2). Ce mai e deschis, la cuvântul owner-ului:
+  tipăririle din coada lui (fișa etapei 3) și cele rămase din ADR-uri, spuse mai sus.
+
+## 3.Cx-2, gata (07.12, în cloud): un fișier de construcție stricat are motivul lui (ADR 0344 §4)
+
+- **De ce:** mărunțișul recenziei lui 3.Cx (47701787200), la „ok, continua” al owner-ului (07.12, adus de sesiunea
+  principală, care a cerut felia mică).
+- **Ce face:** motivul `json` al motorului (un text care nu e JSON întreg, de pildă tăiat la copiere) primește în atelier
+  mesajul lui, „Fișierul e stricat: textul lui nu e un JSON întreg (poate s-a tăiat la copiere).”, nu pe al unui fișier care
+  nu e o construcție. Motorul era corect; s-a schimbat doar `motivFisier`.
+- **Probele:** în `trenulet.constructieFisier.spec.ts` (fișierul rupt) și în engleză, în `trenulet.spec.ts`, scrise întâi și
+  văzute căzând pe mesajul vechi.
+- **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat); cele trei e2e doar pe testele care deschid un fișier rău (`-g`).
+- **Easy 3Draw 18.62.0.** Versiunea următoare: 18.63.0.
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: manivela cutiei de angrenaje, alte
+  construcții gata, contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.

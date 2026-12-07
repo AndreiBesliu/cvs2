@@ -1084,16 +1084,17 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 ## 3D model
 %% capitol: model3d
 
-A **3D model** (a triangle mesh, from **STL** files, binary or text) becomes a 3D shape of the part, seen from above. On
+A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
 It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
 called **3D relief**) or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
-**How to open one:** from “Import…”, choose an `.stl` file. The **3D model** window has, on the left:
-- **File unit**: mm (default), inch, cm or m. An STL does not state its unit: choose it from the program that wrote it.
-  The choice is kept until you reload the page;
+**How to open one:** from “Import…”, choose an `.stl`, `.obj` or `.3mf` file. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. STL and OBJ files do not state their unit: choose it from the program that
+  wrote the file. The choice is kept until you reload the page. A 3MF writes its unit: the model is read in mm, and the
+  choice is turned off;
 - **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
   the vertical, and **Mirror in X** / **in Y**;
 - **Size (%)**: the model scaled the same on every axis;
@@ -1102,8 +1103,10 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
   leaves on a 30° slope (never less than the model).
 
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
-numbers), the placed size and the field (the cells). A file that is not an STL, one with no triangle with area, or one
-over 5,000,000 triangles (300 MB) is refused, with the reason.
+numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
+cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
+the objects of the build, with their components and moves. Colours, materials and textures are skipped. A file that cannot
+be read, one with no triangle with area, or one over 5,000,000 triangles (300 MB) is refused, with the reason.
 
 **Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D
 model** section: the file, the triangles, the placed size and the precision. The mesh is kept in the browser, next to the
@@ -1652,7 +1655,7 @@ account, the settings stay only in this browser, as before.
 %% acopera: editare.conversie, document.converteste
 
 **Convert** (the button with the polygon turning into a circle, next to Cut, in the bar's extension) changes the form of the
-chosen shapes without changing their place, their names or their operations. The panel has four blocks, each with its
+chosen shapes without changing their place, their names or their operations. The panel has five blocks, each with its
 button:
 - **Arcs instead of curves**: each curve becomes arcs and lines, straying from it no more than the **tolerance** (0.01 mm by
   default); lines and arcs stay. With **and the short lines lying on a circle** (ticked by default), a run of short lines
@@ -1663,6 +1666,14 @@ button:
   curves stay, and the new curve joins them without a kink; sharp corners (where the path turns by more than 60°) stay
   corners. Steps smaller than four times the tolerance are not corners: for a stepped trace to become a curve, choose a
   tolerance as large as the steps.
+- **Envelope**: the chosen shapes are stretched between two guide curves, like text on an arc, but whole. The guides are the
+  **last two shapes picked** (Shift + click), each a single open path (a line, an arc, a curve): the lower one holds the bottom
+  edge of the shapes, the other the top edge, whichever you picked first; the guides stay. **Along the guides** (the default)
+  stretches the width of the shapes over the whole length of each guide, starting from its left end; **Along X** keeps each
+  point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
+  of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
+  **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
+  rectangle stays four lines.
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
   nodes, if all of it lies within the tolerance of it: a Ø100 circle drawn with 64 sides stays Ø100 (its sides stray from the
   circle by 0.06 mm). **With the diameter** given (8 mm by default), any closed shape becomes that circle, at the centre of

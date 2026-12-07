@@ -20149,9 +20149,40 @@ recomandările”).
 - Frezele: ADR 0392 (rândul 100), cu v42; tăierea: 10.6↑a (anvelopa, ADR 0184), cu recomandările aplicate.
 - `7dd08839` (documentele lui 10.5↑b-2) în `main`; completul de noapte pe `7a45f474`, verde.
 
+## 2026-12-07 — Linia tăierii: 10.6↑a, anvelopa vectorilor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale („Owner-ul a ales, în sesiunea principală, la propunerea ta: „Pornește cu
+recomandările”, adică anvelopa (10.6↑a, ADR 0184)”). **Started:** 07.12, 11:45. **Completed:** 07.12, 15:30.
+
+- ADR 0184; `src/model/anvelopa.ts` (harta, ghidurile, bucățile Hermite), felul `anvelopa` în `conversie.ts`, blocul
+  „Anvelopă” în `PanouConversie.tsx`; oracolul `test/oracles/anvelopa.ts`, corpusul din sămânță, probele pe hârtie, e2e.
+- Manualul (ro, en), rândul pragului 28 „în lucru”. Pornirea +0, totalul +2,3 kB.
+
 ## 2026-12-07 — Sesiunea principală: unirea 157 (29.A↑c) (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua”. **Started:** 07.12, 12:26. **Completed:** 07.12, 12:29.
 
 - **`c78c6a42`** (29.A↑c, linia Abonamentelor, PR-ul `#147`), pe completul liniei 47807304411, verde.
 - Recenzia 47820404420 pornită (baza `7a45f474`, capul `5a04ab4b`).
+
+## 2026-12-07 — Felia 3.Cx-2: un fișier de construcție stricat are motivul lui (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „ok, continua” (owner-ul, în sesiunea principală, 07.12), adus de sesiunea principală: „Fă mărunțișul recenziei lui
+3.Cx ca felie mică (3.Cx-2, Easy 3Draw 18.62.0, cu rândul de „ce e nou”)”.
+**Started:** 07.12, 12:46. **Completed:** 07.12, 13:05 (ora României).
+
+- **Mărunțișul recenziei lui 3.Cx** (47701787200): motivul `json` (un text care nu e JSON întreg) primea mesajul unui fișier
+  care nu e o construcție. Acum are mesajul lui, în ambele limbi (ADR 0344 §4); doar `motivFisier` din atelier.
+- **Probele**, scrise întâi și văzute căzând: fișierul rupt, pe pagina de sine stătătoare și în engleză.
+- **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat). Doar pachetul extensiei (Easy 3Draw 18.62.0).
+
+## 2026-12-07 — Linia „3D din modele”: 20.1↑e, OBJ și 3MF (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, în sesiunea principală, transmis de ea: „Continuă cu 20.1↑e (OBJ și 3MF, cu
+corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
+
+- Cititoarele OBJ și 3MF (`src/model3d/obj.ts`, `trimf.ts`), contractul în ADR 0351 §1; arhiva 3MF desfăcută în fereastră
+  (`src/app/citireModel.ts`); ambele ferestre de import le citesc; unitatea din 3MF; manualul (ambele limbi).
+- Corpusul întâi (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate; martorii `trimesh` și ElementTree), apoi
+  `model3d.formate.test.ts` și `model3d.formate.spec.ts` (3 / 3). `.gitattributes`: `*.obj` și `*.3mf` binare (finalurile
+  CRLF ale fixturii rămân). Otrăvurile 21 / 21. Pornirea +0, totalul 1 113,1 / 1 200.

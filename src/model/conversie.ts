@@ -15,6 +15,7 @@
  *   toleranță; un vârf în care drumul se întoarce cu peste 30° e un colț și rămâne. Cercurile și dreptunghiurile rămân.
  * - **Netezește** (felia 10.3↑e, `netezire.ts`): șirurile de linii scurte devin cubice netede, sub toleranță; colțurile,
  *   liniile mai lungi de „Păstrează”, arcele și curbele rămân.
+ * - **Anvelopă** (ADR 0184, felia 10.6↑a, `anvelopa.ts`): formele alese se întind între ultimele două alese (ghidurile).
  * Căile deschise (la cerc și dreptunghi), piesele puse de mai multe ori și elementele întinse neuniform (la arce) se sar.
  */
 import { cubicaInArce } from '../geom/biarce.ts';
@@ -27,8 +28,10 @@ import { compune, esteSimilitudine, transformaContur, type Matrice } from '../ge
 import { RAZA_MAXIMA_ARC } from '../geom/toleranta.ts';
 import type { Document, ElementNod, FormaDoc, Nod, Piesa, VarfDoc } from './document.ts';
 import { conturElement, esteContur } from './forme.ts';
+import { faraContur } from './document.ts';
 import { elementeInstanta, matriceInstanta, type ElementLume } from './lume.ts';
 import { abatere } from './abatereContur.ts';
+import { anvelopaContur, citesteGhid, harta, peLungime, peX, type GhidareAnvelopa, type Harta } from './anvelopa.ts';
 import { netezesteCale } from './netezire.ts';
 import { punctPe } from './reparare.ts';
 import { TOLERANTA_MAXIMA, TOLERANTA_MINIMA } from './verificareLimite.ts';
@@ -41,7 +44,12 @@ export type CerereConversie = (
   /** În dreptunghi: doar dacă e (mărimea null, sub toleranță) sau cu mărimea dată. */
   | { readonly fel: 'dreptunghi'; readonly alese: readonly string[]; readonly toleranta: number; readonly marime: { readonly latime: number; readonly inaltime: number } | null }
   /** Netezește: șirurile de linii scurte devin cubice; `pastreaza`: liniile mai lungi de atât (mm) rămân linii. */
-  | { readonly fel: 'netezire'; readonly alese: readonly string[]; readonly toleranta: number; readonly pastreaza: number })
+  | { readonly fel: 'netezire'; readonly alese: readonly string[]; readonly toleranta: number; readonly pastreaza: number }
+  /**
+   * Anvelopa (ADR 0184, felia 10.6↑a): ultimele două instanțe din `alese` sunt ghidurile (neschimbate), celelalte se întind
+   * între ele; `ghidare`: pe lungimea ghidurilor sau pe X.
+   */
+  | { readonly fel: 'anvelopa'; readonly alese: readonly string[]; readonly toleranta: number; readonly ghidare: GhidareAnvelopa })
   /**
    * O piesă pusă de mai multe ori (felia 10.3↑m): fără alegere, conversia ei se refuză (`impartita`), iar aplicația întreabă.
    * «Desprinde și convertește» nu ajunge aici (aplicația desprinde instanțele întâi); cu `piesa`, piesa se convertește în locul
@@ -53,7 +61,13 @@ export type CerereConversie = (
  * `nimic-ales`, `toleranta` (în afara 0,001 … 1 mm), `valoare` (un diametru, o mărime sau „Păstrează” care nu e un număr
  * pozitiv), `impartita` (s-ar schimba o piesă pusă de mai multe ori, fără alegere), `renuntat` (omul a renunțat la întrebare).
  */
-export type MotivConversie = 'nimic-ales' | 'toleranta' | 'valoare' | 'impartita' | 'renuntat';
+export type MotivConversie = 'nimic-ales' | 'toleranta' | 'valoare' | 'impartita' | 'renuntat'
+  /**
+   * Anvelopa (ADR 0184): `anvelopa-alese` (mai puțin de o formă și două ghiduri), `ghid` (un ghid nu e o singură cale deschisă,
+   * cu lungime), `ghid-x` (pe X: un ghid se întoarce pe X sau nu acoperă lățimea formelor), `anvelopa-cutie` (formele n-au
+   * lățime sau înălțime), `prea-multe` (o formă ar ieși din peste 20 000 de segmente).
+   */
+  | 'anvelopa-alese' | 'ghid' | 'ghid-x' | 'anvelopa-cutie' | 'prea-multe';
 
 export type RezultatConversie =
   | {
@@ -362,7 +376,7 @@ function nepotrivit(st: Stare, dev: number): null {
 }
 
 /** Un element convertit, sau null dacă rămâne cum e (numărat, după caz). */
-function convertesteElement(e: ElementLume, nod: ElementNod, p: Piesa, c: CerereConversie, st: Stare): ElementNod | null {
+function convertesteElement(e: ElementLume, nod: ElementNod, p: Piesa, c: CerereConversie, st: Stare, H: Harta | null): ElementNod | null | 'prea-multe' {
   // Netezirea lucrează pe vârfurile elementului, cu matricea lui: n-are nevoie de conturul în lume.
   if (c.fel === 'netezire') {
     if (nod.forma.tip !== 'cale') return null;
@@ -377,6 +391,16 @@ function convertesteElement(e: ElementLume, nod: ElementNod, p: Piesa, c: Cerere
   } catch {
     st.sarite++;
     return null;
+  }
+  if (c.fel === 'anvelopa') {
+    if (!H) return null;
+    const varfuri = anvelopaContur(w, H, c.toleranta, st);
+    if (varfuri === 'prea-multe') return varfuri;
+    if (!varfuri || varfuri.length < 2) {
+      st.sarite++;
+      return null;
+    }
+    return cuForma(nod, e, { tip: 'cale', inchis: w.inchis, varfuri }, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
   }
   if (c.fel === 'arce') {
     if (nod.forma.tip !== 'cale') return null;
@@ -424,6 +448,51 @@ function convertesteElement(e: ElementLume, nod: ElementNod, p: Piesa, c: Cerere
   return cuForma(nod, e, { tip: 'dreptunghi', latime: fit.latime, inaltime: fit.inaltime, razaColt: fit.raza }, fit.m);
 }
 
+/**
+ * Harta anvelopei (ADR 0184): ghidurile sunt ultimele două instanțe alese, fiecare o singură cale deschisă; cel cu media y mai
+ * mică e cel de jos. Cutia e a tuturor formelor celorlalte instanțe alese, pe foaie (reliefurile și modelele nu intră).
+ */
+function hartaAnvelopa(doc: Document, c: Extract<CerereConversie, { fel: 'anvelopa' }>, foaie: Document['foi'][number]):
+  { readonly ok: true; readonly harta: Harta } | { readonly ok: false; readonly motiv: MotivConversie } {
+  if (c.alese.length < 3) return { ok: false, motiv: 'anvelopa-alese' };
+  const piese = new Map(doc.piese.map((p) => [p.id, p]));
+  const lumeInstanta = (id: string): ElementLume[] | null => {
+    const inst = foaie.instante.find((i) => i.id === id);
+    const p = inst ? piese.get(inst.piesa) : undefined;
+    return inst && p ? elementeInstanta(p.radacina, inst, matriceInstanta(inst)) : null;
+  };
+  const ghid = (id: string): ReturnType<typeof citesteGhid> => {
+    const es = (lumeInstanta(id) ?? []).filter((e) => !faraContur(e.forma));
+    const e0 = es[0];
+    if (es.length !== 1 || !e0 || !esteContur(e0)) return null;
+    try {
+      return citesteGhid(conturElement(e0));
+    } catch {
+      return null;
+    }
+  };
+  const g1 = ghid(c.alese[c.alese.length - 2] as string), g2 = ghid(c.alese[c.alese.length - 1] as string);
+  if (!g1 || !g2) return { ok: false, motiv: 'ghid' };
+  const [jos, sus] = g1.mediaY <= g2.mediaY ? [g1, g2] : [g2, g1];
+  let k = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const id of c.alese.slice(0, -2)) {
+    for (const e of lumeInstanta(id) ?? []) {
+      if (!esteContur(e)) continue;
+      try {
+        const b = cutieContur(conturElement(e));
+        k = { minX: Math.min(k.minX, b.minX), minY: Math.min(k.minY, b.minY), maxX: Math.max(k.maxX, b.maxX), maxY: Math.max(k.maxY, b.maxY) };
+      } catch {
+        // o formă care nu se poate citi se sare și la anvelopare
+      }
+    }
+  }
+  if (!(k.maxX - k.minX > 1e-9 && k.maxY - k.minY > 1e-9)) return { ok: false, motiv: 'anvelopa-cutie' };
+  const pj = c.ghidare === 'x' ? peX(jos, k.minX, k.maxX) : peLungime(jos);
+  const ps = c.ghidare === 'x' ? peX(sus, k.minX, k.maxX) : peLungime(sus);
+  if (!pj || !ps) return { ok: false, motiv: 'ghid-x' };
+  return { ok: true, harta: harta(pj, ps, k) };
+}
+
 /** Conversia formelor alese pe foaia de lucru (ADR 0180 §8, §10): piesele schimbate (aceleași id-uri) și ce s-a întâmplat. */
 export function converteste(doc: Document, c: CerereConversie, indexFoaie = 0): RezultatConversie {
   const foaie = doc.foi[indexFoaie];
@@ -432,7 +501,10 @@ export function converteste(doc: Document, c: CerereConversie, indexFoaie = 0): 
   if (c.fel === 'cerc' && c.diametru !== null && !pozitiv(c.diametru)) return { ok: false, motiv: 'valoare' };
   if (c.fel === 'dreptunghi' && c.marime && !(pozitiv(c.marime.latime) && pozitiv(c.marime.inaltime))) return { ok: false, motiv: 'valoare' };
   if (c.fel === 'netezire' && !pozitiv(c.pastreaza)) return { ok: false, motiv: 'valoare' };
-  const alese = new Set(c.alese);
+  const anv = c.fel === 'anvelopa' ? hartaAnvelopa(doc, c, foaie) : null;
+  if (anv && !anv.ok) return anv;
+  const H = anv?.ok ? anv.harta : null;
+  const alese = new Set(c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese);
   const folosiri = new Map<string, number>();
   for (const f of doc.foi) for (const i of f.instante) folosiri.set(i.piesa, (folosiri.get(i.piesa) ?? 0) + 1);
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
@@ -457,7 +529,8 @@ export function converteste(doc: Document, c: CerereConversie, indexFoaie = 0): 
     const noi = new Map<string, ElementNod>();
     for (const e of lume) {
       const nod = noduri.get(e.nod);
-      const nou = nod ? convertesteElement(e, nod, p, c, st) : null;
+      const nou = nod ? convertesteElement(e, nod, p, c, st, H) : null;
+      if (nou === 'prea-multe') return { ok: false, motiv: 'prea-multe' };
       if (nou) noi.set(e.nod, nou);
     }
     if (noi.size > 0 && impartita && c.surori !== 'piesa') return { ok: false, motiv: 'impartita' };

@@ -347,7 +347,8 @@ export function punctPe(g: Seg, t: number): Punct {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
-function derivataPe(g: Seg, t: number): Punct {
+/** Derivata segmentului după parametrul lui (ADR 0184 o folosește pentru tangentele hărții). */
+export function derivataPe(g: Seg, t: number): Punct {
   const { a, b, s } = g;
   if (s.tip === 'C') {
     const u = 1 - t;

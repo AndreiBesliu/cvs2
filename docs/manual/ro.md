@@ -1054,7 +1054,8 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 ## Modelul 3D
 %% capitol: model3d
 
-Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text) devine o formă 3D a piesei, văzută de sus.
+Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ** sau **3MF**) devine o formă 3D a
+piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
 Se taie ca un relief: în secțiunea **Tăierea**, rolul **Model 3D** (degroșarea, apoi finisarea; pe un relief se numește
 **Relief 3D**) sau doar finisarea.
@@ -1062,9 +1063,10 @@ Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare c
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
 
-**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`. Fereastra **Model 3D** are, în stânga:
-- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul nu își spune unitatea: alege-o după programul care l-a
-  scris. Alegerea se ține minte până reîncarci pagina;
+**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj` sau `.3mf`. Fereastra **Model 3D** are, în stânga:
+- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul și OBJ-ul nu își spun unitatea: alege-o după programul
+  care l-a scris. Alegerea se ține minte până reîncarci pagina. Un 3MF își scrie unitatea: modelul se citește în mm, iar
+  alegerea e oprită;
 - **Fața de sus**: care parte a modelului ajunge sus (Sus, Jos, Față, Spate, Stânga, Dreapta), cu **Rotește 90°** în jurul
   verticalei, și **Oglindește pe X** / **pe Y**;
 - **Mărimea (%)**: modelul mărit sau micșorat la fel pe toate axele;
@@ -1073,8 +1075,10 @@ reliefului.
   în plus pe o pantă de 30° (niciodată mai puțin decât modelul).
 
 În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
-mărimea așezată și câmpul (celulele). Un fișier care nu e STL, unul fără niciun triunghi cu arie sau unul peste 5 000 000
-de triunghiuri (300 MB) e refuzat, cu motivul.
+ce s-a sărit (liniile și punctele unui OBJ, suporturile unui 3MF), mărimea așezată și câmpul (celulele). Dintr-un OBJ se
+citește doar geometria (fețele cu mai mult de trei vârfuri se împart în triunghiuri); dintr-un 3MF, obiectele construcției,
+cu componentele și mutările lor. Culorile, materialele și texturile se sar. Un fișier care nu se poate citi, unul fără
+niciun triunghi cu arie sau unul peste 5 000 000 de triunghiuri (300 MB) e refuzat, cu motivul.
 
 **Importă** pune piesa pe planșă, într-un pas de anulare. Cu piesa aleasă, panoul **Proprietăți** are secțiunea **Modelul
 3D**: fișierul, triunghiurile, mărimea așezată și precizia. Rețeaua se ține în browser, lângă proiect, nu în document: pe alt
@@ -1596,7 +1600,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 %% acopera: editare.conversie, document.converteste
 
 **Convertește** (butonul cu poligonul care devine cerc, lângă Taie, în extensia barei) schimbă forma formelor alese, fără să
-le schimbe locul, numele sau operațiile. Panoul are patru blocuri, fiecare cu butonul lui:
+le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu butonul lui:
 - **Arce în locul curbelor**: fiecare curbă devine arce și linii, fără să se abată de ea mai mult decât **toleranța**
   (implicit 0,01 mm); liniile și arcele rămân. Cu **și liniile scurte care stau pe un cerc** (bifată implicit), un șir de
   linii scurte ale căror vârfuri stau pe un cerc (o polilinie dintr-un DXF) devine un arc, de cel mult o jumătate de cerc;
@@ -1606,6 +1610,14 @@ le schimbe locul, numele sau operațiile. Panoul are patru blocuri, fiecare cu b
   (implicit 5 mm), arcele și curbele rămân, iar curba nouă se leagă de ele fără frântură; colțurile ascuțite (unde drumul se
   întoarce cu peste 60°) rămân colțuri. Treptele mai mici decât de patru ori toleranța nu sunt colțuri: ca o trasare în
   trepte să devină o curbă, alege o toleranță cât treptele.
+- **Anvelopă**: formele alese se întind între două curbe-ghid, ca un text pe un arc, dar întregi. Ghidurile sunt **ultimele
+  două forme alese** (Shift + clic), fiecare o singură cale deschisă (o linie, un arc, o curbă): cea mai de jos ține marginea de
+  jos a formelor, cealaltă marginea de sus, oricare ai ales-o întâi; ghidurile rămân. **Pe lungimea ghidurilor** (implicit),
+  lățimea formelor se întinde pe toată lungimea fiecărui ghid, pornind din capătul lui din stânga; **Pe X**, fiecare punct
+  rămâne la x-ul lui și doar urcă sau coboară între ghiduri (ghidurile trebuie să meargă doar spre dreapta și să acopere
+  lățimea formelor). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
+  **toleranța** (implicit 0,01 mm); un cerc sau un dreptunghi devin căi. Cu două linii drepte și paralele, un dreptunghi
+  rămâne patru linii.
 - **În cerc**: **doar dacă e cerc** (toleranța implicită 0,1 mm), forma devine cercul care trece prin nodurile ei, dacă stă
   toată la cel mult toleranța de el: un cerc Ø100 desenat cu 64 de laturi rămâne Ø100 (laturile lui se abat de cerc cu
   0,06 mm). **Cu diametrul** dat (implicit 8 mm), orice formă închisă devine cercul acela, în centrul cutiei ei: semnele de
