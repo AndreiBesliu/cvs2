@@ -102,20 +102,37 @@ test('câmpurile: un număr în afara marginilor se întoarce în ele; cu roțil
 test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar construcția pusă e prinsă și verificată', async ({ page }) => {
   await deschide(page);
   await page.locator('#at-cg > summary').click();
-  // cutia 1 : 9: două trepte de 8 / 24; pereții de o cărămidă și una Technic, axele de 6, roțile, bucșele
+  // cutia 1 : 9: două trepte de 8 / 24; pereții de o cărămidă și una Technic, axele de 6, roțile, bucșele; implicit, cu
+  // manivela pe axul de intrare (3.Cy): axul de intrare de 7, încă o bucșă, grinda și știftul de 3 (mânerul)
   await page.locator('#at-cg-fel').selectOption('angrenaje');
   await expect(page.locator('#at-cg-fel')).toBeFocused();
   await expect(page.locator('#at-cg-raport')).toHaveValue('1:3');
-  await expect(text(page)).toHaveText('Axul de ieșire se rotește de 3 ori mai încet decât cel de intrare (o treaptă). 13 piese.');
+  await expect(page.locator('#at-cg-manivela')).toHaveValue('da');
+  await expect(page.locator('#at-cg-manivela option')).toHaveText(['Cu manivelă', 'Fără']);
+  const MANIVELA_8 = 'Manivela, pe axul de intrare, are brațul de 8 mm.';
+  await expect(text(page)).toHaveText(`Axul de ieșire se rotește de 3 ori mai încet decât cel de intrare (o treaptă). ${MANIVELA_8} 16 piese.`);
   await page.locator('#at-cg-raport').selectOption('1:9');
-  await expect(text(page)).toHaveText('Axul de ieșire se rotește de 9 ori mai încet decât cel de intrare (două trepte). 18 piese.');
+  await expect(text(page)).toHaveText(`Axul de ieșire se rotește de 9 ori mai încet decât cel de intrare (două trepte). ${MANIVELA_8} 21 de piese.`);
   await page.locator('#at-cg-raport').selectOption('1:1');
-  await expect(text(page)).toHaveText('Axul de ieșire se rotește la fel de repede ca cel de intrare, în sens opus. 13 piese.');
-  await page.locator('#at-cg-raport').selectOption('1:9');
+  await expect(text(page)).toHaveText(`Axul de ieșire se rotește la fel de repede ca cel de intrare, în sens opus. ${MANIVELA_8} 16 piese.`);
+  // cu roata de 40, pereții au două cărămizi: axul de intrare stă mai sus, deci încape brațul de 16 (3 găuri)
+  await page.locator('#at-cg-raport').selectOption('1:5');
+  await expect(text(page)).toHaveText('Axul de ieșire se rotește de 5 ori mai încet decât cel de intrare (o treaptă). Manivela, pe axul de intrare, are brațul de 16 mm. 18 piese.');
+  // fără manivelă, cutia de dinainte: 13 piese, fără fraza manivelei
+  await page.locator('#at-cg-raport').selectOption('1:3');
+  await page.locator('#at-cg-manivela').selectOption('nu');
+  await expect(text(page)).toHaveText('Axul de ieșire se rotește de 3 ori mai încet decât cel de intrare (o treaptă). 13 piese.');
   await page.locator('#at-cg-fa').click();
   await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje']);
   await expect(verificare(page)).toHaveText(BINE);
-  expect(await randuri(page)).toEqual([['Placă 4×6', 1], ['Cărămidă 1×6', 2], ['Cărămidă Technic 1×6', 2], ['Ax 6', 3], ['Bucșă ½', 6], ['Roată dințată 8', 2], ['Roată dințată 24', 2]]);
+  expect(await randuri(page)).toEqual([['Placă 3×4', 1], ['Cărămidă 1×4', 2], ['Cărămidă Technic 1×4', 2], ['Ax 5', 2], ['Bucșă ½', 4], ['Roată dințată 8', 1], ['Roată dințată 24', 1]]);
+  await page.locator('#at-cg-manivela').selectOption('da');
+  await page.locator('#at-cg-raport').selectOption('1:9');
+  await page.locator('#at-cg-fa').click();
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Cutie de angrenaje 2']);
+  await expect(verificare(page)).toHaveText(BINE);
+  expect(await randuri(page)).toEqual([['Placă 4×6', 1], ['Cărămidă 1×6', 2], ['Cărămidă Technic 1×6', 2], ['Ax 7', 1], ['Bucșă ½', 7], ['Ax 6', 2], ['Roată dințată 8', 2], ['Roată dințată 24', 2],
+    ['Grindă 2 cu găuri de ax', 1], ['Știft Technic 3', 1]]);
   // brațul de macara 4 / 9 / 45°: pivotul la 3,2 + 3 · 9,6 + 5,8 = 37,8; vârful, cu 64 · sin 45° = 45,25 mai sus și în față
   await page.locator('#at-cg-fel').selectOption('macara');
   await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 83,1 mm înălțime și 45,3 mm în față. 10 piese.');
@@ -123,13 +140,13 @@ test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar c
   await page.locator('#at-cg-unghi').press('Enter');
   await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 37,8 mm înălțime și 64 mm în față. 10 piese.');
   await page.locator('#at-cg-fa').click();
-  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Braț de macara']);
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Cutie de angrenaje 2', 'Braț de macara']);
   await expect(verificare(page)).toHaveText(BINE);
   // barca 10 × 6, elicea de 32: axul de 3; corpul, cabina, blocul, axul, elicea, bucșa
   await page.locator('#at-cg-fel').selectOption('barca');
   await expect(text(page)).toHaveText('Axul elicei are 3 știfturi; elicea stă în spatele pupei. 6 piese.');
   await page.locator('#at-cg-fa').click();
-  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Braț de macara', 'Barcă cu elice']);
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Cutie de angrenaje 2', 'Braț de macara', 'Barcă cu elice']);
   await expect(verificare(page)).toHaveText(BINE);
   await expect(page.locator('#at-m-lista li')).toHaveCount(6);
   // valorile fiecărui fel rămân cât fereastra e deschisă: înapoi la macara, unghiul e tot 0

@@ -195,7 +195,8 @@ test('cutia de angrenaje: fiecare raport, cu roțile lui pe axe la (z1 + z2) / 2
     assert.deepEqual(roti.map(i => g.piese[i]!.def.dinti), trepte.flat(), ce);
     const axe = indici(g, 'ax');
     assert.equal(axe.length, trepte.length + 1, `${ce}: un ax mai mult decât treptele`);
-    assert.equal(indici(g, 'bucsa').length, 2 * axe.length, `${ce}: câte două bucșe pe ax`);
+    // câte două bucșe pe ax și încă una, care ține manivela (3.Cy: implicit, cutia are manivelă)
+    assert.equal(indici(g, 'bucsa').length, 2 * axe.length + 1, `${ce}: câte două bucșe pe ax, plus a manivelei`);
     trepte.forEach(([z1, z2], s) => {
       const ia = roti[2 * s]!, ib = roti[2 * s + 1]!, A = centru(g, T, ia), B = centru(g, T, ib);
       aproape(Math.abs(scalar(A.n, B.n)), 1, 1e-9, `${ce}, treapta ${s + 1}: axele paralele`);

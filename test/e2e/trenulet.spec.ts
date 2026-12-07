@@ -1055,7 +1055,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1', 'Four-wheel chassis']);
   await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is in the model.');
   await expect(c.locator('#at-m-verificare')).toHaveText('Check: no piece floats and none goes into another. All the pieces hold together.');
-  for (const [fel, textul] of [['angrenaje', 'The output axle turns 3 times slower than the input one (one stage). 13 pieces.'],
+  for (const [fel, textul] of [['angrenaje', 'The output axle turns 3 times slower than the input one (one stage). The crank, on the input axle, has an arm of 8 mm. 16 pieces.'],
     ['macara', 'The pivot, 37.8 mm above the table; the tip of the arm, 83.1 mm high and 45.3 mm forward. 10 pieces.'],
     ['barca', 'The propeller axle is 3 studs long; the propeller sits behind the stern. 6 pieces.'],
     ['ventilator', 'The beam has 7 holes, the axle 3 studs; the rotor sits on the axle, in the middle of the housing. 7 pieces.']] as const) {
