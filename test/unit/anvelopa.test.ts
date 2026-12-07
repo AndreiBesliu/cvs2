@@ -93,6 +93,9 @@ test('refuzurile, cu motivul lor', () => {
   assert.deepEqual(cere([f, j, inchis]), { ok: false, motiv: 'ghid' });
   const scurt = pune('k', cale([[0, 30], [100, 30]]));
   assert.deepEqual(cere([f, j, scurt], 'x'), { ok: false, motiv: 'ghid-x' });
+  // Un ghid care acoperă doar o parte din lățimea formelor (cutia [510, 610]): tot refuzat.
+  const partial = pune('q', cale([[0, 30], [560, 30]]));
+  assert.deepEqual(cere([f, j, partial], 'x'), { ok: false, motiv: 'ghid-x' });
   const intors = pune('z', cale([[0, 30], [800, 40], [600, 50]]));
   assert.deepEqual(cere([pune('f', cale(dreptunghi, true), 0, 0), j, intors], 'x'), { ok: false, motiv: 'ghid-x' });
   const plat = pune('p', cale([[0, 0], [100, 0]]), 500, 500);
@@ -110,4 +113,21 @@ test('o piesă pusă de mai multe ori: fără alegere se refuză, cu «piesa» s
   const r = converteste(doi, { fel: 'anvelopa', alese: ['f', 'j', 's'], toleranta: 0.01, ghidare: 'lungime', surori: 'piesa' });
   assert.ok(r.ok);
   assert.equal(r.piese.length, 1);
+});
+
+test('pe o ruptură a ghidului, bucățile își iau tangenta din partea lor: harta pe bucăți rămâne linii', () => {
+  // Ghidul de jos are un colț la x = 100; cel de sus e drept. Pe X, harta e afină pe fiecare parte a colțului, deci
+  // dreptunghiul [0, 200] × [100, 200] iese din linii: latura de jos și cea de sus, rupte în două la x = 100.
+  const { dupa } = ruleaza([pune('f', cale([[0, 100], [200, 100], [200, 200], [0, 200]], true)), pune('j', cale([[0, 0], [100, 0], [200, 50]])), pune('s', cale([[0, 300], [200, 300]]))], 'x');
+  const f = dupa[0] as FormaOracol;
+  assert.ok(f.seg.every((s) => s.fel === 'L'), `doar linii; are ${f.seg.map((s) => s.fel).join('')}`);
+  assert.equal(f.seg.length, 6);
+  areVarfuri(f, [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 200, y: 50 }, { x: 200, y: 300 }, { x: 100, y: 300 }, { x: 0, y: 300 }], 'pe bucăți');
+});
+
+test('un ghid din două forme se refuză', () => {
+  const f = pune('f', cale(dreptunghi, true), 500, 500), s = pune('s', cale([[0, 20], [200, 20]]));
+  const j = pune('j', cale([[0, 0], [200, 0]]));
+  const doua: Pusa = { ...j, piesa: { ...j.piesa, radacina: { tip: 'grup', id: 'jg', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, copii: [j.piesa.radacina, { ...j.piesa.radacina, id: 'j2' }] } } };
+  assert.deepEqual(converteste(documentDin([f, doua, s]), { fel: 'anvelopa', alese: ['f', 'j', 's'], toleranta: 0.01, ghidare: 'lungime' }), { ok: false, motiv: 'ghid' });
 });

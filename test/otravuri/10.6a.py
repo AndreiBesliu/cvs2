@@ -1,6 +1,7 @@
 # Lista de otrăvuri a feliei 10.6↑a (anvelopa vectorilor; ADR 0184), 07.12.2026, alese de autor: ghidurile (orientarea, care
 # e jos, închise, monotone pe X, acoperirea), harta (u, v, jacobianul), bucățile (tangentele, abaterea, înjumătățirea,
-# rupturile ghidurilor, liniile), conversia (ghidurile scoase din forme, refuzurile, piesele puse de mai multe ori), panoul.
+# rupturile ghidurilor, liniile; A05, A15 și C05 au scăpat la prima rulare, prinse de probele noi: ghidul parțial pe X,
+# ruptura chiar pe un eșantion, ghidul din două forme), conversia (ghidurile scoase din forme, refuzurile, piesele puse de mai multe ori), panoul.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
@@ -29,6 +30,7 @@ o('A13', A, "    if (Math.abs(Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y 
 o('A14', A, "    if (lc === 0 || (peCoarda(c1) && peCoarda(c2) && intre(c1) && intre(c2))) {", "    if (lc === 0) {", 'anv', 'liniile ies cubice')
 o('A15', A, "    const x = pe(g, t), y = pe(g, t + spre);", "    const x = pe(g, t), y = pe(g, t);", 'anv', 'tangenta capătului luată chiar pe ruptură')
 o('A16', A, "  if (!c.inchis) {\n    const ultim", "  if (false) {\n    const ultim", 'anv', 'ultimul vârf al unei căi deschise lipsește')
+o('A17', A, "      if (fa === 0) { rez.push(i / N); continue; }", "      if (fa === 0) continue;", 'anv', 'o trecere chiar pe un eșantion nu taie segmentul (găsită de A15)')
 o('C01', C, "  const [jos, sus] = g1.mediaY <= g2.mediaY ? [g1, g2] : [g2, g1];", "  const [jos, sus] = [g1, g2];", 'anv', 'ordinea alegerii hotărăște care e jos')
 o('C02', C, "  const alese = new Set(c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese);", "  const alese = new Set(c.alese);", 'anv', 'ghidurile se deformează și ele')
 o('C03', C, "  if (c.alese.length < 3) return { ok: false, motiv: 'anvelopa-alese' };\n", "", 'anv', 'fără forme de deformat, nu se refuză')

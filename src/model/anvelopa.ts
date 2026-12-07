@@ -182,7 +182,9 @@ function treceriX(g: Seg, xs: readonly number[]): number[] {
   for (const xk of xs) {
     for (let i = 0; i < N; i++) {
       const fa = (X[i] as number) - xk, fb = (X[i + 1] as number) - xk;
-      if (fa === 0 || (fa < 0) === (fb < 0)) continue;
+      // Chiar pe un eșantion: acolo e trecerea (o tangentă la verticală dă două, apoi se strâng mai jos).
+      if (fa === 0) { rez.push(i / N); continue; }
+      if (fb === 0 || (fa < 0) === (fb < 0)) continue;
       let lo = i / N, hi = (i + 1) / N;
       for (let it = 0; it < 60; it++) {
         const m = (lo + hi) / 2;
@@ -191,7 +193,8 @@ function treceriX(g: Seg, xs: readonly number[]): number[] {
       rez.push((lo + hi) / 2);
     }
   }
-  return rez.filter((t) => t > 1e-9 && t < 1 - 1e-9).sort((a, b) => a - b);
+  const ts = rez.filter((t) => t > 1e-9 && t < 1 - 1e-9).sort((a, b) => a - b);
+  return ts.filter((t, i) => i === 0 || t - (ts[i - 1] as number) > 1e-12);
 }
 
 export type StareAnvelopa = { abatere: number; curbe: number; linii: number };
