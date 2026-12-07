@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **07.12, 11:39: owner-ul a pornit coliziunea cu mandrina (frezele, ADR 0392, v42) și anvelopa (tăierea, 10.6↑a, ADR
+  0184).** Completul de noapte pe `7a45f474`, verde. `7dd08839` (documentele tăierii) în `main`. La linii: 29.A↑c,
+  20.1↑e, 3.Cx-2, ADR 0392, 10.6↑a. Un câmp nou pe altă linie: v43.
 - **07.12, 10:46: liniile repornite** („ok, continua”): Abonamentele (29.A↑c, apoi d, pe emulatoare), „3D din modele”
   (20.1↑e), atelierul (3.Cx-2). Frezele și tăierea trimit propuneri, pentru owner. Relieful, în pauză. Pe test:
   `7a45f474` (154–156), proba de fum bună. Completul de noapte rulează pe `7a45f474`.

@@ -2827,6 +2827,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 07.12.2026, la prânz: **două felii noi, pornite de owner: coliziunea cu mandrina (freze) și anvelopa vectorilor
+  (tăiere)** (formularul din sesiunea principală, la propunerile celor două linii). **Frezele:** „Pornește
+  (Recommended)”: rândul 100 din prag, „Detectarea coliziunii cu mandrina (collet) și cu motorul” (etapa 21), ADR 0392
+  propus, cu întrebările lui și recomandările liniei aplicate (refuz, cu „Exportă oricum” doar pentru 2D; mandrina
+  cilindru, cu conul la alegere), apoi codul; oracolul independent întâi; G-code-ul rămâne octet cu octet, iar
+  „ocolirea” nu se face acum. **Documentul v42 e al frezelor** (lungimea liberă pe copia frezei din proiect); un câmp
+  nou pe altă linie ia v43. Rândul 105 (modelul mai înalt decât freza, din felii) nu pornește. **Tăierea:** „Pornește cu
+  recomandările”: rândul 28, partea vectorilor, deformarea în anvelopă (felia 10.6↑a, ADR 0184): formele alese întinse
+  între două curbe, liniar sau pe lungime, în workerul CAM, sub o toleranță; ADR-ul și codul, cu recomandările liniei
+  aplicate, fără să aștepte răspunsurile; programul rămâne octet cu octet; oracolul independent întâi. 10.6↑b (textul în
+  anvelopă) după a; c (anvelopa pe relief), nu. Tot atunci: mărunțișul recenziei lui 10.5↑b-2 (`d4aea59`, doar
+  documente) unit în `main` (`7dd08839`); completul de noapte pe `7a45f474`, verde (47794914955).
 - 07.12.2026, la prânz: **liniile pornesc ce nu cere decizia owner-ului** („ok, continua”, în sesiunea principală, după
   raportul unirilor 154–156, care spunea că nicio linie n-are o felie de unit). Sesiunea principală le-a scris la 10:50:
   **Abonamentele**, 29.A↑c (webhook-ul și callable-ul `abonament`, dreptul cu nivelul), apoi 29.A↑d (fila Abonamente din
