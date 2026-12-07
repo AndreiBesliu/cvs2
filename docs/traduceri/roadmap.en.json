@@ -489,6 +489,10 @@
       "ro": "Fereastra trasării, refăcută",
       "en": "The trace window, redone"
     },
+    "1108643adbe9d8d5": {
+      "ro": "Cota de probă din Setări, lipită de marginea secțiunii",
+      "en": "The sample dimension in Settings, stuck to the section’s edge"
+    },
     "111a27f929cdd404": {
       "ro": "**Versiunile proiectului deschis și „Deschide ca proiect nou”** (fără mașină; ADR 0370 §5, „Implementarea (15.C↑c)”; pe `wip/15.C-proiecte-c`, peste 15.C↑b). Fiecare salvare își scrie nota în lista proiectelor: clipa și acțiunea în timpul căreia s-a scris documentul; notele se țin cât versiunile (20). Pe proiectul filei, butonul „Versiunile” le arată, cea mai nouă sus, cu „cea de acum”; „Deschide ca proiect nou” aduce o versiune veche alături, prin ușa documentului, fără să atingă proiectul. Otrăvurile 41 / 41 (una, prinsă după proba întărită). Pornirea +0,1 kB, totalul +1,0 kB.",
       "en": "**The versions of the open project and “Open as a new project”** (no machine; ADR 0370 §5, “Implementarea (15.C↑c)”; on `wip/15.C-proiecte-c`, over 15.C↑b). Every save writes its note into the projects list: the moment and the action during which the document was written; the notes are kept as long as the versions (20). On the tab's project, the “Versions” button shows them, newest on top, with “the current one”; “Open as a new project” brings an old version alongside, through the document door, without touching the project. Mutations 41 / 41 (one, caught after the test was strengthened). Startup +0.1 kB, total +1.0 kB."
@@ -4560,6 +4564,10 @@
     "aa8b2a040d1d8ef3": {
       "ro": "Unitatea implicită a unui WMF fără antet placeable (ADR 0117, întrebarea 1: implicit 1/96 țol, ca LibreOffice; sau mm, ca la un DXF fără unități) și un WMF real din programele tale (CorelDRAW, ArtCAM, AutoCAD), de încercat pe instanța de test",
       "en": "The default unit of a WMF without a placeable header (ADR 0117, question 1: 1/96 inch by default, as in LibreOffice; or mm, as for a DXF without units) and a real WMF from your programs (CorelDRAW, ArtCAM, AutoCAD), to try on the test instance"
+    },
+    "aad968f083a9d313": {
+      "ro": "**Cota de probă din Setări, lipită de marginea secțiunii** (fără mașină; ADR 0330, „3.Bh-2”; în sesiunea principală, pe `wip/3.Bh-2-proba`; din recenzia independentă a lui 3.Bh, rularea 47855782226). Cu derularea mutată în secțiune, `top`-ul cotei de probă (socotit pentru cutie) o lăsa tăiată cu 16 px; acum `top: 0`. **Proba:** `setari.inaltime.spec.ts` cere cota întreagă și lipită sus, cu secțiunea derulată până jos (căzută cu 13,5 px pe codul de dinainte); probele Setărilor și ale cotei de probă, 17 / 17. **Otrăvurile:** H07 și H08 din `3.Bh.py`, 2 / 2.",
+      "en": "**The sample dimension in Settings, stuck to the section’s edge** (no machine; ADR 0330, “3.Bh-2”; in the main session, on `wip/3.Bh-2-proba`; from the independent review of 3.Bh, run 47855782226). With the scrolling moved into the section, the sample dimension’s `top` (worked out for the box) left it cut off by 16 px; now `top: 0`. **Tests:** `setari.inaltime.spec.ts` asks for the dimension whole and stuck at the top, with the section scrolled to the bottom (failing by 13.5 px on the code before); the Settings and sample-dimension tests, 17 / 17. **Poisons:** H07 and H08 from `3.Bh.py`, 2 / 2."
     },
     "aaecd83ed925afa1": {
       "ro": "Litofania",
