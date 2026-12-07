@@ -20186,3 +20186,12 @@ corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
 - Corpusul întâi (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate; martorii `trimesh` și ElementTree), apoi
   `model3d.formate.test.ts` și `model3d.formate.spec.ts` (3 / 3). `.gitattributes`: `*.obj` și `*.3mf` binare (finalurile
   CRLF ale fixturii rămân). Otrăvurile 21 / 21. Pornirea +0, totalul 1 113,1 / 1 200.
+
+## 2026-12-07 — Sesiunea principală: unirile 158–162 și 3.Bh (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua”; cererea owner-ului despre fereastra Setări.
+**Started:** 07.12, 13:01. **Completed:** 07.12, 15:35.
+
+- **`61b0ba5a`** (10.6↑a), **`c08d084e`** (3.Cx-2), **`73ac3a8b`** (stiva: 3.Bh, 29.A↑c-3, 20.1↑e), pe completele lor.
+- 3.Bh, scrisă aici: proba întâi (căzută pe codul de dinainte), otrăvurile 4 / 4.
+- Recenziile: 47834292840 (10.6↑a, un lucru important, întors liniei), 47849413130 (3.Cx-2, curată); trei rulează.
