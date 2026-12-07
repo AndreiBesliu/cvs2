@@ -20271,3 +20271,15 @@ o observație. […] Raportează 10.6↑a-2 ca un commit, cu porțile verzi. Dup
 
 - Ghidul de jos, după media lui y pe lungime (trapezele tabelului); pe X, ghidul vertical în lățimea formelor refuzat cu
   `ghid-x`; ghidurile scoase din întrebarea surorilor. Probele întâi (`anvelopa.recenzie.test.ts`), otrăvurile R01–R06.
+
+## 2026-12-07 — 21.A↑c-3: tăișul operațiilor 3D scutite, judecat și când simularea refuză programul (Model: Claude Opus 5.5)
+
+**Prompt (de la sesiunea principală):** „Recenzia (47886163259, 2,00 $) a găsit însă un lucru important, care atinge invarianta
+mașinii. **Repară-l întâi, ca 21.A↑c-3, cu proba întâi:** **Când simularea refuză programul, operația 3D scutită iese fără
+nicio judecată.** […] Un singur commit raportat, din `main` de acum, cu porțile verzi.”
+
+**Started:** 07.12 18:15. **Completed:** 07.12 18:55.
+
+- `coliziuniFoii` spune dacă s-a judecat; orice drum fără judecată judecă tăișul operațiilor scutite ca azi (ADR 0392 §5).
+- Probele întâi (`coliziune.tais3d.test.ts`): elicea cu V lângă finisarea bolului (căzută pe codul de dinainte), degroșarea
+  judecată exact la export (mărunțișul recenziei). Otrăvurile `21.A-c3.py`, 5 / 5; ancorele mutate din c-1 și c-2, prinse.

@@ -112,8 +112,9 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 | 21.A↑b-3 | Setări › Mandrina și motorul (ținute în browser, `cncvs2.mandrina`) | nu |
 | 21.A↑c-1 | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”, „Toate foile”), manualul, e2e | nu (programul, octet cu octet) |
 | 21.A↑c-2 | Tăișul exact pe relief și model (§5): coada judecată în locul refuzului tăișului; proba e2e pe relief, fără „Exportă oricum” | nu (programul, octet cu octet) |
+| 21.A↑c-3 | Tăișul operațiilor scutite, judecat ori de câte ori judecata exactă nu se poate face (și cu mașina, pe un program pe care simularea nu-l primește); judecata exactă pe degroșare, probată la export (recenzia 47886163259) | nu (programul, octet cu octet) |
 
-## Implementarea (21.A↑a, 21.A↑b-1…b-3, 21.A↑c-1, 21.A↑c-2)
+## Implementarea (21.A↑a, 21.A↑b-1…b-3, 21.A↑c-1…c-3)
 
 - **21.A↑a** (07.12): oracolul independent `test/oracles/coliziune.ts`, apoi judecata pură `src/sim/coliziune.ts` (§2), fără
   interfață.
@@ -144,6 +145,14 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
   iar una fără cheie (banca de burghie) o scoate, deci mutările de după ea se judecă pesimist. Lucrarea (`programDinDocument`)
   le scutește, deci „Arată traseul”, timpul și vederea 3D nu le mai refuză; exportul le judecă exact cu coada (§2). Un export
   fără mașină în cerere (un apel vechi) judecă din nou tăișul lor ca azi (`frezeDocument`), ca nimic să nu treacă nejudecat.
+- **21.A↑c-3** (07.12, recenzia 47886163259): c-2 judeca din nou tăișul operațiilor scutite doar fără mașină în cerere. Cu
+  mașina, un program pe care simularea nu-l primește (o elice cu V pe aceeași foaie, `src/sim/program.ts`) lăsa judecata
+  coliziunii fără verdict, iar exportul mergea mai departe ca și cum n-ar fi atins nimic: finisarea scutită ieșea nejudecată.
+  Acum `coliziuniFoii` spune dacă s-a judecat, iar orice drum fără judecată (fără mașină, fără freze cu lungimea liberă, program
+  nesimulabil) judecă tăișul ca azi. Regula din §5 rămâne: tăișul unei operații 3D e scutit doar cât coada ei se judecă exact.
+  Proba: elicea cu V lângă finisarea bolului (refuzul tăișului, cu mașina dată), cu martorul cu tăișul de 3; degroșarea, judecată
+  exact la export (marja 0,2 trece; marja de pornire, 1, și tăișul de 0,5, refuz neconfirmabil: degroșarea coboară la 1,593, iar
+  cu marja 1 coada de la vârf + 0,5 stă sub lemnul trecerii dinainte).
 
 ## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
 
