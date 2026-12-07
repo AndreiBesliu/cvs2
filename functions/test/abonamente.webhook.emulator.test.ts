@@ -44,10 +44,14 @@ class StripeFals implements PortStripeWebhook {
   }
 }
 
-const sub = (o: Partial<AbonamentStripe> = {}): AbonamentStripe => ({
-  id: 'sub_1', client: 'cus_om', uid: null, stare: 'active', produs: 'prod_pro', perioada: 'an',
-  perioadaDe: t - ZI_MS, perioadaPana: t + 364 * ZI_MS, anulatLaCapat: false, ...o,
-});
+/** Capetele perioadei în secunde, ca Stripe (`ms` le dă în milisecunde, pentru lizibilitate). */
+const sub = (o: Partial<AbonamentStripe> & { readonly de?: number; readonly pana?: number } = {}): AbonamentStripe => {
+  const { de = t - ZI_MS, pana = t + 364 * ZI_MS, ...rest } = o;
+  return {
+    id: 'sub_1', client: 'cus_om', uid: null, stare: 'active', produs: 'prod_pro', perioada: 'an',
+    perioadaDeS: de / 1000, perioadaPanaS: pana / 1000, anulatLaCapat: false, ...rest,
+  };
+};
 
 const semnat = (corp: string, laMs = t): string => {
   const ts = Math.floor(laMs / 1000);
@@ -134,7 +138,7 @@ test('ordinea inversă: un eveniment vechi venit după anulare scrie starea de a
 
 test('omul găsit după clientul Stripe când evenimentul nu-l spune; plata eșuată ține grația de la începutul perioadei', async () => {
   const s = new StripeFals();
-  s.abonamente.set('sub_1', sub({ stare: 'past_due', perioadaDe: t - 12 * 3600_000 }));
+  s.abonamente.set('sub_1', sub({ stare: 'past_due', de: t - 12 * 3600_000 }));
   const r = await trimite(eveniment('evt_f', 'invoice.payment_failed', { customer: 'cus_om', subscription: 'sub_1' }), s);
   assert.equal(r.status, 200);
   const c = await cont();
@@ -162,7 +166,7 @@ test('un produs din afara catalogului: refuzat, nimic în cont; evenimentul țin
   assert.equal((await evenimentTinut('evt_c2'))?.['rezultat'], 'produs-necunoscut');
 });
 
-test('un abonament vechi, anulat, nu calcă peste cel nou; unul nou, existent, îl înlocuiește pe cel vechi', async () => {
+test('un abonament vechi, anulat, nu calcă peste cel nou; unul nou îl înlocuiește pe cel ținut doar când acela nu mai e viu în Stripe', async () => {
   const s = new StripeFals();
   s.abonamente.set('sub_nou', sub({ id: 'sub_nou', produs: 'prod_atelier', perioada: 'luna' }));
   await trimite(checkout('evt_n', 'om', 'sub_nou'), s);
@@ -173,6 +177,8 @@ test('un abonament vechi, anulat, nu calcă peste cel nou; unul nou, existent, �
   assert.equal(c['stripe'].abonament, 'sub_nou');
   assert.equal(c['abonament'].nivel, 'atelier');
   assert.equal((await evenimentTinut('evt_v'))?.['rezultat'], 'alt-abonament');
+  // Contul încă spune „sub_nou, activ”, dar în Stripe e anulat (evenimentul anulării n-a sosit încă): sub_3 îl înlocuiește.
+  s.abonamente.set('sub_nou', sub({ id: 'sub_nou', produs: 'prod_atelier', perioada: 'luna', stare: 'canceled' }));
   s.abonamente.set('sub_3', sub({ id: 'sub_3', produs: 'prod_hobby' }));
   await trimite(checkout('evt_3', 'om', 'sub_3'), s);
   c = await cont();
@@ -231,4 +237,35 @@ test('un preț cu alt interval decât luna sau anul: refuzat ca din afara catalo
   await trimite(checkout(), s);
   assert.equal((await cont())['abonament'], undefined);
   assert.equal((await evenimentTinut('evt_c1'))?.['rezultat'], 'produs-necunoscut');
+});
+
+test('perioada vine de la Stripe în secunde: în cont, momentul exact (nici 1970, nici anul 58 000)', async () => {
+  const s = new StripeFals();
+  s.abonamente.set('sub_1', sub({ perioadaDeS: 1_796_000_000, perioadaPanaS: 1_798_592_000 }));
+  await trimite(checkout(), s);
+  const c = await cont();
+  assert.equal((c['abonament'].perioadaDe as Timestamp).toMillis(), 1_796_000_000_000);
+  assert.equal((c['abonament'].perioadaPana as Timestamp).toMillis(), 1_798_592_000_000);
+  assert.equal(new Date(c['drept'].pana as number).getUTCFullYear(), 2026);
+});
+
+test('două abonamente vii ale aceluiași cont: contul rămâne pe cel ținut, fără să sară; dublura e în jurnalul erorilor', async () => {
+  const s = new StripeFals();
+  s.abonamente.set('sub_A', sub({ id: 'sub_A' }));
+  s.abonamente.set('sub_B', sub({ id: 'sub_B', produs: 'prod_hobby', perioada: 'luna' }));
+  await trimite(checkout('evt_a', 'om', 'sub_A'), s);
+  await trimite(checkout('evt_b', 'om', 'sub_B'), s);
+  await trimite(eveniment('evt_a2', 'invoice.paid', { customer: 'cus_om', subscription: 'sub_A' }), s);
+  await trimite(eveniment('evt_b2', 'customer.subscription.updated', { id: 'sub_B', customer: 'cus_om' }), s);
+  const c = await cont();
+  assert.equal(c['stripe'].abonament, 'sub_A');
+  assert.equal(c['abonament'].nivel, 'pro');
+  assert.equal((await evenimentTinut('evt_b'))?.['rezultat'], 'abonament-dublu');
+  assert.equal((await evenimentTinut('evt_b2'))?.['rezultat'], 'abonament-dublu');
+  const erori = await db.collection('errorLogs').get();
+  assert.ok(erori.docs.some((d) => JSON.stringify(d.data()).includes('sub_B')), 'dublura e în jurnal');
+  // sub_A anulat (owner-ul o rezolvă): următorul eveniment al lui sub_B îl pune în cont.
+  s.abonamente.set('sub_A', sub({ id: 'sub_A', stare: 'canceled' }));
+  await trimite(eveniment('evt_b3', 'invoice.paid', { customer: 'cus_om', subscription: 'sub_B' }), s);
+  assert.equal((await cont())['stripe'].abonament, 'sub_B');
 });
