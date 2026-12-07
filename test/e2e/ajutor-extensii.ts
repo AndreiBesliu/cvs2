@@ -8,15 +8,22 @@ import { expect, type Page } from '@playwright/test';
  * lucrează de două ori; un cadru în care niciun clic nu ajunge pică tot. Butonul trebuie să rămână același element după clic
  * (un buton redesenat pierde semnul și ar primi al doilea clic).
  *
+ * Cauza, văzută pe 07.12 (3.Cu-4): până se desenează din nou cadrul reapărut, Chrome dă clicul paginii cvs2, pe elementul
+ * `iframe`, nu cadrului; un clic dat imediat după fila se pierde așa în 79 din 80 de cazuri. `reapare`, dacă e dat, e gestul
+ * care aduce fereastra înapoi: semnul se pune înaintea lui, cât cadrul e ascuns, deci proba poate forța ordinea rea (un clic
+ * chiar după fila) fără ca un clic ajuns să mai primească unul.
+ *
  * Folosit la orice clic în cadru care urmează imediat după `[data-extensii="fila"]` (a doua cădere, pe 07.11, a fost
- * `extensii.spec.ts`, la „eroare”, în rularea 42413819492).
+ * `extensii.spec.ts`, la „eroare”, în rularea 42413819492; a treia, pe 07.12, `imprimanta.easy3draw.spec.ts:83`, care nu-l
+ * folosea).
  */
-export async function clicDupaReaparitie(page: Page, selector: string): Promise<void> {
+export async function clicDupaReaparitie(page: Page, selector: string, reapare?: () => Promise<void>): Promise<void> {
   const b = page.frameLocator('iframe.cadru-extensie').locator(selector);
   await b.evaluate((e) => {
     e.removeAttribute('data-clic-primit');
     e.addEventListener('click', () => { e.setAttribute('data-clic-primit', ''); }, { once: true });
   });
+  if (reapare) await reapare();
   await expect(async () => {
     if (await b.getAttribute('data-clic-primit') === null) await b.click({ timeout: 5000 });
     await expect(b).toHaveAttribute('data-clic-primit', '', { timeout: 2000 });

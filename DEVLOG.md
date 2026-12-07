@@ -20283,3 +20283,17 @@ nicio judecată.** […] Un singur commit raportat, din `main` de acum, cu porț
 - `coliziuniFoii` spune dacă s-a judecat; orice drum fără judecată judecă tăișul operațiilor scutite ca azi (ADR 0392 §5).
 - Probele întâi (`coliziune.tais3d.test.ts`): elicea cu V lângă finisarea bolului (căzută pe codul de dinainte), degroșarea
   judecată exact la export (mărunțișul recenziei). Otrăvurile `21.A-c3.py`, 5 / 5; ancorele mutate din c-1 și c-2, prinse.
+
+## 2026-12-07 — Felia 3.Cu-4: proba instabilă din 3.Cu-2, reparată la cauză (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (07.12): „o probă instabilă a liniei tale, găsită de linia „3D din modele”:
+`test/e2e/imprimanta.easy3draw.spec.ts:83` (3.Cu-2) cade local de 1 din 8 ori pe `origin/main` curat […] Caută cauza (o cursă,
+nu o așteptare mai lungă), reprodu-o forțând ordinea rea, apoi repar-o cu proba întâi, ca felie mică (3.Cu-4), din `main`.”
+**Started:** 07.12, 16:15. **Completed:** 07.12, 16:33 (ora României).
+
+- **Cauza:** clicul dat chiar după ce fereastra extensiei reapare ajunge la pagina cvs2 (pe elementul `iframe`), nu la cadru,
+  până se desenează din nou cadrul (alt proces); văzut cu ascultători pe pagină și în cadru. Ajutorul pentru cursa asta,
+  `clicDupaReaparitie` (07.11), exista; proba din 3.Cu-2 nu-l folosea.
+- **Ordinea rea, forțată:** un clic imediat după fila se pierde în 79 din 80 de cazuri; proba de dinainte, cu el, cade 6 din 6.
+- **Reparația (doar probe):** proba trece prin ajutor, care primește gestul care aduce fereastra (`reapare`); 90 / 90 pe fișier.
+- **Otrăvurile:** `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat); E02 și E03 din `3.Cu-2.py`, rulate din nou, prinse.

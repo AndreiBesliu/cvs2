@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { impacheteaza, scrieZip } from '../../scripts/impacheteaza-extensie.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
+import { clicDupaReaparitie } from './ajutor-extensii.ts';
 import { eroriJurnal } from './ajutor-jurnal.ts';
 
 /**
@@ -85,14 +86,21 @@ test('cu fereastra Imprimanta deschisă înainte (ținută montată), fiecare tr
     'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
     STOCARE,
   ]);
+  // Mijlocul butonului, cât cadrul se vede: ordinea rea se forțează mai jos, cu un clic acolo.
+  const b = (await cadru(page).locator('[data-salut="imprimanta"]').boundingBox())!;
   // fereastra Imprimanta, deschisă o dată: de acum rămâne montată, ascunsă cât e alta în față
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   await expect(page.getByTestId('imprimanta')).toBeVisible();
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
   for (let i = 0; i < 2; i++) {
-    await page.getByTestId('fila-extensie').click();
-    await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
-    await cadru(page).locator('[data-salut="imprimanta"]').click();
+    // Clicul, chiar după ce fereastra extensiei reapare (`clicDupaReaparitie`, 3.Cu-4). Ordinea rea se forțează la fiecare
+    // rulare: întâi un clic pe buton imediat după fila, care, dat înainte ca cadrul să se deseneze din nou, ajunge la pagina
+    // cvs2, nu la cadru (aproape mereu; când ajunge, fereastra trece deja la Imprimanta). Clicul se repetă doar dacă n-a
+    // ajuns, deci butonul lucrează o singură dată.
+    await clicDupaReaparitie(page, '[data-salut="imprimanta"]', async () => {
+      await page.getByTestId('fila-extensie').click();
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    });
     // extensia de probă adaugă câte un rând pe clic
     await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText(Array.from({ length: i + 1 }, () => 'imprimanta: deschis'));
     const d = page.getByTestId('imprimanta-felie');
