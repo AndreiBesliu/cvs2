@@ -90,6 +90,8 @@ test('un nivel nou: id liber, ascuns, fără nume și fără preț: greșelile j
 test('capabilitățile: bifate în ordinea catalogului din cod, oricum ar fi bifate', () => {
   const n = CATALOG.niveluri[0]!;
   assert.deepEqual(cuCapabilitate(cuCapabilitate(n, 'cloud', true), 'desen', false).capabilitati, ['cam', 'export-gcode', 'export-vectori', 'masina', 'cloud']);
+  const doua = { ...n, capabilitati: ['desen', 'cloud'] as const };
+  assert.deepEqual(cuCapabilitate(doua, 'cam', true).capabilitati, ['desen', 'cam', 'cloud'], 'una bifată la urmă intră la locul ei');
 });
 
 test('o reducere nouă: procentul ca întreg, suma în euro, ziua de sfârșit și folosirile; codul în majuscule', () => {
