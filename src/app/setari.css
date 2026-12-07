@@ -2,10 +2,11 @@
    dreapta; sub 40 rem, secțiunile stau deasupra, pe un rând. Culorile textului sunt cele derivate ale temei (`--t`,
    `--t-slab`), deci contrastul ține în ambele teme. */
 /* Înălțimea e aceeași pe orice secțiune (felia 3.Bh, cererea owner-ului din 07.12): titlul, lista secțiunilor și „Închide”
-   stau pe loc, iar doar secțiunea aleasă se derulează, înăuntrul ei. Pe un ecran scund, cutia ia cât încape. */
+   stau pe loc, iar doar secțiunea aleasă se derulează, înăuntrul ei. Pe un ecran scund, înălțimea maximă a dialogurilor
+   (`.dialog-cutie`, ecranul fără 2 rem) o strânge cât încape. */
 .dialog-cutie.dialog-setari {
   width: min(52rem, calc(100vw - 2rem));
-  height: min(46rem, calc(100vh - 2rem));
+  height: 46rem;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
@@ -14,7 +15,6 @@
 .setari-corp {
   display: grid;
   grid-template-columns: 10rem 1fr;
-  grid-template-rows: minmax(0, 1fr);
   gap: var(--sp-4);
   min-height: 0;
 }
