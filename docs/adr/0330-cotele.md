@@ -1051,3 +1051,18 @@ centrului, „245,24”, adică 283,17 · cos 30°, cu linia rămasă orizontal�
   legate (setarea implicită); cu setarea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza (§4 de mai sus;
   fraza condiționată, din recenzia independentă a lui 10.4↑n-2, rularea 47530658637). Proba:
   `cote.cerc.spec.ts`, căzută pe aplicația dinainte; otrăvurile: `test/otravuri/10.4n-2.py`.
+
+## Cererea owner-ului din 07.12.2026 și implementarea (3.Bh)
+
+Owner-ul, în sesiunea principală, cu trei capturi ale ferestrei Setări (Bara, Pânza, Cotele): „ma deranjeaza cand
+fereastra asta isi tot schimba inaltimea atat de mult, face navigarea foarte aiurea. vreau sa aiba inaltime fixa”. Până
+atunci, cutia ferestrei urma secțiunea aleasă: scundă la Pânza, cât ecranul la Cotele, unde se derula toată, cu lista
+secțiunilor și „Închide” cu ea.
+
+Acum fereastra (§6) are aceeași înălțime pe orice secțiune: 46 rem, strânsă pe un ecran scund de înălțimea maximă a
+dialogurilor (ecranul fără 2 rem). Titlul, lista secțiunilor și „Închide” stau pe loc; doar secțiunea aleasă se
+derulează, înăuntrul ei. Pe telefon, lista vine deasupra, pe un rând, iar secțiunea se derulează sub ea. Doar CSS-ul
+ferestrei s-a schimbat (`src/app/setari.css`); setările, textele și documentul, neatinse. Proba:
+`test/e2e/setari.inaltime.spec.ts` (aceeași cutie și același loc al listei pe toate secțiunile, dus și întors; cutia
+însăși nu se derulează; „Închide” în ecran; Cotele se derulează în ele; la 1280 × 800, 1920 × 1080, 1280 × 640 cu fontul
+lat și 390 × 844), căzută pe aplicația dinainte; otrăvurile: `test/otravuri/3.Bh.py`.
