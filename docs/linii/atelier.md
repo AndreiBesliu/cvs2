@@ -59,8 +59,9 @@ motivul lui; mărunțișul recenziei lui 3.Cx; 18.62.0), la „ok, continua” a
 **3.Cu-4 (proba instabilă `imprimanta.easy3draw.spec.ts:83`, din 3.Cu-2, reparată la cauză; doar probe), la cererea sesiunii
 principale (07.12); unită în `main` (unirea 166, `e70a2ac4`).** **3.Cy (manivela cutiei de angrenaje gata; ADR 0284, ce n-a
 intrat la 3.Ci; 18.63.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12).** **3.Cz (podul cu arce, a șasea construcție gata;
-ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3.Cy.** Versiunea următoare a pachetului:
-18.65.0._
+ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3.Cy; unite în `main` (unirea 172, `f997d851`).**
+**3.Cy-2 (brațul manivelei ține seama și de axul vecin: la 1 : 15, de 8; 18.65.0), la cererea sesiunii principale (08.12),
+după recenzia 47943573318.** Versiunea următoare a pachetului: 18.66.0._
 
 ## Numerele liniei
 
@@ -89,6 +90,7 @@ ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3
 | 3.Ck | Balamaua și placa turnantă | despărțite de 3.Cd; pornite pe 26.11 cu jocul din calibrare (de verificat la tipărire): 3.Ck-1 (placa turnantă) și 3.Ck-2 (balamaua), gata (26.11) |
 | 3.Cl | Decorațiunile de Crăciun (ADR 0285) | 3.Cl-1 (fulgul, steaua, brăduțul) și 3.Cl-2 (globul, relieful pe două înălțimi), gata (25.11); 3.Cl-3 (ornamentul cu nume) și 3.Cl-4 (brăduțul LEGO), gata (26.11) |
 | 3.Cy | Manivela cutiei de angrenaje (lăsată la 3.Ci) | gata (07.12): pe axul de intrare, cu brațul cât încape deasupra mesei; „Fără” dă cutia de dinainte |
+| 3.Cy-2 | Brațul manivelei, și după axul vecin (recenzia 47943573318) | gata (08.12): la 1 : 15, de 8; manivela rotită o tură întreagă, probată față de toate piesele |
 | 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile rămâne |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
@@ -1362,4 +1364,27 @@ ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3
 - **Exemplul de fel necunoscut dintr-o probă nu e un nume pe care linia l-ar putea folosi** („pod” era exemplul; acum
   „tunel”).
 - **Numele unei construcții gata are mai mult de trei litere** (proba o cere: „Pod” n-ar trece; „Pod cu arce” spune și ce e).
+
+## 3.Cy-2, gata (08.12, în cloud): brațul manivelei, și după axul vecin (recenzia 47943573318)
+
+- **De ce felia aceasta:** recenzia independentă a lui 3.Cy a găsit că la 1 : 15 manivela se blochează după un sfert de
+  tură: axul vecin stă la 16 mm și iese 8 mm în față, iar brațul de 16, ales doar după masă, trecea prin capătul lui. Cerută
+  de sesiunea principală, cu prioritate; secțiunea „Implementat (3.Cy-2)” din ADR 0284.
+- **Ce face:** brațul e cel mai lung (2 sau 3 găuri) care, rotit, rămâne la 1 mm de masă și de cercul celui mai apropiat ax
+  vecin (raza colțului crucii, 2,531): la 1 : 15, de 8; la celelalte rapoarte, ca înainte.
+- **Unde e:** motorul, ramura `angrenaje` a lui `constructieGata` (`rAx`, `vecin`, `incape`).
+- **Probele:** unitare, `trenulet.sabloane.manivela.test.ts` (un test nou, scris întâi și văzut căzând la 1 : 15: calea
+  măturată de manivelă față de vârfurile celorlalte piese, apoi manivela rotită din 2° în 2° față de fiecare piesă, pe plase,
+  cu judecata motorului; fiecare prinde singură greșeala), plus distanța la axul vecin în testul cotelor; în browser, 1 : 15
+  cu brațul de 8.
+- **Otrăvurile:** `3.Cy-2.py`, 8 / 8 (plus martorul, scăpat), din prima; M15 și M16 din `3.Cy.py`, mutate și prinse.
+- **Easy 3Draw 18.65.0** (612 934 octeți). Versiunea următoare: 18.66.0.
+
+### Reguli și capcane (3.Cy-2)
+
+- **O piesă care se mișcă (o manivelă, o roată, o balama) se probează mișcată față de toate piesele construcției, nu doar față
+  de masă:** proba lui 3.Cy rotea manivela doar față de masă, iar recenzia a găsit axul vecin. Calea măturată se judecă pe
+  hârtie, iar mișcarea, pe plase, cu judecata motorului (`seCiocnesc`), în pași mici.
+- **Un ax care se rotește ocupă cercul colțului crucii** (√(2,375² + 0,875²) ≈ 2,531), nu doar crucea de pe plasă: o probă
+  pe plasa statică vede o singură orientare a lui.
 

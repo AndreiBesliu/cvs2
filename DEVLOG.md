@@ -20367,3 +20367,18 @@ raportat, cu porțile verzi; documentul rămâne v41.”
 - **Probele, scrise întâi:** unitare 3, e2e în panou și în engleză; listele de feluri din probele vechi, la zi.
 - **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; V01, A02 din `3.Cn.py`, mutate și prinse.
 - **Easy 3Draw 18.64.0** (612 792 octeți); împinsă după unirea lui 3.Cy.
+
+## 2026-12-08 — Felia 3.Cy-2: brațul manivelei, și după axul vecin (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia independentă a lui 3.Cy (47943573318): la 1 : 15, manivela nu face
+o tură întreagă; de reparat ca 3.Cy-2, cu prioritate.
+
+**Started:** 08.12 01:27. **Completed:** 08.12 01:55.
+
+- **Cauza:** brațul se alegea doar după masă; la 1 : 15, axul vecin e la 16 mm și iese 8 mm în față, deci brațul de 16
+  trecea prin capătul lui. Proba judeca tura întreagă doar față de masă.
+- **Reparația:** brațul, cel mai lung care rămâne la 1 mm și de cercul axului vecin (raza colțului crucii): la 1 : 15, de 8.
+- **Probele, scrise întâi și văzute căzând la 1 : 15:** calea măturată față de vârfurile celorlalte piese; manivela rotită
+  din 2° în 2° față de fiecare piesă, pe plase; în panou, 1 : 15 cu brațul de 8.
+- **Otrăvurile:** `3.Cy-2.py`, 8 / 8 (plus martorul, scăpat); M15, M16 din `3.Cy.py`, mutate și prinse.
+- **Easy 3Draw 18.65.0** (612 934 octeți); aplicația, neschimbată.
