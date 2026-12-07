@@ -1348,7 +1348,8 @@ ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3
 - **Probele:** unitare, `trenulet.sabloane.pod.test.ts` (3, scrise întâi și văzute căzând); listele de feluri din
   `trenulet.sabloane.test.ts` și `trenulet.sabloane.ventilator.test.ts`, la zi; în browser, `trenulet.sabloane.spec.ts` (un
   test nou), văzut căzând pe atelierul de dinainte; engleza, în `trenulet.spec.ts`.
-- **Otrăvurile:** `3.Cz.py` (rezultatul, mai jos); ancorele V01 și A02 din `3.Cn.py`, mutate pe lista nouă de feluri.
+- **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; ancorele V01 și A02 din `3.Cn.py`, mutate pe lista
+  nouă de feluri și rulate din nou: prinse. Privit pe randare: arcele dedesubt, puntea, parapetul pe margini.
 - **Easy 3Draw 18.64.0** (612 792 octeți). Versiunea următoare: 18.65.0.
 - **Ce mai e deschis, la cuvântul owner-ului:** macaraua pe șenile, contactul fără prindere în verificare, o construcție
   gata salvată ca șablon; tipăririle din coada lui.

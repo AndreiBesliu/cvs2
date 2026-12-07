@@ -20320,3 +20320,16 @@ raportat, cu porțile verzi; documentul rămâne v41.”
 - **Probele, scrise întâi:** unitare 3 (cotele pe hârtie, mânerul, masa, amprentele), e2e în panou și în engleză.
 - **Otrăvurile:** `3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima; M17, M18, M24 din `3.Ci.py`, mutate și prinse.
 - **Easy 3Draw 18.63.0** (611 896 octeți); aplicația, neschimbată.
+
+## 2026-12-07 — Felia 3.Cz: podul cu arce, construcție gata (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (repetat după 3.Cy).
+
+**Started:** 07.12 22:10. **Completed:** 07.12 22:30.
+
+- **De ce:** prima dintre „alte construcții” lăsate la 3.Ci (un pod, o macara pe șenile), din arcul din 3.Cd; fără ADR nou.
+- **Ce face:** al șaselea fel din „Construcții gata”, „Pod cu arce”: arcele 1 × n alăturate, puntea n × W, parapetul pe
+  margini; lungimea, lățimea, înălțimea arcelor și bolta; ce iese pe hârtie: deschiderea, înălțimea sub boltă, puntea.
+- **Probele, scrise întâi:** unitare 3, e2e în panou și în engleză; listele de feluri din probele vechi, la zi.
+- **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; V01, A02 din `3.Cn.py`, mutate și prinse.
+- **Easy 3Draw 18.64.0** (612 792 octeți); împinsă după unirea lui 3.Cy.

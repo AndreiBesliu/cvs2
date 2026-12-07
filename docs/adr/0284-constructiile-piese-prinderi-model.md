@@ -953,6 +953,9 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
   parapetul pe margini) și cotele de pe hârtie; marginile, cu un avertisment fiecare. Probele vechi care numărau felurile, la
   zi (și „pod” nu mai e exemplul de fel necunoscut). E2e (`trenulet.sabloane.spec.ts`): câmpurile, ce iese pe hârtie,
   marginea lățimii, podul pus și verificat, cu piesele lui; proba în engleză din cvs2 (`trenulet.spec.ts`).
+- **Otrăvurile:** `test/otravuri/3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima: felul, marginile, bolta, arcele,
+  puntea, parapetul, cotele, felul în listă, câmpul bolții, fraza, valorile implicite și engleza. Ancorele V01 și A02 din
+  `3.Cn.py`, mutate pe lista nouă de feluri, rulate din nou: prinse. Privit pe randare: arcele dedesubt, puntea, parapetul.
 - **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.64.0: 612 792 octeți (18.63.0, 611 896); aplicația, neschimbată.
 - **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) numele „Pod cu arce” (nu doar „Pod”); (2) parapetul pus
   mereu (se scoate din model, piesă cu piesă); (3) lățimea de cel puțin 3, ca între parapete să rămână un rând de
