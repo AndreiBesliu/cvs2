@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { CATALOG_PORNIRE, type Catalog, type DurataReducere, type Nivel, type ProblemaCatalog } from '../../../shared/abonamente.ts';
 import type { Confirmare, RaspunsCatalog, StareSincronizare } from '../../../shared/abonamenteCatalog.ts';
 import { CAPABILITATI, type Capabilitate } from '../../../shared/capabilitati.ts';
+import { useMesajDupaCitire } from '../setari/dupaCitire.ts';
 import { citesteAbonamentele, scrieAbonamentele, type Conexiune } from '../../cloud/conexiune.ts';
 import { t } from '../../i18n/t.ts';
 import { useLimba } from '../../ui/useLimba.ts';
@@ -36,6 +37,9 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
   const [rev, setRev] = useState(0);
   const [formular, setFormular] = useState<Formular | null>(null);
   const [lucru, setLucru] = useState<Lucru>({ faza: 'liber' });
+  // Mesajul salvării vine abia cu citirea de după: până atunci „Salvează” rămâne oprit, iar ce s-ar scrie în formular ar fi
+  // aruncat de citire (recenzia 47930612569; tiparul din 3.At).
+  const dupa = useMesajDupaCitire((mesaj) => { setLucru({ faza: 'gata', mesaj }); });
   useEffect(() => {
     let viu = true;
     citesteAbonamentele(con).then(
@@ -43,8 +47,13 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
         if (!viu) return;
         setCitit({ ok: true, valoare: r });
         setFormular(r.catalog === null ? null : formularDin(r.catalog, limba));
+        dupa.citit();
       },
-      (e: unknown) => { if (viu) setCitit({ ok: false, motiv: motivDin(e) }); },
+      (e: unknown) => {
+        if (!viu) return;
+        setCitit({ ok: false, motiv: motivDin(e) });
+        dupa.citit();
+      },
     );
     return () => { viu = false; };
   }, [con, rev]);
@@ -56,7 +65,7 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
         setLucru({ faza: 'confirma', confirmari: r.confirmari, catalog });
         return;
       }
-      setLucru({ faza: 'gata', mesaj: t(r.schimbat ? 'admin.ab.salvat' : 'admin.ab.neschimbat', { versiune: r.catalog.versiune }) });
+      dupa.tine(t(r.schimbat ? 'admin.ab.salvat' : 'admin.ab.neschimbat', { versiune: r.catalog.versiune }));
       setRev((n) => n + 1);
     }, (e: unknown) => { setLucru({ faza: 'eroare', motiv: motivDin(e) }); });
   };
@@ -121,7 +130,7 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
               <ul>
                 {lucru.confirmari.map((c) => (
                   <li key={c.nivel} data-confirmare={c.nivel}>
-                    {t('admin.ab.confirma.rand', { nivel: c.nivel, abonati: c.abonati })}
+                    {t('admin.ab.confirma.rand', { nivel: c.nivel, n: c.abonati })}
                     {c.adaugate.length > 0 ? ` ${t('admin.ab.confirma.castiga', { lista: c.adaugate.map(textCap).join(', ') })}` : ''}
                     {c.scoase.length > 0 ? ` ${t('admin.ab.confirma.pierd', { lista: c.scoase.map(textCap).join(', ') })}` : ''}
                   </li>
@@ -199,8 +208,8 @@ function CardNivel({ n, abonati, greseli, limba, schimba, scoate }: {
         {n.existent ? <span className="admin-slab">{t('admin.ab.id')}: <code>{v.id}</code></span>
           : <Camp eticheta={t('admin.ab.id')} valoare={v.id} atribut="id" latime={14} schimba={(x) => { nivel({ id: x.trim().toLowerCase() }); }} />}
         <label className="ab-bifa"><input type="checkbox" data-camp="vizibil" checked={v.vizibil} onChange={(e) => { nivel({ vizibil: e.target.checked }); }} />{t('admin.ab.vizibil')}</label>
-        <Camp eticheta={t('admin.ab.ordine')} valoare={String(v.ordine)} atribut="ordine" latime={3}
-          schimba={(x) => { if (/^\d{1,3}$/.test(x)) nivel({ ordine: Number(x) }); }} />
+        <Camp eticheta={t('admin.ab.ordine')} valoare={n.ordine} atribut="ordine" latime={3} gresit={greseli.includes('ordine')}
+          schimba={(x) => { schimba({ ...n, ordine: x }); }} />
       </div>
       <div className="ab-rand">
         <Camp eticheta={t('admin.ab.nume-ro')} valoare={v.nume.ro} atribut="nume-ro" schimba={(x) => { nivel({ nume: { ...v.nume, ro: x } }); }} />
@@ -250,13 +259,17 @@ function CardReducere({ r, niveluri, greseli, limba, schimba, scoate }: {
       </div>
       <div className="ab-rand">
         <label className="ab-camp"><span>{t('admin.ab.durata')}</span>
-          <select data-camp="durata" value={x.durata.fel} onChange={(e) => { red({ durata: durataNoua(e.target.value as DurataReducere['fel'], x.durata.fel === 'luni' ? x.durata.luni : 3) }); }}>
+          <select data-camp="durata" value={x.durata.fel} onChange={(e) => {
+            const fel = e.target.value as DurataReducere['fel'];
+            const luni = x.durata.fel === 'luni' ? x.durata.luni : 3;
+            schimba({ ...r, reducere: { ...x, durata: durataNoua(fel, luni) }, luni: fel === 'luni' ? (r.luni === '' ? String(luni) : r.luni) : '' });
+          }}>
             {DURATE.map((d) => <option key={d} value={d}>{t(`admin.ab.durata.${d}`)}</option>)}
           </select>
         </label>
         {x.durata.fel === 'luni' ? (
-          <Camp eticheta={t('admin.ab.luni')} valoare={String(x.durata.luni)} atribut="luni" latime={3}
-            schimba={(v) => { if (/^\d{1,2}$/.test(v)) red({ durata: { fel: 'luni', luni: Number(v) } }); }} />
+          <Camp eticheta={t('admin.ab.luni')} valoare={r.luni} atribut="luni" latime={3} gresit={greseli.includes('luni')}
+            schimba={(v) => { schimba({ ...r, luni: v }); }} />
         ) : null}
         <label className="ab-camp"><span>{t('admin.ab.pana')}</span>
           <input type="date" data-camp="pana" value={r.pana} aria-invalid={greseli.includes('pana')} onChange={(e) => { schimba({ ...r, pana: e.target.value }); }} />
