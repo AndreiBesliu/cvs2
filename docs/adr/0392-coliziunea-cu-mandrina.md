@@ -1,0 +1,122 @@
+# ADR 0392: Coliziunea cu mandrina și cu motorul
+
+**Starea:** propus pe 07.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), la „Pornește (Recommended)” al
+owner-ului (07.12, în sesiunea principală, transmis de ea), pe propunerea liniei. Rândul din prag (`ACOPERIRE-ARTCAM-DESKPROTO.md`,
+rândul 100): „Detectarea coliziunii cu mandrina (collet) și cu motorul” (D, v1; etapa 21 în `PLAN.md`, „3D avansat”), adus
+înainte. Documentul v42 e al acestui ADR (dat de sesiunea principală). **Linia merge înainte cu recomandările** (regula din 25.11 și
+27.11); răspunsurile owner-ului pot schimba orice felie care nu e încă unită.
+
+## Ce e azi
+
+- **Tăișul** (ADR 0300 §5, felia 16.A↑b-1, `refuzTais` în `src/cam/regimFreza.ts`): o freză care coboară, față de fața plăcii
+  (Z = 0), mai adânc decât tăișul ei e refuzată, ca să nu taie cu coada. E un refuz **pesimist**: presupune lemn la fața plăcii
+  peste tot, deci refuză și un relief adânc cu pereții în pantă, unde coada n-atinge nimic. Fără tăiș (o freză scrisă de mână,
+  una veche din proiect), nu se judecă nimic.
+- **Nucleul simulării** (`src/sim/nucleu.ts`): scula e silueta h(r) până la raza R; peste ea, un cilindru vertical (peretele).
+  Nimic nu știe de coadă, de mandrină sau de motor.
+- **O observație care fixează forma deciziei:** semifabricatul nu trece niciodată de fața plăcii (Z = 0). Cu vârful la −d, o parte
+  a ansamblului aflată la înălțimea H deasupra vârfului poate atinge lemn doar dacă d > H. Deci, cu tăișul judecat ca azi și cu
+  mandrina mai sus decât tăișul, mandrina **nu poate** atinge nimic. Judecata nouă contează în trei cazuri:
+  1. o freză fără tăiș (azi, nejudecată deloc);
+  2. o freză prinsă cu o parte din tăiș în mandrină (lungimea liberă mai mică decât tăișul);
+  3. lucrul adânc în 3D, unde refuzul pesimist al tăișului oprește tăieturi bune: o judecată exactă le lasă să treacă, dacă
+     nimic n-atinge.
+
+## Ce fac alții (referință funcțională)
+
+Programele CAM 3D țin suportul sculei (mandrina, motorul) ca parte a definiției sculei sau a mașinii și judecă traseul cu el: spun
+unde atinge piesa, iar unele ridică traseul ca s-o ocolească. Rândul din prag e „D”: DeskProto o are. Fără cod, texte sau
+interfață copiate.
+
+## Decizia (propusă)
+
+### §1 Ansamblul: freza, coada, mandrina, motorul
+
+Pe verticală, de la vârf în sus (înălțimea h deasupra vârfului):
+
+- **freza**: silueta de azi, până la raza R, pe tăiș; ce atinge ea, taie (nu e coliziune);
+- **coada**: cilindru de rază r_c, de la tăiș la lungimea liberă L (doar când L > tăiș și tăișul se știe);
+- **mandrina** (piulița): **cilindru** de diametru D_m și înălțime H_m, de la L în sus; la alegere, **con** (trunchi de con, cu
+  diametrul de jos și cel de sus);
+- **motorul**: cilindru de diametru D_s, de la L + H_m în sus, fără capăt.
+
+**Marja** m (implicit 1 mm) lărgește fiecare parte: lemnul la mai puțin de m de o parte e o atingere.
+
+Unde stau valorile:
+
+- **pe freză** (ale ei și ale felului în care e prinsă): **lungimea liberă** L (cât iese din mandrină, de la vârf la fața
+  piuliței) și **diametrul cozii** (implicit, diametrul frezei). În „Frezele mele” ca două câmpuri opționale, în JSON, în CSV și
+  în cont (fără schemă nouă acolo: sincronizarea îmbină orice câmp). Pe copia din proiect, ca `tais`: câmpurile opționale
+  `lungimeLibera` și `coada` pe orice freză a unei operații (**documentul v42**; migrarea v41 → v42 schimbă doar numărul, iar un
+  v41 care le are deja e o ciocnire);
+- **pe mașină**: mandrina (cilindru sau con, diametrele, înălțimea), motorul (diametrul) și marja, în **Setări › Mandrina și
+  motorul**, ținute în browser (`cncvs2.mandrina`), ca banca de burghie (ADR 0309 §2): aceeași piesă se taie pe mașini diferite.
+  Valorile de pornire (mandrina Ø 32 × 20 mm, motorul Ø 80 mm, marja 1 mm) sunt doar de început: **se măsoară pe mașina omului**,
+  iar secțiunea o spune.
+
+**Judecata pornește doar pe o freză cu lungimea liberă.** Fără ea, nimic nu se schimbă: același program, aceleași refuzuri (și
+tăișul ca azi). Deci documentele de azi rămân octet cu octet, și ca verdicte.
+
+### §2 Judecata: exactă, pe lemnul de atunci
+
+1. **Filtrul ieftin.** Pe fiecare freză cu lungimea liberă, partea cea mai joasă judecată are înălțimea h_min (coada: tăișul;
+   altfel, L). O mutare poate atinge doar dacă vârful coboară sub −(h_min − m). Un program fără asemenea mutări nu se simulează
+   deloc (cazul obișnuit: costul e zero).
+2. **Simularea, mutare cu mutare.** Altfel, nucleul simulării taie câmpul foii în ordinea programului (cu schimbările de sculă),
+   pe o fereastră din jurul mutărilor de sub prag, lărgită cu raza motorului și marja, la 0,25 mm (dublată sub plafonul de celule,
+   ca la proba urechilor, `src/sim/desprinse.ts`). O mutare de sub prag se împarte în bucăți scurte (cel mult 4 celule); înaintea
+   fiecărei bucăți, ansamblul se judecă pe lemnul de atunci (tot ce au tăiat mutările și bucățile dinainte), apoi bucata se taie.
+3. **Atingerea.** O celulă cu Z-ul v, la distanța orizontală d de bucată, atinge partea p dacă d ≤ r_p(v) + m + c·√2 / 2
+   (raza părții la înălțimea lemnului, plus marja, plus jumătatea diagonalei celulei c) și v > z + h_jos(p) − m, unde z e Z-ul
+   cel mai jos al vârfului pe porțiunea bucății aflată la d. Pe con, r_p(v) e raza conului la înălțimea min(v − z, L + H_m).
+4. **Verdictul:** pe fiecare operație, freză și parte, prima atingere în ordinea programului și cea mai mare: locul (X, Y și Z-ul
+   vârfului), partea (coada, mandrina, motorul) și **cât lipsește** (v − (z + h_jos − m): cât ar trebui să urce partea, sau cât
+   ar trebui să fie freza mai lungă).
+5. **Ce nu se judecă:** mutările rapide de deasupra feței (nu pot atinge), banca de burghie (capul ei are altă geometrie,
+   nemăsurată), prinderile (cleme, menghine: nu sunt în document).
+6. **Unde:** în workerul CAM, la export, după program (ca proba urechilor). „Arată traseul”, timpul și vederea 3D nu o cer.
+   **Programul nu se schimbă:** G-code octet cu octet, cu sau fără judecată.
+
+### §3 Ce face verdictul (întrebarea 1)
+
+**Refuz.** Pe operațiile pe relief și pe model (finisarea, degroșarea): Exportă oprit, cu motivul pe înțeles și „Du-mă la …”. Pe
+celelalte (2D): Exportă oprit, cu bifa **„Exportă oricum (știu că atinge)”**, legată de lista văzută (ca la plăcuțe, ADR 0210):
+în 2D, lemnul real poate fi altul decât cel din document (o placă tăiată dinainte, o placă mai subțire), iar omul o știe.
+
+### §4 Mandrina: cilindru sau con (întrebarea 2)
+
+**Cilindru**, implicit (o piuliță ER e aproape un cilindru, și e cea mai prudentă formă pentru același diametru); **conul la
+alegere**, cu diametrul de jos și cel de sus, pentru piulițele subțiate spre vârf.
+
+### §5 Tăișul, când freza are lungimea liberă (întrebarea 3)
+
+Pe operațiile pe **relief și model**, cu lungimea liberă și tăișul știute, coada se judecă exact (§2) **în locul** refuzului
+pesimist al tăișului: un relief adânc cu pereții în pantă se poate tăia cu o freză mai scurtă decât adâncimea, dacă nimic
+n-atinge. Pe **2D**, refuzul tăișului rămâne ca azi (pereții verticali ating coada oricum, deci judecata exactă ar da același
+lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăișul ca azi, peste tot.
+
+### §6 Ce nu se face acum
+
+- **Ocolirea** (traseul ridicat unde ar atinge): ar schimba ce face mașina. Mai târziu, cu un ADR al ei.
+- **Prinderile** (cleme, menghine) și **axa a 4-a**.
+
+## Feliile
+
+| Felia | Ce | Mișcă mașina |
+| --- | --- | --- |
+| 21.A↑a | Oracolul independent (`test/oracles/coliziune.ts`, scris întâi, fără importuri din `src/`), cu cazurile pe hârtie (buzunarul adânc, peretele înalt, valea îngustă și adâncă, valea largă care trece); judecata pură (`src/sim/coliziune.ts`): ansamblul, filtrul, simularea pe bucăți, verdictul; fără interfață | nu (doar verdicte) |
+| 21.A↑b | Documentul v42 (`lungimeLibera`, `coada`), „Frezele mele” (câmpurile, CSV, JSON), copia în proiect; Setări › Mandrina și motorul | nu |
+| 21.A↑c | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”), tăișul exact pe relief și model (§5), manualul, e2e | nu (programul, octet cu octet) |
+
+## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
+
+1. **La o atingere: refuz sau avertisment?** Recomand **refuz**, cu „Exportă oricum” doar pe 2D.
+2. **Mandrina: cilindru sau con?** Recomand **cilindru**, cu conul la alegere.
+3. **Coada judecată exact și pe 2D, în locul tăișului?** Recomand **nu**: doar pe relief și model.
+
+## Se redeschide dacă
+
+- owner-ul își măsoară mașina și valorile de pornire nu se potrivesc nici ca formă (de exemplu, o mandrină care nu e nici
+  cilindru, nici con);
+- o placă tăiată arată o atingere pe care judecata n-a văzut-o (atunci marja sau celula se schimbă, cu proba întâi);
+- vine ocolirea.
