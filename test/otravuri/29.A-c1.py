@@ -47,8 +47,8 @@ o('W14', WH, "      if (client !== null && client !== a.client) r = 'client-dife
   'abonamentul altui client Stripe se scrie în contul omului')
 o('W15', WH, "      else if (altul && !nouExistent) r = 'alt-abonament';\n", '', 'e',
   'un abonament vechi, anulat, calcă peste cel nou')
-o('W16', WH, "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id, drept,",
-  "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id,", 'e',
+o('W16', WH, "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,",
+  "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': s.client, 'stripe.abonament': s.id,", 'e',
   'dreptul nu se recalculează (abonatul rămâne pe proba trecută)')
 o('W17', WH, "      const id = sir(o['subscription']) ?? sir(obiect(obiect(o['parent'])?.['subscription_details'])?.['subscription']);",
   "      const id = sir(o['subscription']);", 'e', 'factura cu abonamentul în `parent` (API-ul nou) nu se recunoaște')

@@ -39,6 +39,11 @@ export type AbonamentStripe = {
 
 export interface PortStripeWebhook {
   abonament(id: string): Promise<AbonamentStripe | null>;
+  /**
+   * Abonamentele clientului, oricare le-ar fi starea (`subscriptions.list` cu `status: 'all'`). Cerute doar când abonamentul
+   * ținut în cont se încheie, ca un altul încă viu (o dublură „înghițită”) să-i ia locul (recenzia lui 29.A↑c-3).
+   */
+  abonamenteleClientului(client: string): Promise<readonly AbonamentStripe[]>;
 }
 
 export const COLECTIE_EVENIMENTE = 'stripeEvenimente';
@@ -50,7 +55,7 @@ const FELURI = new Set([
   'invoice.paid', 'invoice.payment_failed',
 ]);
 
-export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu';
+export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
 
 type Raspuns = { readonly status: number; readonly corp: string };
 const raspuns = (status: number, o: Record<string, unknown>): Raspuns => ({ status, corp: JSON.stringify(o) });
@@ -138,13 +143,23 @@ export async function trateazaWebhook(
   const ref = db.collection(COLECTIE_CONTURI).doc(uid);
   const tinutInainte = sir((await ref.get()).get('stripe.abonament'));
   const tinutAcum = tinutInainte !== null && tinutInainte !== a.id ? await ctx.stripe.abonament(tinutInainte) : null;
+  // Cel ținut se încheie: un alt abonament încă viu al clientului (o dublură ținută ca „abonament-dublu”, ale cărei evenimente
+  // Stripe nu le mai trimite) îi ia locul acum, altfel omul ar plăti fără drept până la următorul lui eveniment.
+  const nivelul = (x: AbonamentStripe) => catalog?.niveluri.find((n) => n.stripeProdus !== null && n.stripeProdus === x.produs) ?? null;
+  const inlocuitor = tinutInainte === a.id && !abonamentExistent(a)
+    ? (await ctx.stripe.abonamenteleClientului(a.client))
+      .filter((x) => x.id !== a.id && x.client === a.client && abonamentExistent(x) && x.perioada !== null && nivelul(x) !== null)
+      .sort((x, y) => y.perioadaPanaS - x.perioadaPanaS || (x.id < y.id ? -1 : 1))[0] ?? null
+    : null;
 
+  let scrisAbonament = a.id;
   const rezultat = await db.runTransaction(async (tx): Promise<Rezultat | 'deja'> => {
     if ((await tx.get(refEv)).exists) return 'deja';
     const c = await tx.get(ref);
     const drepturi = await drepturiIn(tx, db, uid);
     const context = await contextDrept(tx, db);
     let r: Rezultat;
+    scrisAbonament = a.id;
     if (!c.exists) r = 'fara-cont';
     else {
       const client = sir(c.get('stripe.client'));
@@ -161,22 +176,27 @@ export async function trateazaWebhook(
       // ținut, fără să sară între ele, iar owner-ul află din jurnalul erorilor.
       else if (altul) r = 'abonament-dublu';
       else {
+        // Înlocuitorul, doar dacă cel ținut e tot cel văzut înaintea tranzacției.
+        const inloc = inlocuitor !== null && tinut === a.id ? inlocuitor : null;
+        const s = inloc ?? a;
         const abonament = {
-          nivel: nivel.id, perioada: a.perioada, stare: a.stare, perioadaDe: Timestamp.fromMillis(a.perioadaDeS * 1000),
-          perioadaPana: Timestamp.fromMillis(a.perioadaPanaS * 1000), anulatLaCapat: a.anulatLaCapat,
+          nivel: (inloc === null ? nivel : nivelul(inloc)!).id, perioada: s.perioada!, stare: s.stare,
+          perioadaDe: Timestamp.fromMillis(s.perioadaDeS * 1000), perioadaPana: Timestamp.fromMillis(s.perioadaPanaS * 1000),
+          anulatLaCapat: s.anulatLaCapat,
         };
         const drept = dreptulContului({ ...contPlanDin(c), abonament }, drepturi.owner || drepturi.permisiuni.size > 0, context, acum);
         // Câmp cu câmp: `abonament.revizieVazuta` (ADR 0400 §G 21a) rămâne.
         tx.update(ref, {
           'abonament.nivel': abonament.nivel, 'abonament.perioada': abonament.perioada, 'abonament.stare': abonament.stare,
           'abonament.perioadaDe': abonament.perioadaDe, 'abonament.perioadaPana': abonament.perioadaPana,
-          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id, drept,
+          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,
         });
-        r = 'scris';
+        r = inloc === null ? 'scris' : 'inlocuit';
+        scrisAbonament = s.id;
       }
     }
     tx.create(refEv, {
-      fel, rezultat: r, uid, abonament: a.id, la: Timestamp.fromMillis(acum), expiraLa: Timestamp.fromMillis(acum + PASTRARE_EVENIMENT_MS),
+      fel, rezultat: r, uid, abonament: scrisAbonament, la: Timestamp.fromMillis(acum), expiraLa: Timestamp.fromMillis(acum + PASTRARE_EVENIMENT_MS),
     });
     return r;
   });
