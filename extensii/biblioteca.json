@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.65.0",
+          "data": "2026-12-08",
+          "ro": "La cutia de angrenaje de 1 : 15, manivela are brațul de 8 mm: cu 16, rotită, lovea capătul axului vecin.",
+          "en": "On the 1 : 15 gearbox, the crank has an 8 mm arm: with 16, turning it hit the end of the next axle."
+        },
+        {
           "versiune": "18.64.0",
           "data": "2026-12-07",
           "ro": "Construcțiile gata au și un pod cu arce: arcele alăturate, puntea pe ele și parapetul, cu lungimea, lățimea, înălțimea și bolta alese de tine.",
@@ -334,8 +340,8 @@
           }
         }
       ],
-      "versiune": "18.64.0",
-      "continut": "d40e6f0807f4296e88edf719107625cf292bc45b20fda97c55349488bbf824b5"
+      "versiune": "18.65.0",
+      "continut": "0806738bcdac07eca472ca05a02afa5a94782ce20f3466d2ae76f80ee1c592e1"
     }
   ]
 }
