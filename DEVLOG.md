@@ -20166,3 +20166,18 @@ recomandările”).
   care nu e o construcție. Acum are mesajul lui, în ambele limbi (ADR 0344 §4); doar `motivFisier` din atelier.
 - **Probele**, scrise întâi și văzute căzând: fișierul rupt, pe pagina de sine stătătoare și în engleză.
 - **Otrăvurile:** `3.Cx-2.py`, 4 / 4 (plus martorul, scăpat). Doar pachetul extensiei (Easy 3Draw 18.62.0).
+
+## 2026-12-07 — Felia 3.Cu-4: proba instabilă din 3.Cu-2, reparată la cauză (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (07.12): „o probă instabilă a liniei tale, găsită de linia „3D din modele”:
+`test/e2e/imprimanta.easy3draw.spec.ts:83` (3.Cu-2) cade local de 1 din 8 ori pe `origin/main` curat […] Caută cauza (o cursă,
+nu o așteptare mai lungă), reprodu-o forțând ordinea rea, apoi repar-o cu proba întâi, ca felie mică (3.Cu-4), din `main`.”
+**Started:** 07.12, 16:15. **Completed:** 07.12, 16:33 (ora României).
+
+- **Cauza:** clicul dat chiar după ce fereastra extensiei reapare ajunge la pagina cvs2 (pe elementul `iframe`), nu la cadru,
+  până se desenează din nou cadrul (alt proces); văzut cu ascultători pe pagină și în cadru. Ajutorul pentru cursa asta,
+  `clicDupaReaparitie` (07.11), exista; proba din 3.Cu-2 nu-l folosea.
+- **Ordinea rea, forțată:** un clic imediat după fila se pierde în 79 din 80 de cazuri; proba de dinainte, cu el, cade 6 din 6.
+- **Reparația (doar probe):** proba trece prin ajutor, care primește gestul care aduce fereastra (`reapare`); 90 / 90 pe fișier.
+- **Otrăvurile:** `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat); E02 și E03 din `3.Cu-2.py`, rulate din nou, prinse.
+
