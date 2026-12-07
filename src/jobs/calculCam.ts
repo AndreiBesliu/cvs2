@@ -51,16 +51,20 @@ function aceeasiIesire(a: IesireFoaie | undefined, b: IesireFoaie): boolean {
 /**
  * Coliziunea cu mandrina și cu motorul (ADR 0392 §2, felia 21.A↑c-1), pe programul foii: frezele cu lungimea liberă din document,
  * mașina din cerere. Fără mașină sau fără nicio freză cu lungimea liberă, nicio judecată (costul zero); un program pe care
- * simularea nu-l primește nu se judecă aici (îl spune simularea). Fiecare atingere știe dacă e pe relief sau pe model.
+ * simularea nu-l primește nu se judecă aici (îl spune simularea). `judecata` spune dacă s-a judecat: altfel, tăișul operațiilor
+ * 3D scutite (ADR 0392 §5) se judecă ca azi la apelant (felia 21.A↑c-3). Fiecare atingere știe dacă e pe relief sau pe model.
  */
-function coliziuniFoii(doc: Document, program: Program, stoc: { readonly latime: number; readonly inaltime: number }, masina: MasinaColiziune | undefined): Coliziune[] {
-  if (!masina) return [];
+function coliziuniFoii(
+  doc: Document, program: Program, stoc: { readonly latime: number; readonly inaltime: number }, masina: MasinaColiziune | undefined,
+): { readonly judecata: boolean; readonly atingeri: readonly Coliziune[] } {
+  const nejudecat = { judecata: false, atingeri: [] };
+  if (!masina) return nejudecat;
   const freze = frezeColiziune(doc);
-  if (freze.size === 0) return [];
+  if (freze.size === 0) return nejudecat;
   const r = judecaColiziunea({ foaie: stoc, program, freze, masina });
-  if (!r.judecata) return [];
+  if (!r.judecata) return nejudecat;
   const treiD = operatii3D(doc);
-  return r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) }));
+  return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) })) };
 }
 
 /** Confirmarea „Exportă oricum” trece doar pe exact atingerile calculate acum (aceleași locuri, aceleași lipsuri). */
@@ -163,13 +167,14 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
       return { ok: false, motiv: 'freza iese din foaie: exportul cere confirmarea ta', cereConfirmare: iesire };
     }
   }
-  // Fără mașină în cerere, coada nu se judecă exact: tăișul operațiilor 3D scutite de el (ADR 0392 §5) se judecă ca azi.
-  if (!p.masina && operatiiTaisExact(doc).size > 0) {
+  // Coada, mandrina, motorul (ADR 0392 §3): refuz; pe 2D, „Exportă oricum” cu aceeași listă. Programul nu se schimbă.
+  const { judecata, atingeri: coliziuni } = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);
+  // Fără judecata exactă (fără mașină în cerere, sau un program pe care simularea nu-l primește), tăișul operațiilor 3D scutite
+  // de el (ADR 0392 §5) se judecă ca azi: nimic nu trece nejudecat (felia 21.A↑c-3).
+  if (!judecata && operatiiTaisExact(doc).size > 0) {
     const peste = refuzTais(job.program, frezeDocument(doc));
     if (peste) return { ok: false, motiv: peste };
   }
-  // Coada, mandrina, motorul (ADR 0392 §3): refuz; pe 2D, „Exportă oricum” cu aceeași listă. Programul nu se schimbă.
-  const coliziuni = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);
   if (coliziuni.length > 0) {
     const confirmabil = coliziuni.every((c) => !c.treiD);
     if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {
