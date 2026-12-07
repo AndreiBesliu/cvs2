@@ -20,6 +20,8 @@ test('valorile de pornire: cilindru Ø32 × 20, conul Ø22 jos și Ø32 sus, mot
   assert.deepEqual(problemeMandrina(MANDRINA_IMPLICITA), []);
   assert.ok(eMandrinaImplicita(MANDRINA_IMPLICITA));
   assert.ok(!eMandrinaImplicita(CON));
+  // Doar felul schimbat (conul cu diametrele de pornire) nu e implicit: „Înapoi la implicit” rămâne activ.
+  assert.ok(!eMandrinaImplicita({ ...MANDRINA_IMPLICITA, fel: 'con' }));
 });
 
 test('marginile: diametrele 1–300, înălțimea 1–200, motorul 1–500, marja 0–10; fiecare problemă pe câmpul ei', () => {
