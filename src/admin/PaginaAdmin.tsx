@@ -13,6 +13,7 @@ import { t } from '../i18n/t.ts';
 import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { citesteAdresa, scrieAdresa, type Adresa, type Fila } from './adresa.ts';
+import { FilaAbonamente } from './abonamente/FilaAbonamente.tsx';
 import { FilaAzi } from './azi/FilaAzi.tsx';
 import { Cautare } from './carcasa/Cautare.tsx';
 import {
@@ -386,6 +387,7 @@ function CarcasaAdmin({ con, instanta, build, p }: { readonly con: Conexiune; re
               <FilaUtilizatori key={tintaConturi?.id ?? ''} con={con} eu={p.user.uid} poateAdministra={p.permisiuni.has('conturi.administreaza')}
                 poateIstoric={p.permisiuni.has('audit.citeste')} poateActivitate={p.permisiuni.has('utilizare.sesiuni')} aducator={aducator} tinta={tintaConturi} />
             ) : null}
+            {aratata === 'abonamente' ? <FilaAbonamente con={con} /> : null}
             {aratata === 'personal' ? <FilaPersonal con={con} eu={p.user.uid} emailEu={p.user.email ?? null} /> : null}
             {aratata === 'setari' ? <FilaSetari con={con} eu={p.user.uid} /> : null}
             {aratata === 'cont' ? <FilaCont con={con} user={p.user} /> : null}

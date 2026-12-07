@@ -121,7 +121,7 @@ test('cine poate: fără om, fără permisiune, cerere greșită: refuzat, făr�
   assert.equal(await cod(scrie('own', { ...CATALOG_PORNIRE, niveluri: [{ ...CATALOG_PORNIRE.niveluri[0]!, id: 'X' }] }, 0, null)), 'invalid-argument');
   assert.equal((await db.doc('abonamente/catalog').get()).exists, false);
   assert.equal((await db.collection(COLECTIE_AUDIT).get()).size, 0);
-  assert.deepEqual(await citeste('ven'), { ok: true, catalog: null, abonati: {}, stripe: 'fara-stripe' });
+  assert.deepEqual(await citeste('ven'), { ok: true, catalog: null, abonati: {}, stripe: 'fara-stripe', istoric: [] });
 });
 
 test('primul catalog, dus în Stripe: produsele, prețurile, id-urile în catalog, istoricul și auditul; cheile din conținut', async () => {
@@ -405,6 +405,22 @@ test('o reducere ștearsă și pusă la loc primește un cod nou (cel vechi e op
   assert.notEqual(c5.niveluri[0]?.stripeProdus, prod1, 'produsul arhivat nu se refolosește');
   assert.ok(!['price_hobbyluna2', 'price_hobbyan3'].includes(c5.niveluri[0]!.preturi.luna.stripe!));
   assert.equal((await citeste('own')).stripe, 'sincronizat');
+});
+
+test('istoricul versiunilor, în citire (fila Abonamente, 29.A↑d): cele mai noi întâi, cu cine, când și starea față de Stripe; cel mult 20', async () => {
+  const s = new StripeFals();
+  let c = scris(await scrie('ven', CATALOG_PORNIRE, 0, s));
+  c = scris(await scrieLa(new Date(t + 60_000), 'own', hobbyNume(c, 'Hobby 2'), 1, null));
+  const r = await citeste('own');
+  assert.deepEqual(r.istoric, [
+    { versiune: 2, cand: t + 60_000, cine: 'own', stripe: 'de-reluat', ramasi: 1 },
+    { versiune: 1, cand: t, cine: 'ven', stripe: 'sincronizat', ramasi: 0 },
+  ]);
+  for (let v = 3; v <= 25; v++) await db.doc(`abonamente/catalog/istoric/${v}`).set({ catalog: { ...c, versiune: v }, cand: Timestamp.fromMillis(t + v), cine: 'own', stripe: 'sincronizat', ramasi: 0 });
+  const toate = (await citeste('own')).istoric;
+  assert.equal(toate.length, 20);
+  assert.equal(toate[0]?.versiune, 25);
+  assert.equal(toate[19]?.versiune, 6);
 });
 
 test('un câmp necunoscut trimis din admin nu ajunge în catalog, în istoric sau în audit', async () => {

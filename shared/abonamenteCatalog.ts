@@ -246,7 +246,21 @@ export type RaspunsCatalog = {
   readonly stripe: StareSincronizare;
   /** Ce n-a mers la ultima scriere în Stripe (cât catalogul e de reluat). */
   readonly eroare?: string;
+  /** Ultimele versiuni publicate, cea mai nouă întâi (fila Abonamente, 29.A↑d). */
+  readonly istoric: readonly VersiuneCatalog[];
 };
+
+/** O versiune publicată a catalogului: când (ms), cine (uid) și starea față de Stripe la scriere. */
+export type VersiuneCatalog = {
+  readonly versiune: number;
+  readonly cand: number;
+  readonly cine: string;
+  readonly stripe: StareSincronizare;
+  readonly ramasi: number;
+};
+
+/** Câte versiuni arată fila Abonamente. */
+export const VERSIUNI_ARATATE = 20;
 
 export type RaspunsScrieCatalog =
   | { readonly ok: true; readonly schimbat: boolean; readonly catalog: Catalog; readonly stripe: StareSincronizare; readonly eroare?: string }

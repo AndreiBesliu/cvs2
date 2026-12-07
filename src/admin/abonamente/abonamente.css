@@ -1,0 +1,15 @@
+/* Fila Abonamente (ADR 0400 §G 25, felia 29.A↑d): cartelele nivelurilor și ale reducerilor, câmpurile pe rânduri care se rup. */
+.ab h3 { margin-top: var(--sp-5); }
+.ab-stare { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: baseline; }
+.ab-stare-de-reluat { background: var(--s-atentie); border-radius: var(--r-2); padding: var(--sp-1) var(--sp-2); }
+.ab-card { border: 1px solid var(--l-margine); border-radius: var(--r-2); padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-3); min-inline-size: 0; background: var(--s-panou); }
+.ab-card legend { font-weight: 600; padding: 0 var(--sp-1); }
+.ab-rand, .ab-caps { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: flex-end; margin-bottom: var(--sp-2); }
+.ab-camp { display: flex; flex-direction: column; gap: var(--sp-1); max-inline-size: 100%; }
+.ab-camp input, .ab-camp select { max-inline-size: 100%; min-block-size: var(--tinta); }
+.ab-camp input[aria-invalid='true'] { outline: 2px solid var(--rosu); }
+.ab-bifa { display: inline-flex; gap: var(--sp-1); align-items: center; min-block-size: var(--tinta); }
+.ab-confirma { border: 2px solid var(--rosu); border-radius: var(--r-2); padding: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0; background: var(--s-rosu); }
+.ab-salveaza { margin-top: var(--sp-4); }
+.ab-istoric { border-collapse: collapse; }
+.ab-istoric th, .ab-istoric td { text-align: start; padding: var(--sp-1) var(--sp-4) var(--sp-1) 0; }

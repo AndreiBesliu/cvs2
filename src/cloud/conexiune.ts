@@ -1,6 +1,8 @@
 import type { Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore/lite';
 import { httpsCallable } from 'firebase/functions';
+import type { Catalog } from '../../shared/abonamente.ts';
+import type { CerereAbonamente, RaspunsCatalog, RaspunsScrieCatalog } from '../../shared/abonamenteCatalog.ts';
 import type { CerereConturi, RaspunsPlan, RaspunsSetari } from '../../shared/conturiPlan.ts';
 import type { CererePersonal, RaspunsInvitatie, RaspunsPersonal } from '../../shared/personal.ts';
 import type { CerereSetariAplicatie } from '../../shared/preferinte.ts';
@@ -114,6 +116,21 @@ export async function salveazaSetarileUtilizarii(c: Conexiune, setari: SetariUti
  */
 export async function salveazaSetarileAplicatiei(c: Conexiune, setari: SetariAplicatie, versiune: number): Promise<RaspunsSetariAplicatie> {
   return (await httpsCallable<CerereSetariAplicatie, RaspunsSetariAplicatie>(c.functii, 'preferinte')({ actiune: 'aplicatie', setari, versiune })).data;
+}
+
+/** Catalogul abonamentelor (ADR 0400 §G 25, felia 29.A↑d): citit cu abonații, starea față de Stripe și istoricul. */
+export async function citesteAbonamentele(c: Conexiune): Promise<RaspunsCatalog> {
+  return (await httpsCallable<CerereAbonamente, RaspunsCatalog>(c.functii, 'administreazaAbonamentele')({ actiune: 'citeste' })).data;
+}
+
+/**
+ * Catalogul scris, pe versiunea văzută; fără `confirmat`, o schimbare de capabilități pe un nivel cu abonați întoarce
+ * confirmările (fără nicio scriere). Pașii din Stripe pot ține zeci de secunde.
+ */
+export async function scrieAbonamentele(c: Conexiune, catalog: Catalog, vazuta: number, confirmat: boolean): Promise<RaspunsScrieCatalog> {
+  return (await httpsCallable<CerereAbonamente, RaspunsScrieCatalog>(c.functii, 'administreazaAbonamentele', { timeout: 70_000 })({
+    actiune: 'scrie', catalog, vazuta, confirmat,
+  })).data;
 }
 
 /** Cronologia unui cont (ADR 0262 §6, felia A.11c): o pagină, prin callable-ul `utilizare`; cere „Utilizare: sesiuni”. */
