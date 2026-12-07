@@ -107,8 +107,21 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 | Felia | Ce | Mișcă mașina |
 | --- | --- | --- |
 | 21.A↑a | Oracolul independent (`test/oracles/coliziune.ts`, scris întâi, fără importuri din `src/`), cu cazurile pe hârtie (buzunarul adânc, peretele înalt, valea îngustă și adâncă, valea largă care trece); judecata pură (`src/sim/coliziune.ts`): ansamblul, filtrul, simularea pe bucăți, verdictul; fără interfață | nu (doar verdicte) |
-| 21.A↑b | Documentul v42 (`lungimeLibera`, `coada`), „Frezele mele” (câmpurile, CSV, JSON), copia în proiect; Setări › Mandrina și motorul | nu |
+| 21.A↑b-1 | Documentul v42 (`lungimeLibera`, `coada`): schema, migrarea, oracolul documentului, corpusul de aur | nu |
+| 21.A↑b-2 | „Frezele mele” (câmpurile, CSV, JSON), copia în proiect (Tăierea, rândurile exportului, nota bibliotecii, „Pune-o înapoi”) | nu |
+| 21.A↑b-3 | Setări › Mandrina și motorul (ținute în browser, `cncvs2.mandrina`) | nu |
 | 21.A↑c | Verdictul în export (workerul, fereastra, „Exportă oricum” în 2D, „Du-mă la …”), tăișul exact pe relief și model (§5), manualul, e2e | nu (programul, octet cu octet) |
+
+## Implementarea (21.A↑a, 21.A↑b-1, 21.A↑b-2)
+
+- **21.A↑a** (07.12): oracolul independent `test/oracles/coliziune.ts`, apoi judecata pură `src/sim/coliziune.ts` (§2), fără
+  interfață.
+- **21.A↑b-1** (07.12): documentul v42, ca în §1. Câmpurile stau pe orice freză a unei operații (scula, frezele de rest, fundul
+  plat și frezele lui de rest, frezele dopului, freza benzii), ca `tais`.
+- **21.A↑b-2** (07.12): în „Frezele mele”, grupul „Prinderea în mandrină” (lungimea liberă și diametrul cozii, opționale, cu
+  marginile ușii și nota „se măsoară pe mașina ta”), pe fișă, în JSON și în CSV (`lungime_libera`, `coada`). Copiate pe freza din
+  proiect odată cu tăișul, la fel scoase („Scrisă de mână”, o freză fără ele), comparate de nota bibliotecii și păstrate de
+  „Pune-o înapoi”. Potrivirea lor (lungimea liberă față de tăiș, coada față de freză) rămâne a exportului (21.A↑c).
 
 ## Întrebările (cu recomandarea în față; linia merge înainte cu ea)
 

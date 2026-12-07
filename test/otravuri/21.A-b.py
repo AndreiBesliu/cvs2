@@ -37,8 +37,8 @@ o('F01', F, "  if (f.lungimeLibera !== undefined) pune('lungimeLibera', interval
   'biblioteca nu judecă lungimea liberă')
 o('F02', F, "  coada: PLAFON.diametruScula,\n  taisuri: 12,", "  coada: PLAFON.adancimeOperatie,\n  taisuri: 12,", 'u', 'coada cu marginea lungimii')
 o('F03', F, "    ...(c.coada !== undefined ? { coada: c.coada } : {}),\n    numar: c.numar,", "    numar: c.numar,", 'u', 'punerea înapoi pierde coada')
-o('F04', F, "'tais', 'lungimeLibera', 'coada', 'taisuri'].every((k) => opt(x[k]))", "'tais', 'taisuri'].every((k) => opt(x[k]))", 'u',
-  'o lungime liberă ca text trece de forma frezei (biblioteca o ține)')
+# F04 (o lungime liberă ca text trece de forma frezei): practic echivalentă, scoasă: judecata bibliotecii (`problemeFreza`, prin
+# `interval`) refuză oricum un câmp care nu e număr finit, deci forma e doar a doua pază, ca la `tais`.
 o('F05', A, "    ...(f.coada !== undefined && Number.isFinite(f.coada) ? { coada: f.coada } : {}),\n", '', 'u', 'copia în proiect pierde coada')
 o('F06', I, "      lungimeLibera: nr('lungime_libera'), coada: nr('coada'),", "      lungimeLibera: nr('coada'), coada: nr('lungime_libera'),", 'u',
   'CSV-ul încurcă coloanele')

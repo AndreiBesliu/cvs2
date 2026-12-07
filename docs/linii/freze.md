@@ -156,8 +156,18 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   −(h − m): filtrul e exact și scoate costul din aproape toate programele. Un program de probă scris de mână taie exact cât
   promite: valea mea lăsa o fâșie netăiată sub buză (rândurile se opreau cu 0,5 mm înainte), iar coada o vedea; rândurile trec
   acum de buză. Pe pereți în pantă, lipsa diferă între grile cu panta × diferența jumătăților de diagonală.
-- **Urmează:** 21.A↑b (documentul v42: `lungimeLibera` și `coada` pe freză; „Frezele mele”; Setări › Mandrina și motorul),
-  apoi 21.A↑c (verdictul în export, tăișul exact pe relief și model, manualul).
+- **21.A↑b-1 și 21.A↑b-2 gata** (07.12): documentul v42 (`lungimeLibera` în (0, 1 000], `coada` în (0, 100] pe orice freză a
+  unei operații; migrarea doar pe număr, un v41 cu ele e o ciocnire; oracolul documentului, corpusul de aur) și câmpurile în
+  „Frezele mele” (editorul, fișa, JSON, CSV `lungime_libera` / `coada`), copiate în proiect ca tăișul (Tăierea, rândurile
+  exportului, nota bibliotecii, „Pune-o înapoi”). Fără ele, totul ca înainte. Otrăvurile `21.A-b.py`, 18 / 18 (F11 prinsă după proba nouă:
+  freza luată pe rând, exportată și redeschisă, fără notă).
+- **De ținut minte (21.A↑b):** un câmp nou al frezei din bibliotecă care trece în proiect urmează drumul lui `tais`:
+  `sculaDinBiblioteca`, `origineDin` (ExportConectat), `cuOrigine` (scos de „Scrisă de mână” și de o origine fără el),
+  `OrigineFreza` / `diferenteFreza` (nota), `CopieRand` / `copieDeReadus` / `copieRelief`, `frezaDinCopie`; CSV-ul are
+  coloanele în ordinea lui `COLOANE_CSV`, iar probele care o țin (`frezeFisier.test.ts`, `freza.desenata.test.ts`) și
+  manualul se schimbă odată cu ea.
+- **Urmează:** 21.A↑b-3 (Setări › Mandrina și motorul, ținute în browser, `cncvs2.mandrina`), apoi 21.A↑c (verdictul în
+  export, tăișul exact pe relief și model, manualul).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

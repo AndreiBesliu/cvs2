@@ -20169,3 +20169,14 @@ recomandările”).
 - Oracolul independent (`test/oracles/coliziune.ts`) întâi, apoi judecata aplicației (`src/sim/coliziune.ts`): filtrul ieftin,
   nucleul simulării mutare cu mutare, pe bucăți, cu dalele mărginite (30–300 ms pe cazurile de probă).
 - Cazurile pe hârtie la fel în amândouă; otrăvurile 22 / 22 (A06, R02 prinse după probele primei atingeri).
+
+## 2026-12-07 — 21.A↑b-1 și 21.A↑b-2: documentul v42, lungimea liberă și coada în „Frezele mele” (Model: Claude Opus 5.5)
+
+**Prompt:** „Pornește (Recommended)” (owner-ul, în sesiunea principală, la propunerea liniei; transmis de ea; v42 dat liniei).
+**Started:** 07.12, 12:50. **Completed:** 07.12, 13:20.
+
+- Documentul v42: `lungimeLibera` și `coada` pe orice freză a unei operații, cu marginile ușii; migrarea doar pe număr, un v41
+  cu ele e o ciocnire; oracolul documentului, probele pe 42, corpusul de aur.
+- „Frezele mele”: grupul „Prinderea în mandrină”, fișa, JSON, CSV; copiate în proiect ca tăișul (Tăierea, exportul, nota,
+  „Pune-o înapoi”). Fără ele, totul ca înainte.
+- Otrăvurile `21.A-b.py`, 18 / 18 (F04, a doua pază a formei, echivalentă, scoasă; F11 prinsă după proba nouă).
