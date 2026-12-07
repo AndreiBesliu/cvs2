@@ -75,6 +75,10 @@ before(async () => {
     // Biblioteca de freze a contului (ADR 0300 §7): o freză și contorul.
     await setDoc(doc(db, 'conturi/om/freze/f1'), { versiune: 1, json: '{"id":"f1"}' });
     await setDoc(doc(db, 'conturi/om/sincron/freze'), { versiune: 1, numar: 1, sterse: 0, purjatPana: 0 });
+    // Abonamentele (ADR 0400): catalogul, starea legăturii cu Stripe, un eveniment al webhook-ului.
+    await setDoc(doc(db, 'abonamente/catalog'), { versiune: 1, niveluri: [], reduceri: [] });
+    await setDoc(doc(db, 'abonamente/sincronizare'), { ramasi: [] });
+    await setDoc(doc(db, 'stripeEvenimente/evt_1'), { fel: 'invoice.paid', rezultat: 'scris', uid: 'om' });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
     await setDoc(doc(db, 'setari/conturi'), { zileOffline: 7 });
@@ -433,6 +437,17 @@ test('setările aplicației (felia 10.4↑l) le citește doar owner-ul; nu le sc
   await assertFails(setDoc(doc(ca('own'), 'setari/aplicatie'), { schema: 1, pragZoomCote: 20, versiune: 2 }));
   await assertFails(updateDoc(doc(ca('own'), 'setari/aplicatie'), { pragZoomCote: 20 }));
   await assertFails(deleteDoc(doc(ca('own'), 'setari/aplicatie')));
+});
+
+test('abonamentele (ADR 0400) și evenimentele webhook-ului Stripe: nimeni din client nu le citește sau scrie, nici owner-ul, nici omul evenimentului', async () => {
+  for (const uid of [null, 'om', 'own', 'tot', 'cadm']) {
+    for (const cale of ['abonamente/catalog', 'abonamente/sincronizare', 'stripeEvenimente/evt_1']) {
+      await assertFails(getDoc(doc(ca(uid), cale)));
+      await assertFails(setDoc(doc(ca(uid), cale), { x: 1 }));
+    }
+    await assertFails(getDocs(collection(ca(uid), 'stripeEvenimente')));
+    await assertFails(getDocs(collection(ca(uid), 'abonamente')));
+  }
 });
 
 test('pseudonimele disocierii (felia A.11e): nimeni din client nu le citește sau scrie, nici owner-ul, nici omul lor', async () => {

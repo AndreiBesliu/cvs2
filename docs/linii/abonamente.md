@@ -52,4 +52,10 @@ felia aceasta.
   Recenzia 47700698257: rezervarea dinaintea pașilor din Stripe (două salvări deodată), generația în chei (o reducere sau un
   nivel puse la loc); otrăvurile `29.A-b2c`, 9 / 9.
 
-Urmează 29.A↑b-3 (portul Stripe adevărat, după cheia de test a owner-ului), apoi 29.A↑c–g.
+- **07.12: 29.A↑c gata, cu Stripe fals** (la „ok, continua” al owner-ului, adus de sesiunea principală): webhook-ul
+  `stripeWebhook` (semnătura, evenimentele o dată, abonamentul citit din Stripe, dreptul) și callable-ul `abonament`
+  (catalogul pentru panou, plata cu prețul din catalog, portalul); otrăvurile `29.A-c1`, 20 / 20, și `29.A-c2`, 14 / 14.
+  Mărunțișurile recenziei 47711638101, făcute (K05 pe generații; `rezervare` scos din citirea permisiunii).
+
+Urmează 29.A↑d (fila Abonamente din `/admin`), apoi 29.A↑e–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
+de test ale owner-ului.

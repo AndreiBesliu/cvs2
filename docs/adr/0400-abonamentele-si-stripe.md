@@ -359,3 +359,40 @@ Prima bucată a lui 29.A↑b, cu reparațiile recenziei 47663770316 (pe 29.A↑a
   - Probele întâi: 4 noi pe emulatoare (două salvări deodată; cursa în care B citește înaintea rezervării lui A, cu un cârlig
     doar de probă; preluarea după termen, fără obiecte în plus; reducerea și nivelul puse la loc). Otrăvurile `29.A-b2c`,
     9 / 9, plus martorul (K01, verificarea rezervării la rezervare, scăpase întâi: proba cursei).
+
+## Implementarea (29.A↑c, 07.12)
+
+Fără cheile Stripe (owner-ul nu le-a pus încă): totul pe emulatoare, cu Stripe fals; portul adevărat și secretele vin în
+29.A↑b-3.
+- **Semnătura** (`functions/src/abonamente/semnatura.ts`): rețeta documentată de Stripe, fără pachetul `stripe`: HMAC-SHA256
+  cu secretul endpoint-ului peste `<t>.<corpul brut>`, cel puțin un `v1` bun, comparat în timp constant; `v0` și alte scheme
+  se ignoră; timpul în 5 minute, în ambele sensuri. Proba are o valoare calculată separat, în Python.
+- **Webhook-ul `stripeWebhook`** (`functions/src/abonamente/webhook.ts`, HTTPS public, `europe-central2`): un eveniment văzut se
+  ține în `stripeEvenimente/{id}` (cu `expiraLa`, TTL de 30 de zile; închis clientului), în tranzacția care scrie în cont, deci
+  două livrări deodată scriu o dată. Abonamentul se citește din Stripe prin port (`PortStripeWebhook.abonament`), nu din
+  eveniment: ordinea în care sosesc nu contează. Nivelul e cel al cărui produs din catalog e produsul prețului (un abonat pe
+  un preț vechi, arhivat, Q8 a, rămâne recunoscut), perioada vine din intervalul prețului; altceva se refuză
+  (`produs-necunoscut`, în jurnalul de erori), fără nicio scriere în cont. Omul: `client_reference_id` (Checkout), apoi
+  `metadata.uid` al abonamentului, apoi contul cu `stripe.client` al lui. Un abonament al altui client decât cel din cont se
+  refuză; un abonament care nu mai există în Stripe nu calcă peste altul care există. În cont: `abonament` (câmp cu câmp, deci
+  `revizieVazuta`, §G 21a, rămâne), `stripe.client`, `stripe.abonament` și dreptul, ca la deschiderea contului. Fără secret
+  (`STRIPE_WEBHOOK_SECRET`) sau fără cheia Stripe: 503 și nimic ținut, deci Stripe reia evenimentele după ce owner-ul le pune.
+  Evenimentele `product.*`, `price.*`, `coupon.*` (§G 23) se țin deocamdată ca „ignorate”: Diagnoza lor vine cu 29.A↑f.
+- **Callable-ul `abonament`** (`functions/src/abonamente/plata.ts`, contractul în `shared/abonamentCont.ts`): `catalog` (doar
+  nivelurile vizibile, în ordine, fără id-urile Stripe, cu felul plății: `test`, `live` sau `indisponibila`), `plateste`
+  (nivelul și perioada; prețul din catalog; adresa confirmată și contul deschis; clientul Stripe făcut o dată, cu cheia de
+  idempotență a contului, și ținut în `conturi/{uid}.stripe.client`; un cont cu un abonament care încă există în Stripe e
+  trimis în portal) și `portal`. Adresele de întoarcere (`/?abonament=platit`, `/?abonament=renuntat`, `/` din portal) sunt
+  ale originii cererii doar dacă e o adresă a instanței (pe test, și canalele de previzualizare; pe live, niciodată test);
+  altfel adresa principală. Fără cheia Stripe: catalogul se arată, `plateste` și `portal` răspund `unavailable` („Plata vine în
+  curând”, Q5 a).
+- **Ce cere portul adevărat** (29.A↑b-3): clientul (`customers`, cu `metadata.uid`), sesiunea Checkout (`mode: subscription`,
+  `client_reference_id`, `subscription_data.metadata.uid`, `allow_promotion_codes`), sesiunea portalului și citirea
+  abonamentului (starea, produsul și intervalul prețului, perioada curentă, care în API-ul din 2025 stă pe articolul
+  abonamentului, anularea la capăt).
+- Probele întâi: `abonamente.semnatura.test.ts` (6), pe emulatoare `abonamente.webhook.emulator.test.ts` (12) și
+  `abonament.emulator.test.ts` (9), amândouă și prin emulatorul de funcții, plus regulile (abonamentele și evenimentele,
+  închise clientului). Otrăvurile `29.A-c1`, 20 / 20, și `29.A-c2`, 14 / 14, fiecare cu martorul.
+- **Pasul owner-ului de la 4** („Ce face owner-ul”): adresa endpoint-ului e a funcției `stripeWebhook` de pe
+  `cncvectorstudio-test`, în `europe-central2` (o spune consola Firebase după publicare); evenimentele: cele de la §5, plus
+  `product.*`, `price.*`, `coupon.*`.
