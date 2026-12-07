@@ -15,7 +15,7 @@ LG = 'extensii/trenulet/sursa/lego/lego.ts'
 AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 
 # --- motorul
-o('V01', LG, 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator"] as const;', 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca"] as const;', 'sabloane', 'ventilatorul lipsește din șabloane')
+o('V01', LG, 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator", "pod"] as const;', 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "pod"] as const;', 'sabloane', 'ventilatorul lipsește din șabloane')
 o('V02', LG, '      pune(stiftDef, "negru", { de: grinda, a: sus(2 * k), b: 1 });\n', '', 'sabloane', 'un singur știft (urechea de pe +x, neprinsă)')
 o('V03', LG, '      pune(stiftDef, "negru", { de: grinda, a: sus(2 * k), b: 1 });', '      pune(stiftDef, "negru", { de: grinda, a: sus(2 * k - 1), b: 1 });', 'sabloane', 'al doilea știft în penultima gaură, sub carcasă')
 o('V04', LG, '&& Math.abs(c.p[1] - cax[1]!) < 1e-6 && c.p[0] < cax[0]! - 1e-6);', '&& Math.abs(c.p[1] - cax[1]!) < 1e-6 && c.p[0] > cax[0]! + 1e-6);', 'sabloane', 'carcasa pe urechea de pe +x (axul ei în afara grinzii)')
@@ -33,7 +33,7 @@ o('V15', LG, 'gaura, inel: q.inel ? "da" : "nu" } as DefPiesa;', 'gaura, inel: "
 o('V16', LG, '      nume = tr("Ventilator");', '      nume = tr("Ventilatorul");', 'sabloane', 'alt nume')
 # --- atelierul
 o('A01', AT, '    ventilator: [["diametru", "Diametrul în carcasă (mm)", 24, 120], ["palete", "Palete", 3, 12], ["urechi", "Urechile", [["2", "Două"], ["4", "Patru"]]]],\n', '    ventilator: [],\n', 'e2e', 'panoul fără câmpurile ventilatorului')
-o('A02', AT, ', ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"]]', ', ["barca", "Barcă cu elice"]]', 'e2e', 'ventilatorul lipsește din listă')
+o('A02', AT, ', ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"]]', ', ["barca", "Barcă cu elice"], ["pod", "Pod cu arce"]]', 'e2e', 'ventilatorul lipsește din listă')
 o('A03', AT, '      : g.fel === "ventilator" ? tr`Grinda are ${c.gauri} găuri, axul ${c.axul} știfturi; rotorul stă pe ax, în mijlocul carcasei.`\n', '', 'e2e', 'textul bărcii la ventilator')
 o('A04', AT, '    faConstructiaGata();\n    alegeVedere("model");', '    faConstructiaGata();', 'e2e', '„Fă-l în model” rămâne în editorul piesei')
 o('A05', AT, '["diametru", "palete", "joc", "pas", "latime", "sens", "gaura", "inel", "urechi"].filter(', '["palete", "joc", "pas", "latime", "sens", "gaura", "inel", "urechi"].filter(', 'e2e', 'diametrul editorului pierdut')

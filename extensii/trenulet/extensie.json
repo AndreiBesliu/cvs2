@@ -3,7 +3,7 @@
   "api": 1,
   "id": "trenulet",
   "nume": "Easy 3Draw",
-  "versiune": "18.63.0",
+  "versiune": "18.64.0",
   "permisiuni": ["stocare", "descarcari", "masina", "cont", "forme", "imprimanta"],
   "pictograma": "pictograma.svg"
 }

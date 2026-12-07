@@ -4500,7 +4500,7 @@ var Lego = (function (glob: typeof globalThis) {
   // elice și ventilatorul (ADR 0341, felia 3.Cn). Prima piesă stă pe grilă (x = y = 0, ridicată cât să atingă masa cea mai de jos piesă); celelalte sunt prinse,
   // prindere în prindere (`montaj`), de una de dinaintea lor, deci construcția își urmează baza. Piesele au doar câmpurile
   // care le deosebesc de implicitele motorului (atelierul le completează ca editorul).
-  const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator"] as const;
+  const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator", "pod"] as const;
   type PiesaSablon = { def: DefPiesa; x: number; y: number; z: number; rot: number; culoare: string; prins?: { de: number; a: number; b: number; unghi: number; alunec: number } };
   /** Culorile pieselor din construcțiile gata (aceleași ca mostrele atelierului). */
   const CULOARE = { rosu: "#c8322b", albastru: "#1f5fbf", galben: "#f2c12e", verde: "#2e8b4a", alb: "#f1f1ee", negru: "#2b2b2b", gri: "#9aa3ab" } as const;
@@ -4692,6 +4692,26 @@ var Lego = (function (glob: typeof globalThis) {
       pune(bucsaDef, "rosu", { de: ax, a: 1, b: gura(bucsaDef), alunec: varf - (g + t.bucsa) });
       pune(rotorDef, "albastru", { de: ax, a: 1, b: gura(rotorDef), alunec: varf - (g + t.jos + q.Hh) });
       cote.gauri = t.gauri; cote.axul = t.ax; cote.diametru = q.D;
+    } else if (fel === "pod") {
+      // podul (felia 3.Cz): W arce 1 × n alăturate, cu picioarele pe masă (primul, pe grilă); puntea, o placă n × W, pe
+      // știfturile primului arc, iar celelalte arce, prinse dedesubtul ei, câte unul pe fiecare rând; parapetul, câte o
+      // cărămidă 1 × n pe primul și pe ultimul rând de știfturi ai punții
+      nume = tr("Pod cu arce");
+      const lung = intregSablon(d.lung, 4, 16, 8, avert, x => tr`Un pod are între 4 și 16 știfturi lungime: l-am făcut de ${x}.`);
+      const lat = intregSablon(d.lat, 3, 8, 4, avert, x => tr`Un pod are între 3 și 8 știfturi lățime: l-am făcut de ${x}.`);
+      const inalt = intregSablon(d.inalt, 1, 4, 2, avert, x => tr`Arcele podului au între 1 și 4 cărămizi: le-am făcut de ${x}.`);
+      if (d.bolta !== undefined && d.bolta !== "inalta" && d.bolta !== "joasa") avert.push(tr("Bolta podului e înaltă sau joasă: am făcut-o înaltă."));
+      const bolta = d.bolta === "joasa" ? "joasa" : "inalta", arcDef = { tip: "arc", lung, inalt, bolta } as DefPiesa;
+      const punteDef = { tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, stift0 = corp(arcDef).prinderi.findIndex(c => c.fel === "stift");
+      // locașul colțului (0, 0) al punții: cel mai apropiat de mijlocul primei celule, pe fața de jos
+      let locas0 = -1, cel = Infinity;
+      corp(punteDef).prinderi.forEach((c, j) => { const x = c.fel === "locas" ? Math.hypot(c.p[0] - (s / 2 - j0), c.p[1] - (s / 2 - j0), c.p[2]) : Infinity; if (x < cel) { cel = x; locas0 = j; } });
+      const arc0 = pune(arcDef, "rosu");
+      const puntea = pune(punteDef, "gri", { de: arc0, a: stift0, b: locas0 });
+      for (let j = 1; j < lat; j++) pune(arcDef, "rosu", { de: puntea, a: prindere(puntea, "locas", [s / 2 - j0, s * j + s / 2 - j0, 0]), b: stift0 });
+      for (const cj of [0, lat - 1]) pune({ tip: "caramida", celule: rand(lung) } as DefPiesa, "galben", { de: puntea, a: stiftPlaca(puntea, 0, cj), b: 0 });
+      const q = arcCote({ lung, inalt, bolta });
+      cote.deschidere = q.w; cote.sub = q.s; cote.punte = q.H + P.placa;
     } else {
       nume = tr("Barcă cu elice");
       const lung = intregSablon(d.lung, 8, 16, 10, avert, x => tr`O barcă are între 8 și 16 știfturi lungime: am făcut-o de ${x}.`);

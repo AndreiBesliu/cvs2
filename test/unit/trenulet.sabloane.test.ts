@@ -94,9 +94,9 @@ function centru(g: Gata, T: Transf[], i: number): { c: P3; n: P3 } {
   return { c: aplica(T[i]!, [c.ax![0]!, c.ax![1]!, c.dim[2]! / 2]), n: roteste(T[i]!, [0, 0, 1]) };
 }
 
-test('SABLOANE: cele cinci construcții gata, în ordinea din atelier; un fel necunoscut e refuzat', () => {
-  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator']);
-  assert.throws(() => Lm.constructieGata('pod'));
+test('SABLOANE: cele șase construcții gata, în ordinea din atelier; un fel necunoscut e refuzat', () => {
+  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator', 'pod']);
+  assert.throws(() => Lm.constructieGata('tunel'));
   for (const fel of Lm.SABLOANE) {
     const g = Lm.constructieGata(fel);
     assert.equal(g.fel, fel);
@@ -109,6 +109,7 @@ test('SABLOANE: cele cinci construcții gata, în ordinea din atelier; un fel ne
   assert.equal(Lm.constructieGata('macara').nume, 'Braț de macara');
   assert.equal(Lm.constructieGata('barca').nume, 'Barcă cu elice');
   assert.equal(Lm.constructieGata('ventilator').nume, 'Ventilator');
+  assert.equal(Lm.constructieGata('pod').nume, 'Pod cu arce');
 });
 
 // ---------------------------------------------------------------------------------------------------- șasiul

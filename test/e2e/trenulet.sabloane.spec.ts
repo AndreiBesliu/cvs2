@@ -42,7 +42,7 @@ test('panoul e strâns la deschidere; desfăcut, arată șasiul 8 × 6 cu ce ies
   await expect(panou(page)).not.toHaveAttribute('open', '');
   await page.locator('#at-cg > summary').click();
   await expect(page.locator('#at-cg-fel')).toHaveValue('sasiu');
-  await expect(page.locator('#at-cg-fel option')).toHaveText(['Șasiu cu patru roți', 'Cutie de angrenaje', 'Braț de macara', 'Barcă cu elice', 'Ventilator']);
+  await expect(page.locator('#at-cg-fel option')).toHaveText(['Șasiu cu patru roți', 'Cutie de angrenaje', 'Braț de macara', 'Barcă cu elice', 'Ventilator', 'Pod cu arce']);
   await expect(page.locator('#at-cg-lung')).toHaveValue('8');
   await expect(page.locator('#at-cg-lat')).toHaveValue('6');
   await expect(page.locator('#at-cg-roata option')).toHaveText(['Ø30,4', 'Ø43,2', 'Ø56']);
@@ -152,6 +152,28 @@ test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar c
   // valorile fiecărui fel rămân cât fereastra e deschisă: înapoi la macara, unghiul e tot 0
   await page.locator('#at-cg-fel').selectOption('macara');
   await expect(page.locator('#at-cg-unghi')).toHaveValue('0');
+});
+
+test('podul cu arce (3.Cz): câmpurile, ce iese pe hârtie, marginile; „Fă construcția” îl pune, prins și verificat', async ({ page }) => {
+  await deschide(page);
+  await page.locator('#at-cg > summary').click();
+  await page.locator('#at-cg-fel').selectOption('pod');
+  await expect(page.locator('#at-cg-campuri label')).toHaveText([/^Lungimea \(știfturi\)/, /^Lățimea \(știfturi\)/, /^Înălțimea \(cărămizi\)/, /^Bolta/]);
+  await expect(page.locator('#at-cg-bolta option')).toHaveText(['Înaltă', 'Joasă']);
+  // implicit 8 × 4, două cărămizi, bolta înaltă: între picioare 8 · 6 + 0,2 = 48,2; bolta, min(24,1; 19,2 − 1,6) = 17,6;
+  // puntea, la 19,2 + 3,2 = 22,4; patru arce, puntea și două cărămizi de parapet
+  await expect(text(page)).toHaveText('Sub boltă: 48,2 mm lățime și 17,6 mm înălțime; puntea, la 22,4 mm de masă. 7 piese.');
+  await page.locator('#at-cg-bolta').selectOption('joasa');
+  await expect(text(page)).toHaveText('Sub boltă: 48,2 mm lățime și 8,8 mm înălțime; puntea, la 22,4 mm de masă. 7 piese.');
+  // o lățime în afara marginilor se întoarce în ele (3–8)
+  await page.locator('#at-cg-lat').fill('12');
+  await page.locator('#at-cg-lat').press('Enter');
+  await expect(page.locator('#at-cg-lat')).toHaveValue('8');
+  await expect(text(page)).toHaveText('Sub boltă: 48,2 mm lățime și 8,8 mm înălțime; puntea, la 22,4 mm de masă. 11 piese.');
+  await page.locator('#at-cg-fa').click();
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Pod cu arce']);
+  await expect(verificare(page)).toHaveText(BINE);
+  expect(await randuri(page)).toEqual([['Arc 1×8×2, boltă joasă', 8], ['Placă 8×8', 1], ['Cărămidă 1×8', 2]]);
 });
 
 test('ventilatorul (ADR 0341): din panou, Ø40 și grinda de 7; din editor, „Fă-l în model” îl pune cu valorile lui, prins și verificat', async ({ page }) => {
