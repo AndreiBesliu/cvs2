@@ -955,6 +955,7 @@
  "Fișierul de pus pe mașină": "The file to put on the machine",
  "Fișierul e prea mare: o construcție are cel mult 4 MB.": "The file is too large: a build is at most 4 MB.",
  "Fișierul e salvat.": "The file is saved.",
+ "Fișierul e stricat: textul lui nu e un JSON întreg (poate s-a tăiat la copiere).": "The file is damaged: its text isn’t complete JSON (it may have been cut off while copying).",
  "Fișierul nu e o construcție Easy 3Draw.": "The file isn’t an Easy 3Draw build.",
  "Forma": "Shape",
  "Forma are bucăți care nu se ating: ies piese separate, în același fișier.": "The shape has parts that don’t touch: they come out as separate pieces, in the same file.",

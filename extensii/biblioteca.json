@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.62.0",
+          "data": "2026-12-07",
+          "ro": "Un fișier de construcție stricat (de pildă tăiat la copiere) spune acum că e stricat, nu că n-ar fi o construcție.",
+          "en": "A damaged build file (cut off while copying, say) now says it is damaged, not that it isn’t a build."
+        },
+        {
           "versiune": "18.61.0",
           "data": "2026-12-06",
           "ro": "În „Modelul”, o construcție se salvează ca fișier și se deschide dintr-un fișier, ca o construcție nouă: o poți păstra, duce pe alt calculator sau da cuiva.",
@@ -316,8 +322,8 @@
           }
         }
       ],
-      "versiune": "18.61.0",
-      "continut": "d1985140cbf40681f7008f9eb58bccb7592da547571d3192fd3ab8acb0282215"
+      "versiune": "18.62.0",
+      "continut": "c71044ce8ed97d7b194ea8d215cb1047caa97e96ac5f7c7e558a927ced5914c6"
     }
   ]
 }
