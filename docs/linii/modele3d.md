@@ -173,6 +173,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     redesenarea ascultă `reliefuri`; un efect nou care încarcă ceva al modelelor ia lista stabilă, altfel o editare îl anulează.
     O dependență a unui efect nu urmează niciodată starea pe care o schimbă efectul însuși: se ține minte documentul încercat.
 - 07.12: **20.1↑e gata pe ramură**: OBJ și 3MF, cu corpusurile lor; otrăvurile 21 / 21.
+- 07.12: 20.1↑e unită în `main` (`73ac3a8b`, unirea 162). **20.1↑e-2 gata pe ramură**: reparațiile recenziei (3MF de
+  producție, numerele stricate, formatul după antet, plafonul instanțelor); otrăvurile 15 / 15.
   - **De ținut minte:** `src/model3d/` nu poate importa cititorul `.zip` (`src/extensii/zip.ts`): arhiva 3MF o desface
     fereastra, workerul primește partea de model. Un format nou își adaugă fixturile în `model3d_corpus.py` și extensia în
     `.gitattributes` (ca binar: altfel git îi schimbă finalurile de rând). Următoarele în tabel: zonele (20.1↑f), decuparea,

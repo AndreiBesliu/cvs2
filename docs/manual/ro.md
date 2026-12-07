@@ -1077,7 +1077,9 @@ reliefului.
 În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
 ce s-a sărit (liniile și punctele unui OBJ, suporturile unui 3MF), mărimea așezată și câmpul (celulele). Dintr-un OBJ se
 citește doar geometria (fețele cu mai mult de trei vârfuri se împart în triunghiuri); dintr-un 3MF, obiectele construcției,
-cu componentele și mutările lor. Culorile, materialele și texturile se sar. Un fișier care nu se poate citi, unul fără
+cu componentele și mutările lor, și cele din alte fișiere ale arhivei (ca la Bambu Studio și OrcaSlicer). Formatul se
+recunoaște după conținut, nu doar după nume: un 3MF salvat ca `.stl` se citește tot ca 3MF. Culorile, materialele și
+texturile se sar. Un fișier care nu se poate citi, unul fără
 niciun triunghi cu arie sau unul peste 5 000 000 de triunghiuri (300 MB) e refuzat, cu motivul.
 
 **Importă** pune piesa pe planșă, într-un pas de anulare. Cu piesa aleasă, panoul **Proprietăți** are secțiunea **Modelul

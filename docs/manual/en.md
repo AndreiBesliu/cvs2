@@ -1105,7 +1105,9 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
 numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
 cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
-the objects of the build, with their components and moves. Colours, materials and textures are skipped. A file that cannot
+the objects of the build, with their components and moves, also those in other files of the archive (as Bambu Studio
+and OrcaSlicer write them). The format is recognised from the content, not only from the name: a 3MF saved as `.stl` is
+still read as a 3MF. Colours, materials and textures are skipped. A file that cannot
 be read, one with no triangle with area, or one over 5,000,000 triangles (300 MB) is refused, with the reason.
 
 **Import** puts the part on the board, in one undo step. With the part selected, the **Properties** panel has the **3D

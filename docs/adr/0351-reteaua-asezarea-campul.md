@@ -31,7 +31,10 @@ operațiilor, rotunjirile). O schimbare față de ADR 0350 §3, scrisă la §2.6
   așa: x' = x·m00 + y·m10 + z·m20 + m30 (y' și z' la fel, cu coloanele 1 și 2), adunate de la stânga; apoi se înmulțește cu
   unitatea fișierului, în mm (micron 0,001, millimeter 1, centimeter 10, inch 25,4, foot 304,8, meter 1000; alta refuză),
   apoi rotunjirea la Float32 de mai sus. Rețeaua unui 3MF e deci în mm, iar unitatea scrisă în fișier se spune. Obiectele
-  `support` și `solidsupport` se sar, numărate.
+  `support` și `solidsupport` se sar, numărate. Din felia 20.1↑e-2: o componentă sau un articol cu `p:path` (extensia de
+  producție) ia obiectul din partea de model arătată a arhivei (lipsă, cu altă unitate sau fără obiect: refuz); cel mult
+  1 000 000 de obiecte puse, cu instanțele lor (peste: „prea-mare”); comentariile XML se sar. Un număr stricat al unui vârf
+  (OBJ sau 3MF) refuză fișierul.
 
 ## 2. Așezarea
 
