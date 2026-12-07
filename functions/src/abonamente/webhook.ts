@@ -1,0 +1,170 @@
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { abonamentExistent, CALE_CATALOG, catalogDin, type Perioada } from '../../../shared/abonamente.ts';
+import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
+import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
+import { logServerError } from '../erori/jurnal.ts';
+import { drepturiIn } from '../personal/drepturi.ts';
+import { verificaSemnatura } from './semnatura.ts';
+
+/**
+ * Webhook-ul Stripe (ADR 0400 §B 5, felia 29.A↑c). Pe fiecare eveniment care privește un abonament: semnătura pe corpul brut,
+ * evenimentul văzut o singură dată (`stripeEvenimente/{id}`, cu TTL), abonamentul citit din Stripe (nu din eveniment, deci
+ * ordinea în care sosesc nu contează), nivelul după produsul din catalogul instanței și perioada după intervalul prețului
+ * (un abonat pe un preț vechi, arhivat, Q8 a, rămâne recunoscut), apoi `conturi/{uid}.abonament` și dreptul, ca la
+ * deschiderea contului. Ce nu vine din catalogul nostru (alt produs) se refuză fără nicio scriere în cont. Fără secret sau
+ * fără cheia Stripe: 503 și nimic ținut, deci Stripe reia evenimentul după ce owner-ul le pune (29.A↑b-3).
+ */
+
+/** Abonamentul, cum îl citește portul din Stripe (adaptorul adevărat ține de versiunea API-ului, în 29.A↑b-3). */
+export type AbonamentStripe = {
+  readonly id: string;
+  readonly client: string;
+  /** `metadata.uid`, pus la Checkout; null dacă lipsește. */
+  readonly uid: string | null;
+  /** Starea Stripe, neschimbată (`active`, `past_due`…). */
+  readonly stare: string;
+  /** Produsul prețului abonamentului. */
+  readonly produs: string;
+  /** Intervalul prețului (lună, an); null pentru altceva. */
+  readonly perioada: Perioada | null;
+  readonly perioadaDe: number;
+  readonly perioadaPana: number;
+  readonly anulatLaCapat: boolean;
+};
+
+export interface PortStripeWebhook {
+  abonament(id: string): Promise<AbonamentStripe | null>;
+}
+
+export const COLECTIE_EVENIMENTE = 'stripeEvenimente';
+/** Cât se țin evenimentele văzute: Stripe reîncearcă până la 3 zile. */
+const PASTRARE_EVENIMENT_MS = 30 * 86_400_000;
+
+const FELURI = new Set([
+  'checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted',
+  'invoice.paid', 'invoice.payment_failed',
+]);
+
+export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament';
+
+type Raspuns = { readonly status: number; readonly corp: string };
+const raspuns = (status: number, o: Record<string, unknown>): Raspuns => ({ status, corp: JSON.stringify(o) });
+
+const obiect = (x: unknown): Record<string, unknown> | null => (typeof x === 'object' && x !== null && !Array.isArray(x) ? x as Record<string, unknown> : null);
+const sir = (x: unknown): string | null => (typeof x === 'string' && x !== '' ? x : null);
+const RE_EVENIMENT = /^evt_[A-Za-z0-9]{1,250}$/;
+const RE_UID = /^[A-Za-z0-9]{1,128}$/;
+
+/** Id-ul abonamentului pe care îl privește evenimentul și omul spus de el (Checkout), sau null dacă nu privește unul. */
+function abonamentulEvenimentului(fel: string, o: Record<string, unknown>): { readonly id: string; readonly uid: string | null } | null {
+  switch (fel) {
+    case 'checkout.session.completed': {
+      const id = o['mode'] === 'subscription' ? sir(o['subscription']) : null;
+      const uid = sir(o['client_reference_id']);
+      return id === null ? null : { id, uid: uid !== null && RE_UID.test(uid) ? uid : null };
+    }
+    case 'invoice.paid':
+    case 'invoice.payment_failed': {
+      // Înainte de API-ul din 2025, `subscription` pe factură; după, `parent.subscription_details.subscription`.
+      const id = sir(o['subscription']) ?? sir(obiect(obiect(o['parent'])?.['subscription_details'])?.['subscription']);
+      return id === null ? null : { id, uid: null };
+    }
+    default: {
+      const id = sir(o['id']);
+      return id === null ? null : { id, uid: null };
+    }
+  }
+}
+
+async function omulClientului(db: Firestore, client: string): Promise<string | null> {
+  const q = await db.collection(COLECTIE_CONTURI).where('stripe.client', '==', client).limit(2).get();
+  return q.size === 1 ? q.docs[0]!.id : null;
+}
+
+export async function trateazaWebhook(
+  db: Firestore,
+  cerere: { readonly corp: Buffer; readonly antet: string | undefined },
+  ctx: { readonly secret: string | null; readonly stripe: PortStripeWebhook | null; readonly acum: Date },
+): Promise<Raspuns> {
+  if (ctx.secret === null || ctx.secret === '') return raspuns(503, { ok: false, motiv: 'neconfigurat' });
+  const acum = ctx.acum.getTime();
+  const sem = verificaSemnatura(cerere.corp, cerere.antet, ctx.secret, acum);
+  if (!sem.ok) return raspuns(400, { ok: false, motiv: sem.motiv });
+  let ev: Record<string, unknown> | null;
+  try {
+    ev = obiect(JSON.parse(cerere.corp.toString('utf8')));
+  } catch {
+    ev = null;
+  }
+  const idEv = sir(ev?.['id']);
+  const fel = sir(ev?.['type']);
+  const o = obiect(obiect(ev?.['data'])?.['object']);
+  if (idEv === null || !RE_EVENIMENT.test(idEv) || fel === null || o === null) return raspuns(400, { ok: false, motiv: 'eveniment' });
+  const refEv = db.collection(COLECTIE_EVENIMENTE).doc(idEv);
+  if ((await refEv.get()).exists) return raspuns(200, { ok: true, rezultat: 'deja' });
+
+  const tine = async (rezultat: Rezultat, uid: string | null, abonament: string | null): Promise<Raspuns> => {
+    await refEv.create({
+      fel, rezultat, uid, abonament, la: Timestamp.fromMillis(acum), expiraLa: Timestamp.fromMillis(acum + PASTRARE_EVENIMENT_MS),
+    }).catch((e: unknown) => {
+      // Același eveniment ținut între timp de altă livrare: nimic de făcut.
+      if ((e as { code?: unknown }).code !== 6) throw e;
+    });
+    return raspuns(200, { ok: true, rezultat });
+  };
+
+  const tinta = FELURI.has(fel) ? abonamentulEvenimentului(fel, o) : null;
+  if (tinta === null) return tine('ignorat', null, null);
+  if (ctx.stripe === null) return raspuns(503, { ok: false, motiv: 'fara-stripe' });
+  const a = await ctx.stripe.abonament(tinta.id);
+  if (a === null) return tine('fara-abonament', null, tinta.id);
+
+  const kat = await db.collection(CALE_CATALOG.colectie).doc(CALE_CATALOG.id).get();
+  const catalog = kat.exists ? catalogDin(kat.data()) : null;
+  const nivel = catalog?.niveluri.find((n) => n.stripeProdus !== null && n.stripeProdus === a.produs) ?? null;
+  if (nivel === null || a.perioada === null) {
+    await logServerError('webhook:stripe/produs', new Error(`abonamentul ${a.id} are un produs din afara catalogului: ${a.produs}`), { uid: null, abonament: a.id }, db, ctx.acum);
+    return tine('produs-necunoscut', null, a.id);
+  }
+  const uid = tinta.uid ?? (a.uid !== null && RE_UID.test(a.uid) ? a.uid : null) ?? await omulClientului(db, a.client);
+  if (uid === null) return tine('fara-cont', null, a.id);
+
+  const rezultat = await db.runTransaction(async (tx): Promise<Rezultat | 'deja'> => {
+    if ((await tx.get(refEv)).exists) return 'deja';
+    const ref = db.collection(COLECTIE_CONTURI).doc(uid);
+    const c = await tx.get(ref);
+    const drepturi = await drepturiIn(tx, db, uid);
+    const context = await contextDrept(tx, db);
+    let r: Rezultat;
+    if (!c.exists) r = 'fara-cont';
+    else {
+      const client = sir(c.get('stripe.client'));
+      const tinut = sir(c.get('stripe.abonament'));
+      const ab = c.get('abonament') as unknown;
+      const stareTinuta = sir(obiect(ab)?.['stare']);
+      const tinutExistent = stareTinuta !== null && abonamentExistent({ stare: stareTinuta });
+      const nouExistent = abonamentExistent(a);
+      if (client !== null && client !== a.client) r = 'client-diferit';
+      else if (tinut !== null && tinut !== a.id && tinutExistent && !nouExistent) r = 'alt-abonament';
+      else {
+        const abonament = {
+          nivel: nivel.id, perioada: a.perioada, stare: a.stare, perioadaDe: Timestamp.fromMillis(a.perioadaDe),
+          perioadaPana: Timestamp.fromMillis(a.perioadaPana), anulatLaCapat: a.anulatLaCapat,
+        };
+        const drept = dreptulContului({ ...contPlanDin(c), abonament }, drepturi.owner || drepturi.permisiuni.size > 0, context, acum);
+        // Câmp cu câmp: `abonament.revizieVazuta` (ADR 0400 §G 21a) rămâne.
+        tx.update(ref, {
+          'abonament.nivel': abonament.nivel, 'abonament.perioada': abonament.perioada, 'abonament.stare': abonament.stare,
+          'abonament.perioadaDe': abonament.perioadaDe, 'abonament.perioadaPana': abonament.perioadaPana,
+          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': a.client, 'stripe.abonament': a.id, drept,
+        });
+        r = 'scris';
+      }
+    }
+    tx.create(refEv, {
+      fel, rezultat: r, uid, abonament: a.id, la: Timestamp.fromMillis(acum), expiraLa: Timestamp.fromMillis(acum + PASTRARE_EVENIMENT_MS),
+    });
+    return r;
+  });
+  return raspuns(200, { ok: true, rezultat });
+}
