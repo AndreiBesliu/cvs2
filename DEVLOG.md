@@ -20130,3 +20130,15 @@ Oglindește, Copiază, „Unește cu freza lui”, avertismentele, cu comenzile 
 - Recenziile: 47701787200, 47708422527, 47711638101 (fără nimic important); 47700698257 (două lucruri importante în
   29.A↑b, reparate de linie); 47700571880, oprită la numele feliei, fără cost.
 - Pe test: `6de90f0f` (unirea 153), proba de fum bună.
+
+## 2026-12-07 — Linia „3D din modele”: 20.1↑e, OBJ și 3MF (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, în sesiunea principală, transmis de ea: „Continuă cu 20.1↑e (OBJ și 3MF, cu
+corpusurile lor)”). **Started:** 07.12, 12:45. **Completed:** 07.12, 13:10.
+
+- Cititoarele OBJ și 3MF (`src/model3d/obj.ts`, `trimf.ts`), contractul în ADR 0351 §1; arhiva 3MF desfăcută în fereastră
+  (`src/app/citireModel.ts`); ambele ferestre de import le citesc; unitatea din 3MF; manualul (ambele limbi).
+- Corpusul întâi (`model3d_corpus.py`: trei OBJ, trei 3MF, șase refuzate; martorii `trimesh` și ElementTree), apoi
+  `model3d.formate.test.ts` și `model3d.formate.spec.ts` (3 / 3). `.gitattributes`: `*.obj` și `*.3mf` binare (finalurile
+  CRLF ale fixturii rămân). Otrăvurile 21 / 21. Pornirea +0, totalul 1 113,1 / 1 200.
+
