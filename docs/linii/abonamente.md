@@ -61,6 +61,8 @@ felia aceasta.
   sară, perioada în secunde, cheile cu toți parametrii); otrăvurile `29.A-c3`, 11 / 11.
 - **07.12: 29.A↑c-4 gata**: reparațiile recenziei 47855801559 (dublul clic se uită din nou în Stripe; abonamentul ținut
   încheiat lasă locul altuia viu al clientului); otrăvurile `29.A-c4`, 10 / 10.
+- **07.12: 29.A↑d gata**: fila Abonamente din `/admin` (nivelurile, prețurile, reducerile, confirmarea cu abonații,
+  istoricul); otrăvurile `29.A-d`, 15 / 15.
 
-Urmează 29.A↑d (fila Abonamente din `/admin`, gata deoparte, de pus peste c-3), apoi 29.A↑e–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
+Urmează 29.A↑e (panoul „Abonamentul…” în editor), apoi 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.

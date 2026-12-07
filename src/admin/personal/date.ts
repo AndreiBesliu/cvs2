@@ -91,7 +91,8 @@ export function etichetaPermisiune(text: string): { readonly zona: string; reado
 
 /**
  * Ce filă cere ce (oricare din permisiunile listate): Erori, Diagnoza, documentația (Roadmap și Documentație), Sugestii
- * (scrierea sau citirea tuturor, ADR 0107), Utilizatori (citirea sau administrarea conturilor, ADR 0116), Personal și
+ * (scrierea sau citirea tuturor, ADR 0107), Utilizatori (citirea sau administrarea conturilor, ADR 0116), Abonamente
+ * (administrarea catalogului, ADR 0400 §G 25), Personal și
  * Setări (doar owner-ul), Cont (oricine).
  */
 const CERE: Readonly<Record<Exclude<Fila, 'azi'>, readonly Permisiune[] | 'owner' | null>> = {
@@ -103,6 +104,7 @@ const CERE: Readonly<Record<Exclude<Fila, 'azi'>, readonly Permisiune[] | 'owner
   utilizare: ['utilizare.citeste'],
   tichete: ['tichete.citeste', 'tichete.raspunde'],
   utilizatori: ['conturi.citeste', 'conturi.administreaza'],
+  abonamente: ['abonamente.administreaza'],
   personal: 'owner',
   setari: 'owner',
   cont: null,

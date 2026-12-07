@@ -3,8 +3,8 @@ import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
 import { HttpsError } from 'firebase-functions/v2/https';
 import { abonamentExistent, CALE_CATALOG, catalogDin, type Catalog, type Nivel, type Perioada, type Reducere } from '../../../shared/abonamente.ts';
 import {
-  cerereAbonamenteDin, combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare,
-  type PasStripe, type RaspunsCatalog, type RaspunsScrieCatalog,
+  cerereAbonamenteDin, combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare, VERSIUNI_ARATATE,
+  type PasStripe, type RaspunsCatalog, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
 } from '../../../shared/abonamenteCatalog.ts';
 import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { scrieAudit } from '../audit.ts';
@@ -304,6 +304,26 @@ async function scrie(
   return duceLaCapat(db, rez, stripe, acum, null);
 }
 
+const STARI_SINCRONIZARE: readonly StareSincronizare[] = ['sincronizat', 'de-reluat', 'fara-stripe'];
+
+/** Ultimele versiuni publicate, după numărul lor (nu după ceas), cele stricate sărite. */
+async function istoricul(db: Firestore): Promise<VersiuneCatalog[]> {
+  const q = await refCatalog(db).collection('istoric').orderBy('catalog.versiune', 'desc').limit(VERSIUNI_ARATATE).get();
+  return q.docs.flatMap((d): VersiuneCatalog[] => {
+    const v: unknown = d.get('catalog.versiune');
+    const cand: unknown = d.get('cand');
+    const cine: unknown = d.get('cine');
+    const stripe: unknown = d.get('stripe');
+    const ramasi: unknown = d.get('ramasi');
+    if (typeof v !== 'number' || !(cand instanceof Timestamp) || typeof cine !== 'string') return [];
+    return [{
+      versiune: v, cand: cand.toMillis(), cine,
+      stripe: (STARI_SINCRONIZARE as readonly unknown[]).includes(stripe) ? stripe as StareSincronizare : 'fara-stripe',
+      ramasi: typeof ramasi === 'number' ? ramasi : 0,
+    }];
+  });
+}
+
 /** Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }` sau `{ actiune: 'scrie', catalog, vazuta, confirmat }`. */
 export async function trateazaAbonamentele(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null, proba: CarligeProba = {},
@@ -316,7 +336,7 @@ export async function trateazaAbonamentele(
       const r = await cerePermisiunea(db, uid);
       // O salvare în lucru (sau oprită) în Stripe: catalogul din bază nu spune încă tot ce e acolo.
       const stare = r.rezervata ? 'de-reluat' : stareSincronizare(r.catalog, r.ramasi);
-      const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare } as const;
+      const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare, istoric: await istoricul(db) } as const;
       return r.eroare === null ? raspuns : { ...raspuns, eroare: r.eroare };
     }
     return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum, proba);

@@ -1,0 +1,133 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Fila Abonamente din `/admin` (ADR 0400 §G 25, felia 29.A↑d), pe emulatoare, prin callable-ul `administreazaAbonamentele`
+ * (fără Stripe încă, deci „Fără Stripe încă”): catalogul de pornire pus din filă, un preț schimbat, o greșeală pe câmp care
+ * oprește „Salvează”, istoricul versiunilor; o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor
+ * și ce pierd; un rol cu „Abonamente: administrează” vede fila, unul fără ea, nu.
+ */
+
+test.use({ locale: 'ro-RO' });
+
+const PROIECT = 'demo-cncvs2';
+const FS = `http://127.0.0.1:8085/v1/projects/${PROIECT}/databases/(default)/documents`;
+const AUTH = 'http://127.0.0.1:9095';
+const CONFIG = {
+  instanta: 'local',
+  firebase: { apiKey: 'demo-cheie', authDomain: `${PROIECT}.firebaseapp.com`, projectId: PROIECT, appId: '1:1:web:1' },
+  emulatoare: { auth: AUTH, firestore: '127.0.0.1:8085', functions: '127.0.0.1:5005' },
+};
+const LENT = { timeout: 60_000 };
+const ABONAMENTE = 'RAbonamente000000000';
+const ERORI = 'RErori00000000000000';
+
+test.beforeEach(async () => {
+  await fetch(`http://127.0.0.1:8085/emulator/v1/projects/${PROIECT}/databases/(default)/documents`, { method: 'DELETE' });
+  await fetch(`${AUTH}/emulator/v1/projects/${PROIECT}/accounts`, { method: 'DELETE' });
+});
+
+function val(x: unknown): unknown {
+  if (x === null) return { nullValue: null };
+  if (typeof x === 'string') return { stringValue: x };
+  if (typeof x === 'boolean') return { booleanValue: x };
+  if (typeof x === 'number') return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(val) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(x as object).map(([k, v]) => [k, val(v)])) } };
+}
+async function scrie(cale: string, d: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${FS}/${cale}`, {
+    method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, val(v)])) }),
+  });
+  expect(r.status, await r.clone().text()).toBe(200);
+}
+
+async function intraCuRolul(page: Page, rol: string): Promise<void> {
+  await page.route('**/config.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }));
+  await page.goto('/admin');
+  const [fereastra] = await Promise.all([page.waitForEvent('popup'), page.locator('[data-admin="intra"]').click()]);
+  await fereastra.waitForLoadState();
+  await fereastra.locator('#add-account-button').click();
+  await fereastra.locator('#autogen-button').click();
+  await fereastra.locator('#sign-in').click();
+  const uid = (await page.locator('[data-admin="uid"]').textContent()) ?? '';
+  await scrie(`staff/${uid}`, { rol });
+  await page.locator('[data-admin="reincearca"]').click();
+  await expect(page.locator('[data-fila="cont"]')).toBeVisible(LENT);
+}
+
+const nivel = (page: Page, id: string) => page.locator(`[data-nivel="${id}"]`);
+
+test('owner-ul: catalogul de pornire pus din filă, un preț schimbat, o greșeală care oprește „Salvează”, istoricul', async ({ page }) => {
+  test.setTimeout(120_000);
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="abonamente"]').first().click();
+  await expect(page.locator('[data-ab="fara-catalog"]')).toBeVisible(LENT);
+  await expect(page.locator('[data-ab="stare"]')).toHaveAttribute('data-stare', 'fara-stripe');
+  await expect(page.locator('[data-ab="fara-istoric"]')).toBeVisible();
+  await page.locator('[data-ab="porneste"]').click();
+  await expect(page.locator('[data-nivel]')).toHaveCount(3);
+  await expect(nivel(page, 'pro').locator('[data-camp="an"]')).toHaveValue('199');
+  await expect(nivel(page, 'hobby').locator('[data-camp="luna"]')).toHaveValue('9,99');
+  await page.locator('[data-ab="salveaza"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 1', LENT);
+  await expect(page.locator('[data-ab="istoric"] [data-versiune]')).toHaveCount(1);
+  await expect(page.locator('[data-ab="salveaza"]')).toBeDisabled();
+  // Un preț de neînțeles: câmpul roșu, „Salvează” oprit; unul bun: versiunea 2.
+  const an = nivel(page, 'pro').locator('[data-camp="an"]');
+  await an.fill('179,999');
+  await expect(an).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('[data-ab="salveaza"]')).toBeDisabled();
+  await an.fill('179');
+  await page.locator('[data-ab="salveaza"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
+  await expect(page.locator('[data-ab="istoric"] [data-versiune]')).toHaveCount(2);
+  await expect(page.locator('[data-ab="istoric"] [data-versiune]').first()).toHaveAttribute('data-versiune', '2');
+  // Un nivel nou, fără nume: greșeala judecății, spusă în cuvinte.
+  await page.locator('[data-ab="nivel-nou"]').click();
+  await expect(page.locator('[data-ab="probleme"] [data-problema="nivel-nume"]')).toBeVisible();
+  await page.locator('[data-ab="renunta"]').click();
+  await expect(page.locator('[data-nivel]')).toHaveCount(3);
+});
+
+test('o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor și ce pierd; nivelul nu se scoate', async ({ page }) => {
+  test.setTimeout(120_000);
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="abonamente"]').first().click();
+  await page.locator('[data-ab="porneste"]').click();
+  await page.locator('[data-ab="salveaza"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 1', LENT);
+  const acum = Date.now();
+  await scrie('conturi/abonata', {
+    email: 'a@exemplu.ro', plan: 'proba', probaPana: acum - 1,
+    abonament: { nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: acum - 86_400_000, perioadaPana: acum + 29 * 86_400_000, anulatLaCapat: false },
+  });
+  await page.reload();
+  await page.locator('[data-fila="abonamente"]').first().click();
+  await expect(nivel(page, 'pro').locator('[data-ab="abonati"]')).toHaveText('1 abonați', LENT);
+  await expect(nivel(page, 'pro').locator('[data-ab="scoate-nivel"]')).toBeDisabled();
+  await nivel(page, 'pro').locator('[data-cap="cloud"]').uncheck();
+  await page.locator('[data-ab="salveaza"]').click();
+  const confirma = page.locator('[data-ab="confirma"]');
+  await expect(confirma).toBeVisible(LENT);
+  await expect(confirma.locator('[data-confirmare="pro"]')).toContainText('1 abonați');
+  await expect(confirma.locator('[data-confirmare="pro"]')).toContainText('Pierd: Biblioteca în cont');
+  await page.locator('[data-ab="confirma-da"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
+  await expect(nivel(page, 'pro').locator('[data-cap="cloud"]')).not.toBeChecked();
+});
+
+test('un rol cu „Abonamente: administrează” vede fila; unul doar cu erori, nu', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  await scrie(`roluri/${ABONAMENTE}`, { nume: 'Vânzări', permisiuni: ['abonamente.administreaza'] });
+  await scrie(`roluri/${ERORI}`, { nume: 'Erori', permisiuni: ['erori.citeste'] });
+  await intraCuRolul(page, ABONAMENTE);
+  await expect(page.locator('[data-fila="abonamente"]').first()).toBeVisible();
+  await page.locator('[data-fila="abonamente"]').first().click();
+  await expect(page.locator('[data-ab="fara-catalog"]')).toBeVisible(LENT);
+  const alta = await browser.newPage({ locale: 'ro-RO' });
+  await intraCuRolul(alta, ERORI);
+  await expect(alta.locator('[data-fila="erori"]').first()).toBeVisible();
+  await expect(alta.locator('[data-fila="abonamente"]')).toHaveCount(0);
+  await alta.close();
+});
