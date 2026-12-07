@@ -179,7 +179,9 @@ export async function trateazaAbonamentul(
         serie = r;
         break;
       }
-      if (incercare >= 2) break;
+      // A doua tranzacție nu mai cere reverificarea: `verificata` e acum seria văzută, iar sesiunea ei întoarsă rămâne întoarsă
+      // cât seria nu se schimbă; o serie schimbată întoarce un număr sau null. O a doua cerere ar fi o invariantă încălcată.
+      if (incercare > 0) throw new Error(`seria ${r.reverifica} cere a doua reverificare`);
       if (await ctx.stripe.abonamenteVii(client) > 0) return portal(client);
       const dupa = await deschisaAcum();
       if (dupa !== 'niciuna') return dupa;

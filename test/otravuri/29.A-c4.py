@@ -20,7 +20,9 @@ o('Y01', PL, "        if (intoarsa && verificata !== acum) return { reverifica: 
   'dublul clic: seria crescută orbește (a doua sesiune deschisă)')
 o('Y02', PL, "      const dupa = await deschisaAcum();\n      if (dupa !== 'niciuna') return dupa;\n", '', 'p',
   'după reverificare, sesiunea întoarsă nu e căutată (a doua sesiune)')
-o('Y03', PL, "      verificata = r.reverifica;\n", '', 'p', 'reverificarea nu se ține minte (refuzat după trei încercări)')
+o('Y03', PL, "      verificata = r.reverifica;\n", '', 'p', 'reverificarea nu se ține minte (a doua cerere a ei: eroare internă, din 29.A↑c-5)')
+# Y04 (limita de trei încercări, coborâtă) a ieșit: limita nu se putea atinge, deci otrava era echivalentă (recenzia
+# 47897299759; din 29.A↑c-5 limita e o invariantă, cu eroare internă).
 o('Y05', WH, "      .filter((x) => x.id !== a.id && x.client === a.client && abonamentExistent(x) && x.perioada !== null && nivelul(x) !== null)",
   "      .filter((x) => x.id !== a.id && x.client === a.client && x.perioada !== null && nivelul(x) !== null)", 'w',
   'un abonament încheiat ia locul celui ținut')
