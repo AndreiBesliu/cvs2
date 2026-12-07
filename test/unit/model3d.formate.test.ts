@@ -130,6 +130,15 @@ test('3MF cu extensia de producție: componenta cu p:path ia obiectul din fișie
   assert.deepEqual([...r.T], [0, 0, 10, 5, 0, 10, 0, 1, 10]);
 });
 
+test('3MF cu extensia de producție: același id în partea principală și în altă parte nu e un ciclu (Bambu dă id-ul 1 peste tot)', () => {
+  const p = enc(`<?xml version="1.0"?><model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" ${PRODUCTIE}><resources>`
+    + '<object id="1" type="model"><components><component p:path="/3D/Objects/object_1.model" objectid="1"/></components></object>'
+    + '</resources><build><item objectid="1"/></build></model>');
+  const r = citeste3mf(p, {}, { '3d/objects/object_1.model': parte() });
+  assert.ok(r.ok);
+  assert.deepEqual([...r.T], [0, 0, 0, 5, 0, 0, 0, 1, 0]);
+});
+
 test('3MF cu extensia de producție: fișierul lipsă, o unitate diferită în parte, un obiect lipsă în parte refuză („format”)', () => {
   const c = '<component p:path="/3D/Objects/object_1.model" objectid="1"/>';
   for (const [p, parti] of [
