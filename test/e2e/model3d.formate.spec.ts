@@ -29,7 +29,14 @@ test('un OBJ: tetraedrul cu indici negativi, cele două elemente fără suprafa�
 });
 
 test('un 3MF: componentele cu transformările lor, în centimetri (citite în mm), suportul sărit; unitatea nu se mai alege', async ({ page }) => {
-  await deschide(page, 'componente.3mf');
+  // Întâi un OBJ deschis în inch: alegerea se ține minte în pagină, dar nu trece peste unitatea scrisă în 3MF.
+  await deschide(page, 'tetraedru-negativ.obj');
+  await page.locator('[data-camp="model-unitate-inch"]').check();
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 101,6 × 76,2 × 50,8 mm');
+  await page.locator('[data-buton="renunta"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/componente.3mf');
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
   await expect(page.getByTestId('model-triunghiuri')).toHaveText('24 de triunghiuri (3MF)');
   await expect(page.getByTestId('model-sarite')).toHaveText('1 element fără suprafață (o linie, un punct sau un suport) a fost sărit.');
   // Pe hârtie: cutia 2 × 1 × 0,5 cm și a doua ei copie rotită, unite: 3,5 × 2,25 × 0,5 cm.
