@@ -16,6 +16,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculeazaExportul, programFoii } from '../../src/jobs/calculCam.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
+import { refuzTais } from '../../src/cam/regimFreza.ts';
+import type { Program } from '../../src/ir/ir.ts';
 import type { ParametriExport } from '../../src/jobs/protocolCam.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document } from '../../src/model/document.ts';
@@ -102,4 +104,20 @@ test('pe 2D, tăișul ca azi și cu lungimea liberă (ADR 0392 §5): buzunarul d
   const o = { ...p.operatii[0]!, tip: 'buzunar' as const, latura: 'interior' as const, pasLateral: 2.4, adancime: 6, pas: 3, scula: { numar: 1, nume: 'Plată Ø6', diametru: 6, tais: 5, lungimeLibera: 40 } };
   const r = programDinDocument({ ...d, piese: [{ ...p, operatii: [o] }] });
   assert.ok(!r.ok && /tăișul de 5 mm/.test(r.motiv), r.ok ? 'trecut' : r.motiv);
+});
+
+test('refuzTais pe un program scris de mână: scutită doar operația numită; o etichetă fără cheie o scoate (pesimist)', () => {
+  const scula = { numar: 1, nume: 'T1', diametru: 4 };
+  const freze = new Map([[1, { numar: 1, nume: 'T1', tais: 2 }]]);
+  const prog = (...m: Program['miscari']): Program => ({ axe: ['X', 'Y', 'Z'], scula, turatie: 0, zSigur: 5, miscari: m } as unknown as Program);
+  const jos = { tip: 'taiere', la: { X: 0, Y: 0, Z: -3 }, avans: 100 } as const;
+  const exacte = new Set(['p/f']);
+  // Sub eticheta operației scutite: nimic.
+  assert.equal(refuzTais(prog({ tip: 'eticheta', text: 'f', operatie: 'p/f' }, jos), freze, exacte), null);
+  // Altă operație: refuzul de azi.
+  assert.match(refuzTais(prog({ tip: 'eticheta', text: 'g', operatie: 'p/g' }, jos), freze, exacte) ?? '', /tăișul de 2 mm/u);
+  // O etichetă fără cheie după cea scutită (de pildă banca de burghie): mutarea de după ea se judecă.
+  assert.match(refuzTais(prog({ tip: 'eticheta', text: 'f', operatie: 'p/f' }, { tip: 'eticheta', text: 'banca' }, jos), freze, exacte) ?? '', /tăișul de 2 mm/u);
+  // Fără `exacte`, ca azi.
+  assert.match(refuzTais(prog({ tip: 'eticheta', text: 'f', operatie: 'p/f' }, jos), freze) ?? '', /tăișul de 2 mm/u);
 });
