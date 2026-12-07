@@ -3,7 +3,8 @@
  * 1. Ghidul de jos se alege după media lui y pe lungime (integrala lui y pe parcurgere / lungime), oricare ar fi felul
  *    segmentelor: o linie nu mai dă un singur punct, iar începutul ghidului intră în socoteală.
  * 2. Pe X, un ghid vertical la marginea formelor (un semicerc cât cutia) se refuză cu `ghid-x`, nu sare formele pe tăcute.
- * 3. La «Desprinde și convertește», ghidurile rămân neatinse: un ghid pus de mai multe ori nu se desprinde.
+ * 3. La «Desprinde și convertește», ghidurile rămân neatinse: întrebarea surorilor numără doar formele (un ghid pus de 5 ori și
+ *    forma de 2 ori: „toate cele 2”), iar un ghid pus de mai multe ori nu se desprinde.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ import { citesteGhid } from '../../src/model/anvelopa.ts';
 import { converteste } from '../../src/model/conversie.ts';
 import type { Document, VarfDoc } from '../../src/model/document.ts';
 import { convertesteVectorii } from '../../src/ui/actiuniExportCalcul.ts';
-import { raspundeSurori } from '../../src/ui/intrebareSurori.ts';
+import { intrebareaSurori, raspundeSurori } from '../../src/ui/intrebareSurori.ts';
 import { formeInstanta, type FormaOracol } from '../oracles/taiere.ts';
 import { aplica, cale, documentDin, pune } from './ajutor-anvelopa.ts';
 
@@ -64,20 +65,23 @@ test('pe X, un ghid vertical la marginea formelor (semicercul cât cutia) se ref
   assert.ok(converteste(documentDin([f, j, s]), { fel: 'anvelopa', alese: ['f', 'j', 's'], toleranta: 0.01, ghidare: 'lungime' }).ok);
 });
 
-test('«Desprinde și convertește»: un ghid pus de mai multe ori rămâne legat, doar formele se desprind', async () => {
+test('«Desprinde și convertește»: întrebarea numără doar formele, iar un ghid pus de mai multe ori rămâne legat', async () => {
   const f = pune('f', cale([[10, 50], [110, 50], [110, 100], [10, 100]], true), 500, 500);
   const j = pune('j', cale([[0, 0], [200, 0]])), s = pune('s', cale([[0, 20], [200, 20]]));
   const d0 = documentDin([f, j, s]);
   const foaie = d0.foi[0];
   assert.ok(foaie);
-  // Forma și ghidul de jos sunt puse de câte două ori.
-  const d: Document = { ...d0, foi: [{ ...foaie, instante: [...foaie.instante, { ...f.instanta, id: 'f2', x: 900 }, { ...j.instanta, id: 'j2', y: 900 }] }] };
+  // Forma e pusă de două ori, ghidul de jos de cinci ori.
+  const copiiJ = [1, 2, 3, 4].map((k) => ({ ...j.instanta, id: `j${String(k + 1)}`, y: 900 + 50 * k }));
+  const d: Document = { ...d0, foi: [{ ...foaie, instante: [...foaie.instante, { ...f.instanta, id: 'f2', x: 900 }, ...copiiJ] }] };
+  let n: number | undefined;
   const r = await convertesteVectorii(d, { fel: 'anvelopa', alese: ['f', 'j', 's'], toleranta: 0.01, ghidare: 'lungime' }, undefined, 0,
-    () => { queueMicrotask(() => { raspundeSurori('desprinde'); }); });
+    () => { queueMicrotask(() => { n = intrebareaSurori()?.n; raspundeSurori('desprinde'); }); });
   assert.ok(r.ok, r.ok ? '' : r.motiv);
+  assert.equal(n, 2, 'întrebarea spune „toate cele 2” (forma), nu 5 (ghidul)');
   assert.ok(r.surori?.mod === 'desprinde');
   assert.deepEqual(r.surori.alese, ['f'], 'doar forma se desprinde');
   const inst = (id: string) => r.surori?.mod === 'desprinde' ? r.surori.desprins.foi[0]?.instante.find((i) => i.id === id) : undefined;
-  assert.equal(inst('j')?.piesa, inst('j2')?.piesa, 'ghidul rămâne aceeași piesă cu sora lui');
+  for (const c of copiiJ) assert.equal(inst('j')?.piesa, inst(c.id)?.piesa, `ghidul rămâne aceeași piesă cu sora ${c.id}`);
   assert.notEqual(inst('f')?.piesa, inst('f2')?.piesa, 'forma s-a desprins');
 });

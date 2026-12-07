@@ -61,7 +61,10 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
   (0, 100)), refuzurile, piesa pusă de două ori. Din 10.6↑a-2 (`test/unit/anvelopa.recenzie.test.ts`, după recenzia
   independentă): media pe lungime a unei linii, a unei polilinii cu laturi inegale și a unui semicerc; acoperișul de jos sub o
   linie înclinată apropiată, ales în ambele ordini, cu orientarea citită pe primul colț; semicercul cât cutia, pe X, refuzat;
-  la «Desprinde și convertește», ghidul pus de două ori rămâne aceeași piesă.
+  la «Desprinde și convertește», întrebarea surorilor numără doar formele (ghidul pus de 5 ori, forma de 2 ori: „toate cele
+  2”). Oracolul alege ghidul de jos tot după media pe lungime, cu 12 cazuri din sămânță cu ghidurile apropiate, de feluri
+  diferite (o linie deasupra unei polilinii cu laturi inegale sau a unei cubice cu mânerele la început), unde media simplă a
+  eșantioanelor ar alege celălalt ghid.
 - **În browser** (`test/e2e/conversie.spec.ts`): un dreptunghi și două linii dintr-un DXF; cu două forme alese, butonul stă
   oprit; cu trei, dreptunghiul ajunge între linii (vârfurile din documentul salvat); Anulează îl pune la loc.
 
