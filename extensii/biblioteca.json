@@ -18,6 +18,18 @@
       ],
       "noutati": [
         {
+          "versiune": "18.64.0",
+          "data": "2026-12-07",
+          "ro": "Construcțiile gata au și un pod cu arce: arcele alăturate, puntea pe ele și parapetul, cu lungimea, lățimea, înălțimea și bolta alese de tine.",
+          "en": "The ready-made builds now include an arch bridge: the arches side by side, the deck on them and the railings, with the length, width, height and vault you choose."
+        },
+        {
+          "versiune": "18.63.0",
+          "data": "2026-12-07",
+          "ro": "Cutia de angrenaje gata are acum o manivelă pe axul de intrare, cu brațul cât încape deasupra mesei; se poate scoate din panou.",
+          "en": "The ready-made gearbox now has a crank on the input axle, with an arm as long as fits above the table; you can leave it out in the panel."
+        },
+        {
           "versiune": "18.62.0",
           "data": "2026-12-07",
           "ro": "Un fișier de construcție stricat (de pildă tăiat la copiere) spune acum că e stricat, nu că n-ar fi o construcție.",
@@ -322,8 +334,8 @@
           }
         }
       ],
-      "versiune": "18.62.0",
-      "continut": "c71044ce8ed97d7b194ea8d215cb1047caa97e96ac5f7c7e558a927ced5914c6"
+      "versiune": "18.64.0",
+      "continut": "d40e6f0807f4296e88edf719107625cf292bc45b20fda97c55349488bbf824b5"
     }
   ]
 }

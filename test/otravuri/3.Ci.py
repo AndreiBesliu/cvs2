@@ -41,8 +41,8 @@ o('M14', LG, '      cote.ampatament = s * (lung - 2);', '      cote.ampatament =
 # --- motorul: cutia de angrenaje
 o('M15', LG, '"1:3": [[8, 24]],', '"1:3": [[8, 16]],', 'sabloane', 'roțile lui 1 : 3, altele (axele nu mai cad în găuri)')
 o('M16', LG, '      const cate = Math.max(0, Math.ceil((R + P.stift_h + 0.4 - h) / H - 1e-9));', '      const cate = Math.max(0, Math.ceil((R + P.stift_h + 0.4 - h) / (2 * H) - 1e-9));', 'sabloane', 'pereții prea joși: roata mare intră în placă')
-o('M17', LG, 'alunec: s + adanc + 0.3 + t * (gros + 0.5) })));', 'alunec: s + adanc - 0.5 + t * (gros + 0.5) })));', 'sabloane', 'roțile intră 0,5 mm în primul perete')
-o('M18', LG, 'alunec: s + adanc + 0.3 + t * (gros + 0.5) })));', 'alunec: s + adanc + 0.3 + t * gros })));', 'sabloane', 'treptele lipite una de alta')
+o('M17', LG, 'alunec: iese[t + k]! + adanc + 0.3 + t * (gros + 0.5) })));', 'alunec: iese[t + k]! + adanc - 0.5 + t * (gros + 0.5) })));', 'sabloane', 'roțile intră 0,5 mm în primul perete')
+o('M18', LG, 'alunec: iese[t + k]! + adanc + 0.3 + t * (gros + 0.5) })));', 'alunec: iese[t + k]! + adanc + 0.3 + t * gros })));', 'sabloane', 'treptele lipite una de alta')
 o('M19', LG, '        let delta = (0.5 - (f - Math.floor(f))) * 2 * Math.PI / z2;', '        let delta = (0 - (f - Math.floor(f))) * 2 * Math.PI / z2;', 'sabloane', 'dinte în fața dintelui (roțile una în alta)')
 # M20: practic echivalentă pentru cele patru șabloane: rotirea pusă pe axul condus e 0 sau exact o jumătate de dinte (măsurat:
 # 1 : 1, 23,5 dinți; celelalte, 0), iar o jumătate de dinte într-un sens sau în celălalt e același loc al dinților
@@ -50,7 +50,7 @@ o('M20', LG, 'semn = scalar(dir, v) < 0 ? -1 : 1;', 'semn = scalar(dir, v) < 0 ?
 o('M21', LG, '        pa.unghi = ((pa.unghi + semn * delta * 180 / Math.PI) % 360 + 360) % 360;', '        pa.unghi = pa.unghi;', 'sabloane', 'dinții nu se mai îmbucă: axul condus nu se rotește')
 o('M22', LG, '      cote.raport = trepte.reduce((r, [a, b]) => r * b / a, 1);', '      cote.raport = trepte.reduce((r, [a, b]) => r * a / b, 1);', 'sabloane', 'raportul, întors')
 o('M23', LG, '      const lung = gauri[gauri.length - 1]! + 2, lat = 2 + trepte.length,', '      const lung = gauri[gauri.length - 1]! + 1, lat = 2 + trepte.length,', 'sabloane', 'pereții prea scurți: ultimul ax nu mai are gaură')
-o('M24', LG, 'alunec: s - (s / 2 - 0.2) - j0 });', 'alunec: s - (s / 2 - 0.2) + 1 });', 'sabloane', 'bucșele cutiei intră în pereți')
+o('M24', LG, 'alunec: (capat ? s : iese[t]!) - (s / 2 - 0.2) - j0 });', 'alunec: (capat ? s : iese[t]!) - (s / 2 - 0.2) + 1 });', 'sabloane', 'bucșele cutiei intră în pereți')
 
 # --- motorul: brațul de macara
 o('M25', LG, '{ de: stift, a: 0, b: 0, unghi: unghi + 90 });', '{ de: stift, a: 0, b: 0, unghi: 90 - unghi });', 'sabloane', 'brațul, în jos')

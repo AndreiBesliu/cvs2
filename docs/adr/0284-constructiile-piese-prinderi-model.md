@@ -889,3 +889,74 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
   dintr-o bucată (jocul vine din calibrarea clemei, iar jumătățile se tipăresc culcate, fără suport); (2) lățimea 1 sau 2
   și lungimea 1–4; (3) axa la 4 mm după capătul plăcii, deci, desfăcută, balamaua ține grila de 8 mm cu un pas liber; (4)
   jocul clemei, un câmp al clemei, în pași de 0,05 mm.
+
+## Implementat (3.Cy, 07.12.2026)
+
+- **De ce:** la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12), cu lista rămasă a liniei goală: prima
+  dintre cele lăsate deschise la 3.Ci („Ce n-a intrat: … manivela cutiei de angrenaje”). Nu cere o decizie nouă (ADR 0284
+  spune deja, la 3.Cj-1, că manivela nu e o piesă nouă, ci o grindă cu gaură de ax pe un capăt), deci fără ADR nou.
+- **Ce vede omul.** În panoul „Construcții gata”, la cutia de angrenaje, câmpul **„Manivela”** (Cu manivelă, implicit /
+  Fără); textul cu ce iese pe hârtie spune și brațul („Manivela, pe axul de intrare, are brațul de 8 mm.”). Construcția
+  pusă are manivela pe axul de intrare (al roții conducătoare a primei trepte), în fața primului perete, cu mânerul în
+  sus; învârtind-o, axul de ieșire se rotește de câte ori spune raportul mai încet.
+- **Cum e făcută, din piesele atelierului:** axul de intrare are un știft în plus (W + 3) și iese în față cu 16 mm (în
+  spate, tot 8); lângă perete, bucșa ½ de până acum; apoi grinda groasă (7,8) cu gaura de ax în prima gaură, deci
+  învârte axul, și găuri rotunde în rest; apoi încă o bucșă ½, care ține grinda pe ax; în ultima gaură, știftul Technic de
+  3, cu partea scurtă în grindă și cea lungă spre afară (mânerul). Pe hârtie, de la fața din afară a peretelui: bucșa în
+  [0,1; 3,9], grinda în [4; 11,8], bucșa din afară în [11,9; 15,7], vârful axului la 16, știftul în [3,9; 27,7].
+- **Brațul, după masă:** cel mai lung, de 2 sau 3 găuri, care, rotit o tură întreagă, rămâne la cel puțin 1 mm de masă.
+  Axul de intrare stă la 3,2 + 9,6 · c + 5,8 mm de masă (c, cărămizile pereților sub cea Technic), iar capătul grinzii
+  ajunge la brațul plus 3,6: la cutiile cu roți de 24 (1 : 1, 1 : 3, 1 : 9), axul la 18,6 și brațul de 8 (cu 16, capătul
+  ar coborî la −1); cu roata de 40 (1 : 5, 1 : 15, 1 : 25), axul la 28,2 și brațul de 16.
+- **Fără manivelă, cutia de dinainte, octet cu octet:** proba ține amprentele construcției, pentru fiecare raport, luate
+  înaintea feliei. O valoare necunoscută a câmpului dă manivela, cu un avertisment.
+- **Motorul** (`lego.ts`, ramura `angrenaje` a lui `constructieGata`): `cuManivela`, `iese` (cât iese fiecare ax în față),
+  grinda, bucșa și știftul puse după roți și după îmbucarea dinților, apoi grinda rotită în jurul axului cât să-i stea
+  ultima gaură deasupra primei; `cote.manivela` (brațul, mm), doar cu manivelă. **Atelierul** (`atelier.ts`): câmpul în
+  `CAMPURI_GATA.angrenaje`, valoarea implicită în `gata.valori`, fraza în `infoGata`.
+- **Probele.** Unitară, scrisă întâi (`test/unit/trenulet.sabloane.manivela.test.ts`, 3 teste): fără manivelă, amprentele
+  de dinainte; cu manivelă, la fiecare raport, verificarea din 3.Cg (totul prins, nimic în altceva, nimic nu plutește),
+  piesele în plus, axul de intrare mai lung și celelalte ca înainte, pozițiile de pe hârtie de mai sus, grinda prinsă cu
+  gaura de ax, știftul de 3 în ultima gaură, mânerul în sus la brațul de pe hârtie, manivela rotită deasupra mesei cu cel
+  puțin 1 mm (și că un braț mai lung ar atinge-o), roțile pe locul lor; valoarea necunoscută. În
+  `trenulet.sabloane.test.ts`, bucșele cutiei: câte două pe ax, plus a manivelei. E2e (`trenulet.sabloane.spec.ts`):
+  câmpul și alegerile lui, ce iese pe hârtie la 1 : 3, 1 : 9, 1 : 1 și 1 : 5, cutia fără manivelă și cea cu manivelă,
+  puse și verificate, cu piesele lor; proba în engleză din cvs2 (`trenulet.spec.ts`), fraza manivelei.
+- **Otrăvurile:** `test/otravuri/3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima: implicitul, „nu”, avertismentul,
+  axul de intrare, bucșele, roata lui, grinda, bucșa din afară, gaura de ax, știftul și mânerul, rotirea, brațul și masa,
+  cota, câmpul din panou, fraza și engleza. Ancorele M17, M18 și M24 din `3.Ci.py`, mutate pe codul nou, rulate din nou:
+  prinse.
+- **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.63.0: 611 896 octeți (18.62.0, 611 020); aplicația, neschimbată;
+  nimic pe server.
+- **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) manivela, pe axul de intrare, în față, pusă implicit în
+  cutia gata (se scoate din panou); (2) brațul ales singur după înălțimea axului (8 sau 16 mm), nu un câmp; alternativa:
+  pereții cu o cărămidă mai înalți, ca brațul să fie mereu de 16; (3) mânerul, știftul Technic de 3 (nu un ax cu o
+  bucșă); (4) grinda groasă, mai tare la tipărire decât cea subțire.
+
+## Implementat (3.Cz, 07.12.2026)
+
+- **De ce:** la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12, repetat după 3.Cy): prima dintre cele
+  rămase, „alte construcții” lăsate la 3.Ci (un pod, o macara pe șenile); întâi podul, din piese care există (arcul din
+  3.Cd). Fără ADR nou: e în planul de mai sus (partea E).
+- **Ce vede omul.** În „Construcții gata”, al șaselea fel, **„Pod cu arce”**, cu Lungimea (4–16 știfturi, implicit 8),
+  Lățimea (3–8, implicit 4), Înălțimea arcelor (1–4 cărămizi, implicit 2) și Bolta (Înaltă, implicit / Joasă); ce iese pe
+  hârtie: „Sub boltă: 48,2 mm lățime și 17,6 mm înălțime; puntea, la 22,4 mm de masă.”
+- **Cum e făcut:** W arce 1 × n (piesa „arc”), alăturate, cu picioarele pe masă (primul, pe grilă); puntea, o placă n × W,
+  pe știfturile primului arc, iar celelalte arce, prinse dedesubtul ei, câte unul pe fiecare rând de știfturi; parapetul,
+  câte o cărămidă 1 × n pe primul și pe ultimul rând al punții. Pe hârtie, din cotele arcului: deschiderea w = 8 · (n − 2)
+  + 0,2, arcul înalt de H = 9,6 · c, bolta înaltă la s = min(w / 2, H − 1,6), cea joasă la jumătate, puntea la H + 3,2.
+- **Motorul** (`lego.ts`): `"pod"` în `SABLOANE` (după ventilator, deci felurile de până acum rămân în aceeași ordine),
+  ramura lui în `constructieGata`, cotele `deschidere`, `sub`, `punte`. **Atelierul** (`atelier.ts`): felul în listă,
+  `CAMPURI_GATA.pod`, valorile implicite, fraza în `infoGata`.
+- **Probele.** Unitară, scrisă întâi (`test/unit/trenulet.sabloane.pod.test.ts`, 3 teste): felul și implicitele (piesele,
+  cotele), la patru mărimi verificarea din 3.Cg, piesele, așezarea lor (arcele pe rânduri, pe masă; puntea pe arce, cât ele;
+  parapetul pe margini) și cotele de pe hârtie; marginile, cu un avertisment fiecare. Probele vechi care numărau felurile, la
+  zi (și „pod” nu mai e exemplul de fel necunoscut). E2e (`trenulet.sabloane.spec.ts`): câmpurile, ce iese pe hârtie,
+  marginea lățimii, podul pus și verificat, cu piesele lui; proba în engleză din cvs2 (`trenulet.spec.ts`).
+- **Otrăvurile:** `test/otravuri/3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima: felul, marginile, bolta, arcele,
+  puntea, parapetul, cotele, felul în listă, câmpul bolții, fraza, valorile implicite și engleza. Ancorele V01 și A02 din
+  `3.Cn.py`, mutate pe lista nouă de feluri, rulate din nou: prinse. Privit pe randare: arcele dedesubt, puntea, parapetul.
+- **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.64.0: 612 792 octeți (18.63.0, 611 896); aplicația, neschimbată.
+- **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) numele „Pod cu arce” (nu doar „Pod”); (2) parapetul pus
+  mereu (se scoate din model, piesă cu piesă); (3) lățimea de cel puțin 3, ca între parapete să rămână un rând de
+  știfturi; (4) macaraua pe șenile, cealaltă construcție lăsată la 3.Ci, rămâne o felie următoare.

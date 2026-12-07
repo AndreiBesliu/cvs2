@@ -94,9 +94,9 @@ function centru(g: Gata, T: Transf[], i: number): { c: P3; n: P3 } {
   return { c: aplica(T[i]!, [c.ax![0]!, c.ax![1]!, c.dim[2]! / 2]), n: roteste(T[i]!, [0, 0, 1]) };
 }
 
-test('SABLOANE: cele cinci construcții gata, în ordinea din atelier; un fel necunoscut e refuzat', () => {
-  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator']);
-  assert.throws(() => Lm.constructieGata('pod'));
+test('SABLOANE: cele șase construcții gata, în ordinea din atelier; un fel necunoscut e refuzat', () => {
+  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator', 'pod']);
+  assert.throws(() => Lm.constructieGata('tunel'));
   for (const fel of Lm.SABLOANE) {
     const g = Lm.constructieGata(fel);
     assert.equal(g.fel, fel);
@@ -109,6 +109,7 @@ test('SABLOANE: cele cinci construcții gata, în ordinea din atelier; un fel ne
   assert.equal(Lm.constructieGata('macara').nume, 'Braț de macara');
   assert.equal(Lm.constructieGata('barca').nume, 'Barcă cu elice');
   assert.equal(Lm.constructieGata('ventilator').nume, 'Ventilator');
+  assert.equal(Lm.constructieGata('pod').nume, 'Pod cu arce');
 });
 
 // ---------------------------------------------------------------------------------------------------- șasiul
@@ -195,7 +196,8 @@ test('cutia de angrenaje: fiecare raport, cu roțile lui pe axe la (z1 + z2) / 2
     assert.deepEqual(roti.map(i => g.piese[i]!.def.dinti), trepte.flat(), ce);
     const axe = indici(g, 'ax');
     assert.equal(axe.length, trepte.length + 1, `${ce}: un ax mai mult decât treptele`);
-    assert.equal(indici(g, 'bucsa').length, 2 * axe.length, `${ce}: câte două bucșe pe ax`);
+    // câte două bucșe pe ax și încă una, care ține manivela (3.Cy: implicit, cutia are manivelă)
+    assert.equal(indici(g, 'bucsa').length, 2 * axe.length + 1, `${ce}: câte două bucșe pe ax, plus a manivelei`);
     trepte.forEach(([z1, z2], s) => {
       const ia = roti[2 * s]!, ib = roti[2 * s + 1]!, A = centru(g, T, ia), B = centru(g, T, ib);
       aproape(Math.abs(scalar(A.n, B.n)), 1, 1e-9, `${ce}, treapta ${s + 1}: axele paralele`);

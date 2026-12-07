@@ -145,8 +145,8 @@ function bun(d: Record<string, unknown>, ce: string, kHartie?: number): void {
   assert.ok(a1 - zb >= GRINDA + BUCSA + q.Hh - 0.2 - 1e-6, `${ce}: axul trece prin tot butucul rotorului`);
 }
 
-test('SABLOANE: ventilatorul e a cincea construcție gata', () => {
-  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator']);
+test('SABLOANE: ventilatorul e a cincea construcție gata (a șasea, podul, din 3.Cz)', () => {
+  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator', 'pod']);
 });
 
 test('ventilatorul implicit (Ø40, 7 palete, 2 urechi): grinda de 7, carcasa și rotorul pe același ax, totul prins', () => {

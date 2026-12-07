@@ -20340,3 +20340,30 @@ raportat, cu porțile verzi; documentul rămâne v41.”
 - **`9f618147`** (3.Bh-2), **`67f00c4f`** (21.A↑a…c-2, v42), **`1a429ff6`** (10.6↑a-2), **`e70a2ac4`** (3.Cu-4),
   **`24f8e725`** (stiva: 20.1↑e-2, 29.A↑c-4), pe completele lor.
 - Recenziile: 3.Bh-2 și 3.Cu-4 curate; 21.A și 10.6↑a-2, câte un lucru important, întoarse liniilor; două rulează.
+
+## 2026-12-07 — Felia 3.Cy: manivela cutiei de angrenaje gata (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei”.
+
+**Started:** 07.12 21:29. **Completed:** 07.12 22:01.
+
+- **De ce:** lista rămasă a liniei era goală; prima dintre cele lăsate deschise la 3.Ci (ADR 0284), fără ADR nou.
+- **Ce face:** în „Construcții gata”, la cutia de angrenaje, câmpul „Manivela” (Cu manivelă, implicit / Fără): pe axul de
+  intrare, în față, bucșa, grinda groasă cu gaura de ax, bucșa care o ține și știftul de 3 ca mâner, în sus; brațul cel mai
+  lung care, rotit, rămâne la 1 mm de masă (8 sau 16 mm). Fără manivelă, cutia de dinainte, octet cu octet.
+- **Probele, scrise întâi:** unitare 3 (cotele pe hârtie, mânerul, masa, amprentele), e2e în panou și în engleză.
+- **Otrăvurile:** `3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima; M17, M18, M24 din `3.Ci.py`, mutate și prinse.
+- **Easy 3Draw 18.63.0** (611 896 octeți); aplicația, neschimbată.
+
+## 2026-12-07 — Felia 3.Cz: podul cu arce, construcție gata (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (repetat după 3.Cy).
+
+**Started:** 07.12 22:10. **Completed:** 07.12 22:30.
+
+- **De ce:** prima dintre „alte construcții” lăsate la 3.Ci (un pod, o macara pe șenile), din arcul din 3.Cd; fără ADR nou.
+- **Ce face:** al șaselea fel din „Construcții gata”, „Pod cu arce”: arcele 1 × n alăturate, puntea n × W, parapetul pe
+  margini; lungimea, lățimea, înălțimea arcelor și bolta; ce iese pe hârtie: deschiderea, înălțimea sub boltă, puntea.
+- **Probele, scrise întâi:** unitare 3, e2e în panou și în engleză; listele de feluri din probele vechi, la zi.
+- **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; V01, A02 din `3.Cn.py`, mutate și prinse.
+- **Easy 3Draw 18.64.0** (612 792 octeți); împinsă după unirea lui 3.Cy.

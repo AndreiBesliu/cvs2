@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier (3.Ca–3.Cx și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce (3.Ca–3.Cz și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -57,7 +57,10 @@ cuvânt al owner-ului (06.12), cu lista rămasă goală: aleasă de linie din ce
 aplicate; unită în `main` pe 06.12 (`8027e9f1`, `AndreiBesliu/cvs2#143`).** **3.Cx-2 (un fișier de construcție stricat are
 motivul lui; mărunțișul recenziei lui 3.Cx; 18.62.0), la „ok, continua” al owner-ului (07.12, adus de sesiunea principală).**
 **3.Cu-4 (proba instabilă `imprimanta.easy3draw.spec.ts:83`, din 3.Cu-2, reparată la cauză; doar probe), la cererea sesiunii
-principale (07.12).** Versiunea următoare a pachetului: 18.63.0._
+principale (07.12); unită în `main` (unirea 166, `e70a2ac4`).** **3.Cy (manivela cutiei de angrenaje gata; ADR 0284, ce n-a
+intrat la 3.Ci; 18.63.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12).** **3.Cz (podul cu arce, a șasea construcție gata;
+ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3.Cy.** Versiunea următoare a pachetului:
+18.65.0._
 
 ## Numerele liniei
 
@@ -85,6 +88,8 @@ principale (07.12).** Versiunea următoare a pachetului: 18.63.0._
 | 3.Cj | Melcul, cama și manivela, cadrul, roata cu palete | pe bucăți: 3.Cj-1, cama, 3.Cj-2, roata cu palete, 3.Cj-3, cadrul, și 3.Cj-4, șurubul melc: gata (25.11) |
 | 3.Ck | Balamaua și placa turnantă | despărțite de 3.Cd; pornite pe 26.11 cu jocul din calibrare (de verificat la tipărire): 3.Ck-1 (placa turnantă) și 3.Ck-2 (balamaua), gata (26.11) |
 | 3.Cl | Decorațiunile de Crăciun (ADR 0285) | 3.Cl-1 (fulgul, steaua, brăduțul) și 3.Cl-2 (globul, relieful pe două înălțimi), gata (25.11); 3.Cl-3 (ornamentul cu nume) și 3.Cl-4 (brăduțul LEGO), gata (26.11) |
+| 3.Cy | Manivela cutiei de angrenaje (lăsată la 3.Ci) | gata (07.12): pe axul de intrare, cu brațul cât încape deasupra mesei; „Fără” dă cutia de dinainte |
+| 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile rămâne |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1297,3 +1302,64 @@ principale (07.12).** Versiunea următoare a pachetului: 18.63.0._
   paginii cvs2 până se desenează din nou cadrul). O probă nouă a extensiilor se citește și pentru asta.
 - **Cine schimbă fereastra la un clic din cadru (aici, „Trimite la imprimantă” duce la Imprimanta)** nu pune după clicul forțat
   o aserțiune despre fereastra extensiei: când clicul forțat ajunge, fereastra a plecat deja.
+
+## 3.Cy, gata (07.12, în cloud): manivela cutiei de angrenaje (ADR 0284, partea E)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12, după unirea lui 3.Cu-4), cu
+  lista rămasă a liniei goală: prima dintre cele deschise, manivela cutiei de angrenaje (lăsată la 3.Ci). E în planul
+  acceptat (ADR 0284 o spune, la 3.Cj-1, făcută din grindă), deci fără ADR nou; secțiunea „Implementat (3.Cy)” din ADR 0284.
+- **Ce face:** în „Construcții gata”, la cutia de angrenaje, câmpul „Manivela” (Cu manivelă, implicit / Fără). Cu ea, axul de
+  intrare are un știft în plus și iese în față cu 16 mm: bucșa de la perete, grinda groasă cu gaura de ax în prima gaură,
+  bucșa care o ține, știftul de 3 în ultima gaură (mânerul), în sus. Brațul e cel mai lung (2 sau 3 găuri) care, rotit,
+  rămâne la 1 mm de masă: 8 mm la cutiile cu roți de 24, 16 mm la cele cu roata de 40. Fără manivelă, cutia de dinainte,
+  octet cu octet. Textul cu ce iese pe hârtie spune brațul.
+- **Unde e:** motorul, ramura `angrenaje` a lui `constructieGata` (`cuManivela`, `iese`, piesele manivelei după îmbucarea
+  dinților, grinda rotită cu mânerul în sus, `cote.manivela`); atelierul, `CAMPURI_GATA.angrenaje`, `gata.valori`,
+  `infoGata`.
+- **Probele:** unitare, `trenulet.sabloane.manivela.test.ts` (3, scrise întâi și văzute căzând: amprentele cutiei fără
+  manivelă, luate înaintea feliei; pozițiile pe hârtie față de fața peretelui, mânerul în sus, masa; valoarea
+  necunoscută), plus bucșele în `trenulet.sabloane.test.ts`; în browser, `trenulet.sabloane.spec.ts` (câmpul, textele,
+  cutiile puse), văzută căzând pe atelierul de dinainte; engleza, în `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Cy.py`, 24 / 24 (plus martorul, scăpat), din prima; ancorele M17, M18 și M24 din `3.Ci.py`, mutate pe
+  codul nou și rulate din nou: prinse. Privită pe randare (1 : 3 și 1 : 5): grinda în sus, mânerul spre afară.
+- **Easy 3Draw 18.63.0** (611 896 octeți; 18.62.0, 611 020). Versiunea următoare: 18.64.0.
+- **Lista rămasă a liniei e goală.** Ce mai e deschis, la cuvântul owner-ului: alte construcții gata (un pod, o macara pe
+  șenile), contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.
+
+### Reguli și capcane (3.Cy)
+
+- **O piesă adăugată unei construcții gata se pune după îmbucarea dinților:** îmbucarea rotește axele conduse, iar o piesă
+  pusă pe un ax rotit apoi s-ar muta odată cu el. Manivela stă pe axul de intrare, pe care îmbucarea nu-l rotește.
+- **Cine schimbă o construcție gata își ține întâi amprenta celei de dinainte** (JSON-ul construcției, SHA-256), ca să
+  arate că alegerea „fără” dă octet cu octet construcția veche.
+- **Ancorele altor liste se mută odată cu codul** (aici `3.Ci.py`); verificarea lor se compară cu aceeași verificare pe
+  `main`, fiindcă multe liste vechi au deja ancore pierdute, care nu sunt ale feliei.
+
+## 3.Cz, gata (07.12, în cloud): podul cu arce (ADR 0284, partea E)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului, repetat după 3.Cy: prima dintre
+  cele rămase, „alte construcții” lăsate la 3.Ci (un pod, o macara pe șenile); întâi podul, din arcul din 3.Cd. Fără ADR nou;
+  secțiunea „Implementat (3.Cz)” din ADR 0284.
+- **Ce face:** în „Construcții gata”, al șaselea fel, „Pod cu arce”: W arce 1 × n alăturate, pe masă; puntea, o placă n × W,
+  pe ele; parapetul, câte o cărămidă 1 × n pe marginile punții. Câmpurile: lungimea (4–16), lățimea (3–8), înălțimea arcelor
+  (1–4 cărămizi), bolta (înaltă sau joasă). Ce iese pe hârtie: deschiderea bolții, înălțimea sub ea și puntea.
+- **Unde e:** motorul, `"pod"` în `SABLOANE` și ramura lui în `constructieGata` (cotele `deschidere`, `sub`, `punte`);
+  atelierul, felul în listă, `CAMPURI_GATA.pod`, `gata.valori.pod`, `infoGata`.
+- **Probele:** unitare, `trenulet.sabloane.pod.test.ts` (3, scrise întâi și văzute căzând); listele de feluri din
+  `trenulet.sabloane.test.ts` și `trenulet.sabloane.ventilator.test.ts`, la zi; în browser, `trenulet.sabloane.spec.ts` (un
+  test nou), văzut căzând pe atelierul de dinainte; engleza, în `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Cz.py`, 19 / 19 (plus martorul, scăpat), din prima; ancorele V01 și A02 din `3.Cn.py`, mutate pe lista
+  nouă de feluri și rulate din nou: prinse. Privit pe randare: arcele dedesubt, puntea, parapetul pe margini.
+- **Easy 3Draw 18.64.0** (612 792 octeți). Versiunea următoare: 18.65.0.
+- **Ce mai e deschis, la cuvântul owner-ului:** macaraua pe șenile, contactul fără prindere în verificare, o construcție
+  gata salvată ca șablon; tipăririle din coada lui.
+
+### Reguli și capcane (3.Cz)
+
+- **Un fel nou de construcție gata intră la capătul lui `SABLOANE`**, ca ordinea de azi să nu se schimbe, și atinge probele
+  care numără felurile (`trenulet.sabloane.test.ts`, `trenulet.sabloane.ventilator.test.ts`, lista din e2e și din engleză) și
+  ancorele listelor care citează lista (`3.Cn.py`).
+- **Exemplul de fel necunoscut dintr-o probă nu e un nume pe care linia l-ar putea folosi** („pod” era exemplul; acum
+  „tunel”).
+- **Numele unei construcții gata are mai mult de trei litere** (proba o cere: „Pod” n-ar trece; „Pod cu arce” spune și ce e).
+

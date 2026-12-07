@@ -4500,7 +4500,7 @@ var Lego = (function (glob: typeof globalThis) {
   // elice și ventilatorul (ADR 0341, felia 3.Cn). Prima piesă stă pe grilă (x = y = 0, ridicată cât să atingă masa cea mai de jos piesă); celelalte sunt prinse,
   // prindere în prindere (`montaj`), de una de dinaintea lor, deci construcția își urmează baza. Piesele au doar câmpurile
   // care le deosebesc de implicitele motorului (atelierul le completează ca editorul).
-  const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator"] as const;
+  const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator", "pod"] as const;
   type PiesaSablon = { def: DefPiesa; x: number; y: number; z: number; rot: number; culoare: string; prins?: { de: number; a: number; b: number; unghi: number; alunec: number } };
   /** Culorile pieselor din construcțiile gata (aceleași ca mostrele atelierului). */
   const CULOARE = { rosu: "#c8322b", albastru: "#1f5fbf", galben: "#f2c12e", verde: "#2e8b4a", alb: "#f1f1ee", negru: "#2b2b2b", gri: "#9aa3ab" } as const;
@@ -4587,6 +4587,9 @@ var Lego = (function (glob: typeof globalThis) {
       nume = tr("Cutie de angrenaje");
       let cheie = d.raport === undefined ? "1:3" : String(d.raport).replace(/\s+/g, "");
       if (!RAPOARTE[cheie]) { avert.push(tr("Raportul ales nu e printre cele știute: am făcut cutia de 1 : 3.")); cheie = "1:3"; }
+      // manivela (felia 3.Cy): implicit, pe axul de intrare; „nu” o scoate, deci cutia e cea de dinainte, octet cu octet
+      if (d.manivela !== undefined && d.manivela !== "da" && d.manivela !== "nu") avert.push(tr("Manivela se alege „da” sau „nu”: i-am pus-o."));
+      const cuManivela = d.manivela !== "nu";
       const trepte = RAPOARTE[cheie]!, pasi = trepte.map(([a, b]) => (a + b) / 2 / s), gauri = [0];
       for (const p of pasi) gauri.push(gauri[gauri.length - 1]! + p);
       const lung = gauri[gauri.length - 1]! + 2, lat = 2 + trepte.length, rotita = (z: number) => ({ tip: "rotita", dinti: z } as DefPiesa);
@@ -4595,14 +4598,16 @@ var Lego = (function (glob: typeof globalThis) {
       const cate = Math.max(0, Math.ceil((R + P.stift_h + 0.4 - h) / H - 1e-9));
       const placa = pune({ tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, "verde");
       const pereti = [0, lat - 1].map(cj => perete(placa, stiftPlaca(placa, 0, cj), lung, cate, "galben"));
-      // axele: W + 2 știfturi, deci ies câte 8 mm de fiecare parte; o bucșă ½ pe fiecare față de afară a pereților
-      const axe = gauri.map(k => {
-        const ax = pune({ tip: "ax", lung: lat + 2 } as DefPiesa, "negru", { de: pereti[0]!, a: guraFata(pereti[0]!, k), b: 0, alunec: s });
-        for (const capat of [0, 1]) pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: capat, b: 1, alunec: s - (s / 2 - 0.2) - j0 });
+      // axele: W + 2 știfturi, deci ies câte 8 mm de fiecare parte; o bucșă ½ pe fiecare față de afară a pereților. Cu manivela,
+      // axul de intrare are un știft în plus și iese în față cu 16 mm: bucșa de la perete, grinda manivelei și bucșa care o ține
+      const iese = gauri.map((_, t) => (cuManivela && t === 0 ? 2 * s : s));
+      const axe = gauri.map((k, t) => {
+        const ax = pune({ tip: "ax", lung: lat + 2 + (iese[t]! > s ? 1 : 0) } as DefPiesa, "negru", { de: pereti[0]!, a: guraFata(pereti[0]!, k), b: 0, alunec: iese[t]! });
+        for (const capat of [0, 1]) pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: capat, b: 1, alunec: (capat ? s : iese[t]!) - (s / 2 - 0.2) - j0 });
         return ax;
       });
       // roțile treptei t, pe planul t: de la fața dinăuntru a primului perete, la 0,3 mm, apoi câte o roată și 0,5 mm
-      const roti = trepte.map(([z1, z2], t) => [z1, z2].map((z, k) => pune(rotita(z), "gri", { de: axe[t + k]!, a: 0, b: 1, alunec: s + adanc + 0.3 + t * (gros + 0.5) })));
+      const roti = trepte.map(([z1, z2], t) => [z1, z2].map((z, k) => pune(rotita(z), "gri", { de: axe[t + k]!, a: 0, b: 1, alunec: iese[t + k]! + adanc + 0.3 + t * (gros + 0.5) })));
       // dinții îmbucați: axul roții conduse (într-o gaură rotundă) se rotește cât să-i stea un gol în fața dintelui celeilalte
       roti.forEach(([ia, ib], t) => {
         const T = asezari(), [z1, z2] = trepte[t]!, ca = corp(piese[ia!]!.def), cb = corp(piese[ib!]!.def);
@@ -4617,6 +4622,24 @@ var Lego = (function (glob: typeof globalThis) {
         const dir = roteste(T[pa.de]!.m, corp(perete0.def).prinderi[pa.a]!.d), semn = scalar(dir, v) < 0 ? -1 : 1;
         pa.unghi = ((pa.unghi + semn * delta * 180 / Math.PI) % 360 + 360) % 360;
       });
+      if (cuManivela) {
+        // manivela (ADR 0284, felia 3.Cy): pe axul de intrare, în fața primului perete, după bucșa de la perete: grinda groasă,
+        // cu gaura de ax în prima gaură (învârte axul) și fața de jos spre afară, apoi bucșa ½ care o ține; în ultima gaură,
+        // știftul de 3, cu partea scurtă în grindă și cea lungă spre afară (mânerul). Brațul, cel mai lung (de 2 sau 3 găuri)
+        // care, rotit, rămâne la 1 mm de masă: axul e la 3,2 + 9,6 · c + 5,8, iar capătul grinzii, la brațul plus 3,6
+        const g = P.grinda_groasa, ext = s / 2 - 0.2, zAx = P.placa + H * cate + h;
+        const n = zAx - 2 * s - P.grinda_lat / 2 >= 1 ? 3 : 2, ax = axe[0]!;
+        const grindaDef = { tip: "grinda", celule: Array.from({ length: n }, (_, k) => [k, 0, k ? "r" : "x"]) } as DefPiesa;
+        const gr = pune(grindaDef, "galben", { de: ax, a: 0, b: 1, alunec: 2 * s - (2 * j0 + ext + g) });
+        pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: 0, b: 1, alunec: 2 * s - (3 * j0 + 2 * ext + g) });
+        pune({ tip: "stiftTechnic", lung: 3 } as DefPiesa, "negru", { de: gr, a: 2 * (n - 1) + 1, b: 1 });
+        // mânerul în sus: grinda se rotește în jurul axului cât să-i stea ultima gaură deasupra primei
+        const T = asezari(), cg = corp(grindaDef), A = aplicaTransf(T[gr]!, cg.prinderi[0]!.p), B = aplicaTransf(T[gr]!, cg.prinderi[2 * (n - 1)]!.p);
+        const v: P3 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = roteste(T[ax]!.m, corp(piese[ax]!.def).prinderi[0]!.d);
+        const u = Math.atan2(scalar(vectorial(v, SUS), w), scalar(v, SUS)), pg = piese[gr]!.prins!;
+        pg.unghi = ((pg.unghi + u * 180 / Math.PI) % 360 + 360) % 360;
+        cote.manivela = s * (n - 1);
+      }
       cote.raport = trepte.reduce((r, [a, b]) => r * b / a, 1);
       cote.trepte = trepte.length;
       cote.pereti = cate + 1;
@@ -4669,6 +4692,26 @@ var Lego = (function (glob: typeof globalThis) {
       pune(bucsaDef, "rosu", { de: ax, a: 1, b: gura(bucsaDef), alunec: varf - (g + t.bucsa) });
       pune(rotorDef, "albastru", { de: ax, a: 1, b: gura(rotorDef), alunec: varf - (g + t.jos + q.Hh) });
       cote.gauri = t.gauri; cote.axul = t.ax; cote.diametru = q.D;
+    } else if (fel === "pod") {
+      // podul (felia 3.Cz): W arce 1 × n alăturate, cu picioarele pe masă (primul, pe grilă); puntea, o placă n × W, pe
+      // știfturile primului arc, iar celelalte arce, prinse dedesubtul ei, câte unul pe fiecare rând; parapetul, câte o
+      // cărămidă 1 × n pe primul și pe ultimul rând de știfturi ai punții
+      nume = tr("Pod cu arce");
+      const lung = intregSablon(d.lung, 4, 16, 8, avert, x => tr`Un pod are între 4 și 16 știfturi lungime: l-am făcut de ${x}.`);
+      const lat = intregSablon(d.lat, 3, 8, 4, avert, x => tr`Un pod are între 3 și 8 știfturi lățime: l-am făcut de ${x}.`);
+      const inalt = intregSablon(d.inalt, 1, 4, 2, avert, x => tr`Arcele podului au între 1 și 4 cărămizi: le-am făcut de ${x}.`);
+      if (d.bolta !== undefined && d.bolta !== "inalta" && d.bolta !== "joasa") avert.push(tr("Bolta podului e înaltă sau joasă: am făcut-o înaltă."));
+      const bolta = d.bolta === "joasa" ? "joasa" : "inalta", arcDef = { tip: "arc", lung, inalt, bolta } as DefPiesa;
+      const punteDef = { tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, stift0 = corp(arcDef).prinderi.findIndex(c => c.fel === "stift");
+      // locașul colțului (0, 0) al punții: cel mai apropiat de mijlocul primei celule, pe fața de jos
+      let locas0 = -1, cel = Infinity;
+      corp(punteDef).prinderi.forEach((c, j) => { const x = c.fel === "locas" ? Math.hypot(c.p[0] - (s / 2 - j0), c.p[1] - (s / 2 - j0), c.p[2]) : Infinity; if (x < cel) { cel = x; locas0 = j; } });
+      const arc0 = pune(arcDef, "rosu");
+      const puntea = pune(punteDef, "gri", { de: arc0, a: stift0, b: locas0 });
+      for (let j = 1; j < lat; j++) pune(arcDef, "rosu", { de: puntea, a: prindere(puntea, "locas", [s / 2 - j0, s * j + s / 2 - j0, 0]), b: stift0 });
+      for (const cj of [0, lat - 1]) pune({ tip: "caramida", celule: rand(lung) } as DefPiesa, "galben", { de: puntea, a: stiftPlaca(puntea, 0, cj), b: 0 });
+      const q = arcCote({ lung, inalt, bolta });
+      cote.deschidere = q.w; cote.sub = q.s; cote.punte = q.H + P.placa;
     } else {
       nume = tr("Barcă cu elice");
       const lung = intregSablon(d.lung, 8, 16, 10, avert, x => tr`O barcă are între 8 și 16 știfturi lungime: am făcut-o de ${x}.`);
