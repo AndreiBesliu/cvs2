@@ -97,9 +97,13 @@ async function pregateste(page: Page): Promise<void> {
   await expect(page.locator('[data-camp="fin-diametru"]')).toHaveValue('20');
 }
 
-/** Programul foii, exportat (cu confirmarea ieșirii din foaie: modelul stă în colț), ca text. */
-async function exporta(page: Page): Promise<string> {
+/**
+ * Programul foii, exportat (cu confirmarea ieșirii din foaie: modelul stă în colț), ca text; `schimba`, ce se scrie în fereastră
+ * înaintea exportului (Exportă îl pune în document).
+ */
+async function exporta(page: Page, schimba?: () => Promise<void>): Promise<string> {
   await page.locator('[data-actiune="export.gcode"]').click();
+  if (schimba) await schimba();
   await page.locator('[data-buton="exporta"]').click();
   const iesire = page.getByTestId('iesire-foaie');
   await expect(iesire).toBeVisible({ timeout: 30_000 });
@@ -113,7 +117,8 @@ async function exporta(page: Page): Promise<string> {
 }
 
 test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lângă pereți roșu; numerele, pe hârtie; programul, același', async ({ page }) => {
-  // Importul, rolul, două exporturi, câmpul și cele două calcule în workere: ~15 s singură, mai mult pe un runner încărcat.
+  // Importul, rolul, cinci exporturi, câmpul și cele două calcule în workere (de două ori): ~30 s singură, mai mult pe un runner
+  // încărcat.
   test.setTimeout(120_000);
   await pregateste(page);
   const inainte = await exporta(page);
@@ -154,13 +159,41 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   expect(rosu(await culoareLa(page, 15, 2, -10)), 'lemnul din fața blocului, roșu').toBe(true);
   // Vârful blocului (ajuns de freză) rămâne cum era.
   expect(Math.abs(lumina(await culoareLa(page, 15, 20, 0)) - lumina(blocOprit))).toBeLessThan(6);
+  // Cu analiza pornită și socotită, programul e tot cel de dinainte: analiza citește câmpul ținut în comun cu exportul, dar nu-l
+  // schimbă (felia 21.B↑c-2, recenzia 48058245978: exporturile probei erau doar înainte de pornire și după oprire).
+  expect(await exporta(page)).toBe(inainte);
+  await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
+  // Alt T pe aceeași bilă: banda spune T-ul nou (masca, aceeași), fără un calcul nou.
+  const cuT7 = await exporta(page, async () => {
+    await page.locator('[data-nav-op][data-fel="finisare"] [data-nav]').click();
+    const numar = page.locator('[data-fisa="op"][data-fel="finisare"] [data-camp="relief-scula"]');
+    await numar.fill('7');
+    await expect(numar).toHaveValue('7');
+  });
+  expect(cuT7).not.toBe(inainte);
+  await expect(cip).toContainText(/Prea îngust pentru T7 · bilă Ø20: [\d,]+ mm²/);
+  await expect(cip).not.toContainText('T2 ·');
+  await expect(cip).toHaveAttribute('data-aria-ascunsa', '384');
+  // Piesa pusă încă o dată pe foaie: numerele foii o numără de două ori (ADR 0393 §4, fiecare instanță). Întâi ridicată de pe
+  // marginea de jos a foii, ca „+1” s-o pună pe același rând (copiile stau la cel puțin 10 mm de margini), nu pe o foaie nouă.
+  const py = page.locator('[data-camp="pozitie-y"]');
+  await py.fill('15');
+  await py.press('Enter');
+  await expect(py).toHaveValue('15');
+  await page.locator('[data-buton="plus-unu"]').click();
+  await expect(cip).toHaveAttribute('data-aria-ascunsa', '768', { timeout: 30_000 });
+  await expect(cip).toHaveAttribute('data-volum-ascuns', '6144');
+  await expect(cip).toHaveAttribute('data-aria-ingusta', String(2 * ingust));
+  await expect(cip).toHaveAttribute('data-freze', '1');
+  const doua = await exporta(page);
+  expect(doua).not.toBe(cuT7);
 
   // Ținut în browser: după reîncărcare, comutatorul e tot pornit, iar numerele vin din nou.
   await page.reload();
   await page.locator('[data-editare="vedere-3d"]').click();
   await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('stare-3d-inacc')).toHaveAttribute('data-aria-ascunsa', '384', { timeout: 60_000 });
+  await expect(page.getByTestId('stare-3d-inacc')).toHaveAttribute('data-aria-ascunsa', '768', { timeout: 60_000 });
   // Oprit: culorile pleacă.
   await page.locator('[data-3d="inaccesibil"]').click();
   await expect(page.getByTestId('stare-3d-inacc')).toHaveCount(0);
@@ -168,7 +201,7 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   await page.locator('[data-editare="vedere-3d"]').click();
   await expect(panza3d(page)).toHaveCount(0);
 
-  // Analiza nu intră în program (ADR 0393 §4): același G-code, octet cu octet.
-  expect(await exporta(page)).toBe(inainte);
+  // Analiza nu intră în program (ADR 0393 §4): același G-code, octet cu octet, cu ea pornită sau oprită.
+  expect(await exporta(page)).toBe(doua);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

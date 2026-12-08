@@ -8,9 +8,11 @@
  * - **Restul** e pe grila de lucru (factorul q peste câmp): celula (i, j) a câmpului ia restul celulei (⌊i/q⌋, ⌊j/q⌋).
  * - **Frezele**: ale finisărilor elementului pe foaie (fiecare o dată), în mm ai modelului (raza / s), fără forma `profil` (nu e o
  *   freză a finisării).
+ * - **Modelele de judecat** (felia 21.B↑c-2): fiecare loc (piesa / nod) o dată, cu de câte ori e pus pe foaie; numerele foii
+ *   însumează fiecare instanță (o piesă pusă de două ori are de două ori aria), iar cheia lor ține și numărul T al frezelor.
  */
-import type { Document } from '../model/document.ts';
-import { finisariFoaie } from '../model/finisare.ts';
+import type { Document, FormaModel } from '../model/document.ts';
+import { cheieCampModel, finisariFoaie } from '../model/finisare.ts';
 import { frezaFinisareDin, type FrezaFinisare } from '../cam/reliefFinisare.ts';
 import { PRAG_NEAJUNS } from '../cam/neajuns.ts';
 import { NEJUDECAT, PRAG_ASCUNS } from '../model3d/ascunse.ts';
@@ -94,4 +96,50 @@ export function numereInaccesibil(nx: number, ny: number, c: number, aer: ArrayL
   }
   const arie = c * c * s * s;
   return { ariaAscunsa: na * arie, volumAscuns: vol * arie * s, ariaIngusta: ni * arie, ariaNejudecata: nn * arie };
+}
+
+/** Un relief sau un model al foii, cum îl dă vederea 3D: locul (piesa / nod), felul și, la model, forma și scara instanței. */
+export type LocFoaie = { readonly slot: string; readonly piesa: string; readonly nod: string; readonly fel: string };
+type LocModel = { readonly fel: 'model'; readonly forma: FormaModel; readonly s: number };
+/** Un model de judecat: locul (prima lui instanță), de câte ori e pus pe foaie și frezele finisărilor lui. */
+export type ModelDeJudecat<R> = {
+  readonly r: R & LocModel; readonly ori: number; readonly freze: readonly FrezaFinisare[]; readonly vazute: readonly FrezaVazuta[];
+};
+
+/** Modelele 3D din `locuri` (reliefurile se sar), fiecare loc o dată, în ordinea primei instanțe, cu numărul instanțelor. */
+export function modeleDeJudecat<R extends LocFoaie>(doc: Document, locuri: readonly R[], indexFoaie = 0): ModelDeJudecat<R>[] {
+  const ori = new Map<string, number>(), prima: (R & LocModel)[] = [];
+  for (const r of locuri) {
+    if (r.fel !== 'model') continue;
+    const n = ori.get(r.slot) ?? 0;
+    if (n === 0) prima.push(r as R & LocModel);
+    ori.set(r.slot, n + 1);
+  }
+  return prima.map((r) => ({ r, ori: ori.get(r.slot)!, ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }));
+}
+
+/**
+ * Cheia modelelor de judecat: locul, câmpul, scara, numărul instanțelor, frezele de calcul și cele de pe bandă (cu numărul T).
+ * Alt T pe aceeași freză schimbă doar banda, nu și masca (cheia măștii n-are T), deci masca ținută rămâne.
+ */
+export function cheieDeJudecat(lista: readonly ModelDeJudecat<LocFoaie>[]): string {
+  return JSON.stringify(lista.map((x) => [x.r.slot, cheieCampModel(x.r.forma), x.r.s, x.ori, x.freze, x.vazute]));
+}
+
+/** O parte a sumei: numerele unui model (pe o instanță), de câte ori e pus, frezele de pe bandă și pasul grilei de lucru. */
+export type ParteInaccesibil = { readonly numere: NumereInaccesibil; readonly ori: number; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null };
+
+/** Numerele foii (fiecare model înmulțit cu numărul instanțelor), frezele de pe bandă (fiecare o dată) și pasul cel mai mare. */
+export function insumeazaInaccesibil(parti: readonly ParteInaccesibil[]): { readonly numere: NumereInaccesibil; readonly vazute: FrezaVazuta[]; readonly pas: number | null } {
+  let ariaAscunsa = 0, volumAscuns = 0, ariaIngusta = 0, ariaNejudecata = 0, pas: number | null = null;
+  const vazute = new Map<string, FrezaVazuta>();
+  for (const x of parti) {
+    ariaAscunsa += x.numere.ariaAscunsa * x.ori;
+    volumAscuns += x.numere.volumAscuns * x.ori;
+    ariaIngusta += x.numere.ariaIngusta * x.ori;
+    ariaNejudecata += x.numere.ariaNejudecata * x.ori;
+    for (const f of x.vazute) if (!vazute.has(JSON.stringify(f))) vazute.set(JSON.stringify(f), f);
+    if (x.pas !== null) pas = Math.max(pas ?? 0, x.pas);
+  }
+  return { numere: { ariaAscunsa, volumAscuns, ariaIngusta, ariaNejudecata }, vazute: [...vazute.values()], pas };
 }
