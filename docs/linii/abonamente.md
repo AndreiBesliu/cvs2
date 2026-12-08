@@ -78,7 +78,7 @@ felia aceasta.
   `venituriZi/{zi}`, permisiunea `venituri.citeste`; otrăvurile `29.A-f1`, 17 / 17. 29.A↑f s-a împărțit în f-1…f-4 (ADR 0400,
   „Implementarea (29.A↑f-1)”).
 - **08.12: 29.A↑f-2 gata** (pe `wip/29.A-f`): fila Venituri din `/admin` (cifrele ultimei zile, diferența față de acum 30 de
-  zile, nivelurile cu numele din catalog, „MOD DE TEST”, linkul Stripe); otrăvurile `29.A-f2`.
+  zile, nivelurile cu numele din catalog, „MOD DE TEST”, linkul Stripe); otrăvurile `29.A-f2`, 14 / 14.
 
 Urmează 29.A↑f-3 și f-4, apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
