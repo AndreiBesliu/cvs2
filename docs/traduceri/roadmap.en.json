@@ -2229,6 +2229,10 @@
       "ro": "Fundul plat al V-carve-ului",
       "en": "The V-carve flat floor"
     },
+    "4c84248dc29726a1": {
+      "ro": "Butoanele oprite de plan și întoarcerea din Checkout",
+      "en": "Buttons disabled by the plan, and the return from Checkout"
+    },
     "4cbe3ab40582674d": {
       "ro": "Ordinea de mână a operațiilor",
       "en": "Manual order of the operations"
@@ -4928,6 +4932,10 @@
     "b33af7a354cd7d4b": {
       "ro": "Reparațiile recenziilor 47606396836 (crestătura) și 47606388826 (17.D↑b)",
       "en": "Fixes from reviews 47606396836 (the notch) and 47606388826 (17.D↑b)"
+    },
+    "b3584e24a925f493": {
+      "ro": "**Butoanele oprite de plan și întoarcerea din Checkout** (fără mașină; ADR 0400 §D 10–11). Lângă exportul G-code oprit de plan și deasupra lui Pornește din Mașina, „Abonamentul…” deschide panoul. La întoarcerea din Checkout (`?abonament=platit` / `renuntat`), adresa se curăță, iar cu contul deschis panoul se deschide singur: după plată recitește catalogul până ajunge abonamentul, apoi reconfirmă contul; după renunțare o spune. Pornirea +0,3 kB (116,0; cu ușa și cu Atelierul 122,9 / 125), bucata abonamentului 2,7 / 10 kB. Probele întâi: 2 unitare, 2 pe emulatoare, 2 în browser (plus una întinsă). Otrăvurile `29.A-e2` 8 / 8 (4 unitare, 4 pe emulatoare) și `29.A-e2b` 4 / 4, plus martorii.",
+      "en": "**Buttons disabled by the plan, and the return from Checkout** (no machine; ADR 0400 §D 10–11). Next to G-code export disabled by the plan, and above Start in Machine, “Subscription…” opens the panel. On the return from Checkout (`?abonament=platit` / `renuntat`), the address is cleaned, and with the account open the panel opens by itself: after a payment it reads the catalog again until the subscription arrives, then reconfirms the account; after a cancellation it says so. Startup +0.3 kB (116.0; with the door and the Workshop 122.9 / 125), the subscription chunk 2.7 / 10 kB. Tests first: 2 unit, 2 on the emulators, 2 in the browser (plus one extended). Poisons `29.A-e2` 8 / 8 (4 unit, 4 on the emulators) and `29.A-e2b` 4 / 4, plus the controls."
     },
     "b37e9af52a9c94d4": {
       "ro": "**Feliile pe Z ale laserului, partea pură** (ADR 0390 §5, precizarea din 06.12, cu recomandarea 5a; sesiunea principală: „Continuă cu felia următoare din etapa 17”, după ce ghilotina și burghiele erau deja în `main`). `src/io/feliiZ.ts`: pe grila CAM-ului, adâncimea d = min(podeaua, max(0, −z)); felia k e {d ≥ (k − ½)·Δ}; conturul, izolinia pragului (marching squares propriu, cu inelul de afară, șaua după media colțurilor), vârfurile coliniare unite, cel de afară trigonometric și după oglindire. Probele întâi (`feliiZ.test.ts`, 9: platoul pe hârtie, podeaua, pragul inclus, șaua, gaura, matricea, plus proprietatea pe 60 de grile la întâmplare); a doua trecere: un „L” la prag e un triunghi (aria ½), nu un contur fără arie, deci garda ariei a ieșit. Otrăvurile `17.D-d1.py`, 15 / 15. Fără interfață încă (17.D↑d-2).",

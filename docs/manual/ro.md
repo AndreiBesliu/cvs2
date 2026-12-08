@@ -2225,7 +2225,8 @@ foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, l�
 pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
 deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
-include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg. Cu G-code, fereastra are trei părți:
+include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg; când motivul e planul, **Abonamentul…** deschide
+panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
@@ -2743,6 +2744,8 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
 - **De la o extensie** (capitolul Extensiile): un program încărcat de o extensie are lângă nume „de la” ea. O pornire sau o
   reluare cerută de o extensie te întreabă întâi, într-o fereastră a aplicației: **Pornește** (sau **Reia**) se poate apăsa
   după o secundă, iar **Nu** și Escape nu trimit nimic.
+- Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
+  panoul abonamentului.
 - **Pornește** trimite programul linie cu linie, cât încape în memoria mașinii. Lucrarea arată faza și linia. **Pauză** oprește
   mișcarea (Hold), **Reia** o continuă. O eroare a mașinii pe o linie oprește lucrarea în pauză și o arată în listă; **Reia după
   eroare** continuă de la prima linie netrimisă. La o schimbare de sculă (`M6`) sau o pauză din program (`M0`), lucrarea se

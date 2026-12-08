@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Abonament } from '../../shared/abonamente.ts';
 import type { NivelAfisat, RaspunsCatalogCont } from '../../shared/abonamentCont.ts';
 import type { Drept } from '../../shared/conturi.ts';
-import { alegerea, dataText, liniaPlanului, pretText } from '../../src/app/abonamentPanou.ts';
+import { abonamentPlatit, adresaFaraIntoarcere, alegerea, dataText, intoarcereDinAdresa, liniaPlanului, pretText } from '../../src/app/abonamentPanou.ts';
 import { enAbonament } from '../../src/i18n/abonament.en.ts';
 import { roAbonament } from '../../src/i18n/abonament.ro.ts';
 import { adaugaMesaje } from '../../src/i18n/t.ts';
@@ -83,4 +83,24 @@ test('ce se poate apăsa: alegerea, plata în curând, abonamentul viu (doar por
   assert.equal(alegerea(raspuns(), null), 'neconfirmat');
   assert.equal(alegerea(raspuns(), drept('personal')), 'nimic');
   assert.equal(alegerea(raspuns(), drept('dezactivat')), 'nimic');
+});
+
+test('întoarcerea din Checkout: `?abonament=platit` sau `renuntat`, scoasă din adresă fără să atingă restul (29.A↑e-2)', () => {
+  assert.equal(intoarcereDinAdresa('?abonament=platit'), 'platit');
+  assert.equal(intoarcereDinAdresa('?x=1&abonament=renuntat'), 'renuntat');
+  assert.equal(intoarcereDinAdresa('?abonament=plateste'), null, 'doar cele două valori puse de server');
+  assert.equal(intoarcereDinAdresa(''), null);
+  assert.equal(intoarcereDinAdresa('?test'), null);
+  assert.equal(adresaFaraIntoarcere('/', '?abonament=platit', '#proiect=p1'), '/#proiect=p1');
+  assert.equal(adresaFaraIntoarcere('/', '?test&abonament=renuntat', ''), '/?test');
+  assert.equal(adresaFaraIntoarcere('/', '?abonament=platit&x=1', ''), '/?x=1');
+});
+
+test('plata a ajuns în cont: abonamentul activ sau în probă, nu unul eșuat sau încheiat', () => {
+  assert.equal(abonamentPlatit(raspuns()), false);
+  assert.equal(abonamentPlatit(raspuns({ abonament: ab() })), true);
+  assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'trialing' }) })), true);
+  assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'past_due' }) })), false);
+  assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'incomplete' }) })), false);
+  assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'canceled' }) })), false);
 });

@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Panza } from '../canvas/Panza.tsx';
 import { PAS_ZOOM } from '../canvas/gesturi.ts';
 import { treaptaZoom, type Bucata, type FoaieVecina, type GestDesen, type ImaginePeFoaie, type Lipeste, type Vedere } from '../canvas/protocol.ts';
@@ -46,7 +46,9 @@ import type { ProgresActualizare } from '../pwa/inregistrare.ts';
 import { versiuneDin } from '../../shared/versiune.ts';
 import { listaDesen } from './desen.ts';
 import { descriere } from './descriereElement.ts';
-import { contulPermite, useContTinut } from './dreptCont.ts';
+import { contTinut, contulPermite, useContTinut } from './dreptCont.ts';
+import { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
+import { EVENIMENT_ABONAMENT } from '../ui/cereAbonament.ts';
 import { utilizarea } from './utilizare.ts';
 import { fereastraTinuta, tineFereastra } from './fereastra.ts';
 import { legareLaPornire } from './imprimantaLaPornire.ts';
@@ -391,6 +393,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [freze, setFreze] = useState(false);
   const [abonament, setAbonament] = useState(false);
   const focusAbonament = useRef<Element | null>(null);
+  /** Întoarcerea din Checkout (`?abonament=platit` / `renuntat`), arătată în panou (felia 29.A↑e-2); o singură dată. */
+  const [intoarcereAbonament, setIntoarcereAbonament] = useState<Intoarcere | null>(null);
+  const deschideAbonamentul = useCallback((): void => { focusAbonament.current = document.activeElement; setAbonament(true); }, []);
   const focusFreze = useRef<Element | null>(null);
   /** Fereastra Setări (ADR 0330 §6), tot cu locul focusului de dinainte. */
   const [setari, setSetari] = useState(false);
@@ -685,7 +690,19 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   }, [proiect]);
   // Capabilitățile vin din contul ținut (ADR 0116 §9): fără cont, toate; un cont fără drept oprește exportul G-code. Aplicația
   // se desenează din nou la fiecare schimbare a contului, deci starea acțiunilor urmează dreptul.
-  useContTinut();
+  const contDeschis = useContTinut();
+  // Panoul „Abonamentul…” cerut de un buton oprit de plan (exportul, senderul; `cereAbonamentul`) și deschis la întoarcerea din
+  // Checkout, cu adresa curățată (o reîncărcare nu-l mai deschide). Fără cont deschis, n-are ce arăta (felia 29.A↑e-2).
+  useEffect(() => {
+    const intoarcere = intoarcereDinAdresa(location.search);
+    if (intoarcere !== null) {
+      history.replaceState(history.state, '', adresaFaraIntoarcere(location.pathname, location.search, location.hash));
+      if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }
+    }
+    const cere = (): void => { if (contTinut() !== null) deschideAbonamentul(); };
+    window.addEventListener(EVENIMENT_ABONAMENT, cere);
+    return () => { window.removeEventListener(EVENIMENT_ABONAMENT, cere); };
+  }, [deschideAbonamentul]);
   const registru = useMemo(() => creeazaRegistru(ACTIUNI_DOCUMENT, contulPermite), []);
   const registruExport = useMemo(() => creeazaRegistru(ACTIUNI_EXPORT, contulPermite), []);
   const registruImport = useMemo(() => creeazaRegistru(ACTIUNI_IMPORT, contulPermite), []);
@@ -1808,7 +1825,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={() => { focusAbonament.current = document.activeElement; setAbonament(true); }} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
@@ -1972,6 +1989,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           onSetari={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); contextVedere.setari(); }}
           // De ce nu se poate scrie un program (nicio operație, planul fără G-code): fereastra îl spune cu G-code ales.
           {...((s) => (s.ok ? {} : { gcodeOprit: t(s.motiv) }))(stareActiune('export.program'))}
+          // Oprit de planul contului: „Abonamentul…” închide fereastra și deschide panoul (felia 29.A↑e-2).
+          {...((s) => (!s.ok && s.motiv === 'motiv.fara-capabilitate' && contDeschis !== null
+            ? { onAbonament: () => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); deschideAbonamentul(); } }
+            : {}))(stareActiune('export.program'))}
         />
         </div>
       )}
@@ -2013,7 +2034,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           focusInapoi={focusAspect.current} />
       )}
       {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
-      {abonament && <PanouAbonament onInchide={() => { setAbonament(false); }} focusInapoi={focusAbonament.current} config={config.ok ? config.config : null} />}
+      {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} focusInapoi={focusAbonament.current} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}

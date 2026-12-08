@@ -133,6 +133,8 @@ type Props = {
   readonly onSetari?: () => void;
   /** De ce nu se poate scrie un program (nicio operație, planul fără G-code); lipsă = se poate. */
   readonly gcodeOprit?: string;
+  /** Cu G-code-ul oprit de planul contului: panoul „Abonamentul…” (felia 29.A↑e-2). */
+  readonly onAbonament?: () => void;
 };
 
 /** Plăcuțele foii `k` (toate foile, fără el) cu textul ieșit, cu numele lor și confirmarea aleasă în fereastra CSV; altfel nimic. */
@@ -391,7 +393,7 @@ function randuriFoii(
 export function ExportConectat({
   doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
   supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
-  config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit,
+  config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
@@ -595,6 +597,7 @@ export function ExportConectat({
       format={format}
       {...(onFormat ? { onFormat } : {})}
       {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
+      {...(onAbonament ? { onAbonament } : {})}
       vectori={(f) => f === 'laser'
         ? <FisaLaser doc={toate} indexFoaie={indexFoaie} onInchide={onInchide} />
         : <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}

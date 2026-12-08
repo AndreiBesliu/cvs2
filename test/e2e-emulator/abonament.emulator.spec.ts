@@ -119,3 +119,41 @@ test('modul de test, prețul lunar și anual, „Alege” duce la plată; plata 
   await p.locator('[data-abonament="portal"]').click();
   await page.waitForURL(/\?abonament=portal$/);
 });
+
+test('întoarcerea din Checkout (29.A↑e-2): panoul se deschide singur, așteaptă abonamentul, adresa se curăță; renunțarea o spune', async ({ page }) => {
+  test.setTimeout(90_000);
+  let catalog = 0;
+  const activ = { nivel: 'pro', perioada: 'an', stare: 'active', perioadaDe: Date.now(), perioadaPana: Date.now() + 365 * 864e5, anulatLaCapat: false };
+  // Webhook-ul scrie abonamentul abia după a doua citire: panoul trebuie să recitească până îl vede.
+  const cereri = await abonamentFals(page, (c) => (c.actiune === 'catalog'
+    ? { ok: true, niveluri: NIVELURI, plata: 'test', abonament: ++catalog > 2 ? activ : null, portal: catalog > 2 }
+    : { ok: false }));
+  let p = await intraSiDeschide(page);
+  await p.locator('[data-abonament="inchide"]').click();
+  catalog = 0;
+  await page.goto('/?test&abonament=platit#x');
+  p = page.getByTestId('dialog-abonament');
+  await expect(p.locator('[data-abonament="intoarcere"]')).toHaveAttribute('data-plata', 'asteapta', LENT);
+  await expect(page).toHaveURL(/\/\?test#x$/);
+  await expect(p.locator('[data-abonament="intoarcere"]')).toHaveAttribute('data-plata', 'gata', { timeout: 20_000 });
+  await expect(p.locator('[data-abonament="intoarcere"]')).toHaveText('Plata a ajuns: abonamentul e activ.');
+  await expect(p.locator('[data-nivel="pro"]')).toHaveAttribute('data-al-tau', '');
+  expect(cereri.filter((c) => c === 'catalog').length).toBeGreaterThanOrEqual(3);
+  // O reîncărcare nu-l mai deschide: adresa nu mai are `abonament`.
+  await page.reload();
+  await expect(page.locator('[data-editare="cont"]')).toBeVisible();
+  await expect(page.getByTestId('dialog-abonament')).toHaveCount(0);
+  // Renunțarea: panoul o spune și nu așteaptă nimic.
+  await page.goto('/?abonament=renuntat');
+  p = page.getByTestId('dialog-abonament');
+  await expect(p.locator('[data-abonament="intoarcere"]')).toHaveText('Plata a fost anulată; nimic nu s-a schimbat.', LENT);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('fără cont deschis, întoarcerea din Checkout doar curăță adresa: niciun panou', async ({ page }) => {
+  await page.route('**/config.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }));
+  await page.goto('/?abonament=platit');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('[data-editare="cont"]')).toBeVisible();
+  await expect(page.getByTestId('dialog-abonament')).toHaveCount(0);
+});

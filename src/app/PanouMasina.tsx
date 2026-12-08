@@ -40,6 +40,7 @@ import { invelisMasina } from './masinaExtensii.ts';
 import { CardCod, ConfirmareDeblocare, cuTitlu, deblocareCuConfirmare, titluCod, useDictionarCoduri, type StareDictionar } from './PanouCod.tsx';
 import { ConectareWifi } from './ConectareWifi.tsx';
 import type { LucrarePrimita } from './primireLucrare.ts';
+import { cereAbonamentul } from '../ui/cereAbonament.ts';
 import './masina.css';
 import { mesajeGata } from '../i18n/laCerere.ts';
 
@@ -398,6 +399,12 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               })}
             </ul>
           )}
+          {faraSender ? (
+            <p className="masina-fara-plan" data-masina="fara-plan">
+              {t('masina.fara-plan')}{' '}
+              <button type="button" data-masina="abonament" onClick={cereAbonamentul}>{t('masina.abonament')}</button>
+            </p>
+          ) : null}
           <div className="masina-butoane masina-butoane-lucrare">
             <button type="button" className="principal" data-masina="start" {...(faraSender ? { title: t('motiv.fara-capabilitate') } : {})}
               disabled={faraSender || !conectat || !f.program || !['pregatit', 'terminat', 'pierdut'].includes(f.faza) || f.inZbor.length > 0}

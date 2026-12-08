@@ -94,6 +94,7 @@ export const roExport = {
   'export.laser.profil.rdworks': 'RDWorks (Ruida)',
   'export.laser.profil.lightburn': 'LightBurn',
   'export.laser.program': 'Programul laserului',
+  'export.gcode.abonament': 'Abonamentul…',
   'export.gcode.oprit': 'G-code nu se poate exporta: {motiv} Vectorii (DXF, SVG, PDF, EPS) și laserul merg.',
   'export.vectori.nota': 'În mm, din colțul stânga-jos al foii; cercurile, arcele și curbele rămân ce sunt. Stratul e rolul formei, după prima ei operație.',
   'export.vectori.nota-dxf': 'DXF R2007, cu un strat pe rol (exterior, interior, buzunar…): îl citește orice program CAD.',

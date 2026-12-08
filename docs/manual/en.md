@@ -2297,7 +2297,8 @@ active sheet (with several [sheets](#foile), the window's title says which). At 
 you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
 ([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
 in Export G-code” open it on G-code. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
-plan that includes it: without them, with G-code chosen, the window says why, and vectors still work. With G-code, the window
+plan that includes it: without them, with G-code chosen, the window says why, and vectors still work; when the reason is the plan,
+**Subscription…** opens the subscription panel. With G-code, the window
 has three parts:
 - the **list**, on the left: **Sheet and origin**, **Machine and file**, then the [operations](#operatii), in the order they
   are cut. An operation's row shows on its first line the piece's name, if you gave it one (an imported piece takes its name
@@ -2849,6 +2850,8 @@ column, most urgent first.
 - **From an extension** (the Extensions chapter): a program loaded by an extension shows “from” it next to its name. A start
   or a resume asked by an extension asks you first, in a window of the app: **Start** (or **Resume**) can be pressed after a
   second, and **No** and Escape send nothing.
+- If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
+  the subscription panel.
 - **Start** sends the program line by line, as much as fits in the machine’s memory. The job shows its phase and line.
   **Pause** stops the motion (Hold), **Resume** continues it. A machine error on a line stops the job on hold and lists it;
   **Resume after the error** continues from the first line not yet sent. At a tool change (`M6`) or a pause in the program
