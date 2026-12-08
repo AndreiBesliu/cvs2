@@ -5081,6 +5081,10 @@
       "ro": "Golul nu iese din formă; plin și cu locașuri, octet cu octet",
       "en": "The hollow stays inside the shape; plain and with sockets, byte for byte"
     },
+    "b88fc7152231d2cd": {
+      "ro": "Reparațiile recenziei lui 29.A↑e-1",
+      "en": "Fixes from the 29.A↑e-1 review"
+    },
     "b89668c00070b90f": {
       "ro": "Planificatorul Trenuleț ca extensie",
       "en": "The Trenuleț planner as an extension"
@@ -6232,6 +6236,10 @@
     "e52e7a353bd48966": {
       "ro": "**Căutarea peste toate filele atelierului** (3.Tp↑a din ADR 0281, fără întrebare; worktree-ul `galeria`, ramura `wip/3.Tp-galeria-pe-file`; „da si vreau sa pornesti si restul worktrees”). „Caută o piesă”, lângă file (pe telefon, pe un rând al lui): la fiecare literă, galeria arată piesele găsite din toate familiile, în ordinea filelor; fiecare cuvânt căutat începe un cuvânt din numele de pe ecran, fără diacritice și fără majuscule („con”: Rotund / con, Bucșă / conector, Roată conică, Conică dublă). Alegerea deschide piesa cu fila ei, iar rezultatele rămân; Enter alege prima, Escape sau o filă întorc galeria familiei. Pachetul 18.17.0 (3.To, cu 18.16.0, adusă în ramură înaintea unirii). E2e 4, otrăvuri 21 / 21. Urmează 3.Tp↑b (pictogramele).",
       "en": "**The search across all the workshop tabs** (3.Tp↑a in ADR 0281, without a question; the `galeria` worktree, branch `wip/3.Tp-galeria-pe-file`; “da si vreau sa pornesti si restul worktrees”). “Find a piece”, next to the tabs (on a phone, on a row of its own): with every letter, the gallery shows the pieces found in all the families, in the order of the tabs; every word searched starts a word of the name on screen, without diacritics and without capitals (in Romanian, “con” finds Rotund / con, Bucșă / conector, Roată conică, Conică dublă). Picking one opens the piece with its tab, and the results stay; Enter picks the first, Escape or a tab brings back the family’s gallery. Package 18.17.0 (3.To, with 18.16.0, brought into the branch before the merge). E2e 4, poisons 21 / 21. Next: 3.Tp↑b (the icons)."
+    },
+    "e571d9055b55735d": {
+      "ro": "**Reparațiile recenziei lui 29.A↑e-1** (fără mașină; ADR 0400). Portalul rămâne și pentru personal și pentru un cont dezactivat, cât serverul spune că există un client Stripe: „nimic de cumpărat”, dar abonamentul se poate anula și facturile se văd. ADR-ul și comentariul, îndreptate; proba pe emulatoare cere portalul cu client și lipsa lui fără. Plata eșuată după grație: proba cere textul întreg. Mărimile, neschimbate. Otrăvurile `29.A-e3` 4 / 4 pe emulatoare, plus martorul.",
+      "en": "**Fixes from the 29.A↑e-1 review** (no machine; ADR 0400). The portal stays for staff and for a deactivated account while the server says a Stripe customer exists: “nothing to buy”, but the subscription can be cancelled and the invoices seen. The ADR and the comment, corrected; the emulator test asks for the portal with a customer and its absence without one. Failed payment after the grace period: the test asks for the whole text. Sizes, unchanged. Poisons `29.A-e3` 4 / 4 on the emulators, plus the control."
     },
     "e6087eadf6b55447": {
       "ro": "**Formele între cvs2 și plugin** (fără mașină; ADR 0166; în worktree-ul `wip/trenulet`; „B, schimbul de forme”, apoi „Da, fă-o” la schiță). Permisiunea nouă `forme`. Din desen spre extensie, doar ce trimite omul: „Trimite la <extensie>”, în bara selecției și în paletă, cât e deschisă o extensie care primește forme; contururile instanțelor alese, în mm ai foii, cu arcele și curbele la cel mult 0,02 mm. Din extensie spre desen, prin fereastra Importă, „Propus de <extensie>”: nimic nu intră fără „Importă”. Planificatorul: fila „Din cvs2” a atelierului 3D (forma ridicată la o grosime, cu găurile ei) și „În desenul cvs2” la fiecare placă a exportului CNC. Pachetul 18.6.0.",

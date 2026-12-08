@@ -74,6 +74,8 @@ felia aceasta.
   portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
 - **08.12: 29.A↑e-2 gata**: butoanele oprite de plan duc în panou, întoarcerea din Checkout (adresa curățată, recitirea până
   ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2`, 8 / 8, și `29.A-e2b`, 4 / 4.
+- **08.12: 29.A↑e-3 gata**: reparațiile recenziei lui e-1: portalul rămâne la personal și la un cont dezactivat cu client
+  Stripe (ADR îndreptat), proba plății eșuate după grație cere textul întreg; otrăvurile `29.A-e3`, 4 / 4.
 
 Urmează 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
