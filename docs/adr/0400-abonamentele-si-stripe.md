@@ -569,3 +569,17 @@ Recenzia 47983806219 a găsit un lucru important și un mărunțiș:
   portalul, dacă există un client Stripe”: alegerea (`alegerea`) nu atinge portalul. Proba pe emulatoare cere portalul la
   personal și la dezactivat cu client și lipsa lui fără client; otrava care îl ascunde la `nimic` e prinsă.
 - **Plata eșuată după grație:** proba cere textul întreg al liniei (`esuata-trecuta`), nu doar începutul comun cu `esuata`.
+
+### Și reparațiile recenziei lui 29.A↑e-2 (tot în 29.A↑e-3)
+
+Recenzia 47996759631 a lui 29.A↑e-2 a găsit un lucru important și două mărunțișuri de probă:
+
+- **Dreptul ținut rămânea în urma plății (§C 9).** Contul se reconfirma doar cât panoul aștepta plata. Dacă webhook-ul ajungea
+  după reconfirmarea de la pornire, iar omul închidea panoul (sau recitirile întârziau), panoul redeschis arăta abonamentul
+  activ, dar exportul și Pornește rămâneau oprite până la o reîncărcare. Acum panoul reconfirmă contul o dată pe deschidere,
+  ori de câte ori catalogul spune un abonament care dă drept (activ sau în probă) pe care dreptul ținut nu-l are încă (proba,
+  expirat, gratuit, alt nivel; `dreptInUrma`, pură). Personalul, contul dezactivat și adresa neconfirmată n-au ce aduce la zi.
+  Cu dreptul la zi, panoul nu mai cere contul.
+- **Probele:** fereastra exportului, cu dreptul în regulă, n-are „Abonamentul…”, nici când exportul e oprit din alt motiv
+  („Desenează întâi ceva.”); proba „fără cont… niciun panou” așteaptă rețeaua liniștită înainte să ceară lipsa panoului adus
+  la cerere.

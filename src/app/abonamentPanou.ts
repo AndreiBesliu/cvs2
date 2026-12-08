@@ -89,3 +89,14 @@ export { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './in
 export function abonamentPlatit(r: RaspunsCatalogCont): boolean {
   return r.abonament !== null && (r.abonament.stare === 'active' || r.abonament.stare === 'trialing');
 }
+
+/**
+ * Dreptul ținut a rămas în urma plății: catalogul spune un abonament care dă drept acum, dar contul ținut nu-l are încă (proba,
+ * expirat, gratuit) sau îl are pe alt nivel. Panoul reconfirmă atunci contul, ori de câte ori se deschide (ADR 0400 §C 9),
+ * nu doar cât așteaptă plata: webhook-ul poate ajunge după reconfirmarea de la pornire, iar omul poate închide panoul înainte
+ * (29.A↑e-3). Personalul, contul dezactivat și adresa neconfirmată n-au ce aduce la zi.
+ */
+export function dreptInUrma(r: RaspunsCatalogCont, drept: Drept | null): boolean {
+  if (drept === null || drept.plan === 'personal' || drept.plan === 'dezactivat' || r.abonament === null || !abonamentPlatit(r)) return false;
+  return drept.plan !== 'abonament' || drept.nivel !== r.abonament.nivel;
+}

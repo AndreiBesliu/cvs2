@@ -179,10 +179,53 @@ test('întoarcerea din Checkout (29.A↑e-2): panoul se deschide singur, așteap
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('panoul redeschis după plată aduce la zi dreptul ținut, o singură dată, fără reîncărcare (29.A↑e-3)', async ({ page }) => {
+  test.setTimeout(90_000);
+  // Până la „plată”, serverul adevărat (proba); după ea, contul spune abonamentul, ca după webhook.
+  let platit = false;
+  let reconfirmari = 0;
+  await page.route('**/europe-central2/cont', async (r) => {
+    const raspuns = await r.fetch();
+    const j = (await raspuns.json()) as { result?: { drept?: Record<string, unknown> } };
+    if (platit) {
+      reconfirmari++;
+      if (j.result?.drept) j.result.drept = { ...j.result.drept, plan: 'abonament', nivel: 'pro', pana: Date.now() + 365 * 864e5, capabilitati: ['desen', 'export-gcode', 'cloud'] };
+    }
+    await r.fulfill({ response: raspuns, json: j });
+  });
+  const activ = { nivel: 'pro', perioada: 'an', stare: 'active', perioadaDe: Date.now(), perioadaPana: Date.now() + 365 * 864e5, anulatLaCapat: false };
+  await abonamentFals(page, (c) => (c.actiune === 'catalog'
+    ? { ok: true, niveluri: NIVELURI, plata: 'test', abonament: platit ? activ : null, portal: platit }
+    : { ok: false }));
+  const planTinut = (): Promise<unknown> => page.evaluate(() => (JSON.parse(localStorage.getItem('cncvs2.cont') ?? 'null') as { drept?: { plan?: string } } | null)?.drept?.plan);
+  let p = await intraSiDeschide(page);
+  await expect(p.locator('[data-abonament="alege"]').first()).toBeVisible(LENT);
+  await p.locator('[data-abonament="inchide"]').click();
+  expect(await planTinut()).toBe('proba');
+  // Webhook-ul a scris abonamentul după ce reconfirmarea de la pornire trecuse: dreptul ținut e încă proba.
+  platit = true;
+  await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
+  p = page.getByTestId('dialog-abonament');
+  await expect(p.locator('[data-nivel="pro"]')).toHaveAttribute('data-al-tau', '', LENT);
+  await expect.poll(planTinut, LENT).toBe('abonament');
+  expect(reconfirmari).toBe(1);
+  // La zi: panoul redeschis nu mai cere contul.
+  await p.locator('[data-abonament="inchide"]').click();
+  await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
+  p = page.getByTestId('dialog-abonament');
+  await expect(p.locator('[data-nivel="pro"]')).toHaveAttribute('data-al-tau', '', LENT);
+  await page.waitForLoadState('networkidle');
+  expect(reconfirmari).toBe(1);
+});
+
 test('fără cont deschis, întoarcerea din Checkout doar curăță adresa: niciun panou', async ({ page }) => {
   await page.route('**/config.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }));
   await page.goto('/?abonament=platit');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('[data-editare="cont"]')).toBeVisible();
+  // Un panou deschis greșit ar aduce întâi bucata lui (`lazy`): „niciun panou” se cere abia după ce rețeaua s-a liniștit și
+  // pagina s-a desenat din nou, nu cât bucata ar fi încă pe drum (29.A↑e-3).
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => new Promise<void>((ok) => { requestAnimationFrame(() => { requestAnimationFrame(() => { ok(); }); }); }));
   await expect(page.getByTestId('dialog-abonament')).toHaveCount(0);
 });
