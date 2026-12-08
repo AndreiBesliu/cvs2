@@ -57,6 +57,11 @@ export function sumeZiDin(x: unknown): SumeZi | null {
     if (!obiect(n) || !CAMPURI_NIVEL.every((c) => natural(n[c]))) return null;
     peNivel.push({ id, ...(Object.fromEntries(CAMPURI_NIVEL.map((c) => [c, n[c]])) as NivelZi) });
   }
+  // Ordinea catalogului, scrisă de job (`ordineNiveluri`): cheile unei hărți citite din Firestore vin sortate după nume. Un nivel
+  // lipsă din ordine (sau o ordine stricată), după cele din ordine, după nume (29.A↑f-4).
+  const ord = Array.isArray(x['ordineNiveluri']) ? x['ordineNiveluri'].filter((v): v is string => typeof v === 'string') : [];
+  const loc = (id: string): number => { const i = ord.indexOf(id); return i < 0 ? ord.length : i; };
+  peNivel.sort((a, b) => loc(a.id) - loc(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const nume: Record<string, { ro: string; en: string }> = {};
   const nn = x['numeNiveluri'];
   if (obiect(nn)) {
@@ -93,7 +98,7 @@ export function comparatie(ult: SumeZi, zile: readonly SumeZi[]): { readonly zi:
   return z === null ? null : { zi: z.zi, mrr: ult.mrr - z.mrr, platitori: ult.platitori - z.platitori };
 }
 
-/** Pură: rândurile nivelurilor, în ordinea documentului (a catalogului), cu numele în limba omului (sau id-ul). */
+/** Pură: rândurile nivelurilor, în ordinea catalogului (citită de `sumeZiDin`), cu numele în limba omului (sau id-ul). */
 export function randuriNiveluri(s: SumeZi, l: Limba): readonly (NivelZi & { readonly id: string; readonly nume: string })[] {
   return s.peNivel.map((n) => ({ ...n, nume: s.numeNiveluri[n.id]?.[l] || n.id }));
 }

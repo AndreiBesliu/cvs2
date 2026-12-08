@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { comparatie, euro, linkStripe, randuriNiveluri, sumeZiDin, ultimaZi } from '../../src/admin/venituri/date.ts';
+import { adaugaMesaje, traduce } from '../../src/i18n/t.ts';
+import { enAdmin } from '../../src/i18n/admin.en.ts';
+import { roAdmin } from '../../src/i18n/admin.ro.ts';
 
 /**
  * Fila Venituri din `/admin` (ADR 0400 §E 13, felia 29.A↑f-2), partea pură: documentul zilei citit cu îngăduință (o cifră
@@ -72,3 +75,26 @@ test('linkul spre panoul Stripe: al modului de test sau al celui live', () => {
   assert.equal(linkStripe('test'), 'https://dashboard.stripe.com/test/subscriptions');
   assert.equal(linkStripe('live'), 'https://dashboard.stripe.com/subscriptions');
 });
+
+test('nivelurile în ordinea catalogului scrisă de job, nu în ordinea cheilor din Firestore (29.A↑f-4, recenzia 48051556799)', () => {
+  const n = (mrr: number) => ({ activi: 1, inProba: 0, esuate: 0, anulateLaCapat: 0, lunar: 1, anual: 0, mrr });
+  // Cum vine din Firestore: cheile hărții sortate după nume.
+  const peNivel = { atelier: n(4999), hobby: n(999), pro: n(1999) };
+  const s = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: ['hobby', 'pro', 'atelier'] }))!;
+  assert.deepEqual(randuriNiveluri(s, 'ro').map((r) => r.id), ['hobby', 'pro', 'atelier']);
+  // Un nivel din document care lipsește din ordine (nu ar trebui): după cele din ordine, după nume; o ordine stricată: după nume.
+  const s2 = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: ['pro'] }))!;
+  assert.deepEqual(randuriNiveluri(s2, 'ro').map((r) => r.id), ['pro', 'atelier', 'hobby']);
+  const s3 = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: 'stricat' }))!;
+  assert.deepEqual(randuriNiveluri(s3, 'ro').map((r) => r.id), ['atelier', 'hobby', 'pro']);
+});
+
+test('abonamentele din afara catalogului, cu pluralul limbii (29.A↑f-4): „un abonament e”, „2 abonamente sunt”, „20 de abonamente sunt”', () => {
+  adaugaMesaje({ ro: roAdmin, en: enAdmin });
+  assert.match(traduce('ro', 'admin.ven.necunoscute', { n: 1 }), /^Un abonament e pe un nivel care nu mai e în catalog/);
+  assert.match(traduce('ro', 'admin.ven.necunoscute', { n: 2 }), /^2 abonamente sunt pe un nivel/);
+  assert.match(traduce('ro', 'admin.ven.necunoscute', { n: 20 }), /^20 de abonamente sunt pe un nivel/);
+  assert.match(traduce('en', 'admin.ven.necunoscute', { n: 1 }), /^1 subscription is on a tier/);
+  assert.match(traduce('en', 'admin.ven.necunoscute', { n: 3 }), /^3 subscriptions are on a tier/);
+});
+

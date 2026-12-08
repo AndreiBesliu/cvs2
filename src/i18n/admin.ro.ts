@@ -809,7 +809,7 @@ export const roAdmin = {
   'admin.ven.cifra.anulate': 'Anulate la capăt',
   'admin.ven.cifra.incheiate': 'Încheiate',
   'admin.ven.fata-de': '{dif} față de {zi}',
-  'admin.ven.necunoscute': '{n} abonamente sunt pe un nivel care nu mai e în catalog: numărate aici, fără bani.',
+  'admin.ven.necunoscute': { one: 'Un abonament e pe un nivel care nu mai e în catalog: numărat aici, fără bani.', few: '{n} abonamente sunt pe un nivel care nu mai e în catalog: numărate aici, fără bani.', other: '{n} de abonamente sunt pe un nivel care nu mai e în catalog: numărate aici, fără bani.' },
   'admin.ven.niveluri': 'Pe niveluri',
   'admin.ven.fara-niveluri': 'Catalogul n-are niveluri.',
   'admin.ven.col.nivel': 'Nivelul',

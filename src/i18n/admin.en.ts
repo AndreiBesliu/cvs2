@@ -802,7 +802,7 @@ export const enAdmin = {
   'admin.ven.cifra.anulate': 'Cancelled at period end',
   'admin.ven.cifra.incheiate': 'Ended',
   'admin.ven.fata-de': '{dif} since {zi}',
-  'admin.ven.necunoscute': '{n} subscriptions are on a tier no longer in the catalog: counted here, without revenue.',
+  'admin.ven.necunoscute': { one: '{n} subscription is on a tier no longer in the catalog: counted here, without revenue.', other: '{n} subscriptions are on a tier no longer in the catalog: counted here, without revenue.' },
   'admin.ven.niveluri': 'By tier',
   'admin.ven.fara-niveluri': 'The catalog has no tiers.',
   'admin.ven.col.nivel': 'Tier',

@@ -634,6 +634,20 @@ filtrul „Abonament”, reducerea pe un cont, §G 22).
 - Nimic nou pe server în afara câmpului `numeNiveluri` al jobului (funcția `agregaVenituri` se publică din nou); regulile și
   indecșii, ca în f-1.
 
+## Reparațiile recenziei lui 29.A↑f-1 + f-2 (29.A↑f-4, 08.12)
+
+Felia ia numărul 4 (id-urile feliilor au doar cifre după cratimă), deci fila Utilizatori, anunțată ca f-4, devine **f-5**.
+
+Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
+
+- **Nivelurile nu ieșeau în ordinea catalogului.** Jobul scria `peNivel` ca hartă, iar clientul adminului (Firestore Lite)
+  primește cheile unei hărți sortate după nume: fila arăta Atelier, Hobby, Pro. Acum jobul scrie și `ordineNiveluri` (id-urile,
+  în ordinea catalogului), iar fila le așază după ea; un nivel lipsă din ordine (sau o ordine stricată, o zi de dinainte) vine
+  după cele din ordine, după nume.
+- **„1 abonamente sunt…”:** textul abonamentelor din afara catalogului are acum pluralul limbii („Un abonament e…”, „2
+  abonamente sunt…”, „20 de abonamente sunt…”; în engleză, „1 subscription is…”).
+- **Proba zilei stricate** pune ziua stricată pe azi, deci ar deveni ultima zi dacă ar fi citită; cea bună e ieri.
+
 ## Implementarea (29.A↑f-3, 08.12)
 
 - **Ce ține webhook-ul pentru Diagnoză** (`stripeDiagnoza/webhook`, `shared/stripeDiagnoza.ts`): ultimul eveniment cu semnătura
