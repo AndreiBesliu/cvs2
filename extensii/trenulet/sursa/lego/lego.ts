@@ -106,19 +106,20 @@ var Lego = (function (glob: typeof globalThis) {
 
   // ---------------------------------------------------------------------------------------------- prinderile (ADR 0284, 3.Ce)
   // Fiecare piesa isi spune prinderile odata cu plasa, in coordonatele ei (`construieste` le muta in origine, cu plasa).
-  const FELURI_PRINDERI = ["stift", "locas", "gauraStift", "gauraAx", "gauraBara", "stiftTechnic", "capatAx", "bara", "clema", "bila", "cupa"] as const;
+  const FELURI_PRINDERI = ["stift", "locas", "gauraStift", "gauraAx", "gauraBara", "stiftTechnic", "capatAx", "bara", "clema", "bila", "cupa", "scobitura"] as const;
   type FelPrindere = (typeof FELURI_PRINDERI)[number];
   const TATA: ReadonlySet<string> = new Set(["stift", "stiftTechnic", "capatAx", "bara", "bila"]);
   // ce se prinde cu ce: stiftul in locas, stiftul Technic in gaura lui, axul in gaura de ax (fix) sau in cea de stift (se
-  // roteste liber), bara in clema sau in gaura de bara (stiftul gol), bila in cupa
+  // roteste liber), bara in clema sau in gaura de bara (stiftul gol), bila in cupa; bolțul unei zale (o bară) în scobitura
+  // pinionului (ADR 0345, 3.Ya), care îl ține fără să-l prindă
   const PERECHI: readonly (readonly [FelPrindere, FelPrindere])[] = [["stift", "locas"], ["stiftTechnic", "gauraStift"], ["capatAx", "gauraAx"], ["capatAx", "gauraStift"],
-    ["bara", "clema"], ["bara", "gauraBara"], ["bila", "cupa"]];
+    ["bara", "clema"], ["bara", "gauraBara"], ["bila", "cupa"], ["bara", "scobitura"]];
   const sePrind = (a: string, b: string): boolean => PERECHI.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   const SUS: P3 = [0, 0, 1], JOS: P3 = [0, 0, -1], PE_X: P3 = [1, 0, 0], PE_Y: P3 = [0, 1, 0];
   const felGaura = (t: string): "gauraAx" | "gauraStift" => (t === "x" ? "gauraAx" : "gauraStift");
   /** Gaura care trece prin piesă, de la gura a la gura b: câte o prindere la fiecare gură (întâi cea din a). `r`: un braț
    *  al crucii (doar la gaura de ax); `lamaj`: adâncimea lamajului de la guri (doar la gaura de știft). */
-  function prinGaura(fel: "gauraAx" | "gauraStift" | "gauraBara" | "clema", a: P3, b: P3, r?: P3, lamaj = 0): Prindere[] {
+  function prinGaura(fel: "gauraAx" | "gauraStift" | "gauraBara" | "clema" | "scobitura", a: P3, b: P3, r?: P3, lamaj = 0): Prindere[] {
     const lung = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d: P3 = [(a[0] - b[0]) / lung, (a[1] - b[1]) / lung, (a[2] - b[2]) / lung];
     const una = (p: P3, dir: P3): Prindere => (fel === "gauraAx" && r ? { fel, p, d: dir, lung, r } : fel === "gauraStift" && lamaj > 0 ? { fel, p, d: dir, lung, lamaj } : { fel, p, d: dir, lung });
     return [una(a, d), una(b, [-d[0] || 0, -d[1] || 0, -d[2] || 0])];
@@ -186,7 +187,7 @@ var Lego = (function (glob: typeof globalThis) {
     return { m: R, t: [a.p[0] + a.d[0] * rest - q[0], a.p[1] + a.d[1] * rest - q[1], a.p[2] + a.d[2] * rest - q[2]] };
   }
   // --- pentru panoul „Se prinde cu” al atelierului
-  const CU_GURI: ReadonlySet<string> = new Set(["gauraStift", "gauraAx", "gauraBara", "clema"]), PE_O_TIJA: ReadonlySet<string> = new Set(["stiftTechnic", "capatAx", "bara"]);
+  const CU_GURI: ReadonlySet<string> = new Set(["gauraStift", "gauraAx", "gauraBara", "clema", "scobitura"]), PE_O_TIJA: ReadonlySet<string> = new Set(["stiftTechnic", "capatAx", "bara"]);
   /** Dreapta unei prinderi, ca text: direcția cu semnul îndreptat și punctul ei cel mai apropiat de origine, la sutimi. */
   function cheieDreapta(c: Prindere): string {
     const s = (c.d.find(x => Math.abs(x) > 1e-6) ?? 1) < 0 ? -1 : 1, d: P3 = [c.d[0] * s, c.d[1] * s, c.d[2] * s], k = scalar(c.p, d);
@@ -2598,7 +2599,10 @@ var Lego = (function (glob: typeof globalThis) {
     // gaura, ca la rotițe; discul și butucul (care începe cu 0,1 mm în disc: pereții găurii nu se suprapun pe aceleași vârfuri)
     const G = gauraRoata(cerc(0, 0, SENILA.butucR), gaura);
     const tri: Tri[] = [...prismaGauri(trig(p), G.g, 0, SENILA.disc), ...prismaGauri(cerc(0, 0, SENILA.butucR), G.g, SENILA.disc - 0.1, SENILA.butucZ)];
-    return { tri, avert, prinderi: G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : [] };
+    // scobiturile (ADR 0345, 3.Ya): câte una pe dinte, pe raza R, prin tot discul; în ele stau bolțurile șenilei (după gaură,
+    // ca indicii prinderilor butucului să rămână aceiași)
+    const scobituri = Array.from({ length: z }, (_, k) => { const u = 2 * Math.PI * k / z, x = R * Math.cos(u), y = R * Math.sin(u); return prinGaura("scobitura", [x, y, SENILA.disc], [x, y, 0]); }).flat();
+    return { tri, avert, prinderi: [...(G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : []), ...scobituri] };
   }
   // Placa de întindere a șenilei (ADR 0287, 3.Cp): pe grilă, axele pinioanelor stau la 8k mm (k știfturi), iar șenila de
   // `zale` zale stă întinsă abia la `intins` (montajul de mai sus): placa ține axul celui de-al doilea pinion acolo. E o grindă

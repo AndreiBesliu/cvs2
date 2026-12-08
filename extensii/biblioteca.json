@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.66.0",
+          "data": "2026-12-08",
+          "ro": "Pinionul de șenilă își spune scobiturile: în „Se prinde cu” și în „Modelul”, bolțul unei zale (o bară) intră în ele.",
+          "en": "The track sprocket now names its notches: in “Fits with” and in “The model”, a track link's pin (a bar) goes into them."
+        },
+        {
           "versiune": "18.65.0",
           "data": "2026-12-08",
           "ro": "La cutia de angrenaje de 1 : 15, manivela are brațul de 8 mm: cu 16, rotită, lovea capătul axului vecin.",
@@ -340,8 +346,8 @@
           }
         }
       ],
-      "versiune": "18.65.0",
-      "continut": "0806738bcdac07eca472ca05a02afa5a94782ce20f3466d2ae76f80ee1c592e1"
+      "versiune": "18.66.0",
+      "continut": "8e1d3b70561393bf2c2e40c6670913aeb7272b09c2b775e3a6b95c886659e6f9"
     }
   ]
 }

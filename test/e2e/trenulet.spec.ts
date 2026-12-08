@@ -913,6 +913,13 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await c.locator('#at-galerie [data-piesa="rotita"]').click();
   await expect(c.locator('#at-prinde-lista [data-rand="pereche"]')).toHaveText('With the 24-tooth mate, the axles sit 24 mm apart: on a beam of 4, in the end holes.Add the beam to the list');
   expect(await romanaRamasa(page, 'Păstrat la repornire'), 'se prinde cu: roata').toEqual([]);
+  // pinionul de șenilă (ADR 0345, 3.Ya): gaura de ax și scobiturile, în care intră bara; apoi înapoi la roata dințată
+  await c.locator('#at-galerie [data-piesa="senila"]').click();
+  await c.locator('#at-sn-piesa [data-v="pinion"]').click();
+  await expect(c.locator('#at-prinde-are')).toHaveText('1 axle hole · 10 sprocket notches');
+  await expect(c.locator('#at-prinde-lista [data-rand="scobitura"] .at-prinde-unde')).toHaveText('In the sprocket notches');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'se prinde cu: pinionul').toEqual([]);
+  await c.locator('#at-galerie [data-piesa="rotita"]').click();
   await c.locator('#at-prinde summary').click();
   // vederea „Modelul” (3.Tu), cu roata de 24 pusă în ea: rândul unei piese rotunde spune știftul axului, în engleză („axis”,
   // nu „axle”, care e piesa); cuvintele fără diacritice („ax”) se cer aici

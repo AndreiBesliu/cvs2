@@ -3084,6 +3084,7 @@ var Atelier3D = (function () {
     clema: () => [tr("clemă"), tr("cleme"), tr("În clemă"), tr("În cleme")],
     bila: () => [tr("bilă"), tr("bile"), tr("Pe bilă"), tr("Pe bile")],
     cupa: () => [tr("cupă"), tr("cupe"), tr("În cupă"), tr("În cupe")],
+    scobitura: () => [tr("scobitură"), tr("scobituri"), tr("În scobitură"), tr("În scobituri")],
   };
   let prinderiCurente: Prindere[] = [];
   const prinderiTinute = new Map<string, { cheie: string; pr: Prindere[] }>();
