@@ -1,0 +1,127 @@
+/**
+ * Zonele inaccesibile ale unui model 3D în vederea 3D (ADR 0393 §2–§4, felia 21.B↑c), pe firul principal: ascunsul de sus, din
+ * rețeaua din baza modelelor, în workerul modelului, pe benzi de rânduri (cererea `ascunse`), și restul frezelor finisării, din
+ * câmpul conservativ redus la grila de lucru, în workerul CAM, pe benzi (cererea `neajuns`). Adus doar de vederea 3D.
+ *
+ * - **Memoria:** ascunsul unei rețele (după cheia câmpului) și restul unui câmp cu aceleași freze rămân, cât încap
+ *   (`MEMORIE_OCTETI`): comutatorul oprit și pornit din nou nu socotește iar.
+ * - **Anularea** ajunge la fiecare bandă; o bandă căzută le oprește pe celelalte și dă motivul ei.
+ * - **Rețeaua lipsă** din browser dă `null` (vederea spune că lipsește, ca la câmp).
+ */
+import { cheieCampModel } from '../model/finisare.ts';
+import type { FormaModel } from '../model/document.ts';
+import { grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { cutieAsezata, pregateste } from '../model3d/asezare.ts';
+import { reteaDinOcteti } from '../model3d/retea.ts';
+import { factorLucru, reduceMaxim } from '../cam/neajuns.ts';
+import type { FrezaFinisare } from '../cam/reliefFinisare.ts';
+import { modelInBazin, ModelAnulat } from '../jobs/bazinModel.ts';
+import { neajunsInBazin } from '../jobs/bazinCam.ts';
+import type { RestLucru } from './inaccesibileCalcul.ts';
+import { citesteRetea } from './modelStocare.ts';
+
+type Citeste = (amprenta: string) => Promise<Uint8Array<ArrayBuffer> | null>;
+
+/** Rândurile unei benzi a ascunsului (trecerile fiecărei benzi stau în memorie până la sfârșitul ei). */
+export const RANDURI_ASCUNSE = 64;
+/** Rândurile unei benzi a restului. */
+export const RANDURI_NEAJUNS = 48;
+/** Cât ține memoria rezultatelor. */
+export const MEMORIE_OCTETI = 128 * 1024 * 1024;
+
+const MEMORIE = new Map<string, { readonly v: Float32Array; readonly octeti: number }>();
+
+/** Golește memoria (probele). */
+export function golesteMemoriaInaccesibile(): void {
+  MEMORIE.clear();
+}
+
+function tine(cheie: string, v: Float32Array): void {
+  MEMORIE.delete(cheie);
+  MEMORIE.set(cheie, { v, octeti: v.byteLength });
+  let total = 0;
+  for (const x of MEMORIE.values()) total += x.octeti;
+  for (const [k, x] of MEMORIE) {
+    if (total <= MEMORIE_OCTETI || k === cheie) break;
+    total -= x.octeti;
+    MEMORIE.delete(k);
+  }
+}
+
+/** Câte benzi merg deodată: câte fire are procesorul, cel mult 4, fără unul. */
+function fire(): number {
+  const n = typeof navigator === 'undefined' ? 2 : navigator.hardwareConcurrency || 2;
+  return Math.min(4, Math.max(1, n - 1));
+}
+
+/** Benzile [j0, j1) ale unei grile de `ny` rânduri, lucrate câte `paralel` deodată; prima căzută le oprește pe celelalte. */
+async function peBenzi(ny: number, banda: number, semnal: AbortSignal | undefined, lucru: (j0: number, j1: number, s: AbortSignal) => Promise<void>): Promise<void> {
+  const benzi: [number, number][] = [];
+  for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);
+  const oprire = new AbortController(), leaga = (): void => { oprire.abort(); };
+  semnal?.addEventListener('abort', leaga, { once: true });
+  let urm = 0, eroare: unknown = null;
+  const lucreaza = async (): Promise<void> => {
+    while (!oprire.signal.aborted && urm < benzi.length) {
+      const [j0, j1] = benzi[urm++] as [number, number];
+      try {
+        await lucru(j0, j1, oprire.signal);
+      } catch (e) {
+        if (eroare === null && !oprire.signal.aborted) eroare = e;
+        oprire.abort();
+      }
+    }
+  };
+  try {
+    await Promise.all(Array.from({ length: Math.min(fire(), benzi.length) }, () => lucreaza()));
+  } finally {
+    semnal?.removeEventListener('abort', leaga);
+  }
+  if (semnal?.aborted) throw new ModelAnulat();
+  if (eroare !== null) throw eroare;
+}
+
+/**
+ * Ascunsul unui model (ADR 0393 §2), pe grila câmpului lui: NaN fără rețea pe linie, `NEJUDECAT`, altfel aerul (mm ai modelului);
+ * `null` dacă rețeaua lipsește din browser. O anulare e respinsă cu `ModelAnulat`.
+ */
+export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste: Citeste = citesteRetea): Promise<{ readonly nx: number; readonly ny: number; readonly v: Float32Array } | null> {
+  const cheie = `ascunse:${cheieCampModel(f)}`, tinut = MEMORIE.get(cheie);
+  const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;
+  if (semnal?.aborted) throw new ModelAnulat();
+  if (!retea) return null;
+  const cutie = cutieAsezata(retea, pregateste(f.asezare));
+  if (motivGrilaModel(cutie.marime, f.celula) !== null) throw new Error('grila modelului e în afara marginilor');
+  const { nx, ny } = grilaModel(cutie.marime, f.celula);
+  if (tinut && tinut.v.length === nx * ny) return { nx, ny, v: tinut.v };
+  const v = new Float32Array(nx * ny);
+  await peBenzi(ny, RANDURI_ASCUNSE, semnal, async (j0, j1, s) => {
+    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal: s, transfera: true });
+    if (r.tip !== 'ascunse' || !r.ok) throw new Error(`workerul modelului a refuzat ascunsul (${r.tip === 'ascunse' && !r.ok ? r.motiv : r.tip})`);
+    if (r.nx !== nx || r.v.length !== nx * (j1 - j0)) throw new Error('răspunsul workerului are alte rânduri decât cele cerute');
+    v.set(r.v, nx * j0);
+  });
+  tine(cheie, v);
+  return { nx, ny, v };
+}
+
+/**
+ * Restul frezelor finisării (ADR 0393 §3) pe câmpul unui model (nx × ny, celula c, în mm ai modelului), la grila de lucru; fără
+ * freze, `null`. O anulare e respinsă cu `ModelAnulat`.
+ */
+export async function neajunsModel(
+  camp: { readonly nx: number; readonly ny: number; readonly v: ArrayLike<number> }, c: number, freze: readonly FrezaFinisare[], cheieCamp: string, semnal?: AbortSignal,
+): Promise<RestLucru | null> {
+  if (freze.length === 0) return null;
+  const R = Math.max(...freze.map((f) => f.raza)), q = factorLucru(camp.nx, camp.ny, c, R), lucru = reduceMaxim(camp.v, camp.nx, camp.ny, q);
+  const cheie = `neajuns:${cheieCamp}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);
+  if (tinut && tinut.v.length === lucru.nx * lucru.ny) return { v: tinut.v, nx: lucru.nx, ny: lucru.ny, q };
+  const v = new Float32Array(lucru.nx * lucru.ny);
+  await peBenzi(lucru.ny, RANDURI_NEAJUNS, semnal, async (j0, j1, s) => {
+    const r = await neajunsInBazin({ z: lucru.z, nx: lucru.nx, ny: lucru.ny, celula: q * c, freze, j0, j1 }, { semnal: s });
+    if (r.length !== lucru.nx * (j1 - j0)) throw new Error('răspunsul workerului CAM are alte rânduri decât cele cerute');
+    v.set(r, lucru.nx * j0);
+  });
+  tine(cheie, v);
+  return { v, nx: lucru.nx, ny: lucru.ny, q };
+}

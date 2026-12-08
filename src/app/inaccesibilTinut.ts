@@ -1,0 +1,42 @@
+/**
+ * Comutatorul „Unde nu ajunge freza” al vederii 3D (ADR 0393 §4, felia 21.B↑c), ținut în browser pentru toate proiectele (o
+ * vedere, nu ceva din proiect), ca analiza reliefului. Adus doar de vederea 3D (o bucată la cerere), nu în pornire.
+ */
+import { useSyncExternalStore } from 'react';
+
+const CHEIE = 'cncvs2.model3d-inaccesibil';
+
+function citeste(): boolean {
+  try {
+    const t = localStorage.getItem(CHEIE);
+    if (t === null) return false;
+    const o = JSON.parse(t) as { v?: unknown; pornit?: unknown };
+    return o.v === 1 && o.pornit === true;
+  } catch {
+    return false;
+  }
+}
+
+let acum = citeste();
+const ascultatori = new Set<() => void>();
+
+/** Pornește sau oprește vederea zonelor inaccesibile. */
+export function scrieInaccesibil(pornit: boolean): void {
+  acum = pornit;
+  try {
+    localStorage.setItem(CHEIE, JSON.stringify({ v: 1, pornit }));
+  } catch {
+    // Fără stocare (fereastră privată): ține doar cât e deschisă fila.
+  }
+  for (const f of ascultatori) f();
+}
+
+function asculta(f: () => void): () => void {
+  ascultatori.add(f);
+  return () => { ascultatori.delete(f); };
+}
+
+/** Comutatorul de acum, cu redesenarea la fiecare schimbare. */
+export function useInaccesibil(): boolean {
+  return useSyncExternalStore(asculta, () => acum, () => acum);
+}

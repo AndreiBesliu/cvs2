@@ -17,6 +17,10 @@ import { aceleasiModele, deIncarcat, texturaCampModel } from './modelVedere3d.ts
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
+import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
+import { CULOARE_ASCUNS, CULOARE_NEJUDECAT, frezeInaccesibil, mascaInaccesibil, numereInaccesibil, type FrezaVazuta, type NumereInaccesibil } from './inaccesibileCalcul.ts';
+import { ascunseModel, neajunsModel } from './inaccesibileModel.ts';
+import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
 import { apropie, cuprinde, fereastraFina, incadreaza, matrici, panorameaza, rgb, roteste, subCursor, type Camera, type ZonaNdc } from './vedere3dCalcul.ts';
@@ -75,7 +79,7 @@ type Calcul = typeof import('../ui/actiuniExportCalcul.ts');
  * Un relief al foii, de desenat ca model: textura lui (după piesă și nod: instanțele o împart), matricea instanței și pragul
  * pantei după freza finisării lui (ADR 0325 §6; null: oricare).
  */
-type ReliefModel = { readonly slot: string; readonly matrice: Matrice; readonly pragFreza: number | null }
+type ReliefModel = { readonly slot: string; readonly piesa: string; readonly nod: string; readonly matrice: Matrice; readonly pragFreza: number | null }
   & ({ readonly fel: 'relief'; readonly forma: FormaRelief } | { readonly fel: 'model'; readonly forma: FormaModel; readonly s: number });
 /**
  * Textura modelului unui relief (sau a unui model 3D), cu valorile ei ținute pe procesor (o placă video pierdută le reface):
@@ -88,6 +92,18 @@ type SlotModel = {
   z: Float32Array; min: Float32Array; max: Float32Array; varf: number; adanc: number; tex: WebGLTexture | null;
 };
 type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel: 'eroare'; readonly motiv: string };
+/**
+ * Masca zonelor inaccesibile a unui model 3D (ADR 0393 §4), cu mărimea texturii modelului (k, w, h) și valorile ținute pe procesor
+ * (o placă video pierdută o reface); `cheie`: câmpul, factorul, scara și frezele din care a ieșit.
+ */
+type MascaModel = {
+  readonly cheie: string; readonly forma: FormaModel; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
+  tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null;
+};
+type StareInaccesibil =
+  | { readonly fel: 'nimic' | 'calcul' }
+  | { readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null; readonly lipsa: boolean }
+  | { readonly fel: 'eroare'; readonly motiv: string };
 
 const STOCARE: StocareModel = { harta: (a) => citesteHarta(a), dale: (a) => citesteDale(a) };
 const IDENTITATE: Matrice = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -95,7 +111,7 @@ const IDENTITATE: Matrice = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 /** Reliefurile și modelele 3D ale foii 0 a documentului (cel al foii active), în ordinea elementelor. */
 function reliefuriModel(doc: Document): ReliefModel[] {
   return elementeFoaie(doc, 0).flatMap((e): ReliefModel[] => {
-    const comun = { slot: `${e.piesa}/${e.nod}`, matrice: e.matrice, pragFreza: pragFinisare(doc, e.piesa, e.nod) };
+    const comun = { slot: `${e.piesa}/${e.nod}`, piesa: e.piesa, nod: e.nod, matrice: e.matrice, pragFreza: pragFinisare(doc, e.piesa, e.nod) };
     if (e.forma.tip === 'relief') return [{ ...comun, fel: 'relief', forma: e.forma }];
     if (e.forma.tip !== 'model') return [];
     const m = e.matrice;
@@ -130,6 +146,8 @@ uniform int u_exact;
 uniform mat3 u_m;
 uniform mat4 u_pv;
 out vec3 v_p;
+// Locul în texelii texturii (al modelului 3D: și al măștii zonelor inaccesibile, ADR 0393 §4).
+out vec2 v_t;
 float h(int i, int j) { return max(texelFetch(u_z, ivec2(i, j), 0).r + u_dz, u_fund); }
 // Simularea: vârfurile în centrele pixelilor, cele de pe margine trase la marginea plăcii (ADR 0057 §3). Modelul (u_exact):
 // vârfurile în centrele celulelor plus un rând pe fiecare margine, cu valoarea celulei de margine (ADR 0310 §4).
@@ -155,13 +173,16 @@ void main() {
   }
   vec2 xy = vec2(coord(i, u_n.x, u_cutie.x, u_cutie.z, u_pas.x), coord(j, u_n.y, u_cutie.y, u_cutie.w, u_pas.y));
   v_p = vec3((u_m * vec3(xy, 1.0)).xy, z);
+  v_t = (xy - u_cutie.xy) / u_pas;
   gl_Position = u_pv * vec4(v_p, 1.0);
 }`;
 
 const FS = `#version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;
 in vec3 v_p;
+in vec2 v_t;
 uniform int u_mod;
 uniform float u_sus;
 uniform float u_fund;
@@ -180,6 +201,11 @@ uniform float u_cosprag;
 uniform vec3 u_pi[${NI}];
 uniform vec3 u_pp[${NP}];
 uniform vec3 u_peste;
+// Zonele inaccesibile (ADR 0393 §4), peste harta aleasă: masca pe texelii modelului, 1 ascuns, 2 prea îngust, 3 nejudecat.
+uniform sampler2D u_masca;
+uniform int u_inacc;
+uniform vec3 u_cascuns;
+uniform vec3 u_cnejud;
 out vec4 o;
 vec3 palI(float t) { float x = clamp(t, 0.0, 1.0) * ${NI - 1}.0; int k = min(int(floor(x)), ${NI - 2}); return mix(u_pi[k], u_pi[k + 1], x - float(k)); }
 vec3 palP(float t) { float x = clamp(t, 0.0, 1.0) * ${NP - 1}.0; int k = min(int(floor(x)), ${NP - 2}); return mix(u_pp[k], u_pp[k + 1], x - float(k)); }
@@ -194,12 +220,18 @@ void main() {
   else if (v_p.z <= u_fund + 1e-4) baza = u_prin;
   else if (v_p.z >= u_sus - 1e-4) baza = u_lemn;
   else baza = mix(u_taiat, u_taiat * 0.6, clamp((u_sus - v_p.z) / max(u_sus - u_fund, 1e-6), 0.0, 1.0));
+  if (u_mod == 0 && u_inacc == 1) {
+    float cod = texelFetch(u_masca, clamp(ivec2(floor(v_t)), ivec2(0), textureSize(u_masca, 0) - 1), 0).r;
+    if (cod > 2.5) baza = u_cnejud;
+    else if (cod > 1.5) baza = u_peste;
+    else if (cod > 0.5) baza = u_cascuns;
+  }
   float d = max(dot(n, normalize(vec3(-0.35, -0.55, 0.76))), 0.0);
   o = vec4(baza * (0.4 + 0.6 * d), 1.0);
 }`;
 
 const UNIFORME = ['z', 'n', 'cutie', 'pas', 'fund', 'baza', 'dz', 'mod', 'exact', 'm', 'pv', 'sus', 'gaura', 'ochi', 'lemn', 'taiat', 'prin', 'perete',
-  'harta', 'zjos', 'zsus', 'cosprag', 'pi', 'pp', 'peste'] as const;
+  'harta', 'zjos', 'zsus', 'cosprag', 'pi', 'pp', 'peste', 'masca', 'inacc', 'cascuns', 'cnejud'] as const;
 
 type Gpu = {
   readonly gl: WebGL2RenderingContext;
@@ -319,8 +351,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   const urcate = useRef(0);
   // Harta analizei (ADR 0325 §6): aceeași vedere ca pe planșă, aleasă în panou.
   const analiza = useAnalizaRelief();
-  const acum = useRef({ vedere, reliefuri, doc, analiza });
-  acum.current = { vedere, reliefuri, doc, analiza };
+  // „Unde nu ajunge freza” (ADR 0393 §4): comutatorul ținut în browser, măștile după loc, starea numerelor.
+  const inaccesibil = useInaccesibil();
+  const masti = useRef(new Map<string, MascaModel>());
+  const [stareInacc, setStareInacc] = useState<StareInaccesibil>({ fel: 'nimic' });
+  const acum = useRef({ vedere, reliefuri, doc, analiza, inaccesibil });
+  acum.current = { vedere, reliefuri, doc, analiza, inaccesibil };
 
   const aspect = (): number => {
     const c = canvas.current;
@@ -378,6 +414,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     gl.uniform3fv(u.pi, OPRIRI_INALTIMI.flat());
     gl.uniform3fv(u.pp, OPRIRI_PANTE.flat());
     gl.uniform3fv(u.peste, CULOARE_PESTE);
+    gl.uniform3fv(u.cascuns, CULOARE_ASCUNS);
+    gl.uniform3fv(u.cnejud, CULOARE_NEJUDECAT);
+    gl.uniform1i(u.inacc, 0);
+    gl.uniform1i(u.masca, 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, g.plan);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(u.z, 0);
     /**
@@ -425,6 +467,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       gl.disable(gl.STENCIL_TEST);
       grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true, suprafata: false, pereti: true });
       const an = acum.current.analiza;
+      let cuMasca = 0;
       for (const { r, sm } of lista) {
         const dz = sus - sm.varf;
         // Analiza (ADR 0325 §6): Z-ul de jos al modelului desenat (cea mai joasă dală) până la vârf; pragul, al reliefului.
@@ -435,10 +478,20 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         gl.uniform1f(u.zjos, jos + dz);
         gl.uniform1f(u.zsus, sus);
         gl.uniform1f(u.cosprag, prag === null ? -1 : Math.cos((prag * Math.PI) / 180));
+        // Masca zonelor inaccesibile (ADR 0393 §4): doar pe un model 3D, cu aceeași formă și aceeași textură ca a lui.
+        const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;
+        const mx = x && x.tex && x.forma === r.forma && x.k === sm.k && x.w === sm.w && x.h === sm.h ? x.tex : null;
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, mx ?? plan);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(u.inacc, mx ? 1 : 0);
+        if (mx) cuMasca++;
         grila(sm.tex!, [sm.w, sm.h], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], sm.k * sm.celula, { mt: r.matrice, dz, baza: sus, exact: true, pereti: true });
       }
       gl.uniform1i(u.harta, 0);
+      gl.uniform1i(u.inacc, 0);
       c.dataset.harta = an.harta;
+      c.dataset.inaccesibil = String(cuMasca);
       c.dataset.prag = JSON.stringify(lista.map(({ r }) => pragRelief(an, r)));
       c.dataset.modelDale = String(urcate.current);
       c.dataset.modelK = String(Math.max(0, ...lista.map((x) => x.sm.k)));
@@ -589,6 +642,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       if (s.placa) g.placa = textura(g, s.placa.latime, s.placa.inaltime, s.placa.z);
       if (s.fin) g.fin = textura(g, s.fin.latime, s.fin.inaltime, s.fin.z);
       for (const m of modele.current.values()) if (!m.lipsa && m.w > 0) m.tex = textura(g, m.w, m.h, m.z);
+      for (const x of masti.current.values()) x.tex = textura(g, x.w, x.h, x.m);
       setStareGpu('ok');
       cere();
       return true;
@@ -637,7 +691,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       c.removeEventListener('webglcontextrestored', refacut);
       c.removeEventListener('wheel', roata);
       const g = gpu.current;
-      if (g) for (const tx of [g.placa, g.fin, g.plan, ...[...modele.current.values()].map((m) => m.tex)]) if (tx) g.gl.deleteTexture(tx);
+      const texturi = [g?.placa, g?.fin, g?.plan, ...[...modele.current.values()].map((m) => m.tex), ...[...masti.current.values()].map((x) => x.tex)];
+      if (g) for (const tx of texturi) if (tx) g.gl.deleteTexture(tx);
       gpu.current = null;
     };
     // Vederea se montează o dată pe deschidere; documentul de după se simulează doar la cererea omului („din nou”).
@@ -788,6 +843,100 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   // Un relief scos de pe foaie cât e arătat modelul: vederea trece pe „Tăiat” (comutatorul nu mai are rost).
   useEffect(() => { if (vedere === 'model' && reliefuri.length === 0) alegeVedere('taiat'); }, [reliefuri.length]);
 
+  // „Unde nu ajunge freza” (ADR 0393 §3–§4): modelele 3D ale foii, fiecare o dată, cu frezele finisărilor lui. Cheia ține și
+  // frezele, deci o editare care nu le atinge (o mutare, alt nume) nu reia nimic și nu anulează un calcul în curs.
+  const deJudecat = useMemo(() => {
+    const vazut = new Set<string>(), lista: { readonly r: ReliefModel & { readonly fel: 'model' }; readonly freze: ReturnType<typeof frezeInaccesibil>['freze']; readonly vazute: readonly FrezaVazuta[] }[] = [];
+    for (const r of reliefuri) {
+      if (r.fel !== 'model' || vazut.has(r.slot)) continue;
+      vazut.add(r.slot);
+      lista.push({ r, ...frezeInaccesibil(doc, r.piesa, r.nod, r.s) });
+    }
+    return lista;
+  }, [doc, reliefuri]);
+  const cheieJudecat = JSON.stringify(deJudecat.map((x) => [x.r.slot, cheieCampModel(x.r.forma), x.r.s, x.freze]));
+  const deJudecatRef = useRef(deJudecat);
+  deJudecatRef.current = deJudecat;
+
+  useEffect(() => {
+    if (vedere !== 'model' || !inaccesibil) {
+      setStareInacc({ fel: 'nimic' });
+      cere();
+      return undefined;
+    }
+    if (stareModel.fel === 'calcul') return undefined;
+    const lista = deJudecatRef.current, locuri = new Set(lista.map((x) => x.r.slot));
+    for (const [k, x] of masti.current) {
+      if (locuri.has(k)) continue;
+      if (x.tex) gpu.current?.gl.deleteTexture(x.tex);
+      masti.current.delete(k);
+    }
+    if (lista.length === 0) {
+      setStareInacc({ fel: 'nimic' });
+      return undefined;
+    }
+    const ctl = new AbortController();
+    void (async () => {
+      const facute: MascaModel[] = [];
+      let lipsa = false;
+      for (const { r, freze, vazute } of lista) {
+        const sm = modele.current.get(r.slot);
+        if (!sm) continue;
+        if (sm.lipsa || sm.motiv !== undefined || sm.w === 0) {
+          lipsa ||= sm.lipsa;
+          continue;
+        }
+        const cheie = JSON.stringify([cheieCampModel(r.forma), sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);
+        if (vechi && vechi.cheie === cheie) {
+          facute.push(vechi);
+          continue;
+        }
+        setStareInacc({ fel: 'calcul' });
+        const c = await campModelVedere(r.forma, ctl.signal);
+        if (ctl.signal.aborted) return;
+        if (c === null || 'motivCamp' in c) {
+          lipsa ||= c === null;
+          continue;
+        }
+        const [aer, rest] = await Promise.all([
+          ascunseModel(r.forma, ctl.signal),
+          neajunsModel(c.camp, r.forma.celula, freze, cheieCampModel(r.forma), ctl.signal),
+        ]);
+        if (ctl.signal.aborted) return;
+        lipsa ||= aer === null;
+        const m = mascaInaccesibil(c.camp.nx, c.camp.ny, sm.k, aer?.v ?? null, rest, r.s);
+        if (m.length !== sm.w * sm.h) throw new Error('masca zonelor inaccesibile are altă mărime decât textura modelului');
+        const g = gpu.current;
+        if (vechi?.tex) g?.gl.deleteTexture(vechi.tex);
+        const x: MascaModel = {
+          cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null,
+          numere: numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, r.s),
+          vazute, pas: rest ? rest.q * r.forma.celula * r.s : null,
+        };
+        masti.current.set(r.slot, x);
+        facute.push(x);
+        cere();
+      }
+      const numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 }, vazute = new Map<string, FrezaVazuta>();
+      let pas: number | null = null;
+      for (const x of facute) {
+        numere.ariaAscunsa += x.numere.ariaAscunsa;
+        numere.volumAscuns += x.numere.volumAscuns;
+        numere.ariaIngusta += x.numere.ariaIngusta;
+        numere.ariaNejudecata += x.numere.ariaNejudecata;
+        for (const f of x.vazute) vazute.set(JSON.stringify(f), f);
+        if (x.pas !== null) pas = Math.max(pas ?? 0, x.pas);
+      }
+      setStareInacc({ fel: 'gata', numere, vazute: [...vazute.values()], pas, lipsa });
+      cere();
+    })().catch((e: unknown) => {
+      if (ctl.signal.aborted || e instanceof ModelAnulat) return;
+      reportError(new Error(`vederea 3D, zonele inaccesibile: ${e instanceof Error ? e.message : String(e)}`));
+      setStareInacc({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
+    });
+    return () => { ctl.abort(); };
+  }, [vedere, inaccesibil, stareModel, cheieJudecat]);
+
   /** Punctul feței plăcii de sub cursor, pentru camera `k`. */
   function subCursorEv(e: { readonly clientX: number; readonly clientY: number }, k: Camera) {
     const c = canvas.current;
@@ -908,6 +1057,32 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         : fin.fel === 'refuz' ? t('editare.3d.fin.refuz', { motiv: fin.motiv })
           : s.placa && s.placa.fereastra.celula > 0.1 ? t('editare.3d.fin.sfat') : null;
 
+  // Numerele zonelor inaccesibile (ADR 0393 §4): aria ascunsă și volumul, aria prea îngustă cu frezele judecate, pasul, aria
+  // nejudecată.
+  const FORMA_INACC = {
+    plata: 'editare.3d.inacc.forma.plata', bila: 'editare.3d.inacc.forma.bila', v: 'editare.3d.inacc.forma.v', toroidala: 'editare.3d.inacc.forma.toroidala',
+  } as const;
+  const arie = (v: number): string => textNumar(Math.round(v * 10) / 10, limba === 'ro');
+  const textInacc = taiat || !inaccesibil || deJudecat.length === 0 ? null
+    : stareInacc.fel === 'calcul' ? t('editare.3d.inacc.calcul')
+      : stareInacc.fel === 'eroare' ? t('editare.3d.inacc.eroare', { motiv: stareInacc.motiv })
+        : stareInacc.fel === 'gata' ? (() => {
+          const n = stareInacc.numere, freze = stareInacc.vazute.map((f) => t('editare.3d.inacc.freza', {
+            numar: f.numar, forma: t(FORMA_INACC[f.forma]), diametru: nr(f.diametru),
+          })).join(', ');
+          const parti = [
+            n.ariaAscunsa > 0
+              ? t('editare.3d.inacc.ascuns', { aria: arie(n.ariaAscunsa), volum: textNumar(Math.round(n.volumAscuns / 10) / 100, limba === 'ro') })
+              : t('editare.3d.inacc.ascuns-nimic'),
+            stareInacc.vazute.length === 0 ? t('editare.3d.inacc.fara-finisare')
+              : n.ariaIngusta > 0 ? t('editare.3d.inacc.ingust', { freze, aria: arie(n.ariaIngusta) }) : t('editare.3d.inacc.ingust-nimic', { freze }),
+          ];
+          if (stareInacc.pas !== null) parti.push(t('editare.3d.inacc.pas', { pas: nr(stareInacc.pas) }));
+          if (n.ariaNejudecata > 0) parti.push(t('editare.3d.inacc.nejudecat', { aria: arie(n.ariaNejudecata) }));
+          if (stareInacc.lipsa) parti.push(t('editare.3d.inacc.lipsa'));
+          return parti.join(' · ');
+        })() : null;
+
   return (
     <div className="vedere-3d" data-testid="vedere-3d">
       <canvas
@@ -992,6 +1167,17 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
             </button>
           </span>
         ) : null}
+        {/* „Unde nu ajunge freza” (ADR 0393 §4): doar pe „Modelul”, cu un model 3D pe foaie. */}
+        {!taiat && deJudecat.length > 0 ? (
+          <span className="alegere-3d" role="group" aria-label={t('editare.3d.inacc.grup')}>
+            <button
+              type="button" data-3d="inaccesibil" aria-pressed={inaccesibil} title={t('editare.3d.inacc.titlu')}
+              onClick={() => { scrieInaccesibil(!inaccesibil); }}
+            >
+              {t('editare.3d.inacc')}
+            </button>
+          </span>
+        ) : null}
         {/* Foaia sau un dop (ADR 0178): butoanele apar doar când foaia are dopuri (sau unul e încă ales). */}
         {taiat && (dopuri.lista.length > 0 || dop !== null) ? (
           <span className="alegere-3d" role="group" aria-label={t('editare.3d.alegere')} data-testid="alegere-3d">
@@ -1018,6 +1204,21 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
           <span className="cip cip-rosu" data-testid="stare-3d-dopuri">{t('editare.3d.dopuri-refuz', { motiv: dopuri.motiv })}</span>
         ) : null}
         {textFin ? <span className={fin.fel === 'refuz' ? 'cip cip-rosu' : 'cip'} data-testid="stare-3d-fin">{textFin}</span> : null}
+        {textInacc ? (
+          <span
+            className={stareInacc.fel === 'eroare' ? 'cip cip-rosu' : 'cip'} role="status" data-testid="stare-3d-inacc" data-stare={stareInacc.fel}
+            {...(stareInacc.fel === 'gata' ? {
+              'data-aria-ascunsa': Math.round(stareInacc.numere.ariaAscunsa * 1000) / 1000,
+              'data-volum-ascuns': Math.round(stareInacc.numere.volumAscuns * 1000) / 1000,
+              'data-aria-ingusta': Math.round(stareInacc.numere.ariaIngusta * 1000) / 1000,
+              'data-aria-nejudecata': Math.round(stareInacc.numere.ariaNejudecata * 1000) / 1000,
+              'data-freze': stareInacc.vazute.length,
+              'data-pas': stareInacc.pas === null ? '' : Math.round(stareInacc.pas * 1000) / 1000,
+            } : {})}
+          >
+            {textInacc}
+          </span>
+        ) : null}
         {taiat && vechi ? (
           <span className="cip cip-atentie" data-testid="stare-3d-vechi">
             {t('editare.3d.vechi')}{' '}
