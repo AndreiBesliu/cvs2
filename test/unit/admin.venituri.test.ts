@@ -83,9 +83,11 @@ test('nivelurile în ordinea catalogului scrisă de job, nu în ordinea cheilor 
   const s = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: ['hobby', 'pro', 'atelier'] }))!;
   assert.deepEqual(randuriNiveluri(s, 'ro').map((r) => r.id), ['hobby', 'pro', 'atelier']);
   // Un nivel din document care lipsește din ordine (nu ar trebui): după cele din ordine, după nume; o ordine stricată: după nume.
-  const s2 = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: ['pro'] }))!;
+  // Cheile în altă ordine decât numele: cele din afara ordinii tot după nume, nu după cheile documentului.
+  const amestecat = { pro: n(1999), hobby: n(999), atelier: n(4999) };
+  const s2 = sumeZiDin(zi('2026-12-08', { peNivel: amestecat, numeNiveluri: {}, ordineNiveluri: ['pro'] }))!;
   assert.deepEqual(randuriNiveluri(s2, 'ro').map((r) => r.id), ['pro', 'atelier', 'hobby']);
-  const s3 = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: 'stricat' }))!;
+  const s3 = sumeZiDin(zi('2026-12-08', { peNivel: amestecat, numeNiveluri: {}, ordineNiveluri: 'stricat' }))!;
   assert.deepEqual(randuriNiveluri(s3, 'ro').map((r) => r.id), ['atelier', 'hobby', 'pro']);
 });
 
