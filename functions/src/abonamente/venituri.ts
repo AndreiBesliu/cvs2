@@ -45,6 +45,8 @@ export async function agregaVenituri(db: Firestore, acum: Date, instanta: Instan
   const sume = sumeVenituri(abonamente, catalog);
   await db.collection(COLECTIE_VENITURI_ZI).doc(zi).set({
     schema: 1, zi, ...sume, sarite, catalog: catalog?.versiune ?? null, mod: instanta === 'live' ? 'live' : 'test',
+    // Numele nivelurilor, pentru fila Venituri (cine o citește nu citește catalogul, închis clientului).
+    numeNiveluri: Object.fromEntries((catalog?.niveluri ?? []).map((n) => [n.id, { ro: n.nume.ro, en: n.nume.en }])),
     calculatLa: Timestamp.fromDate(acum), expiraLa: Timestamp.fromMillis(acum.getTime() + ZILE_PASTRARE_VENITURI * ZI_MS),
   });
   return { zi, conturi, abonamente: abonamente.length, sarite, mrr: sume.mrr };

@@ -104,6 +104,7 @@ const CERE: Readonly<Record<Exclude<Fila, 'azi'>, readonly Permisiune[] | 'owner
   utilizare: ['utilizare.citeste'],
   tichete: ['tichete.citeste', 'tichete.raspunde'],
   utilizatori: ['conturi.citeste', 'conturi.administreaza'],
+  venituri: ['venituri.citeste'],
   abonamente: ['abonamente.administreaza'],
   personal: 'owner',
   setari: 'owner',

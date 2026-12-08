@@ -55,6 +55,7 @@ test('sumele zilei rulării, din abonamentele conturilor: MRR, ARPU, pe niveluri
     [d?.['schema'], d?.['zi'], d?.['mrr'], d?.['arpu'], d?.['platitori'], d?.['inProba'], d?.['esuate'], d?.['anulateLaCapat'], d?.['incheiate'], d?.['necunoscute'], d?.['sarite'], d?.['catalog'], d?.['mod']],
     [1, '2026-12-08', 2657, 1329, 2, 1, 1, 1, 1, 0, 1, 3, 'test'],
   );
+  assert.deepEqual(d?.['numeNiveluri'], { hobby: { ro: 'Hobby', en: 'Hobby' }, pro: { ro: 'Pro', en: 'Pro' }, atelier: { ro: 'Atelier', en: 'Workshop' } });
   assert.deepEqual((d?.['peNivel'] as Record<string, unknown>)['pro'], { activi: 1, inProba: 1, esuate: 0, anulateLaCapat: 1, lunar: 0, anual: 1, mrr: 1658 });
   assert.equal((d?.['calculatLa'] as Timestamp).toMillis(), ACUM.getTime());
   assert.equal((d?.['expiraLa'] as Timestamp).toMillis(), ACUM.getTime() + 730 * ZI);
@@ -93,5 +94,5 @@ test('fără catalog: abonamentele numărate ca necunoscute, fără bani', async
   await cont('ana', abonament('hobby', 'luna', 'active'));
   await agregaVenituri(db, ACUM, 'test');
   const d = await ziua('2026-12-08');
-  assert.deepEqual([d?.['mrr'], d?.['platitori'], d?.['necunoscute'], d?.['catalog'], d?.['peNivel']], [0, 0, 1, null, {}]);
+  assert.deepEqual([d?.['mrr'], d?.['platitori'], d?.['necunoscute'], d?.['catalog'], d?.['peNivel'], d?.['numeNiveluri']], [0, 0, 1, null, {}, {}]);
 });

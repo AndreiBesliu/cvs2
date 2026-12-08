@@ -13,8 +13,8 @@ const ID = 'AbCdEfGhIjKlMnOpQrSt';
 const p = (...x: Permisiune[]): ReadonlySet<Permisiune> => new Set(x);
 
 test('filele: owner-ul le vede pe toate; un rol, doar pe ale permisiunilor lui; Cont mereu; Personal și Setări doar owner-ul', () => {
-  assert.deepEqual(fileVizibile(true, p()), ['erori', 'diagnoza', 'roadmap', 'documentatie', 'sugestii', 'utilizare', 'tichete', 'utilizatori', 'abonamente', 'personal', 'setari', 'cont']);
-  assert.deepEqual(fileVizibile(false, new Set(PERMISIUNI)), ['erori', 'diagnoza', 'roadmap', 'documentatie', 'sugestii', 'utilizare', 'tichete', 'utilizatori', 'abonamente', 'cont'], 'tot catalogul tot nu dă Personal și Setări');
+  assert.deepEqual(fileVizibile(true, p()), ['erori', 'diagnoza', 'roadmap', 'documentatie', 'sugestii', 'utilizare', 'tichete', 'utilizatori', 'venituri', 'abonamente', 'personal', 'setari', 'cont']);
+  assert.deepEqual(fileVizibile(false, new Set(PERMISIUNI)), ['erori', 'diagnoza', 'roadmap', 'documentatie', 'sugestii', 'utilizare', 'tichete', 'utilizatori', 'venituri', 'abonamente', 'cont'], 'tot catalogul tot nu dă Personal și Setări');
   assert.deepEqual(fileVizibile(false, p('erori.citeste')), ['erori', 'cont']);
   assert.deepEqual(fileVizibile(false, p('erori.rezolva')), ['cont'], 'a rezolva fără a citi nu deschide fila');
   assert.deepEqual(fileVizibile(false, p('documentatie.citeste', 'diagnoza.citeste')), ['diagnoza', 'roadmap', 'documentatie', 'cont']);
@@ -25,6 +25,9 @@ test('filele: owner-ul le vede pe toate; un rol, doar pe ale permisiunilor lui; 
   assert.deepEqual(fileVizibile(false, p('sugestii.citeste')), ['sugestii', 'cont']);
   // Utilizarea aplicației (ADR 0262 §6): doar „Utilizare: citește” deschide fila.
   assert.deepEqual(fileVizibile(false, p('utilizare.citeste')), ['utilizare', 'cont']);
+  // Veniturile (ADR 0400 §E 13, felia 29.A↑f-2): doar „Venituri: citește” deschide fila; nu și catalogul abonamentelor.
+  assert.deepEqual(fileVizibile(false, p('venituri.citeste')), ['venituri', 'cont']);
+  assert.deepEqual(fileVizibile(false, p('abonamente.administreaza')).includes('venituri'), false);
   // Conturile clienților (ADR 0116 §19): citirea sau administrarea deschide fila Utilizatori; Setările rămân ale owner-ului.
   assert.deepEqual(fileVizibile(false, p('conturi.citeste')), ['utilizatori', 'cont']);
   assert.deepEqual(fileVizibile(false, p('conturi.administreaza')), ['utilizatori', 'cont']);

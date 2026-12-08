@@ -580,3 +580,20 @@ filtrul „Abonament”, reducerea pe un cont, §G 22).
   `venituriZi` dă doar citirea, doar ei (și owner-ului); nu o scrie nimeni din client.
 - Fără interfață încă: fila o aduce f-2. Plățile eșuate și ultimele plăți ca listă (nu doar numărul) cer sumele facturilor în
   evenimentele webhook-ului: vin cu f-3.
+
+## Implementarea (29.A↑f-2, 08.12)
+
+- **Fila Venituri** din `/admin`, în grupul Clienți, între Utilizatori și Abonamente, pentru owner și cine are „Venituri:
+  citește”. Citește `venituriZi` din ultimele 62 de zile, nimic din conturi și nicio cerere spre Stripe. Ziua cea mai nouă dă
+  cifrele: MRR, ARPU, plătitorii, proba, plata eșuată, cele anulate la capăt și cele încheiate; lângă MRR și plătitori,
+  diferența față de cea mai nouă zi de acum cel puțin 30 de zile (o noapte lipsă ia ziua dinainte ei; fără o asemenea zi, nimic).
+  Abonamentele pe niveluri, în ordinea catalogului, cu numele din catalog în limba omului (jobul le scrie acum în
+  `numeNiveluri`; o zi de dinainte arată id-ul). Eticheta „MOD DE TEST” pe o instanță de test, data calculului, linkul spre
+  panoul Stripe al modului.
+- Partea pură e `src/admin/venituri/date.ts`: un document cu o cifră lipsă sau stricată e necitit, nu socotit 0, și se numără;
+  doar zile stricate dau „sumele nu au forma așteptată”. Banii, în euro, cu virgula în română („2.657,33 €”) și cu € înainte în
+  engleză.
+- **Abonamente vizibilă pentru „Venituri: citește”** (§G 25) nu intră aici: fila Abonamente citește catalogul prin callable-ul
+  `administreazaAbonamentele`, care cere „Abonamente: administrează”; o citire fără scriere, pe server, e o felie a ei.
+- Nimic nou pe server în afara câmpului `numeNiveluri` al jobului (funcția `agregaVenituri` se publică din nou); regulile și
+  indecșii, ca în f-1.

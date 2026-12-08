@@ -18,7 +18,7 @@ export const BARA: readonly { readonly grup: Grup | null; readonly file: readonl
   { grup: null, file: ['azi'] },
   { grup: 'probleme', file: ['erori', 'tichete', 'diagnoza'] },
   { grup: 'produs', file: ['sugestii', 'utilizare', 'roadmap', 'documentatie'] },
-  { grup: 'clienti', file: ['utilizatori', 'abonamente'] },
+  { grup: 'clienti', file: ['utilizatori', 'venituri', 'abonamente'] },
   { grup: 'echipa', file: ['personal', 'setari'] },
   { grup: null, file: ['cont'] },
 ];

@@ -26,12 +26,12 @@ function* toateRolurile(): Generator<{ owner: boolean; perm: ReadonlySet<Permisi
   }
 }
 
-test('bara laterală: Azi sus, Probleme, Produs, Clienți, Echipa, Contul meu la capăt; aceleași douăsprezece file, plus Azi', () => {
+test('bara laterală: Azi sus, Probleme, Produs, Clienți, Echipa, Contul meu la capăt; aceleași treisprezece file, plus Azi', () => {
   assert.deepEqual(BARA.map((g) => [g.grup, [...g.file]]), [
     [null, ['azi']],
     ['probleme', ['erori', 'tichete', 'diagnoza']],
     ['produs', ['sugestii', 'utilizare', 'roadmap', 'documentatie']],
-    ['clienti', ['utilizatori', 'abonamente']],
+    ['clienti', ['utilizatori', 'venituri', 'abonamente']],
     ['echipa', ['personal', 'setari']],
     [null, ['cont']],
   ]);

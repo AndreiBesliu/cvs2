@@ -1,0 +1,78 @@
+/*
+ * Fila Venituri (ADR 0400 §E 13, felia 29.A↑f-2): cifrele ultimei zile, abonamentele pe niveluri, eticheta modului de test.
+ */
+.ven {
+  display: grid;
+  gap: var(--sp-3);
+}
+.ven-sus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  align-items: center;
+}
+.ven-test {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.1rem var(--sp-2);
+  border-radius: var(--r-1, 4px);
+  border: 1px solid currentColor;
+  color: var(--avertisment, #9a5b00);
+}
+.ven-cifre {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+}
+.ven-cifre > div {
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2, 8px);
+  padding: var(--sp-2) var(--sp-3);
+}
+.ven-cifre dt {
+  font-size: var(--fs-1);
+  color: var(--t-slab, inherit);
+}
+.ven-cifre dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ven-cifre .ven-dif {
+  display: block;
+  font-size: var(--fs-1);
+  font-weight: 400;
+  color: var(--t-slab, inherit);
+}
+.ven-sectiune h3 {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: var(--fs-3);
+}
+.ven-tabel-loc {
+  overflow-x: auto;
+}
+.ven-tabel {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 48rem;
+  font-size: var(--fs-2);
+}
+.ven-tabel thead th {
+  font-weight: 600;
+  color: var(--t-slab);
+}
+.ven-tabel th[scope='row'] {
+  font-weight: 400;
+}
+.ven-tabel th,
+.ven-tabel td {
+  text-align: left;
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--l-margine);
+}
+.ven-tabel td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
