@@ -983,7 +983,8 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
   celorlalte piese; (2) pe plase, cu judecata motorului (ca „intră în alta” din 3.Cg), grinda, știftul și bucșa rotite în
   jurul axului de intrare din 2° în 2°, o tură întreagă, nu intră în nicio altă piesă. Fiecare dintre cele două prinde
   singură greșeala (la 1 : 15, rotită cu 250°, grinda intră în axul al doilea). În testul cotelor: brațul de 8 la 1 : 15,
-  distanța la axul vecin pe hârtie, iar „un braț mai lung ar atinge masa” devine „masa sau un ax vecin”. Fără manivelă,
+  distanța la axul vecin pe hârtie (**măsurată până la colțul crucii, nu până la centru: corectat la 3.Cy-3**), iar „un braț
+  mai lung ar atinge masa” devine „masa sau un ax vecin”. Fără manivelă,
   amprentele de dinainte. E2e (`trenulet.sabloane.spec.ts`): 1 : 15, cu brațul de 8 și 23 de piese.
 - **Otrăvurile:** `test/otravuri/3.Cy-2.py`, 8 / 8 (plus martorul, scăpat), din prima: axul vecin uitat, marja negativă, cel
   mai depărtat ax în locul celui mai apropiat, primul ax vecin uitat, raza cu semnul greșit, grinda judecată cu o gaură mai
@@ -994,3 +995,22 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
 - **Alegere făcută cu recomandarea, de întrebat owner-ul:** la 1 : 15, brațul de 8. Alternativa: axul al doilea fără capăt
   în față (ca brațul să rămână de 16), care i-ar cere altă prindere, cu bucșele doar în spate; pereții mai înalți nu ajută,
   fiindcă axul vecin e pe același rând, la 16 mm.
+
+## Implementat (3.Cy-3, 08.12.2026)
+
+- **De ce:** recenzia independentă a lui 3.Cy-2 (47974694790) a găsit că proba pe hârtie din testul cotelor măsura distanța
+  de la axul de intrare până la originea plasei axului vecin, nu până la linia lui de centru. Axul e construit cu crucea în
+  cutia [0; 4,75]², deci originea e colțul cutiei, la √2 · 2,375 ≈ 3,36 mm de centru, iar distanța ieșea oriunde în D ± 3,36,
+  după cum e rotit axul condus: la 1 : 15, 18,53 în loc de 16; la 1 : 1, 26,18 în loc de 24. Aserțiunea „capătul grinzii
+  trece la cel puțin 1 mm de cercul axului vecin” ar fi lăsat deci să treacă o grindă cu până la ~2,5 mm prea aproape.
+  Motorul era corect (distanțele lui vin din găurile peretelui). Cerut de sesiunea principală, cu prioritate.
+- **Reparația, doar în probă** (`trenulet.sabloane.manivela.test.ts`, `vecini()`): axul vecin se măsoară prin capătul lui
+  (prinderea 0, `capatAx`, la [0, d / 2, d / 2] în piesă), care e pe linia de centru. Testul cotelor cere acum, în plus, fiecare
+  distanță egală cu cea de pe hârtie, la 1e-6: din găurile peretelui, câte 8 mm pe gaură (1 : 1 și 1 : 5, 24; 1 : 3, 16; 1 : 9,
+  16 și 32; 1 : 15, 16 și 40; 1 : 25, 24 și 48). Scrisă întâi și văzută căzând pe ancora veche (26,18 în loc de 24).
+- **Otrăvurile:** `test/otravuri/3.Cy-3.py`, pe oracol: ancora din recenzie (originea piesei), vârful unui braț al crucii și un
+  punct la ~2 mm de linia de centru, 3 / 3 prinse (plus martorul, scăpat). În motor, o grindă mutată spre ax nu se poate scrie
+  fără să cadă cotele de pe hârtie (o piesă se prinde doar pe prinderi, brațul e pe grila de 8 mm, iar capătul grinzii e
+  cerut la brațul plus 3,6), iar un ax vecin mutat își mută roata (cade „roțile, pe locul lor”); de aceea otrăvurile sunt pe
+  punctul măsurat. Listele `3.Cy.py` și `3.Cy-2.py` (partea unitară), rulate din nou pe proba nouă.
+- **Mărimea:** nimic; pachetul rămâne Easy 3Draw 18.65.0 (felia schimbă doar proba).
