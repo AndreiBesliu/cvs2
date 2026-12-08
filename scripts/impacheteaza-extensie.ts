@@ -1,6 +1,6 @@
 /**
  * Împachetează o extensie (ADR 0127 §A): scoate tipurile din modulul de intrare (TypeScript doar cu sintaxă care se șterge,
- * ca restul repo-ului, un singur fișier, fără importuri de valori; `stripTypeScriptTypes` din Node: TypeScript 7 n-are API
+ * ca restul repo-ului, un singur fișier, fără importuri de valori; `stripTypeScriptTypes` din Node, prin `faraTipuri`: TypeScript 7 n-are API
  * de transpilare), scrie amprenta SHA-256 a fiecărui fișier în manifest și pune totul într-un `.zip` (deflate). Sursa e un
  * dosar cu `extensie.json` (manifestul fără `fisiere`) și fișierele lui; `intrare` poate fi `.ts` (devine `.js`).
  *
@@ -10,9 +10,9 @@
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
 import { join, resolve } from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
+import { faraTipuri } from './faraTipuri.ts';
 
 export type IntrareScrisa = { readonly nume: string; readonly octeti: Uint8Array; readonly metoda?: 0 | 8 };
 
@@ -52,7 +52,7 @@ export function impacheteaza(dosar: string): { readonly manifest: Record<string,
   const intrare = String(sursa.intrare);
   const fisiere = new Map<string, Uint8Array>();
   if (intrare.endsWith('.ts')) {
-    const iesire = stripTypeScriptTypes(readFileSync(join(dosar, intrare), 'utf8'), { mode: 'strip' });
+    const iesire = faraTipuri(readFileSync(join(dosar, intrare), 'utf8'));
     fisiere.set(intrare.replace(/\.ts$/, '.js'), new TextEncoder().encode(iesire));
   } else fisiere.set(intrare, new Uint8Array(readFileSync(join(dosar, intrare))));
   // Semnul extensiei (`pictograma`, ADR 0231 §B.2) e un fișier al pachetului, ca stilurile.
