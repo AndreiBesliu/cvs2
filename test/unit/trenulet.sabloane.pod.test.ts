@@ -74,8 +74,8 @@ function hartie(n: number, c: number, joasa: boolean) {
   return { w, H, s: joasa ? maxim / 2 : maxim, punte: H + 3.2 };
 }
 
-test('podul e a șasea construcție gata, după ventilator; implicit 8 × 4, două cărămizi, bolta înaltă, fără avertismente', () => {
-  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator', 'pod']);
+test('podul e a șasea construcție gata, după ventilator (a șaptea, macaraua pe șenile, din 3.Yb); implicit 8 × 4, două cărămizi, bolta înaltă, fără avertismente', () => {
+  assert.deepEqual([...Lm.SABLOANE], ['sasiu', 'angrenaje', 'macara', 'barca', 'ventilator', 'pod', 'senile']);
   const g = Lm.constructieGata('pod');
   assert.equal(g.nume, 'Pod cu arce');
   assert.deepEqual([...g.avert], []);

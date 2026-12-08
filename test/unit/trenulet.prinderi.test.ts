@@ -50,7 +50,7 @@ const fa = (d: Def): CuPrinderi => {
   if (!calibrat) facute.set(cheie, r);
   return r;
 };
-const FELURI = ['stift', 'locas', 'gauraStift', 'gauraAx', 'gauraBara', 'stiftTechnic', 'capatAx', 'bara', 'clema', 'bila', 'cupa'];
+const FELURI = ['stift', 'locas', 'gauraStift', 'gauraAx', 'gauraBara', 'stiftTechnic', 'capatAx', 'bara', 'clema', 'bila', 'cupa', 'scobitura'];
 const TATA = new Set(['stift', 'stiftTechnic', 'capatAx', 'bara', 'bila']);
 
 // ---------------------------------------------------------------------------------------------------- vectori
@@ -211,6 +211,21 @@ function peMasa(piesa: CuPrinderi, c: Prindere, ce: string, slab = false): void 
     toate([p, la(r - 0.5), la(-(r - 0.5)), ...diag.map((w) => plus(p, w, r - 0.5))], false, 'cupa e goală');
     toate([la(-(r + 0.15)), ...diag.map((w) => plus(p, w, r + 0.15))], true, 'cupa are perete și fund');
     toate([la(r + 0.15)], false, 'gura cupei e deschisă');
+  } else if (c.fel === 'scobitura') {
+    // scobitura pinionului (ADR 0345, 3.Ya): golul în care stă bolțul unei zale (bara), cât bara cu jocul dinților, prin tot
+    // discul, deschis spre afară (gura e spre marginea pinionului) și cu lemn spre mijlocul lui
+    const r = P.bara_d! / 2 + E.jocDinti!, ax = (piesa as CuPrinderi & { ax?: number[] }).ax;
+    assert.ok(ax && ax.length >= 2, `${ce}: pinionul își spune axul`);
+    const spre = minus(p, [ax![0]!, ax![1]!, p[2]]), w = unitar(minus(spre, [d[0] * punct(spre, d), d[1] * punct(spre, d), d[2] * punct(spre, d)]));
+    toate([la(-0.2), la(-lung / 2), la(-(lung - 0.2)), ...inel(la(-lung / 2), d, r - 0.1, 8)], false, 'scobitura e goală, cât bara cu jocul dinților');
+    for (const t of [-0.2, -lung / 2, -(lung - 0.2)]) {
+      toate([plus(la(t), w, -(r + 0.15))], true, `spre mijlocul pinionului e lemn (la ${r3(t)})`);
+      toate([plus(la(t), w, r + 0.15)], false, `spre marginea pinionului, scobitura e deschisă (la ${r3(t)})`);
+      const cerc = inel(la(t), d, r + 0.3, 72);
+      assert.equal(treceri(piesa, cerc), 2, `${ce}: scobitura are o singură gură (la ${r3(t)})`);
+      assert.ok(pline(piesa, cerc) >= 36, `${ce}: scobitura ține bara spre mijloc (${pline(piesa, cerc)} din 72, la ${r3(t)})`);
+    }
+    toate([la(0.3), la(-(lung + 0.3))], false, 'scobitura trece prin disc');
   } else assert.fail(`${ce}: fel necunoscut (${c.fel})`);
 }
 
@@ -316,7 +331,10 @@ const MOSTRE: readonly (readonly [string, Def, Record<string, number>, { slab?: 
   ['conica dublă', { tip: 'conicaDubla' }, { gauraAx: 2 }],
   ['zala de șenilă', { tip: 'senila' }, { gauraStift: 4, bara: 2, clema: 4 }],
   ['zala fără găuri', { tip: 'senila', gauriStift: 'nu' }, { bara: 2, clema: 4 }],
-  ['pinionul de șenilă', { tip: 'senila', piesa: 'pinion' }, { gauraAx: 2 }],
+  // pinionul (ADR 0345, 3.Ya): o scobitură pe fiecare dinte, cu câte o gură pe fiecare față a discului
+  ['pinionul de șenilă', { tip: 'senila', piesa: 'pinion' }, { gauraAx: 2, scobitura: 20 }],
+  ['pinionul de 6, pe știft', { tip: 'senila', piesa: 'pinion', dinti: 6, gaura: 'r' }, { gauraStift: 2, scobitura: 12 }],
+  ['pinionul de 14, fără gaură', { tip: 'senila', piesa: 'pinion', dinti: 14, gaura: 'nu' }, { scobitura: 28 }],
   // lanțul (ADR 0286): găurile tuturor zalelor, bolțul primei, clema ultimei (clemele lărgite țin bolțurile vecinelor)
   ['lanțul de 3 zale', { tip: 'senila', piesa: 'lant', zale: 3 }, { gauraStift: 12, bara: 2, clema: 4 }],
   ['lanțul fără găuri, cu jocul 0,6', { tip: 'senila', piesa: 'lant', zale: 2, joc: 0.6, gauriStift: 'nu' }, { bara: 2, clema: 4 }],
@@ -491,7 +509,7 @@ test('prinderile urmează calibrarea și înălțimile din profilul imprimantei'
 });
 
 test('ce se prinde cu ce: fiecare fel are perechea lui, iar tabela e simetrică', () => {
-  const perechi = [['stift', 'locas'], ['stiftTechnic', 'gauraStift'], ['capatAx', 'gauraAx'], ['capatAx', 'gauraStift'], ['bara', 'clema'], ['bara', 'gauraBara'], ['bila', 'cupa']];
+  const perechi = [['stift', 'locas'], ['stiftTechnic', 'gauraStift'], ['capatAx', 'gauraAx'], ['capatAx', 'gauraStift'], ['bara', 'clema'], ['bara', 'gauraBara'], ['bila', 'cupa'], ['bara', 'scobitura']];
   for (const a of FELURI) for (const b of FELURI) {
     const da = perechi.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
     assert.equal(Lp.sePrind(a, b), da, `${a} cu ${b}`);
@@ -599,6 +617,27 @@ test('perechile, pe plase: montate, nu se pătrund; mutate cu 0,4 mm într-o par
   }
 });
 
+test('bolțul zalei în scobitura pinionului (ADR 0345): montate, cu zala spre afară, nu se pătrund; mutate cu 0,4 mm, se pătrund', () => {
+  for (const dinti of [6, 10, 14]) {
+    const pin = fa({ tip: 'senila', piesa: 'pinion', dinti }), zala = fa({ tip: 'senila' }), ce = `pinionul de ${dinti}`;
+    const ax = (pin as CuPrinderi & { ax?: number[] }).ax!;
+    for (const [k, a] of pin.prinderi.filter((c) => c.fel === 'scobitura').entries()) {
+      // bolțul, pe raza R = 6 / sin(π / z) a pinionului (acolo stau bolțurile șenilei întinse)
+      assert.ok(Math.abs(Math.hypot(a.p[0] - ax[0]!, a.p[1] - ax[1]!) - 6 / Math.sin(Math.PI / dinti)) < 1e-9, `${ce}: scobitura ${k} e pe raza bolțurilor`);
+    }
+    const a = pin.prinderi.find((c) => c.fel === 'scobitura')!, b = zala.prinderi.find((c) => c.fel === 'bara')!;
+    assert.ok(Lp.sePrind(a.fel, b.fel), `${ce}: bara se prinde în scobitură`);
+    // zala, întoarsă în jurul bolțului cât să plece spre afară, de-a lungul razei: bolțul în scobitură, restul în afara discului
+    const raza = unitar([a.p[0] - ax[0]!, a.p[1] - ax[1]!, 0]), zala0 = Lp.montaj(a, b, 0);
+    const lung = minus(roteste(zala0, [0, -12, 0]), [0, 0, 0]), u = Math.atan2(punct(vect(lung, raza), a.d), punct(lung, raza)) * 180 / Math.PI;
+    const M = Lp.montaj(a, b, u), [v1, v2] = reper(a.d);
+    assert.ok(punct(unitar(roteste(M, [0, -12, 0])), raza) > 1 - 1e-9, `${ce}: zala pleacă spre afară`);
+    assert.equal(patrund(pin.tri, mutata(M, zala.tri)), 0, `${ce}: montate, nu se pătrund`);
+    const lovite = [v1, v2, minus([0, 0, 0], v1), minus([0, 0, 0], v2)].filter((w) => patrund(pin.tri, mutata(cu(M, [w[0] * 0.4, w[1] * 0.4, w[2] * 0.4]), zala.tri)) > 0).length;
+    assert.ok(lovite >= 3, `${ce}: mutate cu 0,4 mm, se pătrund în ${lovite} din 4 direcții (spre gură, bolțul iese)`);
+  }
+});
+
 test('cât intră: un tată mai lung decât gaura oarbă se oprește în fundul ei; știftul prea înalt lasă piesa mai sus', () => {
   // axul de 4 (31,8) în manșonul de 7,9: vârful ajunge în fund, restul rămâne afară
   const [cu1, g] = [fa({ tip: 'conectorUnghi' }), fa({ tip: 'conectorUnghi' }).prinderi.find((c) => c.orb)!];
@@ -648,6 +687,8 @@ test('rezumatul: gaura care trece se numără o dată, ca axul și bara; știftu
   assert.deepEqual(rez({ tip: 'senila' }), { gauraStift: 2, bara: 1, clema: 2 });
   assert.deepEqual(rez({ tip: 'senila', piesa: 'lant', zale: 3 }), { gauraStift: 6, bara: 1, clema: 2 });
   assert.deepEqual(rez({ tip: 'senila', piesa: 'intindere' }), { gauraStift: 3 });
+  // scobiturile pinionului trec prin disc: câte una pe dinte (ADR 0345)
+  assert.deepEqual(rez({ tip: 'senila', piesa: 'pinion' }), { gauraAx: 1, scobitura: 10 });
   assert.deepEqual(rez({ tip: 'rotita', gaura: 'nu' }), {});
   // ordinea e a felurilor, nu a piesei
   assert.deepEqual(Array.from(Lp.rezumatPrinderi(fa({ tip: 'caramida', celule: rand(2, 2), placi: 1, gauri: [[1, 1, 'x']] }).prinderi), (x) => x.fel), ['stift', 'locas', 'gauraAx']);

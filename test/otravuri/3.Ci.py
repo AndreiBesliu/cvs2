@@ -31,10 +31,10 @@ o('M37', LG, '      let cheie = d.raport === undefined ? "1:3" : String(d.raport
 o('M38', LG, '      let cheie = d.raport === undefined ? "1:3" : String(d.raport).replace(/\\s+/g, "");', '      let cheie = d.raport === undefined ? "1:3" : String(d.raport);', 'sabloane', 'un raport scris cu spații nu se mai citește')
 
 # --- motorul: șasiul
-o('M09', LG, '[s / 2 - j0, s * cj + s / 2 - j0, 0]), b: stift0 }));', '[s / 2 - j0, s / 2 - j0, 0]), b: stift0 }));', 'sabloane', 'ambele șine sub marginea din față (una în alta)')
+o('M09', LG, '"gri", { de: placa, a: prindere(placa, "locas", [s / 2 - j0, s * cj + s / 2 - j0, 0]), b: stift0 }));', '"gri", { de: placa, a: prindere(placa, "locas", [s / 2 - j0, s / 2 - j0, 0]), b: stift0 }));', 'sabloane', 'ambele șine sub marginea din față (una în alta)')
 o('M10', LG, '      for (const k of [0, lung - 2]) {', '      for (const k of [0, lung - 3]) {', 'sabloane', 'al doilea ax, în penultima gaură')
 o('M11', LG, '      const nAx = lat + 5, iese =', '      const nAx = lat + 4, iese =', 'sabloane', 'axele cu un știft mai scurte: roata intră în bucșă')
-o('M12', LG, 'alunec: iese - (s / 2 - 0.2) - j0 });', 'alunec: iese - (s / 2 - 0.2) + 1 });', 'sabloane', 'bucșa intră 1,1 mm în șină')
+o('M12', LG, '"gri", { de: ax, a: capat, b: 1, alunec: iese - (s / 2 - 0.2) - j0 });', '"gri", { de: ax, a: capat, b: 1, alunec: iese - (s / 2 - 0.2) + 1 });', 'sabloane', 'bucșa intră 1,1 mm în șină')
 o('M13', LG, '      cote.ecartament = s * nAx - 0.2 - lat0;', '      cote.ecartament = s * nAx - 0.2;', 'sabloane', 'ecartamentul, fără lățimea roții')
 o('M14', LG, '      cote.ampatament = s * (lung - 2);', '      cote.ampatament = s * (lung - 1);', 'sabloane', 'ampatamentul, cu un pas în plus')
 
@@ -54,10 +54,10 @@ o('M24', LG, 'alunec: (capat ? s : iese[t]!) - (s / 2 - 0.2) - j0 });', 'alunec:
 
 # --- motorul: brațul de macara
 o('M25', LG, '{ de: stift, a: 0, b: 0, unghi: unghi + 90 });', '{ de: stift, a: 0, b: 0, unghi: 90 - unghi });', 'sabloane', 'brațul, în jos')
-o('M26', LG, "      const unghi = intregSablon(d.unghi, 0, 80, 45, avert,", "      const unghi = intregSablon(d.unghi, 0, 90, 45, avert,", 'sabloane', 'brațul poate sta drept în sus')
-o('M27', LG, '      const varf = perete(placa, stiftPlaca(placa, 1, 1), 2, inalt - 1, "galben");', '      const varf = perete(placa, stiftPlaca(placa, 1, 1), 2, inalt, "galben");', 'sabloane', 'stâlpul, cu o cărămidă în plus')
+o('M26', LG, "      unghi: intregSablon(d.unghi, 0, 80, 45, avert,", "      unghi: intregSablon(d.unghi, 0, 90, 45, avert,", 'sabloane', 'brațul poate sta drept în sus')
+o('M27', LG, '      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt - 1, "galben");', '      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt, "galben");', 'sabloane', 'stâlpul, cu o cărămidă în plus')
 o('M28', LG, '      piese[ax]!.prins!.alunec = groasa + 0.3;', '      piese[ax]!.prins!.alunec = 0.3;', 'sabloane', 'fulia, în grindă')
-o('M29', LG, '      cote.pivot = pivot; cote.raza = s * (brat - 1) * Math.cos(u);', '      cote.pivot = pivot; cote.raza = s * brat * Math.cos(u);', 'sabloane', 'raza, cu un pas în plus')
+o('M29', LG, 'return { pivot, raza: s * (brat - 1) * Math.cos(u),', 'return { pivot, raza: s * brat * Math.cos(u),', 'sabloane', 'raza, cu un pas în plus')
 
 # --- motorul: barca
 o('M30', LG, '      for (let i = 0; i < lung; i++) { const a = Math.max(0, i - (lung - 1 - t));', '      for (let i = 0; i < lung; i++) { const a = Math.max(0, i - (lung - t));', 'sabloane', 'prora, cu o coloană mai puțin ascuțită')
@@ -83,7 +83,7 @@ o('A05', AT, '    constructii.push(c); treciPe(c);\n    toast(', '    constructi
 o('A06', AT, 'tr`Între axe: ${fmt(c.ampatament!)} mm; între roțile de pe un ax: ${fmt(c.ecartament!)} mm.`', 'tr`Între axe: ${fmt(c.ecartament!)} mm; între roțile de pe un ax: ${fmt(c.ampatament!)} mm.`', 'e2e', 'cotele șasiului, inversate')
 o('A07', AT, '(c.raport === 1 ? tr(', '(c.raport === 0 ? tr(', 'e2e', 'la 1 : 1, „de 1 ori mai încet”')
 o('A08', AT, '(${c.trepte === 1 ? tr("o treaptă") : tr("două trepte")})', '(${c.trepte === 2 ? tr("o treaptă") : tr("două trepte")})', 'e2e', 'treptele, numărate greșit')
-o('A09', AT, 'vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`', 'vârful brațului, la ${fmt(c.raza!)} mm înălțime și ${fmt(c.varf!)} mm în față.`', 'e2e', 'înălțimea și raza vârfului, inversate')
+o('A09', AT, 'mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`', 'mm de masă; vârful brațului, la ${fmt(c.raza!)} mm înălțime și ${fmt(c.varf!)} mm în față.`', 'e2e', 'înălțimea și raza vârfului, inversate')
 o('A10', AT, '    const piese = n % 100 === 0 || n % 100 >= 20 ? tr`${n} de piese` : tr`${n} piese`;', '    const piese = tr`${n - 1} piese`;', 'e2e', 'câte piese, una mai puțin (baza nenumărată)')
 o('A11', AT, '${g.avert.map(a => `<p class="avert" data-avert-gata>${a}</p>`).join("")}', '', 'e2e', 'avertismentul motorului nu se mai arată')
 o('A12', AT, 'Math.min(c[3], Math.max(c[2], v))', 'v', 'e2e', 'un număr în afara marginilor rămâne cum l-a scris omul')

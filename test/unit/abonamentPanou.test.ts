@@ -107,17 +107,29 @@ test('plata a ajuns în cont: abonamentul activ sau în probă, nu unul eșuat s
 
 test('dreptul ținut a rămas în urma plății: abonamentul dă drept, dar contul ținut nu-l are încă (sau are alt nivel) (29.A↑e-3)', () => {
   // Plata a ajuns, contul ținut e încă pe proba sau expirat: reconfirmarea trebuie să-l aducă la zi.
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('expirat')), true);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'trialing' }) }), drept('proba', { pana: ACUM + ZI })), true);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('gratuit')), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('expirat'), ACUM), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'trialing' }) }), drept('proba', { pana: ACUM + ZI }), ACUM), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('gratuit'), ACUM), true);
   // Alt nivel decât cel plătit (o trecere de la Hobby la Pro).
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'hobby', pana: ACUM + ZI })), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'hobby', pana: ACUM + ZI }), ACUM), true);
   // La zi: nimic de reconfirmat.
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM + ZI })), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM + ZI }), ACUM), false);
   // Fără abonament plătit, personalul, contul dezactivat, adresa neconfirmată: nu.
-  assert.equal(dreptInUrma(raspuns(), drept('expirat')), false);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'past_due' }) }), drept('expirat')), false);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('personal')), false);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('dezactivat')), false);
-  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), null), false);
+  assert.equal(dreptInUrma(raspuns(), drept('expirat'), ACUM), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'past_due' }) }), drept('expirat'), ACUM), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('personal'), ACUM), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('dezactivat'), ACUM), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), null, ACUM), false);
+});
+
+test('dreptul ținut, așa cum îl vede poarta: același nivel, dar expirat local, e tot în urmă (29.A↑e-4, recenzia 48022679817)', () => {
+  // Grația a trecut cu fila deschisă (`pana` în urmă), apoi omul și-a schimbat cardul din altă filă: catalogul spune `pro`, activ.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM - ZI }), ACUM), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM }), ACUM), true);
+  // Fila a stat deschisă peste zilele offline: contul ținut nu mai dă drept, deși `pana` e departe.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM + 30 * ZI, calculatLa: ACUM - 8 * ZI }), ACUM), true);
+  // Chiar înaintea pragului: încă la zi.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM + 30 * ZI, calculatLa: ACUM - 7 * ZI + 1 }), ACUM), false);
+  // Contul dezactivat, chiar și „expirat” după `calculatLa`, rămâne fără reconfirmare.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('dezactivat', { calculatLa: ACUM - 30 * ZI }), ACUM), false);
 });

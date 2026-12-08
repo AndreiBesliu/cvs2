@@ -2399,7 +2399,8 @@ var Atelier3D = (function () {
   type ValoriGata = Record<string, number | string>;
   const gata: { fel: string; deschis: boolean; valori: Record<string, ValoriGata> } = { fel: "sasiu", deschis: false, valori: {
     sasiu: { lung: 8, lat: 6, roata: 30.4 }, angrenaje: { raport: "1:3", manivela: "da" }, macara: { inalt: 4, brat: 9, unghi: 45 }, barca: { lung: 10, lat: 6, diametru: 32, palete: 3 },
-    ventilator: { diametru: 40, palete: 7, urechi: 2 }, pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" } } };
+    ventilator: { diametru: 40, palete: 7, urechi: 2 }, pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" },
+    senile: { lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45 } } };
   /** Câmpurile fiecărei construcții gata: [cheia, eticheta, minim, maxim] (numere întregi) sau [cheia, eticheta, alegerile];
    *  o alegere fără nume e un diametru, scris „Ø” și numărul, cu virgula limbii. */
   const CAMPURI_GATA: Record<string, readonly (readonly [string, string, number, number] | readonly [string, string, readonly (readonly [string, string])[]])[]> = {
@@ -2410,6 +2411,9 @@ var Atelier3D = (function () {
     barca: [["lung", "Lungimea (știfturi)", 8, 16], ["lat", "Lățimea", [["4", "4 știfturi"], ["6", "6 știfturi"], ["8", "8 știfturi"]]], ["diametru", "Elicea (mm)", 24, 48], ["palete", "Palete", 3, 5]],
     ventilator: [["diametru", "Diametrul în carcasă (mm)", 24, 120], ["palete", "Palete", 3, 12], ["urechi", "Urechile", [["2", "Două"], ["4", "Patru"]]]],
     pod: [["lung", "Lungimea (știfturi)", 4, 16], ["lat", "Lățimea (știfturi)", 3, 8], ["inalt", "Înălțimea (cărămizi)", 1, 4], ["bolta", "Bolta", [["inalta", "Înaltă"], ["joasa", "Joasă"]]]],
+    // macaraua pe șenile (ADR 0345, 3.Yb): lungimile la care șenilele se închid fără joc
+    senile: [["lung", "Lungimea", [["8", "8 știfturi"], ["11", "11 știfturi"], ["14", "14 știfturi"], ["17", "17 știfturi"]]], ["lat", "Lățimea (știfturi)", 6, 10],
+      ["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80]],
   };
   /** Construcția gata aleasă, din motor, cu valorile de acum. */
   function constructiaGata() {
@@ -2427,6 +2431,7 @@ var Atelier3D = (function () {
       : g.fel === "macara" ? tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
       : g.fel === "ventilator" ? tr`Grinda are ${c.gauri} găuri, axul ${c.axul} știfturi; rotorul stă pe ax, în mijlocul carcasei.`
       : g.fel === "pod" ? tr`Sub boltă: ${fmt(c.deschidere!)} mm lățime și ${fmt(c.sub!)} mm înălțime; puntea, la ${fmt(c.punte!)} mm de masă.`
+      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm. Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
       : tr`Axul elicei are ${c.axul} știfturi; elicea stă în spatele pupei.`;
     return `<p class="mic" id="at-cg-text">${text} ${piese}.</p>${g.avert.map(a => `<p class="avert" data-avert-gata>${a}</p>`).join("")}`;
   }
@@ -2799,7 +2804,7 @@ var Atelier3D = (function () {
         <summary>Construcții gata</summary>
         <p class="mic">Pornești de la o construcție făcută din piesele atelierului, cu mărimile tale: se deschide ca o construcție nouă, cu piesele prinse între ele.</p>
         <div class="at-rand"><label class="mic" for="at-cg-fel">Felul</label>
-          <select id="at-cg-fel">${[["sasiu", "Șasiu cu patru roți"], ["angrenaje", "Cutie de angrenaje"], ["macara", "Braț de macara"], ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"]].map(([f, t]) => `<option value="${f}"${f === gata.fel ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+          <select id="at-cg-fel">${[["sasiu", "Șasiu cu patru roți"], ["angrenaje", "Cutie de angrenaje"], ["macara", "Braț de macara"], ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"], ["senile", "Macara pe șenile"]].map(([f, t]) => `<option value="${f}"${f === gata.fel ? " selected" : ""}>${t}</option>`).join("")}</select></div>
         <div class="at-campuri" id="at-cg-campuri">${campuriGata}</div>
         <div id="at-cg-info" aria-live="polite">${gata.deschis ? infoGata() : ""}</div>
         <div class="at-rand"><button class="btn" type="button" id="at-cg-fa">Fă construcția</button></div>
@@ -3084,6 +3089,7 @@ var Atelier3D = (function () {
     clema: () => [tr("clemă"), tr("cleme"), tr("În clemă"), tr("În cleme")],
     bila: () => [tr("bilă"), tr("bile"), tr("Pe bilă"), tr("Pe bile")],
     cupa: () => [tr("cupă"), tr("cupe"), tr("În cupă"), tr("În cupe")],
+    scobitura: () => [tr("scobitură"), tr("scobituri"), tr("În scobitură"), tr("În scobituri")],
   };
   let prinderiCurente: Prindere[] = [];
   const prinderiTinute = new Map<string, { cheie: string; pr: Prindere[] }>();

@@ -1,6 +1,6 @@
 /**
  * Construiește Easy 3Draw (fostul Planificator Trenuleț, ADR 0167) din sursele lui (`extensii/trenulet/sursa/`, ADR 0129), cu regulile din `build.py`:
- * - sursele sunt TypeScript (ADR 0162): fiecare script intră fără tipuri (`stripTypeScriptTypes`, care pune spații în locul
+ * - sursele sunt TypeScript (ADR 0162): fiecare script intră fără tipuri (`stripTypeScriptTypes`, prin `faraTipuri`, care pune spații în locul
  *   lor), ca script clasic, cu aceeași semantică globală; bibliotecile din `vendor/` rămân JavaScript;
  * - pagina de sine stătătoare (`planificator.html`, conținutul de pe claude.ai; `preview.html`, documentul întreg, copia de
  *   pe PC): catalogul intră în `app.js` serializat ca de Python (`json.dumps`, compact, fără ASCII forțat), deci și numerele
@@ -14,8 +14,8 @@
  *   node scripts/construieste-trenulet.ts      # .tmp/trenulet/iesire/{planificator,preview}.html și .tmp/extensii/trenulet-<v>.zip
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
 import { join } from 'node:path';
+import { faraTipuri as faraTipuriCanonic } from './faraTipuri.ts';
 import { scrieZip } from './impacheteaza-extensie.ts';
 import { createHash } from 'node:crypto';
 
@@ -72,7 +72,7 @@ export function jsonCaPython(text: string): string {
 
 const citeste = (...p: string[]): string => readFileSync(join(SURSA, ...p), 'utf8');
 /** O sursă TypeScript a paginii, fără tipuri: spațiile țin locul lor, deci liniile și coloanele rămân ale sursei. */
-const faraTipuri = (...p: string[]): string => stripTypeScriptTypes(citeste(...p), { mode: 'strip' });
+const faraTipuri = (...p: string[]): string => faraTipuriCanonic(citeste(...p));
 
 /** Scripturile, în ordinea paginii, cum le scria `build.py` (cu licențele și catalogul pus în `app.js`), fără tipuri. */
 export function scripturi(): { readonly nume: string; readonly text: string }[] {
@@ -124,7 +124,7 @@ const octeti = (t: string): Uint8Array => new TextEncoder().encode(t);
 export function pachetTrenulet(): { readonly manifest: Record<string, unknown>; readonly octeti: Uint8Array } {
   const sursa = JSON.parse(readFileSync(join(RAD, 'extensie.json'), 'utf8')) as Record<string, unknown>;
   const fisiere = new Map<string, Uint8Array>([
-    ['index.js', octeti(stripTypeScriptTypes(readFileSync(join(RAD, 'intrare.ts'), 'utf8'), { mode: 'strip' }))],
+    ['index.js', octeti(faraTipuriCanonic(readFileSync(join(RAD, 'intrare.ts'), 'utf8')))],
     ['trenulet.css', octeti(stilPlanificator())],
     ['body.html', octeti(citeste('planificator', 'body.html'))],
     ...scripturi().map((x) => [`js/${x.nume}`, octeti(x.text)] as [string, Uint8Array]),

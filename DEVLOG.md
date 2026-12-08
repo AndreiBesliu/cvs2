@@ -20414,3 +20414,29 @@ până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3
 - Recenziile: 3.Cy și 3.Cy-2, câte un lucru important (blocarea la 1 : 15; proba până la colțul crucii), reparate în
   3.Cy-2 și 3.Cy-3; 29.A↑d-2, două mărunțișuri, făcute în d-3; 29.A↑e-1, portalul arătat personalului și unui cont
   dezactivat, întors liniei (29.A↑e-3); 29.A↑e-2, contul nereconfirmat după plată, întors liniei; 3.Cy-3, curată.
+
+## 2026-12-08 — Feliile 3.Ya și 3.Yb: macaraua pe șenile (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (prima dintre cele rămase: macaraua pe șenile, lăsată la 3.Ci).
+**Started:** 08.12 09:37. **Completed:** 08.12 10:45.
+
+- **ADR 0345** (propus de linie, cu recomandările aplicate): scobiturile pinionului, prinderi de un fel nou; pinioane
+  egale de 10 dinți, cu axele la 24 · k mm, deci șenila se închide fără joc; brațul de macara din 3.Ci, pe rândul W − 2.
+- **3.Ya** (Easy 3Draw 18.66.0): felul „scobitură”, în care intră o bară; „Se prinde cu” îl arată. Otrăvurile 11 / 11.
+- **3.Yb** (Easy 3Draw 18.67.0): „Macara pe șenile” în „Construcții gata”, cu 66 de piese implicit (44 de zale), prinse
+  și verificate; „macara” iese la octet ca înainte. Otrăvurile 27 / 27; 12 ancore ale listelor vechi (3.Ce, 3.Ci, 3.Cn, 3.Cz), mutate și prinse.
+- Doar pachetul extensiei; aplicația, neschimbată.
+
+## 2026-12-08 — Felia 3.Bi: sursele extensiilor fără tipuri, la fel pe orice Node (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (unește ce se poate); din nota liniei Abonamentelor: `biblioteca.constructie.test.ts` cade local,
+pe Node 26.14, și pe `main` curat.
+
+**Started:** 08.12 10:05. **Completed:** 08.12 11:00.
+
+- **Cauza:** `stripTypeScriptTypes` golește comentariile din tipuri cu U+00A0 (26.13) sau cu un spațiu (26.14)
+  în locul unei litere de doi octeți; `js/atelier.js` din Easy 3Draw ieșea altfel, iar CI-ul ar fi căzut la
+  trecerea runner-ului pe 26.14.
+- **Reparația:** `scripts/faraTipuri.ts` (golurile ca spații, refuzurile), folosit de construcția pachetului
+  și de împachetare; Easy 3Draw 18.68.0. Proba întâi; garda bibliotecii, verde pe 26.13.1 și pe 26.14.0.
+- **Otrăvurile:** `3.Bi.py`, 5 / 5, plus martorul.

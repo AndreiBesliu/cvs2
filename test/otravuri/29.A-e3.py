@@ -24,12 +24,12 @@ o('P03', FP, "  if (drept.plan === 'personal' || drept.plan === 'dezactivat') re
 o('P04', FP, "          : traduce(l, 'abonament.plan.esuata-trecuta', { nivel });", "          : traduce(l, 'abonament.plan.esuata', { nivel, data: dataText(ab.perioadaPana, l) });", 'e2e',
   'după grație, linia spune tot „ține până pe”, cu sfârșitul perioadei')
 
-o('R01', FA, "    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null)) return;",
-  "    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null) || plata === null) return;", 'e2e',
+o('R01', FA, "    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null, Date.now())) return;",
+  "    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null, Date.now()) || plata === null) return;", 'e2e',
   'reconfirmarea doar cât se așteaptă plata (ca în 29.A↑e-2): panoul redeschis lasă dreptul ținut în urmă')
 o('R02', FA, "    reconfirmat.current = true;\n", "", 'e2e',
   'reconfirmarea de mai multe ori pe aceeași deschidere')
-o('R03', FP, "  return drept.plan !== 'abonament' || drept.nivel !== r.abonament.nivel;", "  return true;", 'e2e',
+o('R03', FP, "  return d.plan !== 'abonament' || d.nivel !== r.abonament.nivel;", "  return true;", 'e2e',
   'reconfirmarea și cu dreptul ținut deja la zi (la fiecare deschidere)')
 o('R04', 'src/app/App.tsx', "      if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }",
   "      { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }", 'e2e',
