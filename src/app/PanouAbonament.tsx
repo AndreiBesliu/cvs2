@@ -82,7 +82,7 @@ export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mer
   // exportul și senderul să se deschidă fără reîncărcare, oricând ar fi ajuns webhook-ul (ADR 0400 §C 9, 29.A↑e-3).
   const reconfirmat = useRef(false);
   useEffect(() => {
-    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null)) return;
+    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null, Date.now())) return;
     reconfirmat.current = true;
     void import('./PanouCont.tsx').then((m) => m.reconfirmaContul(config)).catch(() => undefined);
   }, [citire, cont]);
