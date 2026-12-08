@@ -18,7 +18,7 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('M00', LG, '      nume = tr("Pod cu arce");', '      nume =  tr("Pod cu arce");', 'pod', 'martorul (un spațiu în plus)')
 # --- motorul: felul, marginile, avertismentele, bolta
-o('M01', LG, '"ventilator", "pod"] as const;', '"ventilator"] as const;', 'pod', 'podul lipsește din șabloane')
+o('M01', LG, '"ventilator", "pod", "senile"] as const;', '"ventilator", "senile"] as const;', 'pod', 'podul lipsește din șabloane')
 o('M02', LG, 'intregSablon(d.lung, 4, 16, 8,', 'intregSablon(d.lung, 3, 16, 8,', 'pod', 'un pod de 3 știfturi, fără avertisment')
 o('M03', LG, 'intregSablon(d.lat, 3, 8, 4,', 'intregSablon(d.lat, 3, 8, 3,', 'pod', 'implicit, lat de 3')
 o('M04', LG, 'intregSablon(d.inalt, 1, 4, 2,', 'intregSablon(d.inalt, 1, 3, 2,', 'pod', 'arcele, cel mult de 3 cărămizi')
@@ -34,7 +34,7 @@ o('M11', LG, 'cote.punte = q.H + P.placa;', 'cote.punte = q.H;', 'pod', 'puntea,
 o('M12', LG, 'cote.sub = q.s;', 'cote.sub = q.R;', 'pod', 'înălțimea sub boltă, raza ei')
 o('M13', LG, 'cote.deschidere = q.w;', 'cote.deschidere = q.xb;', 'pod', 'deschiderea, greșită')
 # --- atelierul
-o('A01', AT, ', ["pod", "Pod cu arce"]].map(([f, t])', '].map(([f, t])', 'e2e', 'podul lipsește din listă')
+o('A01', AT, ', ["pod", "Pod cu arce"], ["senile"', ', ["senile"', 'e2e', 'podul lipsește din listă')
 o('A02', AT, ', ["inalt", "Înălțimea (cărămizi)", 1, 4], ["bolta", "Bolta", [["inalta", "Înaltă"], ["joasa", "Joasă"]]]],', ', ["inalt", "Înălțimea (cărămizi)", 1, 4]],', 'e2e', 'câmpul bolții lipsește')
 o('A03', AT, 'tr`Sub boltă: ${fmt(c.deschidere!)} mm lățime și ${fmt(c.sub!)} mm înălțime;', 'tr`Sub boltă: ${fmt(c.sub!)} mm lățime și ${fmt(c.deschidere!)} mm înălțime;', 'e2e', 'ce iese pe hârtie, cu cotele inversate')
 o('A04', AT, 'pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" }', 'pod: { lung: 8, lat: 5, inalt: 2, bolta: "inalta" }', 'e2e', 'în panou, implicit lat de 5')

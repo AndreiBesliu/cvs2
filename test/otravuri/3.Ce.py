@@ -16,7 +16,7 @@ EN = 'extensii/trenulet/sursa/planificator/texte.en.json'
 
 # --- motorul: ce se prinde cu ce, ajutoarele
 o('P01', LG, '["capatAx", "gauraAx"], ["capatAx", "gauraStift"],', '["capatAx", "gauraAx"],', 'prinderi', 'axul nu se mai prinde în gaura de știft')
-o('P02', LG, '["bara", "clema"], ["bara", "gauraBara"], ["bila", "cupa"]];', '["bara", "clema"], ["bara", "gauraBara"], ["bila", "locas"]];', 'prinderi', 'bila se prinde în locaș, nu în cupă')
+o('P02', LG, '["bara", "clema"], ["bara", "gauraBara"], ["bila", "cupa"], ["bara", "scobitura"]];', '["bara", "clema"], ["bara", "gauraBara"], ["bila", "locas"], ["bara", "scobitura"]];', 'prinderi', 'bila se prinde în locaș, nu în cupă')
 o('P03', LG, 'new Set(["stift", "stiftTechnic", "capatAx", "bara", "bila"]);', 'new Set(["stift", "stiftTechnic", "capatAx", "bila"]);', 'prinderi', 'bara nu mai e tată: la montaj, clema e luată drept tată')
 UNA = 'return [una(a, d), una(b, [-d[0] || 0, -d[1] || 0, -d[2] || 0])];'
 o('P04', LG, UNA, 'return [una(a, d), una(b, d)];', 'prinderi', 'a doua gură a unei găuri privește în aceeași parte ca prima')
@@ -174,7 +174,7 @@ o('W12', LG, 'prinderi.push({ fel: "bara", p: [-xn, 0, S.zb], d: PE_X, lung: 2 *
   'prinderi.push({ fel: "bara", p: [-xn, 0, S.zb], d: PE_X, lung: 2 * xn + 3 }, { fel: "bara", p: [xn, 0, S.zb], d: [-1, 0, 0], lung: 2 * xn + 3 });', 'prinderi', 'bolțul zalei e dat mai lung decât e liber')
 o('W13', LG, 'prinderi.push(...prinGaura("clema", [x0, yc, S.zb], [x1, yc, S.zb]));', 'prinderi.push(...prinGaura("clema", [x0, 0, S.zb], [x1, 0, S.zb]));', 'prinderi', 'fălcile zalei sunt date pe bolț')
 o('W14', LG, 'const prinderi: Prindere[] = gauriStift === "nu" ? [] : [-S.gauraX, S.gauraX]', 'const prinderi: Prindere[] = gauriStift === "da" ? [] : [-S.gauraX, S.gauraX]', 'prinderi', 'zala cu găuri nu le dă, cea fără le dă')
-o('W15', LG, 'prinderi: G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : [] };', 'prinderi: G.g.length ? prinderiButuc(gaura, SENILA.disc, bratCruce(G.g[0]!, [0, 0])) : [] };', 'prinderi',
+o('W15', LG, 'prinderi: [...(G.g.length ? prinderiButuc(gaura, SENILA.butucZ, bratCruce(G.g[0]!, [0, 0])) : []), ...scobituri] };', 'prinderi: [...(G.g.length ? prinderiButuc(gaura, SENILA.disc, bratCruce(G.g[0]!, [0, 0])) : []), ...scobituri] };', 'prinderi',
   'gaura pinionului de șenilă e dată doar prin disc')
 BUT = 'const prinderi = G.g.length ? prinderiButuc(fel, inchisSus ? Hh - 0.1 : Hh, bratCruce(G.g[0]!, [0, 0]), inchisSus) : [];'
 o('W16', LG, BUT, BUT.replace(', inchisSus) : [];', ') : [];'), 'prinderi', 'sub con, gaura elicei e dată ca una care trece')
