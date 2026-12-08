@@ -151,6 +151,7 @@ export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mer
           </>
         )}
         {refuz !== null ? <p role="alert" data-abonament="refuz">{refuz}</p> : null}
+        {/* Portalul nu ține de alegere: și personalul sau un cont dezactivat cu un client Stripe își anulează abonamentul aici. */}
         {r.portal ? (
           <button type="button" data-abonament="portal" disabled={lucreaza !== null} onClick={() => { plateste({ actiune: 'portal' }, 'portal'); }}>
             {lucreaza === 'portal' ? t('abonament.se-deschide') : t('abonament.portal')}

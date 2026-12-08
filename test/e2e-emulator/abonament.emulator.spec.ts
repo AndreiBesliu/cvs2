@@ -115,10 +115,39 @@ test('modul de test, prețul lunar și anual, „Alege” duce la plată; plata 
   await expect(p.locator('[data-nivel="hobby"]')).toHaveAttribute('data-al-tau', '');
   await expect(p.locator('[data-abonament="alege"]')).toHaveCount(0);
   // Dreptul ținut e încă proba (webhook-ul n-a scris nimic pe emulatoare): grația trecută, deci fără dată.
-  await expect(p.locator('[data-abonament="plan"]')).toContainText('Plata pentru Hobby a eșuat');
+  await expect(p.locator('[data-abonament="plan"]')).toHaveText('Plata pentru Hobby a eșuat, iar grația a trecut. Actualizează cardul la „Gestionează plata și facturile”.');
   await p.locator('[data-abonament="portal"]').click();
   await page.waitForURL(/\?abonament=portal$/);
 });
+
+for (const plan of ['personal', 'dezactivat'] as const) {
+  test(`${plan}: nimic de cumpărat, dar portalul rămâne cât există un client Stripe (29.A↑e-3)`, async ({ page }) => {
+    test.setTimeout(90_000);
+    // Dreptul dat de serverul adevărat (proba), schimbat în pagină pe planul de probat.
+    await page.route('**/europe-central2/cont', async (r) => {
+      const raspuns = await r.fetch();
+      const j = (await raspuns.json()) as { result?: { drept?: Record<string, unknown> } };
+      if (j.result?.drept) j.result.drept = { ...j.result.drept, plan, pana: null };
+      await r.fulfill({ response: raspuns, json: j });
+    });
+    let portal = true;
+    await abonamentFals(page, (c) => (c.actiune === 'catalog'
+      ? { ok: true, niveluri: NIVELURI, plata: 'test', abonament: null, portal }
+      : { ok: true, fel: 'portal', url: '/?abonament=portal' }));
+    let p = await intraSiDeschide(page);
+    await expect(p.locator('[data-abonament="plan"]')).toHaveText(plan === 'personal' ? 'Ești în echipă: ai totul.' : 'Contul tău e dezactivat.', LENT);
+    await expect(p.locator('[data-abonament="alege"]')).toHaveCount(0);
+    await expect(p.locator('[data-abonament="portal"]')).toBeVisible();
+    // Fără client Stripe: fără portal.
+    portal = false;
+    await p.locator('[data-abonament="inchide"]').click();
+    await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
+    p = page.getByTestId('dialog-abonament');
+    await expect(p.locator('[data-abonament="plan"]')).toBeVisible(LENT);
+    await expect(p.locator('[data-abonament="alege"]')).toHaveCount(0);
+    await expect(p.locator('[data-abonament="portal"]')).toHaveCount(0);
+  });
+}
 
 test('întoarcerea din Checkout (29.A↑e-2): panoul se deschide singur, așteaptă abonamentul, adresa se curăță; renunțarea o spune', async ({ page }) => {
   test.setTimeout(90_000);

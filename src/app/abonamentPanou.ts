@@ -69,8 +69,9 @@ export function liniaPlanului(drept: Drept | null, ab: Abonament | null, nivelur
 
 /**
  * Ce se poate apăsa: „Alege” (Checkout); plata vine în curând (fără Stripe, ca pe live până la CAEN, Q5 a); un abonament care
- * încă există în Stripe se schimbă doar din portal (serverul n-ar da a doua plată, §B 4); adresa neconfirmată; nimic pentru
- * personal și un cont dezactivat.
+ * încă există în Stripe se schimbă doar din portal (serverul n-ar da a doua plată, §B 4); adresa neconfirmată; nimic de cumpărat
+ * pentru personal și un cont dezactivat. Portalul nu ține de alegere: se arată cât serverul spune `portal` (un client Stripe
+ * în cont), oricare ar fi ea, ca un cont dezactivat să-și poată anula abonamentul și vedea facturile (29.A↑e-3).
  */
 export type Alegerea = 'alege' | 'in-curand' | 'are-abonament' | 'neconfirmat' | 'nimic';
 
