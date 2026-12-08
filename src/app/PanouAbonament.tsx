@@ -13,7 +13,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import { abonamentPlatit, alegerea, liniaPlanului, pretText, type Intoarcere } from './abonamentPanou.ts';
+import { abonamentPlatit, dreptInUrma, alegerea, liniaPlanului, pretText, type Intoarcere } from './abonamentPanou.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import './abonament.css';
@@ -70,19 +70,22 @@ export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mer
     return () => { viu = false; };
     // Contul și configurația nu se schimbă cât panoul e deschis; „Încearcă din nou” crește `rand`.
   }, [rand]);
-  // După plată, webhook-ul scrie abonamentul în cont în câteva secunde: catalogul se recitește până îl spune (sau până întârzie),
-  // apoi contul se reconfirmă, ca exportul și senderul să se deschidă fără reîncărcare.
+  // După plată, webhook-ul scrie abonamentul în cont în câteva secunde: catalogul se recitește până îl spune (sau până întârzie).
   useEffect(() => {
     if (plata !== 'asteapta' || citire.fel !== 'gata') return undefined;
-    if (abonamentPlatit(citire.r)) {
-      setPlata('gata');
-      if (config !== null) void import('./PanouCont.tsx').then((m) => m.reconfirmaContul(config)).catch(() => undefined);
-      return undefined;
-    }
+    if (abonamentPlatit(citire.r)) { setPlata('gata'); return undefined; }
     if (incercari.current >= INCERCARI_PLATA) { setPlata('intarzie'); return undefined; }
     const ceas = setTimeout(() => { incercari.current += 1; setRand((n) => n + 1); }, PAUZA_PLATA_MS);
     return () => { clearTimeout(ceas); };
   }, [plata, citire]);
+  // Catalogul spune un abonament plătit pe care dreptul ținut nu-l are încă: contul se reconfirmă (o dată pe deschidere), ca
+  // exportul și senderul să se deschidă fără reîncărcare, oricând ar fi ajuns webhook-ul (ADR 0400 §C 9, 29.A↑e-3).
+  const reconfirmat = useRef(false);
+  useEffect(() => {
+    if (reconfirmat.current || config === null || citire.fel !== 'gata' || !dreptInUrma(citire.r, cont?.drept ?? null)) return;
+    reconfirmat.current = true;
+    void import('./PanouCont.tsx').then((m) => m.reconfirmaContul(config)).catch(() => undefined);
+  }, [citire, cont]);
   useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);
   useEffect(() => { cutie.current?.querySelector<HTMLElement>('[data-abonament="inchide"]')?.focus(); }, []);
   useEscapeFereastra(onInchide);
@@ -151,6 +154,7 @@ export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mer
           </>
         )}
         {refuz !== null ? <p role="alert" data-abonament="refuz">{refuz}</p> : null}
+        {/* Portalul nu ține de alegere: și personalul sau un cont dezactivat cu un client Stripe își anulează abonamentul aici. */}
         {r.portal ? (
           <button type="button" data-abonament="portal" disabled={lucreaza !== null} onClick={() => { plateste({ actiune: 'portal' }, 'portal'); }}>
             {lucreaza === 'portal' ? t('abonament.se-deschide') : t('abonament.portal')}

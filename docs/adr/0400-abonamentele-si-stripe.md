@@ -533,7 +533,8 @@ Panoul „Abonamentul…” din editor (§D 10–11), ca bucată la cerere, doar
 - **Nivelurile vizibile** din catalog, cu prețul lunar sau anual (comutatorul), capabilitățile și „Alege”, care cere plata și
   duce la adresa Checkout dată de server. Nivelul omului e marcat.
 - **Ce se poate apăsa:** fără Stripe (ca pe live până la CAEN, Q5 a), „Plata vine în curând”, fără butoane; cu un abonament
-  care încă există în Stripe, doar portalul (serverul n-ar da a doua plată, §B 4); personalul și un cont dezactivat, nimic.
+  care încă există în Stripe, doar portalul (serverul n-ar da a doua plată, §B 4); personalul și un cont dezactivat, nimic de
+  cumpărat (portalul, dacă există un client Stripe: îndreptat în 29.A↑e-3).
   Pe test, „MOD DE TEST” deasupra.
 - **Acțiunea `catalog` a callable-ului spune acum și abonamentul contului și dacă are portal** (`abonament`, `portal` în
   `RaspunsCatalogCont`): portalul doar cu Stripe și cu un client Stripe ținut în cont. La publicare, serverul pleacă întâi.
@@ -557,6 +558,31 @@ Rămân pentru 29.A↑e-2 (mai jos): butoanele oprite din cauza dreptului și î
   și senderul să se deschidă fără reîncărcare. Altfel, „Confirmarea plății întârzie…”. După renunțare, „Plata a fost anulată;
   nimic nu s-a schimbat.” Citirea adresei stă într-un modul fără importuri (`src/app/intoarcereAbonament.ts`), ca pornirea să
   nu aducă panoul.
+
+## Reparațiile recenziei lui 29.A↑e-1 (29.A↑e-3, 08.12)
+
+Recenzia 47983806219 a găsit un lucru important și un mărunțiș:
+
+- **Portalul pentru personal și pentru un cont dezactivat.** Textul de la 29.A↑e-1 spunea „nimic”, dar panoul arată portalul
+  cât serverul spune `portal` (un client Stripe în cont). Rămâne așa: cine are un client Stripe trebuie să-și poată anula
+  abonamentul și să-și vadă facturile și cu contul dezactivat, ca să nu plătească fără ieșire. Deci „nimic de cumpărat;
+  portalul, dacă există un client Stripe”: alegerea (`alegerea`) nu atinge portalul. Proba pe emulatoare cere portalul la
+  personal și la dezactivat cu client și lipsa lui fără client; otrava care îl ascunde la `nimic` e prinsă.
+- **Plata eșuată după grație:** proba cere textul întreg al liniei (`esuata-trecuta`), nu doar începutul comun cu `esuata`.
+
+### Și reparațiile recenziei lui 29.A↑e-2 (tot în 29.A↑e-3)
+
+Recenzia 47996759631 a lui 29.A↑e-2 a găsit un lucru important și două mărunțișuri de probă:
+
+- **Dreptul ținut rămânea în urma plății (§C 9).** Contul se reconfirma doar cât panoul aștepta plata. Dacă webhook-ul ajungea
+  după reconfirmarea de la pornire, iar omul închidea panoul (sau recitirile întârziau), panoul redeschis arăta abonamentul
+  activ, dar exportul și Pornește rămâneau oprite până la o reîncărcare. Acum panoul reconfirmă contul o dată pe deschidere,
+  ori de câte ori catalogul spune un abonament care dă drept (activ sau în probă) pe care dreptul ținut nu-l are încă (proba,
+  expirat, gratuit, alt nivel; `dreptInUrma`, pură). Personalul, contul dezactivat și adresa neconfirmată n-au ce aduce la zi.
+  Cu dreptul la zi, panoul nu mai cere contul.
+- **Probele:** fereastra exportului, cu dreptul în regulă, n-are „Abonamentul…”, nici când exportul e oprit din alt motiv
+  („Desenează întâi ceva.”); proba „fără cont… niciun panou” așteaptă rețeaua liniștită înainte să ceară lipsa panoului adus
+  la cerere.
 
 ## Implementarea (29.A↑f-1, 08.12)
 

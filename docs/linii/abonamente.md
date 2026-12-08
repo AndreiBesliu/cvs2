@@ -74,6 +74,9 @@ felia aceasta.
   portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
 - **08.12: 29.A↑e-2 gata**: butoanele oprite de plan duc în panou, întoarcerea din Checkout (adresa curățată, recitirea până
   ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2`, 8 / 8, și `29.A-e2b`, 4 / 4.
+- **08.12: 29.A↑e-3 gata**: reparațiile recenziei lui e-1: portalul rămâne la personal și la un cont dezactivat cu client
+  Stripe (ADR îndreptat), proba plății eșuate după grație cere textul întreg; plus recenzia lui e-2: panoul reconfirmă
+  contul cât dreptul ținut e în urma plății (`dreptInUrma`), și două probe întărite; otrăvurile `29.A-e3`, 8 / 8.
 - **08.12: 29.A↑f-1 gata** (pe `wip/29.A-f`): sumele veniturilor (`shared/venituri.ts`), jobul `agregaVenituri` (02:45) în
   `venituriZi/{zi}`, permisiunea `venituri.citeste`; otrăvurile `29.A-f1`, 17 / 17. 29.A↑f s-a împărțit în f-1…f-4 (ADR 0400,
   „Implementarea (29.A↑f-1)”).

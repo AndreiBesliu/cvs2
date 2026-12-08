@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Abonament } from '../../shared/abonamente.ts';
 import type { NivelAfisat, RaspunsCatalogCont } from '../../shared/abonamentCont.ts';
 import type { Drept } from '../../shared/conturi.ts';
-import { abonamentPlatit, adresaFaraIntoarcere, alegerea, dataText, intoarcereDinAdresa, liniaPlanului, pretText } from '../../src/app/abonamentPanou.ts';
+import { abonamentPlatit, adresaFaraIntoarcere, alegerea, dataText, dreptInUrma, intoarcereDinAdresa, liniaPlanului, pretText } from '../../src/app/abonamentPanou.ts';
 import { enAbonament } from '../../src/i18n/abonament.en.ts';
 import { roAbonament } from '../../src/i18n/abonament.ro.ts';
 import { adaugaMesaje } from '../../src/i18n/t.ts';
@@ -103,4 +103,21 @@ test('plata a ajuns în cont: abonamentul activ sau în probă, nu unul eșuat s
   assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'past_due' }) })), false);
   assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'incomplete' }) })), false);
   assert.equal(abonamentPlatit(raspuns({ abonament: ab({ stare: 'canceled' }) })), false);
+});
+
+test('dreptul ținut a rămas în urma plății: abonamentul dă drept, dar contul ținut nu-l are încă (sau are alt nivel) (29.A↑e-3)', () => {
+  // Plata a ajuns, contul ținut e încă pe proba sau expirat: reconfirmarea trebuie să-l aducă la zi.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('expirat')), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'trialing' }) }), drept('proba', { pana: ACUM + ZI })), true);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('gratuit')), true);
+  // Alt nivel decât cel plătit (o trecere de la Hobby la Pro).
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'hobby', pana: ACUM + ZI })), true);
+  // La zi: nimic de reconfirmat.
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('abonament', { nivel: 'pro', pana: ACUM + ZI })), false);
+  // Fără abonament plătit, personalul, contul dezactivat, adresa neconfirmată: nu.
+  assert.equal(dreptInUrma(raspuns(), drept('expirat')), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab({ stare: 'past_due' }) }), drept('expirat')), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('personal')), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), drept('dezactivat')), false);
+  assert.equal(dreptInUrma(raspuns({ abonament: ab() }), null), false);
 });
