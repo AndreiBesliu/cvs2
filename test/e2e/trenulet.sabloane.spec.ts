@@ -1,8 +1,8 @@
 /**
  * Construcțiile gata din atelierul Easy 3Draw (ADR 0284, partea E; felia 3.Ci), pe pagina de sine stătătoare a
  * planificatorului (din aceleași surse ca pachetul). În vederea „Modelul”, panoul „Construcții gata”:
- * - felul (șasiul cu patru roți, cutia de angrenaje, brațul de macara, barca cu elice, ventilatorul) și câmpurile lui, în
- *   margini;
+ * - felul (șasiul cu patru roți, cutia de angrenaje, brațul de macara, barca cu elice, ventilatorul, podul, macaraua pe
+ *   șenile) și câmpurile lui, în margini;
  * - ce iese, pe hârtie: mărimile mecanismului și câte piese are, cu avertismentul motorului când lungește șasiul;
  * - „Fă construcția”: o construcție nouă, cu numele felului (cu numărul următor, dacă e luat), cu piesele prinse între ele;
  *   verificarea din 3.Cg spune că nicio piesă nu plutește, niciuna nu intră în alta și toate se țin între ele.
@@ -34,6 +34,10 @@ const optiuni = (page: Page) => page.locator('#at-c-alege option');
 const tinut = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}') as Tinut, CHEIE);
 const verificare = (page: Page) => page.locator('#at-m-verificare');
 const BINE = 'Verificare: nicio piesă nu plutește și niciuna nu intră în alta. Toate piesele se țin între ele.';
+/** Piesele macaralei pe șenile 8 × 6, cu stâlpul de 4 și brațul de 9 (3.Yb), în ordinea în care apar. */
+const RANDURI_SENILE: [string, number][] = [['Placă 6×8', 1], ['Cărămidă Technic 1×8', 2], ['Ax 10', 2], ['Pinion de șenilă 10', 4],
+  ['Bucșă ½', 5], ['Zală de șenilă', 36], ['Cărămidă 1×2', 3], ['Cărămidă Technic 1×2', 1], ['Știft Technic', 1], ['Grindă 9', 1], ['Ax 3', 1],
+  ['Fulie Ø 24 × 3,5', 1]];
 /** Rândurile tabelului „Piesele construcției”: numele piesei și câte bucăți are. */
 const randuri = (page: Page) => page.locator('#at-c-piese tbody tr').evaluateAll((e) => e.map((tr) => [tr.querySelector('td')!.textContent!.trim(), +tr.querySelector('[data-bucati]')!.textContent!] as [string, number]));
 
@@ -42,7 +46,7 @@ test('panoul e strâns la deschidere; desfăcut, arată șasiul 8 × 6 cu ce ies
   await expect(panou(page)).not.toHaveAttribute('open', '');
   await page.locator('#at-cg > summary').click();
   await expect(page.locator('#at-cg-fel')).toHaveValue('sasiu');
-  await expect(page.locator('#at-cg-fel option')).toHaveText(['Șasiu cu patru roți', 'Cutie de angrenaje', 'Braț de macara', 'Barcă cu elice', 'Ventilator', 'Pod cu arce']);
+  await expect(page.locator('#at-cg-fel option')).toHaveText(['Șasiu cu patru roți', 'Cutie de angrenaje', 'Braț de macara', 'Barcă cu elice', 'Ventilator', 'Pod cu arce', 'Macara pe șenile']);
   await expect(page.locator('#at-cg-lung')).toHaveValue('8');
   await expect(page.locator('#at-cg-lat')).toHaveValue('6');
   await expect(page.locator('#at-cg-roata option')).toHaveText(['Ø30,4', 'Ø43,2', 'Ø56']);
@@ -178,6 +182,33 @@ test('podul cu arce (3.Cz): câmpurile, ce iese pe hârtie, marginile; „Fă co
   await expect(optiuni(page)).toHaveText(['Construcția 1', 'Pod cu arce']);
   await expect(verificare(page)).toHaveText(BINE);
   expect(await randuri(page)).toEqual([['Arc 1×8×2, boltă joasă', 8], ['Placă 8×8', 1], ['Cărămidă 1×8', 2]]);
+});
+
+test('macaraua pe șenile (ADR 0345, 3.Yb): câmpurile, ce iese pe hârtie, marginile; „Fă construcția” o pune, prinsă și verificată', async ({ page }) => {
+  test.setTimeout(60_000); // verificarea a 58 de piese, cu zalele, pe plase: câteva secunde în CI
+  await deschide(page);
+  await page.locator('#at-cg > summary').click();
+  await page.locator('#at-cg-fel').selectOption('senile');
+  await expect(page.locator('#at-cg-campuri label')).toHaveText([/^Lungimea/, /^Lățimea \(știfturi\)/, /^Stâlpul \(cărămizi\)/, /^Brațul \(găuri\)/, /^Unghiul brațului \(°\)/]);
+  await expect(page.locator('#at-cg-lung option')).toHaveText(['8 știfturi', '11 știfturi', '14 știfturi', '17 știfturi']);
+  await expect(page.locator('#at-cg-lung')).toHaveValue('11');
+  // implicit 11 × 6: axele la 8 · 9 = 72 mm, 10 + 72 / 6 = 22 de zale pe șenilă; solul, la R + 2,8 · sin 18° + 5,6 · cos 18° =
+  // 25,61 sub axe; pivotul, la 25,61 + 3,8 + 3,2 + 9,6 · 3 + 5,8 = 67,2; brațul de 9 la 45°: 64 · cos 45° = 45,3 în față,
+  // vârful la 67,2 + 45,3 = 112,5; placa, 2 șine, 2 axe, 4 pinioane, 4 bucșe, 44 de zale și 9 piese ale macaralei
+  await expect(text(page)).toHaveText('Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în față. 66 de piese.');
+  // cel mai scurt șasiu, brațul culcat: 18 zale, axele la 48 mm; vârful, la înălțimea pivotului
+  await page.locator('#at-cg-lung').selectOption('8');
+  await page.locator('#at-cg-unghi').fill('0');
+  await page.locator('#at-cg-unghi').press('Enter');
+  await expect(text(page)).toHaveText('Șenilele au câte 18 zale, pe pinioane de 10 dinți, cu axele la 48 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 67,2 mm înălțime și 64 mm în față. 58 de piese.');
+  // o lățime în afara marginilor se întoarce în ele (6–10)
+  await page.locator('#at-cg-lat').fill('4');
+  await page.locator('#at-cg-lat').press('Enter');
+  await expect(page.locator('#at-cg-lat')).toHaveValue('6');
+  await page.locator('#at-cg-fa').click();
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Macara pe șenile']);
+  await expect(verificare(page)).toHaveText(BINE, { timeout: 30_000 });
+  expect(await randuri(page)).toEqual(RANDURI_SENILE);
 });
 
 test('ventilatorul (ADR 0341): din panou, Ø40 și grinda de 7; din editor, „Fă-l în model” îl pune cu valorile lui, prins și verificat', async ({ page }) => {

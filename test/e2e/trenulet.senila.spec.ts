@@ -83,6 +83,19 @@ test('pinionul de șenilă „Ca LEGO 42529 (14)”, cu gaură rotundă: STL-ul 
   expect(raza).toBeCloseTo(6 / Math.sin(Math.PI / 14) + 1, 1);
 });
 
+test('„Se prinde cu” la pinion (ADR 0345): gaura de ax și cele 10 scobituri; în scobituri, bara (bolțul unei zale e o bară)', async ({ page }) => {
+  await atelierSenila(page);
+  await page.locator('#at-sn-piesa [data-v="pinion"]').click();
+  await expect(page.locator('#at-nume-piesa')).toHaveText('Pinion de șenilă 10');
+  await expect(page.locator('#at-prinde-are')).toHaveText('1 gaură de ax · 10 scobituri');
+  await page.locator('#at-prinde summary').click();
+  const rand = page.locator('#at-prinde-lista [data-rand="scobitura"]');
+  await expect(rand.locator('.at-prinde-unde')).toHaveText('În scobituri');
+  await expect(rand.locator('[data-prinde="bara"]')).toHaveText('Bară');
+  await rand.locator('[data-prinde="bara"]').click();
+  await expect(page.locator('#at-nume-piesa')).toContainText('Bară');
+});
+
 test('„Fă șenila”: zalele câte cere montajul și cele două pinioane, în listă, cu zala din editor ca aceeași piesă', async ({ page }) => {
   await atelierSenila(page);
   // zala din editor (montajul schimbat întâi: e doar al editorului), apoi „Fă șenila”: același rând de zale, 1 + 21

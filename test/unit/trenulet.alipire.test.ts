@@ -176,7 +176,7 @@ test('lanțul: un ax prin gaura din mijloc a unei grinzi și o roată pe capătu
 
 test('glisarea are sens doar pe o tijă: axul, știftul Technic și bara, nu știftul în locaș și nu bila în cupă', () => {
   for (const [a, b, da] of [['capatAx', 'gauraAx', true], ['gauraStift', 'capatAx', true], ['stiftTechnic', 'gauraStift', true], ['bara', 'clema', true],
-    ['gauraBara', 'bara', true], ['stift', 'locas', false], ['locas', 'stift', false], ['bila', 'cupa', false], ['cupa', 'bila', false]] as const)
+    ['gauraBara', 'bara', true], ['bara', 'scobitura', true], ['scobitura', 'bara', true], ['stift', 'locas', false], ['locas', 'stift', false], ['bila', 'cupa', false], ['cupa', 'bila', false]] as const)
     assert.equal(Lm.seGliseaza(a, b), da, `${a} cu ${b}`);
   // două prinderi care nu se prind nu se glisează, nici când amândouă sunt de pe o tijă sau găuri
   assert.equal(Lm.seGliseaza('stift', 'gauraAx'), false);

@@ -960,7 +960,8 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
 - **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.64.0: 612 792 octeți (18.63.0, 611 896); aplicația, neschimbată.
 - **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) numele „Pod cu arce” (nu doar „Pod”); (2) parapetul pus
   mereu (se scoate din model, piesă cu piesă); (3) lățimea de cel puțin 3, ca între parapete să rămână un rând de
-  știfturi; (4) macaraua pe șenile, cealaltă construcție lăsată la 3.Ci, rămâne o felie următoare.
+  știfturi; (4) macaraua pe șenile, cealaltă construcție lăsată la 3.Ci, rămâne o felie următoare (făcută pe 08.12, cu
+  ADR 0345, în feliile 3.Ya și 3.Yb).
 
 ## Implementat (3.Cy-2, 08.12.2026)
 

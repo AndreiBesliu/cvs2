@@ -18,6 +18,18 @@
       ],
       "noutati": [
         {
+          "versiune": "18.67.0",
+          "data": "2026-12-08",
+          "ro": "„Construcții gata” are macaraua pe șenile: un șasiu cu două șenile închise pe pinioane și brațul de macara pe el.",
+          "en": "“Ready-made builds” has a crawler crane: a chassis on two tracks closed around sprockets, with the crane arm on top."
+        },
+        {
+          "versiune": "18.66.0",
+          "data": "2026-12-08",
+          "ro": "Pinionul de șenilă își spune scobiturile: în „Se prinde cu” și în „Modelul”, bolțul unei zale (o bară) intră în ele.",
+          "en": "The track sprocket now names its notches: in “Fits with” and in “The model”, a track link's pin (a bar) goes into them."
+        },
+        {
           "versiune": "18.65.0",
           "data": "2026-12-08",
           "ro": "La cutia de angrenaje de 1 : 15, manivela are brațul de 8 mm: cu 16, rotită, lovea capătul axului vecin.",
@@ -340,8 +352,8 @@
           }
         }
       ],
-      "versiune": "18.65.0",
-      "continut": "0806738bcdac07eca472ca05a02afa5a94782ce20f3466d2ae76f80ee1c592e1"
+      "versiune": "18.67.0",
+      "continut": "4d987dbb6c64f3c358fa8e8e944a78578a682cfd635fc067be0c38bad76b2e45"
     }
   ]
 }
