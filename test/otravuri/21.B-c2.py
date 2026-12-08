@@ -32,8 +32,11 @@ o('F02', V, '        parti.push({ numere: x.numere, ori, vazute, pas: x.pas });'
   'masca nouă numărată o dată, oricâte instanțe')
 o('F03', V, '  const cheieJudecat = cheieDeJudecat(deJudecat);', '  const cheieJudecat = JSON.stringify(deJudecat.map((x) => [x.r.slot, x.r.s, x.freze]));', 'e2e',
   'cheia de dinainte (fără T și fără instanțe): banda rămâne pe T-ul vechi (recenzia, 2)')
-o('F04', M, '  const R = Math.max(...freze.map((f) => f.raza)), q = factorLucru(camp.nx, camp.ny, c, R), lucru',
-  '  (camp.v as Float32Array).set(Array.from(camp.v, (x) => x + 0.5));\n  const R = Math.max(...freze.map((f) => f.raza)), q = factorLucru(camp.nx, camp.ny, c, R), lucru', 'e2e',
+# F04 strică doar câmpul ținut în comun cu exportul, după ce analiza și-a luat copia redusă (numerele și culorile rămân
+# corecte), deci o prinde doar exportul cu analiza pornită. Întâi a fost o ridicare cu 0,5 mm a întregului câmp: echivalentă
+# pentru export, fiindcă `reliefDinModel` măsoară înălțimile de la vârful modelului (aceeași ridicare se scade).
+o('F04', M, '  const cheie = `neajuns:${cheieCamp}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);',
+  '  (camp.v as Float32Array).fill(0, 0, camp.v.length >> 1);\n  const cheie = `neajuns:${cheieCamp}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);', 'e2e',
   'analiza schimbă câmpul ținut în comun cu exportul (recenzia, 1: prins doar de exportul cu analiza pornită)')
 
 SETURI = {
