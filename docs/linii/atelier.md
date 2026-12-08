@@ -61,7 +61,9 @@ principale (07.12); unită în `main` (unirea 166, `e70a2ac4`).** **3.Cy (manive
 intrat la 3.Ci; 18.63.0), la „continua cu felia urmatoare din nota liniei” al owner-ului (07.12).** **3.Cz (podul cu arce, a șasea construcție gata;
 ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3.Cy; unite în `main` (unirea 172, `f997d851`).**
 **3.Cy-2 (brațul manivelei ține seama și de axul vecin: la 1 : 15, de 8; 18.65.0), la cererea sesiunii principale (08.12),
-după recenzia 47943573318.** Versiunea următoare a pachetului: 18.66.0._
+după recenzia 47943573318; unită în `main` (unirea 175, `3bb78c56`).** **3.Cy-3 (proba pe hârtie măsoară până la centrul
+axului vecin; doar proba, pachetul rămâne 18.65.0), la cererea sesiunii principale (08.12), după recenzia 47974694790.**
+Versiunea următoare a pachetului: 18.66.0._
 
 ## Numerele liniei
 
@@ -91,6 +93,7 @@ după recenzia 47943573318.** Versiunea următoare a pachetului: 18.66.0._
 | 3.Cl | Decorațiunile de Crăciun (ADR 0285) | 3.Cl-1 (fulgul, steaua, brăduțul) și 3.Cl-2 (globul, relieful pe două înălțimi), gata (25.11); 3.Cl-3 (ornamentul cu nume) și 3.Cl-4 (brăduțul LEGO), gata (26.11) |
 | 3.Cy | Manivela cutiei de angrenaje (lăsată la 3.Ci) | gata (07.12): pe axul de intrare, cu brațul cât încape deasupra mesei; „Fără” dă cutia de dinainte |
 | 3.Cy-2 | Brațul manivelei, și după axul vecin (recenzia 47943573318) | gata (08.12): la 1 : 15, de 8; manivela rotită o tură întreagă, probată față de toate piesele |
+| 3.Cy-3 | Proba pe hârtie, până la centrul axului vecin (recenzia 47974694790) | gata (08.12): măsurat prin capătul axului, nu prin colțul crucii; distanțele cerute egale cu cele de pe hârtie |
 | 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile rămâne |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
@@ -1387,4 +1390,23 @@ după recenzia 47943573318.** Versiunea următoare a pachetului: 18.66.0._
   hârtie, iar mișcarea, pe plase, cu judecata motorului (`seCiocnesc`), în pași mici.
 - **Un ax care se rotește ocupă cercul colțului crucii** (√(2,375² + 0,875²) ≈ 2,531), nu doar crucea de pe plasă: o probă
   pe plasa statică vede o singură orientare a lui.
+
+## 3.Cy-3, gata (08.12, în cloud): proba pe hârtie, până la centrul axului vecin (recenzia 47974694790)
+
+- **De ce felia aceasta:** recenzia lui 3.Cy-2 a găsit că testul cotelor măsura distanța până la originea plasei axului
+  vecin, colțul cutiei crucii (la ~3,36 mm de centru): la 1 : 15, 18,53 în loc de 16. Motorul era corect. Cerută de sesiunea
+  principală, cu prioritate; secțiunea „Implementat (3.Cy-3)” din ADR 0284.
+- **Ce face:** `vecini()` măsoară prin capătul axului (prinderea 0, pe linia de centru), iar testul cotelor cere fiecare
+  distanță egală cu cea de pe hârtie (din găurile peretelui), la 1e-6.
+- **Probele:** scrise întâi și văzute căzând pe ancora veche (26,18 în loc de 24, la 1 : 1).
+- **Otrăvurile:** `3.Cy-3.py`, 3 / 3 pe oracol (plus martorul, scăpat); listele `3.Cy.py` și `3.Cy-2.py`, rulate din nou.
+- **Easy 3Draw rămâne 18.65.0** (doar proba). Versiunea următoare: 18.66.0.
+
+### Reguli și capcane (3.Cy-3)
+
+- **Un punct al unei piese se ia dintr-o prindere a ei, nu din originea plasei:** originea e un colț al cutiei (la ax,
+  colțul crucii, la ~3,36 mm de linia de centru), iar o distanță măsurată de acolo depinde de cum e rotită piesa. Linia de
+  centru a unui ax trece prin `capatAx` (prinderile 0 și 1).
+- **O distanță „pe hârtie” dintr-o probă se cere egală cu valoarea de pe hârtie,** nu doar mai mare decât un prag: altfel o
+  ancoră greșită trece neobservată cât pragul are loc.
 

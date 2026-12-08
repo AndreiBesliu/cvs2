@@ -87,8 +87,11 @@ const indici = (g: Gata, tip: string) => g.piese.flatMap((p, i) => (p.def.tip ==
 const AZI: [string, string][] = [['1:1', 'b150c2425afbb9e5'], ['1:3', '9845c88b1c22ec4e'], ['1:5', 'a3233da2d3d96c5f'], ['1:9', '248bb88ad4f33bc0'],
   ['1:15', '6f1e3d0669cb5b93'], ['1:25', 'c205bcb2ca72cb0b']];
 const amprenta = (g: Gata) => createHash('sha256').update(JSON.stringify(g)).digest('hex').slice(0, 16);
-/** Pe hârtie: brațul manivelei (mm) și înălțimea axului de intrare, pentru fiecare raport. */
-const BRAT: [string, number, number, number][] = [['1:1', 1, 8, 18.6], ['1:3', 1, 8, 18.6], ['1:9', 2, 8, 18.6], ['1:5', 1, 16, 28.2], ['1:15', 2, 8, 28.2], ['1:25', 2, 16, 28.2]];
+/** Pe hârtie, pentru fiecare raport: treptele, brațul manivelei (mm), înălțimea axului de intrare și distanțele (mm) de la
+ *  axul de intrare la celelalte axe, din găurile peretelui (`RAPOARTE`, câte 8 mm pe gaură, pe același rând): 1 : 1 și 1 : 5,
+ *  [0, 3]; 1 : 3, [0, 2]; 1 : 9, [0, 2, 4]; 1 : 15, [0, 2, 5]; 1 : 25, [0, 3, 6]. */
+const BRAT: [string, number, number, number, number[]][] = [['1:1', 1, 8, 18.6, [24]], ['1:3', 1, 8, 18.6, [16]], ['1:9', 2, 8, 18.6, [16, 32]],
+  ['1:5', 1, 16, 28.2, [24]], ['1:15', 2, 8, 28.2, [16, 40]], ['1:25', 2, 16, 28.2, [24, 48]]];
 /** Raza cercului ocupat de un ax care se rotește: colțul crucii (diametrul 4,75, brațele late de 1,75). */
 const R_AX = Math.hypot(4.75 / 2, 1.75 / 2);
 /** Axul de intrare: cel al roții conducătoare a primei trepte; fața din afară a primului perete (originea) și direcția ei. */
@@ -101,10 +104,13 @@ const cilindric = (q: readonly number[], O: P3, n: P3): [number, number] => {
   const w = minus(q, O), d = scalar(w, n);
   return [d, Math.hypot(...minus(w, n.map(x => x * d) as P3))];
 };
-/** Distanțele (mm) de la axul de intrare la celelalte axe (toate ies cu 8 mm în față), pe hârtie, din locul lor. */
+/** Distanțele (mm) de la axul de intrare la celelalte axe (toate ies cu 8 mm în față), pe hârtie, din locul lor: până la linia
+ *  de centru a fiecăruia, prin capătul lui (prinderea 0, `capatAx`, la [0, d / 2, d / 2] în piesă). Nu prin originea piesei:
+ *  aceea e colțul cutiei crucii, la √2 · 2,375 ≈ 3,36 mm de centru (3.Cy-3, recenzia 47974694790), deci distanța ar fi ieșit
+ *  oriunde în D ± 3,36, după cum e rotit axul condus (la 1 : 15, 18,53 în loc de 16). */
 function vecini(g: Gata, T: Transf[]): number[] {
   const { ax, O, n } = intrare(g, T);
-  return indici(g, 'ax').filter(i => i !== ax).map(i => cilindric(aplica(T[i]!, fa(g.piese[i]!.def).ax ?? [0, 0, 0]), O, n)[1]);
+  return indici(g, 'ax').filter(i => i !== ax).map(i => cilindric(aplica(T[i]!, fa(g.piese[i]!.def).prinderi[0]!.p), O, n)[1]);
 }
 /** Rotirea cu unghiul u (radiani) în jurul dreptei prin O de direcție n (unitară), dusă după transformarea T. */
 function rotit(T: Transf, O: P3, n: P3, u: number): Transf {
@@ -129,7 +135,7 @@ test('fără manivelă, cutia de angrenaje e cea de azi, octet cu octet, la fiec
 });
 
 test('manivela, pe axul de intrare, în fața primului perete: bucșa, grinda pe ax, bucșa care o ține, știftul-mâner în sus; la cotele de pe hârtie', () => {
-  for (const [raport, trepte, brat, zAx] of BRAT) {
+  for (const [raport, trepte, brat, zAx, departari] of BRAT) {
     const ce = `cutia ${raport}`, g = Lm.constructieGata('angrenaje', { raport }), fara = Lm.constructieGata('angrenaje', { raport, manivela: 'nu' });
     assert.deepEqual([...g.avert], [], ce);
     // implicit, cu manivelă; „da” e la fel
@@ -194,6 +200,7 @@ test('manivela, pe axul de intrare, în fața primului perete: bucșa, grinda pe
     // era loc de 3), ar atinge masa sau cel mai apropiat ax vecin
     const D = vecini(g, T), Dmin = Math.min(...D);
     assert.equal(D.length, trepte, `${ce}: axele vecine`);
+    D.forEach((x, k) => aproape(x, departari[k]!, 1e-6, `${ce}: axul vecin ${k + 1}, de la axul de intrare (3.Cy-3)`));
     assert.ok(Dmin - R_AX - departe >= 1 - 1e-9, `${ce}: rotită, pe lângă axul vecin cu ${Dmin - R_AX - departe}`);
     if (brat < 16) assert.ok(zAx - (brat + 8 + 3.6) < 1 || Dmin - R_AX - (brat + 8 + 3.6) < 1, `${ce}: un braț mai lung ar atinge masa sau un ax vecin`);
     // cutia, în rest, aceeași: roțile, pe locul lor (ca în cutia fără manivelă)
