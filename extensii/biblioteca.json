@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.67.0",
+          "data": "2026-12-08",
+          "ro": "„Construcții gata” are macaraua pe șenile: un șasiu cu două șenile închise pe pinioane și brațul de macara pe el.",
+          "en": "“Ready-made builds” has a crawler crane: a chassis on two tracks closed around sprockets, with the crane arm on top."
+        },
+        {
           "versiune": "18.66.0",
           "data": "2026-12-08",
           "ro": "Pinionul de șenilă își spune scobiturile: în „Se prinde cu” și în „Modelul”, bolțul unei zale (o bară) intră în ele.",
@@ -346,8 +352,8 @@
           }
         }
       ],
-      "versiune": "18.66.0",
-      "continut": "8e1d3b70561393bf2c2e40c6670913aeb7272b09c2b775e3a6b95c886659e6f9"
+      "versiune": "18.67.0",
+      "continut": "4d987dbb6c64f3c358fa8e8e944a78578a682cfd635fc067be0c38bad76b2e45"
     }
   ]
 }
