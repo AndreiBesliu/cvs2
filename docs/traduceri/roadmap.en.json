@@ -3761,6 +3761,10 @@
       "ro": "Marginea profilată pe o parte",
       "en": "Profiled edge on one side"
     },
+    "8914fd243842346f": {
+      "ro": "Zonele inaccesibile ale unui model 3D",
+      "en": "The inaccessible zones of a 3D model"
+    },
     "892eeb025cab46cd": {
       "ro": "**Frezele standard, puse singure în bibliotecă** (fără mașină; ADR 0300 §3, „Implementarea (16.A↑a-2)”; ramura `wip/16.A-freze`, în sesiunea cloud a liniei frezelor, la precizarea owner-ului: „să ai în vedere că biblioteca de freze trebuie să fie populată cu freze default standard”). Setul de pornire cu id-uri fixe (`ID_PORNIRE`, `cuStandard`); biblioteca fără cont îl primește o dată, la prima citire (fereastra sau panoul), ștearsă nu se mai umple singură (steagul `standard`); un cont îl primește la prima sincronizare doar dacă n-a avut niciodată freze, fără dubluri pe două calculatoare; întrebarea „Adaugi … din acest browser” nu mai numără frezele standard; butonul unei biblioteci goale, „Adaugă frezele standard”; manualul. Probele: unitare noi 3, în Edge 16 / 16, pe emulatoare 2 / 2. Nimic pe server.",
       "en": "**The standard bits, put into the library by themselves** (no machine; ADR 0300 §3, “Implementation (16.A↑a-2)”; branch `wip/16.A-freze`, in the bits line's cloud session, at the owner's note: “keep in mind that the bit library must be populated with standard default bits”). The starter set with fixed ids (`ID_PORNIRE`, `cuStandard`); the library without an account gets it once, at its first read (the window or the panel), and once emptied it does not fill itself again (the `standard` flag); an account gets it at the first sync only if it never had any bits, with no duplicates across two computers; the question “Add … from this browser” no longer counts the standard bits; the button of an empty library, “Add the standard bits”; the manual. Tests: 3 new unit tests, 16 / 16 in Edge, 2 / 2 on the emulators. Nothing on the server."
