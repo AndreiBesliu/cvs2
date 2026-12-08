@@ -20414,3 +20414,15 @@ până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3
 - Recenziile: 3.Cy și 3.Cy-2, câte un lucru important (blocarea la 1 : 15; proba până la colțul crucii), reparate în
   3.Cy-2 și 3.Cy-3; 29.A↑d-2, două mărunțișuri, făcute în d-3; 29.A↑e-1, portalul arătat personalului și unui cont
   dezactivat, întors liniei (29.A↑e-3); 29.A↑e-2, contul nereconfirmat după plată, întors liniei; 3.Cy-3, curată.
+
+## 2026-12-08 — Feliile 3.Ya și 3.Yb: macaraua pe șenile (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (prima dintre cele rămase: macaraua pe șenile, lăsată la 3.Ci).
+**Started:** 08.12 09:37. **Completed:** 08.12 10:30 (otrăvurile, încă în rulare).
+
+- **ADR 0345** (propus de linie, cu recomandările aplicate): scobiturile pinionului, prinderi de un fel nou; pinioane
+  egale de 10 dinți, cu axele la 24 · k mm, deci șenila se închide fără joc; brațul de macara din 3.Ci, pe rândul W − 2.
+- **3.Ya** (Easy 3Draw 18.66.0): felul „scobitură”, în care intră o bară; „Se prinde cu” îl arată. Otrăvurile 11 / 11.
+- **3.Yb** (Easy 3Draw 18.67.0): „Macara pe șenile” în „Construcții gata”, cu 66 de piese implicit (44 de zale), prinse
+  și verificate; „macara” iese la octet ca înainte. Otrăvurile, în rulare (27).
+- Doar pachetul extensiei; aplicația, neschimbată.

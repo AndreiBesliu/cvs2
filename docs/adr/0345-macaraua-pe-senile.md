@@ -71,3 +71,46 @@ două șenile ar fi grupuri separate, iar șasiul, cu macaraua, ar „pluti” d
 - Nu face pinionul de 14 dinți și nu face cabina rotitoare (placa turnantă sub macara).
 - Nu adaugă contactul fără prindere în verificare.
 - Nimic în aplicație, nimic pe server: doar pachetul extensiei (Easy 3Draw 18.66.0 și 18.67.0).
+
+## Implementat (3.Ya), 08.12.2026
+
+- **Motorul** (`extensii/trenulet/sursa/lego/lego.ts`): felul nou `scobitura` la capătul lui `FELURI_PRINDERI`, perechea
+  `["bara", "scobitura"]` în `PERECHI` (alunecă, ca bara în clemă), `scobitura` în `CU_GURI`. `pinionSenila` pune, după
+  prinderile butucului, câte o scobitură pe fiecare dinte: o gaură prin disc (`prinGaura`), cu centrul pe raza R a
+  bolțurilor și gurile pe cele două fețe. **Plasa pinionului nu se schimbă** (amprenta lui, aceeași).
+- **Atelierul:** numele în „Se prinde cu” („scobitură”, „scobituri”, „În scobitură”, „În scobituri”; în engleză, „sprocket
+  notch”), deci pinionul își spune scobiturile, iar zala își găsește pinionul.
+- **Probele, scrise întâi:** `trenulet.prinderi.test.ts` (numărul prinderilor pe feluri: câte două guri pe scobitură, deci 20
+  la pinionul de 10, 12 la cel de 6, 28 la cel de 14 fără gaură, iar „Se prinde cu” spune 10 scobituri; fiecare scobitură întrebată pe plasă: goală
+  cât bara cu jocul dinților, lemn spre mijloc, deschisă spre afară, prin tot discul; bolțul zalei așezat în scobitură pe
+  pinioanele de 6, 10 și 14 dinți, fără să intre în lemn), `trenulet.alipire.test.ts` (bara alunecă în scobitură și
+  invers), în browser `trenulet.senila.spec.ts` și pasul pinionului din proba în engleză. Otrăvurile: `3.Ya.py`, 11 / 11
+  (plus martorul, scăpat). Easy 3Draw 18.66.0.
+
+## Implementat (3.Yb), 08.12.2026
+
+- **Motorul:** `"senile"` la capătul lui `SABLOANE` și ramura lui în `constructieGata`, cum spune decizia de mai sus:
+  - placa L × W și două cărămizi Technic 1 × L (șinele) dedesubt; două axe de W + 4, în prima și în ultima gaură a șinelor;
+    pe fiecare capăt, un pinion de 10 și o bucșă ½ lângă șină;
+  - fiecare ax se rotește în gaura rotundă a șinei cât să le stea pinioanelor o scobitură sus (faza, redusă modulo 36°);
+  - prima zală a fiecărei șenile intră cu bolțul în scobitura de sus a pinionului din față, cu fața în jos: se încearcă
+    cele două guri ale scobiturii și cele două capete ale bolțului, iar cele care n-ies cu fața în jos se scot; celelalte
+    zale, clemă pe bolțul celei de dinainte, îndoite cu 360° / z pe pinioane și 180° / z la intrare și la ieșire;
+  - brațul de macara din 3.Ci a devenit o funcție comună (`bratMacara`, cu `valoriMacara`), chemată de „macara” pe știftul
+    (1, 1) al plăcii lui și de „senile” pe știftul (1, W − 2): **construcția „macara” iese la octet ca înainte** (amprentele
+    a trei variante, luate înaintea mutării);
+  - cotele: `ampatament` (D), `zale` (n), `ecartament` (8 · (W + 4) − 0,2 − 4), `pivot` și `varf` de la sol, `raza`.
+- **Atelierul:** felul „Macara pe șenile” în listă, câmpurile (lungimea 8, 11, 14 sau 17 știfturi, ca listă; lățimea 6–10;
+  stâlpul, brațul, unghiul, ca la brațul de macara), valorile implicite (11 × 6, stâlpul 4, brațul 9, 45°) și ce iese pe
+  hârtie: „Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm. Pivotul, la 67,2 mm de sol; vârful
+  brațului, la 112,5 mm înălțime și 45,3 mm în față.”
+- **Pe hârtie (implicit, 11 × 6):** D = 8 · 9 = 72 mm, n = 10 + 72 / 6 = 22; solul la R + 2,8 · sin 18° + 5,6 · cos 18° =
+  25,61 mm sub axe (limba zalei care intră pe pinion e punctul cel mai de jos); pivotul la 25,61 + 3,8 + 3,2 + 9,6 · 3 + 5,8
+  = 67,2 mm; brațul de 9 la 45°: 64 · cos 45° = 45,3 mm în față, vârful la 112,5 mm. 66 de piese: placa, 2 șine, 2 axe,
+  4 pinioane, 4 bucșe, 44 de zale și cele 9 ale macaralei.
+- **Probele, scrise întâi:** `trenulet.sabloane.senile.test.ts` (verificarea din 3.Cg pe cele patru lungimi, cu un singur
+  grup; fiecare șenilă închisă, clema ultimei zale pe bolțul primei; fiecare bolț pe raza unui pinion sau pe o ramură
+  dreaptă; cotele pe hârtie; macaraua, aceleași piese ca la „macara”; „macara” la octet; marginile, cu câte un
+  avertisment), listele de feluri din celelalte probe ale construcțiilor gata, în browser `trenulet.sabloane.spec.ts` (un
+  test nou: câmpurile, ce iese pe hârtie, marginile, „Fă construcția” cu verificarea și tabelul pieselor) și pasul ei din
+  proba în engleză. Easy 3Draw 18.67.0.

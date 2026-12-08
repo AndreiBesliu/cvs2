@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce (3.Ca–3.Cz și 3.Tu; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce, macaraua pe șenile (3.Ca–3.Cz, 3.Tu, 3.Ya–3.Yb; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344, ADR 0345)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -62,17 +62,22 @@ intrat la 3.Ci; 18.63.0), la „continua cu felia urmatoare din nota liniei” a
 ADR 0284, partea E; 18.64.0), la același cuvânt al owner-ului, repetat după 3.Cy; unite în `main` (unirea 172, `f997d851`).**
 **3.Cy-2 (brațul manivelei ține seama și de axul vecin: la 1 : 15, de 8; 18.65.0), la cererea sesiunii principale (08.12),
 după recenzia 47943573318; unită în `main` (unirea 175, `3bb78c56`).** **3.Cy-3 (proba pe hârtie măsoară până la centrul
-axului vecin; doar proba, pachetul rămâne 18.65.0), la cererea sesiunii principale (08.12), după recenzia 47974694790.**
-Versiunea următoare a pachetului: 18.66.0._
+axului vecin; doar proba, pachetul rămâne 18.65.0), la cererea sesiunii principale (08.12), după recenzia 47974694790;
+unită în `main` (unirea 178, `7cd392e2`).** **3.Ya (scobiturile pinionului de șenilă, ca prinderi; 18.66.0) și 3.Yb
+(macaraua pe șenile, a șaptea construcție gata; 18.67.0), ADR 0345, din intervalul liniei, la „continua cu felia urmatoare
+din nota liniei” al owner-ului (08.12), cu recomandările aplicate.**
+Versiunea următoare a pachetului: 18.68.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**; următorul liber, 0345).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**; următorul liber, 0346).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
+  După 3.Cz, literele lui 3.C s-au terminat: feliile lui ADR 0345 sunt **3.Ya** și **3.Yb** (următoarele, 3.Yc…); dacă
+  sesiunea principală cere alt nume, redenumirea e mecanică.
 
 ## Planul (ADR 0284)
 
@@ -94,7 +99,9 @@ Versiunea următoare a pachetului: 18.66.0._
 | 3.Cy | Manivela cutiei de angrenaje (lăsată la 3.Ci) | gata (07.12): pe axul de intrare, cu brațul cât încape deasupra mesei; „Fără” dă cutia de dinainte |
 | 3.Cy-2 | Brațul manivelei, și după axul vecin (recenzia 47943573318) | gata (08.12): la 1 : 15, de 8; manivela rotită o tură întreagă, probată față de toate piesele |
 | 3.Cy-3 | Proba pe hârtie, până la centrul axului vecin (recenzia 47974694790) | gata (08.12): măsurat prin capătul axului, nu prin colțul crucii; distanțele cerute egale cu cele de pe hârtie |
-| 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile rămâne |
+| 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile, în 3.Ya–3.Yb |
+| 3.Ya | Scobiturile pinionului de șenilă, ca prinderi (ADR 0345 §1) | gata (08.12): felul nou „scobitură”, în care intră o bară; plasa pinionului, neschimbată |
+| 3.Yb | Macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5) | gata (08.12): pinioane de 10, axele la 24 · k, șenila închisă fără joc; brațul de macara comun cu 3.Ci, la octet |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1410,3 +1417,61 @@ Versiunea următoare a pachetului: 18.66.0._
 - **O distanță „pe hârtie” dintr-o probă se cere egală cu valoarea de pe hârtie,** nu doar mai mare decât un prag: altfel o
   ancoră greșită trece neobservată cât pragul are loc.
 
+
+## 3.Ya, gata (08.12, în cloud): scobiturile pinionului de șenilă, ca prinderi (ADR 0345 §1)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (08.12): prima dintre cele rămase,
+  macaraua pe șenile (lăsată la 3.Ci și 3.Cz). Verificarea din 3.Cg leagă piesele doar prin prinderi, iar scobiturile
+  pinionului nu erau prinderi: cele două șenile ar fi fost grupuri separate, iar șasiul ar fi „plutit” deasupra lor. ADR
+  0345, din intervalul liniei, cu recomandările aplicate.
+- **Ce face:** un fel nou de prindere, „scobitură”: o gaură deschisă prin discul pinionului, pe raza bolțurilor, în care
+  intră o bară (bolțul zalei, bara LEGO) și alunecă. „Se prinde cu” arată scobiturile la pinion și pinionul la zală.
+- **Unde e:** motorul, `FELURI_PRINDERI`, `PERECHI`, `CU_GURI`, `pinionSenila`; atelierul, `NUME_PRINDERI`.
+- **Probele:** unitare, în `trenulet.prinderi.test.ts` (numărătorile, scobitura întrebată pe plasă, bolțul zalei în
+  scobitură pe pinioanele de 6, 10 și 14 dinți) și `trenulet.alipire.test.ts`; în browser, `trenulet.senila.spec.ts` și
+  pasul pinionului din proba în engleză. Toate scrise întâi și văzute căzând.
+- **Otrăvurile:** `3.Ya.py`, 11 / 11 (plus martorul, scăpat), din prima.
+- **Easy 3Draw 18.66.0.** Plasa pinionului, neschimbată.
+
+### Reguli și capcane (3.Ya)
+
+- **O prindere nouă care nu e o gaură „cu cap”** (o scobitură, un canal) e tot o gaură prin `prinGaura`, cu gurile pe ambele
+  fețe, iar proba pe plasă îi cere și deschiderea spre afară, nu doar golul.
+- **Un fel nou de prindere schimbă numărătorile din „Se prinde cu”** (pinionul spune acum „1 gaură de ax · 10 scobituri”), în
+  română și în engleză, și lista din `trenulet.alipire.test.ts` (ce alunecă în ce).
+
+## 3.Yb, gata (08.12, în cloud): macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5)
+
+- **De ce felia aceasta:** a doua jumătate a lui ADR 0345, la același cuvânt al owner-ului.
+- **Ce face:** în „Construcții gata”, „Macara pe șenile”: un șasiu (placa și două șine Technic) pe două axe cu câte două
+  pinioane de 10 dinți, cu câte o șenilă închisă pe fiecare parte, fără joc, și brațul de macara din 3.Ci pe placă.
+  Câmpurile: lungimea (8, 11, 14 sau 17 știfturi, la care șenila se închide exact), lățimea (6–10), stâlpul, brațul,
+  unghiul. Ce iese pe hârtie: zalele, distanța dintre axe, pivotul și vârful brațului, de la sol.
+- **Unde e:** motorul, `"senile"` în `SABLOANE` și ramura lui în `constructieGata`; brațul de macara, scos în `bratMacara`
+  și `valoriMacara` (comun cu „macara”, la octet); atelierul, felul în listă, `CAMPURI_GATA.senile`, `gata.valori.senile`,
+  `infoGata`.
+- **Probele:** unitare, `trenulet.sabloane.senile.test.ts` (5, scrise întâi și văzute căzând; amprentele lui „macara” luate
+  înaintea mutării brațului) și listele de feluri din celelalte probe ale construcțiilor gata; în browser,
+  `trenulet.sabloane.spec.ts` (un test nou, văzut căzând pe atelierul de dinainte) și pasul ei din proba în engleză.
+- **Otrăvurile:** `3.Yb.py`, în rulare (27, plus martorul).
+- **Easy 3Draw 18.67.0** (615 729 octeți). Versiunea următoare: 18.68.0.
+- **Ce mai e deschis, la cuvântul owner-ului:** pinionul de 14 dinți (cere alt șasiu), cabina rotitoare (placa turnantă sub
+  macara), contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.
+
+### Reguli și capcane (3.Yb)
+
+- **O șenilă închisă se face doar din zale prinse una de alta** (clema pe bolțul celei de dinainte), cu îndoirea pe fiecare
+  zală: 360° / z pe pinion și 180° / z la intrarea și la ieșirea de pe el. Cu pinioane egale, se închide fără joc doar la D
+  multiplu de 12 (pe grilă, de 24).
+- **Prima zală se alege, nu se ghicește:** se pune pe fiecare gură a scobiturii de sus și pe fiecare capăt al bolțului, iar
+  cea care nu iese cu fața în jos se scoate (`piese.pop()`). Fiecare ax se rotește întâi în gaura rotundă a șinei cât să-i
+  stea o scobitură sus.
+- **Solul unei șenile e limba zalei care intră pe pinion,** nu bolțul: R + 2,8 · sin(π / z) + 5,6 · cos(π / z) sub axe.
+- **O bucată de construcție mutată într-o funcție comună** (brațul de macara) se probează cu amprentele construcției de
+  dinainte, luate înaintea mutării: „macara” iese la octet.
+- **Probele unitare se rulează cu `node --test`** (`npm test`), nu cu vitest: vitest spune „no tests” pe fiecare fișier.
+- **După o versiune nouă a pachetului, `npm run build` înaintea probelor bibliotecii din browser:**
+  `extensii.descoperire.spec.ts` citește rândul de „ce e nou” din `extensii/biblioteca.json`, iar `npm run preview` servește
+  `dist/` (căzută așa, pe un build vechi). Build-ul cere și rândul ADR-ului nou în `docs/adr/README.md`.
+- **Numele pieselor din tabelul construcției se iau din ce scrie atelierul,** nu de mână: fulia e „Fulie Ø 24 × 3,5”, cu
+  spații.
