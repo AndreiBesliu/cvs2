@@ -60,6 +60,8 @@ test.beforeEach(async () => {
   // Marcajul unui job (ADR 0041): verificarea a reușit acum o oră; backupZilnic n-are marcaj (n-a rulat niciodată).
   const oraTrecuta = new Date(Date.now() - 3_600_000);
   await scrie('marcaje/verificaBackup', { schema: 1, job: 'verificaBackup', ultimaPornire: oraTrecuta, ultimulFinal: oraTrecuta, ultimulSucces: oraTrecuta, esecuriLaRand: 0, ultimaEroare: null });
+  // Diagnoza Stripe (29.A↑f-3): un eveniment live acum o oră (cheia live pe instanța locală) și o semnătură refuzată.
+  await scrie('stripeDiagnoza/webhook', { ultimul: { la: oraTrecuta, fel: 'invoice.paid', rezultat: 'scris', live: true }, refuzuri: { semnatura: { la: oraTrecuta } } });
   await scrie(`errorLogs/${G2}`, {
     schema: 1, amprenta: G2, sursa: 'server', tip: 'job:x', mesaj: 'vechi', numar: 1, oameni: [],
     primaData: new Date('2026-10-10T09:00:00Z'), ultimaData: new Date('2026-10-10T09:00:00Z'), rezolvat: true, ultima: { mesaj: 'vechi' },
@@ -140,6 +142,11 @@ test('fila Erori: filtrul, detaliul și „Marchează rezolvată”, cu auditul;
   await expect(page.locator('[data-verificare="appcheck"]')).toHaveAttribute('data-stare', 'info');
   await expect(page.locator('[data-verificare="job:verificaBackup"]')).toHaveAttribute('data-stare', 'bine');
   await expect(page.locator('[data-verificare="job:backupZilnic"]')).toHaveAttribute('data-stare', 'atentie');
+  await expect(page.locator('[data-verificare="stripe:webhook"]')).toHaveAttribute('data-stare', 'bine');
+  await expect(page.locator('[data-verificare="stripe:webhook"]')).toContainText('invoice.paid');
+  await expect(page.locator('[data-verificare="stripe:refuzuri"]')).toHaveAttribute('data-stare', 'atentie');
+  await expect(page.locator('[data-verificare="stripe:refuzuri"]')).toContainText('semnatura');
+  await expect(page.locator('[data-verificare="stripe:cheie"]')).toHaveAttribute('data-stare', 'esec');
 });
 
 test('un om fără cont nu vede nimic: doar butonul de intrare', async ({ page }) => {

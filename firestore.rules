@@ -119,6 +119,11 @@ service cloud.firestore {
       allow read: if are('diagnoza.citeste');
     }
 
+    // Diagnoza Stripe (ADR 0400 §E 14, felia 29.A↑f-3): scrisă doar de webhook; doar documentul `webhook`, citit de Diagnoză.
+    match /stripeDiagnoza/webhook {
+      allow read: if are('diagnoza.citeste');
+    }
+
     // Auditul (ADR 0040 §4): scris doar de callable-uri, în tranzacția acțiunii.
     match /audit/{id} {
       allow read: if are('audit.citeste');

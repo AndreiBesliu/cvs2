@@ -4,6 +4,7 @@ import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
+import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_NESEMNAT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
 /**
@@ -57,6 +58,39 @@ const FELURI = new Set([
 
 export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
 
+/** Ultima scriere a fiecărui refuz nesemnat, pe instanță (rărirea, ADR 0400 §E 14). */
+const refuzuriScrise = new Map<MotivRefuz, number>();
+/** Doar pentru probe: rărirea de la zero. */
+export function uitaRarirea(): void {
+  refuzuriScrise.clear();
+}
+
+/** Rezultatele după semnătură care sunt refuzuri, pentru diagnoză. */
+const REZULTAT_REFUZ: Partial<Record<Rezultat | 'fara-stripe', MotivRefuz>> = {
+  'fara-stripe': 'fara-stripe', 'produs-necunoscut': 'produs-necunoscut', 'fara-cont': 'fara-cont',
+  'client-diferit': 'client-diferit', 'abonament-dublu': 'abonament-dublu',
+};
+
+/**
+ * Diagnoza Stripe (`stripeDiagnoza/webhook`, ADR 0400 §E 14, felia 29.A↑f-3): ultimul eveniment cu semnătura bună și clipa
+ * ultimului refuz pe motiv; fără conturi și fără id-uri Stripe. Un refuz nesemnat se scrie cel mult o dată pe minut pe
+ * instanță. O scriere căzută nu schimbă răspunsul către Stripe.
+ */
+async function noteaza(db: Firestore, acum: number, o: { readonly ultimul?: { readonly fel: string; readonly rezultat: string; readonly live: boolean }; readonly refuz?: MotivRefuz }): Promise<void> {
+  const date: Record<string, unknown> = {};
+  if (o.ultimul) date['ultimul'] = { ...o.ultimul, la: Timestamp.fromMillis(acum) };
+  if (o.refuz !== undefined) {
+    const inainte = refuzuriScrise.get(o.refuz);
+    const rarit = REFUZ_NESEMNAT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;
+    if (!rarit) {
+      if (REFUZ_NESEMNAT.has(o.refuz)) refuzuriScrise.set(o.refuz, acum);
+      date['refuzuri'] = { [o.refuz]: { la: Timestamp.fromMillis(acum) } };
+    }
+  }
+  if (Object.keys(date).length === 0) return;
+  await db.collection(CALE_DIAGNOZA_STRIPE.colectie).doc(CALE_DIAGNOZA_STRIPE.id).set(date, { merge: true }).catch(() => undefined);
+}
+
 type Raspuns = { readonly status: number; readonly corp: string };
 const raspuns = (status: number, o: Record<string, unknown>): Raspuns => ({ status, corp: JSON.stringify(o) });
 
@@ -96,10 +130,16 @@ export async function trateazaWebhook(
   cerere: { readonly corp: Buffer; readonly antet: string | undefined },
   ctx: { readonly secret: string | null; readonly stripe: PortStripeWebhook | null; readonly acum: Date },
 ): Promise<Raspuns> {
-  if (ctx.secret === null || ctx.secret === '') return raspuns(503, { ok: false, motiv: 'neconfigurat' });
   const acum = ctx.acum.getTime();
+  if (ctx.secret === null || ctx.secret === '') {
+    await noteaza(db, acum, { refuz: 'neconfigurat' });
+    return raspuns(503, { ok: false, motiv: 'neconfigurat' });
+  }
   const sem = verificaSemnatura(cerere.corp, cerere.antet, ctx.secret, acum);
-  if (!sem.ok) return raspuns(400, { ok: false, motiv: sem.motiv });
+  if (!sem.ok) {
+    await noteaza(db, acum, { refuz: 'semnatura' });
+    return raspuns(400, { ok: false, motiv: sem.motiv });
+  }
   let ev: Record<string, unknown> | null;
   try {
     ev = obiect(JSON.parse(cerere.corp.toString('utf8')));
@@ -109,9 +149,20 @@ export async function trateazaWebhook(
   const idEv = sir(ev?.['id']);
   const fel = sir(ev?.['type']);
   const o = obiect(obiect(ev?.['data'])?.['object']);
-  if (idEv === null || !RE_EVENIMENT.test(idEv) || fel === null || o === null) return raspuns(400, { ok: false, motiv: 'eveniment' });
+  if (idEv === null || !RE_EVENIMENT.test(idEv) || fel === null || o === null) {
+    await noteaza(db, acum, { refuz: 'eveniment' });
+    return raspuns(400, { ok: false, motiv: 'eveniment' });
+  }
+  const live = ev?.['livemode'] === true;
+  const ultim = async (rezultat: Rezultat | 'deja' | 'fara-stripe'): Promise<void> => {
+    const refuz = rezultat === 'deja' ? undefined : REZULTAT_REFUZ[rezultat];
+    await noteaza(db, acum, { ultimul: { fel, rezultat, live }, ...(refuz === undefined ? {} : { refuz }) });
+  };
   const refEv = db.collection(COLECTIE_EVENIMENTE).doc(idEv);
-  if ((await refEv.get()).exists) return raspuns(200, { ok: true, rezultat: 'deja' });
+  if ((await refEv.get()).exists) {
+    await ultim('deja');
+    return raspuns(200, { ok: true, rezultat: 'deja' });
+  }
 
   const tine = async (rezultat: Rezultat, uid: string | null, abonament: string | null): Promise<Raspuns> => {
     await refEv.create({
@@ -120,12 +171,16 @@ export async function trateazaWebhook(
       // Același eveniment ținut între timp de altă livrare: nimic de făcut.
       if ((e as { code?: unknown }).code !== 6) throw e;
     });
+    await ultim(rezultat);
     return raspuns(200, { ok: true, rezultat });
   };
 
   const tinta = FELURI.has(fel) ? abonamentulEvenimentului(fel, o) : null;
   if (tinta === null) return tine('ignorat', null, null);
-  if (ctx.stripe === null) return raspuns(503, { ok: false, motiv: 'fara-stripe' });
+  if (ctx.stripe === null) {
+    await ultim('fara-stripe');
+    return raspuns(503, { ok: false, motiv: 'fara-stripe' });
+  }
   const a = await ctx.stripe.abonament(tinta.id);
   if (a === null) return tine('fara-abonament', null, tinta.id);
 
@@ -206,5 +261,6 @@ export async function trateazaWebhook(
   if (rezultat === 'abonament-dublu') {
     await logServerError('webhook:stripe/dublu', new Error(`contul ${uid} are două abonamente vii: ${tinutInainte ?? '?'} și ${a.id}`), { uid, abonament: a.id }, db, ctx.acum);
   }
+  await ultim(rezultat);
   return raspuns(200, { ok: true, rezultat });
 }

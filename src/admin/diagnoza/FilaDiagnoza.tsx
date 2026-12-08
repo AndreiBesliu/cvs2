@@ -4,12 +4,13 @@ import type { Conexiune } from '../../cloud/conexiune.ts';
 import { t, traduce } from '../../i18n/t.ts';
 import { useLimba } from '../../ui/useLimba.ts';
 import { SeIncarca } from '../carcasa/stari.tsx';
+import { CALE_DIAGNOZA_STRIPE, diagnozaStripeDin } from '../../../shared/stripeDiagnoza.ts';
 import { motivDin, type Masura } from '../erori/date.ts';
 import { problemeIntai, sumarDiagnoza } from './vedere.ts';
 import { verificari, type Verificare } from './verificari.ts';
 
 /**
- * Măsurătorile Diagnozei (cifra erorilor nerezolvate, apelul fără App Check, marcajele joburilor, amprenta publicării),
+ * Măsurătorile Diagnozei (cifra erorilor nerezolvate, apelul fără App Check, marcajele joburilor, amprenta publicării, webhook-ul Stripe),
  * judecate de `verificari`. Aceleași pentru filă și pentru punctul din bara laterală (ADR 0260 §1), cu o excepție: sonda
  * funcțiilor (`sondaFunctii`) e o cerere activă spre server, refuzată cu 401 (pe care browserul îl scrie în consolă), deci
  * se face doar în filă, nu la fiecare intrare.
@@ -33,8 +34,13 @@ export async function masoaraDiagnoza(con: Conexiune, instanta: string, build: s
     (s) => ({ ok: true as const, valoare: s.exists() ? s.data() : null }),
     (e: unknown) => ({ ok: false as const, motiv: motivDin(e) }),
   );
+  // Diagnoza Stripe (ADR 0400 §E 14): scrisă de webhook; lipsa ei înseamnă că n-a venit încă nimic.
+  const stripe = await getDoc(doc(con.db, CALE_DIAGNOZA_STRIPE.colectie, CALE_DIAGNOZA_STRIPE.id)).then(
+    (s) => ({ ok: true as const, valoare: s.exists() ? diagnozaStripeDin(s.data()) : null }),
+    (e: unknown) => ({ ok: false as const, motiv: motivDin(e) }),
+  );
   return verificari({
-    instanta, proiect: con.projectId, build, appCheck: con.appCheck, rol, nerezolvate, ...(functii ? { functii } : {}), marcaje, amprenta, acum: Date.now(),
+    instanta, proiect: con.projectId, build, appCheck: con.appCheck, rol, nerezolvate, ...(functii ? { functii } : {}), marcaje, amprenta, stripe, acum: Date.now(),
   });
 }
 
