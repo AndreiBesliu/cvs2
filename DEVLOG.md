@@ -20405,3 +20405,12 @@ până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3
 - **Otrăvurile:** `3.Cy-3.py`, 3 / 3 (plus martorul, scăpat); `3.Cy.py` 18 / 18 și `3.Cy-2.py` 7 / 7, rulate din nou.
 - **Easy 3Draw rămâne 18.65.0**; aplicația, neschimbată.
 
+## 2026-12-08 — Sesiunea principală: unirile 174–178 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (unește ce se poate). **Started:** 07.12, 23:40. **Completed:** 08.12, 07:50.
+
+- **`250b6ce2`** (29.A↑d-2), **`3bb78c56`** (3.Cy-2, Easy 3Draw 18.65.0), **`a8dcc274`** (29.A↑d-3, 29.A↑e-1),
+  **`8735087e`** și **`7cd392e2`** (stiva: 29.A↑e-2, 3.Cy-3), pe completele lor.
+- Recenziile: 3.Cy și 3.Cy-2, câte un lucru important (blocarea la 1 : 15; proba până la colțul crucii), reparate în
+  3.Cy-2 și 3.Cy-3; 29.A↑d-2, două mărunțișuri, făcute în d-3; 29.A↑e-1, portalul arătat personalului și unui cont
+  dezactivat, întors liniei (29.A↑e-3); 29.A↑e-2, contul nereconfirmat după plată, întors liniei; 3.Cy-3, curată.

@@ -709,6 +709,29 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   drept (activ sau în probă, apoi cu plata întârziată, apoi restul), apoi după capătul perioadei și id; limita „după
   trei încercări” din plată, care nu se putea atinge, e acum o eroare internă la a doua reverificare; orele lui c-4 în
   fișă. Otrăvurile `29.A-c5`. Stripe-ul rămâne cel fals până la 29.A↑b-3.
+  **29.A↑d-2 și 29.A↑d-3** gata pe 08.12, unite în `main` pe 08.12 (`250b6ce2`, `a8dcc274`; ramura
+  `wip/29.A-abonamente`), reparațiile recenziilor lui 29.A↑d (47930612569) și d-2 (47959268906): cheia unui rând nou din
+  fila Abonamente e un contor, nu id-ul, deci două niveluri noi nu se mai suprascriu; numărul abonaților cu plural („1
+  abonat”, „20 de abonați”); „Ordinea” și „Luni” se pot goli (golul e greșeală pe câmp); un nivel nou ia ordinea după
+  cea scrisă în câmpuri, nu după cea citită; cât salvarea e în curs și se recitește catalogul, tot formularul e oprit,
+  iar mesajul salvării vine abia cu citirea de după, deci nimic scris nu se pierde. Otrăvurile `29.A-d2` 12 / 12 și
+  `29.A-d3` 3 / 3. **Panoul „Abonamentul…” (ADR 0400 §D 10–11; feliile 29.A↑e-1 și 29.A↑e-2)** gata pe 08.12, unite în
+  `main` pe 08.12 (`a8dcc274`, `8735087e`): în meniul contului, după „Contul meu…”, doar cu contul deschis: linia
+  planului (proba, reînnoirea, „se încheie”, plata eșuată cu sfârșitul grației), nivelurile vizibile cu prețul lunar sau
+  anual și „Alege” (spre Checkout), portalul; fără Stripe, „Plata vine în curând”; cu un abonament viu, doar portalul.
+  Lângă exportul G-code oprit de plan și deasupra lui Pornește din Mașina, „Abonamentul…” deschide panoul; la
+  întoarcerea din Checkout (`?abonament=platit` / `renuntat`), adresa se curăță, iar panoul se deschide singur: după
+  plată recitește catalogul până vine abonamentul, apoi reconfirmă contul. Acțiunea `catalog` a callable-ului
+  `abonament` spune și abonamentul și portalul contului (la publicare, serverul pleacă întâi). Bucata `PanouAbonament`,
+  doar online, 2,7 / 10 kB; pornirea +0,4 kB (116,0; cu ușa și cu Atelierul 122,9 / 125: mai sunt 2,1 kB). Otrăvurile
+  `29.A-e1` 12 / 12, `29.A-e2` 8 / 8 și `29.A-e2b` 4 / 4. **Recenzia lui e-1 (47983806219, 1,22 $) a găsit butonul
+  portalului arătat și personalului și unui cont dezactivat, deși ADR-ul spune „nimic”:** linia o face ca 29.A↑e-3, cu
+  recomandarea sesiunii principale (portalul rămâne când serverul îl dă, ca omul să-și poată anula un abonament rămas;
+  ADR-ul și comentariul se îndreaptă; proba din browser cere textul întreg al plății eșuate). **Recenzia lui e-2
+  (47996759631, 1,32 $) a găsit contul nereconfirmat după plată când panoul se închide (sau recitirile se termină)
+  înaintea webhook-ului:** panoul redeschis arată abonamentul, dar dreptul ținut rămâne expirat, deci exportul și
+  Pornește rămân oprite până la o reîncărcare; întors liniei, în 29.A↑e-3 sau ca 29.A↑e-4. Stripe-ul rămâne cel fals
+  până la 29.A↑b-3 (cheile owner-ului).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -2419,6 +2442,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`trenulet.sabloane.manivela.test.ts`, `trenulet.sabloane.pod.test.ts`, e2e în panou și în engleză); otrăvurile
   24 / 24 și 19 / 19, din prima. **Un fel nou de construcție gata intră la capătul lui `SABLOANE`** și atinge probele
   care numără felurile. Doar pachetul extensiei (612 792 octeți); versiunea următoare, 18.65.0.
+  **3.Cy-2 (Easy 3Draw 18.65.0) și 3.Cy-3** gata pe 08.12, unite în `main` pe 08.12 (`3bb78c56`, `7cd392e2`, PR-ul
+  `AndreiBesliu/cvs2#158`). **Recenzia lui 3.Cy (47943573318) a găsit manivela blocată la 1 : 15:** prima treaptă e
+  8 / 24, deci axul vecin stă la 16 mm și iese 8 mm în față, iar brațul de 16, ales doar după masă, trecea prin el.
+  **3.Cy-2:** brațul e cel mai lung care, rotit, rămâne la 1 mm de masă și de cercul axului vecin (la 1 : 15, 8 mm; la
+  celelalte rapoarte, ca înainte); proba măsoară calea măturată față de celelalte piese, pe plase, din 2° în 2°;
+  otrăvurile `3.Cy-2` 8 / 8. **Recenzia lui 3.Cy-2 (47974694790) a găsit proba pe hârtie măsurând până la colțul crucii
+  axului vecin, nu până la centrul lui** (la 1 : 15, 18,53 în loc de 16; motorul era corect). **3.Cy-3** (doar proba):
+  axul vecin se măsoară prin capătul lui, pe linia de centru, iar distanțele se cer egale cu cele de pe hârtie, la 1e-6;
+  otrăvurile `3.Cy-3` 3 / 3; recenzia lui (47996770506, 0,41 $), curată. Doar pachetul extensiei (612 934 octeți);
+  versiunea următoare, 18.66.0; următorul ADR al liniei, 0345.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2963,6 +2996,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 08.12.2026, dimineața (unirile 174–178 din cloud): **reparațiile filei Abonamente (29.A↑d-2, d-3), panoul
+  „Abonamentul…” (29.A↑e-1, e-2) și manivela care ocolește axul vecin (3.Cy-2, Easy 3Draw 18.65.0; 3.Cy-3, proba), unite
+  în `main`** (sesiunea principală, `unire-0712w`, `unire-0812a` … `d`). **174** (linia Abonamentelor, `64f6c132`),
+  unită în `250b6ce2`; **175** (linia atelierului, `92c065ec`, PR-ul `#158`), unită în `3bb78c56`; **176** (linia
+  Abonamentelor, `5b249bbf`: d-3 și e-1), unită în `a8dcc274`; **177** (`7aa8f1d6`, e-2) și **178** (`ed5e98f8`,
+  3.Cy-3), într-o stivă, unite în `8735087e` și `7cd392e2`. Porțile: completele 47947878788 (174), 47960388762 (175),
+  47973677329 (176) și 47986831248 (stiva 177–178), verzi; ultimul: unit 12 386 (12 374 trecute, 12 sărite pe Linux, 0
+  căzute), e2e 1 300 / 1 300 și edge-timp 5 / 5, funcțiile pe emulatoare 201 / 201, paginile 72 / 72; pornirea 116,0 kB
+  (cu ușa și cu Atelierul 122,9 / 125), totalul 1 125,1 / 1 200, `/admin` 147,9 / 200. Recenziile: 3.Cy (47943573318),
+  un lucru important, reparat în 3.Cy-2; 29.A↑c-5 (47943577654), curată; 29.A↑d-2 (47959268906), două mărunțișuri,
+  făcute în d-3; 3.Cy-2 (47974694790), un lucru important doar în probă, reparat în 3.Cy-3; **29.A↑e-1 (47983806219),
+  portalul arătat personalului și unui cont dezactivat, întors liniei ca 29.A↑e-3**; **29.A↑e-2 (47996759631), contul
+  nereconfirmat după plată când panoul se închide înaintea webhook-ului, întors liniei**; 3.Cy-3 (47996770506), curată.
+  Unirea 176 e pe test din 08.12, 04:18 (`a8dcc274`, serverul întâi), proba de fum bună. **La owner:** dacă portalul
+  rămâne la vedere pentru personal și pentru un cont dezactivat, când serverul îl dă (recomandarea, aplicată în
+  29.A↑e-3: da, ca omul să-și poată anula un abonament rămas); cheile de test Stripe; restul listei, neschimbat.
 - 07.12.2026, noaptea (unirile 169–173 din cloud): **textul în anvelopă (10.6↑b, cu 10.6↑a-3), tăișul operațiilor 3D
   judecat și când simularea refuză programul (21.A↑c-3), fila Abonamente din `/admin` (29.A↑d), manivela și podul cu
   arce din Easy 3Draw (3.Cy, 3.Cz; 18.64.0) și mărunțișurile Abonamentelor (29.A↑c-5), unite în `main`**, în stive

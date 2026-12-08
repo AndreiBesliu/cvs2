@@ -165,6 +165,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **08.12, 07:50: unirile 174–178 în `main`** (`7cd392e2`): 29.A↑d-2, 3.Cy-2 (Easy 3Draw 18.65.0), 29.A↑d-3 și 29.A↑e-1,
+  29.A↑e-2, 3.Cy-3 (stiva 177–178, un singur complet). La linia Abonamentelor: 29.A↑e-3 (portalul, din recenzia lui
+  e-1), pe `wip/29.A-e3`, plus reconfirmarea contului după plată (recenzia lui e-2), acolo sau ca 29.A↑e-4. Recenzia lui
+  3.Cy-3, curată. Publicarea lui `7cd392e2` pe test, pornită (serverul întâi). Pornirea cu ușa și cu Atelierul:
+  122,9 / 125.
 - **07.12, 23:35: unirile 169–173 în `main`** (`7e98768c`): 10.6↑b și 10.6↑a-3, 21.A↑c-3, 29.A↑d, 3.Cy și 3.Cz (Easy
   3Draw 18.64.0), 29.A↑c-5. La linia Abonamentelor: 29.A↑d-2 (două lucruri importante din recenzie; PR-ul `#160`),
   înaintea lui 29.A↑e. Recenziile lui 3.Cy și 29.A↑c-5 rulează. Publicarea lui `7e98768c` pe test, pornită (serverul
