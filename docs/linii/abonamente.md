@@ -73,7 +73,7 @@ felia aceasta.
 - **08.12: 29.A↑e-1 gata**: panoul „Abonamentul…” din editor (linia planului, nivelurile cu prețul lunar / anual, „Alege”,
   portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
 - **08.12: 29.A↑e-2 gata**: butoanele oprite de plan duc în panou, întoarcerea din Checkout (adresa curățată, recitirea până
-  ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2` și `29.A-e2b`.
+  ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2`, 8 / 8, și `29.A-e2b`, 4 / 4.
 
 Urmează 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
