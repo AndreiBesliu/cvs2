@@ -557,3 +557,26 @@ Rămân pentru 29.A↑e-2 (mai jos): butoanele oprite din cauza dreptului și î
   și senderul să se deschidă fără reîncărcare. Altfel, „Confirmarea plății întârzie…”. După renunțare, „Plata a fost anulată;
   nimic nu s-a schimbat.” Citirea adresei stă într-un modul fără importuri (`src/app/intoarcereAbonament.ts`), ca pornirea să
   nu aducă panoul.
+
+## Implementarea (29.A↑f-1, 08.12)
+
+Felia 29.A↑f s-a împărțit în patru: **f-1** sumele și jobul lor, **f-2** fila Venituri (și Abonamente vizibilă cu
+`venituri.citeste`, §G 25), **f-3** Diagnoza Stripe (§E 14, §G 23), **f-4** fila Utilizatori (nivelul și starea pe rând,
+filtrul „Abonament”, reducerea pe un cont, §G 22).
+
+- **Sumele** (`shared/venituri.ts`, pură, comună serverului și adminului): **MRR** în cenți EUR pe lună, din abonamentele
+  active (și cele anulate la capăt: plătite până atunci), la prețul de acum din catalog pentru nivelul și perioada lor, anualul
+  împărțit la 12; ținut în douăsprezecimi și rotunjit o singură dată, la capăt. Un abonat care își păstrează un preț vechi (Q8
+  a) e socotit la prețul de acum: MRR-ul e al catalogului, cum cere §E 13, nu al facturilor. **ARPU** = MRR / plătitori (0
+  fără). În probă (`trialing`), cu plata eșuată (`past_due` cu grația, `unpaid` după ea) și încheiate (restul stărilor):
+  numărate, fără bani. Pe niveluri, în ordinea catalogului, și cele ascunse (au abonați). Un nivel care nu mai e în catalog:
+  numărat în `necunoscute`, fără preț.
+- **Jobul** `agregaVenituri` (02:45, ora României, după utilizare și înaintea backup-ului; cu marcajul lui, deci judecat de
+  Diagnoza și de Azi): citește catalogul și conturile pe pagini de 500, doar câmpul `abonament` (scris de webhook), și scrie
+  `venituriZi/{zi}` (ziua rulării, în fusul României), din nou întreg la o rulare repetată. Un abonament fără forma lui se
+  sare, numărat (`sarite`). Fără conturi în document (doar numere), deci TTL de doi ani (`ZILE_PASTRARE_VENITURI`), ca la
+  utilizare. Modul (`test` / `live`) e al instanței. Nicio cerere spre Stripe.
+- **Permisiunea** nouă „Venituri: citește” (`venituri.citeste`, a 15-a în catalog, zona „Venituri” a matricei); regula
+  `venituriZi` dă doar citirea, doar ei (și owner-ului); nu o scrie nimeni din client.
+- Fără interfață încă: fila o aduce f-2. Plățile eșuate și ultimele plăți ca listă (nu doar numărul) cer sumele facturilor în
+  evenimentele webhook-ului: vin cu f-3.
