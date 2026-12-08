@@ -69,7 +69,7 @@ felia aceasta.
   și „Luni” golibile, „Salvează” oprit până la citirea de după); otrăvurile `29.A-d2`, 12 / 12.
 
 - **08.12: 29.A↑d-3 gata**: mărunțișurile recenziei 47959268906 (ordinea nivelului nou din câmpuri, formularul oprit cât se
-  salvează); otrăvurile `29.A-d3`.
+  salvează); otrăvurile `29.A-d3`, 3 / 3.
 - **08.12: 29.A↑e-1 gata**: panoul „Abonamentul…” din editor (linia planului, nivelurile cu prețul lunar / anual, „Alege”,
   portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
 
