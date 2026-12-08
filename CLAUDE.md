@@ -648,6 +648,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   program nesimulabil) judecă tăișul ca azi: nimic nu trece nejudecat (ADR 0392 §5). Probele întâi
   (`coliziune.tais3d.test.ts`, căzute pe codul de dinainte); otrăvurile `21.A-c3`, cu ancorele mutate în `21.A-c1` și
   `21.A-c2`. Recenzia (47922355708, 0,52 $): un mărunțiș, un comentariu, trimis liniei. Documentul rămâne v42.
+  **Zonele inaccesibile ale unui model 3D (ADR 0393, propus de linie, cu recomandările 1a–5a aplicate; feliile 21.B↑a–c;
+  rândul 101 din prag)** gata pe 08.12, pe linia frezelor (`wip/16.B-etapa16`), la „Zonele inaccesibile (Recommended)”
+  al owner-ului, unite în `main` pe 08.12 (`f56efa47`, PR-ul `AndreiBesliu/cvs2#168`). **a:** ascunsul văzut de sus, pur
+  (`src/model3d/ascunse.ts`, numărul de înfășurare pe coloană), cu cererea `ascunse` a workerului modelului; oracolul
+  independent întâi; otrăvurile 14 / 14. **b:** prea îngustul pentru freza finisării, pur (`src/cam/neajuns.ts`, pe
+  grila de lucru), cu cererea `neajuns` a workerului CAM; oracolul independent întâi; otrăvurile 14 / 14. **c:** în
+  vederea 3D, pe „Modelul”, comutatorul „Unde nu ajunge freza”: violet ascunsul, roșu prea îngustul, gri nejudecatul, cu
+  numerele pe bandă (ținut în browser, `cncvs2.model3d-inaccesibil`); proba e2e pe un model scris în probă (384 mm² și
+  3 072 mm³, ca pe hârtie), cu G-code-ul identic, octet cu octet, cu analiza pornită și oprită; otrăvurile 22 / 22.
+  Alegerea frezei finisării e acum `frezaFinisareDin` (`src/cam/reliefFinisare.ts`), folosită și de `job.ts`: programul,
+  octet cu octet. **Doar se vede: G-code-ul nu se schimbă.** Grila ascunsului e a câmpului (`grilaModel`): o felie care
+  schimbă câmpul schimbă și ascunsul. Documentul rămâne v42; nimic pe server. Totalul 1 125,1 → 1 131,1 / 1 200 kB;
+  pornirea, neschimbată. Recenzia (48058245978), un lucru important doar în probă (exportul cu analiza pornită nu se
+  făcea) și două mărunțișuri (numărul T pe bandă, instanțele numărate o dată), întoarse liniei ca 21.B↑c-2. **La
+  owner:** cele cinci întrebări din ADR 0393; harta pe planșă și prea îngustul pe reliefuri (§6).
   **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
   unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
   judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
@@ -732,6 +747,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   înaintea webhook-ului:** panoul redeschis arată abonamentul, dar dreptul ținut rămâne expirat, deci exportul și
   Pornește rămân oprite până la o reîncărcare; întors liniei, în 29.A↑e-3 sau ca 29.A↑e-4. Stripe-ul rămâne cel fals
   până la 29.A↑b-3 (cheile owner-ului).
+  **29.A↑e-3 și 29.A↑e-4** gata pe 08.12, unite în `main` pe 08.12 (`db75a6d1`, `c1ecd7ce`; `wip/29.A-e3`, PR-ul `#164`,
+  și `wip/29.A-e4`, PR-ul `#167`), reparațiile recenziilor lui e-1, e-2 și e-3: portalul rămâne la personal și la un
+  cont dezactivat care are client Stripe (ADR-ul și comentariul îndreptate, codul neschimbat; alegerea, la owner, cu
+  recomandarea aplicată); panoul reconfirmă contul o dată pe deschidere ori de câte ori catalogul spune un abonament
+  activ sau în probă pe care dreptul ținut nu-l are (`dreptInUrma`, pură), judecat cum îl vede poarta exportului
+  (`dreptLaZi` la acum, deci și un abonament pe același nivel, expirat local după zilele offline sau după grație), deci
+  exportul și Pornește se deschid fără reîncărcare; proba ferestrei exportului fără „Abonamentul…” cu dreptul în regulă;
+  proba panoului fără cont, după rețeaua liniștită. Otrăvurile `29.A-e3` 8 / 8 și `29.A-e4` 4 / 4. Recenziile: e-3
+  (48022679817), un lucru important (dreptul expirat local), făcut în e-4; e-4 (48036678980), curată. **Veniturile (ADR
+  0400 §E 13; feliile 29.A↑f-1 și 29.A↑f-2)** gata pe 08.12, unite în `main` pe 08.12 (`2975718f`, de pe `wip/29.A-f`,
+  PR-ul `#165`): sumele, pure, în `shared/venituri.ts` (MRR din abonamentele active și cele anulate la capăt, la prețul
+  din catalog, anualul pe 12, rotunjit o dată; ARPU; proba, plata eșuată și încheiatele, numărate fără bani; pe
+  niveluri, cu cele din afara catalogului separat); jobul `agregaVenituri` (02:45, ora României, cu marcaj) scrie
+  `venituriZi/{zi}`, fără conturi, cu TTL de doi ani; permisiunea nouă „Venituri: citește” (`venituri.citeste`, a 15-a);
+  fila **Venituri** din `/admin`, în grupul Clienți, între Utilizatori și Abonamente: cifrele ultimei zile și diferența
+  față de acum 30 de zile, nivelurile cu numele din catalog, „MOD DE TEST”, data calculului, linkul spre panoul Stripe;
+  nicio cerere spre Stripe. `/admin` 147,9 → 151,3 / 200 kB. Otrăvurile `29.A-f1` 17 / 17 și `29.A-f2` 14 / 14.
+  **Recenzia (48051556799, 0,54 $) a găsit două lucruri importante:** Firestore poate întoarce cheile hărții `peNivel`
+  după nume, deci nivelurile ieșeau alfabetic, nu în ordinea catalogului; „1 abonamente”, cu proba care cerea textul
+  greșit. Făcute de linie ca 29.A↑f-4, pe ramură, cu 29.A↑f-3 (Diagnoza Stripe), la porți. **La publicare, serverul
+  pleacă întâi** (`agregaVenituri`, regulile `venituriZi`, indexul TTL).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -997,6 +1033,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (47855782226) a găsit cota de probă din Setări › Cotele ieșind tăiată cu 16 px cât secțiunea se derulează (`top` era
   socotit pentru vechiul container al derulării); acum se lipește de marginea secțiunii (`top: 0`). Proba, căzută cu
   13,5 px pe codul de dinainte; otrăvurile H07, H08. Recenzia (47873288164), curată.
+  **Sursele extensiilor fără tipuri, la fel pe orice Node (felia 3.Bi; Easy 3Draw 18.68.0)** gata pe 08.12, în sesiunea
+  principală, pe `wip/3.Bi-node`, unită în `main` pe 08.12 (`12a0a059`, PR-ul `AndreiBesliu/cvs2#169`), după nota liniei
+  Abonamentelor (`biblioteca.constructie.test.ts` cădea local, pe Node 26.14, și pe `main`): `stripTypeScriptTypes`
+  (experimental) golește un comentariu din interiorul unui tip cu aceleași poziții, dar Node 26.13 scrie U+00A0 în locul
+  unei litere de doi octeți (ă, î, ș), iar 26.14 un spațiu; amprenta lui `js/atelier.js` din Easy 3Draw, deci garda
+  versiunilor bibliotecii, depindea de Node, iar CI-ul (`node-version: 26`, azi 26.13.1 din cache) ar fi căzut pe orice
+  push la trecerea runner-ului pe 26.14. `scripts/faraTipuri.ts` scrie fiecare gol ca spațiu și refuză o ieșire de altă
+  lungime sau care schimbă altceva decât golurile; construcția pachetului și împachetarea îl folosesc. Probele întâi
+  (`faraTipuri.test.ts`, 6); garda bibliotecii, verde pe 26.13.1 și pe 26.14.0 (descărcat); otrăvurile `3.Bi` 5 / 5,
+  plus martorul. Recenzia (48051068211, 0,41 $), curată. **Un U+00A0 dintr-un text al surselor extensiilor se scrie ca
+  `\u00a0`** (proba lor o cere).
   **Butonul Admin, doar pentru personal (ADR 0132 §11, felia 14.C↑d)** gata pe 24.11, în sesiunea principală, la
   cererea owner-ului („si vreau in meniu un buton pentru admin, care apare daca esti logat ca admin”), unită în `main`
   pe 24.11 (`7584747a`): grupul `personal` al meniului (controlul `admin` al aranjamentului, locul `#loc-admin`, umplut
@@ -2452,6 +2499,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   axul vecin se măsoară prin capătul lui, pe linia de centru, iar distanțele se cer egale cu cele de pe hârtie, la 1e-6;
   otrăvurile `3.Cy-3` 3 / 3; recenzia lui (47996770506, 0,41 $), curată. Doar pachetul extensiei (612 934 octeți);
   versiunea următoare, 18.66.0; următorul ADR al liniei, 0345.
+  **Macaraua pe șenile (ADR 0345, propus de linie, cu recomandările aplicate; feliile 3.Ya și 3.Yb; Easy 3Draw
+  18.67.0)** gata pe 08.12, pe linia atelierului, la „continua cu felia urmatoare din nota liniei” al owner-ului, unite
+  în `main` pe 08.12 (`b8bf1d7b`, PR-ul `AndreiBesliu/cvs2#166`). **3.Ya** (18.66.0): scobiturile pinionului de șenilă
+  devin prinderi de un fel nou, „scobitură” (o gaură prin disc, pe raza bolțurilor, în care intră o bară și alunecă),
+  arătate în „Se prinde cu”; plasa pinionului, neschimbată. **3.Yb** (18.67.0): „Macara pe șenile”, al șaptelea fel din
+  „Construcții gata”: pinioanele de 10 dinți, cu axele la 24 · k mm (lungimea 8, 11, 14 sau 17 știfturi), deci fiecare
+  șenilă se închide fără joc, cu 10 + D / 6 zale; brațul de macara din 3.Ci pe rândul W − 2; implicit 66 de piese, toate
+  prinse și verificate. Brațul e acum o funcție comună (`bratMacara`), iar „macara” iese la octet ca înainte. Otrăvurile
+  `3.Ya` 11 / 11 și `3.Yb` 27 / 27, plus 12 ancore vechi mutate pe codul nou. Recenzia (48051544058, 1,46 $): două
+  mărunțișuri (pivotul și vârful brațului, verificați doar pe hârtie; „în față” la vârful brațului, care stă spre
+  spate), pentru felia următoare. **La owner, cu recomandarea aplicată (ADR 0345):** scobitura ca fel nou de prindere;
+  lungimile fixe 8, 11, 14, 17; doar pinionul de 10 dinți; stâlpul pe rândul W − 2; lățimea 6–10. Peste ele, 3.Bi
+  (sesiunea principală) a dus pachetul la 18.68.0: versiunea următoare e 18.69.0; următorul ADR al liniei, 0346.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -2996,6 +3056,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 08.12.2026, la prânz (unirile 179–184 din cloud): **reparațiile panoului „Abonamentul…” (29.A↑e-3, e-4), veniturile
+  (29.A↑f-1, f-2), macaraua pe șenile din Easy 3Draw (3.Ya, 3.Yb), sursele extensiilor la fel pe orice Node (3.Bi, Easy
+  3Draw 18.68.0) și zonele inaccesibile ale unui model 3D (21.B↑a–c), unite în `main`** (sesiunea principală,
+  `unire-0812e` … `i`). **179** (`be2e78aa`, PR-ul `#164`), unită în `db75a6d1`; **180** (`ccd6140f`, PR-ul `#167`), în
+  `c1ecd7ce`; **181** (`0101befb`, PR-ul `#166`), în `b8bf1d7b`; **182** (`aaab4581`, PR-ul `#165`), în `2975718f`, cu
+  ciocnirile din documente rezolvate cu ambele părți; **183** (3.Bi, `8eace2df`, PR-ul `#169`), în `12a0a059`; **184**
+  (`489e63b5`, PR-ul `#168`), în `f56efa47`. Porțile: completele 48011119341 (179), 48023591852 (180), 48037957242
+  (181–183) și 48041023519 (stiva 181–184), verzi; ultimul: unit 12 448 (12 436 trecute, 12 sărite pe Linux, 0 căzute),
+  e2e 1 304 / 1 304 și edge-timp 5 / 5, funcțiile pe emulatoare 206 / 206, paginile 78 / 78; pornirea 116,0 kB (cu ușa
+  și cu Atelierul 122,9 / 125), totalul 1 131,1 / 1 200, `/admin` 151,3 / 200. Recenziile: 29.A↑e-3 (48022679817), un
+  lucru important, făcut în e-4; e-4 (48036678980) și 3.Bi (48051068211), curate; 3.Ya…3.Yb (48051544058), două
+  mărunțișuri; **29.A↑f-1…f-2 (48051556799), două lucruri importante (ordinea nivelurilor, „1 abonamente”), făcute de
+  linie ca 29.A↑f-4, la porți**; 21.B (48058245978), un lucru important doar în probă (exportul cu analiza pornită nu se
+  făcea) și două mărunțișuri (numărul T pe bandă, instanțele numărate o dată), întoarse liniei ca 21.B↑c-2. **3.Bi a
+  pornit de la nota liniei Abonamentelor, nu de la owner:** fără ea, CI-ul ar fi căzut pe `main` la trecerea runner-ului
+  pe Node 26.14. Unirea 179 e pe test din 08.12, 08:58; 180–184 pleacă acum, cu serverul întâi. **La owner:** portalul
+  la personal și la un cont dezactivat (recomandarea aplicată: rămâne); alegerile din ADR 0345 și cele cinci întrebări
+  din ADR 0393; cheile de test Stripe; restul listei, neschimbat.
 - 08.12.2026, dimineața (unirile 174–178 din cloud): **reparațiile filei Abonamente (29.A↑d-2, d-3), panoul
   „Abonamentul…” (29.A↑e-1, e-2) și manivela care ocolește axul vecin (3.Cy-2, Easy 3Draw 18.65.0; 3.Cy-3, proba), unite
   în `main`** (sesiunea principală, `unire-0712w`, `unire-0812a` … `d`). **174** (linia Abonamentelor, `64f6c132`),

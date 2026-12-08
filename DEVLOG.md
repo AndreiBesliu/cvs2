@@ -20459,7 +20459,6 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
   pe hârtie; același G-code cu analiza pornită); otrăvurile 22 / 22. Poarta build-ului a prins bazinul CAM importat din
   vedere: cererea trece acum prin `restulFrezelor`, din bucata calculului exportului.
 
-
 ## 2026-12-08 — 21.B↑c-2: recenzia zonelor inaccesibile (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** de la sesiunea principală, recenzia 48058245978 a lui 21.B↑a–c: „fă-le ca 21.B↑c-2, cu prioritate, după ce aduci
@@ -20475,3 +20474,12 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
 - **Otrăvurile:** `21.B-c2.py`, 13 / 13; `21.B-c.py`, din nou 22 / 22, cu ancorele E06 și E07 mutate. Prima variantă a lui F04
   (tot câmpul ridicat cu 0,5 mm) a scăpat: era echivalentă, fiindcă `reliefDinModel` măsoară de la vârful modelului; acum
   strică jumătate din câmp după copia analizei și o prinde exact exportul cu analiza pornită.
+
+## 2026-12-08 — Sesiunea principală: unirile 179–184 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (unește ce se poate). **Started:** 08.12, 06:00. **Completed:** 08.12, 14:22.
+
+- **`db75a6d1`** (29.A↑e-3), **`c1ecd7ce`** (29.A↑e-4), **`b8bf1d7b`** (3.Ya, 3.Yb), **`2975718f`** (29.A↑f-1, f-2),
+  **`12a0a059`** (3.Bi), **`f56efa47`** (21.B↑a–c), pe completele lor.
+- Recenziile: e-3, un lucru important, făcut în e-4; f-1…f-2, două lucruri importante, întoarse liniei (f-4);
+  3.Ya…3.Yb, două mărunțișuri; e-4 și 3.Bi, curate.
