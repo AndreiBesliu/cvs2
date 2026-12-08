@@ -1453,7 +1453,7 @@ Versiunea următoare a pachetului: 18.68.0._
 - **Probele:** unitare, `trenulet.sabloane.senile.test.ts` (5, scrise întâi și văzute căzând; amprentele lui „macara” luate
   înaintea mutării brațului) și listele de feluri din celelalte probe ale construcțiilor gata; în browser,
   `trenulet.sabloane.spec.ts` (un test nou, văzut căzând pe atelierul de dinainte) și pasul ei din proba în engleză.
-- **Otrăvurile:** `3.Yb.py`, în rulare (27, plus martorul).
+- **Otrăvurile:** `3.Yb.py`, 27 / 27 (plus martorul, scăpat), din prima; 12 ancore din `3.Ce.py` (P02, W15), `3.Ci.py` (M09, M12, M26, M27, M29, A09), `3.Cn.py` (V01, A02) și `3.Cz.py` (M01, A01), rămase VOID după lista nouă de feluri, perechea nouă și brațul comun, mutate pe codul nou și rulate din nou: prinse.
 - **Easy 3Draw 18.67.0** (615 729 octeți). Versiunea următoare: 18.68.0.
 - **Ce mai e deschis, la cuvântul owner-ului:** pinionul de 14 dinți (cere alt șasiu), cabina rotitoare (placa turnantă sub
   macara), contactul fără prindere în verificare, o construcție gata salvată ca șablon; tipăririle din coada lui.
@@ -1475,3 +1475,6 @@ Versiunea următoare a pachetului: 18.68.0._
   `dist/` (căzută așa, pe un build vechi). Build-ul cere și rândul ADR-ului nou în `docs/adr/README.md`.
 - **Numele pieselor din tabelul construcției se iau din ce scrie atelierul,** nu de mână: fulia e „Fulie Ø 24 × 3,5”, cu
   spații.
+- **O schimbare a listelor comune ale motorului** (`SABLOANE`, `PERECHI`, prinderile unei piese, o bucată mutată într-o
+  funcție) lasă VOID ancorele listelor vechi care le citează: `verifica` pe toate `test/otravuri/3.*.py`, comparat cu același
+  `verifica` pe `main` (într-un worktree), arată exact ce s-a stricat; acelea se mută și se rulează din nou.
