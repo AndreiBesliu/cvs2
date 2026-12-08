@@ -1,5 +1,6 @@
 import { JOBURI, judecaMarcaj, limitaOre, marcajDin, type NumeJob } from '../../../shared/joburi.ts';
 import { amprentaDin, PROIECTE, shaScurt, TINTE_SERVER, type Publicare } from '../../../shared/publicare.ts';
+import { MOTIVE_REFUZ, type DiagnozaStripe } from '../../../shared/stripeDiagnoza.ts';
 import type { Cheie, CheieSimpla } from '../../i18n/t.ts';
 import type { Masura } from '../erori/date.ts';
 
@@ -11,7 +12,7 @@ import type { Masura } from '../erori/date.ts';
 export type StareVerificare = 'bine' | 'atentie' | 'esec' | 'info';
 
 export interface Verificare {
-  readonly id: 'instanta' | 'build' | 'amprenta' | 'appcheck' | 'rol' | 'nerezolvate' | 'functii' | `job:${NumeJob}`;
+  readonly id: 'instanta' | 'build' | 'amprenta' | 'appcheck' | 'rol' | 'nerezolvate' | 'functii' | `job:${NumeJob}` | 'stripe:webhook' | 'stripe:refuzuri' | 'stripe:cheie';
   readonly stare: StareVerificare;
   readonly titlu: CheieSimpla;
   /** Măsura: o cheie cu parametrii ei; `n` alege pluralul. */
@@ -35,6 +36,11 @@ export interface DateDiagnoza {
   readonly marcaje: Masura<Readonly<Record<string, Readonly<Record<string, unknown>>>>>;
   /** Amprenta publicării (`meta/deployment`, ADR 0044); `null`: documentul lipsește. */
   readonly amprenta: Masura<Readonly<Record<string, unknown>> | null>;
+  /**
+   * Diagnoza Stripe (`stripeDiagnoza/webhook`, ADR 0400 §E 14): `null` dacă documentul lipsește (webhook-ul n-a scris încă).
+   * Lipsă: nu s-a citit (fără verificările Stripe).
+   */
+  readonly stripe?: Masura<DiagnozaStripe | null>;
   readonly acum: number;
 }
 
@@ -79,6 +85,34 @@ export function verificari(d: DateDiagnoza): readonly Verificare[] {
           : { id: 'functii', stare: 'esec', titlu: t, masura: { cheie: 'admin.diag.functii.cod', param: { cod: f.valoare } }, indiciu: i });
   }
   for (const j of JOBURI) v.push(verificareJob(j, d));
+  if (d.stripe !== undefined) v.push(...verificariStripe(d.stripe, d.instanta, d.acum));
+  return v;
+}
+
+const ZI_ORE_MS = 24 * 3_600_000;
+
+/**
+ * Diagnoza Stripe (ADR 0400 §E 14, felia 29.A↑f-3): webhook-ul primit în ultimele 24 h, refuzurile din ultimele 24 h (pe motiv;
+ * secretul lipsă e eșec) și cheia de test sau live, din modul ultimului eveniment față de instanță (locala e de test).
+ */
+function verificariStripe(m: Masura<DiagnozaStripe | null>, instanta: string, acum: number): readonly Verificare[] {
+  if (!m.ok) return [{ id: 'stripe:webhook', stare: 'esec', titlu: 'admin.diag.stripe.webhook', masura: { cheie: 'admin.diag.stripe.necitit', param: { motiv: m.motiv } } }];
+  const s = m.valoare ?? { ultimul: null, refuzuri: {} };
+  const v: Verificare[] = [];
+  const u = s.ultimul;
+  if (u === null) v.push({ id: 'stripe:webhook', stare: 'info', titlu: 'admin.diag.stripe.webhook', masura: { cheie: 'admin.diag.stripe.webhook.niciunul' }, indiciu: 'admin.diag.stripe.webhook.indiciu' });
+  else if (acum - u.la <= ZI_ORE_MS) v.push({ id: 'stripe:webhook', stare: 'bine', titlu: 'admin.diag.stripe.webhook', masura: { cheie: 'admin.diag.stripe.webhook.bine', param: { fel: u.fel, rezultat: u.rezultat } } });
+  else v.push({ id: 'stripe:webhook', stare: 'atentie', titlu: 'admin.diag.stripe.webhook', masura: { cheie: 'admin.diag.stripe.webhook.vechi', param: { ore: Math.floor((acum - u.la) / 3_600_000) } }, indiciu: 'admin.diag.stripe.webhook.indiciu' });
+  const recente = MOTIVE_REFUZ.filter((x) => { const la = s.refuzuri[x]; return la !== undefined && acum - la <= ZI_ORE_MS; });
+  if (recente.length === 0) v.push({ id: 'stripe:refuzuri', stare: 'bine', titlu: 'admin.diag.stripe.refuzuri', masura: { cheie: 'admin.diag.stripe.refuzuri.zero' } });
+  else v.push({
+    id: 'stripe:refuzuri', stare: recente.includes('neconfigurat') ? 'esec' : 'atentie', titlu: 'admin.diag.stripe.refuzuri',
+    masura: { cheie: 'admin.diag.stripe.refuzuri.cate', param: { n: recente.length, motive: recente.join(', ') } }, indiciu: 'admin.diag.stripe.refuzuri.indiciu',
+  });
+  const asteptatLive = instanta === 'live';
+  if (u === null) v.push({ id: 'stripe:cheie', stare: 'info', titlu: 'admin.diag.stripe.cheie', masura: { cheie: 'admin.diag.stripe.cheie.necunoscuta' } });
+  else if (u.live === asteptatLive) v.push({ id: 'stripe:cheie', stare: 'bine', titlu: 'admin.diag.stripe.cheie', masura: { cheie: u.live ? 'admin.diag.stripe.cheie.live' : 'admin.diag.stripe.cheie.test' } });
+  else v.push({ id: 'stripe:cheie', stare: 'esec', titlu: 'admin.diag.stripe.cheie', masura: { cheie: u.live ? 'admin.diag.stripe.cheie.live-pe-test' : 'admin.diag.stripe.cheie.test-pe-live' }, indiciu: 'admin.diag.stripe.cheie.indiciu' });
   return v;
 }
 

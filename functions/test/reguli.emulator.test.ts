@@ -70,6 +70,8 @@ before(async () => {
     await setDoc(doc(db, 'marcaje/backupZilnic'), { job: 'backupZilnic', esecuriLaRand: 0 });
     await setDoc(doc(db, 'meta/deployment'), { schema: 1, app: 'cncvs2', projectId: 'demo-cncvs2', tinte: {} });
     await setDoc(doc(db, 'meta/altceva'), { x: 1 });
+    await setDoc(doc(db, 'stripeDiagnoza/webhook'), { refuzuri: {} });
+    await setDoc(doc(db, 'stripeDiagnoza/altceva'), { x: 1 });
     // Conturile clienților (ADR 0116) și setările lor.
     await setDoc(doc(db, 'conturi/om'), { email: 'om@exemplu.ro', plan: 'proba' });
     await setDoc(doc(db, 'conturi/sup'), { email: 'sup@exemplu.ro', plan: 'gratuit' });
@@ -332,6 +334,14 @@ test('marcajele joburilor le citesc cei cu diagnoza.citeste și owner-ul; nu le 
   for (const uid of [...FARA_NIMIC, 'sup']) await assertFails(getDoc(doc(ca(uid), 'marcaje/backupZilnic')));
   await assertFails(setDoc(doc(ca('own'), 'marcaje/backupZilnic'), { esecuriLaRand: 0 }));
   await assertFails(updateDoc(doc(ca('aud'), 'marcaje/backupZilnic'), { esecuriLaRand: 0 }));
+});
+
+test('diagnoza Stripe (stripeDiagnoza/webhook) o citesc cei cu diagnoza.citeste; nu o scrie nimeni din client; restul colecției e refuzat', async () => {
+  for (const uid of ['aud', 'own']) await assertSucceeds(getDoc(doc(ca(uid), 'stripeDiagnoza/webhook')));
+  for (const uid of [...FARA_NIMIC, 'sup']) await assertFails(getDoc(doc(ca(uid), 'stripeDiagnoza/webhook')));
+  await assertFails(getDoc(doc(ca('own'), 'stripeDiagnoza/altceva')));
+  await assertFails(setDoc(doc(ca('own'), 'stripeDiagnoza/webhook'), { refuzuri: {} }));
+  await assertFails(updateDoc(doc(ca('aud'), 'stripeDiagnoza/webhook'), { refuzuri: {} }));
 });
 
 test('amprenta publicării (meta/deployment) o citesc cei cu diagnoza.citeste; nu o scrie nimeni din client; restul lui meta e refuzat', async () => {

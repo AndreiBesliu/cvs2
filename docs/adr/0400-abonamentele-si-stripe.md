@@ -623,3 +623,20 @@ filtrul „Abonament”, reducerea pe un cont, §G 22).
   `administreazaAbonamentele`, care cere „Abonamente: administrează”; o citire fără scriere, pe server, e o felie a ei.
 - Nimic nou pe server în afara câmpului `numeNiveluri` al jobului (funcția `agregaVenituri` se publică din nou); regulile și
   indecșii, ca în f-1.
+
+## Implementarea (29.A↑f-3, 08.12)
+
+- **Ce ține webhook-ul pentru Diagnoză** (`stripeDiagnoza/webhook`, `shared/stripeDiagnoza.ts`): ultimul eveniment cu semnătura
+  bună (clipa, felul, rezultatul și modul lui, test sau live, din câmpul `livemode` al evenimentului: așa se vede ce cheie e
+  pusă, fără să se citească vreun secret) și, pe motiv, clipa ultimului refuz: `neconfigurat` (secretul webhook-ului lipsește),
+  `semnatura` (oricare motiv al verificării semnăturii), `eveniment` (corpul nu e un eveniment Stripe), `fara-stripe` (cheia
+  lipsește), `produs-necunoscut`, `fara-cont`, `client-diferit`, `abonament-dublu`. Fără conturi și fără id-uri Stripe în
+  document. Adresa e publică, deci cele trei refuzuri dinaintea semnăturii se scriu cel mult o dată pe minut pe motiv și pe
+  instanță; cele de după semnătură (evenimente ale Stripe), de fiecare dată. O scriere căzută nu schimbă răspunsul către Stripe.
+- **Regula:** doar documentul `webhook`, citit cu „Diagnoză: citește”; nimeni nu-l scrie din client.
+- **Fila Diagnoză:** „Webhook-ul Stripe” (un eveniment în ultimele 24 h e bine, mai vechi e atenție, niciunul încă e
+  informație), „Evenimentele refuzate” (motivele din ultimele 24 h; secretul lipsă e eșec) și „Cheia Stripe” (modul ultimului
+  eveniment față de instanță: live pe test sau test pe live e eșec; instanța locală e de test).
+- **Ce rămâne pentru o felie a ei** (§G 23): evenimentele `product.*`, `price.*`, `coupon.*` judecate față de catalog, cu
+  „diferit de catalog”, „Ia-l în catalog” și „Lasă”; și plățile eșuate și ultimele plăți ca liste (§E 13), care cer sumele
+  facturilor ținute din evenimentele `invoice.*`.

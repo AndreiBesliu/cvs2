@@ -3789,6 +3789,10 @@
       "ro": "**Textura din freză, lucrarea pură** (ADR 0307, propus pe 05.12, linia merge cu recomandările; la „continua, testez mai tarziu” al owner-ului, după etapa 16). `src/cam/textura.ts`: rândurile la unghiul θ (⌈H / s⌉, la H / n, primul la jumătate de distanță), intervalele par-impar (linii, arce, cubice), scobiturile din sămânță (lungimea, faza, capătul lipit sub L_min / 2, adâncimea scurtată sub L_min, suprapunerea), scobitura în arc (parabola) sau în V, „Înăuntru” sau „Centrul pe desen”, drumul (1 mm deasupra feței în interval, Z sigur între intervale, zigzag), plonjarea pe coborârea abruptă, refuzurile. Probele: `test/unit/textura.test.ts` (13, cu oracolul simulării pe bilă, V, toroidală și pe un inel rotit cu arce). Otrăvurile: `17.A-a.py`, 24 / 24, plus martorul. Documentul nu se schimbă (textura intră în document în 17.A↑b, v41).",
       "en": "**Texture from the bit, the pure work** (ADR 0307, proposed on 05.12; the line goes ahead with the recommendations, at the owner's „continua, testez mai tarziu”, after stage 16). `src/cam/textura.ts`: the rows at angle θ (⌈H / s⌉, at H / n, the first at half the spacing), the even-odd intervals (lines, arcs, cubics), the scoops from a seed (length, phase, the end joined below L_min / 2, depth reduced below L_min, overlap), the scoop as an arc (parabola) or a V, „Inside” or „Centre on the drawing”, the path (1 mm above the face within an interval, safe Z between intervals, zigzag), plunge feed on a steep descent, the refusals. Tests: `test/unit/textura.test.ts` (13, with the simulation oracle on ball, V, toroidal and on a rotated ring made of arcs). Poisons: `17.A-a.py`, 24 / 24, plus the control. The document does not change (the texture enters the document in 17.A↑b, v41)."
     },
+    "8a7ef369605686a9": {
+      "ro": "Diagnoza Stripe",
+      "en": "The Stripe diagnosis"
+    },
     "8a9708f14f83de88": {
       "ro": "Testul pas cu pas, în aplicație",
       "en": "The step-by-step test, in the app"
@@ -6688,6 +6692,10 @@
     "f4970207b1f8afd3": {
       "ro": "Roadmap, Documentație și Setări",
       "en": "Roadmap, Documentation and Settings"
+    },
+    "f4c2ef3399c2e7bf": {
+      "ro": "**Diagnoza Stripe** (fără mașină; ADR 0400 §E 14). Webhook-ul ține în `stripeDiagnoza/webhook` ultimul eveniment cu semnătura bună (clipa, felul, rezultatul, modul din `livemode`) și clipa ultimului refuz pe motiv (secretul lipsă, semnătura, corpul, cheia lipsă, produsul din afara catalogului, fără cont, alt client, abonamentul dublu); fără conturi și fără id-uri Stripe; refuzurile dinaintea semnăturii, cel mult o dată pe minut. Fila Diagnoză: webhook-ul din ultimele 24 h, refuzurile din ultimele 24 h, cheia de test sau live față de instanță. Regula: doar citirea, cu „Diagnoză: citește”. „Diferit de catalog” (§G 23) și listele plăților, într-o felie a lor. Otrăvurile `29.A-f3`.",
+      "en": "**The Stripe diagnosis** (no machine; ADR 0400 §E 14). The webhook keeps in `stripeDiagnoza/webhook` the last event with a good signature (the time, the type, the result, the mode from `livemode`) and the time of the last refusal per reason (the missing secret, the signature, the body, the missing key, the product outside the catalog, no account, another customer, the duplicate subscription); no accounts and no Stripe ids; the refusals before the signature, at most once a minute. The Diagnosis tab: the webhook in the last 24 h, the refusals in the last 24 h, the test or live key against the instance. The rule: read only, with “Diagnosis: read”. “Different from the catalog” (§G 23) and the payment lists, in a slice of their own. The `29.A-f3` poisons."
     },
     "f4de93397ebdd7a4": {
       "ro": "Ghilotina, așezarea pe benzi",
