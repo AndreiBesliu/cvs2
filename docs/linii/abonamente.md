@@ -69,7 +69,7 @@ felia aceasta.
   și „Luni” golibile, „Salvează” oprit până la citirea de după); otrăvurile `29.A-d2`, 12 / 12.
 
 - **08.12: 29.A↑e-1 gata**: panoul „Abonamentul…” din editor (linia planului, nivelurile cu prețul lunar / anual, „Alege”,
-  portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`.
+  portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
 
 Urmează 29.A↑e-2 (butoanele oprite duc în panou, întoarcerea din Checkout), apoi 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
