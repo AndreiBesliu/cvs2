@@ -76,7 +76,7 @@ felia aceasta.
   ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2`, 8 / 8, și `29.A-e2b`, 4 / 4.
 - **08.12: 29.A↑e-3 gata**: reparațiile recenziei lui e-1: portalul rămâne la personal și la un cont dezactivat cu client
   Stripe (ADR îndreptat), proba plății eșuate după grație cere textul întreg; plus recenzia lui e-2: panoul reconfirmă
-  contul cât dreptul ținut e în urma plății (`dreptInUrma`), și două probe întărite; otrăvurile `29.A-e3`, OTR.
+  contul cât dreptul ținut e în urma plății (`dreptInUrma`), și două probe întărite; otrăvurile `29.A-e3`, 8 / 8.
 
 Urmează 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.
