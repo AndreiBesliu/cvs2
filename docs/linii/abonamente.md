@@ -80,6 +80,11 @@ felia aceasta.
 - **08.12: 29.A↑e-4 gata** (pe `wip/29.A-e4`, din `main`): reparația recenziei 48022679817 a lui e-3: dreptul ținut judecat
   cum îl vede poarta exportului (`dreptLaZi` la acum), deci și un abonament pe același nivel, expirat local, se reconfirmă;
   otrăvurile `29.A-e4`, 4 / 4.
+- **08.12: 29.A↑f-1 gata** (pe `wip/29.A-f`): sumele veniturilor (`shared/venituri.ts`), jobul `agregaVenituri` (02:45) în
+  `venituriZi/{zi}`, permisiunea `venituri.citeste`; otrăvurile `29.A-f1`, 17 / 17. 29.A↑f s-a împărțit în f-1…f-4 (ADR 0400,
+  „Implementarea (29.A↑f-1)”).
+- **08.12: 29.A↑f-2 gata** (pe `wip/29.A-f`): fila Venituri din `/admin` (cifrele ultimei zile, diferența față de acum 30 de
+  zile, nivelurile cu numele din catalog, „MOD DE TEST”, linkul Stripe); otrăvurile `29.A-f2`, 14 / 14.
 
-Urmează 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
+Urmează 29.A↑f-3 și f-4, apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.

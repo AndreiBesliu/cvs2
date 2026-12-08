@@ -14,12 +14,13 @@
  * Tichete, `tichete.raspunde` dă și răspunsul și starea, deci și citirea. Utilizarea aplicației (ADR 0262 §6):
  * `utilizare.citeste` dă sumele zilelor (fila Utilizare), fără conturi; `utilizare.sesiuni` dă cronologia unui om (date despre o
  * persoană, deci separat), prin callable, cu fiecare citire în audit. Abonamentele (ADR 0400 §G, Q11 b):
- * `abonamente.administreaza` dă catalogul (nivelurile, prețurile, reducerile), scris prin callable, cu auditul.
+ * `abonamente.administreaza` dă catalogul (nivelurile, prețurile, reducerile), scris prin callable, cu auditul. Veniturile (ADR 0400
+ * §E 13): `venituri.citeste` dă sumele zilei (`venituriZi`: MRR, ARPU, abonamentele pe niveluri și stări), fără conturi.
  */
 export const PERMISIUNI = [
   'erori.citeste', 'erori.rezolva', 'diagnoza.citeste', 'audit.citeste', 'documentatie.citeste', 'sugestii.scrie', 'sugestii.citeste',
   'conturi.citeste', 'conturi.administreaza', 'tichete.citeste', 'tichete.raspunde', 'utilizare.citeste', 'utilizare.sesiuni',
-  'abonamente.administreaza',
+  'abonamente.administreaza', 'venituri.citeste',
 ] as const;
 export type Permisiune = (typeof PERMISIUNI)[number];
 

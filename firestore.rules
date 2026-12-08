@@ -95,6 +95,10 @@ service cloud.firestore {
     match /utilizareZi/{zi} {
       allow read: if are('utilizare.citeste');
     }
+    // Sumele veniturilor (`venituriZi`, scrise doar de jobul de noapte, fără conturi; ADR 0400 §E 13): „Venituri: citește”.
+    match /venituriZi/{zi} {
+      allow read: if are('venituri.citeste');
+    }
 
     match /errorLogs/{amprenta} {
       allow read: if are('erori.citeste');
