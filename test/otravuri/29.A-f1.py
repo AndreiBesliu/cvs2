@@ -2,7 +2,7 @@
 # 08.12.2026, alese de autor: MRR-ul (doar cele active, anualul pe 12, anulatele la capăt incluse, rotunjirea la capăt), ARPU,
 # stările numărate fără bani, nivelul din afara catalogului, jobul (paginile, abonamentul stricat, ziua în fusul României,
 # modul, păstrarea), regula de citire și programarea. Prinse de `test/unit/venituri.test.ts` și `joburi.test.ts` (set `u`) și
-# de `functions/test/venituri.emulator.test.ts` și `reguli.emulator.test.ts` (set `e`, sub `firebase emulators:exec --only
+# de `functions/test/venituri.emulator.test.ts` și `reguli.emulator.test.ts` (seturile `e` și `r`, câte un fișier, ca să nu împartă baza; sub `firebase emulators:exec --only
 # firestore,storage`). Plus un martor. Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -49,14 +49,15 @@ o('F13', J, "expiraLa: Timestamp.fromMillis(acum.getTime() + ZILE_PASTRARE_VENIT
   "expiraLa: Timestamp.fromMillis(acum.getTime() + 90 * ZI_MS),", 'e', 'sumele șterse după 90 de zile, nu după doi ani')
 o('F14', J, "      const a = abonamentDinDocument(x);", "      const a = abonamentDinDocument({ ...(x as object), stare: 'active' });", 'e',
   'starea abonamentului ignorată (toate active)')
-o('F15', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('utilizare.citeste') || are('venituri.citeste');", 'e',
+o('F15', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('utilizare.citeste') || are('venituri.citeste');", 'r',
   'veniturile citite cu permisiunea utilizării')
-o('F16', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('venituri.citeste');\n      allow write: if are('venituri.citeste');", 'e',
+o('F16', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('venituri.citeste');\n      allow write: if are('venituri.citeste');", 'r',
   'veniturile scrise din client')
 o('F17', 'shared/joburi.ts', "  { nume: 'agregaVenituri', programare: '45 2 * * *',", "  { nume: 'agregaVenituri', programare: '45 3 * * *',", 'u',
   'jobul mutat la 03:45, peste backup')
 
 SETURI = {
     'u': ['test/unit/venituri.test.ts', 'test/unit/joburi.test.ts'],
-    'e': ['functions/test/venituri.emulator.test.ts', 'functions/test/reguli.emulator.test.ts'],
+    'e': ['functions/test/venituri.emulator.test.ts'],
+    'r': ['functions/test/reguli.emulator.test.ts'],
 }

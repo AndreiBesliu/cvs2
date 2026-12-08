@@ -38,6 +38,12 @@ test('MRR și ARPU pe hârtie: lunarul întreg, anualul / 12, rotunjite o singur
   assert.deepEqual(s.peNivel['hobby'], { activi: 1, inProba: 0, esuate: 0, anulateLaCapat: 0, lunar: 1, anual: 0, mrr: 999 });
 });
 
+test('ARPU din MRR-ul exact, nu din cel rotunjit (o singură rotunjire)', () => {
+  // Două Hobby anuale: 9999 × 2 / 12 = 1666,5 → MRR 1667; ARPU 833,25 → 833 (din 1667 / 2 ar ieși 834).
+  const s = sumeVenituri([ab('hobby', 'an', 'active'), ab('hobby', 'an', 'active')], CATALOG_PORNIRE);
+  assert.deepEqual([s.mrr, s.arpu], [1667, 833]);
+});
+
 test('proba, plata eșuată și cele încheiate: numărate, dar fără bani în MRR', () => {
   const s = sumeVenituri([
     ab('hobby', 'luna', 'trialing'),
