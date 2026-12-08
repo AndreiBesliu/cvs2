@@ -1,7 +1,7 @@
-import { CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
-import type { DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
+import type { CerereNeajuns, DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
 import type { Program } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import type { Document } from '../model/document.ts';
@@ -285,6 +285,14 @@ export async function feliiLaser(doc: Document, indexFoaie: number, pas: number,
  */
 export function incrucisariPeDesen(doc: Document, cerere: CerereIncrucisari, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatIncrucisariPiesei> {
   return incrucisariInBazin(doc, cerere, semnal ? { semnal } : {}, indexFoaie);
+}
+
+/**
+ * Restul frezelor finisării pe o bandă a grilei de lucru a unui model 3D (ADR 0393 §3, felia 21.B↑c), în workerul CAM: pentru
+ * „Unde nu ajunge freza” din vederea 3D (bazinul CAM stă doar în bucata aceasta).
+ */
+export function restulFrezelor(cerere: CerereNeajuns, semnal?: AbortSignal): Promise<Float32Array<ArrayBuffer>> {
+  return neajunsInBazin(cerere, semnal ? { semnal } : {});
 }
 
 /**

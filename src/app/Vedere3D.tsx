@@ -898,9 +898,11 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
           lipsa ||= c === null;
           continue;
         }
+        const calc = freze.length > 0 ? await import('../ui/actiuniExportCalcul.ts') : null;
+        if (ctl.signal.aborted) return;
         const [aer, rest] = await Promise.all([
           ascunseModel(r.forma, ctl.signal),
-          neajunsModel(c.camp, r.forma.celula, freze, cheieCampModel(r.forma), ctl.signal),
+          calc ? neajunsModel(c.camp, r.forma.celula, freze, cheieCampModel(r.forma), calc.restulFrezelor, ctl.signal) : null,
         ]);
         if (ctl.signal.aborted) return;
         lipsa ||= aer === null;

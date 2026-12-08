@@ -119,6 +119,35 @@ discretizării și golurile care nu se văd în lemn.
 4. **Pragul?** a) 0,05 mm, fix (recomandat); b) scris de om, în Setări.
 5. **Reliefurile?** a) doar modelele 3D acum; prea îngustul pe reliefuri, într-o felie a lui (recomandat); b) și reliefurile acum.
 
+## Implementarea (21.B↑a, 21.B↑b, 21.B↑c)
+
+- **21.B↑a** (08.12): ascunsul, pur (`src/model3d/ascunse.ts`): pe fiecare coloană, prin centrul celulei câmpului, trecerile prin
+  triunghiuri, cu regula marginii exactă (`orient2d` din `robust-predicates`: un centru pe o muchie se socotește doar pe o parte,
+  ca o perturbare infinitezimală), intrarea +1 și ieșirea −1 după sensul triunghiului văzut de sus, sortate după Z, intrările
+  întâi la egalitate. Aerul e golul cu suma 0 de sub prima trecere, până la baza modelului; o coloană cu suma negativă sau care nu
+  se închide la 0 se încearcă cu semnele întoarse, altfel e nejudecată (`NEJUDECAT`). Cererea `ascunse` a workerului modelului, pe
+  benzi de rânduri. Oracolul independent (`test/oracles/ascunse.ts`, Möller–Trumbore cu un decalaj mic al razei) pe rețele la
+  întâmplare și pe corpusul STL, iar volumul fiecărei rețele închise față de `trimesh`, sub 3 %. Otrăvurile `21.B-a.py`, 14 / 14
+  (trei echivalente scoase).
+- **21.B↑b** (08.12): prea îngustul, pur (`src/cam/neajuns.ts`): grila de lucru (`factorLucru`, `reduceMaxim`, golul la baza
+  modelului), silueta frezei pe celule, apoi CL și C pe benzi (`restBanda`, `restMinim`: cel mai mic rest dintre frezele
+  finisării). Cererea `neajuns` a workerului CAM, nespusă în utilizare (nu e un calcul al omului). Oracolul independent
+  (`test/oracles/neajuns.ts`, forța brută) și cazurile pe hârtie (fanta, colțul cu bila, valea în V, canelura semirotundă).
+  Otrăvurile `21.B-b.py`, 14 / 14.
+- **21.B↑c** (08.12): în vederea 3D, ca în §4. Masca e o textură R32F de mărimea texturii modelului (pe blocul k, ascuns peste
+  îngust peste nejudecat), pe unitatea 1, citită de shader după locul în texeli (`v_t`) și refăcută la o placă video pierdută;
+  culorile: violet (0,52; 0,32; 0,86), roșul pragului pantelor, gri (0,58; 0,58; 0,6). Calculul (`src/app/inaccesibileModel.ts`)
+  merge pe benzi de 64 de rânduri (ascunsul) și 48 (restul), câte cel mult 4 deodată, cu anularea până la fiecare bandă, și se
+  ține în memorie după câmp și freze (128 MiB), deci comutatorul oprit și pornit nu socotește iar. Partea pură
+  (`src/app/inaccesibileCalcul.ts`): masca, numerele (pe foaie, cu scara elementului) și frezele finisărilor modelului (fiecare o
+  dată, în mm ai modelului). Freza finisării din operație se ia cu `frezaFinisareDin` (`src/cam/reliefFinisare.ts`), comună
+  lucrării și vederii: programul, octet cu octet. Numerele însumează toate modelele 3D ale foii; pasul spus e cel mai mare.
+  Probele: unitare (masca, numerele, frezele; benzile prin workere, exact ca varianta pură pe toată grila) și e2e, pe un model
+  scris în probă (o bază, două blocuri cu o fantă de 2 mm, o ciupercă): inelul pălăriei violet, 384 mm² și 3 072 mm³ pe hârtie;
+  lemnul de lângă pereți roșu cu bila Ø20; fanta, mai îngustă decât celula de lucru (1 mm), nejudecată, cum spune §3; comutatorul
+  ținut după reîncărcare; același G-code, octet cu octet, cu analiza pornită și oprită. Otrăvurile `21.B-c.py`, 22 / 22 (trei
+  echivalente scoase: masca refăcută la o placă video pierdută și cele două opriri la un semnal anulat dinainte).
+
 ## Consecințe
 
 - O felie nouă care **schimbă câmpul** (`campBanda`) schimbă și grila ascunsului: amândouă iau aceeași celulă, așezare și origine.

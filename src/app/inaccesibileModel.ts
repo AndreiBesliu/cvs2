@@ -1,7 +1,8 @@
 /**
  * Zonele inaccesibile ale unui model 3D în vederea 3D (ADR 0393 §2–§4, felia 21.B↑c), pe firul principal: ascunsul de sus, din
  * rețeaua din baza modelelor, în workerul modelului, pe benzi de rânduri (cererea `ascunse`), și restul frezelor finisării, din
- * câmpul conservativ redus la grila de lucru, în workerul CAM, pe benzi (cererea `neajuns`). Adus doar de vederea 3D.
+ * câmpul conservativ redus la grila de lucru, în workerul CAM, pe benzi (cererea `neajuns`, prin `restulFrezelor` din bucata
+ * calculului exportului: bazinul CAM stă doar acolo). Adus doar de vederea 3D.
  *
  * - **Memoria:** ascunsul unei rețele (după cheia câmpului) și restul unui câmp cu aceleași freze rămân, cât încap
  *   (`MEMORIE_OCTETI`): comutatorul oprit și pornit din nou nu socotește iar.
@@ -16,11 +17,13 @@ import { reteaDinOcteti } from '../model3d/retea.ts';
 import { factorLucru, reduceMaxim } from '../cam/neajuns.ts';
 import type { FrezaFinisare } from '../cam/reliefFinisare.ts';
 import { modelInBazin, ModelAnulat } from '../jobs/bazinModel.ts';
-import { neajunsInBazin } from '../jobs/bazinCam.ts';
+import type { CerereNeajuns } from '../jobs/protocolCam.ts';
 import type { RestLucru } from './inaccesibileCalcul.ts';
 import { citesteRetea } from './modelStocare.ts';
 
 type Citeste = (amprenta: string) => Promise<Uint8Array<ArrayBuffer> | null>;
+/** O bandă a restului, în workerul CAM (`restulFrezelor` din `src/ui/actiuniExportCalcul.ts`; în probe, `neajunsInBazin`). */
+export type RestBanda = (cerere: CerereNeajuns, semnal?: AbortSignal) => Promise<Float32Array<ArrayBuffer>>;
 
 /** Rândurile unei benzi a ascunsului (trecerile fiecărei benzi stau în memorie până la sfârșitul ei). */
 export const RANDURI_ASCUNSE = 64;
@@ -108,11 +111,12 @@ export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste:
 }
 
 /**
- * Restul frezelor finisării (ADR 0393 §3) pe câmpul unui model (nx × ny, celula c, în mm ai modelului), la grila de lucru; fără
- * freze, `null`. O anulare e respinsă cu `ModelAnulat`.
+ * Restul frezelor finisării (ADR 0393 §3) pe câmpul unui model (nx × ny, celula c, în mm ai modelului), la grila de lucru, cu
+ * benzile date de `banda`; fără freze, `null`. O anulare e respinsă cu `ModelAnulat`.
  */
 export async function neajunsModel(
-  camp: { readonly nx: number; readonly ny: number; readonly v: ArrayLike<number> }, c: number, freze: readonly FrezaFinisare[], cheieCamp: string, semnal?: AbortSignal,
+  camp: { readonly nx: number; readonly ny: number; readonly v: ArrayLike<number> }, c: number, freze: readonly FrezaFinisare[], cheieCamp: string,
+  banda: RestBanda, semnal?: AbortSignal,
 ): Promise<RestLucru | null> {
   if (freze.length === 0) return null;
   const R = Math.max(...freze.map((f) => f.raza)), q = factorLucru(camp.nx, camp.ny, c, R), lucru = reduceMaxim(camp.v, camp.nx, camp.ny, q);
@@ -120,7 +124,7 @@ export async function neajunsModel(
   if (tinut && tinut.v.length === lucru.nx * lucru.ny) return { v: tinut.v, nx: lucru.nx, ny: lucru.ny, q };
   const v = new Float32Array(lucru.nx * lucru.ny);
   await peBenzi(lucru.ny, RANDURI_NEAJUNS, semnal, async (j0, j1, s) => {
-    const r = await neajunsInBazin({ z: lucru.z, nx: lucru.nx, ny: lucru.ny, celula: q * c, freze, j0, j1 }, { semnal: s });
+    const r = await banda({ z: lucru.z, nx: lucru.nx, ny: lucru.ny, celula: q * c, freze, j0, j1 }, s);
     if (r.length !== lucru.nx * (j1 - j0)) throw new Error('răspunsul workerului CAM are alte rânduri decât cele cerute');
     v.set(r, lucru.nx * j0);
   });

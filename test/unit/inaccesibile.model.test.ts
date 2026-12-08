@@ -11,7 +11,8 @@ import { ascunse } from '../../src/model3d/ascunse.ts';
 import { canonic, octetiRetea } from '../../src/model3d/retea.ts';
 import { factorLucru, reduceMaxim, restMinim } from '../../src/cam/neajuns.ts';
 import type { FrezaFinisare } from '../../src/cam/reliefFinisare.ts';
-import { ascunseModel, golesteMemoriaInaccesibile, neajunsModel, RANDURI_ASCUNSE, RANDURI_NEAJUNS } from '../../src/app/inaccesibileModel.ts';
+import { ascunseModel, golesteMemoriaInaccesibile, neajunsModel, RANDURI_ASCUNSE, RANDURI_NEAJUNS, type RestBanda } from '../../src/app/inaccesibileModel.ts';
+import { restulFrezelor } from '../../src/ui/actiuniExportCalcul.ts';
 
 type P = readonly [number, number, number];
 
@@ -75,7 +76,8 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
     for (let i = 0; i < nx; i++) v[j * nx + i] = (i > 30 && i < 60) ? 0 : (i + j) % 17 === 0 ? Number.NaN : 6 + 0.01 * ((i * 7 + j * 3) % 11);
   }
   const freze: FrezaFinisare[] = [{ fel: 'bila', raza: 2.5 }, { fel: 'plata', raza: 1.6 }];
-  const r = await neajunsModel({ nx, ny, v }, 0.1, freze, 'model:proba');
+  const banda: RestBanda = restulFrezelor;
+  const r = await neajunsModel({ nx, ny, v }, 0.1, freze, 'model:proba', banda);
   assert.ok(r);
   const q = factorLucru(nx, ny, 0.1, 2.5), lucru = reduceMaxim(v, nx, ny, q);
   assert.equal(r.q, q);
@@ -85,5 +87,5 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
   assert.deepEqual(Array.from(r.v), [...p]);
   assert.ok(Array.from(r.v).some((x) => x > 1), 'valea îngustă rămâne');
   // Fără freze, nimic de judecat.
-  assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba'), null);
+  assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba', banda), null);
 });

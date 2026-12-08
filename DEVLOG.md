@@ -20414,3 +20414,22 @@ până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3
 - Recenziile: 3.Cy și 3.Cy-2, câte un lucru important (blocarea la 1 : 15; proba până la colțul crucii), reparate în
   3.Cy-2 și 3.Cy-3; 29.A↑d-2, două mărunțișuri, făcute în d-3; 29.A↑e-1, portalul arătat personalului și unui cont
   dezactivat, întors liniei (29.A↑e-3); 29.A↑e-2, contul nereconfirmat după plată, întors liniei; 3.Cy-3, curată.
+
+## 2026-12-08 — 21.B↑a–c: zonele inaccesibile ale unui model 3D (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „ok, continua”, apoi, la „Ce pornește acum?”, „Zonele inaccesibile (Recommended)” (rândul 101 din prag, cu
+recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
+
+**Started:** 08.12 08:20. **Completed:** 08.12 09:45.
+
+- **ADR 0393 propus** (`a984183f`): două feluri de „nu ajunge”, ascuns de sus și prea îngust pentru freza finisării; cinci
+  întrebări la owner, cu recomandarea aplicată (1a–5a).
+- **21.B↑a:** ascunsul, pur, cu numărul de înfășurare pe coloană și regula marginii exactă; cererea `ascunse` a workerului
+  modelului. Oracolul independent întâi; otrăvurile 14 / 14.
+- **21.B↑b:** prea îngustul, pur (coborârea și suprafața lăsată, pe grila de lucru); cererea `neajuns` a workerului CAM.
+  Oracolul independent întâi; otrăvurile 14 / 14.
+- **21.B↑c:** comutatorul „Unde nu ajunge freza” din vederea 3D, cu masca (violet, roșu, gri), numerele și ținerea în
+  browser; `frezaFinisareDin`, comună cu lucrarea (programul, octet cu octet). Probele unitare și e2e (384 mm², 3 072 mm³
+  pe hârtie; același G-code cu analiza pornită); otrăvurile 22 / 22. Poarta build-ului a prins bazinul CAM importat din
+  vedere: cererea trece acum prin `restulFrezelor`, din bucata calculului exportului.
+
