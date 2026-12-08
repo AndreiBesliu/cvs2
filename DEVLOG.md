@@ -20390,3 +20390,18 @@ o tură întreagă; de reparat ca 3.Cy-2, cu prioritate.
 - **`f25b7d62`** (10.6↑b, 10.6↑a-3), **`44df9d8f`** (21.A↑c-3), **`1931ef16`** (29.A↑d), **`7e98768c`** (stiva:
   3.Cy și 3.Cz, 29.A↑c-5), pe completele lor.
 - Recenziile: 10.6↑b și 21.A↑c-3, câte un mărunțiș; 29.A↑d, două lucruri importante, întoarse liniei (29.A↑d-2).
+
+## 2026-12-08 — Felia 3.Cy-3: proba manivelei, până la centrul axului vecin (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia independentă a lui 3.Cy-2 (47974694790): proba pe hârtie măsoară
+până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3.Cy-3, cu prioritate, doar în probă.
+
+**Started:** 08.12 04:58. **Completed:** 08.12 05:16.
+
+- **Cauza:** `vecini()` lua originea plasei axului (colțul cutiei crucii, la ~3,36 mm de centru): la 1 : 15, 18,53 în loc
+  de 16. Motorul era corect.
+- **Reparația:** axul vecin, măsurat prin capătul lui (prinderea 0, pe linia de centru); distanțele cerute egale cu cele
+  de pe hârtie, la 1e-6; scrisă întâi și văzută căzând pe ancora veche.
+- **Otrăvurile:** `3.Cy-3.py`, 3 / 3 (plus martorul, scăpat); `3.Cy.py` 18 / 18 și `3.Cy-2.py` 7 / 7, rulate din nou.
+- **Easy 3Draw rămâne 18.65.0**; aplicația, neschimbată.
+
