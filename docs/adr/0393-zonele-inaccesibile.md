@@ -158,7 +158,9 @@ discretizării și golurile care nu se văd în lemn.
   - **Proba e2e exportă și cu analiza pornită** (înainte, exporturile probei erau doar înainte de pornire și după oprire, deci o
     analiză care ar schimba câmpul ținut în comun cu exportul ar fi scăpat), apoi schimbă T-ul (T7 pe bandă) și pune piesa încă
     o dată pe foaie („+1”: numerele se dublează); programul cu analiza oprită e același cu cel cu ea pornită.
-  - Otrăvurile `21.B-c2.py`; ancorele E06 și E07 din `21.B-c.py`, mutate (E07 e acum în suma pură, în setul unitar).
+  - Otrăvurile `21.B-c2.py`, 13 / 13: F04 strică doar câmpul ținut în comun cu exportul, după ce analiza și-a luat copia, și o
+    prinde doar exportul cu analiza pornită (prima ei variantă, o ridicare a întregului câmp, era echivalentă: `reliefDinModel`
+    măsoară de la vârful modelului). `21.B-c.py`, din nou 22 / 22, cu ancorele E06 și E07 mutate (E07, acum în suma pură).
 
 ## Consecințe
 
