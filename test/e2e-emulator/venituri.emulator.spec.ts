@@ -74,10 +74,11 @@ test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zil
   // fără plătitori. Cheile hărții vin din Firestore sortate după nume (atelier, hobby, pro): ordinea catalogului e scrisă de job.
   await sume(zi(1), {
     mrr: 4831, arpu: 1610, platitori: 3, inProba: 2, esuate: 1, anulateLaCapat: 1, incheiate: 4, necunoscute: 1,
+    // Cheile scrise în altă ordine decât a catalogului (și decât a numelor): fila le așază după `ordineNiveluri`.
     peNivel: {
-      hobby: { ...nivelGol, activi: 1, anual: 1, mrr: 833 },
-      pro: { ...nivelGol, activi: 2, lunar: 2, inProba: 2, esuate: 1, anulateLaCapat: 1, mrr: 3998 },
       atelier: { ...nivelGol },
+      pro: { ...nivelGol, activi: 2, lunar: 2, inProba: 2, esuate: 1, anulateLaCapat: 1, mrr: 3998 },
+      hobby: { ...nivelGol, activi: 1, anual: 1, mrr: 833 },
     },
     numeNiveluri: { hobby: { ro: 'Hobby', en: 'Hobby' }, pro: { ro: 'Profesional', en: 'Professional' }, atelier: { ro: 'Atelier', en: 'Workshop' } },
     ordineNiveluri: ['hobby', 'pro', 'atelier'],
@@ -85,7 +86,8 @@ test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zil
   // Acum 31 de zile: un singur Pro.
   await sume(zi(31), { mrr: 1999, arpu: 1999, platitori: 1, peNivel: { pro: { ...nivelGol, activi: 1, lunar: 1, mrr: 1999 } } });
   // Azi, o zi cu o cifră stricată: nu e socotită, deci ultima zi rămâne ieri (recenzia 48051556799: proba pe ziua care contează).
-  await scrie(`venituriZi/${zi(0)}`, { zi: zi(0), mrr: 'mult', mod: 'test' });
+  // Întreagă, cu o singură cifră stricată: citită, ar fi ultima zi.
+  await sume(zi(0), { mrr: 'mult', arpu: 1, platitori: 1 });
 
   await intraCuRolul(page, 'owner');
   await page.locator('[data-fila="venituri"]').first().click();
