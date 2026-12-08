@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **08.12, 14:22: unirile 179–184 în `main`** (`f56efa47`): 29.A↑e-3, e-4, 3.Ya și 3.Yb (Easy 3Draw 18.67.0), 29.A↑f-1
+  și f-2, 3.Bi (felia mea: `stripTypeScriptTypes` pe Node 26.14; Easy 3Draw 18.68.0), 21.B↑a–c. La linia Abonamentelor:
+  29.A↑f-3 și f-4 (reparațiile recenziei veniturilor), la porți. Publicarea lui `f56efa47` pe test, pornită (serverul
+  întâi). Numele unei felii la recenzie: fără „+” (doar litere, cifre, puncte, ↑, …, liniuțe).
 - **08.12, 07:50: unirile 174–178 în `main`** (`7cd392e2`): 29.A↑d-2, 3.Cy-2 (Easy 3Draw 18.65.0), 29.A↑d-3 și 29.A↑e-1,
   29.A↑e-2, 3.Cy-3 (stiva 177–178, un singur complet). La linia Abonamentelor: 29.A↑e-3 (portalul, din recenzia lui
   e-1), pe `wip/29.A-e3`, plus reconfirmarea contului după plată (recenzia lui e-2), acolo sau ca 29.A↑e-4. Recenzia lui
