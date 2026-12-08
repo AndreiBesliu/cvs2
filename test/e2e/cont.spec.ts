@@ -186,6 +186,40 @@ test('fără plan oprit, niciun drum spre abonament lângă export sau Pornește
   await expect(page.locator('[data-masina="fara-plan"]')).toHaveCount(0);
 });
 
+test('cu dreptul în regulă, fereastra exportului n-are „Abonamentul…”, nici când exportul e oprit din alt motiv (29.A↑e-3)', async ({ page, context }) => {
+  await cuCont(page, 'proba', 10 * ZI);
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  // Cercul e salvat (o versiune a proiectului în browser) înainte să se deschidă a doua filă.
+  await expect.poll(async () => page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const n = await new Promise<number>((ok, eroare) => {
+      const r = db.transaction('versiuni').objectStore('versiuni').count();
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    db.close();
+    return n;
+  })).toBe(1);
+  // A doua filă citește proiectul (prima îl scrie) și ține fereastra exportului deschisă.
+  const b = await context.newPage();
+  await cuCont(b, 'proba', 10 * ZI);
+  await b.goto('/');
+  await expect(b.getByTestId('proiect')).toContainText('doar te uiți');
+  await b.locator('[data-actiune="export.gcode"]').click();
+  await expect(b.locator('[data-operatie]')).toHaveCount(1);
+  await expect(b.getByTestId('export-gcode-oprit')).toHaveCount(0);
+  await expect(b.getByTestId('export-abonament')).toHaveCount(0);
+  // Scriitorul șterge cercul: exportul e oprit acum din alt motiv decât planul, deci fără drumul spre abonament.
+  await page.locator('[data-context="document.sterge-selectia"]').click();
+  await expect(b.getByTestId('export-gcode-oprit')).toContainText('Desenează întâi ceva.');
+  await expect(b.getByTestId('export-abonament')).toHaveCount(0);
+});
+
 test('cu proba în curs exportul G-code merge, ca fără cont', async ({ page }) => {
   await cuCont(page, 'proba', 10 * ZI);
   await page.goto('/');
