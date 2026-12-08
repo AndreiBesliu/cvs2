@@ -511,6 +511,17 @@ Recenzia 47930612569 a găsit două lucruri importante și două mărunțișuri,
   `useMesajDupaCitire`): până atunci butonul rămâne oprit, iar ce s-ar scrie nu mai e aruncat de citire. Proba din browser a
   arătat și pierderea: un nivel nou adăugat după mesaj, dar înaintea citirii, dispărea.
 
+## Mărunțișurile recenziei lui 29.A↑d-2 (29.A↑d-3, 08.12)
+
+Recenzia 47959268906 a găsit două mărunțișuri, reparate aici, cu probele întâi:
+
+- **Ordinea unui nivel nou.** Se lua din ordinea citită, nu din câmpul „Ordinea” (text din 29.A↑d-2): cu Atelier schimbat la 10,
+  un nivel nou primea 4, nu 11. Acum se ia din câmpuri; un câmp de neînțeles ia ordinea citită a rândului.
+- **Pierderea de la salvare, închisă de-a binelea.** Secțiunea de mai sus promitea că ce s-ar scrie nu mai e aruncat de citire,
+  dar cât timp citirea de după era ținută erau oprite doar „Salvează” și „Renunță”: un „Nivel nou” apărea, apoi dispărea la
+  sosirea citirii. Acum, cât salvarea e în curs, tot formularul e oprit (un `fieldset` cu `disabled`: câmpurile, „Nivel nou”,
+  „Reducere nouă”, „Scoate”) și „Pornește de la catalogul de pornire”; după citire, se scrie din nou.
+
 ## Implementarea (29.A↑e-1, 08.12)
 
 Panoul „Abonamentul…” din editor (§D 10–11), ca bucată la cerere, doar online (`PanouAbonament`, plafonul ei 10 kB; măsurat

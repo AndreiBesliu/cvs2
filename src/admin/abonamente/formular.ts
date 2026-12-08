@@ -98,7 +98,8 @@ function idLiber(baza: string, folosite: ReadonlySet<string>): string {
 
 export function cuNivelNou(f: Formular): Formular {
   const id = idLiber('nivel', new Set(f.niveluri.map((n) => n.nivel.id)));
-  const ordine = Math.max(0, ...f.niveluri.map((n) => n.nivel.ordine)) + 1;
+  // Ordinea scrisă în câmpuri, nu cea citită (din 29.A↑d-2, câmpul e text); un câmp de neînțeles ia ordinea citită a rândului.
+  const ordine = Math.max(0, ...f.niveluri.map((n) => (/^\d{1,3}$/.test(n.ordine.trim()) ? Number(n.ordine.trim()) : n.nivel.ordine))) + 1;
   const nivel: Nivel = {
     id, nume: { ro: '', en: '' }, descriere: { ro: '', en: '' }, capabilitati: ['desen'], ordine, vizibil: false,
     preturi: { luna: { suma: 0, stripe: null }, an: { suma: 0, stripe: null } }, stripeProdus: null, revizie: 0,

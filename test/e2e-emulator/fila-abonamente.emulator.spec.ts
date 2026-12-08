@@ -131,10 +131,18 @@ test('recenzia 47930612569: două niveluri noi rămân două; „Ordinea” se p
   await expect.poll(() => tinute, { message: 'citirea de după e ținută', ...LENT }).toBe(1);
   await expect(page.locator('[data-ab="salveaza"]')).toBeDisabled();
   await expect(page.locator('[data-ab="gata"]')).toHaveCount(0);
+  // Cât se recitește, nimic din formular nu se poate scrie: citirea l-ar arunca (recenzia 47959268906).
+  await expect(page.locator('[data-ab="nivel-nou"]')).toBeDisabled();
+  await expect(page.locator('[data-ab="reducere-noua"]')).toBeDisabled();
+  await expect(nivel(page, 'pro').locator('[data-camp="nume-ro"]')).toBeDisabled();
+  await expect(nivel(page, 'pro').locator('[data-ab="scoate-nivel"]')).toBeDisabled();
   elibereaza();
   await page.unroute(citire);
   await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
   await expect(nivel(page, 'pro').locator('[data-camp="ordine"]')).toHaveValue('5');
+  // După citire, formularul se poate scrie din nou.
+  await expect(page.locator('[data-ab="nivel-nou"]')).toBeEnabled();
+  await expect(nivel(page, 'pro').locator('[data-camp="nume-ro"]')).toBeEnabled();
 });
 
 test('o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu numărul lor și ce pierd; nivelul nu se scoate', async ({ page }) => {
