@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **08.12, 18:02: unirile 185–186 în `main` și pe test** (`ade930a5`): 29.A↑f-3 și f-4, 21.B↑c-2. Nicio linie n-are acum
+  o felie raportată; frezele și atelierul așteaptă cuvântul owner-ului, Abonamentele au f-5 de pornit. La recenzie,
+  `baza` e `main`-ul adus în ramura liniei, nu felia dinainte (altfel diferența cuprinde și codul altor linii).
 - **08.12, 14:22: unirile 179–184 în `main`** (`f56efa47`): 29.A↑e-3, e-4, 3.Ya și 3.Yb (Easy 3Draw 18.67.0), 29.A↑f-1
   și f-2, 3.Bi (felia mea: `stripTypeScriptTypes` pe Node 26.14; Easy 3Draw 18.68.0), 21.B↑a–c. La linia Abonamentelor:
   29.A↑f-3 și f-4 (reparațiile recenziei veniturilor), la porți. Publicarea lui `f56efa47` pe test, pornită (serverul

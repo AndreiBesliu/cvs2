@@ -663,6 +663,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   pornirea, neschimbată. Recenzia (48058245978), un lucru important doar în probă (exportul cu analiza pornită nu se
   făcea) și două mărunțișuri (numărul T pe bandă, instanțele numărate o dată), întoarse liniei ca 21.B↑c-2. **La
   owner:** cele cinci întrebări din ADR 0393; harta pe planșă și prea îngustul pe reliefuri (§6).
+  **21.B↑c-2** gata pe 08.12, unită în `main` pe 08.12 (`ade930a5`, PR-ul `AndreiBesliu/cvs2#170`), reparațiile
+  recenziei lui 21.B↑a–c: proba e2e exportă și cu analiza pornită (același G-code, octet cu octet), apoi trece finisarea
+  de la T2 la T7 și exportă din nou; cheia judecății ține frezele văzute cu T-ul lor (`cheieDeJudecat`), deci banda
+  spune T-ul de acum, iar masca se refolosește; numerele se adună pe instanțe, cum spunea ADR 0393 (masca rămâne una pe
+  piesă și nod; frezele, o dată; funcțiile pure în `src/app/inaccesibileCalcul.ts`). Otrăvurile `21.B-c2` 13 / 13;
+  `21.B-c` 22 / 22, din nou. Recenzia (48098117286, 0,56 $): un mărunțiș („fără un calcul nou” la schimbarea T-ului,
+  nedovedit de probă), pentru felia următoare. Nimic pe server; documentul rămâne v42.
   **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
   unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
   judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
@@ -768,6 +775,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   după nume, deci nivelurile ieșeau alfabetic, nu în ordinea catalogului; „1 abonamente”, cu proba care cerea textul
   greșit. Făcute de linie ca 29.A↑f-4, pe ramură, cu 29.A↑f-3 (Diagnoza Stripe), la porți. **La publicare, serverul
   pleacă întâi** (`agregaVenituri`, regulile `venituriZi`, indexul TTL).
+  **29.A↑f-3 (Diagnoza Stripe, ADR 0400 §E 14) și 29.A↑f-4 (reparațiile recenziei veniturilor)** gata pe 08.12, unite în
+  `main` pe 08.12 (`828f0b82`, de pe `wip/29.A-f`, PR-ul `#165`). **f-3:** webhook-ul ține în `stripeDiagnoza/webhook`
+  ultimul eveniment cu semnătura bună (clipa, felul, rezultatul, modul din `livemode`) și clipa ultimului refuz pe
+  fiecare motiv, fără conturi și fără id-uri Stripe; refuzurile se scriu cel mult o dată pe minut pe instanță; fila
+  Diagnoză arată webhook-ul din ultimele 24 h, refuzurile recente și cheia față de instanță; regula dă doar citirea, cu
+  `diagnoza.citeste`. **f-4:** jobul scrie și `ordineNiveluri` (ordinea catalogului), iar fila Venituri așază nivelurile
+  după ea (un nivel din afara ei, sau o zi veche fără ea, vine după nume); pluralul („un abonament e…”, „20 de
+  abonamente sunt…”); ziua stricată din proba e2e e acum ziua de azi. Otrăvurile `29.A-f3` 14 / 14 și `29.A-f4` 7 / 7.
+  `/admin` 151,3 → 152,9 / 200 kB. Recenzia (48081483086, 0,71 $): nimic important; două mărunțișuri (comparația probei
+  e2e pe `zi(31)`, care după trecerea la ora de iarnă cade, câteva nopți pe an, după limită; `eveniment` numit greșit
+  refuz dinaintea semnăturii), pentru f-5. Rămân pe linie: f-5 (fila Utilizatori), „diferit de catalog” și listele
+  plăților, 29.A↑g, 29.A↑b-3 (după cheile owner-ului).
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -3056,6 +3075,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 08.12.2026, după-amiaza (unirile 185–186 din cloud): **Diagnoza Stripe și reparațiile veniturilor (29.A↑f-3, f-4) și
+  reparațiile zonelor inaccesibile (21.B↑c-2), unite în `main`** (sesiunea principală, `unire-0812j` ⊂ `k`). **185**
+  (`824c5c2b`, PR-ul `#165`), unită în `828f0b82`; **186** (`edafddba`, PR-ul `#170`), în `ade930a5`. Porțile:
+  completele 48068046806 (185) și 48076703208 (stiva 185–186), verzi; ultimul: unit 12 458 (12 446 trecute, 12 sărite pe
+  Linux, 0 căzute), e2e 1 304 / 1 304 și edge-timp 5 / 5, funcțiile pe emulatoare 212 / 212, paginile 78 / 78; pornirea
+  116,0 kB (cu ușa și cu Atelierul 122,9 / 125), totalul 1 131,2 / 1 200, `/admin` 152,9 / 200. Recenziile: f-3…f-4
+  (48081483086) și 21.B↑c-2 (48098117286), fără nimic important, cu mărunțișurile trimise liniilor. Pe test din 08.12,
+  după-amiaza (`ade930a5`, serverul întâi: `stripeWebhook`, `agregaVenituri`, regulile), proba de fum bună. **La
+  owner:** lista, neschimbată.
 - 08.12.2026, la prânz (unirile 179–184 din cloud): **reparațiile panoului „Abonamentul…” (29.A↑e-3, e-4), veniturile
   (29.A↑f-1, f-2), macaraua pe șenile din Easy 3Draw (3.Ya, 3.Yb), sursele extensiilor la fel pe orice Node (3.Bi, Easy
   3Draw 18.68.0) și zonele inaccesibile ale unui model 3D (21.B↑a–c), unite în `main`** (sesiunea principală,
