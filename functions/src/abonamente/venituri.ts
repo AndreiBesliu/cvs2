@@ -47,7 +47,7 @@ export async function agregaVenituri(db: Firestore, acum: Date, instanta: Instan
     schema: 1, zi, ...sume, sarite, catalog: catalog?.versiune ?? null, mod: instanta === 'live' ? 'live' : 'test',
     // Numele nivelurilor, pentru fila Venituri (cine o citește nu citește catalogul, închis clientului).
     numeNiveluri: Object.fromEntries((catalog?.niveluri ?? []).map((n) => [n.id, { ro: n.nume.ro, en: n.nume.en }])),
-    // Ordinea catalogului, scrisă explicit: o hartă citită din Firestore își are cheile sortate după nume (29.A↑f-4).
+    // Ordinea catalogului, scrisă explicit: ordinea cheilor unei hărți citite din Firestore nu e garantată (29.A↑f-4).
     ordineNiveluri: Object.keys(sume.peNivel),
     calculatLa: Timestamp.fromDate(acum), expiraLa: Timestamp.fromMillis(acum.getTime() + ZILE_PASTRARE_VENITURI * ZI_MS),
   });

@@ -57,7 +57,7 @@ export function sumeZiDin(x: unknown): SumeZi | null {
     if (!obiect(n) || !CAMPURI_NIVEL.every((c) => natural(n[c]))) return null;
     peNivel.push({ id, ...(Object.fromEntries(CAMPURI_NIVEL.map((c) => [c, n[c]])) as NivelZi) });
   }
-  // Ordinea catalogului, scrisă de job (`ordineNiveluri`): cheile unei hărți citite din Firestore vin sortate după nume. Un nivel
+  // Ordinea catalogului, scrisă de job (`ordineNiveluri`): ordinea cheilor unei hărți citite din Firestore nu e garantată. Un nivel
   // lipsă din ordine (sau o ordine stricată), după cele din ordine, după nume (29.A↑f-4).
   const ord = Array.isArray(x['ordineNiveluri']) ? x['ordineNiveluri'].filter((v): v is string => typeof v === 'string') : [];
   const loc = (id: string): number => { const i = ord.indexOf(id); return i < 0 ? ord.length : i; };

@@ -86,7 +86,7 @@ felia aceasta.
 - **08.12: 29.A↑f-2 gata** (pe `wip/29.A-f`): fila Venituri din `/admin` (cifrele ultimei zile, diferența față de acum 30 de
   zile, nivelurile cu numele din catalog, „MOD DE TEST”, linkul Stripe); otrăvurile `29.A-f2`, 14 / 14.
 - **08.12: 29.A↑f-4 gata** (pe `wip/29.A-f`): reparațiile recenziei 48051556799 a lui f-1 + f-2: ordinea catalogului scrisă
-  de job și citită de filă, pluralul abonamentelor din afara catalogului, ziua stricată pe ultima zi; otrăvurile `29.A-f4`.
+  de job și citită de filă, pluralul abonamentelor din afara catalogului, ziua stricată pe ultima zi; otrăvurile `29.A-f4`, 7 / 7.
 - **08.12: 29.A↑f-3 gata** (pe `wip/29.A-f`): Diagnoza Stripe (webhook-ul ține ultimul eveniment și refuzurile în
   `stripeDiagnoza/webhook`; fila Diagnoză: webhook-ul în 24 h, refuzurile, cheia față de instanță); otrăvurile `29.A-f3`, 14 / 14.
 

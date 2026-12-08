@@ -78,7 +78,7 @@ test('linkul spre panoul Stripe: al modului de test sau al celui live', () => {
 
 test('nivelurile în ordinea catalogului scrisă de job, nu în ordinea cheilor din Firestore (29.A↑f-4, recenzia 48051556799)', () => {
   const n = (mrr: number) => ({ activi: 1, inProba: 0, esuate: 0, anulateLaCapat: 0, lunar: 1, anual: 0, mrr });
-  // Cum vine din Firestore: cheile hărții sortate după nume.
+  // Cum poate veni din Firestore: cheile hărții sortate după nume (ordinea lor nu e garantată).
   const peNivel = { atelier: n(4999), hobby: n(999), pro: n(1999) };
   const s = sumeZiDin(zi('2026-12-08', { peNivel, numeNiveluri: {}, ordineNiveluri: ['hobby', 'pro', 'atelier'] }))!;
   assert.deepEqual(randuriNiveluri(s, 'ro').map((r) => r.id), ['hobby', 'pro', 'atelier']);

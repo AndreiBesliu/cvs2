@@ -57,7 +57,7 @@ test('sumele zilei rulării, din abonamentele conturilor: MRR, ARPU, pe niveluri
   );
   assert.deepEqual(d?.['numeNiveluri'], { hobby: { ro: 'Hobby', en: 'Hobby' }, pro: { ro: 'Pro', en: 'Pro' }, atelier: { ro: 'Atelier', en: 'Workshop' } });
   assert.deepEqual((d?.['peNivel'] as Record<string, unknown>)['pro'], { activi: 1, inProba: 1, esuate: 0, anulateLaCapat: 1, lunar: 0, anual: 1, mrr: 1658 });
-  // Clientul adminului (Firestore Lite) primește cheile hărții sortate după nume: ordinea catalogului se scrie explicit (29.A↑f-4).
+  // Ordinea cheilor unei hărți din Firestore nu e garantată: ordinea catalogului se scrie explicit (29.A↑f-4).
   assert.deepEqual(d?.['ordineNiveluri'], ['hobby', 'pro', 'atelier']);
   assert.equal((d?.['calculatLa'] as Timestamp).toMillis(), ACUM.getTime());
   assert.equal((d?.['expiraLa'] as Timestamp).toMillis(), ACUM.getTime() + 730 * ZI);

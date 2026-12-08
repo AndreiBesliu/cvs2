@@ -640,8 +640,9 @@ Felia ia numărul 4 (id-urile feliilor au doar cifre după cratimă), deci fila 
 
 Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
 
-- **Nivelurile nu ieșeau în ordinea catalogului.** Jobul scria `peNivel` ca hartă, iar clientul adminului (Firestore Lite)
-  primește cheile unei hărți sortate după nume: fila arăta Atelier, Hobby, Pro. Acum jobul scrie și `ordineNiveluri` (id-urile,
+- **Nivelurile nu ieșeau în ordinea catalogului.** Jobul scria `peNivel` ca hartă, iar fila lua ordinea cheilor ei, care nu
+  e garantată (după recenzie, Firestore le întoarce sortate după nume, deci Atelier, Hobby, Pro; emulatorul le-a păstrat în
+  ordinea scrierii). Acum jobul scrie și `ordineNiveluri` (id-urile,
   în ordinea catalogului), iar fila le așază după ea; un nivel lipsă din ordine (sau o ordine stricată, o zi de dinainte) vine
   după cele din ordine, după nume.
 - **„1 abonamente sunt…”:** textul abonamentelor din afara catalogului are acum pluralul limbii („Un abonament e…”, „2

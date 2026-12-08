@@ -71,7 +71,7 @@ async function sume(z: string, d: Record<string, unknown>): Promise<void> {
 test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zile, nivelurile, „MOD DE TEST”', async ({ page }) => {
   test.setTimeout(90_000);
   // Ieri (ultima zi bună): 2 Pro lunare (19,99) + 1 Hobby anual (99,99): MRR 3998 + 833 = 4831, 3 plătitori, ARPU 1610; Atelier
-  // fără plătitori. Cheile hărții vin din Firestore sortate după nume (atelier, hobby, pro): ordinea catalogului e scrisă de job.
+  // fără plătitori. Ordinea cheilor hărții nu e garantată: ordinea catalogului e scrisă de job.
   await sume(zi(1), {
     mrr: 4831, arpu: 1610, platitori: 3, inProba: 2, esuate: 1, anulateLaCapat: 1, incheiate: 4, necunoscute: 1,
     // Cheile scrise în altă ordine decât a catalogului (și decât a numelor): fila le așază după `ordineNiveluri`.
