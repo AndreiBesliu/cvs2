@@ -11,15 +11,15 @@ def o(id, fis, vechi, nou, set, ce):
 
 FP = 'src/app/abonamentPanou.ts'
 
-o('Q00', FP, "  const d = dreptLaZi(drept, acum);", "  const d = dreptLaZi(drept, acum);\n  const nefolositQ = 1; void nefolositQ;", 'u',
+o('Q00', FP, "  const d = dreptLaZi(drept, acum);\n  return d.plan !== 'abonament'", "  const d = dreptLaZi(drept, acum);\n  const nefolositQ = 1; void nefolositQ;\n  return d.plan !== 'abonament'", 'u',
   'martorul (trebuie să scape)')
-o('Q01', FP, "  const d = dreptLaZi(drept, acum);", "  const d = drept;", 'u',
+o('Q01', FP, "  const d = dreptLaZi(drept, acum);\n  return d.plan !== 'abonament'", "  const d = drept;\n  return d.plan !== 'abonament'", 'u',
   'dreptul judecat așa cum e ținut (cazul recenziei: același nivel, expirat local, fără reconfirmare)')
-o('Q02', FP, "  const d = dreptLaZi(drept, acum);", "  const d = drept.pana !== null && acum >= drept.pana ? dreptLaZi(drept, acum) : drept;", 'u',
+o('Q02', FP, "  const d = dreptLaZi(drept, acum);\n  return d.plan !== 'abonament'", "  const d = drept.pana !== null && acum >= drept.pana ? dreptLaZi(drept, acum) : drept;\n  return d.plan !== 'abonament'", 'u',
   'doar grația trecută, nu și zilele offline depășite')
-o('Q03', FP, "  const d = dreptLaZi(drept, acum);", "  const d = dreptLaZi({ ...drept, pana: null }, acum);", 'u',
+o('Q03', FP, "  const d = dreptLaZi(drept, acum);\n  return d.plan !== 'abonament'", "  const d = dreptLaZi({ ...drept, pana: null }, acum);\n  return d.plan !== 'abonament'", 'u',
   'doar zilele offline, nu și grația trecută')
-o('Q04', FP, "  const d = dreptLaZi(drept, acum);", "  const d = dreptLaZi(drept, acum + 86_400_000);", 'u',
+o('Q04', FP, "  const d = dreptLaZi(drept, acum);\n  return d.plan !== 'abonament'", "  const d = dreptLaZi(drept, acum + 86_400_000);\n  return d.plan !== 'abonament'", 'u',
   'judecat cu o zi înainte (pragul zilelor offline mutat)')
 
 SETURI = {
