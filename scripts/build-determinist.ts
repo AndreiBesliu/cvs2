@@ -100,6 +100,12 @@ const PLAFON_CONT_KB = 32;
 const BUCATA_UTILIZARE = /^assets\/FilaUtilizare-[^/]+\.js$/;
 const PLAFON_UTILIZARE_KB = 25;
 /**
+ * Panoul „Abonamentul” (ADR 0400 §F 15, felia 29.A↑e): o bucată a lui, adusă din meniul contului, doar online, cu plafonul lui,
+ * în afara totalului; cererile pleacă prin bucata contului (ea are Firebase).
+ */
+const BUCATA_ABONAMENT = /^assets\/PanouAbonament-[^/]+\.js$/;
+const PLAFON_ABONAMENT_KB = 10;
+/**
  * Raportorul de erori (ADR 0043): bucata la cerere cu Firebase-ul ei (17,5 kB după recenzia 3.2), descărcată la prima
  * eroare. Nu numără `enterprise.js` (reCAPTCHA, terț), adus în plus pe o instanță cu App Check.
  */
@@ -220,6 +226,8 @@ let bucatiSugestie = 0;
 let cont = 0;
 let bucatiCont = 0;
 let utilizare = 0;
+let abonament = 0;
+let bucatiAbonament = 0;
 let bucatiUtilizare = 0;
 /** Fiecare bucată JavaScript (calea din `dist/`, ca în `index.html`), cu mărimea ei gzip. */
 const bucati = new Map<string, number>();
@@ -273,6 +281,15 @@ for (const p of fisiere('.tmp/build-1')) {
     }
     continue;
   }
+  if (BUCATA_ABONAMENT.test(rel)) {
+    abonament += kb;
+    bucatiAbonament++;
+    if (laPornire.has(rel)) {
+      console.error(`${rel}: panoul abonamentului a ajuns în pachetul de pornire.`);
+      process.exit(1);
+    }
+    continue;
+  }
   if (BUCATA_UTILIZARE.test(rel)) {
     utilizare += kb;
     bucatiUtilizare++;
@@ -301,6 +318,11 @@ if (bucatiSugestie !== 3) {
 if (bucatiCont !== 2) {
   // Altă împărțire (o bucată nouă, comună cu aplicația) ar ieși din plafonul contului și ar intra în total, tăcut.
   console.error(`Contul trebuie să fie exact două bucăți (PanouCont, contEditor; ADR 0116); găsite: ${bucatiCont}.`);
+  process.exit(1);
+}
+if (bucatiAbonament !== 1) {
+  // Fără bucata lui, panoul s-ar număra în total sau în altă bucată la cerere: măsurătoarea ar minți.
+  console.error(`Panoul abonamentului trebuie să fie exact o bucată separată (PanouAbonament-*.js, ADR 0400 §F 15); găsite: ${bucatiAbonament}.`);
   process.exit(1);
 }
 if (bucatiUtilizare !== 1) {
@@ -804,7 +826,7 @@ if (!cod(inregistrare).includes('/sw.js')) {
 const kbRaportorPornire = await kbModul(RAPORTOR_PORNIRE);
 console.log(`Build determinist: ${a.size} fișiere, identice în două build-uri.`);
 console.log(`O versiune nouă schimbă doar ${schimbateDeVersiune.join(' și ')} (harta importurilor, ADR 0098): ${traduceri.length} bucăți pomenite după nume stabile.`);
-console.log(`JavaScript gzip la pornire: ${pornire.toFixed(1)} kB, cu dicționarul limbii active (date, ${kbLimba.toFixed(1)} kB) (plafon ${PLAFON_PORNIRE_KB}); total: ${total.toFixed(1)} kB (plafon ${PLAFON_TOTAL_KB}); /admin: ${admin.toFixed(1)} kB (plafon ${PLAFON_ADMIN_KB}); testul pas cu pas: ${testPasCuPas.toFixed(1)} kB (plafon ${PLAFON_TEST_KB}, doar online); mașina simulată: ${simulata.toFixed(1)} kB (plafon ${PLAFON_SIMULATA_KB}, doar online); sugestia din editor: ${sugestie.toFixed(1)} kB (plafon ${PLAFON_SUGESTIE_KB}, doar online); contul: ${cont.toFixed(1)} kB (plafon ${PLAFON_CONT_KB}, doar online); fila Utilizare: ${utilizare.toFixed(1)} kB (plafon ${PLAFON_UTILIZARE_KB}, doar online).`);
+console.log(`JavaScript gzip la pornire: ${pornire.toFixed(1)} kB, cu dicționarul limbii active (date, ${kbLimba.toFixed(1)} kB) (plafon ${PLAFON_PORNIRE_KB}); total: ${total.toFixed(1)} kB (plafon ${PLAFON_TOTAL_KB}); /admin: ${admin.toFixed(1)} kB (plafon ${PLAFON_ADMIN_KB}); testul pas cu pas: ${testPasCuPas.toFixed(1)} kB (plafon ${PLAFON_TEST_KB}, doar online); mașina simulată: ${simulata.toFixed(1)} kB (plafon ${PLAFON_SIMULATA_KB}, doar online); sugestia din editor: ${sugestie.toFixed(1)} kB (plafon ${PLAFON_SUGESTIE_KB}, doar online); contul: ${cont.toFixed(1)} kB (plafon ${PLAFON_CONT_KB}, doar online); fila Utilizare: ${utilizare.toFixed(1)} kB (plafon ${PLAFON_UTILIZARE_KB}, doar online); abonamentul: ${abonament.toFixed(1)} kB (plafon ${PLAFON_ABONAMENT_KB}, doar online).`);
 console.log(`Raportorul de erori: în pornire ${kbRaportorPornire.toFixed(2)} kB (plafon ${PLAFON_RAPORTOR_PORNIRE_KB}); la cerere, la prima eroare: ${kbRaportor.toFixed(1)} kB (plafon ${PLAFON_RAPORTOR_KB}) (${inchidere(raportor).map((r) => r.replace('assets/', '')).join(', ')}).`);
 console.log(`Workerul PWA: sw.js ${gz('.tmp/build-1/sw.js').toFixed(1)} kB; precache ${manifest.size} fișiere, ${kbPrecache.toFixed(1)} kB gzip (fără ${[...a.keys()].filter((f) => !inPrecache(f) && !f.startsWith(`${DIR_DOCUMENTATIE}/`) && !f.startsWith(`${DIR_BIBLIOTECA}/`)).join(', ')}, ${DIR_DOCUMENTATIE}/, ${fisiereDoc.length} fișiere, și ${DIR_BIBLIOTECA}/).`);
 console.log(`Biblioteca extensiilor (doar online, la instalare; ADR 0230): ${catalogBiblioteca.catalog.extensii.map((r) => `${r.nume} ${r.versiune}, ${(r.octeti / 1024).toFixed(1)} kB`).join('; ')}; catalogul ${(statSync(join('.tmp/build-1', FISIER_CATALOG_BIBLIOTECA)).size / 1024).toFixed(1)} kB; semnele și capturile (ADR 0231), ${imaginiBiblioteca.length} fișiere, ${(imaginiBiblioteca.reduce((n, i) => n + i.octeti, 0) / 1024).toFixed(1)} kB.`);
@@ -830,7 +852,7 @@ if (kbRaportorPornire > PLAFON_RAPORTOR_PORNIRE_KB || kbRaportor > PLAFON_RAPORT
   process.exit(1);
 }
 if (pornire > PLAFON_PORNIRE_KB || total > PLAFON_TOTAL_KB || admin > PLAFON_ADMIN_KB || testPasCuPas > PLAFON_TEST_KB || simulata > PLAFON_SIMULATA_KB
-  || sugestie > PLAFON_SUGESTIE_KB || cont > PLAFON_CONT_KB || utilizare > PLAFON_UTILIZARE_KB) {
+  || sugestie > PLAFON_SUGESTIE_KB || cont > PLAFON_CONT_KB || utilizare > PLAFON_UTILIZARE_KB || abonament > PLAFON_ABONAMENT_KB) {
   console.error('Mărimea pachetului trece de plafon.');
   process.exit(1);
 }

@@ -29,11 +29,11 @@ test('rândurile: logarea sau panoul contului, raportările cu contul deschis, f
   const ana = cu(drept('proba', ACUM + 5 * ZI_MS));
   assert.deepEqual(randuriMeniuCont(null, false), ['intra', 'proiecte', 'freze', 'manual', 'aspect', 'setari']);
   assert.deepEqual(randuriMeniuCont(null, true), ['intra', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'sugestie']);
-  assert.deepEqual(randuriMeniuCont(ana, false), ['cont', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', null, 'iesi']);
-  assert.deepEqual(randuriMeniuCont(ana, true), ['cont', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', 'sugestie', null, 'iesi']);
+  assert.deepEqual(randuriMeniuCont(ana, false), ['cont', 'abonament', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', null, 'iesi']);
+  assert.deepEqual(randuriMeniuCont(ana, true), ['cont', 'abonament', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', 'sugestie', null, 'iesi']);
   // Și cu proba încheiată sau contul dezactivat, raportarea rămâne: serverul o cere doar contul deschis.
   for (const d of [drept('proba', ACUM - 1), drept('dezactivat', null)]) {
-    assert.deepEqual(randuriMeniuCont(cu(d), false), ['cont', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', null, 'iesi']);
+    assert.deepEqual(randuriMeniuCont(cu(d), false), ['cont', 'abonament', 'raportari', 'proiecte', 'freze', 'manual', 'aspect', 'setari', 'raporteaza', null, 'iesi']);
   }
   // Cu adresa neconfirmată (încă fără drept) contul e ținut, deci se poate ieși din el, dar nu se raportează.
   assert.deepEqual(randuriMeniuCont(cu(null, 'andrei@exemplu.ro'), false), ['cont', 'proiecte', 'freze', 'manual', 'aspect', 'setari', null, 'iesi']);

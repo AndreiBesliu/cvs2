@@ -113,7 +113,7 @@ test('cu un cont ținut: inițialele și numele pe buton; în meniu numele, prob
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] strong')).toHaveText('Ana');
   await expect(meniu.locator('[data-testid="meniu-cont-cap"] span')).toHaveText('Proba: încă 10 zile');
   await expect(meniu.locator('[role="menuitem"] > span')).toHaveText([
-    'Contul meu…', 'Raportările mele', 'Proiectele…', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Raportează o problemă…', 'Trimite o sugestie…',
+    'Contul meu…', 'Abonamentul…', 'Raportările mele', 'Proiectele…', 'Frezele mele…', 'Manualul', 'Aspectul…', 'Setări…', 'Raportează o problemă…', 'Trimite o sugestie…',
     'Ieși din cont',
   ]);
   await expect(meniu.locator('[role="separator"]')).toHaveCount(1);

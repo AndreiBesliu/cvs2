@@ -3135,6 +3135,12 @@ manualul”), deschide meniul contului. Logat, butonul arată inițialele și pr
 azi, cu zilele de probă rămase; fără cont, „Nu ești logat”. Rândurile:
 
 - **Contul meu…** (logat) sau **Intră sau creează cont…** (fără cont) deschide panoul contului, de mai jos;
+- **Abonamentul…** (cu contul deschis) deschide panoul abonamentului: planul de acum (proba cu zilele rămase, nivelul, data
+  reînnoirii sau a sfârșitului, plata eșuată și până când mai ține), planurile de vânzare cu ce conțin, cu prețul lunar sau
+  anual, **Alege** (plata, la Stripe) și **Gestionează plata și facturile** (cardul, facturile, schimbarea planului,
+  anularea, tot la Stripe). Cât plata e de probă, panoul spune **MOD DE TEST**: se plătește cu cardurile de test ale Stripe
+  și nu se încasează nimic. Unde plata nu e pornită încă, panoul spune „Plata vine în curând”, iar proba și planurile date
+  de echipă merg mai departe. Panoul cere internet;
 - **Raportările mele** (cu contul deschis) arată raportările tale, cele mai noi întâi, cu starea lor (trimisă, în lucru,
   rezolvată) și răspunsurile echipei, mai jos;
 - **Manualul** (`F1`) deschide manualul acesta;

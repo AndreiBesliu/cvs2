@@ -511,3 +511,34 @@ Recenzia 47930612569 a găsit două lucruri importante și două mărunțișuri,
   `useMesajDupaCitire`): până atunci butonul rămâne oprit, iar ce s-ar scrie nu mai e aruncat de citire. Proba din browser a
   arătat și pierderea: un nivel nou adăugat după mesaj, dar înaintea citirii, dispărea.
 
+## Mărunțișurile recenziei lui 29.A↑d-2 (29.A↑d-3, 08.12)
+
+Recenzia 47959268906 a găsit două mărunțișuri, reparate aici, cu probele întâi:
+
+- **Ordinea unui nivel nou.** Se lua din ordinea citită, nu din câmpul „Ordinea” (text din 29.A↑d-2): cu Atelier schimbat la 10,
+  un nivel nou primea 4, nu 11. Acum se ia din câmpuri; un câmp de neînțeles ia ordinea citită a rândului.
+- **Pierderea de la salvare, închisă de-a binelea.** Secțiunea de mai sus promitea că ce s-ar scrie nu mai e aruncat de citire,
+  dar cât timp citirea de după era ținută erau oprite doar „Salvează” și „Renunță”: un „Nivel nou” apărea, apoi dispărea la
+  sosirea citirii. Acum, cât salvarea e în curs, tot formularul e oprit (un `fieldset` cu `disabled`: câmpurile, „Nivel nou”,
+  „Reducere nouă”, „Scoate”) și „Pornește de la catalogul de pornire”; după citire, se scrie din nou.
+
+## Implementarea (29.A↑e-1, 08.12)
+
+Panoul „Abonamentul…” din editor (§D 10–11), ca bucată la cerere, doar online (`PanouAbonament`, plafonul ei 10 kB; măsurat
+2,5 kB), deschis din meniul contului, după „Contul meu…”, doar cu contul deschis:
+
+- **Linia planului** (pură, `src/app/abonamentPanou.ts`): proba cu zilele rămase, proba încheiată, gratuitul, personalul și
+  contul dezactivat (înaintea oricărui abonament, ca pe server, §C 7); reînnoirea sau „se încheie” cu data, în ora României;
+  plata eșuată cu sfârșitul grației (din drept), iar după grație „plata a eșuat”; o stare Stripe fără drept, „oprit”.
+- **Nivelurile vizibile** din catalog, cu prețul lunar sau anual (comutatorul), capabilitățile și „Alege”, care cere plata și
+  duce la adresa Checkout dată de server. Nivelul omului e marcat.
+- **Ce se poate apăsa:** fără Stripe (ca pe live până la CAEN, Q5 a), „Plata vine în curând”, fără butoane; cu un abonament
+  care încă există în Stripe, doar portalul (serverul n-ar da a doua plată, §B 4); personalul și un cont dezactivat, nimic.
+  Pe test, „MOD DE TEST” deasupra.
+- **Acțiunea `catalog` a callable-ului spune acum și abonamentul contului și dacă are portal** (`abonament`, `portal` în
+  `RaspunsCatalogCont`): portalul doar cu Stripe și cu un client Stripe ținut în cont. La publicare, serverul pleacă întâi.
+- Regula „abonamentul încă există în Stripe” stă în `shared/abonamentStare.ts`, fără importuri: din `shared/abonamente.ts`, panoul
+  ar fi făcut o bucată comună cu `/admin`.
+
+Rămân pentru 29.A↑e-2: butoanele oprite din cauza dreptului (exportul G-code, senderul) spun de ce și duc în panou;
+întoarcerea din Checkout (`?abonament=platit`), cu contul reconfirmat.

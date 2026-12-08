@@ -999,6 +999,7 @@ export const roEditare = {
   'editare.cont.iesi': 'Ieși din cont',
   'editare.cont.aspect': 'Aspectul…',
   'editare.cont.freze': 'Frezele mele…',
+  'editare.cont.abonament': 'Abonamentul…',
   'editare.cont.proiecte': 'Proiectele…',
   'editare.cont.nelogat': 'Nu ești logat',
   'editare.cont.proba-noua': {

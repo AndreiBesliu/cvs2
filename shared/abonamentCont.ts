@@ -1,5 +1,5 @@
 import type { Capabilitate } from './capabilitati.ts';
-import type { Perioada, Text2 } from './abonamente.ts';
+import type { Abonament, Perioada, Text2 } from './abonamente.ts';
 import { RE_NIVEL } from './conturi.ts';
 
 /**
@@ -27,7 +27,18 @@ export type NivelAfisat = {
 /** `test`: plata merge, cu cardurile de test; `live`: plata adevărată; `indisponibila`: „Plata vine în curând” (Q5 a). */
 export type FelPlata = 'test' | 'live' | 'indisponibila';
 
-export type RaspunsCatalogCont = { readonly ok: true; readonly niveluri: readonly NivelAfisat[]; readonly plata: FelPlata };
+export type RaspunsCatalogCont = {
+  readonly ok: true;
+  readonly niveluri: readonly NivelAfisat[];
+  readonly plata: FelPlata;
+  /**
+   * Abonamentul contului, cum îl ține webhook-ul (nivelul, perioada, starea Stripe, capetele perioadei, anularea la capăt),
+   * pentru panou: plata eșuată, data reînnoirii sau a sfârșitului (felia 29.A↑e). Fără id-urile Stripe; null fără unul.
+   */
+  readonly abonament: Abonament | null;
+  /** Contul are un client Stripe și Stripe e pornit: „Gestionează plata și facturile” deschide portalul. */
+  readonly portal: boolean;
+};
 
 /** Adresa la care merge omul: sesiunea Checkout sau, pentru un cont care are deja un abonament, portalul. */
 export type RaspunsPlata = { readonly ok: true; readonly fel: 'checkout' | 'portal'; readonly url: string };

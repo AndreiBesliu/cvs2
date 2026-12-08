@@ -68,5 +68,10 @@ felia aceasta.
 - **07.12: 29.A↑d-2 gata**: reparațiile recenziei 47930612569 (cheile rândurilor noi unice, pluralul abonaților, „Ordinea”
   și „Luni” golibile, „Salvează” oprit până la citirea de după); otrăvurile `29.A-d2`, 12 / 12.
 
-Urmează 29.A↑e (panoul „Abonamentul…” în editor), apoi 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
+- **08.12: 29.A↑d-3 gata**: mărunțișurile recenziei 47959268906 (ordinea nivelului nou din câmpuri, formularul oprit cât se
+  salvează); otrăvurile `29.A-d3`, 3 / 3.
+- **08.12: 29.A↑e-1 gata**: panoul „Abonamentul…” din editor (linia planului, nivelurile cu prețul lunar / anual, „Alege”,
+  portalul, plata în curând), catalogul care spune abonamentul și portalul contului; otrăvurile `29.A-e1`, 12 / 12.
+
+Urmează 29.A↑e-2 (butoanele oprite duc în panou, întoarcerea din Checkout), apoi 29.A↑f–g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
 de test ale owner-ului.

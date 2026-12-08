@@ -37,8 +37,8 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
   const [rev, setRev] = useState(0);
   const [formular, setFormular] = useState<Formular | null>(null);
   const [lucru, setLucru] = useState<Lucru>({ faza: 'liber' });
-  // Mesajul salvării vine abia cu citirea de după: până atunci „Salvează” rămâne oprit, iar ce s-ar scrie în formular ar fi
-  // aruncat de citire (recenzia 47930612569; tiparul din 3.At).
+  // Mesajul salvării vine abia cu citirea de după: până atunci „Salvează” rămâne oprit, iar câmpurile și butoanele de adăugare
+  // sunt oprite (fieldset), fiindcă citirea înlocuiește formularul (recenziile 47930612569 și 47959268906; tiparul din 3.At).
   const dupa = useMesajDupaCitire((mesaj) => { setLucru({ faza: 'gata', mesaj }); });
   useEffect(() => {
     let viu = true;
@@ -99,10 +99,12 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
       {formular === null ? (
         <div className="admin-gol" data-ab="fara-catalog">
           <strong>{t('admin.ab.fara-catalog')}</strong>
-          <button type="button" data-ab="porneste" onClick={() => { pune(formularDin(CATALOG_PORNIRE, limba)); }}>{t('admin.ab.porneste')}</button>
+          <button type="button" data-ab="porneste" disabled={ocupat} onClick={() => { pune(formularDin(CATALOG_PORNIRE, limba)); }}>{t('admin.ab.porneste')}</button>
         </div>
       ) : (
         <>
+          {/* Cât se salvează și se recitește, formularul nu se poate scrie: citirea de după l-ar înlocui (recenzia 47959268906). */}
+          <fieldset className="ab-formular" disabled={ocupat} data-ab="formular">
           <h3>{t('admin.ab.niveluri')}</h3>
           {formular.niveluri.map((n) => (
             <CardNivel key={n.cheie} n={n} abonati={r.abonati[n.nivel.id] ?? 0} greseli={rezultat !== null && !rezultat.ok ? rezultat.greseli.campuri[n.cheie] ?? [] : []}
@@ -119,6 +121,7 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
               scoate={() => { pune({ ...formular, reduceri: formular.reduceri.filter((z) => z.cheie !== x.cheie) }); }} />
           ))}
           <button type="button" data-ab="reducere-noua" onClick={() => { pune(cuReducereNoua(formular)); }}>{t('admin.ab.reducere-noua')}</button>
+          </fieldset>
           {rezultat !== null && !rezultat.ok && rezultat.greseli.probleme.length > 0 ? (
             <ul className="admin-eroare" data-ab="probleme">
               {rezultat.greseli.probleme.map((p) => <li key={p} data-problema={p}>{textProblema(p)}</li>)}

@@ -13,3 +13,4 @@
 .ab-salveaza { margin-top: var(--sp-4); }
 .ab-istoric { border-collapse: collapse; }
 .ab-istoric th, .ab-istoric td { text-align: start; padding: var(--sp-1) var(--sp-4) var(--sp-1) 0; }
+.ab-formular { border: 0; margin: 0; padding: 0; min-inline-size: 0; }

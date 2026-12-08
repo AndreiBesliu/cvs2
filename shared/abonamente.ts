@@ -283,14 +283,9 @@ export function abonamentInVigoare(a: Abonament, zileGratie: number, acum: numbe
   return s !== null && acum < s;
 }
 
-/**
- * Abonamentul încă există în Stripe (poate reveni la plată): orice stare în afară de anulat și de expirat neplătit, chiar fără
- * drept acum (plata eșuată după grație, neplătit, în pauză). Un nivel cu astfel de abonați nu se șterge, iar schimbarea lui le
- * cere confirmarea (ADR 0400 §G 21): altfel, când plata reușește, abonatul plătește un nivel care nu mai e în catalog.
- */
-export function abonamentExistent(a: { readonly stare: string }): boolean {
-  return a.stare !== 'canceled' && a.stare !== 'incomplete_expired';
-}
+// Regula stă într-un modul al ei, fără alt cod: panoul „Abonamentul” din editor o ia de acolo (altfel bundlerul ar scoate tot
+// acest fișier într-o bucată comună cu `/admin`, felia 29.A↑e).
+export { abonamentExistent } from './abonamentStare.ts';
 
 export type IntrarePlan = {
   /** Planul ținut în `conturi/{uid}.plan`. */

@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Abonament } from '../../shared/abonamente.ts';
+import type { NivelAfisat, RaspunsCatalogCont } from '../../shared/abonamentCont.ts';
+import type { Drept } from '../../shared/conturi.ts';
+import { alegerea, dataText, liniaPlanului, pretText } from '../../src/app/abonamentPanou.ts';
+import { enAbonament } from '../../src/i18n/abonament.en.ts';
+import { roAbonament } from '../../src/i18n/abonament.ro.ts';
+import { adaugaMesaje } from '../../src/i18n/t.ts';
+
+/**
+ * Panoul „Abonamentul” (ADR 0400 §D, felia 29.A↑e), pe hârtie: prețul în euro în limba omului, linia planului de acum (proba,
+ * abonamentul cu reînnoirea, anularea la capăt, plata eșuată cu grația, oprit, încheiat; personalul și contul dezactivat
+ * înaintea abonamentului, ca pe server) și ce se poate apăsa (plata vine în curând, un abonament viu merge în portal).
+ */
+
+adaugaMesaje({ ro: roAbonament, en: enAbonament });
+
+const ZI = 86_400_000;
+const ACUM = Date.UTC(2026, 11, 8, 12, 0);
+const NIVELURI: readonly NivelAfisat[] = [
+  { id: 'hobby', nume: { ro: 'Hobby', en: 'Hobby' }, descriere: { ro: '', en: '' }, capabilitati: ['desen'], ordine: 1, preturi: { luna: 999, an: 9999 } },
+  { id: 'pro', nume: { ro: 'Pro', en: 'Pro' }, descriere: { ro: '', en: '' }, capabilitati: ['desen', 'cloud'], ordine: 2, preturi: { luna: 1999, an: 19900 } },
+];
+const drept = (plan: Drept['plan'], o: Partial<Drept> = {}): Drept => ({
+  plan, capabilitati: [], pana: null, calculatLa: ACUM - ZI, zileOffline: 7, ...o,
+});
+const ab = (o: Partial<Abonament> = {}): Abonament => ({
+  nivel: 'pro', perioada: 'an', stare: 'active', perioadaDe: ACUM - 30 * ZI, perioadaPana: Date.UTC(2027, 0, 15, 12), anulatLaCapat: false, ...o,
+});
+const raspuns = (o: Partial<RaspunsCatalogCont> = {}): RaspunsCatalogCont => ({ ok: true, niveluri: NIVELURI, plata: 'test', abonament: null, portal: false, ...o });
+
+test('prețul: cenții în euro, cu virgula și € după în română, cu € înainte în engleză; fără zecimale când nu sunt', () => {
+  assert.equal(pretText(999, 'ro'), '9,99 €');
+  assert.equal(pretText(19900, 'ro'), '199 €');
+  assert.equal(pretText(905, 'ro'), '9,05 €');
+  assert.equal(pretText(999, 'en'), '€9.99');
+  assert.equal(pretText(19900, 'en'), '€199');
+});
+
+test('data: ziua, luna în cuvinte, anul, în ora României', () => {
+  assert.equal(dataText(Date.UTC(2027, 0, 15, 12), 'ro'), '15 ianuarie 2027');
+  assert.equal(dataText(Date.UTC(2027, 0, 15, 12), 'en'), '15 January 2027');
+  // 23:30 UTC pe 31 decembrie e deja 1 ianuarie la București.
+  assert.equal(dataText(Date.UTC(2026, 11, 31, 23, 30), 'ro'), '1 ianuarie 2027');
+});
+
+test('linia planului: proba, proba încheiată, gratuitul, personalul și contul dezactivat (înaintea oricărui abonament)', () => {
+  assert.equal(liniaPlanului(drept('proba', { pana: ACUM + 3 * ZI }), null, NIVELURI, ACUM, 'ro'), 'Ești în proba gratuită: mai sunt 3 zile.');
+  assert.equal(liniaPlanului(drept('proba', { pana: ACUM + ZI }), null, NIVELURI, ACUM, 'ro'), 'Ești în proba gratuită: mai e o zi.');
+  assert.equal(liniaPlanului(drept('proba', { pana: ACUM + 3 * ZI }), null, NIVELURI, ACUM, 'en'), 'You are on the free trial: 3 days left.');
+  // Proba trecută (dreptul ținut, purtat ca expirat după data ei).
+  assert.match(liniaPlanului(drept('proba', { pana: ACUM - ZI }), null, NIVELURI, ACUM, 'ro'), /^Proba gratuită s-a încheiat/);
+  assert.equal(liniaPlanului(drept('gratuit'), null, NIVELURI, ACUM, 'ro'), 'Contul tău are planul gratuit.');
+  assert.equal(liniaPlanului(drept('personal'), ab(), NIVELURI, ACUM, 'ro'), 'Ești în echipă: ai totul.');
+  assert.equal(liniaPlanului(drept('dezactivat'), ab(), NIVELURI, ACUM, 'ro'), 'Contul tău e dezactivat.');
+  assert.match(liniaPlanului(null, null, NIVELURI, ACUM, 'ro'), /^Confirmă întâi adresa/);
+});
+
+test('linia planului cu un abonament: reînnoirea, anularea la capăt, plata eșuată cu grația, oprit, încheiat', () => {
+  const d = drept('abonament', { nivel: 'pro', pana: Date.UTC(2027, 0, 16, 12) });
+  assert.equal(liniaPlanului(d, ab(), NIVELURI, ACUM, 'ro'), 'Pro, anual: se reînnoiește pe 15 ianuarie 2027.');
+  assert.equal(liniaPlanului(d, ab({ perioada: 'luna', anulatLaCapat: true }), NIVELURI, ACUM, 'ro'), 'Pro, lunar: anulat, ține până pe 15 ianuarie 2027.');
+  assert.equal(liniaPlanului(d, ab({ stare: 'trialing' }), NIVELURI, ACUM, 'en'), 'Pro, yearly: renews on 15 January 2027.');
+  // Plata eșuată: data e sfârșitul grației, din drept, nu sfârșitul perioadei.
+  const gratie = drept('abonament', { nivel: 'pro', pana: ACUM + ZI });
+  assert.match(liniaPlanului(gratie, ab({ stare: 'past_due' }), NIVELURI, ACUM, 'ro'), /^Plata pentru Pro a eșuat\. .* până pe 9 decembrie 2026\.$/);
+  // Grația trecută: dreptul e deja expirat.
+  assert.match(liniaPlanului(drept('expirat', { nivel: 'pro' }), ab({ stare: 'past_due' }), NIVELURI, ACUM, 'ro'), /grația a trecut/);
+  assert.match(liniaPlanului(d, ab({ stare: 'unpaid' }), NIVELURI, ACUM, 'ro'), /^Abonamentul Pro e oprit în Stripe/);
+  assert.equal(liniaPlanului(drept('expirat', { nivel: 'pro' }), ab({ stare: 'canceled' }), NIVELURI, ACUM, 'ro'), 'Abonamentul Pro s-a încheiat.');
+  // Un nivel care nu mai e de vânzare (ascuns): numele e id-ul, nu un gol.
+  assert.equal(liniaPlanului(d, ab({ nivel: 'vechi' }), NIVELURI, ACUM, 'ro'), 'vechi, anual: se reînnoiește pe 15 ianuarie 2027.');
+});
+
+test('ce se poate apăsa: alegerea, plata în curând, abonamentul viu (doar portalul), adresa neconfirmată, personalul', () => {
+  const d = drept('proba', { pana: ACUM + 3 * ZI });
+  assert.equal(alegerea(raspuns(), d), 'alege');
+  assert.equal(alegerea(raspuns({ plata: 'indisponibila' }), d), 'in-curand');
+  assert.equal(alegerea(raspuns({ abonament: ab() }), d), 'are-abonament');
+  assert.equal(alegerea(raspuns({ abonament: ab({ stare: 'past_due' }) }), d), 'are-abonament');
+  assert.equal(alegerea(raspuns({ abonament: ab({ stare: 'canceled' }) }), d), 'alege', 'încheiat: se poate alege din nou');
+  assert.equal(alegerea(raspuns(), null), 'neconfirmat');
+  assert.equal(alegerea(raspuns(), drept('personal')), 'nimic');
+  assert.equal(alegerea(raspuns(), drept('dezactivat')), 'nimic');
+});

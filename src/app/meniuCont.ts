@@ -9,10 +9,10 @@ import type { Limba } from '../i18n/tipuri.ts';
 import type { ContTinut } from './dreptCont.ts';
 
 /**
- * Un rând al meniului: panoul contului (logat) sau logarea (nelogat), raportările omului, proiectele din browser (ADR 0370 §6,
+ * Un rând al meniului: panoul contului (logat) sau logarea (nelogat), abonamentul (ADR 0400 §D, cu contul deschis), raportările omului, proiectele din browser (ADR 0370 §6,
  * oricui, și fără cont), frezele omului (ADR 0300 §3, oricui, și fără cont), manualul, aspectul interfeței (ADR 0250 §3), setările (ADR 0330 §6), o raportare nouă, sugestia, ieșirea.
  */
-export type IdMeniuCont = 'cont' | 'intra' | 'raportari' | 'proiecte' | 'freze' | 'manual' | 'aspect' | 'setari' | 'raporteaza' | 'sugestie' | 'iesi';
+export type IdMeniuCont = 'cont' | 'intra' | 'abonament' | 'raportari' | 'proiecte' | 'freze' | 'manual' | 'aspect' | 'setari' | 'raporteaza' | 'sugestie' | 'iesi';
 
 /**
  * Rândurile, de sus în jos; `null` e linia dinaintea ieșirii. Raportările (ADR 0116 §C) cer contul deschis, cu adresa
@@ -23,7 +23,7 @@ export function randuriMeniuCont(cont: ContTinut | null, sugestie: boolean): rea
   const deschis = cont !== null && cont.drept !== null;
   return [
     cont ? 'cont' : 'intra',
-    ...(deschis ? (['raportari'] as const) : []),
+    ...(deschis ? (['abonament', 'raportari'] as const) : []),
     'proiecte',
     'freze',
     'manual',

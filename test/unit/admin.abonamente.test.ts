@@ -90,6 +90,18 @@ test('un nivel nou: id liber, ascuns, fără nume și fără preț: greșelile j
   assert.equal(cuNivelNou(plin).niveluri.at(-1)?.nivel.id, 'nivel-2');
 });
 
+test('un nivel nou ia ordinea după cea scrisă în câmpuri, nu după cea citită (recenzia 47959268906)', () => {
+  const f0 = formularDin(CATALOG, 'ro');
+  const ultim = f0.niveluri.length - 1;
+  const f = { ...f0, niveluri: f0.niveluri.map((n, i) => (i === ultim ? { ...n, ordine: '10' } : n)) };
+  const n = cuNivelNou(f).niveluri.at(-1)!;
+  assert.equal(n.nivel.ordine, 11);
+  assert.equal(n.ordine, '11');
+  // Un câmp golit (greșeală pe câmp) nu strică ordinea nivelului nou: se ia cea citită a acelui rând.
+  const g = { ...f0, niveluri: f0.niveluri.map((x, i) => (i === ultim ? { ...x, ordine: '' } : x)) };
+  assert.equal(cuNivelNou(g).niveluri.at(-1)!.nivel.ordine, 4);
+});
+
 test('capabilitățile: bifate în ordinea catalogului din cod, oricum ar fi bifate', () => {
   const n = CATALOG.niveluri[0]!;
   assert.deepEqual(cuCapabilitate(cuCapabilitate(n, 'cloud', true), 'desen', false).capabilitati, ['cam', 'export-gcode', 'export-vectori', 'masina', 'cloud']);
