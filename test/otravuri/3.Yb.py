@@ -27,7 +27,7 @@ o('M05', LG, 'intregSablon(d.lat, 6, 10, 6, avert', 'intregSablon(d.lat, 5, 10, 
 # --- motorul: axele, pinioanele, bucșele, faza
 o('M06', LG, 'const nAx = lat + 4, iese', 'const nAx = lat + 3, iese', 'senile', 'axele cu un știft mai scurte')
 o('M07', LG, 'const pinioane = [0, lung - 2].map(k => {', 'const pinioane = [0, lung - 3].map(k => {', 'senile', 'axul din spate, în penultima gaură')
-o('M08', LG, 'alunec: iese - (s / 2 - 0.2) - j0 });', 'alunec: iese - j0 });', 'senile', 'bucșa, împinsă în pinion')
+o('M08', LG, '"rosu", { de: ax, a: capat, b: 1, alunec: iese - (s / 2 - 0.2) - j0 });', '"rosu", { de: ax, a: capat, b: 1, alunec: iese - j0 });', 'senile', 'bucșa, împinsă în pinion')
 o('M09', LG, '        pa.unghi = ((pa.unghi + dl) % 360 + 360) % 360;\n', '', 'senile', 'axele nerotite: nicio scobitură sus')
 # --- motorul: șenilele
 o('M10', LG, 'if (roteste(T[k]!.m, SUS)[2] < -1 + 1e-9) z0 = k;', 'if (roteste(T[k]!.m, SUS)[2] > 1 - 1e-9) z0 = k;', 'senile', 'prima zală, cu fața în sus')
