@@ -26,6 +26,7 @@ const CONT_ADM = 'RContAdm000000000000';
 const TIC_CIT = 'RTicCit0000000000000';
 const TIC_RASP = 'RTicRasp000000000000';
 const UTIL_CIT = 'RUtilizareCiteste000';
+const VEN_CIT = 'RVenituriCiteste0000';
 
 before(async () => {
   const e = await initializeTestEnvironment({
@@ -109,6 +110,10 @@ before(async () => {
     await setDoc(doc(db, 'utilizareZi/2026-11-22'), { schema: 1, zi: '2026-11-22', segmente: {} });
     await setDoc(doc(db, `roluri/${UTIL_CIT}`), { nume: 'Utilizare: citește', permisiuni: ['utilizare.citeste'] });
     await setDoc(doc(db, 'staff/ucit'), { rol: UTIL_CIT });
+    // Sumele veniturilor (ADR 0400 §E 13, felia 29.A↑f-1) și cine le citește.
+    await setDoc(doc(db, 'venituriZi/2026-12-08'), { schema: 1, zi: '2026-12-08', mrr: 999, peNivel: {} });
+    await setDoc(doc(db, `roluri/${VEN_CIT}`), { nume: 'Venituri: citește', permisiuni: ['venituri.citeste'] });
+    await setDoc(doc(db, 'staff/vcit'), { rol: VEN_CIT });
     // Tot catalogul, fără să fie owner: setările rămân ale owner-ului.
     await setDoc(doc(db, 'roluri/RTot0000000000000000'), {
       nume: 'Tot', permisiuni: ['erori.citeste', 'erori.rezolva', 'diagnoza.citeste', 'audit.citeste', 'documentatie.citeste', 'sugestii.scrie', 'sugestii.citeste', 'conturi.citeste', 'conturi.administreaza', 'tichete.citeste', 'tichete.raspunde'],
@@ -471,6 +476,23 @@ test('sumele zilei ale utilizării (felia A.9a): le citește „Utilizare: cite�
     await assertFails(setDoc(doc(ca(uid), 'utilizareZi/2026-11-23'), { schema: 1, zi: '2026-11-23', segmente: {} }));
     await assertFails(updateDoc(doc(ca(uid), 'utilizareZi/2026-11-22'), { zi: 'x' }));
     await assertFails(deleteDoc(doc(ca(uid), 'utilizareZi/2026-11-22')));
+  }
+});
+
+test('sumele veniturilor (felia 29.A↑f-1): le citește „Venituri: citește” (și owner-ul); nu le scrie nimeni din client', async () => {
+  for (const uid of ['own', 'vcit']) {
+    await assertSucceeds(getDoc(doc(ca(uid), 'venituriZi/2026-12-08')));
+    await assertSucceeds(getDocs(query(collection(ca(uid), 'venituriZi'), where('zi', '>=', '2026-12-01'))));
+  }
+  // Nici cine citește utilizarea sau administrează catalogul ori conturile: veniturile au permisiunea lor.
+  for (const uid of [null, 'om', 'aud', 'tot', 'ucit', 'cadm']) {
+    await assertFails(getDoc(doc(ca(uid), 'venituriZi/2026-12-08')));
+    await assertFails(getDocs(collection(ca(uid), 'venituriZi')));
+  }
+  for (const uid of ['own', 'vcit']) {
+    await assertFails(setDoc(doc(ca(uid), 'venituriZi/2026-12-09'), { schema: 1, zi: '2026-12-09', mrr: 1 }));
+    await assertFails(updateDoc(doc(ca(uid), 'venituriZi/2026-12-08'), { mrr: 0 }));
+    await assertFails(deleteDoc(doc(ca(uid), 'venituriZi/2026-12-08')));
   }
 });
 

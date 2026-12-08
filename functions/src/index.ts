@@ -22,6 +22,7 @@ import { trateazaSugestia } from './sugestii/actiuni.ts';
 import { trateazaTichetul } from './tichete/actiuni.ts';
 import { trateazaUtilizarea } from './utilizare/actiuni.ts';
 import { agregaUtilizarea as agregaUtilizareaZilnic } from './utilizare/agregare.ts';
+import { agregaVenituri as agregaVenituriZilnic } from './abonamente/venituri.ts';
 import { trateazaContul } from './conturi/actiuni.ts';
 import { administreazaConturile as administreazaConturi } from './conturi/admin.ts';
 import { trateazaFrezele } from './freze/actiuni.ts';
@@ -259,6 +260,18 @@ export const agregaUtilizarea = onSchedule(
   { schedule: agregare.programare, timeZone: agregare.fus, region: REGIUNI.job, timeoutSeconds: agregare.timeoutSecunde, retryCount: 0, memory: '512MiB' },
   async () => {
     await cuMarcaj(getFirestore(), agregare.nume, () => agregaUtilizareaZilnic(getFirestore(), new Date()));
+  },
+);
+
+const venituri = definitie('agregaVenituri');
+/**
+ * Sumele veniturilor (ADR 0400 §E 13, felia 29.A↑f-1), la 02:45: abonamentele ținute în conturi (scrise de webhook) și
+ * catalogul, în `venituriZi/{zi}`, fără conturi. Pe contul implicit al funcțiilor (citește conturile, scrie sumele).
+ */
+export const agregaVenituri = onSchedule(
+  { schedule: venituri.programare, timeZone: venituri.fus, region: REGIUNI.job, timeoutSeconds: venituri.timeoutSecunde, retryCount: 0, memory: '256MiB' },
+  async () => {
+    await cuMarcaj(getFirestore(), venituri.nume, () => agregaVenituriZilnic(getFirestore(), new Date()));
   },
 );
 
