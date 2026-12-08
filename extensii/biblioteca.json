@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.68.0",
+          "data": "2026-12-08",
+          "ro": "Fără schimbări vizibile: pachetul se construiește la fel pe orice versiune de Node, deci amprenta lui nu mai depinde de calculatorul care l-a făcut.",
+          "en": "No visible changes: the package now builds the same on every Node version, so its fingerprint no longer depends on the machine that built it."
+        },
+        {
           "versiune": "18.67.0",
           "data": "2026-12-08",
           "ro": "„Construcții gata” are macaraua pe șenile: un șasiu cu două șenile închise pe pinioane și brațul de macara pe el.",
@@ -352,8 +358,8 @@
           }
         }
       ],
-      "versiune": "18.67.0",
-      "continut": "4d987dbb6c64f3c358fa8e8e944a78578a682cfd635fc067be0c38bad76b2e45"
+      "versiune": "18.68.0",
+      "continut": "de3453f80afab45f3589663213d110b147d013434a9c111f45942ad1febf6e52"
     }
   ]
 }
