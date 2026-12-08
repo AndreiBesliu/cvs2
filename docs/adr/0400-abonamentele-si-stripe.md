@@ -583,3 +583,13 @@ Recenzia 47996759631 a lui 29.A↑e-2 a găsit un lucru important și două măr
 - **Probele:** fereastra exportului, cu dreptul în regulă, n-are „Abonamentul…”, nici când exportul e oprit din alt motiv
   („Desenează întâi ceva.”); proba „fără cont… niciun panou” așteaptă rețeaua liniștită înainte să ceară lipsa panoului adus
   la cerere.
+
+## Reparația recenziei lui 29.A↑e-3 (29.A↑e-4, 08.12)
+
+Recenzia 48022679817 a găsit un lucru important: `dreptInUrma` judeca dreptul așa cum e ținut, nu cum îl vede poarta exportului
+(`permite` trece prin `dreptLaZi`, care face dreptul `expirat` după `pana` sau după zilele offline). Un cont ținut `abonament`,
+`pro`, dar expirat local (grația trecută cu fila deschisă, sau fila deschisă peste zilele offline), cu catalogul spunând `pro`,
+activ (de pildă după un card schimbat din altă filă), nu se reconfirma: exportul și Pornește rămâneau oprite până la o
+reîncărcare. Acum `dreptInUrma(r, drept, acum)` judecă pe `dreptLaZi(drept, acum)` (rămâne pură; panoul îi dă `Date.now()`),
+deci și cazul „expirat” pe care îl numea secțiunea de mai sus e acoperit. Proba unitară (același nivel, expirat pe `pana` și pe
+zilele offline, chiar înaintea pragului încă la zi) a căzut pe codul de dinainte; otrăvurile `29.A-e4`.
