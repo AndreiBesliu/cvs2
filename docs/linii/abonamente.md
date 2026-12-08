@@ -75,7 +75,7 @@ felia aceasta.
 - **08.12: 29.A↑e-2 gata**: butoanele oprite de plan duc în panou, întoarcerea din Checkout (adresa curățată, recitirea până
   ajunge abonamentul, contul reconfirmat); otrăvurile `29.A-e2`, 8 / 8, și `29.A-e2b`, 4 / 4.
 - **08.12: 29.A↑f-1 gata** (pe `wip/29.A-f`): sumele veniturilor (`shared/venituri.ts`), jobul `agregaVenituri` (02:45) în
-  `venituriZi/{zi}`, permisiunea `venituri.citeste`; otrăvurile `29.A-f1`, OTR. 29.A↑f s-a împărțit în f-1…f-4 (ADR 0400,
+  `venituriZi/{zi}`, permisiunea `venituri.citeste`; otrăvurile `29.A-f1`, 17 / 17. 29.A↑f s-a împărțit în f-1…f-4 (ADR 0400,
   „Implementarea (29.A↑f-1)”).
 
 Urmează 29.A↑f-2…f-4, apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
