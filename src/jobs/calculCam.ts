@@ -31,6 +31,7 @@ import { pregatesteProgram, type ProgramSimulat } from '../sim/program.ts';
 import { judecaColiziunea } from '../sim/coliziune.ts';
 import { frezeColiziune, frezeDocument, operatii3D, operatiiTaisExact } from '../model/frezeColiziune.ts';
 import { refuzTais } from '../cam/regimFreza.ts';
+import { restMinim } from '../cam/neajuns.ts';
 import type { MasinaColiziune } from '../model/mandrina.ts';
 import type { Program } from '../ir/ir.ts';
 import { despacheteaza, impacheteaza, transferabileProgram } from './impachetare.ts';
@@ -287,7 +288,7 @@ export function calculeazaPotrivirea(doc: Document, dop: number, reliefuri?: Res
 /** Răspunsul unei cereri, cu tablourile lui de transferat (ADR 0014). */
 export type RaspunsCalcul = {
   readonly raspuns: RaspunsExport | RaspunsTraseu | RaspunsSimulare | RaspunsPotrivire | RezumatJob | VerificarePanou | RezultatReparare | RezultatTaiere | RezultatConversie | RezultatLegare | RezultatIncrucisariPiesei
-    | RaspunsCotePlan | Float64Array[] | RezultatFeliiLaser;
+    | RaspunsCotePlan | Float64Array[] | RezultatFeliiLaser | Float32Array<ArrayBuffer>;
   readonly transfer: ArrayBuffer[];
 };
 
@@ -352,6 +353,10 @@ export async function raspunde(c: CerereCam): Promise<RaspunsCalcul> {
     case 'cote': {
       const z = cotePuncte(c.cerere);
       return { raspuns: z, transfer: z.map((v) => v.buffer as ArrayBuffer) };
+    }
+    case 'neajuns': {
+      const v = restMinim(c);
+      return { raspuns: v, transfer: [v.buffer] };
     }
   }
 }
