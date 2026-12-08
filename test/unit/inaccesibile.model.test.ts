@@ -37,7 +37,8 @@ function forma(asezare: FormaModel['asezare'], celula: number, retea = 'a'.repea
 }
 
 test('ascunsul prin worker, pe benzi, e exact ascunsul pur (mai multe benzi, așezat drept și rotit)', async () => {
-  for (const [asezare, celula] of [[{}, 0.25], [{ unghiuri: [0, 0, 30] }, 0.3]] as const) {
+  const cazuri: [FormaModel['asezare'], number][] = [[{}, 0.25], [{ unghiuri: [0, 0, 30] }, 0.3]];
+  for (const [asezare, celula] of cazuri) {
     golesteMemoriaInaccesibile();
     const f = forma(asezare, celula), r = await ascunseModel(f, undefined, async () => OCTETI.slice());
     const p = ascunse(T, asezare, celula);
@@ -81,8 +82,8 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
   assert.equal(q, 3, 'q = ⌈2,5 / 12 / 0,1⌉ = 3, după cea mai mare freză (după cea mică ar fi 2)');
   assert.ok(lucru.ny > 2 * RANDURI_NEAJUNS, `${lucru.ny} rânduri: mai multe benzi`);
   const p = restMinim({ z: lucru.z, nx: lucru.nx, ny: lucru.ny, celula: q * 0.1, freze, j0: 0, j1: lucru.ny });
-  assert.deepEqual([...r.v], [...p]);
-  assert.ok(r.v.some((x) => x > 1), 'valea îngustă rămâne');
+  assert.deepEqual(Array.from(r.v), [...p]);
+  assert.ok(Array.from(r.v).some((x) => x > 1), 'valea îngustă rămâne');
   // Fără freze, nimic de judecat.
   assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba'), null);
 });

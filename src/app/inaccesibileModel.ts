@@ -59,6 +59,8 @@ async function peBenzi(ny: number, banda: number, semnal: AbortSignal | undefine
   const benzi: [number, number][] = [];
   for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);
   const oprire = new AbortController(), leaga = (): void => { oprire.abort(); };
+  // Un semnal anulat dinainte nu mai trimite evenimentul: nicio bandă nu pornește.
+  if (semnal?.aborted) oprire.abort();
   semnal?.addEventListener('abort', leaga, { once: true });
   let urm = 0, eroare: unknown = null;
   const lucreaza = async (): Promise<void> => {

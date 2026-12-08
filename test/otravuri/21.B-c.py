@@ -33,8 +33,8 @@ o('V06', C, '  return { ariaAscunsa: na * arie, volumAscuns: vol * arie * s, ari
 o('V07', C, "      : fr.fel === 'v' ? { ...fr, raza: fr.raza / pe, varf: fr.varf / pe } : { ...fr, raza: fr.raza / pe });",
   "      : fr.fel === 'v' ? { ...fr, raza: fr.raza / pe, varf: fr.varf / pe } : fr);", 'u', 'raza bilei nescalată (în mm ai foii, nu ai modelului)')
 o('V08', C, "    if (vazut.has(cheie)) continue;\n", '', 'u', 'aceeași freză de două ori')
-o('V09', C, "      : fr.fel === 'toroidala' ? { ...fr, raza: fr.raza / pe, colt: fr.colt / pe }",
-  "      : fr.fel === 'toroidala' ? { ...fr, raza: fr.raza / pe, colt: fr.colt }", 'u', 'raza colțului toroidalei nescalată')
+o('V09', C, "fr.fel === 'toroidala' ? { ...fr, raza: fr.raza / pe, colt: fr.colt / pe }",
+  "fr.fel === 'toroidala' ? { ...fr, raza: fr.raza / pe, colt: fr.colt }", 'u', 'raza colțului toroidalei nescalată')
 o('M01', M, '    v.set(r.v, nx * j0);', '    v.set(r.v, nx * (j0 > 0 ? j0 - 1 : 0));', 'u', 'banda ascunsului pusă cu un rând mai sus')
 o('M02', M, '    v.set(r, lucru.nx * j0);', '    v.set(r, lucru.nx * (j0 > 0 ? j0 - 1 : 0));', 'u', 'banda restului pusă cu un rând mai sus')
 o('M03', M, '  for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);',
@@ -43,8 +43,8 @@ o('M04', M, '  const R = Math.max(...freze.map((f) => f.raza)), q = factorLucru(
   '  const R = Math.min(...freze.map((f) => f.raza)), q = factorLucru(camp.nx, camp.ny, c, R), lucru', 'u',
   'grila de lucru după cea mai mică freză (mai fină: o vale mai îngustă decât freza mare s-ar judeca altfel)')
 o('M05', M, '  if (tinut && tinut.v.length === nx * ny) return { nx, ny, v: tinut.v };', '', 'u', 'memoria ascunsului nefolosită')
-o('M06', M, '  if (semnal?.aborted) throw new ModelAnulat();\n  if (!retea) return null;', '  if (!retea) return null;', 'u',
-  'o anulare dinainte nu oprește ascunsul')
+# Echivalente, scoase: fără verificarea anulării de după citirea rețelei (în `ascunseModel`), ori fără oprirea benzilor la un
+# semnal anulat dinainte (în `peBenzi`): bazinele refuză singure o cerere cu semnalul anulat, iar `peBenzi` respinge la capăt.
 
 o('E01', V, '    else if (cod > 0.5) baza = u_cascuns;\n', '', 'e2e', 'shaderul nu colorează ascunsul')
 o('E02', V, '        gl.uniform1i(u.inacc, mx ? 1 : 0);', '        gl.uniform1i(u.inacc, 0);', 'e2e', 'masca nu se pornește la desen')
