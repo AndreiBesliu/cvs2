@@ -3709,6 +3709,10 @@
       "ro": "Opțiunile tăierii: linia la unghi, Păstrează, Prelungește, cuțitul șters",
       "en": "The cutting options: the line at an angle, Keep, Extend, the knife deleted"
     },
+    "843afbee2f8270a4": {
+      "ro": "Recenzia lui 21.B↑c, reparată",
+      "en": "The review of 21.B↑c, fixed"
+    },
     "843f39f162905f38": {
       "ro": "Exportul G-code din aplicație",
       "en": "G-code export from the app"
@@ -4136,6 +4140,10 @@
     "9494cd00c92a6dab": {
       "ro": "Traseul pe pânză și panoul de proprietăți editabil",
       "en": "The toolpath on the canvas and the editable properties panel"
+    },
+    "94ae09938416630d": {
+      "ro": "**Recenzia lui 21.B↑c, reparată** (recenzia 48058245978, prin sesiunea principală: „fă-le ca 21.B↑c-2, cu prioritate”). Numerele zonelor inaccesibile însumează fiecare instanță (o piesă-model pusă de două ori se numără de două ori, cum spune ADR 0393: „toate modelele 3D ale foii”), cu masca și calculul tot câte unul pe loc (`modeleDeJudecat`, `insumeazaInaccesibil`); cheia ține și numărul T al frezelor și instanțele (`cheieDeJudecat`), iar frezele benzii vin din lista de judecat, nu din masca ținută: T2 → T7 pe aceeași bilă apare pe bandă fără un calcul nou. Proba e2e exportă și cu analiza pornită (același program; înainte, exporturile erau doar înainte de pornire și după oprire), schimbă T-ul și pune piesa încă o dată (numerele, dublate). Otrăvurile `21.B-c2.py`, cu ancorele E06 și E07 din `21.B-c.py` mutate.",
+      "en": "**The review of 21.B↑c, fixed** (review 48058245978, through the main session: “do them as 21.B↑c-2, with priority”). The numbers of the unreachable zones add up every instance (a model piece placed twice counts twice, as ADR 0393 says: “all the sheet's 3D models”), with the mask and the computation still one per place (`modeleDeJudecat`, `insumeazaInaccesibil`); the key also holds the cutters' T number and the instances (`cheieDeJudecat`), and the band's cutters come from the list being judged, not from the kept mask: T2 → T7 on the same ball nose shows on the band with no new computation. The e2e test also exports with the analysis on (same program; before, the exports were only before turning it on and after turning it off), changes the T and places the piece once more (the numbers, doubled). Poisons `21.B-c2.py`, with anchors E06 and E07 of `21.B-c.py` moved."
     },
     "94b0745ff87d28d7": {
       "ro": "Încercarea scanărilor și a pozelor (25.4↑) pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; 25.4↑ unită în `main` și publicată pe 09.11): din „Importă…”, o poză de telefon a unui desen pe hârtie (luminată dintr-o parte, cu umbra telefonului sau pe masă) și o scanare: **Lumina** „Neuniformă” sau „Cu umbre”, **Ignoră ce atinge marginea**, **Zona** trasă pe previzualizare (butonul ei, sau Shift + tragere). Spune unde iese mai rău decât în LightBurn sau în ArtCAM (ADR 0224, „Se redeschide dacă”); poza trimisă intră în probe",

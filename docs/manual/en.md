@@ -3143,8 +3143,8 @@ blocks (the deepest point of each), and the status in the corner says so.
 - **Where the cutter can't reach**: on “Model”, with a 3D model on the sheet, the button colours on the model what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
-  can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the numbers: the
-  hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
+  can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the sheet's numbers (a model placed twice counts
+  twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
   show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
   browser; the export, the toolpath and the simulation don't change.
