@@ -6,6 +6,8 @@
  * ADR 0095) devin `mesaje/<limbă>.json`, câte unul pe limbă: pornirea le aduce prin `incarcaLimba` (`src/i18n/t.ts`).
  */
 import { esteDictionarMesaje, esteFisierMesaje, fisierBaza, fisierMesaje, MODULE_MESAJE, type ModulMesaje } from '../shared/mesaje.ts';
+import { enAbonament } from '../src/i18n/abonament.en.ts';
+import { roAbonament } from '../src/i18n/abonament.ro.ts';
 import { enCarcasa } from '../src/i18n/carcasa.en.ts';
 import { roCarcasa } from '../src/i18n/carcasa.ro.ts';
 import { enEditare } from '../src/i18n/editare.en.ts';
@@ -32,6 +34,7 @@ import { LIMBI, type Limba, type Mesaj } from '../src/i18n/tipuri.ts';
 
 /** Dicționarele fiecărui modul, în ambele limbi (sursa fișierelor; testele le înregistrează direct, fără rețea). */
 export const DICTIONARE_MODULE: Readonly<Record<ModulMesaje, Readonly<Record<Limba, Readonly<Record<string, Mesaj>>>>>> = {
+  abonament: { en: enAbonament, ro: roAbonament },
   carcasa: { en: enCarcasa, ro: roCarcasa },
   editare: { en: enEditare, ro: roEditare },
   export: { en: enExport, ro: roExport },

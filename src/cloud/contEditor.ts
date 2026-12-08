@@ -5,6 +5,7 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut, updatePassword, type Auth, type User,
 } from 'firebase/auth';
 import { httpsCallable, type Functions } from 'firebase/functions';
+import type { CerereAbonament, RaspunsCatalogCont, RaspunsPlata } from '../../shared/abonamentCont.ts';
 import type { CerereCont, RaspunsDeschide, RaspunsNume } from '../../shared/conturi.ts';
 import type { CerereFreze, RaspunsListaFreze, RaspunsScrieFreze } from '../../shared/freze.ts';
 import type { CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
@@ -206,6 +207,11 @@ export async function trimiteLotul(ce: ContEditor, lot: Lot): Promise<RaspunsLot
 /** Biblioteca de freze în cont (ADR 0300 §7), prin callable-ul `freze`; refuzurile vin cu motivul. */
 export async function apeleazaFrezele(ce: ContEditor, cerere: CerereFreze): Promise<RaspunsListaFreze | RaspunsScrieFreze> {
   return (await httpsCallable<CerereFreze, RaspunsListaFreze | RaspunsScrieFreze>(ce.functii, 'freze', { timeout: 60_000 })(cerere)).data;
+}
+
+/** Panoul „Abonamentul” (ADR 0400 §D, felia 29.A↑e), prin callable-ul `abonament`; refuzurile vin cu motivul. */
+export async function apeleazaAbonamentul(ce: ContEditor, cerere: CerereAbonament): Promise<RaspunsCatalogCont | RaspunsPlata> {
+  return (await httpsCallable<CerereAbonament, RaspunsCatalogCont | RaspunsPlata>(ce.functii, 'abonament', { timeout: 30_000 })(cerere)).data;
 }
 
 /** Setările aplicației în cont (ADR 0330, felia 10.4↑g), prin callable-ul `preferinte`; refuzurile vin cu motivul. */

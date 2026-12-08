@@ -137,7 +137,27 @@ test('catalogul pentru panou: doar nivelurile vizibile, în ordine, fără id-ur
   assert.equal((await cheama({ actiune: 'catalog' }, { instanta: 'live' }) as RaspunsCatalogCont).plata, 'live');
   assert.equal((await cheama({ actiune: 'catalog' }, { stripe: null }) as RaspunsCatalogCont).plata, 'indisponibila');
   await db.doc('abonamente/catalog').delete();
-  assert.deepEqual(await cheama({ actiune: 'catalog' }), { ok: true, niveluri: [], plata: 'test' });
+  assert.deepEqual(await cheama({ actiune: 'catalog' }), { ok: true, niveluri: [], plata: 'test', abonament: null, portal: false });
+});
+
+test('catalogul spune și abonamentul contului (pentru panou: plata eșuată, reînnoirea, anularea) și dacă are portal', async () => {
+  let r = await cheama({ actiune: 'catalog' }) as RaspunsCatalogCont;
+  assert.equal(r.abonament, null, 'proba: niciun abonament');
+  assert.equal(r.portal, false, 'fără client Stripe: niciun portal');
+  await db.doc('conturi/om').update({
+    stripe: { client: 'cus_om', abonament: 'sub_1' },
+    abonament: { nivel: 'hobby', perioada: 'luna', stare: 'past_due', perioadaDe: Timestamp.fromMillis(t - 10 * ZI_MS), perioadaPana: Timestamp.fromMillis(t + 20 * ZI_MS), anulatLaCapat: true },
+  });
+  r = await cheama({ actiune: 'catalog' }) as RaspunsCatalogCont;
+  assert.deepEqual(r.abonament, { nivel: 'hobby', perioada: 'luna', stare: 'past_due', perioadaDe: t - 10 * ZI_MS, perioadaPana: t + 20 * ZI_MS, anulatLaCapat: true });
+  assert.equal(r.portal, true);
+  assert.equal(JSON.stringify(r).includes('cus_'), false, 'clientul Stripe nu pleacă la om');
+  assert.equal(JSON.stringify(r).includes('sub_'), false, 'nici abonamentul Stripe');
+  // Fără Stripe, portalul nu se poate deschide: panoul nu-l oferă.
+  assert.equal((await cheama({ actiune: 'catalog' }, { stripe: null }) as RaspunsCatalogCont).portal, false);
+  // Un abonament de neînțeles în cont: nimic (nu o stare inventată).
+  await db.doc('conturi/om').update({ 'abonament.perioada': 'saptamana' });
+  assert.equal((await cheama({ actiune: 'catalog' }) as RaspunsCatalogCont).abonament, null);
 });
 
 test('cine poate: fără om, cerere greșită, adresa neconfirmată, contul nedeschis: refuzat, fără nimic în Stripe', async () => {

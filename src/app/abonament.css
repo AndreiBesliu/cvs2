@@ -1,0 +1,12 @@
+/* Panoul „Abonamentul” (ADR 0400 §D, felia 29.A↑e): nivelurile pe cartonașe, unul lângă altul cât încap. */
+.dialog-abonament { max-width: 56rem; }
+.abonament-plan { font-weight: 600; }
+.abonament-test { background: var(--s-atentie); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); }
+.abonament-niveluri { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); }
+.abonament-nivel { border: 1px solid var(--l-margine); border-radius: var(--r-2); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.abonament-nivel[data-al-tau] { border-color: var(--a-plin); background: var(--s-ales); }
+.abonament-nivel h3 { margin: 0; font-size: var(--fs-3); }
+.abonament-al-tau { font-size: var(--fs-2); font-weight: 400; color: var(--t-slab); }
+.abonament-pret { font-size: var(--fs-3); font-weight: 600; margin: 0; }
+.abonament-caps { margin: 0; padding-inline-start: var(--sp-4); flex: 1; }
+.abonament-jos { display: flex; justify-content: flex-end; margin-top: var(--sp-3); }

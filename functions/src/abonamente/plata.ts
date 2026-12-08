@@ -101,7 +101,12 @@ export async function trateazaAbonamentul(
   try {
     if (c.actiune === 'catalog') {
       const plata: FelPlata = ctx.stripe === null ? 'indisponibila' : ctx.instanta === 'live' ? 'live' : 'test';
-      return { ok: true, niveluri: nivelurileVizibile(await catalogul(db)), plata };
+      const [catalog, cont] = await Promise.all([catalogul(db), db.collection(COLECTIE_CONTURI).doc(uid).get()]);
+      const client = cont.get('stripe.client') as unknown;
+      return {
+        ok: true, niveluri: nivelurileVizibile(catalog), plata, abonament: abonamentDinDocument(cont.get('abonament')),
+        portal: ctx.stripe !== null && typeof client === 'string' && client !== '',
+      };
     }
     const baza = origineaAplicatiei(ctx.origine, ctx.instanta);
     const refCont = db.collection(COLECTIE_CONTURI).doc(uid);

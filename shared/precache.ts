@@ -44,10 +44,11 @@ import { DIR_BIBLIOTECA, esteNumeFisierBiblioteca, FISIER_CATALOG_BIBLIOTECA } f
 /**
  * Modulele doar online, după numele bucății lor (`assets/<nume>-<amprentă de 8>.js|css`): `/admin`, testul pas cu pas, mașina
  * simulată, sugestia din editor (cu bucățile ei împărțite), panoul contului (cu contul Firebase al editorului), fila Utilizare
- * a adminului (ADR 0262 §7, adusă la deschidere).
+ * a adminului (ADR 0262 §7, adusă la deschidere), panoul „Abonamentul” (ADR 0400 §F 15: plata cere oricum rețea).
  */
 export const DOAR_ONLINE = [
   'PaginaAdmin', 'TestPasCuPas', 'MasinaSimulata', 'SugestieDinEditor', 'pozaPlansei', 'pozaSugestiei', 'PanouCont', 'contEditor', 'FilaUtilizare',
+  'PanouAbonament',
 ] as const;
 
 export type MotivPrecache = 'precache' | 'doar-online' | 'configuratie' | 'worker' | 'banc' | 'documentatie' | 'biblioteca' | 'necunoscut';

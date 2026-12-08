@@ -337,6 +337,8 @@ export type ProprietatiEditare = {
   readonly onAspect?: () => void;
   /** Fereastra „Frezele mele” (ADR 0300 §3), din rândul ei din meniul contului. */
   readonly onFreze?: () => void;
+  /** „Abonamentul…” din meniul contului (ADR 0400 §D, felia 29.A↑e). */
+  readonly onAbonament?: () => void;
   /** Fereastra Setări (ADR 0330 §6): din meniul contului și din ⚙ al uneltei Cote. */
   readonly onSetari?: () => void;
   /** Fereastra „Proiectele” (ADR 0370 §6), din rândul ei din meniul contului. */
@@ -602,6 +604,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     } else if (id === 'freze') {
       refButonCont.current?.focus();
       p.onFreze?.();
+    } else if (id === 'abonament') {
+      refButonCont.current?.focus();
+      p.onAbonament?.();
     } else if (id === 'setari') {
       refButonCont.current?.focus();
       p.onSetari?.();
@@ -2306,6 +2311,8 @@ function MeniuCont({ refMeniu, buton, focus, cont, sugestie, sugestieLucreaza, n
         return t('editare.cont.aspect');
       case 'freze':
         return t('editare.cont.freze');
+      case 'abonament':
+        return t('editare.cont.abonament');
       case 'setari':
         return t('editare.cont.setari');
       case 'proiecte':

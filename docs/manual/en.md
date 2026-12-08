@@ -3247,6 +3247,12 @@ the manual”), opens the account menu. Signed in, the button shows the initials
 the name and today's plan, with the trial days left; without an account, “Not signed in”. The rows:
 
 - **Your account…** (signed in) or **Sign in or create an account…** (no account) opens the account panel, below;
+- **Subscription…** (with an open account) opens the subscription panel: the current plan (the trial with the days left, the
+  plan, the renewal or end date, a failed payment and how long the plan still lasts), the plans on sale with what they
+  include, at the monthly or yearly price, **Choose** (the payment, at Stripe) and **Manage payment and invoices** (the card,
+  the invoices, changing the plan, cancelling, also at Stripe). While the payment is a test one, the panel says **TEST MODE**:
+  you pay with Stripe's test cards and nothing is charged. Where payment is not switched on yet, the panel says “Payment is
+  coming soon”, and the trial and the plans given by the team keep working. The panel needs the internet;
 - **My reports** (with an open account) shows your reports, newest first, with their state (sent, in progress, resolved) and
   the team's replies, below;
 - **Manual** (`F1`) opens this manual;

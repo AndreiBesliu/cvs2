@@ -426,6 +426,7 @@ test('fiecare control cu data-editare din bara editării are ușa lui (un contro
 const RANDURI_MENIU_CONT: Readonly<Record<IdMeniuCont, { readonly usa: string; readonly cheie: string }>> = {
   cont: { usa: 'editare.cont', cheie: 'editare.cont.al-meu' },
   intra: { usa: 'editare.cont', cheie: 'editare.cont.intra' },
+  abonament: { usa: 'editare.cont', cheie: 'editare.cont.abonament' },
   raportari: { usa: 'editare.cont', cheie: 'editare.cont.raportari' },
   manual: { usa: 'editare.manual', cheie: 'editare.manual' },
   aspect: { usa: 'vedere.aspect', cheie: 'editare.cont.aspect' },

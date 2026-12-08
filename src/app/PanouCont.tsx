@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { dreptLaZi, NUME_MAX, ZILE_PROBA, zileRamase, type Drept, type RaspunsDeschide } from '../../shared/conturi.ts';
+import type { CerereAbonament, RaspunsCatalogCont, RaspunsPlata } from '../../shared/abonamentCont.ts';
 import type { CerereFreze, RaspunsListaFreze, RaspunsScrieFreze } from '../../shared/freze.ts';
 import type { CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
 import {
-  apeleazaFrezele, apeleazaPreferintele, codEroare, conecteazaContul, creeazaCont, deschideContul, iesi, intraCuGoogle, intraCuParola, primaStare, reconfirma,
+  apeleazaAbonamentul, apeleazaFrezele, apeleazaPreferintele, codEroare, conecteazaContul, creeazaCont, deschideContul, iesi, intraCuGoogle, intraCuParola, primaStare, reconfirma,
   retrimiteConfirmarea, schimbaNumele, trimiteLotul, trimiteResetarea, type ContEditor,
 } from '../cloud/contEditor.ts';
 import '../i18n/carcasa.ts';
@@ -93,6 +94,18 @@ export async function cheamaPreferintele(c: Config, uid: string, cerere: CerereP
   const u = await primaStare(x.cont);
   if (u?.uid !== uid) throw Object.assign(new Error('alt cont'), { code: 'cont/altul' });
   return apeleazaPreferintele(x.cont, cerere);
+}
+
+/**
+ * O cerere a panoului „Abonamentul” (ADR 0400 §D, felia 29.A↑e): doar cu contul Firebase al panoului deschis în browser (altul,
+ * sau niciunul, e refuzat cu `cont/altul`).
+ */
+export async function cheamaAbonamentul(c: Config, uid: string, cerere: CerereAbonament): Promise<RaspunsCatalogCont | RaspunsPlata> {
+  const x = conecteazaContul(c);
+  if (!x.ok) throw Object.assign(new Error('instanța n-are contul'), { code: 'cont/indisponibil' });
+  const u = await primaStare(x.cont);
+  if (u?.uid !== uid) throw Object.assign(new Error('alt cont'), { code: 'cont/altul' });
+  return apeleazaAbonamentul(x.cont, cerere);
 }
 
 /** Ieșirea din meniul contului (ADR 0120): contul Firebase se închide în browserul acesta, apoi pleacă și contul ținut. */
