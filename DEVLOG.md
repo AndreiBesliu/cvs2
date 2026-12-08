@@ -20427,15 +20427,16 @@ până la colțul crucii axului vecin, nu până la centrul lui; de reparat ca 3
   și verificate; „macara” iese la octet ca înainte. Otrăvurile 27 / 27; 12 ancore ale listelor vechi (3.Ce, 3.Ci, 3.Cn, 3.Cz), mutate și prinse.
 - Doar pachetul extensiei; aplicația, neschimbată.
 
-## 2026-12-08 — Felia 3.Bi: sursele extensiilor fără tipuri, la fel pe orice Node (Model: Claude Opus 5.5, sesiunea principală)
+## 2026-12-08 — Felia 3.Bi: sursele extensiilor fără tipuri, la fel pe orice Node (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (unește ce se poate); din nota liniei Abonamentelor: `biblioteca.constructie.test.ts` cade local,
 pe Node 26.14, și pe `main` curat.
 
 **Started:** 08.12 10:05. **Completed:** 08.12 11:00.
 
-- **Cauza:** `stripTypeScriptTypes` golește comentariile din tipuri cu U+00A0 (26.13) sau cu un spațiu (26.14) în locul unei
-  litere de doi octeți; `js/atelier.js` din Easy 3Draw ieșea altfel, iar CI-ul ar fi căzut la trecerea runner-ului pe 26.14.
-- **Reparația:** `scripts/faraTipuri.ts` (golurile ca spații, refuzurile), folosit de construcția pachetului și de
-  împachetare; Easy 3Draw 18.68.0. Proba întâi; garda bibliotecii, verde pe 26.13.1 și pe 26.14.0.
+- **Cauza:** `stripTypeScriptTypes` golește comentariile din tipuri cu U+00A0 (26.13) sau cu un spațiu (26.14)
+  în locul unei litere de doi octeți; `js/atelier.js` din Easy 3Draw ieșea altfel, iar CI-ul ar fi căzut la
+  trecerea runner-ului pe 26.14.
+- **Reparația:** `scripts/faraTipuri.ts` (golurile ca spații, refuzurile), folosit de construcția pachetului
+  și de împachetare; Easy 3Draw 18.68.0. Proba întâi; garda bibliotecii, verde pe 26.13.1 și pe 26.14.0.
 - **Otrăvurile:** `3.Bi.py`, 5 / 5, plus martorul.
