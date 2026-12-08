@@ -189,6 +189,8 @@ type Props = {
   readonly vectori?: (f: FormatVectori) => ReactNode;
   /** De ce nu se poate scrie un program (nicio operație, planul fără G-code): cu G-code ales, fereastra îl spune în locul listei. */
   readonly gcodeOprit?: string;
+  /** Cu G-code-ul oprit de planul contului: deschide panoul „Abonamentul…” (felia 29.A↑e-2). */
+  readonly onAbonament?: () => void;
 };
 
 /**
@@ -437,7 +439,7 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
-    format = 'gcode', onFormat, vectori, gcodeOprit, banca, planBanca,
+    format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca,
   }: Props,
 ) {
   const limba = useLimba();
@@ -2046,6 +2048,7 @@ export function DialogExport(
           <>
             <div className="dx-oprit" data-testid="export-gcode-oprit">
               <p role="status" className="avertisment">{t('export.gcode.oprit', { motiv: gcodeOprit })}</p>
+              {onAbonament ? <button type="button" data-testid="export-abonament" onClick={onAbonament}>{t('export.gcode.abonament')}</button> : null}
             </div>
             <div className="dx-jos">
               <div className="butoane"><button type="button" onClick={onInchide}>{t('export.inchide')}</button></div>

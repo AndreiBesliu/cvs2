@@ -72,6 +72,8 @@ export const roMasina = {
   'masina.erori': 'Erori',
   'masina.eroare.linie': 'linia {linie}: error:{cod}',
   'masina.start': 'Pornește',
+  'masina.fara-plan': 'Planul contului tău nu include pornirea unei lucrări.',
+  'masina.abonament': 'Abonamentul…',
   'masina.pauza': 'Pauză',
   'masina.eliberare': 'Reia',
   'masina.reia': 'Reia după eroare',

@@ -69,6 +69,8 @@ export const enMasina = {
   'masina.erori': 'Errors',
   'masina.eroare.linie': 'line {linie}: error:{cod}',
   'masina.start': 'Start',
+  'masina.fara-plan': 'Your account plan does not include starting a job.',
+  'masina.abonament': 'Subscription…',
   'masina.pauza': 'Pause',
   'masina.eliberare': 'Resume',
   'masina.reia': 'Resume after the error',

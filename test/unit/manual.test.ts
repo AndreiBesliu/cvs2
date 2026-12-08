@@ -219,7 +219,7 @@ const CONTROALE_MASINA: Readonly<Record<string, string | null>> = {
   // Indicatorul lucrării din meniul global (ADR 0132, `IndicatorLucrare.tsx`): pastila și butonul de lângă ea.
   indicator: 'masina.indicator.titlu', 'indicator-pauza': 'masina.pauza', 'indicator-reia': 'masina.eliberare',
   // Confirmarea unei porniri sau reluări cerute de o extensie (ADR 0160 §B, `ConfirmareMasina.tsx`).
-  confirma: 'masina.start', 'confirma-renunta': 'masina.confirmare.nu',
+  confirma: 'masina.start', 'confirma-renunta': 'masina.confirmare.nu', 'fara-plan': null, abonament: 'masina.abonament',
 };
 
 test('fiecare control al panoului mașinii (data-masina) e numit în capitolul „masina”, în ambele limbi', () => {

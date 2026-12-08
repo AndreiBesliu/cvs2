@@ -540,5 +540,20 @@ Panoul „Abonamentul…” din editor (§D 10–11), ca bucată la cerere, doar
 - Regula „abonamentul încă există în Stripe” stă în `shared/abonamentStare.ts`, fără importuri: din `shared/abonamente.ts`, panoul
   ar fi făcut o bucată comună cu `/admin`.
 
-Rămân pentru 29.A↑e-2: butoanele oprite din cauza dreptului (exportul G-code, senderul) spun de ce și duc în panou;
-întoarcerea din Checkout (`?abonament=platit`), cu contul reconfirmat.
+Rămân pentru 29.A↑e-2 (mai jos): butoanele oprite din cauza dreptului și întoarcerea din Checkout.
+
+## Implementarea (29.A↑e-2, 08.12)
+
+- **Butoanele oprite de plan duc în panou** (§D 11). În fereastra exportului, cu G-code ales și programul oprit de plan
+  (`motiv.fara-capabilitate`), lângă motiv stă **Abonamentul…**: fereastra se închide, panoul se deschide. În fereastra
+  Mașina, fără dreptul senderului, deasupra lui **Pornește** (oprit) stă nota „Planul contului tău nu include pornirea unei
+  lucrări.” cu același buton. Motivul comun al registrului spune acum „(vezi Abonamentul…, în meniul contului)”. Butoanele cer
+  panoul printr-un eveniment pe `window` (`src/ui/cereAbonament.ts`), ascultat de aplicație; fără cont deschis nu se deschide
+  nimic (un plan oprit vine doar dintr-un cont).
+- **Întoarcerea din Checkout** (§D 10). La pornire, `?abonament=platit` sau `renuntat` (puse de server în adresele de
+  întoarcere) se scot din adresă, cu restul căutării și ancora neatinse (o reîncărcare nu mai deschide nimic), iar cu contul
+  deschis panoul se deschide singur. După plată, panoul spune „Plata s-a trimis…” și recitește catalogul la 3 s, de cel mult 10
+  ori, până ajunge abonamentul activ sau în probă (webhook-ul); atunci spune „Plata a ajuns” și reconfirmă contul, ca exportul
+  și senderul să se deschidă fără reîncărcare. Altfel, „Confirmarea plății întârzie…”. După renunțare, „Plata a fost anulată;
+  nimic nu s-a schimbat.” Citirea adresei stă într-un modul fără importuri (`src/app/intoarcereAbonament.ts`), ca pornirea să
+  nu aducă panoul.

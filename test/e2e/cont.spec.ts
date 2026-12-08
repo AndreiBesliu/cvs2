@@ -159,8 +159,31 @@ test('un drept expirat ținut în browser oprește exportul G-code, cu motivul (
   const exporta = page.locator('[data-actiune="export.gcode"]');
   await expect(exporta).toBeEnabled();
   await exporta.click();
-  await expect(page.getByTestId('export-gcode-oprit')).toContainText('Planul contului tău nu include funcția asta (vezi Cont, sus în dreapta).');
+  await expect(page.getByTestId('export-gcode-oprit')).toContainText('Planul contului tău nu include funcția asta (vezi Abonamentul…, în meniul contului).');
   await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
+  // „Abonamentul…” (felia 29.A↑e-2): fereastra exportului se închide, panoul abonamentului se deschide.
+  await page.getByTestId('export-abonament').click();
+  await expect(page.getByTestId('export-gcode-oprit')).toHaveCount(0);
+  await expect(page.getByTestId('dialog-abonament')).toBeVisible();
+});
+
+test('un drept fără sender: Mașina spune de ce Pornește e oprit și duce în panoul abonamentului (29.A↑e-2)', async ({ page }) => {
+  await cuCont(page, 'expirat');
+  await page.goto('/');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  const nota = page.locator('[data-masina="fara-plan"]');
+  await expect(nota).toContainText('Planul contului tău nu include pornirea unei lucrări.');
+  await expect(page.locator('[data-masina="start"]')).toBeDisabled();
+  await nota.locator('[data-masina="abonament"]').click();
+  await expect(page.getByTestId('dialog-abonament')).toBeVisible();
+});
+
+test('fără plan oprit, niciun drum spre abonament lângă export sau Pornește', async ({ page }) => {
+  await cuCont(page, 'proba', 10 * ZI);
+  await page.goto('/');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await expect(page.locator('[data-masina="start"]')).toHaveCount(1);
+  await expect(page.locator('[data-masina="fara-plan"]')).toHaveCount(0);
 });
 
 test('cu proba în curs exportul G-code merge, ca fără cont', async ({ page }) => {

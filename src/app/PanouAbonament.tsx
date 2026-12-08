@@ -13,7 +13,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import { alegerea, liniaPlanului, pretText } from './abonamentPanou.ts';
+import { abonamentPlatit, alegerea, liniaPlanului, pretText, type Intoarcere } from './abonamentPanou.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import './abonament.css';
@@ -26,8 +26,14 @@ type Citire = { readonly fel: 'se-incarca' } | { readonly fel: 'offline' } | { r
 
 const motivDin = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-export function PanouAbonament({ config, onInchide, focusInapoi, mergi = (url) => { location.assign(url); } }: {
+/** De câte ori se recitește catalogul după `?abonament=platit`, la `PAUZA_PLATA_MS`, până ajunge abonamentul în cont. */
+const INCERCARI_PLATA = 10;
+const PAUZA_PLATA_MS = 3000;
+
+export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mergi = (url) => { location.assign(url); } }: {
   readonly config: Config | null;
+  /** Întoarcerea din Checkout (felia 29.A↑e-2): după plată, panoul așteaptă webhook-ul, apoi reconfirmă contul. */
+  readonly intoarcere?: Intoarcere;
   readonly onInchide: () => void;
   readonly focusInapoi: Element | null;
   /** Unde duce o adresă Stripe (Checkout, portalul); probele o înlocuiesc. */
@@ -40,6 +46,8 @@ export function PanouAbonament({ config, onInchide, focusInapoi, mergi = (url) =
   const [perioada, setPerioada] = useState<Perioada>('luna');
   const [lucreaza, setLucreaza] = useState<string | null>(null);
   const [refuz, setRefuz] = useState<string | null>(null);
+  const [plata, setPlata] = useState<'asteapta' | 'gata' | 'intarzie' | null>(intoarcere === 'platit' ? 'asteapta' : null);
+  const incercari = useRef(0);
   const cutie = useRef<HTMLDivElement>(null);
 
   const cheama = (cerere: CerereAbonament): Promise<RaspunsCatalogCont | RaspunsPlata> => {
@@ -53,7 +61,8 @@ export function PanouAbonament({ config, onInchide, focusInapoi, mergi = (url) =
       setCitire({ fel: 'offline' });
       return undefined;
     }
-    setCitire({ fel: 'se-incarca' });
+    // O recitire după plată nu golește panoul: rămâne ce se vedea, cu nota întoarcerii deasupra.
+    if (incercari.current === 0) setCitire({ fel: 'se-incarca' });
     cheama({ actiune: 'catalog' }).then(
       (r) => { if (viu) setCitire({ fel: 'gata', r: r as RaspunsCatalogCont }); },
       (e: unknown) => { if (viu) setCitire({ fel: 'eroare', motiv: motivDin(e) }); },
@@ -61,6 +70,19 @@ export function PanouAbonament({ config, onInchide, focusInapoi, mergi = (url) =
     return () => { viu = false; };
     // Contul și configurația nu se schimbă cât panoul e deschis; „Încearcă din nou” crește `rand`.
   }, [rand]);
+  // După plată, webhook-ul scrie abonamentul în cont în câteva secunde: catalogul se recitește până îl spune (sau până întârzie),
+  // apoi contul se reconfirmă, ca exportul și senderul să se deschidă fără reîncărcare.
+  useEffect(() => {
+    if (plata !== 'asteapta' || citire.fel !== 'gata') return undefined;
+    if (abonamentPlatit(citire.r)) {
+      setPlata('gata');
+      if (config !== null) void import('./PanouCont.tsx').then((m) => m.reconfirmaContul(config)).catch(() => undefined);
+      return undefined;
+    }
+    if (incercari.current >= INCERCARI_PLATA) { setPlata('intarzie'); return undefined; }
+    const ceas = setTimeout(() => { incercari.current += 1; setRand((n) => n + 1); }, PAUZA_PLATA_MS);
+    return () => { clearTimeout(ceas); };
+  }, [plata, citire]);
   useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);
   useEffect(() => { cutie.current?.querySelector<HTMLElement>('[data-abonament="inchide"]')?.focus(); }, []);
   useEscapeFereastra(onInchide);
@@ -143,6 +165,8 @@ export function PanouAbonament({ config, onInchide, focusInapoi, mergi = (url) =
       onMouseDown={(ev) => { if (ev.target === ev.currentTarget) onInchide(); }}>
       <div ref={cutie} className="dialog-cutie dialog-abonament">
         <h2 id="abonament-titlu">{t('abonament.titlu')}</h2>
+        {plata !== null ? <p role="status" data-abonament="intoarcere" data-plata={plata}>{t(`abonament.intoarcere.${plata}`)}</p> : null}
+        {intoarcere === 'renuntat' ? <p role="status" data-abonament="intoarcere" data-plata="renuntat">{t('abonament.intoarcere.renuntat')}</p> : null}
         {continut()}
         <div className="abonament-jos">
           <button type="button" data-abonament="inchide" onClick={onInchide}>{t('abonament.inchide')}</button>

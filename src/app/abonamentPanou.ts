@@ -81,3 +81,10 @@ export function alegerea(r: RaspunsCatalogCont, drept: Drept | null): Alegerea {
   if (r.abonament !== null && abonamentExistent(r.abonament)) return 'are-abonament';
   return 'alege';
 }
+
+export { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
+
+/** Plata a ajuns în cont: webhook-ul a scris un abonament care dă drept acum (activ sau în probă). */
+export function abonamentPlatit(r: RaspunsCatalogCont): boolean {
+  return r.abonament !== null && (r.abonament.stare === 'active' || r.abonament.stare === 'trialing');
+}

@@ -97,6 +97,7 @@ export const enExport = {
   'export.laser.profil.rdworks': 'RDWorks (Ruida)',
   'export.laser.profil.lightburn': 'LightBurn',
   'export.laser.program': 'Laser software',
+  'export.gcode.abonament': 'Subscription…',
   'export.gcode.oprit': 'G-code can’t be exported: {motiv} Vectors (DXF, SVG, PDF, EPS) and the laser work.',
   'export.vectori.nota': 'In mm, from the lower left corner of the sheet; circles, arcs and curves stay what they are. The layer is the shape’s role, from its first operation.',
   'export.vectori.nota-dxf': 'DXF R2007, one layer per role (outside, inside, pocket…): any CAD program reads it.',
