@@ -181,41 +181,53 @@ test('întoarcerea din Checkout (29.A↑e-2): panoul se deschide singur, așteap
 
 test('panoul redeschis după plată aduce la zi dreptul ținut, o singură dată, fără reîncărcare (29.A↑e-3)', async ({ page }) => {
   test.setTimeout(90_000);
-  // Până la „plată”, serverul adevărat (proba); după ea, contul spune abonamentul, ca după webhook.
-  let platit = false;
-  let reconfirmari = 0;
+  // Până la „plată”, serverul adevărat (proba). Apoi catalogul vede abonamentul din Stripe, iar contul îl spune abia după
+  // webhook (`contPlatit`), ca în viața reală.
+  let catalogPlatit = false;
+  let contPlatit = false;
+  let ceruteDupaPlata = 0;
   await page.route('**/europe-central2/cont', async (r) => {
     const raspuns = await r.fetch();
     const j = (await raspuns.json()) as { result?: { drept?: Record<string, unknown> } };
-    if (platit) {
-      reconfirmari++;
-      if (j.result?.drept) j.result.drept = { ...j.result.drept, plan: 'abonament', nivel: 'pro', pana: Date.now() + 365 * 864e5, capabilitati: ['desen', 'export-gcode', 'cloud'] };
-    }
+    if (catalogPlatit) ceruteDupaPlata++;
+    if (contPlatit && j.result?.drept) j.result.drept = { ...j.result.drept, plan: 'abonament', nivel: 'pro', pana: Date.now() + 365 * 864e5, capabilitati: ['desen', 'export-gcode', 'cloud'] };
     await r.fulfill({ response: raspuns, json: j });
   });
   const activ = { nivel: 'pro', perioada: 'an', stare: 'active', perioadaDe: Date.now(), perioadaPana: Date.now() + 365 * 864e5, anulatLaCapat: false };
   await abonamentFals(page, (c) => (c.actiune === 'catalog'
-    ? { ok: true, niveluri: NIVELURI, plata: 'test', abonament: platit ? activ : null, portal: platit }
+    ? { ok: true, niveluri: NIVELURI, plata: 'test', abonament: catalogPlatit ? activ : null, portal: catalogPlatit }
     : { ok: false }));
   const planTinut = (): Promise<unknown> => page.evaluate(() => (JSON.parse(localStorage.getItem('cncvs2.cont') ?? 'null') as { drept?: { plan?: string } } | null)?.drept?.plan);
+  const redeschide = async (): Promise<ReturnType<Page['getByTestId']>> => {
+    await page.getByTestId('dialog-abonament').locator('[data-abonament="inchide"]').click();
+    await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
+    const d = page.getByTestId('dialog-abonament');
+    await expect(d.locator('[data-nivel="pro"]')).toBeVisible(LENT);
+    return d;
+  };
+  // O cerere a contului pleacă în cel mult o secundă după ce panoul a citit catalogul; trei secunde fără una înseamnă că n-a plecat.
+  const linisteContului = async (): Promise<void> => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(3000); };
   let p = await intraSiDeschide(page);
   await expect(p.locator('[data-abonament="alege"]').first()).toBeVisible(LENT);
-  await p.locator('[data-abonament="inchide"]').click();
   expect(await planTinut()).toBe('proba');
-  // Webhook-ul a scris abonamentul după ce reconfirmarea de la pornire trecuse: dreptul ținut e încă proba.
-  platit = true;
-  await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
-  p = page.getByTestId('dialog-abonament');
+  // Catalogul vede abonamentul, contul încă nu (webhook-ul n-a ajuns): o singură cerere a contului pe deschidere, nu o buclă.
+  catalogPlatit = true;
+  p = await redeschide();
   await expect(p.locator('[data-nivel="pro"]')).toHaveAttribute('data-al-tau', '', LENT);
+  await linisteContului();
+  expect(ceruteDupaPlata).toBe(1);
+  expect(await planTinut()).toBe('proba');
+  // Webhook-ul a scris abonamentul în cont: panoul redeschis aduce dreptul ținut la zi, fără reîncărcare.
+  contPlatit = true;
+  p = await redeschide();
   await expect.poll(planTinut, LENT).toBe('abonament');
-  expect(reconfirmari).toBe(1);
+  await linisteContului();
+  expect(ceruteDupaPlata).toBe(2);
   // La zi: panoul redeschis nu mai cere contul.
-  await p.locator('[data-abonament="inchide"]').click();
-  await (await deschideMeniulContului(page)).locator('[data-meniu-cont="abonament"]').click();
-  p = page.getByTestId('dialog-abonament');
+  p = await redeschide();
   await expect(p.locator('[data-nivel="pro"]')).toHaveAttribute('data-al-tau', '', LENT);
-  await page.waitForLoadState('networkidle');
-  expect(reconfirmari).toBe(1);
+  await linisteContului();
+  expect(ceruteDupaPlata).toBe(2);
 });
 
 test('fără cont deschis, întoarcerea din Checkout doar curăță adresa: niciun panou', async ({ page }) => {
