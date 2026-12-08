@@ -907,7 +907,8 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
 - **Brațul, după masă:** cel mai lung, de 2 sau 3 găuri, care, rotit o tură întreagă, rămâne la cel puțin 1 mm de masă.
   Axul de intrare stă la 3,2 + 9,6 · c + 5,8 mm de masă (c, cărămizile pereților sub cea Technic), iar capătul grinzii
   ajunge la brațul plus 3,6: la cutiile cu roți de 24 (1 : 1, 1 : 3, 1 : 9), axul la 18,6 și brațul de 8 (cu 16, capătul
-  ar coborî la −1); cu roata de 40 (1 : 5, 1 : 15, 1 : 25), axul la 28,2 și brațul de 16.
+  ar coborî la −1); cu roata de 40 (1 : 5, 1 : 15, 1 : 25), axul la 28,2 și brațul de 16. **Corectat la 3.Cy-2:** brațul
+  ține seama și de axul vecin care iese în față, deci la 1 : 15 e de 8 (vezi „Implementat (3.Cy-2)”).
 - **Fără manivelă, cutia de dinainte, octet cu octet:** proba ține amprentele construcției, pentru fiecare raport, luate
   înaintea feliei. O valoare necunoscută a câmpului dă manivela, cu un avertisment.
 - **Motorul** (`lego.ts`, ramura `angrenaje` a lui `constructieGata`): `cuManivela`, `iese` (cât iese fiecare ax în față),
@@ -960,3 +961,36 @@ principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare, de
 - **Alegeri făcute cu recomandarea, de întrebat owner-ul:** (1) numele „Pod cu arce” (nu doar „Pod”); (2) parapetul pus
   mereu (se scoate din model, piesă cu piesă); (3) lățimea de cel puțin 3, ca între parapete să rămână un rând de
   știfturi; (4) macaraua pe șenile, cealaltă construcție lăsată la 3.Ci, rămâne o felie următoare.
+
+## Implementat (3.Cy-2, 08.12.2026)
+
+- **De ce:** recenzia independentă a lui 3.Cy (47943573318) a găsit că la raportul 1 : 15 manivela nu face o tură întreagă.
+  Prima treaptă e 8 / 24, deci axul vecin stă la 16 mm de cel de intrare, pe același rând, și iese și el 8 mm în față;
+  brațul de 16, ales doar după masă, ducea capătul grinzii (19,6 mm de axul de intrare) și știftul-mâner (cu centrul chiar
+  la 16) prin capătul lui: manivela se bloca după un sfert de tură. Proba trecea fiindcă judeca tura întreagă doar față de
+  masă. Cerut de sesiunea principală, cu prioritate (felia era deja în `main`).
+- **Alegerea:** brațul ține seama și de axul vecin, nu se mută manivela. E cel mai lung (de 2 sau 3 găuri) care, rotit o
+  tură întreagă, rămâne la cel puțin 1 mm de masă și de cercul celui mai apropiat ax vecin; un ax se rotește odată cu
+  roțile, deci ocupă cercul cu raza colțului crucii, √(2,375² + 0,875²) ≈ 2,531. La 1 : 15: 16 − 2,531 − 19,6 < 1, deci
+  brațul e de 8 (16 − 2,531 − 11,6 = 1,87). Celelalte rapoarte rămân ca înainte: la 1 : 1, 1 : 5 și 1 : 25 axul vecin e la
+  24 mm (24 − 2,531 − 19,6 = 1,87 la brațul de 16), iar la 1 : 3 și 1 : 9 brațul era deja de 8 (după masă). Mutarea manivelei
+  (în spate, sau pe axul de ieșire) ar fi schimbat ce vede omul la toate rapoartele, pentru unul singur.
+- **Motorul** (`lego.ts`, ramura `angrenaje`): `rAx` (raza colțului crucii), `vecin` (distanța la cel mai apropiat ax, din
+  găurile cutiei) și `incape(k)` (masa și axul vecin, pentru grinda de k găuri); `n = incape(3) ? 3 : 2`.
+- **Probele.** Unitară, scrisă întâi și văzută căzând la 1 : 15 (`trenulet.sabloane.manivela.test.ts`, un test nou): la
+  fiecare raport, (1) pe hârtie, fără unghiuri, ce mătură manivela (grinda: adâncimea [4; 11,8], până la brațul plus 3,6;
+  știftul: [3,9; 27,7], la brațul ± 2,375; bucșa din afară: [11,9; 15,7], până la 3,6) nu cuprinde niciun vârf al
+  celorlalte piese; (2) pe plase, cu judecata motorului (ca „intră în alta” din 3.Cg), grinda, știftul și bucșa rotite în
+  jurul axului de intrare din 2° în 2°, o tură întreagă, nu intră în nicio altă piesă. Fiecare dintre cele două prinde
+  singură greșeala (la 1 : 15, rotită cu 250°, grinda intră în axul al doilea). În testul cotelor: brațul de 8 la 1 : 15,
+  distanța la axul vecin pe hârtie, iar „un braț mai lung ar atinge masa” devine „masa sau un ax vecin”. Fără manivelă,
+  amprentele de dinainte. E2e (`trenulet.sabloane.spec.ts`): 1 : 15, cu brațul de 8 și 23 de piese.
+- **Otrăvurile:** `test/otravuri/3.Cy-2.py`, 8 / 8 (plus martorul, scăpat), din prima: axul vecin uitat, marja negativă, cel
+  mai depărtat ax în locul celui mai apropiat, primul ax vecin uitat, raza cu semnul greșit, grinda judecată cu o gaură mai
+  puțin, capătul socotit cu o gaură mai aproape și proba din panou. M15 și M16 din `3.Cy.py`, cu ancorele mutate pe codul nou,
+  rulate din nou: prinse.
+- **Mărimea:** doar pachetul extensiei, Easy 3Draw 18.65.0: 612 934 octeți (18.64.0, 612 792); aplicația, neschimbată;
+  nimic pe server.
+- **Alegere făcută cu recomandarea, de întrebat owner-ul:** la 1 : 15, brațul de 8. Alternativa: axul al doilea fără capăt
+  în față (ca brațul să rămână de 16), care i-ar cere altă prindere, cu bucșele doar în spate; pereții mai înalți nu ajută,
+  fiindcă axul vecin e pe același rând, la 16 mm.

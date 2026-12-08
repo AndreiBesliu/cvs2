@@ -8,11 +8,15 @@
  * - în ultima gaură a grinzii, știftul Technic de 3, cu partea scurtă în grindă și cea lungă spre afară: mânerul;
  * - grinda stă cu mânerul în sus.
  * Brațul (de la axul de intrare la mâner) e cel mai lung, de 2 sau 3 găuri, care, rotit o tură întreagă, rămâne la cel
- * puțin 1 mm de masă: axul de intrare stă la 3,2 + 9,6 · c + 5,8 mm de masă (c, cărămizile pereților sub cea Technic), iar
- * capătul grinzii ajunge la brațul de 8 · (n − 1) mm plus jumătatea lățimii ei (3,6).
+ * puțin 1 mm de masă și de fiecare ax vecin care iese în față (felia 3.Cy-2, după recenzia 47943573318): axul de intrare stă
+ * la 3,2 + 9,6 · c + 5,8 mm de masă (c, cărămizile pereților sub cea Technic), capătul grinzii ajunge la brațul de
+ * 8 · (n − 1) mm plus jumătatea lățimii ei (3,6), iar un ax vecin, la distanța D, se rotește și el, deci ocupă cercul cu
+ * raza colțului crucii, √(2,375² + 0,875²) ≈ 2,531.
  * Pe hârtie: pereții de o cărămidă și cea Technic (rapoartele 1 : 1, 1 : 3, 1 : 9: roata cea mai mare are 24 de dinți) dau
- * axul la 18,6 mm, deci brațul de 8 mm (cu 16, capătul ar coborî la 18,6 − 16 − 3,6 = −1); cu roata de 40 (1 : 5, 1 : 15,
- * 1 : 25), două cărămizi, axul la 28,2 și brațul de 16 (28,2 − 16 − 3,6 = 8,6). Fața din afară a primului perete e
+ * axul la 18,6 mm, deci brațul de 8 mm (cu 16, capătul ar coborî la 18,6 − 16 − 3,6 = −1); cu roata de 40 (1 : 5, 1 : 25),
+ * două cărămizi, axul la 28,2 și brațul de 16 (28,2 − 16 − 3,6 = 8,6; axul vecin, la 24: 24 − 2,531 − 19,6 = 1,87). La
+ * 1 : 15, prima treaptă e 8 / 24, deci axul vecin e la 16 mm: cu 16, grinda ar trece prin capătul lui (16 − 2,531 − 19,6 < 0),
+ * deci brațul e de 8 (16 − 2,531 − 11,6 = 1,87). Fața din afară a primului perete e
  * originea: bucșa de la perete în [0,1; 3,9], grinda în [4; 11,8], bucșa din afară în [11,9; 15,7], vârful axului la 16,
  * știftul în [3,9; 27,7] (partea scurtă, de 7,1, intră în grindă de la gulerul așezat în lamajul de 0,8).
  * Fără manivelă („nu”), construcția e cea de azi, octet cu octet (amprentele de mai jos, luate înaintea feliei).
@@ -38,6 +42,7 @@ const Lm = L as unknown as {
   transfGrila(a: Asezare, x: number, y: number, z: number, rot: number): Transf;
   rezolvaModel(piese: readonly { id: string; grila: Transf; prinderi: readonly Prindere[]; prins?: { de: string; a: number; b: number; unghi?: number; alunec?: number } | null; liber?: Transf | null }[]): { T: Transf; fel: string }[];
   verificaModel(piese: readonly { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string }[], memo?: Map<string, boolean>): Verificat;
+  seCiocnesc(a: readonly Tri[], b: readonly Tri[], T: Transf): boolean;
 };
 
 const corpuri = new Map<string, Corp>();
@@ -83,7 +88,41 @@ const AZI: [string, string][] = [['1:1', 'b150c2425afbb9e5'], ['1:3', '9845c88b1
   ['1:15', '6f1e3d0669cb5b93'], ['1:25', 'c205bcb2ca72cb0b']];
 const amprenta = (g: Gata) => createHash('sha256').update(JSON.stringify(g)).digest('hex').slice(0, 16);
 /** Pe hârtie: brațul manivelei (mm) și înălțimea axului de intrare, pentru fiecare raport. */
-const BRAT: [string, number, number, number][] = [['1:1', 1, 8, 18.6], ['1:3', 1, 8, 18.6], ['1:9', 2, 8, 18.6], ['1:5', 1, 16, 28.2], ['1:15', 2, 16, 28.2], ['1:25', 2, 16, 28.2]];
+const BRAT: [string, number, number, number][] = [['1:1', 1, 8, 18.6], ['1:3', 1, 8, 18.6], ['1:9', 2, 8, 18.6], ['1:5', 1, 16, 28.2], ['1:15', 2, 8, 28.2], ['1:25', 2, 16, 28.2]];
+/** Raza cercului ocupat de un ax care se rotește: colțul crucii (diametrul 4,75, brațele late de 1,75). */
+const R_AX = Math.hypot(4.75 / 2, 1.75 / 2);
+/** Axul de intrare: cel al roții conducătoare a primei trepte; fața din afară a primului perete (originea) și direcția ei. */
+function intrare(g: Gata, T: Transf[]): { ax: number; O: P3; n: P3 } {
+  const ax = g.piese[indici(g, 'rotita')[0]!]!.prins!.de, pa = g.piese[ax]!.prins!, gura = fa(g.piese[pa.de]!.def).prinderi[pa.a]!;
+  return { ax, O: aplica(T[pa.de]!, gura.p), n: roteste(T[pa.de]!, gura.d) };
+}
+/** Adâncimea (față de fața peretelui, spre afară) și distanța până la axul de intrare a unui punct. */
+const cilindric = (q: readonly number[], O: P3, n: P3): [number, number] => {
+  const w = minus(q, O), d = scalar(w, n);
+  return [d, Math.hypot(...minus(w, n.map(x => x * d) as P3))];
+};
+/** Distanțele (mm) de la axul de intrare la celelalte axe (toate ies cu 8 mm în față), pe hârtie, din locul lor. */
+function vecini(g: Gata, T: Transf[]): number[] {
+  const { ax, O, n } = intrare(g, T);
+  return indici(g, 'ax').filter(i => i !== ax).map(i => cilindric(aplica(T[i]!, fa(g.piese[i]!.def).ax ?? [0, 0, 0]), O, n)[1]);
+}
+/** Rotirea cu unghiul u (radiani) în jurul dreptei prin O de direcție n (unitară), dusă după transformarea T. */
+function rotit(T: Transf, O: P3, n: P3, u: number): Transf {
+  const c = Math.cos(u), si = Math.sin(u), [x, y, z] = n;
+  const R = [c + x * x * (1 - c), x * y * (1 - c) - z * si, x * z * (1 - c) + y * si,
+    y * x * (1 - c) + z * si, c + y * y * (1 - c), y * z * (1 - c) - x * si,
+    z * x * (1 - c) - y * si, z * y * (1 - c) + x * si, c + z * z * (1 - c)];
+  const m = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => R[3 * i]! * T.m[j]! + R[3 * i + 1]! * T.m[3 + j]! + R[3 * i + 2]! * T.m[6 + j]!));
+  const d = minus(T.t, O), t = [0, 1, 2].map(i => R[3 * i]! * d[0] + R[3 * i + 1]! * d[1] + R[3 * i + 2]! * d[2] + O[i]!);
+  return { m, t };
+}
+/** B dus în coordonatele lui A (ca în `verificaModel`): A⁻¹ · B, pentru transformări rigide. */
+function relativ(A: Transf, B: Transf): Transf {
+  const mt = (i: number, j: number) => A.m[3 * j + i]!;
+  const m = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => mt(i, 0) * B.m[j]! + mt(i, 1) * B.m[3 + j]! + mt(i, 2) * B.m[6 + j]!));
+  const d = minus(B.t, A.t), t = [0, 1, 2].map(i => mt(i, 0) * d[0] + mt(i, 1) * d[1] + mt(i, 2) * d[2]);
+  return { m, t };
+}
 
 test('fără manivelă, cutia de angrenaje e cea de azi, octet cu octet, la fiecare raport', () => {
   for (const [raport, amp] of AZI) assert.equal(amprenta(Lm.constructieGata('angrenaje', { raport, manivela: 'nu' })), amp, raport);
@@ -151,7 +190,12 @@ test('manivela, pe axul de intrare, în fața primului perete: bucșa, grinda pe
     }));
     aproape(departe, brat + 3.6, 1e-6, `${ce}: capătul grinzii`);
     assert.ok(zAx - departe >= 1 - 1e-9, `${ce}: rotită, deasupra mesei cu ${zAx - departe}`);
-    if (brat < 16) assert.ok(zAx - (brat + 8 + 3.6) < 1, `${ce}: un braț mai lung ar atinge masa`);
+    // și de axele vecine (3.Cy-2): capătul grinzii trece la cel puțin 1 mm de cercul fiecăruia; cu o gaură în plus (dacă mai
+    // era loc de 3), ar atinge masa sau cel mai apropiat ax vecin
+    const D = vecini(g, T), Dmin = Math.min(...D);
+    assert.equal(D.length, trepte, `${ce}: axele vecine`);
+    assert.ok(Dmin - R_AX - departe >= 1 - 1e-9, `${ce}: rotită, pe lângă axul vecin cu ${Dmin - R_AX - departe}`);
+    if (brat < 16) assert.ok(zAx - (brat + 8 + 3.6) < 1 || Dmin - R_AX - (brat + 8 + 3.6) < 1, `${ce}: un braț mai lung ar atinge masa sau un ax vecin`);
     // cutia, în rest, aceeași: roțile, pe locul lor (ca în cutia fără manivelă)
     const Tf = asezari(fara), rf = indici(fara, 'rotita');
     indici(g, 'rotita').forEach((i, k) => {
@@ -159,6 +203,44 @@ test('manivela, pe axul de intrare, în fața primului perete: bucșa, grinda pe
       for (const j of [0, 1, 2]) aproape(a[j]!, b[j]!, 1e-9, `${ce}: roata ${k}, pe locul ei`);
       for (const j of [0, 1, 2, 3, 4, 5, 6, 7, 8]) aproape(T[i]!.m[j]!, Tf[rf[k]!]!.m[j]!, 1e-9, `${ce}: roata ${k}, la fel rotită`);
     });
+  }
+});
+
+test('manivela rotită o tură întreagă (din 2° în 2°) nu intră în nicio altă piesă a cutiei, la niciun raport (3.Cy-2, recenzia 47943573318)', () => {
+  for (const [raport] of BRAT) {
+    const ce = `cutia ${raport}`, g = Lm.constructieGata('angrenaje', { raport }), T = asezari(g), { ax, O, n } = intrare(g, T);
+    // ce se rotește cu manivela: grinda, știftul-mâner și bucșa din afară (cea care ține grinda)
+    const gr = indice(g, 'grinda', ce), st = indice(g, 'stiftTechnic', ce);
+    const bucsa = indici(g, 'bucsa').filter(i => g.piese[i]!.prins!.de === ax).reduce((a, b) => (cilindric(aplica(T[b]!, [0, 0, 0]), O, n)[0] > cilindric(aplica(T[a]!, [0, 0, 0]), O, n)[0] ? b : a));
+    const roteste_ = new Set([gr, st, bucsa]), restul = g.piese.map((_, i) => i).filter(i => !roteste_.has(i) && i !== ax);
+    // 1. pe hârtie, fără unghiuri: ce mătură manivela (grinda: adâncimea [4; 11,8], până la brațul plus 3,6; știftul:
+    // [3,9; 27,7], la brațul ± 2,375; bucșa: [11,9; 15,7], până la 3,6) nu cuprinde niciun vârf al celorlalte piese
+    const brat = g.cote.manivela!;
+    for (const i of restul) for (const q of varfuri(T[i]!, fa(g.piese[i]!.def).tri)) {
+      const [d, r] = cilindric(q, O, n), e = 1e-6;
+      const inGrinda = d > 4 + e && d < 11.8 - e && r < brat + 3.6 - e;
+      const inStift = d > 3.9 + e && d < 27.7 - e && Math.abs(r - brat) < 4.75 / 2 - e;
+      const inBucsa = d > 11.9 + e && d < 15.7 - e && r < 3.6 - e;
+      assert.ok(!inGrinda && !inStift && !inBucsa, `${ce}: un vârf al piesei ${i} (${g.piese[i]!.def.tip}) e în calea manivelei (adâncimea ${d}, raza ${r})`);
+    }
+    // 2. pe plase, cu judecata motorului (ca „intră în alta” din 3.Cg): manivela rotită din 2° în 2°, față de fiecare piesă
+    const cutie = (Tq: Transf, i: number) => {
+      const v = varfuri(Tq, fa(g.piese[i]!.def).tri);
+      return [0, 1, 2].map(k => [Math.min(...v.map(q => q[k]!)), Math.max(...v.map(q => q[k]!))]);
+    };
+    const cutii = new Map(restul.map(i => [i, cutie(T[i]!, i)] as const));
+    for (let k = 0; k < 180; k++) {
+      const u = k * Math.PI / 90;
+      for (const c of roteste_) {
+        const Tc = rotit(T[c]!, O, n, u), bc = cutie(Tc, c);
+        for (const i of restul) {
+          const bi = cutii.get(i)!;
+          if ([0, 1, 2].some(j => bc[j]![0]! > bi[j]![1]! + 0.5 || bi[j]![0]! > bc[j]![1]! + 0.5)) continue;
+          assert.equal(Lm.seCiocnesc(fa(g.piese[c]!.def).tri, fa(g.piese[i]!.def).tri, relativ(Tc, T[i]!)), false,
+            `${ce}: rotită cu ${2 * k}°, ${g.piese[c]!.def.tip} intră în piesa ${i} (${g.piese[i]!.def.tip})`);
+        }
+      }
+    }
   }
 });
 

@@ -4626,9 +4626,12 @@ var Lego = (function (glob: typeof globalThis) {
         // manivela (ADR 0284, felia 3.Cy): pe axul de intrare, în fața primului perete, după bucșa de la perete: grinda groasă,
         // cu gaura de ax în prima gaură (învârte axul) și fața de jos spre afară, apoi bucșa ½ care o ține; în ultima gaură,
         // știftul de 3, cu partea scurtă în grindă și cea lungă spre afară (mânerul). Brațul, cel mai lung (de 2 sau 3 găuri)
-        // care, rotit, rămâne la 1 mm de masă: axul e la 3,2 + 9,6 · c + 5,8, iar capătul grinzii, la brațul plus 3,6
+        // care, rotit, rămâne la 1 mm de masă și de axul vecin: axul e la 3,2 + 9,6 · c + 5,8, iar capătul grinzii, la brațul
+        // plus 3,6; axul vecin iese și el cu 8 mm în față și se rotește, deci ocupă cercul cu raza colțului crucii (3.Cy-2)
         const g = P.grinda_groasa, ext = s / 2 - 0.2, zAx = P.placa + H * cate + h;
-        const n = zAx - 2 * s - P.grinda_lat / 2 >= 1 ? 3 : 2, ax = axe[0]!;
+        const rAx = Math.hypot(P.ax_d / 2, P.ax_lat / 2), vecin = s * Math.min(...gauri.slice(1).map(k => k - gauri[0]!));
+        const incape = (k: number) => { const r = s * (k - 1) + P.grinda_lat / 2; return zAx - r >= 1 && vecin - rAx - r >= 1; };
+        const n = incape(3) ? 3 : 2, ax = axe[0]!;
         const grindaDef = { tip: "grinda", celule: Array.from({ length: n }, (_, k) => [k, 0, k ? "r" : "x"]) } as DefPiesa;
         const gr = pune(grindaDef, "galben", { de: ax, a: 0, b: 1, alunec: 2 * s - (2 * j0 + ext + g) });
         pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: 0, b: 1, alunec: 2 * s - (3 * j0 + 2 * ext + g) });

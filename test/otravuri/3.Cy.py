@@ -35,8 +35,8 @@ o('M12', LG, '{ de: gr, a: 2 * (n - 1) + 1, b: 1 });', '{ de: gr, a: 2 * (n - 1)
 o('M13', LG, '        pg.unghi = ((pg.unghi + u * 180 / Math.PI) % 360 + 360) % 360;\n', '', 'manivela', 'mânerul nu mai e întors în sus')
 o('M14', LG, '(pg.unghi + u * 180 / Math.PI)', '(pg.unghi - u * 180 / Math.PI)', 'manivela', 'grinda rotită în sens greșit')
 # --- motorul: brațul, după masă, și cota lui
-o('M15', LG, 'const n = zAx - 2 * s - P.grinda_lat / 2 >= 1 ? 3 : 2', 'const n = 2', 'manivela', 'brațul, mereu de 8')
-o('M16', LG, 'const n = zAx - 2 * s - P.grinda_lat / 2 >= 1 ? 3 : 2', 'const n = zAx - 2 * s - P.grinda_lat / 2 >= -1 ? 3 : 2', 'manivela', 'brațul de 16 și la cutiile joase: rotit, atinge masa')
+o('M15', LG, 'const n = incape(3) ? 3 : 2', 'const n = 2', 'manivela', 'brațul, mereu de 8')
+o('M16', LG, 'return zAx - r >= 1 && vecin', 'return zAx - r >= -1 && vecin', 'manivela', 'brațul de 16 și la cutiile joase: rotit, atinge masa (ancora mutată la 3.Cy-2)')
 o('M17', LG, 'zAx = P.placa + H * cate + h;', 'zAx = P.placa + H * (cate + 1) + h;', 'manivela', 'axul socotit o cărămidă mai sus')
 o('M18', LG, '        cote.manivela = s * (n - 1);', '        cote.manivela = s * n;', 'manivela', 'cota brațului, greșită')
 # --- atelierul

@@ -118,6 +118,10 @@ test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar c
   // cu roata de 40, pereții au două cărămizi: axul de intrare stă mai sus, deci încape brațul de 16 (3 găuri)
   await page.locator('#at-cg-raport').selectOption('1:5');
   await expect(text(page)).toHaveText('Axul de ieșire se rotește de 5 ori mai încet decât cel de intrare (o treaptă). Manivela, pe axul de intrare, are brațul de 16 mm. 18 piese.');
+  // la 1 : 15, prima treaptă e 8 / 24, deci axul vecin e la 16 mm: brațul rămâne de 8, ca grinda rotită să treacă pe lângă
+  // capătul lui (3.Cy-2, recenzia 47943573318)
+  await page.locator('#at-cg-raport').selectOption('1:15');
+  await expect(text(page)).toHaveText(`Axul de ieșire se rotește de 15 ori mai încet decât cel de intrare (două trepte). ${MANIVELA_8} 23 de piese.`);
   // fără manivelă, cutia de dinainte: 13 piese, fără fraza manivelei
   await page.locator('#at-cg-raport').selectOption('1:3');
   await page.locator('#at-cg-manivela').selectOption('nu');
