@@ -1,0 +1,174 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { rolRelief3d } from './ajutor-relief.ts';
+
+/**
+ * „Unde nu ajunge freza” în vederea 3D (ADR 0393 §4, felia 21.B↑c), în Edge, cu WebGL2. Modelul, scris aici ca STL binar
+ * (cutii închise, cu fețele spre afară, care se ating):
+ *
+ * - baza 80 × 40 × 4; două blocuri 20 × 30 × 10 pe ea (x 5–25 și 27–47, y 5–35), cu o fantă de 2 mm între ele;
+ * - o ciupercă: piciorul 4 × 4 (x 58–62, y 18–22, z 4–12) și pălăria 20 × 20 × 2 (x 50–70, y 10–30, z 12–14).
+ *
+ * Pe hârtie, la celula de 0,5 mm (centrele nu cad pe nicio muchie): ascuns de sus e inelul pălăriei, 40² − 8² = 1 536 de celule,
+ * 384 mm², cu aerul de 8 mm (de la 12 la 4), deci 3 072 mm³. Cu bila Ø20 a finisării, prea îngust e lemnul de lângă pereții
+ * blocurilor (cât bila nu încape în colț: la 4 mm de perete, restul e 2 mm); fanta de 2 mm e mai îngustă decât celula de lucru
+ * (q = ⌈10 / 12 / 0,5⌉ = 2, deci 1 mm), deci nu se judecă: banda spune „judecat la 1 mm”.
+ */
+test.use({ locale: 'ro-RO' });
+
+type V3 = readonly [number, number, number];
+
+/** Cele 12 triunghiuri ale unei cutii, cu fețele spre afară (în sens trigonometric privite din afară). */
+function cutie(a: V3, b: V3): V3[][] {
+  const p = (i: number, j: number, k: number): V3 => [i ? b[0] : a[0], j ? b[1] : a[1], k ? b[2] : a[2]];
+  const patrate: V3[][] = [
+    [p(0, 0, 0), p(0, 1, 0), p(1, 1, 0), p(1, 0, 0)], // jos
+    [p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], // sus
+    [p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)], // față (−y)
+    [p(0, 1, 0), p(0, 1, 1), p(1, 1, 1), p(1, 1, 0)], // spate (+y)
+    [p(0, 0, 0), p(0, 0, 1), p(0, 1, 1), p(0, 1, 0)], // stânga (−x)
+    [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], // dreapta (+x)
+  ];
+  return patrate.flatMap(([q0, q1, q2, q3]) => [[q0!, q1!, q2!], [q0!, q2!, q3!]]);
+}
+
+/** STL binar din triunghiuri (normalele zero: cititorul le socotește din vârfuri). */
+function stl(t: readonly V3[][]): Buffer {
+  const b = Buffer.alloc(84 + 50 * t.length);
+  b.write('cncvs2 proba zonelor inaccesibile', 0, 'ascii');
+  b.writeUInt32LE(t.length, 80);
+  t.forEach((tr, k) => {
+    const o = 84 + 50 * k + 12;
+    tr.forEach((v, i) => { for (let a = 0; a < 3; a++) b.writeFloatLE(v[a]!, o + 12 * i + 4 * a); });
+  });
+  return b;
+}
+
+const MODEL = stl([
+  ...cutie([0, 0, 0], [80, 40, 4]),
+  ...cutie([5, 5, 4], [25, 35, 14]),
+  ...cutie([27, 5, 4], [47, 35, 14]),
+  ...cutie([58, 18, 4], [62, 22, 12]),
+  ...cutie([50, 10, 12], [70, 30, 14]),
+]);
+
+const panza3d = (page: Page) => page.getByTestId('panza-3d');
+
+/** Culoarea (RGB) pixelului de sub punctul (x, y, z) al lumii, în mm, după matricea ultimului cadru (ca în `model3d.vedere.spec.ts`). */
+async function culoareLa(page: Page, x: number, y: number, z: number): Promise<readonly [number, number, number]> {
+  return page.evaluate(([x, y, z]) => {
+    const c = document.querySelector<HTMLCanvasElement>('[data-testid="panza-3d"]');
+    if (!c?.dataset.pv) throw new Error('fără cadru');
+    const m = c.dataset.pv.split(',').map(Number);
+    const cx = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, cy = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!;
+    const cw = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+    const px = Math.floor(((cx / cw + 1) / 2) * c.width), py = Math.floor(((1 - cy / cw) / 2) * c.height);
+    const d = document.createElement('canvas');
+    d.width = c.width;
+    d.height = c.height;
+    const g = d.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.drawImage(c, 0, 0);
+    const p = g.getImageData(px, py, 1, 1).data;
+    return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0] as const;
+  }, [x, y, z] as const);
+}
+
+const violet = (c: readonly [number, number, number]): boolean => c[2] > c[0] + 20 && c[0] > c[1] + 10;
+const rosu = (c: readonly [number, number, number]): boolean => c[0] > 2.5 * c[1] && c[0] > 1.5 * c[2];
+const lumina = (c: readonly [number, number, number]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/** Modelul pus pe planșă la 0,5 mm (160 × 80 de celule), cu „Model 3D” din Tăierea și bila finisării de Ø20. */
+async function pregateste(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'ciuperca-si-blocuri.stl', mimeType: 'model/stl', buffer: MODEL });
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  // Întâi precizia aleasă singură la citire (altfel ar scrie peste cea de mai jos, dacă citirea vine după).
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 1600 × 800 celule de 0,05 mm');
+  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').press('Enter');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 160 × 80 celule de 0,5 mm');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await rolRelief3d(page);
+  await expect(page.locator('[data-camp="fin-forma"]')).toHaveValue('bila');
+  await page.locator('[data-camp="fin-diametru"]').fill('20');
+  await page.locator('[data-camp="fin-diametru"]').press('Enter');
+  await expect(page.locator('[data-camp="fin-diametru"]')).toHaveValue('20');
+}
+
+/** Programul foii, exportat (cu confirmarea ieșirii din foaie: modelul stă în colț), ca text. */
+async function exporta(page: Page): Promise<string> {
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-buton="exporta"]').click();
+  const iesire = page.getByTestId('iesire-foaie');
+  await expect(iesire).toBeVisible({ timeout: 30_000 });
+  await iesire.getByRole('checkbox').check();
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-buton="exporta"]')).toHaveCount(0);
+  return text;
+}
+
+test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lângă pereți roșu; numerele, pe hârtie; programul, același', async ({ page }) => {
+  // Importul, rolul, două exporturi, câmpul și cele două calcule în workere: ~15 s singură, mai mult pe un runner încărcat.
+  test.setTimeout(120_000);
+  await pregateste(page);
+  const inainte = await exporta(page);
+  expect(inainte).toContain('finisarea reliefului');
+
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-vedere', 'model');
+  // Privit de sus (înclinarea cea mai mare), ca lemnul de lângă pereți să nu fie acoperit de blocuri.
+  await p.focus();
+  for (let k = 0; k < 4; k++) await page.keyboard.press('Shift+ArrowDown');
+  const buton = page.locator('[data-3d="inaccesibil"]');
+  await expect(buton).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('stare-3d-inacc')).toHaveCount(0);
+  await expect(p).toHaveAttribute('data-inaccesibil', '0');
+  const blocOprit = await culoareLa(page, 15, 20, 0), inelOprit = await culoareLa(page, 53, 20, 0), langaOprit = await culoareLa(page, 15, 2, -10);
+  expect(violet(inelOprit) || rosu(langaOprit), `oprit, fără culori (${inelOprit.join(' ')} / ${langaOprit.join(' ')})`).toBe(false);
+
+  await buton.click();
+  await expect(buton).toHaveAttribute('aria-pressed', 'true');
+  const cip = page.getByTestId('stare-3d-inacc');
+  await expect(cip).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  await expect(cip).toHaveAttribute('data-aria-ascunsa', '384');
+  await expect(cip).toHaveAttribute('data-volum-ascuns', '3072');
+  await expect(cip).toHaveAttribute('data-aria-nejudecata', '0');
+  await expect(cip).toHaveAttribute('data-freze', '1');
+  await expect(cip).toHaveAttribute('data-pas', '1');
+  const ingust = Number(await cip.getAttribute('data-aria-ingusta'));
+  // Cel puțin banda din fața blocurilor (2 × 20 mm, la cel puțin 4 mm de perete) și cel mult baza fără blocuri și pălărie.
+  expect(ingust).toBeGreaterThan(160);
+  expect(ingust).toBeLessThan(80 * 40 - 2 * 20 * 30 - 20 * 20);
+  await expect(cip).toContainText('Ascuns de sus: 384 mm², 3,07 cm³');
+  await expect(cip).toContainText(/Prea îngust pentru T\d+ · bilă Ø20: [\d,]+ mm²/);
+  await expect(cip).toContainText('judecat la 1 mm');
+  await expect(p).toHaveAttribute('data-inaccesibil', '1');
+  await expect.poll(async () => violet(await culoareLa(page, 53, 20, 0)), { timeout: 10_000 }).toBe(true);
+  expect(rosu(await culoareLa(page, 15, 2, -10)), 'lemnul din fața blocului, roșu').toBe(true);
+  // Vârful blocului (ajuns de freză) rămâne cum era.
+  expect(Math.abs(lumina(await culoareLa(page, 15, 20, 0)) - lumina(blocOprit))).toBeLessThan(6);
+
+  // Ținut în browser: după reîncărcare, comutatorul e tot pornit, iar numerele vin din nou.
+  await page.reload();
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('stare-3d-inacc')).toHaveAttribute('data-aria-ascunsa', '384', { timeout: 60_000 });
+  // Oprit: culorile pleacă.
+  await page.locator('[data-3d="inaccesibil"]').click();
+  await expect(page.getByTestId('stare-3d-inacc')).toHaveCount(0);
+  await expect(panza3d(page)).toHaveAttribute('data-inaccesibil', '0');
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveCount(0);
+
+  // Analiza nu intră în program (ADR 0393 §4): același G-code, octet cu octet.
+  expect(await exporta(page)).toBe(inainte);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

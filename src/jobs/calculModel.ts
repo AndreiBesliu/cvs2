@@ -1,12 +1,14 @@
 /**
  * Calculul workerului modelului 3D (ADR 0350 §3, ADR 0351; felia 20.1↑b): fișierul → rețeaua canonică, cu amprenta și
  * cutia ei, și o bandă de rânduri a câmpului conservativ al unei rețele așezate; din felia 3.Ct (ADR 0342), și vectorii unei
- * piese (treptele, umbra, secțiunea), cu plasa dublă a unui `.cvd`. Fără stare între cereri (ADR 0015): o
- * bandă cere rețeaua, așezarea, celula și rândurile ei, deci benzile unui câmp mare se pot împărți pe mai multe workere.
+ * piese (treptele, umbra, secțiunea), cu plasa dublă a unui `.cvd`; din felia 21.B↑a (ADR 0393), ascunsul de sus, pe benzi.
+ * Fără stare între cereri (ADR 0015): o bandă cere rețeaua, așezarea, celula și rândurile ei, deci benzile unui câmp mare se pot
+ * împărți pe mai multe workere.
  * Refuzurile (formatul, plafonul, așezarea, grila, banda) sunt date, nu erori.
  */
 import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
 import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { ascunseBanda } from '../model3d/ascunse.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
 import { intervalZ, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { amprentaRetea, canonic, cutieRetea, type Retea } from '../model3d/retea.ts';
@@ -35,7 +37,8 @@ export type CerereModel =
     readonly fel: FelVectori; readonly strat: number; readonly strat1?: number; readonly z?: number;
   }
   | {
-    readonly tip: 'camp'; readonly retea: Retea; readonly asezare: Asezare3D;
+    /** `ascunse` (ADR 0393 §2, felia 21.B↑a): aerul de sub suprafața văzută de sus, pe aceeași grilă și aceleași benzi. */
+    readonly tip: 'camp' | 'ascunse'; readonly retea: Retea; readonly asezare: Asezare3D;
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
     readonly celula: number; readonly j0: number; readonly j1: number;
   }
@@ -68,6 +71,12 @@ export type RaspunsModel =
     readonly v: Float32Array<ArrayBuffer>;
   }
   | { readonly tip: 'camp'; readonly ok: false; readonly motiv: MotivCamp }
+  | {
+    readonly tip: 'ascunse'; readonly ok: true; readonly nx: number; readonly ny: number; readonly j0: number; readonly j1: number;
+    /** Rândurile cerute: NaN unde linia prin centru nu atinge rețeaua, `NEJUDECAT` (−1), altfel aerul (mm). */
+    readonly v: Float32Array<ArrayBuffer>;
+  }
+  | { readonly tip: 'ascunse'; readonly ok: false; readonly motiv: MotivCamp }
   | {
     readonly tip: 'previzualizare'; readonly ok: true;
     /** Grila câmpului, la celula cerută (cea care se taie), și mărimea rețelei așezate. */
@@ -131,7 +140,11 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     };
   }
   if (!(Number.isInteger(c.j0) && Number.isInteger(c.j1) && c.j0 >= 0 && c.j0 < c.j1 && c.j1 <= g.ny)) {
-    return { raspuns: { tip: 'camp', ok: false, motiv: 'banda' }, transfer: [] };
+    return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
+  }
+  if (c.tip === 'ascunse') {
+    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
+    return { raspuns: { tip: 'ascunse', ok: true, ...g, j0: c.j0, j1: c.j1, v }, transfer: [v.buffer] };
   }
   const v = campBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
   return { raspuns: { tip: 'camp', ok: true, ...g, marime: cutie.marime, j0: c.j0, j1: c.j1, v }, transfer: [v.buffer] };

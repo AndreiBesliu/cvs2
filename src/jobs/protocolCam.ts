@@ -7,7 +7,7 @@ import type { MasinaColiziune } from '../model/mandrina.ts';
 import type { AtingereSim } from '../sim/coliziune.ts';
 import type { IesireFoaie } from '../cam/iesire.ts';
 import type { CoteRelief } from '../cam/job.ts';
-import type { CerereCote } from '../cam/reliefFinisare.ts';
+import type { CerereCote, FrezaFinisare } from '../cam/reliefFinisare.ts';
 import type { Montaj, OrigineXY } from '../ir/montaj.ts';
 import type { BancaBurghie } from '../model/bancaBurghie.ts';
 import type { Document } from '../model/document.ts';
@@ -171,7 +171,18 @@ export type CerereCam =
    * Feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2): reliefurile și modelele finisate ale foii (documentul văzut din ea),
    * cu resursele aduse de firul principal, feliate cu pasul dat.
    */
-  | { readonly fel: 'felii-laser'; readonly document: Document; readonly pas: number; readonly reliefuri?: ResurseRelief };
+  | { readonly fel: 'felii-laser'; readonly document: Document; readonly pas: number; readonly reliefuri?: ResurseRelief }
+  /**
+   * „Prea îngust pentru freză” (ADR 0393 §3, felia 21.B↑b), fără document: rândurile [j0, j1) ale restului lăsat de frezele date
+   * (cel mai mic dintre ele) pe câmpul de lucru `z` (nx × ny, celula în mm, golul la baza modelului).
+   */
+  | { readonly fel: 'neajuns' } & CerereNeajuns;
+
+/** Cererea „prea îngust”: câmpul întreg (îl citesc toate benzile), frezele, rândurile. */
+export type CerereNeajuns = {
+  readonly z: Float64Array; readonly nx: number; readonly ny: number; readonly celula: number;
+  readonly freze: readonly FrezaFinisare[]; readonly j0: number; readonly j1: number;
+};
 
 /** Planul cotelor: loturile fiecărei operații a reliefului, după cheia ei (`cheieRelief`). */
 export type RaspunsCotePlan = { readonly loturi: readonly { readonly cheie: string; readonly cereri: readonly CerereCote[] }[] };

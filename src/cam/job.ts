@@ -12,7 +12,7 @@ import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireD
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { reliefElement } from './reliefElement.ts';
 import {
-  degrosareRelief, finisareRelief, planDegrosare, planFinisare,
+  degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
 } from './reliefFinisare.ts';
 import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '../ir/ir.ts';
@@ -238,7 +238,7 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
     if (!g.ok) return g;
     reliefuri.push(g.r);
   }
-  const D = o.scula.diametru, fs = o.scula.forma;
+  const D = o.scula.diametru;
   const rv = regimFrezei(o.scula, regim);
   const comune = {
     reliefuri, unghi: fin.unghi, margine: fin.margine === 'trece' ? 'trece' as const : 'perete' as const,
@@ -248,10 +248,7 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
     // Freza plată (judecată de `refuzFinisareSiBila`, prin `motivFormaPeOperatie`); adaosul, din document.
     return { ok: true, fel: 'degrosare', p: { ...comune, raza: D / 2, adaos: o.degrosare?.adaos ?? 0 } };
   }
-  const freza: FrezaFinisare = fs?.tip === 'bila' ? { fel: 'bila', raza: D / 2 }
-    : fs?.tip === 'v' ? { fel: 'v', raza: D / 2, unghi: fs.unghi, varf: fs.varf ?? 0 }
-      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };
-  return { ok: true, fel: 'finisare', p: { ...comune, freza, nealiniat: o.finisare?.nealiniat === true } };
+  return { ok: true, fel: 'finisare', p: { ...comune, freza: frezaFinisareDin(o.scula), nealiniat: o.finisare?.nealiniat === true } };
 }
 
 /** Cheia operației `f` a reliefului: cotele ei, făcute dinainte de bazin, vin sub cheia aceasta. */

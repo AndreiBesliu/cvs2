@@ -25,6 +25,7 @@
  */
 import { celuleAliniate } from './celuleAliniate.ts';
 import { PLAFON_LINII, type Miscare } from '../ir/ir.ts';
+import type { Scula } from '../model/document.ts';
 
 /**
  * Forma frezei, cu raza ei: plata, bila, V-ul (unghiul inclus, în grade, și vârful plat, diametrul lui), toroidala (raza
@@ -128,6 +129,17 @@ export const PAS_SCRIS = 0.0015;
 /** Plafonul liniilor programului unei finisări sau degroșări: cel dat (probele), altfel al artefactului (T23). */
 export function plafonLiniiDe(o: { readonly plafonLinii?: number }): number {
   return o.plafonLinii ?? PLAFON_LINII;
+}
+
+/**
+ * Freza finisării din scula unei operații: bila, V-ul (cu vârful), toroidala, altfel plata (forma `profil` nu ajunge aici: o
+ * refuză lucrarea, `motivFormaPeOperatie`). Aceeași în lucrare (`job.ts`) și în zonele inaccesibile (ADR 0393 §3).
+ */
+export function frezaFinisareDin(s: Pick<Scula, 'diametru' | 'forma'>): FrezaFinisare {
+  const D = s.diametru, fs = s.forma;
+  return fs?.tip === 'bila' ? { fel: 'bila', raza: D / 2 }
+    : fs?.tip === 'v' ? { fel: 'v', raza: D / 2, unghi: fs.unghi, varf: fs.varf ?? 0 }
+      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };
 }
 
 /** Cât urcă suprafața frezei deasupra vârfului la raza r (r ≤ R). */

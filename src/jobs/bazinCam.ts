@@ -25,7 +25,7 @@ import type { OptiuniVerificare } from '../model/verificare.ts';
 import type { RaspunsCalcul } from './calculCam.ts';
 import type { ProgramImpachetat } from './impachetare.ts';
 import { transferabileProgram } from './impachetare.ts';
-import type { CerereCam, MesajCam, ParametriExport, RaspunsCotePlan, RaspunsExport, RaspunsMesajCam, RaspunsPotrivire, RaspunsSimulare, RaspunsTraseu } from './protocolCam.ts';
+import type { CerereCam, CerereNeajuns, MesajCam, ParametriExport, RaspunsCotePlan, RaspunsExport, RaspunsMesajCam, RaspunsPotrivire, RaspunsSimulare, RaspunsTraseu } from './protocolCam.ts';
 import { spuneCalculul } from './observatorCalcul.ts';
 import type { RezumatJob } from './rezumat.ts';
 
@@ -128,8 +128,9 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
   // încrucișările modului pânzei (felia 16.B↑c-2): un fel nou ar intra întâi în lista albă a serverului (`shared/utilizare.ts`).
   const fel = cerere.fel;
   const spune = (rez: 'ok' | 'eroare' | 'anulat'): void => {
-    // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus.
-    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser') return;
+    // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus. Nici „prea îngust”
+    // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului.
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -280,6 +281,14 @@ export function legareInBazin(document: Document, cerere: CerereLegare, optiuni:
 /** Feliile pe Z ale laserului (ADR 0390 §5): documentul văzut din foaie, cu resursele reliefurilor și modelelor lui. */
 export function feliiLaserInBazin(document: Document, pas: number, o: OptiuniCam = {}, reliefuri?: ResurseRelief): Promise<RezultatFeliiLaser> {
   return calculeaza({ fel: 'felii-laser', document, pas, ...(reliefuri ? { reliefuri } : {}) }, [], o) as Promise<RezultatFeliiLaser>;
+}
+
+/**
+ * „Prea îngust pentru freză” (ADR 0393 §3, felia 21.B↑b): rândurile [j0, j1) ale restului celui mai mic al frezelor date, pe
+ * câmpul de lucru. Câmpul se copiază (îl cer toate benzile), restul se transferă înapoi.
+ */
+export function neajunsInBazin(cerere: CerereNeajuns, o: OptiuniCam = {}): Promise<Float32Array<ArrayBuffer>> {
+  return calculeaza({ fel: 'neajuns', ...cerere }, [], o) as Promise<Float32Array<ArrayBuffer>>;
 }
 
 /** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2), pentru modul pânzei. */

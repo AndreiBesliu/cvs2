@@ -42,8 +42,9 @@ export function operatii3D(doc: Document): Set<string> {
 
 /**
  * Operațiile pe relief și pe model al căror tăiș se judecă exact (ADR 0392 §5): toate frezele lor au lungimea liberă și tăișul.
- * Pe ele, refuzul pesimist al tăișului (`refuzTais`) nu se dă; coada se judecă la export, pe lemnul de atunci. Fără mașină în
- * cererea exportului, tăișul se judecă din nou ca azi (nimic nu trece nejudecat).
+ * Pe ele, refuzul pesimist al tăișului (`refuzTais`) nu se dă; coada se judecă la export, pe lemnul de atunci. Pe orice drum
+ * fără judecată (fără mașină în cererea exportului, fără freze cu lungimea liberă, un program pe care simularea nu-l primește),
+ * tăișul se judecă din nou ca azi (felia 21.A↑c-3): nimic nu trece nejudecat.
  */
 export function operatiiTaisExact(doc: Document): Set<string> {
   const rez = new Set<string>();

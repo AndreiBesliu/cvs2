@@ -179,7 +179,16 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   exactă a coliziunii nu se poate face, și cu mașina dată (o elice cu V pe aceeași foaie lăsa finisarea nejudecată); degroșarea,
   judecată exact la export. Otrăvurile `21.A-c3.py`, 5 / 5. **Regula de ținut:** o scutire a tăișului e legată de o judecată
   care chiar s-a făcut, nu de prezența mașinii în cerere.
-- **Urmează:** nimic pornit; ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
+- **Urmează (după 21.A):** ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
+- **Zonele inaccesibile ale unui model 3D (ADR 0393, rândul 101)**, pornite pe 08.12 la „Zonele inaccesibile (Recommended)” al
+  owner-ului, cu recomandările aplicate (1a–5a). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
+  **21.B↑b** (prea îngustul, pur, cererea `neajuns` a workerului CAM) și **21.B↑c** (comutatorul „Unde nu ajunge freza” din
+  vederea 3D, cu masca, numerele și ținerea în browser) gata pe 08.12. Otrăvurile 14 / 14, 14 / 14, 22 / 22. **Regulile de
+  ținut:** o felie care schimbă câmpul (`campBanda`) schimbă și grila ascunsului (aceeași celulă, așezare, origine); freza
+  finisării se ia din operație cu `frezaFinisareDin`, comună lucrării și vederii; prea îngustul nu vede o vale mai îngustă decât
+  celula de lucru (banda spune pasul). În `Vedere3D.tsx` stă acum și masca: o altă linie care schimbă shaderul sau texturile
+  modelului ține unitatea 1 și `v_t`.
+- **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

@@ -3030,6 +3030,13 @@ fiecăruia), iar starea din colț o spune.
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
+- **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D pe foaie, butonul colorează pe model ce rămâne netăiat. **Violet**:
+  ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
+  **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).
+  **Gri**: ce nu s-a putut judeca (o rețea deschisă). Sub butoane, numerele: aria ascunsă și volumul de sub ea, aria prea
+  îngustă și frezele judecate („T2 · bilă Ø6”), pasul la care s-a judecat (o vale mai îngustă decât el nu se vede) și aria
+  nejudecată. Fără finisare pe model, se arată doar ascunsul. Pragul e 0,05 mm pe foaie. Calculul se face în fundal, câteva
+  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă.
 
 Culorile: fața plăcii, tăieturile (mai închise cu adâncimea) și, albastru-gri, masa de sacrificiu acolo unde freza a trecut
 prin foaie; în model, relieful are culorile tăieturilor. Dacă schimbi documentul cât vederea e deschisă, starea o spune; „Simulează din nou” îl simulează, cu placa
