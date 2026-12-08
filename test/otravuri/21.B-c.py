@@ -52,9 +52,10 @@ o('E03', V, '    else if (cod > 1.5) baza = u_peste;\n', '', 'e2e', 'shaderul nu
 o('E04', V, '  v_t = (xy - u_cutie.xy) / u_pas;', '  v_t = (xy - u_cutie.xy) / u_pas * 0.5;', 'e2e', 'masca citită cu alt pas decât textura modelului')
 o('E05', V, "    const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;",
   "    const x = r.fel === 'model' ? masti.current.get(r.slot) : undefined;", 'e2e', 'masca rămâne desenată cu comutatorul oprit')
-o('E06', V, '          vazute, pas: rest ? rest.q * r.forma.celula * r.s : null,', '          vazute, pas: rest ? r.forma.celula * r.s : null,', 'e2e',
+o('E06', V, '          pas: rest ? rest.q * r.forma.celula * r.s : null,', '          pas: rest ? r.forma.celula * r.s : null,', 'e2e',
   'pasul spus fără factorul grilei de lucru')
-o('E07', V, '        numere.volumAscuns += x.numere.volumAscuns;\n', '', 'e2e', 'volumul ascuns nu se adună')
+# E07 (din 21.B↑c-2 suma e pură, în `insumeazaInaccesibil`): volumul ascuns nu se adună.
+o('E07', C, '    volumAscuns += x.numere.volumAscuns * x.ori;\n', '', 'u', 'volumul ascuns nu se adună')
 o('E08', T, '    localStorage.setItem(CHEIE, JSON.stringify({ v: 1, pornit }));', '    localStorage.setItem(CHEIE, JSON.stringify({ v: 2, pornit }));', 'e2e',
   'comutatorul nu se mai citește după reîncărcare')
 # Masca nerefăcută la o placă video pierdută (`porneste`, în Vedere3D) e echivalentă în probe: contextul nu se pierde acolo.

@@ -187,7 +187,8 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   ținut:** o felie care schimbă câmpul (`campBanda`) schimbă și grila ascunsului (aceeași celulă, așezare, origine); freza
   finisării se ia din operație cu `frezaFinisareDin`, comună lucrării și vederii; prea îngustul nu vede o vale mai îngustă decât
   celula de lucru (banda spune pasul). În `Vedere3D.tsx` stă acum și masca: o altă linie care schimbă shaderul sau texturile
-  modelului ține unitatea 1 și `v_t`.
+  modelului ține unitatea 1 și `v_t`. **21.B↑c-2** (08.12, recenzia 48058245978): numerele însumează fiecare instanță, cheia ține
+  numărul T și instanțele, iar proba e2e exportă și cu analiza pornită; frezele benzii vin din lista de judecat, nu din mască.
 - **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)

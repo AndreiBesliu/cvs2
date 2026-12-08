@@ -107,6 +107,7 @@ discretizării și golurile care nu se văd în lemn.
 | 21.B↑a | Ascunsul, pur (`src/model3d/ascunse.ts`), cu probele pe hârtie, oracolul și volumul din corpus, întâi; cererea `ascunse` a workerului modelului, pe benzi |
 | 21.B↑b | Prea îngustul, pur (`src/cam/neajuns.ts`), cu probele pe hârtie și oracolul întâi; cererea `neajuns` a workerului CAM |
 | 21.B↑c | În vederea 3D: comutatorul, culorile, numerele, ținerea în browser, manualul, e2e |
+| 21.B↑c-2 | Recenzia 48058245978: numerele pe fiecare instanță, numărul T în cheie, exportul cu analiza pornită în e2e |
 
 ## Întrebările (cu recomandarea în față)
 
@@ -119,7 +120,7 @@ discretizării și golurile care nu se văd în lemn.
 4. **Pragul?** a) 0,05 mm, fix (recomandat); b) scris de om, în Setări.
 5. **Reliefurile?** a) doar modelele 3D acum; prea îngustul pe reliefuri, într-o felie a lui (recomandat); b) și reliefurile acum.
 
-## Implementarea (21.B↑a, 21.B↑b, 21.B↑c)
+## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2)
 
 - **21.B↑a** (08.12): ascunsul, pur (`src/model3d/ascunse.ts`): pe fiecare coloană, prin centrul celulei câmpului, trecerile prin
   triunghiuri, cu regula marginii exactă (`orient2d` din `robust-predicates`: un centru pe o muchie se socotește doar pe o parte,
@@ -147,6 +148,19 @@ discretizării și golurile care nu se văd în lemn.
   lemnul de lângă pereți roșu cu bila Ø20; fanta, mai îngustă decât celula de lucru (1 mm), nejudecată, cum spune §3; comutatorul
   ținut după reîncărcare; același G-code, octet cu octet, cu analiza pornită și oprită. Otrăvurile `21.B-c.py`, 22 / 22 (trei
   echivalente scoase: masca refăcută la o placă video pierdută și cele două opriri la un semnal anulat dinainte).
+- **21.B↑c-2** (08.12), după recenzia 48058245978 a lui 21.B↑c:
+  - **Numerele însumează fiecare instanță**, cum cerea textul de la 21.B↑c („toate modelele 3D ale foii”): o piesă-model pusă de
+    două ori pe foaie are de două ori aria și volumul. Masca și calculul rămân câte unul pe loc (piesa / nod: instanțele împart
+    textura); `modeleDeJudecat` (`src/app/inaccesibileCalcul.ts`) dă fiecare loc o dată, cu de câte ori e pus, iar
+    `insumeazaInaccesibil` înmulțește numerele lui cu acel număr. Frezele de pe bandă rămân fiecare o dată; pasul, cel mai mare.
+  - **Cheia ține numărul T și instanțele** (`cheieDeJudecat`). Frezele benzii („T2 · bilă Ø6”) vin din lista de judecat, nu din
+    masca ținută, deci alt T pe aceeași bilă apare pe bandă fără un calcul nou (cheia măștii, fără T, rămâne aceeași).
+  - **Proba e2e exportă și cu analiza pornită** (înainte, exporturile probei erau doar înainte de pornire și după oprire, deci o
+    analiză care ar schimba câmpul ținut în comun cu exportul ar fi scăpat), apoi schimbă T-ul (T7 pe bandă) și pune piesa încă
+    o dată pe foaie („+1”: numerele se dublează); programul cu analiza oprită e același cu cel cu ea pornită.
+  - Otrăvurile `21.B-c2.py`, 13 / 13: F04 strică doar câmpul ținut în comun cu exportul, după ce analiza și-a luat copia, și o
+    prinde doar exportul cu analiza pornită (prima ei variantă, o ridicare a întregului câmp, era echivalentă: `reliefDinModel`
+    măsoară de la vârful modelului). `21.B-c.py`, din nou 22 / 22, cu ancorele E06 și E07 mutate (E07, acum în suma pură).
 
 ## Consecințe
 

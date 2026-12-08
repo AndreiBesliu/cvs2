@@ -5,8 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
-import type { Document } from '../../src/model/document.ts';
-import { frezeInaccesibil, MASCA, mascaInaccesibil, numereInaccesibil, type RestLucru } from '../../src/app/inaccesibileCalcul.ts';
+import type { Document, FormaModel } from '../../src/model/document.ts';
+import {
+  cheieDeJudecat, frezeInaccesibil, insumeazaInaccesibil, MASCA, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type NumereInaccesibil, type RestLucru,
+} from '../../src/app/inaccesibileCalcul.ts';
 import { NEJUDECAT } from '../../src/model3d/ascunse.ts';
 
 // Câmpul de 4 × 2 celule (rândul j = 0 întâi): aerul și restul pe aceeași grilă (q = 1).
@@ -81,4 +83,40 @@ test('frezele: ale finisărilor modelului, fiecare o dată, în mm ai modelului 
   assert.deepEqual(r.vazute, [{ numar: 2, diametru: 6, forma: 'bila' }, { numar: 4, diametru: 8, forma: 'toroidala' }]);
   assert.deepEqual(frezeInaccesibil(doc(), 'p', 'alt', 2), { freze: [], vazute: [] });
   assert.deepEqual(frezeInaccesibil(doc(), 'q', 'm', 2), { freze: [], vazute: [] });
+});
+
+// Felia 21.B↑c-2 (recenzia 48058245978): modelele de judecat, cu de câte ori e pus fiecare pe foaie, cheia lor (care ține și
+// numărul T al frezei) și numerele însumate pe instanțe.
+const loc = (slot: string, s = 2): { readonly slot: string; readonly fel: 'model'; readonly piesa: string; readonly nod: string; readonly forma: FormaModel; readonly s: number } => ({
+  slot, fel: 'model', piesa: slot.split('/')[0]!, nod: slot.split('/')[1]!, forma: MODEL as unknown as FormaModel, s,
+});
+
+test('modelele de judecat: fiecare loc o dată, cu de câte ori e pus pe foaie; reliefurile, deloc', () => {
+  const r = modeleDeJudecat(doc(), [loc('p/m'), { ...loc('p/x'), fel: 'relief' as const }, loc('p/m')]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0]!.ori, 2, 'piesa pusă de două ori');
+  assert.deepEqual(r[0]!.freze, [{ fel: 'bila', raza: 1.5 }, { fel: 'toroidala', raza: 2, colt: 1 }]);
+});
+
+test('cheia modelelor de judecat se schimbă cu numărul T al frezei și cu numărul instanțelor, nu doar cu forma și raza', () => {
+  const unu = modeleDeJudecat(doc(), [loc('p/m')]), doi = modeleDeJudecat(doc(), [loc('p/m'), loc('p/m')]);
+  const altT = unu.map((x) => ({ ...x, vazute: x.vazute.map((f) => ({ ...f, numar: f.numar + 3 })) }));
+  assert.notEqual(cheieDeJudecat(unu), cheieDeJudecat(altT));
+  assert.notEqual(cheieDeJudecat(unu), cheieDeJudecat(doi));
+  assert.equal(cheieDeJudecat(unu), cheieDeJudecat(modeleDeJudecat(doc(), [loc('p/m')])));
+});
+
+test('numerele însumate: fiecare model de câte ori e pus; frezele o dată; pasul, cel mai mare', () => {
+  const n = (a: number): NumereInaccesibil => ({ ariaAscunsa: a, volumAscuns: 10 * a, ariaIngusta: a / 2, ariaNejudecata: 1 });
+  const bila = { numar: 2, diametru: 6, forma: 'bila' as const }, plata = { numar: 1, diametru: 3, forma: 'plata' as const };
+  const s = insumeazaInaccesibil([
+    { numere: n(4), ori: 2, vazute: [bila], pas: 1 },
+    { numere: n(1), ori: 1, vazute: [bila, plata], pas: 0.5 },
+    { numere: n(3), ori: 3, vazute: [], pas: null },
+  ]);
+  assert.deepEqual(s.numere, { ariaAscunsa: 4 * 2 + 1 + 9, volumAscuns: 80 + 10 + 90, ariaIngusta: 4 + 0.5 + 4.5, ariaNejudecata: 2 + 1 + 3 });
+  // Pasul spus e cel mai mare (al primului model), nu al ultimului cu rest.
+  assert.deepEqual(s.vazute, [bila, plata]);
+  assert.equal(s.pas, 1);
+  assert.deepEqual(insumeazaInaccesibil([]), { numere: { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 }, vazute: [], pas: null });
 });

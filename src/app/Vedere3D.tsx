@@ -18,7 +18,10 @@ import { citesteDale, citesteHarta } from './reliefStocare.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
 import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
-import { CULOARE_ASCUNS, CULOARE_NEJUDECAT, frezeInaccesibil, mascaInaccesibil, numereInaccesibil, type FrezaVazuta, type NumereInaccesibil } from './inaccesibileCalcul.ts';
+import {
+  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type FrezaVazuta,
+  type NumereInaccesibil, type ParteInaccesibil,
+} from './inaccesibileCalcul.ts';
 import { ascunseModel, neajunsModel } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
@@ -94,11 +97,12 @@ type SlotModel = {
 type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel: 'eroare'; readonly motiv: string };
 /**
  * Masca zonelor inaccesibile a unui model 3D (ADR 0393 §4), cu mărimea texturii modelului (k, w, h) și valorile ținute pe procesor
- * (o placă video pierdută o reface); `cheie`: câmpul, factorul, scara și frezele din care a ieșit.
+ * (o placă video pierdută o reface); `cheie`: câmpul, factorul, scara și frezele din care a ieșit. Numerele sunt ale unei instanțe;
+ * frezele de pe bandă (cu numărul T) vin din lista de judecat, nu de aici, ca o măsca ținută să nu spună un T vechi.
  */
 type MascaModel = {
   readonly cheie: string; readonly forma: FormaModel; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
-  tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null;
+  tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly pas: number | null;
 };
 type StareInaccesibil =
   | { readonly fel: 'nimic' | 'calcul' }
@@ -843,18 +847,11 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   // Un relief scos de pe foaie cât e arătat modelul: vederea trece pe „Tăiat” (comutatorul nu mai are rost).
   useEffect(() => { if (vedere === 'model' && reliefuri.length === 0) alegeVedere('taiat'); }, [reliefuri.length]);
 
-  // „Unde nu ajunge freza” (ADR 0393 §3–§4): modelele 3D ale foii, fiecare o dată, cu frezele finisărilor lui. Cheia ține și
-  // frezele, deci o editare care nu le atinge (o mutare, alt nume) nu reia nimic și nu anulează un calcul în curs.
-  const deJudecat = useMemo(() => {
-    const vazut = new Set<string>(), lista: { readonly r: ReliefModel & { readonly fel: 'model' }; readonly freze: ReturnType<typeof frezeInaccesibil>['freze']; readonly vazute: readonly FrezaVazuta[] }[] = [];
-    for (const r of reliefuri) {
-      if (r.fel !== 'model' || vazut.has(r.slot)) continue;
-      vazut.add(r.slot);
-      lista.push({ r, ...frezeInaccesibil(doc, r.piesa, r.nod, r.s) });
-    }
-    return lista;
-  }, [doc, reliefuri]);
-  const cheieJudecat = JSON.stringify(deJudecat.map((x) => [x.r.slot, cheieCampModel(x.r.forma), x.r.s, x.freze]));
+  // „Unde nu ajunge freza” (ADR 0393 §3–§4): modelele 3D ale foii, fiecare loc o dată, cu de câte ori e pus și cu frezele
+  // finisărilor lui. Cheia ține și frezele (cu numărul T) și instanțele, deci o editare care nu le atinge (o mutare, alt nume) nu
+  // reia nimic și nu anulează un calcul în curs (felia 21.B↑c-2).
+  const deJudecat = useMemo(() => modeleDeJudecat(doc, reliefuri), [doc, reliefuri]);
+  const cheieJudecat = cheieDeJudecat(deJudecat);
   const deJudecatRef = useRef(deJudecat);
   deJudecatRef.current = deJudecat;
 
@@ -877,9 +874,9 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     }
     const ctl = new AbortController();
     void (async () => {
-      const facute: MascaModel[] = [];
+      const parti: ParteInaccesibil[] = [];
       let lipsa = false;
-      for (const { r, freze, vazute } of lista) {
+      for (const { r, ori, freze, vazute } of lista) {
         const sm = modele.current.get(r.slot);
         if (!sm) continue;
         if (sm.lipsa || sm.motiv !== undefined || sm.w === 0) {
@@ -888,7 +885,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         }
         const cheie = JSON.stringify([cheieCampModel(r.forma), sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);
         if (vechi && vechi.cheie === cheie) {
-          facute.push(vechi);
+          parti.push({ numere: vechi.numere, ori, vazute, pas: vechi.pas });
           continue;
         }
         setStareInacc({ fel: 'calcul' });
@@ -913,23 +910,13 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         const x: MascaModel = {
           cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null,
           numere: numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, r.s),
-          vazute, pas: rest ? rest.q * r.forma.celula * r.s : null,
+          pas: rest ? rest.q * r.forma.celula * r.s : null,
         };
         masti.current.set(r.slot, x);
-        facute.push(x);
+        parti.push({ numere: x.numere, ori, vazute, pas: x.pas });
         cere();
       }
-      const numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 }, vazute = new Map<string, FrezaVazuta>();
-      let pas: number | null = null;
-      for (const x of facute) {
-        numere.ariaAscunsa += x.numere.ariaAscunsa;
-        numere.volumAscuns += x.numere.volumAscuns;
-        numere.ariaIngusta += x.numere.ariaIngusta;
-        numere.ariaNejudecata += x.numere.ariaNejudecata;
-        for (const f of x.vazute) vazute.set(JSON.stringify(f), f);
-        if (x.pas !== null) pas = Math.max(pas ?? 0, x.pas);
-      }
-      setStareInacc({ fel: 'gata', numere, vazute: [...vazute.values()], pas, lipsa });
+      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), lipsa });
       cere();
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ModelAnulat) return;

@@ -20459,6 +20459,22 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
   pe hârtie; același G-code cu analiza pornită); otrăvurile 22 / 22. Poarta build-ului a prins bazinul CAM importat din
   vedere: cererea trece acum prin `restulFrezelor`, din bucata calculului exportului.
 
+## 2026-12-08 — 21.B↑c-2: recenzia zonelor inaccesibile (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală, recenzia 48058245978 a lui 21.B↑a–c: „fă-le ca 21.B↑c-2, cu prioritate, după ce aduci
+`main` (f56efa47), cu proba întâi și otrăvurile lor. Raportează-mi commit-ul cu rapidul și completul verzi.”
+
+**Started:** 08.12 13:45. **Completed:** 08.12 14:45.
+
+- **Exportul cu analiza pornită (important):** proba e2e exporta doar înainte de pornire și după oprire; acum exportă și cu
+  analiza socotită, ca o analiză care ar schimba câmpul ținut în comun cu exportul să cadă (otrava F04).
+- **Numărul T în cheie:** frezele benzii vin din lista de judecat, nu din masca ținută; cheia ține și T-ul. Proba: T7 pe bandă.
+- **Instanțele:** numerele însumează fiecare instanță (cum spunea ADR-ul); masca și calculul rămân câte unul pe loc. Proba:
+  „+1” dublează numerele. Partea pură: `modeleDeJudecat`, `cheieDeJudecat`, `insumeazaInaccesibil`.
+- **Otrăvurile:** `21.B-c2.py`, 13 / 13; `21.B-c.py`, din nou 22 / 22, cu ancorele E06 și E07 mutate. Prima variantă a lui F04
+  (tot câmpul ridicat cu 0,5 mm) a scăpat: era echivalentă, fiindcă `reliefDinModel` măsoară de la vârful modelului; acum
+  strică jumătate din câmp după copia analizei și o prinde exact exportul cu analiza pornită.
+
 ## 2026-12-08 — Sesiunea principală: unirile 179–184 (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (unește ce se poate). **Started:** 08.12, 06:00. **Completed:** 08.12, 14:22.
