@@ -10,7 +10,7 @@
  *   deloc.
  * - **Înfășurarea:** un triunghi văzut de sus în sens trigonometric (normala în sus) e o intrare (+1), unul în sens orar o ieșire
  *   (−1). Coborând de la cea mai înaltă trecere, plinul e unde suma e pozitivă: așa merg și corpurile închise care se suprapun.
- *   La aceeași cotă, intrările se iau întâi (două corpuri care se ating nu lasă aer între ele).
+ *   La aceeași cotă, intrările se iau întâi (două corpuri care se ating dau oricum un aer de lungime 0).
  * - **Verificarea pe coloană:** suma nu e niciodată negativă și revine la 0 sub ultima trecere; altfel se încearcă cu semnele
  *   întoarse (o rețea cu normalele înăuntru); altfel coloana e nejudecată (`NEJUDECAT`).
  * - **Aerul:** lungimea în care suma e 0, de la cea mai înaltă trecere până la baza modelului (Z = 0 după așezare).

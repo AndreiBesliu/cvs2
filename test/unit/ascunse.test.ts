@@ -292,3 +292,18 @@ test('numerele ascunsului: pragul și mărimile pe foaie, cu scara elementului (
   assert.ok(Math.abs(doi.volum - (0.03 + 0.08 + 1) * 4 * 2) < 1e-5, `volumul ${doi.volum}`);
   assert.equal(PRAG_ASCUNS, 0.05);
 });
+
+test('ascunsul: o muchie orizontală comună chiar pe un rând de centre se trece o singură dată (regula marginii, dy = 0)', () => {
+  // Fața de sus a cutiei [0, 10]² × [0, 10], tăiată în două dreptunghiuri de muchia orizontală y = 5,5: la celula 1, muchia trece
+  // prin toate centrele rândului j = 5. Jos nu e nicio muchie acolo, deci o trecere în plus sau în minus face coloana nejudecată.
+  const z = 10, ym = 5.5;
+  const sus = (ya: number, yb: number): number[] => [0, ya, z, 10, ya, z, 10, yb, z, 0, ya, z, 10, yb, z, 0, yb, z];
+  const cub = cutie(0, 0, 0, 10, 10, z);
+  const r = ascunse(f32([...cub.slice(0, 18), ...sus(0, ym), ...sus(ym, 10), ...cub.slice(36)]), {}, 1);
+  for (let k = 0; k < r.v.length; k++) assert.equal(r.v[k], 0, `celula ${k} (rândul ${Math.floor(k / 10)})`);
+});
+
+test('ascunsul: două corpuri suprapuse, unul cu normalele înăuntru, sunt nejudecate pe coloanele comune (normale amestecate)', () => {
+  const r = ascunse(f32([...cutie(0, 0, 0, 10, 10, 6), ...intoarsa(cutie(0, 0, 4, 10, 10, 10))]), {}, 1);
+  for (const v of r.v) assert.equal(v, NEJUDECAT);
+});
