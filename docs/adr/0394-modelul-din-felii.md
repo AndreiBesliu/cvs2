@@ -1,0 +1,204 @@
+# ADR 0394: Modelul mai înalt decât freza sau decât placa, construit din felii
+
+**Starea:** propus pe 09.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), pe ordinea sesiunii
+principale din 09.12, la „ok, continua cu frezele si ce mai este la cote” al owner-ului: „Rândul 105 din prag („Model mai înalt
+decât freza sau decât placa: construit din felii”, v1, de făcut). E un ADR nou, din 0394–0399, propus cu întrebările și
+recomandarea în față; mergi cu recomandările, ca până acum. Mișcă mașina, deci oracolul se scrie întâi.” Rândul din prag
+(`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 105): „după grosime sau după numărul de felii” (S + D, v1). **Linia merge înainte cu
+recomandările**; răspunsurile owner-ului pot schimba orice felie care nu e încă unită. Câmpul nou al documentului cere întâi
+numărul schemei de la sesiunea principală.
+
+## Ce e azi
+
+- Un **relief** (ADR 0310) sau un **model 3D** (ADR 0350) se taie cu degroșarea și finisarea, dintr-o singură placă: planul zero
+  (`planZero`, ADR 0312 §2) stă sub fața plăcii, iar ce e mai adânc decât placa nu se poate tăia. Un model mai înalt decât
+  placa (o statuetă de 60 mm din MDF de 18) n-are cum ieși.
+- **Lungimea liberă** a frezei (ADR 0392) spune când freza nu ajunge la fund fără să atingă mandrina; coliziunea oprește
+  exportul. Un model adânc cere o freză lungă, deci subțire și scumpă, ori nu se poate tăia deloc.
+- **Feliile pe Z ale laserului** (ADR 0390 §5, `src/io/feliiZ.ts`) fac din adâncimi contururi, cu un marching squares propriu:
+  aceeași izolinie dă conturul fiecărei felii de lemn.
+
+## Ce fac alții (referință funcțională)
+
+Programele de relief taie relieful în felii după grosimea feliei sau după numărul de felii, fiecare felie fiind un relief de
+sine stătător; programele care pornesc din modele împart modelul în straturi pe Z, fiecare tăiat din placa lui, apoi lipite.
+Rândul 142 din prag (feliile după vector sau desenate de mână) a fost scos: nu apare la niciunul. Fără cod, texte sau interfață
+copiate.
+
+## Decizia (propusă)
+
+### §1 Felia
+
+- O **felie** e fereastra [jos, sus] pe Z a modelului (mm ai elementului; la model, înaintea scării, ca înălțimile lui), cu
+  grosimea t = sus − jos. Pe fiecare celulă, suprafața feliei e z′ = clamp(z, jos, sus) − jos ∈ [0, t]: unde modelul e mai sus
+  decât felia, fața plăcii rămâne; unde e mai jos, nu e lemn al feliei.
+- **Conturul feliei** e izolinia {z ≥ jos + 1 µm} (marching squares din `feliiZ.ts`, pe aceeași grilă), adică locul lemnului
+  ei: între centre, la interpolarea liniară; unde modelul se termină (marginea grilei, o celulă fără model), pe marginea
+  celulei, cu un colț al modelului teșit pe jumătatea celulei.
+- **Stiva:** feliile k = 1…K, de jos în sus, cu jos₁ = 0 (baza modelului), sus_k = jos_{k+1}, sus_K ≥ vârful. Lipite una peste
+  alta, fiecare la jos_k, dau modelul: pe fiecare celulă, înălțimea stivei e clamp(z, 0, sus_K), exact (proprietatea pe care o
+  probează oracolul, §5).
+- **Ce e exact și ce nu** (precizarea din 09.12, recenzia lui 21.C↑c-1): exactă e **suprafața din care lucrează operațiile**,
+  z′: stiva lui z′ dă clamp(z, 0, sus_K) pe fiecare celulă. **Piesa tăiată nu e exactă:**
+  - **pielea** p (§3) rămâne la fundul fiecărei felii, deci unde jos_k < z < jos_k + p, felia tăiată iese la jos_k + p: la
+    fiecare îmbinare, o treaptă de cel mult p (0,5 mm implicit) peste model; lângă ea, bila finisării nu ajunge pe perete nici
+    pe R · (1 − cos θ) deasupra pielii (θ, panta peretelui), ca la orice perete coborât până la o podea;
+  - **restul e al CAM-ului**, ca la modelul tăiat dintr-o bucată: creasta finisării, câmpul conservativ pe celula lui (pe un
+    perete abrupt, până la ~0,9 mm peste model la celula de 0,5 mm), zonele în care freza nu ajunge (ADR 0393);
+  - **conturul** stă pe izolinia de 1 µm, interpolată pe celulă, cu colțul modelului teșit pe jumătatea celulei.
+
+  Lipite, feliile tăiate nu intră în model (afară de fațetele rețelei) și nu ies peste programul aceluiași model tăiat dintr-o
+  bucată, cu aceleași freze, afară de treapta pielii.
+
+### §2 Feliile în document
+
+- **Câmpul nou** `felie: { jos, sus }` pe forma `relief` și pe forma `model` (o schemă nouă, cu numărul cerut sesiunii principale;
+  migrarea schimbă doar numărul, iar o versiune dinainte care îl are e o ciocnire). Fără câmp, totul ca azi, octet cu octet.
+- **Nedistructiv:** fiecare felie e o piesă a ei, cu același relief (aceleași straturi) sau același model (aceeași rețea) și
+  fereastra ei; o schimbare a modelului se vede în toate feliile. Lucrarea (degroșarea, finisarea, vederea 3D, simularea,
+  coliziunea, zonele inaccesibile) citește câmpul ferestruit, z′, în locul câmpului întreg.
+- **Planul zero** al operațiilor unei felii e fundul ei (`planZero` = t): fața plăcii e sus_k, fundul plăcii e jos_k.
+
+### §3 „Taie în felii…”
+
+- Din panou (secțiunea Relieful sau Modelul), o fereastră: **după grosime** (implicit grosimea foii) sau **după numărul de
+  felii** (grosimea egală, cât să încapă vârful); arată câte felii ies și grosimea fiecăreia, cu ultima felie cât rămâne (o placă
+  de grosimea ei, nu una întreagă). Un pas de anulare.
+- **Fiecare felie** primește o foaie nouă, cu grosimea t_k și mărimea foii de acum, cu piesa la același loc pe foaie (deci
+  feliile se suprapun când foile se pun una peste alta); operațiile modelului (degroșarea, finisarea) se copiază pe fiecare,
+  cu planul zero la fundul feliei și adâncimea t_k − p, unde **pielea** p (implicit 0,5 mm) rămâne la fundul plăcii.
+- **Conturul feliei** se socotește la tăiere și se pune ca vector al piesei feliei, cu un profil exterior prin foaie și urechi,
+  tăiat la urmă: pielea ține piesa cât se finisează, conturul o desprinde. După o schimbare a modelului, conturul nu se reface
+  singur (o notă în panou o spune): se taie din nou în felii.
+- **Găurile de centrare** (la alegere, oprite implicit): două găuri prin fiecare foaie, în aceleași locuri, în afara
+  contururilor, cu diametrul unui diblu (implicit Ø6), găurite (ADR 0087) înaintea conturului.
+
+### §4 Unde se vede
+
+- Fiecare felie e o piesă obișnuită: pe planșă, umbrită (z′), în vederea 3D, cu simularea ei; „Unde nu ajunge freza” (ADR 0393)
+  judecă z′. Raportul foilor (ADR 0210 §6) are câte o foaie pe felie, cu grosimea ei.
+
+### §5 Probele (întâi)
+
+- **Oracolul independent** (`test/oracles/felii.ts`, fără importuri din `src/`): pe hârtie, o semisferă, o piramidă în trepte și o
+  vale îngustă, tăiate după grosime și după număr; stiva feliilor dă clamp(z, 0, sus_K) pe fiecare celulă; fiecare z′ ∈ [0, t];
+  conturul feliei conține exact centrele cu z ≥ jos + 1 µm (par-impar); suma grosimilor e vârful (după număr) sau ⌈vârf / t⌉ · t,
+  ultima mai subțire (după grosime).
+- **Lucrarea, pe oracolul simulării:** programul fiecărei felii, simulat pe placa ei, apoi stiva lor față de model, în
+  toleranța finisării (creasta), cu pielea la fund; niciodată mai adânc decât pasul pe trecere; niciodată sub fundul plăcii,
+  afară de conturul prin foaie. Fără `felie`, programul de azi, octet cu octet (corpusul și aurul plăcii 18).
+- **Cât primește oracolul** (precizarea din 09.12, recenzia lui 21.C↑c-1), pe semisfera de probă (R = 20, celula 0,5, bila
+  Ø6, pielea 0,5): (i) stiva simulată nu intră sub model mai mult de 0,06 mm, pe normală (fațetele rețelei); (ii) nu iese peste
+  programul semisferei tăiate dintr-o bucată, cu aceleași freze, mai mult de 1e-6 mm; la (ii) nu se judecă punctele de lângă
+  fundul unei felii, unde z − jos < p + R · (1 − cos θ) (treapta pielii, cel mult p, plus colțul bilei); (iii) pe o singură
+  felie, trecerea cea mai joasă a finisării stă cel mult 0,5 mm peste felia exactă, max(cl, −(t − p)) (câmpul conservativ pe
+  celula de 0,25 mm iese cu până la ~0,37 mm). Cât iese CAM-ul peste model (creasta, câmpul conservativ) nu e al feliilor:
+  oracolul nu-l mărginește aici, îl compară cu martorul tăiat dintr-o bucată.
+- **Fereastra și piesele:** e2e (o semisferă de 40 mm din foi de 18: trei felii, 18 / 18 / 4), cu foile, contururile, planul zero.
+
+### §6 Ce nu se face acum
+
+- Feliile după vector sau desenate de mână (rândul 142, scos).
+- Lucrul pe două fețe (răsturnarea feliei): etapa 22.
+- Lipirea simulată (stiva în vederea 3D, cu toate feliile odată): după ce feliile există, într-o felie a ei, la cuvântul owner-ului.
+
+## Feliile
+
+| Felia | Ce aduce |
+| --- | --- |
+| 21.C↑a | Oracolul independent întâi (§5); partea pură: planul feliilor (după grosime, după număr), fereastra z′, conturul feliei |
+| 21.C↑b | Câmpul `felie` în document (schema nouă, cu numărul cerut), în lucrare (relieful și modelul), oracolul documentului, corpusul de aur; programul pe oracolul simulării |
+| 21.C↑c-1 | Comenzile feliilor, pure: foile, piesele, operațiile, conturul cu urechile; stiva pe oracolul 3D |
+| 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
+| 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza” |
+| 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
+
+### Implementarea
+
+- **21.C↑a** (09.12): oracolul independent întâi (`test/oracles/felii.ts`), apoi partea pură în `src/cam/felii.ts` (`planFelii`,
+  cel mult 100 de felii, cu refuzurile `varf`, `grosime`, `numar`, `prea-multe`; `fereastraFelie`; `conturFelie`). Urma feliei
+  vine din `contururiPrag` (nou în `src/io/feliiZ.ts`, cu izoliniile feliilor laserului): o celulă fără model (NaN) și inelul din
+  jurul grilei sunt „fără model”, cu marginea pe marginea celulei, deci un colț al modelului iese teșit pe jumătatea celulei
+  (c² / 8); feliile laserului, octet cu octet. Probele: o semisferă de rază 40 (18 / 18 / 4 și trei de 13,33), o piramidă în
+  trepte cu terasele pe granițe, o vale îngustă, marginea grilei și o celulă fără model, matricea. Otrăvurile `21.C-a.py`, 16 / 16,
+  plus martorul (A03, ultima felie după număr la k · t, scăpată întâi: 3 · (40 / 3) e chiar 40; prinsă după cazul 0,9 în 3).
+  Fără interfață și nimic în document încă: v43 (dat de sesiunea principală pe 09.12) vine în 21.C↑b.
+- **21.C↑b** (09.12): **documentul v43**: `felie: { jos, sus }` pe forma `relief` și pe forma `model` (0 ≤ jos < sus ≤ 10 000,
+  cheile necunoscute rămân); migrarea v42 → v43 schimbă doar numărul, iar un v42 cu `felie` pe forma unui relief sau a unui model
+  (oriunde în arbore, chiar `null`) e o ciocnire; pe altă formă, `felie` rămâne un câmp necunoscut. Oracolul documentului întâi
+  (`problemeFelieO`, cazurile pe hârtie FL01–FL06 și FC0–FM3, `document.v43.oracol.test.ts`), apoi schema și migrarea; corpusul
+  de aur la v43 (vaza tăiată în felia ei de sus, 7,4–25,4; medalionul în felia de jos, 0–2,5). **Lucrarea:** grila CAM-ului
+  (`reliefElement`, deci degroșarea, finisarea, simularea, coliziunea și feliile laserului) e fereastra z′, înaintea planului zero
+  (fără plan zero, vârful ferestrei la fața plăcii) și, la model, înaintea scării piesei. Probele: pe hârtie, relieful (cu
+  fundul la −1, scalat cu 2) și modelul (rotit și scalat, cu celulele fără rețea la fundul feliei); programul finisării feliei
+  [5, 12] a unei semisfere de rază 15, pe o placă de 7, judecat de oracolul 3D pe rețeaua tăiată exact la planele feliei: nicio
+  scobitură, trecerile cel mult cât pasul, nimic sub adâncimea operației, iar pe tot peretele dinăuntru freza stă pe felie (cel
+  mult 0,37 mm deasupra ei, cât dă câmpul conservativ pe celule de 0,25 mm; fără fereastră ar fi 5 mm). Fără `felie`, programul
+  de azi, octet cu octet (corpusul CAM, aurul plăcilor). Vederea 3D („Modelul”), umbrirea de pe planșă și „Unde nu ajunge
+  freza” citesc încă modelul întreg: vin în 21.C↑c, odată cu fereastra care face feliile (până atunci, doar un fișier adus poate
+  avea o felie). Stiva feliilor pe oracolul simulării (§5) vine tot în 21.C↑c, când planul zero și operațiile fiecărei felii le
+  pune fereastra. Otrăvurile `21.C-b.py`, 12 / 12, plus martorul (B12, migrarea care schimbă și `rev`, prinsă de corpusul
+  de aur). Pornirea neschimbată, totalul +0,1 kB.
+- **21.C↑c-1** (09.12): comenzile feliilor, pure (`comenziFelii`, `src/cam/feliiPiese.ts`), fără interfață încă. Felia 21.C↑c
+  s-a împărțit: c-1 comenzile, c-2 fereastra „Taie în felii…” (cu găurile de centrare, oprite implicit), c-3 vederile pe z′.
+  Ce fac comenzile, într-un singur lot (un pas de anulare): planul pe mm adevărați (la model, vârful înmulțit cu scara piesei;
+  la relief, Z-ul nu se scalează), fereastra în unitățile elementului; câte o **foaie nouă** după foaia modelului, în ordinea
+  feliilor (de jos în sus), cu mărimea și materialul ei și grosimea feliei; pe fiecare, o **piesă nouă** („<nume> k/K”) la
+  locul instanței: modelul (cu matricea compusă din piesă și `felie`), degroșarea și finisarea lui copiate cu planul zero t,
+  adâncimea t − p și **marginea „freza trece”** (precizare: cu „peretele rămâne”, dincolo de dreptunghiul modelului ar fi fața
+  plăcii, care ține freza sus pe tot fundul feliei de lângă margine; pe semisfera de probă, stiva ieșea cu până la 3,7 mm peste),
+  și **conturul feliei**, câte un vector pe buclă, cu matricea modelului: profil prin foaie, cu laturile din regula rolului
+  „exterior” (ADR 0112: golurile urmei pe dinăuntru), urechile {4, 8 mm, min(2, t / 2)} doar pe exterior, cu plata
+  degroșării (altfel a finisării, dacă e plată; altfel o plată Ø6, T1). **Instanța modelului pleacă** de pe foaia ei (și piesa,
+  dacă n-are altă instanță). Refuzurile noi: `instanta`, `element`, `are-felie` (o felie nu se feliază din nou), `piele`,
+  `subtire` (o felie cel mult cât pielea). **Precizarea probei stivei (§5):** „în toleranța finisării” se judecă față de
+  programul modelului întreg cu aceleași freze: lipite, feliile nu intră niciodată sub model (cel mult fațetele rețelei) și nu
+  ies mai sus decât semisfera tăiată dintr-o bucată (peste 600 de puncte, diferența ≤ 1 µm; lângă capacul unei felii ies chiar
+  mai jos, fiindcă felia de deasupra nu mai stă în drum). Cât iese CAM-ul peste model pe câmpul conservativ (până la ~0,9 mm pe
+  pantele de 60°, cu celula de 0,5 mm) e al lui, nu al feliilor. Lângă fundul feliei, sub p + R · (1 − cos θ), bila nu ajunge
+  pe perete (ar coborî sub piele): rămâne lemn, cât pielea și colțul bilei. Probele (`felii.piese.test.ts`): semisfera din foi
+  de 8 (8 / 8 / 4), modelul scalat (pe element și pe grupul piesei), relieful scalat, un inel, freza conturului, refuzurile,
+  id-urile, o piesă pusă de două ori, ușa documentului, anularea exactă, și stiva pe oracolul 3D. Otrăvurile `21.C-c1.py`,
+  25 / 25, plus martorul. Pornirea și totalul neschimbate (modulul vine cu fereastra, în 21.C↑c-2).
+- **21.C↑c-2** (09.12): fereastra **„Taie în felii…”** (`src/app/DialogFelii.tsx`, adusă la primul clic), din panou, în
+  secțiunea Modelul 3D sau Relieful, pe singura instanță aleasă: **După grosime** (implicit grosimea foii) sau **După număr**,
+  **Pielea de la fund** (0,5 mm) și, la alegere, **Găurile de centrare**, cu diametrul diblului (Ø6). Înainte de clic, fereastra
+  spune câte felii ies și grosimea fiecăreia („3 felii: 6 / 6 / 3 mm.”), din același plan ca al comenzilor (`planFeliere`), sau
+  motivul. Câmpul elementului îl aduce fereastra (`src/app/feliiGrila.ts`): la model, câmpul conservativ din aceeași memorie ca
+  al CAM-ului și al vederii 3D; la relief, compusul straturilor vizibile, la grila lui. **„Taie în felii”** aplică lotul
+  comenzilor într-un pas de anulare, prin acțiunea nouă `document.taie-felii` (registrul documentului, ca `document.taie`: pe
+  documentul de la clic, altfel refuzul `editare.felii.motiv.veche`), apoi face activă foaia primei felii și o alege; pe o felie,
+  panoul îi spune fereastra („de la … la … mm”), fără buton (o felie nu se feliază din nou). **Precizarea găurilor de centrare
+  (§3):** două, pe diagonala cutiei urmei feliei de jos (care le cuprinde pe celelalte), la a = D + 2 + d / 2 de cutie pe
+  fiecare axă (deci la cel puțin 2 mm de lemn între drumul conturului și marginea găurii), aceleași pe fiecare foaie; cercuri ale
+  piesei feliei, găurite prin foaie cu freza conturului (ADR 0087: diametrul între D − 0,02 și 2 · D, altfel refuzul
+  `gauri-freza`), ca operație pe dinăuntru, deci înaintea conturului. O gaură care ar ieși din foaie se refuză (`gauri-foaie`:
+  piesa se mută spre mijloc). **Plafonul foilor** documentului (1 000) se refuză înainte (`plafon`). Probele unitare
+  (`felii.piese.test.ts`): locurile găurilor pe hârtie, pe fiecare foaie, ordinea lor înaintea conturului, programul fiecărei
+  foi, refuzurile; plafonul; planul ferestrei egal cu al comenzilor; acțiunea pe registru (fără date, doar citind, documentul
+  schimbat, un pas, foaia activă, felia aleasă). Probele e2e (`felii.spec.ts`): semisfera în felii de 6 mm (planul, numărul,
+  refuzul găurilor lângă colțul foii, documentul, nota feliei, anularea) și un relief în felii de 2 mm (grila reliefului,
+  conturul jumătății albe), un model scalat din mânere (scara intră în așezare, nu în matrice: planul urmează modelul mărit).
+  Otrăvurile `21.C-c2.py`, 27 / 27, plus martorul; două echivalente (G16, E01). Pornirea +0,1 kB (cu ușa și cu Atelierul
+  123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
+
+## Întrebările (cu recomandarea în față)
+
+1. **Ce se feliază?** a) reliefurile și modelele 3D (recomandat: rândul e S + D); b) doar modelele 3D acum.
+2. **Cum se dau feliile?** a) după grosime (implicit grosimea foii) sau după număr, la alegere în fereastră (recomandat: cum
+   spune rândul); b) doar după grosime.
+3. **În document?** a) un câmp `felie` pe forma reliefului sau a modelului, nedistructiv, câte o piesă pe felie (recomandat: o
+   schimbare a modelului se vede în toate feliile, iar un model 3D nu se poate „coace”); b) feliile coapte ca reliefuri noi
+   (doar reliefurile).
+4. **Fundul feliei?** a) degroșarea și finisarea lasă pielea (0,5 mm) la fund, iar conturul se taie prin foaie, cu urechi, la
+   urmă (recomandat: felia nu se desprinde în timpul finisării); b) până la fund, fără contur (piesa se desprinde singură).
+5. **Centrarea la lipire?** a) găurile de centrare, la alegere, oprite implicit (recomandat); b) mereu; c) deloc.
+6. **Conturul feliei?** a) socotit la „Taie în felii” și pus ca vector al piesei, editabil (recomandat); b) socotit de lucrare la
+   fiecare export, din câmp (fără vector).
+
+## Consecințe
+
+- O felie nouă care **schimbă câmpul** (relieful, modelul) o schimbă și pentru felii: lucrarea citește z′ prin aceeași funcție
+  (fereastra), deci o schimbare a câmpului se probează și pe o felie.
+- Un câmp nou al documentului ia numărul următor al schemei (cerut sesiunii principale).
+- Nimic pe server; nimic în pornire (fereastra și calculul vin la cerere).

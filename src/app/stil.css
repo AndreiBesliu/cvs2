@@ -2033,6 +2033,23 @@ nav button[aria-pressed='true'] {
   max-width: min(36rem, calc(100vw - 2rem));
 }
 
+/* „Taie în felii…” (ADR 0394 §3): felul, grosimea și pielea, găurile de centrare, planul (câte felii, ce grosimi), butoanele. */
+.dialog-felii {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.dialog-felii .felii-nota {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-2);
+  color: var(--t-slab);
+}
+
+.dialog-felii .felii-plan p {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+
 /* «Din CSV…» (ADR 0210 §4): sursa, tabelul, textul piesei, câmpurile cu sursele lor, rândurile și așezarea. */
 .dialog-csv {
   width: min(44rem, calc(100vw - 2rem));

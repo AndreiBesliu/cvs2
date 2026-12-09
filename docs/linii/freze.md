@@ -191,7 +191,35 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   numărul T și instanțele, iar proba e2e exportă și cu analiza pornită; frezele benzii vin din lista de judecat, nu din mască.
   **21.B↑c-3** (09.12, recenzia 48098117286): vederea numără măștile socotite (`data-masti-socotite`); proba cere că alt T și
   „+1” nu socotesc o mască nouă. **O schimbare a cheii măștii din `Vedere3D.tsx` se probează pe numărătoare, nu pe bandă.**
-- **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
+  **21.B↑d** (09.12, răspunsul 5a): prea îngustul și pe reliefurile cu finisare; grila de lucru din workerul reliefului
+  (cererea `maxim`), restul din workerul CAM. **Pe relief, freza rămâne în mm adevărați și celula e cea de pe foaie** (Z-ul nu se
+  scalează cu piesa); la model, freza se împarte la scară. Doar roșul; un relief fără finisare nu intră la judecat.
+  **21.B↑e** (09.12): harta pe planșă, cu același comutator (și în panou). **Judecata unui model stă o singură dată, în
+  `judecaModel`** (vederea 3D și planșa); o schimbare a ei se probează pe amândouă. Desenul planșei ia codurile și culorile
+  din `inaccesibileCulori.ts`, nu din `inaccesibileCalcul.ts` (acela aduce CAM-ul).
+  **21.C↑a** (09.12, ADR 0394, rândul 105): partea pură a feliilor (`src/cam/felii.ts`), cu oracolul independent întâi. **Urma
+  unei felii vine din `contururiPrag` (`src/io/feliiZ.ts`), comun cu feliile laserului:** o schimbare a izoliniilor se probează pe
+  amândouă (`feliiZ.test.ts`, `placa17.felii.test.ts`, `felii.oracol.test.ts`). **v43 e al liniei** (câmpul `felie`).
+  **21.C↑b** (09.12): documentul v43 (`felie` pe relief și pe model), cu oracolul documentului și corpusul de aur; grila CAM-ului
+  (`reliefElement`) e fereastra z′, înaintea planului zero și, la model, înaintea scării. **Tot ce citește grila CAM-ului
+  (degroșarea, finisarea, simularea, coliziunea, feliile laserului) vede felia; vederea 3D, planșa și zonele inaccesibile citesc
+  încă modelul întreg** (în 21.C↑c). **Un câmp nou al documentului ia v44.**
+  **21.C↑c-1** (09.12): comenzile feliilor, pure (`comenziFelii`, `src/cam/feliiPiese.ts`). **Operațiile copiate pe felie au
+  marginea „freza trece”:** cu „peretele rămâne”, fața plăcii din afara dreptunghiului modelului ține freza sus pe tot fundul
+  feliei. **Proba stivei se judecă față de programul modelului întreg cu aceleași freze** (`felii.piese.test.ts`): ce iese
+  CAM-ul peste model pe câmpul conservativ (~0,9 mm pe pantele de 60°, celula 0,5) e al lui, nu al feliilor.
+  **21.C↑c-2** (09.12): fereastra „Taie în felii…” (`src/app/DialogFelii.tsx`, la cerere) și acțiunea `document.taie-felii`
+  (pe documentul de la clic, ca `document.taie`). **Planul ferestrei e chiar al comenzilor (`planFeliere`):** o regulă nouă a
+  feliilor intră în `pregateste`, nu în fereastră. **Câmpul elementului îl aduce `grilaDeFeliat` (`src/app/feliiGrila.ts`):** la
+  relief, grila de lucru la factorul 1 (rândul 0 jos, ca a CAM-ului). Găurile de centrare sunt cercuri ale piesei feliei, găurite
+  cu freza conturului; locul lor se judecă pe foaie (`matriceInstanta`).
+  **21.B↑e-2** (09.12): reparațiile recenziilor lui 21.B↑d și 21.B↑e. **Banda zonelor inaccesibile o spune `partiBanda`
+  (`inaccesibileCalcul.ts`, pură):** doar ce s-a judecat; un fel nou de lipsă sau de parte intră acolo, cu proba lui. **Semnul
+  locurilor de pe planșă ține cheia câmpului** (`semnLocuri`, cu `cheieRelief` din `src/app/cheieRelief.ts` și `cheieModel`):
+  un câmp nou care schimbă compusul sau câmpul intră în cheie, nu în semn. **O mască a planșei cu alți pixeli la aceeași cheie
+  cere altă `sursa`** (pânza decodează doar o sursă nouă).
+- **Urmează:** 21.C↑c-3 (vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza”), apoi d (fișa
+  plăcii). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

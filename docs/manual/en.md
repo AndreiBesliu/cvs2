@@ -1090,6 +1090,7 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 ## 3D model
 %% capitol: model3d
+%% acopera: document.taie-felii
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
@@ -1138,6 +1139,20 @@ height; then **3D model** remains.
 
 A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
 precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
+
+**Cut into slices.** A 3D model or a relief taller than the board (or than the bit) is cut from glued slices. With the part
+selected, in the **3D model** or **Relief** section, **Cut into slices…** opens the window: **By thickness** (the sheet
+thickness by default; the last slice is what is left) or **By count** (equal slices, up to the top of the model), **Skin at
+the bottom** (0.5 mm by default) and, if you want, **Alignment holes** (two, with the dowel diameter, Ø6 by default). The
+window says how many slices come out and the thickness of each. **Cut into slices** makes, in one undo step, a new sheet
+per slice, after the current sheet, as thick as the slice and of the sheet's material, and on each a part at the same place
+(“Dome 1/3”, “Dome 2/3”…): the slice of the model, with its roughing and finishing (the zero plane at the bottom of the
+slice, the depth down to the skin), and **the slice outline**, cut through the sheet with tabs, last (the holes of the
+footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. The alignment holes sit
+outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
+(the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
+model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.
+A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
 
 ## Relief from an image
 %% capitol: relief
@@ -3140,14 +3155,19 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
-- **Where the cutter can't reach**: on “Model”, with a 3D model on the sheet, the button colours on the model what stays
+- **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
   can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the sheet's numbers (a model placed twice counts
   twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
-  show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
-  browser; the export, the toolpath and the simulation don't change.
+  show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
+  finishing cutter can't fit into; a relief with no finishing (or only with a profile cutter) has nothing to show. If a relief's
+  layers or a model's mesh are missing from the browser, the band names which. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
+  browser; the export, the toolpath and the simulation don't change. **On the sheet:** the same switch is also in the
+  **Properties** panel (the **3D model** section; on a relief, only with a finishing that isn't with a profile cutter), as the “Where the cutter cannot reach
+  (on the sheet and in the 3D view)” box; when on, the same colours show on the sheet too, slightly transparent, over the
+  picture of the model or the relief. The numbers stay here, under the buttons.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through
 the sheet; in the model, the relief has the colours of the cuts. If you change the document while the view is open, the status says so; “Simulate again” simulates it, with the

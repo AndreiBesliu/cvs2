@@ -56,7 +56,7 @@ async function relief(scula: Record<string, unknown>, tip: 'finisare' | 'degrosa
   const s = await stratDinGrila(bol(), 40, 40);
   const resurse = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
   const r = incarca({
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'element', id: 'r', matrice: ID, forma: { tip: 'relief', nx: 40, ny: 40, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] } },

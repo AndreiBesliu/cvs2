@@ -1060,6 +1060,7 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 
 ## Modelul 3D
 %% capitol: model3d
+%% acopera: document.taie-felii
 
 Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ** sau **3MF**) devine o formă 3D a
 piesei, văzută de sus.
@@ -1111,6 +1112,20 @@ dedesubt, câte piese ies și mărimea lor. O plasă care nu se închide la o î
 
 O piesă trimisă din **Easy 3Draw** („În desenul cvs2”, lângă „Descarcă STL”) vine ca o plasă `.cvd` (în dublă precizie,
 ca să i se unească bine corpurile) și se deschide pe **Vectori**, fără unitate de ales; poate trece și pe **Model 3D**.
+
+**Taie în felii.** Un model 3D sau un relief mai înalt decât placa (sau decât freza) se taie din felii lipite. Cu piesa
+aleasă, în secțiunea **Modelul 3D** sau **Relieful**, **Taie în felii…** deschide fereastra: **După grosime** (implicit
+grosimea foii; ultima felie e cât rămâne) sau **După număr** (felii egale, până la vârful modelului), **Pielea de la fund**
+(implicit 0,5 mm) și, la alegere, **Găurile de centrare** (două, cu diametrul diblului, implicit Ø6). Fereastra spune câte
+felii ies și grosimea fiecăreia. **Taie în felii** face, într-un pas de anulare, câte o foaie nouă pe felie, după foaia de
+acum, cu grosimea feliei și materialul foii, iar pe fiecare o piesă la același loc („Cupola 1/3”, „Cupola 2/3”…): felia
+modelului, cu degroșarea și finisarea lui (planul zero la fundul feliei, adâncimea până la piele), și **conturul feliei**,
+tăiat prin foaie cu urechi, la urmă (golurile urmei, pe dinăuntru, fără urechi). Pielea ține felia prinsă cât se finisează;
+conturul o desprinde. Găurile de centrare stau în afara conturului, pe diagonala lui, în aceleași locuri pe fiecare foaie, și
+se găuresc înaintea conturului, cu freza lui (diametrul, între al frezei și dublul lui): cu foile puse una peste alta pe
+dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui (anularea îl aduce înapoi). Feliile se taie
+și se lipesc de jos în sus: felia de jos e prima. O felie nu se mai feliază, iar o schimbare a modelului nu reface feliile:
+se taie din nou în felii din modelul întreg.
 
 ## Relieful din imagine
 %% capitol: relief
@@ -3030,13 +3045,19 @@ fiecăruia), iar starea din colț o spune.
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
-- **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D pe foaie, butonul colorează pe model ce rămâne netăiat. **Violet**:
+- **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie, butonul colorează ce rămâne netăiat. **Violet**:
   ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
   **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).
   **Gri**: ce nu s-a putut judeca (o rețea deschisă). Sub butoane, numerele foii (un model pus de două ori se numără de două ori): aria ascunsă și volumul de sub ea, aria prea
   îngustă și frezele judecate („T2 · bilă Ø6”), pasul la care s-a judecat (o vale mai îngustă decât el nu se vede) și aria
-  nejudecată. Fără finisare pe model, se arată doar ascunsul. Pragul e 0,05 mm pe foaie. Calculul se face în fundal, câteva
-  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă.
+  nejudecată. Fără finisare pe model, se arată doar ascunsul. Pe un **relief** cu finisare, butonul arată doar roșul (un relief
+  n-are ascuns): văile și colțurile în care freza finisării lui nu încape; un relief fără finisare (sau doar cu o freză
+  profilată) n-are ce arăta. Dacă straturile unui relief sau rețeaua unui model lipsesc din browser, banda o spune pe nume. Pragul e
+  0,05 mm pe foaie. Calculul se face în fundal, câteva
+  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă. **Pe planșă:** același
+  comutator stă și în panoul **Proprietăți** (secțiunea **Modelul**; la un relief, doar cu o finisare care nu e cu o freză profilată), ca bifa „Unde nu
+  ajunge freza (pe planșă și în vederea 3D)”; pornit, aceleași culori se văd și pe planșă, puțin transparente, peste imaginea
+  modelului sau a reliefului. Numerele rămân aici, sub butoane.
 
 Culorile: fața plăcii, tăieturile (mai închise cu adâncimea) și, albastru-gri, masa de sacrificiu acolo unde freza a trecut
 prin foaie; în model, relieful are culorile tăieturilor. Dacă schimbi documentul cât vederea e deschisă, starea o spune; „Simulează din nou” îl simulează, cu placa

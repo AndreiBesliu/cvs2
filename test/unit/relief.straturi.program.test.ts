@@ -38,7 +38,7 @@ type Strat = { readonly id: string; readonly mod: ModRelief; readonly vizibil: b
 
 function doc(straturi: readonly Strat[]): Document {
   const d = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [

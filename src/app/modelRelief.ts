@@ -95,3 +95,36 @@ export async function incarcaModel(
   if (r.tip !== 'model') throw new Error('modelul reliefului: alt răspuns');
   return { k, chei, tot, dale: r.dale };
 }
+
+/**
+ * Grila de lucru a „prea îngustului” pe relieful `f` (ADR 0393 §6, felia 21.B↑d): compusul straturilor vizibile redus cu maximul
+ * fiecărui bloc q × q, în workerul reliefului (toate dalele lui); „lipsa”: o hartă sau o dală nu e în browser.
+ */
+export async function maximRelief(
+  f: FormaRelief, q: number, st: StocareModel, semnal?: AbortSignal,
+): Promise<{ readonly nx: number; readonly ny: number; readonly z: Float64Array } | 'lipsa'> {
+  const straturi: Array<{ readonly mod: ModRelief; readonly text: string; readonly harta: Harta }> = [];
+  for (const s of f.straturi) {
+    if (!s.vizibil) continue;
+    const text = await st.harta(s.dale), harta = text === null ? null : hartaDinText(text);
+    if (text === null || !harta || harta.nx !== f.nx || harta.ny !== f.ny) return 'lipsa';
+    straturi.push({ mod: s.mod, text, harta });
+  }
+  const amprente = new Set<string>();
+  for (const s of straturi) for (const e of s.harta.dale) if (typeof e === 'string') amprente.add(e);
+  const octeti = await st.dale([...amprente]);
+  if ([...amprente].some((a) => !octeti[a])) return 'lipsa';
+  const r = await reliefInBazin({
+    tip: 'maxim', nx: f.nx, ny: f.ny, q,
+    straturi: straturi.map((s) => ({
+      mod: s.mod, vizibil: true, harta: s.text,
+      octeti: Object.fromEntries(s.harta.dale.flatMap((e) => (typeof e === 'string' && octeti[e] ? [[e, octeti[e]]] : []))),
+    })),
+  }, { transfera: true, ...(semnal ? { semnal } : {}) });
+  if (!r.ok) {
+    if (r.cod === 'dale-lipsa') return 'lipsa';
+    throw new Error(`grila de lucru a reliefului: ${r.cod}${r.detaliu ? ` (${r.detaliu})` : ''}`);
+  }
+  if (r.tip !== 'maxim') throw new Error('grila de lucru a reliefului: alt răspuns');
+  return { nx: r.nx, ny: r.ny, z: r.z };
+}

@@ -10,20 +10,17 @@
  *   freză a finisării).
  * - **Modelele de judecat** (felia 21.B↑c-2): fiecare loc (piesa / nod) o dată, cu de câte ori e pus pe foaie; numerele foii
  *   însumează fiecare instanță (o piesă pusă de două ori are de două ori aria), iar cheia lor ține și numărul T al frezelor.
+ * - **Reliefurile** (felia 21.B↑d): doar „prea îngust”, cu freza în mm adevărați și celula de pe foaie; fără ascuns.
  */
-import type { Document, FormaModel } from '../model/document.ts';
+import type { Document, FormaModel, FormaRelief, Matrice } from '../model/document.ts';
 import { cheieCampModel, finisariFoaie } from '../model/finisare.ts';
 import { frezaFinisareDin, type FrezaFinisare } from '../cam/reliefFinisare.ts';
 import { PRAG_NEAJUNS } from '../cam/neajuns.ts';
 import { NEJUDECAT, PRAG_ASCUNS } from '../model3d/ascunse.ts';
+import { MASCA } from './inaccesibileCulori.ts';
+import { cheieRelief } from './cheieRelief.ts';
 
-/** Culoarea ascunsului de sus (violet); prea îngustul ia roșul pragului pantelor (`CULOARE_PESTE`). */
-export const CULOARE_ASCUNS: readonly [number, number, number] = [0.52, 0.32, 0.86];
-/** Culoarea a ce nu s-a putut judeca (gri). */
-export const CULOARE_NEJUDECAT: readonly [number, number, number] = [0.58, 0.58, 0.6];
-
-/** Codurile măștii (valorile texturii, citite de shader). */
-export const MASCA = { nimic: 0, ascuns: 1, ingust: 2, nejudecat: 3 } as const;
+export { CULOARE_ASCUNS, CULOARE_NEJUDECAT, MASCA } from './inaccesibileCulori.ts';
 
 /** Restul pe grila de lucru: `v[j · nx + i]`, cu factorul q peste câmpul modelului. */
 export type RestLucru = { readonly v: ArrayLike<number>; readonly nx: number; readonly ny: number; readonly q: number };
@@ -101,29 +98,76 @@ export function numereInaccesibil(nx: number, ny: number, c: number, aer: ArrayL
 /** Un relief sau un model al foii, cum îl dă vederea 3D: locul (piesa / nod), felul și, la model, forma și scara instanței. */
 export type LocFoaie = { readonly slot: string; readonly piesa: string; readonly nod: string; readonly fel: string };
 type LocModel = { readonly fel: 'model'; readonly forma: FormaModel; readonly s: number };
-/** Un model de judecat: locul (prima lui instanță), de câte ori e pus pe foaie și frezele finisărilor lui. */
+type LocRelief = { readonly fel: 'relief'; readonly forma: FormaRelief; readonly matrice?: Matrice };
+/**
+ * Un loc de judecat: locul (prima lui instanță), de câte ori e pus pe foaie, scara lui pe foaie, cheia câmpului (a modelului,
+ * ori a compusului reliefului) și frezele finisărilor lui.
+ */
 export type ModelDeJudecat<R> = {
-  readonly r: R & LocModel; readonly ori: number; readonly freze: readonly FrezaFinisare[]; readonly vazute: readonly FrezaVazuta[];
+  readonly r: R & (LocModel | LocRelief); readonly ori: number; readonly s: number; readonly cheie: string;
+  readonly freze: readonly FrezaFinisare[]; readonly vazute: readonly FrezaVazuta[];
 };
 
-/** Modelele 3D din `locuri` (reliefurile se sar), fiecare loc o dată, în ordinea primei instanțe, cu numărul instanțelor. */
+/** Cheia compusului unui relief (felia 21.B↑d), din modulul ei mic (felia 21.B↑e-2). */
+export { cheieRelief };
+
+/**
+ * Locurile de judecat din `locuri`, fiecare o dată, în ordinea primei instanțe, cu numărul instanțelor. Modelele 3D, toate
+ * (ascunsul se judecă și fără finisare); reliefurile (felia 21.B↑d), doar cu o finisare: n-au ascuns, deci fără freză n-au ce
+ * arăta. La model, frezele sunt în mm ai modelului (Z-ul se scalează cu el); la relief, în mm adevărați (Z-ul nu se scalează),
+ * cu scara lui pe foaie din matrice.
+ */
 export function modeleDeJudecat<R extends LocFoaie>(doc: Document, locuri: readonly R[], indexFoaie = 0): ModelDeJudecat<R>[] {
-  const ori = new Map<string, number>(), prima: (R & LocModel)[] = [];
+  const ori = new Map<string, number>(), prima: (R & (LocModel | LocRelief))[] = [];
   for (const r of locuri) {
-    if (r.fel !== 'model') continue;
+    if (r.fel !== 'model' && r.fel !== 'relief') continue;
     const n = ori.get(r.slot) ?? 0;
-    if (n === 0) prima.push(r as R & LocModel);
+    if (n === 0) prima.push(r as R & (LocModel | LocRelief));
     ori.set(r.slot, n + 1);
   }
-  return prima.map((r) => ({ r, ori: ori.get(r.slot)!, ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }));
+  return prima.flatMap((r): ModelDeJudecat<R>[] => {
+    if (r.fel === 'model') return [{ r, ori: ori.get(r.slot)!, s: r.s, cheie: cheieCampModel(r.forma), ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }];
+    const fr = frezeInaccesibil(doc, r.piesa, r.nod, 1, indexFoaie);
+    if (fr.freze.length === 0) return [];
+    const m = r.matrice, s = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;
+    return [{ r, ori: ori.get(r.slot)!, s, cheie: cheieRelief(r.forma), ...fr }];
+  });
 }
 
 /**
- * Cheia modelelor de judecat: locul, câmpul, scara, numărul instanțelor, frezele de calcul și cele de pe bandă (cu numărul T).
+ * Cheia locurilor de judecat: locul, câmpul, scara, numărul instanțelor, frezele de calcul și cele de pe bandă (cu numărul T).
  * Alt T pe aceeași freză schimbă doar banda, nu și masca (cheia măștii n-are T), deci masca ținută rămâne.
  */
 export function cheieDeJudecat(lista: readonly ModelDeJudecat<LocFoaie>[]): string {
-  return JSON.stringify(lista.map((x) => [x.r.slot, cheieCampModel(x.r.forma), x.r.s, x.ori, x.freze, x.vazute]));
+  return JSON.stringify(lista.map((x) => [x.r.slot, x.cheie, x.s, x.ori, x.freze, x.vazute]));
+}
+
+/** O parte a benzii zonelor inaccesibile (ADR 0393 §4), în ordinea în care se spune. */
+export type ParteBanda =
+  | { readonly fel: 'ascuns'; readonly aria: number; readonly volum: number }
+  | { readonly fel: 'ingust' | 'nejudecat'; readonly aria: number }
+  | { readonly fel: 'pas'; readonly pas: number }
+  | { readonly fel: 'ascuns-nimic' | 'fara-finisare' | 'ingust-nimic' | 'lipsa-retea' | 'lipsa-relief' };
+
+/**
+ * Ce spune banda (felia 21.B↑e-2): doar ce s-a judecat. Ascunsul, doar cât s-a citit la un model (un relief n-are ascuns; un model
+ * cu rețeaua lipsă nu și-a citit ascunsul); „doar ascunsul”, doar cât ascunsul s-a citit și nicio freză nu s-a judecat; prea
+ * îngustul, cu frezele de pe bandă; apoi pasul, nejudecatul și ce lipsește din browser, pe nume (rețeaua unui model, straturile
+ * unui relief). Fără nimic judecat, doar lipsa.
+ */
+export function partiBanda(b: {
+  readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null;
+  readonly ascuns: boolean; readonly lipsaRetea: boolean; readonly lipsaRelief: boolean;
+}): ParteBanda[] {
+  const n = b.numere, parti: ParteBanda[] = [];
+  if (b.ascuns) parti.push(n.ariaAscunsa > 0 ? { fel: 'ascuns', aria: n.ariaAscunsa, volum: n.volumAscuns } : { fel: 'ascuns-nimic' });
+  if (b.vazute.length > 0) parti.push(n.ariaIngusta > 0 ? { fel: 'ingust', aria: n.ariaIngusta } : { fel: 'ingust-nimic' });
+  else if (b.ascuns) parti.push({ fel: 'fara-finisare' });
+  if (b.pas !== null) parti.push({ fel: 'pas', pas: b.pas });
+  if (n.ariaNejudecata > 0) parti.push({ fel: 'nejudecat', aria: n.ariaNejudecata });
+  if (b.lipsaRetea) parti.push({ fel: 'lipsa-retea' });
+  if (b.lipsaRelief) parti.push({ fel: 'lipsa-relief' });
+  return parti;
 }
 
 /** O parte a sumei: numerele unui model (pe o instanță), de câte ori e pus, frezele de pe bandă și pasul grilei de lucru. */

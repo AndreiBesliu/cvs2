@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 42;
+export const VERSIUNE_SCHEMA = 43;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -136,7 +136,15 @@ export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: 
  * Relieful (ADR 0310 §1, ADR 0311 §1, documentul v28): o grilă de nx × ny celule pătrate de latura `celula` (mm), cu originea
  * în colțul stânga-jos, și straturile ei, de jos în sus. Matricea compusă a elementului e o similitudine.
  */
-export type FormaRelief = { tip: 'relief'; nx: number; ny: number; celula: number; straturi: StratRelief[]; [cheie: string]: unknown };
+export type FormaRelief = {
+  tip: 'relief'; nx: number; ny: number; celula: number; straturi: StratRelief[]; felie?: FelieForma; [cheie: string]: unknown;
+};
+/**
+ * Felia unui relief sau a unui model 3D (ADR 0394 §2, documentul v43): fereastra [jos, sus] pe Z a câmpului (mm ai elementului,
+ * de la baza lui; la model, înaintea scării elementului), 0 ≤ jos < sus ≤ 10 000. Lucrarea taie z′ = clamp(z, jos, sus) − jos;
+ * fără felie, câmpul întreg.
+ */
+export type FelieForma = { jos: number; sus: number; [cheie: string]: unknown };
 /** Unitățile unui model 3D (ADR 0350 §2, ADR 0351 §2.1): mm, inch, cm, m. */
 export const UNITATI_MODEL = ['mm', 'inch', 'cm', 'm'] as const;
 /** Fața de sus a unui model (ADR 0351 §2.2): direcția modelului care ajunge în +Z. */
@@ -159,7 +167,7 @@ export type AsezareModel = {
 export type FormaModel = {
   tip: 'model'; retea: string; fisier: string; triunghiuri: number;
   cutie: { min: [number, number, number]; max: [number, number, number]; [cheie: string]: unknown };
-  asezare: AsezareModel; celula: number; marime: [number, number, number];
+  asezare: AsezareModel; celula: number; marime: [number, number, number]; felie?: FelieForma;
   [cheie: string]: unknown;
 };
 /** O formă fără contur (relieful, modelul 3D): nu se taie ca un contur și nu intră în ușile vectorilor. */
@@ -610,7 +618,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 42; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 43; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {
