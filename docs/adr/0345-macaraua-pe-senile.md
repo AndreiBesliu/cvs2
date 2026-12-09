@@ -114,3 +114,18 @@ două șenile ar fi grupuri separate, iar șasiul, cu macaraua, ar „pluti” d
   avertisment), listele de feluri din celelalte probe ale construcțiilor gata, în browser `trenulet.sabloane.spec.ts` (un
   test nou: câmpurile, ce iese pe hârtie, marginile, „Fă construcția” cu verificarea și tabelul pieselor) și pasul ei din
   proba în engleză. Easy 3Draw 18.67.0.
+
+## Implementat (3.Yb-2), 09.12.2026
+
+Mărunțișurile recenziei independente a lui 3.Ya + 3.Yb (48051544058, nimic important):
+
+- **Proba măsoară modelul, nu doar cotele.** `trenulet.sabloane.senile.test.ts` compara pivotul și vârful brațului doar ca
+  cote, față de aceeași formulă scrisă a doua oară. Acum le măsoară pe plasă, ca la „macara”: prima și ultima gaură a grinzii,
+  față de sol; vârful cu raza spre spate; stâlpul spre pinionul din față; fulia pe axa ultimei găuri. Trei otrăvuri care mută
+  modelul fără să schimbe cotele (brațul oglindit spre față, fulia pe penultima gaură, stâlpul spre pinionul din spate)
+  treceau de proba de dinainte; acum sunt prinse.
+- **Cuvântul direcției.** Brațul se întinde spre +x, adică spre pinionul din spate în convenția motorului (pinionul din față e
+  pe axul de la x mic, unde stă și stâlpul). Fraza spunea „în față”; acum spune „în spatele pivotului” („behind the pivot”):
+  „Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în spatele pivotului.” La „macara”, fără
+  față și spate, fraza rămâne cum era.
+- Easy 3Draw 18.69.0 (18.68.0 a luat-o felia 3.Bi a sesiunii principale).

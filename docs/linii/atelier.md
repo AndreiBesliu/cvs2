@@ -65,8 +65,10 @@ după recenzia 47943573318; unită în `main` (unirea 175, `3bb78c56`).** **3.Cy
 axului vecin; doar proba, pachetul rămâne 18.65.0), la cererea sesiunii principale (08.12), după recenzia 47974694790;
 unită în `main` (unirea 178, `7cd392e2`).** **3.Ya (scobiturile pinionului de șenilă, ca prinderi; 18.66.0) și 3.Yb
 (macaraua pe șenile, a șaptea construcție gata; 18.67.0), ADR 0345, din intervalul liniei, la „continua cu felia urmatoare
-din nota liniei” al owner-ului (08.12), cu recomandările aplicate.**
-Versiunea următoare a pachetului: 18.68.0._
+din nota liniei” al owner-ului (08.12), cu recomandările aplicate; unite în `main` (unirea 181).** **3.Yb-2 (mărunțișurile
+recenziei 48051544058: proba pe plasă și „în spatele pivotului”; 18.69.0), la același cuvânt al owner-ului (09.12). 18.68.0 a
+luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la fel pe orice Node).**
+Versiunea următoare a pachetului: 18.70.0._
 
 ## Numerele liniei
 
@@ -102,6 +104,7 @@ Versiunea următoare a pachetului: 18.68.0._
 | 3.Cz | Podul cu arce (din „alte construcții”, lăsate la 3.Ci) | gata (07.12): arcele, puntea, parapetul; macaraua pe șenile, în 3.Ya–3.Yb |
 | 3.Ya | Scobiturile pinionului de șenilă, ca prinderi (ADR 0345 §1) | gata (08.12): felul nou „scobitură”, în care intră o bară; plasa pinionului, neschimbată |
 | 3.Yb | Macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5) | gata (08.12): pinioane de 10, axele la 24 · k, șenila închisă fără joc; brațul de macara comun cu 3.Ci, la octet |
+| 3.Yb-2 | Mărunțișurile recenziei 48051544058 | gata (09.12): pivotul, vârful și fulia măsurate pe plasă; „în spatele pivotului” |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1478,3 +1481,25 @@ Versiunea următoare a pachetului: 18.68.0._
 - **O schimbare a listelor comune ale motorului** (`SABLOANE`, `PERECHI`, prinderile unei piese, o bucată mutată într-o
   funcție) lasă VOID ancorele listelor vechi care le citează: `verifica` pe toate `test/otravuri/3.*.py`, comparat cu același
   `verifica` pe `main` (într-un worktree), arată exact ce s-a stricat; acelea se mută și se rulează din nou.
+
+## 3.Yb-2, gata (09.12, în cloud): mărunțișurile recenziei lui 3.Ya + 3.Yb (recenzia 48051544058)
+
+- **De ce felia aceasta:** la „continua cu felia urmatoare din nota liniei” al owner-ului (09.12): recenzia independentă a lui
+  3.Ya + 3.Yb n-a găsit nimic important, doar două mărunțișuri, lăsate de sesiunea principală pentru felia următoare.
+  Secțiunea „Implementat (3.Yb-2)” din ADR 0345.
+- **Ce face:** proba macaralei pe șenile măsoară pivotul, vârful brațului și fulia pe plasă (gaurile grinzii, față de sol),
+  nu doar cotele față de aceeași formulă; fraza spune „în spatele pivotului”, nu „în față”.
+- **Unde e:** `test/unit/trenulet.sabloane.senile.test.ts`; atelierul, `infoGata` (și engleza).
+- **Probele:** trei otrăvuri care mută modelul fără să schimbe cotele, rulate întâi pe proba de dinainte (M01 și M03 treceau
+  de tot fișierul; M02, doar de proba macaralei, o prindeau amprentele lui „macara”), apoi pe cea nouă: prinse; e2e, fraza
+  în română și în engleză, văzută căzând pe fraza veche.
+- **Otrăvurile:** `3.Yb-2.py`, 5 / 5 (plus martorul, scăpat), din prima.
+- **Easy 3Draw 18.69.0.** Versiunea următoare: 18.70.0.
+
+### Reguli și capcane (3.Yb-2)
+
+- **O cotă a unei construcții gata se măsoară și pe plasă,** pe o prindere a piesei (o gaură, o axă), nu doar față de formula
+  ei: altfel o piesă mutată, cu cotele lăsate, trece neobservată. O probă care compară două formule spune asta în comentariu.
+- **Un cuvânt de direcție din fraze („în față”, „în spate”, „spre stânga”) urmează convenția motorului,** scrisă în
+  comentariul ramurii (la șenile, pinionul din față e pe axul de la x mic, iar +x e spre spate), și se probează pe plasă (aici,
+  vârful față de pivot și stâlpul față de pinioane).

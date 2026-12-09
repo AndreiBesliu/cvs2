@@ -3485,6 +3485,10 @@
       "ro": "Operațiile în document",
       "en": "Operations in the document"
     },
+    "7be5cc2908e16ae0": {
+      "ro": "**Mărunțișurile recenziei lui 3.Ya + 3.Yb** (fără mașină; recenzia independentă 48051544058, nimic important; la „continua cu felia urmatoare din nota liniei” al owner-ului; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.69.0). Proba macaralei pe șenile compara pivotul și vârful brațului doar ca cote, față de aceeași formulă; acum le măsoară pe plasă (gaurile grinzii, față de sol; vârful spre spate, stâlpul spre pinionul din față, fulia pe axa ultimei găuri). Trei otrăvuri care mută modelul fără să schimbe cotele treceau de proba de dinainte; acum sunt prinse. Fraza spunea „în față”, deși brațul se întinde spre pinionul din spate; acum, „în spatele pivotului” („behind the pivot”). Otrăvurile: `3.Yb-2.py`, 5 / 5 (plus martorul, scăpat), din prima. Doar pachetul extensiei se schimbă.",
+      "en": "**The small points from the review of 3.Ya + 3.Yb** (no machine; independent review 48051544058, nothing important; at the owner's “continue with the next slice in the line's note”; in the line's cloud session, on `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.69.0). The crawler crane's test compared the pivot and the tip of the arm only as dimensions, against the same formula; it now measures them on the mesh (the beam's holes, from the ground; the tip toward the rear, the mast toward the front sprocket, the pulley on the last hole's axis). Three poisons that move the model without changing the dimensions got past the old test; they are caught now. The text said “in front”, although the arm reaches toward the rear sprocket; it now says “behind the pivot”. Poisons: `3.Yb-2.py`, 5 / 5 (plus the witness, which escaped), first time. Only the extension package changes."
+    },
     "7c50450482c286a4": {
       "ro": "Normalizarea `nonzero` la ușă (ADR 0036: aranjamentul exact în double, fără PathKit; înlocuiește fațada PathKit + R3 din plan), încărcată doar la import",
       "en": "`nonzero` normalisation at the door (ADR 0036: the exact arrangement in doubles, without PathKit; replaces the plan's PathKit + R3 facade), loaded only on import"
@@ -3824,6 +3828,10 @@
     "892eeb025cab46cd": {
       "ro": "**Frezele standard, puse singure în bibliotecă** (fără mașină; ADR 0300 §3, „Implementarea (16.A↑a-2)”; ramura `wip/16.A-freze`, în sesiunea cloud a liniei frezelor, la precizarea owner-ului: „să ai în vedere că biblioteca de freze trebuie să fie populată cu freze default standard”). Setul de pornire cu id-uri fixe (`ID_PORNIRE`, `cuStandard`); biblioteca fără cont îl primește o dată, la prima citire (fereastra sau panoul), ștearsă nu se mai umple singură (steagul `standard`); un cont îl primește la prima sincronizare doar dacă n-a avut niciodată freze, fără dubluri pe două calculatoare; întrebarea „Adaugi … din acest browser” nu mai numără frezele standard; butonul unei biblioteci goale, „Adaugă frezele standard”; manualul. Probele: unitare noi 3, în Edge 16 / 16, pe emulatoare 2 / 2. Nimic pe server.",
       "en": "**The standard bits, put into the library by themselves** (no machine; ADR 0300 §3, “Implementation (16.A↑a-2)”; branch `wip/16.A-freze`, in the bits line's cloud session, at the owner's note: “keep in mind that the bit library must be populated with standard default bits”). The starter set with fixed ids (`ID_PORNIRE`, `cuStandard`); the library without an account gets it once, at its first read (the window or the panel), and once emptied it does not fill itself again (the `standard` flag); an account gets it at the first sync only if it never had any bits, with no duplicates across two computers; the question “Add … from this browser” no longer counts the standard bits; the button of an empty library, “Add the standard bits”; the manual. Tests: 3 new unit tests, 16 / 16 in Edge, 2 / 2 on the emulators. Nothing on the server."
+    },
+    "893905ccfb5912c4": {
+      "ro": "Mărunțișurile recenziei lui 3.Ya + 3.Yb",
+      "en": "The small points from the review of 3.Ya + 3.Yb"
     },
     "8949677fbf53e5ae": {
       "ro": "Desenul foii active și foaia pe scurt pe fiecare proiect",
