@@ -151,3 +151,19 @@ citit, plăcuțele, piesa pusă de mai multe ori).
 Probele: `test/unit/cote.conducere.test.ts` (dus-întors: valoarea citită din documentul schimbat e cea scrisă, capătul
 întâi pe loc; refuzurile; forma rotită) și `test/e2e/cote.conducere.spec.ts` (4). Otrăvurile: `test/otravuri/10.4r.py`, 13 / 13.
 Documentul nu se schimbă (v42), nimic pe server; totul stă în bucata cotelor, plus câteva rânduri în editare și panou.
+
+## Felia 10.4↑s (09.12): distanțele vii (§2), la mutare
+
+Cât se trage selecția pe pânză, cel mult patru linii punctate, cu cifra lor: până la marginea foii în stânga și jos (pe
+mijlocul cutiei) și până la cutia vecină cea mai apropiată pe X și pe Y, care se suprapune cu ea pe cealaltă axă, la cel mult
+pragul din Setări (50 px pe ecran, împărțiți la scara vederii). O distanță zero nu se arată. Calculul e pur, în
+`src/model/distanteVii.ts`; desenul, în `src/app/DistanteVii.tsx`, o bucată adusă la cerere cât e ceva ales (pornirea
+neatinsă). Pânza dă deplasarea de acum stratului de deasupra (`suprapunere`, al patrulea argument), iar `App.tsx` o trece
+editării.
+
+Setările: `masurare.vii` (pornite implicit, răspunsul 3a) și `masurare.pragVii` (10–200 px, implicit 50), în grupul
+Măsurarea, sub „Cât desenezi”; se țin cu celelalte setări ale cotelor (și în cont).
+
+**Rămân pentru felia următoare (10.4↑s-2):** mânerele (scalarea) și desenul unei forme noi; acum, doar mutarea.
+
+Probele: `test/unit/distanteVii.test.ts` (7, pe hârtie) și `test/e2e/cote.vii.spec.ts` (3). Otrăvurile: `test/otravuri/10.4s.py`, 11 / 11.

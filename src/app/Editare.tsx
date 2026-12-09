@@ -240,6 +240,8 @@ const MarcajeVerificare = lazy(() => import('./PanouVerificare.tsx').then(cuMesa
  * Dacă nu vine, panoul o spune.
  */
 // Banda întrebării pentru o piesă pusă de mai multe ori (felia 10.3↑m): la cerere, când calculul unei tăieri o pune.
+// Distanțele vii (ADR 0331 §2): o bucată mică, adusă cât e ceva ales (înainte de prima mutare).
+const DistanteVii = lazy(() => import('./DistanteVii.tsx').then((m) => ({ default: m.DistanteVii }), () => ({ default: () => null })));
 const IntrebareSurori = lazy(() => import('./IntrebareSurori.tsx').then(cuMesaje).then((m) => ({ default: m.IntrebareSurori }), () => ({ default: () => null })));
 const PanouTaiere = lazy(() => import('./PanouTaiere.tsx').then(cuMesaje).then((m) => ({ default: m.PanouTaiere }), () => ({
   default: () => <p className="motiv-retea" role="status" data-testid="taiere-neincarcata">{t('editare.taiere.neincarcata')}</p>,
@@ -322,6 +324,8 @@ export type ProprietatiEditare = {
   readonly vedere: Vedere;
   readonly marime: { readonly latime: number; readonly inaltime: number };
   readonly linii: readonly LinieGhid[];
+  /** Mutarea de acum a selecției, în mm (zero fără mutare): distanțele vii (ADR 0331 §2). */
+  readonly deplasare?: { readonly dx: number; readonly dy: number };
   readonly zona: RefObject<HTMLElement | null>;
   readonly doarCitire: boolean;
   /** Rulează o acțiune a documentului prin ușa aplicației (garda dialogului deschis), cu rezultatul ei (motivul unui refuz). */
@@ -1609,6 +1613,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {vedere3d ? (
         <Suspense fallback={null}>
           <Vedere3D doc={docFoaie} marime={marime} zona={zona} onInchide={() => { setVedere3d(false); }} />
+        </Suspense>
+      ) : null}
+      {foaie && !vedere3d && p.cutie && p.selectie.length > 0 && p.deplasare ? (
+        <Suspense fallback={null}>
+          <DistanteVii doc={doc} indexFoaie={indexFoaie} selectie={p.selectie} cutie={p.cutie} deplasare={p.deplasare} vedere={vedere} marime={marime} virgula={virgula} />
         </Suspense>
       ) : null}
       {foaie && !vedere3d ? (

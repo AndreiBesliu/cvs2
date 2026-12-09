@@ -269,3 +269,6 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   primește `selectie` în `Extra` și în `App.tsx`). **În unealta Cote, dublul clic pe o cotă deschide câmpul valorii**; din
   altă unealtă, doar o alege. **Săgețile cu o formă abia adăugată din paletă nu o mută în probe** (focusul nu e pe pânză):
   o probă își pune formele unde le vrea altfel.
+- **Distanțele vii (10.4↑s, ADR 0331 §2):** `suprapunere` din `Panza.tsx` primește și deplasarea mutării de acum (al patrulea
+  argument); `App.tsx` o dă editării (`deplasare`), iar `DistanteVii.tsx` (la cerere) desenează din `distanteVii`. **O probă
+  din browser care le citește trage cu Alt (lipirea oprită) și nu eliberează mausul înaintea întrebării.**

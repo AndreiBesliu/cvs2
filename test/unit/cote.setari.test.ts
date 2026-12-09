@@ -20,7 +20,7 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
     raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
     comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
     lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
-    masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true },
+    masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
     export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
     raport: { cuCote: false },
   });
@@ -36,7 +36,7 @@ test('citite înapoi exact, cu versiunea în text', () => {
     raza: { prefixR: 'r=', prefixD: '', unghiuri: 'gms', zecimaleUnghi: 0, linia: 'afara' },
     comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800' },
     lipire: { felurile: { varf: true, mijloc: false, centru: true, cadran: false, cutie: true, foaie: false, grila: true }, toleranta: 12.5, contur: 'mereu' },
-    masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true },
+    masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true, vii: false, pragVii: 120 },
     export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text' },
     raport: { cuCote: true },
   };
@@ -50,7 +50,7 @@ test('un câmp greșit ia implicitul lui; celelalte rămân', () => {
     v: 1,
     comportament: { legate: 'da', pornire: 'altceva', dupa: 'selectie' },
     lipire: { felurile: { varf: false, mijloc: 1 }, toleranta: 3, contur: 'uneori' },
-    masurare: { distanta: false, cursor: null },
+    masurare: { distanta: false, cursor: null, pragVii: 5 },
   }));
   assert.deepEqual(r.comportament, { legate: true, pornire: 'automata', dupa: 'selectie', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null });
   assert.equal(r.lipire.felurile.varf, false);
@@ -59,7 +59,7 @@ test('un câmp greșit ia implicitul lui; celelalte rămân', () => {
   assert.equal(citesteSetariCote(JSON.stringify({ lipire: { toleranta: 21 } })).lipire.toleranta, 8, 'peste 20 px');
   assert.equal(citesteSetariCote(JSON.stringify({ lipire: { toleranta: 20 } })).lipire.toleranta, 20, '20 e bun');
   assert.equal(r.lipire.contur, 'ctrl');
-  assert.deepEqual(r.masurare, { distanta: false, delta: true, unghi: true, cursor: true, bara: true });
+  assert.deepEqual(r.masurare, { distanta: false, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 });
 });
 
 test('lipirea: butonul Lipire și Alt (inversează), Ctrl pentru conturul cel mai apropiat, toleranța în mm la scara pânzei', () => {

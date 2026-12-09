@@ -60,9 +60,10 @@ type Props = {
   readonly strat?: (vedere: Vedere, marime: { readonly latime: number; readonly inaltime: number; readonly dpr: number }) => ReactNode;
   /**
    * Riglele, ghidajele și liniile de aliniere (ADR 0050), deasupra pânzei, cu vederea, mărimea, liniile mutării de acum și
-   * schimbarea vederii (ghidajul tras pe lângă margine nu mută vederea; zoomul rămâne al pânzei).
+   * schimbarea vederii (ghidajul tras pe lângă margine nu mută vederea; zoomul rămâne al pânzei). `deplasare`: mutarea de
+   * acum a selecției, în mm (zero fără mutare), pentru distanțele vii (ADR 0331 §2).
    */
-  readonly suprapunere?: (vedere: Vedere, marime: { readonly latime: number; readonly inaltime: number }, linii: readonly LinieGhid[]) => ReactNode;
+  readonly suprapunere?: (vedere: Vedere, marime: { readonly latime: number; readonly inaltime: number }, linii: readonly LinieGhid[], deplasare: { readonly dx: number; readonly dy: number }) => ReactNode;
   /** Lipirea mutării (ADR 0050 §2); Alt o inversează pe durata gestului (ADR 0052). */
   readonly lipeste?: Lipeste;
   /** O unealtă de desen aleasă (ADR 0051): apăsarea stângă desenează, în loc să aleagă. */
@@ -397,7 +398,7 @@ export function Panza({
       }}
     />
     {strat && vedere && marime.latime > 0 && strat(vedere, marime)}
-    {suprapunere && vedere && marime.latime > 0 && suprapunere(vedere, marime, linii)}
+    {suprapunere && vedere && marime.latime > 0 && suprapunere(vedere, marime, linii, deplasare)}
     {trage && textLasare && <div className="lasa-aici" data-testid="lasa-aici">{textLasare}</div>}
     {/* Bara selecției: sub cutie dacă încape deasupra barei de jos, altfel deasupra cutiei; ascunsă cât se mută selecția. */}
     {children && cutie && vedere && deplasare.dx === 0 && deplasare.dy === 0 && (() => {

@@ -1,0 +1,23 @@
+/* Distanțele vii (ADR 0331 §2): punctate, în culoarea cotelor; cifra cu un contur în culoarea pânzei, ca să se citească. */
+.distante-vii {
+  pointer-events: none;
+}
+
+.distanta-vie line {
+  stroke: var(--cota);
+  stroke-width: 1;
+}
+
+.distanta-vie > line:first-child {
+  stroke-dasharray: 4 3;
+}
+
+.distanta-vie text {
+  fill: var(--cota);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--panza-fundal, #e9e6df);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}

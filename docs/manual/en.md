@@ -1524,6 +1524,11 @@ extension:
   where you clicked (30° or 150°, as the case may be), and **Keep the angle** makes it a dimension. If the sides are
   parallel, the measurement gives the distance between them. A click right on a vertex measures the point, not the side.
 
+**Live distances:** while you drag a selected shape, dashed lines with their figures appear from its box to the sheet
+edge, on the left and at the bottom (where the origin is), and to the nearest shape horizontally and vertically, if it is
+close enough on screen (50 px by default). They go away when you release; they do not go into the drawing and are not cut.
+Turn them off, or change how close the neighbour must be, in Settings › Dimensions › Measuring › **While you draw**.
+
 **Length** (in the right-click menu): right-click right on a shape’s outline, then **Dimension the side’s length** (the side under
 the cursor: a line, an arc or a curve, measured along it) or **Dimension the contour’s length** (the whole outline, open or closed,
 with “L ” before the number); the Dimensions tool starts, with the new dimension selected. The dimension is a label with an arrow:

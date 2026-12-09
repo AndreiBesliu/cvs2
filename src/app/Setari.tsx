@@ -384,6 +384,12 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
               la={(x) => { masurare({ [k]: x }); }} />
           ))}
         </fieldset>
+        <fieldset className="setari-bife">
+          <legend>{t('setari.cote.cat-desenezi')}</legend>
+          <Bifa id={`${id}-m-vii`} setare="masurare.vii" eticheta={t('setari.cote.masurare.vii')} nota={t('setari.cote.masurare.vii.nota')}
+            valoare={s.masurare.vii} la={(x) => { masurare({ vii: x }); }} />
+          {nr('prag-vii', 'masurare.pragVii', 'setari.cote.prag-vii', s.masurare.pragVii, MARGINI.pragVii, (x) => { masurare({ pragVii: x }); }, 'setari.cote.prag-vii.nota')}
+        </fieldset>
       </Grup>
       <Grup grup="export" s={s}>
         <p className="setari-nota-grup">{t('setari.cote.export.nota')}</p>
