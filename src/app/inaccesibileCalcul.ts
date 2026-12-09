@@ -19,6 +19,7 @@ import { PRAG_NEAJUNS } from '../cam/neajuns.ts';
 import { NEJUDECAT, PRAG_ASCUNS } from '../model3d/ascunse.ts';
 import { MASCA } from './inaccesibileCulori.ts';
 import { cheieRelief } from './cheieRelief.ts';
+import { cheieCuFelie } from '../model/fereastraFelie.ts';
 
 export { CULOARE_ASCUNS, CULOARE_NEJUDECAT, MASCA } from './inaccesibileCulori.ts';
 
@@ -101,7 +102,7 @@ type LocModel = { readonly fel: 'model'; readonly forma: FormaModel; readonly s:
 type LocRelief = { readonly fel: 'relief'; readonly forma: FormaRelief; readonly matrice?: Matrice };
 /**
  * Un loc de judecat: locul (prima lui instanță), de câte ori e pus pe foaie, scara lui pe foaie, cheia câmpului (a modelului,
- * ori a compusului reliefului) și frezele finisărilor lui.
+ * ori a compusului reliefului; pe o felie, cu fereastra ei, felia 21.C↑c-4) și frezele finisărilor lui.
  */
 export type ModelDeJudecat<R> = {
   readonly r: R & (LocModel | LocRelief); readonly ori: number; readonly s: number; readonly cheie: string;
@@ -126,11 +127,11 @@ export function modeleDeJudecat<R extends LocFoaie>(doc: Document, locuri: reado
     ori.set(r.slot, n + 1);
   }
   return prima.flatMap((r): ModelDeJudecat<R>[] => {
-    if (r.fel === 'model') return [{ r, ori: ori.get(r.slot)!, s: r.s, cheie: cheieCampModel(r.forma), ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }];
+    if (r.fel === 'model') return [{ r, ori: ori.get(r.slot)!, s: r.s, cheie: cheieCuFelie(cheieCampModel(r.forma), r.forma), ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }];
     const fr = frezeInaccesibil(doc, r.piesa, r.nod, 1, indexFoaie);
     if (fr.freze.length === 0) return [];
     const m = r.matrice, s = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;
-    return [{ r, ori: ori.get(r.slot)!, s, cheie: cheieRelief(r.forma), ...fr }];
+    return [{ r, ori: ori.get(r.slot)!, s, cheie: cheieCuFelie(cheieRelief(r.forma), r.forma), ...fr }];
   });
 }
 

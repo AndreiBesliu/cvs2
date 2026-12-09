@@ -22,6 +22,7 @@ import { factorLucru, reduceMaxim, rest as restPur } from '../../src/cam/neajuns
 import type { FrezaFinisare } from '../../src/cam/reliefFinisare.ts';
 import type { Document, FormaRelief, ModRelief } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
+import { fereastraFelie } from '../../src/model/fereastraFelie.ts';
 import { compune } from '../../src/relief/compunere.ts';
 import { grilaDinDale, stratDinGrila, type StratConstruit } from '../../src/relief/strat.ts';
 import { restulFrezelor } from '../../src/ui/actiuniExportCalcul.ts';
@@ -242,4 +243,35 @@ test('cheia reliefului: straturile vizibile (modul, harta), grila și celula; nu
   assert.notEqual(cheieRelief({ ...f, straturi: [f.straturi[0]!, { ...f.straturi[1]!, vizibil: true }] }), k);
   assert.notEqual(cheieRelief({ ...f, celula: 0.25 }), k);
   assert.notEqual(cheieRelief({ ...f, nx: 11 }), k);
+});
+
+test('pe o felie (felia 21.C↑c-4): prea îngustul pe z′; deasupra gropii nimic, toată grosimea ca întregul; cheia ține felia', async () => {
+  golesteMemoriaInaccesibile();
+  const ss = [await strat('aduna', true, groapa, N, N)], b = baza(ss), intreg = forma(ss, N, N, C);
+  const q = factorLucru(N, N, C, BILA.raza), tot = await neajunsRelief(intreg, C, [BILA], b, bandaInProces);
+  if (tot === null || tot === 'lipsa') assert.fail(String(tot));
+  const arii: number[] = [];
+  for (const felie of [{ jos: 6, sus: 12 }, { jos: 12, sus: 20 }, { jos: 0, sus: 12 }]) {
+    const f: FormaRelief = { ...intreg, felie }, r = await neajunsRelief(f, C, [BILA], b, bandaInProces);
+    if (r === null || r === 'lipsa') assert.fail(String(r));
+    // Restul pur pe compusul ferestrei, redus cu maximul (fereastra întâi, apoi maximul).
+    const lucru = reduceMaxim(fereastraFelie(compusIntreg(ss, N, N), felie), N, N, q);
+    assert.deepEqual(Array.from(r.v), [...restPur(lucru.z, lucru.nx, lucru.ny, q * C, BILA)], `[${felie.jos}, ${felie.sus}]`);
+    arii.push(numereInaccesibil(N, N, C, null, r, 1).ariaIngusta);
+    const j = await judecaRelief({ forma: f, s: 1, freze: [BILA] }, 1, b, bandaInProces);
+    if (j === null || j === 'lipsa') assert.fail(String(j));
+    assert.equal(j.numere.ariaIngusta, arii[arii.length - 1]);
+  }
+  const intregArie = numereInaccesibil(N, N, C, null, tot, 1).ariaIngusta;
+  // Pe hârtie: deasupra podelei (12), felia e plată (z′ = 0 peste tot), deci nimic; [0, 12] e toată grosimea; [6, 12], pereții
+  // de 6 mm: mai puțin decât la 12, dar tot ceva (bila Ø20 nu încape în colțul unui perete de 6 mm).
+  assert.equal(arii[1], 0);
+  assert.equal(arii[2], intregArie);
+  assert.ok(arii[0]! > 0 && arii[0]! < intregArie, `[6, 12]: ${arii[0]} față de ${intregArie}`);
+  // Cheia locului ține felia (alta pe fiecare felie, ca masca de pe planșă și din vederea 3D să nu se încurce).
+  const { doc, forma: rf } = await documentCuRelief();
+  const locR = (fr: FormaRelief): LocFoaie & { fel: 'relief'; forma: FormaRelief } => ({ slot: 'p1/n1', piesa: 'p1', nod: 'n1', fel: 'relief', forma: fr });
+  const k0 = modeleDeJudecat(doc, [locR(rf)])[0]!.cheie, k1 = modeleDeJudecat(doc, [locR({ ...rf, felie: { jos: 0, sus: 3 } })])[0]!.cheie;
+  assert.equal(k0, cheieRelief(rf));
+  assert.notEqual(k1, k0);
 });

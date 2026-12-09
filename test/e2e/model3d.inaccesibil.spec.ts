@@ -263,3 +263,38 @@ test('pe planșă (felia 21.B↑e): același comutator, din panou; inelul violet
   await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), subI), { timeout: 10_000 }).toBeLessThan(4);
   expect(abatere(await culoarePlansa(page, xl, yl), subL)).toBeLessThan(4);
 });
+
+test('pe felii (felia 21.C↑c-4): ascunsul din fereastra fiecărei felii (inelul pălăriei: 3 mm pe [0, 7], 5 mm pe [7, 14])', async ({ page }) => {
+  // Importul, rolul, tăierea în două felii, apoi vederea 3D a fiecărei felii, cu câmpul și cele două calcule în workere.
+  test.setTimeout(150_000);
+  await pregateste(page);
+  await page.getByTestId('prop-model').locator('[data-buton="felii"]').click();
+  const d = page.getByTestId('dialog-felii');
+  await d.locator('[data-camp="felii-fel-numar"]').check();
+  await d.locator('[data-camp="felii-numar"]').fill('2');
+  await expect(d.getByTestId('felii-plan')).toHaveText('2 felii: 7 / 7 mm.');
+  await d.locator('[data-buton="felii-taie"]').click();
+  await expect(d).toHaveCount(0);
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0.00 la 7.00 mm');
+  // Pe hârtie: aerul de sub pălărie e de la 4 la 12, deci 3 mm în [0, 7] și 5 mm în [7, 14]; aria, inelul întreg (384 mm²).
+  const vede = async (volum: string): Promise<void> => {
+    await page.locator('[data-editare="vedere-3d"]').click();
+    await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+    const buton = page.locator('[data-3d="inaccesibil"]');
+    if (await buton.getAttribute('aria-pressed') !== 'true') await buton.click();
+    const cip = page.getByTestId('stare-3d-inacc');
+    await expect(cip).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+    await expect(cip).toHaveAttribute('data-aria-ascunsa', '384');
+    await expect(cip).toHaveAttribute('data-volum-ascuns', volum);
+    await expect(cip).toHaveAttribute('data-freze', '1');
+    await panza3d(page).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('vedere-3d')).toHaveCount(0);
+  };
+  await vede(String(384 * 3));
+  await page.locator('body').press('PageDown');
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 7.00 la 14.00 mm');
+  await vede(String(384 * 5));
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

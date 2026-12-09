@@ -8,6 +8,8 @@
  *   (`MEMORIE_OCTETI`): comutatorul oprit și pornit din nou nu socotește iar.
  * - **Anularea** ajunge la fiecare bandă; o bandă căzută le oprește pe celelalte și dă motivul ei.
  * - **Rețeaua lipsă** din browser dă `null` (vederea spune că lipsește, ca la câmp).
+ * - **O felie** (ADR 0394 §4, felia 21.C↑c-4) se judecă pe fereastra ei: ascunsul doar din [jos, sus] (în workerul modelului),
+ *   restul frezelor pe z′ (câmpul ferestrei, ca în lucrare: fără model, 0); cheile țin felia.
  */
 import { cheieCampModel } from '../model/finisare.ts';
 import type { FormaModel, FormaRelief } from '../model/document.ts';
@@ -23,6 +25,7 @@ import { maximRelief, type StocareModel } from './modelRelief.ts';
 import { ReliefAnulat } from '../jobs/bazinRelief.ts';
 import { citesteRetea } from './modelStocare.ts';
 import { campModelVedere } from './campuriModel.ts';
+import { cheieCuFelie, fereastraFelie } from '../model/fereastraFelie.ts';
 
 type Citeste = (amprenta: string) => Promise<Uint8Array<ArrayBuffer> | null>;
 /** O bandă a restului, în workerul CAM (`restulFrezelor` din `src/ui/actiuniExportCalcul.ts`; în probe, `neajunsInBazin`). */
@@ -94,7 +97,7 @@ async function peBenzi(ny: number, banda: number, semnal: AbortSignal | undefine
  * `null` dacă rețeaua lipsește din browser. O anulare e respinsă cu `ModelAnulat`.
  */
 export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste: Citeste = citesteRetea): Promise<{ readonly nx: number; readonly ny: number; readonly v: Float32Array } | null> {
-  const cheie = `ascunse:${cheieCampModel(f)}`, tinut = MEMORIE.get(cheie);
+  const cheie = `ascunse:${cheieCuFelie(cheieCampModel(f), f)}`, tinut = MEMORIE.get(cheie);
   const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;
   if (semnal?.aborted) throw new ModelAnulat();
   if (!retea) return null;
@@ -104,7 +107,8 @@ export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste:
   if (tinut && tinut.v.length === nx * ny) return { nx, ny, v: tinut.v };
   const v = new Float32Array(nx * ny);
   await peBenzi(ny, RANDURI_ASCUNSE, semnal, async (j0, j1, s) => {
-    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal: s, transfera: true });
+    const felie = f.felie ? { felie: { jos: f.felie.jos, sus: f.felie.sus } } : {};
+    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1, ...felie }, { semnal: s, transfera: true });
     if (r.tip !== 'ascunse' || !r.ok) throw new Error(`workerul modelului a refuzat ascunsul (${r.tip === 'ascunse' && !r.ok ? r.motiv : r.tip})`);
     if (r.nx !== nx || r.v.length !== nx * (j1 - j0)) throw new Error('răspunsul workerului are alte rânduri decât cele cerute');
     v.set(r.v, nx * j0);
@@ -154,7 +158,7 @@ export async function neajunsRelief(
 ): Promise<RestLucru | 'lipsa' | null> {
   if (freze.length === 0) return null;
   const R = Math.max(...freze.map((x) => x.raza)), q = factorLucru(f.nx, f.ny, c, R), nx = Math.ceil(f.nx / q), ny = Math.ceil(f.ny / q);
-  const cheie = `neajuns:${cheieRelief(f)}:${c}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);
+  const cheie = `neajuns:${cheieCuFelie(cheieRelief(f), f)}:${c}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);
   if (tinut && tinut.v.length === nx * ny) return { v: tinut.v, nx, ny, q };
   const lucru = await maximRelief(f, q, st, semnal).catch((e: unknown) => {
     if (e instanceof ReliefAnulat) throw new ModelAnulat();
@@ -162,7 +166,8 @@ export async function neajunsRelief(
   });
   if (semnal?.aborted) throw new ModelAnulat();
   if (lucru === 'lipsa') return 'lipsa';
-  return restPeLucru(lucru, q, c, freze, cheie, banda, semnal);
+  // Pe o felie, z′ pe grila de lucru: fereastra e crescătoare, deci pusă după maxim dă exact maximul ferestrei.
+  return restPeLucru(f.felie ? { ...lucru, z: fereastraFelie(lucru.z, f.felie) } : lucru, q, c, freze, cheie, banda, semnal);
 }
 
 /**
@@ -198,17 +203,19 @@ export type JudecataLoc = {
  */
 export async function judecaModel(
   x: { readonly forma: FormaModel; readonly s: number; readonly freze: readonly FrezaFinisare[]; readonly cheie: string },
-  k: (nx: number, ny: number) => number, banda: () => Promise<RestBanda>, semnal?: AbortSignal,
+  k: (nx: number, ny: number) => number, banda: () => Promise<RestBanda>, semnal?: AbortSignal, citeste: Citeste = citesteRetea,
 ): Promise<(JudecataLoc & { readonly lipsa: boolean }) | 'lipsa' | null> {
-  const c = await campModelVedere(x.forma, semnal);
+  const c = await campModelVedere(x.forma, semnal, citeste);
   if (semnal?.aborted) throw new ModelAnulat();
   if (c === null) return 'lipsa';
   if ('motivCamp' in c) return null;
   const rb = x.freze.length > 0 ? await banda() : null;
   if (semnal?.aborted) throw new ModelAnulat();
+  // Pe o felie, restul pe z′ (câmpul ferestrei, ca în lucrare); cheia locului ține deja felia (`modeleDeJudecat`).
+  const fe = x.forma.felie, camp = fe ? { nx: c.camp.nx, ny: c.camp.ny, v: fereastraFelie(c.camp.v, fe) } : c.camp;
   const [aer, rest] = await Promise.all([
-    ascunseModel(x.forma, semnal),
-    rb ? neajunsModel(c.camp, x.forma.celula, x.freze, x.cheie, rb, semnal) : null,
+    ascunseModel(x.forma, semnal, citeste),
+    rb ? neajunsModel(camp, x.forma.celula, x.freze, x.cheie, rb, semnal) : null,
   ]);
   if (semnal?.aborted) throw new ModelAnulat();
   const { nx, ny } = c.camp, kk = k(nx, ny), v = aer?.v ?? null;

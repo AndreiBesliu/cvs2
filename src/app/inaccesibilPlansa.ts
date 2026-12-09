@@ -13,6 +13,7 @@ import { CULOARE_ASCUNS, CULOARE_NEJUDECAT, MASCA } from './inaccesibileCulori.t
 import { asezareDreptunghi } from './reliefDesen.ts';
 import { cheieModel } from './modelDesen.ts';
 import { cheieRelief } from './cheieRelief.ts';
+import { cheieCuFelie } from '../model/fereastraFelie.ts';
 
 /** Cât de opacă e harta peste imaginea de dedesubt (umbrirea se vede prin ea). */
 export const OPACITATE_INACCESIBIL = 0.7;
@@ -116,10 +117,11 @@ export function imaginiInaccesibil(locuri: readonly Pick<LocPlansa, 'id' | 'slot
 /**
  * Semnul locurilor foii (ce reface lista din `ReliefuriFoii`): fiecare loc cu instanța, locul, matricea și cheia câmpului lui (a
  * compusului reliefului, a modelului), nu toată forma: o rețetă mare a unui strat (ADR 0325 §1) nu se serializează la fiecare
- * desen (felia 21.B↑e-2). Ce nu e în cheie nu atinge nici judecata (masca are aceeași cheie).
+ * desen (felia 21.B↑e-2). Ce nu e în cheie nu atinge nici judecata (masca are aceeași cheie): fereastra unei felii intră
+ * (felia 21.C↑c-4).
  */
 export function semnLocuri(locuri: readonly LocPlansa[]): string {
-  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieRelief(l.forma)]));
+  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieCuFelie(cheieRelief(l.forma), l.forma)]));
 }
 
 const GOALA: ReadonlyMap<string, MascaPlansa> = new Map();

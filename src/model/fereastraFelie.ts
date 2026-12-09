@@ -22,3 +22,11 @@ export function fereastraFelie(z: ArrayLike<number>, f: FereastraFelie): Float64
 export function aplicaFelie(z: Float32Array, f: FereastraFelie, n = z.length): void {
   for (let c = 0; c < n; c++) z[c] = zFelie(z[c]!, f);
 }
+
+/**
+ * Cheia a ceva socotit pe câmpul unei forme (masca zonelor inaccesibile, restul frezelor, ascunsul), cu fereastra feliei în
+ * ea (felia 21.C↑c-4): fără felie, cheia dată, neschimbată; cu felie, alta pe fiecare fereastră.
+ */
+export function cheieCuFelie(cheie: string, f: { readonly felie?: FereastraFelie }): string {
+  return f.felie ? `${cheie}|felie:${JSON.stringify([f.felie.jos, f.felie.sus])}` : cheie;
+}

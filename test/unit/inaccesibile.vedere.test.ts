@@ -11,6 +11,7 @@ import {
   type RestLucru,
 } from '../../src/app/inaccesibileCalcul.ts';
 import { NEJUDECAT } from '../../src/model3d/ascunse.ts';
+import { cheieCampModel } from '../../src/model/finisare.ts';
 
 // Câmpul de 4 × 2 celule (rândul j = 0 întâi): aerul și restul pe aceeași grilă (q = 1).
 const AER = Float32Array.from([0.1, NaN, NEJUDECAT, 0, 0, 0, 0.01, NaN]);
@@ -152,4 +153,15 @@ test('banda: pe un relief judecat, doar prea îngustul (cu pasul); pe un model, 
   assert.deepEqual(p, [
     { fel: 'ascuns', aria: 12, volum: 3400 }, { fel: 'ingust', aria: 60 }, { fel: 'pas', pas: 0.5 }, { fel: 'nejudecat', aria: 3 },
   ]);
+});
+
+test('pe o felie (felia 21.C↑c-4): cheia locului ține fereastra feliei; fără felie, cheia câmpului, ca înainte', () => {
+  const fara = modeleDeJudecat(doc(), [loc('p/m')])[0]!;
+  assert.equal(fara.cheie, cheieCampModel(MODEL as unknown as FormaModel));
+  const cu = (jos: number, sus: number): string => modeleDeJudecat(doc(), [{ ...loc('p/m'), forma: { ...MODEL, felie: { jos, sus } } as unknown as FormaModel }])[0]!.cheie;
+  const a = cu(0, 6), b = cu(6, 12);
+  assert.notEqual(a, fara.cheie);
+  assert.notEqual(a, b);
+  assert.equal(a, cu(0, 6));
+  assert.notEqual(cheieDeJudecat([fara]), cheieDeJudecat([{ ...fara, cheie: a }]));
 });

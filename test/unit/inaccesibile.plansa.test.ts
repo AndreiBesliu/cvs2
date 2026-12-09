@@ -146,6 +146,11 @@ test('semnul locurilor: scurt, din cheia câmpului (a compusului, a modelului), 
   const km = semnLocuri([model({})]);
   assert.equal(semnLocuri([model({ fisier: 'alt.stl' })]), km, 'alt nume de fișier: același câmp');
   assert.notEqual(semnLocuri([model({ retea: 'd'.repeat(64) })]), km, 'altă rețea');
+  // Felia 21.C↑c-4: fereastra unei felii schimbă judecata, deci și semnul (relieful și modelul), altfel masca rămâne cea veche.
+  const peFelie = <T extends LocPlansa>(l: T, jos: number, sus: number): T => ({ ...l, forma: { ...l.forma, felie: { jos, sus } } });
+  assert.notEqual(semnLocuri([peFelie(relief({}), 0, 3)]), k, 'relieful pe o felie');
+  assert.notEqual(semnLocuri([peFelie(relief({}), 0, 3)]), semnLocuri([peFelie(relief({}), 3, 6)]), 'altă felie a reliefului');
+  assert.notEqual(semnLocuri([peFelie(model({}), 0, 3)]), km, 'modelul pe o felie');
 });
 
 test('măștile planșei: o judecată căzută scoate masca veche și se scrie în jurnal; o anulare sau o judecată oprită nu ating nimic', async () => {

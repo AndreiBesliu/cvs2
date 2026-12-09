@@ -10,6 +10,10 @@
  *
  * Rețeaua vine deja așezată, în mm, cu colțul de jos al cutiei în (0, 0, 0) (probele o așează cu `asazaO`, din oracolul
  * modelelor, nu cu codul aplicației).
+ *
+ * **Pe o felie** (ADR 0394 §4, felia 21.C↑c-4): placa feliei ține doar Z din [jos, sus], deci aerul ascuns al coloanei e doar cel
+ * din fereastră: lungimea părții din [jos, sus] în care înfășurarea e 0, sub cea mai înaltă trecere. Coloanele fără trecere și
+ * cele nejudecate rămân la fel.
  */
 
 /** Ce dă oracolul pe o coloană: fără trecere (`null`), nejudecată, sau aerul și plinul ei (mm). */
@@ -44,8 +48,19 @@ function treceri(T: ArrayLike<number>, x: number, y: number): Array<{ z: number;
   return rez;
 }
 
-/** Aerul și plinul unei coloane, cu semnele date; `null` dacă înfășurarea iese negativă sau nu revine la 0. */
-function masoara(tr: ReadonlyArray<{ z: number; s: number }>, semn: number): { aer: number; plin: number } | null {
+/** Fereastra unei felii: Z de la `jos` la `sus` (mm, ca rețeaua așezată). */
+export type FereastraO = { readonly jos: number; readonly sus: number };
+
+/** Cât din intervalul [a, b] cade în fereastră (fără fereastră, tot). */
+function inFereastra(a: number, b: number, f: FereastraO | undefined): number {
+  return f ? Math.max(0, Math.min(b, f.sus) - Math.max(a, f.jos)) : Math.max(0, b - a);
+}
+
+/**
+ * Aerul și plinul unei coloane, cu semnele date; `null` dacă înfășurarea iese negativă sau nu revine la 0. Cu fereastra unei felii,
+ * aerul e doar cel din ea (plinul rămâne al coloanei întregi).
+ */
+function masoara(tr: ReadonlyArray<{ z: number; s: number }>, semn: number, f?: FereastraO): { aer: number; plin: number } | null {
   // Nivelurile distincte, de sus în jos; pe fiecare interval, înfășurarea = suma semnelor trecerilor de deasupra lui.
   const niveluri = [...new Set(tr.map((t) => t.z))].sort((a, b) => b - a);
   let aer = 0, plin = 0;
@@ -57,23 +72,23 @@ function masoara(tr: ReadonlyArray<{ z: number; s: number }>, semn: number): { a
     const l = Math.max(0, sus - Math.max(0, jos));
     if (k + 1 === niveluri.length) {
       if (w !== 0) return null;
-      aer += Math.max(0, sus);
-    } else if (w === 0) aer += l;
+      aer += inFereastra(0, sus, f);
+    } else if (w === 0) aer += inFereastra(Math.max(0, jos), sus, f);
     else plin += l;
   }
   return { aer, plin };
 }
 
-/** Coloana prin (x, y). */
-export function coloanaO(T: ArrayLike<number>, x: number, y: number): ColoanaO {
+/** Coloana prin (x, y); cu fereastra unei felii, aerul din ea. */
+export function coloanaO(T: ArrayLike<number>, x: number, y: number, f?: FereastraO): ColoanaO {
   const tr = treceri(T, x, y);
   if (tr.length === 0) return null;
-  return masoara(tr, 1) ?? masoara(tr, -1) ?? 'nejudecat';
+  return masoara(tr, 1, f) ?? masoara(tr, -1, f) ?? 'nejudecat';
 }
 
 /** Toate celulele unei grile nx × ny de celulă c: coloana prin centrul fiecăreia (deplasat cu DX, DY din celulă). */
-export function ascunseO(T: ArrayLike<number>, c: number, nx: number, ny: number): ColoanaO[] {
+export function ascunseO(T: ArrayLike<number>, c: number, nx: number, ny: number, f?: FereastraO): ColoanaO[] {
   const rez: ColoanaO[] = [];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) rez.push(coloanaO(T, (i + 0.5 + DX) * c, (j + 0.5 + DY) * c));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) rez.push(coloanaO(T, (i + 0.5 + DX) * c, (j + 0.5 + DY) * c, f));
   return rez;
 }

@@ -307,3 +307,88 @@ test('ascunsul: două corpuri suprapuse, unul cu normalele înăuntru, sunt neju
   const r = ascunse(f32([...cutie(0, 0, 0, 10, 10, 6), ...intoarsa(cutie(0, 0, 4, 10, 10, 10))]), {}, 1);
   for (const v of r.v) assert.equal(v, NEJUDECAT);
 });
+
+// ── Pe o felie (ADR 0394 §4, felia 21.C↑c-4): aerul doar din fereastra [jos, sus] a feliei ────────────────────────────────
+
+test('pe felie: sub borul ciupercii, aerul din fereastră (6 pe [0, 6], 2 pe [6, 9], nimic pe [9, 10]); suma, aerul întreg', () => {
+  // Piciorul [4, 6]² × [0, 8], borul [0, 10]² × [8, 10]: aerul de sub bor e de la 0 la 8.
+  const T = f32([...cutie(4, 4, 0, 6, 6, 8), ...cutie(0, 0, 8, 10, 10, 10)]);
+  const asteptat: [number, number, number][] = [[0, 6, 6], [6, 9, 2], [9, 10, 0]];
+  const suma = new Float64Array(100);
+  for (const [jos, sus, aer] of asteptat) {
+    const r = ascunse(T, {}, 1, { jos, sus });
+    for (let j = 0; j < 10; j++) {
+      for (let i = 0; i < 10; i++) {
+        const picior = i >= 4 && i < 6 && j >= 4 && j < 6;
+        assert.ok(Math.abs(celula(r, i, j) - (picior ? 0 : aer)) < 1e-6, `[${jos}, ${sus}], celula (${i}, ${j}): ${celula(r, i, j)}`);
+        suma[j * 10 + i] = suma[j * 10 + i]! + celula(r, i, j);
+      }
+    }
+    const n = numereAscunse(r.v, 1);
+    assert.equal(n.aria, aer > PRAG_ASCUNS ? 96 : 0);
+    assert.ok(Math.abs(n.volum - 96 * aer) < 1e-4, `[${jos}, ${sus}]: volumul ${n.volum}`);
+  }
+  const tot = ascunse(T, {}, 1);
+  for (let k = 0; k < 100; k++) assert.ok(Math.abs(suma[k]! - tot.v[k]!) < 1e-6, `celula ${k}: suma feliilor ${suma[k]} față de ${tot.v[k]}`);
+  // Fără trecere, tot NaN (o celulă din afara rețelei: grila e cutia ei, deci una cu un gol între cutii).
+  const doua = f32([...cutie(0, 0, 0, 4, 4, 2), ...cutie(6, 6, 0, 10, 10, 2)]);
+  assert.ok(Number.isNaN(celula(ascunse(doua, {}, 1, { jos: 0, sus: 1 }), 5, 5)));
+});
+
+test('pe felie: o coloană nejudecată rămâne nejudecată; fără fereastră, același aer ca înainte (bit cu bit)', () => {
+  const foaie = f32([0, 0, 5, 10, 0, 5, 10, 10, 5, 0, 0, 5, 10, 10, 5, 0, 10, 5]);
+  const r = ascunse(foaie, {}, 1, { jos: 0, sus: 3 });
+  for (const v of r.v) assert.equal(v, NEJUDECAT);
+  const T = f32([...cutie(4, 4, 0, 6, 6, 8), ...cutie(0, 0, 7.5, 10, 10, 10), ...octaedru(14, 5, 4)]);
+  const a: Asezare3D = { unghiuri: [10, 0, 30] }, fara = ascunse(T, a, 0.4), larga = ascunse(T, a, 0.4, { jos: -100, sus: 100 });
+  for (let k = 0; k < fara.v.length; k++) assert.ok(Object.is(fara.v[k], larga.v[k]), `celula ${k}: ${fara.v[k]} / ${larga.v[k]}`);
+});
+
+test('pe felie: oracolul independent cu fereastra, pe rețele la întâmplare; feliile lipite dau aerul întreg', () => {
+  let celule = 0, aer = 0;
+  for (let caz = 0; caz < 24; caz++) {
+    const r = aleator(5000 + caz), t: number[] = [];
+    const n = 1 + Math.floor(r() * 5);
+    for (let k = 0; k < n; k++) {
+      const x = r() * 20, y = r() * 20, z = r() * 10, l = 2 + r() * 10, w = 2 + r() * 10, h = 1 + r() * 8;
+      t.push(...(r() < 0.6 ? cutie(x, y, z, x + l, y + w, z + h) : octaedru(x + l / 2, y + w / 2, Math.min(l, w) / 2).map((v, q) => (q % 3 === 2 ? v + z : v))));
+    }
+    const T = f32(caz % 5 === 2 ? intoarsa(t) : t);
+    const a: Asezare3D = caz % 3 === 0 ? {} : { unghiuri: [r() * 40 - 20, r() * 40 - 20, r() * 360] };
+    const c = 0.4 + r() * 0.8, tot = ascunse(T, a, c), As = asazaO(T, a).T;
+    let varf = 0;
+    for (let q = 2; q < As.length; q += 3) varf = Math.max(varf, As[q]!);
+    // Trei felii lipite, cu tăieturile la întâmplare: fiecare ca oracolul, iar suma lor, aerul întreg.
+    const t1 = varf * (0.2 + 0.3 * r()), t2 = t1 + (varf - t1) * (0.2 + 0.6 * r()), ferestre = [[0, t1], [t1, t2], [t2, varf]] as const;
+    const suma = new Float64Array(tot.v.length);
+    for (const [jos, sus] of ferestre) {
+      const s = ascunse(T, a, c, { jos, sus });
+      comparaCuOracolul(s.v, ascunseO(As, c, s.nx, s.ny, { jos, sus }), `cazul ${caz}, [${jos.toFixed(2)}, ${sus.toFixed(2)}]`);
+      for (let k = 0; k < s.v.length; k++) if (s.v[k]! > 0) suma[k] = suma[k]! + s.v[k]!;
+      aer += s.v.filter((v) => v > PRAG_ASCUNS).length;
+    }
+    for (let k = 0; k < tot.v.length; k++) {
+      if (!(tot.v[k]! > 0)) continue;
+      assert.ok(Math.abs(suma[k]! - tot.v[k]!) <= 1e-4 * Math.max(1, tot.v[k]!), `cazul ${caz}, celula ${k}: ${suma[k]} față de ${tot.v[k]}`);
+    }
+    celule += tot.v.length;
+  }
+  assert.ok(celule > 10_000 && aer > 1000, `${celule} celule, ${aer} cu aer pe felii`);
+});
+
+test('pe felie: o bandă e rândurile ei din grila întreagă a feliei; prin workerul modelului, la fel', async () => {
+  const { modelInBazin } = await import('../../src/jobs/bazinModel.ts');
+  const T = f32([...cutie(4, 4, 0, 6, 6, 8), ...cutie(0, 0, 7.5, 10, 10, 10), ...octaedru(14, 5, 4)]);
+  const a: Asezare3D = { unghiuri: [0, 0, 30] }, c = 0.4, felie = { jos: 3, sus: 8.5 }, tot = ascunse(T, a, c, felie);
+  const p = pregateste(a), cut = cutieAsezata(T, p), v = new Float32Array(tot.nx * tot.ny);
+  for (const [j0, j1] of [[0, 9], [9, tot.ny]] as const) {
+    const b = ascunseBanda(T, p, cut.min, c, tot.nx, j0, j1, felie);
+    for (let k = 0; k < b.length; k++) assert.ok(Object.is(b[k], tot.v[j0 * tot.nx + k]), `banda ${j0}–${j1}, ${k}`);
+    const w = await modelInBazin({ tip: 'ascunse', retea: T.slice(), asezare: a, celula: c, j0, j1, felie }, { transfera: true });
+    assert.ok(w.tip === 'ascunse' && w.ok);
+    v.set(w.v, j0 * tot.nx);
+  }
+  for (let k = 0; k < v.length; k++) assert.ok(Object.is(v[k], tot.v[k]), `workerul, celula ${k}`);
+  const intreg = ascunse(T, a, c).v;
+  assert.ok(tot.v.some((x) => x > 1) && tot.v.some((x, k) => !Object.is(x, intreg[k])), 'fereastra schimbă aerul');
+});

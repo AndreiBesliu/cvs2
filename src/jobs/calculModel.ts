@@ -42,6 +42,11 @@ export type CerereModel =
     readonly tip: 'camp' | 'ascunse'; readonly retea: Retea; readonly asezare: Asezare3D;
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
     readonly celula: number; readonly j0: number; readonly j1: number;
+    /**
+     * Doar la `ascunse`, felia modelului (ADR 0394 §4, felia 21.C↑c-4): aerul doar din fereastra ei (Z ca în câmp, în unitățile
+     * modelului). Câmpul se cere mereu întreg (fereastra lui o pune cine îl citește).
+     */
+    readonly felie?: FereastraFelie;
   }
   | {
     /** Previzualizarea ferestrei „Model 3D” și a planșei: câmpul la cel mult `LATURA_PREVIZ` pe latură, umbrit. */
@@ -150,7 +155,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
   }
   if (c.tip === 'ascunse') {
-    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
+    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1, c.felie);
     return { raspuns: { tip: 'ascunse', ok: true, ...g, j0: c.j0, j1: c.j1, v }, transfer: [v.buffer] };
   }
   const v = campBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
