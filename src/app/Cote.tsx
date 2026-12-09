@@ -190,6 +190,15 @@ function linieDin(fel: string, p: readonly Punct[], w: Punct, veche: Cota['linie
   return null;
 }
 
+/**
+ * Linia trasă cu mausul, lipită la 1 mm (felia 10.4↑p, constatarea 10 a auditului: altfel ieșea 29,216 mm); cu Alt, liberă. La
+ * unghi, raza arcului rămâne cel puțin 1 mm.
+ */
+function laMilimetru(l: NonNullable<Cota['linie']>, fel: string): NonNullable<Cota['linie']> {
+  const d = Math.round(l.d);
+  return { ...l, d: fel === 'unghi' ? Math.max(1, d) : d };
+}
+
 /** Linia etichetei unei lungimi din cursor (felia 10.4↑e-2): cotul în cursor, deci lungimea și direcția din capăt spre el. */
 function linieLungimeDin(a: Punct, w: Punct, veche: Cota['linie']): NonNullable<Cota['linie']> {
   const d = Math.hypot(w.x - a.x, w.y - a.y);
@@ -248,7 +257,7 @@ function cotaInceputa(p: Puse, fel: FelUnealta, w: Punct, shift: boolean): { rea
 }
 
 /** Sfatul de jos al uneltei, după fel și după ce s-a ales până acum. */
-function sfatCote(fel: FelUnealta, p: Puse, aleasa: boolean, serie: boolean): CheieSimpla {
+function sfatCote(fel: FelUnealta, p: Puse, aleasa: boolean, serie: boolean, peCadran: boolean): CheieSimpla {
   if (fel === 'masoara') return 'editare.cote.sfat.masoara';
   if (serie) return fel === 'baza' ? 'editare.cote.sfat.baza' : 'editare.cote.sfat.lant';
   if (p.cerc) return 'editare.cote.sfat.cifra';
@@ -260,9 +269,15 @@ function sfatCote(fel: FelUnealta, p: Puse, aleasa: boolean, serie: boolean): Ch
     return 'editare.cote.sfat.arc';
   }
   if (p.fix === 'raza' && p.capete.length === 2) return 'editare.cote.sfat.cifra';
-  if (p.capete.length === 1) return 'editare.cote.sfat.al-doilea';
+  // Primul clic pe un vârf (felia 10.4↑p): pe o formă rotită, o orizontală între două vârfuri arată proiecția; latura dă lungimea.
+  if (p.capete.length === 1) {
+    const varf = p.capete[0]?.legatura?.loc.fel === 'varf' && (fel === 'automata' || fel === 'orizontala' || fel === 'verticala');
+    return varf ? 'editare.cote.sfat.al-doilea-varf' : 'editare.cote.sfat.al-doilea';
+  }
   if (p.capete.length === 2) return 'editare.cote.sfat.linia';
   if (aleasa) return 'editare.cote.sfat.aleasa';
+  // Cadranul unui cerc, la Automată (felia 10.4↑p): punctul numit bate cercul, iar Shift + clic ia cercul.
+  if (fel === 'automata' && peCadran) return 'editare.cote.sfat.cadran';
   if (fel === 'raza' || fel === 'diametru') return 'editare.cote.sfat.cerc';
   if (fel === 'unghi') return 'editare.cote.sfat.unghi';
   return 'editare.cote.sfat.primul';
@@ -798,6 +813,14 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       }
       setAleasa(null);
       setMotiv(null);
+      // Automată, Shift + clic pe cadranul unui cerc (felia 10.4↑p): cercul (diametrul, ori raza pe un arc), nu punctul.
+      if (s.fel === 'automata' && e.shiftKey && tl?.fel === 'cadran') {
+        const sub = segmentLa(w);
+        if (sub?.fel === 'arc') {
+          setPuse({ ...NIMIC, fix: sub.intreg ? 'diametru' : 'raza', cerc: sub.cerc });
+          return;
+        }
+      }
       // Rază și Diametru: doar pe un cerc sau pe un arc (ADR 0330 §4), oriunde pe el, și pe un punct numit al lui.
       if (s.fel === 'raza' || s.fel === 'diametru') {
         const sub = segmentLa(w);
@@ -833,7 +856,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           apasat.tr = { fel: 'capat', k: apasat.k, c: r.c };
         } else {
           const l = linieDin(d.cota.fel, d.puncte.map((q) => q.p), inLume(e), d.cota.linie);
-          if (l) apasat.tr = { fel: 'linie', linie: l };
+          if (l) apasat.tr = { fel: 'linie', linie: e.altKey ? l : laMilimetru(l, d.cota.fel) };
         }
         setTrage(apasat.tr);
         return;
@@ -1020,7 +1043,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const coltVazut = unealta && fel === 'masoara' ? coltM : null;
   const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
-  const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null));
+  const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran'));
   const alegeFel = (f: FelUnealta): void => {
     setFel(f);
     tineFel(f);

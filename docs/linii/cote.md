@@ -168,6 +168,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   Măsoară deasupra sfatului, etichetele panoului cotei). **10.4↑o-2:** reparațiile recenziei (48266461435): eticheta lungă
   se rupe pe rânduri, deci câmpul numeric nu mai iese din panou; cipul unghiului deasupra sfatului, fără clicuri.
   **10.4↑o-3:** proba panoului cere felul fiecărei cote și rândul „Locul cifrei”; cipul unghiului, la clic (doar probe).
+  **10.4↑p:** mărunțișurile din constatarea 10 (linia trasă la 1 mm, cu Alt liberă; Shift + clic pe cadran; sfatul laturii
+  după un vârf).
   **Urmează:** răspunsurile owner-ului la ADR 0331.
 
 ## Deciziile owner-ului

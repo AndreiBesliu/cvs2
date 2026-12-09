@@ -712,6 +712,8 @@ export const enEditare = {
   'editare.cote.fel.masoara': 'Measure (M): two points, no trace; Enter keeps it as a dimension',
   'editare.cote.sfat.primul': 'Pick the first point (in Automatic, also a side, a circle or an arc). Click a dimension to select it.',
   'editare.cote.sfat.al-doilea': 'Pick the second point · Esc cancels',
+  'editare.cote.sfat.al-doilea-varf': 'Pick the second point (for the true length of a slanted side, click the side in Automatic, not its vertices) · Esc cancels',
+  'editare.cote.sfat.cadran': 'Click the quadrant: a dimension between points · Shift + click: the circle\'s diameter. Click a dimension to select it.',
   'editare.cote.sfat.linia': 'Take the dimension line where you want it and click · Esc cancels',
   'editare.cote.sfat.aleasa': 'Drag an end onto another point or drag the line · arrows move the line · Delete removes it · Esc',
   'editare.cote.sfat.masoara': 'Click two points: the distance · two sides: also the angle between them · pointer on a corner: its angle · Enter or “Keep”: a dimension · Esc clears the measurement',

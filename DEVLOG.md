@@ -20553,3 +20553,12 @@ căzând pe o otravă.”
 - Proba panoului citește felul de pe desenul cotei (`data-fel`), nu id-ul; cere rândul „Locul cifrei” la rază și diametru; cipul
   unghiului e probat cu un clic chiar pe el. Comentariul unghiului îndreptat; v44 în audit și în indexul ADR.
 - Completed: `cote.frecari.spec.ts` 7 / 7; otrăvurile `10.4o` 12 / 12.
+
+## 2026-12-09 — Felia 10.4↑p: mărunțișurile cotelor, fără decizie (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale („Până răspunde la ADR 0331, ia ca felie mică (10.4↑p) mărunțișurile din constatarea
+  10, care nu cer decizie”).
+- Proba întâi (`cote.marunte.spec.ts`, 3), căzută pe codul dinainte: linia trasă (27,37 mm), sfatul pe cadran, sfatul după vârf.
+- Reparația: `laMilimetru` la tragerea liniei (Alt, liberă); sfatul `cadran` și Shift + clic pe cadran la Automată (cercul);
+  sfatul `al-doilea-varf`. Manualul, în ambele limbi.
+- Completed: e2e cotelor și manualul 69 / 69.

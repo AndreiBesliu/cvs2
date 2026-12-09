@@ -4337,6 +4337,10 @@
       "ro": "**Mărunțișurile recenziei lui 20.1↑e** (ADR 0350, „Implementarea (20.1↑e-2)”; ADR 0351 §1; cerute de sesiunea principală după recenzia 47855819496): 3MF-ul de producție (Bambu Studio, OrcaSlicer: `p:path` spre alt fișier al arhivei) se citește; un număr stricat refuză fișierul; formatul după antet, apoi după nume; plafonul instanțelor componentelor; comentariile XML; „prea-mare” fără „0 triunghiuri”; fereastra „Vectori” cu OBJ și 3MF probată. Probele: unitare +9, corpusul +3 fișiere, e2e +4. Otrăvurile 15 / 15. Pornirea +0.",
       "en": "**The small fixes from the review of 20.1↑e** (ADR 0350, “Implementation (20.1↑e-2)”; ADR 0351 §1; asked for by the main session after review 47855819496): a production 3MF (Bambu Studio, OrcaSlicer: `p:path` to another file of the archive) is read; a broken number refuses the file; the format by header, then by name; a cap on component instances; XML comments; “prea-mare” without “0 triangles”; the “Vectors” window tested with OBJ and 3MF. Tests: unit +9, corpus +3 files, e2e +4. Poisons 15 / 15. Startup +0."
     },
+    "99e8a0832381232c": {
+      "ro": "Mărunțișurile cotelor, fără decizie",
+      "en": "The small dimension fixes, without a decision"
+    },
     "9a0d6e873fe9a975": {
       "ro": "Fișa plăcii etapei 16 (placa 16)",
       "en": "The stage 16 plate sheet (plate 16)"
@@ -6600,6 +6604,10 @@
     "ebf6b77116fe80ad": {
       "ro": "Raportările clienților, partea întâi, aduse din etapa 15",
       "en": "Customer reports, part one, brought forward from stage 15"
+    },
+    "ebffe8e5e3d9016c": {
+      "ro": "**Mărunțișurile cotelor, fără decizie** (constatarea 10 a auditului; la cererea sesiunii principale, până la răspunsurile owner-ului la ADR 0331). Linia unei cote trasă cu mausul se lipește la 1 mm (cu **Alt**, liberă), nu mai iese la 29,216 mm; la Automată, pe cadranul unui cerc (punctul numit bate cercul, regula de azi), sfatul spune „Shift + clic: diametrul cercului”, iar Shift + clic chiar ia cercul; după primul clic pe un vârf (Automată, Orizontală, Verticală), sfatul pomenește latura (pe o formă rotită, o orizontală între două vârfuri arată proiecția). Manualul, în ambele limbi. „Alege cota nouă după punere” e o setare nouă: rămâne pentru ADR 0331. **Proba:** `cote.marunte.spec.ts` (3), căzută pe codul dinainte. **Otrăvurile:** `test/otravuri/10.4p.py`, 7 / 7. **Mărimea:** câteva sute de octeți (bucata cotelor; textele în mesajele editorului).",
+      "en": "**The small dimension fixes, without a decision** (finding 10 of the audit; at the main session's request, until the owner answers ADR 0331). A dimension line dragged with the mouse snaps to 1 mm (with **Alt**, free), instead of ending at 29.216 mm; in Automatic, on a circle's quadrant (the named point wins over the circle, today's rule), the hint says “Shift + click: the circle's diameter”, and Shift + click does take the circle; after the first click on a vertex (Automatic, Horizontal, Vertical), the hint mentions the side (on a rotated shape, a horizontal dimension between two vertices shows the projection). The manual, in both languages. “Select the new dimension after placing it” is a new setting: it stays for ADR 0331. **Test:** `cote.marunte.spec.ts` (3), failing on the previous code. **Poisons:** `test/otravuri/10.4p.py`, 7 / 7. **Size:** a few hundred bytes (the dimensions chunk; the texts in the editor messages)."
     },
     "ec0eceba1baef4df": {
       "ro": "Curățenia vizuală a ferestrei exportului",
