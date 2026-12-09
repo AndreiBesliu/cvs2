@@ -640,7 +640,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   §5): cu mașina dată și un program pe care simularea nu-l primește, finisarea scutită de tăiș ieșea nejudecată**
   (`calculCam.ts`); reparată de linie ca 21.A↑c-3 (PR-ul `#157`), unită în `main` pe 07.12 (`44df9d8f`, mai jos).
   **Valorile mandrinei, ale motorului și lungimea liberă se măsoară pe mașina owner-ului;** până atunci, implicitele din
-  Setări. **Un câmp nou al documentului ia v43.**
+  Setări. **Un câmp nou al documentului ia v44 (v43 e al feliilor modelului, ADR 0394, pe linia frezelor).**
   **21.A↑c-3** gata pe 07.12, unită în `main` pe 07.12 (`44df9d8f`, PR-ul `AndreiBesliu/cvs2#157`): cu c-2, exportul
   judeca din nou tăișul finisărilor și degroșărilor scutite doar fără mașină în cerere; cu mașina dată, un program pe
   care simularea nu-l primește (o elice cu V pe aceeași foaie) lăsa judecata fără verdict, iar G-code-ul ieșea. Acum
@@ -670,6 +670,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   piesă și nod; frezele, o dată; funcțiile pure în `src/app/inaccesibileCalcul.ts`). Otrăvurile `21.B-c2` 13 / 13;
   `21.B-c` 22 / 22, din nou. Recenzia (48098117286, 0,56 $): un mărunțiș („fără un calcul nou” la schimbarea T-ului,
   nedovedit de probă), pentru felia următoare. Nimic pe server; documentul rămâne v42.
+  **21.B↑c-3** gata pe 09.12, unită în `main` pe 09.12 (`0fcd7abf`, PR-ul `#171`): mărunțișul recenziei lui 21.B↑c-2.
+  Vederea 3D numără măștile socotite (`data-masti-socotite` pe bandă), iar proba e2e cere 1 după prima judecată, după T2
+  → T7, după „+1” și după reîncărcare. Otrăvurile `21.B-c3` 4 / 4. Recenzia (48262687082, 0,20 $): nimic de raportat.
+  **21.B↑d** (prea îngustul pe reliefuri, ADR 0393 §6) și **21.B↑e** (harta pe planșă) sunt gata pe ramura liniei;
+  recenziile lor au găsit un text greșit pe un relief lipsă (important) și patru mărunțișuri, reparate în **21.B↑e-2**.
+  Cu ele, pe aceeași ramură, **21.C↑a…d-2** (rândul 105, ADR 0394 propus: modelul mai înalt decât freza sau decât placa,
+  din felii; **documentul v43**, `felie: { jos, sus }` pe relief și pe model; fereastra „Taie în felii…”; fișa plăcii
+  21, o cupolă Ø40 × 54 din trei foi de MDF 18). Vârful `5388d61e` are porțile verzi; lotul așteaptă recenziile, oprite
+  de limita contului API (vezi deciziile).
   **Abonamentele, partea pură (ADR 0400, felia 29.A↑a)** gata pe 06.12, pe linia Abonamentelor (`wip/29.A-abonamente`),
   unită în `main` pe 06.12 (`7aa2595e`, PR-ul `AndreiBesliu/cvs2#141`): `shared/abonamente.ts` (forma catalogului,
   judecata lui cu lista albă, catalogul de pornire Hobby / Pro / Atelier cu prețurile ediției întâi, abonamentul în
@@ -2219,6 +2228,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   contur cu Ctrl, dă felul de până acum, cât setarea „legate” e pornită. Cadranele rămân pe axele elementului; cotele
   deja puse, neschimbate. Documentul rămâne v39. **10.4↑n-2** (unită pe 05.12, `b9f0fc15`): Shift dă „aliniată oricum”
   și între centru și cerc; manualul spune punctul numit.
+  **10.4↑o (auditul cotelor, ADR 0331 propus) și 10.4↑o-2, 10.4↑o-3** gata pe 09.12, în sesiunea liniei cotelor
+  (repornită, `wip/10.4-cote-o`), unite în `main` pe 09.12 (`2215d42c`, `93a24d1a`, PR-urile `#173`, `#174`), la cererea
+  owner-ului („la cote chiar vreau sa dezvoltam mai departe sistemul, vreau sa fie chiar mai util si mai user
+  friendly”). Auditul în aplicație (`docs/linii/audit-cote.md`, zece constatări, cu capturi) și schița
+  (<https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>). Reparate fără decizie: bara selecției, ascunsă în unealta Cote
+  (un clic de cotă sub ea apăsa „Duplică”); cipurile lui Măsoară, deasupra sfatului (al unghiului doar de citit,
+  `pointer-events: none`); panoul cotei, cu etichetele întregi și nimic ieșit din el pe niciun fel de cotă, în ambele
+  limbi, cu fontul lat și în Atelier (o-2, după recenzia 48266461435); proba panoului citește felul cotelor (o-3, după
+  recenzia 48286254643). ADR 0331: cota conducătoare, distanțele vii, ordinea cotelor, cotele de poziție și „Cotează
+  găurile” (**v44**), aria și perimetrul în Măsoară, numele felului în bară; cinci întrebări la owner (recomandat
+  1a–5a). Otrăvurile `10.4o` 12 / 12. Documentul rămâne v42; nimic pe server.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -2531,6 +2551,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   spate), pentru felia următoare. **La owner, cu recomandarea aplicată (ADR 0345):** scobitura ca fel nou de prindere;
   lungimile fixe 8, 11, 14, 17; doar pinionul de 10 dinți; stâlpul pe rândul W − 2; lățimea 6–10. Peste ele, 3.Bi
   (sesiunea principală) a dus pachetul la 18.68.0: versiunea următoare e 18.69.0; următorul ADR al liniei, 0346.
+  **3.Yb-2** (Easy 3Draw 18.69.0) gata pe 09.12, unită în `main` pe 09.12 (`9ecfcb83`, PR-ul `#172`): mărunțișurile
+  recenziei lui 3.Ya–3.Yb. Proba macaralei pe șenile măsoară modelul pe plasă (pivotul și vârful brațului, stâlpul,
+  fulia); fraza spune „în spatele pivotului”. Otrăvurile `3.Yb-2` 5 / 5. Recenzia (48267426389, 0,42 $): un mărunțiș (un
+  comentariu al probei e2e). Versiunea următoare a pachetului e 18.70.0.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -3075,6 +3099,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 09.12.2026, după-amiaza (unirile 187–190 din cloud): **21.B↑c-3 (proba măștilor), 10.4↑o, o-2 și o-3 (auditul cotelor,
+  ADR 0331 propus, frecările reparate) și 3.Yb-2 (Easy 3Draw 18.69.0), unite în `main`**; 187–189 pe test din 09.12,
+  12:4x (`9ecfcb83`), proba de fum bună. **187** (`246c3478`), în `0fcd7abf`, pe porțile liniei; **188** (`c50d3bc5`),
+  în `2215d42c`, după ce recenzia lui 10.4↑o (48266461435) a găsit panoul cotei de rază ieșit din el (întors liniei,
+  reparat în o-2); **189** (`2831128e`), în `9ecfcb83`, pe completul ei (48286308141); **190** (`fb78b38`), în
+  `93a24d1a`, pe completul ei (48310931806). **Recenziile s-au oprit la limita contului API** (75 $, stabilită de owner
+  pe 05.12; „You will regain access on 2027-01-01”): la întrebare, owner-ul a ales „Ridic limita”; până la ridicare,
+  lotul frezelor (21.B↑d, e, e-2, 21.C↑a…d-2, documentul v43, vârful `5388d61e`, porțile verzi) așteaptă pe ramură, iar
+  felii doar de probe (o-3) intră pe porți, cu recenzia după. **v43 e al frezelor** (ADR 0394); un câmp nou ia v44 (ADR
+  0331 §4 îl are). **La owner:** cele cinci întrebări din ADR 0331 (recomandat 1a–5a); întrebarea 7 din ADR 0394
+  (urechile pe felii; recomandat a: degroșarea și finisarea ocolesc locurile urechilor); ridicarea limitei API; restul
+  listei, neschimbat.
 - 09.12.2026: **frezele continuă, iar cotele se dezvoltă mai departe** („ok, continua cu frezele si ce mai este la cote.
   dar la cote chiar vreau sa dezvoltam mai departe sistemul, vreau sa fie chiar mai util si mai user friendly”, în
   sesiunea principală). **Frezele:** linia ia, cu recomandările, mărunțișul recenziei lui 21.B↑c-2, prea îngustul pe

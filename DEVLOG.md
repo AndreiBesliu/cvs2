@@ -20745,3 +20745,42 @@ obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
 - Reparația: eticheta `minmax(min-content, 1fr)`, valoarea `auto`; cipul unghiului cu fâșia sfatului și `pointer-events: none`
   (ținut mai sus, prindea clicul punctului următor: `cote.masura.unghi.spec.ts` a căzut întâi). Comentariul felurilor, mutat.
 - Completed: e2e cotelor 61 / 61; otrăvurile `10.4o` 10 / 10; ADR 0331 §4 pe v44.
+
+## 2026-12-09 — Felia 10.4↑o-3: proba panoului, întărită (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale cu recenzia 48286254643 („Fă-l ca 10.4↑o-3, din `main`”).
+- Proba panoului citește felul de pe desenul cotei (`data-fel`), nu id-ul; cere rândul „Locul cifrei” la rază și diametru; cipul
+  unghiului e probat cu un clic chiar pe el. Comentariul unghiului îndreptat; v44 în audit și în indexul ADR.
+- Completed: `cote.frecari.spec.ts` 7 / 7; otrăvurile `10.4o` 12 / 12.
+
+## 2026-12-09 — Felia 10.4↑p: mărunțișurile cotelor, fără decizie (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale („Până răspunde la ADR 0331, ia ca felie mică (10.4↑p) mărunțișurile din constatarea
+  10, care nu cer decizie”).
+- Proba întâi (`cote.marunte.spec.ts`, 3), căzută pe codul dinainte: linia trasă (27,37 mm), sfatul pe cadran, sfatul după vârf.
+- Reparația: `laMilimetru` la tragerea liniei (Alt, liberă); sfatul `cadran` și Shift + clic pe cadran la Automată (cercul);
+  sfatul `al-doilea-varf`. Manualul, în ambele limbi.
+- Completed: e2e cotelor și manualul 69 / 69.
+
+## 2026-12-09 — Felia 10.4↑q: felurile cotelor lângă butonul Cote (Model: Claude Opus 5.5)
+
+- Started: cererea owner-ului, prin sesiunea principală: „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”.
+- Proba întâi (`cote.bara.spec.ts`, 3), căzută pe codul dinainte: felurile stăteau pe rândul de sus, nu în secțiunea butonului.
+- Reparația: locul `loc-cote` după butonul Cote (din `loc-noduri` al barei de sus); grupul și secțiunea se rup în lățimea
+  extensiei (în Atelier, ⚙ ieșea peste Proprietăți: găsit pe captură, prins acum de probă). ADR 0330, cererea; manualul.
+
+## 2026-12-09 — Felia 10.4↑r: cota conducătoare (Model: Claude Opus 5.5)
+
+- Started: răspunsul owner-ului la ADR 0331: „mergem cu recomandarile” (1a–5a); prima felie, §1.
+- Probele întâi: `cote.conducere.test.ts` (9, dus-întors prin scalarea și mutarea adevărate), `cote.conducere.spec.ts` (4).
+- Calculul în `src/model/coteConducere.ts`; câmpul peste cifră în `Cote.tsx`; „Schimbă valoarea…” în panou; aplicarea prin
+  `document.muta-instantele` / `document.transforma`, cu selecția dată de cotă. ADR 0331 acceptat; manualul.
+- Completed: probele 9 / 9 și 4 / 4; otrăvurile `10.4r` 13 / 13.
+
+## 2026-12-09 — Sesiunea principală: unirile 187–190 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu frezele si ce mai este la cote…” (unește ce se poate).
+**Started:** 09.12. **Completed:** 09.12, 16:37.
+
+- **`0fcd7abf`** (21.B↑c-3), **`2215d42c`** (10.4↑o, o-2), **`9ecfcb83`** (3.Yb-2), **`93a24d1a`** (10.4↑o-3).
+- Recenziile: două importante, întoarse liniilor (10.4↑o, 21.B↑d); apoi oprite de limita contului API.

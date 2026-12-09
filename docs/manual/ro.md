@@ -1464,7 +1464,8 @@ de alta a urmei, punctată mai rar; cu îmbinare, în locul fâșiei se văd din
 
 Unealta **Cote** (`D`; butonul ei stă în extensia barei, după Convertește) pune pe desen cote care arată o mărime: lungimea unei laturi, distanța dintre două puncte
 pe X, pe Y sau dreaptă, raza sau diametrul unui cerc ori al unui arc, unghiul dintre două laturi. O cotă **nu se taie niciodată**: G-code-ul exportat e același cu și fără cote. Cotele sunt ale foii
-pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoarea lor pe pânză. Felul se alege în bară:
+pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoarea lor pe pânză. Felul se alege în bara care se
+deschide chiar lângă butonul Cote, în extensie:
 - **Automată** (la început): un clic pe o latură dreaptă îi ia lungimea, iar un clic pe altă latură, înainte de locul liniei,
   face unghiul dintre ele (sau, la două laturi paralele, distanța dintre ele); un clic pe un cerc îi ia diametrul, pe un arc
   raza; altfel, două puncte, iar cota e orizontală dacă duci linia deasupra sau dedesubt, verticală dacă o duci la stânga sau
@@ -1472,7 +1473,8 @@ pe care au fost puse (**Cotele foii**), se salvează cu proiectul și au culoare
   de pe el (un cadran, un vârf, un mijloc) dau raza, care rămâne aceeași când rotești cercul (cu **Shift**, tot aliniata);
   cu **Cotele noi sunt legate de forme** pornită (în Setări › Cotele), un punct pus pe contur cu Ctrl dă cota obișnuită,
   iar cu ea oprită, centrul și un punct pus pe contur cu Ctrl dau tot raza. Un clic chiar pe un vârf sau pe mijlocul
-  unei laturi începe o cotă din două puncte;
+  unei laturi începe o cotă din două puncte (pe o formă rotită, o orizontală între două vârfuri arată proiecția; lungimea
+  adevărată o dă un clic pe latură); pe cadranul unui cerc, la fel, iar **Shift** + clic pe cadran ia cercul (diametrul);
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul
   numit al cercului (vârf, mijloc, cadran) cel mai apropiat de cursor, legat. Pe o linie, o elipsă sau o curbă, refuzat, cu
@@ -1522,7 +1524,7 @@ foaie, cu alte noduri (un nod adăugat sau scos) ori înlocuită de altă formă
 amândouă). „Duplică foaia” copiază și cotele, legate de formele copiei.
 
 Cu unealta Cote, un clic pe linia unei cote o alege: capetele ei se trag pe alt punct (se leagă din nou de el), linia se
-trage sau se mută cu săgețile (1 mm; Shift: 10 mm, Alt: 0,1 mm; la rază, diametru și unghi, sus și dreapta duc cifra sau
+trage (lipită la 1 mm; cu **Alt**, liberă) sau se mută cu săgețile (1 mm; Shift: 10 mm, Alt: 0,1 mm; la rază, diametru și unghi, sus și dreapta duc cifra sau
 arcul mai departe, jos și stânga mai aproape), **Delete** o șterge. Tras, arcul unui unghi trece și în alt unghi dintre laturi. Cu Selecția și cu celelalte unelte,
 cotele nu se aleg: clicul trece la forma de sub ele. Un dublu clic pe o cotă, cu orice unealtă, trece la Cote, cu ea aleasă.
 
@@ -1532,6 +1534,15 @@ rămân unde sunt, iar cota nu mai urmează forma); **textul**, în care `<>` e 
 „4× Ø10”; gol, se vede doar valoarea); **distanța liniei** de cotă, în mm (la rază și diametru, **locul cifrei** față de cerc,
 pozitiv afară; la unghi, **raza arcului**); **Șterge**. Distanța dintre două laturi paralele oblice e o cotă liberă: un desen
 fix, fiindcă piciorul ei pe a doua latură nu e un punct al formei.
+
+**Cota schimbă desenul** (cota conducătoare): cu unealta Cote, dublu clic pe o cotă (sau **Schimbă valoarea…** în panoul ei)
+deschide un câmp peste cifră, cu valoarea exactă; scrii valoarea nouă și apeși **Enter** (**Esc** renunță). Între două forme
+(o orizontală, o verticală sau o aliniată), forma de la capătul pus al doilea se mută pe direcția cotei, iar cea de la
+capătul întâi rămâne pe loc. Cu ambele capete pe aceeași formă (o lățime, o înălțime), forma se întinde, cu capătul întâi
+fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. Totul e un singur pas de anulare. Valoarea se scrie în
+unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă ambele capete legate de forme; unghiul și
+lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
+Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la

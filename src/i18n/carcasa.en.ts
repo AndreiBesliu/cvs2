@@ -937,6 +937,8 @@ export const enCarcasa = {
   'prop.cota.felul': 'Type',
   'prop.cota.valoarea': 'Exact value',
   'prop.cota.copiaza': 'Copy',
+  'prop.cota.schimba': 'Change value…',
+  'prop.cota.schimba.nu': 'Only a horizontal, vertical, aligned, radius or diameter dimension with both ends linked to shapes changes the drawing.',
   'prop.cota.copiata': 'The value is in the clipboard.',
   'prop.cota.necopiata': 'The browser did not allow the copy.',
   'prop.cota.cifra': 'Shown as',

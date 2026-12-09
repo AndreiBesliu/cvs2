@@ -137,7 +137,7 @@ Costul e estimat în felii de ~½ zi. „Pornire” e cât ar adăuga la pornire
   - felul nou „Poziție” în bara Cote: zero e originea foii sau un punct ales;
   - „Cotează găurile” în meniul de clic dreapta: X și Y ale centrului fiecărui cerc ales.
 
-  Cere un fel nou de cotă în document: **v43**, cerut sesiunii principale înainte.
+  Cere un fel nou de cotă în document: **v44** (v43 l-a luat linia frezelor), dat de sesiunea principală pe 09.12.
 - **Cost:** 2 felii (modelul, desenul și exportul; apoi „Cotează găurile”). Pornirea: 0.
 
 ### 8. Măsoară nu știe aria și perimetrul
@@ -157,6 +157,9 @@ Costul e estimat în felii de ~½ zi. „Pornire” e cât ar adăuga la pornire
 - **Cost:** 0,5 felie. Pornirea: 0.
 
 ### 10. Mărunte, fără decizie, de făcut la nevoie
+
+*Făcute în felia 10.4↑p (09.12): linia trasă la 1 mm, sfatul și Shift + clic pe cadran, sfatul laturii după un vârf. Bifa
+„alege cota nouă după punere” e o setare nouă, deci rămâne pentru ADR 0331.*
 
 - **Distanța liniei după tragerea cifrei** iese cu zecimale lungi (29,216 mm, captura 14). Propunerea: lipită la 1 mm la
   tragere (cu Alt, liberă).
@@ -191,7 +194,7 @@ Costul e estimat în felii de ~½ zi. „Pornire” e cât ar adăuga la pornire
 | 10.4↑q | Cota conducătoare, întinderea, raza, diametrul | lățimea, raza și diametrul scrise schimbă forma | 1–2 | ADR 0331 §1 |
 | 10.4↑r | Distanțele vii | cât se trage o formă: până la marginile foii și la vecini | 1,5 | ADR 0331 §2 |
 | 10.4↑s | Ordinea cotelor | „Cotează selecția” fără dubluri; aliniază și depărtează; cifrele fără suprapuneri | 1,5 | ADR 0331 §3 |
-| 10.4↑t | Cotele de poziție | felul „Poziție” (v43) și „Cotează găurile” | 2 | ADR 0331 §4 |
+| 10.4↑t | Cotele de poziție | felul „Poziție” (v44) și „Cotează găurile” | 2 | ADR 0331 §4 |
 | 10.4↑u | Aria și perimetrul | Măsoară pe o formă | 0,5 | ADR 0331 §5 |
 | 10.4↑v | Numele felurilor | felul ales scris în bară, cât încape | 0,5 | ADR 0331 §6 |
 

@@ -167,6 +167,10 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   numele felului în bară; schița: <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>. **10.4↑o gata pe ramură:** frecările fără decizie (bara selecției ascunsă în unealta Cote, cipul
   Măsoară deasupra sfatului, etichetele panoului cotei). **10.4↑o-2:** reparațiile recenziei (48266461435): eticheta lungă
   se rupe pe rânduri, deci câmpul numeric nu mai iese din panou; cipul unghiului deasupra sfatului, fără clicuri.
+  **10.4↑o-3:** proba panoului cere felul fiecărei cote și rândul „Locul cifrei”; cipul unghiului, la clic (doar probe).
+  **10.4↑p:** mărunțișurile din constatarea 10 (linia trasă la 1 mm, cu Alt liberă; Shift + clic pe cadran; sfatul laturii
+  după un vârf).
+  **10.4↑q:** felurile cotelor lângă butonul Cote, în extensie (cererea owner-ului din 09.12).
   **Urmează:** răspunsurile owner-ului la ADR 0331.
 
 ## Deciziile owner-ului
@@ -260,3 +264,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - **Un cip plutitor jos pe pânză** ține fâșia sfatului: `useInZona(ref, jos)` (`src/app/inZona.ts`).
 - **Grila rândului din panou** (`.prop-rand`, `minmax(0, 1fr) auto`) strânge eticheta la zero sub o valoare lată; în panoul
   cotei, `max-content` pentru etichetă.
+- **Cota conducătoare (10.4↑r, ADR 0331 §1):** calculul pur e `conducere` (`src/model/coteConducere.ts`); aplicarea, prin
+  `onConduce` (Editare): `document.muta-instantele` sau `document.transforma` cu `selectie` dată de cotă (contextul acțiunii
+  primește `selectie` în `Extra` și în `App.tsx`). **În unealta Cote, dublul clic pe o cotă deschide câmpul valorii**; din
+  altă unealtă, doar o alege. **Săgețile cu o formă abia adăugată din paletă nu o mută în probe** (focusul nu e pe pânză):
+  o probă își pune formele unde le vrea altfel.

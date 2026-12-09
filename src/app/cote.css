@@ -143,6 +143,19 @@
   display: contents;
 }
 
+/* Locul felurilor, lângă butonul Cote, în secțiunea lui din extensie (felia 10.4↑q): butoanele lor stau pe rândul secțiunii. */
+.loc-cote {
+  display: contents;
+}
+
+/* Cu felurile, grupul Cote e mai lat decât extensia îngustă (Atelier, la 1280 px: ⚙ ieșea peste panoul Proprietăți): grupul și
+   secțiunea se rup pe rânduri în lățimea extensiei, ca extensia între grupurile ei (felia 3.Az). */
+.grup-extensie:has(.loc-cote),
+.sectiune-extensie:has(> .loc-cote) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .panza-cutie:has(.strat-cote[data-fel]) .panza {
   cursor: crosshair;
 }
@@ -156,4 +169,28 @@
    sub ea o apăsa, iar ea acoperea sfatul uneltei (auditul cotelor, felia 10.4↑o). */
 .panza-cutie:has(.strat-cote[data-fel]) .bara-selectie {
   display: none;
+}
+
+/* Câmpul cotei conducătoare (ADR 0331 §1): peste cifra cotei, pe mijlocul ei; motivul unui refuz, dedesubt. */
+.cota-camp {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cota-camp input {
+  inline-size: 8em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cota-camp .cip {
+  position: static;
+  max-inline-size: 22rem;
+  white-space: normal;
 }
