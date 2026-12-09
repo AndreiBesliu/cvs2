@@ -34,7 +34,8 @@ o('G09', F, "        id: idOp, tip: 'gaurire', noduri: cercuri.map((e) => e.id),
   'u', 'găurile tăiate pe dinafară (după contur, pe exterior)')
 o('G10', F, "        adancime: t, pas: opsModel[0]?.pas ?? 3, urechi: null,", "        adancime: t - piele, pas: opsModel[0]?.pas ?? 3, urechi: null,", 'u',
   'găurile nu trec prin foaie')
-o('G11', F, "    if (cercuri.length > 0) {", "    if (cercuri.length > 1) {", 'u', 'cercurile fără operație (găurile nu se taie)')
+# G11 (`> 0` făcut `> 1`) era echivalentă: găurile sunt mereu 0 sau 2.
+o('G11', F, "    if (cercuri.length > 0) {", "    if (cercuri.length < 0) {", 'u', 'cercurile fără operație (găurile nu se taie)')
 o('G12', F, "  if (doc.foi.length + felii.length > PLAFON.foi) return { ok: false, motiv: 'plafon' };\n", "", 'u',
   'mai multe foi decât plafonul documentului primite (ușa l-ar refuza)')
 o('G13', F, "  return r.ok ? { ok: true, felii: r.felii } : r;", "  return r.ok ? { ok: true, felii: r.felii.slice(1) } : r;", 'u',
@@ -45,7 +46,8 @@ o('G15', A, "      return ctx.feliere().doc === ctx.istoric().doc ? true : 'edit
 o('G16', A, "      if (f.doc !== h.doc) return;\n", "", 'u', 'rularea scrie comanda pe alt document')
 o('G17', A, "      ctx.activeazaFoaie?.(f.foaie);\n", "", 'u', 'foaia primei felii nu devine activă')
 o('G18', A, "      ctx.selecteaza([f.instanta]);\n", "", 'u', 'felia nu e aleasă')
-o('G19', A, "      const s = scrie(ctx);\n      if (s !== true) return s;\n", "", 'u', 'feliile tăiate și doar citind')
+o('G19', A, "      if (!ctx.feliere) return 'motiv.nimic-ales';\n      const s = scrie(ctx);\n      if (s !== true) return s;\n",
+  "      if (!ctx.feliere) return 'motiv.nimic-ales';\n", 'u', 'feliile tăiate și doar citind')
 o('E01', D, "                      {t('prop.felii.plan', { n: plan.felii.length, grosimi: plan.felii.map((f) => mm(f.grosime)).join(' / ') })}",
   "                      {t('prop.felii.plan', { n: plan.felii.length, grosimi: plan.felii.map((f) => mm(f.sus - f.jos)).join(' / ') })}",
   'e2e', 'grosimile spuse în unitățile elementului, nu în mm')

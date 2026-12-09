@@ -20580,3 +20580,21 @@ versiunea curentă. O altă linie ia de acum v44.”
   0394); cu marginea „peretele rămâne” ieșeau cu până la 3,7 mm peste, de aici marginea „freza trece”.
 - **Mărimea:** neschimbată (modulul nu e încă importat).
 - **Otrăvurile:** `21.C-c1.py`, 25 / 25, plus martorul.
+
+## 2026-12-09 — 21.C↑c-2: fereastra „Taie în felii…” (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei (rândul 105), continuată după 21.C↑c-1: „Rapoartele
+pentru 21.B↑c-3, d și e le aștept separat, fiecare cu porțile lui verzi; le unesc în ordinea în care vin.”
+
+**Started:** 09.12 11:46. **Completed:** 09.12 12:06.
+
+- **Fereastra:** din panou (Modelul 3D, Relieful), după grosime sau după număr, pielea, găurile de centrare (oprite implicit);
+  planul înainte de clic (`planFeliere`, același cu al comenzilor).
+- **Acțiunea `document.taie-felii`:** lotul feliilor într-un pas, pe documentul de la clic; foaia primei felii devine activă,
+  cu felia aleasă; pe o felie, panoul îi spune fereastra.
+- **Găurile de centrare:** două, pe diagonala cutiei urmei feliei de jos, la D + 2 + d / 2, aceleași pe fiecare foaie, găurite
+  cu freza conturului înaintea lui; refuzurile `gauri-diametru`, `gauri-freza`, `gauri-foaie`; plafonul foilor, `plafon`.
+- **Probele:** unitare (găurile pe hârtie, programul fiecărei foi, plafonul, planul, acțiunea pe registru) și e2e (semisfera și
+  un relief, cu conturul pe jumătatea albă).
+- **Mărimea:** pornirea +0,1 kB (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
+- **Otrăvurile:** `21.C-c2.py`, în lucru (G11, echivalentă, înlocuită).

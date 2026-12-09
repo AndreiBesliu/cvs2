@@ -208,7 +208,12 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   marginea „freza trece”:** cu „peretele rămâne”, fața plăcii din afara dreptunghiului modelului ține freza sus pe tot fundul
   feliei. **Proba stivei se judecă față de programul modelului întreg cu aceleași freze** (`felii.piese.test.ts`): ce iese
   CAM-ul peste model pe câmpul conservativ (~0,9 mm pe pantele de 60°, celula 0,5) e al lui, nu al feliilor.
-- **Urmează:** 21.C↑c-2 (fereastra „Taie în felii…”, cu găurile de centrare, manualul, e2e), c-3 (vederile pe z′), apoi d (fișa
+  **21.C↑c-2** (09.12): fereastra „Taie în felii…” (`src/app/DialogFelii.tsx`, la cerere) și acțiunea `document.taie-felii`
+  (pe documentul de la clic, ca `document.taie`). **Planul ferestrei e chiar al comenzilor (`planFeliere`):** o regulă nouă a
+  feliilor intră în `pregateste`, nu în fereastră. **Câmpul elementului îl aduce `grilaDeFeliat` (`src/app/feliiGrila.ts`):** la
+  relief, grila de lucru la factorul 1 (rândul 0 jos, ca a CAM-ului). Găurile de centrare sunt cercuri ale piesei feliei, găurite
+  cu freza conturului; locul lor se judecă pe foaie (`matriceInstanta`).
+- **Urmează:** 21.C↑c-3 (vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza”), apoi d (fișa
   plăcii). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)

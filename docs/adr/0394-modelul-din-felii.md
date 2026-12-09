@@ -142,6 +142,25 @@ copiate.
   de 8 (8 / 8 / 4), modelul scalat (pe element și pe grupul piesei), relieful scalat, un inel, freza conturului, refuzurile,
   id-urile, o piesă pusă de două ori, ușa documentului, anularea exactă, și stiva pe oracolul 3D. Otrăvurile `21.C-c1.py`,
   25 / 25, plus martorul. Pornirea și totalul neschimbate (modulul vine cu fereastra, în 21.C↑c-2).
+- **21.C↑c-2** (09.12): fereastra **„Taie în felii…”** (`src/app/DialogFelii.tsx`, adusă la primul clic), din panou, în
+  secțiunea Modelul 3D sau Relieful, pe singura instanță aleasă: **După grosime** (implicit grosimea foii) sau **După număr**,
+  **Pielea de la fund** (0,5 mm) și, la alegere, **Găurile de centrare**, cu diametrul diblului (Ø6). Înainte de clic, fereastra
+  spune câte felii ies și grosimea fiecăreia („3 felii: 6 / 6 / 3 mm.”), din același plan ca al comenzilor (`planFeliere`), sau
+  motivul. Câmpul elementului îl aduce fereastra (`src/app/feliiGrila.ts`): la model, câmpul conservativ din aceeași memorie ca
+  al CAM-ului și al vederii 3D; la relief, compusul straturilor vizibile, la grila lui. **„Taie în felii”** aplică lotul
+  comenzilor într-un pas de anulare, prin acțiunea nouă `document.taie-felii` (registrul documentului, ca `document.taie`: pe
+  documentul de la clic, altfel refuzul `editare.felii.motiv.veche`), apoi face activă foaia primei felii și o alege; pe o felie,
+  panoul îi spune fereastra („de la … la … mm”), fără buton (o felie nu se feliază din nou). **Precizarea găurilor de centrare
+  (§3):** două, pe diagonala cutiei urmei feliei de jos (care le cuprinde pe celelalte), la a = D + 2 + d / 2 de cutie pe
+  fiecare axă (deci la cel puțin 2 mm de lemn între drumul conturului și marginea găurii), aceleași pe fiecare foaie; cercuri ale
+  piesei feliei, găurite prin foaie cu freza conturului (ADR 0087: diametrul între D − 0,02 și 2 · D, altfel refuzul
+  `gauri-freza`), ca operație pe dinăuntru, deci înaintea conturului. O gaură care ar ieși din foaie se refuză (`gauri-foaie`:
+  piesa se mută spre mijloc). **Plafonul foilor** documentului (1 000) se refuză înainte (`plafon`). Probele unitare
+  (`felii.piese.test.ts`): locurile găurilor pe hârtie, pe fiecare foaie, ordinea lor înaintea conturului, programul fiecărei
+  foi, refuzurile; plafonul; planul ferestrei egal cu al comenzilor; acțiunea pe registru (fără date, doar citind, documentul
+  schimbat, un pas, foaia activă, felia aleasă). Probele e2e (`felii.spec.ts`): semisfera în felii de 6 mm (planul, numărul,
+  refuzul găurilor lângă colțul foii, documentul, nota feliei, anularea) și un relief în felii de 2 mm (grila reliefului,
+  conturul jumătății albe). Pornirea +0,1 kB (cu ușa și cu Atelierul 123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
 
 ## Întrebările (cu recomandarea în față)
 
