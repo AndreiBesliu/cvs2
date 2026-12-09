@@ -38,5 +38,11 @@ o('E09', COTE, "  useInZona(cipColt, REZERVA_SFAT);", "  useInZona(cipColt);", '
 o('E10', CSS, ".cip-masura-colt {\n  pointer-events: none;", ".cip-masura-colt {\n  pointer-events: auto;", 'e2e',
   'în browser: cipul unghiului, ținut deasupra sfatului, ia clicul punctului următor al măsurii')
 
+# Felia 10.4↑o-3 (recenzia 48286254643): proba panoului cere felul fiecărei cote și rândul „Locul cifrei”; cipul unghiului, la clic.
+o('E11', COTE, "if (sub?.fel === 'arc') setPuse({ ...NIMIC, fix: s.fel, cerc: sub.cerc });", "if (sub?.fel === 'arc') setPuse({ ...NIMIC, fix: s.fel === 'raza' ? 'diametru' : s.fel, cerc: sub.cerc });", 'e2e',
+  'în browser: Raza pe arc pune altă cotă (un diametru); id-urile rămân patru, felurile nu')
+o('E12', 'src/app/PanouCota.tsx', "cota.fel === 'raza' || cota.fel === 'diametru' ? 'prop.cota.distanta.raza' : 'prop.cota.distanta'", "cota.fel === 'diametru' ? 'prop.cota.distanta.raza' : 'prop.cota.distanta'", 'e2e',
+  'în browser: la rază, rândul „Locul cifrei” lipsește (eticheta liniarei)')
+
 SETURI = {}
 E2E = ['test/e2e/cote.frecari.spec.ts', 'test/e2e/cote.masura.unghi.spec.ts']
