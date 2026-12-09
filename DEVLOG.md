@@ -20562,3 +20562,10 @@ căzând pe o otravă.”
 - Reparația: `laMilimetru` la tragerea liniei (Alt, liberă); sfatul `cadran` și Shift + clic pe cadran la Automată (cercul);
   sfatul `al-doilea-varf`. Manualul, în ambele limbi.
 - Completed: e2e cotelor și manualul 69 / 69.
+
+## 2026-12-09 — Felia 10.4↑q: felurile cotelor lângă butonul Cote (Model: Claude Opus 5.5)
+
+- Started: cererea owner-ului, prin sesiunea principală: „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”.
+- Proba întâi (`cote.bara.spec.ts`, 3), căzută pe codul dinainte: felurile stăteau pe rândul de sus, nu în secțiunea butonului.
+- Reparația: locul `loc-cote` după butonul Cote (din `loc-noduri` al barei de sus); grupul și secțiunea se rup în lățimea
+  extensiei (în Atelier, ⚙ ieșea peste Proprietăți: găsit pe captură, prins acum de probă). ADR 0330, cererea; manualul.

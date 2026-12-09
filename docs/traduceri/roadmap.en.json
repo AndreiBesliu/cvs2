@@ -801,6 +801,10 @@
       "ro": "Începutul programului, la vedere în fereastra „Exportă G-code”",
       "en": "The start of the program, in view in the “Export G-code” window"
     },
+    "1b36afe47f2cb114": {
+      "ro": "Felurile cotelor lângă butonul Cote",
+      "en": "The dimension types next to the Dimensions button"
+    },
     "1b3aaaf7a02a120e": {
       "ro": "Nota „s-a schimbat în bibliotecă” pe rândurile exportului",
       "en": "The “changed in the library” note on the export rows"
@@ -1200,6 +1204,10 @@
     "28dc6b9a49ecea06": {
       "ro": "3.Tj (roata cu anvelopă)",
       "en": "3.Tj (the wheel with a tyre)"
+    },
+    "28ed3171fd95dd54": {
+      "ro": "**Felurile cotelor lângă butonul Cote** (cererea owner-ului din 09.12.2026, prin sesiunea principală: „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”; ADR 0330). Felurile (Automată … Măsoară, ⚙) se pun chiar după butonul Cote, în secțiunea lui din extensie, nu pe rândul de sus după uneltele de desen; tastele și sfatul, neschimbate. Locul în secțiune, nu un panou care coboară (ar acoperi pânza). La 1280 px, extensia se rupe pe două rânduri cât e aleasă unealta; în Atelier, grupul Cote se rupe în lățimea extensiei (altfel ⚙ ieșea peste Proprietăți). Manualul, în ambele limbi. **Proba:** `cote.bara.spec.ts` (3: română, engleză, Atelier; 1280 px, fontul lat), căzută pe codul dinainte. **Otrăvurile:** `test/otravuri/10.4q.py`, 2 / 2 (Q03, practic echivalentă, scoasă). **Mărimea:** câteva zeci de octeți.",
+      "en": "**The dimension types next to the Dimensions button** (the owner's request of 09.12.2026, through the main session: “the dimensions submenu should open next to the dimensions button”; ADR 0330). The types (Automatic … Measure, ⚙) are placed right after the Dimensions button, in its section of the extension, not on the top row after the drawing tools; the keys and the hint, unchanged. A place in the section, not a panel that drops down (it would cover the canvas). At 1280 px, the extension breaks onto two rows while the tool is chosen; in Atelier, the Dimensions group breaks within the extension's width (otherwise ⚙ went over Properties). The manual, in both languages. **Test:** `cote.bara.spec.ts` (3: Romanian, English, Atelier; 1280 px, the wide font), failing on the previous code. **Poisons:** `test/otravuri/10.4q.py`, 2 / 2 (Q03, practically equivalent, removed). **Size:** a few tens of bytes."
     },
     "290a403c57a4f3c2": {
       "ro": "Panoul „Abonamentul…” din editor",

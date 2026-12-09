@@ -1071,3 +1071,18 @@ lat și 390 × 844), căzută pe aplicația dinainte; otrăvurile: `test/otravur
 derulează, cu `top` socotit pentru vechiul container al derulării (cutia ferestrei, cu 16 px sus): în secțiune ieșea
 tăiată cu 16 px. Acum se lipește de marginea de sus a secțiunii (`top: 0`). Proba, în `setari.inaltime.spec.ts` (căzută
 cu 13,5 px pe codul de dinainte); otrăvurile H07 și H08 din `test/otravuri/3.Bh.py`.
+
+## Cererea owner-ului din 09.12.2026 și implementarea (10.4↑q)
+
+Owner-ul, prin sesiunea principală: „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”. Până atunci,
+butonul Cote stătea în extensia barei (după Taie și Convertește), dar felurile lui (Automată … Măsoară, ⚙) se puneau pe
+rândul de sus, după uneltele de desen (locul `loc-noduri`, ca la Noduri și Cuțit): departe de buton, pe alt rând.
+
+Acum felurile se pun chiar după butonul Cote, în secțiunea lui din extensie (locul `loc-cote`), ca un rând al ei; tastele,
+sfatul și comportamentul uneltei nu se schimbă. Am ales locul în secțiune, nu un panou care coboară din buton (ca Taie sau
+Convertește): felurile sunt o bară de unelte, nu un formular, iar un panou ar acoperi pânza cât lucrezi cu unealta. La 1280
+px, extensia se rupe pe două rânduri cât e aleasă unealta Cote (felia 3.Az); în Atelier, unde extensia e îngustă, grupul
+Cote se rupe și el în lățimea extensiei (fără asta, ⚙ ieșea peste panoul Proprietăți). Proba: `test/e2e/cote.bara.spec.ts`
+(felurile în secțiunea butonului, primul lipit de el, toate în extensie, peste nimic: niciun buton, nicio pânză, niciun
+panou; la 1280 px, cu fontul lat, în română, engleză și în Atelier), căzută pe aplicația dinainte; otrăvurile:
+`test/otravuri/10.4q.py`.

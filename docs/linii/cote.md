@@ -170,6 +170,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   **10.4↑o-3:** proba panoului cere felul fiecărei cote și rândul „Locul cifrei”; cipul unghiului, la clic (doar probe).
   **10.4↑p:** mărunțișurile din constatarea 10 (linia trasă la 1 mm, cu Alt liberă; Shift + clic pe cadran; sfatul laturii
   după un vârf).
+  **10.4↑q:** felurile cotelor lângă butonul Cote, în extensie (cererea owner-ului din 09.12).
   **Urmează:** răspunsurile owner-ului la ADR 0331.
 
 ## Deciziile owner-ului

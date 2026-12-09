@@ -1489,7 +1489,8 @@ The **Dimensions** tool (`D`; its button sits in the bar's extension, after Conv
 distance between two points along X, along Y or straight, the radius or diameter of a circle or an arc, the angle between two
 sides. A dimension is **never cut**: the exported G-code is the same with
 or without dimensions. Dimensions belong to the sheet they were put on (**Sheet dimensions**), are saved with the project and
-have their own colour on the canvas. Pick the type in the bar:
+have their own colour on the canvas. Pick the type in the bar that opens right next to the Dimensions button, in the
+extension:
 - **Automatic** (at first): a click on a straight side takes its length, and a click on another side, before placing the line,
   makes the angle between them (or, for two parallel sides, the distance between them); a click on a circle takes its
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below

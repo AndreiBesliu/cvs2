@@ -1955,6 +1955,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <IconaUnealta u="cote" />
               <span className="tasta-unealta" aria-hidden="true">{TASTA_UNELTEI.cote}</span>
             </button>
+            {/* Felurile cotelor stau chiar lângă buton, în aceeași secțiune (cererea owner-ului din 09.12.2026, felia 10.4↑q):
+                pe rândul de sus, după uneltele de desen, erau departe de el. */}
+            {unealta === 'cote' ? <span className="loc-cote" ref={setLocCote} /> : null}
           </span>
         );
         // Conversia vectorilor (ADR 0180 §8, §10): arce în locul curbelor, în cerc, în dreptunghi; panoul și calculul vin la cerere.
@@ -2102,7 +2105,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             })}
             {unealta === 'noduri' ? <span className="loc-noduri" ref={setLocNoduri} /> : null}
             {unealta === 'cutit' ? <span className="loc-noduri" ref={setLocCutit} /> : null}
-            {unealta === 'cote' ? <span className="loc-noduri" ref={setLocCote} /> : null}
             {unealta === 'poligon' ? (
               <input className="laturi" value={laturi} inputMode="numeric" aria-label={t('editare.laturi')} title={t('editare.laturi')} data-editare="laturi"
                 onChange={(e) => {
