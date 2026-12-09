@@ -20570,6 +20570,14 @@ căzând pe o otravă.”
 - Reparația: locul `loc-cote` după butonul Cote (din `loc-noduri` al barei de sus); grupul și secțiunea se rup în lățimea
   extensiei (în Atelier, ⚙ ieșea peste Proprietăți: găsit pe captură, prins acum de probă). ADR 0330, cererea; manualul.
 
+## 2026-12-09 — Felia 10.4↑s: distanțele vii, la mutare (Model: Claude Opus 5.5)
+
+- Started: după unirea lui 10.4↑r; ordinea owner-ului (ADR 0331, 2a): §2.
+- Probele întâi: `distanteVii.test.ts` (6, pe hârtie), `cote.vii.spec.ts` (3).
+- Calculul în `src/model/distanteVii.ts`; desenul în `src/app/DistanteVii.tsx`, la cerere; pânza dă deplasarea stratului de
+  deasupra. Setările `masurare.vii` și `masurare.pragVii`, în Setări › Cotele. Manualul, ADR 0331.
+- Completed: probele 6 / 6 și 3 / 3.
+
 ## 2026-12-09 — Felia 10.4↑r: cota conducătoare (Model: Claude Opus 5.5)
 
 - Started: răspunsul owner-ului la ADR 0331: „mergem cu recomandarile” (1a–5a); prima felie, §1.
