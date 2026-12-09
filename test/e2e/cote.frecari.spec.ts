@@ -96,6 +96,13 @@ test('Măsoară pe un colț jos pe foaie: cipul unghiului stă și el deasupra s
   const sfat = await cutie(page.getByTestId('cote-sfat'));
   const c = await cutie(cip);
   expect(seSuprapun(c, sfat), `cipul ${JSON.stringify(c)} nu atinge sfatul ${JSON.stringify(sfat)}`).toBe(false);
+  // Cipul e doar de citit: un clic chiar pe el ajunge la pânză și pune primul punct al măsurii (cipul nu-l ia).
+  const sub = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-testid="masura-colt"]') !== null, [c.x + c.width / 2, c.y + c.height / 2] as const);
+  expect(sub, 'sub mijlocul cipului e pânza, nu cipul').toBe(false);
+  await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+  // Primul punct pus: măsura începe (cipul ei urmează cursorul), iar cipul colțului pleacă.
+  await expect(page.getByTestId('masura')).toBeVisible();
+  await expect(cip).toHaveCount(0);
 });
 
 test('panoul cotei: etichetele rândurilor nu sunt acoperite de valori (Legătura, Textul, Distanța liniei)', async ({ page }) => {
@@ -213,21 +220,28 @@ for (const caz of [
         await clic(page, pePolar({ x: 40, y: 40 }, 32, unghi));
         await expect(cote).toHaveCount(n);
       }
-      // Unghiul, la colțul din dreapta-sus (drept): vârful, un punct pe fiecare latură, apoi arcul.
+      // Unghiul, lângă colțul din dreapta-sus: colțul e rotunjit (raza 20, ca toate), deci vârful (119,5; 79,5) e un punct liber,
+      // iar celelalte două stau pe porțiunile drepte ale laturilor de sus și din dreapta; apoi arcul.
       await page.getByTestId('cote-fel-unghi').click();
       await clic(page, { x: 119.5, y: 79.5 });
       await clic(page, { x: 70, y: 79.5 });
       await clic(page, { x: 119.5, y: 50 });
       await clic(page, { x: 110, y: 70 });
       await expect(cote).toHaveCount(4);
-      const feluri: string[] = [];
+      // Felul fiecărei cote, citit de pe desenul ei (`data-cota` al panoului e doar id-ul): exact cele patru, în ordinea punerii.
+      const feluri = await cote.evaluateAll((g) => g.map((e) => e.getAttribute('data-fel')));
+      expect(feluri).toEqual(['orizontala', 'raza', 'diametru', 'unghi']);
+      const locul = caz.locale === 'en-US' ? 'Figure position (from the circle)' : 'Locul cifrei (de la cerc)';
       for (let k = 0; k < 4; k += 1) {
         await page.keyboard.press('Escape');
         await alegeDinLista(page, k);
-        feluri.push((await page.getByTestId('panou-cota').getAttribute('data-cota')) ?? '');
-        await panouIntreg(page, `${caz.nume}, cota ${k + 1}`);
+        const panou = page.getByTestId('panou-cota');
+        // Panoul e al cotei alese, cu felul ei (rândul „Locul cifrei”, pentru care a fost reparația, doar la rază și diametru).
+        const id = await panou.getAttribute('data-cota');
+        await expect(strat(page).locator(`g[data-cota="${id ?? ''}"]`)).toHaveAttribute('data-fel', feluri[k] ?? '');
+        await expect(panou.locator('dt', { hasText: locul })).toHaveCount(feluri[k] === 'raza' || feluri[k] === 'diametru' ? 1 : 0);
+        await panouIntreg(page, `${caz.nume}, cota ${k + 1} (${feluri[k] ?? ''})`);
       }
-      expect(new Set(feluri).size).toBe(4);
     });
   });
 }

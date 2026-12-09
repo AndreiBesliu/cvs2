@@ -20536,3 +20536,10 @@ căzând pe o otravă.”
 - Reparația: eticheta `minmax(min-content, 1fr)`, valoarea `auto`; cipul unghiului cu fâșia sfatului și `pointer-events: none`
   (ținut mai sus, prindea clicul punctului următor: `cote.masura.unghi.spec.ts` a căzut întâi). Comentariul felurilor, mutat.
 - Completed: e2e cotelor 61 / 61; otrăvurile `10.4o` 10 / 10; ADR 0331 §4 pe v44.
+
+## 2026-12-09 — Felia 10.4↑o-3: proba panoului, întărită (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale cu recenzia 48286254643 („Fă-l ca 10.4↑o-3, din `main`”).
+- Proba panoului citește felul de pe desenul cotei (`data-fel`), nu id-ul; cere rândul „Locul cifrei” la rază și diametru; cipul
+  unghiului e probat cu un clic chiar pe el. Comentariul unghiului îndreptat; v44 în audit și în indexul ADR.
+- Completed: `cote.frecari.spec.ts` 7 / 7; otrăvurile `10.4o` 12 / 12.
