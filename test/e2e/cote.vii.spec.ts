@@ -51,9 +51,11 @@ test('vecinul aproape: linia până la el; departe (peste pragul de 50 px), făr
   const gol = await valoare(page, 'vecin', 'x');
   expect(gol).toBeGreaterThan(0);
   expect(gol).toBeLessThan(15);
-  // Mai departe decât pragul pe ecran: linia vecinului pleacă, marginea foii rămâne.
+  // Puțin mai departe decât pragul pe ecran (50 px, nu 50 mm: golul rămâne sub 50 mm): linia vecinului pleacă, marginea
+  // foii rămâne.
   const s = await vedere(page);
-  const departe = await peEcran(page, { x: 140 + 50 / s.scara + 40, y: 35 });
+  expect(50 / s.scara + 15, 'golul de probă, sub 50 mm').toBeLessThan(50);
+  const departe = await peEcran(page, { x: 140 + 50 / s.scara + 10, y: 35 });
   await page.mouse.move(departe.x, departe.y, { steps: 4 });
   await expect(linii(page).and(page.locator('[data-fel="vecin"]'))).toHaveCount(0);
   await expect(linii(page).and(page.locator('[data-fel="foaie"]'))).toHaveCount(2);

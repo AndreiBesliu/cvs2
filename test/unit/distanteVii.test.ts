@@ -47,6 +47,17 @@ test('pragul: exact la prag se arată, peste nu; atingerea (zero) nu se arată',
   assert.equal(distanteVii(forma, [lipit], 50).filter((x) => x.fel === 'vecin').length, 0);
 });
 
+test('doi vecini din aceeași parte: cel mai apropiat, oricare ar fi ordinea; vecinul doar de dedesubt', () => {
+  const la30: Cutie = { minX: 90, minY: 30, maxX: 100, maxY: 50 };
+  const la15: Cutie = { minX: 75, minY: 30, maxX: 85, maxY: 50 };
+  for (const alte of [[la30, la15], [la15, la30]]) {
+    assert.deepEqual(distanteVii(forma, alte, 50).filter((x) => x.fel === 'vecin').map((x) => x.valoare), [15]);
+  }
+  const dedesubt: Cutie = { minX: 0, minY: 0, maxX: 30, maxY: 10 }; // 20 mm, suprapunere x 20..30
+  assert.deepEqual(distanteVii(forma, [dedesubt], 50).filter((x) => x.fel === 'vecin'),
+    [{ axa: 'y', fel: 'vecin', a: { x: 25, y: 10 }, b: { x: 25, y: 30 }, valoare: 20 }]);
+});
+
 test('cutia mutată', () => {
   assert.deepEqual(cutieMutata(forma, 5, -10), { minX: 25, minY: 20, maxX: 65, maxY: 40 });
 });
