@@ -20491,6 +20491,21 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
 - **`828f0b82`** (29.A↑f-3, f-4), **`ade930a5`** (21.B↑c-2), pe completele lor; pe test, proba de fum bună.
 - Recenziile: fără nimic important; mărunțișurile, trimise liniilor.
 
+## 2026-12-09 — Felia 10.4↑o: auditul cotelor, ADR 0331 propus, frecările reparate (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvintele owner-ului: „ok, continua cu frezele si ce mai este la cote. dar la cote
+chiar vreau sa dezvoltam mai departe sistemul, vreau sa fie chiar mai util si mai user friendly”; pasul 1 auditul în
+aplicația adevărată, pasul 2 auditul, ADR 0331 și schița, pasul 3 reparațiile fără decizie.
+
+**Făcut:**
+- Auditul (`docs/linii/audit-cote.md`): zece constatări, cu capturile în schița pentru owner; opt felii propuse.
+- ADR 0331 propus: cota conducătoare, distanțele vii, ordinea cotelor, cotele de poziție (v43), aria și perimetrul, numele
+  felului în bară; cinci întrebări cu recomandarea în față.
+- Felia 10.4↑o, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec.ts`): bara selecției ascunsă în unealta Cote, cipul
+  Măsoară deasupra sfatului, etichetele panoului cotei, câmpul textului în panou. Otrăvurile: `test/otravuri/10.4o.py`.
+
+**Nefăcut:** restul lui ADR 0331, până la răspunsurile owner-ului.
+
 ## 2026-12-09 — Sesiunea principală: frezele și cotele, repornite (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua cu frezele si ce mai este la cote. dar la cote chiar vreau sa dezvoltam mai departe sistemul,

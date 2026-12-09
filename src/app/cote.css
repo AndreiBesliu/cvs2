@@ -145,3 +145,9 @@
 .cote-vecine {
   opacity: 0.45;
 }
+
+/* Cât e aleasă unealta Cote, bara plutitoare a selecției (Duplică, Șterge) nu stă peste pânză: un clic pus pe un punct de
+   sub ea o apăsa, iar ea acoperea sfatul uneltei (auditul cotelor, felia 10.4↑o). */
+.panza-cutie:has(.strat-cote[data-fel]) .bara-selectie {
+  display: none;
+}

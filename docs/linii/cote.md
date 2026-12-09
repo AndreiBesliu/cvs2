@@ -159,6 +159,14 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   pe câmpuri față de ultima versiune comună; trecerea în bucata ei, adusă la cerere (Setări, unealta Cote); banda ciocnirii în
   Setări › Cotele. Contul 30,3 / 32. **Cu g, cele „mai târziu” din ADR 0330 sunt toate făcute;** linia n-are altă felie pornită.
 
+- **09.12, linia pornită din nou, cu o direcție** (owner-ul, prin sesiunea principală: „dar la cote chiar vreau sa dezvoltam mai
+  departe sistemul, vreau sa fie chiar mai util si mai user friendly”), pe `wip/10.4-cote-o`, din `main` `41876bc4`; ADR-urile
+  0331–0339. **Auditul:** `docs/linii/audit-cote.md` (în aplicația construită, cu Playwright, la 1280 px și pe telefon, în ambele
+  limbi și cu fontul lat; scripturile în `.tmp/audit/`, doar local). **ADR 0331, propus**, cu cinci întrebări: cota
+  conducătoare, distanțele vii, ordinea cotelor, cotele de poziție (v43, de cerut sesiunii principale), aria și perimetrul,
+  numele felului în bară; schița: <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>. **10.4↑o gata pe ramură:** frecările fără decizie (bara selecției ascunsă în unealta Cote, cipul
+  Măsoară deasupra sfatului, etichetele panoului cotei). **Urmează:** răspunsurile owner-ului la ADR 0331.
+
 ## Deciziile owner-ului
 
 - **24.11:** 1a (pe foaie, fără schemă nouă: v28 rămâne liber), 2a (legată implicit), 3a (doar cu unealta Cote), 4a
@@ -243,3 +251,10 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   spre un cadran își schimbă valoarea la rotire (r · cos θ), iar raza, aliniata și diametrul nu.
 
   Din 10.4↑n-2, **Shift dă aliniata și între centru și cerc** (raza pusă de Automată cedează la Shift, în `cotaInceputa`).
+
+- **Bara plutitoare a selecției nu știe de unealtă** (`App.tsx`, `Panza.tsx`): se arată după selecție, la orice unealtă. În
+  Cote o ascunde `cote.css` (`.panza-cutie:has(.strat-cote[data-fel])`); la Dreptunghi, Linie și Text rămâne (a liniei
+  desenului).
+- **Un cip plutitor jos pe pânză** ține fâșia sfatului: `useInZona(ref, jos)` (`src/app/inZona.ts`).
+- **Grila rândului din panou** (`.prop-rand`, `minmax(0, 1fr) auto`) strânge eticheta la zero sub o valoare lată; în panoul
+  cotei, `max-content` pentru etichetă.
