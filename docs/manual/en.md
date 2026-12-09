@@ -1090,6 +1090,7 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 ## 3D model
 %% capitol: model3d
+%% acopera: document.taie-felii
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
@@ -1138,6 +1139,20 @@ height; then **3D model** remains.
 
 A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
 precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
+
+**Cut into slices.** A 3D model or a relief taller than the board (or than the bit) is cut from glued slices. With the part
+selected, in the **3D model** or **Relief** section, **Cut into slices…** opens the window: **By thickness** (the sheet
+thickness by default; the last slice is what is left) or **By count** (equal slices, up to the top of the model), **Skin at
+the bottom** (0.5 mm by default) and, if you want, **Alignment holes** (two, with the dowel diameter, Ø6 by default). The
+window says how many slices come out and the thickness of each. **Cut into slices** makes, in one undo step, a new sheet
+per slice, after the current sheet, as thick as the slice and of the sheet's material, and on each a part at the same place
+(“Dome 1/3”, “Dome 2/3”…): the slice of the model, with its roughing and finishing (the zero plane at the bottom of the
+slice, the depth down to the skin), and **the slice outline**, cut through the sheet with tabs, last (the holes of the
+footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. The alignment holes sit
+outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
+(the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
+model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.
+A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
 
 ## Relief from an image
 %% capitol: relief

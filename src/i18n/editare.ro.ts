@@ -621,6 +621,7 @@ export const roEditare = {
   'editare.verificare.inchidere.titlu': 'O cale deschisă cu capetele la cel mult atât primește „Închide”',
   'editare.verificare.motiv.inchidere': '„Închide sub”: un număr între 0,001 și 10 mm.',
   'editare.verificare.motiv.veche': 'Desenul s-a schimbat cât se calcula reparația; încearcă din nou.',
+  'editare.felii.motiv.veche': 'Documentul s-a schimbat cât se pregăteau feliile; încearcă din nou.',
   'editare.verificare.motiv.schema': 'Reparația ar face proiectul imposibil de redeschis; n-am aplicat-o.',
   'editare.verificare.nota.intersectii': 'Pot fi voite: freza urmează fiecare formă cu rolul ei, iar exportul spune ce nu se poate tăia.',
   'editare.verificare.rand.copii-operatie': 'rămân {n} cu altă operație',

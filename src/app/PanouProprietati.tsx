@@ -14,7 +14,7 @@ import { folosiri, INCA_MAXIM, planCopii } from '../model/pieseLegate.ts';
 import { blocuriPiesei, campuriPiesei } from '../model/placute.ts';
 import { textIese } from '../model/placuteIesire.ts';
 import type { RezultatPlacuta } from '../text/placute.ts';
-import type { CerereText } from '../ui/actiuniDocument.ts';
+import type { CerereText, FeliereCalculata } from '../ui/actiuniDocument.ts';
 import type { CampEticheta } from '../model/jurnal.ts';
 import { dinParametri, LATURI_MAX, LATURI_MIN, parametri, type Parametri } from '../model/formeParametrice.ts';
 import { doarModele, ROLURI, roluriOferite, rolPiesei, type Rol } from '../model/rol.ts';
@@ -51,6 +51,8 @@ import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
+// „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): adusă la primul clic, cu partea pură a feliilor și câmpul elementului.
+const DialogFelii = lazy(() => import('./DialogFelii.tsx').then((m) => ({ default: m.DialogFelii })));
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
 export const mesaje = mesajeGata();
@@ -105,6 +107,8 @@ type Props = {
    * vectorii care îi dau regiunea, prin `document.forma` (un pas de anulare). Lipsă: secțiunea nu apare.
    */
   readonly onStratForma?: (f: FormaRelief, instanta: string, nod: string) => RezultatActiune;
+  /** „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): foile și piesele feliilor, prin `document.taie-felii`. Lipsă: butonul nu apare. */
+  readonly onFelii?: (f: FeliereCalculata) => RezultatActiune;
   /** „Calibrează” și „Trasează…” pe o imagine a foii (ADR 0272 §6, §7; felia 25.8↑b): modul pânzei. */
   readonly onModImagine?: (fel: 'calibrare' | 'zona', id: string) => void;
   /** Rolul de tăiere al pieselor alese (ADR 0112), de bază sau personalizat (ADR 0114): le înlocuiește operațiile cu ale rolului. */
@@ -249,7 +253,7 @@ function operatie(o: Operatie, n: number, grosimeFoaie?: number): ReactNode {
 export function PanouProprietati({
   doc, indexFoaie = 0, alese, elemente, cutie, doarCitire, onPozitie, onRotire, onForma, onStoc, onEticheta, onRol, onOperatii, onEditeazaOperatii,
   onPlusUnu, onInca, onDesprinde, onPlacuta, taierea = 'lista', trimite, onTrimite, onImagini, octetiImagini, onModImagine, desenRelief,
-  onStraturi, onStratForma,
+  onStraturi, onStratForma, onFelii,
 }: Props): ReactNode {
   const limba = useLimba();
   const butoane = taierea === 'butoane';
@@ -281,6 +285,8 @@ export function PanouProprietati({
   // deschisă (pentru selecția de atunci) și ce a făcut ultima ei rulare.
   const [placuta, setPlacuta] = useState<{ readonly cheie: string; readonly motiv: string | null } | null>(null);
   const [csv, setCsv] = useState<string | null>(null);
+  // „Taie în felii…” deschisă (elementul ales, pentru selecția de atunci).
+  const [felii, setFelii] = useState<{ readonly cheie: string; readonly nod: string } | null>(null);
   const [rezultatCsv, setRezultatCsv] = useState<{ readonly cheie: string; readonly mesaj: string } | null>(null);
   const foaie = doc.foi[indexFoaie];
   const instanta = alese.length === 1 ? foaie?.instante.find((i) => i.id === alese[0]) : undefined;
@@ -293,6 +299,31 @@ export function PanouProprietati({
   const formaTinta = useRef<FormaRelief | undefined>(undefined);
   formaTinta.current = tinta.fel === 'relief' ? tinta.forma : undefined;
   const oprit = doarCitire ? t('motiv.doar-citire') : undefined;
+  /**
+   * Butonul „Taie în felii…” al unui model sau relief al singurei instanțe alese, cu fereastra lui; pe o felie, fereastra ei
+   * (de unde până unde din model), fără buton: o felie nu se feliază din nou.
+   */
+  const butonFelii = (id: string, f: FormaModel | FormaRelief): ReactNode => {
+    const fe = f.felie;
+    if (fe) return <p className="prop-nota-piesa" data-testid="felie-nota">{t('prop.felii.felie', { jos: mm(fe.jos), sus: mm(fe.sus) })}</p>;
+    if (!onFelii || !instanta || !foaie || !piesa) return null;
+    return (
+      <div className="prop-butoane">
+        <button type="button" data-buton="felii" disabled={doarCitire} {...(oprit ? { title: oprit } : {})}
+          onClick={() => { setFelii({ cheie, nod: id }); }}>
+          {t('prop.felii')}
+        </button>
+        {felii?.cheie === cheie && felii.nod === id && createPortal(
+          <Suspense fallback={null}>
+            <DialogFelii doc={doc} idFoaie={foaie.id} instanta={instanta.id} nod={id} forma={f} nume={piesa.nume ?? id}
+              grosimeFoaie={foaie.stoc.grosime} virgula={limba === 'ro'} doarCitire={doarCitire} onAplica={onFelii}
+              onGata={() => { setFelii(null); }} onInchide={() => { setFelii(null); }} />
+          </Suspense>,
+          document.body,
+        )}
+      </div>
+    );
+  };
   const camp = (eticheta: string, numeCamp: string, valoare: number | null, unitate: string, semn: boolean, onAplica: (x: number) => RezultatActiune): ReactNode => (
     <CampNumeric key={`${cheie}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={valoare} unitate={unitate} semn={semn}
       dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} onAplica={onAplica} />
@@ -813,6 +844,7 @@ export function PanouProprietati({
           </dl>
           <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
           <BifaInaccesibil />
+          {butonFelii(id, f)}
         </section>
       ))}
       {/* Relieful (ADR 0310 §7): mărimea, grila, Z-ul compusului și straturile, de sus în jos, editabile (ADR 0320). */}
@@ -877,6 +909,7 @@ export function PanouProprietati({
                 {t(`prop.relief.simulare.${sim.stare}`, { motiv: sim.motiv ?? '?' })}
               </p>
             )}
+            {butonFelii(id, f)}
             {d === null && <p className="camp-motiv" data-testid="prop-relief-lipsa">{t('prop.relief.lipsa')}</p>}
             {onStratForma && tinta.fel === 'relief' && tinta.nod === id && tinta.inchise + tinta.deschise === 0 && (
               <p className="prop-nota-piesa" data-testid="relief-forma-alege">{t('prop.relief.forma.alege')}</p>

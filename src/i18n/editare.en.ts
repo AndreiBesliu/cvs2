@@ -564,6 +564,7 @@ export const enEditare = {
   'editare.verificare.inchidere.titlu': 'An open path with its ends at most this far apart gets “Close”',
   'editare.verificare.motiv.inchidere': '“Close below”: a number between 0.001 and 10 mm.',
   'editare.verificare.motiv.veche': 'The drawing changed while the repair was computed; try again.',
+  'editare.felii.motiv.veche': 'The document changed while the slices were prepared; try again.',
   'editare.verificare.motiv.schema': 'The repair would make the project impossible to reopen; it was not applied.',
   'editare.verificare.nota.intersectii': 'They may be intended: the bit follows each shape with its role, and the export says what cannot be cut.',
   'editare.verificare.rand.copii-operatie': '{n} with another operation stay',

@@ -9,16 +9,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { anuleaza, executa, istoricNou } from '../../src/model/jurnal.ts';
-import { comenziFelii, PIELE_IMPLICITA, type FeliaPiesei, type GrilaElement } from '../../src/cam/feliiPiese.ts';
+import { comenziFelii, PIELE_IMPLICITA, planFeliere, type FeliaPiesei, type GrilaElement } from '../../src/cam/feliiPiese.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { cheieCampModel, modeleFinisare } from '../../src/model/finisare.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
+import { ordineTaieturi } from '../../src/model/lume.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
 import type { Document, ElementNod, FormaModel, Nod, Operatie, Piesa } from '../../src/model/document.ts';
 import type { Program } from '../../src/ir/ir.ts';
+import { creeazaRegistru, ruleaza } from '../../src/ui/actiuni.ts';
+import { ACTIUNI_DOCUMENT, type ContextDocument, type FeliereCalculata } from '../../src/ui/actiuniDocument.ts';
+import '../../src/ui/actiuniDocumentCalcul.ts';
 import { asazaO, semisferaO } from '../oracles/model3d.ts';
 import { IndexO, judecaTraseul, materialO, urcareO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
 
@@ -272,6 +276,63 @@ test('freza conturului: plata degroșării; fără ea, plata finisării; fără 
   assert.deepEqual(await cu([]), { numar: 1, nume: 'freza plata', diametru: 6 });
 });
 
+test('găurile de centrare (la alegere): două cercuri în afara urmei, la aceleași locuri pe fiecare foaie, găurite înaintea conturului', async () => {
+  const { forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 }, gauri: { diametru: 6 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  assert.ok(incarca(JSON.parse(JSON.stringify(d))).ok);
+  // Urma feliei de jos (raza ~20, centrul (20, 20) în piesă) are cutia [0, 40]²; cu freza conturului Ø6, golul e
+  // a = D + 2 + d / 2 = 6 + 2 + 3 = 11 mm, pe diagonală: (−11, −11) și (51, 51), oricât de departe e urma de colțul cutiei.
+  const asteptat = [[-11, -11], [51, 51]];
+  const locuri: number[][][] = [];
+  for (const [k, f] of d.foi.slice(1, 4).entries()) {
+    const p = d.piese.find((q) => q.id === f.instante[0]!.piesa)!;
+    const gauri = elemente(p.radacina).filter((e) => e.forma.tip === 'cerc');
+    assert.equal(gauri.length, 2, `felia ${k + 1}`);
+    assert.ok(gauri.every((g) => (g.forma as { raza: number }).raza === 3));
+    locuri.push(gauri.map((g) => [g.matrice.e, g.matrice.f]));
+    const op = p.operatii.find((o) => o.tip === 'gaurire')!;
+    assert.deepEqual(op.noduri, gauri.map((g) => g.id));
+    assert.deepEqual([op.latura, op.adancime], ['interior', r.felii[k]!.grosime]);
+    assert.deepEqual(op.scula, plata);
+    // Găurile, înaintea conturului: interioarele se taie întâi (ADR 0037 §8).
+    const ordine = ordineTaieturi(d, k + 1).map((x) => x.operatie);
+    assert.ok(ordine.indexOf(op.id) < ordine.indexOf('contur'), ordine.join(','));
+  }
+  // Programul fiecărei foi se face, cu găurile (cât freza: în centru) și cu modelul.
+  for (const [k] of r.felii.entries()) {
+    const df = doarFoaia(d, r.foi[k]!), mf = modeleFinisare(df, 0)[0]!;
+    const pr = programDinDocument(df, REGIM_IMPLICIT, 0, false, undefined, { [cheieCampModel(mf)]: { camp: { nx: camp.nx, ny: camp.ny, v: camp.v } } });
+    assert.ok(pr.ok, pr.ok ? '' : `felia ${k + 1}: ${pr.motiv}`);
+  }
+  for (const l of locuri) {
+    for (const [q, [x, y]] of l.entries()) assert.ok(Math.abs(x! - asteptat[q]![0]!) < 0.6 && Math.abs(y! - asteptat[q]![1]!) < 0.6, `${x}, ${y}`);
+    assert.deepEqual(l, locuri[0], 'aceleași locuri pe fiecare foaie');
+  }
+  // Fără cerere, nicio gaură.
+  const fara = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!fara.ok) assert.fail(fara.motiv);
+  const df = executa(istoricNou(doc), fara.comanda).doc;
+  assert.ok(df.foi.slice(1, 4).every((f) => !df.piese.find((q) => q.id === f.instante[0]!.piesa)!.operatii.some((o) => o.tip === 'gaurire')));
+  // Refuzurile: diametrul greșit; mai mic decât freza sau peste dublul ei (ADR 0087); o gaură în afara foii.
+  const motiv = (c: Parameters<typeof comenziFelii>[5]): string => { const x = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), c); return x.ok ? 'ok' : x.motiv; };
+  const g8 = { fel: 'grosime', grosime: 8 } as const;
+  assert.equal(motiv({ cerere: g8, gauri: { diametru: 0 } }), 'gauri-diametru');
+  assert.equal(motiv({ cerere: g8, gauri: { diametru: Number.NaN } }), 'gauri-diametru');
+  assert.equal(motiv({ cerere: g8, gauri: { diametru: 5 } }), 'gauri-freza');
+  assert.equal(motiv({ cerere: g8, gauri: { diametru: 12.1 } }), 'gauri-freza');
+  assert.equal(motiv({ cerere: g8, gauri: { diametru: 12 } }), 'ok');
+  // Instanța la (5, 40): gaura din stânga-jos ar fi la x = 5 − 11 − 3 < 0.
+  const lânga = JSON.parse(JSON.stringify(doc)) as { foi: { instante: { x: number }[] }[] };
+  lânga.foi[0]!.instante[0]!.x = 5;
+  const dl = incarca(lânga);
+  if (!dl.ok) assert.fail(dl.motiv);
+  const rl = comenziFelii(dl.doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: g8, gauri: { diametru: 6 } });
+  assert.equal(rl.ok ? 'ok' : rl.motiv, 'gauri-foaie');
+});
+
 test('refuzurile: elementul lipsă, o felie deja, planul greșit, o felie mai subțire decât pielea, instanța lipsă', async () => {
   const { forma, camp } = await semisfera();
   const g = grilaDin(camp);
@@ -287,6 +348,13 @@ test('refuzurile: elementul lipsă, o felie deja, planul greșit, o felie mai su
   assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 9.75 }, piele: 0.4 })), 'ok');
   assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 8 }, piele: -1 })), 'piele');
   assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', { ...g, z: new Float64Array(g.z.length).fill(NaN) }, { cerere: { fel: 'grosime', grosime: 8 } })), 'varf');
+  // Plafonul foilor documentului (1 000): cu 998 de foi, două felii încap, trei nu.
+  const multe = JSON.parse(JSON.stringify(doc)) as { foi: Liber[] };
+  for (let k = multe.foi.length; k < 998; k++) multe.foi.push({ id: `x${k}`, stoc: { latime: 10, inaltime: 10, grosime: 3 }, instante: [] });
+  const dm = incarca(multe);
+  if (!dm.ok) assert.fail(dm.motiv);
+  assert.equal(motiv(comenziFelii(dm.doc, 'f1', 'i', 'm', g, { cerere: { fel: 'numar', numar: 2 } })), 'ok');
+  assert.equal(motiv(comenziFelii(dm.doc, 'f1', 'i', 'm', g, { cerere: { fel: 'numar', numar: 3 } })), 'plafon');
   const cuFelie = docCu({ ...forma, felie: { jos: 0, sus: 10 } } as unknown as Liber);
   assert.equal(motiv(comenziFelii(cuFelie, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 8 } })), 'are-felie');
 });
@@ -482,4 +550,50 @@ test('fiecare felie, pe placa ei, pe oracolul 3D: nicio scobitură, trecerile ce
   assert.ok(judecate > 600, `${judecate} puncte`);
   assert.ok(sub >= -0.06, `stiva intră ${(-sub).toFixed(3)} mm sub semisferă`);
   assert.ok(peste <= 1e-6, `stiva iese cu ${peste.toFixed(4)} mm peste semisfera tăiată dintr-o bucată, la ${maiRau}`);
+});
+
+test('planul ferestrei (`planFeliere`) e chiar al comenzilor: aceleași felii, aceleași motive, fără nicio comandă', async () => {
+  const { forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber), g = grilaDin(camp);
+  const cereri: Parameters<typeof comenziFelii>[5][] = [
+    { cerere: { fel: 'grosime', grosime: 8 } }, { cerere: { fel: 'numar', numar: 3 } }, { cerere: { fel: 'grosime', grosime: 8 }, piele: 0.4 },
+    { cerere: { fel: 'grosime', grosime: 0.3 } }, { cerere: { fel: 'grosime', grosime: 8 }, piele: -1 },
+    { cerere: { fel: 'grosime', grosime: 8 }, gauri: { diametru: 6 } },
+  ];
+  for (const c of cereri) {
+    const p = planFeliere(doc, 'f1', 'i', 'm', g, c), r = comenziFelii(doc, 'f1', 'i', 'm', g, c);
+    assert.deepEqual(p.ok ? p.felii : p.motiv, r.ok ? r.felii : r.motiv, JSON.stringify(c));
+  }
+  assert.equal(motivPlan(planFeliere(doc, 'f1', 'lipsa', 'm', g, cereri[0]!)), 'instanta');
+  assert.equal(motivPlan(planFeliere(doc, 'f1', 'i', 'nu', g, cereri[0]!)), 'element');
+});
+const motivPlan = (p: ReturnType<typeof planFeliere>): string => (p.ok ? 'ok' : p.motiv);
+
+test('acțiunea „Taie în felii” (`document.taie-felii`): un pas, foaia primei felii activă, felia aleasă; documentul schimbat între timp o oprește', async () => {
+  const { forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const reg = creeazaRegistru(ACTIUNI_DOCUMENT, () => true);
+  let h = istoricNou(doc), sel: readonly string[] = ['i'], activa: string | null = null;
+  const ctx: ContextDocument = {
+    istoric: () => h, scrie: (n) => { h = n; }, selectie: () => sel, selecteaza: (ids) => { sel = ids; }, doarCitire: () => false,
+    activeazaFoaie: (id) => { activa = id; },
+  };
+  const feliere = (): FeliereCalculata => ({ doc, comanda: r.comanda, foaie: r.foi[0]!, instanta: r.instante[0]! });
+  // Fără datele ferestrei, nimic.
+  assert.deepEqual(ruleaza(reg, 'document.taie-felii', ctx), { ok: false, motiv: 'motiv.nimic-ales' });
+  // Doar citind, refuzul citirii.
+  assert.deepEqual(ruleaza(reg, 'document.taie-felii', { ...ctx, doarCitire: () => true, feliere }), { ok: false, motiv: 'motiv.doar-citire' });
+  // Documentul schimbat între clic și rulare: refuzat, fără nicio scriere.
+  const hAltul = executa(h, { tip: 'eticheta-foaie', foaie: 'f2', camp: 'nume', vechi: null, nou: { valoare: 'altă' } });
+  assert.deepEqual(ruleaza(reg, 'document.taie-felii', { ...ctx, istoric: () => hAltul, feliere }), { ok: false, motiv: 'editare.felii.motiv.veche' });
+  assert.equal(h.doc, doc);
+  assert.deepEqual(ruleaza(reg, 'document.taie-felii', { ...ctx, feliere }), { ok: true });
+  assert.deepEqual(h.doc.foi.map((f) => f.stoc.grosime), [8, 8, 8, 4, 3]);
+  assert.equal(activa, r.foi[0]);
+  assert.deepEqual(sel, [r.instante[0]]);
+  assert.equal(r.instante.length, r.felii.length);
+  // Un singur pas de anulare.
+  assert.deepEqual({ ...anuleaza(h).doc, rev: doc.rev }, doc);
 });
