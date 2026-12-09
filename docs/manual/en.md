@@ -1153,6 +1153,9 @@ outside the outline, on its diagonal, in the same places on every sheet, and are
 (the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
 model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.
 A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
+A slice looks like its own part: on the drawing board, shaded only within its window (what is below its bottom is flat, what is
+above it sits at the face of the board), and in the 3D view, **Model** shows it with the top at the face of its board and at most
+as deep as its thickness; the relief analysis (heights, slopes, numbers) is also of its window.
 
 ## Relief from an image
 %% capitol: relief

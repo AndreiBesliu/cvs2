@@ -1125,7 +1125,9 @@ conturul o desprinde. Găurile de centrare stau în afara conturului, pe diagona
 se găuresc înaintea conturului, cu freza lui (diametrul, între al frezei și dublul lui): cu foile puse una peste alta pe
 dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui (anularea îl aduce înapoi). Feliile se taie
 și se lipesc de jos în sus: felia de jos e prima. O felie nu se mai feliază, iar o schimbare a modelului nu reface feliile:
-se taie din nou în felii din modelul întreg.
+se taie din nou în felii din modelul întreg. O felie se vede ca piesa ei: pe planșă, umbrită doar pe fereastra ei (ce e sub
+fundul ei e plat, ce e peste ea, la fața plăcii), iar în vederea 3D, **Modelul** o arată cu vârful la fața plăcii ei și cu
+adâncimea cel mult cât grosimea ei; analiza reliefului (înălțimile, pantele, numerele) e tot a ferestrei ei.
 
 ## Relieful din imagine
 %% capitol: relief

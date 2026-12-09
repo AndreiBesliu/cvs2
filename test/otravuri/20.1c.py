@@ -50,8 +50,8 @@ o('P01', CM, '    const cp = Math.max(c.celula, Math.max(cutie.marime[0], cutie.
   'nucleu', 'previzualizarea la celula care se taie (grila mare)')
 o('P02', CM, '    const cp = Math.max(c.celula, Math.max(cutie.marime[0], cutie.marime[1]) / LATURA_PREVIZ);',
   '    const cp = Math.max(cutie.marime[0], cutie.marime[1]) / LATURA_PREVIZ;', 'nucleu', 'o celulă cerută mai mare e ignorată')
-o('P03', CM, "      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(f.v) },",
-  "      raspuns: { tip: 'previzualizare', ok: true, nx: f.nx, ny: f.ny, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(f.v) },",
+o('P03', CM, "      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(v) },",
+  "      raspuns: { tip: 'previzualizare', ok: true, nx: f.nx, ny: f.ny, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(v) },",
   'nucleu', 'grila spusă e a previzualizării, nu a tăierii')
 o('P04', CM, "  if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };",
   "  if (rauG !== null && c.tip === 'camp') return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };", 'nucleu',

@@ -4,6 +4,7 @@
  * umbrit). Fără stare între cereri (ADR 0015): primește octeții dalelor și întoarce octeți; ce se arată e citit din dalele
  * cuantizate, deci e exact ce se salvează și ce se taie (§2).
  */
+import { aplicaFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 import { compune, type Mod } from '../relief/compunere.ts';
 import { adancimePng, citestePng, scriePngGri16 } from '../relief/png16.ts';
 import { asezaPeGrila } from '../relief/asezare.ts';
@@ -156,6 +157,8 @@ export type CerereRelief =
     readonly straturi: readonly StratDeDesenat[];
     /** Ce se desenează în locul umbririi (ADR 0325 §6, felia 19.1↑i): harta înălțimilor sau a pantelor; lipsă, umbrirea. */
     readonly harta?: HartaDesen;
+    /** Felia reliefului (ADR 0394 §4, felia 21.C↑c-3): desenul și Z-ul, pe fereastra ei z′; lipsă, compusul întreg. */
+    readonly felie?: FereastraFelie;
   }
   | {
     /** Numerele analizei (ADR 0325 §6, felia 19.1↑i): pe compusul întreg, cu pragul pantei (grade) sau fără. */
@@ -163,6 +166,8 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly straturi: readonly StratDeDesenat[];
     readonly prag: number | null;
+    /** Felia reliefului (felia 21.C↑c-3): numerele, pe fereastra ei z′. */
+    readonly felie?: FereastraFelie;
   }
   | {
     /**
@@ -173,6 +178,8 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly k: number;
     readonly straturi: readonly StratDeDesenat[];
     readonly dale: readonly number[];
+    /** Felia reliefului (felia 21.C↑c-3): fiecare dală, pe fereastra ei z′. */
+    readonly felie?: FereastraFelie;
   }
   | {
     /**
@@ -508,6 +515,7 @@ function desen(c: Extract<CerereRelief, { tip: 'desen' }>): DesenRelief | RefuzR
   if (rau) return rau;
   const compus = compusCerere(c);
   if (!(compus instanceof Float32Array)) return compus;
+  if (c.felie) aplicaFelie(compus, c.felie);
   const k = factorReducere(c.nx, c.ny), z = intervalZ(compus);
   // Pantele se socotesc pe compusul întreg (maximul pe bloc); umbrirea și înălțimile, pe grila redusă.
   if (c.harta?.fel === 'pante') return { ok: true, tip: 'desen', z, umbrit: hartaPante(compus, c.nx, c.ny, c.celula, k, c.harta.prag), k };
@@ -523,6 +531,7 @@ function analiza(c: Extract<CerereRelief, { tip: 'analiza' }>): AnalizaRelief | 
   if (!Array.isArray(straturi)) return straturi;
   // Compusul pornește de la planul zero (fără goluri); aria plină e a celulelor acoperite de cel puțin un strat vizibil.
   const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);
+  if (c.felie) aplicaFelie(compus, c.felie);
   for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
   return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperire) };
 }
@@ -554,7 +563,7 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
       else lipsa.add(e);
     }
     if (lipsa.size === 0) {
-      dale.push(dalaModel(index, straturi, Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA), Math.min(LATURA_DALA, c.ny - tj * LATURA_DALA), c.k, t));
+      dale.push(dalaModel(index, straturi, Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA), Math.min(LATURA_DALA, c.ny - tj * LATURA_DALA), c.k, t, c.felie));
     }
   }
   if (lipsa.size > 0) return { ok: false, cod: 'dale-lipsa', detaliu: [...lipsa].join(',') };

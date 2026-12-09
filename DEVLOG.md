@@ -20624,7 +20624,7 @@ cu porțile verzi. După el, unesc 21.B↑d, e și reparațiile împreună.”
 model, numărul din ⌈vârf / t⌉ și sus_K ≥ vârf.” și „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
 obicei.”
 
-**Started:** 09.12 13:40. **Completed:** 09.12 14:30.
+**Started:** 09.12 12:50. **Completed:** 09.12 14:03.
 
 - **Oracolul:** `judecaPlan` judecă planul pe proprietăți (jos 0, lipite, sus_K = vârf, lemn în fiecare felie, ⌈vârf / t⌉ sau
   n felii), nu-l reface; `judecaFelii` ia vârful din model. Pe oracolul de dinainte, planul scurt (36 + 5e-10 în felii de 18)
@@ -20637,3 +20637,20 @@ obicei.”
   verificări, deci oracolul a rămas fără redundanță); ancorele lui `21.C-a.py` (16 / 16), `21.C-c1.py` (25 / 25) și `17.D-d3.py`
   (7 / 7, P02), mutate.
 - **Mărimea:** pornirea și totalul, neschimbate (116,1; 1 141,0 / 1 200).
+
+## 2026-12-09 — 21.C↑c-3: vederile pe z′ ale unei felii (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.”
+
+**Started:** 09.12 14:03. **Completed:** 09.12 14:25.
+
+- **Fereastra feliei** în `src/model/fereastraFelie.ts`: o cer și workerele vederilor, fără conturul feliei.
+- **Relieful:** desenul (umbrirea, înălțimile, pantele, Z-ul), analiza și dalele modelului din vederea 3D, pe fereastra z′;
+  cheile desenului și ale dalelor țin felia; cererile spre worker, pure.
+- **Modelul 3D:** previzualizarea de pe planșă pe fereastră (golul, transparent); cheia și cererea țin felia; în vederea 3D,
+  textura câmpului ferestrei.
+- **Probele, întâi, văzute căzând:** unitare (workerul, cheile, cererile, câmpul ferestrei) și e2e („Modelul” arată 15 mm
+  întreg, 6 și 3 pe felii; pe codul de dinainte, 15 pe felie).
+- **Otrăvurile:** `21.C-c3.py`, 15 / 15; ancorele mutate (A09–A11, I32, M14, P03), prinse din nou.
+- **Mărimea:** pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,5 / 1 200).

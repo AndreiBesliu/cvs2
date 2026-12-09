@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asezareRelief, cheieDesen, desenePeCheie, desenPentru, imaginiReliefuri, pragFinisare, reliefuriFoaie } from '../../src/app/reliefDesen.ts';
-import { cuPlafon } from '../../src/app/reliefDesenCalcul.ts';
+import { cerereAnaliza, cerereDesen, cuPlafon } from '../../src/app/reliefDesenCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document, type FormaRelief, type Matrice } from '../../src/model/document.ts';
 
 const H = 'a'.repeat(64);
@@ -57,6 +57,9 @@ test('reliefurile foii: fiecare instanță, cu matricea ei; cheia desenului țin
   assert.equal(cheieDesen(F), cheieDesen({ ...F, straturi: [{ ...F.straturi[0]!, nume: 'alt nume', id: 's9' }] }), 'numele și id-ul stratului nu schimbă desenul');
   assert.notEqual(cheieDesen(F), cheieDesen({ ...F, straturi: [{ ...F.straturi[0]!, vizibil: false }] }));
   assert.notEqual(cheieDesen(F), cheieDesen({ ...F, celula: 0.2 }));
+  // O felie (ADR 0394 §4, felia 21.C↑c-3) se desenează pe fereastra ei: altă felie, alt desen.
+  assert.notEqual(cheieDesen(F), cheieDesen({ ...F, felie: { jos: 0, sus: 2 } }));
+  assert.notEqual(cheieDesen({ ...F, felie: { jos: 0, sus: 2 } }), cheieDesen({ ...F, felie: { jos: 2, sus: 4 } }));
   assert.deepEqual(reliefuriFoaie({ ...doc, piese: [{ ...doc.piese[0]!, radacina: { tip: 'grup', id: 'g', matrice: I, copii: [] } }] }, 0), []);
 });
 
@@ -149,4 +152,12 @@ test('desenul arătat: cel cu harta lui, altfel unul al aceleiași grile (planș
   const z = desenePeCheie(new Map([[u.imagine, vechi], [p.imagine, nou]]), [p]);
   assert.equal(z.get(p.cheie), nou);
   assert.equal(desenePeCheie(new Map([[u.imagine, vechi]]), [p]).get(p.cheie), vechi);
+});
+
+test('cererile spre worker (felia 21.C↑c-3): desenul și analiza unei felii poartă fereastra ei; fără felie, nimic în plus', () => {
+  const felie = { jos: 1, sus: 3 };
+  assert.deepEqual(cerereDesen({ ...F, felie }, [], null), { tip: 'desen', nx: 400, ny: 200, celula: 0.1, straturi: [], felie });
+  assert.deepEqual(cerereDesen(F, [], { fel: 'inaltimi' }), { tip: 'desen', nx: 400, ny: 200, celula: 0.1, straturi: [], harta: { fel: 'inaltimi' } });
+  assert.deepEqual(cerereAnaliza({ ...F, felie }, [], 35), { tip: 'analiza', nx: 400, ny: 200, celula: 0.1, straturi: [], prag: 35, felie });
+  assert.equal('felie' in cerereAnaliza(F, [], null), false);
 });

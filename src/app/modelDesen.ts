@@ -17,9 +17,9 @@ export type { DesenModel } from './modelDesenCalcul.ts';
 /** Un model pe foaie: id-ul lui în lume, forma, cheia desenului și matricea elementului. */
 export type ModelPeFoaie = { readonly id: string; readonly forma: FormaModel; readonly cheie: string; readonly matrice: Matrice };
 
-/** Cheia desenului unui model: rețeaua, așezarea și celula (mărimea vine din ele). */
+/** Cheia desenului unui model: rețeaua, așezarea și celula (mărimea vine din ele) și felia (umbrită pe fereastra ei, felia 21.C↑c-3). */
 export function cheieModel(f: FormaModel): string {
-  return JSON.stringify([f.retea, f.asezare, f.celula]);
+  return JSON.stringify(f.felie ? [f.retea, f.asezare, f.celula, [f.felie.jos, f.felie.sus]] : [f.retea, f.asezare, f.celula]);
 }
 
 /** Modelele foii `indexFoaie`, în ordinea elementelor (fără niciunul: lista goală). */

@@ -117,7 +117,8 @@ copiate.
 | 21.C↑b | Câmpul `felie` în document (schema nouă, cu numărul cerut), în lucrare (relieful și modelul), oracolul documentului, corpusul de aur; programul pe oracolul simulării |
 | 21.C↑c-1 | Comenzile feliilor, pure: foile, piesele, operațiile, conturul cu urechile; stiva pe oracolul 3D |
 | 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
-| 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza” |
+| 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, analiza reliefului |
+| 21.C↑c-4 | „Unde nu ajunge freza” pe o felie (ascunsul pe fereastră cere intervalele de aer pe coloană, o cerere nouă a workerului modelului) |
 | 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
 
 ### Implementarea
@@ -203,6 +204,19 @@ copiate.
   e verificarea (grosimea ultimei felii decurge din el), iar după număr, grosimile egale (numărul decurge din ele). Ancorele lui
   `21.C-a.py` (16 / 16), `21.C-c1.py` (25 / 25) și `17.D-d3.py` (7 / 7; P02, VOID din 21.C↑a), mutate pe codul de acum.
   Pornirea și totalul, neschimbate (116,1; 1 141,0 / 1 200).
+- **21.C↑c-3** (09.12): vederile pe z′. Fereastra feliei stă acum în `src/model/fereastraFelie.ts` (`zFelie`, `fereastraFelie`,
+  `aplicaFelie`; `src/cam/felii.ts` o reexportă): o cer și workerele vederilor, fără conturul feliei. **Relieful:** workerul
+  reliefului pune fereastra pe compus înaintea reducerii, la desen (umbrirea, înălțimile, pantele și Z-ul), la analiză (numerele)
+  și la dalele modelului din vederea 3D (`dalaModel`, cu felia); cheia desenului (`cheieDesen`) și cheile dalelor (`cheiModel`) țin
+  felia, deci o altă felie nu refolosește desenul întregului; cererile spre worker sunt pure (`cerereDesen`, `cerereAnaliza`).
+  **Modelul 3D:** previzualizarea de pe planșă umbrește fereastra pe celulele cu rețea (golul rămâne gol, deci transparent), cu
+  cheia desenului (`cheieModel`) și cererea (`cererePreviz`) care țin felia; în vederea 3D, textura e a câmpului ferestrei
+  (`campFelie`, ca `reliefElement` al CAM-ului: fără rețea, 0). Probele întâi, văzute căzând: workerul pe hârtie (dalele, desenul,
+  hărțile, Z-ul, numerele, previzualizarea), cheile, cererile, câmpul ferestrei, iar e2e (`felii.spec.ts`), „Modelul” arată 15 mm
+  pe semisfera întreagă, 6 pe felia de jos și 3 pe cea de sus (pe codul de dinainte, 15 pe felie). Otrăvurile `21.C-c3.py`,
+  15 / 15 (14 unitare și una în browser), plus martorul; ancorele mutate (`21.C-a.py` A09–A11, `19.1i.py` I32, `20.1c-7.py` M14,
+  `20.1c.py` P03), prinse din nou. Pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB
+  (1 141,5 / 1 200). „Unde nu ajunge freza” pe o felie rămâne 21.C↑c-4.
 
 ## Întrebările (cu recomandarea în față)
 

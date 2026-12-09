@@ -629,6 +629,10 @@
       "ro": "Conturile clienților: contul în aplicație, adus din etapa 14",
       "en": "Customer accounts: the account in the app, brought forward from stage 14"
     },
+    "148084e2eef0922a": {
+      "ro": "Vederile pe z′ ale unei felii",
+      "en": "The z′ views of a slice"
+    },
     "14c18e16b0a78a0c": {
       "ro": "Fereastra extensiei și senderul prin `HostApi`",
       "en": "The extension window and the sender through `HostApi`"
@@ -3864,6 +3868,10 @@
     "8949677fbf53e5ae": {
       "ro": "Desenul foii active și foaia pe scurt pe fiecare proiect",
       "en": "The drawing of the active sheet and the sheet in short on each project"
+    },
+    "89a90f942a44a905": {
+      "ro": "**Vederile pe z′ ale unei felii** (ADR 0394 §4; „Unde nu ajunge freza” pe o felie e felia următoare, 21.C↑c-4). Fereastra feliei stă în `src/model/fereastraFelie.ts` (o cer și workerele vederilor, fără conturul feliei). **Relieful:** workerul pune fereastra pe compus la desen (umbrirea, înălțimile, pantele, Z-ul), la analiză și la dalele modelului din vederea 3D; cheile desenului și ale dalelor țin felia; cererile spre worker, pure. **Modelul 3D:** previzualizarea de pe planșă umbrește fereastra (golul rămâne transparent), cu cheia și cererea care țin felia; în vederea 3D, textura câmpului ferestrei, ca în CAM. Probele întâi, văzute căzând (unitare: workerul pe hârtie, cheile, cererile, câmpul ferestrei; e2e: „Modelul” arată 15 mm pe semisfera întreagă, 6 și 3 pe felii, iar pe codul de dinainte, 15 pe felie). Otrăvurile `21.C-c3.py`, 15 / 15, plus martorul; ancorele mutate (`21.C-a.py` A09–A11, `19.1i.py` I32, `20.1c-7.py` M14, `20.1c.py` P03), prinse din nou. Pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,5 / 1 200).",
+      "en": "**The z′ views of a slice** (ADR 0394 §4; “Where the bit can't reach” on a slice is the next slice, 21.C↑c-4). The slice window lives in `src/model/fereastraFelie.ts` (the view workers ask for it too, without the slice outline). **Relief:** the worker applies the window to the composite when drawing (shading, heights, slopes, Z), in the analysis and in the model tiles of the 3D view; the drawing and tile keys include the slice; the requests to the worker are pure. **3D model:** the preview on the board shades the window (the empty part stays transparent), with a key and request that include the slice; in the 3D view, the texture of the window field, as in CAM. Tests first, seen failing (unit: the worker on paper, the keys, the requests, the window field; e2e: “Model” shows 15 mm on the whole hemisphere, 6 and 3 on slices, and on the previous code, 15 on a slice). Poisons `21.C-c3.py`, 15 / 15, plus the control; the anchors moved (`21.C-a.py` A09–A11, `19.1i.py` I32, `20.1c-7.py` M14, `20.1c.py` P03), caught again. Startup unchanged (116.1; with the door and the Workshop 123.1 / 125), total +0.5 kB (1 141.5 / 1 200)."
     },
     "89ee77330a573300": {
       "ro": "Jurnalul de erori pe server (ADR 0039): funcțiile `cncvs2` pe test, fără să le atingă pe cele vechi; `errorLogs` grupat pe amprentă, cu aparițiile; `logServerError` care nu aruncă; `logClientError` cu App Check și plafon. Regulile noi probate pe emulator, nepublicate (3.3). 12 teste pe emulator, 12 sabotaje prinse (după ce martorul a arătat un eșec fals al instrumentului). **Pe test:** 401 fără App Check și cu un token nesemnat. Publicarea a cerut două reparații: excluderile ancorate (`/src`) și recrearea callable-ului (invocarea publică se pune doar la creare).",

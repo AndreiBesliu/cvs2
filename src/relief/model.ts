@@ -4,6 +4,7 @@
  * planșă), cu Z-ul dalei pe celulele ei întregi. Dalele se compun una câte una, iar k împarte latura dalei, deci compusul
  * întreg redus e chiar dalele lui puse una lângă alta: o dală schimbată se calculează și se urcă singură.
  */
+import { aplicaFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 import { compune, type Mod } from './compunere.ts';
 import { citeste, type Dala } from './dala.ts';
 import { CELULE_DALA, LATURA_DALA } from './grila.ts';
@@ -22,13 +23,15 @@ export type TampoaneModel = { readonly straturi: Array<Float32Array<ArrayBuffer>
 
 /**
  * Dala `index` a modelului, din dalele straturilor vizibile ale aceleiași poziții (în ordine, de jos în sus); `la` × `lb`
- * celulele ei din grilă (mai puține pe marginea de sus și din dreapta).
+ * celulele ei din grilă (mai puține pe marginea de sus și din dreapta). Pe o felie (ADR 0394 §4, felia 21.C↑c-3), compusul
+ * trece întâi prin fereastra ei, z′, ca grila pe care o taie CAM-ul.
  */
 export function dalaModel(
   index: number, straturi: ReadonlyArray<{ readonly mod: Mod; readonly dala: Dala }>, la: number, lb: number, k: number,
-  t: TampoaneModel = { straturi: [], compus: new Float32Array(CELULE_DALA) },
+  t: TampoaneModel = { straturi: [], compus: new Float32Array(CELULE_DALA) }, felie?: FereastraFelie,
 ): DalaModel {
   const c = compusDala(straturi, t);
+  if (felie) aplicaFelie(c, felie);
   let min = Infinity, max = -Infinity;
   for (let b = 0; b < lb; b++) {
     for (let a = b * LATURA_DALA, sf = a + la; a < sf; a++) {

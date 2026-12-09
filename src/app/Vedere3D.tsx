@@ -13,7 +13,7 @@ import { descriere } from './descriereElement.ts';
 import { incarcaModel, type DalaModel, type ModelIncarcat, type StocareModel } from './modelRelief.ts';
 import { campModelVedere } from './campuriModel.ts';
 import { ModelAnulat } from '../jobs/bazinModel.ts';
-import { aceleasiModele, deIncarcat, texturaCampModel } from './modelVedere3d.ts';
+import { aceleasiModele, campFelie, deIncarcat, texturaCampModel } from './modelVedere3d.ts';
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
@@ -834,7 +834,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       });
       return;
     }
-    const x = texturaCampModel(c.camp, s, g?.maxim || 4096);
+    // O felie (ADR 0394 §4, felia 21.C↑c-3): textura ferestrei ei z′, ca grila pe care o taie CAM-ul.
+    const x = texturaCampModel(campFelie(c.camp, f.felie), s, g?.maxim || 4096);
     ms.set(slot, {
       forma: f, nx: c.camp.nx, ny: c.camp.ny, celula: f.celula, s, lipsa: false, k: x.k, chei: ['camp'], w: x.w, h: x.h, tx: 1, z: x.z,
       min: Float32Array.of(x.jos), max: Float32Array.of(x.varf), varf: x.varf, adanc: x.varf - x.jos,

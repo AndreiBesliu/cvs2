@@ -11,6 +11,7 @@ def o(id, fis, vechi, nou, set, ce):
 
 F = 'src/cam/felii.ts'
 Z = 'src/io/feliiZ.ts'
+FF = 'src/model/fereastraFelie.ts'
 
 o('A00', F, 'export const MAX_FELII = 100;', 'export const MAX_FELII = 100;\nconst NEFOLOSIT_A = 1;', 'u', 'martorul (trebuie să scape)')
 o('A01', F, '  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 ? varf : (k + 1) * t });',
@@ -30,11 +31,11 @@ o('A06', F, "    while (n * t + EPS_FELIE <= varf) if (++n > MAX_FELII) return {
 o('A07', F, "  if (n > MAX_FELII) return { ok: false, motiv: 'prea-multe' };\n", '', 'u', 'fără plafonul feliilor după număr')
 o('A08', F, "  if (!(varf >= EPS_FELIE) || !Number.isFinite(varf)) return { ok: false, motiv: 'varf' };", "  if (!(varf >= 0)) return { ok: false, motiv: 'varf' };",
   'u', 'un model fără înălțime feliat')
-o('A09', F, '    r[c] = v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '    r[c] = v === v ? Math.min(v, f.sus) - f.jos : 0;', 'u',
+o('A09', FF, '  return v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '  return v === v ? Math.min(v, f.sus) - f.jos : 0;', 'u',
   'fereastra fără podea (sub fundul feliei, negativ)')
-o('A10', F, '    r[c] = v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '    r[c] = v === v ? Math.max(v, f.jos) - f.jos : 0;', 'u',
+o('A10', FF, '  return v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '  return v === v ? Math.max(v, f.jos) - f.jos : 0;', 'u',
   'fereastra fără tavan (felia taie și ce e deasupra ei)')
-o('A11', F, '    r[c] = v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '    r[c] = Math.min(Math.max(v, f.jos), f.sus) - f.jos;', 'u',
+o('A11', FF, '  return v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '  return Math.min(Math.max(v, f.jos), f.sus) - f.jos;', 'u',
   'o celulă fără model dă NaN')
 o('A12', F, '  return contururiPrag(g, f.jos + EPS_FELIE);', '  return contururiPrag(g, f.jos);', 'u',
   'urma feliei cuprinde și terasa de pe fundul ei')

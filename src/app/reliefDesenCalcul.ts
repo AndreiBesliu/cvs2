@@ -4,7 +4,7 @@
  * lui (ADR 0325 §1, felia 19.1↑c).
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
-import type { HartaDesen } from '../jobs/calculRelief.ts';
+import type { CerereRelief, HartaDesen } from '../jobs/calculRelief.ts';
 import type { FormaRelief } from '../model/document.ts';
 import type { NumereAnaliza } from '../relief/analiza.ts';
 import type { Umbrit } from '../relief/umbrire.ts';
@@ -16,6 +16,24 @@ export type DesenFacut = { readonly umbrit: Umbrit; readonly z: { readonly min: 
 
 /** Câte desene se țin: fiecare are cel mult 2048² px (16 MB). */
 export const DESENE_TINUTE = 12;
+
+type Straturi = Extract<CerereRelief, { tip: 'desen' }>['straturi'];
+
+/**
+ * Pură: cererea desenului pentru workerul reliefului; o felie (ADR 0394 §4, felia 21.C↑c-3) se desenează pe fereastra ei z′.
+ */
+export function cerereDesen(f: FormaRelief, straturi: Straturi, harta: HartaDesen | null): Extract<CerereRelief, { tip: 'desen' }> {
+  return { tip: 'desen', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(harta ? { harta } : {}), ...felieCerere(f) };
+}
+
+/** Pură: cererea numerelor analizei; pe o felie, ale ferestrei ei z′ (felia 21.C↑c-3). */
+export function cerereAnaliza(f: FormaRelief, straturi: Straturi, prag: number | null): Extract<CerereRelief, { tip: 'analiza' }> {
+  return { tip: 'analiza', nx: f.nx, ny: f.ny, celula: f.celula, straturi, prag, ...felieCerere(f) };
+}
+
+function felieCerere(f: FormaRelief): { readonly felie?: { readonly jos: number; readonly sus: number } } {
+  return f.felie ? { felie: { jos: f.felie.jos, sus: f.felie.sus } } : {};
+}
 
 /** Straturile vizibile ale reliefului, citite din browser (cele din formă, refăcute din rețetă), ori null dacă unul lipsește. */
 async function straturiVizibile(f: FormaRelief) {
@@ -37,7 +55,7 @@ async function straturiVizibile(f: FormaRelief) {
 export async function deseneazaRelief(f: FormaRelief, harta: HartaDesen | null = null): Promise<DesenFacut | null> {
   const straturi = await straturiVizibile(f);
   if (!straturi) return null;
-  const r = await reliefInBazin({ tip: 'desen', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(harta ? { harta } : {}) }, { transfera: true });
+  const r = await reliefInBazin(cerereDesen(f, straturi, harta), { transfera: true });
   return r.ok && r.tip === 'desen' ? { umbrit: r.umbrit, z: r.z } : null;
 }
 
@@ -45,7 +63,7 @@ export async function deseneazaRelief(f: FormaRelief, harta: HartaDesen | null =
 export async function analizeazaRelief(f: FormaRelief, prag: number | null): Promise<NumereAnaliza | null> {
   const straturi = await straturiVizibile(f);
   if (!straturi) return null;
-  const r = await reliefInBazin({ tip: 'analiza', nx: f.nx, ny: f.ny, celula: f.celula, straturi, prag }, { transfera: true });
+  const r = await reliefInBazin(cerereAnaliza(f, straturi, prag), { transfera: true });
   return r.ok && r.tip === 'analiza' ? r.numere : null;
 }
 

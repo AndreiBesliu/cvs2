@@ -14,6 +14,9 @@
 import type { Contur } from '../geom/conturBaza.ts';
 import { contururiPrag, type GrilaZ } from '../io/feliiZ.ts';
 
+/** Fereastra unei felii stă în `src/model/fereastraFelie.ts` (o cer și vederile, fără conturul de aici). */
+export { fereastraFelie } from '../model/fereastraFelie.ts';
+
 export type Felie = { readonly jos: number; readonly sus: number };
 export type CerereFelii = { readonly fel: 'grosime'; readonly grosime: number } | { readonly fel: 'numar'; readonly numar: number };
 export type MotivFelii = 'varf' | 'grosime' | 'numar' | 'prea-multe';
@@ -45,16 +48,6 @@ export function planFelii(varf: number, c: CerereFelii): PlanFelii {
   const felii: Felie[] = [];
   for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 ? varf : (k + 1) * t });
   return { ok: true, felii };
-}
-
-/** Ce rămâne de tăiat în felie, celulă cu celulă, de la fundul ei (0 fără model). */
-export function fereastraFelie(z: ArrayLike<number>, f: Felie): Float64Array {
-  const r = new Float64Array(z.length);
-  for (let c = 0; c < z.length; c++) {
-    const v = z[c]!;
-    r[c] = v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;
-  }
-  return r;
 }
 
 /** Urma feliei pe grilă (contururi închise, par-impar, după matricea grilei). */
