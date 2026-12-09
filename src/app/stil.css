@@ -4917,6 +4917,12 @@ main h1 {
   gap: var(--sp-1) var(--sp-2);
 }
 
+/* Eticheta rândului își ține cuvântul: cu coloana ei `minmax(0, 1fr)`, o valoare lată (legătura cu butonul ei, câmpul textului)
+   o strângea la zero și o acoperea (auditul cotelor, felia 10.4↑o). Valoarea ia restul și se rupe pe rânduri. */
+.prop-cota .prop-rand {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
 .prop-cota-valoare output {
   font-variant-numeric: tabular-nums;
 }

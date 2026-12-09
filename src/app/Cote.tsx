@@ -55,6 +55,9 @@ import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 
 /** Felurile din bara uneltei, în ordine. */
+/** Fâșia de jos a zonei ținută de sfatul uneltei (`top: zona.h - 44`, cu rândul lui și o margine). */
+const REZERVA_SFAT = 48;
+
 export const FELURI_UNEALTA = ['automata', 'orizontala', 'verticala', 'aliniata', 'lant', 'baza', 'raza', 'diametru', 'unghi', 'masoara'] as const;
 export type FelUnealta = (typeof FELURI_UNEALTA)[number];
 
@@ -407,7 +410,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const radacina = useRef<HTMLDivElement | null>(null);
   // Cipurile măsurii rămân în zona liberă a pânzei, nu sub panouri (butoanele lor trebuie să se poată apăsa).
   const cipMasura = useRef<HTMLSpanElement | null>(null), cipColt = useRef<HTMLSpanElement | null>(null);
-  useInZona(cipMasura);
+  // Sfatul uneltei stă jos în zonă (44 px de la margine, un rând): cipul măsurii rămâne deasupra lui (felia 10.4↑o).
+  useInZona(cipMasura, REZERVA_SFAT);
   useInZona(cipColt);
 
   // D (felul de pornire, după setare) sau M (Măsoară): o cerere nouă a editorului.
