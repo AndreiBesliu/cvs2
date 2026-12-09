@@ -43,6 +43,6 @@ o('B12', M, "  return { ok: true, doc: { ...doc, schema: 43 } };", "  return { o
   'u', 'migrarea schimbă și altceva decât numărul')
 
 SETURI = {
-    'u': ['test/unit/document.v43.oracol.test.ts', 'test/unit/felii.lucrare.test.ts'],
+    'u': ['test/unit/document.v43.oracol.test.ts', 'test/unit/felii.lucrare.test.ts', 'test/unit/documente.aur.test.ts'],
 }
 E2E = []
