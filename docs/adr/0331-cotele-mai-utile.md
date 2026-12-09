@@ -6,6 +6,7 @@ canalul `cote`), după auditul din aceeași zi (`docs/linii/audit-cote.md`).
   fie chiar mai util si mai user friendly”.
 - **Completează:** ADR 0330 (cotele pe desen, legate de formă, pe foaie, fără să ajungă în program), 0052 și 0240
   (mânerele, ancora, scalarea pe o axă), 0053 (forma parametrică editată din panou), 0050 și 0055 (lipirea).
+- **Schița**, cu capturile și întrebările: <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>.
 - **Codul:** frecările fără decizie sunt deja în felia 10.4↑o (audit, constatările 1–3). Restul pornește la răspunsurile de
   mai jos.
 
@@ -124,5 +125,5 @@ Fără decizie, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec
 - **Etichetele panoului cotei ținute** (`.prop-cota .prop-rand`, `src/app/stil.css`), iar câmpul textului nu mai iese din
   panou (`border-box`).
 
-Otrăvurile sunt în `test/otravuri/10.4o.py`. Documentul nu se schimbă (v42), nimic nu ajunge pe server, iar pornirea
+Otrăvurile sunt în `test/otravuri/10.4o.py`, 7 / 7. Documentul nu se schimbă (v42), nimic nu ajunge pe server, iar pornirea
 rămâne neatinsă (CSS-ul cotelor e în bucata lor; `inZona.ts` și `stil.css` cu câțiva octeți).

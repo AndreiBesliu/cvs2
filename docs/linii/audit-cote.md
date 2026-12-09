@@ -18,7 +18,7 @@
   - **Pentru fiecare flux:** câți pași cere, ce nu se găsește, ce nu se vede, unde greșește omul și ce mesaje lipsesc.
 - **Comparația:** funcțională, cu practica din CAD și CAM (AutoCAD, Fusion, VCarve / Aspire, LibreCAD), fără interfață sau
   texte copiate.
-- **Capturile** constatărilor sunt în schița pentru owner (mai jos).
+- **Schița pentru owner** (capturile înainte și după, machetele propunerilor, întrebările): <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>.
 
 ## Pe scurt
 

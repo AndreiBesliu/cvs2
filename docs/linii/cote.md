@@ -161,7 +161,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   0331–0339. **Auditul:** `docs/linii/audit-cote.md` (în aplicația construită, cu Playwright, la 1280 px și pe telefon, în ambele
   limbi și cu fontul lat; scripturile în `.tmp/audit/`, doar local). **ADR 0331, propus**, cu cinci întrebări: cota
   conducătoare, distanțele vii, ordinea cotelor, cotele de poziție (v43, de cerut sesiunii principale), aria și perimetrul,
-  numele felului în bară. **10.4↑o gata pe ramură:** frecările fără decizie (bara selecției ascunsă în unealta Cote, cipul
+  numele felului în bară; schița: <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>. **10.4↑o gata pe ramură:** frecările fără decizie (bara selecției ascunsă în unealta Cote, cipul
   Măsoară deasupra sfatului, etichetele panoului cotei). **Urmează:** răspunsurile owner-ului la ADR 0331.
 
 ## Deciziile owner-ului
