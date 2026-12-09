@@ -20500,3 +20500,11 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
   otrăvuri care mută modelul fără să schimbe cotele treceau de proba veche, acum sunt prinse.
 - **Fraza:** „în spatele pivotului” („behind the pivot”), nu „în față”: brațul se întinde spre pinionul din spate.
 - Otrăvurile `3.Yb-2.py`, 5 / 5. Easy 3Draw 18.69.0; aplicația, neschimbată.
+
+## 2026-12-09 — Sesiunea principală: frezele și cotele, repornite (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu frezele si ce mai este la cote. dar la cote chiar vreau sa dezvoltam mai departe sistemul,
+vreau sa fie chiar mai util si mai user friendly”. **Started:** 09.12. **Completed:** 09.12, 09:11.
+
+- Frezele: cuvântul de continuare, cu ordinea recomandată (21.B↑c-2 nit, reliefurile, planșa, rândul 105).
+- Cotele: sesiunea liniei, repornită pe `wip/10.4-cote-o`, cu auditul, ADR 0331 și schița întâi.
