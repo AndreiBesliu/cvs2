@@ -194,7 +194,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **21.B↑d** (09.12, răspunsul 5a): prea îngustul și pe reliefurile cu finisare; grila de lucru din workerul reliefului
   (cererea `maxim`), restul din workerul CAM. **Pe relief, freza rămâne în mm adevărați și celula e cea de pe foaie** (Z-ul nu se
   scalează cu piesa); la model, freza se împarte la scară. Doar roșul; un relief fără finisare nu intră la judecat.
-- **Urmează:** harta pe planșă (§6), dacă încape în pornire; apoi rândul 105 (ADR nou, din 0394–0399). Ocolirea, doar ADR-ul.
+  **21.B↑e** (09.12): harta pe planșă, cu același comutator (și în panou). **Judecata unui model stă o singură dată, în
+  `judecaModel`** (vederea 3D și planșa); o schimbare a ei se probează pe amândouă. Desenul planșei ia codurile și culorile
+  din `inaccesibileCulori.ts`, nu din `inaccesibileCalcul.ts` (acela aduce CAM-ul).
+- **Urmează:** rândul 105 (ADR nou, din 0394–0399). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

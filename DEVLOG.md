@@ -20517,3 +20517,15 @@ căzând pe o otravă.”
 - **Ce se vede:** doar roșul, pe relieful cu finisare; un relief fără finisare n-are comutator.
 - **Probele:** pe hârtie (groapa pătrată la scara 1 și 2, fanta între praguri), față de `reduceMaxim`, e2e pe relieful de probă.
 - **Otrăvurile:** `21.B-d.py`, 17 / 17, cu martorul scăpat (D02, D05, D09 scoase ca echivalente).
+
+## 2026-12-09 — 21.B↑e: „Unde nu ajunge freza” pe planșă (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a treia din ordinea ei: „Harta pe planșă (§6), dacă încape în pornire. Pornirea cu
+ușa și cu Atelierul e la 122,9 / 125 kB; spune cât adaugă.”
+
+**Started:** 09.12 09:42. **Completed:** 09.12 10:05.
+
+- **Același comutator**, și în panou (Modelul; la relief, doar cu o finisare): masca pe planșă, la 70 %, peste imagine.
+- **Judecata**, comună cu vederea 3D (`judecaModel`, nou; `judecaRelief`), la cerere, cu latura cel mult 1 024.
+- **Mărimea:** pornirea neschimbată (116,0); cu ușa și cu Atelierul 123,0 / 125 (+0,1, numele bucăților); totalul +3,0 kB.
+- **Otrăvurile:** `21.B-e.py`, 20 / 20, plus martorul; ancorele 21.B↑c…d mutate pe codul de acum.
