@@ -191,7 +191,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   numărul T și instanțele, iar proba e2e exportă și cu analiza pornită; frezele benzii vin din lista de judecat, nu din mască.
   **21.B↑c-3** (09.12, recenzia 48098117286): vederea numără măștile socotite (`data-masti-socotite`); proba cere că alt T și
   „+1” nu socotesc o mască nouă. **O schimbare a cheii măștii din `Vedere3D.tsx` se probează pe numărătoare, nu pe bandă.**
-- **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
+  **21.B↑d** (09.12, răspunsul 5a): prea îngustul și pe reliefurile cu finisare; grila de lucru din workerul reliefului
+  (cererea `maxim`), restul din workerul CAM. **Pe relief, freza rămâne în mm adevărați și celula e cea de pe foaie** (Z-ul nu se
+  scalează cu piesa); la model, freza se împarte la scară. Doar roșul; un relief fără finisare nu intră la judecat.
+- **Urmează:** harta pe planșă (§6), dacă încape în pornire; apoi rândul 105 (ADR nou, din 0394–0399). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

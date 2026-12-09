@@ -159,18 +159,19 @@ test('restul ținut: a doua cerere nu mai citește baza; fără freze, nimic; da
   assert.equal(b.citiri, citite, 'din memorie');
   assert.ok(unu !== null && unu !== 'lipsa' && doi !== null && doi !== 'lipsa');
   assert.deepEqual(Array.from(doi.v), Array.from(unu.v));
-  // Altă celulă pe foaie (altă scară): alt rest, nu cel ținut.
-  const alt = await neajunsRelief(f, 2 * C, [BILA], b, bandaInProces);
-  assert.ok(alt !== null && alt !== 'lipsa');
-  assert.notEqual(alt.q, unu.q, 'altă grilă de lucru');
-  assert.ok(b.citiri > citite, 'citită din nou');
-  // Altă celulă cu aceeași grilă de lucru (q = 2 la 0,5 și la 0,6 mm, cu R = 10): tot alt rest, nu cel ținut.
+  // Altă celulă cu aceeași grilă de lucru (q = 2 la 0,5 și la 0,6 mm, cu R = 10): tot alt rest, nu cel ținut
+  // (întâi, cât în memorie e încă restul de la 0,5 mm).
   const c6 = 0.6, q6 = factorLucru(N, N, c6, BILA.raza);
   assert.equal(q6, unu.q);
   const sase = await neajunsRelief(f, c6, [BILA], b, bandaInProces);
   if (sase === null || sase === 'lipsa') assert.fail(String(sase));
   const lucru = reduceMaxim(compusIntreg(ss, N, N), N, N, q6);
   assert.deepEqual(Array.from(sase.v), [...restPur(lucru.z, lucru.nx, lucru.ny, q6 * c6, BILA)]);
+  // Altă celulă pe foaie (altă scară): alt rest, nu cel ținut.
+  const alt = await neajunsRelief(f, 2 * C, [BILA], b, bandaInProces);
+  assert.ok(alt !== null && alt !== 'lipsa');
+  assert.notEqual(alt.q, unu.q, 'altă grilă de lucru');
+  assert.ok(b.citiri > citite, 'citită din nou');
   assert.equal(await neajunsRelief(f, C, [], b, bandaInProces), null);
   assert.equal(await judecaRelief({ forma: f, s: 1, freze: [] }, 1, b, bandaInProces), null);
   golesteMemoriaInaccesibile();
