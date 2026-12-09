@@ -20576,7 +20576,7 @@ căzând pe o otravă.”
 - Probele întâi: `cote.conducere.test.ts` (9, dus-întors prin scalarea și mutarea adevărate), `cote.conducere.spec.ts` (4).
 - Calculul în `src/model/coteConducere.ts`; câmpul peste cifră în `Cote.tsx`; „Schimbă valoarea…” în panou; aplicarea prin
   `document.muta-instantele` / `document.transforma`, cu selecția dată de cotă. ADR 0331 acceptat; manualul.
-- Completed: probele 9 / 9 și 4 / 4; otrăvurile `10.4r`.
+- Completed: probele 9 / 9 și 4 / 4; otrăvurile `10.4r` 13 / 13.
 
 ## 2026-12-09 — Sesiunea principală: unirile 187–190 (Model: Claude Opus 5.5)
 

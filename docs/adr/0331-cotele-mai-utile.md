@@ -149,5 +149,5 @@ dată de cotă (`selectie` în contextul acțiunii), deci fiecare e un singur pa
 citit, plăcuțele, piesa pusă de mai multe ori).
 
 Probele: `test/unit/cote.conducere.test.ts` (dus-întors: valoarea citită din documentul schimbat e cea scrisă, capătul
-întâi pe loc; refuzurile; forma rotită) și `test/e2e/cote.conducere.spec.ts` (4). Otrăvurile: `test/otravuri/10.4r.py`.
+întâi pe loc; refuzurile; forma rotită) și `test/e2e/cote.conducere.spec.ts` (4). Otrăvurile: `test/otravuri/10.4r.py`, 13 / 13.
 Documentul nu se schimbă (v42), nimic pe server; totul stă în bucata cotelor, plus câteva rânduri în editare și panou.
