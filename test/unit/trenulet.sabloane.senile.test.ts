@@ -134,9 +134,23 @@ test('macaraua pe șenile: totul prins, fără ciocniri; șenilele închise pe p
     aproape(ys[1]! - ys[0]!, h.ecartament, 1e-6, `${ce}: mijloacele șenilelor`);
     const zc = C[0]![2];
     for (const c of C) aproape(c[2], zc, 1e-6, `${ce}: pinioanele, la aceeași înălțime`);
-    // solul (cea mai de jos piesă) e la SOL sub axe, iar vârful brațului și pivotul, cât spun cotele deasupra lui
+    // solul (cea mai de jos piesă) e la SOL sub axe
     const sol = Math.min(...g.piese.map((p, i) => jos(T[i]!, fa(p.def).tri)));
     aproape(zc - sol, SOL, 1e-6, `${ce}: solul sub axe`);
+    // pivotul și vârful brațului, măsurate pe plasă, ca la „macara”: prima și ultima gaură a grinzii (gura stă pe axa găurii),
+    // față de sol, deci o piesă a macaralei sau a șasiului mutată fără cote noi se vede aici (3.Yb-2, recenzia 48051544058)
+    const ig = g.piese.findIndex(p => p.def.tip === 'grinda'), guri = fa(g.piese[ig]!.def).prinderi.filter(p => p.fel === 'gauraStift');
+    const prima = aplica(T[ig]!, guri[0]!.p), ultima = aplica(T[ig]!, guri[2 * (brat - 1)]!.p);
+    aproape(prima[2] - sol, h.pivot, 1e-6, `${ce}: pivotul pe plasă, de la sol`);
+    aproape(ultima[2] - sol, h.varf, 1e-6, `${ce}: vârful brațului pe plasă, de la sol`);
+    // brațul se întinde spre +x: în convenția motorului, spre spate (pinionul din față e pe axul de la x mic, unde stă și
+    // stâlpul, pe al doilea știft), deci vârful e cu raza în spatele pivotului
+    aproape(ultima[0] - prima[0], h.raza, 1e-6, `${ce}: vârful brațului, cu raza spre spate`);
+    assert.ok(prima[0] - xs[0]! < xs[1]! - prima[0], `${ce}: stâlpul, spre pinionul din față`);
+    // fulia: pe axa ultimei găuri a brațului (mijlocul ei, din axa plasei)
+    const iF = g.piese.findIndex(p => p.def.tip === 'fulie'), cF = fa(g.piese[iF]!.def);
+    const f = aplica(T[iF]!, [cF.ax![0]!, cF.ax![1]!, cF.dim[2]! / 2]);
+    aproape(Math.hypot(f[0] - ultima[0], f[2] - ultima[2]), 0, 1e-6, `${ce}: fulia, pe axa ultimei găuri`);
     // fiecare șenilă: n zale, fiecare cu bolțul pe raza R a unui pinion de pe partea ei sau pe o ramură dreaptă (deasupra sau
     // dedesubt, între axe), iar clema fiecăreia pe bolțul următoarei; a ultimei, pe bolțul primei (bucla se închide)
     const zale = g.piese.flatMap((p, i) => (p.def.tip === 'senila' && (p.def.piesa ?? 'zala') === 'zala' ? [i] : []));
