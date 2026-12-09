@@ -38,6 +38,17 @@ copiate.
 - **Stiva:** feliile k = 1…K, de jos în sus, cu jos₁ = 0 (baza modelului), sus_k = jos_{k+1}, sus_K ≥ vârful. Lipite una peste
   alta, fiecare la jos_k, dau modelul: pe fiecare celulă, înălțimea stivei e clamp(z, 0, sus_K), exact (proprietatea pe care o
   probează oracolul, §5).
+- **Ce e exact și ce nu** (precizarea din 09.12, recenzia lui 21.C↑c-1): exactă e **suprafața din care lucrează operațiile**,
+  z′: stiva lui z′ dă clamp(z, 0, sus_K) pe fiecare celulă. **Piesa tăiată nu e exactă:**
+  - **pielea** p (§3) rămâne la fundul fiecărei felii, deci unde jos_k < z < jos_k + p, felia tăiată iese la jos_k + p: la
+    fiecare îmbinare, o treaptă de cel mult p (0,5 mm implicit) peste model; lângă ea, bila finisării nu ajunge pe perete nici
+    pe R · (1 − cos θ) deasupra pielii (θ, panta peretelui), ca la orice perete coborât până la o podea;
+  - **restul e al CAM-ului**, ca la modelul tăiat dintr-o bucată: creasta finisării, câmpul conservativ pe celula lui (pe un
+    perete abrupt, până la ~0,9 mm peste model la celula de 0,5 mm), zonele în care freza nu ajunge (ADR 0393);
+  - **conturul** stă pe izolinia de 1 µm, interpolată pe celulă, cu colțul modelului teșit pe jumătatea celulei.
+
+  Lipite, feliile tăiate nu intră în model (afară de fațetele rețelei) și nu ies peste programul aceluiași model tăiat dintr-o
+  bucată, cu aceleași freze, afară de treapta pielii.
 
 ### §2 Feliile în document
 
@@ -76,6 +87,13 @@ copiate.
 - **Lucrarea, pe oracolul simulării:** programul fiecărei felii, simulat pe placa ei, apoi stiva lor față de model, în
   toleranța finisării (creasta), cu pielea la fund; niciodată mai adânc decât pasul pe trecere; niciodată sub fundul plăcii,
   afară de conturul prin foaie. Fără `felie`, programul de azi, octet cu octet (corpusul și aurul plăcii 18).
+- **Cât primește oracolul** (precizarea din 09.12, recenzia lui 21.C↑c-1), pe semisfera de probă (R = 20, celula 0,5, bila
+  Ø6, pielea 0,5): (i) stiva simulată nu intră sub model mai mult de 0,06 mm, pe normală (fațetele rețelei); (ii) nu iese peste
+  programul semisferei tăiate dintr-o bucată, cu aceleași freze, mai mult de 1e-6 mm; la (ii) nu se judecă punctele de lângă
+  fundul unei felii, unde z − jos < p + R · (1 − cos θ) (treapta pielii, cel mult p, plus colțul bilei); (iii) pe o singură
+  felie, trecerea cea mai joasă a finisării stă cel mult 0,5 mm peste felia exactă, max(cl, −(t − p)) (câmpul conservativ pe
+  celula de 0,25 mm iese cu până la ~0,37 mm). Cât iese CAM-ul peste model (creasta, câmpul conservativ) nu e al feliilor:
+  oracolul nu-l mărginește aici, îl compară cu martorul tăiat dintr-o bucată.
 - **Fereastra și piesele:** e2e (o semisferă de 40 mm din foi de 18: trei felii, 18 / 18 / 4), cu foile, contururile, planul zero.
 
 ### §6 Ce nu se face acum

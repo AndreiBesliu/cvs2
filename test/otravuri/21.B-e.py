@@ -20,8 +20,8 @@ o('E01', P, '    const rand = h - 1 - j;', '    const rand = j;', 'u', 'rânduri
 o('E02', P, '  [MASCA.ascuns, CULOARE_ASCUNS], [MASCA.ingust, CULOARE_PESTE],', '  [MASCA.ascuns, CULOARE_NEJUDECAT], [MASCA.ingust, CULOARE_PESTE],', 'u',
   'ascunsul cu culoarea nejudecatului')
 o('E03', P, '      if (!c) continue;', '      if (!c) { p[4 * ((h - 1 - j) * w + i) + 3] = 255; continue; }', 'u', 'o celulă fără cod, opacă (neagră)')
-o('E04', P, '  return { cheie, w, h, L: w * k * celula, H: h * k * celula, rgba: rgbaInaccesibil(m, w, h) };',
-  '  return { cheie, w, h, L: w * celula, H: h * celula, rgba: rgbaInaccesibil(m, w, h) };', 'u', 'mărimea pe foaie fără factorul k')
+o('E04', P, '  return { cheie, w, h, L: w * k * celula, H: h * k * celula, rgba: rgbaInaccesibil(m, w, h),',
+  '  return { cheie, w, h, L: w * celula, H: h * celula, rgba: rgbaInaccesibil(m, w, h),', 'u', 'mărimea pe foaie fără factorul k')
 o('E05', P, '  if (!ceva) return null;\n', '', 'u', 'o mască goală tot desenată')
 o('E06', P, '      opacitate: OPACITATE_INACCESIBIL, octeti: null,', '      opacitate: 1, octeti: null,', 'u', 'harta opacă (umbrirea nu se mai vede)')
 o('E07', P, "      ...(a.oglindita ? { oglindita: true } : {}), cuSelectia: true,", '      cuSelectia: true,', 'u', 'oglinda elementului pierdută')
@@ -38,9 +38,9 @@ o('F01', F, '    onImagini(m.length === 0 && x.length === 0 ? r : [...r, ...m, .
   'harta nu ajunge pe planșă')
 o('F02', K, '      const m = mascaPlansa(cheie, j.m, Math.ceil(f.nx / k), Math.ceil(f.ny / k), k, f.celula);',
   '      const m = mascaPlansa(cheie, j.m, Math.ceil(f.nx / k), Math.ceil(f.ny / k), k, f.celula * 2);', 'e2e', 'relieful: masca de două ori mai mare')
-o('F03', K, '    const m = mascaPlansa(cheie, j.m, j.w, j.h, j.k, x.r.forma.celula);', '    const m = mascaPlansa(cheie, j.m, j.w, j.h, j.k, x.r.forma.celula * 2);', 'e2e',
+o('F03', K, '    const m = mascaModelPlansa(cheie, j, x.r.forma.celula);', '    const m = mascaModelPlansa(cheie, j, x.r.forma.celula * 2);', 'e2e',
   'modelul: masca de două ori mai mare')
-o('F04', PP, "            {piesa.operatii.some((o) => o.tip === 'finisare' && o.noduri.includes(id)) && <BifaInaccesibil />}", '            <BifaInaccesibil />',
+o('F04', PP, "            {reliefCuFinisareJudecata(piesa, id) && <BifaInaccesibil relief />}", '            <BifaInaccesibil relief />',
   'e2e', 'comutatorul și pe un relief fără finisare')
 o('F05', PP, '      <input type="checkbox" data-camp="inaccesibil" checked={pornit} onChange={(e) => { scrieInaccesibil(e.target.checked); }} />',
   '      <input type="checkbox" data-camp="inaccesibil" checked={pornit} onChange={() => {}} />', 'e2e', 'comutatorul din panou nu schimbă nimic')

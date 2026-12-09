@@ -3162,9 +3162,10 @@ blocks (the deepest point of each), and the status in the corner says so.
   twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
   show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
-  finishing cutter can't fit into; a relief with no finishing has nothing to show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
+  finishing cutter can't fit into; a relief with no finishing (or only with a profile cutter) has nothing to show. If a relief's
+  layers or a model's mesh are missing from the browser, the band names which. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
   browser; the export, the toolpath and the simulation don't change. **On the sheet:** the same switch is also in the
-  **Properties** panel (the **3D model** section; on a relief, only with a finishing), as the “Where the cutter cannot reach
+  **Properties** panel (the **3D model** section; on a relief, only with a finishing that isn't with a profile cutter), as the “Where the cutter cannot reach
   (on the sheet and in the 3D view)” box; when on, the same colours show on the sheet too, slightly transparent, over the
   picture of the model or the relief. The numbers stay here, under the buttons.
 

@@ -346,6 +346,7 @@ export const enCarcasa = {
   'prop.felii.motiv.plafon': 'The document would go over 1,000 sheets.',
   'prop.inaccesibil': 'Where the cutter cannot reach (on the sheet and in the 3D view)',
   'prop.inaccesibil.titlu': 'Colours what is left uncut: purple, hidden from above; red, too narrow for the finishing cutter; grey, not judged. The same switch as on the 3D view’s band.',
+  'prop.inaccesibil.titlu-relief': 'Colours what is left uncut on the relief: red, too narrow for the finishing cutter. The same switch as on the 3D view’s band.',
   'prop.relief': 'Relief',
   'prop.relief.marime': 'Size',
   'prop.relief.celula': 'Cell',

@@ -213,6 +213,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   feliilor intră în `pregateste`, nu în fereastră. **Câmpul elementului îl aduce `grilaDeFeliat` (`src/app/feliiGrila.ts`):** la
   relief, grila de lucru la factorul 1 (rândul 0 jos, ca a CAM-ului). Găurile de centrare sunt cercuri ale piesei feliei, găurite
   cu freza conturului; locul lor se judecă pe foaie (`matriceInstanta`).
+  **21.B↑e-2** (09.12): reparațiile recenziilor lui 21.B↑d și 21.B↑e. **Banda zonelor inaccesibile o spune `partiBanda`
+  (`inaccesibileCalcul.ts`, pură):** doar ce s-a judecat; un fel nou de lipsă sau de parte intră acolo, cu proba lui. **Semnul
+  locurilor de pe planșă ține cheia câmpului** (`semnLocuri`, cu `cheieRelief` din `src/app/cheieRelief.ts` și `cheieModel`):
+  un câmp nou care schimbă compusul sau câmpul intră în cheie, nu în semn. **O mască a planșei cu alți pixeli la aceeași cheie
+  cere altă `sursa`** (pânza decodează doar o sursă nouă).
 - **Urmează:** 21.C↑c-3 (vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza”), apoi d (fișa
   plăcii). Ocolirea, doar ADR-ul.
 

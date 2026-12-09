@@ -79,7 +79,12 @@ discretizării și golurile care nu se văd în lemn.
 - **Numerele**, pe bandă: aria ascunsă și volumul ascuns, aria prea îngustă și freza judecată („T2 · bilă Ø6”), aria nejudecată;
   „Se socotește…” cât lucrează workerele.
 - **Ținut în browser** (`cncvs2.model3d-inaccesibil`, `v: 1`), ca analiza reliefului: o vedere, nu ceva din proiect.
-- **Pe planșă** (din 21.B↑e): același comutator, arătat și în panou (secțiunea Modelul; la un relief, doar cu o finisare).
+- **Pe un relief** (precizarea din 21.B↑e-2): doar roșul, deci titlul comutatorului și al bifei din panou vorbesc doar de el
+  (fără violet și gri), iar grupul de pe bandă e „Analiza reliefului” când pe foaie sunt doar reliefuri. Banda spune doar ce
+  s-a judecat: fără „Nimic ascuns de sus” pe un relief (n-are ascuns) și nici pe un model cu rețeaua lipsă (ascunsul nu s-a
+  citit); ce lipsește din browser se spune pe nume, rețeaua unui model sau straturile unui relief (`partiBanda`).
+- **Pe planșă** (din 21.B↑e): același comutator, arătat și în panou (secțiunea Modelul; la un relief, doar cu o finisare care
+  se judecă, adică nu cu o freză-profil, ca `frezeInaccesibil`).
   Pornit, culorile stau și pe planșă, peste imaginea modelului sau a reliefului (umbrită ori harta aleasă), la 70 %, ca
   umbrirea să se vadă dedesubt. Masca e aceeași cu a vederii 3D (`judecaModel`, `judecaRelief`, din aceeași memorie), redusă
   cât latura să fie cel mult 1 024 (ca previzualizarea modelului). Numerele rămân pe banda vederii 3D.
@@ -116,6 +121,7 @@ discretizării și golurile care nu se văd în lemn.
 | 21.B↑c-3 | Recenzia 48098117286: proba că un T nou pe aceeași freză (și o instanță nouă) nu socotește o mască nouă |
 | 21.B↑d | Prea îngustul pe reliefuri (§6, răspunsul 5a): grila de lucru din workerul reliefului, restul din workerul CAM, masca pe textura reliefului |
 | 21.B↑e | Harta pe planșă (§4, §6): același comutator, și în panou; masca peste imaginea modelului sau a reliefului, la 70 %; nimic în pornire |
+| 21.B↑e-2 | Recenziile 48269304487 și 48274127672: banda pe un relief (lipsa pe nume, fără ascuns), titlul și grupul reliefului; semnul scurt al locurilor, masca veche scoasă la o judecată căzută, sursa măștii fără ascuns, bifa doar cu o finisare care se judecă |
 
 ## Întrebările (cu recomandarea în față)
 
@@ -132,7 +138,7 @@ discretizării și golurile care nu se văd în lemn.
    în lista hărților reliefului (doar pentru reliefuri). **Implementat: a**, cu culorile la 70 % peste imagine (alternativa:
    opace, ca în vederea 3D).
 
-## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3, 21.B↑d, 21.B↑e)
+## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3, 21.B↑d, 21.B↑e, 21.B↑e-2)
 
 - **21.B↑a** (08.12): ascunsul, pur (`src/model3d/ascunse.ts`): pe fiecare coloană, prin centrul celulei câmpului, trecerile prin
   triunghiuri, cu regula marginii exactă (`orient2d` din `robust-predicates`: un centru pe o muchie se socotește doar pe o parte,
@@ -215,6 +221,24 @@ discretizării și golurile care nu se văd în lemn.
     roșu), cu culoarea așteptată socotită din cea de dedesubt (0,7 · culoarea + 0,3 · dedesubt, la câteva unități); comutatorul
     e cel al vederii 3D; oprit, planșa e ca înainte; la un relief fără finisare, comutatorul lipsește din panou. Otrăvurile
     `21.B-e.py`, 20 / 20, plus martorul.
+- **21.B↑e-2** (09.12), reparațiile recenziilor lui 21.B↑d (48269304487) și 21.B↑e (48274127672):
+  - **Banda pe un relief (important):** cu straturile reliefului lipsă, banda spunea „Nimic ascuns de sus · Fără finisare: doar
+    ascunsul · rețeaua unui model lipsește din acest browser”. Acum `partiBanda` (pură, `inaccesibileCalcul.ts`) spune doar ce
+    s-a judecat: ascunsul doar cât s-a citit la un model, „doar ascunsul” doar cât ascunsul s-a citit și nicio freză nu s-a
+    judecat, apoi prea îngustul, pasul, nejudecatul și lipsa, pe nume (`lipsa-retea`, `lipsa-relief`). Cu straturile lipsă:
+    „Straturile unui relief lipsesc din acest browser”. Masca ținută a vederii știe dacă are ascunsul (`faraAscuns`).
+  - **Titlul și grupul pe un relief:** cu doar reliefuri de judecat, butonul spune doar roșul, iar grupul e „Analiza
+    reliefului”; la fel bifa din panou, la un relief. Comentariul de lângă comutator spune și relieful.
+  - **Planșa:** semnul locurilor (`semnLocuri`) ține cheia câmpului (`cheieRelief`, mutată într-un modul mic, și `cheieModel`),
+    nu toată forma (o rețetă mare nu se mai serializează la fiecare desen); o judecată căzută scoate masca veche de pe planșă
+    și se scrie în jurnal (`aduMasti`); masca socotită fără ascuns (rețeaua lipsă) are sursa ei (`…:fara-ascuns`), deci pânza o
+    decodează din nou când rețeaua vine; bifa din panou, la un relief, doar cu o finisare care se judecă
+    (`reliefCuFinisareJudecata`: nu cu o freză-profil).
+  - **Probele, întâi, văzute căzând pe codul de dinainte:** e2e pe relieful de probă cu straturile șterse (banda, titlul,
+    grupul), titlul bifei din panou; unitare pentru banda (relief lipsă, relief judecat, model fără finisare, model cu rețeaua
+    lipsă), semnul (o rețetă de 4 000 de puncte nu intră; alt nume, același semn; altă hartă, alt semn), judecata căzută (masca
+    scoasă; anularea și oprirea nu ating nimic), sursa măștii fără ascuns și bifa (freza-profil, alt relief, degroșarea).
+  - **Mărimea:** pornirea neschimbată (cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,0 / 1 200).
 
 ## Consecințe
 

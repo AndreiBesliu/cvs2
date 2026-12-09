@@ -48,15 +48,15 @@ o('D13', M, "    numere: numereInaccesibil(x.forma.nx, x.forma.ny, c, null, rest
 o('D14', C, "    const fr = frezeInaccesibil(doc, r.piesa, r.nod, 1, indexFoaie);", "    const fr = frezeInaccesibil(doc, r.piesa, r.nod, r.matrice ? Math.sqrt(Math.abs(r.matrice.a * r.matrice.d - r.matrice.b * r.matrice.c)) : 1, indexFoaie);", 'u',
   'freza reliefului împărțită la scară, ca la model')
 o('D15', C, "    if (fr.freze.length === 0) return [];\n", '', 'u', 'un relief fără finisare intră la judecat')
-o('D16', C, "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;",
+o('D16', 'src/app/cheieRelief.ts', "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;",
   "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.map((x) => [x.mod, x.dale])])}`;", 'u', 'cheia ține și straturile ascunse')
-o('D17', C, "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;",
+o('D17', 'src/app/cheieRelief.ts', "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;",
   "  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [x.dale] : []))])}`;", 'u', 'cheia fără modul straturilor')
 o('D18', C, "    if (r.fel !== 'model' && r.fel !== 'relief') continue;", "    if (r.fel !== 'model') continue;", 'u', 'reliefurile sărite (ca înainte)')
 
 o('F01', V, "        const x = acum.current.inaccesibil ? masti.current.get(r.slot) : undefined;",
   "        const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;", 'e2e', 'masca nu se desenează pe relief')
-o('F02', V, "            continue;\n          }\n          ({ m, numere, pas } = j);\n        } else {", "            continue;\n          }\n          ({ m, pas } = j);\n          numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 };\n        } else {", 'e2e',
+o('F02', V, "          ({ m, numere, pas } = j);\n          faraAscuns = true;", "          ({ m, pas } = j);\n          numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 };\n          faraAscuns = true;", 'e2e',
   'numerele reliefului lipsă de pe bandă')
 
 SETURI = {

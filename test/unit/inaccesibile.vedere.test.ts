@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document, FormaModel } from '../../src/model/document.ts';
 import {
-  cheieDeJudecat, frezeInaccesibil, insumeazaInaccesibil, MASCA, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type NumereInaccesibil, type RestLucru,
+  cheieDeJudecat, frezeInaccesibil, insumeazaInaccesibil, MASCA, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, partiBanda, type NumereInaccesibil,
+  type RestLucru,
 } from '../../src/app/inaccesibileCalcul.ts';
 import { NEJUDECAT } from '../../src/model3d/ascunse.ts';
 
@@ -119,4 +120,36 @@ test('numerele însumate: fiecare model de câte ori e pus; frezele o dată; pas
   assert.deepEqual(s.vazute, [bila, plata]);
   assert.equal(s.pas, 1);
   assert.deepEqual(insumeazaInaccesibil([]), { numere: { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 }, vazute: [], pas: null });
+});
+
+// Banda (felia 21.B↑e-2, recenzia lui 21.B↑d): spune doar ce s-a judecat. Un relief n-are ascuns, deci fără „Nimic ascuns de
+// sus”; ce lipsește din browser se spune pe nume (straturile unui relief, rețeaua unui model), nu ca rețeaua unui model.
+const ZERO: NumereInaccesibil = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 };
+const BILA = { numar: 2, diametru: 6, forma: 'bila' as const };
+const banda = (b: Partial<Parameters<typeof partiBanda>[0]>): string[] =>
+  partiBanda({ numere: ZERO, vazute: [], pas: null, ascuns: false, lipsaRetea: false, lipsaRelief: false, ...b }).map((p) => p.fel);
+
+test('banda: un relief cu straturile lipsă spune doar că lipsesc, fără ascuns și fără rețea', () => {
+  assert.deepEqual(banda({ lipsaRelief: true }), ['lipsa-relief']);
+  assert.deepEqual(banda({ lipsaRetea: true }), ['lipsa-retea']);
+  assert.deepEqual(banda({ lipsaRelief: true, lipsaRetea: true }), ['lipsa-retea', 'lipsa-relief']);
+});
+
+test('banda: pe un relief judecat, doar prea îngustul (cu pasul); pe un model, și ascunsul', () => {
+  const ingust = { ...ZERO, ariaIngusta: 60 };
+  assert.deepEqual(banda({ numere: ingust, vazute: [BILA], pas: 1 }), ['ingust', 'pas']);
+  assert.deepEqual(banda({ vazute: [BILA], pas: 1 }), ['ingust-nimic', 'pas']);
+  assert.deepEqual(banda({ numere: ingust, vazute: [BILA], pas: 1, ascuns: true }), ['ascuns-nimic', 'ingust', 'pas']);
+  // Un model fără finisare: ascunsul, iar „doar ascunsul” doar cât ascunsul chiar s-a citit.
+  assert.deepEqual(banda({ ascuns: true }), ['ascuns-nimic', 'fara-finisare']);
+  assert.deepEqual(banda({ numere: { ...ZERO, ariaAscunsa: 12, volumAscuns: 3400 }, ascuns: true }), ['ascuns', 'fara-finisare']);
+  // Un model cu rețeaua lipsă și cu finisare: prea îngustul, fără „Nimic ascuns de sus”.
+  assert.deepEqual(banda({ vazute: [BILA], pas: 1, lipsaRetea: true }), ['ingust-nimic', 'pas', 'lipsa-retea']);
+  // Un model și un relief lipsă: ascunsul modelului, apoi lipsa.
+  assert.deepEqual(banda({ ascuns: true, vazute: [BILA], pas: 1, numere: { ...ZERO, ariaNejudecata: 3 }, lipsaRelief: true }),
+    ['ascuns-nimic', 'ingust-nimic', 'pas', 'nejudecat', 'lipsa-relief']);
+  const p = partiBanda({ numere: { ariaAscunsa: 12, volumAscuns: 3400, ariaIngusta: 60, ariaNejudecata: 3 }, vazute: [BILA], pas: 0.5, ascuns: true, lipsaRetea: false, lipsaRelief: false });
+  assert.deepEqual(p, [
+    { fel: 'ascuns', aria: 12, volum: 3400 }, { fel: 'ingust', aria: 60 }, { fel: 'pas', pas: 0.5 }, { fel: 'nejudecat', aria: 3 },
+  ]);
 });

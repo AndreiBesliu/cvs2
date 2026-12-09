@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CULOARE_ASCUNS, CULOARE_NEJUDECAT, MASCA } from '../../src/app/inaccesibileCalcul.ts';
-import { imaginiInaccesibil, locuriPlansa, mascaPlansa, OPACITATE_INACCESIBIL, rgbaInaccesibil, type LocPlansa } from '../../src/app/inaccesibilPlansa.ts';
+import {
+  aduMasti, imaginiInaccesibil, locuriPlansa, mascaModelPlansa, mascaPlansa, OPACITATE_INACCESIBIL, rgbaInaccesibil, semnLocuri, type LocPlansa, type MascaPlansa,
+} from '../../src/app/inaccesibilPlansa.ts';
+import { reliefCuFinisareJudecata } from '../../src/app/inaccesibilTinut.ts';
 import { asezareDreptunghi } from '../../src/app/reliefDesen.ts';
 import { CULOARE_PESTE } from '../../src/relief/analiza.ts';
 import { incarca } from '../../src/model/incarcare.ts';
-import type { Matrice } from '../../src/model/document.ts';
+import type { FormaModel, FormaRelief, Matrice, Operatie } from '../../src/model/document.ts';
 
 /**
  * Harta zonelor inaccesibile pe planșă (ADR 0393 §4, felia 21.B↑e), partea pură: culorile măștii (aceleași cu ale vederii 3D),
@@ -113,4 +116,86 @@ test('cheia măștii de pe planșă: câmpul, scara și frezele de calcul; nu nu
   assert.notEqual(cheieMasca({ ...x, freze: [{ ...bila, raza: 10 }] } as X), k, 'altă freză');
   assert.notEqual(cheieMasca({ ...x, cheie: 'model:b' } as X), k, 'alt câmp');
   assert.notEqual(cheiePlansa([x]), cheiePlansa([{ ...x, r: { slot: 'p2/n1' } } as unknown as X]), 'alt loc');
+});
+
+// Recenzia lui 21.B↑e (felia 21.B↑e-2): semnul locurilor, masca veche la o judecată căzută, sursa măștii fără ascuns, bifa din panou.
+
+test('semnul locurilor: scurt, din cheia câmpului (a compusului, a modelului), nu din toată forma', () => {
+  const dale = 'a'.repeat(64);
+  // O rețetă mare (un strat făcut dintr-o formă, ADR 0325 §1): contururile nu fac parte din compus, deci nici din semn.
+  const reteta = { contururi: [Array.from({ length: 4000 }, (_, i) => [i / 10, Math.sin(i)])], profil: 'cupola', inaltime: 3 };
+  const relief = (o: { reteta?: unknown; nume?: string; dale?: string; matrice?: Matrice }): LocPlansa => ({
+    id: 'i1/r', slot: 'p1/r', piesa: 'p1', nod: 'r', matrice: o.matrice ?? ROT, s: 2, fel: 'relief',
+    forma: {
+      tip: 'relief', nx: 10, ny: 10, celula: 0.5,
+      straturi: [{ id: 's', nume: o.nume ?? 'unu', mod: 'aduna', vizibil: true, dale: o.dale ?? dale, ...(o.reteta ? { reteta: o.reteta } : {}) }],
+    } as unknown as FormaRelief,
+  });
+  const k = semnLocuri([relief({})]);
+  assert.ok(semnLocuri([relief({ reteta })]).length < 400, 'rețeta nu intră în semn');
+  assert.equal(semnLocuri([relief({ reteta, nume: 'doi' })]), k, 'alt nume, altă rețetă: același compus, același semn');
+  assert.notEqual(semnLocuri([relief({ dale: 'b'.repeat(64) })]), k, 'altă hartă');
+  assert.notEqual(semnLocuri([relief({ matrice: OGL })]), k, 'alt loc pe foaie');
+  const model = (o: { retea?: string; fisier?: string }): LocPlansa => ({
+    id: 'i1/m', slot: 'p1/m', piesa: 'p1', nod: 'm', matrice: ROT, s: 2, fel: 'model',
+    forma: {
+      tip: 'model', retea: o.retea ?? 'c'.repeat(64), fisier: o.fisier ?? 'vaza.stl', triunghiuri: 12,
+      cutie: [0, 0, 0, 10, 10, 10], asezare: { sus: '+z', rotire: 0, scara: 1 }, celula: 0.5, marime: [10, 10, 10],
+    } as unknown as FormaModel,
+  });
+  const km = semnLocuri([model({})]);
+  assert.equal(semnLocuri([model({ fisier: 'alt.stl' })]), km, 'alt nume de fișier: același câmp');
+  assert.notEqual(semnLocuri([model({ retea: 'd'.repeat(64) })]), km, 'altă rețea');
+});
+
+test('măștile planșei: o judecată căzută scoate masca veche și se scrie în jurnal; o anulare sau o judecată oprită nu ating nimic', async () => {
+  const masca = mascaPlansa('m1', [MASCA.ingust, MASCA.nimic], 2, 1, 2, 0.5);
+  if (masca === null) assert.fail('masca');
+  const veche: ReadonlyMap<string, MascaPlansa> = new Map([['p1/n1', masca]]);
+  const puse: ReadonlyMap<string, MascaPlansa>[] = [], jurnal: unknown[] = [];
+  const pune = (m: ReadonlyMap<string, MascaPlansa>): void => { puse.push(m); };
+  const scrie = (e: unknown): void => { jurnal.push(e); };
+  const ctl = new AbortController(), anulare = new Error('anulat');
+  await aduMasti(Promise.resolve(veche), ctl.signal, pune, scrie, () => false);
+  assert.deepEqual(puse, [veche]);
+  const cazuta = new Error('workerul a căzut');
+  await aduMasti(Promise.reject(cazuta), ctl.signal, pune, scrie, (e) => e === anulare);
+  assert.equal(puse.length, 2);
+  assert.equal(puse[1]!.size, 0, 'după o judecată căzută, nicio mască (nu cea veche)');
+  assert.deepEqual(jurnal, [cazuta]);
+  await aduMasti(Promise.reject(anulare), ctl.signal, pune, scrie, (e) => e === anulare);
+  assert.equal(puse.length, 2, 'anularea nu atinge măștile');
+  ctl.abort();
+  await aduMasti(Promise.reject(cazuta), ctl.signal, pune, scrie, () => false);
+  await aduMasti(Promise.resolve(veche), ctl.signal, pune, scrie, () => false);
+  assert.equal(puse.length, 2, 'o judecată oprită nu atinge măștile');
+  assert.equal(jurnal.length, 1);
+});
+
+test('sursa imaginii: masca fără ascuns (rețeaua lipsă) are altă sursă decât cea întreagă, cu aceeași cheie, ca pânza s-o decodeze din nou', () => {
+  const intreaga = mascaPlansa('m1', [MASCA.ascuns, MASCA.ingust], 2, 1, 2, 0.5), fara = mascaPlansa('m1', [MASCA.nimic, MASCA.ingust], 2, 1, 2, 0.5, true);
+  if (intreaga === null || fara === null) assert.fail('masca');
+  const loc = [{ id: 'i1/e1', slot: 'p1/n1', matrice: ROT }];
+  const a = imaginiInaccesibil(loc, new Map([['p1/n1', intreaga]]))[0]!, b = imaginiInaccesibil(loc, new Map([['p1/n1', fara]]))[0]!;
+  assert.equal(a.sursa, 'inaccesibil:m1');
+  assert.notEqual(b.sursa, a.sursa);
+  // Judecata unui model (`mastiPlansa` o pune prin `mascaModelPlansa`): fără ascuns, marcată; întreagă, nu.
+  const j = { m: [MASCA.nimic, MASCA.ingust], w: 2, h: 1, k: 2 };
+  const fj = mascaModelPlansa('m1', { ...j, lipsa: true }, 0.5), ij = mascaModelPlansa('m1', { ...j, lipsa: false }, 0.5);
+  if (fj === null || ij === null) assert.fail('masca');
+  assert.equal(fj.faraAscuns, true);
+  assert.equal(ij.faraAscuns, undefined);
+  assert.equal(imaginiInaccesibil(loc, new Map([['p1/n1', fj]]))[0]!.sursa, b.sursa);
+  assert.equal(imaginiInaccesibil(loc, new Map([['p1/n1', ij]]))[0]!.sursa, a.sursa);
+});
+
+test('bifa din panou, la un relief: doar cu o finisare care se judecă (nu cu o freză-profil, ca `frezeInaccesibil`)', () => {
+  const op = (forma: unknown, noduri = ['r'], tip = 'finisare'): Operatie => ({ tip, noduri, scula: { numar: 1, diametru: 6, forma } }) as unknown as Operatie;
+  const profil = { tip: 'profil', puncte: [[0, 0], [3, 3]] }, bila = { tip: 'bila' };
+  assert.equal(reliefCuFinisareJudecata({ operatii: [] }, 'r'), false);
+  assert.equal(reliefCuFinisareJudecata({ operatii: [op(bila)] }, 'r'), true);
+  assert.equal(reliefCuFinisareJudecata({ operatii: [op(profil)] }, 'r'), false, 'o freză-profil nu se judecă');
+  assert.equal(reliefCuFinisareJudecata({ operatii: [op(profil), op(bila)] }, 'r'), true);
+  assert.equal(reliefCuFinisareJudecata({ operatii: [op(bila, ['alt'])] }, 'r'), false, 'altă finisare, alt relief');
+  assert.equal(reliefCuFinisareJudecata({ operatii: [op(bila, ['r'], 'degrosare')] }, 'r'), false, 'degroșarea nu se judecă');
 });

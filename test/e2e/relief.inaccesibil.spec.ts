@@ -112,6 +112,8 @@ test('pe un relief cu finisare: piciorul treptei e roșu, restul nu; numerele, p
   expect(ingust).toBeGreaterThanOrEqual(52);
   expect(ingust).toBeLessThanOrEqual(96);
   await expect(cip).toContainText(/Prea îngust pentru T\d+ · bilă Ø6: [\d,]+ mm²/);
+  // Un relief n-are ascuns (felia 21.B↑e-2): banda nu-l pomenește.
+  await expect(cip).not.toContainText('ascuns');
   await expect(p).toHaveAttribute('data-inaccesibil', '1');
   await expect.poll(async () => rosu(await culoareLa(page, xp, yp, -5)), { timeout: 10_000 }).toBe(true);
   expect(rosu(await culoareLa(page, xd, yd, -5)), 'podeaua departe de treaptă').toBe(false);
@@ -135,6 +137,9 @@ test('pe planșă (felia 21.B↑e): comutatorul în panou doar cu o finisare; pi
   await rolFinisare(page);
   const bifa = sectiune.locator('[data-camp="inaccesibil"]');
   await expect(bifa).toHaveCount(1);
+  // Pe un relief, doar roșul (felia 21.B↑e-2): titlul bifei nu vorbește de violet și gri.
+  await expect(bifa.locator('xpath=..')).toHaveAttribute('title',
+    'Colorează ce rămâne netăiat pe relief: roșu, prea îngust pentru freza finisării. Același comutator ca pe banda vederii 3D.');
   const [xp, yp] = foaie(33.5, 16), [xd, yd] = foaie(50, 16), [xs, ys] = foaie(15, 16), [xa, ya] = foaie(70, 16);
   // Întâi imaginea umbrită a reliefului (partea înaltă, alta decât foaia de lângă el).
   await expect.poll(async () => abatere(await culoarePlansa(page, xs, ys), await culoarePlansa(page, xa, ya)), { timeout: 30_000 }).toBeGreaterThan(20);
@@ -148,4 +153,28 @@ test('pe planșă (felia 21.B↑e): comutatorul în panou doar cu o finisare; pi
 
   await bifa.uncheck();
   await expect.poll(async () => abatere(await culoarePlansa(page, xp, yp), subP), { timeout: 10_000 }).toBeLessThan(4);
+});
+
+test('straturile reliefului lipsă (felia 21.B↑e-2): banda spune doar că lipsesc; titlul și grupul, ale reliefului (doar roșul)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  await rolFinisare(page);
+  await page.evaluate(() => new Promise<void>((ok, eroare) => {
+    const r = indexedDB.deleteDatabase('cncvs2-relief');
+    r.onsuccess = () => { ok(); };
+    r.onerror = () => { eroare(r.error); };
+  }));
+  await page.locator('[data-editare="vedere-3d"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  const buton = page.locator('[data-3d="inaccesibil"]');
+  // Pe un relief, doar roșul (ADR 0393 §4): titlul nu vorbește de violet și gri, iar grupul nu e al unui model 3D.
+  await expect(buton).toHaveAttribute('title', 'Colorează pe relief ce rămâne netăiat: roșu, prea îngust pentru freza finisării');
+  await expect(page.getByRole('group', { name: 'Analiza reliefului' })).toHaveCount(1);
+  await buton.click();
+  const cip = page.getByTestId('stare-3d-inacc');
+  await expect(cip).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(cip).toHaveText('Straturile unui relief lipsesc din acest browser');
 });

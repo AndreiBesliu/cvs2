@@ -3051,10 +3051,11 @@ fiecăruia), iar starea din colț o spune.
   **Gri**: ce nu s-a putut judeca (o rețea deschisă). Sub butoane, numerele foii (un model pus de două ori se numără de două ori): aria ascunsă și volumul de sub ea, aria prea
   îngustă și frezele judecate („T2 · bilă Ø6”), pasul la care s-a judecat (o vale mai îngustă decât el nu se vede) și aria
   nejudecată. Fără finisare pe model, se arată doar ascunsul. Pe un **relief** cu finisare, butonul arată doar roșul (un relief
-  n-are ascuns): văile și colțurile în care freza finisării lui nu încape; un relief fără finisare n-are ce arăta. Pragul e
+  n-are ascuns): văile și colțurile în care freza finisării lui nu încape; un relief fără finisare (sau doar cu o freză
+  profilată) n-are ce arăta. Dacă straturile unui relief sau rețeaua unui model lipsesc din browser, banda o spune pe nume. Pragul e
   0,05 mm pe foaie. Calculul se face în fundal, câteva
   secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă. **Pe planșă:** același
-  comutator stă și în panoul **Proprietăți** (secțiunea **Modelul**; la un relief, doar cu o finisare), ca bifa „Unde nu
+  comutator stă și în panoul **Proprietăți** (secțiunea **Modelul**; la un relief, doar cu o finisare care nu e cu o freză profilată), ca bifa „Unde nu
   ajunge freza (pe planșă și în vederea 3D)”; pornit, aceleași culori se văd și pe planșă, puțin transparente, peste imaginea
   modelului sau a reliefului. Numerele rămân aici, sub butoane.
 

@@ -19,7 +19,7 @@ import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
 import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import {
-  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, modeleDeJudecat, type FrezaVazuta,
+  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, modeleDeJudecat, partiBanda, type FrezaVazuta,
   type NumereInaccesibil, type ParteInaccesibil,
 } from './inaccesibileCalcul.ts';
 import { judecaModel, judecaRelief } from './inaccesibileModel.ts';
@@ -103,11 +103,15 @@ type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel
 type MascaModel = {
   readonly cheie: string; readonly forma: FormaModel | FormaRelief; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
   tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly pas: number | null;
+  /** Masca n-are ascunsul: un relief (n-are ascuns) sau un model cu rețeaua lipsă (felia 21.B↑e-2). */
+  readonly faraAscuns: boolean;
 };
 type StareInaccesibil =
   | { readonly fel: 'nimic' | 'calcul' }
   | {
-    readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null; readonly lipsa: boolean;
+    readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null;
+    /** Ascunsul s-a citit la cel puțin un model; lipsește rețeaua unui model, straturile unui relief (felia 21.B↑e-2). */
+    readonly ascuns: boolean; readonly lipsaRetea: boolean; readonly lipsaRelief: boolean;
     /** Câte măști s-au socotit de la montarea vederii (pe bandă, ca `data-masti-socotite`: probele cer că un T nou nu reface nimic). */
     readonly socotite: number;
   }
@@ -881,21 +885,28 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     const ctl = new AbortController();
     void (async () => {
       const parti: ParteInaccesibil[] = [];
-      let lipsa = false;
+      // Ce lipsește din browser se spune pe nume: rețeaua unui model sau straturile unui relief (felia 21.B↑e-2).
+      let ascuns = false, lipsaRetea = false, lipsaRelief = false;
+      const lipsa = (relief: boolean): void => {
+        if (relief) lipsaRelief = true;
+        else lipsaRetea = true;
+      };
       for (const { r, ori, s, cheie: cheieCamp, freze, vazute } of lista) {
         const sm = modele.current.get(r.slot);
         if (!sm) continue;
         if (sm.lipsa || sm.motiv !== undefined || sm.w === 0) {
-          lipsa ||= sm.lipsa;
+          if (sm.lipsa) lipsa(r.fel === 'relief');
           continue;
         }
         const cheie = JSON.stringify([cheieCamp, sm.k, sm.w, sm.h, s, freze]), vechi = masti.current.get(r.slot);
         if (vechi && vechi.cheie === cheie) {
           parti.push({ numere: vechi.numere, ori, vazute, pas: vechi.pas });
+          ascuns ||= !vechi.faraAscuns;
+          if (vechi.faraAscuns && r.fel !== 'relief') lipsaRetea = true;
           continue;
         }
         setStareInacc({ fel: 'calcul' });
-        let m: Float32Array, numere: NumereInaccesibil, pas: number | null;
+        let m: Float32Array, numere: NumereInaccesibil, pas: number | null, faraAscuns: boolean;
         if (r.fel === 'relief') {
           // Relieful (felia 21.B↑d): doar „prea îngust”, pe compusul lui, cu freza în mm adevărați și celula de pe foaie.
           const calc = await import('../ui/actiuniExportCalcul.ts');
@@ -903,32 +914,35 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
           const j = await judecaRelief({ forma: r.forma, s, freze }, sm.k, STOCARE, calc.restulFrezelor, ctl.signal);
           if (ctl.signal.aborted) return;
           if (j === 'lipsa' || j === null) {
-            lipsa ||= j === 'lipsa';
+            if (j === 'lipsa') lipsa(true);
             continue;
           }
           ({ m, numere, pas } = j);
+          faraAscuns = true;
         } else {
           // Modelul: ascunsul și restul, ca pe planșă (`judecaModel`, felia 21.B↑e), la factorul texturii lui.
           const j = await judecaModel({ forma: r.forma, s, freze, cheie: cheieCamp }, () => sm.k,
             async () => (await import('../ui/actiuniExportCalcul.ts')).restulFrezelor, ctl.signal);
           if (ctl.signal.aborted) return;
           if (j === 'lipsa' || j === null) {
-            lipsa ||= j === 'lipsa';
+            if (j === 'lipsa') lipsa(false);
             continue;
           }
-          lipsa ||= j.lipsa;
+          if (j.lipsa) lipsa(false);
           ({ m, numere, pas } = j);
+          faraAscuns = j.lipsa;
         }
         if (m.length !== sm.w * sm.h) throw new Error('masca zonelor inaccesibile are altă mărime decât textura modelului');
         const g = gpu.current;
         if (vechi?.tex) g?.gl.deleteTexture(vechi.tex);
-        const x: MascaModel = { cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null, numere, pas };
+        const x: MascaModel = { cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null, numere, pas, faraAscuns };
         masti.current.set(r.slot, x);
         mastiSocotite.current++;
         parti.push({ numere: x.numere, ori, vazute, pas: x.pas });
+        ascuns ||= !faraAscuns;
         cere();
       }
-      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), lipsa, socotite: mastiSocotite.current });
+      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), ascuns, lipsaRetea, lipsaRelief, socotite: mastiSocotite.current });
       cere();
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ModelAnulat) return;
@@ -1064,24 +1078,26 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     plata: 'editare.3d.inacc.forma.plata', bila: 'editare.3d.inacc.forma.bila', v: 'editare.3d.inacc.forma.v', toroidala: 'editare.3d.inacc.forma.toroidala',
   } as const;
   const arie = (v: number): string => textNumar(Math.round(v * 10) / 10, limba === 'ro');
+  const doarReliefuri = deJudecat.every((x) => x.r.fel === 'relief');
   const textInacc = taiat || !inaccesibil || deJudecat.length === 0 ? null
     : stareInacc.fel === 'calcul' ? t('editare.3d.inacc.calcul')
       : stareInacc.fel === 'eroare' ? t('editare.3d.inacc.eroare', { motiv: stareInacc.motiv })
         : stareInacc.fel === 'gata' ? (() => {
-          const n = stareInacc.numere, freze = stareInacc.vazute.map((f) => t('editare.3d.inacc.freza', {
+          const freze = stareInacc.vazute.map((f) => t('editare.3d.inacc.freza', {
             numar: f.numar, forma: t(FORMA_INACC[f.forma]), diametru: nr(f.diametru),
           })).join(', ');
-          const parti = [
-            n.ariaAscunsa > 0
-              ? t('editare.3d.inacc.ascuns', { aria: arie(n.ariaAscunsa), volum: textNumar(Math.round(n.volumAscuns / 10) / 100, limba === 'ro') })
-              : t('editare.3d.inacc.ascuns-nimic'),
-            stareInacc.vazute.length === 0 ? t('editare.3d.inacc.fara-finisare')
-              : n.ariaIngusta > 0 ? t('editare.3d.inacc.ingust', { freze, aria: arie(n.ariaIngusta) }) : t('editare.3d.inacc.ingust-nimic', { freze }),
-          ];
-          if (stareInacc.pas !== null) parti.push(t('editare.3d.inacc.pas', { pas: nr(stareInacc.pas) }));
-          if (n.ariaNejudecata > 0) parti.push(t('editare.3d.inacc.nejudecat', { aria: arie(n.ariaNejudecata) }));
-          if (stareInacc.lipsa) parti.push(t('editare.3d.inacc.lipsa'));
-          return parti.join(' · ');
+          // Doar ce s-a judecat (felia 21.B↑e-2): pe un relief, fără ascuns; ce lipsește din browser, pe nume.
+          const text = partiBanda(stareInacc).map((p) => {
+            switch (p.fel) {
+              case 'ascuns': return t('editare.3d.inacc.ascuns', { aria: arie(p.aria), volum: textNumar(Math.round(p.volum / 10) / 100, limba === 'ro') });
+              case 'ingust': return t('editare.3d.inacc.ingust', { freze, aria: arie(p.aria) });
+              case 'ingust-nimic': return t('editare.3d.inacc.ingust-nimic', { freze });
+              case 'nejudecat': return t('editare.3d.inacc.nejudecat', { aria: arie(p.aria) });
+              case 'pas': return t('editare.3d.inacc.pas', { pas: nr(p.pas) });
+              default: return t(`editare.3d.inacc.${p.fel}`);
+            }
+          }).join(' · ');
+          return text === '' ? null : text.charAt(0).toLocaleUpperCase(limba) + text.slice(1);
         })() : null;
 
   return (
@@ -1168,11 +1184,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
             </button>
           </span>
         ) : null}
-        {/* „Unde nu ajunge freza” (ADR 0393 §4): doar pe „Modelul”, cu un model 3D pe foaie. */}
+        {/* „Unde nu ajunge freza” (ADR 0393 §4, §6): doar pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie. Pe
+            reliefuri singure, titlul spune doar roșul (un relief n-are ascuns, deci nici violet, nici gri: felia 21.B↑e-2). */}
         {!taiat && deJudecat.length > 0 ? (
-          <span className="alegere-3d" role="group" aria-label={t('editare.3d.inacc.grup')}>
+          <span className="alegere-3d" role="group" aria-label={t(doarReliefuri ? 'editare.3d.inacc.grup-relief' : 'editare.3d.inacc.grup')}>
             <button
-              type="button" data-3d="inaccesibil" aria-pressed={inaccesibil} title={t('editare.3d.inacc.titlu')}
+              type="button" data-3d="inaccesibil" aria-pressed={inaccesibil} title={t(doarReliefuri ? 'editare.3d.inacc.titlu-relief' : 'editare.3d.inacc.titlu')}
               onClick={() => { scrieInaccesibil(!inaccesibil); }}
             >
               {t('editare.3d.inacc')}

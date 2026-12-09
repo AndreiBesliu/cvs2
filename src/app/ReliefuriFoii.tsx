@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ImaginePeFoaie } from '../canvas/protocol.ts';
 import type { Document } from '../model/document.ts';
 import { useAnalizaRelief } from './analizaReliefTinuta.ts';
-import { imaginiInaccesibil, locuriPlansa, type LocPlansa, type MascaPlansa } from './inaccesibilPlansa.ts';
+import { aduMasti, imaginiInaccesibil, locuriPlansa, semnLocuri, type LocPlansa, type MascaPlansa } from './inaccesibilPlansa.ts';
 import { useInaccesibil } from './inaccesibilTinut.ts';
 import { imaginiModele, modeleFoaie, useDesenModele } from './modelDesen.ts';
 import { desenePeCheie, imaginiReliefuri, reliefuriFoaie, useDesenReliefuri, type DesenFacut } from './reliefDesen.ts';
@@ -38,8 +38,9 @@ export default function ReliefuriFoii({ doc, indexFoaie, onImagini, onDesene, ju
   // „Unde nu ajunge freza” (ADR 0393 §4, felia 21.B↑e): cu comutatorul pornit, masca peste imaginile lor, la cerere.
   const inaccesibil = useInaccesibil();
   const locuriAcum = useMemo(() => locuriPlansa(doc, indexFoaie), [doc, indexFoaie]);
-  const semnLocuri = JSON.stringify(locuriAcum.map((l) => [l.id, l.slot, l.matrice, l.forma]));
-  const locuri = useMemo(() => locuriAcum, [semnLocuri]);
+  // Semnul e scurt (cheia câmpului, nu toată forma: felia 21.B↑e-2).
+  const semnLoc = semnLocuri(locuriAcum);
+  const locuri = useMemo(() => locuriAcum, [semnLoc]);
   const masti = useMastiPlansa(locuri, doc, indexFoaie, inaccesibil, jurnal);
   useEffect(() => {
     const m = imaginiModele(modele, deseneModele), r = imaginiReliefuri(reliefuri, desene), x = imaginiInaccesibil(locuri, masti);
@@ -78,9 +79,8 @@ function useMastiPlansa(locuri: readonly LocPlansa[], doc: Document, indexFoaie:
       return undefined;
     }
     const ctl = new AbortController();
-    calc.mastiPlansa(l, ctl.signal).then((m) => { if (!ctl.signal.aborted) setMasti(m); }, (e: unknown) => {
-      if (!ctl.signal.aborted && !calc.anulat(e)) jurnal(e);
-    });
+    // O judecată căzută scoate masca veche (felia 21.B↑e-2): pe planșă nu rămâne harta altor date.
+    void aduMasti(calc.mastiPlansa(l, ctl.signal), ctl.signal, setMasti, jurnal, calc.anulat);
     return () => { ctl.abort(); };
   }, [calc, cheie]);
   return pornit ? masti : GOALA;

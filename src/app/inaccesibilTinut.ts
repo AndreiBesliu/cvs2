@@ -4,6 +4,7 @@
  * la cerere, nu în pornire.
  */
 import { useSyncExternalStore } from 'react';
+import type { Operatie } from '../model/document.ts';
 
 const CHEIE = 'cncvs2.model3d-inaccesibil';
 
@@ -40,4 +41,12 @@ function asculta(f: () => void): () => void {
 /** Comutatorul de acum, cu redesenarea la fiecare schimbare. */
 export function useInaccesibil(): boolean {
   return useSyncExternalStore(asculta, () => acum, () => acum);
+}
+
+/**
+ * Relieful `nod` al piesei are o finisare care se judecă: una fără freză-profil, ca în `frezeInaccesibil` (felia 21.B↑e-2). Fără
+ * ea, relieful n-are ce arăta, deci bifa din panou nu apare.
+ */
+export function reliefCuFinisareJudecata(piesa: { readonly operatii: readonly Operatie[] }, nod: string): boolean {
+  return piesa.operatii.some((o) => o.tip === 'finisare' && o.noduri.includes(nod) && o.scula.forma?.tip !== 'profil');
 }

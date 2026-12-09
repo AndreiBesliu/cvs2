@@ -363,6 +363,7 @@ export const roCarcasa = {
   'prop.felii.motiv.plafon': 'Documentul ar trece de 1 000 de foi.',
   'prop.inaccesibil': 'Unde nu ajunge freza (pe planșă și în vederea 3D)',
   'prop.inaccesibil.titlu': 'Colorează ce rămâne netăiat: violet, ascuns de sus; roșu, prea îngust pentru freza finisării; gri, nejudecat. Același comutator ca pe banda vederii 3D.',
+  'prop.inaccesibil.titlu-relief': 'Colorează ce rămâne netăiat pe relief: roșu, prea îngust pentru freza finisării. Același comutator ca pe banda vederii 3D.',
   'prop.relief': 'Relieful',
   'prop.relief.marime': 'Mărimea',
   'prop.relief.celula': 'Celula',

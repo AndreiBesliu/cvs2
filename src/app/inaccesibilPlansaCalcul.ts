@@ -9,7 +9,7 @@ import { modeleDeJudecat, type ModelDeJudecat } from './inaccesibileCalcul.ts';
 import { judecaModel, judecaRelief, type RestBanda } from './inaccesibileModel.ts';
 import { factorModel, type StocareModel } from './modelRelief.ts';
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
-import { LATURA_HARTA, mascaPlansa, type LocPlansa, type MascaPlansa } from './inaccesibilPlansa.ts';
+import { LATURA_HARTA, mascaModelPlansa, mascaPlansa, type LocPlansa, type MascaPlansa } from './inaccesibilPlansa.ts';
 
 const STOCARE: StocareModel = { harta: (a) => citesteHarta(a), dale: (a) => citesteDale(a) };
 
@@ -79,7 +79,7 @@ export async function mastiPlansa(lista: readonly ModelDeJudecat<LocPlansa>[], s
     const j = await judecaModel({ forma: x.r.forma, s: x.s, freze: x.freze, cheie: x.cheie }, (nx, ny) => factorModel(nx, ny, LATURA_HARTA), banda, semnal);
     if (semnal?.aborted) throw new ModelAnulat();
     if (j === 'lipsa' || j === null) continue;
-    const m = mascaPlansa(cheie, j.m, j.w, j.h, j.k, x.r.forma.celula);
+    const m = mascaModelPlansa(cheie, j, x.r.forma.celula);
     // Fără ascuns (rețeaua lipsă), masca nu se ține: când rețeaua vine, se socotește din nou.
     if (!j.lipsa) tine(cheie, m);
     if (m) rez.set(x.r.slot, m);
