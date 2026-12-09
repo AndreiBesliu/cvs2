@@ -20633,4 +20633,7 @@ obicei.”
   refuză.
 - **„Taie în felii”:** ultima felie primește vârful din grilă, în unitățile elementului, nu vârf · s / s.
 - **Probele, întâi, văzute căzând:** zgomotul, refuzurile noi, oracolul care nu e orb, modelul scalat cu 3.
-- **Otrăvurile:** `21.C-a2.py`, cu ale oracolului însuși; ancorele lui `21.C-a.py`, `21.C-c1.py` și `17.D-d3.py` (P02), mutate.
+- **Otrăvurile:** `21.C-a2.py`, 12 / 12, cu ale oracolului însuși (două scăpau întâi: numărul era implicat de alte
+  verificări, deci oracolul a rămas fără redundanță); ancorele lui `21.C-a.py` (16 / 16), `21.C-c1.py` (25 / 25) și `17.D-d3.py`
+  (7 / 7, P02), mutate.
+- **Mărimea:** pornirea și totalul, neschimbate (116,1; 1 141,0 / 1 200).

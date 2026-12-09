@@ -198,8 +198,11 @@ copiate.
   (`feliiPiese.ts`): ultima felie primește vârful din grilă, în unitățile elementului, nu vârf · s / s (la scara 3,
   21,345999999999997 · 3 / 3 cade sub vârf). Probele întâi, văzute căzând: zgomotul (36 ± 5e-10, 36 + 5e-7, 36 + 2e-6), refuzurile
   noi, oracolul care nu e orb (un plan scurt, o felie fără lemn, alt număr, altă grosime) și modelul scalat cu 3. Otrăvurile
-  `21.C-a2.py` (planul, „Taie în felii” și oracolul însuși), plus martorul; ancorele lui `21.C-a.py`, `21.C-c1.py` și
-  `17.D-d3.py` (P02, VOID din 21.C↑a), mutate pe codul de acum.
+  `21.C-a2.py` (planul, „Taie în felii” și oracolul însuși), 12 / 12, plus martorul: la prima rulare, două ale oracolului
+  scăpau (numărul feliilor nejudecat), fiindcă numărul era implicat de alte verificări; acum, după grosime, numărul ⌈vârf / t⌉
+  e verificarea (grosimea ultimei felii decurge din el), iar după număr, grosimile egale (numărul decurge din ele). Ancorele lui
+  `21.C-a.py` (16 / 16), `21.C-c1.py` (25 / 25) și `17.D-d3.py` (7 / 7; P02, VOID din 21.C↑a), mutate pe codul de acum.
+  Pornirea și totalul, neschimbate (116,1; 1 141,0 / 1 200).
 
 ## Întrebările (cu recomandarea în față)
 
