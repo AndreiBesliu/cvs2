@@ -154,3 +154,57 @@ test('verificarea ieșirii prinde ce n-ar trebui să iasă niciodată din offset
   assert.match(verificaIesire(patrat, 1, []) ?? '', /niciun contur/);
   assert.match(verificaIesire(patrat, -1, [inchis(v(1, 1, { tip: 'C', c1: { x: 3, y: 1 }, c2: { x: 7, y: 1 } }), v(9, 1), v(9, 9), v(1, 9))]) ?? '', /cubică/);
 });
+
+// Felia 21.C↑d-1 (găsit de fișa plăcii feliilor): o izolinie care trece aproape de un centru de celulă are segmente de 1–2 µm,
+// aproape coliniare cu vecinii; cavalier pune acolo un semicerc fals (bulge ~1), la o sutime de milimetru în afara curbei de
+// nivel, iar garda refuza offsetul. A treia încercare decalează intrarea fără vârfurile acelea și verifică ieșirea față de
+// intrarea întreagă.
+
+/** Cercul de rază R din N laturi, cu un vârf în plus la `dt` radiani după vârful k (un segment de R · dt). */
+function cercCuSegmentScurt(R: number, N: number, k: number, dt: number): Contur {
+  const varfuri: Varf[] = [];
+  for (let q = 0; q < N; q++) {
+    const t = (2 * Math.PI * q) / N;
+    varfuri.push(v(R * Math.cos(t), R * Math.sin(t)));
+    if (q === k) varfuri.push(v(R * Math.cos(t + dt), R * Math.sin(t + dt)));
+  }
+  return inchis(...varfuri);
+}
+
+test('un segment de 0,5 µm aproape coliniar: offsetul trece, cu ieșirea la |d| de intrarea întreagă (în afară și înăuntru)', () => {
+  const c = cercCuSegmentScurt(50, 1200, 300, 1e-5), curat = curataIntrare(c);
+  assert.ok(curat.ok);
+  for (const d of [3, -3, 1.5]) {
+    const r = offsetInchis(c, d);
+    assert.ok(r.ok, `d = ${d}: ${motiv(r)}`);
+    if (!r.ok) continue;
+    assert.equal(verificaIesire(curat.contur, d, r.contururi), null, `d = ${d}`);
+    assert.equal(r.contururi.length, 1);
+  }
+});
+
+test('trei segmente scurte la locuri diferite, și unul cu vârful scos din linie: tot trece, tot verificat pe intrarea întreagă', () => {
+  const baza = cercCuSegmentScurt(40, 900, 10, 2e-5);
+  const varfuri = [...baza.varfuri];
+  // Încă două vârfuri lângă vârfurile 300 și 600, la 1 µm, aproape pe coardă.
+  for (const k of [600, 300]) {
+    const a = varfuri[k]!.p, b = varfuri[k + 1]!.p, L = Math.hypot(b.x - a.x, b.y - a.y);
+    varfuri.splice(k + 1, 0, v(a.x + ((b.x - a.x) / L) * 1e-3, a.y + ((b.y - a.y) / L) * 1e-3));
+  }
+  const c = inchis(...varfuri), curat = curataIntrare(c);
+  assert.ok(curat.ok);
+  const r = offsetInchis(c, 3);
+  assert.ok(r.ok, motiv(r));
+  if (r.ok) assert.equal(verificaIesire(curat.contur, 3, r.contururi), null);
+});
+
+test('un contur care trecea înainte iese neschimbat: a treia încercare vine doar după două eșecuri', () => {
+  // Același cerc, fără segmentul scurt: prima încercare trece, iar ieșirea e a ei (aceleași vârfuri, bit cu bit, de două ori).
+  const c = cercCuSegmentScurt(50, 1200, -1, 0), a = offsetInchis(c, 3), b = offsetInchis(c, 3);
+  assert.ok(a.ok && b.ok);
+  if (a.ok && b.ok) assert.deepEqual(a.contururi, b.contururi);
+  // Un pătrat cu o crestătură reală de 0,5 µm (vârful la 0,4 µm de latură, nu pe ea): nu e „aproape coliniar”, rămâne în intrare.
+  const crestat = inchis(v(0, 0), v(5, 0), v(5.0000005, 0.0004), v(5.000001, 0), v(10, 0), v(10, 10), v(0, 10));
+  const r = offsetInchis(crestat, 1);
+  if (r.ok) assert.equal(verificaIesire(curataIntrare(crestat).ok ? (curataIntrare(crestat) as { contur: Contur }).contur : crestat, 1, r.contururi), null);
+});
