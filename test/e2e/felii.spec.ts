@@ -76,6 +76,10 @@ test('semisfera în felii de 6 mm: planul înainte de clic, trei foi noi (6, 6, 
   // Un pas de anulare: o singură foaie, cu modelul întreg.
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (JSON.parse(await documentSalvat(page, 3)) as Doc).foi.length).toBe(1);
+  // Modelul ales din nou, după anulare: fereastra nu se redeschide singură (s-a închis la tăiere), iar butonul e acolo.
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  await expect(page.getByTestId('prop-model').locator('[data-buton="felii"]')).toBeVisible();
+  await expect(page.getByTestId('dialog-felii')).toHaveCount(0);
 });
 
 test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește grila reliefului; două felii întregi și una de 1 mm', async ({ page }) => {
@@ -98,4 +102,30 @@ test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește
   const xs = varfuri.map((v) => v.p.x), ys = varfuri.map((v) => v.p.y);
   expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => Math.round(v))).toEqual([0, 32, 0, 32]);
   await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 0.00 la 2.00 mm');
+});
+
+test('un model scalat pe foaie (mânerul tras cu Shift): grosimile din plan sunt pe mm adevărați, nu în unitățile modelului', async ({ page }) => {
+  test.setTimeout(90_000);
+  await cuSemisfera(page);
+  await page.locator('[data-unealta="transformare"]').click();
+  const b = await page.locator('[data-maner="ne"]').boundingBox();
+  if (!b) throw new Error('mânerul ne n-are cutie');
+  const a = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await page.mouse.move(a.x, a.y);
+  await page.keyboard.down('Shift');
+  await page.mouse.down();
+  await page.mouse.move(a.x + 40, a.y - 40, { steps: 4 });
+  await page.mouse.move(a.x + 80, a.y - 80, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  // Modelul e mai mare (scara s > 1): vârful e la 15 · s mm, iar felia de 6 mm e 6 / s în unitățile lui.
+  // Cutia instanței (cu scara ei), din panou: „L × H mm”, iar modelul întreg are 30 × 30.
+  const cutie = await page.locator('.prop-rand').filter({ hasText: 'Cutia' }).first().locator('dd').innerText();
+  const s = Number(cutie.split('×')[0]!.trim()) / 30;
+  expect(s).toBeGreaterThan(1.2);
+  await page.getByTestId('prop-model').locator('[data-buton="felii"]').click();
+  const d = page.getByTestId('dialog-felii');
+  await d.locator('[data-camp="felii-grosime"]').fill('6');
+  const n = Math.ceil(15 * s / 6 - 1e-6);
+  await expect(d.getByTestId('felii-plan')).toHaveText(new RegExp(`^${n} (de )?felii: 6 / 6 / `));
 });

@@ -43,6 +43,7 @@ o('G13', F, "  return r.ok ? { ok: true, felii: r.felii } : r;", "  return r.ok 
 o('G14', F, "    instante.push(idI);\n", "", 'u', 'instanțele feliilor nespuse (fereastra n-are ce alege)')
 o('G15', A, "      return ctx.feliere().doc === ctx.istoric().doc ? true : 'editare.felii.motiv.veche';",
   "      return true;", 'u', 'documentul schimbat între clic și rulare primit (comanda veche peste altul)')
+# G16 e echivalentă prin registru: `ruleaza` cere întâi `activa`, care refuză documentul schimbat.
 o('G16', A, "      if (f.doc !== h.doc) return;\n", "", 'u', 'rularea scrie comanda pe alt document')
 o('G17', A, "      ctx.activeazaFoaie?.(f.foaie);\n", "", 'u', 'foaia primei felii nu devine activă')
 o('G18', A, "      ctx.selecteaza([f.instanta]);\n", "", 'u', 'felia nu e aleasă')
