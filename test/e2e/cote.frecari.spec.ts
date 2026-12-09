@@ -83,6 +83,21 @@ test('Măsoară jos pe foaie: cipul măsurii stă deasupra sfatului, cu cifra la
   expect(sub).toBe(true);
 });
 
+test('Măsoară pe un colț jos pe foaie: cipul unghiului stă și el deasupra sfatului (recenzia lui 10.4↑o)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-masoara').click();
+  // Cursorul pe colțul din dreapta-jos (120, 20): unghiul lui, fără clic, într-un cip pus sub cursor.
+  const s = (await ecran(page, await vedere(page)))(120, 20);
+  await page.mouse.move(s.x, s.y, { steps: 3 });
+  const cip = page.getByTestId('masura-colt');
+  await expect(cip).toContainText('90');
+  const sfat = await cutie(page.getByTestId('cote-sfat'));
+  const c = await cutie(cip);
+  expect(seSuprapun(c, sfat), `cipul ${JSON.stringify(c)} nu atinge sfatul ${JSON.stringify(sfat)}`).toBe(false);
+});
+
 test('panoul cotei: etichetele rândurilor nu sunt acoperite de valori (Legătura, Textul, Distanța liniei)', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'dreptunghi');
@@ -119,3 +134,100 @@ test('panoul cotei: etichetele rândurilor nu sunt acoperite de valori (Legătur
     }
   }
 });
+
+/**
+ * Recenzia lui 10.4↑o (48266461435): eticheta ținută pe un rând (max-content) împingea câmpul numeric (6rem și unitatea) afară din
+ * panou pe rândurile cu etichete lungi: „Locul cifrei (de la cerc)” la rază și diametru, „Figure position (from the circle)” în
+ * engleză, abaterile toleranței. Proba: pe fiecare fel de cotă (liniară, rază, diametru, unghi), cu toleranța cu abateri, în
+ * ambele limbi, cu fontul lat, și în Atelier, nimic din panoul cotei nu iese din el și nicio valoare nu stă peste eticheta ei.
+ */
+const LAT = "Verdana, 'DejaVu Sans', sans-serif";
+const pePolar = (c: P, r: number, grade: number): P => ({ x: c.x + r * Math.cos((grade * Math.PI) / 180), y: c.y + r * Math.sin((grade * Math.PI) / 180) });
+
+async function panouIntreg(page: Page, cum: string): Promise<void> {
+  const panou = page.getByTestId('panou-cota');
+  await expect(panou).toBeVisible();
+  // Toleranța cu abateri: rândurile „Abaterea de sus / de jos” (cele mai lungi etichete, cu câmp numeric).
+  await panou.locator('[data-camp="cota-toleranta-fel"]').selectOption('abateri');
+  await expect(panou.locator('[data-camp="cota-toleranta-jos"]')).toHaveCount(1);
+  const rez = await panou.evaluate((sec) => {
+    const p = sec.getBoundingClientRect();
+    const rele: string[] = [];
+    // Panoul (și ce îl derulează) nu are derulare pe orizontală.
+    for (let e: Element | null = sec; e; e = e.parentElement) {
+      if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') rele.push(`derulare ${e.className} ${e.scrollWidth}>${e.clientWidth}`);
+      if (e.classList.contains('proprietati')) break;
+    }
+    for (const r of sec.querySelectorAll('.prop-rand')) {
+      const dt = r.querySelector('dt')?.getBoundingClientRect(), eticheta = r.querySelector('dt')?.textContent ?? '';
+      for (const x of r.querySelectorAll('dd *')) {
+        const b = x.getBoundingClientRect();
+        if (b.width === 0 || b.height === 0) continue;
+        if (b.right > p.right + 0.5) rele.push(`„${eticheta}”: ${x.tagName} iese cu ${(b.right - p.right).toFixed(1)} px`);
+        if (dt && b.left < dt.right - 0.5 && dt.left < b.right && b.top < dt.bottom && dt.top < b.bottom) rele.push(`„${eticheta}”: ${x.tagName} peste etichetă`);
+      }
+      if (dt && r.querySelector('dt') && (r.querySelector('dt') as HTMLElement).scrollWidth > dt.width + 1) rele.push(`„${eticheta}”: eticheta tăiată`);
+    }
+    return { n: sec.querySelectorAll('.prop-rand').length, rele };
+  });
+  expect(rez.n, `${cum}: rândurile panoului`).toBeGreaterThan(6);
+  expect(rez.rele, cum).toEqual([]);
+}
+
+async function alegeDinLista(page: Page, k: number): Promise<void> {
+  const lista = page.getByTestId('lista-cote');
+  if (await lista.locator('[data-cota-lista]').count() === 0) await lista.getByTestId('lista-cote-comuta').click();
+  await lista.locator('[data-cota-lista]').nth(k).click();
+  await expect(strat(page)).toHaveAttribute('data-aleasa', /.+/);
+}
+
+for (const caz of [
+  { nume: 'română, fontul lat', locale: 'ro-RO', atelier: false },
+  { nume: 'engleză, fontul lat', locale: 'en-US', atelier: false },
+  { nume: 'engleză, fontul lat, în Atelier', locale: 'en-US', atelier: true },
+] as const) {
+  test.describe(caz.nume, () => {
+    test.use({ locale: caz.locale });
+    test(`panoul cotei: liniară, rază, diametru și unghi, cu abateri; nimic nu iese din panou (${caz.nume})`, async ({ page }) => {
+      test.setTimeout(60_000); // patru cote, fiecare aleasă și judecată, cu toleranța schimbată: ~25 s în CI
+      if (caz.atelier) await page.addInitScript(() => { localStorage.setItem('cncvs2.aranjament', '{"v":1,"aranjament":"atelier","densitate":"mare"}'); });
+      await page.goto('/');
+      await page.evaluate((f) => { document.documentElement.style.setProperty('--font', f); }, LAT);
+      // Dreptunghiul cu colțurile rotunjite (20): colțul din stânga-jos e un arc cu centrul în (40, 40).
+      await adauga(page, 'dreptunghi');
+      const colt = page.locator('[data-camp="forma-raza-colt"]');
+      await colt.fill('20');
+      await colt.press('Enter');
+      await alegeCote(page);
+      const cote = strat(page).locator('g[data-cota]');
+      // Liniară, pe latura de jos (dreaptă între x = 40 și 100).
+      await page.getByTestId('cote-fel-orizontala').click();
+      await clic(page, { x: 40, y: 20 });
+      await clic(page, { x: 100, y: 20 });
+      await clic(page, { x: 70, y: 8 });
+      await expect(cote).toHaveCount(1);
+      // Raza și diametrul, pe arcul colțului.
+      for (const [fel, n, unghi] of [['raza', 2, 225], ['diametru', 3, 210]] as const) {
+        await page.getByTestId(`cote-fel-${fel}`).click();
+        await clic(page, pePolar({ x: 40, y: 40 }, 20, unghi));
+        await clic(page, pePolar({ x: 40, y: 40 }, 32, unghi));
+        await expect(cote).toHaveCount(n);
+      }
+      // Unghiul, la colțul din dreapta-sus (drept): vârful, un punct pe fiecare latură, apoi arcul.
+      await page.getByTestId('cote-fel-unghi').click();
+      await clic(page, { x: 119.5, y: 79.5 });
+      await clic(page, { x: 70, y: 79.5 });
+      await clic(page, { x: 119.5, y: 50 });
+      await clic(page, { x: 110, y: 70 });
+      await expect(cote).toHaveCount(4);
+      const feluri: string[] = [];
+      for (let k = 0; k < 4; k += 1) {
+        await page.keyboard.press('Escape');
+        await alegeDinLista(page, k);
+        feluri.push((await page.getByTestId('panou-cota').getAttribute('data-cota')) ?? '');
+        await panouIntreg(page, `${caz.nume}, cota ${k + 1}`);
+      }
+      expect(new Set(feluri).size).toBe(4);
+    });
+  });
+}

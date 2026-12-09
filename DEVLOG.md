@@ -20526,3 +20526,13 @@ căzând pe o otravă.”
   după T2 → T7, după „+1” și după reîncărcare. Pe banda singură nu se putea: câmpul, ascunsul și restul vin din memorie, deci
   o mască refăcută n-ar trece neapărat prin „se socotește”.
 - **Otrăvurile:** `21.B-c3.py` (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită), 4 / 4, cu martorul scăpat.
+
+## 2026-12-09 — Felia 10.4↑o-2: reparațiile recenziei lui 10.4↑o (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale cu recenzia 48266461435 („Nu unesc 10.4↑o până nu e reparat”; „Toate trei, ca
+  10.4↑o-2, peste `b89c2d2b`”).
+- Proba întâi, văzută căzând: panoul cotei, pe liniară, rază, diametru și unghi cu abateri, în română și engleză, cu fontul lat
+  și în Atelier (câmpul „Locul cifrei” ieșea cu 52–76 px); cipul unghiului din Măsoară, peste sfat.
+- Reparația: eticheta `minmax(min-content, 1fr)`, valoarea `auto`; cipul unghiului cu fâșia sfatului și `pointer-events: none`
+  (ținut mai sus, prindea clicul punctului următor: `cote.masura.unghi.spec.ts` a căzut întâi). Comentariul felurilor, mutat.
+- Completed: e2e cotelor 61 / 61; otrăvurile `10.4o` 10 / 10; ADR 0331 §4 pe v44.

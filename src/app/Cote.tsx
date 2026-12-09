@@ -54,10 +54,10 @@ import { distantaPeEcran, formatCote, optiuniLipireCote, setariCote, stilCote, s
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 
-/** Felurile din bara uneltei, în ordine. */
 /** Fâșia de jos a zonei ținută de sfatul uneltei (`top: zona.h - 44`, cu rândul lui și o margine). */
 const REZERVA_SFAT = 48;
 
+/** Felurile din bara uneltei, în ordine. */
 export const FELURI_UNEALTA = ['automata', 'orizontala', 'verticala', 'aliniata', 'lant', 'baza', 'raza', 'diametru', 'unghi', 'masoara'] as const;
 export type FelUnealta = (typeof FELURI_UNEALTA)[number];
 
@@ -412,7 +412,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const cipMasura = useRef<HTMLSpanElement | null>(null), cipColt = useRef<HTMLSpanElement | null>(null);
   // Sfatul uneltei stă jos în zonă (44 px de la margine, un rând): cipul măsurii rămâne deasupra lui (felia 10.4↑o).
   useInZona(cipMasura, REZERVA_SFAT);
-  useInZona(cipColt);
+  useInZona(cipColt, REZERVA_SFAT);
 
   // D (felul de pornire, după setare) sau M (Măsoară): o cerere nouă a editorului.
   const ultimaCerere = useRef(cerere.n);
@@ -1106,7 +1106,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       {textM && locJos && setari.masurare.bara ? createPortal(
         <span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textLaturi ? `${textM} · ${textLaturi}` : textM}</span>, locJos) : null}
       {textColt && coltVazut && setari.masurare.cursor ? (
-        <span ref={cipColt} className="cip cip-masura" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
+        <span ref={cipColt} className="cip cip-masura cip-masura-colt" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
       ) : null}
       {textColt && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-colt-jos">{textColt}</span>, locJos) : null}
       {sfat ? (

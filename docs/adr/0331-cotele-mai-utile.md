@@ -71,7 +71,7 @@ ales al foii. Se desenează ca o linie de extensie cu cifra la capăt, fără li
 „Cotează găurile”, în meniul de clic dreapta, pe cercurile alese: X și Y ale fiecărui centru, cu liniile la pas, fără
 suprapuneri (§3).
 
-Cere schemă nouă (felul în `Cota`): **v43**, cerut sesiunii principale înainte. Oracolul documentului, corpusul de aur și
+Cere schemă nouă (felul în `Cota`): **v44** (v43 l-a luat linia frezelor, ADR 0394; numărul dat de sesiunea principală pe 09.12). Oracolul documentului, corpusul de aur și
 oracolul Python al exportului primesc felul nou.
 
 ### §5. Aria și perimetrul în Măsoară
@@ -97,7 +97,7 @@ Lângă iconițele felurilor, numele felului ales, cât încape la 1280 px cu fo
    - b: omul alege de fiecare dată, cu două butoane („mută stânga” / „mută dreapta”).
    - c: forma aleasă înainte se mișcă; fără formă aleasă, refuzul.
 2. **Ordinea feliilor:**
-   - **a (recomandat):** §1 (cota conducătoare), §2 (distanțele vii), §3 (ordinea), §5 (aria), §6 (numele), apoi §4 (pozițiile, cu v43).
+   - **a (recomandat):** §1 (cota conducătoare), §2 (distanțele vii), §3 (ordinea), §5 (aria), §6 (numele), apoi §4 (pozițiile, cu v44).
    - b: întâi §4 (pozițiile și „Cotează găurile”), cele mai utile pentru plăci cu găuri.
    - c: întâi §2 (distanțele vii), cele mai simțite la fiecare mutare.
 3. **Distanțele vii (§2): pornite implicit?**

@@ -123,6 +123,12 @@
   margin-inline-start: 0.5rem;
 }
 
+/* Cipul unghiului unui colț (felia 10.4↑k) e doar de citit și urmează cursorul: ținut deasupra sfatului (felia 10.4↑o-2), poate
+   ajunge peste punctul următor al măsurii, deci nu ia clicurile. */
+.cip-masura-colt {
+  pointer-events: none;
+}
+
 /* Măsura până pe altă foaie (felia 10.4↑f): nota în locul lui „Păstrează”. */
 .cip-masura .masura-nota {
   margin-inline-start: 0.5rem;
