@@ -20643,7 +20643,7 @@ obicei.”
 **Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
 obicei.”
 
-**Started:** 09.12 14:03. **Completed:** 09.12 14:25.
+**Started:** 09.12 14:03. **Completed:** 09.12 14:17.
 
 - **Fereastra feliei** în `src/model/fereastraFelie.ts`: o cer și workerele vederilor, fără conturul feliei.
 - **Relieful:** desenul (umbrirea, înălțimile, pantele, Z-ul), analiza și dalele modelului din vederea 3D, pe fereastra z′;
@@ -20654,3 +20654,22 @@ obicei.”
   întreg, 6 și 3 pe felii; pe codul de dinainte, 15 pe felie).
 - **Otrăvurile:** `21.C-c3.py`, 15 / 15; ancorele mutate (A09–A11, I32, M14, P03), prinse din nou.
 - **Mărimea:** pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,5 / 1 200).
+
+## 2026-12-09 — 21.C↑c-4: „Unde nu ajunge freza” pe o felie (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” (c-3b din mesaj e felia 21.C↑c-4: id-urile primesc după cratimă doar cifre.)
+
+**Started:** 09.12 14:17. **Completed:** 09.12 14:40.
+
+- **Ascunsul pe felie:** doar aerul din fereastra [jos, sus], sub cea mai înaltă trecere; calculul pur, benzile și cererea
+  `ascunse` a workerului modelului primesc felia (fără ea, aerul de până acum, bit cu bit). Nu trebuie o cerere nouă.
+- **Restul frezelor pe z′:** la model, câmpul ferestrei (fără rețea, 0, ca în lucrare); la relief, fereastra pusă după maximul
+  grilei de lucru (crescătoare, deci exact maximul ferestrei).
+- **Cheile:** cheia locului, ascunsul și restul ținute și semnul planșei țin felia (`cheieCuFelie`).
+- **Probele, întâi, văzute căzând:** oracolul ascunsului cu fereastra; ciuperca pe hârtie (6 / 2 / 0 mm pe trei felii, suma cât
+  întregul); rețele la întâmplare, cu trei felii lipite; judecata locului pe două ciuperci; groapa reliefului; cheile; e2e (ciuperca
+  cu blocurile, în două felii: 1 152 și 1 920 mm³, pe codul de dinainte 3 072; prea îngustul, altul pe fiecare).
+- **Otrăvurile:** `21.C-c4.py`, 19 / 19, plus martorul (E02, cheia locului fără felie, scăpase întâi: proba e2e cere acum și
+  prea îngustul fiecărei felii).
+- **Mărimea:** pornirea neschimbată (116,1), totalul +0,2 kB (1 141,7 / 1 200).

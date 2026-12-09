@@ -118,7 +118,7 @@ copiate.
 | 21.C↑c-1 | Comenzile feliilor, pure: foile, piesele, operațiile, conturul cu urechile; stiva pe oracolul 3D |
 | 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
 | 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, analiza reliefului |
-| 21.C↑c-4 | „Unde nu ajunge freza” pe o felie (ascunsul pe fereastră cere intervalele de aer pe coloană, o cerere nouă a workerului modelului) |
+| 21.C↑c-4 | „Unde nu ajunge freza” pe o felie: ascunsul din fereastra ei (cererea `ascunse` a workerului modelului primește felia), restul frezelor pe z′ |
 | 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
 
 ### Implementarea
@@ -217,6 +217,22 @@ copiate.
   15 / 15 (14 unitare și una în browser), plus martorul; ancorele mutate (`21.C-a.py` A09–A11, `19.1i.py` I32, `20.1c-7.py` M14,
   `20.1c.py` P03), prinse din nou. Pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB
   (1 141,5 / 1 200). „Unde nu ajunge freza” pe o felie rămâne 21.C↑c-4.
+- **21.C↑c-4** (09.12): „Unde nu ajunge freza” pe o felie (ADR 0393 pe z′). **Ascunsul:** placa feliei ține doar Z din [jos, sus],
+  deci aerul ascuns al unei coloane e doar partea din fereastră a aerului de sub cea mai înaltă trecere (`ascunseBanda` și
+  `ascunse` primesc fereastra; fără ea, aerul de până acum, bit cu bit); o coloană fără trecere sau nejudecată rămâne la fel.
+  Nu trebuie o cerere nouă (cum scria planul feliilor): cererea `ascunse` a workerului modelului primește felia, iar câmpul se
+  cere tot întreg. **Restul frezelor** se judecă pe z′: la model, pe câmpul ferestrei (fără rețea, 0, ca în lucrare); la relief,
+  fereastra pusă pe grila de lucru după maxim, care dă exact maximul ferestrei (fereastra e crescătoare). **Cheile:** cheia
+  locului (`modeleDeJudecat`), ascunsul și restul ținute și semnul locurilor de pe planșă țin felia (`cheieCuFelie`, în
+  `src/model/fereastraFelie.ts`; fără felie, cheia de până acum). Probele întâi, văzute căzând: oracolul ascunsului
+  (`test/oracles/ascunse.ts`) primește fereastra, scrisă din ADR; pe hârtie, sub borul unei ciuperci (6, 2 și 0 mm pe trei
+  felii, suma lor cât aerul întreg); pe rețele la întâmplare, ca oracolul, iar trei felii lipite dau aerul întreg; benzile și
+  workerul; judecata locului pe două ciuperci (ariile și volumele inelelor, pe hârtie, și restul pur pe z′); relieful cu o groapă
+  (deasupra podelei, nimic; toată grosimea, ca întregul); cheile; e2e (`model3d.inaccesibil.spec.ts`): ciuperca cu blocurile,
+  tăiată în două felii de 7 mm, are inelul de 384 mm² cu 1 152 și 1 920 mm³ (pe codul de dinainte, 3 072 pe felie), iar prea
+  îngustul e altul pe fiecare felie. Otrăvurile `21.C-c4.py`, 19 / 19 (17 unitare și două în browser; E02, cheia locului fără
+  felie, scăpase întâi: proba nu cerea prea îngustul celei de-a doua felii), plus martorul. Pornirea neschimbată (116,1), totalul
+  +0,2 kB (1 141,7 / 1 200).
 
 ## Întrebările (cu recomandarea în față)
 

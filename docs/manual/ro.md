@@ -1127,7 +1127,9 @@ dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui
 și se lipesc de jos în sus: felia de jos e prima. O felie nu se mai feliază, iar o schimbare a modelului nu reface feliile:
 se taie din nou în felii din modelul întreg. O felie se vede ca piesa ei: pe planșă, umbrită doar pe fereastra ei (ce e sub
 fundul ei e plat, ce e peste ea, la fața plăcii), iar în vederea 3D, **Modelul** o arată cu vârful la fața plăcii ei și cu
-adâncimea cel mult cât grosimea ei; analiza reliefului (înălțimile, pantele, numerele) e tot a ferestrei ei.
+adâncimea cel mult cât grosimea ei; analiza reliefului (înălțimile, pantele, numerele) e tot a ferestrei ei. **Unde nu ajunge
+freza** judecă și el felia: ascuns de sus e doar aerul din grosimea ei, iar prea îngustul e al pereților ei (o felie subțire are
+pereți mai joși, deci mai puțin lemn de lângă ei).
 
 ## Relieful din imagine
 %% capitol: relief

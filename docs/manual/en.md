@@ -1155,7 +1155,9 @@ model leaves its sheet (undo brings it back). The slices are cut and glued from 
 A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
 A slice looks like its own part: on the drawing board, shaded only within its window (what is below its bottom is flat, what is
 above it sits at the face of the board), and in the 3D view, **Model** shows it with the top at the face of its board and at most
-as deep as its thickness; the relief analysis (heights, slopes, numbers) is also of its window.
+as deep as its thickness; the relief analysis (heights, slopes, numbers) is also of its window. **Where the cutter can't reach**
+judges the slice too: hidden from above is only the air within its thickness, and too narrow is about its own walls (a thin
+slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief

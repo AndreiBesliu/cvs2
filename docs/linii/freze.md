@@ -225,8 +225,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **21.C↑c-3** (09.12): vederile pe z′. **Fereastra feliei stă în `src/model/fereastraFelie.ts`** (`zFelie`, `fereastraFelie`,
   `aplicaFelie`): o vedere nouă a unui relief sau a unui model o pune pe valori înaintea reducerii, iar cheia desenului ei ține
   felia (altfel o felie refolosește desenul întregului).
-- **Urmează:** 21.C↑c-4 („Unde nu ajunge freza” pe o felie: ascunsul pe fereastră cere intervalele de aer pe coloană, o cerere
-  nouă a workerului modelului), apoi d (fișa plăcii). Ocolirea, doar ADR-ul.
+  **21.C↑c-4** (09.12): „Unde nu ajunge freza” pe o felie. **Ascunsul unei felii e doar aerul din fereastra ei** (`ascunseBanda`,
+  `ascunse` și cererea `ascunse` primesc felia), iar **restul frezelor se judecă pe z′**. **Tot ce se ține după cheia câmpului
+  ține și felia** (`cheieCuFelie`, din `src/model/fereastraFelie.ts`): cheia locului, ascunsul și restul ținute, semnul planșei;
+  altfel o felie ia masca alteia. Proba e2e a unei vederi pe felii cere numerele fiecărei felii, nu doar ale primei.
+- **Urmează:** 21.C↑d (fișa plăcii: o semisferă din trei felii, fără mașină). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
