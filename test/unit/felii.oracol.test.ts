@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conturFelie, fereastraFelie, planFelii, type Felie } from '../../src/cam/felii.ts';
-import { ariaO, EPS_CONTUR, inauntruO, judecaFelii, planO } from '../oracles/felii.ts';
+import { ariaO, EPS_CONTUR, inauntruO, judecaFelii, judecaPlan } from '../oracles/felii.ts';
 
 /**
  * Feliile (ADR 0394 §1, §5, felia 21.C↑a), față de oracolul independent: planul după grosime și după număr, fereastra fiecărei
@@ -64,8 +64,7 @@ test('planul: după grosime, ultima felie cât rămâne; după număr, felii ega
   ] as const) {
     const p = planFelii(varf, c);
     if (!p.ok) assert.fail(`${varf} ${JSON.stringify(c)}: ${p.motiv}`);
-    assert.deepEqual(p.felii, planO(varf, c), `${varf} ${JSON.stringify(c)}`);
-    assert.equal(p.felii[p.felii.length - 1]!.sus, varf, `${varf} ${JSON.stringify(c)}: vârful`);
+    assert.deepEqual(judecaPlan(varf, c, p.felii), [], `${varf} ${JSON.stringify(c)}`);
   }
   assert.deepEqual(planFelii(40, { fel: 'grosime', grosime: 18 }), { ok: true, felii: [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 }, { jos: 36, sus: 40 }] });
   for (const [varf, c, motiv] of [
@@ -73,9 +72,47 @@ test('planul: după grosime, ultima felie cât rămâne; după număr, felii ega
     [40, { fel: 'grosime', grosime: 0 }, 'grosime'], [40, { fel: 'grosime', grosime: -1 }, 'grosime'],
     [40, { fel: 'numar', numar: 0 }, 'numar'], [40, { fel: 'numar', numar: 2.5 }, 'numar'],
     [400, { fel: 'grosime', grosime: 1 }, 'prea-multe'], [40, { fel: 'numar', numar: 101 }, 'prea-multe'],
+    // Sub ε (1 µm), nicio felie n-ar avea lemn: conturul ei cere z ≥ jos + ε.
+    [5e-7, { fel: 'grosime', grosime: 18 }, 'varf'], [5e-7, { fel: 'numar', numar: 1 }, 'varf'],
+    // 5 µm în 10 felii: cele de sus ar avea fundul la mai puțin de ε sub vârf, deci fără lemn.
+    [5e-6, { fel: 'numar', numar: 10 }, 'numar'],
   ] as const) {
     assert.deepEqual(planFelii(varf, c), { ok: false, motiv }, `${varf} ${JSON.stringify(c)}`);
   }
+});
+
+test('vârful cu zgomot de rotunjire (recenzia lui 21.C↑a): ultima felie urcă până la vârf, iar o rămășiță sub ε nu face o felie fără lemn', () => {
+  // Pe hârtie: ⌈vârf / 18⌉ felii, toate de 18 afară de ultima, care se oprește chiar la vârf; o rămășiță sub 1 µm rămâne în
+  // felia de sub ea (ar fi o felie fără lemn, deci o foaie goală).
+  for (const [varf, felii] of [
+    [36 + 5e-10, [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 + 5e-10 }]],
+    [36 - 5e-10, [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 - 5e-10 }]],
+    [36 + 5e-7, [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 + 5e-7 }]],
+    [36 + 2e-6, [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 }, { jos: 36, sus: 36 + 2e-6 }]],
+  ] as const) {
+    const c = { fel: 'grosime', grosime: 18 } as const, p = planFelii(varf, c);
+    if (!p.ok) assert.fail(`${varf}: ${p.motiv}`);
+    assert.deepEqual(p.felii, felii, `vârful ${varf}`);
+    assert.deepEqual(judecaPlan(varf, c, p.felii), [], `vârful ${varf}`);
+    assert.ok(p.felii[p.felii.length - 1]!.sus >= varf, `vârful ${varf}: sus_K ≥ vârf`);
+  }
+});
+
+test('oracolul nu e orb: vârful îl ia din model, nu din felii; un plan care se oprește sub el, are o felie goală sau alt număr, cade', () => {
+  // Un model de 2 × 1 celule, cu vârful 36 + 5e-10: feliile [0, 18] și [18, 36] (ultima sub vârf) lasă vârful pe dinafară.
+  const z = new Float64Array([36 + 5e-10, 10]), scurt = [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 }];
+  assert.notDeepEqual(judecaFelii(z, 2, 1, scurt, scurt.map((f) => fereastraFelie(z, f))), []);
+  assert.notDeepEqual(judecaPlan(36 + 5e-10, { fel: 'grosime', grosime: 18 }, scurt), []);
+  // Cu ultima până la vârf, nimic de spus.
+  const bun = [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 + 5e-10 }];
+  assert.deepEqual(judecaFelii(z, 2, 1, bun, bun.map((f) => fereastraFelie(z, f))), []);
+  // O felie fără lemn peste vârf, un număr greșit, o grosime greșită: fiecare cade.
+  const gol = [...bun, { jos: 36 + 5e-10, sus: 54 }];
+  assert.notDeepEqual(judecaFelii(z, 2, 1, gol, gol.map((f) => fereastraFelie(z, f))), []);
+  assert.notDeepEqual(judecaPlan(40, { fel: 'grosime', grosime: 18 }, [{ jos: 0, sus: 18 }, { jos: 18, sus: 40 }]), []);
+  assert.notDeepEqual(judecaPlan(40, { fel: 'grosime', grosime: 18 }, [{ jos: 0, sus: 20 }, { jos: 20, sus: 36 }, { jos: 36, sus: 40 }]), []);
+  assert.notDeepEqual(judecaPlan(40, { fel: 'numar', numar: 2 }, [{ jos: 0, sus: 18 }, { jos: 18, sus: 40 }]), []);
+  assert.notDeepEqual(judecaPlan(40, { fel: 'numar', numar: 3 }, [{ jos: 0, sus: 20 }, { jos: 20, sus: 40 }]), []);
 });
 
 test('semisfera de rază 40: trei felii de 18 / 18 / 4 și trei de 13,33; stiva dă modelul, conturul fiecărei felii e cercul ei', () => {

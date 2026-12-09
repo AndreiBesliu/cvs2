@@ -17,7 +17,7 @@ o('C01', F, "  const m = gasit.m, s = gasit.el.forma.tip === 'model' ? Math.sqrt
   "  const m = gasit.m, s = 1;", 'u', 'modelul scalat feliat pe unitățile lui, nu pe mm')
 o('C02', F, "  const m = gasit.m, s = gasit.el.forma.tip === 'model' ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;",
   "  const m = gasit.m, s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));", 'u', 'Z-ul reliefului scalat cu piesa')
-o('C03', F, "  const felii: FeliaPiesei[] = plan.felii.map((f) => ({ jos: f.jos / s, sus: f.sus / s, grosime: f.sus - f.jos }));",
+o('C03', F, "  const felii: FeliaPiesei[] = plan.felii.map((f, k) => ({ jos: f.jos / s, sus: k === K - 1 ? varf : f.sus / s, grosime: f.sus - f.jos }));",
   "  const felii: FeliaPiesei[] = plan.felii.map((f) => ({ jos: f.jos, sus: f.sus, grosime: f.sus - f.jos }));", 'u',
   'fereastra în mm, nu în unitățile modelului (înaintea scării)')
 o('C04', F, "  if (gasit.el.forma['felie'] !== undefined) return { ok: false, motiv: 'are-felie' };\n", "", 'u',

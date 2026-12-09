@@ -35,7 +35,10 @@ copiate.
 - **Conturul feliei** e izolinia {z ≥ jos + 1 µm} (marching squares din `feliiZ.ts`, pe aceeași grilă), adică locul lemnului
   ei: între centre, la interpolarea liniară; unde modelul se termină (marginea grilei, o celulă fără model), pe marginea
   celulei, cu un colț al modelului teșit pe jumătatea celulei.
-- **Stiva:** feliile k = 1…K, de jos în sus, cu jos₁ = 0 (baza modelului), sus_k = jos_{k+1}, sus_K ≥ vârful. Lipite una peste
+- **Stiva:** feliile k = 1…K, de jos în sus, cu jos₁ = 0 (baza modelului), sus_k = jos_{k+1}, sus_K = vârful (ultima se oprește
+  chiar la vârf, și când el trece de K · t cu zgomotul rotunjirii; precizarea din 09.12, recenzia lui 21.C↑a). Fiecare felie are
+  lemn: fundul ei e cu cel puțin 1 µm sub vârf (altfel conturul ei, {z ≥ jos + 1 µm}, ar fi gol și foaia ei, goală), deci o
+  rămășiță mai subțire rămâne în felia de sub ea, iar un model sub 1 µm nu se feliază. Lipite una peste
   alta, fiecare la jos_k, dau modelul: pe fiecare celulă, înălțimea stivei e clamp(z, 0, sus_K), exact (proprietatea pe care o
   probează oracolul, §5).
 - **Ce e exact și ce nu** (precizarea din 09.12, recenzia lui 21.C↑c-1): exactă e **suprafața din care lucrează operațiile**,
@@ -82,8 +85,11 @@ copiate.
 
 - **Oracolul independent** (`test/oracles/felii.ts`, fără importuri din `src/`): pe hârtie, o semisferă, o piramidă în trepte și o
   vale îngustă, tăiate după grosime și după număr; stiva feliilor dă clamp(z, 0, sus_K) pe fiecare celulă; fiecare z′ ∈ [0, t];
-  conturul feliei conține exact centrele cu z ≥ jos + 1 µm (par-impar); suma grosimilor e vârful (după număr) sau ⌈vârf / t⌉ · t,
-  ultima mai subțire (după grosime).
+  conturul feliei conține exact centrele cu z ≥ jos + 1 µm (par-impar). **Vârful îl ia din model** (cea mai înaltă celulă), nu din
+  felii, deci un plan care se oprește sub el cade. **Planul** se judecă pe proprietăți, nu refăcut: jos₁ = 0, feliile lipite,
+  sus_K = vârful, fiecare cu lemn (fundul la cel puțin 1 µm sub vârf); după grosimea t, ⌈vârf / t⌉ felii, toate de t afară de
+  ultima, cât rămâne (una mai puțin când ultimei i-ar rămâne sub 1 µm); după numărul n, n felii egale (precizarea din 09.12,
+  recenzia lui 21.C↑a).
 - **Lucrarea, pe oracolul simulării:** programul fiecărei felii, simulat pe placa ei, apoi stiva lor față de model, în
   toleranța finisării (creasta), cu pielea la fund; niciodată mai adânc decât pasul pe trecere; niciodată sub fundul plăcii,
   afară de conturul prin foaie. Fără `felie`, programul de azi, octet cu octet (corpusul și aurul plăcii 18).
@@ -107,6 +113,7 @@ copiate.
 | Felia | Ce aduce |
 | --- | --- |
 | 21.C↑a | Oracolul independent întâi (§5); partea pură: planul feliilor (după grosime, după număr), fereastra z′, conturul feliei |
+| 21.C↑a-2 | Oracolul independent pe plan și pe vârful modelului (recenzia lui 21.C↑a); ultima felie până la vârf, fără felii fără lemn |
 | 21.C↑b | Câmpul `felie` în document (schema nouă, cu numărul cerut), în lucrare (relieful și modelul), oracolul documentului, corpusul de aur; programul pe oracolul simulării |
 | 21.C↑c-1 | Comenzile feliilor, pure: foile, piesele, operațiile, conturul cu urechile; stiva pe oracolul 3D |
 | 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
@@ -181,6 +188,18 @@ copiate.
   conturul jumătății albe), un model scalat din mânere (scara intră în așezare, nu în matrice: planul urmează modelul mărit).
   Otrăvurile `21.C-c2.py`, 27 / 27, plus martorul; două echivalente (G16, E01). Pornirea +0,1 kB (cu ușa și cu Atelierul
   123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
+- **21.C↑a-2** (09.12): mărunțișul recenziei lui 21.C↑a (48294939446), trimis de sesiunea principală: oracolul copia planul
+  aproape rând cu rând (`planO`), iar `judecaFelii` lua vârful din ultima felie, deci `planFelii(36 + 5e-10, { grosime: 18 })`,
+  care se oprea la 36, sub vârf, trecea nevăzut (scriptul de control, pe oracolul de dinainte: nicio abatere). Acum oracolul
+  e independent: `judecaPlan` judecă planul pe proprietăți (§5), iar `judecaFelii` ia vârful din model și cere sus_K ≥ vârf și
+  lemn în fiecare felie. **Planul** (`planFelii`): ultima felie se oprește chiar la vârf în ambele feluri; o felie se face doar
+  cu fundul la cel puțin `EPS_FELIE` (1 µm) sub vârf (pragul de dinainte, 1e-9, lăsa o felie fără lemn pentru o rămășiță între
+  1e-9 și 1 µm); un vârf sub 1 µm se refuză (`varf`), iar după număr, felii mai subțiri de 1 µm (`numar`). **„Taie în felii”**
+  (`feliiPiese.ts`): ultima felie primește vârful din grilă, în unitățile elementului, nu vârf · s / s (la scara 3,
+  21,345999999999997 · 3 / 3 cade sub vârf). Probele întâi, văzute căzând: zgomotul (36 ± 5e-10, 36 + 5e-7, 36 + 2e-6), refuzurile
+  noi, oracolul care nu e orb (un plan scurt, o felie fără lemn, alt număr, altă grosime) și modelul scalat cu 3. Otrăvurile
+  `21.C-a2.py` (planul, „Taie în felii” și oracolul însuși), plus martorul; ancorele lui `21.C-a.py`, `21.C-c1.py` și
+  `17.D-d3.py` (P02, VOID din 21.C↑a), mutate pe codul de acum.
 
 ## Întrebările (cu recomandarea în față)
 

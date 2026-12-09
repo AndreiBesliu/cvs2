@@ -98,7 +98,9 @@ function pregateste(
   for (let k = 0; k < grila.z.length; k++) { const v = grila.z[k]!; if (v > varf) varf = v; }
   const plan = planFelii(varf * s, c.cerere);
   if (!plan.ok) return plan;
-  const felii: FeliaPiesei[] = plan.felii.map((f) => ({ jos: f.jos / s, sus: f.sus / s, grosime: f.sus - f.jos }));
+  // Ultima se oprește la vârful din grilă, nu la vârf · s / s: împărțirea poate rotunji sub cea mai înaltă celulă (sus_K ≥ vârf).
+  const K = plan.felii.length;
+  const felii: FeliaPiesei[] = plan.felii.map((f, k) => ({ jos: f.jos / s, sus: k === K - 1 ? varf : f.sus / s, grosime: f.sus - f.jos }));
   if (felii.some((f) => !(f.grosime > piele))) return { ok: false, motiv: 'subtire' };
   if (doc.foi.length + felii.length > PLAFON.foi) return { ok: false, motiv: 'plafon' };
   return { ok: true, kFoaie, foaie, kInst, inst, kPiesa, piesa, gasit, piele, m, felii };

@@ -25,6 +25,8 @@ import { ACTIUNI_DOCUMENT, type ContextDocument, type FeliereCalculata } from '.
 import '../../src/ui/actiuniDocumentCalcul.ts';
 import { asazaO, semisferaO } from '../oracles/model3d.ts';
 import { IndexO, judecaTraseul, materialO, urcareO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
+import { judecaFelii } from '../oracles/felii.ts';
+import { fereastraFelie } from '../../src/cam/felii.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -177,6 +179,27 @@ test('modelul scalat cu 2: planul pe mm adevărați (vârful 40), felia în unit
   const pg = dg.piese.find((q) => q.id === dg.foi[1]!.instante[0]!.piesa)!;
   assert.deepEqual(pg.radacina.matrice, I);
   for (const e of elemente(pg.radacina)) assert.deepEqual(e.matrice, { a: 2, b: 0, c: 0, d: 2, e: 3, f: 1 }, e.id);
+});
+
+test('modelul scalat cu 3: felia de sus se oprește chiar la vârf, în unitățile elementului (nu la vârf · 3 / 3, care rotunjește sub el)', async () => {
+  // 21,345999999999997 · 3 / 3 = 21,345999999999993: împărțit înapoi, vârful ar cădea sub cea mai înaltă celulă.
+  const { forma } = await semisfera(), v = 21.345999999999997;
+  assert.ok((v * 3) / 3 < v, 'cazul rotunjește sub vârf');
+  const g: GrilaElement = { nx: 4, ny: 4, celula: CM, z: new Float64Array(16).fill(10).fill(v, 5, 7) };
+  const doc = docCu(forma as unknown as Liber, { a: 3, b: 0, c: 0, d: 3, e: 0, f: 0 }, 18);
+  for (const cerere of [{ fel: 'grosime', grosime: 18 }, { fel: 'numar', numar: 3 }] as const) {
+    const r = comenziFelii(doc, 'f1', 'i', 'm', g, { cerere });
+    if (!r.ok) assert.fail(r.motiv);
+    const ultima = r.felii[r.felii.length - 1]!;
+    assert.equal(ultima.sus, v, `${cerere.fel}: sus_K`);
+    // Oracolul, cu vârful luat din grilă: stiva ferestrelor dă modelul.
+    assert.deepEqual(judecaFelii(g.z, 4, 4, r.felii, r.felii.map((f) => fereastraFelie(g.z, f))), [], cerere.fel);
+    const d = executa(istoricNou(doc), r.comanda).doc;
+    const p = d.piese.find((q) => q.id === d.foi[r.felii.length]!.instante[0]!.piesa)!;
+    assert.equal((elementModel(p.radacina)!.forma['felie'] as { sus: number }).sus, v, `${cerere.fel}: felia din document`);
+    const pl = planFeliere(doc, 'f1', 'i', 'm', g, { cerere });
+    assert.deepEqual(pl.ok ? pl.felii : pl.motiv, r.felii, `${cerere.fel}: planul ferestrei`);
+  }
 });
 
 test('relieful scalat cu 2: Z-ul nu se scalează (vârful ~8, nu 16), deci felia e în mm; conturul, cu matricea reliefului', async () => {

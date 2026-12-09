@@ -13,19 +13,22 @@ F = 'src/cam/felii.ts'
 Z = 'src/io/feliiZ.ts'
 
 o('A00', F, 'export const MAX_FELII = 100;', 'export const MAX_FELII = 100;\nconst NEFOLOSIT_A = 1;', 'u', 'martorul (trebuie să scape)')
-o('A01', F, '      felii.push({ jos: k * t, sus: Math.min((k + 1) * t, varf) });', '      felii.push({ jos: k * t, sus: (k + 1) * t });', 'u',
+o('A01', F, '  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 ? varf : (k + 1) * t });',
+  "  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 && c.fel === 'numar' ? varf : (k + 1) * t });", 'u',
   'ultima felie după grosime trece de vârf')
-o('A02', F, '    for (let k = 0; k * t < varf - 1e-9; k++) {', '    for (let k = 0; k * t <= varf; k++) {', 'u',
+o('A02', F, '    while (n * t + EPS_FELIE <= varf) if (++n > MAX_FELII)', '    while (n * t <= varf) if (++n > MAX_FELII)', 'u',
   'o felie goală în plus când vârful cade pe o graniță')
 o('A03', F, "  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 ? varf : (k + 1) * t });",
-  "  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: (k + 1) * t });", 'u', 'după număr, ultima felie nu ajunge exact la vârf')
+  "  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 && c.fel === 'grosime' ? varf : (k + 1) * t });", 'u',
+  'după număr, ultima felie nu ajunge exact la vârf')
 o('A04', F, "  if (!Number.isInteger(n) || n < 1) return { ok: false, motiv: 'numar' };", "  if (n < 1) return { ok: false, motiv: 'numar' };", 'u',
   'un număr de felii neîntreg primit')
 o('A05', F, "    if (!(t > 0) || !Number.isFinite(t)) return { ok: false, motiv: 'grosime' };", "    if (!(t >= 0)) return { ok: false, motiv: 'grosime' };",
   'u', 'grosimea 0 primită')
-o('A06', F, "      if (felii.length === MAX_FELII) return { ok: false, motiv: 'prea-multe' };\n", '', 'u', 'fără plafonul feliilor după grosime')
+o('A06', F, "    while (n * t + EPS_FELIE <= varf) if (++n > MAX_FELII) return { ok: false, motiv: 'prea-multe' };",
+  '    while (n * t + EPS_FELIE <= varf) ++n;', 'u', 'fără plafonul feliilor după grosime')
 o('A07', F, "  if (n > MAX_FELII) return { ok: false, motiv: 'prea-multe' };\n", '', 'u', 'fără plafonul feliilor după număr')
-o('A08', F, "  if (!(varf > 0) || !Number.isFinite(varf)) return { ok: false, motiv: 'varf' };", "  if (!(varf >= 0)) return { ok: false, motiv: 'varf' };",
+o('A08', F, "  if (!(varf >= EPS_FELIE) || !Number.isFinite(varf)) return { ok: false, motiv: 'varf' };", "  if (!(varf >= 0)) return { ok: false, motiv: 'varf' };",
   'u', 'un model fără înălțime feliat')
 o('A09', F, '    r[c] = v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;', '    r[c] = v === v ? Math.min(v, f.sus) - f.jos : 0;', 'u',
   'fereastra fără podea (sub fundul feliei, negativ)')
