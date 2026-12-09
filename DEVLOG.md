@@ -20550,3 +20550,18 @@ mergi cu recomandările, ca până acum. Mișcă mașina, deci oracolul se scrie
 - **Oracolul întâi** (`test/oracles/felii.ts`), apoi `src/cam/felii.ts` (planul, fereastra, urma) și `contururiPrag`.
 - **Mărimea:** pornirea și totalul, neschimbate (module încă nefolosite).
 - **Otrăvurile:** `21.C-a.py`, 16 / 16, plus martorul (A03 prinsă după cazul 0,9 în 3 felii).
+
+## 2026-12-09 — 21.C↑b: felia în document și în lucrare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „**v43 e al tău**, pentru câmpul `felie: { jos, sus }` din ADR 0394, pe formele
+`relief` și `model`. Migrarea v42 → v43 schimbă doar numărul; un v42 care are deja câmpul e o ciocnire. Ca de obicei: oracolul
+documentului, cazurile pe hârtie, corpusul de aur (`ADAUGIRI`, `ISTORIE`, cu v42 la ultimul lui commit) și probele care țin
+versiunea curentă. O altă linie ia de acum v44.”
+
+**Started:** 09.12 10:10. **Completed:** 09.12 11:23.
+
+- **Documentul v43:** `felie` pe relief și pe model; oracolul documentului întâi, apoi schema și migrarea; probele pe 43.
+- **Corpusul de aur:** vaza în felia ei de sus (7,4–25,4), medalionul în cea de jos (0–2,5); v42 la ultimul ei commit (`5a639bb`).
+- **Lucrarea:** grila CAM-ului e fereastra z′, înaintea planului zero și, la model, înaintea scării; pe hârtie și pe oracolul 3D.
+- **Mărimea:** pornirea neschimbată (116,0; cu ușa 122,6, cu Atelierul 123,0 / 125); totalul +0,1 kB (1 135,1).
+- **Otrăvurile:** `21.C-b.py`, 12 / 12, plus martorul (B12 prinsă de corpusul de aur, adăugat în set).

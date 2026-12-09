@@ -103,6 +103,22 @@ copiate.
   trepte cu terasele pe granițe, o vale îngustă, marginea grilei și o celulă fără model, matricea. Otrăvurile `21.C-a.py`, 16 / 16,
   plus martorul (A03, ultima felie după număr la k · t, scăpată întâi: 3 · (40 / 3) e chiar 40; prinsă după cazul 0,9 în 3).
   Fără interfață și nimic în document încă: v43 (dat de sesiunea principală pe 09.12) vine în 21.C↑b.
+- **21.C↑b** (09.12): **documentul v43**: `felie: { jos, sus }` pe forma `relief` și pe forma `model` (0 ≤ jos < sus ≤ 10 000,
+  cheile necunoscute rămân); migrarea v42 → v43 schimbă doar numărul, iar un v42 cu `felie` pe forma unui relief sau a unui model
+  (oriunde în arbore, chiar `null`) e o ciocnire; pe altă formă, `felie` rămâne un câmp necunoscut. Oracolul documentului întâi
+  (`problemeFelieO`, cazurile pe hârtie FL01–FL06 și FC0–FM3, `document.v43.oracol.test.ts`), apoi schema și migrarea; corpusul
+  de aur la v43 (vaza tăiată în felia ei de sus, 7,4–25,4; medalionul în felia de jos, 0–2,5). **Lucrarea:** grila CAM-ului
+  (`reliefElement`, deci degroșarea, finisarea, simularea, coliziunea și feliile laserului) e fereastra z′, înaintea planului zero
+  (fără plan zero, vârful ferestrei la fața plăcii) și, la model, înaintea scării piesei. Probele: pe hârtie, relieful (cu
+  fundul la −1, scalat cu 2) și modelul (rotit și scalat, cu celulele fără rețea la fundul feliei); programul finisării feliei
+  [5, 12] a unei semisfere de rază 15, pe o placă de 7, judecat de oracolul 3D pe rețeaua tăiată exact la planele feliei: nicio
+  scobitură, trecerile cel mult cât pasul, nimic sub adâncimea operației, iar pe tot peretele dinăuntru freza stă pe felie (cel
+  mult 0,37 mm deasupra ei, cât dă câmpul conservativ pe celule de 0,25 mm; fără fereastră ar fi 5 mm). Fără `felie`, programul
+  de azi, octet cu octet (corpusul CAM, aurul plăcilor). Vederea 3D („Modelul”), umbrirea de pe planșă și „Unde nu ajunge
+  freza” citesc încă modelul întreg: vin în 21.C↑c, odată cu fereastra care face feliile (până atunci, doar un fișier adus poate
+  avea o felie). Stiva feliilor pe oracolul simulării (§5) vine tot în 21.C↑c, când planul zero și operațiile fiecărei felii le
+  pune fereastra. Otrăvurile `21.C-b.py`, 12 / 12, plus martorul (B12, migrarea care schimbă și `rev`, prinsă de corpusul
+  de aur). Pornirea neschimbată, totalul +0,1 kB.
 
 ## Întrebările (cu recomandarea în față)
 

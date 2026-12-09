@@ -200,8 +200,12 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **21.C↑a** (09.12, ADR 0394, rândul 105): partea pură a feliilor (`src/cam/felii.ts`), cu oracolul independent întâi. **Urma
   unei felii vine din `contururiPrag` (`src/io/feliiZ.ts`), comun cu feliile laserului:** o schimbare a izoliniilor se probează pe
   amândouă (`feliiZ.test.ts`, `placa17.felii.test.ts`, `felii.oracol.test.ts`). **v43 e al liniei** (câmpul `felie`).
-- **Urmează:** 21.C↑b (câmpul `felie` în document, v43; lucrarea pe z′), apoi c (fereastra „Taie în felii…”) și d (fișa
-  plăcii). Ocolirea, doar ADR-ul.
+  **21.C↑b** (09.12): documentul v43 (`felie` pe relief și pe model), cu oracolul documentului și corpusul de aur; grila CAM-ului
+  (`reliefElement`) e fereastra z′, înaintea planului zero și, la model, înaintea scării. **Tot ce citește grila CAM-ului
+  (degroșarea, finisarea, simularea, coliziunea, feliile laserului) vede felia; vederea 3D, planșa și zonele inaccesibile citesc
+  încă modelul întreg** (în 21.C↑c). **Un câmp nou al documentului ia v44.**
+- **Urmează:** 21.C↑c (fereastra „Taie în felii…”, cu vederile pe z′ și stiva pe oracolul simulării), apoi d (fișa plăcii).
+  Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
