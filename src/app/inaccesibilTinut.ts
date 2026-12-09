@@ -1,6 +1,7 @@
 /**
  * Comutatorul „Unde nu ajunge freza” al vederii 3D (ADR 0393 §4, felia 21.B↑c), ținut în browser pentru toate proiectele (o
- * vedere, nu ceva din proiect), ca analiza reliefului. Adus doar de vederea 3D (o bucată la cerere), nu în pornire.
+ * vedere, nu ceva din proiect), ca analiza reliefului. Adus de vederea 3D, de desenul planșei și de panou (felia 21.B↑e), toate
+ * la cerere, nu în pornire.
  */
 import { useSyncExternalStore } from 'react';
 

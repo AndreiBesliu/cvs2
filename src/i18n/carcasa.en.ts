@@ -311,6 +311,8 @@ export const enCarcasa = {
   'prop.model.marime.valoare': '{x} × {y} × {z} mm',
   'prop.model.celula': 'Precision',
   'prop.model.nota': 'It is cut by roughing and finishing (the “3D model” role in Cutting), on the field made from the mesh kept in this browser.',
+  'prop.inaccesibil': 'Where the cutter cannot reach (on the sheet and in the 3D view)',
+  'prop.inaccesibil.titlu': 'Colours what is left uncut: purple, hidden from above; red, too narrow for the finishing cutter; grey, not judged. The same switch as on the 3D view’s band.',
   'prop.relief': 'Relief',
   'prop.relief.marime': 'Size',
   'prop.relief.celula': 'Cell',

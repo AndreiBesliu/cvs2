@@ -4,6 +4,9 @@ import { documentSalvat } from './ajutor-document.ts';
 import { importaRelief, rolFinisare } from './ajutor-relief.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { elementeFoaie } from '../../src/model/lume.ts';
+import { abatere, amestec, culoarePlansa } from './ajutor-panza.ts';
+import { CULOARE_PESTE } from '../../src/relief/analiza.ts';
+import { OPACITATE_INACCESIBIL } from '../../src/app/inaccesibilPlansa.ts';
 
 /**
  * „Unde nu ajunge freza” pe un relief (ADR 0393 §6, răspunsul 5a, felia 21.B↑d), în Edge, cu WebGL2, pe relieful de probă al
@@ -117,4 +120,32 @@ test('pe un relief cu finisare: piciorul treptei e roșu, restul nu; numerele, p
   // Cu analiza pornită, programul e cel de dinainte.
   expect(await exporta(page)).toBe(inainte);
   await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('pe planșă (felia 21.B↑e): comutatorul în panou doar cu o finisare; piciorul treptei, roșu peste relief; restul, neschimbat', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  const foaie = await peFoaie(page, 1);
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  const sectiune = page.getByTestId('prop-relief');
+  await expect(sectiune).toBeVisible();
+  // Fără finisare, relieful n-are ce arăta: comutatorul lipsește din panou.
+  await expect(sectiune.locator('[data-camp="inaccesibil"]')).toHaveCount(0);
+  await rolFinisare(page);
+  const bifa = sectiune.locator('[data-camp="inaccesibil"]');
+  await expect(bifa).toHaveCount(1);
+  const [xp, yp] = foaie(33.5, 16), [xd, yd] = foaie(50, 16), [xs, ys] = foaie(15, 16), [xa, ya] = foaie(70, 16);
+  // Întâi imaginea umbrită a reliefului (partea înaltă, alta decât foaia de lângă el).
+  await expect.poll(async () => abatere(await culoarePlansa(page, xs, ys), await culoarePlansa(page, xa, ya)), { timeout: 30_000 }).toBeGreaterThan(20);
+  const subP = await culoarePlansa(page, xp, yp), subD = await culoarePlansa(page, xd, yd), subS = await culoarePlansa(page, xs, ys);
+
+  await bifa.check();
+  await expect.poll(async () => abatere(await culoarePlansa(page, xp, yp), amestec(CULOARE_PESTE, subP, OPACITATE_INACCESIBIL)), { timeout: 60_000 })
+    .toBeLessThan(8);
+  expect(abatere(await culoarePlansa(page, xd, yd), subD), 'podeaua departe de treaptă').toBeLessThan(4);
+  expect(abatere(await culoarePlansa(page, xs, ys), subS), 'partea înaltă').toBeLessThan(4);
+
+  await bifa.uncheck();
+  await expect.poll(async () => abatere(await culoarePlansa(page, xp, yp), subP), { timeout: 10_000 }).toBeLessThan(4);
 });

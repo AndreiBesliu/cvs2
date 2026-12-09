@@ -19,10 +19,10 @@ import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
 import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import {
-  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type FrezaVazuta,
+  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, modeleDeJudecat, type FrezaVazuta,
   type NumereInaccesibil, type ParteInaccesibil,
 } from './inaccesibileCalcul.ts';
-import { ascunseModel, judecaRelief, neajunsModel } from './inaccesibileModel.ts';
+import { judecaModel, judecaRelief } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
@@ -908,23 +908,16 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
           }
           ({ m, numere, pas } = j);
         } else {
-          const c = await campModelVedere(r.forma, ctl.signal);
+          // Modelul: ascunsul și restul, ca pe planșă (`judecaModel`, felia 21.B↑e), la factorul texturii lui.
+          const j = await judecaModel({ forma: r.forma, s, freze, cheie: cheieCamp }, () => sm.k,
+            async () => (await import('../ui/actiuniExportCalcul.ts')).restulFrezelor, ctl.signal);
           if (ctl.signal.aborted) return;
-          if (c === null || 'motivCamp' in c) {
-            lipsa ||= c === null;
+          if (j === 'lipsa' || j === null) {
+            lipsa ||= j === 'lipsa';
             continue;
           }
-          const calc = freze.length > 0 ? await import('../ui/actiuniExportCalcul.ts') : null;
-          if (ctl.signal.aborted) return;
-          const [aer, rest] = await Promise.all([
-            ascunseModel(r.forma, ctl.signal),
-            calc ? neajunsModel(c.camp, r.forma.celula, freze, cheieCamp, calc.restulFrezelor, ctl.signal) : null,
-          ]);
-          if (ctl.signal.aborted) return;
-          lipsa ||= aer === null;
-          m = mascaInaccesibil(c.camp.nx, c.camp.ny, sm.k, aer?.v ?? null, rest, s);
-          numere = numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, s);
-          pas = rest ? rest.q * r.forma.celula * s : null;
+          lipsa ||= j.lipsa;
+          ({ m, numere, pas } = j);
         }
         if (m.length !== sm.w * sm.h) throw new Error('masca zonelor inaccesibile are altă mărime decât textura modelului');
         const g = gpu.current;

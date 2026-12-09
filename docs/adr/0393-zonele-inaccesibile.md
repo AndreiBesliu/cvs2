@@ -79,6 +79,10 @@ discretizării și golurile care nu se văd în lemn.
 - **Numerele**, pe bandă: aria ascunsă și volumul ascuns, aria prea îngustă și freza judecată („T2 · bilă Ø6”), aria nejudecată;
   „Se socotește…” cât lucrează workerele.
 - **Ținut în browser** (`cncvs2.model3d-inaccesibil`, `v: 1`), ca analiza reliefului: o vedere, nu ceva din proiect.
+- **Pe planșă** (din 21.B↑e): același comutator, arătat și în panou (secțiunea Modelul; la un relief, doar cu o finisare).
+  Pornit, culorile stau și pe planșă, peste imaginea modelului sau a reliefului (umbrită ori harta aleasă), la 70 %, ca
+  umbrirea să se vadă dedesubt. Masca e aceeași cu a vederii 3D (`judecaModel`, `judecaRelief`, din aceeași memorie), redusă
+  cât latura să fie cel mult 1 024 (ca previzualizarea modelului). Numerele rămân pe banda vederii 3D.
 - **Nu în program:** exportul, traseul și simularea nu citesc nimic din analiză (o probă o cere, ca la cote).
 
 ### §5 Probele
@@ -96,7 +100,7 @@ discretizării și golurile care nu se văd în lemn.
 
 ### §6 Ce nu se face acum
 
-- Pe **planșă** (o hartă a analizei pentru modele): după răspunsurile owner-ului, într-o felie a ei. Pe **reliefuri** (prea
+- Pe **planșă** (o hartă a analizei pentru modele): făcută în 21.B↑e, cu comutatorul din §4. Pe **reliefuri** (prea
   îngustul, cu aceeași deschidere): făcut în 21.B↑d (răspunsul 5a).
 - **Ocolirea** (o finisare de rest cu o freză mai mică doar unde a rămas lemn): o felie a CAM-ului 3D, cu ADR-ul ei.
 - **Răsturnarea** modelului ca să dispară ascunsul (tăierea pe două fețe): etapa 22, „lucrul pe două fețe”.
@@ -111,6 +115,7 @@ discretizării și golurile care nu se văd în lemn.
 | 21.B↑c-2 | Recenzia 48058245978: numerele pe fiecare instanță, numărul T în cheie, exportul cu analiza pornită în e2e |
 | 21.B↑c-3 | Recenzia 48098117286: proba că un T nou pe aceeași freză (și o instanță nouă) nu socotește o mască nouă |
 | 21.B↑d | Prea îngustul pe reliefuri (§6, răspunsul 5a): grila de lucru din workerul reliefului, restul din workerul CAM, masca pe textura reliefului |
+| 21.B↑e | Harta pe planșă (§4, §6): același comutator, și în panou; masca peste imaginea modelului sau a reliefului, la 70 %; nimic în pornire |
 
 ## Întrebările (cu recomandarea în față)
 
@@ -122,8 +127,12 @@ discretizării și golurile care nu se văd în lemn.
    minute); b) la celula câmpului, oricât ar dura.
 4. **Pragul?** a) 0,05 mm, fix (recomandat); b) scris de om, în Setări.
 5. **Reliefurile?** a) doar modelele 3D acum; prea îngustul pe reliefuri, într-o felie a lui (recomandat); b) și reliefurile acum.
+6. **Harta pe planșă (21.B↑e)?** a) același comutator, și în panou: pornit, culorile stau și în vederea 3D, și pe planșă
+   (recomandat: un singur lucru de ținut minte, „Unde nu ajunge freza”); b) un comutator separat al planșei; c) o hartă nouă
+   în lista hărților reliefului (doar pentru reliefuri). **Implementat: a**, cu culorile la 70 % peste imagine (alternativa:
+   opace, ca în vederea 3D).
 
-## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3, 21.B↑d)
+## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3, 21.B↑d, 21.B↑e)
 
 - **21.B↑a** (08.12): ascunsul, pur (`src/model3d/ascunse.ts`): pe fiecare coloană, prin centrul celulei câmpului, trecerile prin
   triunghiuri, cu regula marginii exactă (`orient2d` din `robust-predicates`: un centru pe o muchie se socotește doar pe o parte,
@@ -188,6 +197,24 @@ discretizării și golurile care nu se văd în lemn.
     roșu la piciorul treptei, nimic sus și departe de ea, aria între 52 și 96 mm² (măsurată: 90), programul același cu analiza
     pornită. Otrăvurile `21.B-d.py`, 17 / 17, cu martorul scăpat; trei scoase ca echivalente, fiecare cu motivul în listă
     (D02: golul la 0, de neatins; D05 și D09: același refuz sau aceeași „lipsa” pe alt drum).
+- **21.B↑e** (09.12), harta pe planșă (§4, §6; întrebarea 6, implementat a):
+  - **Același comutator**, și în panoul **Proprietăți** (secțiunea Modelul; la un relief, doar cu o finisare a lui). Pornit,
+    `ReliefuriFoii` pune peste imaginile modelelor și ale reliefurilor câte o imagine a măștii pe fiecare instanță
+    (`imaginiInaccesibil`, la locul elementului, cu selecția), la `OPACITATE_INACCESIBIL` = 0,7: umbrirea (ori harta aleasă a
+    reliefului) se vede dedesubt. Pixelii (`rgbaInaccesibil`) au culorile vederii 3D, cu rândurile ca la imaginea umbrită.
+  - **Judecata** e aceeași cu a vederii 3D: `judecaModel` (nou, comun: câmpul, ascunsul și restul, din aceeași memorie) și
+    `judecaRelief`, la factorul k cât latura să fie cel mult `LATURA_HARTA` = 1 024. Vine la cerere
+    (`inaccesibilPlansaCalcul.ts`), doar cu comutatorul pornit și cu un loc de judecat pe foaie; cheia unei măști ține câmpul,
+    scara și frezele (nu numărul T, nu instanțele), deci o editare care nu le atinge nu reia nimic.
+  - **Pornirea:** nimic nou înaintea primei randări; codurile și culorile măștii stau într-un modul mic
+    (`inaccesibileCulori.ts`), ca desenul planșei să nu aducă CAM-ul. Cu ușa și cu Atelierul, 122,9 → 123,0 / 125 kB (numele
+    bucăților noi în harta importurilor); totalul 1 132,0 → 1 135,0 / 1 200 kB.
+  - **Probele:** partea pură (culorile și ordinea lor, rândurile întoarse, mărimea pe foaie cu k, o mască goală, scara,
+    rotirea și oglinda, fiecare instanță, locurile foii, cheia măștii); e2e pe planșă, pe modelul cu ciupercă (inelul de sub
+    pălărie: violet; lemnul din fața blocului: roșu; vârful blocului, neschimbat) și pe relieful de probă (piciorul treptei:
+    roșu), cu culoarea așteptată socotită din cea de dedesubt (0,7 · culoarea + 0,3 · dedesubt, la câteva unități); comutatorul
+    e cel al vederii 3D; oprit, planșa e ca înainte; la un relief fără finisare, comutatorul lipsește din panou. Otrăvurile
+    `21.B-e.py`, 20 / 20, plus martorul.
 
 ## Consecințe
 

@@ -328,6 +328,8 @@ export const roCarcasa = {
   'prop.model.marime.valoare': '{x} × {y} × {z} mm',
   'prop.model.celula': 'Precizia',
   'prop.model.nota': 'Se taie cu degroșarea și finisarea (rolul „Model 3D” din Tăierea), pe câmpul făcut din rețeaua păstrată în acest browser.',
+  'prop.inaccesibil': 'Unde nu ajunge freza (pe planșă și în vederea 3D)',
+  'prop.inaccesibil.titlu': 'Colorează ce rămâne netăiat: violet, ascuns de sus; roșu, prea îngust pentru freza finisării; gri, nejudecat. Același comutator ca pe banda vederii 3D.',
   'prop.relief': 'Relieful',
   'prop.relief.marime': 'Mărimea',
   'prop.relief.celula': 'Celula',

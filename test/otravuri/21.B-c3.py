@@ -12,9 +12,9 @@ def o(id, fis, vechi, nou, set, ce):
 V = 'src/app/Vedere3D.tsx'
 
 o('M00', V, '  const mastiSocotite = useRef(0);', '  const mastiSocotite = useRef(0);\n  const NEFOLOSIT_M = 1;', 'e2e', 'martorul (trebuie să scape)')
-o('M01', V, 'sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);', 'sm.k, sm.w, sm.h, r.s, freze, vazute]), vechi = masti.current.get(r.slot);',
+o('M01', V, 'sm.k, sm.w, sm.h, s, freze]), vechi = masti.current.get(r.slot);', 'sm.k, sm.w, sm.h, s, freze, vazute]), vechi = masti.current.get(r.slot);',
   'e2e', 'T-ul în cheia măștii: alt T reface masca (recenzia)')
-o('M02', V, 'sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);', 'sm.k, sm.w, sm.h, r.s, freze, ori]), vechi = masti.current.get(r.slot);',
+o('M02', V, 'sm.k, sm.w, sm.h, s, freze]), vechi = masti.current.get(r.slot);', 'sm.k, sm.w, sm.h, s, freze, ori]), vechi = masti.current.get(r.slot);',
   'e2e', 'instanțele în cheia măștii: „+1” reface masca')
 o('M03', V, '        if (vechi && vechi.cheie === cheie) {', '        if (vechi && vechi.cheie === cheie && false) {', 'e2e',
   'masca ținută nu se mai folosește: fiecare schimbare o reface')
