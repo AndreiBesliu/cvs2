@@ -74,6 +74,8 @@ export function PanouCota({ cota, doarCitire, virgula }: { readonly cota: CotaPa
           <span className="prop-cota-valoare">
             <output data-testid="cota-valoare">{exacta}</output>
             <button type="button" data-buton="cota-copiaza" disabled={cota.valoare === null} onClick={copiaza}>{t('prop.cota.copiaza')}</button>
+            <button type="button" data-buton="cota-schimba" disabled={doarCitire || !cota.conducatoare}
+              title={oprit ?? (cota.conducatoare ? undefined : t('prop.cota.schimba.nu'))} onClick={cota.actiuni.schimba}>{t('prop.cota.schimba')}</button>
           </span>
         ))}
         {rand(t('prop.cota.cifra'), <output data-testid="cota-cifra">{cota.cifra}</output>)}

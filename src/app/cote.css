@@ -170,3 +170,27 @@
 .panza-cutie:has(.strat-cote[data-fel]) .bara-selectie {
   display: none;
 }
+
+/* Câmpul cotei conducătoare (ADR 0331 §1): peste cifra cotei, pe mijlocul ei; motivul unui refuz, dedesubt. */
+.cota-camp {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cota-camp input {
+  inline-size: 8em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cota-camp .cip {
+  position: static;
+  max-inline-size: 22rem;
+  white-space: normal;
+}

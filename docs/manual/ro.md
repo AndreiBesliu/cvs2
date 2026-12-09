@@ -1516,6 +1516,15 @@ rămân unde sunt, iar cota nu mai urmează forma); **textul**, în care `<>` e 
 pozitiv afară; la unghi, **raza arcului**); **Șterge**. Distanța dintre două laturi paralele oblice e o cotă liberă: un desen
 fix, fiindcă piciorul ei pe a doua latură nu e un punct al formei.
 
+**Cota schimbă desenul** (cota conducătoare): cu unealta Cote, dublu clic pe o cotă (sau **Schimbă valoarea…** în panoul ei)
+deschide un câmp peste cifră, cu valoarea exactă; scrii valoarea nouă și apeși **Enter** (**Esc** renunță). Între două forme
+(o orizontală, o verticală sau o aliniată), forma de la capătul pus al doilea se mută pe direcția cotei, iar cea de la
+capătul întâi rămâne pe loc. Cu ambele capete pe aceeași formă (o lățime, o înălțime), forma se întinde, cu capătul întâi
+fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. Totul e un singur pas de anulare. Valoarea se scrie în
+unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă ambele capete legate de forme; unghiul și
+lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
+Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
+
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la
 unghi, în grade), cel mult 100, și se scriu după cifră, în unitatea și cu zecimalele cifrelor din Setări: „100 ±0,1”,
