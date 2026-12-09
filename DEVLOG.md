@@ -20490,3 +20490,13 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
 
 - **`828f0b82`** (29.A↑f-3, f-4), **`ade930a5`** (21.B↑c-2), pe completele lor; pe test, proba de fum bună.
 - Recenziile: fără nimic important; mărunțișurile, trimise liniilor.
+
+## 2026-12-09 — Felia 3.Yb-2: mărunțișurile recenziei lui 3.Ya + 3.Yb (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (mărunțișurile recenziei 48051544058).
+**Started:** 09.12 09:04. **Completed:** 09.12 09:22.
+
+- **Proba:** pivotul, vârful brațului și fulia macaralei pe șenile, măsurate pe plasă, nu doar ca cote; trei
+  otrăvuri care mută modelul fără să schimbe cotele treceau de proba veche, acum sunt prinse.
+- **Fraza:** „în spatele pivotului” („behind the pivot”), nu „în față”: brațul se întinde spre pinionul din spate.
+- Otrăvurile `3.Yb-2.py`, 5 / 5. Easy 3Draw 18.69.0; aplicația, neschimbată.

@@ -1,7 +1,7 @@
 # Lista de otrăvuri a feliei 3.Yb-2 (mărunțișurile recenziei 48051544058 a lui 3.Ya + 3.Yb; ADR 0345), 09.12.2026, alese
 # de autor: modelul macaralei pe șenile mutat fără să se schimbe cotele (brațul oglindit spre față, fulia pe penultima
-# gaură, stâlpul spre pinionul din spate), pe care proba de dinainte le lăsa să treacă, și cuvântul direcției, în română și
-# în engleză.
+# gaură, stâlpul spre pinionul din spate) și cuvântul direcției, în română și în engleză. M01 și M03 scăpau de tot fișierul de
+# probe de dinainte; M02 scăpa de proba macaralei pe șenile, dar o prindeau amprentele construcției „macara”.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
