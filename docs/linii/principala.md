@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **09.12, 16:37: unirile 187–190 în `main`** (`93a24d1a`); 187–189 pe test. Lotul frezelor (vârful `5388d61e`) așteaptă
+  recenziile: contul API e la limită, owner-ul o ridică. O recenzie care găsește ceva important ține felia afară
+  (10.4↑o, 21.B↑d azi); una care nu poate rula ține afară doar ce schimbă schema sau mișcă mașina.
 - **09.12, 09:11: frezele și cotele, repornite** la cuvântul owner-ului. Frezele (sesiunea liniei): 21.B↑c-2, nit-ul;
   prea îngustul pe reliefuri; harta pe planșă; rândul 105 (ADR nou). Cotele (sesiunea
   `session_01QcxiUYVxPE5cua1GrVyRpY`, repornită): auditul, `audit-cote.md`, ADR 0331 propus și schița; reparațiile fără

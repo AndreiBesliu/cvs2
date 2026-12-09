@@ -20553,3 +20553,11 @@ căzând pe o otravă.”
 - Proba panoului citește felul de pe desenul cotei (`data-fel`), nu id-ul; cere rândul „Locul cifrei” la rază și diametru; cipul
   unghiului e probat cu un clic chiar pe el. Comentariul unghiului îndreptat; v44 în audit și în indexul ADR.
 - Completed: `cote.frecari.spec.ts` 7 / 7; otrăvurile `10.4o` 12 / 12.
+
+## 2026-12-09 — Sesiunea principală: unirile 187–190 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu frezele si ce mai este la cote…” (unește ce se poate).
+**Started:** 09.12. **Completed:** 09.12, 16:37.
+
+- **`0fcd7abf`** (21.B↑c-3), **`2215d42c`** (10.4↑o, o-2), **`9ecfcb83`** (3.Yb-2), **`93a24d1a`** (10.4↑o-3).
+- Recenziile: două importante, întoarse liniilor (10.4↑o, 21.B↑d); apoi oprite de limita contului API.
