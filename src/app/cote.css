@@ -143,6 +143,19 @@
   display: contents;
 }
 
+/* Locul felurilor, lângă butonul Cote, în secțiunea lui din extensie (felia 10.4↑q): butoanele lor stau pe rândul secțiunii. */
+.loc-cote {
+  display: contents;
+}
+
+/* Cu felurile, grupul Cote e mai lat decât extensia îngustă (Atelier, la 1280 px: ⚙ ieșea peste panoul Proprietăți): grupul și
+   secțiunea se rup pe rânduri în lățimea extensiei, ca extensia între grupurile ei (felia 3.Az). */
+.grup-extensie:has(.loc-cote),
+.sectiune-extensie:has(> .loc-cote) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .panza-cutie:has(.strat-cote[data-fel]) .panza {
   cursor: crosshair;
 }

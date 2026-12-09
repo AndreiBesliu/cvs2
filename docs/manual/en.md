@@ -1489,7 +1489,8 @@ The **Dimensions** tool (`D`; its button sits in the bar's extension, after Conv
 distance between two points along X, along Y or straight, the radius or diameter of a circle or an arc, the angle between two
 sides. A dimension is **never cut**: the exported G-code is the same with
 or without dimensions. Dimensions belong to the sheet they were put on (**Sheet dimensions**), are saved with the project and
-have their own colour on the canvas. Pick the type in the bar:
+have their own colour on the canvas. Pick the type in the bar that opens right next to the Dimensions button, in the
+extension:
 - **Automatic** (at first): a click on a straight side takes its length, and a click on another side, before placing the line,
   makes the angle between them (or, for two parallel sides, the distance between them); a click on a circle takes its
   diameter, on an arc its radius; otherwise two points, and the dimension is horizontal if you take the line above or below
@@ -1497,7 +1498,9 @@ have their own colour on the canvas. Pick the type in the bar:
   centre of a circle or arc and a named point on it (a quadrant, a vertex, a midpoint) give the radius, which stays the same
   when you rotate the circle (with **Shift**, still aligned); with **New dimensions are linked to shapes** on (in Settings ›
   Dimensions), a point placed on the outline with Ctrl gives the usual dimension, and with it off, the centre and a point
-  placed on the outline with Ctrl still give the radius. A click right on a vertex or on a side's midpoint starts a two-point dimension;
+  placed on the outline with Ctrl still give the radius. A click right on a vertex or on a side's midpoint starts a two-point dimension
+  (on a rotated shape, a horizontal one between two vertices shows the projection; a click on the side gives its true length);
+  on a circle's quadrant too, and **Shift** + click on the quadrant takes the circle (the diameter);
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,
@@ -1548,7 +1551,7 @@ shape (united, subtracted, cut), the dimension **unlinks**: it stays where it wa
 undo step (Ctrl+Z brings both back). “Duplicate sheet” copies the dimensions too, linked to the copy's shapes.
 
 With the Dimensions tool, a click on a dimension line selects it: drag its ends onto another point (it links to it again),
-drag the line or move it with the arrow keys (1 mm; Shift: 10 mm, Alt: 0.1 mm; for radius, diameter and angle, up and right
+drag the line (snapped to 1 mm; with **Alt**, free) or move it with the arrow keys (1 mm; Shift: 10 mm, Alt: 0.1 mm; for radius, diameter and angle, up and right
 take the figure or the arc further out, down and left closer in), **Delete** removes it. Dragged, an angle's arc can also move
 into another angle between the sides. With Select and the
 other tools, dimensions are not selected: the click goes to the shape under them. A double click on a dimension, with any

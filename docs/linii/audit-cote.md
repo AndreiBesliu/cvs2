@@ -158,6 +158,9 @@ Costul e estimat în felii de ~½ zi. „Pornire” e cât ar adăuga la pornire
 
 ### 10. Mărunte, fără decizie, de făcut la nevoie
 
+*Făcute în felia 10.4↑p (09.12): linia trasă la 1 mm, sfatul și Shift + clic pe cadran, sfatul laturii după un vârf. Bifa
+„alege cota nouă după punere” e o setare nouă, deci rămâne pentru ADR 0331.*
+
 - **Distanța liniei după tragerea cifrei** iese cu zecimale lungi (29,216 mm, captura 14). Propunerea: lipită la 1 mm la
   tragere (cu Alt, liberă).
 - **După punerea unei cote**, panoul rămâne pe forma aleasă. Ca s-o editezi, mai e un clic. În CAD e la fel; o bifă în
