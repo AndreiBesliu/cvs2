@@ -166,4 +166,4 @@ Măsurarea, sub „Cât desenezi”; se țin cu celelalte setări ale cotelor (�
 
 **Rămân pentru felia următoare (10.4↑s-2):** mânerele (scalarea) și desenul unei forme noi; acum, doar mutarea.
 
-Probele: `test/unit/distanteVii.test.ts` (6, pe hârtie) și `test/e2e/cote.vii.spec.ts` (3). Otrăvurile: `test/otravuri/10.4s.py`.
+Probele: `test/unit/distanteVii.test.ts` (7, pe hârtie) și `test/e2e/cote.vii.spec.ts` (3). Otrăvurile: `test/otravuri/10.4s.py`, 11 / 11.

@@ -20576,7 +20576,7 @@ căzând pe o otravă.”
 - Probele întâi: `distanteVii.test.ts` (6, pe hârtie), `cote.vii.spec.ts` (3).
 - Calculul în `src/model/distanteVii.ts`; desenul în `src/app/DistanteVii.tsx`, la cerere; pânza dă deplasarea stratului de
   deasupra. Setările `masurare.vii` și `masurare.pragVii`, în Setări › Cotele. Manualul, ADR 0331.
-- Completed: probele 6 / 6 și 3 / 3.
+- Completed: probele 7 / 7 și 3 / 3; otrăvurile `10.4s` 11 / 11.
 
 ## 2026-12-09 — Felia 10.4↑r: cota conducătoare (Model: Claude Opus 5.5)
 

@@ -2993,10 +2993,6 @@
       "ro": "Scobiturile pinionului de șenilă, ca prinderi",
       "en": "The track sprocket's notches, as fittings"
     },
-    "695e38e6e7d0003c": {
-      "ro": "**Distanțele vii, la mutare** (ADR 0331 §2, răspunsul 3a: pornite implicit). Cât se trage selecția: linii punctate, cu cifra, până la marginea foii în stânga și jos și până la vecinul cel mai apropiat pe X și pe Y (cel mult 50 px pe ecran); la eliberare pleacă; nimic în document. Setări › Cotele › Măsurarea › „Cât desenezi” (comutatorul și pragul). Calculul pur în `src/model/distanteVii.ts`; desenul, la cerere (`DistanteVii.tsx`). Mânerele și desenul nou, în 10.4↑s-2. Manualul, în ambele limbi. **Probele:** `distanteVii.test.ts` (6), `cote.vii.spec.ts` (3), scrise întâi. **Otrăvurile:** `test/otravuri/10.4s.py`. **Mărimea:** o bucată nouă la cerere; pornirea neatinsă.",
-      "en": "**Live distances, while moving** (ADR 0331 §2, answer 3a: on by default). While the selection is dragged: dashed lines, with their figures, to the sheet edge on the left and at the bottom and to the nearest neighbour on X and on Y (at most 50 px on screen); they go away on release; nothing in the document. Settings › Dimensions › Measuring › “While you draw” (the switch and the threshold). The pure calculation in `src/model/distanteVii.ts`; the drawing, on demand (`DistanteVii.tsx`). Handles and new drawing, in 10.4↑s-2. The manual, in both languages. **Tests:** `distanteVii.test.ts` (6), `cote.vii.spec.ts` (3), written first. **Poisons:** `test/otravuri/10.4s.py`. **Size:** a new on-demand chunk; startup untouched."
-    },
     "696ecb4953d33ecc": {
       "ro": "Plafonul total 500 kB",
       "en": "The 500 kB total cap"
@@ -5360,6 +5356,10 @@
     "bc663419ced49610": {
       "ro": "Easy 3Draw 18.39.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în vederea **„Modelul”**, pune o cărămidă și apasă „Răstoarnă ↓”, apoi „Răstoarnă →” și „Rotește ↻”; alege „Jumătăți de pas” și mut-o cu săgețile. Spune: se răstoarnă piesa cum te aștepți (în jurul mijlocului ei, cu partea de jos pe loc)? sunt bune numele butoanelor? îți ajung jumătățile de pas la piesele Technic sau vrei un pas și mai fin?",
       "en": "Easy 3Draw 18.39.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **“Model”** view, put a brick and press “Tip ↓”, then “Tip →” and “Rotate ↻”; choose “Half steps” and move it with the arrows. Tell me: does the piece tip over the way you expect (about its middle, with its underside staying put)? are the button names right? are half steps enough for Technic pieces, or do you want an even finer step?"
+    },
+    "bc6e88dc3add0ba3": {
+      "ro": "**Distanțele vii, la mutare** (ADR 0331 §2, răspunsul 3a: pornite implicit). Cât se trage selecția: linii punctate, cu cifra, până la marginea foii în stânga și jos și până la vecinul cel mai apropiat pe X și pe Y (cel mult 50 px pe ecran); la eliberare pleacă; nimic în document. Setări › Cotele › Măsurarea › „Cât desenezi” (comutatorul și pragul). Calculul pur în `src/model/distanteVii.ts`; desenul, la cerere (`DistanteVii.tsx`). Mânerele și desenul nou, în 10.4↑s-2. Manualul, în ambele limbi. **Probele:** `distanteVii.test.ts` (7), `cote.vii.spec.ts` (3), scrise întâi. **Otrăvurile:** `test/otravuri/10.4s.py`, 11 / 11 (S05, S06, S10 prinse după probele întărite). **Mărimea:** o bucată nouă la cerere; pornirea neatinsă.",
+      "en": "**Live distances, while moving** (ADR 0331 §2, answer 3a: on by default). While the selection is dragged: dashed lines, with their figures, to the sheet edge on the left and at the bottom and to the nearest neighbour on X and on Y (at most 50 px on screen); they go away on release; nothing in the document. Settings › Dimensions › Measuring › “While you draw” (the switch and the threshold). The pure calculation in `src/model/distanteVii.ts`; the drawing, on demand (`DistanteVii.tsx`). Handles and new drawing, in 10.4↑s-2. The manual, in both languages. **Tests:** `distanteVii.test.ts` (7), `cote.vii.spec.ts` (3), written first. **Poisons:** `test/otravuri/10.4s.py`, 11 / 11 (S05, S06, S10 caught after the tests were strengthened). **Size:** a new on-demand chunk; startup untouched."
     },
     "bcc165a580f1ee11": {
       "ro": "Sugestiile personalului, aduse din etapa 14",
