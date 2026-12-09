@@ -74,7 +74,7 @@ test('imaginile: una pe fiecare instanță a unui loc cu mască, la locul elemen
 
 test('locurile foii: reliefurile și modelele 3D, cu locul (piesa / nodul), id-ul din lume, matricea și scara', () => {
   const doc = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [
       {
         id: 'p1', operatii: [],

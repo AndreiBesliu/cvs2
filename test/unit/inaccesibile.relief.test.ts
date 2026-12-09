@@ -187,7 +187,7 @@ async function documentCuRelief(): Promise<{ readonly doc: Document; readonly fo
     id, radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'n1', forma: RELIEF, matrice: { ...I } }] }, operatii,
   });
   const d = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [
       piesa('p1', [{
         id: 'f1', tip: 'finisare', noduri: ['n1'], scula: { nume: 'f1', numar: 3, diametru: 20, forma: { tip: 'bila' } }, latura: 'pe-linie', sens: 'urcare',
