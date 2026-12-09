@@ -62,15 +62,16 @@ export function compusDala(straturi: ReadonlyArray<{ readonly mod: Mod; readonly
 
 /**
  * Compusul unei dale (`c`, ale cărei celule încep la (i0, j0) în grilă: `la` × `lb`), dus în grila redusă `z` (`mx` coloane) cu
- * maximul fiecărui bloc q × q, golul (NaN) la 0, ca `reduceMaxim` din `src/cam/neajuns.ts` pe compusul întreg (ADR 0393 §6,
- * felia 21.B↑d: „prea îngust” pe reliefuri). `z` pornește de la −∞; blocurile peste marginea dalei primesc și de la vecine.
+ * maximul fiecărui bloc q × q, ca `reduceMaxim` din `src/cam/neajuns.ts` pe compusul întreg (ADR 0393 §6, felia 21.B↑d: „prea
+ * îngust” pe reliefuri). Compusul n-are goluri (`compune` pornește de la 0 și sare golurile straturilor), deci regula golului
+ * (la 0) a lui `reduceMaxim` nu are ce prinde aici. `z` pornește de la −∞; blocurile peste marginea dalei primesc și de la vecine.
  */
 export function maximPeDala(z: Float64Array, mx: number, q: number, i0: number, j0: number, la: number, lb: number, c: ArrayLike<number>): void {
   for (let b = 0; b < lb; b++) {
     const rand = Math.floor((j0 + b) / q) * mx;
     for (let a = 0; a < la; a++) {
-      const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q), y = x === x ? x : 0;
-      if (y > z[t]!) z[t] = y;
+      const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q);
+      if (x > z[t]!) z[t] = x;
     }
   }
 }

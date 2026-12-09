@@ -177,7 +177,7 @@ export type CerereRelief =
   | {
     /**
      * Grila de lucru a „prea îngustului” pe un relief (ADR 0393 §6, felia 21.B↑d): compusul straturilor vizibile, dală cu dală,
-     * redus cu maximul fiecărui bloc q × q (q întreg, ≥ 1), golul la 0; exact `reduceMaxim` pe compusul întreg.
+     * redus cu maximul fiecărui bloc q × q (q întreg, ≥ 1); exact `reduceMaxim` pe compusul întreg.
      */
     readonly tip: 'maxim';
     readonly nx: number; readonly ny: number; readonly q: number;

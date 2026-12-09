@@ -18,15 +18,15 @@ C = 'src/app/inaccesibileCalcul.ts'
 V = 'src/app/Vedere3D.tsx'
 
 o('D00', R, 'export const FACTORI_MODEL: readonly number[]', 'const NEFOLOSIT_D = 1;\nexport const FACTORI_MODEL: readonly number[]', 'u', 'martorul (trebuie să scape)')
-o('D01', R, '      if (y > z[t]!) z[t] = y;\n    }\n  }\n}', '      if (y < z[t]! || z[t] === -Infinity) z[t] = y;\n    }\n  }\n}', 'u',
+o('D01', R, '      if (x > z[t]!) z[t] = x;\n    }\n  }\n}', '      if (x < z[t]! || z[t] === -Infinity) z[t] = x;\n    }\n  }\n}', 'u',
   'minimul blocului în locul maximului')
-o('D02', R, "const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q), y = x === x ? x : 0;",
-  "const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q), y = x;", 'u', 'golul unui strat nu mai e 0 (NaN în grila de lucru)')
+# D02 (golul compusului nu mai e 0) a scăpat și era echivalentă: `compune` pornește de la 0 și sare golurile straturilor, deci
+# compusul n-are goluri. Regula, de prisos, a ieșit din `maximPeDala`; otrava, odată cu ea.
 o('D03', R, '    const rand = Math.floor((j0 + b) / q) * mx;', '    const rand = Math.floor(b / q) * mx;', 'u', 'rândurile fiecărei dale puse de la rândul 0')
-o('D04', R, 'const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q),', 'const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor(a / q),', 'u',
+o('D04', R, 'const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor((i0 + a) / q);', 'const x = c[b * LATURA_DALA + a]!, t = rand + Math.floor(a / q);', 'u',
   'coloanele fiecărei dale puse de la coloana 0')
-o('D05', W, '    if (lipsa.size > 0) continue;\n    const la = Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA)',
-  '    const la = Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA)', 'u', 'o dală lipsă se compune oricum')
+# D05 (o dală lipsă se compune oricum, fără stratul ei) a scăpat și e echivalentă: răspunsul e oricum refuzul `dale-lipsa`, deci
+# compunerea de prisos nu se vede (doar timpul). Scoasă.
 o('D06', W, "  if (lipsa.size > 0) return { ok: false, cod: 'dale-lipsa', detaliu: [...lipsa].join(',') };\n  return { ok: true, tip: 'maxim'",
   "  return { ok: true, tip: 'maxim'", 'u', 'dalele lipsă nu se spun')
 o('D07', W, "  if (!Number.isInteger(c.q) || c.q < 1) throw new Error(`factorul grilei de lucru", "  if (c.q < 0) throw new Error(`factorul grilei de lucru", 'u',
@@ -34,8 +34,8 @@ o('D07', W, "  if (!Number.isInteger(c.q) || c.q < 1) throw new Error(`factorul 
 o('D08', MR, "  for (const s of f.straturi) {\n    if (!s.vizibil) continue;\n    const text = await st.harta(s.dale), harta = text === null ? null : hartaDinText(text);\n    if (text === null || !harta || harta.nx !== f.nx || harta.ny !== f.ny) return 'lipsa';\n    straturi.push({ mod: s.mod, text, harta });\n  }\n  const amprente",
   "  for (const s of f.straturi) {\n    const text = await st.harta(s.dale), harta = text === null ? null : hartaDinText(text);\n    if (text === null || !harta || harta.nx !== f.nx || harta.ny !== f.ny) return 'lipsa';\n    straturi.push({ mod: s.mod, text, harta });\n  }\n  const amprente",
   'u', 'straturile ascunse intră în grila de lucru')
-o('D09', MR, "  if ([...amprente].some((a) => !octeti[a])) return 'lipsa';\n  const r = await reliefInBazin({\n    tip: 'maxim'",
-  "  const r = await reliefInBazin({\n    tip: 'maxim'", 'u', 'dalele lipsă din bază nu dau „lipsa” (le refuză abia workerul)')
+# D09 (dalele lipsă din bază, trimise oricum workerului) a scăpat și e echivalentă: workerul le refuză cu `dale-lipsa`, iar
+# `maximRelief` dă tot „lipsa” (doar un drum în plus). Scoasă.
 o('D10', M, "  const cheie = `neajuns:${cheieRelief(f)}:${c}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);",
   "  const cheie = `neajuns:${cheieRelief(f)}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);", 'u', 'cheia restului fără celula de pe foaie')
 o('D11', M, "  const R = Math.max(...freze.map((x) => x.raza)), q = factorLucru(f.nx, f.ny, c, R), nx = Math.ceil(f.nx / q)",

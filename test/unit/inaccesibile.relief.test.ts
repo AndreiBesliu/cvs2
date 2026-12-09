@@ -81,6 +81,17 @@ test('cererea `maxim`: compusul redus cu maximul, dală cu dală, e exact `reduc
   }
 });
 
+test('cererea `maxim`: golul unui strat singur rămâne 0 în compus (`compune` pornește de la 0), deci și în grila de lucru', async () => {
+  const ss = [await strat('aduna', true, (i, j) => (i > 100 && i < 400 && j > 60 && j < 200 ? NaN : 1 + (i % 7) * 0.25))], compus = compusIntreg(ss);
+  assert.ok(!compus.some((v) => Number.isNaN(v)), 'compusul n-are goluri');
+  for (const q of [1, 5, 64]) {
+    const r = maxim(await reliefInBazin({ tip: 'maxim', nx: NX, ny: NY, q, straturi: cerere(ss) }));
+    const p = reduceMaxim(compus, NX, NY, q);
+    assert.ok(p.z.some((v) => v === 0), `q = ${q}: un bloc doar gol`);
+    assert.deepEqual([...r.z], [...p.z], `q = ${q}`);
+  }
+});
+
 test('cererea `maxim`: octeții lipsă, harta altei grile și un q greșit, refuzate', async () => {
   const ss = await straturi(), c = cerere(ss);
   const lipsa = await reliefInBazin({ tip: 'maxim', nx: NX, ny: NY, q: 2, straturi: [{ ...c[0]!, octeti: {} }] });
@@ -153,6 +164,13 @@ test('restul ținut: a doua cerere nu mai citește baza; fără freze, nimic; da
   assert.ok(alt !== null && alt !== 'lipsa');
   assert.notEqual(alt.q, unu.q, 'altă grilă de lucru');
   assert.ok(b.citiri > citite, 'citită din nou');
+  // Altă celulă cu aceeași grilă de lucru (q = 2 la 0,5 și la 0,6 mm, cu R = 10): tot alt rest, nu cel ținut.
+  const c6 = 0.6, q6 = factorLucru(N, N, c6, BILA.raza);
+  assert.equal(q6, unu.q);
+  const sase = await neajunsRelief(f, c6, [BILA], b, bandaInProces);
+  if (sase === null || sase === 'lipsa') assert.fail(String(sase));
+  const lucru = reduceMaxim(compusIntreg(ss, N, N), N, N, q6);
+  assert.deepEqual(Array.from(sase.v), [...restPur(lucru.z, lucru.nx, lucru.ny, q6 * c6, BILA)]);
   assert.equal(await neajunsRelief(f, C, [], b, bandaInProces), null);
   assert.equal(await judecaRelief({ forma: f, s: 1, freze: [] }, 1, b, bandaInProces), null);
   golesteMemoriaInaccesibile();
@@ -182,6 +200,21 @@ async function documentCuRelief(): Promise<{ readonly doc: Document; readonly fo
   if (!r.ok) assert.fail(r.motiv);
   return { doc: r.doc, forma: RELIEF };
 }
+
+test('pragul e pe foaie, nu împărțit la scară: o fantă de 0,085 mm cu restul ≈ 0,035 mm nu e prea îngustă (la scara 2)', async () => {
+  // La scara 2, celula de pe foaie e 1 mm și q = 1. Bila R = 10 coboară într-o fantă de o celulă cât săgeata pe ±1 mm,
+  // h(1) = 10 − √99 ≈ 0,0501, deci restul în fantă e 0,085 − 0,0501 ≈ 0,035: sub pragul de 0,05 mm pe foaie, peste 0,05 / 2.
+  golesteMemoriaInaccesibile();
+  const n = 40, ss = [await strat('aduna', true, (i) => (i === 20 ? 1 - 0.085 : 1), n, n)], f = forma(ss, n, n, C), b = baza(ss);
+  const r = await neajunsRelief(f, C * 2, [BILA], b, bandaInProces);
+  if (r === null || r === 'lipsa') assert.fail(String(r));
+  const inFanta = r.v[10 * r.nx + 20]!;
+  assert.ok(inFanta > 0.025 && inFanta < 0.05, `restul în fantă ${inFanta}`);
+  const j = await judecaRelief({ forma: f, s: 2, freze: [BILA] }, 1, b, bandaInProces);
+  if (j === null || j === 'lipsa') assert.fail(String(j));
+  assert.equal(j.numere.ariaIngusta, 0);
+  assert.ok(!j.m.some((v) => v === MASCA.ingust));
+});
 
 test('modelele de judecat: reliefurile cu finisare, cu freza nescalată și scara lor; fără finisare, nu', async () => {
   const doc = await documentCuRelief();
