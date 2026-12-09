@@ -452,6 +452,13 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v43 (ADR 0394 §2, „Documentul (v43)”): vaza din v38 (25,4 mm, mai înaltă decât placa de 18) se taie doar în felia ei de
+  // sus, de la 7,4 la 25,4 mm (cât placa); medalionul din v28 doar în felia lui de jos, de la 0 la 2,5 mm.
+  43: (d) => {
+    d['piese'].find((p: Obj) => p['id'] === 'vaza')['radacina']['forma']['felie'] = { jos: 7.4, sus: 25.4 };
+    d['piese'].find((p: Obj) => p['id'] === 'medalion')['radacina']['forma']['felie'] = { jos: 0, sus: 2.5 };
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;
