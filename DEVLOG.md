@@ -20490,3 +20490,11 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
 
 - **`828f0b82`** (29.A↑f-3, f-4), **`ade930a5`** (21.B↑c-2), pe completele lor; pe test, proba de fum bună.
 - Recenziile: fără nimic important; mărunțișurile, trimise liniilor.
+
+## 2026-12-09 — Sesiunea principală: frezele și cotele, repornite (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu frezele si ce mai este la cote. dar la cote chiar vreau sa dezvoltam mai departe sistemul,
+vreau sa fie chiar mai util si mai user friendly”. **Started:** 09.12. **Completed:** 09.12, 09:11.
+
+- Frezele: cuvântul de continuare, cu ordinea recomandată (21.B↑c-2 nit, reliefurile, planșa, rândul 105).
+- Cotele: sesiunea liniei, repornită pe `wip/10.4-cote-o`, cu auditul, ADR 0331 și schița întâi.

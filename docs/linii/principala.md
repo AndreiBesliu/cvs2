@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **09.12, 09:11: frezele și cotele, repornite** la cuvântul owner-ului. Frezele (sesiunea liniei): 21.B↑c-2, nit-ul;
+  prea îngustul pe reliefuri; harta pe planșă; rândul 105 (ADR nou). Cotele (sesiunea
+  `session_01QcxiUYVxPE5cua1GrVyRpY`, repornită): auditul, `audit-cote.md`, ADR 0331 propus și schița; reparațiile fără
+  decizie, imediat. Le unesc la raport.
 - **08.12, 18:02: unirile 185–186 în `main` și pe test** (`ade930a5`): 29.A↑f-3 și f-4, 21.B↑c-2. Nicio linie n-are acum
   o felie raportată; frezele și atelierul așteaptă cuvântul owner-ului, Abonamentele au f-5 de pornit. La recenzie,
   `baza` e `main`-ul adus în ramura liniei, nu felia dinainte (altfel diferența cuprinde și codul altor linii).
