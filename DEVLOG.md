@@ -20569,3 +20569,11 @@ căzând pe o otravă.”
 - Proba întâi (`cote.bara.spec.ts`, 3), căzută pe codul dinainte: felurile stăteau pe rândul de sus, nu în secțiunea butonului.
 - Reparația: locul `loc-cote` după butonul Cote (din `loc-noduri` al barei de sus); grupul și secțiunea se rup în lățimea
   extensiei (în Atelier, ⚙ ieșea peste Proprietăți: găsit pe captură, prins acum de probă). ADR 0330, cererea; manualul.
+
+## 2026-12-09 — Sesiunea principală: unirile 187–190 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua cu frezele si ce mai este la cote…” (unește ce se poate).
+**Started:** 09.12. **Completed:** 09.12, 16:37.
+
+- **`0fcd7abf`** (21.B↑c-3), **`2215d42c`** (10.4↑o, o-2), **`9ecfcb83`** (3.Yb-2), **`93a24d1a`** (10.4↑o-3).
+- Recenziile: două importante, întoarse liniilor (10.4↑o, 21.B↑d); apoi oprite de limita contului API.
