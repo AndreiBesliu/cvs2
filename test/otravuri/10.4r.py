@@ -35,11 +35,11 @@ o('R10', COTE, "      if (s.unealta) { deschideCamp.current(sub.cota.id); return
   'în browser: dublul clic în unealta Cote nu mai deschide câmpul')
 o('R11', COTE, "if (e.key === 'Enter') { e.preventDefault(); aplicaCamp(); }", "if (e.key === 'Enter') { e.preventDefault(); }", 'e2e',
   'în browser: Enter nu aplică valoarea')
-o('R13', COTE, "e.preventDefault(); e.stopPropagation(); setCamp(null); }", "e.preventDefault(); setCamp(null); }", 'e2e',
-  'în browser: Escape din câmp dezalege și cota')
+# R13 (Escape din câmp fără `stopPropagation`) a scăpat: tastele uneltei sar peste câmpuri (`closest('input, …')`), deci
+# Escape nu ajunge la ele oricum. Practic echivalentă; scoasă.
 o('R14', ED, "ruleaza('document.transforma', { transformare: () => r.t, selectie: () => [r.id] })",
   "ruleaza('document.transforma', { transformare: () => r.t })", 'e2e',
-  'în browser: întinderea pe selecția de acum (goală), nu pe instanța cotei')
+  'în browser: întinderea pe selecția de acum (cercul adăugat la urmă), nu pe instanța cotei')
 o('R15', COTE, "conducatoare: conducatoare(d),", "conducatoare: true,", 'e2e',
   'în browser: „Schimbă valoarea…” activ și pe o cotă cu un capăt liber')
 

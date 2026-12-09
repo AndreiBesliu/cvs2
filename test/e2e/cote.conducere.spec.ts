@@ -94,8 +94,8 @@ test('refuzul stă în câmp; Escape închide fără nicio schimbare', async ({ 
 });
 
 test('„Schimbă valoarea…” din panou: lățimea dreptunghiului se întinde din colțul întâi', async ({ page }) => {
-  await page.goto('/');
-  await adauga(page, 'dreptunghi');
+  // Cercul, adăugat la urmă, e forma aleasă: întinderea trebuie să ia instanța cotei, nu selecția de acum.
+  await douaForme(page);
   await alegeCote(page, 'orizontala');
   await clic(page, { x: 20, y: 20 });
   await clic(page, { x: 120, y: 20 });
