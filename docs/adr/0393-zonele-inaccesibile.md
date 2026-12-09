@@ -108,6 +108,7 @@ discretizării și golurile care nu se văd în lemn.
 | 21.B↑b | Prea îngustul, pur (`src/cam/neajuns.ts`), cu probele pe hârtie și oracolul întâi; cererea `neajuns` a workerului CAM |
 | 21.B↑c | În vederea 3D: comutatorul, culorile, numerele, ținerea în browser, manualul, e2e |
 | 21.B↑c-2 | Recenzia 48058245978: numerele pe fiecare instanță, numărul T în cheie, exportul cu analiza pornită în e2e |
+| 21.B↑c-3 | Recenzia 48098117286: proba că un T nou pe aceeași freză (și o instanță nouă) nu socotește o mască nouă |
 
 ## Întrebările (cu recomandarea în față)
 
@@ -120,7 +121,7 @@ discretizării și golurile care nu se văd în lemn.
 4. **Pragul?** a) 0,05 mm, fix (recomandat); b) scris de om, în Setări.
 5. **Reliefurile?** a) doar modelele 3D acum; prea îngustul pe reliefuri, într-o felie a lui (recomandat); b) și reliefurile acum.
 
-## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2)
+## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3)
 
 - **21.B↑a** (08.12): ascunsul, pur (`src/model3d/ascunse.ts`): pe fiecare coloană, prin centrul celulei câmpului, trecerile prin
   triunghiuri, cu regula marginii exactă (`orient2d` din `robust-predicates`: un centru pe o muchie se socotește doar pe o parte,
@@ -161,6 +162,11 @@ discretizării și golurile care nu se văd în lemn.
   - Otrăvurile `21.B-c2.py`, 13 / 13: F04 strică doar câmpul ținut în comun cu exportul, după ce analiza și-a luat copia, și o
     prinde doar exportul cu analiza pornită (prima ei variantă, o ridicare a întregului câmp, era echivalentă: `reliefDinModel`
     măsoară de la vârful modelului). `21.B-c.py`, din nou 22 / 22, cu ancorele E06 și E07 mutate (E07, acum în suma pură).
+- **21.B↑c-3** (09.12), după recenzia 48098117286 a lui 21.B↑c-2: proba verifica doar textul benzii după T2 → T7, deci un T
+  pus în cheia măștii ar fi refăcut masca la fiecare schimbare, cu toate probele trecute (câmpul, ascunsul și restul vin din
+  memorie, deci banda nu trece neapărat prin „se socotește”). Vederea numără acum măștile socotite de la montare
+  (`data-masti-socotite` pe bandă), iar proba cere 1 după prima judecată, după alt T, după „+1” și după reîncărcare. Otrăvurile
+  `21.B-c3.py` (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită), 4 / 4, cu martorul scăpat.
 
 ## Consecințe
 
