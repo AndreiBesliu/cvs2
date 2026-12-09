@@ -20565,3 +20565,18 @@ versiunea curentă. O altă linie ia de acum v44.”
 - **Lucrarea:** grila CAM-ului e fereastra z′, înaintea planului zero și, la model, înaintea scării; pe hârtie și pe oracolul 3D.
 - **Mărimea:** pornirea neschimbată (116,0; cu ușa 122,6, cu Atelierul 123,0 / 125); totalul +0,1 kB (1 135,1).
 - **Otrăvurile:** `21.C-b.py`, 12 / 12, plus martorul (B12 prinsă de corpusul de aur, adăugat în set).
+
+## 2026-12-09 — 21.C↑c-1: comenzile feliilor, pure (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei (rândul 105): „Mișcă mașina, deci oracolul se scrie
+întâi.” și, la v43: „Ordinea e bună: întâi ADR-ul, oracolul și partea pură, apoi documentul.”
+
+**Started:** 09.12 11:23. **Completed:** 09.12 11:46.
+
+- **Felia 21.C↑c, împărțită:** c-1 comenzile (pure), c-2 fereastra „Taie în felii…” (cu găurile de centrare), c-3 vederile pe z′.
+- **`comenziFelii`:** foile noi după foaia modelului, piesele la locul instanței (modelul cu `felie`, operațiile cu planul zero t,
+  adâncimea t − pielea și marginea „freza trece”, conturul cu urechi), instanța modelului pleacă; un pas de anulare.
+- **Stiva pe oracolul 3D:** lipite, feliile dau semisfera cum o dă programul ei întreg, cu aceleași freze (precizarea §5 în ADR
+  0394); cu marginea „peretele rămâne” ieșeau cu până la 3,7 mm peste, de aici marginea „freza trece”.
+- **Mărimea:** neschimbată (modulul nu e încă importat).
+- **Otrăvurile:** `21.C-c1.py`, 25 / 25, plus martorul.

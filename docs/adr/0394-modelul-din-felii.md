@@ -90,7 +90,9 @@ copiate.
 | --- | --- |
 | 21.C↑a | Oracolul independent întâi (§5); partea pură: planul feliilor (după grosime, după număr), fereastra z′, conturul feliei |
 | 21.C↑b | Câmpul `felie` în document (schema nouă, cu numărul cerut), în lucrare (relieful și modelul), oracolul documentului, corpusul de aur; programul pe oracolul simulării |
-| 21.C↑c | „Taie în felii…”: fereastra, foile, piesele, operațiile, conturul cu urechile, găurile; manualul, e2e |
+| 21.C↑c-1 | Comenzile feliilor, pure: foile, piesele, operațiile, conturul cu urechile; stiva pe oracolul 3D |
+| 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
+| 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza” |
 | 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
 
 ### Implementarea
@@ -119,6 +121,27 @@ copiate.
   avea o felie). Stiva feliilor pe oracolul simulării (§5) vine tot în 21.C↑c, când planul zero și operațiile fiecărei felii le
   pune fereastra. Otrăvurile `21.C-b.py`, 12 / 12, plus martorul (B12, migrarea care schimbă și `rev`, prinsă de corpusul
   de aur). Pornirea neschimbată, totalul +0,1 kB.
+- **21.C↑c-1** (09.12): comenzile feliilor, pure (`comenziFelii`, `src/cam/feliiPiese.ts`), fără interfață încă. Felia 21.C↑c
+  s-a împărțit: c-1 comenzile, c-2 fereastra „Taie în felii…” (cu găurile de centrare, oprite implicit), c-3 vederile pe z′.
+  Ce fac comenzile, într-un singur lot (un pas de anulare): planul pe mm adevărați (la model, vârful înmulțit cu scara piesei;
+  la relief, Z-ul nu se scalează), fereastra în unitățile elementului; câte o **foaie nouă** după foaia modelului, în ordinea
+  feliilor (de jos în sus), cu mărimea și materialul ei și grosimea feliei; pe fiecare, o **piesă nouă** („<nume> k/K”) la
+  locul instanței: modelul (cu matricea compusă din piesă și `felie`), degroșarea și finisarea lui copiate cu planul zero t,
+  adâncimea t − p și **marginea „freza trece”** (precizare: cu „peretele rămâne”, dincolo de dreptunghiul modelului ar fi fața
+  plăcii, care ține freza sus pe tot fundul feliei de lângă margine; pe semisfera de probă, stiva ieșea cu până la 3,7 mm peste),
+  și **conturul feliei**, câte un vector pe buclă, cu matricea modelului: profil prin foaie, cu laturile din regula rolului
+  „exterior” (ADR 0112: golurile urmei pe dinăuntru), urechile {4, 8 mm, min(2, t / 2)} doar pe exterior, cu plata
+  degroșării (altfel a finisării, dacă e plată; altfel o plată Ø6, T1). **Instanța modelului pleacă** de pe foaia ei (și piesa,
+  dacă n-are altă instanță). Refuzurile noi: `instanta`, `element`, `are-felie` (o felie nu se feliază din nou), `piele`,
+  `subtire` (o felie cel mult cât pielea). **Precizarea probei stivei (§5):** „în toleranța finisării” se judecă față de
+  programul modelului întreg cu aceleași freze: lipite, feliile nu intră niciodată sub model (cel mult fațetele rețelei) și nu
+  ies mai sus decât semisfera tăiată dintr-o bucată (peste 600 de puncte, diferența ≤ 1 µm; lângă capacul unei felii ies chiar
+  mai jos, fiindcă felia de deasupra nu mai stă în drum). Cât iese CAM-ul peste model pe câmpul conservativ (până la ~0,9 mm pe
+  pantele de 60°, cu celula de 0,5 mm) e al lui, nu al feliilor. Lângă fundul feliei, sub p + R · (1 − cos θ), bila nu ajunge
+  pe perete (ar coborî sub piele): rămâne lemn, cât pielea și colțul bilei. Probele (`felii.piese.test.ts`): semisfera din foi
+  de 8 (8 / 8 / 4), modelul scalat (pe element și pe grupul piesei), relieful scalat, un inel, freza conturului, refuzurile,
+  id-urile, o piesă pusă de două ori, ușa documentului, anularea exactă, și stiva pe oracolul 3D. Otrăvurile `21.C-c1.py`,
+  25 / 25, plus martorul. Pornirea și totalul neschimbate (modulul vine cu fereastra, în 21.C↑c-2).
 
 ## Întrebările (cu recomandarea în față)
 

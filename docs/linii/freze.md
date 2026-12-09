@@ -204,8 +204,12 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   (`reliefElement`) e fereastra z′, înaintea planului zero și, la model, înaintea scării. **Tot ce citește grila CAM-ului
   (degroșarea, finisarea, simularea, coliziunea, feliile laserului) vede felia; vederea 3D, planșa și zonele inaccesibile citesc
   încă modelul întreg** (în 21.C↑c). **Un câmp nou al documentului ia v44.**
-- **Urmează:** 21.C↑c (fereastra „Taie în felii…”, cu vederile pe z′ și stiva pe oracolul simulării), apoi d (fișa plăcii).
-  Ocolirea, doar ADR-ul.
+  **21.C↑c-1** (09.12): comenzile feliilor, pure (`comenziFelii`, `src/cam/feliiPiese.ts`). **Operațiile copiate pe felie au
+  marginea „freza trece”:** cu „peretele rămâne”, fața plăcii din afara dreptunghiului modelului ține freza sus pe tot fundul
+  feliei. **Proba stivei se judecă față de programul modelului întreg cu aceleași freze** (`felii.piese.test.ts`): ce iese
+  CAM-ul peste model pe câmpul conservativ (~0,9 mm pe pantele de 60°, celula 0,5) e al lui, nu al feliilor.
+- **Urmează:** 21.C↑c-2 (fereastra „Taie în felii…”, cu găurile de centrare, manualul, e2e), c-3 (vederile pe z′), apoi d (fișa
+  plăcii). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
