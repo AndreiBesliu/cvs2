@@ -17,14 +17,9 @@ import { cheieCampModel, finisariFoaie } from '../model/finisare.ts';
 import { frezaFinisareDin, type FrezaFinisare } from '../cam/reliefFinisare.ts';
 import { PRAG_NEAJUNS } from '../cam/neajuns.ts';
 import { NEJUDECAT, PRAG_ASCUNS } from '../model3d/ascunse.ts';
+import { MASCA } from './inaccesibileCulori.ts';
 
-/** Culoarea ascunsului de sus (violet); prea îngustul ia roșul pragului pantelor (`CULOARE_PESTE`). */
-export const CULOARE_ASCUNS: readonly [number, number, number] = [0.52, 0.32, 0.86];
-/** Culoarea a ce nu s-a putut judeca (gri). */
-export const CULOARE_NEJUDECAT: readonly [number, number, number] = [0.58, 0.58, 0.6];
-
-/** Codurile măștii (valorile texturii, citite de shader). */
-export const MASCA = { nimic: 0, ascuns: 1, ingust: 2, nejudecat: 3 } as const;
+export { CULOARE_ASCUNS, CULOARE_NEJUDECAT, MASCA } from './inaccesibileCulori.ts';
 
 /** Restul pe grila de lucru: `v[j · nx + i]`, cu factorul q peste câmpul modelului. */
 export type RestLucru = { readonly v: ArrayLike<number>; readonly nx: number; readonly ny: number; readonly q: number };

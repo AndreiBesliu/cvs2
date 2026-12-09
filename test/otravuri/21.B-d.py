@@ -56,7 +56,7 @@ o('D18', C, "    if (r.fel !== 'model' && r.fel !== 'relief') continue;", "    i
 
 o('F01', V, "        const x = acum.current.inaccesibil ? masti.current.get(r.slot) : undefined;",
   "        const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;", 'e2e', 'masca nu se desenează pe relief')
-o('F02', V, "          ({ m, numere, pas } = j);", "          ({ m, pas } = j);\n          numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 };", 'e2e',
+o('F02', V, "            continue;\n          }\n          ({ m, numere, pas } = j);\n        } else {", "            continue;\n          }\n          ({ m, pas } = j);\n          numere = { ariaAscunsa: 0, volumAscuns: 0, ariaIngusta: 0, ariaNejudecata: 0 };\n        } else {", 'e2e',
   'numerele reliefului lipsă de pe bandă')
 
 SETURI = {

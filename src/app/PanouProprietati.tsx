@@ -47,6 +47,7 @@ import { ZeroRelief } from './ZeroRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
 import { AnalizaRelief } from './AnalizaRelief.tsx';
+import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -811,6 +812,7 @@ export function PanouProprietati({
             {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
           </dl>
           <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
+          <BifaInaccesibil />
         </section>
       ))}
       {/* Relieful (ADR 0310 §7): mărimea, grila, Z-ul compusului și straturile, de sus în jos, editabile (ADR 0320). */}
@@ -828,6 +830,8 @@ export function PanouProprietati({
             </dl>
             {/* Analiza (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul pantelor, scara și numerele. */}
             <AnalizaRelief doc={doc} piesa={piesa.id} nod={id} forma={f} z={d === undefined ? undefined : d === null ? null : d.z} />
+            {/* „Unde nu ajunge freza” (ADR 0393 §4, felia 21.B↑e): la un relief, doar cu o finisare a lui (fără ea, n-are ce arăta). */}
+            {piesa.operatii.some((o) => o.tip === 'finisare' && o.noduri.includes(id)) && <BifaInaccesibil />}
             <p className="prop-grup">{t('prop.relief.straturi')}</p>
             <StraturiRelief cheie={`${cheie}/${id}`} forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})}
               onSchimba={onStraturi ? (nou) => onStraturi(nou, id) : undefined} />
@@ -912,5 +916,19 @@ export function PanouProprietati({
       )}
       {butoane && trimiteBloc}
     </div>
+  );
+}
+
+/**
+ * Comutatorul „Unde nu ajunge freza” (ADR 0393 §4, felia 21.B↑e), același cu cel de pe banda vederii 3D: pornit, culorile stau și
+ * pe planșă, peste imaginea modelului sau a reliefului.
+ */
+function BifaInaccesibil() {
+  const pornit = useInaccesibil();
+  return (
+    <label className="prop-bifa" title={t('prop.inaccesibil.titlu')}>
+      <input type="checkbox" data-camp="inaccesibil" checked={pornit} onChange={(e) => { scrieInaccesibil(e.target.checked); }} />
+      {t('prop.inaccesibil')}
+    </label>
   );
 }

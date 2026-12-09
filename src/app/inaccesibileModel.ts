@@ -22,6 +22,7 @@ import { cheieRelief, mascaInaccesibil, numereInaccesibil, type NumereInaccesibi
 import { maximRelief, type StocareModel } from './modelRelief.ts';
 import { ReliefAnulat } from '../jobs/bazinRelief.ts';
 import { citesteRetea } from './modelStocare.ts';
+import { campModelVedere } from './campuriModel.ts';
 
 type Citeste = (amprenta: string) => Promise<Uint8Array<ArrayBuffer> | null>;
 /** O bandă a restului, în workerul CAM (`restulFrezelor` din `src/ui/actiuniExportCalcul.ts`; în probe, `neajunsInBazin`). */
@@ -179,5 +180,40 @@ export async function judecaRelief(
     m: mascaInaccesibil(x.forma.nx, x.forma.ny, k, null, rest, 1),
     numere: numereInaccesibil(x.forma.nx, x.forma.ny, c, null, rest, 1),
     pas: rest.q * c,
+  };
+}
+
+/** Ce dă judecata unui loc: masca (w × h, factorul k peste câmpul nx × ny), numerele, pasul grilei de lucru. */
+export type JudecataLoc = {
+  readonly m: Float32Array; readonly w: number; readonly h: number; readonly k: number; readonly numere: NumereInaccesibil;
+  readonly pas: number | null;
+};
+
+/**
+ * Masca, numerele și pasul zonelor inaccesibile ale unui model 3D al foii (ADR 0393 §2–§4), din locul de judecat, cu factorul
+ * `k(nx, ny)` peste câmpul lui: ascunsul (din rețea) și restul frezelor finisării (fără freze, doar ascunsul; banda CAM vine
+ * abia atunci, din `banda`). Comună vederii 3D și planșei (felia 21.B↑e), din aceeași memorie. „lipsa”: rețeaua nu e în
+ * browser; `null`: câmpul n-a putut fi făcut (vederea îi spune motivul); `lipsa` în rezultat: ascunsul n-a putut fi citit
+ * (masca are doar restul). O anulare e respinsă cu `ModelAnulat`.
+ */
+export async function judecaModel(
+  x: { readonly forma: FormaModel; readonly s: number; readonly freze: readonly FrezaFinisare[]; readonly cheie: string },
+  k: (nx: number, ny: number) => number, banda: () => Promise<RestBanda>, semnal?: AbortSignal,
+): Promise<(JudecataLoc & { readonly lipsa: boolean }) | 'lipsa' | null> {
+  const c = await campModelVedere(x.forma, semnal);
+  if (semnal?.aborted) throw new ModelAnulat();
+  if (c === null) return 'lipsa';
+  if ('motivCamp' in c) return null;
+  const rb = x.freze.length > 0 ? await banda() : null;
+  if (semnal?.aborted) throw new ModelAnulat();
+  const [aer, rest] = await Promise.all([
+    ascunseModel(x.forma, semnal),
+    rb ? neajunsModel(c.camp, x.forma.celula, x.freze, x.cheie, rb, semnal) : null,
+  ]);
+  if (semnal?.aborted) throw new ModelAnulat();
+  const { nx, ny } = c.camp, kk = k(nx, ny), v = aer?.v ?? null;
+  return {
+    m: mascaInaccesibil(nx, ny, kk, v, rest, x.s), w: Math.ceil(nx / kk), h: Math.ceil(ny / kk), k: kk,
+    numere: numereInaccesibil(nx, ny, x.forma.celula, v, rest, x.s), pas: rest ? rest.q * x.forma.celula * x.s : null, lipsa: aer === null,
   };
 }

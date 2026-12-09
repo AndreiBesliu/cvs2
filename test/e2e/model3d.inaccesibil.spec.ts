@@ -1,6 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { rolRelief3d } from './ajutor-relief.ts';
+import { documentSalvat } from './ajutor-document.ts';
+import { abatere, amestec, culoarePlansa } from './ajutor-panza.ts';
+import { incarca } from '../../src/model/incarcare.ts';
+import { elementeFoaie } from '../../src/model/lume.ts';
+import { CULOARE_PESTE } from '../../src/relief/analiza.ts';
+import { CULOARE_ASCUNS } from '../../src/app/inaccesibileCulori.ts';
+import { OPACITATE_INACCESIBIL } from '../../src/app/inaccesibilPlansa.ts';
 
 /**
  * „Unde nu ajunge freza” în vederea 3D (ADR 0393 §4, felia 21.B↑c), în Edge, cu WebGL2. Modelul, scris aici ca STL binar
@@ -211,4 +218,48 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   // Analiza nu intră în program (ADR 0393 §4): același G-code, octet cu octet, cu ea pornită sau oprită.
   expect(await exporta(page)).toBe(doua);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+/** Punctul (u, v) al modelului (mm, din colțul lui stânga-jos), pe foaie. */
+async function peFoaieModel(page: Page): Promise<(u: number, v: number) => readonly [number, number]> {
+  const d = incarca(JSON.parse(await documentSalvat(page, 1)));
+  if (!d.ok) throw new Error(d.motiv);
+  const el = elementeFoaie(d.doc, 0).find((e) => e.forma.tip === 'model');
+  if (!el) throw new Error('modelul');
+  const M = el.matrice;
+  return (u, v) => [M.a * u + M.c * v + M.e, M.b * u + M.d * v + M.f];
+}
+
+test('pe planșă (felia 21.B↑e): același comutator, din panou; inelul violet și lemnul de lângă pereți roșu, peste imaginea modelului', async ({ page }) => {
+  // Importul, rolul, desenul umbrit, câmpul și cele două calcule în workere: ~25 s singură, mai mult pe un runner încărcat.
+  test.setTimeout(120_000);
+  await pregateste(page);
+  const pe = await peFoaieModel(page);
+  const [xi, yi] = pe(53, 20), [xl, yl] = pe(15, 2), [xb, yb] = pe(15, 20), [xa, ya] = pe(90, 20);
+  // Întâi imaginea umbrită a modelului (pe pălărie, alta decât foaia de lângă model): ea e culoarea de dedesubt.
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), await culoarePlansa(page, xa, ya)), { timeout: 30_000 }).toBeGreaterThan(20);
+  const subI = await culoarePlansa(page, xi, yi), subL = await culoarePlansa(page, xl, yl), subB = await culoarePlansa(page, xb, yb);
+  const bifa = page.getByTestId('prop-model').locator('[data-camp="inaccesibil"]');
+  await expect(bifa).not.toBeChecked();
+
+  await bifa.check();
+  await expect(bifa).toBeChecked();
+  // Inelul de sub pălărie (ascuns de sus): violet, la 70 % peste umbrire; lemnul din fața blocului: roșu; vârful blocului, la fel.
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), amestec(CULOARE_ASCUNS, subI, OPACITATE_INACCESIBIL)), { timeout: 60_000 })
+    .toBeLessThan(6);
+  expect(abatere(await culoarePlansa(page, xl, yl), amestec(CULOARE_PESTE, subL, OPACITATE_INACCESIBIL)), 'lemnul din fața blocului').toBeLessThan(6);
+  expect(abatere(await culoarePlansa(page, xb, yb), subB), 'vârful blocului, neschimbat').toBeLessThan(4);
+
+  // Același comutator ca pe banda vederii 3D.
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
+  await panza3d(page).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('vedere-3d')).toHaveCount(0);
+
+  // Oprit: planșa e cum era.
+  await bifa.uncheck();
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), subI), { timeout: 10_000 }).toBeLessThan(4);
+  expect(abatere(await culoarePlansa(page, xl, yl), subL)).toBeLessThan(4);
 });

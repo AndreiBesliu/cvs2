@@ -3038,7 +3038,10 @@ fiecăruia), iar starea din colț o spune.
   nejudecată. Fără finisare pe model, se arată doar ascunsul. Pe un **relief** cu finisare, butonul arată doar roșul (un relief
   n-are ascuns): văile și colțurile în care freza finisării lui nu încape; un relief fără finisare n-are ce arăta. Pragul e
   0,05 mm pe foaie. Calculul se face în fundal, câteva
-  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă.
+  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă. **Pe planșă:** același
+  comutator stă și în panoul **Proprietăți** (secțiunea **Modelul**; la un relief, doar cu o finisare), ca bifa „Unde nu
+  ajunge freza (pe planșă și în vederea 3D)”; pornit, aceleași culori se văd și pe planșă, puțin transparente, peste imaginea
+  modelului sau a reliefului. Numerele rămân aici, sub butoane.
 
 Culorile: fața plăcii, tăieturile (mai închise cu adâncimea) și, albastru-gri, masa de sacrificiu acolo unde freza a trecut
 prin foaie; în model, relieful are culorile tăieturilor. Dacă schimbi documentul cât vederea e deschisă, starea o spune; „Simulează din nou” îl simulează, cu placa

@@ -3148,7 +3148,10 @@ blocks (the deepest point of each), and the status in the corner says so.
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
   show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
   finishing cutter can't fit into; a relief with no finishing has nothing to show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
-  browser; the export, the toolpath and the simulation don't change.
+  browser; the export, the toolpath and the simulation don't change. **On the sheet:** the same switch is also in the
+  **Properties** panel (the **3D model** section; on a relief, only with a finishing), as the “Where the cutter cannot reach
+  (on the sheet and in the 3D view)” box; when on, the same colours show on the sheet too, slightly transparent, over the
+  picture of the model or the relief. The numbers stay here, under the buttons.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through
 the sheet; in the model, the relief has the colours of the cuts. If you change the document while the view is open, the status says so; “Simulate again” simulates it, with the
