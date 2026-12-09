@@ -41,6 +41,7 @@ import type { ElementLume } from '../model/lume.ts';
 // Judecata cotelor și dezlegarea lor în jurnal (ADR 0330 §2, §3): cu unealta, o cotă nouă trece de ușă și se dezleagă cinstit.
 import '../model/judecataCote.ts';
 import { cotaLungimeLa } from '../model/coteLungime.ts';
+import { conducere, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
@@ -162,6 +163,20 @@ const FARA_COTE: readonly Desenata[] = [];
 
 const esteLiniar = (f: string): f is FelLiniar => f === 'orizontala' || f === 'verticala' || f === 'aliniata';
 const esteRadial = (f: string): f is 'raza' | 'diametru' => f === 'raza' || f === 'diametru';
+
+/** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, cu ambele capete legate. */
+const conducatoare = (d: Desenata): boolean => (esteLiniar(d.cota.fel) || esteRadial(d.cota.fel)) && d.puncte.length === 2
+  && d.puncte.every((p) => p.stare === 'legata');
+
+/** mm pe unitatea cifrelor (fracțiile se scriu tot în inch, zecimal). */
+const MM_UNITATE = { mm: 1, cm: 10, inch: 25.4, fractii: 25.4 } as const;
+
+/** Valoarea exactă a cotei, în unitatea cifrelor, pentru câmpul cotei conducătoare (șase zecimale, fără zerourile de la coadă). */
+function textCamp(v: number | null, unitate: keyof typeof MM_UNITATE, virgula: boolean): string {
+  if (v === null) return '';
+  const x = String(Math.round((v / MM_UNITATE[unitate]) * 1e6) / 1e6);
+  return virgula ? x.replace('.', ',') : x;
+}
 
 /** Desenul unei cote cu punctele ei citite, după setări (stilul și scrierea cifrelor, cu prefixul razei și al diametrului). */
 function deseneaza(c: Cota, puncte: readonly PunctCota[], stil: StilCota, format: FormatCifre, lume: ReadonlyMap<string, ElementLume>): Desenata {
@@ -316,7 +331,7 @@ export type CerereCote = { readonly mod: 'd' | 'm' | 's' | 'l' | 'c'; readonly n
 /** Cererile „Cotează selecția” deja făcute: un strat montat din nou nu le repetă. */
 const CERERI_FACUTE = new WeakSet<CerereCote>();
 
-export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, unealta, activ, loc, locJos, cerere, lipire, grila, virgula, toateFoile, config = null, onScrie, onDesen, onUnealta, onSetari, poateDublu }: {
+export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, unealta, activ, loc, locJos, cerere, lipire, grila, virgula, toateFoile, config = null, onScrie, onDesen, onConduce, onUnealta, onSetari, poateDublu }: {
   readonly doc: Document;
   readonly indexFoaie: number;
   /** Instanțele alese în editor: „Cotează selecția” le cotează pe cele de pe foaie (felia 10.4↑d-1). */
@@ -346,6 +361,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   readonly onScrie: (cote: readonly Cota[]) => RezultatActiune;
   /** „Fă desen din cotă” (felia 10.4↑d-2): formele desenului și, cu „Șterge cota”, lista fără ea (acțiunea `foaie.desen-din-cota`). */
   readonly onDesen: (forme: readonly FormaDoc[], cote: readonly Cota[] | null) => RezultatActiune;
+  /** Cota conducătoare (ADR 0331 §1): mutarea sau întinderea instanței, într-un pas. */
+  readonly onConduce: (r: Exclude<Conducere, { readonly fel: 'nimic' | 'refuz' }>) => RezultatActiune;
   readonly onUnealta: (u: 'cote' | 'selectie') => void;
   /** ⚙ din bara uneltei: fereastra Setări, la secțiunea Cotele (ADR 0330 §5, §6). */
   readonly onSetari?: () => void;
@@ -422,6 +439,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const setAleasa = useCallback((id: string | null): void => { alegeCota(idFoaieRef.current, id); }, []);
   const [trage, setTrage] = useState<{ readonly fel: 'capat'; readonly k: number; readonly c: Capat } | { readonly fel: 'linie'; readonly linie: NonNullable<Cota['linie']> } | null>(null);
   const [motiv, setMotiv] = useState<string | null>(null);
+  // Câmpul cotei conducătoare (ADR 0331 §1), peste cifra cotei: textul scris și motivul unui refuz.
+  const [camp, setCamp] = useState<{ readonly id: string; readonly text: string; readonly motiv: string | null } | null>(null);
   const radacina = useRef<HTMLDivElement | null>(null);
   // Cipurile măsurii rămân în zona liberă a pânzei, nu sub panouri (butoanele lor trebuie să se poată apăsa).
   const cipMasura = useRef<HTMLSpanElement | null>(null), cipColt = useRef<HTMLSpanElement | null>(null);
@@ -450,6 +469,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setTinta(null);
     setCursor(null);
     setMotiv(null);
+    setCamp(null);
   }, [unealta]);
   // O cotă aleasă care nu mai e pe foaie (ștearsă, anulată) nu mai e aleasă.
   useEffect(() => {
@@ -478,8 +498,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     };
     publicaPanou({
       foaie: idFoaie, id, fel: d.cota.fel, valoare: d.valoare, cifra: d.text, text: typeof d.cota.text === 'string' ? d.cota.text : '',
-      ...stareCota(d.puncte), d: d.cota.linie?.d ?? 0, toleranta: tolerantaCota(d.cota),
+      ...stareCota(d.puncte), d: d.cota.linie?.d ?? 0, toleranta: tolerantaCota(d.cota), conducatoare: conducatoare(d),
       actiuni: {
+        schimba: () => { deschideCamp.current(id); },
         // La lungime, întâi ultima lungime văzută (felia 10.4↑e-2): dezlegată, rămâne la ea.
         dezleaga: () => scrie((c) => cotaDezlegata(cotaVazuta(c, indexLume(acum.current.doc, acum.current.indexFoaie)), d.puncte)),
         text: (t) => scrie((c) => cotaCuText(c, t)),
@@ -553,8 +574,30 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu };
+  // Câmpul cotei conducătoare (ADR 0331 §1): deschis din panou („Schimbă valoarea…”) sau cu dublu clic pe cotă, în unealtă.
+  const deschideCamp = useRef<(id: string) => void>(() => undefined);
+  deschideCamp.current = (id: string): void => {
+    const d = acum.current.desenate.find((x) => x.cota.id === id);
+    if (!d) return;
+    setAleasa(id);
+    setCamp({ id, text: textCamp(d.valoare, acum.current.setari.cifre.unitate, virgula), motiv: null });
+  };
+  /** Valoarea scrisă în câmp: schimbarea desenului (un pas de anulare), sau motivul, în câmp. */
+  const aplicaCamp = (): void => {
+    if (!camp) return;
+    const s = acum.current;
+    const d = s.desenate.find((x) => x.cota.id === camp.id);
+    if (!d) { setCamp(null); return; }
+    const v = valoareScrisa(camp.text, s.setari.cifre.unitate);
+    const r = v === null ? ({ fel: 'refuz', motiv: 'valoare' } as const) : conducere(d.cota, d.puncte, v, s.lume);
+    if (r.fel === 'refuz') { setCamp({ ...camp, motiv: t(`editare.cote.conduce.${r.motiv}`) }); return; }
+    if (r.fel === 'nimic') { setCamp(null); return; }
+    const rez = s.onConduce(r);
+    if (rez.ok) setCamp(null);
+    else setCamp({ ...camp, motiv: t(rez.motiv) });
+  };
 
   useEffect(() => {
     const el = radacina.current;
@@ -905,6 +948,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       if (!sub) return;
       e.preventDefault();
       e.stopPropagation();
+      // Cu unealta Cote, dublul clic pe o cotă deschide câmpul valorii (ADR 0331 §1); din altă unealtă, doar o alege.
+      if (s.unealta) { deschideCamp.current(sub.cota.id); return; }
       s.onUnealta('cote');
       setAleasa(sub.cota.id);
     };
@@ -1003,6 +1048,15 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   if (!foaie) return null;
   const sx = (x: number): number => vedere.tx + x * vedere.scara;
   const sy = (y: number): number => vedere.ty - y * vedere.scara;
+  // Locul câmpului cotei conducătoare: cifra cotei (sau mijlocul capetelor, fără desen).
+  const campVazut = ((): { readonly p: Punct } | null => {
+    if (!camp || !unealta) return null;
+    const d = desenate.find((x) => x.cota.id === camp.id);
+    if (!d) return null;
+    if (d.desen) return { p: d.desen.text.p };
+    const [a, b] = d.puncte;
+    return a && b ? { p: { x: (a.p.x + b.p.x) / 2, y: (a.p.y + b.p.y) / 2 } } : null;
+  })();
 
   // Cotele de desenat: cele ale foii (cea trasă, cu schimbarea ei) și cea începută.
   const desene: Array<Desenata & { readonly cls: string }> = desenate.map((d) => {
@@ -1132,6 +1186,19 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         <span ref={cipColt} className="cip cip-masura cip-masura-colt" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
       ) : null}
       {textColt && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-colt-jos">{textColt}</span>, locJos) : null}
+      {campVazut ? (
+        <span className="cota-camp" data-testid="cota-camp" style={{ left: sx(campVazut.p.x), top: sy(campVazut.p.y) }}>
+          <input type="text" inputMode="decimal" autoFocus aria-label={t('editare.cote.conduce.eticheta')} data-testid="cota-camp-valoare"
+            aria-invalid={camp?.motiv ? true : undefined} value={camp?.text ?? ''}
+            onChange={(e) => { const text = e.currentTarget.value; setCamp((c) => (c ? { ...c, text, motiv: null } : c)); }}
+            onFocus={(e) => { e.currentTarget.select(); }}
+            onBlur={() => { setCamp(null); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); aplicaCamp(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setCamp(null); }
+            }} />
+          {camp?.motiv ? <span className="cip cip-rosu" role="alert" data-testid="cota-camp-motiv">{camp.motiv}</span> : null}
+        </span>
+      ) : null}
       {sfat ? (
         <span className={motiv ? 'cip cip-rosu noduri-sfat' : 'cip noduri-sfat'} role="status" data-testid="cote-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
       ) : null}

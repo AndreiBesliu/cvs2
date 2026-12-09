@@ -1565,6 +1565,16 @@ mm (for radius and diameter, the **figure position** from the circle, positive o
 **Delete**. The distance between two oblique parallel sides is a free dimension: a fixed drawing, since its foot on the second
 side is not a point of the shape.
 
+**The dimension changes the drawing** (a driving dimension): with the Dimensions tool, a double click on a dimension (or
+**Change value…** in its panel) opens a field over the figure, with the exact value; type the new value and press **Enter**
+(**Esc** cancels). Between two shapes (horizontal, vertical or aligned), the shape at the end placed second moves along the
+dimension, and the one at the first end stays put. With both ends on the same shape (a width, a height), the shape
+stretches, with the first end fixed. For radius and diameter, the circle grows or shrinks around its centre. It is all one
+undo step. The value is typed in the figures' unit (in inches, also as a fraction: “1 1/2”). Both ends must be linked to
+shapes; angle and length dimensions do not change the drawing yet, and a slanted aligned dimension on one shape cannot
+stretch it: the reason shows under the field. After Enter, the dimension is an ordinary one again: it does not hold the
+drawing at that value when something else moves it.
+
 **Tolerance** (in the panel of the selected dimension): **None** (the default), **Symmetric (±)**, with its deviation (0.1 by
 default), or **With deviations (+ / −)**: the upper and the lower deviation, with their signs (the upper one cannot be below
 the lower one). The deviations are in mm (for an angle, in degrees), at most 100, and are written after the figure, in the

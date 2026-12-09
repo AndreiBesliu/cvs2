@@ -932,6 +932,8 @@ export const roCarcasa = {
   'prop.cota.felul': 'Felul',
   'prop.cota.valoarea': 'Valoarea exactă',
   'prop.cota.copiaza': 'Copiază',
+  'prop.cota.schimba': 'Schimbă valoarea…',
+  'prop.cota.schimba.nu': 'Doar o cotă orizontală, verticală, aliniată, o rază sau un diametru, cu ambele capete legate de forme, schimbă desenul.',
   'prop.cota.copiata': 'Valoarea e în clipboard.',
   'prop.cota.necopiata': 'Browserul n-a lăsat copierea.',
   'prop.cota.cifra': 'Scrisă ca',

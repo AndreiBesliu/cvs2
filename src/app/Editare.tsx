@@ -305,7 +305,7 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
-type Extra = Partial<Pick<ContextDocument, 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
+type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
 const TOLERANTA_CLIC_PX = 4;
@@ -1761,6 +1761,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null}
             onScrie={(c) => ruleaza('foaie.cote', { coteNoi: () => c })}
             onDesen={(forme, cote) => ruleaza('foaie.desen-din-cota', { desenCota: () => ({ forme, cote }) })}
+            onConduce={(r) => (r.fel === 'muta'
+              ? ruleaza('document.muta-instantele', { deplasari: () => [{ id: r.id, dx: r.dx, dy: r.dy }] })
+              : ruleaza('document.transforma', { transformare: () => r.t, selectie: () => [r.id] }))}
             onUnealta={(u) => { if (u === 'cote') pornesteCote('d'); else setUnealta('selectie'); }}
             {...(p.onSetari ? { onSetari: p.onSetari } : {})}
             poateDublu={() => unealtaRef.current !== 'pen' && unealtaRef.current !== 'cutit'} />

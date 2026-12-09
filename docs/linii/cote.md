@@ -264,3 +264,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - **Un cip plutitor jos pe pânză** ține fâșia sfatului: `useInZona(ref, jos)` (`src/app/inZona.ts`).
 - **Grila rândului din panou** (`.prop-rand`, `minmax(0, 1fr) auto`) strânge eticheta la zero sub o valoare lată; în panoul
   cotei, `max-content` pentru etichetă.
+- **Cota conducătoare (10.4↑r, ADR 0331 §1):** calculul pur e `conducere` (`src/model/coteConducere.ts`); aplicarea, prin
+  `onConduce` (Editare): `document.muta-instantele` sau `document.transforma` cu `selectie` dată de cotă (contextul acțiunii
+  primește `selectie` în `Extra` și în `App.tsx`). **În unealta Cote, dublul clic pe o cotă deschide câmpul valorii**; din
+  altă unealtă, doar o alege. **Săgețile cu o formă abia adăugată din paletă nu o mută în probe** (focusul nu e pe pânză):
+  o probă își pune formele unde le vrea altfel.

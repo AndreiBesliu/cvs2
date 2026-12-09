@@ -1917,6 +1917,10 @@
       "ro": "Urechile la locuri alese, cu mausul",
       "en": "Tabs at chosen places, with the mouse"
     },
+    "40f2a16782d8e1bc": {
+      "ro": "Cota conducătoare",
+      "en": "The driving dimension"
+    },
     "410ba63a2ffcd127": {
       "ro": "când tipărești o șenilă",
       "en": "when you print a track"
@@ -2308,6 +2312,10 @@
     "4d55bcd4b7fba1b8": {
       "ro": "Printează o roată dintr-o bucată („Ca LEGO 30,4 × 14”) și setul de calibrare cu cele cinci jante; pune pe jante o anvelopă LEGO 30,4 × 14 și alege „Varianta jantei” (fila Calibrare din 3D)",
       "en": "Print a one-piece wheel (“Like LEGO 30.4 × 14”) and the calibration set with the five rims; put a LEGO 30.4 × 14 tyre on the rims and choose the “Rim variant” (the Calibration tab in 3D)"
+    },
+    "4d9196b9df346004": {
+      "ro": "**Cota conducătoare** (ADR 0331 §1, acceptat de owner cu „mergem cu recomandarile”: 1a–5a). Dublu clic pe o cotă în unealta Cote, sau „Schimbă valoarea…” din panou: câmpul peste cifră; între două forme, forma capătului al doilea se mută pe axa cotei; pe aceeași formă, ea se întinde din capătul întâi; raza și diametrul schimbă un cerc singur, cu centrul pe loc. Un pas de anulare; refuzurile cu motiv, sub câmp. Calculul pur în `src/model/coteConducere.ts`. Manualul, în ambele limbi. **Probele:** `cote.conducere.test.ts` (9), `cote.conducere.spec.ts` (4), scrise întâi. **Otrăvurile:** `test/otravuri/10.4r.py`. **Mărimea:** în bucata cotelor, plus câteva rânduri în editare și panou.",
+      "en": "**The driving dimension** (ADR 0331 §1, accepted by the owner with “mergem cu recomandarile”: 1a–5a). A double click on a dimension with the Dimensions tool, or “Change value…” in the panel: a field over the figure; between two shapes, the shape at the second end moves along the dimension; on one shape, it stretches from the first end; radius and diameter change a lone circle, with its centre in place. One undo step; refusals with their reason, under the field. The pure calculation in `src/model/coteConducere.ts`. The manual, in both languages. **Tests:** `cote.conducere.test.ts` (9), `cote.conducere.spec.ts` (4), written first. **Poisons:** `test/otravuri/10.4r.py`. **Size:** in the dimensions chunk, plus a few lines in editing and the panel."
     },
     "4deac8189dd9287f": {
       "ro": "**Programul băncii** (ADR 0309 §5, „Implementarea (17.C↑b, 17.C↑c, 17.C↑d)”). În IR, `banca` și `burghie`, cu `Program.banca`; lucrarea pune găurile băncii întâi (`src/cam/bancaTraseu.ts`: capul la zSigur − dz, burghiele jos, pauza, ciocănirea mutată cu −dz, sus, burghiele sus) și nu le mai găurește cu freza; o bancă cu greșeli se refuză. Postul: grblHAL și FluidNC (restul refuză, cu motiv), comentariul fiecărui burghiu, `G4 P0` înaintea codurilor, axul pornit abia după bancă, refuzurile (scula schimbată cu banca pornită, burghiele jos la oprire); cu fișiere pe freză, banca are fișierul ei, primul. Simularea taie cu fiecare burghiu coborât, la decalajul lui; estimarea; nota din fereastra exportului (și avertismentul pe un post fără ieșiri). Probele: `banca.post` (8), `banca.simulare` (2), `banca.traseu` (3), `banca.program` (6, cu oracolul pe G-code și martorii lui, granița workerului, gaura în elice rămasă frezei), `banca.export.spec.ts` (de la Setări la octeții descărcați). Otrăvurile `17.C-d.py`, 24 / 24, plus martorul (D09, împachetarea opririi băncii, și D19, gaura în elice dusă la bancă, scăpate la prima rulare, prinse după probe noi). Documentul nu se schimbă; fără bancă, programele de azi, octet cu octet. Câte găuri merg la bancă (§3) nu se spune încă în fereastră.",

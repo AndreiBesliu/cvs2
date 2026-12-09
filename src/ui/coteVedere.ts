@@ -24,6 +24,8 @@ export type CotaPanou = {
   readonly d: number;
   /** Toleranța (felia 10.4↑e-1): abaterea de sus și cea de jos, în mm (la unghi, grade), sau null. */
   readonly toleranta: { readonly sus: number; readonly jos: number } | null;
+  /** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, cu ambele capete legate. */
+  readonly conducatoare: boolean;
   readonly actiuni: {
     readonly dezleaga: () => RezultatActiune;
     readonly text: (text: string) => RezultatActiune;
@@ -31,6 +33,8 @@ export type CotaPanou = {
     /** Toleranța nouă, sau null (fără); refuzată în afara marginilor sau cu cea de sus sub cea de jos. */
     readonly toleranta: (t: { readonly sus: number; readonly jos: number } | null) => RezultatActiune;
     readonly sterge: () => RezultatActiune;
+    /** „Schimbă valoarea…” (ADR 0331 §1): câmpul peste cifra cotei, pe pânză. */
+    readonly schimba: () => void;
     /** „Fă desen din cotă” (felia 10.4↑d-2), cu „Șterge cota” sau fără: vine după fontul cifrelor, deci la o promisiune. */
     readonly desen: (sterge: boolean) => Promise<RezultatActiune>;
   };

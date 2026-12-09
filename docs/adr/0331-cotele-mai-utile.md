@@ -1,6 +1,7 @@
 # ADR 0331: Cotele mai utile (cota conducătoare, distanțele vii, ordinea, pozițiile, aria)
 
-**Starea:** propus pe 09.12.2026, în linia cotelor (ramura `wip/10.4-cote-o`, din `main` `41876bc4`; ADR-urile 0331–0339,
+**Starea:** acceptat pe 09.12.2026 de owner, cu recomandările („mergem cu recomandarile”: 1a, 2a, 3a, 4a, 5a). Propus pe
+09.12.2026, în linia cotelor (ramura `wip/10.4-cote-o`, din `main` `41876bc4`; ADR-urile 0331–0339,
 canalul `cote`), după auditul din aceeași zi (`docs/linii/audit-cote.md`).
 - **Cererea:** a owner-ului, prin sesiunea principală: „dar la cote chiar vreau sa dezvoltam mai departe sistemul, vreau sa
   fie chiar mai util si mai user friendly”.
@@ -127,3 +128,26 @@ Fără decizie, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec
 
 Otrăvurile sunt în `test/otravuri/10.4o.py`, 7 / 7. Documentul nu se schimbă (v42), nimic nu ajunge pe server, iar pornirea
 rămâne neatinsă (CSS-ul cotelor e în bucata lor; `inZona.ts` și `stil.css` cu câțiva octeți).
+
+## Felia 10.4↑r (09.12): cota conducătoare (§1)
+
+Prima felie după acceptare (ordinea 2a): §1, fără unghi. Calculul e pur, în `src/model/coteConducere.ts`:
+
+- `conducere(cota, puncte, v, lume)` spune ce se schimbă: `muta` (instanța capătului al doilea, pe axa cotei: orizontala pe
+  X, verticala pe Y, aliniata pe direcția ei), `transforma` (scalarea instanței, din capătul întâi; aliniata doar pe o axă
+  a foii, altfel `oblica`; raza și diametrul doar pe un cerc singur în instanța lui, cu centrul ca ancoră), `nimic` (aceeași
+  valoare) sau `refuz`, cu motivul: `fel` (unghiul, lungimea), `libera`, `dezlegata`, `valoare` (≤ 0), `zero`, `oblica`,
+  `cerc`.
+- „Aceeași formă” înseamnă aceeași instanță: două elemente ale aceleiași piese nu se pot depărta prin mutarea instanței.
+- `valoareScrisa(text, unitate)` citește câmpul în unitatea cifrelor (virgula și punctul; în inch, și „1 1/2”, „1-1/2”,
+  „3/4”; unitatea scrisă la capăt se sare).
+
+În unealta Cote, dublul clic pe o cotă (sau „Schimbă valoarea…” din panoul ei) deschide câmpul peste cifră, cu valoarea
+exactă; Enter aplică, Escape renunță (fără să dezaleagă cota), un refuz rămâne sub câmp. Din altă unealtă, dublul clic
+alege cota, ca înainte. Mutarea trece prin `document.muta-instantele`, întinderea prin `document.transforma`, cu selecția
+dată de cotă (`selectie` în contextul acțiunii), deci fiecare e un singur pas de anulare, cu refuzurile acțiunii (doar de
+citit, plăcuțele, piesa pusă de mai multe ori).
+
+Probele: `test/unit/cote.conducere.test.ts` (dus-întors: valoarea citită din documentul schimbat e cea scrisă, capătul
+întâi pe loc; refuzurile; forma rotită) și `test/e2e/cote.conducere.spec.ts` (4). Otrăvurile: `test/otravuri/10.4r.py`.
+Documentul nu se schimbă (v42), nimic pe server; totul stă în bucata cotelor, plus câteva rânduri în editare și panou.
