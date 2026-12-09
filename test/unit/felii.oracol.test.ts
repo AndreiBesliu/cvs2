@@ -59,10 +59,13 @@ test('planul: după grosime, ultima felie cât rămâne; după număr, felii ega
   for (const [varf, c] of [
     [40, { fel: 'grosime', grosime: 18 }], [36, { fel: 'grosime', grosime: 18 }], [17.5, { fel: 'grosime', grosime: 18 }],
     [40, { fel: 'numar', numar: 3 }], [40, { fel: 'numar', numar: 1 }], [7, { fel: 'grosime', grosime: 0.5 }],
+    // 3 · (0,9 / 3) e 0,8999…: ultima felie se oprește la vârf, nu la k · t.
+    [0.9, { fel: 'numar', numar: 3 }], [0.8, { fel: 'numar', numar: 11 }],
   ] as const) {
     const p = planFelii(varf, c);
     if (!p.ok) assert.fail(`${varf} ${JSON.stringify(c)}: ${p.motiv}`);
     assert.deepEqual(p.felii, planO(varf, c), `${varf} ${JSON.stringify(c)}`);
+    assert.equal(p.felii[p.felii.length - 1]!.sus, varf, `${varf} ${JSON.stringify(c)}: vârful`);
   }
   assert.deepEqual(planFelii(40, { fel: 'grosime', grosime: 18 }), { ok: true, felii: [{ jos: 0, sus: 18 }, { jos: 18, sus: 36 }, { jos: 36, sus: 40 }] });
   for (const [varf, c, motiv] of [

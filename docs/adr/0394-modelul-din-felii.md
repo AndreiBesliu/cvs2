@@ -93,6 +93,17 @@ copiate.
 | 21.C↑c | „Taie în felii…”: fereastra, foile, piesele, operațiile, conturul cu urechile, găurile; manualul, e2e |
 | 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
 
+### Implementarea
+
+- **21.C↑a** (09.12): oracolul independent întâi (`test/oracles/felii.ts`), apoi partea pură în `src/cam/felii.ts` (`planFelii`,
+  cel mult 100 de felii, cu refuzurile `varf`, `grosime`, `numar`, `prea-multe`; `fereastraFelie`; `conturFelie`). Urma feliei
+  vine din `contururiPrag` (nou în `src/io/feliiZ.ts`, cu izoliniile feliilor laserului): o celulă fără model (NaN) și inelul din
+  jurul grilei sunt „fără model”, cu marginea pe marginea celulei, deci un colț al modelului iese teșit pe jumătatea celulei
+  (c² / 8); feliile laserului, octet cu octet. Probele: o semisferă de rază 40 (18 / 18 / 4 și trei de 13,33), o piramidă în
+  trepte cu terasele pe granițe, o vale îngustă, marginea grilei și o celulă fără model, matricea. Otrăvurile `21.C-a.py`, 16 / 16,
+  plus martorul (A03, ultima felie după număr la k · t, scăpată întâi: 3 · (40 / 3) e chiar 40; prinsă după cazul 0,9 în 3).
+  Fără interfață și nimic în document încă: v43 (dat de sesiunea principală pe 09.12) vine în 21.C↑b.
+
 ## Întrebările (cu recomandarea în față)
 
 1. **Ce se feliază?** a) reliefurile și modelele 3D (recomandat: rândul e S + D); b) doar modelele 3D acum.

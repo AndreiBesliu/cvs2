@@ -197,7 +197,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **21.B↑e** (09.12): harta pe planșă, cu același comutator (și în panou). **Judecata unui model stă o singură dată, în
   `judecaModel`** (vederea 3D și planșa); o schimbare a ei se probează pe amândouă. Desenul planșei ia codurile și culorile
   din `inaccesibileCulori.ts`, nu din `inaccesibileCalcul.ts` (acela aduce CAM-ul).
-- **Urmează:** rândul 105 (ADR nou, din 0394–0399). Ocolirea, doar ADR-ul.
+  **21.C↑a** (09.12, ADR 0394, rândul 105): partea pură a feliilor (`src/cam/felii.ts`), cu oracolul independent întâi. **Urma
+  unei felii vine din `contururiPrag` (`src/io/feliiZ.ts`), comun cu feliile laserului:** o schimbare a izoliniilor se probează pe
+  amândouă (`feliiZ.test.ts`, `placa17.felii.test.ts`, `felii.oracol.test.ts`). **v43 e al liniei** (câmpul `felie`).
+- **Urmează:** 21.C↑b (câmpul `felie` în document, v43; lucrarea pe z′), apoi c (fereastra „Taie în felii…”) și d (fișa
+  plăcii). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

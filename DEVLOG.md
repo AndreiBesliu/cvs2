@@ -20537,3 +20537,16 @@ ușa și cu Atelierul e la 122,9 / 125 kB; spune cât adaugă.”
 - **Judecata**, comună cu vederea 3D (`judecaModel`, nou; `judecaRelief`), la cerere, cu latura cel mult 1 024.
 - **Mărimea:** pornirea neschimbată (116,0); cu ușa și cu Atelierul 123,0 / 125 (+0,1, numele bucăților); totalul +3,0 kB.
 - **Otrăvurile:** `21.B-e.py`, 20 / 20, plus martorul; ancorele 21.B↑c…d mutate pe codul de acum.
+
+## 2026-12-09 — 21.C↑a: modelul din felii, partea pură (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei: „Rândul 105 din prag („Model mai înalt decât freza sau
+decât placa: construit din felii”, v1, de făcut). E un ADR nou, din 0394–0399, propus cu întrebările și recomandarea în față;
+mergi cu recomandările, ca până acum. Mișcă mașina, deci oracolul se scrie întâi.”
+
+**Started:** 09.12 10:05. **Completed:** 09.12 10:10.
+
+- **ADR 0394** propus, cu șase întrebări; linia merge cu recomandările. v43 (pentru `felie`), dat de sesiunea principală.
+- **Oracolul întâi** (`test/oracles/felii.ts`), apoi `src/cam/felii.ts` (planul, fereastra, urma) și `contururiPrag`.
+- **Mărimea:** pornirea și totalul, neschimbate (module încă nefolosite).
+- **Otrăvurile:** `21.C-a.py`, 16 / 16, plus martorul (A03 prinsă după cazul 0,9 în 3 felii).
