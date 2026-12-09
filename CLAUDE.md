@@ -3075,6 +3075,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 09.12.2026: **frezele continuă, iar cotele se dezvoltă mai departe** („ok, continua cu frezele si ce mai este la cote.
+  dar la cote chiar vreau sa dezvoltam mai departe sistemul, vreau sa fie chiar mai util si mai user friendly”, în
+  sesiunea principală). **Frezele:** linia ia, cu recomandările, mărunțișul recenziei lui 21.B↑c-2, prea îngustul pe
+  reliefuri și harta pe planșă (ADR 0393 §6), apoi rândul 105 din prag (modelul mai înalt decât freza sau decât placa,
+  construit din felii), cu un ADR nou din 0394–0399 și oracolul întâi; ocolirea rămâne doar ADR. **Cotele:** din ADR
+  0330 e făcut totul (10.4↑a–n-2), deci lucrul nou e o direcție: sesiunea cotelor (repornită, `wip/10.4-cote-o`,
+  ADR-urile 0331–0339) face întâi un audit în aplicația adevărată (fluxurile, cu capturi, față de practica din CAD și
+  CAM, fără interfață copiată), apoi `docs/linii/audit-cote.md`, ADR 0331 propus, cu întrebările și recomandarea în
+  față, și o schiță pentru owner. Reparațiile de frecare care nu cer o decizie pornesc imediat; ce schimbă felul de
+  lucru (de pildă cota conducătoare, cu valoarea scrisă care mută forma) așteaptă răspunsurile owner-ului. Cotele tot nu
+  ajung în program.
 - 08.12.2026, după-amiaza (unirile 185–186 din cloud): **Diagnoza Stripe și reparațiile veniturilor (29.A↑f-3, f-4) și
   reparațiile zonelor inaccesibile (21.B↑c-2), unite în `main`** (sesiunea principală, `unire-0812j` ⊂ `k`). **185**
   (`824c5c2b`, PR-ul `#165`), unită în `828f0b82`; **186** (`edafddba`, PR-ul `#170`), în `ade930a5`. Porțile:

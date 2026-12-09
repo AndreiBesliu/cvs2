@@ -56,6 +56,9 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 
 ## Starea
 
+- **09.12.2026: linia repornește în sesiunea ei**, la cererea owner-ului („la cote chiar vreau sa dezvoltam mai departe
+  sistemul, vreau sa fie chiar mai util si mai user friendly”): ramura `wip/10.4-cote-o`, ADR-urile 0331–0339. Întâi
+  auditul în aplicație, `docs/linii/audit-cote.md`, ADR 0331 propus și schița; reparațiile fără decizie, imediat.
 - **29.11.2026: linia e lucrată de sesiunea principală** (sesiunea liniei e arhivată), la cererile owner-ului din 29.11
   (ADR 0330, „Cererile owner-ului din 29.11.2026”). Ramura feliei: `wip/10.4-cote-h`, din `main`.
   - **10.4↑h, gata:** cotele au pe pânză mărimea fixă pe ecran („Înălțimea pe ecran”, 12 px), de la pragul de zoom al
