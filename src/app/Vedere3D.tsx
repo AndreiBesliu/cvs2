@@ -106,7 +106,11 @@ type MascaModel = {
 };
 type StareInaccesibil =
   | { readonly fel: 'nimic' | 'calcul' }
-  | { readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null; readonly lipsa: boolean }
+  | {
+    readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null; readonly lipsa: boolean;
+    /** Câte măști s-au socotit de la montarea vederii (pe bandă, ca `data-masti-socotite`: probele cer că un T nou nu reface nimic). */
+    readonly socotite: number;
+  }
   | { readonly fel: 'eroare'; readonly motiv: string };
 
 const STOCARE: StocareModel = { harta: (a) => citesteHarta(a), dale: (a) => citesteDale(a) };
@@ -358,6 +362,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   // „Unde nu ajunge freza” (ADR 0393 §4): comutatorul ținut în browser, măștile după loc, starea numerelor.
   const inaccesibil = useInaccesibil();
   const masti = useRef(new Map<string, MascaModel>());
+  const mastiSocotite = useRef(0);
   const [stareInacc, setStareInacc] = useState<StareInaccesibil>({ fel: 'nimic' });
   const acum = useRef({ vedere, reliefuri, doc, analiza, inaccesibil });
   acum.current = { vedere, reliefuri, doc, analiza, inaccesibil };
@@ -913,10 +918,11 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
           pas: rest ? rest.q * r.forma.celula * r.s : null,
         };
         masti.current.set(r.slot, x);
+        mastiSocotite.current++;
         parti.push({ numere: x.numere, ori, vazute, pas: x.pas });
         cere();
       }
-      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), lipsa });
+      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), lipsa, socotite: mastiSocotite.current });
       cere();
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ModelAnulat) return;
@@ -1203,6 +1209,7 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
               'data-aria-nejudecata': Math.round(stareInacc.numere.ariaNejudecata * 1000) / 1000,
               'data-freze': stareInacc.vazute.length,
               'data-pas': stareInacc.pas === null ? '' : Math.round(stareInacc.pas * 1000) / 1000,
+              'data-masti-socotite': stareInacc.socotite,
             } : {})}
           >
             {textInacc}

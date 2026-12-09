@@ -147,6 +147,8 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   await expect(cip).toHaveAttribute('data-aria-nejudecata', '0');
   await expect(cip).toHaveAttribute('data-freze', '1');
   await expect(cip).toHaveAttribute('data-pas', '1');
+  // O singură mască socotită: un model, un loc (felia 21.B↑c-3, recenzia 48098117286).
+  await expect(cip).toHaveAttribute('data-masti-socotite', '1');
   const ingust = Number(await cip.getAttribute('data-aria-ingusta'));
   // Cel puțin banda din fața blocurilor (2 × 20 mm, la cel puțin 4 mm de perete) și cel mult baza fără blocuri și pălărie.
   expect(ingust).toBeGreaterThan(160);
@@ -163,7 +165,8 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   // schimbă (felia 21.B↑c-2, recenzia 48058245978: exporturile probei erau doar înainte de pornire și după oprire).
   expect(await exporta(page)).toBe(inainte);
   await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
-  // Alt T pe aceeași bilă: banda spune T-ul nou (masca, aceeași), fără un calcul nou.
+  // Alt T pe aceeași bilă: banda spune T-ul nou, cu aceeași mască, fără un calcul nou (câmpul, ascunsul și restul ar fi luate din
+  // memorie, deci banda n-ar trece neapărat prin „se socotește”: proba numără măștile socotite, felia 21.B↑c-3).
   const cuT7 = await exporta(page, async () => {
     await page.locator('[data-nav-op][data-fel="finisare"] [data-nav]').click();
     const numar = page.locator('[data-fisa="op"][data-fel="finisare"] [data-camp="relief-scula"]');
@@ -174,6 +177,7 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   await expect(cip).toContainText(/Prea îngust pentru T7 · bilă Ø20: [\d,]+ mm²/);
   await expect(cip).not.toContainText('T2 ·');
   await expect(cip).toHaveAttribute('data-aria-ascunsa', '384');
+  await expect(cip).toHaveAttribute('data-masti-socotite', '1');
   // Piesa pusă încă o dată pe foaie: numerele foii o numără de două ori (ADR 0393 §4, fiecare instanță). Întâi ridicată de pe
   // marginea de jos a foii, ca „+1” s-o pună pe același rând (copiile stau la cel puțin 10 mm de margini), nu pe o foaie nouă.
   const py = page.locator('[data-camp="pozitie-y"]');
@@ -185,6 +189,8 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   await expect(cip).toHaveAttribute('data-volum-ascuns', '6144');
   await expect(cip).toHaveAttribute('data-aria-ingusta', String(2 * ingust));
   await expect(cip).toHaveAttribute('data-freze', '1');
+  // Instanțele împart masca locului: nicio mască nouă.
+  await expect(cip).toHaveAttribute('data-masti-socotite', '1');
   const doua = await exporta(page);
   expect(doua).not.toBe(cuT7);
 
@@ -194,6 +200,7 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
   await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('stare-3d-inacc')).toHaveAttribute('data-aria-ascunsa', '768', { timeout: 60_000 });
+  await expect(page.getByTestId('stare-3d-inacc')).toHaveAttribute('data-masti-socotite', '1');
   // Oprit: culorile pleacă.
   await page.locator('[data-3d="inaccesibil"]').click();
   await expect(page.getByTestId('stare-3d-inacc')).toHaveCount(0);
