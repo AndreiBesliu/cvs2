@@ -41,10 +41,9 @@ export function judecaPlan(varf: number, c: CerereO, felii: readonly FelieO[]): 
       const g = felii[k]!.sus - felii[k]!.jos;
       if (Math.abs(g - t) > TOL * Math.max(1, varf)) rele.push(`felia ${k + 1} are ${g}, nu grosimea ${t}`);
     }
-    const ultima = felii[K - 1]!.sus - felii[K - 1]!.jos;
-    if (!(ultima > 0) || ultima > t + EPS_CONTUR) rele.push(`ultima felie are ${ultima}: cât rămâne, cel mult ${t}`);
+    // Ultima are cât rămâne: din numărul de mai sus, vârf − (K − 1)·t e în (0, t], ori sub t + ε când rămășița a rămas în ea.
   } else {
-    if (K !== c.numar) rele.push(`${K} felii, nu ${c.numar}`);
+    // n felii egale, lipite de la 0 la vârf: grosimea fiecăreia, vârf / n, dă și numărul.
     for (const [k, f] of felii.entries()) {
       if (Math.abs(f.sus - f.jos - varf / c.numar) > TOL * Math.max(1, varf)) rele.push(`felia ${k + 1} are ${f.sus - f.jos}, nu ${varf / c.numar}`);
     }

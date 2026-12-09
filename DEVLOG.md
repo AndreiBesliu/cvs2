@@ -20617,3 +20617,20 @@ cu porțile verzi. După el, unesc 21.B↑d, e și reparațiile împreună.”
 - **Probele, întâi, văzute căzând:** e2e (banda, titlul, grupul, titlul bifei) și unitare (banda, semnul, judecata căzută,
   sursa, bifa).
 - **Mărimea:** pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,0 / 1 200).
+
+## 2026-12-09 — 21.C↑a-2: oracolul feliilor independent (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), recenzia lui 21.C↑a (48294939446): „Fă oracolul independent: vârful din
+model, numărul din ⌈vârf / t⌉ și sus_K ≥ vârf.” și „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.”
+
+**Started:** 09.12 13:40. **Completed:** 09.12 14:30.
+
+- **Oracolul:** `judecaPlan` judecă planul pe proprietăți (jos 0, lipite, sus_K = vârf, lemn în fiecare felie, ⌈vârf / t⌉ sau
+  n felii), nu-l reface; `judecaFelii` ia vârful din model. Pe oracolul de dinainte, planul scurt (36 + 5e-10 în felii de 18)
+  trecea fără nicio abatere.
+- **Planul:** ultima felie se oprește chiar la vârf; o felie doar cu fundul la cel puțin 1 µm sub vârf; un vârf sub 1 µm se
+  refuză.
+- **„Taie în felii”:** ultima felie primește vârful din grilă, în unitățile elementului, nu vârf · s / s.
+- **Probele, întâi, văzute căzând:** zgomotul, refuzurile noi, oracolul care nu e orb, modelul scalat cu 3.
+- **Otrăvurile:** `21.C-a2.py`, cu ale oracolului însuși; ancorele lui `21.C-a.py`, `21.C-c1.py` și `17.D-d3.py` (P02), mutate.

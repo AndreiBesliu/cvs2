@@ -218,6 +218,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   locurilor de pe planșă ține cheia câmpului** (`semnLocuri`, cu `cheieRelief` din `src/app/cheieRelief.ts` și `cheieModel`):
   un câmp nou care schimbă compusul sau câmpul intră în cheie, nu în semn. **O mască a planșei cu alți pixeli la aceeași cheie
   cere altă `sursa`** (pânza decodează doar o sursă nouă).
+  **21.C↑a-2** (09.12): oracolul feliilor e independent: `judecaPlan` judecă planul pe proprietăți, `judecaFelii` ia vârful din
+  model. **Ultima felie se oprește chiar la vârf (sus_K = vârf), iar o felie se face doar cu fundul la cel puțin `EPS_FELIE` sub
+  el** (altfel n-are lemn); cine schimbă planul (`planFelii`) sau trece feliile în alte unități (`feliiPiese.ts`) păstrează
+  vârful exact, nu vârf · s / s.
 - **Urmează:** 21.C↑c-3 (vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, „Unde nu ajunge freza”), apoi d (fișa
   plăcii). Ocolirea, doar ADR-ul.
 

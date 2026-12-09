@@ -38,7 +38,8 @@ o('G10', OR, '  if (felii[K - 1]!.sus !== varf) rele.push(`ultima felie se opre�
   'oracolul: planul nu cere ultima felie la vârf')
 o('G11', OR, '    if (K !== asteptat) rele.push(`${K} felii, pe hârtie ⌈${varf} / ${t}⌉ = ${asteptat}`);\n', '', 'o',
   'oracolul: numărul feliilor după grosime nejudecat')
-o('G12', OR, '    if (K !== c.numar) rele.push(`${K} felii, nu ${c.numar}`);\n', '', 'o', 'oracolul: numărul feliilor după număr nejudecat')
+o('G12', OR, '      if (Math.abs(f.sus - f.jos - varf / c.numar) > TOL * Math.max(1, varf))', '      if (false)', 'o',
+  'oracolul: grosimile feliilor după număr nejudecate (deci nici numărul)')
 
 SETURI = {
     'u': ['test/unit/felii.oracol.test.ts'],
