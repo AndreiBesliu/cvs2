@@ -4917,6 +4917,23 @@ main h1 {
   gap: var(--sp-1) var(--sp-2);
 }
 
+/* Eticheta rândului își ține cuvântul: cu coloana ei `minmax(0, 1fr)`, o valoare lată (legătura cu butonul ei, câmpul textului)
+   o strângea la zero și o acoperea (auditul cotelor, felia 10.4↑o). Nici pe un singur rând (`max-content`): o etichetă lungă
+   („Locul cifrei (de la cerc)”, abaterile toleranței) împingea câmpul numeric afară din panou (recenzia lui 10.4↑o, felia
+   10.4↑o-2). Deci eticheta are cel puțin cel mai lung cuvânt al ei și se rupe pe rânduri; valoarea ia cât îi trebuie, cât e loc. */
+.prop-cota .prop-rand {
+  grid-template-columns: minmax(min-content, 1fr) auto;
+}
+
+.prop-cota .prop-rand dd {
+  min-width: 0;
+}
+
+/* Câmpul textului, cu `width: 100%` în `content-box`, ieșea din rând cât umplutura și marginea lui. */
+.prop-cota .camp-text input {
+  box-sizing: border-box;
+}
+
 .prop-cota-valoare output {
   font-variant-numeric: tabular-nums;
 }

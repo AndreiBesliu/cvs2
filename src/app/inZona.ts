@@ -29,9 +29,10 @@ const MARGINE = 8;
 
 /**
  * Ține elementul în zona liberă a pânzei (`.zona-libera`; fără ea, fereastra), după fiecare randare: întâi la locul lui din
- * stil, apoi mutat cât iese. Unul mai lat decât zona își rupe textul pe rânduri, cât zona.
+ * stil, apoi mutat cât iese. Unul mai lat decât zona își rupe textul pe rânduri, cât zona. `jos` (px) e fâșia de jos a zonei
+ * ținută de altceva (sfatul uneltei Cote, felia 10.4↑o): cipul nu coboară în ea.
  */
-export function useInZona(ref: RefObject<HTMLElement | null>): void {
+export function useInZona(ref: RefObject<HTMLElement | null>, jos = 0): void {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -39,7 +40,8 @@ export function useInZona(ref: RefObject<HTMLElement | null>): void {
     el.style.whiteSpace = '';
     el.style.width = '';
     const z = document.querySelector('.zona-libera')?.getBoundingClientRect();
-    const zona = z && z.width > 100 && z.height > 100 ? z : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const tot = z && z.width > 100 && z.height > 100 ? z : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const zona = { left: tot.left, top: tot.top, right: tot.right, bottom: Math.max(tot.top + 100, tot.bottom - jos) };
     const loc = zona.right - zona.left - 2 * MARGINE;
     if (el.getBoundingClientRect().width > loc) {
       el.style.whiteSpace = 'normal';

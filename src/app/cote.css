@@ -123,6 +123,12 @@
   margin-inline-start: 0.5rem;
 }
 
+/* Cipul unghiului unui colț (felia 10.4↑k) e doar de citit și urmează cursorul: ținut deasupra sfatului (felia 10.4↑o-2), poate
+   ajunge peste punctul următor al măsurii, deci nu ia clicurile. */
+.cip-masura-colt {
+  pointer-events: none;
+}
+
 /* Măsura până pe altă foaie (felia 10.4↑f): nota în locul lui „Păstrează”. */
 .cip-masura .masura-nota {
   margin-inline-start: 0.5rem;
@@ -144,4 +150,10 @@
 /* Cotele foilor vecine (ADR 0210 §1, ADR 0330 felia a-4): estompate ca foile lor, doar de văzut. */
 .cote-vecine {
   opacity: 0.45;
+}
+
+/* Cât e aleasă unealta Cote, bara plutitoare a selecției (Duplică, Șterge) nu stă peste pânză: un clic pus pe un punct de
+   sub ea o apăsa, iar ea acoperea sfatul uneltei (auditul cotelor, felia 10.4↑o). */
+.panza-cutie:has(.strat-cote[data-fel]) .bara-selectie {
+  display: none;
 }

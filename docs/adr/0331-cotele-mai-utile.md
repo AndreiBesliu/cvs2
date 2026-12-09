@@ -1,0 +1,129 @@
+# ADR 0331: Cotele mai utile (cota conducătoare, distanțele vii, ordinea, pozițiile, aria)
+
+**Starea:** propus pe 09.12.2026, în linia cotelor (ramura `wip/10.4-cote-o`, din `main` `41876bc4`; ADR-urile 0331–0339,
+canalul `cote`), după auditul din aceeași zi (`docs/linii/audit-cote.md`).
+- **Cererea:** a owner-ului, prin sesiunea principală: „dar la cote chiar vreau sa dezvoltam mai departe sistemul, vreau sa
+  fie chiar mai util si mai user friendly”.
+- **Completează:** ADR 0330 (cotele pe desen, legate de formă, pe foaie, fără să ajungă în program), 0052 și 0240
+  (mânerele, ancora, scalarea pe o axă), 0053 (forma parametrică editată din panou), 0050 și 0055 (lipirea).
+- **Schița**, cu capturile și întrebările: <https://claude.ai/artifact/4QsQefctsP53xjBKTNTttc>.
+- **Codul:** frecările fără decizie sunt deja în felia 10.4↑o (audit, constatările 1–3). Restul pornește la răspunsurile de
+  mai jos.
+
+## Ce e azi
+
+Cotele se pun bine:
+- lipite de vârfuri, mijloace, centre și cadrane;
+- legate de formă, deci urmează mutarea, scalarea și ștergerea;
+- cu sfatul pas cu pas și cu tastele în bara de jos;
+- cu 48 de setări în Setări › Cotele.
+
+Dar o cotă doar arată. Nu schimbă desenul, nu ajută cât desenezi, iar mai multe cote nu se țin în ordine singure. Auditul
+le măsoară pe fiecare.
+
+## Decizia propusă
+
+### §1. Cota conducătoare
+
+Dublu clic pe cifra unei cote legate (sau „Schimbă valoarea…” în panoul cotei) deschide un câmp peste cifră, cu valoarea
+exactă. Scrii valoarea și apeși Enter; Escape renunță.
+
+- **Liniară sau aliniată, cu capetele pe forme diferite:** forma (piesa) legată de capătul al doilea se mută de-a lungul
+  axei cotei, cât să ajungă la valoarea scrisă. Capătul întâi rămâne pe loc. Mutarea trece prin `document.transforma`
+  (aceeași comandă ca săgețile), într-un singur pas de anulare.
+- **Cu ambele capete pe aceeași formă (o lățime):** forma se întinde pe axa cotei, ca la un mâner, cu capătul întâi fix
+  (ancora). Trece prin scalarea de azi, cu refuzurile ei: arcele pe o axă (ADR 0240), o piesă cu mai multe instanțe
+  (`piesa-impartita`).
+- **Raza și diametrul:** cercul (forma parametrică, ADR 0053) primește raza nouă, cu centrul pe loc. Pe un arc dintr-o cale,
+  refuzul spune de ce.
+- **Unghiul:** mai târziu (rotirea în jurul vârfului), după primele două.
+- **Refuzurile au motiv, în câmp:** cota liberă, o valoare ≤ 0, o formă blocată sau doar de citit. Valoarea se scrie în
+  unitatea cotelor (mm sau inch); inch în fracții se citește și ca zecimal.
+- **Cotele nu devin constrângeri ținute:** după Enter, cota rămâne o cotă obișnuită, legată. Nu ține desenul la valoare
+  când altceva îl mută (un sistem de constrângeri ar cere schemă nouă, un rezolvitor și reguli de conflict; nu în v1).
+
+### §2. Distanțele vii
+
+Cât se trage o formă (mutare, mâner, desen nou), pe pânză apar cel mult patru linii scurte, punctate, cu cifra, de la cutia
+ei:
+- până la marginea foii, în stânga și jos (unde stă originea);
+- până la cel mai apropiat vecin, pe X și pe Y, doar dacă e mai aproape de 50 mm pe ecran (setare).
+
+Nu intră nimic în document. Comutatorul și pragul stau în Setări › Cotele › „Cât desenezi” (pornit implicit). Cifrele au
+stilul cotelor de pe pânză (12 px). Stratul vine cu bucata editării, nu în pornire.
+
+### §3. Ordinea cotelor
+
+- **„Cotează selecția”** sare cotele care există deja: aceleași capete legate și același fel.
+- **„Aliniază cotele”** (meniul de clic dreapta, cu cel puțin două cote alese): aceeași distanță a liniei față de formă, cea
+  a primei alese.
+- **„Depărtează cotele”:** pe cotele paralele alese, liniile la pasul liniilor de bază (două înălțimi de cifră), de la formă
+  în afară.
+- **Cifrele care s-ar suprapune** pe pânză (aceeași foaie, cutiile cifrelor se ating) se mută pe linia lor, una lângă
+  alta, doar în desen. În export, la fel.
+
+### §4. Cotele de poziție (ordinate) și „Cotează găurile”
+
+Felul nou „Poziție” (`fel: 'pozitie'`): un punct legat, axa (X sau Y) și zero, care e originea foii (implicit) sau un punct
+ales al foii. Se desenează ca o linie de extensie cu cifra la capăt, fără linie de cotă. În DXF iese ca DIMENSION ordinate
+(felul 6), ca linii și cifre în celelalte.
+
+„Cotează găurile”, în meniul de clic dreapta, pe cercurile alese: X și Y ale fiecărui centru, cu liniile la pas, fără
+suprapuneri (§3).
+
+Cere schemă nouă (felul în `Cota`): **v44** (v43 l-a luat linia frezelor, ADR 0394; numărul dat de sesiunea principală pe 09.12). Oracolul documentului, corpusul de aur și
+oracolul Python al exportului primesc felul nou.
+
+### §5. Aria și perimetrul în Măsoară
+
+La Măsoară, un clic în interiorul unei forme închise arată aria (cu găurile scăzute, din regiunea par-impar), perimetrul și
+cutia, cu „Copiază”. Pe o cale deschisă, lungimea.
+
+### §6. Numele felului în bară
+
+Lângă iconițele felurilor, numele felului ales, cât încape la 1280 px cu fontul lat, în ambele limbi. Altfel numele stă la
+începutul sfatului („Orizontală: alege primul punct”).
+
+### Ce nu intră
+
+- **Constrângerile ținute** (o cotă care ține desenul la valoare oricând): §1 e o mutare o dată, nu o regulă ținută.
+- **Stilurile cu nume (preseturi):** Setări › Cotele are deja totul. Se redeschide la două stiluri în același proiect.
+- **Cotele în 3D** și **cotele unui relief.**
+
+## Întrebările, cu recomandarea în față
+
+1. **Cota conducătoare (§1): ce se mișcă la valoarea scrisă?**
+   - **a (recomandat):** forma de la capătul al doilea (cel pus al doilea), cu piesa ei. Pe aceeași formă, ea se întinde.
+   - b: omul alege de fiecare dată, cu două butoane („mută stânga” / „mută dreapta”).
+   - c: forma aleasă înainte se mișcă; fără formă aleasă, refuzul.
+2. **Ordinea feliilor:**
+   - **a (recomandat):** §1 (cota conducătoare), §2 (distanțele vii), §3 (ordinea), §5 (aria), §6 (numele), apoi §4 (pozițiile, cu v44).
+   - b: întâi §4 (pozițiile și „Cotează găurile”), cele mai utile pentru plăci cu găuri.
+   - c: întâi §2 (distanțele vii), cele mai simțite la fiecare mutare.
+3. **Distanțele vii (§2): pornite implicit?**
+   - **a (recomandat):** da, cu comutatorul în Setări.
+   - b: oprite, pornite doar cu o tastă ținută (de pildă, Alt cât tragi).
+4. **Cotele de poziție (§4): zero?**
+   - **a (recomandat):** originea foii (colțul stânga-jos, ca în program), cu un punct ales la cerere.
+   - b: mereu un punct ales, pus de om la prima cotă de poziție.
+5. **Cifrele care s-ar suprapune (§3):** se mută singure, pe pânză și în export?
+   - **a (recomandat):** da, pe pânză și în export.
+   - b: doar pe pânză; în export, cum sunt.
+   - c: niciodată singure; doar „Depărtează cotele”, la cerere.
+
+## Mărimea
+
+Totul stă în bucata cotelor, adusă la cerere. §2 în bucata editării: pornirea, ~0. Totalul: ~+3 kB pentru §1, ~+2 kB
+pentru §2, ~+1,5 kB pentru §3, ~+2 kB pentru §4, ~+0,5 kB pentru §5. Estimări, de măsurat la fiecare felie.
+
+## Felia 10.4↑o (09.12): frecările găsite de audit
+
+Fără decizie, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec.ts`):
+
+- **Bara selecției ascunsă în unealta Cote** (`src/app/cote.css`): un clic pus pe un punct de sub ea apăsa „Duplică”.
+- **Cipul Măsoară deasupra sfatului** (`useInZona(ref, jos)`, `src/app/inZona.ts`; 48 px în `src/app/Cote.tsx`).
+- **Etichetele panoului cotei ținute** (`.prop-cota .prop-rand`, `src/app/stil.css`), iar câmpul textului nu mai iese din
+  panou (`border-box`).
+
+Otrăvurile sunt în `test/otravuri/10.4o.py`, 7 / 7. Documentul nu se schimbă (v42), nimic nu ajunge pe server, iar pornirea
+rămâne neatinsă (CSS-ul cotelor e în bucata lor; `inZona.ts` și `stil.css` cu câțiva octeți).
