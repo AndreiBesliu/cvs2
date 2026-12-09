@@ -29,7 +29,7 @@ o('S07', M, "const ZERO = 1e-9;", "const ZERO = -1;", 'unit',
   'distanțele zero (atingerea, marginea) se arată')
 o('S08', P, "suprapunere(vedere, marime, linii, deplasare)}", "suprapunere(vedere, marime, linii, { dx: 0, dy: 0 })}", 'e2e',
   'în browser: pânza nu dă deplasarea, deci nimic nu apare')
-o('S09', D, "if (!setari.masurare.vii || (deplasare.dx === 0", "if ((deplasare.dx === 0", 'e2e',
+o('S09', D, "if (!setari.masurare.vii || !cutie)", "if (!cutie)", 'e2e',
   'în browser: oprite din Setări, apar oricum')
 o('S10', D, "setari.masurare.pragVii / vedere.scara", "setari.masurare.pragVii", 'e2e',
   'în browser: pragul în mm, nu în pixeli (vecinul departe rămâne)')

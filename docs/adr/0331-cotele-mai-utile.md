@@ -167,3 +167,15 @@ Măsurarea, sub „Cât desenezi”; se țin cu celelalte setări ale cotelor (�
 **Rămân pentru felia următoare (10.4↑s-2):** mânerele (scalarea) și desenul unei forme noi; acum, doar mutarea.
 
 Probele: `test/unit/distanteVii.test.ts` (7, pe hârtie) și `test/e2e/cote.vii.spec.ts` (3). Otrăvurile: `test/otravuri/10.4s.py`, 11 / 11.
+
+## Felia 10.4↑s-2 (09.12): distanțele vii la mânere și la desenul nou (§2)
+
+Aceleași linii apar și cât se trage de un mâner al uneltei Transformare și cât se desenează o formă nouă. Componenta primește
+acum cutia de acum, gata făcută; o alege `cutieVie` (`src/app/distanteViiCalcul.ts`, pură), în ordinea: desenul (cutia formei
+desenate, fără nicio selecție: toate formele foii sunt vecini), mânerele (unirea cutiilor formelor alese din documentul
+gestului, `docPreviz`), mutarea (cutia mutată, ca în 10.4↑s). La mânere se văd doar cu previzualizarea vie pornită (Setări ›
+Pânza, implicit pornită): fără ea, editorul nu are forma de atunci. Desenul folosește minimul gestului (`MINIM_DESEN_PX`): la
+apăsare, o formă de 0 × 0 ar fi stricat pagina (găsit de proba din browser, înaintea unirii).
+
+Probele: `test/unit/distanteVii.cutie.test.ts` (5) și `test/e2e/cote.vii.spec.ts` (+2, 5 în total). Otrăvurile:
+`test/otravuri/10.4s2.py`.

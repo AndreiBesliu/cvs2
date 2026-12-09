@@ -44,6 +44,7 @@ import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
@@ -1487,6 +1488,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
 
   const cutiiInstante = useMemo(() => cutiiAlese(doc, alese, indexFoaie), [doc, alese, indexFoaie]);
+  // Distanțele vii (ADR 0331 §2, feliile 10.4↑s și s-2): cât se desenează, cât se trage de un mâner sau cât se mută selecția.
+  const vie = useMemo(() => cutieVie({
+    desen: traseu && deseneaza(unealta) ? formaDesenata(unealta, traseu.a, traseu.b, laturi, MINIM_DESEN_PX / vedere.scara, traseu.taste, modCerc) : undefined,
+    previz: docPreviz, selectie: p.selectie, indexFoaie, cutie: p.cutie, deplasare: p.deplasare,
+  }), [traseu, unealta, laturi, modCerc, vedere.scara, docPreviz, p.selectie, indexFoaie, p.cutie, p.deplasare]);
   // Cutia tuturor formelor foii, pentru liniile de cotă ale riglelor (ADR 0060).
   const cutieForme = useMemo(() => cutieFormelor(doc, indexFoaie), [doc, indexFoaie]);
   const aliniere = (fel: FelAliniere): void => {
@@ -1615,9 +1621,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <Vedere3D doc={docFoaie} marime={marime} zona={zona} onInchide={() => { setVedere3d(false); }} />
         </Suspense>
       ) : null}
-      {foaie && !vedere3d && p.cutie && p.selectie.length > 0 && p.deplasare ? (
+      {foaie && !vedere3d && vie ? (
         <Suspense fallback={null}>
-          <DistanteVii doc={doc} indexFoaie={indexFoaie} selectie={p.selectie} cutie={p.cutie} deplasare={p.deplasare} vedere={vedere} marime={marime} virgula={virgula} />
+          <DistanteVii doc={doc} indexFoaie={indexFoaie} selectie={vie.selectie} cutie={vie.cutie} vedere={vedere} marime={marime} virgula={virgula} />
         </Suspense>
       ) : null}
       {foaie && !vedere3d ? (

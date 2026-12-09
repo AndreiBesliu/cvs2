@@ -20593,3 +20593,12 @@ căzând pe o otravă.”
 
 - **`0fcd7abf`** (21.B↑c-3), **`2215d42c`** (10.4↑o, o-2), **`9ecfcb83`** (3.Yb-2), **`93a24d1a`** (10.4↑o-3).
 - Recenziile: două importante, întoarse liniilor (10.4↑o, 21.B↑d); apoi oprite de limita contului API.
+
+## 2026-12-09 — Linia cotelor: 10.4↑s-2, distanțele vii la mânere și la desenul nou (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Continui cu 10.4↑s-2 (mânerele și desenul nou), apoi §3.”
+**Started:** 09.12, 23:10.
+
+- Probele întâi: `distanteVii.cutie.test.ts` (5), `cote.vii.spec.ts` (+2).
+- `cutieVie` (desenul, mânerele, mutarea); `DistanteVii` primește cutia gata făcută. La apăsare, desenul de 0 × 0 arunca:
+  minimul gestului.
