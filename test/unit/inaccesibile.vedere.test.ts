@@ -91,7 +91,7 @@ const loc = (slot: string, s = 2): { readonly slot: string; readonly fel: 'model
   slot, fel: 'model', piesa: slot.split('/')[0]!, nod: slot.split('/')[1]!, forma: MODEL as unknown as FormaModel, s,
 });
 
-test('modelele de judecat: fiecare loc o dată, cu de câte ori e pus pe foaie; reliefurile, deloc', () => {
+test('modelele de judecat: fiecare loc o dată, cu de câte ori e pus pe foaie; un relief fără finisare, deloc', () => {
   const r = modeleDeJudecat(doc(), [loc('p/m'), { ...loc('p/x'), fel: 'relief' as const }, loc('p/m')]);
   assert.equal(r.length, 1);
   assert.equal(r[0]!.ori, 2, 'piesa pusă de două ori');
