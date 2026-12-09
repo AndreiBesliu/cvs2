@@ -20597,4 +20597,4 @@ pentru 21.B↑c-3, d și e le aștept separat, fiecare cu porțile lui verzi; le
 - **Probele:** unitare (găurile pe hârtie, programul fiecărei foi, plafonul, planul, acțiunea pe registru) și e2e (semisfera și
   un relief, cu conturul pe jumătatea albă).
 - **Mărimea:** pornirea +0,1 kB (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
-- **Otrăvurile:** `21.C-c2.py`, în lucru (G11, echivalentă, înlocuită).
+- **Otrăvurile:** `21.C-c2.py`, 27 / 27, plus martorul; două echivalente: G16 (registrul cere întâi `activa`) și E01 (un model scalat din mânere își schimbă așezarea, nu matricea).

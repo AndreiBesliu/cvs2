@@ -104,7 +104,7 @@ test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește
   await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 0.00 la 2.00 mm');
 });
 
-test('un model scalat pe foaie (mânerul tras cu Shift): grosimile din plan sunt pe mm adevărați, nu în unitățile modelului', async ({ page }) => {
+test('un model scalat pe foaie (mânerul tras cu Shift): planul urmează modelul mărit, pe mm adevărați', async ({ page }) => {
   test.setTimeout(90_000);
   await cuSemisfera(page);
   await page.locator('[data-unealta="transformare"]').click();
@@ -118,7 +118,8 @@ test('un model scalat pe foaie (mânerul tras cu Shift): grosimile din plan sunt
   await page.mouse.move(a.x + 80, a.y - 80, { steps: 4 });
   await page.mouse.up();
   await page.keyboard.up('Shift');
-  // Modelul e mai mare (scara s > 1): vârful e la 15 · s mm, iar felia de 6 mm e 6 / s în unitățile lui.
+  // Modelul e mai mare (scara s > 1, pusă în așezarea lui: câmpul crește, matricea rămâne): vârful e la 15 · s mm, deci
+  // feliile de 6 mm sunt ⌈15 · s / 6⌉.
   // Cutia instanței (cu scara ei), din panou: „L × H mm”, iar modelul întreg are 30 × 30.
   const cutie = await page.locator('.prop-rand').filter({ hasText: 'Cutia' }).first().locator('dd').innerText();
   const s = Number(cutie.split('×')[0]!.trim()) / 30;

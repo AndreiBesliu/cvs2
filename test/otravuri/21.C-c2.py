@@ -49,6 +49,8 @@ o('G17', A, "      ctx.activeazaFoaie?.(f.foaie);\n", "", 'u', 'foaia primei fel
 o('G18', A, "      ctx.selecteaza([f.instanta]);\n", "", 'u', 'felia nu e aleasă')
 o('G19', A, "      if (!ctx.feliere) return 'motiv.nimic-ales';\n      const s = scrie(ctx);\n      if (s !== true) return s;\n",
   "      if (!ctx.feliere) return 'motiv.nimic-ales';\n", 'u', 'feliile tăiate și doar citind')
+# E01 e echivalentă prin interfață: un model scalat din mânere își schimbă așezarea (câmpul crește în mm), nu matricea, deci
+# fereastra are mereu s = 1 și sus − jos = grosimea; pe o matrice scalată, grosimea pe mm e judecată în `felii.piese.test.ts`.
 o('E01', D, "                      {t('prop.felii.plan', { n: plan.felii.length, grosimi: plan.felii.map((f) => mm(f.grosime)).join(' / ') })}",
   "                      {t('prop.felii.plan', { n: plan.felii.length, grosimi: plan.felii.map((f) => mm(f.sus - f.jos)).join(' / ') })}",
   'e2e', 'grosimile spuse în unitățile elementului, nu în mm')

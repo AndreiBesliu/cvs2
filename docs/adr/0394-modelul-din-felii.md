@@ -160,7 +160,9 @@ copiate.
   foi, refuzurile; plafonul; planul ferestrei egal cu al comenzilor; acțiunea pe registru (fără date, doar citind, documentul
   schimbat, un pas, foaia activă, felia aleasă). Probele e2e (`felii.spec.ts`): semisfera în felii de 6 mm (planul, numărul,
   refuzul găurilor lângă colțul foii, documentul, nota feliei, anularea) și un relief în felii de 2 mm (grila reliefului,
-  conturul jumătății albe). Pornirea +0,1 kB (cu ușa și cu Atelierul 123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
+  conturul jumătății albe), un model scalat din mânere (scara intră în așezare, nu în matrice: planul urmează modelul mărit).
+  Otrăvurile `21.C-c2.py`, 27 / 27, plus martorul; două echivalente (G16, E01). Pornirea +0,1 kB (cu ușa și cu Atelierul
+  123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
 
 ## Întrebările (cu recomandarea în față)
 
