@@ -229,7 +229,11 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   `ascunse` și cererea `ascunse` primesc felia), iar **restul frezelor se judecă pe z′**. **Tot ce se ține după cheia câmpului
   ține și felia** (`cheieCuFelie`, din `src/model/fereastraFelie.ts`): cheia locului, ascunsul și restul ținute, semnul planșei;
   altfel o felie ia masca alteia. Proba e2e a unei vederi pe felii cere numerele fiecărei felii, nu doar ale primei.
-- **Urmează:** 21.C↑d (fișa plăcii: o semisferă din trei felii, fără mașină). Ocolirea, doar ADR-ul.
+  **21.C↑d-1** (09.12): offsetul trece de segmentele foarte scurte, aproape coliniare (generatorul plăcii a găsit un refuz pe
+  conturul unei felii: cavalier pune un semicerc fals pe segmentele de 1–2 µm). A treia încercare, fără vârfurile acelea, vine
+  doar după cele două de până acum: **o reparație a offsetului care atinge doar intrările refuzate păstrează octeții a tot ce
+  trecea**; proba ei cere și un contur care trecea, neschimbat.
+- **Urmează:** 21.C↑d-2 (fișa plăcii: o cupolă din trei felii, fără mașină). Ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

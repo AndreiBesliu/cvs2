@@ -20673,3 +20673,22 @@ obicei.” (c-3b din mesaj e felia 21.C↑c-4: id-urile primesc după cratimă d
 - **Otrăvurile:** `21.C-c4.py`, 19 / 19, plus martorul (E02, cheia locului fără felie, scăpase întâi: proba e2e cere acum și
   prea îngustul fiecărei felii).
 - **Mărimea:** pornirea neschimbată (116,1), totalul +0,2 kB (1 141,7 / 1 200).
+
+## 2026-12-09 — 21.C↑d-1: offsetul trece de segmentele foarte scurte, aproape coliniare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii (21.C↑d); felia s-a împărțit, fiindcă generatorul plăcii a găsit
+întâi un refuz.
+
+**Started:** 09.12 14:40. **Completed:** 09.12 14:55.
+
+- **Ce a găsit generatorul:** pe o semisferă de rază 54, conturul feliei a doua (izolinia de la 18 mm, pe celula de 0,25) are
+  segmente de 1–2 µm, aproape coliniare; cavalier pune acolo un semicerc fals, la 0,022 mm în afara curbei, iar garda offsetului
+  refuza exteriorul: felia nu se putea exporta.
+- **Reparația:** a treia încercare a offsetului închis, fără vârfurile acelea (un segment vecin sub 0,01 mm, vârful la cel mult
+  1e-4 mm de coarda vecinilor), cu ieșirea judecată față de intrarea întreagă; doar după cele două încercări de până acum, deci ce
+  trecea iese octet cu octet.
+- **Probele, întâi, văzute căzând:** un cerc cu un segment de 1 µm (la 3, −3 și 1,5 mm), trei segmente scurte; un contur care
+  trecea și o crestătură adevărată rămân neschimbate.
+- **Otrăvurile:** `21.C-d1.py`, 4 / 4, plus martorul.
+- **Mărimea:** pornirea neschimbată (116,1), totalul +0,5 kB (1 142,2 / 1 200): offsetul e și în workerul CAM.

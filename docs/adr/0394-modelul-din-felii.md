@@ -119,7 +119,8 @@ copiate.
 | 21.C↑c-2 | „Taie în felii…”: fereastra, acțiunea (un pas de anulare), găurile de centrare; manualul, e2e |
 | 21.C↑c-3 | Vederile pe z′: „Modelul” din vederea 3D, umbrirea de pe planșă, analiza reliefului |
 | 21.C↑c-4 | „Unde nu ajunge freza” pe o felie: ascunsul din fereastra ei (cererea `ascunse` a workerului modelului primește felia), restul frezelor pe z′ |
-| 21.C↑d | Fișa plăcii (o semisferă din trei felii), fără mașină |
+| 21.C↑d-1 | Offsetul trece de segmentele foarte scurte, aproape coliniare, ale conturului unei felii (găsit de fișa plăcii) |
+| 21.C↑d-2 | Fișa plăcii (o cupolă din trei felii), fără mașină |
 
 ### Implementarea
 
@@ -233,6 +234,16 @@ copiate.
   îngustul e altul pe fiecare felie. Otrăvurile `21.C-c4.py`, 19 / 19 (17 unitare și două în browser; E02, cheia locului fără
   felie, scăpase întâi: proba nu cerea prea îngustul celei de-a doua felii), plus martorul. Pornirea neschimbată (116,1), totalul
   +0,2 kB (1 141,7 / 1 200).
+- **21.C↑d-1** (09.12): offsetul trece de segmentele foarte scurte, aproape coliniare. Felia 21.C↑d s-a împărțit: generatorul
+  plăcii a găsit întâi un refuz. Pe o semisferă de rază 54, conturul feliei a doua (izolinia de la 18 mm, pe celula de 0,25 mm)
+  are segmente de 1–2 µm, aproape coliniare cu vecinii lor; cavalier pune acolo un semicerc fals, la 0,022 mm în afara curbei de
+  nivel, iar garda offsetului (`verificaIesire`, toleranța 0,002 mm) refuza exteriorul, deci felia nu se putea exporta. A treia
+  încercare (`src/geom/offset.ts`) decalează intrarea fără vârfurile acelea (un segment vecin sub 0,01 mm, vârful la cel mult
+  1e-4 mm de coarda vecinilor, cel puțin trei vârfuri rămase) și judecă ieșirea față de intrarea întreagă; vine doar după cele două
+  încercări de până acum, deci tot ce trecea iese octet cu octet ca înainte. Probele întâi, văzute căzând
+  (`test/unit/geom.offset.garzi.test.ts`): un cerc cu un segment de 1 µm, decalat la 3, −3 și 1,5 mm; trei segmente scurte;
+  un contur care trecea iese la fel, iar o crestătură adevărată rămâne. Otrăvurile `21.C-d1.py`, 4 / 4, plus martorul. Pornirea
+  neschimbată (116,1), totalul +0,5 kB (1 142,2 / 1 200).
 
 ## Întrebările (cu recomandarea în față)
 
