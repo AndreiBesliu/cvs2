@@ -3140,13 +3140,14 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
-- **Where the cutter can't reach**: on “Model”, with a 3D model on the sheet, the button colours on the model what stays
+- **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
   can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the sheet's numbers (a model placed twice counts
   twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
-  show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
+  show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
+  finishing cutter can't fit into; a relief with no finishing has nothing to show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
   browser; the export, the toolpath and the simulation don't change.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through

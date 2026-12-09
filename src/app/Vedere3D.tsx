@@ -22,7 +22,7 @@ import {
   cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type FrezaVazuta,
   type NumereInaccesibil, type ParteInaccesibil,
 } from './inaccesibileCalcul.ts';
-import { ascunseModel, neajunsModel } from './inaccesibileModel.ts';
+import { ascunseModel, judecaRelief, neajunsModel } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
@@ -101,7 +101,7 @@ type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel
  * frezele de pe bandă (cu numărul T) vin din lista de judecat, nu de aici, ca o măsca ținută să nu spună un T vechi.
  */
 type MascaModel = {
-  readonly cheie: string; readonly forma: FormaModel; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
+  readonly cheie: string; readonly forma: FormaModel | FormaRelief; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
   tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly pas: number | null;
 };
 type StareInaccesibil =
@@ -487,8 +487,9 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         gl.uniform1f(u.zjos, jos + dz);
         gl.uniform1f(u.zsus, sus);
         gl.uniform1f(u.cosprag, prag === null ? -1 : Math.cos((prag * Math.PI) / 180));
-        // Masca zonelor inaccesibile (ADR 0393 §4): doar pe un model 3D, cu aceeași formă și aceeași textură ca a lui.
-        const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;
+        // Masca zonelor inaccesibile (ADR 0393 §4): pe un model 3D sau pe un relief (felia 21.B↑d), cu aceeași formă și aceeași
+        // textură ca a lui.
+        const x = acum.current.inaccesibil ? masti.current.get(r.slot) : undefined;
         const mx = x && x.tex && x.forma === r.forma && x.k === sm.k && x.w === sm.w && x.h === sm.h ? x.tex : null;
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, mx ?? plan);
@@ -881,42 +882,54 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     void (async () => {
       const parti: ParteInaccesibil[] = [];
       let lipsa = false;
-      for (const { r, ori, freze, vazute } of lista) {
+      for (const { r, ori, s, cheie: cheieCamp, freze, vazute } of lista) {
         const sm = modele.current.get(r.slot);
         if (!sm) continue;
         if (sm.lipsa || sm.motiv !== undefined || sm.w === 0) {
           lipsa ||= sm.lipsa;
           continue;
         }
-        const cheie = JSON.stringify([cheieCampModel(r.forma), sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);
+        const cheie = JSON.stringify([cheieCamp, sm.k, sm.w, sm.h, s, freze]), vechi = masti.current.get(r.slot);
         if (vechi && vechi.cheie === cheie) {
           parti.push({ numere: vechi.numere, ori, vazute, pas: vechi.pas });
           continue;
         }
         setStareInacc({ fel: 'calcul' });
-        const c = await campModelVedere(r.forma, ctl.signal);
-        if (ctl.signal.aborted) return;
-        if (c === null || 'motivCamp' in c) {
-          lipsa ||= c === null;
-          continue;
+        let m: Float32Array, numere: NumereInaccesibil, pas: number | null;
+        if (r.fel === 'relief') {
+          // Relieful (felia 21.B↑d): doar „prea îngust”, pe compusul lui, cu freza în mm adevărați și celula de pe foaie.
+          const calc = await import('../ui/actiuniExportCalcul.ts');
+          if (ctl.signal.aborted) return;
+          const j = await judecaRelief({ forma: r.forma, s, freze }, sm.k, STOCARE, calc.restulFrezelor, ctl.signal);
+          if (ctl.signal.aborted) return;
+          if (j === 'lipsa' || j === null) {
+            lipsa ||= j === 'lipsa';
+            continue;
+          }
+          ({ m, numere, pas } = j);
+        } else {
+          const c = await campModelVedere(r.forma, ctl.signal);
+          if (ctl.signal.aborted) return;
+          if (c === null || 'motivCamp' in c) {
+            lipsa ||= c === null;
+            continue;
+          }
+          const calc = freze.length > 0 ? await import('../ui/actiuniExportCalcul.ts') : null;
+          if (ctl.signal.aborted) return;
+          const [aer, rest] = await Promise.all([
+            ascunseModel(r.forma, ctl.signal),
+            calc ? neajunsModel(c.camp, r.forma.celula, freze, cheieCamp, calc.restulFrezelor, ctl.signal) : null,
+          ]);
+          if (ctl.signal.aborted) return;
+          lipsa ||= aer === null;
+          m = mascaInaccesibil(c.camp.nx, c.camp.ny, sm.k, aer?.v ?? null, rest, s);
+          numere = numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, s);
+          pas = rest ? rest.q * r.forma.celula * s : null;
         }
-        const calc = freze.length > 0 ? await import('../ui/actiuniExportCalcul.ts') : null;
-        if (ctl.signal.aborted) return;
-        const [aer, rest] = await Promise.all([
-          ascunseModel(r.forma, ctl.signal),
-          calc ? neajunsModel(c.camp, r.forma.celula, freze, cheieCampModel(r.forma), calc.restulFrezelor, ctl.signal) : null,
-        ]);
-        if (ctl.signal.aborted) return;
-        lipsa ||= aer === null;
-        const m = mascaInaccesibil(c.camp.nx, c.camp.ny, sm.k, aer?.v ?? null, rest, r.s);
         if (m.length !== sm.w * sm.h) throw new Error('masca zonelor inaccesibile are altă mărime decât textura modelului');
         const g = gpu.current;
         if (vechi?.tex) g?.gl.deleteTexture(vechi.tex);
-        const x: MascaModel = {
-          cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null,
-          numere: numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, r.s),
-          pas: rest ? rest.q * r.forma.celula * r.s : null,
-        };
+        const x: MascaModel = { cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null, numere, pas };
         masti.current.set(r.slot, x);
         mastiSocotite.current++;
         parti.push({ numere: x.numere, ori, vazute, pas: x.pas });

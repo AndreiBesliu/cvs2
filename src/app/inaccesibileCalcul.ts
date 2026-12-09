@@ -10,8 +10,9 @@
  *   freză a finisării).
  * - **Modelele de judecat** (felia 21.B↑c-2): fiecare loc (piesa / nod) o dată, cu de câte ori e pus pe foaie; numerele foii
  *   însumează fiecare instanță (o piesă pusă de două ori are de două ori aria), iar cheia lor ține și numărul T al frezelor.
+ * - **Reliefurile** (felia 21.B↑d): doar „prea îngust”, cu freza în mm adevărați și celula de pe foaie; fără ascuns.
  */
-import type { Document, FormaModel } from '../model/document.ts';
+import type { Document, FormaModel, FormaRelief, Matrice } from '../model/document.ts';
 import { cheieCampModel, finisariFoaie } from '../model/finisare.ts';
 import { frezaFinisareDin, type FrezaFinisare } from '../cam/reliefFinisare.ts';
 import { PRAG_NEAJUNS } from '../cam/neajuns.ts';
@@ -101,29 +102,53 @@ export function numereInaccesibil(nx: number, ny: number, c: number, aer: ArrayL
 /** Un relief sau un model al foii, cum îl dă vederea 3D: locul (piesa / nod), felul și, la model, forma și scara instanței. */
 export type LocFoaie = { readonly slot: string; readonly piesa: string; readonly nod: string; readonly fel: string };
 type LocModel = { readonly fel: 'model'; readonly forma: FormaModel; readonly s: number };
-/** Un model de judecat: locul (prima lui instanță), de câte ori e pus pe foaie și frezele finisărilor lui. */
+type LocRelief = { readonly fel: 'relief'; readonly forma: FormaRelief; readonly matrice?: Matrice };
+/**
+ * Un loc de judecat: locul (prima lui instanță), de câte ori e pus pe foaie, scara lui pe foaie, cheia câmpului (a modelului,
+ * ori a compusului reliefului) și frezele finisărilor lui.
+ */
 export type ModelDeJudecat<R> = {
-  readonly r: R & LocModel; readonly ori: number; readonly freze: readonly FrezaFinisare[]; readonly vazute: readonly FrezaVazuta[];
+  readonly r: R & (LocModel | LocRelief); readonly ori: number; readonly s: number; readonly cheie: string;
+  readonly freze: readonly FrezaFinisare[]; readonly vazute: readonly FrezaVazuta[];
 };
 
-/** Modelele 3D din `locuri` (reliefurile se sar), fiecare loc o dată, în ordinea primei instanțe, cu numărul instanțelor. */
-export function modeleDeJudecat<R extends LocFoaie>(doc: Document, locuri: readonly R[], indexFoaie = 0): ModelDeJudecat<R>[] {
-  const ori = new Map<string, number>(), prima: (R & LocModel)[] = [];
-  for (const r of locuri) {
-    if (r.fel !== 'model') continue;
-    const n = ori.get(r.slot) ?? 0;
-    if (n === 0) prima.push(r as R & LocModel);
-    ori.set(r.slot, n + 1);
-  }
-  return prima.map((r) => ({ r, ori: ori.get(r.slot)!, ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }));
+/**
+ * Cheia compusului unui relief (felia 21.B↑d): grila, celula și straturile vizibile (modul și harta), de jos în sus; nu numele
+ * și nu straturile ascunse (nu ating compusul).
+ */
+export function cheieRelief(f: FormaRelief): string {
+  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;
 }
 
 /**
- * Cheia modelelor de judecat: locul, câmpul, scara, numărul instanțelor, frezele de calcul și cele de pe bandă (cu numărul T).
+ * Locurile de judecat din `locuri`, fiecare o dată, în ordinea primei instanțe, cu numărul instanțelor. Modelele 3D, toate
+ * (ascunsul se judecă și fără finisare); reliefurile (felia 21.B↑d), doar cu o finisare: n-au ascuns, deci fără freză n-au ce
+ * arăta. La model, frezele sunt în mm ai modelului (Z-ul se scalează cu el); la relief, în mm adevărați (Z-ul nu se scalează),
+ * cu scara lui pe foaie din matrice.
+ */
+export function modeleDeJudecat<R extends LocFoaie>(doc: Document, locuri: readonly R[], indexFoaie = 0): ModelDeJudecat<R>[] {
+  const ori = new Map<string, number>(), prima: (R & (LocModel | LocRelief))[] = [];
+  for (const r of locuri) {
+    if (r.fel !== 'model' && r.fel !== 'relief') continue;
+    const n = ori.get(r.slot) ?? 0;
+    if (n === 0) prima.push(r as R & (LocModel | LocRelief));
+    ori.set(r.slot, n + 1);
+  }
+  return prima.flatMap((r): ModelDeJudecat<R>[] => {
+    if (r.fel === 'model') return [{ r, ori: ori.get(r.slot)!, s: r.s, cheie: cheieCampModel(r.forma), ...frezeInaccesibil(doc, r.piesa, r.nod, r.s, indexFoaie) }];
+    const fr = frezeInaccesibil(doc, r.piesa, r.nod, 1, indexFoaie);
+    if (fr.freze.length === 0) return [];
+    const m = r.matrice, s = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;
+    return [{ r, ori: ori.get(r.slot)!, s, cheie: cheieRelief(r.forma), ...fr }];
+  });
+}
+
+/**
+ * Cheia locurilor de judecat: locul, câmpul, scara, numărul instanțelor, frezele de calcul și cele de pe bandă (cu numărul T).
  * Alt T pe aceeași freză schimbă doar banda, nu și masca (cheia măștii n-are T), deci masca ținută rămâne.
  */
 export function cheieDeJudecat(lista: readonly ModelDeJudecat<LocFoaie>[]): string {
-  return JSON.stringify(lista.map((x) => [x.r.slot, cheieCampModel(x.r.forma), x.r.s, x.ori, x.freze, x.vazute]));
+  return JSON.stringify(lista.map((x) => [x.r.slot, x.cheie, x.s, x.ori, x.freze, x.vazute]));
 }
 
 /** O parte a sumei: numerele unui model (pe o instanță), de câte ori e pus, frezele de pe bandă și pasul grilei de lucru. */

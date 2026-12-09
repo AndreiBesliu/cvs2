@@ -20515,9 +20515,23 @@ vreau sa fie chiar mai util si mai user friendly”. **Started:** 09.12. **Compl
 mărunțișul recenziei 48098117286 a lui 21.B↑c-2, „proba că un T schimbat nu reface calculul zonelor. Proba întâi, văzută
 căzând pe o otravă.”
 
-**Started:** 09.12 09:12. **Completed:** 09.12 09:50.
+**Started:** 09.12 09:12. **Completed:** 09.12 09:18.
 
 - **Proba:** vederea 3D numără măștile socotite de la montare (`data-masti-socotite` pe bandă); e2e cere 1 după prima judecată,
   după T2 → T7, după „+1” și după reîncărcare. Pe banda singură nu se putea: câmpul, ascunsul și restul vin din memorie, deci
   o mască refăcută n-ar trece neapărat prin „se socotește”.
 - **Otrăvurile:** `21.B-c3.py` (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită), 4 / 4, cu martorul scăpat.
+
+## 2026-12-09 — 21.B↑d: „prea îngust” pe reliefuri (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a doua din ordinea ei: „Prea îngustul pe reliefuri (ADR 0393 §6, răspunsul 5a:
+„într-o felie a lui”), cu aceeași deschidere ca la modele. Oracolul și probele pe hârtie întâi.”
+
+**Started:** 09.12 09:18. **Completed:** 09.12 09:42.
+
+- **Grila de lucru** din workerul reliefului (cererea `maxim`, `maximPeDala`): compusul, dală cu dală, cu maximul blocului;
+  exact `reduceMaxim` pe compusul întreg. Restul, din workerul CAM, ca la modele (`neajunsRelief`).
+- **Scara:** freza în mm adevărați, celula de pe foaie (`judecaRelief`, din locul de judecat, cu scara din matrice).
+- **Ce se vede:** doar roșul, pe relieful cu finisare; un relief fără finisare n-are comutator.
+- **Probele:** pe hârtie (groapa pătrată la scara 1 și 2, fanta între praguri), față de `reduceMaxim`, e2e pe relieful de probă.
+- **Otrăvurile:** `21.B-d.py`, 17 / 17, cu martorul scăpat (D02, D05, D09 scoase ca echivalente).
