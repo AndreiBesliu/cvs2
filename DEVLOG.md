@@ -20502,7 +20502,7 @@ aplicația adevărată, pasul 2 auditul, ADR 0331 și schița, pasul 3 reparați
 - ADR 0331 propus: cota conducătoare, distanțele vii, ordinea cotelor, cotele de poziție (v43), aria și perimetrul, numele
   felului în bară; cinci întrebări cu recomandarea în față.
 - Felia 10.4↑o, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec.ts`): bara selecției ascunsă în unealta Cote, cipul
-  Măsoară deasupra sfatului, etichetele panoului cotei. Otrăvurile: `test/otravuri/10.4o.py`.
+  Măsoară deasupra sfatului, etichetele panoului cotei, câmpul textului în panou. Otrăvurile: `test/otravuri/10.4o.py`.
 
 **Nefăcut:** restul lui ADR 0331, până la răspunsurile owner-ului.
 

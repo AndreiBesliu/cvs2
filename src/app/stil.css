@@ -4923,6 +4923,11 @@ main h1 {
   grid-template-columns: max-content minmax(0, 1fr);
 }
 
+/* Câmpul textului, cu `width: 100%` în `content-box`, ieșea din rând cât umplutura și marginea lui. */
+.prop-cota .camp-text input {
+  box-sizing: border-box;
+}
+
 .prop-cota-valoare output {
   font-variant-numeric: tabular-nums;
 }

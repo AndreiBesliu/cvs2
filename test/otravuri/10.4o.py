@@ -27,5 +27,8 @@ o('E05', COTE, "const REZERVA_SFAT = 48;", "const REZERVA_SFAT = 8;", 'e2e',
 o('E06', STIL, ".prop-cota .prop-rand {\n  grid-template-columns: max-content minmax(0, 1fr);", ".prop-cota .prop-rand {\n  grid-template-columns: minmax(0, 1fr) auto;", 'e2e',
   'în browser: eticheta rândului din panoul cotei, strânsă la zero sub valoare')
 
+o('E07', STIL, ".prop-cota .camp-text input {\n  box-sizing: border-box;", ".prop-cota .camp-text input {\n  box-sizing: content-box;", 'e2e',
+  'în browser: câmpul Textul își ține lățimea lui și iese din panou pe dreapta')
+
 SETURI = {}
 E2E = ['test/e2e/cote.frecari.spec.ts']

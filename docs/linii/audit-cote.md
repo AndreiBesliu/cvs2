@@ -68,7 +68,8 @@ Costul e estimat în felii de ~½ zi. „Pornire” e cât ar adăuga la pornire
 - **Ce se vede:** „Legătura” apare sub „Legată de formă”, iar „Textul” e ciuntit („Te[4× <>]”, captura 11).
 - **Cauza:** grila rândului (`minmax(0, 1fr) auto`) strângea eticheta la zero când valoarea era lată.
 - **Reparația:** în panoul cotei, eticheta își ține cuvântul (`max-content`), iar valoarea ia restul și se rupe pe rânduri
-  (`src/app/stil.css`).
+  (`src/app/stil.css`). Pe captura de după s-a mai văzut că și câmpul textului ieșea din panou cu 8 px: avea `width: 100%`
+  în `content-box`, deci umplutura și marginea lui treceau peste rând. Acum e `border-box`.
 - **Cost:** 0,1 felie.
 
 ### 4. O cotă nu poate schimba desenul (cota conducătoare)

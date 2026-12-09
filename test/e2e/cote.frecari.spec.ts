@@ -51,9 +51,16 @@ test('cu o formă aleasă, unealta Cote ascunde bara plutitoare a selecției; un
   await page.mouse.click(loc.x + loc.width / 2, loc.y + loc.height / 2);
   await expect(strat(page)).toHaveAttribute('data-puse', /^[12]$/);
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(2);
-  // Înapoi la Selecție, bara se vede iar.
+  // O cotă întreagă pe latura de sus: stratul cotelor rămâne pe pânză și după unealtă.
   await page.keyboard.press('Escape');
+  await clic(page, { x: 20, y: 80 });
+  await clic(page, { x: 120, y: 80 });
+  await clic(page, { x: 70, y: 95 });
+  await expect(strat(page).locator('g[data-cota]')).toHaveCount(1);
+  // Înapoi la Selecție, cu cercul ales din nou: bara se vede iar, cu cotele pe pânză.
   await page.locator('[data-unealta="selectie"]').click();
+  await clic(page, { x: 70, y: 35 });
+  await expect(page.getByTestId('strat-cote')).toHaveCount(1);
   await expect(baraSelectiei(page)).toBeVisible();
 });
 
@@ -102,10 +109,13 @@ test('panoul cotei: etichetele rândurilor nu sunt acoperite de valori (Legătur
     const parti = r.locator('dd *:is(button, input, select, output, span)');
     const n = await parti.count();
     expect(n, `„${eticheta}”: valoarea are părți`).toBeGreaterThan(0);
+    // … iar valoarea stă în rândul ei, în panou (nu iese pe dreapta).
+    const rand = await cutie(r);
     for (let i = 0; i < n; i += 1) {
       const p = await parti.nth(i).boundingBox();
       if (!p || p.width === 0) continue;
       expect(seSuprapun(dt, p), `„${eticheta}”: partea ${i} ${JSON.stringify(p)} peste eticheta ${JSON.stringify(dt)}`).toBe(false);
+      expect(p.x + p.width, `„${eticheta}”: partea ${i} ${JSON.stringify(p)} iese din rândul ${JSON.stringify(rand)}`).toBeLessThanOrEqual(rand.x + rand.width + 0.5);
     }
   }
 });

@@ -121,7 +121,8 @@ Fără decizie, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec
 
 - **Bara selecției ascunsă în unealta Cote** (`src/app/cote.css`): un clic pus pe un punct de sub ea apăsa „Duplică”.
 - **Cipul Măsoară deasupra sfatului** (`useInZona(ref, jos)`, `src/app/inZona.ts`; 48 px în `src/app/Cote.tsx`).
-- **Etichetele panoului cotei ținute** (`.prop-cota .prop-rand`, `src/app/stil.css`).
+- **Etichetele panoului cotei ținute** (`.prop-cota .prop-rand`, `src/app/stil.css`), iar câmpul textului nu mai iese din
+  panou (`border-box`).
 
 Otrăvurile sunt în `test/otravuri/10.4o.py`. Documentul nu se schimbă (v42), nimic nu ajunge pe server, iar pornirea
 rămâne neatinsă (CSS-ul cotelor e în bucata lor; `inZona.ts` și `stil.css` cu câțiva octeți).
