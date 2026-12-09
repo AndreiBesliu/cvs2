@@ -1068,7 +1068,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
     ['ventilator', 'The beam has 7 holes, the axle 3 studs; the rotor sits on the axle, in the middle of the housing. 7 pieces.'],
     ['pod', 'Under the vault: 48.2 mm wide and 17.6 mm high; the deck, 22.4 mm above the table. 7 pieces.'],
     // macaraua pe șenile (ADR 0345, 3.Yb): pluralul zalelor din engleză („22 links”) și numerele cu punct
-    ['senile', 'Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 67.2 mm above the ground; the tip of the arm, 112.5 mm high and 45.3 mm forward. 66 pieces.']] as const) {
+    ['senile', 'Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 67.2 mm above the ground; the tip of the arm, 112.5 mm high and 45.3 mm behind the pivot. 66 pieces.']] as const) {
     await c.locator('#at-cg-fel').selectOption(fel);
     await expect(c.locator('#at-cg-text')).toHaveText(textul);
     expect(await romanaRamasa(page, 'Păstrat la repornire'), `construcțiile gata: ${fel}`).toEqual([]);

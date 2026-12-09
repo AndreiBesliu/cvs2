@@ -194,13 +194,13 @@ test('macaraua pe șenile (ADR 0345, 3.Yb): câmpurile, ce iese pe hârtie, marg
   await expect(page.locator('#at-cg-lung')).toHaveValue('11');
   // implicit 11 × 6: axele la 8 · 9 = 72 mm, 10 + 72 / 6 = 22 de zale pe șenilă; solul, la R + 2,8 · sin 18° + 5,6 · cos 18° =
   // 25,61 sub axe; pivotul, la 25,61 + 3,8 + 3,2 + 9,6 · 3 + 5,8 = 67,2; brațul de 9 la 45°: 64 · cos 45° = 45,3 în față,
-  // vârful la 67,2 + 45,3 = 112,5; placa, 2 șine, 2 axe, 4 pinioane, 4 bucșe, 44 de zale și 9 piese ale macaralei
-  await expect(text(page)).toHaveText('Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în față. 66 de piese.');
+  // vârful la 67,2 + 45,3 = 112,5, în spatele pivotului (brațul se întinde spre +x, spre pinionul din spate); placa, 2 șine, 2 axe, 4 pinioane, 4 bucșe, 44 de zale și 9 piese ale macaralei
+  await expect(text(page)).toHaveText('Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în spatele pivotului. 66 de piese.');
   // cel mai scurt șasiu, brațul culcat: 18 zale, axele la 48 mm; vârful, la înălțimea pivotului
   await page.locator('#at-cg-lung').selectOption('8');
   await page.locator('#at-cg-unghi').fill('0');
   await page.locator('#at-cg-unghi').press('Enter');
-  await expect(text(page)).toHaveText('Șenilele au câte 18 zale, pe pinioane de 10 dinți, cu axele la 48 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 67,2 mm înălțime și 64 mm în față. 58 de piese.');
+  await expect(text(page)).toHaveText('Șenilele au câte 18 zale, pe pinioane de 10 dinți, cu axele la 48 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 67,2 mm înălțime și 64 mm în spatele pivotului. 58 de piese.');
   // o lățime în afara marginilor se întoarce în ele (6–10)
   await page.locator('#at-cg-lat').fill('4');
   await page.locator('#at-cg-lat').press('Enter');

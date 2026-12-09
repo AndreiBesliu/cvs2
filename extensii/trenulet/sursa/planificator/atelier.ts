@@ -2431,7 +2431,7 @@ var Atelier3D = (function () {
       : g.fel === "macara" ? tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
       : g.fel === "ventilator" ? tr`Grinda are ${c.gauri} găuri, axul ${c.axul} știfturi; rotorul stă pe ax, în mijlocul carcasei.`
       : g.fel === "pod" ? tr`Sub boltă: ${fmt(c.deschidere!)} mm lățime și ${fmt(c.sub!)} mm înălțime; puntea, la ${fmt(c.punte!)} mm de masă.`
-      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm. Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
+      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm. Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în spatele pivotului.`
       : tr`Axul elicei are ${c.axul} știfturi; elicea stă în spatele pupei.`;
     return `<p class="mic" id="at-cg-text">${text} ${piese}.</p>${g.avert.map(a => `<p class="avert" data-avert-gata>${a}</p>`).join("")}`;
   }
