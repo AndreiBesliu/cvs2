@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.69.0",
+          "data": "2026-12-09",
+          "ro": "La macaraua pe șenile, „Construcții gata” spune acum că vârful brațului e în spatele pivotului, spre pinionul din spate.",
+          "en": "For the crawler crane, “Ready-made builds” now says the tip of the arm is behind the pivot, toward the rear sprocket."
+        },
+        {
           "versiune": "18.68.0",
           "data": "2026-12-08",
           "ro": "Fără schimbări vizibile: pachetul se construiește la fel pe orice versiune de Node, deci amprenta lui nu mai depinde de calculatorul care l-a făcut.",
@@ -358,8 +364,8 @@
           }
         }
       ],
-      "versiune": "18.68.0",
-      "continut": "de3453f80afab45f3589663213d110b147d013434a9c111f45942ad1febf6e52"
+      "versiune": "18.69.0",
+      "continut": "6de1dc062085a668a9795622056151d074e84e2a665fcd122a9bc0f66a4954e3"
     }
   ]
 }

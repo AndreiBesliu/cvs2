@@ -20491,6 +20491,31 @@ recomandările aplicate; mărunțișul recenziei lui 21.A↑c-3 în felie).
 - **`828f0b82`** (29.A↑f-3, f-4), **`ade930a5`** (21.B↑c-2), pe completele lor; pe test, proba de fum bună.
 - Recenziile: fără nimic important; mărunțișurile, trimise liniilor.
 
+## 2026-12-09 — Felia 10.4↑o: auditul cotelor, ADR 0331 propus, frecările reparate (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvintele owner-ului: „ok, continua cu frezele si ce mai este la cote. dar la cote
+chiar vreau sa dezvoltam mai departe sistemul, vreau sa fie chiar mai util si mai user friendly”; pasul 1 auditul în
+aplicația adevărată, pasul 2 auditul, ADR 0331 și schița, pasul 3 reparațiile fără decizie.
+
+**Făcut:**
+- Auditul (`docs/linii/audit-cote.md`): zece constatări, cu capturile în schița pentru owner; opt felii propuse.
+- ADR 0331 propus: cota conducătoare, distanțele vii, ordinea cotelor, cotele de poziție (v43), aria și perimetrul, numele
+  felului în bară; cinci întrebări cu recomandarea în față.
+- Felia 10.4↑o, cu proba întâi, văzută căzând (`test/e2e/cote.frecari.spec.ts`): bara selecției ascunsă în unealta Cote, cipul
+  Măsoară deasupra sfatului, etichetele panoului cotei, câmpul textului în panou. Otrăvurile: `test/otravuri/10.4o.py`.
+
+**Nefăcut:** restul lui ADR 0331, până la răspunsurile owner-ului.
+
+## 2026-12-09 — Felia 3.Yb-2: mărunțișurile recenziei lui 3.Ya + 3.Yb (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (mărunțișurile recenziei 48051544058).
+**Started:** 09.12 09:04. **Completed:** 09.12 09:22.
+
+- **Proba:** pivotul, vârful brațului și fulia macaralei pe șenile, măsurate pe plasă, nu doar ca cote; trei
+  otrăvuri care mută modelul fără să schimbe cotele treceau de proba veche, acum sunt prinse.
+- **Fraza:** „în spatele pivotului” („behind the pivot”), nu „în față”: brațul se întinde spre pinionul din spate.
+- Otrăvurile `3.Yb-2.py`, 5 / 5. Easy 3Draw 18.69.0; aplicația, neschimbată.
+
 ## 2026-12-09 — Sesiunea principală: frezele și cotele, repornite (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua cu frezele si ce mai este la cote. dar la cote chiar vreau sa dezvoltam mai departe sistemul,
@@ -20710,3 +20735,13 @@ obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
   dublu adezivă, întrebarea 7 din ADR 0394 e la owner.
 - **Otrăvurile:** `21.C-d2.py`, 13 / 13, plus martorul.
 - **Mărimea:** neschimbată (doar probe și documente).
+
+## 2026-12-09 — Felia 10.4↑o-2: reparațiile recenziei lui 10.4↑o (Model: Claude Opus 5.5)
+
+- Started: la mesajul sesiunii principale cu recenzia 48266461435 („Nu unesc 10.4↑o până nu e reparat”; „Toate trei, ca
+  10.4↑o-2, peste `b89c2d2b`”).
+- Proba întâi, văzută căzând: panoul cotei, pe liniară, rază, diametru și unghi cu abateri, în română și engleză, cu fontul lat
+  și în Atelier (câmpul „Locul cifrei” ieșea cu 52–76 px); cipul unghiului din Măsoară, peste sfat.
+- Reparația: eticheta `minmax(min-content, 1fr)`, valoarea `auto`; cipul unghiului cu fâșia sfatului și `pointer-events: none`
+  (ținut mai sus, prindea clicul punctului următor: `cote.masura.unghi.spec.ts` a căzut întâi). Comentariul felurilor, mutat.
+- Completed: e2e cotelor 61 / 61; otrăvurile `10.4o` 10 / 10; ADR 0331 §4 pe v44.
