@@ -244,6 +244,17 @@ copiate.
   (`test/unit/geom.offset.garzi.test.ts`): un cerc cu un segment de 1 µm, decalat la 3, −3 și 1,5 mm; trei segmente scurte;
   un contur care trecea iese la fel, iar o crestătură adevărată rămâne. Otrăvurile `21.C-d1.py`, 4 / 4, plus martorul. Pornirea
   neschimbată (116,1), totalul +0,5 kB (1 142,2 / 1 200).
+- **21.C↑d-2** (09.12): fișa plăcii feliilor (placa 21, `docs/etape/placa-21.md`), fără mașină. O cupolă (un elipsoid de
+  rotație: baza Ø40, înălțimea 54) din trei foi de MDF 18, câte o felie pe foaie, cu găurile de centrare Ø6, pe drumul
+  aplicației (`test/placi/placa-21/genereaza.ts`): rețeaua la celula de 0,25, rolul „Model 3D”, „Taie în felii…” după grosimea
+  foii, exportul fiecărei foi. Cupola e îngustă ca placa să țină ~3 h 29 min pe GRBL 1.1h din fabrică (o semisferă de rază 54
+  ar fi ținut ~13 h). Cotele prezise de oracolul simulării (`test/unit/placa21.test.ts`): platourile ies cu câteva zecimi mai
+  late decât pe hârtie (câmpul conservativ pe pereții abrupți), deci fundul fiecărei felii stă pe platoul celei de dedesubt, cu o
+  treaptă de cel mult 0,3 mm pe o parte; pe fiecare felie și în stivă, nicăieri sub model; pasul pe material cel mult 3; găurile
+  aceleași pe toate foile. **Găsit:** urechile conturului au doar grosimea pielii (0,5 mm, cel mult 0,8), fiindcă degroșarea a
+  coborât lemnul din jurul conturului la piele înaintea lui; fișa cere bandă dublu adezivă, iar reparația (degroșarea și
+  finisarea nu ating locurile urechilor; sau fără urechi pe felii; sau pielea mai groasă când sunt urechi) e întrebarea 7 de mai
+  jos. Otrăvurile `21.C-d2.py`, 13 / 13, plus martorul.
 
 ## Întrebările (cu recomandarea în față)
 
@@ -258,6 +269,10 @@ copiate.
 5. **Centrarea la lipire?** a) găurile de centrare, la alegere, oprite implicit (recomandat); b) mereu; c) deloc.
 6. **Conturul feliei?** a) socotit la „Taie în felii” și pus ca vector al piesei, editabil (recomandat); b) socotit de lucrare la
    fiecare export, din câmp (fără vector).
+7. **Urechile pe felii?** (precizarea din 09.12, găsită de fișa plăcii 21: azi au doar grosimea pielii, 0,5 mm, fiindcă
+   degroșarea coboară lemnul din jurul conturului la piele) a) degroșarea și finisarea unei felii nu ating locurile urechilor,
+   deci urechile rămân de 2 mm (recomandat: țin felia și fără bandă; o felie a liniei, cu oracolul întâi); b) fără urechi pe
+   felii, felia ținută de bandă sau de vacuum; c) pielea implicită mai groasă când sunt urechi.
 
 ## Consecințe
 

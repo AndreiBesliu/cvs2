@@ -20680,7 +20680,7 @@ obicei.” (c-3b din mesaj e felia 21.C↑c-4: id-urile primesc după cratimă d
 obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii (21.C↑d); felia s-a împărțit, fiindcă generatorul plăcii a găsit
 întâi un refuz.
 
-**Started:** 09.12 14:40. **Completed:** 09.12 14:55.
+**Started:** 09.12 14:40. **Completed:** 09.12 14:46.
 
 - **Ce a găsit generatorul:** pe o semisferă de rază 54, conturul feliei a doua (izolinia de la 18 mm, pe celula de 0,25) are
   segmente de 1–2 µm, aproape coliniare; cavalier pune acolo un semicerc fals, la 0,022 mm în afara curbei, iar garda offsetului
@@ -20692,3 +20692,21 @@ obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii (21.C↑d); f
   trecea și o crestătură adevărată rămân neschimbate.
 - **Otrăvurile:** `21.C-d1.py`, 4 / 4, plus martorul.
 - **Mărimea:** pornirea neschimbată (116,1), totalul +0,5 kB (1 142,2 / 1 200): offsetul e și în workerul CAM.
+
+## 2026-12-09 — 21.C↑d-2: fișa plăcii feliilor (placa 21), fără mașină (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
+
+**Started:** 09.12 14:46. **Completed:** 09.12 15:10.
+
+- **Placa:** o cupolă (elipsoid de rotație, baza Ø40, înălțimea 54) din trei foi de MDF 18 de 90 × 90, câte o felie pe foaie, cu
+  găurile de centrare Ø6, pe drumul aplicației; nouă fișiere, ~3 h 29 min pe GRBL 1.1h din fabrică. Prima variantă, o
+  semisferă de rază 54, ar fi ținut ~13 h; tot ea a găsit refuzul offsetului (21.C↑d-1).
+- **Cotele, pe oracolul simulării:** platourile, fundurile (treapta la lipituri cel mult 0,3 mm pe o parte), punctele de pe
+  cupolă (câmpul conservativ lasă până la 1,8 mm pe pereții abrupți), pielea, găurile, urechile; nicăieri sub model, pe fiecare
+  felie și în stivă; pasul pe material cel mult 3; coborârea cel mult cu avansul de plonjare.
+- **Găsit:** urechile conturului au doar grosimea pielii (0,5 mm), fiindcă degroșarea a coborât lemnul de acolo; fișa cere bandă
+  dublu adezivă, întrebarea 7 din ADR 0394 e la owner.
+- **Otrăvurile:** `21.C-d2.py`, 13 / 13, plus martorul.
+- **Mărimea:** neschimbată (doar probe și documente).

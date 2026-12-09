@@ -233,7 +233,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   conturul unei felii: cavalier pune un semicerc fals pe segmentele de 1–2 µm). A treia încercare, fără vârfurile acelea, vine
   doar după cele două de până acum: **o reparație a offsetului care atinge doar intrările refuzate păstrează octeții a tot ce
   trecea**; proba ei cere și un contur care trecea, neschimbat.
-- **Urmează:** 21.C↑d-2 (fișa plăcii: o cupolă din trei felii, fără mașină). Ocolirea, doar ADR-ul.
+  **21.C↑d-2** (09.12): fișa plăcii feliilor (placa 21): o cupolă îngustă (Ø40, înaltă de 54) din trei foi de MDF 18. **Timpul
+  plăcii se socotește înainte să se aleagă modelul:** o semisferă de rază 54 ar fi ținut ~13 h pe GRBL din fabrică. **Pe o
+  felie, urechile conturului au doar grosimea pielii** (degroșarea a coborât lemnul de acolo): întrebarea 7 din ADR 0394.
+- **Urmează:** la cuvântul owner-ului, întrebarea 7 (urechile pe felii); ocolirea, doar ADR-ul.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
