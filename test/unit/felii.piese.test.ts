@@ -1,0 +1,485 @@
+/**
+ * „Taie în felii…”, partea pură (ADR 0394 §3, felia 21.C↑c-1): din planul feliilor, câte o foaie nouă pe felie (grosimea ei,
+ * mărimea foii de acum, după ea), cu piesa feliei la același loc: modelul cu `felie`, operațiile lui cu planul zero t și adâncimea
+ * t − pielea, conturul feliei ca vector, cu profilul exterior prin foaie și urechi. Instanța modelului pleacă, într-un singur pas
+ * de anulare. Întâi pe hârtie (foile, piesele, valorile, conturul pe cercul semisferei, anularea, refuzurile), apoi programul
+ * fiecărei felii pe oracolul 3D (nicio scobitură, trecerile cel mult cât pasul) și stiva lor față de model.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { incarca } from '../../src/model/incarcare.ts';
+import { anuleaza, executa, istoricNou } from '../../src/model/jurnal.ts';
+import { comenziFelii, PIELE_IMPLICITA, type FeliaPiesei, type GrilaElement } from '../../src/cam/feliiPiese.ts';
+import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
+import { cheieCampModel, modeleFinisare } from '../../src/model/finisare.ts';
+import { doarFoaia } from '../../src/model/foi.ts';
+import { campConservativ } from '../../src/model3d/camp.ts';
+import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
+import { stratDinGrila } from '../../src/relief/strat.ts';
+import type { ResurseRelief } from '../../src/relief/resurse.ts';
+import type { Document, ElementNod, FormaModel, Nod, Operatie, Piesa } from '../../src/model/document.ts';
+import type { Program } from '../../src/ir/ir.ts';
+import { asazaO, semisferaO } from '../oracles/model3d.ts';
+import { IndexO, judecaTraseul, materialO, urcareO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
+
+type Liber = Record<string, unknown>;
+const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+const R = 20, CM = 0.5;
+
+const plata = { numar: 1, nume: 'freza plata', diametru: 6 };
+const bila = { numar: 2, nume: 'freza bila', diametru: 6, forma: { tip: 'bila' } };
+const operatii = (): Liber[] => [
+  {
+    id: 'deg', tip: 'degrosare', noduri: ['m'], scula: plata, latura: 'pe-linie', sens: 'urcare', adancime: 18, pas: 4, pasLateral: 2.4,
+    degrosare: { adaos: 0.5, unghi: 0 }, urechi: null, rampa: null, intrari: null, colturi: null,
+  },
+  {
+    id: 'fin', tip: 'finisare', noduri: ['m'], scula: bila, latura: 'pe-linie', sens: 'urcare', adancime: 18, pas: 4, pasLateral: 1.5,
+    finisare: { unghi: 0 }, urechi: null, rampa: null, intrari: null, colturi: null,
+  },
+];
+
+async function semisfera(): Promise<{ readonly T: Float32Array; readonly forma: FormaModel; readonly camp: ReturnType<typeof campConservativ> }> {
+  const T = Float32Array.from(semisferaO(R, R, R, 24, 48));
+  const camp = campConservativ(T, {}, CM), cu = cutieRetea(T);
+  const forma: FormaModel = {
+    tip: 'model', retea: await amprentaRetea(T), fisier: 's.stl', triunghiuri: T.length / 9, cutie: { min: [...cu.min], max: [...cu.max] },
+    asezare: {}, celula: CM, marime: [...camp.marime],
+  };
+  return { T, forma, camp };
+}
+
+function docCu(forma: Liber, matrice: Liber = { ...I }, grosime = 8): Document {
+  const d = {
+    schema: 43, rev: 0,
+    piese: [
+      { id: 'alta', radacina: { tip: 'element', id: 'c', forma: { tip: 'cerc', raza: 5 }, matrice: { ...I } }, operatii: [] },
+      {
+        id: 'p', nume: 'Cupola', operatii: operatii(),
+        radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma, matrice }] },
+      },
+    ],
+    foi: [
+      { id: 'f1', stoc: { latime: 200, inaltime: 150, grosime }, material: 'MDF', instante: [{ id: 'i', piesa: 'p', x: 40, y: 40, rotire: 0 }] },
+      { id: 'f2', stoc: { latime: 100, inaltime: 100, grosime: 3 }, instante: [{ id: 'j', piesa: 'alta', x: 10, y: 10, rotire: 0 }] },
+    ],
+  };
+  const r = incarca(d);
+  if (!r.ok) assert.fail(r.motiv);
+  return r.doc;
+}
+
+const grilaDin = (camp: ReturnType<typeof campConservativ>): GrilaElement => ({ nx: camp.nx, ny: camp.ny, celula: CM, z: camp.v });
+
+function elementModel(n: Nod): ElementNod | null {
+  if (n.tip === 'element') return n.forma.tip === 'model' || n.forma.tip === 'relief' ? n : null;
+  for (const c of n.copii) { const e = elementModel(c); if (e) return e; }
+  return null;
+}
+function elemente(n: Nod): ElementNod[] {
+  return n.tip === 'element' ? [n] : n.copii.flatMap(elemente);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pe hârtie.
+
+test('o semisferă de rază 20 din foi de 8: trei foi (8, 8, 4) după foaia ei, piesele la același loc, modelul pleacă; un pas de anulare', async () => {
+  const { forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.deepEqual(r.felii.map((f) => [f.jos, f.sus, f.grosime]), [[0, 8, 8], [8, 16, 8], [16, 20, 4]]);
+  const h = executa(istoricNou(doc), r.comanda);
+  const d = h.doc;
+  // Ușa primește documentul.
+  const u = incarca(JSON.parse(JSON.stringify(d)));
+  if (!u.ok) assert.fail(u.motiv);
+  // Foile: f1 (fără model), cele trei felii, f2.
+  assert.deepEqual(d.foi.map((f) => f.id), ['f1', ...r.foi, 'f2']);
+  assert.deepEqual(d.foi[0]!.instante, []);
+  assert.deepEqual(d.foi.slice(1, 4).map((f) => [f.stoc.latime, f.stoc.inaltime, f.stoc.grosime, f['material']]), [[200, 150, 8, 'MDF'], [200, 150, 8, 'MDF'], [200, 150, 4, 'MDF']]);
+  // Piesa modelului pleacă (avea doar instanța aceasta); piesa celuilalt cerc rămâne.
+  assert.ok(!d.piese.some((p) => p.id === 'p') && d.piese.some((p) => p.id === 'alta'));
+  for (const [k, f] of d.foi.slice(1, 4).entries()) {
+    assert.equal(f.instante.length, 1);
+    const i = f.instante[0]!;
+    assert.deepEqual([i.x, i.y, i.rotire], [40, 40, 0]);
+    const p = d.piese.find((q) => q.id === i.piesa)!;
+    assert.equal(p.nume, `Cupola ${k + 1}/3`);
+    const el = elementModel(p.radacina)!;
+    const fe: FeliaPiesei = r.felii[k]!;
+    assert.deepEqual(el.forma['felie'], { jos: fe.jos, sus: fe.sus });
+    assert.deepEqual(el.matrice, I);
+    // Operațiile modelului: planul zero t, adâncimea t − pielea, marginea „freza trece”, restul neschimbat.
+    const op = (tip: string): Operatie => p.operatii.find((o) => o.tip === tip)!;
+    for (const tip of ['degrosare', 'finisare']) {
+      const o = op(tip);
+      assert.deepEqual(o.noduri, [el.id]);
+      assert.equal(o.adancime, fe.grosime - PIELE_IMPLICITA);
+      assert.equal((o[tip] as { planZero?: number }).planZero, fe.grosime);
+      assert.equal((o[tip] as { margine?: string }).margine, 'trece');
+    }
+    assert.equal(op('degrosare').pas, 4);
+    assert.deepEqual(op('finisare').scula, bila);
+    // Conturul: cale închisă, cu profilul exterior prin foaie, urechi, freza plată a degroșării.
+    const contururi = elemente(p.radacina).filter((e) => e.forma.tip === 'cale');
+    assert.equal(contururi.length, 1, `felia ${k + 1}: un contur`);
+    const prof = p.operatii.filter((o) => o.tip === 'profil');
+    assert.equal(prof.length, 1);
+    assert.equal(prof[0]!.latura, 'exterior');
+    assert.equal(prof[0]!.adancime, fe.grosime);
+    assert.deepEqual(prof[0]!.scula, plata);
+    assert.deepEqual(prof[0]!.urechi, { numar: 4, latime: 8, grosime: Math.min(2, fe.grosime / 2) });
+    assert.deepEqual(prof[0]!.noduri, contururi.map((c) => c.id));
+    // Vârfurile conturului stau pe cercul urmei: raza √(R² − jos²), cel mult o celulă departe; la fund, cercul bazei, cu marginea
+    // pe marginea celulelor fără model (câmpul conservativ ține o celulă atinsă de rețea), deci cel mult diagonala celulei.
+    const c = contururi[0]!;
+    const rAsteptat = Math.sqrt(R * R - fe.jos * fe.jos);
+    const vf = (c.forma as { varfuri: { p: { x: number; y: number } }[] }).varfuri;
+    const abatere = Math.max(...vf.map((v) => Math.abs(Math.hypot(v.p.x - R, v.p.y - R) - rAsteptat)));
+    assert.ok(abatere <= (fe.jos === 0 ? CM * Math.SQRT2 : CM), `felia ${k + 1}: conturul la ${abatere.toFixed(3)} mm de cercul de rază ${rAsteptat.toFixed(3)}`);
+    assert.deepEqual(c.matrice, el.matrice);
+  }
+  // Anularea întoarce documentul exact.
+  const a = anuleaza(h).doc;
+  assert.deepEqual({ piese: a.piese, foi: a.foi }, { piese: doc.piese, foi: doc.foi });
+});
+
+test('modelul scalat cu 2: planul pe mm adevărați (vârful 40), felia în unitățile elementului (înaintea scării)', async () => {
+  const { forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber, { a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }, 18);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 18 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.deepEqual(r.felii.map((f) => [f.jos, f.sus, f.grosime]), [[0, 9, 18], [9, 18, 18], [18, 20, 4]]);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  assert.deepEqual(d.foi.slice(1, 4).map((f) => f.stoc.grosime), [18, 18, 4]);
+  const p = d.piese.find((q) => q.id === d.foi[3]!.instante[0]!.piesa)!;
+  assert.deepEqual(elementModel(p.radacina)!.forma['felie'], { jos: 18, sus: 20 });
+  assert.equal(p.operatii.find((o) => o.tip === 'finisare')!.finisare!.planZero, 4);
+  // După număr: patru felii egale, de 10 mm.
+  const n = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'numar', numar: 4 } });
+  if (!n.ok) assert.fail(n.motiv);
+  assert.deepEqual(n.felii.map((f) => [f.jos, f.sus, f.grosime]), [[0, 5, 10], [5, 10, 10], [10, 15, 10], [15, 20, 10]]);
+  // Scara pe grupul piesei, nu pe element: aceleași felii, iar modelul și conturul primesc matricea compusă (piesa feliei are
+  // grupul fără matrice).
+  const brut = JSON.parse(JSON.stringify(docCu(forma as unknown as Liber, { ...I }, 18))) as { piese: { id: string; radacina: Liber }[] };
+  brut.piese.find((q) => q.id === 'p')!.radacina['matrice'] = { a: 2, b: 0, c: 0, d: 2, e: 3, f: 1 };
+  const ld = incarca(brut);
+  if (!ld.ok) assert.fail(ld.motiv);
+  const rg = comenziFelii(ld.doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 18 } });
+  if (!rg.ok) assert.fail(rg.motiv);
+  assert.deepEqual(rg.felii, r.felii);
+  const dg = executa(istoricNou(ld.doc), rg.comanda).doc;
+  const pg = dg.piese.find((q) => q.id === dg.foi[1]!.instante[0]!.piesa)!;
+  assert.deepEqual(pg.radacina.matrice, I);
+  for (const e of elemente(pg.radacina)) assert.deepEqual(e.matrice, { a: 2, b: 0, c: 0, d: 2, e: 3, f: 1 }, e.id);
+});
+
+test('relieful scalat cu 2: Z-ul nu se scalează (vârful ~8, nu 16), deci felia e în mm; conturul, cu matricea reliefului', async () => {
+  // O calotă de rază 8 pe 40 × 30 de celule de 0,5 mm, cu fundul la −1 (sub baza modelului: nu intră în nicio felie).
+  const NX = 40, NY = 30, v = new Float64Array(NX * NY);
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const d2 = ((i + 0.5) * CM - 10) ** 2 + ((j + 0.5) * CM - 7.5) ** 2;
+      v[j * NX + i] = d2 < 64 ? Math.sqrt(64 - d2) : -1;
+    }
+  }
+  const st = await stratDinGrila(v, NX, NY);
+  const forma = { tip: 'relief', nx: NX, ny: NY, celula: CM, straturi: [{ id: 's', mod: 'aduna', vizibil: true, dale: st.amprenta }] };
+  const M = { a: 2, b: 0, c: 0, d: 2, e: 5, f: 5 };
+  const doc = docCu(forma, M, 3);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: NX, ny: NY, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 3 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const varf = Math.max(...v);
+  assert.deepEqual(r.felii.map((f) => [f.jos, f.sus, f.grosime]), [[0, 3, 3], [3, 6, 3], [6, varf, varf - 6]]);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  for (const [k, f] of d.foi.slice(1, 4).entries()) {
+    const p = d.piese.find((q) => q.id === f.instante[0]!.piesa)!;
+    const el = elementModel(p.radacina)!;
+    assert.equal(el.forma.tip, 'relief');
+    assert.deepEqual(el.forma['felie'], { jos: r.felii[k]!.jos, sus: r.felii[k]!.sus });
+    assert.deepEqual(el.matrice, M);
+    assert.equal(f.stoc.grosime, r.felii[k]!.grosime);
+    const contur = elemente(p.radacina).find((e) => e.forma.tip === 'cale')!;
+    assert.deepEqual(contur.matrice, M);
+    // Conturul, în unitățile reliefului: pe cercul urmei la jos, cu centrul (10, 7,5).
+    const rAsteptat = Math.sqrt(64 - r.felii[k]!.jos ** 2);
+    const vf = (contur.forma as { varfuri: { p: { x: number; y: number } }[] }).varfuri;
+    const ab = Math.max(...vf.map((q) => Math.abs(Math.hypot(q.p.x - 10, q.p.y - 7.5) - rAsteptat)));
+    assert.ok(ab <= CM * Math.SQRT2, `felia ${k + 1}: ${ab}`);
+    // Profilul conturului: prin foaie, cu urechile cel mult jumătate din felie (ultima are ~2 mm).
+    const t: number = r.felii[k]!.grosime, prof = p.operatii.find((o) => o.tip === 'profil')!;
+    assert.equal(prof.adancime, t);
+    assert.deepEqual(prof.urechi, { numar: 4, latime: 8, grosime: Math.min(2, t / 2) });
+    assert.equal(p.operatii.find((o) => o.tip === 'finisare')!.finisare!.planZero, t);
+  }
+});
+
+test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul pe dinăuntru, fără urechi; amândouă prin foaie', async () => {
+  // Un inel între razele 4 și 8, înalt de 5, pe 40 × 40 de celule de 0,5 mm (în rest, fără model).
+  const N = 40, v = new Float64Array(N * N).fill(NaN);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const r = Math.hypot((i + 0.5) * CM - 10, (j + 0.5) * CM - 10);
+      if (r >= 4 && r <= 8) v[j * N + i] = 5;
+    }
+  }
+  const st = await stratDinGrila(v, N, N);
+  const forma = { tip: 'relief', nx: N, ny: N, celula: CM, straturi: [{ id: 's', mod: 'aduna', vizibil: true, dale: st.amprenta }] };
+  const doc = docCu(forma, { ...I }, 3);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: N, ny: N, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 3 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.deepEqual(r.felii.map((f) => f.grosime), [3, 2]);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  for (const [k, f] of d.foi.slice(1, 3).entries()) {
+    const p = d.piese.find((q) => q.id === f.instante[0]!.piesa)!;
+    const cai = elemente(p.radacina).filter((e) => e.forma.tip === 'cale');
+    assert.equal(cai.length, 2, `felia ${k + 1}: două contururi`);
+    const prof = p.operatii.filter((o) => o.tip === 'profil');
+    const ext = prof.find((o) => o.latura === 'exterior')!, int = prof.find((o) => o.latura === 'interior')!;
+    assert.ok(ext && int, prof.map((o) => o.latura).join(','));
+    const t: number = r.felii[k]!.grosime;
+    assert.deepEqual([ext.adancime, int.adancime], [t, t]);
+    assert.deepEqual(ext.urechi, { numar: 4, latime: 8, grosime: Math.min(2, t / 2) });
+    assert.equal(int.urechi, null);
+    // Golul e conturul mai mic (raza ~4), afară, cel mare (raza ~8).
+    const raza = (id: string): number => {
+      const e = cai.find((c) => c.id === id)!, vf = (e.forma as { varfuri: { p: { x: number; y: number } }[] }).varfuri;
+      return Math.max(...vf.map((q) => Math.hypot(q.p.x - 10, q.p.y - 10)));
+    };
+    assert.ok(raza(int.noduri[0]!) < 5 && raza(ext.noduri[0]!) > 7.5, `${raza(int.noduri[0]!)} ${raza(ext.noduri[0]!)}`);
+  }
+});
+
+test('freza conturului: plata degroșării; fără ea, plata finisării; fără nicio plată, o plată Ø6, T1', async () => {
+  const { forma, camp } = await semisfera();
+  const cu = async (ops: Liber[]): Promise<unknown> => {
+    const brut = JSON.parse(JSON.stringify(docCu(forma as unknown as Liber))) as { piese: { id: string; operatii: Liber[] }[] };
+    brut.piese.find((q) => q.id === 'p')!.operatii = ops;
+    const ld = incarca(brut);
+    if (!ld.ok) assert.fail(ld.motiv);
+    const r = comenziFelii(ld.doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'numar', numar: 2 } });
+    if (!r.ok) assert.fail(r.motiv);
+    const d = executa(istoricNou(ld.doc), r.comanda).doc;
+    return d.piese.find((q) => q.id === d.foi[1]!.instante[0]!.piesa)!.operatii.find((o) => o.tip === 'profil')!.scula;
+  };
+  const [deg, fin] = operatii();
+  const plata8 = { numar: 5, nume: 'plata 8', diametru: 8 };
+  assert.deepEqual(await cu([deg!, fin!]), plata);
+  assert.deepEqual(await cu([fin!]), { numar: 1, nume: 'freza plata', diametru: 6 });
+  assert.deepEqual(await cu([{ ...fin!, scula: plata8 }]), plata8);
+  assert.deepEqual(await cu([{ ...fin!, scula: plata8 }, deg!]), plata);
+  assert.deepEqual(await cu([]), { numar: 1, nume: 'freza plata', diametru: 6 });
+});
+
+test('refuzurile: elementul lipsă, o felie deja, planul greșit, o felie mai subțire decât pielea, instanța lipsă', async () => {
+  const { forma, camp } = await semisfera();
+  const g = grilaDin(camp);
+  const doc = docCu(forma as unknown as Liber);
+  const motiv = (r: ReturnType<typeof comenziFelii>): string => (r.ok ? 'ok' : r.motiv);
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'x', g, { cerere: { fel: 'grosime', grosime: 8 } })), 'element');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'nu', 'm', g, { cerere: { fel: 'grosime', grosime: 8 } })), 'instanta');
+  assert.equal(motiv(comenziFelii(doc, 'f2', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 8 } })), 'instanta');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 0 } })), 'grosime');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'numar', numar: 101 } })), 'prea-multe');
+  // 9,75 · 2 = 19,5: ultima felie are 0,5 mm, cât pielea.
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 9.75 } })), 'subtire');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 9.75 }, piele: 0.4 })), 'ok');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 8 }, piele: -1 })), 'piele');
+  assert.equal(motiv(comenziFelii(doc, 'f1', 'i', 'm', { ...g, z: new Float64Array(g.z.length).fill(NaN) }, { cerere: { fel: 'grosime', grosime: 8 } })), 'varf');
+  const cuFelie = docCu({ ...forma, felie: { jos: 0, sus: 10 } } as unknown as Liber);
+  assert.equal(motiv(comenziFelii(cuFelie, 'f1', 'i', 'm', g, { cerere: { fel: 'grosime', grosime: 8 } })), 'are-felie');
+});
+
+test('un model cu id-ul „g”: grupul piesei feliei ia alt id (fără două noduri „g”), iar ușa primește documentul', async () => {
+  const { forma, camp } = await semisfera();
+  const brut = JSON.parse(JSON.stringify(docCu(forma as unknown as Liber))) as { piese: { id: string; radacina: Liber; operatii: Liber[] }[] };
+  const p = brut.piese.find((q) => q.id === 'p')!;
+  p.radacina['id'] = 'rad';
+  (p.radacina['copii'] as Liber[])[0]!['id'] = 'g';
+  for (const o of p.operatii) o['noduri'] = ['g'];
+  const ld = incarca(brut);
+  if (!ld.ok) assert.fail(ld.motiv);
+  const r = comenziFelii(ld.doc, 'f1', 'i', 'g', grilaDin(camp), { cerere: { fel: 'numar', numar: 2 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(ld.doc), r.comanda).doc;
+  for (const f of d.foi.slice(1, 3)) {
+    const q = d.piese.find((x) => x.id === f.instante[0]!.piesa)!;
+    const ids = [q.radacina.id, ...elemente(q.radacina).map((e) => e.id)];
+    assert.equal(new Set(ids).size, ids.length, ids.join(','));
+  }
+  const inapoi = incarca(JSON.parse(JSON.stringify(d)));
+  assert.ok(inapoi.ok, inapoi.ok ? '' : inapoi.motiv);
+});
+
+test('o piesă pusă de două ori: doar instanța aleasă pleacă, piesa rămâne pentru cealaltă', async () => {
+  const { forma, camp } = await semisfera();
+  const doc0 = docCu(forma as unknown as Liber);
+  const doc: Document = { ...doc0, foi: [{ ...doc0.foi[0]!, instante: [...doc0.foi[0]!.instante, { id: 'i2', piesa: 'p', x: 120, y: 40, rotire: 0 }] }, doc0.foi[1]!] };
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  assert.deepEqual(d.foi[0]!.instante.map((i) => i.id), ['i2']);
+  assert.ok(d.piese.some((p: Piesa) => p.id === 'p'));
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Programul fiecărei felii, pe oracolul 3D, și stiva lor.
+
+/** Rețeaua semisferei, în lume (la (40, 40)), tăiată la planul z = sus și coborâtă cu `sus` (capacul feliei la fața plăcii). */
+function retelaFeliei(T: Float32Array, sus: number): IndexO {
+  const A = asazaO(T).T, out: number[] = [];
+  type V = [number, number, number];
+  const taie = (p: V[], sub: boolean): V[] => {
+    const r: V[] = [];
+    for (let k = 0; k < p.length; k++) {
+      const a = p[k]!, b = p[(k + 1) % p.length]!;
+      const ina = sub ? a[2] <= sus : a[2] >= sus, inb = sub ? b[2] <= sus : b[2] >= sus;
+      if (ina) r.push(a);
+      if (ina !== inb) { const u = (sus - a[2]) / (b[2] - a[2]); r.push([a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]), sus]); }
+    }
+    return r;
+  };
+  const fan = (p: V[], z?: number): void => {
+    for (let k = 1; k + 1 < p.length; k++) for (const q of [p[0]!, p[k]!, p[k + 1]!]) out.push(q[0] + 40, q[1] + 40, (z ?? q[2]) - sus);
+  };
+  for (let k = 0; k < A.length; k += 9) {
+    const t: V[] = [[A[k]!, A[k + 1]!, A[k + 2]!], [A[k + 3]!, A[k + 4]!, A[k + 5]!], [A[k + 6]!, A[k + 7]!, A[k + 8]!]];
+    fan(taie(t, true));
+    fan(taie(t, false), sus);
+  }
+  return new IndexO(Float64Array.from(out), 2);
+}
+
+/** Mișcările programului, pe sculă: liniile și arcele (în coarde de cel mult 0,1 mm), cu rapidele. */
+function pePeScula(p: Program): Map<number, { readonly freza: FrezaO; readonly pasi: PasO[] }> {
+  const rez = new Map<number, { readonly freza: FrezaO; readonly pasi: PasO[] }>();
+  const freza = (s: Program['scula']): FrezaO => (s.forma?.tip === 'bila' ? { fel: 'bila', R: s.diametru / 2 } : { fel: 'plata', R: s.diametru / 2 });
+  let s = p.scula, x = 0, y = 0, z = p.zSigur;
+  const lista = (): PasO[] => {
+    if (!rez.has(s.numar)) rez.set(s.numar, { freza: freza(s), pasi: [] });
+    return rez.get(s.numar)!.pasi;
+  };
+  for (const m of p.miscari) {
+    if (m.tip === 'schimba-scula') { s = m.scula; continue; }
+    if (m.tip === 'rapida' || m.tip === 'taiere') {
+      x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
+      lista().push({ x, y, z, rapida: m.tip === 'rapida' });
+    } else if (m.tip === 'arc') {
+      const x1 = m.la.X ?? x, y1 = m.la.Y ?? y, z1 = m.la.Z ?? z, cx = m.centru.x, cy = m.centru.y;
+      const r = Math.hypot(x - cx, y - cy);
+      let a0 = Math.atan2(y - cy, x - cx), a1 = Math.atan2(y1 - cy, x1 - cx);
+      if (m.sens === 'trigonometric') { while (a1 <= a0) a1 += 2 * Math.PI; } else { while (a1 >= a0) a1 -= 2 * Math.PI; }
+      const n = Math.max(1, Math.ceil((Math.abs(a1 - a0) * r) / 0.1));
+      for (let q = 1; q <= n; q++) {
+        const a = a0 + ((a1 - a0) * q) / n;
+        lista().push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), z: z + ((z1 - z) * q) / n, rapida: false });
+      }
+      x = x1; y = y1; z = z1;
+    }
+  }
+  return rez;
+}
+
+/** Suprafața lăsată de mișcările de tăiere ale unei freze, pe o grilă de puncte (cu un index pe celule de 1 mm). */
+function suprafata(pasi: readonly PasO[], f: FrezaO): (x: number, y: number) => number {
+  const celule = new Map<string, { x: number; y: number; z: number }[]>();
+  for (let k = 0; k + 1 < pasi.length; k++) {
+    const a = pasi[k]!, b = pasi[k + 1]!;
+    if (b.rapida) continue;
+    const L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(L / 0.1));
+    for (let q = 0; q <= n; q++) {
+      const u = q / n, p = { x: a.x + u * (b.x - a.x), y: a.y + u * (b.y - a.y), z: a.z + u * (b.z - a.z) };
+      const c = `${Math.floor(p.x)},${Math.floor(p.y)}`;
+      (celule.get(c) ?? celule.set(c, []).get(c)!).push(p);
+    }
+  }
+  const r = Math.ceil(f.R);
+  return (x, y) => {
+    let z = Infinity;
+    for (let i = Math.floor(x) - r; i <= Math.floor(x) + r; i++) {
+      for (let j = Math.floor(y) - r; j <= Math.floor(y) + r; j++) {
+        for (const p of celule.get(`${i},${j}`) ?? []) {
+          const d = Math.hypot(x - p.x, y - p.y);
+          if (d <= f.R) z = Math.min(z, p.z + urcareO(f, d));
+        }
+      }
+    }
+    return z;
+  };
+}
+
+test('fiecare felie, pe placa ei, pe oracolul 3D: nicio scobitură, trecerile cel mult cât pasul; lipite, dau semisfera', async () => {
+  const { T, forma, camp } = await semisfera();
+  const doc = docCu(forma as unknown as Liber);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  // Suprafața fiecărei felii (Z față de fața plăcii ei), din toate frezele.
+  const sup: ((x: number, y: number) => number)[] = [];
+  for (const [k, fe] of r.felii.entries()) {
+    const df = doarFoaia(d, r.foi[k]!), mf = modeleFinisare(df, 0)[0]!;
+    const rs: ResurseRelief = { [cheieCampModel(mf)]: { camp: { nx: camp.nx, ny: camp.ny, v: camp.v } } };
+    const pr = programDinDocument(df, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(`felia ${k + 1}: ${pr.motiv}`);
+    const ix = retelaFeliei(T, fe.sus);
+    const scule = pePeScula(pr.program);
+    assert.equal(scule.size, 2, `felia ${k + 1}: freza plată și bila`);
+    const fs: ((x: number, y: number) => number)[] = [];
+    for (const [nr, { freza, pasi }] of scule) {
+      // Nicio scobitură în felie (fundul plăcii e podeaua: conturul trece prin foaie, nu sub ea).
+      const pb = judecaTraseul(ix, freza, pasi, { podea: -fe.grosime, tol: 1e-6, sub: 8 });
+      assert.deepEqual(pb.slice(0, 3), [], `felia ${k + 1}, T${nr}: ${pb.length} scobituri`);
+      assert.ok(Math.min(...pasi.map((q) => q.z)) >= -fe.grosime - 1e-9, `felia ${k + 1}, T${nr}: sub fundul plăcii`);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const q of pasi) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+      const mat = materialO(pasi, freza, { x0: x0 - 4, y0: y0 - 4, x1: x1 + 4, y1: y1 + 4 }, 0.25, 0, 0.05);
+      assert.ok(mat.taiere <= 4 + 0.03, `felia ${k + 1}, T${nr}: o mutare intră ${mat.taiere} mm (pasul 4)`);
+      fs.push(suprafata(pasi, freza));
+    }
+    sup.push((x, y) => Math.min(0, ...fs.map((f) => f(x, y))));
+  }
+  // Semisfera întreagă, tăiată dintr-o bucată (placa de 22, vârful la față), cu aceleași freze: martorul stivei.
+  const dw = docCu(forma as unknown as Liber, { ...I }, 22);
+  const pw = dw.piese.find((p) => p.id === 'p')!;
+  const opsW = pw.operatii.map((o) => {
+    const camp = o.tip === 'degrosare' ? 'degrosare' : 'finisare';
+    return { ...o, adancime: 20, [camp]: { ...(o as unknown as Liber)[camp] as Liber, planZero: 20, margine: 'trece' } } as typeof o;
+  });
+  const dw2 = { ...dw, piese: dw.piese.map((p) => (p.id === 'p' ? { ...p, operatii: opsW } : p)) };
+  const mw = modeleFinisare(dw2, 0)[0]!;
+  const pwr = programDinDocument(dw2, REGIM_IMPLICIT, 0, false, undefined, { [cheieCampModel(mw)]: { camp: { nx: camp.nx, ny: camp.ny, v: camp.v } } });
+  if (!pwr.ok) assert.fail(pwr.motiv);
+  const fw = [...pePeScula(pwr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+  const intreg = (x: number, y: number): number => 20 + Math.min(0, ...fw.map((f) => f(x, y)));
+  // Stiva: în fiecare punct dinăuntru, felia lui (jos < z ≤ sus) are suprafața dată de frezele ei, iar cele de sub ea rămân
+  // întregi (capacul la fața plăcii). Lipite, suprafața nu intră niciodată sub semisferă (pe normală, cel mult fațetele
+  // rețelei, 0,06 mm) și nu iese mai sus decât suprafața programului semisferei întregi, cu aceleași freze: feliile nu pierd
+  // nimic din ce taie CAM-ul (lângă capacul unei felii ies chiar mai jos, fiindcă felia de deasupra nu mai stă în drum). Cât
+  // iese CAM-ul peste model (până la ~0,9 mm pe pantele de 60°, din celula câmpului de 0,5 mm) e al lui, nu al feliilor. Lângă
+  // fundul feliei, bila nu ajunge pe perete sub pielea p plus R · (1 − cos θ) (ar trebui să coboare sub piele): acolo rămâne
+  // lemn, cât pielea și colțul bilei, și punctele acelea nu se judecă față de semisfera întreagă.
+  let judecate = 0, sub = 0, peste = 0, maiRau = '';
+  for (let x = 40; x <= 80; x += 1) {
+    for (let y = 40; y <= 80; y += 1) {
+      const rr = Math.hypot(x - 60, y - 60);
+      if (rr > R - 3) continue;
+      const z = Math.sqrt(R * R - rr * rr);
+      const k = r.felii.findIndex((f) => z > f.jos && z <= f.sus);
+      const fe = r.felii[k]!;
+      for (let q = 0; q < k; q++) {
+        const s = sup[q]!(x, y);
+        assert.ok(s > -1e-6, `(${x}, ${y}): felia ${q + 1}, sub felia ${k + 1}, e tăiată la ${s}`);
+      }
+      const H = fe.jos + fe.grosime + sup[k]!(x, y);
+      sub = Math.min(sub, Math.hypot(rr, H) - R);
+      if (z - fe.jos < PIELE_IMPLICITA + 3 * (1 - z / R)) continue;
+      const d = H - intreg(x, y);
+      if (d > peste) { peste = d; maiRau = `(${x}, ${y}), felia ${k + 1}`; }
+      judecate++;
+    }
+  }
+  assert.ok(judecate > 600, `${judecate} puncte`);
+  assert.ok(sub >= -0.06, `stiva intră ${(-sub).toFixed(3)} mm sub semisferă`);
+  assert.ok(peste <= 1e-6, `stiva iese cu ${peste.toFixed(4)} mm peste semisfera tăiată dintr-o bucată, la ${maiRau}`);
+});
