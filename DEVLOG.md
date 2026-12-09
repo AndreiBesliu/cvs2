@@ -20513,3 +20513,16 @@ vreau sa fie chiar mai util si mai user friendly”. **Started:** 09.12. **Compl
 
 - Frezele: cuvântul de continuare, cu ordinea recomandată (21.B↑c-2 nit, reliefurile, planșa, rândul 105).
 - Cotele: sesiunea liniei, repornită pe `wip/10.4-cote-o`, cu auditul, ADR 0331 și schița întâi.
+
+## 2026-12-09 — 21.B↑c-3: proba că un T nou nu reface masca (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), cu cuvântul owner-ului „ok, continua cu frezele si ce mai este la cote”: întâi
+mărunțișul recenziei 48098117286 a lui 21.B↑c-2, „proba că un T schimbat nu reface calculul zonelor. Proba întâi, văzută
+căzând pe o otravă.”
+
+**Started:** 09.12 09:12. **Completed:** 09.12 09:50.
+
+- **Proba:** vederea 3D numără măștile socotite de la montare (`data-masti-socotite` pe bandă); e2e cere 1 după prima judecată,
+  după T2 → T7, după „+1” și după reîncărcare. Pe banda singură nu se putea: câmpul, ascunsul și restul vin din memorie, deci
+  o mască refăcută n-ar trece neapărat prin „se socotește”.
+- **Otrăvurile:** `21.B-c3.py` (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită), 4 / 4, cu martorul scăpat.

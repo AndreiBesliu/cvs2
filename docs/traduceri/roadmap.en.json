@@ -1537,6 +1537,10 @@
       "ro": "Tipărirea elicelor spusă cinstit",
       "en": "Propeller printing, told honestly"
     },
+    "3369d43ce553676f": {
+      "ro": "**Un T nou pe aceeași freză nu socotește o mască nouă, cu proba ei** (recenzia 48098117286 a lui 21.B↑c-2, prin sesiunea principală; owner-ul: „ok, continua cu frezele si ce mai este la cote”). Proba verifica doar textul benzii după T2 → T7: câmpul, ascunsul și restul vin din memorie, deci un T pus în cheia măștii ar fi refăcut masca fără ca banda să treacă prin „se socotește”. Vederea numără acum măștile socotite (`data-masti-socotite` pe bandă), iar proba cere 1 după prima judecată, după alt T, după „+1” și după reîncărcare (văzută căzând întâi, pe atributul lipsă). Otrăvurile `21.B-c3.py`, 4 / 4, cu martorul scăpat (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită). Nimic schimbat în ce se vede sau se taie.",
+      "en": "**A new T on the same cutter computes no new mask, with its check** (review 48098117286 of 21.B↑c-2, through the main session; the owner: “ok, continue with the cutters and what's left on dimensions”). The check only read the band's text after T2 → T7: the field, the hidden part and the rest come from memory, so a T put into the mask key would have rebuilt the mask without the band passing through “computing”. The view now counts the masks it computed (`data-masti-socotite` on the band), and the check asks for 1 after the first judgement, after another T, after “+1” and after a reload (seen failing first, on the missing attribute). Poisons `21.B-c3.py`, 4 / 4, with the control escaping (the T or the instances in the mask key, the kept mask unused, the count stopped). Nothing changed in what is shown or cut."
+    },
     "33910a3f4a1cf548": {
       "ro": "Relieful din imagine și prelucrarea 3D din relief",
       "en": "Relief from an image and 3D machining from the relief"
@@ -5292,6 +5296,10 @@
     "bbeb53e36f3d3264": {
       "ro": "Proba „sfatul peste extensie” așteaptă bara întreagă",
       "en": "The “tooltip over the extension” test waits for the complete bar"
+    },
+    "bc064098fe12bfaf": {
+      "ro": "Un T nou pe aceeași freză nu socotește o mască nouă, cu proba ei",
+      "en": "A new T on the same cutter computes no new mask, with its check"
     },
     "bc17ea1b8d908d4a": {
       "ro": "**Strategia paralelă a buzunarului, adusă din etapa 5** (fără mașină; ADR 0094; „Da, continuă cu strategia paralelă (raster) a buzunarului, cu trecerea de profil; dacă pachetul nu mai încape, spune-mi întâi.”). Sub rândul unui buzunar, **Traseul**: inele (ca până acum) sau **linii paralele**, la **Unghiul** dat față de X (documentul v18: `strategie`). Pe fiecare trecere, liniile în zigzag, legate la adâncime doar cu linia vecină și doar prin buzunar, apoi trecerea de profil pe marginea zonei centrului, ca peretele să iasă pe vector; liniile coboară prin plonjare. Acoperirea e aceeași deschidere ca la inele, deci insulele și frezele de rest merg neschimbate. Pe criteriul din cercetare (80 × 40 × 10 cu Ø12, pasul 4,8), pe oracolul simulării: fundul la −10 ± 0,02 în afara colțurilor R6, la 0° și la 30°, peretele la x = 20 ± 0,02, liniile la 4,8 mm (pe hârtie: y = 26 + 4,8·k). Pachetul a încăput: totalul 328,0 → 329,2 / 330 kB (rămân 0,8 kB), pornirea 96,0 (cu ușa 99,5); marginea zonei centrului aplatizată (coardele, cu săgeata cel mult 0,0005 mm, spre interior), ca să nu adaug intersecțiile cu arcele. **Treceri:** (1) documentul v18 (schema, migrarea, oracolul documentului mutat pe v18), nucleul (`src/cam/paralel.ts`), lucrarea (refuzurile: pe alt fel, cu coborârea în rampă), fereastra, Exportă, panoul, manualul; probele: insula, frezele de rest după linii, sensul buclei la opoziție, o singură înlănțuire pe trecere; e2e. Mutațiile: **22 / 22** din prima. Rândul buzunarului din prag: „făcut” (criteriul îndeplinit; adaosul de finisare și adâncimea proprie pe freză, la cerere; rămâne placa etapei 5).",

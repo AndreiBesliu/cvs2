@@ -189,6 +189,8 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   celula de lucru (banda spune pasul). În `Vedere3D.tsx` stă acum și masca: o altă linie care schimbă shaderul sau texturile
   modelului ține unitatea 1 și `v_t`. **21.B↑c-2** (08.12, recenzia 48058245978): numerele însumează fiecare instanță, cheia ține
   numărul T și instanțele, iar proba e2e exportă și cu analiza pornită; frezele benzii vin din lista de judecat, nu din mască.
+  **21.B↑c-3** (09.12, recenzia 48098117286): vederea numără măștile socotite (`data-masti-socotite`); proba cere că alt T și
+  „+1” nu socotesc o mască nouă. **O schimbare a cheii măștii din `Vedere3D.tsx` se probează pe numărătoare, nu pe bandă.**
 - **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
