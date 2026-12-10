@@ -26,7 +26,7 @@ function capat(e: ElementLume, i: number, legate: boolean): { readonly p: Punct;
 }
 
 /** Același capăt: legat de același loc al aceluiași element, sau liber în același punct (la 1e-6 mm). */
-function acelasiCapat(a: AncoraCota, b: AncoraCota): boolean {
+export function acelasiCapat(a: AncoraCota, b: AncoraCota): boolean {
   const la = a.legatura, lb = b.legatura;
   if (la && lb) {
     const pa = la.loc as Record<string, unknown>, pb = lb.loc as Record<string, unknown>;
