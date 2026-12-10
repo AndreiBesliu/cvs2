@@ -240,5 +240,6 @@ scrisă cu `scrieArie` (în pătratul unității cifrelor, cu unitatea mereu). *
 unei măsuri. **Lungimea unei căi deschise nu intră aici:** un clic pe o cale începe deja o măsură din ea, iar lungimea o dă
 „Cotează lungimea conturului” (felia 10.4↑e-2).
 
-Probele: `test/unit/cote.arie.test.ts` (5, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
-`test/otravuri/10.4x.py`.
+Probele: `test/unit/cote.arie.test.ts` (7, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4x.py`, 9 / 9 (trei scăpate la prima rulare: piesele suprapuse, o cale deschisă în piesă,
+contururile în altă ordine; prinse după probele întărite).
