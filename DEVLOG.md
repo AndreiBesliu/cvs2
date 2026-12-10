@@ -20628,3 +20628,11 @@ vigoare).
 
 - Mai multe cote alese (Shift + clic, `comutaCota`); butoanele în panoul cotei; calculul pur în `coteOrdine.ts`.
 - Probele întâi: `cote.ordine.test.ts` (6), `cote.alese.test.ts` (1), `cote.serie.spec.ts` (+1).
+
+## 2026-12-10 — Linia cotelor: 10.4↑v, cifrele care s-ar suprapune (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 03:00.
+
+- `mutariCifre` (pur) și `mutare` în `desenCota`; pe pânză și în export (5a). Corpusul exportului 2D, identic.
+- Probele întâi: `cote.cifre.test.ts` (9), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1).

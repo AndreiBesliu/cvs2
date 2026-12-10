@@ -1538,6 +1538,10 @@ scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are do
 cotele** (doar paralele) le așază una după alta, de la formă în afară, la pasul liniilor de bază (două înălțimi de cifră),
 cea mai apropiată de formă rămânând pe loc. Fiecare e un pas de anulare.
 
+**Cifrele care s-ar suprapune** se mută singure pe linia lor, una lângă alta (doar la cotele orizontale, verticale și
+aliniate), pe pânză și în export; liniile rămân unde sunt, iar în desen nu se schimbă nimic. Când nu e loc pe linie,
+cifra rămâne pe loc.
+
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la
 unghi, în grade), cel mult 100, și se scriu după cifră, în unitatea și cu zecimalele cifrelor din Setări: „100 ±0,1”,
