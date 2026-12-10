@@ -248,3 +248,25 @@ test('10.4↑w (ADR 0331 §6): sfatul începe cu numele felului ales; un motiv r
   await page.getByTestId('cote-fel-masoara').click();
   await expect(sfat).toHaveText(/^Măsoară: Clic pe două puncte/);
 });
+
+test('10.4↑x (ADR 0331 §5): Măsoară, clic liber într-o formă: aria, perimetrul și cutia; cu Alt, o măsură obișnuită', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-masoara').click();
+  await clic(page, { x: 40, y: 40 });
+  const cip = page.getByTestId('masura-forma');
+  await expect(cip).toContainText('Aria 6000 mm² · perimetrul 320 mm · cutia 100 × 60 mm');
+  await expect(page.getByTestId('masura-linie')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(cip).toHaveCount(0);
+  // Cu Alt, același clic pune primul punct al unei măsuri, nu aria.
+  await page.keyboard.down('Alt');
+  await clic(page, { x: 40, y: 40 });
+  await page.keyboard.up('Alt');
+  await expect(cip).toHaveCount(0);
+  await expect(page.getByTestId('masura-linie')).toHaveCount(1);
+  // În afara formei: tot o măsură obișnuită.
+  await page.keyboard.press('Escape');
+  await clic(page, { x: 200, y: 150 });
+  await expect(cip).toHaveCount(0);
+});
