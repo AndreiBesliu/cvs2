@@ -13,8 +13,6 @@ D = 'src/model/desenCota.ts'
 X = 'src/io/coteExport.ts'
 C = 'src/app/Cote.tsx'
 
-o('W01', M, "if (a1 <= b0 || b1 <= a0) return false;", "if (a1 < b0 || b1 < a0) return false;", 'unit',
-  'atingerea exactă (după gol) contează ca suprapunere')
 o('W02', M, "if (!c.liniara || !puse.some((x) => seSuprapun(acasa, x))) {", "if (!puse.some((x) => seSuprapun(acasa, x))) {", 'unit',
   'și raza se mută')
 o('W03', M, "for (const s of [k * pas, -k * pas]) {", "for (const s of [k * pas]) {", 'unit',

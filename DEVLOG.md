@@ -20625,4 +20625,4 @@ căzând pe o otravă.”
 **Started:** 10.12, 03:00.
 
 - `mutariCifre` (pur) și `mutare` în `desenCota`; pe pânză și în export (5a). Corpusul exportului 2D, identic.
-- Probele întâi: `cote.cifre.test.ts` (7), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1).
+- Probele întâi: `cote.cifre.test.ts` (9), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1).

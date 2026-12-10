@@ -77,3 +77,25 @@ test('fără loc pe linie (cel mult jumătate din lungime plus lățimea cifrei)
   assert.equal(m.has('b'), false);
   assert.ok(latimeText('20', 3.5) / 2 + 1 < 5.25);
 });
+
+test('o verticală desenată de sus în jos: cifra se mută în sensul citirii (în sus), iar locul ținut e cel desenat', () => {
+  // A și B pe aceeași verticală, de la (0, 30) la (0, 0); R, o rază, ține locul cifrei lui A mutate în sus cu 5,25 mm.
+  const a = liniara('a', 'verticala', [0, 30], [0, 0], 5), b = liniara('b', 'verticala', [0, 30], [0, 0], 5);
+  const r = { ...liniara('r', 'verticala', [0, 35.25], [0, 5.25], 5), liniara: false };
+  const m = mutariCifre([a, r, b]);
+  // În sus e ocupat de R: B merge în jos.
+  assert.ok(m.get('b')! < 0, String(m.get('b')));
+});
+
+test('o cifră fără loc rămâne și ține locul: cea de alături, care o atinge doar pe ea, se mută', () => {
+  // A la x = 0 (linia −1…1), B la x = 1,5 (linia 0,5…2,5, fără loc: atinge A și nu poate ieși), C la x = 6,5 (linie lungă),
+  // care o atinge doar pe B (cutiile: A −2,625…2,625, B −1,125…4,125, C 3,875…9,125).
+  const p = { ...S, capete: 'punct' as const };
+  const m = mutariCifre([
+    liniara('a', 'orizontala', [-1, 0], [1, 0], -5, '20', p),
+    liniara('b', 'orizontala', [0.5, 0], [2.5, 0], -5, '20', p),
+    liniara('c', 'orizontala', [-13.5, 0], [26.5, 0], -5, '20', p),
+  ]);
+  assert.equal(m.has('b'), false);
+  assert.ok(m.has('c'));
+});
