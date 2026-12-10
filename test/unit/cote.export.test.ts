@@ -427,3 +427,20 @@ test('SVG, PDF, EPS cu cifrele ca text: <text> centrat și rotit, Helvetica WinA
   assert.doesNotMatch(fara, /findfont|Needed/);
   assert.doesNotMatch(exportaVectori(doc, 0, 'pdf', false, cerute()).text, /Font/);
 });
+
+test('10.4↑v (ADR 0331 §3, răspunsul 5a): două cote cu aceeași cifră pe același loc: a doua se mută pe linie și în export', () => {
+  // Cifrele ca text (o singură entitate pe cotă): „100” are 3 × 0,6 × 3,5 = 6,3 mm, cutia cu golul 0,525 de jur împrejur 7,35.
+  const doua = entitatiCote(document([ORIZONTALA, { ...ORIZONTALA, id: 'c2' }]), 0, { ...optiuni(), ca: 'text' });
+  const texte = doua.entitati.filter((e): e is Extract<Entitate, { fel: 'text' }> => e.fel === 'text');
+  assert.equal(texte.length, 2);
+  const [t1, t2] = texte as [typeof texte[0], typeof texte[0]];
+  assert.ok(aproape(t1.p.x, 50) && aproape(t1.p.y, 26.05));
+  assert.ok(aproape(t2.p.y, 26.05));
+  const s = t2.p.x - 50;
+  assert.ok(Math.abs(s) >= 7.35 - 1e-9, String(s));
+  // Doar cifra se mută: linia celei de-a doua rămâne (0, 25)–(100, 25).
+  assert.ok(areLinia(doua.entitati.filter((e) => e.element === 'c2'), 0, 25, 100, 25));
+  // Una singură: pe loc, ca înainte.
+  const una = entitatiCote(document([ORIZONTALA]), 0, { ...optiuni(), ca: 'text' });
+  assert.ok(aproape(una.entitati.find((e) => e.fel === 'text')!.p.x, 50));
+});

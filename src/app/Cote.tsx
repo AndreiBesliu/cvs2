@@ -31,7 +31,7 @@ import {
   tolerantaCota, TOLERANTA_MAXIMA, type PunctCota,
 } from '../model/cote.ts';
 import {
-  caleArc, cifraCuToleranta, desenCota, distantaDinCursor, distantaLaDesen, distantaRadiala, felAutomat, linieUnghiDinCursor, scrieCifra, scrieUnghi, textCota,
+  caleArc, cifraCuToleranta, desenCota, distantaDinCursor, distantaLaDesen, distantaRadiala, felAutomat, linieUnghiDinCursor, scrieArie, scrieCifra, scrieUnghi, textCota,
   textValoare,
   type CapatDesen, type DesenCota, type FelLiniar, type FormatCifre, type StilCota,
 } from '../model/desenCota.ts';
@@ -44,6 +44,8 @@ import { cotaLungimeLa } from '../model/coteLungime.ts';
 import { conducere, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
+import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
+import { masuraForma, type MasuraForma } from '../model/masuraForma.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
@@ -172,6 +174,15 @@ const conducatoare = (d: Desenata): boolean => (esteLiniar(d.cota.fel) || esteRa
 /** mm pe unitatea cifrelor (fracțiile se scriu tot în inch, zecimal). */
 const MM_UNITATE = { mm: 1, cm: 10, inch: 25.4, fractii: 25.4 } as const;
 
+/** Aria, perimetrul și cutia unei forme, scrise în unitatea cifrelor (felia 10.4↑x). */
+function textForma(f: MasuraForma, format: FormatCifre): string {
+  const u = { ...format, cuUnitate: true };
+  return t('editare.cote.masura.forma', {
+    aria: scrieArie(f.aria, format), perimetru: scrieCifra(f.perimetru, u),
+    latime: scrieCifra(f.cutie.maxX - f.cutie.minX, format), inaltime: scrieCifra(f.cutie.maxY - f.cutie.minY, u),
+  });
+}
+
 /** Valoarea exactă a cotei, în unitatea cifrelor, pentru câmpul cotei conducătoare (șase zecimale, fără zerourile de la coadă). */
 function textCamp(v: number | null, unitate: keyof typeof MM_UNITATE, virgula: boolean): string {
   if (v === null) return '';
@@ -180,12 +191,12 @@ function textCamp(v: number | null, unitate: keyof typeof MM_UNITATE, virgula: b
 }
 
 /** Desenul unei cote cu punctele ei citite, după setări (stilul și scrierea cifrelor, cu prefixul razei și al diametrului). */
-function deseneaza(c: Cota, puncte: readonly PunctCota[], stil: StilCota, format: FormatCifre, lume: ReadonlyMap<string, ElementLume>): Desenata {
+function deseneaza(c: Cota, puncte: readonly PunctCota[], stil: StilCota, format: FormatCifre, lume: ReadonlyMap<string, ElementLume>, mutare = 0): Desenata {
   const p = puncte.map((x) => x.p);
   // Lungimea (felia 10.4↑e-2) se citește din conturul formei; celelalte, din puncte.
   const valoare = masuraCota(c, puncte, lume);
   const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, format));
-  const desen = desenCota(c, p, stil, text, lungimeCota(c, lume)?.curba ?? false);
+  const desen = desenCota(c, p, stil, text, lungimeCota(c, lume)?.curba ?? false, mutare);
   return { cota: c, puncte, desen, text, valoare, dezlegata: puncte.some((x) => x.stare === 'dezlegata') };
 }
 
@@ -393,8 +404,16 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const cote = useMemo(() => foaie?.cote ?? [], [foaie]);
   const lume = useMemo(() => indexLume(doc, indexFoaie), [doc, indexFoaie]);
   // Toate cotele foii, desenate (lista și panoul le citesc și când nu se văd pe pânză).
-  const toate = useMemo(() => cote.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))
-    .map((c) => deseneaza(c, (c.puncte ?? []).map((a) => punctAncora(a, lume)), stil, format, lume)), [cote, lume, stil, format]);
+  // Cifrele care s-ar suprapune se mută pe linia lor (ADR 0331 §3, felia 10.4↑v), după stilul de pe pânză.
+  const toate = useMemo(() => {
+    const d = cote.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))
+      .map((c) => deseneaza(c, (c.puncte ?? []).map((a) => punctAncora(a, lume)), stil, format, lume));
+    const mutari = mutariCifre(d.map((x) => ({ id: x.cota.id, liniara: cotaLiniara(x.cota.fel), dc: x.desen, text: x.text })));
+    return mutari.size === 0 ? d : d.map((x) => {
+      const m = mutari.get(x.cota.id);
+      return m === undefined ? x : deseneaza(x.cota, x.puncte, stil, format, lume, m);
+    });
+  }, [cote, lume, stil, format]);
   // Ascunse din Setări („Cotele pe pânză”, „Arată cotele”) sau de ochiul listei, pe foaia lor, cotele nu se desenează și nu se
   // aleg; cu unealta Cote, se văd oricum.
   const ascunse = useAscunse();
@@ -431,6 +450,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Unghiurile din Măsoară (felia 10.4↑k): colțul de sub cursor (fără niciun clic) și latura de sub cursor, a doua a măsurii.
   const [coltM, setColtM] = useState<ColtMasura | null>(null);
   const [laturaM, setLaturaM] = useState<LaturaMasura | null>(null);
+  // Aria, perimetrul și cutia formei de sub un clic liber în Măsoară (ADR 0331 §5, felia 10.4↑x), cu locul clicului.
+  const [formaM, setFormaM] = useState<(MasuraForma & { readonly p: Punct }) | null>(null);
   // Lanțul sau linia de bază pornite: fiecare clic pune cota următoare, până la Esc (felia 10.4↑d-1).
   const [serie, setSerie] = useState<Serie | null>(null);
   // Cota aleasă stă în depozitul cotelor (`coteVedere.ts`): panoul o descrie, iar lista o poate alege.
@@ -460,6 +481,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setFel(cerere.mod === 'm' ? 'masoara' : felLaPornire(setariCote()));
     setPuse(NIMIC);
     setMasura(null);
+    setFormaM(null);
     setSerie(null);
   }, [cerere]);
   // Fără unealtă: nimic început, nimic ales.
@@ -467,6 +489,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     if (unealta) return;
     setPuse(NIMIC);
     setMasura(null);
+    setFormaM(null);
     setSerie(null);
     setAleasa(null);
     setTrage(null);
@@ -589,8 +612,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu };
   // Câmpul cotei conducătoare (ADR 0331 §1): deschis din panou („Schimbă valoarea…”) sau cu dublu clic pe cotă, în unealtă.
   const deschideCamp = useRef<(id: string) => void>(() => undefined);
   deschideCamp.current = (id: string): void => {
@@ -773,6 +796,18 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       if (s.fel === 'masoara') {
         // Un clic pe o latură dreaptă ține minte și latura: cu amândouă punctele pe laturi, măsura spune și unghiul dintre ele.
         const { c, t: tl } = lipit(e);
+        setFormaM(null);
+        // Un clic liber (pe nimic de lipit, ori doar pe grilă, nu pe o latură sau o curbă, fără Alt), fără o măsură începută, în interiorul unei forme închise: aria ei.
+        if ((!tl || tl.fel === 'grila') && !segmentLa(w) && !e.altKey && (!s.masura || s.masura.b) && c.foaie === undefined) {
+          const f = masuraForma(s.doc, s.indexFoaie, w);
+          if (f) {
+            setMasura(null);
+            setColtM(null);
+            setLaturaM(null);
+            setFormaM({ ...f, p: w });
+            return;
+          }
+        }
         const lat = c.foaie === undefined ? laturaMasurii(w, tl) : null;
         setColtM(null);
         setLaturaM(null);
@@ -987,6 +1022,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           return;
         }
         if (s.masura) { ia(); setMasura(null); return; }
+        if (s.formaM) { ia(); setFormaM(null); return; }
         if (s.aleasa) { ia(); setAleasa(null); return; }
         return;
       }
@@ -1114,12 +1150,17 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const coltVazut = unealta && fel === 'masoara' ? coltM : null;
   const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
-  const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran'));
+  // Numele felului ales, în fața sfatului (ADR 0331 §6, felia 10.4↑w): bara n-are loc de el la 1280 px cu fontul lat. Un motiv
+  // (un refuz, o măsură între foi) rămâne cum e.
+  const sfat = !unealta ? null : motiv ?? t('editare.cote.sfat.cu-nume', {
+    nume: t(`editare.cote.nume.${fel}`), sfat: t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran')),
+  });
   const alegeFel = (f: FelUnealta): void => {
     setFel(f);
     tineFel(f);
     setPuse(NIMIC);
     setMasura(null);
+    setFormaM(null);
     setColtM(null);
     setLaturaM(null);
     setMotiv(null);
@@ -1201,6 +1242,14 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         <span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textLaturi ? `${textM} · ${textLaturi}` : textM}</span>, locJos) : null}
       {textColt && coltVazut && setari.masurare.cursor ? (
         <span ref={cipColt} className="cip cip-masura cip-masura-colt" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
+      ) : null}
+      {formaM && unealta && fel === 'masoara' ? (
+        <span className="cip cip-masura" role="status" data-testid="masura-forma" style={{ left: sx(formaM.p.x) + 12, top: sy(formaM.p.y) + 12 }}>
+          {textForma(formaM, format)}
+          <button type="button" data-testid="masura-forma-copiaza" onClick={() => {
+            void navigator.clipboard.writeText(textForma(formaM, format)).then(() => undefined, () => undefined);
+          }}>{t('editare.cote.masura.copiaza')}</button>
+        </span>
       ) : null}
       {textColt && locJos && setari.masurare.bara ? createPortal(<span className="cip cip-masura-jos" role="status" data-testid="masura-colt-jos">{textColt}</span>, locJos) : null}
       {campVazut ? (

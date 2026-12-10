@@ -19,6 +19,7 @@ import { cutieContur, CUTIE_GOALA, uneste, type Cutie } from '../geom/cutie.ts';
 import { felCunoscut, indexLume, lungimeCota, masuraCota, punctAncora } from '../model/cote.ts';
 import { cifraCuToleranta, desenCota, laturiUnghi, textCota, type ArcDesen, type CapatDesen, type DesenCota, type FormatCifre, type StilCota } from '../model/desenCota.ts';
 import type { Cota, Document } from '../model/document.ts';
+import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { inHelvetica, marimeHelvetica } from './helvetica.ts';
 import { bucatiContur, type DefinitieCota, type Entitate } from './vectori.ts';
 
@@ -156,12 +157,27 @@ export function definitieCota(c: Cota, p: readonly Punct[], dc: DesenCota, text:
  * O cotă citită din lume: punctele, valoarea (la lungime, din conturul formei: felia 10.4↑e-2), cifra scrisă și desenul (la
  * lungime, cu simbolul arcului pe o latură curbă). Comună exportului și lui „Fă desen din cotă”.
  */
-function cotaCitita(c: Cota, lume: ReturnType<typeof indexLume>, o: Pick<OptiuniCote, 'stil' | 'format'>): { readonly p: Punct[]; readonly valoare: number | null; readonly text: string; readonly dc: DesenCota | null } {
+type Citita = { readonly p: Punct[]; readonly valoare: number | null; readonly text: string; readonly dc: DesenCota | null };
+function cotaCitita(c: Cota, lume: ReturnType<typeof indexLume>, o: Pick<OptiuniCote, 'stil' | 'format'>, mutare = 0): Citita {
   const pc = (c.puncte ?? []).map((a) => punctAncora(a, lume));
   const p = pc.map((x) => x.p);
   const valoare = masuraCota(c, pc, lume);
   const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));
-  return { p, valoare, text, dc: desenCota(c, p, o.stil, text, lungimeCota(c, lume)?.curba ?? false) };
+  return { p, valoare, text, dc: desenCota(c, p, o.stil, text, lungimeCota(c, lume)?.curba ?? false, mutare) };
+}
+
+/**
+ * Cotele cunoscute ale foii, citite, cu cifrele care s-ar suprapune mutate pe linia lor (ADR 0331 §3, felia 10.4↑v; răspunsul
+ * 5a: și în export), ca pe pânză. Fără suprapuneri, desenul de dinainte, octet cu octet.
+ */
+function coteCitite(doc: Document, indexFoaie: number, o: Pick<OptiuniCote, 'stil' | 'format'>): Array<{ readonly c: Cota } & Citita> {
+  const lume = indexLume(doc, indexFoaie);
+  const toate = (doc.foi[indexFoaie]?.cote ?? []).filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte)).map((c) => ({ c, ...cotaCitita(c, lume, o) }));
+  const mutari = mutariCifre(toate.map((x) => ({ id: x.c.id, liniara: cotaLiniara(x.c.fel), dc: x.dc, text: x.text })));
+  return mutari.size === 0 ? toate : toate.map((x) => {
+    const m = mutari.get(x.c.id);
+    return m === undefined ? x : { c: x.c, ...cotaCitita(x.c, lume, o, m) };
+  });
 }
 
 /** Cotele foii `indexFoaie`, ca entități ale exportului (pe stratul COTE), cu cutia lor, semnele lipsă din font și definițiile. */
@@ -181,9 +197,9 @@ export type GeometrieCota = { readonly contururi: readonly Contur[]; readonly li
  * fără desen. Fără `cifre`, semnele cifrei rămân nedesenate și sunt spuse lipsă.
  */
 export function geometrieCota(doc: Document, indexFoaie: number, id: string, o: Pick<OptiuniCote, 'stil' | 'format' | 'cifre'>): GeometrieCota | null {
-  const c = doc.foi[indexFoaie]?.cote?.find((x) => x.id === id);
-  if (!c || !felCunoscut(c.fel) || !Array.isArray(c.puncte)) return null;
-  const { text, dc } = cotaCitita(c, indexLume(doc, indexFoaie), o);
+  const x = coteCitite(doc, indexFoaie, o).find((y) => y.c.id === id);
+  if (!x) return null;
+  const { text, dc } = x;
   if (!dc) return null;
   const contururi: Contur[] = [...dc.extensii.map(([a, b]) => linie(a, b)), ...dc.bucati.map(([a, b]) => linie(a, b)), ...dc.arce.map(arcContur)];
   for (const k of dc.capete) {
@@ -212,10 +228,7 @@ export function entitatiCote(doc: Document, indexFoaie: number, o: OptiuniCote):
   const lipsa = new Set<string>();
   let cutie = CUTIE_GOALA, cote = 0;
   if (!foaie?.cote?.length) return { entitati, cutie: null, cote, lipsa: [], definitii };
-  const lume = indexLume(doc, indexFoaie);
-  for (const c of foaie.cote) {
-    if (!felCunoscut(c.fel) || !Array.isArray(c.puncte)) continue;
-    const { p, valoare, text, dc } = cotaCitita(c, lume, o);
+  for (const { c, p, valoare, text, dc } of coteCitite(doc, indexFoaie, o)) {
     if (!dc) continue;
     cote++;
     const pune = (k: Contur): void => {

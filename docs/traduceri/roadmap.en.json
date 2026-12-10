@@ -269,6 +269,10 @@
       "ro": "3.Cd (arcul, ADR 0284)",
       "en": "3.Cd (the arch, ADR 0284)"
     },
+    "086e31ce5279fc9e": {
+      "ro": "**Cifrele care s-ar suprapune se mută pe linia lor** (ADR 0331 §3, al patrulea punct; răspunsul 5a: pe pânză și în export). În ordinea cotelor, cifra unei cote liniare care s-ar suprapune peste una deja pusă se mută pe linie, cât mai puțin; întreruperea liniei o urmează; raza, diametrul, unghiul și lungimea rămân, dar țin locul. Pur în `src/model/cifreSuprapuse.ts`; `desenCota` primește `mutare`. Fără suprapuneri, același desen, octet cu octet (corpusul exportului 2D, identic). Cu ea, §3 e întreg. Manualul, în ambele limbi. **Probele:** `cote.cifre.test.ts` (9), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4v.py`. **Mărimea:** în bucata cotelor și în export; pornirea neatinsă.",
+      "en": "**Figures that would overlap move along their line** (ADR 0331 §3, fourth point; answer 5a: on the canvas and in the export). In the order of the dimensions, the figure of a linear dimension that would overlap one already placed moves along its line, as little as possible; the line break follows it; radius, diameter, angle and length stay, but hold their place. Pure in `src/model/cifreSuprapuse.ts`; `desenCota` takes `mutare`. Without overlaps, the same drawing, byte for byte (the 2D export corpus, identical). With it, §3 is complete. The manual, in both languages. **Tests:** `cote.cifre.test.ts` (9), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4v.py`. **Size:** in the dimensions chunk and the export; startup untouched."
+    },
     "08c5ae9ac913034a": {
       "ro": "Roundover cu decalare",
       "en": "Roundover with offset"
@@ -1669,6 +1673,10 @@
       "ro": "**Coliziunea cu mandrina și cu motorul la export** (ADR 0392 §2, §3). Workerul CAM judecă programul foii cu frezele care au lungimea liberă în proiect (după T, pesimist pe același T: lungimea și tăișul cele mai mici, coada cea mai groasă; `src/model/frezeColiziune.ts`) și cu mandrina și motorul din Setări (cererea exportului poartă mașina). O atingere oprește exportul cu lista: operația, ce atinge (coada, mandrina, motorul), T, cât lipsește, unde e prima atingere, cu „Du-mă la …”. Pe 2D, bifa „Exportă oricum” trimite înapoi exact lista primită, iar programul iese octet cu octet ca fără judecată; pe relief și pe model (finisarea, degroșarea), fără bifă, iar o listă trimisă înapoi nu trece. „Toate foile” spune foaia. Fără mașină sau fără nicio freză cu lungimea liberă, nicio judecată. Manualul, în ambele limbi. Găsit de proba nouă și reparat: o freză care și iese din foaie, și atinge mandrina alterna cele două refuzuri (după refuzul atingerilor, ieșirea bifată nu mai pleca); acum pleacă, iar după un export reușit ieșirea cere iar bifa. Otrăvurile `21.A-c1.py`, 21 / 21, plus martorul (K18, partea scrisă greșit, prinsă după proba motorului; K17 și K20, scoase cu motivul). Pornirea neschimbată (115,6), totalul +3,0 kB (1 115,6 / 1 200).",
       "en": "**Collet and spindle collision on export** (ADR 0392 §2, §3). The CAM worker judges the sheet's program with the bits that have a stick-out in the project (by T, pessimistic on the same T: the smallest stick-out and flute length, the thickest shank; `src/model/frezeColiziune.ts`) and with the collet and spindle from Settings (the export request carries the machine). A touch stops the export with the list: the operation, what touches (the shank, the collet, the spindle), T, how much is missing, where the first touch is, with “Take me to …”. On 2D, the “Export anyway” tick sends back exactly the list received, and the program comes out byte for byte as without the check; on a relief and a model (finishing, roughing), no tick, and a list sent back does not pass. “All sheets” names the sheet. With no machine or no bit with a stick-out, no check. The manual, in both languages. Found by the new test and fixed: a bit that both leaves the sheet and touches the collet alternated the two refusals (after the touch refusal, the ticked exit was no longer sent); now it is, and after a successful export the exit asks for the tick again. Poisons `21.A-c1.py`, 21 / 21, plus the witness (K18, the part written wrong, caught after the spindle test; K17 and K20 removed, with the reason). Startup unchanged (115.6), total +3.0 kB (1,115.6 / 1,200)."
     },
+    "3604b76268ebac46": {
+      "ro": "**Numele felului, în fața sfatului** (ADR 0331 §6, varianta a doua: bara n-are loc la 1280 px cu fontul lat). Sfatul uneltei Cote începe cu felul ales („Orizontală: Alege primul punct…”); un motiv rămâne cum e. Manualul, în ambele limbi. **Proba:** `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4w.py`. **Mărimea:** câteva texte; pornirea neatinsă.",
+      "en": "**The kind's name, in front of the hint** (ADR 0331 §6, the second option: the bar has no room at 1280 px with the wide font). The Dimensions tool's hint starts with the chosen kind (“Horizontal: Choose the first point…”); a reason stays as it is. The manual, in both languages. **Test:** `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4w.py`. **Size:** a few texts; startup untouched."
+    },
     "3618a839baf06aeb": {
       "ro": "3.Cm-2 (tipărirea elicelor, ADR 0340)",
       "en": "3.Cm-2 (propeller printing, ADR 0340)"
@@ -2216,6 +2224,10 @@
     "4a1a5161bfa63d5b": {
       "ro": "Reparațiile recenziei lui 29.A↑f-1 + f-2",
       "en": "The fixes from the review of 29.A↑f-1 + f-2"
+    },
+    "4a284e1d70afc121": {
+      "ro": "Cifrele care s-ar suprapune se mută pe linia lor",
+      "en": "Figures that would overlap move along their line"
     },
     "4a32e0700066d59e": {
       "ro": "Catalogul de freze în „Frezele mele”",
@@ -3449,6 +3461,10 @@
       "ro": "Îmbinarea pe tăieturile drepte",
       "en": "The joint on straight cuts"
     },
+    "77bf68f752485b69": {
+      "ro": "Aria și perimetrul în Măsoară",
+      "en": "Area and perimeter in Measure"
+    },
     "7805c145bb32ed63": {
       "ro": "Sugestia din editor, cu poza planșei",
       "en": "The suggestion from the editor, with a picture of the sheet"
@@ -4432,6 +4448,10 @@
     "9a0d6e873fe9a975": {
       "ro": "Fișa plăcii etapei 16 (placa 16)",
       "en": "The stage 16 plate sheet (plate 16)"
+    },
+    "9a38385c12ddec69": {
+      "ro": "Numele felului, în fața sfatului",
+      "en": "The kind's name, in front of the hint"
     },
     "9a3c1ae6540a935d": {
       "ro": "Progresul etapelor viitoare",
@@ -5692,6 +5712,10 @@
     "c522fbef9a2f41e6": {
       "ro": "Regiunea păstrată, cu oracolul întâi",
       "en": "The kept region, oracle first"
+    },
+    "c5fa5c3042d0e24f": {
+      "ro": "**Aria și perimetrul în Măsoară** (ADR 0331 §5). Un clic liber în interiorul unei forme închise (nu pe un punct, o latură sau o curbă; fără Alt) arată aria fără găuri, perimetrul cu găurile și cutia, cu „Copiază”; dintre piese, cea mai mică care cuprinde punctul. Alt păstrează clicul ca prim punct al unei măsuri. Lungimea unei căi deschise rămâne la „Cotează lungimea conturului”. Pur în `src/model/masuraForma.ts`; `scrieArie`. Manualul, în ambele limbi. **Probele:** `cote.arie.test.ts` (7), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4x.py`. **Mărimea:** în bucata cotelor; pornirea neatinsă.",
+      "en": "**Area and perimeter in Measure** (ADR 0331 §5). A free click inside a closed shape (not on a point, an edge or a curve; without Alt) shows the area without holes, the perimeter with the holes and the box, with “Copy”; among pieces, the smallest one containing the point. Alt keeps the click as the first point of a measurement. The length of an open path stays under “Dimension the outline length”. Pure in `src/model/masuraForma.ts`; `scrieArie`. The manual, in both languages. **Tests:** `cote.arie.test.ts` (7), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4x.py`. **Size:** in the dimensions chunk; startup untouched."
     },
     "c604bb68d0389fb8": {
       "ro": "„Prea îngust” pe reliefuri, în vederea 3D",

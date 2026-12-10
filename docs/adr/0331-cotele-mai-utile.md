@@ -206,3 +206,40 @@ dar niciodată mai înăuntru decât capătul ei cel mai dinafară. Refuzurile: 
 
 Probele: `test/unit/cote.ordine.test.ts` (6, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4u.py`.
+
+## Felia 10.4↑v (10.12): cifrele care s-ar suprapune (§3, al patrulea punct; răspunsul 5a)
+
+Pur, în `src/model/cifreSuprapuse.ts` (`mutariCifre`): în ordinea cotelor foii, cutia fiecărei cifre (lățimea
+`latimeText`, înălțimea cifrei, cu un gol de 0,15 × înălțimea de jur împrejur) se pune lângă cele deja puse; o cifră a unei
+cote liniare care s-ar suprapune peste una (axe separatoare, pe dreptunghiurile rotite) se mută pe linia ei, în sensul
+citirii, cu pași de o jumătate de înălțime, întâi spre +, apoi spre −, cel mai puțin, cel mult jumătate din lungimea liniei
+plus lățimea cifrei. Raza, diametrul, unghiul și lungimea nu se mută, dar țin locul pentru celelalte; una fără loc rămâne,
+și ține locul. `desenCota` primește `mutare` (mm, în sensul citirii): cifra se mută, iar întreruperea liniei („în linie”) o
+urmează. Pe pânză, după stilul de pe ecran; în export (și „Fă desen din cotă”), după stilul în mm: cutiile au alte mărimi,
+deci mutările pot fi altele, fiecare după mărimea cifrelor ei. Fără suprapuneri, desenul de dinainte, octet cu octet:
+corpusul exportului 2D iese identic.
+
+Probele: `test/unit/cote.cifre.test.ts` (7), `test/unit/cote.export.test.ts` (+1), `test/e2e/cote.serie.spec.ts` (+1).
+Otrăvurile: `test/otravuri/10.4v.py`. Cu ea, §3 e întreg.
+
+## Felia 10.4↑w (10.12): numele felului, în fața sfatului (§6)
+
+Varianta a doua a lui §6: bara uneltei nu mai are loc la 1280 px cu fontul lat (proba barei, `cote.bara.spec.ts`), deci
+numele felului ales stă la începutul sfatului, „{nume}: {sfat}” (`editare.cote.sfat.cu-nume`, numele în
+`editare.cote.nume.*`, aceleași ca în titlurile butoanelor). Un motiv (un refuz, „Între foi…”) se arată cum e.
+
+Proba: `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4w.py`.
+
+## Felia 10.4↑x (10.12): aria și perimetrul în Măsoară (§5)
+
+În Măsoară, un clic liber (fără nicio lipire, ori doar pe grilă; nu pe o latură sau o curbă; fără Alt), cu nicio măsură
+începută, în interiorul unei forme închise arată aria regiunii ei (contururile închise ale piesei, citite par-impar: fiecare
+cu semnul după câte alte contururi îl cuprind), perimetrul (suma tuturor contururilor închise, cu ale găurilor) și cutia, cu
+„Copiază”. Dintre mai multe piese care cuprind punctul, cea cu aria cea mai mică. Pur în `src/model/masuraForma.ts`; aria
+scrisă cu `scrieArie` (în pătratul unității cifrelor, cu unitatea mereu). **Alt** păstrează clicul liber ca prim punct al
+unei măsuri. **Lungimea unei căi deschise nu intră aici:** un clic pe o cale începe deja o măsură din ea, iar lungimea o dă
+„Cotează lungimea conturului” (felia 10.4↑e-2).
+
+Probele: `test/unit/cote.arie.test.ts` (7, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4x.py`, 9 / 9 (trei scăpate la prima rulare: piesele suprapuse, o cale deschisă în piesă,
+contururile în altă ordine; prinse după probele întărite).

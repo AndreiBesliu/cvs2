@@ -211,3 +211,62 @@ test('10.4↑u (ADR 0331 §3): Shift + clic alege mai multe cote; Depărtează l
   await page.keyboard.up('Shift');
   await expect(page.getByTestId('cota-ordine')).toHaveCount(0);
 });
+
+test('10.4↑v (ADR 0331 §3): două cote cu cifrele pe același loc: a doua cifră se mută pe linie, fără să se atingă', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-orizontala').click();
+  for (let k = 0; k < 2; k++) {
+    await clic(page, { x: 20, y: 80 });
+    await clic(page, { x: 120, y: 80 });
+    await clic(page, { x: 70, y: 95 });
+    await expect(cote(page)).toHaveCount(k + 1);
+  }
+  await page.keyboard.press('Escape');
+  const cutie = async (k: number) => {
+    const b = await cote(page).nth(k).locator('text').boundingBox();
+    if (!b) throw new Error(`cifra ${k} n-are cutie`);
+    return b;
+  };
+  const a = await cutie(0), b = await cutie(1);
+  // Pe același rând, una lângă alta: cutiile nu se ating pe orizontală.
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(a.x + a.width <= b.x || b.x + b.width <= a.x).toBe(true);
+  // Liniile, una peste alta: nicio linie nu s-a mutat.
+  expect(Math.abs((await yLinie(page, 1)) - (await yLinie(page, 0)))).toBeLessThan(0.01);
+});
+
+test('10.4↑w (ADR 0331 §6): sfatul începe cu numele felului ales; un motiv rămâne cum e', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  const sfat = page.getByTestId('cote-sfat');
+  await expect(sfat).toHaveText(/^Automată: Alege primul punct/);
+  await page.getByTestId('cote-fel-orizontala').click();
+  await expect(sfat).toHaveText(/^Orizontală: Alege primul punct/);
+  await page.getByTestId('cote-fel-baza').click();
+  await expect(sfat).toHaveText(/^Linie de bază: /);
+  await page.getByTestId('cote-fel-masoara').click();
+  await expect(sfat).toHaveText(/^Măsoară: Clic pe două puncte/);
+});
+
+test('10.4↑x (ADR 0331 §5): Măsoară, clic liber într-o formă: aria, perimetrul și cutia; cu Alt, o măsură obișnuită', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-masoara').click();
+  await clic(page, { x: 40, y: 40 });
+  const cip = page.getByTestId('masura-forma');
+  await expect(cip).toContainText('Aria 6000 mm² · perimetrul 320 mm · cutia 100 × 60 mm');
+  await expect(page.getByTestId('masura-linie')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(cip).toHaveCount(0);
+  // Cu Alt, același clic pune primul punct al unei măsuri, nu aria.
+  await page.keyboard.down('Alt');
+  await clic(page, { x: 40, y: 40 });
+  await page.keyboard.up('Alt');
+  await expect(cip).toHaveCount(0);
+  await expect(page.getByTestId('masura-linie')).toHaveCount(1);
+  // În afara formei: tot o măsură obișnuită.
+  await page.keyboard.press('Escape');
+  await clic(page, { x: 200, y: 150 });
+  await expect(cip).toHaveCount(0);
+});

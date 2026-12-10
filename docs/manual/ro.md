@@ -1551,11 +1551,22 @@ unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aib
 lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
+**Sfatul de jos** începe cu numele felului ales („Orizontală: Alege primul punct…”), ca să știi ce cotă pui fără să cauți
+iconița aprinsă.
+
+**Aria unei forme:** în Măsoară, un clic liber (nu pe un punct, o latură sau o curbă) în interiorul unei forme închise
+arată aria ei (fără găuri), perimetrul (cu găurile) și cutia, cu **Copiază**; Esc o șterge. Cu **Alt**, același clic pune
+primul punct al unei măsuri obișnuite. Lungimea unei căi deschise o dă **Cotează lungimea conturului**, din clic dreapta.
+
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
 și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează
 cotele** (doar paralele) le așază una după alta, de la formă în afară, la pasul liniilor de bază (două înălțimi de cifră),
 cea mai apropiată de formă rămânând pe loc. Fiecare e un pas de anulare.
+
+**Cifrele care s-ar suprapune** se mută singure pe linia lor, una lângă alta (doar la cotele orizontale, verticale și
+aliniate), pe pânză și în export; liniile rămân unde sunt, iar în desen nu se schimbă nimic. Când nu e loc pe linie,
+cifra rămâne pe loc.
 
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la
