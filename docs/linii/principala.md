@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **10.12, 07:15: unirile 195–199 în `main`** (cotele t, u, v, w, x; `3150dc96`), pe test. Din ADR 0331 rămâne §4 (v44,
+  după v43). Lotul frezelor (vârful `41bd0d17`, ADR 0395 propus) așteaptă recenziile; la unire, conflictele din
+  fișierele generate le rezolvă sesiunea principală.
 - **10.12, 01:30: unirile 191–194 în `main`** (cotele p, q, r, s, s-2; `3b98a141`); 191–193 pe test, 194 în drum. Lotul
   frezelor (vârful `0818d3ac`) tot așteaptă recenziile. Feliile cotelor intră pe porți, cu recenzia datorată după
   ridicarea limitei: o-3, p+q, r, s, s-2.

@@ -20651,3 +20651,12 @@ vigoare).
 
 - `masuraForma` (pur), `scrieArie`; clicul liber într-o formă (fără Alt, nu pe latură). Proba unghiului dintre laturi a prins
   întâi clicul pe latură luat drept clic liber.
+
+## 2026-12-10 — Sesiunea principală: unirile 195–199 (Model: Claude Opus 5.5)
+
+**Prompt:** „unește ce se poate” (ordinul în vigoare).
+**Started:** 10.12, 02:40. **Completed:** 10.12, 07:15.
+
+- **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
+  probele de fum bune.
+- Recenziile, tot oprite de limita contului API.

@@ -2254,6 +2254,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `10.4r` 13 / 13, `10.4s` 11 / 11. Documentul rămâne v42; nimic pe server; programul, neatins. **Urmează pe linie:** §3
   (ordinea cotelor), §5 (aria și perimetrul în Măsoară), §6 (numele felului în bară), apoi §4 (cotele de poziție și
   „Cotează găurile”, cu v44). Recenziile lor, după ridicarea limitei API.
+  **10.4↑t, u, v, w, x** gata pe 10.12, pe aceeași linie, unite în `main` pe 10.12 (`b684c677`, `8c03ecf5`, `512ed365`,
+  `fb531f3a`, `3150dc96`; PR-urile `#179`–`#183`), fiecare pe porțile liniei. **t, u, v (§3, ordinea cotelor):**
+  „Cotează selecția” sare cotele care există deja (același fel, aceleași capete, în orice ordine; fără nimic nou,
+  „Piesele alese au deja cotele lor.”); cu Shift + clic se aleg mai multe cote, iar în panou „Aliniază” le pune pe linia
+  primei și „Depărtează” le așază la un pas una de alta, spre afară (butoanele în panou, nu în meniul de clic dreapta:
+  abaterea, scrisă în ADR); cifrele care s-ar suprapune se mută de-a lungul liniei lor, pe pânză și în export (5a), cu
+  corpusul exportului 2D octet cu octet ca înainte. **w (§6):** sfatul uneltei Cote începe cu numele felului
+  („Orizontală: alege primul punct”). **x (§5):** în Măsoară, un clic liber într-o formă închisă arată aria (fără
+  găuri), perimetrul (cu găuri) și cutia, cu „Copiază”; cea mai mică piesă care cuprinde punctul; cu Alt, clicul rămâne
+  primul punct al unei măsuri. Otrăvurile `10.4t` 7 / 7, `10.4u` 11 / 11, `10.4v` 9 / 9, `10.4w` 3 / 3, `10.4x` 9 / 9.
+  Documentul rămâne v42; nimic pe server. **Din ADR 0331 rămâne §4** (cotele de poziție și „Cotează găurile”): partea
+  pură e pe `wip/10.4-cote-y` (zero-ul ales e al doilea punct al cotei, `puncte: [punct, zero?]`; fără el, originea
+  foii); schema (v44) se scrie după ce v43 al frezelor intră în `main`.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -3114,6 +3127,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 10.12.2026, dimineața (unirile 195–199 din cloud): **cotele 10.4↑t, u, v, w și x, unite în `main`**, fiecare pe
+  porțile liniei (diferența față de commit-ul probat, doar documente); 194–199 pe test (`c361112a`, `b684c677`,
+  `3150dc96`), probele de fum bune. Cu ele, din ADR 0331 au rămas doar părțile lui §4 care ating documentul (v44), care
+  așteaptă v43 în `main`. **Lotul frezelor** (vârful `41bd0d17`, porțile verzi pe `0a239e63`) tot așteaptă recenziile:
+  proba de la 01:2x a dat iar de limita contului API. Linia frezelor nu mai aduce `main` doar pentru fișierele generate
+  (`roadmap.en.json`, `catalogControale.ts`): le rezolvă sesiunea principală la unire. **ADR 0395 propus** pe ramura
+  frezelor (ocolirea mandrinei, pe relief și pe model, fără schemă), cu cinci întrebări la owner; feliile 21.D↑a–d mișcă
+  mașina, deci așteaptă cuvântul lui. **La owner:** ridicarea limitei API; cele cinci întrebări din ADR 0395 (recomandat
+  1a–5a); întrebarea 7 din ADR 0394; restul listei, neschimbat.
 - 10.12.2026, noaptea (unirile 191–194 din cloud): **cotele 10.4↑p, q, r, s și s-2, unite în `main`**, fiecare pe
   porțile liniei (`main` era strămoșul fiecărui commit raportat, deci arborele unirii e cel probat); 191–193 pe test, cu
   probele de fum bune; 194 (`3b98a141`) pleacă după completul lui. **ADR 0331 acceptat cu 1a–5a** („mergem cu
