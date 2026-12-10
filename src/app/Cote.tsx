@@ -44,6 +44,7 @@ import { cotaLungimeLa } from '../model/coteLungime.ts';
 import { conducere, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
+import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
@@ -180,12 +181,12 @@ function textCamp(v: number | null, unitate: keyof typeof MM_UNITATE, virgula: b
 }
 
 /** Desenul unei cote cu punctele ei citite, după setări (stilul și scrierea cifrelor, cu prefixul razei și al diametrului). */
-function deseneaza(c: Cota, puncte: readonly PunctCota[], stil: StilCota, format: FormatCifre, lume: ReadonlyMap<string, ElementLume>): Desenata {
+function deseneaza(c: Cota, puncte: readonly PunctCota[], stil: StilCota, format: FormatCifre, lume: ReadonlyMap<string, ElementLume>, mutare = 0): Desenata {
   const p = puncte.map((x) => x.p);
   // Lungimea (felia 10.4↑e-2) se citește din conturul formei; celelalte, din puncte.
   const valoare = masuraCota(c, puncte, lume);
   const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, format));
-  const desen = desenCota(c, p, stil, text, lungimeCota(c, lume)?.curba ?? false);
+  const desen = desenCota(c, p, stil, text, lungimeCota(c, lume)?.curba ?? false, mutare);
   return { cota: c, puncte, desen, text, valoare, dezlegata: puncte.some((x) => x.stare === 'dezlegata') };
 }
 
@@ -393,8 +394,16 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const cote = useMemo(() => foaie?.cote ?? [], [foaie]);
   const lume = useMemo(() => indexLume(doc, indexFoaie), [doc, indexFoaie]);
   // Toate cotele foii, desenate (lista și panoul le citesc și când nu se văd pe pânză).
-  const toate = useMemo(() => cote.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))
-    .map((c) => deseneaza(c, (c.puncte ?? []).map((a) => punctAncora(a, lume)), stil, format, lume)), [cote, lume, stil, format]);
+  // Cifrele care s-ar suprapune se mută pe linia lor (ADR 0331 §3, felia 10.4↑v), după stilul de pe pânză.
+  const toate = useMemo(() => {
+    const d = cote.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))
+      .map((c) => deseneaza(c, (c.puncte ?? []).map((a) => punctAncora(a, lume)), stil, format, lume));
+    const mutari = mutariCifre(d.map((x) => ({ id: x.cota.id, liniara: cotaLiniara(x.cota.fel), dc: x.desen, text: x.text })));
+    return mutari.size === 0 ? d : d.map((x) => {
+      const m = mutari.get(x.cota.id);
+      return m === undefined ? x : deseneaza(x.cota, x.puncte, stil, format, lume, m);
+    });
+  }, [cote, lume, stil, format]);
   // Ascunse din Setări („Cotele pe pânză”, „Arată cotele”) sau de ochiul listei, pe foaia lor, cotele nu se desenează și nu se
   // aleg; cu unealta Cote, se văd oricum.
   const ascunse = useAscunse();

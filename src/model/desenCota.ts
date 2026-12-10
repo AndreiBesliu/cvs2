@@ -117,13 +117,15 @@ export const latimeText = (text: string, h: number): number => [...text].length 
  * întreruptă cât cifra, cu câte 0,3 × înălțimea de o parte și de alta) sau mereu orizontală (lângă `m`, de partea normalei
  * care urcă, ori spre stânga la o linie verticală). Comună cotelor liniare, razei și diametrului.
  */
-function textPeLinie(m: Punct, u: Punct, linie: Bucata, text: string, s: StilCota): { readonly bucati: Bucata[]; readonly text: DesenCota['text'] } {
+function textPeLinie(m0: Punct, u: Punct, linie: Bucata, text: string, s: StilCota, mutare = 0): { readonly bucati: Bucata[]; readonly text: DesenCota['text'] } {
   const n = { x: -u.y, y: u.x };
   let unghi = (Math.atan2(u.y, u.x) * 180) / Math.PI;
   if (unghi > 90 + 1e-9) unghi -= 180;
   else if (unghi <= -90 + 1e-9) unghi += 180;
   if (Math.abs(unghi) < 1e-12) unghi = 0;
   const r = (unghi * Math.PI) / 180, citire = { x: Math.cos(r), y: Math.sin(r) }, sus = { x: -Math.sin(r), y: Math.cos(r) };
+  // Cifra mutată pe linie, în sensul citirii (felia 10.4↑v: cifrele care s-ar suprapune); întreruperea liniei o urmează.
+  const m = plus(m0, citire, mutare);
   const h = s.inaltime, gol = 0.3 * h;
   let bucati: Bucata[] = [linie];
   let pText: Punct;
@@ -154,7 +156,7 @@ function textPeLinie(m: Punct, u: Punct, linie: Bucata, text: string, s: StilCot
  * Desenul cotei liniare, sau null (aliniata între două puncte identice). `text` e cifra scrisă (lățimea ei întrerupe linia
  * când stă în linie și o așază când e mereu orizontală).
  */
-export function desenLiniar(fel: FelLiniar, a: Punct, b: Punct, d: number, s: StilCota, text = ''): DesenCota | null {
+export function desenLiniar(fel: FelLiniar, a: Punct, b: Punct, d: number, s: StilCota, text = '', mutare = 0): DesenCota | null {
   const dir = directii(fel, a, b);
   if (!dir) return null;
   const { u, n } = dir;
@@ -188,7 +190,7 @@ export function desenLiniar(fel: FelLiniar, a: Punct, b: Punct, d: number, s: St
   } else if (s.capete === 'punct') {
     capete = [fa, fb].map((f): CapatDesen => ({ fel: 'punct', centru: f, raza: s.capat / 4 }));
   }
-  const t = textPeLinie({ x: (fa.x + fb.x) / 2, y: (fa.y + fb.y) / 2 }, u, linie, text, s);
+  const t = textPeLinie({ x: (fa.x + fb.x) / 2, y: (fa.y + fb.y) / 2 }, u, linie, text, s, mutare);
   return { picioare: [fa, fb], linie, bucati: t.bucati, arc: null, arce: [], extensii, capete, text: t.text };
 }
 
@@ -405,14 +407,15 @@ export function caleArc(a: ArcDesen, sx: (x: number) => number, sy: (y: number) 
 
 /**
  * Desenul oricărei cote cunoscute, după felul ei, cu punctele citite; null pentru un fel necunoscut sau fără desen. La lungime,
- * `arc` cere simbolul arcului (latura e curbă).
+ * `arc` cere simbolul arcului (latura e curbă). `mutare` (mm, felia 10.4↑v) mută cifra unei cote liniare pe linia ei, în
+ * sensul citirii.
  */
-export function desenCota(c: Cota, p: readonly Punct[], s: StilCota, text = '', arc = false): DesenCota | null {
+export function desenCota(c: Cota, p: readonly Punct[], s: StilCota, text = '', arc = false, mutare = 0): DesenCota | null {
   const [a, b] = p;
   // Lungimea (felia 10.4↑e-2): un singur capăt; `arc` pune simbolul arcului (latura curbă, citită din lume de apelant).
   if (c.fel === 'lungime') return a && p.length === 1 && c.linie ? desenLungime(a, c.linie.d, typeof c.linie.u === 'number' ? c.linie.u : 45, s, text, arc) : null;
   if (!a || !b || !c.linie) return null;
-  if (c.fel === 'orizontala' || c.fel === 'verticala' || c.fel === 'aliniata') return p.length === 2 ? desenLiniar(c.fel, a, b, c.linie.d, s, text) : null;
+  if (c.fel === 'orizontala' || c.fel === 'verticala' || c.fel === 'aliniata') return p.length === 2 ? desenLiniar(c.fel, a, b, c.linie.d, s, text, mutare) : null;
   if (c.fel === 'raza' || c.fel === 'diametru') return p.length === 2 ? desenRadial(c.fel, a, b, c.linie.d, s, text) : null;
   if (c.fel === 'unghi') return p.length === 3 || p.length === 4 ? desenUnghi(p, c.linie.d, c.linie.s1 ?? 1, c.linie.s2 ?? 1, s, text) : null;
   return null;

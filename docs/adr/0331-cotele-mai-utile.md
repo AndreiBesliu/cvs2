@@ -206,3 +206,18 @@ dar niciodată mai înăuntru decât capătul ei cel mai dinafară. Refuzurile: 
 
 Probele: `test/unit/cote.ordine.test.ts` (6, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4u.py`.
+
+## Felia 10.4↑v (10.12): cifrele care s-ar suprapune (§3, al patrulea punct; răspunsul 5a)
+
+Pur, în `src/model/cifreSuprapuse.ts` (`mutariCifre`): în ordinea cotelor foii, cutia fiecărei cifre (lățimea
+`latimeText`, înălțimea cifrei, cu un gol de 0,15 × înălțimea de jur împrejur) se pune lângă cele deja puse; o cifră a unei
+cote liniare care s-ar suprapune peste una (axe separatoare, pe dreptunghiurile rotite) se mută pe linia ei, în sensul
+citirii, cu pași de o jumătate de înălțime, întâi spre +, apoi spre −, cel mai puțin, cel mult jumătate din lungimea liniei
+plus lățimea cifrei. Raza, diametrul, unghiul și lungimea nu se mută, dar țin locul pentru celelalte; una fără loc rămâne,
+și ține locul. `desenCota` primește `mutare` (mm, în sensul citirii): cifra se mută, iar întreruperea liniei („în linie”) o
+urmează. Pe pânză, după stilul de pe ecran; în export (și „Fă desen din cotă”), după stilul în mm: cutiile au alte mărimi,
+deci mutările pot fi altele, fiecare după mărimea cifrelor ei. Fără suprapuneri, desenul de dinainte, octet cu octet:
+corpusul exportului 2D iese identic.
+
+Probele: `test/unit/cote.cifre.test.ts` (7), `test/unit/cote.export.test.ts` (+1), `test/e2e/cote.serie.spec.ts` (+1).
+Otrăvurile: `test/otravuri/10.4v.py`. Cu ea, §3 e întreg.

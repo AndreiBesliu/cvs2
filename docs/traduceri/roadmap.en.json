@@ -893,6 +893,10 @@
       "ro": "Reparațiile din verificarea vectorilor, aduse din etapa 10",
       "en": "The repairs in the vector check, brought forward from stage 10"
     },
+    "1e4c75cb5909a208": {
+      "ro": "**Cifrele care s-ar suprapune se mută pe linia lor** (ADR 0331 §3, al patrulea punct; răspunsul 5a: pe pânză și în export). În ordinea cotelor, cifra unei cote liniare care s-ar suprapune peste una deja pusă se mută pe linie, cât mai puțin; întreruperea liniei o urmează; raza, diametrul, unghiul și lungimea rămân, dar țin locul. Pur în `src/model/cifreSuprapuse.ts`; `desenCota` primește `mutare`. Fără suprapuneri, același desen, octet cu octet (corpusul exportului 2D, identic). Cu ea, §3 e întreg. Manualul, în ambele limbi. **Probele:** `cote.cifre.test.ts` (7), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4v.py`. **Mărimea:** în bucata cotelor și în export; pornirea neatinsă.",
+      "en": "**Figures that would overlap move along their line** (ADR 0331 §3, fourth point; answer 5a: on the canvas and in the export). In the order of the dimensions, the figure of a linear dimension that would overlap one already placed moves along its line, as little as possible; the line break follows it; radius, diameter, angle and length stay, but hold their place. Pure in `src/model/cifreSuprapuse.ts`; `desenCota` takes `mutare`. Without overlaps, the same drawing, byte for byte (the 2D export corpus, identical). With it, §3 is complete. The manual, in both languages. **Tests:** `cote.cifre.test.ts` (7), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4v.py`. **Size:** in the dimensions chunk and the export; startup untouched."
+    },
     "1e6adc373cc89618": {
       "ro": "3.Ck-1 (placa turnantă, ADR 0284)",
       "en": "3.Ck-1 (the turntable, ADR 0284)"
@@ -2184,6 +2188,10 @@
     "4a1a5161bfa63d5b": {
       "ro": "Reparațiile recenziei lui 29.A↑f-1 + f-2",
       "en": "The fixes from the review of 29.A↑f-1 + f-2"
+    },
+    "4a284e1d70afc121": {
+      "ro": "Cifrele care s-ar suprapune se mută pe linia lor",
+      "en": "Figures that would overlap move along their line"
     },
     "4a32e0700066d59e": {
       "ro": "Catalogul de freze în „Frezele mele”",
