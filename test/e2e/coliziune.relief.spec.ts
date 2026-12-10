@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { deschideMeniulContului } from './ajutor-panza.ts';
 import { importaRelief, rolFinisare } from './ajutor-relief.ts';
@@ -30,8 +31,8 @@ async function bilaScurta(page: Page): Promise<void> {
   await expect(f).toHaveCount(0);
 }
 
-test('pe relief, atingerea mandrinei oprește exportul fără „Exportă oricum”; tăișul nu mai refuză', async ({ page }) => {
-  test.setTimeout(60_000); // relieful, finisarea și judecata coliziunii, în workerul CAM (ca finisare.spec.ts)
+/** Relieful cu finisarea pe bila scurtă, exportat până la refuzul coliziunii: blocul ei și butonul Exportă. */
+async function panaLaRefuz(page: Page): Promise<{ bloc: ReturnType<Page['getByTestId']>; exporta: ReturnType<Page['locator']> }> {
   await page.goto('/');
   await importaRelief(page);
   await rolFinisare(page);
@@ -50,7 +51,16 @@ test('pe relief, atingerea mandrinei oprește exportul fără „Exportă oricum
   const bloc = page.getByTestId('coliziune');
   await expect(bloc).toBeVisible({ timeout: 30_000 });
   await expect(bloc.locator('[data-coliziune][data-trei-d]').first()).toBeVisible();
-  await expect(bloc).toContainText('Pe relief și pe model, lemnul e chiar cel din proiect: exportul nu poate trece.');
+  return { bloc, exporta };
+}
+
+test('pe relief, atingerea mandrinei oprește exportul fără „Exportă oricum”; tăișul nu mai refuză', async ({ page }) => {
+  test.setTimeout(60_000); // relieful, finisarea și judecata coliziunii, în workerul CAM (ca finisare.spec.ts)
+  const { bloc, exporta } = await panaLaRefuz(page);
+  await expect(bloc).toContainText('Pe relief și pe model, lemnul e chiar cel din proiect: așa, exportul nu poate trece.');
+  await expect(bloc.locator('[data-buton="ocoleste"]')).toHaveText('Ocolește (lasă lemn)');
+  // „Du-mă la …” și pe finisarea reliefului (rândurile ei nu sunt printre operațiile 2D ale ferestrei).
+  await expect(bloc.locator('[data-du-coliziune]')).toHaveText(/^Du-mă la .+/u);
   // Ce ar ajunge (ADR 0395 §6): pe freza atinsă, cât s-o scoți în plus sau cât de lung ar trebui tăișul.
   const propuneri = bloc.locator('[data-propuneri] li');
   await expect(propuneri).toHaveCount(1);
@@ -58,5 +68,31 @@ test('pe relief, atingerea mandrinei oprește exportul fără „Exportă oricum
   await expect(bloc.locator('[data-camp="confirma-coliziune"]')).toHaveCount(0);
   await expect(exporta).toBeDisabled();
   await expect(page.getByText(/tăișul de 3\.5 mm/u)).toHaveCount(0);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('„Ocolește (lasă lemn)” (ADR 0395): programul ridicat se descarcă, cu linia ocolirii în antet și locurile în Rezultat', async ({ page }) => {
+  test.setTimeout(90_000); // relieful, finisarea, judecata, apoi ocolirea și judecata din nou, în workerul CAM
+  const { bloc } = await panaLaRefuz(page);
+  const descarcare = page.waitForEvent('download');
+  await bloc.locator('[data-buton="ocoleste"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  await expect(page.getByTestId('coliziune')).toHaveCount(0);
+  // Antetul spune ocolirea, iar Rezultat, fiecare loc (freza, ce atingea, cât urcă), cu „Du-mă la …” la finisare.
+  const linie = text.split('\n').find((l) => l.startsWith('(ocolire: '));
+  expect(linie).toMatch(/^\((ocolire: \d+ (loc|locuri|de locuri), cel mult \d+\.\d{3} mm)\)$/u);
+  const locuri = page.locator('[data-rezultat="ocolite"] li');
+  await expect(locuri.first()).toBeVisible();
+  const n = await locuri.count();
+  expect(linie).toContain(n === 1 ? '1 loc,' : `${n} `);
+  await expect(locuri.first()).toHaveText(/T\d+ \((mandrina|coada|motorul)[^)]*\): urcă cu [\d,]+ mm, la X [\d,]+, Y [\d,]+/u);
+  // Ridicarea cea mai mare din listă e cea din antet.
+  const ridicari = await locuri.evaluateAll((li) => li.map((e) => Number(e.getAttribute('data-ridicare'))));
+  expect(linie).toContain(`cel mult ${Math.max(...ridicari).toFixed(3)} mm`);
+  const du = locuri.first().locator('[data-du-ocolit]');
+  await expect(du).toBeVisible();
+  // Butonul duce la fișa finisării, cu focusul pe titlul ei.
+  await du.click();
+  await expect(page.locator('[data-fisa="op"][data-fel="finisare"] > h3')).toBeFocused();
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

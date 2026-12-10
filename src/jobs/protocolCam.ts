@@ -5,6 +5,9 @@
  */
 import type { MasinaColiziune } from '../model/mandrina.ts';
 import type { AtingereSim } from '../sim/coliziune.ts';
+import type { LocOcolit } from '../sim/ocolire.ts';
+
+export type { LocOcolit };
 import type { IesireFoaie } from '../cam/iesire.ts';
 import type { CoteRelief } from '../cam/job.ts';
 import type { CerereCote, FrezaFinisare } from '../cam/reliefFinisare.ts';
@@ -100,6 +103,12 @@ export type ParametriExport = {
    * cele calculate acum și niciuna nu e pe relief sau pe model.
    */
   readonly confirmareColiziuni?: readonly Coliziune[];
+  /**
+   * „Ocolește (lasă lemn)” (ADR 0395 §4, felia 21.D↑c): atingerile pe care omul le-a văzut când a cerut ocolirea, așa cum le-a
+   * primit. Doar dacă sunt exact cele calculate acum, operațiile pe relief și pe model se ridică cât lipsește (`ocoleste`), iar
+   * programul ocolit se judecă din nou. Atingerile 2D rămase trec doar cu `confirmareColiziuni` pe lista lor nouă.
+   */
+  readonly ocolire?: readonly Coliziune[];
 };
 
 /**
@@ -199,6 +208,8 @@ export type RaspunsExport =
     readonly simulare: ProgramSimulat; readonly foaie: FoaieCam;
     /** Proba urechilor (felia 11.3↑c): părțile cu urechi care se desprind de foaie; gol fără ele, sau fără simulare. */
     readonly desprinse: readonly ParteDesprinsa[];
+    /** Locurile ocolite (ADR 0395 §5), când exportul a fost ocolit; lipsă altfel. */
+    readonly ocolite?: readonly LocOcolit[];
   }
   | { readonly ok: false; readonly motiv: string }
   /** Freza iese din foaie și omul n-a confirmat încă exact ieșirea asta: nu se scrie nimic. */
@@ -207,7 +218,11 @@ export type RaspunsExport =
    * Coada, mandrina sau motorul ar atinge lemnul (ADR 0392 §3): nu se scrie nimic. `confirmabil`: toate atingerile sunt pe 2D,
    * deci „Exportă oricum” e îngăduit (cu aceeași listă trimisă înapoi).
    */
-  | { readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean };
+  | {
+    readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean;
+    /** Lista e a programului ocolit (ADR 0395, felia 21.D↑c): au rămas doar atingeri 2D, de confirmat cu „Exportă oricum”. */
+    readonly ocolita?: boolean;
+  };
 
 /** Traseul (ADR 0038 §2), cu centrele urechilor „unde ține” (ADR 0211, b), în lume: semnele lor de pe pânză. */
 export type RaspunsTraseu =

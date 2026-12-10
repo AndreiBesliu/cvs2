@@ -2634,7 +2634,13 @@ touches, how many millimetres further to stick it out of the collet (for the col
 cutting length should be (for the shank), rounded up to a tenth, on the wood in the project. A bit that sticks out further, a
 shallower depth or a collet
 measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
-for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Instead, on a relief or a
+model, **Go around (leave wood)** raises the finishing and roughing exactly as much as is missing, only where it would touch,
+then judges the raised program again and writes it: wood is left above the model there, at most as much as the rise, and a pass
+after a rise never goes down more than the step on the wood left. The program header says so (“(ocolire: 3 locuri, cel mult
+6.000 mm)”), and in the Result, **Places gone around** lists each place (the operation, the bit, what touched, how much it
+rises, where and over how much path), with “Take me to …”. If 2D touches remain on the same sheet, the window shows them after
+going around and they go through with **Export anyway**. Also on a relief or a model,
 with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
 appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
 the depth, as long as nothing touches. A bit without a stick-out is not judged.

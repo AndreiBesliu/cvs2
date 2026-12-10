@@ -184,6 +184,41 @@ test('ieșirea confirmată: exact cele două linii ale contractului, după comen
   assert.equal(r.linii, fara.filter((l) => l !== '').length + 2);
 });
 
+test('ocolirea (ADR 0395 §4): o linie în antet, după comentariul sculei (și după ieșire); fără ea, antetul nu se schimbă', () => {
+  const p = program([{ tip: 'rapida', la: { X: 20, Y: 20 } }, { tip: 'taiere', la: { Z: -3 }, avans: 300 }]);
+  const fara = text(p).split('\n');
+  const linie = (locuri: number, maxim: number, iesire = false): string[] => {
+    const r = posteaza(p, montaj('stanga-jos'), GRBL_11, {
+      ...OPT, ocolire: { locuri, maxim }, ...(iesire ? { iesireConfirmata: { stanga: 1, dreapta: 0, jos: 0, sus: 0 } } : {}),
+    });
+    assert.ok(r.ok, r.ok ? '' : r.motiv);
+    return r.ok ? r.text.split('\n') : [];
+  };
+  const cu = linie(3, 6);
+  const i = cu.findIndex((l) => l.startsWith('(scula '));
+  assert.equal(cu[i + 1], '(ocolire: 3 locuri, cel mult 6.000 mm)');
+  assert.equal(cu[i + 2], 'G90 G17 G21 G94');
+  assert.equal(cu.length, fara.length + 1);
+  // Numărul, cu pluralul limbii (ca în fereastră): 1 loc, 2–19 locuri, 20 de locuri; ridicarea cu 3 zecimale.
+  const la = (l: string[]): string => l[l.findIndex((x) => x.startsWith('(scula ')) + 1]!;
+  assert.equal(la(linie(1, 0.5)), '(ocolire: 1 loc, cel mult 0.500 mm)');
+  assert.equal(la(linie(20, 12.345)), '(ocolire: 20 de locuri, cel mult 12.345 mm)');
+  assert.equal(la(linie(101, 1)), '(ocolire: 101 locuri, cel mult 1.000 mm)');
+  // Cu ieșirea confirmată: întâi cele două linii ale ieșirii, apoi ocolirea.
+  const amandoua = linie(2, 3, true);
+  const j = amandoua.findIndex((l) => l.startsWith('(scula '));
+  assert.deepEqual(amandoua.slice(j + 1, j + 4).map((l) => l.slice(0, 10)), ['(CONFIRMAT', '(iesire mm', '(ocolire: ']);
+  // Fără ocolire: nicio linie (fișierele de aur rămân octet cu octet).
+  assert.ok(!fara.some((l) => l.includes('ocolire')));
+});
+
+test('ocolirea: un număr de locuri care nu e întreg pozitiv, sau o ridicare care nu e pozitivă și finită, e refuzat', () => {
+  const p = program([{ tip: 'rapida', la: { X: 20, Y: 20 } }]);
+  for (const [locuri, maxim] of [[0, 1], [1.5, 1], [-1, 1], [1, 0], [1, -1], [1, Number.NaN], [1, Number.POSITIVE_INFINITY]] as const) {
+    assert.equal(posteaza(p, montaj('stanga-jos'), GRBL_11, { ...OPT, ocolire: { locuri, maxim } }).ok, false, `${locuri} ${maxim}`);
+  }
+});
+
 test('ieșirea confirmată: o valoare negativă sau nefinită e refuzată, iar o linie care n-ar încăpea nu se taie în tăcere', () => {
   const p = program([{ tip: 'rapida', la: { X: 20, Y: 20 } }]);
   for (const v of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {

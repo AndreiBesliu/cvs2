@@ -29,8 +29,9 @@ import { potrivireaDreapta } from '../sim/potrivireDreapta.ts';
 import { potrivireaTrepte } from '../sim/potrivireTrepte.ts';
 import { pregatesteProgram, type ProgramSimulat } from '../sim/program.ts';
 import { judecaColiziunea } from '../sim/coliziune.ts';
+import { ocoleste, type LocOcolit, type OperatieOcolita } from '../sim/ocolire.ts';
 import { frezeColiziune, frezeDocument, operatii3D, operatiiTaisExact } from '../model/frezeColiziune.ts';
-import { refuzTais } from '../cam/regimFreza.ts';
+import { refuzTais, regimFrezei } from '../cam/regimFreza.ts';
 import { restMinim } from '../cam/neajuns.ts';
 import type { MasinaColiziune } from '../model/mandrina.ts';
 import type { Program } from '../ir/ir.ts';
@@ -66,6 +67,41 @@ function coliziuniFoii(
   if (!r.judecata) return nejudecat;
   const treiD = operatii3D(doc);
   return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) })) };
+}
+
+/**
+ * Operațiile ocolite (ADR 0395 §3): finisarea și degroșarea pe relief și pe model, după cheia lor din etichete, cu pasul pe
+ * trecere (regula pasului, §2.3) și avansul de plonjare al frezei lor (coborârile adăugate), ca în lucrare.
+ */
+function operatiiOcolite(doc: Document, regim: Regim): Map<string, OperatieOcolita> {
+  const rez = new Map<string, OperatieOcolita>();
+  for (const p of doc.piese) {
+    for (const o of p.operatii) {
+      if (o.tip === 'finisare' || o.tip === 'degrosare') rez.set(`${p.id}/${o.id}`, { pas: o.pas, avansPlonjare: regimFrezei(o.scula, regim).avansPlonjare });
+    }
+  }
+  return rez;
+}
+
+/**
+ * Ocolirea cerută (ADR 0395 §1–§4, felia 21.D↑c): operațiile pe relief și pe model ridicate cât lipsește, apoi programul ocolit
+ * judecat din nou pe aceeași fereastră. Atingerile rămase sunt doar ale operațiilor 2D (ale celor 3D, cel mult un ulp al
+ * câmpului); o atingere 3D rămasă e o greșeală a ocolirii, deci exportul se oprește, nu scrie un program care atinge.
+ */
+function ocolesteFoaia(
+  doc: Document, program: Program, stoc: { readonly latime: number; readonly inaltime: number }, masina: MasinaColiziune, regim: Regim,
+): { readonly ok: true; readonly program: Program; readonly locuri: readonly LocOcolit[]; readonly ramase: readonly Coliziune[] } | { readonly ok: false; readonly motiv: string } {
+  const freze = frezeColiziune(doc);
+  const o = ocoleste({ foaie: stoc, program, freze, masina, operatii: operatiiOcolite(doc, regim) });
+  if (!o.ok) return { ok: false, motiv: `ocolirea: ${o.motiv}` };
+  const j = judecaColiziunea({ foaie: stoc, program: o.program, freze, masina, ...(o.fereastra ? { fereastra: o.fereastra } : {}) });
+  if (!j.judecata) return { ok: false, motiv: `ocolirea: programul ocolit nu se poate judeca (${j.motiv})` };
+  const treiD = operatii3D(doc);
+  const ramase = j.atingeri.filter((a) => a.maxima.lipsa > 1e-6)
+    .map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) }));
+  const r3 = ramase.find((c) => c.treiD);
+  if (r3) return { ok: false, motiv: `ocolirea n-a ajuns: pe ${r3.operatie ?? '?'}, ${r3.parte} tot atinge, cu ${r3.maxima.lipsa.toFixed(3)} mm` };
+  return { ok: true, program: o.program, locuri: o.locuri, ramase };
 }
 
 /** Confirmarea „Exportă oricum” trece doar pe exact atingerile calculate acum (aceleași locuri, aceleași lipsuri). */
@@ -176,16 +212,33 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     const peste = refuzTais(job.program, frezeDocument(doc));
     if (peste) return { ok: false, motiv: peste };
   }
-  if (coliziuni.length > 0) {
-    const confirmabil = coliziuni.every((c) => !c.treiD);
-    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {
-      return { ok: false, motiv: 'coada, mandrina sau motorul ar atinge lemnul', coliziuni, confirmabil };
+  // „Ocolește (lasă lemn)” (ADR 0395 §4): doar pe exact lista văzută și doar cu o atingere pe relief sau pe model; după ea,
+  // judecata e a programului ocolit, iar atingerile 2D rămase se confirmă pe lista lor nouă.
+  let program = job.program;
+  let ramase = coliziuni;
+  let ocolite: readonly LocOcolit[] = [];
+  if (p.masina && coliziuni.some((c) => c.treiD) && aceleasiColiziuni(p.ocolire, coliziuni)) {
+    const o = ocolesteFoaia(doc, job.program, foaie.stoc, p.masina, regim);
+    if (!o.ok) return o;
+    program = o.program;
+    ramase = o.ramase;
+    ocolite = o.locuri;
+  }
+  if (ramase.length > 0) {
+    const confirmabil = ramase.every((c) => !c.treiD);
+    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, ramase)) {
+      return {
+        ok: false, motiv: 'coada, mandrina sau motorul ar atinge lemnul', coliziuni: ramase, confirmabil,
+        ...(ocolite.length > 0 ? { ocolita: true } : {}),
+      };
     }
   }
   const contract = CONTRACTE[p.post ?? 'grbl-11'];
-  const e = await exporta(job.program, { foaie: foaie.stoc, origine: p.origine, z0: p.z0 }, contract, {
+  const maximOcolit = ocolite.reduce((m, l) => Math.max(m, l.ridicare), 0);
+  const e = await exporta(program, { foaie: foaie.stoc, origine: p.origine, z0: p.z0 }, contract, {
     asteptareAx: ASTEPTARE_AX, unitati: p.unitati ?? 'mm', ...(p.strategieScula ? { strategieScula: p.strategieScula } : {}),
     ...(iesire ? { iesireConfirmata: iesire.depasire } : {}), ...parcare,
+    ...(ocolite.length > 0 ? { ocolire: { locuri: ocolite.length, maxim: maximOcolit } } : {}),
   });
   if (!e.ok) return e;
   // Dopurile incrustațiilor (ADR 0170 §3): câte un program pe semifabricatul lui, cu originea în colțul ales și Z0 mereu pe fața
@@ -208,16 +261,18 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     dopuri.push({ element: d.element, program: ed.exportat, fisiere, semifabricat: d.semifabricat });
   }
   const { latime, inaltime, grosime } = foaie.stoc;
-  const simulare = pregatesteProgram(job.program, 0);
+  // Simularea, rezumatul și proba urechilor sunt ale programului scris (cel ocolit, cu lemnul lăsat, ADR 0395 §5).
+  const simulare = pregatesteProgram(program, 0);
   return {
     ok: true, program: e.exportat, fisiere: e.fisiere, dopuri, sender: contract.senderAplicatie,
     avertismente: [...job.avertismente, ...calculate.dopuri.flatMap((d) => d.avertismente)],
     // Cu fișiere separate, fiecare are scula lui; altfel, sculele programului, în ordinea în care se montează.
     rezumat: e.fisiere.length > 1
-      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(job.program), p.setariMasina, coduriBanca(job.program))))
-      : rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina, coduriBanca(job.program)),
+      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))
+      : rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program)),
     // Simularea (ADR 0047 §5) pornește pe firul principal după descărcare; mutările ei, de aici: IR-ul rămâne în worker.
     simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),
+    ...(ocolite.length > 0 ? { ocolite } : {}),
   };
 }
 

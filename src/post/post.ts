@@ -44,6 +44,12 @@ export type OptiuniPost = {
    * Postul doar scrie: măsurătoarea și confirmarea sunt ale exportului.
    */
   readonly iesireConfirmata?: { readonly stanga: number; readonly dreapta: number; readonly jos: number; readonly sus: number };
+  /**
+   * Ocolirea mandrinei (ADR 0395 §4, felia 21.D↑c): programul a fost ridicat în `locuri` locuri, cu cel mult `maxim` mm. Se scrie
+   * în antet, după ieșirea confirmată, ca să știe și cel de la mașină că rămâne lemn: `(ocolire: 3 locuri, cel mult 6.000 mm)`.
+   * Fără ea, antetul de dinainte, octet cu octet.
+   */
+  readonly ocolire?: { readonly locuri: number; readonly maxim: number };
   /** Unitățile programului (ADR 0083): mm (implicit, 3 zecimale) sau inch (G20, 5 zecimale; avansul în inch/min). */
   readonly unitati?: Unitati;
   /** Cum se schimbă scula; implicit, cea a contractului. `fisiere-separate` se scrie cu `posteazaPeScule`. */
@@ -354,6 +360,17 @@ function scrie(
     // Prin `adauga`, nu prin `comentariu`: linia contractului nu se taie niciodată în tăcere; prea lungă, exportul cade.
     adauga(`${deschidere}CONFIRMAT: freza iese din foaie${inchidere}`);
     adauga(`${deschidere}iesire mm: st ${numar(stanga, 3)} dr ${numar(dreapta, 3)} jos ${numar(jos, 3)} sus ${numar(sus, 3)}${inchidere}`);
+  }
+  if (optiuni.ocolire) {
+    const { locuri, maxim } = optiuni.ocolire;
+    if (!(Number.isInteger(locuri) && locuri >= 1)) throw new EroarePost(`ocolirea nu poate avea ${locuri} locuri`);
+    if (!(maxim > 0 && Number.isFinite(maxim))) throw new EroarePost(`ridicarea ocolirii nu poate fi ${maxim} mm`);
+    if (k.comentariu === null) throw new EroarePost(`${k.nume} n-are comentarii: ocolirea nu se poate scrie în program`);
+    const { deschidere, inchidere } = k.comentariu;
+    // Pluralul limbii, ca în fereastră: 1 loc, 2–19 locuri, 20 de locuri (și 101 locuri, 120 de locuri).
+    const r100 = locuri % 100;
+    const cate = locuri === 1 ? '1 loc' : r100 >= 1 && r100 <= 19 ? `${locuri} locuri` : `${locuri} de locuri`;
+    adauga(`${deschidere}ocolire: ${cate}, cel mult ${numar(maxim, 3)} mm${inchidere}`);
   }
   for (const l of antet) adauga(l);
   for (const l of cuScula(k.scula.pornire, program.scula.numar)) adauga(l);
