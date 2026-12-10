@@ -135,6 +135,11 @@ test('10.4↑t (ADR 0331 §3): cotele care există deja (același fel, aceleași
   // Aceleași capete, alt fel (aliniată): nu e aceeași cotă.
   const aliniata: Cota = { ...h, id: 'c9', fel: 'aliniata' };
   assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, [aliniata], true).map((c) => c.fel), ['orizontala', 'verticala']);
+  // Același element, alt loc: lățimea pe colțurile de sus (cutia 6 și 8), nu pe cele de jos (0 și 2), e altă cotă.
+  const cu = (a: NonNullable<Cota['puncte']>[number], i: number): NonNullable<Cota['puncte']>[number] =>
+    ({ ...a, legatura: { ...a.legatura!, loc: { fel: 'cutie', i } } });
+  const sus: Cota = { ...l, id: 'c9', puncte: [cu(l.puncte![0]!, 6), cu(l.puncte![1]!, 8)] };
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, [sus], true).map((c) => c.fel), ['orizontala', 'verticala']);
   // O piesă cotată și una nu: doar a doua primește cote, cu id-uri după toate.
   const doua = coteSelectie(doc, 0, ['i1', 'i2'], 10, prime, true);
   assert.deepEqual(doua.map((c) => c.puncte?.[0]?.legatura?.instanta), ['i2', 'i2']);
