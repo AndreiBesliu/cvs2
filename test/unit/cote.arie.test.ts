@@ -11,7 +11,9 @@ import { documentNou, type Document } from '../../src/model/document.ts';
  *   perimetrul 320 + 20π, cutia (20, 20)–(120, 80);
  * - „i2”, piesa „q”: pătratul 10 × 10 la (65, 45), în gaura lui „p”: aria 100;
  * - „i3”, piesa „l”: o linie deschisă, (150, 50) → (200, 50): nu are arie;
- * - „i4”, piesa „p” din nou, la (150, 100): aceeași formă, pusă a doua oară.
+ * - „i4”, piesa „p” din nou, la (150, 100): aceeași formă, pusă a doua oară;
+ * - „i5”, piesa „q” din nou, la (30, 30): peste inelul lui „i1” (deci două piese cuprind punctul (35, 35));
+ * - „i6”, piesa „m”, la (260, 20): un pătrat 20 × 20 și o linie deschisă înăuntru.
  */
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 function document(): Document {
@@ -26,19 +28,25 @@ function document(): Document {
       ] } },
       { id: 'q', operatii: [], radacina: { tip: 'element', id: 'e', matrice: { ...ID }, forma: { tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 } } },
       { id: 'l', operatii: [], radacina: { tip: 'element', id: 'e', matrice: { ...ID }, forma: { tip: 'cale', inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' } }, { p: { x: 50, y: 0 }, s: { tip: 'L' } }] } } },
+      { id: 'm', operatii: [], radacina: { tip: 'grup', id: 'g', matrice: { ...ID }, copii: [
+        { tip: 'element', id: 'r', matrice: { ...ID }, forma: { tip: 'dreptunghi', latime: 20, inaltime: 20, razaColt: 0 } },
+        { tip: 'element', id: 'l', matrice: { ...ID }, forma: { tip: 'cale', inchis: false, varfuri: [{ p: { x: 5, y: 5 }, s: { tip: 'L' } }, { p: { x: 15, y: 5 }, s: { tip: 'L' } }] } },
+      ] } },
     ],
     foi: [{ ...f, instante: [
       { id: 'i1', piesa: 'p', x: 20, y: 20, rotire: 0 },
       { id: 'i2', piesa: 'q', x: 65, y: 45, rotire: 0 },
       { id: 'i3', piesa: 'l', x: 150, y: 50, rotire: 0 },
       { id: 'i4', piesa: 'p', x: 150, y: 100, rotire: 0 },
+      { id: 'i5', piesa: 'q', x: 30, y: 30, rotire: 0 },
+      { id: 'i6', piesa: 'm', x: 260, y: 20, rotire: 0 },
     ] }],
   };
 }
 const aproape = (a: number, b: number, tol = 1e-9): boolean => Math.abs(a - b) <= tol;
 
 test('în inelul dreptunghiului: aria fără gaură, perimetrul cu gaura, cutia', () => {
-  const m = masuraForma(document(), 0, { x: 30, y: 30 })!;
+  const m = masuraForma(document(), 0, { x: 100, y: 70 })!;
   assert.equal(m.instanta, 'i1');
   assert.ok(aproape(m.aria, 6000 - 100 * Math.PI, 1e-6), String(m.aria));
   assert.ok(aproape(m.perimetru, 320 + 20 * Math.PI, 1e-6), String(m.perimetru));
@@ -77,4 +85,20 @@ test('aria scrisă: în pătratul unității cifrelor, cu unitatea mereu', () =>
   assert.equal(scrieArie(100, { ...f, unitate: 'cm' }), '1 cm²');
   assert.equal(scrieArie(645.16, { ...f, unitate: 'inch', virgula: false }), '1 in²');
   assert.equal(scrieArie(645.16 * 2.5, { ...f, unitate: 'fractii', virgula: false }), '2.5 in²');
+});
+
+test('două piese suprapuse: cea mai mică, oricare ar fi ordinea pe foaie; o cale deschisă a piesei nu intră în arie', () => {
+  const d = document();
+  const m = masuraForma(d, 0, { x: 35, y: 35 })!;
+  assert.equal(m.instanta, 'i5');
+  assert.ok(aproape(m.aria, 100));
+  // Pătratul cu o linie deschisă înăuntru: aria și perimetrul doar ale pătratului.
+  const n = masuraForma(d, 0, { x: 270, y: 35 })!;
+  assert.equal(n.instanta, 'i6');
+  assert.ok(aproape(n.aria, 400) && aproape(n.perimetru, 80));
+});
+
+test('aria regiunii nu depinde de ordinea contururilor', () => {
+  const k = [conturDreptunghi(3, 3, 4, 4, 0), conturDreptunghi(0, 0, 10, 10, 0), conturDreptunghi(2, 2, 6, 6, 0), conturDreptunghi(1, 1, 8, 8, 0)];
+  assert.ok(aproape(ariaRegiunii(k), 100 - 64 + 36 - 16));
 });
