@@ -148,3 +148,25 @@ test('Cotează selecția (clic dreapta): lățimea 100 și înălțimea 60 ale d
   await page.keyboard.press('Control+z');
   await expect(cote(page)).toHaveCount(0);
 });
+
+test('10.4↑t (ADR 0331 §3): Cotează selecția a doua oară nu pune aceleași cote din nou, și spune de ce', async ({ page }) => {
+  await cuDreptunghi(page);
+  const meniu = page.getByTestId('meniu-context');
+  const rand = meniu.locator('[data-meniu="coteaza-selectia"]');
+  const coteaza = async (): Promise<void> => {
+    await page.locator('[data-unealta="selectie"]').click();
+    await clic(page, { x: 70, y: 20 });
+    const s2 = (await ecran(page, await vedere(page)))(70, 20);
+    await page.mouse.click(s2.x, s2.y, { button: 'right' });
+    await rand.click();
+    await expect(page.locator('[data-unealta="cote"]')).toHaveAttribute('aria-pressed', 'true');
+  };
+  await coteaza();
+  await expect(cote(page)).toHaveCount(2);
+  await coteaza();
+  await expect(page.getByTestId('cote-sfat')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(cote(page)).toHaveCount(2);
+  // Un singur pas de anulare le scoate pe amândouă: a doua cerere n-a scris nimic.
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(0);
+});

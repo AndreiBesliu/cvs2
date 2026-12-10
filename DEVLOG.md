@@ -20612,3 +20612,11 @@ vigoare).
 - **`8ec5e8ab`** (10.4↑p, q), **`5fd4706e`** (10.4↑r), **`f2885d7d`** (10.4↑s), **`3b98a141`** (10.4↑s-2); fiecare pe
   porțile liniei.
 - Recenziile, oprite de limita contului API; de pornit după ridicare.
+
+## 2026-12-10 — Linia cotelor: 10.4↑t, „Cotează selecția” sare cotele existente (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 01:20.
+
+- §3 împărțit în trei felii; prima: cotele existente (același fel, aceleași capete) nu se pun din nou; mesajul lor.
+- Probele întâi: `cote.selectie.test.ts` (+2, căzute pe codul dinainte), `cote.serie.spec.ts` (+1).

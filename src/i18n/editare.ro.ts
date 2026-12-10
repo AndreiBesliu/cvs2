@@ -796,6 +796,7 @@ export const roEditare = {
   'editare.cote.conduce.oblica': 'O cotă aliniată oblică pe aceeași formă nu o poate întinde: doar pe orizontală sau pe verticală.',
   'editare.cote.conduce.cerc': 'Raza și diametrul schimbă doar un cerc singur în piesa lui.',
   'editare.cote.motiv.selectie': 'Nicio piesă aleasă pe foaia asta nu are lățime sau înălțime de cotat.',
+  'editare.cote.motiv.selectie-cotata': 'Piesele alese au deja cotele lor.',
   'editare.cote.coteaza-selectia': 'Cotează selecția: lățimea și înălțimea fiecărei piese alese, legate de colțurile cutiei ei',
   'editare.cote.coteaza-latura': 'Cotează lungimea laturii',
   'editare.cote.coteaza-conturul': 'Cotează lungimea conturului',
