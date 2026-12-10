@@ -20914,7 +20914,7 @@ din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe maș
   atingerile văzute, judecă din nou programul ocolit și îl scrie, cu `(ocolire: N locuri, cel mult X mm)` în antet; cele 2D
   rămase se confirmă ca până acum. În Rezultat, „Locurile ocolite”, cu „Du-mă la …” (și pe rândurile reliefului).
 - Probele întâi (exportul judecat de oracolul independent, 4; antetul, 2; fereastra, e2e); otrăvurile `21.D-c.py`,
-  13 / 13, plus martorul. Mărimea: împreună cu 21.D↑c-2, mai jos.
+  13 / 13, plus martorul. Mărimea (completul pe `72988b74b`): pornirea neschimbată (116,1 kB; cu ușa 123,1 / 125), totalul 1 149,0 → 1 153,0 / 1 200 kB.
 
 ## 2026-12-10 — 21.D↑c-2: vederea 3D și raportul foilor, după un export ocolit (Model: Claude Opus 5.5, sesiune cloud)
 
@@ -20925,7 +20925,7 @@ din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe maș
 
 - După un export ocolit, cât documentul rămâne cel exportat: „Tăiat” din vederea 3D simulează programul scris (lemnul lăsat se
   vede, iar vederea o spune), iar raportul foilor pune o „Atenție” pe foaia exportată.
-- Probele: `coliziune.relief.spec.ts` și `ocolire.vedere.test.ts`; otrăvurile `21.D-c2.py`, 7 / 7 (F04, ridicarea cea mai mică, scăpase în browser: locurile probei au aceeași ridicare; o prinde proba unitară nouă, `ocolire.vedere.test.ts`), plus martorul. Mărimea, cu 21.D↑c-1: pornirea 116,1 → 116,2 kB (cu ușa și cu Atelierul 123,2 / 125), totalul 1 149,0 → 1 153,4 / 1 200 kB (poarta locală pe `35f7ecba9`).
+- Probele: `coliziune.relief.spec.ts` și `ocolire.vedere.test.ts`; otrăvurile `21.D-c2.py`, 7 / 7 (F04, ridicarea cea mai mică, scăpase în browser: locurile probei au aceeași ridicare; o prinde proba unitară nouă, `ocolire.vedere.test.ts`), plus martorul. Mărimea (poarta locală pe `35f7ecba9`): pornirea 116,1 → 116,2 kB (cu ușa și cu Atelierul 123,2 / 125), totalul 1 153,0 → 1 153,4 / 1 200 kB.
 
 ## 2026-12-10 — 21.D↑d: partea ocolirii a plăcii 21 (Model: Claude Opus 5.5, sesiune cloud)
 
