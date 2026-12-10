@@ -32,6 +32,31 @@ type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const R = 20, CM = 0.5;
 
+/**
+ * Urechile conturului unei felii (ADR 0394, întrebarea 7, a; felia 21.C↑e): patru pe fiecare contur al exteriorului, la locuri
+ * alese, în coordonatele elementului (ADR 0211): la (k + ½) / 4 din lungimea conturului, de la vârful lui 0. Așa degroșarea și
+ * finisarea feliei știu unde stau și nu le ating.
+ */
+function judecaUrechile(u: unknown, t: number, contururi: readonly ElementNod[]): void {
+  const x = u as { numar: number; latime: number; grosime: number; mod: string; locuri: Record<string, { x: number; y: number }[]> };
+  assert.deepEqual({ numar: x.numar, latime: x.latime, grosime: x.grosime, mod: x.mod }, { numar: 4, latime: 8, grosime: Math.min(2, t / 2), mod: 'alese' });
+  assert.deepEqual(Object.keys(x.locuri).sort(), contururi.map((c) => c.id).sort());
+  for (const c of contururi) {
+    const vf = (c.forma as { varfuri: { p: { x: number; y: number } }[] }).varfuri.map((v) => v.p);
+    const lat: number[] = vf.map((p, k) => { const q = vf[(k + 1) % vf.length]!; return Math.hypot(q.x - p.x, q.y - p.y); });
+    const P = lat.reduce((s, l) => s + l, 0);
+    const locuri = x.locuri[c.id]!;
+    assert.equal(locuri.length, 4, c.id);
+    for (const [k, l] of locuri.entries()) {
+      // Punctul pe contur, la lungimea (k + ½)·P / 4 de la vârful 0 (pe hârtie: mersul pe laturi).
+      let s = ((k + 0.5) * P) / 4, j = 0;
+      while (s > lat[j]!) { s -= lat[j]!; j++; }
+      const a0 = vf[j]!, b0 = vf[(j + 1) % vf.length]!, w = s / lat[j]!;
+      assert.ok(Math.hypot(l.x - (a0.x + w * (b0.x - a0.x)), l.y - (a0.y + w * (b0.y - a0.y))) < 1e-9, `${c.id}, urechea ${k + 1}`);
+    }
+  }
+}
+
 const plata = { numar: 1, nume: 'freza plata', diametru: 6 };
 const bila = { numar: 2, nume: 'freza bila', diametru: 6, forma: { tip: 'bila' } };
 const operatii = (): Liber[] => [
@@ -135,7 +160,7 @@ test('o semisferă de rază 20 din foi de 8: trei foi (8, 8, 4) după foaia ei, 
     assert.equal(prof[0]!.latura, 'exterior');
     assert.equal(prof[0]!.adancime, fe.grosime);
     assert.deepEqual(prof[0]!.scula, plata);
-    assert.deepEqual(prof[0]!.urechi, { numar: 4, latime: 8, grosime: Math.min(2, fe.grosime / 2) });
+    judecaUrechile(prof[0]!.urechi, fe.grosime, contururi);
     assert.deepEqual(prof[0]!.noduri, contururi.map((c) => c.id));
     // Vârfurile conturului stau pe cercul urmei: raza √(R² − jos²), cel mult o celulă departe; la fund, cercul bazei, cu marginea
     // pe marginea celulelor fără model (câmpul conservativ ține o celulă atinsă de rețea), deci cel mult diagonala celulei.
@@ -237,7 +262,7 @@ test('relieful scalat cu 2: Z-ul nu se scalează (vârful ~8, nu 16), deci felia
     // Profilul conturului: prin foaie, cu urechile cel mult jumătate din felie (ultima are ~2 mm).
     const t: number = r.felii[k]!.grosime, prof = p.operatii.find((o) => o.tip === 'profil')!;
     assert.equal(prof.adancime, t);
-    assert.deepEqual(prof.urechi, { numar: 4, latime: 8, grosime: Math.min(2, t / 2) });
+    judecaUrechile(prof.urechi, t, [contur]);
     assert.equal(p.operatii.find((o) => o.tip === 'finisare')!.finisare!.planZero, t);
   }
 });
@@ -267,7 +292,7 @@ test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul
     assert.ok(ext && int, prof.map((o) => o.latura).join(','));
     const t: number = r.felii[k]!.grosime;
     assert.deepEqual([ext.adancime, int.adancime], [t, t]);
-    assert.deepEqual(ext.urechi, { numar: 4, latime: 8, grosime: Math.min(2, t / 2) });
+    judecaUrechile(ext.urechi, t, cai.filter((e) => ext.noduri.includes(e.id)));
     assert.equal(int.urechi, null);
     // Golul e conturul mai mic (raza ~4), afară, cel mare (raza ~8).
     const raza = (id: string): number => {
@@ -506,29 +531,43 @@ test('fiecare felie, pe placa ei, pe oracolul 3D: nicio scobitură, trecerile ce
   const r = comenziFelii(doc, 'f1', 'i', 'm', grilaDin(camp), { cerere: { fel: 'grosime', grosime: 8 } });
   if (!r.ok) assert.fail(r.motiv);
   const d = executa(istoricNou(doc), r.comanda).doc;
-  // Suprafața fiecărei felii (Z față de fața plăcii ei), din toate frezele.
-  const sup: ((x: number, y: number) => number)[] = [];
+  // Suprafața fiecărei felii (Z față de fața plăcii ei), din toate frezele; și aceeași felie fără urechi (profilul conturului
+  // fără ele, deci nici degroșarea și finisarea nu le ocolesc), ca martor al stivei.
+  const sup: ((x: number, y: number) => number)[] = [], sup0: ((x: number, y: number) => number)[] = [];
+  type Urechi = { readonly g: number; readonly creasta: number };
+  const urechi: Urechi[] = [];
   for (const [k, fe] of r.felii.entries()) {
     const df = doarFoaia(d, r.foi[k]!), mf = modeleFinisare(df, 0)[0]!;
+    const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
+    // Între o linie a bilei ținută pe vârful urechii și vecina ei, mai jos, pe model, creasta poate urca până la R − √(R² − s²)
+    // peste cea mai înaltă (pe un plan, la jumătatea pasului, e doar R − √(R² − s² / 4)).
+    const fin = df.piese.flatMap((p) => p.operatii).find((o) => o.tip === 'finisare');
+    const Rb = (fin?.scula.diametru ?? 0) / 2, sb = fin?.pasLateral ?? 0;
+    const prof = df.piese.flatMap((p) => p.operatii).find((o) => o.tip === 'profil' && o.urechi);
+    urechi.push({ g: prof?.urechi?.grosime ?? 0, creasta: Rb > 0 ? Rb - Math.sqrt(Math.max(0, Rb * Rb - sb * sb)) : 0 });
     const rs: ResurseRelief = { [cheieCampModel(mf)]: { camp: { nx: camp.nx, ny: camp.ny, v: camp.v } } };
-    const pr = programDinDocument(df, REGIM_IMPLICIT, 0, false, undefined, rs);
-    if (!pr.ok) assert.fail(`felia ${k + 1}: ${pr.motiv}`);
     const ix = retelaFeliei(T, fe.sus);
-    const scule = pePeScula(pr.program);
-    assert.equal(scule.size, 2, `felia ${k + 1}: freza plată și bila`);
-    const fs: ((x: number, y: number) => number)[] = [];
-    for (const [nr, { freza, pasi }] of scule) {
-      // Nicio scobitură în felie (fundul plăcii e podeaua: conturul trece prin foaie, nu sub ea).
-      const pb = judecaTraseul(ix, freza, pasi, { podea: -fe.grosime, tol: 1e-6, sub: 8 });
-      assert.deepEqual(pb.slice(0, 3), [], `felia ${k + 1}, T${nr}: ${pb.length} scobituri`);
-      assert.ok(Math.min(...pasi.map((q) => q.z)) >= -fe.grosime - 1e-9, `felia ${k + 1}, T${nr}: sub fundul plăcii`);
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const q of pasi) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
-      const mat = materialO(pasi, freza, { x0: x0 - 4, y0: y0 - 4, x1: x1 + 4, y1: y1 + 4 }, 0.25, 0, 0.05);
-      assert.ok(mat.taiere <= 4 + 0.03, `felia ${k + 1}, T${nr}: o mutare intră ${mat.taiere} mm (pasul 4)`);
-      fs.push(suprafata(pasi, freza));
+    for (const [cu, dd] of [[true, df], [false, fara]] as const) {
+      const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+      if (!pr.ok) assert.fail(`felia ${k + 1}: ${pr.motiv}`);
+      const scule = pePeScula(pr.program);
+      assert.equal(scule.size, 2, `felia ${k + 1}: freza plată și bila`);
+      const fs: ((x: number, y: number) => number)[] = [];
+      for (const [nr, { freza, pasi }] of scule) {
+        // Nicio scobitură în felie (fundul plăcii e podeaua: conturul trece prin foaie, nu sub ea).
+        const pb = judecaTraseul(ix, freza, pasi, { podea: -fe.grosime, tol: 1e-6, sub: 8 });
+        assert.deepEqual(pb.slice(0, 3), [], `felia ${k + 1}, T${nr}: ${pb.length} scobituri`);
+        assert.ok(Math.min(...pasi.map((q) => q.z)) >= -fe.grosime - 1e-9, `felia ${k + 1}, T${nr}: sub fundul plăcii`);
+        if (cu) {
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const q of pasi) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+          const mat = materialO(pasi, freza, { x0: x0 - 4, y0: y0 - 4, x1: x1 + 4, y1: y1 + 4 }, 0.25, 0, 0.05);
+          assert.ok(mat.taiere <= 4 + 0.03, `felia ${k + 1}, T${nr}: o mutare intră ${mat.taiere} mm (pasul 4)`);
+        }
+        fs.push(suprafata(pasi, freza));
+      }
+      (cu ? sup : sup0).push((x, y) => Math.min(0, ...fs.map((f) => f(x, y))));
     }
-    sup.push((x, y) => Math.min(0, ...fs.map((f) => f(x, y))));
   }
   // Semisfera întreagă, tăiată dintr-o bucată (placa de 22, vârful la față), cu aceleași freze: martorul stivei.
   const dw = docCu(forma as unknown as Liber, { ...I }, 22);
@@ -550,27 +589,37 @@ test('fiecare felie, pe placa ei, pe oracolul 3D: nicio scobitură, trecerile ce
   // iese CAM-ul peste model (până la ~0,9 mm pe pantele de 60°, din celula câmpului de 0,5 mm) e al lui, nu al feliilor. Lângă
   // fundul feliei, bila nu ajunge pe perete sub pielea p plus R · (1 − cos θ) (ar trebui să coboare sub piele): acolo rămâne
   // lemn, cât pielea și colțul bilei, și punctele acelea nu se judecă față de semisfera întreagă.
-  let judecate = 0, sub = 0, peste = 0, maiRau = '';
+  // Urechile (ADR 0394, întrebarea 7, a; felia 21.C↑e): degroșarea și finisarea le ocolesc, deci felia cu urechi are peste tot
+  // cel puțin lemnul feliei fără ele, iar unde are mai mult, niciodată peste vârful urechii (fundul feliei plus grosimea ei),
+  // plus creasta bilei. Stiva, pe feliile fără urechi.
+  let judecate = 0, sub = 0, peste = 0, maiRau = '', langaUrechi = 0;
   for (let x = 40; x <= 80; x += 1) {
     for (let y = 40; y <= 80; y += 1) {
       const rr = Math.hypot(x - 60, y - 60);
       if (rr > R - 3) continue;
       const z = Math.sqrt(R * R - rr * rr);
-      const k = r.felii.findIndex((f) => z > f.jos && z <= f.sus);
-      const fe = r.felii[k]!;
+      const k: number = r.felii.findIndex((f) => z > f.jos && z <= f.sus);
+      const fe: FeliaPiesei = r.felii[k]!;
       for (let q = 0; q < k; q++) {
-        const s = sup[q]!(x, y);
-        assert.ok(s > -1e-6, `(${x}, ${y}): felia ${q + 1}, sub felia ${k + 1}, e tăiată la ${s}`);
+        const s0 = sup0[q]!(x, y), s1 = sup[q]!(x, y);
+        assert.ok(s0 > -1e-6 && s1 > -1e-6, `(${x}, ${y}): felia ${q + 1}, sub felia ${k + 1}, e tăiată la ${s0} / ${s1}`);
       }
-      const H = fe.jos + fe.grosime + sup[k]!(x, y);
-      sub = Math.min(sub, Math.hypot(rr, H) - R);
+      const H0: number = fe.jos + fe.grosime + sup0[k]!(x, y), H: number = fe.jos + fe.grosime + sup[k]!(x, y);
+      const u: Urechi = urechi[k]!, varf: number = fe.jos + u.g + u.creasta;
+      assert.ok(H >= H0 - 1e-6, `(${x}, ${y}), felia ${k + 1}: cu urechi, ${H} sub cât lasă felia fără ele (${H0})`);
+      if (H > H0 + 1e-6) {
+        assert.ok(H <= varf + 1e-6, `(${x}, ${y}), felia ${k + 1}: lângă ureche, ${H}, peste vârful ei și creastă (${varf})`);
+        langaUrechi++;
+      }
+      sub = Math.min(sub, Math.hypot(rr, H0) - R);
       if (z - fe.jos < PIELE_IMPLICITA + 3 * (1 - z / R)) continue;
-      const d = H - intreg(x, y);
+      const d: number = H0 - intreg(x, y);
       if (d > peste) { peste = d; maiRau = `(${x}, ${y}), felia ${k + 1}`; }
       judecate++;
     }
   }
   assert.ok(judecate > 600, `${judecate} puncte`);
+  assert.ok(langaUrechi > 0, 'urechile n-au lăsat lemn nicăieri în semisferă: proba lor n-ar spune nimic');
   assert.ok(sub >= -0.06, `stiva intră ${(-sub).toFixed(3)} mm sub semisferă`);
   assert.ok(peste <= 1e-6, `stiva iese cu ${peste.toFixed(4)} mm peste semisfera tăiată dintr-o bucată, la ${maiRau}`);
 });

@@ -130,15 +130,27 @@ test('pe cupolă: adâncimile de măsurat (pe rândul prin centru), niciuna sub 
   }
 });
 
-test('pielea, găurile, urechile: 0,5 mm sub fund în colțurile cutiei; găurile Ø6 prin foaie, la (14, 14) și (76, 76); patru urechi, cât pielea', () => {
+test('pielea, găurile, urechile: 0,5 mm sub fund dincolo de fantă; găurile Ø6 prin foaie, la (14, 14) și (76, 76); patru urechi de 2 mm, legate de foaie', () => {
+  let pieleJudecata = 0;
   for (const k of [1, 2, 3]) {
     const g: GrilaOracol = { x0: 0, y0: 0, latime: FOAIA.latime, inaltime: FOAIA.inaltime, celula: 0.25 };
     const l = lemn(k, g);
     const la = (x: number, y: number): number => l.z[Math.floor(y / 0.25) * l.nx + Math.floor(x / 0.25)]!;
-    // Pielea: în colțurile cutiei modelului, în afara conturului și a urmei lui.
+    // Culoarele urechilor (felia 21.C↑e): urechile stau pe diagonale, deci colțurile cutiei modelului, în afara conturului și a
+    // fantei lui, sunt pe culoarul care leagă urechea de foaia întreagă: lemnul e la vârful urechii (−16), nu la piele.
     for (const [x, y] of [[25.2, 25.2], [64.8, 25.2], [25.2, 64.8], [64.8, 64.8]] as const) {
       const v = la(x, y);
-      assert.ok(v >= -T + PIELE - 0.002 && v <= -T + PIELE + 0.12, `felia ${k}, colțul (${x}, ${y}): ${v}`);
+      assert.ok(v >= -T + 2 - 0.002 && v <= -T + 2 + 0.12, `felia ${k}, colțul (${x}, ${y}): ${v}`);
+    }
+    // Pielea: pe axe, chiar dincolo de fanta conturului, unde degroșarea și finisarea mai trec (cutia plus raza frezei, deci
+    // doar la felia 3, cea îngustă).
+    const rp = COTE_21[k - 1]!.fund[0] / 2 + 6.5;
+    if (rp < 22) {
+      for (const [x, y] of [[CX + rp, CY], [CX - rp, CY], [CX, CY + rp], [CX, CY - rp]] as const) {
+        const v = la(x, y);
+        assert.ok(v >= -T + PIELE - 0.002 && v <= -T + PIELE + 0.12, `felia ${k}, pielea la (${x}, ${y}): ${v}`);
+      }
+      pieleJudecata++;
     }
     // Găurile: prin foaie până la 2,9 de centru, fața la 3,2.
     for (const [x, y] of [[14, 14], [76, 76]] as const) {
@@ -148,25 +160,45 @@ test('pielea, găurile, urechile: 0,5 mm sub fund în colțurile cutiei; găuril
         assert.equal(la(x + 3.3 * Math.cos(u), y + 3.3 * Math.sin(u)), 0, `felia ${k}, lângă gaura (${x}, ${y})`);
       }
     }
-    // Urechile: pe cercul din mijlocul fantei conturului (fundul feliei + 3), patru arce rămase, restul prin foaie. Conturul
-    // le lasă de 2 mm, dar degroșarea a coborât deja lemnul de acolo la piele: urechile au cât pielea (0,5; până la 0,8 unde
-    // finisarea a lăsat mai mult), nu 2 mm (fișa o spune; owner-ul hotărăște reparația).
+    // Urechile: pe cercul din mijlocul fantei conturului (fundul feliei + 3), patru arce rămase, restul prin foaie. Degroșarea și
+    // finisarea feliei nu ating locurile urechilor (ADR 0394, întrebarea 7, a; felia 21.C↑e), deci fiecare ureche are cei 2 mm ai
+    // conturului (vârful la −16), nu doar pielea (0,5): pe miezul fiecăreia (mijlocul arcului), lemnul stă la −16.
     const rf = COTE_21[k - 1]!.fund[0] / 2 + 3;
-    let urechi = 0, prev = false, sus = -Infinity;
+    const arce: { a0: number; a1: number; sus: number }[] = [];
+    let prev = false;
     for (let a = 0; a <= 360; a += 0.25) {
       const u = (a * Math.PI) / 180, v = la(CX + rf * Math.cos(u), CY + rf * Math.sin(u));
       const e = v > -T + 0.01;
-      if (e) sus = Math.max(sus, v);
-      if (e && !prev && a < 360) urechi++;
+      if (e && !prev) arce.push({ a0: a, a1: a, sus: v });
+      if (e) { const x = arce[arce.length - 1]!; x.a1 = a; x.sus = Math.max(x.sus, v); }
       prev = e;
     }
-    assert.equal(urechi, 4, `felia ${k}: ${urechi} urechi`);
-    assert.ok(sus >= -T + PIELE - 0.002 && sus <= -T + 0.8, `felia ${k}: urechile, cel mai sus la ${sus}`);
+    // Un arc tăiat de 0° e același cu cel de la 360°.
+    if (arce.length > 1 && arce[0]!.a0 === 0 && arce[arce.length - 1]!.a1 === 360) {
+      const u = arce.pop()!;
+      arce[0] = { a0: u.a0 - 360, a1: arce[0]!.a1, sus: Math.max(u.sus, arce[0]!.sus) };
+    }
+    assert.equal(arce.length, 4, `felia ${k}: ${arce.length} urechi`);
+    for (const x of arce) {
+      assert.ok(Math.abs(x.sus - (-T + 2)) < 0.002, `felia ${k}: urechea de la ${x.a0}°, cel mai sus la ${x.sus}`);
+      const m = ((x.a0 + x.a1) / 2 * Math.PI) / 180, v = la(CX + rf * Math.cos(m), CY + rf * Math.sin(m));
+      assert.ok(Math.abs(v - (-T + 2)) < 0.002, `felia ${k}: miezul urechii de la ${x.a0}° la ${v}`);
+      // Puntea pe toată lățimea fantei (6 mm): nimic sub vârful urechii, nici pe marginile ei, nu doar în miez (spre piesă,
+      // peretele cupolei poate sta mai sus). Pe drumul conturului, palierul are 8 mm, dar freza de pe flancuri îi roade capetele cu
+      // raza ei (ADR 0028), deci vârful plat al urechii are 8 − 6 = 2 mm în lung: acolo se judecă, la ±0,5.
+      for (const lung of [-0.5, 0, 0.5]) {
+        for (const lat of [-2.9, 0, 2.9]) {
+          const a = m + lung / rf, r = rf + lat, w = la(CX + r * Math.cos(a), CY + r * Math.sin(a));
+          assert.ok(w >= -T + 2 - 0.002, `felia ${k}: puntea urechii de la ${x.a0}°, la ${lung} în lung și ${lat} în lat: ${w}`);
+        }
+      }
+    }
     // Nimic sub fundul plăcii (fără supracursă).
     let min = 0;
     for (const v of l.z) min = Math.min(min, v);
     assert.ok(min >= -T - 1e-9, `felia ${k}: sub fundul plăcii, ${min}`);
   }
+  assert.ok(pieleJudecata > 0, 'pielea nu s-a judecat pe nicio felie');
 });
 
 test('nicăieri sub model, pe fiecare felie (la 0,25 mm, în piesă); lipite, nicăieri sub cupolă', () => {

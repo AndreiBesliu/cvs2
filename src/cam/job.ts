@@ -13,7 +13,7 @@ import type { ResurseRelief } from '../relief/resurse.ts';
 import { reliefElement } from './reliefElement.ts';
 import {
   degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
-  type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
+  type FrezaFinisare, type ObstacolRelief, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
 } from './reliefFinisare.ts';
 import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '../ir/ir.ts';
 import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
@@ -226,7 +226,7 @@ type ParametriRelief =
   | { readonly ok: true; readonly fel: 'degrosare'; readonly p: ParametriDegrosare }
   | { readonly ok: true; readonly fel: 'finisare'; readonly p: ParametriFinisare };
 
-function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim): ParametriRelief {
+function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, obstacole: readonly ObstacolRelief[] = []): ParametriRelief {
   const o = f.operatie, fin = o.tip === 'degrosare' ? o.degrosare : o.finisare;
   const felul = o.tip === 'degrosare' ? 'degroșarea' : 'finisarea';
   if (!fin) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are valorile ei` };
@@ -243,6 +243,7 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   const comune = {
     reliefuri, unghi: fin.unghi, margine: fin.margine === 'trece' ? 'trece' as const : 'perete' as const,
     pasLateral: o.pasLateral, pas: o.pas, adancime: o.adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
+    ...(obstacole.length > 0 ? { obstacole } : {}),
   };
   if (o.tip === 'degrosare') {
     // Freza plată (judecată de `refuzFinisareSiBila`, prin `motivFormaPeOperatie`); adaosul, din document.
@@ -264,8 +265,10 @@ export type CoteRelief = ReadonlyMap<string, readonly Float64Array[]>;
  * Z (planul zero sub față, sau vârful compusului la față), în lume, cu celula scalată; apoi `finisareRelief` sau
  * `degrosareRelief`, cu cotele date, dacă sunt.
  */
-function programRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[]): ReturnType<typeof finisareRelief> {
-  const pr = parametriRelief(f, resurse, regim);
+function programRelief(
+  f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[], obstacole: readonly ObstacolRelief[] = [],
+): ReturnType<typeof finisareRelief> {
+  const pr = parametriRelief(f, resurse, regim, obstacole);
   if (!pr.ok) return pr;
   const cu = cote ? { cote } : {};
   const r = pr.fel === 'degrosare' ? degrosareRelief({ ...pr.p, ...cu }) : finisareRelief({ ...pr.p, ...cu });
@@ -288,6 +291,9 @@ export function planuriRelief(doc: Document, resurse: ResurseRelief | undefined)
 }
 
 
+
+/** Marginea cilindrului unei urechi a feliei peste puntea ei (mm; felia 21.C↑e). */
+const MARJA_URECHE_FELIE = 0.5;
 
 /** Ultima poziție în plan a frezei, din mișcările de până acum; null înainte de prima. */
 function ultimaPozitie(miscari: readonly Miscare[]): { readonly x: number; readonly y: number } | null {
@@ -881,10 +887,41 @@ export function programDinDocument(
     return `${u.instanta}/${u.piesa}/${o ? valoriBuzunarDrept(o) : u.operatie}`;
   };
   const drepteFacute = new Set<string>();
+  /**
+   * Locurile urechilor unei felii (ADR 0394, întrebarea 7, a; felia 21.C↑e): pe o degroșare sau o finisare a unei felii (un relief
+   * sau un model cu `felie`), fiecare ureche aleasă (ADR 0211) a unui profil din aceeași piesă și instanță e un cilindru pe care
+   * traseul nu-l taie. Locul ales se duce pe drumul frezei conturului (ca la `centrePeBucle`), iar de acolo urechea e un culoar
+   * spre afară (de la contur spre drum), lung cât diagonala foii: lemnul ei ajunge la foaia întreagă, nu stă pe o insulă înconjurată
+   * de piele. Raza cuprinde lemnul pe care conturul îl lasă pentru ureche: jumătatea palierului, plus raza frezei, plus o margine;
+   * vârful e vârful urechii. Așa urechea rămâne cât o cere conturul, nu doar pielea, iar în piesă rămâne cel mult raza minus raza
+   * frezei. Fără felie sau fără urechi alese pe un profil exterior, nimic: traseul de azi.
+   */
+  const urechiFeliei = (f: FinisareFoaie): ObstacolRelief[] => {
+    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];
+    const out: ObstacolRelief[] = [];
+    for (const [i, t] of taieturi.entries()) {
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
+      const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
+      if (!pts || bucle.length === 0) continue;
+      const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE, z = -(grosime - t.urechi.grosime);
+      const L = Math.hypot(foaie.stoc.latime, foaie.stoc.inaltime);
+      for (const q of pts) {
+        let c: Punct | undefined, d0 = Infinity;
+        for (const b of bucle) {
+          const x = proiectiePeBucla(b, q);
+          if (x && x.d < d0) { d0 = x.d; c = punctLa(b, x.s)?.p; }
+        }
+        if (!c) continue;
+        const dx = c.x - q.x, dy = c.y - q.y, d = Math.hypot(dx, dy);
+        out.push(d > 1e-9 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L, raza, z } : { x: c.x, y: c.y, raza, z });
+      }
+    }
+    return out;
+  };
   /** Operațiile reliefului de dinaintea tăieturii k (ADR 0312 §7, ADR 0313); refuzul primei care nu iese. */
   const faFinisari = (k: number): string | null => {
     for (const f of finisariLa.get(k) ?? []) {
-      const r = programRelief(f, reliefuri, regim, cote?.get(cheieRelief(f)));
+      const r = programRelief(f, reliefuri, regim, cote?.get(cheieRelief(f)), urechiFeliei(f));
       if (!r.ok) return r.motiv;
       monteaza(f.operatie.scula);
       const id = f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`;

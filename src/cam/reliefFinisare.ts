@@ -55,6 +55,16 @@ export type ReliefCam = {
   readonly conservativ?: boolean;
 };
 
+/**
+ * Locul unei urechi a feliei (ADR 0394, întrebarea 7, a; felia 21.C↑e), pe care traseul nu-l taie: în lume, punctele la cel
+ * mult `raza` de segmentul (x, y)–(x2, y2) (un cilindru, fără capătul al doilea), până la vârful z (sub fața plăcii). CL-ul lui,
+ * pentru freza cotei, e z minus urcarea frezei la max(0, d − raza), până la raza + raza frezei (d, distanța dintre segmentul
+ * frezei și al urechii); la degroșare, cu freza de rază R + a, ridicat cu adaosul.
+ */
+export type ObstacolRelief = {
+  readonly x: number; readonly y: number; readonly x2?: number; readonly y2?: number; readonly raza: number; readonly z: number;
+};
+
 export type ParametriFinisare = {
   /** Reliefurile operației; liniile se fac pe fiecare, cotele țin de toate. */
   readonly reliefuri: readonly ReliefCam[];
@@ -77,6 +87,8 @@ export type ParametriFinisare = {
   readonly cote?: readonly Float64Array[];
   /** Plafonul liniilor programului (felia 18.1↑h-10); lipsă: `PLAFON_LINII`, al artefactului (T23). Altul doar în probe. */
   readonly plafonLinii?: number;
+  /** Locurile urechilor feliei (felia 21.C↑e), puse peste cote (și peste cele date); lipsă sau goale, traseul de azi. */
+  readonly obstacole?: readonly ObstacolRelief[];
 };
 
 export type RezultatFinisare =
@@ -108,6 +120,8 @@ export type ParametriDegrosare = {
   readonly cote?: readonly Float64Array[];
   /** Ca la finisare (`ParametriFinisare.plafonLinii`). */
   readonly plafonLinii?: number;
+  /** Ca la finisare (`ParametriFinisare.obstacole`). */
+  readonly obstacole?: readonly ObstacolRelief[];
 };
 
 /** Cel mai mare adaos al unei degroșări (mm), ca în ușa documentului (ADR 0313). */
@@ -273,6 +287,17 @@ function distPunctSegment(x: number, y: number, ax: number, ay: number, bx: numb
   let u = L2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / L2 : 0;
   u = Math.min(1, Math.max(0, u));
   return Math.hypot(x - (ax + u * dx), y - (ay + u * dy));
+}
+
+/** Distanța dintre segmentele A–B și C–D: 0 dacă se taie, altfel cea mai mică dintre distanțele capetelor la celălalt. */
+function distSegmente(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): number {
+  const o = (px: number, py: number, qx: number, qy: number, rx: number, ry: number): number => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  const d1 = o(cx, cy, dx, dy, ax, ay), d2 = o(cx, cy, dx, dy, bx, by), d3 = o(ax, ay, bx, by, cx, cy), d4 = o(ax, ay, bx, by, dx, dy);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
+  return Math.min(
+    distPunctSegment(ax, ay, cx, cy, dx, dy), distPunctSegment(bx, by, cx, cy, dx, dy),
+    distPunctSegment(cx, cy, ax, ay, bx, by), distPunctSegment(dx, dy, ax, ay, bx, by),
+  );
 }
 
 /** Distanța de la segment la dreptunghiul [x0, x1] × [y0, y1] (0 dacă se ating). */
@@ -782,17 +807,42 @@ export function planDegrosare(o: ParametriDegrosare): ReturnType<typeof planTrec
   return planTreceri({ ...o, freza: { fel: 'plata', raza: o.raza }, nealiniat: false }, { cota: { fel: 'plata', raza: o.raza + o.adaos }, ridicare: o.adaos, degrosare: true });
 }
 
+/** CL-ul urechilor pe segmentul A → B, pentru freza cotei, ridicat cu adaosul; −∞ departe de toate. */
+function cotaObstacole(obst: readonly ObstacolRelief[], so: Pick<Socotire, 'cota' | 'ridicare'>, ax: number, ay: number, bx: number, by: number): number {
+  let m = -Infinity;
+  const R = so.cota.raza;
+  for (const u of obst) {
+    const w = Math.max(0, distSegmente(u.x, u.y, u.x2 ?? u.x, u.y2 ?? u.y, ax, ay, bx, by) - u.raza);
+    if (w <= R) m = Math.max(m, u.z - urcare(so.cota, w) + so.ridicare);
+  }
+  return m;
+}
+
+/** Cotele unei linii cu urechile puse peste: pe fiecare punct, și CL-ul lor pe cele două segmente ale lui (ca `coteLinii`). */
+function cuObstacole(z0: Float64Array, x: Float64Array, y: Float64Array, obst: readonly ObstacolRelief[], so: Pick<Socotire, 'cota' | 'ridicare'>): Float64Array {
+  const n = z0.length, z = Float64Array.from(z0), seg = new Float64Array(Math.max(0, n - 1));
+  for (let i = 0; i + 1 < n; i++) seg[i] = cotaObstacole(obst, so, x[i]!, y[i]!, x[i + 1]!, y[i + 1]!);
+  for (let i = 0; i < n; i++) {
+    const v = n === 1 ? cotaObstacole(obst, so, x[i]!, y[i]!, x[i]!, y[i]!) : Math.max(i > 0 ? seg[i - 1]! : -Infinity, i + 1 < n ? seg[i]! : -Infinity);
+    if (v > z[i]!) z[i] = v;
+  }
+  return z;
+}
+
 /** Drumul comun al finisării și al degroșării: planul, cotele tuturor liniilor (pe câmpul întreg), apoi mișcările. */
 function treceriRelief(o: ParametriFinisare, so: Socotire): RezultatFinisare {
   const pl = planTreceri(o, so);
   if (!pl.ok) return pl;
-  const plan = pl.plan, cota = cotaPe(plan.geom.map((g) => pregateste(g.r)), o, so), toate: LinieZ[] = [];
+  const plan = pl.plan, obst = o.obstacole ?? [], cota0 = cotaPe(plan.geom.map((g) => pregateste(g.r)), o, so), toate: LinieZ[] = [];
+  // Urechile feliei (felia 21.C↑e): CL-ul lor, peste cota fiecărui segment (și a legăturilor dintre linii).
+  const cota: Cota = obst.length === 0 ? cota0 : (ip, ax, ay, bx, by) => Math.max(cota0(ip, ax, ay, bx, by), cotaObstacole(obst, so, ax, ay, bx, by));
   // Cotele date (din bazinul cotelor), doar dacă sunt chiar ale planului: același număr de linii, cu aceleași puncte.
   const date = o.cote, linii = plan.liniiPe.flatMap(({ ip, linii: ls }) => ls.map((pts, k) => ({ ip, k, n: pts.length / 2 })));
   if (date && date.length === linii.length && linii.every((l, q) => date[q]!.length === l.n)) {
     for (const [q, l] of linii.entries()) {
       const { x, y } = liniiInLume(plan, l.ip, l.k, l.k + 1)[0]!;
-      toate.push({ ip: l.ip, x, y, z: date[q]! });
+      // Cotele date (bazinul cotelor) nu știu de urechi: urechile se pun peste ele, segment cu segment, ca în `coteLinii`.
+      toate.push({ ip: l.ip, x, y, z: obst.length === 0 ? date[q]! : cuObstacole(date[q]!, x, y, obst, so) });
     }
   } else {
     for (const { ip, linii: ls } of plan.liniiPe) toate.push(...coteLot(plan, ip, 0, ls.length, cota));

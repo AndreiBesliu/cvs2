@@ -56,6 +56,26 @@ function gasesteElement(n: Nod, id: string, m: Matrice = IDENTITATE): { readonly
 /** Toleranța găurii cât freza (ADR 0087): ± 0,02 mm. */
 const TOLERANTA_GAURA = 0.02;
 
+/** Urechile pe fiecare contur exterior al unei felii. */
+const URECHI_FELIE = 4;
+
+/**
+ * Locurile urechilor unui contur al feliei (felia 21.C↑e), în coordonatele elementului: la (k + ½) / n din lungimea lui, de la
+ * vârful 0, mergând pe laturi (conturul e un poligon, din izolinia urmei). Pe un pătrat pornit dintr-un colț, mijlocul laturilor.
+ */
+export function locuriUrechi(el: ElementNod, n = URECHI_FELIE): { x: number; y: number }[] {
+  const vf = el.forma.tip === 'cale' ? el.forma.varfuri.map((v) => v.p) : [];
+  const lat = vf.map((p, k) => { const q = vf[(k + 1) % vf.length]!; return Math.hypot(q.x - p.x, q.y - p.y); });
+  const P = lat.reduce((s, l) => s + l, 0), out: { x: number; y: number }[] = [];
+  for (let k = 0; k < n && vf.length > 1; k++) {
+    let s = ((k + 0.5) * P) / n, j = 0;
+    while (j < lat.length - 1 && s > lat[j]!) { s -= lat[j]!; j++; }
+    const a = vf[j]!, b = vf[(j + 1) % vf.length]!, w = lat[j]! > 0 ? s / lat[j]! : 0;
+    out.push({ x: a.x + w * (b.x - a.x), y: a.y + w * (b.y - a.y) });
+  }
+  return out;
+}
+
 /** Freza conturului: plata degroșării, altfel a finisării (dacă e plată), altfel o plată Ø6. */
 function frezaContur(ops: readonly Operatie[]): Scula {
   const plata = (o: Operatie | undefined): Scula | undefined => (o && o.scula.forma === undefined ? o.scula : undefined);
@@ -174,7 +194,12 @@ export function comenziFelii(
       ops.push({
         id: g.id === 'exterior' ? 'contur' : `contur-${g.id}`, tip: 'profil', noduri: [...g.noduri], scula: structuredClone(sculaContur),
         latura: g.latura, sens: 'urcare', adancime: t, pas: opsModel[0]?.pas ?? 3,
-        urechi: g.latura === 'exterior' ? { numar: 4, latime: 8, grosime: Math.min(2, t / 2) } : null, rampa: null, intrari: null, colturi: null,
+        // Urechile la locuri alese (ADR 0394, întrebarea 7, a; felia 21.C↑e): degroșarea și finisarea feliei le citesc din document
+        // și nu le ating, deci rămân cât le cere conturul, nu doar pielea.
+        urechi: g.latura === 'exterior'
+          ? { numar: URECHI_FELIE, latime: 8, grosime: Math.min(2, t / 2), mod: 'alese', locuri: Object.fromEntries(g.noduri.map((id) => [id, locuriUrechi(contururi.find((c) => c.id === id)!)])) }
+          : null,
+        rampa: null, intrari: null, colturi: null,
       });
     }
     const cercuri: ElementNod[] = gauri.map((g, q) => {

@@ -22,8 +22,8 @@ Programele sunt scrise de aplicație pe drumul ei (`test/placi/placa-21/genereaz
 
 - Trei bucăți de **MDF de 18 mm**, de cel puțin **90 × 90 mm** fiecare. Însemnează pe fiecare colțul stânga-jos (zero-ul XY).
 - Două freze cu Ø6: **plată** (T1) și **bilă** (T2).
-- **Bandă dublu adezivă** sub fiecare bucată, pe toată zona feliei (de la x 15 la 75, y 15 la 75): urechile conturului au doar
-  grosimea pielii, 0,5 mm (vezi „Urechile”).
+- Cleme sau șuruburi care prind fiecare bucată pe masă în afara zonei feliei (de la x 15 la 75, y 15 la 75): felia o țin
+  urechile conturului, de 2 mm (vezi „Urechile”), fără bandă.
 - Două **dibluri Ø6** (sau tijă de 6), lungi de cel mult 50 mm, și aracet pentru lemn.
 - Un șubler cu tijă de adâncime.
 
@@ -43,9 +43,10 @@ platoul celei de dedesubt, deci puse una peste alta dau cupola.
 
 Pe fiecare foaie, aplicația pune:
 - **degroșarea și finisarea** pe cutia cupolei (40 × 40, de la x 25 la 65), până la 17,5 sub față: rămân 0,5 mm de lemn sub
-  fund (pielea), care țin felia cât se finisează;
+  fund (pielea), care țin felia cât se finisează; ele ocolesc locurile urechilor (ADR 0394, întrebarea 7, a), deci acolo
+  lemnul rămâne la vârful urechii, pe un culoar de la ureche spre foaia întreagă;
 - **găurile de centrare** Ø6, prin foaie, la (14, 14) și (76, 76), aceleași pe toate trei;
-- **conturul feliei**, prin foaie, cu freza plată pe dinafară, cu patru urechi.
+- **conturul feliei**, prin foaie, cu freza plată pe dinafară, cu patru urechi de 2 mm, pe diagonale.
 
 ## Fișierele
 
@@ -53,15 +54,15 @@ Pe fiecare foaie, trei fișiere, în ordine: T1, T2, apoi iar T1.
 
 | Fișierul | Freza | Ce taie | Linii | SHA-256 |
 |---|---|---|---:|---|
-| [placa-21-felia-1-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-1-T1.nc) | plată Ø6 | felia 1, degroșarea: trepte de 3 mm, liniile la 2,5, adaosul 0,5 | 1 038 | `61da2381a59b5cd6d75de321ef483e02a73cd39636f3331d0446833f718c71fa` |
-| [placa-21-felia-1-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-2-T2.nc) | bilă Ø6 | felia 1, finisarea: treceri de 3 mm, liniile la 1,5 | 2 770 | `92c81c4d5807342647ebbd153bc9f136fdc118d5113759bf6cba5522b39ba0e8` |
-| [placa-21-felia-1-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-3-T1.nc) | plată Ø6 | felia 1, găurile de centrare și conturul, prin foaie | 993 | `76c80d8ed5cdf981c248bbd8a5736d35b751cf04bcdb4c9fd6c4306f24a0ec0c` |
-| [placa-21-felia-2-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-1-T1.nc) | plată Ø6 | felia 2, degroșarea | 1 596 | `f072492b2836a28d8cb2aa5a3a66c37dcef54182793e53873a292cb0066473d9` |
-| [placa-21-felia-2-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-2-T2.nc) | bilă Ø6 | felia 2, finisarea | 3 320 | `23997721bb354edfd19adacb4e5fcdabdd33b355a251bf858946752f5134d001` |
-| [placa-21-felia-2-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-3-T1.nc) | plată Ø6 | felia 2, găurile de centrare și conturul | 6 081 | `dddf3e79079489f7ecadb6f01097822c772b64d6dd959e46b7a2723f227af744` |
-| [placa-21-felia-3-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-1-T1.nc) | plată Ø6 | felia 3, degroșarea | 2 108 | `971d8df75bfd7ce7a9d0b592152378f470f56e8821f06b92b4b6e16881312d6b` |
-| [placa-21-felia-3-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-2-T2.nc) | bilă Ø6 | felia 3, finisarea | 3 430 | `8cafec1f008eac13fbb3b96f562217a8b1da1b3d48a4fdfc8ac9cef7c9117270` |
-| [placa-21-felia-3-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-3-T1.nc) | plată Ø6 | felia 3, găurile de centrare și conturul | 4 017 | `49b0b053ab7c4d9ca4771a0b86583d171890576bbee523513c38f50550e1f290` |
+| [placa-21-felia-1-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-1-T1.nc) | plată Ø6 | felia 1, degroșarea: trepte de 3 mm, liniile la 2,5, adaosul 0,5 | 1 046 | `14206782b292ab63ff7577147ca9af25ed7937c6e20ceac905b3b9a8f2baf60b` |
+| [placa-21-felia-1-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-2-T2.nc) | bilă Ø6 | felia 1, finisarea: treceri de 3 mm, liniile la 1,5 | 2 976 | `4ffe088fa76a40e93df9548c1cff7c8194dce0482f57055685544ac85fa0898b` |
+| [placa-21-felia-1-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-1-3-T1.nc) | plată Ø6 | felia 1, găurile de centrare și conturul, prin foaie | 999 | `c68e233fbfef803ed5a49b7fd240830b1d13cb38c1725c099128249016cf7524` |
+| [placa-21-felia-2-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-1-T1.nc) | plată Ø6 | felia 2, degroșarea | 1 580 | `823cabc3b7e607e64b8636461e07ddd73ff207b4bb4584b69be1b86f9eca4614` |
+| [placa-21-felia-2-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-2-T2.nc) | bilă Ø6 | felia 2, finisarea | 3 561 | `b31f79d9b9df1790b63d502516fbd216dc692aeb3e3523b27d64b343b23387e3` |
+| [placa-21-felia-2-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-2-3-T1.nc) | plată Ø6 | felia 2, găurile de centrare și conturul | 6 087 | `86eba92b192ee779edbebc1da41be40933da78c5021f00cec548caa0cc1b8cf5` |
+| [placa-21-felia-3-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-1-T1.nc) | plată Ø6 | felia 3, degroșarea | 2 068 | `83d3b3d50ec275e6c98f3cf82d1a6e4eb2d8c4157de912ce1ac266213a8be128` |
+| [placa-21-felia-3-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-2-T2.nc) | bilă Ø6 | felia 3, finisarea | 3 952 | `9cbef80bbbedcbde37b1a032ffe2223c7445137f3f0f0d64a92aa51cf21a5d4a` |
+| [placa-21-felia-3-3-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-felia-3-3-T1.nc) | plată Ø6 | felia 3, găurile de centrare și conturul | 4 023 | `4d63f03eef501f2503a3a3164e800593f7749967b630ba9491ed683d2861a293` |
 
 Ca să verifici că fișierul de la mașină e exact acesta, rulează în dosarul lui:
 
@@ -73,7 +74,7 @@ Get-FileHash .\placa-21-felia-1-1-T1.nc -Algorithm SHA256
 
 Pe fiecare foaie, de la felia 1 la felia 3:
 
-1. Lipește bucata pe masă cu bandă dublu adezivă, pe toată zona feliei. Zero X și Y e în colțul stânga-jos al bucății (cel
+1. Prinde bucata pe masă cu cleme sau șuruburi, în afara zonei feliei. Zero X și Y e în colțul stânga-jos al bucății (cel
    însemnat), iar **Z0 e pe fața de sus a MDF-ului**.
 2. Rulează **fișierul 1** (T1, freza plată).
 3. Schimbă freza cu bila și **refă doar zero Z**, pe fața de sus. X și Y rămân.
@@ -85,9 +86,10 @@ Regimul e cel implicit al aplicației: axul la 18 000 rot/min, cu o pauză de 3 
 
 ### Urechile
 
-Conturul lasă patru urechi de 8 mm, înalte de 2 mm deasupra fundului plăcii. Dar degroșarea a coborât deja lemnul de acolo la
-piele, deci **urechile au doar 0,5 mm** (cel mult 0,8 unde finisarea a lăsat mai mult). De aceea banda dublu adezivă: ea ține
-felia la sfârșitul conturului, nu urechile.
+Conturul lasă patru urechi de 8 mm, înalte de 2 mm deasupra fundului plăcii, pe diagonale. Degroșarea și finisarea nu ating
+locurile lor (ADR 0394, întrebarea 7, a; felia 21.C↑e): de la fiecare ureche, un culoar lat de 15 mm merge spre colțul bucății,
+cu lemnul la vârful urechii (16 mm sub față), deci urechea ține felia de foaia întreagă, nu de piele. În piesă, lângă ureche,
+poate rămâne puțin lemn peste cupolă, cel mult până la vârful urechii: îl scoți la șlefuire, odată cu urma urechii.
 
 ## Lipirea
 
@@ -95,7 +97,8 @@ felia la sfârșitul conturului, nu urechile.
    colțul însemnat în același loc, pe dibluri.
 2. Ridică foile 2 și 3, unge cu aracet platoul feliei 1 și pe cel al feliei 2, apoi pune-le la loc pe dibluri și strânge-le.
    Feliile rămân prinse în rame de urechi, deci diblurile le țin aliniate.
-3. După ce se usucă, rupe urechile (au 0,5 mm) și scoate cupola din rame. Șlefuiește urmele urechilor.
+3. După ce se usucă, taie urechile (au 2 mm; cu un cuțit sau cu un ferăstrău mic) și scoate cupola din rame. Șlefuiește urmele
+   urechilor.
 
 ## Timpul (ADR 0046)
 
@@ -103,16 +106,16 @@ Estimarea aplicației, cu modelul planificatorului GRBL 1.1h:
 
 | Fișierul | Pe setările din fabrică ale GRBL 1.1h | Pe o mașină cu $110 = $111 = 5 000, $112 = 1 000, $120 = $121 = 500, $122 = 200 |
 |---|---:|---:|
-| placa-21-felia-1-1-T1.nc | 24 min 7 s | 9 min 25 s |
-| placa-21-felia-1-2-T2.nc | 41 min 37 s | 16 min 12 s |
-| placa-21-felia-1-3-T1.nc | 4 min 54 s | 1 min 55 s |
-| placa-21-felia-2-1-T1.nc | 27 min 18 s | 10 min 37 s |
-| placa-21-felia-2-2-T2.nc | 42 min 48 s | 16 min 56 s |
-| placa-21-felia-2-3-T1.nc | 4 min 36 s | 1 min 52 s |
-| placa-21-felia-3-1-T1.nc | 24 min 4 s | 10 min 4 s |
-| placa-21-felia-3-2-T2.nc | 35 min 11 s | 15 min 6 s |
-| placa-21-felia-3-3-T1.nc | 4 min 38 s | 1 min 44 s |
-| **toate** | **3 h 29 min** | **1 h 24 min** |
+| placa-21-felia-1-1-T1.nc | 24 min 6 s | 9 min 21 s |
+| placa-21-felia-1-2-T2.nc | 41 min 33 s | 16 min 7 s |
+| placa-21-felia-1-3-T1.nc | 4 min 53 s | 1 min 55 s |
+| placa-21-felia-2-1-T1.nc | 27 min 23 s | 10 min 34 s |
+| placa-21-felia-2-2-T2.nc | 42 min 48 s | 16 min 54 s |
+| placa-21-felia-2-3-T1.nc | 4 min 35 s | 1 min 52 s |
+| placa-21-felia-3-1-T1.nc | 24 min 20 s | 10 min 4 s |
+| placa-21-felia-3-2-T2.nc | 35 min 22 s | 15 min 8 s |
+| placa-21-felia-3-3-T1.nc | 4 min 36 s | 1 min 43 s |
+| **toate** | **3 h 29 min** | **1 h 23 min** |
 
 **Cronometrează fiecare fișier**, de la pornire până la oprirea axului, și trimite-mi timpii împreună cu răspunsul mașinii la
 `$$`. Comparația cu estimarea, cu toleranța ±10 %, intră în teste odată cu cotele.
@@ -132,7 +135,8 @@ centru (y = 45, pe X) și pe coloana prin centru (x = 45, pe Y).
 | 3 | adâncimea pe cupolă | (35, 45) | 6,47 | 7,23 | ±0,15 |
 | 3 | adâncimea pe cupolă | (40, 45) | 1,37 | 1,72 | ±0,1 |
 | 3 | vârful | (45, 45) | la față | la față | ±0,1 |
-| 1, 2, 3 | pielea, în colțurile cutiei | (25,2, 25,2) și (64,8, 64,8) | 17,50 … 17,40 | 17,50 | ±0,1 |
+| 1, 2, 3 | culoarul urechii, în colțurile cutiei | (25,2, 25,2) și (64,8, 64,8) | 16,00 … 15,88 | 16,00 | ±0,1 |
+| 3 | pielea, pe axe, dincolo de fanta conturului | (66,55, 45) și (45, 23,45) | 17,50 … 17,38 | 17,50 | ±0,1 |
 
 **Aplicația nu taie niciodată sub model, dar lasă lemn peste el pe pereții abrupți.** CAM-ul lucrează pe câmpul conservativ al
 rețelei, la celula de 0,25 mm (ADR 0350 §4): pe o pantă mare, cea mai înaltă valoare dintr-o celulă e mult deasupra celei din
@@ -145,7 +149,7 @@ feliei 2, la (29, 45), 1,8 mm; de aceea platourile ies cu câteva zecimi mai lat
 |---|---|---:|---:|
 | găurile de centrare | (14, 14) și (76, 76) | Ø6, prin foaie | ±0,1 |
 | distanța dintre centrele găurilor | pe diagonală | 87,68 | ±0,1 |
-| urechile conturului | patru, de 8 mm | 0,5 mm (cel mult 0,8) | — |
+| urechile conturului | patru, de 8 mm, pe diagonale | 2 mm | ±0,1 |
 
 ### După lipire
 
@@ -167,8 +171,8 @@ lipitură) înseamnă că felia de sus iese peste platou cu atât, sub prag.
 - **Platoul mai lat decât în tabel:** freza a lăsat mai mult pe perete (bila bate sau e mai mică decât Ø6). Mai îngust: zero-ul
   Z al lui T2 e prea jos.
 - **Adâncimile de pe cupolă, toate mai mari cu aceeași diferență:** zero-ul Z al lui T2 sau lungimea bilei.
-- **Pielea diferită de 0,5:** grosimea plăcii (MDF-ul nu e chiar 18) sau zero-ul Z al lui T1. O piele sub 0,3 nu mai ține
-  felia: de aceea banda.
+- **Pielea diferită de 0,5:** grosimea plăcii (MDF-ul nu e chiar 18) sau zero-ul Z al lui T1.
+- **Urechile sub 2 mm:** la fel, grosimea plăcii sau zero-ul Z; sub 1 mm, felia se poate mișca la sfârșitul conturului.
 - **O deplasare între felii la lipire:** găurile (bătaia frezei, jocul diblului) sau zero-ul XY diferit între foi.
 - **O treaptă mai mare decât în tabel:** conturul feliei de sus sau platoul celei de jos; măsoară-le separat.
 
@@ -176,9 +180,8 @@ Valorile intră ca date ale frezelor (ADR 0300) și ca transcrierea plăcii, cit
 
 ## Întrebările
 
-1. **Urechile au doar grosimea pielii (0,5 mm)**, fiindcă degroșarea coboară lemnul din jurul conturului la piele înaintea lui.
-   Recomandarea: degroșarea și finisarea unei felii nu ating locurile urechilor (lemnul rămâne de 2 mm acolo), într-o felie a
-   liniei. Altfel: fără urechi pe felii, doar cu banda; sau pielea implicită mai groasă când sunt urechi.
+1. **Urechile:** răspunsă pe 10.12 (a): degroșarea și finisarea nu ating locurile urechilor, deci au 2 mm și țin felia fără
+   bandă (felia 21.C↑e).
 2. **Cupola e îngustă (Ø40)**, ca placa să țină ~3 h 30 min pe setările din fabrică; o semisferă de rază 54 ținea ~13 h.
 3. **Precizia modelului e 0,25 mm**, nu cea aleasă singură la import (0,05 pentru 40 mm): la 0,05, programele ar avea de cinci
    ori mai multe puncte pe linie, iar lemnul de pe pereții abrupți ar scădea cam de cinci ori.

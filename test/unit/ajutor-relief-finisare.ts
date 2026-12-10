@@ -79,6 +79,8 @@ export type Caz = {
   readonly pasLateral: number; readonly pas: number; readonly adancime: number;
   /** Triunghiurile modelului în lume, cu rama, date de probă (un model 3D, felia 20.1↑d-1); lipsă: din cotele reliefurilor. */
   readonly triunghiuri?: Float64Array;
+  /** Cilindrii pe care finisarea nu-i taie (urechile feliei, felia 21.C↑e). */
+  readonly obstacole?: ParametriFinisare['obstacole'];
 };
 
 /** Rulează finisarea și o judecă cu oracolul: scobitura, podeaua, rapidele, pasul pe trecere pe material. */
@@ -86,6 +88,7 @@ export function judeca(c: Caz): { readonly miscari: Miscare[]; readonly pasi: Pa
   const o: ParametriFinisare = {
     reliefuri: c.reliefuri, freza: c.freza, unghi: c.unghi ?? 0, nealiniat: c.nealiniat ?? false, margine: c.margine ?? 'perete',
     pasLateral: c.pasLateral, pas: c.pas, adancime: c.adancime, zSigur: Z_SIGUR, avans: 1000, avansPlonjare: 300,
+    ...(c.obstacole ? { obstacole: c.obstacole } : {}),
   };
   const r = finisareRelief(o);
   if (!r.ok) assert.fail(`${c.nume}: ${r.motiv}`);
