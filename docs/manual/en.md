@@ -1583,6 +1583,9 @@ shapes; angle and length dimensions do not change the drawing yet, and a slanted
 stretch it: the reason shows under the field. After Enter, the dimension is an ordinary one again: it does not hold the
 drawing at that value when something else moves it.
 
+**The hint at the bottom** starts with the name of the chosen kind (“Horizontal: Choose the first point…”), so you know
+which dimension you are placing without looking for the highlighted icon.
+
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
 buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its

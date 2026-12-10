@@ -1532,6 +1532,9 @@ unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aib
 lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
+**Sfatul de jos** începe cu numele felului ales („Orizontală: Alege primul punct…”), ca să știi ce cotă pui fără să cauți
+iconița aprinsă.
+
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
 și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează

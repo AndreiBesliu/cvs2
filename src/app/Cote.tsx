@@ -1123,7 +1123,11 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const coltVazut = unealta && fel === 'masoara' ? coltM : null;
   const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
-  const sfat = !unealta ? null : motiv ?? t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran'));
+  // Numele felului ales, în fața sfatului (ADR 0331 §6, felia 10.4↑w): bara n-are loc de el la 1280 px cu fontul lat. Un motiv
+  // (un refuz, o măsură între foi) rămâne cum e.
+  const sfat = !unealta ? null : motiv ?? t('editare.cote.sfat.cu-nume', {
+    nume: t(`editare.cote.nume.${fel}`), sfat: t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran')),
+  });
   const alegeFel = (f: FelUnealta): void => {
     setFel(f);
     tineFel(f);

@@ -235,3 +235,16 @@ test('10.4↑v (ADR 0331 §3): două cote cu cifrele pe același loc: a doua cif
   // Liniile, una peste alta: nicio linie nu s-a mutat.
   expect(Math.abs((await yLinie(page, 1)) - (await yLinie(page, 0)))).toBeLessThan(0.01);
 });
+
+test('10.4↑w (ADR 0331 §6): sfatul începe cu numele felului ales; un motiv rămâne cum e', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  const sfat = page.getByTestId('cote-sfat');
+  await expect(sfat).toHaveText(/^Automată: Alege primul punct/);
+  await page.getByTestId('cote-fel-orizontala').click();
+  await expect(sfat).toHaveText(/^Orizontală: Alege primul punct/);
+  await page.getByTestId('cote-fel-baza').click();
+  await expect(sfat).toHaveText(/^Linie de bază: /);
+  await page.getByTestId('cote-fel-masoara').click();
+  await expect(sfat).toHaveText(/^Măsoară: Clic pe două puncte/);
+});
