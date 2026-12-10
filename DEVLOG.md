@@ -20850,3 +20850,19 @@ vigoare).
 
 - `masuraForma` (pur), `scrieArie`; clicul liber într-o formă (fără Alt, nu pe latură). Proba unghiului dintre laturi a prins
   întâi clicul pe latură luat drept clic liber.
+
+## 2026-12-10 — ADR 0395 propus: ocolirea mandrinei (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „De acum nu mai aduce `main` doar pentru conflictele din `roadmap.en.json` și
+`catalogControale.ts` […] Între timp, poți lucra mai departe la felii care nu ating schema.” Din decizia owner-ului din 09.12:
+„ocolirea rămâne doar ADR”.
+
+**Started:** 10.12 07:28. **Completed:** 10.12 07:36.
+
+- **ADR 0395 (propus):** pe finisarea și degroșarea pe relief și pe model, bucata (cel mult 1 mm) care ar atinge cu coada,
+  mandrina sau motorul urcă exact cât lipsește, pe lemnul de atunci, și lasă lemn acolo. Proprietatea pe care stă: lipsa scade
+  exact cu ridicarea. Ocolirea se cere în verdictul exportului, pe exportul acela, fără schemă nouă.
+- **Invariantele, pentru oracol:** nimic nu atinge; niciodată sub traseul de azi; niciodată mai adânc decât pasul pe lemnul de
+  atunci (o trecere ridicată lasă lemn mai sus decât îl așteaptă următoarea); nicio rapidă prin lemnul lăsat; restul, octet cu
+  octet.
+- **Cinci întrebări la owner**, cu recomandarea în față; feliile 21.D↑a–d, toate la cuvântul lui (mișcă mașina). Fără cod.

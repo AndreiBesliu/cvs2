@@ -236,7 +236,13 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **21.C↑d-2** (09.12): fișa plăcii feliilor (placa 21): o cupolă îngustă (Ø40, înaltă de 54) din trei foi de MDF 18. **Timpul
   plăcii se socotește înainte să se aleagă modelul:** o semisferă de rază 54 ar fi ținut ~13 h pe GRBL din fabrică. **Pe o
   felie, urechile conturului au doar grosimea pielii** (degroșarea a coborât lemnul de acolo): întrebarea 7 din ADR 0394.
-- **Urmează:** la cuvântul owner-ului, întrebarea 7 (urechile pe felii); ocolirea, doar ADR-ul.
+- **ADR 0395 propus (10.12): ocolirea mandrinei**, la „ocolirea rămâne doar ADR” (decizia owner-ului din 09.12) și la cererea
+  sesiunii principale din 10.12 (lucru mai departe pe felii fără schemă). Pe finisarea și degroșarea pe relief și pe model,
+  bucata care ar atinge urcă exact cât lipsește, pe lemnul de atunci (lipsa scade exact cu ridicarea), cerută în verdictul
+  exportului, fără document. **Invarianta a treia e capcana:** o trecere ridicată lasă lemn mai sus decât îl așteaptă trecerea
+  următoare, deci acolo z′ ≥ lemnul de sub freză − pasul; fără ea, o trecere fără atingere ar coborî cu mai mult decât pasul.
+  **Nicio felie nu pornește cu recomandările** (mișcă mașina): 21.D↑a–d, la cuvântul owner-ului.
+- **Urmează:** la cuvântul owner-ului, întrebarea 7 din ADR 0394 (urechile pe felii) și cele cinci din ADR 0395 (ocolirea).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
