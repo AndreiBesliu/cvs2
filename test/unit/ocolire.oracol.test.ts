@@ -65,6 +65,24 @@ test('sub traseul de azi: plonjarea ocolită la −31 e semnalată, cu Z-ul de a
   assert.deepEqual(r.subTraseu.map((a) => [a.x, a.y, a.z, a.zAzi]), [[30, 30, -31, -30], [30, 30, -31, -30]]);
 });
 
+test('sub traseul de azi, pe o coborâre abruptă tăiată în bucăți: rotunjirea XY a postului (0,001) nu e semnalată; 0,1 mm sub, da', () => {
+  // Coborârea de azi are panta 50 (0,25 în XY, 12,5 în Z), ca la marginea jgheabului plăcii 21 (felia 21.D↑d): o eroare de
+  // 0,0005 în X mută Z-ul de pe dreaptă cu 0,025, de zece ori cât `tolZ`.
+  const A: Punct = [36.875, 30, 0.5], B: Punct = [37.125, 30, -12], C: Punct = [42, 30, -12];
+  const azi = gcodeDinPuncte([A, B, C]);
+  const r3 = (v: number): number => Math.round(v * 1000) / 1000;
+  const bucati = (jos: (k: number) => number): Punct[] => Array.from({ length: 14 }, (_, k) => {
+    const t = k / 13;
+    return [r3(A[0] + (B[0] - A[0]) * t), 30, r3(A[2] + (B[2] - A[2]) * t - jos(k))] as Punct;
+  });
+  const bine = judecaOcolirea(GRILA, [pereche(azi, gcodeDinPuncte([...bucati(() => 0), C]))], MASINA);
+  assert.deepEqual(bine.drum, [], 'drumul');
+  assert.deepEqual(bine.subTraseu, [], 'rotunjirea postului nu e sub traseu');
+  const sub = judecaOcolirea(GRILA, [pereche(azi, gcodeDinPuncte([...bucati((k) => (k === 6 ? 0.1 : 0)), C]))], MASINA);
+  assert.deepEqual(sub.drum, [], 'drumul, cu punctul coborât');
+  assert.ok(sub.subTraseu.length > 0 && sub.subTraseu.every((a) => a.zAzi - a.z > 0.05), JSON.stringify(sub.subTraseu));
+});
+
 /** Două treceri pe aceeași linie (y 30, x 10 → 50): la −1, apoi la −2; pasul 1. */
 const DOUA_TRECERI: Punct[][] = [[[10, 30, -1], [50, 30, -1]], [[10, 30, -2], [50, 30, -2]]];
 /**

@@ -8,7 +8,12 @@ de 54 mm, din trei foi de MDF 18, câte o felie pe foaie, cu găurile de centrar
 - **alinierea:** foile puse una peste alta pe două dibluri Ø6 dau cupola fără să se miște feliile între ele;
 - **timpul:** cronometrul față de estimarea aplicației (ADR 0046), cu ±10 %.
 
-Fiecare cotă de mai jos e prezisă de oracolul independent al simulării, pe aceste fișiere (`test/unit/placa21.test.ts`). Placa
+**Partea a doua** (o a patra bucată de MDF, felia 21.D↑d) probează ocolirea mandrinei (ADR 0395): un jgheab mai adânc decât
+poate ajunge freza scoasă scurt din mandrină. Aplicația urcă traseul exact cât ar intra piulița în lemn, lasă lemn pe fundul
+jgheabului și o spune; măsori fundul și vezi că piulița n-a atins placa.
+
+Fiecare cotă de mai jos e prezisă de oracolul independent al simulării, pe aceste fișiere (`test/unit/placa21.test.ts`; partea a
+doua, `test/unit/placa21.ocolire.test.ts`). Placa
 arată dacă lemnul spune același lucru. Fără mașină nu se pot dovedi: lemnul lăsat pe pereții abrupți, treptele de la lipituri,
 alinierea pe dibluri, ținerea urechilor și timpul.
 
@@ -178,6 +183,84 @@ lipitură) înseamnă că felia de sus iese peste platou cu atât, sub prag.
 
 Valorile intră ca date ale frezelor (ADR 0300) și ca transcrierea plăcii, citite și de CAM, și de oracol, nu din cod.
 
+## Partea a doua: ocolirea mandrinei (ADR 0395)
+
+Un bloc de 60 × 40, înalt de 16, cu vârful la fața plăcii, pus cu colțul la (10, 10) pe o bucată de 80 × 60. În mijlocul lui, pe
+Y, un jgheab lat de 14 (de la x 33 la 47) și adânc de 14. Freza plată (degroșarea) și bila (finisarea) ies din mandrină doar
+**10 mm**, deci piulița ar intra în lemn înainte ca vârful să ajungă la fund: jgheabul e mai îngust decât piulița, iar în jurul
+lui fața plăcii e întreagă.
+
+Pe hârtie: piulița nu coboară sub fața plăcii plus marja (1 mm), deci vârful nu trece de 10 − 1 = **9 mm** sub față. Fără ocolire,
+exportul e oprit: mandrina ar intra în lemn cu 4,5 mm la degroșare (fundul ei e la 13,5, cu adaosul) și cu 5 mm la finisare (14).
+Cu **„Ocolește (lasă lemn)”**, aplicația urcă bucățile care ar atinge exact cât lipsește; antetul fiecărui fișier spune
+`(ocolire: 2 locuri, cel mult 5.000 mm)`, iar fundul jgheabului rămâne la 9, cu 5 mm de lemn lăsat. Programul e judecat de
+oracolul independent al ocolirii: nimic nu atinge, nicăieri sub traseul fără ocolire, nicio trecere mai adâncă de 3 mm, nicio
+rapidă prin lemn.
+
+Programele sunt scrise de aplicație pe drumul ei (`test/placi/placa-21/ocolire.ts`): modelul din rețea, cu precizia de 0,25 mm;
+rolul „Model 3D” (T1 plata Ø6: trepte de 3 mm, liniile la 2,5, adaosul 0,5; T2 bila Ø6: treceri de 3 mm, liniile la 1,5); mandrina
+implicită din **Setări › Mandrina și motorul** (cilindru Ø32, înalt de 20, marja 1; motorul Ø80); lungimea liberă 10 pe ambele
+freze; exportul, oprit, apoi cerut din nou cu „Ocolește”, câte un fișier pe freză, pe contractul GRBL 1.1.
+
+### Ce îți trebuie
+
+- O bucată de **MDF de 18 mm**, de cel puțin **80 × 60 mm**, cu colțul stânga-jos însemnat.
+- Aceleași freze: **plată Ø6** (T1) și **bilă Ø6** (T2).
+- Piulița mandrinei plată dedesubt și cea mai de jos parte de lângă freză (lățimea ei nu contează: fața plăcii e întreagă în
+  jurul jgheabului).
+
+### Lungimea liberă
+
+Scoate fiecare freză **10 mm** din mandrină: de la fața de jos a piuliței până la vârf, măsurat cu șublerul. Mai mult nu strică:
+adâncimea o dă zero-ul Z, pe vârf, deci o freză scoasă 11 mm taie la fel și ține piulița la 2 mm deasupra feței. **Mai puțin,
+nu:** programul duce piulița la 1 mm deasupra feței, deci la 9 mm scoși ar atinge placa.
+
+### Fișierele
+
+| Fișierul | Freza | Ce taie | Linii | SHA-256 |
+|---|---|---|---:|---|
+| [placa-21-ocolire-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-1-T1.nc) | plată Ø6, scoasă 10 | jgheabul, degroșarea, ocolită | 1 495 | `d59e0fe99abe3212242373b4e216ef9577c26fd78f2d0d5df8d6c5ff19413228` |
+| [placa-21-ocolire-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-2-T2.nc) | bilă Ø6, scoasă 10 | jgheabul, finisarea, ocolită | 2 749 | `5a978f1f6fb83e8d8d4828d5ba93b93f46720ce73b02698469430602afa8c64a` |
+
+### Cum le tai
+
+1. **Întâi în aer.** Prinde bucata, pune zero X și Y în colțul însemnat, iar **Z0 la 20 mm deasupra feței** (sau ridică freza cu
+   atât după zero). Rulează amândouă fișierele și urmărește piulița: vârful coboară cel mult 9 mm sub Z0, deci rămâne la 11 mm
+   deasupra plăcii.
+2. Pune **Z0 pe fața de sus a MDF-ului**, cu freza plată scoasă 10 mm, și rulează **fișierul 1** (T1).
+3. Schimbă freza cu bila, scoasă tot 10 mm, **refă doar zero Z** și rulează **fișierul 2** (T2).
+
+Regimul e cel implicit al aplicației, ca la partea întâi.
+
+### Ce măsori
+
+Adâncimile, cu tija șublerului, de pe fața plăcii; lățimea și lungimea jgheabului, cu fălcile, la față.
+
+| Cota | Unde | Prezisă | Fără ocolire, pe hârtie | Toleranța |
+|---|---|---:|---:|---:|
+| fundul jgheabului, la mijloc | (40, 30) | 9,00 | 14,00 | ±0,1 |
+| fundul, spre capete | (40, 20) și (40, 40) | 9,00 | 14,00 | ±0,1 |
+| adâncimea la 1 mm de pereți | (34, 30) și (46, 30) | 7,58 | 14,00 | ±0,15 |
+| fața, lângă jgheab | (20, 30) | la față | la față | ±0,1 |
+| lățimea jgheabului, pe X | prin y = 30 | 13,2 | 14,0 | ±0,2 |
+| lungimea jgheabului, pe Y | prin x = 40 | 40,0 | 40,0 | ±0,2 |
+| urme ale piuliței pe față | în jurul jgheabului | niciuna | — | — |
+
+Lemnul lăsat pe fund e 14 − 9 = 5 mm: acolo freza nu ajunge fără ca piulița să intre în placă. Lățimea iese mai mică decât 14
+fiindcă CAM-ul lucrează pe câmpul conservativ al rețelei (ADR 0350 §4) și nu atinge peretele.
+
+**Ce devin măsurătorile:** un fund mai adânc decât 9 cu aceeași diferență peste tot e zero-ul Z; o urmă a piuliței pe față
+înseamnă că freza a ieșit mai puțin de 10 mm sau că altceva stă mai jos decât piulița (oprește și măsoară din nou lungimea
+liberă). Valorile, cu lungimea liberă măsurată, intră ca date ale frezelor (ADR 0300, ADR 0392), citite și de CAM, și de oracol.
+
+### Timpul
+
+| Fișierul | Pe setările din fabrică ale GRBL 1.1h | Pe o mașină cu $110 = $111 = 5 000, $112 = 1 000, $120 = $121 = 500, $122 = 200 |
+|---|---:|---:|
+| placa-21-ocolire-1-T1.nc | 12 min 58 s | 5 min 1 s |
+| placa-21-ocolire-2-T2.nc | 19 min 20 s | 6 min 57 s |
+| **amândouă** | **32 min 17 s** | **11 min 58 s** |
+
 ## Întrebările
 
 1. **Urechile:** răspunsă pe 10.12 (a): degroșarea și finisarea nu ating locurile urechilor, deci au 2 mm și țin felia fără
@@ -188,5 +271,6 @@ Valorile intră ca date ale frezelor (ADR 0300) și ca transcrierea plăcii, cit
 
 ## Rezultatul
 
-Trimite-mi cotele măsurate (sau poze cu șublerul pe fiecare), timpii, `$$` și o poză cu cupola lipită, din lateral. Ele intră în
+Trimite-mi cotele măsurate (sau poze cu șublerul pe fiecare), timpii, `$$` și o poză cu cupola lipită, din lateral; din partea
+a doua, cotele jgheabului, lungimea liberă măsurată a celor două freze și o poză cu fața din jurul jgheabului. Ele intră în
 teste ca transcrierea plăcii, legată de aceste fișiere de aur.

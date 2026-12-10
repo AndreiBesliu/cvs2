@@ -38,7 +38,7 @@ o('B15', S, '      if (orig !== null) out.push(orig);', "      if (orig !== null
 o('B16', S, '    if (nx !== x || ny !== y) varfAcum = null;\n', '', 's', 'instantaneul vârfului ținut și după o mutare în XY')
 o('C01', R, '  const atingeri = col.maxime.filter((a) => a.lipsa > tolAtingere);', '  const atingeri = col.maxime.filter((a) => a.lipsa > tolAtingere + 10);',
   'o', 'oracolul nu mai vede atingerile rămase')
-o('C02', R, '        if (dif < -tolZ) subTraseu.push(', '        if (dif < -tolZ - 5) subTraseu.push(', 'o', 'oracolul nu mai vede coborârea sub traseu')
+o('C02', R, '        if (p[2] - zAziJos(t) < -tolZ) subTraseu.push(', '        if (p[2] - zAziJos(t) < -tolZ - 5) subTraseu.push(', 'o', 'oracolul nu mai vede coborârea sub traseu')
 o('C03', R, '              const vi = !mut.rapida && epoca[idx] === ep ? inainte[idx]! : v;', '              const vi = v;', 'o',
   'oracolul: mușcătura eșantionului, nu a mutării întregi')
 o('C10', R, '              const vi = !mut.rapida && epoca[idx] === ep ? inainte[idx]! : v;', '              const vi = epoca[idx] === ep ? inainte[idx]! : v;', 'o',

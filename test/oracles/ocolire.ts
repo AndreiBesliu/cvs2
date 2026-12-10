@@ -13,6 +13,8 @@
  *    (eșantionarea lui lasă lemn în plus între eșantioane, deci poate vedea câțiva micrometri unde exactul nu vede nimic).
  * 2. **Niciodată sub traseul de azi** (§2.2): în fiecare punct al drumului, Z-ul ocolit ≥ Z-ul de azi din același punct − `tolZ`
  *    (rotunjirea postului); într-un vârf al drumului de azi (unde azi poate fi o plonjare), față de cel mai jos Z de azi de acolo.
+ *    Postul rotunjește și X și Y (`rotunjireXY`), deci pe o mutare abruptă de azi „același punct” e oricare de la cel mult
+ *    `rotunjireXY` de el: Z-ul de azi e cel mai jos de acolo (pe o pantă de 50, 0,0005 în X fac 0,025 în Z; găsit pe placa 21).
  * 3. **Mușcătura** (§2.3): pe fiecare eșantion al unei tăieri ocolite, cât lemn e deasupra sculei (max, pe celulele de sub ea, al lui
  *    v − (z + h(d))) e cel mult max(p, mușcătura programului de azi în același loc al drumului) + `tolMusc`: unde lemnul e cel de
  *    azi, nu mai mult ca azi; unde ocolirea a lăsat lemn, nu mai mult decât pasul. Ca în oracolul reliefului, v e lemnul de
@@ -72,6 +74,8 @@ export type OptiuniOcolireO = {
   readonly tolMusc?: number;
   /** Abaterea XY admisă între drumuri (rotunjirea postului). */
   readonly tolXY?: number;
+  /** Cât mută rotunjirea postului un punct în XY (implicit 0,0005 · √2, la trei zecimale): invariantul 2, pe mutările abrupte. */
+  readonly rotunjireXY?: number;
 };
 
 /**
@@ -253,7 +257,7 @@ export function judecaOcolirea(
   grila: GrilaOracol, perechi: readonly PerecheO[], masina: MasinaO, o: OptiuniOcolireO = {},
 ): RezultatOcolireO {
   const div = o.div ?? 4, tolAtingere = o.tolAtingere ?? 0.05, tolZ = o.tolZ ?? 0.002, tolMusc = o.tolMusc ?? 0.05;
-  const tolXY = o.tolXY ?? 0.003;
+  const tolXY = o.tolXY ?? 0.003, rotunjireXY = o.rotunjireXY ?? 0.0005 * Math.SQRT2;
   const azi = perechi.map((p) => citesteMutari(p.azi, p.deplasare));
   const ocolit = perechi.map((p) => citesteMutari(p.ocolit, p.deplasare));
 
@@ -289,11 +293,17 @@ export function judecaOcolirea(
     m.forEach((c, i) => {
       const l = locuri[k]![i]!;
       const zAzi = (t: number): number => (l.varf !== null ? varfMin[l.varf]! : zPe(xy[l.j]!, t));
+      /** Cel mai jos Z de azi la cel mult `rotunjireXY` de punct, pe mutarea lui (în vârf, același). */
+      const zAziJos = (t: number): number => {
+        if (l.varf !== null) return varfMin[l.varf]!;
+        const u = xy[l.j]!, dt = rotunjireXY / lungXY(u);
+        return Math.min(zPe(u, Math.max(0, t - dt)), zPe(u, Math.min(1, t + dt)));
+      };
       const capete: readonly [P3, number][] = [[c.a, l.ta], [c.b, l.tb]];
       let ridicat = true;
       for (const [p, t] of capete) {
         const za = zAzi(t), dif = p[2] - za;
-        if (dif < -tolZ) subTraseu.push({ program: k, linie: c.linie, x: p[0], y: p[1], z: p[2], zAzi: za });
+        if (p[2] - zAziJos(t) < -tolZ) subTraseu.push({ program: k, linie: c.linie, x: p[0], y: p[1], z: p[2], zAzi: za });
         if (l.varf === null && dif > max) max = dif;
         if (!(dif > tolZ)) ridicat = false;
       }
