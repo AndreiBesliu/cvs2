@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **10.12, 01:30: unirile 191–194 în `main`** (cotele p, q, r, s, s-2; `3b98a141`); 191–193 pe test, 194 în drum. Lotul
+  frezelor (vârful `0818d3ac`) tot așteaptă recenziile. Feliile cotelor intră pe porți, cu recenzia datorată după
+  ridicarea limitei: o-3, p+q, r, s, s-2.
 - **09.12, 16:37: unirile 187–190 în `main`** (`93a24d1a`); 187–189 pe test. Lotul frezelor (vârful `5388d61e`) așteaptă
   recenziile: contul API e la limită, owner-ul o ridică. O recenzie care găsește ceva important ține felia afară
   (10.4↑o, 21.B↑d azi); una care nu poate rula ține afară doar ce schimbă schema sau mișcă mașina.

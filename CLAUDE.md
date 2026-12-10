@@ -2239,6 +2239,21 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   recenzia 48286254643). ADR 0331: cota conducătoare, distanțele vii, ordinea cotelor, cotele de poziție și „Cotează
   găurile” (**v44**), aria și perimetrul în Măsoară, numele felului în bară; cinci întrebări la owner (recomandat
   1a–5a). Otrăvurile `10.4o` 12 / 12. Documentul rămâne v42; nimic pe server.
+  **10.4↑p, 10.4↑q, 10.4↑r, 10.4↑s, 10.4↑s-2** gata pe 09.12, pe aceeași linie, unite în `main` pe 09.12 și 10.12
+  (`8ec5e8ab`, `5fd4706e`, `f2885d7d`, `3b98a141`; PR-urile `#175`–`#178`). **ADR 0331 acceptat cu 1a–5a** („mergem cu
+  recomandarile”, spus de owner în sesiunea liniei). **p:** mărunțișurile constatării 10 (linia cotei trasă la 1 mm, cu
+  Alt liberă; Shift + clic pe cadranul unui cerc dă diametrul; sfatul laturii după un vârf). **q:** la cererea
+  owner-ului („submeniul cotelor ar trebui sa se deschida langa butonul cotelor”), felurile cotelor se deschid lângă
+  butonul Cote, în extensia barei, nu pe rândul de sus. **r (§1):** cota conducătoare: în unealta Cote, dublul clic pe o
+  cotă (sau „Schimbă valoarea…” din panou) deschide câmpul peste cifră; valoarea scrisă mută sau întinde forma, într-un
+  pas de anulare (calculul pur în `src/model/coteConducere.ts`; refuzurile cu motiv: unghiul, lungimea, cota liberă sau
+  dezlegată, aliniata oblică, cercul care nu e singur). **s, s-2 (§2):** distanțele vii: cât se trage selecția, cât se
+  trage de un mâner al Transformării și cât se desenează o formă nouă, cel mult patru linii punctate cu cifra lor, până
+  la marginea foii și până la formele vecine (pragul în Setări › Cotele › Măsurarea, implicit 50 px; pornite implicit,
+  3a); calculul pur în `src/model/distanteVii.ts` și `src/app/distanteViiCalcul.ts`, desenul la cerere. Otrăvurile
+  `10.4r` 13 / 13, `10.4s` 11 / 11. Documentul rămâne v42; nimic pe server; programul, neatins. **Urmează pe linie:** §3
+  (ordinea cotelor), §5 (aria și perimetrul în Măsoară), §6 (numele felului în bară), apoi §4 (cotele de poziție și
+  „Cotează găurile”, cu v44). Recenziile lor, după ridicarea limitei API.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -3099,6 +3114,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 10.12.2026, noaptea (unirile 191–194 din cloud): **cotele 10.4↑p, q, r, s și s-2, unite în `main`**, fiecare pe
+  porțile liniei (`main` era strămoșul fiecărui commit raportat, deci arborele unirii e cel probat); 191–193 pe test, cu
+  probele de fum bune; 194 (`3b98a141`) pleacă după completul lui. **ADR 0331 acceptat cu 1a–5a** („mergem cu
+  recomandarile”, spus de owner în sesiunea liniei cotelor, raportat de ea; nevăzut de sesiunea principală în
+  transcriere). **q e cererea owner-ului din 09.12:** „submeniul cotelor ar trebui sa se deschida langa butonul
+  cotelor”. **Recenziile nu rulează încă:** la întrebare, owner-ul a ales „Ridic limita”; până la ridicare, feliile
+  cotelor (fără schemă nouă, fără mașină) intră pe porți, cu recenzia după, iar lotul frezelor (21.B↑d…21.C↑d-2,
+  documentul v43, vârful `0818d3ac`, porțile verzi) așteaptă pe ramură. **La owner:** ridicarea limitei API; întrebarea
+  7 din ADR 0394 (urechile pe felii; recomandat a); restul listei, neschimbat.
 - 09.12.2026, după-amiaza (unirile 187–190 din cloud): **21.B↑c-3 (proba măștilor), 10.4↑o, o-2 și o-3 (auditul cotelor,
   ADR 0331 propus, frecările reparate) și 3.Yb-2 (Easy 3Draw 18.69.0), unite în `main`**; 187–189 pe test din 09.12,
   12:4x (`9ecfcb83`), proba de fum bună. **187** (`246c3478`), în `0fcd7abf`, pe porțile liniei; **188** (`c50d3bc5`),

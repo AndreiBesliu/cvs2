@@ -20602,3 +20602,13 @@ căzând pe o otravă.”
 - Probele întâi: `distanteVii.cutie.test.ts` (5), `cote.vii.spec.ts` (+2).
 - `cutieVie` (desenul, mânerele, mutarea); `DistanteVii` primește cutia gata făcută. La apăsare, desenul de 0 × 0 arunca:
   minimul gestului.
+
+## 2026-12-10 — Sesiunea principală: unirile 191–194 (Model: Claude Opus 5.5)
+
+**Prompt:** „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”; apoi „unește ce se poate” (ordinul în
+vigoare).
+**Started:** 09.12. **Completed:** 10.12, 01:30.
+
+- **`8ec5e8ab`** (10.4↑p, q), **`5fd4706e`** (10.4↑r), **`f2885d7d`** (10.4↑s), **`3b98a141`** (10.4↑s-2); fiecare pe
+  porțile liniei.
+- Recenziile, oprite de limita contului API; de pornit după ridicare.
