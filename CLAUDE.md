@@ -3127,6 +3127,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 10.12.2026, dimineața: **ADR 0395 (ocolirea mandrinei) acceptat cu 1a–5a și întrebarea 7 din ADR 0394 cu a** („mergem
+  cu recomandarile tale”, spus în sesiunea principală, la cele două întrebări deschise ale liniei frezelor). Ocolirea:
+  pe finisarea și degroșarea pe relief și pe model, bucata care ar atinge cu coada, mandrina sau motorul urcă exact cât
+  lipsește; se cere în verdictul exportului, pe exportul acela, fără document; Rezultatul, vederea 3D și antetul o spun;
+  verdictul propune și lungimea liberă. Urechile pe felii: degroșarea și finisarea ocolesc locurile urechilor. Feliile
+  21.D↑a–d pornesc pe linia frezelor, cu oracolul întâi; **mișcă mașina**, deci proba owner-ului pe mașină, întâi în
+  aer. Lotul frezelor (v43) tot așteaptă recenziile, oprite de limita contului API.
 - 10.12.2026, dimineața: **VisionPsy2 (modelul de viziune al Tether / QVAC, 490M și 850M), nu acum** („ok, atunci nu ne
   batem capul cu asta acum”, după cercetarea cerută de owner). Motivele: licența (Apache 2.0, dar README-ul adaugă „for
   research and educational purposes”), româna netestată, nicio cale oficială în browser (fără ONNX; un runtime
