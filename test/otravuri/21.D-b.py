@@ -39,8 +39,10 @@ o('B16', S, '    if (nx !== x || ny !== y) varfAcum = null;\n', '', 's', 'instan
 o('C01', R, '  const atingeri = col.maxime.filter((a) => a.lipsa > tolAtingere);', '  const atingeri = col.maxime.filter((a) => a.lipsa > tolAtingere + 10);',
   'o', 'oracolul nu mai vede atingerile rămase')
 o('C02', R, '        if (dif < -tolZ) subTraseu.push(', '        if (dif < -tolZ - 5) subTraseu.push(', 'o', 'oracolul nu mai vede coborârea sub traseu')
-o('C03', R, '              const vi = epoca[idx] === ep ? inainte[idx]! : v;', '              const vi = v;', 'o',
+o('C03', R, '              const vi = !mut.rapida && epoca[idx] === ep ? inainte[idx]! : v;', '              const vi = v;', 'o',
   'oracolul: mușcătura eșantionului, nu a mutării întregi')
+o('C10', R, '              const vi = !mut.rapida && epoca[idx] === ep ? inainte[idx]! : v;', '              const vi = epoca[idx] === ep ? inainte[idx]! : v;', 'o',
+  'oracolul: rapida care urcă din gaura coborârii de dinainte, judecată pe lemnul de dinaintea coborârii')
 o('C04', R, '    const voie = rapida ? ref + tolMusc : Math.max(perechi[pi]!.pas, ref) + tolMusc;',
   '    const voie = Math.max(perechi[pi]!.pas, ref) + tolMusc;', 'o', 'oracolul: rapidele au voie cât pasul')
 o('C05', R, '(k < primaAtinsa && p.ocolit !== p.azi', '(k <= primaAtinsa && p.ocolit !== p.azi', 'o',

@@ -195,7 +195,7 @@ type Simulare = {
 /**
  * Simularea mușcăturilor: lemnul plin până la fața grilei, tăiat de eșantioanele programelor în ordine. Mușcătura unui eșantion e
  * față de lemnul de dinaintea grupului mutării lui (`grupuri[k]`: mutări la rând cu același grup sunt o singură mutare): fiecare
- * celulă ține valoarea ei de la începutul grupului de acum.
+ * celulă ține valoarea ei de la începutul grupului de acum. O rapidă se judecă pe lemnul de acum: orice lemn atins e o greșeală.
  */
 function simuleaza(
   grila: GrilaOracol, programe: readonly { readonly m: readonly MutareO[]; readonly scula: AnsambluO['scula']; readonly grupuri: readonly number[] }[], div: number,
@@ -229,7 +229,9 @@ function simuleaza(
               const cx = x0 + (i + 0.5) * c, d = Math.hypot(cx - px, cy - py);
               if (d > R) continue;
               const idx = j * nx + i, zt = pz + S.h(d), v = z[idx]!;
-              const vi = epoca[idx] === ep ? inainte[idx]! : v;
+              // O rapidă nu are voie să atingă niciun lemn: mușcătura ei e față de lemnul de acum, nu de la începutul grupului
+              // (o rapidă care urcă din gaura tăiată chiar de coborârea de dinainte nu mușcă nimic).
+              const vi = !mut.rapida && epoca[idx] === ep ? inainte[idx]! : v;
               if (vi - zt > musc) musc = vi - zt;
               if (zt < v) {
                 if (epoca[idx] !== ep) { epoca[idx] = ep; inainte[idx] = v; }

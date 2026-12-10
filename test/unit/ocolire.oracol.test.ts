@@ -154,3 +154,20 @@ test('fără atingeri azi, programul ocolit trebuie să fie același text; după
   const r2 = judecaOcolirea(GRILA, [pereche(azi, alt, 1), pereche(plonjare, plonjareBuna)], MASINA);
   assert.deepEqual(r2.schimbate, [0]);
 });
+
+test('o rapidă se judecă pe lemnul de acum: urcarea din gaura tăiată chiar de coborârea dinainte nu mușcă; coborârea ca rapidă, da', () => {
+  // T1 (L 25) ocolită lasă gaura din (80, 80) la −24. T2 (L 40, nu atinge, pasul 30) coboară acolo la −30 (mușcă 6 ≤ 30), apoi
+  // urcă cu o rapidă din aceeași gaură: rapida nu atinge niciun lemn, deși e în același loc cu coborârea (lemnul de dinaintea
+  // coborârii era la −24).
+  const L40: AnsambluO = { ...L25, lungime: 40 };
+  const t1 = pereche(gcodeDinBucati([PLONJARE]), gcodeDinBucati([PLONJARE_OCOLITA]));
+  const taiat = 'G21\nG90\nG94\nG0 Z5\nG0 X80 Y80\nG1 Z-30 F300\nG0 Z5\nM2\n';
+  curat(judecaOcolirea(GRILA2, [t1, pereche(taiat, taiat, 30, L40)], MASINA));
+  // Aceeași coborâre, ca rapidă: azi trece prin gaura goală, ocolit prin 6 mm de lemn lăsat.
+  const rapid = 'G21\nG90\nG94\nG0 Z5\nG0 X80 Y80\nG0 Z-30\nG0 Z5\nM2\n';
+  const r = judecaOcolirea(GRILA2, [t1, pereche(rapid, rapid, 30, L40)], MASINA);
+  assert.ok(r.rapide.length > 0 && r.rapide.every((m) => m.program === 1 && m.x === 80 && m.y === 80), JSON.stringify(r.rapide.slice(0, 2)));
+  // Pe lemnul de acum, fiecare eșantion mușcă doar cât a coborât de la cel dinainte (0,125), dar toți cei de la −24 la −30.
+  const z = r.rapide.map((m) => m.z);
+  assert.ok(Math.max(...z) <= -24 && Math.max(...z) > -24.25 && Math.min(...z) === -30, `${Math.max(...z)} … ${Math.min(...z)}`);
+});

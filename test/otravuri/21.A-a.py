@@ -23,10 +23,10 @@ o('A04', C, "  out.push({ parte: 'motorul', jos: L + H, sus: Infinity, raza: () 
   "  out.push({ parte: 'motorul', jos: L, sus: Infinity, raza: () => rm, rMax: rm });", 'u', 'motorul pornește de la fața piuliței, nu de deasupra ei')
 o('A05', C, "    out.push({ parte: 'coada', jos: a.tais, sus: L, raza: () => rc, rMax: rc });",
   "    out.push({ parte: 'coada', jos: L, sus: L, raza: () => rc, rMax: rc });", 'u', 'coada începe la lungimea liberă, nu la tăiș')
-o('A06', C, '    const parti = P.filter((q) => zMin < -(q.jos - m));', '    const parti = P.filter((q) => zMin < -q.jos);', 'u',
+o('A06', C, '  const parti = P.filter((q) => zMin < -(q.jos - m));', '  const parti = P.filter((q) => zMin < -q.jos);', 'u',
   'marja uitată în filtrul bucății: o parte se judecă abia sub fața ei, nu cu marja')
-o('A07', C, '              const lipsa = v - (z + q.jos - m);', '              const lipsa = v - (z + q.jos);', 'u', 'cât lipsește, fără marjă')
-o('A08', C, '              const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);', '              const t = zlo <= zhi ? lo : hi, z = Math.max(zlo, zhi);', 'u',
+o('A07', C, '            const lipsa = v - (z + q.jos - m);', '            const lipsa = v - (z + q.jos);', 'u', 'cât lipsește, fără marjă')
+o('A08', C, '            const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);', '            const t = zlo <= zhi ? lo : hi, z = Math.max(zlo, zhi);', 'u',
   'Z-ul cel mai sus al vârfului pe porțiune, nu cel mai jos')
 o('A09', C, '    taieLinie(F, T, ax, ay, az, bx, by, bz);\n', '', 'u', 'lemnul nu se taie niciodată (mutările liniare)')
 o('A10', C, '      const n = judecat ? Math.max(1, Math.ceil(Math.max(Math.sqrt((nx - x) * (nx - x) + (ny - y) * (ny - y)), Math.abs(nz - z)) / pas)) : 1;',
@@ -36,11 +36,11 @@ o('A11', C, "      if (mi.tip === 'schimba-scula') { u = unealta(mi.scula); cont
 o('A12', C, "      continue;\n    }\n    if (mi.tip === 'schimba-scula') { u = unealta(mi.scula); continue; }",
   "      continue;\n    }\n    if (mi.tip === 'schimba-scula') { continue; }", 'u', 'simularea taie mai departe cu prima freză după schimbare')
 o('A13', C, '      if (mi.operatie !== undefined) operatie = mi.operatie;\n', '', 'u', 'atingerea fără operație')
-o('A14', C, '  const ext = rExt + m + 2;', '  const ext = 2;', 'u', 'fereastra fără raza ansamblului: lemnul din jur nu e în câmp')
+o('A14', C, 'fereastraPeFoaie(c.foaie, bx0, by0, bx1, by1, rExt + m + 2);', 'fereastraPeFoaie(c.foaie, bx0, by0, bx1, by1, 2);', 'u', 'fereastra fără raza ansamblului: lemnul din jur nu e în câmp')
 o('A15', C, '  const prag = (q: Parte): number => atingeri.get(chei!.dupa.get(q)!)?.maxima.lipsa ?? 0;',
   '  const prag = (q: Parte): number => (atingeri.has(chei!.dupa.get(q)!) ? Infinity : 0);', 'u',
   'după prima atingere a unei chei, nicio dală nu mai e citită (maxima rămâne prima)')
-o('A16', C, '              const r = Math.max(q.raza(q.jos), q.raza(hTop)) + m + pad;', '              const r = q.raza(hTop) + m + pad;', 'u',
+o('A16', C, '            const r = Math.max(q.raza(q.jos), q.raza(hTop)) + m + pad;', '            const r = q.raza(hTop) + m + pad;', 'u',
   'raza conului doar la înălțimea lemnului (conul lat jos scapă)')
 o('A17', C, '    const parti = a ? partiAnsamblu(a, s.diametru, masina) : null;', '    const parti = partiAnsamblu(a ?? { lungime: 25 }, s.diametru, masina);', 'u',
   'și frezele fără lungime liberă se judecă (cu una inventată)')

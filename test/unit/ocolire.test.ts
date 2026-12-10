@@ -206,6 +206,49 @@ test('rapida de sub față prin lemnul lăsat de ocolire se rescrie: sus la Z si
   curat(oracol(60, p, r.program, [{ scula: PLATA_O, lungime: 25 }], [30]));
 });
 
+test('rapida de sub față prin lemnul lăsat se rescrie și fără nicio atingere (freza următoare, L 40, nu atinge)', () => {
+  // T1 (L 25): plonjarea la −30 urcă la −24 (mandrina), deci în gaură rămâne lemn de la −30 la −24. T2 (L 40, nu atinge
+  // niciodată): rapida de azi coboară la −29 în gaură (azi goală), apoi plonjarea la −30. Ocolit, rapida ar trece prin 5 mm de
+  // lemn lăsat: se rescrie, deși mandrina nu atinge (doar mușcătura o cere), iar coborârea (5 ≤ pasul 30) nu urcă.
+  const p = programDin(PLATA6, [
+    ...miscariOperatie('p/o', [[[30, 30, -30]]]),
+    { tip: 'schimba-scula', scula: { ...PLATA6, numar: 2, nume: 'plată Ø6 lungă' }, turatie: 18000 },
+    { tip: 'eticheta', text: 'r/o', operatie: 'r/o', element: 'el-r/o' },
+    { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 30 } },
+    { tip: 'rapida', la: { Z: -29 } },
+    { tip: 'taiere', la: { Z: -30 }, avans: 300 },
+    { tip: 'rapida', la: { Z: 5 } },
+  ]);
+  const r = ocolit(cerere(60, p, { 'p/o': OP(30), 'r/o': OP(30) }, { 1: L25, 2: { lungime: 40 } }));
+  const k = r.program.miscari.findIndex((x) => x.tip === 'schimba-scula');
+  assert.deepEqual(r.program.miscari.slice(k + 2), [
+    { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 30 } },
+    { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 30 } },
+    { tip: 'taiere', la: { Z: -29 }, avans: 250 },
+    { tip: 'taiere', la: { Z: -30 }, avans: 300 },
+    { tip: 'rapida', la: { Z: 5 } },
+  ]);
+  assert.deepEqual(r.locuri.map((l) => [l.numar, l.operatie, l.ridicare]), [[1, 'p/o', 6]]);
+  curat(oracol(60, p, r.program, [{ scula: PLATA_O, lungime: 25 }, { scula: PLATA_O, lungime: 40 }], [30, 30]));
+});
+
+test('pasul (§2.3) pe o coborâre întoarsă în același loc: lemnul e cel de dinaintea ei, nu al primei coborâri de acolo', () => {
+  // Degroșarea (L 25) lasă fundul buzunarului la −24. T2 (L 40, pasul 3,5): coboară la −27 în (30, 30) (mușcă 3), merge la
+  // (35, 30) și înapoi la −27, apoi coboară la −30: lemnul de sub ea e la −27 (tăiat la trecerea dus-întors), deci mușcă 3 ≤ 3,5 și
+  // nu urcă. Judecată pe lemnul primei coborâri din (30, 30) (−24), ar mușca 6 și ar urca la −27,5.
+  const opt = { cx: 30, cy: 30, latura: 20, adancime: 30, R: 3, peste: 3, pas: 6 };
+  const p = programDin(PLATA6, [
+    ...miscariOperatie('b/deg', bucatiBuzunar(opt)),
+    { tip: 'schimba-scula', scula: { ...PLATA6, numar: 2, nume: 'plată Ø6 lungă' }, turatie: 18000 },
+    ...miscariOperatie('b/dus', [[[30, 30, -27], [35, 30, -27], [30, 30, -27], [30, 30, -30]]]),
+  ]);
+  const r = ocolit(cerere(60, p, { 'b/deg': OP(6), 'b/dus': OP(3.5) }, { 1: L25, 2: { lungime: 40 } }));
+  assert.deepEqual(r.locuri.map((l) => [l.numar, l.operatie, l.ridicare]), [[1, 'b/deg', 6]]);
+  const dupa = (q: Program): Miscare[] => q.miscari.slice(q.miscari.findIndex((x) => x.tip === 'schimba-scula'));
+  assert.deepEqual(dupa(r.program), dupa(p), 'T2 rămâne cum era');
+  curat(oracol(60, p, r.program, [{ scula: PLATA_O, lungime: 25 }, { scula: PLATA_O, lungime: 40 }], [6, 3.5]));
+});
+
 test('ridicările sunt multipli de 0,001 mm (rotunjite în sus) și programul fără freze judecate rămâne același', () => {
   const p = programDin(PLATA6, miscariOperatie('v/f', bucatiVale(VALE)));
   const r = ocolit(cerere(100, p, { 'v/f': OP(6) }));

@@ -290,7 +290,8 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
     if (!bucati.some((b) => b.L > 0)) {
       lega(z0);
       if (orig !== null) out.push(orig);
-      else out.push({ tip: 'taiere', la: { X: nx, Y: ny, Z: nz }, avans });
+      // Coborârea unei rapide rescrise (pe verticală): doar Z, ca atunci când e ridicată.
+      else out.push({ tip: 'taiere', la: nx === x0 && ny === y0 ? { Z: nz } : { X: nx, Y: ny, Z: nz }, avans });
     } else if (nx === x0 && ny === y0) {
       // Pe verticală, bucățile ridicate fac un fierăstrău (jos, sus cu 1 mm, iar jos): scris drept, până la cel mai jos punct atins,
       // apoi la capăt. Acoperă exact ce a tăiat fierăstrăul pe F (același XY), deci câmpul rămâne al programului scris.
