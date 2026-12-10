@@ -1148,7 +1148,10 @@ window says how many slices come out and the thickness of each. **Cut into slice
 per slice, after the current sheet, as thick as the slice and of the sheet's material, and on each a part at the same place
 (“Dome 1/3”, “Dome 2/3”…): the slice of the model, with its roughing and finishing (the zero plane at the bottom of the
 slice, the depth down to the skin), and **the slice outline**, cut through the sheet with tabs, last (the holes of the
-footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. The alignment holes sit
+footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. The roughing and
+finishing leave the places of the four tabs alone: from each tab, a lane out to the edge of the sheet stays at the tab's top,
+so the tabs (2 mm) hold the slice after the outline too, without tape; next to them, inside the part, a little wood may stay
+above the model, to sand off. The alignment holes sit
 outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
 (the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
 model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.

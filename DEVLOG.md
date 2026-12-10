@@ -20879,3 +20879,13 @@ porni. Mișcă mașina, deci întâi oracolul cu invariantele din ADR, apoi codu
 - **21.D↑a:** sub verdict, pe fiecare freză atinsă, cu câți mm s-o scoți în plus din mandrină și cât de lung ar trebui tăișul,
   rotunjite în sus la 0,1 mm. Probele întâi; otrăvurile 10 / 10.
 
+## 2026-12-10 — 21.C↑e: urechile feliilor, neatinse de degroșare și finisare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „ADR 0394, întrebarea 7: a. Degroșarea și finisarea ocolesc locurile urechilor.
+[…] Dacă 0394 q7 cere cod, pune-l într-o felie a lui, cu proba întâi, și spune-mi pe ce commit e.”
+
+**Started:** 10.12 16:50. **Completed:** 10.12 17:47.
+
+- Conturul feliei are patru urechi la locuri alese; degroșarea și finisarea feliei le ocolesc ca pe un culoar spre foaia
+  întreagă, deci urechile au 2 mm (placa 21 nu mai cere bandă). Fără felie, programele de azi, octet cu octet.
+- Probele întâi (oracolul 3D, hârtia, stiva față de feliile fără urechi); otrăvurile 14 / 14, plus martorul (E06 și E09 scăpaseră; prinse după probele noi).

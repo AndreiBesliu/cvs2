@@ -258,6 +258,25 @@ copiate.
   coborât lemnul din jurul conturului la piele înaintea lui; fișa cere bandă dublu adezivă, iar reparația (degroșarea și
   finisarea nu ating locurile urechilor; sau fără urechi pe felii; sau pielea mai groasă când sunt urechi) e întrebarea 7 de mai
   jos. Otrăvurile `21.C-d2.py`, 13 / 13, plus martorul.
+- **21.C↑e** (10.12): urechile feliei, neatinse de degroșare și finisare (întrebarea 7, a). Conturul exterior al feliei are
+  patru urechi la locuri alese (ADR 0211), la (k + ½) / 4 din lungimea lui (`locuriUrechi`, `src/cam/feliiPiese.ts`), deci
+  documentul le poartă și lucrarea le știe. Pentru CAM-ul reliefului, fiecare ureche e un **culoar** (`ObstacolRelief`,
+  `src/cam/reliefFinisare.ts`): de la locul ales, dus pe drumul frezei conturului, spre afară, lung cât diagonala foii, cu raza
+  W / 2 + Ø / 2 + 0,5 în jurul segmentului și cu vârful la vârful urechii; CL-ul lui, pentru freza cotei, e vârful minus urcarea
+  frezei la distanța de la culoar, până la raza lui plus raza frezei (la degroșare, cu R + a, ridicat cu adaosul). Culoarul, nu
+  doar un cilindru: lemnul urechii trebuie să ajungă la foaia întreagă, altfel ar sta pe o insulă înconjurată de piele. Doar pe
+  o degroșare sau o finisare a unui relief ori model cu `felie`, și doar din profilele exterioare ale aceleiași piese și
+  instanțe (`urechiFeliei`, `src/cam/job.ts`); fără felie sau fără urechi alese, programul de azi, octet cu octet (CAM-ul fără
+  obstacole nu se schimbă). **Probele întâi:** pe oracolul 3D independent, cu culoarul ca prisme înscrise adăugate modelului,
+  nicio scobitură, iar martorul (fără ureche, sau doar cu cilindrul de la capăt) le scobește; pe hârtie, plata Ø6 stă la vârf
+  până la raza + R de segment și coboară la fund departe; degroșarea lasă adaosul peste ureche; cotele date de bazinul cotelor
+  primesc aceleași urechi (`reliefFinisare.urechi.test.ts`). **Placa 21:** urechile au 2 mm (vârful la −16) pe toată
+  lățimea fantei, pe vârful lor plat (palierul de 8 mm minus raza frezei de pe flancuri, de fiecare parte: 2 mm în lung, ADR
+  0028), iar culoarele de pe diagonale ajung în colțurile cutiei: fișa nu mai cere bandă. **Stiva** (`felii.piese.test.ts`):
+  feliile fără urechi dau tot semisfera tăiată dintr-o bucată; cu urechi, lemnul e peste tot cel puțin cât fără ele, iar unde
+  e mai mult, niciodată peste vârful urechii plus creasta bilei între două linii, R − √(R² − s²). Lângă urechi, în piesă, poate
+  rămâne lemn peste model cel mult până la vârful urechii (un umăr de cel mult W / 2 + 0,5 spre piesă), de scos la șlefuire.
+  Otrăvurile `21.C-e.py`, 14 / 14, plus martorul.
 
 ## Întrebările (cu recomandarea în față)
 

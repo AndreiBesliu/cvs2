@@ -1121,7 +1121,9 @@ felii ies și grosimea fiecăreia. **Taie în felii** face, într-un pas de anul
 acum, cu grosimea feliei și materialul foii, iar pe fiecare o piesă la același loc („Cupola 1/3”, „Cupola 2/3”…): felia
 modelului, cu degroșarea și finisarea lui (planul zero la fundul feliei, adâncimea până la piele), și **conturul feliei**,
 tăiat prin foaie cu urechi, la urmă (golurile urmei, pe dinăuntru, fără urechi). Pielea ține felia prinsă cât se finisează;
-conturul o desprinde. Găurile de centrare stau în afara conturului, pe diagonala lui, în aceleași locuri pe fiecare foaie, și
+conturul o desprinde. Degroșarea și finisarea nu ating locurile celor patru urechi: de la fiecare, un culoar spre marginea foii
+rămâne la vârful urechii, deci urechile (de 2 mm) țin felia și după contur, fără bandă; lângă ele, în piesă, poate rămâne puțin
+lemn peste model, de scos la șlefuire. Găurile de centrare stau în afara conturului, pe diagonala lui, în aceleași locuri pe fiecare foaie, și
 se găuresc înaintea conturului, cu freza lui (diametrul, între al frezei și dublul lui): cu foile puse una peste alta pe
 dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui (anularea îl aduce înapoi). Feliile se taie
 și se lipesc de jos în sus: felia de jos e prima. O felie nu se mai feliază, iar o schimbare a modelului nu reface feliile:

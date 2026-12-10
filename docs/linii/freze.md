@@ -246,7 +246,9 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   finisarea unei felii nu coboară lemnul din locurile urechilor).
 - **21.D↑a** (10.12): sub verdictul coliziunii, „Ce ar ajunge”: cât s-o scoți în plus din mandrină (cea mai mare lipsă a
   mandrinei și a motorului) și cât de lung ar trebui tăișul (a cozii), rotunjite în sus la 0,1 mm.
-- **Urmează:** 21.C↑e (urechile feliilor), apoi 21.D↑b–d (ocolirea).
+- **21.C↑e** (10.12): urechile feliilor (ADR 0394, întrebarea 7, a): degroșarea și finisarea feliei ocolesc un culoar de la
+  fiecare ureche spre foaia întreagă, deci urechile au 2 mm; placa 21 fără bandă. Otrăvurile `21.C-e.py`, 14 / 14, plus martorul (E06 și E09 scăpaseră întâi: urechile în perechi opuse ascundeau culoarul întors, iar segmentele scurte ale CAM-ului, distanța judecată după capete; prinse de felia cu adâncitură și de proba pe hârtie a distanței).
+- **Urmează:** 21.D↑b–d (ocolirea mandrinei).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
