@@ -12,7 +12,7 @@ R = 'src/cam/reliefFinisare.ts'
 J = 'src/cam/job.ts'
 F = 'src/cam/feliiPiese.ts'
 
-o('E00', R, 'function distSegmente(', 'const NEFOLOSIT_E = 1;\nfunction distSegmente(', 'u', 'martorul (trebuie să scape)')
+o('E00', R, 'export function distSegmente(', 'const NEFOLOSIT_E = 1;\nexport function distSegmente(', 'u', 'martorul (trebuie să scape)')
 o('E01', R, 'distSegmente(u.x, u.y, u.x2 ?? u.x, u.y2 ?? u.y, ax, ay, bx, by)', 'distPunctSegment(u.x, u.y, ax, ay, bx, by)', 'u',
   'doar cilindrul de la capăt, nu culoarul')
 o('E02', R, 'u.z - urcare(so.cota, w) + so.ridicare', 'u.z - urcare(so.cota, w)', 'u', 'degroșarea nu lasă adaosul peste ureche')
@@ -25,7 +25,7 @@ o('E06', R, '  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 
 o('E07', J, '    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];', '    return [];', 'fp',
   'nicio ureche dată reliefului')
 o('E08', J, 'x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L, ', '', 'p', 'cilindrul, fără culoarul spre foaie')
-o('E09', J, 'x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L', 'x2: c.x - (dx / d) * L, y2: c.y - (dy / d) * L', 'p',
+o('E09', J, 'x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L', 'x2: c.x - (dx / d) * L, y2: c.y - (dy / d) * L', 'fp',
   'culoarul spre piesă, nu spre foaie')
 o('E10', J, 'const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE', 'const raza = t.urechi.latime / 4', 'p',
   'culoarul mai îngust decât puntea')

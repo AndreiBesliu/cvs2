@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  coteLot, degrosareRelief, finisareRelief, planFinisare, type FrezaFinisare, type ObstacolRelief, type ParametriFinisare,
+  coteLot, degrosareRelief, distSegmente, finisareRelief, planFinisare, type FrezaFinisare, type ObstacolRelief, type ParametriFinisare,
 } from '../../src/cam/reliefFinisare.ts';
 import { IndexO, judecaTraseul } from '../oracles/relief3d.ts';
 import { concat, frezaO, grila, judeca, pasi, relief, T, triunghiuriLume, Z_SIGUR } from './ajutor-relief-finisare.ts';
@@ -131,4 +131,20 @@ test('pe hârtie, plata Ø6, culoarul: vârful stă la −4 până la 6 mm de se
   assert.ok(lang.every((q) => q.z >= -4 - 1e-9), `sub vârful culoarului: ${Math.min(...lang.map((q) => q.z))}`);
   const departe = p.filter((q) => laUreche(CUL, q.x, q.y) > 7);
   assert.equal(Math.min(...departe.map((q) => q.z)), -8);
+});
+
+test('distanța dintre două segmente, pe hârtie: 0 când se taie (și când un capăt stă pe celălalt), altfel cea mai mică dintre capete', () => {
+  // În cruce, prin mijloc: capetele sunt la 5 de celălalt segment, dar se taie.
+  assert.equal(distSegmente(-5, 0, 5, 0, 0, -5, 0, 5), 0);
+  // Un capăt chiar pe celălalt segment (în T).
+  assert.equal(distSegmente(0, 0, 0, 5, -5, 0, 5, 0), 0);
+  // Paralele, la 3.
+  assert.equal(distSegmente(0, 0, 10, 0, 2, 3, 8, 3), 3);
+  // Coliniare, despărțite de 2.
+  assert.equal(distSegmente(0, 0, 1, 0, 3, 0, 6, 0), 2);
+  // Oblice, care nu se ating: capătul (4, 4) la √2 de (5, 5)–(9, 5)? Nu: cel mai apropiat e de la (5, 5) la segmentul A.
+  assert.ok(Math.abs(distSegmente(0, 0, 4, 4, 5, 5, 9, 5) - Math.SQRT2) < 1e-12);
+  // Un punct (segment degenerat) pe segment și lângă el.
+  assert.equal(distSegmente(2, 0, 2, 0, 0, 0, 4, 0), 0);
+  assert.equal(distSegmente(2, 1.5, 2, 1.5, 0, 0, 4, 0), 1.5);
 });

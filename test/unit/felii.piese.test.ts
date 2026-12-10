@@ -624,6 +624,66 @@ test('fiecare felie, pe placa ei, pe oracolul 3D: nicio scobitură, trecerile ce
   assert.ok(peste <= 1e-6, `stiva iese cu ${peste.toFixed(4)} mm peste semisfera tăiată dintr-o bucată, la ${maiRau}`);
 });
 
+test('urechile lasă lemn doar lângă ele: o felie cu o adâncitură în mijloc, sub vârful urechii, rămâne tăiată acolo ca fără urechi', async () => {
+  // Un disc de rază 16 (pe 40 × 30 mm), înalt de 3, cu o adâncitură de rază 5 la 0,8 în mijloc: o singură felie de 3, deci
+  // urechile au 1,5 mm, iar adâncitura (0,8) e sub vârful lor. Culoarul unei urechi pleacă spre foaie, nu spre piesă: în
+  // adâncitură, la peste 16 mm de orice ureche, lemnul e cel al feliei fără urechi.
+  const NX = 80, NY = 60, v = new Float64Array(NX * NY);
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const d = Math.hypot((i + 0.5) * CM - 20, (j + 0.5) * CM - 15);
+      v[j * NX + i] = d < 5 ? 0.8 : d < 16 ? 3 : -1;
+    }
+  }
+  const st = await stratDinGrila(v, NX, NY);
+  const forma = { tip: 'relief', nx: NX, ny: NY, celula: CM, straturi: [{ id: 's', mod: 'aduna', vizibil: true, dale: st.amprenta }] };
+  const doc = docCu(forma, { ...I }, 3);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: NX, ny: NY, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 3 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.deepEqual(r.felii.map((f) => [f.jos, f.sus, f.grosime]), [[0, 3, 3]]);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const df = doarFoaia(d, r.foi[0]!);
+  const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
+  const rs: ResurseRelief = { [st.amprenta]: { text: st.text, octeti: Object.fromEntries(st.octeti) } };
+  const sup = (dd: Document): ((x: number, y: number) => number) => {
+    const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(pr.motiv);
+    const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+    return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
+  };
+  const cu = sup(df), fr = sup(fara);
+  // Locurile urechilor, în lume: centrul discului e la (40 + 20, 40 + 15).
+  const pu: { x: number; y: number }[] = [];
+  for (const t of ordineTaieturi(df, 0)) {
+    const l = t.urechi?.mod === 'alese' ? t.urechi.locuri?.[t.nod] : undefined;
+    for (const q of l ?? []) pu.push({ x: t.matrice.a * q.x + t.matrice.c * q.y + t.matrice.e, y: t.matrice.b * q.x + t.matrice.d * q.y + t.matrice.f });
+  }
+  assert.equal(pu.length, 4);
+  let inAdancitura = 0, maiMult = 0, afara = 0;
+  for (let x = 30; x <= 90; x += 0.5) {
+    for (let y = 25; y <= 85; y += 0.5) {
+      const rc = Math.hypot(x - 60, y - 55), a = cu(x, y), b = fr(x, y);
+      // Dincolo de fanta conturului (16 + Ø), culoarele lasă lemnul la vârful urechii, legat de foaie.
+      if (rc > 22.5 && a > b + 1e-6) afara++;
+      if (rc > 15) continue;
+      assert.ok(a >= b - 1e-6, `(${x}, ${y}): cu urechi, ${a} sub cât lasă felia fără ele (${b})`);
+      if (rc < 4) {
+        inAdancitura++;
+        assert.ok(Math.abs(a - b) <= 1e-6, `(${x}, ${y}): în adâncitură, departe de urechi, cu urechi ${a}, fără ${b}`);
+      }
+      if (a > b + 1e-6) {
+        maiMult++;
+        // Lemnul în plus stă lângă un loc de ureche: cel mult W / 2 + Ø + 0,5 (culoarul spre piesă), plus raza bilei.
+        assert.ok(pu.some((q) => Math.hypot(x - q.x, y - q.y) <= 4 + 6 + 0.5 + 3 + 0.5), `(${x}, ${y}): lemn în plus departe de urechi (${a} / ${b})`);
+      }
+    }
+  }
+  assert.ok(inAdancitura > 100, `${inAdancitura} puncte în adâncitură`);
+  // În piesă, discul stă la față, peste vârful urechii: urechile nu lasă nimic în plus acolo (doar dincolo de fantă).
+  assert.equal(maiMult, 0);
+  assert.ok(afara > 50, `${afara} puncte cu lemnul culoarelor dincolo de fantă: altfel urechile n-ar lăsa nimic, iar proba n-ar spune nimic`);
+});
+
 test('planul ferestrei (`planFeliere`) e chiar al comenzilor: aceleași felii, aceleași motive, fără nicio comandă', async () => {
   const { forma, camp } = await semisfera();
   const doc = docCu(forma as unknown as Liber), g = grilaDin(camp);
