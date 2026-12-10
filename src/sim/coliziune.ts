@@ -12,7 +12,7 @@
  * Banca de burghie taie, dar nu se judecă (capul ei are altă geometrie). Oracolul independent: `test/oracles/coliziune.ts`.
  */
 import type { Program } from '../ir/ir.ts';
-import { campNou, dimensiuni, M, SH, SH2, UNIFORMA } from './camp.ts';
+import { campNou, dimensiuni, M, SH, SH2, UNIFORMA, type Camp } from './camp.ts';
 import { silueta, taieArc, taieLinie, type Silueta } from './nucleu.ts';
 import { baleiajSimulat, pregatesteProgram } from './program.ts';
 import { atan2D, cosD, sinD } from './unghi.ts';
@@ -48,7 +48,15 @@ export type CerereColiziune = {
   /** Frezele cu lungimea liberă, după numărul lor; celelalte nu se judecă. */
   readonly freze: ReadonlyMap<number, AnsambluSim>;
   readonly masina: MasinaSim;
+  /**
+   * Fereastra și celula câmpului, date de cine cere (ocolirea, ADR 0395, judecă programul ocolit pe aceeași grilă pe care l-a
+   * făcut). Lipsă: din mutările de sub prag, ca până acum.
+   */
+  readonly fereastra?: FereastraColiziune;
 };
+
+/** O fereastră a câmpului judecății: colțurile, pe foaie, și celula. */
+export type FereastraColiziune = { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number; readonly celula: number };
 
 export type RezultatColiziune =
   /** `celula`: a câmpului simulat, null când filtrul n-a lăsat nimic de simulat. */
@@ -59,7 +67,7 @@ export type RezultatColiziune =
 export const CELULA_COLIZIUNE = 0.25;
 export const PLAFON_COLIZIUNE = 1 << 22;
 /** O bucată de mutare are cel mult atâtea celule (lemnul scos de bucățile de dinainte ale aceleiași mutări se vede). */
-const BUCATA_CELULE = 4;
+export const BUCATA_CELULE = 4;
 /** Latura dalei, în celule, și jumătatea ei (centrul dalei, pentru mărginire). */
 const SH_LAT = 1 << SH;
 const LATURA_JUM = SH_LAT / 2;
@@ -72,7 +80,11 @@ function distSegment(qx: number, qy: number, ax: number, ay: number, ex: number,
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-type Parte = { readonly parte: ParteAnsamblu; readonly jos: number; readonly sus: number; readonly raza: (h: number) => number; readonly rMax: number };
+/** O parte a ansamblului: de la `jos` la `sus` deasupra vârfului, cu raza pe înălțime și cea mai mare rază. */
+export type ParteJudecata = {
+  readonly parte: ParteAnsamblu; readonly jos: number; readonly sus: number; readonly raza: (h: number) => number; readonly rMax: number;
+};
+type Parte = ParteJudecata;
 
 /** Părțile ansamblului, de jos în sus (ADR 0392 §1); `diametru` e al frezei (implicitul cozii). */
 export function partiAnsamblu(a: AnsambluSim, diametru: number, m: MasinaSim): readonly Parte[] {
@@ -96,7 +108,137 @@ export function partiAnsamblu(a: AnsambluSim, diametru: number, m: MasinaSim): r
 }
 
 /** Partea cea mai joasă a ansamblului (filtrul): sub −(hMin − m) poate atinge ceva. */
-const hMinim = (P: readonly Parte[]): number => P.reduce((h, p) => Math.min(h, p.jos), Infinity);
+export const hMinim = (P: readonly Parte[]): number => P.reduce((h, p) => Math.min(h, p.jos), Infinity);
+
+/** Fereastra (pe foaie: afară nu e lemn), lărgită cu `ext`, și celula ei: cea a judecății, dublată până încape sub plafon. */
+export function fereastraPeFoaie(
+  foaie: { readonly latime: number; readonly inaltime: number }, bx0: number, by0: number, bx1: number, by1: number, ext: number,
+): FereastraColiziune | null {
+  const lat = foaie.latime, inalt = foaie.inaltime;
+  let celula = CELULA_COLIZIUNE;
+  const wx0 = Math.max(0, bx0 - ext), wy0 = Math.max(0, by0 - ext), wx1 = Math.min(lat, bx1 + ext), wy1 = Math.min(inalt, by1 + ext);
+  if (!(wx1 > wx0 && wy1 > wy0)) return null;
+  for (;;) {
+    const d = dimensiuni(celula, wx1 - wx0, wy1 - wy0);
+    if (d.nx * d.ny <= PLAFON_COLIZIUNE) break;
+    celula *= 2;
+  }
+  return { x0: wx0, y0: wy0, x1: wx1, y1: wy1, celula };
+}
+
+/** Câmpul unei ferestre, cu maximul fiecărei dale ținut până la o tăietură peste ea (`murdar`). */
+export type CampColiziune = {
+  readonly F: Camp;
+  /** Cea mai mare valoare a dalei d. */
+  readonly maxim: (d: number) => number;
+  /** Dalele de sub cutia unei tăieri devin necunoscute (maximul lor se socotește din nou la cerere). */
+  readonly murdar: (x0: number, y0: number, x1: number, y1: number) => void;
+};
+
+export function campColiziune(w: FereastraColiziune): CampColiziune {
+  const F = campNou({ x0: w.x0, y0: w.y0, latime: w.x1 - w.x0, inaltime: w.y1 - w.y0, celula: w.celula, sus: 0 });
+  const maxDala = new Float32Array(F.ntx * F.nty).fill(Number.NaN);
+  const maxim = (d: number): number => {
+    const s = F.loc[d]!;
+    if (s < 0) return s === UNIFORMA ? F.uniforma[d]! : F.sus;
+    let v = maxDala[d]!;
+    if (Number.isNaN(v)) {
+      v = -Infinity;
+      const o = s << SH2;
+      for (let k = 0; k < 256; k++) { const w = F.atlas[o + k]!; if (w > v) v = w; }
+      maxDala[d] = v;
+    }
+    return v;
+  };
+  const murdar = (x0: number, y0: number, x1: number, y1: number): void => {
+    const i0 = Math.max(0, Math.floor((x0 - F.x0) / F.celula) >> SH), i1 = Math.min(F.ntx - 1, Math.floor((x1 - F.x0) / F.celula) >> SH);
+    const j0 = Math.max(0, Math.floor((y0 - F.y0) / F.celula) >> SH), j1 = Math.min(F.nty - 1, Math.floor((y1 - F.y0) / F.celula) >> SH);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) maxDala[j * F.ntx + i] = Number.NaN;
+  };
+  return { F, maxim, murdar };
+}
+
+/**
+ * Atingerile unei bucăți drepte A → B (pe arc, coarda; `sag` = săgeata), pe lemnul de acum al câmpului (ADR 0392 §2): pentru
+ * fiecare atingere a unei părți, `atinge(q, loc)`. `prag(q)`: o dală se citește pentru partea q doar dacă ar putea întrece pragul
+ * (o lipsă cel mult cât el nu mai interesează; 0: orice atingere).
+ */
+export function lipsaPeBucata(
+  C: CampColiziune, P: readonly Parte[], m: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number,
+  sag: number, prag: (q: Parte) => number, atinge: (q: Parte, loc: LocAtingere) => void,
+): void {
+  const { F, maxim } = C;
+  const zMin = Math.min(az, bz);
+  // Părțile care pot coborî sub fața plăcii pe bucata asta (filtrul, pe parte), cea mai lată și cea mai joasă dintre ele.
+  const parti = P.filter((q) => zMin < -(q.jos - m));
+  if (parti.length === 0) return;
+  let rq = 0, josMin = Infinity;
+  for (const q of parti) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }
+  const pad = (F.celula * Math.SQRT2) / 2 + sag;
+  rq += m + pad;
+  const pragZ = zMin + josMin - m;
+  const ex = bx - ax, ey = by - ay, a2 = ex * ex + ey * ey;
+  const cx0 = Math.min(ax, bx) - rq, cx1 = Math.max(ax, bx) + rq, cy0 = Math.min(ay, by) - rq, cy1 = Math.max(ay, by) + rq;
+  const i0 = Math.max(0, Math.floor((cx0 - F.x0) / F.celula)), i1 = Math.min(F.nx - 1, Math.floor((cx1 - F.x0) / F.celula));
+  const j0 = Math.max(0, Math.floor((cy0 - F.y0) / F.celula)), j1 = Math.min(F.ny - 1, Math.floor((cy1 - F.y0) / F.celula));
+  if (i0 > i1 || j0 > j1) return;
+  const cel = F.celula, umbra = (cel * SH_LAT * Math.SQRT2) / 2;
+  const vii: number[] = [];
+  for (let tj = j0 >> SH; tj <= j1 >> SH; tj++) {
+    for (let ti = i0 >> SH; ti <= i1 >> SH; ti++) {
+      const d = tj * F.ntx + ti;
+      const tm = maxim(d);
+      if (!(tm > pragZ)) continue;
+      // Mărginirea pe dală: o parte n-are ce căuta într-o dală prea departe de bucată, sau unde n-ar întrece pragul ei (lipsa e
+      // cel mult maximul dalei minus Z-ul de jos al bucății).
+      const tcx = F.x0 + ((ti << SH) + LATURA_JUM) * cel, tcy = F.y0 + ((tj << SH) + LATURA_JUM) * cel;
+      const dt = distSegment(tcx, tcy, ax, ay, ex, ey, a2) - umbra;
+      vii.length = 0;
+      for (let k = 0; k < parti.length; k++) {
+        const q = parti[k]!;
+        const plafon = tm - (zMin + q.jos - m);
+        if (!(plafon > 0) || dt > q.rMax + m + pad) continue;
+        if (!(plafon > prag(q))) continue;
+        vii.push(k);
+      }
+      if (vii.length === 0) continue;
+      const s = F.loc[d]!;
+      const jj0 = Math.max(j0, tj << SH), jj1 = Math.min(j1, (tj << SH) | M), ii0 = Math.max(i0, ti << SH), ii1 = Math.min(i1, (ti << SH) | M);
+      for (let j = jj0; j <= jj1; j++) {
+        const qy = F.y0 + (j + 0.5) * cel;
+        for (let i = ii0; i <= ii1; i++) {
+          const v = s >= 0 ? F.atlas[(s << SH2) | ((j & M) << SH) | (i & M)]! : s === UNIFORMA ? F.uniforma[d]! : F.sus;
+          if (!(v > pragZ)) continue;
+          const qx = F.x0 + (i + 0.5) * cel;
+          for (const k of vii) {
+            const q = parti[k]!;
+            if (!(v > zMin + q.jos - m)) continue;
+            const hTop = Math.min(Math.max(v - zMin, q.jos), q.sus);
+            const r = Math.max(q.raza(q.jos), q.raza(hTop)) + m + pad;
+            // Porțiunea bucății aflată la cel mult r de celulă: |A + t·e − q|² ≤ r², t ∈ [0, 1].
+            const fx = ax - qx, fy = ay - qy, cc = fx * fx + fy * fy - r * r;
+            let lo = 0, hi = 1;
+            if (a2 < 1e-18) {
+              if (cc > 0) continue;
+            } else {
+              const b = fx * ex + fy * ey, disc = b * b - a2 * cc;
+              if (disc < 0) continue;
+              const sq = Math.sqrt(disc);
+              lo = Math.max(0, (-b - sq) / a2);
+              hi = Math.min(1, (-b + sq) / a2);
+              if (lo > hi) continue;
+            }
+            const zlo = az + (bz - az) * lo, zhi = az + (bz - az) * hi;
+            const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);
+            const lipsa = v - (z + q.jos - m);
+            if (!(lipsa > 0)) continue;
+            atinge(q, { x: ax + ex * t, y: ay + ey * t, z, lipsa });
+          }
+        }
+      }
+    }
+  }
+}
 
 type Unealta = { readonly numar: number; readonly T: Silueta; readonly parti: readonly Parte[] | null; readonly prag: number };
 
@@ -139,130 +281,34 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
   }
   if (!(bx1 >= bx0)) return { judecata: true, atingeri: [], celula: null };
 
-  // 2. Fereastra, pe foaie (afară nu e lemn), și celula ei.
-  const lat = c.foaie.latime, inalt = c.foaie.inaltime;
-  let celula = CELULA_COLIZIUNE;
-  // Lărgirea ferestrei: raza ansamblului, marja și încă 2 mm (jumătatea diagonalei, săgeata, celula dublată).
-  const ext = rExt + m + 2;
-  const wx0 = Math.max(0, bx0 - ext), wy0 = Math.max(0, by0 - ext), wx1 = Math.min(lat, bx1 + ext), wy1 = Math.min(inalt, by1 + ext);
-  if (!(wx1 > wx0 && wy1 > wy0)) return { judecata: true, atingeri: [], celula: null };
-  for (;;) {
-    const d = dimensiuni(celula, wx1 - wx0, wy1 - wy0);
-    if (d.nx * d.ny <= PLAFON_COLIZIUNE) break;
-    celula *= 2;
-  }
-  const F = campNou({ x0: wx0, y0: wy0, latime: wx1 - wx0, inaltime: wy1 - wy0, celula, sus: 0 });
-  const maxDala = new Float32Array(F.ntx * F.nty).fill(Number.NaN);
+  // 2. Fereastra, pe foaie (afară nu e lemn), și celula ei. Lărgirea ferestrei: raza ansamblului, marja și încă 2 mm (jumătatea
+  // diagonalei, săgeata, celula dublată).
+  const w = c.fereastra ?? fereastraPeFoaie(c.foaie, bx0, by0, bx1, by1, rExt + m + 2);
+  if (w === null) return { judecata: true, atingeri: [], celula: null };
+  const C = campColiziune(w), { F, murdar } = C;
   const atingeri = new Map<string, { parte: ParteAnsamblu; numar: number; operatie?: string; element?: string; prima: LocAtingere; maxima: LocAtingere }>();
 
-  /** Cea mai mare valoare a dalei d (ținută până la o tăietură peste ea). */
-  const maxim = (d: number): number => {
-    const s = F.loc[d]!;
-    if (s < 0) return s === UNIFORMA ? F.uniforma[d]! : F.sus;
-    let v = maxDala[d]!;
-    if (Number.isNaN(v)) {
-      v = -Infinity;
-      const o = s << SH2;
-      for (let k = 0; k < 256; k++) { const w = F.atlas[o + k]!; if (w > v) v = w; }
-      maxDala[d] = v;
-    }
-    return v;
-  };
-  /** Dalele de sub cutia unei tăieri devin necunoscute (maximul lor se socotește din nou la cerere). */
-  const murdar = (x0: number, y0: number, x1: number, y1: number): void => {
-    const i0 = Math.max(0, Math.floor((x0 - F.x0) / F.celula) >> SH), i1 = Math.min(F.ntx - 1, Math.floor((x1 - F.x0) / F.celula) >> SH);
-    const j0 = Math.max(0, Math.floor((y0 - F.y0) / F.celula) >> SH), j1 = Math.min(F.nty - 1, Math.floor((y1 - F.y0) / F.celula) >> SH);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) maxDala[j * F.ntx + i] = Number.NaN;
-  };
-
-  const pad0 = (F.celula * Math.SQRT2) / 2;
   let operatie: string | undefined, element: string | undefined;
+  /** Cheile atingerilor părților, pe unealta, operația și elementul de acum (refăcute când se schimbă vreuna). */
+  let chei: { U: Unealta; operatie: string | undefined; element: string | undefined; dupa: Map<Parte, string> } | null = null;
+  const prag = (q: Parte): number => atingeri.get(chei!.dupa.get(q)!)?.maxima.lipsa ?? 0;
+  const atinge = (q: Parte, loc: LocAtingere): void => {
+    const cheie = chei!.dupa.get(q)!, x = atingeri.get(cheie);
+    if (!x) {
+      atingeri.set(cheie, {
+        parte: q.parte, numar: chei!.U.numar, ...(operatie !== undefined ? { operatie } : {}), ...(element !== undefined ? { element } : {}),
+        prima: loc, maxima: loc,
+      });
+    } else if (loc.lipsa > x.maxima.lipsa) x.maxima = loc;
+  };
 
   /** Judecata unei bucăți drepte A → B (pe arc, coarda; `sag` = săgeata). */
   const judecaBucata = (U: Unealta, ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag: number): void => {
-    const P = U.parti!;
-    const zMin = Math.min(az, bz);
-    // Părțile care pot coborî sub fața plăcii pe bucata asta (filtrul, pe parte), cea mai lată și cea mai joasă dintre ele.
-    const parti = P.filter((q) => zMin < -(q.jos - m));
-    if (parti.length === 0) return;
-    let rq = 0, josMin = Infinity;
-    for (const q of parti) { rq = Math.max(rq, q.rMax); josMin = Math.min(josMin, q.jos); }
-    const pad = pad0 + sag;
-    rq += m + pad;
-    const prag = zMin + josMin - m;
-    const ex = bx - ax, ey = by - ay, a2 = ex * ex + ey * ey;
-    const cx0 = Math.min(ax, bx) - rq, cx1 = Math.max(ax, bx) + rq, cy0 = Math.min(ay, by) - rq, cy1 = Math.max(ay, by) + rq;
-    const i0 = Math.max(0, Math.floor((cx0 - F.x0) / F.celula)), i1 = Math.min(F.nx - 1, Math.floor((cx1 - F.x0) / F.celula));
-    const j0 = Math.max(0, Math.floor((cy0 - F.y0) / F.celula)), j1 = Math.min(F.ny - 1, Math.floor((cy1 - F.y0) / F.celula));
-    if (i0 > i1 || j0 > j1) return;
-    // Cheile atingerilor bucății (o parte, pe operația și elementul de acum).
-    const chei = parti.map((q) => `${U.numar}|${operatie ?? ''}|${element ?? ''}|${q.parte}`);
-    const cel = F.celula, umbra = (cel * SH_LAT * Math.SQRT2) / 2;
-    const vii: number[] = [];
-    for (let tj = j0 >> SH; tj <= j1 >> SH; tj++) {
-      for (let ti = i0 >> SH; ti <= i1 >> SH; ti++) {
-        const d = tj * F.ntx + ti;
-        const tm = maxim(d);
-        if (!(tm > prag)) continue;
-        // Mărginirea pe dală: o parte n-are ce căuta într-o dală prea departe de bucată, sau unde n-ar întrece atingerea cea mai
-        // mare deja găsită a cheii ei (lipsa e cel mult maximul dalei minus Z-ul de jos al bucății).
-        const tcx = F.x0 + ((ti << SH) + LATURA_JUM) * cel, tcy = F.y0 + ((tj << SH) + LATURA_JUM) * cel;
-        const dt = distSegment(tcx, tcy, ax, ay, ex, ey, a2) - umbra;
-        vii.length = 0;
-        for (let k = 0; k < parti.length; k++) {
-          const q = parti[k]!;
-          const plafon = tm - (zMin + q.jos - m);
-          if (!(plafon > 0) || dt > q.rMax + m + pad) continue;
-          const x = atingeri.get(chei[k]!);
-          if (x && !(plafon > x.maxima.lipsa)) continue;
-          vii.push(k);
-        }
-        if (vii.length === 0) continue;
-        const s = F.loc[d]!;
-        const jj0 = Math.max(j0, tj << SH), jj1 = Math.min(j1, (tj << SH) | M), ii0 = Math.max(i0, ti << SH), ii1 = Math.min(i1, (ti << SH) | M);
-        for (let j = jj0; j <= jj1; j++) {
-          const qy = F.y0 + (j + 0.5) * cel;
-          for (let i = ii0; i <= ii1; i++) {
-            const v = s >= 0 ? F.atlas[(s << SH2) | ((j & M) << SH) | (i & M)]! : s === UNIFORMA ? F.uniforma[d]! : F.sus;
-            if (!(v > prag)) continue;
-            const qx = F.x0 + (i + 0.5) * cel;
-            for (const k of vii) {
-              const q = parti[k]!;
-              if (!(v > zMin + q.jos - m)) continue;
-              const hTop = Math.min(Math.max(v - zMin, q.jos), q.sus);
-              const r = Math.max(q.raza(q.jos), q.raza(hTop)) + m + pad;
-              // Porțiunea bucății aflată la cel mult r de celulă: |A + t·e − q|² ≤ r², t ∈ [0, 1].
-              const fx = ax - qx, fy = ay - qy, cc = fx * fx + fy * fy - r * r;
-              let lo = 0, hi = 1;
-              if (a2 < 1e-18) {
-                if (cc > 0) continue;
-              } else {
-                const b = fx * ex + fy * ey, disc = b * b - a2 * cc;
-                if (disc < 0) continue;
-                const sq = Math.sqrt(disc);
-                lo = Math.max(0, (-b - sq) / a2);
-                hi = Math.min(1, (-b + sq) / a2);
-                if (lo > hi) continue;
-              }
-              const zlo = az + (bz - az) * lo, zhi = az + (bz - az) * hi;
-              const t = zlo <= zhi ? lo : hi, z = Math.min(zlo, zhi);
-              const lipsa = v - (z + q.jos - m);
-              if (!(lipsa > 0)) continue;
-              const loc: LocAtingere = { x: ax + ex * t, y: ay + ey * t, z, lipsa };
-              const x = atingeri.get(chei[k]!);
-              if (!x) {
-                atingeri.set(chei[k]!, {
-                  parte: q.parte, numar: U.numar, ...(operatie !== undefined ? { operatie } : {}), ...(element !== undefined ? { element } : {}),
-                  prima: loc, maxima: loc,
-                });
-              } else if (lipsa > x.maxima.lipsa) x.maxima = loc;
-            }
-          }
-        }
-      }
+    if (!chei || chei.U !== U || chei.operatie !== operatie || chei.element !== element) {
+      chei = { U, operatie, element, dupa: new Map(U.parti!.map((q) => [q, `${U.numar}|${operatie ?? ''}|${element ?? ''}|${q.parte}`])) };
     }
+    lipsaPeBucata(C, U.parti!, m, ax, ay, az, bx, by, bz, sag, prag, atinge);
   };
-
   const taieDreapta = (T: Silueta, ax: number, ay: number, az: number, bx: number, by: number, bz: number): void => {
     if (az >= 0 && bz >= 0) return;
     taieLinie(F, T, ax, ay, az, bx, by, bz);

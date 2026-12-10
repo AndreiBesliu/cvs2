@@ -37,7 +37,8 @@ o('A12', C, "      continue;\n    }\n    if (mi.tip === 'schimba-scula') { u = u
   "      continue;\n    }\n    if (mi.tip === 'schimba-scula') { continue; }", 'u', 'simularea taie mai departe cu prima freză după schimbare')
 o('A13', C, '      if (mi.operatie !== undefined) operatie = mi.operatie;\n', '', 'u', 'atingerea fără operație')
 o('A14', C, '  const ext = rExt + m + 2;', '  const ext = 2;', 'u', 'fereastra fără raza ansamblului: lemnul din jur nu e în câmp')
-o('A15', C, '          if (x && !(plafon > x.maxima.lipsa)) continue;', '          if (x) continue;', 'u',
+o('A15', C, '  const prag = (q: Parte): number => atingeri.get(chei!.dupa.get(q)!)?.maxima.lipsa ?? 0;',
+  '  const prag = (q: Parte): number => (atingeri.has(chei!.dupa.get(q)!) ? Infinity : 0);', 'u',
   'după prima atingere a unei chei, nicio dală nu mai e citită (maxima rămâne prima)')
 o('A16', C, '              const r = Math.max(q.raza(q.jos), q.raza(hTop)) + m + pad;', '              const r = q.raza(hTop) + m + pad;', 'u',
   'raza conului doar la înălțimea lemnului (conul lat jos scapă)')

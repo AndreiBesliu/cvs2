@@ -91,6 +91,11 @@ function H(T: Silueta, d: number): number {
   return d > T.a ? T.k * (d - T.a) : 0;
 }
 
+/** h(d) al siluetei, d în [0, R]: cât e muchia sculei deasupra vârfului, la distanța d de axă (pentru ocolire, ADR 0395). */
+export function inaltimeSilueta(T: Silueta, d: number): number {
+  return H(T, d);
+}
+
 /** Raza până la care scula mai coboară sub fața plăcii, cu vârful la `adanc` sub ea. */
 export function raza(T: Silueta, adanc: number): number {
   if (adanc <= 0) return 0;
