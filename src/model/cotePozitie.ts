@@ -16,14 +16,21 @@ import { idCotaNou } from './serieCote.ts';
 
 export type AxaPozitie = 'x' | 'y';
 
-/** O cotă de poziție, cum va sta în document (v44): punctul, axa, linia (`d` lungimea, `u` cotul) și, la cerere, zero. */
+/**
+ * O cotă de poziție, cum va sta în document (v44): punctul și, la cerere, zero-ul, ca al doilea punct (legat sau liber, ca
+ * orice ancoră); axa; linia (`d` lungimea, `u` cotul). Fără al doilea punct, zero e originea foii.
+ */
 export type CotaPozitie = Cota & {
   readonly fel: 'pozitie';
   readonly axa: AxaPozitie;
-  readonly puncte: [AncoraCota];
+  readonly puncte: [AncoraCota] | [AncoraCota, AncoraCota];
   readonly linie: { d: number; u?: number };
-  readonly zero?: AncoraCota;
 };
+
+/** Axa unei cote de poziție, sau null pentru o cotă care nu e de poziție ori are o axă necunoscută. */
+export function axaPozitie(c: Cota): AxaPozitie | null {
+  return c.fel === 'pozitie' && (c['axa'] === 'x' || c['axa'] === 'y') ? c['axa'] : null;
+}
 
 const ORIGINE: Punct = { x: 0, y: 0 };
 
@@ -137,7 +144,7 @@ export function coteGauri(
   const ly = locuriCifre(gauri.map((g) => g.p.y), pas);
   const noi: CotaPozitie[] = [];
   const exista = (axa: AxaPozitie, a: AncoraCota): boolean =>
-    [...cote, ...noi].some((c) => c.fel === 'pozitie' && c['axa'] === axa && c['zero'] === undefined && !!c.puncte?.[0] && acelasiCapat(c.puncte[0], a));
+    [...cote, ...noi].some((c) => axaPozitie(c) === axa && c.puncte?.length === 1 && acelasiCapat(c.puncte[0]!, a));
   const u = (v: number): number | undefined => (Math.abs(v) < 1e-9 ? undefined : v);
   gauri.forEach((g, i) => {
     if (!exista('x', g.a)) {

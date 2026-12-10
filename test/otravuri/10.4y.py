@@ -33,7 +33,7 @@ o('Z10', P, "if (g > 0) mut = Math.max(mut, loc[grupuri[g - 1]!.e]! + pas - loc[
   'un grup tras înapoi intră peste vecinul din stânga')
 o('Z11', P, "const sus = Math.max(...gauri.map((g) => g.p.y + g.r)) + distanta;", "const sus = Math.max(...gauri.map((g) => g.p.y)) + distanta;", 'unit',
   'linia cotelor X trece prin cercul de sus')
-o('Z12', P, "[...cote, ...noi].some((c) => c.fel === 'pozitie' && c['axa'] === axa", "[...cote, ...noi].some((c) => c.fel === 'pozitie'", 'unit',
+o('Z12', P, "[...cote, ...noi].some((c) => axaPozitie(c) === axa && c.puncte?.length === 1", "[...cote, ...noi].some((c) => !!axaPozitie(c) && c.puncte?.length === 1", 'unit',
   'cota X a unui punct ascunde cota lui Y')
 o('Z13', P, "ordine.forEach(({ i }, k) => { rez[i] = loc[k]!; });", "ordine.forEach((_, k) => { rez[k] = loc[k]!; });", 'unit',
   'locurile întoarse în ordinea sortată, nu a intrării')
