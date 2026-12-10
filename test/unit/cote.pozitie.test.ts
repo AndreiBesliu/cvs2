@@ -14,7 +14,8 @@ import { elementeFoaie } from '../../src/model/lume.ts';
  * - „i2”: cercul R5 în (43, 80): pe X la 3 de i1, sub pas, deci cifrele X ale lor fac cot;
  * - „i3”: cercul R3 în (100, 30);
  * - „i4”: un dreptunghi 20 × 10 la (200, 20): nu e cerc, se sare;
- * - „i5”: două cercuri concentrice, R5 și R2, în (150, 120): o singură pereche de cote.
+ * - „i5”: două cercuri concentrice, R5 și R2, în (150, 120): o singură pereche de cote;
+ * - „i6”: un „D”, un semicerc închis de diametrul lui, la (250, 150): un arc și o linie, deci nu e cerc.
  * Cu distanța 10: linia cotelor X la y = 120 + 5 + 10 = 135; a cotelor Y la x = 40 − 5 − 10 = 25.
  */
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -36,6 +37,13 @@ function document(): Document {
           ],
         },
       },
+      {
+        id: 'semi', operatii: [], radacina: {
+          tip: 'element', id: 'e', matrice: { ...ID }, forma: {
+            tip: 'cale', inchis: true, varfuri: [{ p: { x: -5, y: 0 }, s: { tip: 'A', bulge: 1 } }, { p: { x: 5, y: 0 }, s: { tip: 'L' } }],
+          },
+        },
+      },
     ],
     foi: [{
       ...f, instante: [
@@ -44,6 +52,7 @@ function document(): Document {
         { id: 'i3', piesa: 'c3', x: 100, y: 30, rotire: 0 },
         { id: 'i4', piesa: 'd', x: 200, y: 20, rotire: 0 },
         { id: 'i5', piesa: 'inel', x: 150, y: 120, rotire: 0 },
+        { id: 'i6', piesa: 'semi', x: 250, y: 150, rotire: 0 },
       ],
     }],
   };
@@ -81,6 +90,14 @@ test('desenul X cu cot: drept până la l − 2j, oblic pe j, drept ultimul j (j
   punct(d.extensii[2]![0], 39.05, 132.5); punct(d.extensii[2]![1], 39.05, 135);
 });
 
+test('cotul pe o linie scurtă se strânge: j = (l − gol) / 3', () => {
+  // l = 4, golul 1: j = min(2,5; 1) = 1; bucățile 1→2, 2→(3, cot), (3, cot)→(4, cot).
+  const d = desenPozitie('x', { x: 0, y: 0 }, 4, 1, STIL_IMPLICIT, '0');
+  assert.ok(d);
+  punct(d.extensii[0]![0], 0, 1); punct(d.extensii[0]![1], 0, 2);
+  punct(d.extensii[1]![1], 1, 3); punct(d.extensii[2]![1], 1, 4);
+});
+
 test('desenul Y spre stânga: d negativ, linia la stânga, cifra orizontală, după capăt', () => {
   const d = desenPozitie('y', { x: 40, y: 50 }, -15, 0, STIL_IMPLICIT, '50');
   assert.ok(d);
@@ -95,13 +112,15 @@ test('o linie nu mai lungă decât golul nu se desenează', () => {
   assert.notEqual(desenPozitie('x', { x: 0, y: 0 }, 1.5, 0, STIL_IMPLICIT, '0'), null);
 });
 
-test('centrul unui cerc; un dreptunghi nu e cerc', () => {
+test('centrul unui cerc; un dreptunghi și un „D” (un arc și o linie) nu sunt cercuri', () => {
   const el = elementeFoaie(document(), 0);
   const c = el.find((e) => e.instanta === 'i3');
   const r = el.find((e) => e.instanta === 'i4');
-  assert.ok(c && r);
+  const d = el.find((e) => e.instanta === 'i6');
+  assert.ok(c && r && d);
   punct(centruCerc(c)!, 100, 30);
   assert.equal(centruCerc(r), null);
+  assert.equal(centruCerc(d), null);
 });
 
 test('locurile cifrelor: departe, pe loc; lipite, la pas, centrate pe punctele lor; oricare ordine', () => {
