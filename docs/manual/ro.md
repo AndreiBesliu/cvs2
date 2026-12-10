@@ -1478,7 +1478,8 @@ deschide chiar lângă butonul Cote, în extensie:
   partea în care ai dat clic (30° sau 150°, după caz), iar **Păstrează unghiul** îl face cotă. Dacă laturile sunt paralele,
   măsura spune distanța dintre ele. Un clic chiar într-un vârf măsoară punctul, nu latura.
 
-**Distanțele vii:** cât tragi o formă aleasă, pe pânză apar linii punctate, cu cifra lor, de la cutia ei până la marginea
+**Distanțele vii:** cât tragi o formă aleasă, cât tragi de un mâner al uneltei Transformare (cu previzualizarea vie pornită,
+în Setări › Pânza) sau cât desenezi o formă nouă, pe pânză apar linii punctate, cu cifra lor, de la cutia ei până la marginea
 foii, în stânga și jos (unde e originea), și până la forma cea mai apropiată de ea pe orizontală și pe verticală, dacă e
 destul de aproape pe ecran (implicit 50 px). La eliberare pleacă; nu intră în desen și nu se taie. Le oprești, sau schimbi
 cât de aproape trebuie să fie vecinul, în Setări › Cotele › Măsurarea › **Cât desenezi**.

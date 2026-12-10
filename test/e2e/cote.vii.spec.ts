@@ -2,8 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
 /**
- * Distanțele vii (ADR 0331 §2, felia 10.4↑s): cât se trage o formă, liniile până la marginea foii (stânga, jos) și până la
- * vecinul cel mai apropiat, cu cifrele lor; la eliberare pleacă; nimic nu intră în document. Oprite din Setări, nu apar.
+ * Distanțele vii (ADR 0331 §2, feliile 10.4↑s și s-2): cât se trage o formă, cât se trage de un mâner și cât se desenează una
+ * nouă, liniile până la marginea foii (stânga, jos) și până la vecinul cel mai apropiat, cu cifrele lor; la eliberare pleacă;
+ * nimic nu intră în document. Oprite din Setări, nu apar.
  * Dreptunghiul: „Adaugă dreptunghi” (100 × 60 din (20, 20)), tras de latura de jos, din (70, 20), cu Alt (fără lipire).
  */
 test.use({ locale: 'ro-RO', viewport: { width: 1280, height: 720 } });
@@ -75,4 +76,44 @@ test('oprite din Setări › Cotele: nu apar', async ({ page }) => {
   await expect(page.getByTestId('distante-vii')).toHaveCount(0);
   await page.mouse.up();
   await page.keyboard.up('Alt');
+});
+
+test('cât se desenează un dreptunghi nou: marginea foii și forma de alături ca vecin; la eliberare, nimic', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-unealta="dreptunghi"]').click();
+  // Noul dreptunghi, din (130, 30) până în (150, 60): stânga 130, jos 30, iar dreptunghiul de alături (până la 120) e la 10.
+  const a = await peEcran(page, { x: 130, y: 30 }), b = await peEcran(page, { x: 150, y: 60 });
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await expect(page.getByTestId('desen-previzualizare')).toBeVisible();
+  await expect(linii(page).and(page.locator('[data-fel="vecin"][data-axa="x"]'))).toHaveCount(1);
+  expect(Math.abs((await valoare(page, 'foaie', 'x')) - 130)).toBeLessThan(1);
+  expect(Math.abs((await valoare(page, 'foaie', 'y')) - 30)).toBeLessThan(1);
+  expect(Math.abs((await valoare(page, 'vecin', 'x')) - 10)).toBeLessThan(1);
+  await page.mouse.up();
+  await expect(page.getByTestId('distante-vii')).toHaveCount(0);
+});
+
+test('cât se trage de un mâner: marginea foii după forma de atunci; la eliberare, nimic', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-unealta="transformare"]').click();
+  await expect(page.locator('[data-maner="v"]')).toBeVisible();
+  // Latura din stânga (20) trasă până la 45: stânga 45; jos rămâne 20.
+  const m = await page.locator('[data-maner="v"]').boundingBox();
+  if (!m) throw new Error('mânerul v n-are cutie');
+  const de = { x: m.x + m.width / 2, y: m.y + m.height / 2 };
+  const la = await peEcran(page, { x: 45, y: 50 });
+  await page.mouse.move(de.x, de.y);
+  await page.mouse.down();
+  await page.mouse.move((de.x + la.x) / 2, de.y, { steps: 3 });
+  await page.mouse.move(la.x, de.y, { steps: 3 });
+  await expect(linii(page)).toHaveCount(2);
+  expect(Math.abs((await valoare(page, 'foaie', 'x')) - 45)).toBeLessThan(1);
+  expect(Math.abs((await valoare(page, 'foaie', 'y')) - 20)).toBeLessThan(1e-6);
+  await page.mouse.up();
+  await expect(page.getByTestId('distante-vii')).toHaveCount(0);
 });

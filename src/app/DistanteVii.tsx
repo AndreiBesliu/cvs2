@@ -1,6 +1,7 @@
 /**
- * Distanțele vii (ADR 0331 §2, felia 10.4↑s): cât se trage selecția, liniile punctate de la cutia ei până la marginea foii
- * (stânga, jos) și până la vecinul cel mai apropiat pe X și pe Y, cu cifra lor. Doar desen: nimic nu intră în document.
+ * Distanțele vii (ADR 0331 §2, feliile 10.4↑s și s-2): cât se trage selecția, cât se trage de un mâner sau cât se desenează o
+ * formă nouă, liniile punctate de la cutia ei (`cutie`, cea de acum) până la marginea foii (stânga, jos) și până la vecinul
+ * cel mai apropiat pe X și pe Y, cu cifra lor. Doar desen: nimic nu intră în document.
  * Calculul e pur (`distanteVii`); comutatorul și pragul stau în Setări › Cotele › Măsurarea › „Cât desenezi”. Vine la
  * cerere, cu bucata lui, cât e ceva ales.
  */
@@ -8,17 +9,18 @@ import { useMemo, type ReactElement } from 'react';
 import type { Vedere } from '../canvas/protocol.ts';
 import type { Document } from '../model/document.ts';
 import { scrieCifra } from '../model/desenCota.ts';
-import { cutieMutata, distanteVii, type Cutie } from '../model/distanteVii.ts';
+import { distanteVii, type Cutie } from '../model/distanteVii.ts';
 import { cutiiAlese } from './editareCalcul.ts';
 import { formatCote, useSetariCote } from './setariCote.ts';
 import './distanteVii.css';
 
-export function DistanteVii({ doc, indexFoaie, selectie, cutie, deplasare, vedere, marime, virgula }: {
+export function DistanteVii({ doc, indexFoaie, selectie, cutie, vedere, marime, virgula }: {
   readonly doc: Document;
   readonly indexFoaie: number;
+  /** Instanțele care se schimbă (nu sunt vecini); goale la desenul unei forme noi. */
   readonly selectie: readonly string[];
-  readonly cutie: Cutie;
-  readonly deplasare: { readonly dx: number; readonly dy: number };
+  /** Cutia de acum a formei care se schimbă, în mm; null: nimic de arătat (și bucata rămâne adusă). */
+  readonly cutie: Cutie | null;
   readonly vedere: Vedere;
   readonly marime: { readonly latime: number; readonly inaltime: number };
   readonly virgula: boolean;
@@ -30,8 +32,8 @@ export function DistanteVii({ doc, indexFoaie, selectie, cutie, deplasare, veder
     const restul = new Set((doc.foi[indexFoaie]?.instante ?? []).map((i) => i.id).filter((id) => !alese.has(id)));
     return cutiiAlese(doc, restul, indexFoaie).map((x) => x.cutie);
   }, [doc, indexFoaie, selectie]);
-  if (!setari.masurare.vii || (deplasare.dx === 0 && deplasare.dy === 0)) return null;
-  const linii = distanteVii(cutieMutata(cutie, deplasare.dx, deplasare.dy), alte, setari.masurare.pragVii / vedere.scara);
+  if (!setari.masurare.vii || !cutie) return null;
+  const linii = distanteVii(cutie, alte, setari.masurare.pragVii / vedere.scara);
   if (linii.length === 0) return null;
   const format = formatCote(setari, virgula);
   const sx = (x: number): number => vedere.tx + x * vedere.scara;
