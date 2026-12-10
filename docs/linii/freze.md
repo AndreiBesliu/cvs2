@@ -264,7 +264,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **Programul vederii nu se recalculează:** e chiar cel al exportului (`ocolit`, cu supracursa lui); un program al documentului
   ar avea alte atingeri (fără supracursă), deci lista ocolirii n-ar mai fi aceeași. Otrăvurile `21.D-c2.py`, 7 / 7,
   plus martorul (F04, ridicarea cea mai mică, o prinde doar proba unitară: în browser, locurile au aceeași ridicare).
-- **Urmează:** 21.D↑d (placa: o vale îngustă tăiată cu o freză scoasă scurt, lemnul lăsat prezis de oracol și măsurat).
+- **21.D↑d** (10.12): partea a doua a plăcii 21: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm; fundul
+  la 9 (L − marja), cu 5 mm de lemn lăsat. **Oracolul ocolirii ține acum rotunjirea XY a postului** (`rotunjireXY`): pe o
+  coborâre abruptă tăiată în bucăți, 0,0005 în X fac zecimi de mm în Z. Otrăvurile `21.D-d.py`, 8 / 8, plus martorul.
+  Cu ea, ADR 0395 are toate feliile; tăierea plăcii e a owner-ului, întâi în aer.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

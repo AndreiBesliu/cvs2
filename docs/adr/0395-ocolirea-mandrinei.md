@@ -199,3 +199,20 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
     ridicarea din Rezultat) și `ocolire.vedere.test.ts` (ridicarea cea mai mare, în orice ordine a locurilor; foaia și
     mutările simulării neschimbate). Otrăvurile `21.D-c2.py`: 7 / 7 (F04 o prinde doar proba unitară: în browser, locurile au
     aceeași ridicare), plus martorul.
+- **21.D↑d** (10.12): **partea a doua a plăcii 21** (`docs/etape/placa-21.md`, „Partea a doua: ocolirea mandrinei”).
+  - **Placa:** un bloc de 60 × 40, înalt de 16, cu vârful la fața plăcii (MDF 18), cu un jgheab pe Y, lat de 14 și adânc de 14,
+    tăiat cu plata Ø6 (degroșarea) și cu bila Ø6 (finisarea), amândouă scoase 10 mm din mandrina implicită (Ø32, marja 1).
+    Jgheabul e mai îngust decât mandrina, iar în jurul lui fața e întreagă, deci pe hârtie vârful nu trece de 10 − 1 = 9. Fără
+    ocolire, exportul e oprit: mandrina ar intra 4,5 mm la degroșare (fundul ei e la 13,5, cu adaosul) și 5 mm la finisare. Cu
+    ocolirea, fundul jgheabului rămâne la 9, cu 5 mm de lemn lăsat, iar antetul spune `(ocolire: 2 locuri, cel mult 5.000 mm)`.
+  - **Pe drumul aplicației** (`test/placi/placa-21/ocolire.ts`): modelul din rețea, rolul „Model 3D”, exportul cu mașina,
+    refuzul, apoi exportul cerut din nou cu lista văzută, câte un fișier pe freză.
+  - **Probele:** cotele fișei, prezise de oracolul simulării (`placa21.ocolire.test.ts`: fundul la 9, la 1 mm de pereți 7,58,
+    jgheabul de 13,2 × 40,0 la față); programul ocolit, judecat de oracolul ocolirii față de cel fără judecată (nimic nu atinge,
+    nicăieri sub el, nicio trecere peste 3, nicio rapidă prin lemn); aurul, octet cu octet (`placa21.aur.test.ts`).
+  - **Găsit de placă, în oracol:** pe o coborâre de azi cu panta 50 (0,25 în XY, 12,5 în Z), tăiată în bucăți, oracolul vedea
+    programul ocolit „sub traseul de azi” cu 0,012–0,023 mm. Postul rotunjește și X și Y la 0,001, iar pe o asemenea pantă
+    0,0005 în X fac 0,025 în Z. Oracolul compară acum cu cel mai jos Z de azi de la cel mult 0,0005 · √2 de punct
+    (`rotunjireXY`); proba lui: rotunjirea nu e semnalată, un punct cu 0,1 mm sub, da. Aplicația, neschimbată.
+  - **Otrăvurile** `21.D-d.py`: 8 / 8, plus martorul; C02 din `21.D-b.py`, mutată pe linia nouă a oracolului.
+  - **Mișcă mașina:** tăierea e a owner-ului, întâi în aer.

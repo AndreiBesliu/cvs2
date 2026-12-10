@@ -20926,3 +20926,16 @@ din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe maș
 - După un export ocolit, cât documentul rămâne cel exportat: „Tăiat” din vederea 3D simulează programul scris (lemnul lăsat se
   vede, iar vederea o spune), iar raportul foilor pune o „Atenție” pe foaia exportată.
 - Probele: `coliziune.relief.spec.ts` și `ocolire.vedere.test.ts`; otrăvurile `21.D-c2.py`, 7 / 7 (F04, ridicarea cea mai mică, scăpase în browser: locurile probei au aceeași ridicare; o prinde proba unitară nouă, `ocolire.vedere.test.ts`), plus martorul. Mărimea, cu 21.D↑c-1: pornirea 116,1 → 116,2 kB (cu ușa și cu Atelierul 123,2 / 125), totalul 1 149,0 → 1 153,4 / 1 200 kB (poarta locală pe `35f7ecba9`).
+
+## 2026-12-10 — 21.D↑d: partea ocolirii a plăcii 21 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 19:44. **Completed:** 10.12 20:01.
+
+- Fișa plăcii 21 are partea a doua: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm; fundul la 9, cu 5 mm de
+  lemn lăsat; generatorul, aurul, cotele prezise de oracolul simulării, programul judecat de oracolul ocolirii.
+- Găsit de placă: oracolul ocolirii nu ținea rotunjirea XY a postului pe coborârile abrupte; acum o ține (`rotunjireXY`), cu
+  proba lui.
+- Otrăvurile `21.D-d.py`, 8 / 8, plus martorul. Aplicația, neschimbată.
