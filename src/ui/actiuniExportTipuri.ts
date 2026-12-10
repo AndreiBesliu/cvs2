@@ -167,10 +167,6 @@ export type FereastraRelief = {
 };
 
 /**
- * Programul documentului, pregătit pentru vederea 3D (ADR 0057 §1): CAM-ul și mutările nucleului, o dată; fiecare relief
- * (placa, apoi ferestrele fine) le refolosește. Mutările sunt opace pentru interfață: le citește doar calculul.
- */
-/**
  * Programul unui export ocolit (ADR 0395 §5), cum îl simulează vederea 3D: foaia și mutările lui (opace pentru interfață, ca la
  * `ProgramSimulare`), plus câte locuri s-au ocolit și cât s-a urcat cel mult, pentru ce spune vederea.
  */
@@ -179,6 +175,10 @@ export type ProgramOcolit = {
   readonly locuri: number; readonly maxim: number;
 };
 
+/**
+ * Programul documentului, pregătit pentru vederea 3D (ADR 0057 §1): CAM-ul și mutările nucleului, o dată; fiecare relief
+ * (placa, apoi ferestrele fine) le refolosește. Mutările sunt opace pentru interfață: le citește doar calculul.
+ */
 export type ProgramSimulare =
   | {
     readonly ok: true; readonly foaie: { readonly latime: number; readonly inaltime: number; readonly grosime: number }; readonly date: unknown;

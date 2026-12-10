@@ -21,8 +21,8 @@ o('F02', V, '        const p: ProgramSimulare = ocolit && p0.ok ? { ...p0, foaie
 o('F03', R, '              {ocolit && (f.id === ocolit.foaie || ', '              {ocolit && (false || ', 'e2e',
   'raportul nu pune atenția pe foaia exportată')
 o('F04', C, '  return { foaie, date, locuri: ocolite.length, maxim: Math.max(...ocolite.map((l) => l.ridicare)) };',
-  '  return { foaie, date, locuri: ocolite.length, maxim: Math.min(...ocolite.map((l) => l.ridicare)) };', 'e2e',
-  'ridicarea spusă e cea mai mică, nu cea mai mare')
+  '  return { foaie, date, locuri: ocolite.length, maxim: Math.min(...ocolite.map((l) => l.ridicare)) };', 'v',
+  'ridicarea spusă e cea mai mică, nu cea mai mare (în browser, locurile probei au aceeași ridicare: o prinde proba unitară)')
 o('F05', A, '{...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}',
   '{...(exportOcolit ? { programOcolit: exportOcolit.program } : {})}', 'e2e',
   'programul ocolit rămâne al vederii și după ce documentul s-a schimbat')
@@ -31,5 +31,7 @@ o('F06', V, "(s.doc !== doc || (alegere === 'foaie' && s.ocolit !== (programOcol
 o('F07', C, '  const ocolit = rest.ocolite && rest.ocolite.length > 0 && simulare.ok ? programOcolit(simulare, foaie, rest.ocolite) : undefined;',
   '  const ocolit = undefined;', 'e2e', 'exportul nu dă programul scris')
 
-SETURI = {}
+SETURI = {
+    'v': ['test/unit/ocolire.vedere.test.ts'],
+}
 E2E = ['test/e2e/coliziune.relief.spec.ts']

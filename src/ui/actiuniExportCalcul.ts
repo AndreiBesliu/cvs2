@@ -123,7 +123,7 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
 }
 
 /** Programul ocolit, cum îl primește vederea 3D (ca `programSimulare`): foaia, mutările, câte locuri și cât s-a urcat cel mult. */
-function programOcolit(
+export function programOcolit(
   p: Extract<ProgramSimulat, { ok: true }>, foaie: ProgramOcolit['foaie'], ocolite: readonly { readonly ridicare: number }[],
 ): ProgramOcolit {
   const date: DateSimulare = { scula: p.scula, mutari: p.mutari, ...(p.apoi ? { apoi: p.apoi } : {}) };
