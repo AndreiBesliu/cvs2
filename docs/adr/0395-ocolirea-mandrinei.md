@@ -1,11 +1,11 @@
 # ADR 0395: Ocolirea mandrinei: traseul ridicat unde ar atinge
 
-**Starea:** propus pe 10.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`). Ocolirea a fost lăsată pe
-dinafară în ADR 0392 §6 („ar schimba ce face mașina; mai târziu, cu un ADR al ei”). La „ok, continua cu frezele si ce mai este
-la cote” (09.12), owner-ul a hotărât că „ocolirea rămâne doar ADR”. Pe 10.12, sesiunea principală a cerut lucru mai departe pe
-felii care nu ating schema. **Spre deosebire de ADR-urile de până acum ale liniei, nicio felie nu pornește cu recomandările:**
-ocolirea mișcă mașina, deci codul așteaptă răspunsurile owner-ului. Ocolirea nu are rând în prag (rândul 100 spune „fără
-ocolire”); e o adăugire peste el.
+**Starea:** acceptat pe 10.12.2026, cu toate recomandările: „mergem cu recomandarile tale” (owner-ul, pe 10.12, ~08:00,
+transmis de sesiunea principală), adică 1a–5a. Propus în aceeași zi, în sesiunea cloud a liniei frezelor (ramura
+`wip/16.B-etapa16`). Ocolirea a fost lăsată pe dinafară în ADR 0392 §6 („ar schimba ce face mașina; mai târziu, cu un ADR al
+ei”); pe 09.12, owner-ul hotărâse că „ocolirea rămâne doar ADR”. Feliile 21.D↑a–d pornesc pe aceeași ramură, peste lotul ei.
+**Mișcă mașina:** întâi oracolul cu invariantele din §2, apoi codul; la sfârșitul fiecărei felii, proba owner-ului pe mașină,
+întâi în aer. Ocolirea nu are rând în prag (rândul 100 spune „fără ocolire”); e o adăugire peste el.
 
 ## Ce e azi
 
@@ -25,7 +25,7 @@ Programele CAM 3D care țin suportul sculei nu doar semnalează atingerea. Unele
 atinge, lasă lemn în locul acela și îl arată ca suprafață netăiată. Altele propun o sculă scoasă mai lung. Fără cod, texte sau
 interfață copiate.
 
-## Decizia (propusă)
+## Decizia
 
 ### §1 Ce face ocolirea (întrebarea 1)
 
@@ -94,7 +94,7 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 - Ridicarea lină, cu rampe între bucăți: bucățile au cel mult 1 mm, iar coborârea merge cu avansul de plonjare.
 - Săritul peste loc la Z sigur (§1 ridică doar cât lipsește).
 
-## Întrebările (recomandarea în față)
+## Întrebările (recomandarea în față; răspunsul: 1a–5a)
 
 1. **Ce face ocolirea:** a) ridică bucata exact cât lipsește, pe lemnul de atunci (recomandat); b) sare peste loc: urcă la Z
    sigur, trece, coboară (mai mult lemn lăsat, mai mult aer); c) nimic automat, doar lungimea liberă propusă (§6).
@@ -104,7 +104,7 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 4. **Ce se spune:** a) lista din Rezultat, vederea 3D și antetul (recomandat); b) doar antetul.
 5. **Lungimea liberă propusă în verdict:** a) da, ca primă felie, fără să mute mașina (recomandat); b) nu.
 
-## Feliile (fiecare la cuvântul owner-ului)
+## Feliile
 
 | Felia | Ce | Mișcă mașina |
 | --- | --- | --- |

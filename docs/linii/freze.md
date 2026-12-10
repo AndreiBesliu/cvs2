@@ -241,8 +241,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   bucata care ar atinge urcă exact cât lipsește, pe lemnul de atunci (lipsa scade exact cu ridicarea), cerută în verdictul
   exportului, fără document. **Invarianta a treia e capcana:** o trecere ridicată lasă lemn mai sus decât îl așteaptă trecerea
   următoare, deci acolo z′ ≥ lemnul de sub freză − pasul; fără ea, o trecere fără atingere ar coborî cu mai mult decât pasul.
-  **Nicio felie nu pornește cu recomandările** (mișcă mașina): 21.D↑a–d, la cuvântul owner-ului.
-- **Urmează:** la cuvântul owner-ului, întrebarea 7 din ADR 0394 (urechile pe felii) și cele cinci din ADR 0395 (ocolirea).
+  **Acceptat pe 10.12 cu 1a–5a** („mergem cu recomandarile tale”, transmis de sesiunea principală): 21.D↑a–d pornesc, cu oracolul
+  întâi și proba owner-ului pe mașină, întâi în aer. Tot atunci, întrebarea 7 din ADR 0394: a (felia 21.C↑e: degroșarea și
+  finisarea unei felii nu coboară lemnul din locurile urechilor).
+- **Urmează:** 21.D↑a (lungimea liberă propusă în verdict), 21.C↑e (urechile feliilor), apoi 21.D↑b–d (ocolirea).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

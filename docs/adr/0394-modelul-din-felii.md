@@ -6,7 +6,9 @@ decât freza sau decât placa: construit din felii”, v1, de făcut). E un ADR 
 recomandarea în față; mergi cu recomandările, ca până acum. Mișcă mașina, deci oracolul se scrie întâi.” Rândul din prag
 (`ACOPERIRE-ARTCAM-DESKPROTO.md`, rândul 105): „după grosime sau după numărul de felii” (S + D, v1). **Linia merge înainte cu
 recomandările**; răspunsurile owner-ului pot schimba orice felie care nu e încă unită. Câmpul nou al documentului cere întâi
-numărul schemei de la sesiunea principală.
+numărul schemei de la sesiunea principală. **Întrebarea 7 (urechile pe felii), răspunsă pe 10.12:** „mergem cu recomandarile
+tale” (owner-ul, ~08:00, transmis de sesiunea principală), deci a: degroșarea și finisarea unei felii nu ating locurile
+urechilor (felia 21.C↑e).
 
 ## Ce e azi
 
@@ -121,6 +123,7 @@ copiate.
 | 21.C↑c-4 | „Unde nu ajunge freza” pe o felie: ascunsul din fereastra ei (cererea `ascunse` a workerului modelului primește felia), restul frezelor pe z′ |
 | 21.C↑d-1 | Offsetul trece de segmentele foarte scurte, aproape coliniare, ale conturului unei felii (găsit de fișa plăcii) |
 | 21.C↑d-2 | Fișa plăcii (o cupolă din trei felii), fără mașină |
+| 21.C↑e | Urechile feliei (întrebarea 7, a): degroșarea și finisarea unei felii nu coboară lemnul din locurile urechilor conturului, deci urechile rămân cât le cere conturul; oracolul simulării întâi; fișa plăcii 21 fără bandă |
 
 ### Implementarea
 
@@ -272,7 +275,7 @@ copiate.
 7. **Urechile pe felii?** (precizarea din 09.12, găsită de fișa plăcii 21: azi au doar grosimea pielii, 0,5 mm, fiindcă
    degroșarea coboară lemnul din jurul conturului la piele) a) degroșarea și finisarea unei felii nu ating locurile urechilor,
    deci urechile rămân de 2 mm (recomandat: țin felia și fără bandă; o felie a liniei, cu oracolul întâi); b) fără urechi pe
-   felii, felia ținută de bandă sau de vacuum; c) pielea implicită mai groasă când sunt urechi.
+   felii, felia ținută de bandă sau de vacuum; c) pielea implicită mai groasă când sunt urechi. **Răspunsul (10.12): a** (felia 21.C↑e).
 
 ## Consecințe
 
