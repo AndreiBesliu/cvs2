@@ -131,6 +131,11 @@ export const roEditare = {
   'editare.3d.fin.gata': 'Zona de {latime} × {inaltime} mm la 0,1 mm',
   'editare.3d.fin.refuz': 'Zona de 0,1 mm nu s-a putut simula: {motiv}',
   'editare.3d.fin.sfat': 'Apropie-te pentru 0,1 mm',
+  'editare.3d.ocolit': {
+    one: '„Tăiat” arată programul exportat, ocolit într-un loc: lemnul lăsat acolo, cel mult {maxim} mm.',
+    few: '„Tăiat” arată programul exportat, ocolit în {n} locuri: lemnul lăsat acolo, cel mult {maxim} mm.',
+    other: '„Tăiat” arată programul exportat, ocolit în {n} de locuri: lemnul lăsat acolo, cel mult {maxim} mm.',
+  },
   'editare.3d.vechi': 'Documentul s-a schimbat după simulare.',
   'editare.3d.din-nou': 'Simulează din nou',
   'editare.3d.incadreaza': 'Încadrează placa',

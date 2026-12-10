@@ -12,6 +12,7 @@ import type { Document, Ghidaj, Nod } from '../model/document.ts';
 import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
+import type { ProgramOcolit } from '../ui/actiuniExportTipuri.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
   FORMULAR_RETEA, type FormularRetea, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
@@ -350,6 +351,11 @@ export type ProprietatiEditare = {
   readonly onProiecte?: () => void;
   /** „Toate foile pe pânză” (ADR 0210 §1): cotele foilor vecine se văd și ele, după setare (ADR 0330, felia a-4). */
   readonly toateFoile?: boolean;
+  /**
+   * Programul ultimului export ocolit (ADR 0395 §5), doar cât documentul și foaia activă sunt cele ale exportului: „Tăiat” din
+   * vederea 3D îl simulează pe el.
+   */
+  readonly programOcolit?: ProgramOcolit;
   /** Lipirea mutării, dată pânzei (null: lipirea oprită sau modulul plecat). */
   readonly onLipeste: (f: Lipeste | null) => void;
   /** Gestul uneltei de desen, dat pânzei (null: selecția, sau modulul plecat). */
@@ -1618,7 +1624,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       ) : null}
       {vedere3d ? (
         <Suspense fallback={null}>
-          <Vedere3D doc={docFoaie} marime={marime} zona={zona} onInchide={() => { setVedere3d(false); }} />
+          <Vedere3D doc={docFoaie} marime={marime} zona={zona} {...(p.programOcolit ? { programOcolit: p.programOcolit } : {})}
+            onInchide={() => { setVedere3d(false); }} />
         </Suspense>
       ) : null}
       {foaie && !vedere3d && vie ? (

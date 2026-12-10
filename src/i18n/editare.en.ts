@@ -130,6 +130,10 @@ export const enEditare = {
   'editare.3d.fin.gata': 'Area of {latime} × {inaltime} mm at 0.1 mm',
   'editare.3d.fin.refuz': 'The 0.1 mm area could not be simulated: {motiv}',
   'editare.3d.fin.sfat': 'Zoom in for 0.1 mm',
+  'editare.3d.ocolit': {
+    one: '“Cut” shows the exported program, gone around in 1 place: the wood left there, at most {maxim} mm.',
+    other: '“Cut” shows the exported program, gone around in {n} places: the wood left there, at most {maxim} mm.',
+  },
   'editare.3d.vechi': 'The document changed after the simulation.',
   'editare.3d.din-nou': 'Simulate again',
   'editare.3d.incadreaza': 'Fit the sheet',

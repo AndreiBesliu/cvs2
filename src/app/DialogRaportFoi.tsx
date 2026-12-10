@@ -48,11 +48,16 @@ function textOperatie(o: OperatieRaport, n: Intl.NumberFormat): string {
   return parti.join(', ');
 }
 
-export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
+export function DialogRaportFoi({ doc, origine, z0, ocolit, onInchide }: {
   readonly doc: Document;
   /** Colțul de origine și Z0 ale exportului (ale ferestrei lui, sau cele implicite): raportul le spune, nu le schimbă. */
   readonly origine: OrigineXY;
   readonly z0: 'sus' | 'jos';
+  /**
+   * Ultimul export ocolit al documentului de acum (ADR 0395 §5): foaia lui, câte locuri, cât s-a urcat cel mult. Raportul o
+   * spune ca „atenție” pe foaia aceea, nu ca greșeală.
+   */
+  readonly ocolit?: { readonly foaie: string; readonly locuri: number; readonly maxim: number };
   readonly onInchide: () => void;
 }): ReactNode {
   const limba = useLimba();
@@ -97,6 +102,8 @@ export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
     return () => { viu = false; };
   }, [nCote, cuCote, doc, r, limba]);
   const n = useMemo(() => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2, useGrouping: false }), [limba]);
+  // Ridicarea ocolirii, cu trei zecimale, ca în antet: rotunjită la două, „cel mult” ar putea spune mai puțin decât e.
+  const n3 = useMemo(() => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false }), [limba]);
   const marime = (x: { readonly latime: number; readonly inaltime: number; readonly din: MarimeRaport }): string => {
     const m = `${n.format(x.latime)} × ${n.format(x.inaltime)}`;
     return fel === 'taiata' && x.din === 'desen' ? t('export.raport.desen-marcaj', { marime: m }) : m;
@@ -157,6 +164,11 @@ export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
                 grosime: n.format(f.grosime), procent: n.format(f.folosita),
               })}</p>
               {f.operatii.length > 0 && <p className="nota" data-raport="operatii">{t('export.raport.operatii', { lista: f.operatii.map((o) => textOperatie(o, n)).join(' · ') })}</p>}
+              {ocolit && (f.id === ocolit.foaie || f.identice.some((k) => doc.foi[k]?.id === ocolit.foaie)) && (
+                <p className="nota nota-atentie" data-raport="ocolit">{t('export.raport.ocolit', {
+                  n: ocolit.locuri, maxim: n3.format(ocolit.maxim), foaie: numeFoii(doc.foi.findIndex((x) => x.id === ocolit.foaie)),
+                })}</p>
+              )}
               {f.imagini.length > 0 && <p className="nota" data-raport="imagini">{t('export.raport.imagini', { lista: f.imagini.join(', ') })}</p>}
               {f.piese.length === 0 ? <p className="nota">{t('export.raport.goala')}</p> : (
                 <table>

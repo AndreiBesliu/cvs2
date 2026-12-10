@@ -649,6 +649,11 @@ export const roExport = {
   'export.raport.goala': 'Nimic pe foaie.',
   'export.raport.previzualizare': 'Previzualizarea foii {foaie}',
   'export.raport.operatii': 'Operațiile: {lista}',
+  'export.raport.ocolit': {
+    one: 'Atenție: programul exportat pentru „{foaie}” ocolește mandrina într-un loc și lasă lemn acolo, cel mult {maxim} mm.',
+    few: 'Atenție: programul exportat pentru „{foaie}” ocolește mandrina în {n} locuri și lasă lemn acolo, cel mult {maxim} mm.',
+    other: 'Atenție: programul exportat pentru „{foaie}” ocolește mandrina în {n} de locuri și lasă lemn acolo, cel mult {maxim} mm.',
+  },
   'export.raport.imagini': 'Imaginile foii (ajutoare de desen, nu se taie): {lista}',
   'export.raport.op.profil.exterior': 'profil exterior',
   'export.raport.op.profil.interior': 'profil interior',

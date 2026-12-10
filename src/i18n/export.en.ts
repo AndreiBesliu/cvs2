@@ -631,6 +631,10 @@ export const enExport = {
   'export.raport.goala': 'Nothing on the sheet.',
   'export.raport.previzualizare': 'Preview of {foaie}',
   'export.raport.operatii': 'Operations: {lista}',
+  'export.raport.ocolit': {
+    one: 'Attention: the program exported for “{foaie}” goes around the collet in 1 place and leaves wood there, at most {maxim} mm.',
+    other: 'Attention: the program exported for “{foaie}” goes around the collet in {n} places and leaves wood there, at most {maxim} mm.',
+  },
   'export.raport.imagini': 'Sheet images (drawing aids, not cut): {lista}',
   'export.raport.op.profil.exterior': 'outside profile',
   'export.raport.op.profil.interior': 'inside profile',

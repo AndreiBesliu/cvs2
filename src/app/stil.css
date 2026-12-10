@@ -3449,6 +3449,14 @@ nav button[aria-pressed='true'] {
   margin: 0 0 var(--sp-1);
 }
 
+/* Ultimul export al foii a fost ocolit (ADR 0395 §5): o atenție, cu fondul atenției, nu o greșeală. */
+.raport-foaie .nota-atentie {
+  color: var(--t);
+  background: var(--s-atentie);
+  border-left: 3px solid var(--a);
+  padding: var(--sp-1) var(--sp-2);
+}
+
 /* „Cu cotele” (ADR 0330 §7, felia 10.4↑d-3): bifa pe rândul comenzilor; desenul cu cote ia tot rândul (cifrele mărite cât
    să se citească la lățimea ferestrei), deasupra datelor foii, fără să treacă de înălțimea ecranului. */
 .dialog .raport-bifa {

@@ -6,7 +6,7 @@ import type { Matrice } from '../geom/matrice.ts';
 import { ReliefAnulat } from '../jobs/bazinRelief.ts';
 import type { Document, FormaModel, FormaRelief } from '../model/document.ts';
 import { elementeFoaie } from '../model/lume.ts';
-import type { DopSimulat, Potrivire, ProgramSimulare, ReliefSimulat } from '../ui/actiuniExportTipuri.ts';
+import type { DopSimulat, Potrivire, ProgramOcolit, ProgramSimulare, ReliefSimulat } from '../ui/actiuniExportTipuri.ts';
 import { textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { descriere } from './descriereElement.ts';
@@ -58,6 +58,11 @@ type Props = {
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei (pixeli din colțul ei): placa se încadrează în ea, starea stă în colțul ei. */
   readonly zona: Zona;
+  /**
+   * Programul ultimului export ocolit (ADR 0395 §5, felia 21.D↑c-2), dat doar cât documentul e cel al exportului: „Tăiat”
+   * simulează pe foaie programul scris, cu lemnul lăsat, nu pe cel al documentului.
+   */
+  readonly programOcolit?: ProgramOcolit;
   readonly onInchide: () => void;
 };
 
@@ -315,7 +320,7 @@ function culori(): Record<'fundal' | 'lemn' | 'taiat' | 'prin' | 'perete', reado
   };
 }
 
-export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement {
+export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props): ReactElement {
   const limba = useLimba();
   const canvas = useRef<HTMLCanvasElement>(null);
   const gpu = useRef<Gpu | null>(null);
@@ -336,15 +341,18 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   const jobPotrivire = useRef<AbortController | null>(null);
   // Ce s-a simulat (documentul, programul, relieful plăcii și al ferestrei fine) și camera: ținute aici, nu în stare
   // (un cadru nou nu re-randează componenta).
-  const sim = useRef<{ doc: Document | null; calc: Calcul | null; program: Extract<ProgramSimulare, { ok: true }> | null; placa: Relief | null; fin: Relief | null }>(
-    { doc: null, calc: null, program: null, placa: null, fin: null });
+  // `ocolit`: programul exportului ocolit simulat pe foaie (ADR 0395 §5); null: al documentului.
+  const sim = useRef<{
+    doc: Document | null; calc: Calcul | null; program: Extract<ProgramSimulare, { ok: true }> | null; placa: Relief | null; fin: Relief | null;
+    ocolit: ProgramOcolit | null;
+  }>({ doc: null, calc: null, program: null, placa: null, fin: null, ocolit: null });
   const cam = useRef<Camera | null>(null);
   const job = useRef<AbortController | null>(null);
   const jobFin = useRef<{ readonly ctl: AbortController; readonly f: Relief['fereastra'] } | null>(null);
   const cadru = useRef(0);
   const odihna = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const ultim = useRef({ marime, zona, onInchide });
-  ultim.current = { marime, zona, onInchide };
+  const ultim = useRef({ marime, zona, onInchide, programOcolit });
+  ultim.current = { marime, zona, onInchide, programOcolit };
   // Modelul reliefurilor (ADR 0310 §7): pe o foaie cu reliefuri, vederea pornește pe el; texturile, după piesă și nod.
   const reliefuri = useMemo(() => reliefuriModel(doc), [doc]);
   // Ce se încarcă (felia 20.1↑d-4): aceeași listă cât locurile, formele și scările rămân, ca o editare care nu atinge modelele
@@ -585,13 +593,17 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     const ctl = new AbortController();
     job.current = ctl;
     const d = doc, s = sim.current;
+    // Pe foaie, după un export ocolit al documentului de acum, se simulează programul scris (ADR 0395 §5); un dop, ca înainte.
+    const ocolit = ce === 'foaie' ? programOcolit ?? null : null;
     s.doc = d;
+    s.ocolit = ocolit;
     setStare({ fel: 'calcul' });
     setFin({ fel: 'nimic' });
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (ctl.signal.aborted) return;
-      const cuProgram = (p: ProgramSimulare): void => {
+      const cuProgram = (p0: ProgramSimulare): void => {
         if (ctl.signal.aborted) return;
+        const p: ProgramSimulare = ocolit && p0.ok ? { ...p0, foaie: ocolit.foaie, date: ocolit.date } : p0;
         if (!p.ok) {
           setStare({ fel: 'refuz', motiv: p.motiv });
           return;
@@ -1010,7 +1022,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   };
 
   const s = sim.current;
-  const vechi = stare.fel === 'gata' && s.doc !== doc;
+  // Vechi și când exportul ocolit s-a schimbat de la simulare (altul, sau niciunul: documentul nu mai e al lui).
+  const vechi = stare.fel === 'gata' && (s.doc !== doc || (alegere === 'foaie' && s.ocolit !== (programOcolit ?? null)));
   const nr = (v: number): string => textNumar(Math.round(v * 1000) / 1000, limba === 'ro');
   // Dopul arătat (ADR 0178), numărat de la 1, ca fișierul lui; null pe foaie.
   const dop = alegere === 'foaie' ? null : alegere + 1;
@@ -1237,6 +1250,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
             } : {})}
           >
             {textInacc}
+          </span>
+        ) : null}
+        {/* Programul ocolit al exportului (ADR 0395 §5): „Tăiat” arată lemnul lăsat, iar vederea o spune. */}
+        {taiat && stare.fel === 'gata' && s.ocolit ? (
+          <span className="cip cip-atentie" data-testid="stare-3d-ocolit" data-locuri={s.ocolit.locuri} data-maxim={s.ocolit.maxim}>
+            {t('editare.3d.ocolit', { n: s.ocolit.locuri, maxim: nr(s.ocolit.maxim) })}
           </span>
         ) : null}
         {taiat && vechi ? (

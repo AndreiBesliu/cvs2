@@ -2539,7 +2539,9 @@ finisarea și degroșarea exact cât lipsește, doar unde ar atinge, apoi judec�
 rămâne lemn deasupra modelului, cel mult cât ridicarea, iar o trecere de după o ridicare nu coboară cu mai mult decât pasul
 pe lemnul lăsat. Antetul programului spune ocolirea („(ocolire: 3 locuri, cel mult 6.000 mm)”), iar în Rezultat, **Locurile
 ocolite** arată fiecare loc (operația, freza, ce atingea, cât urcă, unde și pe cât drum), cu „Du-mă la …”. Dacă pe aceeași
-foaie rămân și atingeri pe 2D, fereastra le arată după ocolire și trec cu **Exportă oricum**. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
+foaie rămân și atingeri pe 2D, fereastra le arată după ocolire și trec cu **Exportă oricum**. Cât documentul rămâne cel
+exportat, **Tăiat** din vederea 3D simulează chiar programul ocolit și spune că lemnul lăsat se vede, iar raportul foilor pune
+pe foaia aceea o **Atenție** cu locurile și ridicarea cea mai mare. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
 tăișului (tăietura mai adâncă decât tăișul) nu mai apare: coada e judecată exact, pe lemnul rămas, deci un relief adânc cu pereții
 în pantă se taie și cu o freză mai scurtă decât adâncimea, dacă nimic n-atinge. O freză fără lungimea liberă nu e judecată.
 

@@ -96,3 +96,66 @@ test('„Ocolește (lasă lemn)” (ADR 0395): programul ridicat se descarcă, c
   await expect(page.locator('[data-fisa="op"][data-fel="finisare"] > h3')).toBeFocused();
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
+
+test('după „Ocolește (lasă lemn)”, raportul foilor și „Tăiat” din vederea 3D spun programul ocolit (ADR 0395 §5)', async ({ page }) => {
+  test.setTimeout(150_000); // trei simulări ale plăcii, exportul ocolit și raportul, în workere
+  const { bloc } = await panaLaRefuz(page);
+  const p = page.getByTestId('panza-3d');
+  const cip = page.getByTestId('stare-3d-ocolit');
+  const deschide3d = async (): Promise<void> => {
+    await page.locator('[data-editare="vedere-3d"]').click();
+    await expect(p).toHaveAttribute('data-vedere', 'model', { timeout: 30_000 });
+    await page.locator('[data-3d-vedere="taiat"]').click();
+    await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  };
+  const adancime = async (): Promise<number> => Number(await p.getAttribute('data-adancime'));
+  // Întâi, fără export ocolit: „Tăiat” e programul documentului, fără nota ocolirii. Vederea rămâne deschisă.
+  await page.keyboard.press('Escape');
+  await expect(bloc).toHaveCount(0);
+  await deschide3d();
+  const inainte = await adancime();
+  await expect(cip).toHaveCount(0);
+  // Exportul ocolit, cu vederea deschisă.
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const exporta = page.locator('[data-buton="exporta"]');
+  await exporta.click();
+  const iesire = page.getByTestId('iesire-foaie');
+  await expect(iesire).toBeVisible();
+  await iesire.getByRole('checkbox').check();
+  await exporta.click();
+  const bloc2 = page.getByTestId('coliziune');
+  await expect(bloc2.locator('[data-buton="ocoleste"]')).toBeVisible({ timeout: 30_000 });
+  const descarcare = page.waitForEvent('download');
+  await bloc2.locator('[data-buton="ocoleste"]').click();
+  await descarcare;
+  const locuri = page.locator('[data-rezultat="ocolite"] li');
+  await expect(locuri.first()).toBeVisible();
+  const n = await locuri.count();
+  const maxim = Math.max(...await locuri.evaluateAll((li) => li.map((e) => Number(e.getAttribute('data-ridicare')))));
+  // Raportul foilor, din fereastra exportului: pe foaia exportată, o atenție (nu o greșeală).
+  await page.locator('[data-buton="raport"]').click();
+  const raport = page.getByTestId('dialog-raport');
+  const nota = raport.locator('[data-raport-foaie] [data-raport="ocolit"]');
+  await expect(nota).toHaveCount(1);
+  await expect(nota).toHaveText(new RegExp(`^Atenție: programul exportat pentru „[^”]+” ocolește mandrina (într-un loc|în ${n} (de )?locuri) și lasă lemn acolo, cel mult ${String(maxim).replace('.', ',')} mm\\.$`, 'u'));
+  await raport.locator('[data-raport="inchide"]').click();
+  await expect(raport).toHaveCount(0);
+  if (await page.locator('[data-buton="exporta"]').count() > 0) await page.keyboard.press('Escape');
+  // Simularea de dinainte e veche: alt program decât cel scris. „Simulează din nou” arată lemnul lăsat și o spune.
+  await expect(page.getByTestId('stare-3d-vechi')).toBeVisible();
+  await page.locator('[data-3d="din-nou"]').click();
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  await expect(cip).toHaveAttribute('data-locuri', String(n));
+  await expect(cip).toHaveAttribute('data-maxim', String(maxim));
+  const dupa = await adancime();
+  // Lemnul lăsat se vede: placa e mai puțin adâncă (aici 4,997 → 2,997), dar nu cu mai mult decât ridicarea cea mai mare.
+  expect(dupa).toBeLessThan(inainte - 1);
+  expect(inainte - dupa).toBeLessThanOrEqual(maxim + 0.01);
+  // Documentul schimbat (anularea): programul ocolit nu mai e al lui, deci „Tăiat” e iar al documentului.
+  await page.keyboard.press('Escape');
+  await expect(p).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await deschide3d();
+  await expect(cip).toHaveCount(0);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});

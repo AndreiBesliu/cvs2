@@ -30,7 +30,7 @@ import { reliefPentru } from '../sim/banda.ts';
 import { campPentruFoaie, dimensiuni, type ParametriCamp } from '../sim/camp.ts';
 import type { DateScula, GrupSimulare } from '../sim/nucleu.ts';
 import type { ProgramSimulat } from '../sim/program.ts';
-import type { FereastraRelief, InceputFisier, ParametriExport, ProgramSimulare, RaspunsPotrivire, ReliefSimulat, RezultatExport, RezumatJob, SimulareExport } from './actiuniExportTipuri.ts';
+import type { FereastraRelief, InceputFisier, ParametriExport, ProgramOcolit, ProgramSimulare, RaspunsPotrivire, ReliefSimulat, RezultatExport, RezumatJob, SimulareExport } from './actiuniExportTipuri.ts';
 
 // Cine cheamă calculul își recunoaște anularea (nu se arată) și workerul căzut (merge în jurnal).
 export { CalculAnulat, LucratorCazut } from '../jobs/bazinCam.ts';
@@ -114,10 +114,20 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
   const { simulare, foaie, desprinse, ...rest } = r;
   const undeTine = operatiiDesprinse(doc, desprinse);
   const numit = cuNumele(rest, p);
+  // Un export ocolit (ADR 0395 §5): „Tăiat” din vederea 3D simulează chiar programul scris, nu pe cel al documentului.
+  const ocolit = rest.ocolite && rest.ocolite.length > 0 && simulare.ok ? programOcolit(simulare, foaie, rest.ocolite) : undefined;
   return {
     ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: await cuDesprinse(doc, rest.avertismente, desprinse), ...(undeTine.length > 0 ? { undeTine } : {}),
-    simulare: (s) => simuleazaExport(simulare, foaie, s),
+    simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),
   };
+}
+
+/** Programul ocolit, cum îl primește vederea 3D (ca `programSimulare`): foaia, mutările, câte locuri și cât s-a urcat cel mult. */
+function programOcolit(
+  p: Extract<ProgramSimulat, { ok: true }>, foaie: ProgramOcolit['foaie'], ocolite: readonly { readonly ridicare: number }[],
+): ProgramOcolit {
+  const date: DateSimulare = { scula: p.scula, mutari: p.mutari, ...(p.apoi ? { apoi: p.apoi } : {}) };
+  return { foaie, date, locuri: ocolite.length, maxim: Math.max(...ocolite.map((l) => l.ridicare)) };
 }
 
 /**

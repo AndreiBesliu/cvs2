@@ -2640,7 +2640,9 @@ then judges the raised program again and writes it: wood is left above the model
 after a rise never goes down more than the step on the wood left. The program header says so (“(ocolire: 3 locuri, cel mult
 6.000 mm)”), and in the Result, **Places gone around** lists each place (the operation, the bit, what touched, how much it
 rises, where and over how much path), with “Take me to …”. If 2D touches remain on the same sheet, the window shows them after
-going around and they go through with **Export anyway**. Also on a relief or a model,
+going around and they go through with **Export anyway**. While the document stays the one exported, **Cut** in the 3D view
+simulates the program that went around and says the wood left is shown, and the sheet report puts an **Attention** on that sheet,
+with the places and the largest rise. Also on a relief or a model,
 with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
 appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
 the depth, as long as nothing touches. A bit without a stick-out is not judged.
