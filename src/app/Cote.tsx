@@ -537,7 +537,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   coteaza.current = (): void => {
     const noi = coteSelectie(doc, indexFoaie, selectie, distanta, cote, setari.comportament.legate);
     if (noi.length === 0) {
-      setMotiv(t('editare.cote.motiv.selectie'));
+      // Fără cotele de pe foaie ar ieși ceva: toate există deja (felia 10.4↑t, ADR 0331 §3).
+      const deja = coteSelectie(doc, indexFoaie, selectie, distanta, [], setari.comportament.legate).length > 0;
+      setMotiv(t(deja ? 'editare.cote.motiv.selectie-cotata' : 'editare.cote.motiv.selectie'));
       return;
     }
     const r = onScrie([...cote, ...noi]);

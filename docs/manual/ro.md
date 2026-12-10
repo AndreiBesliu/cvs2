@@ -1495,7 +1495,8 @@ curbă, deasupra cifrei apare simbolul arcului. Cota rămâne legată de formă 
 pornește singură. Fiecare
 piesă aleasă primește lățimea (dedesubt) și înălțimea (la dreapta) cutiei ei, legate de colțurile cutiei, deci o urmează la
 mutare, rotire și scalare; liniile stau la distanța liniei de cotă din Setări. Toate cotele noi intră într-un singur pas de
-anulare. O linie dreaptă primește doar lățimea sau doar înălțimea.
+anulare. O linie dreaptă primește doar lățimea sau doar înălțimea. O cotă care există deja (același fel, între aceleași puncte)
+nu se pune din nou: dacă piesele alese le au pe toate, nu se schimbă nimic, iar sfatul spune asta.
 
 Pusul: clic pe primul punct, clic pe al doilea, apoi duci linia de cotă unde vrei și dai al treilea clic; **Esc** renunță la
 cota începută. Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele

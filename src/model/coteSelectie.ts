@@ -5,6 +5,8 @@
  * element își dă colțurile ei; una din mai multe ia, pentru fiecare capăt, elementul cu marginea de acolo.
  *
  * O cotă care ar măsura zero (o linie dreaptă are o singură dimensiune) nu se pune; o instanță care nu e pe foaie, nici ea.
+ * Din felia 10.4↑t (ADR 0331 §3), nici una care există deja: același fel și aceleași capete, în orice ordine (legate de
+ * același loc al aceluiași element, sau libere în același punct).
  */
 import { numarSegmente } from '../geom/conturBaza.ts';
 import type { Punct } from '../geom/conturBaza.ts';
@@ -23,6 +25,28 @@ function capat(e: ElementLume, i: number, legate: boolean): { readonly p: Punct;
   return { p, a: legate ? { x: p.x, y: p.y, legatura: { instanta: e.instanta, nod: e.nod, loc: { fel: 'cutie', i }, n } } : { x: p.x, y: p.y } };
 }
 
+/** Același capăt: legat de același loc al aceluiași element, sau liber în același punct (la 1e-6 mm). */
+function acelasiCapat(a: AncoraCota, b: AncoraCota): boolean {
+  const la = a.legatura, lb = b.legatura;
+  if (la && lb) {
+    const pa = la.loc as Record<string, unknown>, pb = lb.loc as Record<string, unknown>;
+    return la.instanta === lb.instanta && la.nod === lb.nod && la.n === lb.n
+      && pa['fel'] === pb['fel'] && pa['k'] === pb['k'] && pa['q'] === pb['q'] && pa['i'] === pb['i'];
+  }
+  return !la && !lb && Math.abs(a.x - b.x) <= 1e-6 && Math.abs(a.y - b.y) <= 1e-6;
+}
+
+/** Cota `c` există deja printre `cote`: același fel, aceleași două capete, în orice ordine. */
+function exista(c: Cota, cote: readonly Cota[]): boolean {
+  const [a, b] = c.puncte ?? [];
+  if (!a || !b) return false;
+  return cote.some((x) => {
+    const [p, q] = x.puncte ?? [];
+    if (x.fel !== c.fel || !p || !q || (x.puncte?.length ?? 0) !== 2) return false;
+    return (acelasiCapat(a, p) && acelasiCapat(b, q)) || (acelasiCapat(a, q) && acelasiCapat(b, p));
+  });
+}
+
 /** Elementul cu cea mai mică (sau mare) valoare a lui `f`; la egalitate, primul. */
 function extrem(el: readonly ElementLume[], f: (e: ElementLume) => number, mare: boolean): ElementLume {
   let cel = el[0]!;
@@ -39,7 +63,8 @@ export function coteSelectie(doc: Document, indexFoaie: number, alese: readonly 
   const noi: Cota[] = [];
   const pune = (fel: 'orizontala' | 'verticala', a: ReturnType<typeof capat>, b: ReturnType<typeof capat>, linie: Punct): void => {
     const d = distantaDinCursor(fel, a.p, b.p, linie);
-    noi.push({ id: idCotaNou([...cote, ...noi]), fel, puncte: [a.a, b.a], linie: { d } });
+    const c: Cota = { id: idCotaNou([...cote, ...noi]), fel, puncte: [a.a, b.a], linie: { d } };
+    if (!exista(c, cote) && !exista(c, noi)) noi.push(c);
   };
   for (const id of alese) {
     const el = toate.filter((e) => e.instanta === id);

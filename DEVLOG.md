@@ -20602,3 +20602,11 @@ căzând pe o otravă.”
 - Probele întâi: `distanteVii.cutie.test.ts` (5), `cote.vii.spec.ts` (+2).
 - `cutieVie` (desenul, mânerele, mutarea); `DistanteVii` primește cutia gata făcută. La apăsare, desenul de 0 × 0 arunca:
   minimul gestului.
+
+## 2026-12-10 — Linia cotelor: 10.4↑t, „Cotează selecția” sare cotele existente (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 01:20.
+
+- §3 împărțit în trei felii; prima: cotele existente (același fel, aceleași capete) nu se pun din nou; mesajul lor.
+- Probele întâi: `cote.selectie.test.ts` (+2, căzute pe codul dinainte), `cote.serie.spec.ts` (+1).

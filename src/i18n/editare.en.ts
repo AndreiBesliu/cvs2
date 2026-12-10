@@ -739,6 +739,7 @@ export const enEditare = {
   'editare.cote.conduce.oblica': 'A slanted aligned dimension on one shape cannot stretch it: only horizontally or vertically.',
   'editare.cote.conduce.cerc': 'Radius and diameter only change a circle that is alone in its part.',
   'editare.cote.motiv.selectie': 'No selected piece on this sheet has a width or height to dimension.',
+  'editare.cote.motiv.selectie-cotata': 'The selected pieces already have their dimensions.',
   'editare.cote.coteaza-selectia': 'Dimension selection: the width and height of each selected piece, attached to the corners of its box',
   'editare.cote.coteaza-latura': 'Dimension the side’s length',
   'editare.cote.coteaza-conturul': 'Dimension the contour’s length',

@@ -179,3 +179,14 @@ apăsare, o formă de 0 × 0 ar fi stricat pagina (găsit de proba din browser, 
 
 Probele: `test/unit/distanteVii.cutie.test.ts` (5) și `test/e2e/cote.vii.spec.ts` (+2, 5 în total). Otrăvurile:
 `test/otravuri/10.4s2.py`.
+
+## Felia 10.4↑t (10.12): „Cotează selecția” sare cotele care există deja (§3, primul punct)
+
+§3 se face în trei felii: 10.4↑t (acesta), apoi „Aliniază cotele” și „Depărtează cotele”, apoi cifrele care s-ar suprapune.
+O cotă nouă a selecției nu se pune când pe foaie (sau printre cele puse în același pas) e deja una de același fel, cu
+aceleași două capete, în orice ordine. Un capăt e același dacă e legat de același loc (felul și indicii lui) al aceluiași
+element, cu același număr de segmente, sau dacă amândouă sunt libere, în același punct (la 1e-6 mm). Un capăt legat și unul
+liber, în același punct, nu sunt același capăt: legătura schimbă ce face cota la mutare. Linia cotei nu contează. Dacă nimic
+nu e nou, nu se scrie nimic, iar sfatul spune „Piesele alese au deja cotele lor.” (`editare.cote.motiv.selectie-cotata`).
+
+Probele: `test/unit/cote.selectie.test.ts` (+2) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4t.py`.

@@ -1541,7 +1541,9 @@ changes with it); when the shape is deleted, or after **Unlink**, it keeps the l
 **Dimension selection** (in the right-click menu): select the pieces with Select, right-click, **Dimension selection**; the
 Dimensions tool starts by itself. Each selected piece gets the width (below) and the height (on the right) of its box, attached to the box
 corners, so they follow it when it moves, rotates or scales; the lines sit at the dimension line distance from Settings. All
-the new dimensions go into a single undo step. A straight line gets only its width or only its height.
+the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
+exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
+the hint says so.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
