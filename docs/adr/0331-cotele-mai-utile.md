@@ -190,3 +190,19 @@ liber, în același punct, nu sunt același capăt: legătura schimbă ce face c
 nu e nou, nu se scrie nimic, iar sfatul spune „Piesele alese au deja cotele lor.” (`editare.cote.motiv.selectie-cotata`).
 
 Probele: `test/unit/cote.selectie.test.ts` (+2) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4t.py`.
+
+## Felia 10.4↑u (10.12): „Aliniază cotele” și „Depărtează cotele” (§3, al doilea și al treilea punct)
+
+**Mai multe cote alese:** în unealta Cote, Shift + clic pe o cotă o adaugă la cele alese (sau o scoate); cea dintâi rămâne
+`aleasa` din depozitul cotelor, celelalte stau în `alteAlese` (`src/ui/coteVedere.ts`, `comutaCota`); un clic simplu le
+uită. Butoanele stau **în panoul cotei alese**, nu în meniul de clic dreapta, cât sunt alese cel puțin două (abatere de la
+textul de mai sus: meniul de clic dreapta al pânzei e al formelor, iar panoul e unde se lucrează deja cu cota aleasă).
+
+Calculul e pur (`src/model/coteOrdine.ts`), doar pe cotele liniare (orizontală, verticală, aliniată); celelalte alese rămân.
+**Aliniază** dă fiecăreia `linie.d` a primei. **Depărtează** cere cote paralele; „în afară” e partea în care stă linia primei
+față de punctele ei; cotele se ordonează după locul liniei pe normala comună (la egalitate, ordinea alegerii), cea mai
+apropiată rămâne, iar fiecare următoare stă la pasul liniilor de bază (`2 × înălțimea cifrei`, pe ecran) după cea dinainte,
+dar niciodată mai înăuntru decât capătul ei cel mai dinafară. Refuzurile: mai puțin de două cote liniare, ori neparalele.
+
+Probele: `test/unit/cote.ordine.test.ts` (6, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4u.py`.

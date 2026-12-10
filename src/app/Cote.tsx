@@ -43,11 +43,12 @@ import '../model/judecataCote.ts';
 import { cotaLungimeLa } from '../model/coteLungime.ts';
 import { conducere, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
+import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
-import { alegeCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
+import { alegeCota, comutaCota, publicaPanou, publicaRanduri, useAscunse, useStareCote } from '../ui/coteVedere.ts';
 import { useInZona } from './inZona.ts';
 import './cote.css';
 import { usePragZoomCote } from './pragZoomCote.ts';
@@ -305,6 +306,7 @@ const esteSerie = (f: FelUnealta): f is ModSerie => f === 'lant' || f === 'baza'
 /** O serie pornită: starea ei (pură) și capătul din care pleacă cota următoare, cu legătura lui. */
 type Serie = { readonly s: StareSerie; readonly din: Capat };
 /** Depărtarea dintre liniile de bază: două înălțimi de cifră, cu stilul pânzei (24 px pe ecran la cifrele implicite de 12 px). */
+const NICIUNA: readonly string[] = [];
 const pasBaza = (stil: StilCota): number => 2 * stil.inaltime;
 
 /**
@@ -434,6 +436,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Cota aleasă stă în depozitul cotelor (`coteVedere.ts`): panoul o descrie, iar lista o poate alege.
   const stareCote = useStareCote();
   const aleasa = stareCote.aleasa?.foaie === idFoaie ? stareCote.aleasa.id : null;
+  // Celelalte cote alese cu Shift + clic (ADR 0331 §3, felia 10.4↑u): doar pe foaia cotei dintâi.
+  const alteAlese = aleasa ? stareCote.alteAlese : NICIUNA;
   const idFoaieRef = useRef(idFoaie);
   idFoaieRef.current = idFoaie;
   const setAleasa = useCallback((id: string | null): void => { alegeCota(idFoaieRef.current, id); }, []);
@@ -487,6 +491,11 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       return;
     }
     const id = d.cota.id;
+    const ordine = (f: (cote: readonly Cota[], lume: ReturnType<typeof indexLume>) => RezultatOrdine): RezultatActiune => {
+      const s = acum.current;
+      const r = f(s.cote, indexLume(s.doc, s.indexFoaie));
+      return r.ok ? s.onScrie(r.cote) : { ok: false, motiv: r.motiv === 'putine' ? 'prop.cota.ordine.putine' : 'prop.cota.ordine.paralele' };
+    };
     const scrie = (f: (c: Cota) => Cota | null): RezultatActiune => {
       const s = acum.current;
       const noi = s.cote.flatMap((c) => {
@@ -499,8 +508,12 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaPanou({
       foaie: idFoaie, id, fel: d.cota.fel, valoare: d.valoare, cifra: d.text, text: typeof d.cota.text === 'string' ? d.cota.text : '',
       ...stareCota(d.puncte), d: d.cota.linie?.d ?? 0, toleranta: tolerantaCota(d.cota), conducatoare: conducatoare(d),
+      alese: 1 + alteAlese.length,
       actiuni: {
         schimba: () => { deschideCamp.current(id); },
+        // Aliniază și Depărtează (felia 10.4↑u): pe cotele alese, cu aceasta ca referință; un pas de anulare.
+        aliniaza: () => ordine((cote, lume) => aliniazaCote(cote, [id, ...alteAlese], lume)),
+        departeaza: () => ordine((cote, lume) => departeazaCote(cote, [id, ...alteAlese], lume, pasBaza(acum.current.stil))),
         // La lungime, întâi ultima lungime văzută (felia 10.4↑e-2): dezlegată, rămâne la ea.
         dezleaga: () => scrie((c) => cotaDezlegata(cotaVazuta(c, indexLume(acum.current.doc, acum.current.indexFoaie)), d.puncte)),
         text: (t) => scrie((c) => cotaCuText(c, t)),
@@ -530,7 +543,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         },
       },
     });
-  }, [aleasa, toate, idFoaie]);
+  }, [aleasa, alteAlese, toate, idFoaie]);
   // „Cotează selecția” (felia 10.4↑d-1), cerută din extensia barei: lățimea și înălțimea fiecărei piese alese, legate de
   // colțurile cutiei, într-un singur pas. O cerere se face o singură dată, și după o montare din nou a stratului.
   const coteaza = useRef<() => void>(() => undefined);
@@ -852,6 +865,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       const numit = tl !== null && tl.date !== null;
       const sub = numit ? null : cotaLa(w);
       if (sub) {
+        // Shift + clic adaugă cota la cele alese sau o scoate (felia 10.4↑u); nu o trage.
+        if (e.shiftKey) { comutaCota(idFoaieRef.current, sub.cota.id); return; }
         setAleasa(sub.cota.id);
         apasat = { id: e.pointerId, x: e.clientX, y: e.clientY, ce: 'linie', k: -1, tras: false, tr: null };
         return;
@@ -1062,7 +1077,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
 
   // Cotele de desenat: cele ale foii (cea trasă, cu schimbarea ei) și cea începută.
   const desene: Array<Desenata & { readonly cls: string }> = desenate.map((d) => {
-    if (d.cota.id !== aleasa || !trage) return { ...d, cls: d.cota.id === aleasa ? 'aleasa' : '' };
+    if (d.cota.id !== aleasa || !trage) return { ...d, cls: d.cota.id === aleasa ? 'aleasa' : alteAlese.includes(d.cota.id) ? 'aleasa-alta' : '' };
     if (trage.fel === 'linie') {
       const c = { ...d.cota, linie: trage.linie };
       return { ...deseneaza(c, d.puncte, stil, format, lume), cls: 'aleasa' };
