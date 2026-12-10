@@ -7,6 +7,7 @@
  * Refuzurile (formatul, plafonul, așezarea, grila, banda) sunt date, nu erori.
  */
 import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
+import { zFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
 import { ascunseBanda } from '../model3d/ascunse.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
@@ -41,10 +42,20 @@ export type CerereModel =
     readonly tip: 'camp' | 'ascunse'; readonly retea: Retea; readonly asezare: Asezare3D;
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
     readonly celula: number; readonly j0: number; readonly j1: number;
+    /**
+     * Doar la `ascunse`, felia modelului (ADR 0394 §4, felia 21.C↑c-4): aerul doar din fereastra ei (Z ca în câmp, în unitățile
+     * modelului). Câmpul se cere mereu întreg (fereastra lui o pune cine îl citește).
+     */
+    readonly felie?: FereastraFelie;
   }
   | {
     /** Previzualizarea ferestrei „Model 3D” și a planșei: câmpul la cel mult `LATURA_PREVIZ` pe latură, umbrit. */
     readonly tip: 'previzualizare'; readonly retea: Retea; readonly asezare: Asezare3D; readonly celula: number;
+    /**
+     * Felia modelului (ADR 0394 §4, felia 21.C↑c-3): umbrirea și Z-ul, pe fereastra ei z′ (în unitățile modelului, ca
+     * câmpul); golul (fără rețea) rămâne gol, deci transparent.
+     */
+    readonly felie?: FereastraFelie;
   };
 
 /** Latura cea mai mare a grilei previzualizării: destul pentru ochi, cu calculul scurt (doar pentru ecran, nu se taie). */
@@ -132,10 +143,11 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
   if (c.tip === 'previzualizare') {
     // Celula previzualizării: cea cerută, ori mai mare, cât grila să aibă cel mult LATURA_PREVIZ pe latura mare.
     const cp = Math.max(c.celula, Math.max(cutie.marime[0], cutie.marime[1]) / LATURA_PREVIZ);
-    const f = campConservativ(c.retea, c.asezare, cp);
-    const umbrit = umbreste(f.v, f.nx, f.ny, cp);
+    const f = campConservativ(c.retea, c.asezare, cp), fe = c.felie;
+    const v = fe ? Float32Array.from(f.v, (x) => (x === x ? zFelie(x, fe) : NaN)) : f.v;
+    const umbrit = umbreste(v, f.nx, f.ny, cp);
     return {
-      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(f.v) },
+      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(v) },
       transfer: [umbrit.rgba.buffer],
     };
   }
@@ -143,7 +155,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
   }
   if (c.tip === 'ascunse') {
-    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
+    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1, c.felie);
     return { raspuns: { tip: 'ascunse', ok: true, ...g, j0: c.j0, j1: c.j1, v }, transfer: [v.buffer] };
   }
   const v = campBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);

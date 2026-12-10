@@ -744,6 +744,24 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       if (sel.some((id) => sterse.has(id))) ctx.selecteaza(sel.filter((id) => !sterse.has(id)));
     },
   },
+  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): comanda feliilor, pe documentul de la clic; foaia primei felii devine activă,
+  // cu felia aleasă.
+  'document.taie-felii': {
+    activa: (ctx) => {
+      if (!ctx.feliere) return 'motiv.nimic-ales';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      return ctx.feliere().doc === ctx.istoric().doc ? true : 'editare.felii.motiv.veche';
+    },
+    ruleaza: (ctx) => {
+      if (!ctx.feliere) return;
+      const h = ctx.istoric(), f = ctx.feliere();
+      if (f.doc !== h.doc) return;
+      ctx.scrie(executa(h, f.comanda));
+      ctx.activeazaFoaie?.(f.foaie);
+      ctx.selecteaza([f.instanta]);
+    },
+  },
   // Ghilotina (ADR 0308 §2, felia 17.B↑b): dreptunghiurile alese ale foii de lucru își pierd profilul exterior, iar liniile comune
   // vin ca o piesă nouă, cu despărțirile; un pas. Aleasă rămâne piesa liniilor.
   'document.ghilotina': {

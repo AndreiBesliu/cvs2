@@ -102,7 +102,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Decupare 3D: profil cu Z absolut în jurul piesei sculptate, cu punți și intrări / ieșiri | S | v1 (decis 06.10; era v1.x) | de făcut | — |
 | Piese mari segmentate pe dale (toolpath panelling) | S | v1.x | de făcut | — |
 | Frezare inversă: din pozitiv în matriță negativă (ArtCAM pentru reliefuri, DeskProto pentru modele STL) | S+D | v2 | de făcut | — |
-| Model mai înalt decât freza sau decât placa: construit din felii (după grosime sau după numărul de felii) | S+D | v1 (decis 06.10; era v2) | de făcut | — |
+| Model mai înalt decât freza sau decât placa: construit din felii (după grosime sau după numărul de felii) | S+D | v1 (decis 06.10; era v2) | în lucru (09.12: ADR 0394, feliile 21.C↑a–d-2 pe ramura liniei frezelor: planul feliilor după grosime sau după număr, câmpul `felie` (documentul v43), lucrarea pe z′, „Taie în felii…” cu pielea, conturul cu urechi și găurile de centrare, vederile și „Unde nu ajunge freza” pe felie, fișa plăcii 21; rămân tăierea plăcii și întrebarea 7, urechile pe felii) | — (pe `wip/16.B-etapa16`, PR-ul #171) |
 | Proiectarea curbelor 2D, a traseelor și a imaginilor pe o suprafață 3D (gravură pe relief) | S+D | v2 | de făcut | — |
 
 ## E. Axa a 4-a și mai multe fețe

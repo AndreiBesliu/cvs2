@@ -563,7 +563,8 @@ export function verificaIesire(intrare: Contur | readonly Contur[], d: number, i
   return null;
 }
 
-function incearca(intrare: Contur, d: number): RezultatOffset {
+/** Decalează `intrare` cu d și verifică ieșirea față de `verificat` (implicit chiar intrarea). */
+function incearca(intrare: Contur, d: number, verificat: Contur = intrare): RezultatOffset {
   let rezultat: Polyline[];
   try {
     // cavalier: pe un contur trigonometric, distanța pozitivă merge spre interior.
@@ -572,9 +573,49 @@ function incearca(intrare: Contur, d: number): RezultatOffset {
     return { ok: false, motiv: `offsetul a eșuat: ${e instanceof Error ? e.message : String(e)}` };
   }
   const contururi = rezultat.map((pl) => curataIesire(scoateBucleMici(dinCavalier(pl))));
-  const problema = verificaIesire(intrare, d, contururi);
+  const problema = verificaIesire(verificat, d, contururi);
   return problema ? { ok: false, motiv: problema } : { ok: true, contururi };
 }
+
+/** Un segment mai scurt de atât (mm) e „foarte scurt” pentru a treia încercare a offsetului. */
+const SEGMENT_FOARTE_SCURT = 1e-2;
+/** Cât se poate abate de la coarda vecinilor lui un vârf scos la a treia încercare (mm): mult sub toleranța gărzii. */
+const ABATERE_COLINIAR = 1e-4;
+
+/**
+ * Intrarea fără vârfurile aproape coliniare ale segmentelor foarte scurte, sau `null` dacă n-are niciunul (felia 21.C↑d-1).
+ * O izolinie care trece aproape de un centru de celulă are segmente de 1–2 µm, aproape coliniare cu vecinii, iar cavalier
+ * pune acolo un semicerc fals (bulge ~1) în afara curbei de nivel; garda îl prinde și refuză. Un vârf se scoate doar între
+ * două linii, cu un segment vecin sub `SEGMENT_FOARTE_SCURT` și la cel mult `ABATERE_COLINIAR` de coarda vecinilor; o
+ * crestătură adevărată (vârful departe de coardă) rămâne. Ieșirea se verifică tot față de intrarea întreagă.
+ */
+function faraSegmenteFoarteScurte(c: Contur): Contur | null {
+  let varfuri = c.varfuri, schimbat = false;
+  for (let trecere = 0; trecere < 8 && varfuri.length > 3; trecere++) {
+    const n = varfuri.length, scos = new Uint8Array(n);
+    let scoase = 0;
+    for (let i = 0; i < n; i++) {
+      const b = varfuri[i]!;
+      let k = (i + n - 1) % n;
+      while (scos[k] && k !== i) k = (k + n - 1) % n;
+      const a = varfuri[k]!, cc = varfuri[(i + 1) % n]!;
+      if (a.s.tip !== 'L' || b.s.tip !== 'L' || n - scoase <= 3) continue;
+      const lab = Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y), lbc = Math.hypot(cc.p.x - b.p.x, cc.p.y - b.p.y);
+      if (!(Math.min(lab, lbc) < SEGMENT_FOARTE_SCURT)) continue;
+      const lac = Math.hypot(cc.p.x - a.p.x, cc.p.y - a.p.y);
+      if (!(lac > 0)) continue;
+      const abatere = Math.abs((cc.p.x - a.p.x) * (b.p.y - a.p.y) - (cc.p.y - a.p.y) * (b.p.x - a.p.x)) / lac;
+      if (abatere > ABATERE_COLINIAR) continue;
+      scos[i] = 1;
+      scoase++;
+    }
+    if (scoase === 0) break;
+    varfuri = varfuri.filter((_, i) => !scos[i]);
+    schimbat = true;
+  }
+  return schimbat ? { inchis: true, varfuri } : null;
+}
+
 
 /**
  * Offsetul unui contur închis, spre exterior (`distanta` > 0) sau spre interior (`distanta` < 0). Conturul se curăță,
@@ -597,7 +638,11 @@ export function offsetInchis(contur: Contur, distanta: number): RezultatOffset {
     // Interiorul care dispare nu e un accident numeric: scula chiar nu încape.
     if (prima.motiv.startsWith('scula nu încape')) return prima;
     const aDoua = incearca(trig, distanta + Math.sign(distanta) * PAS_REINCERCARE);
-    return aDoua.ok ? aDoua : { ok: false, motiv: `${prima.motiv} (și la a doua încercare)` };
+    if (aDoua.ok) return aDoua;
+    // A treia (felia 21.C↑d-1): fără vârfurile aproape coliniare ale segmentelor foarte scurte, verificată pe intrarea întreagă.
+    const simplu = faraSegmenteFoarteScurte(trig);
+    const aTreia = simplu ? incearca(simplu, distanta, trig) : null;
+    return aTreia?.ok ? aTreia : { ok: false, motiv: `${prima.motiv} (și la a doua încercare)` };
   } catch (e) {
     return { ok: false, motiv: `offsetul a eșuat: ${e instanceof Error ? e.message : String(e)}` };
   }

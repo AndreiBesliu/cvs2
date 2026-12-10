@@ -14,7 +14,7 @@ M = 'src/app/inaccesibileModel.ts'
 V = 'src/app/Vedere3D.tsx'
 T = 'src/app/inaccesibilTinut.ts'
 
-o('V00', C, '/** Codurile măștii (valorile texturii, citite de shader). */', 'const NEFOLOSIT_V = 1;\n/** Codurile măștii (valorile texturii, citite de shader). */', 'u',
+o('V00', C, 'export type RestLucru =', 'const NEFOLOSIT_V = 1;\nexport type RestLucru =', 'u',
   'martorul (trebuie să scape)')
 o('V01', C, '(vechi === MASCA.nimic || rang(cod) < rang(vechi))', '(vechi === MASCA.nimic || rang(cod) > rang(vechi))', 'u',
   'în blocul texturii câștigă ultimul în ordine, nu ascunsul')
@@ -50,9 +50,9 @@ o('E01', V, '    else if (cod > 0.5) baza = u_cascuns;\n', '', 'e2e', 'shaderul 
 o('E02', V, '        gl.uniform1i(u.inacc, mx ? 1 : 0);', '        gl.uniform1i(u.inacc, 0);', 'e2e', 'masca nu se pornește la desen')
 o('E03', V, '    else if (cod > 1.5) baza = u_peste;\n', '', 'e2e', 'shaderul nu colorează prea îngustul')
 o('E04', V, '  v_t = (xy - u_cutie.xy) / u_pas;', '  v_t = (xy - u_cutie.xy) / u_pas * 0.5;', 'e2e', 'masca citită cu alt pas decât textura modelului')
-o('E05', V, "    const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;",
-  "    const x = r.fel === 'model' ? masti.current.get(r.slot) : undefined;", 'e2e', 'masca rămâne desenată cu comutatorul oprit')
-o('E06', V, '          pas: rest ? rest.q * r.forma.celula * r.s : null,', '          pas: rest ? r.forma.celula * r.s : null,', 'e2e',
+o('E05', V, "        const x = acum.current.inaccesibil ? masti.current.get(r.slot) : undefined;",
+  "        const x = masti.current.get(r.slot);", 'e2e', 'masca rămâne desenată cu comutatorul oprit')
+o('E06', 'src/app/inaccesibileModel.ts', 'pas: rest ? rest.q * x.forma.celula * x.s : null, lipsa', 'pas: rest ? x.forma.celula * x.s : null, lipsa', 'e2e',
   'pasul spus fără factorul grilei de lucru')
 # E07 (din 21.B↑c-2 suma e pură, în `insumeazaInaccesibil`): volumul ascuns nu se adună.
 o('E07', C, '    volumAscuns += x.numere.volumAscuns * x.ori;\n', '', 'u', 'volumul ascuns nu se adună')

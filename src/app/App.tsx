@@ -980,7 +980,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
 
-  const context = (extra: Partial<Pick<ContextDocument, 'selectie' | 'deplasare' | 'punct' | 'dinNou' | 'jurnal' | 'alese' | 'operatiiNoi' | 'rolNou' | 'importNou' | 'locImport' | 'imagineImport' | 'pozitieNoua' | 'rotireNoua' | 'stocNou' | 'ghidajeNoi' | 'imaginiNoi' | 'deplasari' | 'formaNoua' | 'transformare' | 'formaEditata' | 'nodEditat' | 'instantaEditata' | 'foaieAleasa' | 'foaieTinta' | 'etichetaNoua' | 'cateInTotal' | 'grupareSurori' | 'asezare' | 'textNou'>> = {}): ContextDocument => ({
+  const context = (extra: Partial<Pick<ContextDocument, 'selectie' | 'deplasare' | 'punct' | 'dinNou' | 'jurnal' | 'alese' | 'operatiiNoi' | 'rolNou' | 'importNou' | 'locImport' | 'imagineImport' | 'pozitieNoua' | 'rotireNoua' | 'stocNou' | 'ghidajeNoi' | 'imaginiNoi' | 'deplasari' | 'formaNoua' | 'transformare' | 'formaEditata' | 'nodEditat' | 'instantaEditata' | 'foaieAleasa' | 'foaieTinta' | 'etichetaNoua' | 'cateInTotal' | 'grupareSurori' | 'asezare' | 'textNou' | 'feliere'>> = {}): ContextDocument => ({
     istoric: () => curenta.current.istoric,
     scrie: (h) => { curenta.current = { ...curenta.current, istoric: h }; actiuneScrisa.current = actiuneInCurs(); setIstoric(h); },
     selectie: () => curenta.current.selectie,
@@ -1722,6 +1722,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               onForma={(f) => aplicaDinPanou('document.forma', { formaEditata: () => f })}
               onStraturi={(f, nod) => aplicaDinPanou('document.forma', { formaEditata: () => f, nodEditat: () => nod })}
               onStratForma={(f, instanta, nod) => aplicaDinPanou('document.forma', { formaEditata: () => f, nodEditat: () => nod, instantaEditata: () => instanta })}
+              onFelii={(f) => aplicaDinPanou('document.taie-felii', { feliere: () => f })}
               onStoc={(s) => aplicaDinPanou('foaie.stoc', { stocNou: () => s })}
               onRol={(r) => aplicaDinPanou('document.rol', { rolNou: () => r })}
               onOperatii={(noi) => aplicaDinPanou('document.aplica-operatii', { operatiiNoi: () => noi })}

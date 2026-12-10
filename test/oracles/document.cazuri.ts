@@ -7277,3 +7277,49 @@ export const REFUZATE_V42: readonly RefuzV18[] = [
   rF('MD10 lungimea liberă negativă pe o freză a dopului', docV(42, incrustatieDreapta42({ incrustatie: incD({ frezeDop: [{ scula: freza42(5, 2, { lungimeLibera: -1 }), pasLateral: 0.8 }] }) })), 'incrustatie', `${opC}.incrustatie.frezeDop.0.scula.lungimeLibera`, 'ADR 0392 §1: peste 0, pe orice freză'),
   rF('MD11 coada pe freza fundului de rest: 1 000', docV(42, vcarveFund42({ fundPlat: fund({ scula: freza42(3, 6), rest: [{ scula: freza42(4, 3, { coada: 1_000 }), pasLateral: 1.2 }] }) })), 'fund-plat', `${opC}.fundPlat.rest.0.scula.coada`, 'ADR 0392 §1: cel mult 100, pe orice freză'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v43 (ADR 0394 §2, felia 21.C↑b): felia unui relief sau a unui model 3D, câmpul opțional `felie: { jos, sus }` pe forma lui
+// (`jos` în [0, 10 000], `sus` în (0, 10 000], jos < sus; alte chei rămân). Migrarea v42 → v43 schimbă doar numărul; un v42 care
+// are deja `felie` pe forma unui relief sau a unui model e ciocnirea; pe altă formă sau pe operație e un câmp necunoscut. Cazurile
+// pe hârtie, scrise din ADR.
+
+const laV43 = (d: Liber): Liber => cuSchema(d, 43);
+/** Relieful v28 cu felia dată, într-un v43 (lângă dreptunghi, cu operațiile date). */
+const docRF43 = (felie: unknown, schema = 43, o: Parameters<typeof docRelief28>[1] = {}): Liber => docRelief28(relief28({ felie }), o, schema);
+/** Modelul v38 (cubul de 20 mm) cu felia dată, într-un v43. */
+const docMF43 = (felie: unknown, schema = 43, o: { readonly operatii?: readonly Liber[] } = {}): Liber => docM38(model38({ felie }), schema, o);
+
+export const VALIDE_V43: readonly CazV18[] = [
+  ...VALIDE_V42.map((c) => ({ nume: `${c.nume} (v43)`, doc: laV43(c.doc) })),
+  { nume: 'FL01 a doua felie de 18 mm a unui relief (ADR 0394 §2)', doc: docRF43({ jos: 18, sus: 36 }) },
+  { nume: 'FL02 prima felie a unui model, cu finisarea lui', doc: docMF43({ jos: 0, sus: 18 }, 43, { operatii: [opV18(), finisare29()] }) },
+  { nume: 'FL03 marginile: jos 0 și sus 10 000, jos 9 999,999 și sus 10 000', doc: (() => {
+    const d = docRF43({ jos: 0, sus: 10_000 });
+    const g = ((d['piese'] as Liber[])[0]!['radacina'] as Liber)['copii'] as Liber[];
+    g.push({ tip: 'element', id: 'q', forma: relief28({ nx: 10, ny: 10, felie: { jos: 9_999.999, sus: 10_000 } }), matrice: M(1, 0, 0, 1, 150, 10) });
+    return d;
+  })() },
+  { nume: 'FL04 felia peste vârful modelului (ușa o primește; potrivirea e a lucrării)', doc: docMF43({ jos: 30, sus: 48 }) },
+  { nume: 'FL05 chei necunoscute în felie (rămân)', doc: docRF43({ jos: 1.5, sus: 2.5, viitor: 'x' }) },
+  { nume: 'FL06 `felie` pe un dreptunghi și pe o operație: necunoscute, rămân', doc: docV18({ ...dreptunghi(), felie: 'oricât' }, [opV18({ felie: { jos: 0, sus: 1 } })], 43) },
+];
+
+const fR43 = 'piese.0.radacina.copii.1.forma';
+
+export const REFUZATE_V43: readonly RefuzV18[] = [
+  ...REFUZATE_V42.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v44)', doc: docRF43({ jos: 0, sus: 18 }, 44), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('FC0 un v42 cu `felie` pe forma unui relief (ciocnirea migrării)', docRF43({ jos: 0, sus: 18 }, 42), 'ciocnire', `${fR43}.felie`, 'ADR 0394 §2: nu e un v42 valid'),
+  rF('FC1 un v42 cu `felie` pe forma unui model (chiar null)', docMF43(null, 42), 'ciocnire', `${fR43}.felie`, 'ADR 0394 §2: nu e un v42 valid'),
+  rF('FR1 felia ca text', docRF43('0-18'), 'relief', `${fR43}.felie`, 'ADR 0394 §2: un obiect'),
+  rF('FR2 jos negativ', docRF43({ jos: -1, sus: 18 }), 'relief', `${fR43}.felie.jos`, 'ADR 0394 §2: de la 0'),
+  rF('FR3 sus lipsă', docRF43({ jos: 0 }), 'relief', `${fR43}.felie.sus`, 'ADR 0394 §2: cerut'),
+  rF('FR4 jos egal cu sus', docRF43({ jos: 18, sus: 18 }), 'relief', `${fR43}.felie`, 'ADR 0394 §2: jos sub sus'),
+  rF('FR5 jos peste sus', docRF43({ jos: 36, sus: 18 }), 'relief', `${fR43}.felie`, 'ADR 0394 §2: jos sub sus'),
+  rF('FR6 sus peste 10 000', docRF43({ jos: 0, sus: 10_000.001 }), 'relief', `${fR43}.felie.sus`, 'ADR 0394 §2: cel mult 10 000'),
+  rF('FR7 sus NaN', docRF43({ jos: 0, sus: Number.NaN }), 'relief', `${fR43}.felie.sus`, 'ADR 0394 §2: finit'),
+  rF('FM1 jos ca text pe un model', docMF43({ jos: '0', sus: 18 }), 'model', `${fR43}.felie.jos`, 'ADR 0394 §2: un număr'),
+  rF('FM2 sus 0 pe un model', docMF43({ jos: 0, sus: 0 }), 'model', `${fR43}.felie.sus`, 'ADR 0394 §2: peste 0'),
+  rF('FM3 felia null pe un model', docMF43(null), 'model', `${fR43}.felie`, 'ADR 0394 §2: un obiect'),
+];

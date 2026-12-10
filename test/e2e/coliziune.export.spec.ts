@@ -12,7 +12,7 @@ test.use({ locale: 'ro-RO' });
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const docCu = (scula: Record<string, unknown>) => ({
-  schema: 42, rev: 1,
+  schema: 43, rev: 1,
   piese: [{
     id: 'p',
     radacina: { tip: 'element', id: 'b', matrice: I, forma: { tip: 'dreptunghi', latime: 20, inaltime: 20, razaColt: 0 } },

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { texturaCampModel } from '../../src/app/modelVedere3d.ts';
+import { campFelie, texturaCampModel } from '../../src/app/modelVedere3d.ts';
+import { cheieModel } from '../../src/app/modelDesen.ts';
+import { cererePreviz } from '../../src/app/modelDesenCalcul.ts';
+import type { FormaModel } from '../../src/model/document.ts';
 
 /**
  * Modelul 3D în vederea 3D (ADR 0350 §8, felia 20.1↑d-3): textura de înălțimi din câmpul conservativ al modelului, ca relieful
@@ -94,4 +97,21 @@ test('de încărcat: un loc nou, altă formă, altă scară, sau un model căzut
     ['relief-lipsa', { forma: fR, s: 1, lipsa: true }],
   ]);
   assert.deepEqual(deIncarcat(forme, tinute), ['nou', 'scara', 'alta', 'lipsa', 'motiv']);
+});
+
+test('o felie a unui model (ADR 0394 §4, felia 21.C↑c-3): textura e a ferestrei z′, ca grila pe care o taie CAM-ul; cheia desenului ține felia', () => {
+  const c = { nx: 4, ny: 1, v: [NaN, 2, 5, 9] }, felie = { jos: 3, sus: 7 };
+  // z′ = clamp(z, 3, 7) − 3; fără rețea, 0 (ca în CAM: `fereastraFelie` pe câmp).
+  assert.deepEqual(Array.from(campFelie(c, felie).v), [0, 0, 2, 4]);
+  assert.equal(campFelie(c, undefined), c);
+  const x = texturaCampModel(campFelie(c, felie), 2, 4096);
+  assert.deepEqual([...x.z], [0, 0, 4, 8]);
+  assert.deepEqual([x.varf, x.jos], [8, 0]);
+  const f = { tip: 'model', retea: 'a'.repeat(64), fisier: 'm.stl', triunghiuri: 1, cutie: { min: [0, 0, 0], max: [1, 1, 1] }, asezare: {}, celula: 0.5, marime: [1, 1, 1] } as unknown as FormaModel;
+  assert.notEqual(cheieModel(f), cheieModel({ ...f, felie: { jos: 0, sus: 1 } }));
+  assert.notEqual(cheieModel({ ...f, felie: { jos: 0, sus: 1 } }), cheieModel({ ...f, felie: { jos: 1, sus: 2 } }));
+  // Cererea desenului de pe planșă poartă felia (fără ea, nimic în plus).
+  const r = new Float32Array(9);
+  assert.deepEqual(cererePreviz({ ...f, felie: { jos: 0, sus: 1 } }, r), { tip: 'previzualizare', retea: r, asezare: {}, celula: 0.5, felie: { jos: 0, sus: 1 } });
+  assert.equal('felie' in cererePreviz(f, r), false);
 });

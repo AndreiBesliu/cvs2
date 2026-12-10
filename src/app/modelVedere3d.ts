@@ -5,6 +5,7 @@
  * cu factorul relieful (`factorModel`), dar cu **maximul** blocului, nu cu media: câmpul e o margine de sus, iar desenul
  * redus nu coboară sub ea; fiecare valoare scalată se rotunjește în sus la Float32 (`susFloat32`), ca în câmp.
  */
+import { fereastraFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 import { susFloat32 } from '../model3d/camp.ts';
 import { factorModel } from './modelRelief.ts';
 
@@ -15,6 +16,14 @@ export type CampVedere = { readonly nx: number; readonly ny: number; readonly v:
 export type TexturaModel3D = {
   readonly k: number; readonly w: number; readonly h: number; readonly z: Float32Array; readonly varf: number; readonly jos: number;
 };
+
+/**
+ * Câmpul unei felii a modelului (ADR 0394 §4, felia 21.C↑c-3): fereastra ei z′ (fără rețea, 0), ca grila pe care o taie CAM-ul
+ * (`reliefElement`); fără felie, câmpul întreg, neatins.
+ */
+export function campFelie(c: CampVedere, felie: FereastraFelie | undefined): CampVedere {
+  return felie ? { nx: c.nx, ny: c.ny, v: fereastraFelie(c.v, felie) } : c;
+}
 
 /** Textura câmpului `c`, cu scara `s` a elementului, cu latura cel mult `maxim` (placa video). */
 export function texturaCampModel(c: CampVedere, s: number, maxim: number): TexturaModel3D {

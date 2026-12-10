@@ -97,6 +97,31 @@ test('cererea `model`: dalele compuse una câte una sunt compusul întreg, redus
   }
 });
 
+test('cererea `model` pe o felie (ADR 0394 §4, felia 21.C↑c-3): fereastra z′ = clamp(z, jos, sus) − jos pe compus, înaintea reducerii', async () => {
+  const ss = await straturi(), compus = compusIntreg(ss), felie = { jos: 1, sus: 2 };
+  const z = Float32Array.from(compus, (v) => Math.min(Math.max(v, felie.jos), felie.sus) - felie.jos);
+  // Compusul trece prin ambele margini ale ferestrei: și sub fundul feliei, și peste ea.
+  assert.ok(compus.some((v) => v < felie.jos) && compus.some((v) => v > felie.sus));
+  const cerere = ss.map((s) => ({ mod: s.mod, vizibil: s.vizibil, harta: s.st.text, octeti: octeti(s.st) }));
+  for (const k of [1, 4]) {
+    const r = model(await reliefInBazin({ tip: 'model', nx: NX, ny: NY, k, straturi: cerere, dale: [0, 1, 2, 3, 4, 5], felie }));
+    egale(asamblat(k, r.dale), reduce(z, NX, NY, k).valori, `k = ${k}`);
+    const tot = intervalZ(z);
+    assert.deepEqual([Math.min(...r.dale.map((d) => d.min)), Math.max(...r.dale.map((d) => d.max))], [tot?.min, tot?.max]);
+  }
+  // Fără felie, dalele de până acum (cheile nu se amestecă): alte valori.
+  const fara = model(await reliefInBazin({ tip: 'model', nx: NX, ny: NY, k: 4, straturi: cerere, dale: [0, 1, 2, 3, 4, 5] }));
+  assert.notDeepEqual(asamblat(4, fara.dale), reduce(z, NX, NY, 4).valori);
+});
+
+test('cheile modelului țin felia: o altă felie (sau niciuna) reface toate dalele', async () => {
+  const ss = await straturi(), h = ss.filter((s) => s.vizibil).map((s) => ({ mod: s.mod, harta: hartaDinText(s.st.text)! }));
+  const fara = cheiModel(h, TX * TY), a = cheiModel(h, TX * TY, { jos: 0, sus: 1 }), b = cheiModel(h, TX * TY, { jos: 1, sus: 2 });
+  assert.deepEqual(deUrcat(fara, a), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(deUrcat(a, b), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(deUrcat(a, cheiModel(h, TX * TY, { jos: 0, sus: 1 })), []);
+});
+
 test('cererea `model`: doar dalele cerute; octeții lipsă și harta altei grile, refuzate cu motivul', async () => {
   const ss = await straturi();
   const cerere = ss.map((s) => ({ mod: s.mod, vizibil: s.vizibil, harta: s.st.text, octeti: octeti(s.st) }));
@@ -173,6 +198,14 @@ test('încărcarea: întâi toate dalele; apoi, fără schimbări, niciuna; o da
   const peste = new Map(unu.dale.map((d) => [d.index, d]));
   for (const d of trei.dale) peste.set(d.index, d);
   egale(asamblat(1, [...peste.values()]), compusIntreg(ss2), 'dala schimbată');
+});
+
+test('încărcarea unei felii: dalele ferestrei, toate din nou față de relieful întreg (alte chei)', async () => {
+  const ss = await straturi(), b = baza(ss), f = forma(ss), felie = { jos: 1, sus: 2 };
+  const intreg = incarcat(await incarcaModel(f, null, 4096, b));
+  const x = incarcat(await incarcaModel({ ...f, felie }, { k: intreg.k, chei: intreg.chei }, 4096, b));
+  assert.deepEqual(x.dale.map((d) => d.index), [0, 1, 2, 3, 4, 5]);
+  egale(asamblat(1, x.dale), Float32Array.from(compusIntreg(ss), (v) => Math.min(Math.max(v, 1), 2) - 1), 'felia');
 });
 
 test('cheile: un strat ascuns schimbă doar dalele în care are date; altă grilă sau alt k reface tot', async () => {

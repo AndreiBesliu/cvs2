@@ -29,7 +29,7 @@ const PROFIL = { numar: 7, nume: 'rotunjire', diametru: 6, forma: { tip: 'profil
 
 function doc(copii: readonly unknown[], operatii: readonly unknown[] = [], idPiesa = 'p'): Document {
   const r = incarca({
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{ id: idPiesa, radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [...copii] }, operatii: [...operatii] }],
     foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: idPiesa, x: 20, y: 20, rotire: 0 }] }],
   });

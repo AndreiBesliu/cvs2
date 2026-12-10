@@ -69,6 +69,7 @@ export const ro = {
   'actiune.text': 'Scrie textul',
   'actiune.repara': 'Repară vectorii',
   'actiune.taie': 'Taie vectorii',
+  'actiune.taie-felii': 'Taie în felii',
   'actiune.converteste': 'Convertește vectorii',
   'actiune.leaga-caile': 'Leagă căile',
   'motiv.editare-se-incarca': 'Editarea se încarcă încă: încearcă din nou într-o clipă.',
