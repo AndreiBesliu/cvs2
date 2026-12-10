@@ -4,7 +4,8 @@
  * (cilindru Ø32 × 20, marja 1), Exportă se oprește: lista atingerilor (operația, mandrina, T1, cât lipsește, unde), „Du-mă la …”
  * și, pe 2D, bifa „Exportă oricum”, fără de care nu se descarcă nimic. Cu o mandrină de Ø2 și marja 0 în Setări (mai subțire
  * decât freza), nimic n-atinge: exportul trece singur, deci Setările ajung la judecată. Cu o mandrină subțire și scurtă și freza
- * ieșită 5 mm, atinge motorul, iar rândul o spune.
+ * ieșită 5 mm, atinge motorul, iar rândul o spune. Sub listă, ce ar ajunge pe fiecare freză (ADR 0395 §6, felia 21.D↑a): cât
+ * s-o scoți în plus din mandrină.
  */
 import { test, expect, type Page } from '@playwright/test';
 
@@ -66,6 +67,11 @@ test('buzunarul adânc atinge mandrina: lista, „Du-mă la …”, Exportă opr
   // Pe hârtie (ca în oracol): la fundul de 30, cu L = 25 și marja 1, lipsesc 6 mm; prima atingere, sub −24.
   await expect(rand).toHaveText(/^dreptunghi 20,00 × 20,00 la X 20,00, Y 20,00: mandrina frezei T1, cu 6 mm prea jos; prima atingere cu vârful la X [\d,]+, Y [\d,]+, Z -2[45](,\d)?\.$/u);
   await expect(bloc.locator('[data-coliziune="motorul"]')).toHaveCount(0);
+  // Ce ar ajunge (ADR 0395 §6): freza scoasă cu încă 6 mm (cea mai mare lipsă a mandrinei), rotunjit în sus la 0,1 mm.
+  const propuneri = bloc.locator('[data-propuneri]');
+  await expect(propuneri).toContainText('Ce ar ajunge, pe lemnul din proiect:');
+  await expect(propuneri.locator('li')).toHaveCount(1);
+  await expect(propuneri.locator('[data-propunere="1"]')).toHaveText('T1: scoate freza din mandrină cu încă 6 mm.');
   await expect(bloc).toContainText('Alege o freză care iese mai mult din mandrină');
   await expect(bloc.locator('[data-du-coliziune="p/o"]')).toBeVisible();
   // Exportă, oprit fără bifă; nicio descărcare.
@@ -100,6 +106,8 @@ test('motorul (Ø80) peste o mandrină scurtă și subțire coboară în lemnul 
   await expect(bloc).toBeVisible();
   await expect(bloc.locator('[data-coliziune="motorul"]')).toHaveCount(1);
   await expect(bloc.locator('[data-coliziune="motorul"]')).toContainText('motorul frezei T1');
+  // Motorul începe la 5 + 1 = 6 mm deasupra vârfului; la fundul de 30 lipsesc 30 − 6 = 24 mm (marja 0).
+  await expect(bloc.locator('[data-propunere="1"]')).toHaveText('T1: scoate freza din mandrină cu încă 24 mm.');
   await expect(bloc.locator('[data-coliziune="mandrina"]')).toHaveCount(0);
 });
 

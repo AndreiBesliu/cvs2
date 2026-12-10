@@ -566,6 +566,10 @@ export const enExport = {
   'export.coliziune.parte.motorul': 'spindle',
   'export.coliziune.ce': 'Pick a bit that sticks out further from the collet (the stick-out, in “My bits”), reduce the depth or check the measurements in Settings › Collet and spindle.',
   'export.coliziune.treiD': 'On a relief or a model, the wood is exactly the one in the project: the export cannot go through. Pick a bit that sticks out further from the collet or reduce the depth.',
+  'export.coliziune.propuneri': 'What would be enough, on the wood in the project:',
+  'export.coliziune.scoate': 'T{n}: stick the bit out of the collet {x} mm further.',
+  'export.coliziune.tais': 'T{n}: use a bit with a cutting length {y} mm longer.',
+  'export.coliziune.amandoua': 'T{n}: stick the bit out of the collet {x} mm further and use one with a cutting length {y} mm longer.',
   'export.coliziune.confirma': 'Export anyway: I know it touches in the project, but the wood on the machine is different (a board cut earlier, a thinner one).',
   // The plates whose text comes out of them (ADR 0210 §4, answer 5; slice 11.4↑c).
   'export.placute.iese': {

@@ -51,6 +51,10 @@ test('pe relief, atingerea mandrinei oprește exportul fără „Exportă oricum
   await expect(bloc).toBeVisible({ timeout: 30_000 });
   await expect(bloc.locator('[data-coliziune][data-trei-d]').first()).toBeVisible();
   await expect(bloc).toContainText('Pe relief și pe model, lemnul e chiar cel din proiect: exportul nu poate trece.');
+  // Ce ar ajunge (ADR 0395 §6): pe freza atinsă, cât s-o scoți în plus sau cât de lung ar trebui tăișul.
+  const propuneri = bloc.locator('[data-propuneri] li');
+  await expect(propuneri).toHaveCount(1);
+  await expect(propuneri.first()).toHaveText(/^T\d+: (scoate freza din mandrină cu încă [\d,]+ mm|ia o freză cu tăișul mai lung cu [\d,]+ mm|scoate freza din mandrină cu încă [\d,]+ mm și ia una cu tăișul mai lung cu [\d,]+ mm)\.$/u);
   await expect(bloc.locator('[data-camp="confirma-coliziune"]')).toHaveCount(0);
   await expect(exporta).toBeDisabled();
   await expect(page.getByText(/tăișul de 3\.5 mm/u)).toHaveCount(0);

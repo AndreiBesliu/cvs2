@@ -575,6 +575,10 @@ export const roExport = {
   'export.coliziune.parte.motorul': 'motorul',
   'export.coliziune.ce': 'Alege o freză care iese mai mult din mandrină (lungimea liberă, în „Frezele mele”), micșorează adâncimea sau verifică măsurile din Setări › Mandrina și motorul.',
   'export.coliziune.treiD': 'Pe relief și pe model, lemnul e chiar cel din proiect: exportul nu poate trece. Alege o freză care iese mai mult din mandrină sau micșorează adâncimea.',
+  'export.coliziune.propuneri': 'Ce ar ajunge, pe lemnul din proiect:',
+  'export.coliziune.scoate': 'T{n}: scoate freza din mandrină cu încă {x} mm.',
+  'export.coliziune.tais': 'T{n}: ia o freză cu tăișul mai lung cu {y} mm.',
+  'export.coliziune.amandoua': 'T{n}: scoate freza din mandrină cu încă {x} mm și ia una cu tăișul mai lung cu {y} mm.',
   'export.coliziune.confirma': 'Exportă oricum: știu că atinge în proiect, dar lemnul de pe mașină e altul (o placă tăiată dinainte, mai subțire).',
   // Plăcuțele cu textul ieșit din ele (ADR 0210 §4, răspunsul 5; felia 11.4↑c).
   'export.placute.iese': {

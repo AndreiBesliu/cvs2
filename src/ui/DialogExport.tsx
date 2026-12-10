@@ -13,6 +13,7 @@ import {
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
+import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, textNumar } from './numar.ts';
 import { legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
@@ -2401,6 +2402,18 @@ export function DialogExport(
                 ))}
               </ul>
               <p>{t(confirmabile ? 'export.coliziune.ce' : 'export.coliziune.treiD')}</p>
+              <div data-propuneri>
+                <p>{t('export.coliziune.propuneri')}</p>
+                <ul>
+                  {propuneriLungime(coliziuni).map((pr) => (
+                    <li key={pr.numar} data-propunere={pr.numar}>
+                      {t(pr.scoate !== undefined && pr.tais !== undefined ? 'export.coliziune.amandoua' : pr.scoate !== undefined ? 'export.coliziune.scoate' : 'export.coliziune.tais', {
+                        n: String(pr.numar), x: text(pr.scoate ?? 0), y: text(pr.tais ?? 0),
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
             {((cheie) => (cheie !== undefined && dupaCheie.has(cheie) ? (
               <button type="button" className="dx-du" data-du-coliziune={cheie} onClick={() => { du(cheie, 'titlu'); }}>

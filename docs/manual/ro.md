@@ -2528,7 +2528,9 @@ să-l pornească.
 mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
 unde coada, mandrina sau motorul ar intra în lemnul rămas, exportul se oprește. Fereastra arată fiecare atingere: operația,
 ce ar atinge (coada, mandrina sau motorul), freza T, cu câți milimetri e prea jos și unde ar atinge prima dată, cu „Du-mă la
-…” la operația ei. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
+…” la operația ei. Sub listă, **Ce ar ajunge**: pe fiecare freză atinsă, cu câți milimetri s-o scoți în plus din mandrină
+(pentru mandrină și motor) sau cât de lung ar trebui tăișul (pentru coadă), rotunjit în sus la o zecime, pe lemnul din
+proiect. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
 tăietură 2D, bifa **Exportă oricum** lasă exportul să treacă (programul nu se schimbă, octet cu octet); pe un relief sau un
 model 3D, nu: acolo lemnul atins e chiar cel din desen. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
 tăișului (tăietura mai adâncă decât tăișul) nu mai apare: coada e judecată exact, pe lemnul rămas, deci un relief adânc cu pereții

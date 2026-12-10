@@ -2626,7 +2626,10 @@ in [the Machine](#masina), without starting it.
 out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
 spindle](#setari): where the shank, collet or spindle would go into the wood left, the export stops. The window lists every
 touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
-where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
+where it would first touch, with “Take me to …” at its operation. Below the list, **What would be enough**: for each bit that
+touches, how many millimetres further to stick it out of the collet (for the collet and the spindle) or how much longer its
+cutting length should be (for the shank), rounded up to a tenth, on the wood in the project. A bit that sticks out further, a
+shallower depth or a collet
 measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
 for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
 with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
