@@ -229,3 +229,16 @@ numele felului ales stă la începutul sfatului, „{nume}: {sfat}” (`editare.
 `editare.cote.nume.*`, aceleași ca în titlurile butoanelor). Un motiv (un refuz, „Între foi…”) se arată cum e.
 
 Proba: `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4w.py`.
+
+## Felia 10.4↑x (10.12): aria și perimetrul în Măsoară (§5)
+
+În Măsoară, un clic liber (fără nicio lipire, ori doar pe grilă; nu pe o latură sau o curbă; fără Alt), cu nicio măsură
+începută, în interiorul unei forme închise arată aria regiunii ei (contururile închise ale piesei, citite par-impar: fiecare
+cu semnul după câte alte contururi îl cuprind), perimetrul (suma tuturor contururilor închise, cu ale găurilor) și cutia, cu
+„Copiază”. Dintre mai multe piese care cuprind punctul, cea cu aria cea mai mică. Pur în `src/model/masuraForma.ts`; aria
+scrisă cu `scrieArie` (în pătratul unității cifrelor, cu unitatea mereu). **Alt** păstrează clicul liber ca prim punct al
+unei măsuri. **Lungimea unei căi deschise nu intră aici:** un clic pe o cale începe deja o măsură din ea, iar lungimea o dă
+„Cotează lungimea conturului” (felia 10.4↑e-2).
+
+Probele: `test/unit/cote.arie.test.ts` (5, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4x.py`.

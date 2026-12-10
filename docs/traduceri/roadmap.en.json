@@ -3417,6 +3417,10 @@
       "ro": "Îmbinarea pe tăieturile drepte",
       "en": "The joint on straight cuts"
     },
+    "77bf68f752485b69": {
+      "ro": "Aria și perimetrul în Măsoară",
+      "en": "Area and perimeter in Measure"
+    },
     "7805c145bb32ed63": {
       "ro": "Sugestia din editor, cu poza planșei",
       "en": "The suggestion from the editor, with a picture of the sheet"
@@ -4156,6 +4160,10 @@
     "922ebbecce673160": {
       "ro": "Raportorul de erori din client",
       "en": "The client error reporter"
+    },
+    "923568c191e73380": {
+      "ro": "**Aria și perimetrul în Măsoară** (ADR 0331 §5). Un clic liber în interiorul unei forme închise (nu pe un punct, o latură sau o curbă; fără Alt) arată aria fără găuri, perimetrul cu găurile și cutia, cu „Copiază”; dintre piese, cea mai mică care cuprinde punctul. Alt păstrează clicul ca prim punct al unei măsuri. Lungimea unei căi deschise rămâne la „Cotează lungimea conturului”. Pur în `src/model/masuraForma.ts`; `scrieArie`. Manualul, în ambele limbi. **Probele:** `cote.arie.test.ts` (5), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4x.py`. **Mărimea:** în bucata cotelor; pornirea neatinsă.",
+      "en": "**Area and perimeter in Measure** (ADR 0331 §5). A free click inside a closed shape (not on a point, a side or a curve; without Alt) shows the area without holes, the perimeter with the holes and the box, with “Copy”; among pieces, the smallest one containing the point. Alt keeps the click as the first point of a measurement. An open path's length stays with “Dimension the contour's length”. Pure in `src/model/masuraForma.ts`; `scrieArie`. The manual, in both languages. **Tests:** `cote.arie.test.ts` (5), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4x.py`. **Size:** in the dimensions chunk; startup untouched."
     },
     "92479bead192cd6d": {
       "ro": "Utilizatori și Personal",

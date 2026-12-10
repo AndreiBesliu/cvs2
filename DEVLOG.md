@@ -20633,3 +20633,11 @@ căzând pe o otravă.”
 **Started:** 10.12, 03:00.
 
 - „{nume}: {sfat}”; numele în `editare.cote.nume.*`. Proba `cote.serie.spec.ts` (+1).
+
+## 2026-12-10 — Linia cotelor: 10.4↑x, aria și perimetrul în Măsoară (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală (ADR 0331, recomandările 1a–5a; §5).
+**Started:** 10.12, 03:15.
+
+- `masuraForma` (pur), `scrieArie`; clicul liber într-o formă (fără Alt, nu pe latură). Proba unghiului dintre laturi a prins
+  întâi clicul pe latură luat drept clic liber.

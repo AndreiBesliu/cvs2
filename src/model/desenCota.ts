@@ -489,6 +489,17 @@ export function scrieCifra(mm: number, f: FormatCifre): string {
 }
 
 /**
+ * Cifra unei arii din mm² (felia 10.4↑x, ADR 0331 §5), în pătratul unității cifrelor (la fracții de inch, in² cu zecimalele
+ * cifrelor), cu zecimalele, zerourile și separatorul lor, și cu unitatea mereu scrisă: „1 234,5 mm²” ar fi ambiguu fără ea.
+ */
+export function scrieArie(mm2: number, f: FormatCifre): string {
+  const u = f.unitate === 'fractii' ? 'inch' : f.unitate;
+  const k = MM_PE_UNITATE[u] ** 2, z = f.zecimale, p = 10 ** z;
+  const r = Math.round((Math.abs(mm2) / k) * p) / p;
+  return `${cuZecimale(r, z, f.zerouri, f.virgula)}${SUFIX[u]}²`;
+}
+
+/**
  * Cifra unui unghi în grade (≥ 0): grade zecimale („30,5°”) sau grade-minute-secunde („30°30′0″”), rotunjite la zecimalele
  * unghiului (ale secundelor, în grade-minute-secunde), cu zerourile și separatorul cifrelor.
  */

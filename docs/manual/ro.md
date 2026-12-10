@@ -1535,6 +1535,10 @@ Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altc
 **Sfatul de jos** începe cu numele felului ales („Orizontală: Alege primul punct…”), ca să știi ce cotă pui fără să cauți
 iconița aprinsă.
 
+**Aria unei forme:** în Măsoară, un clic liber (nu pe un punct, o latură sau o curbă) în interiorul unei forme închise
+arată aria ei (fără găuri), perimetrul (cu găurile) și cutia, cu **Copiază**; Esc o șterge. Cu **Alt**, același clic pune
+primul punct al unei măsuri obișnuite. Lungimea unei căi deschise o dă **Cotează lungimea conturului**, din clic dreapta.
+
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
 și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează

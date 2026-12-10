@@ -1586,6 +1586,11 @@ drawing at that value when something else moves it.
 **The hint at the bottom** starts with the name of the chosen kind (“Horizontal: Choose the first point…”), so you know
 which dimension you are placing without looking for the highlighted icon.
 
+**A shape's area:** in Measure, a free click (not on a point, a side or a curve) inside a closed shape shows its area
+(without holes), its perimeter (with the holes) and its box, with **Copy**; Esc clears it. With **Alt**, the same click
+places the first point of an ordinary measurement. The length of an open path comes from **Dimension the contour's length**,
+in the right-click menu.
+
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
 buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its
