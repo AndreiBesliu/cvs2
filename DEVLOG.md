@@ -20866,3 +20866,16 @@ vigoare).
   atunci (o trecere ridicată lasă lemn mai sus decât îl așteaptă următoarea); nicio rapidă prin lemnul lăsat; restul, octet cu
   octet.
 - **Cinci întrebări la owner**, cu recomandarea în față; feliile 21.D↑a–d, toate la cuvântul lui (mișcă mașina). Fără cod.
+
+## 2026-12-10 — ADR 0395 acceptat; 21.D↑a: ce ar ajunge, în verdictul coliziunii (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „owner-ul a răspuns „mergem cu recomandarile tale” (10.12, ~08:00), la cele două
+întrebări deschise ale liniei: ADR 0395 (ocolirea mandrinei): 1a–5a […] ADR 0394, întrebarea 7: a. […] Feliile 21.D↑a–d pot
+porni. Mișcă mașina, deci întâi oracolul cu invariantele din ADR, apoi codul.”
+
+**Started:** 10.12 16:27. **Completed:** 10.12 16:45.
+
+- **ADR 0395 acceptat (1a–5a)**; ADR 0394, întrebarea 7: a (felia 21.C↑e, următoarea). Rândul din coada owner-ului a plecat.
+- **21.D↑a:** sub verdict, pe fiecare freză atinsă, cu câți mm s-o scoți în plus din mandrină și cât de lung ar trebui tăișul,
+  rotunjite în sus la 0,1 mm. Probele întâi; otrăvurile 10 / 10.
+

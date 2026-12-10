@@ -112,3 +112,14 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 | 21.D↑b | Oracolul independent al ocolirii (`test/oracles/ocolire.ts`, scris întâi, fără importuri din `src/`), cu cazurile pe hârtie: valea îngustă și adâncă cu mandrina Ø32, peretele înalt lângă o finisare, degroșarea ridicată și finisarea de după ea, legătura dintre linii prin lemnul lăsat; ocolirea pură (`src/sim/ocolire.ts`, peste judecata din `coliziune.ts`), fără interfață | nu (doar programe în probe) |
 | 21.D↑c | În export: „Ocolește (lasă lemn)” în verdict, workerul, antetul, lista din Rezultat, simularea programului ocolit, manualul, e2e | da: proba pe mașină, întâi în aer |
 | 21.D↑d | Partea ocolirii pe o placă: o vale îngustă tăiată cu o freză scoasă scurt, cu lemnul lăsat prezis de oracolul simulării și măsurat | da |
+
+### Implementarea
+
+- **21.D↑a** (10.12): sub lista atingerilor din verdict, **Ce ar ajunge, pe lemnul din proiect**, câte un rând pe freză
+  atinsă, în ordinea numerelor T: „scoate freza din mandrină cu încă X mm” (X = cea mai mare lipsă a mandrinei și a motorului,
+  pe toate operațiile frezei: ridicarea lor cu X scade exact cu X lipsa amândurora), „ia o freză cu tăișul mai lung cu Y mm”
+  (Y = cea mai mare lipsă a cozii), sau amândouă. Rotunjite în sus la 0,1 mm, ca valoarea spusă să ajungă; un rest sub 1e-7 mm
+  (zgomotul calculului) nu urcă la zecimea următoare. Pe o freză judecată pesimist (copii cu lungimi diferite pe același T,
+  ADR 0392), X e față de lungimea cea mai mică. Calculul, pur, în `src/ui/propuneriColiziune.ts`; programul nu se schimbă.
+  Probele întâi: pe hârtie (`coliziune.propuneri.test.ts`) și în fereastră (`coliziune.export.spec.ts`: 6 mm la mandrină, 24
+  la motor; `coliziune.relief.spec.ts`). Otrăvurile `21.D-a.py`, 10 / 10, plus martorul.

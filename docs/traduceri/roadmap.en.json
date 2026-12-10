@@ -4213,6 +4213,10 @@
       "ro": "Proiectul legat de un fișier: Ctrl+S scrie înapoi, în Chrome și Edge",
       "en": "The project linked to a file: Ctrl+S writes back, in Chrome and Edge"
     },
+    "91fff6a3143226b3": {
+      "ro": "**Ce ar ajunge, în verdictul coliziunii** (ADR 0395 §6, acceptat pe 10.12 cu 1a–5a; prima felie a ocolirii, fără să miște mașina). Sub lista atingerilor, pe fiecare freză atinsă: „scoate freza din mandrină cu încă X mm” (cea mai mare lipsă a mandrinei și a motorului, pe toate operațiile ei) și „ia o freză cu tăișul mai lung cu Y mm” (cea mai mare lipsă a cozii), rotunjite în sus la 0,1 mm (`src/ui/propuneriColiziune.ts`, pur). Programul nu se schimbă. Probele întâi: pe hârtie (`coliziune.propuneri.test.ts`, 7) și în fereastră (`coliziune.export.spec.ts`: 6 mm la mandrină, 24 la motor; `coliziune.relief.spec.ts`). Manualul, în ambele limbi. Otrăvurile `21.D-a.py`, 10 / 10 (7 unitare, 3 în browser), plus martorul. Pornirea neschimbată (doar fereastra exportului, la cerere).",
+      "en": "**What would be enough, in the collision verdict** (ADR 0395 §6, accepted on 10.12 with 1a–5a; the first slice of the avoidance, without moving the machine). Below the list of touches, for each bit that touches: “stick the bit out of the collet X mm further” (the largest shortfall of the collet and the spindle, over all its operations) and “use a bit with a cutting length Y mm longer” (the largest shortfall of the shank), rounded up to 0.1 mm (`src/ui/propuneriColiziune.ts`, pure). The program does not change. Tests first: on paper (`coliziune.propuneri.test.ts`, 7) and in the window (`coliziune.export.spec.ts`: 6 mm at the collet, 24 at the spindle; `coliziune.relief.spec.ts`). The manual, in both languages. Poisons `21.D-a.py`, 10 / 10 (7 unit, 3 in the browser), plus the control. Startup unchanged (only the export window, on demand)."
+    },
     "9211f3da2c3a3ada": {
       "ro": "când tai",
       "en": "when you cut"
@@ -6436,6 +6440,10 @@
     "e07d95dc6a02e661": {
       "ro": "Desenele întrebărilor în fereastra exportului",
       "en": "Question drawings in the export window"
+    },
+    "e0853c11c55fd511": {
+      "ro": "Ce ar ajunge, în verdictul coliziunii",
+      "en": "What would be enough, in the collision verdict"
     },
     "e0a5572a7f66ba1b": {
       "ro": "Fulia în atelier",

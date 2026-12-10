@@ -244,7 +244,9 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **Acceptat pe 10.12 cu 1a–5a** („mergem cu recomandarile tale”, transmis de sesiunea principală): 21.D↑a–d pornesc, cu oracolul
   întâi și proba owner-ului pe mașină, întâi în aer. Tot atunci, întrebarea 7 din ADR 0394: a (felia 21.C↑e: degroșarea și
   finisarea unei felii nu coboară lemnul din locurile urechilor).
-- **Urmează:** 21.D↑a (lungimea liberă propusă în verdict), 21.C↑e (urechile feliilor), apoi 21.D↑b–d (ocolirea).
+- **21.D↑a** (10.12): sub verdictul coliziunii, „Ce ar ajunge”: cât s-o scoți în plus din mandrină (cea mai mare lipsă a
+  mandrinei și a motorului) și cât de lung ar trebui tăișul (a cozii), rotunjite în sus la 0,1 mm.
+- **Urmează:** 21.C↑e (urechile feliilor), apoi 21.D↑b–d (ocolirea).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
