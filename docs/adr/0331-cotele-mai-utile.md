@@ -151,3 +151,58 @@ citit, plăcuțele, piesa pusă de mai multe ori).
 Probele: `test/unit/cote.conducere.test.ts` (dus-întors: valoarea citită din documentul schimbat e cea scrisă, capătul
 întâi pe loc; refuzurile; forma rotită) și `test/e2e/cote.conducere.spec.ts` (4). Otrăvurile: `test/otravuri/10.4r.py`, 13 / 13.
 Documentul nu se schimbă (v42), nimic pe server; totul stă în bucata cotelor, plus câteva rânduri în editare și panou.
+
+## Felia 10.4↑s (09.12): distanțele vii (§2), la mutare
+
+Cât se trage selecția pe pânză, cel mult patru linii punctate, cu cifra lor: până la marginea foii în stânga și jos (pe
+mijlocul cutiei) și până la cutia vecină cea mai apropiată pe X și pe Y, care se suprapune cu ea pe cealaltă axă, la cel mult
+pragul din Setări (50 px pe ecran, împărțiți la scara vederii). O distanță zero nu se arată. Calculul e pur, în
+`src/model/distanteVii.ts`; desenul, în `src/app/DistanteVii.tsx`, o bucată adusă la cerere cât e ceva ales (pornirea
+neatinsă). Pânza dă deplasarea de acum stratului de deasupra (`suprapunere`, al patrulea argument), iar `App.tsx` o trece
+editării.
+
+Setările: `masurare.vii` (pornite implicit, răspunsul 3a) și `masurare.pragVii` (10–200 px, implicit 50), în grupul
+Măsurarea, sub „Cât desenezi”; se țin cu celelalte setări ale cotelor (și în cont).
+
+**Rămân pentru felia următoare (10.4↑s-2):** mânerele (scalarea) și desenul unei forme noi; acum, doar mutarea.
+
+Probele: `test/unit/distanteVii.test.ts` (7, pe hârtie) și `test/e2e/cote.vii.spec.ts` (3). Otrăvurile: `test/otravuri/10.4s.py`, 11 / 11.
+
+## Felia 10.4↑s-2 (09.12): distanțele vii la mânere și la desenul nou (§2)
+
+Aceleași linii apar și cât se trage de un mâner al uneltei Transformare și cât se desenează o formă nouă. Componenta primește
+acum cutia de acum, gata făcută; o alege `cutieVie` (`src/app/distanteViiCalcul.ts`, pură), în ordinea: desenul (cutia formei
+desenate, fără nicio selecție: toate formele foii sunt vecini), mânerele (unirea cutiilor formelor alese din documentul
+gestului, `docPreviz`), mutarea (cutia mutată, ca în 10.4↑s). La mânere se văd doar cu previzualizarea vie pornită (Setări ›
+Pânza, implicit pornită): fără ea, editorul nu are forma de atunci. Desenul folosește minimul gestului (`MINIM_DESEN_PX`): la
+apăsare, o formă de 0 × 0 ar fi stricat pagina (găsit de proba din browser, înaintea unirii).
+
+Probele: `test/unit/distanteVii.cutie.test.ts` (5) și `test/e2e/cote.vii.spec.ts` (+2, 5 în total). Otrăvurile:
+`test/otravuri/10.4s2.py`.
+
+## Felia 10.4↑t (10.12): „Cotează selecția” sare cotele care există deja (§3, primul punct)
+
+§3 se face în trei felii: 10.4↑t (acesta), apoi „Aliniază cotele” și „Depărtează cotele”, apoi cifrele care s-ar suprapune.
+O cotă nouă a selecției nu se pune când pe foaie (sau printre cele puse în același pas) e deja una de același fel, cu
+aceleași două capete, în orice ordine. Un capăt e același dacă e legat de același loc (felul și indicii lui) al aceluiași
+element, cu același număr de segmente, sau dacă amândouă sunt libere, în același punct (la 1e-6 mm). Un capăt legat și unul
+liber, în același punct, nu sunt același capăt: legătura schimbă ce face cota la mutare. Linia cotei nu contează. Dacă nimic
+nu e nou, nu se scrie nimic, iar sfatul spune „Piesele alese au deja cotele lor.” (`editare.cote.motiv.selectie-cotata`).
+
+Probele: `test/unit/cote.selectie.test.ts` (+2) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4t.py`.
+
+## Felia 10.4↑u (10.12): „Aliniază cotele” și „Depărtează cotele” (§3, al doilea și al treilea punct)
+
+**Mai multe cote alese:** în unealta Cote, Shift + clic pe o cotă o adaugă la cele alese (sau o scoate); cea dintâi rămâne
+`aleasa` din depozitul cotelor, celelalte stau în `alteAlese` (`src/ui/coteVedere.ts`, `comutaCota`); un clic simplu le
+uită. Butoanele stau **în panoul cotei alese**, nu în meniul de clic dreapta, cât sunt alese cel puțin două (abatere de la
+textul de mai sus: meniul de clic dreapta al pânzei e al formelor, iar panoul e unde se lucrează deja cu cota aleasă).
+
+Calculul e pur (`src/model/coteOrdine.ts`), doar pe cotele liniare (orizontală, verticală, aliniată); celelalte alese rămân.
+**Aliniază** dă fiecăreia `linie.d` a primei. **Depărtează** cere cote paralele; „în afară” e partea în care stă linia primei
+față de punctele ei; cotele se ordonează după locul liniei pe normala comună (la egalitate, ordinea alegerii), cea mai
+apropiată rămâne, iar fiecare următoare stă la pasul liniilor de bază (`2 × înălțimea cifrei`, pe ecran) după cea dinainte,
+dar niciodată mai înăuntru decât capătul ei cel mai dinafară. Refuzurile: mai puțin de două cote liniare, ori neparalele.
+
+Probele: `test/unit/cote.ordine.test.ts` (6, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4u.py`.

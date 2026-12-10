@@ -20769,6 +20769,14 @@ obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
 - Reparația: locul `loc-cote` după butonul Cote (din `loc-noduri` al barei de sus); grupul și secțiunea se rup în lățimea
   extensiei (în Atelier, ⚙ ieșea peste Proprietăți: găsit pe captură, prins acum de probă). ADR 0330, cererea; manualul.
 
+## 2026-12-09 — Felia 10.4↑s: distanțele vii, la mutare (Model: Claude Opus 5.5)
+
+- Started: după unirea lui 10.4↑r; ordinea owner-ului (ADR 0331, 2a): §2.
+- Probele întâi: `distanteVii.test.ts` (6, pe hârtie), `cote.vii.spec.ts` (3).
+- Calculul în `src/model/distanteVii.ts`; desenul în `src/app/DistanteVii.tsx`, la cerere; pânza dă deplasarea stratului de
+  deasupra. Setările `masurare.vii` și `masurare.pragVii`, în Setări › Cotele. Manualul, ADR 0331.
+- Completed: probele 7 / 7 și 3 / 3; otrăvurile `10.4s` 11 / 11.
+
 ## 2026-12-09 — Felia 10.4↑r: cota conducătoare (Model: Claude Opus 5.5)
 
 - Started: răspunsul owner-ului la ADR 0331: „mergem cu recomandarile” (1a–5a); prima felie, §1.
@@ -20784,3 +20792,38 @@ obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
 
 - **`0fcd7abf`** (21.B↑c-3), **`2215d42c`** (10.4↑o, o-2), **`9ecfcb83`** (3.Yb-2), **`93a24d1a`** (10.4↑o-3).
 - Recenziile: două importante, întoarse liniilor (10.4↑o, 21.B↑d); apoi oprite de limita contului API.
+
+## 2026-12-09 — Linia cotelor: 10.4↑s-2, distanțele vii la mânere și la desenul nou (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Continui cu 10.4↑s-2 (mânerele și desenul nou), apoi §3.”
+**Started:** 09.12, 23:10.
+
+- Probele întâi: `distanteVii.cutie.test.ts` (5), `cote.vii.spec.ts` (+2).
+- `cutieVie` (desenul, mânerele, mutarea); `DistanteVii` primește cutia gata făcută. La apăsare, desenul de 0 × 0 arunca:
+  minimul gestului.
+
+## 2026-12-10 — Sesiunea principală: unirile 191–194 (Model: Claude Opus 5.5)
+
+**Prompt:** „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”; apoi „unește ce se poate” (ordinul în
+vigoare).
+**Started:** 09.12. **Completed:** 10.12, 01:30.
+
+- **`8ec5e8ab`** (10.4↑p, q), **`5fd4706e`** (10.4↑r), **`f2885d7d`** (10.4↑s), **`3b98a141`** (10.4↑s-2); fiecare pe
+  porțile liniei.
+- Recenziile, oprite de limita contului API; de pornit după ridicare.
+
+## 2026-12-10 — Linia cotelor: 10.4↑t, „Cotează selecția” sare cotele existente (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 01:20.
+
+- §3 împărțit în trei felii; prima: cotele existente (același fel, aceleași capete) nu se pun din nou; mesajul lor.
+- Probele întâi: `cote.selectie.test.ts` (+2, căzute pe codul dinainte), `cote.serie.spec.ts` (+1).
+
+## 2026-12-10 — Linia cotelor: 10.4↑u, „Aliniază cotele” și „Depărtează cotele” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 02:00.
+
+- Mai multe cote alese (Shift + clic, `comutaCota`); butoanele în panoul cotei; calculul pur în `coteOrdine.ts`.
+- Probele întâi: `cote.ordine.test.ts` (6), `cote.alese.test.ts` (1), `cote.serie.spec.ts` (+1).

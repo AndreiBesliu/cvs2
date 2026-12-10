@@ -44,6 +44,7 @@ import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
@@ -240,6 +241,8 @@ const MarcajeVerificare = lazy(() => import('./PanouVerificare.tsx').then(cuMesa
  * Dacă nu vine, panoul o spune.
  */
 // Banda întrebării pentru o piesă pusă de mai multe ori (felia 10.3↑m): la cerere, când calculul unei tăieri o pune.
+// Distanțele vii (ADR 0331 §2): o bucată mică, adusă cât e ceva ales (înainte de prima mutare).
+const DistanteVii = lazy(() => import('./DistanteVii.tsx').then((m) => ({ default: m.DistanteVii }), () => ({ default: () => null })));
 const IntrebareSurori = lazy(() => import('./IntrebareSurori.tsx').then(cuMesaje).then((m) => ({ default: m.IntrebareSurori }), () => ({ default: () => null })));
 const PanouTaiere = lazy(() => import('./PanouTaiere.tsx').then(cuMesaje).then((m) => ({ default: m.PanouTaiere }), () => ({
   default: () => <p className="motiv-retea" role="status" data-testid="taiere-neincarcata">{t('editare.taiere.neincarcata')}</p>,
@@ -322,6 +325,8 @@ export type ProprietatiEditare = {
   readonly vedere: Vedere;
   readonly marime: { readonly latime: number; readonly inaltime: number };
   readonly linii: readonly LinieGhid[];
+  /** Mutarea de acum a selecției, în mm (zero fără mutare): distanțele vii (ADR 0331 §2). */
+  readonly deplasare?: { readonly dx: number; readonly dy: number };
   readonly zona: RefObject<HTMLElement | null>;
   readonly doarCitire: boolean;
   /** Rulează o acțiune a documentului prin ușa aplicației (garda dialogului deschis), cu rezultatul ei (motivul unui refuz). */
@@ -1483,6 +1488,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
 
   const cutiiInstante = useMemo(() => cutiiAlese(doc, alese, indexFoaie), [doc, alese, indexFoaie]);
+  // Distanțele vii (ADR 0331 §2, feliile 10.4↑s și s-2): cât se desenează, cât se trage de un mâner sau cât se mută selecția.
+  const vie = useMemo(() => cutieVie({
+    desen: traseu && deseneaza(unealta) ? formaDesenata(unealta, traseu.a, traseu.b, laturi, MINIM_DESEN_PX / vedere.scara, traseu.taste, modCerc) : undefined,
+    previz: docPreviz, selectie: p.selectie, indexFoaie, cutie: p.cutie, deplasare: p.deplasare,
+  }), [traseu, unealta, laturi, modCerc, vedere.scara, docPreviz, p.selectie, indexFoaie, p.cutie, p.deplasare]);
   // Cutia tuturor formelor foii, pentru liniile de cotă ale riglelor (ADR 0060).
   const cutieForme = useMemo(() => cutieFormelor(doc, indexFoaie), [doc, indexFoaie]);
   const aliniere = (fel: FelAliniere): void => {
@@ -1609,6 +1619,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {vedere3d ? (
         <Suspense fallback={null}>
           <Vedere3D doc={docFoaie} marime={marime} zona={zona} onInchide={() => { setVedere3d(false); }} />
+        </Suspense>
+      ) : null}
+      {foaie && !vedere3d && vie ? (
+        <Suspense fallback={null}>
+          <DistanteVii doc={doc} indexFoaie={indexFoaie} selectie={vie.selectie} cutie={vie.cutie} vedere={vedere} marime={marime} virgula={virgula} />
         </Suspense>
       ) : null}
       {foaie && !vedere3d ? (

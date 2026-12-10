@@ -1544,6 +1544,12 @@ extension:
   where you clicked (30° or 150°, as the case may be), and **Keep the angle** makes it a dimension. If the sides are
   parallel, the measurement gives the distance between them. A click right on a vertex measures the point, not the side.
 
+**Live distances:** while you drag a selected shape, drag a handle of the Transform tool (with the live preview on, in
+Settings › Canvas) or draw a new shape, dashed lines with their figures appear from its box to the sheet
+edge, on the left and at the bottom (where the origin is), and to the nearest shape horizontally and vertically, if it is
+close enough on screen (50 px by default). They go away when you release; they do not go into the drawing and are not cut.
+Turn them off, or change how close the neighbour must be, in Settings › Dimensions › Measuring › **While you draw**.
+
 **Length** (in the right-click menu): right-click right on a shape’s outline, then **Dimension the side’s length** (the side under
 the cursor: a line, an arc or a curve, measured along it) or **Dimension the contour’s length** (the whole outline, open or closed,
 with “L ” before the number); the Dimensions tool starts, with the new dimension selected. The dimension is a label with an arrow:
@@ -1555,7 +1561,9 @@ changes with it); when the shape is deleted, or after **Unlink**, it keeps the l
 **Dimension selection** (in the right-click menu): select the pieces with Select, right-click, **Dimension selection**; the
 Dimensions tool starts by itself. Each selected piece gets the width (below) and the height (on the right) of its box, attached to the box
 corners, so they follow it when it moves, rotates or scales; the lines sit at the dimension line distance from Settings. All
-the new dimensions go into a single undo step. A straight line gets only its width or only its height.
+the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
+exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
+the hint says so.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
@@ -1594,6 +1602,12 @@ undo step. The value is typed in the figures' unit (in inches, also as a fractio
 shapes; angle and length dimensions do not change the drawing yet, and a slanted aligned dimension on one shape cannot
 stretch it: the reason shows under the field. After Enter, the dimension is an ordinary one again: it does not hold the
 drawing at that value when something else moves it.
+
+**Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
+the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
+buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its
+points as the first one, and **Space dimensions** (parallel ones only) places them one after another, from the shape
+outwards, at the baseline step (two figure heights), the one nearest the shape staying put. Each is one undo step.
 
 **Tolerance** (in the panel of the selected dimension): **None** (the default), **Symmetric (±)**, with its deviation (0.1 by
 default), or **With deviations (+ / −)**: the upper and the lower deviation, with their signs (the upper one cannot be below

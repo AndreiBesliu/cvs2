@@ -92,6 +92,9 @@ export type SetariCote = {
     /** Unde se arată: lângă cursor, în bara de jos. */
     readonly cursor: boolean;
     readonly bara: boolean;
+    /** Distanțele vii cât se trage o formă (ADR 0331 §2): pornite, și pragul vecinului, în pixeli pe ecran (10–200). */
+    readonly vii: boolean;
+    readonly pragVii: number;
   };
   /** Exportul vectorilor (felia 10.4↑c-1). */
   readonly export: {
@@ -120,7 +123,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
   comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
-  masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true },
+  masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
   export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
   raport: { cuCote: false },
 };
@@ -155,6 +158,7 @@ export const MARGINI = {
   pragCifre: [0, 12],
   toleranta: [TOLERANTA_MINIMA, TOLERANTA_MAXIMA],
   grosime: [0.05, 1],
+  pragVii: [10, 200],
 } as const satisfies Record<string, readonly [number, number]>;
 
 type Brut = Record<string, unknown>;
@@ -232,6 +236,8 @@ export function citesteSetariCote(text: string | null): SetariCote {
       unghi: bif(m['unghi'], I.masurare.unghi),
       cursor: bif(m['cursor'], I.masurare.cursor),
       bara: bif(m['bara'], I.masurare.bara),
+      vii: bif(m['vii'], I.masurare.vii),
+      pragVii: numar(m['pragVii'], MARGINI.pragVii, I.masurare.pragVii),
     },
     export: {
       cuCote: bif(ex['cuCote'], I.export.cuCote),

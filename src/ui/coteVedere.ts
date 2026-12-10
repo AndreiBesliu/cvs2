@@ -26,6 +26,8 @@ export type CotaPanou = {
   readonly toleranta: { readonly sus: number; readonly jos: number } | null;
   /** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, cu ambele capete legate. */
   readonly conducatoare: boolean;
+  /** Câte cote sunt alese, cu aceasta (ADR 0331 §3, felia 10.4↑u). */
+  readonly alese: number;
   readonly actiuni: {
     readonly dezleaga: () => RezultatActiune;
     readonly text: (text: string) => RezultatActiune;
@@ -35,6 +37,9 @@ export type CotaPanou = {
     readonly sterge: () => RezultatActiune;
     /** „Schimbă valoarea…” (ADR 0331 §1): câmpul peste cifra cotei, pe pânză. */
     readonly schimba: () => void;
+    /** „Aliniază cotele” și „Depărtează cotele” (ADR 0331 §3), pe cotele alese, cu aceasta ca referință. */
+    readonly aliniaza: () => RezultatActiune;
+    readonly departeaza: () => RezultatActiune;
     /** „Fă desen din cotă” (felia 10.4↑d-2), cu „Șterge cota” sau fără: vine după fontul cifrelor, deci la o promisiune. */
     readonly desen: (sterge: boolean) => Promise<RezultatActiune>;
   };
@@ -43,13 +48,15 @@ export type CotaPanou = {
 type Stare = {
   /** Cota aleasă (a uneltei Cote), pe foaia ei. */
   readonly aleasa: { readonly foaie: string; readonly id: string } | null;
+  /** Celelalte cote alese pe aceeași foaie, cu Shift + clic (ADR 0331 §3, felia 10.4↑u); cea dintâi rămâne `aleasa`. */
+  readonly alteAlese: readonly string[];
   readonly panou: CotaPanou | null;
   readonly randuri: { readonly foaie: string; readonly randuri: readonly RandCota[] } | null;
   /** Câte cereri a făcut lista („treci la Cote cu cota asta”): editorul ascultă schimbarea. */
   readonly cereri: number;
 };
 
-let stare: Stare = { aleasa: null, panou: null, randuri: null, cereri: 0 };
+let stare: Stare = { aleasa: null, alteAlese: [], panou: null, randuri: null, cereri: 0 };
 const ascultatori = new Set<() => void>();
 const schimba = (s: Stare): void => {
   stare = s;
@@ -71,13 +78,32 @@ export function useStareCote(): Stare {
 /** Alege o cotă (sau niciuna) pe o foaie: unealta Cote o arată aleasă, panoul o descrie. */
 export function alegeCota(foaie: string, id: string | null): void {
   const a = stare.aleasa;
-  if (id === null ? a === null : a?.foaie === foaie && a.id === id) return;
-  schimba({ ...stare, aleasa: id === null ? null : { foaie, id } });
+  if ((id === null ? a === null : a?.foaie === foaie && a.id === id) && stare.alteAlese.length === 0) return;
+  schimba({ ...stare, aleasa: id === null ? null : { foaie, id }, alteAlese: [] });
+}
+
+/**
+ * Shift + clic pe o cotă (ADR 0331 §3, felia 10.4↑u): o adaugă la cele alese, sau o scoate. Cea dintâi (`aleasa`) e cea de
+ * referință a lui „Aliniază”; scoasă, îi ia locul următoarea.
+ */
+export function comutaCota(foaie: string, id: string): void {
+  const a = stare.aleasa;
+  if (!a || a.foaie !== foaie) {
+    schimba({ ...stare, aleasa: { foaie, id }, alteAlese: [] });
+    return;
+  }
+  if (a.id === id) {
+    const [urm, ...rest] = stare.alteAlese;
+    schimba({ ...stare, aleasa: urm === undefined ? null : { foaie, id: urm }, alteAlese: rest });
+    return;
+  }
+  const are = stare.alteAlese.includes(id);
+  schimba({ ...stare, alteAlese: are ? stare.alteAlese.filter((x) => x !== id) : [...stare.alteAlese, id] });
 }
 
 /** Lista cere unealta Cote, cu o cotă aleasă: editorul trece la ea. */
 export function cereCota(foaie: string, id: string): void {
-  schimba({ ...stare, aleasa: { foaie, id }, cereri: stare.cereri + 1 });
+  schimba({ ...stare, aleasa: { foaie, id }, alteAlese: [], cereri: stare.cereri + 1 });
 }
 
 /**

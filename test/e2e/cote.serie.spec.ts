@@ -148,3 +148,66 @@ test('Cotează selecția (clic dreapta): lățimea 100 și înălțimea 60 ale d
   await page.keyboard.press('Control+z');
   await expect(cote(page)).toHaveCount(0);
 });
+
+test('10.4↑t (ADR 0331 §3): Cotează selecția a doua oară nu pune aceleași cote din nou, și spune de ce', async ({ page }) => {
+  await cuDreptunghi(page);
+  const meniu = page.getByTestId('meniu-context');
+  const rand = meniu.locator('[data-meniu="coteaza-selectia"]');
+  const coteaza = async (): Promise<void> => {
+    await page.locator('[data-unealta="selectie"]').click();
+    await clic(page, { x: 70, y: 20 });
+    const s2 = (await ecran(page, await vedere(page)))(70, 20);
+    await page.mouse.click(s2.x, s2.y, { button: 'right' });
+    await rand.click();
+    await expect(page.locator('[data-unealta="cote"]')).toHaveAttribute('aria-pressed', 'true');
+  };
+  await coteaza();
+  await expect(cote(page)).toHaveCount(2);
+  await coteaza();
+  await expect(page.getByTestId('cote-sfat')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(cote(page)).toHaveCount(2);
+  // Un singur pas de anulare le scoate pe amândouă: a doua cerere n-a scris nimic.
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(0);
+});
+
+test('10.4↑u (ADR 0331 §3): Shift + clic alege mai multe cote; Depărtează le pune la pas, Aliniază le aduce la distanța primei', async ({ page }) => {
+  await cuDreptunghi(page);
+  await alegeCote(page);
+  // Două cote în lanț, pe latura de sus (y = 80), cu liniile pe aceeași dreaptă (y = 95).
+  await page.getByTestId('cote-fel-lant').click();
+  await clic(page, { x: 20, y: 80 });
+  await clic(page, { x: 70, y: 80 });
+  await clic(page, { x: 70, y: 95 });
+  await clic(page, { x: 120, y: 80 });
+  await expect(cote(page)).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  const y0 = await yLinie(page, 0);
+  expect(Math.abs((await yLinie(page, 1)) - y0)).toBeLessThan(0.01);
+  // Prima aleasă cu un clic, a doua cu Shift + clic: amândouă alese, panoul spune câte și are cele două butoane.
+  await clic(page, { x: 45, y: y0 });
+  await expect(page.getByTestId('panou-cota')).toBeVisible();
+  await expect(page.getByTestId('cota-ordine')).toHaveCount(0);
+  await page.keyboard.down('Shift');
+  await clic(page, { x: 95, y: y0 });
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('cota-ordine')).toContainText('2 cote alese');
+  await expect(cote(page).nth(0)).toHaveClass(/cota-aleasa(?!-)/);
+  await expect(cote(page).nth(1)).toHaveClass(/cota-aleasa-alta/);
+  // Depărtează: prima rămâne, a doua iese în afară (în sus) cu pasul liniilor de bază, 2 · 12 px.
+  const pas = (2 * 12) / (await vedere(page)).scara;
+  await page.locator('[data-buton="cota-departeaza"]').click();
+  await expect.poll(async () => (await yLinie(page, 1)) - y0).toBeCloseTo(pas, 2);
+  expect(Math.abs((await yLinie(page, 0)) - y0)).toBeLessThan(0.01);
+  // Aliniază: a doua ia distanța primei, deci se întoarce pe aceeași dreaptă.
+  await page.locator('[data-buton="cota-aliniaza"]').click();
+  await expect.poll(async () => Math.abs((await yLinie(page, 1)) - y0)).toBeLessThan(0.01);
+  // Fiecare e un pas de anulare: după unul, a doua stă iar depărtată.
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await yLinie(page, 1)) - y0).toBeCloseTo(pas, 2);
+  // Shift + clic pe a doua o scoate: rămâne una aleasă, fără butoane.
+  await page.keyboard.down('Shift');
+  await clic(page, { x: 95, y: y0 + pas });
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('cota-ordine')).toHaveCount(0);
+});

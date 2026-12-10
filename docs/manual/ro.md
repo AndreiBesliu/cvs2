@@ -1497,6 +1497,12 @@ deschide chiar lângă butonul Cote, în extensie:
   partea în care ai dat clic (30° sau 150°, după caz), iar **Păstrează unghiul** îl face cotă. Dacă laturile sunt paralele,
   măsura spune distanța dintre ele. Un clic chiar într-un vârf măsoară punctul, nu latura.
 
+**Distanțele vii:** cât tragi o formă aleasă, cât tragi de un mâner al uneltei Transformare (cu previzualizarea vie pornită,
+în Setări › Pânza) sau cât desenezi o formă nouă, pe pânză apar linii punctate, cu cifra lor, de la cutia ei până la marginea
+foii, în stânga și jos (unde e originea), și până la forma cea mai apropiată de ea pe orizontală și pe verticală, dacă e
+destul de aproape pe ecran (implicit 50 px). La eliberare pleacă; nu intră în desen și nu se taie. Le oprești, sau schimbi
+cât de aproape trebuie să fie vecinul, în Setări › Cotele › Măsurarea › **Cât desenezi**.
+
 **Lungimea** (în meniul de clic dreapta): clic dreapta chiar pe conturul unei forme, apoi **Cotează lungimea laturii** (latura
 de sub cursor: o linie, un arc sau o curbă, măsurată pe ea) sau **Cotează lungimea conturului** (tot conturul, deschis sau
 închis, cu „L ” înaintea cifrei); unealta Cote pornește, cu cota nouă aleasă. Cota e o etichetă cu săgeată: săgeata atinge
@@ -1508,7 +1514,8 @@ curbă, deasupra cifrei apare simbolul arcului. Cota rămâne legată de formă 
 pornește singură. Fiecare
 piesă aleasă primește lățimea (dedesubt) și înălțimea (la dreapta) cutiei ei, legate de colțurile cutiei, deci o urmează la
 mutare, rotire și scalare; liniile stau la distanța liniei de cotă din Setări. Toate cotele noi intră într-un singur pas de
-anulare. O linie dreaptă primește doar lățimea sau doar înălțimea.
+anulare. O linie dreaptă primește doar lățimea sau doar înălțimea. O cotă care există deja (același fel, între aceleași puncte)
+nu se pune din nou: dacă piesele alese le au pe toate, nu se schimbă nimic, iar sfatul spune asta.
 
 Pusul: clic pe primul punct, clic pe al doilea, apoi duci linia de cotă unde vrei și dai al treilea clic; **Esc** renunță la
 cota începută. Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele
@@ -1543,6 +1550,12 @@ fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. Totul e
 unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă ambele capete legate de forme; unghiul și
 lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
+
+**Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
+scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
+și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează
+cotele** (doar paralele) le așază una după alta, de la formă în afară, la pasul liniilor de bază (două înălțimi de cifră),
+cea mai apropiată de formă rămânând pe loc. Fiecare e un pas de anulare.
 
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la

@@ -121,3 +121,35 @@ test('distanța din setări: la 25, lățimea are linia la y = 20 − 25 = −5'
   assert.deepEqual(l.linie, { d: -25 });
   assert.deepEqual(h.linie, { d: -25 });
 });
+
+test('10.4↑t (ADR 0331 §3): cotele care există deja (același fel, aceleași capete legate, în orice ordine) nu se pun din nou', () => {
+  const doc = document();
+  const prime = coteSelectie(doc, 0, ['i1'], 10, [], true);
+  assert.equal(prime.length, 2);
+  // A doua oară, pe aceeași piesă: nimic nou.
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, prime, true), []);
+  // Capetele în ordine inversă, cu altă linie: tot aceeași cotă.
+  const [l, h] = prime as [Cota, Cota];
+  const intoarsa: Cota = { ...l, id: 'c9', puncte: [l.puncte![1]!, l.puncte![0]!], linie: { d: 40 } };
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, [intoarsa], true).map((c) => c.fel), ['verticala']);
+  // Aceleași capete, alt fel (aliniată): nu e aceeași cotă.
+  const aliniata: Cota = { ...h, id: 'c9', fel: 'aliniata' };
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, [aliniata], true).map((c) => c.fel), ['orizontala', 'verticala']);
+  // Același element, alt loc: lățimea pe colțurile de sus (cutia 6 și 8), nu pe cele de jos (0 și 2), e altă cotă.
+  const cu = (a: NonNullable<Cota['puncte']>[number], i: number): NonNullable<Cota['puncte']>[number] =>
+    ({ ...a, legatura: { ...a.legatura!, loc: { fel: 'cutie', i } } });
+  const sus: Cota = { ...l, id: 'c9', puncte: [cu(l.puncte![0]!, 6), cu(l.puncte![1]!, 8)] };
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, [sus], true).map((c) => c.fel), ['orizontala', 'verticala']);
+  // O piesă cotată și una nu: doar a doua primește cote, cu id-uri după toate.
+  const doua = coteSelectie(doc, 0, ['i1', 'i2'], 10, prime, true);
+  assert.deepEqual(doua.map((c) => c.puncte?.[0]?.legatura?.instanta), ['i2', 'i2']);
+  assert.deepEqual(doua.map((c) => c.id), ['c3', 'c4']);
+});
+
+test('10.4↑t: cu capetele libere, aceleași puncte (la 1e-6 mm) înseamnă aceeași cotă; un capăt legat și unul liber, nu', () => {
+  const doc = document();
+  const libere = coteSelectie(doc, 0, ['i1'], 10, [], false);
+  assert.deepEqual(coteSelectie(doc, 0, ['i1'], 10, libere, false), []);
+  // Cele legate nu se potrivesc cu cele libere, deși stau în aceleași puncte.
+  assert.equal(coteSelectie(doc, 0, ['i1'], 10, libere, true).length, 2);
+});
