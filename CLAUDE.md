@@ -3127,6 +3127,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 10.12.2026, dimineața: **VisionPsy2 (modelul de viziune al Tether / QVAC, 490M și 850M), nu acum** („ok, atunci nu ne
+  batem capul cu asta acum”, după cercetarea cerută de owner). Motivele: licența (Apache 2.0, dar README-ul adaugă „for
+  research and educational purposes”), româna netestată, nicio cale oficială în browser (fără ONNX; un runtime
+  WebAssembly ar cere `wasm-unsafe-eval` în CSP și o descărcare de ~0,5–0,7 GB), cifrele doar ale producătorului; AI-ul
+  rămâne „mai târziu” (BRIEF §5). Se poate relua cu o sondă locală, pe imaginile noastre, cu `huggingface.co` permis.
 - 10.12.2026, dimineața (unirile 195–199 din cloud): **cotele 10.4↑t, u, v, w și x, unite în `main`**, fiecare pe
   porțile liniei (diferența față de commit-ul probat, doar documente); 194–199 pe test (`c361112a`, `b684c677`,
   `3150dc96`), probele de fum bune. Cu ele, din ADR 0331 au rămas doar părțile lui §4 care ating documentul (v44), care
