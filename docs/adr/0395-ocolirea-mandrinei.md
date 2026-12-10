@@ -123,3 +123,79 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
   ADR 0392), X e față de lungimea cea mai mică. Calculul, pur, în `src/ui/propuneriColiziune.ts`; programul nu se schimbă.
   Probele întâi: pe hârtie (`coliziune.propuneri.test.ts`) și în fereastră (`coliziune.export.spec.ts`: 6 mm la mandrină, 24
   la motor; `coliziune.relief.spec.ts`). Otrăvurile `21.D-a.py`, 10 / 10, plus martorul.
+- **21.D↑b** (10.12): **oracolul întâi, apoi ocolirea pură, fără interfață.**
+  - **Oracolul** (`test/oracles/ocolire.ts`, fără importuri din `src/`, doar oracolele coliziunii și simulării) primește
+    perechile (programul de azi, programul ocolit) și judecă cele cinci invariante din §2: atingerile, pe judecata lui;
+    z′ ≥ z, pe drumul XY de azi; mușcătura pe lemnul lăsat, nu mai mult decât pasul; rapidele prin lemnul lăsat; programul
+    neschimbat unde nu atingea.
+  - **Mușcătura e a mutării întregi**, ca în oracolul reliefului: lemnul de dinaintea mutării de azi, nu al bucății de dinainte.
+    Altfel o plonjare de 6 mm în lemnul lăsat, tăiată în bucăți de 1 mm, ar mușca „doar” câte 1 mm. Mutările doar pe Z dintr-un
+    loc, la rând, sunt o singură mutare, ca două coborâri de câte 3 să nu facă împreună 6.
+  - **O rapidă se judecă pe lemnul de acum:** orice lemn atins e o greșeală. Judecată pe lemnul de dinaintea grupului, rapida
+    care urcă din gaura tăiată chiar de coborârea dinainte ar fi părut că mușcă (găsit de proba coborârii întoarse).
+  - **Ocolirea** (`src/sim/ocolire.ts`) folosește bucățile și lipsa judecății (`lipsaPeBucata`, scoasă din `coliziune.ts`, cu
+    judecata neschimbată). Parcurge programul pe două câmpuri: lemnul ocolit și lemnul de azi. L_p (§2.3) se socotește doar pe
+    celulele unde ocolirea a lăsat lemn: o margine de jos a mușcăturii, exactă la freza plată.
+  - **Forma programului ocolit:**
+    - o coborâre ridicată se scrie dreaptă, cu avansul de plonjare al operației;
+    - două bucăți ridicate diferit se leagă pe Z;
+    - o rapidă de sub față care ar atinge sau ar trece prin lemnul lăsat urcă la Z sigur;
+    - un arc pe o operație ocolită se refuză, cu motiv.
+  - **Rezultatul:** programul, locurile (freza, operația, elementul, părțile, ridicarea cea mai mare, X, Y, lungimea XY
+    ridicată) și fereastra.
+  - **Rejudecarea** pe aceeași fereastră (`fereastra`, câmp nou, opțional, al cererii judecății) găsește atingeri de cel mult
+    1e-6 mm.
+  - **Cazurile pe hârtie** (`ocolire.test.ts`):
+    - plonjarea la −30 urcă la −24;
+    - valea îngustă (panta 3) urcă cu 6 doar pe ultima treaptă; valea largă rămâne aceeași;
+    - buzunarul adânc: ultima trecere, întreagă;
+    - degroșarea ridicată și finisarea cu bila urcă amândouă cu 6;
+    - regula pasului: finisarea cu o freză lungă, după degroșarea ridicată cu 6, urcă cu 3 (fără ea, oracolul vede o mușcătură
+      de 6);
+    - rapida rescrisă, și când doar mușcătura o cere (freza următoare, cu L 40, nu atinge);
+    - coborârea întoarsă în același loc după o mutare în XY: lemnul e cel de dinaintea ei, nu al primei coborâri de acolo.
+  - **Grila oracolului e cea a aplicației (0,25 mm).** La 0,5 mm, discul mai mare al oracolului vede pe pereții cu panta 3 o
+    atingere de 0,42 mm. Toleranța atingerii în probele ocolirii e 0,1 mm (marginea discretizării, ~3 · 0,0625).
+  - **Otrăvurile** `21.D-b.py`: 26 / 26 (B09 și B16 scăpaseră întâi: rapida prin lemnul lăsat fără nicio atingere și coborârea
+    întoarsă în același loc; prinse de cele două probe noi, iar C10, de proba rapidei pe lemnul de acum), plus martorul.
+    Ancorele A06–A08 și A14–A16 din `21.A-a.py` s-au mutat pe codul judecății (lipsa pe bucată, fereastra, pragul); lista ei,
+    rulată din nou: 22 / 22.
+- **21.D↑c-1** (10.12): **„Ocolește (lasă lemn)” în export.**
+  - **Cererea** exportului poartă `ocolire`: atingerile văzute când omul a apăsat butonul, așa cum le-a primit. Contează doar
+    dacă sunt exact cele calculate acum și dacă una e pe relief sau pe model. Atunci workerul CAM ocolește finisarea și
+    degroșarea documentului (pasul operației, avansul de plonjare al frezei ei) și judecă din nou programul ocolit, pe
+    fereastra ocolirii.
+  - **După ocolire:**
+    - o atingere 3D rămasă (peste 1e-6) oprește exportul, cu motiv (o greșeală a ocolirii, nu a omului);
+    - atingerile 2D rămase vin înapoi ca refuz cu `ocolita`, confirmabile pe lista lor nouă, cu ocolirea tot cerută.
+  - **Ce se scrie:** programul ocolit. Simularea, rezumatul și proba urechilor sunt ale lui.
+  - **Antetul:** `(ocolire: N locuri, cel mult X mm)`, după ieșirea confirmată, cu pluralul limbii (1 loc, 20 de locuri) și
+    ridicarea cu 3 zecimale. Un post fără comentarii o refuză, ca pe ieșire. Cu fișiere pe freză, fiecare fișier poartă linia
+    întregului program.
+  - **Fereastra:**
+    - butonul „Ocolește (lasă lemn)” apare sub o atingere pe relief sau pe model;
+    - în Rezultat, „Locurile ocolite”: un rând pe freză, operație și element, cu ce atingea (sau pasul pe lemnul lăsat), cât
+      urcă, unde și pe cât drum, cu „Du-mă la …”;
+    - „Du-mă la …” găsește și finisarea sau degroșarea reliefului: numele operației se caută și printre rândurile lor, nu
+      doar printre operațiile 2D. Tot așa și butonul de sub o atingere (din 21.A↑c-1), care pe relief lipsea;
+    - textul refuzului 3D o numește.
+  - **Probele, scrise întâi:**
+    - `ocolire.export.test.ts` (4), pe o cupolă de relief finisată cu bila (L 3), cu un buzunar adânc alături: programul
+      exportat (antetul, ridicările) judecat de oracolul independent față de exportul fără judecată; o listă alta; 2D și 3D
+      pe aceeași foaie; fără ocolire, refuzul de dinainte;
+    - `post.grbl.test.ts`: linia din antet (pluralul, ordinea, refuzurile);
+    - `coliziune.relief.spec.ts`: butonul, fișierul descărcat, locurile, „Du-mă la …” pe finisare.
+  - **Otrăvurile** `21.D-c.py`: 13 / 13, plus martorul.
+- **21.D↑c-2** (10.12): **vederea 3D și raportul foilor, după un export ocolit.**
+  - **Exportul** dă, cu locurile ocolite, și programul scris (`ocolit`: foaia și mutările simulării, aceleași pe care le
+    simulează Rezultatul). Aplicația îl ține cu documentul și foaia cererii și îl dă mai departe doar cât acestea rămân aceleași
+    (același obiect): o schimbare a documentului îl scoate din joc, fără altă regulă.
+  - **„Tăiat” din vederea 3D**, pe foaie, simulează acel program în locul celui al documentului (un dop, ca înainte), deci arată
+    lemnul lăsat, și o spune: „„Tăiat” arată programul exportat, ocolit în N locuri…”. Programul vederii are și supracursa
+    exportului (diferă doar sub fața de jos a foii). Un export ocolit venit după simulare o face „veche”, cu „Simulează din nou”.
+  - **Raportul foilor** pune pe foaia exportată (sau pe grupul ei de foi identice) o **„Atenție”**, nu o greșeală: foaia,
+    câte locuri, ridicarea cea mai mare, cu trei zecimale, ca în antet (cu două, „cel mult” ar putea spune mai puțin).
+  - **Probele:** `coliziune.relief.spec.ts` (după „Ocolește”, nota raportului și cea a vederii, cu numărul locurilor și
+    ridicarea din Rezultat) și `ocolire.vedere.test.ts` (ridicarea cea mai mare, în orice ordine a locurilor; foaia și
+    mutările simulării neschimbate). Otrăvurile `21.D-c2.py`: 7 / 7 (F04 o prinde doar proba unitară: în browser, locurile au
+    aceeași ridicare), plus martorul.

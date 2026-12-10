@@ -248,7 +248,23 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   mandrinei și a motorului) și cât de lung ar trebui tăișul (a cozii), rotunjite în sus la 0,1 mm.
 - **21.C↑e** (10.12): urechile feliilor (ADR 0394, întrebarea 7, a): degroșarea și finisarea feliei ocolesc un culoar de la
   fiecare ureche spre foaia întreagă, deci urechile au 2 mm; placa 21 fără bandă. Otrăvurile `21.C-e.py`, 14 / 14, plus martorul (E06 și E09 scăpaseră întâi: urechile în perechi opuse ascundeau culoarul întors, iar segmentele scurte ale CAM-ului, distanța judecată după capete; prinse de felia cu adâncitură și de proba pe hârtie a distanței).
-- **Urmează:** 21.D↑b–d (ocolirea mandrinei).
+- **21.D↑b** (10.12): oracolul ocolirii întâi (`test/oracles/ocolire.ts`, cele cinci invariante din §2, pe perechea azi /
+  ocolit), apoi ocolirea pură (`src/sim/ocolire.ts`), fără interfață. **Mușcătura e a mutării întregi**, pe lemnul de dinaintea
+  ei: socotită pe bucată, o plonjare de 6 în lemnul lăsat, tăiată în bucăți de 1, ar fi mușcat „doar” 1. **Grila oracolului e a
+  aplicației (0,25):** la 0,5, discul mai mare vede pe pereții cu panta 3 o atingere de 0,42 care nu e. Programul ocolit se
+  rejudecă pe fereastra ocolirii (`fereastra` în cererea judecății). Otrăvurile `21.D-b.py`, 26 / 26 (B09 și B16 scăpaseră întâi: rapida prin lemnul lăsat fără nicio atingere și coborârea întoarsă în același loc; prinse de cele două probe noi, iar C10, de proba rapidei pe lemnul de acum), plus martorul.
+- **21.D↑c-1** (10.12): „Ocolește (lasă lemn)” în fereastra exportului. **Ocolirea se face doar pe exact atingerile văzute**
+  (cererea le poartă; altă listă, refuzul de dinainte), iar programul ocolit se judecă din nou: o atingere 3D rămasă oprește
+  exportul, cele 2D rămase se confirmă pe lista lor nouă. Antetul: `(ocolire: N locuri, cel mult X mm)`. **„Du-mă la …” pe
+  rândurile reliefului:** acestea nu sunt printre operațiile 2D ale ferestrei (`dupaCheie`), deci numele se caută și în
+  `finisareDupaCheie` (`numeOperatie`); sub atingerea din 21.A↑c-1, butonul lipsea pe relief. Otrăvurile `21.D-c.py`,
+  13 / 13, plus martorul.
+- **21.D↑c-2** (10.12): după un export ocolit, „Tăiat” din vederea 3D simulează programul scris, iar raportul foilor pune o
+  „Atenție” pe foaia exportată, doar cât documentul și foaia sunt cele ale exportului (același obiect, ținut în `App`).
+  **Programul vederii nu se recalculează:** e chiar cel al exportului (`ocolit`, cu supracursa lui); un program al documentului
+  ar avea alte atingeri (fără supracursă), deci lista ocolirii n-ar mai fi aceeași. Otrăvurile `21.D-c2.py`, 7 / 7,
+  plus martorul (F04, ridicarea cea mai mică, o prinde doar proba unitară: în browser, locurile au aceeași ridicare).
+- **Urmează:** 21.D↑d (placa: o vale îngustă tăiată cu o freză scoasă scurt, lemnul lăsat prezis de oracol și măsurat).
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 

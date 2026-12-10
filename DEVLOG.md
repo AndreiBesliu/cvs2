@@ -20889,3 +20889,40 @@ porni. Mișcă mașina, deci întâi oracolul cu invariantele din ADR, apoi codu
 - Conturul feliei are patru urechi la locuri alese; degroșarea și finisarea feliei le ocolesc ca pe un culoar spre foaia
   întreagă, deci urechile au 2 mm (placa 21 nu mai cere bandă). Fără felie, programele de azi, octet cu octet.
 - Probele întâi (oracolul 3D, hârtia, stiva față de feliile fără urechi); otrăvurile 14 / 14, plus martorul (E06 și E09 scăpaseră; prinse după probele noi).
+
+## 2026-12-10 — 21.D↑b: oracolul ocolirii, apoi ocolirea pură (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 17:47. **Completed:** 10.12 18:40.
+
+- Oracolul independent (`test/oracles/ocolire.ts`): cele cinci invariante din ADR 0395 §2, pe perechea (azi, ocolit); mușcătura
+  a mutării întregi, ca în oracolul reliefului.
+- Ocolirea pură (`src/sim/ocolire.ts`): fiecare bucată urcă cu max(lipsa, regula pasului), rotunjit în sus la 0,001 mm, pe
+  lemnul ocolit și pe cel de azi; rejudecată pe aceeași fereastră, nu mai atinge. Fără interfață (21.D↑c).
+- Probele întâi (oracolul pe hârtie, 10; ocolirea, 12); otrăvurile `21.D-b.py`, 26 / 26 (B09 și B16 scăpaseră întâi: rapida prin lemnul lăsat fără nicio atingere și coborârea întoarsă în același loc; prinse de cele două probe noi, iar C10, de proba rapidei pe lemnul de acum), plus martorul.
+
+## 2026-12-10 — 21.D↑c-1: „Ocolește (lasă lemn)” în export (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 18:40. **Completed:** 10.12 19:24.
+
+- În fereastra exportului, sub o atingere pe relief sau pe model, „Ocolește (lasă lemn)”: workerul CAM ocolește doar pe exact
+  atingerile văzute, judecă din nou programul ocolit și îl scrie, cu `(ocolire: N locuri, cel mult X mm)` în antet; cele 2D
+  rămase se confirmă ca până acum. În Rezultat, „Locurile ocolite”, cu „Du-mă la …” (și pe rândurile reliefului).
+- Probele întâi (exportul judecat de oracolul independent, 4; antetul, 2; fereastra, e2e); otrăvurile `21.D-c.py`,
+  13 / 13, plus martorul. Mărimea: împreună cu 21.D↑c-2, mai jos.
+
+## 2026-12-10 — 21.D↑c-2: vederea 3D și raportul foilor, după un export ocolit (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 19:24. **Completed:** 10.12 19:44.
+
+- După un export ocolit, cât documentul rămâne cel exportat: „Tăiat” din vederea 3D simulează programul scris (lemnul lăsat se
+  vede, iar vederea o spune), iar raportul foilor pune o „Atenție” pe foaia exportată.
+- Probele: `coliziune.relief.spec.ts` și `ocolire.vedere.test.ts`; otrăvurile `21.D-c2.py`, 7 / 7 (F04, ridicarea cea mai mică, scăpase în browser: locurile probei au aceeași ridicare; o prinde proba unitară nouă, `ocolire.vedere.test.ts`), plus martorul. Mărimea, cu 21.D↑c-1: pornirea 116,1 → 116,2 kB (cu ușa și cu Atelierul 123,2 / 125), totalul 1 149,0 → 1 153,4 / 1 200 kB (poarta locală pe `35f7ecba9`).
