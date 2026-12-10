@@ -5473,6 +5473,10 @@
       "ro": "Instanțele fonturilor variabile, aduse din etapa 7",
       "en": "Variable font instances, brought forward from stage 7"
     },
+    "c00da358bbfb093c": {
+      "ro": "**„Aliniază cotele” și „Depărtează cotele”** (ADR 0331 §3, al doilea și al treilea punct). În unealta Cote, Shift + clic adaugă o cotă la cele alese sau o scoate; prima e referința. Cât sunt alese cel puțin două, panoul cotei are cele două butoane (abatere de la ADR: în panou, nu în meniul de clic dreapta): Aliniază dă tuturor distanța liniei primei; Depărtează (doar paralele) le pune de la formă în afară, la pasul liniilor de bază, cea mai apropiată rămânând pe loc. Câte un pas de anulare. Calculul pur în `src/model/coteOrdine.ts`; alegerea în `src/ui/coteVedere.ts` (`comutaCota`). Manualul, în ambele limbi. **Probele:** `cote.ordine.test.ts` (6), `cote.alese.test.ts` (1), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4u.py`. **Mărimea:** în bucata cotelor și în panou; pornirea neatinsă.",
+      "en": "**“Align dimensions” and “Space dimensions”** (ADR 0331 §3, second and third points). In the Dimensions tool, Shift + click adds a dimension to the selection or removes it; the first is the reference. While at least two are selected, the dimension panel has the two buttons (a departure from the ADR: in the panel, not in the right-click menu): Align gives them all the first one's line distance; Space (parallel ones only) places them from the shape outwards, at the baseline step, the nearest one staying put. One undo step each. The pure calculation in `src/model/coteOrdine.ts`; the selection in `src/ui/coteVedere.ts` (`comutaCota`). The manual, in both languages. **Tests:** `cote.ordine.test.ts` (6), `cote.alese.test.ts` (1), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4u.py`. **Size:** in the dimensions chunk and the panel; startup untouched."
+    },
     "c040828fb099c23d": {
       "ro": "3.Tp (piesele pe file)",
       "en": "3.Tp (the parts on tabs)"
@@ -6772,6 +6776,10 @@
     "f133141041811be7": {
       "ro": "Rândul teșirii în fereastra exportului",
       "en": "The chamfer row in the export window"
+    },
+    "f1665983eb1acad8": {
+      "ro": "„Aliniază cotele” și „Depărtează cotele”",
+      "en": "“Align dimensions” and “Space dimensions”"
     },
     "f173f93fbaa5e4d8": {
       "ro": "Extensiile, stările de lângă drumul bun",

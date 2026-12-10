@@ -68,6 +68,16 @@ export function PanouCota({ cota, doarCitire, virgula }: { readonly cota: CotaPa
   return (
     <section className="prop-cota" data-testid="panou-cota" data-cota={cota.id}>
       <h3>{t('prop.cota')}</h3>
+      {cota.alese > 1 ? (
+        // Mai multe cote alese, cu Shift + clic (ADR 0331 §3, felia 10.4↑u): aceasta e referința.
+        <div className="prop-cota-butoane" data-testid="cota-ordine">
+          <p className="prop-nota">{t('prop.cota.alese', { n: cota.alese })}</p>
+          <button type="button" data-buton="cota-aliniaza" disabled={doarCitire} {...(oprit ? { title: oprit } : {})}
+            onClick={() => { spune(cota.actiuni.aliniaza()); }}>{t('prop.cota.aliniaza')}</button>
+          <button type="button" data-buton="cota-departeaza" disabled={doarCitire} {...(oprit ? { title: oprit } : {})}
+            onClick={() => { spune(cota.actiuni.departeaza()); }}>{t('prop.cota.departeaza')}</button>
+        </div>
+      ) : null}
       <dl>
         {rand(t('prop.cota.felul'), FELURI.has(cota.fel) ? t(`editare.cote.felul.${cota.fel}` as CheieSimpla) : cota.fel)}
         {rand(t('prop.cota.valoarea'), (

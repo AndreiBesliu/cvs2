@@ -1532,6 +1532,12 @@ unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aib
 lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
+**Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
+scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
+și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează
+cotele** (doar paralele) le așază una după alta, de la formă în afară, la pasul liniilor de bază (două înălțimi de cifră),
+cea mai apropiată de formă rămânând pe loc. Fiecare e un pas de anulare.
+
 **Toleranța** (în panoul cotei alese): **Fără** (implicit), **Simetrică (±)**, cu abaterea ei (implicit 0,1), sau **Cu abateri
 (+ / −)**: abaterea de sus și cea de jos, cu semnul lor (cea de sus nu poate fi sub cea de jos). Abaterile sunt în mm (la
 unghi, în grade), cel mult 100, și se scriu după cifră, în unitatea și cu zecimalele cifrelor din Setări: „100 ±0,1”,

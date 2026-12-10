@@ -1583,6 +1583,12 @@ shapes; angle and length dimensions do not change the drawing yet, and a slanted
 stretch it: the reason shows under the field. After Enter, the dimension is an ordinary one again: it does not hold the
 drawing at that value when something else moves it.
 
+**Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
+the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
+buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its
+points as the first one, and **Space dimensions** (parallel ones only) places them one after another, from the shape
+outwards, at the baseline step (two figure heights), the one nearest the shape staying put. Each is one undo step.
+
 **Tolerance** (in the panel of the selected dimension): **None** (the default), **Symmetric (±)**, with its deviation (0.1 by
 default), or **With deviations (+ / −)**: the upper and the lower deviation, with their signs (the upper one cannot be below
 the lower one). The deviations are in mm (for an angle, in degrees), at most 100, and are written after the figure, in the

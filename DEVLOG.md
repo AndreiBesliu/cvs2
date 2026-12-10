@@ -20610,3 +20610,11 @@ căzând pe o otravă.”
 
 - §3 împărțit în trei felii; prima: cotele existente (același fel, aceleași capete) nu se pun din nou; mesajul lor.
 - Probele întâi: `cote.selectie.test.ts` (+2, căzute pe codul dinainte), `cote.serie.spec.ts` (+1).
+
+## 2026-12-10 — Linia cotelor: 10.4↑u, „Aliniază cotele” și „Depărtează cotele” (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „…apoi §3. Un singur commit raportat pe felie, cu porțile verzi.”
+**Started:** 10.12, 02:00.
+
+- Mai multe cote alese (Shift + clic, `comutaCota`); butoanele în panoul cotei; calculul pur în `coteOrdine.ts`.
+- Probele întâi: `cote.ordine.test.ts` (6), `cote.alese.test.ts` (1), `cote.serie.spec.ts` (+1).

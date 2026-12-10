@@ -50,7 +50,8 @@
   stroke: var(--rosu);
 }
 
-.cota-aleasa line {
+.cota-aleasa line,
+.cota-aleasa-alta line {
   stroke-width: 2;
 }
 
