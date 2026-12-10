@@ -20636,3 +20636,10 @@ vigoare).
 
 - `mutariCifre` (pur) și `mutare` în `desenCota`; pe pânză și în export (5a). Corpusul exportului 2D, identic.
 - Probele întâi: `cote.cifre.test.ts` (9), `cote.export.test.ts` (+1), `cote.serie.spec.ts` (+1).
+
+## 2026-12-10 — Linia cotelor: 10.4↑w, numele felului în fața sfatului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală (ADR 0331, recomandările 1a–5a; §6 după §3 și §5).
+**Started:** 10.12, 03:00.
+
+- „{nume}: {sfat}”; numele în `editare.cote.nume.*`. Proba `cote.serie.spec.ts` (+1).

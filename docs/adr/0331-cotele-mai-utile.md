@@ -221,3 +221,11 @@ corpusul exportului 2D iese identic.
 
 Probele: `test/unit/cote.cifre.test.ts` (7), `test/unit/cote.export.test.ts` (+1), `test/e2e/cote.serie.spec.ts` (+1).
 Otrăvurile: `test/otravuri/10.4v.py`. Cu ea, §3 e întreg.
+
+## Felia 10.4↑w (10.12): numele felului, în fața sfatului (§6)
+
+Varianta a doua a lui §6: bara uneltei nu mai are loc la 1280 px cu fontul lat (proba barei, `cote.bara.spec.ts`), deci
+numele felului ales stă la începutul sfatului, „{nume}: {sfat}” (`editare.cote.sfat.cu-nume`, numele în
+`editare.cote.nume.*`, aceleași ca în titlurile butoanelor). Un motiv (un refuz, „Între foi…”) se arată cum e.
+
+Proba: `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile: `test/otravuri/10.4w.py`.
