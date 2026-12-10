@@ -66,7 +66,8 @@ stilul cotelor de pe pânză (12 px). Stratul vine cu bucata editării, nu în p
 ### §4. Cotele de poziție (ordinate) și „Cotează găurile”
 
 Felul nou „Poziție” (`fel: 'pozitie'`): un punct legat, axa (X sau Y) și zero, care e originea foii (implicit) sau un punct
-ales al foii. Se desenează ca o linie de extensie cu cifra la capăt, fără linie de cotă. În DXF iese ca DIMENSION ordinate
+ales al foii. Zero-ul ales e **al doilea punct al cotei** (`puncte: [punct, zero]`), nu un câmp separat: se leagă de o formă
+ca orice ancoră și urmează forma la fel; fără al doilea punct, zero e originea foii (răspunsul 4a). Se desenează ca o linie de extensie cu cifra la capăt, fără linie de cotă. În DXF iese ca DIMENSION ordinate
 (felul 6), ca linii și cifre în celelalte.
 
 „Cotează găurile”, în meniul de clic dreapta, pe cercurile alese: X și Y ale fiecărui centru, cu liniile la pas, fără
