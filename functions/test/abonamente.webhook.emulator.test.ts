@@ -104,6 +104,7 @@ test('plata reușită (checkout): abonamentul citit din Stripe, scris în cont, 
   const c = await cont();
   assert.deepEqual(c['abonament'], {
     nivel: 'pro', perioada: 'an', stare: 'active', perioadaDe: Timestamp.fromMillis(t - ZI_MS), perioadaPana: Timestamp.fromMillis(t + 364 * ZI_MS), anulatLaCapat: false,
+    reducere: null,
   });
   assert.deepEqual(c['stripe'], { client: 'cus_om', abonament: 'sub_1' });
   assert.equal(c['drept'].plan, 'abonament');
@@ -332,4 +333,31 @@ test('alt abonament nu se caută decât la încheierea celui ținut: nici pentru
   const r = await trimite(eveniment('evt_v', 'customer.subscription.deleted', { id: 'sub_vechi', customer: 'cus_om' }), s);
   assert.match(r.corp, /"alt-abonament"/);
   assert.equal(s.citiri - inainte, 2, 'unul vechi: el și cel ținut, fără lista clientului');
+});
+
+test('reducerea de pe abonament (felia 29.A↑f-6): cuponul unei reduceri din catalog se ține ca id-ul ei; unul străin, „?”; scoasă, nimic', async () => {
+  const cu: Catalog = {
+    ...CATALOG,
+    reduceri: [{
+      id: 'atelier20', cod: 'ATELIER20', fel: 'procent', valoare: 20, durata: { fel: 'luni', luni: 3 }, niveluri: [], pana: null,
+      maxFolosiri: null, activa: true, stripeCupon: 'cupon_a20', stripeCod: 'promo_a20',
+    }],
+  };
+  await db.doc('abonamente/catalog').set(cu);
+  const s = new StripeFals();
+  s.abonamente.set('sub_1', sub({ cupon: 'cupon_a20' }));
+  await trimite(checkout(), s);
+  assert.equal((await cont())['abonament'].reducere, 'atelier20');
+  s.abonamente.set('sub_1', sub({ cupon: 'cupon_de_mana' }));
+  await trimite(eveniment('evt_u1', 'customer.subscription.updated', { id: 'sub_1', customer: 'cus_om' }), s);
+  assert.equal((await cont())['abonament'].reducere, '?');
+  s.abonamente.set('sub_1', sub({ cupon: null }));
+  await trimite(eveniment('evt_u2', 'customer.subscription.updated', { id: 'sub_1', customer: 'cus_om' }), s);
+  assert.equal((await cont())['abonament'].reducere, null);
+  // Câmpul cerut de un port care nu-l dă deloc (lipsă, nu null): tot fără reducere, nu o reducere rămasă de dinainte.
+  s.abonamente.set('sub_1', sub({ cupon: 'cupon_a20' }));
+  await trimite(eveniment('evt_u3', 'customer.subscription.updated', { id: 'sub_1', customer: 'cus_om' }), s);
+  s.abonamente.set('sub_1', sub());
+  await trimite(eveniment('evt_u4', 'customer.subscription.updated', { id: 'sub_1', customer: 'cus_om' }), s);
+  assert.equal((await cont())['abonament'].reducere, null);
 });
