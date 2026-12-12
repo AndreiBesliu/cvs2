@@ -156,7 +156,8 @@ implicitele, iar „Înapoi la implicit” compară textele lor, deci butonul r�
 (cheile în ordinea implicitelor), cu proba unitară care cere fiecare grup „la implicit” după citire.
 
 Probele: `test/unit/cote.raport.note.test.ts` (4, pe hârtie), `test/unit/cote.setari.test.ts` și
-`test/e2e/cote.raport.note.spec.ts` (3). Otrăvurile: `test/otravuri/10.4z5.py`.
+`test/e2e/cote.raport.note.spec.ts` (4). Otrăvurile: `test/otravuri/10.4z5.py`, 11 / 11 (L08 după proba cu cotele
+bifate și notele nu).
 
 ## Mărimea
 
