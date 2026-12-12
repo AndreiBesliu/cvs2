@@ -20821,3 +20821,21 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   stocarea locală și în baza extensiei.
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
+
+## 2026-12-12 — Felia 28.1↑f-2: clicul dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „o probă a lui 28.1↑f a căzut în completul stivei de deasupra (unirea 213, rularea
+48998689797, încercarea 1) […] Caut-o la rădăcină. […] Fă reparația ca felie, cu proba care cade pe codul de acum, doar în
+probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit raportat, cu porțile verzi.” **Started:** 12.12,
+17:52. **Completed:** 12.12, 19:00.
+
+- **Căderea:** `atelier.potrivire.spec.ts:120`, telefonul, cu fontul lat: meniul n-a apărut după un punct găsit „pe pânză”.
+- **Nereprodusă local:** Chromium 40 / 40 sub încărcare (12 lucrători), Edge 30 / 30 (10 lucrători), procesorul încetinit de
+  8 ori 20 / 20. Ipoteza barei selecției (ascunsă 0,3 s după o selecție nouă) infirmată: învelișul ei rămâne lovibil, deci
+  punctele de sub ea nu se iau oricum; proba scrisă pentru ea trecea și fără reparație, deci a plecat.
+- **Reparația, doar în probe:** `clicDreaptaPePanza` (toate cele patru clicuri dreapta ale fișierului): animațiile paginii
+  așteptate, punctul căutat și verificat chiar înaintea clicului, iar căderea spune cine a primit `contextmenu` (pânza, deci
+  aplicația; altceva, deci punctul). Nu e o probă care cade pe codul de acum: căderea nu s-a putut forța; următoarea, dacă
+  vine, se explică singură.
+- **Otrăvurile** (`test/otravuri/28.1f-2.py`, într-o clonă): 2 / 2 prinse, cu mesajul „contextmenu: CANVAS.panza”.
+
