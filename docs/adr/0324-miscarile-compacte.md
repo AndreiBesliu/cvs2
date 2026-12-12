@@ -215,6 +215,9 @@ nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
   foaie, tăișul, mutările simulării, coliziunea, rezumatul și timpii, cronologia animației, șirurile traseului (și în buget),
   elementul de sub cursor, împachetarea și clona cu transferul.
 - **Otrăvurile:** `test/otravuri/18.1h11.py`, 18 / 18, martorul a scăpat. **Mărimea:** pornirea +0, totalul +1,0 kB.
+- **Paza nucleului simulării** (`simulare.unghi.test.ts`: din IR, nucleul importă doar tipuri, ca nicio funcție de acolo să nu-i
+  ocolească trigonometria) a căzut în CI pe desfacere: `src/sim/coliziune.ts` și `src/sim/program.ts` importă `desfa`. Paza o
+  permite acum doar pe ea, cât `src/ir/blocuri.ts` nu cheamă `Math` și din IR importă doar tipuri (amândouă verificate pe sursă).
 
 ## Implementarea 2a, felia 18.1↑h-12 (relieful scrie blocuri)
 

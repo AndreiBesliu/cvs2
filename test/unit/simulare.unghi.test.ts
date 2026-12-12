@@ -86,11 +86,17 @@ test('din IR, nucleul importă doar tipuri: o funcție de acolo (baleiajArc, cu 
   const dosar = new URL('../../src/sim/', import.meta.url);
   const importuri = /^\s*import\s+(type\s+)?[^;]*?from\s+'(\.\.\/ir\/[^']+)'/gm;
   let vazute = 0;
+  // Desfacerea blocurilor de tăieri (ADR 0324, felia 18.1↑h-11) e singura valoare permisă: doar mută numere dintr-un tablou în
+  // obiecte, deci nu poate ocoli trigonometria. Rămâne permisă cât sursa ei nu cheamă `Math` și din IR importă doar tipuri.
+  const BLOCURI = '../ir/blocuri.ts';
+  const blocuri = readFileSync(new URL(BLOCURI, dosar), 'utf8');
+  assert.ok(!/\bMath\./.test(blocuri), `${BLOCURI} cheamă Math: nu mai poate fi importat de nucleu`);
+  for (const m of blocuri.matchAll(/^\s*import\s+(type\s+)?[^;]*?from\s+'([^']+)'/gm)) assert.ok(m[1], `${BLOCURI}: importă o valoare din ${m[2]}`);
   // Animația (doar afișare) ia `baleiajArc` din IR; estimarea timpului importă și ea doar tipuri, deci rămâne în plasă.
   for (const f of readdirSync(dosar).filter((x) => x.endsWith('.ts') && x !== 'animatie.ts')) {
     for (const m of readFileSync(new URL(f, dosar), 'utf8').matchAll(importuri)) {
       vazute++;
-      assert.ok(m[1], `${f}: importă o valoare din ${m[2]}`);
+      assert.ok(m[1] || m[2] === BLOCURI, `${f}: importă o valoare din ${m[2]}`);
     }
   }
   assert.ok(vazute >= 3, `doar ${vazute} importuri din IR văzute: expresia nu mai prinde nimic?`);
