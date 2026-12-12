@@ -1,4 +1,4 @@
-# Lista de otrăvuri a feliei 20.1↑f-4a (zona din panou; ADR 0350, „Forma în document (20.1↑f-3)”), 12.12.2026, alese de autor.
+# Lista de otrăvuri a feliei 20.1↑f-4 (zona din panou; ADR 0350, „Forma în document (20.1↑f-3)”), 12.12.2026, alese de autor.
 # Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
