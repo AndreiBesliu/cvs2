@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { scrieCvs2 } from '../../src/app/fisierCvs2.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import { adauga, deschideMeniulContului } from '../e2e/ajutor-panza.ts';
@@ -66,6 +66,15 @@ const exact = (nume: string): RegExp => new RegExp(`^${nume.replace(/[.*+?^${}()
 const carton = (page: Page, nume: string) => fereastra(page).locator('[data-proiect]').filter({ has: page.locator('.proiect-nume', { hasText: exact(nume) }) });
 const dinCont = (page: Page) => page.getByTestId('proiecte-cont');
 const stare = (page: Page) => page.getByTestId('proiecte-stare');
+// Un lucru care nu trebuie să se întâmple (o fereastră adusă la cerere, o ștergere) nu se vede la prima privire:
+// numărul trebuie să rămână același o vreme, nu doar să fie așa în clipa întrebării.
+async function ramane(loc: Locator, n: number, ms = 2_000): Promise<void> {
+  const pana = Date.now() + ms;
+  while (Date.now() < pana) {
+    expect(await loc.count()).toBe(n);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
 
 async function deschideFereastra(page: Page): Promise<void> {
   await page.locator('[data-actiune="import.svg"]').focus();
@@ -356,14 +365,14 @@ test('pe telefon: proiectele din cont la pornire, proiectul adus doar de citit, 
     await expect(b).toHaveTitle('Proiect 1 (2) · CNC Vector Studio');
     // Pe o planșă plină, fereastra nu se mai deschide singură; proiectul din cont e doar de citit.
     await expect(b.getByTestId('proiect')).toHaveText('Pe telefon, un proiect din cont e doar de citit: îl schimbi pe calculator, iar de aici îl trimiți la mașină.', LENT);
-    await expect(fereastra(b)).toHaveCount(0);
+    await ramane(fereastra(b), 0);
     // Ștergerea e refuzată: dreptunghiul rămâne.
     const forme = b.getByTestId('lista-vectori').locator('button[data-instanta]');
     await expect(forme).toHaveCount(1);
-    await b.locator('[data-actiune="import.svg"]').focus();
-    await b.keyboard.press('Control+a');
+    await forme.first().click();
+    await expect(forme.first()).toHaveAttribute('aria-pressed', 'true');
     await b.keyboard.press('Delete');
-    await expect(forme).toHaveCount(1);
+    await ramane(forme, 1);
     // „Trimite la mașină”, de pe cartonașul proiectului filei: exportul cu butonul lui, apoi programul în Mașina.
     await b.locator('[data-actiune="import.svg"]').focus();
     await b.keyboard.press('Control+o');
