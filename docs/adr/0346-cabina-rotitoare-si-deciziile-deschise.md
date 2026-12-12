@@ -127,3 +127,40 @@ ce recomandari au ele”, spus în sesiunea principală și transmis liniei).
 
 - Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul.
 - Nu spune „stă pe” pentru piesele unui grup care stă jos (n-au nevoie): o piesă prinsă de bază nu primește rândul.
+
+## Construcțiile tale printre cele gata (felia 3.Yd)
+
+Decizia 4, implementată (Easy 3Draw 18.72.0), cu același cuvânt al owner-ului din 12.12.
+
+- **În motor**, regulile șabloanelor, fără stocare: `sablonNou(lista, nume, piese, idNou)` face din construcția aleasă un
+  șablon nou, la capătul listei (o listă nouă), cu fișierul din ADR 0344 (`constructieInFisier`) și primul nume liber printre
+  ale șabloanelor; refuzul spune de ce: fără nume, fără piese, peste 24 de șabloane (`SABLOANE_MAX`) sau peste 2 MB cu toatele
+  (`SABLOANE_OCTETI_MAX`). `curataSabloane(x, idNou)` citește ce era în stocare: doar intrările cu fișierul text, nevid, cel
+  mult cât un fișier de construcție, în ordine; un id lipsă, dublat sau prea lung primește unul nou, iar numele, primul liber;
+  de la primul care nu mai încape (24, 2 MB), restul rămân afară. Fișierul nu se citește la pornire: un șablon dintr-o
+  versiune mai nouă rămâne în listă, iar „Fă construcția” spune de ce nu se face.
+- **În atelier**, „Salvează ca șablon” (sub construcțiile din „Modelul”, oprit cât construcția n-are piese) pune construcția
+  aleasă în „Construcții gata”, în grupul „Ale mele” al listei „Felul”. Ales, un șablon n-are câmpuri: rândul de dedesubt
+  spune „O construcție a ta, cu N piese: se face cum ai salvat-o, fără câmpuri.”. „Fă construcția” îl pune ca pe cele gata (o
+  construcție nouă, după cele de acum, cu numele șablonului sau, luat, cu următorul), iar „Scoate din ale mele” îl șterge,
+  după „Sigur?” („Da, scoate”); construcțiile făcute din el rămân. Un șablon care nu se poate face (o versiune mai nouă, o
+  piesă necunoscută) are „Fă construcția” oprit și motivul fișierului, ca la „Deschide un fișier…”.
+- **Stocarea:** în `localStorage` (`atelier.sabloane.v1`, `{ v: 1, sabloane }`) și în baza extensiei (`atelier/sabloane`),
+  scrisă amânat (ca restul atelierului); la pornire, întâi cea locală, apoi cea din bază, fiecare trecută prin
+  `curataSabloane`. Nimic din aplicație: doar pachetul extensiei.
+
+### Probele (3.Yd)
+
+- Unitare, `test/unit/trenulet.sabloane.mele.test.ts` (5), scrise întâi: șablonul are fișierul din ADR 0344 și se citește
+  înapoi în aceleași piese; numele liber, cel gol refuzat, id-ul nou care nu ciocnește; fără piese, al 25-lea, trecerea de
+  2 MB; stocarea stricată (intrări fără fișier, ids dublate sau prea lungi, nume lipsă, un fișier prea lung sărit fără să
+  oprească restul); cele 24 și cei 2 MB.
+- În browser, `trenulet.sabloaneMele.spec.ts` (2): salvarea, grupul „Ale mele”, „Fă construcția” (aceleași piese, numele
+  următor), reîncărcarea, „Scoate din ale mele” cu „Sigur?”; un șablon dintr-o versiune mai nouă, cu „Fă construcția” oprit
+  și motivul. Pasul în engleză, în `trenulet.spec.ts`.
+
+### Ce nu face (3.Yd)
+
+- Nu redenumește un șablon și nu-i schimbă ordinea (se scoate și se pune din nou).
+- Nu face un șablon cu câmpuri: e o copie a construcției, nu una din parametri.
+- Nu-l trimite altcuiva: pentru asta e fișierul (ADR 0344).

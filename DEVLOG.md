@@ -20773,3 +20773,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   finite (`numarZecimal`).
 - Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
   rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Felia 3.Yd: construcțiile tale printre cele gata, „Salvează ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 14:25. **Completed:** 12.12 14:55.
+
+- **Motorul:** `sablonNou` și `curataSabloane` (cel mult 24 de șabloane, 2 MB împreună; stocarea citită cu îngăduință).
+- **Atelierul:** „Salvează ca șablon”, grupul „Ale mele” în „Felul”, „Fă construcția” și „Scoate din ale mele” (ro, en);
+  stocarea locală și în baza extensiei.
+- Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
+  `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.

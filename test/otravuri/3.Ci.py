@@ -79,7 +79,7 @@ o('A01', AT, '{ fel: "sasiu", deschis: false, valori: {', '{ fel: "sasiu", desch
 o('A02', AT, 'def: defCurenta(p.def.tip, { ...(STARE0 as unknown as Record<string, object>)[p.def.tip], ...p.def })', 'def: p.def', 'e2e', 'piesele nu mai sunt completate ca în editor (o roată din editor stă pe alt rând)')
 o('A03', AT, '{ de: ids[p.prins.de]!, a: p.prins.a,', '{ de: ids[0]!, a: p.prins.a,', 'e2e', 'toate piesele, legate de bază (legăturile stricate)')
 o('A04', AT, 'nume: Lego.numeLiber(constructii.map(numeC), g.nume), nr:', 'nume: g.nume, nr:', 'e2e', 'a doua construcție de același fel, cu același nume')
-o('A05', AT, '    constructii.push(c); treciPe(c);\n    toast(', '    constructii.push(c); dupaModel();\n    toast(', 'e2e', 'construcția nouă nu e aleasă')
+o('A05', AT, 'model: piese };\n    constructii.push(c); treciPe(c);\n    toast(', 'model: piese };\n    constructii.push(c); dupaModel();\n    toast(', 'e2e', 'construcția nouă nu e aleasă')
 o('A06', AT, 'tr`Între axe: ${fmt(c.ampatament!)} mm; între roțile de pe un ax: ${fmt(c.ecartament!)} mm.`', 'tr`Între axe: ${fmt(c.ecartament!)} mm; între roțile de pe un ax: ${fmt(c.ampatament!)} mm.`', 'e2e', 'cotele șasiului, inversate')
 o('A07', AT, '(c.raport === 1 ? tr(', '(c.raport === 0 ? tr(', 'e2e', 'la 1 : 1, „de 1 ori mai încet”')
 o('A08', AT, '(${c.trepte === 1 ? tr("o treaptă") : tr("două trepte")})', '(${c.trepte === 2 ? tr("o treaptă") : tr("două trepte")})', 'e2e', 'treptele, numărate greșit')
@@ -94,7 +94,7 @@ o('A16', AT, 'gata.fel = (ev.target as HTMLSelectElement).value; editorModel(); 
 o('A17', AT, '      $("#at-cg-info").innerHTML = infoGata();\n    };', '    };', 'e2e', 'un câmp schimbat nu schimbă ce iese pe hârtie')
 o('A18', AT, '${t || `Ø${fmt(+k)}`}', '${t || `Ø${k}`}', 'e2e', 'diametrele roților, cu punct în română')
 o('A19', AT, '    const blocGata = `<details class="model-gata" id="at-cg"${gata.deschis ? " open" : ""}>', '    const blocGata = `<details class="model-gata" id="at-cg">', 'e2e', 'panoul se strânge după fiecare schimbare din model')
-o('A20', AT, '    toast(tr`„${numeC(c)}” e în model.`);', '    toast(tr("Construcția e în model."));', 'e2e', 'mesajul nu spune construcția')
+o('A20', AT, 'model: piese };\n    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.`);', 'model: piese };\n    constructii.push(c); treciPe(c);\n    toast(tr("Construcția e în model."));', 'e2e', 'mesajul nu spune construcția')
 
 
 SETURI = {
