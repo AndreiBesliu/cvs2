@@ -469,3 +469,15 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     `deepEqual` pe 25 000 de octeți diferiți tipărește un diff care a umplut memoria (otrava I21).
   - **Culorile din 3D nu sunt cele ale scării:** lumina vederii 3D le înmulțește, iar pantele vin din triunghiurile plasei; scara
     exactă e a planșei.
+- **30.11: 19.1↑c–i unite în `main`** (unirea 108, `a30bf118`; documentul v37). **05.12: pauză pe relief** (owner-ul: „dar,
+  punem putin pauza la relief, vreau sa terminam intai cu restul”). **12.12: repornită** la „Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele”: 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din ADR 0324.
+- **12.12: 19.1↑j gata pe ramura `wip/19.1-relief2`**, cu `main` `39f1e923` adus: suprafața, volumul și greutatea, în panou
+  (ADR 0325 §7). Nucleul pur `src/relief/masura.ts`, densitățile `src/model/densitati.ts`, cererea `masura` a workerului,
+  blocul `MasuraReliefPanou.tsx`, densitatea scrisă în `cncvs2.relief-densitati`. Pornirea +0, totalul +2,0 kB (1 139,1 / 1 200).
+  Urmează 19.1↑k (fișa plăcii 19: piesa cântărită față de greutatea spusă), apoi ADR 0324.
+  - **Aria suprafeței din triunghiurile dintre centre se ia pe ambele diagonale:** pe una singură, suprafața are o direcție
+    preferată (alta pe grila oglindită); proba o cere pe grila oglindită și transpusă.
+  - **Pe grilă, vârful calotei e maximul celulelor, nu h:** cu centrul între celule, fața plăcii cade puțin sub h; o probă a
+    lemnului scos ia vârful din grilă.
+  - **`Math.max(...grila)` depășește stiva pe o grilă mare:** maximul se ia cu o buclă.
