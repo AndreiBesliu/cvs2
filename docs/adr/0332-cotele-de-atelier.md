@@ -101,7 +101,8 @@ aceeași adâncime). „Prin”: un profil, un buzunar sau o găurire scrise cel
 bifa e pornită. Sub pragul cifrelor (Setări › Cotele › Comportament), notele se ascund, ca cifrele cotelor.
 
 Probele: `test/unit/note.operatii.test.ts` (4, pe hârtie) și `test/e2e/note.operatii.spec.ts` (3, în română și în engleză).
-Otrăvurile: `test/otravuri/10.4z.py`. Bifa în raportul foilor (răspunsul 3a) rămâne pentru o felie următoare.
+Otrăvurile: `test/otravuri/10.4z.py`, 11 / 11 (N11, notele pornite implicit, scăpase cât proba „oprite” se uita înainte să
+fie pus stratul cotelor; proba deschide acum unealta Cote). Bifa în raportul foilor (răspunsul 3a) rămâne pentru o felie următoare.
 
 ## Mărimea
 
