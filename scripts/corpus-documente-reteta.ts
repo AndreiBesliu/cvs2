@@ -452,6 +452,13 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v43 pe ramură (ADR 0327, felia 19.1↑l; numărul rezervat la unire e v47): degroșarea și finisarea vazei cu podeaua la
+  // planul zero (`podea: 'plan-zero'`), cum le pune rolul „Relief 3D”; adâncimea scrisă rămâne marginea de jos.
+  43: (d) => {
+    const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
+    for (const o of vaza['operatii']) if (o['tip'] === 'degrosare' || o['tip'] === 'finisare') o[o['tip']]['podea'] = 'plan-zero';
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;
