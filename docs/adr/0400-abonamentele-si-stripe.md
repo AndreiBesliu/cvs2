@@ -756,7 +756,9 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   scos din catalog, își spune motivul lângă rând. **Cuponul străin** nu se ia: în catalog o reducere are un cod promoțional
   al nostru și condiții pe care cuponul nu le spune toate; se scrie ca reducere, de mână, apoi „Lasă”. **Un preț, un produs
   sau un cupon al nostru oprit în Stripe** nu se „ia” (catalogul ar pierde un nivel sau o reducere): se reface schimbând
-  catalogul (o sumă nouă face un preț nou). Alegeri ale liniei, la owner.
+  catalogul (o sumă nouă face un preț nou). **Hotărât de owner pe 12.12** („mergem cu recomandarile tale”, transmis de
+  sesiunea principală): cuponul străin nu intră în catalog, rămâne doar cu „Lasă”, ca un obiect al nostru oprit în Stripe,
+  care se reface din catalog.
 - **În fila Abonamente:** butonul „Ia-l în catalog” pe rândul prețului, apoi o confirmare care spune ce se schimbă („Prețul
   lunar al nivelului pro devine 24,90 EUR… Prețul de acum se arhivează în Stripe; abonații de acum rămân pe prețul lor”),
   apoi mesajul salvării și catalogul citit din nou. E oprit cât formularul are schimbări nesalvate (citirea de după l-ar
