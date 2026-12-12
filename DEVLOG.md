@@ -20746,3 +20746,12 @@ bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 
   gol: o bucată are cel puțin două puncte). C10 și C11 (ultima poziție din primul punct, din alte axe) scăpaseră pe placa 19, unde
   ultima linie e plată (blocul ei are un punct): prinse pe rampă.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
