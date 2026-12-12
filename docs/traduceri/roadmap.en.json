@@ -2797,6 +2797,10 @@
       "ro": "Strategia paralelă a buzunarului",
       "en": "The parallel pocket strategy"
     },
+    "5e9847bf9a529a79": {
+      "ro": "**„Diferit de catalog”** (fără mașină; ADR 0400 §G 23). Webhook-ul ține din evenimentele `product.*`, `price.*`, `coupon.*` doar o copie mică a obiectului (`stripeObiecte`, fără conturi, fără să citească Stripe; o copie veche nu calcă peste una nouă), iar citirea catalogului dă diferențele de acum, socotite atunci, nu la eveniment (un obiect al nostru poate sosi înaintea catalogului): prețul străin pe un produs al nostru, prețul, produsul sau cuponul nostru oprite, cuponul străin. Un obiect făcut de server poartă `metadata.cncvs2` și nu e străin. În fila Abonamente, lista, cu „Lasă” (cu audit; o schimbare nouă a obiectului îl arată din nou); „Ia-l în catalog” în 29.A↑f-8. Colecția nouă, închisă clientului (proba regulilor). Probele întâi: unitare 5, pe emulatorul Firestore 4, regulile, una în browser. Otrăvurile `29.A-f7` 22 / 22 (13 unitare, 7 pe emulatoare, 2 în browser), plus martorul.",
+      "en": "**„Different from the catalogue”** (no machine; ADR 0400 §G 23). From the `product.*`, `price.*`, `coupon.*` events the webhook keeps only a small copy of the object (`stripeObiecte`, no accounts, without reading Stripe; an old copy does not overwrite a newer one), and reading the catalogue gives the current differences, computed then rather than at the event (one of our objects can arrive before the catalogue): a foreign price on one of our products, our price, product or coupon stopped, a foreign coupon. An object made by the server carries `metadata.cncvs2` and is never foreign. In the Subscriptions tab, the list, with „Dismiss” (audited; a new change of the object shows it again); „Take it into the catalogue” in 29.A↑f-8. The new collection is closed to the client (rules test). Tests first: 5 unit, 4 on the Firestore emulator, the rules, one in the browser. Poisons `29.A-f7` 22 / 22 (13 unit, 7 on emulators, 2 in the browser), plus the witness."
+    },
     "5ead90306f40b791": {
       "ro": "Piesele plate pe imprimantă",
       "en": "Flat parts on the printer"
@@ -5348,6 +5352,10 @@
     "bab19750b60980cd": {
       "ro": "**Incrustația cu pereți drepți: Locașul, Treapta și Dopul în grupurile lor, alegerile pe cartonașe** (fără mașină; ADR 0290, „Implementarea 28.8↑e-1”). Câmpurile trec în grupurile lor (din 28.8↑a stăteau toate în Locașul, iar Treapta și Dopul nu se arătau); felul locașului, al treptei, al dopului și sprijinul se aleg pe cartonașe cu poze, iar sprijinul arată doar variantele care se pot, cu titlul rândului lui. **Probele:** 1 e2e nouă (grupurile, cartonașele, variantele sprijinului), 4 spec-uri mutate pe cartonașe; rapidul local 10 077 / 0. **Otrăvurile:** `28.8e1.py`, 6 / 6 (e2e). Desenele vin în 28.8↑e-2.",
       "en": "**The straight-wall inlay: Pocket, Step and Plug in their own groups, the choices as cards** (no machine; ADR 0290, “Implementation of 28.8↑e-1”). The fields move into their groups (since 28.8↑a they all sat in Pocket, and Step and Plug did not show); the pocket kind, the step, the plug kind and the support are picked on picture cards, and the support shows only the options that are possible, with its row's title. **Probes:** 1 new e2e one (the groups, the cards, the support options), 4 specs moved to the cards; the local fast tier 10,077 / 0. **Poisons:** `28.8e1.py`, 6 / 6 (e2e). The drawings come in 28.8↑e-2."
+    },
+    "bb24379e91d97131": {
+      "ro": "„Diferit de catalog”",
+      "en": "„Different from the catalogue”"
     },
     "bb2ff39baaea230d": {
       "ro": "Rezultatul pe grupuri: întâi ce e de văzut, apoi fișierele, timpul și simularea",
