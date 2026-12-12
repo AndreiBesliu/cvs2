@@ -20724,3 +20724,25 @@ bloc de tăieri în IR, cu proba senderului pe emulator). Lanțul din ADR are fe
   de sculă nu era doar din blocuri. Proba are acum programul scris cu a doua sculă.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +1,0 kB (1 140,1 / 1 200): citirea blocului
   stă și în workerul CAM, și în al simulării.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-12, relieful scrie blocuri de tăieri (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 … h-14.
+**Started:** 12.12, 13:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑k și h-11). **Completed:** 12.12, 14:40; fără agenți.
+
+- **CAM-ul** (`miscariTreceri`, `src/cam/reliefFinisare.ts`): punctele fiecărei bucăți, într-un bloc `taieri` (numărate întâi,
+  apoi scrise, cu avansul socotit ca înainte). Legăturile, coborârile și rapidele rămân mișcări obișnuite. Pe plăcile 18 și 19,
+  593 de obiecte pentru 28 570 de mișcări și 1 089 pentru 29 661.
+- **Lucrarea:** `ultimaPozitie` (`src/cam/job.ts`) citește ultimul punct al blocului.
+- **Proba întâi** (`relief.blocuri.test.ts`, 6): amprentele programelor desfăcute, luate pe codul de dinainte (17 cazuri, cu
+  plăcile 18 și 19 și două linii „scurt” după relief), aceleași; fiecare bucată e un bloc; pe o rampă, primul punct al blocului
+  sau alte axe ar alege celălalt capăt. Probele vechi care citesc mișcările reliefului (finisarea, degroșarea, modelul 3D,
+  litofania, straturile, desenele exportului, plafonul liniilor) le desfac; pașii dați oracolului 3D refuză un bloc nedesfăcut.
+  Proba lui h-11 ia relieful desfăcut, plus perechea blocurilor scrise de CAM.
+- **Porțile locale:** probele reliefului (83 de fișiere, 600 / 600), probele din browser ale reliefului (36 / 36), tipurile,
+  regulile de import.
+- **Otrăvurile:** `18.1h12.py`, 11 / 13, martorul a scăpat. Două echivalente pe ce poate intra (−0 pe Z: cota liniei iese +0; blocul
+  gol: o bucată are cel puțin două puncte). C10 și C11 (ultima poziție din primul punct, din alte axe) scăpaseră pe placa 19, unde
+  ultima linie e plată (blocul ei are un punct): prinse pe rampă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).

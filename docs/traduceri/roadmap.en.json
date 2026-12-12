@@ -2397,6 +2397,10 @@
       "ro": "Stratul WebGL2 (traseul ca LINE_STRIP; foaia rămâne în workerul vectorilor până la etapa 4; ADR 0038) și panoul de proprietăți editabil, în carcasa din 2.8a; sub-feliile 2.8c–2.8e",
       "en": "The WebGL2 layer (the toolpath as LINE_STRIP; the sheet stays in the vector worker until stage 4; ADR 0038) and the editable properties panel, in the 2.8a shell; sub-slices 2.8c–2.8e"
     },
+    "4fd4bf05257d0935": {
+      "ro": "**Relieful scrie blocuri de tăieri** (ADR 0324, pasul al doilea, a doua felie). Finisarea și degroșarea reliefului (și a unui model 3D) pun punctele fiecărei bucăți într-un bloc `taieri`; legăturile, coborârile și rapidele rămân mișcări obișnuite. Pe plăcile 18 și 19, de 27–48 de ori mai puține obiecte decât mișcări. `ultimaPozitie` (lucrarea, pentru „cel mai scurt drum”) citește ultimul punct al blocului. Proba întâi (`relief.blocuri.test.ts`): amprentele programelor desfăcute, luate pe codul de dinainte, pe 17 cazuri, aceleași; fiecare bucată, un bloc; pe o rampă, primul punct al blocului sau alte axe ar alege celălalt capăt al liniei „scurt”. G-code-ul plăcilor 18 și 19, octet cu octet. Probele vechi care citesc mișcările reliefului le desfac; pașii dați oracolului 3D refuză un bloc nedesfăcut. Otrăvurile: `18.1h12.py`, 11 / 13 (două echivalente pe ce poate intra: −0 pe Z, blocul gol; C10 și C11, pe ultima poziție, scăpaseră pe placa 19, unde ultima linie e plată, până la rampă), martorul a scăpat. Pornirea +0, totalul +0,1 kB.",
+      "en": "**The relief writes cut blocks** (ADR 0324, step two, second slice). Relief finishing and roughing (and a 3D model's) put the points of each piece into a `taieri` block; the links, the descents and the rapids stay ordinary moves. On plates 18 and 19, 27–48 times fewer objects than moves. `ultimaPozitie` (the job, for “shortest path”) reads the block's last point. Probe first (`relief.blocuri.test.ts`): the fingerprints of the unpacked programs, taken on the code from before, on 17 cases, the same; every piece, one block; on a ramp, the block's first point or other axes would pick the other end of the “shortest” line. The G-code of plates 18 and 19, byte for byte. The old probes that read the relief's moves unpack them; the steps given to the 3D oracle refuse a block left packed. The poisons: `18.1h12.py`, 11 / 13 (two equivalent on what can enter: −0 on Z, the empty block; C10 and C11, on the last position, had escaped on plate 19, where the last line is flat, until the ramp), the witness escaped. Startup +0, total +0.1 kB."
+    },
     "4fd6485c49167319": {
       "ro": "Canelura cu bila și cu toroidala",
       "en": "The groove with the ball and the bull nose"
@@ -5780,6 +5784,10 @@
     "cae9bb161abc4bb2": {
       "ro": "Îmbinări; Straturi bitmap; Sculptare; Deformare în anvelopă",
       "en": "Blends; Bitmap layers; Sculpting; Envelope distortion"
+    },
+    "cb0c2f7536655c29": {
+      "ro": "Relieful scrie blocuri de tăieri",
+      "en": "The relief writes cut blocks"
     },
     "cb2156dd02a2f39c": {
       "ro": "3.Cg (verificarea din „Modelul”, ADR 0284)",

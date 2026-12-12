@@ -502,3 +502,10 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     compilatorul prinde doar `switch`-urile exhaustive. De aceea proba compară fiecare consumator pe blocuri cu el pe programul
     desfăcut, nu se bizuie pe tipuri.
   - **O parte de program doar din blocuri** (după o schimbare de sculă) se probează separat: corpusul n-are una.
+- **12.12: 18.1↑h-12 gata pe aceeași ramură:** relieful scrie blocuri (o bucată, un bloc), cu programul desfăcut neschimbat
+  (amprentele luate pe codul de dinainte). `ultimaPozitie` citește ultimul punct al blocului. Urmează 18.1↑h-13 (consumatorii
+  citesc blocurile fără copii mari), apoi 18.1↑h-14 (senderul pe octeți, proba pe emulator).
+  - **O probă a ultimei poziții se face pe un relief în pantă:** pe o linie plată, punctele din mijlocul palierului se sar, deci
+    blocul are un singur punct, iar primul punct e chiar ultimul (C10 a scăpat pe placa 19).
+  - **Pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut:** o probă care ar uita să desfacă ar judeca doar legăturile,
+    pe tăcute, și ar trece.

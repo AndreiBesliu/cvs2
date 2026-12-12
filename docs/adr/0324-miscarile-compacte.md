@@ -215,3 +215,26 @@ nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
   foaie, tăișul, mutările simulării, coliziunea, rezumatul și timpii, cronologia animației, șirurile traseului (și în buget),
   elementul de sub cursor, împachetarea și clona cu transferul.
 - **Otrăvurile:** `test/otravuri/18.1h11.py`, 18 / 18, martorul a scăpat. **Mărimea:** pornirea +0, totalul +1,0 kB.
+
+## Implementarea 2a, felia 18.1↑h-12 (relieful scrie blocuri)
+
+- **Ce scrie:** finisarea și degroșarea reliefului (și a unui model 3D, prin același CAM) pun punctele fiecărei bucăți într-un bloc
+  `taieri` (`miscariTreceri`, `src/cam/reliefFinisare.ts`): punctele se numără întâi, apoi se scriu în două tablouri, cu avansul
+  fiecărui punct socotit ca înainte. Legăturile dintre bucăți (la adâncime sau prin aer), coborârile și rapidele rămân mișcări
+  obișnuite. Pe plăcile 18 și 19, programul are de 27–48 de ori mai puține obiecte decât mișcări (593 pentru 28 570; 1 089 pentru
+  29 661).
+- **Lucrarea:** `ultimaPozitie` (`src/cam/job.ts`, pentru „cel mai scurt drum” al unei tăieturi pe linie) citește ultimul punct al
+  blocului; fără asta, ar fi luat începutul bucății. Niciun alt loc al lucrării nu citește mișcările reliefului înainte de program.
+- **Proba întâi** (`test/unit/relief.blocuri.test.ts`): amprentele programelor desfăcute (fiecare număr pe cei 8 octeți ai lui),
+  luate pe codul de dinainte de felie, pe 17 cazuri (finisări și degroșări pe toate felurile de freză, unghiuri, margini și treceri;
+  plăcile 18 și 19; placa 19 și o rampă, fiecare cu o linie „scurt” după relief), aceleași; fiecare bucată e un bloc, niciun bloc
+  gol; pe rampă, primul punct al blocului sau alte axe ar alege celălalt capăt al liniei, iar programul îl alege pe cel bun.
+  G-code-ul plăcilor 18 și 19 rămâne octet cu octet (probele de aur). Probele vechi care citesc mișcările reliefului le desfac, iar
+  pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut (altfel ar judeca pe tăcute doar legăturile).
+- **Otrăvurile:** `test/otravuri/18.1h12.py`, 11 / 13 prinse, martorul a scăpat; două echivalente pe ce poate intra în CAM: −0 pe Z
+  în bloc (cota unei linii nu iese niciodată −0: pe un castron cu marginea la −0 în grilă, cotele de pe margine ies +0) și blocul
+  gol (o bucată are cel puțin două puncte: o linie aliniată cu un singur punct ar cere o freză mai mică decât celula, refuzată, iar
+  cea nealiniată are cel puțin două). **Mărimea:** pornirea +0, totalul +0,1 kB (1 140,2 / 1 200).
+- **Urmează** 18.1↑h-13 (consumatorii citesc blocurile fără copii mari: postul, simularea, timpii, traseul), apoi 18.1↑h-14
+  (senderul pe octeți și proba lui pe emulator, la 10 și 20 de milioane de linii). Plafonul programului rămâne 2 000 000 până la
+  proba senderului.
