@@ -125,7 +125,7 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   // Operațiile reliefului (felia 18.1↑d-4): câmpurile lor, cu prefixul `relief-`.
   'relief-biblioteca': ['freza-relief'], 'relief-scula': ['freza-relief'], 'relief-diametru': ['freza-relief'], 'relief-forma': ['freza-relief'], 'relief-unghi-v': ['freza-relief'],
   'relief-varf-v': ['freza-relief'], 'relief-raza-colt': ['freza-relief'], 'relief-pas-lateral': ['linii'], 'relief-unghi': ['linii'], 'relief-aliniat': ['linii'], 'relief-adaos': ['adaos'],
-  'relief-margine': ['margine'], 'relief-z': ['margine'], 'relief-plan-zero': ['margine'], 'relief-adancime': ['podea'], 'relief-pas': ['podea'],
+  'relief-margine': ['margine'], 'relief-z': ['margine'], 'relief-plan-zero': ['margine'], 'relief-podea': ['podea'], 'relief-adancime': ['podea'], 'relief-pas': ['podea'],
   'confirma-iesire': [], 'confirma-coliziune': [], 'confirma-placute': [], 'confirma-ordine': [],
 };
 

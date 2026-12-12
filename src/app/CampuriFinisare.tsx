@@ -3,7 +3,8 @@
  * - ale finisării (ADR 0312, felia 18.1↑c-3): freza (forma și diametrul; la toroidală și raza colțului, 18.1↑e-1, ADR 0319),
  *   pasul lateral, unghiul liniilor, alinierea;
  * - ale degroșării (ADR 0313, felia 18.1↑d-1): diametrul frezei plate, pasul lateral, adaosul, unghiul liniilor;
- * - marginea și locul pe Z, scrise pe amândouă (lucrarea le cere egale pe același relief).
+ * - marginea, locul pe Z și podeaua (la planul zero sau la adâncimea tăierii, felia 19.1↑l), scrise pe amândouă (lucrarea le
+ *   cere egale pe același relief).
  * Valorile se scriu pe toate operațiile alese de felul lor, îmbinate (un câmp necunoscut rămâne); cu valori diferite, câmpul e
  * gol, iar lista arată „—”.
  */
@@ -40,8 +41,8 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
   const scrie = (f: (o: Operatie) => Operatie): RezultatActiune => onOperatii(new Map(piese.map((p) => [p.id, p.operatii.map(f)])));
   const scrieFin = (v: SchimbareFinisare): RezultatActiune => scrie((o) => cuFinisare(o, v));
   /** Marginea și planul zero: pe finisări și pe degroșări deodată. */
-  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero'>): RezultatActiune => scrie((o) => cuDegrosare(cuFinisare(o, v), v));
-  const valoriRelief = (o: Operatie): { readonly margine?: 'trece'; readonly planZero?: number } | undefined => (o.tip === 'degrosare' ? o.degrosare : o.finisare);
+  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero' | 'podea'>): RezultatActiune => scrie((o) => cuDegrosare(cuFinisare(o, v), v));
+  const valoriRelief = (o: Operatie): { readonly margine?: 'trece'; readonly planZero?: number; readonly [cheie: string]: unknown } | undefined => (o.tip === 'degrosare' ? o.degrosare : o.finisare);
   const titlu = oprit ? { title: oprit } : {};
   const camp = (eticheta: string, numeCamp: string, valoare: number | null, unitate: string, onAplica: (x: number) => RezultatActiune): ReactNode => (
     <CampNumeric key={`${cheie}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={valoare} unitate={unitate}
@@ -53,6 +54,7 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
   const margine = comunPe(toate, (o) => (valoriRelief(o)?.margine === 'trece' ? 'trece' : 'perete'));
   const z = comunPe(toate, (o) => (valoriRelief(o)?.planZero === undefined ? 'varf' : 'plan'));
   const planZero = comunPe(toate, (o) => valoriRelief(o)?.planZero ?? Number.NaN);
+  const podea = comunPe(toate, (o) => (valoriRelief(o)?.['podea'] === 'plan-zero' ? 'plan' : 'adancime'));
   const freza = (f: FormaFinisare, d: number, raza?: number): RezultatActiune =>
     scrie((o) => (o.tip === 'finisare' ? { ...o, scula: frezaFinisare(doc, o.scula, f, d, raza) } : o));
   const razaColt = forma === 'toroidala' ? comun((o) => (o.scula.forma?.tip === 'toroidala' ? o.scula.forma.raza : Number.NaN)) : null;
@@ -117,6 +119,14 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
         </select>
       ))}
       {z === 'plan' && rand(t('prop.fin.plan-zero'), camp(t('prop.fin.plan-zero'), 'fin-plan-zero', planZero, 'mm', (x) => scrieAmbele({ planZero: x })))}
+      {rand(t('prop.fin.podea'), (
+        <select key={`${cheie}/fin-podea`} value={podea ?? ''} data-camp="fin-podea" aria-label={t('prop.fin.podea')} disabled={doarCitire} {...titlu}
+          onChange={(ev) => { scrieAmbele({ podea: ev.target.value === 'plan' ? 'plan-zero' : null }); }}>
+          {podea === null && <option value="" disabled>{t('prop.rol.diferite')}</option>}
+          <option value="plan">{t('prop.fin.podea.plan')}</option>
+          <option value="adancime">{t('prop.fin.podea.adancime')}</option>
+        </select>
+      ))}
     </>
   );
 }

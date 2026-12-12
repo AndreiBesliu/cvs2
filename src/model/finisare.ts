@@ -178,6 +178,8 @@ export type SchimbareFinisare = {
   readonly nealiniat?: true | null;
   readonly margine?: 'trece' | null;
   readonly planZero?: number | null;
+  /** Podeaua la planul zero (felia 19.1↑l); `null` = la adâncimea operației. */
+  readonly podea?: 'plan-zero' | null;
 };
 
 /** Operația cu valorile finisării schimbate (îmbinate: un câmp necunoscut rămâne); o operație de alt fel rămâne cum e. */
@@ -198,6 +200,8 @@ export type SchimbareDegrosare = {
   readonly unghi?: number;
   readonly margine?: 'trece' | null;
   readonly planZero?: number | null;
+  /** Podeaua la planul zero (felia 19.1↑l); `null` = la adâncimea operației. */
+  readonly podea?: 'plan-zero' | null;
 };
 
 /** Operația cu valorile degroșării schimbate (îmbinate: un câmp necunoscut rămâne); o operație de alt fel rămâne cum e. */

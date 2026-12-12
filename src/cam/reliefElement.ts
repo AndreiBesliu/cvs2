@@ -4,6 +4,7 @@
  * și celula scalată cu matricea; modelul, din câmpul lui (`reliefDinModel`). Aceeași grilă o folosesc finisarea, degroșarea
  * (`job.ts`) și feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2). Pur.
  */
+import type { Operatie } from '../model/document.ts';
 import { cheieCampModel, type FinisareFoaie } from '../model/finisare.ts';
 import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
 import { reliefDinModel } from './modelCam.ts';
@@ -55,3 +56,16 @@ export function adancimeLaPlanulZero(reliefuri: readonly { readonly z: ArrayLike
   const a = Math.min(adancime, -jos);
   return a > 1e-3 ? a : null;
 }
+
+/**
+ * Podeaua unei operații de relief (felia 19.1↑l): cu `podea: 'plan-zero'` pe finisare sau pe degroșare, la planul zero al
+ * grilelor date (`adancimeLaPlanulZero`, niciodată sub adâncimea operației); fără câmp, adâncimea ei, ca până acum. Null: nimic
+ * de tăiat (relieful plat, la fața plăcii).
+ */
+export function podeaOperatiei(o: Operatie, grile: readonly { readonly z: ArrayLike<number>; readonly dz: number }[]): number | null {
+  const v = o.tip === 'degrosare' ? o.degrosare : o.finisare;
+  return v?.['podea'] === 'plan-zero' ? adancimeLaPlanulZero(grile, o.adancime) : o.adancime;
+}
+
+/** Motivul refuzului când podeaua la planul zero ar sta la fața plăcii (`podeaOperatiei` dă null). */
+export const MOTIV_PODEA_LA_FATA = 'podeaua la planul zero ar sta la fața plăcii: relieful n-are nimic de tăiat';

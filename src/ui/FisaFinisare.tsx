@@ -193,6 +193,13 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
         {fin.perechi.length > 0 && <p className="nota" data-nota="relief-perechi">{t(deg ? 'export.relief.perechi.deg' : 'export.relief.perechi.fin')}</p>}
       </div>);
       case 'podea': return (<div className="dx-rand">
+        <Cartonase data-camp="relief-podea" poze="relief-podea" eticheta={t('export.relief.podea')} nume={`relief-podea-${fin.cheie}`}
+          valoare={r.podea} oprit={oprit} titlu={t('export.relief.podea.titlu')} onAlege={(v) => { onSchimba({ podea: v }); }}
+          variante={[
+            { v: 'plan', text: t('export.relief.podea.plan'), nota: t('export.relief.podea.plan.nota') },
+            { v: 'adancime', text: t('export.relief.podea.adancime'), nota: t('export.relief.podea.adancime.nota') },
+          ]} />
+        {r.podea === 'plan' && <p className="nota" data-nota="relief-podea-plan">{t('export.relief.podea.plan.nota-adancime')}</p>}
         <Intrare data-camp="relief-adancime" eticheta={t('export.relief.adancime')} titlu={t('export.relief.adancime.titlu')} valoare={r.adancime} oprit={oprit} rau={rau('adancime')}
           onText={(x) => { onSchimba({ adancime: x }); }} />
         <Intrare data-camp="relief-pas" eticheta={t('export.relief.pas')} titlu={t('export.relief.pas.titlu')} valoare={r.pas} oprit={oprit} rau={rau('pas')}
