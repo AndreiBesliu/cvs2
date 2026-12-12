@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.70.0",
+          "data": "2026-12-12",
+          "ro": "Macaralele din „Construcții gata” pot sta pe o placă turnantă: alegi „Cabina: Pe placă turnantă” și cât e rotită.",
+          "en": "The cranes in “Ready-made builds” can sit on a turntable: choose “Cab: On a turntable” and how far it is turned."
+        },
+        {
           "versiune": "18.69.0",
           "data": "2026-12-09",
           "ro": "La macaraua pe șenile, „Construcții gata” spune acum că vârful brațului e în spatele pivotului, spre pinionul din spate.",
@@ -364,8 +370,8 @@
           }
         }
       ],
-      "versiune": "18.69.0",
-      "continut": "6de1dc062085a668a9795622056151d074e84e2a665fcd122a9bc0f66a4954e3"
+      "versiune": "18.70.0",
+      "continut": "6d48706cff40b2fae3fb4581cb2396daff07b221f96fee06ae1bc514b2e745be"
     }
   ]
 }

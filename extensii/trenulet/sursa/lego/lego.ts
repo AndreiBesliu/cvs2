@@ -4563,16 +4563,43 @@ var Lego = (function (glob: typeof globalThis) {
     };
     const stiftPlaca = (i: number, ci: number, cj: number) => prindere(i, "stift", [s * ci + s / 2 - j0, s * cj + s / 2 - j0, P.placa]);
     /** Valorile brațului de macara (3.Ci), în marginile lui, cu avertismentele: stâlpul, brațul, unghiul. */
-    const valoriMacara = () => ({
-      inalt: intregSablon(d.inalt, 2, 8, 4, avert, x => tr`Stâlpul macaralei are între 2 și 8 cărămizi: l-am făcut de ${x}.`),
+    const valoriMacara = (peSenile = false) => ({
+      // pe șenile, cu cabina rotitoare (ADR 0346, 3.Yc), brațul culcat și rotit trece peste o șenilă: cu un stâlp de 2
+      // cărămizi, fulia ar intra 8,4 mm în ea, cu 3 rămâne la 0,8 mm deasupra oricărei zale
+      inalt: peSenile && d.cabina === "rotitoare"
+        ? intregSablon(d.inalt, 3, 8, 4, avert, x => tr`Cu cabina rotitoare, stâlpul macaralei pe șenile are între 3 și 8 cărămizi, ca brațul rotit să treacă peste șenile: l-am făcut de ${x}.`)
+        : intregSablon(d.inalt, 2, 8, 4, avert, x => tr`Stâlpul macaralei are între 2 și 8 cărămizi: l-am făcut de ${x}.`),
       brat: intregSablon(d.brat, 5, 15, 9, avert, x => tr`Brațul macaralei are între 5 și 15 găuri: l-am făcut de ${x}.`),
-      unghi: intregSablon(d.unghi, 0, 80, 45, avert, x => tr`Brațul macaralei stă între 0° și 80°: l-am pus la ${x}°.`) });
+      unghi: intregSablon(d.unghi, 0, 80, 45, avert, x => tr`Brațul macaralei stă între 0° și 80°: l-am pus la ${x}°.`), cabina: cabinaMacara() });
+    /** Cabina macaralei (ADR 0346, felia 3.Yc): `null` pentru cea fixă (lipsă sau „fixa”; o valoare necunoscută rămâne fixă, cu
+     *  un avertisment), altfel rotirea plăcii turnante, în grade întregi, 0–359 (o rotire din afară se duce acolo, cu un
+     *  avertisment). Fără cabina rotitoare, „rotire” nu contează. */
+    function cabinaMacara(): number | null {
+      if (d.cabina !== undefined && d.cabina !== "fixa" && d.cabina !== "rotitoare") avert.push(tr("Cabina macaralei se alege „fixă” sau „rotitoare”: am lăsat-o fixă."));
+      if (d.cabina !== "rotitoare") return null;
+      const c = numarCerut(d.rotire), r = Number.isFinite(c) ? Math.round(c) : 0, x = ((r % 360) + 360) % 360;
+      if (Number.isFinite(c) && x !== c) avert.push(tr`Rotirea cabinei e între 0° și 359°: am pus-o la ${x}°.`);
+      return x;
+    }
     /** Brațul de macara (3.Ci; ADR 0345, comun cu macaraua pe șenile), pe știftul (ci, cj) al plăcii: stâlpul de cărămizi
      *  1 × 2, sus o cărămidă Technic 1 × 2 cu gaura de-a latul (pivotul), știftul în ea, brațul (grinda) pe știft, în vârf
      *  axul cu fulia și bucșa. Cotele: pivotul, deasupra feței de jos a plăcii; raza și vârful brațului. */
-    const bratMacara = (placa: number, ci: number, cj: number, { inalt, brat, unghi }: { inalt: number; brat: number; unghi: number }) => {
+    const bratMacara = (placa: number, ci: number, cj: number, { inalt, brat, unghi, cabina }: { inalt: number; brat: number; unghi: number; cabina: number | null },
+      [bi, bj, rand]: readonly [number, number, 0 | 1] = [ci, cj, 0]) => {
+      // cu cabina rotitoare (ADR 0346, 3.Yc), stâlpul nu stă pe știftul (ci, cj), ci pe placa turnantă de 2 × 2: baza pe
+      // știfturile (bi…bi + 1, bj…bj + 1) ale plăcii, partea de sus pe pivotul ei, rotită cu `cabina` (în jurul axei în sus a
+      // pivotului, în sens invers acelor de ceasornic, privit de sus), stâlpul pe rândul `rand` al părții de sus
+      let sub = placa, unde = stiftPlaca(placa, ci, cj), urca = 0;
+      if (cabina !== null) {
+        const bazaDef = { tip: "turnanta" } as DefPiesa, susDef = { tip: "turnanta", piesa: "sus" } as DefPiesa;
+        const baza = pune(bazaDef, "negru", { de: placa, a: stiftPlaca(placa, bi, bj), b: 0 });
+        piese[baza]!.prins!.b = prindere(baza, "locas", [s / 2 - j0, s / 2 - j0, 0]);
+        const gura = corp(susDef).prinderi.findIndex(c => c.fel === "gauraStift" && c.d[2] < 0);
+        sub = pune(susDef, "gri", { de: baza, a: corp(bazaDef).prinderi.findIndex(c => c.fel === "stiftTechnic"), b: gura, unghi: cabina });
+        unde = stiftPlaca(sub, 0, rand); urca = 2 * P.placa;
+      }
       // stâlpul: cărămizi 1 × 2, sus o cărămidă Technic 1 × 2, cu gaura de-a latul (pivotul)
-      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt - 1, "galben");
+      const varf = perete(sub, unde, 2, inalt - 1, "galben");
       const stift = pune({ tip: "stiftTechnic" } as DefPiesa, "negru", { de: varf, a: guraFata(varf, 0), b: 1 });
       // brațul: grinda pe capătul de afară al știftului; nerotită, ar atârna în jos, deci se rotește cu u + 90° (spre +x)
       const grinda = pune({ tip: "grinda", celule: Array.from({ length: brat }, (_, k) => [k, 0, "r"]) } as DefPiesa, "galben", { de: stift, a: 0, b: 0, unghi: unghi + 90 });
@@ -4582,7 +4609,8 @@ var Lego = (function (glob: typeof globalThis) {
       piese[ax]!.prins!.alunec = groasa + 0.3;
       pune(fulie, "negru", { de: ax, a: 0, b: 1 });
       pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: 1, b: 1, alunec: 3 * s - 0.2 - (groasa + 0.3) - P.grinda_groasa - j0 - (s / 2 - 0.2) });
-      const pivot = P.placa + H * (inalt - 1) + h, u = unghi * Math.PI / 180;
+      const pivot = P.placa + urca + H * (inalt - 1) + h, u = unghi * Math.PI / 180;
+      if (cabina !== null) cote.rotire = cabina;
       return { pivot, raza: s * (brat - 1) * Math.cos(u), varf: pivot + s * (brat - 1) * Math.sin(u) };
     };
     let nume = "";
@@ -4741,7 +4769,7 @@ var Lego = (function (glob: typeof globalThis) {
       const lung = Number.isFinite(lc) ? LUNGI.reduce((a, b) => (Math.abs(b - lc) < Math.abs(a - lc) ? b : a)) : 11;
       if (Number.isFinite(lc) && lung !== lc) avert.push(tr`Șasiul macaralei pe șenile are 8, 11, 14 sau 17 știfturi lungime, ca șenilele să se închidă fără joc: l-am făcut de ${lung}.`);
       const lat = intregSablon(d.lat, 6, 10, 6, avert, x => tr`Șasiul macaralei pe șenile are între 6 și 10 știfturi lățime: l-am făcut de ${x}.`);
-      const v = valoriMacara();
+      const v = valoriMacara(true);
       const placa = pune({ tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, "gri");
       const sina = { tip: "caramidaTechnic", lung } as DefPiesa, stift0 = corp(sina).prinderi.findIndex(c => c.fel === "stift");
       const sine = [0, lat - 1].map(cj => pune(sina, "negru", { de: placa, a: prindere(placa, "locas", [s / 2 - j0, s * cj + s / 2 - j0, 0]), b: stift0 }));
@@ -4794,7 +4822,10 @@ var Lego = (function (glob: typeof globalThis) {
         let de = z0;
         for (let c = 1; c < n; c++) de = pune(zalaDef, "negru", { de, a: clema, b: bara, alunec: lant, unghi: indoire(c) });
       }
-      const q = bratMacara(placa, 1, lat - 2, v);
+      // cu cabina rotitoare, placa turnantă stă cu pivotul la trei știfturi de marginea din spate: la pinioane, șenila trece
+      // peste marginea plăcii (zala e mai lungă decât îi lasă axul), iar stâlpul rotit ajunge la 11,3 mm de pivot; la rotirea
+      // 0, stâlpul e cu un rând mai spre mijloc decât cel fix
+      const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);
       // pe hârtie: solul, sub axe (raza bolțurilor, apoi limba zalei care intră pe pinion, înclinată cu π / z); de la axe la
       // fața de jos a plăcii, cât iese șina deasupra găurii
       const sol = R + (-SENILA.limba[0]! - SENILA.pas) * Math.sin(Math.PI / z) + SENILA.zb * Math.cos(Math.PI / z), sub = H - h;

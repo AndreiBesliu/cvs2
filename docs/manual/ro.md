@@ -1549,6 +1549,11 @@ iconița aprinsă.
 arată aria ei (fără găuri), perimetrul (cu găurile) și cutia, cu **Copiază**; Esc o șterge. Cu **Alt**, același clic pune
 primul punct al unei măsuri obișnuite. Lungimea unei căi deschise o dă **Cotează lungimea conturului**, din clic dreapta.
 
+**Distanța dintre două forme:** în Măsoară, **Shift + clic** pe o formă (pe conturul ei sau în ea), apoi **Shift + clic**
+pe alta: distanța cea mai mică dintre contururile lor, cu linia ei pe pânză. Dacă una dintre ele are un profil exterior, iar
+distanța e mai mică decât freza lui (cea mai mare, dacă au amândouă), măsura spune „Sub freza T1 Ø6”: freza nu încape între
+ele. Esc sau un clic obișnuit o șterg; nu rămâne nimic în proiect.
+
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
 și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează
@@ -1646,7 +1651,12 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 - **Comportamentul:** dacă cotele noi sunt legate de forme, cu ce fel pornește unealta (Automată sau ultimul folosit), ce
   urmează după o cotă (rămâne unealta Cote sau înapoi la Selecție), dacă se văd cotele pe pânză (ascunse, se văd doar cu
   unealta Cote), cotele foilor vecine (estompate sau ascunse), sub câți pixeli pe ecran se ascund cifrele și culoarea cotelor
-  (a temei sau aleasă).
+  (a temei sau aleasă). **Notele operațiilor pe pânză** (oprite implicit) scriu deasupra fiecărei piese ce îi face mașina și
+  cât de adânc, de pildă „V-carve 3 mm” sau „Exterior prin” (o tăietură cel puțin cât foaia). Se citesc din operații la
+  fiecare desen, deci se schimbă singure odată cu rolul; nu stau în proiect și nu ies în export. **Găurile numărate pe pânză**
+  (oprite implicit) scriu o dată cercurile cu același diametru și aceeași tăiere, lângă cel mai de sus dintre ele, cu o
+  săgeată spre el: „4× Ø8 prin”, „Ø6 adânc 5 mm”; un cerc fără operație e doar „Ø10”. **Alege cota nouă după punere** (oprită implicit): după ce pui o cotă,
+  panoul trece pe ea, ca s-o editezi fără încă un clic; nu în lanț și nici în linia de bază.
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).
@@ -1656,7 +1666,8 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
   desenat cu fontul lui).
-- **Raportul foilor:** dacă bifa „Cu cotele” din [raportul foilor](#raport) pornește pusă (implicit, nu).
+- **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
+  (implicit, nu).
 
 ## Conversia vectorilor
 %% capitol: conversie
@@ -2614,6 +2625,11 @@ golurile se măresc cât să se citească (cel puțin a 60-a parte din latura ma
 pus-o. O cotă care iese din foaie lărgește desenul, ca să nu se taie. Foile identice arată cotele primei. Bifa pornește după
 Setări › Cotele › Raportul foilor (implicit oprită); CSV-ul n-are cote (e lista de tăiere), iar **Tipărește** ia desenele
 așa cum le vezi.
+
+**Cu notele operațiilor (N)** apare când o foaie are piese cu operații sau găuri; N numără notele și grupurile de găuri.
+Bifată, desenul fiecărei foi scrie deasupra fiecărei piese ce îi face mașina („Exterior 3 mm”, „V-carve prin”) și, lângă
+cel mai de sus cerc al fiecărui grup, găurile numărate („4× Ø8 prin”), ca pe pânză, cu culoarea cotelor din export și la
+mărimea cifrelor raportului. Bifa pornește după Setări › Cotele › Raportul foilor (implicit oprită).
 
 **Descarcă CSV** scrie lista în `cncvs2-lista-de-taiere.csv`, în UTF-8, cu trei tabele unul sub altul: foile (un rând pe
 piesă, cu foaia, de câte ori se taie și cât e folosită), totalurile pe piesă și foile pe material. **CSV cu `;`**

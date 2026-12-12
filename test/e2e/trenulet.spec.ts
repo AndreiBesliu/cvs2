@@ -1073,6 +1073,13 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
     await expect(c.locator('#at-cg-text')).toHaveText(textul);
     expect(await romanaRamasa(page, 'Păstrat la repornire'), `construcțiile gata: ${fel}`).toEqual([]);
   }
+  // cabina rotitoare (ADR 0346, 3.Yc): câmpurile și ce iese pe hârtie, în engleză
+  await expect(c.locator('#at-cg-cabina option')).toHaveText(['Fixed', 'On a turntable']);
+  await c.locator('#at-cg-cabina').selectOption('rotitoare');
+  await c.locator('#at-cg-rotire').fill('90');
+  await c.locator('#at-cg-rotire').press('Enter');
+  await expect(c.locator('#at-cg-text')).toHaveText('Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 73.6 mm above the ground; the tip of the arm, 118.9 mm high and 45.3 mm from the pivot. The cab sits on a turntable, turned by 90°. 68 pieces.');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile gata: cabina rotitoare').toEqual([]);
   await c.locator('#at-c-sterge').click();
   await c.locator('#at-c-sterge-da').click();
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1']);

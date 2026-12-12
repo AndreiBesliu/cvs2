@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce, macaraua pe șenile (3.Ca–3.Cz, 3.Tu, 3.Ya–3.Yb; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344, ADR 0345)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce, macaraua pe șenile, cabina rotitoare (3.Ca–3.Cz, 3.Tu, 3.Ya–3.Yc; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344, ADR 0345, ADR 0346)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -67,18 +67,22 @@ unită în `main` (unirea 178, `7cd392e2`).** **3.Ya (scobiturile pinionului de 
 (macaraua pe șenile, a șaptea construcție gata; 18.67.0), ADR 0345, din intervalul liniei, la „continua cu felia urmatoare
 din nota liniei” al owner-ului (08.12), cu recomandările aplicate; unite în `main` (unirea 181).** **3.Yb-2 (mărunțișurile
 recenziei 48051544058: proba pe plasă și „în spatele pivotului”; 18.69.0), la același cuvânt al owner-ului (09.12). 18.68.0 a
-luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la fel pe orice Node).**
-Versiunea următoare a pachetului: 18.70.0._
+luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la fel pe orice Node); unită în `main` (unirea 189,
+`9ecfcb83`).** **3.Yc (cabina rotitoare a macaralelor, pe placa turnantă; 18.70.0), ADR 0346, la cuvântul owner-ului din
+12.12, din sesiunea principală: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (cele patru decizii
+rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere,
+3.Cg-2; șablonul omului, 3.Yd).**
+Versiunea următoare a pachetului: 18.71.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**; următorul liber, 0346).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**; următorul liber, 0347).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
-  După 3.Cz, literele lui 3.C s-au terminat: feliile lui ADR 0345 sunt **3.Ya** și **3.Yb** (următoarele, 3.Yc…); dacă
+  După 3.Cz, literele lui 3.C s-au terminat: feliile lui ADR 0345 sunt **3.Ya** și **3.Yb**, a lui ADR 0346, **3.Yc** (următoarele, 3.Yd…); dacă
   sesiunea principală cere alt nume, redenumirea e mecanică.
 
 ## Planul (ADR 0284)
@@ -105,6 +109,9 @@ Versiunea următoare a pachetului: 18.70.0._
 | 3.Ya | Scobiturile pinionului de șenilă, ca prinderi (ADR 0345 §1) | gata (08.12): felul nou „scobitură”, în care intră o bară; plasa pinionului, neschimbată |
 | 3.Yb | Macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5) | gata (08.12): pinioane de 10, axele la 24 · k, șenila închisă fără joc; brațul de macara comun cu 3.Ci, la octet |
 | 3.Yb-2 | Mărunțișurile recenziei 48051544058 | gata (09.12): pivotul, vârful și fulia măsurate pe plasă; „în spatele pivotului” |
+| 3.Yc | Cabina rotitoare a macaralelor (ADR 0346) | gata (12.12): placa turnantă de 2 × 2 sub stâlp, „Cabina” și „Rotirea cabinei (°)”; fără cabină, la octet |
+| 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | următoarea, la cuvântul owner-ului |
+| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | după 3.Cg-2, la cuvântul owner-ului |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1503,3 +1510,42 @@ Versiunea următoare a pachetului: 18.70.0._
 - **Un cuvânt de direcție din fraze („în față”, „în spate”, „spre stânga”) urmează convenția motorului,** scrisă în
   comentariul ramurii (la șenile, pinionul din față e pe axul de la x mic, iar +x e spre spate), și se probează pe plasă (aici,
   vârful față de pivot și stâlpul față de pinioane).
+
+## 3.Yc, gata (12.12, în cloud): cabina rotitoare a macaralelor (ADR 0346)
+
+- **De ce felia aceasta:** la cuvântul owner-ului din 12.12, scris în sesiunea principală și dat mai departe de ea: „Poti sa
+  pornesti toate sesiunile eventual cu ce recomandari au ele”. Cele patru decizii rămase deschise după 3.Yb s-au luat cu
+  recomandările liniei (ADR 0346): **pinionul de 14, nu acum** (o construcție aproape nouă, cu foarte puțin în plus);
+  **cabina rotitoare, acum** (doar piese care există, nicio plasă schimbată); **contactul fără prindere, o stare „stă pe” în
+  verificare**, felia 3.Cg-2; **șablonul omului, „Salvează ca șablon”**, felia 3.Yd. Ordinea: 3.Yc, 3.Cg-2, 3.Yd.
+- **Ce face:** la „Braț de macara” și la „Macara pe șenile”, „Cabina” („Fixă” sau „Pe placă turnantă”) și „Rotirea cabinei
+  (°)” (0–359, oprită cât cabina e fixă). Sub stâlp, placa turnantă de 2 × 2 din 3.Ck-1: baza pe placă, partea de sus pe
+  pivot, rotită în sens invers acelor de ceasornic, privită de sus; pivotul brațului urcă cu 6,4 mm. La „Braț de macara”, în
+  mijlocul plăcii; pe șenile, cu pivotul la trei știfturi de marginea din spate și stâlpul de cel puțin 3 cărămizi (câmpul
+  urcă la 3). Fără cabina rotitoare, construcțiile ies octet cu octet ca înainte.
+- **Unde e:** motorul, `bratMacara` (al cincilea argument: unde stă baza plăcii turnante și pe ce rând al părții de sus stă
+  stâlpul), `cabinaMacara`, `valoriMacara(peSenile)`; atelierul, `CAMPURI_CABINA`, `margineGata`, ramura „cabina” din
+  `onchange`, `infoGata`.
+- **Probele:** unitare, `trenulet.sabloane.cabina.test.ts` (7, scrise întâi; pe codul de dinainte cădeau cele care cer placa
+  turnantă, iar amprentele fără cabină treceau, cum trebuie): amprentele fără cabină;
+  piesele și prinderile plăcii turnante; pe plasă, gaura pe pivot, brațul la rotirea 0 deasupra celui fix și rotit în jurul
+  pivotului; verificarea din 45 în 45 de grade și, la marginile câmpurilor, din 60 în 60; brațul peste șenile; marginile. În
+  browser, `trenulet.sabloane.spec.ts` (un test nou) și pasul cabinei din proba în engleză.
+- **Otrăvurile:** `3.Yc.py`; ancorele din `3.Ci.py` (M27, A12), `3.Yb.py` (M14, M15, A05) și `3.Yb-2.py` (M00, M01, M03,
+  N01), rămase VOID după brațul cu cabină, mutate pe codul nou și rulate din nou.
+- **Easy 3Draw 18.70.0.** Versiunea următoare: 18.71.0.
+- **Ce mai e deschis:** 3.Cg-2 și 3.Yd, în ordinea aceasta, la cuvântul owner-ului; pinionul de 14 doar dacă îl cere; tipăririle
+  din coada lui.
+
+### Reguli și capcane (3.Yc)
+
+- **Rotirile din 90 în 90 de grade nu ajung pentru o piesă care se rotește:** pe șenile, cu stâlpul de 2 și brațul culcat,
+  verificarea era curată la 0°, 90°, 180°, 270°, dar la 240°–255° fulia intra 8,4 mm într-o zală. Proba unui lucru rotit
+  verifică pe mai multe unghiuri (aici, din 45 în 45 și din 60 în 60) și, unde se poate, o condiție care nu depinde de unghi
+  (cel mai de jos punct al brațului, peste cel mai de sus al zalelor).
+- **La pinioane, șenila trece peste marginea plăcii:** zala (38,4 mm) iese de pe ax spre șasiu cu ~5 mm, la ~7,7 mm deasupra
+  plăcii. Ce stă pe placă lângă margine și se rotește (stâlpul, la 11,3 mm de pivot) are nevoie de trei știfturi până la ea.
+- **Definițiile pieselor din motor vin din alt tărâm** (vm): în probe, `assert.deepEqual` pe ele cade chiar cu aceleași
+  câmpuri; se compară ca text (`JSON.stringify`).
+- **Un câmp care schimbă alte câmpuri** (cabina pornește rotirea și ridică marginea stâlpului) face editorul din nou și ține
+  focusul pe el, ca „Felul”; un câmp oprit își ține valoarea.
