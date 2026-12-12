@@ -3,10 +3,12 @@ import { FieldValue, Timestamp, type DocumentReference, type DocumentSnapshot, t
 import { HttpsError } from 'firebase-functions/v2/https';
 import { CALE_SETARI, COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import {
-  CALE_SINCRON_PROIECTE, cerereProiecteDin, CERERE_OCTETI, COLECTIE_FISIERE_PROIECTE, COLECTIE_PROIECTE_CONT, COLECTIE_URCARI_PROIECTE,
-  marimeParte, PREFIX_STORAGE_PROIECTE, PROIECTE_IN_CONT, partiFisier, spatiuDin, URCARE_VALABILA_MS, URCARI_PE_ORA, VERSIUNI_IN_CONT,
+  CALE_SINCRON_PROIECTE, cerereProiecteDin, CERERE_OCTETI, COLECTIE_CURATARE_PROIECTE, COLECTIE_FISIERE_PROIECTE, COLECTIE_PROIECTE_CONT,
+  COLECTIE_URCARI_PROIECTE, marimeParte, PREFIX_STORAGE_PROIECTE, PROIECTE_IN_CONT, partiFisier, spatiuDin, URCARE_VALABILA_MS,
+  URCARI_PE_ORA, VERSIUNI_IN_CONT, ZILE_COS_CONT,
   type CerereProiecte, type ConflictProiect, type FisierProiect, type ParteCeruta, type ParteTrimisa, type ProiectInCont,
-  type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte, type RaspunsTrimite, type VersiuneInCont,
+  type RaspunsCos, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte, type RaspunsTrimite,
+  type VersiuneInCont,
 } from '../../../shared/proiecteCont.ts';
 import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
@@ -47,8 +49,9 @@ const PARALEL = 8;
 const LOT_DOCUMENTE = 400;
 const ZIP = [0x50, 0x4b, 0x03, 0x04] as const;
 
-const intreg = (x: unknown): number => (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : 0);
-const ms = (x: unknown): number => (x instanceof Timestamp ? x.toMillis() : intreg(x));
+export const intreg = (x: unknown): number => (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : 0);
+export const ms = (x: unknown): number => (x instanceof Timestamp ? x.toMillis() : intreg(x));
+const ZI_MS = 24 * 60 * 60 * 1000;
 
 type Sincron = {
   readonly folosit: number; readonly numar: number; readonly fereastraDe: number; readonly inFereastra: number; readonly nrUrcari: number;
@@ -58,19 +61,33 @@ const sincronDin = (x: Record<string, unknown> | undefined): Sincron => ({
   inFereastra: intreg(x?.['inFereastra']), nrUrcari: intreg(x?.['nrUrcari']),
 });
 
-const refCont = (db: Firestore, uid: string): DocumentReference => db.collection(COLECTIE_CONTURI).doc(uid);
-const refSincron = (db: Firestore, uid: string): DocumentReference =>
+export const refCont = (db: Firestore, uid: string): DocumentReference => db.collection(COLECTIE_CONTURI).doc(uid);
+export const refSincron = (db: Firestore, uid: string): DocumentReference =>
   refCont(db, uid).collection(CALE_SINCRON_PROIECTE.colectie).doc(CALE_SINCRON_PROIECTE.id);
-const colProiecte = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_PROIECTE_CONT);
-const colFisiere = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_FISIERE_PROIECTE);
-const colUrcari = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_URCARI_PROIECTE);
+export const colProiecte = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_PROIECTE_CONT);
+export const colFisiere = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_FISIERE_PROIECTE);
+export const colUrcari = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_URCARI_PROIECTE);
 const refSetari = (db: Firestore): DocumentReference => db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id);
+export const refCuratare = (db: Firestore, uid: string): DocumentReference => db.collection(COLECTIE_CURATARE_PROIECTE).doc(uid);
 
-const prefixFisier = (uid: string, urcare: string, sha: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/${urcare}/${sha}`;
-const caleLista = (uid: string, urcare: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/liste/${urcare}.json`;
+export const prefixFisier = (uid: string, urcare: string, sha: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/${urcare}/${sha}`;
+export const caleLista = (uid: string, urcare: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/liste/${urcare}.json`;
 
 /** Lista unei urcări, ținută în Storage (poate numi zeci de mii de resurse: nu încape într-un document). */
-type ListaUrcare = { readonly schelet: FisierProiect; readonly resurse: readonly FisierProiect[]; readonly lipsa: readonly FisierProiect[] };
+export type ListaUrcare = {
+  readonly schelet: FisierProiect; readonly resurse: readonly FisierProiect[]; readonly lipsa: readonly FisierProiect[];
+};
+
+/**
+ * Curățarea de noapte are de lucru pe cont de la `dupa` (ms): marcajul ține cel mai devreme moment cerut. Se citește înaintea
+ * scrierilor tranzacției (cum cere Firestore), deci întoarce scrierea, de pus la capăt.
+ */
+async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: number): Promise<() => void> {
+  const r = refCuratare(db, uid);
+  const m = await tx.get(r);
+  const acum = m.exists ? intreg(m.get('dupa')) : Number.POSITIVE_INFINITY;
+  return () => { if (dupa < acum) tx.set(r, { dupa }); };
+}
 
 /**
  * Contul omului (deschis, altfel `failed-precondition`) și dacă poate scrie: capabilitatea `cloud`, din dreptul calculat ca
@@ -100,8 +117,15 @@ function versiuniDin(x: unknown): VersiuneInCont[] {
 
 function proiectDin(d: DocumentSnapshot): ProiectInCont {
   const nume = d.get('nume');
-  return { id: d.id, nume: typeof nume === 'string' ? nume : '', versiune: intreg(d.get('versiune')), versiuni: versiuniDin(d.get('versiuni')) };
+  const sters = d.get('stersLa');
+  return {
+    id: d.id, nume: typeof nume === 'string' ? nume : '', versiune: intreg(d.get('versiune')), versiuni: versiuniDin(d.get('versiuni')),
+    stersLa: sters === undefined || sters === null ? null : ms(sters),
+  };
 }
+
+const inCos = (p: DocumentSnapshot | null): boolean => p !== null && p.exists && p.get('stersLa') instanceof Timestamp;
+const refuzCos = (): HttpsError => new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi');
 
 /** Conflictul: versiunea din cont (0 = proiectul nu e în cont) și când a fost pusă. */
 function conflict(p: DocumentSnapshot | null): ConflictProiect {
@@ -146,6 +170,7 @@ async function incepe(
       throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce');
     }
     const p = c.proiect ? await tx.get(colProiecte(db, uid).doc(c.proiect)) : null;
+    if (inCos(p)) throw refuzCos();
     return p !== null && intreg(p.get('versiune')) !== c.vazuta ? conflict(p) : null;
   }, { readOnly: true });
   if (pre) return pre;
@@ -176,6 +201,7 @@ async function incepe(
       const inFereastra = fereastraNoua ? 0 : s.inFereastra;
       if (inFereastra >= l.urcariPeOra) throw new HttpsError('resource-exhausted', `cel mult ${l.urcariPeOra} salvări în cont pe oră; încearcă din nou mai târziu`);
       if (s.folosit + deUrcat > spatiu) throw preaPlin(s.folosit, deUrcat, spatiu);
+      const curata = await cereCuratare(tx, db, uid, acum + URCARE_VALABILA_MS);
       tx.create(urcare, {
         proiect, nou: !p.exists, nume: c.nume, vazuta: c.vazuta, schelet: c.schelet, resurse: c.resurse.length,
         marime: nevoie(toate), nevoie: deUrcat, trimis: 0, creatLa: Timestamp.fromMillis(acum), expira: acum + URCARE_VALABILA_MS,
@@ -184,6 +210,7 @@ async function incepe(
         fereastraDe: fereastraNoua ? acum : s.fereastraDe, inFereastra: inFereastra + 1, nrUrcari: s.nrUrcari + 1,
         schimbatLa: Timestamp.fromMillis(acum),
       }, { merge: true });
+      curata();
       return { ok: true, stare: 'urca', urcare: urcare.id, proiect, lipsa };
     });
     return r;
@@ -320,8 +347,13 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
     const rp = colProiecte(db, uid).doc(proiect);
     const p = await tx.get(rp);
     const vazuta = intreg(u.get('vazuta'));
+    if (inCos(p)) throw refuzCos();
+    const curata = await cereCuratare(tx, db, uid, acum);
     if (intreg(p.get('versiune')) !== vazuta || (!p.exists && u.get('nou') !== true)) {
+      // Părțile și lista urcării rămân fără nimic care să le numească: curățarea de noapte le scoate.
       tx.delete(ru);
+      tx.set(rs, { deMaturat: true, schimbatLa: Timestamp.fromMillis(acum) }, { merge: true });
+      curata();
       return conflict(p);
     }
     if (!p.exists && s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`);
@@ -338,6 +370,7 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
       ...(p.exists ? {} : { numar: s.numar + 1 }), ...(scoase > 0 ? { deMaturat: true } : {}), schimbatLa: Timestamp.fromMillis(acum),
     }, { merge: true });
     tx.delete(ru);
+    if (scoase > 0) curata();
     return { ok: true, stare: 'pusa', proiect, versiune: v, folosit: s.folosit };
   });
 }
@@ -367,12 +400,55 @@ async function descarca(db: Firestore, f: Fisiere, uid: string, cerute: readonly
 }
 
 /**
- * Callable-ul `proiecte`: `lista`, `incepe`, `trimite`, `incheie`, `descarca` (contractul în `shared/proiecteCont.ts`);
+ * Coșul (15.C↑e-2). `sterge`: proiectul în coș (nu se mai scrie, nu se mai numără), cu curățarea cerută la 30 de zile;
+ * fără `cloud` (omul își golește contul oricând). `readu`: înapoi, sub plafonul proiectelor, cu `cloud`. `stergeDeTot`: doar
+ * din coș; fișierele lui pleacă la noapte, dacă nu le mai numește nimic.
+ */
+async function laCos(
+  db: Firestore, uid: string, actiune: 'sterge' | 'readu' | 'stergeDeTot', proiect: string, l: LimiteProiecte, acum: number,
+): Promise<RaspunsCos> {
+  return db.runTransaction(async (tx): Promise<RaspunsCos> => {
+    const scrie = await poateScrie(tx, db, uid, acum);
+    const rs = refSincron(db, uid);
+    const s = sincronDin((await tx.get(rs)).data());
+    const rp = colProiecte(db, uid).doc(proiect);
+    const p = await tx.get(rp);
+    if (!p.exists) throw new HttpsError('not-found', 'proiectul nu e în cont');
+    const cand = Timestamp.fromMillis(acum);
+    if (actiune === 'sterge') {
+      if (inCos(p)) return { ok: true, proiect, stersLa: ms(p.get('stersLa')), sters: false };
+      const curata = await cereCuratare(tx, db, uid, acum + ZILE_COS_CONT * ZI_MS);
+      tx.update(rp, { stersLa: cand });
+      tx.set(rs, { numar: Math.max(0, s.numar - 1), schimbatLa: cand }, { merge: true });
+      curata();
+      return { ok: true, proiect, stersLa: acum, sters: false };
+    }
+    if (!inCos(p)) {
+      if (actiune === 'readu') return { ok: true, proiect, stersLa: null, sters: false };
+      throw new HttpsError('failed-precondition', 'doar un proiect din coș se șterge de tot; șterge-l întâi');
+    }
+    if (actiune === 'readu') {
+      if (!scrie) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont');
+      if (s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`);
+      tx.update(rp, { stersLa: FieldValue.delete() });
+      tx.set(rs, { numar: s.numar + 1, schimbatLa: cand }, { merge: true });
+      return { ok: true, proiect, stersLa: null, sters: false };
+    }
+    const curata = await cereCuratare(tx, db, uid, acum);
+    tx.delete(rp);
+    tx.set(rs, { deMaturat: true, schimbatLa: cand }, { merge: true });
+    curata();
+    return { ok: true, proiect, stersLa: null, sters: true };
+  });
+}
+
+/**
+ * Callable-ul `proiecte`: `lista`, `incepe`, `trimite`, `incheie`, `descarca`, `sterge`, `readu`, `stergeDeTot` (contractul în `shared/proiecteCont.ts`);
  * refuzurile sunt `HttpsError`-uri cu motivul.
  */
 export async function trateazaProiectele(
   db: Firestore, f: Fisiere, uid: string | null, data: unknown, acum: Date = new Date(), limite: LimiteProiecte = LIMITE,
-): Promise<RaspunsListaProiecte | RaspunsIncepe | RaspunsTrimite | RaspunsIncheie | RaspunsDescarca> {
+): Promise<RaspunsListaProiecte | RaspunsIncepe | RaspunsTrimite | RaspunsIncheie | RaspunsDescarca | RaspunsCos> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereProiecteDin(data);
   if (!c) throw new HttpsError('invalid-argument', 'cererea');
@@ -384,6 +460,7 @@ export async function trateazaProiectele(
       case 'trimite': return await trimite(db, f, uid, c, t);
       case 'incheie': return await incheie(db, f, uid, c.urcare, limite, t);
       case 'descarca': return await descarca(db, f, uid, c.parti);
+      default: return await laCos(db, uid, c.actiune, c.proiect, limite, t);
     }
   } catch (e) {
     if (e instanceof HttpsError) throw e;

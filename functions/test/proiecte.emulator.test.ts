@@ -1,16 +1,12 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ZI_MS } from '../../shared/conturi.ts';
-import {
-  CERERE_OCTETI, marimeParte, MB, PARTE_OCTETI, partiFisier, SPATIU_IMPLICIT_MB,
-  type FisierProiect, type ParteTrimisa, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte,
-  type RaspunsTrimite,
-} from '../../shared/proiecteCont.ts';
+import { CERERE_OCTETI, MB, PARTE_OCTETI, SPATIU_IMPLICIT_MB, type RaspunsDescarca, type RaspunsTrimite } from '../../shared/proiecteCont.ts';
+import { cereriTrimite, clientProiecte, fis, schelet } from './ajutor-proiecte.ts';
 import { fisiereDin } from '../src/fisiere.ts';
 import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
 
@@ -56,75 +52,10 @@ const cod = async (p: Promise<unknown>): Promise<string> => {
   }
 };
 
-const fa = (uid: string | null, data: unknown, limite?: LimiteProiecte, acum = new Date(ceas += 1000)) =>
+const fa = (uid: string | null, data: unknown, limite?: LimiteProiecte, acum: Date = new Date(ceas += 1000)) =>
   trateazaProiectele(db, fisiere, uid, data, acum, limite);
 
-/** Un fișier de probă: octeții (deterministici, din sămânță) și rândul lui în versiune. */
-type Fis = { readonly octeti: Buffer; readonly f: FisierProiect };
-function fis(samanta: number, marime: number, cap?: Buffer): Fis {
-  const octeti = Buffer.alloc(marime);
-  let x = samanta * 2654435761 >>> 0;
-  for (let i = 0; i < marime; i++) {
-    x = (x * 1103515245 + 12345) >>> 0;
-    octeti[i] = x >>> 24;
-  }
-  cap?.copy(octeti, 0);
-  return { octeti, f: { sha256: createHash('sha256').update(octeti).digest('hex'), marime } };
-}
-const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
-const schelet = (samanta: number, marime = 2000): Fis => fis(samanta, marime, ZIP);
-
-/** Toate părțile fișierelor, în cereri `trimite` de cel mult `CERERE_OCTETI`. */
-function cereriTrimite(urcare: string, lista: readonly Fis[]): { actiune: 'trimite'; urcare: string; parti: ParteTrimisa[] }[] {
-  const cereri: { actiune: 'trimite'; urcare: string; parti: ParteTrimisa[] }[] = [];
-  let parti: ParteTrimisa[] = [];
-  let octeti = 0;
-  for (const x of lista) {
-    for (let n = 0; n < partiFisier(x.f.marime); n++) {
-      const m = marimeParte(x.f.marime, n);
-      if (octeti + m > CERERE_OCTETI && parti.length > 0) {
-        cereri.push({ actiune: 'trimite', urcare, parti });
-        parti = [];
-        octeti = 0;
-      }
-      parti.push({ ...x.f, n, date: x.octeti.subarray(n * PARTE_OCTETI, n * PARTE_OCTETI + m).toString('base64') });
-      octeti += m;
-    }
-  }
-  if (parti.length > 0) cereri.push({ actiune: 'trimite', urcare, parti });
-  return cereri;
-}
-
-const lista = (uid: string, limite?: LimiteProiecte) => fa(uid, { actiune: 'lista' }, limite) as Promise<RaspunsListaProiecte>;
-const incepe = (uid: string, proiect: string | null, vazuta: number, sch: Fis, resurse: readonly Fis[], nume = 'Raft', limite?: LimiteProiecte) =>
-  fa(uid, { actiune: 'incepe', proiect, nume, vazuta, schelet: sch.f, resurse: resurse.map((r) => r.f) }, limite) as Promise<RaspunsIncepe>;
-const incheie = (uid: string, urcare: string, limite?: LimiteProiecte) => fa(uid, { actiune: 'incheie', urcare }, limite) as Promise<RaspunsIncheie>;
-
-/** O versiune întreagă: începe, trimite ce lipsește, încheie. */
-async function urca(uid: string, proiect: string | null, vazuta: number, sch: Fis, resurse: readonly Fis[], limite?: LimiteProiecte) {
-  const r = await incepe(uid, proiect, vazuta, sch, resurse, 'Raft', limite);
-  assert.equal(r.stare, 'urca');
-  if (r.stare !== 'urca') throw new Error('conflict');
-  const toate = [sch, ...resurse];
-  const lipsa = toate.filter((x) => r.lipsa.some((l) => l.sha256 === x.f.sha256));
-  for (const c of cereriTrimite(r.urcare, lipsa)) assert.equal(((await fa(uid, c, limite)) as RaspunsTrimite).ok, true);
-  return { inceput: r, incheiat: await incheie(uid, r.urcare, limite) };
-}
-
-/** Octeții unui fișier, aduși prin `descarca`, în cereri repetate cât răspunsul nu le aduce pe toate. */
-async function descarca(uid: string, f: FisierProiect): Promise<Buffer> {
-  const ramase = Array.from({ length: partiFisier(f.marime) }, (_, n) => ({ sha256: f.sha256, n }));
-  const bucati: Buffer[] = [];
-  while (ramase.length > 0) {
-    const r = (await fa(uid, { actiune: 'descarca', parti: ramase })) as RaspunsDescarca;
-    assert.ok(r.parti.length > 0, 'cel puțin o parte pe răspuns');
-    for (const p of r.parti) {
-      assert.deepEqual({ sha256: p.sha256, n: p.n }, ramase.shift());
-      bucati.push(Buffer.from(p.date, 'base64'));
-    }
-  }
-  return Buffer.concat(bucati);
-}
+const { lista, incepe, incheie, urca, descarca } = clientProiecte(fa);
 
 const versiuniInCont = async (uid: string): Promise<number> =>
   (await db.collection(`conturi/${uid}/proiecte`).get()).docs.reduce((s, d) => s + ((d.get('versiuni') as unknown[]) ?? []).length, 0);

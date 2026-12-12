@@ -14,7 +14,12 @@ const ok = (ore: number) => m({ ultimaPornire: ACUM - ore * H - 5_000, ultimulFi
 
 test('limita de vechime: 1,1 × intervalul + 2 h', () => {
   assert.equal(limitaOre(BACKUP), 28.4);
-  assert.deepEqual(JOBURI.map((j) => j.nume), ['backupZilnic', 'verificaBackup', 'pastrareTichete', 'agregaUtilizarea', 'agregaVenituri']);
+  assert.deepEqual(JOBURI.map((j) => j.nume), ['backupZilnic', 'verificaBackup', 'pastrareTichete', 'agregaUtilizarea', 'agregaVenituri', 'curataProiectele']);
+});
+
+test('curățarea proiectelor din cont (ADR 0371 §2, felia 15.C↑e-2): zilnic la 04:30, după păstrarea tichetelor, cu cel mult 9 minute', () => {
+  assert.deepEqual(JOBURI.find((j) => j.nume === 'curataProiectele'),
+    { nume: 'curataProiectele', programare: '30 4 * * *', fus: 'Europe/Bucharest', intervalOre: 24, timeoutSecunde: 540 });
 });
 
 test('sumele utilizării (ADR 0262 §5, felia A.9a): zilnic la 02:30, înaintea backup-ului, cu cel mult 9 minute', () => {

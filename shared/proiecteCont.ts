@@ -31,6 +31,14 @@ export const COLECTIE_FISIERE_PROIECTE = 'fisiereProiecte';
 export const COLECTIE_URCARI_PROIECTE = 'urcariProiecte';
 /** Spațiul folosit, numărul proiectelor și rata urcărilor: `conturi/{uid}/sincron/proiecte`. */
 export const CALE_SINCRON_PROIECTE = { colectie: 'sincron', id: 'proiecte' } as const;
+/**
+ * Conturile pe care curățarea de noapte (15.C↑e-2) are de lucru, și de când: `curatareProiecte/{uid}`, cu `dupa` (ms). Le
+ * scriu începerea (urcarea expiră), încheierea (o versiune ieșită din cele păstrate, un conflict), coșul (30 de zile) și
+ * ștergerea de tot.
+ */
+export const COLECTIE_CURATARE_PROIECTE = 'curatareProiecte';
+/** Un proiect șters din cont stă în coș atâtea zile, apoi pleacă singur (ADR 0371 §2, ca în browser). */
+export const ZILE_COS_CONT = 30;
 /** Prefixul fișierelor din Storage: `proiecte/{uid}/…` (închise clientului, ca tot Storage-ul aplicației). */
 export const PREFIX_STORAGE_PROIECTE = 'proiecte';
 
@@ -76,9 +84,13 @@ export type VersiuneInCont = {
   readonly v: number; readonly la: number; readonly schelet: FisierProiect; readonly resurse: number; readonly marime: number;
 };
 
-/** Un proiect din cont: numele, ultima versiune, cele păstrate (cea mai nouă întâi). */
+/**
+ * Un proiect din cont: numele, ultima versiune, cele păstrate (cea mai nouă întâi) și, dacă e în coș, când a fost șters
+ * (pleacă singur după `ZILE_COS_CONT` zile).
+ */
 export type ProiectInCont = {
   readonly id: string; readonly nume: string; readonly versiune: number; readonly versiuni: readonly VersiuneInCont[];
+  readonly stersLa: number | null;
 };
 
 /** Partea `n` a fișierului `sha256`, cu octeții ei în base64 (la `trimite`, ca și în răspunsul lui `descarca`). */
@@ -93,7 +105,8 @@ export type CerereProiecte =
   }
   | { readonly actiune: 'trimite'; readonly urcare: string; readonly parti: readonly ParteTrimisa[] }
   | { readonly actiune: 'incheie'; readonly urcare: string }
-  | { readonly actiune: 'descarca'; readonly parti: readonly ParteCeruta[] };
+  | { readonly actiune: 'descarca'; readonly parti: readonly ParteCeruta[] }
+  | { readonly actiune: 'sterge' | 'readu' | 'stergeDeTot'; readonly proiect: string };
 
 /**
  * Lista: proiectele contului, spațiul folosit și cel al contului (octeți), iar `poateScrie` spune dacă planul are
@@ -127,6 +140,13 @@ export type RaspunsIncheie =
  * contul nu-l are (sau o parte în afara lui) refuză cererea întreagă.
  */
 export type RaspunsDescarca = { readonly ok: true; readonly parti: readonly ParteTrimisa[] };
+
+/**
+ * Coșul (15.C↑e-2): `sterge` duce proiectul în coș (`stersLa`), `readu` îl scoate de acolo (sub plafonul proiectelor),
+ * `stergeDeTot` îl scoate din cont (doar din coș). Spațiul fișierelor pe care nu le mai numește nimic se întoarce la
+ * curățarea de noapte. Ștergerea nu cere capabilitatea `cloud` (omul își poate goli contul oricând); readucerea, da.
+ */
+export type RaspunsCos = { readonly ok: true; readonly proiect: string; readonly stersLa: number | null; readonly sters: boolean };
 /** Câte părți se pot cere deodată la `descarca`. */
 export const PARTI_CERUTE = 1000;
 
@@ -185,6 +205,9 @@ export function cerereProiecteDin(x: unknown): CerereProiecte | null {
     return { actiune, proiect, nume, vazuta, schelet, resurse };
   }
   if (actiune === 'incheie') return esteIdProiect(d['urcare']) ? { actiune, urcare: d['urcare'] } : null;
+  if (actiune === 'sterge' || actiune === 'readu' || actiune === 'stergeDeTot') {
+    return esteIdProiect(d['proiect']) ? { actiune, proiect: d['proiect'] } : null;
+  }
   if (actiune !== 'trimite' && actiune !== 'descarca') return null;
   const lista = d['parti'];
   if (!Array.isArray(lista) || lista.length === 0) return null;
