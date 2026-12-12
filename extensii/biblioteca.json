@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.72.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, „Salvează ca șablon” pune construcția ta printre „Construcții gata”, în „Ale mele”, ca s-o faci din nou oricând.",
+          "en": "In “Model”, “Save as a template” puts your build among the “Ready-made builds”, under “Mine”, to make it again any time."
+        },
+        {
           "versiune": "18.71.0",
           "data": "2026-12-12",
           "ro": "În „Modelul”, o piesă pusă pe alta fără prindere nu mai plutește: verificarea spune că stă pe ea, cu un semn liniștit.",
@@ -376,8 +382,8 @@
           }
         }
       ],
-      "versiune": "18.71.0",
-      "continut": "aef54799988890313b649f5039c3fbb32f29d9adf42a8e93c411f8274d0e2ba4"
+      "versiune": "18.72.0",
+      "continut": "3a5f09cbf12ed8dd375138e10a2b6210d655ac307f817fa942f2da2ee8298cc8"
     }
   ]
 }

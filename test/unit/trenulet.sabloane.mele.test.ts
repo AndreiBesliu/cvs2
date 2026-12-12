@@ -62,6 +62,10 @@ test('sablonNou: numele e primul liber printre șabloane; cel gol sau numai spa�
   assert.deepEqual(copie(doi.lista.map((s) => s.nume)), ['Macara', 'macara 2']);
   // lista primită rămâne cum era
   assert.equal(unu.lista.length, 1);
+  // un id nou care e deja al unui șablon e cerut din nou
+  const q = ['b', 'c'], trei = Lm.sablonNou(doi.lista, 'Pod', PIESE, () => q.shift()!);
+  assert.ok(trei.ok);
+  if (trei.ok) assert.deepEqual(copie(trei.lista.map((x) => x.id)), ['s1', 'b', 'c']);
   assert.deepEqual(copie(Lm.sablonNou([], '   ', PIESE, iduri())), { ok: false, motiv: 'nume' });
 });
 
@@ -85,11 +89,11 @@ test('curataSabloane: din stocare, doar ce se poate citi, în ordine, cu id-uril
   const f = Lm.constructieInFisier('A', PIESE);
   const stocat = [
     { id: 'a', nume: 'Macara', fisier: f },
+    { id: 'lung', nume: 'Lung', fisier: 'x'.repeat(Lm.FISIER_CONSTRUCTIE_MAX + 1) },
     null, 7, 'text', { id: 'fara', nume: 'Fără fișier' }, { id: 'gol', nume: 'Gol', fisier: '' }, { id: 'nr', nume: 'Număr', fisier: 12 },
     { id: 'a', nume: 'Macara', fisier: f },
     { nume: '  Pod   cu  arce ', fisier: f },
     { id: 'x'.repeat(65), nume: 7, fisier: f },
-    { id: 'lung', nume: 'Lung', fisier: 'x'.repeat(Lm.FISIER_CONSTRUCTIE_MAX + 1) },
   ];
   assert.deepEqual(copie(Lm.curataSabloane(stocat, iduri())), [
     { id: 'a', nume: 'Macara', fisier: f },
@@ -106,6 +110,7 @@ test('curataSabloane: cel mult 24 și cel mult 2 MB în tot; ce trece de ele ră
   const multe = Array.from({ length: 30 }, (_, k) => umplut(`t${k}`, 10));
   assert.deepEqual(copie(Lm.curataSabloane(multe, iduri()).map((s) => s.id)), multe.slice(0, 24).map((s) => s.id));
   const jumate = Lm.SABLOANE_OCTETI_MAX / 2;
-  const grele = [umplut('a', jumate), umplut('b', jumate), umplut('c', 1), umplut('d', 1)];
+  // c nu mai încape; d ar încăpea, dar rămâne și el afară (de la primul care nu încape)
+  const grele = [umplut('a', jumate), umplut('b', jumate - 10), umplut('c', 20), umplut('d', 5)];
   assert.deepEqual(copie(Lm.curataSabloane(grele, iduri()).map((s) => s.id)), ['a', 'b']);
 });
