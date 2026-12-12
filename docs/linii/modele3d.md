@@ -183,3 +183,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   47897281923 (`p:path` spre partea principală, textul cu unitatea, numerele doar zecimale); otrăvurile 12 / 12.
   - **De ținut minte:** un număr citit dintr-un fișier trece prin `numarZecimal` (`src/model3d/retea.ts`), nu prin
     `Number`, care primește `0x10`, `0b11`, `0o7`. Documentul e v42 (frezele); v43 și v44 sunt date altor linii.
+- 12.12: **20.1↑g gata pe ramura `wip/20.1-rol`** (din `main`, separată de zone): owner-ul a ales „Relief 3D” și pe modele;
+  `doarModele` și `export.latura.model3d` au plecat, cu nota din panou, sfatul importului și manualul.
+  - **De ținut minte:** „Model 3D” rămâne numele ferestrei de import și al alegerii „Vectori / Model 3D”; doar rolul are
+    numele reliefului.

@@ -18,6 +18,18 @@
       ],
       "noutati": [
         {
+          "versiune": "18.75.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”.",
+          "en": "In “Ready-made builds”, “Open a file… as a template” puts a build file straight under “Mine”."
+        },
+        {
+          "versiune": "18.74.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, construcțiile tale din „Ale mele” se pot redenumi și muta mai sus sau mai jos în listă.",
+          "en": "In “Ready-made builds”, your own builds under “Mine” can be renamed and moved up or down the list."
+        },
+        {
           "versiune": "18.73.0",
           "data": "2026-12-12",
           "ro": "În „Modelul”, verificarea spune și când o piesă care stă pe alta ar cădea: centrul ei de greutate iese din locul pe care stă.",
@@ -388,8 +400,8 @@
           }
         }
       ],
-      "versiune": "18.73.0",
-      "continut": "2a845817705c9d886d7179e192e9a6a2027ef5c1dcadcf39712468e6fb7acf40"
+      "versiune": "18.75.0",
+      "continut": "e9536853572fa76b9fa1378311f2c3e2b16284804d384331417dafa42f05e95a"
     }
   ]
 }

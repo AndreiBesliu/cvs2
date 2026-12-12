@@ -50,8 +50,6 @@ type FormaPiesei = { readonly id: string; readonly inchis: boolean; readonly cer
 /** Formele piesei, în sistemul ei, adâncimea de imbricare a fiecăreia (null: peste buget) și reliefurile ei (id-urile). */
 type Analiza = {
   readonly forme: readonly FormaPiesei[]; readonly adancimi: readonly number[] | null; readonly reliefuri: readonly string[];
-  /** Reliefurile piesei sunt toate modele 3D (rolul „Relief 3D” se numește atunci „Model 3D”, ADR 0350 §4). */
-  readonly modele: boolean;
 };
 
 /** Analiza ținută pe obiectul piesei: documentul nu se schimbă pe loc, iar panoul o cere la fiecare desen. */
@@ -64,7 +62,6 @@ function analiza(p: Piesa): Analiza {
   const elemente = elementeInstanta(p.radacina, { id: '', piesa: p.id }, IDENTITATE);
   // Un model 3D (ADR 0350 §4, felia 20.1↑d-2) are aceleași roluri: finisarea și degroșarea lui se fac pe câmpul lui.
   const de3d = elemente.filter((e) => e.forma.tip === 'relief' || e.forma.tip === 'model'), reliefuri = de3d.map((e) => e.nod);
-  const modele = de3d.length > 0 && de3d.every((e) => e.forma.tip === 'model');
   const forme = elemente.filter(esteContur).map((e): FormaPiesei => {
     const contur = conturElement(e);
     return { id: e.nod, inchis: contur.inchis, cerc: e.forma.tip === 'cerc', contur };
@@ -75,17 +72,9 @@ function analiza(p: Piesa): Analiza {
   const adancimi = forme.length === 1 ? [0] : adancimiImbricare(contururi, (q, vizita) => {
     for (const [j, c] of cutii.entries()) if (q.x >= c.minX && q.x <= c.maxX && q.y >= c.minY && q.y <= c.maxY) vizita(j);
   }, BUGET_IMBRICARE);
-  const a = { forme, adancimi, reliefuri, modele };
+  const a = { forme, adancimi, reliefuri };
   ANALIZE.set(p, a);
   return a;
-}
-
-/**
- * Piesa are doar modele 3D printre reliefurile ei (ADR 0350 §4): rolul „Relief 3D” se numește pe ea „Model 3D”, cu aceleași
- * operații (cheia `export.latura.model3d` în locul lui `export.latura.relief3d`).
- */
-export function doarModele(p: Piesa): boolean {
-  return analiza(p).modele;
 }
 
 /** Rolurile pe care le poate primi piesa, în ordinea listei. */

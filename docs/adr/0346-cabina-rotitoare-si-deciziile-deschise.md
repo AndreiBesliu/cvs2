@@ -162,6 +162,32 @@ Decizia 4, implementată (Easy 3Draw 18.72.0), cu același cuvânt al owner-ului
 
 ### Ce nu face (3.Yd)
 
-- Nu redenumește un șablon și nu-i schimbă ordinea (se scoate și se pune din nou).
+- Nu redenumește un șablon și nu-i schimbă ordinea (se scoate și se pune din nou). Le face felia 3.Yd-2, mai jos.
 - Nu face un șablon cu câmpuri: e o copie a construcției, nu una din parametri.
 - Nu-l trimite altcuiva: pentru asta e fișierul (ADR 0344).
+
+## Redenumirea și ordinea șabloanelor (felia 3.Yd-2)
+
+O completare a deciziei 4, fără decizie nouă (Easy 3Draw 18.74.0), la cuvântul owner-ului din 12.12, „mergem cu
+recomandarile tale”, spus în sesiunea principală la propunerea liniei de după 3.Cg-3.
+
+- **În motor**, două funcții pure, lângă `sablonNou`: `redenumesteSablon(lista, id, nume)` dă același șablon, pe același
+  loc, cu numele curățat, primul liber printre ale celorlalte (al lui însuși nu contează: „POD” pentru „Pod” rămâne „POD”);
+  id-ul și fișierul rămân; refuzul spune de ce: un nume gol (`nume`) sau un id care nu e în listă (`lipsa`).
+  `mutaSablon(lista, id, pas)` dă lista cu șablonul mutat cu un loc mai sus (−1) sau mai jos (+1); la capăt sau lipsă,
+  `null`. Lista primită nu se schimbă.
+- **În atelier**, cu un șablon din „Ale mele” ales, lângă „Fă construcția”: **„Redenumește”** deschide sub rând câmpul
+  „Numele”, cu numele de acum selectat; Enter sau „Gata” îl scrie (unul gol se refuză, cu mesajul „Un șablon are nevoie de
+  un nume.”, iar câmpul rămâne deschis), iar Escape îl închide fără să schimbe nimic. **↑** și **↓** mută șablonul cu un loc
+  în grup (oprite la capete); șablonul rămâne ales, iar focusul rămâne pe buton sau, la capăt, trece pe celălalt. Ordinea și
+  numele se scriu în stocare, ca la „Salvează ca șablon”.
+- **Fișierul șablonului nu se rescrie:** își păstrează numele cu care a fost salvat; „Fă construcția” ia numele din listă.
+
+### Probele (3.Yd-2)
+
+- Unitare, în `test/unit/trenulet.sabloane.mele.test.ts` (+4, scrise întâi și văzute căzând): redenumirea (același loc,
+  lista primită neschimbată), numele liber printre celelalte și al lui însuși, refuzurile; mutarea în ambele sensuri, la
+  capete și pe un id lipsă.
+- În browser, `trenulet.sabloaneMele.spec.ts` (+1): trei șabloane, ↑ și ↓ cu butoanele oprite la capete și focusul,
+  „Redenumește” cu numele selectat, Escape, numele gol, numele altuia („a 2”), reîncărcarea, „Fă construcția” cu numele
+  nou; pasul în engleză, în `trenulet.spec.ts`.
