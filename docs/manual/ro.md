@@ -3177,6 +3177,19 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   (Adaugă dreptunghi, Anulează…). **Deschide ca proiect nou** aduce o versiune veche în listă, alături, ca
   „<nume> (versiunea N)”; proiectul de acum rămâne cum era. O versiune veche nu se pune niciodată peste proiect. O
   versiune scrisă înainte ca aplicația să țină aceste note se vede doar cu numărul ei.
+- **Proiectele în cont.** Cu contul deschis, fereastra are secțiunea **În cont**: proiectele salvate acolo, cu versiunea
+  și mărimea fiecăruia, și spațiul folosit din cel al contului. Nimic nu se sincronizează singur.
+  - **Salvează în cont**, pe un proiect, urcă starea lui de acum ca versiune nouă a proiectului din cont (prima dată, un
+    proiect nou acolo). Se urcă documentul cu desenul de pe cartonaș și doar imaginile, reliefurile și modelele 3D pe care
+    contul nu le are încă: un relief folosit de mai multe proiecte se urcă o singură dată. Contul ține ultimele 10 versiuni
+    ale fiecărui proiect.
+  - **Adu aici** aduce un proiect din cont în acest browser, ca proiect nou (nu acoperă nimic), cu resursele care nu sunt
+    încă aici. Proiectul adus e **legat** de cel din cont: „Salvează în cont” scrie de acum versiunea următoare acolo.
+  - Cartonașul unui proiect legat spune dacă e **la zi**, dacă **aici e mai nou** (ai lucrat de la ultima salvare în
+    cont), dacă **acolo e o versiune mai nouă** (s-a lucrat pe alt calculator) sau amândouă.
+  - Dacă în cont e o versiune mai nouă decât cea văzută aici, „Salvează în cont” întreabă: **Scrie ca versiune nouă**
+    (cea de acolo rămâne în lista versiunilor din cont) sau **Adu-o pe cea din cont ca proiect nou**. Nimic nu se îmbină.
+  - Fără dreptul de a scrie în cont (de pildă cu planul expirat), proiectele din cont se pot doar aduce.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
