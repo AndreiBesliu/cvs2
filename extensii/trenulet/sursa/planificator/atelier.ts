@@ -2536,6 +2536,25 @@ var Atelier3D = (function () {
     salveazaSabloane(); editorModel(); $("#at-cg-fel").focus();
     toast(tr`„${s.nume}” nu mai e în „Ale mele”.`);
   }
+  /** „Redenumește” (felia 3.Yd-2): șablonul ales, cu numele scris (primul liber printre ale celorlalte); unul gol se refuză,
+   *  iar câmpul rămâne deschis. Fișierul șablonului nu se schimbă. */
+  function redenumesteSablonul(scris: string) {
+    const s = sablonAles();
+    if (!s) return;
+    const r = Lego.redenumesteSablon(sabloane, s.id, scris);
+    if (!r.ok) { toast(tr("Un șablon are nevoie de un nume.")); return; }
+    sabloane = r.lista; salveazaSabloane(); editorModel(); $("#at-cg-redenumeste").focus();
+    if (r.sablon.nume !== s.nume) toast(tr`„${s.nume}” se numește acum „${r.sablon.nume}”.`);
+  }
+  /** ↑ / ↓ (felia 3.Yd-2): șablonul ales, cu un loc mai sus sau mai jos în „Ale mele”; rămâne ales. Focusul rămâne pe buton,
+   *  iar la capăt (butonul se oprește) trece pe celălalt. */
+  function mutaSablonul(pas: -1 | 1) {
+    const s = sablonAles(), l = s ? Lego.mutaSablon(sabloane, s.id, pas) : null;
+    if (!l) return;
+    sabloane = l; salveazaSabloane(); editorModel();
+    const b = $<HTMLButtonElement>(pas < 0 ? "#at-cg-sus" : "#at-cg-jos");
+    (b.disabled ? $<HTMLButtonElement>(pas < 0 ? "#at-cg-jos" : "#at-cg-sus") : b).focus();
+  }
   /** De ce nu s-a deschis un fișier, pe înțeles. */
   function motivFisier(m: "mare" | "json" | "format" | "versiune" | "gol" | "multe" | "nimic" | "citire"): string {
     return m === "mare" ? tr("Fișierul e prea mare: o construcție are cel mult 4 MB.")
@@ -2894,7 +2913,7 @@ var Atelier3D = (function () {
     // imediat după deschidere ar reface panoul strâns)
     const detVechi = document.getElementById("at-cg") as HTMLDetailsElement | null;
     if (detVechi) gata.deschis = detVechi.open;
-    const mea = sablonAles(), citit = mea ? citesteSablon(mea) : null;
+    const mea = sablonAles(), citit = mea ? citesteSablon(mea) : null, locMea = mea ? sabloane.indexOf(mea) : -1;
     const campuriGata = (mea ? [] : CAMPURI_GATA[gata.fel]!).map(c => {
       const v = gata.valori[gata.fel]![c[0]];
       if (c.length === 3) return `<label for="at-cg-${c[0]}">${c[1]}<select id="at-cg-${c[0]}" data-cg="${c[0]}">${c[2].map(([k, t]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${t || `Ø${fmt(+k)}`}</option>`).join("")}</select></label>`;
@@ -2910,8 +2929,14 @@ var Atelier3D = (function () {
         <div class="at-campuri" id="at-cg-campuri">${campuriGata}</div>
         <div id="at-cg-info" aria-live="polite">${gata.deschis ? infoGata() : ""}</div>
         <div class="at-rand"><button class="btn" type="button" id="at-cg-fa"${citit && !citit.ok ? " disabled" : ""}>Fă construcția</button>${mea ? `
+          <button class="btn" type="button" id="at-cg-redenumeste">Redenumește</button>
+          <button class="btn" type="button" id="at-cg-sus" aria-label="${esc(tr("Mută mai sus în „Ale mele”"))}"${locMea === 0 ? " disabled" : ""}>↑</button>
+          <button class="btn" type="button" id="at-cg-jos" aria-label="${esc(tr("Mută mai jos în „Ale mele”"))}"${locMea === sabloane.length - 1 ? " disabled" : ""}>↓</button>
           <button class="btn" type="button" id="at-cg-scoate">Scoate din ale mele</button>
-          <span class="mic" id="at-cg-scoate-confirma" hidden>${tr("Sigur?")} <button class="btn" type="button" id="at-cg-scoate-da">Da, scoate</button></span>` : ""}</div>
+          <span class="mic" id="at-cg-scoate-confirma" hidden>${tr("Sigur?")} <button class="btn" type="button" id="at-cg-scoate-da">Da, scoate</button></span>` : ""}</div>${mea ? `
+        <div class="at-rand" id="at-cg-nume-rand" hidden><label class="mic" for="at-cg-nume">Numele</label>
+          <input id="at-cg-nume" type="text" maxlength="60" autocomplete="off" spellcheck="false" translate="no" value="${esc(mea.nume)}">
+          <button class="btn" type="button" id="at-cg-nume-da">Gata</button></div>` : ""}
       </details>`;
     const randC = Lego.pieseConstructie(model.map(x => x.def)).map(r => ({ ...r, g: grameDef(r.def) * r.bucati }));
     const gC = randC.reduce((t, r) => t + r.g, 0), timpC = (g: number) => Lego.timpPrint(g, setari.debit);
@@ -2988,6 +3013,15 @@ var Atelier3D = (function () {
     if (mea) {
       $("#at-cg-scoate").onclick = () => { $("#at-cg-scoate-confirma").hidden = false; };
       $("#at-cg-scoate-da").onclick = scoateSablonul;
+      $("#at-cg-sus").onclick = () => mutaSablonul(-1);
+      $("#at-cg-jos").onclick = () => mutaSablonul(1);
+      const randNume = $("#at-cg-nume-rand"), campNumeS = $<HTMLInputElement>("#at-cg-nume");
+      $("#at-cg-redenumeste").onclick = () => { randNume.hidden = false; campNumeS.value = mea.nume; campNumeS.select(); campNumeS.focus(); };
+      $("#at-cg-nume-da").onclick = () => redenumesteSablonul(campNumeS.value);
+      campNumeS.onkeydown = ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); redenumesteSablonul(campNumeS.value); }
+        else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); randNume.hidden = true; $("#at-cg-redenumeste").focus(); }
+      };
     }
     const campNume = $<HTMLInputElement>("#at-c-nume");
     // numele se scrie la Enter sau la ieșirea din câmp (`change`); editorul se face din nou, deci focusul pleacă din câmp

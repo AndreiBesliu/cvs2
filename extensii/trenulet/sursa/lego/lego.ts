@@ -4714,6 +4714,27 @@ var Lego = (function (glob: typeof globalThis) {
     const sablon = { id, nume: numeNou, fisier };
     return { ok: true, lista: [...lista, sablon], sablon };
   }
+  /** Șablonul `id`, cu alt nume (felia 3.Yd-2; o listă nouă, cu el pe același loc): numele curățat, primul liber printre ale
+   *  celorlalte șabloane (al lui însuși nu contează, deci „POD” pentru „Pod” rămâne „POD”). Id-ul și fișierul rămân: fișierul
+   *  își păstrează numele cu care a fost salvat, iar „Fă construcția” ia numele din listă. Refuzul: un nume gol (`nume`) sau
+   *  un id care nu e în listă (`lipsa`). */
+  function redenumesteSablon(lista: readonly Sablon[], id: string, nume: string):
+    { ok: true; lista: Sablon[]; sablon: Sablon } | { ok: false; motiv: "nume" | "lipsa" } {
+    if (!curataNume(nume)) return { ok: false, motiv: "nume" };
+    const k = lista.findIndex(s => s.id === id);
+    if (k < 0) return { ok: false, motiv: "lipsa" };
+    const sablon = { ...lista[k]!, nume: numeLiber(lista.filter((_, j) => j !== k).map(s => s.nume), nume) };
+    return { ok: true, lista: lista.map((s, j) => (j === k ? sablon : s)), sablon };
+  }
+  /** Șablonul `id`, cu un loc mai sus (`pas` −1) sau mai jos (+1), într-o listă nouă (felia 3.Yd-2); la capăt sau dacă nu e
+   *  în listă, `null`. */
+  function mutaSablon(lista: readonly Sablon[], id: string, pas: -1 | 1): Sablon[] | null {
+    const k = lista.findIndex(s => s.id === id), j = k + pas;
+    if (k < 0 || j < 0 || j >= lista.length) return null;
+    const out = lista.slice();
+    [out[k], out[j]] = [out[j]!, out[k]!];
+    return out;
+  }
   /** Șabloanele din stocare, doar cele care se pot citi: un obiect cu `fisier` text, nevid, cel mult cât un fișier de
    *  construcție, în ordine; un id lipsă, dublat, care nu e text sau mai lung de 64 de caractere primește unul nou, iar
    *  numele, primul liber (fără nume: „Construcția”). Cel mult `SABLOANE_MAX`, cel mult `SABLOANE_OCTETI_MAX` caractere în tot:
@@ -5199,7 +5220,7 @@ var Lego = (function (glob: typeof globalThis) {
     cheieDef, pieseConstructie, timpPrint, durataPrint, curataNume, numeLiber, nrLiber,
     // construcția ca fișier (ADR 0344, 3.Cx): piesele unui model citite din stocare sau din fișier, textul fișierului și citirea lui
     curataModel, constructieInFisier, constructieDinFisier, FISIER_CONSTRUCTIE_MAX, FISIER_PIESE_MAX,
-    sablonNou, curataSabloane, SABLOANE_MAX, SABLOANE_OCTETI_MAX,
+    sablonNou, curataSabloane, redenumesteSablon, mutaSablon, SABLOANE_MAX, SABLOANE_OCTETI_MAX,
     // construcțiile gata (ADR 0284, 3.Ci): felurile, rapoartele cutiei de angrenaje, roțile șasiului și construcția din parametri
     SABLOANE, rapoarte: Object.keys(RAPOARTE), rotiSasiu: ROTI_SASIU, constructieGata,
     rezumatPrinderi, perechiFeluri, axPentru, stiftPentru,
