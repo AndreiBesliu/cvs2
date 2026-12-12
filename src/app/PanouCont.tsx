@@ -3,8 +3,9 @@ import { dreptLaZi, NUME_MAX, ZILE_PROBA, zileRamase, type Drept, type RaspunsDe
 import type { CerereAbonament, RaspunsCatalogCont, RaspunsPlata } from '../../shared/abonamentCont.ts';
 import type { CerereFreze, RaspunsListaFreze, RaspunsScrieFreze } from '../../shared/freze.ts';
 import type { CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
+import type { CerereProiecte } from '../../shared/proiecteCont.ts';
 import {
-  apeleazaAbonamentul, apeleazaFrezele, apeleazaPreferintele, codEroare, conecteazaContul, creeazaCont, deschideContul, iesi, intraCuGoogle, intraCuParola, primaStare, reconfirma,
+  apeleazaAbonamentul, apeleazaFrezele, apeleazaPreferintele, apeleazaProiectele, codEroare, conecteazaContul, creeazaCont, deschideContul, iesi, intraCuGoogle, intraCuParola, primaStare, reconfirma,
   retrimiteConfirmarea, schimbaNumele, trimiteLotul, trimiteResetarea, type ContEditor,
 } from '../cloud/contEditor.ts';
 import '../i18n/carcasa.ts';
@@ -94,6 +95,18 @@ export async function cheamaPreferintele(c: Config, uid: string, cerere: CerereP
   const u = await primaStare(x.cont);
   if (u?.uid !== uid) throw Object.assign(new Error('alt cont'), { code: 'cont/altul' });
   return apeleazaPreferintele(x.cont, cerere);
+}
+
+/**
+ * O cerere a proiectelor în cont (ADR 0371, felia 15.C↑e-3), din fereastra „Proiectele”: doar cu contul Firebase al
+ * ferestrei deschis în browser (altul, sau niciunul, e refuzat cu `cont/altul`).
+ */
+export async function cheamaProiectele(c: Config, uid: string, cerere: CerereProiecte): Promise<unknown> {
+  const x = conecteazaContul(c);
+  if (!x.ok) throw Object.assign(new Error('instanța n-are contul'), { code: 'cont/indisponibil' });
+  const u = await primaStare(x.cont);
+  if (u?.uid !== uid) throw Object.assign(new Error('alt cont'), { code: 'cont/altul' });
+  return apeleazaProiectele(x.cont, cerere);
 }
 
 /**
