@@ -11,12 +11,14 @@ import { distantaInstante, frezaIntre, instantaLa } from '../../src/model/distan
  * - „d”, „e”: cercuri R5 la (20, 100) și (50, 100): 30 − 10 = 20, de la (25, 100) la (45, 100);
  * - „p”: placa 100 × 60 la (150, 0), cu cercul „g” R10 la (180, 30) înăuntru: 20, până la latura din stânga și cea de jos;
  * - „s”: 10 × 10 la (5, 5), peste „a”: contururile se taie, deci 0.
- * Frezele: „a” are exteriorul cu Ø6, „b” cu Ø8; „d” n-are operații.
+ * - „f”: cerc R5 la (20 + 30·cos 1, 100 + 30·sin 1): față de „d”, tot 20, dar pe direcția de 1 rad, între eșantioane.
+ * Frezele: „a” are exteriorul cu Ø6, „b” exteriorul cu Ø8 și un interior cu Ø12 (care nu contează); „d” n-are operații.
  */
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const dr = (l: number, h: number): FormaDoc => ({ tip: 'dreptunghi', latime: l, inaltime: h, razaColt: 0 });
 const cerc = (r: number): FormaDoc => ({ tip: 'cerc', raza: r });
-const ext = (f: FormaDoc, diametru: number): Operatie => ({ ...operatieImplicita('e', f), latura: 'exterior', scula: { numar: diametru === 6 ? 1 : 2, nume: 'f', diametru } });
+const ext = (f: FormaDoc, diametru: number, latura: Operatie['latura'] = 'exterior'): Operatie =>
+  ({ ...operatieImplicita('e', f), latura, scula: { numar: diametru === 6 ? 1 : diametru === 8 ? 2 : 3, nume: 'f', diametru } });
 
 function document(): Document {
   const d = documentNou({ latime: 300, inaltime: 200, grosime: 18 });
@@ -25,7 +27,7 @@ function document(): Document {
   const piesa = (id: string, forma: FormaDoc, operatii: Operatie[] = []) => ({ id, operatii, radacina: { tip: 'element' as const, id: 'e', matrice: { ...ID }, forma } });
   return {
     ...d,
-    piese: [piesa('A', dr(10, 10), [ext(dr(10, 10), 6)]), piesa('B', dr(10, 10), [ext(dr(10, 10), 8)]), piesa('C', cerc(5)), piesa('P', dr(100, 60)), piesa('G', cerc(10))],
+    piese: [piesa('A', dr(10, 10), [ext(dr(10, 10), 6)]), piesa('B', dr(10, 10), [ext(dr(10, 10), 12, 'interior'), ext(dr(10, 10), 8)]), piesa('C', cerc(5)), piesa('P', dr(100, 60)), piesa('G', cerc(10))],
     foi: [{
       ...f, instante: [
         { id: 'a', piesa: 'A', x: 0, y: 0, rotire: 0 },
@@ -36,6 +38,7 @@ function document(): Document {
         { id: 'p', piesa: 'P', x: 150, y: 0, rotire: 0 },
         { id: 'g', piesa: 'G', x: 180, y: 30, rotire: 0 },
         { id: 's', piesa: 'A', x: 5, y: 5, rotire: 0 },
+        { id: 'f', piesa: 'C', x: 20 + 30 * Math.cos(1), y: 100 + 30 * Math.sin(1), rotire: 0 },
       ],
     }],
   };
@@ -68,6 +71,13 @@ test('două cercuri: distanța dintre centre minus razele, pe linia centrelor', 
   aproape(r.b.x, 45, 1e-3); aproape(r.b.y, 100, 1e-3);
   // Invers, aceeași distanță.
   aproape(distantaInstante(document(), 0, 'e', 'd')!.d, 20, 1e-6, 'invers');
+});
+
+test('două cercuri pe o direcție oarecare: minimul între eșantioane, găsit de secțiunea de aur', () => {
+  const r = distantaInstante(document(), 0, 'd', 'f');
+  assert.ok(r);
+  aproape(r.d, 20, 1e-6, 'd');
+  aproape(r.a.x, 20 + 5 * Math.cos(1), 1e-3); aproape(r.a.y, 100 + 5 * Math.sin(1), 1e-3);
 });
 
 test('un cerc într-o placă: golul până la marginea cea mai apropiată', () => {

@@ -125,8 +125,8 @@ aur pe lungimea curbei, în jurul celui mai bun; la fel invers, și se ține cea
 cea mai mare a profilelor exterioare ale celor două (`frezaIntre`); sub ea, cipul spune „Sub freza T{n} Ø{d}”. Esc, un clic
 obișnuit, alt fel sau ieșirea din unealtă o șterg.
 
-Probele: `test/unit/distanta.forme.test.ts` (7, pe hârtie: laturi paralele, colț la colț 3-4-5, două cercuri, un cerc într-o
-placă, contururi care se taie, freza, instanța de sub punct) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+Probele: `test/unit/distanta.forme.test.ts` (8, pe hârtie: laturi paralele, colț la colț 3-4-5, două cercuri, pe linia
+centrelor și pe o direcție între eșantioane, un cerc într-o placă, contururi care se taie, freza, instanța de sub punct) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4z3.py`.
 
 ## Mărimea
