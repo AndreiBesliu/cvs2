@@ -3189,6 +3189,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 12.12.2026, seara, a doua oară: **„mergem cu recomandarile tale si la cele vechi”** (owner-ul). **ADR 0371 (proiectele
+  în cont și fluxul telefonului): 1a–7a**: copia în cont la cerere, nimic singur; 500 MB pe cont, setat din `/admin`;
+  cine are capabilitatea `cloud`; la planul expirat, proiectele rămân de văzut și de adus; telefonul calculează
+  programul din proiectul adus; fișierele prin funcția serverului, în bucăți, fără drept nou; personalul nu vede
+  proiectele clienților (doar atașate unei raportări). Felia 15.C↑e o pornește sesiunea principală, pe linia
+  Proiectelor. **3.Bf** (cutiile barei, mai strânse) și **3.Bc** (completul în patru joburi paralele): unite, după ce
+  își refac porțile peste `main`; la 3.Bc, variabila `CNCVS2_COMPLET` a probei senderului (18.1↑h-16) stă pe jobul care
+  rulează toate probele unitare. **Numele rolului modelelor:** „Relief 3D” pentru relief și pentru modelul 3D (felia
+  liniei „3D din modele”). **ADR 0184** (anvelopa și textul în anvelopă) și **ADR 0393** (zonele inaccesibile): rămâne
+  ce e implementat, cu recomandările. **ADR 0345** (macaraua pe șenile): rămân alegerile aplicate (scobitura ca fel de
+  prindere, lungimile 8, 11, 14, 17, pinionul de 10 dinți, stâlpul pe rândul W − 2, lățimea 6–10). **Placa 21:** frezele
+  scoase 11 mm. Rămân la owner, fiindcă le face doar el: ridicarea limitei contului API, cheile Stripe de test, măsura
+  din ADR 0326, măsurătorile mandrinei, ale motorului și ale lungimii libere, tăierea plăcilor.
 - 12.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la întrebările zilei). **ADR 0326 (plafonul
   programului): b), 12 000 000**, cu condiția din recomandare: măsura din browser la ~2 M de linii, înmulțită cu 6, sub
   ~3 GiB pe worker; plafonul se schimbă în cod abia după ce lanțul compact al reliefului (18.1↑h-11…h-16) e în `main` și
