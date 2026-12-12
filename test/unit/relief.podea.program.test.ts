@@ -1,8 +1,10 @@
 /**
  * Podeaua „la planul zero” prin lucrare (felia 19.1↑l): pe documentul plăcii 19 (marginea „trece”, planul zero la 6), degroșarea
  * și finisarea cu adâncimea cât foaia (18) și `podea: 'plan-zero'` dau exact fișierele de aur, făcute cu podeaua scrisă la 6,
- * octet cu octet; fără câmp, la 18, programul e altul și coboară la colțuri sub planul zero. Feliile laserului urmează aceeași
- * podea. Un relief plat, la fața plăcii, cu podeaua la planul zero, se refuză cu motiv.
+ * octet cu octet; fără câmp, la 18, programul e altul și coboară la colțuri sub planul zero. Feliile laserului nu se schimbă
+ * (se opresc oricum la cel mai jos punct al reliefului). Un relief plat, la fața plăcii, cu podeaua la planul zero, se refuză
+ * cu motiv; un relief care stă tot deasupra planului zero e tăiat până la planul zero, nu până la adâncimea scrisă; perechea cu
+ * podele diferite, refuzată.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

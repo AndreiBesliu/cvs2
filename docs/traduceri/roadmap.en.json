@@ -325,6 +325,10 @@
       "ro": "Editor de forme; Relief din text; Operații; Estompare și pante; Analiza; Suprafață / volum / greutate",
       "en": "Shape editor; Relief from text; Operations; Fading and slopes; Analysis; Surface / volume / weight"
     },
+    "09bfe97b85566bae": {
+      "ro": "**Podeaua rolului „Relief 3D” la planul zero** (mișcă mașina; ADR 0327, acceptat după „a, a” al owner-ului la placa 19 și „mergi pe (a)” al sesiunii principale; ramura `wip/19.1l-podea`, din `main` `4e364a3e`; intră după recenzie). Câmpul `podea: 'plan-zero'` în `finisare` și `degrosare`; lucrarea socotește podeaua din cel mai jos punct al reliefurilor operației, cu `adancime` ca margine de jos (`podeaOperatiei`, `src/cam/reliefElement.ts`); groapa unui strat negativ, tăiată toată; refuzul doar pentru relieful plat la fața plăcii; degroșarea și finisarea aceluiași relief cu podele diferite, refuzate. Rolurile „finisarea reliefului” și „Relief 3D” pun podeaua; „Podeaua” în panou și în fereastra exportului; manualul. **Documentul v43 pe ramură, numărul rezervat la unire v47** (migrarea v42 → v43 refuză un v42 cu `podea`; oracolul documentului, 7 valide și 8 refuzate; corpusul de aur la v43). Probele întâi: placa 19 cu adâncimea 18 și podeaua la planul zero dă aurul plăcii (făcut cu podeaua scrisă la 6), octet cu octet; fără câmp, colțurile coboară sub planul zero; feliile laserului, neschimbate. Otrăvurile: `19.1l.py`, 26 / 26 (L21 din browser), martorul a scăpat; L11 (feliile laserului), echivalentă, scoasă cu legarea ei. Mărimea: pornirea +0 (116,5 kB; cu ușa 123,0, cu Atelierul 123,4 / 125), totalul +0,7 kB (1 143,9 / 1 200), față de `main` `4e364a3e`.",
+      "en": "**The “3D relief” role’s floor at the zero plane** (moves the machine; ADR 0327, accepted after the owner’s “a, a” on plate 19 and the main session’s “go with (a)”; branch `wip/19.1l-podea`, from `main` `4e364a3e`; goes in after review). The field `podea: 'plan-zero'` in `finisare` and `degrosare`; the job computes the floor from the lowest point of the operation’s reliefs, with `adancime` as the lower bound (`podeaOperatiei`, `src/cam/reliefElement.ts`); the pit of a negative layer, cut whole; the refusal only for a flat relief at the face of the sheet; roughing and finishing of the same relief with different floors, refused. The “relief finishing” and “3D relief” roles set the floor; “Floor” in the panel and in the export window; the manual. **Document v43 on the branch, number v47 reserved for the merge** (the v42 → v43 migration refuses a v42 with `podea`; the document oracle, 7 valid and 8 refused; the gold corpus at v43). Tests first: plate 19 with depth 18 and the floor at the zero plane gives the plate’s gold files (made with the floor written at 6), byte for byte; without the field, the corners go below the zero plane; the laser slices, unchanged. Poisons: `19.1l.py`, 26 / 26 (L21 from the browser), the control escaped; L11 (the laser slices), equivalent, removed with its wiring. Size: startup +0 (116.5 kB; with the door 123.0, with the Workshop 123.4 / 125), total +0.7 kB (1,143.9 / 1,200), against `main` `4e364a3e`."
+    },
     "09dc619ec1de5bc7": {
       "ro": "Ieșirea din foaie",
       "en": "Leaving the sheet"
@@ -1732,6 +1736,10 @@
     "37e83db9bab17e31": {
       "ro": "Textul vertical",
       "en": "Vertical text"
+    },
+    "38045e06c766628d": {
+      "ro": "Podeaua rolului „Relief 3D” la planul zero",
+      "en": "The “3D relief” role’s floor at the zero plane"
     },
     "38111402ce4a01a6": {
       "ro": "Îndreptarea scanărilor",

@@ -495,3 +495,14 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
   - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
     prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.
+- **12.12: 19.1↑l gata pe ramura `wip/19.1l-podea`** (din `main` `4e364a3e`, PR-ul `#202`; ADR 0327, la „a, a” al
+  owner-ului pentru placa 19 și „mergi pe (a)” al sesiunii principale): podeaua rolului „Relief 3D” la planul zero. Câmpul
+  `podea: 'plan-zero'` în `finisare` și `degrosare`, podeaua socotită în lucrare (`podeaOperatiei`, `src/cam/reliefElement.ts`),
+  rolul care o pune, „Podeaua” în panou și în fereastra exportului, perechea refuzată cu podele diferite. **Documentul v43 pe
+  ramură, numărul rezervat la unire v47** (renumerotat după celelalte, fără migrări goale). Mișcă mașina: intră după recenzie.
+  - **Rolul nu poate ști cât de adânc e relieful:** adâncimea vine din dale, pe care le citește lucrarea. De aceea câmpul spune
+    „unde”, iar lucrarea socotește „cât”, cu `adancime` ca margine de jos.
+  - **Feliile laserului nu au nevoie de podea:** se opresc oricum la cel mai jos punct al reliefului (otrava L11, echivalentă,
+    scoasă cu legarea ei).
+  - **O probă „octet cu octet” se face pe documentele care își scriu podeaua:** placa 19 cu 18 + podea dă aurul făcut cu 6.
+

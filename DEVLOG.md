@@ -20833,3 +20833,23 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   **`a26e271e`** (29.A↑f-7), **`81b04d1b`** (20.1↑e-3), **`115f584a`** (3.Yd), **`8dcdb2a0`** (28.1↑f); pe test, probele
   de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia reliefului: 19.1↑l, podeaua „Relief 3D” la planul zero (Model: Claude Opus 5.5)
+
+**Prompt:** „Podeaua „Relief 3D” la planul zero, implicită: id-ul e 19.1↑l. Mișcă mașina, deci o scrii acum pe o ramură
+separată din `main`, cu oracolul și proba „octet cu octet” pe documentele care își au podeaua scrisă. Intră după recenzie, ca
+lanțul. Raportează-mi commit-ul cu porțile verzi.” (sesiunea principală, după „a, a” al owner-ului la placa 19), apoi „mergi pe
+(a)”, „pe ramură pune versiunea de după `main` (v43 azi) și spune în documente că numărul rezervat e v47 […] Nu inventa migrări
+goale” și „de acord, se taie toată groapa […] Scrie asta în ADR.”
+**Started:** 12.12 19:05. **Completed:** 12.12 20:19.
+
+- **Lucrarea:** `podea: 'plan-zero'` în `finisare` și `degrosare`; podeaua socotită din cel mai jos punct al reliefurilor
+  operației, cu `adancime` ca margine de jos (`adancimeLaPlanulZero`, `podeaOperatiei`, `src/cam/reliefElement.ts`); groapa unui
+  strat negativ tăiată toată; refuzul doar pentru relieful plat la fața plăcii; perechea cu podele diferite, refuzată.
+- **Rolul și interfața:** rolurile „finisarea reliefului” și „Relief 3D” pun podeaua; „Podeaua” în panou și în fereastra
+  exportului (scrisă doar când s-a schimbat); manualul, ro și en.
+- **Documentul v43 pe ramură** (numărul rezervat la unire: v47): schema, migrarea v42 → v43 (ciocnirea `podea`), oracolul
+  documentului (7 valide, 8 refuzate), corpusul de aur la v43; ADR 0327.
+- Probele întâi: placa 19 cu 18 + podea = aurul plăcii, octet cu octet; fără câmp, colțurile sub planul zero. Otrăvurile
+  `19.1l.py`: 26 / 26 (L21 din browser), martorul a scăpat; L11 (feliile laserului) echivalentă, scoasă cu legarea ei.
+- Mărimea: pornirea +0 (116,5 kB; cu ușa 123,0, cu Atelierul 123,4 / 125), totalul +0,7 kB (1 143,9 / 1 200), față de `main` `4e364a3e`.
