@@ -59,7 +59,7 @@ o('W01', W, "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'abon
   "          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client'", 'w', 'webhook-ul nu ține reducerea')
 o('E01', C, "  const deAles = reduceriPentruNivel(c, abonament.nivel, acum);", "  const deAles = c?.reduceri ?? [];", 'e2e',
   'în browser, toate reducerile de ales')
-o('E02', C, "        : !abonamentExistent(abonament) ? <p className=\"admin-slab\" data-util=\"ab-reducere-incheiat\">{t('admin.util.red.incheiat')}</p>\n", "", 'e2e',
+o('E02', C, "        : stareAbonament(abonament) === 'incheiat' ? <p className=\"admin-slab\" data-util=\"ab-reducere-incheiat\">{t('admin.util.red.incheiat')}</p>\n", "", 'e2e',
   'în browser, butoane pe un abonament încheiat')
 o('E03', C, "    : t('admin.util.red.din-catalog', { cod: r.cod, valoare: valoareReducere(r, limba), durata: textDurata(r) });",
   "    : t('admin.util.red.id', { id: reducere });", 'e2e', 'în browser, reducerea fără cod și valoare')

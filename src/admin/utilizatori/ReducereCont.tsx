@@ -1,17 +1,20 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { abonamentExistent, type Abonament, type Catalog, type Reducere } from '../../../shared/abonamente.ts';
+import type { Abonament, Catalog, Reducere } from '../../../shared/abonamente.ts';
 import { REDUCERE_ALTA, reduceriPentruNivel } from '../../../shared/reducereCont.ts';
 import { citesteAbonamentele, reducereaContului, type Conexiune } from '../../cloud/conexiune.ts';
 import { t } from '../../i18n/t.ts';
 import type { Limba } from '../../i18n/tipuri.ts';
 import { motivDin } from '../erori/date.ts';
-import { valoareReducere } from './vedere.ts';
+import { stareAbonament, valoareReducere } from './vedere.ts';
 
 /**
  * Reducerea de pe abonamentul contului ales (ADR 0400 §G 22, Q10 a; felia 29.A↑f-6): ce ține contul (din webhook) și, pentru
  * cine scrie catalogul (`abonamente.administreaza`), punerea sau scoaterea uneia din catalog. Catalogul se citește doar cu
  * permisiunea (callable-ul îl dă doar ei); fără ea, reducerea se arată cu id-ul ei. Cererea pleacă în Stripe, iar contul
- * arată reducerea nouă abia după evenimentul abonamentului: fila o spune și se citește din nou.
+ * arată reducerea nouă abia după evenimentul abonamentului: fila o spune și se citește din nou. Butoanele lipsesc pe un
+ * abonament încheiat (starea de pe rând, `stareAbonament`); regula exactă, a serverului, e `abonamentExistent`, care nu se
+ * importă aici: e și a panoului „Abonamentul…” din editor, iar bundlerul ar scoate-o într-o bucată comună cu `/admin`
+ * (poarta determinismului o oprește).
  */
 
 type Stare =
@@ -61,7 +64,7 @@ export function ReducereCont({ con, uid, abonament, reducere, acum, limba, poate
         <p className="admin-mesaj" role="status" data-util="ab-reducere-trimisa">{t(stare.scoasa ? 'admin.util.red.scoasa' : 'admin.util.red.trimisa')}</p>
       ) : null}
       {!poate ? null
-        : !abonamentExistent(abonament) ? <p className="admin-slab" data-util="ab-reducere-incheiat">{t('admin.util.red.incheiat')}</p>
+        : stareAbonament(abonament) === 'incheiat' ? <p className="admin-slab" data-util="ab-reducere-incheiat">{t('admin.util.red.incheiat')}</p>
         : catalog === null ? <p className="admin-slab" aria-busy="true">…</p>
           : !catalog.ok ? <p className="admin-eroare" role="alert" data-util="ab-reducere-catalog">{t('admin.util.red.catalog', { motiv: catalog.motiv })}</p>
             : (
