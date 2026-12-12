@@ -75,8 +75,9 @@ rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabin
 18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.** **3.Yd („Salvează ca
 șablon”: construcțiile omului în „Construcții gata”, grupul „Ale mele”; 18.72.0), ADR 0346 §4, la același cuvânt.**
 **3.Cg-3 („ar cădea”: stabilitatea în verificarea din „Modelul”; 18.73.0), ADR 0347, propusă de linie și pornită de
-sesiunea principală, la același cuvânt al owner-ului.**
-Versiunea următoare a pachetului: 18.74.0._
+sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenumește” și ↑ / ↓ în „Ale mele”; 18.74.0), o
+completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
+Versiunea următoare a pachetului: 18.75.0._
 
 ## Numerele liniei
 
@@ -117,6 +118,7 @@ Versiunea următoare a pachetului: 18.74.0._
 | 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | gata (12.12), 18.71.0 |
 | 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | gata (12.12), 18.72.0 |
 | 3.Cg-3 | „Ar cădea”: stabilitatea în verificarea din „Modelul” (ADR 0347) | gata (12.12), 18.73.0 |
+| 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1661,3 +1663,29 @@ Versiunea următoare a pachetului: 18.74.0._
 - **„Fiecare bucată singură” e în probă:** o cutie grea pe capătul unei console care stă singură nu o face să cadă; o felie
   care ar aduna greutatea de deasupra schimbă proba aceea.
 
+## 3.Yd-2, gata (12.12, în cloud): „Redenumește” și ↑ / ↓ în „Ale mele” (ADR 0346 §4)
+
+- **De ce felia aceasta:** candidata 2 din propunerea liniei după 3.Yd, acceptată de owner cu „mergem cu recomandarile
+  tale” (12.12, în sesiunea principală), înaintea tipăririlor: o felie mică de interfață nu depinde de ele. Până acum, ca
+  să schimbi numele sau locul unui șablon, îl scoteai și îl puneai din nou.
+- **Ce face:** cu un șablon din „Ale mele” ales, „Redenumește” deschide câmpul „Numele” (Enter sau „Gata” îl scrie, primul
+  nume liber printre ale celorlalte; unul gol se refuză; Escape îl închide), iar ↑ și ↓ îl mută cu un loc, oprite la capete.
+  Fișierul șablonului nu se rescrie; „Fă construcția” ia numele din listă.
+- **Unde e:** motorul, lângă `sablonNou`: `redenumesteSablon`, `mutaSablon`. Atelierul: butoanele `#at-cg-redenumeste`,
+  `#at-cg-sus`, `#at-cg-jos` și rândul `#at-cg-nume-rand` (`#at-cg-nume`, `#at-cg-nume-da`) din „Construcții gata”, cu
+  `locMea` în `editorModel`; `redenumesteSablonul`, `mutaSablonul`.
+- **Probele:** unitare, +4 în `trenulet.sabloane.mele.test.ts` (scrise întâi); în browser, +1 în
+  `trenulet.sabloaneMele.spec.ts` și pasul în engleză din `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Yd-2.py`: 10 / 10 în motor, 13 / 13 în browser, plus martorul scăpat. Ancora A04 din `3.Yd.py` ajunsese
+  dublă (aceeași linie e acum și în redenumire): lungită cu rândul de după, rulată din nou, prinsă.
+- **Easy 3Draw 18.74.0.** Versiunea următoare: 18.75.0.
+- **Ce mai e deschis:** candidata 3 din propunere, „Deschide un fișier… ca șablon” (o completare a lui ADR 0344, 18.75.0),
+  pornită după aceasta, tot la cuvântul owner-ului din 12.12.
+
+### Reguli și capcane (3.Yd-2)
+
+- **În Chromium, `select()` mută singur focusul în câmp:** o otravă care scoate doar `focus()` după `select()` e
+  echivalentă. Proba cere și selecția (`selectionStart`, `selectionEnd`), iar otrăvurile scot `select()` și ambele.
+- **După o felie care copiază o linie a atelierului**, o ancoră veche poate ajunge dublă (A04 din `3.Yd.py`):
+  `otravuri.py … verifica` pe listele vechi, comparat cu commit-ul de dinainte, ca să nu se amestece cu ancorele pierdute
+  mai demult.
