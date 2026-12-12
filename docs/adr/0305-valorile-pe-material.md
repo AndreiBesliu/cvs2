@@ -151,3 +151,33 @@ Pe 28.11, pe `wip/16.A-freze-g` (din vârful lui 16.A↑f-5), cu recomandările 
   vârful lui f-5).
 - **Limita, spusă:** o piesă pusă pe două foi cu materiale diferite are o singură copie a frezei (operațiile sunt ale
   piesei); cu „Toate foile”, nota bibliotecii se socotește cu materialul foii active.
+
+## Implementarea (16.A↑g-4)
+
+Pe 12.12.2026, la propunerea liniei, aprobată de sesiunea principală („E o greșeală adevărată: un rând de pe fag primește
+turația și avansul pentru MDF”), după decizia owner-ului din aceeași zi ca liniile să pornească cu recomandările lor.
+
+- **Ce era greșit:** fereastra exportului lua eticheta primei foi a documentului văzut (foaia activă). Cu „Toate foile”,
+  freza aleasă pe rândul altei foi primea setul foii active, iar nota rândului îl spunea; o copie pusă bine (setul foii ei)
+  apărea „schimbată în bibliotecă”, iar „Pe toate (N)” dădea tuturor rândurilor valorile rândului apăsat.
+- **Ce s-a schimbat:** fiecare rând își poartă eticheta foii lui (`material`, pe `OperatieExport` și `FinisareExport`,
+  pus de `randuriFoii`). Biblioteca pe un material e `bibliotecaPeMaterial` (`src/model/freza.ts`): `valoriPeMaterial` pe
+  fiecare freză, o dată pe etichetă. Fereastra cere listele „Din frezele mele” (`frezeOferite`, `frezeRelief`) și
+  biblioteca notei (`bibliotecaToata`) pe materialul rândului; „Pe toate (N)” și „Ia valorile noi” pe toate judecă fiecare
+  rând cu biblioteca lui (`cuAceeasiFreza`, mutat din `FisaOperatie.tsx` în `exportRand.ts`, `cuValorileNoiPeToate`,
+  `reliefCuAceeasiFreza`, `cuValorileNoiPeToateRelief`; tipul `BibliotecaRand`). „Pune-o înapoi în bibliotecă” n-are set
+  (o freză pusă la loc din copie n-are seturi), ca înainte.
+- **Același program pe o singură foaie:** pe o singură etichetă, biblioteca e chiar socoteala de dinainte (proba unitară
+  o compară), deci aceleași copii; programul foii active iese octet cu octet la fel cu „Foaia activă” și din arhiva „Toate
+  foile” (proba din browser). Documentul și serverul, neschimbate.
+- **Mișcă mașina doar aici:** pe un export „Toate foile” cu foi cu etichete diferite, turația, avansul și plonjarea scrise
+  în programul fiecărei foi sunt acum ale materialului ei. Proba pe mașină, întâi în aer, e a owner-ului.
+- **Limita rămasă:** o piesă pusă pe două foi cu materiale diferite are tot o singură copie a frezei (operațiile sunt ale
+  piesei); cu „Toate foile”, rândul ei stă la prima foaie pe care e pusă (`grupeFoi`), deci ia materialul acelei foi.
+  Tăierea (`PanouProprietati.tsx`) lucrează mai departe pe foaia activă.
+- **Probele:** `test/unit/freza.materialFoi.test.ts` (5, roșie înaintea codului), `test/e2e/freze.material.foi.spec.ts`
+  (3: fiecare rând cu setul foii lui și arhiva cu turația și avansul fiecăreia, căzută pe codul de dinainte; „Pe toate (2)”
+  după seturile schimbate; foaia activă octet cu octet).
+- **Otrăvurile:** `test/otravuri/16.A-g4.py`, 14 / 14 (8 pe model, 6 în browser), plus martorul. Ancorele mutate pe codul
+  nou și rulate din nou: 16.A-b4 W01, W03; 16.A-b5 W14; 16.A-g G32; 18.1e E35, toate prinse.
+- **Mărimea:** pornirea neschimbată (116,0 kB), totalul 1 137,0 → 1 137,2 / 1 200.
