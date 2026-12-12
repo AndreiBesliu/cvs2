@@ -116,6 +116,33 @@ async function capetePePanza(page: Page, zona: Cutie): Promise<{ mijloc: Pct; su
   };
 }
 
+/**
+ * Clicul dreapta pe un capăt al pânzei. O cădere din CI (pe telefon, 12.12, nereprodusă local nici în Edge, nici cu
+ * procesorul încetinit) n-a deschis meniul după un punct găsit „pe pânză”: întâi se așteaptă animațiile paginii, punctul se
+ * caută din nou chiar înaintea clicului (nimic nou peste el), iar dacă meniul nu apare, căderea spune cine a primit
+ * `contextmenu` (pânza, deci aplicația; altceva, deci punctul).
+ */
+async function clicDreaptaPePanza(page: Page, zona: Cutie, loc: 'mijloc' | 'sus' | 'jos' | 'stanga' | 'dreapta'): Promise<void> {
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
+  const p = (await capetePePanza(page, zona))[loc];
+  const peste = await page.evaluate(([x, y]) => {
+    (window as unknown as { tintaMeniu: string }).tintaMeniu = '(niciun contextmenu)';
+    window.addEventListener('contextmenu', (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      (window as unknown as { tintaMeniu: string }).tintaMeniu = `${t?.tagName ?? '?'}.${t?.getAttribute('class') ?? ''}`;
+    }, { capture: true, once: true });
+    return document.elementFromPoint(x, y)?.classList.contains('panza') === true;
+  }, [p.x, p.y] as const);
+  expect(peste, `punctul ${loc} e încă pe pânză chiar înaintea clicului`).toBe(true);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+  const meniu = page.getByTestId('meniu-context');
+  await expect(meniu).toBeVisible().catch(async (err: unknown) => {
+    const tinta = await page.evaluate(() => (window as unknown as { tintaMeniu: string }).tintaMeniu);
+    throw new Error(`meniul nu s-a deschis la ${loc} (${Math.round(p.x)}, ${Math.round(p.y)}); contextmenu: ${tinta}`, { cause: err });
+  });
+}
+
 for (const [limba, latime, inaltime] of [['ro', 1280, 720], ['en', 1280, 720], ['ro', 390, 844]] as const) {
   test(`Atelier, ${latime} × ${inaltime}, în ${limba}, cu fontul lat: meniul de clic dreapta își arată toate rândurile, în fereastră, nimic peste el`, async ({ page }) => {
     await deschide(page, latime, inaltime, limba);
@@ -125,8 +152,7 @@ for (const [limba, latime, inaltime] of [['ro', 1280, 720], ['en', 1280, 720], [
     // În mijloc, sus, jos, în stânga și în dreapta zonei libere, pe pânză. Punctele se caută din nou înaintea fiecărui clic: pe
     // telefon, forma aleasă la primul clic schimbă ce stă peste pânză.
     for (const loc of ['mijloc', 'sus', 'jos', 'stanga', 'dreapta'] as const) {
-      const p = (await capetePePanza(page, zona))[loc];
-      await page.mouse.click(p.x, p.y, { button: 'right' });
+      await clicDreaptaPePanza(page, zona, loc);
       await expect(meniu).toBeVisible();
       const r = await meniu.evaluate((e) => {
         const b = e.getBoundingClientRect();
@@ -158,9 +184,7 @@ test('meniul de clic dreapta, peste panouri: un clic pe un rând îl rulează, i
   await adauga(page, 'dreptunghi');
   const zona = await cutie(page.locator('.zona-libera'));
   const meniu = page.getByTestId('meniu-context');
-  const c = await capetePePanza(page, zona);
-  await page.mouse.click(c.dreapta.x, c.dreapta.y, { button: 'right' });
-  await expect(meniu).toBeVisible();
+  await clicDreaptaPePanza(page, zona, 'dreapta');
   expect((await cutie(meniu)).x + (await cutie(meniu)).width, 'meniul trece de zona liberă, peste panoul din dreapta').toBeGreaterThan(zona.x + zona.width);
   // Meniul trece de zona liberă (peste panoul din dreapta sau cel de jos): rândul „Duplică” se apasă oriunde ar sta.
   const inainte = await page.locator('.lista-vectori [data-instanta]').count();
@@ -168,9 +192,7 @@ test('meniul de clic dreapta, peste panouri: un clic pe un rând îl rulează, i
   await expect(meniu).toHaveCount(0);
   await expect(page.locator('.lista-vectori [data-instanta]')).toHaveCount(inainte + 1);
   // Deschis din nou, un clic pe panoul Proprietăți îl închide.
-  const s = (await capetePePanza(page, zona)).stanga;
-  await page.mouse.click(s.x, s.y, { button: 'right' });
-  await expect(meniu).toBeVisible();
+  await clicDreaptaPePanza(page, zona, 'stanga');
   await page.mouse.click(1270, 150);
   await expect(meniu).toHaveCount(0);
 });
