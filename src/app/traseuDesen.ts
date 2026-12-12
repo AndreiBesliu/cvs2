@@ -1,4 +1,5 @@
 import { RESTART, treaptaZoom, type Bucata } from '../canvas/protocol.ts';
+import { desfaMiscari } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare } from '../ir/ir.ts';
 
 export { RESTART, type Bucata };
@@ -45,7 +46,9 @@ function coarde(r: number, b: number, toleranta: number): number {
  * Șirurile programului: un șir nou la fiecare trecere rapidă ↔ tăiere. Poziția e modală (doar axele care se mișcă); până
  * la primul X și Y cunoscute, nimic nu se desenează. Segmentele de lungime 0 se sar.
  */
-export function siruriDinProgram(miscari: readonly Miscare[], toleranta: number): { readonly siruri: Sir[]; readonly segmente: number } {
+export function siruriDinProgram(miscari0: readonly Miscare[], toleranta: number): { readonly siruri: Sir[]; readonly segmente: number } {
+  // Blocurile de tăieri (ADR 0324), desfăcute (felia 18.1↑h-13 le citește fără să le desfacă).
+  const miscari = desfaMiscari(miscari0);
   const siruri: Sir[] = [];
   let x = Number.NaN, y = Number.NaN;
   let curent: { rapid: boolean; puncte: number[] } | null = null;

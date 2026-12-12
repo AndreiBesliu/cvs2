@@ -1,4 +1,5 @@
 import { areDepasire, CUTIE_GOALA, cuPunct, cutieArc, depasire, largita, uneste, type Cutie, type Depasire } from '../geom/cutie.ts';
+import { desfa } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare, type Program } from '../ir/ir.ts';
 import { amprentaSir } from '../model/amprenta.ts';
 
@@ -53,7 +54,9 @@ function cutieSubSuprafata(a: P3, b: P3, m: Extract<Miscare, { tip: 'taiere' | '
   return cutieArc(pe(f0), pe(f1), m.centru, (f1 - f0) * baleiaj);
 }
 
-export function iesireDinFoaie(program: Program, foaie: { readonly latime: number; readonly inaltime: number }): IesireFoaie | null {
+export function iesireDinFoaie(program0: Program, foaie: { readonly latime: number; readonly inaltime: number }): IesireFoaie | null {
+  // Blocurile de tăieri (ADR 0324), desfăcute: aceeași cutie și aceeași amprentă (a mișcărilor desfăcute).
+  const program = desfa(program0);
   let raza = program.scula.diametru / 2;
   let x: number | undefined;
   let y: number | undefined;

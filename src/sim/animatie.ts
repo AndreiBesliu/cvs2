@@ -8,6 +8,7 @@
  * O schimbare de sculă urcă la Z sigur (ca postul), iar finalul urcă la Z sigur. În interiorul unei mișcări, poziția e
  * liniară în timp (accelerațiile sunt în timpul mișcării, nu în forma ei): pe arc, unghiul și Z-ul.
  */
+import { desfa } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare, type Program, type Scula } from '../ir/ir.ts';
 
 export type Punct3 = { readonly x: number; readonly y: number; readonly z: number };
@@ -50,7 +51,9 @@ const timp = (v: number, ce: string): number => {
   return v;
 };
 
-export function cronologie(program: Program, timpi: Timpi): Cronologie {
+export function cronologie(program0: Program, timpi: Timpi): Cronologie {
+  // Blocurile de tăieri (ADR 0324), desfăcute: indicele unei mișcări e cel din programul desfăcut, ca al timpilor.
+  const program = desfa(program0);
   const n = program.miscari.length;
   if (timpi.miscari.length !== n) throw new Error(`timpii au ${timpi.miscari.length} valori pentru ${n} mișcări`);
   const pornire: Punct3 = { x: 0, y: 0, z: program.zSigur };
@@ -102,6 +105,8 @@ export function cronologie(program: Program, timpi: Timpi): Cronologie {
       case 'burghie':
         if (dt > 0) adauga(i, 'ax', dt, p);
         break;
+      case 'taieri':
+        throw new Error('bloc de tăieri nedesfăcut');
       default: {
         const _exhaustiv: never = m;
         throw new Error(`mișcare necunoscută: ${JSON.stringify(_exhaustiv)}`);
