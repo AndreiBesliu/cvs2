@@ -20833,3 +20833,11 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   **`a26e271e`** (29.A↑f-7), **`81b04d1b`** (20.1↑e-3), **`115f584a`** (3.Yd), **`8dcdb2a0`** (28.1↑f); pe test, probele
   de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑g, „Relief 3D” și pe modele (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” al owner-ului, transmis de sesiunea principală: numele rolului
+e „Relief 3D” pentru amândouă, ca felie mică, pe o ramură nouă din `main`.
+**Started:** 12.12, 19:00. **Completed:** 12.12.
+
+- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` OTRAVURI.

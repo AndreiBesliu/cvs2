@@ -452,7 +452,7 @@ export const roImport = {
   'import.relief.refuz.gol': 'Imaginea e toată transparentă: nimic de făcut relief.',
   'import.relief.refuz.altul': 'Relieful n-a putut fi făcut.',
   'import.model.titlu': 'Model 3D',
-  'import.model.sfat': 'Un model 3D (STL, OBJ sau 3MF) devine o formă 3D a piesei, văzută de sus pe planșă. Se taie cu rolul „Model 3D” din Tăierea (degroșarea și finisarea).',
+  'import.model.sfat': 'Un model 3D (STL, OBJ sau 3MF) devine o formă 3D a piesei, văzută de sus pe planșă. Se taie cu rolul „Relief 3D” din Tăierea (degroșarea și finisarea).',
   'import.model.citire': 'Se citește modelul…',
   'import.model.calcul': 'Se face câmpul modelului…',
   'import.model.lucru': 'Se păstrează modelul…',

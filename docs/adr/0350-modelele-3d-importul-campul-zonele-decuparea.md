@@ -413,7 +413,8 @@ Gata pe 05.12.2026.
   valorilor); altfel, motivul. `marime` din document doar se arată.
 - **Numele rolului: „Model 3D”** pe o piesă doar cu modele (`doarModele`, `src/model/rol.ts`; cheia
   `export.latura.model3d`), în ambele limbi, cu nota din panou și manualul, cum cere §4. Pe un relief rămâne „Relief 3D”.
-  Recomandarea liniei (un singur nume, „Relief 3D”, pe amândouă) rămâne la owner.
+  Recomandarea liniei (un singur nume, „Relief 3D”, pe amândouă) rămâne la owner. **Schimbat în 20.1↑g (12.12):** owner-ul
+  a ales „Relief 3D” pentru amândouă.
 - **Câmpul pe benzi, ținut în memorie, cu anularea.** Câmpul se cere pe benzi de 256 de rânduri, câte cel mult 4 deodată
   (`hardwareConcurrency − 1`), fiecare cu termenul ei; se ține pe firul principal, după `cheieCampModel`, cât încape în
   320 MiB (un câmp de 8192² încape singur), iar cererile deodată pentru același câmp îl așteaptă pe cel început. Semnalul
@@ -523,6 +524,19 @@ sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunț
   transformările 3MF, `0x10`, `0b11`, `0o7`, `1e999` refuză fișierul, pe care `Number` le primea.
 - **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
   prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
+
+## Implementarea (20.1↑g): „Relief 3D” și pe modele
+
+Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea
+principală: numele rolului e **„Relief 3D”** și pe o piesă doar cu modele 3D, ca pe un relief (recomandarea liniei din
+20.1↑d-2). Schimbă §4 („Model 3D” pe modele):
+
+- În Tăierea, rolul are același nume pe relief și pe model; `doarModele` și cheia `export.latura.model3d` au plecat.
+- Nota din panou (secțiunea Modelul), sfatul ferestrei de import și manualul, în ambele limbi, spun „Relief 3D”. Fereastra
+  „Model 3D” a importului și alegerea „Vectori / Model 3D” își păstrează numele: sunt felul importului, nu rolul.
+- Fără schemă nouă și fără mașină: operațiile și programul, octet cu octet.
+- **Probele:** `model3d.program.test.ts` (fără nume aparte, în ambele limbi), `model3d.spec.ts` (rolul și nota, pe un STL
+  pus pe planșă). Otrăvurile `test/otravuri/20.1g.py`; E15 și E16 din `20.1d-2.py` au plecat cu codul lor.
 
 ## Respinse
 
