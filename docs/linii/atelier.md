@@ -77,7 +77,8 @@ rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabin
 **3.Cg-3 („ar cădea”: stabilitatea în verificarea din „Modelul”; 18.73.0), ADR 0347, propusă de linie și pornită de
 sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenumește” și ↑ / ↓ în „Ale mele”; 18.74.0), o
 completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
-Versiunea următoare a pachetului: 18.75.0._
+**3.Cx-3 („Deschide un fișier… ca șablon”; 18.75.0), o completare a lui ADR 0344, la același cuvânt.**
+Versiunea următoare a pachetului: 18.76.0._
 
 ## Numerele liniei
 
@@ -119,6 +120,7 @@ Versiunea următoare a pachetului: 18.75.0._
 | 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | gata (12.12), 18.72.0 |
 | 3.Cg-3 | „Ar cădea”: stabilitatea în verificarea din „Modelul” (ADR 0347) | gata (12.12), 18.73.0 |
 | 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
+| 3.Cx-3 | „Deschide un fișier… ca șablon” în „Construcții gata” (ADR 0344) | gata (12.12), 18.75.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1692,3 +1694,29 @@ Versiunea următoare a pachetului: 18.75.0._
 - **După o felie care copiază o linie a atelierului**, o ancoră veche poate ajunge dublă (A04 din `3.Yd.py`):
   `otravuri.py … verifica` pe listele vechi, comparat cu commit-ul de dinainte, ca să nu se amestece cu ancorele pierdute
   mai demult.
+
+## 3.Cx-3, gata (12.12, în cloud): „Deschide un fișier… ca șablon” (ADR 0344)
+
+- **De ce felia aceasta:** candidata 3 din propunerea liniei după 3.Yd, la același „mergem cu recomandarile tale” al
+  owner-ului (12.12), după 3.Yd-2. Până acum, un fișier ajungea în „Ale mele” doar deschis ca o construcție nouă și salvat
+  ca șablon.
+- **Ce face:** în „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”,
+  ales, fără o construcție nouă: piesele pe care atelierul nu le poate face rămân afară, spuse; numele, din fișier sau din
+  numele fișierului; un fișier rău sau lista plină nu schimbă nimic, cu motivul.
+- **Unde e:** motorul, lângă `mutaSablon`: `sablonDinFisier`. Atelierul: `#at-cg-deschide` și `#at-cg-fisier` la capătul lui
+  „Construcții gata”, `deschideCaSablon`; mesajele comune `sariteFisier` (și pentru „Deschide un fișier…”) și `motivSablon`
+  (și pentru „Salvează ca șablon”).
+- **Probele:** unitare, `trenulet.sabloane.fisier.test.ts` (5, scrise întâi); în browser, +1 în
+  `trenulet.sabloaneMele.spec.ts` (primul fișier prin fereastra de alegere a butonului) și pasul în engleză.
+- **Otrăvurile:** `3.Cx-3.py`: 9 / 9 în motor, 8 / 8 în browser, plus martorul scăpat. Ancorele A02, A04 și A09 din `3.Cx.py`
+  (mesajul pieselor rămase afară, scos în `sariteFisier`; golirea câmpului, acum în două locuri), mutate pe codul nou și
+  rulate din nou, prinse.
+- **Easy 3Draw 18.75.0.** Versiunea următoare: 18.76.0.
+- **Ce mai e deschis:** din propunerea de după 3.Yd, nimic; tipăririle din coada owner-ului (reglajele care ies din ele vin
+  în motor, separat).
+
+### Reguli și capcane (3.Cx-3)
+
+- **Un buton care deschide un câmp de fișier se probează prin fereastra de alegere** (`page.waitForEvent('filechooser')`,
+  apoi `element()`): `setInputFiles` direct pe câmp nu vede un buton legat de alt câmp.
+
