@@ -27,7 +27,7 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
   recenzia. Se pot face doar documente, sau o felie mică, separată, din `main`, care nu atinge schema, spusă întâi sesiunii
   principale.
 - **Hotărâte pe 12.12** („mergem cu recomandarile tale si la cele vechi”, owner-ul, transmis de sesiunea principală): ADR 0393
-  acceptat cu 1a–5a (rămâne ce e implementat); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân făcute
+  acceptat cu 1a–6a (rămâne ce e implementat; și harta pe planșă, întrebarea 6); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân făcute
   pentru 10, deci piulița stă la 2 mm deasupra feței, nu la 1).
 - **16.A↑g-4** (12.12, `wip/16.A-g4-material-foi`, PR-ul #192): porțile verzi pe `fc020ffd9`; mișcă mașina, deci așteaptă
   recenzia, ca lotul.
@@ -201,7 +201,7 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
 - **După 21.A** (07.12): ocolirea (§6) și rândul 105 așteptau cuvântul owner-ului; au pornit pe 09.12 (rândul 105, ADR 0394)
   și pe 10.12 (ocolirea, ADR 0395), mai jos.
 - **Zonele inaccesibile ale unui model 3D (ADR 0393, rândul 101)**, pornite pe 08.12 la „Zonele inaccesibile (Recommended)” al
-  owner-ului, cu recomandările aplicate (1a–5a; acceptat pe 12.12 cu ele). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
+  owner-ului, cu recomandările aplicate (1a–5a, apoi 6a; acceptat pe 12.12 cu ele). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
   **21.B↑b** (prea îngustul, pur, cererea `neajuns` a workerului CAM) și **21.B↑c** (comutatorul „Unde nu ajunge freza” din
   vederea 3D, cu masca, numerele și ținerea în browser) gata pe 08.12. Otrăvurile 14 / 14, 14 / 14, 22 / 22. **Regulile de
   ținut:** o felie care schimbă câmpul (`campBanda`) schimbă și grila ascunsului (aceeași celulă, așezare, origine); freza
