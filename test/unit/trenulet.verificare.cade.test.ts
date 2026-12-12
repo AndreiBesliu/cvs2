@@ -137,6 +137,15 @@ test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta
   assert.deepEqual(verifica([jos, scandura(-1), grea]), [stare(), stare({ staPe: [0] }), stare({ staPe: [1] })]);
 });
 
+test('stă pe și ar cădea găsesc contactul la orice înălțime a piesei de dedesubt: o scară cu treptele scrise nu în ordine', () => {
+  // o bază din trei trepte, scrise înaltă (30), joasă (10), mijlocie (20): fețele ei de sus nu sunt în ordinea cotei
+  const scara = pusa([...cutie([0, 0, 0], [10, 20, 30]), ...cutie([10, 0, 0], [30, 20, 10]), ...cutie([30, 0, 0], [40, 20, 20])], mutare(0, 0, 0), 'scara');
+  const cub = (x: number, z: number) => pusa(cutie([0, 0, 0], [4, 4, 4]), mutare(x, 8, z), 'cub');
+  for (const [x, z] of [[3, 30], [18, 10], [33, 20]] as const) assert.deepEqual(verifica([scara, cub(x, z)]), [stare(), stare({ staPe: [0] })], `pe treapta de ${z}`);
+  // o scândură pe treapta mijlocie (30 … 40), ieșită peste marginea ei (de la 25 la 65, centrul la 45): ar cădea
+  assert.deepEqual(verifica([scara, pusa(SCANDURA, mutare(25, 5, 20), 'scandura')]), [stare(), stare({ staPe: [0], cade: true })]);
+});
+
 test('ar cădea ține seama de verticală și nu de locul modelului; ținerea de minte a contactelor nu-l schimbă', () => {
   // scândura culcată pe muchie (rotită cu 90° în jurul lui x, y → z): de 40 × 2 × 10, tot cu centrul la 20 pe x
   const culcata = (x: number): DeVerificat => pusa(SCANDURA, { m: [1, 0, 0, 0, 0, -1, 0, 1, 0], t: [x, 9, 10] }, 'scandura');
