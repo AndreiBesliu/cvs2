@@ -95,7 +95,9 @@ export function FilaAbonamente({ con }: { readonly con: Conexiune }): ReactEleme
       <h2 id="ab-titlu">{t('admin.fila.abonamente')}</h2>
       <p className="admin-slab">{t('admin.ab.text')}</p>
       <StareStripe stare={r.stripe} eroare={r.eroare ?? null} versiune={vazuta} />
-      <DiferenteStripe con={con} diferente={r.diferente} limba={limba} dupa={() => { setRev((n) => n + 1); }} />
+      <DiferenteStripe con={con} diferente={r.diferente} catalog={r.catalog} vazuta={vazuta} blocat={deSalvat || ocupat} limba={limba}
+        dupa={() => { setRev((n) => n + 1); }}
+        luat={(versiune) => { dupa.tine(t('admin.ab.salvat', { versiune })); setRev((n) => n + 1); }} />
       {lucru.faza === 'gata' ? <p className="admin-mesaj" role="status" data-ab="gata">{lucru.mesaj}</p> : null}
       {lucru.faza === 'eroare' ? <p className="admin-eroare" role="alert" data-ab="eroare">{t('admin.ab.eroare', { motiv: lucru.motiv })}</p> : null}
       {formular === null ? (
