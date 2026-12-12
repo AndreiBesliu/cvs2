@@ -71,8 +71,9 @@ luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la f
 `9ecfcb83`).** **3.Yc (cabina rotitoare a macaralelor, pe placa turnantă; 18.70.0), ADR 0346, la cuvântul owner-ului din
 12.12, din sesiunea principală: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (cele patru decizii
 rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere,
-3.Cg-2; șablonul omului, 3.Yd).**
-Versiunea următoare a pachetului: 18.71.0._
+3.Cg-2; șablonul omului, 3.Yd).** **3.Cg-2 (contactul fără prindere: starea „stă pe” în verificarea din „Modelul”;
+18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.**
+Versiunea următoare a pachetului: 18.72.0._
 
 ## Numerele liniei
 
@@ -110,8 +111,8 @@ Versiunea următoare a pachetului: 18.71.0._
 | 3.Yb | Macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5) | gata (08.12): pinioane de 10, axele la 24 · k, șenila închisă fără joc; brațul de macara comun cu 3.Ci, la octet |
 | 3.Yb-2 | Mărunțișurile recenziei 48051544058 | gata (09.12): pivotul, vârful și fulia măsurate pe plasă; „în spatele pivotului” |
 | 3.Yc | Cabina rotitoare a macaralelor (ADR 0346) | gata (12.12): placa turnantă de 2 × 2 sub stâlp, „Cabina” și „Rotirea cabinei (°)”; fără cabină, la octet |
-| 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | următoarea, la cuvântul owner-ului |
-| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | după 3.Cg-2, la cuvântul owner-ului |
+| 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | gata (12.12), 18.71.0 |
+| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | următoarea (cuvântul owner-ului din 12.12), 18.72.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1549,3 +1550,42 @@ Versiunea următoare a pachetului: 18.71.0._
   câmpuri; se compară ca text (`JSON.stringify`).
 - **Un câmp care schimbă alte câmpuri** (cabina pornește rotirea și ridică marginea stâlpului) face editorul din nou și ține
   focusul pe el, ca „Felul”; un câmp oprit își ține valoarea.
+
+## 3.Cg-2, gata (12.12, în cloud): contactul fără prindere, „stă pe” (ADR 0346 §3)
+
+- **De ce felia aceasta:** decizia 3 din ADR 0346, la cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele”), cu „Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale. Până acum,
+  o piesă pusă pe alta fără nicio prindere „plutea”.
+- **Ce face:** o piesă a cărei față de jos atinge fața de sus a alteia, pe cel puțin 1 mm², fără prindere și fără să intre
+  în ea, „stă pe” ea: nu mai plutește; rândul ei spune „Stă pe X, fără prindere.”, în listă are semnul neutru „stă pe alta”,
+  în vedere n-are văl, iar rezumatul spune câte piese stau pe altele. Plutește doar ce nu stă jos nici din aproape în
+  aproape; o piesă care stă pe una care plutește plutește și ea („Plutește: stă pe piese care nu ajung la masă.”). Grupul
+  rămâne al prinderilor: bucățile nu se schimbă.
+- **Unde e:** motorul, lângă `PE_MASA`: `ARIE_PE`, `feteOrizontale`, `arieComuna`, `stePe`, iar în `verificaModel`, după
+  ciocniri, grupurile care stau jos (`stau`), contactele (`staPe`, cu `memoPe`) și sprijinul din aproape în aproape.
+  Atelierul: `StareM.staPe`, `contacte` (ținerea de minte), `semnM` („stape”), rândul `data-stare="stape"`, rezumatul,
+  `.semn.neutru` în `head.html`; vălul din `arataModel` doar pentru „intra” și „pluteste”.
+- **Probele:** unitare, `trenulet.verificare.stape.test.ts` (8, scrise întâi: cădeau toate pe codul de dinainte; a șasea,
+  piesele care intră una în alta, a căzut pe prima variantă a codului); în browser, `trenulet.verificare.spec.ts` (+2) și
+  textul de ajutor în engleză (`trenulet.spec.ts`).
+- **Otrăvurile:** `3.Cg-2.py`; ancorele din `3.Cg.py` (V20, A01, A03, A04, A06, A07, A08, A14, A16, A38) și `3.Cg-en.py`
+  (N11), rămase VOID după liniile schimbate ale verificării, mutate pe codul nou, cu același sens.
+- **Easy 3Draw 18.71.0.** Versiunea următoare: 18.72.0.
+- **Ce mai e deschis:** 3.Yd (cuvântul owner-ului din 12.12); stabilitatea (o piesă care ar cădea de pe muchia alteia) nu e
+  judecată.
+
+### Reguli și capcane (3.Cg-2)
+
+- **Plasele motorului au fețe dinăuntru, în lemn** (corpurile se suprapun): tavanul golului unei plăci și vârful tuburilor
+  unei cărămizi sunt amândouă la 8,6 mm, una cu fața în jos, cealaltă în sus. Un contact judecat doar pe fețe le-ar lua drept
+  sprijin; de aceea două piese care intră una în alta nu stau una pe alta (o față dinăuntru peste alta înseamnă lemn comun).
+  O regulă nouă pe fețele plasei ține seama de ele.
+- **Contactul ține de verticală:** se judecă în lume, deci cheia ținerii de minte are și rotirea primei piese, nu doar
+  așezarea uneia față de cealaltă (două cuburi alăturate, apoi rotite cu 90°, au aceeași așezare relativă, dar unul stă pe
+  celălalt). Ciocnirea nu ține de verticală, deci cheile lor sunt în hărți separate.
+- **Sprijinul se caută din aproape în aproape, până nu se mai schimbă nimic:** o singură trecere depinde de ordinea listei
+  (un turn citit de sus nu ajunge la masă). Proba cere ambele ordini.
+- **O muchie sau un colț nu țin:** aria comună a fețelor (în planul mesei) trebuie să treacă de 1 mm²; cutiile fețelor se
+  compară strict, deci două fețe doar lipite pe o latură nici nu se judecă.
+- **`staPe` se socotește doar pentru piesele al căror grup nu stă jos** (celelalte n-au nevoie, iar așa costă puțin): o
+  probă care vrea „stă pe” pune piesa în aer, fără prindere.

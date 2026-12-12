@@ -84,3 +84,46 @@ După 3.Yb și 3.Yb-2, nota liniei avea deschise, la cuvântul owner-ului, patru
 - Nu rotește brațul în „Modelul”, după ce construcția a fost pusă: rotirea e a construcției gata (în model, partea de sus a
   plăcii turnante se poate roti ca orice piesă prinsă, cu „Rotește ↻”).
 - Nu face pinionul de 14, contactul fără prindere sau șablonul omului (decizia, mai sus).
+
+## Contactul fără prindere (felia 3.Cg-2)
+
+Decizia 3, implementată (Easy 3Draw 18.71.0), cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu
+ce recomandari au ele”, spus în sesiunea principală și transmis liniei).
+
+- **În motor**, `verificaModel` dă pentru fiecare piesă și `staPe`: piesele pe care stă fără prindere. A stă pe B când
+  fețele lui A cu fața în jos (normala la cel mult ~0,8° de verticală, în lume) ating fețe ale lui B cu fața în sus, la cel
+  mult 0,05 mm pe verticală (PE_MASA, ca la masă), pe o arie de cel puțin 1 mm² (ARIE_PE; aria comună a triunghiurilor, în
+  planul mesei). O muchie, un colț sau un contact mai mic nu țin. Se socotește doar pentru piesele al căror grup nu stă jos
+  și doar față de piesele vecine (cutiile lor se ating), din alt grup, în care nu intră.
+- **Plutește** o piesă al cărei grup nu stă jos (masa sau, fără nimic pe ea, piesa cea mai de jos) și nici nu stă, din
+  aproape în aproape, pe o piesă a unui grup care stă jos. O piesă care stă pe una care plutește plutește și ea (cu `staPe`
+  spus). **Grupul rămâne al prinderilor:** `bucati` nu se schimbă, deci „stă pe” nu leagă piesele.
+- **Două piese care intră una în alta nu stau una pe alta.** Precizare găsită la probă: plasele motorului sunt corpuri
+  suprapuse, deci au și fețe dinăuntru, în lemn (tavanul golului unei plăci, vârful tuburilor unei cărămizi, amândouă la 8,6).
+  O placă scufundată în cărămidă avea astfel o „față de jos” peste o „față de sus” a cărămizii; o pereche care se ciocnește e
+  deci sărită (o față dinăuntru peste alta înseamnă lemn comun, deci ciocnire).
+- **Ținerea de minte:** contactele judecate se țin în `memoPe` (al treilea argument), separat de ciocniri, după cheile celor
+  două piese, așezarea uneia față de cealaltă și rotirea primei în lume (contactul ține de verticală).
+- **În atelier:** rândul piesei alese spune „Stă pe X, fără prindere.” (un rând liniștit, ca „Prinsă de …”); o piesă care
+  plutește stând pe piese care nu ajung la masă: „Plutește: stă pe piese care nu ajung la masă.”. În listă, semnul „stă pe
+  alta” e neutru (fundalul panoului, textul slab, cu margine), după „intră în alta” și „plutește”; în vederea 3D n-are nici
+  văl, nici contur. Rezumatul, fără probleme, spune și „O piesă stă pe alta, fără prindere.” / „N piese stau pe altele, fără
+  prindere.”, înaintea bucăților. Textul de ajutor al vederii „Modelul” spune și starea nouă.
+- **Cât costă:** un turn de 30 de cărămizi puse decalat pe vârful știfturilor, niciuna prinsă: prima verificare ~200 ms (cu
+  ciocnirile de dinainte), a doua ~5 ms (din ținerea de minte).
+
+### Probele (3.Cg-2)
+
+- Unitare, `test/unit/trenulet.verificare.stape.test.ts` (8), scrise întâi (cădeau toate pe codul de dinainte): o cutie pe
+  alta, ridicată cu 0,1, la 0,04, scufundată cu 0,03, ieșită peste margine; muchia, colțul, 0,25 mm² față de 1,21 mm²; turnul
+  în ambele ordini, pe o piesă care plutește, pe două piese; grupul prins care stă jos prin piesa lui; cărămida pe vârful
+  știfturilor, la o jumătate de știft (și ridicată cu 0,1); placa scufundată în cărămidă și cutia scufundată în masă; cutia
+  culcată și răsturnată, tot modelul mutat și rotit; `memoPe`.
+- În browser, `trenulet.verificare.spec.ts` (+2): cărămida pe vârful știfturilor (lista, semnul neutru, rândul, rezumatul,
+  fără văl în 3D; ridicată, plutește; pusă la loc, stă; nimic în model); turnul de trei cu piesa de sus pe una care plutește,
+  apoi coborâte, cu trei bucăți. Textul de ajutor, în română și în engleză (`trenulet.spec.ts`).
+
+### Ce nu face (3.Cg-2)
+
+- Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul.
+- Nu spune „stă pe” pentru piesele unui grup care stă jos (n-au nevoie): o piesă prinsă de bază nu primește rândul.

@@ -5,6 +5,7 @@ import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts'
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
 import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_RARIT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
+import { COLECTIE_OBIECTE_STRIPE, felDinEveniment, obiectStripeDinEveniment } from '../../../shared/abonamenteDiferente.ts';
 import { reducereDinCupon } from '../../../shared/reducereCont.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
@@ -62,7 +63,7 @@ const FELURI = new Set([
   'invoice.paid', 'invoice.payment_failed',
 ]);
 
-export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
+export type Rezultat = 'scris' | 'ignorat' | 'obiect' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
 
 /** Ultima scriere a fiecărui refuz nesemnat, pe instanță (rărirea, ADR 0400 §E 14). */
 const refuzuriScrise = new Map<MotivRefuz, number>();
@@ -180,6 +181,21 @@ export async function trateazaWebhook(
     await ultim(rezultat);
     return raspuns(200, { ok: true, rezultat });
   };
+
+  // Produsele, prețurile, cupoanele (ADR 0400 §G 23, felia 29.A↑f-7): doar copia lor, fără conturi; comparația cu catalogul
+  // se face la citire, deci un obiect făcut de noi înaintea scrierii catalogului nu pare străin.
+  if (felDinEveniment(fel) !== null) {
+    const copie = obiectStripeDinEveniment(fel, o, ev?.['created']);
+    if (copie === null) return tine('ignorat', null, null);
+    const refO = db.collection(COLECTIE_OBIECTE_STRIPE).doc(copie.id);
+    await db.runTransaction(async (tx) => {
+      const la: unknown = (await tx.get(refO)).get('la');
+      // O copie mai nouă rămâne (Stripe nu trimite evenimentele în ordine); la aceeași clipă, cea venită acum.
+      if (typeof la === 'number' && la > copie.la) return;
+      tx.set(refO, { ...copie, lasat: false });
+    });
+    return tine('obiect', null, null);
+  }
 
   const tinta = FELURI.has(fel) ? abonamentulEvenimentului(fel, o) : null;
   if (tinta === null) return tine('ignorat', null, null);
