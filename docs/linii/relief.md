@@ -522,3 +522,9 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     nouă la „+10 MiB”, deși ține 240 MB de mutări.
   - **O otravă pe cele două treceri ale simulării nu se vede comparând blocurile cu programul desfăcut** (amândouă trec prin
     același cod): se judecă pe probele simulării, cu valori știute.
+- **12.12: 18.1↑h-14 gata pe aceeași ramură:** postul scrie pe octeți (`ScriitorProgram`), fără tablou de linii și fără text;
+  exportul fără a doua codare, cu octeții transferați. Urmează 18.1↑h-15 (estimarea pe octeți), apoi 18.1↑h-16 (senderul).
+  - **Rezultatul postului și programul exportat n-au `text`:** o probă ia `textProgram(r)`; pe firul principal, o citire nouă a
+    programului lucrează pe octeți (cum fac începutul fișierului și foile identice), nu decodează programul întreg.
+  - **Amprentele postului se iau pe codul de dinainte de felie** (`post.amprente.test.ts`, cu `AMPRENTE_POST=scrie`): o
+    schimbare care trebuie să lase programul neatins se judecă pe ele, pe toate contractele și opțiunile.

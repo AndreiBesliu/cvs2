@@ -272,3 +272,29 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
 - **Otrăvurile:** `test/otravuri/18.1h13.py`, 22 / 22 (parcurgerea, cele două treceri, fiecare consumator), martorul a scăpat.
 - **Programul scris nu se schimbă** (postul încă desface): aurul plăcilor și corpusul CAM, neatinse. **Mărimea:** pornirea +0,
   totalul +0,3 kB (1 140,7 / 1 200).
+
+## Implementarea 2a, felia 18.1↑h-14 (postul scrie pe octeți)
+
+- **Scriitorul** (`ScriitorProgram`, `src/post/octeti.ts`): fiecare linie, urmată de `\n`, direct în bucăți de octeți (de la 4 KiB,
+  crescute până la 1 MiB), lipite o singură dată la capăt, într-un tablou cât trebuie. O linie se codează în UTF-8, ca înainte
+  (`TextEncoder` pe text): un caracter din afara ASCII nu se pierde, ci notează programul (`ascii: false`), iar exportul îl
+  refuză, ca înainte. Plafonul liniei se socotește tot în octeți, înaintea scrierii ei.
+- **Postul** (`posteaza`, `posteazaPeScule`): fără tablou de linii, fără `join`, fără desfacere. Tăierile unui bloc se scriu pe
+  loc, cu aceleași cuvinte ca tăierile desfăcute, iar fiecare își pune linia în `liniiMiscari`. Pe scule și după bancă, un bloc
+  cu tăieri contează ca tăiere. Rezultatul are `octeti` și `ascii`, nu `text`.
+- **Exportul** (`exporta`): octeții vin din post, fără a doua codare; amprenta SHA-256 se face pe ei, cu WebCrypto.
+  `ProgramExportat` nu mai are `text`: octeții trec granița workerului transferați, iar textul îl face, la cerere, `textProgram`
+  (o dată pe tablou). Pe firul principal, începutul fiecărui fișier (ADR 0292) decodează doar primele 40 de linii
+  (`inceputDinOcteti`, cu restul din numărul liniilor), iar foile identice se compară pe octeți, fără comentarii
+  (`faraComentariiOcteti`, aceleași reguli ca pe text). Estimarea citește încă textul, făcut în worker (18.1↑h-15 o trece pe
+  octeți).
+- **Măsurat** (`scripts/masura-blocuri.ts`, postul GRBL 1.1 pe 1 504 501 mișcări, rezultatul ținut): 3 722 ms și +447 MiB →
+  2 098 ms și +123 MiB. La export se câștigă în plus a doua codare și textul trimis peste granița workerului.
+- **Proba întâi** (`test/unit/post.amprente.test.ts`): amprentele ieșirii postului, luate pe codul de dinainte de felie, pe 15
+  programe (corpusul CAM, relieful plăcilor 18 și 19 cu blocurile lui, un program cu bancă de burghie), pe toate cele 8
+  contracte, cu bariera senderului, inch, ieșirea confirmată, parcarea, alt colț cu Z0 jos și pe scule: aceleași.
+  `post.octeti.test.ts`: aceiași octeți ca `linii.join('\n') + '\n'` pe orice graniță dintre bucăți, lungimea în octeți, textul
+  la cerere, primele linii; o linie cu diacritice se păstrează și se notează, iar exportul o refuză. Începutul din octeți și
+  comentariile scoase pe octeți, față de calea de pe text (pe hârtie și pe 2 000 de șiruri din sămânță). Probele care citeau
+  `.text` pe rezultatul postului sau al exportului (60 de fișiere) iau `textProgram(...)`.
+- **Programul scris nu se schimbă:** aurul plăcilor și al atelierelor, corpusul CAM, pe toate posturile.

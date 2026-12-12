@@ -20813,3 +20813,23 @@ h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A t
 - **Otrăvurile:** `18.1h13.py`, 22 / 22 (parcurgerea, cele două treceri ale simulării, fiecare consumator), martorul a scăpat.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,3 kB (1 140,7 / 1 200).
 - **Curățenie:** intrarea lui 10.6↑b-2 apăruse de două ori la capătul jurnalului, la o unire a lui `main`; a rămas cea de la locul ei.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-14, postul scrie pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
+**Started:** 12.12, 16:40, pe `wip/19.1-relief2`. **Completed:** 12.12, 18:30; fără agenți.
+
+- **Scriitorul** (`ScriitorProgram`, `src/post/octeti.ts`): liniile, cu capetele lor, direct în bucăți de octeți (4 KiB … 1 MiB),
+  lipite o dată la capăt; UTF-8 ca înainte, cu `ascii` notat; plafonul liniei în octeți. `textProgram` (textul la cerere, o dată
+  pe tablou) și `primeleLinii`.
+- **Postul:** fără tablou de linii, fără `join`, fără desfacere; tăierile unui bloc se scriu pe loc; pe scule și după bancă, un
+  bloc cu tăieri contează ca tăiere. **Exportul:** octeții din post, amprenta pe ei, fără `text`. Pe firul principal:
+  `inceputDinOcteti` (primele 40 de linii) și `faraComentariiOcteti` (foile identice). Estimarea, încă pe text, în worker (h-15).
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, GRBL 1.1): 3 722 ms și +447 MiB → 2 098 ms și +123 MiB.
+- **Proba întâi:** `post.amprente.test.ts` (amprentele de pe codul de dinainte: 15 programe, 8 contracte, 5 opțiuni, pe scule),
+  `post.octeti.test.ts` (7), începutul din octeți și comentariile pe octeți (`export.inceput`, `export.foi`). 60 de fișiere de
+  probe iau `textProgram(...)` în locul lui `.text`.
+- **Porțile locale:** probele atinse și ale postului (118 fișiere, 1 045 / 1 045), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h14.py`, OTRAVURI.
+- **Mărimea:** MARIME
