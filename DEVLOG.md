@@ -20672,3 +20672,12 @@ mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și f
 - **Cabina:** placa turnantă de 2 × 2 sub stâlp, la „Braț de macara” și la „Macara pe șenile”, cu „Rotirea cabinei (°)”;
   pe șenile, pivotul la trei știfturi de margine și stâlpul de cel puțin 3. Fără cabină, octet cu octet ca înainte.
 - Otrăvurile `3.Yc.py`, 18 / 18; 9 ancore vechi mutate și prinse. Easy 3Draw 18.70.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).

@@ -3127,6 +3127,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 12.12.2026, dimineața: **ADR 0332 (cotele de atelier) acceptat cu 1a–5a** („mergem cu recomandarile tale”, spus în
+  sesiunea principală): găurile numărate („4× Ø8 prin”) și notele operațiilor („V-carve 3 mm”) întâi ca vedere, fără
+  schemă, iar ca adnotare în document (v46) doar dacă exportul o cere; „aceeași gaură” = același diametru și aceeași
+  tăiere; notele pe pânză, cu comutatorul, și în raportul foilor, cu bifa lui; pragul distanței dintre forme în Măsoară
+  = diametrul frezei profilului exterior (cea mai mare a celor două piese); „alege cota nouă după punere”, oprită
+  implicit. **Numerele schemei, de acum:** v43 frezele (lotul, neunit), v44 cotele de poziție (ADR 0331 §4), v45 zonele
+  (20.1↑f, „3D din modele”), v46 adnotările cotelor, dacă e nevoie; la unire, felia gata prima ia numărul mai mic.
 - 12.12.2026, dimineața: **toate liniile cu sesiune, repornite cu recomandările lor** („Poti sa pornesti toate sesiunile
   eventual cu ce recomandari au ele”, spus în sesiunea principală). Abonamentele: 29.A↑f-5 (proba Veniturilor la
   schimbarea orei, formularea din ADR 0400). Tăierea: 10.6↑b-2. „3D din modele”: cele trei corecturi ale importului 3MF
