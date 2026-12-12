@@ -270,3 +270,34 @@ test('10.4↑x (ADR 0331 §5): Măsoară, clic liber într-o formă: aria, perim
   await clic(page, { x: 200, y: 150 });
   await expect(cip).toHaveCount(0);
 });
+
+test('10.4↑z-3 (ADR 0332 §3): Măsoară, Shift + clic pe două forme: distanța dintre ele, cu freza care nu încape; Esc o șterge', async ({ page }) => {
+  // Dreptunghiul (20, 20)–(120, 80), cu exteriorul cu Ø6; cercul R15 adăugat în (70, 50), dus cu 10 mm în jos: (70, 40), deci
+  // jos la 25, cu 5 mm până la latura de jos a dreptunghiului, sub freza de 6.
+  await cuDreptunghi(page);
+  await adauga(page, 'cerc');
+  // Cercul ales cu un clic pe el, apoi Shift + ↓ (10 mm); lista o spune (centrul, din (70, 50) în (70, 40)).
+  await clic(page, { x: 70, y: 50 });
+  await page.locator('body').focus();
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(page.locator('.lista-vectori').getByText(/^cerc R15,00 cu centrul la X 70,00, Y 40,00$/)).toHaveCount(1);
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-masoara').click();
+  await expect(page.getByTestId('cote-sfat')).toContainText('Shift + clic pe două forme: distanța dintre ele');
+  await page.keyboard.down('Shift');
+  await clic(page, { x: 70, y: 40 });
+  await clic(page, { x: 100, y: 70 });
+  await page.keyboard.up('Shift');
+  const cip = page.getByTestId('masura-forme');
+  await expect(cip).toContainText('Între forme: 5 mm');
+  await expect(page.getByTestId('masura-forme-freza')).toHaveText('Sub freza T1 Ø6');
+  expect(Math.abs(Number(await cip.getAttribute('data-valoare')) - 5)).toBeLessThan(1e-6);
+  await expect(page.getByTestId('masura-forme-linie')).toHaveCount(1);
+  // Nicio măsură obișnuită și nicio arie, iar documentul are tot zero cote.
+  await expect(page.getByTestId('masura-linie')).toHaveCount(0);
+  await expect(page.getByTestId('masura-forma')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(cip).toHaveCount(0);
+  await expect(page.getByTestId('masura-forme-linie')).toHaveCount(0);
+  await expect(strat(page).locator('[data-cota]')).toHaveCount(0);
+});

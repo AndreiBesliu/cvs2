@@ -20670,3 +20670,4 @@ ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
 - ADR 0332 propus (găurile numărate, notele operațiilor, distanța dintre forme, alegerea cotei noi), cu cinci întrebări.
 - 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.
 - 10.4↑z-2: `gauriFoaie` (pur), bifa `comportament.gauri`; textul „4× Ø8 prin” lângă cercul cel mai de sus.
+- 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.

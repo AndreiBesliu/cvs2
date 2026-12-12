@@ -1539,6 +1539,11 @@ iconița aprinsă.
 arată aria ei (fără găuri), perimetrul (cu găurile) și cutia, cu **Copiază**; Esc o șterge. Cu **Alt**, același clic pune
 primul punct al unei măsuri obișnuite. Lungimea unei căi deschise o dă **Cotează lungimea conturului**, din clic dreapta.
 
+**Distanța dintre două forme:** în Măsoară, **Shift + clic** pe o formă (pe conturul ei sau în ea), apoi **Shift + clic**
+pe alta: distanța cea mai mică dintre contururile lor, cu linia ei pe pânză. Dacă una dintre ele are un profil exterior, iar
+distanța e mai mică decât freza lui (cea mai mare, dacă au amândouă), măsura spune „Sub freza T1 Ø6”: freza nu încape între
+ele. Esc sau un clic obișnuit o șterg; nu rămâne nimic în proiect.
+
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
 și aliniate: **Aliniază cotele** pune linia fiecăreia la aceeași distanță de punctele ei ca prima, iar **Depărtează

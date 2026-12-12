@@ -1591,6 +1591,11 @@ which dimension you are placing without looking for the highlighted icon.
 places the first point of an ordinary measurement. The length of an open path comes from **Dimension the contour's length**,
 in the right-click menu.
 
+**The distance between two shapes:** in Measure, **Shift + click** on a shape (on its contour or inside it), then **Shift +
+click** on another: the smallest distance between their contours, with its line on the canvas. If one of them has an outside
+profile and the distance is smaller than its cutter (the larger one, if both have one), the measurement says “Below cutter T1
+Ø6”: the cutter does not fit between them. Esc or an ordinary click clears it; nothing stays in the project.
+
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
 buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its

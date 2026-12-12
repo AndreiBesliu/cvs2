@@ -116,6 +116,19 @@ Probele: `test/unit/gauri.numarate.test.ts` (4, pe hârtie) și `test/e2e/gauri.
 `test/otravuri/10.4z2.py`, 9 / 9 (H05, cel mai din stânga la aceeași înălțime, scăpase cât proba punea cercul din stânga
 primul; prinsă cu ordinea întoarsă).
 
+## Felia 10.4↑z-3 (12.12): distanța dintre două forme (§3)
+
+Cu recomandarea 4a: în Măsoară, Shift + clic pe o formă (un contur la cel mult toleranța lipirii, altfel cea mai mică formă
+închisă care cuprinde punctul, `instantaLa`), apoi pe alta. Distanța e cea mai mică dintre contururile lor: pe fiecare contur
+al uneia, eșantioane la cel mult 0,5 mm (64–4 000), distanța exactă până la celălalt (`distantaLaContur`), apoi secțiunea de
+aur pe lungimea curbei, în jurul celui mai bun; la fel invers, și se ține cea mai mică (`distantaContururi`). Freza:
+cea mai mare a profilelor exterioare ale celor două (`frezaIntre`); sub ea, cipul spune „Sub freza T{n} Ø{d}”. Esc, un clic
+obișnuit, alt fel sau ieșirea din unealtă o șterg.
+
+Probele: `test/unit/distanta.forme.test.ts` (7, pe hârtie: laturi paralele, colț la colț 3-4-5, două cercuri, un cerc într-o
+placă, contururi care se taie, freza, instanța de sub punct) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
+`test/otravuri/10.4z3.py`.
+
 ## Mărimea
 
 Totul în bucata cotelor, adusă la cerere. Pornirea: 0. Totalul: ~+1,5 kB pentru §2, ~+1,5 kB pentru §1, ~+1 kB pentru §3,
