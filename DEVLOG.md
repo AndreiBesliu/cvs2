@@ -20705,3 +20705,15 @@ mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și f
   stocarea locală și în baza extensiei.
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
+
+## 2026-12-12 — Felia 3.Cg-3: „ar cădea”, stabilitatea în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„pornește 3.Cg-3 („ar cădea”). Scrie ADR 0347 cu alegerile tale, cu recomandarea aplicată” al sesiunii principale.
+**Started:** 12.12 17:26. **Completed:** 12.12 18:15.
+
+- **ADR 0347:** fiecare bucată judecată singură, fără ce stă pe ea; semnul galben; doar avertisment.
+- **Motorul:** centrul de greutate (din plase, după volum) față de învelitoarea contactelor; fețele sortate după cotă și
+  sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
+- **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
+- Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
