@@ -1,4 +1,4 @@
-import type { Catalog, Perioada } from './abonamente.ts';
+import { MARGINI_CATALOG, type Catalog, type Perioada } from './abonamente.ts';
 
 /**
  * „Diferit de catalog” (ADR 0400 §G 23, felia 29.A↑f-7), partea pură. Webhook-ul ține, din evenimentele `product.*`,
@@ -6,7 +6,7 @@ import type { Catalog, Perioada } from './abonamente.ts';
  * produsul, suma, intervalul, marcajul nostru); fără conturi. Comparația cu catalogul se face când se citește (fila
  * Abonamente), nu la eveniment: serverul face întâi obiectele în Stripe, apoi scrie catalogul, deci la eveniment un obiect
  * făcut de noi poate părea încă străin. Catalogul rămâne sursa: Stripe nu-l suprascrie singur; owner-ul alege „Lasă”
- * (felia aceasta) sau „Ia-l în catalog” (următoarea).
+ * sau „Ia-l în catalog” (felia 29.A↑f-8, doar pentru un preț străin: `preluare`).
  *
  * Un obiect făcut de server poartă `metadata.cncvs2` (îl pune portul adevărat, 29.A↑b-3): nu e niciodată „străin”, chiar dacă
  * catalogul nu-l ține (o salvare căzută la jumătate se vede ca „de reluat”, nu ca o diferență).
@@ -122,5 +122,37 @@ export function obiectStripeTinut(id: string, x: unknown): ObiectStripe | null {
   return {
     id, fel, activ, sters, alNostru, produs: sirSauNull(produs), suma: typeof suma === 'number' ? suma : null, moneda: sirSauNull(moneda),
     interval: interval === 'luna' || interval === 'an' || interval === 'altceva' ? interval : null, la, lasat: lasat === true,
+  };
+}
+
+/* ── „Ia-l în catalog” (felia 29.A↑f-8) ──────────────────────────────────────────────────────────────────────────── */
+
+/** Un preț din Stripe luat ca prețul unui nivel pe o perioadă (suma lui, în cenți EUR). */
+export type PretPreluat = { readonly fel: 'bun'; readonly nivel: string; readonly perioada: Perioada; readonly pret: string; readonly suma: number };
+
+/** De ce nu se poate lua: alt fel de diferență, alt interval decât lunar sau anual, altă monedă, suma, un nivel plecat. */
+export type MotivPreluare = 'fel' | 'interval' | 'moneda' | 'suma' | 'nivel';
+
+/**
+ * Ce s-ar lua în catalog dintr-o diferență. Doar un preț străin (făcut de mână în Stripe pe produsul unui nivel) se poate lua:
+ * devine prețul nivelului pe perioada lui, cu suma lui, iar prețul de până acum se arhivează în Stripe (abonații lui rămân pe
+ * el, Q8 a). Restul (un obiect al nostru oprit, un cupon făcut în Stripe) nu: un preț oprit se reface schimbând suma în
+ * catalog, un cupon intră în catalog ca reducere, cu codul ei.
+ */
+export function preluare(c: Catalog | null, d: Diferenta): PretPreluat | { readonly fel: 'refuz'; readonly motiv: MotivPreluare } {
+  if (d.fel !== 'pret-strain') return { fel: 'refuz', motiv: 'fel' };
+  if (d.interval !== 'luna' && d.interval !== 'an') return { fel: 'refuz', motiv: 'interval' };
+  if (d.moneda === null || d.moneda.toLowerCase() !== 'eur') return { fel: 'refuz', motiv: 'moneda' };
+  const m = MARGINI_CATALOG.pret;
+  if (d.suma === null || !Number.isSafeInteger(d.suma) || d.suma < m.min || d.suma > m.max) return { fel: 'refuz', motiv: 'suma' };
+  if (c === null || !c.niveluri.some((n) => n.id === d.nivel)) return { fel: 'refuz', motiv: 'nivel' };
+  return { fel: 'bun', nivel: d.nivel, perioada: d.interval, pret: d.id, suma: d.suma };
+}
+
+/** Catalogul de scris: același, cu suma prețului luat pe locul lui (id-urile Stripe le pune serverul la pregătire). */
+export function cerutCuPreluare(c: Catalog, p: PretPreluat): Catalog {
+  return {
+    ...c,
+    niveluri: c.niveluri.map((n) => (n.id !== p.nivel ? n : { ...n, preturi: { ...n.preturi, [p.perioada]: { ...n.preturi[p.perioada], suma: p.suma } } })),
   };
 }

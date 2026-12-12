@@ -3133,6 +3133,10 @@
       "ro": "Progresul etapelor viitoare în cronologie",
       "en": "The progress of future stages on the timeline"
     },
+    "6dfd8da638086399": {
+      "ro": "**„Ia-l în catalog”** (fără mașină; ADR 0400 §G 23). Pe un preț făcut de mână în Stripe, pe produsul unui nivel, lunar sau anual, în euro și cu suma din marginile catalogului, butonul „Ia-l în catalog” din lista diferențelor (fila Abonamente) cere o confirmare care spune ce se schimbă, apoi face prețul acela prețul nivelului pe perioada lui: acțiunea nouă `ia-diferenta`, pe versiunea văzută, trece prin scrierea catalogului (rezervarea, istoricul, auditul, cu `preluat` în audit), iar pregătirea ține prețul luat și arhivează prețul de până acum în Stripe, fără un preț nou (abonații lui rămân pe el, Q8 a); fără Stripe, arhivarea rămâne de reluat. Diferența se judecă din nou pe server (o copie lăsată sau care nu mai e diferență se refuză). Un preț în altă monedă, cu alt interval sau cu suma din afara marginilor își spune motivul; cuponul străin și obiectele noastre oprite rămân cu „Lasă”. Butonul e oprit cât formularul are schimbări nesalvate. Probele întâi: unitare 8, pe emulatorul Firestore 3, una în browser. Otrăvurile `29.A-f8` 20 / 20 (12 unitare, 5 pe emulatoare, 3 în browser), plus martorul; ancora E01 din `29.A-f7` mutată pe codul nou, prinsă din nou.",
+      "en": "**“Take into catalogue”** (no machine; ADR 0400 §G 23). On a price made by hand in Stripe, on a tier's product, monthly or yearly, in euros and with the amount within the catalogue limits, the “Take into catalogue” button in the list of differences (Subscriptions tab) asks for a confirmation that says what changes, then makes that price the tier's price for its period: the new action `ia-diferenta`, on the version seen, goes through the catalogue write (the reservation, the history, the audit, with `preluat` in the audit), and the preparation keeps the price taken and archives the previous price in Stripe, without a new price (its subscribers stay on it, Q8 a); without Stripe, the archiving remains to be resumed. The difference is judged again on the server (a dismissed copy, or one that is no longer a difference, is refused). A price in another currency, with another interval or with an amount outside the limits states its reason; the foreign coupon and our stopped objects keep only “Dismiss”. The button is off while the form has unsaved changes. Tests first: 8 unit, 3 on the Firestore emulator, one in the browser. Poisons `29.A-f8` 20 / 20 (12 unit, 5 on emulators, 3 in the browser), plus the witness; anchor E01 of `29.A-f7` moved to the new code, caught again."
+    },
     "6dff3c8d475a776d": {
       "ro": "Caneluri / bevel / Raised Round; Freze de profil desenate; Biblioteca de freze (completă)",
       "en": "Flutes / bevel / Raised Round; Drawn profile bits; The bit library (complete)"
@@ -6916,6 +6920,10 @@
     "f4de93397ebdd7a4": {
       "ro": "Ghilotina, așezarea pe benzi",
       "en": "The guillotine, arranging in strips"
+    },
+    "f549b06387f33488": {
+      "ro": "„Ia-l în catalog”",
+      "en": "“Take into catalogue”"
     },
     "f55e1198e0e48f36": {
       "ro": "Documentul v42: lungimea liberă și coada pe freză",

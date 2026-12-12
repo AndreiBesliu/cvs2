@@ -58,7 +58,7 @@ o('A02', A, "    scrieAudit(tx, db, {\n      cand: Timestamp.fromDate(acum), cin
   "    void ({\n      cand: Timestamp.fromDate(acum), cine: uid, rol: eu.rol, actiune: 'abonamente.lasa-diferenta',", 'e', '„Lasă” fără audit')
 o('A03', A, "        diferente: diferente(r.catalog, await obiecteleStripe(db)),", "        diferente: [],", 'e', 'citirea nu dă diferențele')
 o('A04', A, "    tx.update(ref, { lasat: true });\n", "", 'e', '„Lasă” nu se scrie')
-o('E01', F, "      <DiferenteStripe con={con} diferente={r.diferente} limba={limba} dupa={() => { setRev((n) => n + 1); }} />\n", "", 'e2e',
+o('E01', F, "<DiferenteStripe con={con} diferente={r.diferente} catalog={r.catalog}", "<DiferenteStripe con={con} diferente={[]} catalog={r.catalog}", 'e2e',
   'în browser, fără lista diferențelor')
 o('E02', D, "lasaDiferenta(con, id).then(() => { setLucru(null); dupa(); }", "lasaDiferenta(con, id).then(() => { setLucru(null); }", 'e2e',
   'în browser, „Lasă” nu recitește lista')

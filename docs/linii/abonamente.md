@@ -102,4 +102,9 @@ felia aceasta.
 - **12.12: 29.A↑f-7 gata** (pe `wip/29.A-f7`, peste f-6): „diferit de catalog”, partea întâi (copiile obiectelor Stripe din
   webhook, diferențele la citire, în fila Abonamente, cu „Lasă”); otrăvurile `29.A-f7`, 22 / 22.
 
-Urmează 29.A↑f-8 („Ia-l în catalog”: prețul străin pus ca prețul nivelului, cuponul străin ca reducere), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.
+- **12.12: 29.A↑f-8 gata** (pe `wip/29.A-f8`, peste f-7): „Ia-l în catalog” pentru un preț străin (acțiunea `ia-diferenta`,
+  prin scrierea catalogului; prețul vechi arhivat, fără preț nou); otrăvurile `29.A-f8`, 20 / 20. Cuponul străin rămâne cu
+  „Lasă” (în catalog intră ca reducere, cu codul ei, scrisă de mână); un preț sau un produs al nostru oprit se reface din
+  catalog.
+
+Urmează 29.A↑g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.
