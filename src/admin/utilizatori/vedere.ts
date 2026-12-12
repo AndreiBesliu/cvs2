@@ -2,9 +2,10 @@
  * Fila Utilizatori a adminului reproiectat (ADR 0260 §5, felia A.5), partea pură: filtrele pe plan cu numărul fiecăruia,
  * căutarea în conturile încărcate, dreptul pe scurt și istoricul planului din rândurile de audit ale contului.
  */
-import type { Abonament } from '../../../shared/abonamente.ts';
+import type { Abonament, Reducere } from '../../../shared/abonamente.ts';
 import { PLANURI, zileRamase, type Plan } from '../../../shared/conturi.ts';
 import { estePlanTinut, type PlanTinut } from '../../../shared/conturiPlan.ts';
+import { textEuro } from '../abonamente/formular.ts';
 import { simplu, type Intamplare } from '../carcasa/date.ts';
 import { planAfisat, type ContClient } from './date.ts';
 
@@ -43,6 +44,11 @@ export function stareAbonament(a: Abonament): StareAbonament {
     case 'unpaid': return 'esuat';
     default: return 'incheiat';
   }
+}
+
+/** Cât scade o reducere (felia 29.A↑f-6): procentul, sau suma în euro cu separatorul limbii. */
+export function valoareReducere(r: Pick<Reducere, 'fel' | 'valoare'>, limba: 'ro' | 'en'): string {
+  return r.fel === 'procent' ? `${r.valoare} %` : `${textEuro(r.valoare, limba)} €`;
 }
 
 /**

@@ -20716,6 +20716,18 @@ din fereastra „Exportă”.” **Started:** 12.12, 10:46.
 - Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
 - Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
 
+## 2026-12-12 — Felia 3.Yc: cabina rotitoare a macaralelor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală, dat
+mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și felia următoare).
+**Started:** 12.12 10:45. **Completed:** 12.12 12:10.
+
+- **ADR 0346:** pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere, „stă pe” (3.Cg-2); șablonul
+  omului, „Salvează ca șablon” (3.Yd).
+- **Cabina:** placa turnantă de 2 × 2 sub stâlp, la „Braț de macara” și la „Macara pe șenile”, cu „Rotirea cabinei (°)”;
+  pe șenile, pivotul la trei știfturi de margine și stâlpul de cel puțin 3. Fără cabină, octet cu octet ca înainte.
+- Otrăvurile `3.Yc.py`, 18 / 18; 9 ancore vechi mutate și prinse. Easy 3Draw 18.70.0; aplicația, neschimbată.
+
 ## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
@@ -20766,3 +20778,39 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
   `FisaFinisare.tsx`; manualul, în ambele limbi.
 - Probele: `zonaPanou.test.ts` (+3), `zona.spec.ts` (stratul, lățimea lui, nota); otrăvurile `20.1f-5.py` 9 / 9 (V05 scăpase:
   proba rotirii are acum colțul în afara originii).
+
+## 2026-12-12 — Linia cotelor: ADR 0332 propus și 10.4↑z, notele operațiilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului (12.12):
+ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
+**Started:** 12.12, 08:50.
+
+- ADR 0332 propus (găurile numărate, notele operațiilor, distanța dintre forme, alegerea cotei noi), cu cinci întrebări.
+- 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.
+- 10.4↑z-2: `gauriFoaie` (pur), bifa `comportament.gauri`; textul „4× Ø8 prin” lângă cercul cel mai de sus.
+- 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.
+- 10.4↑z-4: bifa `comportament.alege`; cota pusă e aleasă, cu panoul ei (nu în lanț, nici în linia de bază).
+- 10.4↑z-5: notele și găurile în raportul foilor (bifa raportului); în 10.4↑z, cheile Comportamentului în ordinea implicitelor.
+
+## 2026-12-12 — Linia reliefului: 19.1↑k, fișa plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12 (aceeași cerere ca la 19.1↑j): după 19.1↑j, fișa plăcii 19, apoi pasul al doilea
+din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 11:55; fără agenți.
+
+- **Generatorul** (`test/placi/placa-19/genereaza.ts`), pe drumul aplicației: relieful de 72 × 40 din trei straturi (cupola și
+  rotunjitul din formă, planul înclinat ca operație pe strat), rolul „Relief 3D” cu marginea „trece” și planul zero la 6, câte un
+  fișier pe freză (T1 degroșarea, T2 finisarea, T1 golirea martorilor și cele trei decupări); fișierele de aur, cu amprentele în
+  fișă (`placa19.aur.test.ts`).
+- **Martorii:** A golit până la planul zero (72 × 40 × 12), C golit 1 mm. C − A e stratul de 5 mm în care stă relieful, deci
+  densitatea lui (MDF-ul e mai dens spre fețe; din A singur, densitatea ar fi greșit cu cât căutăm). Volumul reliefului tăiat, din
+  cântar, față de 3,93 cm³ ai panoului (modelul) și 4,40 ai oracolului (relieful tăiat, cu racordurile de la piciorul pereților).
+- **Găsite pe drum:** cu „trece” și podeaua cât foaia (cum o pune rolul), la colțurile dreptunghiului freza coboară până la podea,
+  prin foaie: placa pune podeaua cât planul zero, iar proba cere planul zero în jurul reliefului, până la colțuri. Pe grila
+  aliniată a judecății materialului, coloanele de pe ecuatorul bilei apăreau „tăiate” cu 5,355 mm: grila, deplasată cu 0,01 mm,
+  ca la litofanie. Pe pante, finisarea stă cu cel mult c/2 × panta deasupra modelului (câmpul conservativ): spus lângă cotă.
+- **Proba:** `placa19.test.ts` (13: straturile pe hârtie, numerele panoului, patru puncte după T1 și T2, planul înclinat și vârful
+  cupolei, volumul pieselor, jurul reliefului, nicăieri sub model, pasul pe material, coborârea, timpul), `placa19.aur.test.ts` (2).
+- **Otrăvurile:** `19.1k.py`, 13 / 13 (doc-ul plăcii și două locuri din CAM: podeaua, ieșirea liniilor cu „trece”), martorul a
+  scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
+  prin care otrava ar fi trecut) și jurul reliefului (podeaua).
+- **Mărimea:** neschimbată (nimic în aplicație).

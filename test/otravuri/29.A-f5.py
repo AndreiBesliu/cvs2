@@ -40,7 +40,8 @@ o('A11', V, "    return { fel: 'abonament', nivel: c.dreptAbonament.nivel,",
   "    return { fel: 'abonament', nivel: c.abonament?.nivel ?? c.dreptAbonament.nivel,", 'u', 'nivelul abonamentului ținut, nu al dreptului')
 o('E01', F, "                                {d?.fel === 'abonament' ? <span className=\"admin-slab\" data-util=\"nivel\"> · {d.nivel}</span> : null}\n", "",
   'e2e', 'în browser, fără nivelul pe rând')
-o('E02', F, "      <AbonamentCont c={c} acum={acum} limba={limba} />\n", "", 'e2e', 'în browser, fără panoul abonamentului')
+o('E02', F, "      <AbonamentCont con={con} c={c} acum={acum} limba={limba} poateReduceri={poateReduceri} faraAppCheck={faraAppCheck} dupa={reciteste} />\n", "", 'e2e',
+  'în browser, fără panoul abonamentului (ancora mutată de 29.A↑f-6)')
 o('E03', F, "  const d = c.dreptAbonament !== null && acum < c.dreptAbonament.pana ? c.dreptAbonament : null;\n  if (a === null && d === null) return null;",
   "  const d = c.dreptAbonament;\n  if (a === null && d === null) return null;", 'e2e', 'în browser, un abonament încheiat cu dreptul vechi arătat')
 

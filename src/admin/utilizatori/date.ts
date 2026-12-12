@@ -5,6 +5,7 @@
  */
 import { abonamentDin, type Abonament } from '../../../shared/abonamente.ts';
 import { dreptBun, type Plan } from '../../../shared/conturi.ts';
+import { reducereTinuta } from '../../../shared/reducereCont.ts';
 import { estePlanTinut, planEfectiv, type PlanTinut, type PlanVazut } from '../../../shared/conturiPlan.ts';
 import { dataDin } from '../erori/date.ts';
 
@@ -33,10 +34,16 @@ export interface ContClient {
    * Pagina nu ghicește dacă abonamentul ține: n-are catalogul și grația, deci se ia judecata serverului (`planCuAbonament`).
    */
   readonly dreptAbonament: { readonly nivel: string; readonly pana: number } | null;
+  /**
+   * Reducerea de pe abonament, cum a ținut-o webhook-ul (ADR 0400 §G 22, felia 29.A↑f-6): id-ul ei din catalog,
+   * `REDUCERE_ALTA` pentru un cupon din afara catalogului, sau null.
+   */
+  readonly reducere: string | null;
 }
 
 type Date_ = Readonly<Record<string, unknown>>;
 
+const obiectSau = (x: unknown): Date_ => (typeof x === 'object' && x !== null && !Array.isArray(x) ? x as Date_ : {});
 const text = (x: unknown): string | null => (typeof x === 'string' && x !== '' ? x : null);
 
 export function contDin(uid: string, d: Date_): ContClient {
@@ -51,6 +58,7 @@ export function contDin(uid: string, d: Date_): ContClient {
     disociatLa: dataDin(d['disociatLa']),
     abonament: abonamentDin(d['abonament']),
     // `dreptBun` cere nivelul și capătul la un drept de abonament.
+    reducere: reducereTinuta(obiectSau(d['abonament'])['reducere']),
     dreptAbonament: bun && drept.plan === 'abonament' && drept.nivel !== undefined && drept.pana !== null ? { nivel: drept.nivel, pana: drept.pana } : null,
   };
 }

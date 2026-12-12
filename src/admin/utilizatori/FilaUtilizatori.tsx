@@ -4,6 +4,7 @@ import { ZILE_PROBA, zileRamase, type Plan } from '../../../shared/conturi.ts';
 import { COLECTIE_CONTURI, MARGINI_PROBA, type SchimbarePlan } from '../../../shared/conturiPlan.ts';
 import { planulContului, type Conexiune } from '../../cloud/conexiune.ts';
 import { t } from '../../i18n/t.ts';
+import type { Limba } from '../../i18n/tipuri.ts';
 import { useLimba } from '../../ui/useLimba.ts';
 import { intamplareDin } from '../carcasa/date.ts';
 import { EroareCitire, ListaGoala, SeIncarca, usePublica, type Tinta } from '../carcasa/stari.tsx';
@@ -12,6 +13,7 @@ import { dataScurta, motivDin, ziScurta, type Masura } from '../erori/date.ts';
 import { useNumeActiuni } from '../pasi/Pasi.tsx';
 import { Activitatea } from './Activitatea.tsx';
 import { Disocierea } from './Disocierea.tsx';
+import { ReducereCont } from './ReducereCont.tsx';
 import { contDin, planAfisat, PLAFON_LISTA_CONTURI, type ContClient } from './date.ts';
 import { cautaConturi, dreptScurt, FILTRE_PLAN, istoricPlan, numarPePlan, pePlan, stareAbonament, type DreptScurt, type FiltruPlan, type PasPlan } from './vedere.ts';
 import '../personal/personal.css';
@@ -37,8 +39,10 @@ type Fel = SchimbarePlan['fel'];
 /** Câte rânduri de audit ale unui cont se citesc pentru istoricul planului (fără ordine pe server: fără index compus). */
 const PLAFON_ISTORIC = 100;
 
-export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateActivitate = false, aducator, tinta }: {
+export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateActivitate = false, poateReduceri = false, aducator, tinta }: {
   readonly con: Conexiune; readonly eu: string; readonly poateAdministra: boolean;
+  /** „Abonamente: administrează” (ADR 0400 §G 22, felia 29.A↑f-6): reducerea pusă pe abonamentul contului ales. */
+  readonly poateReduceri?: boolean;
   /** „Audit: citește”: fără ea, istoricul planului nu se arată și nu se citește. */
   readonly poateIstoric: boolean;
   /** „Utilizare: sesiuni” (ADR 0262, A.11c): activitatea contului ales; fără ea, nici butonul. */
@@ -158,7 +162,7 @@ export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateA
                         })}
                       </tbody>
                     </table>
-                    <Detaliu key={cont.uid} con={con} eu={eu} c={cont} acum={acum} limba={limba} poateAdministra={poateAdministra} poateIstoric={poateIstoric} rev={rev}
+                    <Detaliu key={cont.uid} con={con} eu={eu} c={cont} acum={acum} limba={limba} poateAdministra={poateAdministra} poateIstoric={poateIstoric} poateReduceri={poateReduceri} rev={rev}
                       activitate={poateActivitate ? nume : null} reciteste={reincarca}
                       ocupat={ocupat} faraAppCheck={faraAppCheck} eroare={lucru.faza === 'eroare' && lucru.uid === cont.uid ? lucru.motiv : null}
                       schimba={(s) => { schimba(cont, s); }} />
@@ -190,10 +194,10 @@ function textPlan(c: ContClient, plan: Plan, acum: number, limba: string): strin
 }
 
 /** Contul ales, alături de tabel: planul de acum, numele și logările, schimbarea planului, istoricul lui. */
-function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activitate, reciteste, rev, ocupat, faraAppCheck, eroare, schimba }: {
+function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, poateReduceri, activitate, reciteste, rev, ocupat, faraAppCheck, eroare, schimba }: {
   readonly activitate: ReadonlyMap<string, string> | null; readonly reciteste: () => void;
-  readonly con: Conexiune; readonly eu: string; readonly c: ContClient; readonly acum: number; readonly limba: string; readonly poateAdministra: boolean;
-  readonly poateIstoric: boolean; readonly rev: number; readonly ocupat: boolean; readonly faraAppCheck: boolean; readonly eroare: string | null;
+  readonly con: Conexiune; readonly eu: string; readonly c: ContClient; readonly acum: number; readonly limba: Limba; readonly poateAdministra: boolean;
+  readonly poateIstoric: boolean; readonly poateReduceri: boolean; readonly rev: number; readonly ocupat: boolean; readonly faraAppCheck: boolean; readonly eroare: string | null;
   readonly schimba: (s: SchimbarePlan) => void;
 }): ReactElement {
   const plan = planAfisat(c, acum);
@@ -207,7 +211,7 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
         {' · '}{t('admin.util.ultima', { data: dataScurta(c.ultimaLogare, limba) })}
         {c.personal ? ` · ${t('admin.util.personal-tinut', { plan: c.plan ? t(`admin.util.plan.${c.plan}`) : '?' })}` : ''}
       </p>
-      <AbonamentCont c={c} acum={acum} limba={limba} />
+      <AbonamentCont con={con} c={c} acum={acum} limba={limba} poateReduceri={poateReduceri} faraAppCheck={faraAppCheck} dupa={reciteste} />
       {poateAdministra ? (
         <>
           <h4>{t('admin.util.schimba')}</h4>
@@ -226,7 +230,10 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
  * Abonamentul contului ales (ADR 0400 §G 22, felia 29.A↑f-5): cel ținut de webhook (nivelul, perioada, starea, perioada
  * curentă) și dreptul pe care l-a calculat serverul din el; un abonament încheiat se arată și el, fără drept.
  */
-function AbonamentCont({ c, acum, limba }: { readonly c: ContClient; readonly acum: number; readonly limba: string }): ReactElement | null {
+function AbonamentCont({ con, c, acum, limba, poateReduceri, faraAppCheck, dupa }: {
+  readonly con: Conexiune; readonly c: ContClient; readonly acum: number; readonly limba: Limba;
+  readonly poateReduceri: boolean; readonly faraAppCheck: boolean; readonly dupa: () => void;
+}): ReactElement | null {
   const a = c.abonament;
   const d = c.dreptAbonament !== null && acum < c.dreptAbonament.pana ? c.dreptAbonament : null;
   if (a === null && d === null) return null;
@@ -240,6 +247,7 @@ function AbonamentCont({ c, acum, limba }: { readonly c: ContClient; readonly ac
             {' · '}<span data-util="ab-stare" data-stare={stareAbonament(a)}>{t(`admin.util.ab.stare.${stareAbonament(a)}`)}</span>
           </p>
           <p className="admin-slab" data-util="ab-perioada">{t('admin.util.ab.curenta', { de: ziScurta(new Date(a.perioadaDe), limba), pana: ziScurta(new Date(a.perioadaPana), limba) })}</p>
+          <ReducereCont con={con} uid={c.uid} abonament={a} reducere={c.reducere} acum={acum} limba={limba} poate={poateReduceri} faraAppCheck={faraAppCheck} dupa={dupa} />
         </>
       )}
       {d === null ? <p className="admin-slab" data-util="ab-fara-drept">{t('admin.util.ab.fara-drept')}</p> : (
