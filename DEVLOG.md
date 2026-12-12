@@ -20760,3 +20760,16 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
 - **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
 - Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
   mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”. Pentru linia ta, asta înseamnă că faci cele trei corecturi mărunte la importul 3MF și OBJ găsite de
+recenzie, cum le-ai recomandat, cu proba întâi.”
+
+**Started:** 12.12 08:50. **Completed:** 12.12.
+
+- Un `p:path` spre partea principală ia obiectul din ea; textul refuzului 3MF pomenește unitatea; numerele doar zecimale și
+  finite (`numarZecimal`).
+- Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
+  rulate din nou. Documentul rămâne v42.

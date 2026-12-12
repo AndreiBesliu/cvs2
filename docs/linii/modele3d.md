@@ -179,3 +179,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     fereastra, workerul primește partea de model. Un format nou își adaugă fixturile în `model3d_corpus.py` și extensia în
     `.gitattributes` (ca binar: altfel git îi schimbă finalurile de rând). Următoarele în tabel: zonele (20.1↑f), decuparea,
     placa 20; 3DS, VRML și DXF 3D, mai târziu.
+- 07.12: 20.1↑e-2 unită în `main` (`a8a6f2d7`, unirea 167). 12.12: **20.1↑e-3 gata pe ramură**: mărunțișurile recenziei
+  47897281923 (`p:path` spre partea principală, textul cu unitatea, numerele doar zecimale); otrăvurile 12 / 12.
+  - **De ținut minte:** un număr citit dintr-un fișier trece prin `numarZecimal` (`src/model3d/retea.ts`), nu prin
+    `Number`, care primește `0x10`, `0b11`, `0o7`. Documentul e v42 (frezele); v43 și v44 sunt date altor linii.
