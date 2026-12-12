@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citesteObj } from '../../src/model3d/obj.ts';
 import { citeste3mf } from '../../src/model3d/trimf.ts';
-import { cheieRefuzCitire, formatModel, parteModel3mf } from '../../src/app/citireModel.ts';
+import { cerereCitire, cheieRefuzCitire, citesteFisierModel, formatModel, parteModel3mf } from '../../src/app/citireModel.ts';
+import { raspundeModel } from '../../src/jobs/calculModel.ts';
+import { roImport } from '../../src/i18n/import.ro.ts';
+import { enImport } from '../../src/i18n/import.en.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
 
 /**
@@ -191,4 +194,60 @@ test('„prea-mare” fără numărul triunghiurilor are textul lui, fără „0
   assert.equal(cheieRefuzCitire('stl', 'prea-mare', 9), 'import.model.refuz.prea-mare');
   assert.equal(cheieRefuzCitire('stl', 'prea-mare'), 'import.model.refuz.prea-mare-fisier');
   assert.equal(cheieRefuzCitire('3mf', 'prea-mare'), 'import.model.refuz.prea-mare-fisier');
+});
+
+/*
+ * Felia 20.1↑e-3 (recenzia lui 20.1↑e-2): un p:path spre chiar partea principală ia obiectul de acolo; numerele vârfurilor
+ * sunt doar zecimale (fără 0x, 0b, 0o).
+ */
+test('3MF cu extensia de producție: un p:path spre chiar partea principală ia obiectul din ea', () => {
+  const princ = enc(new TextDecoder().decode(principal('<component p:path="/3D/3dmodel.model" objectid="1"/>'))
+    .replace('<resources>', `<resources>${TRI}`));
+  const r = citeste3mf(princ, {}, {}, '3d/3dmodel.model');
+  assert.ok(r.ok, 'partea principală e și ea o parte a arhivei');
+  assert.deepEqual([...r.T], [0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  // Cu litere mari și fără „/” în față, aceeași parte.
+  const alta = enc(new TextDecoder().decode(principal('<component p:path="3D/3DModel.model" objectid="1"/>')).replace('<resources>', `<resources>${TRI}`));
+  assert.ok(citeste3mf(alta, {}, {}, '3d/3dmodel.model').ok);
+  // Un ciclu prin calea părții principale e tot un ciclu.
+  const ciclu = enc(new TextDecoder().decode(principal('<component p:path="/3D/3dmodel.model" objectid="2"/>')));
+  const c = citeste3mf(ciclu, {}, {}, '3d/3dmodel.model');
+  assert.ok(!c.ok && c.motiv === 'format');
+});
+
+test('3MF: arhiva spune calea părții principale, iar drumul aplicației și workerul o folosesc', async () => {
+  const z0 = scrieZip([{ nume: '3D/3dmodel.model', octeti: enc('M') }]);
+  assert.ok(z0.ok);
+  const p = await parteModel3mf(z0.octeti);
+  assert.ok(p.ok);
+  assert.equal(p.cale, '3d/3dmodel.model');
+  // Un p:path spre partea principală, într-o arhivă adevărată: citit pe drumul aplicației și în worker.
+  const princ = new TextDecoder().decode(principal('<component p:path="/3D/3dmodel.model" objectid="1"/>')).replace('<resources>', `<resources>${TRI}`);
+  const z = scrieZip([{ nume: '3D/3dmodel.model', octeti: enc(princ) }]);
+  assert.ok(z.ok);
+  const r = await citesteFisierModel('3mf', z.octeti);
+  assert.ok(r.ok, 'drumul aplicației');
+  const c = await cerereCitire('x.3mf', z.octeti);
+  assert.ok(!('refuz' in c));
+  const w = await raspundeModel(c);
+  assert.ok(w.raspuns.tip === 'citeste' && w.raspuns.ok, 'workerul');
+});
+
+test('OBJ și 3MF: un număr al unui vârf e zecimal (0x10, 0b11, 0o7 refuză fișierul)', () => {
+  for (const x of ['0x10', '0b11', '0o7', '0X1']) {
+    const o = citesteObj(enc(`v 0 0 0\nv 1 0 0\nv 0 1 ${x}\nf 1 2 3\n`));
+    assert.ok(!o.ok && o.motiv === 'format', `OBJ ${x}`);
+    const t = citeste3mf(model('millimeter', TRI.replace('x="1"', `x="${x}"`), '<item objectid="1"/>'));
+    assert.ok(!t.ok && t.motiv === 'format', `3MF ${x}`);
+  }
+  // Zecimalele obișnuite trec: semn, punct, exponent.
+  for (const x of ['-1', '+1', '1.', '.5', '1e2', '1E-2', ' 1 ']) {
+    assert.ok(citeste3mf(model('millimeter', TRI.replace('x="1"', `x="${x}"`), '<item objectid="1"/>')).ok, `3MF ${x}`);
+    assert.ok(citesteObj(enc(`v 0 0 0\nv 1 0 0\nv 0 1 ${x.trim()}\nf 1 2 3\n`)).ok, `OBJ ${x}`);
+  }
+});
+
+test('textul refuzului 3MF pomenește și o parte în altă unitate (cititorul o refuză așa)', () => {
+  assert.match(roImport['import.model.refuz.format-3mf'], /altă unitate/);
+  assert.match(enImport['import.model.refuz.format-3mf'], /different unit/);
 });
