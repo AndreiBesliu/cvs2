@@ -165,6 +165,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **13.12, ~02:30: unirile 213–223 în `main`** (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3 și
+  proiectele în cont 15.C↑e-1…e-3, ale mele). 217–220 pe test (`1d26b63f`); 221–222 (`9173fe76`) la publicare, serverul
+  întâi (funcția `proiecte`, jobul `curataProiectele`). Completul lui e-2 căzuse doar la proba filei Azi (numără joburile):
+  un job nou o schimbă și pe ea. Linia Proiectelor continuă cu e-4 (versiunile și coșul din cont în fereastră, `/admin`,
+  nota de confidențialitate). Recenziile, tot oprite de limita API (ultima încercare, 10.12).
 - **12.12, seara: unirile 200–212 în `main`** (10.6↑b-2, 29.A↑f-5…f-7, 28.8↑x, 19.1↑j și k, 3.Yc, 3.Cg-2, 3.Yd,
   10.4↑z…z-5, 20.1↑e-3, 28.1↑f; `8dcdb2a0`), pe test. Fără mașină și fără schemă, pe porțile verzi; recenziile, după
   limita API. Stive de câte patru uniri, cu completele în paralel; CI-ul aglomerat (zece complete deodată) le-a dus la
