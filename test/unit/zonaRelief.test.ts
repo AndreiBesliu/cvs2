@@ -36,6 +36,8 @@ test('dreptunghiul 10 × 6, linia y = 3 de la −5 la 15: centrul, înăuntru ș
   assert.deepEqual(iv('trece').map((t) => Math.round(t * 1e9) / 1e9), [0.2, 0.8]);
   // Aproape de latura de sus (y = 5,5), la „înăuntru” nimic: discul iese.
   assert.deepEqual(intervalePermise(z('inauntru'), 1, -5, 5.5, 15, 5.5), []);
+  // Exact pe latura de jos (y = 0): la „centru”, marginea e permisă (distanța 0), deci x ∈ [0, 10].
+  assert.deepEqual(intervalePermise(z('centru'), 1, -5, 0, 15, 0).flat().map((t) => Math.round(t * 1e9) / 1e9), [0.25, 0.75]);
   // Prin colț (diagonala): par-impar numără vârful o dată.
   assert.deepEqual(intervalePermise(z('centru'), 1, -5, -5, 15, 15).flat().map((t) => Math.round(t * 1e9) / 1e9), [0.25, 0.55]);
 });
