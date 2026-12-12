@@ -16,7 +16,7 @@ export type FinisareFoaie = {
   readonly piesa: string; readonly instanta: string; readonly operatie: Operatie;
   /** Reliefurile și, din felia 20.1↑d (ADR 0350 §4), modelele 3D ale operației: CAM-ul le ia pe amândouă ca pe un câmp. */
   readonly reliefuri: ReadonlyArray<{ readonly nod: string; readonly idLume: string; readonly forma: FormaRelief | FormaModel; readonly matrice: Matrice }>;
-  /** Din lume în sistemul piesei (matricea instanței după a rădăcinii): în el stă dreptunghiul zonei (ADR 0350, v43). */
+  /** Din sistemul piesei în lume (matricea instanței după a rădăcinii): în sistemul piesei stă dreptunghiul zonei (ADR 0350, v43). */
   readonly matricePiesa: Matrice;
   /** Elementele zonei `vectori` (ADR 0350, v43), în lume, în ordinea din zonă; un nod care nu e în piesă lipsește. */
   readonly vectoriZona: ReadonlyArray<{ readonly nod: string; readonly forma: FormaDoc; readonly matrice: Matrice }>;

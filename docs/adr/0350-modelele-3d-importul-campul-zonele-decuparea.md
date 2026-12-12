@@ -571,7 +571,7 @@ la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpu
 | Câmp | Valori | Ce face |
 |---|---|---|
 | `fel` | `dreptunghi`, `vectori`, `contur` | felul zonei (§6) |
-| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (după matricea rădăcinii ei: zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
+| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (înaintea matricei rădăcinii ei, ca nodurile: în lume prin rădăcină și instanță, deci zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
 | `noduri` | la `vectori`: 1–1 000 de noduri ale piesei, contururi închise (o cale deschisă, un relief sau un model: refuz) | zona par-impar |
 | `distanta` | la `contur`: lărgirea, mm, în [0, 1 000] | silueta lărgită |
 | `margine` | lipsă (freza rămâne în zonă), `centru`, `trece` | regula marginii |

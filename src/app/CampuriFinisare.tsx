@@ -7,13 +7,14 @@
  * Valorile se scriu pe toate operațiile alese de felul lor, îmbinate (un câmp necunoscut rămâne); cu valori diferite, câmpul e
  * gol, iar lista arată „—”.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import type { Document, Operatie, Piesa } from '../model/document.ts';
 import { cuDegrosare, cuFinisare, formaFinisare, type FormaFinisare, type SchimbareFinisare } from '../model/finisare.ts';
 import { frezaFinisare } from '../model/rol.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { CampNumeric } from '../ui/CampNumeric.tsx';
+import { cuZona, schimbaZona, zonaPentruFel, type SchimbareZona } from '../model/zonaPanou.ts';
 
 type Props = {
   readonly doc: Document;
@@ -29,6 +30,8 @@ const rand = (eticheta: string, valoare: ReactNode): ReactNode => (
 );
 
 export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperatii }: Props): ReactNode {
+  // Refuzul ultimei alegeri a zonei (un select n-are câmp în care să rămână, ca `CampNumeric`).
+  const [motivZona, setMotivZona] = useState<string | null>(null);
   const toate = piese.flatMap((p) => p.operatii);
   if (toate.length === 0 || !toate.every((o) => o.tip === 'finisare' || o.tip === 'degrosare')) return null;
   const ops = toate.filter((o) => o.tip === 'finisare'), deg = toate.filter((o) => o.tip === 'degrosare');
@@ -96,6 +99,59 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
       {rand(t('prop.deg.unghi'), camp(t('prop.deg.unghi'), 'deg-unghi', comunPe(deg, (o) => o.degrosare?.unghi ?? 0), '°', (x) => scrie((o) => cuDegrosare(o, { unghi: x }))))}
     </>
   );
+  // Zona (ADR 0350, felia 20.1↑f-4a): pe finisări și pe degroșări deodată, ca marginea.
+  const felZona = comunPe(toate, (o) => o.zona?.fel ?? 'tot');
+  const zonaComuna = <T,>(f: (z: NonNullable<Operatie['zona']>) => T | undefined, lipsa: T): T | null => comunPe(toate, (o) => (o.zona ? f(o.zona) ?? lipsa : lipsa));
+  const scrieZona = (v: SchimbareZona): RezultatActiune => scrie((o) => schimbaZona(o, v));
+  const alegeFel = (fel: string): RezultatActiune => {
+    if (fel === 'tot') return scrie((o) => cuZona(o, null));
+    if (fel !== 'dreptunghi' && fel !== 'vectori' && fel !== 'contur') return { ok: false, motiv: 'motiv.operatie-invalida' };
+    const noi = new Map<string, readonly Operatie[]>();
+    for (const p of piese) {
+      const ops: Operatie[] = [];
+      for (const o of p.operatii) {
+        if (o.tip !== 'finisare' && o.tip !== 'degrosare') { ops.push(o); continue; }
+        const r = zonaPentruFel(p, o, fel);
+        if (!r.ok) return { ok: false, motiv: r.motiv };
+        ops.push(cuZona(o, r.zona));
+      }
+      noi.set(p.id, ops);
+    }
+    return onOperatii(noi);
+  };
+  const margineZona = zonaComuna((z) => z.margine, 'inauntru');
+  const inJur = zonaComuna((z) => z.inJur, 'fund');
+  const zonaNum = (cheieCamp: 'x' | 'y' | 'w' | 'h' | 'unghi' | 'distanta' | 'nivel'): number | null =>
+    zonaComuna((z) => z[cheieCamp] as number | undefined, Number.NaN);
+  const selectZona = (eticheta: string, numeCamp: string, valoare: string | null, optiuni: readonly (readonly [string, string])[], onAlege: (v: string) => void): ReactNode => (
+    <select key={`${cheie}/${numeCamp}`} value={valoare ?? ''} data-camp={numeCamp} aria-label={eticheta} disabled={doarCitire} {...titlu}
+      onChange={(ev) => { onAlege(ev.target.value); }}>
+      {valoare === null && <option value="" disabled>{t('prop.rol.diferite')}</option>}
+      {optiuni.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+    </select>
+  );
+  const zona = (
+    <>
+      {rand(t('prop.zona'), selectZona(t('prop.zona'), 'zona-fel', felZona, [
+        ['tot', t('prop.zona.tot')], ['dreptunghi', t('prop.zona.dreptunghi')], ['vectori', t('prop.zona.vectori')], ['contur', t('prop.zona.contur')],
+      ], (v) => { const r = alegeFel(v); setMotivZona(r.ok ? null : t(r.motiv)); }))}
+      {motivZona !== null && <p role="alert" className="avertisment" data-testid="zona-motiv">{motivZona}</p>}
+      {felZona === 'dreptunghi' && ([['x', t('prop.zona.x')], ['y', t('prop.zona.y')], ['w', t('prop.zona.w')], ['h', t('prop.zona.h')]] as const).map(([k, et]) => rand(et, camp(et, `zona-${k}`, zonaNum(k), 'mm',
+        (x) => ((k === 'w' || k === 'h') && !(x > 0) ? { ok: false, motiv: 'motiv.operatie-invalida' } : scrieZona({ [k]: x })))))}
+      {felZona === 'dreptunghi' && rand(t('prop.zona.unghi'), camp(t('prop.zona.unghi'), 'zona-unghi', zonaComuna((zz) => zz.unghi, 0), '°',
+        (x) => { const u = ((x % 360) + 360) % 360; return scrieZona({ unghi: u === 0 ? null : u }); }))}
+      {felZona === 'contur' && rand(t('prop.zona.distanta'), camp(t('prop.zona.distanta'), 'zona-distanta', zonaNum('distanta'), 'mm',
+        (x) => (!(x >= 0) || x > 1000 ? { ok: false, motiv: 'motiv.operatie-invalida' } : scrieZona({ distanta: x }))))}
+      {felZona !== null && felZona !== 'tot' && rand(t('prop.zona.margine'), selectZona(t('prop.zona.margine'), 'zona-margine', margineZona, [
+        ['inauntru', t('prop.zona.margine.inauntru')], ['centru', t('prop.zona.margine.centru')], ['trece', t('prop.zona.margine.trece')],
+      ], (v) => { scrieZona({ margine: v === 'centru' || v === 'trece' ? v : null }); }))}
+      {felZona !== null && felZona !== 'tot' && rand(t('prop.zona.in-jur'), selectZona(t('prop.zona.in-jur'), 'zona-in-jur', inJur, [
+        ['fund', t('prop.zona.in-jur.fund')], ['nivel', t('prop.zona.in-jur.nivel')], ['fata', t('prop.zona.in-jur.fata')],
+      ], (v) => { scrieZona(v === 'nivel' ? { inJur: 'nivel', nivel: zonaNum('nivel') ?? 1 } : { inJur: v === 'fata' ? 'fata' : null }); }))}
+      {inJur === 'nivel' && rand(t('prop.zona.nivel'), camp(t('prop.zona.nivel'), 'zona-nivel', zonaNum('nivel'), 'mm',
+        (x) => (!(x > 0) || x > 1000 ? { ok: false, motiv: 'motiv.operatie-invalida' } : scrieZona({ nivel: x }))))}
+    </>
+  );
   return (
     <>
       {degrosare}
@@ -117,6 +173,7 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
         </select>
       ))}
       {z === 'plan' && rand(t('prop.fin.plan-zero'), camp(t('prop.fin.plan-zero'), 'fin-plan-zero', planZero, 'mm', (x) => scrieAmbele({ planZero: x })))}
+      {zona}
     </>
   );
 }
