@@ -194,3 +194,24 @@ nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
   memoriei e 1,49 GB; înainte, 10,6 M de mișcări în 3,1 GB (18.1↑h-4), apoi refuzul postului.
 - **Otrăvurile:** `test/otravuri/18.1h10.py`, 13 / 13, martorul a scăpat.
 
+
+## Implementarea 2a, felia 18.1↑h-11 (blocul în IR)
+
+- **Blocul:** felul nou de mișcare `{ tip: 'taieri', puncte: Float64Array, avansuri: Float64Array }` (`src/ir/ir.ts`): exact șirul
+  de n tăieri cu `la: { X, Y, Z }` și avansul fiecăreia; `puncte` are 3n numere. Niciun CAM nu-l scrie încă (relieful, în
+  18.1↑h-12).
+- **Citirea** (`src/ir/blocuri.ts`): `desfa` (programul desfăcut; fără blocuri, chiar programul dat, același obiect),
+  `desfaMiscari`, `numarMiscari`. Un bloc stricat (alt număr de puncte decât 3 × avansurile) nu se desface pe tăcute.
+- **Consumatorii desfac la intrare:** postul (`posteaza`, `posteazaPeScule`), ieșirea din foaie (cu amprenta mișcărilor
+  desfăcute), tăișul (`refuzTais`), simularea (`pregatesteProgram`), coliziunea, timpii pe mișcare (`numarMiscari`), animația,
+  traseul pe pânză și alegerea pe el. Indicele unei mișcări e deci cel din programul desfăcut. Fără blocuri, nimic nu se copiază:
+  programele de azi trec neatinse. **Felia 18.1↑h-13 îi face să citească blocurile fără să le desfacă.**
+- **Împachetarea** (ADR 0109 §3) poartă blocul prin tablourile lui: un fel nou la capătul listei (indicii felurilor de azi,
+  aceiași), tablourile în `blocuri`, transferate o dată (blocuri care își împart un tablou îl transferă o singură dată: un
+  transfer dublu e o eroare). Despachetat, blocul rămâne bloc.
+- **Proba întâi** (`test/unit/ir.blocuri.test.ts`): blocurile le face proba, din sămânță (rulările de tăieri cu X, Y și Z,
+  tăiate în bucăți de 1–40), nu codul aplicației. Pe corpusul CAM, pe relieful plăcilor 18 și 19 (mii de blocuri) și pe un
+  program cu −0, fiecare consumator dă pe blocuri exact ce dă pe program: postul pe fiecare contract (și pe scule), ieșirea din
+  foaie, tăișul, mutările simulării, coliziunea, rezumatul și timpii, cronologia animației, șirurile traseului (și în buget),
+  elementul de sub cursor, împachetarea și clona cu transferul.
+- **Otrăvurile:** `test/otravuri/18.1h11.py`, 18 / 18, martorul a scăpat. **Mărimea:** pornirea +0, totalul +1,0 kB.

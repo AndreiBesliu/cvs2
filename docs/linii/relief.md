@@ -495,3 +495,10 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
   - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
     prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.
+- **12.12: 18.1↑h-11 gata pe aceeași ramură** (ADR 0324, pasul al doilea, prima felie): blocul de tăieri în IR (`taieri`),
+  citit de toți consumatorii ca programul desfăcut (`src/ir/blocuri.ts`); împachetarea îl poartă prin tablourile lui. Niciun CAM
+  nu-l scrie încă. Urmează 18.1↑h-12 (relieful scrie blocuri, programul desfăcut la `Object.is`).
+  - **Un consumator care sare mișcările de alt fel (`if (m.tip !== 'rapida' && …) continue`) ar sări un bloc pe tăcute:**
+    compilatorul prinde doar `switch`-urile exhaustive. De aceea proba compară fiecare consumator pe blocuri cu el pe programul
+    desfăcut, nu se bizuie pe tipuri.
+  - **O parte de program doar din blocuri** (după o schimbare de sculă) se probează separat: corpusul n-are una.

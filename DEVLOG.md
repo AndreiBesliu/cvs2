@@ -20704,3 +20704,23 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
   scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
   prin care otrava ar fi trecut) și jurul reliefului (podeaua).
 - **Mărimea:** neschimbată (nimic în aplicație).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-11, blocul de tăieri în IR (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). Lanțul din ADR are feliile h-11 … h-14: aceasta e prima.
+**Started:** 12.12, 12:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑j și k). **Completed:** 12.12, 12:45; fără agenți.
+
+- **Blocul** (`src/ir/ir.ts`): felul nou `taieri` (puncte X, Y, Z și avansuri, în `Float64Array`), exact șirul de tăieri cu X, Y,
+  Z. Niciun CAM nu-l scrie încă.
+- **Citirea** (`src/ir/blocuri.ts`): `desfa`, `desfaMiscari`, `numarMiscari`; un bloc stricat dă eroare.
+- **Consumatorii** desfac la intrare (postul și pe scule, ieșirea din foaie, tăișul, simularea, coliziunea, timpii pe mișcare,
+  animația, traseul pe pânză și alegerea pe el). Fără blocuri, același obiect: programele de azi trec neatinse. **Împachetarea**
+  poartă blocul prin tablourile lui, transferate o dată.
+- **Proba întâi** (`ir.blocuri.test.ts`, 9): blocurile le face proba, din sămânță, pe corpusul CAM, pe relieful plăcilor 18 și 19
+  și pe două programe scrise (cu −0; cu o sculă a doua doar din tăieri întregi); fiecare consumator, același rezultat; clona cu
+  transferul, același program.
+- **Otrăvurile:** `18.1h11.py`, 18 / 18, martorul a scăpat. B09 (pe scule, fără desfacere) scăpase întâi: în corpus, nicio parte
+  de sculă nu era doar din blocuri. Proba are acum programul scris cu a doua sculă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +1,0 kB (1 140,1 / 1 200): citirea blocului
+  stă și în workerul CAM, și în al simulării.
