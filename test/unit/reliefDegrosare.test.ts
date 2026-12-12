@@ -14,6 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { degrosareRelief, finisareRelief, type ParametriDegrosare, type ReliefCam } from '../../src/cam/reliefFinisare.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import {
   adaosPePlan, clAdaos, clExact, coborariRepeziO, IndexO, judecaDegrosarea, judecaTraseul, materialSecventaO, ramasO, triunghiuriModel, type PasAvansO,
@@ -63,7 +64,7 @@ const concat = (...a: Float64Array[]): Float64Array => {
 function pasi(miscari: readonly Miscare[], x0: number, y0: number): PasAvansO[] {
   let x = x0, y = y0, z = Z_SIGUR;
   const out: PasAvansO[] = [{ x, y, z, rapida: true }];
-  for (const m of miscari) {
+  for (const m of desfaMiscari(miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
     out.push(m.tip === 'rapida' ? { x, y, z, rapida: true } : { x, y, z, rapida: false, f: m.avans });
@@ -100,13 +101,13 @@ function judeca(c: Caz): { readonly miscari: Miscare[]; readonly pasi: PasO[]; r
     if (!q.rapida && q.z >= p[k - 1]!.z - 1e-9) assert.equal(q.f, 1200, `${c.nume}: pasul ${k} nu coboară, dar are avansul ${q.f}`);
   }
   let zc = Z_SIGUR;
-  for (const m of r.miscari) {
+  for (const m of desfaMiscari(r.miscari)) {
     if (m.tip !== 'taiere' && m.tip !== 'rapida') continue;
     const z = m.la.Z ?? zc;
     if (m.tip === 'taiere' && m.la.X === undefined && m.la.Y === undefined && z < zc) assert.equal(m.avans, 400, `${c.nume}: o coborâre pe loc fără avansul de plonjare`);
     zc = z;
   }
-  return { miscari: r.miscari, pasi: p, treceri: r.treceri, ix };
+  return { miscari: [...desfaMiscari(r.miscari)], pasi: p, treceri: r.treceri, ix };
 }
 
 test('platoul (buzunarul cu peretele plăcii): adaosul pe fund și lângă toți pereții, peretele neatins pe a, trecerile ⌈(adâncimea − a) / pas⌉', () => {
@@ -217,7 +218,7 @@ test('liniile aliniate (felia 18.1↑d-3): pasul lateral rotunjit în jos la cel
   assert.ok(o.avertismente.some((x) => /pasul lateral, rotunjit în jos la 4 celule ale reliefului: 2 mm/.test(x)), o.avertismente.join('; '));
   const ys = new Set<number>();
   let x = 0, y = 0, z = Z_SIGUR;
-  for (const m of o.miscari) {
+  for (const m of desfaMiscari(o.miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     const x1 = m.la.X ?? x, y1 = m.la.Y ?? y, z1 = m.la.Z ?? z;
     // O mișcare de tăiere de-a lungul X, pe prima treaptă (Z = −2).

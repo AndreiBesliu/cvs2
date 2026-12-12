@@ -13,6 +13,7 @@ import { litofanieDinGri } from '../../src/relief/litofanie.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { Document } from '../../src/model/document.ts';
 import type { Program } from '../../src/ir/ir.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const T = 6, TMIN = 0.8, TMAX = 3;
@@ -45,7 +46,7 @@ test('trei pătrate de gri, tăiate cu planul zero la grosimea plăcii: sub fiec
   const p: Program = r.program;
   let x = 0, y = 0, z = p.zSigur, jos = Infinity;
   const minim = [Infinity, Infinity, Infinity];
-  for (const m of p.miscari) {
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     const x0 = x, z0 = z;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;

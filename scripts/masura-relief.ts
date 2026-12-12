@@ -11,6 +11,7 @@
  */
 import { performance } from 'node:perf_hooks';
 import { finisareRelief, degrosareRelief } from '../src/cam/reliefFinisare.ts';
+import { numarMiscari } from '../src/ir/blocuri.ts';
 import { raspundeRelief } from '../src/jobs/calculRelief.ts';
 import { compune } from '../src/relief/compunere.ts';
 import { grilaDinDale, stratDinGrila } from '../src/relief/strat.ts';
@@ -49,7 +50,7 @@ const comune = {
   unghi: 0, margine: 'perete' as const, pas: PAS, adancime: 6, zSigur: 5, avans: 1000, avansPlonjare: 300,
 };
 const d = await pas('degroșarea (plată Ø6, pasul lateral 2,5)', () => degrosareRelief({ ...comune, pasLateral: 2.5, raza: 3, adaos: 0.5 }));
-console.log(`  ${d.ok ? `${d.miscari.length} mișcări, ${d.linii} linii, ${d.treceri} treceri` : d.motiv}`);
+console.log(`  ${d.ok ? `${numarMiscari(d.miscari)} mișcări în ${d.miscari.length} obiecte, ${d.linii} linii, ${d.treceri} treceri` : d.motiv}`);
 const f = await pas(`finisarea (bilă Ø3, pasul lateral ${S})`, () => finisareRelief({ ...comune, pasLateral: S, freza: { fel: 'bila', raza: 1.5 }, nealiniat: false }));
-console.log(`  ${f.ok ? `${f.miscari.length} mișcări, ${f.linii} linii, ${f.treceri} treceri` : f.motiv}`);
+console.log(`  ${f.ok ? `${numarMiscari(f.miscari)} mișcări în ${f.miscari.length} obiecte, ${f.linii} linii, ${f.treceri} treceri` : f.motiv}`);
 console.log(`Memoria cea mai mare (RSS după un pas): ${varf} MB; vârful procesului: ${varfProces()} MB.`);

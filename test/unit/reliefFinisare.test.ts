@@ -12,6 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { degrosareRelief, finisareRelief, type FrezaFinisare, type ParametriFinisare, type ReliefCam } from '../../src/cam/reliefFinisare.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import {
   clExact, clPlan, creastaPlan, creastaSimulata, IndexO, judecaTraseul, materialO, suprafataBila, triunghiuriModel, type FrezaO, type PasO, type PunctO,
@@ -89,7 +90,7 @@ test('creasta pe un plan, cu bila: cât spune formula pe hârtie, R − √(R² 
     const treceri: PunctO[][] = [];
     let cur: PunctO[] = [];
     let x = 0, y = 0, z = Z_SIGUR;
-    for (const m of o.miscari) {
+    for (const m of desfaMiscari(o.miscari)) {
       if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
       x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
       if (m.tip === 'rapida' || Math.abs(z + 2) > 1e-9) { if (cur.length > 1) treceri.push(cur); cur = []; continue; }
@@ -136,7 +137,7 @@ test('surplusul pe o pantă de 30°: cel mult (1,5–2) · celula de calcul · t
   });
   assert.ok(o.ok);
   let max = 0, min = Infinity;
-  for (const m of o.miscari) {
+  for (const m of desfaMiscari(o.miscari)) {
     if (m.tip !== 'taiere' || m.la.X === undefined || m.la.Y === undefined || m.la.Z === undefined) continue;
     const x = m.la.X, y = m.la.Y;
     if (x < 3 || x > 17 || y < 3 || y > 17) continue;
@@ -150,7 +151,7 @@ test('surplusul pe o pantă de 30°: cel mult (1,5–2) · celula de calcul · t
   const treceri: PunctO[][] = [];
   let cur: PunctO[] = [];
   let px = 0, py = 0, pz = Z_SIGUR;
-  for (const m of o.miscari) {
+  for (const m of desfaMiscari(o.miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     px = m.la.X ?? px; py = m.la.Y ?? py; pz = m.la.Z ?? pz;
     if (m.tip === 'rapida') { if (cur.length > 1) treceri.push(cur); cur = [{ x: px, y: py, z: pz }]; continue; }
@@ -178,7 +179,7 @@ test('creasta la 30° (liniile la cel mult pasul cerut): cel mult cât formula c
   assert.ok(o.pasLateral <= s + 1e-12 && o.pasLateral > 0.9 * s, `pasul folosit ${o.pasLateral}`);
   const treceri: PunctO[][] = [];
   let cur: PunctO[] = [], x = 0, y = 0, z = Z_SIGUR;
-  for (const m of o.miscari) {
+  for (const m of desfaMiscari(o.miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
     if (m.tip === 'rapida' || Math.abs(z + 2) > 1e-9) { if (cur.length > 1) treceri.push(cur); cur = []; continue; }
@@ -196,7 +197,7 @@ test('creasta la 30° (liniile la cel mult pasul cerut): cel mult cât formula c
 function treceriLa(miscari: readonly Miscare[], zt: number): PunctO[][] {
   const treceri: PunctO[][] = [];
   let cur: PunctO[] = [], x = 0, y = 0, z = Z_SIGUR;
-  for (const m of miscari) {
+  for (const m of desfaMiscari(miscari)) {
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
     if (m.tip === 'rapida' || Math.abs(z - zt) > 1e-9) { if (cur.length > 1) treceri.push(cur); cur = []; continue; }

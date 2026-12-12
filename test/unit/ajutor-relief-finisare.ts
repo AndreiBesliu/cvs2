@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { finisareRelief, type FrezaFinisare, type ParametriFinisare, type ReliefCam } from '../../src/cam/reliefFinisare.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { IndexO, judecaTraseul, materialO, triunghiuriModel, type FrezaO, type PasO } from '../oracles/relief3d.ts';
 
@@ -62,7 +63,10 @@ export const concat = (...a: Float64Array[]): Float64Array => {
 export function pasi(miscari: readonly Miscare[], x0: number, y0: number): PasO[] {
   let x = x0, y = y0, z = Z_SIGUR;
   const out: PasO[] = [{ x, y, z, rapida: true }];
-  for (const m of miscari) {
+  // Blocurile de tăieri ale reliefului (ADR 0324), desfăcute: fiecare punct al lor e o poziție.
+  for (const m of desfaMiscari(miscari)) {
+    // Un bloc rămas nedesfăcut ar scoate din judecată toate punctele lui, pe tăcute.
+    if (m.tip === 'taieri') assert.fail('bloc de tăieri nedesfăcut');
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
     out.push({ x, y, z, rapida: m.tip === 'rapida' });
@@ -103,5 +107,5 @@ export function judeca(c: Caz): { readonly miscari: Miscare[]; readonly pasi: Pa
   const mat = materialO(p, f, { x0: x0 - f.R - 1, y0: y0 - f.R - 1, x1: x1 + f.R + 1, y1: y1 + f.R + 1 }, 0.2, 0, 0.04);
   assert.ok(mat.taiere <= c.pas + 0.03, `${c.nume}: o mutare intră ${mat.taiere} mm în lemn (pasul ${c.pas}) la ${JSON.stringify(mat.unde)}`);
   assert.equal(mat.rapida, 0, `${c.nume}: o rapidă atinge lemnul (${mat.rapida} mm la ${JSON.stringify(mat.undeRapida)})`);
-  return { miscari: r.miscari, pasi: p, treceri: r.treceri };
+  return { miscari: [...desfaMiscari(r.miscari)], pasi: p, treceri: r.treceri };
 }

@@ -13,6 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { degrosareRelief, finisareRelief, plafonLiniiDe, type ParametriFinisare, type RezultatFinisare } from '../../src/cam/reliefFinisare.ts';
+import { numarMiscari } from '../../src/ir/blocuri.ts';
 import { PLAFON_LINII as PLAFON_IR, type Miscare } from '../../src/ir/ir.ts';
 import { CONTRACTE } from '../../src/post/contracte/index.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
@@ -116,7 +117,7 @@ test('punctele mai dese de 0,0015 mm nu intră în margine: verdictul rămâne a
   const n = 120, mic = grila(n, n, 0.001, (x, y) => -0.2 - 0.01 * Math.sin(x * 90) * Math.cos(y * 70));
   const r = finisareRelief(parametri({ reliefuri: [relief(mic, n, n, 0.001, T(0, 0), 0)], pasLateral: 0.05, freza: { fel: 'bila', raza: 0.05 }, plafonLinii: 10 }));
   assert.ok(r.ok, motiv(r));
-  if (r.ok) assert.ok(r.miscari.length > 100);
+  if (r.ok) assert.ok(numarMiscari(r.miscari) > 100);
 });
 
 test('degroșarea are același refuz, cu numele ei', () => {

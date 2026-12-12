@@ -22,6 +22,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { finisareRelief, PUNCTE_FINISARE_MAXIM, type ParametriFinisare, type RezultatFinisare } from '../../src/cam/reliefFinisare.ts';
 import { grila, relief, T } from './ajutor-relief-finisare.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 const N = 160, C = 0.5, PE_TRECERE = 160 * 1280;
 const MOTIV = `finisarea ar avea peste ${PUNCTE_FINISARE_MAXIM} de puncte: mărește pasul lateral sau pasul pe trecere`;
@@ -91,7 +92,7 @@ test('pe un șanț în V (bila nu ajunge la fund), marginea de jos e tot strâns
   const unu = finisareRelief(o(20));
   assert.ok(unu.ok, unu.ok ? '' : unu.motiv);
   let adanc = 0;
-  if (unu.ok) for (const m of unu.miscari) if (m.tip === 'taiere' && m.la.Z !== undefined && m.la.Z < adanc) adanc = m.la.Z;
+  if (unu.ok) for (const m of desfaMiscari(unu.miscari)) if (m.tip === 'taiere' && m.la.Z !== undefined && m.la.Z < adanc) adanc = m.la.Z;
   // Bila stă pe pereți, mult deasupra fundului: pe hârtie, CL-ul exact e −10 + max(3d − R + √(R² − d²)) = −10 + 3,243 =
   // −6,757 (la d = 1,423); câmpul conservativ îl ridică cu cel mult ~2 · h · panta = 2 · 0,0625 · 3 = 0,375.
   assert.ok(adanc >= -6.758 && adanc < -6.757 + 0.375, `cea mai adâncă cotă: ${adanc}`);

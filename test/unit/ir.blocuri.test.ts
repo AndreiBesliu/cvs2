@@ -2,7 +2,8 @@
  * Blocul de tăieri în IR (ADR 0324, felia 18.1↑h-11): pentru orice program P, fiecare consumator dă pe P cu tăierile strânse în
  * blocuri exact ce dă pe P. Blocurile le face proba, singură (`cuBlocuri`, din sămânță: rulări de tăieri cu X, Y și Z, tăiate în
  * bucăți de 1–40), nu codul aplicației. Programele: corpusul CAM (`ajutor-corpus-cam.ts`), relieful plăcilor 18 și 19 (finisarea
- * și degroșarea, cu tăierile pe X, Y și Z) și un program scris aici, cu −0, un bloc de o tăiere și blocuri unul după altul.
+ * și degroșarea, cu tăierile pe X, Y și Z; desfăcut, fiindcă din felia 18.1↑h-12 relieful scrie singur blocuri) și un program scris
+ * aici, cu −0, un bloc de o tăiere și blocuri unul după altul. Pe lângă ele, plăcile 18 și 19 cu blocurile scrise de relief.
  *
  * Consumatorii: desfacerea (aceleași mișcări, la `Object.is`), numărul mișcărilor, postul (pe fiecare contract, și pe scule),
  * ieșirea din foaie, tăișul, simularea (mutările), coliziunea, rezumatul și timpii pe mișcare, animația, traseul pe pânză
@@ -115,11 +116,15 @@ for (const c of CORPUS_CAM) {
   const f = c.doc.foi[0];
   if (r.ok && f) programe.push({ id: c.id, program: r.program, foaie: { latime: f.stoc.latime, inaltime: f.stoc.inaltime, grosime: f.stoc.grosime } });
 }
+/** Relieful scrie singur blocuri (felia 18.1↑h-12): perechea lui e programul scris și programul desfăcut. */
+const DIN_CAM: { id: string; P: Program; B: Program; foaie: Montaj['foaie'] }[] = [];
 for (const [id, d] of [['placa 18', await documentPlaca18()], ['placa 19', await documentPlaca19()]] as const) {
   const r = programFoii(d.doc, undefined, 0, false, d.resurse);
   assert.ok(r.ok, `${id}: ${r.ok ? '' : r.motiv}`);
-  const f = d.doc.foi[0]!;
-  programe.push({ id, program: r.program, foaie: { latime: f.stoc.latime, inaltime: f.stoc.inaltime, grosime: f.stoc.grosime } });
+  const f = d.doc.foi[0]!, foaie = { latime: f.stoc.latime, inaltime: f.stoc.inaltime, grosime: f.stoc.grosime };
+  // Blocurile probei se fac din programul desfăcut, ca pe orice alt program.
+  programe.push({ id, program: desfa(r.program), foaie });
+  DIN_CAM.push({ id: `${id}, blocurile reliefului`, P: desfa(r.program), B: r.program, foaie });
 }
 const CAZURI = programe.map((c, k) => ({ ...c, ...cuBlocuri(c.program, 1 + k) }));
 
@@ -145,8 +150,10 @@ test('desfacerea: aceleași mișcări, în ordine, la Object.is pe fiecare numă
 });
 
 /** Fiecare caz: P (fără blocuri) și B (cu blocurile probei). */
-const perechi = (): { id: string; P: Program; B: Program; foaie: Montaj['foaie'] }[] =>
-  CAZURI.map((c) => ({ id: c.id, P: programe.find((x) => x.id === c.id)!.program, B: c.program, foaie: c.foaie }));
+const perechi = (): { id: string; P: Program; B: Program; foaie: Montaj['foaie'] }[] => [
+  ...CAZURI.map((c) => ({ id: c.id, P: programe.find((x) => x.id === c.id)!.program, B: c.program, foaie: c.foaie })),
+  ...DIN_CAM,
+];
 
 test('postul: pe fiecare contract, același rezultat (textul, liniile, liniile mișcărilor, secțiunile); pe scule, aceleași fișiere', () => {
   for (const { id, P, B, foaie } of perechi()) {

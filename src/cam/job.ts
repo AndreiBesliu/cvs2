@@ -294,6 +294,12 @@ function ultimaPozitie(miscari: readonly Miscare[]): { readonly x: number; reado
   let x: number | undefined, y: number | undefined;
   for (let i = miscari.length - 1; i >= 0 && (x === undefined || y === undefined); i--) {
     const m = miscari[i]!;
+    if (m.tip === 'taieri') {
+      // Un bloc de tăieri (ADR 0324): ultima lui tăiere are X, Y și Z.
+      const n = m.puncte.length;
+      if (n >= 3) { x ??= m.puncte[n - 3]!; y ??= m.puncte[n - 2]!; }
+      continue;
+    }
     if (!('la' in m)) continue;
     if (x === undefined && m.la.X !== undefined) x = m.la.X;
     if (y === undefined && m.la.Y !== undefined) y = m.la.Y;
