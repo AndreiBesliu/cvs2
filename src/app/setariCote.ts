@@ -79,6 +79,8 @@ export type SetariCote = {
     readonly culoare: string | null;
     /** Notele operațiilor pe pânză (ADR 0332 §2): ce i se face fiecărei piese, mereu la zi, fără să stea în document. */
     readonly note: boolean;
+    /** Găurile numărate pe pânză (ADR 0332 §1): „4× Ø8 prin”, o dată pe grupul de cercuri la fel, mereu la zi. */
+    readonly gauri: boolean;
   };
   readonly lipire: {
     readonly felurile: Readonly<Record<FelLipire, boolean>>;
@@ -123,7 +125,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
   linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false },
+  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
   export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
@@ -228,6 +230,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       culoare: culoare === null || (typeof culoare === 'string' && CULOARE.test(culoare)) ? culoare : I.comportament.culoare,
       // Cheile în ordinea implicitelor: „Înapoi la implicit” compară textele lor (`eImplicit`).
       note: bif(c['note'], I.comportament.note),
+      gauri: bif(c['gauri'], I.comportament.gauri),
     },
     lipire: {
       felurile: Object.fromEntries(FELURI_LIPIRE.map((k) => [k, bif(f[k], I.lipire.felurile[k])])) as Record<FelLipire, boolean>,

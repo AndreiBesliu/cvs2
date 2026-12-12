@@ -203,3 +203,18 @@
   font-style: italic;
   pointer-events: none;
 }
+
+/* Găurile numărate (ADR 0332 §1): ca o cotă, cu săgeata spre cercul ales. */
+.gaura-numarata line {
+  stroke: var(--cota);
+  stroke-width: 1;
+}
+
+.gaura-numarata text {
+  fill: var(--cota);
+  font-family: var(--font, system-ui, sans-serif);
+}
+
+.gauri-numarate {
+  pointer-events: none;
+}

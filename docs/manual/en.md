@@ -1697,7 +1697,9 @@ account, the settings stay only in this browser, as before.
   pixels the numbers hide and the dimensions' colour (the theme's or chosen). **Operation notes on the canvas** (off by
   default) write above each part what the machine does to it and how deep, for example “V-carve 3 mm” or “Outside through”
   (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
-  the role; they are not kept in the project and are not exported.
+  the role; they are not kept in the project and are not exported. **Numbered holes on the canvas** (off by default)
+  write once the circles with the same diameter and the same cut, next to the highest of them, with an arrow to it: “4× Ø8
+  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).

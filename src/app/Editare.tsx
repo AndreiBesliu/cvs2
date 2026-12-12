@@ -719,8 +719,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Previzualizarea vie a transformării (felia 10.4↑j; Setări › Pânza, pornită implicit): documentul cum ar arăta cu gestul
   // de acum. Din el se desenează formele alese (conturul lor, peste pânză) și cotele foii; în document intră la eliberare.
   const previzualizareVie = useSetariPanza().previzualizare;
-  // Notele operațiilor (ADR 0332 §2): pornite, stratul cotelor se pune și pe o foaie fără cote.
-  const noteOperatii = useSetariCote().comportament.note;
+  // Notele operațiilor și găurile numărate (ADR 0332 §1, §2): pornite, stratul cotelor se pune și pe o foaie fără cote.
+  const setariCoteEd = useSetariCote();
+  const noteOperatii = setariCoteEd.comportament.note || setariCoteEd.comportament.gauri;
   // Culorile categoriilor din extensia barei (felia 3.Be): alese de om în Setări › Bara.
   const setariBarei = useSetariBara();
   const [docPreviz, setDocPreviz] = useState<Document | null>(null);
