@@ -545,3 +545,6 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **O probă de milioane de linii cere emulatorul fără jurnal** (`new EmulatorGrbl(undefined, { jurnal: false })`) și o
     limită de timp emulat pe măsura programului (`timpMaxim`; implicit, 10 000 s ajung pentru ~1,6 M de linii mici).
   - **Un octet anume se probează chiar el:** cu 0xFF și 0xC4 în probe, `> 0x80` în locul lui `> 0x7f` scăpa (S02).
+- **12.12: ADR 0326 propus** (plafonul programului, după lanțul compact), la cererea sesiunii principale: cifrele din CI și din
+  container, locul gol pentru măsura owner-ului și întrebarea plafonului (recomandat 12 M, cu condiția măsurii din browser).
+  Plafonul rămâne 2 000 000 până la cuvântul owner-ului; linia nu pornește alte felii.

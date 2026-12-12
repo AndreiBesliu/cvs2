@@ -20887,3 +20887,16 @@ rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 p
 - **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
 - Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
   mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia reliefului: ADR 0326 propus, plafonul programului după lanțul compact (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Scrie ADR-ul nou al plafonului ca propunere, pe ramura ta, într-un commit doar de
+documente: cifrele din CI; un loc gol pentru măsura owner-ului, cu cele două comenzi de rulat […]; întrebarea plafonului, cu
+recomandarea ta. Plafonul rămâne 2 000 000 până la cuvântul owner-ului. […] Pe lângă asta, nu porni alte felii.”
+**Started:** 12.12, 19:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 19:30; fără agenți, fără cod.
+
+- **ADR 0326:** senderul pe emulator în CI (10 M în 101 s, 20 M în 210 s); costul pe mișcare al fiecărui consumator, după lanț,
+  măsurat în container și socotit la 10,6 M, 12 M și 20 M; vârful workerului CAM (~2,2 GiB la 12 M); locul gol pentru măsura
+  owner-ului; întrebarea: a) 2 M, b) 12 M (recomandat, cu condiția măsurii din browser), c) 20 M. Firul senderului (~400 de linii
+  pe secundă la 115 200 baud), spus ca risc, nedecis aici.
+- Indexul ADR și nota liniei, la zi. Plafonul rămâne 2 000 000.
