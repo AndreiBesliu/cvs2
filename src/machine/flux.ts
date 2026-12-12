@@ -16,7 +16,7 @@
  * 11. WCS-ul e obligatoriu (îl cere încărcarea, `program.ts`).
  * Faza spune un singur lucru (în ediția întâi, `streaming` avea două înțelesuri, `LECTII.md` §2.2).
  */
-import { grupBariere, LUNGIME_MAXIMA_LINIE, linieCurata, type ProgramIncarcat } from './program.ts';
+import { barieraLinie, costLinie, grupBariere, LUNGIME_MAXIMA_LINIE, linieCurata, textLinie, type ProgramIncarcat } from './program.ts';
 import { citesteRaspuns, type Raport } from './raspunsuri.ts';
 
 export type Faza =
@@ -146,21 +146,19 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
 
   /** Regula 1 (și 6): umple bufferul cu liniile programului cât încap, până la o barieră sau la capăt. */
   const umple = (): void => {
-    const linii = s.program?.linii ?? [];
-    while (s.faza === 'trimite' && s.urm < linii.length) {
-      const l = linii[s.urm];
-      if (!l) break;
-      if (l.bariera) {
-        const g = grupBariere(linii, s.urm);
+    const p = s.program, n = p?.numar ?? 0;
+    while (p && s.faza === 'trimite' && s.urm < n) {
+      if (barieraLinie(p, s.urm)) {
+        const g = grupBariere(p, s.urm);
         s.bariera = { linie: s.urm, ultima: g.ultima, m6: g.m6, ax: g.m6 ? 'de-oprit' : 'oprit' };
         s.faza = 'golire';
         break;
       }
-      if (s.suma + l.cost > s.capacitate) break;
-      trimiteLinie(l.text, { tip: 'program', linie: s.urm });
+      if (s.suma + costLinie(p, s.urm) > s.capacitate) break;
+      trimiteLinie(textLinie(p, s.urm), { tip: 'program', linie: s.urm });
       s.urm++;
     }
-    if (s.faza === 'trimite' && s.urm >= linii.length) s.faza = 'terminare';
+    if (s.faza === 'trimite' && s.urm >= n) s.faza = 'terminare';
   };
 
   /** Regulile 5 și 6: golirea și terminarea înaintează doar pe un Idle venit după ultimul răspuns, cu nimic în zbor. */

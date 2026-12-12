@@ -34,6 +34,9 @@ jobs:
         run: npm --prefix functions ci
       - name: Nivelul rapid
         run: npm run rapid
+        # Probele care rulează doar aici (ADR 0324, felia 18.1↑h-16): senderul pe 10 M și 20 M de linii, ~4 minute.
+        env:
+          CNCVS2_COMPLET: '1'
       - name: Edge, pentru e2e
         run: npx playwright install --with-deps msedge
       - name: Build-ul servit

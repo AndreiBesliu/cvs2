@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { bariereLinie, grupBariere, incarcaProgram, linieCurata, montajDeclarat, sculaLaOprire } from '../../src/machine/program.ts';
 import { citesteRaspuns, pozitieDeLucru, type Raport } from '../../src/machine/raspunsuri.ts';
-import { octeti } from './ajutor-sender.ts';
+import { liniiIncarcate, octeti } from './ajutor-sender.ts';
 
 const ANTET = 'G90 G17 G21 G94\nG54\n';
 
@@ -22,8 +22,9 @@ test('programele plăcilor 1 și 2: încărcate exact, cu amprenta din fișă, f
     if (!r.ok) continue;
     assert.equal(r.program.sha256, sha);
     assert.equal(r.program.wcs, 'G54');
-    assert.equal(r.program.linii.map((l) => `${l.text}\n`).join(''), Buffer.from(b).toString('ascii'), 'liniile refac octeții');
-    assert.ok(r.program.linii.every((l) => l.bariera === null && l.cost === l.text.length + 1));
+    const linii = liniiIncarcate(r.program);
+    assert.equal(linii.map((l) => `${l.text}\n`).join(''), Buffer.from(b).toString('ascii'), 'liniile refac octeții');
+    assert.ok(linii.every((l) => l.bariera === null && l.cost === l.text.length + 1));
   }
 });
 
@@ -57,16 +58,16 @@ test('montajul declarat de antetul postului (ADR 0082): originea și Z0 din come
   if (strain.ok) assert.equal(montajDeclarat(strain.program), null);
 });
 
-test('barierele: M0, M00, M1, M01, M6, M06, T5 M6; nu M3, M30, M60, M10, nici în comentarii; grupul: „M0, T5 M6” e o oprire, cu sculă', () => {
+test('barierele: M0, M00, M1, M01, M6, M06, T5 M6; nu M3, M30, M60, M10, nici în comentarii; grupul: „M0, T5 M6” e o oprire, cu sculă', async () => {
   const b = (l: string): string => bariereLinie(linieCurata(l)).join(',');
   assert.deepEqual(['M0', 'M00', 'm1', 'M01 (pauza)', 'M6', 'M06', 'T5 M6', 'M3 S1000', 'M30', 'M60', 'M10', '(M6)', 'G0 X1 ; M0'].map(b),
     ['M0', 'M0', 'M1', 'M1', 'M6', 'M6', 'M6', '', '', '', '', '', '']);
-  const linii = ['G0 Z5', 'M0', '(scula 5)', '', 'T5 M6', 'M3 S1000', 'M0'].map((text, index) => {
-    const c = bariereLinie(linieCurata(text));
-    return { index, text, cost: text.length + 1, bariera: c.length > 0 ? c : null };
-  });
-  assert.deepEqual(grupBariere(linii, 1), { ultima: 4, m6: true });
-  assert.deepEqual(grupBariere(linii, 6), { ultima: 6, m6: false });
+  const r = await incarcaProgram(octeti('G54\nG0 Z5\nM0\n(scula 5)\n\nT5 M6\nM3 S1000\nM0\n'), { sursa: 'export' });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const linii = r.program;
+  assert.deepEqual(grupBariere(linii, 2), { ultima: 5, m6: true });
+  assert.deepEqual(grupBariere(linii, 7), { ultima: 7, m6: false });
 });
 
 const raport = (l: string): Raport => {
@@ -115,10 +116,11 @@ M0
 `), { sursa: 'export' });
   assert.ok(p.ok);
   if (!p.ok) return;
-  const k = p.program.linii.findIndex((l) => l.text === 'T2 M6');
+  const linii = liniiIncarcate(p.program);
+  const k = linii.findIndex((l) => l.text === 'T2 M6');
   assert.equal(sculaLaOprire(p.program, k, k), 'T2 freza plata D3.000');
-  const m0 = p.program.linii.findIndex((l) => l.text === 'M0');
+  const m0 = linii.findIndex((l) => l.text === 'M0');
   assert.equal(sculaLaOprire(p.program, m0, m0), 'T3 freza mare D12.000');
-  const simplu = p.program.linii.length - 1;
+  const simplu = p.program.numar - 1;
   assert.equal(sculaLaOprire(p.program, simplu, simplu), null, 'o pauză simplă, fără sculă');
 });

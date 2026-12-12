@@ -39,7 +39,7 @@ export type Indicator = {
  */
 export function indicatorLucrare(st: StareSesiune): Indicator | null {
   const f = st.flux;
-  const n = f.program?.linii.length ?? 0;
+  const n = f.program?.numar ?? 0;
   const procent = n > 0 ? Math.min(Math.floor((Math.min(f.urm, n) * 100) / n), 99) : null;
   const conectat = st.conexiune === 'conectat';
   const de = (fel: FelIndicator, culoare: CuloareIndicator, extra: Partial<Indicator> = {}): Indicator =>

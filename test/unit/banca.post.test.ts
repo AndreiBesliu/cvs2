@@ -175,8 +175,8 @@ test('senderul primește programul băncii întreg: codurile ei nu sunt bariere,
   const p = await incarcaProgram(new TextEncoder().encode(textProgram(r)), { sursa: 'export' });
   assert.ok(p.ok, p.ok ? '' : p.cod);
   if (!p.ok) return;
-  assert.equal(p.program.linii.length, r.linii);
-  assert.deepEqual(p.program.linii.filter((l) => l.bariera !== null).map((l) => l.text), []);
+  assert.equal(p.program.numar, r.linii);
+  assert.deepEqual([...p.program.bariere.keys()], []);
   assert.deepEqual(montajDeclarat(p.program), { origine: 'stanga-jos', z0: 'sus' });
   // Și ca fișier străin (adus cu „Fișier…”): la fel.
   assert.ok((await incarcaProgram(new TextEncoder().encode(textProgram(r)), { sursa: 'fisier' })).ok);

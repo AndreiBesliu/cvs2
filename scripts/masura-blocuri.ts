@@ -2,7 +2,8 @@
  * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13): pe un program sintetic mare, cu tăierile în blocuri, memoria
  * și timpul simulării (`pregatesteProgram`) și ale traseului (`siruriDinProgram`), întâi pe programul desfăcut (ce făceau înainte),
  * apoi pe blocuri, citite pe rând; din felia 18.1↑h-14, și postul (GRBL 1.1), pe un program sub plafonul liniilor (cel mult
- * 1,5 milioane de tăieri), iar din 18.1↑h-15, estimarea cu timpii pe mișcare (o limită pe mișcare, ca animația). Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
+ * 1,5 milioane de tăieri), iar din 18.1↑h-15, estimarea cu timpii pe mișcare (o limită pe mișcare, ca animația); din 18.1↑h-16, încărcarea
+ * senderului, cea de dinainte (textul întreg, un obiect pe linie) și cea pe octeți. Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
  */
 import { performance } from 'node:perf_hooks';
 import { desfa, numarMiscari } from '../src/ir/blocuri.ts';
@@ -13,6 +14,8 @@ import { CONTRACTE } from '../src/post/contracte/index.ts';
 import { posteaza } from '../src/post/post.ts';
 import { PROFIL_GRBL_11H } from '../src/ir/masini/grbl11h.ts';
 import { estimeazaTimp } from '../src/sim/timp.ts';
+import { incarcaProgram } from '../src/machine/program.ts';
+import { incarcaProgramVechi } from '../test/unit/ajutor-sender-vechi.ts';
 
 const gc = (globalThis as { gc?: () => void }).gc;
 if (!gc) throw new Error('rulează cu node --expose-gc');
@@ -46,6 +49,17 @@ function masoara(nume: string, f: () => unknown): void {
   console.log(`  ${nume}: ${Math.round(t)} ms, memoria la capăt, înaintea curățării, +${Math.round((h1 - h0) / 2 ** 20)} MiB (cu rezultatul)`);
 }
 
+async function masoaraAsinc(nume: string, f: () => Promise<unknown>): Promise<void> {
+  gc!(); gc!();
+  const h0 = memorie(), t0 = performance.now();
+  const r = await f();
+  const t = performance.now() - t0;
+  gc!();
+  const h1 = memorie();
+  void r;
+  console.log(`  ${nume}: ${Math.round(t)} ms, memoria ținută de rezultat +${Math.round((h1 - h0) / 2 ** 20)} MiB`);
+}
+
 for (const [nume, f] of [
   ['simularea (pregatesteProgram)', (p: Program) => pregatesteProgram(p, 0)],
   ['traseul (siruriDinProgram)', (p: Program) => siruriDinProgram(p.miscari, 0.01)],
@@ -69,3 +83,8 @@ masoara('pe blocuri', posteazaPost);
 const rp = posteazaPost();
 console.log(`estimarea (GRBL 1.1h, o limită pe mișcare), ${rp.linii} de linii`);
 masoara('pe programul scris', () => estimeazaTimp(rp.octeti, PROFIL_GRBL_11H, rp.liniiMiscari));
+
+// Încărcarea senderului (felia 18.1↑h-16): pe același program scris; memoria e cea ținută cât programul stă încărcat.
+console.log(`încărcarea senderului (incarcaProgram), ${rp.linii} de linii, ${Math.round(rp.octeti.length / 2 ** 20)} MiB de octeți`);
+await masoaraAsinc('textul întreg și un obiect pe linie (înainte)', () => incarcaProgramVechi(rp.octeti, { sursa: 'export' }));
+await masoaraAsinc('pe octeți (acum)', () => incarcaProgram(rp.octeti, { sursa: 'export' }));

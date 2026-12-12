@@ -19,7 +19,7 @@ export function stareMasina(st: StareSesiune, nume: string | null): StareMasinaE
     conectata: st.conexiune === 'conectat',
     faza: st.flux.faza,
     indicator: i ? { fel: i.fel, procent: i.procent, linie: i.linie, cod: i.cod } : null,
-    program: p ? { nume, sha256: p.sha256, linii: p.linii.length } : null,
+    program: p ? { nume, sha256: p.sha256, linii: p.numar } : null,
   };
 }
 
@@ -133,7 +133,7 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
       s.eveniment({ tip: 'incarca', program: rez.program });
       if (s.stare().flux.program !== rez.program) return { ok: false, cod: 'faza' };
       f.incarcat(nume, extensie);
-      return { ok: true, rezultat: { nume, sha256: rez.program.sha256, linii: rez.program.linii.length } };
+      return { ok: true, rezultat: { nume, sha256: rez.program.sha256, linii: rez.program.numar } };
     },
     porneste: (extensie) => intreaba('porneste', extensie),
     reia: (extensie) => intreaba('reia', extensie),
