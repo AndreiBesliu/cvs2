@@ -20692,6 +20692,16 @@ iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fon
 - **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
   Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.
 
+## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”: „Pentru linia exportului, felia pe care o pornești: țintele de atingere de pe telefonul culcat (640 × 360)
+din fereastra „Exportă”.” **Started:** 12.12, 10:46.
+
+- Butoanele listei, cu ținta întreagă (lista e un `nav`; `nav button` scădea 4 px, rândurile aveau 32 px): 44 px la atingere.
+- Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
+- Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
+
 ## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
@@ -20700,3 +20710,24 @@ iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fon
 
 - `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
   (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
+
+## 2026-12-12 — Linia reliefului: 19.1↑j, suprafața, volumul și greutatea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: owner-ul a scris „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din ADR 0324, cu `main` adus întâi. **Started:** 12.12,
+10:46, pe `wip/19.1-relief2`, după `main` adus (`39f1e923`). **Completed:** 12.12, 11:25; fără agenți.
+
+- **Măsura, pură** (`src/relief/masura.ts`, doar + − × ÷ √): aria proiectată, aria suprafeței (triunghiurile dintre centre, pe
+  **ambele** diagonale ale fiecărui pătrat, câte un sfert pe colț), volumul piesei (deasupra planului zero, tăiat la fața plăcii),
+  lemnul scos (de la fața plăcii, pe toată grila); fața la vârf sau la planul zero al finisării, altfel al degroșării.
+- **Densitatea** (`src/model/densitati.ts`): lista din §7, potrivită cu eticheta foii după cuvinte, sau scrisă, ținută în browser
+  după material (`cncvs2.relief-densitati`). Greutatea = volumul piesei × densitatea.
+- **Workerul** (cererea `masura`) și **panoul** (blocul „Suprafața, volumul și greutatea”, sub analiză, cu alegerea relief / strat
+  vizibil, singur). Manualul, în ambele limbi.
+- **Proba:** `relief.masura.test.ts` (12, pe hârtie: placa plată, planul înclinat cu margini, o celulă ridicată, direcția,
+  valorile sub planul zero, calota, calota tăiată la față, conul, densitățile, greutatea, workerul), `relief.desen.test.ts` (+1:
+  planul zero al elementului), `relief.masura.spec.ts` (e2e). Probele reliefului din browser, 32 / 32.
+- **Otrăvurile:** `19.1j.py`, 30 / 30 (20 unitare, 10 în browser), martorul a scăpat. Ancora I22 din `19.1i.py` apărea de două
+  ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
+  `39f1e923` măsurat la fel.

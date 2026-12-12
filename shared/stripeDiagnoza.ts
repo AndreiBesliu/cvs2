@@ -5,8 +5,9 @@
  * și, pentru fiecare motiv de refuz, clipa ultimului. Fără conturi și fără id-uri Stripe în document. Închis clientului afară de
  * citirea cu „Diagnoză: citește”.
  *
- * Refuzurile dinaintea semnăturii (adresa e publică: oricine poate trimite) se scriu cel mult o dată pe minut pe motiv și pe
- * instanță, ca un val de cereri să nu devină un val de scrieri; cele de după semnătură (evenimente ale Stripe), de fiecare dată.
+ * Refuzurile care nu vin dintr-un eveniment adevărat al Stripe (adresa e publică: oricine poate trimite) se scriu cel mult o dată
+ * pe minut pe motiv și pe instanță, ca un val de cereri să nu devină un val de scrieri: `neconfigurat` și `semnatura`, înaintea
+ * semnăturii, și `eveniment`, după ea. Celelalte (evenimente ale Stripe), de fiecare dată.
  */
 
 export const CALE_DIAGNOZA_STRIPE = { colectie: 'stripeDiagnoza', id: 'webhook' } as const;
@@ -17,8 +18,12 @@ export const MOTIVE_REFUZ = [
 ] as const;
 export type MotivRefuz = (typeof MOTIVE_REFUZ)[number];
 
-/** Motivele scrise fără semnătură bună: rărite la o scriere pe minut. */
-export const REFUZ_NESEMNAT: ReadonlySet<MotivRefuz> = new Set(['neconfigurat', 'semnatura', 'eveniment']);
+/**
+ * Motivele care nu cer un eveniment adevărat al Stripe, deci le poate stârni oricine cu adresa (publică): rărite la o scriere pe
+ * minut. `neconfigurat` și `semnatura` vin înaintea semnăturii; `eveniment` vine după ea (semnătura bună, dar corpul nu e un
+ * eveniment Stripe), dar tot nu e o livrare obișnuită a Stripe, deci se rărește la fel (recenzia 48081483086).
+ */
+export const REFUZ_RARIT: ReadonlySet<MotivRefuz> = new Set(['neconfigurat', 'semnatura', 'eveniment']);
 export const RARIRE_REFUZ_MS = 60_000;
 
 export type DiagnozaStripe = {

@@ -1223,6 +1223,16 @@ se taie: un gol al reliefului e planul zero, deci peretele spre el se vede. Dede
 celulelor acoperite de cel puțin un strat vizibil) și, cu prag, cât e **Peste prag**. Alegerea rămâne în acest browser, pentru
 toate proiectele; nu schimbă nimic din proiect sau din ce se taie.
 
+**Suprafața, volumul și greutatea:** tot în secțiunea **Relieful**, date pentru ofertă, pentru **Relieful întreg** (straturile
+vizibile, compuse) sau, la **Pentru**, pentru un strat vizibil măsurat singur (golul lui e planul zero). **Aria proiectată** e
+a celulelor pline; **Aria suprafeței** e a suprafeței care se taie, din triunghiurile dintre centrele celulelor; **Volumul
+piesei** e lemnul de deasupra planului zero; **Lemnul scos** e cât scoate finisarea de la fața plăcii, pe tot dreptunghiul
+reliefului. Fața plăcii e la vârful reliefului, ori, dacă finisarea (sau degroșarea) are un plan zero, la atâția mm deasupra lui;
+ce trece de față se taie la ea, iar panoul o spune. **Greutatea** e volumul piesei înmulțit cu **Densitatea**: din materialul
+foii, după nume (MDF, PAL, pin, molid, tei, fag, stejar, nuc, plexi), sau scrisă de tine; o densitate scrisă rămâne în acest
+browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemnul real diferă de valorile din listă cu până la
+15 %, deci greutatea e o estimare. Nimic de aici nu schimbă proiectul sau ce se taie.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,

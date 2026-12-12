@@ -1252,6 +1252,16 @@ that gets cut: an empty part of the relief is the zero plane, so the wall down t
 area** (of the cells covered by at least one visible layer) and, with a limit, how much is **Over the limit**. The choice stays in
 this browser, for all projects; it changes nothing in the project or in what is cut.
 
+**Surface, volume and weight:** also in the **Relief** section, figures for a quote, for **The whole relief** (the visible
+layers, composited) or, under **For**, for one visible layer measured on its own (its gaps are the zero plane). **Projected
+area** is that of the filled cells; **Surface area** is that of the surface that gets cut, from the triangles between the cell
+centres; **Piece volume** is the wood above the zero plane; **Wood removed** is how much the finishing takes off from the sheet
+face, over the whole relief rectangle. The sheet face is at the top of the relief or, if the finishing (or roughing) has a zero
+plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
+the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
+by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
+differs from the listed values by up to 15 %, so the weight is an estimate. Nothing here changes the project or what is cut.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window
