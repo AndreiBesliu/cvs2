@@ -127,7 +127,7 @@ obișnuit, alt fel sau ieșirea din unealtă o șterg.
 
 Probele: `test/unit/distanta.forme.test.ts` (8, pe hârtie: laturi paralele, colț la colț 3-4-5, două cercuri, pe linia
 centrelor și pe o direcție între eșantioane, un cerc într-o placă, contururi care se taie, freza, instanța de sub punct) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
-`test/otravuri/10.4z3.py`.
+`test/otravuri/10.4z3.py`, 10 / 10 (J01 și J06 prinse după cazurile noi, cercul pe o direcție între eșantioane și freza interioară a plăcii; J10 după ce proba cere unealta deschisă după primul Escape). J02 (eșantioane rare) e scoasă, practic echivalentă: rafinarea prin secțiunea de aur și trecerea în ambele sensuri găsesc minimul și cu două eșantioane, inclusiv pe piepteni întrepătrunși și pe un singur minim adânc.
 
 ## Mărimea
 
