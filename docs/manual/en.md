@@ -1601,6 +1601,11 @@ which dimension you are placing without looking for the highlighted icon.
 places the first point of an ordinary measurement. The length of an open path comes from **Dimension the contour's length**,
 in the right-click menu.
 
+**The distance between two shapes:** in Measure, **Shift + click** on a shape (on its contour or inside it), then **Shift +
+click** on another: the smallest distance between their contours, with its line on the canvas. If one of them has an outside
+profile and the distance is smaller than its cutter (the larger one, if both have one), the measurement says “Below cutter T1
+Ø6”: the cutter does not fit between them. Esc or an ordinary click clears it; nothing stays in the project.
+
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
 buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its
@@ -1704,7 +1709,14 @@ account, the settings stay only in this browser, as before.
 - **Behaviour:** whether new dimensions are linked to shapes, which type the tool starts with (Automatic or the last used),
   what comes after a dimension (the Dimensions tool stays or back to Select), whether dimensions show on the canvas (hidden,
   they show only with the Dimensions tool), the neighbouring sheets' dimensions (faded or hidden), below how many screen
-  pixels the numbers hide and the dimensions' colour (the theme's or chosen).
+  pixels the numbers hide and the dimensions' colour (the theme's or chosen). **Operation notes on the canvas** (off by
+  default) write above each part what the machine does to it and how deep, for example “V-carve 3 mm” or “Outside through”
+  (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
+  the role; they are not kept in the project and are not exported. **Numbered holes on the canvas** (off by default)
+  write once the circles with the same diameter and the same cut, next to the highest of them, with an arrow to it: “4× Ø8
+  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”. **Select the new dimension after placing it** (off by default):
+  after you place a dimension, the panel switches to it, so you can edit it without another click; not in a chain or a
+  baseline series.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).
@@ -1714,8 +1726,8 @@ account, the settings stay only in this browser, as before.
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
   no fonts; or **Text**, editable in another program, but drawn with its font).
-- **Sheets report:** whether the “With dimensions” tick box in the [sheets report](#raport) starts ticked (unticked by
-  default).
+- **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
+  start ticked (unticked by default).
 
 ## Converting vectors
 %% capitol: conversie
@@ -2716,6 +2728,11 @@ the sheet's data. The numbers, arrows and gaps grow until they can be read (at l
 dimension line stays where you put it. A dimension that goes outside the sheet widens the drawing, so it is not cut off.
 Identical sheets show the first one's dimensions. The tick box starts from Settings › Dimensions › Sheets report (unticked by
 default); the CSV has no dimensions (it is the cut list), and **Print** takes the drawings as you see them.
+
+**With operation notes (N)** shows when a sheet has parts with operations or holes; N counts the notes and the hole groups.
+Ticked, each sheet’s drawing writes above each part what the machine does to it (“Outside 3 mm”, “V-carve through”) and,
+next to the highest circle of each group, the numbered holes (“4× Ø8 through”), as on the canvas, in the export’s dimension
+colour and at the report’s number size. The tick box starts from Settings › Dimensions › Sheets report (unticked by default).
 
 **Download CSV** writes the list to `cncvs2-lista-de-taiere.csv`, in UTF-8, with three tables one under the other: the
 sheets (one row per part, with the sheet, how many times it is cut and how much of it is used), the totals per part and the

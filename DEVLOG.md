@@ -20712,3 +20712,16 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
   ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
   `39f1e923` măsurat la fel.
+
+## 2026-12-12 — Linia cotelor: ADR 0332 propus și 10.4↑z, notele operațiilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului (12.12):
+ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
+**Started:** 12.12, 08:50.
+
+- ADR 0332 propus (găurile numărate, notele operațiilor, distanța dintre forme, alegerea cotei noi), cu cinci întrebări.
+- 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.
+- 10.4↑z-2: `gauriFoaie` (pur), bifa `comportament.gauri`; textul „4× Ø8 prin” lângă cercul cel mai de sus.
+- 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.
+- 10.4↑z-4: bifa `comportament.alege`; cota pusă e aleasă, cu panoul ei (nu în lanț, nici în linia de bază).
+- 10.4↑z-5: notele și găurile în raportul foilor (bifa raportului); în 10.4↑z, cheile Comportamentului în ordinea implicitelor.

@@ -343,8 +343,14 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.pornire', ['automata', 'ultimul'] as const)} la={(x) => { comp({ pornire: x }); }} />
         <Alegere id={`${id}-dupa`} setare="comportament.dupa" eticheta={t('setari.cote.dupa')} valoare={s.comportament.dupa}
           valori={v('setari.cote.dupa', ['ramane', 'selectie'] as const)} la={(x) => { comp({ dupa: x }); }} />
+        <Bifa id={`${id}-alege`} setare="comportament.alege" eticheta={t('setari.cote.alege')} nota={t('setari.cote.alege.nota')}
+          valoare={s.comportament.alege} la={(x) => { comp({ alege: x }); }} />
         <Bifa id={`${id}-pe-panza`} setare="comportament.pePanza" eticheta={t('setari.cote.pe-panza')} nota={t('setari.cote.pe-panza.nota')}
           valoare={s.comportament.pePanza} la={(x) => { comp({ pePanza: x }); }} />
+        <Bifa id={`${id}-note`} setare="comportament.note" eticheta={t('setari.cote.note')} nota={t('setari.cote.note.nota')}
+          valoare={s.comportament.note} la={(x) => { comp({ note: x }); }} />
+        <Bifa id={`${id}-gauri`} setare="comportament.gauri" eticheta={t('setari.cote.gauri')} nota={t('setari.cote.gauri.nota')}
+          valoare={s.comportament.gauri} la={(x) => { comp({ gauri: x }); }} />
         <Alegere id={`${id}-vecine`} setare="comportament.vecine" eticheta={t('setari.cote.vecine')} nota={t('setari.cote.vecine.nota')}
           valoare={s.comportament.vecine} valori={v('setari.cote.vecine', ['estompate', 'ascunse'] as const)} la={(x) => { comp({ vecine: x }); }} />
         {nr('prag', 'comportament.pragCifre', 'setari.cote.prag', s.comportament.pragCifre, MARGINI.pragCifre, (x) => { comp({ pragCifre: x }); }, 'setari.cote.prag.nota')}
@@ -410,6 +416,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
       <Grup grup="raport" s={s}>
         <Bifa id={`${id}-raport-cote`} setare="raport.cuCote" eticheta={t('setari.cote.raport.cu-cote')} nota={t('setari.cote.raport.cu-cote.nota')}
           valoare={s.raport.cuCote} la={(x) => { raport({ cuCote: x }); }} />
+        <Bifa id={`${id}-raport-note`} setare="raport.cuNote" eticheta={t('setari.cote.raport.cu-note')} nota={t('setari.cote.raport.cu-note.nota')}
+          valoare={s.raport.cuNote} la={(x) => { raport({ cuNote: x }); }} />
       </Grup>
     </div>
   );
