@@ -18,8 +18,8 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, caneluraAplicabila, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
-  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
+  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
+  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BibliotecaPeFoaie, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
@@ -115,18 +115,6 @@ export function NotaBiblioteca(props: {
 }
 
 /**
- * Câte freze ale ferestrei (pe toate rândurile) vin din freza `id` a bibliotecii și diferă de ea: „Pe toate (N)” le schimbă
- * deodată.
- */
-export function cuAceeasiFreza(param: Readonly<Record<string, Rand>>, biblioteca: readonly FrezaOferita[] | null, id: string): number {
-  let n = 0;
-  for (const p of Object.values(param)) {
-    for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === id && stareOrigine(l, biblioteca)?.fel === 'schimbata') n++;
-  }
-  return n;
-}
-
-/**
  * Fișa unei operații în fereastra exportului (ADR 0290, felia 28.8↑f-3): titlul, locul în ordinea tăierii, grupurile felului ei
  * (fiecare cu desenul, explicația, câmpurile și greșelile lui) și greșelile rămase fără grup. E o componentă de sine stătătoare:
  * fereastra exportului o pune una sub alta, iar Clasicul (28.2↑) și Pas cu pas (28.4↑) o pot pune în panoul lor, cu același
@@ -169,15 +157,21 @@ export interface ContextFisa {
   readonly frezeRest: (cheie: string, p: Rand, fel: 'buzunar' | 'fund' | 'dop', oprit: boolean) => ReactNode;
   /** Grupul unei întrebări: desenul și explicația în stânga, câmpurile și greșelile în dreapta (comun cu foaia și mașina). */
   readonly grup: (id: GrupExport, fisa: string, corp: ReactNode, greseli?: ReadonlyArray<string | Greseala>, desen?: (c: DesenComun) => ReactNode) => ReactNode;
-  /** Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3); lipsă = fără listă. */
-  readonly frezeOferite: ((r: Pick<Rand, 'tip' | 'latura'>) => readonly FrezaOferita[]) | undefined;
+  /**
+   * Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3), cu setul materialului foii lui
+   * (`material`, felia 16.A↑g-4); lipsă = fără listă.
+   */
+  readonly frezeOferite: ((r: Pick<Rand, 'tip' | 'latura'>, material: string | null) => readonly FrezaOferita[]) | undefined;
   /**
    * Freza aleasă din listă pe locul dat al rândului (lipsă: freza operației): T-ul, Ø-ul, pașii, originea și, la freza operației,
    * forma (ADR 0300 §4, felia 16.A↑b-5).
    */
   readonly alegeFreza: (cheie: string, f: FrezaOferita, unde?: UndeFreza) => void;
-  /** Toată biblioteca cu CAM, pentru nota „s-a schimbat în bibliotecă” (ADR 0300 §5, felia 16.A↑b-4); null cât nu e citită. */
-  readonly bibliotecaToata: readonly FrezaOferita[] | null;
+  /**
+   * Toată biblioteca cu CAM, pentru nota „s-a schimbat în bibliotecă” (ADR 0300 §5, felia 16.A↑b-4), pe materialul foii
+   * rândului (felia 16.A↑g-4); null cât nu e citită.
+   */
+  readonly bibliotecaToata: BibliotecaPeFoaie | null;
   /** „Ia valorile noi” pe un loc al rândului. */
   readonly iaValorileNoi: (cheie: string, unde: UndeFreza, f: FrezaOferita) => void;
   /** „Ia valorile noi” pe toate locurile ferestrei cu freza aceea din bibliotecă. */
@@ -220,15 +214,18 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const titluDeschis = deschis ? t('export.deschise.titlu') : buz ? t('export.buzunar.nu-se-aplica') : gaura ? t('export.gaurire.nu-se-aplica')
     : vc ? t('export.vcarve.nu-se-aplica') : tes ? t('export.tesire.nu-se-aplica') : tx ? t('export.textura.nu-se-aplica') : undefined;
   const greseli = greseliRand(o.cheie);
+  // Biblioteca văzută pe materialul foii rândului (ADR 0305 §3, felia 16.A↑g-4): cu „Toate foile”, a foii lui.
+  const material = o.material ?? null;
+  const bib = bibliotecaToata ? bibliotecaToata(material) : null;
   // Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3).
-  const oferite = frezeOferite ? frezeOferite(p) : [];
+  const oferite = frezeOferite ? frezeOferite(p, material) : [];
   // Frezele drepte, pentru frezele în plus ale rândului (ADR 0300 §4, felia 16.A↑b-5).
-  const drepte = frezeOferite ? frezeOferite(RAND_DREPT) : [];
+  const drepte = frezeOferite ? frezeOferite(RAND_DREPT, material) : [];
   // Fiecare freză a rândului față de bibliotecă (ADR 0300 §5, felia 16.A↑b-4): nota ei și recunoașterea celei scrise de mână.
   const locuri = locuriFreze(p);
   const stareLa = (unde: UndeFreza): StareOrigine | null => {
     const l = locuri.find((x) => x.unde === unde);
-    return l ? stareOrigine(l, bibliotecaToata) : null;
+    return l ? stareOrigine(l, bib) : null;
   };
   const recunoscuta = (unde: UndeFreza): string | undefined => {
     const st = stareLa(unde);
@@ -237,10 +234,10 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const nota = (unde: UndeFreza, origine: OrigineFreza | null): ReactNode => {
     const st = stareLa(unde);
     // Setul pe material al frezei la zi (ADR 0305 §3): de ce turația nu e cea din fișa ei.
-    const set = st?.fel === 'la-zi' && origine ? bibliotecaToata?.find((x) => x.id === origine.biblioteca.id)?.set : undefined;
+    const set = st?.fel === 'la-zi' && origine ? bib?.find((x) => x.id === origine.biblioteca.id)?.set : undefined;
     return (
       <>
-        <NotaBiblioteca stare={st} origine={origine} peToate={st?.fel === 'schimbata' ? (peToate ?? ((id: string) => cuAceeasiFreza(param, bibliotecaToata, id)))(st.freza.id) : 0}
+        <NotaBiblioteca stare={st} origine={origine} peToate={st?.fel === 'schimbata' ? (peToate ?? ((id: string) => cuAceeasiFreza(param, (k) => (bibliotecaToata ? bibliotecaToata(dupaCheie.get(k)?.material ?? null) : null), id)))(st.freza.id) : 0}
           oprit={doarCitire} fmt={fmtFreza} onIa={(f) => { iaValorileNoi(o.cheie, unde, f); }} onIaToate={iaValorileNoiPeToate}
           inapoi={st?.fel === 'stearsa' ? inapoi(o.cheie, unde) : undefined} />
         {set !== undefined && <p className="nota" data-nota="freza-material">{t('export.freza.material', { set })}</p>}

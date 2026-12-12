@@ -9,7 +9,7 @@ import type { GrupExport } from './exportGrupuri.ts';
 import { GRUPURI_RELIEF } from './exportGrupuri.ts';
 import type { CampRelief, FinisareExport, RandRelief } from './exportRelief.ts';
 import { stareOrigineRelief } from './exportRelief.ts';
-import type { FrezaOferita } from './exportRand.ts';
+import type { BibliotecaPeFoaie, FrezaOferita } from './exportRand.ts';
 import { ListaBiblioteca, NotaBiblioteca, type Greseala, type InapoiNota, type ReparatieT } from './FisaOperatie.tsx';
 import { citesteNumar } from './numar.ts';
 
@@ -46,8 +46,9 @@ export type ContextFisaRelief = {
    * biblioteca întreagă (null cât nu e citită), alegerea, „Ia valorile noi” pe rând și pe toate, câte sunt și „Pune-o înapoi”.
    */
   readonly fmtFreza: Intl.NumberFormat;
-  readonly frezeRelief: ((fel: 'finisare' | 'degrosare') => readonly FrezaOferita[]) | undefined;
-  readonly bibliotecaToata: readonly FrezaOferita[] | null;
+  readonly frezeRelief: ((fel: 'finisare' | 'degrosare', material: string | null) => readonly FrezaOferita[]) | undefined;
+  /** Biblioteca pe materialul foii rândului (felia 16.A↑g-4); null cât nu e citită. */
+  readonly bibliotecaToata: BibliotecaPeFoaie | null;
   readonly alege: (cheie: string, f: FrezaOferita) => void;
   readonly ia: (cheie: string, f: FrezaOferita) => void;
   readonly iaToate: (f: FrezaOferita) => void;
@@ -113,8 +114,10 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
     ? c.creasta(freza, folosit) : undefined;
   // Freza față de bibliotecă (felia 18.1↑d-5): nota ei și recunoașterea celei scrise de mână.
   // Biblioteca fără profilul desenat (16.A↑f-3): rândul reliefului nu-l poate purta (`stareOrigineRelief`).
-  const st = stareOrigineRelief(r, c.bibliotecaToata);
-  const oferite = c.frezeRelief ? c.frezeRelief(fin.fel) : [];
+  // Pe materialul foii rândului (felia 16.A↑g-4): cu „Toate foile”, a foii lui.
+  const material = fin.material ?? null;
+  const st = stareOrigineRelief(r, c.bibliotecaToata ? c.bibliotecaToata(material) : null);
+  const oferite = c.frezeRelief ? c.frezeRelief(fin.fel, material) : [];
   const corp = (g: GrupExport): ReactNode => {
     switch (g) {
       case 'freza-relief': return (<>
