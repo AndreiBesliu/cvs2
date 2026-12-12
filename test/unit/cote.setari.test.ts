@@ -281,3 +281,10 @@ test('straturile rezervate sunt chiar ale exportului (fără COTE), plus stratul
   assert.deepEqual([...STRATURI_REZERVATE].sort(), ['0', ...STRATURI.filter((s) => s !== 'COTE' && s !== 'GRAVARE' && s !== 'MARCARE' && s !== 'TAIERE')].sort());
   assert.ok(STRATURI.includes('COTE'));
 });
+
+test('citite din browser, cu valorile implicite: fiecare grup e „la implicit” (cheile în ordinea implicitelor)', () => {
+  for (const text of [null, '{}', JSON.stringify({ v: 1 }), JSON.stringify(SETARI_IMPLICITE)]) {
+    const s = citesteSetariCote(text);
+    for (const g of GRUPURI_COTE) assert.ok(eImplicit(s, g), `${g}, din ${text}`);
+  }
+});
