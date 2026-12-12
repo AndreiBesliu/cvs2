@@ -68,3 +68,31 @@ lui nu e un JSON întreg (poate s-a tăiat la copiere).” (în engleză, „The
 have been cut off while copying).”). Motorul era deja corect; s-a schimbat doar atelierul (`motivFisier`). Proba e2e, scrisă
 întâi și văzută căzând, pe pagina de sine stătătoare și în engleză; otrăvurile `3.Cx-2.py`, 4 / 4. Felia 3.Cx-2 a liniei
 atelierului, Easy 3Draw 18.62.0.
+
+## Un fișier deschis direct ca șablon (felia 3.Cx-3, 12.12.2026)
+
+O completare a deciziei, fără decizie nouă, la cuvântul owner-ului din 12.12, „mergem cu recomandarile tale” (spus în
+sesiunea principală, la propunerea liniei de după 3.Cg-3: candidata 3). Până acum, ca să pui un fișier în „Ale mele” (ADR
+0346 §4), îl deschideai ca o construcție nouă și o salvai ca șablon.
+
+- **În motor**, `sablonDinFisier(lista, text, numeFisier, idNou, seFace?)`, pură: citește fișierul cu regulile lui
+  „Deschide un fișier…” (`constructieDinFisier`: piesele care nu se pot face rămân afară, numărate), apoi îl pune ca la
+  „Salvează ca șablon” (`sablonNou`), la capătul listei, cu fișierul scris din nou din piesele citite. Numele: cel din
+  fișier; fără el, numele fișierului fără „.json” (oricum ar fi scris); fără nici unul, „Construcția” (primul liber printre
+  ale șabloanelor). Refuzul spune de ce: un motiv al fișierului, ca la „Deschide un fișier…”, lista plină (`plin`, 24) sau
+  trecerea de 2 MB (`greu`).
+- **În atelier**, în „Construcții gata”, la capăt, „Deschide un fișier… ca șablon” (cu câmpul lui de fișier): șablonul
+  intră în „Ale mele” și e ales, fără o construcție nouă; mesajul e al lui „Salvează ca șablon”, cu piesele rămase afară
+  spuse, iar un refuz are motivul lui (ale fișierului, din `motivFisier`; ale listei, din `motivSablon`, comun cu
+  „Salvează ca șablon”). Textul de sub „Construcții gata” îl numește. Doar pachetul extensiei (Easy 3Draw 18.75.0).
+
+### Probele (3.Cx-3)
+
+- Unitare, `test/unit/trenulet.sabloane.fisier.test.ts` (5, scrise întâi și văzute căzând): șablonul la capăt, cu aceleași
+  piese și numele liber; numele fișierului fără „.JSON”, „Construcția”, numele din fișier înaintea celui al fișierului;
+  piesele rămase afară (o piesă necunoscută și una pe care atelierul n-o poate face); refuzurile fișierului; lista plină și
+  2 MB.
+- În browser, `trenulet.sabloaneMele.spec.ts` (+1): primul fișier prin butonul însuși (fereastra de alegere a câmpului
+  lui), șablonul ales, construcțiile neschimbate, stocarea; numele fișierului; două fișiere rele; o piesă străină, spusă;
+  „Fă construcția” pe el; lista plină, cu motivul ei. Pasul în engleză, în `trenulet.spec.ts`.
+

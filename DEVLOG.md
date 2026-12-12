@@ -20893,3 +20893,16 @@ principale.
   rânduri aproape egale, insula cât ele (40rem; 54rem cu densitatea mare; la fel în Atelier). Numele lui Lipire și Grilă din
   bară, scoase: din 28.1↑e stau pe planșă.
 - Proba întâi, `bara.strans.spec.ts` (4, roșii pe `main`); probele barei și ale Atelierului 131 / 131; otrăvurile 5 / 5.
+
+## 2026-12-12 — Felia 3.Cx-3: „Deschide un fișier… ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, în sesiunea principală), cu „După ea: „Deschide un fișier… ca
+șablon”. E o completare a lui ADR 0344. Easy 3Draw 18.75.0.” al sesiunii principale.
+**Started:** 12.12 21:24. **Completed:** 12.12 21:40.
+
+- **Motorul:** `sablonDinFisier` (citit ca la „Deschide un fișier…”, pus ca la „Salvează ca șablon”; numele din fișier,
+  din numele fișierului sau „Construcția”; refuzurile `plin` și `greu`).
+- **Atelierul:** „Deschide un fișier… ca șablon” în „Construcții gata”, șablonul ales, mesajele comune (ro, en).
+- Probele întâi (5 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Cx-3.py`, 17 / 17; trei ancore din
+  `3.Cx.py`, mutate. Easy 3Draw 18.75.0; aplicația, neschimbată.
+

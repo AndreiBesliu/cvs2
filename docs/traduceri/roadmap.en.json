@@ -697,6 +697,10 @@
       "ro": "3.Xh-2 (ferestrele extensiilor)",
       "en": "3.Xh-2 (the extension windows)"
     },
+    "170f1ed32f5663bf": {
+      "ro": "**„Deschide un fișier… ca șablon” în „Construcții gata”** (fără mașină; o completare a lui ADR 0344, candidata 3 din propunerea liniei după 3.Yd, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.75.0). Un fișier de construcție intră direct în „Ale mele”, ales, fără o construcție nouă: citit cu regulile lui „Deschide un fișier…” (piesele care nu se pot face rămân afară, spuse), pus ca la „Salvează ca șablon”, cu numele din fișier sau din numele fișierului; un fișier rău, lista plină sau trecerea de 2 MB nu schimbă nimic, cu motivul. Regula în motor (`sablonDinFisier`). Probele unitare întâi (5), în browser +1 (primul fișier prin fereastra de alegere a butonului) și pasul în engleză; otrăvurile `3.Cx-3.py`: 9 / 9 în motor, 8 / 8 în browser, plus martorul scăpat; ancorele A02, A04 și A09 din `3.Cx.py`, mutate pe codul nou și rulate din nou.",
+      "en": "**“Open a file… as a template” in “Ready-made builds”** (no machine; a completion of ADR 0344, candidate 3 of the line's proposal after 3.Yd, at the owner's “mergem cu recomandarile tale” of 12.12, said in the main session; in the line's cloud session, on `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.75.0). A build file goes straight under “Mine”, chosen, without a new build: read with the rules of “Open a file…” (the pieces that can't be made stay out, and the message says so), put as with “Save as a template”, named from the file or from the file's name; a bad file, a full list or going past 2 MB changes nothing, with the reason. The rule is in the engine (`sablonDinFisier`). Unit probes first (5), +1 in the browser (the first file through the button's file chooser) and the English step; the poisons in `3.Cx-3.py`: 9 / 9 in the engine, 8 / 8 in the browser, plus the witness, which escaped; anchors A02, A04 and A09 of `3.Cx.py`, moved onto the new code and rerun."
+    },
     "173a1e7878a91b44": {
       "ro": "Piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă",
       "en": "Easy 3Draw parts in the sheet and “From Easy 3Draw” at the printer"
@@ -5316,6 +5320,10 @@
     "b476f7e59a259b94": {
       "ro": "Setul materialului foii, în proiect",
       "en": "The sheet material’s set, in the project"
+    },
+    "b484e22034bd216e": {
+      "ro": "„Deschide un fișier… ca șablon” în „Construcții gata”",
+      "en": "“Open a file… as a template” in “Ready-made builds”"
     },
     "b4ce9e82dbf072ec": {
       "ro": "„Inversează încrucișarea” pe desen",

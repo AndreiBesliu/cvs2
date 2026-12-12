@@ -2519,14 +2519,15 @@ var Atelier3D = (function () {
   /** „Salvează ca șablon” (ADR 0346 §4): construcția aleasă, printre cele gata, în „Ale mele”; oprit cât n-are piese. */
   function salveazaSablonul() {
     const c = tineConstructia(), r = Lego.sablonNou(sabloane, numeC(c), c.model, idNou);
-    if (!r.ok) {
-      toast(r.motiv === "multe" ? tr`Ai deja ${Lego.SABLOANE_MAX} de construcții în „Ale mele”: scoate una ca să pui alta.`
-        : r.motiv === "mare" ? tr("Construcțiile din „Ale mele” ar trece de 2 MB: scoate una ca să pui alta.")
-        : tr("Construcția n-are nicio piesă."));
-      return;
-    }
+    if (!r.ok) { toast(motivSablon(r.motiv)); return; }
     sabloane = r.lista; salveazaSabloane(); editorModel();
     toast(tr`„${r.sablon.nume}” e la „Construcții gata”, în „Ale mele”.`);
+  }
+  /** De ce nu s-a pus un șablon în „Ale mele”, pe înțeles. */
+  function motivSablon(m: "multe" | "mare" | "gol" | "nume"): string {
+    return m === "multe" ? tr`Ai deja ${Lego.SABLOANE_MAX} de construcții în „Ale mele”: scoate una ca să pui alta.`
+      : m === "mare" ? tr("Construcțiile din „Ale mele” ar trece de 2 MB: scoate una ca să pui alta.")
+      : tr("Construcția n-are nicio piesă.");
   }
   /** „Scoate din ale mele”: șablonul ales pleacă (construcțiile făcute din el rămân); „Felul” se întoarce la prima. */
   function scoateSablonul() {
@@ -2579,8 +2580,25 @@ var Atelier3D = (function () {
     tineConstructia();
     const c: Constructie = { id: idNou(), nume: r.nume ? Lego.numeLiber(constructii.map(numeC), r.nume) : "", nr: Lego.nrLiber(constructii.map(x => x.nr)), model: r.piese as unknown as InModel[] };
     constructii.push(c); treciPe(c);
-    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite ? "" : " " + (r.sarite === 1 ? tr("O piesă din fișier nu se poate face aici și a rămas afară.")
-      : tr`${r.sarite % 100 === 0 || r.sarite % 100 >= 20 ? tr`${r.sarite} de` : String(r.sarite)} piese din fișier nu se pot face aici și au rămas afară.`)));
+    toast(tr`„${numeC(c)}” e în model.` + sariteFisier(r.sarite));
+  }
+  /** Câte piese dintr-un fișier au rămas afară, ca a doua propoziție a mesajului (gol, dacă niciuna). */
+  function sariteFisier(n: number): string {
+    return !n ? "" : " " + (n === 1 ? tr("O piesă din fișier nu se poate face aici și a rămas afară.")
+      : tr`${n % 100 === 0 || n % 100 >= 20 ? tr`${n} de` : String(n)} piese din fișier nu se pot face aici și au rămas afară.`);
+  }
+  /** „Deschide un fișier… ca șablon” (felia 3.Cx-3): un fișier de construcție, pus direct în „Ale mele” și ales, fără o
+   *  construcție nouă; numele, din fișier sau din numele fișierului. Un fișier rău nu schimbă nimic. */
+  async function deschideCaSablon(f: File) {
+    if (f.size > Lego.FISIER_CONSTRUCTIE_MAX) { toast(motivFisier("mare")); return; }
+    let text: string;
+    try { text = await f.text(); } catch (e) { toast(motivFisier("citire")); return; }
+    Lego.seteaza(paramMotor());
+    const r = Lego.sablonDinFisier(sabloane, text, f.name, idNou, def => corpSigur(def as Def) !== null);
+    if (!r.ok) { toast(r.motiv === "plin" ? motivSablon("multe") : r.motiv === "greu" ? motivSablon("mare") : motivFisier(r.motiv)); return; }
+    sabloane = r.lista; gata.fel = "mea:" + r.sablon.id;
+    salveazaSabloane(); editorModel(); $("#at-cg-deschide").focus();
+    toast(tr`„${r.sablon.nume}” e la „Construcții gata”, în „Ale mele”.` + sariteFisier(r.sarite));
   }
   /** Gramele unei piese, ținute minte după definiție și parametrii motorului (ca în lista de printat). */
   const grameTinute = new Map<string, number>();
@@ -2923,7 +2941,7 @@ var Atelier3D = (function () {
     }).join("");
     const blocGata = `<details class="model-gata" id="at-cg"${gata.deschis ? " open" : ""}>
         <summary>Construcții gata</summary>
-        <p class="mic">Pornești de la o construcție făcută din piesele atelierului, cu mărimile tale: se deschide ca o construcție nouă, cu piesele prinse între ele. Construcțiile tale, puse aici cu „Salvează ca șablon”, sunt la „Ale mele”.</p>
+        <p class="mic">Pornești de la o construcție făcută din piesele atelierului, cu mărimile tale: se deschide ca o construcție nouă, cu piesele prinse între ele. Construcțiile tale, puse aici cu „Salvează ca șablon” sau cu „Deschide un fișier… ca șablon”, sunt la „Ale mele”.</p>
         <div class="at-rand"><label class="mic" for="at-cg-fel">Felul</label>
           <select id="at-cg-fel">${[["sasiu", "Șasiu cu patru roți"], ["angrenaje", "Cutie de angrenaje"], ["macara", "Braț de macara"], ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"], ["senile", "Macara pe șenile"]].map(([f, t]) => `<option value="${f}"${f === gata.fel ? " selected" : ""}>${t}</option>`).join("")}${sabloane.length ? `<optgroup label="${esc(tr("Ale mele"))}" data-ale-mele>${sabloane.map(x => `<option value="mea:${esc(x.id)}" translate="no"${"mea:" + x.id === gata.fel ? " selected" : ""}>${esc(x.nume)}</option>`).join("")}</optgroup>` : ""}</select></div>
         <div class="at-campuri" id="at-cg-campuri">${campuriGata}</div>
@@ -2937,6 +2955,8 @@ var Atelier3D = (function () {
         <div class="at-rand" id="at-cg-nume-rand" hidden><label class="mic" for="at-cg-nume">Numele</label>
           <input id="at-cg-nume" type="text" maxlength="60" autocomplete="off" spellcheck="false" translate="no" value="${esc(mea.nume)}">
           <button class="btn" type="button" id="at-cg-nume-da">Gata</button></div>` : ""}
+        <div class="at-rand"><button class="btn" type="button" id="at-cg-deschide">Deschide un fișier… ca șablon</button>
+          <input type="file" id="at-cg-fisier" accept=".json,application/json" hidden></div>
       </details>`;
     const randC = Lego.pieseConstructie(model.map(x => x.def)).map(r => ({ ...r, g: grameDef(r.def) * r.bucati }));
     const gC = randC.reduce((t, r) => t + r.g, 0), timpC = (g: number) => Lego.timpPrint(g, setari.debit);
@@ -3010,6 +3030,12 @@ var Atelier3D = (function () {
       $("#at-cg-info").innerHTML = infoGata();
     };
     $("#at-cg-fa").onclick = faConstructiaGata;
+    $("#at-cg-deschide").onclick = () => $<HTMLInputElement>("#at-cg-fisier").click();
+    $<HTMLInputElement>("#at-cg-fisier").onchange = ev => {
+      const i = ev.target as HTMLInputElement, f = i.files && i.files[0];
+      i.value = "";
+      if (f) void deschideCaSablon(f);
+    };
     if (mea) {
       $("#at-cg-scoate").onclick = () => { $("#at-cg-scoate-confirma").hidden = false; };
       $("#at-cg-scoate-da").onclick = scoateSablonul;
