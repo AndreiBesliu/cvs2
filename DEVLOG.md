@@ -21061,3 +21061,35 @@ principale.
 - Probele întâi (5 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Cx-3.py`, 17 / 17; trei ancore din
   `3.Cx.py`, mutate. Easy 3Draw 18.75.0; aplicația, neschimbată.
 
+## 2026-12-12 — Felia 15.C↑e-1: proiectele în cont, serverul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” (owner-ul; ADR 0371 acceptat cu 1a–7a, deci 15.C↑e pornește, în
+sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
+
+- **Împărțirea:** serverul din ADR = 15.C↑e-1 (callable-ul `proiecte`: lista, urcarea și coborârea, versiunile, plafoanele) și e-2
+  (coșul din cont, curățarea de noapte). Dalele reliefurilor (câte o resursă pe dală, zeci de mii pe versiune) au dus la
+  părți grupate pe cerere, la listele versiunilor în Storage și la spațiul întors de curățarea de noapte (ADR 0371 §2).
+- **Contractul:** `shared/proiecteCont.ts`; serverul, `functions/src/proiecte/actiuni.ts`; funcția `proiecte` (App Check,
+  1 GiB, 300 s). Firestore și Storage, închise clientului (probele regulilor, extinse).
+- **Probele întâi:** 10 pe emulatoare (permis / refuzat, dus-întors pe aceiași octeți, conflictul, amprentele, plafoanele,
+  urcarea expirată, fișierele altui cont), roșii pe un ciot, apoi verzi; vecinii (regulile, frezele, tichetele, păstrarea),
+  85 / 85.
+- **Otrăvurile** (`test/otravuri/15.C-e1.py`, într-o clonă, pe emulatoare): 31 / 32; P10, practic echivalentă (o gardă de
+  cursă). Primele scăpate: D01 și V01 (verificări duble, scoase din tranzacția începerii: încheierea le judecă), D02 și L07
+  (coborârea fără cont, base64 cu un caracter străin: probe noi), U04 (plafonul răspunsului: probă nouă).
+- **Mărimea:** doar serverul; editorul și pornirea, neschimbate.
+
+## 2026-12-12 — Felia 15.C↑e-2: proiectele în cont, coșul și curățarea de noapte (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+12.12, 21:30. **Completed:** 12.12, 22:40.
+
+- **Coșul:** `sterge` (fără `cloud`), `readu` (cu `cloud`, sub plafon), `stergeDeTot` (doar din coș); un proiect din coș nu
+  se scrie și nu se numără.
+- **Curățarea de noapte:** jobul `curataProiectele` (04:30, în `JOBURI`, judecat de Diagnoza), pe conturile din
+  `curatareProiecte` cu momentul trecut; instantaneul cu `nrUrcari`, ștergerea în loturi, Storage-ul doar dinaintea
+  instantaneului, nimic când o listă de versiune lipsește.
+- **Probele:** 6 noi pe emulatoare (coșul, versiunile scoase, coșul de 30 de zile, urcările expirate, conflictul, oprirea
+  la o urcare nouă), ajutoarele comune în `functions/test/ajutor-proiecte.ts`; vecinii, 43 / 43.
+- **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
+
