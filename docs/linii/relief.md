@@ -481,3 +481,34 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **Pe grilă, vârful calotei e maximul celulelor, nu h:** cu centrul între celule, fața plăcii cade puțin sub h; o probă a
     lemnului scos ia vârful din grilă.
   - **`Math.max(...grila)` depășește stiva pe o grilă mare:** maximul se ia cu o buclă.
+- **12.12: 19.1↑k gata pe aceeași ramură**: fișa plăcii 19 (`docs/etape/placa-19.md`), generatorul și fișierele de aur în
+  `test/placi/placa-19/`, cotele și volumele prezise în `placa19.test.ts`, octeții în `placa19.aur.test.ts`. Relieful de 72 × 40
+  din trei straturi (cupola, rotunjitul, planul înclinat), plus doi martori: A golit până la planul zero, C golit 1 mm (C − A =
+  densitatea stratului reliefului). Fără cod de produs. Urmează pasul al doilea din ADR 0324.
+  - **Cu marginea „trece”, podeaua e cea care oprește freza dincolo de relief:** la colțurile dreptunghiului, unde freza nu mai
+    stă deasupra lui, coboară până la `adancime`. Rolul o pune cât foaia, deci o placă (sau un om) cu „trece” pune podeaua cât
+    planul zero. O probă a unei plăci cu „trece” cere ca, în jurul reliefului, nimic să nu fie sub planul zero.
+  - **Judecata materialului, pe grila aliniată, are coloane pe ecuatorul bilei** când prima linie a finisării și grila cad la
+    exact R una de alta: o coloană de lățime zero apare „tăiată” cât toată trecerea. Grila se deplasează cu 0,01 mm (ca la
+    litofanie), cu motivul scris lângă ea.
+  - **Pe o pantă, finisarea stă cu cel mult c/2 × panta deasupra modelului** (câmpul conservativ): o cotă a fișei pe o pantă
+    abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
+  - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
+    prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.
+- **12.12: 18.1↑h-11 gata pe aceeași ramură** (ADR 0324, pasul al doilea, prima felie): blocul de tăieri în IR (`taieri`),
+  citit de toți consumatorii ca programul desfăcut (`src/ir/blocuri.ts`); împachetarea îl poartă prin tablourile lui. Niciun CAM
+  nu-l scrie încă. Urmează 18.1↑h-12 (relieful scrie blocuri, programul desfăcut la `Object.is`).
+  - **Un consumator care sare mișcările de alt fel (`if (m.tip !== 'rapida' && …) continue`) ar sări un bloc pe tăcute:**
+    compilatorul prinde doar `switch`-urile exhaustive. De aceea proba compară fiecare consumator pe blocuri cu el pe programul
+    desfăcut, nu se bizuie pe tipuri.
+  - **O parte de program doar din blocuri** (după o schimbare de sculă) se probează separat: corpusul n-are una.
+  - **Nucleul simulării importă din IR doar tipuri** (paza din `simulare.unghi.test.ts`): o valoare nouă din IR într-un fișier din
+    `src/sim/` (afară de animație) cade acolo. Desfacerea blocurilor e singura permisă, cât `blocuri.ts` rămâne fără `Math`. Proba a
+    scăpat local fiindcă am rulat doar probele reliefului: un import nou într-un fișier al nucleului cere și `simulare.*.test.ts`.
+- **12.12: 18.1↑h-12 gata pe aceeași ramură:** relieful scrie blocuri (o bucată, un bloc), cu programul desfăcut neschimbat
+  (amprentele luate pe codul de dinainte). `ultimaPozitie` citește ultimul punct al blocului. Urmează 18.1↑h-13 (consumatorii
+  citesc blocurile fără copii mari), apoi 18.1↑h-14 (senderul pe octeți, proba pe emulator).
+  - **O probă a ultimei poziții se face pe un relief în pantă:** pe o linie plată, punctele din mijlocul palierului se sar, deci
+    blocul are un singur punct, iar primul punct e chiar ultimul (C10 a scăpat pe placa 19).
+  - **Pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut:** o probă care ar uita să desfacă ar judeca doar legăturile,
+    pe tăcute, și ar trece.

@@ -13,6 +13,7 @@
  *   mutată cu (dx, dy, dz), cu vârful lui în V; fiecare burghiu are grupul lui (câmpul ține tăietura cea mai adâncă, deci
  *   ordinea grupurilor nu schimbă nimic). Un arc cu burghiele jos se refuză (CAM-ul nu-l face).
  */
+import { desfa } from '../ir/blocuri.ts';
 import type { Miscare, Program } from '../ir/ir.ts';
 import { ARC_ORAR, ARC_TRIG, LINIE, STRIDE, type DateScula, type GrupSimulare } from './nucleu.ts';
 import { atan2D } from './unghi.ts';
@@ -77,7 +78,9 @@ export function profilRefuzat(puncte: readonly (readonly [number, number])[], di
 
 const finit = (v: number | undefined): boolean => v === undefined || Number.isFinite(v);
 
-export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
+export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
+  // Blocurile de tăieri (ADR 0324), desfăcute: aceleași mutări (felia 18.1↑h-13 le citește fără să le desfacă).
+  const p = desfa(p0);
   if (p.axe.some((a) => a !== 'X' && a !== 'Y' && a !== 'Z')) return refuz('axa A nu se simulează în v1 (doar X, Y, Z)', -1);
   const s = sculaRefuzata(p.scula);
   if (s) return refuz(s, -1);

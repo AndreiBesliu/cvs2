@@ -1,4 +1,5 @@
 import { baleiajArc, PLAFON_LINII, type Miscare, type Pozitie, type Program, type Scula } from '../ir/ir.ts';
+import { desfa } from '../ir/blocuri.ts';
 import { aplicaMontaj, oglindeste, transformareMontaj, type Montaj } from '../ir/montaj.ts';
 import { codBancaPost } from './banca.ts';
 import type { Contract, StrategieScula, Unitati } from './contract.ts';
@@ -75,7 +76,8 @@ type Pos = { x: number | undefined; y: number | undefined; z: number | undefined
 
 export function posteaza(program: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost): RezultatPost {
   try {
-    return { ok: true, ...scrie(program, montaj, contract, optiuni) };
+    // Blocurile de tăieri (ADR 0324), desfăcute: aceleași linii (felia 18.1↑h-13 le scrie fără să le desfacă).
+    return { ok: true, ...scrie(desfa(program), montaj, contract, optiuni) };
   } catch (e) {
     // Datele care nu se pot scrie (un număr nefinit, o cotă absurdă) devin motiv, nu excepție.
     if (e instanceof EroarePost || e instanceof RangeError) return { ok: false, motiv: e.message };
@@ -97,8 +99,9 @@ export type FisierScula = {
  * ordinea programului. O parte fără tăieri (de exemplu, o schimbare chiar la început) nu devine fișier.
  */
 export function posteazaPeScule(
-  program: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost,
+  program0: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost,
 ): { readonly ok: true; readonly fisiere: readonly FisierScula[] } | { readonly ok: false; readonly motiv: string } {
+  const program = desfa(program0);
   if (!contract.scula.acceptate.includes('fisiere-separate')) return { ok: false, motiv: `${contract.nume} nu acceptă fișiere separate pe sculă` };
   const fisiere: FisierScula[] = [];
   // Banca întâi (ADR 0309 §5): de la pornirea ei la oprire, fișierul ei; restul, fără bancă, pe scule, ca până acum.
@@ -396,6 +399,9 @@ function scrie(
         if (w) adauga(`G1${w}${avans(mv.avans)}`);
         break;
       }
+      case 'taieri':
+        // Programul vine desfăcut (`posteaza`): un bloc aici e o greșeală a apelantului.
+        throw new EroarePost('bloc de tăieri nedesfăcut');
       case 'arc':
         arc(mv);
         break;

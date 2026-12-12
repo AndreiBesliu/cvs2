@@ -11,6 +11,7 @@
  * - originea în centrul foii (28.8↑o): G-code-ul, citit din centru, e cel din colț mutat cu jumătatea foii și trece oracolul.
  */
 import { test } from 'node:test';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
@@ -85,7 +86,7 @@ const fel = (t: string): string => (/degroșarea reliefului/.test(t) ? 'D' : /fi
 function bloc(p: Program, re: RegExp): PasO[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasO[] = [];
-  for (const m of p.miscari) {
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip === 'eticheta') { if (aici) break; aici = re.test(m.text); if (aici) out.push({ x, y, z: p.zSigur, rapida: true }); continue; }
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
@@ -246,7 +247,7 @@ test('originea în centrul foii (28.8↑o): G-code-ul degroșării, citit din ce
   const tc = ec.fisiere[0]!.text, tj = ej.fisiere[0]!.text;
   assert.match(tc, /origine centru/);
   const c = dinGcode(tc, 100, 75), j = dinGcode(tj, 0, 0);
-  const poz = (q: Program): number[][] => q.miscari.flatMap((m) => (m.tip === 'rapida' || m.tip === 'taiere' ? [[m.la.X ?? NaN, m.la.Y ?? NaN, m.la.Z ?? NaN]] : []));
+  const poz = (q: Program): number[][] => desfaMiscari(q.miscari).flatMap((m) => (m.tip === 'rapida' || m.tip === 'taiere' ? [[m.la.X ?? NaN, m.la.Y ?? NaN, m.la.Z ?? NaN]] : []));
   const pc = poz(c), pj = poz(j);
   assert.equal(pc.length, pj.length);
   pc.forEach((q, i) => q.forEach((x, k) => {

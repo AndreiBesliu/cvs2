@@ -3,6 +3,9 @@
  * trei tablouri (felul, o mască, numerele în `Float64Array`), transferate, nu copiate (ADR 0014); doar textele etichetelor
  * și sculele schimbărilor rămân obiecte, puține. Despachetarea dă exact programul de la intrare: aceleași numere, bit cu
  * bit (și −0), aceleași câmpuri, în aceeași ordine; o axă care lipsea din țintă lipsește și după.
+ *
+ * Un bloc de tăieri (ADR 0324, felia 18.1↑h-11) pleacă prin tablourile lui, nerecodate, transferate cu restul: despachetat,
+ * rămâne bloc (aceleași tablouri), nu se desface pe drum.
  */
 import type { Axa, BancaIR, Miscare, Pozitie, Program, Scula } from '../ir/ir.ts';
 
@@ -23,10 +26,12 @@ export type ProgramImpachetat = {
   readonly scule: readonly Scula[];
   /** Banca de burghie (ADR 0309 §5), ca obiect: puține burghie. */
   readonly banca?: BancaIR;
+  /** Blocurile de tăieri, la rând, cu tablourile lor (doar când programul are blocuri). */
+  readonly blocuri?: readonly { readonly puncte: Float64Array; readonly avansuri: Float64Array }[];
 };
 
 const FELURI = [
-  'rapida', 'taiere', 'arc', 'ax-pornit', 'ax-oprit', 'pauza', 'eticheta', 'schimba-scula', 'banca', 'burghie',
+  'rapida', 'taiere', 'arc', 'ax-pornit', 'ax-oprit', 'pauza', 'eticheta', 'schimba-scula', 'banca', 'burghie', 'taieri',
 ] as const satisfies readonly Miscare['tip'][];
 const AXE: readonly Axa[] = ['X', 'Y', 'Z', 'A'];
 /** Bitul 0 al măștii unei mișcări `banca`: pornită. */
@@ -40,7 +45,7 @@ function numereMiscare(m: Miscare): number {
     case 'taiere': return axe + 1;
     case 'arc': return axe + 3;
     case 'ax-pornit': case 'pauza': case 'schimba-scula': return 1;
-    case 'ax-oprit': case 'eticheta': case 'banca': return 0;
+    case 'ax-oprit': case 'eticheta': case 'banca': case 'taieri': return 0;
     // Câte burghie, apoi numerele lor.
     case 'burghie': return 1 + m.jos.length;
   }
@@ -51,6 +56,7 @@ export function impacheteaza(p: Program): ProgramImpachetat {
   const feluri = new Uint8Array(n), masti = new Uint8Array(n);
   const numere = new Float64Array(p.miscari.reduce((s, m) => s + numereMiscare(m), 0));
   const texte: string[] = [], scule: Scula[] = [];
+  const blocuri: { readonly puncte: Float64Array; readonly avansuri: Float64Array }[] = [];
   let k = 0;
   const pune = (x: number): void => { numere[k++] = x; };
   const tinta = (la: Pozitie): number => {
@@ -86,17 +92,19 @@ export function impacheteaza(p: Program): ProgramImpachetat {
       case 'schimba-scula': scule.push(m.scula); pune(m.turatie); break;
       case 'banca': masti[i] = m.pornita ? PORNITA : 0; break;
       case 'burghie': pune(m.jos.length); for (const b of m.jos) pune(b); break;
+      case 'taieri': blocuri.push({ puncte: m.puncte, avansuri: m.avansuri }); break;
     }
   }
   return {
     axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, feluri, masti, numere, texte, scule,
     ...(p.banca !== undefined ? { banca: p.banca } : {}),
+    ...(blocuri.length > 0 ? { blocuri } : {}),
   };
 }
 
 export function despacheteaza(p: ProgramImpachetat): Program {
-  const { feluri, masti, numere, texte, scule } = p;
-  let k = 0, t = 0, s = 0;
+  const { feluri, masti, numere, texte, scule } = p, blocuri = p.blocuri ?? [];
+  let k = 0, t = 0, s = 0, b = 0;
   const ia = (): number => numere[k++] as number;
   const text = (): string => texte[t++] as string;
   const tinta = (masca: number): Pozitie => {
@@ -137,14 +145,27 @@ export function despacheteaza(p: ProgramImpachetat): Program {
         miscari.push({ tip: 'burghie', jos });
         break;
       }
+      case 'taieri': {
+        const bloc = blocuri[b++];
+        if (!bloc) throw new Error(`programul împachetat n-are blocul de tăieri de la ${i}`);
+        miscari.push({ tip: 'taieri', puncte: bloc.puncte, avansuri: bloc.avansuri });
+        break;
+      }
       default: throw new Error(`programul împachetat are o mișcare de fel necunoscut (${String(feluri[i])}) la ${i}`);
     }
   }
-  if (k !== numere.length || t !== texte.length || s !== scule.length) throw new Error('programul împachetat are date în plus');
+  if (k !== numere.length || t !== texte.length || s !== scule.length || b !== blocuri.length) throw new Error('programul împachetat are date în plus');
   return { axe: p.axe, scula: p.scula, turatie: p.turatie, zSigur: p.zSigur, miscari, ...(p.banca !== undefined ? { banca: p.banca } : {}) };
 }
 
-/** Tablourile de transferat ale unui program împachetat. */
+/**
+ * Tablourile de transferat ale unui program împachetat, fiecare o dată: blocurile pot împărți un tablou (un transfer cu același
+ * tablou de două ori e o eroare).
+ */
 export function transferabileProgram(p: ProgramImpachetat): ArrayBuffer[] {
-  return [p.feluri.buffer, p.masti.buffer, p.numere.buffer];
+  const rez = new Set<ArrayBuffer>([p.feluri.buffer, p.masti.buffer, p.numere.buffer]);
+  for (const b of p.blocuri ?? []) {
+    for (const t of [b.puncte.buffer, b.avansuri.buffer]) if (t instanceof ArrayBuffer) rez.add(t);
+  }
+  return [...rez];
 }

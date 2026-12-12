@@ -20700,3 +20700,78 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
   ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
   `39f1e923` măsurat la fel.
+
+## 2026-12-12 — Linia reliefului: 19.1↑k, fișa plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12 (aceeași cerere ca la 19.1↑j): după 19.1↑j, fișa plăcii 19, apoi pasul al doilea
+din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 11:55; fără agenți.
+
+- **Generatorul** (`test/placi/placa-19/genereaza.ts`), pe drumul aplicației: relieful de 72 × 40 din trei straturi (cupola și
+  rotunjitul din formă, planul înclinat ca operație pe strat), rolul „Relief 3D” cu marginea „trece” și planul zero la 6, câte un
+  fișier pe freză (T1 degroșarea, T2 finisarea, T1 golirea martorilor și cele trei decupări); fișierele de aur, cu amprentele în
+  fișă (`placa19.aur.test.ts`).
+- **Martorii:** A golit până la planul zero (72 × 40 × 12), C golit 1 mm. C − A e stratul de 5 mm în care stă relieful, deci
+  densitatea lui (MDF-ul e mai dens spre fețe; din A singur, densitatea ar fi greșit cu cât căutăm). Volumul reliefului tăiat, din
+  cântar, față de 3,93 cm³ ai panoului (modelul) și 4,40 ai oracolului (relieful tăiat, cu racordurile de la piciorul pereților).
+- **Găsite pe drum:** cu „trece” și podeaua cât foaia (cum o pune rolul), la colțurile dreptunghiului freza coboară până la podea,
+  prin foaie: placa pune podeaua cât planul zero, iar proba cere planul zero în jurul reliefului, până la colțuri. Pe grila
+  aliniată a judecății materialului, coloanele de pe ecuatorul bilei apăreau „tăiate” cu 5,355 mm: grila, deplasată cu 0,01 mm,
+  ca la litofanie. Pe pante, finisarea stă cu cel mult c/2 × panta deasupra modelului (câmpul conservativ): spus lângă cotă.
+- **Proba:** `placa19.test.ts` (13: straturile pe hârtie, numerele panoului, patru puncte după T1 și T2, planul înclinat și vârful
+  cupolei, volumul pieselor, jurul reliefului, nicăieri sub model, pasul pe material, coborârea, timpul), `placa19.aur.test.ts` (2).
+- **Otrăvurile:** `19.1k.py`, 13 / 13 (doc-ul plăcii și două locuri din CAM: podeaua, ieșirea liniilor cu „trece”), martorul a
+  scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
+  prin care otrava ar fi trecut) și jurul reliefului (podeaua).
+- **Mărimea:** neschimbată (nimic în aplicație).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-11, blocul de tăieri în IR (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). Lanțul din ADR are feliile h-11 … h-14: aceasta e prima.
+**Started:** 12.12, 12:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑j și k). **Completed:** 12.12, 12:45; fără agenți.
+
+- **Blocul** (`src/ir/ir.ts`): felul nou `taieri` (puncte X, Y, Z și avansuri, în `Float64Array`), exact șirul de tăieri cu X, Y,
+  Z. Niciun CAM nu-l scrie încă.
+- **Citirea** (`src/ir/blocuri.ts`): `desfa`, `desfaMiscari`, `numarMiscari`; un bloc stricat dă eroare.
+- **Consumatorii** desfac la intrare (postul și pe scule, ieșirea din foaie, tăișul, simularea, coliziunea, timpii pe mișcare,
+  animația, traseul pe pânză și alegerea pe el). Fără blocuri, același obiect: programele de azi trec neatinse. **Împachetarea**
+  poartă blocul prin tablourile lui, transferate o dată.
+- **Proba întâi** (`ir.blocuri.test.ts`, 9): blocurile le face proba, din sămânță, pe corpusul CAM, pe relieful plăcilor 18 și 19
+  și pe două programe scrise (cu −0; cu o sculă a doua doar din tăieri întregi); fiecare consumator, același rezultat; clona cu
+  transferul, același program.
+- **Otrăvurile:** `18.1h11.py`, 18 / 18, martorul a scăpat. B09 (pe scule, fără desfacere) scăpase întâi: în corpus, nicio parte
+  de sculă nu era doar din blocuri. Proba are acum programul scris cu a doua sculă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +1,0 kB (1 140,1 / 1 200): citirea blocului
+  stă și în workerul CAM, și în al simulării.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-12, relieful scrie blocuri de tăieri (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 … h-14.
+**Started:** 12.12, 13:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑k și h-11). **Completed:** 12.12, 14:40; fără agenți.
+
+- **CAM-ul** (`miscariTreceri`, `src/cam/reliefFinisare.ts`): punctele fiecărei bucăți, într-un bloc `taieri` (numărate întâi,
+  apoi scrise, cu avansul socotit ca înainte). Legăturile, coborârile și rapidele rămân mișcări obișnuite. Pe plăcile 18 și 19,
+  593 de obiecte pentru 28 570 de mișcări și 1 089 pentru 29 661.
+- **Lucrarea:** `ultimaPozitie` (`src/cam/job.ts`) citește ultimul punct al blocului.
+- **Proba întâi** (`relief.blocuri.test.ts`, 6): amprentele programelor desfăcute, luate pe codul de dinainte (17 cazuri, cu
+  plăcile 18 și 19 și două linii „scurt” după relief), aceleași; fiecare bucată e un bloc; pe o rampă, primul punct al blocului
+  sau alte axe ar alege celălalt capăt. Probele vechi care citesc mișcările reliefului (finisarea, degroșarea, modelul 3D,
+  litofania, straturile, desenele exportului, plafonul liniilor) le desfac; pașii dați oracolului 3D refuză un bloc nedesfăcut.
+  Proba lui h-11 ia relieful desfăcut, plus perechea blocurilor scrise de CAM.
+- **Porțile locale:** probele reliefului (83 de fișiere, 600 / 600), probele din browser ale reliefului (36 / 36), tipurile,
+  regulile de import.
+- **Otrăvurile:** `18.1h12.py`, 11 / 13, martorul a scăpat. Două echivalente pe ce poate intra (−0 pe Z: cota liniei iese +0; blocul
+  gol: o bucată are cel puțin două puncte). C10 și C11 (ultima poziție din primul punct, din alte axe) scăpaseră pe placa 19, unde
+  ultima linie e plată (blocul ei are un punct): prinse pe rampă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
+

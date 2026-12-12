@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { finisareRelief, type FrezaFinisare } from '../../src/cam/reliefFinisare.ts';
 import { clPlan, creastaPlanFreza, creastaSimulataFreza, type PunctO } from '../oracles/relief3d.ts';
 import { frezaO, grila, judeca, pasi, relief, T, Z_SIGUR } from './ajutor-relief-finisare.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 const toroidala = (raza: number, colt: number): FrezaFinisare => ({ fel: 'toroidala', raza, colt });
 
@@ -67,7 +68,7 @@ test('creasta pe un plan, cu toroidala: cât spune formula pe hârtie, ρ − �
     const treceri: PunctO[][] = [];
     let cur: PunctO[] = [];
     let x = 0, y = 0, z = Z_SIGUR;
-    for (const m of o.miscari) {
+    for (const m of desfaMiscari(o.miscari)) {
       if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
       x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
       if (m.tip === 'rapida' || Math.abs(z + 2) > 1e-9) { if (cur.length > 1) treceri.push(cur); cur = []; continue; }

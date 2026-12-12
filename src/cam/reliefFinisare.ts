@@ -905,12 +905,20 @@ function miscariTreceri(plan: PlanTreceri, toate: readonly LinieZ[], cota: Cota)
           m.push({ tip: 'rapida', la: { X: x0, Y: y0 } });
           m.push({ tip: 'taiere', la: { Z: z0 }, avans: o.avansPlonjare });
         }
-        let px = x0, py = y0, pz = z0;
-        pentruPunctele(l.z, a, b, fund, (q, zq) => {
-          const xq = l.x[q]!, yq = l.y[q]!;
-          m.push({ tip: 'taiere', la: { X: xq, Y: yq, Z: zq }, avans: avansSpre(px, py, pz, xq, yq, zq) });
-          px = xq; py = yq; pz = zq;
-        });
+        // Punctele bucății, într-un bloc de tăieri (ADR 0324, felia 18.1↑h-12): aceleași tăieri, ținute în două tablouri.
+        let nb = 0;
+        pentruPunctele(l.z, a, b, fund, () => { nb++; });
+        if (nb > 0) {
+          const puncte = new Float64Array(3 * nb), avansuri = new Float64Array(nb);
+          let k = 0, px = x0, py = y0, pz = z0;
+          pentruPunctele(l.z, a, b, fund, (q, zq) => {
+            const xq = l.x[q]!, yq = l.y[q]!;
+            puncte[3 * k] = xq; puncte[3 * k + 1] = yq; puncte[3 * k + 2] = zq;
+            avansuri[k] = avansSpre(px, py, pz, xq, yq, zq);
+            k++; px = xq; py = yq; pz = zq;
+          });
+          m.push({ tip: 'taieri', puncte, avansuri });
+        }
         unde = { ip: l.ip, x: l.x[b]!, y: l.y[b]!, z: Z(b) };
       });
     }

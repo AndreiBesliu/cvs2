@@ -3,6 +3,7 @@
  * calculează workerul CAM (ADR 0109), lângă program; animația traseului își ia timpii tot de aici. Mutate din
  * `src/ui/actiuniExportCalcul.ts`, neschimbate.
  */
+import { numarMiscari } from '../ir/blocuri.ts';
 import type { Program, Scula } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import { profilDinSetari, type ProfilMasina } from '../ir/masina.ts';
@@ -191,7 +192,8 @@ export function secundePeMiscare(program: Program, foaie: Montaj['foaie'], setar
   if (!r.ok || !pm.ok) return null;
   const e = estimeazaTimp(r.text, pm.profil, r.liniiMiscari, undefined, { opriri: true, banca: coduriBanca(program) });
   if (!e.ok) return null;
-  const n = program.miscari.length;
+  // Indicele unei mișcări e cel din programul desfăcut (ADR 0324): un bloc de tăieri are câte o mișcare pe tăiere.
+  const n = numarMiscari(program.miscari);
   const miscari = new Float64Array(n);
   for (let k = 0; k < n; k++) miscari[k] = e.portiuni[k + 1]?.secunde ?? 0;
   return { pregatire: e.portiuni[0]?.secunde ?? 0, miscari, final: e.portiuni[n + 1]?.secunde ?? 0 };
