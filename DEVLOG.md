@@ -20687,5 +20687,7 @@ iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fon
 - **Treceri:** (1) clicul dreapta pe telefon cădea pe insula uneltelor, după ce prima alegere schimba ce stă peste pânză:
   punctele se caută din nou înaintea fiecărui clic; (2) tasta V apăsată în meniu nu mai schimba unealta (meniul plecase din
   pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului.
+- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 15 / 15 prinse (6 unitare, 9 prin e2e); E09 de dinainte (meniul
+  deschis în pixelii pânzei) era echivalentă, fiindcă pânza stă în colțul ferestrei; înlocuită cu meniul sub aplicație.
 - **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
   Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.

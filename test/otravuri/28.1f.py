@@ -47,8 +47,11 @@ o('E07', ED, '      y: Math.max(4, Math.min(la.y, window.innerHeight - el.offset
   'meniul deschis jos iese din fereastră')
 o('E08', ED, "tinta.closest('.panza-cutie, .bara-editare, .extensie, .meniu-context')", "tinta.closest('.panza-cutie, .bara-editare, .extensie')", 'e2e',
   'o tastă apăsată în meniu (V) îl închide, dar nu-și mai face treaba')
-o('E09', ED, '      setMeniu({ ...p, ex: e.clientX, ey: e.clientY });', '      setMeniu({ ...p, ex: p.x, ey: p.y });', 'e2e',
-  'meniul se deschide în pixelii pânzei, nu ai ferestrei: departe de clic')
+# E09 de dinainte (meniul deschis în pixelii pânzei, nu ai ferestrei) era echivalentă: pânza stă în colțul ferestrei (0, 0),
+# deci cele două coincid azi. Aici, locul meniului printre straturi (`z-index: 0` ar fi tot echivalentă: `.aplicatie` n-are
+# `z-index`, iar meniul vine după ea pe `body`).
+o('E09', RC, '.meniu-context {\n  position: fixed;\n', '.meniu-context {\n  position: fixed;\n  z-index: -1;\n', 'e2e',
+  'meniul, pe `body`, dar sub aplicație (bare, panouri, pânză)')
 
 SETURI = {
     'potrivire': ['test/unit/potrivire.ocolite.test.ts'],
