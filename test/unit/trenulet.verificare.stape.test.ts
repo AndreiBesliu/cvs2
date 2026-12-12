@@ -60,6 +60,11 @@ test('stă pe: o cutie pusă pe alta, fără prindere, nu plutește; ridicată c
   assert.deepEqual(verifica([jos, pusa(MIC, mutare(5, 5, 9.97), 'mic')]).piese, [stare(), stare({ staPe: [0] })]);
   // ieșită peste marginea celei de jos, pe jumătate: tot stă
   assert.deepEqual(verifica([jos, pusa(MIC, mutare(15, 5, 10), 'mic')]).piese, [stare(), stare({ staPe: [0] })]);
+  // un cârlig: un capac peste masă și un picior pe lângă ea, până la z = 5 (cutia lui coboară lângă masă, deci e judecat):
+  // cu capacul la 0,1 mm deasupra mesei, plutește; la 0,04, stă
+  const carlig = (z: number) => pusa([...cutie([0, 0, z], [10, 10, z + 5]), ...cutie([21, 0, 5], [23, 10, z + 5])], mutare(5, 5, 0), 'carlig');
+  assert.deepEqual(verifica([jos, carlig(10.1)]).piese, [stare(), stare({ pluteste: true })]);
+  assert.deepEqual(verifica([jos, carlig(10.04)]).piese, [stare(), stare({ staPe: [0] })]);
 });
 
 test('stă pe: doar pe o arie de cel puțin 1 mm²; pe o muchie, pe un colț sau pe 0,25 mm², plutește', () => {

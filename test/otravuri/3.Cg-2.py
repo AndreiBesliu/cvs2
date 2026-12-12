@@ -21,12 +21,12 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 o('M00', LG, '  const ARIE_PE = 1;', '  const ARIE_PE = 1 ;', 'stape', 'martorul (un spațiu în plus)')
 # --- motorul
 o('M01', LG, '  const ARIE_PE = 1;', '  const ARIE_PE = 0.2;', 'stape', 'aria de contact, 0,2 mm² (un colț de 0,25 mm² ține)')
-o('M02', LG, 'if (!(n > 1e-12) || (sus ? nz : -nz) < 0.9999 * n) continue;', 'if (!(n > 1e-12) || Math.abs(nz) < 0.9999 * n) continue;', 'stape', 'fețele orizontale, în ambele sensuri')
+o('M02', LG, 'if (!(n > 1e-12) || (sus ? nz : -nz) < 0.9999 * n) continue;', 'if (!(n > 1e-12) || Math.abs(nz) < 0.9999 * n) continue;', 'stape', 'fețele orizontale, în ambele sensuri (practic echivalentă: o față întoarsă iese în sens orar, cu aria 0)')
 o('M03', LG, 'const [a, b] = sus ? [q, r] : [r, q];', 'const [a, b] = [q, r];', 'stape', 'fețele cu fața în jos, neîntoarse (aria lor iese negativă)')
 o('M04', LG, 'if (Math.abs(f[6]! - g[6]!) > PE_MASA ||', 'if (Math.abs(f[6]! - g[6]!) > 0.2 ||', 'stape', 'toleranța pe verticală, 0,2 mm')
 o('M05', LG, 'radacina(j) === radacina(i) || out[i]!.intra.includes(j) ||', 'radacina(j) === radacina(i) ||', 'stape', 'piesele care intră una în alta, lăsate să stea')
 o('M06', LG, 'stau.add(radacina(i)); schimbat = true; }', 'stau.add(radacina(i)); }', 'stape', 'sprijinul dintr-o singură trecere (turnul, citit de sus)')
-o('M07', LG, '        if (pe) out[i]!.staPe.push(j);', '        if (pe) { out[i]!.staPe.push(j); grup[radacina(i)] = radacina(j); }', 'stape', 'contactul leagă grupurile (bucățile)')
+o('M07', LG, '        if (pe) out[i]!.staPe.push(j);', '        if (pe) { out[i]!.staPe.push(j); out[i]!.prinsa.push(j); out[j]!.prinsa.push(i); }', 'stape', 'contactul socotit ca o prindere')
 o('M08', LG, '[...rel.m, ...rel.t, ...A.T.m]', '[...rel.m, ...rel.t]', 'stape', 'cheia ținerii de minte, fără verticală')
 o('M09', LG, 'if (cutii[i] && !stau.has(radacina(i)) && o.staPe.some(j => stau.has(radacina(j))))', 'if (cutii[i] && !stau.has(radacina(i)) && o.staPe.length)', 'stape', 'stă pe orice, și pe o piesă care plutește')
 # --- atelierul
