@@ -562,6 +562,30 @@ interfața, în felia următoare).
   oracol (nicio tăiere afară, nicio legătură peste gaură; înăuntru, cât fără zonă, în săgeata eșantionului simulatorului).
   Otrăvurile `test/otravuri/20.1f-2.py`: 18 / 18 prinse (Y07 după proba liniei pe latură), martorul scapă.
 
+## Forma în document (20.1↑f-3): câmpul `zona`
+
+Pe o finisare sau pe o degroșare (pe alt fel de operație, lucrarea refuză), câmpul opțional `zona`; lipsă înseamnă „tot”
+(programul de azi). Numărul schemei e **v45** (dat de sesiunea principală; pe ramură se scrie ca următorul după `main`, iar
+la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpusul de aur):
+
+| Câmp | Valori | Ce face |
+|---|---|---|
+| `fel` | `dreptunghi`, `vectori`, `contur` | felul zonei (§6) |
+| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (după matricea rădăcinii ei: zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
+| `noduri` | la `vectori`: 1–1 000 de noduri ale piesei, contururi închise (o cale deschisă, un relief sau un model: refuz) | zona par-impar |
+| `distanta` | la `contur`: lărgirea, mm, în [0, 1 000] | silueta lărgită |
+| `margine` | lipsă (freza rămâne în zonă), `centru`, `trece` | regula marginii |
+| `inJur` | lipsă (fundul, ca azi), `nivel`, `fata` | nivelul din jur |
+| `nivel` | cu `inJur: 'nivel'`: mm sub fața plăcii, în (0, 1 000] | nivelul scris |
+
+- **Silueta** (`contur`): la un model, celulele cu rețea; la un relief, celulele mai sus decât cea mai joasă (baza lui). Doar
+  pe o operație cu un singur model sau relief (două siluete suprapuse, citite par-impar, s-ar anula); altfel, refuz.
+- **Nivelul din jur:** celulele goale (la model, fără rețea; la relief, cele la baza lui) primesc în câmpul lucrării nivelul
+  ales (−nivel sau 0); freza coborâtă pe câmp nu trece atunci sub el nici deasupra golului, nici lângă el (cât raza frezei).
+  `fata` înseamnă „nu coborî lângă model”.
+- **Ușa** judecă forma câmpului (felul, valorile cerute de fel, marginile); lucrarea judecă restul (nodurile, felul operației,
+  silueta pe mai multe elemente).
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

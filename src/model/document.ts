@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 42;
+export const VERSIUNE_SCHEMA = 43;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -426,10 +426,33 @@ export type Operatie = {
    * orice direcție, pentru finisare, în mm; `unghi`, `margine` și `planZero` ca la finisare.
    */
   degrosare?: Degrosare;
+  /**
+   * Pe o finisare sau o degroșare (ADR 0350 §6, „Forma în document (20.1↑f-3)”): unde taie operația; lipsă = tot (ca înainte).
+   * Pe alt fel de operație, lucrarea o refuză.
+   */
+  zona?: ZonaOperatie;
   [cheie: string]: unknown;
 };
 export type Finisare = { unghi: number; nealiniat?: true; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
 export type Degrosare = { adaos: number; unghi: number; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
+/**
+ * Zona unei finisări sau degroșări (ADR 0350 §6, felia 20.1↑f-3): un dreptunghi în sistemul piesei (după matricea rădăcinii),
+ * contururile închise `noduri` ale piesei (par-impar) sau silueta modelului lărgită cu `distanta`; `margine` = regula marginii
+ * (lipsă: freza rămâne în zonă); `inJur` = nivelul din jurul modelului, unde câmpul e gol (lipsă: fundul, ca azi), cu `nivel`
+ * (mm sub fața plăcii) la `inJur: 'nivel'`.
+ */
+export type ZonaOperatie = {
+  fel: 'dreptunghi' | 'vectori' | 'contur';
+  x?: number; y?: number; w?: number; h?: number; unghi?: number;
+  noduri?: string[];
+  distanta?: number;
+  margine?: 'centru' | 'trece';
+  inJur?: 'nivel' | 'fata';
+  nivel?: number;
+  [cheie: string]: unknown;
+};
+/** ADR 0350, „Forma în document (20.1↑f-3)”: cele mai multe noduri ale unei zone „vectori”. */
+export const NODURI_ZONA_MAXIM = 1_000;
 /** ADR 0312 §2: marginea lui `finisare.planZero`, în mm (ca adâncimea unei operații). */
 export const PLAN_ZERO_MAXIM = 1_000;
 /** ADR 0313 §2: cel mai mare adaos al unei degroșări, în mm. */
@@ -610,7 +633,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 42; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 43; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

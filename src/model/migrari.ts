@@ -1042,6 +1042,28 @@ function v41v42(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v42 → v43 (ADR 0350, „Forma în document (20.1↑f-3)”; numărul v45, dat de sesiunea principală, e scris pe ramură ca următorul
+ * după `main` și se schimbă la unire: doar `DE_LA_ZONA` și cheia din tabel): zona finisării și degroșării schimbă doar numărul.
+ * Un v42 cu câmpul `zona` (necunoscut la v42) pe o operație nu e un v42 valid: migrarea îl refuză, ca să nu-l facă v43 pe tăcute.
+ */
+const DE_LA_ZONA = 42;
+function v42v43(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o) || !Object.hasOwn(o, 'zona')) continue;
+      return {
+        ok: false,
+        motiv: `operația v${DE_LA_ZONA} ${String(o['id'])} din piesa ${String(p['id'])} are deja \`zona\`, pe care v${DE_LA_ZONA + 1} o aduce: nu e un document v${DE_LA_ZONA} valid`,
+      };
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_ZONA + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1099,5 +1121,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   39: v39v40,
   40: v40v41,
   41: v41v42,
+  42: v42v43,
 };
 
