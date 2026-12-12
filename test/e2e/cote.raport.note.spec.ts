@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
 /**
  * Notele operațiilor și găurile numărate în raportul foilor (ADR 0332, răspunsul 3a; felia 10.4↑z-5), în browser: bifa „Cu
@@ -12,6 +12,12 @@ const raport = (page: Page) => page.getByTestId('dialog-raport');
 const bifa = (page: Page) => raport(page).locator('[data-raport="note"]');
 const foaie = (page: Page) => raport(page).locator('[data-raport-foaie]').first();
 const cod = (s: string): string => encodeURIComponent(s);
+
+async function clic(page: Page, p: { readonly x: number; readonly y: number }): Promise<void> {
+  const s = (await ecran(page, await vedere(page)))(p.x, p.y);
+  await page.mouse.move(s.x, s.y, { steps: 2 });
+  await page.mouse.click(s.x, s.y);
+}
 
 async function deschideRaportul(page: Page): Promise<void> {
   await page.locator('[data-actiune="import.svg"]').focus();
@@ -51,6 +57,26 @@ test.describe('în română', () => {
     await expect(foaie(page).locator('img')).toHaveAttribute('src', fara ?? '');
     await expect(foaie(page)).not.toHaveAttribute('data-cu-cote', /.*/);
     expect(erori).toEqual([]);
+  });
+
+  test('cu cotele bifate și notele nu: pe desen cotele, fără note', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('cncvs2.cote', JSON.stringify({ v: 1, raport: { cuCote: true } })); });
+    await page.goto('/');
+    await adauga(page, 'dreptunghi');
+    await page.locator('[data-unealta="cote"]').click();
+    await expect(page.getByTestId('strat-cote')).toHaveAttribute('data-fel', /.+/);
+    await clic(page, { x: 20, y: 80 });
+    await clic(page, { x: 120, y: 80 });
+    await clic(page, { x: 70, y: 100 });
+    await expect(page.locator('[data-testid="strat-cote"] > svg > g[data-cota]:not(.cota-noua)')).toHaveCount(1);
+    await page.locator('[data-unealta="selectie"]').click();
+    await deschideRaportul(page);
+    await expect(raport(page).locator('[data-raport="cote"]')).toBeChecked();
+    await expect(bifa(page)).not.toBeChecked();
+    await expect(foaie(page)).toHaveAttribute('data-cu-cote', '');
+    const src = (await foaie(page).locator('img').getAttribute('src')) ?? '';
+    expect(src).toContain(cod('<g id="COTE"'));
+    expect(src).not.toContain(cod('Exterior'));
   });
 
   test('pornită din Setări › Cotele › Raportul foilor', async ({ page }) => {
