@@ -3125,6 +3125,10 @@
       "ro": "Fanta din margine",
       "en": "The slot entering from the edge"
     },
+    "6a7dd847b14e8764": {
+      "ro": "Zona liberă așezată înaintea clicului dreapta al probei meniului",
+      "en": "The free zone settled before the menu test's right-click"
+    },
     "6a9a4829abeebf5a": {
       "ro": "Reparațiile recenziei 47662658644",
       "en": "The fixes from review 47662658644"
@@ -5996,6 +6000,10 @@
     "ce2abc46f6aaa52c": {
       "ro": "Utilizarea aplicației: fluxurile",
       "en": "App usage: the workflows"
+    },
+    "ce6a9b461bd430a1": {
+      "ro": "**Zona liberă așezată înaintea clicului dreapta al probei meniului** (doar probe; cerută de sesiunea principală, după încă o cădere a lui `atelier.potrivire.spec.ts:120`, în completul lui 3.Bc, 49012904624). Cauza, găsită: pe telefon, la ~230 ms după o selecție nouă, zona liberă se micșorează cu ~60 px (274,6 → 214,8), cât rulează animația `apare` a barei selecției; proba o măsura chiar după `adauga`, deci un punct ales „pe pânză” din zona veche ajungea sub bara de unelte sau sub un buton la clic. Panoul listei (deschis de la pornire, ca pe orice ecran) nu acoperă pânza. **Proba întâi:** cerința „aceeași zonă la alegerea punctului și la clic” cădea determinist pe codul de dinainte. **Reparația:** `zonaAsezata` (animațiile, apoi două măsurători egale la două cadre), folosită de `clicDreaptaPePanza`, care întoarce zona. Edge 42 / 42 și Chromium 42 / 42 (de câte trei ori, în paralel). **Otrăvurile:** 2 / 2 prinse (`test/otravuri/28.1f-3.py`).",
+      "en": "**The free zone settled before the menu test's right-click** (tests only; requested by the main session, after another failure of `atelier.potrivire.spec.ts:120` in the 3.Bc full run, 49012904624). The cause, found: on the phone, ~230 ms after a new selection the free zone shrinks by ~60 px (274.6 → 214.8) while the selection bar's `apare` animation runs; the test measured it right after `adauga`, so a point chosen “on the canvas” from the old zone ended up under the tool bar or a button at the click. The list panel (open from start, as on any screen) does not cover the canvas. **Test first:** the requirement “the same zone when the point is chosen and at the click” failed deterministically on the code before. **The fix:** `zonaAsezata` (animations, then two equal measurements two frames apart), used by `clicDreaptaPePanza`, which returns the zone. Edge 42 / 42 and Chromium 42 / 42 (three times each, in parallel). **Poisons:** 2 / 2 caught (`test/otravuri/28.1f-3.py`)."
     },
     "ce7948949fd67dcc": {
       "ro": "**„Toate foile” cu operațiile fiecărei foi, în fereastra exportului** (fără mașină; ADR 0291, „Implementarea 28.8↑q”; constatarea 18 a auditului, răspunsul 7a). Cu „Toate foile”, lista și fișele au capul fiecărei foi, cu operațiile ei, editabile; o piesă pusă pe mai multe foi (copia legată, plăcuțele din CSV) își are rândurile o dată, la prima ei foaie (`grupeFoi`), iar celelalte foi o spun; numerele ordinii pe foaie, „A mea” mută doar în foaie, riscurile cu numele foii; fiecare rând se socotește pe hârtie cu grosimea foii lui; Exportă scrie toate piesele; o greșeală pe altă foaie oprește doar „Toate foile”; Rezultatul, cu timpul pe operații al fiecărei foi. Cu „Foaia activă”, ca înainte. Programul fiecărei foi, cel exportat singur. **Probele:** `export.grupeFoi.test.ts` (3), `ordineExport.test.ts` (+2), `export.foi.test.ts` (rezumatul pe foi), `export.toateFoile.spec.ts` (6). **Otrăvurile:** `28.8q.py`, 17 / 17 (Q12, tragerea pe altă foaie, scăpase: o foaie cu un singur rând arăta la fel; proba trage acum al doilea rând al foii 2 pe foaia 1). Pornirea +0, totalul 921,1 / 1 000 (+1,7 kB).",

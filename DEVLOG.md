@@ -20822,6 +20822,21 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-12 — Felia 28.1↑f-3: zona liberă așezată înaintea clicului dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Proba a mai căzut o dată, după raportul tău, în completul lui 3.Bc (49012904624
+[…]). […] Felia: 28.1↑f-3, proba întâi, un singur commit raportat, cu porțile verzi.” **Started:** 12.12, 20:00.
+**Completed:** 12.12, 20:40.
+
+- **Cauza:** pe telefon, la ~230 ms după o selecție nouă, zona liberă se micșorează cu ~60 px (274,6 → 214,8), cât rulează
+  animația `apare` a barei selecției. Proba măsura zona chiar după `adauga`: un punct ales pe pânză din zona veche ajungea, la
+  clic, sub bara de unelte sau sub un buton (sonda: 46 din 166 de puncte nu mai erau pe pânză după o secundă). Panoul listei,
+  deschis de la pornire, nu acoperă pânza.
+- **Proba întâi:** „aceeași zonă la alegerea punctului și la clic”, căzută determinist pe codul de dinainte.
+- **Reparația, doar în probe:** `zonaAsezata` (animațiile, apoi două măsurători egale la două cadre), folosită de
+  `clicDreaptaPePanza`, care întoarce zona. Edge 42 / 42, Chromium 42 / 42.
+- **Otrăvurile** (`test/otravuri/28.1f-3.py`, într-o clonă): 2 / 2 prinse.
+
 ## 2026-12-12 — Felia 28.1↑f-2: clicul dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „o probă a lui 28.1↑f a căzut în completul stivei de deasupra (unirea 213, rularea
