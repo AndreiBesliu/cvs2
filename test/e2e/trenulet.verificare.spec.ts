@@ -29,6 +29,8 @@ const placa = (id: string, x: number, y: number, z: number) => ({ id, def: DEF_P
 const BINE = 'Verificare: nicio piesă nu plutește și niciuna nu intră în alta.';
 
 type Tinut = { id: string; x: number; y: number; z: number; rot: number; prins?: { de: string; alunec: number } };
+/** O cărămidă liberă, mutată cu (x, y, z) mm față de grilă: pe grilă, la (0, 0, 0), cărămida stă cu colțul la 0,1, 0,1. */
+const libera = (id: string, x: number, y: number, z: number) => ({ ...caramida(id, 0, 0, 0), liber: { m: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0.1 + x, 0.1 + y, z] } });
 
 async function deschide(page: Page, stocat?: unknown): Promise<void> {
   const { preview } = paginiPlanificator();
@@ -87,7 +89,7 @@ test('placa pe cărămidă e prinsă; cu o placă mai sus, plutește; cu o plac�
   // fără nicio piesă aleasă, nu e nimic de spus despre una
   await expect(page.locator('#at-m-stare')).toHaveCount(0);
   // pagina spune ce face verificarea
-  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă și nu e prinsă de nimic) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.');
+  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.');
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
   expect(await feluri(page)).toEqual(['prinsa']);
@@ -238,6 +240,64 @@ test('pe o tijă: axul intrat până la capăt își ține roata în grindă; gl
   await expect(rezumat(page)).toHaveText('Verificare: 2 piese plutesc.');
   // legătura din model a rămas: avertismentul nu schimbă nimic
   expect((await tinut(page))[1]!.prins).toMatchObject({ alunec: 32 });
+});
+
+test('stă pe alta, fără prindere (ADR 0346 §3): cărămida pusă pe vârful știfturilor nu plutește; are un semn neutru, fără văl', async ({ page }) => {
+  // a doua cărămidă, la o jumătate de știft pe x și pe y, cu fundul pe vârful știfturilor primei (11,5 mm): pereții ei cad pe
+  // știfturi, dar știfturile nu-i intră în locașuri, deci nu e prinsă
+  await deschide(page, { model: [caramida('a', 0, 0, 0), libera('b', 4, 4, 11.5)] });
+  await modelul(page);
+  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} stă pe alta liberă`]);
+  expect(await semne(page)).toEqual(['', 'stape']);
+  await expect(rezumat(page)).toHaveText(`${BINE} O piesă stă pe alta, fără prindere. Modelul e din 2 bucăți care nu se țin între ele.`);
+  await expect(rezumat(page)).toHaveClass('mic');
+  // în vedere, „stă pe” n-are nici văl, nici contur
+  expect(await culori(page)).toEqual(CURAT);
+  // semnul e neutru: nici culoarea atenției („plutește”), nici a pericolului
+  const semn = lista(page).nth(1).locator('.semn');
+  await expect(semn).toHaveText('stă pe alta');
+  await expect(semn).toHaveClass(/neutru/);
+  const fundalNeutru = await semn.evaluate((e) => getComputedStyle(e).backgroundColor);
+  await alege(page, 1);
+  await expect(stare(page)).toHaveText([`Stă pe ${CARAMIDA}, fără prindere.`]);
+  expect(await feluri(page)).toEqual(['stape']);
+  await expect(stare(page)).toHaveClass(['mic']);
+  // cea de jos nu stă pe nimic: e pe masă, neprinsă
+  await alege(page, 0);
+  await expect(stare(page)).toHaveText(['Nu e prinsă de alte piese.']);
+  // ridicată cu o placă, nu mai atinge nimic: plutește
+  await alege(page, 1);
+  await muta(page, 'z+');
+  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} plutește liberă`]);
+  // fundalul semnului „plutește” (al atenției) nu e al semnului neutru
+  expect(await lista(page).nth(1).locator('.semn').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(fundalNeutru);
+  await expect(stare(page)).toHaveText(['Plutește: nu stă pe masă și nu e prinsă de nimic.']);
+  await expect(rezumat(page)).toHaveText('Verificare: o piesă plutește.');
+  // pusă la loc, stă din nou; verificarea nu se ține în model
+  await muta(page, 'z-');
+  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} stă pe alta liberă`]);
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/stape|staPe|pluteste/);
+});
+
+test('stă pe o piesă care plutește: plutește și ea, iar rândul ei spune de ce; „stă pe” nu leagă bucățile', async ({ page }) => {
+  // b plutește cu o placă deasupra lui a; c stă pe vârful știfturilor lui b, la o jumătate de știft
+  await deschide(page, { model: [caramida('a', 0, 0, 0), libera('b', 4, 4, 14.7), libera('c', 8, 8, 26.2)] });
+  await modelul(page);
+  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} plutește liberă`, `${CARAMIDA} plutește liberă`]);
+  expect(await semne(page)).toEqual(['', 'pluteste', 'pluteste']);
+  await expect(rezumat(page)).toHaveText('Verificare: 2 piese plutesc.');
+  await alege(page, 2);
+  await expect(stare(page)).toHaveText(['Plutește: stă pe piese care nu ajung la masă.', `Stă pe ${CARAMIDA}, fără prindere.`]);
+  expect(await feluri(page)).toEqual(['pluteste', 'stape']);
+  // b coborâtă cu o placă, pe vârful știfturilor lui a: b stă; c a rămas cu o placă deasupra lui b, deci plutește
+  await alege(page, 1);
+  await muta(page, 'z-');
+  expect(await semne(page)).toEqual(['', 'stape', 'pluteste']);
+  // și c coborâtă cu o placă: toate trei stau, din aproape în aproape; trei bucăți
+  await alege(page, 2);
+  await muta(page, 'z-');
+  expect(await semne(page)).toEqual(['', 'stape', 'stape']);
+  await expect(rezumat(page)).toHaveText(`${BINE} 2 piese stau pe altele, fără prindere. Modelul e din 3 bucăți care nu se țin între ele.`);
 });
 
 test('un model ținut de dinainte se verifică la deschidere; verificarea nu se ține în model', async ({ page }) => {

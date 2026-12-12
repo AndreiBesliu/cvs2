@@ -4339,15 +4339,68 @@ var Lego = (function (glob: typeof globalThis) {
   type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string };
   /** Cat de aproape de masa trebuie sa ajunga o piesa ca sa stea pe ea (mm). */
   const PE_MASA = 0.05;
+  /** Cata arie trebuie sa aiba contactul ca o piesa sa stea pe alta (mm²): o muchie sau un colt nu tin nimic. */
+  const ARIE_PE = 1;
+  /** Fetele orizontale ale unei plase duse in lume cu T, cu fata in jos (`sus` = false) sau in sus: triunghiul in planul
+   *  xy (in sens trigonometric), cota lui si cutia lui. O fata e orizontala cand normala ei e la cel mult ~0,8° de verticala
+   *  si varfurile ei sunt la cel mult un sfert din PE_MASA unul de altul pe z. */
+  function feteOrizontale(tri: readonly Tri[], T: Transf, sus: boolean): Float64Array[] {
+    const out: Float64Array[] = [];
+    for (const t of tri) {
+      const [p, q, r] = t.map(v => aplicaTransf(T, v)) as [P3, P3, P3];
+      const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, n = Math.hypot(nx, ny, nz);
+      if (!(n > 1e-12) || (sus ? nz : -nz) < 0.9999 * n) continue;
+      const zl = Math.min(p[2], q[2], r[2]), zh = Math.max(p[2], q[2], r[2]);
+      if (zh - zl > PE_MASA / 4) continue;
+      // cu fata in jos, triunghiul se vede de sus in sens orar: intors, e in sens trigonometric
+      const [a, b] = sus ? [q, r] : [r, q];
+      out.push(Float64Array.of(p[0], p[1], a[0], a[1], b[0], b[1], (zl + zh) / 2,
+        Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1])));
+    }
+    return out;
+  }
+  /** Aria comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric): primul taiat cu fiecare latura a celui
+   *  de-al doilea (Sutherland–Hodgman), apoi aria poligonului ramas. */
+  function arieComuna(f: Float64Array, g: Float64Array): number {
+    let poli: number[] = [f[0]!, f[1]!, f[2]!, f[3]!, f[4]!, f[5]!];
+    for (let k = 0; k < 3 && poli.length >= 6; k++) {
+      const ax = g[2 * k]!, ay = g[2 * k + 1]!, bx = g[(2 * k + 2) % 6]!, by = g[(2 * k + 3) % 6]!, dx = bx - ax, dy = by - ay;
+      const parte = (x: number, y: number) => dx * (y - ay) - dy * (x - ax), nou: number[] = [];
+      for (let i = 0; i < poli.length; i += 2) {
+        const px = poli[i]!, py = poli[i + 1]!, qx = poli[(i + 2) % poli.length]!, qy = poli[(i + 3) % poli.length]!;
+        const sp = parte(px, py), sq = parte(qx, qy);
+        if (sp >= 0) nou.push(px, py);
+        if ((sp >= 0) !== (sq >= 0)) { const s = sp / (sp - sq); nou.push(px + s * (qx - px), py + s * (qy - py)); }
+      }
+      poli = nou;
+    }
+    let a = 0;
+    for (let i = 0; i < poli.length; i += 2) a += poli[i]! * poli[(i + 3) % poli.length]! - poli[(i + 2) % poli.length]! * poli[i + 1]!;
+    return Math.max(0, a / 2);
+  }
+  /** Prima piesa sta pe a doua: fetele ei cu fata in jos ating fete cu fata in sus ale celeilalte (la cel mult PE_MASA pe
+   *  verticala) pe o arie de cel putin ARIE_PE. Fetele se dau gata duse in lume (`feteOrizontale`). */
+  function stePe(jos: readonly Float64Array[], sus: readonly Float64Array[]): boolean {
+    let arie = 0;
+    for (const f of jos) for (const g of sus) {
+      if (Math.abs(f[6]! - g[6]!) > PE_MASA || f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
+      if ((arie += arieComuna(f, g)) >= ARIE_PE) return true;
+    }
+    return false;
+  }
   /**
-   * Verificarea modelului (ADR 0284, felia 3.Cg): pentru fiecare piesa, in ordinea listei, de care piese e prinsa
-   * (`prinsa`), in care intra (`intra`) si daca pluteste. Pluteste o piesa care nu sta jos si nu e prinsa, nici prin alte
-   * piese, de una care sta jos; „jos” e masa (z = 0) sau, cand nimic nu ajunge la ea, piesa cea mai de jos. `bucati`: cate
-   * grupuri de piese prinse intre ele are modelul. O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine
-   * minte ciocnirile judecate, dupa cheile celor doua piese si asezarea uneia fata de cealalta.
+   * Verificarea modelului (ADR 0284, felia 3.Cg; ADR 0346 §3, felia 3.Cg-2): pentru fiecare piesa, in ordinea listei, de
+   * care piese e prinsa (`prinsa`), in care intra (`intra`), pe care sta fara prindere (`staPe`) si daca pluteste. O piesa
+   * sta pe alta cand fata ei de jos atinge fata de sus a celeilalte pe o arie (`stePe`); se socoteste doar pentru piesele
+   * al caror grup nu sta jos (celelalte n-au nevoie de el). Pluteste o piesa care nu sta jos si nu e prinsa, nici prin alte
+   * piese, de una care sta jos, si nici nu sta, din aproape in aproape, pe una care sta jos; „jos” e masa (z = 0) sau, cand
+   * nimic nu ajunge la ea, piesa cea mai de jos. `bucati`: cate grupuri de piese prinse intre ele are modelul (o piesa care
+   * doar sta pe alta nu e legata de ea). O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine minte
+   * ciocnirile judecate, iar `memoPe` contactele, dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean }[]; bucati: number } {
-    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false }));
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[] }[]; bucati: number } {
+    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[] }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
     const grup = piese.map((_, i) => i), radacina = (i: number): number => (grup[i] === i ? i : (grup[i] = radacina(grup[i]!)));
@@ -4368,7 +4421,38 @@ var Lego = (function (glob: typeof globalThis) {
     const jos = new Map<number, number>();
     cutii.forEach((c, i) => { if (c) jos.set(radacina(i), Math.min(jos.get(radacina(i)) ?? Infinity, c[0][2])); });
     const masa = Math.max(0, Math.min(...jos.values()));
-    cutii.forEach((c, i) => { if (c) out[i]!.pluteste = jos.get(radacina(i))! > masa + PE_MASA; });
+    // grupurile care stau jos; o piesa a unui grup care nu sta jos poate sta pe alta, fara prindere (ADR 0346 §3)
+    const stau = new Set([...jos].filter(([, z]) => z <= masa + PE_MASA).map(([g]) => g));
+    const fete = new Map<string, Float64Array[]>(), feteDe = (k: number, sus: boolean) => {
+      const c = `${k}|${sus}`;
+      let f = fete.get(c);
+      if (!f) fete.set(c, f = feteOrizontale(piese[k]!.tri, piese[k]!.T, sus));
+      return f;
+    };
+    for (let i = 0; i < piese.length; i++) {
+      const ci = cutii[i];
+      if (!ci || stau.has(radacina(i))) continue;
+      for (let j = 0; j < piese.length; j++) {
+        const cj = cutii[j];
+        // pe o piesa din grupul ei, departe de ea sau in care intra nu poate sta: doua piese care intra una in alta au si
+        // fete dinauntrul plaselor (in lemn) una peste alta, care nu sunt un contact
+        if (!cj || radacina(j) === radacina(i) || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
+        const A = piese[i]!, B = piese[j]!, rel = compuneTransf(inversTransf(A.T), B.T);
+        // contactul tine de asezarea uneia fata de cealalta si de verticala (in sistemul primei piese)
+        const cheie = memoPe && A.cheie !== undefined && B.cheie !== undefined ? `${A.cheie}|${B.cheie}|${[...rel.m, ...rel.t, ...A.T.m].map(x => Math.round(x * 1e5) / 1e5 + 0).join(",")}` : null;
+        let pe = cheie ? memoPe!.get(cheie) : undefined;
+        if (pe === undefined) { pe = stePe(feteDe(i, false), feteDe(j, true)); if (cheie) memoPe!.set(cheie, pe); }
+        if (pe) out[i]!.staPe.push(j);
+      }
+    }
+    // din aproape in aproape: un grup cu o piesa care sta pe o piesa a unui grup care sta jos sta si el jos
+    for (let schimbat = true; schimbat;) {
+      schimbat = false;
+      out.forEach((o, i) => {
+        if (cutii[i] && !stau.has(radacina(i)) && o.staPe.some(j => stau.has(radacina(j)))) { stau.add(radacina(i)); schimbat = true; }
+      });
+    }
+    cutii.forEach((c, i) => { if (c) out[i]!.pluteste = !stau.has(radacina(i)); });
     return { piese: out, bucati: jos.size };
   }
 

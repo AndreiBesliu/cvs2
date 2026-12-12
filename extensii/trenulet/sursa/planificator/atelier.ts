@@ -2552,10 +2552,12 @@ var Atelier3D = (function () {
     const r = Lego.rezolvaModel(piese);
     return new Map(piese.map((p, i) => [p.id, r[i]!]));
   }
-  /** Ce spune verificarea despre o piesă din model: de cine e prinsă și în cine intră (id-urile lor) și dacă plutește. */
-  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean };
-  // ciocnirile judecate (motorul le ține minte după cele două piese și așezarea uneia față de cealaltă) și ultima verificare
-  const ciocniri = new Map<string, boolean>();
+  /** Ce spune verificarea despre o piesă din model: de cine e prinsă, în cine intră și pe cine stă fără prindere (id-urile
+   *  lor, ADR 0346 §3) și dacă plutește. */
+  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean; staPe: string[] };
+  // ciocnirile și contactele judecate (motorul le ține minte după cele două piese și așezarea uneia față de cealaltă) și
+  // ultima verificare
+  const ciocniri = new Map<string, boolean>(), contacte = new Map<string, boolean>();
   let verificat: { cheie: string; piese: Map<string, StareM>; bucati: number } | null = null;
   /** Verificarea modelului (ADR 0284, felia 3.Cg): pentru fiecare piesă, dacă e prinsă, dacă plutește sau dacă intră în alta.
    *  E un avertisment: nu schimbă nimic în model și nu se ține în el. Se reface doar când modelul s-a schimbat. */
@@ -2568,12 +2570,14 @@ var Atelier3D = (function () {
       if (c && a) piese.push({ id: m.id, T: a.T, tri: c.tri, prinderi: c.prinderi, cheie: JSON.stringify([m.def, paramMotor()]) });
     }
     if (ciocniri.size > 4000) ciocniri.clear();
-    const v = Lego.verificaModel(piese, ciocniri), id = (k: number) => piese[k]!.id;
-    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste }])), bucati: v.bucati };
+    if (contacte.size > 4000) contacte.clear();
+    const v = Lego.verificaModel(piese, ciocniri, contacte), id = (k: number) => piese[k]!.id;
+    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id) }])), bucati: v.bucati };
     return verificat;
   }
-  /** Semnul unei piese: „intra” (intră în alta), „pluteste” sau „”. Ciocnirea trece înaintea plutirii. */
-  const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : "");
+  /** Semnul unei piese: „intra” (intră în alta), „pluteste”, „stape” (stă pe alta fără prindere, ADR 0346 §3: un semn
+   *  neutru, doar în listă) sau „”. Ciocnirea trece înaintea plutirii, iar plutirea înaintea contactului. */
+  const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : st.staPe.length ? "stape" : "");
   /** Piesa rămâne unde e (cu transformarea T), fără legătură: pe grilă, dacă stă drept pe ea; altfel, liberă. */
   function lasaPeLoc(m: InModel, T: Transf) {
     const c = corpSigur(m.def), g = c && Lego.grilaDinTransf(c, T);
@@ -2654,7 +2658,8 @@ var Atelier3D = (function () {
       v3.grup.add(mesh);
       // avertismentul verificarii (ADR 0284, 3.Cg): aceeasi plasa, inca o data, in culoarea lui
       const semn = semnM(V.piese.get(m.id));
-      if (semn) {
+      // „stă pe” e neutru: în vedere n-are nici văl, nici contur
+      if (semn === "intra" || semn === "pluteste") {
         // un văl peste piesă (se vede oricare i-ar fi culoarea alături de contur)
         const val = new T.Mesh(c.geom, materialAvert(semn, false)!);
         val.applyMatrix4(new T.Matrix4().set(r[0]!, r[1]!, r[2]!, t[0], r[3]!, r[4]!, r[5]!, t[1], r[6]!, r[7]!, r[8]!, t[2], 0, 0, 0, 1));
@@ -2776,17 +2781,22 @@ var Atelier3D = (function () {
       const baza = felM === "prins" ? model.find(x => x.id === m.prins!.de) : undefined;
       if (baza && !st.prinsa.includes(baza.id)) stari += `<p class="avert" data-stare="desfacuta">${tr`Legată de ${titluM(baza)}, dar prinderea lor nu mai ține.`}</p>`;
       if (st.intra.length) stari += `<p class="avert rau" data-stare="intra">${tr`Intră în ${numeM(st.intra)}.`}</p>`;
-      if (st.pluteste) stari += `<p class="avert" data-stare="pluteste">${st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")}</p>`;
+      if (st.pluteste) stari += `<p class="avert" data-stare="pluteste">${st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : st.staPe.length ? tr("Plutește: stă pe piese care nu ajung la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")}</p>`;
       if (st.prinsa.length) stari += `<p class="mic" data-stare="prinsa">${tr`Prinsă de ${numeM(st.prinsa)}.`}</p>`;
-      else if (!st.intra.length && !st.pluteste) stari += `<p class="mic" data-stare="neprinsa">${tr("Nu e prinsă de alte piese.")}</p>`;
+      // stă pe alta, fără prindere (ADR 0346 §3): un rând liniștit, nu un avertisment
+      if (st.staPe.length) stari += `<p class="mic" data-stare="stape">${tr`Stă pe ${numeM(st.staPe)}, fără prindere.`}</p>`;
+      else if (!st.prinsa.length && !st.intra.length && !st.pluteste) stari += `<p class="mic" data-stare="neprinsa">${tr("Nu e prinsă de alte piese.")}</p>`;
     }
     // „20 de piese”, dar „19 piese”
     const cuDe = (n: number) => (n % 100 === 0 || n % 100 >= 20 ? tr`${n} de` : String(n));
     const lovite = model.filter(x => V.piese.get(x.id)?.intra.length).length, inAer = model.filter(x => V.piese.get(x.id)?.pluteste).length;
     const rele = [lovite ? tr`${cuDe(lovite)} piese intră una în alta` : "", inAer === 1 ? tr("o piesă plutește") : inAer ? tr`${cuDe(inAer)} piese plutesc` : ""].filter(Boolean);
+    // piesele care stau pe altele fără prindere (ADR 0346 §3) se spun lângă „nicio piesă nu plutește”
+    const pePiese = model.filter(x => semnM(V.piese.get(x.id)) === "stape").length;
+    const stauPe = pePiese === 1 ? tr("O piesă stă pe alta, fără prindere.") : pePiese ? tr`${cuDe(pePiese)} piese stau pe altele, fără prindere.` : "";
     const rezumat = model.length < 2 ? "" : `<p class="${rele.length ? "at-avert" : "mic"}" id="at-m-verificare">${rele.length ? tr`Verificare: ${rele.join(" · ")}.`
-      : tr("Verificare: nicio piesă nu plutește și niciuna nu intră în alta.") + " " + (V.bucati > 1 ? tr`Modelul e din ${cuDe(V.bucati)} bucăți care nu se țin între ele.` : tr("Toate piesele se țin între ele."))}</p>`;
-    const semnLista = (x: InModel) => { const f = semnM(V.piese.get(x.id)); return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : ""; };
+      : [tr("Verificare: nicio piesă nu plutește și niciuna nu intră în alta."), stauPe, V.bucati > 1 ? tr`Modelul e din ${cuDe(V.bucati)} bucăți care nu se țin între ele.` : tr("Toate piesele se țin între ele.")].filter(Boolean).join(" ")}</p>`;
+    const semnLista = (x: InModel) => { const f = semnM(V.piese.get(x.id)); return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : f === "stape" ? ` <span class="semn neutru">stă pe alta</span>` : ""; };
     // construcțiile (ADR 0284, 3.Ch): alegerea, numele (al omului: nu se traduce) și ce se face cu ele; piesele construcției,
     // pe rânduri (aceeași piesă se adună), cu filamentul și timpul de printat, la debitul imprimantei
     const ac = tineConstructia();
@@ -2839,7 +2849,7 @@ var Atelier3D = (function () {
     e.innerHTML = `<h2>Modelul</h2>
       ${blocC}
       ${blocGata}
-      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă și nu e prinsă de nimic) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.</p>
+      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.</p>
       <p class="mic">Ca să prinzi două piese între ele, alege una, apoi una dintre prinderile ei (un punct din vedere sau un număr de mai jos): piesa următoare se alipește acolo și rămâne legată de ea, deci o urmează când o muți.</p>
       <p class="mic">„Răstoarnă ↓” și „Răstoarnă →” culcă piesa câte un sfert de tură, spre față sau spre dreapta; cu „Rotește”, ajungi la orice așezare dreaptă. „Jumătăți de pas” mută câte o jumătate de știft și o jumătate de placă, pentru piesele Technic. O piesă răsturnată sau pusă între știfturi e „liberă”: nu mai ține de grilă, dar se mută la fel.</p>
       ${m ? `<div class="model-ales">
