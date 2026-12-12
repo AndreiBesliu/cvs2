@@ -4343,7 +4343,7 @@ var Lego = (function (glob: typeof globalThis) {
   const ARIE_PE = 1;
   /** Fetele orizontale ale unei plase duse in lume cu T, cu fata in jos (`sus` = false) sau in sus: triunghiul in planul
    *  xy (in sens trigonometric), cota lui si cutia lui. O fata e orizontala cand normala ei e la cel mult ~0,8° de verticala
-   *  si varfurile ei sunt la cel mult un sfert din PE_MASA unul de altul pe z. */
+   *  si varfurile ei sunt la cel mult un sfert din PE_MASA unul de altul pe z. Fetele vin in ordinea cotei (`laCota`). */
   function feteOrizontale(tri: readonly Tri[], T: Transf, sus: boolean): Float64Array[] {
     const out: Float64Array[] = [];
     for (const t of tri) {
@@ -4358,11 +4358,17 @@ var Lego = (function (glob: typeof globalThis) {
       out.push(Float64Array.of(p[0], p[1], a[0], a[1], b[0], b[1], (zl + zh) / 2,
         Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1])));
     }
-    return out;
+    return out.sort((a, b) => a[6]! - b[6]!);
   }
-  /** Aria comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric): primul taiat cu fiecare latura a celui
-   *  de-al doilea (Sutherland–Hodgman), apoi aria poligonului ramas. */
-  function arieComuna(f: Float64Array, g: Float64Array): number {
+  /** Prima fata (in ordinea cotei, ca din `feteOrizontale`) aflata cel putin la cota z. */
+  function laCota(fete: readonly Float64Array[], z: number): number {
+    let a = 0, b = fete.length;
+    while (a < b) { const m = (a + b) >> 1; if (fete[m]![6]! < z) a = m + 1; else b = m; }
+    return a;
+  }
+  /** Partea comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric): primul taiat cu fiecare latura a celui
+   *  de-al doilea (Sutherland–Hodgman), ca poligon (x, y, x, y…; gol sau mai putin de trei varfuri: nimic comun). */
+  function poligonComun(f: Float64Array, g: Float64Array): number[] {
     let poli: number[] = [f[0]!, f[1]!, f[2]!, f[3]!, f[4]!, f[5]!];
     for (let k = 0; k < 3 && poli.length >= 6; k++) {
       const ax = g[2 * k]!, ay = g[2 * k + 1]!, bx = g[(2 * k + 2) % 6]!, by = g[(2 * k + 3) % 6]!, dx = bx - ax, dy = by - ay;
@@ -4375,32 +4381,107 @@ var Lego = (function (glob: typeof globalThis) {
       }
       poli = nou;
     }
+    return poli;
+  }
+  /** Aria unui poligon din planul xy (x, y, x, y…), in sens trigonometric; altfel, 0. */
+  function ariePoligon(poli: readonly number[]): number {
     let a = 0;
     for (let i = 0; i < poli.length; i += 2) a += poli[i]! * poli[(i + 3) % poli.length]! - poli[(i + 2) % poli.length]! * poli[i + 1]!;
     return Math.max(0, a / 2);
   }
+  /** Aria comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric). */
+  const arieComuna = (f: Float64Array, g: Float64Array) => ariePoligon(poligonComun(f, g));
   /** Prima piesa sta pe a doua: fetele ei cu fata in jos ating fete cu fata in sus ale celeilalte (la cel mult PE_MASA pe
    *  verticala) pe o arie de cel putin ARIE_PE. Fetele se dau gata duse in lume (`feteOrizontale`). */
   function stePe(jos: readonly Float64Array[], sus: readonly Float64Array[]): boolean {
     let arie = 0;
-    for (const f of jos) for (const g of sus) {
-      if (Math.abs(f[6]! - g[6]!) > PE_MASA || f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
+    for (const f of jos) for (let k = laCota(sus, f[6]! - PE_MASA); k < sus.length && sus[k]![6]! <= f[6]! + PE_MASA; k++) {
+      const g = sus[k]!;
+      if (f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
       if ((arie += arieComuna(f, g)) >= ARIE_PE) return true;
     }
     return false;
   }
+  /** Sprijinul unei piese pe alta, vazut de sus: invelitoarea convexa a partilor comune (cu arie) dintre fetele ei cu fata in
+   *  jos si fetele celeilalte cu fata in sus, la cel mult PE_MASA pe verticala (x, y, x, y…, in sens trigonometric). */
+  function sprijinPe(jos: readonly Float64Array[], sus: readonly Float64Array[]): number[] {
+    const puncte: number[] = [];
+    for (const f of jos) for (let k = laCota(sus, f[6]! - PE_MASA); k < sus.length && sus[k]![6]! <= f[6]! + PE_MASA; k++) {
+      const g = sus[k]!;
+      if (f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
+      const poli = poligonComun(f, g);
+      if (ariePoligon(poli) > 0) for (const x of poli) puncte.push(x);
+    }
+    return invelitoare(puncte).flat();
+  }
+  const centrePlase = new WeakMap<readonly Tri[], { v: number; c: P3 }>();
+  /** Volumul si centrul de greutate al unei plase inchise, in sistemul ei (ADR 0347): tetraedrele din origine, cu semn (o
+   *  plasa intoarsa da acelasi centru). Corpurile care se suprapun intr-o plasa se socotesc fiecare (suprapunerile sunt mici).
+   *  Fara volum (o plasa deschisa sau plata), volumul e 0. */
+  function centruPlasa(tri: readonly Tri[]): { v: number; c: P3 } {
+    let r = centrePlase.get(tri);
+    if (r) return r;
+    let v = 0, x = 0, y = 0, z = 0;
+    for (const [p, q, s] of tri) {
+      const d = (p[0] * (q[1] * s[2] - q[2] * s[1]) - p[1] * (q[0] * s[2] - q[2] * s[0]) + p[2] * (q[0] * s[1] - q[1] * s[0])) / 6;
+      v += d; x += d * (p[0] + q[0] + s[0]) / 4; y += d * (p[1] + q[1] + s[1]) / 4; z += d * (p[2] + q[2] + s[2]) / 4;
+    }
+    r = Math.abs(v) > 1e-9 ? { v: Math.abs(v), c: [x / v, y / v, z / v] } : { v: 0, c: [0, 0, 0] };
+    centrePlase.set(tri, r);
+    return r;
+  }
+  const crucis = (o: readonly number[], a: readonly number[], b: readonly number[]) => (a[0]! - o[0]!) * (b[1]! - o[1]!) - (a[1]! - o[1]!) * (b[0]! - o[0]!);
+  /** Invelitoarea convexa a unor puncte din plan (x, y, x, y…), in sens trigonometric (lantul monoton al lui Andrew); cu
+   *  toate punctele pe o dreapta, capetele ei; cu un singur punct, el. */
+  function invelitoare(puncte: readonly number[]): [number, number][] {
+    const p: [number, number][] = [];
+    for (let i = 0; i + 1 < puncte.length; i += 2) p.push([puncte[i]!, puncte[i + 1]!]);
+    if (p.length < 2) return p;
+    p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const inv: [number, number][] = [];
+    for (const parte of [p, [...p].reverse()]) {
+      const k0 = inv.length;
+      for (const q of parte) {
+        while (inv.length >= k0 + 2 && crucis(inv[inv.length - 2]!, inv[inv.length - 1]!, q) <= 0) inv.pop();
+        inv.push(q);
+      }
+      inv.pop();
+    }
+    return inv.length ? inv : [p[0]!];
+  }
+  /** Cat iese punctul (x, y) din invelitoarea convexa a unor puncte din plan (x, y, x, y…): 0 inauntru sau pe margine,
+   *  altfel distanta pana la ea. Fara puncte, Infinity. */
+  function inafaraInvelitoare(puncte: readonly number[], x: number, y: number): number {
+    const inv = invelitoare(puncte);
+    if (!inv.length) return Infinity;
+    const dSeg = (a: [number, number], b: [number, number]) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+      return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+    };
+    if (inv.length < 3) return dSeg(inv[0]!, inv[inv.length - 1]!);
+    let inauntru = true, d = Infinity;
+    for (let i = 0; i < inv.length; i++) {
+      const a = inv[i]!, b = inv[(i + 1) % inv.length]!;
+      if (crucis(a, b, [x, y]) < 0) inauntru = false;
+      d = Math.min(d, dSeg(a, b));
+    }
+    return inauntru ? 0 : d;
+  }
   /**
-   * Verificarea modelului (ADR 0284, felia 3.Cg; ADR 0346 §3, felia 3.Cg-2): pentru fiecare piesa, in ordinea listei, de
+   * Verificarea modelului (ADR 0284, felia 3.Cg; ADR 0346 §3, felia 3.Cg-2; ADR 0347, felia 3.Cg-3): pentru fiecare piesa, in ordinea listei, de
    * care piese e prinsa (`prinsa`), in care intra (`intra`), pe care sta fara prindere (`staPe`) si daca pluteste. O piesa
    * sta pe alta cand fata ei de jos atinge fata de sus a celeilalte pe o arie (`stePe`); se socoteste doar pentru piesele
    * al caror grup nu sta jos (celelalte n-au nevoie de el). Pluteste o piesa care nu sta jos si nu e prinsa, nici prin alte
    * piese, de una care sta jos, si nici nu sta, din aproape in aproape, pe una care sta jos; „jos” e masa (z = 0) sau, cand
    * nimic nu ajunge la ea, piesa cea mai de jos. `bucati`: cate grupuri de piese prinse intre ele are modelul (o piesa care
-   * doar sta pe alta nu e legata de ea). O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine minte
-   * ciocnirile judecate, iar `memoPe` contactele, dupa cheile celor doua piese si asezarea lor.
+   * doar sta pe alta nu e legata de ea). Ar cadea (`cade`, ADR 0347) piesele unui grup care nu sta pe masa, ci doar pe alte
+   * piese, cand centrul lui de greutate, vazut de sus, iese cu mai mult de PE_MASA din invelitoarea convexa a contactelor
+   * lui; fiecare grup e judecat singur, fara ce sta pe el. O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine minte
+   * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
+   * piese), dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[] }[]; bucati: number } {
-    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[] }));
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean }[]; bucati: number } {
+    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
     const grup = piese.map((_, i) => i), radacina = (i: number): number => (grup[i] === i ? i : (grup[i] = radacina(grup[i]!)));
@@ -4422,7 +4503,12 @@ var Lego = (function (glob: typeof globalThis) {
     cutii.forEach((c, i) => { if (c) jos.set(radacina(i), Math.min(jos.get(radacina(i)) ?? Infinity, c[0][2])); });
     const masa = Math.max(0, Math.min(...jos.values()));
     // grupurile care stau jos; o piesa a unui grup care nu sta jos poate sta pe alta, fara prindere (ADR 0346 §3)
-    const stau = new Set([...jos].filter(([, z]) => z <= masa + PE_MASA).map(([g]) => g));
+    const stau = new Set([...jos].filter(([, z]) => z <= masa + PE_MASA).map(([g]) => g)), peMasa = new Set(stau);
+    // contactul tine de asezarea uneia fata de cealalta si de verticala (in sistemul primei piese)
+    const cheiePe = (i: number, j: number) => {
+      const A = piese[i]!, B = piese[j]!, rel = compuneTransf(inversTransf(A.T), B.T);
+      return A.cheie !== undefined && B.cheie !== undefined ? `${A.cheie}|${B.cheie}|${[...rel.m, ...rel.t, ...A.T.m].map(x => Math.round(x * 1e5) / 1e5 + 0).join(",")}` : null;
+    };
     const fete = new Map<string, Float64Array[]>(), feteDe = (k: number, sus: boolean) => {
       const c = `${k}|${sus}`;
       let f = fete.get(c);
@@ -4437,9 +4523,7 @@ var Lego = (function (glob: typeof globalThis) {
         // pe o piesa din grupul ei, departe de ea sau in care intra nu poate sta: doua piese care intra una in alta au si
         // fete dinauntrul plaselor (in lemn) una peste alta, care nu sunt un contact
         if (!cj || radacina(j) === radacina(i) || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
-        const A = piese[i]!, B = piese[j]!, rel = compuneTransf(inversTransf(A.T), B.T);
-        // contactul tine de asezarea uneia fata de cealalta si de verticala (in sistemul primei piese)
-        const cheie = memoPe && A.cheie !== undefined && B.cheie !== undefined ? `${A.cheie}|${B.cheie}|${[...rel.m, ...rel.t, ...A.T.m].map(x => Math.round(x * 1e5) / 1e5 + 0).join(",")}` : null;
+        const cheie = memoPe ? cheiePe(i, j) : null;
         let pe = cheie ? memoPe!.get(cheie) : undefined;
         if (pe === undefined) { pe = stePe(feteDe(i, false), feteDe(j, true)); if (cheie) memoPe!.set(cheie, pe); }
         if (pe) out[i]!.staPe.push(j);
@@ -4453,6 +4537,30 @@ var Lego = (function (glob: typeof globalThis) {
       });
     }
     cutii.forEach((c, i) => { if (c) out[i]!.pluteste = !stau.has(radacina(i)); });
+    // ar cadea (ADR 0347): un grup care sta jos doar prin piesele pe care sta, judecat singur: centrul lui de greutate (al
+    // lemnului, din plase), vazut de sus, fata de invelitoarea contactelor lui
+    for (const g of stau) {
+      if (peMasa.has(g)) continue;
+      const membri = piese.map((_, i) => i).filter(i => cutii[i] && radacina(i) === g), puncte: number[] = [];
+      let V = 0, X = 0, Y = 0;
+      for (const i of membri) {
+        const { v, c } = centruPlasa(piese[i]!.tri), w = aplicaTransf(piese[i]!.T, c);
+        V += v; X += v * w[0]; Y += v * w[1];
+        // sprijinul pe fiecare piesa, tinut minte fata de locul piesei de deasupra (cheia ii are rotatia, deci doar mutarea difera)
+        const [tx, ty] = piese[i]!.T.t;
+        for (const j of out[i]!.staPe) {
+          const cheie = memoSprijin ? cheiePe(i, j) : null;
+          let sp = cheie ? memoSprijin!.get(cheie) : undefined;
+          if (!sp) {
+            const lume = sprijinPe(feteDe(i, false), feteDe(j, true));
+            sp = lume.map((x, k) => x - (k % 2 ? ty : tx));
+            if (cheie) memoSprijin!.set(cheie, sp);
+          }
+          sp.forEach((x, k) => puncte.push(x + (k % 2 ? ty : tx)));
+        }
+      }
+      if (V > 0 && puncte.length && inafaraInvelitoare(puncte, X / V, Y / V) > PE_MASA) for (const i of membri) out[i]!.cade = true;
+    }
     return { piese: out, bucati: jos.size };
   }
 

@@ -734,7 +734,7 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
 - **Marcajul nostru:** un obiect făcut de server poartă `metadata.cncvs2` (îl pune portul adevărat, 29.A↑b-3, pe produse,
   prețuri și cupoane) și nu e niciodată „străin”; o salvare căzută la jumătate rămâne „de reluat”, nu o diferență.
 - **„Lasă”** (acțiunea `lasa-diferenta`, cu `abonamente.administreaza` și audit): copia rămâne, marcată; o schimbare nouă a
-  obiectului în Stripe o arată din nou. **„Ia-l în catalog”** vine în felia următoare (29.A↑f-8).
+  obiectului în Stripe o arată din nou. **„Ia-l în catalog”** vine în felia următoare (29.A↑f-8, mai jos).
 - **Unde se vede:** în fila Abonamente, sub starea legăturii cu Stripe, nu în Diagnoza: diferențele se socotesc față de
   catalog, pe care îl citesc doar cei cu `abonamente.administreaza`, iar acolo vor sta și butoanele care schimbă catalogul.
   E o abatere de la textul §G 23 („apare în Diagnoza”), luată cu recomandarea liniei; la owner.
@@ -742,3 +742,24 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   `product.created`, `product.updated`, `product.deleted`, `price.created`, `price.updated`, `price.deleted`,
   `coupon.created`, `coupon.updated`, `coupon.deleted`.
 
+## Implementarea (29.A↑f-8, 12.12)
+
+- **„Ia-l în catalog”** (§G 23), doar pentru un **preț străin**: un preț activ, făcut de mână în Stripe pe produsul unui nivel,
+  lunar sau anual, în euro, cu suma în marginile catalogului (`preluare`, `shared/abonamenteDiferente.ts`). Devine prețul
+  nivelului pe perioada lui. Acțiunea nouă `ia-diferenta` (`{ id, vazuta }`, cu `abonamente.administreaza`) judecă din nou
+  diferența pe server, pe copia ținută și pe catalogul din bază (una lăsată sau care nu mai e diferență se refuză, cu
+  motivul), apoi trece prin scrierea catalogului: versiunea văzută, rezervarea, istoricul și auditul (`abonamente.catalog`, cu
+  `preluat`). Pregătirea primește prețul luat: îl ține pe locul și suma lui și arhivează prețul de până acum în Stripe, fără
+  să facă un preț nou (abonații prețului vechi rămân pe el, ca la orice schimbare de preț, Q8 a). Fără Stripe, catalogul ține
+  prețul luat, iar arhivarea rămâne „de reluat”, ca orice pas.
+- **Ce nu se ia:** un preț în altă monedă, cu alt interval (sau o plată unică), cu suma din afara marginilor, pe un nivel
+  scos din catalog, își spune motivul lângă rând. **Cuponul străin** nu se ia: în catalog o reducere are un cod promoțional
+  al nostru și condiții pe care cuponul nu le spune toate; se scrie ca reducere, de mână, apoi „Lasă”. **Un preț, un produs
+  sau un cupon al nostru oprit în Stripe** nu se „ia” (catalogul ar pierde un nivel sau o reducere): se reface schimbând
+  catalogul (o sumă nouă face un preț nou). **Hotărât de owner pe 12.12** („mergem cu recomandarile tale”, transmis de
+  sesiunea principală): cuponul străin nu intră în catalog, rămâne doar cu „Lasă”, ca un obiect al nostru oprit în Stripe,
+  care se reface din catalog.
+- **În fila Abonamente:** butonul „Ia-l în catalog” pe rândul prețului, apoi o confirmare care spune ce se schimbă („Prețul
+  lunar al nivelului pro devine 24,90 EUR… Prețul de acum se arhivează în Stripe; abonații de acum rămân pe prețul lor”),
+  apoi mesajul salvării și catalogul citit din nou. E oprit cât formularul are schimbări nesalvate (citirea de după l-ar
+  înlocui).
