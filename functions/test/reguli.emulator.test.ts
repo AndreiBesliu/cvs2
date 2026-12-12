@@ -86,6 +86,11 @@ before(async () => {
     await setDoc(doc(db, 'stripeObiecte/price_1'), { fel: 'pret', activ: true, la: 1 });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
+    // Proiectele în cont (ADR 0371, felia 15.C↑e-1): un proiect, un fișier verificat, o urcare, spațiul folosit.
+    await setDoc(doc(db, 'conturi/om/proiecte/p1'), { nume: 'Raft', versiune: 1, versiuni: [] });
+    await setDoc(doc(db, `conturi/om/fisiereProiecte/${'a'.repeat(64)}`), { marime: 10, parti: 1, prefix: 'proiecte/om/u1/x' });
+    await setDoc(doc(db, 'conturi/om/urcariProiecte/u1'), { proiect: 'p1', vazuta: 1, nevoie: 10, trimis: 0 });
+    await setDoc(doc(db, 'conturi/om/sincron/proiecte'), { folosit: 10, numar: 1 });
     await setDoc(doc(db, 'setari/conturi'), { zileOffline: 7 });
     await setDoc(doc(db, 'setari/raspunsuriRapide'), { schema: 1, lista: [{ eticheta: 'Am primit', ro: 'Ne uităm.', en: '' }], versiune: 1 });
     await setDoc(doc(db, `roluri/${CONT_CIT}`), { nume: 'Conturi: citește', permisiuni: ['conturi.citeste'] });
@@ -423,6 +428,22 @@ test('setările aplicației din cont (ADR 0330, felia 10.4↑g): nimeni din clie
     await assertFails(setDoc(doc(ca(uid), 'conturi/om/preferinte/cote'), { versiune: 2, json: '{}' }));
     await assertFails(updateDoc(doc(ca(uid), 'conturi/om/preferinte/cote'), { json: '{}' }));
     await assertFails(deleteDoc(doc(ca(uid), 'conturi/om/preferinte/cote')));
+  }
+});
+
+test('proiectele din cont (ADR 0371, felia 15.C↑e-1): nimeni din client nu le citește și nu le scrie, nici omul contului, nici owner-ul: doar callable-ul', async () => {
+  const sha = 'a'.repeat(64);
+  for (const uid of [null, 'om', 'sup', 'ccit', 'cadm', 'tot', 'own']) {
+    for (const c of ['conturi/om/proiecte', 'conturi/om/fisiereProiecte', 'conturi/om/urcariProiecte']) await assertFails(getDocs(collection(ca(uid), c)));
+    for (const d of ['conturi/om/proiecte/p1', `conturi/om/fisiereProiecte/${sha}`, 'conturi/om/urcariProiecte/u1', 'conturi/om/sincron/proiecte']) {
+      await assertFails(getDoc(doc(ca(uid), d)));
+      await assertFails(updateDoc(doc(ca(uid), d), { versiune: 9 }));
+      await assertFails(deleteDoc(doc(ca(uid), d)));
+    }
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/proiecte/p2'), { nume: 'Al doilea', versiune: 1 }));
+    await assertFails(setDoc(doc(ca(uid), `conturi/om/fisiereProiecte/${'b'.repeat(64)}`), { marime: 1, parti: 1 }));
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/urcariProiecte/u2'), { proiect: 'p1', nevoie: 0 }));
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/sincron/proiecte'), { folosit: 0 }));
   }
 });
 

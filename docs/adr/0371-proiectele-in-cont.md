@@ -1,9 +1,9 @@
 # ADR 0371: Proiectele în cont și fluxul telefonului
 
-**Starea:** propus pe 30.11.2026 de sesiunea principală (linia Proiectelor, felia 15.C↑e), după răspunsul 4a al
+**Starea:** acceptat pe 12.12.2026, cu recomandările 1a–7a („mergem cu recomandarile tale si la cele vechi”, owner-ul, în
+sesiunea principală). Propus pe 30.11.2026 de sesiunea principală (linia Proiectelor, felia 15.C↑e), după răspunsul 4a al
 owner-ului la ADR 0370 („Imediat după”: proiectele în cont vin după feliile a–c, pe aceeași linie, cu ADR-ul și
-întrebările lor). **Nicio felie nu pornește fără răspunsurile owner-ului; întrebările sunt la capăt, cu recomandarea în
-față.**
+întrebările lor). Implementarea: mai jos, după întrebări.
 
 ## Problema
 
@@ -163,3 +163,38 @@ plus traficul. Funcțiile, la volumul unui atelier, sub pragul gratuit.
 7. **Personalul vede proiectele clienților din cont?**
    a) (recomandat) nu; suportul primește un proiect doar atașat unei raportări;
    b) da, cu o permisiune nouă, scrisă în audit la fiecare citire.
+
+## Implementarea (15.C↑e-1, 12.12.2026)
+
+Serverul din tabelul feliilor s-a împărțit în două: **15.C↑e-1**, callable-ul `proiecte` (lista, urcarea și coborârea,
+versiunile, plafoanele), și **15.C↑e-2**, coșul din cont și curățarea de noapte. Feliile de după se mută cu un număr:
+fereastra „Proiectele” e e-3, versiunile din cont, `/admin` și nota de confidențialitate e-4, telefonul e-5, salvarea
+singură e-6 (dacă owner-ul o vrea). Contractul e `shared/proiecteCont.ts`, serverul
+`functions/src/proiecte/actiuni.ts`, probele `functions/test/proiecte.emulator.test.ts` (emulatoarele Firestore și Storage)
+și cele ale regulilor (`reguli.emulator.test.ts`, `reguli.storage.emulator.test.ts`).
+
+- **Fișierele contului.** O versiune e scheletul ei (arhiva `.cvs2` fără resurse) și resursele numite de manifest. Scheletul
+  și resursele sunt fișiere ale contului, după amprenta SHA-256, ținute o singură dată (`conturi/{uid}/fisiereProiecte/{sha}`,
+  cu prefixul părților lor din Storage). Un fișier deja în cont nu se mai urcă: `incepe` spune ce lipsește.
+- **Dalele.** Reliefurile se țin ca dale de 256 × 256, câte o resursă pe dală: o versiune poate numi zeci de mii de fișiere
+  mici. De aceea un fișier se taie în părți de cel mult 4 MiB, iar o cerere (`trimite`, `descarca`) duce cel mult 6 MiB din
+  părțile mai multor fișiere; iar lista unei versiuni stă în Storage (`proiecte/{uid}/liste/{urcare}.json`), nu în
+  Firestore (un document are cel mult 1 MiB).
+- **Verificarea.** Un fișier dintr-o singură parte se verifică la `trimite` (amprenta octeților primiți); unul din mai multe,
+  la `incheie`, citind părțile la rând; scheletul trebuie să înceapă ca o arhivă ZIP. O urcare primește cel mult de două ori
+  octeții care îi lipseau (o reîncercare întreagă) și expiră după o zi.
+- **Spațiul.** Folosit = octeții fișierelor verificate ale contului. Se judecă înaintea scrierii, la `incepe` și la
+  `incheie`; un fișier nou îl crește o singură dată, când se pune în cont. Două urcări deodată pot trece de plafon cu cel mult
+  una dintre ele. Plafonul e `setari/conturi.spatiuProiecteMb` (10–100 000; lipsă: 500); fila Setări îl primește în e-4.
+  Spațiul unei versiuni scoase (din cele 10 păstrate) se întoarce la curățarea de noapte, ca în §2: `incheie` pune
+  `deMaturat` pe cont.
+- **Versiunea văzută.** `incepe` și `incheie` judecă amândouă versiunea văzută; o versiune pusă între timp din alt browser e
+  un conflict (cu numărul și ora celei din cont), fără nicio scriere a versiunii.
+- **Pentru curățarea de noapte (e-2).** Un fișier se mai folosește dacă îl numește lista unei versiuni păstrate (`lista`, pe
+  fiecare versiune: id-ul urcării care a pus-o) sau a unei urcări neexpirate. Curățarea le citește într-un instantaneu
+  (o tranzacție doar de citire), iar fiecare urcare începută crește `nrUrcari`: dacă numărul s-a schimbat de la instantaneu,
+  curățarea lasă contul pe noaptea următoare (o urcare nouă poate numi un fișier pe care instantaneul nu-l vede folosit).
+
+**Mărimea:** doar serverul (o funcție nouă, `proiecte`, `europe-central2`, App Check, 1 GiB, 300 s); editorul și pornirea,
+neschimbate. Interfața vine în e-3.
+
