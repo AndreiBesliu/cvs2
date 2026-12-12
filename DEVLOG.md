@@ -20883,3 +20883,13 @@ principale.
 - **Atelierul:** „Redenumește” cu câmpul „Numele” (Enter, „Gata”, Escape), ↑ și ↓ oprite la capete (ro, en).
 - Probele întâi (+4 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Yd-2.py`, 23 / 23; ancora A04 din
   `3.Yd.py`, lungită. Easy 3Draw 18.74.0; aplicația, neschimbată.
+
+## 2026-12-12 — Sesiunea principală: 3.Bf, cutiile barei, mai strânse (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi”.
+**Started:** 12.12, 19:05. **Completed:** 12.12, 19:55.
+
+- Propunerea din 30.11 (`88692e66`), refăcută peste `main`: butoanele extensiei de 36 px la orice lățime, extensia pe două
+  rânduri aproape egale, insula cât ele (40rem; 54rem cu densitatea mare; la fel în Atelier). Numele lui Lipire și Grilă din
+  bară, scoase: din 28.1↑e stau pe planșă.
+- Proba întâi, `bara.strans.spec.ts` (4, roșii pe `main`); probele barei și ale Atelierului 131 / 131; otrăvurile 5 / 5.
