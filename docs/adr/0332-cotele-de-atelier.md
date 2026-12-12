@@ -113,7 +113,8 @@ contur închis numai din arce, cu același centru și aceeași rază; tăierea l
 `gauriFoaie` (`src/model/gauriNumarate.ts`).
 
 Probele: `test/unit/gauri.numarate.test.ts` (4, pe hârtie) și `test/e2e/gauri.numarate.spec.ts` (3). Otrăvurile:
-`test/otravuri/10.4z2.py`.
+`test/otravuri/10.4z2.py`, 9 / 9 (H05, cel mai din stânga la aceeași înălțime, scăpase cât proba punea cercul din stânga
+primul; prinsă cu ordinea întoarsă).
 
 ## Mărimea
 
