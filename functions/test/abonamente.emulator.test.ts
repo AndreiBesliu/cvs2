@@ -75,6 +75,7 @@ class StripeFals implements PortStripe {
     return { cupon: `cupon${k}`, cod: `promo_${k}` };
   }
   async codActiv(cod: string, activ: boolean, cheie: string) { this.pas(`cod ${cod} ${activ}`, cheie); }
+  async cuponAbonament(abonament: string, cupon: string | null, cheie: string) { this.pas(`cupon-abonament ${abonament} ${cupon ?? '-'}`, cheie); }
 }
 
 beforeEach(async () => {
@@ -121,7 +122,7 @@ test('cine poate: fără om, fără permisiune, cerere greșită: refuzat, făr�
   assert.equal(await cod(scrie('own', { ...CATALOG_PORNIRE, niveluri: [{ ...CATALOG_PORNIRE.niveluri[0]!, id: 'X' }] }, 0, null)), 'invalid-argument');
   assert.equal((await db.doc('abonamente/catalog').get()).exists, false);
   assert.equal((await db.collection(COLECTIE_AUDIT).get()).size, 0);
-  assert.deepEqual(await citeste('ven'), { ok: true, catalog: null, abonati: {}, stripe: 'fara-stripe', istoric: [] });
+  assert.deepEqual(await citeste('ven'), { ok: true, catalog: null, abonati: {}, stripe: 'fara-stripe', istoric: [], diferente: [] });
 });
 
 test('primul catalog, dus în Stripe: produsele, prețurile, id-urile în catalog, istoricul și auditul; cheile din conținut', async () => {

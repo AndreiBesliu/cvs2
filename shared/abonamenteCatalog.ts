@@ -1,5 +1,7 @@
 import { catalogCurat, problemeCatalog, PERIOADE, type Catalog, type Nivel, type Perioada, type ProblemaCatalog, type Reducere } from './abonamente.ts';
 import type { Capabilitate } from './capabilitati.ts';
+import { RE_NIVEL } from './conturi.ts';
+import type { Diferenta } from './abonamenteDiferente.ts';
 
 /**
  * Catalogul abonamentelor scris din admin (ADR 0400 §G), partea pură a serverului: din catalogul din bază și cel cerut,
@@ -236,7 +238,20 @@ export type StareSincronizare = 'sincronizat' | 'de-reluat' | 'fara-stripe';
 
 export type CerereAbonamente =
   | { readonly actiune: 'citeste' }
-  | { readonly actiune: 'scrie'; readonly catalog: Catalog; readonly vazuta: number; readonly confirmat: boolean };
+  | { readonly actiune: 'scrie'; readonly catalog: Catalog; readonly vazuta: number; readonly confirmat: boolean }
+  /** Reducerea pusă pe abonamentul unui cont, sau scoasă (`null`), §G 22, felia 29.A↑f-6. */
+  | { readonly actiune: 'reducere-cont'; readonly cont: string; readonly reducere: string | null }
+  /** „Lasă” pe un obiect Stripe diferit de catalog (§G 23, felia 29.A↑f-7): nu se mai arată până la o schimbare nouă a lui. */
+  | { readonly actiune: 'lasa-diferenta'; readonly id: string };
+
+/** Obiectul a fost lăsat; `false` dacă nu mai era ținut (nimic de lăsat). */
+export type RaspunsLasaDiferenta = { readonly ok: true; readonly lasat: boolean };
+
+/**
+ * Reducerea a plecat în Stripe; contul o arată după evenimentul abonamentului (webhook-ul scrie `abonament.reducere`), deci
+ * răspunsul nu spune ce ține contul.
+ */
+export type RaspunsReducereCont = { readonly ok: true; readonly trimisa: true };
 
 export type RaspunsCatalog = {
   readonly ok: true;
@@ -248,6 +263,8 @@ export type RaspunsCatalog = {
   readonly eroare?: string;
   /** Ultimele versiuni publicate, cea mai nouă întâi (fila Abonamente, 29.A↑d). */
   readonly istoric: readonly VersiuneCatalog[];
+  /** Ce e în Stripe și nu se potrivește cu catalogul (§G 23, felia 29.A↑f-7), fără cele lăsate. */
+  readonly diferente: readonly Diferenta[];
 };
 
 /** O versiune publicată a catalogului: când (ms), cine (uid) și starea față de Stripe la scriere. */
@@ -266,12 +283,28 @@ export type RaspunsScrieCatalog =
   | { readonly ok: true; readonly schimbat: boolean; readonly catalog: Catalog; readonly stripe: StareSincronizare; readonly eroare?: string }
   | { readonly ok: false; readonly confirmari: readonly Confirmare[] };
 
+/** Id-ul unui obiect Stripe (ca în `stripeObiecte`). */
+const RE_ID_STRIPE = /^[A-Za-z0-9_-]{1,250}$/;
+
+/** Uid-ul unui cont Firebase (ca în webhook). */
+const RE_UID_CONT = /^[A-Za-z0-9]{1,128}$/;
+
 const obiect = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** Cererea citită; forma catalogului o judecă `pregatesteCatalog` (cu greșelile lui). */
 export function cerereAbonamenteDin(x: unknown): CerereAbonamente | null {
   if (!obiect(x)) return null;
   if (x['actiune'] === 'citeste') return { actiune: 'citeste' };
+  if (x['actiune'] === 'lasa-diferenta') {
+    const id = x['id'];
+    return typeof id === 'string' && RE_ID_STRIPE.test(id) ? { actiune: 'lasa-diferenta', id } : null;
+  }
+  if (x['actiune'] === 'reducere-cont') {
+    const { cont, reducere } = x;
+    if (typeof cont !== 'string' || !RE_UID_CONT.test(cont)) return null;
+    if (reducere !== null && (typeof reducere !== 'string' || !RE_NIVEL.test(reducere))) return null;
+    return { actiune: 'reducere-cont', cont, reducere };
+  }
   const v = x['vazuta'];
   if (x['actiune'] !== 'scrie' || !obiect(x['catalog']) || typeof v !== 'number' || !Number.isInteger(v) || v < 0) return null;
   return { actiune: 'scrie', catalog: x['catalog'] as Catalog, vazuta: v, confirmat: x['confirmat'] === true };

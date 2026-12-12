@@ -688,3 +688,57 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   cade. Refuzul `eveniment` vine după semnătură (semnătura bună, corpul nu e un eveniment Stripe), nu înaintea ei; descrierea
   din secțiunea lui f-3 și din `shared/stripeDiagnoza.ts`, îndreptată, iar constanta se numește acum `REFUZ_RARIT`. Rărirea la
   o scriere pe minut rămâne: nici el nu e o livrare obișnuită a Stripe.
+
+## Implementarea (29.A↑f-6, 12.12)
+
+- **Reducerea pe un cont** (cealaltă jumătate din §G 22, Q10 a): cine scrie catalogul (`abonamente.administreaza`; owner-ul
+  are toate permisiunile) pune pe abonamentul unui cont, din fila Utilizatori, cuponul unei reduceri din catalog, sau îl
+  scoate. Callable-ul `administreazaAbonamentele` are acțiunea `reducere-cont` (`{ cont, reducere }`, `reducere: null` =
+  scoasă; o reducere lipsă din cerere e refuzată, nu luată drept „scoasă”). Serverul cere un abonament care încă există în
+  Stripe (`abonamentExistent`, deci și cu plata întârziată) și o reducere din catalog pornită, dusă deja în Stripe, pe nivelul
+  abonamentului (sau pe toate) și neexpirată (capătul exact e expirat). Regula stă o dată, în `shared/reducereCont.ts`
+  (`motivReducereCont`), folosită și de fila care alege.
+- **Contul nu se scrie la cerere:** Stripe trimite evenimentul abonamentului, iar webhook-ul ține reducerea în
+  `abonament.reducere`, din cuponul citit de port (`AbonamentStripe.cupon`; lipsă = fără reducere): id-ul reducerii din
+  catalog, `?` pentru un cupon din afara catalogului (pus de mână în Stripe, sau al unei reduceri scoase), `null` fără cupon.
+  Stripe rămâne sursa, ca pentru restul abonamentului; fila spune „contul o arată după confirmarea Stripe” și se citește din
+  nou. Portul catalogului (`PortStripe`) primește `cuponAbonament(abonament, cupon | null, cheie)` (adaptorul adevărat, în
+  29.A↑b-3: `discounts` pe abonament).
+- **Cheia de idempotență** poartă seria cererilor contului (`stripe.serieReducere`, crescută în tranzacția care judecă
+  cererea), deci o reducere pusă, scoasă și pusă din nou nu primește răspunsul vechi al Stripe; o cerere repetată după un
+  răspuns pierdut pune același cupon încă o dată, fără rău. **Auditul** (`abonamente.reducere-cont`, cu reducerea ținută
+  înainte și cea cerută) se scrie după ce Stripe a primit cererea; o cădere în Stripe lasă doar rândul din jurnalul erorilor.
+- **Fără Stripe** (cheia nepusă, pe live până la CAEN): „indisponibil”, după judecata cererii, deci o reducere greșită își
+  spune motivul și fără Stripe. Pe emulatoare, funcția n-are port: proba din browser vede refuzul serverului, iar cele pe
+  emulatorul Firestore folosesc un Stripe fals.
+- **În fila Utilizatori**, în panoul abonamentului: reducerea ținută (codul, valoarea, durata, cu catalogul citit; altfel
+  id-ul; „din afara catalogului”; „fără reducere”). Cu permisiunea: lista reducerilor care se pot pune pe nivelul
+  abonamentului, „Pune reducerea” (oprit pe cea ținută deja) și „Scoate reducerea”; pe un abonament care nu mai e în Stripe,
+  nota, fără butoane. Catalogul se citește doar cu permisiunea (callable-ul îl dă doar ei).
+- **Alegeri făcute cu recomandarea liniei, la owner:** cine pune reducerea (`abonamente.administreaza`, nu
+  `conturi.administreaza`: e o acțiune pe bani, a celor care scriu reducerile); contul aflat prin webhook, nu scris la cerere;
+  doar reduceri din catalog (o reducere pentru un singur om se face întâi în catalog).
+
+## Implementarea (29.A↑f-7, 12.12)
+
+- **„Diferit de catalog”** (§G 23), partea întâi: webhook-ul primește și `product.*`, `price.*`, `coupon.*` (create, update,
+  delete) și ține din fiecare doar o copie mică a obiectului, în `stripeObiecte/{id}`: felul, dacă e activ sau șters,
+  produsul, suma, moneda și intervalul prețului, marcajul nostru, clipa evenimentului. Fără conturi, fără să citească Stripe
+  (obiectul vine în evenimentul semnat); o copie mai veche nu calcă peste una mai nouă (Stripe nu trimite în ordine).
+  Colecția e închisă clientului (proba regulilor o cere); o citește doar callable-ul.
+- **Comparația se face la citire, nu la eveniment** (`shared/abonamenteDiferente.ts`, `diferente`): serverul face întâi
+  obiectele în Stripe, apoi scrie catalogul, deci un obiect al nostru poate sosi înaintea catalogului; la citire, catalogul e
+  scris. Citirea catalogului (`citeste`) dă acum și `diferente`: un preț activ pe un produs al nostru pe care catalogul nu-l
+  ține; prețul sau produsul unui nivel, arhivat sau șters; un cupon valid din afara catalogului; cuponul unei reduceri, șters
+  sau invalid. Un preț vechi arhivat de noi (Q8 a) nu e o diferență.
+- **Marcajul nostru:** un obiect făcut de server poartă `metadata.cncvs2` (îl pune portul adevărat, 29.A↑b-3, pe produse,
+  prețuri și cupoane) și nu e niciodată „străin”; o salvare căzută la jumătate rămâne „de reluat”, nu o diferență.
+- **„Lasă”** (acțiunea `lasa-diferenta`, cu `abonamente.administreaza` și audit): copia rămâne, marcată; o schimbare nouă a
+  obiectului în Stripe o arată din nou. **„Ia-l în catalog”** vine în felia următoare (29.A↑f-8).
+- **Unde se vede:** în fila Abonamente, sub starea legăturii cu Stripe, nu în Diagnoza: diferențele se socotesc față de
+  catalog, pe care îl citesc doar cei cu `abonamente.administreaza`, iar acolo vor sta și butoanele care schimbă catalogul.
+  E o abatere de la textul §G 23 („apare în Diagnoza”), luată cu recomandarea liniei; la owner.
+- **Pentru 29.A↑b-3:** endpoint-ul webhook-ului din Stripe primește, pe lângă cele șase evenimente ale abonamentului, și
+  `product.created`, `product.updated`, `product.deleted`, `price.created`, `price.updated`, `price.deleted`,
+  `coupon.created`, `coupon.updated`, `coupon.deleted`.
+

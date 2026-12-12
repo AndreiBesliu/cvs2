@@ -4,13 +4,15 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { abonamentExistent, CALE_CATALOG, catalogDin, type Catalog, type Nivel, type Perioada, type Reducere } from '../../../shared/abonamente.ts';
 import {
   cerereAbonamenteDin, combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare, VERSIUNI_ARATATE,
-  type PasStripe, type RaspunsCatalog, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
+  type PasStripe, type RaspunsCatalog, type RaspunsLasaDiferenta, type RaspunsReducereCont, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
 } from '../../../shared/abonamenteCatalog.ts';
+import { COLECTIE_OBIECTE_STRIPE, diferente, obiectStripeTinut, type ObiectStripe } from '../../../shared/abonamenteDiferente.ts';
 import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { scrieAudit } from '../audit.ts';
 import { abonamentDinDocument } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
+import { reducereCont, type PortStripeReducereCont } from './reducereCont.ts';
 
 /**
  * Catalogul abonamentelor (ADR 0400 §G): citit și scris din admin, de owner și de cine are `abonamente.administreaza`
@@ -28,7 +30,7 @@ import { drepturiIn } from '../personal/drepturi.ts';
  */
 
 /** Ce face serverul în Stripe; cel adevărat cheamă API-ul, probele au unul fals. */
-export interface PortStripe {
+export interface PortStripe extends PortStripeReducereCont {
   produs(n: Nivel, cheie: string): Promise<string>;
   produsLaZi(produs: string, n: Nivel, cheie: string): Promise<void>;
   produsArhivat(produs: string, preturi: readonly string[], cheie: string): Promise<void>;
@@ -324,10 +326,39 @@ async function istoricul(db: Firestore): Promise<VersiuneCatalog[]> {
   });
 }
 
-/** Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }` sau `{ actiune: 'scrie', catalog, vazuta, confirmat }`. */
+/** Câte copii de obiecte Stripe se citesc pentru diferențe (catalogul are câteva niveluri și reduceri: zeci, nu sute). */
+const PLAFON_OBIECTE = 500;
+
+/** Copiile ținute de webhook (§G 23), cele mai noi întâi; o formă stricată se sare. */
+async function obiecteleStripe(db: Firestore): Promise<ObiectStripe[]> {
+  const q = await db.collection(COLECTIE_OBIECTE_STRIPE).orderBy('la', 'desc').limit(PLAFON_OBIECTE).get();
+  return q.docs.map((d) => obiectStripeTinut(d.id, d.data())).filter((o): o is ObiectStripe => o !== null);
+}
+
+/** „Lasă” (§G 23, felia 29.A↑f-7): copia rămâne, marcată; o schimbare nouă a obiectului în Stripe o arată din nou. */
+async function lasaDiferenta(db: Firestore, uid: string, id: string, acum: Date): Promise<RaspunsLasaDiferenta> {
+  const ref = db.collection(COLECTIE_OBIECTE_STRIPE).doc(id);
+  return db.runTransaction(async (tx) => {
+    const eu = await drepturiIn(tx, db, uid);
+    if (!eu.permisiuni.has('abonamente.administreaza')) throw new HttpsError('permission-denied', 'rolul tău nu administrează abonamentele');
+    const o = await tx.get(ref);
+    if (!o.exists) return { ok: true, lasat: false } as const;
+    tx.update(ref, { lasat: true });
+    scrieAudit(tx, db, {
+      cand: Timestamp.fromDate(acum), cine: uid, rol: eu.rol, actiune: 'abonamente.lasa-diferenta', tinta: `${COLECTIE_OBIECTE_STRIPE}/${id}`,
+      inainte: null, dupa: { fel: o.get('fel') ?? null, la: o.get('la') ?? null },
+    });
+    return { ok: true, lasat: true } as const;
+  });
+}
+
+/**
+ * Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }`, `{ actiune: 'scrie', catalog, vazuta, confirmat }`,
+ * `{ actiune: 'reducere-cont', cont, reducere }` (felia 29.A↑f-6) sau `{ actiune: 'lasa-diferenta', id }` (felia 29.A↑f-7).
+ */
 export async function trateazaAbonamentele(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null, proba: CarligeProba = {},
-): Promise<RaspunsCatalog | RaspunsScrieCatalog> {
+): Promise<RaspunsCatalog | RaspunsScrieCatalog | RaspunsReducereCont | RaspunsLasaDiferenta> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereAbonamenteDin(data);
   if (!c) throw new HttpsError('invalid-argument', 'cererea');
@@ -336,9 +367,14 @@ export async function trateazaAbonamentele(
       const r = await cerePermisiunea(db, uid);
       // O salvare în lucru (sau oprită) în Stripe: catalogul din bază nu spune încă tot ce e acolo.
       const stare = r.rezervata ? 'de-reluat' : stareSincronizare(r.catalog, r.ramasi);
-      const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare, istoric: await istoricul(db) } as const;
+      const raspuns = {
+        ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare, istoric: await istoricul(db),
+        diferente: diferente(r.catalog, await obiecteleStripe(db)),
+      } as const;
       return r.eroare === null ? raspuns : { ...raspuns, eroare: r.eroare };
     }
+    if (c.actiune === 'reducere-cont') return await reducereCont(db, uid, c.cont, c.reducere, stripe, acum);
+    if (c.actiune === 'lasa-diferenta') return await lasaDiferenta(db, uid, c.id, acum);
     return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum, proba);
   } catch (e) {
     if (e instanceof HttpsError) throw e;

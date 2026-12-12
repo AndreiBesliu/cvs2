@@ -2,7 +2,7 @@ import type { Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore/lite';
 import { httpsCallable } from 'firebase/functions';
 import type { Catalog } from '../../shared/abonamente.ts';
-import type { CerereAbonamente, RaspunsCatalog, RaspunsScrieCatalog } from '../../shared/abonamenteCatalog.ts';
+import type { CerereAbonamente, RaspunsCatalog, RaspunsLasaDiferenta, RaspunsReducereCont, RaspunsScrieCatalog } from '../../shared/abonamenteCatalog.ts';
 import type { CerereConturi, RaspunsPlan, RaspunsSetari } from '../../shared/conturiPlan.ts';
 import type { CererePersonal, RaspunsInvitatie, RaspunsPersonal } from '../../shared/personal.ts';
 import type { CerereSetariAplicatie } from '../../shared/preferinte.ts';
@@ -121,6 +121,21 @@ export async function salveazaSetarileAplicatiei(c: Conexiune, setari: SetariApl
 /** Catalogul abonamentelor (ADR 0400 §G 25, felia 29.A↑d): citit cu abonații, starea față de Stripe și istoricul. */
 export async function citesteAbonamentele(c: Conexiune): Promise<RaspunsCatalog> {
   return (await httpsCallable<CerereAbonamente, RaspunsCatalog>(c.functii, 'administreazaAbonamentele')({ actiune: 'citeste' })).data;
+}
+
+/** „Lasă” pe un obiect Stripe diferit de catalog (ADR 0400 §G 23, felia 29.A↑f-7). */
+export async function lasaDiferenta(c: Conexiune, id: string): Promise<RaspunsLasaDiferenta> {
+  return (await httpsCallable<CerereAbonamente, RaspunsLasaDiferenta>(c.functii, 'administreazaAbonamentele')({ actiune: 'lasa-diferenta', id })).data;
+}
+
+/**
+ * Reducerea pusă pe abonamentul unui cont, sau scoasă (`null`), din fila Utilizatori (ADR 0400 §G 22, felia 29.A↑f-6): pleacă
+ * în Stripe, iar contul o arată după evenimentul abonamentului.
+ */
+export async function reducereaContului(c: Conexiune, cont: string, reducere: string | null): Promise<RaspunsReducereCont> {
+  return (await httpsCallable<CerereAbonamente, RaspunsReducereCont>(c.functii, 'administreazaAbonamentele', { timeout: 70_000 })({
+    actiune: 'reducere-cont', cont, reducere,
+  })).data;
 }
 
 /**

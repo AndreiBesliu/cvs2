@@ -95,5 +95,11 @@ felia aceasta.
   f-4 (proba Veniturilor pe zile din calendar, cu ceasul fixat în noaptea orei de iarnă; refuzul `eveniment`, după semnătură);
   otrăvurile `29.A-f5`, 14 / 14.
 
-Urmează 29.A↑f-6 (reducerea pe un cont, din fila Utilizatori: cere Stripe, deci întâi pe Stripe-ul fals) și „diferit de
-catalog” (§G 23), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.
+- **12.12: 29.A↑f-6 gata** (pe `wip/29.A-f6`, peste f-5): reducerea pe un cont, din fila Utilizatori (acțiunea
+  `reducere-cont`, cu `abonamente.administreaza`; contul o află din webhook, `abonament.reducere`); otrăvurile `29.A-f6`,
+  22 / 22.
+
+- **12.12: 29.A↑f-7 gata** (pe `wip/29.A-f7`, peste f-6): „diferit de catalog”, partea întâi (copiile obiectelor Stripe din
+  webhook, diferențele la citire, în fila Abonamente, cu „Lasă”); otrăvurile `29.A-f7`, 22 / 22.
+
+Urmează 29.A↑f-8 („Ia-l în catalog”: prețul străin pus ca prețul nivelului, cuponul străin ca reducere), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.
