@@ -5,7 +5,7 @@
  * numărate; restul (`vt`, `vn`, `o`, `g`, `s`, `usemtl`, `mtllib`, comentariile) se ignoră. Fișierul se parcurge pe octeți,
  * rând cu rând, ca STL-ul text. Un OBJ n-are unitate: se alege în fereastră.
  */
-import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 const SPATIU = (b: number): boolean => b === 0x20 || b === 0x09 || b === 0x0b || b === 0x0c;
@@ -42,9 +42,9 @@ export function citesteObj(octeti: Uint8Array, plafoane: PlafoaneModel = {}): Mo
         if (p >= sf) break;
         const a = p;
         while (p < sf && !SPATIU(o[p]!)) p++;
-        const x = Number(cuvant(o, a, p));
-        // Un număr stricat (`abc`, `NaN`, `Infinity`) refuză fișierul (ADR 0351 §1), nu doar triunghiul lui.
-        if (!Number.isFinite(x)) return { ok: false, motiv: 'format' };
+        const x = numarZecimal(cuvant(o, a, p));
+        // Un număr stricat (`abc`, `NaN`, `Infinity`, `0x10`) refuză fișierul (ADR 0351 §1), nu doar triunghiul lui.
+        if (Number.isNaN(x)) return { ok: false, motiv: 'format' };
         V[nv + cate++] = x;
       }
       if (cate < 3) return { ok: false, motiv: 'format' };

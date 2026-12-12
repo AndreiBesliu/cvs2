@@ -45,7 +45,7 @@ o('F16', CR, "  return format === 'obj' ? 'import.model.refuz.format-obj' : form
   "  return 'import.model.refuz.format';", 'unit', 'refuzul spune „STL” la orice format')
 o('F17', FI, "  return /\\.(stl|cvd|obj|3mf)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);",
   "  return /\\.(stl|cvd)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);", 'unit', 'un .obj sau .3mf nu ajunge la fereastra modelului')
-o('F18', CM, "    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti) : citesteStl(c.fisier);",
+o('F18', CM, "    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);",
   "    const r = c.format === 'obj' ? citesteObj(c.fisier) : citesteStl(c.fisier);", 'e2e', 'workerul citește un 3MF ca STL')
 o('F19', FM, "      if (r.ok && r.unitate !== undefined) setUnitate('mm');", "", 'e2e', 'unitatea aleasă rămâne peste cea din 3MF')
 o('F20', FM, "              <fieldset disabled={!gata || lucru || (gata && citit.unitate !== undefined)}>", "              <fieldset disabled={!gata || lucru}>", 'e2e',

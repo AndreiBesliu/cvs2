@@ -26,6 +26,8 @@ export type CerereModel =
     readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf'; readonly fisier: Uint8Array<ArrayBuffer>;
     /** La 3MF: celelalte părți de model ale arhivei, după cale, pentru componentele cu `p:path` (felia 20.1↑e-2). */
     readonly parti?: Readonly<Record<string, Uint8Array<ArrayBuffer>>>;
+    /** La un 3MF: calea părții principale în arhivă, pentru un `p:path` spre ea (felia 20.1↑e-3). */
+    readonly cale?: string;
   }
   | {
     /**
@@ -109,7 +111,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns, transfer: [T.buffer, r.T.buffer] };
   }
   if (c.tip === 'citeste') {
-    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti) : citesteStl(c.fisier);
+    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);
     if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
     const raspuns: RaspunsModel = {
       tip: 'citeste', ok: true, retea: r.T, amprenta: await amprentaRetea(r.T), triunghiuri: r.T.length / 9, scoase: r.scoase, fel: r.fel,
