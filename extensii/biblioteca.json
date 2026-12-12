@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.71.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, o piesă pusă pe alta fără prindere nu mai plutește: verificarea spune că stă pe ea, cu un semn liniștit.",
+          "en": "In “Model”, a piece set on another without a connection no longer floats: the check says it rests on it, with a quiet sign."
+        },
+        {
           "versiune": "18.70.0",
           "data": "2026-12-12",
           "ro": "Macaralele din „Construcții gata” pot sta pe o placă turnantă: alegi „Cabina: Pe placă turnantă” și cât e rotită.",
@@ -370,8 +376,8 @@
           }
         }
       ],
-      "versiune": "18.70.0",
-      "continut": "6d48706cff40b2fae3fb4581cb2396daff07b221f96fee06ae1bc514b2e745be"
+      "versiune": "18.71.0",
+      "continut": "aef54799988890313b649f5039c3fbb32f29d9adf42a8e93c411f8274d0e2ba4"
     }
   ]
 }

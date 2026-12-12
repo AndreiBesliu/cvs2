@@ -106,20 +106,20 @@ o('V17', LG, CU, CU.replace('p.tri.length && transfBuna(p.T)', 'transfBuna(p.T)'
 ME = 'if (lovit === undefined) { lovit = seCiocnesc(A.tri, B.tri, rel); if (cheie) memo!.set(cheie, lovit); }'
 o('V18', LG, ME, 'if (lovit === undefined) { lovit = seCiocnesc(A.tri, B.tri, rel); }', 'verificare', 'ciocnirile nu mai sunt ținute minte')
 o('V19', LG, 'let lovit = cheie ? memo!.get(cheie) : undefined;', 'let lovit: boolean | undefined = undefined;', 'verificare', 'ciocnirile ținute minte nu mai sunt citite')
-PL = 'out[i]!.pluteste = jos.get(radacina(i))! > masa + PE_MASA;'
+PL = 'out[i]!.pluteste = !stau.has(radacina(i));'
 o('V20', LG, PL, 'out[i]!.pluteste = c[0][2] > masa + PE_MASA;', 'verificare', 'plutirea, judecată pe piesă, nu pe grupul ei')
 
 # --- atelierul: verificarea, semnele, rândurile piesei alese, rezumatul
-SM = 'const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : "");'
-o('A01', AT, SM, 'const semnM = (st: StareM | undefined) => (!st ? "" : st.pluteste ? "pluteste" : st.intra.length ? "intra" : "");', 'e2e', 'plutirea trece înaintea ciocnirii')
+SM = 'const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : st.staPe.length ? "stape" : "");'
+o('A01', AT, SM, 'const semnM = (st: StareM | undefined) => (!st ? "" : st.pluteste ? "pluteste" : st.intra.length ? "intra" : st.staPe.length ? "stape" : "");', 'e2e', 'plutirea trece înaintea ciocnirii')
 o('A02', AT, '    const cheie = JSON.stringify([model, paramMotor()]);\n    if (verificat && verificat.cheie === cheie) return verificat;', '    const cheie = "x";\n    if (verificat && verificat.cheie === cheie) return verificat;', 'e2e', 'verificarea nu se mai reface când modelul se schimbă')
-VM = 'verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste }])), bucati: v.bucati };'
+VM = 'verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id) }])), bucati: v.bucati };'
 o('A03', AT, VM, VM.replace('intra: v.piese[i]!.intra.map(id)', 'intra: v.piese[i]!.prinsa.map(id)'), 'e2e', 'piesele de care e prinsă sunt spuse drept cele în care intră')
 o('A04', AT, VM, VM.replace('pluteste: v.piese[i]!.pluteste', 'pluteste: false'), 'e2e', 'nicio piesă nu mai plutește')
 o('A05', AT, '<li data-avert="${semnM(V.piese.get(x.id))}">', '<li data-avert="">', 'e2e', 'rândurile listei nu-și mai spun semnul')
-SL = 'return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : "";'
+SL = 'return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : f === "stape" ? ` <span class="semn neutru">stă pe alta</span>` : "";'
 o('A06', AT, SL, SL.replace('<span class="semn rau">intră în alta</span>', '<span class="semn">intră în alta</span>'), 'e2e', 'semnul „intră în alta” are culoarea lui „plutește”')
-o('A07', AT, SL, SL.replace('f === "pluteste" ? ` <span class="semn">plutește</span>` : ""', '""'), 'e2e', 'piesa care plutește nu are semn pe rând')
+o('A07', AT, SL, SL.replace('f === "pluteste" ? ` <span class="semn">plutește</span>` : ', ''), 'e2e', 'piesa care plutește nu are semn pe rând')
 o('A08', AT, SL, SL.replace('f === "intra" ? ` <span class="semn rau">intră în alta</span>` : ', ''), 'e2e', 'piesa care intră în alta nu are semn pe rând')
 DF = 'if (baza && !st.prinsa.includes(baza.id)) stari +='
 o('A09', AT, DF, 'if (baza) stari +=', 'e2e', '„Legată de…, dar nu mai ține” apare la orice piesă alipită')
@@ -128,10 +128,10 @@ IT = 'if (st.intra.length) stari += `<p class="avert rau" data-stare="intra">${t
 o('A11', AT, '      ' + IT + '\n', '', 'e2e', 'piesa aleasă nu mai spune în cine intră')
 o('A12', AT, IT, IT.replace('numeM(st.intra)', 'numeM(st.prinsa)'), 'e2e', '„Intră în” numește piesele de care e prinsă')
 o('A13', AT, IT, IT.replace('class="avert rau"', 'class="avert"'), 'e2e', 'rândul ciocnirii are culoarea atenției, nu a pericolului')
-PT = 'st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")'
+PT = 'st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : st.staPe.length ? tr("Plutește: stă pe piese care nu ajung la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")'
 o('A14', AT, PT, PT.replace('st.prinsa.length ?', '!st.prinsa.length ?'), 'e2e', 'cele două feluri de plutire, schimbate între ele')
 o('A15', AT, 'if (st.pluteste) stari += `<p class="avert" data-stare="pluteste">', 'if (st.pluteste) stari += `<p class="mic" data-stare="pluteste">', 'e2e', 'rândul plutirii nu mai are culoarea atenției')
-NP = 'else if (!st.intra.length && !st.pluteste) stari +='
+NP = 'else if (!st.prinsa.length && !st.intra.length && !st.pluteste) stari +='
 o('A16', AT, NP, 'else stari +=', 'e2e', '„Nu e prinsă de alte piese” apare și lângă un avertisment')
 o('A17', AT, 'if (st.prinsa.length) stari += `<p class="mic" data-stare="prinsa">${tr`Prinsă de ${numeM(st.prinsa)}.`}</p>`;', 'if (st.prinsa.length) stari += `<p class="mic" data-stare="prinsa">${tr`Prinsă de ${numeM(st.prinsa.slice(0, 1))}.`}</p>`;', 'e2e', '„Prinsă de” numește doar prima piesă')
 o('A18', AT, 'if (m && st && model.length > 1) {', 'if (m && st) {', 'e2e', 'și singura piesă a modelului primește un rând de verificare')
@@ -158,8 +158,8 @@ o('A34', AT, '        v3.avert.add(contur);', '        v3.grup.add(contur);', 'e
 o('A35', AT, '  const CONTUR = 0.7;', '  const CONTUR = 0;', 'e2e', 'conturul, cât piesa: nu se mai vede')
 o('A36', AT, '    while (v3.avert.children.length) v3.avert.remove(v3.avert.children[0]!);\n', '', 'e2e', 'avertismentele vechi rămân în vedere după ce piesa e la loc')
 o('A37', AT, '    if (v3.avert) v3.avert.visible = false;\n', '', 'e2e', 'avertismentele modelului rămân la vedere în vederea „Piesa”')
-SV = '      const semn = semnM(V.piese.get(m.id));\n      if (semn) {'
-o('A38', AT, SV, '      const semn = semnM(V.piese.get(m.id));\n      if (semn === "intra") {', 'e2e', 'în vedere, doar ciocnirile au avertisment')
+SV = '      const semn = semnM(V.piese.get(m.id));\n      // „stă pe” e neutru: în vedere n-are nici văl, nici contur\n      if (semn === "intra" || semn === "pluteste") {'
+o('A38', AT, SV, '      const semn = semnM(V.piese.get(m.id));\n      // „stă pe” e neutru: în vedere n-are nici văl, nici contur\n      if (semn === "intra") {', 'e2e', 'în vedere, doar ciocnirile au avertisment')
 o('A39', AT, 'new v3.T.MeshBasicMaterial({ color, side: v3.T.BackSide })', 'new v3.T.MeshBasicMaterial({ color })', 'e2e', 'coaja conturului, văzută din afară: acoperă toată piesa cu culoarea plină')
 
 # --- atelierul: „deasupra” nu mai intră în piesa aleasă
