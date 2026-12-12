@@ -32,7 +32,7 @@ o('A01', AT, 'id="at-c-sablon"${model.length ? "" : " disabled"}>', 'id="at-c-sa
 o('A02', AT, 'nume: Lego.numeLiber(constructii.map(numeC), s.nume), nr: Lego.nrLiber(constructii.map(x => x.nr)), model: r.piese as unknown as InModel[] };\n    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.`);\n  }\n  /** „Salvează ca șablon”',
   'nume: s.nume, nr: Lego.nrLiber(constructii.map(x => x.nr)), model: r.piese as unknown as InModel[] };\n    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.`);\n  }\n  /** „Salvează ca șablon”', 'e2e', 'construcția făcută din șablon, cu numele lui chiar dacă e luat')
 o('A03', AT, '$("#at-cg-scoate").onclick = () => { $("#at-cg-scoate-confirma").hidden = false; };', '$("#at-cg-scoate").onclick = scoateSablonul;', 'e2e', '„Scoate din ale mele”, fără „Sigur?”')
-o('A04', AT, 'sabloane = r.lista; salveazaSabloane(); editorModel();', 'sabloane = r.lista; editorModel();', 'e2e', 'șablonul nou, nesalvat în stocare')
+o('A04', AT, 'sabloane = r.lista; salveazaSabloane(); editorModel();\n    toast(tr`„${r.sablon.nume}” e la', 'sabloane = r.lista; editorModel();\n    toast(tr`„${r.sablon.nume}” e la', 'e2e', 'șablonul nou, nesalvat în stocare')
 o('A05', AT, '    try { sabloane = Lego.curataSabloane((JSON.parse(localStorage.getItem(CHEIE_SABLOANE) || "null") || {}).sabloane, idNou); } catch (e) { sabloane = []; }\n', '', 'e2e', 'șabloanele, necitite la pornire')
 o('A06', AT, 'id="at-cg-fa"${citit && !citit.ok ? " disabled" : ""}>', 'id="at-cg-fa">', 'e2e', '„Fă construcția” pornit pe un șablon care nu se poate face')
 o('A07', AT, '(mea ? [] : CAMPURI_GATA[gata.fel]!)', '(CAMPURI_GATA[gata.fel] ?? CAMPURI_GATA.sasiu!)', 'e2e', 'câmpurile șasiului, arătate la un șablon')

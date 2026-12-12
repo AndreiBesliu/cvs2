@@ -1088,7 +1088,20 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await c.locator('#at-cg-fel').selectOption((await c.locator('#at-cg-fel optgroup[data-ale-mele] option').getAttribute('value'))!);
   await expect(c.locator('#at-cg-text')).toHaveText('One of your builds, with 13 pieces: it is made as you saved it, with no fields.');
   await expect(c.locator('#at-cg-scoate')).toHaveText('Remove from mine');
+  // redenumirea și ordinea (3.Yd-2): butoanele, câmpul deschis și mesajele
+  await expect(c.locator('#at-cg-redenumeste')).toHaveText('Rename');
+  await expect(c.locator('#at-cg-sus')).toHaveAttribute('aria-label', 'Move up in “Mine”');
+  await expect(c.locator('#at-cg-jos')).toHaveAttribute('aria-label', 'Move down in “Mine”');
+  await c.locator('#at-cg-redenumeste').click();
+  await expect(c.locator('#at-cg-nume-rand label')).toHaveText('Name');
+  await expect(c.locator('#at-cg-nume-da')).toHaveText('Done');
   expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile omului').toEqual([]);
+  await c.locator('#at-cg-nume').fill('');
+  await c.locator('#at-cg-nume').press('Enter');
+  await expect(c.locator('#at-toast')).toHaveText('A template needs a name.');
+  await c.locator('#at-cg-nume').fill('Wagon');
+  await c.locator('#at-cg-nume-da').click();
+  await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is now called “Wagon”.');
   await c.locator('#at-c-sterge').click();
   await c.locator('#at-c-sterge-da').click();
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1']);
