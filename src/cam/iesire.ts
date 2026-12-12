@@ -1,5 +1,5 @@
 import { areDepasire, CUTIE_GOALA, cuPunct, cutieArc, depasire, largita, uneste, type Cutie, type Depasire } from '../geom/cutie.ts';
-import { desfa } from '../ir/blocuri.ts';
+import { desfaMiscari, miscariPeRand } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare, type Program } from '../ir/ir.ts';
 import { amprentaSir } from '../model/amprenta.ts';
 
@@ -55,8 +55,8 @@ function cutieSubSuprafata(a: P3, b: P3, m: Extract<Miscare, { tip: 'taiere' | '
 }
 
 export function iesireDinFoaie(program0: Program, foaie: { readonly latime: number; readonly inaltime: number }): IesireFoaie | null {
-  // Blocurile de tăieri (ADR 0324), desfăcute: aceeași cutie și aceeași amprentă (a mișcărilor desfăcute).
-  const program = desfa(program0);
+  // Blocurile de tăieri (ADR 0324), citite pe rând (felia 18.1↑h-13a); desfăcute doar pentru amprentă, când programul iese din foaie.
+  const program = program0;
   let raza = program.scula.diametru / 2;
   let x: number | undefined;
   let y: number | undefined;
@@ -64,7 +64,7 @@ export function iesireDinFoaie(program0: Program, foaie: { readonly latime: numb
   let element: string | undefined;
   let total = CUTIE_GOALA;
   const elemente: string[] = [];
-  for (const m of program.miscari) {
+  for (const m of miscariPeRand(program.miscari)) {
     if (m.tip === 'eticheta') { element = m.element; continue; }
     // După o schimbare (ADR 0083), discul e al noii scule.
     if (m.tip === 'schimba-scula') { raza = m.scula.diametru / 2; continue; }
@@ -89,6 +89,6 @@ export function iesireDinFoaie(program0: Program, foaie: { readonly latime: numb
   }
   const d = depasire(total, foaie.latime, foaie.inaltime, PRAG_REZOLUTIE);
   if (!areDepasire(d)) return null;
-  const amprenta = amprentaSir(JSON.stringify([program.miscari, program.scula.diametru, foaie.latime, foaie.inaltime]));
+  const amprenta = amprentaSir(JSON.stringify([desfaMiscari(program.miscari), program.scula.diametru, foaie.latime, foaie.inaltime]));
   return { depasire: d, elemente, amprenta };
 }

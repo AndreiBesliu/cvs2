@@ -1,0 +1,47 @@
+/**
+ * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13a): pe un program sintetic mare, cu tăierile în blocuri, memoria
+ * și timpul simulării (`pregatesteProgram`) și ale traseului (`siruriDinProgram`), întâi pe programul desfăcut (ce făceau înainte),
+ * apoi pe blocuri, citite pe rând. Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
+ */
+import { performance } from 'node:perf_hooks';
+import { desfa, numarMiscari } from '../src/ir/blocuri.ts';
+import type { Miscare, Program } from '../src/ir/ir.ts';
+import { pregatesteProgram } from '../src/sim/program.ts';
+import { siruriDinProgram } from '../src/app/traseuDesen.ts';
+
+const gc = (globalThis as { gc?: () => void }).gc;
+if (!gc) throw new Error('rulează cu node --expose-gc');
+const milioane = Number(process.argv[2] ?? 3), N = Math.round(milioane * 1e6), PE_LINIE = 1000;
+
+// Un relief în linii de câte 1 000 de puncte: coborârea, apoi blocul, apoi urcarea.
+const miscari: Miscare[] = [{ tip: 'rapida', la: { Z: 5 } }];
+for (let l = 0; l * PE_LINIE < N; l++) {
+  const y = l * 0.5, n = Math.min(PE_LINIE, N - l * PE_LINIE);
+  miscari.push({ tip: 'rapida', la: { X: 0, Y: y } }, { tip: 'taiere', la: { Z: -1 }, avans: 300 });
+  const puncte = new Float64Array(3 * n), avansuri = new Float64Array(n).fill(1000);
+  for (let k = 0; k < n; k++) { puncte[3 * k] = (k + 1) * 0.1; puncte[3 * k + 1] = y; puncte[3 * k + 2] = -1 - 0.5 * Math.sin(k * 0.01); }
+  miscari.push({ tip: 'taieri', puncte, avansuri }, { tip: 'rapida', la: { Z: 5 } });
+}
+const program: Program = { axe: ['X', 'Y', 'Z'], scula: { numar: 1, nume: 'bila', diametru: 6, forma: { tip: 'bila' } }, turatie: 18000, zSigur: 5, miscari };
+console.log(`Programul: ${numarMiscari(miscari)} de mișcări în ${miscari.length} de obiecte.`);
+
+// Memoria: obiectele (heap) plus tablourile tipizate, care stau în afara lui (`arrayBuffers`): mutările simulării sunt un tablou.
+const memorie = (): number => { const m = process.memoryUsage(); return m.heapUsed + m.arrayBuffers; };
+
+function masoara(nume: string, f: () => unknown): void {
+  gc!(); gc!();
+  const h0 = memorie(), t0 = performance.now();
+  const r = f();
+  const t = performance.now() - t0, h1 = memorie();
+  void r;
+  console.log(`  ${nume}: ${Math.round(t)} ms, memoria la capăt, înaintea curățării, +${Math.round((h1 - h0) / 2 ** 20)} MiB (cu rezultatul)`);
+}
+
+for (const [nume, f] of [
+  ['simularea (pregatesteProgram)', (p: Program) => pregatesteProgram(p, 0)],
+  ['traseul (siruriDinProgram)', (p: Program) => siruriDinProgram(p.miscari, 0.01)],
+] as const) {
+  console.log(nume);
+  masoara('pe programul desfăcut (înainte)', () => f(desfa(program)));
+  masoara('pe blocuri, citite pe rând (acum)', () => f(program));
+}

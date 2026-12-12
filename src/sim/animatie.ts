@@ -8,7 +8,7 @@
  * O schimbare de sculă urcă la Z sigur (ca postul), iar finalul urcă la Z sigur. În interiorul unei mișcări, poziția e
  * liniară în timp (accelerațiile sunt în timpul mișcării, nu în forma ei): pe arc, unghiul și Z-ul.
  */
-import { desfa } from '../ir/blocuri.ts';
+import { miscariPeRand, numarMiscari } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare, type Program, type Scula } from '../ir/ir.ts';
 
 export type Punct3 = { readonly x: number; readonly y: number; readonly z: number };
@@ -52,9 +52,10 @@ const timp = (v: number, ce: string): number => {
 };
 
 export function cronologie(program0: Program, timpi: Timpi): Cronologie {
-  // Blocurile de tăieri (ADR 0324), desfăcute: indicele unei mișcări e cel din programul desfăcut, ca al timpilor.
-  const program = desfa(program0);
-  const n = program.miscari.length;
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a): indicele unei mișcări e cel din
+  // programul desfăcut, ca al timpilor.
+  const program = program0;
+  const n = numarMiscari(program.miscari);
   if (timpi.miscari.length !== n) throw new Error(`timpii au ${timpi.miscari.length} valori pentru ${n} mișcări`);
   const pornire: Punct3 = { x: 0, y: 0, z: program.zSigur };
   const pasi: PasAnimatie[] = [];
@@ -69,8 +70,9 @@ export function cronologie(program0: Program, timpi: Timpi): Cronologie {
     p = la;
   };
   const tinta = (m: Extract<Miscare, { la: unknown }>): Punct3 => ({ x: m.la.X ?? p.x, y: m.la.Y ?? p.y, z: m.la.Z ?? p.z });
-  for (let i = 0; i < n; i++) {
-    const m = program.miscari[i] as Miscare;
+  let i = -1;
+  for (const m of miscariPeRand(program.miscari)) {
+    i++;
     const dt = timp(timpi.miscari[i] as number, `mișcarea ${i}`);
     switch (m.tip) {
       case 'eticheta':

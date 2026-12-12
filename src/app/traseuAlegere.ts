@@ -1,4 +1,4 @@
-import { desfaMiscari } from '../ir/blocuri.ts';
+import { miscariPeRand } from '../ir/blocuri.ts';
 import { baleiajArc, type Miscare } from '../ir/ir.ts';
 
 /**
@@ -33,11 +33,11 @@ function laArc(px: number, py: number, ax: number, ay: number, bx: number, by: n
  * `null`. Mișcările de dinaintea primei etichete cu element nu aparțin niciunui element.
  */
 export function elementPeTraseu(miscari0: readonly Miscare[], x: number, y: number, toleranta: number): string | null {
-  const miscari = desfaMiscari(miscari0);
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a).
   let px = Number.NaN, py = Number.NaN;
   let element: string | null = null;
   let cel: { readonly element: string; readonly d: number } | null = null;
-  for (const m of miscari) {
+  for (const m of miscariPeRand(miscari0)) {
     if (m.tip === 'eticheta') {
       if (m.element !== undefined) element = m.element;
       continue;

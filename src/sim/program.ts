@@ -13,7 +13,7 @@
  *   mutată cu (dx, dy, dz), cu vârful lui în V; fiecare burghiu are grupul lui (câmpul ține tăietura cea mai adâncă, deci
  *   ordinea grupurilor nu schimbă nimic). Un arc cu burghiele jos se refuză (CAM-ul nu-l face).
  */
-import { desfa } from '../ir/blocuri.ts';
+import { miscariPeRand } from '../ir/blocuri.ts';
 import type { Miscare, Program } from '../ir/ir.ts';
 import { ARC_ORAR, ARC_TRIG, LINIE, STRIDE, type DateScula, type GrupSimulare } from './nucleu.ts';
 import { atan2D } from './unghi.ts';
@@ -31,9 +31,27 @@ export type ProgramSimulat =
   /** `miscare`: indexul mișcării refuzate în program (−1: programul întreg, de exemplu scula). */
   | { readonly ok: false; readonly motiv: string; readonly miscare: number };
 
-function refuz(motiv: string, miscare: number): ProgramSimulat {
+type Refuz = Extract<ProgramSimulat, { ok: false }>;
+
+function refuz(motiv: string, miscare: number): Refuz {
   return { ok: false, motiv, miscare };
 }
+
+/**
+ * Mutările unui grup (felia 18.1↑h-13a): la prima trecere doar numărate, la a doua scrise direct în tabloul lor, alocat o singură
+ * dată, cât trebuie (fără un tablou de numere crescut pe parcurs și copiat la capăt).
+ */
+class Mutari {
+  n = 0;
+  date: Float64Array | null = null;
+  pune(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number): void {
+    const v = this.date, o = this.n;
+    if (v) { v[o] = a; v[o + 1] = b; v[o + 2] = c; v[o + 3] = d; v[o + 4] = e; v[o + 5] = f; v[o + 6] = g; v[o + 7] = h; v[o + 8] = i; v[o + 9] = j; }
+    this.n = o + STRIDE;
+  }
+}
+
+type Trecere = { readonly ok: true; readonly grupuri: readonly { readonly scula: DateScula; readonly out: Mutari }[]; readonly forma: DateScula['forma'] };
 
 function sculaRefuzata(s: Program['scula']): string | null {
   const { diametru, forma } = s;
@@ -78,20 +96,44 @@ export function profilRefuzat(puncte: readonly (readonly [number, number])[], di
 
 const finit = (v: number | undefined): boolean => v === undefined || Number.isFinite(v);
 
-export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
-  // Blocurile de tăieri (ADR 0324), desfăcute: aceleași mutări (felia 18.1↑h-13 le citește fără să le desfacă).
-  const p = desfa(p0);
+export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
+  // Două treceri (felia 18.1↑h-13a): prima numără mutările fiecărui grup (și refuză ce nu se simulează), a doua le scrie în
+  // tablourile alocate o dată. Grupurile se fac în aceeași ordine la amândouă, deci a doua le ia pe cele ale primei.
+  const numarate = treci(p, sus, null);
+  if (!numarate.ok) return numarate;
+  for (const g of numarate.grupuri) { g.out.date = new Float64Array(g.out.n); g.out.n = 0; }
+  const scrise = treci(p, sus, numarate.grupuri.map((g) => g.out));
+  if (!scrise.ok) return scrise;
+  const [prim, ...rest] = scrise.grupuri;
+  const tablou = (o: Mutari): Float64Array => o.date ?? new Float64Array(0);
+  const apoi = rest.map((g) => ({ scula: g.scula, mutari: tablou(g.out) }));
+  return { ok: true, mutari: prim ? tablou(prim.out) : new Float64Array(0), scula: prim?.scula ?? { forma: scrise.forma, diametru: p.scula.diametru }, ...(apoi.length > 0 ? { apoi } : {}) };
+}
+
+/** O trecere prin program; cu `reluate`, grupurile primei treceri, în ordinea în care s-au făcut (deci scrie în ele). */
+function treci(p: Program, sus: number, reluate: readonly Mutari[] | null): Trecere | Refuz {
+  let k = 0;
+  const noua = (): Mutari => {
+    const o = reluate ? reluate[k] : new Mutari();
+    if (!o) throw new Error('simularea: a doua trecere face alte grupuri decât prima');
+    k++;
+    return o;
+  };
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a): `q` e indicele din programul
+  // desfăcut.
   if (p.axe.some((a) => a !== 'X' && a !== 'Y' && a !== 'Z')) return refuz('axa A nu se simulează în v1 (doar X, Y, Z)', -1);
   const s = sculaRefuzata(p.scula);
   if (s) return refuz(s, -1);
   let forma = p.scula.forma ?? { tip: 'plata' as const };
-  let out: number[] = [];
-  const grupuri: { scula: DateScula; out: number[] }[] = [{ scula: { forma, diametru: p.scula.diametru }, out }];
+  let out = noua();
+  const grupuri: { scula: DateScula; out: Mutari }[] = [{ scula: { forma, diametru: p.scula.diametru }, out }];
   let x: number | undefined, y: number | undefined, z: number | undefined;
   // Banca: burghiele coborâte de acum și grupul fiecăruia (făcut la prima coborâre).
-  let jos: { dx: number; dy: number; dz: number; out: number[] }[] = [];
-  const grupBurghiu = new Map<number, number[]>();
-  for (const [q, m] of p.miscari.entries()) {
+  let jos: { dx: number; dy: number; dz: number; out: Mutari }[] = [];
+  const grupBurghiu = new Map<number, Mutari>();
+  let q = -1;
+  for (const m of miscariPeRand(p.miscari)) {
+    q++;
     if (m.tip === 'banca') {
       if (!p.banca) return refuz('o mișcare a băncii într-un program fără bancă', q);
       continue;
@@ -109,7 +151,7 @@ export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
         if (![b.dx, b.dy, b.dz].every(Number.isFinite)) return refuz(`burghiul B${n} are un decalaj care nu e un număr finit`, q);
         let g = grupBurghiu.get(n);
         if (!g) {
-          g = [];
+          g = noua();
           grupBurghiu.set(n, g);
           grupuri.push({ scula: { forma, diametru: b.diametru }, out: g });
         }
@@ -121,7 +163,7 @@ export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
       const r = sculaRefuzata(m.scula);
       if (r) return refuz(r, q);
       forma = m.scula.forma ?? { tip: 'plata' as const };
-      out = [];
+      out = noua();
       grupuri.push({ scula: { forma, diametru: m.scula.diametru }, out });
       continue;
     }
@@ -141,7 +183,7 @@ export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
       if (m.tip === 'arc') return refuz('un arc cu burghiele jos nu se simulează (banca doar coboară pe Z)', q);
       for (const b of jos) {
         if (z + b.dz >= sus && nz + b.dz >= sus) continue;
-        b.out.push(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);
+        b.out.pune(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);
       }
     }
     if (m.tip === 'arc') {
@@ -150,15 +192,13 @@ export function pregatesteProgram(p0: Program, sus: number): ProgramSimulat {
       if (z !== nz && (forma.tip === 'v' || forma.tip === 'profil') && !inAer) {
         return refuz(`elicea cu ${forma.tip === 'v' ? 'V-ul' : 'profilul'} nu se simulează încă (doar cu freza plată, cu bila și cu toroidala)`, q);
       }
-      if (!inAer) out.push(m.sens === 'trigonometric' ? ARC_TRIG : ARC_ORAR, x, y, z, nx, ny, nz, m.centru.x, m.centru.y, r);
+      if (!inAer) out.pune(m.sens === 'trigonometric' ? ARC_TRIG : ARC_ORAR, x, y, z, nx, ny, nz, m.centru.x, m.centru.y, r);
     } else if (!inAer) {
-      out.push(LINIE, x, y, z, nx, ny, nz, 0, 0, 0);
+      out.pune(LINIE, x, y, z, nx, ny, nz, 0, 0, 0);
     }
     x = nx; y = ny; z = nz;
   }
-  const [prim, ...rest] = grupuri;
-  const apoi = rest.map((g) => ({ scula: g.scula, mutari: Float64Array.from(g.out) }));
-  return { ok: true, mutari: Float64Array.from(prim?.out ?? []), scula: prim?.scula ?? { forma, diametru: p.scula.diametru }, ...(apoi.length > 0 ? { apoi } : {}) };
+  return { ok: true, grupuri, forma };
 }
 
 /**

@@ -11,7 +11,7 @@
  *   vârfului pe porțiunea bucății aflată la acea distanță; cât lipsește: v − (z + h_jos − m).
  * Banca de burghie taie, dar nu se judecă (capul ei are altă geometrie). Oracolul independent: `test/oracles/coliziune.ts`.
  */
-import { desfa } from '../ir/blocuri.ts';
+import { miscariPeRand } from '../ir/blocuri.ts';
 import type { Program } from '../ir/ir.ts';
 import { campNou, dimensiuni, M, SH, SH2, UNIFORMA } from './camp.ts';
 import { silueta, taieArc, taieLinie, type Silueta } from './nucleu.ts';
@@ -105,8 +105,8 @@ type Unealta = { readonly numar: number; readonly T: Silueta; readonly parti: re
  * Judecata (ADR 0392 §2). `judecata: false` doar pentru un program pe care simularea nu-l primește (atunci motivul ei).
  */
 export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
-  // Blocurile de tăieri (ADR 0324), desfăcute: indicii mișcărilor sunt ai programului desfăcut, ca ai simulării.
-  const p = desfa(c.program), masina = c.masina, m = masina.marja;
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a).
+  const p = c.program, masina = c.masina, m = masina.marja;
   const sim = pregatesteProgram(p, 0);
   if (!sim.ok) return { judecata: false, motiv: sim.motiv };
   const unealta = (s: Program['scula']): Unealta => {
@@ -121,7 +121,7 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   {
     let x: number | undefined, y: number | undefined, z: number | undefined, jos = false;
-    for (const mi of p.miscari) {
+    for (const mi of miscariPeRand(p.miscari)) {
       if (mi.tip === 'schimba-scula') { u = unealta(mi.scula); continue; }
       if (mi.tip === 'burghie') { jos = mi.jos.length > 0; continue; }
       if (mi.tip !== 'rapida' && mi.tip !== 'taiere' && mi.tip !== 'arc') continue;
@@ -277,7 +277,7 @@ export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
   let x: number | undefined, y: number | undefined, z: number | undefined;
   let jos: { dx: number; dy: number; dz: number; T: Silueta }[] = [];
   const pas = BUCATA_CELULE * F.celula;
-  for (const mi of p.miscari) {
+  for (const mi of miscariPeRand(p.miscari)) {
     if (mi.tip === 'eticheta') {
       if (mi.element !== undefined) element = mi.element;
       if (mi.operatie !== undefined) operatie = mi.operatie;

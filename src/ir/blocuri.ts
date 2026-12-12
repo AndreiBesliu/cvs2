@@ -3,9 +3,9 @@
  * consumator, programul cu blocuri e programul desfăcut: fiecare bloc devine, în ordine, cele n tăieri ale lui, cu `la: { X, Y,
  * Z }` și avansul fiecăreia, iar indicele unei mișcări e cel din programul desfăcut.
  *
- * Felia 18.1↑h-11 aduce doar blocul și citirea lui: niciun CAM nu-l scrie încă (îl scrie relieful, în 18.1↑h-12). Consumatorii
- * grei desfac programul la intrare (`desfa` întoarce chiar programul dat, când n-are blocuri); felia 18.1↑h-13 îi face să
- * citească blocurile fără copii mari.
+ * Felia 18.1↑h-11 aduce blocul și citirea lui; relieful îl scrie din 18.1↑h-12. Din 18.1↑h-13a, simularea, coliziunea,
+ * animația, traseul, ieșirea din foaie și tăișul parcurg mișcările cu `miscariPeRand`, fără să desfacă programul; postul încă
+ * îl desface (18.1↑h-13b îl scrie pe octeți).
  */
 import type { Miscare, Program } from './ir.ts';
 
@@ -43,6 +43,25 @@ export function taierileBlocului(b: BlocTaieri): Miscare[] {
     rez[k] = { tip: 'taiere', la: { X: puncte[3 * k]!, Y: puncte[3 * k + 1]!, Z: puncte[3 * k + 2]! }, avans: avansuri[k]! };
   }
   return rez;
+}
+
+/**
+ * Mișcările listei desfăcute, una câte una, fără s-o desfacă (felia 18.1↑h-13a): o mișcare obișnuită e chiar ea; tăierile unui
+ * bloc vin, în ordine, în **același obiect refolosit**, rescris la fiecare pas. Consumatorul citește mișcarea și trece mai
+ * departe: n-o ține minte și n-o schimbă. Așa, un program cu milioane de tăieri în blocuri nu face milioane de obiecte.
+ */
+export function* miscariPeRand(miscari: readonly Miscare[]): Generator<Miscare, void, undefined> {
+  const la = { X: 0, Y: 0, Z: 0 }, t = { tip: 'taiere' as const, la, avans: 0 };
+  for (const m of miscari) {
+    if (m.tip !== 'taieri') { yield m; continue; }
+    verificaBloc(m);
+    const { puncte, avansuri } = m;
+    for (let k = 0; k < avansuri.length; k++) {
+      la.X = puncte[3 * k]!; la.Y = puncte[3 * k + 1]!; la.Z = puncte[3 * k + 2]!;
+      t.avans = avansuri[k]!;
+      yield t;
+    }
+  }
 }
 
 /** Lista desfăcută: blocurile în tăierile lor. Fără blocuri, chiar lista dată. */

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { iesireDinFoaie } from '../../src/cam/iesire.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
 import { refuzTais } from '../../src/cam/regimFreza.ts';
-import { desfa, desfaMiscari, numarMiscari } from '../../src/ir/blocuri.ts';
+import { desfa, desfaMiscari, miscariPeRand, numarMiscari } from '../../src/ir/blocuri.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
 import type { Montaj } from '../../src/ir/montaj.ts';
 import { programFoii } from '../../src/jobs/calculCam.ts';
@@ -150,6 +150,28 @@ test('desfacerea: aceleași mișcări, în ordine, la Object.is pe fiecare numă
 });
 
 /** Fiecare caz: P (fără blocuri) și B (cu blocurile probei). */
+test('parcurgerea fără desfacere (18.1↑h-13a): aceleași mișcări, copiate pe loc; tăierile unui bloc, în același obiect refolosit', () => {
+  for (const c of [...CAZURI.map((x) => ({ id: x.id, B: x.program })), ...DIN_CAM]) {
+    const vazute: Miscare[] = [], obiecte = new Set<Miscare>();
+    let k = 0;
+    const desfacut = desfa(c.B).miscari;
+    for (const m of miscariPeRand(c.B.miscari)) {
+      // Copia pe loc: obiectul refolosit se rescrie la pasul următor.
+      vazute.push(m.tip === 'taiere' ? { tip: 'taiere', la: { ...m.la }, avans: m.avans } : m);
+      const orig = desfacut[k++]!;
+      if (m.tip !== 'taiere') assert.equal(m, orig, `${c.id}: o mișcare obișnuită e chiar ea`);
+      obiecte.add(m);
+    }
+    assert.deepStrictEqual(vazute, desfacut, c.id);
+    // Tăierile din blocuri nu fac câte un obiect: obiectele văzute sunt cele din listă, plus cel refolosit.
+    const inLista = new Set<Miscare>(c.B.miscari.filter((m) => m.tip !== 'taieri'));
+    const straine = [...obiecte].filter((m) => !inLista.has(m));
+    assert.ok(straine.length <= 1, `${c.id}: ${straine.length} obiecte făcute de parcurgere`);
+  }
+  const stricat = { ...SCRIS, miscari: [{ tip: 'taieri' as const, puncte: new Float64Array(4), avansuri: new Float64Array(1) }] };
+  assert.throws(() => { for (const m of miscariPeRand(stricat.miscari)) void m; }, /stricat/);
+});
+
 const perechi = (): { id: string; P: Program; B: Program; foaie: Montaj['foaie'] }[] => [
   ...CAZURI.map((c) => ({ id: c.id, P: programe.find((x) => x.id === c.id)!.program, B: c.program, foaie: c.foaie })),
   ...DIN_CAM,
