@@ -2,7 +2,7 @@
  * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13): pe un program sintetic mare, cu tăierile în blocuri, memoria
  * și timpul simulării (`pregatesteProgram`) și ale traseului (`siruriDinProgram`), întâi pe programul desfăcut (ce făceau înainte),
  * apoi pe blocuri, citite pe rând; din felia 18.1↑h-14, și postul (GRBL 1.1), pe un program sub plafonul liniilor (cel mult
- * 1,5 milioane de tăieri). Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
+ * 1,5 milioane de tăieri), iar din 18.1↑h-15, estimarea cu timpii pe mișcare (o limită pe mișcare, ca animația). Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
  */
 import { performance } from 'node:perf_hooks';
 import { desfa, numarMiscari } from '../src/ir/blocuri.ts';
@@ -11,6 +11,8 @@ import { pregatesteProgram } from '../src/sim/program.ts';
 import { siruriDinProgram } from '../src/app/traseuDesen.ts';
 import { CONTRACTE } from '../src/post/contracte/index.ts';
 import { posteaza } from '../src/post/post.ts';
+import { PROFIL_GRBL_11H } from '../src/ir/masini/grbl11h.ts';
+import { estimeazaTimp } from '../src/sim/timp.ts';
 
 const gc = (globalThis as { gc?: () => void }).gc;
 if (!gc) throw new Error('rulează cu node --expose-gc');
@@ -56,8 +58,14 @@ for (const [nume, f] of [
 // Postul (felia 18.1↑h-14): pe un program sub plafonul liniilor; rezultatul ținut, ca la export.
 const programPost: Program = { ...program, miscari: relief(Math.min(N, 1.5e6)) };
 console.log(`postul (posteaza, GRBL 1.1), ${numarMiscari(programPost.miscari)} de mișcări`);
-masoara('pe blocuri', () => {
+const posteazaPost = () => {
   const r = posteaza(programPost, { foaie: { latime: 200, inaltime: 800, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, CONTRACTE['grbl-11'], { asteptareAx: 2 });
   if (!r.ok) throw new Error(r.motiv);
   return r;
-});
+};
+masoara('pe blocuri', posteazaPost);
+
+// Estimarea (felia 18.1↑h-15): timpii pe mișcare, pe programul scris.
+const rp = posteazaPost();
+console.log(`estimarea (GRBL 1.1h, o limită pe mișcare), ${rp.linii} de linii`);
+masoara('pe programul scris', () => estimeazaTimp(rp.octeti, PROFIL_GRBL_11H, rp.liniiMiscari));
