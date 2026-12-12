@@ -534,3 +534,11 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **O probă a decodării cere un caracter pe care textul îl vede:** în `G1 Yă10`, refuzul vine la `Y` fără număr, înaintea
     lui `ă`, deci o linie citită octet cu octet trecea (T03). Litera trebuie să ajungă în refuz sau în lungimea utilă.
   - **O porțiune e `portiune(e.portiuni, k)`, nu `e.portiuni[k]`:** porțiunile sunt patru tablouri și `length`.
+- **12.12: 18.1↑h-16 gata pe aceeași ramură:** senderul încarcă programul pe octeți (începuturile liniilor și barierele, fără
+  textul întreg și fără un obiect pe linie); proba pe emulator trece la 1 M (rapid), 10 M și 20 M de linii (complet). Cu ea,
+  lanțul compact din ADR 0324 e întreg; plafonul programului urcă doar cu un ADR nou, la cuvântul owner-ului.
+  - **Un program încărcat nu mai are `linii`:** se citește cu `textLinie`, `costLinie`, `barieraLinie` și `numar`; o probă care
+    vrea toate liniile ia `liniiIncarcate` (`ajutor-sender.ts`), iar una care vrea doar numărul lor, `programDeLinii`.
+  - **O probă de milioane de linii cere emulatorul fără jurnal** (`new EmulatorGrbl(undefined, { jurnal: false })`) și o
+    limită de timp emulat pe măsura programului (`timpMaxim`; implicit, 10 000 s ajung pentru ~1,6 M de linii mici).
+  - **Un octet anume se probează chiar el:** cu 0xFF și 0xC4 în probe, `> 0x80` în locul lui `> 0x7f` scăpa (S02).

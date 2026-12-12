@@ -20852,3 +20852,25 @@ raportat.” Ultima parte a punctului 4 din lanțul ADR 0324, înaintea senderul
   litera cu diacritice în refuz și linia de 79 de caractere utile.
 - **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,4 kB (1 145,7 / 1 200).
 - **Orele lui h-13 și h-14**, în fișă și aici, îndreptate după commit-uri (15:52, respectiv 15:55 → 16:49).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-16, senderul pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Pentru h-14 (senderul pe octeți și proba pe emulator la 10 M și 20 M de linii):
+pornește-o când h-13 e gata, nu întreba din nou. Spune-mi întâi doar cât ține proba în CI. Dacă trece de 15 minute pe o felie a
+rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 până la renumerotare).
+**Started:** 12.12, 17:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 18:35; fără agenți.
+
+- **Încărcarea** (`incarcaProgram`, `src/machine/program.ts`): octeții, începutul fiecărei linii (`Uint32Array`) și barierele,
+  doar unde sunt; textul unei linii doar până la WCS și pe liniile cu `M` sau `m`. `textLinie`, `costLinie`, `barieraLinie`,
+  citite de flux, de grupul barierelor, de scula la oprire și de montaj.
+- **Emulatorul:** `jurnal: false`, pentru probele de milioane de linii.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 512 linii, 40 MiB): încărcarea 6 115 ms și +181 MiB → 237 ms și +6 MiB.
+- **Proba întâi:** `sender.octeti.test.ts` (încărcarea de dinainte ca martor, în `ajutor-sender-vechi.ts`: 26 de plăci, texte
+  scrise de mână, 3 000 de programe din sămânță). Probele care citeau `program.linii` iau `liniiIncarcate` sau `programDeLinii`.
+- **Proba pe emulator:** `sender.milioane.test.ts`, 1 M în rapid (7,3 s); 10 M (77 s) și 20 M (158 s) doar în complet
+  (`CNCVS2_COMPLET=1`, în `complet.yml`), după măsura spusă întâi sesiunii principale (~4 minute, la două minute de pragul feliei).
+- **Porțile locale:** probele care ating mașina (35 de fișiere, 379 / 379, 2 sărite fără `CNCVS2_COMPLET`), tipurile, regulile
+  de import; 10 M și 20 M, local, verzi.
+- **Otrăvurile:** `18.1h16.py`, 17 / 17, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,2 kB (1 145,9 / 1 200).
+- **Plafonul programului rămâne 2 000 000;** cu punctul 5, lanțul compact din ADR 0324 e întreg.

@@ -137,7 +137,7 @@ toate posturile.
    - simularea alocă mutările o singură dată, după ce le numără (80 B ținuți, fără vârful de 402 B);
    - estimarea parcurge octeții fără să-i despartă în linii, cu timpii într-un `Float64Array`;
    - pe firul principal, traseul și animația citesc blocurile, fără obiecte.
-5. **18.1↑h-16 (până la 12.12, h-14), senderul pe octeți:** `program.ts` fără un obiect pe linie. Plus proba pe emulatorul GRBL (fixtura din 3.5a) la
+5. **18.1↑h-16 (până la 12.12, h-14), senderul pe octeți** (făcut pe 12.12, mai jos): `program.ts` fără un obiect pe linie. Plus proba pe emulatorul GRBL (fixtura din 3.5a) la
    10 M și 20 M de linii. Senderul e al liniei lui (etapa 3). Felia se cere prin sesiunea principală, sau o face linia reliefului,
    ca refactor octet cu octet, dacă sesiunea principală așa hotărăște.
 
@@ -321,3 +321,33 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
   T03 (linia cu diacritice citită octet cu octet) a scăpat întâi: litera de după `Y` nu ajungea în refuz. Proba are acum o
   literă cu diacritice chiar după un cuvânt bun și o linie de 78 de caractere utile plus `ă`.
 - **Timpul nu se schimbă**, nici programul scris. **Mărimea:** pornirea +0, totalul +0,4 kB (1 145,7 / 1 200).
+
+## Implementarea 2a, felia 18.1↑h-16 (senderul pe octeți)
+
+- **Încărcarea** (`incarcaProgram`, `src/machine/program.ts`) nu mai face textul întreg și câte un obiect pe linie. Programul
+  încărcat ține octeții (aceiași, fără copie), începutul fiecărei linii (`inceputuri`, un `Uint32Array` de `numar + 1` valori)
+  și barierele, doar pe liniile care le au (`bariere`). O trecere numără liniile; a doua notează începuturile și judecă, în
+  ordinea de dinainte, octetul peste 0x7F, `\r` și lungimea. Textul unei linii se face doar până la primul WCS și pe liniile cu
+  `M` sau `m` (doar ele pot avea o barieră sau un `M6` străin).
+- **Citirea pe loc:** `textLinie`, `costLinie`, `barieraLinie`. Fluxul (`umple`), grupul barierelor, scula la oprire și montajul
+  declarat le folosesc. Panoul, confirmarea și senderul extensiilor citesc `numar`. Fluxul scrie aceiași octeți ca înainte.
+- **Emulatorul** primește opțiunea `jurnal: false`: o probă de milioane de linii n-are loc pentru câte un obiect pe scriere și
+  pe răspuns. Implicit, jurnalul rămâne.
+- **Măsurat** (`scripts/masura-blocuri.ts`, programul GRBL 1.1 scris, 1 504 512 linii, 40 MiB): încărcarea 6 115 ms și +181 MiB
+  ținuți → 237 ms și +6 MiB (doar începuturile).
+- **Proba întâi** (`test/unit/sender.octeti.test.ts`): încărcarea de dinainte, copiată neschimbată ca martor
+  (`ajutor-sender-vechi.ts`), pe cele 26 de plăci, pe texte scrise de mână (fiecare refuz, ordinea lor pe aceeași linie,
+  barierele, `m` mic, comentariile cu `M`) și pe 3 000 de programe din sămânță: același refuz (codul și linia), aceeași amprentă,
+  același WCS și aceeași linie, cost și barieră pe fiecare rând, cu sursa `export` și `fisier`, cu amprenta bună și cu cea
+  greșită.
+- **Proba pe emulator** (`test/unit/sender.milioane.test.ts`): programul trece prin flux la emulatorul GRBL fără jurnal, exact
+  (amprenta octeților primiți, fără cei de timp real, e a programului), fără pierderi, cu suma niciodată peste 128 și bufferul
+  plin, terminat în origine. 1 M de linii rulează în rapid (7,3 s). 10 M (77 s) și 20 M (158 s) rulează doar în complet
+  (`CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul „Nivelul rapid”), la cererea sesiunii principale, peste pragul de 15 minute
+  al unei felii a rapidului.
+- **Otrăvurile:** `test/otravuri/18.1h16.py`, 17 / 17 (încărcarea, citirea unei linii, grupul barierelor, fluxul,
+  emulatorul fără jurnal), martorul a scăpat. S02 (octetul 0x80 trecut drept ASCII) a scăpat întâi: proba are acum chiar 0x80
+  (refuzat) și 0x7F (primit).
+- **Programul scris nu se schimbă**, nici ce pleacă la controler. **Plafonul programului rămâne 2 000 000 de linii:** cu
+  punctul 5 făcut, el poate urca doar într-un ADR nou, la cuvântul owner-ului, cu cifrele măsurate în browser. **Mărimea:**
+  pornirea +0, totalul +0,2 kB (1 145,9 / 1 200).

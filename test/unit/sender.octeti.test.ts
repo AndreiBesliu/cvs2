@@ -52,14 +52,14 @@ test('plăcile: încărcarea pe octeți dă exact liniile, costurile, barierele 
   for (const f of PLACI) await compara(new Uint8Array(readFileSync(f)), f);
 });
 
-test('textele scrise de mână: refuzurile (gol, fără capăt, octet peste 0x7F, \\r, linie lungă, M6 străin, fără WCS) și barierele, ca înainte', async () => {
+test('textele scrise de mână: refuzurile (gol, fără capăt, octet peste 0x7F, chiar 0x80, \\r, linie lungă, M6 străin, fără WCS) și barierele, ca înainte', async () => {
   const T = [
     '', 'G54\n', 'G54', 'G54\nG1 X1', '\n', '\n\n',
     'G90 G21\nG54\nG0 X1\nM0\n(c)\nT2 M6\nM3 S1000\nG1 X2\nM30\n',
     'G0 X1\nG54\n', 'G21\n(G54)\nG1 X1\n', 'G21\n; G55\nG56\nX1\n', 'g55\nx1\n', 'G54.1\nX1\n', 'G59\nG1Z-1\n',
     'G54\nM6\n', 'G54\n(M6)\nm6\nM06\nM600\nM6.1\nM01 M1 m0\n', 'G54\nT1M6\n', 'M6\nG54\n',
     `G54\n${'X'.repeat(70)}\n`, `G54\n${'X'.repeat(71)}\n`, 'G54\nX1\r\n', 'G54\r\nX1\n',
-    'G54\nX1\n\xff\n', 'G54\n(\xc3\xa2)\n', 'G54\nX1\r\xff\n', `G54\n\xff${'X'.repeat(80)}\n`,
+    'G54\nX1\n\xff\n', 'G54\nX1\x80\n', 'G54\nX1\x7f\n', 'G54\n(\xc3\xa2)\n', 'G54\nX1\r\xff\n', `G54\n\xff${'X'.repeat(80)}\n`,
     'G54\nG1 X1\nG1 X2', 'G4 P1\nG54\n', 'S1000\nG54\n', 'F100\nG54\n', 'G17 G20\nG54\n', 'G00\nG54\n', 'G3.5\nG54\n',
     'G54\n?\n!\n~\n',
   ];
