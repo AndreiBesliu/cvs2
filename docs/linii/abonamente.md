@@ -99,5 +99,7 @@ felia aceasta.
   `reducere-cont`, cu `abonamente.administreaza`; contul o află din webhook, `abonament.reducere`); otrăvurile `29.A-f6`,
   22 / 22.
 
-Urmează „diferit de catalog” (§G 23: webhook-ul primește `product.*`, `price.*`, `coupon.*`; Diagnoza arată ce nu vine de la
-noi), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.
+- **12.12: 29.A↑f-7 gata** (pe `wip/29.A-f7`, peste f-6): „diferit de catalog”, partea întâi (copiile obiectelor Stripe din
+  webhook, diferențele la citire, în fila Abonamente, cu „Lasă”); otrăvurile `29.A-f7`, 22 / 22.
+
+Urmează 29.A↑f-8 („Ia-l în catalog”: prețul străin pus ca prețul nivelului, cuponul străin ca reducere), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.

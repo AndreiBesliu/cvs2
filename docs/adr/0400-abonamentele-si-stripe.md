@@ -719,3 +719,26 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   `conturi.administreaza`: e o acțiune pe bani, a celor care scriu reducerile); contul aflat prin webhook, nu scris la cerere;
   doar reduceri din catalog (o reducere pentru un singur om se face întâi în catalog).
 
+## Implementarea (29.A↑f-7, 12.12)
+
+- **„Diferit de catalog”** (§G 23), partea întâi: webhook-ul primește și `product.*`, `price.*`, `coupon.*` (create, update,
+  delete) și ține din fiecare doar o copie mică a obiectului, în `stripeObiecte/{id}`: felul, dacă e activ sau șters,
+  produsul, suma, moneda și intervalul prețului, marcajul nostru, clipa evenimentului. Fără conturi, fără să citească Stripe
+  (obiectul vine în evenimentul semnat); o copie mai veche nu calcă peste una mai nouă (Stripe nu trimite în ordine).
+  Colecția e închisă clientului (proba regulilor o cere); o citește doar callable-ul.
+- **Comparația se face la citire, nu la eveniment** (`shared/abonamenteDiferente.ts`, `diferente`): serverul face întâi
+  obiectele în Stripe, apoi scrie catalogul, deci un obiect al nostru poate sosi înaintea catalogului; la citire, catalogul e
+  scris. Citirea catalogului (`citeste`) dă acum și `diferente`: un preț activ pe un produs al nostru pe care catalogul nu-l
+  ține; prețul sau produsul unui nivel, arhivat sau șters; un cupon valid din afara catalogului; cuponul unei reduceri, șters
+  sau invalid. Un preț vechi arhivat de noi (Q8 a) nu e o diferență.
+- **Marcajul nostru:** un obiect făcut de server poartă `metadata.cncvs2` (îl pune portul adevărat, 29.A↑b-3, pe produse,
+  prețuri și cupoane) și nu e niciodată „străin”; o salvare căzută la jumătate rămâne „de reluat”, nu o diferență.
+- **„Lasă”** (acțiunea `lasa-diferenta`, cu `abonamente.administreaza` și audit): copia rămâne, marcată; o schimbare nouă a
+  obiectului în Stripe o arată din nou. **„Ia-l în catalog”** vine în felia următoare (29.A↑f-8).
+- **Unde se vede:** în fila Abonamente, sub starea legăturii cu Stripe, nu în Diagnoza: diferențele se socotesc față de
+  catalog, pe care îl citesc doar cei cu `abonamente.administreaza`, iar acolo vor sta și butoanele care schimbă catalogul.
+  E o abatere de la textul §G 23 („apare în Diagnoza”), luată cu recomandarea liniei; la owner.
+- **Pentru 29.A↑b-3:** endpoint-ul webhook-ului din Stripe primește, pe lângă cele șase evenimente ale abonamentului, și
+  `product.created`, `product.updated`, `product.deleted`, `price.created`, `price.updated`, `price.deleted`,
+  `coupon.created`, `coupon.updated`, `coupon.deleted`.
+
