@@ -481,3 +481,17 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   - **Pe grilă, vârful calotei e maximul celulelor, nu h:** cu centrul între celule, fața plăcii cade puțin sub h; o probă a
     lemnului scos ia vârful din grilă.
   - **`Math.max(...grila)` depășește stiva pe o grilă mare:** maximul se ia cu o buclă.
+- **12.12: 19.1↑k gata pe aceeași ramură**: fișa plăcii 19 (`docs/etape/placa-19.md`), generatorul și fișierele de aur în
+  `test/placi/placa-19/`, cotele și volumele prezise în `placa19.test.ts`, octeții în `placa19.aur.test.ts`. Relieful de 72 × 40
+  din trei straturi (cupola, rotunjitul, planul înclinat), plus doi martori: A golit până la planul zero, C golit 1 mm (C − A =
+  densitatea stratului reliefului). Fără cod de produs. Urmează pasul al doilea din ADR 0324.
+  - **Cu marginea „trece”, podeaua e cea care oprește freza dincolo de relief:** la colțurile dreptunghiului, unde freza nu mai
+    stă deasupra lui, coboară până la `adancime`. Rolul o pune cât foaia, deci o placă (sau un om) cu „trece” pune podeaua cât
+    planul zero. O probă a unei plăci cu „trece” cere ca, în jurul reliefului, nimic să nu fie sub planul zero.
+  - **Judecata materialului, pe grila aliniată, are coloane pe ecuatorul bilei** când prima linie a finisării și grila cad la
+    exact R una de alta: o coloană de lățime zero apare „tăiată” cât toată trecerea. Grila se deplasează cu 0,01 mm (ca la
+    litofanie), cu motivul scris lângă ea.
+  - **Pe o pantă, finisarea stă cu cel mult c/2 × panta deasupra modelului** (câmpul conservativ): o cotă a fișei pe o pantă
+    abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
+  - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
+    prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.

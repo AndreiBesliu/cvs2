@@ -20725,3 +20725,26 @@ ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
 - 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.
 - 10.4↑z-4: bifa `comportament.alege`; cota pusă e aleasă, cu panoul ei (nu în lanț, nici în linia de bază).
 - 10.4↑z-5: notele și găurile în raportul foilor (bifa raportului); în 10.4↑z, cheile Comportamentului în ordinea implicitelor.
+
+## 2026-12-12 — Linia reliefului: 19.1↑k, fișa plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12 (aceeași cerere ca la 19.1↑j): după 19.1↑j, fișa plăcii 19, apoi pasul al doilea
+din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 11:55; fără agenți.
+
+- **Generatorul** (`test/placi/placa-19/genereaza.ts`), pe drumul aplicației: relieful de 72 × 40 din trei straturi (cupola și
+  rotunjitul din formă, planul înclinat ca operație pe strat), rolul „Relief 3D” cu marginea „trece” și planul zero la 6, câte un
+  fișier pe freză (T1 degroșarea, T2 finisarea, T1 golirea martorilor și cele trei decupări); fișierele de aur, cu amprentele în
+  fișă (`placa19.aur.test.ts`).
+- **Martorii:** A golit până la planul zero (72 × 40 × 12), C golit 1 mm. C − A e stratul de 5 mm în care stă relieful, deci
+  densitatea lui (MDF-ul e mai dens spre fețe; din A singur, densitatea ar fi greșit cu cât căutăm). Volumul reliefului tăiat, din
+  cântar, față de 3,93 cm³ ai panoului (modelul) și 4,40 ai oracolului (relieful tăiat, cu racordurile de la piciorul pereților).
+- **Găsite pe drum:** cu „trece” și podeaua cât foaia (cum o pune rolul), la colțurile dreptunghiului freza coboară până la podea,
+  prin foaie: placa pune podeaua cât planul zero, iar proba cere planul zero în jurul reliefului, până la colțuri. Pe grila
+  aliniată a judecății materialului, coloanele de pe ecuatorul bilei apăreau „tăiate” cu 5,355 mm: grila, deplasată cu 0,01 mm,
+  ca la litofanie. Pe pante, finisarea stă cu cel mult c/2 × panta deasupra modelului (câmpul conservativ): spus lângă cotă.
+- **Proba:** `placa19.test.ts` (13: straturile pe hârtie, numerele panoului, patru puncte după T1 și T2, planul înclinat și vârful
+  cupolei, volumul pieselor, jurul reliefului, nicăieri sub model, pasul pe material, coborârea, timpul), `placa19.aur.test.ts` (2).
+- **Otrăvurile:** `19.1k.py`, 13 / 13 (doc-ul plăcii și două locuri din CAM: podeaua, ieșirea liniilor cu „trece”), martorul a
+  scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
+  prin care otrava ar fi trecut) și jurul reliefului (podeaua).
+- **Mărimea:** neschimbată (nimic în aplicație).
