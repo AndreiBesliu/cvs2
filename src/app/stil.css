@@ -4962,8 +4962,10 @@ main h1 {
   min-height: var(--tinta);
 }
 
-/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele. */
-.prop-relief-analiza label {
+/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele; suprafața, volumul și
+   greutatea (§7, felia 19.1↑j), la fel așezate. */
+.prop-relief-analiza label,
+.prop-relief-masura label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4971,7 +4973,8 @@ main h1 {
   margin-bottom: var(--sp-1);
 }
 
-.prop-relief-analiza input {
+.prop-relief-analiza input,
+.prop-relief-masura input {
   width: 6rem;
   font: inherit;
   text-align: right;

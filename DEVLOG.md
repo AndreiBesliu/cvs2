@@ -20660,3 +20660,22 @@ vigoare).
 - **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia reliefului: 19.1↑j, suprafața, volumul și greutatea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: owner-ul a scris „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din ADR 0324, cu `main` adus întâi. **Started:** 12.12,
+10:46, pe `wip/19.1-relief2`, după `main` adus (`39f1e923`). **Completed:** 12.12, 11:40; fără agenți.
+
+- **Măsura, pură** (`src/relief/masura.ts`, doar + − × ÷ √): aria proiectată, aria suprafeței (triunghiurile dintre centre, pe
+  **ambele** diagonale ale fiecărui pătrat, câte un sfert pe colț), volumul piesei (deasupra planului zero, tăiat la fața plăcii),
+  lemnul scos (de la fața plăcii, pe toată grila); fața la vârf sau la planul zero al finisării, altfel al degroșării.
+- **Densitatea** (`src/model/densitati.ts`): lista din §7, potrivită cu eticheta foii după cuvinte, sau scrisă, ținută în browser
+  după material (`cncvs2.relief-densitati`). Greutatea = volumul piesei × densitatea.
+- **Workerul** (cererea `masura`) și **panoul** (blocul „Suprafața, volumul și greutatea”, sub analiză, cu alegerea relief / strat
+  vizibil, singur). Manualul, în ambele limbi.
+- **Proba:** `relief.masura.test.ts` (12, pe hârtie: placa plată, planul înclinat cu margini, o celulă ridicată, direcția,
+  valorile sub planul zero, calota, calota tăiată la față, conul, densitățile, greutatea, workerul), `relief.desen.test.ts` (+1:
+  planul zero al elementului), `relief.masura.spec.ts` (e2e). Probele reliefului din browser, 32 / 32.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
+  `39f1e923` măsurat la fel.
