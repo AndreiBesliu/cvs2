@@ -521,15 +521,23 @@ function desen(c: Extract<CerereRelief, { tip: 'desen' }>): DesenRelief | RefuzR
   return { ok: true, tip: 'desen', z, umbrit, k };
 }
 
+/**
+ * Celulele acoperite de cel puțin un strat vizibil (1): compusul pornește de la planul zero (fără goluri), deci aria plină a
+ * analizei și celulele pline ale măsurii se socotesc de aici, nu din compus.
+ */
+function acoperireStraturi(straturi: readonly { readonly valori: ArrayLike<number> }[], n: number): Uint8Array {
+  const acoperire = new Uint8Array(n);
+  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
+  return acoperire;
+}
+
 function analiza(c: Extract<CerereRelief, { tip: 'analiza' }>): AnalizaRelief | RefuzRelief {
   const rau = pragRau(c.prag);
   if (rau) return rau;
   const straturi = straturiCerere(c);
   if (!Array.isArray(straturi)) return straturi;
-  // Compusul pornește de la planul zero (fără goluri); aria plină e a celulelor acoperite de cel puțin un strat vizibil.
-  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);
-  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
-  return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperire) };
+  const n = c.nx * c.ny, compus = compune(n, straturi);
+  return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperireStraturi(straturi, n)) };
 }
 
 function masura(c: Extract<CerereRelief, { tip: 'masura' }>): MasuraReliefRaspuns | RefuzRelief {
@@ -538,11 +546,10 @@ function masura(c: Extract<CerereRelief, { tip: 'masura' }>): MasuraReliefRaspun
   if (pz !== undefined && !(Number.isFinite(pz) && pz >= 0)) return { ok: false, cod: 'operatie', detaliu: 'planul zero trebuie să fie un număr de cel puțin 0 mm' };
   const straturi = straturiCerere(c);
   if (!Array.isArray(straturi)) return straturi;
-  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);
-  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
+  const n = c.nx * c.ny, compus = compune(n, straturi);
   return {
     ok: true, tip: 'masura',
-    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperire, pz),
+    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperireStraturi(straturi, n), pz),
     straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null, pz)),
   };
 }

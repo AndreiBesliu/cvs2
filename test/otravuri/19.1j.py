@@ -47,7 +47,7 @@ o('J13', N, "  const cuvinte = new Set(cuvinteMaterial(eticheta));", "  const cu
 o('J14', N, "  return (volumMm3 * kgM3) / 1e6;", "  return (volumMm3 * kgM3) / 1e3;", 'unit', 'greutatea de o mie de ori mai mare')
 o('J15', N, "  return Number.isFinite(kgM3) && kgM3 > 0 && kgM3 <= DENSITATE_MAXIMA;", "  return Number.isFinite(kgM3) && kgM3 >= 0 && kgM3 <= DENSITATE_MAXIMA;", 'unit',
   'densitatea 0 primită')
-o('J16', C, "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperire, pz),", "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, null, pz),", 'unit',
+o('J16', C, "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperireStraturi(straturi, n), pz),", "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, null, pz),", 'unit',
   'compusul fără acoperire (toată grila plină)')
 o('J17', C, "    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null, pz)),",
   "    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null)),", 'unit', 'straturile fără planul zero')
