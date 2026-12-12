@@ -20840,4 +20840,4 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 e „Relief 3D” pentru amândouă, ca felie mică, pe o ramură nouă din `main`.
 **Started:** 12.12, 19:00. **Completed:** 12.12.
 
-- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` OTRAVURI.
+- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` 3 / 3.
