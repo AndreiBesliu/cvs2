@@ -47,6 +47,7 @@ import { versiuneDin } from '../../shared/versiune.ts';
 import { listaDesen } from './desen.ts';
 import { descriere } from './descriereElement.ts';
 import { contTinut, contulPermite, useContTinut } from './dreptCont.ts';
+import { peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
 import { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
 import { EVENIMENT_ABONAMENT } from '../ui/cereAbonament.ts';
 import { utilizarea } from './utilizare.ts';
@@ -272,15 +273,19 @@ function descriereInstanta(elemente: readonly ElementLume[], nume: string | unde
  * Cum lucrează fila cu proiectul salvat. Se poate schimba: o filă care citea devine scriitor când cealaltă se închide, iar
  * una care scria trece în `conflict` dacă altă filă a salvat între timp.
  */
-type ModFila = ProiectDeschis['mod'] | 'conflict' | 'necitita';
+type ModFila = ProiectDeschis['mod'] | 'conflict' | 'necitita' | 'telefon-cont';
 
-/** Modurile în care fila nu scrie documentul: altă filă scrie, a scris între timp, sau a scris ce fila asta nu citește. */
-const doarCiteste = (mod: ModFila): boolean => mod === 'doar-citire' || mod === 'conflict' || mod === 'necitita';
+/**
+ * Modurile în care fila nu scrie documentul: altă filă scrie, a scris între timp, a scris ce fila asta nu citește, sau un
+ * proiect din cont deschis pe telefon (ADR 0371 §5: acolo doar de citit, deci nu poate ajunge mai nou decât cel din cont).
+ */
+const doarCiteste = (mod: ModFila): boolean => mod === 'doar-citire' || mod === 'conflict' || mod === 'necitita' || mod === 'telefon-cont';
 
 /** Ce spune bara de jos despre salvare. */
 function mesajProiect(mod: ModFila, p: ProiectDeschis, motivNecitit: string): string | null {
   if (mod === 'necitita') return t('depozit.necitita', { motiv: motivNecitit });
   if (mod === 'doar-citire') return t('depozit.doar-citire');
+  if (mod === 'telefon-cont') return t('depozit.telefon-cont');
   if (mod === 'conflict') return t('depozit.conflict');
   if (mod === 'fara-memorie') return t('depozit.fara-memorie');
   if (mod === 'necitit-acum') return t('depozit.necitit-acum');
@@ -345,6 +350,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [cadruPotrivire, setCadruPotrivire] = useState<{ x: number; y: number; latime: number; inaltime: number } | null>(null);
   const [eroareSalvare, setEroareSalvare] = useState<string | null>(null);
   const [mod, setMod] = useState<ModFila>(proiect.mod);
+  /** Proiectul filei e legat de cont și fila e pe telefon (ADR 0371 §5): fila nu scrie, nici când devine scriitor. */
+  const telefonCont = useRef(false);
   const [motivNecitit, setMotivNecitit] = useState('');
   const depozit = useRef<DepozitProiect | null>(proiect.mod === 'scriitor' ? proiect.depozit : null);
   /** Ultimul document venit din bază (la deschidere sau de la fila care scrie): nu se salvează înapoi. */
@@ -405,7 +412,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
   const [fisierProiect, setFisierProiect] = useState<File | null>(null);
   /** Ce i se cere ferestrei la deschidere (ADR 0370 §4, felia 15.C↑d): panoul „Salvează ca fișier…” ori întrebarea fișierului schimbat pe disc. */
-  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | null>(null);
+  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'cont' | null>(null);
   /** Ce a făcut ultimul Ctrl+S cu fișierul legat al proiectului, spus în bara de jos până la schimbarea următoare a documentului. */
   const [fisierSalvat, setFisierSalvat] = useState<{ readonly fel: 'ok' | 'refuz'; readonly text: string } | null>(null);
   const focusProiecte = useRef<Element | null>(null);
@@ -679,7 +686,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         depozit.current = dep;
         if (d) dinBazaNou(d);
         else dinBaza.current = curenta.current.istoric.doc;
-        setMod('scriitor');
+        setMod(telefonCont.current ? 'telefon-cont' : 'scriitor');
       },
       laNecitita: (motiv) => {
         setMotivNecitit(motiv);
@@ -952,10 +959,30 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     );
   }, [doc, mod, jurnal]);
 
-  // Numele proiectului în titlul filei (ADR 0370 §6): din lista proiectelor, adusă la cerere, după prima randare.
+  // Numele proiectului în titlul filei (ADR 0370 §6): din lista proiectelor, adusă la cerere, după prima randare. Pe telefon,
+  // un proiect legat de cont e doar de citit (ADR 0371 §5, felia 15.C↑e-5).
   useEffect(() => {
-    void import('./proiecteBaza.ts').then((m) => m.puneTitlulProiectului(idProiect, t('proiecte.prefix'))).catch(() => undefined);
+    void import('./proiecteBaza.ts').then((m) => {
+      void m.puneTitlulProiectului(idProiect, t('proiecte.prefix'));
+      if (!peTelefon()) return undefined;
+      return m.legaturaContului(idProiect).then((leg) => {
+        if (leg === null) return;
+        telefonCont.current = true;
+        setMod((x) => (x === 'scriitor' ? 'telefon-cont' : x));
+      });
+    }).catch(() => undefined);
   }, [idProiect]);
+
+  // Pe telefon, cu contul deschis, pornirea pe o planșă goală arată întâi proiectele din cont (ADR 0371 §5), o singură dată.
+  useEffect(() => {
+    const c = contTinut();
+    if (config.ok && proiecteleLaPornire({ telefon: peTelefon(), cont: c !== null && c.drept !== null, gol: planseGoale(curenta.current.istoric.doc) })) {
+      focusProiecte.current = document.activeElement;
+      setCerereProiecte('cont');
+      setProiecte(true);
+    }
+    // Doar la pornire: contul deschis mai târziu nu schimbă ce s-a arătat.
+  }, []);
 
   // Imaginile foilor nefolosite (ADR 0272 §2): curățate o dată, în fila care scrie, după ce s-a liniștit pornirea.
   const curatat = useRef(false);
@@ -1219,6 +1246,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * dialog, nimic nu rulează. O comandă a desenului aleasă din Mașina (din paletă) întoarce întâi la Proiectare (ADR 0132 §3):
    * omul vede ce face; motivul unui refuz merge la modulul editării (`refuzEditare`), care îl spune lângă butoane.
    */
+  /** Fereastra exportului: „Exportă”, programul sau „Trimite la mașină” (cu butonul ei, ADR 0250 §6). */
+  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite'): void => {
+    trimiteLaMasina.current = id === 'export.trimite';
+    setTrimiteExport(trimiteLaMasina.current);
+    setStareExport(null);
+    // „Exportă” se deschide pe formatul ales ultima oară; programul și „Trimite la mașină”, pe G-code (ADR 0294).
+    setFormatExport(id === 'export.gcode' ? formatTinut.current : 'gcode');
+    setDialogExport(true);
+  };
   const executa = (id: string): void => {
     if (dialogDeschis.current) return;
     if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) deschideFereastra('proiectare');
@@ -1233,14 +1269,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       utilizarea.actiune(id, 'ok');
       fisierImport.current?.click();
     }
-    else if (id === 'export.gcode' || id === 'export.program' || id === 'export.trimite') {
-      trimiteLaMasina.current = id === 'export.trimite';
-      setTrimiteExport(trimiteLaMasina.current);
-      setStareExport(null);
-      // „Exportă” se deschide pe formatul ales ultima oară; programul și „Trimite la mașină”, pe G-code (ADR 0294).
-      setFormatExport(id === 'export.gcode' ? formatTinut.current : 'gcode');
-      setDialogExport(true);
-    }
+    else if (id === 'export.gcode' || id === 'export.program' || id === 'export.trimite') deschideExportul(id);
     else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });
     else if (registruVedere.actiuni.has(id)) ruleaza(registruVedere, id, contextVedere);
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
@@ -2040,7 +2069,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }}
-          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
+          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
+          trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />
       )}
       {cerereLucrare && (
         <DialogLucrare

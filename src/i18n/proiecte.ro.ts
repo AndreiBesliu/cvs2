@@ -147,5 +147,6 @@ export const roProiecte = {
   'proiecte.cont.sterge-de-tot.intrebare': 'Ștergi de tot „{nume}” din cont, cu toate versiunile lui? Nu se mai poate readuce.',
   'proiecte.cont.sterge-de-tot.da': 'Șterge de tot',
   'proiecte.cont.sters-de-tot': '„{nume}” nu mai e în cont. Spațiul lui se întoarce la curățarea de noapte.',
+  'proiecte.trimite': 'Trimite la mașină',
   'proiecte.inchide': 'Închide',
 } as const satisfies DictionarRoPentru<typeof enProiecte>;
