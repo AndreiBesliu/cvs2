@@ -48,6 +48,7 @@ import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { masuraForma, type MasuraForma } from '../model/masuraForma.ts';
 import { noteFoaie, type NotaOperatie } from '../model/noteOperatii.ts';
 import { gauriFoaie, type GrupGauri } from '../model/gauriNumarate.ts';
+import { distantaInstante, frezaIntre, instantaLa } from '../model/distantaForme.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
@@ -476,6 +477,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const [laturaM, setLaturaM] = useState<LaturaMasura | null>(null);
   // Aria, perimetrul și cutia formei de sub un clic liber în Măsoară (ADR 0331 §5, felia 10.4↑x), cu locul clicului.
   const [formaM, setFormaM] = useState<(MasuraForma & { readonly p: Punct }) | null>(null);
+  // Distanța dintre două forme (ADR 0332 §3, felia 10.4↑z-3): Shift + clic pe una, apoi pe alta.
+  const [perecheM, setPerecheM] = useState<{ readonly a: string; readonly b: string | null } | null>(null);
   // Lanțul sau linia de bază pornite: fiecare clic pune cota următoare, până la Esc (felia 10.4↑d-1).
   const [serie, setSerie] = useState<Serie | null>(null);
   // Cota aleasă stă în depozitul cotelor (`coteVedere.ts`): panoul o descrie, iar lista o poate alege.
@@ -506,6 +509,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setPuse(NIMIC);
     setMasura(null);
     setFormaM(null);
+    setPerecheM(null);
     setSerie(null);
   }, [cerere]);
   // Fără unealtă: nimic început, nimic ales.
@@ -514,6 +518,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setPuse(NIMIC);
     setMasura(null);
     setFormaM(null);
+    setPerecheM(null);
     setSerie(null);
     setAleasa(null);
     setTrage(null);
@@ -636,8 +641,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     publicaRanduri('', []);
   }, []);
 
-  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu });
-  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu };
+  const acum = useRef({ doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, perecheM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu });
+  acum.current = { doc, indexFoaie, lume, cote, desenate, surse, surseMasura, fixe, vedere, setari, stil, stilHartie, distanta, format, lipire, grila, fel, puse, masura, coltM, formaM, perecheM, serie, aleasa, unealta, activ, onScrie, onDesen, onConduce, onUnealta, poateDublu };
   // Câmpul cotei conducătoare (ADR 0331 §1): deschis din panou („Schimbă valoarea…”) sau cu dublu clic pe cotă, în unealtă.
   const deschideCamp = useRef<(id: string) => void>(() => undefined);
   deschideCamp.current = (id: string): void => {
@@ -818,6 +823,19 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       panza.setPointerCapture(e.pointerId);
       const w = inLume(e);
       if (s.fel === 'masoara') {
+        // Shift + clic pe o formă: prima, apoi a doua a distanței dintre ele (ADR 0332 §3). Pe nimic, nimic.
+        if (e.shiftKey) {
+          const id = instantaLa(s.doc, s.indexFoaie, w, TOLERANTA_PX / s.vedere.scara);
+          if (id) {
+            setMasura(null);
+            setFormaM(null);
+            setColtM(null);
+            setLaturaM(null);
+            setPerecheM((p) => (!p || p.b ? { a: id, b: null } : p.a === id ? p : { a: p.a, b: id }));
+          }
+          return;
+        }
+        setPerecheM(null);
         // Un clic pe o latură dreaptă ține minte și latura: cu amândouă punctele pe laturi, măsura spune și unghiul dintre ele.
         const { c, t: tl } = lipit(e);
         setFormaM(null);
@@ -1047,6 +1065,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         }
         if (s.masura) { ia(); setMasura(null); return; }
         if (s.formaM) { ia(); setFormaM(null); return; }
+        if (s.perecheM) { ia(); setPerecheM(null); return; }
         if (s.aleasa) { ia(); setAleasa(null); return; }
         return;
       }
@@ -1166,6 +1185,12 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   // Unghiurile măsurii (felia 10.4↑k). Între cele două laturi pe care s-a dat clic (a doua: cea apăsată, sau cea de sub
   // cursor, cât se alege): unghiul dintre ele, de partea punctelor apăsate, sau, la paralele, distanța dintre ele.
   const aDoua = masura ? (masura.b ? masura.lb : laturaM) : null;
+  // Distanța dintre cele două forme alese cu Shift, și freza care trebuie să încapă între ele.
+  const intreForme = useMemo(() => {
+    if (!perecheM?.b || !unealta || fel !== 'masoara') return null;
+    const r = distantaInstante(doc, indexFoaie, perecheM.a, perecheM.b);
+    return r ? { ...r, freza: frezaIntre(doc, indexFoaie, [perecheM.a, perecheM.b]) } : null;
+  }, [perecheM, unealta, fel, doc, indexFoaie]);
   const intreM = unealta && fel === 'masoara' && masura && capatMasura ? intreLaturileMasurii(masura, aDoua, capatMasura) : null;
   const textLaturi = !intreM ? null
     : intreM.fel === 'unghi' ? t('editare.cote.masura.intre-laturi', { v: scrieUnghi(intreM.grade, format) })
@@ -1185,6 +1210,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setPuse(NIMIC);
     setMasura(null);
     setFormaM(null);
+    setPerecheM(null);
     setColtM(null);
     setLaturaM(null);
     setMotiv(null);
@@ -1247,6 +1273,13 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
             )) : null}
           </g>
         ) : null}
+        {intreForme ? (
+          <g className="masura" data-testid="masura-forme-linie">
+            <line x1={sx(intreForme.a.x)} y1={sy(intreForme.a.y)} x2={sx(intreForme.b.x)} y2={sy(intreForme.b.y)} />
+            <circle cx={sx(intreForme.a.x)} cy={sy(intreForme.a.y)} r={3} />
+            <circle cx={sx(intreForme.b.x)} cy={sy(intreForme.b.y)} r={3} />
+          </g>
+        ) : null}
         {coltVazut ? (
           <g className="masura" data-testid="masura-colt-desen">
             <path className="masura-arc" d={arcColt(
@@ -1292,6 +1325,17 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         <span className="cip cip-masura-jos" role="status" data-testid="masura-jos">{textLaturi ? `${textM} · ${textLaturi}` : textM}</span>, locJos) : null}
       {textColt && coltVazut && setari.masurare.cursor ? (
         <span ref={cipColt} className="cip cip-masura cip-masura-colt" role="status" data-testid="masura-colt" style={{ left: sx(coltVazut.varf.p.x) + 12, top: sy(coltVazut.varf.p.y) + 12 }}>{textColt}</span>
+      ) : null}
+      {intreForme ? (
+        <span className="cip cip-masura" role="status" data-testid="masura-forme" data-valoare={intreForme.d}
+          style={{ left: sx((intreForme.a.x + intreForme.b.x) / 2) + 12, top: sy((intreForme.a.y + intreForme.b.y) / 2) + 12 }}>
+          {t('editare.cote.masura.intre-forme', { d: scrieCifra(intreForme.d, { ...format, cuUnitate: true }) })}
+          {intreForme.freza && intreForme.d < intreForme.freza.diametru - 1e-9 ? (
+            <span className="masura-nota cip-rosu" data-testid="masura-forme-freza">
+              {t('editare.cote.masura.sub-freza', { n: String(intreForme.freza.numar), d: scrieCifra(intreForme.freza.diametru, format) })}
+            </span>
+          ) : null}
+        </span>
       ) : null}
       {formaM && unealta && fel === 'masoara' ? (
         <span className="cip cip-masura" role="status" data-testid="masura-forma" style={{ left: sx(formaM.p.x) + 12, top: sy(formaM.p.y) + 12 }}>

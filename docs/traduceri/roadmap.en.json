@@ -565,6 +565,10 @@
       "ro": "Plafonul total, 1 000 → 1 200 kB",
       "en": "The total cap, 1,000 → 1,200 kB"
     },
+    "12b2f97ec1ea8d8e": {
+      "ro": "**Distanța dintre două forme, în Măsoară** (ADR 0332 §3, propus; răspunsul 4a). Shift + clic pe o formă, apoi pe alta: distanța cea mai mică dintre contururile lor, cu linia ei; sub freza profilului exterior al vreuneia (cea mai mare), „Sub freza T1 Ø6”. Nimic în proiect. Pur în `src/model/distantaForme.ts` (eșantioane la cel mult 0,5 mm, apoi secțiunea de aur). Manualul, în ambele limbi. Tot aici, proba `cote.marunte.spec.ts:41`, căzută de două ori sub încărcare: citea panoul înainte să se refacă. **Probele:** `distanta.forme.test.ts` (8), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4z3.py`. **Mărimea:** în bucata cotelor; pornirea neatinsă.",
+      "en": "**The distance between two shapes, in Measure** (ADR 0332 §3, proposed; answer 4a). Shift + click a shape, then another: the smallest distance between their contours, with its line; below the cutter of either one's outside profile (the larger), “Below cutter T1 Ø6”. Nothing in the project. Pure in `src/model/distantaForme.ts` (samples at most 0.5 mm apart, then golden-section search). The manual, in both languages. Also here, the test `cote.marunte.spec.ts:41`, failed twice under load: it read the panel before it redrew. **Tests:** `distanta.forme.test.ts` (8), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4z3.py`. **Size:** in the cotes chunk; startup untouched."
+    },
     "12d05b475aabee8c": {
       "ro": "admin **P2**",
       "en": "admin **P2**"
@@ -3632,6 +3636,10 @@
     "7e83c3faec6f3296": {
       "ro": "Ventilatorul în „Modelul”",
       "en": "The fan in the “Model” view"
+    },
+    "7e881b549ea84adc": {
+      "ro": "Distanța dintre două forme, în Măsoară",
+      "en": "The distance between two shapes, in Measure"
     },
     "7f218387694b3263": {
       "ro": "Formatul fișierului `.cvs2`, partea pură, cu oracolul independent",
