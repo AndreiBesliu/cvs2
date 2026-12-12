@@ -3185,6 +3185,13 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   - Dacă în cont e o versiune mai nouă decât cea văzută aici, „Salvează în cont” întreabă: **Scrie ca versiune nouă**
     (cea de acolo rămâne în lista versiunilor din cont) sau **Adu-o pe cea din cont ca proiect nou**. Nimic nu se îmbină.
   - Fără dreptul de a scrie în cont (de pildă cu planul expirat), proiectele din cont se pot doar aduce.
+  - **Versiunile (N)**, pe un proiect din cont, arată versiunile păstrate acolo, cea mai nouă întâi. **Adu ca proiect nou**,
+    pe una mai veche, o aduce alături, ca „<nume> (versiunea N din cont)”, **nelegată** de cont: proiectul din cont nu se
+    schimbă.
+  - **Șterge din cont** duce proiectul în **Coșul contului**, de unde se poate **readuce** 30 de zile; după aceea pleacă
+    singur. **Șterge de tot…**, după o întrebare, îl scoate din cont pe loc. Proiectul din browser rămâne: salvat din nou
+    în cont, devine acolo versiunea 1.
+  - Cât spațiu are fiecare cont pentru proiecte stabilește operatorul (implicit 500 MB).
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce

@@ -20910,3 +20910,19 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
   refuzurile pe înțeles; textele în ambele limbi; manualul, capitolul „Proiectele”.
 - **Probele:** 7 unitare; cap-coadă pe emulatoare, cu două browsere ale aceluiași cont și o imagine pe foaie; vecinii,
   101 / 101. **Otrăvurile** (`test/otravuri/15.C-e3.py`): 20 / 20.
+
+## 2026-12-13 — Felia 15.C↑e-4: versiunile și coșul din cont, spațiul în `/admin` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 00:15. **Completed:** 13.12, 02:00.
+
+- **Fereastra „Proiectele”**: pe un proiect din cont, „Versiunile (N)” (o versiune mai veche vine ca proiect nou, nelegat)
+  și „Șterge din cont”; „Coșul contului”, cu zilele rămase, „Readu” și „Șterge de tot…”, după întrebare; un proiect legat,
+  șters de tot din cont, se salvează din nou ca versiunea 1, sub același id.
+- **`/admin`**: „Spațiul proiectelor din cont (MB)” în Setări, cu setările conturilor (validarea, auditul, istoricul);
+  salvarea lor unește câmpurile (rescria documentul și ar fi șters `zileGratie`, grația abonamentelor); în Utilizatori,
+  câte proiecte are contul ales în cont și spațiul folosit (`administreazaConturile`, acțiunea `proiecte`).
+- **Nota de confidențialitate**: proiectele din cont, spațiul și coșul de 30 de zile. Manualul, capitolul „Proiectele”.
+- **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor); pe emulatoare (setările,
+  proiectele unui cont); cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota).
+  **Otrăvurile** (`test/otravuri/15.C-e4.py`): 21 / 21.
