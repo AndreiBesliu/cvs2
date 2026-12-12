@@ -17,8 +17,9 @@ FN = 'src/model/finisare.ts'
 o('X00', ZO, "const TOLERANTA_ZONA = 0.001;", "const TOLERANTA_ZONA =  0.001;", 'unit', 'martorul: un spațiu (trebuie să scape)')
 o('X01', SD, "    unghi: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue(360))),",
   "    unghi: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(360))),", 'unit', 'ușa primește unghiul 360')
-o('X02', SD, "    'zona-dreptunghi cere x, y, w și h'),", "    'zona-dreptunghi cere x, y, w și h') || true,", 'unit',
-  'ușa nu mai cere laturile dreptunghiului')
+o('X02', SD, "  v.check((z) => z.fel !== 'dreptunghi' || (z.x !== undefined && z.y !== undefined && z.w !== undefined && z.h !== undefined),",
+  "  v.check((z) => z.fel !== 'dreptunghi' || (z.x !== undefined && z.y !== undefined && z.h !== undefined),", 'unit',
+  'ușa nu mai cere lățimea dreptunghiului')
 o('X03', SD, "  v.check((z) => (z.inJur === 'nivel') === (z.nivel !== undefined), 'nivelul zonei vine doar cu inJur: nivel, și invers'),",
   "  v.check((z) => z.inJur !== 'nivel' || z.nivel !== undefined, 'nivelul zonei vine doar cu inJur: nivel, și invers'),", 'unit',
   'nivelul primit fără inJur: nivel')

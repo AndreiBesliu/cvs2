@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
-import { cheieCampModel, modeleFinisare, type FinisareFoaie } from '../../src/model/finisare.ts';
+import { cheieCampModel, finisariFoaie, modeleFinisare, type FinisareFoaie } from '../../src/model/finisare.ts';
+import { reliefElement } from '../../src/cam/reliefElement.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
 import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from '../../src/cam/zonaOperatie.ts';
@@ -16,6 +17,7 @@ import type { Document, FormaModel, Operatie } from '../../src/model/document.ts
 import type { Program } from '../../src/ir/ir.ts';
 import { semisferaO } from '../oracles/model3d.ts';
 import { judecaNivelul, judecaZona, type PasZ, type ZonaHartie } from '../oracles/zone3d.ts';
+import { CALOTA, documentPlaca18, RAMPA, RELIEF } from '../placi/placa-18/genereaza.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -237,4 +239,21 @@ test('refuzurile lucrării: zona pe un profil, o cale deschisă în vectori (sil
   };
   assert.match(pe(op({ zona: { fel: 'contur', distanta: 1 } })), /zona e doar a unei finisări sau degroșări/);
   assert.match(pe(finisare({ zona: { fel: 'vectori', noduri: ['l'] } })), /nodul l al zonei e o cale deschisă/);
+});
+
+test('silueta unui relief (placa 18): celulele peste baza lui sunt pline, restul goale; pe un model, cele fără rețea', async () => {
+  const { doc: d18, resurse: r18 } = await documentPlaca18();
+  const f = finisariFoaie(d18, 0)[0];
+  assert.ok(f && f.reliefuri.length === 1);
+  const g = reliefElement(f.reliefuri[0]!, undefined, r18);
+  if (!g.ok) assert.fail(g.motiv);
+  const c = RELIEF.celula, nx = g.r.nx, celulaLa = (x: number, y: number): number => g.gol[Math.floor(y / c) * nx + Math.floor(x / c)]!;
+  // Centrul calotei și platoul rampei: pline; un colț al reliefului și mijlocul dintre ele, sub y0 al rampei: goale.
+  assert.equal(celulaLa(CALOTA.cx, CALOTA.cy), 0);
+  assert.equal(celulaLa((RAMPA.x1 + RAMPA.x2) / 2, (RAMPA.y0 + RAMPA.y1) / 2), 0);
+  assert.equal(celulaLa(1, 1), 1);
+  assert.equal(celulaLa(RELIEF.latime - 1, 2), 1);
+  let pline = 0;
+  for (const v of g.gol) if (v === 0) pline++;
+  assert.ok(pline > 0 && pline < g.gol.length / 2, `${pline} celule pline din ${g.gol.length}`);
 });
