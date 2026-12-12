@@ -201,7 +201,8 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
     aceeași ridicare), plus martorul.
 - **21.D↑d** (10.12): **partea a doua a plăcii 21** (`docs/etape/placa-21.md`, „Partea a doua: ocolirea mandrinei”).
   - **Placa:** un bloc de 60 × 40, înalt de 16, cu vârful la fața plăcii (MDF 18), cu un jgheab pe Y, lat de 14 și adânc de 14,
-    tăiat cu plata Ø6 (degroșarea) și cu bila Ø6 (finisarea), amândouă scoase 10 mm din mandrina implicită (Ø32, marja 1).
+    tăiat cu plata Ø6 (degroșarea) și cu bila Ø6 (finisarea), amândouă scoase 10 mm din mandrina implicită (Ø32, marja 1). Pe mașină, frezele se scot 11 mm (owner-ul, 12.12, „mergem cu
+    recomandarile tale si la cele vechi”): programele rămân aceleași, iar piulița stă la 2 mm deasupra feței.
     Jgheabul e mai îngust decât mandrina, iar în jurul lui fața e întreagă, deci pe hârtie vârful nu trece de 10 − 1 = 9. Fără
     ocolire, exportul e oprit: mandrina ar intra 4,5 mm la degroșare (fundul ei e la 13,5, cu adaosul) și 5 mm la finisare. Cu
     ocolirea, fundul jgheabului rămâne la 9, cu 5 mm de lemn lăsat, iar antetul spune `(ocolire: 2 locuri, cel mult 5.000 mm)`.

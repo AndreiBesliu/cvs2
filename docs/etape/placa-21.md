@@ -186,8 +186,9 @@ Valorile intră ca date ale frezelor (ADR 0300) și ca transcrierea plăcii, cit
 ## Partea a doua: ocolirea mandrinei (ADR 0395)
 
 Un bloc de 60 × 40, înalt de 16, cu vârful la fața plăcii, pus cu colțul la (10, 10) pe o bucată de 80 × 60. În mijlocul lui, pe
-Y, un jgheab lat de 14 (de la x 33 la 47) și adânc de 14. Freza plată (degroșarea) și bila (finisarea) ies din mandrină doar
-**10 mm**, deci piulița ar intra în lemn înainte ca vârful să ajungă la fund: jgheabul e mai îngust decât piulița, iar în jurul
+Y, un jgheab lat de 14 (de la x 33 la 47) și adânc de 14. Programele sunt făcute pentru freza plată (degroșarea) și bila
+(finisarea) scoase din mandrină doar **10 mm** (pe mașină le scoți 11: vezi „Lungimea liberă”), deci piulița ar intra în lemn
+înainte ca vârful să ajungă la fund: jgheabul e mai îngust decât piulița, iar în jurul
 lui fața plăcii e întreagă.
 
 Pe hârtie: piulița nu coboară sub fața plăcii plus marja (1 mm), deci vârful nu trece de 10 − 1 = **9 mm** sub față. Fără ocolire,
@@ -211,24 +212,26 @@ freze; exportul, oprit, apoi cerut din nou cu „Ocolește”, câte un fișier 
 
 ### Lungimea liberă
 
-Scoate fiecare freză **10 mm** din mandrină: de la fața de jos a piuliței până la vârf, măsurat cu șublerul. Mai mult nu strică:
-adâncimea o dă zero-ul Z, pe vârf, deci o freză scoasă 11 mm taie la fel și ține piulița la 2 mm deasupra feței. **Mai puțin,
-nu:** programul duce piulița la 1 mm deasupra feței, deci la 9 mm scoși ar atinge placa.
+Scoate fiecare freză **11 mm** din mandrină: de la fața de jos a piuliței până la vârf, măsurat cu șublerul (hotărât de owner
+pe 12.12, „mergem cu recomandarile tale si la cele vechi”, transmis de sesiunea principală). Programele sunt făcute pentru
+**10 mm** scoși; adâncimea o dă zero-ul Z, pe vârf, deci la 11 freza taie la fel, iar piulița rămâne la 2 mm deasupra feței, nu
+la 1: un milimetru greșit la măsurare n-o duce pe placă. **Sub 10, nu:** la 10 mm scoși, programul duce piulița la 1 mm deasupra
+feței, deci la 9 ar atinge placa.
 
 ### Fișierele
 
 | Fișierul | Freza | Ce taie | Linii | SHA-256 |
 |---|---|---|---:|---|
-| [placa-21-ocolire-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-1-T1.nc) | plată Ø6, scoasă 10 | jgheabul, degroșarea, ocolită | 1 495 | `d59e0fe99abe3212242373b4e216ef9577c26fd78f2d0d5df8d6c5ff19413228` |
-| [placa-21-ocolire-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-2-T2.nc) | bilă Ø6, scoasă 10 | jgheabul, finisarea, ocolită | 2 749 | `5a978f1f6fb83e8d8d4828d5ba93b93f46720ce73b02698469430602afa8c64a` |
+| [placa-21-ocolire-1-T1.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-1-T1.nc) | plată Ø6, scoasă 11 (programul, pe 10) | jgheabul, degroșarea, ocolită | 1 495 | `d59e0fe99abe3212242373b4e216ef9577c26fd78f2d0d5df8d6c5ff19413228` |
+| [placa-21-ocolire-2-T2.nc](https://raw.githubusercontent.com/AndreiBesliu/cvs2/main/test/placi/placa-21/placa-21-ocolire-2-T2.nc) | bilă Ø6, scoasă 11 (programul, pe 10) | jgheabul, finisarea, ocolită | 2 749 | `5a978f1f6fb83e8d8d4828d5ba93b93f46720ce73b02698469430602afa8c64a` |
 
 ### Cum le tai
 
 1. **Întâi în aer.** Prinde bucata, pune zero X și Y în colțul însemnat, iar **Z0 la 20 mm deasupra feței** (sau ridică freza cu
    atât după zero). Rulează amândouă fișierele și urmărește piulița: vârful coboară cel mult 9 mm sub Z0, deci rămâne la 11 mm
    deasupra plăcii.
-2. Pune **Z0 pe fața de sus a MDF-ului**, cu freza plată scoasă 10 mm, și rulează **fișierul 1** (T1).
-3. Schimbă freza cu bila, scoasă tot 10 mm, **refă doar zero Z** și rulează **fișierul 2** (T2).
+2. Pune **Z0 pe fața de sus a MDF-ului**, cu freza plată scoasă 11 mm, și rulează **fișierul 1** (T1).
+3. Schimbă freza cu bila, scoasă tot 11 mm, **refă doar zero Z** și rulează **fișierul 2** (T2).
 
 Regimul e cel implicit al aplicației, ca la partea întâi.
 
@@ -250,7 +253,7 @@ Lemnul lăsat pe fund e 14 − 9 = 5 mm: acolo freza nu ajunge fără ca piuliț
 fiindcă CAM-ul lucrează pe câmpul conservativ al rețelei (ADR 0350 §4) și nu atinge peretele.
 
 **Ce devin măsurătorile:** un fund mai adânc decât 9 cu aceeași diferență peste tot e zero-ul Z; o urmă a piuliței pe față
-înseamnă că freza a ieșit mai puțin de 10 mm sau că altceva stă mai jos decât piulița (oprește și măsoară din nou lungimea
+înseamnă că freza a ieșit mai puțin de 10 mm (nu 11, cât cere fișa) sau că altceva stă mai jos decât piulița (oprește și măsoară din nou lungimea
 liberă). Valorile, cu lungimea liberă măsurată, intră ca date ale frezelor (ADR 0300, ADR 0392), citite și de CAM, și de oracol.
 
 ### Timpul

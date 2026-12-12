@@ -1,6 +1,7 @@
 # ADR 0393: Zonele inaccesibile ale unui model 3D
 
-**Starea:** propus pe 08.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), la „Zonele inaccesibile
+**Starea:** acceptat pe 12.12.2026, cu toate recomandările: „mergem cu recomandarile tale si la cele vechi” (owner-ul, pe
+12.12, seara, transmis de sesiunea principală), adică 1a–5a: rămâne ce e implementat. Propus pe 08.12.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.B-etapa16`), la „Zonele inaccesibile
 (Recommended)” al owner-ului (08.12, în sesiunea liniei), pe propunerea liniei. Rândul din prag (`ACOPERIRE-ARTCAM-DESKPROTO.md`,
 rândul 101): „Vizualizarea zonelor inaccesibile (undercut)” (D, v1; etapa 21 în `PLAN.md`, „3D avansat”, lângă coliziunea cu
 mandrina, ADR 0392), adus înainte. **Doar se vede:** programul, documentul și serverul nu se schimbă. **Linia merge înainte cu
@@ -24,7 +25,7 @@ Programele CAM 3D care pornesc din modele arată, pe model, părțile pe care sc
 separat, restul de material lăsat de o sculă prea mare. Rândul din prag e „D”: DeskProto le are. Fără cod, texte sau interfață
 copiate.
 
-## Decizia (propusă)
+## Decizia
 
 ### §1 Două feluri de „nu ajunge”
 
@@ -137,6 +138,9 @@ discretizării și golurile care nu se văd în lemn.
    (recomandat: un singur lucru de ținut minte, „Unde nu ajunge freza”); b) un comutator separat al planșei; c) o hartă nouă
    în lista hărților reliefului (doar pentru reliefuri). **Implementat: a**, cu culorile la 70 % peste imagine (alternativa:
    opace, ca în vederea 3D).
+
+**Răspunsurile owner-ului (12.12): 1a–5a**, cu recomandarea, cum sunt implementate („mergem cu recomandarile tale si la cele
+vechi”).
 
 ## Implementarea (21.B↑a, 21.B↑b, 21.B↑c, 21.B↑c-2, 21.B↑c-3, 21.B↑d, 21.B↑e, 21.B↑e-2)
 

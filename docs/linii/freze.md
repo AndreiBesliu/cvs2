@@ -26,6 +26,11 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 - **Nicio felie nouă peste lot până la unire** (sesiunea principală, 10.12): lotul e deja mare, iar fiecare felie mărește
   recenzia. Se pot face doar documente, sau o felie mică, separată, din `main`, care nu atinge schema, spusă întâi sesiunii
   principale.
+- **Hotărâte pe 12.12** („mergem cu recomandarile tale si la cele vechi”, owner-ul, transmis de sesiunea principală): ADR 0393
+  acceptat cu 1a–5a (rămâne ce e implementat); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân făcute
+  pentru 10, deci piulița stă la 2 mm deasupra feței, nu la 1).
+- **16.A↑g-4** (12.12, `wip/16.A-g4-material-foi`, PR-ul #192): porțile verzi pe `fc020ffd9`; mișcă mașina, deci așteaptă
+  recenzia, ca lotul.
 - **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în aer; mandrina, motorul și lungimea liberă,
   măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17 și 18.
 - **Pragul:** rândurile 100 (coliziunea, cu ocolirea pe ramură) și 105 (modelul din felii) sunt „făcut în cod, netăiat”.
@@ -196,7 +201,7 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
 - **După 21.A** (07.12): ocolirea (§6) și rândul 105 așteptau cuvântul owner-ului; au pornit pe 09.12 (rândul 105, ADR 0394)
   și pe 10.12 (ocolirea, ADR 0395), mai jos.
 - **Zonele inaccesibile ale unui model 3D (ADR 0393, rândul 101)**, pornite pe 08.12 la „Zonele inaccesibile (Recommended)” al
-  owner-ului, cu recomandările aplicate (1a–5a). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
+  owner-ului, cu recomandările aplicate (1a–5a; acceptat pe 12.12 cu ele). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
   **21.B↑b** (prea îngustul, pur, cererea `neajuns` a workerului CAM) și **21.B↑c** (comutatorul „Unde nu ajunge freza” din
   vederea 3D, cu masca, numerele și ținerea în browser) gata pe 08.12. Otrăvurile 14 / 14, 14 / 14, 22 / 22. **Regulile de
   ținut:** o felie care schimbă câmpul (`campBanda`) schimbă și grila ascunsului (aceeași celulă, așezare, origine); freza
@@ -279,7 +284,7 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   **Programul vederii nu se recalculează:** e chiar cel al exportului (`ocolit`, cu supracursa lui); un program al documentului
   ar avea alte atingeri (fără supracursă), deci lista ocolirii n-ar mai fi aceeași. Otrăvurile `21.D-c2.py`, 7 / 7,
   plus martorul (F04, ridicarea cea mai mică, o prinde doar proba unitară: în browser, locurile au aceeași ridicare).
-- **21.D↑d** (10.12): partea a doua a plăcii 21: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm; fundul
+- **21.D↑d** (10.12): partea a doua a plăcii 21: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm (pe mașină 11, hotărât pe 12.12); fundul
   la 9 (L − marja), cu 5 mm de lemn lăsat. **Oracolul ocolirii ține acum rotunjirea XY a postului** (`rotunjireXY`): pe o
   coborâre abruptă tăiată în bucăți, 0,0005 în X fac zecimi de mm în Z. Otrăvurile `21.D-d.py`, 8 / 8, plus martorul.
   Cu ea, ADR 0395 are toate feliile; tăierea plăcii e a owner-ului, întâi în aer.
