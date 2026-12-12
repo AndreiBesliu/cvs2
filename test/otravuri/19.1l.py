@@ -1,7 +1,8 @@
 # Lista de otrăvuri a feliei 19.1↑l (podeaua rolului „Relief 3D” la planul zero; placa 19, răspunsul „a” al owner-ului),
 # 12.12.2026, alese de autor: funcția pură (planul zero, cel mai jos punct, mai multe reliefuri, adâncimea operației, nimic
 # de tăiat), legarea în lucrare (feliile laserului nu se schimbă: se opresc oricum la cel mai jos punct), eticheta programului, potrivirea degroșării cu finisarea, rolul și
-# rândul din fereastra exportului (citirea, scrierea doar schimbată, perechea). Plus un martor, care trebuie să scape.
+# rândul din fereastra exportului (citirea, scrierea doar schimbată, perechea); documentul v43 pe ramură (ușa: valoarea
+# câmpului; migrarea v42 → v43: ciocnirea pe fiecare câmp, numărul). Plus un martor, care trebuie să scape.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -18,6 +19,8 @@ RO = 'src/model/rol.ts'
 ER = 'src/ui/exportRelief.ts'
 VO = 'src/app/valoriOperatii.ts'
 EC = 'src/app/ExportConectat.tsx'
+MI = 'src/model/migrari.ts'
+SD = 'src/model/schemaDocument.ts'
 
 o('L00', RE, "/** Motivul refuzului când podeaua la planul zero ar sta la fața plăcii (`podeaOperatiei` dă null). */",
   "/** Motivul refuzului când podeaua la planul zero ar sta la fața plăcii (`podeaOperatiei` dă null). */\nconst NEFOLOSIT = 1;",
@@ -70,10 +73,26 @@ o('L20', VO, "  if ((c?.['podea'] === 'plan-zero') !== (v.podea === 'plan-zero')
 o('L21', EC, "      ...(fin?.podea === 'plan-zero' ? { podeaPlanZero: true as const } : {}),\n", "", 'e2e',
   'fereastra nu dă rândului podeaua documentului')
 
+o('L22', SD, "    podea: v.optional(v.literal('plan-zero')),\n  })),\n  // ADR 0313",
+  "    podea: v.optional(v.unknown()),\n  })),\n  // ADR 0313", 'doc',
+  'ușa primește orice valoare a podelei pe finisare')
+o('L23', SD, "    podea: v.optional(v.literal('plan-zero')),\n  })),\n});",
+  "    podea: v.optional(v.unknown()),\n  })),\n});", 'doc',
+  'ușa primește orice valoare a podelei pe degroșare')
+o('L24', MI, "  42: v42v43,\n", "  42: (doc) => ({ ok: true, doc: { ...doc, schema: 43 } }),\n", 'doc',
+  'migrarea v42 → v43 nu mai caută ciocnirile (un v42 cu `podea` devine v43 pe tăcute)')
+o('L25', MI, "      for (const camp of ['finisare', 'degrosare']) {", "      for (const camp of ['finisare']) {", 'doc',
+  'migrarea nu caută ciocnirea pe degroșare')
+o('L26', MI, "Object.hasOwn(v, 'podea')) {", "(v as Brut)['podea'] !== undefined && (v as Brut)['podea'] !== null) {", 'doc',
+  'migrarea sare `podea: null` (ciocnirea e pe câmp, oricare i-ar fi valoarea)')
+o('L27', MI, "  return { ok: true, doc: { ...doc, schema: 43 } };", "  return { ok: true, doc: { ...doc, schema: 42 } };", 'doc',
+  'migrarea uită numărul')
+
 E2E = ['test/e2e/degrosare.spec.ts']
 
 SETURI = {
     'podea': ['test/unit/relief.podea.test.ts', 'test/unit/relief.podea.program.test.ts'],
     'rol': ['test/unit/rol.finisare.test.ts', 'test/unit/rol.degrosare.test.ts'],
     'export': ['test/unit/export.relief.test.ts'],
+    'doc': ['test/unit/document.v43.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
 }
