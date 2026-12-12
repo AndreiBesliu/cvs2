@@ -48,3 +48,10 @@ o('X18', RE, "    for (let k = 0; k < gol.length; k++) { const v = camp.v[k]!; i
   'modelul fără celule goale (silueta = toată grila)')
 o('X19', RE, "if (!(c.valori[k]! > min)) gol[k] = 1;", "if (!(c.valori[k]! >= min)) gol[k] = 1;", 'unit', 'relieful: toate celulele goale')
 o('X20', FN, "      if (o.zona?.fel === 'vectori') {", "      if (o.zona?.fel === 'contur') {", 'unit', 'elementele zonei vectori nu se iau')
+
+SETURI = {
+    'unit': [
+        'test/unit/zonaOperatie.test.ts', 'test/unit/document.v43.oracol.test.ts', 'test/unit/document.v42.oracol.test.ts',
+        'test/unit/documente.aur.test.ts',
+    ],
+}
