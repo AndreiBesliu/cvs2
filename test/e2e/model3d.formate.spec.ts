@@ -11,7 +11,7 @@ import { test, expect, type Page } from '@playwright/test';
 test.use({ locale: 'ro-RO' });
 
 const FORMAT_3MF = 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față '
-  + 'care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește.';
+  + 'care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește sau e în altă unitate decât modelul.';
 
 async function deschide(page: Page, fisier: string): Promise<void> {
   await page.goto('/');

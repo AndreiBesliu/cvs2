@@ -37,7 +37,7 @@ const RELATIE_MODEL = /<Relationship\b[^>]*>/gi;
  * (o arhivă stricată, fără model, prea mare).
  */
 export async function parteModel3mf(octeti: Uint8Array): Promise<
-  | { readonly ok: true; readonly model: Uint8Array<ArrayBuffer>; readonly parti: Readonly<Record<string, Uint8Array<ArrayBuffer>>> }
+  | { readonly ok: true; readonly model: Uint8Array<ArrayBuffer>; readonly cale: string; readonly parti: Readonly<Record<string, Uint8Array<ArrayBuffer>>> }
   | { readonly ok: false; readonly motiv: MotivStl }> {
   const z = await citesteZip(octeti, { fisiere: 10_000, octetiFisier: OCTETI_MAXIMI, octetiTotal: OCTETI_MAXIMI });
   if (!z.ok) return { ok: false, motiv: z.motiv === 'prea-mare' || z.motiv === 'prea-multe' ? 'prea-mare' : 'format' };
@@ -55,7 +55,7 @@ export async function parteModel3mf(octeti: Uint8Array): Promise<
   if (!model) return { ok: false, motiv: 'format' };
   const parti: Record<string, Uint8Array<ArrayBuffer>> = {};
   for (const [c, o] of dupa) if (c !== cale && c.endsWith('.model')) parti[c] = new Uint8Array(o);
-  return { ok: true, model: new Uint8Array(model), parti };
+  return { ok: true, model: new Uint8Array(model), cale, parti };
 }
 
 /** Cererea de citire a workerului pentru fișierul `nume`, sau refuzul (la un 3MF: arhiva desfăcută întâi). */
@@ -63,7 +63,7 @@ export async function cerereCitire(nume: string, octeti: Uint8Array): Promise<Ce
   const format = formatModel(nume, octeti) ?? 'stl';
   if (format !== '3mf') return { tip: 'citeste', format, fisier: new Uint8Array(octeti) };
   const p = await parteModel3mf(octeti);
-  return p.ok ? { tip: 'citeste', format: '3mf', fisier: p.model, ...(Object.keys(p.parti).length > 0 ? { parti: p.parti } : {}) } : { refuz: p.motiv };
+  return p.ok ? { tip: 'citeste', format: '3mf', fisier: p.model, cale: p.cale, ...(Object.keys(p.parti).length > 0 ? { parti: p.parti } : {}) } : { refuz: p.motiv };
 }
 
 /**
@@ -83,5 +83,5 @@ export async function citesteFisierModel(format: Exclude<FormatModel, 'cvd'>, oc
   if (format === 'stl') return citesteStl(octeti);
   if (format === 'obj') return citesteObj(octeti);
   const p = await parteModel3mf(octeti);
-  return p.ok ? citeste3mf(p.model, {}, p.parti) : { ok: false, motiv: p.motiv };
+  return p.ok ? citeste3mf(p.model, {}, p.parti, p.cale) : { ok: false, motiv: p.motiv };
 }

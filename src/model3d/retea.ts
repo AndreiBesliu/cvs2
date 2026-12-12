@@ -88,3 +88,15 @@ export function reteaDinOcteti(o: Uint8Array): Retea | null {
   }
   return T;
 }
+
+const ZECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+/**
+ * Un număr scris zecimal (semn, cifre, punct, exponent) și finit, altfel NaN: fără 0x / 0b / 0o, `Infinity`, `1e999` sau
+ * text gol, pe care `Number` le-ar primi (cititoarele OBJ și 3MF, felia 20.1↑e-3).
+ */
+export function numarZecimal(t: string): number {
+  if (!ZECIMAL.test(t)) return Number.NaN;
+  const x = Number(t);
+  return Number.isFinite(x) ? x : Number.NaN;
+}

@@ -1078,6 +1078,7 @@ export const roEditare = {
   'editare.manual.eroare': 'Manualul nu s-a putut încărca: {motiv}',
   'editare.manual.neincarcat': 'Manualul nu s-a putut încărca (verifică legătura, apoi reîncarcă pagina). Clic ca să închizi.',
   // Motivele planșelor (ADR 0210): le dă doar calculul acțiunilor, care vine cu editorul și își cere mesajele de aici.
+  'motiv.zona-fara-vectori': 'Piesa n-are contururi închise pentru zonă: desenează un contur și grupează-l cu modelul sau relieful.',
   'motiv.grupare-intrebare': 'O piesă aleasă e pusă de mai multe ori: alege dacă grupezi doar aceasta sau în toată piesa (meniul de clic dreapta).',
   'motiv.grupare-toate-una': 'În toată piesa se grupează cu o singură piesă pusă de mai multe ori printre cele alese.',
   'motiv.ultima-foaie': 'E singura foaie a proiectului: ea rămâne.',

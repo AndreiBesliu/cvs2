@@ -20661,6 +20661,51 @@ vigoare).
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”. Pentru linia ta, asta înseamnă că faci cele trei corecturi mărunte la importul 3MF și OBJ găsite de
+recenzie, cum le-ai recomandat, cu proba întâi.”
+
+**Started:** 12.12 08:50. **Completed:** 12.12.
+
+- Un `p:path` spre partea principală ia obiectul din ea; textul refuzului 3MF pomenește unitatea; numerele doar zecimale și
+  finite (`numarZecimal`).
+- Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
+  rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-1, oracolul zonelor 3D (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Pentru 20.1↑f (zonele) ai cuvântul meu, cu numărul de schemă **v45**. Oracolul
+întâi.”
+
+**Started:** 12.12 09:10. **Completed:** 12.12.
+
+- `test/oracles/zone3d.ts` (fără `src/`): zona pe hârtie, distanța cu semn, locul permis pentru cele trei reguli ale
+  marginii, judecata tăierilor afară, nivelul din jur, acoperirea. Proba pe hârtie (7); otrăvurile `20.1f-1.py` 15 / 15.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-2, zonele în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** același cuvânt al sesiunii principale pentru 20.1↑f („Oracolul întâi”), după 20.1↑f-1.
+
+**Started:** 12.12 09:40. **Completed:** 12.12.
+
+- `src/cam/zonaRelief.ts` (pur): locul permis exact pe fiecare linie (par-impar, capsulele), bucățile, silueta celulelor;
+  legat în finisare și degroșare (`zona`). Fără document încă (v45 vine cu interfața).
+- Probele, pe hârtie și judecate de oracolul zonelor (10); otrăvurile `20.1f-2.py` 18 / 18.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-3, zona în document și în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** același cuvânt al sesiunii principale pentru 20.1↑f („ai cuvântul meu, cu numărul de schemă v45. Oracolul
+întâi.”), după 20.1↑f-2.
+
+**Started:** 12.12 10:00. **Completed:** 12.12.
+
+- Documentul v43 pe ramură (v45 la unire, schimbul mecanic): câmpul `zona` (ușa, migrarea, oracolul documentului, cazurile
+  ZN / ZC, `document.v43.oracol.test.ts`, corpusul de aur).
+- `src/cam/zonaOperatie.ts` (pur): zona din document în forma lucrării; nivelul din jur în câmp; refuzurile cu motiv.
+- Probele (11), cu programul unei semisfere judecat de oracolul zonelor; otrăvurile `20.1f-3.py` 20 / 20.
+
 ## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
@@ -20700,3 +20745,13 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
   ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
   `39f1e923` măsurat la fel.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-4, zona din panou (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „20.1↑f-4 (interfața) poți s-o pornești peste f-3, pe aceeași ramură. Intră odată cu f.”
+
+**Started:** 12.12 13:00. **Completed:** 12.12.
+
+- `src/model/zonaPanou.ts` (pur) și rândurile zonei în `CampuriFinisare.tsx`; manualul, în ambele limbi.
+- Probele: `zonaPanou.test.ts` (5), `zona.spec.ts` (G-code-ul în fâșie); otrăvurile `20.1f-4.py` 11 / 11. Proba din browser
+  a găsit dreptunghiul implicit socotit după matricea rădăcinii (aplicată încă o dată de lucrare): reparat.

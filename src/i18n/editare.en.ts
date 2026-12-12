@@ -1012,6 +1012,7 @@ export const enEditare = {
   'editare.manual.eroare': 'The manual could not be loaded: {motiv}',
   'editare.manual.neincarcat': 'The manual could not load (check the connection, then reload the page). Click to close.',
   // The motives of the sheets (ADR 0210): only the action calculation gives them; it comes with the editor and asks for these messages.
+  'motiv.zona-fara-vectori': 'The piece has no closed outlines for the zone: draw an outline and group it with the model or relief.',
   'motiv.grupare-intrebare': 'A chosen part is placed several times: choose whether to group just this one or in the whole part (right-click menu).',
   'motiv.grupare-toate-una': 'Grouping into the whole part works with a single part placed several times among the chosen ones.',
   'motiv.ultima-foaie': 'This is the only sheet of the project: it stays.',

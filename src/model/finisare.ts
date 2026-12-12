@@ -3,8 +3,9 @@
  * finisate (câte o operație pe instanță, cu reliefurile ei în lume), ordinea lor în program și hărțile straturilor lor
  * vizibile, pe care firul principal le aduce workerului CAM. Pur.
  */
-import type { Document, FormaModel, FormaRelief, Matrice, Operatie, Scula } from './document.ts';
-import { elementeFoaie, grupeazaPeScula, taieturiFoaie, type Taietura } from './lume.ts';
+import type { Document, FormaDoc, FormaModel, FormaRelief, Matrice, Operatie, Scula } from './document.ts';
+import { elementeFoaie, grupeazaPeScula, matriceInstanta, taieturiFoaie, type Taietura } from './lume.ts';
+import { compune } from '../geom/matrice.ts';
 import { inaltimeFreza } from './creasta.ts';
 
 /**
@@ -15,6 +16,10 @@ export type FinisareFoaie = {
   readonly piesa: string; readonly instanta: string; readonly operatie: Operatie;
   /** Reliefurile și, din felia 20.1↑d (ADR 0350 §4), modelele 3D ale operației: CAM-ul le ia pe amândouă ca pe un câmp. */
   readonly reliefuri: ReadonlyArray<{ readonly nod: string; readonly idLume: string; readonly forma: FormaRelief | FormaModel; readonly matrice: Matrice }>;
+  /** Din sistemul piesei în lume (matricea instanței după a rădăcinii): în sistemul piesei stă dreptunghiul zonei (ADR 0350, v43). */
+  readonly matricePiesa: Matrice;
+  /** Elementele zonei `vectori` (ADR 0350, v43), în lume, în ordinea din zonă; un nod care nu e în piesă lipsește. */
+  readonly vectoriZona: ReadonlyArray<{ readonly nod: string; readonly forma: FormaDoc; readonly matrice: Matrice }>;
 };
 
 /** Finisările foii `indexFoaie`, în ordinea instanțelor și a operațiilor. */
@@ -44,7 +49,14 @@ function operatiiRelief(doc: Document, indexFoaie: number, tip: 'finisare' | 'de
         const e = lume.find((x) => x.instanta === i.id && x.nod === n);
         if (e && (e.forma.tip === 'relief' || e.forma.tip === 'model')) reliefuri.push({ nod: n, idLume: e.idLume, forma: e.forma, matrice: e.matrice });
       }
-      rez.push({ piesa: p.id, instanta: i.id, operatie: o, reliefuri });
+      const vectoriZona: Array<FinisareFoaie['vectoriZona'][number]> = [];
+      if (o.zona?.fel === 'vectori') {
+        for (const n of o.zona.noduri ?? []) {
+          const e = lume.find((x) => x.instanta === i.id && x.nod === n);
+          if (e) vectoriZona.push({ nod: n, forma: e.forma, matrice: e.matrice });
+        }
+      }
+      rez.push({ piesa: p.id, instanta: i.id, operatie: o, reliefuri, matricePiesa: compune(matriceInstanta(i), p.radacina.matrice), vectoriZona });
     }
   }
   return rez;

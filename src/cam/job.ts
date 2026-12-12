@@ -11,6 +11,7 @@ import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { reliefElement } from './reliefElement.ts';
+import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from './zonaOperatie.ts';
 import {
   degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
@@ -192,6 +193,8 @@ function refuzFinisareSiBila(doc: Document): string | null {
       }
       if (o.finisare !== undefined && o.tip !== 'finisare') return `${unde}: valorile finisării sunt doar ale unei finisări a reliefului`;
       if (o.degrosare !== undefined && o.tip !== 'degrosare') return `${unde}: valorile degroșării sunt doar ale unei degroșări a reliefului`;
+      // Zona (ADR 0350, „Forma în document (20.1↑f-3)”): doar a finisării și a degroșării reliefului sau modelului.
+      if (o.zona !== undefined && o.tip !== 'finisare' && o.tip !== 'degrosare') return `${unde}: zona e doar a unei finisări sau degroșări a reliefului`;
       if (o.tip === 'degrosare' && motivFormaPeOperatie(o.tip, o.latura, o.scula.forma) === 'degrosare') {
         return `${unde}: degroșarea reliefului se face cu o freză plată (T${o.scula.numar} e ${felFrezei(o.scula.forma)})`;
       }
@@ -231,18 +234,24 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   const felul = o.tip === 'degrosare' ? 'degroșarea' : 'finisarea';
   if (!fin) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are valorile ei` };
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
-  const reliefuri: ReliefCam[] = [];
+  const reliefuri: ReliefCam[] = [], grile: GrilaZona[] = [];
   for (const r of f.reliefuri) {
     // Grila elementului (relieful sau modelul 3D), aceeași cu a feliilor laserului (`reliefElement.ts`).
     const g = reliefElement(r, fin.planZero, resurse);
     if (!g.ok) return g;
+    // Nivelul din jur (ADR 0350, v43): celulele goale primesc nivelul ales în câmpul lucrării.
+    cuNivelulDinJur(g, o.zona?.inJur, o.zona?.nivel);
     reliefuri.push(g.r);
+    grile.push(g);
   }
+  const zo = zonaOperatiei(f, grile);
+  if (!zo.ok) return zo;
   const D = o.scula.diametru;
   const rv = regimFrezei(o.scula, regim);
   const comune = {
     reliefuri, unghi: fin.unghi, margine: fin.margine === 'trece' ? 'trece' as const : 'perete' as const,
     pasLateral: o.pasLateral, pas: o.pas, adancime: o.adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
+    ...(zo.zona ? { zona: zo.zona } : {}),
   };
   if (o.tip === 'degrosare') {
     // Freza plată (judecată de `refuzFinisareSiBila`, prin `motivFormaPeOperatie`); adaosul, din document.

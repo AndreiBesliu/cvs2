@@ -1311,6 +1311,19 @@ Its fields:
 **Relief edge** and **Relief on Z** are shared by the two operations: you change them once, for both. Where the flat cutter
 does not fit (a valley narrower than it), roughing leaves the wood and finishing takes it away in its passes.
 
+**Zone** cuts only part of the relief or model, on roughing and finishing at once:
+- **The whole element** (default): as before;
+- **A rectangle**: starts from the element's box; you type its corner (X, Y), width, height and angle, in the piece's system,
+  so it moves and turns with the piece;
+- **The piece's outlines**: the closed outlines in the same piece (draw one and group it with the model); an open path won't
+  do;
+- **Around the model**: the model's silhouette (or, on a relief, everything above its base), widened by the **distance
+  around**; only on an operation with a single model or relief.
+
+**Zone edge** says where the cutter stops: it **stays inside** (default), its **centre is on the edge**, or it **goes past
+the edge** by its radius. **Around the model** says how far the cutter goes down where there is no model: **down to the
+floor** (as before), **down to a level** below the face, which you type, or it **doesn't go down** at all.
+
 Roughing and finishing come before the contour cuts, each with its own cutter, roughing first. With **Cutting order: Mine**,
 if you move finishing before the roughing of the same relief, the export says so among the warnings: the program is fine, but
 finishing takes all the wood with its cutter and roughing cuts almost only air. In the **Export G-code** window each has its

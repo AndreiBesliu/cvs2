@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { compune, esteSimilitudine, IDENTITATE } from '../geom/matrice.ts';
 import {
   areArce, CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, instantaPreaDeparte, LATURA_RELIEF_MAXIMA, MODURI_RELIEF, MODURI_URECHI, noduriPiesa, numara,
-  ADAOS_MAXIM, FETE_MODEL, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
+  ADAOS_MAXIM, FETE_MODEL, NODURI_ZONA_MAXIM, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
   type Document, type Nod, type Piesa,
 } from './document.ts';
 
@@ -263,6 +263,28 @@ const SchemaUrechiOperatie = v.looseObject({
   locuri: v.optional(v.looseObject({})),
 });
 
+/** Zona unei finisări sau degroșări (ADR 0350, „Forma în document (20.1↑f-3)”), cu valorile cerute de felul ei. */
+const SchemaZona = v.pipe(
+  v.looseObject({
+    fel: v.picklist(['dreptunghi', 'vectori', 'contur']),
+    x: v.optional(v.pipe(v.number(), v.finite(), v.minValue(-PLAFON.latura), v.maxValue(PLAFON.latura))),
+    y: v.optional(v.pipe(v.number(), v.finite(), v.minValue(-PLAFON.latura), v.maxValue(PLAFON.latura))),
+    w: v.optional(pozitiv(PLAFON.latura)),
+    h: v.optional(pozitiv(PLAFON.latura)),
+    unghi: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue(360))),
+    noduri: v.optional(v.pipe(v.array(Id), v.minLength(1), v.maxLength(NODURI_ZONA_MAXIM))),
+    distanta: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAFON.adancimeOperatie))),
+    margine: v.optional(v.picklist(['centru', 'trece'])),
+    inJur: v.optional(v.picklist(['nivel', 'fata'])),
+    nivel: v.optional(pozitiv(PLAFON.adancimeOperatie)),
+  }),
+  v.check((z) => z.fel !== 'dreptunghi' || (z.x !== undefined && z.y !== undefined && z.w !== undefined && z.h !== undefined),
+    'zona-dreptunghi cere x, y, w și h'),
+  v.check((z) => z.fel !== 'vectori' || z.noduri !== undefined, 'zona-vectori cere nodurile'),
+  v.check((z) => z.fel !== 'contur' || z.distanta !== undefined, 'zona-contur cere distanța'),
+  v.check((z) => (z.inJur === 'nivel') === (z.nivel !== undefined), 'nivelul zonei vine doar cu inJur: nivel, și invers'),
+);
+
 const SchemaOperatieCampuri = v.looseObject({
   id: Id,
   tip: v.picklist(['profil', 'buzunar', 'gaurire', 'vcarve', 'finisare', 'degrosare', 'tesire', 'textura']),
@@ -402,6 +424,9 @@ const SchemaOperatieCampuri = v.looseObject({
     margine: v.optional(v.literal('trece')),
     planZero: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAN_ZERO_MAXIM))),
   })),
+  // ADR 0350, „Forma în document (20.1↑f-3)”: zona finisării sau degroșării; forma se judecă oriunde apare, pe alt fel o
+  // refuză lucrarea. Valorile cerute de fiecare fel, mai jos (`SchemaZona`).
+  zona: v.optional(v.lazy(() => SchemaZona)),
 });
 /**
  * ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; ADR 0313 §2: pe o degroșare, `degrosare` și

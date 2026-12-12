@@ -7277,3 +7277,64 @@ export const REFUZATE_V42: readonly RefuzV18[] = [
   rF('MD10 lungimea liberă negativă pe o freză a dopului', docV(42, incrustatieDreapta42({ incrustatie: incD({ frezeDop: [{ scula: freza42(5, 2, { lungimeLibera: -1 }), pasLateral: 0.8 }] }) })), 'incrustatie', `${opC}.incrustatie.frezeDop.0.scula.lungimeLibera`, 'ADR 0392 §1: peste 0, pe orice freză'),
   rF('MD11 coada pe freza fundului de rest: 1 000', docV(42, vcarveFund42({ fundPlat: fund({ scula: freza42(3, 6), rest: [{ scula: freza42(4, 3, { coada: 1_000 }), pasLateral: 1.2 }] }) })), 'fund-plat', `${opC}.fundPlat.rest.0.scula.coada`, 'ADR 0392 §1: cel mult 100, pe orice freză'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v43 (ADR 0350, „Forma în document (20.1↑f-3)”): zona finisării și a degroșării (`zona`: `fel` dreptunghi / vectori / contur;
+// dreptunghiul cu `x`, `y` în [−10 000, 10 000], `w`, `h` în (0, 10 000] și `unghi` opțional în [0, 360); vectorii cu 1–1 000 de
+// id-uri; conturul cu `distanta` în [0, 1 000]; `margine` opțional centru / trece; `inJur` opțional nivel / fata, iar `nivel`, în
+// (0, 1 000], vine doar cu `inJur: 'nivel'` și invers). Ușa judecă doar forma (pe orice operație); felul operației, nodurile și
+// numărul elementelor le judecă lucrarea. Migrarea v42 → v43 schimbă doar numărul; un v42 cu `zona` e ciocnirea. Numărul
+// versiunii e al ramurii (v45 rezervat la unire: ADR 0350): schimbul e mecanic. Cazurile pe hârtie, scrise din ADR.
+
+const laV43 = (d: Liber): Liber => cuSchema(d, 43);
+/** Dreptunghiul de 10 × 8 mm la (2, 3), în sistemul piesei, cu ce se schimbă. */
+const zd43 = (v: Liber = {}): Liber => ({ fel: 'dreptunghi', x: 2, y: 3, w: 10, h: 8, ...v });
+/** Finisarea modelului `r` (v40), cu zona dată. */
+const finZ43 = (zona: unknown, v: Liber = {}): Liber => finisare29({ zona, ...v });
+/** Documentul modelului din v40, cu operațiile date, implicit v43. */
+const docZ43 = (alte: readonly Liber[], schema = 43): Liber => docMF40(alte, schema);
+const zonaFara = (cheie: string, v: Liber = zd43()): Liber => { const z = { ...v }; delete z[cheie]; return z; };
+
+export const VALIDE_V43: readonly CazV18[] = [
+  ...VALIDE_V42.map((c) => ({ nume: `${c.nume} (v43)`, doc: laV43(c.doc) })),
+  { nume: 'ZN01 finisarea modelului într-un dreptunghi (ADR 0350, zona)', doc: docZ43([finZ43(zd43())]) },
+  { nume: 'ZN02 dreptunghiul rotit cu 359,9°, cu marginea „trece”', doc: docZ43([finZ43(zd43({ unghi: 359.9, margine: 'trece' }))]) },
+  { nume: 'ZN03 degroșarea în vectorii aleși (dreptunghiul `e`), cu marginea „centru”', doc: docZ43([degrosare30({ zona: { fel: 'vectori', noduri: ['e'], margine: 'centru' } })]) },
+  { nume: 'ZN04 conturul la 0 mm, cu nivelul din jur la 1 000 mm', doc: docZ43([finZ43({ fel: 'contur', distanta: 0, inJur: 'nivel', nivel: 1_000 })]) },
+  { nume: 'ZN05 conturul la 1 000 mm, cu fața plăcii în jur', doc: docZ43([finZ43({ fel: 'contur', distanta: 1_000, inJur: 'fata' })]) },
+  { nume: 'ZN06 marginile dreptunghiului: x −10 000, y 10 000, w 10 000, h 0,001, unghiul 0; nivelul 0,001', doc: docZ43([finZ43(zd43({ x: -10_000, y: 10_000, w: 10_000, h: 0.001, unghi: 0, inJur: 'nivel', nivel: 0.001 }))]) },
+  { nume: 'ZN07 chei necunoscute în zonă rămân', doc: docZ43([finZ43(zd43({ viitor: { x: 1 } }))]) },
+  { nume: 'ZN08 `zona` pe un profil (ușa o primește; lucrarea refuză)', doc: docZ43([opV18({ id: 'o2', zona: zd43() })]) },
+  { nume: 'ZN09 câmpuri ale altui fel rămân (dreptunghiul cu `distanta`; ușa judecă doar forma lor)', doc: docZ43([finZ43(zd43({ distanta: 3, noduri: ['e'] }))]) },
+];
+
+const opZ43 = 'piese.0.operatii.1';
+
+export const REFUZATE_V43: readonly RefuzV18[] = [
+  ...REFUZATE_V42.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v44)', doc: docZ43([finZ43(zd43())], 44), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('ZC0 un v42 cu `zona` pe o finisare (ciocnirea migrării)', docZ43([finZ43(zd43())], 42), 'ciocnire', `${opZ43}.zona`, 'ADR 0350: nu e un v42 valid'),
+  rF('ZC1 un v42 cu `zona` pe un profil (tot ciocnirea)', docZ43([opV18({ id: 'o2', zona: 'oricare' })], 42), 'ciocnire', `${opZ43}.zona`, 'ADR 0350: nu e un v42 valid'),
+  rF('ZN1 zona ca text', docZ43([finZ43('dreptunghi')]), 'zona', `${opZ43}.zona`, 'ADR 0350: un obiect'),
+  rF('ZN2 zona null', docZ43([finZ43(null)]), 'zona', `${opZ43}.zona`, 'ADR 0350: un obiect (lipsa = tot elementul)'),
+  rF('ZN3 felul lipsă', docZ43([finZ43(zonaFara('fel'))]), 'zona', `${opZ43}.zona.fel`, 'ADR 0350: felul cerut'),
+  rF('ZN4 felul „cerc”', docZ43([finZ43(zd43({ fel: 'cerc' }))]), 'zona', `${opZ43}.zona.fel`, 'ADR 0350: dreptunghi / vectori / contur'),
+  rF('ZN5 dreptunghiul fără lățime', docZ43([finZ43(zonaFara('w'))]), 'zona', `${opZ43}.zona.w`, 'ADR 0350: x, y, w, h cerute'),
+  rF('ZN6 lățimea 0', docZ43([finZ43(zd43({ w: 0 }))]), 'zona', `${opZ43}.zona.w`, 'ADR 0350: peste 0'),
+  rF('ZN7 x 10 000,001', docZ43([finZ43(zd43({ x: 10_000.001 }))]), 'zona', `${opZ43}.zona.x`, 'ADR 0350: în [−10 000, 10 000]'),
+  rF('ZN8 unghiul 360', docZ43([finZ43(zd43({ unghi: 360 }))]), 'zona', `${opZ43}.zona.unghi`, 'ADR 0350: în [0, 360)'),
+  rF('ZN9 vectorii fără noduri', docZ43([finZ43({ fel: 'vectori' })]), 'zona', `${opZ43}.zona.noduri`, 'ADR 0350: nodurile cerute'),
+  rF('ZN10 vectorii cu lista goală', docZ43([finZ43({ fel: 'vectori', noduri: [] })]), 'zona', `${opZ43}.zona.noduri`, 'ADR 0350: 1–1 000 de id-uri'),
+  rF('ZN11 un nod care nu e id', docZ43([finZ43({ fel: 'vectori', noduri: ['e', 'nu e id'] })]), 'zona', `${opZ43}.zona.noduri.1`, 'ADR 0350: id-uri'),
+  rF('ZN12 1 001 de noduri', docZ43([finZ43({ fel: 'vectori', noduri: Array.from({ length: 1_001 }, (_, k) => `n${k}`) })]), 'zona', `${opZ43}.zona.noduri`, 'ADR 0350: cel mult 1 000'),
+  rF('ZN13 conturul fără distanță', docZ43([finZ43({ fel: 'contur' })]), 'zona', `${opZ43}.zona.distanta`, 'ADR 0350: distanța cerută'),
+  rF('ZN14 distanța negativă', docZ43([finZ43({ fel: 'contur', distanta: -1 })]), 'zona', `${opZ43}.zona.distanta`, 'ADR 0350: cel puțin 0'),
+  rF('ZN15 distanța NaN', docZ43([finZ43({ fel: 'contur', distanta: Number.NaN })]), 'zona', `${opZ43}.zona.distanta`, 'ADR 0350: finită'),
+  rF('ZN16 marginea „inauntru” scrisă (lipsa e „inauntru”)', docZ43([finZ43(zd43({ margine: 'inauntru' }))]), 'zona', `${opZ43}.zona.margine`, 'ADR 0350: centru / trece'),
+  rF('ZN17 în jur „aer”', docZ43([finZ43(zd43({ inJur: 'aer' }))]), 'zona', `${opZ43}.zona.inJur`, 'ADR 0350: nivel / fata'),
+  rF('ZN18 nivelul fără inJur: nivel', docZ43([finZ43(zd43({ nivel: 2 }))]), 'zona', `${opZ43}.zona.nivel`, 'ADR 0350: nivelul doar cu inJur: nivel'),
+  rF('ZN19 inJur: nivel fără nivel', docZ43([finZ43(zd43({ inJur: 'nivel' }))]), 'zona', `${opZ43}.zona.nivel`, 'ADR 0350: și invers'),
+  rF('ZN20 nivelul 0', docZ43([finZ43(zd43({ inJur: 'nivel', nivel: 0 }))]), 'zona', `${opZ43}.zona.nivel`, 'ADR 0350: peste 0'),
+  rF('ZN21 nivelul 1 000,001 cu fața în jur', docZ43([finZ43(zd43({ inJur: 'fata', nivel: 1_000.001 }))]), 'zona', `${opZ43}.zona.nivel`, 'ADR 0350: cel mult 1 000, și doar cu nivel'),
+  rF('ZN22 distanța pe dreptunghi, ca text (ușa judecă forma oricărui câmp)', docZ43([finZ43(zd43({ distanta: '3' }))]), 'zona', `${opZ43}.zona.distanta`, 'ADR 0350: un număr'),
+];

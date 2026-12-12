@@ -1279,6 +1279,19 @@ adaosului. Câmpurile ei:
 **Marginea reliefului** și **Relieful pe Z** sunt comune celor două operații: le schimbi o dată, pentru amândouă. Unde freza
 plată nu încape (o vale mai îngustă decât ea), degroșarea lasă lemnul, iar finisarea îl scoate în trecerile ei.
 
+**Zona** taie doar o parte din relief sau din model, pe degroșare și pe finisare deodată:
+- **Tot elementul** (implicit): ca până acum;
+- **Un dreptunghi**: pornește de la cutia elementului; îi scrii colțul (X, Y), lățimea, înălțimea și unghiul, în sistemul
+  piesei, deci se mută și se rotește cu piesa;
+- **Contururile piesei**: contururile închise din aceeași piesă (desenează unul și grupează-l cu modelul); o cale deschisă nu
+  merge;
+- **În jurul modelului**: silueta modelului (sau, la un relief, tot ce e peste baza lui), lărgită cu **distanța în jur**; doar
+  pe o operație cu un singur model sau relief.
+
+**Marginea zonei** spune unde se oprește freza: **rămâne înăuntru** (implicit), **centrul ei pe margine** sau **trece de
+margine** cât raza ei. **În jurul modelului** spune cât coboară freza unde nu e model: **până la podea** (ca până acum), **până la
+un nivel** sub față, pe care îl scrii, sau **nu coborî** deloc.
+
 Degroșarea și finisarea se fac înaintea tăieturilor pe contur, fiecare cu freza ei, degroșarea prima. Cu **Ordinea tăierii: A
 mea**, dacă muți finisarea înaintea degroșării aceluiași relief, exportul o spune printre avertismente: programul e bun, dar
 finisarea scoate tot lemnul cu freza ei, iar degroșarea taie aproape doar aer. În fereastra **Exportă G-code**, fiecare are rândul ei, la locul

@@ -510,6 +510,101 @@ Gata pe 07.12.2026, la cererea sesiunii principale, după recenzia lui 20.1↑e 
   fereastra „Vectori” cu OBJ și 3MF (unitatea, refuzurile, arhiva). Otrăvurile `test/otravuri/20.1e-2.py`: 15 / 15 prinse
   (G08 după proba aceluiași id în două părți), martorul scapă.
 
+## Implementarea (20.1↑e-3): mărunțișurile recenziei lui 20.1↑e-2
+
+Gata pe 12.12.2026, la „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de
+sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunțișuri):
+
+- **Un `p:path` spre chiar partea principală** (`/3D/3dmodel.model`) ia obiectul din ea, nu se mai refuză ca „parte care
+  lipsește”: arhiva spune calea părții principale, iar drumul aplicației și workerul o dau cititorului (`citeste3mf`, al
+  patrulea parametru); un ciclu prin calea ei e tot un ciclu.
+- **Textul refuzului 3MF** pomenește și o parte în altă unitate decât modelul (cititorul o refuză așa din 20.1↑e-2).
+- **Numerele sunt doar zecimale și finite** (`numarZecimal`, `src/model3d/retea.ts`): în vârfurile OBJ și 3MF și în
+  transformările 3MF, `0x10`, `0b11`, `0o7`, `1e999` refuză fișierul, pe care `Number` le primea.
+- **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
+  prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
+
+## Implementarea (20.1↑f-1): oracolul zonelor
+
+Gata pe 12.12.2026, cu cuvântul sesiunii principale pentru 20.1↑f (numărul de schemă v45 rezervat; răspunsul 6a al
+owner-ului): oracolul întâi, `test/oracles/zone3d.ts`, fără importuri din `src/`, scris din §6 și de pe hârtie:
+
+- **Zona în lume:** `tot`, `dreptunghi` (colțul, laturile, unghiul), `vectori` (poligoane par-impar) și `contur` (pătratele
+  celulelor cu rețea, lărgite cu d); distanța cu semn la marginea fiecăreia, direct pe segmente și pe pătrate.
+- **Locul permis al centrului frezei** de rază R: `inauntru` (discul în zonă), `centru`, `trece` (discul atinge zona); la
+  `contur` cu `inauntru`, pe eșantioanele discului.
+- **Judecata:** o tăiere (nu G0) cu vârful sub fața plăcii, eșantionată la 0,05 mm, nu iese din locul permis; nivelul din jur
+  (unde câmpul e gol, vârful nu coboară sub nivelul ales); acoperirea (unde orice centru care atinge o coloană e permis,
+  lemnul lăsat cu zonă nu stă mai sus decât fără zonă).
+- **Probele:** `zone3d.oracol.test.ts` (7, pe hârtie, cu controalele negative). Otrăvurile `test/otravuri/20.1f-1.py`: 15 / 15
+  prinse, martorul scapă. Nimic în aplicație.
+
+## Implementarea (20.1↑f-2): zonele, în lucrare
+
+Gata pe 12.12.2026, după oracol: zona în lume, ca lucrarea o primește (`src/cam/zonaRelief.ts`, pur), legată în finisare și
+în degroșare (`zona`, parametrul lui `finisareRelief` și `degrosareRelief`). **Documentul nu se schimbă încă** (v45, cu
+interfața, în felia următoare).
+
+- **Zona în lume:** inele închise, citite par-impar (găurile sar, insulele din găuri taie din nou), lărgite cu d (conturul
+  modelului; 0 la dreptunghi și vectori). Silueta celulelor pline o dau `inelePeCelule` (marginile dintre o celulă plină și una
+  goală, legate în inele).
+- **Locul permis, exact pe fiecare linie:** liniile finisării sunt drepte, deci pe fiecare locul permis e o reuniune de
+  intervale: interiorul, din trecerile dreptei prin muchii, plus (e ≥ 0) sau minus (e < 0) intervalul fiecărei capsule, cu
+  e = d − R la „înăuntru”, d la „centru” și d + R la „trece”. La d = 0, exact; la conturul lărgit cu „înăuntru”, o margine de jos
+  (poate tăia ceva mai puțin într-un colț concav strâmt, niciodată afară).
+- **Liniile tăiate la zonă, după cote:** un punct rămâne doar într-un interval permis, iar două puncte vecine rămân legate doar
+  în același interval (segmentul dintre ele e permis tot); legătura la adâncime dintre două bucăți, doar pe un drum permis
+  (altfel freza urcă). O zonă fără nimic de tăiat dă programul gol, cu avertismentul. Fără zonă, programul de azi.
+- **Nivelul din jurul modelului** (§6) vine cu documentul: ține de celulele goale ale modelului, pe care le știe lucrarea
+  modelului (`src/cam/modelCam.ts`).
+- **Probele:** `zonaRelief.test.ts` (10): capsula, dreptunghiul la cele trei reguli (și o linie exact pe latură), gaura și
+  insula, conturul lărgit, bucățile, inelele celulelor (aria și apartenența); finisarea și degroșarea cu zone, judecate de
+  oracol (nicio tăiere afară, nicio legătură peste gaură; înăuntru, cât fără zonă, în săgeata eșantionului simulatorului).
+  Otrăvurile `test/otravuri/20.1f-2.py`: 18 / 18 prinse (Y07 după proba liniei pe latură), martorul scapă.
+
+## Forma în document (20.1↑f-3): câmpul `zona`
+
+Pe o finisare sau pe o degroșare (pe alt fel de operație, lucrarea refuză), câmpul opțional `zona`; lipsă înseamnă „tot”
+(programul de azi). Numărul schemei e **v45** (dat de sesiunea principală; pe ramură se scrie ca următorul după `main`, iar
+la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpusul de aur):
+
+| Câmp | Valori | Ce face |
+|---|---|---|
+| `fel` | `dreptunghi`, `vectori`, `contur` | felul zonei (§6) |
+| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (înaintea matricei rădăcinii ei, ca nodurile: în lume prin rădăcină și instanță, deci zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
+| `noduri` | la `vectori`: 1–1 000 de noduri ale piesei, contururi închise (o cale deschisă, un relief sau un model: refuz) | zona par-impar |
+| `distanta` | la `contur`: lărgirea, mm, în [0, 1 000] | silueta lărgită |
+| `margine` | lipsă (freza rămâne în zonă), `centru`, `trece` | regula marginii |
+| `inJur` | lipsă (fundul, ca azi), `nivel`, `fata` | nivelul din jur |
+| `nivel` | cu `inJur: 'nivel'`: mm sub fața plăcii, în (0, 1 000] | nivelul scris |
+
+- **Silueta** (`contur`): la un model, celulele cu rețea; la un relief, celulele mai sus decât cea mai joasă (baza lui). Doar
+  pe o operație cu un singur model sau relief (două siluete suprapuse, citite par-impar, s-ar anula); altfel, refuz.
+- **Nivelul din jur:** celulele goale (la model, fără rețea; la relief, cele la baza lui) primesc în câmpul lucrării nivelul
+  ales (−nivel sau 0); freza coborâtă pe câmp nu trece atunci sub el nici deasupra golului, nici lângă el (cât raza frezei).
+  `fata` înseamnă „nu coborî lângă model”.
+- **Ușa** judecă forma câmpului (felul, valorile cerute de fel, marginile); lucrarea judecă restul (nodurile, felul operației,
+  silueta pe mai multe elemente).
+
+## Implementarea (20.1↑f-3)
+
+- **Documentul:** pe ramură, **v43** (`VERSIUNE_SCHEMA`, constanta `DE_LA_ZONA = 42` în `src/model/migrari.ts`): la unire
+  devine v45, după v43 al frezelor și v44 al cotelor, prin schimbul mecanic (migrarea, `CAMPURI_NOI_O`, `schema: N` din probe,
+  rândul din corpusul de aur). `SchemaZona` (`src/model/schemaDocument.ts`) judecă forma; migrarea v42 → v43 refuză un v42 care
+  are deja `zona`. Oracolul documentului are partea v43 (`problemeZonaV43O`), cazurile pe hârtie ZN / ZC și proba ușii
+  (`document.v43.oracol.test.ts`); corpusul de aur, finisarea vazei din v40 cu zona `contur` la 2 mm și nivelul 3.
+- **Lucrarea:** `zonaOperatiei` (`src/cam/zonaOperatie.ts`, pură) face forma din 20.1↑f-2: dreptunghiul, cu laturile rotite
+  în jurul colțului (x, y), prin matricea piesei (`FinisareFoaie.matricePiesa`: a instanței după a rădăcinii); vectorii, prin
+  `conturDeTaiat` și `poligon` (arcele sub 0,001 mm), doar contururi închise ale piesei (`FinisareFoaie.vectoriZona`); conturul,
+  silueta grilei (`inelePeCelule` pe celulele pline, `reliefElement` dă acum și `gol`), în lume, cu lărgirea `distanta`.
+  `cuNivelulDinJur` pune −nivel (sau 0, la `fata`) pe celulele goale, înaintea cotelor, deci și în planurile bazinului.
+- **Refuzurile:** zona pe alt fel de operație (`refuzFinisareSiBila`), un nod al zonei lipsă din piesă, o cale deschisă sau un
+  model printre vectori, silueta pe mai multe elemente; fiecare cu motivul lui.
+- **Probele:** `zonaOperatie.test.ts`: pe hârtie (dreptunghiul rotit și mutat, cercul aplatizat, silueta mutată, nivelul) și
+  programul unei semisfere, judecat de oracolul zonelor din 20.1↑f-1 (`judecaZona`, `judecaNivelul`) pe mutările exportate,
+  cu martorii (fără zonă și fără nivel, oracolul găsește). Fără zonă, programul de azi, octet cu octet.
+- **Fără interfață încă:** panoul, fișa exportului și zona pe planșă vin în 20.1↑f-4.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
