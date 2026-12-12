@@ -35,7 +35,7 @@ o('U06', PO, '    tx: aleasa.x + (aleasa.w - foaie.latime * scara) / 2 - x * sca
 o('E01', AT, "      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }], ocolit: true },", "      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },", 'e2e',
   'Lipire și Grilă nu sunt marcate de ocolit: rigla de sus iar sub ele')
 o('E02', AP, " data-ocolit-potrivirea={g.ocolit ? '' : undefined}", '', 'e2e', 'marcajul aranjamentului nu ajunge în pagină')
-o('E03', PZ, '    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera(), ocolite());',
+o('E03', PZ, '    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera(), g);',
   '    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera());', 'e2e', 'Panza nu dă grupurile potrivirii')
 o('E04', PZ, '    for (const g of grupuri) o.observe(g);\n', '', 'e2e',
   'grupul venit după prima vedere (modulul editării) nu repotrivește foaia: prima vedere rămâne sub Lipire și Grilă')
@@ -57,3 +57,8 @@ SETURI = {
     'potrivire': ['test/unit/potrivire.ocolite.test.ts'],
 }
 E2E = ['test/e2e/atelier.potrivire.spec.ts', 'test/e2e/atelier.zoom.spec.ts', 'test/e2e/import.spec.ts']
+# Reparația din CI (a719795): observatorul pastilelor, refăcut la fiecare document și la fiecare mărime a pânzei, raportează
+# la prima observare; fără comparația mărimilor, foaia se potrivea din nou (o fereastră nouă, o formă adăugată).
+o('E10', PZ, '      if (marimiOcolite(ocolite()) === ocoliteFolosite.current) return;\n', '', 'e2e',
+  'orice raport al observatorului (și cel de la prima observare) potrivește foaia din nou')
+

@@ -162,8 +162,13 @@ export function Panza({
   };
   /** Ultima vedere pusă de potrivire: cât omul n-a mutat-o, o schimbare a grupurilor ocolite o potrivește din nou. */
   const vedereAutomata = useRef<Vedere | null>(null);
+  /** Mărimile grupurilor ocolite la ultima potrivire: doar o mărime schimbată (sosirea lor, limba, fontul) o reface. */
+  const ocoliteFolosite = useRef('');
+  const marimiOcolite = (g: { w: number; h: number }[]): string => g.map((r) => `${Math.round(r.w)}x${Math.round(r.h)}`).join(' ');
   const potriveste = (cutie: typeof foaie): Vedere => {
-    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera(), ocolite());
+    const g = ocolite();
+    ocoliteFolosite.current = marimiOcolite(g);
+    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera(), g);
     vedereAutomata.current = v;
     return v;
   };
@@ -221,7 +226,11 @@ export function Panza({
   useEffect(() => {
     const grupuri = [...document.querySelectorAll('[data-ocolit-potrivirea]')];
     if (grupuri.length === 0) return undefined;
+    // Observatorul raportează și la prima observare (deci după fiecare document nou, care îl reface): foaia se mută doar
+    // când mărimile grupurilor chiar diferă de cele ale ultimei potriviri, altfel ar sări la fiecare formă adăugată sau
+    // la fiecare panou care schimbă zona liberă (grupurile se mută cu ea, dar nu-și schimbă mărimea).
     const o = new ResizeObserver(() => {
+      if (marimiOcolite(ocolite()) === ocoliteFolosite.current) return;
       setVedere((v) => (v !== null && v === vedereAutomata.current && marime.latime > 100 && marime.inaltime > 100
         ? potriveste(cadruOcolit.current ?? foaie) : v));
     });

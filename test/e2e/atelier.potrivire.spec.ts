@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, vedere } from './ajutor-panza.ts';
 
 /**
  * Felia 28.1↑f (cele două lucruri rămase deschise la 28.1↑e):
@@ -62,6 +62,24 @@ for (const limba of ['ro', 'en'] as const) {
     });
   }
 }
+
+test('Atelier: o fereastră mai mică și o formă nouă nu mută foaia; doar o mărime nouă a pastilelor o face', async ({ page }) => {
+  await deschide(page, 1280, 720, 'ro');
+  await riglelePeLangaPastile(page);
+  await adauga(page, 'dreptunghi');
+  const inainte = await vedere(page);
+  // Fereastra (deci pânza și zona liberă) se schimbă, iar observatorul pastilelor se reface și raportează la prima
+  // observare; pastilele au aceeași mărime, deci foaia rămâne unde era (ca înainte de felie: o fereastră nouă nu o mută).
+  await page.setViewportSize({ width: 1180, height: 700 });
+  await page.evaluate(() => new Promise<void>((ok) => { setTimeout(ok, 300); }));
+  expect(await vedere(page), 'o fereastră mai mică nu mută foaia').toEqual(inainte);
+  await adauga(page, 'cerc');
+  await page.evaluate(() => new Promise<void>((ok) => { setTimeout(ok, 300); }));
+  expect(await vedere(page), 'o formă adăugată nu mută foaia').toEqual(inainte);
+  // Pastilele mai mari (textul mărit, ca o limbă cu nume mai lungi) o potrivesc din nou, cât vederea e cea automată.
+  await page.evaluate(() => { document.documentElement.style.setProperty('font-size', '22px'); });
+  await expect.poll(async () => JSON.stringify(await vedere(page)), { timeout: 5_000 }).not.toBe(JSON.stringify(inainte));
+});
 
 test('Insulele (fără butoane pe planșă) își potrivesc foaia ca înainte, în mijlocul zonei libere', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
