@@ -4,7 +4,12 @@
  */
 import type { Operatie, Piesa, ZonaOperatie } from './document.ts';
 import { elementeInstanta } from './lume.ts';
-import { cutieElement } from './forme.ts';
+import { chenarElement, cutieElement } from './forme.ts';
+import { degrosariFoaie, finisariFoaie } from './finisare.ts';
+import type { Document } from './document.ts';
+import type { Contur } from '../geom/conturBaza.ts';
+import { conturDreptunghi } from '../geom/conturBaza.ts';
+import { compune, rotatie, transformaContur } from '../geom/matrice.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const areZona = (o: Operatie): boolean => o.tip === 'finisare' || o.tip === 'degrosare';
@@ -76,4 +81,28 @@ export function zonaPentruFel(p: Piesa, o: Operatie, fel: ZonaOperatie['fel']): 
     return { ok: true, zona: { fel, noduri, ...pastrate } };
   }
   return { ok: true, zona: { fel, distanta: 0, ...pastrate } };
+}
+
+/**
+ * Contururile zonelor operațiilor reliefului ale instanțelor `alese` de pe foaia `indexFoaie`, în lume, pentru planșă (felia
+ * 20.1↑f-5): dreptunghiul (rotit în jurul colțului, prin rădăcină și instanță) și contururile vectorilor; o zonă scrisă la fel
+ * pe degroșare și pe finisare, o singură dată. Conturul (silueta) nu are desen aici: e a câmpului, socotită de lucrare.
+ */
+export function conturZonePeFoaie(doc: Document, indexFoaie: number, alese: ReadonlySet<string>): Contur[] {
+  if (alese.size === 0) return [];
+  const rez: Contur[] = [], vazute = new Set<string>();
+  for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) {
+    const z = f.operatie.zona;
+    if (!z || !alese.has(f.instanta)) continue;
+    const cheie = `${f.instanta} ${JSON.stringify(z)}`;
+    if (vazute.has(cheie)) continue;
+    vazute.add(cheie);
+    if (z.fel === 'dreptunghi' && z.w !== undefined && z.h !== undefined) {
+      const m = compune(f.matricePiesa, compune({ ...I, e: z.x ?? 0, f: z.y ?? 0 }, rotatie(z.unghi ?? 0)));
+      rez.push(transformaContur(conturDreptunghi(0, 0, z.w, z.h, 0), m));
+    } else if (z.fel === 'vectori') {
+      for (const e of f.vectoriZona) rez.push(chenarElement(e));
+    }
+  }
+  return rez;
 }

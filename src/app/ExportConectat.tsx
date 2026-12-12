@@ -358,6 +358,7 @@ function randuriFoii(
     const ascunse = o.noduri.reduce((n, nod) => ((x) => n + (x && x.forma.tip === 'relief' ? straturiAscunse(x.forma) : 0))(dupaIdLume.get(`${inst}/${nod}`)), 0);
     return {
       ...(ascunse > 0 ? { ascunse } : {}),
+      ...(o.zona ? { zona: o.zona.fel } : {}),
       cheie: `${piesa.id}/${o.id}`,
       fel: deg ? 'degrosare' : 'finisare', perechi, ...(celula !== undefined ? { celula } : {}),
       ...(deg ? { adaos: o.degrosare?.adaos ?? 0 } : {}),

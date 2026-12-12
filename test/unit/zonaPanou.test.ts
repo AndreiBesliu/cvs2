@@ -4,8 +4,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cuZona, schimbaZona, zonaPentruFel } from '../../src/model/zonaPanou.ts';
-import type { Operatie, Piesa } from '../../src/model/document.ts';
+import { conturZonePeFoaie, cuZona, schimbaZona, zonaPentruFel } from '../../src/model/zonaPanou.ts';
+import { cutieContur } from '../../src/geom/cutie.ts';
+import type { Document, Operatie, Piesa } from '../../src/model/document.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const fin = (v: Partial<Operatie> = {}): Operatie => ({
@@ -65,4 +66,47 @@ test('zonaPentruFel: vectorii sunt contururile închise ale piesei (fără relie
 test('zonaPentruFel păstrează marginea și nivelul zonei de acum, când se schimbă felul', () => {
   const p = piesa(), o = fin({ zona: { fel: 'contur', distanta: 3, margine: 'centru', inJur: 'nivel', nivel: 4 } } as Partial<Operatie>);
   assert.deepEqual(zonaPentruFel(p, o, 'vectori'), { ok: true, zona: { fel: 'vectori', noduri: ['e'], margine: 'centru', inJur: 'nivel', nivel: 4 } });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Zona pe planșă (felia 20.1↑f-5): contururile zonelor instanțelor alese, în lume.
+
+
+const docZone = (zona: unknown, rotire = 0): Document => {
+  const p = piesa();
+  return {
+    schema: 43, rev: 0,
+    piese: [{ ...p, operatii: [fin({ zona } as Partial<Operatie>), { ...fin({ zona } as Partial<Operatie>), id: 'd', tip: 'degrosare', degrosare: { adaos: 0, unghi: 0 } } as Operatie] }],
+    foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 100, y: 50, rotire }] }],
+  } as unknown as Document;
+};
+const cutie = (c: Parameters<typeof cutieContur>[0]): number[] => {
+  const k = cutieContur(c);
+  return [k.minX, k.minY, k.maxX, k.maxY].map((v) => Math.round(v * 1e9) / 1e9);
+};
+
+test('zona pe planșă: dreptunghiul, prin rădăcină și instanță, o singură dată pentru cele două operații; doar instanțele alese', () => {
+  const d = docZone({ fel: 'dreptunghi', x: 1, y: 2, w: 10, h: 4 });
+  const z = conturZonePeFoaie(d, 0, new Set(['i']));
+  assert.equal(z.length, 1);
+  // Colțul (1, 2) + rădăcina (5, 7) + instanța (100, 50).
+  assert.deepEqual(cutie(z[0]!), [106, 59, 116, 63]);
+  assert.deepEqual(conturZonePeFoaie(d, 0, new Set()), []);
+  assert.deepEqual(conturZonePeFoaie(d, 0, new Set(['alta'])), []);
+});
+
+test('zona pe planșă: dreptunghiul rotit în jurul colțului; instanța rotită cu 90°', () => {
+  const r = conturZonePeFoaie(docZone({ fel: 'dreptunghi', x: 0, y: 0, w: 10, h: 4, unghi: 90 }), 0, new Set(['i']));
+  // Rotit cu 90° în jurul colțului: x în [−4, 0], y în [0, 10]; + rădăcina (5, 7): [1, 5] × [7, 17]; + instanța.
+  assert.deepEqual(cutie(r[0]!), [101, 57, 105, 67]);
+  const rot = conturZonePeFoaie(docZone({ fel: 'dreptunghi', x: 0, y: 0, w: 10, h: 4 }, 90), 0, new Set(['i']));
+  // Piesa: [5, 15] × [7, 11]; rotită cu 90° (x, y) → (−y, x): [−11, −7] × [5, 15]; + (100, 50).
+  assert.deepEqual(cutie(rot[0]!), [89, 55, 93, 65]);
+});
+
+test('zona pe planșă: vectorii (dreptunghiul `e` al piesei); conturul nu se desenează (silueta e a câmpului)', () => {
+  const v = conturZonePeFoaie(docZone({ fel: 'vectori', noduri: ['e'] }), 0, new Set(['i']));
+  assert.equal(v.length, 1);
+  assert.deepEqual(cutie(v[0]!), [105, 57, 113, 63]);
+  assert.deepEqual(conturZonePeFoaie(docZone({ fel: 'contur', distanta: 2 }), 0, new Set(['i'])), []);
 });

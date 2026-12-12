@@ -19,6 +19,8 @@ test('zona din panou: dreptunghiul pe amândouă operațiile, G-code-ul doar în
   await rolRelief3d(page);
   const fel = page.locator('[data-camp="zona-fel"]');
   await expect(fel).toHaveValue('tot');
+  // Fără zonă, nimic desenat pe planșă (felia 20.1↑f-5).
+  await expect(page.getByTestId('zona-plansa')).toHaveCount(0);
   await expect(page.locator('[data-camp="zona-margine"]')).toHaveCount(0);
 
   // Vectorii: piesa reliefului n-are contururi închise, deci refuzul spune ce să faci.
@@ -32,6 +34,10 @@ test('zona din panou: dreptunghiul pe amândouă operațiile, G-code-ul doar în
   await expect(page.locator('[data-camp="zona-w"]')).toHaveValue('64');
   await expect(page.locator('[data-camp="zona-h"]')).toHaveValue('32');
   await expect(page.locator('[data-camp="zona-x"]')).toHaveValue('0');
+  // Pe planșă, dreptunghiul punctat al piesei alese (o singură zonă: finisarea și degroșarea au aceeași).
+  const plansa = page.getByTestId('zona-plansa');
+  await expect(plansa).toHaveAttribute('data-zone', '1');
+  const lat64 = (await plansa.locator('path').boundingBox())!.width;
   // Jumătatea din stânga e albă (la față: nimic de tăiat), cea din dreapta neagră: fâșia [24, 44] trece peste treapta de la 32.
   const x0 = 24;
   await page.locator('[data-camp="zona-x"]').fill('24');
@@ -41,9 +47,13 @@ test('zona din panou: dreptunghiul pe amândouă operațiile, G-code-ul doar în
   await expect(page.locator('[data-camp="zona-w"]')).toHaveValue('20');
   await page.locator('[data-camp="zona-margine"]').selectOption('centru');
   await expect(page.locator('[data-camp="zona-margine"]')).toHaveValue('centru');
+  // Dreptunghiul de pe planșă s-a îngustat odată cu lățimea: 20 din 64.
+  await expect.poll(async () => (await plansa.locator('path').boundingBox())!.width / lat64).toBeCloseTo(20 / 64, 1);
 
   // Exportul: fiecare tăiere sub față cu X în [x0, x0 + 20] (centrul frezei pe margine), plus originea foii (colțul).
   await page.locator('[data-actiune="export.gcode"]').click();
+  // Fișa finisării spune zona (se schimbă din panou).
+  await expect(page.locator('[data-nota="relief-zona"]').first()).toContainText('într-un dreptunghi ales');
   // Fâșia ține toată înălțimea reliefului, care stă în colțul foii: bila (R3) iese 2,5 mm sub foaie, deci întâi confirmarea.
   await page.locator('[data-buton="exporta"]').click();
   const iesire = page.getByTestId('iesire-foaie');
@@ -77,6 +87,8 @@ test('zona din panou: dreptunghiul pe amândouă operațiile, G-code-ul doar în
   await expect(page.locator('[data-camp="zona-nivel"]')).toHaveValue('2,5');
   await page.locator('[data-camp="zona-in-jur"]').selectOption('fata');
   await expect(page.locator('[data-camp="zona-nivel"]')).toHaveCount(0);
+  // Zona „în jurul modelului” nu desenează nimic pe planșă.
+  await expect(plansa).toHaveCount(0);
   await fel.selectOption('tot');
   await expect(page.locator('[data-camp="zona-margine"]')).toHaveCount(0);
   await expect(page.locator('[data-camp="zona-distanta"]')).toHaveCount(0);
