@@ -810,6 +810,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       if (!scrie([...s.cote, noua])) return false;
       // Într-un lanț sau într-o linie de bază, unealta rămâne până la Esc (setarea „După o cotă” vine după ultima).
       if (s.setari.comportament.dupa === 'selectie' && !esteSerie(s.fel)) s.onUnealta('selectie');
+      // „Alege cota nouă” (ADR 0332 §4): panoul trece pe ea; nu în serie, unde clicul următor pune cota următoare.
+      else if (s.setari.comportament.alege && !esteSerie(s.fel)) setAleasa(noua.id);
       return true;
     };
 
@@ -1304,6 +1306,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
                 const noua: Cota = { id: idCota(cote), fel: 'aliniata', puncte: [ancoraDin(m.a), ancoraDin(m.b)], linie: { d: distanta } };
                 const r = onScrie([...cote, noua]);
                 setMotiv(r.ok ? null : t(r.motiv));
+                if (r.ok && setari.comportament.alege) setAleasa(noua.id);
               }
             }}>{t('editare.cote.pastreaza')}</button>
           ) : null}
@@ -1316,6 +1319,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
                 const noua: Cota = { id: idCota(cote), fel: 'unghi', puncte: [...m.la.capete, ...m.lb.capete].map(ancoraDin), linie };
                 const rez = onScrie([...cote, noua]);
                 setMotiv(rez.ok ? null : t(rez.motiv));
+                if (rez.ok && setari.comportament.alege) setAleasa(noua.id);
               }
             }}>{t('editare.cote.pastreaza-unghiul')}</button>
           ) : null}

@@ -1244,6 +1244,8 @@ export const enEditare = {
   'setari.cote.pe-panza.nota': 'Hidden, they show only with the Dimension tool.',
   'setari.cote.note': 'Operation notes on the canvas',
   'setari.cote.note.nota': 'Above each part, what the machine does to it and how deep (“V-carve 3 mm”). They stay up to date by themselves; they are not exported.',
+  'setari.cote.alege': 'Select the new dimension after placing it',
+  'setari.cote.alege.nota': 'The panel switches to the dimension you placed, so you can edit it without another click. Not in a chain or a baseline series; with “After a dimension: Back to Select”, the tool leaves anyway.',
   'setari.cote.gauri': 'Numbered holes on the canvas',
   'setari.cote.gauri.nota': 'The circles with the same diameter and the same cut, written once, next to one of them (“4× Ø8 through”). They stay up to date by themselves; they are not exported.',
   'editare.cote.gauri.prin': '{n}{d} through',

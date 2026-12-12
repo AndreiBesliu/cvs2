@@ -81,6 +81,8 @@ export type SetariCote = {
     readonly note: boolean;
     /** Găurile numărate pe pânză (ADR 0332 §1): „4× Ø8 prin”, o dată pe grupul de cercuri la fel, mereu la zi. */
     readonly gauri: boolean;
+    /** După o cotă pusă, panoul trece pe ea (ADR 0332 §4); oprită implicit. Cu „După o cotă: Selecție”, unealta pleacă oricum. */
+    readonly alege: boolean;
   };
   readonly lipire: {
     readonly felurile: Readonly<Record<FelLipire, boolean>>;
@@ -125,7 +127,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
   linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false },
+  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
   export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
@@ -227,6 +229,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       pePanza: bif(c['pePanza'], I.comportament.pePanza),
       note: bif(c['note'], I.comportament.note),
       gauri: bif(c['gauri'], I.comportament.gauri),
+      alege: bif(c['alege'], I.comportament.alege),
       vecine: unul(c['vecine'], ['estompate', 'ascunse'], I.comportament.vecine),
       pragCifre: numar(c['pragCifre'], MARGINI.pragCifre, I.comportament.pragCifre),
       culoare: culoare === null || (typeof culoare === 'string' && CULOARE.test(culoare)) ? culoare : I.comportament.culoare,
