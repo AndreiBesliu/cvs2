@@ -1,0 +1,349 @@
+import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
+import { HttpsError } from 'firebase-functions/v2/https';
+import { ZI_MS } from '../../shared/conturi.ts';
+import {
+  CERERE_OCTETI, marimeParte, MB, PARTE_OCTETI, partiFisier, SPATIU_IMPLICIT_MB,
+  type FisierProiect, type ParteTrimisa, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte,
+  type RaspunsTrimite,
+} from '../../shared/proiecteCont.ts';
+import { fisiereDin } from '../src/fisiere.ts';
+import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
+
+/**
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1a) pe emulatoarele Firestore și Storage. Callable-ul `proiecte` cere omul și
+ * contul deschis; scrierea cere capabilitatea `cloud`. Un proiect urcă scheletul și resursele în părți, prin mai multe
+ * cereri, iar `incheie` verifică amprentele și pune versiunea; coborârea aduce aceiași octeți. O versiune nouă urcă doar
+ * fișierele pe care contul nu le are. Nimic nu se îmbină: o versiune văzută mai veche decât cea din cont e un conflict, iar
+ * nimic nu se scrie. Refuzurile (amprenta greșită, o parte lipsă, un schelet care nu e arhivă, fișierul altui cont,
+ * urcarea expirată sau a altui cont, plafoanele: spațiul, proiectele, versiunile păstrate, rata) nu pun nicio versiune.
+ */
+
+const PROIECT = 'demo-cncvs2';
+const gazda = process.env['FIRESTORE_EMULATOR_HOST'];
+if (!gazda) throw new Error('FIRESTORE_EMULATOR_HOST lipsește: testele rulează prin npm run test:emulator');
+if (!process.env['FIREBASE_STORAGE_EMULATOR_HOST']) throw new Error('FIREBASE_STORAGE_EMULATOR_HOST lipsește: emulatorul Storage nu e pornit');
+process.env['GCLOUD_PROJECT'] ??= PROIECT;
+if (getApps().length === 0) initializeApp({ projectId: PROIECT });
+const db = getFirestore();
+const bucket = getStorage().bucket(`${PROIECT}.appspot.com`);
+const fisiere = fisiereDin(bucket);
+
+const T0 = new Date(Date.UTC(2026, 11, 12, 10, 0));
+let ceas = T0.getTime();
+
+beforeEach(async () => {
+  assert.equal((await fetch(`http://${gazda}/emulator/v1/projects/${PROIECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
+  await bucket.deleteFiles({ prefix: 'proiecte/', force: true });
+  await db.doc('staff/own').set({ rol: 'owner' });
+  await db.doc('conturi/ana').set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() + 10 * ZI_MS) });
+  await db.doc('conturi/bob').set({ plan: 'gratuit', probaPana: Timestamp.fromMillis(T0.getTime() - 30 * ZI_MS) });
+  await db.doc('conturi/exp').set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() - ZI_MS) });
+  await db.doc('conturi/own').set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() - ZI_MS) });
+  ceas = T0.getTime();
+});
+
+const cod = async (p: Promise<unknown>): Promise<string> => {
+  try {
+    await p;
+    return 'fără eroare';
+  } catch (e) {
+    return e instanceof HttpsError ? e.code : `altceva: ${String(e)}`;
+  }
+};
+
+const fa = (uid: string | null, data: unknown, limite?: LimiteProiecte, acum = new Date(ceas += 1000)) =>
+  trateazaProiectele(db, fisiere, uid, data, acum, limite);
+
+/** Un fișier de probă: octeții (deterministici, din sămânță) și rândul lui în versiune. */
+type Fis = { readonly octeti: Buffer; readonly f: FisierProiect };
+function fis(samanta: number, marime: number, cap?: Buffer): Fis {
+  const octeti = Buffer.alloc(marime);
+  let x = samanta * 2654435761 >>> 0;
+  for (let i = 0; i < marime; i++) {
+    x = (x * 1103515245 + 12345) >>> 0;
+    octeti[i] = x >>> 24;
+  }
+  cap?.copy(octeti, 0);
+  return { octeti, f: { sha256: createHash('sha256').update(octeti).digest('hex'), marime } };
+}
+const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+const schelet = (samanta: number, marime = 2000): Fis => fis(samanta, marime, ZIP);
+
+/** Toate părțile fișierelor, în cereri `trimite` de cel mult `CERERE_OCTETI`. */
+function cereriTrimite(urcare: string, lista: readonly Fis[]): { actiune: 'trimite'; urcare: string; parti: ParteTrimisa[] }[] {
+  const cereri: { actiune: 'trimite'; urcare: string; parti: ParteTrimisa[] }[] = [];
+  let parti: ParteTrimisa[] = [];
+  let octeti = 0;
+  for (const x of lista) {
+    for (let n = 0; n < partiFisier(x.f.marime); n++) {
+      const m = marimeParte(x.f.marime, n);
+      if (octeti + m > CERERE_OCTETI && parti.length > 0) {
+        cereri.push({ actiune: 'trimite', urcare, parti });
+        parti = [];
+        octeti = 0;
+      }
+      parti.push({ ...x.f, n, date: x.octeti.subarray(n * PARTE_OCTETI, n * PARTE_OCTETI + m).toString('base64') });
+      octeti += m;
+    }
+  }
+  if (parti.length > 0) cereri.push({ actiune: 'trimite', urcare, parti });
+  return cereri;
+}
+
+const lista = (uid: string, limite?: LimiteProiecte) => fa(uid, { actiune: 'lista' }, limite) as Promise<RaspunsListaProiecte>;
+const incepe = (uid: string, proiect: string | null, vazuta: number, sch: Fis, resurse: readonly Fis[], nume = 'Raft', limite?: LimiteProiecte) =>
+  fa(uid, { actiune: 'incepe', proiect, nume, vazuta, schelet: sch.f, resurse: resurse.map((r) => r.f) }, limite) as Promise<RaspunsIncepe>;
+const incheie = (uid: string, urcare: string, limite?: LimiteProiecte) => fa(uid, { actiune: 'incheie', urcare }, limite) as Promise<RaspunsIncheie>;
+
+/** O versiune întreagă: începe, trimite ce lipsește, încheie. */
+async function urca(uid: string, proiect: string | null, vazuta: number, sch: Fis, resurse: readonly Fis[], limite?: LimiteProiecte) {
+  const r = await incepe(uid, proiect, vazuta, sch, resurse, 'Raft', limite);
+  assert.equal(r.stare, 'urca');
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const toate = [sch, ...resurse];
+  const lipsa = toate.filter((x) => r.lipsa.some((l) => l.sha256 === x.f.sha256));
+  for (const c of cereriTrimite(r.urcare, lipsa)) assert.equal(((await fa(uid, c, limite)) as RaspunsTrimite).ok, true);
+  return { inceput: r, incheiat: await incheie(uid, r.urcare, limite) };
+}
+
+/** Octeții unui fișier, aduși prin `descarca`, în cereri repetate cât răspunsul nu le aduce pe toate. */
+async function descarca(uid: string, f: FisierProiect): Promise<Buffer> {
+  const ramase = Array.from({ length: partiFisier(f.marime) }, (_, n) => ({ sha256: f.sha256, n }));
+  const bucati: Buffer[] = [];
+  while (ramase.length > 0) {
+    const r = (await fa(uid, { actiune: 'descarca', parti: ramase })) as RaspunsDescarca;
+    assert.ok(r.parti.length > 0, 'cel puțin o parte pe răspuns');
+    for (const p of r.parti) {
+      assert.deepEqual({ sha256: p.sha256, n: p.n }, ramase.shift());
+      bucati.push(Buffer.from(p.date, 'base64'));
+    }
+  }
+  return Buffer.concat(bucati);
+}
+
+const versiuniInCont = async (uid: string): Promise<number> =>
+  (await db.collection(`conturi/${uid}/proiecte`).get()).docs.reduce((s, d) => s + ((d.get('versiuni') as unknown[]) ?? []).length, 0);
+
+test('fără om, fără cont deschis, cerere greșită: refuzat, fără nicio scriere', async () => {
+  const s = schelet(1);
+  assert.equal(await cod(fa(null, { actiune: 'lista' })), 'unauthenticated');
+  assert.equal(await cod(fa('necunoscut', { actiune: 'lista' })), 'failed-precondition');
+  assert.equal(await cod(incepe('necunoscut', null, 0, s, [])), 'failed-precondition');
+  const sha = s.f.sha256;
+  const rele: unknown[] = [
+    null, 'lista', { actiune: 'zboara' },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: { sha256: 'abc', marime: 1 }, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: '', vazuta: 0, schelet: s.f, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: 'x'.repeat(121), vazuta: 0, schelet: s.f, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 3, schelet: s.f, resurse: [] },
+    { actiune: 'incepe', proiect: 'a b', nume: 'x', vazuta: 0, schelet: s.f, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: s.f, resurse: [s.f] },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: { sha256: sha, marime: 0 }, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: { sha256: sha, marime: 129 * MB }, resurse: [] },
+    { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: s.f, resurse: Array.from({ length: 9 }, (_, i) => ({ sha256: `${i}`.padStart(64, 'a'), marime: 120 * MB })) },
+    { actiune: 'trimite', urcare: 'u', parti: [] },
+    { actiune: 'trimite', urcare: 'u', parti: [{ ...s.f, n: 1, date: '' }] },
+    { actiune: 'trimite', urcare: 'u', parti: [{ ...s.f, n: 0, date: 'AAAA' }] },
+    { actiune: 'descarca', parti: [] },
+    { actiune: 'descarca', parti: [{ sha256: sha, n: 0 }, { sha256: sha, n: 0 }] },
+    { actiune: 'incheie', urcare: '__x__' },
+  ];
+  for (const r of rele) assert.equal(await cod(fa('ana', r)), 'invalid-argument', JSON.stringify(r)?.slice(0, 100));
+  assert.equal((await db.collection('conturi/ana/proiecte').get()).size, 0);
+  assert.equal((await db.doc('conturi/ana/sincron/proiecte').get()).exists, false);
+});
+
+test('lista goală: spațiul contului, iar scrierea doar cu capabilitatea cloud (proba, gratuitul, personalul; nu proba trecută)', async () => {
+  const a = await lista('ana');
+  assert.deepEqual(a, { ok: true, proiecte: [], folosit: 0, spatiu: SPATIU_IMPLICIT_MB * MB, poateScrie: true });
+  assert.equal((await lista('bob')).poateScrie, true);
+  assert.equal((await lista('own')).poateScrie, true);
+  assert.equal((await lista('exp')).poateScrie, false);
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 50 });
+  assert.equal((await lista('ana')).spatiu, 50 * MB);
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 5 });
+  assert.equal((await lista('ana')).spatiu, SPATIU_IMPLICIT_MB * MB, 'în afara marginilor: implicitul');
+  assert.equal(await cod(incepe('exp', null, 0, schelet(1), [])), 'permission-denied');
+});
+
+test('dus-întors: scheletul și resursele urcă în părți, prin mai multe cereri, și coboară pe aceiași octeți', async () => {
+  const sch = schelet(1);
+  const mare = fis(2, PARTE_OCTETI + 10);
+  const mici = [fis(3, 300), fis(4, 70_000)];
+  const { inceput, incheiat } = await urca('ana', null, 0, sch, [mare, ...mici]);
+  if (inceput.stare !== 'urca' || incheiat.stare !== 'pusa') throw new Error('nu s-a pus');
+  assert.equal(inceput.lipsa.length, 4, 'contul gol: lipsesc toate');
+  const total = sch.f.marime + mare.f.marime + 300 + 70_000;
+  assert.deepEqual(incheiat, { ok: true, stare: 'pusa', proiect: inceput.proiect, versiune: 1, folosit: total });
+  const l = await lista('ana');
+  assert.equal(l.folosit, total);
+  assert.equal(l.proiecte.length, 1);
+  const p = l.proiecte[0]!;
+  assert.equal(p.id, inceput.proiect);
+  assert.equal(p.nume, 'Raft');
+  assert.equal(p.versiune, 1);
+  assert.deepEqual(p.versiuni.map((v) => ({ v: v.v, la: v.la, schelet: v.schelet, resurse: v.resurse, marime: v.marime })), [
+    { v: 1, la: p.versiuni[0]!.la, schelet: sch.f, resurse: 3, marime: total },
+  ]);
+  for (const x of [sch, mare, ...mici]) assert.ok((await descarca('ana', x.f)).equals(x.octeti), `octeții lui ${x.f.marime}`);
+  // Urcarea încheiată nu se mai poate folosi.
+  assert.equal(await cod(incheie('ana', inceput.urcare)), 'not-found');
+});
+
+test('o versiune nouă urcă doar fișierele pe care contul nu le are; spațiul crește doar cu ele', async () => {
+  const comuna = fis(10, 50_000);
+  const v1 = await urca('ana', null, 0, schelet(1), [comuna, fis(11, 1000)]);
+  if (v1.incheiat.stare !== 'pusa') throw new Error('v1');
+  const nou = fis(12, 2000);
+  const sch2 = schelet(2);
+  const r = await incepe('ana', v1.incheiat.proiect, 1, sch2, [comuna, nou]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  assert.deepEqual(r.lipsa.map((f) => f.sha256).sort(), [sch2.f.sha256, nou.f.sha256].sort());
+  for (const c of cereriTrimite(r.urcare, [sch2, nou])) await fa('ana', c);
+  const pusa = await incheie('ana', r.urcare);
+  if (pusa.stare !== 'pusa') throw new Error('nu s-a pus');
+  assert.equal(pusa.versiune, 2);
+  assert.equal(pusa.folosit, v1.incheiat.folosit + sch2.f.marime + nou.f.marime);
+  const p = (await lista('ana')).proiecte[0]!;
+  assert.deepEqual(p.versiuni.map((v) => v.v), [2, 1], 'cea mai nouă întâi');
+  // Un alt proiect cu aceleași fișiere nu mai urcă nimic.
+  const r3 = await incepe('ana', null, 0, sch2, [comuna]);
+  if (r3.stare !== 'urca') throw new Error('conflict');
+  assert.deepEqual(r3.lipsa, []);
+  const p3 = await incheie('ana', r3.urcare);
+  assert.equal(p3.stare === 'pusa' ? p3.folosit : -1, pusa.folosit);
+});
+
+test('nimic nu se îmbină: versiunea văzută mai veche e conflict, la începere și la încheiere', async () => {
+  const v1 = await urca('ana', null, 0, schelet(1), []);
+  if (v1.incheiat.stare !== 'pusa') throw new Error('v1');
+  const id = v1.incheiat.proiect;
+  const c = await incepe('ana', id, 0, schelet(2), []);
+  assert.deepEqual(c, { ok: true, stare: 'conflict', versiune: 1, la: (await lista('ana')).proiecte[0]!.versiuni[0]!.la });
+  // Două calculatoare pornesc de la v1; al doilea încheie după primul.
+  const a = await incepe('ana', id, 1, schelet(3), []);
+  const b = await incepe('ana', id, 1, schelet(4), []);
+  if (a.stare !== 'urca' || b.stare !== 'urca') throw new Error('conflict');
+  for (const x of cereriTrimite(a.urcare, [schelet(3)])) await fa('ana', x);
+  for (const x of cereriTrimite(b.urcare, [schelet(4)])) await fa('ana', x);
+  assert.equal((await incheie('ana', a.urcare)).stare, 'pusa');
+  const cb = await incheie('ana', b.urcare);
+  assert.equal(cb.stare, 'conflict');
+  assert.equal(cb.stare === 'conflict' ? cb.versiune : 0, 2);
+  assert.equal((await lista('ana')).proiecte[0]!.versiune, 2);
+  // Un proiect care nu există în cont, cu o versiune văzută: tot conflict (versiunea din cont e 0).
+  assert.equal((await incepe('ana', 'altul', 2, schelet(5), [])).stare, 'conflict');
+});
+
+test('amprenta greșită, o parte lipsă, un schelet care nu e arhivă: nicio versiune, niciun fișier pus în cont', async () => {
+  const sch = schelet(1);
+  const mica = fis(2, 500);
+  const r = await incepe('ana', null, 0, sch, [mica]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  // O parte unică cu alți octeți decât amprenta: refuzată pe loc.
+  const rea = { ...mica.f, n: 0, date: fis(3, 500).octeti.toString('base64') };
+  assert.equal(await cod(fa('ana', { actiune: 'trimite', urcare: r.urcare, parti: [rea] })), 'invalid-argument');
+  // Fără mica: încheierea spune că lipsește.
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
+  assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition');
+  // Un fișier în mai multe părți, cu o parte schimbată: amprenta se vede la încheiere.
+  const mare = fis(4, PARTE_OCTETI + 100);
+  const r2 = await incepe('ana', null, 0, sch, [mare]);
+  if (r2.stare !== 'urca') throw new Error('conflict');
+  const stricat = Buffer.from(mare.octeti);
+  stricat[PARTE_OCTETI + 5] ^= 0xff;
+  for (const c of cereriTrimite(r2.urcare, [sch, { octeti: stricat, f: mare.f }])) await fa('ana', c);
+  assert.equal(await cod(incheie('ana', r2.urcare)), 'invalid-argument');
+  // Scheletul trebuie să fie o arhivă (.cvs2 fără resurse).
+  const faraZip = fis(5, 800);
+  const r3 = await incepe('ana', null, 0, faraZip, []);
+  if (r3.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r3.urcare, [faraZip])) await fa('ana', c);
+  assert.equal(await cod(incheie('ana', r3.urcare)), 'invalid-argument');
+  assert.equal(await versiuniInCont('ana'), 0);
+  assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 0);
+  assert.equal((await lista('ana')).folosit, 0);
+});
+
+test('fișierele și urcările altui cont nu se văd; urcarea expirată nu se mai poate folosi', async () => {
+  const sch = schelet(1);
+  const v = await urca('ana', null, 0, sch, []);
+  if (v.incheiat.stare !== 'pusa') throw new Error('v');
+  assert.equal(await cod(fa('bob', { actiune: 'descarca', parti: [{ sha256: sch.f.sha256, n: 0 }] })), 'not-found');
+  assert.equal(await cod(fa('ana', { actiune: 'descarca', parti: [{ sha256: sch.f.sha256, n: 1 }] })), 'invalid-argument');
+  assert.deepEqual((await lista('bob')).proiecte, []);
+  const r = await incepe('ana', null, 0, schelet(2), []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  assert.equal(await cod(fa('bob', cereriTrimite(r.urcare, [schelet(2)])[0]!)), 'not-found');
+  assert.equal(await cod(incheie('bob', r.urcare)), 'not-found');
+  // Peste o zi, urcarea a expirat.
+  const tarziu = new Date(ceas + 25 * 60 * 60 * 1000);
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [schelet(2)])[0]!, undefined, tarziu)), 'deadline-exceeded');
+  assert.equal(await cod(fa('ana', { actiune: 'incheie', urcare: r.urcare }, undefined, tarziu)), 'deadline-exceeded');
+  // Exp (proba trecută) își vede și își aduce proiectele, dar nu scrie.
+  await db.doc('conturi/exp').set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() + ZI_MS) });
+  const e = await urca('exp', null, 0, schelet(3), []);
+  assert.equal(e.incheiat.stare, 'pusa');
+  await db.doc('conturi/exp').set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() - ZI_MS) });
+  assert.equal((await lista('exp')).proiecte.length, 1);
+  assert.ok((await descarca('exp', schelet(3).f)).equals(schelet(3).octeti));
+  assert.equal(await cod(incepe('exp', null, 0, schelet(4), [])), 'permission-denied');
+});
+
+test('trimiterea nu trece de ce lipsește (cu o reîncercare), iar partea trebuie să fie a unui fișier care încape', async () => {
+  const sch = schelet(1, 1000);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch])[0]!;
+  assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true);
+  assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true, 'o reîncercare a aceleiași părți trece');
+  const strain = fis(9, CERERE_OCTETI - 10);
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [strain])[0]!)), 'resource-exhausted');
+});
+
+test('plafoanele: spațiul contului, proiectele, rata urcărilor; versiunile păstrate sunt cele mai noi', async () => {
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  const mare = fis(1, 6 * MB);
+  const v = await urca('ana', null, 0, schelet(1), [mare]);
+  if (v.incheiat.stare !== 'pusa') throw new Error('v');
+  // Încă 6 MB nu mai încap în 10 MB: refuzat la începere, fără urcare.
+  assert.equal(await cod(incepe('ana', null, 0, schelet(2), [fis(2, 6 * MB)])), 'resource-exhausted');
+  // Același fișier, într-un proiect nou, nu ocupă loc în plus.
+  assert.equal((await urca('ana', null, 0, schelet(1), [mare])).incheiat.stare, 'pusa');
+  await db.doc('setari/conturi').delete();
+
+  const lim: LimiteProiecte = { proiecte: 3, versiuni: 2, urcariPeOra: 100 };
+  assert.equal((await urca('ana', null, 0, schelet(3), [], lim)).incheiat.stare, 'pusa');
+  assert.equal(await cod(incepe('ana', null, 0, schelet(4), [], 'Al patrulea', lim)), 'resource-exhausted');
+  // Versiunile: doar ultimele 2.
+  const id = v.incheiat.proiect;
+  for (let i = 0; i < 3; i++) assert.equal((await urca('ana', id, i + 1, schelet(10 + i), [], lim)).incheiat.stare, 'pusa');
+  const p = (await lista('ana')).proiecte.find((x) => x.id === id)!;
+  assert.equal(p.versiune, 4);
+  assert.deepEqual(p.versiuni.map((x) => x.v), [4, 3]);
+  assert.equal((await db.doc('conturi/ana/sincron/proiecte').get()).get('deMaturat'), true, 'curățarea de noapte are de lucru');
+
+  const rata: LimiteProiecte = { proiecte: 200, versiuni: 10, urcariPeOra: 2 };
+  ceas += 2 * 60 * 60 * 1000;
+  assert.equal((await incepe('bob', null, 0, schelet(20), [], 'a', rata)).stare, 'urca');
+  assert.equal((await incepe('bob', null, 0, schelet(21), [], 'b', rata)).stare, 'urca');
+  assert.equal(await cod(incepe('bob', null, 0, schelet(22), [], 'c', rata)), 'resource-exhausted');
+  ceas += 61 * 60 * 1000;
+  assert.equal((await incepe('bob', null, 0, schelet(22), [], 'c', rata)).stare, 'urca', 'după o oră, din nou');
+});
+
+test('fișierele se țin în Storage sub contul omului; Firestore ține fișierele verificate și urcările, nimic altceva', async () => {
+  const sch = schelet(1);
+  const v = await urca('ana', null, 0, sch, [fis(2, 100)]);
+  if (v.incheiat.stare !== 'pusa' || v.inceput.stare !== 'urca') throw new Error('v');
+  const nume = (await bucket.getFiles({ prefix: 'proiecte/' }))[0].map((f) => f.name);
+  assert.ok(nume.length >= 3, nume.join(','));
+  assert.ok(nume.every((n) => n.startsWith('proiecte/ana/')), nume.join(','));
+  assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 2);
+  assert.equal((await db.collection('conturi/ana/urcariProiecte').get()).size, 0, 'urcarea încheiată pleacă');
+});

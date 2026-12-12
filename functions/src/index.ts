@@ -27,6 +27,7 @@ import { trateazaContul } from './conturi/actiuni.ts';
 import { administreazaConturile as administreazaConturi } from './conturi/admin.ts';
 import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
+import { trateazaProiectele } from './proiecte/actiuni.ts';
 import { trateazaAbonamentele } from './abonamente/actiuni.ts';
 import { trateazaWebhook } from './abonamente/webhook.ts';
 import { trateazaAbonamentul } from './abonamente/plata.ts';
@@ -144,6 +145,17 @@ export const freze = onCall(
 export const preferinte = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '256MiB', timeoutSeconds: 20 },
   async (cerere) => trateazaPreferintele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
+);
+
+/**
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1a): lista (contul deschis), urcarea unei versiuni în părți și coborârea ei
+ * (fișierele o singură dată pe cont, verificate pe amprentă), cu capabilitatea `cloud` a planului pentru scriere, sub
+ * plafoanele contului. O cerere duce sau aduce cel mult 6 MiB de părți (~8 MiB în base64, sub plafonul de 32 MiB al Cloud
+ * Run); încheierea citește la rând părțile fișierelor mari, deci memoria și timpul sunt cele ale unui fișier de 128 MiB.
+ */
+export const proiecte = onCall(
+  { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '1GiB', timeoutSeconds: 300 },
+  async (cerere) => trateazaProiectele(getFirestore(), fisiere(), cerere.auth?.uid ?? null, cerere.data),
 );
 
 /**

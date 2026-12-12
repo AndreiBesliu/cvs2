@@ -14,6 +14,8 @@ import { deleteObject, getBytes, getMetadata, listAll, ref, updateMetadata, uplo
 
 const CALE = 'tichete/AbCdEfGhIjKlMnOpQrSt/proiect.json.gz';
 const VECHE = 'users/ana/projects/p1';
+/** O parte a unui fișier al proiectelor din cont (ADR 0371, felia 15.C↑e-1a), sub contul omului. */
+const PROIECT = `proiecte/ana/u1/${'a'.repeat(64)}/0`;
 const GZ = new Uint8Array([0x1f, 0x8b, 8, 0]);
 let env: RulesTestEnvironment | undefined;
 
@@ -33,6 +35,7 @@ before(async () => {
     const s = ctx.storage();
     await uploadBytes(ref(s, CALE), GZ, { contentType: 'application/gzip' });
     await uploadBytes(ref(s, VECHE), new Uint8Array([1, 2, 3]));
+    await uploadBytes(ref(s, PROIECT), new Uint8Array([5, 6]));
   });
 });
 
@@ -63,6 +66,11 @@ for (const [cine, context] of oameni) {
     await assertFails(listAll(ref(s, 'users/ana')));
     await assertFails(uploadBytes(ref(s, 'users/ana/projects/p2'), new Uint8Array([4])));
     await assertFails(deleteObject(ref(s, VECHE)));
+    // Proiectele din cont: nici omul contului nu le atinge din client (le scrie și le dă înapoi doar callable-ul `proiecte`).
+    await assertFails(getBytes(ref(s, PROIECT)));
+    await assertFails(listAll(ref(s, 'proiecte/ana')));
+    await assertFails(uploadBytes(ref(s, `proiecte/ana/u2/${'b'.repeat(64)}/0`), new Uint8Array([7])));
+    await assertFails(deleteObject(ref(s, PROIECT)));
   });
 }
 
@@ -71,6 +79,7 @@ test('controlul: cu regulile oprite, aceleași cereri trec, iar obiectele au ră
     const s = ctx.storage();
     assert.deepEqual(new Uint8Array(await assertSucceeds(getBytes(ref(s, CALE)))), GZ);
     assert.deepEqual(new Uint8Array(await assertSucceeds(getBytes(ref(s, VECHE)))), new Uint8Array([1, 2, 3]));
+    assert.deepEqual(new Uint8Array(await assertSucceeds(getBytes(ref(s, PROIECT)))), new Uint8Array([5, 6]));
     assert.deepEqual((await assertSucceeds(listAll(ref(s, 'tichete/AbCdEfGhIjKlMnOpQrSt')))).items.map((x) => x.fullPath), [CALE]);
     assert.deepEqual((await assertSucceeds(listAll(ref(s, 'tichete')))).prefixes.map((x) => x.fullPath), ['tichete/AbCdEfGhIjKlMnOpQrSt']);
     // Emulatorul dă `{}` pentru un obiect fără metadate proprii; refuzul lui `updateMetadata` nu le-a pus.
