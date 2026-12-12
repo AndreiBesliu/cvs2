@@ -18,6 +18,8 @@ foaia potrivită ocolește Lipire și Grilă (`ocolit` pe grup, `vedereaPotrivit
     venirea lor, cât vederea e încă cea automată, dar doar la o mărime nouă a lor: un `ResizeObserver` raportează la fiecare
     observare nouă (un document nou, o fereastră nouă), deci fără comparație foaia sărea;
   - sub forma aleasă stă bara selecției (trei butoane mari în Atelier): o tragere a probei nu pornește lângă ea.
+  - clicurile dreapta ale probelor meniului trec prin `clicDreaptaPePanza` (`atelier.potrivire.spec.ts`): o cădere spune cine a
+    primit `contextmenu` (28.1↑f-2, după o cădere din CI nereprodusă local).
 - **Rămas, la cuvântul owner-ului:** zoomul din colțul de jos se poate ocoli și el (foaia mai mică); restul ideilor lui
   28.1↑ (F6, zona „mesaj”, Shift + F10…), comutatorul Ghidajele, insula zoomului a Insulelor (28.5↑).
 

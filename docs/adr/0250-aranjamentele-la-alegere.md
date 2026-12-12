@@ -530,7 +530,7 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     cu tot. La 1280 × 720, foaia lată trece la dreapta pastilelor (scara 1,37 față de 1,53 px pe mm); una înaltă, sub ele.
     Lipire și Grilă vin după prima vedere (modulul editării, la cerere): cât vederea e încă cea pusă de potrivire, un grup
     venit sau schimbat la mărime (limba, fontul) o repotrivește. Insulele n-au grupuri ocolite: vederea lor e aceeași, la
-    bit. **Rămas, cu recomandarea aplicată:** zoomul din colțul de jos nu se ocolește (acoperă doar un colț al foii, ca
+    bit. **Hotărât de owner pe 12.12 (mai jos):** zoomul din colțul de jos nu se ocolește (acoperă doar un colț al foii, ca
     într-o hartă; ocolit, foaia ar ieși vizibil mai mică la 1280 × 720); pe telefon, unde zona e îngustă, foaia trece sub
     pastile, deci e mai mică.
   - **Meniul de clic dreapta**, închis până acum în zona liberă (stratul pânzei stă sub panouri), avea 345 px pentru 515 px
@@ -544,3 +544,6 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     apăsat și închis de un clic pe panou); două probe vechi aduse la contractul nou (`import.spec.ts`, `atelier.zoom.spec.ts`).
   - Mărimea, față de `main` `5f27aaf`: pornirea 116,0 → 116,4 kB (cu ușa și cu Atelierul 123,0 → 123,3 / 125: mai sunt
     1,7 kB), totalul 1 137,1 → 1 137,3 / 1 200.
+  - **Hotărâte de owner pe 12.12** („mergem cu recomandarile tale”, transmis de sesiunea principală), așa cum sunt
+    implementate: zoomul din colțul de jos nu se ocolește; pe telefon, foaia trece sub pastile; meniul de clic dreapta stă
+    pe `body`, prin portal.

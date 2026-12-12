@@ -20822,6 +20822,23 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-12 — Felia 28.1↑f-2: clicul dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „o probă a lui 28.1↑f a căzut în completul stivei de deasupra (unirea 213, rularea
+48998689797, încercarea 1) […] Caut-o la rădăcină. […] Fă reparația ca felie, cu proba care cade pe codul de acum, doar în
+probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit raportat, cu porțile verzi.” **Started:** 12.12,
+17:52. **Completed:** 12.12, 19:00.
+
+- **Căderea:** `atelier.potrivire.spec.ts:120`, telefonul, cu fontul lat: meniul n-a apărut după un punct găsit „pe pânză”.
+- **Nereprodusă local:** Chromium 40 / 40 sub încărcare (12 lucrători), Edge 30 / 30 (10 lucrători), procesorul încetinit de
+  8 ori 20 / 20. Ipoteza barei selecției (ascunsă 0,3 s după o selecție nouă) infirmată: învelișul ei rămâne lovibil, deci
+  punctele de sub ea nu se iau oricum; proba scrisă pentru ea trecea și fără reparație, deci a plecat.
+- **Reparația, doar în probe:** `clicDreaptaPePanza` (toate cele patru clicuri dreapta ale fișierului): animațiile paginii
+  așteptate, punctul căutat și verificat chiar înaintea clicului, iar căderea spune cine a primit `contextmenu` (pânza, deci
+  aplicația; altceva, deci punctul). Nu e o probă care cade pe codul de acum: căderea nu s-a putut forța; următoarea, dacă
+  vine, se explică singură.
+- **Otrăvurile** (`test/otravuri/28.1f-2.py`, într-o clonă): 2 / 2 prinse, cu mesajul „contextmenu: CANVAS.panza”.
+
 ## 2026-12-12 — Sesiunea principală: unirile 200–212 (Model: Claude Opus 5.5)
 
 **Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” și „unește ce se poate” (ordinul
@@ -20853,3 +20870,15 @@ goale” și „de acord, se taie toată groapa […] Scrie asta în ADR.”
 - Probele întâi: placa 19 cu 18 + podea = aurul plăcii, octet cu octet; fără câmp, colțurile sub planul zero. Otrăvurile
   `19.1l.py`: 26 / 26 (L21 din browser), martorul a scăpat; L11 (feliile laserului) echivalentă, scoasă cu legarea ei.
 - Mărimea: pornirea +0 (116,5 kB; cu ușa 123,0, cu Atelierul 123,4 / 125), totalul +0,7 kB (1 143,9 / 1 200), față de `main` `4e364a3e`.
+
+## 2026-12-12 — Felia 3.Cg-3: „ar cădea”, stabilitatea în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„pornește 3.Cg-3 („ar cădea”). Scrie ADR 0347 cu alegerile tale, cu recomandarea aplicată” al sesiunii principale.
+**Started:** 12.12 17:26. **Completed:** 12.12 18:15.
+
+- **ADR 0347:** fiecare bucată judecată singură, fără ce stă pe ea; semnul galben; doar avertisment.
+- **Motorul:** centrul de greutate (din plase, după volum) față de învelitoarea contactelor; fețele sortate după cotă și
+  sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
+- **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
+- Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
