@@ -150,6 +150,29 @@ export function Panza({
     return () => { o.disconnect(); m.removeEventListener('change', schimbata); };
   }, []);
 
+  /**
+   * Grupurile de pe planșă pe care potrivirea foii le ocolește (felia 28.1↑f: Lipire și Grilă, în Atelier), în pixeli din
+   * colțul pânzei; doar cele care se văd.
+   */
+  const ocolite = (): { x: number; y: number; w: number; h: number }[] => {
+    const c = panzaRef.current?.getBoundingClientRect();
+    if (!c) return [];
+    return [...document.querySelectorAll('[data-ocolit-potrivirea]')].map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }));
+  };
+  /** Ultima vedere pusă de potrivire: cât omul n-a mutat-o, o schimbare a grupurilor ocolite o potrivește din nou. */
+  const vedereAutomata = useRef<Vedere | null>(null);
+  /** Mărimile grupurilor ocolite la ultima potrivire: doar o mărime schimbată (sosirea lor, limba, fontul) o reface. */
+  const ocoliteFolosite = useRef('');
+  const marimiOcolite = (g: { w: number; h: number }[]): string => g.map((r) => `${Math.round(r.w)}x${Math.round(r.h)}`).join(' ');
+  const potriveste = (cutie: typeof foaie): Vedere => {
+    const g = ocolite();
+    ocoliteFolosite.current = marimiOcolite(g);
+    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera(), g);
+    vedereAutomata.current = v;
+    return v;
+  };
+
   /** Zona liberă, în pixeli din colțul pânzei, dacă e destul de mare. */
   const zonaLibera = (): { x: number; y: number; w: number; h: number } | undefined => {
     const z = zona?.current?.getBoundingClientRect();
@@ -193,12 +216,31 @@ export function Panza({
 
   // La prima mărime reală, foaia întreagă în vedere. O cutie încă nemăsurată (0 px) ar da scara minimă.
   useEffect(() => {
-    if (!vedere && marime.latime > 100 && marime.inaltime > 100) setVedere(vedereaPotrivita(marime.latime, marime.inaltime, foaie, zonaLibera()));
+    if (!vedere && marime.latime > 100 && marime.inaltime > 100) setVedere(potriveste(foaie));
   }, [marime, foaie, vedere]);
+
+  // Grupurile ocolite vin după prima vedere (Lipire și Grilă sunt ale modulului editării, adus după prima randare) sau își
+  // schimbă mărimea (limba, fontul): cât vederea e încă cea pusă de potrivire, foaia se potrivește din nou, pe lângă ele.
+  const cadruOcolit = useRef(cadru);
+  cadruOcolit.current = cadru;
+  useEffect(() => {
+    const grupuri = [...document.querySelectorAll('[data-ocolit-potrivirea]')];
+    if (grupuri.length === 0) return undefined;
+    // Observatorul raportează și la prima observare (deci după fiecare document nou, care îl reface): foaia se mută doar
+    // când mărimile grupurilor chiar diferă de cele ale ultimei potriviri, altfel ar sări la fiecare formă adăugată sau
+    // la fiecare panou care schimbă zona liberă (grupurile se mută cu ea, dar nu-și schimbă mărimea).
+    const o = new ResizeObserver(() => {
+      if (marimiOcolite(ocolite()) === ocoliteFolosite.current) return;
+      setVedere((v) => (v !== null && v === vedereAutomata.current && marime.latime > 100 && marime.inaltime > 100
+        ? potriveste(cadruOcolit.current ?? foaie) : v));
+    });
+    for (const g of grupuri) o.observe(g);
+    return () => { o.disconnect(); };
+  }, [marime, foaie, potrivire]);
 
   // „Arată toată foaia”: aceeași potrivire, la cerere; sau cutia cerută (toate foile).
   useEffect(() => {
-    if (potrivire && marime.latime > 100 && marime.inaltime > 100) setVedere(vedereaPotrivita(marime.latime, marime.inaltime, cadru ?? foaie, zonaLibera()));
+    if (potrivire && marime.latime > 100 && marime.inaltime > 100) setVedere(potriveste(cadru ?? foaie));
   }, [potrivire]);
 
   // Orice schimbare → o cerere nouă către worker. Foile vecine și imaginile foii pleacă înaintea ei, doar când s-au schimbat.

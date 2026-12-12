@@ -518,3 +518,29 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     (cu ușa și cu Atelierul 121,0 → 121,5 / 125), totalul 1 071,3 → 1 072,6 / 1 200; cu gestul în pornire, +0,83 kB, de
     aceea la cerere. Cutia în stratul pânzei (după recenzia 47515899312) adaugă încă +0,3 kB în pornire (115,0; cu ușa și
     cu Atelierul 121,8 / 125) și +0,3 kB în total.
+- **28.1↑f, 12.12: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri** (cele două lucruri
+  rămase deschise la 28.1↑e; ramura `wip/28.1e-zoom`, adusă la `main` `5f27aaf`; pornită la „Poti sa pornesti toate
+  sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de sesiunea principală):
+  - **Riglele sub pastile.** În Atelier, la 1280 × 720, zona liberă are 650 × 355 px, iar foaia potrivită lipea începutul
+    riglei de sus (0–50 mm) sub Lipire și Grilă. Un grup al aranjamentului poate cere acum să fie ocolit (`ocolit: true`,
+    doar pe planșă; în pagină, `data-ocolit-potrivirea`); Atelierul îl cere pentru `ajutoare`. Potrivirea (prima vedere și
+    „Arată toată foaia”, `vedereaPotrivita`) ocolește fiecare astfel de grup fie pe verticală (zona începe sub el), fie pe
+    orizontală (la dreapta lui) și ia felul cu foaia mai mare; o zonă rămasă sub 100 px nu se ia, iar fără nicio alegere
+    bună rămâne potrivirea de până acum. Riglele (20 px) încap în marginea de 24 px, deci foaia nu ajunge sub grup cu ele
+    cu tot. La 1280 × 720, foaia lată trece la dreapta pastilelor (scara 1,37 față de 1,53 px pe mm); una înaltă, sub ele.
+    Lipire și Grilă vin după prima vedere (modulul editării, la cerere): cât vederea e încă cea pusă de potrivire, un grup
+    venit sau schimbat la mărime (limba, fontul) o repotrivește. Insulele n-au grupuri ocolite: vederea lor e aceeași, la
+    bit. **Rămas, cu recomandarea aplicată:** zoomul din colțul de jos nu se ocolește (acoperă doar un colț al foii, ca
+    într-o hartă; ocolit, foaia ar ieși vizibil mai mică la 1280 × 720); pe telefon, unde zona e îngustă, foaia trece sub
+    pastile, deci e mai mică.
+  - **Meniul de clic dreapta**, închis până acum în zona liberă (stratul pânzei stă sub panouri), avea 345 px pentru 515 px
+    de rânduri și cerea derulare. Acum stă pe `body`, ca meniul contului (`position: fixed`, `z-index` 15): se deschide
+    lângă clic, se mută cât să încapă în fereastră și derulează doar peste înălțimea ei. Tastele desenului apăsate cu
+    focusul în el (V, săgețile) își fac treaba ca înainte: lista locurilor care primesc tastele desenului are și
+    `.meniu-context`. Schimbă contractul de până acum al probei din `import.spec.ts` („meniul rămâne întreg în zonă”): rămâne
+    întreg în fereastră, iar nimic nu stă peste el.
+  - Probele: 6 unitare (`potrivire.ocolite.test.ts`, pe hârtie), 13 e2e (`atelier.potrivire.spec.ts`: ambele limbi, fontul
+    lat, 1280 × 720, 1024 × 768, 1920 × 1080 și 390 × 844; meniul în cinci locuri ale zonei, peste panouri, cu un rând
+    apăsat și închis de un clic pe panou); două probe vechi aduse la contractul nou (`import.spec.ts`, `atelier.zoom.spec.ts`).
+  - Mărimea, față de `main` `5f27aaf`: pornirea 116,0 → 116,4 kB (cu ușa și cu Atelierul 123,0 → 123,3 / 125: mai sunt
+    1,7 kB), totalul 1 137,1 → 1 137,3 / 1 200.

@@ -23,7 +23,8 @@ export const ARANJAMENT_ATELIER: Aranjament = {
     selectie: ARANJAMENT_MODERN.zone.selectie,
     jos: ARANJAMENT_MODERN.zone.jos.map((g) => ({ ...g, intrari: g.intrari.filter((x) => !('actiune' in x && x.actiune === 'vedere.potriveste')) })),
     panza: [
-      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },
+      // Lipire și Grilă stau sus, în stânga, unde ar sta începutul riglei de sus: foaia potrivită le ocolește (felia 28.1↑f).
+      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }], ocolit: true },
       { id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] },
     ],
   },
