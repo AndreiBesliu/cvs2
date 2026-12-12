@@ -20705,3 +20705,12 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   ZN / ZC, `document.v43.oracol.test.ts`, corpusul de aur).
 - `src/cam/zonaOperatie.ts` (pur): zona din document în forma lucrării; nivelul din jur în câmp; refuzurile cu motiv.
 - Probele (11), cu programul unei semisfere judecat de oracolul zonelor; otrăvurile `20.1f-3.py` 20 / 20.
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
