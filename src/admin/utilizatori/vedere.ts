@@ -2,17 +2,15 @@
  * Fila Utilizatori a adminului reproiectat (ADR 0260 §5, felia A.5), partea pură: filtrele pe plan cu numărul fiecăruia,
  * căutarea în conturile încărcate, dreptul pe scurt și istoricul planului din rândurile de audit ale contului.
  */
+import type { Abonament } from '../../../shared/abonamente.ts';
 import { PLANURI, zileRamase, type Plan } from '../../../shared/conturi.ts';
-import { estePlanTinut, type PlanFaraAbonament, type PlanTinut } from '../../../shared/conturiPlan.ts';
+import { estePlanTinut, type PlanTinut } from '../../../shared/conturiPlan.ts';
 import { simplu, type Intamplare } from '../carcasa/date.ts';
 import { planAfisat, type ContClient } from './date.ts';
 
-/**
- * Abonamentul (ADR 0400) nu e încă un filtru: fila citește doar planul ținut, nu și abonamentul din `conturi/{uid}`; intră
- * odată cu fila Utilizatori din felia 29.A↑f.
- */
-export type FiltruPlan = 'toate' | PlanFaraAbonament;
-export const FILTRE_PLAN: readonly FiltruPlan[] = ['toate', ...PLANURI.filter((p): p is PlanFaraAbonament => p !== 'abonament')];
+/** Filtrele pe plan; „Abonament” primul după „toate” (ADR 0400 §G 22, felia 29.A↑f-5): clienții care plătesc. */
+export type FiltruPlan = 'toate' | Plan;
+export const FILTRE_PLAN: readonly FiltruPlan[] = ['toate', 'abonament', ...PLANURI.filter((p) => p !== 'abonament')];
 
 /** Conturile din planul ales (cel arătat la `acum`), în ordinea citirii. */
 export const pePlan = (conturi: readonly ContClient[], f: FiltruPlan, acum: number): ContClient[] =>
@@ -20,7 +18,7 @@ export const pePlan = (conturi: readonly ContClient[], f: FiltruPlan, acum: numb
 
 /** Câte conturi are fiecare filtru. */
 export function numarPePlan(conturi: readonly ContClient[], acum: number): Record<FiltruPlan, number> {
-  const n: Record<FiltruPlan, number> = { toate: conturi.length, proba: 0, gratuit: 0, expirat: 0, dezactivat: 0, personal: 0 };
+  const n: Record<FiltruPlan, number> = { toate: conturi.length, abonament: 0, proba: 0, gratuit: 0, expirat: 0, dezactivat: 0, personal: 0 };
   for (const c of conturi) n[planAfisat(c, acum)] += 1;
   return n;
 }
@@ -31,11 +29,35 @@ export function cautaConturi(conturi: readonly ContClient[], q: string): ContCli
   return conturi.filter((x) => c === '' || simplu(`${x.uid} ${x.email ?? ''} ${x.nume ?? ''}`).includes(c));
 }
 
-/** Cât mai ține dreptul, pe scurt: fără termen, zilele rămase ale probei, sau de când a expirat; altfel nimic de spus. */
-export type DreptScurt = { readonly fel: 'nelimitat' } | { readonly fel: 'zile'; readonly n: number } | { readonly fel: 'din'; readonly data: Date } | null;
+/**
+ * Starea unui abonament pe rând, cu felurile din sumele veniturilor (`shared/venituri.ts`): activ (anulat la capăt, separat),
+ * în probă, plata eșuată (`past_due` cu grația, `unpaid` după ea), încheiat (restul stărilor).
+ */
+export type StareAbonament = 'activ' | 'anulat-la-capat' | 'proba' | 'esuat' | 'incheiat';
+
+export function stareAbonament(a: Abonament): StareAbonament {
+  switch (a.stare) {
+    case 'active': return a.anulatLaCapat ? 'anulat-la-capat' : 'activ';
+    case 'trialing': return 'proba';
+    case 'past_due':
+    case 'unpaid': return 'esuat';
+    default: return 'incheiat';
+  }
+}
+
+/**
+ * Cât mai ține dreptul, pe scurt: fără termen, zilele rămase ale probei, de când a expirat, sau, la abonament, nivelul (al
+ * dreptului serverului), starea (null fără abonament ținut) și capătul dreptului; altfel nimic de spus.
+ */
+export type DreptScurt =
+  | { readonly fel: 'nelimitat' } | { readonly fel: 'zile'; readonly n: number } | { readonly fel: 'din'; readonly data: Date }
+  | { readonly fel: 'abonament'; readonly nivel: string; readonly stare: StareAbonament | null; readonly pana: Date } | null;
 
 export function dreptScurt(c: ContClient, acum: number): DreptScurt {
   const plan = planAfisat(c, acum);
+  if (plan === 'abonament' && c.dreptAbonament !== null) {
+    return { fel: 'abonament', nivel: c.dreptAbonament.nivel, stare: c.abonament ? stareAbonament(c.abonament) : null, pana: new Date(c.dreptAbonament.pana) };
+  }
   if (plan === 'gratuit') return { fel: 'nelimitat' };
   if (c.probaPana === null) return null;
   if (plan === 'proba') return { fel: 'zile', n: zileRamase(c.probaPana.getTime(), acum) };

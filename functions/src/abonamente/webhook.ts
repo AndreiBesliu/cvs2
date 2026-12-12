@@ -4,7 +4,7 @@ import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
-import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_NESEMNAT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
+import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_RARIT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
 /**
@@ -81,9 +81,9 @@ async function noteaza(db: Firestore, acum: number, o: { readonly ultimul?: { re
   if (o.ultimul) date['ultimul'] = { ...o.ultimul, la: Timestamp.fromMillis(acum) };
   if (o.refuz !== undefined) {
     const inainte = refuzuriScrise.get(o.refuz);
-    const rarit = REFUZ_NESEMNAT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;
+    const rarit = REFUZ_RARIT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;
     if (!rarit) {
-      if (REFUZ_NESEMNAT.has(o.refuz)) refuzuriScrise.set(o.refuz, acum);
+      if (REFUZ_RARIT.has(o.refuz)) refuzuriScrise.set(o.refuz, acum);
       date['refuzuri'] = { [o.refuz]: { la: Timestamp.fromMillis(acum) } };
     }
   }
