@@ -949,7 +949,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   // verificarea (3.Cg), în engleză: axul e ținut de roată; rezumatul de deasupra listei; ce spune pagina despre ea
   await expect(c.locator('#at-m-stare [data-stare]')).toHaveText(['Held by Gear 24.']);
   await expect(c.locator('#at-m-verificare')).toHaveText('Check: no piece floats and none goes into another. All the pieces hold together.');
-  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table and nothing holds it) and which one goes into another. It is a warning: the piece stays where you put it.');
+  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection and which one goes into another. It is a warning: the piece stays where you put it.');
   await expect(c.locator('#at-m-mutari [data-m]')).toHaveText(['Other connection', 'Other place on the base', 'Rotate ↻', 'Slide −', 'Slide +', 'Detach']);
   await c.locator('#at-m-mutari [data-m="pg+"]').click();
   await c.locator('#at-m-mutari [data-m="pr"]').click();

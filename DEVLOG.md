@@ -20748,3 +20748,15 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
   scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
   prin care otrava ar fi trecut) și jurul reliefului (podeaua).
 - **Mărimea:** neschimbată (nimic în aplicație).
+
+## 2026-12-12 — Felia 3.Cg-2: contactul fără prindere, „stă pe” (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 12:20. **Completed:** 12.12 14:25.
+
+- **Motorul:** o piesă care stă pe alta (fața de jos pe fața de sus, cel puțin 1 mm², fără ciocnire) nu mai plutește;
+  sprijinul din aproape în aproape; grupul rămâne al prinderilor; contactele în `memoPe`.
+- **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
+- Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
+  mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
