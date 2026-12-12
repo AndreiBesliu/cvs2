@@ -1017,6 +1017,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   // construcția ca fișier (ADR 0344, 3.Cx): butoanele și un fișier care nu e o construcție, în engleză
   await expect(c.locator('#at-c-salveaza')).toHaveText('Save as a file');
   await expect(c.locator('#at-c-deschide')).toHaveText('Open a file…');
+  await expect(c.locator('#at-c-sablon')).toHaveText('Save as a template');
   await c.locator('#at-c-fisier').setInputFiles({ name: 'ovalul.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"trenulet-circuit"}') });
   await expect(c.locator('#at-toast')).toHaveText('The file isn’t an Easy 3Draw build.');
   // și unul stricat, tăiat la mijloc (3.Cx-2)
@@ -1080,6 +1081,14 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await c.locator('#at-cg-rotire').press('Enter');
   await expect(c.locator('#at-cg-text')).toHaveText('Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 73.6 mm above the ground; the tip of the arm, 118.9 mm high and 45.3 mm from the pivot. The cab sits on a turntable, turned by 90°. 68 pieces.');
   expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile gata: cabina rotitoare').toEqual([]);
+  // construcțiile omului (ADR 0346 §4, 3.Yd): șasiul pus în „Mine”, aleasă din grupul ei, cu textul și butonul lui
+  await c.locator('#at-c-sablon').click();
+  await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is in “Ready-made builds”, under “Mine”.');
+  await expect(c.locator('#at-cg-fel optgroup[data-ale-mele]')).toHaveAttribute('label', 'Mine');
+  await c.locator('#at-cg-fel').selectOption((await c.locator('#at-cg-fel optgroup[data-ale-mele] option').getAttribute('value'))!);
+  await expect(c.locator('#at-cg-text')).toHaveText('One of your builds, with 13 pieces: it is made as you saved it, with no fields.');
+  await expect(c.locator('#at-cg-scoate')).toHaveText('Remove from mine');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile omului').toEqual([]);
   await c.locator('#at-c-sterge').click();
   await c.locator('#at-c-sterge-da').click();
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1']);
