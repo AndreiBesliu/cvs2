@@ -20831,5 +20831,5 @@ raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
   `post.octeti.test.ts` (7), începutul din octeți și comentariile pe octeți (`export.inceput`, `export.foi`). 60 de fișiere de
   probe iau `textProgram(...)` în locul lui `.text`.
 - **Porțile locale:** probele atinse și ale postului (118 fișiere, 1 045 / 1 045), tipurile, regulile de import.
-- **Otrăvurile:** `18.1h14.py`, OTRAVURI.
-- **Mărimea:** MARIME
+- **Otrăvurile:** `18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +1,2 kB (1 145,3 / 1 200, cu `main` adus).

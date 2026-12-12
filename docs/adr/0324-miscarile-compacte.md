@@ -297,4 +297,6 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
   la cerere, primele linii; o linie cu diacritice se păstrează și se notează, iar exportul o refuză. Începutul din octeți și
   comentariile scoase pe octeți, față de calea de pe text (pe hârtie și pe 2 000 de șiruri din sămânță). Probele care citeau
   `.text` pe rezultatul postului sau al exportului (60 de fișiere) iau `textProgram(...)`.
-- **Programul scris nu se schimbă:** aurul plăcilor și al atelierelor, corpusul CAM, pe toate posturile.
+- **Otrăvurile:** `test/otravuri/18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
+- **Programul scris nu se schimbă:** aurul plăcilor și al atelierelor, corpusul CAM, pe toate posturile. **Mărimea:** pornirea
+  +0, totalul +1,2 kB (1 145,3 / 1 200).
