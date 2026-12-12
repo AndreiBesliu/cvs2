@@ -1,3 +1,5 @@
+import { MARGINI_SETARI, type SetariConturi } from './conturi.ts';
+
 /**
  * Proiectele în cont (ADR 0371, felia 15.C↑e-1): contractul callable-ului `proiecte`, comun editorului și serverului.
  *
@@ -58,10 +60,13 @@ export const URCARE_VALABILA_MS = 24 * 60 * 60 * 1000;
 /** Numele proiectului: cel mult atâtea caractere. */
 export const NUME_MAX = 120;
 
-/** Spațiul unui cont (ADR 0371 §4, întrebarea 2a): 500 MB, setabil de owner (în `setari/conturi`, câmpul de mai jos). */
+/**
+ * Spațiul unui cont (ADR 0371 §4, întrebarea 2a): 500 MB, setabil de owner din fila Setări a adminului (în `setari/conturi`,
+ * câmpul de mai jos, cu setările conturilor: `SetariConturi`, `MARGINI_SETARI`).
+ */
 export const SPATIU_IMPLICIT_MB = 500;
-export const CAMP_SPATIU = 'spatiuProiecteMb';
-export const MARGINI_SPATIU_MB = { min: 10, max: 100_000 } as const;
+export const CAMP_SPATIU = 'spatiuProiecteMb' satisfies keyof SetariConturi;
+export const MARGINI_SPATIU_MB = MARGINI_SETARI.spatiuProiecteMb;
 export const MB = 1024 * 1024;
 
 /** Spațiul contului, în octeți, din documentul setărilor (lipsă sau în afara marginilor: implicitul). */

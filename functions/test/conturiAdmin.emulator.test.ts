@@ -5,7 +5,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
 import { ZI_MS, ZILE_PROBA, type RaspunsDeschide } from '../../shared/conturi.ts';
-import type { RaspunsPlan, RaspunsSetari, SchimbarePlan } from '../../shared/conturiPlan.ts';
+import type { RaspunsPlan, RaspunsProiecteCont, RaspunsSetari, SchimbarePlan } from '../../shared/conturiPlan.ts';
 import { COLECTIE_AUDIT } from '../src/audit.ts';
 import { trateazaContul, type TokenCont } from '../src/conturi/actiuni.ts';
 import { administreazaConturile } from '../src/conturi/admin.ts';
@@ -171,26 +171,51 @@ test('personalul rămâne personal, oricare ar fi planul ținut (și dezactivat)
   assert.equal((await deschide('sup')).plan, 'personal');
 });
 
-test('setările: doar owner-ul, întregi în margini, cu auditul; aceleași valori nu scriu nimic; deschiderea ia zilele offline noi', async () => {
+test('setările: doar owner-ul, întregi în margini, cu auditul; aceleași valori nu scriu nimic; deschiderea ia zilele offline noi; spațiul proiectelor din cont', async () => {
+  const S1 = { zileOffline: 3, zilePastrareTichete: 90, spatiuProiecteMb: 2000 };
+  const S2 = { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 500 };
   await deschide('ana');
-  for (const cine of ['adm', 'cit', 'sup', 'ana']) assert.equal(await cod(setari(cine, { zileOffline: 3, zilePastrareTichete: 90 })), 'permission-denied', cine);
-  assert.equal(await cod(setari(null, { zileOffline: 3, zilePastrareTichete: 90 })), 'unauthenticated');
+  for (const cine of ['adm', 'cit', 'sup', 'ana']) assert.equal(await cod(setari(cine, S1)), 'permission-denied', cine);
+  assert.equal(await cod(setari(null, S1)), 'unauthenticated');
   assert.equal((await db.doc('setari/conturi').get()).exists, false);
-  const r = await setari('own', { zileOffline: 3, zilePastrareTichete: 90 });
-  assert.deepEqual(r, { ok: true, schimbat: true, setari: { zileOffline: 3, zilePastrareTichete: 90 } });
+  const r = await setari('own', S1);
+  assert.deepEqual(r, { ok: true, schimbat: true, setari: S1 });
   const s = (await db.doc('setari/conturi').get()).data() ?? {};
-  assert.deepEqual([s['schema'], s['zileOffline'], s['zilePastrareTichete'], s['modificatDe'], ms(s['modificatLa'])], [1, 3, 90, 'own', T0.getTime()]);
+  assert.deepEqual([s['schema'], s['zileOffline'], s['zilePastrareTichete'], s['spatiuProiecteMb'], s['modificatDe'], ms(s['modificatLa'])], [1, 3, 90, 2000, 'own', T0.getTime()]);
   const a = (await audit()).filter((x) => x['actiune'] === 'setari.conturi');
-  assert.deepEqual([a.length, a[0]?.['tinta'], a[0]?.['inainte'], a[0]?.['dupa']], [1, 'setari/conturi', null, { zileOffline: 3, zilePastrareTichete: 90 }]);
-  assert.equal((await setari('own', { zileOffline: 3, zilePastrareTichete: 90 })).schimbat, false);
+  assert.deepEqual([a.length, a[0]?.['tinta'], a[0]?.['inainte'], a[0]?.['dupa']], [1, 'setari/conturi', null, S1]);
+  assert.equal((await setari('own', S1)).schimbat, false);
   assert.equal((await audit()).filter((x) => x['actiune'] === 'setari.conturi').length, 1, 'aceleași valori: niciun rând nou');
   assert.equal((await deschide('ana')).zileOffline, 3);
   for (const x of [
-    { zileOffline: 0, zilePastrareTichete: 90 }, { zileOffline: 61, zilePastrareTichete: 90 }, { zileOffline: 3, zilePastrareTichete: 29 },
-    { zileOffline: 3, zilePastrareTichete: 3651 }, { zileOffline: 3.5, zilePastrareTichete: 90 }, { zileOffline: 3 }, null,
+    { ...S1, zileOffline: 0 }, { ...S1, zileOffline: 61 }, { ...S1, zilePastrareTichete: 29 }, { ...S1, zilePastrareTichete: 3651 },
+    { ...S1, zileOffline: 3.5 }, { ...S1, spatiuProiecteMb: 9 }, { ...S1, spatiuProiecteMb: 100_001 }, { ...S1, spatiuProiecteMb: '2000' },
+    { zileOffline: 3, zilePastrareTichete: 90 }, { zileOffline: 3 }, null,
   ]) assert.equal(await cod(setari('own', x)), 'invalid-argument', JSON.stringify(x));
   // O secundă mai târziu: auditul se citește în ordinea lui `cand`, iar două rânduri cu aceeași oră n-au o ordine sigură.
-  await setari('own', { zileOffline: 7, zilePastrareTichete: 365 }, new Date(T0.getTime() + 1000));
+  await setari('own', S2, new Date(T0.getTime() + 1000));
   const ultimul = (await audit()).filter((x) => x['actiune'] === 'setari.conturi').at(-1);
-  assert.deepEqual([ultimul?.['inainte'], ultimul?.['dupa']], [{ zileOffline: 3, zilePastrareTichete: 90 }, { zileOffline: 7, zilePastrareTichete: 365 }]);
+  assert.deepEqual([ultimul?.['inainte'], ultimul?.['dupa']], [S1, S2]);
+  // Celelalte câmpuri ale documentului (grația abonamentelor, `zileGratie`, ADR 0400) rămân: salvarea scrie doar setările ei.
+  await db.doc('setari/conturi').update({ zileGratie: 3 });
+  await setari('own', { ...S2, zileOffline: 5, spatiuProiecteMb: 750 }, new Date(T0.getTime() + 2000));
+  const dupa = (await db.doc('setari/conturi').get()).data() ?? {};
+  assert.deepEqual([dupa['zileOffline'], dupa['spatiuProiecteMb'], dupa['zileGratie']], [5, 750, 3]);
+});
+
+test('proiectele din cont ale unui cont, în fila Utilizatori: câte, octeții folosiți și spațiul; cu citirea conturilor; nimic scris', async () => {
+  const proiecte = (cine: string | null, uid: unknown) => administreazaConturile(db, cine, { actiune: 'proiecte', uid }, T0) as Promise<RaspunsProiecteCont>;
+  await deschide('ana');
+  const randuri = (await audit()).length;
+  // Fără nimic în cont: zero, cu spațiul implicit.
+  assert.deepEqual(await proiecte('cit', 'ana'), { ok: true, proiecte: 0, folosit: 0, spatiu: 500 * 1024 * 1024 });
+  await db.doc('conturi/ana/sincron/proiecte').set({ folosit: 123_456_789, numar: 4, nrUrcari: 9 });
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 2000 });
+  for (const cine of ['cit', 'adm', 'own']) {
+    assert.deepEqual(await proiecte(cine, 'ana'), { ok: true, proiecte: 4, folosit: 123_456_789, spatiu: 2000 * 1024 * 1024 }, cine);
+  }
+  for (const cine of ['sup', 'ana']) assert.equal(await cod(proiecte(cine, 'ana')), 'permission-denied', cine);
+  assert.equal(await cod(proiecte(null, 'ana')), 'unauthenticated');
+  for (const uid of ['', 'a/b', 7, null]) assert.equal(await cod(proiecte('cit', uid)), 'invalid-argument', String(uid));
+  assert.equal((await audit()).length, randuri, 'o citire nu scrie în audit');
 });

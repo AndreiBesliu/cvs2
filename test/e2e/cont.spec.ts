@@ -97,6 +97,8 @@ test('butonul Cont deschide meniul: fără cont, logarea, manualul și sugestia;
   await expect(dialog.getByTestId('cont-nota')).toContainText('Operatorul datelor: [de completat de owner].');
   // Pașii dinaintea unei erori (ADR 0262 §4, A.11a) sunt spuși în notă.
   await expect(dialog.getByTestId('cont-nota')).toContainText('raportul unei erori poartă și ultimii pași dinaintea ei');
+  // Proiectele salvate în cont și coșul contului (ADR 0371 §4, felia 15.C↑e-4) sunt spuse în notă.
+  await expect(dialog.getByTestId('cont-nota')).toContainText('un proiect șters din cont mai stă 30 de zile în coșul contului');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
