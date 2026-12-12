@@ -99,6 +99,9 @@ test('zona pe planșă: dreptunghiul rotit în jurul colțului; instanța rotit�
   const r = conturZonePeFoaie(docZone({ fel: 'dreptunghi', x: 0, y: 0, w: 10, h: 4, unghi: 90 }), 0, new Set(['i']));
   // Rotit cu 90° în jurul colțului: x în [−4, 0], y în [0, 10]; + rădăcina (5, 7): [1, 5] × [7, 17]; + instanța.
   assert.deepEqual(cutie(r[0]!), [101, 57, 105, 67]);
+  // Cu colțul la (3, 2): rotit în jurul lui, x în [−1, 3], y în [2, 12]; + rădăcina; + instanța.
+  const r2 = conturZonePeFoaie(docZone({ fel: 'dreptunghi', x: 3, y: 2, w: 10, h: 4, unghi: 90 }), 0, new Set(['i']));
+  assert.deepEqual(cutie(r2[0]!), [104, 59, 108, 69]);
   const rot = conturZonePeFoaie(docZone({ fel: 'dreptunghi', x: 0, y: 0, w: 10, h: 4 }, 90), 0, new Set(['i']));
   // Piesa: [5, 15] × [7, 11]; rotită cu 90° (x, y) → (−y, x): [−11, −7] × [5, 15]; + (100, 50).
   assert.deepEqual(cutie(rot[0]!), [89, 55, 93, 65]);
