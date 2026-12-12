@@ -271,7 +271,7 @@ test('amprenta greșită, o parte lipsă, un schelet care nu e arhivă: nicio ve
   const r2 = await incepe('ana', null, 0, sch, [mare]);
   if (r2.stare !== 'urca') throw new Error('conflict');
   const stricat = Buffer.from(mare.octeti);
-  stricat[PARTE_OCTETI + 5] ^= 0xff;
+  stricat[PARTE_OCTETI + 5] = (stricat[PARTE_OCTETI + 5] ?? 0) ^ 0xff;
   for (const c of cereriTrimite(r2.urcare, [sch, { octeti: stricat, f: mare.f }])) await fa('ana', c);
   assert.equal(await cod(incheie('ana', r2.urcare)), 'invalid-argument');
   // Scheletul trebuie să fie o arhivă (.cvs2 fără resurse).
