@@ -131,6 +131,7 @@ export const enAdmin = {
   'admin.diag.job.pastrareTichete': 'Deleting old resolved tickets (04:00)',
   'admin.diag.job.agregaUtilizarea': 'Daily app usage totals (02:30)',
   'admin.diag.job.agregaVenituri': 'Daily subscription revenue totals (02:45)',
+  'admin.diag.job.curataProiectele': 'Cleaning up projects in accounts (04:30)',
   'admin.diag.job.niciodata': 'has not run yet',
   'admin.diag.job.niciodata-indiciu': 'Normal until the first scheduled hour after publishing; later, it means the schedule does not start.',
   'admin.diag.job.ruleaza': 'running now',
