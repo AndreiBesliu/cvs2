@@ -20686,7 +20686,7 @@ mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și f
 
 **Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
 „3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
-**Started:** 12.12 12:20. **Completed:** 12.12 14:40.
+**Started:** 12.12 12:20. **Completed:** 12.12 14:25.
 
 - **Motorul:** o piesă care stă pe alta (fața de jos pe fața de sus, cel puțin 1 mm², fără ciocnire) nu mai plutește;
   sprijinul din aproape în aproape; grupul rămâne al prinderilor; contactele în `memoPe`.
