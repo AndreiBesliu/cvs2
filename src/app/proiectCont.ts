@@ -6,7 +6,7 @@
  */
 import { versiuneDin } from '../../shared/versiune.ts';
 import type {
-  CerereProiecte, FisierProiect, ProiectInCont, RaspunsDescarca, RaspunsIncepe, RaspunsIncheie, RaspunsListaProiecte,
+  CerereProiecte, FisierProiect, ProiectInCont, RaspunsCos, RaspunsDescarca, RaspunsIncepe, RaspunsIncheie, RaspunsListaProiecte,
 } from '../../shared/proiecteCont.ts';
 import { PARTI_CERUTE } from '../../shared/proiecteCont.ts';
 import { citesteCvs2, scrieCvs2, type MotivCvs2, type ResursaCvs2, type ResursaManifest } from './fisierCvs2.ts';
@@ -66,7 +66,11 @@ export async function salveazaInCont(o: {
   const inceput = (await o.cheama({
     actiune: 'incepe', proiect: leg?.id ?? null, nume: p?.nume ?? o.prefix, vazuta: o.peste ?? leg?.versiune ?? 0, schelet, resurse: deUrcat,
   })) as RaspunsIncepe;
-  if (inceput.stare === 'conflict') return { stare: 'conflict', versiune: inceput.versiune, la: inceput.la };
+  if (inceput.stare === 'conflict') {
+    // Versiunea 0: proiectul de care e legat nu mai e în cont (șters de tot). Se pune din nou, ca prima versiune, cu același id.
+    if (inceput.versiune === 0 && o.peste === undefined && leg) return salveazaInCont({ ...o, peste: 0 });
+    return { stare: 'conflict', versiune: inceput.versiune, la: inceput.la };
+  }
   const total = inceput.lipsa.reduce((x, f) => x + f.marime, 0);
   let trimis = 0;
   o.progres?.(0, total);
@@ -134,15 +138,18 @@ export type Adus =
   | { readonly ok: false; readonly motiv: 'lipsa' | 'document' | MotivCvs2; readonly detaliu?: string };
 
 /**
- * Aduce proiectul din cont în browser, ca proiect nou (nu acoperă nimic), legat de cel din cont: ultima versiune, cu
- * resursele pe care browserul nu le are. `inCont`: proiectul, din lista abia citită.
+ * Aduce proiectul din cont în browser, ca proiect nou (nu acoperă nimic), cu resursele pe care browserul nu le are.
+ * `inCont`: proiectul, din lista abia citită. Ultima versiune vine legată de cel din cont; una mai veche (`versiune`, felia
+ * 15.C↑e-4) vine nelegată, cu numele dat (`nume`), ca o versiune veche din browser deschisă alături.
  */
 export async function aduAici(o: {
   readonly inCont: ProiectInCont; readonly uid: string; readonly prefix: string; readonly cheama: CheamaProiectele;
-  readonly acum?: number; readonly progres?: Progres;
+  readonly versiune?: number; readonly nume?: string; readonly acum?: number; readonly progres?: Progres;
 }): Promise<Adus> {
-  const v = o.inCont.versiuni.find((x) => x.v === o.inCont.versiune) ?? o.inCont.versiuni[0];
+  const ceruta = o.versiune ?? o.inCont.versiune;
+  const v = o.inCont.versiuni.find((x) => x.v === ceruta) ?? (o.versiune === undefined ? o.inCont.versiuni[0] : undefined);
   if (!v) return { ok: false, motiv: 'lipsa' };
+  const legat = v.v === o.inCont.versiune;
   const total = v.marime;
   const schelet = (await descarca(o.cheama, [v.schelet], o.progres, 0, total)).get(v.schelet.sha256);
   if (!schelet) return { ok: false, motiv: 'lipsa' };
@@ -161,8 +168,18 @@ export async function aduAici(o: {
       : { fel: r.fel, amprenta: r.amprenta, octeti });
   }
   await punResursele(resurse);
-  const proiect = await proiectDinDocument(f.document, d.doc, o.inCont.nume, o.prefix, o.acum ?? Date.now());
-  const rev = (await ultimaRevizie(proiect.id)) ?? d.doc.rev;
-  await leagaDeCont(proiect.id, { uid: o.uid, id: o.inCont.id, versiune: o.inCont.versiune, rev });
+  const proiect = await proiectDinDocument(f.document, d.doc, o.nume ?? o.inCont.nume, o.prefix, o.acum ?? Date.now());
+  if (legat) {
+    const rev = (await ultimaRevizie(proiect.id)) ?? d.doc.rev;
+    await leagaDeCont(proiect.id, { uid: o.uid, id: o.inCont.id, versiune: o.inCont.versiune, rev });
+  }
   return { ok: true, proiect: (await citesteLista(o.prefix, null)).find((x) => x.id === proiect.id) ?? proiect };
+}
+
+/**
+ * Coșul din cont (felia 15.C↑e-4, peste 15.C↑e-2): „Șterge din cont” duce proiectul în coș (se readuce `ZILE_COS_CONT`
+ * zile), „Readu” îl scoate de acolo, „Șterge de tot” îl scoate din cont (doar din coș).
+ */
+export async function cosCont(cheama: CheamaProiectele, actiune: 'sterge' | 'readu' | 'stergeDeTot', proiect: string): Promise<RaspunsCos> {
+  return (await cheama({ actiune, proiect })) as RaspunsCos;
 }

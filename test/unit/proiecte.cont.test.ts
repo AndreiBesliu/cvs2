@@ -4,11 +4,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { citesteCvs2, scrieCvs2, type ResursaCvs2 } from '../../src/app/fisierCvs2.ts';
 import {
-  Asamblare, base64, dinBase64, planDescarca, planTrimite, stareInCont, type LegaturaCont,
+  Asamblare, base64, dinBase64, planDescarca, planTrimite, stareInCont, zileRamaseCont, type LegaturaCont,
 } from '../../src/app/proiectContCalcul.ts';
 import { esteProiectListat } from '../../src/app/proiecteLista.ts';
 import {
-  CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, type FisierProiect, type ParteTrimisa, type ProiectInCont,
+  CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, ZILE_COS_CONT, type FisierProiect, type ParteTrimisa, type ProiectInCont,
 } from '../../shared/proiecteCont.ts';
 
 /**
@@ -148,4 +148,14 @@ test('legătura cu contul în listă: forma bună trece; una stricată face înr
     { uid: 'u1', id: 'P1', versiune: 0, rev: 10 }, { uid: 'u1', id: 'P1', versiune: 1.5, rev: 10 }, { uid: 'u1', id: 'P1', versiune: 3, rev: -1 },
     { uid: 'u'.repeat(129), id: 'P1', versiune: 3, rev: 10 }, { id: 'P1', versiune: 3, rev: 10 },
   ]) assert.equal(esteProiectListat({ ...p, cont }), false, JSON.stringify(cont));
+});
+
+test('zileRamaseCont: zilele întregi cât un proiect din coșul contului se mai poate readuce, rotunjite în sus, cel puțin 0', () => {
+  const ZI = 24 * 60 * 60 * 1000, sters = Date.UTC(2026, 11, 13, 1, 0, 0);
+  assert.equal(zileRamaseCont(sters, sters), ZILE_COS_CONT);
+  assert.equal(zileRamaseCont(sters, sters + 1), ZILE_COS_CONT);
+  assert.equal(zileRamaseCont(sters, sters + ZI), ZILE_COS_CONT - 1);
+  assert.equal(zileRamaseCont(sters, sters + 29.5 * ZI), 1);
+  assert.equal(zileRamaseCont(sters, sters + ZILE_COS_CONT * ZI), 0);
+  assert.equal(zileRamaseCont(sters, sters + 40 * ZI), 0);
 });
