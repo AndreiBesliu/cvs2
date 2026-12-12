@@ -27,3 +27,6 @@ o('K05', C, "      else if (s.setari.comportament.alege && !esteSerie(s.fel)) se
 o('K06', T, "          valoare={s.comportament.alege} la={(x) => { comp({ alege: x }); }} />\n",
   "          valoare={s.comportament.alege} la={(x) => { comp({ gauri: x }); }} />\n", 'e2e',
   'în browser: bifa schimbă altă setare')
+
+SETURI = {'unit': ['test/unit/cote.setari.test.ts']}
+E2E = ['test/e2e/cote.alege.spec.ts']
