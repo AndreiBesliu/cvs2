@@ -3393,6 +3393,10 @@
       "ro": "Lanțul șenilei tipărit dintr-o bucată",
       "en": "The track chain printed in one piece"
     },
+    "773e441d326dd7be": {
+      "ro": "**Foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri** (fără mașină; ADR 0250; a șasea felie a liniei aranjamentelor, ramura `wip/28.1e-zoom`, adusă la `main` `5f27aaf`; pornită la „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de sesiunea principală; cele două lucruri rămase deschise la 28.1↑e). În Atelier, la 1280 × 720, foaia potrivită lipea începutul riglei de sus sub Lipire și Grilă: un grup al aranjamentului cere acum să fie ocolit (`ocolit`, `data-ocolit-potrivirea`), iar potrivirea îl ocolește pe verticală sau pe orizontală, cu foaia cea mai mare (`vedereaPotrivita`), și se reface când grupul vine după prima vedere; Insulele, neschimbate. Meniul de clic dreapta stă pe `body`, peste bare și panouri: își arată toate rândurile (515 px, față de 345 de zonă) și derulează doar peste înălțimea ferestrei; tastele desenului merg și din el. Manualul: capitolele „Atelierul” și „Meniul de clic dreapta”. **Treceri:** (1) pe telefon, punctele clicului dreapta se caută din nou înaintea fiecărui clic; (2) tasta V din meniu nu mai schimba unealta: `.meniu-context` e printre locurile tastelor desenului. **Probele:** 6 unitare (`potrivire.ocolite.test.ts`), 13 e2e (`atelier.potrivire.spec.ts`: ambele limbi, fontul lat, patru mărimi de fereastră, telefonul), două vechi aduse la contractul nou (`import.spec.ts`, `atelier.zoom.spec.ts`). **Otrăvurile:** `test/otravuri/28.1f.py`. **Mărimea**, față de `main` `5f27aaf`: pornirea 116,0 → 116,4 kB, cu ușa și cu Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.",
+      "en": "**The fitted sheet goes around Snap and Grid, the right-click menu over the panels** (no machine; ADR 0250; the sixth slice of the layouts line, branch `wip/28.1e-zoom`, brought up to `main` `5f27aaf`; started at the owner's “Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, passed on by the main session; the two things left open at 28.1↑e). In Atelier, at 1280 × 720, the fitted sheet put the start of the top ruler under Snap and Grid: a layout group can now ask to be avoided (`ocolit`, `data-ocolit-potrivirea`), and the fit goes around it vertically or horizontally, with the largest sheet (`vedereaPotrivita`), and is redone when the group arrives after the first view; Islands unchanged. The right-click menu sits on `body`, over the bars and panels: it shows all its rows (515 px, against the area's 345) and scrolls only beyond the window height; the drawing keys also work from it. The manual: the “Atelier” and “Right-click menu” chapters. **Passes:** (1) on the phone, the right-click points are searched again before each click; (2) the V key in the menu no longer changed the tool: `.meniu-context` is among the places for the drawing keys. **Tests:** 6 unit (`potrivire.ocolite.test.ts`), 13 e2e (`atelier.potrivire.spec.ts`: both languages, the wide font, four window sizes, the phone), two old ones brought to the new contract (`import.spec.ts`, `atelier.zoom.spec.ts`). **Poisons:** `test/otravuri/28.1f.py`. **Size**, against `main` `5f27aaf`: startup 116.0 → 116.4 kB, with the door and Atelier 123.0 → 123.3 / 125; total 1 137.1 → 1 137.3 / 1 200."
+    },
     "77463cd87505b4ad": {
       "ro": "Utilizarea aplicației: fila Utilizare din admin",
       "en": "App usage: the Usage tab in admin"
@@ -5248,6 +5252,10 @@
     "b71d1f60af6c4352": {
       "ro": "Panoul mașinii, portul Web Serial și mașina simulată",
       "en": "The machine panel, the Web Serial port and the simulated machine"
+    },
+    "b7f90ce6c20d54b9": {
+      "ro": "Foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri",
+      "en": "The fitted sheet goes around Snap and Grid, the right-click menu over the panels"
     },
     "b824801d69228f98": {
       "ro": "Cotele: modelul și proba G-code-ului",

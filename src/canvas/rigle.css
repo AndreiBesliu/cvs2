@@ -900,9 +900,14 @@
   min-width: 15rem;
 }
 
-/* Cu multe foi, rândurile „Mută pe …” (ADR 0210 §1) lungesc meniul: derulează în el, nu iese din pânză. */
+/*
+ * Meniul de clic dreapta stă pe `body` (felia 28.1↑f), peste bare și panouri. Cu multe foi, rândurile „Mută pe …” (ADR 0210 §1)
+ * îl lungesc: derulează în el, nu iese din fereastră.
+ */
 .meniu-context {
-  max-height: min(70vh, 32rem);
+  position: fixed;
+  max-height: calc(100dvh - 8px);
+  box-sizing: border-box;
   overflow-y: auto;
 }
 

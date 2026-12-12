@@ -6,6 +6,19 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
+**STAREA, 12.12: 28.1↑f GATA pe `wip/28.1e-zoom`, raportată, neunită; 28.1↑e UNITĂ în `main` (`42d601fe`).** Felia 28.1↑f:
+foaia potrivită ocolește Lipire și Grilă (`ocolit` pe grup, `vedereaPotrivita` cu grupurile), meniul de clic dreapta pe
+`body`, peste panouri (ADR 0250, „Implementarea”, 28.1↑f).
+- **Capcane văzute în 28.1↑f:**
+  - un element mutat pe `body` (prin portal) iese din `.panza-cutie`: ascultătorii care judecă ținta după strămoși (tastele
+    desenului în `Editare.tsx`) trebuie să-l știe;
+  - pe telefon, o alegere schimbă ce stă peste pânză (barele, panourile): o probă care alege puncte „pe pânză” le caută din
+    nou înaintea fiecărui clic;
+  - grupurile de pe planșă vin după prima vedere (modulul editării, la cerere): potrivirea care le ocolește se reface la
+    venirea lor, cât vederea e încă cea automată.
+- **Rămas, la cuvântul owner-ului:** zoomul din colțul de jos se poate ocoli și el (foaia mai mică); restul ideilor lui
+  28.1↑ (F6, zona „mesaj”, Shift + F10…), comutatorul Ghidajele, insula zoomului a Insulelor (28.5↑).
+
 **STAREA, 05.12: 28.1↑e GATA pe `wip/28.1e-zoom` (prima felie a liniei în cloud), raportată, neunită.** Felia zoomului:
 zona `panza` a aranjamentului, controlul `ajutoare`, Lipire și Grilă cu nume pe planșă, +, − de 64 × 56 px și „Arată toată
 foaia” în Atelier, acțiunile `vedere.mareste` / `vedere.micsoreaza`, două degete în orice aranjament (ADR 0250,

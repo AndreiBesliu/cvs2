@@ -65,8 +65,11 @@ export type Aspect = (typeof ASPECTE)[number];
 
 export type Unealta = { readonly actiune: string; readonly aspect?: Aspect };
 export type Intrare = Unealta | { readonly control: IdControl } | { readonly cip: IdCip };
-/** Un grup de intrări. În bara de sus, grupurile sunt despărțite de o linie subțire. */
-export type Grup = { readonly id: string; readonly intrari: readonly Intrare[] };
+/**
+ * Un grup de intrări. În bara de sus, grupurile sunt despărțite de o linie subțire. `ocolit` (doar pe planșă, felia 28.1↑f):
+ * potrivirea foii („Arată toată foaia”, prima vedere) o așază, cu riglele ei, pe lângă grup, nu sub el.
+ */
+export type Grup = { readonly id: string; readonly intrari: readonly Intrare[]; readonly ocolit?: true };
 
 /**
  * Zonele cu bare: meniul global (sus de tot, în toate ferestrele, ADR 0132), sus (bara de acțiuni a Proiectării), unelte (sus

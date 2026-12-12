@@ -67,8 +67,8 @@ aceeași fereastră, înainte de **Păstrează**.
 - **Uneltele de desen** stau într-o coloană, în stânga, cu numele la vedere și cu tasta fiecăreia (Selecție `V`,
   Dreptunghi `R`…).
 - **Pe planșă**: **Lipire** și **Grilă**, cu numele, în colțul de sus, din stânga (cu pasul grilei lângă ele, cât e
-  pornită); zoomul, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**. Cu două
-  degete muți și apropii planșa.
+  pornită); zoomul, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**. Foaia
+  încadrată stă, cu riglele ei, pe lângă Lipire și Grilă, nu sub ele. Cu două degete muți și apropii planșa.
 - **Bara de sus** are Anulează și Reface cu numele lor, apoi **Importă** și **Exportă**. Extensia
   barei (alinierea, oglindirea, copierea, offsetul, booleanul, 3D) stă dedesubt, pe mai multe rânduri când nu încape.
 - **Panourile** stau împreună, în dreapta: **Proprietăți** sus, **Pe foaie** dedesubt.
@@ -710,8 +710,9 @@ aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e 
 gruparea, cu cel puțin două; degruparea, cu un grup ales); un refuz își spune motivul în meniu. Cu mai multe foi, la capăt:
 **Mută pe** fiecare altă foaie și **Mută pe o foaie nouă** (vezi [Foile](#foile)).
 
-Săgețile trec între rânduri, `Enter` rulează rândul, `Esc` închide meniul; se închide și la un clic în afara lui, la rotiță sau
-după o comandă făcută. În vederea 3D, clicul dreapta nu deschide meniul.
+Meniul se deschide lângă clic și plutește peste bare și panouri, deci își arată toate rândurile; doar dacă e mai înalt decât
+fereastra, derulează. Săgețile trec între rânduri, `Enter` rulează rândul, `Esc` închide meniul; se închide și la un clic în
+afara lui, la rotiță sau după o comandă făcută. În vederea 3D, clicul dreapta nu deschide meniul.
 
 ## Nodurile
 %% capitol: noduri

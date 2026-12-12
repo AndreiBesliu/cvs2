@@ -1683,7 +1683,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const grupuri = (zona: IdZona): ReactNode => aranjament.zone[zona].map((g) => {
     const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip)) : g.intrari;
     return intrari.length === 0 ? null : (
-      <div key={g.id} className="grup" data-grup={g.id}>
+      <div key={g.id} className="grup" data-grup={g.id} data-ocolit-potrivirea={g.ocolit ? '' : undefined}>
         {intrari.map((x) => <Fragment key={cheieIntrare(x)}>{intrare(x, zona)}</Fragment>)}
       </div>
     );

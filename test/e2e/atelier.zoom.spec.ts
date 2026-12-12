@@ -308,8 +308,11 @@ test('meniul de clic dreapta, deschis lângă butoanele de pe planșă, stă dea
   await deschide(page);
   const zona = await cutie(page.locator('.zona-libera'));
   const meniu = page.getByTestId('meniu-context');
-  // Jos, în dreapta (sub zoom), apoi sus, în stânga (sub Lipire și Grilă): meniul se lipește de colțul zonei libere.
-  for (const [x, y, grup] of [[zona.x + zona.width - 6, zona.y + zona.height - 6, zoom(page)], [zona.x + 6, zona.y + 6, ajutoare(page)]] as const) {
+  // La stânga zoomului, jos (meniul, deschis spre dreapta și urcat cât să încapă în fereastră, trece peste zoom), apoi sus, în
+  // stânga (sub Lipire și Grilă). Din felia 28.1↑f, meniul nu se mai lipește de colțul zonei libere: plutește peste panouri.
+  const z = await cutie(zoom(page));
+  const stangaZoom = Math.min(z.x, ...await Promise.all((await zoom(page).locator('button').all()).map(async (b) => (await cutie(b)).x)));
+  for (const [x, y, grup] of [[stangaZoom - 30, z.y + 10, zoom(page)], [zona.x + 6, zona.y + 6, ajutoare(page)]] as const) {
     await page.mouse.click(x, y, { button: 'right' });
     await expect(meniu).toBeVisible();
     const { rele, judecate } = await libereLaGrup(meniu, grup);
