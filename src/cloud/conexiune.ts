@@ -128,6 +128,11 @@ export async function lasaDiferenta(c: Conexiune, id: string): Promise<RaspunsLa
   return (await httpsCallable<CerereAbonamente, RaspunsLasaDiferenta>(c.functii, 'administreazaAbonamentele')({ actiune: 'lasa-diferenta', id })).data;
 }
 
+/** „Ia-l în catalog”: prețul străin din Stripe devine prețul nivelului (ADR 0400 §G 23, felia 29.A↑f-8), pe versiunea văzută. */
+export async function iaDiferenta(c: Conexiune, id: string, vazuta: number): Promise<RaspunsScrieCatalog> {
+  return (await httpsCallable<CerereAbonamente, RaspunsScrieCatalog>(c.functii, 'administreazaAbonamentele')({ actiune: 'ia-diferenta', id, vazuta })).data;
+}
+
 /**
  * Reducerea pusă pe abonamentul unui cont, sau scoasă (`null`), din fila Utilizatori (ADR 0400 §G 22, felia 29.A↑f-6): pleacă
  * în Stripe, iar contul o arată după evenimentul abonamentului.
