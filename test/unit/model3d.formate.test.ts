@@ -209,6 +209,8 @@ test('3MF cu extensia de producție: un p:path spre chiar partea principală ia 
   // Cu litere mari și fără „/” în față, aceeași parte.
   const alta = enc(new TextDecoder().decode(principal('<component p:path="3D/3DModel.model" objectid="1"/>')).replace('<resources>', `<resources>${TRI}`));
   assert.ok(citeste3mf(alta, {}, {}, '3d/3dmodel.model').ok);
+  // Calea principală dată cu litere mari și cu „/” în față e aceeași parte.
+  assert.ok(citeste3mf(princ, {}, {}, '/3D/3dModel.model').ok);
   // Un ciclu prin calea părții principale e tot un ciclu.
   const ciclu = enc(new TextDecoder().decode(principal('<component p:path="/3D/3dmodel.model" objectid="2"/>')));
   const c = citeste3mf(ciclu, {}, {}, '3d/3dmodel.model');
@@ -234,7 +236,7 @@ test('3MF: arhiva spune calea părții principale, iar drumul aplicației și wo
 });
 
 test('OBJ și 3MF: un număr al unui vârf e zecimal (0x10, 0b11, 0o7 refuză fișierul)', () => {
-  for (const x of ['0x10', '0b11', '0o7', '0X1']) {
+  for (const x of ['0x10', '0b11', '0o7', '0X1', '1e999', '-1e999']) {
     const o = citesteObj(enc(`v 0 0 0\nv 1 0 0\nv 0 1 ${x}\nf 1 2 3\n`));
     assert.ok(!o.ok && o.motiv === 'format', `OBJ ${x}`);
     const t = citeste3mf(model('millimeter', TRI.replace('x="1"', `x="${x}"`), '<item objectid="1"/>'));
