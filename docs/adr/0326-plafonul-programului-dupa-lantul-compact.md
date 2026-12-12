@@ -1,8 +1,10 @@
 # ADR 0326: Plafonul programului, după lanțul compact
 
-**Starea:** propus pe 12.12.2026, la cererea sesiunii principale, după 18.1↑h-16 („Scrie ADR-ul nou al plafonului ca propunere
-[…]: cifrele din CI; un loc gol pentru măsura owner-ului […]; întrebarea plafonului, cu recomandarea ta”). **Plafonul rămâne
-2 000 000 de linii până la cuvântul owner-ului.** Doar documente; nicio felie nu pornește din el până atunci. Linia reliefului.
+**Starea:** acceptat pe 12.12.2026, cu **b) 12 000 000, cu condiția din recomandare**. Owner-ul, prin sesiunea principală:
+„mergem cu recomandarile tale”. Propus tot pe 12.12, la cererea sesiunii principale, după 18.1↑h-16 („Scrie ADR-ul nou al
+plafonului ca propunere […]: cifrele din CI; un loc gol pentru măsura owner-ului […]; întrebarea plafonului, cu recomandarea
+ta”). **În cod, plafonul rămâne 2 000 000 de linii** până la cele trei condiții de la „Decizia”. Doar documente. Linia
+reliefului.
 
 **Continuă:** ADR 0324 („După 5, cu cifrele măsurate în browser și pe calculatorul tău, plafonul programului (și al punctelor)
 poate urca, la cuvântul tău, într-un ADR nou”); ADR 0023 (plafoanele stau pe artefact, T23: „se reglează cu capacitatea
@@ -91,7 +93,21 @@ pe secundă, adică ~400 de linii de 28 de octeți. 10,6 M de linii înseamnă d
 0,05 mm și un avans peste ~1 200 mm/min, linia vine mai încet decât o taie mașina, iar mașina poate sacada. Asta nu ține de
 plafon (e la fel și sub 2 M) și nu se decide aici: o arată placa 18 tăiată cu pasul fin, pe mașina ta.
 
-## Dacă se acceptă (felia 18.1↑h-17)
+## Decizia (12.12.2026)
+
+**b) 12 000 000**, cu condiția din recomandare: măsura owner-ului din browser, cu pasul 1,7 mm (~2 M de linii), înmulțită cu 6,
+rămâne sub ~3 GiB pe worker și sub câteva minute la export. Dacă iese mai mult, plafonul ia cea mai mare valoare care încape în
+~2,5 GiB, socotită din costul pe linie măsurat de owner.
+
+`PLAFON_LINII` se schimbă în cod (felia 18.1↑h-17) abia când sunt îndeplinite toate trei:
+1. lanțul 18.1↑h-11 … h-16 e în `main` și pe instanța de test, după recenzie;
+2. owner-ul a completat cele două tabele de la „Măsura owner-ului”;
+3. condiția de mai sus e îndeplinită de măsura lui.
+
+Până atunci, plafonul rămâne 2 000 000. Felia 18.1↑h-17 nu pornește înainte, iar dacă măsura nu îndeplinește condiția, valoarea
+plafonului se socotește din ea, ca mai sus.
+
+## Felia 18.1↑h-17 (după cele trei condiții)
 
 - `PLAFON_LINII` (`src/ir/ir.ts`) ia valoarea aleasă; postul o reexportă, iar refuzul devreme al reliefului (18.1↑h-10) o citește
   de acolo. Probele plafonului (`reliefFinisare.plafonLinii.test.ts`) îl citesc simbolic, deci rămân.

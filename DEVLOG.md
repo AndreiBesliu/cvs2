@@ -20937,6 +20937,21 @@ recomandarea ta. Plafonul rămâne 2 000 000 până la cuvântul owner-ului. [�
   pe secundă la 115 200 baud), spus ca risc, nedecis aici.
 - Indexul ADR și nota liniei, la zi. Plafonul rămâne 2 000 000.
 
+## 2026-12-12 — Linia reliefului: ADR 0326 acceptat (b, 12 M, cu condiția) și răspunsurile plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „owner-ul a răspuns „mergem cu recomandarile tale” […]. ADR 0326: b), 12 000 000, cu
+condiția din recomandare. […] Treci ADR-ul ca acceptat, cu citatul, într-un commit doar de documente. […] Placa 19: „a, a”.
+Podeaua „Relief 3D” stă la planul zero, iar materialul e MDF, cu martorul C. […] Nu porni alte felii.”
+**Started:** 12.12, 20:52, pe `wip/19.1-relief2`. **Completed:** 12.12, 21:05; fără agenți, fără cod.
+
+- **ADR 0326 acceptat:** b) 12 000 000, cu condiția măsurii din browser (× 6 sub ~3 GiB pe worker). În cod rămâne 2 000 000 până
+  când lanțul h-11 … h-16 e în `main` și pe test, owner-ul a completat tabelele de măsură și condiția e îndeplinită; abia atunci
+  felia 18.1↑h-17. Indexul ADR, la zi; rândul măsurii, în fișa etapei 3, la owner.
+- **Placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Scrise în fișa plăcii, în ADR 0325 și în
+  rândul owner-ului. Schimbarea implicitului rolului e o felie separată, nepornită.
+- Completul pe `8fcc53c3` (49004259584), verde: unit 12 637 (12 625 trec, 12 sărite pe Linux), e2e 1 367 / 1 367 și edge-timp
+  5 / 5, funcțiile pe emulatoare 223 / 223, paginile 82 / 82; 10 M în 58 s, 20 M în 122 s.
+
 ## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce

@@ -612,7 +612,10 @@ tăiate.** Pe un relief cu pereți verticali și cu o bilă mare, diferența se 
   pune adâncimea cât foaia, deci la cele patru colțuri, unde freza nu mai stă deasupra reliefului, degroșarea și finisarea coboară
   până la 18 mm, prin foaie. Placa pune podeaua cât planul zero (6), cu motivul în fișă, iar proba cere ca, în jurul reliefului,
   nimic să nu fie sub planul zero. O schimbare a CAM-ului (de pildă, cu „trece”, podeaua implicită la planul zero) ar schimba
-  programele de azi: e o întrebare pentru owner, nu o parte a plăcii.
+  programele de azi: e o întrebare pentru owner, nu o parte a plăcii. **Hotărât pe 12.12** („mergem cu recomandarile tale”, prin
+  sesiunea principală): podeaua implicită a rolului „Relief 3D” e planul zero. Schimbarea rolului e o felie separată a liniei,
+  nepornită încă. Programele plăcii 19 rămân aceleași, fiindcă placa își pune podeaua singură. Tot atunci, materialul plăcii:
+  MDF, cu martorul C.
 - Pe grila aliniată a judecății materialului, coloanele aflate exact la raza bilei de prima linie a finisării stau pe ecuatorul
   ei. Oracolul le ia sau nu după rotunjirea fiecărei mutări, deci o coloană de lățime zero apare „tăiată” cu 5,355 mm. Proba își
   deplasează grila cu 0,01 mm, ca la litofania plăcii 18 (ramura frezei plate a oracolului are deja paza).

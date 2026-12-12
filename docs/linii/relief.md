@@ -548,3 +548,10 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
 - **12.12: ADR 0326 propus** (plafonul programului, după lanțul compact), la cererea sesiunii principale: cifrele din CI și din
   container, locul gol pentru măsura owner-ului și întrebarea plafonului (recomandat 12 M, cu condiția măsurii din browser).
   Plafonul rămâne 2 000 000 până la cuvântul owner-ului; linia nu pornește alte felii.
+- **12.12: ADR 0326 acceptat, cu b) 12 000 000 și condiția măsurii din browser** (owner-ul, prin sesiunea principală: „mergem cu
+  recomandarile tale”). `PLAFON_LINII` se schimbă (18.1↑h-17) abia după trei lucruri: lanțul h-11 … h-16 e în `main` și pe test,
+  owner-ul a completat tabelele de măsură, iar măsura îndeplinește condiția. Până atunci, 2 000 000. Rândul măsurii e în fișa
+  etapei 3, la owner.
+- **12.12: placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Placa o pune deja așa. Schimbarea
+  implicitului rolului în aplicație e o felie separată, nepornită: schimbă programele unui rol pus din nou (nu pe ale plăcii, care
+  își scrie podeaua), deci vine cu oracolul și cu proba „octet cu octet” pe documentele care își au podeaua scrisă.
