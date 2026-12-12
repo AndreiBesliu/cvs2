@@ -20660,3 +20660,12 @@ vigoare).
 - **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia cotelor: ADR 0332 propus și 10.4↑z, notele operațiilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului (12.12):
+ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
+**Started:** 12.12, 08:50.
+
+- ADR 0332 propus (găurile numărate, notele operațiilor, distanța dintre forme, alegerea cotei noi), cu cinci întrebări.
+- 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.

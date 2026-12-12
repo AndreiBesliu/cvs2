@@ -345,6 +345,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.dupa', ['ramane', 'selectie'] as const)} la={(x) => { comp({ dupa: x }); }} />
         <Bifa id={`${id}-pe-panza`} setare="comportament.pePanza" eticheta={t('setari.cote.pe-panza')} nota={t('setari.cote.pe-panza.nota')}
           valoare={s.comportament.pePanza} la={(x) => { comp({ pePanza: x }); }} />
+        <Bifa id={`${id}-note`} setare="comportament.note" eticheta={t('setari.cote.note')} nota={t('setari.cote.note.nota')}
+          valoare={s.comportament.note} la={(x) => { comp({ note: x }); }} />
         <Alegere id={`${id}-vecine`} setare="comportament.vecine" eticheta={t('setari.cote.vecine')} nota={t('setari.cote.vecine.nota')}
           valoare={s.comportament.vecine} valori={v('setari.cote.vecine', ['estompate', 'ascunse'] as const)} la={(x) => { comp({ vecine: x }); }} />
         {nr('prag', 'comportament.pragCifre', 'setari.cote.prag', s.comportament.pragCifre, MARGINI.pragCifre, (x) => { comp({ pragCifre: x }); }, 'setari.cote.prag.nota')}

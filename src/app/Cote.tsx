@@ -46,6 +46,7 @@ import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
 import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { masuraForma, type MasuraForma } from '../model/masuraForma.ts';
+import { noteFoaie, type NotaOperatie } from '../model/noteOperatii.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
@@ -181,6 +182,15 @@ function textForma(f: MasuraForma, format: FormatCifre): string {
     aria: scrieArie(f.aria, format), perimetru: scrieCifra(f.perimetru, u),
     latime: scrieCifra(f.cutie.maxX - f.cutie.minX, format), inaltime: scrieCifra(f.cutie.maxY - f.cutie.minY, u),
   });
+}
+
+/** Nota unei piese (ADR 0332 §2): fiecare operație, „Fel adâncime” sau „Fel prin”, despărțite prin „ · ”. */
+function textNote(note: readonly NotaOperatie[], format: FormatCifre): string {
+  const u = { ...format, cuUnitate: true };
+  return note.map((n) => {
+    const fel = t(`editare.cote.nota.${n.fel}`);
+    return n.prin ? t('editare.cote.nota.prin', { fel }) : t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, u) });
+  }).join(' · ');
 }
 
 /** Valoarea exactă a cotei, în unitatea cifrelor, pentru câmpul cotei conducătoare (șase zecimale, fără zerourile de la coadă). */
@@ -432,6 +442,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       return [{ foaie: f.id, dx: (locuri[k] ?? 0) - x0, desene }];
     });
   }, [toateFoile, doc, indexFoaie, setari, ascunse, stil, format]);
+  // Notele operațiilor (ADR 0332 §2, felia 10.4↑z): din document, la fiecare desen, deci mereu la zi.
+  const note = useMemo(() => (setari.comportament.note ? noteFoaie(doc, indexFoaie) : []), [setari.comportament.note, doc, indexFoaie]);
   // Lipirea și laturile, doar cu unealta aleasă (un import mare nu-și face indexul degeaba).
   const surse = useMemo(() => (unealta ? surseCote(doc, indexFoaie) : []), [unealta, doc, indexFoaie]);
   const fixe = useMemo(() => (foaie ? puncteFoaie(foaie.stoc.latime, foaie.stoc.inaltime) : []), [foaie]);
@@ -1185,6 +1197,16 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
           </g>
         ))}
         {desene.map((d) => <CotaSvg key={d.cota.id} d={d} cls={d.cls} sx={sx} sy={sy} scara={vedere.scara} prag={setari.comportament.pragCifre} />)}
+        {note.length > 0 && stil.inaltime * vedere.scara >= setari.comportament.pragCifre ? (
+          <g className="note-operatii" data-testid="note-operatii">
+            {note.map((n) => (
+              <text key={n.instanta} className="nota-operatie" data-instanta={n.instanta} x={sx((n.cutie.minX + n.cutie.maxX) / 2)}
+                y={sy(n.cutie.maxY + stil.inaltime * 0.6)} fontSize={stil.inaltime * vedere.scara} textAnchor="middle">
+                {textNote(n.note, format)}
+              </text>
+            ))}
+          </g>
+        ) : null}
         {elastic}
         {unealta && puse.capete.map((c, k) => <circle key={`p${k}`} className="cota-pus" cx={sx(c.p.x)} cy={sy(c.p.y)} r={3} />)}
         {masura && capatMasura ? (

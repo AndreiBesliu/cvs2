@@ -1,0 +1,110 @@
+# ADR 0332: Cotele de atelier (găurile numărate, notele operațiilor, distanța dintre forme)
+
+**Starea:** propus pe 12.12.2026, în linia cotelor (ramura `wip/10.4-cote-z`, din `main` `5f27aaf3`; ADR-urile 0331–0339,
+canalul `cote`). Recomandările sunt aplicate în feliile fără schemă; ce cere schemă așteaptă răspunsurile și v44.
+- **Cererea:** owner-ul, pe 12.12 (prin sesiunea principală): „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+  ele”; despre cote, pe 09.12: „vreau sa fie chiar mai util si mai user friendly”. Sesiunea principală a adus două idei:
+  cota unei găuri cu numărul și felul („4× Ø8 prin”) și nota operației pe desen („V-carve 3 mm”), care se ține singură la zi.
+- **Completează:** ADR 0330 (cotele pe foaie, care nu ajung niciodată în program) și ADR 0331 (cota conducătoare, distanțele
+  vii, ordinea, pozițiile, aria). §4 din ADR 0331 (pozițiile, v44) e pregătit pe `wip/10.4-cote-y` și așteaptă v43 în `main`.
+
+## Ce e azi
+
+- O placă cu opt găuri de Ø8 cere opt cote de diametru, puse una câte una, care spun doar „Ø8”. Nimic nu spune că sunt opt,
+  nici dacă trec prin foaie. Pe un desen de atelier, gaura se notează o dată: „8× Ø8 prin”.
+- Ce face mașina cu o formă (rolul, adâncimea) se vede doar în panou, cu forma aleasă, sau în fereastra exportului. Pe desen,
+  un V-carve și un buzunar arată la fel. La o foaie cu zece piese, omul alege fiecare formă ca să afle ce i se face.
+- Măsoară dă distanța între două puncte. Distanța cea mai mică dintre două piese (dacă încape freza între ele) se află doar
+  ghicind punctele.
+- După punerea unei cote, panoul rămâne pe forma aleasă. Ca s-o editezi, mai e un clic (auditul, constatarea 10).
+
+## Decizia propusă
+
+### §1. Găurile numărate („4× Ø8 prin”)
+
+Cercurile cu același diametru (la 0,01 mm) și aceeași tăiere se numără împreună. Tăierea e operația cercului: găurirea,
+profilul pe interior sau pe exterior, buzunarul, cu adâncimea ei; „prin” când tăietura merge prin toată grosimea foii (aceeași
+regulă ca exportul, `catFoaia`), altfel adâncimea („adânc 6”). Un cerc fără operație e „fără tăiere” și se numără separat.
+
+Textul: `N× ØD prin` sau `N× ØD adânc A`; la un singur cerc, fără „1×”. Pe desen stă lângă unul dintre cercuri (cel mai de
+sus din stânga), cu o săgeată spre el.
+
+### §2. Notele operațiilor
+
+Pe fiecare piesă cu operații, o notă scurtă: felul tăieturii și adâncimea, de exemplu „V-carve 3 mm”, „Buzunar 6 mm”,
+„Exterior prin”, „Pe linie 1 mm”, „Găurire Ø8 prin”. O piesă cu mai multe operații le înșiră, în ordinea tăierii, despărțite
+prin „ · ”. Nota se calculează din operații la fiecare desen, deci e mereu la zi: nimic de șters sau de refăcut când se
+schimbă rolul.
+
+### §3. Distanța dintre două forme, în Măsoară
+
+În Măsoară, Shift + clic pe o formă, apoi Shift + clic pe alta: distanța cea mai mică dintre contururile lor, cu linia ei pe
+pânză. Dacă e sub diametrul frezei care taie pe acolo (profilul exterior al vreuneia), cipul o spune: „Sub freza T1 Ø6”.
+
+### §4. Alege cota nouă după punere
+
+O setare în Setări › Cotele: după ce pui o cotă, panoul trece pe ea (o poți edita fără încă un clic). Oprită implicit, ca
+azi.
+
+### Cum se arată §1 și §2
+
+Două feluri, cu costuri diferite:
+
+- **Ca vedere** (fără schemă): notele și găurile numărate se desenează pe pânză, dintr-un comutator („Arată notele
+  operațiilor”, „Numără găurile”), în Setări › Cotele și în bara uneltei Cote. Nu stau în document, nu se mută cu mâna, nu
+  ies în export. Mereu la zi.
+- **Ca adnotare** (cu schemă): o cotă nouă a foii (`fel: 'gauri'` și `fel: 'nota'`), legată de forme, pusă unde vrea omul și
+  ieșită în exportul vectorilor, în raport și în DXF. Cere v45 (după v44 al pozițiilor), cu oracolul documentului, corpusul de
+  aur și oracolul Python al exportului.
+
+## Întrebările, cu recomandarea în față
+
+1. **Găurile numărate și notele (§1, §2): cum se arată?**
+   - **a (recomandat):** întâi ca vedere, fără schemă, acum; adnotarea cu v45, doar dacă e nevoie de ea în export.
+   - b: direct ca adnotare (v45), după pozițiile din ADR 0331 §4.
+   - c: doar ca vedere, fără adnotare deloc.
+2. **Care cercuri sunt „aceeași gaură”?**
+   - **a (recomandat):** același diametru și aceeași tăiere (operația și adâncimea).
+   - b: doar același diametru.
+3. **Notele: unde se văd?**
+   - **a (recomandat):** pe pânză, cu comutatorul; în raportul foilor, cu bifa lui.
+   - b: doar pe pânză.
+4. **Distanța dintre forme (§3): pragul avertismentului.**
+   - **a (recomandat):** diametrul frezei profilului exterior al uneia dintre cele două piese (cea mai mare).
+   - b: un prag scris în Setări.
+5. **Alege cota nouă după punere (§4): implicit?**
+   - **a (recomandat):** oprită, ca azi.
+   - b: pornită.
+
+## Feliile
+
+| # | Felia | Ce | Schemă |
+|---|---|---|---|
+| 10.4↑z | Notele operațiilor, ca vedere | §2, comutatorul, textul fiecărei piese | nu |
+| 10.4↑z-2 | Găurile numărate, ca vedere | §1, gruparea cercurilor, textul și locul | nu |
+| 10.4↑z-3 | Distanța dintre forme | §3, în Măsoară, cu avertismentul frezei | nu |
+| 10.4↑z-4 | Alege cota nouă după punere | §4, setarea | nu |
+| — | Adnotările | `gauri` și `nota` ca cote ale foii | v45, la răspunsul 1b sau la cerere |
+
+## Ce nu intră
+
+- **Notele ajunse în G-code:** cotele și notele nu ajung niciodată în program (ADR 0330, regula `cam-fara-cote`).
+- **Toleranțele găurilor** (H7 și altele): cotele au deja toleranțe (10.4↑e-1); o gaură numărată le va primi cu adnotarea.
+
+## Felia 10.4↑z (12.12): notele operațiilor, ca vedere (§2)
+
+Cu recomandarea 1a aplicată: notele se desenează pe pânză, din bifa **Notele operațiilor pe pânză** (Setări › Cotele ›
+Comportament, `comportament.note`, oprită implicit), deasupra fiecărei piese cu operații, centrate pe cutia ei. Textul,
+`Fel adâncime` sau `Fel prin`, înșiră operațiile piesei în ordinea lor, o notă la fel o singură dată (două interioare la
+aceeași adâncime). „Prin”: un profil, un buzunar sau o găurire scrise cel puțin cât grosimea foii. Calculul e pur
+(`noteFoaie`, `src/model/noteOperatii.ts`), din document, la fiecare desen; stratul cotelor se pune și pe o foaie fără cote cât
+bifa e pornită. Sub pragul cifrelor (Setări › Cotele › Comportament), notele se ascund, ca cifrele cotelor.
+
+Probele: `test/unit/note.operatii.test.ts` (4, pe hârtie) și `test/e2e/note.operatii.spec.ts` (3, în română și în engleză).
+Otrăvurile: `test/otravuri/10.4z.py`, 11 / 11 (N11, notele pornite implicit, scăpase cât proba „oprite” se uita înainte să
+fie pus stratul cotelor; proba deschide acum unealta Cote). Bifa în raportul foilor (răspunsul 3a) rămâne pentru o felie următoare.
+
+## Mărimea
+
+Totul în bucata cotelor, adusă la cerere. Pornirea: 0. Totalul: ~+1,5 kB pentru §2, ~+1,5 kB pentru §1, ~+1 kB pentru §3,
+~+0,2 kB pentru §4. Estimări, de măsurat la fiecare felie.
