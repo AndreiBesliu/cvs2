@@ -55,7 +55,7 @@ o('M24', LG, 'alunec: (capat ? s : iese[t]!) - (s / 2 - 0.2) - j0 });', 'alunec:
 # --- motorul: brațul de macara
 o('M25', LG, '{ de: stift, a: 0, b: 0, unghi: unghi + 90 });', '{ de: stift, a: 0, b: 0, unghi: 90 - unghi });', 'sabloane', 'brațul, în jos')
 o('M26', LG, "      unghi: intregSablon(d.unghi, 0, 80, 45, avert,", "      unghi: intregSablon(d.unghi, 0, 90, 45, avert,", 'sabloane', 'brațul poate sta drept în sus')
-o('M27', LG, '      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt - 1, "galben");', '      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt, "galben");', 'sabloane', 'stâlpul, cu o cărămidă în plus')
+o('M27', LG, '      const varf = perete(sub, unde, 2, inalt - 1, "galben");', '      const varf = perete(sub, unde, 2, inalt, "galben");', 'sabloane', 'stâlpul, cu o cărămidă în plus')
 o('M28', LG, '      piese[ax]!.prins!.alunec = groasa + 0.3;', '      piese[ax]!.prins!.alunec = 0.3;', 'sabloane', 'fulia, în grindă')
 o('M29', LG, 'return { pivot, raza: s * (brat - 1) * Math.cos(u),', 'return { pivot, raza: s * brat * Math.cos(u),', 'sabloane', 'raza, cu un pas în plus')
 
@@ -86,7 +86,7 @@ o('A08', AT, '(${c.trepte === 1 ? tr("o treaptă") : tr("două trepte")})', '(${
 o('A09', AT, 'mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`', 'mm de masă; vârful brațului, la ${fmt(c.raza!)} mm înălțime și ${fmt(c.varf!)} mm în față.`', 'e2e', 'înălțimea și raza vârfului, inversate')
 o('A10', AT, '    const piese = n % 100 === 0 || n % 100 >= 20 ? tr`${n} de piese` : tr`${n} piese`;', '    const piese = tr`${n - 1} piese`;', 'e2e', 'câte piese, una mai puțin (baza nenumărată)')
 o('A11', AT, '${g.avert.map(a => `<p class="avert" data-avert-gata>${a}</p>`).join("")}', '', 'e2e', 'avertismentul motorului nu se mai arată')
-o('A12', AT, 'Math.min(c[3], Math.max(c[2], v))', 'v', 'e2e', 'un număr în afara marginilor rămâne cum l-a scris omul')
+o('A12', AT, 'Math.min(max, Math.max(min, v))', 'v', 'e2e', 'un număr în afara marginilor rămâne cum l-a scris omul')
 o('A13', AT, '    if (detVechi) gata.deschis = detVechi.open;\n', '', 'e2e', 'starea panoului, din `toggle`: o alegere imediat după deschidere îl strânge')
 o('A14', AT, 'gata.deschis = detGata.open; if (gata.deschis) $("#at-cg-info").innerHTML = infoGata(); };', 'gata.deschis = detGata.open; };', 'e2e', 'desfăcut, panoul nu spune ce iese')
 o('A15', AT, 'gata.fel = (ev.target as HTMLSelectElement).value; editorModel(); $("#at-cg-fel").focus(); };', 'gata.fel = (ev.target as HTMLSelectElement).value; $("#at-cg-info").innerHTML = infoGata(); };', 'e2e', 'alt fel nu-și schimbă câmpurile')

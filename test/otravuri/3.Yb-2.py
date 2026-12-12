@@ -16,14 +16,14 @@ AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
-o('M00', LG, '      const q = bratMacara(placa, 1, lat - 2, v);', '      const q =  bratMacara(placa, 1, lat - 2, v);', 'senile', 'martorul (un spațiu în plus)')
+o('M00', LG, '      const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);', '      const q =  bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);', 'senile', 'martorul (un spațiu în plus)')
 # --- modelul mutat, cu cotele neschimbate
-o('M01', LG, 'const q = bratMacara(placa, 1, lat - 2, v);', 'const q0 = bratMacara(placa, 1, lat - 2, { ...v, unghi: 180 - v.unghi }), q = { ...q0, raza: -q0.raza };', 'senile', 'brațul oglindit spre față, cu raza de pe hârtie')
+o('M01', LG, 'const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);', 'const q0 = bratMacara(placa, 1, lat - 2, { ...v, unghi: 180 - v.unghi }, [1, lat - 4, 1]), q = { ...q0, raza: -q0.raza };', 'senile', 'brațul oglindit spre față, cu raza de pe hârtie')
 o('M02', LG, '{ de: grinda, a: 2 * (brat - 1), b: 0, alunec: 0 });', '{ de: grinda, a: 2 * (brat - 2), b: 0, alunec: 0 });', 'senile', 'fulia, pe penultima gaură a brațului')
-o('M03', LG, 'const q = bratMacara(placa, 1, lat - 2, v);', 'const q = bratMacara(placa, lung - 2, lat - 2, v);', 'senile', 'stâlpul, spre pinionul din spate')
+o('M03', LG, 'const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);', 'const q = bratMacara(placa, lung - 2, lat - 2, v, [1, lat - 4, 1]);', 'senile', 'stâlpul, spre pinionul din spate')
 # --- cuvântul direcției
 o('A01', AT, 'mm înălțime și ${fmt(c.raza!)} mm în spatele pivotului.`', 'mm înălțime și ${fmt(c.raza!)} mm în față.`', 'e2e', 'vârful, iar „în față”')
-o('N01', T, '{4} mm behind the pivot."', '{4} mm forward."', 'e2e', 'vârful, iar „forward”, în engleză')
+o('N01', T, '{2} mm behind the pivot."', '{2} mm forward."', 'e2e', 'vârful, iar „forward”, în engleză')
 
 SETURI = {
     'senile': ['test/unit/trenulet.sabloane.senile.test.ts'],
