@@ -67,7 +67,8 @@ După 3.Yb și 3.Yb-2, nota liniei avea deschise, la cuvântul owner-ului, patru
 
 ## Probele
 
-- Unitare, `test/unit/trenulet.sabloane.cabina.test.ts`, scrise întâi și văzute căzând: amprentele construcțiilor fixe;
+- Unitare, `test/unit/trenulet.sabloane.cabina.test.ts` (7), scrise întâi (pe codul de dinainte cădeau cele care cer placa
+  turnantă): amprentele construcțiilor fixe;
   piesele plăcii turnante și prinderile lor (baza pe placă, partea de sus pe pivot, cu `rotire`, stâlpul pe ea); pe plasă,
   gaura părții de sus pe axa pivotului; prima și ultima gaură a brațului, la rotirea 0 deasupra celor ale macaralei fixe (pe
   șenile, cu 8 mm spre mijloc) și cu 6,4 mm mai sus, iar la rotirea r rotite cu r în jurul pivotului, la aceeași înălțime;
