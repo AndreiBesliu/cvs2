@@ -20686,8 +20686,13 @@ iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fon
   (meniul deschis la stânga zoomului, ca să treacă tot peste el).
 - **Treceri:** (1) clicul dreapta pe telefon cădea pe insula uneltelor, după ce prima alegere schimba ce stă peste pânză:
   punctele se caută din nou înaintea fiecărui clic; (2) tasta V apăsată în meniu nu mai schimba unealta (meniul plecase din
-  pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului.
-- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 15 / 15 prinse (6 unitare, 9 prin e2e); E09 de dinainte (meniul
+  pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului; (3) completul de pe `a719795` a căzut la
+  `atelier.taiere.spec.ts:170`: tragerea pornea la (10, 10) mm, sub bara selecției de lângă cercul ales, care la scara din
+  CI ajungea peste punct (reprodus local cu ferestre de 1160–1240 px); proba pornește acum de deasupra formelor. Tot de aici,
+  un defect al feliei: observatorul pastilelor raporta la fiecare refacere (un document nou, o fereastră nouă), deci foaia se
+  potrivea din nou; acum doar o mărime nouă a pastilelor o mută (proba nouă, căzută pe codul de dinainte).
+- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 16 / 16 prinse (E10, comparația mărimilor; E03 mutată pe codul nou);
+  înainte 15 / 15 (6 unitare, 9 prin e2e); E09 de dinainte (meniul
   deschis în pixelii pânzei) era echivalentă, fiindcă pânza stă în colțul ferestrei; înlocuită cu meniul sub aplicație.
 - **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
   Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.
