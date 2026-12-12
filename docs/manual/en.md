@@ -1716,8 +1716,8 @@ account, the settings stay only in this browser, as before.
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
   no fonts; or **Text**, editable in another program, but drawn with its font).
-- **Sheets report:** whether the “With dimensions” tick box in the [sheets report](#raport) starts ticked (unticked by
-  default).
+- **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
+  start ticked (unticked by default).
 
 ## Converting vectors
 %% capitol: conversie
@@ -2718,6 +2718,11 @@ the sheet's data. The numbers, arrows and gaps grow until they can be read (at l
 dimension line stays where you put it. A dimension that goes outside the sheet widens the drawing, so it is not cut off.
 Identical sheets show the first one's dimensions. The tick box starts from Settings › Dimensions › Sheets report (unticked by
 default); the CSV has no dimensions (it is the cut list), and **Print** takes the drawings as you see them.
+
+**With operation notes (N)** shows when a sheet has parts with operations or holes; N counts the notes and the hole groups.
+Ticked, each sheet’s drawing writes above each part what the machine does to it (“Outside 3 mm”, “V-carve through”) and,
+next to the highest circle of each group, the numbered holes (“4× Ø8 through”), as on the canvas, in the export’s dimension
+colour and at the report’s number size. The tick box starts from Settings › Dimensions › Sheets report (unticked by default).
 
 **Download CSV** writes the list to `cncvs2-lista-de-taiere.csv`, in UTF-8, with three tables one under the other: the
 sheets (one row per part, with the sheet, how many times it is cut and how much of it is used), the totals per part and the

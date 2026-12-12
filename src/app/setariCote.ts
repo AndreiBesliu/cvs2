@@ -120,6 +120,8 @@ export type SetariCote = {
   readonly raport: {
     /** Implicitul bifei „Cu cotele” din raport. */
     readonly cuCote: boolean;
+    /** Implicitul bifei „Cu notele operațiilor” din raport (ADR 0332, răspunsul 3a; felia 10.4↑z-5). */
+    readonly cuNote: boolean;
   };
 };
 
@@ -131,7 +133,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
   export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
-  raport: { cuCote: false },
+  raport: { cuCote: false, cuNote: false },
 };
 
 /**
@@ -257,7 +259,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       dxf: unul(ex['dxf'], ['dimension', 'linii'], I.export.dxf),
       cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),
     },
-    raport: { cuCote: bif(rp['cuCote'], I.raport.cuCote) },
+    raport: { cuCote: bif(rp['cuCote'], I.raport.cuCote), cuNote: bif(rp['cuNote'], I.raport.cuNote) },
   };
 }
 

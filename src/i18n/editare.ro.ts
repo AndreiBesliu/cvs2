@@ -1382,6 +1382,8 @@ export const roEditare = {
   'setari.cote.export.cifre.nota': 'Trăsături: aceleași în orice program, fără fonturi. Text: se poate edita în alt program, dar se desenează cu fontul lui (în PDF și EPS, Helvetica).',
   'setari.cote.raport.cu-cote': 'Cu cotele, în raportul foilor',
   'setari.cote.raport.cu-cote.nota': 'Bifa din raport pornește așa. Desenul fiecărei foi le arată cu culoarea și cifrele exportului, mărite cât să se citească.',
+  'setari.cote.raport.cu-note': 'Cu notele operațiilor, în raportul foilor',
+  'setari.cote.raport.cu-note.nota': 'Bifa din raport pornește așa. Desenul fiecărei foi scrie ce i se face fiecărei piese („Exterior 3 mm”) și găurile numărate („4× Ø8 prin”).',
   'setari.cote.export.cifre.trasaturi': 'Trăsături',
   'setari.cote.export.cifre.text': 'Text',
   'editare.cote.setari': 'Setările cotelor',

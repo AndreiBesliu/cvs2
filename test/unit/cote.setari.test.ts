@@ -22,7 +22,7 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
     lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
     masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
     export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
-    raport: { cuCote: false },
+    raport: { cuCote: false, cuNote: false },
   });
   assert.deepEqual(citesteSetariCote(null), SETARI_IMPLICITE);
   assert.deepEqual(citesteSetariCote('nu e JSON'), SETARI_IMPLICITE);
@@ -38,7 +38,7 @@ test('citite înapoi exact, cu versiunea în text', () => {
     lipire: { felurile: { varf: true, mijloc: false, centru: true, cadran: false, cutie: true, foaie: false, grila: true }, toleranta: 12.5, contur: 'mereu' },
     masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true, vii: false, pragVii: 120 },
     export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text' },
-    raport: { cuCote: true },
+    raport: { cuCote: true, cuNote: true },
   };
   const text = textSetariCote(s);
   assert.equal((JSON.parse(text) as { v: number }).v, 1);
@@ -266,13 +266,14 @@ test('exportul (c-1): numele stratului, culoarea, grosimea; fiecare greșeală l
 
 test('raportul foilor (d-3): implicitul bifei „Cu cotele”, oprit; o valoare greșită, la implicit; o setare de dinainte îl ia', () => {
   const r = (x: unknown): SetariCote['raport'] => citesteSetariCote(JSON.stringify({ raport: x })).raport;
-  assert.deepEqual(SETARI_IMPLICITE.raport, { cuCote: false });
-  assert.deepEqual(r({ cuCote: true }), { cuCote: true });
-  assert.deepEqual(r({ cuCote: 'da' }), { cuCote: false });
-  assert.deepEqual(r(null), { cuCote: false });
+  assert.deepEqual(SETARI_IMPLICITE.raport, { cuCote: false, cuNote: false });
+  assert.deepEqual(r({ cuCote: true }), { cuCote: true, cuNote: false });
+  assert.deepEqual(r({ cuNote: true }), { cuCote: false, cuNote: true }, 'notele operațiilor (z-5)');
+  assert.deepEqual(r({ cuCote: 'da', cuNote: 1 }), { cuCote: false, cuNote: false });
+  assert.deepEqual(r(null), { cuCote: false, cuNote: false });
   // Setările ținute înainte de d-3 n-au grupul: raportul pornește fără cote, iar restul rămâne cum era.
   const vechi = citesteSetariCote(JSON.stringify({ v: 1, export: { cuCote: true } }));
-  assert.deepEqual(vechi.raport, { cuCote: false });
+  assert.deepEqual(vechi.raport, { cuCote: false, cuNote: false });
   assert.equal(vechi.export.cuCote, true);
 });
 

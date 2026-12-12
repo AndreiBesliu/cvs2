@@ -613,6 +613,7 @@ export const enExport = {
   'export.raport.separator': 'CSV with',
   'export.raport.csv': 'Download CSV',
   'export.raport.cote': 'With dimensions ({n})',
+  'export.raport.note': 'With operation notes ({n})',
   'export.raport.tipareste': 'Print',
   'export.raport.foaie': '{material} · {latime} × {inaltime} × {grosime} mm · {procent} % used',
   'export.raport.fara-material': 'no material',
