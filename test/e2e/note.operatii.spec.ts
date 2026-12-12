@@ -35,10 +35,13 @@ test.describe('în română', () => {
     await expect(page.locator('[data-testid="strat-cote"] [data-cota]')).toHaveCount(0);
   });
 
-  test('oprite (implicit): nicio notă', async ({ page }) => {
+  test('oprite (implicit): nicio notă, nici cu stratul cotelor pus (unealta Cote)', async ({ page }) => {
     await page.goto('/');
     await adauga(page, 'dreptunghi');
-    await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+    // Unealta Cote pune stratul cotelor oricum: abia cu el de față, lipsa notelor spune ceva.
+    await page.locator('[data-unealta="cote"]').click();
+    await expect(page.getByTestId('cote-bara')).toBeVisible();
+    await expect(page.getByTestId('strat-cote')).toBeAttached();
     await expect(page.getByTestId('note-operatii')).toHaveCount(0);
   });
 });
