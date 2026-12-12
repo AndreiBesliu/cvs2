@@ -1,7 +1,9 @@
 # ADR 0332: Cotele de atelier (găurile numărate, notele operațiilor, distanța dintre forme)
 
-**Starea:** propus pe 12.12.2026, în linia cotelor (ramura `wip/10.4-cote-z`, din `main` `5f27aaf3`; ADR-urile 0331–0339,
-canalul `cote`). Recomandările sunt aplicate în feliile fără schemă; ce cere schemă așteaptă răspunsurile și v44.
+**Starea:** acceptat pe 12.12.2026, cu recomandările (1a–5a): owner-ul, prin sesiunea principală, „mergem cu recomandarile
+tale”. Propus în aceeași zi, în linia cotelor (ramura `wip/10.4-cote-z`, din `main` `5f27aaf3`; ADR-urile 0331–0339, canalul
+`cote`). Adnotările, dacă vor fi cerute în export, iau v46 (v43 frezele, v44 pozițiile din ADR 0331 §4, v45 zonele de pe
+linia „3D din modele”).
 - **Cererea:** owner-ul, pe 12.12 (prin sesiunea principală): „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
   ele”; despre cote, pe 09.12: „vreau sa fie chiar mai util si mai user friendly”. Sesiunea principală a adus două idei:
   cota unei găuri cu numărul și felul („4× Ø8 prin”) și nota operației pe desen („V-carve 3 mm”), care se ține singură la zi.
@@ -54,14 +56,14 @@ Două feluri, cu costuri diferite:
   operațiilor”, „Numără găurile”), în Setări › Cotele și în bara uneltei Cote. Nu stau în document, nu se mută cu mâna, nu
   ies în export. Mereu la zi.
 - **Ca adnotare** (cu schemă): o cotă nouă a foii (`fel: 'gauri'` și `fel: 'nota'`), legată de forme, pusă unde vrea omul și
-  ieșită în exportul vectorilor, în raport și în DXF. Cere v45 (după v44 al pozițiilor), cu oracolul documentului, corpusul de
+  ieșită în exportul vectorilor, în raport și în DXF. Cere v46 (după v44 al pozițiilor și v45 al zonelor), cu oracolul documentului, corpusul de
   aur și oracolul Python al exportului.
 
 ## Întrebările, cu recomandarea în față
 
 1. **Găurile numărate și notele (§1, §2): cum se arată?**
-   - **a (recomandat):** întâi ca vedere, fără schemă, acum; adnotarea cu v45, doar dacă e nevoie de ea în export.
-   - b: direct ca adnotare (v45), după pozițiile din ADR 0331 §4.
+   - **a (recomandat):** întâi ca vedere, fără schemă, acum; adnotarea cu v46, doar dacă e nevoie de ea în export.
+   - b: direct ca adnotare (v46), după pozițiile din ADR 0331 §4.
    - c: doar ca vedere, fără adnotare deloc.
 2. **Care cercuri sunt „aceeași gaură”?**
    - **a (recomandat):** același diametru și aceeași tăiere (operația și adâncimea).
@@ -84,7 +86,8 @@ Două feluri, cu costuri diferite:
 | 10.4↑z-2 | Găurile numărate, ca vedere | §1, gruparea cercurilor, textul și locul | nu |
 | 10.4↑z-3 | Distanța dintre forme | §3, în Măsoară, cu avertismentul frezei | nu |
 | 10.4↑z-4 | Alege cota nouă după punere | §4, setarea | nu |
-| — | Adnotările | `gauri` și `nota` ca cote ale foii | v45, la răspunsul 1b sau la cerere |
+| 10.4↑z-5 | Notele și găurile în raportul foilor | răspunsul 3a, bifa raportului | nu |
+| — | Adnotările | `gauri` și `nota` ca cote ale foii | v46, la cerere (răspunsul 1a) |
 
 ## Ce nu intră
 
@@ -138,6 +141,23 @@ pleacă oricum, deci nimic nu rămâne ales. Nimic în document.
 
 Probele: `test/unit/cote.setari.test.ts` (setarea) și `test/e2e/cote.alege.spec.ts` (4: pornită, oprită, în lanț, bifa).
 Otrăvurile: `test/otravuri/10.4z4.py`, 6 / 6, din prima.
+
+## Felia 10.4↑z-5
+
+Răspunsul 3a: notele și găurile și în raportul foilor, cu bifa lui. În raport, „Cu notele operațiilor (N)” apare când o foaie
+are piese cu operații sau găuri (N: notele și grupurile de găuri); bifată, desenul fiecărei foi le scrie pe stratul cotelor,
+cu culoarea din export, la înălțimea cifrelor raportului (cel puțin a 60-a parte din latura mare a foii), ca pe pânză: nota
+deasupra piesei, centrată; găurile cu săgeata din cercul ales. Implicitul bifei e în Setări › Cotele › Raportul foilor
+(`raport.cuNote`, oprit). Textele sunt comune pânzei și raportului (`src/app/textNote.ts`); desenul, pur
+(`entitatiNote`, `svgFoaieRaport` în `src/io/raportCote.ts`), cu desenul de dinainte, octet cu octet, fără note.
+
+Tot aici, o greșeală din 10.4↑z, găsită de `setari.spec.ts:53`: Comportamentul citit punea `note` pe alt loc decât
+implicitele, iar „Înapoi la implicit” compară textele lor, deci butonul rămânea activ la implicite. Reparată în 10.4↑z
+(cheile în ordinea implicitelor), cu proba unitară care cere fiecare grup „la implicit” după citire.
+
+Probele: `test/unit/cote.raport.note.test.ts` (4, pe hârtie), `test/unit/cote.setari.test.ts` și
+`test/e2e/cote.raport.note.spec.ts` (4). Otrăvurile: `test/otravuri/10.4z5.py`, 11 / 11 (L08 după proba cu cotele
+bifate și notele nu).
 
 ## Mărimea
 

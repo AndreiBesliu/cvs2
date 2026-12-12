@@ -416,6 +416,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
       <Grup grup="raport" s={s}>
         <Bifa id={`${id}-raport-cote`} setare="raport.cuCote" eticheta={t('setari.cote.raport.cu-cote')} nota={t('setari.cote.raport.cu-cote.nota')}
           valoare={s.raport.cuCote} la={(x) => { raport({ cuCote: x }); }} />
+        <Bifa id={`${id}-raport-note`} setare="raport.cuNote" eticheta={t('setari.cote.raport.cu-note')} nota={t('setari.cote.raport.cu-note.nota')}
+          valoare={s.raport.cuNote} la={(x) => { raport({ cuNote: x }); }} />
       </Grup>
     </div>
   );

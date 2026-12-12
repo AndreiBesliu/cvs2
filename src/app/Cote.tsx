@@ -46,8 +46,9 @@ import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
 import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { masuraForma, type MasuraForma } from '../model/masuraForma.ts';
-import { noteFoaie, type NotaOperatie } from '../model/noteOperatii.ts';
-import { gauriFoaie, type GrupGauri } from '../model/gauriNumarate.ts';
+import { noteFoaie } from '../model/noteOperatii.ts';
+import { gauriFoaie } from '../model/gauriNumarate.ts';
+import { textGauri, textNote } from './textNote.ts';
 import { distantaInstante, frezaIntre, instantaLa } from '../model/distantaForme.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
@@ -184,24 +185,6 @@ function textForma(f: MasuraForma, format: FormatCifre): string {
     aria: scrieArie(f.aria, format), perimetru: scrieCifra(f.perimetru, u),
     latime: scrieCifra(f.cutie.maxX - f.cutie.minX, format), inaltime: scrieCifra(f.cutie.maxY - f.cutie.minY, u),
   });
-}
-
-/** Nota unei piese (ADR 0332 §2): fiecare operație, „Fel adâncime” sau „Fel prin”, despărțite prin „ · ”. */
-function textNote(note: readonly NotaOperatie[], format: FormatCifre): string {
-  const u = { ...format, cuUnitate: true };
-  return note.map((n) => {
-    const fel = t(`editare.cote.nota.${n.fel}`);
-    return n.prin ? t('editare.cote.nota.prin', { fel }) : t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, u) });
-  }).join(' · ');
-}
-
-/** Textul unui grup de găuri (ADR 0332 §1): „4× Ø8 prin”, „Ø8 adânc 6”; fără tăiere, doar numărul și diametrul. */
-function textGauri(g: GrupGauri, format: FormatCifre, prefixD: string): string {
-  const n = g.cercuri.length > 1 ? t('editare.cote.gauri.ori', { n: String(g.cercuri.length) }) : '';
-  const d = `${prefixD}${scrieCifra(g.diametru, format)}`;
-  if (!g.taiere) return t('editare.cote.gauri.fara', { n, d });
-  if (g.taiere.prin) return t('editare.cote.gauri.prin', { n, d });
-  return t('editare.cote.gauri.adanc', { n, d, a: scrieCifra(g.taiere.adancime, { ...format, cuUnitate: true }) });
 }
 
 /** Valoarea exactă a cotei, în unitatea cifrelor, pentru câmpul cotei conducătoare (șase zecimale, fără zerourile de la coadă). */

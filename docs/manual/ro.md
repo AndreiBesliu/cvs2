@@ -1656,7 +1656,8 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
   desenat cu fontul lui).
-- **Raportul foilor:** dacă bifa „Cu cotele” din [raportul foilor](#raport) pornește pusă (implicit, nu).
+- **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
+  (implicit, nu).
 
 ## Conversia vectorilor
 %% capitol: conversie
@@ -2614,6 +2615,11 @@ golurile se măresc cât să se citească (cel puțin a 60-a parte din latura ma
 pus-o. O cotă care iese din foaie lărgește desenul, ca să nu se taie. Foile identice arată cotele primei. Bifa pornește după
 Setări › Cotele › Raportul foilor (implicit oprită); CSV-ul n-are cote (e lista de tăiere), iar **Tipărește** ia desenele
 așa cum le vezi.
+
+**Cu notele operațiilor (N)** apare când o foaie are piese cu operații sau găuri; N numără notele și grupurile de găuri.
+Bifată, desenul fiecărei foi scrie deasupra fiecărei piese ce îi face mașina („Exterior 3 mm”, „V-carve prin”) și, lângă
+cel mai de sus cerc al fiecărui grup, găurile numărate („4× Ø8 prin”), ca pe pânză, cu culoarea cotelor din export și la
+mărimea cifrelor raportului. Bifa pornește după Setări › Cotele › Raportul foilor (implicit oprită).
 
 **Descarcă CSV** scrie lista în `cncvs2-lista-de-taiere.csv`, în UTF-8, cu trei tabele unul sub altul: foile (un rând pe
 piesă, cu foaia, de câte ori se taie și cât e folosită), totalurile pe piesă și foile pe material. **CSV cu `;`**

@@ -631,6 +631,7 @@ export const roExport = {
   'export.raport.separator': 'CSV cu',
   'export.raport.csv': 'Descarcă CSV',
   'export.raport.cote': 'Cu cotele ({n})',
+  'export.raport.note': 'Cu notele operațiilor ({n})',
   'export.raport.tipareste': 'Tipărește',
   'export.raport.foaie': '{material} · {latime} × {inaltime} × {grosime} mm · folosită {procent} %',
   'export.raport.fara-material': 'fără material',

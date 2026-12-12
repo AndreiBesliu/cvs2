@@ -1316,6 +1316,8 @@ export const enEditare = {
   'setari.cote.export.cifre.nota': 'Strokes: the same in any program, with no fonts. Text: editable in another program, but drawn with its font (in PDF and EPS, Helvetica).',
   'setari.cote.raport.cu-cote': 'With dimensions, in the sheets report',
   'setari.cote.raport.cu-cote.nota': 'The tick box in the report starts like this. Each sheet’s drawing shows them with the export’s colour and numbers, enlarged to be readable.',
+  'setari.cote.raport.cu-note': 'With operation notes, in the sheets report',
+  'setari.cote.raport.cu-note.nota': 'The tick box in the report starts like this. Each sheet’s drawing writes what is done to each part (“Outside 3 mm”) and the numbered holes (“4× Ø8 through”).',
   'setari.cote.export.cifre.trasaturi': 'Strokes',
   'setari.cote.export.cifre.text': 'Text',
   'editare.cote.setari': 'Dimension settings',
