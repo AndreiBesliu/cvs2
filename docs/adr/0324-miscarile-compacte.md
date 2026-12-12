@@ -268,4 +268,5 @@ octeți, amprenta cu WebCrypto, descărcarea prin `Blob`, textul doar la cerere)
   refuză. Probele din 18.1↑h-11 (pe blocuri, același rezultat ca pe programul desfăcut, la fiecare consumator) și probele
   simulării (pe programe obișnuite, cu scule și cu bancă de burghie) rămân oracolul celor două treceri.
 - **Otrăvurile:** `test/otravuri/18.1h13a.py` (parcurgerea, cele două treceri, fiecare consumator).
-- **Programul scris nu se schimbă** (postul încă desface): aurul plăcilor și corpusul CAM, neatinse.
+- **Programul scris nu se schimbă** (postul încă desface): aurul plăcilor și corpusul CAM, neatinse. **Mărimea:** pornirea +0,
+  totalul +0,3 kB (1 140,7 / 1 200).

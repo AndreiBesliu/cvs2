@@ -20785,5 +20785,5 @@ h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A t
   se refuză. Probele din h-11 (fiecare consumator, pe blocuri ca pe programul desfăcut) și ale simulării rămân oracolul.
 - **Porțile locale:** probele consumatorilor (46 de fișiere, 486 / 486), tipurile, regulile de import.
 - **Otrăvurile:** `18.1h13a.py`, OTRAVURI.
-- **Mărimea:** MARIME
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,3 kB (1 140,7 / 1 200).
 - **Curățenie:** intrarea lui 10.6↑b-2 apăruse de două ori la capătul jurnalului, la o unire a lui `main`; a rămas cea de la locul ei.
