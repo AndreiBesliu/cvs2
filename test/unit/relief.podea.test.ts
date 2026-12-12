@@ -19,8 +19,11 @@ test('pe hârtie: planul zero, cel mai jos punct, mai multe reliefuri, adâncime
   assert.equal(adancimeLaPlanulZero([{ z: z(-4, -2, 0), dz: -4 }], 18), 4);
   // Un strat sub planul zero (valoarea −2, cota −8): podeaua coboară la cel mai jos punct, 8, ca relieful să nu se taie.
   assert.equal(adancimeLaPlanulZero([{ z: z(-6, -8, -3), dz: -6 }], 18), 8);
-  // Două reliefuri, cu planul zero la 6 și la 4: cea mai adâncă, 6.
+  // Două reliefuri, cu planul zero la 4 și la 6 (cel mai adânc al doilea): cea mai adâncă, 6, oricare ar fi ordinea.
+  assert.equal(adancimeLaPlanulZero([{ z: z(-4, -1), dz: -4 }, { z: z(-6, -2), dz: -6 }], 18), 6);
   assert.equal(adancimeLaPlanulZero([{ z: z(-6, -2), dz: -6 }, { z: z(-4, -1), dz: -4 }], 18), 6);
+  // Un relief ridicat (nicio celulă la planul zero): podeaua tot la planul zero, nu la cel mai jos punct.
+  assert.equal(adancimeLaPlanulZero([{ z: z(-5, -3), dz: -6 }], 18), 6);
   // Niciodată sub adâncimea operației: planul zero la 6, operația la 5 dă 5.
   assert.equal(adancimeLaPlanulZero([{ z: z(-6, -1), dz: -6 }], 5), 5);
   // Celulele goale (NaN) nu intră în cel mai jos punct.

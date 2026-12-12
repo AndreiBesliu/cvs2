@@ -4,7 +4,7 @@
  * finisării), cu podeaua operației, feliat cu pasul dat (`feliiPeZ`). Rulează în workerul CAM (cererea `felii-laser`, `src/jobs/calculCam.ts`); documentul
  * e cel văzut din foaie (`doarFoaia`), cu resursele aduse de firul principal. Pur.
  */
-import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';
+import { reliefElement } from './reliefElement.ts';
 import { feliiPeZ, type FeliiLaser } from '../io/feliiZ.ts';
 import type { Document } from '../model/document.ts';
 import { degrosariFoaie, finisariFoaie } from '../model/finisare.ts';
@@ -23,10 +23,7 @@ export function feliiLaserFoaie(doc: Document, resurse: ResurseRelief | undefine
       vazute.add(r.idLume);
       const g = reliefElement(r, planZero, resurse);
       if (!g.ok) return g;
-      // Podeaua (felia 19.1↑l): la planul zero al acestui relief, dacă operația o cere; altfel adâncimea ei.
-      const adancime = podeaOperatiei(o, [{ z: g.r.z, dz: g.dz }]);
-      if (adancime === null) return { ok: false, motiv: `${r.idLume}: ${MOTIV_PODEA_LA_FATA}` };
-      const felii = feliiPeZ(g.r, adancime, pas);
+      const felii = feliiPeZ(g.r, o.adancime, pas);
       if (felii.length > 0) elemente.push({ element: r.idLume, felii });
     }
   }

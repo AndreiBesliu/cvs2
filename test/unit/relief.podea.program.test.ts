@@ -18,6 +18,7 @@ import { cuBaza } from '../../src/post/numeFisier.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document, Operatie } from '../../src/model/document.ts';
+import type { ResurseRelief } from '../../src/relief/resurse.ts';
 
 const dosar = new URL('../placi/placa-19/', import.meta.url);
 const aur = (nume: string): Buffer => readFileSync(new URL(nume, dosar));
@@ -71,18 +72,52 @@ test('placa 19: fără câmp, la 18, freza coboară la colțuri sub planul zero;
   assert.ok(nou >= -PLAN_ZERO - 1e-9 && nou <= -PLAN_ZERO + 1e-6, `cu câmpul, minimul ${nou}`);
 });
 
-test('feliile laserului urmează podeaua: cu 18 și podeaua la planul zero, aceleași felii ca la podeaua scrisă la 6; mai sus, mai puține', async () => {
+test('feliile laserului nu se schimbă: se opresc oricum la cel mai jos punct al reliefului (podeaua la planul zero e același punct)', async () => {
   const { doc, resurse } = await documentPlaca19();
   const scrisa = feliiLaserFoaie(doc, resurse, 1);
   const plan = feliiLaserFoaie(cuPodea(doc, FOAIA.grosime, true), resurse, 1);
-  assert.ok(scrisa.ok && plan.ok);
+  const adanci = feliiLaserFoaie(cuPodea(doc, FOAIA.grosime, false), resurse, 1);
+  assert.ok(scrisa.ok && plan.ok && adanci.ok);
   assert.deepEqual(plan.elemente, scrisa.elemente);
-  // Podeaua chiar se citește: cu adâncimea 3 (sub planul zero, deasupra lui), câmpul nu coboară sub ea, deci feliile sunt
-  // cele de la 3, mai puține decât la 6 (feliile se opresc oricum la cel mai jos punct al reliefului, deci 18 nu adaugă nimic).
-  const trei = feliiLaserFoaie(cuPodea(doc, 3, false), resurse, 1), treiPlan = feliiLaserFoaie(cuPodea(doc, 3, true), resurse, 1);
-  assert.ok(trei.ok && treiPlan.ok);
-  assert.deepEqual(treiPlan.elemente, trei.elemente);
-  assert.ok(trei.elemente[0]!.felii.length < scrisa.elemente[0]!.felii.length, 'la 3, mai puține felii decât la 6');
+  assert.deepEqual(adanci.elemente, scrisa.elemente);
+});
+
+/** Un relief de 20 × 20 celule de 0,5 mm, cu valoarea `v` peste tot, ca resursă a lucrării. */
+async function reliefConstant(v: number): Promise<{ readonly amprenta: string; readonly resurse: ResurseRelief }> {
+  const s = await stratDinGrila(new Float64Array(400).fill(v), 20, 20);
+  return { amprenta: s.amprenta, resurse: { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } } };
+}
+
+/** Documentul cu relieful dat și o finisare cu „trece” (și, la cerere, cu podeaua la planul zero și planul zero dat). */
+function docRelief(amprenta: string, podea: boolean, planZero?: number): Document {
+  const u = incarca({
+    schema: 42, rev: 0,
+    piese: [{
+      id: 'p', radacina: { tip: 'element', id: 'r', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, forma: { tip: 'relief', nx: 20, ny: 20, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: amprenta }] } },
+      operatii: [{
+        id: 'f', tip: 'finisare', noduri: ['r'], scula: { numar: 2, nume: 'freza bila', diametru: 4, forma: { tip: 'bila' } }, latura: 'pe-linie',
+        sens: 'urcare', adancime: 10, pas: 2.5, pasLateral: 0.5, urechi: null, rampa: null, intrari: null, colturi: null,
+        finisare: { unghi: 0, margine: 'trece', ...(planZero !== undefined ? { planZero } : {}), ...(podea ? { podea: 'plan-zero' } : {}) },
+      }],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 20, y: 20, rotire: 0 }] }],
+  });
+  if (!u.ok) assert.fail(u.motiv);
+  return u.doc;
+}
+
+test('un relief ridicat (nicio celulă la planul zero, planul zero la 6): podeaua la planul zero, nu la vârful lui (4)', async () => {
+  const { amprenta, resurse } = await reliefConstant(2);
+  const min = (d: Document): number => {
+    const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, resurse);
+    if (!r.ok) assert.fail(r.motiv);
+    let z = Infinity;
+    for (const m of r.program.miscari) if (m.tip === 'taiere' && m.la.Z !== undefined) z = Math.min(z, m.la.Z);
+    return z;
+  };
+  // Cu „trece”, în afara reliefului freza coboară la podea: la planul zero, −6 (nu −4, vârful reliefului ridicat).
+  assert.ok(Math.abs(min(docRelief(amprenta, true, 6)) + 6) < 1e-6, `minimul ${min(docRelief(amprenta, true, 6))}`);
+  assert.ok(Math.abs(min(docRelief(amprenta, false, 6)) + 10) < 1e-6, 'fără câmp, la adâncimea scrisă (10)');
 });
 
 test('un relief plat, la fața plăcii, cu podeaua la planul zero: refuzul, cu motivul; fără câmp, trece', async () => {

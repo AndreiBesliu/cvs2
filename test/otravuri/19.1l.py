@@ -1,6 +1,6 @@
 # Lista de otrăvuri a feliei 19.1↑l (podeaua rolului „Relief 3D” la planul zero; placa 19, răspunsul „a” al owner-ului),
 # 12.12.2026, alese de autor: funcția pură (planul zero, cel mai jos punct, mai multe reliefuri, adâncimea operației, nimic
-# de tăiat), legarea în lucrare și în feliile laserului, eticheta programului, potrivirea degroșării cu finisarea, rolul și
+# de tăiat), legarea în lucrare (feliile laserului nu se schimbă: se opresc oricum la cel mai jos punct), eticheta programului, potrivirea degroșării cu finisarea, rolul și
 # rândul din fereastra exportului (citirea, scrierea doar schimbată, perechea). Plus un martor, care trebuie să scape.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -13,7 +13,6 @@ def o(id, fis, vechi, nou, set, ce):
 
 RE = 'src/cam/reliefElement.ts'
 JB = 'src/cam/job.ts'
-FL = 'src/cam/feliiLaser.ts'
 FI = 'src/model/finisare.ts'
 RO = 'src/model/rol.ts'
 ER = 'src/ui/exportRelief.ts'
@@ -47,8 +46,6 @@ o('L09', JB, "    pasLateral: o.pasLateral, pas: o.pas, adancime, zSigur: regim.
 o('L10', JB, "          ? `${id}: degroșarea reliefului, ${r.adancime} mm, adaosul",
   "          ? `${id}: degroșarea reliefului, ${f.operatie.adancime} mm, adaosul", 'podea',
   'eticheta degroșării cu adâncimea scrisă, nu cu podeaua folosită (octeții plăcii 19 diferă)')
-o('L11', FL, "      const felii = feliiPeZ(g.r, adancime, pas);", "      const felii = feliiPeZ(g.r, o.adancime, pas);", 'podea',
-  'feliile laserului cu adâncimea scrisă, nu cu podeaua')
 o('L12', FI, "      if (vd?.['podea'] !== vf?.['podea']) {", "      if (false) {", 'podea',
   'degroșarea și finisarea aceluiași relief cu podele diferite trec')
 o('L13', RO, "    finisare: finVechi ? structuredClone(finVechi) : { unghi: 0, podea: 'plan-zero' as const },",
@@ -72,6 +69,8 @@ o('L20', VO, "  if ((c?.['podea'] === 'plan-zero') !== (v.podea === 'plan-zero')
   'Exportă scrie podeaua și neschimbată (operația nu mai e aceeași, la octet)')
 o('L21', EC, "      ...(fin?.podea === 'plan-zero' ? { podeaPlanZero: true as const } : {}),\n", "", 'e2e',
   'fereastra nu dă rândului podeaua documentului')
+
+E2E = ['test/e2e/degrosare.spec.ts']
 
 SETURI = {
     'podea': ['test/unit/relief.podea.test.ts', 'test/unit/relief.podea.program.test.ts'],

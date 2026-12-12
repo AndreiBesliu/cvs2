@@ -170,6 +170,8 @@ test('podeaua (felia 19.1↑l): Exportă o scrie doar schimbată, pe finisare ș
   // O operație cu podeaua la planul zero, fără nicio schimbare pe rând: aceeași, la octet.
   const cuPz = { ...opFin, finisare: { ...opFin.finisare!, podea: 'plan-zero' } } as Operatie;
   assert.equal(JSON.stringify(scrie(cuPz)), JSON.stringify(cuPz));
+  // Nicio schimbare: chiar operația primită (nimic de scris în document).
+  assert.equal(scrie(cuPz), cuPz);
   assert.deepEqual(scrie(opDeg, { podea: 'plan' }).degrosare, { ...opDeg.degrosare, podea: 'plan-zero' });
 });
 
