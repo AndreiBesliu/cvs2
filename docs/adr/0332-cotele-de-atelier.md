@@ -137,7 +137,7 @@ Pornită, o cotă pusă cu unealta Cote, „Păstrează” sau „Păstrează un
 pleacă oricum, deci nimic nu rămâne ales. Nimic în document.
 
 Probele: `test/unit/cote.setari.test.ts` (setarea) și `test/e2e/cote.alege.spec.ts` (4: pornită, oprită, în lanț, bifa).
-Otrăvurile: `test/otravuri/10.4z4.py`.
+Otrăvurile: `test/otravuri/10.4z4.py`, 6 / 6, din prima.
 
 ## Mărimea
 
