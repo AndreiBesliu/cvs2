@@ -186,7 +186,9 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - 12.12: **20.1↑f pornită** (cuvântul sesiunii principale, schema **v45**; v43 al frezelor, v44 al cotelor, unite în
   ordine: dacă 20.1↑f e gata înaintea lui v44, schimbul numerelor e mecanic, la raport). **20.1↑f-1 gata**: oracolul
   zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. **20.1↑f-2 gata**: zonele în lucrare (`src/cam/zonaRelief.ts`),
-  fără document; otrăvurile 18 / 18. Urmează f-3: documentul v45 (`zona` pe finisare și degroșare), nivelul din jur,
-  interfața (panoul, fișa exportului, zona pe planșă).
+  fără document; otrăvurile 18 / 18. **20.1↑f-3 gata**: `zona` în document (v43 pe ramură, v45 la unire: `DE_LA_ZONA`
+  în migrări, `CAMPURI_NOI_O[43]`, `schema: 43` în probe, rândul v43 din corpusul de aur), în lucrare
+  (`src/cam/zonaOperatie.ts`) și nivelul din jur; otrăvurile 20 / 20. Urmează f-4: interfața (panoul, fișa exportului,
+  zona pe planșă, manualul).
   Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
   doilea își aduce `main` întâi.

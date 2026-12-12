@@ -20693,3 +20693,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - `src/cam/zonaRelief.ts` (pur): locul permis exact pe fiecare linie (par-impar, capsulele), bucățile, silueta celulelor;
   legat în finisare și degroșare (`zona`). Fără document încă (v45 vine cu interfața).
 - Probele, pe hârtie și judecate de oracolul zonelor (10); otrăvurile `20.1f-2.py` 18 / 18.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-3, zona în document și în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** același cuvânt al sesiunii principale pentru 20.1↑f („ai cuvântul meu, cu numărul de schemă v45. Oracolul
+întâi.”), după 20.1↑f-2.
+
+**Started:** 12.12 10:00. **Completed:** 12.12.
+
+- Documentul v43 pe ramură (v45 la unire, schimbul mecanic): câmpul `zona` (ușa, migrarea, oracolul documentului, cazurile
+  ZN / ZC, `document.v43.oracol.test.ts`, corpusul de aur).
+- `src/cam/zonaOperatie.ts` (pur): zona din document în forma lucrării; nivelul din jur în câmp; refuzurile cu motiv.
+- Probele (11), cu programul unei semisfere judecat de oracolul zonelor; otrăvurile `20.1f-3.py` 20 / 20.

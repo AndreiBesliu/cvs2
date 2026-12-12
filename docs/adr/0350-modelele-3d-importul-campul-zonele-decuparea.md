@@ -586,6 +586,25 @@ la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpu
 - **Ușa** judecă forma câmpului (felul, valorile cerute de fel, marginile); lucrarea judecă restul (nodurile, felul operației,
   silueta pe mai multe elemente).
 
+## Implementarea (20.1↑f-3)
+
+- **Documentul:** pe ramură, **v43** (`VERSIUNE_SCHEMA`, constanta `DE_LA_ZONA = 42` în `src/model/migrari.ts`): la unire
+  devine v45, după v43 al frezelor și v44 al cotelor, prin schimbul mecanic (migrarea, `CAMPURI_NOI_O`, `schema: N` din probe,
+  rândul din corpusul de aur). `SchemaZona` (`src/model/schemaDocument.ts`) judecă forma; migrarea v42 → v43 refuză un v42 care
+  are deja `zona`. Oracolul documentului are partea v43 (`problemeZonaV43O`), cazurile pe hârtie ZN / ZC și proba ușii
+  (`document.v43.oracol.test.ts`); corpusul de aur, finisarea vazei din v40 cu zona `contur` la 2 mm și nivelul 3.
+- **Lucrarea:** `zonaOperatiei` (`src/cam/zonaOperatie.ts`, pură) face forma din 20.1↑f-2: dreptunghiul, cu laturile rotite
+  în jurul colțului (x, y), prin matricea piesei (`FinisareFoaie.matricePiesa`: a instanței după a rădăcinii); vectorii, prin
+  `conturDeTaiat` și `poligon` (arcele sub 0,001 mm), doar contururi închise ale piesei (`FinisareFoaie.vectoriZona`); conturul,
+  silueta grilei (`inelePeCelule` pe celulele pline, `reliefElement` dă acum și `gol`), în lume, cu lărgirea `distanta`.
+  `cuNivelulDinJur` pune −nivel (sau 0, la `fata`) pe celulele goale, înaintea cotelor, deci și în planurile bazinului.
+- **Refuzurile:** zona pe alt fel de operație (`refuzFinisareSiBila`), un nod al zonei lipsă din piesă, o cale deschisă sau un
+  model printre vectori, silueta pe mai multe elemente; fiecare cu motivul lui.
+- **Probele:** `zonaOperatie.test.ts`: pe hârtie (dreptunghiul rotit și mutat, cercul aplatizat, silueta mutată, nivelul) și
+  programul unei semisfere, judecat de oracolul zonelor din 20.1↑f-1 (`judecaZona`, `judecaNivelul`) pe mutările exportate,
+  cu martorii (fără zonă și fără nivel, oracolul găsește). Fără zonă, programul de azi, octet cu octet.
+- **Fără interfață încă:** panoul, fișa exportului și zona pe planșă vin în 20.1↑f-4.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
