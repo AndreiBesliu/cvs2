@@ -155,7 +155,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   // Filtrele pe plan, cu numărul fiecăruia; unul care ascunde contul ales mută alegerea pe primul arătat, fără s-o mute înapoi.
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Probă (1)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Abonament (0)', 'Probă (1)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
   await expect(filtru(page, 'toate')).toHaveAttribute('aria-pressed', 'true');
   await filtru(page, 'proba').click();
   expect(await aratate(page)).toEqual(['ana@exemplu.ro']);
@@ -173,7 +173,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   // Căutarea în conturile încărcate: după adresă sau nume, fără majuscule; numerele filtrelor o urmează.
   await page.locator('[data-util="cauta"]').fill('BOB');
   expect(await aratate(page)).toEqual(['bob@exemplu.ro']);
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (1)', 'Probă (0)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (1)', 'Abonament (0)', 'Probă (0)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
   await expect(page.locator('[data-util="numar"]')).toHaveText('2');
   await page.locator('[data-util="cauta"]').fill('nimeni');
   await expect(page.locator('[data-util="gol-filtru"]')).toBeVisible();
@@ -222,7 +222,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(await actiuniAudit()).toEqual(['conturi.creeaza', 'conturi.dezactiveaza', 'conturi.gratuit', 'conturi.nume', 'conturi.proba', 'conturi.reactiveaza']);
   // Istoricul Anei, cel mai nou întâi: reactivat (gratuit), dezactivat, gratuit, deschiderea contului (proba).
   await expect.poll(() => pasi(page), LENT).toEqual(['gratuit', 'dezactivat', 'gratuit', 'proba']);
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Probă (1)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Abonament (0)', 'Probă (1)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
 
   // Planul lui Bob se schimbă pe server (alt om din personal) cât lista îl arată pe cel vechi: cererea e refuzată.
   await scrie('conturi/bob', { schema: 1, email: 'bob@exemplu.ro', nume: 'BOB', creatLa: new Date(acum - ZI), plan: 'gratuit', probaPana: new Date(pana) });
@@ -240,6 +240,53 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(panou2.y, 'panoul e sub tabel').toBeGreaterThanOrEqual(tabel2.y + tabel2.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(erori).toEqual([]);
+});
+
+test('abonamentele (ADR 0400 §G 22, felia 29.A↑f-5): planul „Abonament” cât dreptul serverului ține, cu nivelul și starea pe rând; filtrul lui; abonamentul contului ales, și încheiat', async ({ page }) => {
+  const acum = Date.now();
+  const cap = ['desen', 'cam', 'export-gcode', 'export-vectori', 'masina'];
+  const abonat = async (uid: string, creatLa: number, abonament: Record<string, unknown> | null, drept: Record<string, unknown>): Promise<void> => {
+    await scrie(`conturi/${uid}`, {
+      schema: 1, email: `${uid}@exemplu.ro`, nume: uid.toUpperCase(), creatLa: new Date(creatLa), ultimaLogare: new Date(creatLa),
+      plan: 'gratuit', probaPana: new Date(creatLa + 14 * ZI), ...(abonament === null ? {} : { abonament }), drept,
+    });
+  };
+  const ab = (d: Record<string, unknown>) => ({ nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: acum - 10 * ZI, perioadaPana: acum + 20 * ZI, anulatLaCapat: false, ...d });
+  const dreptAb = (pana: number) => ({ plan: 'abonament', capabilitati: cap, pana, calculatLa: acum - ZI, zileOffline: 7, nivel: 'pro' });
+  const gratuit = { plan: 'gratuit', capabilitati: cap, pana: null, calculatLa: acum - ZI, zileOffline: 7 };
+  // Cele mai noi întâi: Cora (încheiat), Bob (plata eșuată, încă în grație), Ana (activ, anual).
+  await abonat('ana', acum - 3 * ZI, ab({ perioada: 'an' }), dreptAb(acum + 21 * ZI));
+  await abonat('bob', acum - 2 * ZI, ab({ stare: 'past_due' }), dreptAb(acum + ZI));
+  // Dreptul ținut e încă cel de abonament, dar capătul lui a trecut: fără drept acum.
+  await abonat('cora', acum - ZI, ab({ stare: 'canceled', perioadaPana: acum - 5 * ZI }), dreptAb(acum - 4 * ZI));
+  await deschide(page);
+  await puneRolul(page, await intraCuGoogle(page), 'owner');
+  await page.locator('[data-fila="utilizatori"]').click();
+  await expect(page.locator('tr[data-cont]')).toHaveCount(3, LENT);
+
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (3)', 'Abonament (2)', 'Probă (0)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="plan"]')).toHaveText('Abonament');
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="nivel"]')).toHaveText(' · pro');
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="drept"]')).toHaveText(/^activ, până la \S/);
+  await expect(rand(page, 'bob@exemplu.ro').locator('[data-util="drept"]')).toHaveAttribute('data-stare', 'esuat');
+  await expect(rand(page, 'bob@exemplu.ro').locator('[data-util="drept"]')).toHaveText(/^plata eșuată, până la \S/);
+  // Cora: abonamentul s-a încheiat, deci planul ei ținut; fără nivel pe rând.
+  await expect(rand(page, 'cora@exemplu.ro').locator('[data-util="plan"]')).toHaveText('Gratuit');
+  await expect(rand(page, 'cora@exemplu.ro').locator('[data-util="nivel"]')).toHaveCount(0);
+
+  await filtru(page, 'abonament').click();
+  expect(await aratate(page)).toEqual(['bob@exemplu.ro', 'ana@exemplu.ro']);
+  await alege(page, 'ana@exemplu.ro');
+  const a = detaliu(page).locator('[data-util="abonament"]');
+  await expect(a.locator('[data-util="ab-nivel"]')).toHaveText('Nivelul pro, plătit anual · activ');
+  await expect(a.locator('[data-util="ab-perioada"]')).toHaveText(/^Perioada curentă: \S+ – \S+$/);
+  await expect(a.locator('[data-util="ab-drept"]')).toContainText('Dreptul, după server: nivelul pro, până la ');
+
+  await filtru(page, 'toate').click();
+  await alege(page, 'cora@exemplu.ro');
+  await expect(detaliu(page).locator('[data-util="ab-stare"]')).toHaveText('încheiat');
+  await expect(detaliu(page).locator('[data-util="ab-fara-drept"]')).toHaveText('Nu dă drept acum: contul are planul lui.');
+  await expect(detaliu(page).locator('[data-util="ab-drept"]')).toHaveCount(0);
 });
 
 test('setările: implicitele până la prima salvare; valorile din margini se salvează pe server, cu auditul; în afara lor, nu', async ({ page }) => {

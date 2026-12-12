@@ -58,8 +58,18 @@ async function intraCuRolul(page: Page, rol: string): Promise<void> {
 }
 
 
-/** Ziua cu `n` zile în urmă, în fusul României (ca jobul). */
-const zi = (n: number): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(Date.now() - n * 86_400_000));
+/** Ziua de azi, în fusul României (ca jobul), la clipa dată. */
+const ziua = (t: number): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(t));
+/**
+ * Ziua cu `n` zile în urmă, din calendar, nu în ore (recenzia 48081483086): `Date.now() − n · 24 h`, formatat în ora României,
+ * ieșea după trecerea la ora de iarnă cu o zi mai târziu (pe 10.11, la 23:30, `zi(31)` dădea 11.10, deci nicio zi de comparat).
+ */
+function zi(n: number, azi = ziua(Date.now())): string {
+  const [a, l, d] = azi.split('-').map(Number);
+  return new Date(Date.UTC(a ?? 0, (l ?? 1) - 1, (d ?? 1) - n)).toISOString().slice(0, 10);
+}
+/** O noapte din fereastra în care proba veche cădea: 10.11.2026, 23:30 în ora României (21:30 UTC). */
+const NOAPTE = Date.UTC(2026, 10, 10, 21, 30);
 const nivelGol = { activi: 0, inProba: 0, esuate: 0, anulateLaCapat: 0, lunar: 0, anual: 0, mrr: 0 };
 async function sume(z: string, d: Record<string, unknown>): Promise<void> {
   await scrie(`venituriZi/${z}`, {
@@ -70,9 +80,13 @@ async function sume(z: string, d: Record<string, unknown>): Promise<void> {
 
 test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zile, nivelurile, „MOD DE TEST”', async ({ page }) => {
   test.setTimeout(90_000);
+  // Ceasul paginii, fixat în noaptea de după ora de iarnă în care zilele socotite în ore ieșeau greșit; zilele, din același ceas.
+  await page.clock.setFixedTime(NOAPTE);
+  const azi = ziua(NOAPTE);
+  expect(azi).toBe('2026-11-10');
   // Ieri (ultima zi bună): 2 Pro lunare (19,99) + 1 Hobby anual (99,99): MRR 3998 + 833 = 4831, 3 plătitori, ARPU 1610; Atelier
   // fără plătitori. Ordinea cheilor hărții nu e garantată: ordinea catalogului e scrisă de job.
-  await sume(zi(1), {
+  await sume(zi(1, azi), {
     mrr: 4831, arpu: 1610, platitori: 3, inProba: 2, esuate: 1, anulateLaCapat: 1, incheiate: 4, necunoscute: 1,
     // Cheile scrise în altă ordine decât a catalogului (și decât a numelor): fila le așază după `ordineNiveluri`.
     peNivel: {
@@ -84,10 +98,10 @@ test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zil
     ordineNiveluri: ['hobby', 'pro', 'atelier'],
   });
   // Acum 31 de zile: un singur Pro.
-  await sume(zi(31), { mrr: 1999, arpu: 1999, platitori: 1, peNivel: { pro: { ...nivelGol, activi: 1, lunar: 1, mrr: 1999 } } });
+  await sume(zi(31, azi), { mrr: 1999, arpu: 1999, platitori: 1, peNivel: { pro: { ...nivelGol, activi: 1, lunar: 1, mrr: 1999 } } });
   // Azi, o zi cu o cifră stricată: nu e socotită, deci ultima zi rămâne ieri (recenzia 48051556799: proba pe ziua care contează).
   // Întreagă, cu o singură cifră stricată: citită, ar fi ultima zi.
-  await sume(zi(0), { mrr: 'mult', arpu: 1, platitori: 1 });
+  await sume(zi(0, azi), { mrr: 'mult', arpu: 1, platitori: 1 });
 
   await intraCuRolul(page, 'owner');
   await page.locator('[data-fila="venituri"]').first().click();
@@ -95,8 +109,8 @@ test('owner-ul: cifrele zilei celei mai noi, diferența față de acum 30 de zil
   await expect(page.locator('[data-ven="mod-test"]')).toHaveText('MOD DE TEST');
   await expect(page.locator('[data-ven="stripe"]')).toHaveAttribute('href', /dashboard\.stripe\.com\/test/);
   await expect(page.locator('[data-ven-cifra="mrr"] dd')).toContainText('48,31 €');
-  await expect(page.locator('[data-ven="dif-mrr"]')).toHaveText(`+28,32 € față de ${zi(31)}`);
-  await expect(page.locator('[data-ven="dif-platitori"]')).toHaveText(`+2 față de ${zi(31)}`);
+  await expect(page.locator('[data-ven="dif-mrr"]')).toHaveText(`+28,32 € față de ${zi(31, azi)}`);
+  await expect(page.locator('[data-ven="dif-platitori"]')).toHaveText(`+2 față de ${zi(31, azi)}`);
   await expect(page.locator('[data-ven-cifra="arpu"] dd')).toHaveText('16,10 €');
   await expect(page.locator('[data-ven-cifra="proba"] dd')).toHaveText('2');
   await expect(page.locator('[data-ven-cifra="esuate"] dd')).toHaveText('1');

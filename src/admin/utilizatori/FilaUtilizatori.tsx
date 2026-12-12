@@ -13,7 +13,7 @@ import { useNumeActiuni } from '../pasi/Pasi.tsx';
 import { Activitatea } from './Activitatea.tsx';
 import { Disocierea } from './Disocierea.tsx';
 import { contDin, planAfisat, PLAFON_LISTA_CONTURI, type ContClient } from './date.ts';
-import { cautaConturi, dreptScurt, FILTRE_PLAN, istoricPlan, numarPePlan, pePlan, type FiltruPlan, type PasPlan } from './vedere.ts';
+import { cautaConturi, dreptScurt, FILTRE_PLAN, istoricPlan, numarPePlan, pePlan, stareAbonament, type DreptScurt, type FiltruPlan, type PasPlan } from './vedere.ts';
 import '../personal/personal.css';
 import './utilizatori.css';
 
@@ -147,11 +147,11 @@ export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateA
                           return (
                             <tr key={c.uid} data-cont={c.email ?? c.uid} data-uid={c.uid} data-plan={plan} data-ales={c.uid === alesAcum} onClick={() => { alege(c.uid); }}>
                               <td><button type="button" aria-current={c.uid === alesAcum ? 'true' : undefined} data-util="alege">{c.email ?? c.uid}</button></td>
-                              <td><span className="util-plan" data-plan={plan} data-util="plan">{t(`admin.util.plan.${plan}`)}</span></td>
-                              <td className="admin-slab" data-util="drept">
-                                {d === null ? '—' : d.fel === 'nelimitat' ? t('admin.util.drept.nelimitat')
-                                  : d.fel === 'zile' ? t('admin.util.drept.zile', { n: d.n }) : t('admin.util.drept.din', { data: ziScurta(d.data, limba) })}
+                              <td>
+                                <span className="util-plan" data-plan={plan} data-util="plan">{t(`admin.util.plan.${plan}`)}</span>
+                                {d?.fel === 'abonament' ? <span className="admin-slab" data-util="nivel"> · {d.nivel}</span> : null}
                               </td>
+                              <td className="admin-slab" data-util="drept" data-stare={d?.fel === 'abonament' ? d.stare ?? 'necunoscut' : undefined}>{textDrept(d, limba)}</td>
                               <td className="admin-slab">{ziScurta(c.creatLa, limba)}</td>
                             </tr>
                           );
@@ -169,6 +169,17 @@ export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateA
       {conturi.length >= PLAFON_LISTA_CONTURI ? <p className="admin-slab" data-util="plafon">{t('admin.util.plafon', { n: PLAFON_LISTA_CONTURI })}</p> : null}
     </div>
   );
+}
+
+/** Dreptul pe scurt, din coloana lui (la abonament: starea și capătul dreptului). */
+function textDrept(d: DreptScurt, limba: string): string {
+  if (d === null) return '—';
+  switch (d.fel) {
+    case 'nelimitat': return t('admin.util.drept.nelimitat');
+    case 'zile': return t('admin.util.drept.zile', { n: d.n });
+    case 'din': return t('admin.util.drept.din', { data: ziScurta(d.data, limba) });
+    case 'abonament': return t('admin.util.drept.abonament', { stare: t(`admin.util.ab.stare.${d.stare ?? 'necunoscut'}`), data: ziScurta(d.pana, limba) });
+  }
 }
 
 function textPlan(c: ContClient, plan: Plan, acum: number, limba: string): string {
@@ -196,6 +207,7 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
         {' · '}{t('admin.util.ultima', { data: dataScurta(c.ultimaLogare, limba) })}
         {c.personal ? ` · ${t('admin.util.personal-tinut', { plan: c.plan ? t(`admin.util.plan.${c.plan}`) : '?' })}` : ''}
       </p>
+      <AbonamentCont c={c} acum={acum} limba={limba} />
       {poateAdministra ? (
         <>
           <h4>{t('admin.util.schimba')}</h4>
@@ -207,6 +219,36 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
       {activitate ? <Activitatea con={con} uid={c.uid} nume={activitate} limba={limba} /> : null}
       {poateAdministra ? <Disocierea con={con} uid={c.uid} disociatLa={c.disociatLa} limba={limba} faraAppCheck={faraAppCheck} dupa={reciteste} /> : null}
     </section>
+  );
+}
+
+/**
+ * Abonamentul contului ales (ADR 0400 §G 22, felia 29.A↑f-5): cel ținut de webhook (nivelul, perioada, starea, perioada
+ * curentă) și dreptul pe care l-a calculat serverul din el; un abonament încheiat se arată și el, fără drept.
+ */
+function AbonamentCont({ c, acum, limba }: { readonly c: ContClient; readonly acum: number; readonly limba: string }): ReactElement | null {
+  const a = c.abonament;
+  const d = c.dreptAbonament !== null && acum < c.dreptAbonament.pana ? c.dreptAbonament : null;
+  if (a === null && d === null) return null;
+  return (
+    <div data-util="abonament">
+      <h4>{t('admin.util.ab.titlu')}</h4>
+      {a === null ? null : (
+        <>
+          <p data-util="ab-nivel">
+            {t('admin.util.ab.nivel', { nivel: a.nivel, perioada: t(`admin.util.ab.perioada.${a.perioada}`) })}
+            {' · '}<span data-util="ab-stare" data-stare={stareAbonament(a)}>{t(`admin.util.ab.stare.${stareAbonament(a)}`)}</span>
+          </p>
+          <p className="admin-slab" data-util="ab-perioada">{t('admin.util.ab.curenta', { de: ziScurta(new Date(a.perioadaDe), limba), pana: ziScurta(new Date(a.perioadaPana), limba) })}</p>
+        </>
+      )}
+      {d === null ? <p className="admin-slab" data-util="ab-fara-drept">{t('admin.util.ab.fara-drept')}</p> : (
+        <>
+          <p className="admin-slab" data-util="ab-drept">{t('admin.util.ab.drept', { nivel: d.nivel, data: dataScurta(new Date(d.pana), limba) })}</p>
+          {a !== null && a.nivel !== d.nivel ? <p className="admin-slab" data-util="ab-nivel-diferit">{t('admin.util.ab.nivel-diferit', { nivel: d.nivel })}</p> : null}
+        </>
+      )}
+    </div>
   );
 }
 
