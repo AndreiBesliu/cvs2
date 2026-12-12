@@ -118,6 +118,11 @@ export function nepotrivireDegrosare(doc: Document, indexFoaie = 0): string | nu
       if (vd?.planZero !== vf?.planZero) {
         return `${unde}: degroșarea are planul zero (${pz(vd?.planZero)}) altfel decât finisarea ${cu} a aceluiași relief (${pz(vf?.planZero)}): adaosul ar sta deasupra altui model`;
       }
+      // Podeaua (felia 19.1↑l): la planul zero pe una și scrisă pe cealaltă, adaosul degroșării ar sta deasupra altei podele.
+      const pd = (x: unknown): string => (x === 'plan-zero' ? 'la planul zero' : 'scrisă');
+      if (vd?.['podea'] !== vf?.['podea']) {
+        return `${unde}: degroșarea are podeaua ${pd(vd?.['podea'])}, iar finisarea ${cu} a aceluiași relief ${pd(vf?.['podea'])}: adaosul ar sta deasupra altei podele`;
+      }
       if (vd?.margine === 'trece' && vf?.margine !== 'trece') {
         return `${unde}: degroșarea trece de marginea reliefului, iar finisarea ${cu} păstrează peretele: degroșarea l-ar scoate`;
       }

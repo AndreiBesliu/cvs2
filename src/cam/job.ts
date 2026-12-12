@@ -10,7 +10,7 @@ import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
-import { reliefElement } from './reliefElement.ts';
+import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';
 import {
   degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
   type FrezaFinisare, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
@@ -231,18 +231,22 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
   const felul = o.tip === 'degrosare' ? 'degroșarea' : 'finisarea';
   if (!fin) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are valorile ei` };
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
-  const reliefuri: ReliefCam[] = [];
+  const reliefuri: ReliefCam[] = [], grile: { z: ArrayLike<number>; dz: number }[] = [];
   for (const r of f.reliefuri) {
     // Grila elementului (relieful sau modelul 3D), aceeași cu a feliilor laserului (`reliefElement.ts`).
     const g = reliefElement(r, fin.planZero, resurse);
     if (!g.ok) return g;
     reliefuri.push(g.r);
+    grile.push({ z: g.r.z, dz: g.dz });
   }
+  // Podeaua (felia 19.1↑l): la planul zero, din grile, dacă operația o cere; altfel adâncimea ei.
+  const adancime = podeaOperatiei(o, grile);
+  if (adancime === null) return { ok: false, motiv: `${f.piesa}/${o.id}: ${MOTIV_PODEA_LA_FATA}` };
   const D = o.scula.diametru;
   const rv = regimFrezei(o.scula, regim);
   const comune = {
     reliefuri, unghi: fin.unghi, margine: fin.margine === 'trece' ? 'trece' as const : 'perete' as const,
-    pasLateral: o.pasLateral, pas: o.pas, adancime: o.adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
+    pasLateral: o.pasLateral, pas: o.pas, adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
   };
   if (o.tip === 'degrosare') {
     // Freza plată (judecată de `refuzFinisareSiBila`, prin `motivFormaPeOperatie`); adaosul, din document.
@@ -264,12 +268,15 @@ export type CoteRelief = ReadonlyMap<string, readonly Float64Array[]>;
  * Z (planul zero sub față, sau vârful compusului la față), în lume, cu celula scalată; apoi `finisareRelief` sau
  * `degrosareRelief`, cu cotele date, dacă sunt.
  */
-function programRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[]): ReturnType<typeof finisareRelief> {
+function programRelief(
+  f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[],
+): (ReturnType<typeof finisareRelief> & { readonly ok: false }) | (ReturnType<typeof finisareRelief> & { readonly ok: true; readonly adancime: number }) {
   const pr = parametriRelief(f, resurse, regim);
   if (!pr.ok) return pr;
   const cu = cote ? { cote } : {};
   const r = pr.fel === 'degrosare' ? degrosareRelief({ ...pr.p, ...cu }) : finisareRelief({ ...pr.p, ...cu });
-  return r.ok ? r : { ok: false, motiv: `${f.reliefuri[0]?.idLume ?? `${f.piesa}/${f.operatie.id}`}: ${r.motiv}` };
+  // Adâncimea folosită (podeaua, felia 19.1↑l), pentru eticheta programului.
+  return r.ok ? { ...r, adancime: pr.p.adancime } : { ok: false, motiv: `${f.reliefuri[0]?.idLume ?? `${f.piesa}/${f.operatie.id}`}: ${r.motiv}` };
 }
 
 /**
@@ -892,8 +899,8 @@ export function programDinDocument(
       miscari.push({
         tip: 'eticheta',
         text: f.operatie.tip === 'degrosare'
-          ? `${id}: degroșarea reliefului, ${f.operatie.adancime} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
-          : `${id}: finisarea reliefului, ${f.operatie.adancime} mm, pasul lateral ${pasL} mm`,
+          ? `${id}: degroșarea reliefului, ${r.adancime} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
+          : `${id}: finisarea reliefului, ${r.adancime} mm, pasul lateral ${pasL} mm`,
         element: id, operatie: `${f.piesa}/${f.operatie.id}`,
       });
       for (const m of r.miscari) miscari.push(m);
