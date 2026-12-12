@@ -46,7 +46,8 @@ test('operațiile rolului: o finisare pe toate reliefurile, cu bila, 10 % pas la
   assert.deepEqual(o.scula.forma, { tip: 'bila' });
   assert.equal(o.scula.diametru, 6);
   assert.equal(o.pasLateral, 0.6);
-  assert.deepEqual(o.finisare, { unghi: 0 });
+  // Podeaua la planul zero (felia 19.1↑l, placa 19, răspunsul „a”); adâncimea rămâne foaia, marginea de jos.
+  assert.deepEqual(o.finisare, { unghi: 0, podea: 'plan-zero' });
   assert.equal(o.adancime, 18);
   assert.equal(o.latura, 'pe-linie');
   assert.ok(operatieInMargini(o));
