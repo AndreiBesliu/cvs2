@@ -20926,3 +20926,15 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor); pe emulatoare (setările,
   proiectele unui cont); cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota).
   **Otrăvurile** (`test/otravuri/15.C-e4.py`): 21 / 21.
+
+## 2026-12-13 — Felia 15.C↑e-5: proiectele în cont, telefonul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 02:00. **Completed:** 13.12, 03:15.
+
+- **Pornirea pe telefon**: cu contul deschis și o planșă goală, fereastra „Proiectele” se deschide la proiectele din cont.
+- **Doar de citit**: pe telefon, un proiect legat de cont nu se schimbă (modul `telefon-cont`, cu mesajul lui).
+- **„Trimite la mașină”** pe cartonașul proiectului filei, pe telefon; exportul se deschide printr-o funcție comună cu
+  `executa` (care nu rulează cât e deschisă o fereastră).
+- **Probele:** 2 unitare; cap-coadă pe emulatoare, un calculator și un telefon ale aceluiași cont, cu amprenta programului
+  comparată; vecinii, 107 / 107. **Otrăvurile** (`test/otravuri/15.C-e5.py`): 10 / 10.

@@ -4029,6 +4029,10 @@
       "ro": "Mărunțișurile recenziei lui 3.Ya + 3.Yb",
       "en": "The small points from the review of 3.Ya + 3.Yb"
     },
+    "89484f2e001d9a9f": {
+      "ro": "Proiectele în cont: telefonul",
+      "en": "Projects in the account: the phone"
+    },
     "8949677fbf53e5ae": {
       "ro": "Desenul foii active și foaia pe scurt pe fiecare proiect",
       "en": "The drawing of the active sheet and the sheet in short on each project"
@@ -6512,6 +6516,10 @@
     "dff5b7d3c0d98514": {
       "ro": "Raportorul de erori din client (ADR 0043): erorile jurnalului local pleacă spre `logClientError`, cu Firebase adus la prima eroare (pornirea 93,5 kB, partea raportorului 1,20 kB); plafoanele pe sesiune (20 / 3), stingerea (401 / 403 / plafon / import / App Check), tokenul cerut explicit cu termen, reîncercarea doar când cererea n-a ajuns; cheia App Check citită la publicare din înregistrarea ei; CSP-ul reCAPTCHA; doar mediul omului rămâne „doar local”. Workflow-uri: implementarea + 4 verificatori (25 de constatări), remedierile + reverificarea (6), integrarea; otrăvurile 31 / 31. **Pe test:** 200 cu token (grupul în `errorLogs`), 401 fără. Pauză peste noapte pe `wip/3.2-raportor`, unită prin squash.",
       "en": "The client error reporter (ADR 0043): the local log's errors go to `logClientError`, with Firebase loaded at the first error (startup 93.5 kB, the reporter's part 1.20 kB); per-session caps (20 / 3), switching off (401 / 403 / cap / import / App Check), the token requested explicitly with a deadline, retrying only when the request did not arrive; the App Check key read at publishing from its registration; the reCAPTCHA CSP; only the user's environment stays “local only”. Workflows: the implementation + 4 verifiers (25 findings), the fixes + the re-check (6), the integration; poisons 31 / 31. **On test:** 200 with a token (the group in `errorLogs`), 401 without. An overnight break on `wip/3.2-raportor`, merged by squash."
+    },
+    "e0205a293bd486f0": {
+      "ro": "**Proiectele în cont: telefonul** (fără mașină, fără schemă; ADR 0371 §5). Pe telefon (sub 40 rem), cu contul deschis, pornirea pe o planșă goală deschide fereastra „Proiectele” la proiectele din cont, cu focusul pe secțiunea lor; un proiect legat de cont e acolo **doar de citit** (modul `telefon-cont`, cu mesajul în bara de jos; schimbările, refuzate); pe cartonașul proiectului filei, **„Trimite la mașină”** deschide exportul cu butonul lui, apoi programul ajunge în Mașina, nepornit. Partea pură în `src/app/pornireTelefon.ts`. **Probele:** `test/unit/proiecte.telefon.test.ts` (2) și, pe emulatoare, un calculator și un telefon de 390 × 844 ale aceluiași cont: pornirea, aducerea, modul doar de citit (ștergerea refuzată), „Trimite la mașină”, cu amprenta programului aceeași ca pe calculator; vecinii (proiectele, modul doar de citit, exportul, „Trimite la mașină” din Atelier), 107 / 107. **Otrăvurile:** `15.C-e5.py`, 10 / 10 (2 pure, 8 pe emulatoare).",
+      "en": "**Projects in the account: the phone** (no machine, no schema; ADR 0371 §5). On a phone (under 40 rem), with the account open, starting on an empty sheet opens the “Projects” window at the projects in the account, with the focus on their section; a project linked to the account is **read-only** there (the `telefon-cont` mode, with its message in the bottom bar; changes are refused); on the card of the tab’s project, **“Send to machine”** opens the export with its button, then the program reaches the Machine window, not started. The pure part in `src/app/pornireTelefon.ts`. **Tests:** `test/unit/proiecte.telefon.test.ts` (2) and, on emulators, a computer and a 390 × 844 phone of the same account: startup, bringing, read-only mode (delete refused), “Send to machine”, with the program’s fingerprint the same as on the computer; the neighbours (projects, read-only mode, export, Atelier’s “Send to machine”), 107 / 107. **Poisons:** `15.C-e5.py`, 10 / 10 (2 pure, 8 on emulators)."
     },
     "e0493dfc8a8a9bd0": {
       "ro": "Intrările cu rampă",

@@ -279,3 +279,23 @@ confidențialitate (§4). Probele: `test/unit/proiecte.cont.test.ts`, `test/unit
 
 Rămân: telefonul (e-5) și salvarea singură (e-6).
 
+## Implementarea (15.C↑e-5, 13.12.2026)
+
+Telefonul (§5): partea pură în `src/app/pornireTelefon.ts` (mică, fără importuri: stă în pornire), legătura în `App.tsx`
+și în fereastra „Proiectele”. Probele: `test/unit/proiecte.telefon.test.ts` și, cap-coadă, pe emulatoare, „pe telefon: …”
+din `test/e2e-emulator/proiecte.emulator.spec.ts` (un calculator și un telefon de 390 × 844 ale aceluiași cont).
+
+- **Telefonul** e lățimea de sub 40 rem (ADR 0132 §10), citită la pornire.
+- **La pornire**, pe telefon, cu contul deschis (cu dreptul lui) și o planșă goală (nicio instanță pe nicio foaie), fereastra
+  „Proiectele” se deschide singură, cu secțiunea proiectelor din cont în vedere și cu focusul pe titlul ei. O singură
+  dată: un cont deschis mai târziu nu o deschide; pe o planșă plină, aplicația pornește cum pornea.
+- **Doar de citit**: pe telefon, un proiect legat de cont deschide fila în modul `telefon-cont` (nu scrie, nici când devine
+  scriitor), cu mesajul lui în bara de jos; orice schimbare e refuzată, deci proiectul nu poate ajunge mai nou decât cel din
+  cont. Legătura vine din înregistrarea proiectului (`legaturaContului`), adusă după prima randare.
+- **„Trimite la mașină”** stă, pe telefon, pe cartonașul proiectului filei: fereastra se închide și se deschide exportul cu
+  butonul lui (`deschideExportul`, comun cu `executa`), apoi programul ajunge în Mașina, nepornit. Programul e același, octet
+  cu octet, cu cel exportat pe calculator: proba compară amprentele SHA-256.
+- Calculul rămâne pe telefon (întrebarea 5, a); programele gata făcute în cont (b) nu se fac acum.
+
+Rămâne: salvarea singură în cont (e-6, întrebarea 1, doar dacă o cere owner-ul).
+

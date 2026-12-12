@@ -3313,6 +3313,10 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
     that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
     the browser stays: saved to the account again, it becomes version 1 there.
   - How much space each account has for projects is set by the operator (500 MB by default).
+  - **On a phone**, with your account open, the app starts with the projects in your account (if the sheet is empty). A
+    project brought from the account is read-only there (you change it on a computer), and **Send to machine**, on its
+    card, computes the program and takes it to the Machine window, where you connect over WiFi and start. The program is
+    the same as on the computer.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
