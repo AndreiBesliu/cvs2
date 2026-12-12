@@ -2544,7 +2544,8 @@ cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once pic
 the diameter, the shape, the step-down and, for a pocket, the stepover; **Export** writes it to the project with its working
 values (spindle speed, feed, plunge) and its cutting length. A diameter or shape changed by hand makes it **Entered by hand**:
 the project no longer records that it came from the library. You can change the T number without losing it. On a sheet with
-a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”); a
+a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”). With
+**All sheets**, each row takes the set of its own sheet: on a beech sheet, the values for beech, whichever sheet is active. A
 material changed after the choice does not change the bit by itself: the “changed in the library” note shows the difference,
 with **Take the new values**.
 

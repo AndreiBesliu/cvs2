@@ -20660,3 +20660,15 @@ vigoare).
 - **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia frezelor: 16.A↑g-4, setul pe material, pe foaia fiecărui rând (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „pornește 16.A↑g-4 pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`. E o greșeală
+adevărată: un rând de pe fag primește turația și avansul pentru MDF.” (owner-ul, în aceeași zi: „Poti sa pornesti toate
+sesiunile eventual cu ce recomandari au ele”).
+**Started:** 12.12, 10:50. **Completed:** 12.12, 11:40.
+
+- Rândurile ferestrei exportului poartă eticheta foii lor (`material`); `bibliotecaPeMaterial` (o dată pe etichetă), iar
+  listele, nota, „Pe toate (N)” și „Ia valorile noi” pe toate se socotesc pe materialul rândului.
+- Probele întâi: `freza.materialFoi.test.ts` (5), `freze.material.foi.spec.ts` (3; prima, căzută pe codul de dinainte).
+- Otrăvurile `16.A-g4.py`, 14 / 14 și martorul; cinci ancore vechi mutate și prinse din nou. Totalul +0,2 kB.

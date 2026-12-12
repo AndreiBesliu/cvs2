@@ -2452,8 +2452,9 @@ dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă
 pasul pe trecere și, la buzunar, pasul lateral; **Exportă** o scrie în proiect cu valorile ei de lucru (turația, avansul,
 plonjarea) și cu tăișul. Un diametru sau o formă schimbate de mână o fac **Scrisă de mână**: proiectul nu mai ține că e din
 bibliotecă. Numărul T îl poți schimba fără să o pierzi. Pe o foaie cu material, lista dă valorile setului potrivit al frezei
-(„Cu valorile pentru „MDF”, materialul foii.”); un material schimbat după alegere nu schimbă freza singur: nota „s-a schimbat
-în bibliotecă” arată diferența, cu **Ia valorile noi**.
+(„Cu valorile pentru „MDF”, materialul foii.”). Cu **Toate foile**, fiecare rând ia setul foii lui: pe o foaie de fag, valorile
+pentru fag, oricare ar fi foaia activă. Un material schimbat după alegere nu schimbă freza singur: nota „s-a schimbat în
+bibliotecă” arată diferența, cu **Ia valorile noi**.
 
 O freză **Scrisă de mână** are în grupul Freza, chiar sub lista **Din frezele mele**, un rând strâns care spune cu ce turație,
 avans și plonjare taie (de pildă „Turația, avansul și plonjarea: ale lucrării (18.000 rot/min, 1.000 și 300 mm/min)”). Desfăcut cu

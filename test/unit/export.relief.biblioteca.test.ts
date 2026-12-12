@@ -124,9 +124,9 @@ test('nota bibliotecii pe rândul reliefului: schimbată, ștearsă, la zi, recu
   assert.equal(locFrezaRelief({ ...d, formaScula: 'bila' }).forma, undefined);
   // „Pe toate (N)”: rândurile reliefului cu aceeași freză din bibliotecă, diferite de ea.
   const randuri = { a: ales, b: { ...ales, numarScula: '8' }, c: r };
-  assert.equal(reliefCuAceeasiFreza(randuri, [nou], 'b8'), 2);
-  assert.equal(reliefCuAceeasiFreza(randuri, [BILA8], 'b8'), 0);
-  assert.equal(reliefCuAceeasiFreza(randuri, null, 'b8'), 0);
+  assert.equal(reliefCuAceeasiFreza(randuri, () => [nou], 'b8'), 2);
+  assert.equal(reliefCuAceeasiFreza(randuri, () => [BILA8], 'b8'), 0);
+  assert.equal(reliefCuAceeasiFreza(randuri, () => null, 'b8'), 0);
 });
 
 test('„Pune-o înapoi în bibliotecă” din rândul reliefului: copia (T, Ø, forma, valorile, pașii), apoi rândurile cu aceeași copie', () => {
@@ -246,7 +246,7 @@ test('profilul desenat (v32, pe rândul exportului din 16.A↑f-3) nu ajunge pe 
   // Nota rândului reliefului (`stareOrigineRelief`, citită de fișă) și „Pe toate (N)” o citesc singure, din biblioteca întreagă.
   assert.deepEqual(stareOrigineRelief(r, [PROFIL6, BILA8]), { fel: 'stearsa' });
   assert.equal(stareOrigine(locFrezaRelief(r), [PROFIL6, BILA8])?.fel, 'schimbata');
-  assert.equal(reliefCuAceeasiFreza({ [fin.cheie]: r }, [PROFIL6], 'pr6'), 0);
+  assert.equal(reliefCuAceeasiFreza({ [fin.cheie]: r }, () => [PROFIL6], 'pr6'), 0);
   // Fără profiluri, aceeași notă ca până acum.
   const ales = { ...randRelief(fin, ro), ...cuFrezaAleasaRelief(randRelief(fin, ro), BILA8, 7, ro) };
   assert.deepEqual(stareOrigineRelief(ales, [PROFIL6, BILA8]), { fel: 'la-zi' });
