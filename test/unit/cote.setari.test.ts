@@ -18,7 +18,7 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
     cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
     linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
     raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-    comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false },
+    comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
     lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
     masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
     export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
@@ -34,7 +34,7 @@ test('citite înapoi exact, cu versiunea în text', () => {
     cifre: { unitate: 'inch', zecimale: 4, zerouri: 'pastrate', pas: 0.25, separator: 'punct', cuUnitate: true, inaltime: 5, ecran: 20, loc: 'in-linie', fractie: 64 },
     linii: { capete: 'oblica', marime: 3, extensii: false, gol: 0, depasire: 5, distanta: 25 },
     raza: { prefixR: 'r=', prefixD: '', unghiuri: 'gms', zecimaleUnghi: 0, linia: 'afara' },
-    comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800', note: true, gauri: true },
+    comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800', note: true, gauri: true, alege: true },
     lipire: { felurile: { varf: true, mijloc: false, centru: true, cadran: false, cutie: true, foaie: false, grila: true }, toleranta: 12.5, contur: 'mereu' },
     masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true, vii: false, pragVii: 120 },
     export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text' },
@@ -52,7 +52,7 @@ test('un câmp greșit ia implicitul lui; celelalte rămân', () => {
     lipire: { felurile: { varf: false, mijloc: 1 }, toleranta: 3, contur: 'uneori' },
     masurare: { distanta: false, cursor: null, pragVii: 5 },
   }));
-  assert.deepEqual(r.comportament, { legate: true, pornire: 'automata', dupa: 'selectie', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false });
+  assert.deepEqual(r.comportament, { legate: true, pornire: 'automata', dupa: 'selectie', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false });
   assert.equal(r.lipire.felurile.varf, false);
   assert.equal(r.lipire.felurile.mijloc, true);
   assert.equal(r.lipire.toleranta, 8, 'sub 4 px: implicitul');

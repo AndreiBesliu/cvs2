@@ -129,6 +129,16 @@ Probele: `test/unit/distanta.forme.test.ts` (8, pe hârtie: laturi paralele, col
 centrelor și pe o direcție între eșantioane, un cerc într-o placă, contururi care se taie, freza, instanța de sub punct) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4z3.py`, 10 / 10 (J01 și J06 prinse după cazurile noi, cercul pe o direcție între eșantioane și freza interioară a plăcii; J10 după ce proba cere unealta deschisă după primul Escape). J02 (eșantioane rare) e scoasă, practic echivalentă: rafinarea prin secțiunea de aur și trecerea în ambele sensuri găsesc minimul și cu două eșantioane, inclusiv pe piepteni întrepătrunși și pe un singur minim adânc.
 
+## Felia 10.4↑z-4
+
+În Setări › Cotele › Comportament, bifa „Alege cota nouă după punere” (`comportament.alege`, oprită implicit; răspunsul 5a).
+Pornită, o cotă pusă cu unealta Cote, „Păstrează” sau „Păstrează unghiul” din Măsoară devine cota aleasă, cu panoul ei. Nu
+în lanț și nici în linia de bază, unde clicul următor pune cota următoare; cu „După o cotă: Înapoi la Selecție”, unealta
+pleacă oricum, deci nimic nu rămâne ales. Nimic în document.
+
+Probele: `test/unit/cote.setari.test.ts` (setarea) și `test/e2e/cote.alege.spec.ts` (4: pornită, oprită, în lanț, bifa).
+Otrăvurile: `test/otravuri/10.4z4.py`, 6 / 6, din prima.
+
 ## Mărimea
 
 Totul în bucata cotelor, adusă la cerere. Pornirea: 0. Totalul: ~+1,5 kB pentru §2, ~+1,5 kB pentru §1, ~+1 kB pentru §3,

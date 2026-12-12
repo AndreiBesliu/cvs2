@@ -20671,3 +20671,4 @@ ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
 - 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.
 - 10.4↑z-2: `gauriFoaie` (pur), bifa `comportament.gauri`; textul „4× Ø8 prin” lângă cercul cel mai de sus.
 - 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.
+- 10.4↑z-4: bifa `comportament.alege`; cota pusă e aleasă, cu panoul ei (nu în lanț, nici în linia de bază).

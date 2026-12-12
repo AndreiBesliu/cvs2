@@ -343,6 +343,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.pornire', ['automata', 'ultimul'] as const)} la={(x) => { comp({ pornire: x }); }} />
         <Alegere id={`${id}-dupa`} setare="comportament.dupa" eticheta={t('setari.cote.dupa')} valoare={s.comportament.dupa}
           valori={v('setari.cote.dupa', ['ramane', 'selectie'] as const)} la={(x) => { comp({ dupa: x }); }} />
+        <Bifa id={`${id}-alege`} setare="comportament.alege" eticheta={t('setari.cote.alege')} nota={t('setari.cote.alege.nota')}
+          valoare={s.comportament.alege} la={(x) => { comp({ alege: x }); }} />
         <Bifa id={`${id}-pe-panza`} setare="comportament.pePanza" eticheta={t('setari.cote.pe-panza')} nota={t('setari.cote.pe-panza.nota')}
           valoare={s.comportament.pePanza} la={(x) => { comp({ pePanza: x }); }} />
         <Bifa id={`${id}-note`} setare="comportament.note" eticheta={t('setari.cote.note')} nota={t('setari.cote.note.nota')}

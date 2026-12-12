@@ -1310,6 +1310,8 @@ export const roEditare = {
   'setari.cote.pe-panza.nota': 'Ascunse, se văd doar cu unealta Cote.',
   'setari.cote.note': 'Notele operațiilor pe pânză',
   'setari.cote.note.nota': 'Deasupra fiecărei piese, ce îi face mașina și cât de adânc („V-carve 3 mm”). Se țin singure la zi; nu ies în export.',
+  'setari.cote.alege': 'Alege cota nouă după punere',
+  'setari.cote.alege.nota': 'Panoul trece pe cota pusă, ca s-o editezi fără încă un clic. Nu în lanț și nici în linia de bază; cu „După o cotă: Înapoi la Selecție”, unealta pleacă oricum.',
   'setari.cote.gauri': 'Găurile numărate pe pânză',
   'setari.cote.gauri.nota': 'Cercurile cu același diametru și aceeași tăiere, scrise o dată, lângă unul dintre ele („4× Ø8 prin”). Se țin singure la zi; nu ies în export.',
   'editare.cote.gauri.prin': '{n}{d} prin',

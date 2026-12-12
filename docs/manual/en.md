@@ -1704,7 +1704,9 @@ account, the settings stay only in this browser, as before.
   (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
   the role; they are not kept in the project and are not exported. **Numbered holes on the canvas** (off by default)
   write once the circles with the same diameter and the same cut, next to the highest of them, with an arrow to it: “4× Ø8
-  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”.
+  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”. **Select the new dimension after placing it** (off by default):
+  after you place a dimension, the panel switches to it, so you can edit it without another click; not in a chain or a
+  baseline series.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).

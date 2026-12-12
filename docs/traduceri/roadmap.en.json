@@ -4617,6 +4617,10 @@
       "ro": "Ascunsul de sus al unui model 3D, pur",
       "en": "Hidden from above on a 3D model, pure"
     },
+    "a171513f47370753": {
+      "ro": "**Alege cota nouă după punere** (ADR 0332 §4, propus; răspunsul 5a). În Setări › Cotele › Comportament, bifa oprită implicit; pornită, cota pusă (și cea păstrată din Măsoară) e aleasă, cu panoul ei; nu în lanț și nici în linia de bază. Nimic în proiect. Manualul, în ambele limbi. **Probele:** `cote.setari.test.ts`, `cote.alege.spec.ts` (4). **Otrăvurile:** `test/otravuri/10.4z4.py`. **Mărimea:** în bucata cotelor și a setărilor; pornirea neatinsă.",
+      "en": "**Select the new dimension after placing it** (ADR 0332 §4, proposed; answer 5a). In Settings › Dimensions › Behaviour, a tick box, off by default; on, the placed dimension (and one kept from Measure) is selected, with its panel; not in a chain or a baseline series. Nothing in the project. The manual, in both languages. **Tests:** `cote.setari.test.ts`, `cote.alege.spec.ts` (4). **Poisons:** `test/otravuri/10.4z4.py`. **Size:** in the dimensions and settings chunks; startup untouched."
+    },
     "a17680231b9f3053": {
       "ro": "Instanța de test (exportul Firestore confirmat de owner, apoi doar hosting) și fișa plăcii 1, cu programele A și B",
       "en": "The test instance (Firestore export confirmed by the owner, then hosting only) and the plate 1 file, with programs A and B"
@@ -6436,6 +6440,10 @@
     "e3833b0dc3ab2e34": {
       "ro": "Reparațiile din recenzia 47550282349 a lui 17.A↑a–d",
       "en": "The fixes from review 47550282349 of 17.A↑a–d"
+    },
+    "e393728d900a069c": {
+      "ro": "Alege cota nouă după punere",
+      "en": "Select the new dimension after placing it"
     },
     "e3a99365a3606cdf": {
       "ro": "**Brăduțul LEGO din atelierul Easy 3Draw** (fără mașină; ADR 0285; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.38.0). A șasea piesă a filei „Crăciun”. **Etajul:** un trunchi de con cu marginea zimțată sau netedă, de 4, 6, 8 sau 10 știfturi în diametru și de 3–9 plăci, cu patru știfturi sus și cu locașul lor dedesubt (peretele golului le ține din afară, tubul din mijloc dinăuntru). **Steaua de vârf:** plată, cu un umăr și un cui (o bară de 3,2 mm, culcată) care intră în știftul gol al vârfului. **„Fă brăduțul”** pune în listă trunchiul (cărămida rotundă 2 × 2), etajele (cu câte două știfturi mai puțin, până la 4), vârful (conul 2 × 2 cu știftul gol) și steaua; editorul spune cât e de înalt brăduțul clădit (104 mm cel obișnuit). Probele, scrise întâi: unitară (5 teste: etajul de pe hârtie, punct cu punct, la opt înălțimi; știfturile de dedesubt, ținute din două părți; steaua; piesele brăduțului) și e2e (4 scenarii). Proba prinderilor, a tuturor pieselor, a respins două lucruri din prima formă: golul cu 0,15 mm prea larg (știftul, ținut dintr-o parte) și cuiul pătrat (nu era o bară): amândouă, refăcute. Otrăvurile: `3.Cl-4.py`, 75 / 75, la prima rulare; `3.Cl-4-en.py`, 8 / 8. Față de propunere: steaua stă cu un cui în știftul gol, nu cu un locaș pe știft; brăduțul clădit în „Modelul” vine cu construcțiile (3.Cg). Doar pachetul extensiei se schimbă (553,0 kB).",
