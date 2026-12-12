@@ -20875,3 +20875,15 @@ rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 p
 - **Otrăvurile:** `18.1h16.py`, 18 / 18, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
 - **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,2 kB (1 145,9 / 1 200).
 - **Plafonul programului rămâne 2 000 000;** cu punctul 5, lanțul compact din ADR 0324 e întreg.
+
+## 2026-12-12 — Felia 3.Cg-2: contactul fără prindere, „stă pe” (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 12:20. **Completed:** 12.12 14:25.
+
+- **Motorul:** o piesă care stă pe alta (fața de jos pe fața de sus, cel puțin 1 mm², fără ciocnire) nu mai plutește;
+  sprijinul din aproape în aproape; grupul rămâne al prinderilor; contactele în `memoPe`.
+- **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
+- Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
+  mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.

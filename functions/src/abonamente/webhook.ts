@@ -5,6 +5,7 @@ import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts'
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
 import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_RARIT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
+import { reducereDinCupon } from '../../../shared/reducereCont.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
 /**
@@ -36,6 +37,11 @@ export type AbonamentStripe = {
   readonly perioadaDeS: number;
   readonly perioadaPanaS: number;
   readonly anulatLaCapat: boolean;
+  /**
+   * Cuponul reducerii de pe abonament (`discounts`, felia 29.A↑f-6); lipsă sau `null`: fără reducere. Webhook-ul ține în cont
+   * reducerea din catalog a cuponului (`abonament.reducere`), sau `REDUCERE_ALTA` pentru un cupon din afara lui.
+   */
+  readonly cupon?: string | null;
 };
 
 export interface PortStripeWebhook {
@@ -242,12 +248,13 @@ export async function trateazaWebhook(
           perioadaDe: Timestamp.fromMillis(s.perioadaDeS * 1000), perioadaPana: Timestamp.fromMillis(s.perioadaPanaS * 1000),
           anulatLaCapat: s.anulatLaCapat,
         };
+        const reducere = reducereDinCupon(catalog, s.cupon);
         const drept = dreptulContului({ ...contPlanDin(c), abonament }, drepturi.owner || drepturi.permisiuni.size > 0, context, acum);
         // Câmp cu câmp: `abonament.revizieVazuta` (ADR 0400 §G 21a) rămâne.
         tx.update(ref, {
           'abonament.nivel': abonament.nivel, 'abonament.perioada': abonament.perioada, 'abonament.stare': abonament.stare,
           'abonament.perioadaDe': abonament.perioadaDe, 'abonament.perioadaPana': abonament.perioadaPana,
-          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,
+          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'abonament.reducere': reducere, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,
         });
         r = inloc === null ? 'scris' : 'inlocuit';
         scrisAbonament = s.id;

@@ -4,13 +4,14 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { abonamentExistent, CALE_CATALOG, catalogDin, type Catalog, type Nivel, type Perioada, type Reducere } from '../../../shared/abonamente.ts';
 import {
   cerereAbonamenteDin, combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare, VERSIUNI_ARATATE,
-  type PasStripe, type RaspunsCatalog, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
+  type PasStripe, type RaspunsCatalog, type RaspunsReducereCont, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
 } from '../../../shared/abonamenteCatalog.ts';
 import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { scrieAudit } from '../audit.ts';
 import { abonamentDinDocument } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
+import { reducereCont, type PortStripeReducereCont } from './reducereCont.ts';
 
 /**
  * Catalogul abonamentelor (ADR 0400 §G): citit și scris din admin, de owner și de cine are `abonamente.administreaza`
@@ -28,7 +29,7 @@ import { drepturiIn } from '../personal/drepturi.ts';
  */
 
 /** Ce face serverul în Stripe; cel adevărat cheamă API-ul, probele au unul fals. */
-export interface PortStripe {
+export interface PortStripe extends PortStripeReducereCont {
   produs(n: Nivel, cheie: string): Promise<string>;
   produsLaZi(produs: string, n: Nivel, cheie: string): Promise<void>;
   produsArhivat(produs: string, preturi: readonly string[], cheie: string): Promise<void>;
@@ -324,10 +325,13 @@ async function istoricul(db: Firestore): Promise<VersiuneCatalog[]> {
   });
 }
 
-/** Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }` sau `{ actiune: 'scrie', catalog, vazuta, confirmat }`. */
+/**
+ * Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }`, `{ actiune: 'scrie', catalog, vazuta, confirmat }` sau
+ * `{ actiune: 'reducere-cont', cont, reducere }` (felia 29.A↑f-6).
+ */
 export async function trateazaAbonamentele(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null, proba: CarligeProba = {},
-): Promise<RaspunsCatalog | RaspunsScrieCatalog> {
+): Promise<RaspunsCatalog | RaspunsScrieCatalog | RaspunsReducereCont> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereAbonamenteDin(data);
   if (!c) throw new HttpsError('invalid-argument', 'cererea');
@@ -339,6 +343,7 @@ export async function trateazaAbonamentele(
       const raspuns = { ok: true, catalog: r.catalog, abonati: await numaraAbonati(db, r.catalog), stripe: stare, istoric: await istoricul(db) } as const;
       return r.eroare === null ? raspuns : { ...raspuns, eroare: r.eroare };
     }
+    if (c.actiune === 'reducere-cont') return await reducereCont(db, uid, c.cont, c.reducere, stripe, acum);
     return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum, proba);
   } catch (e) {
     if (e instanceof HttpsError) throw e;

@@ -23,7 +23,7 @@ o('N07', T, ' "o piesă plutește": "one piece floats",', ' "o piesă plutește"
 o('N08', T, ' "{0} piese intră una în alta": "{0} pieces go into one another",', ' "{0} piese intră una în alta": "{0} pieces float",', 'e2e', 'rezumatul ciocnirilor spune „float”')
 o('N09', T, ' "Verificare: nicio piesă nu plutește și niciuna nu intră în alta.": "Check: no piece floats and none goes into another.",', ' "Verificare: nicio piesă nu plutește și niciuna nu intră în alta.": "Check: no piece floats.",', 'e2e', 'rezumatul bun nu mai spune de ciocniri')
 o('N10', T, ' "Toate piesele se țin între ele.": "All the pieces hold together.",', ' "Toate piesele se țin între ele.": "The model is in parts that do not hold together.",', 'e2e', '„toate se țin”, tradus pe dos')
-o('N11', T, 'The model checks the pieces: it tells you which one floats (it is not on the table and nothing holds it) and which one goes into another. It is a warning: the piece stays where you put it.', 'The model checks the pieces: it tells you which one floats (it is not on the table and nothing holds it) and which one goes into another.', 'e2e', 'textul vederii nu mai spune că e doar un avertisment')
+o('N11', T, 'The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection and which one goes into another. It is a warning: the piece stays where you put it.', 'The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection and which one goes into another.', 'e2e', 'textul vederii nu mai spune că e doar un avertisment')
 
 SETURI = {}
 E2E = ['test/e2e/trenulet.spec.ts']
