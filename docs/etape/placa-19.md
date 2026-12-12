@@ -80,8 +80,9 @@ patru găuri de 18 mm, prin foaie. Cu podeaua la 6, cât planul zero, marginea r
 - **materialul: MDF, cu martorul C** (C − A dă densitatea stratului în care stă relieful). Varianta cu tei masiv și A singur a
   ieșit;
 - **podeaua rolului „Relief 3D” stă la planul zero.** Placa o pune deja așa (`adancime: 6`). Schimbarea implicitului rolului în
-  aplicație e o felie separată a liniei, nepornită încă. Programele acestei plăci nu se schimbă prin ea, fiindcă placa își scrie
-  podeaua singură.
+  aplicație e felia 19.1↑l (ADR 0327, ramura `wip/19.1l-podea`, PR-ul `#202`; intră după recenzie): câmpul `podea: 'plan-zero'`,
+  cu podeaua socotită în lucrare. Programele acestei plăci nu se schimbă prin ea, fiindcă placa își scrie podeaua singură; proba
+  felia o face chiar pe placa asta (adâncimea 18 cu podeaua la planul zero dă aceleași fișiere de aur, octet cu octet).
 
 ## Timpul (ADR 0046)
 
