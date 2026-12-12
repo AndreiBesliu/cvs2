@@ -20862,3 +20862,11 @@ probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit rapo
   sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
 - **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
 - Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑g, „Relief 3D” și pe modele (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” al owner-ului, transmis de sesiunea principală: numele rolului
+e „Relief 3D” pentru amândouă, ca felie mică, pe o ramură nouă din `main`.
+**Started:** 12.12, 19:00. **Completed:** 12.12.
+
+- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` 3 / 3.

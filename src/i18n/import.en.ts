@@ -438,7 +438,7 @@ export const enImport = {
   'import.relief.refuz.gol': 'The image is fully transparent: nothing to make a relief from.',
   'import.relief.refuz.altul': 'The relief could not be made.',
   'import.model.titlu': '3D model',
-  'import.model.sfat': 'A 3D model (STL, OBJ or 3MF) becomes a 3D shape of the part, seen from above on the sheet. It is cut with the “3D model” role in Cutting (roughing and finishing).',
+  'import.model.sfat': 'A 3D model (STL, OBJ or 3MF) becomes a 3D shape of the part, seen from above on the sheet. It is cut with the “3D relief” role in Cutting (roughing and finishing).',
   'import.model.citire': 'Reading the model…',
   'import.model.calcul': 'Making the model field…',
   'import.model.lucru': 'Saving the model…',

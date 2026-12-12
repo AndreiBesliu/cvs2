@@ -17,7 +17,7 @@ import type { RezultatPlacuta } from '../text/placute.ts';
 import type { CerereText } from '../ui/actiuniDocument.ts';
 import type { CampEticheta } from '../model/jurnal.ts';
 import { dinParametri, LATURI_MAX, LATURI_MIN, parametri, type Parametri } from '../model/formeParametrice.ts';
-import { doarModele, ROLURI, roluriOferite, rolPiesei, type Rol } from '../model/rol.ts';
+import { ROLURI, roluriOferite, rolPiesei, type Rol } from '../model/rol.ts';
 import { frezaBibliotecii, frezePotrivite, operatiiCuFreza } from '../model/alegereFreza.ts';
 import { valoriPeMaterial } from '../model/freza.ts';
 import { rolPersonalPiesei, type RolPersonal } from '../model/rolPersonal.ts';
@@ -334,9 +334,8 @@ export function PanouProprietati({
   const piese = pieseAlese(doc, alese, indexFoaie);
   const oferite = ROLURI.filter((r) => piese.length > 0 && piese.every((p) => roluriOferite(p).includes(r)));
   const roluri = piese.map(rolPiesei);
-  // Pe modele 3D, „Relief 3D” se numește „Model 3D” (ADR 0350 §4): aceleași operații.
-  const peModele = piese.length > 0 && piese.every(doarModele);
-  const numeRol = (r: Rol): string => t(r === 'relief3d' && peModele ? 'export.latura.model3d' : `export.latura.${r}`);
+  // Pe un model 3D, rolul se numește tot „Relief 3D” (ADR 0350 §4, decizia owner-ului din 12.12).
+  const numeRol = (r: Rol): string => t(`export.latura.${r}`);
   const rolComun = roluri.length > 0 && roluri.every((r) => r !== null && r === roluri[0]) ? roluri[0] ?? null : null;
   const oferitePersonale = roluriMele.filter((r) => oferite.includes(r.baza));
   const personale = rolComun === null ? [] : piese.map((p) => rolPersonalPiesei(p, oferitePersonale));
