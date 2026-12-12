@@ -3127,6 +3127,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 12.12.2026, dimineața: **toate liniile cu sesiune, repornite cu recomandările lor** („Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele”, spus în sesiunea principală). Abonamentele: 29.A↑f-5 (proba Veniturilor la
+  schimbarea orei, formularea din ADR 0400). Tăierea: 10.6↑b-2. „3D din modele”: cele trei corecturi ale importului 3MF
+  și OBJ. Atelierul: cele patru decizii deschise ale liniei, cu recomandările ei, și felia următoare (Easy 3Draw
+  18.70.0, ADR 0346). Aranjamentele: pastilele Lipire / Grilă peste riglă și meniul de clic dreapta la 1280 × 720.
+  Relieful (pus pe pauză din 05.12): 19.1↑j, apoi k, apoi ADR 0324, în ordinea recomandată de linie. Exportul: țintele
+  de atingere de pe telefonul culcat (rămășița din 28.8↑l). Cotele: ADR 0332 propus (ce a rămas din audit, cota găurilor
+  „4× Ø8 prin”, nota operației pe desen), cu partea fără schemă pe recomandări; §4 așteaptă v43. Frezele: niciun lucru
+  nou peste lot (recenziile, oprite de limita contului API). **Numerele schemei:** v43 al frezelor (neunit), v44 al
+  cotelor; un câmp nou pe altă linie se cere întâi sesiunii principale. Liniile fără sesiune (trasarea, imprimanta,
+  incrustațiile, planșele) și sesiunile de pe calculatorul owner-ului (designul) nu au fost pornite.
 - 10.12.2026, dimineața: **ADR 0395 (ocolirea mandrinei) acceptat cu 1a–5a și întrebarea 7 din ADR 0394 cu a** („mergem
   cu recomandarile tale”, spus în sesiunea principală, la cele două întrebări deschise ale liniei frezelor). Ocolirea:
   pe finisarea și degroșarea pe relief și pe model, bucata care ar atinge cu coada, mandrina sau motorul urcă exact cât
