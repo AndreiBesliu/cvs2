@@ -20670,3 +20670,12 @@ din fereastra „Exportă”.” **Started:** 12.12, 10:46.
 - Butoanele listei, cu ținta întreagă (lista e un `nav`; `nav button` scădea 4 px, rândurile aveau 32 px): 44 px la atingere.
 - Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
 - Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).

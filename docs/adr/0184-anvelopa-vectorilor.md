@@ -95,8 +95,10 @@ rămân la owner, cu recomandarea implementată.
    măsurat). Panoul trimite acțiunii cererea anvelopei (`ConversieCalculata.anvelopa`). Harta e una singură, comună conversiei
    și textului (`hartaGhiduri`, `conturGhid`), deci textul reașezat iese ca cel deformat întâi (la rotunjirea dublelor).
 3. **Rămâne text doar** cu blocul valid, fără curbă (ADR 0108) și fără altă anvelopă, nu o plăcuță, cu instanța neîntoarsă și
-   rădăcina fără matrice (sistemul așezării e atunci al foii, mutat). Altfel textul devine vectori, ca în 10.6↑a (blocul nu
-   se mai potrivește cu contururile). Un text în anvelopă nu stă și pe o curbă (schema o refuză).
+   rădăcina fără matrice (sistemul așezării e atunci al foii, mutat), și cu **fiecare contur deformat** (din 10.6↑b-2: un
+   contur pe care conversia l-a sărit pe tăcute, rămas neschimbat, ar fi lăsat o literă dreaptă într-un text cu anvelopă, pe
+   care reașezarea l-ar fi refuzat, cu „Aplică” oprit). Altfel textul devine vectori, ca în 10.6↑a (blocul nu se mai
+   potrivește cu contururile). Un text în anvelopă nu stă și pe o curbă (schema o refuză).
 4. **Transformările:** mutarea și rotirea instanței după deformare țin textul (ghidurile sunt în sistemul lui); scalarea
    uniformă crește și ghidurile (`blocScalat`); cea neuniformă îl face vectori (`textNeuniformPosibil`). Plăcuțele unui șablon
    cu un text în anvelopă își așază literele prin ea (refuzul nou `anvelopa`, dacă nu se poate).
@@ -104,7 +106,8 @@ rămân la owner, cu recomandarea implementată.
    versiune care nu-l știe, care taie la fel). Programul nu se schimbă: textul taie contururile, ca înainte.
 6. **Proba:** `test/unit/anvelopa.text.test.ts` (Roboto, pe hârtie: blocul, ghidurile mutate cu (−300, −300), oracolul
    independent pe contururi, pe lungime și pe X; reașezarea dă aceleași contururi la 1e-9 mm, un text nou e judecat de oracol
-   între ghidurile din bloc; întors, oglindit, ales cu altă formă sau deja în anvelopă: vectori; scalarea; schema);
+   între ghidurile din bloc; întors, oglindit, ales cu altă formă, deja în anvelopă sau cu un contur sărit (10.6↑b-2, forțat
+   în probă: recenzia n-a găsit o intrare care să-l dea): vectori; scalarea; schema);
    `test/e2e/conversie.spec.ts` („HI” între două linii, prin interfață: blocul salvat, panoul Text, Scoate din anvelopă).
 
 ### Întrebările textului (cu recomandarea implementată)
