@@ -2398,28 +2398,38 @@ var Atelier3D = (function () {
   // --- construcțiile gata (ADR 0284, 3.Ci): felul ales și valorile fiecăruia țin de fereastra deschisă (nu se țin minte)
   type ValoriGata = Record<string, number | string>;
   const gata: { fel: string; deschis: boolean; valori: Record<string, ValoriGata> } = { fel: "sasiu", deschis: false, valori: {
-    sasiu: { lung: 8, lat: 6, roata: 30.4 }, angrenaje: { raport: "1:3", manivela: "da" }, macara: { inalt: 4, brat: 9, unghi: 45 }, barca: { lung: 10, lat: 6, diametru: 32, palete: 3 },
+    sasiu: { lung: 8, lat: 6, roata: 30.4 }, angrenaje: { raport: "1:3", manivela: "da" }, macara: { inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 }, barca: { lung: 10, lat: 6, diametru: 32, palete: 3 },
     ventilator: { diametru: 40, palete: 7, urechi: 2 }, pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" },
-    senile: { lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45 } } };
+    senile: { lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 } } };
   /** Câmpurile fiecărei construcții gata: [cheia, eticheta, minim, maxim] (numere întregi) sau [cheia, eticheta, alegerile];
    *  o alegere fără nume e un diametru, scris „Ø” și numărul, cu virgula limbii. */
+  /** Cabina macaralelor (ADR 0346, felia 3.Yc): fixă sau pe o placă turnantă, rotită cu „rotire” (în sens invers acelor de
+   *  ceasornic, privită de sus; 0° = ca cea fixă). */
+  const CAMPURI_CABINA = [["cabina", "Cabina", [["fixa", "Fixă"], ["rotitoare", "Pe placă turnantă"]]], ["rotire", "Rotirea cabinei (°)", 0, 359]] as const;
   const CAMPURI_GATA: Record<string, readonly (readonly [string, string, number, number] | readonly [string, string, readonly (readonly [string, string])[]])[]> = {
     sasiu: [["lung", "Lungimea (știfturi)", 6, 16], ["lat", "Lățimea (știfturi)", 4, 10], ["roata", "Roțile", [["30.4", ""], ["43.2", ""], ["56", ""]]]],
     angrenaje: [["raport", "Raportul", [["1:1", "1 : 1"], ["1:3", "1 : 3"], ["1:5", "1 : 5"], ["1:9", "1 : 9"], ["1:15", "1 : 15"], ["1:25", "1 : 25"]]],
       ["manivela", "Manivela", [["da", "Cu manivelă"], ["nu", "Fără"]]]],
-    macara: [["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80]],
+    macara: [["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80], ...CAMPURI_CABINA],
     barca: [["lung", "Lungimea (știfturi)", 8, 16], ["lat", "Lățimea", [["4", "4 știfturi"], ["6", "6 știfturi"], ["8", "8 știfturi"]]], ["diametru", "Elicea (mm)", 24, 48], ["palete", "Palete", 3, 5]],
     ventilator: [["diametru", "Diametrul în carcasă (mm)", 24, 120], ["palete", "Palete", 3, 12], ["urechi", "Urechile", [["2", "Două"], ["4", "Patru"]]]],
     pod: [["lung", "Lungimea (știfturi)", 4, 16], ["lat", "Lățimea (știfturi)", 3, 8], ["inalt", "Înălțimea (cărămizi)", 1, 4], ["bolta", "Bolta", [["inalta", "Înaltă"], ["joasa", "Joasă"]]]],
     // macaraua pe șenile (ADR 0345, 3.Yb): lungimile la care șenilele se închid fără joc
     senile: [["lung", "Lungimea", [["8", "8 știfturi"], ["11", "11 știfturi"], ["14", "14 știfturi"], ["17", "17 știfturi"]]], ["lat", "Lățimea (știfturi)", 6, 10],
-      ["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80]],
+      ["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80], ...CAMPURI_CABINA],
   };
+  /** Marginile unui câmp numeric, după celelalte valori: pe șenile, cu cabina rotitoare, stâlpul are cel puțin 3 cărămizi
+   *  (ADR 0346: brațul culcat și rotit trece peste șenile); rotirea contează doar cu cabina rotitoare. */
+  function margineGata(fel: string, k: string, min: number, max: number): [number, number] {
+    return fel === "senile" && k === "inalt" && gata.valori[fel]!.cabina === "rotitoare" ? [Math.max(3, min), max] : [min, max];
+  }
   /** Construcția gata aleasă, din motor, cu valorile de acum. */
   function constructiaGata() {
     Lego.seteaza(paramMotor());
     return Lego.constructieGata(gata.fel, gata.valori[gata.fel]!);
   }
+  /** Cabina rotitoare, pe hârtie (ADR 0346). */
+  const cabina = (r: number) => tr`Cabina stă pe o placă turnantă, rotită cu ${r}°.`;
   /** Ce iese, pe hârtie: mărimile mecanismului, câte piese are și avertismentele motorului. */
   function infoGata(): string {
     const g = constructiaGata(), c = g.cote, n = g.piese.length;
@@ -2428,10 +2438,13 @@ var Atelier3D = (function () {
       : g.fel === "angrenaje" ? (c.raport === 1 ? tr("Axul de ieșire se rotește la fel de repede ca cel de intrare, în sens opus.")
         : tr`Axul de ieșire se rotește de ${c.raport} ori mai încet decât cel de intrare (${c.trepte === 1 ? tr("o treaptă") : tr("două trepte")}).`)
         + (c.manivela ? " " + tr`Manivela, pe axul de intrare, are brațul de ${c.manivela} mm.` : "")
-      : g.fel === "macara" ? tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
+      : g.fel === "macara" ? (c.rotire === undefined ? tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
+        : tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))
       : g.fel === "ventilator" ? tr`Grinda are ${c.gauri} găuri, axul ${c.axul} știfturi; rotorul stă pe ax, în mijlocul carcasei.`
       : g.fel === "pod" ? tr`Sub boltă: ${fmt(c.deschidere!)} mm lățime și ${fmt(c.sub!)} mm înălțime; puntea, la ${fmt(c.punte!)} mm de masă.`
-      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm. Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în spatele pivotului.`
+      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm.` + " "
+        + (c.rotire === undefined ? tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în spatele pivotului.`
+          : tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))
       : tr`Axul elicei are ${c.axul} știfturi; elicea stă în spatele pupei.`;
     return `<p class="mic" id="at-cg-text">${text} ${piese}.</p>${g.avert.map(a => `<p class="avert" data-avert-gata>${a}</p>`).join("")}`;
   }
@@ -2798,7 +2811,9 @@ var Atelier3D = (function () {
     const campuriGata = CAMPURI_GATA[gata.fel]!.map(c => {
       const v = gata.valori[gata.fel]![c[0]];
       if (c.length === 3) return `<label for="at-cg-${c[0]}">${c[1]}<select id="at-cg-${c[0]}" data-cg="${c[0]}">${c[2].map(([k, t]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${t || `Ø${fmt(+k)}`}</option>`).join("")}</select></label>`;
-      return `<label for="at-cg-${c[0]}">${c[1]}<input id="at-cg-${c[0]}" data-cg="${c[0]}" type="number" min="${c[2]}" max="${c[3]}" step="1" value="${v}"></label>`;
+      // rotirea cabinei contează doar cu cabina rotitoare: altfel, câmpul e oprit (valoarea rămâne pentru când o pornești)
+      const [min, max] = margineGata(gata.fel, c[0], c[2], c[3]), oprit = c[0] === "rotire" && gata.valori[gata.fel]!.cabina !== "rotitoare";
+      return `<label for="at-cg-${c[0]}">${c[1]}<input id="at-cg-${c[0]}" data-cg="${c[0]}" type="number" min="${min}" max="${max}" step="1" value="${v}"${oprit ? " disabled" : ""}></label>`;
     }).join("");
     const blocGata = `<details class="model-gata" id="at-cg"${gata.deschis ? " open" : ""}>
         <summary>Construcții gata</summary>
@@ -2862,10 +2877,19 @@ var Atelier3D = (function () {
     $("#at-cg-campuri").onchange = ev => {
       const el = ev.target as HTMLInputElement | HTMLSelectElement, k = el.dataset.cg, c = CAMPURI_GATA[gata.fel]!.find(x => x[0] === k);
       if (!k || !c) return;
-      if (c.length === 3) gata.valori[gata.fel]![k] = el.value;
-      else {
+      if (c.length === 3) {
+        gata.valori[gata.fel]![k] = el.value;
+        // cabina schimbă alte câmpuri (rotirea pornită sau oprită, marginile stâlpului pe șenile): editorul se face din nou, iar
+        // un stâlp sub marginea nouă urcă la ea
+        if (k === "cabina") {
+          const val = gata.valori[gata.fel]!, [min] = margineGata(gata.fel, "inalt", 2, 8);
+          if (+val.inalt! < min) val.inalt = min;
+          editorModel(); $("#at-cg-cabina").focus(); return;
+        }
+      } else {
         // un număr scris în afara marginilor (sau deloc) se întoarce la cel mai apropiat întreg din ele
-        const v = Math.round(+el.value), x = Number.isFinite(v) && el.value !== "" ? Math.min(c[3], Math.max(c[2], v)) : +gata.valori[gata.fel]![k]!;
+        const [min, max] = margineGata(gata.fel, k, c[2], c[3]);
+        const v = Math.round(+el.value), x = Number.isFinite(v) && el.value !== "" ? Math.min(max, Math.max(min, v)) : +gata.valori[gata.fel]![k]!;
         gata.valori[gata.fel]![k] = x; el.value = String(x);
       }
       $("#at-cg-info").innerHTML = infoGata();

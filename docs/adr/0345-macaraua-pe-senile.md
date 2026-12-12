@@ -6,6 +6,7 @@ recomandările de mai jos, până la cuvântul owner-ului (regula din 27.11: o a
 recomandarea în față, iar linia merge înainte cu recomandarea). Feliile 3.Ya și 3.Yb ale liniei atelierului (ramura
 `wip/3.Xh-biblioteca-ui`), din intervalul 0340–0349.
 **Continuă:** ADR 0284 (partea C, prinderile; partea E, construcțiile gata) și ADR 0280 (șenila, felia 3.To).
+**Continuat de:** ADR 0346 (cabina rotitoare, felia 3.Yc; pinionul de 14, contactul fără prindere și șablonul omului, hotărâte acolo).
 
 ## Contextul
 

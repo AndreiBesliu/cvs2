@@ -1,0 +1,86 @@
+# ADR 0346: Cabina rotitoare a macaralelor și cele patru decizii rămase deschise după macaraua pe șenile
+
+**Starea:** acceptat pe 12.12.2026, cu recomandările liniei atelierului, la cuvântul owner-ului din sesiunea principală
+(12.12, verificat în transcrierea ei): „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”. Sesiunea
+principală l-a dat mai departe liniei: „cele patru decizii deschise ale liniei se iau cu recomandările tale; scrie-le în ADR
+sau în nota liniei, cu citatul; pornești felia următoare”. Felia 3.Yc a liniei atelierului (ramura
+`wip/3.Xh-biblioteca-ui`), din intervalul 0340–0349.
+**Continuă:** ADR 0345 (macaraua pe șenile, „Nu face”), ADR 0284 (partea B, placa turnantă din 3.Ck-1; partea D,
+verificarea din 3.Cg; partea E, construcțiile gata) și ADR 0344 (construcția ca fișier).
+
+## Contextul
+
+După 3.Yb și 3.Yb-2, nota liniei avea deschise, la cuvântul owner-ului, patru lucruri, lăsate de ADR 0345 și de 3.Ch:
+1. **pinionul de 14 dinți** (LEGO 42529) pe macaraua pe șenile (ADR 0345 §3: „cere șasiul mai înalt și altă macara”);
+2. **cabina rotitoare**: placa turnantă din 3.Ck-1 sub macara;
+3. **contactul fără prindere în verificare**: azi, o piesă care stă pe alta, fără nicio prindere făcută, „plutește” (3.Cg;
+   ADR 0345 l-a pus la alternative, iar întrebarea din 3.Cg, „o piesă care stă pe alta fără prindere să fie «plutește»?”, n-a
+   primit răspuns);
+4. **o construcție gata salvată de om ca șablon**: construcțiile gata sunt ale motorului, din parametri; omul își poate
+   dubla o construcție și o poate salva ca fișier (ADR 0344), dar n-o poate pune printre cele gata.
+
+## Decizia (cu recomandările aplicate)
+
+1. **Pinionul de 14 dinți: nu acum.** Pinionul de 14 are Ø ~54 față de ~39: șinele, axele și macaraua ar urca, iar lungimile
+   la care șenila se închide fără joc ar fi altele (D multiplu de 24 rămâne, dar zalele și solul se schimbă). E o construcție
+   aproape nouă, cu foarte puțin în plus față de pinionul de 10. Se redeschide dacă owner-ul o cere.
+   *Alternativa:* un câmp „Pinioanele: 10 / 14 dinți” pe macaraua pe șenile, cu șasiul ridicat (o felie întreagă).
+2. **Cabina rotitoare: acum, felia 3.Yc** (mai jos). Folosește doar piese care există (placa turnantă, cu prinderea pivotului
+   din 3.Ck-1), nu schimbă nicio plasă și dă macaralei ce-i lipsea: se rotește.
+   *Alternativa:* nu, ca la pinion.
+3. **Contactul fără prindere: o stare nouă în verificare, „stă pe”, într-o felie a ei (3.Cg-2), după 3.Yc.** O piesă a cărei
+   față de jos atinge fața de sus a alteia (pe o arie, nu pe o muchie sau un punct), fără nicio prindere, nu mai „plutește”:
+   e „stă pe <piesa>”, cu un semn neutru, nu cu avertismentul; „plutește” rămâne pentru ce nu atinge nimic și nu e prins.
+   Grupul („toate piesele se țin între ele”) rămâne al prinderilor: o piesă care doar stă pe alta nu e legată de ea.
+   *Alternativa a:* rămâne ca azi („plutește”). *Alternativa b:* contactul ține grupul, ca o prindere (o piesă pusă peste
+   alta s-ar socoti legată, ceea ce nu e adevărat la tipărit și la mutat).
+4. **Șablonul omului: „Salvează ca șablon”, într-o felie a ei (3.Yd), după 3.Cg-2.** În „Modelul”, construcția aleasă intră în
+   „Construcții gata”, într-un grup „Ale mele”, ținută în stocarea extensiei, în formatul fișierului din ADR 0344; „Fă
+   construcția” o pune ca pe cele gata (o construcție nouă, cu numele următor), iar „Scoate din ale mele” o șterge. E o copie,
+   nu o construcție din parametri: n-are câmpuri.
+   *Alternativa:* nu (ajung „Dublează construcția” și fișierul).
+
+## Cabina rotitoare (felia 3.Yc)
+
+- **Câmpurile**, la „Braț de macara” și la „Macara pe șenile”: „Cabina” („Fixă”, implicit, sau „Pe placă turnantă”) și
+  „Rotirea cabinei (°)”, un întreg 0–359, oprit cât cabina e fixă (își ține valoarea). În motor: `cabina` („fixa” sau
+  „rotitoare”) și `rotire`; o cabină necunoscută rămâne fixă, cu un avertisment; o rotire din afară se duce în 0–359 (modulo
+  360, rotunjită), cu un avertisment.
+- **Piesele:** sub stâlp, placa turnantă de 2 × 2 (3.Ck-1): baza pe placă (prinsă pe știfturi), partea de sus pe pivotul ei
+  (prinderea `stiftTechnic` a bazei, gaura de jos a părții de sus), rotită cu `rotire` în jurul axei în sus a pivotului, în
+  sens invers acelor de ceasornic privit de sus (unghiul obișnuit al unei prinderi cu axa în sus); stâlpul, pe partea de sus.
+  Pivotul brațului și vârful lui urcă cu cele două plăci ale plăcii turnante (6,4 mm); raza rămâne.
+- **La „Braț de macara”**, baza stă în mijlocul plăcii 4 × 4 (știfturile 1…2, 1…2), iar stâlpul pe primul rând al părții de
+  sus: la rotirea 0, macaraua e cea fixă, cu 6,4 mm mai sus.
+- **La „Macara pe șenile”**, baza stă pe știfturile (1…2, W − 4…W − 3), deci pivotul plăcii turnante e la trei știfturi de
+  marginea din spate, iar stâlpul pe al doilea rând al părții de sus: la rotirea 0, cu un rând (8 mm) mai spre mijloc decât
+  cel fix. De ce: la pinioane, zala (38,4 mm, mai lungă decât îi lasă axul) trece peste marginea plăcii cu ~5 mm, la ~7,7 mm
+  deasupra ei, iar stâlpul rotit ajunge la 11,3 mm de pivot. Cu pivotul la doi știfturi de margine, stâlpul rotit la 45° intra
+  în zală (măsurat pe plase, verificarea din 3.Cg).
+- **Pe șenile, stâlpul are cel puțin 3 cărămizi cu cabina rotitoare** (un avertisment, dacă s-a cerut mai puțin; în atelier,
+  câmpul urcă la 3). De ce: cu brațul culcat și rotit peste o șenilă, cu stâlpul de 2 fulia intră 8,4 mm în zală; cu 3, cel mai
+  de jos punct al grinzii, axului, fuliei și bucșei rămâne la 0,79 mm deasupra celui mai de sus punct al zalelor, deci brațul
+  trece peste șenile la orice rotire. Rotirile din 90 în 90 nu prindeau ciocnirea (o prindeau 240° și 255°).
+- **Fără cabina rotitoare** (lipsă sau „fixa”), cele două construcții ies octet cu octet ca înainte (amprentele, în probă).
+- **Ce iese pe hârtie:** cu cabina rotitoare, „…vârful brațului, la H mm înălțime și R mm de pivot. Cabina stă pe o placă
+  turnantă, rotită cu r°.” (fără „în față” / „în spatele pivotului”: direcția depinde de rotire).
+
+## Probele
+
+- Unitare, `test/unit/trenulet.sabloane.cabina.test.ts` (7), scrise întâi (pe codul de dinainte cădeau cele care cer placa
+  turnantă): amprentele construcțiilor fixe;
+  piesele plăcii turnante și prinderile lor (baza pe placă, partea de sus pe pivot, cu `rotire`, stâlpul pe ea); pe plasă,
+  gaura părții de sus pe axa pivotului; prima și ultima gaură a brațului, la rotirea 0 deasupra celor ale macaralei fixe (pe
+  șenile, cu 8 mm spre mijloc) și cu 6,4 mm mai sus, iar la rotirea r rotite cu r în jurul pivotului, la aceeași înălțime;
+  la 90°, vârful spre +y; verificarea (totul prins, nimic în altă piesă, un grup) din 45 în 45 de grade la valorile implicite
+  și din 60 în 60 la marginile câmpurilor; brațul peste șenile (cel mai de jos punct al pieselor din vârf, peste cel mai de sus
+  al zalelor); marginile și avertismentele.
+- În browser, `trenulet.sabloane.spec.ts`: câmpurile, rotirea oprită și pornită, stâlpul care urcă la 3, ce iese pe hârtie,
+  construcția pusă și verificată, cu rândurile ei; pasul cabinei din proba în engleză (`trenulet.spec.ts`).
+
+## Ce nu face
+
+- Nu schimbă nicio plasă și nicio prindere: placa turnantă e cea din 3.Ck-1.
+- Nu rotește brațul în „Modelul”, după ce construcția a fost pusă: rotirea e a construcției gata (în model, partea de sus a
+  plăcii turnante se poate roti ca orice piesă prinsă, cu „Rotește ↻”).
+- Nu face pinionul de 14, contactul fără prindere sau șablonul omului (decizia, mai sus).

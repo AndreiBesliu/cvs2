@@ -35,8 +35,8 @@ o('M11', LG, 'const D = s * (lung - 2), n = z + D / 6,', 'const D = s * (lung - 
 o('M12', LG, '(c === m || c === m + hz || c === 2 * m + hz ? 180 / z', '(c === m || c === 2 * m + hz ? 180 / z', 'senile', 'la ieșirea de pe pinionul din spate, zala îndoită întreagă')
 o('M13', LG, '(c > m && c < m + hz) || c > 2 * m + hz ? 360 / z : 0);', '(c > m && c < m + hz) ? 360 / z : 0);', 'senile', 'pe pinionul din față, zalele nu se mai îndoaie')
 # --- motorul: macaraua
-o('M14', LG, 'const q = bratMacara(placa, 1, lat - 2, v);', 'const q = bratMacara(placa, 1, (lat - 1) >> 1, v);', 'senile', 'stâlpul pe mijlocul plăcii')
-o('M15', LG, 'const pivot = P.placa + H * (inalt - 1) + h, u', 'const pivot = P.placa + H * inalt + h, u', 'senile', 'pivotul, cu o cărămidă mai sus pe hârtie (și la brațul din 3.Ci)')
+o('M14', LG, 'const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);', 'const q = bratMacara(placa, 1, (lat - 1) >> 1, v, [1, lat - 4, 1]);', 'senile', 'stâlpul pe mijlocul plăcii')
+o('M15', LG, 'const pivot = P.placa + urca + H * (inalt - 1) + h, u', 'const pivot = P.placa + urca + H * inalt + h, u', 'senile', 'pivotul, cu o cărămidă mai sus pe hârtie (și la brațul din 3.Ci)')
 o('M16', LG, "unghi: intregSablon(d.unghi, 0, 80, 45, avert,", "unghi: intregSablon(d.unghi, 0, 80, 40, avert,", 'senile', 'implicit, brațul la 40° (și la brațul din 3.Ci)')
 # --- motorul: cotele
 o('M17', LG, 'cote.ecartament = s * nAx - 0.2 - SENILA.disc;', 'cote.ecartament = s * nAx - SENILA.disc;', 'senile', 'distanța dintre șenile, fără joc')
@@ -48,7 +48,7 @@ o('A01', AT, ', ["senile", "Macara pe șenile"]].map(([f, t])', '].map(([f, t])'
 o('A02', AT, 'senile: { lung: "11", lat: 6,', 'senile: { lung: "14", lat: 6,', 'e2e', 'în panou, implicit lungimea de 14')
 o('A03', AT, ', ["14", "14 știfturi"], ["17", "17 știfturi"]]], ["lat"', ', ["14", "14 știfturi"]]], ["lat"', 'e2e', 'lungimea de 17 lipsește din listă')
 o('A04', AT, '${c.zale! % 100 >= 20 ? tr`${c.zale} de zale`', '${c.zale! >= 30 ? tr`${c.zale} de zale`', 'e2e', '„22 zale”, fără „de”')
-o('A05', AT, 'Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime', 'Pivotul, la ${fmt(c.varf!)} mm de sol; vârful brațului, la ${fmt(c.pivot!)} mm înălțime', 'e2e', 'ce iese pe hârtie, cu pivotul și vârful inversate')
+o('A05', AT, 'Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în spatele', 'Pivotul, la ${fmt(c.varf!)} mm de sol; vârful brațului, la ${fmt(c.pivot!)} mm înălțime și ${fmt(c.raza!)} mm în spatele', 'e2e', 'ce iese pe hârtie, cu pivotul și vârful inversate')
 # --- engleza
 o('N01', T, ' "Macara pe șenile": "Crawler crane",', ' "Macara pe șenile": "",', 'engleza', 'numele macaralei pe șenile, fără traducere')
 o('N02', T, '"Each track has {0}, on 10-tooth sprockets, with the axles {1} mm apart.', '"Each track has {0}, on 10-tooth sprockets.', 'e2e', 'ce iese pe hârtie, fără distanța dintre axe, în engleză')

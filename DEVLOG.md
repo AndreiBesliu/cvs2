@@ -20671,6 +20671,18 @@ din fereastra „Exportă”.” **Started:** 12.12, 10:46.
 - Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
 - Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
 
+## 2026-12-12 — Felia 3.Yc: cabina rotitoare a macaralelor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală, dat
+mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și felia următoare).
+**Started:** 12.12 10:45. **Completed:** 12.12 12:10.
+
+- **ADR 0346:** pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere, „stă pe” (3.Cg-2); șablonul
+  omului, „Salvează ca șablon” (3.Yd).
+- **Cabina:** placa turnantă de 2 × 2 sub stâlp, la „Braț de macara” și la „Macara pe șenile”, cu „Rotirea cabinei (°)”;
+  pe șenile, pivotul la trei știfturi de margine și stâlpul de cel puțin 3. Fără cabină, octet cu octet ca înainte.
+- Otrăvurile `3.Yc.py`, 18 / 18; 9 ancore vechi mutate și prinse. Easy 3Draw 18.70.0; aplicația, neschimbată.
+
 ## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
