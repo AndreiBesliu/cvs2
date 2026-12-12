@@ -3189,6 +3189,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 12.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la întrebările zilei). **ADR 0326 (plafonul
+  programului): b), 12 000 000**, cu condiția din recomandare: măsura din browser la ~2 M de linii, înmulțită cu 6, sub
+  ~3 GiB pe worker; plafonul se schimbă în cod abia după ce lanțul compact al reliefului (18.1↑h-11…h-16) e în `main` și
+  pe test, după recenzie, și după ce owner-ul completează tabelele de măsură din ADR. Până atunci rămâne 2 000 000.
+  **Placa 19: „a, a”** (podeaua „Relief 3D” la planul zero; MDF, cu martorul C). **28.1↑f:** zoomul neocolit, foaia sub
+  pastile pe telefon, meniul de clic dreapta pe `body`, prin portal. **29.A↑f-8:** cuponul străin nu intră în catalog,
+  rămâne cu „Lasă”. **Easy 3Draw:** fără așteptarea tipăririlor, după 3.Cg-3 („ar cădea”, ADR 0347) vin redenumirea și
+  ordinea șabloanelor din „Ale mele” (18.74.0), apoi „Deschide un fișier… ca șablon” (18.75.0); reglajele din tipăriri,
+  separat, în motor. Rămân la owner, neatinse de răspuns: ridicarea limitei API, cheile Stripe de test, măsura din ADR
+  0326, tăierea plăcilor, ADR 0371, 3.Bf, 3.Bc, întrebările ADR 0184 și numele rolului modelelor.
 - 12.12.2026, după-amiaza și seara (unirile 200–212 din cloud): **liniile repornite la cuvântul owner-ului („Poti sa
   pornesti toate sesiunile eventual cu ce recomandari au ele”) și feliile lor, unite în `main`**: 10.6↑b-2 (tăierea),
   29.A↑f-5…f-7 (abonamentele în fila Utilizatori, reducerea pe un cont, „diferit de catalog”), 28.8↑x (țintele benzii
