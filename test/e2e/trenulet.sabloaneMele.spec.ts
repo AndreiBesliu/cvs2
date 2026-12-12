@@ -202,7 +202,10 @@ test('„Deschide un fișier… ca șablon” pune fișierul direct în „Ale m
   const da = (nume: string, text: string) => page.locator('#at-cg-fisier').setInputFiles({ name: nume, mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
   const constructii = await page.locator('#at-c-alege option').allTextContents();
 
-  await da('oricum.json', fisier('Mașinuța din fișier', model));
+  // primul, prin butonul însuși: deschide fereastra de alegere a câmpului lui
+  const [alege] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#at-cg-deschide').click()]);
+  expect(await (await alege.element()).getAttribute('id')).toBe('at-cg-fisier');
+  await alege.setFiles({ name: 'oricum.json', mimeType: 'application/json', buffer: Buffer.from(fisier('Mașinuța din fișier', model), 'utf8') });
   await expect(page.locator('#at-toast')).toHaveText('„Mașinuța din fișier” e la „Construcții gata”, în „Ale mele”.');
   await expect(aleMele(page)).toHaveText(['Mașinuța din fișier']);
   // e aleasă, cu piesele spuse; construcțiile rămân cum erau
