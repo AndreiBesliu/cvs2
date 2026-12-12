@@ -589,3 +589,35 @@ Probele:
 - e2e (`relief.masura.spec.ts`), pe relieful în trepte al probelor (64 × 32 mm): 2 048,0 mm², 2 048 + 32·(√26 − 1) mm²,
   5,12 cm³; densitatea scrisă și cea a materialului „MDF alb 18”, după reîncărcare; un al doilea strat (compusul 6,40 cm³ și
   14,08 cm³, stratul singur 1,28 cm³ și 8,96 cm³); planul zero al finisării la 8 mm (tăiat la față) și la 3 mm.
+
+## Implementarea 19.1↑k (fișa plăcii 19)
+
+Fișa e `docs/etape/placa-19.md`, iar generatorul e `test/placi/placa-19/genereaza.ts`. Totul trece pe drumul aplicației:
+- relieful de 72 × 40 mm are trei straturi: cupola (Ø20, înaltă de 6) și rotunjitul (18 × 24, raza 3, înalt de 5), ca din
+  „Strat din formă”, plus un plan înclinat, făcut din formă și înlocuit cu „Planul înclinat”;
+- rolul e „Relief 3D”, cu marginea „trece” și planul zero la 6;
+- exportul pune câte un fișier pe freză.
+
+Lângă relief (piesa B) stau doi martori decupați la fel. A e golit până la planul zero, C doar 1 mm. Cântărite, m_B − m_A e
+relieful, iar m_C − m_A e stratul de 5 mm în care stă relieful, deci densitatea chiar a acelui strat (MDF-ul e mai dens spre
+fețe). Volumul reliefului, din cântar, se pune lângă cel al panoului (§7).
+
+**Prezis.** Pe hârtie, relieful are 3 931,5 mm³, iar panoul spune 3 933,9. Oracolul simulării prezice, pe fișierele plăcii,
+4 402,7 mm³ pentru relieful tăiat, cu 12 % mai mult. Diferența e lemnul rămas la piciorul pereților verticali, unde bila nu
+ajunge (marginea cupolei, a rotunjitului, peretele planului), plus creasta. **Panoul spune volumul modelului, nu al piesei
+tăiate.** Pe un relief cu pereți verticali și cu o bilă mare, diferența se vede pe cântar.
+
+**Două lucruri găsite pe drum, cu ce face placa:**
+- Cu marginea „trece”, dincolo de dreptunghiul reliefului nu e nimic (ADR 0310 §4), iar „podeaua (`adancime`) oprește tot”. Rolul
+  pune adâncimea cât foaia, deci la cele patru colțuri, unde freza nu mai stă deasupra reliefului, degroșarea și finisarea coboară
+  până la 18 mm, prin foaie. Placa pune podeaua cât planul zero (6), cu motivul în fișă, iar proba cere ca, în jurul reliefului,
+  nimic să nu fie sub planul zero. O schimbare a CAM-ului (de pildă, cu „trece”, podeaua implicită la planul zero) ar schimba
+  programele de azi: e o întrebare pentru owner, nu o parte a plăcii.
+- Pe grila aliniată a judecății materialului, coloanele aflate exact la raza bilei de prima linie a finisării stau pe ecuatorul
+  ei. Oracolul le ia sau nu după rotunjirea fiecărei mutări, deci o coloană de lățime zero apare „tăiată” cu 5,355 mm. Proba își
+  deplasează grila cu 0,01 mm, ca la litofania plăcii 18 (ramura frezei plate a oracolului are deja paza).
+
+Pe o pantă, finisarea stă cel mult cu o jumătate de celulă × panta deasupra modelului (câmpul conservativ, ADR 0310 §4): ~0,13
+mm la 1,5 mm de marginea rotunjitului, unde panta e de 44°. Fișa o spune lângă cotă.
+
+Probele: `placa19.test.ts` (13) și `placa19.aur.test.ts` (2). Otrăvurile: `19.1k.py`.
