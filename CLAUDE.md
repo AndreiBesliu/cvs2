@@ -925,6 +925,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   fără ferestrele browserului (le șterge din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS
   (`cuFerestre`, în `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate
   apăsa.** Documentul rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
+  **Proiectele în cont (ADR 0371, acceptat cu 1a–7a; feliile 15.C↑e-1…e-3)** gata pe 13.12, scrise de sesiunea principală
+  (ramurile `wip/15.C-proiecte-e`, `-e2`, `-e3`), unite în `main` ca unirile 221–223: **e-1**, callable-ul `proiecte`
+  (`functions/src/proiecte/`, contractul în `shared/proiecteCont.ts`): urcarea și coborârea în părți de cel mult 4 MiB,
+  fișierele o singură dată pe cont după amprentă, versiunea pusă peste versiunea văzută, plafoanele (500 MB în
+  `setari/conturi.spatiuProiecteMb`, 200 de proiecte, 10 versiuni, 60 de salvări pe oră); **e-2**, coșul din cont și jobul
+  de noapte `curataProiectele` (04:30, în Diagnoza); **e-3**, fereastra „Proiectele”: „Salvează în cont”, secțiunea „În
+  cont” cu „Adu aici”, starea pe cartonaș, întrebarea la o versiune mai nouă în cont. Colecțiile și fișierele din Storage
+  sunt **închise clientului** (totul prin callable). **Un job nou de noapte schimbă proba filei Azi de pe emulatoare
+  (`azi.emulator.spec.ts`), nu doar `joburi.test.ts` și `admin.test.ts`.** **Legătura cu proiectul din cont stă în
+  înregistrarea proiectului din listă (`cont`): cine face o copie a unui proiect nu o ia, iar cine scrie înregistrarea o
+  păstrează (spread).** **O probă e2e care citește o bază IndexedDB a aplicației nu o creează** (o deschidere fără ea face o
+  bază goală, fără magazin, pe care aplicația n-o mai poate folosi: anulează `onupgradeneeded`). Rămân e-4 (versiunile și
+  coșul din cont în fereastră, plafonul în `/admin`, nota de confidențialitate), e-5 (telefonul), e-6 (salvarea singură).
+  Feliile: pornirea +0, totalul +4,3 kB (e-3), contul 30,4 / 32.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -3189,6 +3203,46 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 12–13.12.2026, noaptea (unirile 213–223 din cloud și proiectele în cont): **29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g,
+  3.Yd-2, 3.Bf și 3.Cx-3 unite în `main`; 15.C↑e-1, e-2 și e-3 (proiectele în cont: serverul, coșul și curățarea de
+  noapte, fereastra), scrise de sesiunea principală.**
+  **213, 29.A↑f-8** (abonamentele: cuponul străin rămâne cu „Lasă”, hotărât de owner), unită în `7bdd38f5` (completul
+  48998689797, la a doua încercare: prima a căzut la proba instabilă `atelier.potrivire.spec.ts:120`); ADR 0400 la zi în
+  `373b49f7`. **214, 3.Cg-3** („ar cădea”, Easy 3Draw 18.73.0), unită în `25a691ad`. **215, 28.1↑f-2** (linia
+  aranjamentelor, `3e89318f`: proba meniului de clic dreapta din Atelier trece prin `clicDreaptaPePanza`, care spune unde a
+  ajuns `contextmenu`; ADR 0250, cele trei alegeri hotărâte), unită în `3a2ed5f1`. Proba a mai căzut o dată, în completul
+  lui 3.Bc: instantaneul ARIA de la cădere arăta panoul listei deschis la 390 px, deci linia caută cauza (28.1↑f-3).
+  **216, 3.Bc** (completul în joburi paralele: `rapid`, `browser` în două felii, `timp`, `emulatoare`), felia mea, unită în
+  `d7eebdd1` (completul 49012904624, verde la a doua încercare). Unirile 213–214 pe test (`2e7abcd9`), proba de fum bună.
+  **15.C↑e (ADR 0371, acceptat cu 1a–7a):** serverul din ADR s-a împărțit în **e-1**, callable-ul `proiecte` (lista,
+  urcarea și coborârea în părți de cel mult 4 MiB, câte 6 MiB pe cerere, fișierele o singură dată pe cont după amprenta
+  SHA-256, versiunea pusă pe versiunea văzută, plafoanele: 500 MB setabili în `setari/conturi.spatiuProiecteMb`, 200 de
+  proiecte, 10 versiuni, 60 de salvări pe oră), și **e-2**, coșul (`sterge` fără `cloud`, `readu`, `stergeDeTot`) și jobul
+  de noapte `curataProiectele` (04:30, în Diagnoza). Feliile ADR-ului se mută cu un număr: fereastra e e-3, versiunile din
+  cont și `/admin` e-4, telefonul e-5, salvarea singură e-6. Probele pe emulatoare (10 și 6), otrăvurile 31 / 32 și 19 / 20
+  (câte una practic echivalentă). Fără interfață încă; nimic în editor sau în pornire.
+  **217, 20.1↑g** (linia modelelor, `90b55091`: rolul se numește „Relief 3D” și pe o piesă doar cu modele, la „mergem cu
+  recomandarile tale si la cele vechi”), unită în `de461030`. **218, 3.Yd-2** (atelierul: „Redenumește” și ↑ / ↓ în „Ale
+  mele”), unită în `5d19ca7f`. **219, 3.Bf** (butoanele barei, mai strânse; felia mea, din propunerea de pe canalul `bara`,
+  hotărâtă de owner odată cu „cele vechi”), unită în `7133c92a`. **220, 3.Cx-3** („Deschide un fișier… ca șablon”, Easy
+  3Draw 18.75.0), unită în `1d26b63f`. Stiva 217–220: completul 49026883162, verde (unit 12 614 / 0, browser 681 + 694,
+  timpul, emulatoarele 226 și 83 / 83); pornirea 116,5 kB (cu ușa 123,0, cu Atelierul 123,4 / 125), totalul 1 143,0 /
+  1 200, `/admin` 157,3 / 200; pe test (`1d26b63f`), proba de fum bună. **221–222, 15.C↑e-1 și e-2**, unite peste ele
+  (`9173fe76`, completul 49032138232, verde): completul lui e-2 căzuse doar la proba filei
+  Azi, care număra 5 joburi (cu `curataProiectele` sunt 6), reparată în `0ee9b96f`. **Un job nou de noapte schimbă proba
+  filei Azi de pe emulatoare (`azi.emulator.spec.ts`), nu doar `joburi.test.ts` și `admin.test.ts`.** La publicare,
+  serverul întâi: funcția `proiecte` și jobul `curataProiectele`, cu regulile Firestore și Storage (colecțiile noi rămân
+  închise clientului).
+  **223, 15.C↑e-3** (fereastra „Proiectele” cu contul, ADR 0371 §1–§3): pe fiecare proiect „Salvează în cont” (scheletul
+  versiunii, arhiva `.cvs2` cu `resurseAfara`, și doar resursele pe care contul nu le are, în părți), secțiunea „În cont”
+  cu „Adu aici” (resursele care nu sunt în browser, puse în bazele lor; proiectul nou, legat), starea față de cont pe
+  cartonaș și întrebarea la o versiune mai nouă în cont („Scrie ca versiune nouă” / „Adu-o pe cea din cont ca proiect
+  nou”); legătura stă în înregistrarea proiectului din listă (`cont`). Proba cap-coadă pe emulatoare, cu două browsere ale
+  aceluiași cont și o imagine pe foaie; otrăvurile 20 / 20. Totalul 1 147,3 / 1 200 kB (+4,3), pornirea și bucata contului
+  neschimbate (116,5 kB; 30,4 / 32). **Rămân pe linia Proiectelor:** e-4 (versiunile și coșul din cont în fereastră,
+  plafonul în `/admin`, nota de confidențialitate), e-5 (telefonul), e-6 (salvarea singură). **Recenziile datorate,
+  după ridicarea limitei API:** lotul frezelor (v43), lanțul reliefului h-11…h-16 și 19.1↑l (v47 la unire), zonele,
+  plus feliile intrate pe porți (213–223).
 - 12.12.2026, seara, a doua oară: **„mergem cu recomandarile tale si la cele vechi”** (owner-ul). **ADR 0371 (proiectele
   în cont și fluxul telefonului): 1a–7a**: copia în cont la cerere, nimic singur; 500 MB pe cont, setat din `/admin`;
   cine are capabilitatea `cloud`; la planul expirat, proiectele rămân de văzut și de adus; telefonul calculează

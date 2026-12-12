@@ -20953,3 +20953,13 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
   refuzurile pe înțeles; textele în ambele limbi; manualul, capitolul „Proiectele”.
 - **Probele:** 7 unitare; cap-coadă pe emulatoare, cu două browsere ale aceluiași cont și o imagine pe foaie; vecinii,
   101 / 101. **Otrăvurile** (`test/otravuri/15.C-e3.py`): 20 / 20.
+
+## 2026-12-13 — Sesiunea principală: unirile 213–223 (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” (owner-ul, 12.12) și ordinul în vigoare „unește ce se poate”.
+**Started:** 12.12, 19:30. **Completed:** 13.12, 00:40.
+
+- **În `main`:** 213–216 (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc), 217–220 (20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3; `1d26b63f`, pe test,
+  proba de fum bună), 221–222 (15.C↑e-1 și e-2; `9173fe76`), 223 (15.C↑e-3), pe porțile verzi.
+- **Proba filei Azi** de pe emulatoare număra 5 joburi; cu `curataProiectele` sunt 6 (reparată în `0ee9b96f`).
+- **Recenziile** rămân datorate (limita contului API).
