@@ -1353,6 +1353,10 @@
       "ro": "da; runda 3 la ateliere",
       "en": "yes; round 3 at the workshops"
     },
+    "2db4ad53b23b683c": {
+      "ro": "**Țintele benzii listei pe telefonul culcat, 44 px; ordinea mea pe un rând** (fără mașină; la cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, adus de sesiunea principală; rămășița lui 28.8↑l, găsită de linia frezelor la 17.D↑b-2). Pe telefonul culcat (640 × 360), rândurile benzii listei aveau 38 px și „Automată / A mea” 40 px, sub ținta de 44 px la atingere: lista e un `nav`, deci `nav button` le dădea cu 4 px mai puțin, iar rândurile (`.dx-nav`) aveau minimul de 32 px. Acum butoanele listei au ținta întreagă (`.dialog-export .dx-lista button`), cu orice densitate. Cu ordinea mea, pe bandă, mânerul, locul și săgețile stau pe un rând, lângă nume (rândul cu mâner, 22 rem): una sub alta, cu ținta întreagă, banda creștea la 136 px, iar fișelor le rămâneau 52 px din 360; acum banda rămâne de 61 px, ca în ordinea automată, și fișelor le rămân 127 px. **Proba** (scrisă întâi, văzută căzând: rândurile de 38 px, „Automată / A mea” de 40): `export.privire.spec.ts`, pe telefonul culcat, aduce fiecare țintă a benzii în ecran și cere cel puțin 44 px pe fiecare latură, centrul lovit și ținta întreagă în bandă, în ambele ordini, plus o treime din fereastră pentru fișe și nimic ieșit, cu ordinea mea. E2e-ul care atinge lista: 161 / 161, probele de timp 5 / 5. **Otrăvurile:** `28.8x.py`, 4 / 4, toate prinse de proba nouă, din prima (ținta listei pierdută sau scurtată cu 4 px, care pică și probele Atelierului cu densitate mare; coloana ordinii mele una sub alta; rândul cu mâner neîntins). Programul, documentul și serverul, neatinse.",
+      "en": "**List band targets on the landscape phone, 44 px; my order on one row** (no machine; at the owner's word of 12.12, \"Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele\", relayed by the main session; left over from 28.8↑l, found by the cutters line at 17.D↑b-2). On the landscape phone (640 × 360), the list band rows were 38 px and \"Automatic / Mine\" 40 px, below the 44 px touch target: the list is a `nav`, so `nav button` gave them 4 px less, and the rows (`.dx-nav`) had a 32 px minimum. Now the list buttons have the full target (`.dialog-export .dx-lista button`), at any density. With my order, on the band, the handle, the position and the arrows sit on one row, next to the name (the row with a handle, 22 rem): stacked, with the full target, the band grew to 136 px and the cards were left 52 px out of 360; now the band stays 61 px, as in the automatic order, and the cards keep 127 px. **The probe** (written first, seen failing: rows of 38 px, \"Automatic / Mine\" of 40): `export.privire.spec.ts`, on the landscape phone, brings each band target into view and asks for at least 44 px on each side, its centre hit and the target whole inside the band, in both orders, plus a third of the window for the cards and nothing sticking out, with my order. The e2e touching the list: 161 / 161, the timing probes 5 / 5. **The poisons:** `28.8x.py`, 4 / 4, all caught by the new probe, at the first run (the list target lost or shortened by 4 px, which also fails the Workshop high-density probes; the my-order column stacked; the row with a handle not widened). The program, the document and the server, untouched."
+    },
     "2dceb1ad565a17be": {
       "ro": "Rolul „teșire” în Tăierea",
       "en": "The “chamfer” role in Cutting"
@@ -4856,6 +4860,10 @@
     "aa58b21b01d6b8a9": {
       "ro": "da",
       "en": "yes"
+    },
+    "aa7a1ea0dd5988cc": {
+      "ro": "Țintele benzii listei pe telefonul culcat, 44 px; ordinea mea pe un rând",
+      "en": "List band targets on the landscape phone, 44 px; my order on one row"
     },
     "aa858c7538939f7c": {
       "ro": "Easy 3Draw 18.55.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): deschide-l; în bara lui de sus, în locul șinei de lemn, e cărămida, aceeași ca în bibliotecă și pe fila extensiei. Spune dacă rămâne așa, cu fondul gri-albăstrui (aceeași întrebare ca la 3.Xh-1, acum și pentru bară), sau alt fond",

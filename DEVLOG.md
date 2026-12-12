@@ -20661,6 +20661,16 @@ vigoare).
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”: „Pentru linia exportului, felia pe care o pornești: țintele de atingere de pe telefonul culcat (640 × 360)
+din fereastra „Exportă”.” **Started:** 12.12, 10:46.
+
+- Butoanele listei, cu ținta întreagă (lista e un `nav`; `nav button` scădea 4 px, rândurile aveau 32 px): 44 px la atingere.
+- Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
+- Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
+
 ## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
