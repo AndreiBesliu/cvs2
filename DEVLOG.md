@@ -20660,3 +20660,15 @@ vigoare).
 - **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Felia 3.Yc: cabina rotitoare a macaralelor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală, dat
+mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și felia următoare).
+**Started:** 12.12 10:45. **Completed:** 12.12 12:10.
+
+- **ADR 0346:** pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere, „stă pe” (3.Cg-2); șablonul
+  omului, „Salvează ca șablon” (3.Yd).
+- **Cabina:** placa turnantă de 2 × 2 sub stâlp, la „Braț de macara” și la „Macara pe șenile”, cu „Rotirea cabinei (°)”;
+  pe șenile, pivotul la trei știfturi de margine și stâlpul de cel puțin 3. Fără cabină, octet cu octet ca înainte.
+- Otrăvurile `3.Yc.py`, 18 / 18; 9 ancore vechi mutate și prinse. Easy 3Draw 18.70.0; aplicația, neschimbată.
