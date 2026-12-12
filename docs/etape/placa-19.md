@@ -144,11 +144,15 @@ Valorile pe hârtie:
 diferența pe care o căutăm. De aceea, densitatea se ia din C − A: stratul dintre 1 și 6 mm sub față, de 72 × 40 × 5 = 14,40 cm³,
 chiar cel în care stă relieful (doar 49 mm³ din model, vârful cupolei, sunt deasupra lui):
 
-    ρ = (m_C − m_A) / 14,40 cm³                  (g/cm³; în panou, ori 1 000, în kg/m³)
+```text
+ρ = (m_C − m_A) / 14,40 cm³        (g/cm³; în panou, ori 1 000, în kg/m³)
+```
 
 **Volumul reliefului tăiat**, din cântar:
 
-    V = (m_B − m_A) / ρ
+```text
+V = (m_B − m_A) / ρ
+```
 
 Prezisul, pentru V:
 
