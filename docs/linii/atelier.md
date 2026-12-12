@@ -72,8 +72,9 @@ luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la f
 12.12, din sesiunea principală: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (cele patru decizii
 rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere,
 3.Cg-2; șablonul omului, 3.Yd).** **3.Cg-2 (contactul fără prindere: starea „stă pe” în verificarea din „Modelul”;
-18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.**
-Versiunea următoare a pachetului: 18.72.0._
+18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.** **3.Yd („Salvează ca
+șablon”: construcțiile omului în „Construcții gata”, grupul „Ale mele”; 18.72.0), ADR 0346 §4, la același cuvânt.**
+Versiunea următoare a pachetului: 18.73.0._
 
 ## Numerele liniei
 
@@ -112,7 +113,7 @@ Versiunea următoare a pachetului: 18.72.0._
 | 3.Yb-2 | Mărunțișurile recenziei 48051544058 | gata (09.12): pivotul, vârful și fulia măsurate pe plasă; „în spatele pivotului” |
 | 3.Yc | Cabina rotitoare a macaralelor (ADR 0346) | gata (12.12): placa turnantă de 2 × 2 sub stâlp, „Cabina” și „Rotirea cabinei (°)”; fără cabină, la octet |
 | 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | gata (12.12), 18.71.0 |
-| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | următoarea (cuvântul owner-ului din 12.12), 18.72.0 |
+| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | gata (12.12), 18.72.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1589,3 +1590,36 @@ Versiunea următoare a pachetului: 18.72.0._
   compară strict, deci două fețe doar lipite pe o latură nici nu se judecă.
 - **`staPe` se socotește doar pentru piesele al căror grup nu stă jos** (celelalte n-au nevoie, iar așa costă puțin): o
   probă care vrea „stă pe” pune piesa în aer, fără prindere.
+
+## 3.Yd, gata (12.12, în cloud): construcțiile tale printre cele gata, „Salvează ca șablon” (ADR 0346 §4)
+
+- **De ce felia aceasta:** decizia 4 din ADR 0346, la același cuvânt al owner-ului din 12.12, după 3.Cg-2. Până acum, o
+  construcție făcută de om se putea doar dubla sau salva ca fișier.
+- **Ce face:** sub construcțiile din „Modelul”, „Salvează ca șablon” pune construcția aleasă în „Construcții gata”, în
+  grupul „Ale mele” al listei „Felul”, ca o copie fără câmpuri (cel mult 24, cel mult 2 MB împreună). Ales, rândul spune câte
+  piese are; „Fă construcția” îl face ca pe cele gata (o construcție nouă, cu numele următor liber), iar „Scoate din ale
+  mele” îl șterge, după „Sigur?”. Un șablon pe care acest Easy 3Draw nu-l poate face are „Fă construcția” oprit și motivul.
+- **Unde e:** motorul, după fișierul construcției (ADR 0344): `SABLOANE_MAX`, `SABLOANE_OCTETI_MAX`, `sablonNou`,
+  `curataSabloane`. Atelierul: tipul `Sablon`, `CHEIE_SABLOANE` (`atelier.sabloane.v1`), `sabloane`, `sablonAles`,
+  `salveazaSabloane` (localStorage și `atelier/sabloane` în baza extensiei, amânat), `citesteSablon`, `faDinSablon`,
+  `salveazaSablonul`, `scoateSablonul`; butonul `#at-c-sablon`, grupul `optgroup[data-ale-mele]` din `#at-cg-fel`,
+  `#at-cg-scoate` cu întrebarea lui, ramura șablonului în `infoGata`; citirea la pornire, din cele două stocări.
+- **Probele:** unitare, `trenulet.sabloane.mele.test.ts` (5, scrise întâi); în browser, `trenulet.sabloaneMele.spec.ts` (2)
+  și pasul în engleză din `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Yd.py`: 8 / 8 în motor, 8 / 8 în browser, plus martorul scăpat. Ancorele A05 și A20 din `3.Ci.py`
+  ajunseseră ambigue (`faDinSablon` are aceleași rânduri ca `faConstructiaGata`): lungite cu rândul de dinainte, rulate din nou,
+  prinse.
+- **Easy 3Draw 18.72.0.** Versiunea următoare: 18.73.0.
+- **Ce mai e deschis:** cu 3.Yd, ADR 0346 are toate feliile; pinionul de 14 doar dacă îl cere owner-ul. Un șablon nu se
+  redenumește și nu-și schimbă locul (se scoate și se pune din nou).
+
+### Reguli și capcane (3.Yd)
+
+- **Un șablon e citit abia la „Fă construcția”, nu la pornire:** un șablon dintr-o versiune mai nouă rămâne în listă, cu
+  motivul arătat, ca omul să nu-l piardă la o întoarcere a extensiei. `curataSabloane` judecă doar forma intrării (fișierul
+  text, mărimea), nu conținutul.
+- **Două funcții ale atelierului au rânduri la fel** (`faDinSablon` și `faConstructiaGata`: `constructii.push(c);
+  treciPe(c);` și mesajul „e în model”): o ancoră de otravă pe ele cere și rândul de dinainte. După o felie care copiază
+  rânduri, `otravuri.py … verifica` pe listele vechi.
+- **Obiectele motorului vin din alt context (vm):** o probă unitară care le compară cu `deepEqual` le copiază întâi (JSON).
+

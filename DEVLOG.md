@@ -20693,3 +20693,15 @@ mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și f
 - **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
 - Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
   mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Felia 3.Yd: construcțiile tale printre cele gata, „Salvează ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 14:25. **Completed:** 12.12 14:55.
+
+- **Motorul:** `sablonNou` și `curataSabloane` (cel mult 24 de șabloane, 2 MB împreună; stocarea citită cu îngăduință).
+- **Atelierul:** „Salvează ca șablon”, grupul „Ale mele” în „Felul”, „Fă construcția” și „Scoate din ale mele” (ro, en);
+  stocarea locală și în baza extensiei.
+- Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
+  `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
