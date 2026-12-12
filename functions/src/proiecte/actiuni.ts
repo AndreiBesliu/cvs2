@@ -162,13 +162,13 @@ async function incepe(
   const listaUrcare: ListaUrcare = { schelet: c.schelet, resurse: c.resurse, lipsa };
   await f.scrie(caleLista(uid, urcare.id), Buffer.from(JSON.stringify(listaUrcare)), 'application/json');
   try {
+    // Dreptul și versiunea văzută s-au judecat la pasul 1; încheierea le judecă din nou, în tranzacția ei (o schimbare de
+    // plan sau o versiune pusă între timp din alt browser se văd acolo).
     const r = await db.runTransaction(async (tx): Promise<RaspunsIncepe> => {
-      if (!(await poateScrie(tx, db, uid, acum))) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont');
       const rs = refSincron(db, uid);
       const s = sincronDin((await tx.get(rs)).data());
       const spatiu = spatiuDin((await tx.get(refSetari(db))).data());
       const p = await tx.get(colProiecte(db, uid).doc(proiect));
-      if (c.proiect !== null && intreg(p.get('versiune')) !== c.vazuta) return conflict(p);
       if (!p.exists && s.numar >= l.proiecte) {
         throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte}); șterge din cont unul de care nu mai ai nevoie`);
       }
@@ -186,7 +186,6 @@ async function incepe(
       }, { merge: true });
       return { ok: true, stare: 'urca', urcare: urcare.id, proiect, lipsa };
     });
-    if (r.stare === 'conflict') await f.sterge(caleLista(uid, urcare.id));
     return r;
   } catch (e) {
     await f.sterge(caleLista(uid, urcare.id)).catch(() => undefined);

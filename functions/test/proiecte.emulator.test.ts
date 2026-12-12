@@ -134,6 +134,7 @@ test('fără om, fără cont deschis, cerere greșită: refuzat, fără nicio sc
   assert.equal(await cod(fa(null, { actiune: 'lista' })), 'unauthenticated');
   assert.equal(await cod(fa('necunoscut', { actiune: 'lista' })), 'failed-precondition');
   assert.equal(await cod(incepe('necunoscut', null, 0, s, [])), 'failed-precondition');
+  assert.equal(await cod(fa('necunoscut', { actiune: 'descarca', parti: [{ sha256: s.f.sha256, n: 0 }] })), 'failed-precondition');
   const sha = s.f.sha256;
   const rele: unknown[] = [
     null, 'lista', { actiune: 'zboara' },
@@ -174,11 +175,12 @@ test('lista goală: spațiul contului, iar scrierea doar cu capabilitatea cloud 
 test('dus-întors: scheletul și resursele urcă în părți, prin mai multe cereri, și coboară pe aceiași octeți', async () => {
   const sch = schelet(1);
   const mare = fis(2, PARTE_OCTETI + 10);
+  const mare2 = fis(5, PARTE_OCTETI + 20);
   const mici = [fis(3, 300), fis(4, 70_000)];
-  const { inceput, incheiat } = await urca('ana', null, 0, sch, [mare, ...mici]);
+  const { inceput, incheiat } = await urca('ana', null, 0, sch, [mare, mare2, ...mici]);
   if (inceput.stare !== 'urca' || incheiat.stare !== 'pusa') throw new Error('nu s-a pus');
-  assert.equal(inceput.lipsa.length, 4, 'contul gol: lipsesc toate');
-  const total = sch.f.marime + mare.f.marime + 300 + 70_000;
+  assert.equal(inceput.lipsa.length, 5, 'contul gol: lipsesc toate');
+  const total = sch.f.marime + mare.f.marime + mare2.f.marime + 300 + 70_000;
   assert.deepEqual(incheiat, { ok: true, stare: 'pusa', proiect: inceput.proiect, versiune: 1, folosit: total });
   const l = await lista('ana');
   assert.equal(l.folosit, total);
@@ -188,9 +190,15 @@ test('dus-întors: scheletul și resursele urcă în părți, prin mai multe cer
   assert.equal(p.nume, 'Raft');
   assert.equal(p.versiune, 1);
   assert.deepEqual(p.versiuni.map((v) => ({ v: v.v, la: v.la, schelet: v.schelet, resurse: v.resurse, marime: v.marime })), [
-    { v: 1, la: p.versiuni[0]!.la, schelet: sch.f, resurse: 3, marime: total },
+    { v: 1, la: p.versiuni[0]!.la, schelet: sch.f, resurse: 4, marime: total },
   ]);
-  for (const x of [sch, mare, ...mici]) assert.ok((await descarca('ana', x.f)).equals(x.octeti), `octeții lui ${x.f.marime}`);
+  for (const x of [sch, mare, mare2, ...mici]) assert.ok((await descarca('ana', x.f)).equals(x.octeti), `octeții lui ${x.f.marime}`);
+  // Un răspuns aduce cel mult `CERERE_OCTETI` (cel puțin o parte): două părți de 4 MiB, cerute deodată, vin în două răspunsuri.
+  const cerute = [{ sha256: mici[0]!.f.sha256, n: 0 }, { sha256: mare.f.sha256, n: 0 }, { sha256: mare2.f.sha256, n: 0 }];
+  const r1 = (await fa('ana', { actiune: 'descarca', parti: cerute })) as RaspunsDescarca;
+  assert.deepEqual(r1.parti.map((p) => p.sha256), [mici[0]!.f.sha256, mare.f.sha256], 'a doua parte de 4 MiB nu mai încape');
+  const r2 = (await fa('ana', { actiune: 'descarca', parti: cerute.slice(2) })) as RaspunsDescarca;
+  assert.deepEqual(r2.parti.map((p) => p.sha256), [mare2.f.sha256]);
   // Urcarea încheiată nu se mai poate folosi.
   assert.equal(await cod(incheie('ana', inceput.urcare)), 'not-found');
 });
@@ -248,6 +256,13 @@ test('amprenta greșită, o parte lipsă, un schelet care nu e arhivă: nicio ve
   // O parte unică cu alți octeți decât amprenta: refuzată pe loc.
   const rea = { ...mica.f, n: 0, date: fis(3, 500).octeti.toString('base64') };
   assert.equal(await cod(fa('ana', { actiune: 'trimite', urcare: r.urcare, parti: [rea] })), 'invalid-argument');
+  // Un caracter străin în base64 (decodarea îl sare): refuzat pe loc, și la o parte dintr-un fișier în mai multe părți.
+  const mare0 = fis(6, PARTE_OCTETI + 50);
+  const r0 = await incepe('ana', null, 0, sch, [mare0]);
+  if (r0.stare !== 'urca') throw new Error('conflict');
+  const p0 = cereriTrimite(r0.urcare, [mare0])[0]!.parti[0]!;
+  const strain = `${p0.date.slice(0, 100)}!${p0.date.slice(101)}`;
+  assert.equal(await cod(fa('ana', { actiune: 'trimite', urcare: r0.urcare, parti: [{ ...p0, date: strain }] })), 'invalid-argument');
   // Fără mica: încheierea spune că lipsește.
   for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
   assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition');
