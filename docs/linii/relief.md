@@ -528,3 +528,9 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     programului lucrează pe octeți (cum fac începutul fișierului și foile identice), nu decodează programul întreg.
   - **Amprentele postului se iau pe codul de dinainte de felie** (`post.amprente.test.ts`, cu `AMPRENTE_POST=scrie`): o
     schimbare care trebuie să lase programul neatins se judecă pe ele, pe toate contractele și opțiunile.
+- **12.12: 18.1↑h-15 gata pe aceeași ramură:** estimarea citește octeții (sau textul) linie cu linie, fără tablou de linii, iar
+  porțiunile stau pe câmpuri, în `Float64Array`. Pe 1,5 M de linii: 9,2 s și 294 MB → 4,9 s și 108 MB. Urmează 18.1↑h-16
+  (senderul pe octeți, cu proba pe emulator).
+  - **O probă a decodării cere un caracter pe care textul îl vede:** în `G1 Yă10`, refuzul vine la `Y` fără număr, înaintea
+    lui `ă`, deci o linie citită octet cu octet trecea (T03). Litera trebuie să ajungă în refuz sau în lungimea utilă.
+  - **O porțiune e `portiune(e.portiuni, k)`, nu `e.portiuni[k]`:** porțiunile sunt patru tablouri și `length`.

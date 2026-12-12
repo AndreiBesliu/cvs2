@@ -300,3 +300,24 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
 - **Otrăvurile:** `test/otravuri/18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
 - **Programul scris nu se schimbă:** aurul plăcilor și al atelierelor, corpusul CAM, pe toate posturile. **Mărimea:** pornirea
   +0, totalul +1,2 kB (1 145,3 / 1 200).
+
+## Implementarea 2a, felia 18.1↑h-15 (estimarea pe octeți)
+
+- **Liniile, una câte una** (`Linii`, `src/sim/timp.ts`): `estimeazaTimp` primește textul sau octeții programului și dă liniile
+  exact ca `split('\n')`, cu bucata de după ultimul capăt (goală la un program care se termină cu capăt), fără să facă tabloul
+  lor. Pe octeți, o linie ASCII devine text fără decodor, iar una cu un octet peste 0x7f trece prin `TextDecoder` (UTF-8), deci
+  litera numită de un refuz și lungimea utilă (79 de caractere, GRBL `error:11`) sunt cele de pe text.
+- **Porțiunile pe câmpuri:** secundele, pauzele, tăierea și rapidele fiecărei porțiuni stau în câte un `Float64Array`, nu într-un
+  obiect pe porțiune (cu timpii pe mișcare, un program de milioane de linii ține milioane de porțiuni). `portiune(p, k)` dă una
+  ca obiect; totalul se adună în aceeași ordine ca înainte, deci aceleași numere, bit cu bit.
+- **Rezumatul jobului** (`rezumatJob`, `timpiPeMiscare`, în workerul CAM): estimarea pe octeții exportului, fără `textProgram`.
+- **Măsurat** (`scripts/masura-blocuri.ts`, programul GRBL 1.1 de 1 504 501 mișcări, limitele pe fiecare mișcare): 9 173 ms și
+  +294 MiB → 4 941 ms și +108 MiB.
+- **Proba întâi** (`test/unit/timp.octeti.test.ts`): amprentele estimării, luate pe codul de dinainte de felie, pe 15 programe
+  (corpusul CAM, plăcile 1, 2, 18 și 19, banca), fiecare cu limitele goale, pe secțiuni și pe mișcări, cu și fără opriri:
+  aceleași pe text și pe octeți. Textele scrise de mână (fără capăt la sfârșit, `\r`, diacritice în comentariu și în cod, gol,
+  limita pe ultima bucată): pe octeți, exact ce dă pe text, cu refuzul la fel.
+- **Otrăvurile:** `test/otravuri/18.1h15.py`, 10 / 10 (liniile, decodarea, porțiunile, totalul, rezumatul), martorul a scăpat.
+  T03 (linia cu diacritice citită octet cu octet) a scăpat întâi: litera de după `Y` nu ajungea în refuz. Proba are acum o
+  literă cu diacritice chiar după un cuvânt bun și o linie de 78 de caractere utile plus `ă`.
+- **Timpul nu se schimbă**, nici programul scris. **Mărimea:** pornirea +0, totalul +0,4 kB (1 145,7 / 1 200).

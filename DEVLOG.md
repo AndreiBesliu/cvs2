@@ -20795,7 +20795,7 @@ bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 
 
 **Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (lanțul h-11 … h-14); h-11 și
 h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A treia felie din lanț.
-**Started:** 12.12, 14:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 16:30; fără agenți.
+**Started:** 12.12, 14:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 15:52; fără agenți.
 
 - **Împărțirea:** punctul 4 din lanț, în h-13 (consumatorii fără desfacere), h-14 (postul pe octeți, amprenta cu WebCrypto,
   descărcarea prin `Blob`) și h-15 (estimarea pe octeți); senderul pe octeți devine h-16 (id-ul unei felii nu poartă literă după
@@ -20818,7 +20818,7 @@ h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A t
 
 **Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
 raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
-**Started:** 12.12, 16:40, pe `wip/19.1-relief2`. **Completed:** 12.12, 18:30; fără agenți.
+**Started:** 12.12, 15:55, pe `wip/19.1-relief2`. **Completed:** 12.12, 16:49; fără agenți.
 
 - **Scriitorul** (`ScriitorProgram`, `src/post/octeti.ts`): liniile, cu capetele lor, direct în bucăți de octeți (4 KiB … 1 MiB),
   lipite o dată la capăt; UTF-8 ca înainte, cu `ascii` notat; plafonul liniei în octeți. `textProgram` (textul la cerere, o dată
@@ -20833,3 +20833,22 @@ raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
 - **Porțile locale:** probele atinse și ale postului (118 fișiere, 1 045 / 1 045), tipurile, regulile de import.
 - **Otrăvurile:** `18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
 - **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +1,2 kB (1 145,3 / 1 200, cu `main` adus).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-15, estimarea pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” Ultima parte a punctului 4 din lanțul ADR 0324, înaintea senderului (18.1↑h-16).
+**Started:** 12.12, 16:50, pe `wip/19.1-relief2`. **Completed:** 12.12, 17:25; fără agenți.
+
+- **Estimarea** (`estimeazaTimp`, `src/sim/timp.ts`) primește textul sau octeții și citește liniile una câte una (`Linii`, exact
+  ca `split('\n')`), fără tablou de linii; pe octeți, linia ASCII fără decodor, cea cu diacritice prin `TextDecoder`.
+- **Porțiunile pe câmpuri:** patru `Float64Array` și `length`; `portiune(p, k)` dă una ca obiect. **Rezumatul jobului** citește
+  octeții exportului, fără `textProgram`.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, limitele pe fiecare): 9 173 ms și +294 MiB → 4 941 ms și +108 MiB.
+- **Proba întâi:** `timp.octeti.test.ts` (amprentele estimării de pe codul de dinainte, pe 15 programe, limite și opriri; octeții
+  față de text; textele scrise de mână, cu refuzurile). `timp.test.ts`, adus la `portiune(...)`.
+- **Porțile locale:** estimarea, rezumatul, animația, plăcile, banca, exportul, bazinul CAM (298 / 298), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h15.py`, 10 / 10, martorul a scăpat. T03 (decodarea liniei cu diacritice) scăpase întâi; proba are acum
+  litera cu diacritice în refuz și linia de 79 de caractere utile.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,4 kB (1 145,7 / 1 200).
+- **Orele lui h-13 și h-14**, în fișă și aici, îndreptate după commit-uri (15:52, respectiv 15:55 → 16:49).

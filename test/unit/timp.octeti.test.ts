@@ -130,6 +130,10 @@ test('pe octeți, liniile sunt ale lui `split`: fără capăt la sfârșit, cu `
     '\n\n\n',
     'G1 X10 F600\n\nG1 Y10\n',
     'G1 X10 F600\nG1 Yă10\n',
+    // Litera de după un cuvânt bun e chiar `ă` (refuzul o numește: „Ă”, nu primul ei octet), iar o linie cu 78 de caractere
+    // utile și `ă` are 79 (nu 80, deci nu error:11): ambele cer linia decodată ca UTF-8, nu octet cu octet.
+    'G1 X10 F600\nG1 X10 ă5\n',
+    `G1 X10 F600\nG1 X${'1'.repeat(74)} ă\n`,
   ];
   for (const t of programeScrise) {
     const n = t.split('\n').length;
