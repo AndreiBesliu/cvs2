@@ -67,8 +67,8 @@ them in the same window before **Keep**.
 
 - The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…).
 - **On the sheet**: **Snap** and **Grid**, with their names, in the top left corner (with the grid step next to them while
-  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. Two
-  fingers move and zoom the sheet.
+  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. The fitted
+  sheet sits, with its rulers, beside Snap and Grid, not under them. Two fingers move and zoom the sheet.
 - The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
@@ -735,8 +735,9 @@ not chosen, the right click chooses it first; on empty space, the selection stay
 boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
-The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click outside it, on the
-wheel or after a command has run. In the 3D view, a right click does not open the menu.
+The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
+taller than the window. The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click
+outside it, on the wheel or after a command has run. In the 3D view, a right click does not open the menu.
 
 ## Nodes
 %% capitol: noduri

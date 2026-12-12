@@ -20661,6 +20661,37 @@ vigoare).
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”): „Pentru linia aranjamentelor, pornește o felie mică, pe recomandarea ta, cu cele două lucruri rămase
+deschise de la 28.1↑e: 1. pastilele Lipire și Grilă acoperă începutul riglei de sus (0–50 mm); 2. meniul de clic dreapta
+iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fontul lat.” **Started:** 12.12 08:46.
+**Completed:** 12.12 10:30.
+
+- **La pornire:** `main` verde (rapidul 48469474535, completul de noapte 48826060239); `wip/28.1e-zoom` adusă la `main`
+  `5f27aaf` (înainte rapidă: ramura era unită).
+- **Reprodus:** la 1280 × 720, zona liberă a Atelierului are 650 × 355 px; foaia potrivită (scara 1,53) își lipea rigla de
+  sus sub pastile; meniul, închis în zonă (stratul pânzei e sub panouri), avea 345 px pentru 515 px de rânduri: nimic nu-l
+  acoperea, dar cerea derulare.
+- **Hotărât cu recomandarea (spus în raport, scris în ADR 0250):** foaia ocolește pastilele (pe verticală sau pe
+  orizontală, felul cu foaia mai mare), nu pastilele mutate (în colțul de jos, din stânga, ar acoperi tot foaia și rigla din
+  stânga); zoomul din colțul de jos nu se ocolește; meniul pe `body`, peste panouri, nu un meniu mai scurt.
+- **Codul:** `src/canvas/potrivire.ts` (ocolirea, pură), `Panza.tsx` (grupurile citite din pagină, repotrivirea cât vederea
+  e cea automată), `aranjament.ts` și `aranjamentAtelier.ts` (`ocolit`), `App.tsx` (`data-ocolit-potrivirea`),
+  `Editare.tsx` (meniul prin portal, în pixelii ferestrei; tastele desenului și din meniu), `rigle.css`.
+- **Probele, întâi roșii:** `potrivire.ocolite.test.ts` (6, pe hârtie; 2 cădeau înainte), `atelier.potrivire.spec.ts` (13;
+  12 cădeau înainte, iar cea a Insulelor ține vederea neschimbată). Două probe vechi aduse la contractul nou:
+  `import.spec.ts` (meniul întreg în fereastră, nu în zonă; și tasta V din meniu, prinsă de ea) și `atelier.zoom.spec.ts`
+  (meniul deschis la stânga zoomului, ca să treacă tot peste el).
+- **Treceri:** (1) clicul dreapta pe telefon cădea pe insula uneltelor, după ce prima alegere schimba ce stă peste pânză:
+  punctele se caută din nou înaintea fiecărui clic; (2) tasta V apăsată în meniu nu mai schimba unealta (meniul plecase din
+  pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului.
+- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 15 / 15 prinse (6 unitare, 9 prin e2e); E09 de dinainte (meniul
+  deschis în pixelii pânzei) era echivalentă, fiindcă pânza stă în colțul ferestrei; înlocuită cu meniul sub aplicație.
+- **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
+  Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.
+
 ## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
