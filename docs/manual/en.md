@@ -3306,6 +3306,13 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
     merged.
   - Without the right to write to the account (for instance with an expired plan), the projects there can only be
     brought here.
+  - **Versions (N)**, on a project in your account, shows the versions kept there, newest first. **Bring as a new
+    project**, on an older one, brings it alongside, as “<name> (version N from the account)”, **not linked** to the
+    account: the project there doesn't change.
+  - **Delete from account** moves the project to the **Account trash**, where it can be **restored** for 30 days; after
+    that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
+    the browser stays: saved to the account again, it becomes version 1 there.
+  - How much space each account has for projects is set by the operator (500 MB by default).
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to

@@ -251,3 +251,31 @@ Fereastra „Proiectele” cu proiectele din cont (§1–§3): partea pură în 
 
 Rămân, în feliile următoare: versiunile și coșul din cont în fereastră, plafonul în `/admin`, nota de confidențialitate
 (e-4); telefonul (e-5); salvarea singură (e-6).
+
+## Implementarea (15.C↑e-4, 13.12.2026)
+
+Versiunile și coșul din cont, în fereastra „Proiectele” (§1), spațiul proiectelor din cont în `/admin` și nota de
+confidențialitate (§4). Probele: `test/unit/proiecte.cont.test.ts`, `test/unit/conturi.test.ts`,
+`test/unit/conturiPlan.test.ts`, pe emulatoare `functions/test/conturiAdmin.emulator.test.ts` și, cap-coadă,
+`test/e2e-emulator/proiecte.emulator.spec.ts` și `test/e2e-emulator/utilizatori.emulator.spec.ts`.
+
+- **„Versiunile (N)”**, pe un proiect din cont cu mai multe versiuni: cea mai nouă întâi, cu numărul, clipa și mărimea;
+  pe una mai veche, **„Adu ca proiect nou”** o aduce ca „<nume> (versiunea N din cont)”, **nelegată**: legată, „Salvează în
+  cont” ar scrie peste versiunile de după ea. Ultima versiune vine legată, ca la „Adu aici”.
+- **„Șterge din cont”** duce proiectul în **„Coșul contului (N)”**, cu zilele rămase (`zileRamaseCont`, pur), **„Readu”**
+  (cu dreptul de scriere) și **„Șterge de tot…”**, după întrebare. Proiectul din browser nu se atinge: cartonașul lui spune
+  „în coșul contului” (și salvarea e refuzată), apoi „scos din cont”.
+- **Un proiect legat, șters de tot din cont**, se salvează din nou ca versiunea 1, sub același id: serverul răspunde la
+  versiunea văzută cu „conflict, versiunea 0”, iar clientul pune din nou proiectul, peste nimic (`peste: 0`).
+- **Spațiul proiectelor din cont** e o setare a conturilor (`SetariConturi.spatiuProiecteMb`, 10–100 000 MB, implicit 500),
+  în fila Setări, cu aceeași validare, același audit și același istoric; serverul proiectelor o citea deja (`spatiuDin`, cu
+  marginile din `MARGINI_SETARI`). **Salvarea setărilor unește câmpurile** (`merge`), nu rescrie documentul: altfel ștergea
+  `zileGratie` (grația abonamentelor, ADR 0400), ținută tot în `setari/conturi`; proba pe emulator a căzut înaintea reparației.
+- **Spațiul folosit de un cont**, în fila Utilizatori (contul ales): câte proiecte are în cont și câți MB din spațiul lui,
+  prin `administreazaConturile` (acțiunea `proiecte`, cu „Conturi: citește” sau „administrează”); `sincron/proiecte` rămâne
+  închis clientului. O citire: nimic în audit.
+- **Nota de confidențialitate** spune proiectele salvate în cont (documentul, cu resursele și versiunile lui), spațiul
+  stabilit de operator și coșul de 30 de zile.
+
+Rămân: telefonul (e-5) și salvarea singură (e-6).
+

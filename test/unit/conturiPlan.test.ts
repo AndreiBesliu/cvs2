@@ -12,14 +12,17 @@ import {
 
 const T0 = Date.UTC(2026, 10, 1, 10, 0);
 
-test('setările cerute: amândouă, întregi, în margini (1–60 de zile offline, 30–3 650 de păstrare); altfel cererea se refuză, fără implicit', () => {
-  assert.deepEqual(setariCerute({ zileOffline: 7, zilePastrareTichete: 365 }), { zileOffline: 7, zilePastrareTichete: 365 });
-  assert.deepEqual(setariCerute({ zileOffline: 1, zilePastrareTichete: 30 }), { zileOffline: 1, zilePastrareTichete: 30 });
-  assert.deepEqual(setariCerute({ zileOffline: 60, zilePastrareTichete: 3650, alta: 1 }), { zileOffline: 60, zilePastrareTichete: 3650 });
+test('setările cerute: toate trei, întregi, în margini (1–60 de zile offline, 30–3 650 de păstrare, 10–100 000 MB pentru proiectele din cont); altfel cererea se refuză, fără implicit', () => {
+  assert.deepEqual(setariCerute({ zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 500 }), { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 500 });
+  assert.deepEqual(setariCerute({ zileOffline: 1, zilePastrareTichete: 30, spatiuProiecteMb: 10 }), { zileOffline: 1, zilePastrareTichete: 30, spatiuProiecteMb: 10 });
+  assert.deepEqual(setariCerute({ zileOffline: 60, zilePastrareTichete: 3650, spatiuProiecteMb: 100_000, alta: 1 }), { zileOffline: 60, zilePastrareTichete: 3650, spatiuProiecteMb: 100_000 });
   for (const x of [
-    { zileOffline: 0, zilePastrareTichete: 365 }, { zileOffline: 61, zilePastrareTichete: 365 }, { zileOffline: 7, zilePastrareTichete: 29 },
-    { zileOffline: 7, zilePastrareTichete: 3651 }, { zileOffline: 7.5, zilePastrareTichete: 365 }, { zileOffline: '7', zilePastrareTichete: 365 },
-    { zileOffline: 7 }, { zilePastrareTichete: 365 }, {}, null, 7, 'x',
+    { zileOffline: 0, zilePastrareTichete: 365, spatiuProiecteMb: 500 }, { zileOffline: 61, zilePastrareTichete: 365, spatiuProiecteMb: 500 },
+    { zileOffline: 7, zilePastrareTichete: 29, spatiuProiecteMb: 500 }, { zileOffline: 7, zilePastrareTichete: 3651, spatiuProiecteMb: 500 },
+    { zileOffline: 7.5, zilePastrareTichete: 365, spatiuProiecteMb: 500 }, { zileOffline: '7', zilePastrareTichete: 365, spatiuProiecteMb: 500 },
+    { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 9 }, { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 100_001 },
+    { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 50.5 }, { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: '500' },
+    { zileOffline: 7, zilePastrareTichete: 365 }, { zileOffline: 7 }, { zilePastrareTichete: 365 }, {}, null, 7, 'x',
   ]) assert.equal(setariCerute(x), null, JSON.stringify(x));
 });
 
