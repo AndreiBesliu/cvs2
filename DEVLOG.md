@@ -20745,3 +20745,13 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
   ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
   `39f1e923` măsurat la fel.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-4, zona din panou (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „20.1↑f-4 (interfața) poți s-o pornești peste f-3, pe aceeași ramură. Intră odată cu f.”
+
+**Started:** 12.12 13:00. **Completed:** 12.12.
+
+- `src/model/zonaPanou.ts` (pur) și rândurile zonei în `CampuriFinisare.tsx`; manualul, în ambele limbi.
+- Probele: `zonaPanou.test.ts` (5), `zona.spec.ts` (G-code-ul în fâșie); otrăvurile `20.1f-4.py` 11 / 11. Proba din browser
+  a găsit dreptunghiul implicit socotit după matricea rădăcinii (aplicată încă o dată de lucrare): reparat.

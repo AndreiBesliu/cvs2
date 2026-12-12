@@ -1,5 +1,5 @@
 /**
- * Zona din panou (felia 20.1↑f-4a, ADR 0350, „Forma în document (20.1↑f-3)”): ce scrie panoul pe operațiile reliefului
+ * Zona din panou (felia 20.1↑f-4, ADR 0350, „Forma în document (20.1↑f-3)”): ce scrie panoul pe operațiile reliefului
  * (`cuZona`, `schimbaZona`) și zona cu care pornește fiecare fel (`zonaPentruFel`), pe hârtie.
  */
 import { test } from 'node:test';

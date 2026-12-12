@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { importaRelief, rolRelief3d } from './ajutor-relief.ts';
 
 /**
- * Zona finisării și a degroșării, din panou (felia 20.1↑f-4a, ADR 0350, „Forma în document (20.1↑f-3)”), în Edge: un relief de
+ * Zona finisării și a degroșării, din panou (felia 20.1↑f-4, ADR 0350, „Forma în document (20.1↑f-3)”), în Edge: un relief de
  * 64 × 32 mm cu rolul „Relief 3D”. „Zona: Un dreptunghi” pornește de la cutia reliefului (64 × 32), pe amândouă operațiile;
  * colțul mutat la X 24 și lățimea scrisă 20 (peste treapta dintre jumătăți), marginea „centrul frezei pe margine”: în G-code-ul exportat, nicio tăiere sub față nu iese din fâșia
  * [X, X + 20] pe X. „Contururile piesei” se refuză cu motivul (piesa n-are contururi); „În jurul modelului” arată distanța;

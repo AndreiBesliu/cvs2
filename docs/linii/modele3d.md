@@ -188,7 +188,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. **20.1↑f-2 gata**: zonele în lucrare (`src/cam/zonaRelief.ts`),
   fără document; otrăvurile 18 / 18. **20.1↑f-3 gata**: `zona` în document (v43 pe ramură, v45 la unire: `DE_LA_ZONA`
   în migrări, `CAMPURI_NOI_O[43]`, `schema: 43` în probe, rândul v43 din corpusul de aur), în lucrare
-  (`src/cam/zonaOperatie.ts`) și nivelul din jur; otrăvurile 20 / 20. Urmează f-4: interfața (panoul, fișa exportului,
-  zona pe planșă, manualul).
+  (`src/cam/zonaOperatie.ts`) și nivelul din jur; otrăvurile 20 / 20. **20.1↑f-4 gata**: zona din panou (`src/model/zonaPanou.ts`, `CampuriFinisare.tsx`), cu manualul; otrăvurile
+  11 / 11. Urmează f-5: zona în fișa exportului și pe planșă. Capcană: dreptunghiul zonei e în sistemul piesei,
+  înaintea matricei rădăcinii (lucrarea o aplică).
   Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
   doilea își aduce `main` întâi.

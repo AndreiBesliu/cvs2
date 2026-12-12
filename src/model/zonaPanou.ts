@@ -1,5 +1,5 @@
 /**
- * Zona finisării și a degroșării, scrisă din panou (felia 20.1↑f-4a, ADR 0350, „Forma în document (20.1↑f-3)”): câmpul `zona`
+ * Zona finisării și a degroșării, scrisă din panou (felia 20.1↑f-4, ADR 0350, „Forma în document (20.1↑f-3)”): câmpul `zona`
  * pus, schimbat sau scos pe o operație, și zona cu care pornește fiecare fel. Pur.
  */
 import type { Operatie, Piesa, ZonaOperatie } from './document.ts';

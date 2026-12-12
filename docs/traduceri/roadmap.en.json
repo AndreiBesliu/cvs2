@@ -2397,6 +2397,10 @@
       "ro": "**Gata pe 22.11.** Codurile imprimantei explicate (ADR 0195, acceptat pe 21.11, grupul 4 al îmbunătățirilor legăturii prin WiFi, cu codurile acceptate pe 07.11): dicționarul cvs2 al familiei K1 (codul de pe ecran, gravitatea, ce faci, linkul în wiki-ul Creality), în cardul erorii și în notificări, adus la prima eroare; pana de curent citită din imprimantă; proba pe imprimanta falsă, apoi ghidul pe imprimanta owner-ului",
       "en": "**Done on 22.11.** Printer error codes explained (ADR 0195, accepted on 21.11, group 4 of the WiFi link improvements, with the codes accepted on 07.11): cvs2's dictionary for the K1 family (the code on the screen, the severity, what to do, the link into the Creality wiki), in the error card and in the notifications, loaded at the first error; the power loss read from the printer; tested on the fake printer, then the guide on the owner's printer"
     },
+    "4f69f095461da960": {
+      "ro": "Zona din panou",
+      "en": "The zone from the panel"
+    },
     "4f9a40a7649b8de8": {
       "ro": "Stratul WebGL2 (traseul ca LINE_STRIP; foaia rămâne în workerul vectorilor până la etapa 4; ADR 0038) și panoul de proprietăți editabil, în carcasa din 2.8a; sub-feliile 2.8c–2.8e",
       "en": "The WebGL2 layer (the toolpath as LINE_STRIP; the sheet stays in the vector worker until stage 4; ADR 0038) and the editable properties panel, in the 2.8a shell; sub-slices 2.8c–2.8e"
@@ -6244,6 +6248,10 @@
     "dae5610cb736232c": {
       "ro": "Cotele pleacă odată cu vectorul șters",
       "en": "Dimensions go away with the deleted vector"
+    },
+    "daff8228be629146": {
+      "ro": "**Zona din panou** (ADR 0350, „Forma în document (20.1↑f-3)”; peste f-3, pe aceeași ramură, la cuvântul sesiunii principale): în secțiunea Tăierea, pe operațiile reliefului, „Zona” (tot elementul, un dreptunghi, contururile piesei, în jurul modelului), cu colțul, laturile și unghiul dreptunghiului, distanța în jur, marginea zonei și „În jurul modelului” (până la podea, până la un nivel, nu coborî), scrise pe finisare și degroșare deodată; refuzul vectorilor (piesa fără contururi închise) se spune sub rând. Partea pură, `src/model/zonaPanou.ts`. Proba din browser (`zona.spec.ts`: G-code-ul exportat rămâne în fâșia scrisă) a găsit dreptunghiul implicit socotit după matricea rădăcinii, pe care lucrarea o aplică încă o dată: reparat, iar ADR-ul spune limpede sistemul piesei (înaintea rădăcinii). Manualul, în ambele limbi. Otrăvurile `20.1f-4.py` 11 / 11. Urmează f-5: zona în fișa exportului și pe planșă.",
+      "en": "**The zone from the panel** (ADR 0350, “The shape in the document (20.1↑f-3)”; on top of f-3, on the same branch, at the main session’s word): in the Cutting section, on the relief operations, “Zone” (the whole element, a rectangle, the piece’s outlines, around the model), with the rectangle’s corner, sides and angle, the distance around, the zone edge and “Around the model” (down to the floor, down to a level, don’t go down), written on finishing and roughing at once; the refusal of the outlines (a piece without closed outlines) is shown under the row. The pure part, `src/model/zonaPanou.ts`. The browser test (`zona.spec.ts`: the exported G-code stays in the written strip) found the default rectangle computed after the root matrix, which the job applies once more: fixed, and the ADR now states the piece system plainly (before the root). The manual, in both languages. Poisons `20.1f-4.py` 11 / 11. Next, f-5: the zone in the export sheet and on the canvas."
     },
     "db14e07c4ef0098e": {
       "ro": "înainte să pornim primirea pe live",

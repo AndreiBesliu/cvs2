@@ -99,7 +99,7 @@ export function CampuriFinisare({ doc, piese, cheie, doarCitire, oprit, onOperat
       {rand(t('prop.deg.unghi'), camp(t('prop.deg.unghi'), 'deg-unghi', comunPe(deg, (o) => o.degrosare?.unghi ?? 0), '°', (x) => scrie((o) => cuDegrosare(o, { unghi: x }))))}
     </>
   );
-  // Zona (ADR 0350, felia 20.1↑f-4a): pe finisări și pe degroșări deodată, ca marginea.
+  // Zona (ADR 0350, felia 20.1↑f-4): pe finisări și pe degroșări deodată, ca marginea.
   const felZona = comunPe(toate, (o) => o.zona?.fel ?? 'tot');
   const zonaComuna = <T,>(f: (z: NonNullable<Operatie['zona']>) => T | undefined, lipsa: T): T | null => comunPe(toate, (o) => (o.zona ? f(o.zona) ?? lipsa : lipsa));
   const scrieZona = (v: SchimbareZona): RezultatActiune => scrie((o) => schimbaZona(o, v));
