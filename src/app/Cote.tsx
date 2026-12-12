@@ -47,6 +47,7 @@ import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/cote
 import { cotaLiniara, mutariCifre } from '../model/cifreSuprapuse.ts';
 import { masuraForma, type MasuraForma } from '../model/masuraForma.ts';
 import { noteFoaie, type NotaOperatie } from '../model/noteOperatii.ts';
+import { gauriFoaie, type GrupGauri } from '../model/gauriNumarate.ts';
 import { coltContur, intreLaturi, unghiColt, type IntreLaturi } from '../model/masuraUnghi.ts';
 import { puncteFoaie, surseCote, surseFoiVecine, type PunctVecin } from '../model/puncteCote.ts';
 import { cotaUrmatoare, idCotaNou, pornesteSerie, type ModSerie, type StareSerie } from '../model/serieCote.ts';
@@ -191,6 +192,15 @@ function textNote(note: readonly NotaOperatie[], format: FormatCifre): string {
     const fel = t(`editare.cote.nota.${n.fel}`);
     return n.prin ? t('editare.cote.nota.prin', { fel }) : t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, u) });
   }).join(' · ');
+}
+
+/** Textul unui grup de găuri (ADR 0332 §1): „4× Ø8 prin”, „Ø8 adânc 6”; fără tăiere, doar numărul și diametrul. */
+function textGauri(g: GrupGauri, format: FormatCifre, prefixD: string): string {
+  const n = g.cercuri.length > 1 ? t('editare.cote.gauri.ori', { n: String(g.cercuri.length) }) : '';
+  const d = `${prefixD}${scrieCifra(g.diametru, format)}`;
+  if (!g.taiere) return t('editare.cote.gauri.fara', { n, d });
+  if (g.taiere.prin) return t('editare.cote.gauri.prin', { n, d });
+  return t('editare.cote.gauri.adanc', { n, d, a: scrieCifra(g.taiere.adancime, { ...format, cuUnitate: true }) });
 }
 
 /** Valoarea exactă a cotei, în unitatea cifrelor, pentru câmpul cotei conducătoare (șase zecimale, fără zerourile de la coadă). */
@@ -444,6 +454,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   }, [toateFoile, doc, indexFoaie, setari, ascunse, stil, format]);
   // Notele operațiilor (ADR 0332 §2, felia 10.4↑z): din document, la fiecare desen, deci mereu la zi.
   const note = useMemo(() => (setari.comportament.note ? noteFoaie(doc, indexFoaie) : []), [setari.comportament.note, doc, indexFoaie]);
+  // Găurile numărate (ADR 0332 §1, felia 10.4↑z-2): tot din document, la fiecare desen.
+  const gauri = useMemo(() => (setari.comportament.gauri ? gauriFoaie(doc, indexFoaie) : []), [setari.comportament.gauri, doc, indexFoaie]);
   // Lipirea și laturile, doar cu unealta aleasă (un import mare nu-și face indexul degeaba).
   const surse = useMemo(() => (unealta ? surseCote(doc, indexFoaie) : []), [unealta, doc, indexFoaie]);
   const fixe = useMemo(() => (foaie ? puncteFoaie(foaie.stoc.latime, foaie.stoc.inaltime) : []), [foaie]);
@@ -1205,6 +1217,22 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
                 {textNote(n.note, format)}
               </text>
             ))}
+          </g>
+        ) : null}
+        {gauri.length > 0 && stil.inaltime * vedere.scara >= setari.comportament.pragCifre ? (
+          <g className="gauri-numarate" data-testid="gauri-numarate">
+            {gauri.map((g, k) => {
+              // Săgeata pleacă din cerc la 45°, iese cu o înălțime de cifră, apoi textul, spre dreapta.
+              const c = g.ales.centru, r = g.ales.raza, u = Math.SQRT1_2, h = stil.inaltime;
+              const a = { x: c.x + r * u, y: c.y + r * u }, b = { x: c.x + (r + h) * u, y: c.y + (r + h) * u };
+              return (
+                <g key={k} className="gaura-numarata" data-numar={g.cercuri.length} data-diametru={g.diametru}>
+                  <line x1={sx(a.x)} y1={sy(a.y)} x2={sx(b.x)} y2={sy(b.y)} />
+                  <line x1={sx(b.x)} y1={sy(b.y)} x2={sx(b.x + h * 0.5)} y2={sy(b.y)} />
+                  <text x={sx(b.x + h * 0.7)} y={sy(b.y - h * 0.35)} fontSize={h * vedere.scara}>{textGauri(g, format, setari.raza.prefixD)}</text>
+                </g>
+              );
+            })}
           </g>
         ) : null}
         {elastic}

@@ -1638,7 +1638,9 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   unealta Cote), cotele foilor vecine (estompate sau ascunse), sub câți pixeli pe ecran se ascund cifrele și culoarea cotelor
   (a temei sau aleasă). **Notele operațiilor pe pânză** (oprite implicit) scriu deasupra fiecărei piese ce îi face mașina și
   cât de adânc, de pildă „V-carve 3 mm” sau „Exterior prin” (o tăietură cel puțin cât foaia). Se citesc din operații la
-  fiecare desen, deci se schimbă singure odată cu rolul; nu stau în proiect și nu ies în export.
+  fiecare desen, deci se schimbă singure odată cu rolul; nu stau în proiect și nu ies în export. **Găurile numărate pe pânză**
+  (oprite implicit) scriu o dată cercurile cu același diametru și aceeași tăiere, lângă cel mai de sus dintre ele, cu o
+  săgeată spre el: „4× Ø8 prin”, „Ø6 adânc 5 mm”; un cerc fără operație e doar „Ø10”.
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).

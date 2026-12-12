@@ -104,6 +104,17 @@ Probele: `test/unit/note.operatii.test.ts` (4, pe hârtie) și `test/e2e/note.op
 Otrăvurile: `test/otravuri/10.4z.py`, 11 / 11 (N11, notele pornite implicit, scăpase cât proba „oprite” se uita înainte să
 fie pus stratul cotelor; proba deschide acum unealta Cote). Bifa în raportul foilor (răspunsul 3a) rămâne pentru o felie următoare.
 
+## Felia 10.4↑z-2 (12.12): găurile numărate, ca vedere (§1)
+
+Cu recomandările 1a și 2a: bifa **Găurile numărate pe pânză** (`comportament.gauri`, oprită implicit). Un cerc e un element cu
+contur închis numai din arce, cu același centru și aceeași rază; tăierea lui e prima operație a piesei care îl cuprinde
+(`notaOperatie`, ca la note). Grupul: același diametru la 0,01 mm și aceeași tăiere; textul stă lângă cercul cel mai de sus
+(apoi cel mai din stânga), cu săgeata din cerc la 45°, prefixul diametrului din Setări › Cotele (implicit „Ø”). Pur în
+`gauriFoaie` (`src/model/gauriNumarate.ts`).
+
+Probele: `test/unit/gauri.numarate.test.ts` (4, pe hârtie) și `test/e2e/gauri.numarate.spec.ts` (3). Otrăvurile:
+`test/otravuri/10.4z2.py`.
+
 ## Mărimea
 
 Totul în bucata cotelor, adusă la cerere. Pornirea: 0. Totalul: ~+1,5 kB pentru §2, ~+1,5 kB pentru §1, ~+1 kB pentru §3,
