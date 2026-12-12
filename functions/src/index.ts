@@ -148,7 +148,7 @@ export const preferinte = onCall(
 );
 
 /**
- * Proiectele în cont (ADR 0371, felia 15.C↑e-1a): lista (contul deschis), urcarea unei versiuni în părți și coborârea ei
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1): lista (contul deschis), urcarea unei versiuni în părți și coborârea ei
  * (fișierele o singură dată pe cont, verificate pe amprentă), cu capabilitatea `cloud` a planului pentru scriere, sub
  * plafoanele contului. O cerere duce sau aduce cel mult 6 MiB de părți (~8 MiB în base64, sub plafonul de 32 MiB al Cloud
  * Run); încheierea citește la rând părțile fișierelor mari, deci memoria și timpul sunt cele ale unui fișier de 128 MiB.

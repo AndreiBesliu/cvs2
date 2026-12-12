@@ -1,5 +1,5 @@
 /**
- * Proiectele în cont (ADR 0371, felia 15.C↑e-1a): contractul callable-ului `proiecte`, comun editorului și serverului.
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1): contractul callable-ului `proiecte`, comun editorului și serverului.
  *
  * Un proiect din cont are versiuni (cel mult `VERSIUNI_IN_CONT`, cele mai noi). O versiune e **scheletul** ei (arhiva
  * `.cvs2` fără resurse: manifestul, documentul, miniatura) și **resursele** pe care le numește manifestul (imaginile de pe
@@ -18,7 +18,7 @@
  *
  * Coborârea: `lista` (proiectele și versiunile lor), apoi `descarca` (părțile scheletului, apoi ale resurselor din
  * manifestul lui). Spațiul eliberat de versiunile ieșite din cele păstrate se întoarce la curățarea de noapte (ADR 0371
- * §2; felia 15.C↑e-1b, cu coșul).
+ * §2; felia 15.C↑e-2, cu coșul).
  *
  * Nu importă nimic din `src/` și nu intră în pornire.
  */

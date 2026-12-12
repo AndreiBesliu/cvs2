@@ -20862,3 +20862,22 @@ probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit rapo
   sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
 - **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
 - Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
+
+## 2026-12-12 — Felia 15.C↑e-1: proiectele în cont, serverul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” (owner-ul; ADR 0371 acceptat cu 1a–7a, deci 15.C↑e pornește, în
+sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
+
+- **Împărțirea:** serverul din ADR = 15.C↑e-1 (callable-ul `proiecte`: lista, urcarea și coborârea, versiunile, plafoanele) și e-2
+  (coșul din cont, curățarea de noapte). Dalele reliefurilor (câte o resursă pe dală, zeci de mii pe versiune) au dus la
+  părți grupate pe cerere, la listele versiunilor în Storage și la spațiul întors de curățarea de noapte (ADR 0371 §2).
+- **Contractul:** `shared/proiecteCont.ts`; serverul, `functions/src/proiecte/actiuni.ts`; funcția `proiecte` (App Check,
+  1 GiB, 300 s). Firestore și Storage, închise clientului (probele regulilor, extinse).
+- **Probele întâi:** 10 pe emulatoare (permis / refuzat, dus-întors pe aceiași octeți, conflictul, amprentele, plafoanele,
+  urcarea expirată, fișierele altui cont), roșii pe un ciot, apoi verzi; vecinii (regulile, frezele, tichetele, păstrarea),
+  85 / 85.
+- **Otrăvurile** (`test/otravuri/15.C-e1.py`, într-o clonă, pe emulatoare): 31 / 32; P10, practic echivalentă (o gardă de
+  cursă). Primele scăpate: D01 și V01 (verificări duble, scoase din tranzacția începerii: încheierea le judecă), D02 și L07
+  (coborârea fără cont, base64 cu un caracter străin: probe noi), U04 (plafonul răspunsului: probă nouă).
+- **Mărimea:** doar serverul; editorul și pornirea, neschimbate.
+

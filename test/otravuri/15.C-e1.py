@@ -1,4 +1,4 @@
-# Lista de otrăvuri a feliei 15.C↑e-1a (proiectele în cont: callable-ul `proiecte`; ADR 0371 §1–§4), 12.12.2026, alese de
+# Lista de otrăvuri a feliei 15.C↑e-1 (proiectele în cont: callable-ul `proiecte`; ADR 0371 §1–§4), 12.12.2026, alese de
 # autor: forma cererii, dreptul (`cloud`, contul deschis), versiunea văzută (la începere și la încheiere), ce lipsește din
 # cont, amprentele (partea unică la trimitere, fișierul în mai multe părți și scheletul la încheiere), părțile lipsă,
 # plafoanele (spațiul, proiectele, rata, cât primește o urcare, versiunile păstrate, `deMaturat`), urcarea expirată sau a

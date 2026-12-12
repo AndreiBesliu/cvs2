@@ -86,7 +86,7 @@ before(async () => {
     await setDoc(doc(db, 'stripeObiecte/price_1'), { fel: 'pret', activ: true, la: 1 });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
-    // Proiectele în cont (ADR 0371, felia 15.C↑e-1a): un proiect, un fișier verificat, o urcare, spațiul folosit.
+    // Proiectele în cont (ADR 0371, felia 15.C↑e-1): un proiect, un fișier verificat, o urcare, spațiul folosit.
     await setDoc(doc(db, 'conturi/om/proiecte/p1'), { nume: 'Raft', versiune: 1, versiuni: [] });
     await setDoc(doc(db, `conturi/om/fisiereProiecte/${'a'.repeat(64)}`), { marime: 10, parti: 1, prefix: 'proiecte/om/u1/x' });
     await setDoc(doc(db, 'conturi/om/urcariProiecte/u1'), { proiect: 'p1', vazuta: 1, nevoie: 10, trimis: 0 });
@@ -431,7 +431,7 @@ test('setările aplicației din cont (ADR 0330, felia 10.4↑g): nimeni din clie
   }
 });
 
-test('proiectele din cont (ADR 0371, felia 15.C↑e-1a): nimeni din client nu le citește și nu le scrie, nici omul contului, nici owner-ul: doar callable-ul', async () => {
+test('proiectele din cont (ADR 0371, felia 15.C↑e-1): nimeni din client nu le citește și nu le scrie, nici omul contului, nici owner-ul: doar callable-ul', async () => {
   const sha = 'a'.repeat(64);
   for (const uid of [null, 'om', 'sup', 'ccit', 'cadm', 'tot', 'own']) {
     for (const c of ['conturi/om/proiecte', 'conturi/om/fisiereProiecte', 'conturi/om/urcariProiecte']) await assertFails(getDocs(collection(ca(uid), c)));

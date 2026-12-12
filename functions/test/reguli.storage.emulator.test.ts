@@ -14,7 +14,7 @@ import { deleteObject, getBytes, getMetadata, listAll, ref, updateMetadata, uplo
 
 const CALE = 'tichete/AbCdEfGhIjKlMnOpQrSt/proiect.json.gz';
 const VECHE = 'users/ana/projects/p1';
-/** O parte a unui fișier al proiectelor din cont (ADR 0371, felia 15.C↑e-1a), sub contul omului. */
+/** O parte a unui fișier al proiectelor din cont (ADR 0371, felia 15.C↑e-1), sub contul omului. */
 const PROIECT = `proiecte/ana/u1/${'a'.repeat(64)}/0`;
 const GZ = new Uint8Array([0x1f, 0x8b, 8, 0]);
 let env: RulesTestEnvironment | undefined;

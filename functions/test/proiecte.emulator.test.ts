@@ -15,7 +15,7 @@ import { fisiereDin } from '../src/fisiere.ts';
 import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
 
 /**
- * Proiectele în cont (ADR 0371, felia 15.C↑e-1a) pe emulatoarele Firestore și Storage. Callable-ul `proiecte` cere omul și
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1) pe emulatoarele Firestore și Storage. Callable-ul `proiecte` cere omul și
  * contul deschis; scrierea cere capabilitatea `cloud`. Un proiect urcă scheletul și resursele în părți, prin mai multe
  * cereri, iar `incheie` verifică amprentele și pune versiunea; coborârea aduce aceiași octeți. O versiune nouă urcă doar
  * fișierele pe care contul nu le are. Nimic nu se îmbină: o versiune văzută mai veche decât cea din cont e un conflict, iar

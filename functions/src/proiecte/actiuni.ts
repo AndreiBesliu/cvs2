@@ -14,7 +14,7 @@ import type { Fisiere } from '../fisiere.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
 
 /**
- * Proiectele în cont (ADR 0371, felia 15.C↑e-1a): callable-ul `proiecte`.
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1): callable-ul `proiecte`.
  *
  * În Firestore, sub `conturi/{uid}` (închise clientului: nicio regulă nu le deschide):
  * - `proiecte/{id}`: numele, ultima versiune și versiunile păstrate (cel mult `versiuni`, cea mai nouă întâi), fiecare cu
@@ -29,7 +29,7 @@ import { drepturiIn } from '../personal/drepturi.ts';
  *
  * În Storage, sub `proiecte/{uid}/`: părțile fiecărui fișier, `{urcare}/{sha256}/{n}`, și lista fiecărei urcări,
  * `liste/{urcare}.json` (scheletul, resursele declarate și cele lipsă), care rămâne lista versiunii puse de ea: curățarea de
- * noapte (15.C↑e-1b) le citește pe ale versiunilor păstrate și ale urcărilor neexpirate, într-un instantaneu, ca să afle
+ * noapte (15.C↑e-2) le citește pe ale versiunilor păstrate și ale urcărilor neexpirate, într-un instantaneu, ca să afle
  * ce fișiere se mai folosesc.
  *
  * Un fișier dintr-o singură parte se verifică la `trimite` (are octeții întregi); unul din mai multe, la `incheie`, citind
