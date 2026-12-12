@@ -185,6 +185,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     `Number`, care primește `0x10`, `0b11`, `0o7`. Documentul e v42 (frezele); v43 și v44 sunt date altor linii.
 - 12.12: **20.1↑f pornită** (cuvântul sesiunii principale, schema **v45**; v43 al frezelor, v44 al cotelor, unite în
   ordine: dacă 20.1↑f e gata înaintea lui v44, schimbul numerelor e mecanic, la raport). **20.1↑f-1 gata**: oracolul
-  zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. Urmează f-2 (CAM-ul zonelor și documentul v45), f-3 (interfața).
+  zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. **20.1↑f-2 gata**: zonele în lucrare (`src/cam/zonaRelief.ts`),
+  fără document; otrăvurile 18 / 18. Urmează f-3: documentul v45 (`zona` pe finisare și degroșare), nivelul din jur,
+  interfața (panoul, fișa exportului, zona pe planșă).
   Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
   doilea își aduce `main` întâi.

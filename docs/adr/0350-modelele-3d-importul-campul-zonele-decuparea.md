@@ -539,6 +539,29 @@ owner-ului): oracolul întâi, `test/oracles/zone3d.ts`, fără importuri din `s
 - **Probele:** `zone3d.oracol.test.ts` (7, pe hârtie, cu controalele negative). Otrăvurile `test/otravuri/20.1f-1.py`: 15 / 15
   prinse, martorul scapă. Nimic în aplicație.
 
+## Implementarea (20.1↑f-2): zonele, în lucrare
+
+Gata pe 12.12.2026, după oracol: zona în lume, ca lucrarea o primește (`src/cam/zonaRelief.ts`, pur), legată în finisare și
+în degroșare (`zona`, parametrul lui `finisareRelief` și `degrosareRelief`). **Documentul nu se schimbă încă** (v45, cu
+interfața, în felia următoare).
+
+- **Zona în lume:** inele închise, citite par-impar (găurile sar, insulele din găuri taie din nou), lărgite cu d (conturul
+  modelului; 0 la dreptunghi și vectori). Silueta celulelor pline o dau `inelePeCelule` (marginile dintre o celulă plină și una
+  goală, legate în inele).
+- **Locul permis, exact pe fiecare linie:** liniile finisării sunt drepte, deci pe fiecare locul permis e o reuniune de
+  intervale: interiorul, din trecerile dreptei prin muchii, plus (e ≥ 0) sau minus (e < 0) intervalul fiecărei capsule, cu
+  e = d − R la „înăuntru”, d la „centru” și d + R la „trece”. La d = 0, exact; la conturul lărgit cu „înăuntru”, o margine de jos
+  (poate tăia ceva mai puțin într-un colț concav strâmt, niciodată afară).
+- **Liniile tăiate la zonă, după cote:** un punct rămâne doar într-un interval permis, iar două puncte vecine rămân legate doar
+  în același interval (segmentul dintre ele e permis tot); legătura la adâncime dintre două bucăți, doar pe un drum permis
+  (altfel freza urcă). O zonă fără nimic de tăiat dă programul gol, cu avertismentul. Fără zonă, programul de azi.
+- **Nivelul din jurul modelului** (§6) vine cu documentul: ține de celulele goale ale modelului, pe care le știe lucrarea
+  modelului (`src/cam/modelCam.ts`).
+- **Probele:** `zonaRelief.test.ts` (10): capsula, dreptunghiul la cele trei reguli (și o linie exact pe latură), gaura și
+  insula, conturul lărgit, bucățile, inelele celulelor (aria și apartenența); finisarea și degroșarea cu zone, judecate de
+  oracol (nicio tăiere afară, nicio legătură peste gaură; înăuntru, cât fără zonă, în săgeata eșantionului simulatorului).
+  Otrăvurile `test/otravuri/20.1f-2.py`: 18 / 18 prinse (Y07 după proba liniei pe latură), martorul scapă.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
