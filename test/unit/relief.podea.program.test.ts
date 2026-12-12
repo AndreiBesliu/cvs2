@@ -91,7 +91,7 @@ async function reliefConstant(v: number): Promise<{ readonly amprenta: string; r
 /** Documentul cu relieful dat și o finisare cu „trece” (și, la cerere, cu podeaua la planul zero și planul zero dat). */
 function docRelief(amprenta: string, podea: boolean, planZero?: number): Document {
   const u = incarca({
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p', radacina: { tip: 'element', id: 'r', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, forma: { tip: 'relief', nx: 20, ny: 20, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: amprenta }] } },
       operatii: [{
@@ -130,7 +130,7 @@ test('un relief plat, la fața plăcii, cu podeaua la planul zero: refuzul, cu m
   });
   const doc = (podea: boolean): Document => {
     const u = incarca({
-      schema: 42, rev: 0,
+      schema: 43, rev: 0,
       piese: [{ id: 'p', radacina: { tip: 'element', id: 'r', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, forma: { tip: 'relief', nx, ny, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] } }, operatii: [fin(podea)] }],
       foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 20, y: 20, rotire: 0 }] }],
     });

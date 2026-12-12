@@ -59,7 +59,7 @@ const op = (id: string, tip: string, noduri: string[], scula: Record<string, unk
 
 function doc(): Document {
   const d = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma: MODEL, matrice: { a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 } }] },

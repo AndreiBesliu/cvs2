@@ -88,7 +88,7 @@ test('pe relief (finisarea), atingerea oprește exportul fără „Exportă oric
   const s = await stratDinGrila(calota(), 40, 40);
   const resurse = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
   const r0 = incarca({
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'element', id: 'r', matrice: ID, forma: { tip: 'relief', nx: 40, ny: 40, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] } },

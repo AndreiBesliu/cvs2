@@ -308,6 +308,8 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
       'incrustatie.frezeDop[].scula.lungimeLibera', 'incrustatie.frezeDop[].scula.coada', 'incrustatie.banda.freza.lungimeLibera',
       'incrustatie.banda.freza.coada',
     ],
+    // ADR 0327 (v43; numărul rezervat la unire e v47): `podea` în `finisare` și în `degrosare`; ciocnirea o judecă proba v43.
+    43: ['finisare.podea', 'degrosare.podea'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

@@ -7277,3 +7277,46 @@ export const REFUZATE_V42: readonly RefuzV18[] = [
   rF('MD10 lungimea liberă negativă pe o freză a dopului', docV(42, incrustatieDreapta42({ incrustatie: incD({ frezeDop: [{ scula: freza42(5, 2, { lungimeLibera: -1 }), pasLateral: 0.8 }] }) })), 'incrustatie', `${opC}.incrustatie.frezeDop.0.scula.lungimeLibera`, 'ADR 0392 §1: peste 0, pe orice freză'),
   rF('MD11 coada pe freza fundului de rest: 1 000', docV(42, vcarveFund42({ fundPlat: fund({ scula: freza42(3, 6), rest: [{ scula: freza42(4, 3, { coada: 1_000 }), pasLateral: 1.2 }] }) })), 'fund-plat', `${opC}.fundPlat.rest.0.scula.coada`, 'ADR 0392 §1: cel mult 100, pe orice freză'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v43 (ADR 0327, felia 19.1↑l; pe ramură v43, numărul rezervat la unire e v47): podeaua reliefului la planul zero. În
+// `finisare` și în `degrosare`, câmpul opțional `podea`, doar `'plan-zero'` (lipsa lui = podeaua la adâncimea scrisă, ca
+// înainte); potrivirea perechii și adâncimea care rezultă sunt ale lucrării. Migrarea v42 → v43 schimbă doar numărul; un v42
+// care are deja `podea` într-unul din câmpuri e ciocnirea; `podea` pe operație (nu în ele) e un câmp necunoscut. Cazurile pe
+// hârtie, scrise din ADR.
+
+const laV43 = (d: Liber): Liber => cuSchema(d, 43);
+/** Finisarea `o2` a reliefului `r` (bila Ø6), cu podeaua la planul zero și ce se schimbă în `finisare`. */
+const finPodea43 = (f: Liber = {}, v: Liber = {}): Liber => finisare29({ finisare: { unghi: 0, podea: 'plan-zero', ...f }, ...v });
+/** Degroșarea `o4` a reliefului `r` (plata Ø6), cu podeaua la planul zero și ce se schimbă în `degrosare`. */
+const degPodea43 = (d: Liber = {}, v: Liber = {}): Liber => degrosare30({ degrosare: { adaos: 0.5, unghi: 0, podea: 'plan-zero', ...d }, ...v });
+/** Documentul cu profilul `o1`, finisarea și degroșarea date (indicii 0, 1, 2), în versiunea dată. */
+const docPodea43 = (fin: Liber, deg: Liber | null, schema = 43, alte: readonly Liber[] = []): Liber => (
+  docRelief28(relief28(), { operatii: [opV18(), fin, ...(deg ? [deg] : []), ...alte] }, schema)
+);
+const opFin43 = 'piese.0.operatii.1';
+const opDeg43 = 'piese.0.operatii.2';
+
+export const VALIDE_V43: readonly CazV18[] = [
+  ...VALIDE_V42.map((c) => ({ nume: `${c.nume} (v43)`, doc: laV43(c.doc) })),
+  { nume: 'MP01 degroșarea și finisarea aceluiași relief, cu podeaua la planul zero (ADR 0327)', doc: docPodea43(finPodea43(), degPodea43()) },
+  { nume: 'MP02 doar finisarea, cu podeaua la planul zero', doc: docPodea43(finPodea43(), null) },
+  { nume: 'MP03 podeaua la planul zero lângă un plan zero scris (6 mm) și adâncimea foii', doc: docPodea43(finPodea43({ planZero: 6 }, { adancime: 18 }), degPodea43({ planZero: 6 }, { adancime: 18 })) },
+  { nume: 'MP04 podeaua doar pe degroșare (ușa o primește; perechea o refuză lucrarea)', doc: docPodea43(finisare29(), degPodea43()) },
+  { nume: 'MP05 `podea` în câmpul `finisare` al unui profil (forma se judecă oriunde; lucrarea îl refuză)', doc: docPodea43(finPodea43(), null, 43, [opV18({ id: 'o3', finisare: { unghi: 0, podea: 'plan-zero' } })]) },
+  { nume: 'MP06 `podea` pe operație, nu în `finisare`: câmp necunoscut, rămâne', doc: docPodea43(finisare29({ podea: 'oriunde' }), null) },
+  { nume: 'MP07 câmpuri necunoscute lângă `podea` (rămân)', doc: docPodea43(finPodea43({ podeaVeche: 12 }), degPodea43({ strategie3d: 'nivele' })) },
+];
+
+export const REFUZATE_V43: readonly RefuzV18[] = [
+  ...REFUZATE_V42.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v44)', doc: docPodea43(finPodea43(), degPodea43(), 44), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('MP0 un v42 cu `podea` în finisare (ciocnirea migrării)', docPodea43(finPodea43(), null, 42), 'ciocnire', `${opFin43}.finisare.podea`, 'ADR 0327: nu e un v42 valid'),
+  rF('MP1 un v42 cu `podea` în degroșare', docPodea43(finisare29(), degPodea43(), 42), 'ciocnire', `${opDeg43}.degrosare.podea`, 'ADR 0327: nu e un v42 valid'),
+  rF('MP2 un v42 cu `podea` null în finisare (chiar null)', docPodea43(finPodea43({ podea: null }), null, 42), 'ciocnire', `${opFin43}.finisare.podea`, 'ADR 0327: oricare i-ar fi valoarea'),
+  rF('MP3 podeaua „adancime” (o valoare necunoscută)', docPodea43(finPodea43({ podea: 'adancime' }), null), 'finisare', `${opFin43}.finisare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP4 podeaua null în degroșare', docPodea43(finisare29(), degPodea43({ podea: null })), 'degrosare', `${opDeg43}.degrosare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP5 podeaua true', docPodea43(finPodea43({ podea: true }), null), 'finisare', `${opFin43}.finisare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP6 podeaua cu majuscule', docPodea43(finisare29(), degPodea43({ podea: 'PLAN-ZERO' })), 'degrosare', `${opDeg43}.degrosare.podea`, 'ADR 0327: doar plan-zero, exact'),
+  rF('MP7 podeaua stricată în `finisare` pe un profil (forma se judecă oriunde)', docPodea43(finisare29(), null, 43, [opV18({ id: 'o3', finisare: { unghi: 0, podea: 0 } })]), 'finisare', 'piese.0.operatii.2.finisare.podea', 'ADR 0327: doar plan-zero'),
+];

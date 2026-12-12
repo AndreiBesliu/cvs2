@@ -331,7 +331,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 42;
+export const SCHEMA_CURENTA_O = 43;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2229,6 +2229,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   41: ['textura'],
   // ADR 0392 §1 (v42): „un v41 care le are deja e o ciocnire”, pe oricare din frezele operației, ca la v27.
   42: FREZE_OPERATIE_O.flatMap((f) => ['lungimeLibera', 'coada'].map((c) => `${f}.${c}`)),
+  // ADR 0327 (v43 pe ramură; numărul rezervat la unire e v47): „un document marcat v42 care are deja `podea` în `finisare` sau
+  // în `degrosare` (un câmp necunoscut atunci) e refuzat, ca ciocnire”.
+  43: ['finisare.podea', 'degrosare.podea'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2711,6 +2714,14 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     else if (tip === 'textura') cu('textura', 'textura', [' lipsește: e cerut pe o textură']);
     if (tip === 'textura' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o textură']);
   }
+  // ADR 0327 (v43): `podea` opțional în `finisare` și în `degrosare`, pe orice fel, doar `'plan-zero'`; potrivirea perechii
+  // (degroșarea și finisarea aceluiași relief) și adâncimea care rezultă sunt ale lucrării, nu ale ușii.
+  if (versiune >= 43) {
+    for (const k of ['finisare', 'degrosare'] as const) {
+      const v = op[k];
+      if (esteObiect(v) && are(v, 'podea') && v['podea'] !== 'plan-zero') cu(k, k, [`.podea = ${arata(v['podea'])} nu e 'plan-zero'`]);
+    }
+  }
   return rez;
 }
 
@@ -2935,9 +2946,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v42 (o copie; un v42 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV42O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV42O;
+/** Un document primit de ușa curentă, cum iese din ea: v43 (o copie; un v43 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV43O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV43O;
 }
 
 /**
@@ -4481,3 +4492,23 @@ export function ridicaV42O(doc: unknown): DocV42O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV42O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V42_O); }
 export function migreazaV1V42O(v1: DocV1O): DocV42O { return ridicaPanaLaO(v1, SCHEMA_V42_O) as DocV42O; }
 export function migreazaV41V42O(v41: DocV41O): DocV42O { return ridicaPanaLaO(v41, SCHEMA_V42_O) as DocV42O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v43 (ADR 0327, felia 19.1↑l; pe ramură v43, numărul rezervat la unire e v47): podeaua reliefului la planul zero. Scris din ADR:
+// - în `finisare` și în `degrosare`, câmpul opțional `podea`, doar `'plan-zero'`: podeaua operației e planul zero (cel mai
+//   adânc punct al reliefurilor ei, cel mult adâncimea scrisă), nu adâncimea scrisă; lipsa lui = adâncimea scrisă, ca înainte;
+// - ușa judecă doar valoarea; degroșarea și finisarea aceluiași relief cu podele diferite le refuză lucrarea;
+// - migrarea v42 → v43 schimbă doar numărul; un v42 care are deja `podea` într-unul din câmpuri e ciocnirea (`CAMPURI_NOI_O[43]`).
+
+export const SCHEMA_V43_O = 43;
+/** ADR 0327 (v43): singura valoare a lui `podea`. */
+export const PODEA_PLAN_ZERO_O = 'plan-zero';
+/** v43 (ADR 0327): ca v42; finisarea și degroșarea pot avea `podea: 'plan-zero'`. */
+export type DocV43O = Liber & { schema: 43; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV43(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V43_O); }
+export function verificaPanaLaV43O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V43_O); }
+export function ridicaV43O(doc: unknown): DocV43O { return ridicaPanaLaO(doc, SCHEMA_V43_O) as DocV43O; }
+export function usaCurentaV43O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V43_O); }
+export function migreazaV1V43O(v1: DocV1O): DocV43O { return ridicaPanaLaO(v1, SCHEMA_V43_O) as DocV43O; }
+export function migreazaV42V43O(v42: DocV42O): DocV43O { return ridicaPanaLaO(v42, SCHEMA_V43_O) as DocV43O; }
