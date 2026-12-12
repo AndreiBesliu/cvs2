@@ -20673,3 +20673,13 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   finite (`numarZecimal`).
 - Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
   rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-1, oracolul zonelor 3D (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Pentru 20.1↑f (zonele) ai cuvântul meu, cu numărul de schemă **v45**. Oracolul
+întâi.”
+
+**Started:** 12.12 09:10. **Completed:** 12.12.
+
+- `test/oracles/zone3d.ts` (fără `src/`): zona pe hârtie, distanța cu semn, locul permis pentru cele trei reguli ale
+  marginii, judecata tăierilor afară, nivelul din jur, acoperirea. Proba pe hârtie (7); otrăvurile `20.1f-1.py` 15 / 15.

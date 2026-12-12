@@ -1493,6 +1493,10 @@
       "ro": "când ai imprimanta la îndemână",
       "en": "when you have the printer at hand"
     },
+    "31b38616a119cb37": {
+      "ro": "Oracolul zonelor 3D",
+      "en": "The 3D zones oracle"
+    },
     "31be8b6747b1ed77": {
       "ro": "**Abonamentele, partea pură** (fără mașină; ADR 0400 §A, §C, §G, acceptat cu Q1–Q7, apoi cu Q8–Q11 (felia n-o schimbă); în sesiunea cloud a liniei Abonamentelor, pe `wip/29.A-abonamente`). `shared/abonamente.ts`: forma catalogului (nivelurile, prețurile în cenți EUR, reducerile) și judecata lui, cu codurile greșelilor; catalogul de pornire (Hobby 9,99 / 99,99, Pro 19,99 / 199, Atelier 49,99 / 499; capabilitățile din Q2 a); abonamentul în vigoare cu grația (1 zi; anularea la capăt fără grație; plata eșuată, de la începutul perioadei neplătite); planul efectiv cu abonamentul. Capabilitățile noi `3d`, `planse`, `posturi-atelier`; planul `abonament` în drept (ținut de aplicație până la `pana`), în textele contului și în API-ul extensiilor. Proba întâi (`abonamente.test.ts`, 6 teste); otrăvurile `29.A-a`, 26 / 26 (`A.5` U01 mutată). Nimic pe server încă; editorul nu importă catalogul.",
       "en": "**Subscriptions, the pure part** (no machine; ADR 0400 §A, §C, §G, accepted with Q1–Q7, then with Q8–Q11 (which do not change the slice); in the cloud session of the Subscriptions line, on `wip/29.A-abonamente`). `shared/abonamente.ts`: the shape of the catalog (the tiers, the prices in EUR cents, the discounts) and its judgment, with the codes of the errors; the starting catalog (Hobby 9.99 / 99.99, Pro 19.99 / 199, Workshop 49.99 / 499; the capabilities from Q2 a); the subscription in force with the grace period (1 day; cancellation at period end without grace; a failed payment, from the start of the unpaid period); the effective plan with the subscription. The new capabilities `3d`, `planse`, `posturi-atelier`; the `abonament` plan in the entitlement (kept by the app until `pana`), in the account texts and in the extensions API. The test first (`abonamente.test.ts`, 6 tests); mutations `29.A-a`, 26 / 26 (`A.5` U01 moved). Nothing on the server yet; the editor does not import the catalog."
@@ -5156,6 +5160,10 @@
     "b476f7e59a259b94": {
       "ro": "Setul materialului foii, în proiect",
       "en": "The sheet material’s set, in the project"
+    },
+    "b49aa963bee11f13": {
+      "ro": "**Oracolul zonelor 3D** (fără mașină; ADR 0350 §6, „Implementarea (20.1↑f-1)”; răspunsul 6a al owner-ului; cu cuvântul sesiunii principale pentru 20.1↑f și schema v45 rezervată): `test/oracles/zone3d.ts`, fără importuri din `src/`: zona pe hârtie (tot, dreptunghi rotit, vectori par-impar, conturul celulelor lărgit), distanța cu semn, locul permis al centrului frezei pentru cele trei reguli ale marginii, judecata tăierilor din afara lui, nivelul din jur, acoperirea. Proba pe hârtie (7), cu controalele negative; otrăvurile `20.1f-1.py` 15 / 15. Nimic în aplicație.",
+      "en": "**The 3D zones oracle** (no machine; ADR 0350 §6, “Implementation (20.1↑f-1)”; the owner’s answer 6a; with the main session’s word for 20.1↑f and schema v45 reserved): `test/oracles/zone3d.ts`, with no imports from `src/`: the zone on paper (all, rotated rectangle, even-odd vectors, the cell outline widened), the signed distance, where the tool centre may go under the three edge rules, the judgement of cuts outside it, the level around, the coverage. The paper test (7), with the negative controls; poisons `20.1f-1.py` 15 / 15. Nothing in the app."
     },
     "b4ce9e82dbf072ec": {
       "ro": "„Inversează încrucișarea” pe desen",

@@ -183,3 +183,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   47897281923 (`p:path` spre partea principală, textul cu unitatea, numerele doar zecimale); otrăvurile 12 / 12.
   - **De ținut minte:** un număr citit dintr-un fișier trece prin `numarZecimal` (`src/model3d/retea.ts`), nu prin
     `Number`, care primește `0x10`, `0b11`, `0o7`. Documentul e v42 (frezele); v43 și v44 sunt date altor linii.
+- 12.12: **20.1↑f pornită** (cuvântul sesiunii principale, schema **v45**; v43 al frezelor, v44 al cotelor, unite în
+  ordine: dacă 20.1↑f e gata înaintea lui v44, schimbul numerelor e mecanic, la raport). **20.1↑f-1 gata**: oracolul
+  zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. Urmează f-2 (CAM-ul zonelor și documentul v45), f-3 (interfața).
+  Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
+  doilea își aduce `main` întâi.

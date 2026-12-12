@@ -524,6 +524,21 @@ sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunț
 - **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
   prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
 
+## Implementarea (20.1↑f-1): oracolul zonelor
+
+Gata pe 12.12.2026, cu cuvântul sesiunii principale pentru 20.1↑f (numărul de schemă v45 rezervat; răspunsul 6a al
+owner-ului): oracolul întâi, `test/oracles/zone3d.ts`, fără importuri din `src/`, scris din §6 și de pe hârtie:
+
+- **Zona în lume:** `tot`, `dreptunghi` (colțul, laturile, unghiul), `vectori` (poligoane par-impar) și `contur` (pătratele
+  celulelor cu rețea, lărgite cu d); distanța cu semn la marginea fiecăreia, direct pe segmente și pe pătrate.
+- **Locul permis al centrului frezei** de rază R: `inauntru` (discul în zonă), `centru`, `trece` (discul atinge zona); la
+  `contur` cu `inauntru`, pe eșantioanele discului.
+- **Judecata:** o tăiere (nu G0) cu vârful sub fața plăcii, eșantionată la 0,05 mm, nu iese din locul permis; nivelul din jur
+  (unde câmpul e gol, vârful nu coboară sub nivelul ales); acoperirea (unde orice centru care atinge o coloană e permis,
+  lemnul lăsat cu zonă nu stă mai sus decât fără zonă).
+- **Probele:** `zone3d.oracol.test.ts` (7, pe hârtie, cu controalele negative). Otrăvurile `test/otravuri/20.1f-1.py`: 15 / 15
+  prinse, martorul scapă. Nimic în aplicație.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
