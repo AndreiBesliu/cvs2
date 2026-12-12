@@ -103,6 +103,21 @@ test('ar cădea se judecă pe bucată: piesele prinse între ele cad sau stau î
   assert.deepEqual(verifica([stalp, jos2, dreapta]), [stare(), stare({ prinsa: [2], staPe: [0], cade: true }), stare({ prinsa: [1], cade: true })]);
 });
 
+test('ar cădea cântărește piesele bucății după volumul lor, nu după câte sunt', () => {
+  // o placă de 32 × 16 × 4 (2 048 mm³, centrul la 16) pe un stâlp de 11 × 16 × 20, cu un cub de 16 × 16 × 16 (4 096 mm³,
+  // centrul la 8) prins pe ea printr-un capăt de ax, în (8, 8): centrul lor comun e la (2 048 · 16 + 4 096 · 8) / 6 144 =
+  // 10,67, deasupra stâlpului (0 … 11); după numărul pieselor ar fi la 12, în afară. Placa singură (16) ar cădea.
+  const ax: Prindere = { fel: 'capatAx', p: [8, 8, 4], d: [0, 0, 1], lung: 3 }, gaura: Prindere = { fel: 'gauraAx', p: [8, 8, 0], d: [0, 0, -1], lung: 3 };
+  const stalp = pusa(cutie([0, 0, 0], [11, 16, 20]), mutare(0, 0, 0), 'stalp-ingust');
+  const placa = pusa(cutie([0, 0, 0], [32, 16, 4]), mutare(0, 0, 20), 'placa-cu-ax', [ax]), cub = pusa(cutie([0, 0, 0], [16, 16, 16]), mutare(0, 0, 24), 'cub-cu-gaura', [gaura]);
+  assert.deepEqual(verifica([stalp, placa, cub]), [stare(), stare({ prinsa: [2], staPe: [0] }), stare({ prinsa: [1] })]);
+  assert.deepEqual(verifica([stalp, pusa(cutie([0, 0, 0], [32, 16, 4]), mutare(0, 0, 20), 'placa')]), [stare(), stare({ staPe: [0], cade: true })]);
+  // cubul mutat pe capătul din dreapta (16 … 32, centrul la 24): centrul comun, la 21,33, iese; cad amândouă
+  const axDreapta: Prindere = { ...ax, p: [24, 8, 4] };
+  const placa2 = pusa(cutie([0, 0, 0], [32, 16, 4]), mutare(0, 0, 20), 'placa-cu-ax-dreapta', [axDreapta]), cub2 = pusa(cutie([0, 0, 0], [16, 16, 16]), mutare(16, 0, 24), 'cub-cu-gaura', [gaura]);
+  assert.deepEqual(verifica([stalp, placa2, cub2]), [stare(), stare({ prinsa: [2], staPe: [0], cade: true }), stare({ prinsa: [1], cade: true })]);
+});
+
 test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta; fiecare bucată fără ce stă pe ea', () => {
   // un braț lung prins de o cărămidă de pe masă nu e judecat: bucata stă pe masă
   const caramida: Def = { tip: 'caramida', celule: [0, 1, 2, 3].flatMap((i) => [[i, 0], [i, 1]]) }, c = Lm.construieste(caramida);

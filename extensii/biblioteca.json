@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.73.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, verificarea spune și când o piesă care stă pe alta ar cădea: centrul ei de greutate iese din locul pe care stă.",
+          "en": "In “Model”, the check also tells you when a piece resting on another would fall off: its centre of gravity is outside what it rests on."
+        },
+        {
           "versiune": "18.72.0",
           "data": "2026-12-12",
           "ro": "În „Modelul”, „Salvează ca șablon” pune construcția ta printre „Construcții gata”, în „Ale mele”, ca s-o faci din nou oricând.",
@@ -382,8 +388,8 @@
           }
         }
       ],
-      "versiune": "18.72.0",
-      "continut": "3a5f09cbf12ed8dd375138e10a2b6210d655ac307f817fa942f2da2ee8298cc8"
+      "versiune": "18.73.0",
+      "continut": "2a845817705c9d886d7179e192e9a6a2027ef5c1dcadcf39712468e6fb7acf40"
     }
   ]
 }
