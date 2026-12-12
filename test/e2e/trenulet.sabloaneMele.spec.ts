@@ -149,6 +149,8 @@ test('„Redenumește” și ↑ / ↓ schimbă numele și locul unui șablon di
   await expect(page.locator('#at-cg-nume-rand')).toBeVisible();
   await expect(page.locator('#at-cg-nume')).toBeFocused();
   await expect(page.locator('#at-cg-nume')).toHaveValue('B');
+  // numele de acum e selectat: scrisul îl înlocuiește
+  expect(await page.locator('#at-cg-nume').evaluate((e: HTMLInputElement) => [e.selectionStart, e.selectionEnd])).toEqual([0, 1]);
   // Escape închide câmpul fără să schimbe nimic
   await page.locator('#at-cg-nume').fill('Nimic');
   await page.locator('#at-cg-nume').press('Escape');
