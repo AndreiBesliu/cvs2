@@ -75,6 +75,7 @@ class StripeFals implements PortStripe {
     return { cupon: `cupon${k}`, cod: `promo_${k}` };
   }
   async codActiv(cod: string, activ: boolean, cheie: string) { this.pas(`cod ${cod} ${activ}`, cheie); }
+  async cuponAbonament(abonament: string, cupon: string | null, cheie: string) { this.pas(`cupon-abonament ${abonament} ${cupon ?? '-'}`, cheie); }
 }
 
 beforeEach(async () => {
