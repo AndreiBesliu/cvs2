@@ -47,7 +47,7 @@ function coarde(r: number, b: number, toleranta: number): number {
  * la primul X și Y cunoscute, nimic nu se desenează. Segmentele de lungime 0 se sar.
  */
 export function siruriDinProgram(miscari0: readonly Miscare[], toleranta: number): { readonly siruri: Sir[]; readonly segmente: number } {
-  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a).
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13).
   const siruri: Sir[] = [];
   let x = Number.NaN, y = Number.NaN;
   let curent: { rapid: boolean; puncte: number[] } | null = null;

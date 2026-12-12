@@ -33,7 +33,7 @@ const mm = (x: number): string => String(Math.round(x * 1000) / 1000);
 export function refuzTais(
   p0: Program, freze: ReadonlyMap<number, Pick<Scula, 'numar' | 'nume' | 'tais'>>, exacte?: ReadonlySet<string>,
 ): string | null {
-  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a).
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13).
   const p = p0;
   const maxime = new Map<number, { adancime: number; element: string }>();
   let n = p.scula.numar, element = '', operatie: string | undefined;

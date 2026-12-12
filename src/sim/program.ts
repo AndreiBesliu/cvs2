@@ -38,7 +38,7 @@ function refuz(motiv: string, miscare: number): Refuz {
 }
 
 /**
- * Mutările unui grup (felia 18.1↑h-13a): la prima trecere doar numărate, la a doua scrise direct în tabloul lor, alocat o singură
+ * Mutările unui grup (felia 18.1↑h-13): la prima trecere doar numărate, la a doua scrise direct în tabloul lor, alocat o singură
  * dată, cât trebuie (fără un tablou de numere crescut pe parcurs și copiat la capăt).
  */
 class Mutari {
@@ -97,7 +97,7 @@ export function profilRefuzat(puncte: readonly (readonly [number, number])[], di
 const finit = (v: number | undefined): boolean => v === undefined || Number.isFinite(v);
 
 export function pregatesteProgram(p: Program, sus: number): ProgramSimulat {
-  // Două treceri (felia 18.1↑h-13a): prima numără mutările fiecărui grup (și refuză ce nu se simulează), a doua le scrie în
+  // Două treceri (felia 18.1↑h-13): prima numără mutările fiecărui grup (și refuză ce nu se simulează), a doua le scrie în
   // tablourile alocate o dată. Grupurile se fac în aceeași ordine la amândouă, deci a doua le ia pe cele ale primei.
   const numarate = treci(p, sus, null);
   if (!numarate.ok) return numarate;
@@ -119,7 +119,7 @@ function treci(p: Program, sus: number, reluate: readonly Mutari[] | null): Trec
     k++;
     return o;
   };
-  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a): `q` e indicele din programul
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13): `q` e indicele din programul
   // desfăcut.
   if (p.axe.some((a) => a !== 'X' && a !== 'Y' && a !== 'Z')) return refuz('axa A nu se simulează în v1 (doar X, Y, Z)', -1);
   const s = sculaRefuzata(p.scula);

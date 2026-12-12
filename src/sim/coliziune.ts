@@ -105,7 +105,7 @@ type Unealta = { readonly numar: number; readonly T: Silueta; readonly parti: re
  * Judecata (ADR 0392 §2). `judecata: false` doar pentru un program pe care simularea nu-l primește (atunci motivul ei).
  */
 export function judecaColiziunea(c: CerereColiziune): RezultatColiziune {
-  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a).
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13).
   const p = c.program, masina = c.masina, m = masina.marja;
   const sim = pregatesteProgram(p, 0);
   if (!sim.ok) return { judecata: false, motiv: sim.motiv };

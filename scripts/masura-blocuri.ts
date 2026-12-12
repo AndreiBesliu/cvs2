@@ -1,5 +1,5 @@
 /**
- * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13a): pe un program sintetic mare, cu tăierile în blocuri, memoria
+ * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13): pe un program sintetic mare, cu tăierile în blocuri, memoria
  * și timpul simulării (`pregatesteProgram`) și ale traseului (`siruriDinProgram`), întâi pe programul desfăcut (ce făceau înainte),
  * apoi pe blocuri, citite pe rând. Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
  */

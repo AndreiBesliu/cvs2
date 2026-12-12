@@ -1,4 +1,4 @@
-# Lista de otrăvuri a feliei 18.1↑h-13a (consumatorii citesc blocurile de tăieri fără să desfacă programul, ADR 0324), 12.12.2026,
+# Lista de otrăvuri a feliei 18.1↑h-13 (consumatorii citesc blocurile de tăieri fără să desfacă programul, ADR 0324), 12.12.2026,
 # alese de autor: parcurgerea pe rând (`miscariPeRand`: axele, avansul, ultima tăiere, verificarea, obiectul refolosit), cele
 # două treceri ale simulării (numărătoarea, scrierea, grupurile reluate) și fiecare consumator trecut pe parcurgere (simularea,
 # coliziunea, animația, traseul, ieșirea din foaie, tăișul). Fiecare trebuie prinsă de `ir.blocuri.test.ts` (consumatorii, pe

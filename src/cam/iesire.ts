@@ -55,7 +55,7 @@ function cutieSubSuprafata(a: P3, b: P3, m: Extract<Miscare, { tip: 'taiere' | '
 }
 
 export function iesireDinFoaie(program0: Program, foaie: { readonly latime: number; readonly inaltime: number }): IesireFoaie | null {
-  // Blocurile de tăieri (ADR 0324), citite pe rând (felia 18.1↑h-13a); desfăcute doar pentru amprentă, când programul iese din foaie.
+  // Blocurile de tăieri (ADR 0324), citite pe rând (felia 18.1↑h-13); desfăcute doar pentru amprentă, când programul iese din foaie.
   const program = program0;
   let raza = program.scula.diametru / 2;
   let x: number | undefined;

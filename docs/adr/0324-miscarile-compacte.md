@@ -137,7 +137,7 @@ toate posturile.
    - simularea alocă mutările o singură dată, după ce le numără (80 B ținuți, fără vârful de 402 B);
    - estimarea parcurge octeții fără să-i despartă în linii, cu timpii într-un `Float64Array`;
    - pe firul principal, traseul și animația citesc blocurile, fără obiecte.
-5. **18.1↑h-14, senderul pe octeți:** `program.ts` fără un obiect pe linie. Plus proba pe emulatorul GRBL (fixtura din 3.5a) la
+5. **18.1↑h-16 (până la 12.12, h-14), senderul pe octeți:** `program.ts` fără un obiect pe linie. Plus proba pe emulatorul GRBL (fixtura din 3.5a) la
    10 M și 20 M de linii. Senderul e al liniei lui (etapa 3). Felia se cere prin sesiunea principală, sau o face linia reliefului,
    ca refactor octet cu octet, dacă sesiunea principală așa hotărăște.
 
@@ -242,10 +242,12 @@ nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
   (senderul pe octeți și proba lui pe emulator, la 10 și 20 de milioane de linii). Plafonul programului rămâne 2 000 000 până la
   proba senderului.
 
-## Implementarea 2a, felia 18.1↑h-13a (consumatorii citesc blocurile pe loc)
+## Implementarea 2a, felia 18.1↑h-13 (consumatorii citesc blocurile pe loc)
 
-Felia 18.1↑h-13 s-a împărțit în trei: **a** (consumatorii din worker și de pe firul principal, fără desfacere), **b** (postul pe
-octeți, amprenta cu WebCrypto, descărcarea prin `Blob`, textul doar la cerere) și **c** (estimarea pe octeți).
+Punctul 4 din lanț s-a împărțit în trei felii, numerotate cu cifre (id-ul unei felii nu poartă literă după cratimă): **18.1↑h-13**
+(consumatorii din worker și de pe firul principal, fără desfacere), **18.1↑h-14** (postul pe octeți, amprenta cu WebCrypto,
+descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea pe octeți). Senderul pe octeți, cu proba pe emulator
+(punctul 5), devine **18.1↑h-16**.
 
 - **Parcurgerea** (`miscariPeRand`, `src/ir/blocuri.ts`): mișcările listei desfăcute, una câte una, fără s-o desfacă. O mișcare
   obișnuită e chiar ea; tăierile unui bloc vin, în ordine, în **același obiect refolosit**, rescris la fiecare pas, iar blocul se
@@ -254,7 +256,7 @@ octeți, amprenta cu WebCrypto, descărcarea prin `Blob`, textul doar la cerere)
 - **Consumatorii trecuți pe parcurgere:** simularea (`pregatesteProgram`), coliziunea (amândouă trecerile), animația
   (`cronologie`, cu indicele din programul desfăcut și numărul din `numarMiscari`), traseul pe pânză (`siruriDinProgram`) și
   alegerea pe el (`elementPeTraseu`), ieșirea din foaie (desface doar pentru amprentă, când programul chiar iese din foaie) și
-  tăișul (`refuzTais`). Rămâne să desfacă doar postul (18.1↑h-13b).
+  tăișul (`refuzTais`). Rămâne să desfacă doar postul (18.1↑h-14).
 - **Simularea alocă mutările o singură dată:** `pregatesteProgram` face două treceri prin program. Prima numără mutările fiecărui
   grup (scula de la început, fiecare schimbare, fiecare grup al băncii de burghie) și refuză ce nu se simulează; a doua scrie
   mutările direct în tablourile alocate cât trebuie, în aceleași grupuri, în aceeași ordine. Fără tabloul de numere crescut pe
@@ -267,6 +269,6 @@ octeți, amprenta cu WebCrypto, descărcarea prin `Blob`, textul doar la cerere)
   obișnuite sunt chiar obiectele lor, iar tăierile tuturor blocurilor vin într-un singur obiect străin; un bloc stricat se
   refuză. Probele din 18.1↑h-11 (pe blocuri, același rezultat ca pe programul desfăcut, la fiecare consumator) și probele
   simulării (pe programe obișnuite, cu scule și cu bancă de burghie) rămân oracolul celor două treceri.
-- **Otrăvurile:** `test/otravuri/18.1h13a.py` (parcurgerea, cele două treceri, fiecare consumator).
+- **Otrăvurile:** `test/otravuri/18.1h13.py`, 22 / 22 (parcurgerea, cele două treceri, fiecare consumator), martorul a scăpat.
 - **Programul scris nu se schimbă** (postul încă desface): aurul plăcilor și corpusul CAM, neatinse. **Mărimea:** pornirea +0,
   totalul +0,3 kB (1 140,7 / 1 200).

@@ -512,9 +512,10 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     blocul are un singur punct, iar primul punct e chiar ultimul (C10 a scăpat pe placa 19).
   - **Pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut:** o probă care ar uita să desfacă ar judeca doar legăturile,
     pe tăcute, și ar trece.
-- **12.12: 18.1↑h-13a gata pe aceeași ramură:** simularea, coliziunea, animația, traseul, ieșirea din foaie și tăișul parcurg
+- **12.12: 18.1↑h-13 gata pe aceeași ramură:** simularea, coliziunea, animația, traseul, ieșirea din foaie și tăișul parcurg
   mișcările cu `miscariPeRand` (tăierile unui bloc, într-un obiect refolosit), iar simularea alocă mutările o dată, după ce le
-  numără. Pe 3 M de mișcări: simularea 1,5 GB → 244 MB, traseul 586 → 61 MB. Urmează 18.1↑h-13b (postul pe octeți), apoi c.
+  numără. Pe 3 M de mișcări: simularea 1,5 GB → 244 MB, traseul 586 → 61 MB. Urmează 18.1↑h-14 (postul pe octeți), 18.1↑h-15 (estimarea pe
+  octeți) și 18.1↑h-16 (senderul pe octeți, cu proba pe emulator; până la 12.12 numit h-14).
   - **O mișcare dată de `miscariPeRand` nu se ține minte:** tăierile unui bloc vin în același obiect, rescris la pasul următor.
     Un consumator nou citește `m.la` în numere locale; dacă păstrează `m` sau `m.la`, ia doar ultima tăiere.
   - **Memoria unui tablou tipizat nu e în `heapUsed`:** stă în `arrayBuffers`. O măsură care numără doar heap-ul arată simularea

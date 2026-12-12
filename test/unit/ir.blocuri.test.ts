@@ -150,7 +150,7 @@ test('desfacerea: aceleași mișcări, în ordine, la Object.is pe fiecare numă
 });
 
 /** Fiecare caz: P (fără blocuri) și B (cu blocurile probei). */
-test('parcurgerea fără desfacere (18.1↑h-13a): aceleași mișcări, copiate pe loc; tăierile unui bloc, în același obiect refolosit', () => {
+test('parcurgerea fără desfacere (18.1↑h-13): aceleași mișcări, copiate pe loc; tăierile unui bloc, în același obiect refolosit', () => {
   for (const c of [...CAZURI.map((x) => ({ id: x.id, B: x.program })), ...DIN_CAM]) {
     const vazute: Miscare[] = [], obiecte = new Set<Miscare>();
     let k = 0;

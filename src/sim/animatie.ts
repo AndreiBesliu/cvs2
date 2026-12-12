@@ -52,7 +52,7 @@ const timp = (v: number, ce: string): number => {
 };
 
 export function cronologie(program0: Program, timpi: Timpi): Cronologie {
-  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13a): indicele unei mișcări e cel din
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13): indicele unei mișcări e cel din
   // programul desfăcut, ca al timpilor.
   const program = program0;
   const n = numarMiscari(program.miscari);
