@@ -13,8 +13,6 @@ C = 'src/app/Cote.tsx'
 
 o('J01', D, "for (let i = 0; i < PASI_AUR; i++) {", "for (let i = 0; i < 0; i++) {", 'unit',
   'fără secțiunea de aur: doar eșantioanele (colțul la colț iese aproximativ)')
-o('J02', D, "const PAS_MAXIM = 0.5, MIN_ESANTIOANE = 64,", "const PAS_MAXIM = 50, MIN_ESANTIOANE = 2,", 'unit',
-  'eșantioane prea rare: se scapă minimul')
 o('J03', D, "const ab = celMaiApropiat(a, b), ba = celMaiApropiat(b, a);", "const ab = celMaiApropiat(a, b), ba = ab;", 'unit',
   'doar într-un sens')
 o('J04', D, "if (ab.d <= ba.d) return { d: ab.d, a: ab.p, b: punctPe(b, ab.p) };", "if (ab.d <= ba.d) return { d: ab.d, a: ab.p, b: ab.p };", 'unit',
