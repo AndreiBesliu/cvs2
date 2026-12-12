@@ -1102,6 +1102,8 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await c.locator('#at-cg-nume').fill('Wagon');
   await c.locator('#at-cg-nume-da').click();
   await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is now called “Wagon”.');
+  // un fișier pus direct ca șablon (3.Cx-3)
+  await expect(c.locator('#at-cg-deschide')).toHaveText('Open a file… as a template');
   await c.locator('#at-c-sterge').click();
   await c.locator('#at-c-sterge-da').click();
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1']);
