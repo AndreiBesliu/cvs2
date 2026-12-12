@@ -20868,9 +20868,10 @@ rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 p
 - **Proba întâi:** `sender.octeti.test.ts` (încărcarea de dinainte ca martor, în `ajutor-sender-vechi.ts`: 26 de plăci, texte
   scrise de mână, 3 000 de programe din sămânță). Probele care citeau `program.linii` iau `liniiIncarcate` sau `programDeLinii`.
 - **Proba pe emulator:** `sender.milioane.test.ts`, 1 M în rapid (7,3 s); 10 M (77 s) și 20 M (158 s) doar în complet
-  (`CNCVS2_COMPLET=1`, în `complet.yml`), după măsura spusă întâi sesiunii principale (~4 minute, la două minute de pragul feliei).
+  (`CNCVS2_COMPLET=1`, în `complet.yml`, pe pasul „Nivelul rapid”), după măsura spusă întâi sesiunii principale (~4 minute, la
+  două minute de pragul feliei). Garda, cerută de ea: în CI, fără `FELIA` și fără variabilă, proba cade, nu trece în gol.
 - **Porțile locale:** probele care ating mașina (35 de fișiere, 379 / 379, 2 sărite fără `CNCVS2_COMPLET`), tipurile, regulile
   de import; 10 M și 20 M, local, verzi.
-- **Otrăvurile:** `18.1h16.py`, 17 / 17, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
+- **Otrăvurile:** `18.1h16.py`, 18 / 18, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
 - **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,2 kB (1 145,9 / 1 200).
 - **Plafonul programului rămâne 2 000 000;** cu punctul 5, lanțul compact din ADR 0324 e întreg.

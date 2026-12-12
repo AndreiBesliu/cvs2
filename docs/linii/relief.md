@@ -539,6 +539,9 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
   lanțul compact din ADR 0324 e întreg; plafonul programului urcă doar cu un ADR nou, la cuvântul owner-ului.
   - **Un program încărcat nu mai are `linii`:** se citește cu `textLinie`, `costLinie`, `barieraLinie` și `numar`; o probă care
     vrea toate liniile ia `liniiIncarcate` (`ajutor-sender.ts`), iar una care vrea doar numărul lor, `programDeLinii`.
+  - **Probele de 10 M și 20 M rulează doar cu `CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul „Nivelul rapid”.** O schimbare a
+    completului (alt job, alt pas) păstrează variabila acolo unde rulează toate probele: în CI, fără `FELIA` și fără ea, proba
+    cade (`probeleMari`, `sender.milioane.test.ts`).
   - **O probă de milioane de linii cere emulatorul fără jurnal** (`new EmulatorGrbl(undefined, { jurnal: false })`) și o
     limită de timp emulat pe măsura programului (`timpMaxim`; implicit, 10 000 s ajung pentru ~1,6 M de linii mici).
   - **Un octet anume se probează chiar el:** cu 0xFF și 0xC4 în probe, `> 0x80` în locul lui `> 0x7f` scăpa (S02).

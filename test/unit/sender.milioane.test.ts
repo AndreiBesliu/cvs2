@@ -2,7 +2,8 @@
  * Senderul pe milioane de linii (felia 18.1↑h-16, ADR 0324, pasul al doilea, punctul 5): programul încărcat pe octeți trece prin
  * flux la emulatorul GRBL, exact (octet cu octet, prin amprenta celor primite), fără pierderi, cu suma ținută de sender
  * niciodată peste 128 și bufferul plin, terminat în origine. Încărcarea ține doar octeții, începutul fiecărei linii (4 octeți) și
- * barierele. 1 M de linii rulează în rapid; 10 M și 20 M doar în complet (`CNCVS2_COMPLET`, pus de `complet.yml`): ~4 minute.
+ * barierele. 1 M de linii rulează în rapid; 10 M și 20 M doar în complet (`CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul
+ * „Nivelul rapid”): ~4 minute. În CI, în afara unei felii a rapidului, fără variabilă, proba cade (`probeleMari`).
  * Plafonul programului (2 000 000 de linii) nu se schimbă aici: proba e a senderului, înaintea unui ADR care l-ar urca.
  */
 import { test } from 'node:test';
@@ -59,16 +60,38 @@ async function proba(n: number): Promise<void> {
   assert.equal(s.stare.suma, 0);
 }
 
-const COMPLET = process.env['CNCVS2_COMPLET'] === '1';
+/**
+ * Unde rulează probele mari: `da` (completul, cu `CNCVS2_COMPLET=1`), `sari` (local, sau o felie a rapidului, cu `FELIA`) sau
+ * `lipseste`: în CI, în afara unei felii a rapidului (deci în complet, singurul job care rulează toate probele), fără variabilă.
+ * Atunci proba cade, nu trece în gol (cererea sesiunii principale). Variabila o pune `complet.yml`, pe pasul „Nivelul rapid”.
+ */
+export function probeleMari(env: Readonly<Record<string, string | undefined>>): 'da' | 'sari' | 'lipseste' {
+  if (env['CNCVS2_COMPLET'] === '1') return 'da';
+  if (env['CI'] === 'true' && !env['FELIA']) return 'lipseste';
+  return 'sari';
+}
+
+const MARI = probeleMari(process.env);
+const SARI = MARI === 'sari' ? 'doar în complet (CNCVS2_COMPLET=1)' : false;
 
 test('1 M de linii prin sender, pe octeți: exact, fără pierderi, suma niciodată peste 128, bufferul plin, în origine', async () => {
   await proba(1_000_000);
 });
 
-test('10 M de linii prin sender (doar în complet)', { skip: COMPLET ? false : 'doar în complet (CNCVS2_COMPLET=1)', timeout: 600_000 }, async () => {
+test('unde rulează probele mari: în complet cu variabila, sărite local și în feliile rapidului, căzute în CI fără ea', () => {
+  assert.equal(probeleMari({ CNCVS2_COMPLET: '1', CI: 'true' }), 'da');
+  assert.equal(probeleMari({ CNCVS2_COMPLET: '1' }), 'da');
+  assert.equal(probeleMari({}), 'sari');
+  assert.equal(probeleMari({ CI: 'true', FELIA: '3/6' }), 'sari');
+  assert.equal(probeleMari({ CI: 'true' }), 'lipseste');
+  assert.equal(probeleMari({ CI: 'true', CNCVS2_COMPLET: '0' }), 'lipseste');
+  assert.notEqual(MARI, 'lipseste', 'în CI, în afara unei felii a rapidului (completul), lipsește CNCVS2_COMPLET=1: complet.yml, pasul „Nivelul rapid”');
+});
+
+test('10 M de linii prin sender (doar în complet)', { skip: SARI, timeout: 600_000 }, async () => {
   await proba(10_000_000);
 });
 
-test('20 M de linii prin sender (doar în complet)', { skip: COMPLET ? false : 'doar în complet (CNCVS2_COMPLET=1)', timeout: 900_000 }, async () => {
+test('20 M de linii prin sender (doar în complet)', { skip: SARI, timeout: 900_000 }, async () => {
   await proba(20_000_000);
 });

@@ -342,11 +342,12 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
   greșită.
 - **Proba pe emulator** (`test/unit/sender.milioane.test.ts`): programul trece prin flux la emulatorul GRBL fără jurnal, exact
   (amprenta octeților primiți, fără cei de timp real, e a programului), fără pierderi, cu suma niciodată peste 128 și bufferul
-  plin, terminat în origine. 1 M de linii rulează în rapid (7,3 s). 10 M (77 s) și 20 M (158 s) rulează doar în complet
-  (`CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul „Nivelul rapid”), la cererea sesiunii principale, peste pragul de 15 minute
-  al unei felii a rapidului.
-- **Otrăvurile:** `test/otravuri/18.1h16.py`, 17 / 17 (încărcarea, citirea unei linii, grupul barierelor, fluxul,
-  emulatorul fără jurnal), martorul a scăpat. S02 (octetul 0x80 trecut drept ASCII) a scăpat întâi: proba are acum chiar 0x80
+  plin, terminat în origine. 1 M de linii rulează în rapid (7,3 s). 10 M (77 s) și 20 M (158 s) rulează doar în complet, la
+  cererea sesiunii principale, fiindcă ar duce o felie a rapidului aproape de pragul de 15 minute. **Variabila
+  `CNCVS2_COMPLET=1` o pune `complet.yml`, pe pasul „Nivelul rapid”** (singurul job care rulează toate probele, fără `FELIA`). În
+  CI, în afara unei felii a rapidului, fără variabilă, proba cade (`probeleMari`), nu trece în gol.
+- **Otrăvurile:** `test/otravuri/18.1h16.py`, 18 / 18 (încărcarea, citirea unei linii, grupul barierelor, fluxul,
+  emulatorul fără jurnal, garda variabilei), martorul a scăpat. S02 (octetul 0x80 trecut drept ASCII) a scăpat întâi: proba are acum chiar 0x80
   (refuzat) și 0x7F (primit).
 - **Programul scris nu se schimbă**, nici ce pleacă la controler. **Plafonul programului rămâne 2 000 000 de linii:** cu
   punctul 5 făcut, el poate urca doar într-un ADR nou, la cuvântul owner-ului, cu cifrele măsurate în browser. **Mărimea:**

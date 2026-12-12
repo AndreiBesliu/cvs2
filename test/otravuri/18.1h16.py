@@ -46,6 +46,8 @@ o('S15', FL, "    if (s.faza === 'trimite' && s.urm >= n) s.faza = 'terminare';"
 o('S16', EM, "    this.cuJurnal = opt.jurnal ?? true;", "    this.cuJurnal = opt.jurnal ?? false;", 'emulator',
   'jurnalul oprit implicit (transcrierile probelor, goale)')
 o('S17', EM, "    this.cuJurnal = opt.jurnal ?? true;", "    this.cuJurnal = true;", 'sender', 'jurnalul ținut și cerut fără el')
+o('S18', 'test/unit/sender.milioane.test.ts', "  if (env['CI'] === 'true' && !env['FELIA']) return 'lipseste';", "", 'sender',
+  'în CI, fără variabilă, probele mari ar fi sărite în gol')
 
 SETURI = {
     'sender': ['test/unit/sender.octeti.test.ts', 'test/unit/sender.program.test.ts', 'test/unit/sender.flux.test.ts',
