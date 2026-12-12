@@ -1636,7 +1636,9 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 - **Comportamentul:** dacă cotele noi sunt legate de forme, cu ce fel pornește unealta (Automată sau ultimul folosit), ce
   urmează după o cotă (rămâne unealta Cote sau înapoi la Selecție), dacă se văd cotele pe pânză (ascunse, se văd doar cu
   unealta Cote), cotele foilor vecine (estompate sau ascunse), sub câți pixeli pe ecran se ascund cifrele și culoarea cotelor
-  (a temei sau aleasă).
+  (a temei sau aleasă). **Notele operațiilor pe pânză** (oprite implicit) scriu deasupra fiecărei piese ce îi face mașina și
+  cât de adânc, de pildă „V-carve 3 mm” sau „Exterior prin” (o tăietură cel puțin cât foaia). Se citesc din operații la
+  fiecare desen, deci se schimbă singure odată cu rolul; nu stau în proiect și nu ies în export.
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).

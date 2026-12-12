@@ -1694,7 +1694,10 @@ account, the settings stay only in this browser, as before.
 - **Behaviour:** whether new dimensions are linked to shapes, which type the tool starts with (Automatic or the last used),
   what comes after a dimension (the Dimensions tool stays or back to Select), whether dimensions show on the canvas (hidden,
   they show only with the Dimensions tool), the neighbouring sheets' dimensions (faded or hidden), below how many screen
-  pixels the numbers hide and the dimensions' colour (the theme's or chosen).
+  pixels the numbers hide and the dimensions' colour (the theme's or chosen). **Operation notes on the canvas** (off by
+  default) write above each part what the machine does to it and how deep, for example “V-carve 3 mm” or “Outside through”
+  (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
+  the role; they are not kept in the project and are not exported.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).

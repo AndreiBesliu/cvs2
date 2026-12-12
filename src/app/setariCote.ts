@@ -77,6 +77,8 @@ export type SetariCote = {
     readonly pragCifre: number;
     /** Culoarea pe pânză („#rrggbb”), sau null: a temei. */
     readonly culoare: string | null;
+    /** Notele operațiilor pe pânză (ADR 0332 §2): ce i se face fiecărei piese, mereu la zi, fără să stea în document. */
+    readonly note: boolean;
   };
   readonly lipire: {
     readonly felurile: Readonly<Record<FelLipire, boolean>>;
@@ -121,7 +123,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
   linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
+  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
   export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
@@ -221,6 +223,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       pornire: unul(c['pornire'], ['automata', 'ultimul'], I.comportament.pornire),
       dupa: unul(c['dupa'], ['ramane', 'selectie'], I.comportament.dupa),
       pePanza: bif(c['pePanza'], I.comportament.pePanza),
+      note: bif(c['note'], I.comportament.note),
       vecine: unul(c['vecine'], ['estompate', 'ascunse'], I.comportament.vecine),
       pragCifre: numar(c['pragCifre'], MARGINI.pragCifre, I.comportament.pragCifre),
       culoare: culoare === null || (typeof culoare === 'string' && CULOARE.test(culoare)) ? culoare : I.comportament.culoare,

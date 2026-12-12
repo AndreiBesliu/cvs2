@@ -48,6 +48,7 @@ import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
+import { useSetariCote } from './setariCote.ts';
 import {
   adaugaNod, arceInCubice, caleDinForma, caleDinNoduri, manereAfisate, manereNod, mutaManer, mutaNod, schimbaTipNod, stergeNod, tipNod, type FormaCale, type NodCuManere, type ParteNod,
   type TipCerut,
@@ -718,6 +719,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Previzualizarea vie a transformării (felia 10.4↑j; Setări › Pânza, pornită implicit): documentul cum ar arăta cu gestul
   // de acum. Din el se desenează formele alese (conturul lor, peste pânză) și cotele foii; în document intră la eliberare.
   const previzualizareVie = useSetariPanza().previzualizare;
+  // Notele operațiilor (ADR 0332 §2): pornite, stratul cotelor se pune și pe o foaie fără cote.
+  const noteOperatii = useSetariCote().comportament.note;
   // Culorile categoriilor din extensia barei (felia 3.Be): alese de om în Setări › Bara.
   const setariBarei = useSetariBara();
   const [docPreviz, setDocPreviz] = useState<Document | null>(null);
@@ -1769,7 +1772,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             )} />
         </Suspense>
       ) : null}
-      {foaie && !vedere3d && (unealta === 'cote' || (foaie.cote?.length ?? 0) > 0 || (p.toateFoile === true && doc.foi.some((f) => (f.cote?.length ?? 0) > 0))) ? (
+      {foaie && !vedere3d && (unealta === 'cote' || (foaie.cote?.length ?? 0) > 0 || (noteOperatii && foaie.instante.length > 0) || (p.toateFoile === true && doc.foi.some((f) => (f.cote?.length ?? 0) > 0))) ? (
         <Suspense fallback={null}>
           <StratCote doc={docPreviz ?? doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona}
             unealta={unealta === 'cote' && activ && !p.doarCitire} activ={activ && !p.doarCitire} loc={locCote} locJos={locTaste} cerere={cerereCote}
