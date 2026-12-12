@@ -9,7 +9,8 @@ import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
 import { reliefDinModel } from './modelCam.ts';
 import type { ReliefCam } from './reliefFinisare.ts';
 
-export type ReliefElement = { readonly ok: true; readonly r: ReliefCam } | { readonly ok: false; readonly motiv: string };
+/** `dz`: cota planului zero în lume (Z mutat cu el; pentru podeaua „la planul zero”, felia 19.1↑l). */
+export type ReliefElement = { readonly ok: true; readonly r: ReliefCam; readonly dz: number } | { readonly ok: false; readonly motiv: string };
 
 export function reliefElement(
   r: FinisareFoaie['reliefuri'][number], planZero: number | undefined, resurse: ResurseRelief | undefined,
@@ -19,7 +20,8 @@ export function reliefElement(
     const x = (resurse ?? {})[cheieCampModel(r.forma)], camp = x && 'camp' in x ? x.camp : undefined;
     if (x && 'motivCamp' in x) return { ok: false, motiv: `${r.idLume}: câmpul modelului „${r.forma.fisier}” nu s-a putut face: ${x.motivCamp}` };
     if (!camp) return { ok: false, motiv: `${r.idLume}: rețeaua modelului „${r.forma.fisier}” nu e în acest browser: importă din nou fișierul sau deschide proiectul unde a fost importat` };
-    return { ok: true, r: reliefDinModel(camp, r.forma.celula, r.matrice, planZero) };
+    const { dz, ...rm } = reliefDinModel(camp, r.forma.celula, r.matrice, planZero);
+    return { ok: true, r: rm, dz };
   }
   const c = compusDinResurse(r.forma, resurse ?? {});
   if (!c.ok) {
@@ -32,7 +34,24 @@ export function reliefElement(
   const z = new Float64Array(c.valori.length);
   for (let k = 0; k < z.length; k++) z[k] = c.valori[k]! + dz;
   return {
-    ok: true,
+    ok: true, dz,
     r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z, m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f } },
   };
+}
+
+/**
+ * Podeaua „la planul zero” (felia 19.1↑l; placa 19, răspunsul „a” al owner-ului), în mm sub fața plăcii, pozitivă. Pe fiecare
+ * relief: planul zero (cota 0 a compusului, `dz` în lume), dar niciodată mai sus de cel mai jos punct al reliefului, ca un
+ * strat sub planul zero să nu fie tăiat de podea. Peste mai multe reliefuri: cea mai adâncă. Niciodată sub `adancime`
+ * (marginea de jos, foaia). Celulele goale (NaN) nu intră. Null când nu e nimic de tăiat (relieful plat, la față; nicio grilă).
+ */
+export function adancimeLaPlanulZero(reliefuri: readonly { readonly z: ArrayLike<number>; readonly dz: number }[], adancime: number): number | null {
+  let jos = Infinity;
+  for (const { z, dz } of reliefuri) {
+    let m = dz;
+    for (let k = 0; k < z.length; k++) { const v = z[k]!; if (v < m) m = v; }
+    if (m < jos) jos = m;
+  }
+  const a = Math.min(adancime, -jos);
+  return a > 1e-3 ? a : null;
 }
