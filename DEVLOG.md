@@ -21017,3 +21017,47 @@ probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit rapo
   sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
 - **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
 - Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑g, „Relief 3D” și pe modele (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” al owner-ului, transmis de sesiunea principală: numele rolului
+e „Relief 3D” pentru amândouă, ca felie mică, pe o ramură nouă din `main`.
+**Started:** 12.12, 19:00. **Completed:** 12.12.
+
+- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` 3 / 3.
+
+## 2026-12-12 — Felia 3.Yd-2: „Redenumește” și ↑ / ↓ în „Ale mele” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, în sesiunea principală), cu „Acum: șabloanele din „Ale mele”,
+adică „Redenumește” și ordinea (↑ / ↓). E o completare a lui 3.Yd, fără ADR nou. Easy 3Draw 18.74.0.” al sesiunii
+principale.
+**Started:** 12.12 20:53. **Completed:** 12.12 21:13.
+
+- **Motorul:** `redenumesteSablon` (numele liber printre celelalte, fișierul neatins) și `mutaSablon` (un loc, `null` la
+  capăt).
+- **Atelierul:** „Redenumește” cu câmpul „Numele” (Enter, „Gata”, Escape), ↑ și ↓ oprite la capete (ro, en).
+- Probele întâi (+4 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Yd-2.py`, 23 / 23; ancora A04 din
+  `3.Yd.py`, lungită. Easy 3Draw 18.74.0; aplicația, neschimbată.
+
+## 2026-12-12 — Sesiunea principală: 3.Bf, cutiile barei, mai strânse (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi”.
+**Started:** 12.12, 19:05. **Completed:** 12.12, 19:55.
+
+- Propunerea din 30.11 (`88692e66`), refăcută peste `main`: butoanele extensiei de 36 px la orice lățime, extensia pe două
+  rânduri aproape egale, insula cât ele (40rem; 54rem cu densitatea mare; la fel în Atelier). Numele lui Lipire și Grilă din
+  bară, scoase: din 28.1↑e stau pe planșă.
+- Proba întâi, `bara.strans.spec.ts` (4, roșii pe `main`); probele barei și ale Atelierului 131 / 131; otrăvurile 5 / 5.
+
+## 2026-12-12 — Felia 3.Cx-3: „Deschide un fișier… ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, în sesiunea principală), cu „După ea: „Deschide un fișier… ca
+șablon”. E o completare a lui ADR 0344. Easy 3Draw 18.75.0.” al sesiunii principale.
+**Started:** 12.12 21:24. **Completed:** 12.12 21:40.
+
+- **Motorul:** `sablonDinFisier` (citit ca la „Deschide un fișier…”, pus ca la „Salvează ca șablon”; numele din fișier,
+  din numele fișierului sau „Construcția”; refuzurile `plin` și `greu`).
+- **Atelierul:** „Deschide un fișier… ca șablon” în „Construcții gata”, șablonul ales, mesajele comune (ro, en).
+- Probele întâi (5 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Cx-3.py`, 17 / 17; trei ancore din
+  `3.Cx.py`, mutate. Easy 3Draw 18.75.0; aplicația, neschimbată.
+

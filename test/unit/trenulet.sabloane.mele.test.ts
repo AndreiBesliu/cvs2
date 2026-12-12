@@ -7,7 +7,11 @@
  * - `curataSabloane(x, idNou)`: șabloanele din stocare, doar cele care se pot citi (un obiect cu `fisier` text, nevid, cel
  *   mult cât un fișier de construcție), în ordine, cu id-urile unice și numele libere, cel mult `SABLOANE_MAX` și
  *   `SABLOANE_OCTETI_MAX` caractere în tot. Fișierul nu se citește aici: un șablon dintr-o versiune mai nouă rămâne, iar
- *   „Fă construcția” spune de ce nu se poate face.
+ *   „Fă construcția” spune de ce nu se poate face;
+ * - `redenumesteSablon(lista, id, nume)` (felia 3.Yd-2): același șablon, cu numele curățat, primul liber printre ale
+ *   celorlalte; id-ul, fișierul și locul rămân; se refuză un nume gol (`nume`) și un id care nu e în listă (`lipsa`);
+ * - `mutaSablon(lista, id, pas)` (felia 3.Yd-2): șablonul, cu un loc mai sus (−1) sau mai jos (+1); la capăt sau lipsă,
+ *   `null`. Lista primită nu se schimbă.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,6 +27,8 @@ const Lm = L as unknown as {
   SABLOANE_MAX: number; SABLOANE_OCTETI_MAX: number; FISIER_CONSTRUCTIE_MAX: number;
   sablonNou(lista: readonly Sablon[], nume: string, piese: readonly Piesa[], idNou: () => string): Nou;
   curataSabloane(x: unknown, idNou: () => string): Sablon[];
+  redenumesteSablon(lista: readonly Sablon[], id: string, nume: string): Nou;
+  mutaSablon(lista: readonly Sablon[], id: string, pas: -1 | 1): Sablon[] | null;
   constructieInFisier(nume: string, piese: readonly Piesa[]): string;
   constructieDinFisier(text: string, idNou: () => string): Citita;
 };
@@ -113,4 +119,54 @@ test('curataSabloane: cel mult 24 și cel mult 2 MB în tot; ce trece de ele ră
   // c nu mai încape; d ar încăpea, dar rămâne și el afară (de la primul care nu încape)
   const grele = [umplut('a', jumate), umplut('b', jumate - 10), umplut('c', 20), umplut('d', 5)];
   assert.deepEqual(copie(Lm.curataSabloane(grele, iduri()).map((s) => s.id)), ['a', 'b']);
+});
+
+// ------------------------------------------------------------------------------------------ redenumirea și ordinea (3.Yd-2)
+const TREI: Sablon[] = [{ id: 'a', nume: 'Macara', fisier: 'fa' }, { id: 'b', nume: 'Pod', fisier: 'fb' }, { id: 'c', nume: 'Barcă', fisier: 'fc' }];
+
+test('redenumesteSablon: același șablon, cu numele nou, curățat; id-ul, fișierul și locul rămân; lista primită, neschimbată', () => {
+  const inainte = copie(TREI), r = Lm.redenumesteSablon(TREI, 'b', '  Pod   lung ');
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.deepEqual(copie(r.sablon), { id: 'b', nume: 'Pod lung', fisier: 'fb' });
+  assert.deepEqual(copie(r.lista), [TREI[0], { id: 'b', nume: 'Pod lung', fisier: 'fb' }, TREI[2]]);
+  assert.deepEqual(copie(TREI), inainte);
+  assert.notEqual(r.lista, TREI);
+});
+
+test('redenumesteSablon: numele e primul liber printre ale celorlalte; al lui însuși nu contează', () => {
+  // numele altui șablon: următorul liber
+  const r = Lm.redenumesteSablon(TREI, 'c', 'macara');
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(r.sablon.nume, 'macara 2');
+  // același nume, altfel scris: îl ia, nu „Pod 2”
+  const s = Lm.redenumesteSablon(TREI, 'b', 'POD');
+  assert.ok(s.ok);
+  if (s.ok) assert.deepEqual(copie(s.lista).map((x) => x.nume), ['Macara', 'POD', 'Barcă']);
+  // chiar același: lista rămâne cum era
+  const t = Lm.redenumesteSablon(TREI, 'a', 'Macara');
+  assert.ok(t.ok);
+  if (t.ok) assert.deepEqual(copie(t.lista), TREI);
+});
+
+test('redenumesteSablon: un nume gol (sau numai spații) și un id care nu e în listă se refuză', () => {
+  assert.deepEqual(copie(Lm.redenumesteSablon(TREI, 'a', '')), { ok: false, motiv: 'nume' });
+  assert.deepEqual(copie(Lm.redenumesteSablon(TREI, 'a', '   ')), { ok: false, motiv: 'nume' });
+  assert.deepEqual(copie(Lm.redenumesteSablon(TREI, 'z', 'Nou')), { ok: false, motiv: 'lipsa' });
+  assert.deepEqual(copie(Lm.redenumesteSablon([], 'a', 'Nou')), { ok: false, motiv: 'lipsa' });
+});
+
+test('mutaSablon: un loc mai sus sau mai jos; la capăt sau lipsă, null; lista primită, neschimbată', () => {
+  const inainte = copie(TREI), ids = (l: Sablon[] | null) => (l ? copie(l).map((x) => x.id) : null);
+  assert.deepEqual(ids(Lm.mutaSablon(TREI, 'b', -1)), ['b', 'a', 'c']);
+  assert.deepEqual(ids(Lm.mutaSablon(TREI, 'b', 1)), ['a', 'c', 'b']);
+  assert.deepEqual(ids(Lm.mutaSablon(TREI, 'a', 1)), ['b', 'a', 'c']);
+  assert.deepEqual(ids(Lm.mutaSablon(TREI, 'c', -1)), ['a', 'c', 'b']);
+  assert.equal(Lm.mutaSablon(TREI, 'a', -1), null);
+  assert.equal(Lm.mutaSablon(TREI, 'c', 1), null);
+  assert.equal(Lm.mutaSablon(TREI, 'z', 1), null);
+  assert.equal(Lm.mutaSablon([], 'a', 1), null);
+  // șabloanele se mută întregi (numele, fișierul)
+  assert.deepEqual(copie(Lm.mutaSablon(TREI, 'c', -1)), [TREI[0], TREI[2], TREI[1]]);
+  assert.deepEqual(copie(TREI), inainte);
 });

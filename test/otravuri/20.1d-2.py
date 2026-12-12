@@ -45,9 +45,7 @@ o('E12', CM, "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.cam
 o('E13', CM, "        x.anulare.abort();\n        if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);", "        x.anulare.abort();", 'unit',
   'un calcul anulat rămâne în memorie')
 o('E14', J, "      if (x && 'motivCamp' in x) return", "      if (x && 'motivCampX' in x) return", 'unit', 'lucrarea nu spune motivul câmpului')
-o('E15', R, "  const modele = de3d.length > 0 && de3d.every((e) => e.forma.tip === 'model');",
-  "  const modele = de3d.length > 0;", 'unit', 'relieful numit și el „Model 3D”')
-o('E16', PP, "  const peModele = piese.length > 0 && piese.every(doarModele);", "  const peModele = false;", 'e2e', 'panoul nu spune „Model 3D”')
+# E15 și E16 au plecat cu felia 20.1↑g (12.12): pe un model, rolul se numește tot „Relief 3D”, deci codul lor nu mai există.
 o('E17', AE, "    if (semnal?.aborted || (e instanceof Error && e.name === 'ModelAnulat')) throw new CalculAnulat();", "    if (false) throw new CalculAnulat();",
   'unit', 'anularea câmpului nu devine `CalculAnulat`')
 
