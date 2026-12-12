@@ -198,3 +198,26 @@ singură e-6 (dacă owner-ul o vrea). Contractul e `shared/proiecteCont.ts`, ser
 **Mărimea:** doar serverul (o funcție nouă, `proiecte`, `europe-central2`, App Check, 1 GiB, 300 s); editorul și pornirea,
 neschimbate. Interfața vine în e-3.
 
+## Implementarea (15.C↑e-2, 12.12.2026)
+
+Coșul din cont și curățarea de noapte: `sterge`, `readu`, `stergeDeTot` în callable-ul `proiecte`; jobul
+`curataProiectele` (`functions/src/proiecte/curatare.ts`, la 04:30, cu marcajul de rulare judecat de Diagnoza); probele în
+`functions/test/proiecte.curatare.emulator.test.ts`.
+
+- **Coșul.** `sterge` duce proiectul în coș (`stersLa`): nu se mai scrie (începerea și încheierea îl refuză), nu se mai
+  numără la plafonul proiectelor. Ștergerea nu cere `cloud`: omul își poate goli contul oricând, și cu planul expirat (4a).
+  `readu` cere `cloud` și loc sub plafon. `stergeDeTot` doar din coș; fișierele proiectului pleacă la noapte, dacă nu le mai
+  numește nimic.
+- **Marcajele.** `curatareProiecte/{uid}` (închise clientului) spune de când are curățarea de lucru pe cont: urcarea expiră,
+  o versiune iese din cele păstrate, un conflict la încheiere, coșul (după 30 de zile), ștergerea de tot.
+- **Curățarea.** Pe fiecare cont cu marcajul trecut: proiectele din coș mai vechi de 30 de zile, urcările expirate, apoi
+  un instantaneu (proiectele, urcările valabile, `nrUrcari`); fișierele pe care nu le numește nicio listă din instantaneu
+  pleacă, în loturi, fiecare lot verificând întâi `nrUrcari` (o urcare începută după instantaneu lasă contul pe a doua
+  zi); spațiul scade cu ele. Din Storage pleacă ce nu mai e numit, doar obiectele mai vechi decât instantaneul. La capăt,
+  `deMaturat` pe fals și marcajul la următorul lucru, ori scos. O listă de versiune lipsă oprește contul (nimic nu se
+  șterge când nu e sigur), cu eroarea în jurnal; celelalte conturi merg mai departe.
+- **Conflictul la încheiere** lasă fișierele noi (verificate înaintea conflictului) în cont până la noapte: spațiul lor se
+  întoarce atunci.
+
+**Mărimea:** serverul (jobul nou) și eticheta lui în `/admin`; editorul și pornirea, neschimbate.
+

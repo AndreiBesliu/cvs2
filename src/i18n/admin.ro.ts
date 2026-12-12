@@ -133,6 +133,7 @@ export const roAdmin = {
   'admin.diag.job.pastrareTichete': 'Ștergerea tichetelor rezolvate vechi (04:00)',
   'admin.diag.job.agregaUtilizarea': 'Sumele zilei ale utilizării aplicației (02:30)',
   'admin.diag.job.agregaVenituri': 'Sumele veniturilor din abonamente (02:45)',
+  'admin.diag.job.curataProiectele': 'Curățarea proiectelor din cont (04:30)',
   'admin.diag.job.niciodata': 'n-a rulat niciodată',
   'admin.diag.job.niciodata-indiciu': 'Normal până la prima oră programată după publicare; mai târziu înseamnă că programarea nu pornește.',
   'admin.diag.job.ruleaza': 'rulează acum',

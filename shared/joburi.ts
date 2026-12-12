@@ -22,6 +22,8 @@ export const JOBURI = [
   { nume: 'agregaUtilizarea', programare: '30 2 * * *', fus: 'Europe/Bucharest', intervalOre: 24, timeoutSecunde: 540 },
   // Sumele veniturilor (MRR, ARPU, abonamentele pe niveluri și pe stări), din abonamentele conturilor (ADR 0400 §E 13, felia 29.A↑f-1).
   { nume: 'agregaVenituri', programare: '45 2 * * *', fus: 'Europe/Bucharest', intervalOre: 24, timeoutSecunde: 300 },
+  // Proiectele din cont: coșul de 30 de zile, urcările expirate, fișierele pe care nu le mai numește nimic (ADR 0371 §2, felia 15.C↑e-2).
+  { nume: 'curataProiectele', programare: '30 4 * * *', fus: 'Europe/Bucharest', intervalOre: 24, timeoutSecunde: 540 },
 ] as const satisfies readonly DefinitieJob[];
 
 export type NumeJob = (typeof JOBURI)[number]['nume'];

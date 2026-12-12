@@ -28,6 +28,7 @@ import { administreazaConturile as administreazaConturi } from './conturi/admin.
 import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
 import { trateazaProiectele } from './proiecte/actiuni.ts';
+import { curataProiectele as curataProiecteleNoaptea } from './proiecte/curatare.ts';
 import { trateazaAbonamentele } from './abonamente/actiuni.ts';
 import { trateazaWebhook } from './abonamente/webhook.ts';
 import { trateazaAbonamentul } from './abonamente/plata.ts';
@@ -284,6 +285,19 @@ export const agregaVenituri = onSchedule(
   { schedule: venituri.programare, timeZone: venituri.fus, region: REGIUNI.job, timeoutSeconds: venituri.timeoutSecunde, retryCount: 0, memory: '256MiB' },
   async () => {
     await cuMarcaj(getFirestore(), venituri.nume, () => agregaVenituriZilnic(getFirestore(), new Date()));
+  },
+);
+
+const curatareProiecte = definitie('curataProiectele');
+/**
+ * Curățarea proiectelor din cont (ADR 0371 §2, felia 15.C↑e-2), la 04:30: proiectele din coș mai vechi de 30 de zile, urcările
+ * expirate și fișierele pe care nu le mai numește nicio versiune păstrată, cu spațiul lor. Doar conturile din
+ * `curatareProiecte` cu momentul trecut. Pe contul implicit al funcțiilor (șterge din Firestore și Storage).
+ */
+export const curataProiectele = onSchedule(
+  { schedule: curatareProiecte.programare, timeZone: curatareProiecte.fus, region: REGIUNI.job, timeoutSeconds: curatareProiecte.timeoutSecunde, retryCount: 0, memory: '512MiB' },
+  async () => {
+    await cuMarcaj(getFirestore(), curatareProiecte.nume, () => curataProiecteleNoaptea(getFirestore(), fisiere(), new Date()));
   },
 );
 

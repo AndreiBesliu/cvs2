@@ -91,6 +91,7 @@ before(async () => {
     await setDoc(doc(db, `conturi/om/fisiereProiecte/${'a'.repeat(64)}`), { marime: 10, parti: 1, prefix: 'proiecte/om/u1/x' });
     await setDoc(doc(db, 'conturi/om/urcariProiecte/u1'), { proiect: 'p1', vazuta: 1, nevoie: 10, trimis: 0 });
     await setDoc(doc(db, 'conturi/om/sincron/proiecte'), { folosit: 10, numar: 1 });
+    await setDoc(doc(db, 'curatareProiecte/om'), { dupa: 1 });
     await setDoc(doc(db, 'setari/conturi'), { zileOffline: 7 });
     await setDoc(doc(db, 'setari/raspunsuriRapide'), { schema: 1, lista: [{ eticheta: 'Am primit', ro: 'Ne uităm.', en: '' }], versiune: 1 });
     await setDoc(doc(db, `roluri/${CONT_CIT}`), { nume: 'Conturi: citește', permisiuni: ['conturi.citeste'] });
@@ -444,6 +445,11 @@ test('proiectele din cont (ADR 0371, felia 15.C↑e-1): nimeni din client nu le 
     await assertFails(setDoc(doc(ca(uid), `conturi/om/fisiereProiecte/${'b'.repeat(64)}`), { marime: 1, parti: 1 }));
     await assertFails(setDoc(doc(ca(uid), 'conturi/om/urcariProiecte/u2'), { proiect: 'p1', nevoie: 0 }));
     await assertFails(setDoc(doc(ca(uid), 'conturi/om/sincron/proiecte'), { folosit: 0 }));
+    // Marcajele curățării de noapte (15.C↑e-2): le scriu doar callable-ul și jobul.
+    await assertFails(getDoc(doc(ca(uid), 'curatareProiecte/om')));
+    await assertFails(getDocs(collection(ca(uid), 'curatareProiecte')));
+    await assertFails(setDoc(doc(ca(uid), 'curatareProiecte/om'), { dupa: 0 }));
+    await assertFails(deleteDoc(doc(ca(uid), 'curatareProiecte/om')));
   }
 });
 
