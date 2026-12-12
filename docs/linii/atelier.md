@@ -74,7 +74,9 @@ rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabin
 3.Cg-2; șablonul omului, 3.Yd).** **3.Cg-2 (contactul fără prindere: starea „stă pe” în verificarea din „Modelul”;
 18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.** **3.Yd („Salvează ca
 șablon”: construcțiile omului în „Construcții gata”, grupul „Ale mele”; 18.72.0), ADR 0346 §4, la același cuvânt.**
-Versiunea următoare a pachetului: 18.73.0._
+**3.Cg-3 („ar cădea”: stabilitatea în verificarea din „Modelul”; 18.73.0), ADR 0347, propusă de linie și pornită de
+sesiunea principală, la același cuvânt al owner-ului.**
+Versiunea următoare a pachetului: 18.74.0._
 
 ## Numerele liniei
 
@@ -114,6 +116,7 @@ Versiunea următoare a pachetului: 18.73.0._
 | 3.Yc | Cabina rotitoare a macaralelor (ADR 0346) | gata (12.12): placa turnantă de 2 × 2 sub stâlp, „Cabina” și „Rotirea cabinei (°)”; fără cabină, la octet |
 | 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | gata (12.12), 18.71.0 |
 | 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | gata (12.12), 18.72.0 |
+| 3.Cg-3 | „Ar cădea”: stabilitatea în verificarea din „Modelul” (ADR 0347) | gata (12.12), 18.73.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1622,4 +1625,39 @@ Versiunea următoare a pachetului: 18.73.0._
   treciPe(c);` și mesajul „e în model”): o ancoră de otravă pe ele cere și rândul de dinainte. După o felie care copiază
   rânduri, `otravuri.py … verifica` pe listele vechi.
 - **Obiectele motorului vin din alt context (vm):** o probă unitară care le compară cu `deepEqual` le copiază întâi (JSON).
+
+## 3.Cg-3, gata (12.12, în cloud): „ar cădea”, stabilitatea în verificarea din „Modelul” (ADR 0347)
+
+- **De ce felia aceasta:** candidata recomandată din propunerea liniei după 3.Yd (ce lăsa deschis 3.Cg-2, la „Ce nu face”),
+  pornită de sesiunea principală la cuvântul owner-ului din 12.12, cu alegerile liniei: fiecare bucată singură, semnul
+  galben, doar avertisment.
+- **Ce face:** o bucată (o piesă, cu piesele prinse de ea) care stă doar pe alte piese, fără prindere, ar cădea când centrul
+  ei de greutate, văzut de sus, iese cu mai mult de 0,05 mm din învelitoarea contactelor ei: semnul „ar cădea” galben,
+  vălul și conturul galben în vedere, rândul piesei („Ar cădea de pe X: …” sau, prinsă de altele, „Ar cădea, cu piesele de
+  care e prinsă: …”) în locul lui „Stă pe …”, numărul în rezumat. Centrul e al lemnului, din plase, cântărit cu volumul.
+- **Unde e:** motorul, lângă `stePe`: `poligonComun` și `ariePoligon` (din `arieComuna`), `laCota`, `sprijinPe`,
+  `centruPlasa`, `invelitoare`, `inafaraInvelitoare`; în `verificaModel`, `peMasa`, `cheiePe` (comună lui `memoPe` și
+  `memoSprijin`) și judecata de la capăt. Atelierul: `StareM.cade`, `sprijine` (ținerea de minte), `semnM` („cade”), vălul,
+  rândul `data-stare="cade"`, rezumatul, semnul, textul de ajutor.
+- **Probele:** unitare, `trenulet.verificare.cade.test.ts` (9, scrise întâi; a șaptea, scara, adăugată după otrava M12); în
+  browser, `trenulet.verificare.spec.ts` (+2) și textul de ajutor în engleză (`trenulet.spec.ts`).
+- **Otrăvurile:** `3.Cg-3.py`: 12 / 12 în motor, 8 / 8 în browser, plus martorul scăpat. 15 ancore din `3.Cg.py`,
+  `3.Cg-2.py` și `3.Cg-en.py`, rămase VOID pe liniile schimbate, mutate pe codul nou și rulate din nou, prinse.
+- **Easy 3Draw 18.73.0.** Versiunea următoare: 18.74.0.
+- **Ce mai e deschis:** greutatea de deasupra (o felie a ei, dacă o cere owner-ul) și bucățile de pe masă care s-ar răsturna
+  (aceeași judecată, cu fața de jos pe masă). Candidatele 2 și 3 din propunere (redenumirea și ordinea șabloanelor, fișierul
+  direct ca șablon), la cuvântul owner-ului.
+
+### Reguli și capcane (3.Cg-3)
+
+- **Socoteala pe toate perechile de fețe e scumpă:** `stePe` se oprește la primul milimetru pătrat, dar sprijinul cere toate
+  părțile comune (~5 000 de decupări pe o pereche de cărămizi; prima variantă: 5,2 s pe turnul de 30). Fețele vin acum
+  sortate după cotă, iar sprijinul se ține minte pe pereche (`memoSprijin`). O socoteală nouă pe perechi de fețe folosește
+  `laCota`, nu bucla dublă.
+- **Fețele unei cutii stau toate la aceeași cotă:** o otravă care strică ordinea fețelor scapă pe probe doar cu cutii. Proba
+  scării (trei trepte, scrise înaltă, joasă, mijlocie) o prinde.
+- **Ținerea de minte a sprijinului e față de locul piesei de deasupra:** cheia (`cheiePe`) are rotirea ei, deci doar mutarea
+  diferă; sprijinul se scade din mutarea ei la scriere și se adună la citire.
+- **„Fiecare bucată singură” e în probă:** o cutie grea pe capătul unei console care stă singură nu o face să cadă; o felie
+  care ar aduna greutatea de deasupra schimbă proba aceea.
 

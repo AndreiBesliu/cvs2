@@ -125,7 +125,8 @@ ce recomandari au ele”, spus în sesiunea principală și transmis liniei).
 
 ### Ce nu face (3.Cg-2)
 
-- Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul.
+- Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul. Din
+  3.Cg-3, ADR 0347 o judecă: „ar cădea”.
 - Nu spune „stă pe” pentru piesele unui grup care stă jos (n-au nevoie): o piesă prinsă de bază nu primește rândul.
 
 ## Construcțiile tale printre cele gata (felia 3.Yd)
