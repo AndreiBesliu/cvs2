@@ -5,10 +5,10 @@ import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { CATALOG_PORNIRE, type Catalog } from '../../shared/abonamente.ts';
-import type { RaspunsCatalog } from '../../shared/abonamenteCatalog.ts';
+import type { RaspunsCatalog, RaspunsScrieCatalog } from '../../shared/abonamenteCatalog.ts';
 import { COLECTIE_OBIECTE_STRIPE } from '../../shared/abonamenteDiferente.ts';
 import { COLECTIE_AUDIT } from '../src/audit.ts';
-import { trateazaAbonamentele } from '../src/abonamente/actiuni.ts';
+import { trateazaAbonamentele, type PortStripe } from '../src/abonamente/actiuni.ts';
 import { COLECTIE_EVENIMENTE, trateazaWebhook } from '../src/abonamente/webhook.ts';
 
 /**
@@ -113,4 +113,85 @@ test('„Lasă”: doar cu permisiunea; rândul dispare, cu auditul; o schimbare
   assert.equal(a[0]?.['cine'], 'own');
   await trimite('evt_p2', 'price.updated', pretMana({ unit_amount: 2990 }), S + 5);
   assert.deepEqual((await citeste()).diferente.map((x) => x.id), ['price_mana']);
+});
+
+/* ── „Ia-l în catalog” (felia 29.A↑f-8) ──────────────────────────────────────────────────────────────────────────── */
+
+/** Un Stripe fals: ține prețurile arhivate; orice altă cerere e o greșeală (prețul luat nu se face din nou). */
+class StripeFals implements PortStripe {
+  readonly arhivate: string[] = [];
+  async pretArhivat(pret: string) { this.arhivate.push(pret); }
+  private nu(): never { throw new Error('nu se cheamă la „Ia-l în catalog”'); }
+  async cuponAbonament() { this.nu(); }
+  async produs() { return this.nu(); }
+  async produsLaZi() { this.nu(); }
+  async produsArhivat() { this.nu(); }
+  async pret() { return this.nu(); }
+  async reducere() { return this.nu(); }
+  async codActiv() { this.nu(); }
+}
+
+const ia = async (cine: string, cerere: Record<string, unknown>, s: StripeFals | null) => {
+  try {
+    return await trateazaAbonamentele(db, cine, { actiune: 'ia-diferenta', ...cerere }, T0, s);
+  } catch (e) {
+    if (e instanceof HttpsError) return e.code;
+    throw e;
+  }
+};
+
+test('„Ia-l în catalog”: prețul străin devine prețul nivelului (versiune nouă, istoric, audit), cel vechi se arhivează', async () => {
+  await trimite('evt_p1', 'price.created', pretMana());
+  const s = new StripeFals();
+  const r = (await ia('own', { id: 'price_mana', vazuta: 1 }, s)) as RaspunsScrieCatalog;
+  assert.ok(r.ok && r.schimbat);
+  assert.equal(r.ok && r.catalog.versiune, 2);
+  assert.equal(r.ok && r.stripe, 'sincronizat');
+  assert.deepEqual(s.arhivate, ['price_proluna']);
+  const k = (await db.doc('abonamente/catalog').get()).data() as Catalog;
+  assert.deepEqual(k.niveluri.find((n) => n.id === 'pro')?.preturi.luna, { suma: 2490, stripe: 'price_mana' });
+  assert.deepEqual(k.niveluri.find((n) => n.id === 'pro')?.preturi.an, CATALOG.niveluri.find((n) => n.id === 'pro')?.preturi.an);
+  assert.deepEqual((await citeste()).diferente, [], 'prețul luat nu mai e o diferență');
+  assert.ok((await db.doc('abonamente/catalog/istoric/2').get()).exists);
+  const a = (await db.collection(COLECTIE_AUDIT).where('actiune', '==', 'abonamente.catalog').get()).docs.map((d) => d.data());
+  assert.equal(a.length, 1);
+  assert.equal(a[0]?.['cine'], 'own');
+  assert.equal(a[0]?.['dupa']?.['preluat'], 'price_mana');
+  assert.equal((await copia('price_mana'))?.['lasat'], false, 'copia rămâne cum era');
+});
+
+test('„Ia-l în catalog” fără Stripe: catalogul ține prețul luat, iar arhivarea celui vechi rămâne de reluat', async () => {
+  await trimite('evt_p1', 'price.created', pretMana({ unit_amount: 24_900, recurring: { interval: 'year' } }));
+  const r = (await ia('own', { id: 'price_mana', vazuta: 1 }, null)) as RaspunsScrieCatalog;
+  assert.ok(r.ok);
+  assert.equal(r.ok && r.stripe, 'de-reluat');
+  const k = (await db.doc('abonamente/catalog').get()).data() as Catalog;
+  assert.deepEqual(k.niveluri.find((n) => n.id === 'pro')?.preturi.an, { suma: 24_900, stripe: 'price_mana' });
+  assert.deepEqual((await db.doc('abonamente/sincronizare').get()).get('ramasi'), [{ fel: 'pret-arhivat', pret: 'price_proan' }]);
+  // Salvarea următoare, cu Stripe, duce arhivarea la capăt, fără un preț nou.
+  const s = new StripeFals();
+  const k2 = (await db.doc('abonamente/catalog').get()).data() as Catalog;
+  const r2 = (await trateazaAbonamentele(db, 'own', { actiune: 'scrie', catalog: k2, vazuta: 2 }, T0, s)) as RaspunsScrieCatalog;
+  assert.ok(r2.ok);
+  assert.deepEqual(s.arhivate, ['price_proan']);
+  assert.equal(r2.ok && r2.stripe, 'sincronizat');
+});
+
+test('„Ia-l în catalog” refuzat: fără permisiune, pe o versiune veche, alt fel, altă monedă, alt interval, lăsat, lipsă', async () => {
+  await trimite('evt_p1', 'price.created', pretMana());
+  await trimite('evt_usd', 'price.created', pretMana({ id: 'price_usd', currency: 'usd' }));
+  await trimite('evt_sapt', 'price.created', pretMana({ id: 'price_sapt', recurring: { interval: 'week' } }));
+  await trimite('evt_las', 'price.created', pretMana({ id: 'price_las' }));
+  await trimite('evt_c', 'coupon.created', { id: 'VARA', object: 'coupon', valid: true });
+  await trateazaAbonamentele(db, 'own', { actiune: 'lasa-diferenta', id: 'price_las' }, T0);
+  const s = new StripeFals();
+  assert.equal(await ia('con', { id: 'price_mana', vazuta: 1 }, s), 'permission-denied');
+  assert.equal(await ia('own', { id: 'price_mana', vazuta: 0 }, s), 'aborted');
+  assert.equal(await ia('own', { id: 'price_mana' }, s), 'invalid-argument');
+  for (const id of ['price_usd', 'price_sapt', 'price_las', 'VARA', 'price_nimic', 'price_proluna']) {
+    assert.equal(await ia('own', { id, vazuta: 1 }, s), 'failed-precondition', id);
+  }
+  assert.deepEqual(s.arhivate, []);
+  assert.equal(((await db.doc('abonamente/catalog').get()).data() as Catalog).versiune, 1, 'catalogul nu s-a schimbat');
+  assert.equal((await db.collection(COLECTIE_AUDIT).where('actiune', '==', 'abonamente.catalog').get()).size, 0);
 });
