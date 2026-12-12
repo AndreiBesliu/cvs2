@@ -1679,6 +1679,9 @@ Versiunea următoare a pachetului: 18.75.0._
 - **Otrăvurile:** `3.Yd-2.py`: 10 / 10 în motor, 13 / 13 în browser, plus martorul scăpat. Ancora A04 din `3.Yd.py` ajunsese
   dublă (aceeași linie e acum și în redenumire): lungită cu rândul de după, rulată din nou, prinsă.
 - **Easy 3Draw 18.74.0.** Versiunea următoare: 18.75.0.
+- **ADR 0345, acceptat în aceeași seară:** owner-ul a răspuns „mergem cu recomandarile tale si la cele vechi” (transmis de
+  sesiunea principală), deci alegerile macaralei pe șenile (scobitura ca fel de prindere, lungimile 8, 11, 14, 17, pinionul
+  de 10 dinți, stâlpul pe rândul W − 2, lățimea 6–10) sunt hotărâte; scrise în ADR, în commit-ul acestei felii.
 - **Ce mai e deschis:** candidata 3 din propunere, „Deschide un fișier… ca șablon” (o completare a lui ADR 0344, 18.75.0),
   pornită după aceasta, tot la cuvântul owner-ului din 12.12.
 
