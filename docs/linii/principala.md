@@ -165,6 +165,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **12.12, seara: unirile 200–212 în `main`** (10.6↑b-2, 29.A↑f-5…f-7, 28.8↑x, 19.1↑j și k, 3.Yc, 3.Cg-2, 3.Yd,
+  10.4↑z…z-5, 20.1↑e-3, 28.1↑f; `8dcdb2a0`), pe test. Fără mașină și fără schemă, pe porțile verzi; recenziile, după
+  limita API. Stive de câte patru uniri, cu completele în paralel; CI-ul aglomerat (zece complete deodată) le-a dus la
+  ~100 de minute. Lanțul reliefului h-11…h-16 schimbă API-uri comune: la unire, `.text` pe rezultatul postului devine
+  `textProgram(...)`, iar o porțiune a estimării se citește cu `portiune(...)`; liniile se anunță atunci.
 - **10.12, 07:15: unirile 195–199 în `main`** (cotele t, u, v, w, x; `3150dc96`), pe test. Din ADR 0331 rămâne §4 (v44,
   după v43). Lotul frezelor (vârful `41bd0d17`, ADR 0395 propus) așteaptă recenziile; la unire, conflictele din
   fișierele generate le rezolvă sesiunea principală.
