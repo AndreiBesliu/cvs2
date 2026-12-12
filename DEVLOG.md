@@ -20766,12 +20766,24 @@ bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 
   ultima linie e plată (blocul ei are un punct): prinse pe rampă.
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).
 
-## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+## 2026-12-12 — Linia reliefului: 18.1↑h-13a, consumatorii citesc blocurile pe loc (Model: Claude Opus 5.5)
 
-**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
-„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
-**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (lanțul h-11 … h-14); h-11 și
+h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A treia felie din lanț.
+**Started:** 12.12, 14:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 16:30; fără agenți.
 
-- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
-  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
-
+- **Împărțirea:** 18.1↑h-13 în a (consumatorii fără desfacere), b (postul pe octeți, amprenta cu WebCrypto, descărcarea prin
+  `Blob`) și c (estimarea pe octeți).
+- **Parcurgerea** (`miscariPeRand`, `src/ir/blocuri.ts`): mișcările obișnuite, așa cum sunt; tăierile unui bloc, într-un singur
+  obiect refolosit, cu blocul verificat întâi. O folosesc simularea, coliziunea, animația, traseul pe pânză și alegerea pe el,
+  ieșirea din foaie (desface doar pentru amprentă) și tăișul. Doar postul mai desface (h-13b).
+- **Simularea** (`pregatesteProgram`): două treceri, prima numără mutările fiecărui grup, a doua le scrie în tablourile alocate
+  o dată, în aceleași grupuri.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 3 009 001 mișcări în 12 001 obiecte): simularea 1 600 ms și +1 508 MiB → 567 ms și
+  +244 MiB (cât mutările care ies); traseul 859 ms și +586 MiB → 318 ms și +61 MiB.
+- **Proba întâi** (`ir.blocuri.test.ts`): parcurgerea dă exact programul desfăcut, într-un singur obiect străin; un bloc stricat
+  se refuză. Probele din h-11 (fiecare consumator, pe blocuri ca pe programul desfăcut) și ale simulării rămân oracolul.
+- **Porțile locale:** probele consumatorilor (46 de fișiere, 486 / 486), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h13a.py`, OTRAVURI.
+- **Mărimea:** MARIME
+- **Curățenie:** intrarea lui 10.6↑b-2 apăruse de două ori la capătul jurnalului, la o unire a lui `main`; a rămas cea de la locul ei.

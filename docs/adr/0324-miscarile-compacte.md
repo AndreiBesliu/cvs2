@@ -241,3 +241,31 @@ nu se câștigă: timpul cotelor, care rămâne al bazinului (18.1↑h-8).
 - **Urmează** 18.1↑h-13 (consumatorii citesc blocurile fără copii mari: postul, simularea, timpii, traseul), apoi 18.1↑h-14
   (senderul pe octeți și proba lui pe emulator, la 10 și 20 de milioane de linii). Plafonul programului rămâne 2 000 000 până la
   proba senderului.
+
+## Implementarea 2a, felia 18.1↑h-13a (consumatorii citesc blocurile pe loc)
+
+Felia 18.1↑h-13 s-a împărțit în trei: **a** (consumatorii din worker și de pe firul principal, fără desfacere), **b** (postul pe
+octeți, amprenta cu WebCrypto, descărcarea prin `Blob`, textul doar la cerere) și **c** (estimarea pe octeți).
+
+- **Parcurgerea** (`miscariPeRand`, `src/ir/blocuri.ts`): mișcările listei desfăcute, una câte una, fără s-o desfacă. O mișcare
+  obișnuită e chiar ea; tăierile unui bloc vin, în ordine, în **același obiect refolosit**, rescris la fiecare pas, iar blocul se
+  verifică înainte (un bloc stricat nu trece). Consumatorul citește mișcarea și trece mai departe: n-o ține minte și n-o schimbă
+  (fiecare consumator a fost citit pentru asta: niciunul nu păstrează mișcarea sau `la` ei).
+- **Consumatorii trecuți pe parcurgere:** simularea (`pregatesteProgram`), coliziunea (amândouă trecerile), animația
+  (`cronologie`, cu indicele din programul desfăcut și numărul din `numarMiscari`), traseul pe pânză (`siruriDinProgram`) și
+  alegerea pe el (`elementPeTraseu`), ieșirea din foaie (desface doar pentru amprentă, când programul chiar iese din foaie) și
+  tăișul (`refuzTais`). Rămâne să desfacă doar postul (18.1↑h-13b).
+- **Simularea alocă mutările o singură dată:** `pregatesteProgram` face două treceri prin program. Prima numără mutările fiecărui
+  grup (scula de la început, fiecare schimbare, fiecare grup al băncii de burghie) și refuză ce nu se simulează; a doua scrie
+  mutările direct în tablourile alocate cât trebuie, în aceleași grupuri, în aceeași ordine. Fără tabloul de numere crescut pe
+  parcurs și fără copia lui la capăt.
+- **Măsurat** (`node --expose-gc scripts/masura-blocuri.ts 3`: un relief sintetic de 3 009 001 mișcări în 12 001 obiecte;
+  memoria e cea de la capăt, cu tablourile tipizate, înaintea curățării), codul de dinainte față de cel de acum:
+  - simularea: 1 600 ms și +1 508 MiB → 567 ms și +244 MiB (cât mutările care ies: 80 B pe mișcare);
+  - traseul: 859 ms și +586 MiB → 318 ms și +61 MiB.
+- **Proba întâi** (`test/unit/ir.blocuri.test.ts`): parcurgerea dă exact mișcările programului desfăcut (copiate pe loc), cele
+  obișnuite sunt chiar obiectele lor, iar tăierile tuturor blocurilor vin într-un singur obiect străin; un bloc stricat se
+  refuză. Probele din 18.1↑h-11 (pe blocuri, același rezultat ca pe programul desfăcut, la fiecare consumator) și probele
+  simulării (pe programe obișnuite, cu scule și cu bancă de burghie) rămân oracolul celor două treceri.
+- **Otrăvurile:** `test/otravuri/18.1h13a.py` (parcurgerea, cele două treceri, fiecare consumator).
+- **Programul scris nu se schimbă** (postul încă desface): aurul plăcilor și corpusul CAM, neatinse.
