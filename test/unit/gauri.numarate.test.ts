@@ -95,7 +95,8 @@ test('grupurile: același diametru (la 0,01) și aceeași tăiere; în ordinea p
 test('la aceeași înălțime, cel ales e cel mai din stânga', () => {
   const doc = document();
   const f = doc.foi[0]!;
-  const fara = { ...doc, foi: [{ ...f, instante: f.instante.filter((i) => ['i1', 'i2'].includes(i.id)) }] };
+  // Întâi cel din dreapta (i2, la 60), apoi cel din stânga (i1, la 20): alegerea nu ține de ordinea pe foaie.
+  const fara = { ...doc, foi: [{ ...f, instante: ['i2', 'i1'].map((id) => f.instante.find((i) => i.id === id)!) }] };
   const g = gauriFoaie(fara, 0);
   assert.equal(g.length, 1);
   aproape(g[0]!.ales.centru.x, 20);
