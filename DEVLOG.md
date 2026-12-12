@@ -20833,3 +20833,13 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
   **`a26e271e`** (29.A↑f-7), **`81b04d1b`** (20.1↑e-3), **`115f584a`** (3.Yd), **`8dcdb2a0`** (28.1↑f); pe test, probele
   de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Sesiunea principală: 3.Bf, cutiile barei, mai strânse (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi”.
+**Started:** 12.12, 19:05. **Completed:** 12.12, 19:55.
+
+- Propunerea din 30.11 (`88692e66`), refăcută peste `main`: butoanele extensiei de 36 px la orice lățime, extensia pe două
+  rânduri aproape egale, insula cât ele (40rem; 54rem cu densitatea mare; la fel în Atelier). Numele lui Lipire și Grilă din
+  bară, scoase: din 28.1↑e stau pe planșă.
+- Proba întâi, `bara.strans.spec.ts` (4, roșii pe `main`); probele barei și ale Atelierului 131 / 131; otrăvurile 5 / 5.

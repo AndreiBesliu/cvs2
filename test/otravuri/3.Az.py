@@ -38,9 +38,10 @@ o('E07', C, """  .sus:not(:has(> .unelte)) {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 """, 'e2e', 'trei coloane fără minim: golurile iau barei 24 px (două rânduri la 1280 px cu fontul lat)')
-o('E08', C, """  .extensie button {
-    padding: 0 var(--sp-2);
-  }
+# E08: din 3.Bf (12.12), regula butoanelor extensiei e în afara pragului de 95rem, la orice lățime.
+o('E08', C, """.extensie button {
+  padding: 0 var(--sp-2);
+}
 """, "", 'e2e', 'butoanele extensiei rămân de 42 px: la 1280 px nu încape pe un rând')
 o('E09', C, """  .sus:not(:has(> .unelte)) {
     grid-template-columns: minmax(0, 1fr);
