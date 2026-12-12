@@ -23,6 +23,7 @@
  * 90° sunt exacte), ca strategia paralelă a buzunarului: CAM-ul nu importă din simulare. Totul în lume (mm, Z față de fața
  * plăcii), fără stare.
  */
+import { bucatiPeZona, segmentPermis, type ZonaCam } from './zonaRelief.ts';
 import { celuleAliniate } from './celuleAliniate.ts';
 import { PLAFON_LINII, type Miscare } from '../ir/ir.ts';
 import type { Scula } from '../model/document.ts';
@@ -77,6 +78,8 @@ export type ParametriFinisare = {
   readonly cote?: readonly Float64Array[];
   /** Plafonul liniilor programului (felia 18.1↑h-10); lipsă: `PLAFON_LINII`, al artefactului (T23). Altul doar în probe. */
   readonly plafonLinii?: number;
+  /** Zona (ADR 0350 §6, felia 20.1↑f-2): unde are voie centrul frezei; lipsă, peste tot (ca înainte). */
+  readonly zona?: ZonaCam;
 };
 
 export type RezultatFinisare =
@@ -108,6 +111,8 @@ export type ParametriDegrosare = {
   readonly cote?: readonly Float64Array[];
   /** Ca la finisare (`ParametriFinisare.plafonLinii`). */
   readonly plafonLinii?: number;
+  /** Ca la finisare (`ParametriFinisare.zona`). */
+  readonly zona?: ZonaCam;
 };
 
 /** Cel mai mare adaos al unei degroșări (mm), ca în ușa documentului (ADR 0313). */
@@ -797,7 +802,29 @@ function treceriRelief(o: ParametriFinisare, so: Socotire): RezultatFinisare {
   } else {
     for (const { ip, linii: ls } of plan.liniiPe) toate.push(...coteLot(plan, ip, 0, ls.length, cota));
   }
-  return miscariTreceri(plan, toate, cota);
+  if (!o.zona) return miscariTreceri(plan, toate, cota);
+  const inZona = peZona(toate, o.zona, o.freza.raza);
+  if (inZona.length === 0) {
+    return {
+      ok: true, miscari: [], treceri: 0, linii: 0, pasLateral: plan.pasFolosit,
+      avertismente: [...plan.avertismente, `zona nu cuprinde nimic din ${plan.nume === 'degroșarea' ? 'degroșare' : 'finisare'}: freza n-are unde intra în ea`],
+    };
+  }
+  return miscariTreceri(plan, inZona, cota);
+}
+
+/**
+ * Liniile tăiate la zonă (ADR 0350 §6, felia 20.1↑f-2): fiecare linie, în bucățile ei din locul permis al centrului frezei
+ * (`bucatiPeZona`), fiecare bucată o linie a ei, cu cotele ei; ordinea rămâne a planului. În afara zonei nu rămâne nimic.
+ */
+function peZona(toate: readonly LinieZ[], zona: ZonaCam, R: number): LinieZ[] {
+  const out: LinieZ[] = [];
+  for (const l of toate) {
+    for (const [a, b] of bucatiPeZona(zona, R, l.x, l.y)) {
+      out.push(a === 0 && b === l.x.length - 1 ? l : { ip: l.ip, x: l.x.subarray(a, b + 1), y: l.y.subarray(a, b + 1), z: l.z.subarray(a, b + 1) });
+    }
+  }
+  return out;
 }
 
 /** Bucățile unei linii la o trecere: punctele de sub nivelul trecerii dinainte, cu câte un vecin de fiecare parte ([a, b]). */
@@ -931,8 +958,12 @@ function miscariTreceri(plan: PlanTreceri, toate: readonly LinieZ[], cota: Cota)
     return (o.avans * dz) / Math.hypot(bx - ax, by - ay, dz) > o.avansPlonjare ? o.avansPlonjare : o.avans;
   }
 
-  /** O legătură la adâncime doar spre un punct apropiat (linia vecină): cel mult de două ori pasul lateral. */
+  /**
+   * O legătură la adâncime doar spre un punct apropiat (linia vecină): cel mult de două ori pasul lateral. Cu o zonă, doar dacă
+   * tot drumul dintre ele e în locul permis (altfel peste o gaură a zonei freza ar trece prin lemnul ei).
+   */
   function legatura(a: { readonly x: number; readonly y: number }, b: { readonly x: number; readonly y: number }): boolean {
-    return Math.hypot(b.x - a.x, b.y - a.y) <= 2 * pasFolosit + EPS;
+    if (!(Math.hypot(b.x - a.x, b.y - a.y) <= 2 * pasFolosit + EPS)) return false;
+    return !o.zona || segmentPermis(o.zona, o.freza.raza, a.x, a.y, b.x, b.y);
   }
 }
