@@ -227,18 +227,13 @@ export function citesteSetariCote(text: string | null): SetariCote {
       pornire: unul(c['pornire'], ['automata', 'ultimul'], I.comportament.pornire),
       dupa: unul(c['dupa'], ['ramane', 'selectie'], I.comportament.dupa),
       pePanza: bif(c['pePanza'], I.comportament.pePanza),
-<<<<<<< HEAD
-      note: bif(c['note'], I.comportament.note),
-      gauri: bif(c['gauri'], I.comportament.gauri),
-      alege: bif(c['alege'], I.comportament.alege),
-=======
->>>>>>> wip/10.4-cote-z3
       vecine: unul(c['vecine'], ['estompate', 'ascunse'], I.comportament.vecine),
       pragCifre: numar(c['pragCifre'], MARGINI.pragCifre, I.comportament.pragCifre),
       culoare: culoare === null || (typeof culoare === 'string' && CULOARE.test(culoare)) ? culoare : I.comportament.culoare,
       // Cheile în ordinea implicitelor: „Înapoi la implicit” compară textele lor (`eImplicit`).
       note: bif(c['note'], I.comportament.note),
       gauri: bif(c['gauri'], I.comportament.gauri),
+      alege: bif(c['alege'], I.comportament.alege),
     },
     lipire: {
       felurile: Object.fromEntries(FELURI_LIPIRE.map((k) => [k, bif(f[k], I.lipire.felurile[k])])) as Record<FelLipire, boolean>,
