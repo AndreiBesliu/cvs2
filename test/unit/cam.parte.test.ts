@@ -15,6 +15,7 @@ import type { Document, FormaDoc, Operatie, VarfDoc } from '../../src/model/docu
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
 import { cuOperatie, docDin, ID } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const F = { latime: 300, inaltime: 200, grosime: 18 };
 const P = (x: number, y: number) => ({ x, y });
@@ -74,7 +75,7 @@ test('hârtia 1: linia (10,50)→(110,50), pe stânga la Y53 și pe dreapta la Y
   if (!j.ok) return;
   const r = posteaza(j.program, { foaie: F, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   assert.ok(r.ok);
-  if (r.ok) assert.match(r.text, /\(l\/l: cale, stanga, 3 mm\)\nG0 X10\.000 Y53\.000\nG1 Z-3\.000 F300\.0\nG1 X110\.000 Y53\.000 F1000\.0\nG0 Z5\.000\n/);
+  if (r.ok) assert.match(textProgram(r), /\(l\/l: cale, stanga, 3 mm\)\nG0 X10\.000 Y53\.000\nG1 Z-3\.000 F300\.0\nG1 X110\.000 Y53\.000 F1000\.0\nG0 Z5\.000\n/);
 });
 
 test('sensul pe modelul așchiei: la urcare τ × v > 0 (v = de la perete la centrul frezei), în opoziție < 0, pe ambele părți', () => {

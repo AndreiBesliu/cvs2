@@ -19,6 +19,7 @@ import { CONTRACTE } from '../../src/post/contracte/index.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { PLAFON_LINII, posteaza } from '../../src/post/post.ts';
 import { grila, relief, rot, T } from './ajutor-relief-finisare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const C = 0.5;
 const ondulat = (n: number): Float64Array => grila(n, n, C, (x, y) => -2 + 1.5 * Math.sin(x / 4) * Math.cos(y / 5));
@@ -34,7 +35,7 @@ function liniiG1(miscari: Miscare[]): number {
   const r = posteaza({ axe: ['X', 'Y', 'Z'], scula: { numar: 1, nume: 'bila', diametru: 3, forma: { tip: 'bila' } }, turatie: 18000, zSigur: 5, miscari },
     { foaie: { latime: 400, inaltime: 400, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   if (!r.ok) assert.fail(r.motiv);
-  return r.text.split('\n').filter((l) => l.startsWith('G1')).length;
+  return textProgram(r).split('\n').filter((l) => l.startsWith('G1')).length;
 }
 /** Marginea de jos spusă în motiv („cel puțin N”). */
 const ceaMaiMica = (m: string): number => Number(/cel puțin (\d+)/.exec(m)?.[1] ?? NaN);

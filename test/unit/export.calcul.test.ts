@@ -9,6 +9,7 @@ import type { Document } from '../../src/model/document.ts';
 import { cuDiametru, cuOperatie, docDin, ID, type FormaSimpla } from './ajutor-document.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import type { IesireFoaie, ParametriExport } from '../../src/ui/actiuniExportTipuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const insula = (x: number): FormaSimpla => ({ id: 'e1', forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 }, matrice: { ...ID, e: x, f: 20 } });
 const gaura: FormaSimpla = { id: 'e2', forma: { tip: 'cerc', raza: 15 }, matrice: { ...ID, e: 70, f: 50 } };
@@ -21,8 +22,8 @@ test('fără ieșire: exportul e cel de dinainte (liniile plăcii 1 A), fără n
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   if (!r.ok) return;
   const aur = readFileSync(new URL('../placi/placa-01/placa-01-A.nc', import.meta.url), 'ascii');
-  assert.deepEqual(faraComentarii(r.program.text), faraComentarii(aur));
-  assert.ok(!r.program.text.includes('CONFIRMAT'));
+  assert.deepEqual(faraComentarii(textProgram(r.program)), faraComentarii(aur));
+  assert.ok(!textProgram(r.program).includes('CONFIRMAT'));
 });
 
 test('cu ieșire și fără confirmare: nu se scrie nimic, iar rezultatul spune cât și unde iese', async () => {
@@ -71,7 +72,7 @@ test('cu confirmarea exactă: programul iese, cu declarația în antet, pe orice
     const r = await calculeazaExport(doc(insula(1)), { ...P, origine, confirmareIesire: vazuta });
     assert.ok(r.ok, r.ok ? '' : r.motiv);
     if (!r.ok) return;
-    const linii = r.program.text.split('\n');
+    const linii = textProgram(r.program).split('\n');
     const i = linii.indexOf('(CONFIRMAT: freza iese din foaie)');
     assert.ok(i > 0, origine);
     assert.equal(linii[i + 1], '(iesire mm: st 5.000 dr 0.000 jos 0.000 sus 0.000)');
@@ -90,12 +91,12 @@ test('pragul e rezoluția postului: sub 0,0005 mm nu se cere nimic, peste el se 
   // Dreptunghiul la X 5,9997: discul exteriorului ajunge la −0,0003, care la 3 zecimale e chiar marginea.
   const sub = await calculeazaExport(doc(insula(5.9997)), P);
   assert.ok(sub.ok, sub.ok ? '' : sub.motiv);
-  if (sub.ok) assert.ok(!sub.program.text.includes('CONFIRMAT'));
+  if (sub.ok) assert.ok(!textProgram(sub.program).includes('CONFIRMAT'));
   // La X 5,999: −0,001, deci se cere și se declară 0.001.
   const vazuta = await cerere(doc(insula(5.999)), P);
   assert.ok(Math.abs(vazuta.depasire.stanga - 0.001) < 1e-9);
   const r = await calculeazaExport(doc(insula(5.999)), { ...P, confirmareIesire: vazuta });
-  assert.ok(r.ok && r.program.text.includes('(iesire mm: st 0.001 dr 0.000 jos 0.000 sus 0.000)'));
+  assert.ok(r.ok && textProgram(r.program).includes('(iesire mm: st 0.001 dr 0.000 jos 0.000 sus 0.000)'));
   // O adâncime de 0,0004 mm iese Z0.000 la 3 zecimale: nu e o tăiere, deci nicio ieșire de confirmat.
   const fara = await calculeazaExport(cuOperatie(doc(insula(1)), 'e1', { latura: 'exterior', adancime: 0.0004, pas: 0.0004 }), P);
   assert.ok(fara.ok, fara.ok ? '' : fara.motiv);
@@ -125,10 +126,10 @@ test('acordul cu oracolul independent: pe o grilă de poziții, freze, profile �
               foaie: { latime: 300, inaltime: 200, grosime: 18 }, origine, z0, diametruScula, pas: 3, supracursa: 0, asteptareAx: 3,
             };
             const caz = `${forma} ${x},${y} ${latura} Ø${diametruScula} ${origine}`;
-            assert.deepEqual(poarta(r.program.text, ctx), [], caz);
-            if (r.program.text.includes('(CONFIRMAT: freza iese din foaie)')) {
+            assert.deepEqual(poarta(textProgram(r.program), ctx), [], caz);
+            if (textProgram(r.program).includes('(CONFIRMAT: freza iese din foaie)')) {
               cuIesire++;
-              const fara = r.program.text.split('\n').filter((l) => !l.startsWith('(CONFIRMAT') && !l.startsWith('(iesire mm')).join('\n');
+              const fara = textProgram(r.program).split('\n').filter((l) => !l.startsWith('(CONFIRMAT') && !l.startsWith('(iesire mm')).join('\n');
               assert.ok(poarta(fara, ctx).some((i) => i.invarianta === 5), `fără declarație, poarta trebuie să prindă: ${caz}`);
             } else {
               faraIesire++;

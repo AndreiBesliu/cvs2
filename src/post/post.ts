@@ -1,13 +1,15 @@
 import { baleiajArc, PLAFON_LINII, type Miscare, type Pozitie, type Program, type Scula } from '../ir/ir.ts';
-import { desfa } from '../ir/blocuri.ts';
 import { aplicaMontaj, oglindeste, transformareMontaj, type Montaj } from '../ir/montaj.ts';
 import { codBancaPost } from './banca.ts';
 import type { Contract, StrategieScula, Unitati } from './contract.ts';
 import { numar, rotunjit, textAscii } from './numere.ts';
+import { ScriitorProgram } from './octeti.ts';
 
 /**
- * Postul unic (T9, ADR 0009): IR-ul în coordonatele documentului + montajul + contractul → textul programului.
+ * Postul unic (T9, ADR 0009): IR-ul în coordonatele documentului + montajul + contractul → octeții programului.
  * Singurul loc din aplicație care scrie G-code. Nu știe de document și nu face geometrie (`PLAN.md` §3.3).
+ * Din felia 18.1↑h-14 (ADR 0324), octeții se scriu direct (`ScriitorProgram`), fără tablou de linii și fără text; blocurile de
+ * tăieri se citesc pe loc. Textul îl face, la cerere, `textProgram` (`./octeti.ts`).
  */
 /**
  * O secțiune a programului (ADR 0046): de la linia `linie` (numărată de la 0) începe lucrarea unei etichete din IR cu
@@ -23,7 +25,11 @@ export type Sectiune = {
 export type RezultatPost =
   /** `aproximari`: câte arce au ieșit segmente G1 (raza peste gardă, elicea nedeclarată), cu abaterea ≤ TOLERANTA_APROXIMARE. */
   | {
-    readonly ok: true; readonly text: string; readonly linii: number; readonly aproximari: number;
+    /**
+     * `octeti`: programul scris, fiecare linie urmată de `\n`, în UTF-8; `ascii`: nicio linie n-are un caracter peste 0x7F
+     * (exportul refuză altfel).
+     */
+    readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer>; readonly ascii: boolean; readonly linii: number; readonly aproximari: number;
     readonly sectiuni: readonly Sectiune[];
     /**
      * Linia (de la 0) la care începe fiecare mișcare a programului, în ordinea lor, plus una la sfârșit: unde începe
@@ -70,14 +76,12 @@ const MM_PE_INCH = 25.4;
 
 class EroarePost extends Error {}
 
-const CODOR = new TextEncoder();
-
 type Pos = { x: number | undefined; y: number | undefined; z: number | undefined };
 
 export function posteaza(program: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost): RezultatPost {
   try {
-    // Blocurile de tăieri (ADR 0324), desfăcute: aceleași linii (felia 18.1↑h-13 le scrie fără să le desfacă).
-    return { ok: true, ...scrie(desfa(program), montaj, contract, optiuni) };
+    // Blocurile de tăieri (ADR 0324) se scriu pe loc (felia 18.1↑h-14): aceleași linii ca programul desfăcut.
+    return { ok: true, ...scrie(program, montaj, contract, optiuni) };
   } catch (e) {
     // Datele care nu se pot scrie (un număr nefinit, o cotă absurdă) devin motiv, nu excepție.
     if (e instanceof EroarePost || e instanceof RangeError) return { ok: false, motiv: e.message };
@@ -90,7 +94,7 @@ export function posteaza(program: Program, montaj: Montaj, contract: Contract, o
  * primul, cu scula din ax deasupra feței (zero-ul Z e al ei).
  */
 export type FisierScula = {
-  readonly scula: Scula; readonly text: string; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[];
+  readonly scula: Scula; readonly octeti: Uint8Array<ArrayBuffer>; readonly ascii: boolean; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[];
   readonly banca?: true;
 };
 
@@ -99,9 +103,8 @@ export type FisierScula = {
  * ordinea programului. O parte fără tăieri (de exemplu, o schimbare chiar la început) nu devine fișier.
  */
 export function posteazaPeScule(
-  program0: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost,
+  program: Program, montaj: Montaj, contract: Contract, optiuni: OptiuniPost,
 ): { readonly ok: true; readonly fisiere: readonly FisierScula[] } | { readonly ok: false; readonly motiv: string } {
-  const program = desfa(program0);
   if (!contract.scula.acceptate.includes('fisiere-separate')) return { ok: false, motiv: `${contract.nume} nu acceptă fișiere separate pe sculă` };
   const fisiere: FisierScula[] = [];
   // Banca întâi (ADR 0309 §5): de la pornirea ei la oprire, fișierul ei; restul, fără bancă, pe scule, ca până acum.
@@ -112,7 +115,7 @@ export function posteazaPeScule(
     const capat = miscari.findIndex((m) => m.tip === 'banca' && !m.pornita);
     const r = posteaza({ ...program, miscari: capat < 0 ? miscari : miscari.slice(0, capat + 1) }, montaj, contract, { ...optiuni, strategieScula: 'fisiere-separate' });
     if (!r.ok) return { ok: false, motiv: `banca: ${r.motiv}` };
-    fisiere.push({ scula: program.scula, text: r.text, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni, banca: true });
+    fisiere.push({ scula: program.scula, octeti: r.octeti, ascii: r.ascii, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni, banca: true });
     miscari = miscari.slice(capat + 1);
   }
   const parti: { scula: Scula; turatie: number; miscari: Miscare[] }[] = [{ scula: program.scula, turatie: program.turatie, miscari: [] }];
@@ -121,14 +124,17 @@ export function posteazaPeScule(
     else parti.at(-1)?.miscari.push(m);
   }
   for (const p of parti) {
-    if (!p.miscari.some((m) => m.tip === 'taiere' || m.tip === 'arc')) continue;
+    if (!p.miscari.some(taie)) continue;
     const r = posteaza({ ...faraBanca, scula: p.scula, turatie: p.turatie, miscari: p.miscari }, montaj, contract, { ...optiuni, strategieScula: 'fisiere-separate' });
     if (!r.ok) return { ok: false, motiv: `T${p.scula.numar}: ${r.motiv}` };
-    fisiere.push({ scula: p.scula, text: r.text, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni });
+    fisiere.push({ scula: p.scula, octeti: r.octeti, ascii: r.ascii, linii: r.linii, aproximari: r.aproximari, sectiuni: r.sectiuni });
   }
   if (fisiere.length === 0) return { ok: false, motiv: 'programul n-are nicio tăiere' };
   return { ok: true, fisiere };
 }
+
+/** O mișcare care taie: o tăiere, un arc sau un bloc cu cel puțin o tăiere (ADR 0324). */
+const taie = (m: Miscare): boolean => m.tip === 'taiere' || m.tip === 'arc' || (m.tip === 'taieri' && m.avansuri.length > 0);
 
 /**
  * Comentariul din antet care spune cum se schimbă scula, când programul o schimbă (s8 §5.10: fișa de lucru). Fără paranteze
@@ -162,7 +168,7 @@ function judecaBanca(banca: NonNullable<Program['banca']>, k: Contract): void {
 
 function scrie(
   program: Program, montaj: Montaj, k: Contract, optiuni: OptiuniPost,
-): { text: string; linii: number; aproximari: number; sectiuni: Sectiune[]; liniiMiscari: number[] } {
+): { octeti: Uint8Array<ArrayBuffer>; ascii: boolean; linii: number; aproximari: number; sectiuni: Sectiune[]; liniiMiscari: number[] } {
   for (const axa of program.axe) {
     if (!k.axe.includes(axa)) throw new EroarePost(`axa ${axa} nu e în contractul ${k.nume}`);
   }
@@ -184,14 +190,14 @@ function scrie(
   const antet = k.antet.map((l) => l.replace('{unitati}', (inch ? k.unitati.inch : k.unitati.mm) ?? ''));
   /** Liniile sculei din contract (`{n}` = numărul ei): schimbarea, pornirea, compensarea lungimii. */
   const cuScula = (sabloane: readonly string[], n: number): string[] => sabloane.map((l) => l.replaceAll('{n}', String(n)));
-  const linii: string[] = [];
+  const scriitor = new ScriitorProgram();
 
   const adauga = (linie: string): void => {
-    if (CODOR.encode(linie).length > k.liniaMaxima) {
-      throw new EroarePost(`linia ${linii.length + 1} are peste ${k.liniaMaxima} de octeți: ${linie.slice(0, 40)}…`);
+    if (ScriitorProgram.octetiLinie(linie) > k.liniaMaxima) {
+      throw new EroarePost(`linia ${scriitor.linii + 1} are peste ${k.liniaMaxima} de octeți: ${linie.slice(0, 40)}…`);
     }
-    if (linii.length >= PLAFON_LINII) throw new EroarePost(`programul trece de ${PLAFON_LINII} de linii`);
-    linii.push(linie);
+    if (scriitor.linii >= PLAFON_LINII) throw new EroarePost(`programul trece de ${PLAFON_LINII} de linii`);
+    scriitor.scrie(linie);
   };
   const comentariu = (text: string): void => {
     // Un controler fără comentarii documentate (RichAuto) nu primește niciunul: ar putea opri citirea (s8 A.5).
@@ -373,8 +379,23 @@ function scrie(
   const nume = (ns: readonly number[]): string => ns.map((n) => `B${n}`).join(' ');
 
   const liniiMiscari: number[] = [];
-  for (const [i, mv] of program.miscari.entries()) {
-    liniiMiscari.push(linii.length);
+  // Tăierile unui bloc (ADR 0324), citite pe loc: aceleași cuvinte ca tăierile desfăcute, din aceeași țintă refolosită.
+  const laBloc = { X: 0, Y: 0, Z: 0 };
+  const miscari = program.miscari;
+  for (let i = 0; i < miscari.length; i++) {
+    const mv = miscari[i]!;
+    if (mv.tip === 'taieri') {
+      const { puncte, avansuri } = mv;
+      if (puncte.length !== 3 * avansuri.length) throw new EroarePost(`bloc de tăieri stricat: ${puncte.length} numere pentru ${avansuri.length} tăieri`);
+      for (let q = 0; q < avansuri.length; q++) {
+        liniiMiscari.push(scriitor.linii);
+        laBloc.X = puncte[3 * q]!; laBloc.Y = puncte[3 * q + 1]!; laBloc.Z = puncte[3 * q + 2]!;
+        const c = cuvinte(laBloc);
+        if (c) adauga(`G1${c}${avans(avansuri[q]!)}`);
+      }
+      continue;
+    }
+    liniiMiscari.push(scriitor.linii);
     switch (mv.tip) {
       case 'rapida': {
         if (pePozitie(mv.la)) break;
@@ -399,9 +420,6 @@ function scrie(
         if (w) adauga(`G1${w}${avans(mv.avans)}`);
         break;
       }
-      case 'taieri':
-        // Programul vine desfăcut (`posteaza`): un bloc aici e o greșeală a apelantului.
-        throw new EroarePost('bloc de tăieri nedesfăcut');
       case 'arc':
         arc(mv);
         break;
@@ -420,7 +438,7 @@ function scrie(
       case 'eticheta':
         if (mv.element !== undefined || mv.operatie !== undefined) {
           sectiuni.push({
-            linie: linii.length, ...(mv.element !== undefined ? { element: mv.element } : {}),
+            linie: scriitor.linii, ...(mv.element !== undefined ? { element: mv.element } : {}),
             ...(mv.operatie !== undefined ? { operatie: mv.operatie } : {}),
           });
         }
@@ -441,7 +459,7 @@ function scrie(
           for (const l of cuScula(k.scula.schimbare, s.numar)) adauga(l);
         }
         // Ce urmează e al noii scule (rezumatul pe scule): blocul de după, apoi operațiile ei.
-        sectiuni.push({ linie: linii.length, scula: s.numar });
+        sectiuni.push({ linie: scriitor.linii, scula: s.numar });
         // Blocul de după (PORTARE §3.4): starea modală întâi (palparea sau o comandă a omului pot lăsa G91 / G20), WCS-ul,
         // compensarea lungimii noii scule (după G49 din antet), Z sigur, axul cu turația ei și pauza; F se scrie din nou la
         // prima tăiere. XY nu se mai știe: următoarea deplasare se scrie întreagă.
@@ -473,9 +491,9 @@ function scrie(
           // Axul principal, doar dacă urmează tăieri ale lui (până la o schimbare a sculei, care îl pornește oricum).
           if (axAmanat) {
             axAmanat = false;
-            const urmeaza = program.miscari.slice(i + 1);
+            const urmeaza = miscari.slice(i + 1);
             const capat = urmeaza.findIndex((m) => m.tip === 'schimba-scula');
-            if ((capat < 0 ? urmeaza : urmeaza.slice(0, capat)).some((m) => m.tip === 'taiere' || m.tip === 'arc')) pornesteAx(program.turatie);
+            if ((capat < 0 ? urmeaza : urmeaza.slice(0, capat)).some(taie)) pornesteAx(program.turatie);
           }
         }
         break;
@@ -507,12 +525,13 @@ function scrie(
   }
   if (bancaPornita) throw new EroarePost(`banca rămâne pornită la sfârșitul programului${jos.length > 0 ? `, cu burghiele ${nume(jos)} jos` : ''}`);
 
-  sectiuni.push({ linie: linii.length });
-  liniiMiscari.push(linii.length);
+  sectiuni.push({ linie: scriitor.linii });
+  liniiMiscari.push(scriitor.linii);
   if (!pePozitie({ Z: zSigur })) adauga(`G0${cuvinte({ Z: zSigur })}`);
   adauga('M5');
   // Parcarea: deja în coordonatele programului, deci fără montaj, doar unitatea și zecimalele lui.
   if (optiuni.parcare) adauga(`G0 X${n(u(optiuni.parcare.x))} Y${n(u(optiuni.parcare.y))}`);
   for (const l of k.final) adauga(l);
-  return { text: `${linii.join('\n')}\n`, linii: linii.length, aproximari, sectiuni, liniiMiscari };
+  const linii = scriitor.linii, ascii = scriitor.ascii;
+  return { octeti: scriitor.final(), ascii, linii, aproximari, sectiuni, liniiMiscari };
 }

@@ -18,6 +18,7 @@ import type { Miscare } from '../../src/ir/ir.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -57,7 +58,7 @@ const inColt = (x: number, y: number, r: number): boolean => {
 async function judecat(d: unknown, grila: GrilaOracol, scule: readonly SculaOracol[]): Promise<{ z: Float64Array; nx: number; ny: number; bucati: Float64Array[] }> {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const piese = r.program.text.split(/^T\d+ M6$/m);
+  const piese = textProgram(r.program).split(/^T\d+ M6$/m);
   assert.equal(piese.length, scule.length);
   const judecate = piese.map((b, k) => judeca(b, grila, scule[k]!));
   const bucati = judecate.map((o) => Float64Array.from(o.z));

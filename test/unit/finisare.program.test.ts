@@ -18,6 +18,7 @@ import type { Document } from '../../src/model/document.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
 import { clExact, creastaPlan, IndexO, judecaTraseul, materialO, triunghiuriModel, type FrezaO, type PasO } from '../oracles/relief3d.ts';
 import { desfaMiscari } from '../../src/ir/blocuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -278,7 +279,7 @@ test('originea în centrul foii (28.8↑o): G-code-ul finisării, citit din cent
   const p = { origine: 'stanga-jos', z0: 'sus' } as const;
   const [ec, ej] = [await calculeazaExportul(d, { ...p, origine: 'centru' }, resurse), await calculeazaExportul(d, p, resurse)];
   if (!ec.ok || !ej.ok) assert.fail(`${ec.ok ? '' : ec.motiv} ${ej.ok ? '' : ej.motiv}`);
-  const tc = ec.fisiere[0]!.text, tj = ej.fisiere[0]!.text;
+  const tc = textProgram(ec.fisiere[0]!), tj = textProgram(ej.fisiere[0]!);
   assert.match(tc, /origine centru/);
   // Foaia de 200 × 150: centrul e (100, 75); mutat înapoi, fiecare poziție e cea din colț (rotunjirea la 0,001 mm).
   const c = dinGcode(tc, 100, 75), j = dinGcode(tj, 0, 0);

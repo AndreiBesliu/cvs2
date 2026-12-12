@@ -1,19 +1,23 @@
 /**
  * Măsura citirii blocurilor de tăieri (ADR 0324, felia 18.1↑h-13): pe un program sintetic mare, cu tăierile în blocuri, memoria
  * și timpul simulării (`pregatesteProgram`) și ale traseului (`siruriDinProgram`), întâi pe programul desfăcut (ce făceau înainte),
- * apoi pe blocuri, citite pe rând. Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
+ * apoi pe blocuri, citite pe rând; din felia 18.1↑h-14, și postul (GRBL 1.1), pe un program sub plafonul liniilor (cel mult
+ * 1,5 milioane de tăieri). Rulare: `node --expose-gc scripts/masura-blocuri.ts [milioane de tăieri, implicit 3]`.
  */
 import { performance } from 'node:perf_hooks';
 import { desfa, numarMiscari } from '../src/ir/blocuri.ts';
 import type { Miscare, Program } from '../src/ir/ir.ts';
 import { pregatesteProgram } from '../src/sim/program.ts';
 import { siruriDinProgram } from '../src/app/traseuDesen.ts';
+import { CONTRACTE } from '../src/post/contracte/index.ts';
+import { posteaza } from '../src/post/post.ts';
 
 const gc = (globalThis as { gc?: () => void }).gc;
 if (!gc) throw new Error('rulează cu node --expose-gc');
 const milioane = Number(process.argv[2] ?? 3), N = Math.round(milioane * 1e6), PE_LINIE = 1000;
 
 // Un relief în linii de câte 1 000 de puncte: coborârea, apoi blocul, apoi urcarea.
+function relief(N: number): Miscare[] {
 const miscari: Miscare[] = [{ tip: 'rapida', la: { Z: 5 } }];
 for (let l = 0; l * PE_LINIE < N; l++) {
   const y = l * 0.5, n = Math.min(PE_LINIE, N - l * PE_LINIE);
@@ -22,6 +26,9 @@ for (let l = 0; l * PE_LINIE < N; l++) {
   for (let k = 0; k < n; k++) { puncte[3 * k] = (k + 1) * 0.1; puncte[3 * k + 1] = y; puncte[3 * k + 2] = -1 - 0.5 * Math.sin(k * 0.01); }
   miscari.push({ tip: 'taieri', puncte, avansuri }, { tip: 'rapida', la: { Z: 5 } });
 }
+return miscari;
+}
+const miscari = relief(N);
 const program: Program = { axe: ['X', 'Y', 'Z'], scula: { numar: 1, nume: 'bila', diametru: 6, forma: { tip: 'bila' } }, turatie: 18000, zSigur: 5, miscari };
 console.log(`Programul: ${numarMiscari(miscari)} de mișcări în ${miscari.length} de obiecte.`);
 
@@ -45,3 +52,12 @@ for (const [nume, f] of [
   masoara('pe programul desfăcut (înainte)', () => f(desfa(program)));
   masoara('pe blocuri, citite pe rând (acum)', () => f(program));
 }
+
+// Postul (felia 18.1↑h-14): pe un program sub plafonul liniilor; rezultatul ținut, ca la export.
+const programPost: Program = { ...program, miscari: relief(Math.min(N, 1.5e6)) };
+console.log(`postul (posteaza, GRBL 1.1), ${numarMiscari(programPost.miscari)} de mișcări`);
+masoara('pe blocuri', () => {
+  const r = posteaza(programPost, { foaie: { latime: 200, inaltime: 800, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, CONTRACTE['grbl-11'], { asteptareAx: 2 });
+  if (!r.ok) throw new Error(r.motiv);
+  return r;
+});

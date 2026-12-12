@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './limbi.ts';
-import { INCEPUT_MAXIM, inceputProgram } from '../../src/post/inceput.ts';
+import { INCEPUT_MAXIM, inceputDinOcteti, inceputProgram } from '../../src/post/inceput.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import type { ParametriExport } from '../../src/jobs/protocolCam.ts';
 import type { InceputFisier } from '../../src/ui/actiuniExportTipuri.ts';
@@ -24,6 +24,7 @@ import { documentCaz } from './ajutor-incrustatie.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
 import { docDin, ID } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const PARANTEZE = { deschidere: '(', inchidere: ')' } as const;
 const APOSTROF = { deschidere: "'", inchidere: '' } as const;
@@ -84,6 +85,24 @@ const dialect = (id: IdContract): DialectCitit => {
 const lucru = (linii: readonly string[], d: DialectCitit): number =>
   citesteProgram(`${linii.join('\n')}\n`, d).evenimente.filter((e) => e.tip === 'miscare' && e.g !== 0).length;
 
+test('din octeți (felia 18.1↑h-14): același început ca pe textul întreg, doar primele linii decodate, restul din numărul liniilor', () => {
+  const cod = new TextEncoder();
+  const lungi = Array.from({ length: 95 }, (_, i) => `G0 X${i}.000`);
+  for (const linii of [
+    ['G21', 'G0 Z5.000', 'G1 Z-1.000 F300.0', 'G1 X5.000', 'M30'],
+    ['G21', 'M30'],
+    lungi,
+    [...lungi.slice(0, 39), 'G1 Z-1.000 F300.0', ...lungi.slice(39)],
+    [...lungi.slice(0, 40), 'G1 Z-1.000 F300.0'],
+    ['(ăîș)', 'G1 X1'],
+  ]) {
+    const text = `${linii.join('\n')}\n`;
+    for (const maxim of [INCEPUT_MAXIM, 3, 1]) {
+      assert.deepEqual(inceputDinOcteti({ octeti: cod.encode(text), linii: linii.length }, PARANTEZE, maxim), inceputProgram(text, PARANTEZE, maxim), `${linii.length} linii, maxim ${maxim}`);
+    }
+  }
+});
+
 test('pe corpusul CAM, pe toate posturile, în mm și în inch: un prefix al fișierului, oprit la prima mișcare de lucru, cu axul și Z-ul sigur înainte', async () => {
   const placa = CORPUS_CAM.find((c) => c.id === 'placa-01')!;
   const cazuri: Array<{ readonly id: string; readonly doc: Document; readonly p: ParametriExport }> = [
@@ -106,7 +125,7 @@ test('pe corpusul CAM, pe toate posturile, în mm și în inch: un prefix al fi�
     assert.deepEqual(r.inceput.map((x) => x.nume), scrise.map((f) => f.nume), `${id}: câte un început pe fișier, în ordinea lor`);
     for (const [k, f] of scrise.entries()) {
       const inc: InceputFisier = r.inceput[k]!;
-      const toate = f.text.split('\n').filter((l, i, a) => i < a.length - 1 || l !== '');
+      const toate = textProgram(f).split('\n').filter((l, i, a) => i < a.length - 1 || l !== '');
       assert.deepEqual(inc.linii, toate.slice(0, inc.linii.length), `${id}/${f.nume}: nu e un prefix`);
       assert.equal(inc.restul, toate.length - inc.linii.length, `${id}/${f.nume}: restul`);
       assert.ok(inc.taiere, `${id}/${f.nume}: tăierea nu vine în ${INCEPUT_MAXIM} de linii`);

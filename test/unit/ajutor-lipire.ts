@@ -4,6 +4,7 @@
  * testele din `test/unit` îl importă; oracolele (`test/oracles`) rămân fără `src/`.
  */
 import type { DocV4O, DocV5O, DocV6O, DocV7O, DocV8O, DocV9O, Liber } from '../oracles/document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 /** Versiunea schemei pe care o primește ușa aplicației (4 = ADR 0027, …, 8 = ADR 0032, 9 = ADR 0034, 10 = ADR 0037), aflată cu un document minim. */
 export async function schemaAplicatiei(): Promise<number> {
@@ -98,5 +99,5 @@ export async function programulAplicatiei(
   if (!r.ok && 'cereConfirmare' in r && r.cereConfirmare) r = await calculeazaExport(d, { ...optiuni, confirmareIesire: r.cereConfirmare });
   if (!r.ok) return { ok: false, motiv: r.motiv };
   const av = (r as { avertismente?: unknown }).avertismente;
-  return { ok: true, text: r.program.text, avertismente: Array.isArray(av) ? av.map(String) : null };
+  return { ok: true, text: textProgram(r.program), avertismente: Array.isArray(av) ? av.map(String) : null };
 }

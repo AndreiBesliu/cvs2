@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import './limbi.ts';
 import { exportInBazin, simulareInBazin, traseuInBazin } from '../../src/jobs/bazinCam.ts';
 import { documentLitofanie, PARAMETRI_LIT } from '../placi/placa-18/genereaza-litofanie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 test('exportul cu bazinul cotelor (2 și 5 workere) = exportul fără el, octet cu octet; bazinul chiar a lucrat', async () => {
   const { doc, resurse } = await documentLitofanie();
@@ -24,7 +25,7 @@ test('exportul cu bazinul cotelor (2 și 5 workere) = exportul fără el, octet 
     // Două operații (degroșarea și finisarea), fiecare în `fire` loturi.
     assert.equal(loturi, 2 * fire);
     if (fara.ok && cu.ok) {
-      assert.deepEqual(cu.fisiere.map((f) => f.text), fara.fisiere.map((f) => f.text));
+      assert.deepEqual(cu.fisiere.map((f) => textProgram(f)), fara.fisiere.map((f) => textProgram(f)));
       assert.deepEqual(cu.avertismente, fara.avertismente);
     }
   }
@@ -58,11 +59,11 @@ test('programul chiar folosește cotele date (altele dau alt program), după che
   const cote = new Map(plan.loturi.map(({ cheie, cereri }) => [cheie, cereri.flatMap((c) => cotePuncte(c))]));
   const la = await calculeazaExportul(doc, PARAMETRI_LIT, resurse, cote);
   assert.ok(azi.ok && la.ok);
-  if (azi.ok && la.ok) assert.deepEqual(la.fisiere.map((f) => f.text), azi.fisiere.map((f) => f.text));
+  if (azi.ok && la.ok) assert.deepEqual(la.fisiere.map((f) => textProgram(f)), azi.fisiere.map((f) => textProgram(f)));
   const altele = new Map([...cote].map(([k, z]) => [k, z.map((v) => v.map((x) => x - 0.2))]));
   const alt = await calculeazaExportul(doc, PARAMETRI_LIT, resurse, altele);
   assert.ok(alt.ok && azi.ok);
-  if (alt.ok && azi.ok) assert.notDeepEqual(alt.fisiere.map((f) => f.text), azi.fisiere.map((f) => f.text));
+  if (alt.ok && azi.ok) assert.notDeepEqual(alt.fisiere.map((f) => textProgram(f)), azi.fisiere.map((f) => textProgram(f)));
 });
 
 test('o anulare în timpul bazinului cotelor oprește calculul (nu merge mai departe fără cote)', async () => {

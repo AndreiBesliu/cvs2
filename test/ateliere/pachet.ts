@@ -16,6 +16,7 @@ import type { Montaj } from '../../src/ir/montaj.ts';
 import type { Contract, StrategieScula } from '../../src/post/contract.ts';
 import { CONTRACTE, type IdContract } from '../../src/post/contracte/index.ts';
 import { posteaza, posteazaPeScule } from '../../src/post/post.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 /** Foaia de MDF a pachetului: de rebut, cel puțin atât; originea în colțul stânga-jos, Z0 pe fața de sus. */
 export const MONTAJ: Montaj = { foaie: { latime: 250, inaltime: 150, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' };
@@ -153,7 +154,7 @@ export type FisierAtelier = {
 function scrie(p: Program, k: Contract, optiuni: { readonly strategieScula?: StrategieScula } = {}): string {
   const r = posteaza(p, MONTAJ, k, { asteptareAx: ASTEPTARE, ...optiuni });
   if (!r.ok) throw new Error(`${k.nume}: ${r.motiv}`);
-  return r.text;
+  return textProgram(r);
 }
 /** Rândurile brute ale unei probe, puse după prima apariție a liniei `dupa`. */
 function cuRanduri(text: string, dupa: string, randuri: readonly string[]): string {
@@ -277,7 +278,7 @@ export function fisiereAtelier(id: IdContract): FisierAtelier[] {
         if (strategie === 'fisiere-separate') {
           const r = posteazaPeScule(t4(), MONTAJ, k, { asteptareAx: ASTEPTARE });
           if (!r.ok) throw new Error(`${k.nume}: ${r.motiv}`);
-          r.fisiere.forEach((f, i) => out.push({ nume: `T4SCULA${i + 1}.${e}`, text: f.text, test, unde: 'pe MDF', ce, masoara }));
+          r.fisiere.forEach((f, i) => out.push({ nume: `T4SCULA${i + 1}.${e}`, text: textProgram(f), test, unde: 'pe MDF', ce, masoara }));
         } else {
           out.push({ nume: `T4SCULA.${e}`, text: scrie(t4(), k, { strategieScula: strategie }), test, unde: 'pe MDF', ce, masoara });
         }

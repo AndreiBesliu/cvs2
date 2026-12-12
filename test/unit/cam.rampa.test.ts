@@ -10,6 +10,7 @@ import { profil } from '../../src/cam/profil.ts';
 import { traseuProfil } from '../../src/cam/traseu.ts';
 import { conturCerc, conturDreptunghi, type Contur } from '../../src/geom/contur.ts';
 import { baleiajArc, type Miscare } from '../../src/ir/ir.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const R = 3;
 const REGIM = { zSigur: 5, avans: 1000, avansPlonjare: 300 };
@@ -207,7 +208,7 @@ test('în textul G-code, o mișcare cu X și Y neschimbate coboară cel mult câ
     if (!r.ok) continue;
     const toleranta = (4 * 0.001) / Math.min(lungime, 509) + 0.0005;
     let x = Number.NaN, y = Number.NaN, z = 5;
-    for (const linie of r.text.split('\n')) {
+    for (const linie of textProgram(r).split('\n')) {
       const cuv = (c: string): number | undefined => { const m = new RegExp(`${c}(-?[\\d.]+)`).exec(linie); return m ? Number(m[1]) : undefined; };
       if (!/^G[0123] /.test(linie)) continue;
       const x1 = cuv('X') ?? x, y1 = cuv('Y') ?? y, z1 = cuv('Z') ?? z;

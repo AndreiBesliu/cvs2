@@ -24,6 +24,7 @@ import { masoaraPotrivirea, type MasuraPotrivire } from '../oracles/incrustatie.
 import { CAZURI_INCRUSTATIE, type CazIncrustatie } from '../oracles/incrustatie.cazuri.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentCaz } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const CELULA = 0.1;
 const tan = (c: CazIncrustatie): number => Math.tan((c.v.unghi * Math.PI) / 360);
@@ -58,7 +59,7 @@ function scule(text: string, c: CazIncrustatie): SculaOracol[] {
 async function oracol(c: CazIncrustatie, doc: Document): Promise<MasuraPotrivire> {
   const r = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   return masoaraPotrivirea(
     { text: locas, scule: scule(locas, c) }, { text: dop, scule: scule(dop, c) }, c.desen,
     { D: c.D, g: c.g, H: c.H, margine: c.margine, unghi: c.v.unghi, celula: CELULA, lat: Math.min(c.margine, c.H * tan(c) + 1) },

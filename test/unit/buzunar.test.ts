@@ -19,6 +19,7 @@ import { operatieInMargini } from '../../src/model/schemaDocument.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca } from '../oracles/simulare.ts';
 import { poarta } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const drept = (x0: number, y0: number, w: number, h: number): Contur => ({
   inchis: true,
@@ -248,7 +249,7 @@ test('lucrarea refuză buzunarul pe o cale deschisă și contururile de aceeași
 async function simulat(d: unknown, grila: { x0: number; y0: number; latime: number; inaltime: number }, asteptat: (x: number, y: number) => number | null) {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const text = r.program.text;
+  const text = textProgram(r.program);
   const celula = 0.25;
   const g = { ...grila, celula };
   const o = judeca(text, g, { tip: 'plata', diametru: 6 });

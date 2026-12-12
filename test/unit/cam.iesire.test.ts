@@ -10,6 +10,7 @@ import type { Program } from '../../src/ir/ir.ts';
 import { avertismente } from '../../src/model/avertismente.ts';
 import type { Document } from '../../src/model/document.ts';
 import { docDin, ID, type FormaSimpla } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const dreptunghi = (id: string, x: number, y: number): FormaSimpla =>
   ({ id, forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 }, matrice: { ...ID, e: x, f: y } });
@@ -130,13 +131,13 @@ test('un arc cu capetele aproape suprapuse: CAM-ul și postul văd același arc 
     assert.ok(r.ok, r.ok ? '' : r.motiv);
     if (!r.ok) continue;
     // Cercul întreg (raza 3, centrul la X ~4,1) iese ~1,9 mm; arcul minuscul, doar câteva sutimi.
-    const cerc = /^G[23] /m.test(r.text);
+    const cerc = /^G[23] /m.test(textProgram(r));
     const cercCAM = (iesire?.depasire.stanga ?? 0) > 1;
     assert.equal(cerc, cercCAM, `${origine}: postul a scris ${cerc ? 'un cerc' : 'o linie'}, CAM-ul a măsurat ${JSON.stringify(iesire?.depasire)}`);
     // Oracolul independent: ce a declarat CAM-ul e exact ce taie programul scris (invarianta 5). Arcul degenerat poate
     // atinge alte reguli ale controlerului (cercul fals, invarianta 6); aici contează doar acordul asupra ieșirii.
     const ctx = { foaie: { ...FOAIA, grosime: 18 }, origine, z0: 'sus' as const, diametruScula: 6, pas: 4, supracursa: 0, asteptareAx: 3 };
-    assert.deepEqual(poarta(r.text, ctx).filter((i) => i.invarianta === 5), [], origine);
+    assert.deepEqual(poarta(textProgram(r), ctx).filter((i) => i.invarianta === 5), [], origine);
   }
   }
 });

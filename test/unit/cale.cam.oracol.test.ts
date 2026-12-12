@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { BUGET_GCODE, BUGET_IR } from '../oracles/cale.ts';
 import { CAZURI_CALE } from '../oracles/cale.cazuri.ts';
 import { exportul, judecaCazul, type Maxime } from './ajutor-cale-oracol.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const TOL = 0.001;
 const maxime: Maxime = new Map();
@@ -34,7 +35,7 @@ test('(b) exportul din interfață (calculeazaExport) dă același text ca lanț
     const r = incarca(structuredClone(caz.doc));
     assert.ok(e.ok && r.ok, caz.nume);
     const x = await calculeazaExport(r.doc as DocApp, { origine: 'stanga-jos', z0: 'sus' });
-    if (!x.ok || x.program.text !== e.text) diferite.push(caz.nume);
+    if (!x.ok || textProgram(x.program) !== e.text) diferite.push(caz.nume);
   }
   assert.deepEqual(diferite, []);
 });

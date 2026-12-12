@@ -24,6 +24,7 @@ import type { Miscare, Program } from '../../src/ir/ir.ts';
 import {
   coborariRepeziO, IndexO, judecaDegrosarea, materialSecventaO, pasiDinGcodeO, triunghiuriModel, type FrezaO, type PasO,
 } from '../oracles/relief3d.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -184,7 +185,7 @@ test('G-code-ul exportat (degroșarea, finisarea, profilul): nicio mutare nu cob
   const { amprenta, resurse } = await strat(calota(), 40, 40);
   const e = await calculeazaExportul(doc(amprenta, [op({}), degrosare(), finisare()]), { origine: 'stanga-jos', z0: 'sus' }, resurse);
   if (!e.ok) assert.fail(e.motiv);
-  const text = e.fisiere.map((f) => f.text).join('\n');
+  const text = e.fisiere.map((f) => textProgram(f)).join('\n');
   assert.match(text, /degro[sș]area reliefului/);
   assert.match(text, /finisarea reliefului/);
   // Coordonatele G-code-ului au 3 zecimale: o coborâre poate crește cu cel mult 0,001 mm din rotunjire.
@@ -244,7 +245,7 @@ test('originea în centrul foii (28.8↑o): G-code-ul degroșării, citit din ce
   const p = { origine: 'stanga-jos', z0: 'sus' } as const;
   const [ec, ej] = [await calculeazaExportul(d, { ...p, origine: 'centru' }, resurse), await calculeazaExportul(d, p, resurse)];
   if (!ec.ok || !ej.ok) assert.fail(`${ec.ok ? '' : ec.motiv} ${ej.ok ? '' : ej.motiv}`);
-  const tc = ec.fisiere[0]!.text, tj = ej.fisiere[0]!.text;
+  const tc = textProgram(ec.fisiere[0]!), tj = textProgram(ej.fisiere[0]!);
   assert.match(tc, /origine centru/);
   const c = dinGcode(tc, 100, 75), j = dinGcode(tj, 0, 0);
   const poz = (q: Program): number[][] => desfaMiscari(q.miscari).flatMap((m) => (m.tip === 'rapida' || m.tip === 'taiere' ? [[m.la.X ?? NaN, m.la.Y ?? NaN, m.la.Z ?? NaN]] : []));

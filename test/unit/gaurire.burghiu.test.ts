@@ -18,6 +18,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { UNGHI_BURGHIU_RAND } from '../../src/ui/exportRand.ts';
 import { hartieRand } from '../../src/app/hartieExport.ts';
 import { judeca } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const P: ParametriGaurire = {
   centru: { x: 50, y: 40 }, diametru: 5, diametruScula: 5, adancime: 10, pas: 3, retragereCompleta: 1, trigonometric: true,
@@ -91,7 +92,7 @@ test('oracolul simulării: gaura cu burghiul Ø5 de 118°, 10 mm la vârf: conul
   if (!r.ok) assert.fail(r.motiv);
   const celula = 0.05, latura = 9, R = 2.5, tg = Math.tan((118 / 2) * Math.PI / 180);
   const g = { x0: 30 - latura / 2, y0: 30 - latura / 2, latime: latura, inaltime: latura, celula };
-  const o = judeca(r.program.text, g, { tip: 'v', diametru: 5, unghi: 118 });
+  const o = judeca(textProgram(r.program), g, { tip: 'v', diametru: 5, unghi: 118 });
   let gresite = 0, prima = '', adanc = 0;
   for (let j = 0; j < o.ny; j++) {
     for (let i = 0; i < o.nx; i++) {

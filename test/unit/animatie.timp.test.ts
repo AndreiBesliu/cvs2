@@ -10,6 +10,7 @@ import type { Montaj } from '../../src/ir/montaj.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
 import { secundePeMiscare, timpProgram } from '../../src/jobs/rezumat.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const T1: Scula = { numar: 1, nume: 'Freza 6', diametru: 6 };
 const T2: Scula = { numar: 2, nume: 'Freza 3', diametru: 3 };
@@ -34,7 +35,7 @@ const RAPIDA = ['$110=5000', '$111=5000', '$112=1000', '$120=500', '$121=500', '
 test('postul: linia la care începe fiecare mișcare, crescător, plus începutul finalului', () => {
   const r = posteaza(PROGRAM, { foaie: FOAIE, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 2 });
   assert.ok(r.ok);
-  const linii = r.text.split('\n');
+  const linii = textProgram(r).split('\n');
   const l = r.liniiMiscari;
   assert.equal(l.length, MISCARI.length + 1);
   for (let k = 1; k < l.length; k++) assert.ok((l[k] as number) >= (l[k - 1] as number), `crescător la ${k}`);
