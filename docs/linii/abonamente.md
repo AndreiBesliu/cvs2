@@ -90,5 +90,10 @@ felia aceasta.
 - **08.12: 29.A↑f-3 gata** (pe `wip/29.A-f`): Diagnoza Stripe (webhook-ul ține ultimul eveniment și refuzurile în
   `stripeDiagnoza/webhook`; fila Diagnoză: webhook-ul în 24 h, refuzurile, cheia față de instanță); otrăvurile `29.A-f3`, 14 / 14.
 
-Urmează 29.A↑f-5 (fila Utilizatori) și „diferit de catalog” (§G 23), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
-de test ale owner-ului.
+- **12.12: 29.A↑f-5 gata** (pe `wip/29.A-f5`, din `main`): fila Utilizatori cu abonamentele (planul „Abonament” din dreptul
+  serverului, nivelul și starea pe rând, filtrul, abonamentul contului ales) și reparațiile recenziei 48081483086 a lui f-3 +
+  f-4 (proba Veniturilor pe zile din calendar, cu ceasul fixat în noaptea orei de iarnă; refuzul `eveniment`, după semnătură);
+  otrăvurile `29.A-f5`, 14 / 14.
+
+Urmează 29.A↑f-6 (reducerea pe un cont, din fila Utilizatori: cere Stripe, deci întâi pe Stripe-ul fals) și „diferit de
+catalog” (§G 23), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.

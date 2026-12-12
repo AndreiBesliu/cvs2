@@ -68,11 +68,11 @@ const CONTURI = [
 ];
 
 test('filtrele pe plan: numărul fiecăruia după planul arătat acum (proba trecută e expirată, personalul peste planul ținut), cu „toate”', () => {
-  assert.deepEqual(FILTRE_PLAN, ['toate', 'proba', 'gratuit', 'expirat', 'dezactivat', 'personal']);
-  assert.deepEqual(numarPePlan(CONTURI, ACUM), { toate: 6, proba: 2, gratuit: 1, expirat: 1, dezactivat: 1, personal: 1 });
+  assert.deepEqual(FILTRE_PLAN, ['toate', 'abonament', 'proba', 'gratuit', 'expirat', 'dezactivat', 'personal']);
+  assert.deepEqual(numarPePlan(CONTURI, ACUM), { toate: 6, abonament: 0, proba: 2, gratuit: 1, expirat: 1, dezactivat: 1, personal: 1 });
   // A doua zi după sfârșitul probei lui Fane, el trece la expirate.
-  assert.deepEqual(numarPePlan(CONTURI, Date.parse('2026-11-02T09:00:00Z')), { toate: 6, proba: 1, gratuit: 1, expirat: 2, dezactivat: 1, personal: 1 });
-  assert.deepEqual(numarPePlan([], ACUM), { toate: 0, proba: 0, gratuit: 0, expirat: 0, dezactivat: 0, personal: 0 });
+  assert.deepEqual(numarPePlan(CONTURI, Date.parse('2026-11-02T09:00:00Z')), { toate: 6, abonament: 0, proba: 1, gratuit: 1, expirat: 2, dezactivat: 1, personal: 1 });
+  assert.deepEqual(numarPePlan([], ACUM), { toate: 0, abonament: 0, proba: 0, gratuit: 0, expirat: 0, dezactivat: 0, personal: 0 });
   assert.deepEqual(pePlan(CONTURI, 'toate', ACUM).map((c) => c.uid), ['ana', 'bob', 'cristi', 'dan', 'eva', 'fane'], 'ordinea citirii rămâne');
   assert.deepEqual(pePlan(CONTURI, 'proba', ACUM).map((c) => c.uid), ['ana', 'fane']);
   assert.deepEqual(pePlan(CONTURI, 'expirat', ACUM).map((c) => c.uid), ['bob']);

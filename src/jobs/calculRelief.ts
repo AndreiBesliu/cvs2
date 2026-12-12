@@ -23,6 +23,7 @@ import { dalaModel, FACTORI_MODEL, type DalaModel, type TampoaneModel } from '..
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { hartaInaltimi, hartaPante, numereAnaliza, pragBun, type NumereAnaliza } from '../relief/analiza.ts';
+import { masuraRelief, type MasuraRelief } from '../relief/masura.ts';
 
 export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
@@ -166,6 +167,17 @@ export type CerereRelief =
   }
   | {
     /**
+     * Suprafața, volumul și lemnul scos (ADR 0325 §7, felia 19.1↑j): ale compusului (pe celulele acoperite de un strat vizibil)
+     * și ale fiecărui strat vizibil, singur (golul lui la planul zero). Fața plăcii la vârf, ori la `planZero` (mm deasupra
+     * planului zero, ca la finisare și degroșare, ADR 0310 §6).
+     */
+    readonly tip: 'masura';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly straturi: readonly StratDeDesenat[];
+    readonly planZero?: number;
+  }
+  | {
+    /**
      * Modelul pentru vederea 3D (ADR 0310 §7, felia 18.1↑b): dalele cu indicii dați (din hartă), compuse și reduse cu `k`
      * (din `FACTORI_MODEL`); straturile aduc octeții doar ai dalelor cerute.
      */
@@ -207,13 +219,18 @@ export type DesenRelief = {
 /** Numerele analizei unui relief (ADR 0325 §6). */
 export type AnalizaRelief = { readonly ok: true; readonly tip: 'analiza'; readonly numere: NumereAnaliza };
 
+/** Măsura unui relief (ADR 0325 §7): a compusului și a fiecărui strat vizibil, în ordinea lor. */
+export type MasuraReliefRaspuns = {
+  readonly ok: true; readonly tip: 'masura'; readonly relief: MasuraRelief; readonly straturi: readonly MasuraRelief[];
+};
+
 /** Modelul unui relief: dalele cerute, compuse și reduse cu `k`, fiecare cu Z-ul ei. */
 export type ModelRelief = { readonly ok: true; readonly tip: 'model'; readonly k: number; readonly dale: readonly DalaModel[] };
 
 /** Relieful ca PNG pe 16 biți (ADR 0322). */
 export type PngRelief = { readonly ok: true; readonly tip: 'png'; readonly octeti: Uint8Array<ArrayBuffer> };
 
-export type RaspunsRelief = ReliefDinImagine | DesenRelief | AnalizaRelief | ModelRelief | PngRelief | RefuzRelief;
+export type RaspunsRelief = ReliefDinImagine | DesenRelief | AnalizaRelief | MasuraReliefRaspuns | ModelRelief | PngRelief | RefuzRelief;
 
 /** Semnătura unui TIFF clasic (II*\0 sau MM\0*); BigTIFF ajunge și el la cititor, care îl refuză cu numele lui. */
 const esteTiff = (o: Uint8Array): boolean =>
@@ -504,15 +521,37 @@ function desen(c: Extract<CerereRelief, { tip: 'desen' }>): DesenRelief | RefuzR
   return { ok: true, tip: 'desen', z, umbrit, k };
 }
 
+/**
+ * Celulele acoperite de cel puțin un strat vizibil (1): compusul pornește de la planul zero (fără goluri), deci aria plină a
+ * analizei și celulele pline ale măsurii se socotesc de aici, nu din compus.
+ */
+function acoperireStraturi(straturi: readonly { readonly valori: ArrayLike<number> }[], n: number): Uint8Array {
+  const acoperire = new Uint8Array(n);
+  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
+  return acoperire;
+}
+
 function analiza(c: Extract<CerereRelief, { tip: 'analiza' }>): AnalizaRelief | RefuzRelief {
   const rau = pragRau(c.prag);
   if (rau) return rau;
   const straturi = straturiCerere(c);
   if (!Array.isArray(straturi)) return straturi;
-  // Compusul pornește de la planul zero (fără goluri); aria plină e a celulelor acoperite de cel puțin un strat vizibil.
-  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);
-  for (const s of straturi) for (let k = 0; k < n; k++) if (!Number.isNaN(s.valori[k]!)) acoperire[k] = 1;
-  return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperire) };
+  const n = c.nx * c.ny, compus = compune(n, straturi);
+  return { ok: true, tip: 'analiza', numere: numereAnaliza(compus, c.nx, c.ny, c.celula, c.prag, acoperireStraturi(straturi, n)) };
+}
+
+function masura(c: Extract<CerereRelief, { tip: 'masura' }>): MasuraReliefRaspuns | RefuzRelief {
+  const pz = c.planZero;
+  // Ușa documentului ține planul zero în [0, PLAN_ZERO_MAXIM]; aici, doar un număr finit, nu sub fața de jos a reliefului.
+  if (pz !== undefined && !(Number.isFinite(pz) && pz >= 0)) return { ok: false, cod: 'operatie', detaliu: 'planul zero trebuie să fie un număr de cel puțin 0 mm' };
+  const straturi = straturiCerere(c);
+  if (!Array.isArray(straturi)) return straturi;
+  const n = c.nx * c.ny, compus = compune(n, straturi);
+  return {
+    ok: true, tip: 'masura',
+    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperireStraturi(straturi, n), pz),
+    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null, pz)),
+  };
 }
 
 /**
@@ -553,12 +592,12 @@ function model(c: Extract<CerereRelief, { tip: 'model' }>): ModelRelief | RefuzR
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
     : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
-    : c.tip === 'analiza' ? analiza(c) : c.tip === 'spre-png' ? await sprePng(c) : model(c);
+    : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {
     if (raspuns.tip === 'model') for (const d of raspuns.dale) transfer.push(d.z.buffer);
     else if (raspuns.tip === 'png') transfer.push(raspuns.octeti.buffer);
-    else if (raspuns.tip !== 'analiza') transfer.push(raspuns.umbrit.rgba.buffer);
+    else if (raspuns.tip !== 'analiza' && raspuns.tip !== 'masura') transfer.push(raspuns.umbrit.rgba.buffer);
     if (raspuns.tip === 'din-imagine') for (const o of Object.values(raspuns.octeti)) transfer.push(o.buffer);
   }
   return { raspuns, transfer };

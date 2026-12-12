@@ -499,3 +499,25 @@ azi, octet cu octet.
 - **Otrăvurile:** `28.8p.py`, 29 / 29 (21 unitare, 8 e2e).
 - **Mărimea:** pornirea +0 (111,6 kB), totalul +1,8 kB (922,9 / 1 000). Documentul (v30) și serverul: neschimbate.
 - **Rămâne a owner-ului:** proba pe mașină, întâi în aer (un Z sigur nou, o parcare în afara foii).
+
+## Implementarea 28.8↑x (12.12)
+
+Rămășița lui 28.8↑l, găsită de linia frezelor (17.D↑b-2) și lăsată liniei exportului; pornită la cuvântul owner-ului din 12.12
+(„Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”), adus de sesiunea principală. Programul rămâne octet cu
+octet: se schimbă doar mărimea și așezarea țintelor din listă.
+
+- **Ținta listei.** Lista e un `nav`, deci `nav button` le dădea butoanelor ei cu 4 px mai puțin decât ținta (32 px cu mausul,
+  40 la atingere), iar rândurile (`.dx-nav`) aveau minimul de 32 px. Pe telefonul culcat (640 × 360), unde banda arată doar
+  numele, rândurile aveau 38 px și „Automată / A mea” 40, sub ținta de 44 px la atingere. Acum butoanele listei au ținta
+  întreagă (`.dialog-export .dx-lista button`), cu orice densitate: 36 px cu mausul, 44 la atingere, 48 și 56 la densitatea
+  mare (regula densității mari păstrează doar câmpurile și selectoarele).
+- **Ordinea mea pe bandă.** Cu ținta întreagă, mânerul, locul și săgețile, una sub alta, făceau coloana ordinii de 119 px, iar
+  pe telefonul culcat banda creștea la 136 px și fișelor le rămâneau 52 px din 360. Pe bandă (sub 48 rem), ele stau acum pe un
+  rând, lângă nume, iar rândul unei operații cu mâner se lățește la 22 rem: banda rămâne de 61 px, ca în ordinea automată, iar
+  fișelor le rămân 127 px.
+- **Proba** (scrisă întâi, văzută căzând: rândurile de 38 px, „Automată / A mea” de 40): `export.privire.spec.ts`, pe telefonul
+  culcat, aduce fiecare țintă a benzii în ecran și cere cel puțin 44 px pe fiecare latură, centrul lovit și ținta întreagă în
+  bandă, în ambele ordini, apoi o treime din fereastră pentru fișe și nimic ieșit, cu ordinea mea.
+- **Otrăvurile:** `28.8x.py`, 4 / 4, toate prinse de proba nouă (ținta pierdută sau scurtată cu 4 px, care pică și probele
+  Atelierului cu densitate mare; coloana ordinii mele una sub alta; rândul cu mâner neîntins).
+- **Mărimea:** doar CSS, în bucata de stil a aplicației; programul, documentul și serverul: neschimbate.

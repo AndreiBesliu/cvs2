@@ -656,8 +656,9 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   pusă, fără să se citească vreun secret) și, pe motiv, clipa ultimului refuz: `neconfigurat` (secretul webhook-ului lipsește),
   `semnatura` (oricare motiv al verificării semnăturii), `eveniment` (corpul nu e un eveniment Stripe), `fara-stripe` (cheia
   lipsește), `produs-necunoscut`, `fara-cont`, `client-diferit`, `abonament-dublu`. Fără conturi și fără id-uri Stripe în
-  document. Adresa e publică, deci cele trei refuzuri dinaintea semnăturii se scriu cel mult o dată pe minut pe motiv și pe
-  instanță; cele de după semnătură (evenimente ale Stripe), de fiecare dată. O scriere căzută nu schimbă răspunsul către Stripe.
+  document. Adresa e publică, deci trei refuzuri se scriu cel mult o dată pe minut pe motiv și pe instanță: `neconfigurat` și
+  `semnatura`, înaintea semnăturii, și `eveniment`, după ea (semnătura bună, corpul nu e un eveniment Stripe: tot nu e o
+  livrare obișnuită; precizat după recenzia 48081483086, în 29.A↑f-5). Celelalte (evenimente ale Stripe), de fiecare dată. O scriere căzută nu schimbă răspunsul către Stripe.
 - **Regula:** doar documentul `webhook`, citit cu „Diagnoză: citește”; nimeni nu-l scrie din client.
 - **Fila Diagnoză:** „Webhook-ul Stripe” (un eveniment în ultimele 24 h e bine, mai vechi e atenție, niciunul încă e
   informație), „Evenimentele refuzate” (motivele din ultimele 24 h; secretul lipsă e eșec) și „Cheia Stripe” (modul ultimului
@@ -665,3 +666,25 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
 - **Ce rămâne pentru o felie a ei** (§G 23): evenimentele `product.*`, `price.*`, `coupon.*` judecate față de catalog, cu
   „diferit de catalog”, „Ia-l în catalog” și „Lasă”; și plățile eșuate și ultimele plăți ca liste (§E 13), care cer sumele
   facturilor ținute din evenimentele `invoice.*`.
+
+## Implementarea (29.A↑f-5, 12.12)
+
+- **Fila Utilizatori** citește din `conturi/{uid}` și abonamentul ținut de webhook (`abonamentDin`) și, din ultimul drept
+  calculat de server, nivelul și capătul unui drept de abonament. **Planul „Abonament”** se arată cât dreptul de abonament nu
+  s-a terminat, în ordinea serverului (§C 7: personal, dezactivat, abonament, apoi planul ținut). Pagina nu judecă singură
+  abonamentul: n-are catalogul (închis clientului) și grația, iar webhook-ul reface dreptul la fiecare schimbare a
+  abonamentului, deci dreptul serverului e judecata bună.
+- **Pe rând:** nivelul (al dreptului, nu al abonamentului ținut) și starea, cu felurile din sumele veniturilor: activ, anulat
+  la capăt, în probă, plata eșuată (`past_due`, `unpaid`), încheiat; capătul dreptului (cu grația). **Filtrul „Abonament”**,
+  primul după „Toate”, cu numărul lui. **În panoul contului ales:** abonamentul (nivelul, perioada, starea, perioada curentă) și
+  dreptul pe care l-a dat serverul; un abonament încheiat se arată și el, „fără drept acum”; un drept pe alt nivel decât cel
+  ținut se spune.
+- **Reducerea pe un cont** (cealaltă jumătate din §G 22) aplică un Coupon pe abonamentul din Stripe: o felie a ei, 29.A↑f-6,
+  întâi pe Stripe-ul fals, ca restul.
+- **Reparațiile recenziei 48081483086 a lui f-3 + f-4:** proba filei Venituri socotea ziua de comparat scăzând ore
+  (`Date.now() − n · 24 h`, formatat în ora României): după trecerea la ora de iarnă, între sfârșitul lui octombrie și ~25
+  noiembrie, între 23:00 și 24:00, ziua de acum 31 de zile ieșea cu una mai târziu, deci nicio zi de comparat. Acum zilele vin
+  din calendar, iar proba fixează ceasul paginii într-o asemenea noapte (10.11.2026, 23:30); cu socoteala veche, aceeași probă
+  cade. Refuzul `eveniment` vine după semnătură (semnătura bună, corpul nu e un eveniment Stripe), nu înaintea ei; descrierea
+  din secțiunea lui f-3 și din `shared/stripeDiagnoza.ts`, îndreptată, iar constanta se numește acum `REFUZ_RARIT`. Rărirea la
+  o scriere pe minut rămâne: nici el nu e o livrare obișnuită a Stripe.

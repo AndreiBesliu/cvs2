@@ -67,6 +67,16 @@ export function pragFinisare(doc: Document, piesa: string, nod: string): number 
   return prag;
 }
 
+/**
+ * Planul zero al reliefului (ADR 0310 §6): al finisărilor elementului `nod`, altfel al degroșărilor lui (lucrarea le cere egale);
+ * lipsă: vârful compusului la fața plăcii.
+ */
+export function planZeroRelief(doc: Document, piesa: string, nod: string): number | undefined {
+  const operatii = (doc.piese.find((p) => p.id === piesa)?.operatii ?? []).filter((o) => o.noduri.includes(nod));
+  const o = operatii.find((x) => x.tip === 'finisare') ?? operatii.find((x) => x.tip === 'degrosare');
+  return o?.tip === 'finisare' ? o.finisare?.planZero : o?.degrosare?.planZero;
+}
+
 /** Separă cheia desenului de harta din cheia imaginii (JSON nu scrie niciodată caracterul 0). */
 const SEP = '\u0000';
 

@@ -3272,12 +3272,20 @@ nav button[aria-pressed='true'] {
 }
 
 /*
- * Densitatea mare (ADR 0250 §5; Atelier, la tabletă), în fereastra exportului (ADR 0290, felia 28.8↑f-1): câmpurile, bifele și
- * butoanele listei au ținta butoanelor (48 px, 56 la atingere), nu 32 și 24 px.
+ * Butoanele listei au ținta întreagă (felia 28.8↑x), cu orice densitate: lista e un `nav`, deci `nav button` le dădea cu 4 px
+ * mai puțin, iar rândurile aveau 32 px (`.dx-nav`). La atingere (44 px), pe telefonul culcat, banda doar cu numele avea rânduri
+ * de 38 px și „Automată / A mea” de 40.
+ */
+.dialog-export .dx-lista button {
+  min-height: var(--tinta);
+}
+
+/*
+ * Densitatea mare (ADR 0250 §5; Atelier, la tabletă), în fereastra exportului (ADR 0290, felia 28.8↑f-1): câmpurile și bifele
+ * au ținta butoanelor (48 px, 56 la atingere), nu 32 și 24 px.
  */
 :root[data-densitate='mare'] .dialog-export input[type='text'],
-:root[data-densitate='mare'] .dialog-export select,
-:root[data-densitate='mare'] .dialog-export .dx-lista button {
+:root[data-densitate='mare'] .dialog-export select {
   min-height: var(--tinta);
 }
 
@@ -3344,6 +3352,25 @@ nav button[aria-pressed='true'] {
 
   .dx-lista > .dx-nav-op {
     flex: 0 0 15rem;
+  }
+
+  /*
+   * Cu ordinea mea, pe bandă, mânerul, locul și săgețile stau pe un rând, lângă nume (felia 28.8↑x): una sub alta, cu ținta
+   * întreagă, coloana lor avea 119 px, iar pe telefonul culcat fișelor le rămâneau 52 px din 360. Rândul se lățește cât ele.
+   */
+  .dx-lista > .dx-nav-op:has(.trage) {
+    flex-basis: 22rem;
+  }
+
+  .dx-nav-op .ordine {
+    flex-direction: row;
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .dx-nav-op .ordine .sageti {
+    display: flex;
+    gap: 2px;
   }
 
   .dialog .dx-nav {
@@ -4962,8 +4989,10 @@ main h1 {
   min-height: var(--tinta);
 }
 
-/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele. */
-.prop-relief-analiza label {
+/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele; suprafața, volumul și
+   greutatea (§7, felia 19.1↑j), la fel așezate. */
+.prop-relief-analiza label,
+.prop-relief-masura label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4971,7 +5000,8 @@ main h1 {
   margin-bottom: var(--sp-1);
 }
 
-.prop-relief-analiza input {
+.prop-relief-analiza input,
+.prop-relief-masura input {
   width: 6rem;
   font: inherit;
   text-align: right;
