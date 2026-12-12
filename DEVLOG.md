@@ -20881,3 +20881,17 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
   (coborârea fără cont, base64 cu un caracter străin: probe noi), U04 (plafonul răspunsului: probă nouă).
 - **Mărimea:** doar serverul; editorul și pornirea, neschimbate.
 
+## 2026-12-12 — Felia 15.C↑e-2: proiectele în cont, coșul și curățarea de noapte (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+12.12, 21:30. **Completed:** 12.12, 22:40.
+
+- **Coșul:** `sterge` (fără `cloud`), `readu` (cu `cloud`, sub plafon), `stergeDeTot` (doar din coș); un proiect din coș nu
+  se scrie și nu se numără.
+- **Curățarea de noapte:** jobul `curataProiectele` (04:30, în `JOBURI`, judecat de Diagnoza), pe conturile din
+  `curatareProiecte` cu momentul trecut; instantaneul cu `nrUrcari`, ștergerea în loturi, Storage-ul doar dinaintea
+  instantaneului, nimic când o listă de versiune lipsește.
+- **Probele:** 6 noi pe emulatoare (coșul, versiunile scoase, coșul de 30 de zile, urcările expirate, conflictul, oprirea
+  la o urcare nouă), ajutoarele comune în `functions/test/ajutor-proiecte.ts`; vecinii, 43 / 43.
+- **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
+
