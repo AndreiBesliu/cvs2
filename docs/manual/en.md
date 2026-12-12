@@ -1324,6 +1324,10 @@ does not fit (a valley narrower than it), roughing leaves the wood and finishing
 the edge** by its radius. **Around the model** says how far the cutter goes down where there is no model: **down to the
 floor** (as before), **down to a level** below the face, which you type, or it **doesn't go down** at all.
 
+With the piece selected, the zone's rectangle and outlines show dashed on the board (the zone around the model isn't drawn:
+it is the model's silhouette). In the export window, the operation's sheet says which zone it has; you change it from the
+panel.
+
 Roughing and finishing come before the contour cuts, each with its own cutter, roughing first. With **Cutting order: Mine**,
 if you move finishing before the roughing of the same relief, the export says so among the warnings: the program is fine, but
 finishing takes all the wood with its cutter and roughing cuts almost only air. In the **Export G-code** window each has its

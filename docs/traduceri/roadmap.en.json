@@ -3845,6 +3845,10 @@
       "ro": "Pe canalul `biblioteca`, deschide meniul Extensii (piesa de puzzle): Easy 3Draw are semnul lui, cărămida, lângă nume, în Biblioteca și, după instalare, în rândul lui și pe fila extensiei deschise; spune dacă semnul rămâne așa (fondul e gri-albăstrui, nu cremul din schiță)",
       "en": "On the `biblioteca` channel, open the Extensions menu (the puzzle piece): Easy 3Draw has its icon, the brick, next to its name, in the Library and, once installed, in its row and on the tab of the open extension; say whether the icon stays like this (the background is blue-grey, not the cream of the sketch)"
     },
+    "85ba32aadbec3817": {
+      "ro": "Zona pe planșă și în fișa exportului",
+      "en": "Zone on the board and in the export sheet"
+    },
     "85bf225ebbcd2c0d": {
       "ro": "Restul feliei: hosting pe adresa principală de test. Exportul Firestore l-a făcut owner-ul din consolă (`gcloud` n-avea cont), în bucket-ul nou `cncvectorstudio-test-backup` din `us-central1`: baza e în `nam5`, iar bucket-ul aplicației e în `europe-central2`, deci primul export a fost refuzat. `public/sw.js` oprește workerul aplicației vechi de la aceeași adresă (șterge cache-urile `cncvs-`, se dezînregistrează, nu reîncarcă nicio filă), cu proba lui e2e. `scripts/publica-test.ts`, doar hosting, cu pregătirea comună cu canalul. Verificat în browser pe https://cncvectorstudio-test.firebaseapp.com/: instanța „test”, `/sw.js` servit `no-cache` cu CSP-ul aplicației, consola curată. **Treceri:** (1) exportul refuzat pe locație; (2) opritorul workerului, descoperit înainte de publicare.",
       "en": "The rest of the slice: hosting on the main test address. The Firestore export was made by the owner from the console (`gcloud` had no account), into the new `cncvectorstudio-test-backup` bucket in `us-central1`: the database is in `nam5` and the app's bucket in `europe-central2`, so the first export was refused. `public/sw.js` stops the old app's worker on the same address (clears the `cncvs-` caches, unregisters, reloads no tab), with its own e2e check. `scripts/publica-test.ts`, hosting only, sharing the preparation with the channel. Checked in the browser on https://cncvectorstudio-test.firebaseapp.com/: the “test” instance, `/sw.js` served `no-cache` with the app's CSP, a clean console. **Passes:** (1) the export refused on location; (2) the worker stopper, found before publishing."
@@ -5644,6 +5648,10 @@
     "c37777c38354519d": {
       "ro": "25.7↑",
       "en": "25.7↑"
+    },
+    "c39db15ec2bd8789": {
+      "ro": "**Zona pe planșă și în fișa exportului** (ADR 0350, „Forma în document (20.1↑f-3)”; la cuvântul sesiunii principale, pe aceeași ramură): cu piesa aleasă, dreptunghiul zonei (prin rădăcină și instanță, rotit în jurul colțului) și contururile ei se desenează punctat pe planșă, o singură dată pentru finisare și degroșare (`conturZonePeFoaie`, `src/model/zonaPanou.ts`); zona din jurul modelului nu se desenează. În fereastra exportului, fișa finisării și a degroșării spune felul zonei, care se schimbă din panou. Manualul, în ambele limbi. Otrăvurile `20.1f-5.py` 9 / 9 (V05, rotirea în jurul originii piesei, scăpase: proba are acum colțul în afara originii). Cu ea, zonele au toate feliile; intră în `main` după recenzie, cu schimbul v43 → v45 după frezele.",
+      "en": "**Zone on the board and in the export sheet** (ADR 0350, “The form in the document (20.1↑f-3)”; at the main session's word, on the same branch): with the piece selected, the zone's rectangle (through the root and the instance, rotated around its corner) and its outlines are drawn dashed on the board, once for finishing and roughing (`conturZonePeFoaie`, `src/model/zonaPanou.ts`); the zone around the model is not drawn. In the export window, the finishing and roughing sheet says the zone's kind, which is changed from the panel. The manual, in both languages. Poisons `20.1f-5.py` 9 / 9 (V05, rotation around the piece origin, had escaped: the test now has the corner away from the origin). With it, the zones have all their slices; they go into `main` after review, with the v43 → v45 swap after the cutters."
     },
     "c3ea80f28de69989": {
       "ro": "Unealta Arc: arcul de cerc din trei clicuri",

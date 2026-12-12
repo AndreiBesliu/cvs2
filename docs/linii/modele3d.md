@@ -189,7 +189,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   fără document; otrăvurile 18 / 18. **20.1↑f-3 gata**: `zona` în document (v43 pe ramură, v45 la unire: `DE_LA_ZONA`
   în migrări, `CAMPURI_NOI_O[43]`, `schema: 43` în probe, rândul v43 din corpusul de aur), în lucrare
   (`src/cam/zonaOperatie.ts`) și nivelul din jur; otrăvurile 20 / 20. **20.1↑f-4 gata**: zona din panou (`src/model/zonaPanou.ts`, `CampuriFinisare.tsx`), cu manualul; otrăvurile
-  11 / 11. Urmează f-5: zona în fișa exportului și pe planșă. Capcană: dreptunghiul zonei e în sistemul piesei,
+  11 / 11. **20.1↑f-5 gata**: zona punctată pe planșă (`conturZonePeFoaie`) și nota din fișa exportului; otrăvurile
+  9 / 9. Zonele au toate feliile: intră după recenzie, cu v43 → v45 după frezele. Capcană: dreptunghiul zonei e în sistemul piesei,
   înaintea matricei rădăcinii (lucrarea o aplică).
   Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
   doilea își aduce `main` întâi.

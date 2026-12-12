@@ -20755,3 +20755,14 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
 - `src/model/zonaPanou.ts` (pur) și rândurile zonei în `CampuriFinisare.tsx`; manualul, în ambele limbi.
 - Probele: `zonaPanou.test.ts` (5), `zona.spec.ts` (G-code-ul în fâșie); otrăvurile `20.1f-4.py` 11 / 11. Proba din browser
   a găsit dreptunghiul implicit socotit după matricea rădăcinii (aplicată încă o dată de lucrare): reparat.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-5, zona pe planșă și în fișa exportului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Zonele: continuă cu 20.1↑f-5 pe `wip/20.1-modele3d`. Nu face încă schimbul v43 → v45. […] Raportează-mi fiecare felie gata, cu porțile verzi, ca să știu vârful.”
+
+**Started:** 12.12 14:40. **Completed:** 12.12.
+
+- `conturZonePeFoaie` (`src/model/zonaPanou.ts`, pur) și stratul punctat din `Editare.tsx`; nota `relief-zona` în
+  `FisaFinisare.tsx`; manualul, în ambele limbi.
+- Probele: `zonaPanou.test.ts` (+3), `zona.spec.ts` (stratul, lățimea lui, nota); otrăvurile `20.1f-5.py` 9 / 9 (V05 scăpase:
+  proba rotirii are acum colțul în afara originii).

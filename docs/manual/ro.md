@@ -1292,6 +1292,9 @@ plată nu încape (o vale mai îngustă decât ea), degroșarea lasă lemnul, ia
 margine** cât raza ei. **În jurul modelului** spune cât coboară freza unde nu e model: **până la podea** (ca până acum), **până la
 un nivel** sub față, pe care îl scrii, sau **nu coborî** deloc.
 
+Cu piesa aleasă, dreptunghiul și contururile zonei se văd punctate pe planșă (zona din jurul modelului nu se desenează: e
+silueta lui). În fereastra exportului, fișa operației spune ce zonă are; zona se schimbă din panou.
+
 Degroșarea și finisarea se fac înaintea tăieturilor pe contur, fiecare cu freza ei, degroșarea prima. Cu **Ordinea tăierii: A
 mea**, dacă muți finisarea înaintea degroșării aceluiași relief, exportul o spune printre avertismente: programul e bun, dar
 finisarea scoate tot lemnul cu freza ei, iar degroșarea taie aproape doar aer. În fereastra **Exportă G-code**, fiecare are rândul ei, la locul
