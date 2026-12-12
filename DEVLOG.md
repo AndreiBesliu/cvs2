@@ -20938,3 +20938,18 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
   la o urcare nouă), ajutoarele comune în `functions/test/ajutor-proiecte.ts`; vecinii, 43 / 43.
 - **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
 
+
+## 2026-12-13 — Felia 15.C↑e-3: proiectele în cont, fereastra „Proiectele” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+12.12, 22:15. **Completed:** 13.12, 00:05.
+
+- **Partea pură** (`src/app/proiectContCalcul.ts`): base64-ul părților, loturile urcării (cel mult 6 MiB pe cerere) și ale
+  coborârii (cel mult 1 000 de părți), asamblarea din părți, starea față de cont; scheletul `.cvs2` cu `resurseAfara`;
+  legătura cu contul în lista proiectelor (`cont`), cu judecata ei.
+- **În browser** (`src/app/proiectCont.ts`): „Salvează în cont” (scheletul și resursele lipsă din cont, peste versiunea
+  văzută) și „Adu aici” (scheletul, apoi resursele care nu sunt aici; proiectul nou, legat); cererile prin bucata contului.
+- **Fereastra**: butonul pe fiecare proiect, secțiunea „În cont”, starea pe cartonaș, întrebarea la versiunea mai nouă,
+  refuzurile pe înțeles; textele în ambele limbi; manualul, capitolul „Proiectele”.
+- **Probele:** 7 unitare; cap-coadă pe emulatoare, cu două browsere ale aceluiași cont și o imagine pe foaie; vecinii,
+  101 / 101. **Otrăvurile** (`test/otravuri/15.C-e3.py`): 20 / 20.

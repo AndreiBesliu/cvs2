@@ -14,7 +14,7 @@ import { parteTitlu } from './titluFila.ts';
 import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
 import {
   active, deGolit, esteNotaVersiune, esteProiectListat, idProiectNou, notaVersiune, noteDeSters, numeCurat, numeLiber, numeNou, randuriVersiuni, refaLista,
-  type NotaVersiune, type ProiectListat, type RandVersiune,
+  type LegaturaCont, type NotaVersiune, type ProiectListat, type RandVersiune,
 } from './proiecteLista.ts';
 
 const BAZA = 'cncvs2-proiecte-lista';
@@ -174,6 +174,27 @@ export async function tineMiniatura(id: string, doc: Document, indexFoaie: numbe
     const magazin = tx.objectStore(PROIECTE);
     const p: unknown = await cerere(magazin.get(id));
     if (esteProiectListat(p)) magazin.put({ ...p, foaie, miniatura: desen } satisfies ProiectListat);
+    await gata(tx);
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Leagă proiectul de cel din cont (ADR 0371 §1, felia 15.C↑e-3), după o salvare în cont sau o aducere de acolo; `null` îl
+ * dezleagă. Într-o singură tranzacție, ca o salvare sau o redenumire venite între timp să nu se piardă. Un proiect care nu
+ * e în listă rămâne neatins.
+ */
+export async function leagaDeCont(id: string, cont: LegaturaCont | null, idb: IDBFactory = indexedDB): Promise<void> {
+  const db = await deschide(idb);
+  try {
+    const tx = db.transaction(PROIECTE, 'readwrite');
+    const magazin = tx.objectStore(PROIECTE);
+    const p: unknown = await cerere(magazin.get(id));
+    if (esteProiectListat(p)) {
+      const { cont: _vechi, ...rest } = p;
+      magazin.put((cont === null ? rest : { ...rest, cont }) satisfies ProiectListat);
+    }
     await gata(tx);
   } finally {
     db.close();
