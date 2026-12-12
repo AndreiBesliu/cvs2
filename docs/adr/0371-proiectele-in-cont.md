@@ -221,3 +221,33 @@ Coșul din cont și curățarea de noapte: `sterge`, `readu`, `stergeDeTot` în 
 
 **Mărimea:** serverul (jobul nou) și eticheta lui în `/admin`; editorul și pornirea, neschimbate.
 
+
+## Implementarea (15.C↑e-3, 13.12.2026)
+
+Fereastra „Proiectele” cu proiectele din cont (§1–§3): partea pură în `src/app/proiectContCalcul.ts`, cea din browser în
+`src/app/proiectCont.ts` (adusă la cerere, cu fereastra), cererile prin bucata contului (`cheamaProiectele`, în
+`PanouCont.tsx`, peste `apeleazaProiectele` din `contEditor.ts`). Probele: `test/unit/proiecte.cont.test.ts` și, cap-coadă,
+`test/e2e-emulator/proiecte.emulator.spec.ts` (două browsere ale aceluiași cont, o imagine pe foaie).
+
+- **Scheletul** e arhiva `.cvs2` a versiunii cu `resurseAfara` (`scrieCvs2`): manifestul numește resursele (felul, amprenta,
+  mărimea și, la imagini, tipul și pixelii), dar octeții lor nu intră în arhivă; cititorul de azi le dă ca lipsă. Formatul
+  fișierului de pe disc nu se schimbă.
+- **„Salvează în cont”** (pe fiecare proiect, cu contul deschis): scheletul și resursele numite de document, fiecare o dată;
+  serverul spune ce lipsește, iar clientul trimite doar acelea, în părți de cel mult 4 MiB, câte cel mult 6 MiB pe cerere
+  (`planTrimite`). Un proiect nelegat merge ca proiect nou (`proiect: null`); unul legat, peste versiunea văzută.
+- **Legătura** cu proiectul din cont stă în înregistrarea proiectului din listă (`cont: { uid, id, versiune, rev }`), scrisă
+  într-o singură tranzacție (`leagaDeCont`), după o salvare sau o aducere; o copie („Duplică”) nu o ia, iar proiectul șters de
+  tot o pierde odată cu înregistrarea.
+- **Cartonașul** spune, din legătură, din lista contului și din ultima revizie de aici (`stareInCont`): la zi, aici mai nou,
+  acolo mai nou, amândouă, în coșul contului, scos din cont sau salvat în alt cont.
+- **Secțiunea „În cont”**: proiectele contului (fără cele din coș), cu versiunea, clipa și mărimea ultimei versiuni, spațiul
+  folosit și, fără `cloud`, nota că se pot doar aduce (iar „Salvează în cont” e oprit). **„Adu aici”** coboară scheletul,
+  apoi doar resursele care nu sunt în browser (o hartă de relief e aici doar cu toate dalele ei), le judecă amprenta, le pune
+  în bazele lor (`punResursele`, comună cu fișierul `.cvs2`) și adaugă proiectul în listă, legat.
+- **Versiunea mai nouă din cont**: salvarea nu scrie nimic și întreabă: „Scrie ca versiune nouă” (peste versiunea de acolo,
+  care rămâne în lista versiunilor din cont) sau „Adu-o pe cea din cont ca proiect nou”. Nimic nu se îmbină.
+- **Refuzurile** se spun pe înțeles: dreptul (fără `cloud`), plafonul (spațiul, proiectele, urcările pe oră), coșul,
+  legătura cu contul.
+
+Rămân, în feliile următoare: versiunile și coșul din cont în fereastră, plafonul în `/admin`, nota de confidențialitate
+(e-4); telefonul (e-5); salvarea singură (e-6).
