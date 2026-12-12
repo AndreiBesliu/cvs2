@@ -299,5 +299,7 @@ test('10.4↑z-3 (ADR 0332 §3): Măsoară, Shift + clic pe două forme: distan�
   await page.keyboard.press('Escape');
   await expect(cip).toHaveCount(0);
   await expect(page.getByTestId('masura-forme-linie')).toHaveCount(0);
+  // Primul Escape șterge doar distanța: unealta rămâne deschisă, pe Măsoară.
+  await expect(page.getByTestId('cote-bara')).toBeVisible();
   await expect(strat(page).locator('[data-cota]')).toHaveCount(0);
 });
