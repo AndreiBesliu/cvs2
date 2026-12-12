@@ -198,9 +198,10 @@ test('setările: doar owner-ul, întregi în margini, cu auditul; aceleași valo
   assert.deepEqual([ultimul?.['inainte'], ultimul?.['dupa']], [S1, S2]);
   // Celelalte câmpuri ale documentului (grația abonamentelor, `zileGratie`, ADR 0400) rămân: salvarea scrie doar setările ei.
   await db.doc('setari/conturi').update({ zileGratie: 3 });
-  await setari('own', { ...S2, zileOffline: 5, spatiuProiecteMb: 750 }, new Date(T0.getTime() + 2000));
+  // Doar spațiul schimbat e tot o schimbare: se scrie, cu auditul.
+  assert.equal((await setari('own', { ...S2, spatiuProiecteMb: 750 }, new Date(T0.getTime() + 2000))).schimbat, true);
   const dupa = (await db.doc('setari/conturi').get()).data() ?? {};
-  assert.deepEqual([dupa['zileOffline'], dupa['spatiuProiecteMb'], dupa['zileGratie']], [5, 750, 3]);
+  assert.deepEqual([dupa['zileOffline'], dupa['spatiuProiecteMb'], dupa['zileGratie']], [7, 750, 3]);
 });
 
 test('proiectele din cont ale unui cont, în fila Utilizatori: câte, octeții folosiți și spațiul; cu citirea conturilor; nimic scris', async () => {
