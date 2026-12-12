@@ -41,7 +41,7 @@ o('L01', L, "\n    && (o['cont'] === undefined || esteLegaturaCont(o['cont']));"
 o('L02', L, "numar(o['versiune'], 1)", "numar(o['versiune'], 0)", 'pur', 'versiunea 0 trece')
 
 # Fereastra, pe emulatoare.
-o('E01', B, '    vazuta: o.peste ?? leg?.versiune ?? 0,', '    vazuta: leg?.versiune ?? 0,', 'e2e', '„Scrie ca versiune nouă” întreabă din nou')
+o('E01', B, 'vazuta: o.peste ?? leg?.versiune ?? 0, schelet', 'vazuta: leg?.versiune ?? 0, schelet', 'e2e', '„Scrie ca versiune nouă” întreabă din nou')
 o('E02', B, "  return randuri.filter((r) => !aici.has(r.amprenta) && !(r.fel === 'dala' && daleAici.has(r.amprenta)));", '  return randuri.filter(() => false);', 'e2e',
   'resursele nu se aduc')
 o('E03', B, '  await punResursele(resurse);\n', '', 'e2e', 'resursele aduse nu se pun în baze')
