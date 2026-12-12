@@ -4583,6 +4583,50 @@ var Lego = (function (glob: typeof globalThis) {
     return { ok: true, nume: curataNume(f.nume), piese, sarite: f.piese.length - piese.length };
   }
 
+  // ---------------------------------------------------------------------------------------------- construcțiile omului (ADR 0346 §4, 3.Yd)
+  // O construcție a omului, pusă printre cele gata: o copie, în formatul fișierului de mai sus, fără câmpuri. Atelierul le ține
+  // în stocarea lui; aici stau regulile: cât de multe și cât de mari pot fi și cum se citesc din stocare.
+  const SABLOANE_MAX = 24, SABLOANE_OCTETI_MAX = 2 * 1024 * 1024;
+  type Sablon = { id: string; nume: string; fisier: string };
+  /** Câte caractere au fișierele șabloanelor, împreună. */
+  const octetiSabloane = (lista: readonly Sablon[]) => lista.reduce((t, s) => t + s.fisier.length, 0);
+  /** Construcția aleasă, ca șablon nou, la capătul listei (o listă nouă: cea primită nu se schimbă): fișierul ei
+   *  (`constructieInFisier`) și primul nume liber printre ale șabloanelor. Refuzul spune de ce: fără nume, fără piese, peste
+   *  `SABLOANE_MAX` șabloane sau peste `SABLOANE_OCTETI_MAX` caractere cu toatele. */
+  function sablonNou(lista: readonly Sablon[], nume: string, piese: readonly PiesaStocata[], idNou: () => string):
+    { ok: true; lista: Sablon[]; sablon: Sablon } | { ok: false; motiv: "nume" | "gol" | "multe" | "mare" } {
+    if (!curataNume(nume)) return { ok: false, motiv: "nume" };
+    if (!piese.length) return { ok: false, motiv: "gol" };
+    if (lista.length >= SABLOANE_MAX) return { ok: false, motiv: "multe" };
+    const numeNou = numeLiber(lista.map(s => s.nume), nume), fisier = constructieInFisier(numeNou, piese);
+    if (piese.length > FISIER_PIESE_MAX || octetiSabloane(lista) + fisier.length > SABLOANE_OCTETI_MAX) return { ok: false, motiv: "mare" };
+    const ids = new Set(lista.map(s => s.id));
+    let id = idNou();
+    while (ids.has(id)) id = idNou();
+    const sablon = { id, nume: numeNou, fisier };
+    return { ok: true, lista: [...lista, sablon], sablon };
+  }
+  /** Șabloanele din stocare, doar cele care se pot citi: un obiect cu `fisier` text, nevid, cel mult cât un fișier de
+   *  construcție, în ordine; un id lipsă, dublat, care nu e text sau mai lung de 64 de caractere primește unul nou, iar
+   *  numele, primul liber (fără nume: „Construcția”). Cel mult `SABLOANE_MAX`, cel mult `SABLOANE_OCTETI_MAX` caractere în tot:
+   *  de la primul care nu mai încape, restul rămân afară. Fișierul nu se citește aici (un șablon dintr-o versiune mai nouă
+   *  rămâne: „Fă construcția” spune de ce nu se face). */
+  function curataSabloane(x: unknown, idNou: () => string): Sablon[] {
+    const out: Sablon[] = [], ids = new Set<string>();
+    let octeti = 0;
+    for (const s of Array.isArray(x) ? x : []) {
+      if (!s || typeof s !== "object") continue;
+      const { id, nume, fisier } = s as Record<string, unknown>;
+      if (typeof fisier !== "string" || !fisier || fisier.length > FISIER_CONSTRUCTIE_MAX) continue;
+      if (out.length >= SABLOANE_MAX || octeti + fisier.length > SABLOANE_OCTETI_MAX) break;
+      let idBun = typeof id === "string" && id && id.length <= 64 && !ids.has(id) ? id : idNou();
+      while (ids.has(idBun)) idBun = idNou();
+      ids.add(idBun); octeti += fisier.length;
+      out.push({ id: idBun, nume: numeLiber(out.map(o => o.nume), curataNume(nume) || "Construcția"), fisier });
+    }
+    return out;
+  }
+
   // ---------------------------------------------------------------------------------------------- construcțiile gata (ADR 0284, 3.Ci)
   // Cinci construcții de pornire, făcute din parametri: șasiul cu patru roți, cutia de angrenaje, brațul de macara, barca cu
   // elice și ventilatorul (ADR 0341, felia 3.Cn). Prima piesă stă pe grilă (x = y = 0, ridicată cât să atingă masa cea mai de jos piesă); celelalte sunt prinse,
@@ -5047,6 +5091,7 @@ var Lego = (function (glob: typeof globalThis) {
     cheieDef, pieseConstructie, timpPrint, durataPrint, curataNume, numeLiber, nrLiber,
     // construcția ca fișier (ADR 0344, 3.Cx): piesele unui model citite din stocare sau din fișier, textul fișierului și citirea lui
     curataModel, constructieInFisier, constructieDinFisier, FISIER_CONSTRUCTIE_MAX, FISIER_PIESE_MAX,
+    sablonNou, curataSabloane, SABLOANE_MAX, SABLOANE_OCTETI_MAX,
     // construcțiile gata (ADR 0284, 3.Ci): felurile, rapoartele cutiei de angrenaje, roțile șasiului și construcția din parametri
     SABLOANE, rapoarte: Object.keys(RAPOARTE), rotiSasiu: ROTI_SASIU, constructieGata,
     rezumatPrinderi, perechiFeluri, axPentru, stiftPentru,

@@ -20661,6 +20661,42 @@ vigoare).
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”): „Pentru linia aranjamentelor, pornește o felie mică, pe recomandarea ta, cu cele două lucruri rămase
+deschise de la 28.1↑e: 1. pastilele Lipire și Grilă acoperă începutul riglei de sus (0–50 mm); 2. meniul de clic dreapta
+iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fontul lat.” **Started:** 12.12 08:46.
+**Completed:** 12.12 10:30.
+
+- **La pornire:** `main` verde (rapidul 48469474535, completul de noapte 48826060239); `wip/28.1e-zoom` adusă la `main`
+  `5f27aaf` (înainte rapidă: ramura era unită).
+- **Reprodus:** la 1280 × 720, zona liberă a Atelierului are 650 × 355 px; foaia potrivită (scara 1,53) își lipea rigla de
+  sus sub pastile; meniul, închis în zonă (stratul pânzei e sub panouri), avea 345 px pentru 515 px de rânduri: nimic nu-l
+  acoperea, dar cerea derulare.
+- **Hotărât cu recomandarea (spus în raport, scris în ADR 0250):** foaia ocolește pastilele (pe verticală sau pe
+  orizontală, felul cu foaia mai mare), nu pastilele mutate (în colțul de jos, din stânga, ar acoperi tot foaia și rigla din
+  stânga); zoomul din colțul de jos nu se ocolește; meniul pe `body`, peste panouri, nu un meniu mai scurt.
+- **Codul:** `src/canvas/potrivire.ts` (ocolirea, pură), `Panza.tsx` (grupurile citite din pagină, repotrivirea cât vederea
+  e cea automată), `aranjament.ts` și `aranjamentAtelier.ts` (`ocolit`), `App.tsx` (`data-ocolit-potrivirea`),
+  `Editare.tsx` (meniul prin portal, în pixelii ferestrei; tastele desenului și din meniu), `rigle.css`.
+- **Probele, întâi roșii:** `potrivire.ocolite.test.ts` (6, pe hârtie; 2 cădeau înainte), `atelier.potrivire.spec.ts` (13;
+  12 cădeau înainte, iar cea a Insulelor ține vederea neschimbată). Două probe vechi aduse la contractul nou:
+  `import.spec.ts` (meniul întreg în fereastră, nu în zonă; și tasta V din meniu, prinsă de ea) și `atelier.zoom.spec.ts`
+  (meniul deschis la stânga zoomului, ca să treacă tot peste el).
+- **Treceri:** (1) clicul dreapta pe telefon cădea pe insula uneltelor, după ce prima alegere schimba ce stă peste pânză:
+  punctele se caută din nou înaintea fiecărui clic; (2) tasta V apăsată în meniu nu mai schimba unealta (meniul plecase din
+  pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului; (3) completul de pe `a719795` a căzut la
+  `atelier.taiere.spec.ts:170`: tragerea pornea la (10, 10) mm, sub bara selecției de lângă cercul ales, care la scara din
+  CI ajungea peste punct (reprodus local cu ferestre de 1160–1240 px); proba pornește acum de deasupra formelor. Tot de aici,
+  un defect al feliei: observatorul pastilelor raporta la fiecare refacere (un document nou, o fereastră nouă), deci foaia se
+  potrivea din nou; acum doar o mărime nouă a pastilelor o mută (proba nouă, căzută pe codul de dinainte).
+- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 16 / 16 prinse (E10, comparația mărimilor; E03 mutată pe codul nou);
+  înainte 15 / 15 (6 unitare, 9 prin e2e); E09 de dinainte (meniul
+  deschis în pixelii pânzei) era echivalentă, fiindcă pânza stă în colțul ferestrei; înlocuită cu meniul sub aplicație.
+- **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
+  Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.
+
 ## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
@@ -20900,3 +20936,28 @@ recomandarea ta. Plafonul rămâne 2 000 000 până la cuvântul owner-ului. [�
   owner-ului; întrebarea: a) 2 M, b) 12 M (recomandat, cu condiția măsurii din browser), c) 20 M. Firul senderului (~400 de linii
   pe secundă la 115 200 baud), spus ca risc, nedecis aici.
 - Indexul ADR și nota liniei, la zi. Plafonul rămâne 2 000 000.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”. Pentru linia ta, asta înseamnă că faci cele trei corecturi mărunte la importul 3MF și OBJ găsite de
+recenzie, cum le-ai recomandat, cu proba întâi.”
+
+**Started:** 12.12 08:50. **Completed:** 12.12.
+
+- Un `p:path` spre partea principală ia obiectul din ea; textul refuzului 3MF pomenește unitatea; numerele doar zecimale și
+  finite (`numarZecimal`).
+- Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
+  rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Felia 3.Yd: construcțiile tale printre cele gata, „Salvează ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 14:25. **Completed:** 12.12 14:55.
+
+- **Motorul:** `sablonNou` și `curataSabloane` (cel mult 24 de șabloane, 2 MB împreună; stocarea citită cu îngăduință).
+- **Atelierul:** „Salvează ca șablon”, grupul „Ale mele” în „Felul”, „Fă construcția” și „Scoate din ale mele” (ro, en);
+  stocarea locală și în baza extensiei.
+- Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
+  `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.

@@ -510,6 +510,20 @@ Gata pe 07.12.2026, la cererea sesiunii principale, după recenzia lui 20.1↑e 
   fereastra „Vectori” cu OBJ și 3MF (unitatea, refuzurile, arhiva). Otrăvurile `test/otravuri/20.1e-2.py`: 15 / 15 prinse
   (G08 după proba aceluiași id în două părți), martorul scapă.
 
+## Implementarea (20.1↑e-3): mărunțișurile recenziei lui 20.1↑e-2
+
+Gata pe 12.12.2026, la „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de
+sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunțișuri):
+
+- **Un `p:path` spre chiar partea principală** (`/3D/3dmodel.model`) ia obiectul din ea, nu se mai refuză ca „parte care
+  lipsește”: arhiva spune calea părții principale, iar drumul aplicației și workerul o dau cititorului (`citeste3mf`, al
+  patrulea parametru); un ciclu prin calea ei e tot un ciclu.
+- **Textul refuzului 3MF** pomenește și o parte în altă unitate decât modelul (cititorul o refuză așa din 20.1↑e-2).
+- **Numerele sunt doar zecimale și finite** (`numarZecimal`, `src/model3d/retea.ts`): în vârfurile OBJ și 3MF și în
+  transformările 3MF, `0x10`, `0b11`, `0o7`, `1e999` refuză fișierul, pe care `Number` le primea.
+- **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
+  prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.

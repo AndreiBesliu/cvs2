@@ -16,10 +16,10 @@ CM = 'src/jobs/calculModel.ts'
 FV = 'src/app/FereastraVectori3D.tsx'
 
 o('G00', TM, "export const INSTANTE_MAXIME = 1_000_000;", "export const INSTANTE_MAXIME =  1_000_000;", 'unit', 'martorul: un spațiu (trebuie să scape)')
-o('G01', OB, "        if (!Number.isFinite(x)) return { ok: false, motiv: 'format' };", "", 'unit', 'un număr stricat al unui vârf OBJ trece (NaN, triunghi scos)')
+o('G01', OB, "        if (Number.isNaN(x)) return { ok: false, motiv: 'format' };", "", 'unit', 'un număr stricat al unui vârf OBJ trece (NaN, triunghi scos)')
 o('G02', TM, "      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return 'format';", "", 'unit',
   'un număr stricat al unui vârf 3MF trece')
-o('G03', TM, "  return s === undefined || s.trim() === '' ? Number.NaN : Number(s);", "  return Number(s);", 'unit', 'un atribut gol se citește 0')
+o('G03', TM, "  return numarZecimal(s?.trim() ?? '');", "  return Number(s);", 'unit', 'un atribut gol se citește 0')
 o('G04', TM, ".replace(/<!--[\\s\\S]*?(?:-->|$)/g, ' ')", "", 'unit', 'comentariile XML se citesc ca etichete')
 o('G05', TM, "    return id === undefined || m === undefined ? 'format' : { cale: p === undefined ? cale : caleParte(p), id, m };",
   "    return id === undefined || m === undefined ? 'format' : { cale, id, m };", 'unit', '`p:path` ignorat: obiectul luat din partea principală')
@@ -36,7 +36,7 @@ o('G12', CR, "  for (const [c, o] of dupa) if (c !== cale && c.endsWith('.model'
   'celelalte părți de model nu ajung la cititor')
 o('G13', CR, "  if (motiv === 'prea-mare') return triunghiuri === undefined ? 'import.model.refuz.prea-mare-fisier' : 'import.model.refuz.prea-mare';",
   "  if (motiv === 'prea-mare') return 'import.model.refuz.prea-mare';", 'unit', '„prea-mare” spune „0 triunghiuri”')
-o('G14', CM, "c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti) :", "c.format === '3mf' ? citeste3mf(c.fisier) :", 'e2e',
+o('G14', CM, "c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) :", "c.format === '3mf' ? citeste3mf(c.fisier) :", 'e2e',
   'workerul nu primește părțile (3MF-ul de producție se refuză)')
 o('G16', FV, "            {!cvd && !(gata && citit.unitate !== undefined) && (", "            {!cvd && (", 'e2e', 'unitatea unui 3MF se poate alege pe „Vectori”')
 

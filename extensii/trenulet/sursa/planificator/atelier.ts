@@ -2401,6 +2401,29 @@ var Atelier3D = (function () {
     sasiu: { lung: 8, lat: 6, roata: 30.4 }, angrenaje: { raport: "1:3", manivela: "da" }, macara: { inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 }, barca: { lung: 10, lat: 6, diametru: 32, palete: 3 },
     ventilator: { diametru: 40, palete: 7, urechi: 2 }, pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" },
     senile: { lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 } } };
+  // construcțiile omului printre cele gata (ADR 0346 §4, felia 3.Yd): copii, în formatul fișierului din ADR 0344, ținute în
+  // cheia lor (nu în starea atelierului: pot fi mari) și, unde e, în baza paginii. În „Felul”, un șablon e „mea:<id>”.
+  type Sablon = ReturnType<typeof Lego.curataSabloane>[number];
+  const CHEIE_SABLOANE = "atelier.sabloane.v1";
+  let sabloane: Sablon[] = [], cronSabloane: ReturnType<typeof setTimeout> | null = null;
+  /** Șablonul ales în „Felul”, dacă e unul al omului; unul care nu mai e întoarce „Felul” la prima construcție gata. */
+  function sablonAles(): Sablon | null {
+    if (!gata.fel.startsWith("mea:")) return null;
+    const s = sabloane.find(x => "mea:" + x.id === gata.fel);
+    if (!s) gata.fel = "sasiu";
+    return s ?? null;
+  }
+  function salveazaSabloane() {
+    const date = { v: 1, sabloane };
+    try { localStorage.setItem(CHEIE_SABLOANE, JSON.stringify(date)); } catch (e) { /* fara stocare locala */ }
+    const inDb = async () => {
+      if (!db) return;
+      try { await db.doc("atelier/sabloane").set({ ...date, actualizat: new Date().toISOString() }); } catch (e) { /* raman cele locale */ }
+    };
+    if (window.cvs2) { window.cvs2.amana("atelier-sabloane", inDb, 700); return; }
+    clearTimeout(cronSabloane!);
+    cronSabloane = setTimeout(inDb, 700);
+  }
   /** Câmpurile fiecărei construcții gata: [cheia, eticheta, minim, maxim] (numere întregi) sau [cheia, eticheta, alegerile];
    *  o alegere fără nume e un diametru, scris „Ø” și numărul, cu virgula limbii. */
   /** Cabina macaralelor (ADR 0346, felia 3.Yc): fixă sau pe o placă turnantă, rotită cu „rotire” (în sens invers acelor de
@@ -2432,6 +2455,15 @@ var Atelier3D = (function () {
   const cabina = (r: number) => tr`Cabina stă pe o placă turnantă, rotită cu ${r}°.`;
   /** Ce iese, pe hârtie: mărimile mecanismului, câte piese are și avertismentele motorului. */
   function infoGata(): string {
+    const mea = sablonAles();
+    if (mea) {
+      const r = citesteSablon(mea);
+      if (!r.ok) return `<p class="avert" id="at-cg-text">${motivFisier(r.motiv)}</p>`;
+      const n = r.piese.length, cate = n % 100 === 0 || n % 100 >= 20 ? tr`${n} de piese` : tr`${n} piese`;
+      return `<p class="mic" id="at-cg-text">${tr`O construcție a ta, cu ${cate}: se face cum ai salvat-o, fără câmpuri.`}</p>`
+        + (!r.sarite ? "" : `<p class="avert" data-avert-gata>${r.sarite === 1 ? tr("O piesă din ea nu se poate face aici și rămâne afară.")
+          : tr`${r.sarite % 100 === 0 || r.sarite % 100 >= 20 ? tr`${r.sarite} de` : String(r.sarite)} piese din ea nu se pot face aici și rămân afară.`}</p>`);
+    }
     const g = constructiaGata(), c = g.cote, n = g.piese.length;
     const piese = n % 100 === 0 || n % 100 >= 20 ? tr`${n} de piese` : tr`${n} piese`;
     const text = g.fel === "sasiu" ? tr`Între axe: ${fmt(c.ampatament!)} mm; între roțile de pe un ax: ${fmt(c.ecartament!)} mm.`
@@ -2451,6 +2483,8 @@ var Atelier3D = (function () {
   /** Construcția gata, ca o construcție nouă, după cele de acum: piesele completate ca în editor, fiecare cu id-ul ei, iar
    *  legăturile dintre ele, după id; numele șablonului (cu numărul următor, dacă e luat). */
   function faConstructiaGata() {
+    const mea = sablonAles();
+    if (mea) { faDinSablon(mea); return; }
     const g = constructiaGata();
     tineConstructia();
     const ids = g.piese.map(() => idNou());
@@ -2467,6 +2501,40 @@ var Atelier3D = (function () {
     if (!c.model.length) return;
     const nume = slug(numeC(c)) || "constructie";
     void salveazaFisier(nume + ".json", Lego.constructieInFisier(c.nume, c.model), "application/json");
+  }
+  /** Un șablon al omului, citit cu regulile unui fișier deschis (piesele pe care atelierul nu le poate face rămân afară). */
+  function citesteSablon(s: Sablon) {
+    Lego.seteaza(paramMotor());
+    return Lego.constructieDinFisier(s.fisier, idNou, def => corpSigur(def as Def) !== null);
+  }
+  /** „Fă construcția” pe un șablon al omului: o construcție nouă, după cele de acum, cu numele șablonului (luat: următorul). */
+  function faDinSablon(s: Sablon) {
+    const r = citesteSablon(s);
+    if (!r.ok) { toast(motivFisier(r.motiv)); return; }
+    tineConstructia();
+    const c: Constructie = { id: idNou(), nume: Lego.numeLiber(constructii.map(numeC), s.nume), nr: Lego.nrLiber(constructii.map(x => x.nr)), model: r.piese as unknown as InModel[] };
+    constructii.push(c); treciPe(c);
+    toast(tr`„${numeC(c)}” e în model.`);
+  }
+  /** „Salvează ca șablon” (ADR 0346 §4): construcția aleasă, printre cele gata, în „Ale mele”; oprit cât n-are piese. */
+  function salveazaSablonul() {
+    const c = tineConstructia(), r = Lego.sablonNou(sabloane, numeC(c), c.model, idNou);
+    if (!r.ok) {
+      toast(r.motiv === "multe" ? tr`Ai deja ${Lego.SABLOANE_MAX} de construcții în „Ale mele”: scoate una ca să pui alta.`
+        : r.motiv === "mare" ? tr("Construcțiile din „Ale mele” ar trece de 2 MB: scoate una ca să pui alta.")
+        : tr("Construcția n-are nicio piesă."));
+      return;
+    }
+    sabloane = r.lista; salveazaSabloane(); editorModel();
+    toast(tr`„${r.sablon.nume}” e la „Construcții gata”, în „Ale mele”.`);
+  }
+  /** „Scoate din ale mele”: șablonul ales pleacă (construcțiile făcute din el rămân); „Felul” se întoarce la prima. */
+  function scoateSablonul() {
+    const s = sablonAles();
+    if (!s) return;
+    sabloane = sabloane.filter(x => x !== s); gata.fel = "sasiu";
+    salveazaSabloane(); editorModel(); $("#at-cg-fel").focus();
+    toast(tr`„${s.nume}” nu mai e în „Ale mele”.`);
   }
   /** De ce nu s-a deschis un fișier, pe înțeles. */
   function motivFisier(m: "mare" | "json" | "format" | "versiune" | "gol" | "multe" | "nimic" | "citire"): string {
@@ -2810,6 +2878,7 @@ var Atelier3D = (function () {
           <button class="btn" type="button" id="at-c-sterge"${constructii.length < 2 ? " disabled" : ""}>Șterge construcția</button>
           <span class="mic" id="at-c-confirma" hidden>${tr("Sigur?")} <button class="btn" type="button" id="at-c-sterge-da">Da, șterge</button></span></div>
         <div class="at-rand"><button class="btn" type="button" id="at-c-salveaza"${model.length ? "" : " disabled"}>Salvează ca fișier</button>
+          <button class="btn" type="button" id="at-c-sablon"${model.length ? "" : " disabled"}>Salvează ca șablon</button>
           <button class="btn" type="button" id="at-c-deschide">Deschide un fișier…</button>
           <input type="file" id="at-c-fisier" accept=".json,application/json" hidden></div>
       </div>`;
@@ -2818,7 +2887,8 @@ var Atelier3D = (function () {
     // imediat după deschidere ar reface panoul strâns)
     const detVechi = document.getElementById("at-cg") as HTMLDetailsElement | null;
     if (detVechi) gata.deschis = detVechi.open;
-    const campuriGata = CAMPURI_GATA[gata.fel]!.map(c => {
+    const mea = sablonAles(), citit = mea ? citesteSablon(mea) : null;
+    const campuriGata = (mea ? [] : CAMPURI_GATA[gata.fel]!).map(c => {
       const v = gata.valori[gata.fel]![c[0]];
       if (c.length === 3) return `<label for="at-cg-${c[0]}">${c[1]}<select id="at-cg-${c[0]}" data-cg="${c[0]}">${c[2].map(([k, t]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${t || `Ø${fmt(+k)}`}</option>`).join("")}</select></label>`;
       // rotirea cabinei contează doar cu cabina rotitoare: altfel, câmpul e oprit (valoarea rămâne pentru când o pornești)
@@ -2827,12 +2897,14 @@ var Atelier3D = (function () {
     }).join("");
     const blocGata = `<details class="model-gata" id="at-cg"${gata.deschis ? " open" : ""}>
         <summary>Construcții gata</summary>
-        <p class="mic">Pornești de la o construcție făcută din piesele atelierului, cu mărimile tale: se deschide ca o construcție nouă, cu piesele prinse între ele.</p>
+        <p class="mic">Pornești de la o construcție făcută din piesele atelierului, cu mărimile tale: se deschide ca o construcție nouă, cu piesele prinse între ele. Construcțiile tale, puse aici cu „Salvează ca șablon”, sunt la „Ale mele”.</p>
         <div class="at-rand"><label class="mic" for="at-cg-fel">Felul</label>
-          <select id="at-cg-fel">${[["sasiu", "Șasiu cu patru roți"], ["angrenaje", "Cutie de angrenaje"], ["macara", "Braț de macara"], ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"], ["senile", "Macara pe șenile"]].map(([f, t]) => `<option value="${f}"${f === gata.fel ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+          <select id="at-cg-fel">${[["sasiu", "Șasiu cu patru roți"], ["angrenaje", "Cutie de angrenaje"], ["macara", "Braț de macara"], ["barca", "Barcă cu elice"], ["ventilator", "Ventilator"], ["pod", "Pod cu arce"], ["senile", "Macara pe șenile"]].map(([f, t]) => `<option value="${f}"${f === gata.fel ? " selected" : ""}>${t}</option>`).join("")}${sabloane.length ? `<optgroup label="${esc(tr("Ale mele"))}" data-ale-mele>${sabloane.map(x => `<option value="mea:${esc(x.id)}" translate="no"${"mea:" + x.id === gata.fel ? " selected" : ""}>${esc(x.nume)}</option>`).join("")}</optgroup>` : ""}</select></div>
         <div class="at-campuri" id="at-cg-campuri">${campuriGata}</div>
         <div id="at-cg-info" aria-live="polite">${gata.deschis ? infoGata() : ""}</div>
-        <div class="at-rand"><button class="btn" type="button" id="at-cg-fa">Fă construcția</button></div>
+        <div class="at-rand"><button class="btn" type="button" id="at-cg-fa"${citit && !citit.ok ? " disabled" : ""}>Fă construcția</button>${mea ? `
+          <button class="btn" type="button" id="at-cg-scoate">Scoate din ale mele</button>
+          <span class="mic" id="at-cg-scoate-confirma" hidden>${tr("Sigur?")} <button class="btn" type="button" id="at-cg-scoate-da">Da, scoate</button></span>` : ""}</div>
       </details>`;
     const randC = Lego.pieseConstructie(model.map(x => x.def)).map(r => ({ ...r, g: grameDef(r.def) * r.bucati }));
     const gC = randC.reduce((t, r) => t + r.g, 0), timpC = (g: number) => Lego.timpPrint(g, setari.debit);
@@ -2875,6 +2947,7 @@ var Atelier3D = (function () {
     // construcția ca fișier (ADR 0344, 3.Cx): câmpul fișierului se golește înainte de citire, ca același fișier să se poată
     // deschide din nou
     $("#at-c-salveaza").onclick = salveazaConstructia;
+    $("#at-c-sablon").onclick = salveazaSablonul;
     $("#at-c-deschide").onclick = () => $<HTMLInputElement>("#at-c-fisier").click();
     $<HTMLInputElement>("#at-c-fisier").onchange = ev => {
       const i = ev.target as HTMLInputElement, f = i.files && i.files[0];
@@ -2885,7 +2958,7 @@ var Atelier3D = (function () {
     detGata.ontoggle = () => { if (!detGata.isConnected) return; gata.deschis = detGata.open; if (gata.deschis) $("#at-cg-info").innerHTML = infoGata(); };
     $<HTMLSelectElement>("#at-cg-fel").onchange = ev => { gata.fel = (ev.target as HTMLSelectElement).value; editorModel(); $("#at-cg-fel").focus(); };
     $("#at-cg-campuri").onchange = ev => {
-      const el = ev.target as HTMLInputElement | HTMLSelectElement, k = el.dataset.cg, c = CAMPURI_GATA[gata.fel]!.find(x => x[0] === k);
+      const el = ev.target as HTMLInputElement | HTMLSelectElement, k = el.dataset.cg, c = CAMPURI_GATA[gata.fel]?.find(x => x[0] === k);
       if (!k || !c) return;
       if (c.length === 3) {
         gata.valori[gata.fel]![k] = el.value;
@@ -2905,6 +2978,10 @@ var Atelier3D = (function () {
       $("#at-cg-info").innerHTML = infoGata();
     };
     $("#at-cg-fa").onclick = faConstructiaGata;
+    if (mea) {
+      $("#at-cg-scoate").onclick = () => { $("#at-cg-scoate-confirma").hidden = false; };
+      $("#at-cg-scoate-da").onclick = scoateSablonul;
+    }
     const campNume = $<HTMLInputElement>("#at-c-nume");
     // numele se scrie la Enter sau la ieșirea din câmp (`change`); editorul se face din nou, deci focusul pleacă din câmp
     campNume.onchange = () => redenumesteConstructia(campNume.value);
@@ -3884,6 +3961,7 @@ var Atelier3D = (function () {
   async function init() {
     if (!window.Lego) return;
     try { incarca(JSON.parse(localStorage.getItem(CHEIE) || "null") || {}); } catch (e) { incarca({}); }
+    try { sabloane = Lego.curataSabloane((JSON.parse(localStorage.getItem(CHEIE_SABLOANE) || "null") || {}).sabloane, idNou); } catch (e) { sabloane = []; }
     // filele familiilor (ADR 0281), din tabelă, înaintea filelor proprii; una deschide ultima piesă aleasă în familie
     $("#at-tipuri").insertAdjacentHTML("afterbegin", FAMILII.map(([f, nume, piese]) =>
       `<button type="button" data-fila="${f}" aria-pressed="false">${nume} <span class="at-nr" aria-hidden="true">${piese.length}</span></button>`).join(""));
@@ -3945,6 +4023,11 @@ var Atelier3D = (function () {
       try {
         const d = await db.doc("atelier/curent").get();
         if (d.exists) { incarca(d.data()); marcheazaFile(); culori(); reglaje(); if (v3.ok) v3.mat.color.set(setari.culoare); if (vedere === "model") { if (pornit) { editorModel(); arataModel(); } } else { editor(); if (pornit) construiesteCurent(); } if (pornit) { randeazaLista(); butonModel(); } }
+      } catch (e) { /* raman cele locale */ }
+      // șabloanele omului (ADR 0346 §4), din baza paginii, dacă sunt acolo
+      try {
+        const ds = await db.doc("atelier/sabloane").get();
+        if (ds.exists) { sabloane = Lego.curataSabloane(ds.data().sabloane, idNou); if (pornit && vedere === "model") editorModel(); }
       } catch (e) { /* raman cele locale */ }
     }
   }

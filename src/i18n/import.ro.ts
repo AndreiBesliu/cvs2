@@ -525,7 +525,7 @@ export const roImport = {
   'import.model.grila': 'Câmpul: {nx} × {ny} celule de {celula} mm',
   'import.model.refuz.format': 'Fișierul nu e un STL: nici binar (mărimea nu se potrivește cu antetul), nici text (cu triunghiuri întregi).',
   'import.model.refuz.format-obj': 'Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat.',
-  'import.model.refuz.format-3mf': 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește.',
+  'import.model.refuz.format-3mf': 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește sau e în altă unitate decât modelul.',
   'import.model.refuz.prea-mare': 'Modelul are {n} triunghiuri: aplicația citește cel mult 5 000 000 (și 300 MB). Simplifică rețeaua în programul care a scris-o.',
   'import.model.refuz.prea-mare-fisier': 'Modelul e prea mare: aplicația citește cel mult 5 000 000 de triunghiuri, 300 MB și 1 000 000 de piese puse (componentele unui 3MF). Simplifică rețeaua în programul care a scris-o.',
   'import.model.refuz.fara-triunghiuri': 'Modelul n-are niciun triunghi cu arie: nimic de pus pe planșă.',
