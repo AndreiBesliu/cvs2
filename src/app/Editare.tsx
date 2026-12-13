@@ -1280,8 +1280,34 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const uita = (): void => { spatiu = false; };
     // Clicul dreapta pe pânză deschide meniul (ADR 0103): pe o formă neselectată, întâi o alege, ca un clic; pe gol, lasă
     // selecția. În vederea 3D, nu (acolo tragerea rotește placa).
+    // Shift + F10 și tasta Meniu (felia 28.1↑g, ADR 0250): același meniu, pe selecție (în mijlocul cutiei ei, ținut în zona
+    // liberă) sau, fără selecție, în mijlocul zonei libere; focusul pe primul rând. Dintr-un câmp, dintr-un dialog sau
+    // dintr-un meniu, tasta rămâne a lor. Meniul nativ pe care browserul îl cere după tastă (`contextmenu`) se oprește.
+    let dinTasta = 0;
+    const tastaMeniu = (e: KeyboardEvent): void => {
+      if (!((e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) || e.key === 'ContextMenu')) return;
+      const s = pentruCadru.current;
+      const a = document.activeElement;
+      if (!s.activ || s.vedere3d || e.defaultPrevented) return;
+      if (a instanceof HTMLElement && (a.isContentEditable || a.matches('input, textarea, select') || a.closest('dialog, [role="dialog"], [role="menu"]'))) return;
+      e.preventDefault();
+      dinTasta = performance.now();
+      const r = el.getBoundingClientRect(), z = p.zona.current?.getBoundingClientRect(), v = s.vedere;
+      const zx0 = z ? z.left - r.left : 0, zy0 = z ? z.top - r.top : 0;
+      const zx1 = z ? z.right - r.left : r.width, zy1 = z ? z.bottom - r.top : r.height;
+      const c = s.selectie.length > 0 ? s.cutie : null;
+      const x = c ? Math.min(zx1, Math.max(zx0, v.tx + ((c.minX + c.maxX) / 2) * v.scara)) : (zx0 + zx1) / 2;
+      const y = c ? Math.min(zy1, Math.max(zy0, v.ty - ((c.minY + c.maxY) / 2) * v.scara)) : (zy0 + zy1) / 2;
+      setMotivMeniu(null);
+      setMeniu({ x, y, ex: r.left + x, ey: r.top + y });
+    };
     const meniuContext = (e: MouseEvent): void => {
       const s = pentruCadru.current;
+      if (performance.now() - dinTasta < 1000) {
+        e.preventDefault();
+        dinTasta = 0;
+        return;
+      }
       if (e.target !== panza || s.vedere3d) return;
       e.preventDefault();
       const p = local(e), v = s.vedere;
@@ -1298,7 +1324,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     window.addEventListener('keyup', tasta, true);
     window.addEventListener('blur', uita);
     window.addEventListener('contextmenu', meniuContext, true);
+    window.addEventListener('keydown', tastaMeniu);
     return () => {
+      window.removeEventListener('keydown', tastaMeniu);
       window.removeEventListener('pointerdown', apasa, true);
       window.removeEventListener('pointermove', misca, true);
       window.removeEventListener('pointerup', elibereaza, true);

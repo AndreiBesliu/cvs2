@@ -3426,5 +3426,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Alt`, cât tragi un mâner (unealta Noduri) | desparte mânerele nodului; pe cele despărțite, le unește din nou |
 | `Esc` | anulează forma sau calea începută, lasă nodul ales, întoarce la Selecție, închide vederea 3D și ferestrele |
 | `F1` | manualul, la capitolul de acum |
+| `F6`, `Shift+F6` | trece prin zonele ecranului, înainte sau înapoi: meniul de sus, bara de sus, extensia ei, uneltele (în Atelier), desenul, butoanele de pe planșă (în Atelier), bara selecției, panourile, bara de jos; în Mașina, meniul și fereastra. Focusul stă pe primul buton al zonei; în desen, tastele editării merg din nou. O zonă care nu se vede se sare |
+| `Shift+F10`, tasta Meniu | meniul de clic dreapta, pe selecție (fără selecție, în mijlocul foii); săgețile trec între rânduri, Enter alege, Esc îl închide. Dintr-un câmp, tasta rămâne a câmpului |
 
 Pe Mac, `Ctrl` e `⌘`.
