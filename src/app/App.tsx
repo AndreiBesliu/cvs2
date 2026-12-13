@@ -315,7 +315,7 @@ function PePanza({ zona, eticheta, children }: { readonly zona: { readonly curre
     window.addEventListener('resize', masoara);
     return () => { o.disconnect(); window.removeEventListener('resize', masoara); };
   }, []);
-  return <div ref={el} className="pe-panza" role="toolbar" aria-label={eticheta} style={loc ?? { visibility: 'hidden' }}>{children}</div>;
+  return <div ref={el} className="pe-panza" role="toolbar" aria-label={eticheta} data-f6="panza" style={loc ?? { visibility: 'hidden' }}>{children}</div>;
 }
 
 export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
@@ -1281,6 +1281,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
 
   useEffect(() => {
     const tasta = (e: KeyboardEvent): void => {
+      // F6 și Shift + F6 (felia 28.1↑g): prin zonele aranjamentului, și dintr-un câmp; sub un dialog sau paletă, nu.
+      if (e.key === 'F6' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (modal || document.activeElement?.closest('dialog, [role="dialog"], [role="menu"]')) return;
+        e.preventDefault();
+        const ordine = aranjament.regiuni, inapoi = e.shiftKey;
+        void import('./regiuniF6.ts').then((m) => { m.mutaRegiunea(ordine, inapoi); }, (er: unknown) => { jurnal.adaugaLocala('promisiune', er); });
+        return;
+      }
       const id = actiuneaTastei(tastaApasata(e));
       if (!id) return;
       // Într-un câmp, tastele sunt ale câmpului; doar Ctrl+S salvează și de acolo (altfel browserul ar salva pagina).
@@ -1785,7 +1793,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         (ADR 0132), cu filele ferestrelor; fereastra Mașina acoperă Proiectarea, sub meniu.
       */}
       <div className="aplicatie" inert={modal} data-aranjament={aranjament.id} data-fereastra={fereastra} data-stanga={deschise('stanga')} data-dreapta={deschise('dreapta')}>
-        <header className="meniu-global" aria-label={t('meniu.global')}>
+        <header className="meniu-global" aria-label={t('meniu.global')} data-f6="meniu">
           <div className="marca">
             <h1>{t('app.titlu')}</h1>
             <span data-testid="instanta" className="instanta">{t('app.instanta', { nume: instanta })}</span>
@@ -1796,12 +1804,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           <div id="loc-anunt-imprimanta" className="loc-anunt-imprimanta" />
         </header>
         <div className="sus" inert={acoperita}>
-          <div className="insula bara" role="toolbar" aria-label={t('bara.actiuni')}>
+          <div className="insula bara" role="toolbar" aria-label={t('bara.actiuni')} data-f6="sus">
             {grupuri('sus')}
           </div>
           {/* Extensia barei (ADR 0053): un rând lipit dedesubt, cu secțiunile modulului editării (alinierea întâi). */}
-          <div className="insula extensie" id="loc-extensie" />
-          {aranjament.zone.unelte.length > 0 && <div className="insula unelte">{grupuri('unelte')}</div>}
+          <div className="insula extensie" id="loc-extensie" data-f6="extensie" />
+          {aranjament.zone.unelte.length > 0 && <div className="insula unelte" data-f6="unelte">{grupuri('unelte')}</div>}
         </div>
         {/* Fereastra de fișiere a importului: în afara barelor, ca importul să meargă din orice aranjament (și din paletă). */}
         <input ref={fisierImport} type="file" accept=".svg,image/svg+xml,.dxf,image/vnd.dxf,application/dxf,.pdf,application/pdf,.ai,.eps,application/postscript,.wmf,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp,.tif,.tiff,.stl,model/stl,.obj,model/obj,.3mf,model/3mf" multiple hidden data-camp="fisier-svg"
@@ -1907,7 +1915,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               (Duplică apăsat de la tastatură nu-l pierde).
             */}
             {selectieValida.length > 0 && aranjament.zone.selectie.length > 0 && !modDinExport && modImagine === null && (
-              <div key={String(modal)} className="insula" role="toolbar" aria-label={t('bara.selectie')}>
+              <div key={String(modal)} className="insula" role="toolbar" aria-label={t('bara.selectie')} data-f6="selectie">
                 {grupuri('selectie')}
               </div>
             )}
@@ -1915,15 +1923,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {selectieValida.length > 0 && traseu?.arata && !modDinExport && modImagine === null && <div id="loc-bara-traseu" />}
           </Panza>
         </div>
-        <div className="doc doc-stanga" inert={acoperita}>{aranjament.docuri.stanga.map(panou)}</div>
+        <div className="doc doc-stanga" inert={acoperita} data-f6="stanga">{aranjament.docuri.stanga.map(panou)}</div>
         <div className="zona-libera" ref={zona} aria-hidden="true" />
-        <div className="doc doc-dreapta" inert={acoperita}>{aranjament.docuri.dreapta.map(panou)}</div>
+        <div className="doc doc-dreapta" inert={acoperita} data-f6="dreapta">{aranjament.docuri.dreapta.map(panou)}</div>
         {/*
           Fereastra Mașina (ADR 0132 §4), sub meniu, peste Proiectare: montată la prima deschidere și ținută montată după
           aceea (ascunsă cât lucrezi în Proiectare), ca sesiunea, numele programului și formularele să rămână.
         */}
         {masinaMontata && (
-          <section className="fereastra-masina" aria-label={t('vedere.masina')} hidden={fereastra !== 'masina'}>
+          <section className="fereastra-masina" aria-label={t('vedere.masina')} hidden={fereastra !== 'masina'} data-f6="fereastra">
             {/* Cât bucata încă vine (un clic dat înaintea preîncărcării, o rețea lentă), fereastra spune asta, nu stă goală. */}
             <FereastraMasina ultimulExport={ultimulExport} lucrarePrimita={lucrarePrimita} simulare={config.ok && config.config.instanta !== 'live'}
               cerere={cerereMasina} onDeschide={() => { deschideFereastra('masina'); }} onModal={setModalMasina} />
@@ -1931,7 +1939,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         )}
         {/* Fereastra Imprimanta (ADR 0190), ca Mașina: sub meniu, peste Proiectare, montată la prima deschidere. */}
         {imprimantaMontata && (
-          <section className="fereastra-imprimanta" aria-label={t('vedere.imprimanta')} hidden={fereastra !== 'imprimanta'}>
+          <section className="fereastra-imprimanta" aria-label={t('vedere.imprimanta')} hidden={fereastra !== 'imprimanta'} data-f6="fereastra">
             <Suspense fallback={<p className="fereastra-mesaj" role="status" data-testid="imprimanta-incarca">{t('fereastra.imprimanta.incarca')}</p>}>
               <PanouImprimanta desen={desenImprimanta} versiuneDesen={`${doc.rev}|${selectieValida.join(',')}`} scrieInaltimi={scrieInaltimiImprimanta}
                 vizibila={fereastra === 'imprimanta'} onDeschide={() => { deschideFereastra('imprimanta'); }} easy3draw={deImprimat} />
@@ -1939,10 +1947,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           </section>
         )}
         {/* Fereastra extensiei deschise (ADR 0160 §A), ca Mașina: sub meniu, peste Proiectare; cadrul îl pune modulul extensiilor. */}
-        <section className="fereastra-extensie" id="loc-spatiu-extensie" aria-label={extensie?.nume}
+        <section className="fereastra-extensie" id="loc-spatiu-extensie" aria-label={extensie?.nume} data-f6="fereastra"
           hidden={fereastra !== FEREASTRA_EXTENSIE || extensie === null} />
         {/* Locul rândului tastelor (ADR 0240 §E.25), umplut de `Editare` cât unealta aleasă are taste. */}
-        <footer className="jos">{grupuri('jos')}<div className="loc-taste" id="loc-taste" /></footer>
+        <footer className="jos" data-f6="jos">{grupuri('jos')}<div className="loc-taste" id="loc-taste" /></footer>
       </div>
       {paleta && (
         <Suspense fallback={null}>

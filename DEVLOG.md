@@ -20822,6 +20822,32 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-13 — Felia 28.1↑g-2: clicul dreapta din prima secundă a paginii (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑g: „Roșii: cauza, reparația.” **Started:** 13.12, 02:00.
+**Completed:** 13.12, 02:30.
+
+- **Cauza:** completul 49047095462 a căzut la trei probe ale meniului de clic dreapta. Oprirea meniului nativ de după
+  Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0 la încărcare: clicul dreapta de după `page.reload()`,
+  în prima secundă, era înghițit. Reprodusă local (`import.spec.ts:541`).
+- **Reparația:** pornește de la −∞. Proba întâi (ceasul paginii ținut în prima secundă), căzută pe codul dinainte; probele
+  meniului de clic dreapta, 112 / 112 în Edge. Otrava M05, prinsă.
+
+## 2026-12-13 — Felia 28.1↑g: F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic dreapta (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a cerut pe 12.12 să pornească toate sesiunile cu recomandările lor […]
+Pornește din ideile lui 28.1↑ doar F6 prin zone și Shift+F10, adică doar tastatura […] Un singur commit raportat, cu porțile
+verzi.” **Started:** 13.12, 00:30. **Completed:** 13.12, 03:00.
+
+- **F6 / Shift + F6:** drumul în aranjament (`regiuni`; Insulele și Atelierul, fiecare cu ordinea lui), regiunile marcate cu
+  `data-f6`, „desenul” = focusul pe pagină; o zonă ascunsă, inertă sau fără butoane se sare; în Mașina, meniul și fereastra.
+  `verificaAranjament` cere orice zonă cu ceva în ea pe drum. Modulul (`src/app/regiuniF6.ts`) vine la prima apăsare.
+- **Shift + F10 și tasta Meniu:** meniul de clic dreapta în mijlocul selecției (fără ea, al zonei libere), cu focusul pe
+  primul rând activ; dintr-un câmp, dialog sau meniu, nu; meniul nativ cerut după tastă se oprește.
+- **Probele întâi:** 3 unitare, 4 e2e, căzute pe codul de dinainte; manualul în ambele limbi, cu proba lui.
+- **Mărimea:** pornirea +0,3 kB (116,8; cu ușa și cu Atelierul 123,7 / 125), totalul +1,1 kB (1 149,2 / 1 200).
+- **Otrăvurile** (`test/otravuri/28.1g.py`, într-o clonă): 20 / 20.
+
 ## 2026-12-12 — Felia 28.1↑f-3: zona liberă așezată înaintea clicului dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „Proba a mai căzut o dată, după raportul tău, în completul lui 3.Bc (49012904624

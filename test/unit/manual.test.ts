@@ -471,7 +471,8 @@ test('capitolul scurtăturilor are fiecare tastă a aplicației și a uneltelor,
       const u = USI.find((x) => x.id === `unealta.${unealta}`)!;
       assert.ok(text.includes(numeScurt(u.eticheta[m.limba]).toLocaleLowerCase(m.limba)), `${m.limba}: ${tasta} → ${unealta}`);
     }
-    for (const t of ['Shift+H', 'Shift+V', 'F1', 'Esc']) assert.ok(c.text.includes(`\`${t}\``), `${m.limba}: ${t}`);
+    // F6, Shift + F6 și Shift + F10 (felia 28.1↑g): zonele aranjamentului și meniul de clic dreapta din tastatură.
+    for (const t of ['Shift+H', 'Shift+V', 'F1', 'Esc', 'F6', 'Shift+F6', 'Shift+F10']) assert.ok(c.text.includes(`\`${t}\``), `${m.limba}: ${t}`);
   }
 });
 

@@ -6,6 +6,18 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
+**STAREA, 13.12: 28.1↑g GATA pe `wip/28.1e-zoom` (F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic
+dreapta; ADR 0250, „Implementarea”, 28.1↑g), raportată, neunită; 28.1↑f, f-2 și f-3 UNITE în `main`.**
+- **Capcane văzute în 28.1↑g:**
+  - drumul lui F6 stă în aranjament (`regiuni`); o regiune nouă a carcasei primește `data-f6` și locul ei în `REGIUNI`, iar
+    `verificaAranjament` cere orice zonă cu grupuri pe drum;
+  - modulul lui F6 vine la prima apăsare (pornirea era la 123,5 / 125 cu ușa și Atelierul): o probă așteaptă mutarea
+    focusului după tastă (`pas` în `taste.zone.spec.ts`), nu o citește imediat;
+  - meniul de clic dreapta se deschide cu focusul pe primul rând ACTIV (Grupează e oprit cu o singură formă);
+  - un meniu înalt urcă până încape în fereastră: poziția lui pe verticală se judecă după aceeași regulă;
+  - un „de când” ținut cu `performance.now()` pornește de la −∞, nu de la 0: ceasul începe de la 0 la încărcare, deci un 0
+    înghițea orice clic dreapta din prima secundă (completul 49047095462, după `page.reload()`; reparat în 28.1↑g-2).
+
 **STAREA, 12.12: 28.1↑f GATA pe `wip/28.1e-zoom`, raportată, neunită; 28.1↑e UNITĂ în `main` (`42d601fe`).** Felia 28.1↑f:
 foaia potrivită ocolește Lipire și Grilă (`ocolit` pe grup, `vedereaPotrivita` cu grupurile), meniul de clic dreapta pe
 `body`, peste panouri (ADR 0250, „Implementarea”, 28.1↑f).
@@ -22,7 +34,7 @@ foaia potrivită ocolește Lipire și Grilă (`ocolit` pe grup, `vedereaPotrivit
     primit `contextmenu` (28.1↑f-2, după o cădere din CI nereprodusă local); zona o măsoară el, după ce s-a așezat (`zonaAsezata`): pe telefon, zona se
     micșorează la ~230 ms după o selecție nouă, cât apare bara selecției (28.1↑f-3).
 - **Rămas, la cuvântul owner-ului:** zoomul din colțul de jos se poate ocoli și el (foaia mai mică); restul ideilor lui
-  28.1↑ (F6, zona „mesaj”, Shift + F10…), comutatorul Ghidajele, insula zoomului a Insulelor (28.5↑).
+  28.1↑ (zona „mesaj”…; F6 și Shift + F10 sunt făcute în 28.1↑g), comutatorul Ghidajele, insula zoomului a Insulelor (28.5↑).
 
 **STAREA, 05.12: 28.1↑e GATA pe `wip/28.1e-zoom` (prima felie a liniei în cloud), raportată, neunită.** Felia zoomului:
 zona `panza` a aranjamentului, controlul `ajutoare`, Lipire și Grilă cu nume pe planșă, +, − de 64 × 56 px și „Arată toată
@@ -44,7 +56,7 @@ foaia” în Atelier, acțiunile `vedere.mareste` / `vedere.micsoreaza`, două d
   - fiecare ascultător de pe fereastră al unei unelte care ține o tragere ascultă și `pointercancel` (recenzia
     47508029922 a găsit Cote fără el).
 - **Rămas, la cuvântul owner-ului:** comutatorul Ghidajele din schiță (azi ghidajele nu se pot ascunde: funcție nouă);
-  insula zoomului a Insulelor (28.5↑); restul ideilor lui 28.1↑ (F6, zona „mesaj”, Shift + F10…).
+  insula zoomului a Insulelor (28.5↑); restul ideilor lui 28.1↑ (zona „mesaj”…; F6 și Shift + F10, în 28.1↑g).
 - **Lucrul în cloud:** porțile întregi în CI (`gh workflow run complet.yml --ref wip/28.1e-zoom`), otrăvurile într-o clonă
   cu `node_modules` legat simbolic, baza de mărime măsurată într-un worktree al lui `origin/main`.
 
