@@ -225,3 +225,93 @@ test('două browsere ale aceluiași cont: salvarea în cont, aducerea cu imagine
   await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '3');
   expect(await fisiereInCont(uid)).toBe(4);
 });
+
+test('versiunile și coșul din cont: o versiune veche adusă nelegată, ștergerea, readucerea, ștergerea de tot și salvarea din nou', async ({ page }) => {
+  // Emulatoarele și câteva urcări și aduceri: mai mult decât limita obișnuită a unei probe.
+  test.setTimeout(120_000);
+  const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  await adauga(page, 'dreptunghi');
+  await expect.poll(() => textTinut(page)).toContain('"piese":[{');
+  // Versiunea 1, cu un dreptunghi; versiunea 2, cu un cerc în plus.
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 1.', LENT);
+  await fereastra(page).locator('[data-buton="inchide"]').click();
+  await fereastra(page).waitFor({ state: 'hidden' });
+  await adauga(page, 'cerc');
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(2);
+  await deschideFereastra(page);
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'aici-mai-nou', LENT);
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 2.', LENT);
+  expect(await fisiereInCont(uid)).toBe(2);
+
+  // Lista versiunilor din cont: cea mai nouă întâi, fără buton; versiunea 1 vine ca proiect nou, nelegat.
+  const randCont = dinCont(page).locator('[data-proiect-cont]');
+  const idCont = await randCont.getAttribute('data-proiect-cont');
+  expect(idCont).toMatch(/^[A-Za-z0-9]{8,}$/);
+  await randCont.locator('[data-buton="versiuni-cont"]').click();
+  await expect(randCont.locator('[data-buton="versiuni-cont"]')).toHaveAttribute('aria-expanded', 'true');
+  const versiuni = randCont.getByTestId('proiecte-cont-versiuni').locator('[data-versiune-cont]');
+  await expect(versiuni).toHaveCount(2);
+  await expect(versiuni.nth(0)).toHaveAttribute('data-versiune-cont', '2');
+  await expect(versiuni.nth(0)).toContainText('cea de acum');
+  await expect(versiuni.nth(0).locator('[data-buton="adu-versiunea"]')).toHaveCount(0);
+  await versiuni.nth(1).locator('[data-buton="adu-versiunea"]').click();
+  await expect(stare(page)).toHaveText('Versiunea 1 a lui „Proiect 1” e acum proiectul „Proiect 1 (versiunea 1 din cont)”, nelegat de cont.', LENT);
+  await expect(carton(page, 'Proiect 1 (versiunea 1 din cont)')).toHaveCount(1);
+  await expect(carton(page, 'Proiect 1 (versiunea 1 din cont)').locator('[data-cont-stare]')).toHaveCount(0);
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'la-zi');
+  // Deschis, are doar dreptunghiul versiunii 1.
+  await carton(page, 'Proiect 1 (versiunea 1 din cont)').locator('[data-buton="deschide"]').click();
+  await expect(page).toHaveTitle('Proiect 1 (versiunea 1 din cont) · CNC Vector Studio');
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(1);
+
+  // „Șterge din cont”: proiectul trece în coșul contului; cel din browser rămâne, iar salvarea în cont e refuzată.
+  await deschideFereastra(page);
+  await expect(dinCont(page).locator('[data-proiect-cont]')).toHaveCount(1, LENT);
+  await dinCont(page).locator('[data-proiect-cont] [data-buton="sterge-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în coșul contului: se poate readuce 30 de zile.', LENT);
+  await expect(dinCont(page).locator('[data-proiect-cont]')).toHaveCount(0);
+  await expect(dinCont(page).locator('[data-cont-gol]')).toBeVisible();
+  const cos = dinCont(page).getByTestId('proiecte-cont-cos');
+  await expect(cos.locator('summary')).toHaveText('Coșul contului (1)');
+  await cos.locator('summary').click();
+  await expect(cos.locator('[data-proiect-cont-sters] .proiect-cand')).toHaveText('Se mai poate readuce 30 de zile');
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'in-cos');
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(fereastra(page).locator('.proiecte-eroare').first()).toHaveText('„Proiect 1” e în coșul contului, deci nu se poate salva acolo.', LENT);
+
+  // „Readu”: înapoi în cont, la zi.
+  await cos.locator('[data-buton="readu-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e din nou în cont.', LENT);
+  await expect(cos).toHaveCount(0);
+  await expect(dinCont(page).locator('[data-proiect-cont]')).toHaveCount(1);
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'la-zi');
+
+  // Șters din nou, apoi de tot, după întrebare (o dată „Renunță”).
+  await dinCont(page).locator('[data-proiect-cont] [data-buton="sterge-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în coșul contului: se poate readuce 30 de zile.', LENT);
+  await cos.locator('summary').click();
+  await cos.locator('[data-buton="sterge-de-tot-cont"]').click();
+  await expect(cos.locator('[data-intrebare]')).toContainText('Ștergi de tot „Proiect 1” din cont');
+  await cos.locator('[data-buton="nu-sterge-cont"]').click();
+  await expect(cos.locator('[data-intrebare]')).toHaveCount(0);
+  await cos.locator('[data-buton="sterge-de-tot-cont"]').click();
+  await cos.locator('[data-buton="da-sterge-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” nu mai e în cont. Spațiul lui se întoarce la curățarea de noapte.', LENT);
+  await expect(cos).toHaveCount(0);
+  await expect(dinCont(page).locator('[data-cont-gol]')).toBeVisible();
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'lipsa');
+
+  // Salvat din nou, e iar în cont, ca versiunea 1, cu același id. Scheletele celor două versiuni șterse rămân până la
+  // curățarea de noapte; al versiunii noi e un fișier nou (alte date în manifest).
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 1.', LENT);
+  await expect(carton(page, 'Proiect 1').locator('[data-cont-stare]')).toHaveAttribute('data-cont-stare', 'la-zi');
+  await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '1');
+  await expect(dinCont(page).locator('[data-proiect-cont]')).toHaveAttribute('data-proiect-cont', idCont ?? '');
+  expect(await fisiereInCont(uid)).toBe(3);
+});

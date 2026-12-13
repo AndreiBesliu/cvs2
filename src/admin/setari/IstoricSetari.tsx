@@ -15,6 +15,7 @@ function textSchimbare(s: Schimbare): string {
   switch (s.fel) {
     case 'offline':
     case 'tichete':
+    case 'spatiu':
     case 'lot':
     case 'evenimente':
     case 'sume':

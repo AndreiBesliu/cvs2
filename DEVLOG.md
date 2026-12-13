@@ -20822,6 +20822,21 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-12 — Felia 28.1↑f-3: zona liberă așezată înaintea clicului dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Proba a mai căzut o dată, după raportul tău, în completul lui 3.Bc (49012904624
+[…]). […] Felia: 28.1↑f-3, proba întâi, un singur commit raportat, cu porțile verzi.” **Started:** 12.12, 20:00.
+**Completed:** 12.12, 20:40.
+
+- **Cauza:** pe telefon, la ~230 ms după o selecție nouă, zona liberă se micșorează cu ~60 px (274,6 → 214,8), cât rulează
+  animația `apare` a barei selecției. Proba măsura zona chiar după `adauga`: un punct ales pe pânză din zona veche ajungea, la
+  clic, sub bara de unelte sau sub un buton (sonda: 46 din 166 de puncte nu mai erau pe pânză după o secundă). Panoul listei,
+  deschis de la pornire, nu acoperă pânza.
+- **Proba întâi:** „aceeași zonă la alegerea punctului și la clic”, căzută determinist pe codul de dinainte.
+- **Reparația, doar în probe:** `zonaAsezata` (animațiile, apoi două măsurători egale la două cadre), folosită de
+  `clicDreaptaPePanza`, care întoarce zona. Edge 42 / 42, Chromium 42 / 42.
+- **Otrăvurile** (`test/otravuri/28.1f-3.py`, într-o clonă): 2 / 2 prinse.
+
 ## 2026-12-12 — Felia 28.1↑f-2: clicul dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „o probă a lui 28.1↑f a căzut în completul stivei de deasupra (unirea 213, rularea
@@ -20983,3 +20998,19 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
   proba de fum bună), 221–222 (15.C↑e-1 și e-2; `9173fe76`), 223 (15.C↑e-3), pe porțile verzi.
 - **Proba filei Azi** de pe emulatoare număra 5 joburi; cu `curataProiectele` sunt 6 (reparată în `0ee9b96f`).
 - **Recenziile** rămân datorate (limita contului API).
+
+## 2026-12-13 — Felia 15.C↑e-4: versiunile și coșul din cont, spațiul în `/admin` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 00:15. **Completed:** 13.12, 02:00.
+
+- **Fereastra „Proiectele”**: pe un proiect din cont, „Versiunile (N)” (o versiune mai veche vine ca proiect nou, nelegat)
+  și „Șterge din cont”; „Coșul contului”, cu zilele rămase, „Readu” și „Șterge de tot…”, după întrebare; un proiect legat,
+  șters de tot din cont, se salvează din nou ca versiunea 1, sub același id.
+- **`/admin`**: „Spațiul proiectelor din cont (MB)” în Setări, cu setările conturilor (validarea, auditul, istoricul);
+  salvarea lor unește câmpurile (rescria documentul și ar fi șters `zileGratie`, grația abonamentelor); în Utilizatori,
+  câte proiecte are contul ales în cont și spațiul folosit (`administreazaConturile`, acțiunea `proiecte`).
+- **Nota de confidențialitate**: proiectele din cont, spațiul și coșul de 30 de zile. Manualul, capitolul „Proiectele”.
+- **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor); pe emulatoare (setările,
+  proiectele unui cont); cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota).
+  **Otrăvurile** (`test/otravuri/15.C-e4.py`): 21 / 21.

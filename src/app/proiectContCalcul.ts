@@ -5,8 +5,8 @@
  * cererile sunt ale apelantului (`proiectCont.ts`).
  */
 import {
-  CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, partiFisier, type FisierProiect, type ParteCeruta, type ParteTrimisa,
-  type ProiectInCont,
+  CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, partiFisier, ZILE_COS_CONT, type FisierProiect, type ParteCeruta,
+  type ParteTrimisa, type ProiectInCont,
 } from '../../shared/proiecteCont.ts';
 import type { LegaturaCont } from './proiecteLista.ts';
 
@@ -126,3 +126,11 @@ export function stareInCont(leg: LegaturaCont | undefined, uid: string | null, u
   const contNou = inCont.versiune > leg.versiune, aiciNou = ultimaRev !== null && ultimaRev > leg.rev;
   return contNou && aiciNou ? 'ambele' : contNou ? 'cont-mai-nou' : aiciNou ? 'aici-mai-nou' : 'la-zi';
 }
+
+const ZI_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Câte zile întregi se mai poate readuce un proiect din coșul contului (felia 15.C↑e-4): `ZILE_COS_CONT` de la ștergere,
+ * rotunjite în sus, cel puțin 0 (atunci pleacă la curățarea de noapte).
+ */
+export const zileRamaseCont = (stersLa: number, acum: number): number => Math.max(0, Math.ceil((stersLa + ZILE_COS_CONT * ZI_MS - acum) / ZI_MS));

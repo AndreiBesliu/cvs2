@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { ZILE_PROBA, zileRamase, type Plan } from '../../../shared/conturi.ts';
 import { COLECTIE_CONTURI, MARGINI_PROBA, type SchimbarePlan } from '../../../shared/conturiPlan.ts';
-import { planulContului, type Conexiune } from '../../cloud/conexiune.ts';
+import { planulContului, proiecteleContului, type Conexiune } from '../../cloud/conexiune.ts';
 import { t } from '../../i18n/t.ts';
 import type { Limba } from '../../i18n/tipuri.ts';
 import { useLimba } from '../../ui/useLimba.ts';
@@ -212,6 +212,7 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, poate
         {c.personal ? ` · ${t('admin.util.personal-tinut', { plan: c.plan ? t(`admin.util.plan.${c.plan}`) : '?' })}` : ''}
       </p>
       <AbonamentCont con={con} c={c} acum={acum} limba={limba} poateReduceri={poateReduceri} faraAppCheck={faraAppCheck} dupa={reciteste} />
+      <ProiecteCont key={c.uid} con={con} uid={c.uid} limba={limba} />
       {poateAdministra ? (
         <>
           <h4>{t('admin.util.schimba')}</h4>
@@ -223,6 +224,27 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, poate
       {activitate ? <Activitatea con={con} uid={c.uid} nume={activitate} limba={limba} /> : null}
       {poateAdministra ? <Disocierea con={con} uid={c.uid} disociatLa={c.disociatLa} limba={limba} faraAppCheck={faraAppCheck} dupa={reciteste} /> : null}
     </section>
+  );
+}
+
+/**
+ * Proiectele din cont ale contului ales (ADR 0371 §4, felia 15.C↑e-4): câte, spațiul folosit din cel al contului; citite prin
+ * server (`sincron/proiecte` e închis clientului), la alegerea contului.
+ */
+function ProiecteCont({ con, uid, limba }: { readonly con: Conexiune; readonly uid: string; readonly limba: Limba }): ReactElement {
+  const [r, setR] = useState<{ readonly proiecte: number; readonly folosit: number; readonly spatiu: number } | { readonly motiv: string } | null>(null);
+  useEffect(() => {
+    let viu = true;
+    proiecteleContului(con, uid).then((x) => { if (viu) setR(x); }, (e: unknown) => { if (viu) setR({ motiv: motivDin(e) }); });
+    return () => { viu = false; };
+  }, [con, uid]);
+  const mb = (o: number): string => new Intl.NumberFormat(limba, { maximumFractionDigits: 1 }).format(o / (1024 * 1024));
+  if (r === null) return <p className="admin-slab" data-util="proiecte-se-citeste">{t('admin.util.proiecte.se-citeste')}</p>;
+  if ('motiv' in r) return <p className="admin-eroare" data-util="proiecte-eroare">{t('admin.util.proiecte.citire', { motiv: r.motiv })}</p>;
+  return (
+    <p className="admin-slab" data-util="proiecte" data-proiecte={r.proiecte} data-folosit={r.folosit}>
+      {t('admin.util.proiecte', { n: r.proiecte, folosit: mb(r.folosit), spatiu: mb(r.spatiu) })}
+    </p>
   );
 }
 
