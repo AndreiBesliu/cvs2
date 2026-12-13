@@ -21011,3 +21011,16 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Reparația, după completul unirii 226:** citirea titlului filei, desprinsă de `catch` (`void`), pleca la raportor
   fără IndexedDB (`raportor.spec.ts`); acum titlul și legătura stau într-un `Promise.all` cu `catch`. Otrăvurile
   `15.C-e5b.py`: 2 / 2.
+
+## 2026-12-13 — Sesiunea principală: unirile 224–226 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate” și „mergem cu recomandarile tale si la cele vechi” (owner-ul, 12.12).
+**Started:** 13.12, 01:35. **Completed:** 13.12, 03:30.
+
+- **În `main`:** 224 (28.1↑f-3, linia aranjamentelor, doar probe) și 225 (15.C↑e-4; `b796b8ab`, completul stivei
+  49040898448 verde), pe test, proba de fum bună; 226 (15.C↑e-5), pe completul ei, refăcută: primul complet a căzut la
+  `raportor.spec.ts` (citirea titlului filei, desprinsă de `catch` în felie, pleca la raportor fără IndexedDB),
+  reparată pe ramura feliei, cu proba roșie întâi și otrăvurile `15.C-e5b.py` 2 / 2.
+- **Linia aranjamentelor** a primit cuvântul pentru F6 și Shift+F10 (doar tastatura), din recomandarea ei.
+- **Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB**: o felie care adaugă în pornire își face întâi loc.
+- **Recenziile** rămân datorate (limita contului API, până pe 01.01.2027 dacă owner-ul n-o ridică).
