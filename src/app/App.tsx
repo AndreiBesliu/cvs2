@@ -2038,6 +2038,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+          config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }}
           focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null} />
       )}

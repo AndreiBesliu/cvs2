@@ -6,6 +6,7 @@
  * Lista e doar un catalog: versiunile proiectelor stau în `cncvs2-proiecte` (`proiectLocal.ts`), iar dacă lista lipsește
  * ori e stricată se reface din cheile lor (`refaLista`).
  */
+import { esteIdProiect as esteIdCont } from '../../shared/proiecteCont.ts';
 import { esteIdProiect } from './proiectFila.ts';
 
 /** Numele unui proiect are cel mult atâtea caractere (numărate ca semne, nu ca unități UTF-16). */
@@ -41,6 +42,22 @@ export interface ProiectListat {
   /** Foaia activă, pe scurt, și desenul ei (ADR 0370 §1), de la ultima salvare văzută; lipsă până atunci. */
   readonly foaie?: FoaiePeScurt | undefined;
   readonly miniatura?: string | undefined;
+  /**
+   * Legătura cu proiectul din cont (ADR 0371 §1, felia 15.C↑e-3), de la ultima salvare în cont sau aducere de acolo; lipsă:
+   * proiectul e doar în browser. O copie (`duplica`) nu o ia.
+   */
+  readonly cont?: LegaturaCont | undefined;
+}
+
+/**
+ * Legătura unui proiect din browser cu cel din cont: contul (uid-ul), id-ul proiectului acolo, versiunea din cont văzută la
+ * ultima salvare sau aducere și revizia de aici scrisă atunci (cartonașul spune, din ele, cine e mai nou).
+ */
+export interface LegaturaCont {
+  readonly uid: string;
+  readonly id: string;
+  readonly versiune: number;
+  readonly rev: number;
 }
 
 /** Un proiect șters se poate readuce atâtea zile; apoi pleacă de tot, cu versiunile lui. */
@@ -101,6 +118,12 @@ const data = (x: unknown): boolean => x === null || (typeof x === 'number' && Nu
 const pozitiv = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x > 0;
 const numar = (x: unknown, minim: number): boolean => typeof x === 'number' && Number.isInteger(x) && x >= minim;
 
+function esteLegaturaCont(x: unknown): x is LegaturaCont {
+  if (typeof x !== 'object' || x === null) return false;
+  const o = x as Record<string, unknown>;
+  return typeof o['uid'] === 'string' && o['uid'] !== '' && o['uid'].length <= 128 && esteIdCont(o['id']) && numar(o['versiune'], 1) && numar(o['rev'], 0);
+}
+
 function esteFoaiePeScurt(x: unknown): x is FoaiePeScurt {
   if (typeof x !== 'object' || x === null) return false;
   const o = x as Record<string, unknown>;
@@ -115,7 +138,8 @@ export function esteProiectListat(x: unknown): x is ProiectListat {
   return esteIdProiect(o['id']) && typeof o['nume'] === 'string' && numeCurat(o['nume']) === o['nume'] && data(o['creat']) && data(o['schimbat'])
     && (o['sters'] === undefined || (typeof o['sters'] === 'number' && Number.isFinite(o['sters'])))
     && (o['foaie'] === undefined || esteFoaiePeScurt(o['foaie']))
-    && (o['miniatura'] === undefined || (typeof o['miniatura'] === 'string' && o['miniatura'] !== '' && o['miniatura'].length <= MINIATURA_MAXIMA));
+    && (o['miniatura'] === undefined || (typeof o['miniatura'] === 'string' && o['miniatura'] !== '' && o['miniatura'].length <= MINIATURA_MAXIMA))
+    && (o['cont'] === undefined || esteLegaturaCont(o['cont']));
 }
 
 /**

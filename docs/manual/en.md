@@ -3290,6 +3290,29 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
   “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
   written before the app kept these notes shows only its number.
+- **Projects in your account.** With your account open, the window has the **In my account** section: the projects saved
+  there, with the version and size of each, and the space used out of the account's. Nothing syncs by itself.
+  - **Save to account**, on a project, uploads its current state as a new version of the project in your account (the
+    first time, a new project there). It uploads the document with the card's drawing and only the images, reliefs and 3D
+    models the account doesn't have yet: a relief used by several projects is uploaded once. The account keeps the last
+    10 versions of each project.
+  - **Bring here** brings a project from your account into this browser, as a new project (nothing is overwritten), with
+    the resources not yet here. The brought project is **linked** to the one in your account: “Save to account” then
+    writes the next version there.
+  - The card of a linked project says whether it is **up to date**, **newer here** (you worked since the last save to the
+    account), whether **a newer version is there** (someone worked on another computer), or both.
+  - If the account has a newer version than the one seen here, “Save to account” asks: **Write as new version** (the one
+    there stays in the account's list of versions) or **Bring the one from the account as a new project**. Nothing is
+    merged.
+  - Without the right to write to the account (for instance with an expired plan), the projects there can only be
+    brought here.
+  - **Versions (N)**, on a project in your account, shows the versions kept there, newest first. **Bring as a new
+    project**, on an older one, brings it alongside, as “<name> (version N from the account)”, **not linked** to the
+    account: the project there doesn't change.
+  - **Delete from account** moves the project to the **Account trash**, where it can be **restored** for 30 days; after
+    that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
+    the browser stays: saved to the account again, it becomes version 1 there.
+  - How much space each account has for projects is set by the operator (500 MB by default).
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to

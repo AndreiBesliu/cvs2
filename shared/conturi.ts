@@ -10,10 +10,15 @@ import { CAPABILITATI, esteCapabilitate, type Capabilitate } from './capabilitat
 export const ZILE_PROBA = 14;
 export const ZI_MS = 86_400_000;
 
-/** Setările conturilor (ADR 0116 §20; citirea și implicitele, în `conturiPlan.ts`). */
-export type SetariConturi = { readonly zileOffline: number; readonly zilePastrareTichete: number };
+/**
+ * Setările conturilor (ADR 0116 §20; citirea și implicitele, în `conturiPlan.ts`); spațiul proiectelor din cont, în MB (ADR
+ * 0371 §4, felia 15.C↑e-4), îl citește și serverul proiectelor (`spatiuDin`, `shared/proiecteCont.ts`).
+ */
+export type SetariConturi = { readonly zileOffline: number; readonly zilePastrareTichete: number; readonly spatiuProiecteMb: number };
 /** Marginile setărilor; zilele offline judecă și dreptul ținut de aplicație (`dreptBun`). */
-export const MARGINI_SETARI = { zileOffline: { min: 1, max: 60 }, zilePastrareTichete: { min: 30, max: 3650 } } as const;
+export const MARGINI_SETARI = {
+  zileOffline: { min: 1, max: 60 }, zilePastrareTichete: { min: 30, max: 3650 }, spatiuProiecteMb: { min: 10, max: 100_000 },
+} as const;
 
 /**
  * Planurile (ADR 0116 §7). Se țin în document: `proba` (cu sfârșitul ei), `gratuit`, `dezactivat`. Se deduc: `expirat` (proba
