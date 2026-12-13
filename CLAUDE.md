@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 13.12.2026, noaptea (a două sute douăzeci și șaptea unire din cloud): **3.Cg-4 („se răstoarnă” pentru bucățile de pe
+  masă; Easy 3Draw 18.76.0) unită în `main`** (linia atelierului, `c4280a05`, PR-ul `AndreiBesliu/cvs2#203`; ADR 0347,
+  completarea, deciziile 5–10), în `d9f506cc` (completul 49053974661, verde). O bucată de pe masă se răstoarnă când
+  centrul ei de greutate, văzut de sus, iese din locul pe care stă (vârfurile plaselor care ating masa, plus piesele pe
+  care se sprijină) și, aplecată peste marginea cea mai apropiată, nu se oprește strâmbă cu cel mult 15°. Construcțiile
+  gata rămân fără avertisment: placa „Brațului de macara” crește sub braț (pe 4 × 4 se răsturnau 46 din 144 de
+  combinații). Otrăvurile 26 / 26 (trei prinse abia cu o prismă care se înclină de două ori). Doar pachetul extensiei;
+  aplicația nu se schimbă. **La owner, cu recomandarea liniei aplicată:** pragul de 15° (alternativele: 5°, care ar cere
+  alt corp la bărci, sau nicio așezare), locul de pe masă din vârfurile plaselor (nu din fețe) și placa macaralei care
+  crește (alternativele: brațul scurtat sau ridicat, cu avertisment; o contragreutate). Greutatea de deasupra și pinionul
+  de 14 dinți la macaraua pe șenile rămân propuneri, nepornite. Versiunea următoare a pachetului: 18.77.0.
 - 13.12.2026, noaptea (unirile 224–226 din cloud): **28.1↑f-3 și proiectele în cont 15.C↑e-4 și e-5 unite în `main`.**
   **224, 28.1↑f-3** (linia aranjamentelor, `c0cee7a1`, doar probe: proba meniului de clic dreapta din Atelier, care căzuse
   la 390 px, cu panoul listei deschis). **225, 15.C↑e-4** (versiunile și coșul din cont în fereastră, spațiul proiectelor

@@ -21042,3 +21042,12 @@ ele”).
 - **Linia aranjamentelor** a primit cuvântul pentru F6 și Shift+F10 (doar tastatura), din recomandarea ei.
 - **Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB**: o felie care adaugă în pornire își face întâi loc.
 - **Recenziile** rămân datorate (limita contului API, până pe 01.01.2027 dacă owner-ul n-o ridică).
+
+## 2026-12-13 — Sesiunea principală: unirea 227 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:00. **Completed:** 13.12, 04:45.
+
+- **În `main`:** 227 (3.Cg-4, linia atelierului, Easy 3Draw 18.76.0; `d9f506cc`, completul 49053974661 verde), pe test.
+- **Linia reliefului** aduce `main` o dată pe zi, nu după fiecare unire: fiecare unire îi costa două complete rămase
+  imediat în urmă.
+
