@@ -430,6 +430,17 @@ export const titluProiect = (nume: string | null): void => { parteTitlu('proiect
  * memorie), titlul rămâne. Un proiect din „Proiecte șterse”, deschis din nou (din adresa lui, dintr-o filă readusă de
  * browser), se întoarce întâi în listă: un proiect în care se lucrează nu e șters.
  */
+/** Legătura proiectului cu cel din cont (ADR 0371 §3), din înregistrarea lui; fără ea (sau fără proiect), null. */
+export async function legaturaContului(id: string, idb: IDBFactory = indexedDB): Promise<LegaturaCont | null> {
+  const db = await deschide(idb);
+  try {
+    const p: unknown = await cerere(db.transaction(PROIECTE, 'readonly').objectStore(PROIECTE).get(id));
+    return esteProiectListat(p) ? p.cont ?? null : null;
+  } finally {
+    db.close();
+  }
+}
+
 export async function puneTitlulProiectului(id: string, prefix: string, idb: IDBFactory = indexedDB): Promise<void> {
   const lista = await citesteLista(prefix, id, idb);
   const p = lista.find((x) => x.id === id);

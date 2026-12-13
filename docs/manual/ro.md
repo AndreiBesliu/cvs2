@@ -3192,6 +3192,10 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
     singur. **Șterge de tot…**, după o întrebare, îl scoate din cont pe loc. Proiectul din browser rămâne: salvat din nou
     în cont, devine acolo versiunea 1.
   - Cât spațiu are fiecare cont pentru proiecte stabilește operatorul (implicit 500 MB).
+  - **Pe telefon**, cu contul deschis, aplicația pornește cu proiectele din cont (dacă planșa e goală). Un proiect adus
+    din cont e acolo doar de citit (îl schimbi pe calculator), iar **Trimite la mașină**, pe cartonașul lui, calculează
+    programul și îl duce în fereastra Mașina, de unde te legi prin WiFi și pornești. Programul e același cu cel de pe
+    calculator.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce

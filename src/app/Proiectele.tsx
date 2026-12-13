@@ -27,6 +27,7 @@ import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, salveazaLegat
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import { stareInCont, zileRamaseCont } from './proiectContCalcul.ts';
+import { peTelefon } from './pornireTelefon.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -66,11 +67,16 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune, cerere, config = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
   /** Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, ori întrebarea fișierului schimbat pe disc. */
-  readonly cerere?: 'salveaza' | 'schimbat' | null;
+  readonly cerere?: 'salveaza' | 'schimbat' | 'cont' | null;
+  /**
+   * „Trimite la mașină” pentru proiectul filei (ADR 0371 §5, felia 15.C↑e-5), pe telefon: fereastra se închide, iar exportul se
+   * deschide cu butonul lui; null când acțiunea e oprită (fără nimic de tăiat, fără drept).
+   */
+  readonly trimite?: (() => void) | null;
   /** Numele unei acțiuni din registru, în limba de acum (ce a scris o versiune, ADR 0370 §5); null pentru una pe care registrul n-o mai are. */
   readonly numeActiune: (id: string) => string | null;
   /** Un `.cvs2` lăsat pe planșă: fereastra întreabă dacă îl aduce în listă. */
@@ -156,7 +162,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
         // Ctrl+S a deschis fereastra: pentru proiectul filei, panoul salvării ori întrebarea fișierului schimbat pe disc.
         const p = l.find((x) => x.id === idProiect), ce = cerut.current;
         cerut.current = null;
-        if (!p || ce === null) return;
+        if (!p || ce === null || ce === 'cont') return;
         const legat = leg.get(idProiect);
         if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });
         else alegeFisierul(p, leg);
@@ -164,6 +170,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
     return () => { viu = false; };
     // O singură citire la deschidere: ce se cere (`cerut`) și desenul de atunci sunt ținute în ref-uri.
   }, [prefix, idProiect]);
+  // Pornirea pe telefon a deschis fereastra la proiectele din cont (ADR 0371 §5): odată citite, secțiunea lor vine în vedere.
+  const laCont = useRef(cerere === 'cont');
+  useEffect(() => {
+    if (!laCont.current || dinCont === null) return;
+    laCont.current = false;
+    const titlu = document.getElementById('proiecte-cont-titlu');
+    titlu?.scrollIntoView({ block: 'start' });
+    titlu?.focus();
+  }, [dinCont]);
   // Proiectele din cont: la deschidere și când se schimbă contul.
   useEffect(() => {
     setDinCont(null);
@@ -567,6 +582,9 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           return s === 'nelegat' ? null : <p className="proiect-legat proiect-in-cont" data-cont-stare={s}>{t(`proiecte.cont.stare.${s}`)}</p>;
                         })() : null}
                         <div className="proiect-butoane">
+                          {aici && trimite && peTelefon() ? (
+                            <button type="button" className="principal" data-buton="trimite-masina" disabled={ocupat} onClick={() => { onInchide(); trimite(); }}>{t('proiecte.trimite')}</button>
+                          ) : null}
                           <button type="button" data-buton="deschide" disabled={ocupat || (lucrare && !aici)} title={aici ? undefined : oprit}
                             onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}>
                             {t(aici ? 'proiecte.inapoi' : 'proiecte.deschide')}
@@ -688,7 +706,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
             ) : null}
             {uid !== null ? (
               <section className="proiecte-cont" data-testid="proiecte-cont" aria-labelledby="proiecte-cont-titlu">
-                <h3 id="proiecte-cont-titlu">{t('proiecte.cont.titlu')}</h3>
+                <h3 id="proiecte-cont-titlu" tabIndex={-1}>{t('proiecte.cont.titlu')}</h3>
                 <p className="proiecte-nota">{t('proiecte.cont.intro')}</p>
                 {dinCont === null && eroareCont === '' ? <p role="status">{t('proiecte.cont.se-citeste')}</p> : null}
                 {eroareCont !== '' ? <p className="proiecte-eroare" data-cont-eroare="">{eroareCont}</p> : null}

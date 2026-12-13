@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **13.12, ~03:15: unirile 224–226 în `main`** (28.1↑f-3; proiectele în cont 15.C↑e-4 și e-5, ale mele). 224–225 pe
+  test (`b796b8ab`), 226 la publicare. Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB: o felie care adaugă în pornire
+  își face întâi loc. Linia Proiectelor are doar e-6 (salvarea singură), la cuvântul owner-ului. Recenziile, tot oprite
+  de limita API (ultima încercare, 12.12, 23:33).
 - **13.12, ~02:30: unirile 213–223 în `main`** (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3 și
   proiectele în cont 15.C↑e-1…e-3, ale mele). 217–220 pe test (`1d26b63f`); 221–222 (`9173fe76`) la publicare, serverul
   întâi (funcția `proiecte`, jobul `curataProiectele`). Completul lui e-2 căzuse doar la proba filei Azi (numără joburile):

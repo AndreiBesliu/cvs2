@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { scrieCvs2 } from '../../src/app/fisierCvs2.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import { adauga, deschideMeniulContului } from '../e2e/ajutor-panza.ts';
@@ -65,6 +66,15 @@ const exact = (nume: string): RegExp => new RegExp(`^${nume.replace(/[.*+?^${}()
 const carton = (page: Page, nume: string) => fereastra(page).locator('[data-proiect]').filter({ has: page.locator('.proiect-nume', { hasText: exact(nume) }) });
 const dinCont = (page: Page) => page.getByTestId('proiecte-cont');
 const stare = (page: Page) => page.getByTestId('proiecte-stare');
+// Un lucru care nu trebuie să se întâmple (o fereastră adusă la cerere, o ștergere) nu se vede la prima privire:
+// numărul trebuie să rămână același o vreme, nu doar să fie așa în clipa întrebării.
+async function ramane(loc: Locator, n: number, ms = 2_000): Promise<void> {
+  const pana = Date.now() + ms;
+  while (Date.now() < pana) {
+    expect(await loc.count()).toBe(n);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
 
 async function deschideFereastra(page: Page): Promise<void> {
   await page.locator('[data-actiune="import.svg"]').focus();
@@ -314,4 +324,69 @@ test('versiunile și coșul din cont: o versiune veche adusă nelegată, șterge
   await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '1');
   await expect(dinCont(page).locator('[data-proiect-cont]')).toHaveAttribute('data-proiect-cont', idCont ?? '');
   expect(await fisiereInCont(uid)).toBe(3);
+});
+
+test('pe telefon: proiectele din cont la pornire, proiectul adus doar de citit, „Trimite la mașină” cu programul calculatorului', async ({ page, browser }) => {
+  // Două browsere, emulatoarele, două exporturi: mai mult decât limita obișnuită a unei probe.
+  test.setTimeout(150_000);
+  await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  // Calculatorul: un dreptunghi, salvat în cont; programul lui, exportat aici.
+  await deschide(page);
+  await intra(page);
+  await adauga(page, 'dreptunghi');
+  await expect.poll(() => textTinut(page)).toContain('"piese":[{');
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 1.', LENT);
+  // Pe calculator, cartonașul n-are „Trimite la mașină” (exportul e în bară).
+  await expect(fereastra(page).locator('[data-buton="trimite-masina"]')).toHaveCount(0);
+  await fereastra(page).locator('[data-buton="inchide"]').click();
+  await fereastra(page).waitFor({ state: 'hidden' });
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const pePc = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const shaPc = createHash('sha256').update(readFileSync(await (await pePc).path())).digest('hex');
+
+  const ctx = await browser.newContext({ locale: 'ro-RO', baseURL: 'http://localhost:4173', serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+  try {
+    const b = await ctx.newPage();
+    await deschide(b);
+    // Fără cont, telefonul pornește pe planșă, cum pornea.
+    await expect(fereastra(b)).toHaveCount(0);
+    await intra(b);
+    // Cu contul deschis, pornirea pe o planșă goală arată proiectele din cont, cu secțiunea lor în vedere.
+    await b.reload();
+    await expect(fereastra(b)).toBeVisible(LENT);
+    await expect(dinCont(b).locator('[data-proiect-cont] .proiect-nume')).toHaveText('Proiect 1', LENT);
+    await expect(b.locator('#proiecte-cont-titlu')).toBeFocused();
+    await dinCont(b).locator('[data-buton="adu-aici"]').click();
+    await expect(stare(b)).toHaveText('„Proiect 1 (2)” a fost adus din cont și e legat de proiectul de acolo.', LENT);
+    await carton(b, 'Proiect 1 (2)').locator('[data-buton="deschide"]').click();
+    await expect(b).toHaveTitle('Proiect 1 (2) · CNC Vector Studio');
+    // Pe o planșă plină, fereastra nu se mai deschide singură; proiectul din cont e doar de citit.
+    await expect(b.getByTestId('proiect')).toHaveText('Pe telefon, un proiect din cont e doar de citit: îl schimbi pe calculator, iar de aici îl trimiți la mașină.', LENT);
+    await ramane(fereastra(b), 0);
+    // Ștergerea e refuzată: dreptunghiul rămâne.
+    const forme = b.getByTestId('lista-vectori').locator('button[data-instanta]');
+    await expect(forme).toHaveCount(1);
+    await forme.first().click();
+    await expect(forme.first()).toHaveAttribute('aria-pressed', 'true');
+    await b.keyboard.press('Delete');
+    await ramane(forme, 1);
+    // „Trimite la mașină”, de pe cartonașul proiectului filei: exportul cu butonul lui, apoi programul în Mașina.
+    await b.locator('[data-actiune="import.svg"]').focus();
+    await b.keyboard.press('Control+o');
+    await expect(fereastra(b)).toBeVisible();
+    await carton(b, 'Proiect 1 (2)').locator('[data-buton="trimite-masina"]').click();
+    await expect(fereastra(b)).toHaveCount(0);
+    await expect(b.locator('[data-buton="exporta"]')).toHaveText('Trimite la mașină');
+    const peTelefon = b.waitForEvent('download');
+    await b.locator('[data-buton="exporta"]').click();
+    const shaTel = createHash('sha256').update(readFileSync(await (await peTelefon).path())).digest('hex');
+    // Același program, octet cu octet, ca pe calculator; Mașina îl are, cu aceeași amprentă.
+    expect(shaTel).toBe(shaPc);
+    await expect(b.locator('.masina-sha')).toHaveAttribute('data-sha', shaPc, LENT);
+  } finally {
+    await ctx.close();
+  }
 });
