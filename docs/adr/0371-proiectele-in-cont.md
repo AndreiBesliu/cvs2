@@ -292,6 +292,8 @@ din `test/e2e-emulator/proiecte.emulator.spec.ts` (un calculator și un telefon 
 - **Doar de citit**: pe telefon, un proiect legat de cont deschide fila în modul `telefon-cont` (nu scrie, nici când devine
   scriitor), cu mesajul lui în bara de jos; orice schimbare e refuzată, deci proiectul nu poate ajunge mai nou decât cel din
   cont. Legătura vine din înregistrarea proiectului (`legaturaContului`), adusă după prima randare.
+  Citirea ei și a titlului filei stau sub același `catch`: fără IndexedDB cad, iar căderea e o condiție de operare, nu o
+  eroare de raportat (completul unirii 226 a prins o citire desprinsă).
 - **„Trimite la mașină”** stă, pe telefon, pe cartonașul proiectului filei: fereastra se închide și se deschide exportul cu
   butonul lui (`deschideExportul`, comun cu `executa`), apoi programul ajunge în Mașina, nepornit. Programul e același, octet
   cu octet, cu cel exportat pe calculator: proba compară amprentele SHA-256.
