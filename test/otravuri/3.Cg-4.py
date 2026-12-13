@@ -31,7 +31,7 @@ o('M07', LG, '  const INCLINARE_MAX = 15;', '  const INCLINARE_MAX = 10;', 'rast
 o('M08', LG, '          return [x + r * ux, y + r * uy, z * co - s * si];', '          return [x + r * ux, y + r * uy, z * co + s * si];', 'rastoarna', 'rotirea întoarsă: vârful care trebuia să atingă masa urcă')
 o('M09', LG, '        const ux = (C[0] - Q[0]) / d, uy = (C[1] - Q[1]) / d;', '        const ux = (Q[0] - C[0]) / d, uy = (Q[1] - C[1]) / d;', 'rastoarna', 'se apleacă spre partea opusă centrului')
 o('M10', LG, '      if (!seAsaza(membri, nivel, pePiese)) for (const i of membri) out[i]!.rastoarna = true;', '      if (!seAsaza(membri, nivel, pePiese)) out[membri[0]!]!.rastoarna = true;', 'rastoarna', 'semnul doar pe prima piesă a bucății')
-o('M11', LG, '        C = roteste3(C[0], C[1], C[2]);', '', 'placa', 'centrul nu se rotește odată cu bucata (bărcile)')
+o('M11', LG, '        C = roteste3(C[0], C[1], C[2]);', '', 'rastoarna', 'centrul nu se rotește odată cu bucata: leagănul de 8° se oprește după prima înclinare')
 # --- placa macaralei
 o('P01', LG, '        if (ramane >= 0 || n >= 24) break;', '        break;', 'placa', 'placa nu crește: macaralele cu brațul lung și jos se răstoarnă')
 o('P02', LG, 'Math.hypot(X / V - s * n / 2, Y / V - s * n / 2)) - s / 2;', 'Math.hypot(X / V - s * n / 2, Y / V - s * n / 2));', 'placa', 'fără jumătatea de știft: placa prea mică')

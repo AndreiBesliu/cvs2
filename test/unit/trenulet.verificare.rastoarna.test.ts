@@ -88,6 +88,50 @@ test('se răstoarnă: o piesă care se înclină cel mult 15° până se sprijin
   assert.deepEqual(verifica([pusa(inL(40, H15 + 0.1), mutare(0, 0, 0), 'L40-peste15')]), [stare({ rastoarna: true })]);
 });
 
+/** O prismă lată de `w` (pe y), cu secțiunea `P` în planul xz, dată în sens trigonometric privită din față (x spre dreapta,
+ *  z în sus): plasă închisă, cu fețele spre afară. */
+function prisma(P: readonly (readonly [number, number])[], w = 10): Tri[] {
+  const tri: Tri[] = [], n = P.length, f = (k: number, y: number): P3 => [P[k % n]![0], y, P[k % n]![1]];
+  for (let k = 1; k + 1 < n; k++) tri.push([f(0, 0), f(k, 0), f(k + 1, 0)], [f(0, w), f(k + 1, w), f(k, w)]);
+  for (let k = 0; k < n; k++) tri.push([f(k, 0), f(k, w), f(k + 1, w)], [f(k, 0), f(k + 1, w), f(k + 1, 0)]);
+  return tri;
+}
+/** Leagănul: talpa de 10 pe masă (0 … 10), apoi, spre dreapta, o față de `L1` urcată cu `a` grade și una de 20 urcată cu
+ *  2 · `a`, iar sus, până la (30, `H`) și (0, `H`). Secțiunea e convexă, deci se rostogolește din față în față. */
+function leagan(a: number, L1: number, H: number): [number, number][] {
+  const r = a * Math.PI / 180, v2: [number, number] = [10 + L1 * Math.cos(r), L1 * Math.sin(r)];
+  return [[0, 0], [10, 0], v2, [v2[0] + 20 * Math.cos(2 * r), v2[1] + 20 * Math.sin(2 * r)], [30, H], [0, H]];
+}
+/** Centrul secțiunii (al ariei; la o prismă, și al lemnului), pe hârtie. */
+function centruSectiune(P: readonly (readonly [number, number])[]): [number, number] {
+  let A = 0, cx = 0, cz = 0;
+  for (let k = 0; k < P.length; k++) {
+    const [x0, z0] = P[k]!, [x1, z1] = P[(k + 1) % P.length]!, c = x0 * z1 - x1 * z0;
+    A += c; cx += (x0 + x1) * c; cz += (z0 + z1) * c;
+  }
+  return [cx / (3 * A), cz / (3 * A)];
+}
+/** Cât de departe e centrul `c` de începutul `o` al feței urcate cu `t` grade, de-a lungul ei, după ce bucata s-a înclinat
+ *  până fața aceea stă pe masă. */
+const pe = (c: [number, number], o: readonly [number, number], t: number) =>
+  (c[0] - o[0]) * Math.cos(t * Math.PI / 180) + (c[1] - o[1]) * Math.sin(t * Math.PI / 180);
+
+test('se răstoarnă: o bucată se poate înclina de mai multe ori până se sprijină, iar contează înclinarea toată', () => {
+  // urcată cu 7° și cu 14°, înaltă de 20: centrul iese din talpă (cu 5,62 > 0); înclinată cu 7° pe fața de 6, iese și din ea
+  // (6,86 > 6); înclinată încă 7°, cade pe fața de 20 (2,04 de la începutul ei): stă, strâmbă cu 14°
+  const P7 = leagan(7, 6, 20), c7 = centruSectiune(P7);
+  assert.ok(c7[0] - 10 > 5.5 && pe(c7, P7[1]!, 7) > 6.8 && pe(c7, P7[2]!, 14) > 2 && pe(c7, P7[2]!, 14) < 2.1);
+  assert.deepEqual(verifica([pusa(prisma(P7), mutare(0, 0, 0), 'leagan-7')]), [stare()]);
+  // urcată cu 8° și cu 16°, înaltă de 25: în talpă, centrul ar fi în fața de 6 (5,64 < 6), dar înclinat cu bucata iese din
+  // ea (7,41 > 6), deci se mai înclină o dată: 16° în total, peste 15°: se răstoarnă
+  const P8 = leagan(8, 6, 25), c8 = centruSectiune(P8);
+  assert.ok(c8[0] - 10 > 5.6 && c8[0] - 10 < 5.7 && pe(c8, P8[1]!, 8) > 7.4 && pe(c8, P8[2]!, 16) > 3);
+  assert.deepEqual(verifica([pusa(prisma(P8), mutare(0, 0, 0), 'leagan-8')]), [stare({ rastoarna: true })]);
+  // aceeași, rotită în jurul verticalei și mutată: la fel
+  assert.deepEqual(verifica([pusa(prisma(P7), { m: [0, -1, 0, 1, 0, 0, 0, 0, 1], t: [40, -20, 0] }, 'leagan-7')]), [stare()]);
+  assert.deepEqual(verifica([pusa(prisma(P8), { m: [0, -1, 0, 1, 0, 0, 0, 0, 1], t: [40, -20, 0] }, 'leagan-8')]), [stare({ rastoarna: true })]);
+});
+
 test('se răstoarnă: locul de pe masă e al vârfurilor care o ating, deci și o piesă care stă pe o muchie (ca o roată) stă', () => {
   // un cub de 10 rotit cu 45° în jurul lui x: atinge masa doar pe muchia de jos (y = 0), fără nicio față orizontală acolo;
   // centrul lui e chiar deasupra muchiei: stă
@@ -145,6 +189,12 @@ test('se răstoarnă ține minte locul de pe masă al fiecărei piese (memoMasa)
   // un loc ținut minte mai lat (tot lungul brațului) schimbă judecata: e chiar el cel folosit
   for (const k of memoMasa.keys()) if (k.startsWith('masa|L50|')) memoMasa.set(k, [0, 0, 50, 0, 50, 10, 0, 10]);
   assert.deepEqual(verifica([piese[0]!], memoPe, memoSprijin, memoMasa), [stare()]);
+  // rotită cu 90° în jurul verticalei, locul ei pe masă se ține minte rotit, față de locul ei: piciorul, la −10 … 0 × 0 … 10
+  const rotit = new Map<string, number[]>();
+  assert.deepEqual(verifica([pusa(inL(30), { m: [0, -1, 0, 1, 0, 0, 0, 0, 1], t: [30, 5, 0] }, 'L30')], undefined, undefined, rotit), [stare()]);
+  const locR = [...rotit].find(([k]) => k.startsWith('masa|L30|'))![1], colturiR = [];
+  for (let k = 0; k < locR.length; k += 2) colturiR.push([locR[k]!, locR[k + 1]!].map((x) => Math.round(x * 1e6) / 1e6 + 0).join(','));
+  assert.deepEqual(colturiR.sort(), ['-10,0', '-10,10', '0,0', '0,10']);
   // fără cheia piesei, nu se ține minte nimic
   const gol = new Map<string, number[]>();
   assert.deepEqual(verifica([{ T: mutare(0, 0, 0), tri: inL(50), prinderi: [] }], undefined, undefined, gol), [stare({ rastoarna: true })]);
