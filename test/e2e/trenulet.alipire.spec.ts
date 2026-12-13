@@ -135,9 +135,11 @@ test('știftul din colț: o cărămidă alipită pe știftul 8 al alteia urmeaz�
   expect((await tinut(page))[1]!.prins).toEqual({ de: baza!.id, a: 15, b: 1, unghi: 90, alunec: 0 });
 
   // dublată: copia nu mai e prinsă; stă pe grilă, cu un știft mai la dreapta (x 32,1 … 47,9), deci peste original: intră
-  // una în alta, iar verificarea o spune pe rândurile lor (felia 3.Cg)
+  // una în alta, iar verificarea o spune pe rândurile lor (felia 3.Cg). Baza, cu cărămida prinsă pe colțul ei, se
+  // răstoarnă (3.Cg-4): centrul lor comun, la y = 16, iese cu 0,1 mm din locul bazei pe masă (până la 15,9), iar până să
+  // atingă masa cu cealaltă s-ar apleca 21,8°
   await page.locator('#at-m-dubla').click();
-  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} intră în alta prinsă`, `${CARAMIDA} intră în alta 4, 1, 3`]);
+  await expect(lista(page)).toHaveText([`${CARAMIDA} se răstoarnă 0, 0, 0`, `${CARAMIDA} intră în alta prinsă`, `${CARAMIDA} intră în alta 4, 1, 3`]);
   await expect(marime(page)).toContainText('Mărime 47,8 × 39,8 × 21,1 mm');
   await page.locator('#at-m-scoate').click();
   await expect(lista(page)).toHaveCount(2);
@@ -145,7 +147,8 @@ test('știftul din colț: o cărămidă alipită pe știftul 8 al alteia urmeaz�
   // desprinsă: rămâne unde era, ca piesă de pe grilă (colțul amprentei 2 × 4 la 3, 1, pe a treia placă, rotită 90°)
   await alege(page, 1);
   await muta(page, 'pd');
-  await expect(lista(page)).toHaveText([`${CARAMIDA} 0, 0, 0`, `${CARAMIDA} 3, 1, 3`]);
+  // desprinsă, tot pe știfturile bazei: se răstoarnă împreună, ca mai sus
+  await expect(lista(page)).toHaveText([`${CARAMIDA} se răstoarnă 0, 0, 0`, `${CARAMIDA} se răstoarnă 3, 1, 3`]);
   await expect(aleasa(page)).toContainText(`${CARAMIDA} · x 3, y 1, z 3 plăci · rotită 90°`);
   await expect(marime(page)).toContainText('Mărime 39,8 × 39,8 × 21,1 mm');
   const dupa = (await tinut(page))[1]!;

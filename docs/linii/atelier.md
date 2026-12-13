@@ -78,7 +78,8 @@ rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabin
 sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenumește” și ↑ / ↓ în „Ale mele”; 18.74.0), o
 completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
 **3.Cx-3 („Deschide un fișier… ca șablon”; 18.75.0), o completare a lui ADR 0344, la același cuvânt.**
-Versiunea următoare a pachetului: 18.76.0._
+**3.Cg-4 („se răstoarnă” de pe masă; placa „Brațului de macara” care crește; 18.76.0), completarea lui ADR 0347, pornită de
+sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.77.0._
 
 ## Numerele liniei
 
@@ -121,6 +122,7 @@ Versiunea următoare a pachetului: 18.76.0._
 | 3.Cg-3 | „Ar cădea”: stabilitatea în verificarea din „Modelul” (ADR 0347) | gata (12.12), 18.73.0 |
 | 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
 | 3.Cx-3 | „Deschide un fișier… ca șablon” în „Construcții gata” (ADR 0344) | gata (12.12), 18.75.0 |
+| 3.Cg-4 | „Se răstoarnă” de pe masă; placa „Brațului de macara” care crește (ADR 0347) | gata (13.12), 18.76.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1720,3 +1722,40 @@ Versiunea următoare a pachetului: 18.76.0._
 - **Un buton care deschide un câmp de fișier se probează prin fereastra de alegere** (`page.waitForEvent('filechooser')`,
   apoi `element()`): `setInputFiles` direct pe câmp nu vede un buton legat de alt câmp.
 
+## 3.Cg-4, gata (13.12, în cloud): „se răstoarnă” de pe masă (completarea lui ADR 0347)
+
+- **De ce felia aceasta:** propusă de linie după 3.Cx-3 (cu greutatea de deasupra și pinionul de 14 la macara, pe care
+  sesiunea principală le duce owner-ului ca propuneri) și pornită de sesiunea principală la cuvântul owner-ului din 12.12.
+  Până acum, verificarea nu judeca bucățile de pe masă: un braț lung prins de o cărămidă de pe masă nu era spus.
+- **Ce face:** în „Modelul”, starea „se răstoarnă”: o bucată de pe masă al cărei centru de greutate iese din locul pe care
+  stă pe masă (vârfurile care ating masa, cu piesele pe care se mai sprijină) și care nu se oprește aplecată cu cel mult 15°
+  pe alt loc. Semnul galben, vălul, rândul, rezumatul, textul de ajutor. Placa „Brațului de macara” crește cât să stea
+  macaraua (4 × n sub brațul fix, n × n sub cabina rotitoare), cu propoziția plăcii în textul construcției.
+- **De ce 15°:** bărcile stau pe elice și se apleacă pe prora (cel mult 12,8°, la cea de 8 cu elicea de 48 și 5 palete);
+  macaraua pe șenile se clatină sub un milimetru; o macara cu brațul lung și jos cade cu 17°–68°. Alternativele, în ADR.
+- **Unde e:** motorul, în `verificaModel`: `centruGrup`, `sprijinPeJ`, `stePeJ`, `josRotit`, `varfuriPeMasa`, `seAsaza`,
+  `INCLINARE_MAX`; al cincilea argument, `memoMasa`. Placa: ramura „macara” din `constructieGata`. Atelierul:
+  `StareM.rastoarna`, `semnM`, vălul, rândul `data-stare="rastoarna"`, rezumatul, harta `peMasa`.
+- **Probele:** unitare, `trenulet.verificare.rastoarna.test.ts` (7) și `trenulet.sabloane.placa.test.ts` (4), scrise întâi;
+  `buna` din cele cinci probe ale construcțiilor gata cere acum și `cade` și `rastoarna` false. În browser, +2 în
+  `trenulet.verificare.spec.ts`; textul de ajutor în ambele limbi; textul macaralei 4 / 9 / 0° (placa de 4 × 5); baza din
+  `trenulet.alipire.spec.ts` (și din `trenulet.intoarcere.spec.ts`) cu o cărămidă prinsă pe colț se răstoarnă acum.
+- **Otrăvurile:** `3.Cg-4.py`, 26 / 26 (11 în motor, 7 la placă, 8 în browser), plus martorul scăpat. M03, M08 și M11 au
+  scăpat întâi: așezarea reface singură vârfurile, iar în probe fiecare bucată se înclina o dată; prinse după locul ținut
+  minte al unei piese rotite și după leagăn (o prismă care se înclină de două ori). 20 de ancore din `3.Cg.py`,
+  `3.Cg-2.py`, `3.Cg-3.py`, `3.Cg-en.py` și `3.Yc.py`, mutate pe codul nou și rulate din nou: prinse.
+- **Easy 3Draw 18.76.0.** Versiunea următoare: 18.77.0.
+- **Ce mai e deschis:** greutatea de deasupra și pinionul de 14 la macara (propuneri, la owner); așezarea pe piesele vecine,
+  nu doar pe masă.
+
+### Reguli și capcane (3.Cg-4)
+
+- **O construcție gata nouă se probează și pe masă:** `buna` cere `rastoarna` false; o placă prea mică se mărește în
+  șablon, nu se ascunde avertismentul.
+- **Piesele prinse de o placă țin minte numărul știftului, nu locul:** o probă care schimbă mărimea plăcii (de pildă
+  `cuPlaca` din `trenulet.sabloane.placa.test.ts`) caută știftul de la același loc pe placa nouă, altfel piesa sare pe alt
+  știft, fără nicio eroare.
+- **Așezarea se uită doar la masă:** o probă cu o piesă vecină la câțiva milimetri sub braț o socotește trecută.
+- **O regulă care se repetă se probează pe un caz care se repetă:** o înclinare singură nu deosebește rotirea bună de una
+  întoarsă și nici centrul rotit de cel nerotit; leagănul din `trenulet.verificare.rastoarna.test.ts` se înclină de două
+  ori. La fel, o ținere de minte se probează pe o piesă rotită, nu doar mutată.

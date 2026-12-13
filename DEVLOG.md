@@ -20954,6 +20954,24 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
 
 
+## 2026-12-13 — Felia 3.Cg-4: „se răstoarnă” de pe masă (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „pornește 3.Cg-4 („se răstoarnă” pentru bucățile de pe masă, completarea lui ADR 0347; Easy 3Draw
+18.76.0), cu proba întâi și cu martorii pe care i-ai propus. […] Construcțiile gata trebuie să rămână fără avertisment.”
+(sesiunea principală, la cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”).
+**Started:** 13.12, 01:32. **Completed:** 13.12, 03:25.
+
+- **Motorul:** `rastoarna` în `verificaModel`, pentru bucățile de pe masă: locul de pe masă din vârfurile care o
+  ating (`varfuriPeMasa`, `josRotit`, în `memoMasa`), cu contactele „stă pe”; așezarea (`seAsaza`): aplecată peste
+  marginea cea mai apropiată de centru până atinge masa cu alt vârf; stă dacă se oprește cu cel mult 15°.
+- **Construcțiile gata:** placa „Brațului de macara” crește cât să stea macaraua (46 din 144 de macarale încercate
+  cădeau pe 4 × 4); bărcile (cel mult 12,8°) și macaraua pe șenile (0,6 mm) stau, după așezare.
+- **Atelierul:** semnul galben, vălul, rândul, rezumatul, propoziția plăcii, textul de ajutor (ro, en).
+- Probele întâi (11 unitare noi, `buna` în cinci probe, +2 în browser); otrăvurile `3.Cg-4.py`, 26 / 26 (M03, M08 și
+  M11, prinse abia după leagănul care se înclină de două ori și piesa rotită), 20 de ancore vechi mutate și rulate din
+  nou. Easy 3Draw 18.76.0; aplicația, neschimbată.
+
 ## 2026-12-13 — Felia 15.C↑e-3: proiectele în cont, fereastra „Proiectele” (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**

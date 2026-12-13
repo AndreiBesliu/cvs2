@@ -35,8 +35,8 @@ o('A02', AT, '          if (+val.inalt! < min) val.inalt = min;\n', '', 'e2e', '
 o('A03', AT, '? [Math.max(3, min), max] : [min, max];', '? [min, max] : [min, max];', 'e2e', 'marginile stâlpului, fără cabină')
 o('A04', AT, '          : tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))',
   '          : tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.`)', 'e2e', 'pe șenile, fără fraza cabinei')
-o('A05', AT, 'mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))\n      : g.fel === "ventilator"',
-  'mm înălțime și ${fmt(c.raza!)} mm în față.` + " " + cabina(c.rotire))\n      : g.fel === "ventilator"', 'e2e', 'brațul de macara cu cabina, iar „în față”')
+o('A05', AT, 'mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))\n        // placa, crescută',
+  'mm înălțime și ${fmt(c.raza!)} mm în față.` + " " + cabina(c.rotire))\n        // placa, crescută', 'e2e', 'brațul de macara cu cabina, iar „în față”')
 o('A06', AT, '          editorModel(); $("#at-cg-cabina").focus(); return;', '          $("#at-cg-info").innerHTML = infoGata(); return;', 'e2e', 'cabina nu face editorul din nou (rotirea rămâne oprită)')
 o('N01', T, '"The cab sits on a turntable, turned by {0}°."', '"The cab sits on a turntable, at {0}°."', 'e2e', 'fraza cabinei, altfel, în engleză')
 
