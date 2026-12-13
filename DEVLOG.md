@@ -20982,7 +20982,7 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 ## 2026-12-13 — Felia 15.C↑e-4: versiunile și coșul din cont, spațiul în `/admin` (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
-13.12, 00:15. **Completed:** 13.12, 02:00.
+13.12, 00:15. **Completed:** 13.12, 01:35.
 
 - **Fereastra „Proiectele”**: pe un proiect din cont, „Versiunile (N)” (o versiune mai veche vine ca proiect nou, nelegat)
   și „Șterge din cont”; „Coșul contului”, cu zilele rămase, „Readu” și „Șterge de tot…”, după întrebare; un proiect legat,
@@ -20994,3 +20994,20 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor); pe emulatoare (setările,
   proiectele unui cont); cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota).
   **Otrăvurile** (`test/otravuri/15.C-e4.py`): 21 / 21.
+
+## 2026-12-13 — Felia 15.C↑e-5: proiectele în cont, telefonul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 01:35. **Completed:** 13.12, 03:00.
+
+- **Pornirea pe telefon**: cu contul deschis și o planșă goală, fereastra „Proiectele” se deschide la proiectele din cont.
+- **Doar de citit**: pe telefon, un proiect legat de cont nu se schimbă (modul `telefon-cont`, cu mesajul lui).
+- **„Trimite la mașină”** pe cartonașul proiectului filei, pe telefon; exportul se deschide printr-o funcție comună cu
+  `executa` (care nu rulează cât e deschisă o fereastră).
+- **Probele:** 2 unitare; cap-coadă pe emulatoare, un calculator și un telefon ale aceluiași cont, cu amprenta programului
+  comparată; vecinii, 107 / 107. **Otrăvurile** (`test/otravuri/15.C-e5.py`): 10 / 10, după proba întărită
+  (E02 și E03 scăpau: Ctrl+A nu alege nimic, iar lipsa ferestrei se verifica într-o clipă; acum dreptunghiul se alege
+  din listă, iar numărul trebuie să rămână același două secunde).
+- **Reparația, după completul unirii 226:** citirea titlului filei, desprinsă de `catch` (`void`), pleca la raportor
+  fără IndexedDB (`raportor.spec.ts`); acum titlul și legătura stau într-un `Promise.all` cu `catch`. Otrăvurile
+  `15.C-e5b.py`: 2 / 2.
