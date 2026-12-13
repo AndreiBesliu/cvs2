@@ -146,7 +146,8 @@ test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar c
   await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 83,1 mm înălțime și 45,3 mm în față. 10 piese.');
   await page.locator('#at-cg-unghi').fill('0');
   await page.locator('#at-cg-unghi').press('Enter');
-  await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 37,8 mm înălțime și 64 mm în față. 10 piese.');
+  // cu brațul culcat, pe placa de 4 × 4 s-ar răsturna: placa crește sub braț, la 4 × 5 (ADR 0347, 3.Cg-4)
+  await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 37,8 mm înălțime și 64 mm în față. Placa e de 4 × 5 știfturi, ca macaraua să nu se răstoarne. 10 piese.');
   await page.locator('#at-cg-fa').click();
   await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Cutie de angrenaje 2', 'Braț de macara']);
   await expect(verificare(page)).toHaveText(BINE);

@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.76.0",
+          "data": "2026-12-13",
+          "ro": "În „Modelul”, verificarea spune și ce se răstoarnă de pe masă; „Brațul de macara” își lungește placa sub braț, ca să stea.",
+          "en": "In “Model”, the check also says what tips over on the table; the “Crane arm” lengthens its plate under the arm so it stands."
+        },
+        {
           "versiune": "18.75.0",
           "data": "2026-12-12",
           "ro": "În „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”.",
@@ -400,8 +406,8 @@
           }
         }
       ],
-      "versiune": "18.75.0",
-      "continut": "e9536853572fa76b9fa1378311f2c3e2b16284804d384331417dafa42f05e95a"
+      "versiune": "18.76.0",
+      "continut": "defae20413b9cb80c22a996fa9ccb15ce000147ddc5eb038f04b57ae7c5cb772"
     }
   ]
 }

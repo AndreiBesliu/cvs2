@@ -89,7 +89,7 @@ test('placa pe cărămidă e prinsă; cu o placă mai sus, plutește; cu o plac�
   // fără nicio piesă aleasă, nu e nimic de spus despre una
   await expect(page.locator('#at-m-stare')).toHaveCount(0);
   // pagina spune ce face verificarea
-  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.');
+  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.');
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
   expect(await feluri(page)).toEqual(['prinsa']);
@@ -351,6 +351,46 @@ test('ar cădea se judecă pe bucată (ADR 0347): două cărămizi prinse între
   await muta(page, 'x-');
   await muta(page, 'x-');
   expect(await semne(page)).toEqual(['', 'stape', '']);
+});
+
+test('se răstoarnă (ADR 0347, 3.Cg-4): o scară de cărămizi prinse, scăpată spre dreapta, are semnul galben și vălul; strânsă, stă', async ({ page }) => {
+  // a pe masă; b prinsă pe a, cu trei știfturi spre dreapta; c prinsă pe b, cu încă trei: centrul lor comun, la 40, iese din
+  // locul lui a pe masă (până la 31,9), iar până să atingă masa cu b s-ar apleca 21,8°: se răstoarnă toate trei
+  await deschide(page, { model: [caramida('a', 0, 0, 0), caramida('b', 3, 0, 3), caramida('c', 6, 0, 6)] });
+  await modelul(page);
+  await expect(lista(page)).toHaveText([`${CARAMIDA} se răstoarnă 0, 0, 0`, `${CARAMIDA} se răstoarnă 3, 0, 3`, `${CARAMIDA} se răstoarnă 6, 0, 6`]);
+  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', 'rastoarna']);
+  await expect(rezumat(page)).toHaveText('Verificare: 3 piese se răstoarnă.');
+  await expect(rezumat(page)).toHaveClass('at-avert');
+  // în vedere, vălul și conturul galben, ca la „ar cădea”; nimic roșu
+  const c = await culori(page);
+  expect(c.galben).toBeGreaterThan(300);
+  expect(c.contur).toBeGreaterThan(30);
+  expect(c.rosu).toBe(0);
+  // semnul are culorile atenției, ca „ar cădea”
+  const semn = lista(page).nth(0).locator('.semn');
+  await expect(semn).toHaveText('se răstoarnă');
+  await expect(semn).not.toHaveClass(/neutru|rau/);
+  await alege(page, 0);
+  await expect(stare(page)).toHaveText(['Se răstoarnă, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau pe masă.', `Prinsă de ${CARAMIDA}.`]);
+  expect(await feluri(page)).toEqual(['rastoarna', 'prinsa']);
+  await expect(stare(page).first()).toHaveClass('avert');
+  // c dusă cu șase știfturi înapoi, deasupra lui a: centrul comun, la 24, e deasupra lui a; stau toate
+  await alege(page, 2);
+  for (let k = 0; k < 6; k++) await muta(page, 'x-');
+  expect(await semne(page)).toEqual(['', '', '']);
+  await expect(rezumat(page)).toHaveText(`${BINE} Toate piesele se țin între ele.`);
+  // verificarea nu se ține în model
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|cade|pluteste/);
+});
+
+test('se răstoarnă: două cărămizi prinse, cu centrul comun deasupra celei de jos, stau', async ({ page }) => {
+  // b prinsă pe a cu un singur știft, spre dreapta (de la 24 la 56): centrul comun, la 28, e deasupra lui a; stau
+  await deschide(page, { model: [caramida('a', 0, 0, 0), caramida('b', 3, 0, 3)] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['', '']);
+  await alege(page, 0);
+  await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
 });
 
 test('un model ținut de dinainte se verifică la deschidere; verificarea nu se ține în model', async ({ page }) => {

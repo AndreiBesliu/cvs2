@@ -26,7 +26,7 @@ type Asezare = { gw: number; gd: number; pivot: number[]; ax: boolean };
 type Corp = Piesa & { ax: number[] | null; prinderi: Prindere[] };
 type PiesaSablon = { def: Def; x: number; y: number; z: number; rot: number; culoare: string; prins?: { de: number; a: number; b: number; unghi: number; alunec: number } };
 type Gata = { fel: string; nume: string; piese: PiesaSablon[]; avert: string[]; cote: Record<string, number> };
-type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean }[]; bucati: number };
+type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; cade: boolean; rastoarna: boolean }[]; bucati: number };
 const Lm = L as unknown as {
   constructieGata(fel: string, d?: Record<string, unknown>): Gata;
   construieste(d: Def): Corp;
@@ -64,6 +64,8 @@ function buna(g: Gata, ce: string): Transf[] {
     assert.ok(p.prinsa.length > 0, `${t} nu e prinsă de nimic`);
     assert.deepEqual([...p.intra], [], `${t} intră în alte piese`);
     assert.equal(p.pluteste, false, `${t} plutește`);
+    assert.equal(p.cade, false, `${t} ar cădea`);
+    assert.equal(p.rastoarna, false, `${t} se răstoarnă`);
   });
   assert.equal(v.bucati, 1, `${ce}: un singur grup`);
   const z = Math.min(...g.piese.map((p, i) => jos(T[i]!, fa(p.def).tri)));
@@ -87,9 +89,10 @@ const amp = (fel: string, d: Record<string, unknown>) => createHash('sha256').up
 const PLACA = 3.2;
 
 test('fără cabina rotitoare (lipsă sau „fixa”), macaralele ies octet cu octet ca înainte, iar „rotire” nu schimbă nimic', () => {
-  // amprentele luate înaintea feliei (Easy 3Draw 18.69.0); ale lui „macara” sunt și în proba macaralei pe șenile
+  // amprentele luate înaintea feliei (Easy 3Draw 18.69.0); ale lui „macara” sunt și în proba macaralei pe șenile. Macaraua
+  // 2 / 15 / 0° are, din 3.Cg-4 (18.76.0), placa de 4 × 8: pe cea de 4 × 4 se răstoarnă (trenulet.sabloane.placa.test.ts)
   assert.deepEqual([amp('macara', {}), amp('macara', { inalt: 2, brat: 15, unghi: 0 }), amp('macara', { inalt: 8, brat: 5, unghi: 80 })],
-    ['a6f1e1954167ca51', '3bf7eca8382d096e', '26e19bd9c590608d']);
+    ['a6f1e1954167ca51', '2901d61d891b52c7', '26e19bd9c590608d']);
   assert.deepEqual([amp('senile', {}), amp('senile', { lung: 8, lat: 6, inalt: 2, brat: 5, unghi: 0 }), amp('senile', { lung: 17, lat: 10, inalt: 8, brat: 15, unghi: 80 })],
     ['1c47d9b55363af92', '6105b9c8220170ff', '6dcb01a9b740f5cc']);
   for (const fel of ['macara', 'senile'])
@@ -132,10 +135,11 @@ test('cu cabina rotitoare: macaraua e cea fixă, ridicată cu 6,4 mm (pe șenile
       aproape(g0.cote.varf!, f.cote.varf! + 2 * PLACA, 1e-9, `${ce0}: vârful`);
       aproape(g0.cote.raza!, f.cote.raza!, 1e-9, `${ce0}: raza`);
       // la rotirea 0, brațul e deasupra celui fix: aceleași x, y (pe șenile, cu un rând spre mijloc, −y), cu 6,4 mm mai sus,
-      // față de sol
-      const dy = fel === 'senile' ? -8 : 0;
+      // față de sol. La „Braț de macara”, placa turnantă stă în mijlocul plăcii; când placa crește ca macaraua să nu se
+      // răstoarne (3.Cg-4), n × n, mijlocul se mută cu 8 · (n / 2 − 2) pe x și pe y, iar placa celei fixe crește doar pe x
+      const dm = fel === 'macara' ? 8 * ((g0.cote.placa ?? 4) / 2 - 2) : 0, dy = fel === 'senile' ? -8 : dm;
       for (const k of ['prima', 'ultima'] as const) {
-        aproape(m0[k][0], mf[k][0], 1e-6, `${ce0}: ${k} gaură, x`);
+        aproape(m0[k][0], mf[k][0] + dm, 1e-6, `${ce0}: ${k} gaură, x`);
         aproape(m0[k][1], mf[k][1] + dy, 1e-6, `${ce0}: ${k} gaură, y`);
         aproape(m0[k][2] - m0.sol, mf[k][2] - mf.sol + 2 * PLACA, 1e-6, `${ce0}: ${k} gaură, înălțimea`);
       }
