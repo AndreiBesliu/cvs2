@@ -1,7 +1,7 @@
 /**
  * Istoricul filei Setări (ADR 0260 §9, felia A.6), partea pură: din rândurile de audit ale unei setări (egalitate pe `tinta`,
- * ordinea în pagină), ce s-a schimbat la fiecare salvare. Setările conturilor: zilele offline și păstrarea tichetelor, de la
- * cât la cât (fără document înainte, de la implicite). Răspunsurile rapide: ce s-a adăugat, scos sau schimbat, după
+ * ordinea în pagină), ce s-a schimbat la fiecare salvare. Setările conturilor: zilele offline, păstrarea tichetelor și spațiul
+ * proiectelor din cont, de la cât la cât (fără document înainte, de la implicite). Răspunsurile rapide: ce s-a adăugat, scos sau schimbat, după
  * etichetă; altfel, doar ordinea. Setările utilizării (ADR 0262 §8): comutatoarele pornite sau oprite, apoi numerele.
  * Setările aplicației (felia 10.4↑l): pragul de zoom al cotelor, de la cât la cât.
  */
@@ -13,7 +13,7 @@ import { SETARI_UTILIZARE_IMPLICITE, setariUtilizareDin, type SetariUtilizare } 
 import { intamplareDin, type Intamplare } from '../carcasa/date.ts';
 
 export type Schimbare =
-  | { readonly fel: 'offline' | 'tichete' | 'lot' | 'evenimente' | 'sume' | 'pasi' | 'prag'; readonly inainte: number; readonly dupa: number }
+  | { readonly fel: 'offline' | 'tichete' | 'spatiu' | 'lot' | 'evenimente' | 'sume' | 'pasi' | 'prag'; readonly inainte: number; readonly dupa: number }
   | { readonly fel: 'colectare' | 'clicuri'; readonly dupa: boolean }
   | { readonly fel: 'adaugat' | 'scos' | 'schimbat'; readonly eticheta: string }
   | { readonly fel: 'ordinea' | 'implicite' };
@@ -26,7 +26,9 @@ export interface PasSetari {
   readonly schimbari: readonly Schimbare[];
 }
 
-const CAMPURI: readonly [keyof SetariConturi, 'offline' | 'tichete'][] = [['zileOffline', 'offline'], ['zilePastrareTichete', 'tichete']];
+const CAMPURI: readonly [keyof SetariConturi, 'offline' | 'tichete' | 'spatiu'][] = [
+  ['zileOffline', 'offline'], ['zilePastrareTichete', 'tichete'], ['spatiuProiecteMb', 'spatiu'],
+];
 
 /** Setările conturilor, de la cât la cât; prima salvare pornește de la implicite (și, dacă le păstrează, o spune). */
 export function schimbariConturi(inainte: unknown, dupa: unknown): Schimbare[] {
