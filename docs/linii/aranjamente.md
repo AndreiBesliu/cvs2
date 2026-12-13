@@ -14,7 +14,9 @@ dreapta; ADR 0250, „Implementarea”, 28.1↑g), raportată, neunită; 28.1↑
   - modulul lui F6 vine la prima apăsare (pornirea era la 123,5 / 125 cu ușa și Atelierul): o probă așteaptă mutarea
     focusului după tastă (`pas` în `taste.zone.spec.ts`), nu o citește imediat;
   - meniul de clic dreapta se deschide cu focusul pe primul rând ACTIV (Grupează e oprit cu o singură formă);
-  - un meniu înalt urcă până încape în fereastră: poziția lui pe verticală se judecă după aceeași regulă.
+  - un meniu înalt urcă până încape în fereastră: poziția lui pe verticală se judecă după aceeași regulă;
+  - un „de când” ținut cu `performance.now()` pornește de la −∞, nu de la 0: ceasul începe de la 0 la încărcare, deci un 0
+    înghițea orice clic dreapta din prima secundă (completul 49047095462, după `page.reload()`; reparat în 28.1↑g-2).
 
 **STAREA, 12.12: 28.1↑f GATA pe `wip/28.1e-zoom`, raportată, neunită; 28.1↑e UNITĂ în `main` (`42d601fe`).** Felia 28.1↑f:
 foaia potrivită ocolește Lipire și Grilă (`ocolit` pe grup, `vedereaPotrivita` cu grupurile), meniul de clic dreapta pe

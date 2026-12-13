@@ -3969,6 +3969,10 @@
       "ro": "Pânza",
       "en": "The canvas"
     },
+    "8549711be12bb9dd": {
+      "ro": "Clicul dreapta din prima secundă a paginii nu mai e înghițit",
+      "en": "A right-click in the page's first second is no longer swallowed"
+    },
     "8559f98ea9a29f45": {
       "ro": "Fără calcul pe GPU în v1",
       "en": "No GPU computation in v1"
@@ -7196,6 +7200,10 @@
     "f761a91abba82672": {
       "ro": "Pânza v0",
       "en": "Canvas v0"
+    },
+    "f773e3f773f54ba8": {
+      "ro": "**Clicul dreapta din prima secundă a paginii nu mai e înghițit** (completul 49047095462 al lui 28.1↑g a căzut la trei probe ale meniului: `atelier.zoom.spec.ts:305`, `import.spec.ts:438` și `:541`). Oprirea meniului nativ de după Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0 la încărcare, deci clicul dreapta de după `page.reload()` era înghițit; acum pornește de la −∞. **Proba întâi:** ceasul paginii ținut în prima secundă cât ține clicul (căzută pe codul dinainte). Probele meniului de clic dreapta, toate verzi (112 în Edge). **Otrăvurile:** M05, prinsă (28.1g: 21 / 21).",
+      "en": "**A right-click in the page's first second is no longer swallowed** (full run 49047095462 of 28.1↑g failed three right-click menu tests: `atelier.zoom.spec.ts:305`, `import.spec.ts:438` and `:541`). Suppressing the native menu after Shift + F10 started from 0, and `performance.now()` starts at 0 when the page loads, so the right-click after `page.reload()` was swallowed; it now starts from −∞. **Test first:** the page clock held in the first second while the click happens (failed on the old code). All right-click menu tests green (112 in Edge). **Poisons:** M05, caught (28.1g: 21 / 21)."
     },
     "f790ead6f9747e00": {
       "ro": "**Planșele: textul care iese din plăcuță** (fără mașină; ADR 0210 §4, răspunsul 5 al owner-ului, „Da, toate”; „Da, 11.4↑c”, la „Pornesc 11.4↑c (textul care iese din plăcuță), întâi cu unirea lui main?”). Întâi `main` adus în ramură (trasarea din imagine și 6.V↑d; porțile pe codul unit, 427 / 427 e2e). Plăcuța e conturul închis cel mai mare al piesei, din afara textelor: când textul unei plăcuțe trece de el, plăcuța e roșie în listă, bara de jos și panoul o spun (niciodată pe pânză). În **Din CSV…**, **Dacă textul iese din plăcuță**: avertismentul (implicit) sau și confirmarea la export, unde **Exportă** așteaptă bifa. Unealta Text alege textul unei rame la clic pe literele lui, iar **Aplică** îl schimbă cu rama păstrată și reface plăcuțele. Locul la pornire: motivele planșelor trec în mesajele editorului (pornirea cu ușa 109,9 / 110). Totalul 607,2 / 700 (plafonul ridicat de owner pe 09.11, ADR 0144, adus din `main`). Otrăvurile: 36 / 36 pe codul final (21 unitare, 15 prin e2e; la prima rulare, I05 scăpată, cu proba ei nouă: gaura înaintea ramei în arbore). Pe canalul `plansele` al instanței de test.",

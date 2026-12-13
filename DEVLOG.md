@@ -20822,6 +20822,17 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-13 — Felia 28.1↑g-2: clicul dreapta din prima secundă a paginii (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑g: „Roșii: cauza, reparația.” **Started:** 13.12, 02:00.
+**Completed:** 13.12, 02:30.
+
+- **Cauza:** completul 49047095462 a căzut la trei probe ale meniului de clic dreapta. Oprirea meniului nativ de după
+  Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0 la încărcare: clicul dreapta de după `page.reload()`,
+  în prima secundă, era înghițit. Reprodusă local (`import.spec.ts:541`).
+- **Reparația:** pornește de la −∞. Proba întâi (ceasul paginii ținut în prima secundă), căzută pe codul dinainte; probele
+  meniului de clic dreapta, 112 / 112 în Edge. Otrava M05, prinsă.
+
 ## 2026-12-13 — Felia 28.1↑g: F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic dreapta (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „owner-ul a cerut pe 12.12 să pornească toate sesiunile cu recomandările lor […]
