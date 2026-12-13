@@ -962,15 +962,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // Numele proiectului în titlul filei (ADR 0370 §6): din lista proiectelor, adusă la cerere, după prima randare. Pe telefon,
   // un proiect legat de cont e doar de citit (ADR 0371 §5, felia 15.C↑e-5).
   useEffect(() => {
-    void import('./proiecteBaza.ts').then((m) => {
-      void m.puneTitlulProiectului(idProiect, t('proiecte.prefix'));
-      if (!peTelefon()) return undefined;
-      return m.legaturaContului(idProiect).then((leg) => {
+    // Ambele citiri rămân legate de `catch`: fără IndexedDB cad, iar căderea e o condiție de operare, nu o eroare de raportat.
+    void import('./proiecteBaza.ts').then((m) => Promise.all([
+      m.puneTitlulProiectului(idProiect, t('proiecte.prefix')),
+      peTelefon() ? m.legaturaContului(idProiect).then((leg) => {
         if (leg === null) return;
         telefonCont.current = true;
         setMod((x) => (x === 'scriitor' ? 'telefon-cont' : x));
-      });
-    }).catch(() => undefined);
+      }) : undefined,
+    ])).catch(() => undefined);
   }, [idProiect]);
 
   // Pe telefon, cu contul deschis, pornirea pe o planșă goală arată întâi proiectele din cont (ADR 0371 §5), o singură dată.
