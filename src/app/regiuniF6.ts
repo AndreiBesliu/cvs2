@@ -27,10 +27,12 @@ const APASABIL = 'button:not(:disabled), input:not(:disabled):not([type="hidden"
 
 const vazut = (e: Element): boolean => e.getClientRects().length > 0 && e.closest('[hidden],[inert]') === null;
 
-/** Primul buton sau câmp vizibil din regiune (dintre elementele ei cu `data-f6`), sau null. */
+/**
+ * Primul buton sau câmp vizibil din regiune (dintre elementele ei cu `data-f6`), sau null. O regiune ascunsă sau inertă
+ * (fereastra Mașina închisă, Proiectarea acoperită) n-are niciunul: `vazut` se uită și la strămoși.
+ */
 function primul(r: IdRegiune): HTMLElement | null {
   for (const el of document.querySelectorAll<HTMLElement>(`[data-f6="${r}"]`)) {
-    if (!vazut(el)) continue;
     for (const x of el.querySelectorAll<HTMLElement>(APASABIL)) if (vazut(x)) return x;
   }
   return null;

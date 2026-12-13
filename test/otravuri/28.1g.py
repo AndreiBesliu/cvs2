@@ -43,7 +43,9 @@ o('A02', AT, "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'de
   "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'selectie', 'panza', 'dreapta', 'stanga', 'jos'],",
   'e2e', 'Atelierul: butoanele de pe planșă după bara selecției')
 # Pagina.
-o('P01', RF, '    if (!vazut(el)) continue;', '', 'e2e', 'o regiune ascunsă (fereastra Mașina închisă) primește focusul')
+o('P01', RF, "const vazut = (e: Element): boolean => e.getClientRects().length > 0 && e.closest('[hidden],[inert]') === null;",
+  'const vazut = (e: Element): boolean => e.getClientRects().length > 0;', 'e2e',
+  'o regiune inertă (Proiectarea acoperită de Mașina) primește focusul')
 o('P02', RF, '  else if (a instanceof HTMLElement) a.blur();', '', 'e2e', 'F6 nu se mai oprește în desen')
 o('P03', RF, "  const curenta = !a || a === document.body ? 'desen'", "  const curenta = !a || a === document.body ? null",
   'e2e', 'din desen, F6 pornește de la început')
