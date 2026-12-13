@@ -925,8 +925,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   fără ferestrele browserului (le șterge din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS
   (`cuFerestre`, în `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate
   apăsa.** Documentul rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
-  **Proiectele în cont (ADR 0371, acceptat cu 1a–7a; feliile 15.C↑e-1…e-3)** gata pe 13.12, scrise de sesiunea principală
-  (ramurile `wip/15.C-proiecte-e`, `-e2`, `-e3`), unite în `main` ca unirile 221–223: **e-1**, callable-ul `proiecte`
+  **Proiectele în cont (ADR 0371, acceptat cu 1a–7a; feliile 15.C↑e-1…e-5)** gata pe 13.12, scrise de sesiunea principală
+  (ramurile `wip/15.C-proiecte-e`, `-e2` … `-e5`), unite în `main` ca unirile 221–223, 225 și 226: **e-1**, callable-ul `proiecte`
   (`functions/src/proiecte/`, contractul în `shared/proiecteCont.ts`): urcarea și coborârea în părți de cel mult 4 MiB,
   fișierele o singură dată pe cont după amprentă, versiunea pusă peste versiunea văzută, plafoanele (500 MB în
   `setari/conturi.spatiuProiecteMb`, 200 de proiecte, 10 versiuni, 60 de salvări pe oră); **e-2**, coșul din cont și jobul
@@ -936,9 +936,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (`azi.emulator.spec.ts`), nu doar `joburi.test.ts` și `admin.test.ts`.** **Legătura cu proiectul din cont stă în
   înregistrarea proiectului din listă (`cont`): cine face o copie a unui proiect nu o ia, iar cine scrie înregistrarea o
   păstrează (spread).** **O probă e2e care citește o bază IndexedDB a aplicației nu o creează** (o deschidere fără ea face o
-  bază goală, fără magazin, pe care aplicația n-o mai poate folosi: anulează `onupgradeneeded`). Rămân e-4 (versiunile și
-  coșul din cont în fereastră, plafonul în `/admin`, nota de confidențialitate), e-5 (telefonul), e-6 (salvarea singură).
-  Feliile: pornirea +0, totalul +4,3 kB (e-3), contul 30,4 / 32.
+  bază goală, fără magazin, pe care aplicația n-o mai poate folosi: anulează `onupgradeneeded`). **e-4**, în fereastră,
+  „Versiunile (N)” ale unui proiect din cont (o versiune veche vine nelegată), „Șterge din cont” și „Coșul contului” (30 de
+  zile, „Readu”, „Șterge de tot…”); în `/admin`, „Spațiul proiectelor din cont (MB)” în Setări și, în Utilizatori,
+  proiectele contului ales; nota de confidențialitate la zi. **Salvarea setărilor conturilor unește câmpurile** (înainte
+  rescria documentul și ștergea `zileGratie`): **o setare nouă în `setari/conturi` intră în `SetariConturi`,
+  `MARGINI_SETARI`, `setariDin` și `setariCerute` (`shared/conturi.ts`, `shared/conturiPlan.ts`), în formular și în
+  istoric.** **e-5**, telefonul (sub 40 rem): cu contul deschis și o planșă goală, pornirea deschide „Proiectele” la cele
+  din cont; un proiect legat de cont e acolo doar de citit (modul `telefon-cont`); „Trimite la mașină” pe cartonașul
+  proiectului filei. **O citire de la pornire din lista proiectelor (sau din altă bază IndexedDB) rămâne legată de
+  `catch`: fără IndexedDB cade, iar căderea e o condiție de operare; desprinsă (`void`), pleacă la raportor
+  (`raportor.spec.ts`).** **Un buton care deschide o fereastră a aplicației dintr-o altă fereastră o deschide direct
+  (`deschideExportul`), nu prin `executa`: acela nu rulează cât e deschis un dialog.** Rămâne e-6 (salvarea singură), la
+  cuvântul owner-ului. Feliile: pornirea +0 (e-4), +0,3 kB (e-5: 116,8; cu ușa și cu Atelierul 123,7 / 125), totalul
+  1 148,2 / 1 200 kB, `/admin` 158,3 / 200.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -3203,6 +3214,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 13.12.2026, noaptea (unirile 224–226 din cloud): **28.1↑f-3 și proiectele în cont 15.C↑e-4 și e-5 unite în `main`.**
+  **224, 28.1↑f-3** (linia aranjamentelor, `c0cee7a1`, doar probe: proba meniului de clic dreapta din Atelier, care căzuse
+  la 390 px, cu panoul listei deschis). **225, 15.C↑e-4** (versiunile și coșul din cont în fereastră, spațiul proiectelor
+  în `/admin`, nota de confidențialitate; `4a01954f`, otrăvurile 21 / 21), unită în `b796b8ab`: completul stivei
+  49040898448, verde; pe test, proba de fum bună. Pe drum, **o greșeală mai veche, reparată:** salvarea setărilor
+  conturilor din `/admin` rescria documentul și ștergea `zileGratie` (grația abonamentelor); acum unește câmpurile, cu
+  proba pe emulatoare. **226, 15.C↑e-5** (telefonul: proiectele din cont la pornire, doar de citit, „Trimite la mașină”;
+  otrăvurile 10 / 10, două după proba întărită: Ctrl+A nu alege nimic în aplicație). Primul ei complet a căzut la
+  `raportor.spec.ts`: felia desprinsese de `catch` citirea titlului filei, deci fără IndexedDB căderea pleca la raportor;
+  reparată pe ramura feliei (`Promise.all` cu `catch`), cu proba roșie întâi și otrăvurile `15.C-e5b.py` 2 / 2. Mărimile, după 226: pornirea
+  116,8 kB (cu ușa 123,3, cu Atelierul 123,7 / 125: mai sunt 1,3 kB), totalul 1 148,2 / 1 200, `/admin` 158,3 / 200.
+  **Linia aranjamentelor**, fără felie de pornit singură, a primit cuvântul pentru recomandarea ei, F6 prin zone și
+  Shift+F10 (doar tastatura), din „pornește sesiunile cu recomandările lor”; restul ideilor lui 28.1↑ (zona „mesaj”,
+  Ghidajele, Insulele, Clasicul) rămân la owner. **La owner:** limita contului API (recenziile datorate: frezele v43,
+  relieful 19.1↑l v47, zonele, unirile 213–226); propunerile atelierului (greutatea de deasupra, cu un ADR nou;
+  pinionul de 14 dinți la macaraua pe șenile); e-6 (salvarea singură în cont), dacă o vrea.
 - 12–13.12.2026, noaptea (unirile 213–223 din cloud și proiectele în cont): **29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g,
   3.Yd-2, 3.Bf și 3.Cx-3 unite în `main`; 15.C↑e-1, e-2 și e-3 (proiectele în cont: serverul, coșul și curățarea de
   noapte, fereastra), scrise de sesiunea principală.**

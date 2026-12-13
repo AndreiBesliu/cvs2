@@ -144,5 +144,6 @@ export const enProiecte = {
   'proiecte.cont.sterge-de-tot.intrebare': 'Delete “{nume}” from your account for good, with all its versions? It cannot be brought back.',
   'proiecte.cont.sterge-de-tot.da': 'Delete for good',
   'proiecte.cont.sters-de-tot': '“{nume}” is no longer in your account. Its space comes back at the night cleanup.',
+  'proiecte.trimite': 'Send to machine',
   'proiecte.inchide': 'Close',
 } as const;
