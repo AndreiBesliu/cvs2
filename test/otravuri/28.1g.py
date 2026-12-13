@@ -65,3 +65,5 @@ o('M03', ED, '      const c = s.selectie.length > 0 ? s.cutie : null;', '      c
   'e2e', 'meniul nu mai stă lângă selecție')
 o('M04', ED, '      setMeniu({ x, y, ex: r.left + x, ey: r.top + y });', '      setMeniu(null);',
   'e2e', 'tasta e primită, dar meniul nu se pune')
+o('M05', ED, '      if (performance.now() - dinTasta < 1000) {', '      if (performance.now() - Math.max(0, dinTasta) < 1000) {',
+  'e2e', 'oprirea meniului nativ pornește de la 0: clicul dreapta din prima secundă a paginii e înghițit (completul 49047095462)')

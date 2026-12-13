@@ -149,3 +149,34 @@ test('Shift + F10 și tasta Meniu deschid meniul de clic dreapta pe selecție, c
   await page.keyboard.press('Shift+F10');
   await expect(meniu).toBeVisible();
 });
+
+test('clicul dreapta din prima secundă a paginii deschide meniul (oprirea meniului nativ ține doar după tastă)', async ({ page }) => {
+  // Completul 49047095462: oprirea meniului nativ de după Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0
+  // la încărcare, deci clicul dreapta de după `page.reload()` era înghițit. Aici, ceasul paginii e ținut în prima secundă
+  // cât ține clicul, ca proba să nu depindă de cât de repede s-a încărcat pagina.
+  await deschide(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  await page.reload();
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  const meniu = page.getByTestId('meniu-context');
+  const la = await ecran(page, await vedere(page));
+  const punct = la(70, 50);
+  await page.evaluate(() => { Object.defineProperty(performance, 'now', { value: () => 1, configurable: true }); });
+  try {
+    await page.mouse.click(punct.x, punct.y, { button: 'right' });
+    await expect(meniu, 'clicul dreapta, la 1 ms de la încărcare, deschide meniul').toBeVisible();
+  } finally {
+    await page.evaluate(() => { delete (performance as unknown as { now?: unknown }).now; });
+  }
+  await page.keyboard.press('Escape');
+  await expect(meniu).toHaveCount(0);
+  // Și după Shift + F10 (meniul închis cu Escape), clicul dreapta de peste o secundă se deschide.
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  await page.keyboard.press('Shift+F10');
+  await expect(meniu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(meniu).toHaveCount(0);
+  await page.evaluate(() => new Promise<void>((ok) => { setTimeout(ok, 1100); }));
+  await page.mouse.click(punct.x, punct.y, { button: 'right' });
+  await expect(meniu).toBeVisible();
+});

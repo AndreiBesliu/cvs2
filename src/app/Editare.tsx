@@ -1283,7 +1283,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     // Shift + F10 și tasta Meniu (felia 28.1↑g, ADR 0250): același meniu, pe selecție (în mijlocul cutiei ei, ținut în zona
     // liberă) sau, fără selecție, în mijlocul zonei libere; focusul pe primul rând. Dintr-un câmp, dintr-un dialog sau
     // dintr-un meniu, tasta rămâne a lor. Meniul nativ pe care browserul îl cere după tastă (`contextmenu`) se oprește.
-    let dinTasta = 0;
+    // Fără tastă apăsată, nimic de oprit: `performance.now()` începe de la 0 la încărcarea paginii, deci un 0 aici ar înghiți
+    // orice clic dreapta din prima secundă (completul 49047095462: clicul de după `page.reload()`).
+    let dinTasta = Number.NEGATIVE_INFINITY;
     const tastaMeniu = (e: KeyboardEvent): void => {
       if (!((e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) || e.key === 'ContextMenu')) return;
       const s = pentruCadru.current;
@@ -1305,7 +1307,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       const s = pentruCadru.current;
       if (performance.now() - dinTasta < 1000) {
         e.preventDefault();
-        dinTasta = 0;
+        dinTasta = Number.NEGATIVE_INFINITY;
         return;
       }
       if (e.target !== panza || s.vedere3d) return;
