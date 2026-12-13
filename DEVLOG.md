@@ -21077,3 +21077,11 @@ ele”).
 - **Linia reliefului** aduce `main` o dată pe zi, nu după fiecare unire: fiecare unire îi costa două complete rămase
   imediat în urmă.
 
+## 2026-12-13 — Sesiunea principală: unirea 228 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:45. **Completed:** 13.12, 05:15.
+
+- **În `main`:** 228 (28.1↑g și 28.1↑g-2, linia aranjamentelor; `5036d63e`, completul 49057984730 verde), cu registrul
+  unirii 227 dedesubt; pe test după publicare.
+- **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
+

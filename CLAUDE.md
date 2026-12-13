@@ -3214,6 +3214,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 13.12.2026, dimineața (a două sute douăzeci și opta unire din cloud): **28.1↑g și 28.1↑g-2 (F6 prin zonele
+  aranjamentului, Shift+F10 și tasta Meniu) unite în `main`** (linia aranjamentelor, `a175c862`; ADR 0250, ideile lui
+  28.1↑, din recomandarea ei, la „pornește sesiunile cu recomandările lor”), în `5036d63e` (completul 49057984730,
+  verde). F6 / Shift+F6 trec prin zonele scrise în aranjament (`regiuni`; ce nu se vede, e inert sau n-are butoane se
+  sare); Shift+F10 și tasta Meniu deschid meniul de clic dreapta în mijlocul selecției, cu focusul pe primul rând.
+  28.1↑g-2: oprirea meniului nativ după tastă pornea de la 0 față de `performance.now()`, deci înghițea un clic dreapta
+  din prima secundă după încărcare (trei probe căzute în completul liniei); acum pornește de la −∞. Otrăvurile 21 / 21.
+  **Mărimea, după 228:** pornirea 117,0 kB, cu ușa 123,5, **cu Atelierul 124,0 / 125 kB**: o felie care adaugă în
+  pornire își face întâi loc (o bucată adusă la cerere) sau cere decizia owner-ului pe plafon (ADR 0146). Totalul
+  1 149,4 / 1 200.
 - 13.12.2026, noaptea (a două sute douăzeci și șaptea unire din cloud): **3.Cg-4 („se răstoarnă” pentru bucățile de pe
   masă; Easy 3Draw 18.76.0) unită în `main`** (linia atelierului, `c4280a05`, PR-ul `AndreiBesliu/cvs2#203`; ADR 0347,
   completarea, deciziile 5–10), în `d9f506cc` (completul 49053974661, verde). O bucată de pe masă se răstoarnă când
