@@ -1752,6 +1752,9 @@ mijlocul pânzei, cu **Anulează** lângă o reparație făcută:
   nodurile** le face pe toate. Capetele a două căi se leagă, pe rândul lor, cu **Leagă** (prin lipire: devin o singură cale),
   iar **Leagă toate căile** le leagă pe toate (vezi Legarea căilor); celelalte noduri a două forme doar se arată.
 
+În aranjamentul Atelier, fiecare problemă e un card: textul sus, dedesubt **Arată** (alege formele și mărește cercul
+problemei, ca un clic pe rând) și reparațiile ei, ca butoane mari.
+
 Intersecțiile dintre forme doar se arată: pot fi voite, fiindcă freza urmează fiecare formă cu rolul ei, iar exportul
 spune ce nu se poate tăia. O formă dintr-o piesă pusă de mai multe ori nu se repară de aici, fiindcă reparația le-ar
 schimba pe toate: rândul spune de câte ori e pusă.

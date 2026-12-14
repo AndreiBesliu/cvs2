@@ -1815,6 +1815,9 @@ the middle of the canvas, with **Undo** next to a repair that was made:
   nodes** does them all. The ends of two paths are joined, on their row, with **Join** (by snapping: they become one path),
   and **Join all paths** joins them all (see Joining paths); other nodes of two different shapes are only shown.
 
+In the Atelier layout, each problem is a card: the text on top, below it **Show** (selects the shapes and enlarges the
+problem's circle, like a click on the row) and its repairs, as large buttons.
+
 Intersections between shapes are only shown: they may be intended, since the bit follows each shape with its role, and the
 export says what cannot be cut. A shape from a part placed more than once is not repaired from here, since the repair
 would change all of them: the row says how many times it is placed.

@@ -645,3 +645,9 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   scrierea refuzată nu mai înroșesc sfatul de jos-stânga: se spun în zonă, prin `spuneRefuz`, dat stratului cotelor ca
   prop (ca la Noduri). Sfatul rămâne doar sfat; motivul câmpului unei cote conducătoare rămâne lângă câmp. Pornirea,
   neschimbată.
+- **28.1↑s, 14.12: problemele verificării ca carduri, în Atelier** (ideea 64, tura a unsprezecea). Fiecare problemă e un
+  card: textul sus, apoi „Arată” și reparațiile, ca butoane de cel puțin 64 px, împărțite pe lățimea cardului. „Arată” alege
+  formele și mărește cercul (ca clicul pe rând); **nu mută vederea**: modulul editării n-o poate muta, iar o cale nouă ar
+  trece prin `App.tsx`, deci prin pornire. Codul și stilul stau în bucata panoului (regulile legate de
+  `[data-aranjament='atelier']`, nu în bucata Atelierului), deci pornirea, și cu Atelierul, rămâne 123,9 / 125. În celelalte
+  aranjamente, „Arată” e ascuns și lista rămâne cum era.
