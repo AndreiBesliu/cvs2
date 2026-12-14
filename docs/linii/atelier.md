@@ -81,13 +81,17 @@ completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ul
 **3.Cg-4 („se răstoarnă” de pe masă; placa „Brațului de macara” care crește; 18.76.0), completarea lui ADR 0347, pornită de
 sesiunea principală la același cuvânt al owner-ului.** **3.Ye (pinioanele de 14 dinți la macaraua pe șenile; 18.77.0), ADR
 0346 (decizia 1, redeschisă), la „mergem cu recomandarile tale” al owner-ului din 14.12, dat mai departe de sesiunea
-principală.** Versiunea următoare a pachetului: 18.79.0._
+principală.** **3.Cg-5 (greutatea pieselor de deasupra; 18.78.0), ADR 0348, la același cuvânt.** **3.Cg-6 (așezarea pe
+piesele vecine; 18.79.0), ADR 0349, la „continua cu felia urmatoare din nota liniei” al owner-ului din 14.12, spus în
+sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**; următorul liber, 0347).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**, **0347 „ar cădea” și „se răstoarnă”**,
+  **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin; un ADR nou cere întâi un
+  interval nou, de la sesiunea principală).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -127,6 +131,7 @@ principală.** Versiunea următoare a pachetului: 18.79.0._
 | 3.Cg-4 | „Se răstoarnă” de pe masă; placa „Brațului de macara” care crește (ADR 0347) | gata (13.12), 18.76.0 |
 | 3.Ye | Pinioanele de 14 dinți la macaraua pe șenile (ADR 0346, „Pinioanele de 14 dinți”) | gata (14.12), 18.77.0 |
 | 3.Cg-5 | Greutatea pieselor de deasupra în verificarea din „Modelul” (ADR 0348) | gata (14.12), 18.78.0 |
+| 3.Cg-6 | Așezarea pe piesele vecine în verificarea din „Modelul” (ADR 0349) | gata (14.12), 18.79.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1799,6 +1804,44 @@ principală.** Versiunea următoare a pachetului: 18.79.0._
 - **O construcție gata nouă care ia un câmp nou păstrează octeții celei de dinainte:** valoarea implicită nu se scrie în
   definițiile pieselor și nu adaugă cote (amprentele din `trenulet.sabloane.cabina.test.ts` o cer).
 - **O probă de construcție care se repetă pe mai multe valori se scrie o dată, ca funcție** (`verificaSenile`), nu copiată.
+
+## 3.Cg-6, gata (14.12, în cloud): așezarea pe piesele vecine (ADR 0349)
+
+- **De ce felia aceasta:** owner-ul, pe 14.12, în sesiunea liniei: „continua cu felia urmatoare din nota liniei”. Lista
+  era goală, deci felia e prima dintre cele lăsate deschise: ADR 0347, „Ce nu face (3.Cg-4)”, aplecarea doar pe masă.
+  ADR 0349, propus cu recomandările aplicate, ultimul număr din intervalul 0340–0349.
+- **Ce face:** o bucată de pe masă care se apleacă spre răsturnare (ADR 0347, decizia 8) se poate opri și pe o piesă
+  vecină: a altei bucăți, fără cele în care intră (și piesele pe care stă sunt vecine: o treaptă a lor o poate opri).
+  Contactul e ciocnirea plaselor (lemn comun de un sfert de milimetru), căutată din grad în grad, apoi prin
+  înjumătățire, în aceleași 15°. Oprită pe vecină, stă doar dacă centrul cade în învelitoarea locurilor de pe masă, a
+  sprijinului și a punctelor de contact; altfel se răstoarnă. Vecina nu primește greutatea; doar avertisment.
+- **Unde e:** motorul, `seAsaza` (vecinele, cutia măturată, `atinge`, `rotatie`, `Racc`) și `seCiocnesc` cu `puncte`;
+  `vecine()` lângă `pe()` în bucla bucăților de pe masă. Atelierul: doar textul de ajutor, în ambele limbi.
+- **Probele:** unitare, scrise întâi (`trenulet.verificare.vecine.test.ts`, nouă, pe hârtie, cu piesa în L și stâlpi):
+  sprijinul pe un stâlp, decizia 4 (stâlpul îngust; martorul lat), vecina la care ajunge doar aplecată (cutia
+  măturată; martorul peste 15°), piesele în care intră (nu opresc și nu dau loc), treapta piesei pe care stă, vecina cu
+  plasa dusă de transformarea ei, punctele ciocnirii, ținerea de minte. În browser, +1 în `trenulet.verificare.spec.ts`
+  (scara din 3.Cg-4 sprijinită pe un stâlp vecin stă; stâlpul mutat alături, se răstoarnă; martorul fără stâlp).
+- **Otrăvurile:** `3.Cg-6.py`, 14 / 14 (12 în motor, 2 texte de ajutor), plus martorul, scăpat. La prima rulare au
+  scăpat șapte. M02 (vecinele fără piesele pe care stă, cum scria decizia 2 la început) a arătat, cu proba treptei, că
+  regula dădea un „se răstoarnă” fals: decizia 2 îndreptată, paza scoasă. M14 (vecinele atinse din start) era
+  echivalentă cu excluderea pieselor în care intră: filtrul scos, cu otrava. M03, M11, M12, prinse după probe noi.
+  M07 și M15 (limita de 15° a căutării), echivalente: ieșite din listă.
+- **Construcțiile gata:** aceleași verdicte (niciun avertisment), același timp (filtrul cutiei măturate; fără el,
+  macaraua pe șenile mergea cu ~40 % mai încet).
+- **Easy 3Draw 18.79.0.** Versiunea următoare: 18.80.0.
+- **Ce mai e deschis:** după ce atinge o vecină, bucata nu se mai apleacă în jurul noii margini; bucățile care stau
+  doar pe alte piese nu se apleacă; aplecarea e tot în jurul unei margini de la înălțimea mesei (ADR 0349, „Ce nu face”).
+
+### Reguli și capcane (3.Cg-6)
+
+- **O otravă scăpată poate arăta o regulă greșită, nu doar o probă lipsă:** la 3.Cg-6, proba scrisă pentru M02 (o
+  piesă în trepte) a arătat că excluderea pieselor pe care stă dădea un „se răstoarnă” fals; s-a schimbat decizia, nu
+  doar proba.
+- **Un stâlp lângă piciorul piesei care se apleacă e atins întâi de picior, nu de braț:** latura piciorului se mută cu
+  h·sin θ; o probă cu o talpă la 1 mm de picior se oprește pe colțul ei de sus, cu locul nou îngust, deci se răstoarnă.
+- **În `seCiocnesc`, razele merg pe latura cea mai lungă a părții comune:** coordonata aceea a punctelor e mijlocul
+  bucății comune, nu a grilei; o probă a punctelor alege o parte comună cu laturile diferite, ca să știe care e.
 
 ## 3.Cg-5, gata (14.12, în cloud): greutatea pieselor de deasupra (ADR 0348)
 

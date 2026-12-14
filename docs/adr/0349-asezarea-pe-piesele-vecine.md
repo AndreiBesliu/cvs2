@@ -19,9 +19,12 @@ mutând piese care sunt bune unde sunt.
 1. **O bucată care se apleacă se poate opri și pe o piesă vecină.** La fiecare pas al aplecării (decizia 8 din ADR 0347),
    în afară de unghiul la care atinge masa, se caută și unghiul la care atinge prima dată o piesă a altei bucăți. Dacă o
    atinge întâi pe ea, cu cel mult 15° în total, se oprește acolo. *Alternativa:* doar masa (cum era până la 3.Cg-6).
-2. **Vecine sunt piesele altor bucăți, în afară de cele pe care stă deja și de cele în care intră.** Piesele pe care
-   bucata stă (contactele „stă pe”, decizia 7 din ADR 0347) sunt deja în locul ei; o piesă în care intră (avertismentul
-   „intră în alta”) nu poate opri nimic. *Alternativa:* doar piesele de pe masă.
+2. **Vecine sunt piesele altor bucăți, în afară de cele în care intră.** O piesă în care intră (avertismentul „intră în
+   alta”) nu poate opri nimic și nu dă loc. Și piesele pe care bucata stă deja (contactele „stă pe”, decizia 7 din ADR
+   0347) sunt vecine: contactele de acum rămân în locul ei, dar o altă parte a lor, de sub partea care coboară, o poate
+   opri (o piesă în trepte, cu brațul pe stâlpul ei, se oprește pe talpa ei, mai încolo). *Alternativa:* doar piesele de
+   pe masă. (Propunerea dintâi le scotea și pe cele pe care stă; otrăvurile au arătat că dădea un „se răstoarnă” fals,
+   „Implementarea”, mai jos.)
 3. **Atingerea e cea a ciocnirilor: lemn comun de un sfert de milimetru.** Aceeași judecată ca „intră în alta” (`seCiocnesc`),
    căutată în unghi, întâi din grad în grad, apoi prin înjumătățire. Unghiul găsit e cu cel mult ~0,25 / r radiani peste cel
    al atingerii adevărate (r, cât de departe de margine e locul atins): la 20 mm, sub un grad. *Alternativa:* o atingere
@@ -43,3 +46,33 @@ mutând piese care sunt bune unde sunt.
 - După ce atinge o vecină, nu se mai apleacă (decizia 4).
 - Bucățile care stau doar pe alte piese nu se apleacă (decizia 5).
 - Vecina nu primește greutatea celei sprijinite de ea și nu e judecată din nou din cauza ei.
+- Aplecarea se face tot în jurul unei margini de la înălțimea mesei (ca în ADR 0347), și când marginea vine dintr-un
+  contact „stă pe” mai sus: un stâlp e ocolit puțin mai strâns decât în realitate.
+
+## Implementarea (3.Cg-6)
+
+- **Motorul** (`lego.ts`): `seAsaza` primește vecinele (`vecine`: piesele altor grupuri, fără cele în care intră) și, la
+  fiecare pas al aplecării, caută primul unghi, până la masă și cel mult cât mai e până la 15°, la care grupul rotit
+  atinge una (`atinge`: ciocnirea fiecărei piese a grupului cu vecina, după filtrul cutiilor), din grad în grad, apoi
+  prin 14 înjumătățiri. Se uită doar la vecinele din cutia măturată de aplecare (cutia vârfurilor de acum, lărgită cu
+  raza față de margine ori unghiul), deci construcțiile gata merg la fel de repede. Rotația de până acum a grupului se
+  ține (`Racc`), ca la pașii următori ciocnirea să fie cu grupul aplecat. Oprit pe o vecină, locul nou e al vârfurilor
+  de pe masă, al contactelor „stă pe” de la început și al punctelor în care o atinge; stă dacă centrul cade în el.
+- **`seCiocnesc`** primește, opțional, `puncte`: fără ele, se oprește la primul pătrat cu lemn comun (ca până acum); cu
+  ele, pune mijlocul fiecărui pătrat (în coordonatele primei plase) și spune la capăt dacă a găsit vreunul.
+- **Atelierul:** doar textul de ajutor, în ambele limbi („…nu se sprijină pe alt loc, pe masă sau pe o piesă vecină”).
+- **Probele:** `trenulet.verificare.vecine.test.ts` (nouă, pe hârtie, cu piesa în L și stâlpi; scrise întâi și văzute
+  căzând): sprijinul pe un stâlp, decizia 4 (stâlpul îngust, cu martorul lat), vecina la care ajunge doar aplecată
+  (cutia măturată), cu martorul peste 15°, piesele în care intră (nu opresc și nu dau loc), treapta piesei pe care stă,
+  vecina cu plasa dusă de transformarea ei, punctele ciocnirii, ținerea de minte. În browser, +1 în
+  `trenulet.verificare.spec.ts`: scara din 3.Cg-4, sprijinită pe un stâlp vecin, stă; stâlpul mutat alături, scara se
+  răstoarnă; martorul fără stâlp. Construcțiile gata ies cu aceleași verdicte, în același timp.
+- **Otrăvurile:** `test/otravuri/3.Cg-6.py`, 14 / 14 (12 în motor, 2 texte de ajutor), plus martorul, scăpat. La prima
+  rulare au scăpat șapte, iar două au schimbat codul. **M02** (vecinele fără piesele pe care stă, cum scria decizia 2 la
+  început) scăpa fiindcă nicio probă nu avea o piesă în trepte; scrisă proba, a ieșit că regula dădea un „se răstoarnă”
+  fals: decizia 2 s-a îndreptat, iar paza a plecat. **M14** (vecinele atinse de la început opresc aplecarea) era
+  echivalentă cu excluderea pieselor în care intră: filtrul a plecat din motor, cu otrava. M03, M11 și M12 au fost
+  prinse după probe noi (piesa în care intră lângă un stâlp care oprește; punctele ciocnirii; vecina dusă). M07 și M15
+  (limita de 15° în căutare) erau echivalente: dincolo de 15°, bucata se răstoarnă oricum, după rotire; limita doar
+  scurtează căutarea. Au ieșit din listă.
+- Easy 3Draw 18.79.0; aplicația, neschimbată (doar pachetul extensiei).
