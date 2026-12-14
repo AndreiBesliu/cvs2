@@ -7,12 +7,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
-import { comenziFelii } from '../../src/cam/feliiPiese.ts';
+import { comenziFelii, urechiCareIncap } from '../../src/cam/feliiPiese.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
-import type { Document, Operatie } from '../../src/model/document.ts';
+import type { Document, ElementNod, Operatie } from '../../src/model/document.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -89,4 +89,49 @@ test('21.C↑f: cu freza Ø6 (sau mai subțire), urechea rămâne de 8 mm, ca p�
     const d = executa(istoricNou(doc), r.comanda).doc;
     for (const idF of r.foi) assert.equal(profilulFeliei(d, idF).urechi?.latime, 8, `Ø${D}`);
   }
+});
+
+/** Conul de rază R și înălțime H, pe aceeași grilă ca semisfera. */
+function con(R: number, H: number): { v: Float64Array; n: number } {
+  const n = Math.round((2 * R + 4) / CM), c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const r = Math.hypot((i + 0.5) * CM - c, (j + 0.5) * CM - c);
+      if (r <= R) v[j * n + i] = H * (1 - r / R);
+    }
+  }
+  return { v, n };
+}
+
+test('21.C↑g: un con de 40 mm feliat la 18: vârful (o buclă mică) primește câte urechi încap, la distanțe egale, și fiecare felie iese', async () => {
+  const { v, n } = con(20, 40);
+  const { doc, rs } = await reliefPe(v, n, n, plata(6), 18);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 18 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.felii.length, 3);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const numere: number[] = [];
+  for (const [k, idF] of r.foi.entries()) {
+    const pr = programDinDocument(doarFoaia(d, idF), REGIM_IMPLICIT, 0, false, undefined, rs);
+    assert.ok(pr.ok, `felia ${k + 1}: ${pr.ok ? '' : pr.motiv}`);
+    const u = profilulFeliei(d, idF).urechi!;
+    assert.equal(u.mod, 'alese');
+    const l = Object.values(u.locuri ?? {});
+    assert.equal(l.length, 1, `felia ${k + 1}: un singur contur`);
+    numere.push(l[0]!.length);
+  }
+  // Feliile late au patru urechi; vârful (conturul de rază ~2, drumul frezei de ~5) doar câte încap pe drum, cel puțin una.
+  assert.deepEqual(numere.slice(0, 2), [4, 4]);
+  assert.ok(numere[2]! >= 1 && numere[2]! < 4, `vârful: ${numere[2]} urechi`);
+});
+
+test('21.C↑g, pe hârtie: pe un pătrat de 40, patru urechi la mijlocul laturilor; pe unul de 0,4 cu Ø1, niciuna (drumul de ~4,7 mm e sub 8,89)', () => {
+  const patrat = (a: number): ElementNod => ({
+    tip: 'element', id: 'c', matrice: { ...I },
+    forma: { tip: 'cale', inchis: true, varfuri: [[0, 0], [a, 0], [a, a], [0, a]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' } })) },
+  });
+  assert.deepEqual(urechiCareIncap(patrat(40), { ...I }, 6, 8), [{ x: 20, y: 0 }, { x: 40, y: 20 }, { x: 20, y: 40 }, { x: 0, y: 20 }]);
+  // Scalat cu 0,1, pătratul de 40 are drumul de 16 + 6π ≈ 34,8 mm: trei urechi (11,6 între centre), nu patru (8,7 < 8,89).
+  assert.equal(urechiCareIncap(patrat(40), { ...I, a: 0.1, d: 0.1 }, 6, 8).length, 3);
+  assert.deepEqual(urechiCareIncap(patrat(0.4), { ...I }, 1, 8), []);
 });

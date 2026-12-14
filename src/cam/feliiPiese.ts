@@ -16,7 +16,9 @@
  * Câmpul elementului vine de la apelant (`GrilaElement`, în unitățile lui, NaN = fără model): pentru model, câmpul conservativ;
  * pentru relief, compusul straturilor vizibile.
  */
+import type { Contur } from '../geom/conturBaza.ts';
 import { aplica, compune, IDENTITATE } from '../geom/matrice.ts';
+import { offsetInchis } from '../geom/offset.ts';
 import { PLAFON, type Document, type ElementNod, type Foaie, type Matrice, type Nod, type Operatie, type Piesa, type Scula } from '../model/document.ts';
 import { idNou } from '../model/copii.ts';
 import { idFoaieNoua } from '../model/foiComenzi.ts';
@@ -24,6 +26,8 @@ import type { Comanda } from '../model/jurnal.ts';
 import { matriceInstanta } from '../model/lume.ts';
 import { grupeRol } from '../model/rol.ts';
 import { conturFelie, planFelii, type CerereFelii, type MotivFelii } from './felii.ts';
+import { lungimeBucla } from './parcurgere.ts';
+import { proiectiePeBucla, urecheCareNuIncape } from './urechi.ts';
 
 /** Pielea implicită de la fundul plăcii (mm), lăsată de degroșare și finisare; conturul o taie. */
 export const PIELE_IMPLICITA = 0.5;
@@ -81,6 +85,34 @@ export function locuriUrechi(el: ElementNod, n = URECHI_FELIE): { x: number; y: 
     out.push({ x: a.x + w * (b.x - a.x), y: a.y + w * (b.y - a.y) });
   }
   return out;
+}
+
+/**
+ * Urechile care încap pe un contur al feliei (felia 21.C↑g), în coordonatele elementului: cele mai multe, până la patru, ale
+ * căror locuri, la distanțe egale pe contur (`locuriUrechi`), duse pe drumul frezei (conturul decalat cu Ø / 2 în afară, sub
+ * matricea `m`, cum îl decalează lucrarea), trec de regula ei (`urecheCareNuIncape`: între centre, pe drum, cel puțin
+ * W / 0,9). Pe o buclă prea scurtă și pentru una, niciuna: lucrarea taie atunci conturul fără urechi. Dacă drumul nu iese,
+ * cele patru de până acum (lucrarea spune motivul profilului).
+ */
+export function urechiCareIncap(el: ElementNod, m: Matrice, diametru: number, latime: number): { x: number; y: number }[] {
+  if (el.forma.tip !== 'cale') return [];
+  const contur: Contur = { inchis: true, varfuri: el.forma.varfuri.map((v) => ({ p: aplica(m, v.p), s: v.s })) };
+  const o = offsetInchis(contur, diametru / 2);
+  if (!o.ok || o.contururi.length === 0) return locuriUrechi(el);
+  const bucle = o.contururi, P = bucle.map(lungimeBucla);
+  for (let n = URECHI_FELIE; n > 0; n--) {
+    const locuri = locuriUrechi(el, n), centre = bucle.map((): number[] => []);
+    for (const q of locuri) {
+      let j0 = -1, s0 = 0, d0 = Infinity;
+      for (const [j, b] of bucle.entries()) {
+        const x = proiectiePeBucla(b, aplica(m, q));
+        if (x && x.d < d0) { j0 = j; s0 = x.s; d0 = x.d; }
+      }
+      if (j0 >= 0) centre[j0]!.push(s0 >= P[j0]! ? s0 - P[j0]! : s0);
+    }
+    if (centre.every((cs, j) => cs.length === 0 || urecheCareNuIncape(P[j]!, latime, cs.sort((a, b) => a - b)) < 0)) return locuri;
+  }
+  return [];
 }
 
 /** Freza conturului: plata degroșării, altfel a finisării (dacă e plată), altfel o plată Ø6. */
@@ -141,7 +173,7 @@ export function comenziFelii(
   const { kFoaie, foaie, kInst, inst, kPiesa, piesa, gasit, piele, m, felii } = p;
 
   const opsModel = piesa.operatii.filter((o) => (o.tip === 'degrosare' || o.tip === 'finisare') && o.noduri.includes(idElement));
-  const sculaContur = frezaContur(opsModel);
+  const sculaContur = frezaContur(opsModel), W = latimeUrecheFelie(sculaContur.diametru);
   const idsFoi = new Set(doc.foi.map((f) => f.id)), ocupate = new Set<string>();
   const comenzi: Comanda[] = [], foi: string[] = [], instante: string[] = [];
   const grilaLocala = { nx: grila.nx, ny: grila.ny, celula: grila.celula, z: grila.z, m: IDENTITATE };
@@ -204,7 +236,10 @@ export function comenziFelii(
         // Urechile la locuri alese (ADR 0394, întrebarea 7, a; felia 21.C↑e): degroșarea și finisarea feliei le citesc din document
         // și nu le ating, deci rămân cât le cere conturul, nu doar pielea.
         urechi: g.latura === 'exterior'
-          ? { numar: URECHI_FELIE, latime: latimeUrecheFelie(sculaContur.diametru), grosime: Math.min(2, t / 2), mod: 'alese', locuri: Object.fromEntries(g.noduri.map((id) => [id, locuriUrechi(contururi.find((c) => c.id === id)!)])) }
+          ? {
+            numar: URECHI_FELIE, latime: W, grosime: Math.min(2, t / 2), mod: 'alese',
+            locuri: Object.fromEntries(g.noduri.map((id) => [id, urechiCareIncap(contururi.find((c) => c.id === id)!, m, sculaContur.diametru, W)])),
+          }
           : null,
         rampa: null, intrari: null, colturi: null,
       });
