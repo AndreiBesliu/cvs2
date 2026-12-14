@@ -31,7 +31,7 @@ import { conturElement, esteContur } from './forme.ts';
 import { faraContur } from './document.ts';
 import { elementeInstanta, matriceInstanta, type ElementLume } from './lume.ts';
 import { abatere } from './abatereContur.ts';
-import { anvelopaContur, citesteGhid, hartaGhiduri, type GhidareAnvelopa, type Harta } from './anvelopa.ts';
+import { anvelopaContur, citesteGhid, hartaGhiduri, type GhidareAnvelopa, type Harta, type MotivHarta } from './anvelopa.ts';
 import { conturGhid } from './ghidAnvelopa.ts';
 import { netezesteCale } from './netezire.ts';
 import { punctPe } from './reparare.ts';
@@ -48,7 +48,7 @@ export type CerereConversie = (
   | { readonly fel: 'netezire'; readonly alese: readonly string[]; readonly toleranta: number; readonly pastreaza: number }
   /**
    * Anvelopa (ADR 0184, felia 10.6↑a): ultimele două instanțe din `alese` sunt ghidurile (neschimbate), celelalte se întind
-   * între ele; `ghidare`: pe lungimea ghidurilor sau pe X.
+   * între ele; `ghidare`: pe lungimea ghidurilor, pe X sau pe normala ghidului de jos (ADR 0185).
    */
   | { readonly fel: 'anvelopa'; readonly alese: readonly string[]; readonly toleranta: number; readonly ghidare: GhidareAnvelopa })
   /**
@@ -66,9 +66,10 @@ export type MotivConversie = 'nimic-ales' | 'toleranta' | 'valoare' | 'impartita
   /**
    * Anvelopa (ADR 0184): `anvelopa-alese` (mai puțin de o formă și două ghiduri), `ghid` (un ghid nu e o singură cale deschisă,
    * cu lungime), `ghid-x` (pe X: un ghid se întoarce pe X sau nu acoperă lățimea formelor), `anvelopa-cutie` (formele n-au
-   * lățime sau înălțime), `prea-multe` (o formă ar ieși din peste 20 000 de segmente).
+   * lățime sau înălțime), `prea-multe` (o formă ar ieși din peste 20 000 de segmente); pe normală (ADR 0185 §3),
+   * `normala-iese`, `normala-pliu`, `normala-colt`.
    */
-  | 'anvelopa-alese' | 'ghid' | 'ghid-x' | 'anvelopa-cutie' | 'prea-multe';
+  | 'anvelopa-alese' | 'ghid' | MotivHarta | 'anvelopa-cutie' | 'prea-multe';
 
 export type RezultatConversie =
   | {
@@ -488,7 +489,7 @@ function hartaAnvelopa(doc: Document, c: Extract<CerereConversie, { fel: 'anvelo
   }
   if (!(k.maxX - k.minX > 1e-9 && k.maxY - k.minY > 1e-9)) return { ok: false, motiv: 'anvelopa-cutie' };
   const H = hartaGhiduri(jos, sus, k, c.ghidare);
-  return H ? { ok: true, harta: H } : { ok: false, motiv: 'ghid-x' };
+  return typeof H === 'string' ? { ok: false, motiv: H } : { ok: true, harta: H };
 }
 
 /** Conversia formelor alese pe foaia de lucru (ADR 0180 §8, §10): piesele schimbate (aceleași id-uri) și ce s-a întâmplat. */

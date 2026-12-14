@@ -1692,7 +1692,9 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   jos a formelor, cealaltă marginea de sus, oricare ai ales-o întâi; ghidurile rămân. **Pe lungimea ghidurilor** (implicit),
   lățimea formelor se întinde pe toată lungimea fiecărui ghid, pornind din capătul lui din stânga; **Pe X**, fiecare punct
   rămâne la x-ul lui și doar urcă sau coboară între ghiduri (ghidurile trebuie să meargă doar spre dreapta și să acopere
-  lățimea formelor). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
+  lățimea formelor); **Pe normală**, fiecare coloană a formelor rămâne perpendiculară pe ghidul de jos, iar ghidul de sus
+  dă doar înălțimea ei, oricât de lung ar fi (literele stau drepte pe un arc; ghidul de jos n-are voie colțuri, iar
+  perpendiculara lui trebuie să întâlnească peste tot ghidul de sus). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
   **toleranța** (implicit 0,01 mm); un cerc sau un dreptunghi devin căi. Cu două linii drepte și paralele, un dreptunghi
   rămâne patru linii. Un text ales singur rămâne text (vezi [Textul](#text)).
 - **În cerc**: **doar dacă e cerc** (toleranța implicită 0,1 mm), forma devine cercul care trece prin nodurile ei, dacă stă

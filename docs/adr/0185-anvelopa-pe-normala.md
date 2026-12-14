@@ -1,11 +1,11 @@
 # ADR 0185 — Anvelopa pe normală
 
-**Starea:** propus pe 14.12.2026, de linia tăierii și conversiei (ramura `wip/10.3p-legare`), la cuvântul sesiunii
-principale („Scrie ghidarea 3c (de pildă pe normală) ca ADR propus, din intervalul liniei tale, cu întrebările pentru owner
-și recomandarea ta, fără cod”), după „ok, continua” al owner-ului din 14.12. **Fără cod până la răspunsuri.**
+**Starea:** acceptat pe 14.12.2026, cu recomandările 1a–4a: owner-ul, în sesiunea liniei, „mergi cu recomandarea 1a–4a,
+scrie codul pe normală” (propus în aceeași zi de linia tăierii și conversiei, ramura `wip/10.3p-legare`, la cuvântul
+sesiunii principale). Implementat în felia 10.6↑d (mai jos, „Implementarea”).
 **Pornește de la:** ADR 0184, întrebarea 3, varianta c („și „pe proiecție” (fiecare punct pe normala ghidului), ca o felie
 nouă”), lăsată deoparte pe 12.12 („mergem cu recomandarile tale si la cele vechi”: rămâne ce e implementat).
-**Se face (după răspunsuri):** felia 10.6↑d, a treia ghidare a anvelopei. **Nu se face aici:** anvelopa „vie” (ADR 0184,
+**Se face:** felia 10.6↑d, a treia ghidare a anvelopei. **Nu se face aici:** anvelopa „vie” (ADR 0184,
 2c: ar cere legătura ghidurilor în document, deci schemă nouă) și anvelopa pe relief (10.6↑c, a liniei reliefului).
 **Documentul:** neschimbat (forma deformată rămâne o cale obișnuită). **Programul:** neschimbat (doar geometria desenului,
 la clicul omului). **Pornirea:** +0 kB (codul stă în modelul conversiei, în workerul CAM, și în bucata panoului Convertește).
@@ -41,7 +41,7 @@ de jos, iar ghidul de sus să dea doar înălțimea.
    ghidurile drepte paralele (aceeași hartă ca „Pe lungimea ghidurilor”), refuzurile din §3; corpusul din sămânță, cu
    ghidurile care nu se pliază.
 
-## Întrebările pentru owner (recomandarea: 1a, 2a, 3a, 4a)
+## Întrebările pentru owner (recomandarea: 1a, 2a, 3a, 4a; hotărâte pe 14.12: 1a–4a)
 
 1. **Normala cui?** a) a ghidului de jos (recomandat: literele stau drepte pe linia pe care „stau”, ca textul pe o curbă);
    b) a liniei de mijloc dintre ghiduri (mai echilibrat când ambele ghiduri sunt curbe, dar nici jos, nici sus drept);
@@ -53,6 +53,30 @@ de jos, iar ghidul de sus să dea doar înălțimea.
    devine implicit.
 4. **Textul în anvelopă primește și ghidarea nouă?** a) da, cu valoarea nouă în bloc (recomandat: o versiune veche îl lasă
    vectori, cu aceeași tăiere); b) nu: cu „Pe normală”, textul devine vectori.
+
+## Implementarea (10.6↑d, 14.12.2026)
+
+- **Harta** e `hartaNormala` (`src/model/anvelopa.ts`), aleasă de `hartaGhiduri` pentru `ghidare: 'normala'`. Derivatele sunt
+  exacte, nu din diferențe: n′ = −κ · L · T (curbura din derivata a doua a segmentului ghidului de jos), iar h′ din trecere:
+  punctul Q = J + h · n stă pe ghidul de sus, deci h′ = −(T_s × (J′ + h · n′)) / (T_s × n). Abaterea de la §4: tabelul
+  înălțimilor nu mai trebuie, fiindcă h′ iese exact din tangenta ghidului de sus în punctul trecerii.
+- **Trecerea razei** prin ghidul de sus: bucățile tabelului lui în care latura semnată față de rază își schimbă semnul, strânse
+  prin înjumătățire pe segmentul exact; cutiile segmentelor taie din drum pe cele pe lângă care trece raza.
+- **Refuzurile** (§3) se caută pe 1 025 de coloane egale: fără trecere, `normala-iese`; κ · h ≥ 1 (curbura cu semn spre
+  ghidul de sus), `normala-pliu`; un colț al ghidului de jos, `normala-colt`, înaintea oricărei coloane. Unde înălțimea dintre
+  două coloane vecine se schimbă mai mult decât îngăduie derivatele lor, o înjumătățire (40 de pași) vede dacă sare (raza trece
+  de pe o bucată a ghidului de sus pe alta): atunci tot `normala-iese`. Harta întoarce motivul (`MotivHarta`), iar conversia îl
+  spune cu textul lui.
+- **Rupturile** hărții sunt toate îmbinările ghidului de jos (acolo curbura se poate schimba, deci și n′).
+- **Textul** (4a): `ghidare: 'normala'` în blocul textului (`SchemaAnvelopaText`); `aseazaInAnvelopa` folosește aceeași hartă.
+- **Panoul:** al treilea buton radio, „Pe normală” (`data-conversie="anvelopa-normala"`); implicitul rămâne „Pe lungimea
+  ghidurilor” (3a). Manualul, în ambele limbi.
+- **Proba:** `test/unit/anvelopa.normala.test.ts` (dreptunghiul pe arcele concentrice de 100 și 130, latura verticală pe rază,
+  ghidurile paralele, cele patru refuzuri, corpusul din sămânță judecat de oracol, textul) și proba din browser
+  (`conversie.spec.ts`: refuzul cu ghidul de sus scurt, apoi aceleași ghiduri pe lungime). Oracolul (`test/oracles/anvelopa.ts`)
+  ia normala din polilinia deasă cu tangenta vârfurilor din vecini, interpolată pe latură, iar la capete t₀ = 2 · coarda − t₁
+  (coarda singură greșea unghiul cu jumătate din cotitura ei, adică până la 0,02 mm pe o înălțime de 600).
+- **Mărimea:** pornirea +0 (117,0 kB; cu ușa și cu Atelierul 123,9 / 125), totalul +2,3 kB (1 152,7 / 1 200).
 
 ## Se redeschide dacă
 
