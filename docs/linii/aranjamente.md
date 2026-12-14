@@ -6,7 +6,13 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑q GATA pe `wip/28.1e-zoom` (rezultatul reparațiilor din Verificare în zona „mesaj”); 28.1↑o și 28.1↑p
+**STAREA, 14.12: 28.1↑r GATA pe `wip/28.1e-zoom` (refuzurile uneltei Cote în zona „mesaj”); 28.1↑o, p și q GATA, la porți.
+Familiile cunoscute ale mesajelor uneltelor sunt toate în zonă; rămân lângă câmpuri validările și motivul cotei conducătoare,
+iar lângă imagine motivul mânerelor ei.**
+- **Capcane văzute în 28.1↑r:** stratul cotelor ține funcții în `acum.current` și ascultători pe fereastră: `spuneRefuz` e
+  stabil, deci se poate lua o dată (`const setMotiv = spuneRefuz`).
+
+**STAREA anterioară, 14.12: 28.1↑q GATA pe `wip/28.1e-zoom` (rezultatul reparațiilor din Verificare în zona „mesaj”); 28.1↑o și 28.1↑p
 GATA, la porți (un singur complet pe vârful lui q). Rămân: refuzurile uneltei Cote (sfatul roșu de jos-stânga).**
 - **Capcane văzute în 28.1↑q:** un refuz al reparației nu se poate provoca din browser (butonul lipsește pe o piesă pusă de
   mai multe ori), deci otrava Q05 scapă. Lista `10.3o` are două ancore moarte: U02 (scoasă de 28.1↑j) și L10 (mai veche).

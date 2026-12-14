@@ -1521,7 +1521,7 @@ extension:
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,
-  with the reason;
+  with the reason in the message at the bottom (like any refusal of the tool);
 - **Angle**: a click on a side, then on the second; or three points: the vertex, then one on each side. Then take the arc into
   the angle you want (one of the four between the two lines) and click;
 - **Chain**: first a dimension from two points, as in Automatic (horizontal, vertical or aligned, depending on where you take
@@ -1560,7 +1560,7 @@ Dimensions tool starts by itself. Each selected piece gets the width (below) and
 corners, so they follow it when it moves, rotates or scales; the lines sit at the dimension line distance from Settings. All
 the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
 exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
-the hint says so.
+the message at the bottom says so.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides

@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑r: refuzurile uneltei Cote, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12, în sesiunea liniei): urmarea feliilor mesajelor uneltelor.
+**Started:** 14.12, 21:20. **Completed:** 14.12, 21:50.
+
+- **Cotele:** refuzurile uneltei se spun în zonă, prin `spuneRefuz`; sfatul rămâne sfat.
+- **Proba întâi:** șase refuzuri în patru fișiere de probe; manualul.
+- **Otrăvurile** 28.1r: 5 / 5. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑q: rezultatul reparațiilor din Verificare, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (owner-ul, 14.12, în sesiunea liniei): urmarea feliilor mesajelor uneltelor.

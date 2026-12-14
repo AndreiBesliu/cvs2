@@ -640,3 +640,8 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   (problemele găsite, validarea câmpurilor) și „se repară”. Refuzurile reparației nu se pot provoca azi din browser
   (butoanele lipsesc pe o piesă pusă de mai multe ori, iar „problema a dispărut” cere o schimbare între clic și calcul):
   proba lor lipsește, ca la M02. Pornirea, neschimbată.
+- **28.1↑r, 14.12: refuzurile uneltei Cote, în zona „mesaj”** (a zecea familie). Raza pe o linie, laturile paralele, cota
+  care ar măsura zero, „Cotează selecția” fără nimic nou, lungimea fără latură, măsura între foi păstrată cu Enter și
+  scrierea refuzată nu mai înroșesc sfatul de jos-stânga: se spun în zonă, prin `spuneRefuz`, dat stratului cotelor ca
+  prop (ca la Noduri). Sfatul rămâne doar sfat; motivul câmpului unei cote conducătoare rămâne lângă câmp. Pornirea,
+  neschimbată.
