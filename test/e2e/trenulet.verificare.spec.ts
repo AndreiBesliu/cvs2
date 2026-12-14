@@ -89,7 +89,7 @@ test('placa pe cărămidă e prinsă; cu o placă mai sus, plutește; cu o plac�
   // fără nicio piesă aleasă, nu e nimic de spus despre una
   await expect(page.locator('#at-m-stare')).toHaveCount(0);
   // pagina spune ce face verificarea
-  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. E un avertisment: piesa rămâne unde ai pus-o.');
+  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă, iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. E un avertisment: piesa rămâne unde ai pus-o.');
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
   expect(await feluri(page)).toEqual(['prinsa']);
@@ -458,6 +458,23 @@ test('așezarea pe piesele vecine (ADR 0349, 3.Cg-6): scara care se răstoarnă 
   expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', 'rastoarna']);
   // verificarea nu se ține în model
   expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|vecin/);
+});
+
+test('aplecarea bucăților de pe piese (ADR 0410, 3.Cg-7): cărămida care ar cădea de pe știfturi se sprijină pe două plăci de alături și stă', async ({ page }) => {
+  // b, ca în proba lui „ar cădea”: pe vârful știfturilor lui a, dusă cu 20 mm, cu centrul în afara lor. Alături, două plăci
+  // prinse (x 40 … 56, cu știfturile până la 8,3): aplecată peste știfturile lui a, b le atinge după câteva grade, iar
+  // centrul ei cade între știfturile lui a și plăci: stă pe a
+  await deschide(page, { model: [caramida('a', 0, 0, 0), libera('b', 20, 4, 11.5), placa('p', 5, 0, 0), placa('q', 5, 0, 1)] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['', 'stape', '', '']);
+  await alege(page, 1);
+  await expect(stare(page)).toHaveText([`Stă pe ${CARAMIDA}, fără prindere.`]);
+  // martorul: cu o singură placă (știfturile până la 5,1), b ar trebui să se aplece peste 15°: ar cădea
+  await deschide(page, { model: [caramida('a', 0, 0, 0), libera('b', 20, 4, 11.5), placa('p', 5, 0, 0)] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['', 'cade', '']);
+  // verificarea nu se ține în model
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/cade|staPe|vecin/);
 });
 
 test('un model ținut de dinainte se verifică la deschidere; verificarea nu se ține în model', async ({ page }) => {
