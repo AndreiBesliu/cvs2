@@ -101,6 +101,8 @@ test('departe de orice contur: „Nicio latură aici”, fără cotă', async ({
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await din(page, { x: 250, y: 150 }, 'coteaza-latura');
-  await expect(page.getByTestId('cote-sfat')).toHaveText('Nicio latură aici: dă clic dreapta chiar pe conturul unei forme.');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toHaveText('Nicio latură aici: dă clic dreapta chiar pe conturul unei forme.');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Nicio latură aici: dă clic dreapta chiar pe conturul unei forme.');
   await expect(cote(page)).toHaveCount(0);
 });
