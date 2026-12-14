@@ -55,6 +55,31 @@ test('după un stâlp, pe al doilea: brațul lat se rotește în jurul liniei pi
   // cu A și B: A e atins întâi; a doua aplecare, în jurul axei de la marginea piciorului (pe masă) la vârful lui A (la
   // 19,5), coboară partea lată până pe B: stă (până la 3.Cg-8, aici se oprea pe A și se răstoarna)
   assert.deepEqual(verifica([L1, A, B]), ['', '', '']);
+  // axa a doua aplecări trece prin vârful lui A (ADR 0411, decizia 2): cu B la 15,9 tot stă, cu B la 15,6 se răstoarnă.
+  // Pragul, măsurat pe motor, e între 15,70 și 15,75; în jurul unei axe orizontale la cota mesei (alternativa deciziei 2)
+  // ar fi peste 16,05, iar în jurul uneia orizontale prin capătul de pe masă, sub 15,45
+  assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.9])]), ['', '', '']);
+  assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.6])]), ['rastoarna', '', '']);
+});
+
+test('vecina atinsă la începutul aplecării n-o oprește (ADR 0411, decizia 4): un singur stâlp sub colțul din spate, apoi masa', () => {
+  // L lat (piciorul 0 … 10 × 0 … 8, înalt de 15; brațul 45 × 25, gros de 3), cu centrul spre colțul din spate: se apleacă
+  // peste colțul piciorului și atinge stâlpul de sub colțul din spate al brațului (x 35 … 40, y 20 … 25, înalt de 10). Centrul
+  // tot iese din noul loc, deci se apleacă din nou, în jurul liniei de la colțul piciorului la vârful stâlpului; stâlpul e
+  // chiar pe axă, iar lemnul lui de lângă ea coboară, dar nu oprește aplecarea, care ajunge pe masă: stă
+  const L3: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([0, 0, 0], [10, 8, 15]), ...cutie([0, 0, 15], [45, 25, 18])], prinderi: [], cheie: 'L3' };
+  assert.deepEqual(verifica([L3]), ['rastoarna']);
+  assert.deepEqual(verifica([L3, pusa([35, 20, 0], [40, 25, 10])]), ['', '']);
+});
+
+test('un loc de numai două puncte (colțul piciorului și colțul unui stâlp): axa coboară partea centrului (ADR 0411, decizia 2)', () => {
+  // L lat, jos (piciorul 0 … 8 × 0 … 8, înalt de 9; brațul 35 × 26, gros de 1): se apleacă peste colțul piciorului și atinge
+  // doar colțul unui stâlp scund de sub spatele brațului (x 25 … 30, y 25 … 28, înalt de 4). Noul loc are două puncte, deci
+  // muchia lui e în ambele sensuri: axa se orientează după centru, ca partea lui să coboare, iar a doua aplecare ajunge pe
+  // masă: stă. Singur, se răstoarnă
+  const L4: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([0, 0, 0], [8, 8, 9]), ...cutie([0, 0, 9], [35, 26, 10])], prinderi: [], cheie: 'L4' };
+  assert.deepEqual(verifica([L4]), ['rastoarna']);
+  assert.deepEqual(verifica([L4, pusa([25, 25, 0], [30, 28, 4])]), ['', '']);
 });
 
 test('după un stâlp, pe masă: a doua aplecare ajunge pe masă în cele 15°', () => {

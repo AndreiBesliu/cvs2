@@ -29,8 +29,11 @@ o('M03', LG, '        if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 
 o('M06', LG, '      const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2]));', '      const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2])) - 5;', 'aplecare', 'axa aplecării cu 5 mm sub vârful cel mai de jos')
 o('M07', LG, '      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) {', '      if (lui.length && inafaraInvelitoare(puncte, centruGrup(membri, lui)![0], centruGrup(membri, lui)![1]) > PE_MASA) {', 'aplecare', 'cu greutatea de deasupra, fără aplecare')
 # --- motorul: sarcinile nu sunt vecine
-o('M08', LG, ' && !poarta.has(radacina(j)) && ', ' && ', 'aplecare', 'sarcinile sunt vecine (se opresc pe ce stă pe bucată)')
-o('M09', LG, 'if (!poarta.has(x)) { poarta.add(x); stiva.push(x); }', 'if (!poarta.has(x)) poarta.add(x);', 'aplecare', 'doar sarcinile directe ies din vecine, nu și cele din a doua treaptă')
+# M08 (sarcinile sunt vecine) și M09 (doar sarcinile directe ies din vecine) sunt practic echivalente din 3.Cg-8 (ADR 0411):
+# o sarcină, nemișcată ca vecină, poate fi atinsă doar de partea care urcă, deci oprește doar un prim pas mic, cu
+# contactele de partea cealaltă a marginii; apoi, atinsă la începutul pasului, nu mai oprește (decizia 4), iar aplecarea
+# merge mai departe ca fără ea. Pe scenele căutate anume (o cutie lată peste muchie, două trepte, un stâlp sub capăt, de
+# pe masă și de pe un bloc), niciun verdict nu s-a schimbat. Paza rămâne: fără ea, acel prim pas ar fi fără rost.
 o('M10', LG, 'seAsaza(membri, nivel, pe(), s, vecineDe(g, membri));', 'seAsaza(membri, nivel, pe(), s, []);', 'aplecare', 'bucățile de pe masă își pierd vecinele (3.Cg-6)')
 # --- atelierul
 o('H01', AT, ', iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină)', ')', 'e2e', 'textul de ajutor, fără aplecarea bucăților de pe piese')

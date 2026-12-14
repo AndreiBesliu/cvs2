@@ -4767,7 +4767,7 @@ var Lego = (function (glob: typeof globalThis) {
         if (generala && peMargine) {
           const dx = b[0] - a[0], dy = b[1] - a[1], dz = zb - za, l = Math.hypot(dx, dy, dz);
           P0 = [a[0], a[1], za]; w = [dx / l, dy / l, dz / l];
-          // partea centrului coboara cand phi creste
+          // partea centrului coboara cand phi creste (o invelitoare de doua puncte are muchia in ambele sensuri)
           if (w[0] * (C[1] - P0[1]) - w[1] * (C[0] - P0[0]) > 0) w = [-w[0], -w[1], -w[2]];
         } else if (generala) P0 = [colt[0], colt[1], za];
         const rotatieAici = (phi: number): Transf => generala ? rotatieAxa(P0, w, phi) : rotatie(Q, ux, uy, phi);
