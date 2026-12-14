@@ -6,7 +6,14 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑i GATA pe `wip/28.1e-zoom` (refuzurile din extensia barei în zona „mesaj”); 28.1↑h și h-2 UNITE în
+**STAREA, 14.12: 28.1↑j GATA pe `wip/28.1e-zoom` (rezultatul legării căilor în zona „mesaj”); 28.1↑i GATA, raportată
+(`7c035117`, completul verde). Familiile rămase: bara traseului, meniul de clic dreapta, Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑j:** o unealtă care spune mai mult decât numele acțiunii pune textul în `textActiune` chiar
+  înaintea lui `ruleaza` și îl golește dacă acțiunea nu trece; altfel textul rămâne pentru acțiunea următoare (proba:
+  după legare, Ctrl+D spune „Duplică”). Refuzul din meniul de clic dreapta apare deocamdată de două ori (meniu și zonă).
+
+**STAREA anterioară, 14.12: 28.1↑i GATA pe `wip/28.1e-zoom` (refuzurile din extensia barei în zona „mesaj”); 28.1↑h și h-2 UNITE în
 `main` (unirea 231, `0b2f74b0`). Familiile rămase, câte o felie: legarea, bara traseului, meniul de clic dreapta, Nodurile,
 Transformarea, panourile extensiei.**
 - **Capcane văzute în 28.1↑i:** o selecție schimbată din tastatură se probează cu rândul din listă (focus + Enter): Escape

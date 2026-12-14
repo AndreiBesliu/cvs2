@@ -3214,6 +3214,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, după-amiaza (unirile 232–236 din cloud, la „ok, continua” al owner-ului): **3.Cg-6, 28.1↑i, 20.1↑h,
+  10.4↑z-6 și 28.1↑j unite în `main`.** **232, 3.Cg-6** (atelierul, `906ecfe6`; ADR 0349), unită în `38614dbe`: în
+  verificarea din „Modelul”, o bucată de pe masă care se apleacă spre răsturnare se poate opri și pe o piesă vecină, în
+  aceleași 15°, dacă centrul ei de greutate cade în locul nou; vecina nu primește greutatea; doar avertisment (Easy 3Draw
+  18.79.0; otrăvurile 14 / 14). **233, 28.1↑i** (aranjamentele, `7c035117`; ADR 0250), unită în `a1fb2dfe`: refuzurile
+  oglindirii, booleanului, grupării, degrupării și ale lui „Desprinde” stau în zona „mesaj”, roșii, fără „Anulează”, până
+  la altă selecție (otrăvurile 9 / 9). **234, 20.1↑h** (linia „3D din modele”, `9d0f4050d`, PR-ul `#207`; ADR 0350,
+  răspunsul 8a), unită în `ddaebf10`: fișa plăcii 20 (`docs/etape/placa-20.md`), pe MDF 18 de 160 × 100, cu două modele
+  STL (trei terase, o semisferă pe o bază), degroșarea T1 și finisarea T2, fișierele de aur și cotele prezise de oracolul
+  3D; doar probe și documente (otrăvurile 8 / 8). Constatarea liniei, scrisă în ADR 0350: pe pante, câmpul conservativ
+  lasă finisarea cu ~2 · c · tan(pantă) peste rețea, mai mult decât „1,5 celule”; la c = 0,05, sub 0,1 mm. **235,
+  10.4↑z-6** (cotele, `177e9d44`, PR-ul `#206`; ADR 0332), unită în `9ded45b5`: notele operațiilor și găurile numărate
+  ies și în exportul vectorilor; modelul notelor rămâne în bucata textelor, deci pornirea nu crește (prima raportare a
+  liniei avea cifrele mărimii greșite, cu două bucăți noi; reparată de linie, completul vechi oprit; otrăvurile 17 / 17).
+  **236, 28.1↑j** (aranjamentele, `03671111`), unită în `ff1a9592`: rezultatul legării căilor e mesajul acțiunii, cu
+  „Anulează”; refuzul, refuz (otrăvurile 5 / 5). Completele stivei: 49318692114, 49319605904, 49321556713, 49329073615,
+  49336479752, toate verzi; toate pe test, probele de fum bune. Mărimile: pornirea 117,0 kB, cu ușa și cu Atelierul
+  **123,9 / 125**, totalul 1 151,0 / 1 200. **Pornite pe recomandările liniilor:** cotele, 10.4↑z-7 (diacriticele exacte
+  în PDF și EPS, cu glifele Helveticii); aranjamentele, familia barei traseului. Frezele aduc `main` mâine dimineață
+  (`fise: 11`, cu plăcile 20 și 21); lotul lor și relieful așteaptă recenzia, oprită de limita contului API.
 - 14.12.2026 (unirile 229–231 din cloud, din recomandările acceptate de owner în aceeași zi): **3.Ye, 3.Cg-5 și 28.1↑h
   unite în `main`.** **229, 3.Ye** (atelierul, `3124eb69`; ADR 0346, „Pinioanele de 14 dinți”; ADR 0347 cu alegerile lui
   3.Cg-4 hotărâte), unită în `15ab0a4e`: la „Macara pe șenile”, „Pinioanele: 10 / 14 dinți”; pe 14, șenilele se închid
