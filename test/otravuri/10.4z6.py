@@ -40,8 +40,8 @@ o('O01', HV, "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [
 o('O02', EV, "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime) : null;",
   "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime * 1.1) : null;", 'oracol', 'notele mai înalte decât cifrele')
 # Fereastra exportului și Setările.
-o('E01', F, "      if (viu) setNNote(no.noteFoaie(doc, indexFoaie).length + ga.gauriFoaie(doc, indexFoaie).length);",
-  "      if (viu) setNNote(no.noteFoaie(doc, indexFoaie).length);", 'e2e', 'în browser: numărul fără găuri')
+o('E01', 'src/app/textNote.ts', "noteFoaie(doc, k).length + gauriFoaie(doc, k).length;",
+  "noteFoaie(doc, k).length;", 'e2e', 'în browser: numărul fără găuri')
 o('E02', F, "    import('./setariCote.ts').then((m) => { if (viu) setCuNote((x) => x ?? m.setariCote().export.cuNote); }, () => { /* Oprită. */ });",
   "    import('./setariCote.ts').then(() => { if (viu) setCuNote((x) => x ?? false); }, () => { /* Oprită. */ });", 'e2e',
   'în browser: bifa nu pornește din Setări')

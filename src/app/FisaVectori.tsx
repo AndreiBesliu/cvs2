@@ -56,9 +56,7 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
   const [cuNote, setCuNote] = useState<boolean | null>(null);
   useEffect(() => {
     let viu = true;
-    Promise.all([import('../model/noteOperatii.ts'), import('../model/gauriNumarate.ts')]).then(([no, ga]) => {
-      if (viu) setNNote(no.noteFoaie(doc, indexFoaie).length + ga.gauriFoaie(doc, indexFoaie).length);
-    }, () => { /* Fără modelul notelor: nicio bifă. */ });
+    import('./textNote.ts').then((tn) => { if (viu) setNNote(tn.numarNote(doc, indexFoaie)); }, () => { /* Fără modelul notelor: nicio bifă. */ });
     return () => { viu = false; };
   }, [doc, indexFoaie]);
   useEffect(() => {
@@ -72,10 +70,10 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
     const cuN = nNote > 0 && cuNote === true;
     // Notele, cu textele scrise în limba de acum, la înălțimea cifrelor cotelor, pe stratul lor.
     const noteCerute = cuN
-      ? Promise.all([import('./setariCote.ts'), import('./textNote.ts'), import('../model/noteOperatii.ts'), import('../model/gauriNumarate.ts')])
-        .then(([sc, tn, no, ga]) => {
+      ? Promise.all([import('./setariCote.ts'), import('./textNote.ts')])
+        .then(([sc, tn]) => {
           const s = sc.setariCote(), st = sc.stilCote(s);
-          const note = tn.noteScrise(no.noteFoaie(doc, indexFoaie), ga.gauriFoaie(doc, indexFoaie), sc.formatCote(s, limba() === 'ro'), s.raza.prefixD);
+          const note = tn.noteFoii(doc, indexFoaie, sc.formatCote(s, limba() === 'ro'), s.raza.prefixD);
           return { note, inaltime: st.inaltime, strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };
         })
       : Promise.resolve(undefined);
