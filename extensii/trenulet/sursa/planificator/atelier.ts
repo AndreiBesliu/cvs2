@@ -2400,7 +2400,7 @@ var Atelier3D = (function () {
   const gata: { fel: string; deschis: boolean; valori: Record<string, ValoriGata> } = { fel: "sasiu", deschis: false, valori: {
     sasiu: { lung: 8, lat: 6, roata: 30.4 }, angrenaje: { raport: "1:3", manivela: "da" }, macara: { inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 }, barca: { lung: 10, lat: 6, diametru: 32, palete: 3 },
     ventilator: { diametru: 40, palete: 7, urechi: 2 }, pod: { lung: 8, lat: 4, inalt: 2, bolta: "inalta" },
-    senile: { lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 } } };
+    senile: { dinti: "10", lung: "11", lat: 6, inalt: 4, brat: 9, unghi: 45, cabina: "fixa", rotire: 0 } } };
   // construcțiile omului printre cele gata (ADR 0346 §4, felia 3.Yd): copii, în formatul fișierului din ADR 0344, ținute în
   // cheia lor (nu în starea atelierului: pot fi mari) și, unde e, în baza paginii. În „Felul”, un șablon e „mea:<id>”.
   type Sablon = ReturnType<typeof Lego.curataSabloane>[number];
@@ -2437,20 +2437,30 @@ var Atelier3D = (function () {
     barca: [["lung", "Lungimea (știfturi)", 8, 16], ["lat", "Lățimea", [["4", "4 știfturi"], ["6", "6 știfturi"], ["8", "8 știfturi"]]], ["diametru", "Elicea (mm)", 24, 48], ["palete", "Palete", 3, 5]],
     ventilator: [["diametru", "Diametrul în carcasă (mm)", 24, 120], ["palete", "Palete", 3, 12], ["urechi", "Urechile", [["2", "Două"], ["4", "Patru"]]]],
     pod: [["lung", "Lungimea (știfturi)", 4, 16], ["lat", "Lățimea (știfturi)", 3, 8], ["inalt", "Înălțimea (cărămizi)", 1, 4], ["bolta", "Bolta", [["inalta", "Înaltă"], ["joasa", "Joasă"]]]],
-    // macaraua pe șenile (ADR 0345, 3.Yb): lungimile la care șenilele se închid fără joc
-    senile: [["lung", "Lungimea", [["8", "8 știfturi"], ["11", "11 știfturi"], ["14", "14 știfturi"], ["17", "17 știfturi"]]], ["lat", "Lățimea (știfturi)", 6, 10],
+    // macaraua pe șenile (ADR 0345, 3.Yb): pinioanele (din 3.Ye, și de 14 dinți) și lungimile la care șenilele se închid fără
+    // joc (cu pinioanele de 14, fără 8: vârfurile lor s-ar atinge)
+    senile: [["dinti", "Pinioanele", [["10", "10 dinți"], ["14", "14 dinți"]]],
+      ["lung", "Lungimea", [["8", "8 știfturi"], ["11", "11 știfturi"], ["14", "14 știfturi"], ["17", "17 știfturi"]]], ["lat", "Lățimea (știfturi)", 6, 10],
       ["inalt", "Stâlpul (cărămizi)", 2, 8], ["brat", "Brațul (găuri)", 5, 15], ["unghi", "Unghiul brațului (°)", 0, 80], ...CAMPURI_CABINA],
   };
   /** Marginile unui câmp numeric, după celelalte valori: pe șenile, cu cabina rotitoare, stâlpul are cel puțin 3 cărămizi
-   *  (ADR 0346: brațul culcat și rotit trece peste șenile); rotirea contează doar cu cabina rotitoare. */
+   *  (ADR 0346: brațul culcat și rotit trece peste șenile), 4 pe pinioanele de 14 (3.Ye: șenila e mai sus); rotirea
+   *  contează doar cu cabina rotitoare. */
   function margineGata(fel: string, k: string, min: number, max: number): [number, number] {
-    return fel === "senile" && k === "inalt" && gata.valori[fel]!.cabina === "rotitoare" ? [Math.max(3, min), max] : [min, max];
+    const v = gata.valori[fel]!;
+    return fel === "senile" && k === "inalt" && v.cabina === "rotitoare" ? [Math.max(String(v.dinti) === "14" ? 4 : 3, min), max] : [min, max];
+  }
+  /** Alegerile unei liste, după celelalte valori: pe pinioanele de 14 (3.Ye), șasiul n-are 8 știfturi. */
+  function alegeriGata(fel: string, k: string, alegeri: readonly (readonly [string, string])[]): readonly (readonly [string, string])[] {
+    return fel === "senile" && k === "lung" && String(gata.valori[fel]!.dinti) === "14" ? alegeri.filter(([x]) => x !== "8") : alegeri;
   }
   /** Construcția gata aleasă, din motor, cu valorile de acum. */
   function constructiaGata() {
     Lego.seteaza(paramMotor());
     return Lego.constructieGata(gata.fel, gata.valori[gata.fel]!);
   }
+  /** Câți dinți au pinioanele macaralei pe șenile, din piesele ei (3.Ye: cele de 10 n-au `dinti`). */
+  const dintiSenile = (g: ReturnType<typeof constructiaGata>) => Number((g.piese.find(p => p.def.tip === "senila" && (p.def as { piesa?: string }).piesa === "pinion")?.def as { dinti?: number } | undefined)?.dinti ?? 10);
   /** Cabina rotitoare, pe hârtie (ADR 0346). */
   const cabina = (r: number) => tr`Cabina stă pe o placă turnantă, rotită cu ${r}°.`;
   /** Ce iese, pe hârtie: mărimile mecanismului, câte piese are și avertismentele motorului. */
@@ -2472,9 +2482,11 @@ var Atelier3D = (function () {
         + (c.manivela ? " " + tr`Manivela, pe axul de intrare, are brațul de ${c.manivela} mm.` : "")
       : g.fel === "macara" ? (c.rotire === undefined ? tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în față.`
         : tr`Pivotul, la ${fmt(c.pivot!)} mm de masă; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))
+        // placa, crescută ca macaraua să nu se răstoarne (ADR 0347, 3.Cg-4): 4 × n sub brațul fix, n × n sub cabina rotitoare
+        + (c.placa === undefined ? "" : " " + (c.rotire === undefined ? tr`Placa e de 4 × ${c.placa} știfturi, ca macaraua să nu se răstoarne.` : tr`Placa e de ${c.placa} × ${c.placa} știfturi, ca macaraua să nu se răstoarne.`))
       : g.fel === "ventilator" ? tr`Grinda are ${c.gauri} găuri, axul ${c.axul} știfturi; rotorul stă pe ax, în mijlocul carcasei.`
       : g.fel === "pod" ? tr`Sub boltă: ${fmt(c.deschidere!)} mm lățime și ${fmt(c.sub!)} mm înălțime; puntea, la ${fmt(c.punte!)} mm de masă.`
-      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de 10 dinți, cu axele la ${fmt(c.ampatament!)} mm.` + " "
+      : g.fel === "senile" ? tr`Șenilele au câte ${c.zale! % 100 >= 20 ? tr`${c.zale} de zale` : tr`${c.zale} zale`}, pe pinioane de ${dintiSenile(g)} dinți, cu axele la ${fmt(c.ampatament!)} mm.` + " "
         + (c.rotire === undefined ? tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm în spatele pivotului.`
           : tr`Pivotul, la ${fmt(c.pivot!)} mm de sol; vârful brațului, la ${fmt(c.varf!)} mm înălțime și ${fmt(c.raza!)} mm de pivot.` + " " + cabina(c.rotire))
       : tr`Axul elicei are ${c.axul} știfturi; elicea stă în spatele pupei.`;
@@ -2658,11 +2670,11 @@ var Atelier3D = (function () {
     return new Map(piese.map((p, i) => [p.id, r[i]!]));
   }
   /** Ce spune verificarea despre o piesă din model: de cine e prinsă, în cine intră și pe cine stă fără prindere (id-urile
-   *  lor, ADR 0346 §3), dacă plutește și dacă ar cădea (ADR 0347). */
-  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean; staPe: string[]; cade: boolean };
+   *  lor, ADR 0346 §3), dacă plutește, dacă ar cădea și dacă se răstoarnă de pe masă (ADR 0347, 3.Cg-4). */
+  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean; staPe: string[]; cade: boolean; rastoarna: boolean; greutate: boolean };
   // ciocnirile, contactele și sprijinul judecate (motorul le ține minte după cele două piese și așezarea uneia față de
   // cealaltă) și ultima verificare
-  const ciocniri = new Map<string, boolean>(), contacte = new Map<string, boolean>(), sprijine = new Map<string, number[]>();
+  const ciocniri = new Map<string, boolean>(), contacte = new Map<string, boolean>(), sprijine = new Map<string, number[]>(), peMasa = new Map<string, number[]>();
   let verificat: { cheie: string; piese: Map<string, StareM>; bucati: number } | null = null;
   /** Verificarea modelului (ADR 0284, felia 3.Cg): pentru fiecare piesă, dacă e prinsă, dacă plutește sau dacă intră în alta.
    *  E un avertisment: nu schimbă nimic în model și nu se ține în el. Se reface doar când modelul s-a schimbat. */
@@ -2677,14 +2689,16 @@ var Atelier3D = (function () {
     if (ciocniri.size > 4000) ciocniri.clear();
     if (contacte.size > 4000) contacte.clear();
     if (sprijine.size > 4000) sprijine.clear();
-    const v = Lego.verificaModel(piese, ciocniri, contacte, sprijine), id = (k: number) => piese[k]!.id;
-    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade }])), bucati: v.bucati };
+    if (peMasa.size > 4000) peMasa.clear();
+    const v = Lego.verificaModel(piese, ciocniri, contacte, sprijine, peMasa), id = (k: number) => piese[k]!.id;
+    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade, rastoarna: v.piese[i]!.rastoarna, greutate: v.piese[i]!.greutate }])), bucati: v.bucati };
     return verificat;
   }
-  /** Semnul unei piese: „intra” (intră în alta), „pluteste”, „cade” (ar cădea, ADR 0347: galben, ca „pluteste”), „stape”
-   *  (stă pe alta fără prindere, ADR 0346 §3: un semn neutru, doar în listă) sau „”. Ciocnirea trece înaintea plutirii,
-   *  plutirea înaintea căderii, iar căderea înaintea contactului. */
-  const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : st.cade ? "cade" : st.staPe.length ? "stape" : "");
+  /** Semnul unei piese: „intra” (intră în alta), „pluteste”, „cade” (ar cădea, ADR 0347: galben, ca „pluteste”),
+   *  „rastoarna” (se răstoarnă de pe masă, 3.Cg-4: galben, ca „cade”), „stape” (stă pe alta fără prindere, ADR 0346 §3: un
+   *  semn neutru, doar în listă) sau „”. Ciocnirea trece înaintea plutirii, plutirea înaintea căderii și a răsturnării (o
+   *  piesă nu le are pe amândouă: cade de pe altele, se răstoarnă de pe masă), iar ele înaintea contactului. */
+  const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : st.cade ? "cade" : st.rastoarna ? "rastoarna" : st.staPe.length ? "stape" : "");
   /** Piesa rămâne unde e (cu transformarea T), fără legătură: pe grilă, dacă stă drept pe ea; altfel, liberă. */
   function lasaPeLoc(m: InModel, T: Transf) {
     const c = corpSigur(m.def), g = c && Lego.grilaDinTransf(c, T);
@@ -2765,8 +2779,9 @@ var Atelier3D = (function () {
       v3.grup.add(mesh);
       // avertismentul verificarii (ADR 0284, 3.Cg): aceeasi plasa, inca o data, in culoarea lui
       const semn = semnM(V.piese.get(m.id));
-      // „stă pe” e neutru: în vedere n-are nici văl, nici contur; „ar cădea” e galben, ca „plutește” (ADR 0347)
-      if (semn === "intra" || semn === "pluteste" || semn === "cade") {
+      // „stă pe” e neutru: în vedere n-are nici văl, nici contur; „ar cădea” și „se răstoarnă” sunt galbene, ca „plutește”
+      // (ADR 0347)
+      if (semn === "intra" || semn === "pluteste" || semn === "cade" || semn === "rastoarna") {
         // un văl peste piesă (se vede oricare i-ar fi culoarea alături de contur)
         const val = new T.Mesh(c.geom, materialAvert(semn, false)!);
         val.applyMatrix4(new T.Matrix4().set(r[0]!, r[1]!, r[2]!, t[0], r[3]!, r[4]!, r[5]!, t[1], r[6]!, r[7]!, r[8]!, t[2], 0, 0, 0, 1));
@@ -2890,7 +2905,16 @@ var Atelier3D = (function () {
       if (st.intra.length) stari += `<p class="avert rau" data-stare="intra">${tr`Intră în ${numeM(st.intra)}.`}</p>`;
       if (st.pluteste) stari += `<p class="avert" data-stare="pluteste">${st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : st.staPe.length ? tr("Plutește: stă pe piese care nu ajung la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")}</p>`;
       // ar cădea (ADR 0347): singură, de pe piesele pe care stă; prinsă de altele, împreună cu ele
-      if (st.cade) stari += `<p class="avert" data-stare="cade">${st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau.") : tr`Ar cădea de pe ${numeM(st.staPe)}: centrul ei de greutate iese din locul pe care stă.`}</p>`;
+      // sub greutatea pieselor de deasupra (ADR 0348, 3.Cg-5): ar sta singură, dar nu cu ce stă pe ea
+      if (st.cade) stari += `<p class="avert" data-stare="cade"${st.greutate ? " data-greutate" : ""}>${st.greutate
+        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stau.")
+          : tr`Ar cădea de pe ${numeM(st.staPe)}, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stă.`)
+        : st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau.") : tr`Ar cădea de pe ${numeM(st.staPe)}: centrul ei de greutate iese din locul pe care stă.`}</p>`;
+      // se răstoarnă (ADR 0347, 3.Cg-4): de pe masă, singură sau împreună cu piesele de care e prinsă
+      if (st.rastoarna) stari += `<p class="avert" data-stare="rastoarna"${st.greutate ? " data-greutate" : ""}>${st.greutate
+        ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stau pe masă.")
+          : tr("Se răstoarnă sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stă pe masă."))
+        : st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau pe masă.") : tr("Se răstoarnă: centrul ei de greutate iese din locul pe care stă pe masă.")}</p>`;
       if (st.prinsa.length) stari += `<p class="mic" data-stare="prinsa">${tr`Prinsă de ${numeM(st.prinsa)}.`}</p>`;
       // stă pe alta, fără prindere (ADR 0346 §3): un rând liniștit, nu un avertisment (când ar cădea, rândul de mai sus îl spune)
       if (st.staPe.length) { if (!st.cade) stari += `<p class="mic" data-stare="stape">${tr`Stă pe ${numeM(st.staPe)}, fără prindere.`}</p>`; }
@@ -2900,15 +2924,16 @@ var Atelier3D = (function () {
     const cuDe = (n: number) => (n % 100 === 0 || n % 100 >= 20 ? tr`${n} de` : String(n));
     const lovite = model.filter(x => V.piese.get(x.id)?.intra.length).length, inAer = model.filter(x => V.piese.get(x.id)?.pluteste).length;
     // piesele care ar cădea (ADR 0347), după semn (o piesă care intră în alta sau plutește e spusă acolo)
-    const cad = model.filter(x => semnM(V.piese.get(x.id)) === "cade").length;
+    const cad = model.filter(x => semnM(V.piese.get(x.id)) === "cade").length, rastoarna = model.filter(x => semnM(V.piese.get(x.id)) === "rastoarna").length;
     const rele = [lovite ? tr`${cuDe(lovite)} piese intră una în alta` : "", inAer === 1 ? tr("o piesă plutește") : inAer ? tr`${cuDe(inAer)} piese plutesc` : "",
-      cad === 1 ? tr("o piesă ar cădea") : cad ? tr`${cuDe(cad)} piese ar cădea` : ""].filter(Boolean);
+      cad === 1 ? tr("o piesă ar cădea") : cad ? tr`${cuDe(cad)} piese ar cădea` : "",
+      rastoarna === 1 ? tr("o piesă se răstoarnă") : rastoarna ? tr`${cuDe(rastoarna)} piese se răstoarnă` : ""].filter(Boolean);
     // piesele care stau pe altele fără prindere (ADR 0346 §3) se spun lângă „nicio piesă nu plutește”
     const pePiese = model.filter(x => semnM(V.piese.get(x.id)) === "stape").length;
     const stauPe = pePiese === 1 ? tr("O piesă stă pe alta, fără prindere.") : pePiese ? tr`${cuDe(pePiese)} piese stau pe altele, fără prindere.` : "";
     const rezumat = model.length < 2 ? "" : `<p class="${rele.length ? "at-avert" : "mic"}" id="at-m-verificare">${rele.length ? tr`Verificare: ${rele.join(" · ")}.`
       : [tr("Verificare: nicio piesă nu plutește și niciuna nu intră în alta."), stauPe, V.bucati > 1 ? tr`Modelul e din ${cuDe(V.bucati)} bucăți care nu se țin între ele.` : tr("Toate piesele se țin între ele.")].filter(Boolean).join(" ")}</p>`;
-    const semnLista = (x: InModel) => { const f = semnM(V.piese.get(x.id)); return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : f === "cade" ? ` <span class="semn">ar cădea</span>` : f === "stape" ? ` <span class="semn neutru">stă pe alta</span>` : ""; };
+    const semnLista = (x: InModel) => { const f = semnM(V.piese.get(x.id)); return f === "intra" ? ` <span class="semn rau">intră în alta</span>` : f === "pluteste" ? ` <span class="semn">plutește</span>` : f === "cade" ? ` <span class="semn">ar cădea</span>` : f === "rastoarna" ? ` <span class="semn">se răstoarnă</span>` : f === "stape" ? ` <span class="semn neutru">stă pe alta</span>` : ""; };
     // construcțiile (ADR 0284, 3.Ch): alegerea, numele (al omului: nu se traduce) și ce se face cu ele; piesele construcției,
     // pe rânduri (aceeași piesă se adună), cu filamentul și timpul de printat, la debitul imprimantei
     const ac = tineConstructia();
@@ -2934,7 +2959,7 @@ var Atelier3D = (function () {
     const mea = sablonAles(), citit = mea ? citesteSablon(mea) : null, locMea = mea ? sabloane.indexOf(mea) : -1;
     const campuriGata = (mea ? [] : CAMPURI_GATA[gata.fel]!).map(c => {
       const v = gata.valori[gata.fel]![c[0]];
-      if (c.length === 3) return `<label for="at-cg-${c[0]}">${c[1]}<select id="at-cg-${c[0]}" data-cg="${c[0]}">${c[2].map(([k, t]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${t || `Ø${fmt(+k)}`}</option>`).join("")}</select></label>`;
+      if (c.length === 3) return `<label for="at-cg-${c[0]}">${c[1]}<select id="at-cg-${c[0]}" data-cg="${c[0]}">${alegeriGata(gata.fel, c[0], c[2]).map(([k, t]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${t || `Ø${fmt(+k)}`}</option>`).join("")}</select></label>`;
       // rotirea cabinei contează doar cu cabina rotitoare: altfel, câmpul e oprit (valoarea rămâne pentru când o pornești)
       const [min, max] = margineGata(gata.fel, c[0], c[2], c[3]), oprit = c[0] === "rotire" && gata.valori[gata.fel]!.cabina !== "rotitoare";
       return `<label for="at-cg-${c[0]}">${c[1]}<input id="at-cg-${c[0]}" data-cg="${c[0]}" type="number" min="${min}" max="${max}" step="1" value="${v}"${oprit ? " disabled" : ""}></label>`;
@@ -2973,7 +2998,7 @@ var Atelier3D = (function () {
     e.innerHTML = `<h2>Modelul</h2>
       ${blocC}
       ${blocGata}
-      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.</p>
+      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. E un avertisment: piesa rămâne unde ai pus-o.</p>
       <p class="mic">Ca să prinzi două piese între ele, alege una, apoi una dintre prinderile ei (un punct din vedere sau un număr de mai jos): piesa următoare se alipește acolo și rămâne legată de ea, deci o urmează când o muți.</p>
       <p class="mic">„Răstoarnă ↓” și „Răstoarnă →” culcă piesa câte un sfert de tură, spre față sau spre dreapta; cu „Rotește”, ajungi la orice așezare dreaptă. „Jumătăți de pas” mută câte o jumătate de știft și o jumătate de placă, pentru piesele Technic. O piesă răsturnată sau pusă între știfturi e „liberă”: nu mai ține de grilă, dar se mută la fel.</p>
       ${m ? `<div class="model-ales">
@@ -3014,12 +3039,14 @@ var Atelier3D = (function () {
       if (!k || !c) return;
       if (c.length === 3) {
         gata.valori[gata.fel]![k] = el.value;
-        // cabina schimbă alte câmpuri (rotirea pornită sau oprită, marginile stâlpului pe șenile): editorul se face din nou, iar
-        // un stâlp sub marginea nouă urcă la ea
-        if (k === "cabina") {
+        // cabina și pinioanele schimbă alte câmpuri (rotirea pornită sau oprită, marginile stâlpului pe șenile, lungimile
+        // șasiului): editorul se face din nou, un stâlp sub marginea nouă urcă la ea, iar o lungime care nu mai e de ales trece
+        // la cea mai apropiată (8 știfturi, cu pinioanele de 14: 11)
+        if (k === "cabina" || k === "dinti") {
           const val = gata.valori[gata.fel]!, [min] = margineGata(gata.fel, "inalt", 2, 8);
           if (+val.inalt! < min) val.inalt = min;
-          editorModel(); $("#at-cg-cabina").focus(); return;
+          if (k === "dinti" && String(val.dinti) === "14" && String(val.lung) === "8") val.lung = "11";
+          editorModel(); $(`#at-cg-${k}`).focus(); return;
         }
       } else {
         // un număr scris în afara marginilor (sau deloc) se întoarce la cel mai apropiat întreg din ele

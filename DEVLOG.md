@@ -20822,6 +20822,57 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑h-2: mesajul nu stă în calea gesturilor (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑h: „Roșii: cauza, reparația.” **Started:** 14.12, 09:00.
+**Completed:** 14.12, 10:00.
+
+- **Cauza:** completul 49240102956 a căzut la cinci probe (selecția, anvelopa pe un text, panoul cotei în Atelier):
+  apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj, nu pe pânză.
+- **Reparația:** doar „Anulează” primește mausul; o apăsare în afara lui strânge mesajul la captură, înaintea gestului.
+  Proba nouă; proba înlocuirii face a doua acțiune din tastatură.
+- **Otrăvurile:** 28.1h, 19 / 19 (G01–G04 noi).
+
+## 2026-12-14 — Felia 28.1↑h: zona „mesaj”, cu „Anulează” lângă mesaj (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12). Pentru linia ta […]
+zona „mesaj” cu „Anulează” lângă mesaj. O condiție: […] felia nu are voie să crească pornirea.” **Started:** 14.12, 07:30.
+**Completed:** 14.12, 09:30.
+
+- **Zona:** după o acțiune care a schimbat documentul, numele ei (textul din lista versiunilor) stă 6 s jos, în mijlocul
+  zonei libere, cu „Anulează” (Ctrl+Z); anularea, refacerea și fila care doar citește nu scriu nimic. Desenul e în modulul
+  editării; aplicația îi dă doar acțiunea scrisă și numele ei.
+- **Locul în pornire:** `useEscapeFereastra` a ieșit din pornire (dialogul de rezervă își ascultă singur Escape). Pornirea
+  117,0 kB (cu ușa și Atelierul 124,0 → 123,9 / 125), totalul +1,0 kB.
+- **Probele întâi:** 5 e2e (4 căzute pe codul dinainte); manualul în ambele limbi.
+- **Otrăvurile** (`test/otravuri/28.1h.py`, într-o clonă): 14 / 14; L04 echivalentă, scoasă cu linia de prisos.
+
+## 2026-12-13 — Felia 28.1↑g-2: clicul dreapta din prima secundă a paginii (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑g: „Roșii: cauza, reparația.” **Started:** 13.12, 02:00.
+**Completed:** 13.12, 02:30.
+
+- **Cauza:** completul 49047095462 a căzut la trei probe ale meniului de clic dreapta. Oprirea meniului nativ de după
+  Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0 la încărcare: clicul dreapta de după `page.reload()`,
+  în prima secundă, era înghițit. Reprodusă local (`import.spec.ts:541`).
+- **Reparația:** pornește de la −∞. Proba întâi (ceasul paginii ținut în prima secundă), căzută pe codul dinainte; probele
+  meniului de clic dreapta, 112 / 112 în Edge. Otrava M05, prinsă.
+
+## 2026-12-13 — Felia 28.1↑g: F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic dreapta (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a cerut pe 12.12 să pornească toate sesiunile cu recomandările lor […]
+Pornește din ideile lui 28.1↑ doar F6 prin zone și Shift+F10, adică doar tastatura […] Un singur commit raportat, cu porțile
+verzi.” **Started:** 13.12, 00:30. **Completed:** 13.12, 03:00.
+
+- **F6 / Shift + F6:** drumul în aranjament (`regiuni`; Insulele și Atelierul, fiecare cu ordinea lui), regiunile marcate cu
+  `data-f6`, „desenul” = focusul pe pagină; o zonă ascunsă, inertă sau fără butoane se sare; în Mașina, meniul și fereastra.
+  `verificaAranjament` cere orice zonă cu ceva în ea pe drum. Modulul (`src/app/regiuniF6.ts`) vine la prima apăsare.
+- **Shift + F10 și tasta Meniu:** meniul de clic dreapta în mijlocul selecției (fără ea, al zonei libere), cu focusul pe
+  primul rând activ; dintr-un câmp, dialog sau meniu, nu; meniul nativ cerut după tastă se oprește.
+- **Probele întâi:** 3 unitare, 4 e2e, căzute pe codul de dinainte; manualul în ambele limbi, cu proba lui.
+- **Mărimea:** pornirea +0,3 kB (116,8; cu ușa și cu Atelierul 123,7 / 125), totalul +1,1 kB (1 149,2 / 1 200).
+- **Otrăvurile** (`test/otravuri/28.1g.py`, într-o clonă): 20 / 20.
+
 ## 2026-12-12 — Felia 28.1↑f-3: zona liberă așezată înaintea clicului dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „Proba a mai căzut o dată, după raportul tău, în completul lui 3.Bc (49012904624
@@ -20974,6 +21025,24 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
 
 
+## 2026-12-13 — Felia 3.Cg-4: „se răstoarnă” de pe masă (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „pornește 3.Cg-4 („se răstoarnă” pentru bucățile de pe masă, completarea lui ADR 0347; Easy 3Draw
+18.76.0), cu proba întâi și cu martorii pe care i-ai propus. […] Construcțiile gata trebuie să rămână fără avertisment.”
+(sesiunea principală, la cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”).
+**Started:** 13.12, 01:32. **Completed:** 13.12, 03:25.
+
+- **Motorul:** `rastoarna` în `verificaModel`, pentru bucățile de pe masă: locul de pe masă din vârfurile care o
+  ating (`varfuriPeMasa`, `josRotit`, în `memoMasa`), cu contactele „stă pe”; așezarea (`seAsaza`): aplecată peste
+  marginea cea mai apropiată de centru până atinge masa cu alt vârf; stă dacă se oprește cu cel mult 15°.
+- **Construcțiile gata:** placa „Brațului de macara” crește cât să stea macaraua (46 din 144 de macarale încercate
+  cădeau pe 4 × 4); bărcile (cel mult 12,8°) și macaraua pe șenile (0,6 mm) stau, după așezare.
+- **Atelierul:** semnul galben, vălul, rândul, rezumatul, propoziția plăcii, textul de ajutor (ro, en).
+- Probele întâi (11 unitare noi, `buna` în cinci probe, +2 în browser); otrăvurile `3.Cg-4.py`, 26 / 26 (M03, M08 și
+  M11, prinse abia după leagănul care se înclină de două ori și piesa rotită), 20 de ancore vechi mutate și rulate din
+  nou. Easy 3Draw 18.76.0; aplicația, neschimbată.
+
 ## 2026-12-13 — Felia 15.C↑e-3: proiectele în cont, fereastra „Proiectele” (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
@@ -21044,3 +21113,52 @@ sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
 - **Linia aranjamentelor** a primit cuvântul pentru F6 și Shift+F10 (doar tastatura), din recomandarea ei.
 - **Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB**: o felie care adaugă în pornire își face întâi loc.
 - **Recenziile** rămân datorate (limita contului API, până pe 01.01.2027 dacă owner-ul n-o ridică).
+
+## 2026-12-13 — Sesiunea principală: unirea 227 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:00. **Completed:** 13.12, 04:45.
+
+- **În `main`:** 227 (3.Cg-4, linia atelierului, Easy 3Draw 18.76.0; `d9f506cc`, completul 49053974661 verde), pe test.
+- **Linia reliefului** aduce `main` o dată pe zi, nu după fiecare unire: fiecare unire îi costa două complete rămase
+  imediat în urmă.
+
+## 2026-12-13 — Sesiunea principală: unirea 228 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:45. **Completed:** 13.12, 05:15.
+
+- **În `main`:** 228 (28.1↑g și 28.1↑g-2, linia aranjamentelor; `5036d63e`, completul 49057984730 verde), cu registrul
+  unirii 227 dedesubt; pe test după publicare.
+- **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
+
+## 2026-12-14 — ADR 0347 la zi și felia 3.Ye: pinioanele de 14 dinți la macaraua pe șenile (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „3.Cg-4 rămâne așa,
+cu cele trei alegeri ale tale […]. Scrie-le în ADR 0347 ca hotărâte, cu citatul, într-un commit doar de documente.
+Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi. Easy 3Draw 18.77.0.”
+**Started:** 14.12, 09:35. **Completed:** 14.12, 10:25.
+
+- **ADR 0347:** pragul de 15°, locul de pe masă din vârfurile plaselor și placa care crește, hotărâte (`69232b75`).
+- **3.Ye, motorul:** `dinti` (10 sau 14) la „Macara pe șenile”; pe 14, lungimile 11, 14, 17 (la 8, pinioanele s-ar atinge),
+  14 + D / 6 zale, raza, faza și îndoirile din `pinionSenilaCote(dinti)`; cu cabina rotitoare, stâlpul de cel puțin 4.
+  Șasiul nu trebuie înălțat (ADR 0346 presupunea altfel): totul urcă odată cu solul, iar verificarea trece pe toate
+  cazurile încercate. Pe 10, la octet.
+- **Atelierul:** câmpul „Pinioanele”, lista lungimilor fără 8 pe 14, marginea stâlpului, textul cu dinții din piese.
+- Probele întâi (unitare, în browser, în engleză); otrăvurile `3.Ye.py`: 20 / 20 (M07, prinsă abia după proba că
+  pinionul de 10 n-are `dinti`), plus martorul; 6 ancore vechi mutate și rulate din nou. Easy 3Draw 18.77.0; aplicația,
+  neschimbată.
+
+## 2026-12-14 — Felia 3.Cg-5: greutatea pieselor de deasupra în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „Greutatea de
+deasupra: după pinion. Întâi ADR-ul nou (următorul liber din intervalul tău), cu întrebările și recomandarea ta. Apoi
+codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
+**Started:** 14.12, 10:30. **Completed:** 14.12, 11:10.
+
+- **ADR 0348** (acceptat cu recomandările; schimbă decizia 2 din ADR 0347): o bucată care stă pe alte piese își dă
+  greutatea, cu ce poartă, celor de dedesubt, de sus în jos; pe un singur suport toată, pe mai multe împărțită ca o pârghie
+  (norma minimă, fără părți negative); o sarcină care cade nu apasă.
+- **Motorul:** `verificaModel` cu bucla de sus în jos și sarcinile (`masaGrup`, `centruGrup`, `seAsaza` cu sarcini);
+  `imparteSarcina` / `normaMinima`, pure. **Atelierul:** „sub greutatea pieselor de deasupra” pe rânduri, textul de ajutor.
+- Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
+  Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
+  după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.

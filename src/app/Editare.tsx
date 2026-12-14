@@ -294,6 +294,9 @@ const RAZA_IMPLICITA = 15;
 /** O tragere mai scurtă de atât (pe ecran) nu desenează nimic. */
 const MINIM_DESEN_PX = 3;
 
+/** Cât stă la vedere mesajul unei acțiuni în zona „mesaj” (felia 28.1↑h). */
+const MESAJ_MS = 6_000;
+
 function citeste(cheie: string): string | null {
   try {
     return localStorage.getItem(cheie);
@@ -360,6 +363,12 @@ export type ProprietatiEditare = {
    * Ctrl+Shift+G trec prin ușa ei, iar motivul se spune lângă butoane, ca la clic.
    */
   readonly onRefuz: (f: ((id: string, motiv: CheieSimpla) => void) | null) => void;
+  /**
+   * Zona „mesaj” (felia 28.1↑h, ADR 0250): acțiunea care a scris documentul de acum (cea ținută minte de aplicație pentru lista
+   * versiunilor, ADR 0370 §5) și numele unei acțiuni, în limba de acum.
+   */
+  readonly actiuneScrisa?: { readonly current: string | null };
+  readonly numeActiune?: (id: string) => string | null;
   /** Pornirea legării căilor (ADR 0182), dată aplicației pentru Ctrl+J și paletă (null: modulul plecat). */
   readonly onLegare: (f: (() => void) | null) => void;
   /**
@@ -483,6 +492,31 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
   acoperitaRef.current = p.usaAcoperita ?? 'vedere.masina';
+  // Zona „mesaj” (felia 28.1↑h, ADR 0250): după o acțiune care a schimbat documentul, numele ei (textul din lista versiunilor
+  // proiectului), cu „Anulează” lângă el, jos în mijlocul zonei libere, cât timp `MESAJ_MS`. Anularea și refacerea
+  // (`istoric.*`) nu scriu nimic, nici fila care doar citește (documentul îi vine de la scriitor, fără acțiune); un mesaj
+  // nou îl înlocuiește pe cel vechi și își pornește din nou ceasul (`n`).
+  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number } | null>(null);
+  const docMesaj = useRef(doc);
+  useEffect(() => {
+    if (docMesaj.current === doc) return;
+    docMesaj.current = doc;
+    const id = p.actiuneScrisa?.current ?? null;
+    const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);
+    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));
+  }, [doc]);
+  // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
+  // butonului îl strânge, înaintea gestului (la captură), deci pânza de dedesubt primește apăsarea întreagă.
+  useEffect(() => {
+    if (mesaj === null) return undefined;
+    const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);
+    const apasare = (e: PointerEvent): void => {
+      if (e.target instanceof Element && e.target.closest('[data-testid="mesaj-anuleaza"]') !== null) return;
+      setMesaj(null);
+    };
+    window.addEventListener('pointerdown', apasare, true);
+    return () => { clearTimeout(ceas); window.removeEventListener('pointerdown', apasare, true); };
+  }, [mesaj]);
   // Copierea în rețea (ADR 0061): panoul din extensia barei, formularul lui (ținut în browser) și rețeaua citită din el.
   // Panoul deschis din extensia barei, unul singur: rețeaua (ADR 0061), offsetul (ADR 0064), înclinarea (ADR 0065), exportul
   // vectorilor (ADR 0088).
@@ -1280,8 +1314,36 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const uita = (): void => { spatiu = false; };
     // Clicul dreapta pe pânză deschide meniul (ADR 0103): pe o formă neselectată, întâi o alege, ca un clic; pe gol, lasă
     // selecția. În vederea 3D, nu (acolo tragerea rotește placa).
+    // Shift + F10 și tasta Meniu (felia 28.1↑g, ADR 0250): același meniu, pe selecție (în mijlocul cutiei ei, ținut în zona
+    // liberă) sau, fără selecție, în mijlocul zonei libere; focusul pe primul rând. Dintr-un câmp, dintr-un dialog sau
+    // dintr-un meniu, tasta rămâne a lor. Meniul nativ pe care browserul îl cere după tastă (`contextmenu`) se oprește.
+    // Fără tastă apăsată, nimic de oprit: `performance.now()` începe de la 0 la încărcarea paginii, deci un 0 aici ar înghiți
+    // orice clic dreapta din prima secundă (completul 49047095462: clicul de după `page.reload()`).
+    let dinTasta = Number.NEGATIVE_INFINITY;
+    const tastaMeniu = (e: KeyboardEvent): void => {
+      if (!((e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) || e.key === 'ContextMenu')) return;
+      const s = pentruCadru.current;
+      const a = document.activeElement;
+      if (!s.activ || s.vedere3d || e.defaultPrevented) return;
+      if (a instanceof HTMLElement && (a.isContentEditable || a.matches('input, textarea, select') || a.closest('dialog, [role="dialog"], [role="menu"]'))) return;
+      e.preventDefault();
+      dinTasta = performance.now();
+      const r = el.getBoundingClientRect(), z = p.zona.current?.getBoundingClientRect(), v = s.vedere;
+      const zx0 = z ? z.left - r.left : 0, zy0 = z ? z.top - r.top : 0;
+      const zx1 = z ? z.right - r.left : r.width, zy1 = z ? z.bottom - r.top : r.height;
+      const c = s.selectie.length > 0 ? s.cutie : null;
+      const x = c ? Math.min(zx1, Math.max(zx0, v.tx + ((c.minX + c.maxX) / 2) * v.scara)) : (zx0 + zx1) / 2;
+      const y = c ? Math.min(zy1, Math.max(zy0, v.ty - ((c.minY + c.maxY) / 2) * v.scara)) : (zy0 + zy1) / 2;
+      setMotivMeniu(null);
+      setMeniu({ x, y, ex: r.left + x, ey: r.top + y });
+    };
     const meniuContext = (e: MouseEvent): void => {
       const s = pentruCadru.current;
+      if (performance.now() - dinTasta < 1000) {
+        e.preventDefault();
+        dinTasta = Number.NEGATIVE_INFINITY;
+        return;
+      }
       if (e.target !== panza || s.vedere3d) return;
       e.preventDefault();
       const p = local(e), v = s.vedere;
@@ -1298,7 +1360,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     window.addEventListener('keyup', tasta, true);
     window.addEventListener('blur', uita);
     window.addEventListener('contextmenu', meniuContext, true);
+    window.addEventListener('keydown', tastaMeniu);
     return () => {
+      window.removeEventListener('keydown', tastaMeniu);
       window.removeEventListener('pointerdown', apasa, true);
       window.removeEventListener('pointermove', misca, true);
       window.removeEventListener('pointerup', elibereaza, true);
@@ -1607,6 +1671,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <TestPasCuPas versiune={p.test.versiune} instanta={p.test.instanta} onInchide={() => { setTestDeschis(false); }} />
         </Suspense>
+      ) : null}
+      {mesaj !== null && activ && !vedere3d ? (
+        <div className="mesaj-unealta" role="status" data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
+          <span data-testid="mesaj-text">{mesaj.text}</span>
+          <button type="button" data-testid="mesaj-anuleaza" aria-keyshortcuts="Control+Z" title={`${t('actiune.anuleaza')} (Ctrl+Z)`}
+            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>
+        </div>
       ) : null}
       {sugestie !== null && sugestie !== 'lucreaza' ? (
         // Ca la test și la manual: un cip deasupra planșei, care se închide la clic; fila blocată are și legătura ei.

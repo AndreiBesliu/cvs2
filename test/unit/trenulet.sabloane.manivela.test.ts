@@ -34,7 +34,7 @@ type Asezare = { gw: number; gd: number; pivot: number[]; ax: boolean };
 type Corp = Piesa & { ax: number[] | null; prinderi: Prindere[] };
 type PiesaSablon = { def: Def; x: number; y: number; z: number; rot: number; culoare: string; prins?: { de: number; a: number; b: number; unghi: number; alunec: number } };
 type Gata = { fel: string; nume: string; piese: PiesaSablon[]; avert: string[]; cote: Record<string, number> };
-type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean }[]; bucati: number };
+type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; cade: boolean; rastoarna: boolean }[]; bucati: number };
 const Lm = L as unknown as {
   constructieGata(fel: string, d?: Record<string, unknown>): Gata;
   construieste(d: Def): Corp;
@@ -74,6 +74,8 @@ function buna(g: Gata, ce: string): Transf[] {
     assert.ok(p.prinsa.length > 0, `${t} nu e prinsă de nimic`);
     assert.deepEqual([...p.intra], [], `${t} intră în alte piese`);
     assert.equal(p.pluteste, false, `${t} plutește`);
+    assert.equal(p.cade, false, `${t} ar cădea`);
+    assert.equal(p.rastoarna, false, `${t} se răstoarnă`);
   });
   assert.equal(v.bucati, 1, `${ce}: un singur grup`);
   const jos = Math.min(...g.piese.map((p, i) => Math.min(...varfuri(T[i]!, fa(p.def).tri).map(q => q[2]))));

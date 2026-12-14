@@ -91,6 +91,14 @@ export type IdDoc = (typeof DOCURI)[number];
 export const TAIERI = ['lista', 'butoane'] as const;
 export type Taierea = (typeof TAIERI)[number];
 
+/**
+ * Regiunile prin care trece F6 (Shift + F6 înapoi; ADR 0250, ideile turei a noua, felia 28.1↑g): fiecare e un element cu
+ * `data-f6` în carcasă, iar `desen` e focusul pe pagină (unde ascultă tastele editării). `fereastra` e fereastra deschisă
+ * peste Proiectare (Mașina, Imprimanta, o extensie). O regiune care nu se vede, e inertă sau n-are nimic de apăsat se sare.
+ */
+export const REGIUNI = ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'] as const;
+export type IdRegiune = (typeof REGIUNI)[number];
+
 export type Aranjament = {
   readonly id: string;
   readonly zone: { readonly [Z in IdZona]: readonly Grup[] };
@@ -98,6 +106,8 @@ export type Aranjament = {
   /** Ferestrele, în ordinea filelor lor; prima se deschide când browserul nu ține alta (ADR 0132 §2). */
   readonly ferestre: readonly IdFereastra[];
   readonly taierea: Taierea;
+  /** Drumul lui F6 prin regiuni (felia 28.1↑g): fiecare zonă cu ceva în ea, o singură dată. */
+  readonly regiuni: readonly IdRegiune[];
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -162,6 +172,7 @@ export const ARANJAMENT_MODERN: Aranjament = {
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],
   taierea: 'lista',
+  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'stanga', 'dreapta', 'jos'],
 };
 
 /** Cheia unei intrări într-o zonă: o acțiune, un control sau un cip apar cel mult o dată pe zonă (și ca cheie React). */
@@ -226,5 +237,18 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   const cuFile = ZONE.some((z) => a.zone[z].some((g) => g.intrari.some((x) => 'control' in x && x.control === 'ferestre')));
   if (ferestre.size > 1 && !cuFile) probleme.push('ferestrele n-au file: controlul „ferestre” nu e în nicio zonă');
   if (!cunoscut(TAIERI, a.taierea)) probleme.push(`tăierea „${String(a.taierea)}” nu există`);
+  // Drumul lui F6 (felia 28.1↑g): regiuni cunoscute, fiecare o dată; meniul și desenul mereu; orice zonă cu grupuri, orice
+  // doc cu panouri, fereastra (cu mai multe ferestre) și extensia barei (o umple modulul editării).
+  const pe = new Set<string>();
+  for (const r of a.regiuni) {
+    if (!cunoscut(REGIUNI, r)) probleme.push(`drumul lui F6: regiunea „${r}” nu există`);
+    else if (pe.has(r)) probleme.push(`drumul lui F6: regiunea „${r}” apare de două ori`);
+    pe.add(r);
+  }
+  const cerute: string[] = ['meniu', 'desen', 'extensie'];
+  for (const z of ['sus', 'unelte', 'panza', 'selectie', 'jos'] as const) if (a.zone[z].length > 0) cerute.push(z);
+  for (const d of DOCURI) if (a.docuri[d].length > 0) cerute.push(d);
+  if (a.ferestre.length > 1) cerute.push('fereastra');
+  for (const r of cerute) if (!pe.has(r)) probleme.push(`drumul lui F6: lipsește regiunea „${r}”`);
   return probleme;
 }
