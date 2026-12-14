@@ -6,7 +6,14 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑h și h-2 GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
+**STAREA, 14.12: 28.1↑i GATA pe `wip/28.1e-zoom` (refuzurile din extensia barei în zona „mesaj”); 28.1↑h și h-2 UNITE în
+`main` (unirea 231, `0b2f74b0`). Familiile rămase, câte o felie: legarea, bara traseului, meniul de clic dreapta, Nodurile,
+Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑i:** o selecție schimbată din tastatură se probează cu rândul din listă (focus + Enter): Escape
+  nu golește selecția, iar un clic pe pânză strânge oricum mesajul; un refuz nou îl înlocuiește pe cel vechi (azi
+  stăteau unul lângă altul), deci o probă care cere două refuzuri deodată le cere pe rând.
+
+**STAREA anterioară, 14.12: 28.1↑h și h-2 GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
 28.1↑g și g-2 UNITE în `main` (unirea 228, `5036d63e`).**
 - **Capcane văzute în 28.1↑h:**
   - pornirea e la 124 / 125 (cu ușa și Atelierul): orice cod nou în `App.tsx` își face întâi loc; codul unei unelte stă în

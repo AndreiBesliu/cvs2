@@ -107,6 +107,22 @@ test('un refuz (gruparea cu o singură formă) stă în zonă, fără „Anuleaz
   await expect(mesaj).toHaveCount(0);
 });
 
+test('altă selecție scoate doar un refuz: mesajul unei acțiuni rămâne', async ({ page }) => {
+  await deschide(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  const mesaj = page.getByTestId('mesaj-unealta');
+  await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Adaugă cerc');
+  const lista = page.getByTestId('lista-vectori');
+  const id = await lista.locator('button[data-instanta][aria-pressed="false"]').first().getAttribute('data-instanta');
+  const neales = lista.locator(`button[data-instanta="${id}"]`);
+  await neales.focus();
+  await page.keyboard.press('Enter');
+  await expect(neales).toHaveAttribute('aria-pressed', 'true');
+  await expect(mesaj, 'mesajul acțiunii nu e un refuz').toHaveAttribute('data-fel', 'actiune');
+  await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Adaugă cerc');
+});
+
 test('mesajul pleacă singur după câteva secunde, iar unul nou ia locul celui vechi', async ({ page }) => {
   await page.clock.install();
   await deschide(page, 'modern');

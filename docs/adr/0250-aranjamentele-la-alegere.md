@@ -590,4 +590,12 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
     acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
     pânză.
+- **28.1↑i, 14.12: refuzurile din extensia barei, în zona „mesaj”** (prima familie a mesajelor uneltelor; pornită la „ok,
+  continua” al owner-ului din 14.12, transmis de sesiunea principală: felie cu felie, fără să crească pornirea, fără schemă
+  nouă). Refuzurile oglindirii, booleanului, grupării și degrupării (și al lui „Desprinde”, care folosea starea grupării)
+  nu mai stau lângă butoane: stau în zonă, cu culorile cipului roșu (`data-fel="refuz"`), fără „Anulează” și fără ceas,
+  până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. Cele patru stări au devenit una
+  (`spuneRefuz`, în modulul editării); altă selecție scoate doar un refuz, nu mesajul unei acțiuni. Rămân, pentru feliile
+  următoare: starea legării, mesajul barei traseului, motivele meniului de clic dreapta, ale Nodurilor și ale
+  Transformării, motivele din panourile extensiei. Pornirea, neschimbată (117,0; cu ușa și Atelierul 123,9 / 125).
 

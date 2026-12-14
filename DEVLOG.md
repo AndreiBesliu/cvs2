@@ -20822,6 +20822,16 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑i: refuzurile din extensia barei, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a spus „ok, continua” (14.12). […] mesajele de azi ale uneltelor trec în
+zona „mesaj”, pe familii […]. Fă-o felie cu felie, cu proba întâi.” **Started:** 14.12, 14:00. **Completed:** 14.12, 15:00.
+
+- **Refuzurile** oglindirii, booleanului, grupării și degrupării stau în zonă, roșii, fără „Anulează” și fără ceas, până la
+  altă selecție, o apăsare în afara lor sau un mesaj nou; cele patru stări au devenit una (`spuneRefuz`).
+- **Probele întâi:** 3 căzute pe codul dinainte, plus una nouă (altă selecție nu scoate mesajul unei acțiuni); manualul.
+- **Otrăvurile** 28.1i: 9 / 9. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑h-2: mesajul nu stă în calea gesturilor (Model: Claude Opus 5.5)
 
 **Prompt:** verificarea programată a porților lui 28.1↑h: „Roșii: cauza, reparația.” **Started:** 14.12, 09:00.
