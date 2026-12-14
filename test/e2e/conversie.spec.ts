@@ -210,10 +210,11 @@ test('Anvelopa pe normală (felia 10.6↑d): cu ghidul de sus mai scurt, refuzul
   await page.locator('[data-editare="conversie"]').click();
   await page.locator('[data-conversie="anvelopa-normala"]').check();
   await page.locator('[data-conversie="anvelopa"]').click();
-  await expect(stare(page)).toHaveText('Pe normală, perpendiculara pe ghidul de jos trebuie să întâlnească peste tot ghidul de sus, fără să sară de pe o bucată a lui pe alta: lungește ghidul de sus sau alege „Pe lungimea ghidurilor”.');
+  // Rezultatul, în zona mesajelor (felia 28.1↑p): refuzul fără „Anulează”, reușita cu el.
+  await rezultat(page, 'Pe normală, perpendiculara pe ghidul de jos trebuie să întâlnească peste tot ghidul de sus, fără să sară de pe o bucată a lui pe alta: lungește ghidul de sus sau alege „Pe lungimea ghidurilor”.', 'refuz');
   await page.locator('[data-conversie="anvelopa-lungime"]').check();
   await page.locator('[data-conversie="anvelopa"]').click();
-  await expect(stare(page)).toHaveText('Forme deformate: 1; curbe: 0, linii: 4; abaterea cea mai mare: 0 mm.');
+  await rezultat(page, 'Forme deformate: 1; curbe: 0, linii: 4; abaterea cea mai mare: 0 mm.', 'actiune');
 });
 
 test('Anvelopa pe un text (felia 10.6↑b): textul rămâne text, panoul Text spune anvelopa; „Scoate din anvelopă” îl pune drept', async ({ page }) => {
