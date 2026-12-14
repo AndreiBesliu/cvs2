@@ -24,8 +24,9 @@ o('E06', R, '  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 
   'un segment care trece peste culoar, judecat doar după capete')
 o('E07', J, '    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];', '    return [];', 'fp',
   'nicio ureche dată reliefului')
-o('E08', J, 'x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L, ', '', 'p', 'cilindrul, fără culoarul spre foaie')
-o('E09', J, 'x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L', 'x2: c.x - (dx / d) * L, y2: c.y - (dy / d) * L', 'fp',
+# Ancorele lui E08 și E09, mutate în 21.C↑h (culoarul are acum lungimea `l`, din `lungimeCuloar`).
+o('E08', J, 'x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, ', '', 'p', 'cilindrul, fără culoarul spre foaie')
+o('E09', J, 'x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l', 'x2: c.x - (dx / d) * l, y2: c.y - (dy / d) * l', 'fp',
   'culoarul spre piesă, nu spre foaie')
 o('E10', J, 'const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE', 'const raza = t.urechi.latime / 4', 'p',
   'culoarul mai îngust decât puntea')
