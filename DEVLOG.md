@@ -21153,3 +21153,18 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - **În `main`:** 229 (3.Ye), 230 (3.Cg-5), 231 (28.1↑h și h-2), pe porțile verzi; toate trei pe test, probele de fum bune.
 - **Recenziile** rămân oprite de limita contului API.
 
+## 2026-12-14 — Felia 3.Cg-6: așezarea pe piesele vecine în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), cu lista
+liniei goală: prima dintre cele lăsate deschise de ADR 0347 („Ce nu face (3.Cg-4)”). **Started:** 14.12, 13:20.
+**Completed:** 14.12, 16:50.
+
+- **ADR 0349** (propus, cu recomandările aplicate; continuă decizia 8 din ADR 0347; ultimul număr din intervalul
+  0340–0349): o bucată de pe masă care se apleacă se poate opri și pe o piesă vecină, în aceleași 15°; stă doar dacă
+  centrul cade în locul nou (masa, sprijinul, punctele de contact); vecina nu primește greutatea.
+- **Motorul:** `seAsaza` cu vecinele (cutia măturată, din grad în grad, apoi înjumătățire, rotația ținută);
+  `seCiocnesc` cu `puncte`, la cerere. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-6.py`: 14 / 14, plus martorul; la prima
+  rulare au scăpat șapte: decizia 2 îndreptată (piesa pe care stă e și ea vecină), un filtru echivalent scos, trei probe
+  noi, două otrăvuri echivalente ieșite din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.79.0; aplicația,
+  neschimbată.
