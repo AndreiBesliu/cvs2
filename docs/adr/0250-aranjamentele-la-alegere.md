@@ -651,3 +651,19 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   trece prin `App.tsx`, deci prin pornire. Codul și stilul stau în bucata panoului (regulile legate de
   `[data-aranjament='atelier']`, nu în bucata Atelierului), deci pornirea, și cu Atelierul, rămâne 123,9 / 125. În celelalte
   aranjamente, „Arată” e ascuns și lista rămâne cum era.
+
+## Răspunsul owner-ului din 14.12: Ghidajele și insula zoomului din Insule
+
+Pe 14.12, seara, prin sesiunea principală, owner-ul a fost întrebat de cele două lucruri lăsate la el din 28.1↑ și
+28.5↑: un comutator „Ghidaje” lângă Lipire și Grilă, care le ascunde doar pe ecran (ținut în browser, pe proiect, ca
+foaia activă), și, în Insule, aceleași trei butoane ca în Atelier (−, + și „Arată toată foaia”), mai mici, în colțul din
+dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandările liniei. Clasicul rămâne la el (o linie
+întreagă, nu o alegere).
+
+- **28.1↑t, 14.12: comutatorul Ghidaje.** Butonul stă lângă Lipire și Grilă (în Atelier, pe planșă, cu numele) și apare
+  **doar cât foaia activă are ghidaje**: altfel n-ar avea ce ascunde, iar cu grila pornită (câmpul pasului) și
+  Transformarea aleasă, bara de sus n-ar mai încăpea pe un rând la 1280 px cu fontul lat (lipseau ~40 px). Cu ghidaje,
+  grilă și Transformare deodată, la 1280 px cu fontul lat, bara trece pe două rânduri, cum face din 3.Az; în rest rămâne pe
+  unul. Ascunse, ghidajele nu se văd pe riglă și pe foaie și **nu se mai lipește nimic de ele** (nici desenul, nici
+  mutarea); un ghidaj nou tras din riglă le arată din nou. Alegerea se ține în browser (`cncvs2.ghidaje-ascunse`, cu
+  proiectul filei în cheie, ca foaia activă), deci documentul și programul rămân neatinse; pornirea, neschimbată.

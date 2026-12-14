@@ -1345,6 +1345,10 @@
       "ro": "Incrustația cu pereți drepți: locașul, dopul ridicat sau decupat, documentul v21",
       "en": "The straight-walled inlay: the pocket, the raised or cut-out plug, document v21"
     },
+    "2b490d28d547cb4a": {
+      "ro": "**Comutatorul Ghidaje** (ADR 0250, răspunsul owner-ului din 14.12, „Da la amândouă”). Lângă Lipire și Grilă, doar cât foaia are ghidaje; ascunse doar pe ecran, fără lipire de ele, ținute în browser pe proiect; un ghidaj nou le arată din nou. **Proba întâi:** ascunderea, reîncărcarea, bara la 1280 px cu fontul lat în ambele limbi, Atelierul la 1024 px; apoi lipirea la desen și la mutare (T05 scăpase). Manualul, cu ușa nouă. **Otrăvurile:** 28.1t, 6 / 6. Pornirea, neschimbată.",
+      "en": "**The Guides toggle** (ADR 0250, the owner's answer of 14.12, “Yes to both”). Next to Snap and Grid, only while the sheet has guides; hidden on screen only, with nothing snapping to them, kept in the browser per project; a new guide shows them again. **Test first:** hiding, reload, the top bar at 1280 px with the wide font in both languages, Atelier at 1024 px; then snapping when drawing and when moving (T05 had escaped). The manual, with the new door. **Poisons:** 28.1t, 6 / 6. Startup, unchanged."
+    },
     "2b5c911a799790b5": {
       "ro": "Avertismentul urechilor la așezare",
       "en": "The tabs warning when laying out"
@@ -6388,6 +6392,10 @@
     "d57c711c6d927df9": {
       "ro": "Easy 3Draw 18.40.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în vederea **„Modelul”**, pune două-trei piese și mută-le: una peste alta (intră în alta), una în aer (plutește), una alipită la o prindere (prinsă). Spune: sunt bune cuvintele („plutește”, „intră în alta”, „prinsă de”)? se vede destul de bine în vederea 3D (vălul și conturul roșu sau galben)? vrei ca o piesă doar așezată peste alta, fără prindere, să nu mai fie spusă „plutește”? pragul ciocnirii (un sfert de milimetru) e bun?",
       "en": "Easy 3Draw 18.40.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **“Model”** view, put two or three pieces and move them: one over another (goes into another), one in the air (floats), one attached at a connection (held). Tell me: are the words right (“floats”, “goes into another”, “held by”)? is it visible enough in the 3D view (the red or yellow veil and outline)? do you want a piece that only rests on another, with no connection, to stop being called “floats”? is the collision threshold (a quarter of a millimetre) right?"
+    },
+    "d5cd1c297c7a2d91": {
+      "ro": "Comutatorul Ghidaje",
+      "en": "The Guides toggle"
     },
     "d5ebb99f7f0e061e": {
       "ro": "**Degajările aceleiași bucle, rămase din etapa 2** (fără mașină; ADR 0134; „Continua”: etapa cea mai devreme cu ceva rămas fără mașină e 2, cu limita din ADR 0032, „se redeschide la 2.7”). Măsurat pe `main` (`46abd2a`): într-o gaură cu o limbă de material de 2 mm, T-bone-urile de la baza ei o tăiau de tot; la fel, dog-bone-urile pe limba de 1 mm și T-bone-urile pe cea de 6 mm (discurile se atingeau), plus degetul din mijloc al unei îmbinări cu degete tăiate pe exterior; niciun avertisment. Acum, §5 are două condiții noi. **d**, pereții piesei: discul de pe drum nu trece de un perete care nu vine din V, iar la sub 1 mm de el punctul discului cel mai apropiat nu e în K. **e**, degajările aceleiași bucle: doi candidați la sub D + 1, dintre care unul taie în K spre celălalt, se omit amândoi. Fanta 40 × 6,5 și mortiza 10 × 6,5 își păstrează degajările (probele sunt în deșeu, sau pe peretele comun), la fel colțul de lângă o aripioară subțire din desen. **Probele:** `cam.degajari.bucla.test.ts` (14, pe hârtie) și oracolul cu d și e (`degajari.bucla.oracol.test.ts`: cazurile D27–D38 pe 4 montaje, 2 martori și amprenta programelor cu degajări, aceeași ca pe `46abd2a`). Cu condițiile oprite în aplicație, pică exact cele 5 cazuri de omis și martorii. **Otrăvurile** din `test/otravuri/3.U.py`: 20; prima rulare (`a622bad`): 17 prinse, 3 scăpate (P03 → testul degetului de 2 mm de la marginea plăcii; P05 → proba mutată pe marginea discului, cu testul aripioarei; J04 echivalentă); pe codul final (`de51b67`): 19 / 20, plus J04 echivalentă, în clona din afara Drive-ului.",
