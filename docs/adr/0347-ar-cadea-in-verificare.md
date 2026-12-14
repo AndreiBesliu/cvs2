@@ -78,8 +78,13 @@ verificării, la orice consolă pusă de mână.
 **Pornită** de sesiunea principală pe 13.12.2026, din propunerea liniei de după 3.Cx-3: „pornește 3.Cg-4 („se răstoarnă”
 pentru bucățile de pe masă, completarea lui ADR 0347; Easy 3Draw 18.76.0), cu proba întâi și cu martorii pe care i-ai
 propus. Pe asta o acoperă cuvântul owner-ului din 12.12: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
-ele”. Construcțiile gata trebuie să rămână fără avertisment.” Easy 3Draw 18.76.0. Alegerile de mai jos sunt ale liniei, cu
-recomandarea aplicată; owner-ul le poate întoarce.
+ele”. Construcțiile gata trebuie să rămână fără avertisment.” Easy 3Draw 18.76.0. Alegerile de mai jos au fost ale liniei,
+cu recomandarea aplicată.
+
+**Hotărâte** pe 14.12.2026, la cuvântul owner-ului „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+„3.Cg-4 rămâne așa, cu cele trei alegeri ale tale (pragul de 15°, locul din vârfurile plaselor, placa macaralei care
+crește).” Adică deciziile 6 (locul de pe masă, al vârfurilor), 8 (aplecată cu cel mult 15°, stă) și 9 (placa „Brațului de
+macara” crește), așa cum sunt implementate; alternativele lor rămân doar ca istoric.
 
 ### Decizia (cu recomandările aplicate)
 

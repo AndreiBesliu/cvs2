@@ -1745,8 +1745,9 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
   minte al unei piese rotite și după leagăn (o prismă care se înclină de două ori). 20 de ancore din `3.Cg.py`,
   `3.Cg-2.py`, `3.Cg-3.py`, `3.Cg-en.py` și `3.Yc.py`, mutate pe codul nou și rulate din nou: prinse.
 - **Easy 3Draw 18.76.0.** Versiunea următoare: 18.77.0.
-- **Ce mai e deschis:** greutatea de deasupra și pinionul de 14 la macara (propuneri, la owner); așezarea pe piesele vecine,
-  nu doar pe masă.
+- **Ce mai e deschis:** așezarea pe piesele vecine, nu doar pe masă. Pe 14.12, owner-ul („mergem cu recomandarile tale”,
+  dat mai departe de sesiunea principală) a hotărât cele trei alegeri (pragul de 15°, locul din vârfurile plaselor, placa
+  care crește) și a pornit pinionul de 14 la macara, apoi greutatea de deasupra, cu un ADR nou.
 
 ### Reguli și capcane (3.Cg-4)
 
