@@ -6,7 +6,13 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑p GATA pe `wip/28.1e-zoom` (rezultatul conversiei în zona „mesaj”); 28.1↑o GATA, la porți. Panourile
+**STAREA, 14.12: 28.1↑q GATA pe `wip/28.1e-zoom` (rezultatul reparațiilor din Verificare în zona „mesaj”); 28.1↑o și 28.1↑p
+GATA, la porți (un singur complet pe vârful lui q). Rămân: refuzurile uneltei Cote (sfatul roșu de jos-stânga).**
+- **Capcane văzute în 28.1↑q:** un refuz al reparației nu se poate provoca din browser (butonul lipsește pe o piesă pusă de
+  mai multe ori), deci otrava Q05 scapă. Lista `10.3o` are două ancore moarte: U02 (scoasă de 28.1↑j) și L10 (mai veche).
+  Completul lui 28.1↑o a căzut o dată la `relief.straturi.spec.ts:118` (ochiul stratului; prima cădere, 52 / 52 local).
+
+**STAREA anterioară, 14.12: 28.1↑p GATA pe `wip/28.1e-zoom` (rezultatul conversiei în zona „mesaj”); 28.1↑o GATA, la porți. Panourile
 extensiei care spuneau un rezultat sunt toate în zonă. Mânerele imaginii de pe foaie rămân cu motivul lângă imagine (acordul
 sesiunii principale). Rămâne de văzut ce alte mesaje ale uneltelor mai stau în afara zonei.**
 - **Capcane văzute în 28.1↑p:** `node scripts/build-determinist.ts` măsoară, dar nu scrie `dist/`: înaintea probelor e2e,

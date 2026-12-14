@@ -1801,7 +1801,8 @@ an overlap is a thick line, and the gap of an open path a dotted line. A click o
 circle.
 
 The check helps you find the mistakes first; the drawing stays yours. A few can be repaired from the panel
-(**Repair vectors**), each with a single undo step (Ctrl+Z):
+(**Repair vectors**), each with a single undo step (Ctrl+Z). What was repaired (or why not) is said at the bottom, in
+the middle of the canvas, with **Undo** next to a repair that was made:
 - **Remove all copies**, under the list of duplicates: the first shape of each group stays, with its operation. A copy
   with an operation the first one does not have stays too, and the row says how many stayed;
 - **Close**, on an open path with its ends at most **Close below** apart (1 mm by default): below the tolerance the ends

@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑q: rezultatul reparațiilor din Verificare, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12, în sesiunea liniei): urmarea feliilor mesajelor uneltelor.
+**Started:** 14.12, 20:50. **Completed:** 14.12, 21:20.
+
+- **Verificarea:** reușita reparației și a legării e mesajul acțiunii, cu textul ei; refuzul e refuz; starea verificării rămâne în panou.
+- **Proba întâi:** reparația din verificare.spec și legarea din legare.spec; manualul.
+- **Otrăvurile** 28.1q: 4 / 5 (Q05 scăpată). Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑p: rezultatul conversiei, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (owner-ul, 14.12, în sesiunea liniei): urmarea feliilor mesajelor uneltelor.

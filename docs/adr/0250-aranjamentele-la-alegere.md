@@ -634,3 +634,9 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   sunt refuz. Panoul ține doar calculul și așteptarea întrebării surorilor; motivele de lângă câmpuri (toleranța, mărimea,
   ghidurile anvelopei) rămân în panou, ca la tăiere. Cu ea, panourile extensiei care spuneau un rezultat sunt toate în zonă;
   mânerele imaginii de pe foaie își țin motivul lângă imagine (acordul sesiunii principale). Pornirea, neschimbată.
+- **28.1↑q, 14.12: rezultatul reparațiilor din Verificare, în zona „mesaj”** (a noua familie, al treilea panou al
+  extensiei). Reușita unei reparații („Reparat: …”) sau a legării din Verificare („Legate: …”) e mesajul acțiunii, cu textul
+  ei (prin `onRepara`, în `textActiune`), cu „Anulează”; refuzul calculului e refuz. Panoul ține starea verificării
+  (problemele găsite, validarea câmpurilor) și „se repară”. Refuzurile reparației nu se pot provoca azi din browser
+  (butoanele lipsesc pe o piesă pusă de mai multe ori, iar „problema a dispărut” cere o schimbare între clic și calcul):
+  proba lor lipsește, ca la M02. Pornirea, neschimbată.

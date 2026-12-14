@@ -1738,7 +1738,8 @@ forme; o suprapunere e o linie groasă, iar golul unei căi deschise o linie pun
 și îi mărește cercul.
 
 Verificarea te ajută întâi să găsești greșelile; desenul rămâne al tău. Câteva se pot repara din panou
-(**Repară vectorii**), fiecare cu un singur pas de anulare (Ctrl+Z):
+(**Repară vectorii**), fiecare cu un singur pas de anulare (Ctrl+Z). Ce s-a reparat (sau de ce nu) se spune jos, în
+mijlocul pânzei, cu **Anulează** lângă o reparație făcută:
 - **Scoate toate copiile**, sub lista duplicatelor: rămâne prima formă din fiecare grup, cu operația ei. O copie cu o
   operație pe care prima n-o are rămâne și ea, iar rândul spune câte au rămas;
 - **Închide**, pe o cale deschisă cu capetele la cel mult **Închide sub** (implicit 1 mm): sub toleranță capetele se
