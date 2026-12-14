@@ -6,7 +6,14 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
+**STAREA, 14.12: 28.1↑o GATA pe `wip/28.1e-zoom` (rezultatul tăierii și al tăierii în panouri în zona „mesaj”); 28.1↑m și
+28.1↑n GATA, la porți. Rămân: rezultatul conversiei; de judecat, mânerele imaginii de pe foaie. Validarea câmpurilor din
+panouri rămâne în panouri (decizia din ADR 0250, 28.1↑o).**
+- **Capcane văzute în 28.1↑o:** blocul panourilor stă în panoul tăierii și primește `onTaie` și `spuneRefuz` de la el; o probă
+  a unui refuz al calculului pe grilă se face cu dinții care nu ies (raza implicită). Starea „calculez” a panoului e prea
+  scurtă ca s-o prindă o probă (otrava O05, scăpată).
+
+**STAREA anterioară, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
 porți; 28.1↑k și 28.1↑l în stiva sesiunii principale (unirea 238). Familiile rămase: panourile extensiei (și, de judecat,
 mânerele imaginii de pe foaie).**
 - **Capcane văzute în 28.1↑n:** o probă care cerea „niciun motiv sub cutie” (`manere-motiv`, count 0) ar trece goală acum,

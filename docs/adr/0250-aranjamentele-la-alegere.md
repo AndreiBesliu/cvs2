@@ -622,3 +622,9 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   rotunjit care nu mai încape) și refuzul ușii documentului (un loc peste plafoane) nu mai stau sub cutie: se spun în zonă,
   prin `spuneRefuz`, dat mânerelor ca prop. Eticheta de sub cutie rămâne doar măsura gestului, cât se trage. Mânerele
   imaginii de pe foaie (`ManereImagine`) își țin deocamdată motivul lor, lângă imagine. Pornirea, neschimbată.
+- **28.1↑o, 14.12: rezultatul tăierii și al tăierii în panouri, în zona „mesaj”** (a șaptea familie, prima din panourile
+  extensiei). Reușita („Forme tăiate: …”, „Panouri: …”) e mesajul acțiunii, cu textul ei (prin `onTaie`, în `textActiune`),
+  cu „Anulează”; refuzul calculului e refuz. Panoul ține doar starea calculului și așteptarea întrebării surorilor. **Ce
+  rămâne în panouri, judecat:** validarea câmpurilor (de ce butonul e oprit, cât scrii), care trebuie să stea lângă
+  câmpuri: zona se strânge la orice apăsare, deci un motiv de validare ar pleca la primul clic în câmp. Urmează rezultatul
+  conversiei (același tipar). Pornirea, neschimbată.

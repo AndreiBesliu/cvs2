@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑o: rezultatul tăierii și al tăierii în panouri, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12, în sesiunea liniei): urmarea feliilor mesajelor uneltelor.
+**Started:** 14.12, 19:00. **Completed:** 14.12, 19:25.
+
+- **Tăierea și panourile:** reușita e mesajul acțiunii, cu textul ei; refuzul calculului e refuz; validarea rămâne în panou.
+- **Proba întâi:** rezultatele din taiere.spec și surori.spec, plus refuzul tăierii în panouri; manualul.
+- **Otrăvurile** 28.1o: 4 / 5 (O05 scăpată). Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑n: refuzul unui gest al Transformării, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
