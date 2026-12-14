@@ -145,7 +145,8 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
     - după un capăt ridicat, o mutare neocolită de sub față (alt fel de operație) s-ar lega pe Z coborând la Z-ul de azi fără
       judecata coliziunii și a pasului, iar o atingere ar ieși pe eticheta ei (poate una 2D, confirmabilă). Azi nu se întâmplă:
       orice operație de relief se încheie ridicând freza. Garda (recenzia lotului, 14.12) o refuză cu motiv, ca un CAM viitor
-      care n-ar ridica să nu treacă nejudecat; proba în `ocolire.test.ts`.
+      care n-ar ridica să nu treacă nejudecat; o operație care începe ridicând freza din același loc trece. Proba în
+      `ocolire.test.ts`; otrăvurile `21.D-b2.py`.
   - **Rezultatul:** programul, locurile (freza, operația, elementul, părțile, ridicarea cea mai mare, X, Y, lungimea XY
     ridicată) și fereastra.
   - **Rejudecarea** pe aceeași fereastră (`fereastra`, câmp nou, opțional, al cererii judecății) găsește atingeri de cel mult

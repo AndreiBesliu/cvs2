@@ -115,15 +115,11 @@ test('după un capăt ridicat, o mutare neocolită sub față nu coboară nejude
   assert.ok(!r.ok, 'coborârea nejudecată trebuie refuzată');
   assert.match(r.motiv, /p\/alta/);
   assert.match(r.motiv, /ridic/);
+  // Operația ocolită încheiată ridicând freza (rapida ei trece prin rescrierea rapidelor): trece.
   const cuSus = ocolit(cerere(60, programDin(PLATA6, [...ocolita, { tip: 'rapida', la: { Z: 5 } }, alta[0]!, { tip: 'rapida', la: { X: 34, Y: 30 } }]), { 'p/o': OP(30) }));
   assert.ok(cuSus.program.miscari.length > 0);
-  // Deasupra feței, legătura pe Z rămâne cum era (nimic de judecat în aer).
-  const sus: Miscare[] = [
-    { tip: 'eticheta', text: 'p/o', operatie: 'p/o' }, { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 30 } },
-    { tip: 'taiere', la: { Z: -30 }, avans: 300 }, { tip: 'taiere', la: { Z: 2 }, avans: 300 },
-    { tip: 'eticheta', text: 'p/alta', operatie: 'p/alta' }, { tip: 'taiere', la: { X: 34, Y: 30, Z: 1 }, avans: 1000 },
-  ];
-  assert.ok(ocoleste(cerere(60, programDin(PLATA6, sus), { 'p/o': OP(30) })).ok);
+  // Operația următoare începe chiar cu o ridicare în același loc: pleacă de unde e freza, fără coborâre; trece.
+  ocolit(cerere(60, programDin(PLATA6, [...ocolita, alta[0]!, { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 34, Y: 30 } }]), { 'p/o': OP(30) }));
 });
 
 const VALE = { cx: 50, adancime: 30, jumFund: 10, panta: 3, R: 3, pas: 6, y0: -20, y1: 120, peste: 2 };
