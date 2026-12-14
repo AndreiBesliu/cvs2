@@ -172,6 +172,10 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   38 (rândurile) și 40 („Automată / A mea”). Pe bandă, mânerul, locul și săgețile ordinii mele stau pe un rând, lângă nume
   (rândul cu mâner, 22 rem): una sub alta, banda creștea la 136 px, iar fișelor le rămâneau 52 px din 360. Detaliile: ADR 0291,
   „Implementarea 28.8↑x”.
+- **14.12: nicio felie pornită.** La „ok, continua” al owner-ului (adus de sesiunea principală, cu condițiile: fără schemă
+  nouă, fără schimbarea programului, fără creșterea pornirii), nota nu are o felie următoare recomandată: 28.8↑m așteaptă
+  Clasicul, iar 9a placa 2. Cele două felii care ar îndeplini condițiile (o pagină pe foaie la „Toate foile”, ADR 0293 2b;
+  fișa dopurilor incrustațiilor) sunt ale owner-ului, „dacă le cere”: trimise ca propunere, nepornite.
 
 ## Ce s-a găsit (23.11)
 
@@ -371,10 +375,10 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 
 Din ADR 0290, nimic: toate feliile (a–f) și 28.8↑g sunt gata. Din ADR 0291 (după audit): toate feliile liniei sunt în `main`
 (28.8↑h–l, n–q). Din ADR 0292: 28.8↑r (începutul programului în Rezultat) e în `main`; începutul **înaintea** exportului (1b)
-nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, în `main`; probele după cheie și atribute sunt 28.8↑t, iar fișa de lucru tipărită (lipsa 6, ADR 0293) e 28.8↑u, amândouă gata pe ramură. Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
+nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, în `main`; probele după cheie și atribute sunt 28.8↑t, iar fișa de lucru tipărită (lipsa 6, ADR 0293) e 28.8↑u, amândouă în `main` (30.11). Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
 pornirea Clasicului, a lui Pas cu pas sau a pasului scurt din Atelier, iar adaosul și trecerea de finisare (9a), după placa 2,
 pe linia aleasă de sesiunea principală. Titlurile în
-română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, „Coborârea”. Telefonul culcat (640 × 360) e rezolvat în 28.8↑l. Pentru alte linii, mai târziu:
+română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, „Coborârea”. Telefonul culcat (640 × 360) e rezolvat în 28.8↑l, iar țintele de atingere ale benzii listei în 28.8↑x (în `main` din 12.12). Pentru alte linii, mai târziu:
 
 - **Clasicul (28.2↑) și Pas cu pas (28.4↑)** iau fișa operației (`FisaOperatie`, cu `ContextFisa`) în panoul lor, cu starea
   lor, fără s-o copieze (ADR 0290, „Cu canvas-ul aranjamentelor”): la Clasic, în locul panoului din dreapta, cu Simularea filă;
