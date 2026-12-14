@@ -21269,3 +21269,11 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
   pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
 - **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
   (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j-2, ascunsul pe benzi (Model: Claude Opus 5.5)
+
+**Prompt:** propunerea sesiunii principale din 14.12, 21:10 („Vederea „Unde nu ajunge freza” pe benzi poate fi felia ta
+următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-ascunse-benzi`. **Completed:** 14.12, 21:45.
+
+- `ascunseModel` cere o dată `imparte`, apoi fiecare bandă cu bucata ei și cu cutia rețelei; `calculModel` primește `cutie` și
+  la `ascunse`. Ascunsul, identic; otrăvurile `20.1j-2.py` 6 / 6.
