@@ -502,6 +502,8 @@ Dreptunghiul merge și cu unealta Transformare, în afara mânerelor.
 - **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată.
 - **Șterge selecția** (`Delete`).
 - **Anulează** (`Ctrl+Z`) și **Reface** (`Ctrl+Y`, sau `Ctrl+Shift+Z`): fiecare schimbare a proiectului se poate anula.
+  După fiecare schimbare, jos, în mijlocul planșei, apare câteva secunde numele ei (de exemplu „Adaugă dreptunghi”), cu
+  **Anulează** lângă el.
 
 Lângă selecție apare bara ei, cu Duplică, Șterge și panoul de proprietăți.
 

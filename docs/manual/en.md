@@ -516,6 +516,8 @@ The rectangle also works with the Transform tool, outside the handles.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
+  After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,
+  with **Undo** next to it.
 
 Next to the selection, its own bar appears, with Duplicate, Delete and the properties panel.
 
