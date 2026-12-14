@@ -135,12 +135,17 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
     care urcă din gaura tăiată chiar de coborârea dinainte ar fi părut că mușcă (găsit de proba coborârii întoarse).
   - **Ocolirea** (`src/sim/ocolire.ts`) folosește bucățile și lipsa judecății (`lipsaPeBucata`, scoasă din `coliziune.ts`, cu
     judecata neschimbată). Parcurge programul pe două câmpuri: lemnul ocolit și lemnul de azi. L_p (§2.3) se socotește doar pe
-    celulele unde ocolirea a lăsat lemn: o margine de jos a mușcăturii, exactă la freza plată.
+    celulele unde ocolirea a lăsat lemn: o margine de sus a mușcăturii (z(t) ≥ z_min și h(d(t)) ≥ h(d_min) pe bucată), deci
+    ridicarea nu iese mai mică decât trebuie; exactă la freza plată. (Până la recenzia lotului, textul spunea greșit „de jos”.)
   - **Forma programului ocolit:**
     - o coborâre ridicată se scrie dreaptă, cu avansul de plonjare al operației;
     - două bucăți ridicate diferit se leagă pe Z;
     - o rapidă de sub față care ar atinge sau ar trece prin lemnul lăsat urcă la Z sigur;
-    - un arc pe o operație ocolită se refuză, cu motiv.
+    - un arc pe o operație ocolită se refuză, cu motiv;
+    - după un capăt ridicat, o mutare neocolită de sub față (alt fel de operație) s-ar lega pe Z coborând la Z-ul de azi fără
+      judecata coliziunii și a pasului, iar o atingere ar ieși pe eticheta ei (poate una 2D, confirmabilă). Azi nu se întâmplă:
+      orice operație de relief se încheie ridicând freza. Garda (recenzia lotului, 14.12) o refuză cu motiv, ca un CAM viitor
+      care n-ar ridica să nu treacă nejudecat; proba în `ocolire.test.ts`.
   - **Rezultatul:** programul, locurile (freza, operația, elementul, părțile, ridicarea cea mai mare, X, Y, lungimea XY
     ridicată) și fereastra.
   - **Rejudecarea** pe aceeași fereastră (`fereastra`, câmp nou, opțional, al cererii judecății) găsește atingeri de cel mult

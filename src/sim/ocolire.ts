@@ -10,10 +10,11 @@
  * - L_c (§1): cea mai mare lipsă a ei, pe lemnul de acum: ridicată cu atât, lipsa fiecărei părți scade exact cu atât;
  * - L_p (§2.3): pe celulele unde ocolirea a lăsat lemn (F > F0), scula să nu muște mai mult decât pasul p: pentru fiecare
  *   asemenea celulă la distanța d ≤ R de bucată, v − p − h(d) − z_min (z_min, cel mai jos Z al bucății pe porțiunea ei aflată la
- *   cel mult R de celulă), o margine de jos a mușcăturii, deci sigură; la freza plată, exactă. Mușcătura e a mutării întregi, ca
- *   în oracolul reliefului: v e lemnul de dinaintea mutării de azi, nu al bucății de dinainte (altfel o plonjare de 6 mm în
- *   lemnul lăsat, tăiată în bucăți de 1 mm, ar mușca „doar” câte 1 mm); mutările doar pe Z dintr-un loc, la rând, sunt o singură
- *   mutare (lemnul de dinaintea primei), ca două coborâri de câte 3 să nu facă împreună 6.
+ *   cel mult R de celulă), o margine de sus a mușcăturii (z(t) ≥ z_min și h(d(t)) ≥ h(d_min)), deci sigură: ridicarea nu iese mai
+ *   mică decât trebuie (o margine strânsă sub mușcătura adevărată ar fi nesigură); la freza plată, exactă. Mușcătura e a
+ *   mutării întregi, ca în oracolul reliefului: v e lemnul de dinaintea mutării de azi, nu al bucății de dinainte (altfel o
+ *   plonjare de 6 mm în lemnul lăsat, tăiată în bucăți de 1 mm, ar mușca „doar” câte 1 mm); mutările doar pe Z dintr-un loc, la
+ *   rând, sunt o singură mutare (lemnul de dinaintea primei), ca două coborâri de câte 3 să nu facă împreună 6.
  * Bucățile cu L = 0 rămân unde erau; o mutare fără nicio bucată ridicată se scrie neîmpărțită (§1). Două bucăți ridicate diferit
  * se leagă pe Z: urcarea cu avansul mutării, coborârea cu avansul de plonjare. O rapidă de sub față care ar atinge sau ar trece
  * prin lemnul lăsat se rescrie (§2.4): sus la Z sigur, rapida acolo, coborârea cu avansul de plonjare, judecată ca o tăiere. Un
@@ -151,7 +152,8 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
 
   /**
    * Mușcătura cea mai mare a bucății A → B în lemnul lăsat de ocolire (celulele cu F > F0, la cel mult R de bucată), ca margine
-   * de jos: v − h(d) − z_min; cu `inst`, lemnul celulelor lui e cel ținut în el. −Infinity: nicio asemenea celulă.
+   * de sus: v − h(d) − z_min (scula nu coboară sub z_min + h(d_min) pe bucată, deci mușcătura adevărată e cel mult atât); cu
+   * `inst`, lemnul celulelor lui e cel ținut în el. −Infinity: nicio asemenea celulă.
    */
   const muscaturaLasat = (T: Silueta, ax: number, ay: number, az: number, bx: number, by: number, bz: number, inst: Instantaneu | null = null): number => {
     const R = T.R, ex = bx - ax, ey = by - ay, a2 = ex * ex + ey * ey, cel = F.celula;
@@ -383,6 +385,12 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
     // 3c. O mutare neocolită: din poziția de azi (o legătură, dacă ocolirea a lăsat Z-ul scris mai sus), tăiată pe amândouă
     // câmpurile ca la judecată. O rapidă doar în sus pleacă de unde e.
     const doarSus = mi.tip === 'rapida' && nx === x && ny === y && nz >= cz;
+    // Garda (recenzia lotului): după un capăt ridicat, o mutare neocolită de sub față ar coborî la Z-ul de azi fără judecata
+    // coliziunii și a pasului, iar o atingere ar ieși pe eticheta operației următoare (poate una 2D, care se confirmă). Azi nu se
+    // întâmplă: orice operație de relief se încheie ridicând freza (`sus()`); un program care n-o face se refuză.
+    if (!doarSus && cz - z > 1e-12 && z < 0) {
+      return { ok: false, motiv: `ocolirea a lăsat freza mai sus la capătul unei operații ocolite, iar mutarea următoare (${operatie ?? 'fără operație'}) ar coborî din ea în lemn, nejudecată; operația ocolită trebuie să se încheie ridicând freza` };
+    }
     if (!doarSus && Math.abs(cz - z) > 1e-12) leagaZ(z, mi.tip === 'rapida' ? plonjare : mi.avans, plonjare > 0 ? plonjare : (mi.tip === 'rapida' ? 0 : mi.avans));
     out.push(mi);
     const z1 = doarSus ? cz : z;
