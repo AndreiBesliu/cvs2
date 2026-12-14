@@ -4945,10 +4945,13 @@ var Lego = (function (glob: typeof globalThis) {
     };
     const stiftPlaca = (i: number, ci: number, cj: number) => prindere(i, "stift", [s * ci + s / 2 - j0, s * cj + s / 2 - j0, P.placa]);
     /** Valorile brațului de macara (3.Ci), în marginile lui, cu avertismentele: stâlpul, brațul, unghiul. */
-    const valoriMacara = (peSenile = false) => ({
+    const valoriMacara = (dintiSenile = 0) => ({
       // pe șenile, cu cabina rotitoare (ADR 0346, 3.Yc), brațul culcat și rotit trece peste o șenilă: cu un stâlp de 2
-      // cărămizi, fulia ar intra 8,4 mm în ea, cu 3 rămâne la 0,8 mm deasupra oricărei zale
-      inalt: peSenile && d.cabina === "rotitoare"
+      // cărămizi, fulia ar intra 8,4 mm în ea, cu 3 rămâne la 0,8 mm deasupra oricărei zale. Pe pinioanele de 14 (3.Ye), șenila
+      // urcă cu 7,55 mm: cu 3 cărămizi, fulia ar intra 6,8 mm în ea, cu 4 rămâne la 2,8 mm deasupra
+      inalt: dintiSenile === 14 && d.cabina === "rotitoare"
+        ? intregSablon(d.inalt, 4, 8, 4, avert, x => tr`Cu cabina rotitoare și pinioanele de 14 dinți, stâlpul macaralei pe șenile are între 4 și 8 cărămizi, ca brațul rotit să treacă peste șenile: l-am făcut de ${x}.`)
+        : dintiSenile && d.cabina === "rotitoare"
         ? intregSablon(d.inalt, 3, 8, 4, avert, x => tr`Cu cabina rotitoare, stâlpul macaralei pe șenile are între 3 și 8 cărămizi, ca brațul rotit să treacă peste șenile: l-am făcut de ${x}.`)
         : intregSablon(d.inalt, 2, 8, 4, avert, x => tr`Stâlpul macaralei are între 2 și 8 cărămizi: l-am făcut de ${x}.`),
       brat: intregSablon(d.brat, 5, 15, 9, avert, x => tr`Brațul macaralei are între 5 și 15 găuri: l-am făcut de ${x}.`),
@@ -5158,18 +5161,24 @@ var Lego = (function (glob: typeof globalThis) {
       // pe fiecare capăt, un pinion de 10 dinți și o bucșă ½ lângă șină. Pe fiecare parte, o șenilă închisă: cu pinioane
       // egale, e lungă de 2 · D + 12 · z, deci la D multiplu de 24 (L = 8, 11, 14, 17) se închide fără joc, cu n = z + D / 6
       // zale. Macaraua, brațul de macara de mai sus, pe al doilea știft din față al rândului W − 2: axul din vârful brațului
-      // rămâne între șenile și cu brațul culcat.
+      // rămâne între șenile și cu brațul culcat. Din 3.Ye, pinioanele pot avea și 14 dinți (LEGO 42529): șasiul stă tot pe axe,
+      // deci totul urcă odată cu solul, dar vârfurile a două pinioane de 14 cer axele la peste 2 · (R + 1) = 55,9 mm, deci
+      // L = 11, 14 sau 17. Cu pinioanele de 10, construcția de dinainte, la octet (pinionul n-are `dinti`).
       nume = tr("Macara pe șenile");
-      const LUNGI = [8, 11, 14, 17], lc = numarCerut(d.lung);
+      const dc = numarCerut(d.dinti), dinti = Number.isFinite(dc) ? (Math.abs(dc - 14) < Math.abs(dc - 10) ? 14 : 10) : 10;
+      if (Number.isFinite(dc) && dinti !== dc) avert.push(tr`Pinioanele macaralei pe șenile au 10 sau 14 dinți: le-am făcut cu ${dinti}.`);
+      const LUNGI = dinti === 14 ? [11, 14, 17] : [8, 11, 14, 17], lc = numarCerut(d.lung);
       const lung = Number.isFinite(lc) ? LUNGI.reduce((a, b) => (Math.abs(b - lc) < Math.abs(a - lc) ? b : a)) : 11;
-      if (Number.isFinite(lc) && lung !== lc) avert.push(tr`Șasiul macaralei pe șenile are 8, 11, 14 sau 17 știfturi lungime, ca șenilele să se închidă fără joc: l-am făcut de ${lung}.`);
+      if (Number.isFinite(lc) && lung !== lc) avert.push(dinti === 14
+        ? tr`Cu pinioanele de 14 dinți, șasiul macaralei pe șenile are 11, 14 sau 17 știfturi lungime, ca pinioanele să nu se atingă și șenilele să se închidă fără joc: l-am făcut de ${lung}.`
+        : tr`Șasiul macaralei pe șenile are 8, 11, 14 sau 17 știfturi lungime, ca șenilele să se închidă fără joc: l-am făcut de ${lung}.`);
       const lat = intregSablon(d.lat, 6, 10, 6, avert, x => tr`Șasiul macaralei pe șenile are între 6 și 10 știfturi lățime: l-am făcut de ${x}.`);
-      const v = valoriMacara(true);
+      const v = valoriMacara(dinti);
       const placa = pune({ tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, "gri");
       const sina = { tip: "caramidaTechnic", lung } as DefPiesa, stift0 = corp(sina).prinderi.findIndex(c => c.fel === "stift");
       const sine = [0, lat - 1].map(cj => pune(sina, "negru", { de: placa, a: prindere(placa, "locas", [s / 2 - j0, s * cj + s / 2 - j0, 0]), b: stift0 }));
       // axele ies câte 16 mm din șine: pinionul (cu mijlocul discului la 2 mm de vârf), golul, bucșa
-      const nAx = lat + 4, iese = (s * nAx - s * lat) / 2, pinDef = { tip: "senila", piesa: "pinion" } as DefPiesa, cp = corp(pinDef);
+      const nAx = lat + 4, iese = (s * nAx - s * lat) / 2, pinDef = (dinti === 10 ? { tip: "senila", piesa: "pinion" } : { tip: "senila", piesa: "pinion", dinti }) as DefPiesa, cp = corp(pinDef);
       const pinioane = [0, lung - 2].map(k => {
         const ax = pune({ tip: "ax", lung: nAx } as DefPiesa, "negru", { de: sine[0]!, a: guraFata(sine[0]!, k), b: 0, alunec: iese });
         return [0, 1].map(capat => {
@@ -5179,7 +5188,7 @@ var Lego = (function (glob: typeof globalThis) {
         });
       });
       // fiecare ax se rotește (în gaura rotundă a șinei) cât să le stea pinioanelor lui o scobitură sus
-      const { z, R } = pinionSenilaCote(10), pas = 360 / z, scob = cp.prinderi.find(c => c.fel === "scobitura")!;
+      const { z, R } = pinionSenilaCote(dinti), pas = 360 / z, scob = cp.prinderi.find(c => c.fel === "scobitura")!;
       for (const [i0] of pinioane) {
         const T = asezari(), pa = piese[piese[i0!]!.prins!.de]!.prins!;
         const w = roteste(T[pa.de]!.m, corp(piese[pa.de]!.def).prinderi[pa.a]!.d), C = aplicaTransf(T[i0!]!, [cp.ax![0]!, cp.ax![1]!, scob.p[2]]);

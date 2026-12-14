@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.77.0",
+          "data": "2026-12-14",
+          "ro": "„Macara pe șenile” merge și pe pinioane de 14 dinți: șenilele mai lungi, macaraua mai sus.",
+          "en": "The “Crawler crane” also runs on 14-tooth sprockets: longer tracks, the crane higher up."
+        },
+        {
           "versiune": "18.76.0",
           "data": "2026-12-13",
           "ro": "În „Modelul”, verificarea spune și ce se răstoarnă de pe masă; „Brațul de macara” își lungește placa sub braț, ca să stea.",
@@ -406,8 +412,8 @@
           }
         }
       ],
-      "versiune": "18.76.0",
-      "continut": "defae20413b9cb80c22a996fa9ccb15ce000147ddc5eb038f04b57ae7c5cb772"
+      "versiune": "18.77.0",
+      "continut": "39cb635ef1b8e1f2c2c5eac4985563de155b115eefca140058a715dba2781cf0"
     }
   ]
 }

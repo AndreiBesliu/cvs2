@@ -167,7 +167,9 @@ test('cu cabina rotitoare: totul prins, fără ciocniri, la orice rotire din 45 
 });
 
 test('pe șenile, cu cabina rotitoare, la marginile câmpurilor: totul prins, fără ciocniri, la orice rotire din 60 în 60 de grade', () => {
-  for (const d of [{ lung: 8, lat: 6, inalt: 3, brat: 5, unghi: 0 }, { lung: 17, lat: 10, inalt: 3, brat: 15, unghi: 0 }, { lung: 14, lat: 8, inalt: 8, brat: 15, unghi: 80 }])
+  for (const d of [{ lung: 8, lat: 6, inalt: 3, brat: 5, unghi: 0 }, { lung: 17, lat: 10, inalt: 3, brat: 15, unghi: 0 }, { lung: 14, lat: 8, inalt: 8, brat: 15, unghi: 80 },
+    // cu pinioanele de 14 (3.Ye), stâlpul are cel puțin 4 cărămizi; brațul cel mai lung, culcat, pe șasiul cel mai scurt
+    { lung: 11, lat: 6, inalt: 4, brat: 15, unghi: 0, dinti: 14 }])
     for (let rotire = 0; rotire < 360; rotire += 60) buna(Lm.constructieGata('senile', { ...d, cabina: 'rotitoare', rotire }), `senile ${JSON.stringify(d)}, rotirea ${rotire}°`);
 });
 
@@ -175,13 +177,20 @@ test('pe șenile, cu cabina rotitoare, brațul trece peste șenile la orice roti
   // înălțimile nu depind de rotire, deci ajunge rotirea 0: cel mai de jos punct al pieselor din vârful stâlpului încolo,
   // peste cel mai de sus punct al zalelor (cu stâlpul de 3 cărămizi și brațul culcat, fulia, cu 0,79 mm; cu 2, ar fi cu 8,4 mm
   // sub ele)
-  for (const [lung, lat, brat, unghi] of [[11, 6, 5, 0], [8, 6, 15, 0], [17, 10, 9, 0], [11, 6, 9, 45]] as const) {
-    const ce = `${lung} × ${lat}, brațul de ${brat} la ${unghi}°`, g = Lm.constructieGata('senile', { lung, lat, inalt: 3, brat, unghi, cabina: 'rotitoare' }), T = asezari(g);
+  // cu pinioanele de 14 (3.Ye), șenila urcă cu R(14) − R(10) = 7,55 mm: cu stâlpul de 3, fulia ar fi cu 6,76 mm sub zale,
+  // deci stâlpul are cel puțin 4 cărămizi (cu 2,84 mm deasupra); cu o cărămidă mai puțin, brațul ar coborî cu 9,6 mm
+  for (const [lung, lat, brat, unghi, dinti, inalt] of [[11, 6, 5, 0, 10, 3], [8, 6, 15, 0, 10, 3], [17, 10, 9, 0, 10, 3], [11, 6, 9, 45, 10, 3],
+    [11, 6, 5, 0, 14, 4], [17, 10, 15, 0, 14, 4], [11, 6, 9, 45, 14, 4]] as const) {
+    const ce = `${lung} × ${lat}, pinioanele de ${dinti}, brațul de ${brat} la ${unghi}°`;
+    const g = Lm.constructieGata('senile', { lung, lat, inalt, brat, unghi, cabina: 'rotitoare', ...(dinti === 10 ? {} : { dinti }) }), T = asezari(g);
+    assert.deepEqual([...g.avert], [], ce);
     const sus = (p: PiesaSablon) => ['grinda', 'ax', 'fulie', 'bucsa'].includes(p.def.tip) && g.piese.indexOf(p) > g.piese.findIndex(q => q.def.tip === 'turnanta');
     const zMin = Math.min(...g.piese.flatMap((p, i) => (sus(p) ? [jos(T[i]!, fa(p.def).tri)] : [])));
     let zMax = -Infinity;
     g.piese.forEach((p, i) => { if (p.def.tip === 'senila' && !p.def.piesa) for (const t of fa(p.def).tri) for (const q of t) zMax = Math.max(zMax, aplica(T[i]!, q)[2]); });
     assert.ok(zMin - zMax > 0.5, `${ce}: brațul, la ${(zMin - zMax).toFixed(3)} mm deasupra șenilelor`);
+    // martorul: cu o cărămidă mai puțin în stâlp, brațul culcat ar intra în șenile
+    if (unghi === 0) assert.ok(zMin - 9.6 - zMax < 0, `${ce}: cu o cărămidă mai puțin, brațul ar fi la ${(zMin - 9.6 - zMax).toFixed(3)} mm deasupra șenilelor`);
   }
 });
 
@@ -199,6 +208,14 @@ test('cabina și rotirea ies în margini, cu un avertisment', () => {
     assert.match(s.avert[0]!, /cel puțin|între 3 și 8/, `șenile, stâlpul de ${inalt}`);
     aproape(s.cote.pivot!, Lm.constructieGata('senile', { cabina: 'rotitoare', inalt: 3 }).cote.pivot!, 1e-9, `șenile, stâlpul de ${inalt} devine de 3`);
   }
+  // cu pinioanele de 14 (3.Ye), cel puțin 4; fără cabina rotitoare, tot 2
+  for (const inalt of [2, 3]) {
+    const s = Lm.constructieGata('senile', { cabina: 'rotitoare', inalt, dinti: 14 });
+    assert.equal(s.avert.length, 1, `șenile de 14, stâlpul de ${inalt}`);
+    assert.match(s.avert[0]!, /între 4 și 8/, `șenile de 14, stâlpul de ${inalt}`);
+    aproape(s.cote.pivot!, Lm.constructieGata('senile', { cabina: 'rotitoare', inalt: 4, dinti: 14 }).cote.pivot!, 1e-9, `șenile de 14, stâlpul de ${inalt} devine de 4`);
+  }
+  assert.deepEqual([...Lm.constructieGata('senile', { inalt: 2, dinti: 14 }).avert], [], 'șenile de 14, stâlpul de 2, fără cabină');
   assert.deepEqual([...Lm.constructieGata('macara', { cabina: 'rotitoare', inalt: 2 }).avert], [], 'macaraua, stâlpul de 2, cu cabină');
   assert.deepEqual([...Lm.constructieGata('senile', { inalt: 2 }).avert], [], 'șenile, stâlpul de 2, fără cabină');
   const g = Lm.constructieGata('senile', { cabina: 'da', rotire: 90 });
