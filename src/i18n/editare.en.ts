@@ -584,6 +584,8 @@ export const enEditare = {
   'editare.verificare.repara.uneste': 'Merge',
   'editare.verificare.repara.uneste.titlu': 'The nodes that are too close become a single one',
   'editare.verificare.repara.leaga': 'Join',
+  'editare.verificare.arata': 'Show',
+  'editare.verificare.arata.titlu': 'Select the problem’s shapes and enlarge its circle on the canvas',
   'editare.verificare.repara.leaga.titlu': 'The ends of the two paths become one node: a single path',
   'editare.verificare.repara.leaga-toate': 'Join all paths ({n})',
   'editare.verificare.repara.leaga-toate.titlu': 'Ends that touch become nodes; three ends at one point stay',

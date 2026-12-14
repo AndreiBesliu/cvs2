@@ -641,6 +641,8 @@ export const roEditare = {
   'editare.verificare.repara.uneste': 'Unește',
   'editare.verificare.repara.uneste.titlu': 'Nodurile prea apropiate devin unul singur',
   'editare.verificare.repara.leaga': 'Leagă',
+  'editare.verificare.arata': 'Arată',
+  'editare.verificare.arata.titlu': 'Alege formele problemei și mărește cercul ei pe pânză',
   'editare.verificare.repara.leaga.titlu': 'Capetele celor două căi devin un nod: o singură cale',
   'editare.verificare.repara.leaga-toate': 'Leagă toate căile ({n})',
   'editare.verificare.repara.leaga-toate.titlu': 'Capetele care se ating devin noduri; trei capete într-un punct rămân',
