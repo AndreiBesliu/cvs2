@@ -60,6 +60,13 @@ const TOLERANTA_GAURA = 0.02;
 const URECHI_FELIE = 4;
 
 /**
+ * Palierul urechilor feliei (felia 21.C↑f): 8 mm, dar cel puțin Ø + 2. Puntea de peste tăietură ține grosimea doar pe W − D
+ * (ADR 0028), iar lucrarea refuză o ureche mai îngustă decât freza: cu plata degroșării peste Ø6, o ureche fixă de 8 mm ar
+ * opri exportul fiecărei felii.
+ */
+export const latimeUrecheFelie = (diametru: number): number => Math.max(8, diametru + 2);
+
+/**
  * Locurile urechilor unui contur al feliei (felia 21.C↑e), în coordonatele elementului: la (k + ½) / n din lungimea lui, de la
  * vârful 0, mergând pe laturi (conturul e un poligon, din izolinia urmei). Pe un pătrat pornit dintr-un colț, mijlocul laturilor.
  */
@@ -197,7 +204,7 @@ export function comenziFelii(
         // Urechile la locuri alese (ADR 0394, întrebarea 7, a; felia 21.C↑e): degroșarea și finisarea feliei le citesc din document
         // și nu le ating, deci rămân cât le cere conturul, nu doar pielea.
         urechi: g.latura === 'exterior'
-          ? { numar: URECHI_FELIE, latime: 8, grosime: Math.min(2, t / 2), mod: 'alese', locuri: Object.fromEntries(g.noduri.map((id) => [id, locuriUrechi(contururi.find((c) => c.id === id)!)])) }
+          ? { numar: URECHI_FELIE, latime: latimeUrecheFelie(sculaContur.diametru), grosime: Math.min(2, t / 2), mod: 'alese', locuri: Object.fromEntries(g.noduri.map((id) => [id, locuriUrechi(contururi.find((c) => c.id === id)!)])) }
           : null,
         rampa: null, intrari: null, colturi: null,
       });
