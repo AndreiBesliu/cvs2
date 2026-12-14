@@ -23,6 +23,7 @@ import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { blocText } from '../model/blocText.ts';
 import { reliefPentruText } from '../model/stratForma.ts';
 import { blocuriPiesei } from '../model/placute.ts';
+import { ghidajeAscunse, tineGhidajeAscunse } from './ghidajeVazute.ts';
 import { useInFereastra } from './inFereastra.ts';
 import { PanouText } from './PanouText.tsx';
 import { ManereImagine } from './ManereImagine.tsx';
@@ -93,6 +94,7 @@ mesaje.catch(() => undefined);
 export const TOLERANTA_LIPIRE_PX = 6;
 
 const CHEIE_LIPIRE = 'cncvs2.lipire';
+const FARA_GHIDAJE: readonly Ghidaj[] = [];
 /** Punctul din care pornește ancora transformării (ADR 0240 §A.2), unul din cele 9 ale cutiei; implicit centrul. */
 const CHEIE_ANCORA = 'cncvs2.ancora';
 /** Colțurile rotunjite la scalarea din mânere (ADR 0240 §F.28): '' = raza rămâne la întindere (implicit). */
@@ -412,6 +414,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Documentul văzut din foaia activă (ADR 0210 §5), pentru vederea 3D: ținut, ca simularea să nu se refacă la fiecare randare.
   const docFoaie = useMemo(() => doarFoaia(doc, idFoaie), [doc, idFoaie]);
   const ghidaje = useMemo(() => foaie?.ghidaje ?? [], [foaie]);
+  // Comutatorul Ghidaje (felia 28.1↑t): ascunse doar pe ecran, fără lipire de ele; documentul le păstrează.
+  const [ghidajeAscunsePe, setGhidajeAscunse] = useState(ghidajeAscunse);
+  const ghidajeVazute = ghidajeAscunsePe ? FARA_GHIDAJE : ghidaje;
+  const arataGhidajele = (da: boolean): void => { setGhidajeAscunse(!da); tineGhidajeAscunse(!da); };
   // Ancora transformării (ADR 0240 §A): pornește din punctul ales în selector (ținut în browser), se trage cu mâna (fracțiile ei
   // pe cutia selecției), iar o selecție nouă o întoarce în punctul ales; nu se ține în proiect (răspunsul 1a).
   const [startAncora, setStartAncora] = useState<PunctCutie>(() => {
@@ -451,7 +457,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [textPas, setTextPas] = useState(() => textNumar(grila.pas));
 
   const alese = useMemo(() => new Set(selectie), [selectie]);
-  const tinte = useMemo(() => tinteFoaie(doc, alese, true, indexFoaie), [doc, alese, indexFoaie]);
+  const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie), [doc, alese, indexFoaie, ghidajeAscunsePe]);
   // Un ghidaj tras se lipește de foaie, de forme și de grilă (nu de celelalte ghidaje: ar trage spre el însuși).
   const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, new Set(), false, indexFoaie), [doc, indexFoaie]);
   const pasGrila = grila.pornita ? grila.pas : null;
@@ -780,7 +786,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return piesa ? elementeInstanta(piesa.radacina, i, matriceInstanta(i)).map((e) => chenarElement(e)) : [];
     });
   }, [docPreviz, indexFoaie, selectie]);
-  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), true, indexFoaie), [doc, indexFoaie]);
+  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), !ghidajeAscunsePe, indexFoaie), [doc, indexFoaie, ghidajeAscunsePe]);
   // Gestul îl dă pânza printr-o funcție stabilă; starea de acum o citește de aici (fără închideri vechi).
   const scrieRaza = (r: number): void => { setRaza(r); setTextRaza(textNumar(r)); scrieLocal(CHEIE_RAZA, String(r)); };
   unealtaRef.current = unealta;
@@ -1698,8 +1704,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {foaie && !vedere3d ? (
         <Rigle
           vedere={vedere} latime={marime.latime} inaltime={marime.inaltime} zona={zona} foaie={foaie.stoc} forme={cutieForme}
-          ghidaje={ghidaje} linii={liniiDesen.length > 0 || liniiManere.length > 0 ? [...p.linii, ...liniiDesen, ...liniiManere] : p.linii} grila={pasGrila} lipestePoz={lipestePoz} doarCitire={p.doarCitire}
-          onNou={(axa, poz) => { scrieGhidaje([...ghidaje, { id: idGhidaj(ghidaje), axa, poz }]); }}
+          ghidaje={ghidajeVazute} linii={liniiDesen.length > 0 || liniiManere.length > 0 ? [...p.linii, ...liniiDesen, ...liniiManere] : p.linii} grila={pasGrila} lipestePoz={lipestePoz} doarCitire={p.doarCitire}
+          onNou={(axa, poz) => { arataGhidajele(true); scrieGhidaje([...ghidaje, { id: idGhidaj(ghidaje), axa, poz }]); }}
           onMuta={(id, poz) => { scrieGhidaje(ghidaje.map((g) => (g.id === id ? { ...g, poz } : g))); }}
           onSterge={(id) => { scrieGhidaje(ghidaje.filter((g) => g.id !== id)); }}
           eticheta={(cheie, poz) => (cheie === 'sus' ? t('editare.rigla-sus') : cheie === 'stanga' ? t('editare.rigla-stanga')
@@ -2176,6 +2182,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <IconaUnealta u="grila" />
               {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.grila')}</span> : null}
             </button>
+            {/* Ghidaje (felia 28.1↑t): doar cât foaia are ghidaje (altfel n-ar avea ce ascunde); cu grila și Transformarea,
+                bara n-ar mai încăpea pe un rând la 1280 px cu fontul lat. */}
+            {ghidaje.length > 0 ? (
+              <button type="button" className="aliniaza" aria-pressed={!ghidajeAscunsePe} title={t('editare.ghidaje-sfat')} aria-label={t('editare.ghidaje')} data-editare="ghidaje"
+                onClick={() => { arataGhidajele(ghidajeAscunsePe); }}>
+                <IconaUnealta u="ghidaje" />
+                {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.ghidaje')}</span> : null}
+              </button>
+            ) : null}
             {grila.pornita ? (
               <input className="pas-grila" value={textPas} inputMode="decimal" aria-label={t('editare.grila-pas')} data-editare="pas-grila"
                 onChange={(e) => {
@@ -2531,10 +2546,11 @@ function EtichetaDesen({ unealta, a, b, laturi, taste, cerc, vedere: v }: {
 }
 
 /** Pictogramele uneltelor: săgeata selecției și conturul fiecărei forme; magnetul lipirii și grila. */
-function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): ReactElement {
-  const desen: Record<Unealta | 'lipire' | 'grila', ReactElement> = {
+function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' | 'ghidaje' }): ReactElement {
+  const desen: Record<Unealta | 'lipire' | 'grila' | 'ghidaje', ReactElement> = {
     lipire: <path className="contur" d="M4 2.5 V8.5 A4 4 0 0 0 12 8.5 V2.5 M4 5 H6.5 M9.5 5 H12 M6.5 2.5 V8.5 A1.5 1.5 0 0 0 9.5 8.5 V2.5" />,
     grila: <path className="contur" d="M2 5.5 H14 M2 10.5 H14 M5.5 2 V14 M10.5 2 V14" />,
+    ghidaje: <path className="contur" d="M1.5 6 H14.5 M10 1.5 V14.5" strokeDasharray="2 1.5" />,
     selectie: <path d="M3 2 L3 13 L6 10 L8.5 14.5 L10.5 13.5 L8 9 L12.5 9 Z" />,
     dreptunghi: <rect x="2.5" y="4" width="11" height="8" className="contur" />,
     cerc: <circle cx="8" cy="8" r="5.5" className="contur" />,

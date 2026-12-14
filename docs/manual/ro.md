@@ -87,7 +87,7 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
 - **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
   [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul
@@ -102,7 +102,9 @@ deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dac
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
 ghidaj orizontal, din cea din stânga unul vertical. Un ghidaj se mută trăgându-l și se șterge lăsându-l înapoi pe riglă;
-cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul.
+cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
+cât foaia are ghidaje) le ascunde doar pe ecran: rămân în proiect, dar nu se mai văd și nu se mai lipește nimic de ele.
+Alegerea se ține în browser, pe proiect; un ghidaj nou tras din riglă le arată din nou.
 
 **Grilă**: butonul cu grila din bara de sus o arată pe foaie; pasul ei (între 0,1 și 1000 mm) se scrie în câmpul de lângă.
 

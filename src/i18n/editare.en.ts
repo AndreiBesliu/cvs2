@@ -6,6 +6,8 @@ export const enEditare = {
   'editare.lipire': 'Snap',
   'editare.lipire-sfat': 'Snap to guides, the sheet, other shapes and the grid (Shift+L turns it on or off, also while dragging; when moving shapes, Alt inverts it while dragging)',
   'editare.grila': 'Grid',
+  'editare.ghidaje': 'Guides',
+  'editare.ghidaje-sfat': 'Show or hide the sheet guides, on screen only (they stay in the project)',
   'editare.grila-pas': 'Grid step, mm',
   'editare.aliniaza.stanga': 'Align left',
   'editare.aliniaza.centru-x': 'Align centres horizontally',

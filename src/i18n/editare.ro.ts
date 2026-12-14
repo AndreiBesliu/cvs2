@@ -7,6 +7,8 @@ export const roEditare = {
   'editare.lipire': 'Lipire',
   'editare.lipire-sfat': 'Lipire de ghidaje, foaie, celelalte forme și grilă (Shift+L o pornește sau o oprește, și cât tragi; la mutarea formelor, Alt o inversează cât tragi)',
   'editare.grila': 'Grilă',
+  'editare.ghidaje': 'Ghidaje',
+  'editare.ghidaje-sfat': 'Arată sau ascunde ghidajele foii, doar pe ecran (rămân în proiect)',
   'editare.grila-pas': 'Pasul grilei, mm',
   'editare.aliniaza.stanga': 'Aliniază la stânga',
   'editare.aliniaza.centru-x': 'Aliniază centrele pe orizontală',

@@ -88,7 +88,7 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
 - **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and, in
   [Workshop](#atelier), the **+** and **−** buttons in the corner of the canvas) change the zoom by one step, around the
@@ -103,7 +103,9 @@ you pan and zoom they move with the sheet, under the bars and panels too. If sha
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
 horizontal guide, the left one a vertical guide. Drag a guide to move it and drop it back on the ruler to delete it;
-double-click it to type its exact position. Guides are saved with the project.
+double-click it to type its exact position. Guides are saved with the project. **Guides** (the button next to Snap and Grid,
+while the sheet has guides) hides them on screen only: they stay in the project, but are no longer shown and nothing snaps to
+them. The choice is kept in the browser, per project; a new guide dragged out of a ruler shows them again.
 
 **Grid**: the grid button in the top bar shows it on the sheet; its step (0.1 to 1000 mm) goes in the field next to it.
 
