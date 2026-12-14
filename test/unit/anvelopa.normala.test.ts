@@ -88,6 +88,26 @@ test('ghiduri drepte paralele: aceeași hartă ca pe lungime, doar linii', () =>
   for (const q of [{ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 20 }, { x: 0, y: 20 }]) assert.ok(varfuri(f).some((p) => aproape(p, q, 1e-9)), JSON.stringify(varfuri(f)));
 });
 
+test('raza ia prima trecere prin ghidul de sus, chiar când ghidul se întoarce mai departe (otrava N10)', () => {
+  // Ghidul de sus merge la y = 20, apoi coboară spre dreapta și se întoarce pe deasupra (y între 25 și 48 deasupra formelor).
+  const sus = cale([[-150, 20], [250, 20], [500, -10], [-100, 60]]);
+  const { dupa } = ruleaza([pune('f', cale([[10, 50], [110, 50], [110, 100], [10, 100]], true), 500, 500), pune('j', cale([[0, 0], [200, 0]])), pune('s', sus)]);
+  const f = formeInstanta(dupa, 'f')[0] as FormaOracol;
+  for (const q of [{ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 20 }, { x: 0, y: 20 }]) assert.ok(varfuri(f).some((p) => aproape(p, q, 1e-9)), JSON.stringify(varfuri(f)));
+});
+
+test('o îmbinare netedă a ghidului de jos (linie, apoi arc) e o ruptură: vârfurile laturilor cad exact pe ea (otrava N13)', () => {
+  // Jos: linia (0, 0) → (100, 0), apoi sfertul de cerc tangent, cu centrul în (100, 100), până la (200, 100). Sus: linia la
+  // y = 30, apoi arcul de rază 70 cu același centru. Pe îmbinare (u = 100 / (100 + 50π)), coloana e verticală, de la (100, 0)
+  // la (100, 30).
+  const jos = { tip: 'cale' as const, inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' as const } }, { p: { x: 100, y: 0 }, s: { tip: 'A' as const, bulge: Math.tan(Math.PI / 8) } }, { p: { x: 200, y: 100 }, s: { tip: 'L' as const } }] as VarfDoc[] };
+  const capat = { x: 100 + 70 * Math.cos(Math.PI / 6), y: 100 + 70 * Math.sin(Math.PI / 6) };
+  const sus = { tip: 'cale' as const, inchis: false, varfuri: [{ p: { x: -50, y: 30 }, s: { tip: 'L' as const } }, { p: { x: 100, y: 30 }, s: { tip: 'A' as const, bulge: Math.tan(Math.PI / 6) } }, { p: capat, s: { tip: 'L' as const } }] as VarfDoc[] };
+  const { dupa } = ruleaza([pune('f', cale([[0, 0], [100, 0], [100, 10], [0, 10]], true), 300, 300), pune('j', jos), pune('s', sus)], 0.01);
+  const v = varfuri(formeInstanta(dupa, 'f')[0] as FormaOracol);
+  for (const q of [{ x: 100, y: 0 }, { x: 100, y: 30 }]) assert.ok(v.some((p) => aproape(p, q, 1e-7)), `lipsește (${String(q.x)}, ${String(q.y)}); are ${JSON.stringify(v)}`);
+});
+
 test('refuzurile: colțul ghidului de jos, ghidul de sus prea scurt, pliul pe partea concavă', () => {
   const f = (): Pusa => pune('f', cale([[0, 0], [10, 0], [10, 10], [0, 10]], true), 500, 500);
   assert.equal(motiv([f(), pune('j', cale([[0, 0], [100, 0], [200, 30]])), pune('s', cale([[-50, 80], [250, 80]]))]), 'normala-colt');

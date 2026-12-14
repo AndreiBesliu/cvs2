@@ -1,6 +1,7 @@
 # Lista de otrăvuri a feliei 10.6↑d (anvelopa pe normală; ADR 0185), 14.12.2026, alese de autor: harta (normala, înălțimea,
 # derivatele exacte, rupturile), trecerea razei prin ghidul de sus, refuzurile (colțul, ieșirea, pliul, saltul), conversia
-# (motivul hărții), textul (ghidarea în bloc) și panoul.
+# (motivul hărții), textul (ghidarea în bloc) și panoul. N10 și N13 au scăpat la prima rulare, prinse de probele noi (ghidul
+# de sus care se întoarce mai departe; îmbinarea netedă linie–arc a ghidului de jos). 16 / 16.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
