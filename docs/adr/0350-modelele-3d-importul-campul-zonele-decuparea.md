@@ -538,6 +538,21 @@ principală: numele rolului e **„Relief 3D”** și pe o piesă doar cu modele
 - **Probele:** `model3d.program.test.ts` (fără nume aparte, în ambele limbi), `model3d.spec.ts` (rolul și nota, pe un STL
   pus pe planșă). Otrăvurile `test/otravuri/20.1g.py`; E15 și E16 din `20.1d-2.py` au plecat cu codul lor.
 
+## Implementarea (20.1↑h): fișa plăcii 20
+
+Gata pe 14.12.2026, fără schemă și fără cod de aplicație: `docs/etape/placa-20.md`, generatorul și fișierele de aur în
+`test/placi/placa-20/` (cele două STL-uri și programele T1, T2), cotele prezise de oracolul simulării în
+`test/unit/placa20.test.ts`, octeții în `placa20.aur.test.ts`. Materialul și frezele, ca la placa 18 (8a).
+
+- **Modelele:** treptele, trei terase de 3 mm, late de 10, pe 60 × 60 (cu terase de 5, cât cerea corpusul, freza Ø6 nu
+  ajungea pe cea de jos cu peretele păstrat); semisfera R15 pe o bază plată de 50 × 50 (în cutia ei de 30 × 30, bila nu
+  încăpea lângă flancul abrupt: rămâneau 1–5 mm de lemn lângă margine).
+- **„Precizia” e cea aleasă singură la import (0,05 mm):** pe pante, suprafața finisată stă peste rețea cam două celule în lat
+  (2 · c · panta, măsurat la c = 0,05, 0,1, 0,25 și 0,5), puțin peste cifra de lângă pereți de mai jos (o celulă și
+  jumătate). La 0,05, pe flancul semisferei, sub ~0,2 mm până la panta 0,9; nicăieri sub rețea. Fișa o spune cu cifrele
+  prezise.
+- Decuparea 3D nu există încă: modelele rămân în buzunarele lor.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
