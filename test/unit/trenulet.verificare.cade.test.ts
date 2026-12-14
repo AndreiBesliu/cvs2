@@ -118,7 +118,7 @@ test('ar cădea cântărește piesele bucății după volumul lor, nu după cât
   assert.deepEqual(verifica([stalp, placa2, cub2]), [stare(), stare({ prinsa: [2], staPe: [0], cade: true }), stare({ prinsa: [1], cade: true })]);
 });
 
-test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta; fiecare bucată fără ce stă pe ea', () => {
+test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta; o bucată, și cu ce stă pe ea', () => {
   // un braț lung prins de o cărămidă de pe masă nu e judecat: bucata stă pe masă
   const caramida: Def = { tip: 'caramida', celule: [0, 1, 2, 3].flatMap((i) => [[i, 0], [i, 1]]) }, c = Lm.construieste(caramida);
   const g = (x: number, z: number) => Lm.transfGrila(Lm.asezareModel(caramida, c), x, 0, z, 0);
@@ -130,11 +130,13 @@ test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta
   // iar cutia stă pe consolă, deasupra locului de sprijin (stă)
   const peConsola = pusa(cutie([0, 0, 0], [4, 4, 4]), mutare(8, 8, 12), 'cub');
   assert.deepEqual(verifica([jos, scandura(5), peConsola]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1] })]);
-  // fără ce stă pe ea: scândura de la −1 la 39 (centrul la 19, deasupra mesei) cu o cutie grea, de 10 × 10 × 10, pe capătul
-  // ei (29 … 39): împreună ar trece de margine (centrul lor comun e la ~27), dar fiecare e judecată singură: scândura stă pe
-  // masă, iar cutia stă cu totul pe scândură (ADR 0347: o felie următoare ar putea aduna greutatea de deasupra)
+  // cu ce stă pe ea (ADR 0348, felia 3.Cg-5, schimbă decizia 2 din ADR 0347): scândura de la −1 la 39 (centrul la 19,
+  // deasupra mesei) stă singură, dar cu o cutie grea, de 10 × 10 × 10, pe capătul ei (29 … 39), centrul lor comun (~27) trece
+  // de margine: scândura ar cădea sub greutatea cutiei; cutia stă cu totul pe scândură
   const grea = pusa(cutie([0, 0, 0], [10, 10, 10]), mutare(29, 5, 12), 'cutie-grea');
-  assert.deepEqual(verifica([jos, scandura(-1), grea]), [stare(), stare({ staPe: [0] }), stare({ staPe: [1] })]);
+  assert.deepEqual(verifica([jos, scandura(-1), grea]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1] })]);
+  // martorul: fără cutie, aceeași scândură stă
+  assert.deepEqual(verifica([jos, scandura(-1)]), [stare(), stare({ staPe: [0] })]);
 });
 
 test('stă pe și ar cădea găsesc contactul la orice înălțime a piesei de dedesubt: o scară cu treptele scrise nu în ordine', () => {

@@ -2671,7 +2671,7 @@ var Atelier3D = (function () {
   }
   /** Ce spune verificarea despre o piesă din model: de cine e prinsă, în cine intră și pe cine stă fără prindere (id-urile
    *  lor, ADR 0346 §3), dacă plutește, dacă ar cădea și dacă se răstoarnă de pe masă (ADR 0347, 3.Cg-4). */
-  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean; staPe: string[]; cade: boolean; rastoarna: boolean };
+  type StareM = { prinsa: string[]; intra: string[]; pluteste: boolean; staPe: string[]; cade: boolean; rastoarna: boolean; greutate: boolean };
   // ciocnirile, contactele și sprijinul judecate (motorul le ține minte după cele două piese și așezarea uneia față de
   // cealaltă) și ultima verificare
   const ciocniri = new Map<string, boolean>(), contacte = new Map<string, boolean>(), sprijine = new Map<string, number[]>(), peMasa = new Map<string, number[]>();
@@ -2691,7 +2691,7 @@ var Atelier3D = (function () {
     if (sprijine.size > 4000) sprijine.clear();
     if (peMasa.size > 4000) peMasa.clear();
     const v = Lego.verificaModel(piese, ciocniri, contacte, sprijine, peMasa), id = (k: number) => piese[k]!.id;
-    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade, rastoarna: v.piese[i]!.rastoarna }])), bucati: v.bucati };
+    verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade, rastoarna: v.piese[i]!.rastoarna, greutate: v.piese[i]!.greutate }])), bucati: v.bucati };
     return verificat;
   }
   /** Semnul unei piese: „intra” (intră în alta), „pluteste”, „cade” (ar cădea, ADR 0347: galben, ca „pluteste”),
@@ -2905,9 +2905,16 @@ var Atelier3D = (function () {
       if (st.intra.length) stari += `<p class="avert rau" data-stare="intra">${tr`Intră în ${numeM(st.intra)}.`}</p>`;
       if (st.pluteste) stari += `<p class="avert" data-stare="pluteste">${st.prinsa.length ? tr("Plutește, cu piesele de care e prinsă: niciuna nu ajunge la masă.") : st.staPe.length ? tr("Plutește: stă pe piese care nu ajung la masă.") : tr("Plutește: nu stă pe masă și nu e prinsă de nimic.")}</p>`;
       // ar cădea (ADR 0347): singură, de pe piesele pe care stă; prinsă de altele, împreună cu ele
-      if (st.cade) stari += `<p class="avert" data-stare="cade">${st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau.") : tr`Ar cădea de pe ${numeM(st.staPe)}: centrul ei de greutate iese din locul pe care stă.`}</p>`;
+      // sub greutatea pieselor de deasupra (ADR 0348, 3.Cg-5): ar sta singură, dar nu cu ce stă pe ea
+      if (st.cade) stari += `<p class="avert" data-stare="cade"${st.greutate ? " data-greutate" : ""}>${st.greutate
+        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stau.")
+          : tr`Ar cădea de pe ${numeM(st.staPe)}, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stă.`)
+        : st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau.") : tr`Ar cădea de pe ${numeM(st.staPe)}: centrul ei de greutate iese din locul pe care stă.`}</p>`;
       // se răstoarnă (ADR 0347, 3.Cg-4): de pe masă, singură sau împreună cu piesele de care e prinsă
-      if (st.rastoarna) stari += `<p class="avert" data-stare="rastoarna">${st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau pe masă.") : tr("Se răstoarnă: centrul ei de greutate iese din locul pe care stă pe masă.")}</p>`;
+      if (st.rastoarna) stari += `<p class="avert" data-stare="rastoarna"${st.greutate ? " data-greutate" : ""}>${st.greutate
+        ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stau pe masă.")
+          : tr("Se răstoarnă sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stă pe masă."))
+        : st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă: centrul lor de greutate iese din locul pe care stau pe masă.") : tr("Se răstoarnă: centrul ei de greutate iese din locul pe care stă pe masă.")}</p>`;
       if (st.prinsa.length) stari += `<p class="mic" data-stare="prinsa">${tr`Prinsă de ${numeM(st.prinsa)}.`}</p>`;
       // stă pe alta, fără prindere (ADR 0346 §3): un rând liniștit, nu un avertisment (când ar cădea, rândul de mai sus îl spune)
       if (st.staPe.length) { if (!st.cade) stari += `<p class="mic" data-stare="stape">${tr`Stă pe ${numeM(st.staPe)}, fără prindere.`}</p>`; }
@@ -2991,7 +2998,7 @@ var Atelier3D = (function () {
     e.innerHTML = `<h2>Modelul</h2>
       ${blocC}
       ${blocGata}
-      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc) și care intră în alta. E un avertisment: piesa rămâne unde ai pus-o.</p>
+      <p class="mic">Așezi piesele pe grila de știfturi, ca să vezi avionul întreg înainte să-l printezi. Alegi o piesă cu un clic în vedere sau din listă, apoi o muți: X și Y câte un știft, Z câte o placă. O piesă nouă intră deasupra celei alese, la mijlocul ei. Piesele rotunde (roțile, elicele) stau cu axul în mijlocul unui știft: una nouă intră pe axul celei alese, iar rotorul unui ventilator, în carcasa lui. Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. E un avertisment: piesa rămâne unde ai pus-o.</p>
       <p class="mic">Ca să prinzi două piese între ele, alege una, apoi una dintre prinderile ei (un punct din vedere sau un număr de mai jos): piesa următoare se alipește acolo și rămâne legată de ea, deci o urmează când o muți.</p>
       <p class="mic">„Răstoarnă ↓” și „Răstoarnă →” culcă piesa câte un sfert de tură, spre față sau spre dreapta; cu „Rotește”, ajungi la orice așezare dreaptă. „Jumătăți de pas” mută câte o jumătate de știft și o jumătate de placă, pentru piesele Technic. O piesă răsturnată sau pusă între știfturi e „liberă”: nu mai ține de grilă, dar se mută la fel.</p>
       ${m ? `<div class="model-ales">

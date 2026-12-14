@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.78.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, piesele de deasupra apasă: o piesă care ar sta singură poate cădea sau se poate răsturna sub greutatea lor.",
+          "en": "In “The model”, the pieces on top press down: a piece that would stand on its own can fall or tip over under their weight."
+        },
+        {
           "versiune": "18.77.0",
           "data": "2026-12-14",
           "ro": "„Macara pe șenile” merge și pe pinioane de 14 dinți: șenilele mai lungi, macaraua mai sus.",
@@ -412,8 +418,8 @@
           }
         }
       ],
-      "versiune": "18.77.0",
-      "continut": "39cb635ef1b8e1f2c2c5eac4985563de155b115eefca140058a715dba2781cf0"
+      "versiune": "18.78.0",
+      "continut": "efbcbd69f305f9e5fca6775532a193ff7a275d4f1423cea8c9132878344714b6"
     }
   ]
 }
