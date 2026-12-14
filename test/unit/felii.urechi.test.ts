@@ -183,6 +183,49 @@ test('21.C↑h: culoarul urechilor unei cupole nu trece peste inelul din jurul e
   assert.ok(intre > 20, `${intre} puncte cu lemnul culoarelor între cupolă și inel`);
 });
 
+test('21.C↑h: golurile insulei urechii nu opresc culoarul: pe un inel subțire, lemnul urechilor merge spre afară', async () => {
+  // Un inel plat între razele 27 și 30, înalt de 1,5: o singură felie, cât inelul. Urechile sunt pe conturul lui de afară, cu
+  // drumul frezei Ø6 la raza 33; golul inelului (raza 27) e la 6 mm de el, sub raza culoarului (7,5). Golul e al insulei
+  // urechii, nu altă insulă: culoarul trece de disc și ține lemnul la vârful urechii până departe, spre marginea foii. Grila
+  // reliefului e lată (120 mm), ca degroșarea și finisarea să treacă și departe de inel.
+  const n = 240, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const r = Math.hypot((i + 0.5) * CM - c, (j + 0.5) * CM - c);
+      if (r >= 27 && r <= 30) v[j * n + i] = 1.5;
+    }
+  }
+  const { doc, rs } = await reliefPe(v, n, n, plata(6), 10);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.felii.length, 1);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const df = doarFoaia(d, r.foi[0]!);
+  const u = profilulFeliei(df, r.foi[0]!).urechi!;
+  assert.equal(u.mod, 'alese');
+  assert.ok(Object.values(u.locuri ?? {}).flat().length > 0, 'conturul feliei are urechi alese');
+  const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
+  const sup = (dd: Document): ((x: number, y: number) => number) => {
+    const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(pr.motiv);
+    const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+    return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
+  };
+  const cu = sup(df), fr = sup(fara);
+  // Discul urechii are raza 7,5 în jurul drumului (raza 33); cu liniile degroșării și ale finisării care îl ocolesc, lemnul lui
+  // în plus ajunge cel mult pe la raza 46. Între razele 50 și 58 rămâne lemn în plus (vârful urechii, peste pielea de la fund)
+  // doar dacă un culoar trece mai departe de disc: cu golul inelului luat drept altă insulă, culoarul s-ar opri pe loc.
+  const X = 40 + c, Y = 40 + c;
+  let dincolo = 0;
+  for (let x = X - 58; x <= X + 58; x += 0.5) {
+    for (let y = Y - 58; y <= Y + 58; y += 0.5) {
+      const rc = Math.hypot(x - X, y - Y);
+      if (rc > 50 && rc < 58 && cu(x, y) > fr(x, y) + 0.1) dincolo++;
+    }
+  }
+  assert.ok(dincolo > 300, `${dincolo} puncte cu lemnul culoarelor dincolo de discurile urechilor`);
+});
+
 test('mărunțișul 6: urechile feliei trecute pe „egale” nu mai sunt ocrotite de degroșare și finisare; exportul o spune', async () => {
   const { v, n } = semisfera(20);
   const { doc, rs } = await reliefPe(v, n, n, plata(6), 8);

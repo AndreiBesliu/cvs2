@@ -298,7 +298,9 @@ copiate.
     pe pași de 0,25 mm, cu o margine de jumătate de pas (distanța e 1-lipschitziană, deci niciun disc al culoarului nu intră în
     insulă). Dincolo de cutia insulelor, culoarul merge cât diagonala foii, ca înainte (placa 21, octet cu octet). O insulă mai
     aproape de ureche decât raza culoarului lasă doar discul urechii: acolo, umărul poate intra în ea cât raza minus distanța.
-    Cupola cu un inel plat în jur: pe inel, lemnul e acum cel fără urechi (înainte, −8,08 în loc de −8,48).
+    Cupola cu un inel plat în jur: pe inel, lemnul e acum cel fără urechi (înainte, −8,08 în loc de −8,48). Golurile insulei
+    urechii nu sunt alte insule: pe un inel subțire (golul la 6 mm de drum, sub raza culoarului), culoarul trece de disc.
+    Otrăvurile `21.C-f.py`: 17 / 17 (H07, golurile luate drept altă insulă, scăpată întâi, prinsă de proba inelului subțire).
   - **Mărunțișurile:** (4) măsura reliefului pe felie rămâne felia 21.C↑c-5, după lot (spusă de sesiunea principală); (5) §2
     precizat mai sus, iar nota din panou spune acum că conturul nu se reface după o schimbare a modelului; (6) doar urechile
     „alese pe desen” se ocolesc: cu alte locuri, exportul avertizează o dată pe tăietură (`urechiFeliei`, `src/cam/job.ts`).

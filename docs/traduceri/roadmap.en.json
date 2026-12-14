@@ -7357,6 +7357,10 @@
       "ro": "Vederea 3D a simulării",
       "en": "The 3D view of the simulation"
     },
+    "f44b1f937b7f6344": {
+      "ro": "**Culoarul urechii feliei se oprește înaintea altei insule** (recenzia lotului, 3). Culoarul mergea cât diagonala foii și lăsa lemn peste celelalte insule ale feliei sau peste un contur concav; acum se oprește înainte ca discul lui să intre în ele (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pur). Placa 21, octet cu octet. Probele întâi: o cupolă cu un inel plat în jur (pe inel, înainte −8,08 în loc de −8,48) și cazurile pe hârtie; un inel subțire, ale cărui goluri nu opresc culoarul. Otrăvurile `21.C-f.py` 17 / 17 (H07 prinsă după proba inelului). Cu ea, mărunțișurile 5 (§2 precizat, nota din panou despre conturul care nu se reface) și 6 (urechile care nu sunt „alese pe desen”: exportul avertizează o dată); 4 (măsura pe felie) rămâne 21.C↑c-5, după lot.",
+      "en": "**The slice tab's lane stops before another island** (review of the batch, 3). The lane ran the length of the sheet's diagonal and left wood over the slice's other islands or over a concave outline; now it stops before its disc enters them (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pure). Plate 21, byte for byte. Tests first: a dome with a flat ring around it (on the ring, −8.08 instead of −8.48 before) and the paper cases; a thin ring, whose holes do not stop the lane. Poisons `21.C-f.py` 17 / 17 (H07 caught after the ring test). With it, the small items 5 (§2 clarified, the panel note about the outline that is not redone) and 6 (tabs not “picked on the drawing”: the export warns once); 4 (the measure on a slice) stays 21.C↑c-5, after the batch."
+    },
     "f4970207b1f8afd3": {
       "ro": "Roadmap, Documentație și Setări",
       "en": "Roadmap, Documentation and Settings"
@@ -7380,10 +7384,6 @@
     "f5a0f22b52f21ca7": {
       "ro": "Formele între cvs2 și plugin",
       "en": "Shapes between cvs2 and the plugin"
-    },
-    "f5dcc13ec2e25c02": {
-      "ro": "**Culoarul urechii feliei se oprește înaintea altei insule** (recenzia lotului, 3). Culoarul mergea cât diagonala foii și lăsa lemn peste celelalte insule ale feliei sau peste un contur concav; acum se oprește înainte ca discul lui să intre în ele (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pur). Placa 21, octet cu octet. Probele întâi: o cupolă cu un inel plat în jur (pe inel, înainte −8,08 în loc de −8,48) și cazurile pe hârtie. Cu ea, mărunțișurile 5 (§2 precizat, nota din panou despre conturul care nu se reface) și 6 (urechile care nu sunt „alese pe desen”: exportul avertizează o dată); 4 (măsura pe felie) rămâne 21.C↑c-5, după lot.",
-      "en": "**The slice tab lane stops before another island** (review of the batch, 3). The lane ran as long as the sheet diagonal and left wood over the other islands of the slice or over a concave outline; now it stops before its disc enters them (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pure). Board 21, byte for byte. Tests first: a dome with a flat ring around it (on the ring, before, −8.08 instead of −8.48) and the cases on paper. With it, the small items 5 (§2 clarified, the panel note about the outline not being redone) and 6 (tabs not “picked on the drawing”: the export warns once); 4 (the measure on a slice) stays 21.C↑c-5, after the batch."
     },
     "f5f9377648ddce6f": {
       "ro": "3.7b",

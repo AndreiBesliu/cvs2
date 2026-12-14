@@ -21447,4 +21447,5 @@ aceeași felie sau scrise ca „rămase” în ADR. Fă-le odată cu aducerea lu
 - **Mărunțișurile:** (6) exportul spune o dată când urechile unei felii nu sunt „alese pe desen”; (5) §2 precizat, nota din
   panou și manualul; (4) măsura pe felie rămâne 21.C↑c-5, după lot.
 - Probele întâi (`felii.urechi.test.ts`, `culoarFelie.test.ts`), fiecare văzută căzând pe codul de dinainte; placa 21,
-  octet cu octet. Otrăvurile `21.C-f.py`; ancorele lui `21.C-e.py` (E08, E09), mutate.
+  octet cu octet. Otrăvurile `21.C-f.py`: 17 / 17, plus martorul (H07, golurile insulei urechii luate drept altă insulă,
+  scăpată întâi, prinsă de proba nouă a inelului subțire); ancorele lui `21.C-e.py` (E08, E09), mutate.
