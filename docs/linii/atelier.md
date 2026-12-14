@@ -79,7 +79,9 @@ sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenume
 completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
 **3.Cx-3 („Deschide un fișier… ca șablon”; 18.75.0), o completare a lui ADR 0344, la același cuvânt.**
 **3.Cg-4 („se răstoarnă” de pe masă; placa „Brațului de macara” care crește; 18.76.0), completarea lui ADR 0347, pornită de
-sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.77.0._
+sesiunea principală la același cuvânt al owner-ului.** **3.Ye (pinioanele de 14 dinți la macaraua pe șenile; 18.77.0), ADR
+0346 (decizia 1, redeschisă), la „mergem cu recomandarile tale” al owner-ului din 14.12, dat mai departe de sesiunea
+principală.** Versiunea următoare a pachetului: 18.78.0._
 
 ## Numerele liniei
 
@@ -123,6 +125,7 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
 | 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
 | 3.Cx-3 | „Deschide un fișier… ca șablon” în „Construcții gata” (ADR 0344) | gata (12.12), 18.75.0 |
 | 3.Cg-4 | „Se răstoarnă” de pe masă; placa „Brațului de macara” care crește (ADR 0347) | gata (13.12), 18.76.0 |
+| 3.Ye | Pinioanele de 14 dinți la macaraua pe șenile (ADR 0346, „Pinioanele de 14 dinți”) | gata (14.12), 18.77.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1745,8 +1748,9 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
   minte al unei piese rotite și după leagăn (o prismă care se înclină de două ori). 20 de ancore din `3.Cg.py`,
   `3.Cg-2.py`, `3.Cg-3.py`, `3.Cg-en.py` și `3.Yc.py`, mutate pe codul nou și rulate din nou: prinse.
 - **Easy 3Draw 18.76.0.** Versiunea următoare: 18.77.0.
-- **Ce mai e deschis:** greutatea de deasupra și pinionul de 14 la macara (propuneri, la owner); așezarea pe piesele vecine,
-  nu doar pe masă.
+- **Ce mai e deschis:** așezarea pe piesele vecine, nu doar pe masă. Pe 14.12, owner-ul („mergem cu recomandarile tale”,
+  dat mai departe de sesiunea principală) a hotărât cele trei alegeri (pragul de 15°, locul din vârfurile plaselor, placa
+  care crește) și a pornit pinionul de 14 la macara, apoi greutatea de deasupra, cu un ADR nou.
 
 ### Reguli și capcane (3.Cg-4)
 
@@ -1759,3 +1763,38 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
 - **O regulă care se repetă se probează pe un caz care se repetă:** o înclinare singură nu deosebește rotirea bună de una
   întoarsă și nici centrul rotit de cel nerotit; leagănul din `trenulet.verificare.rastoarna.test.ts` se înclină de două
   ori. La fel, o ținere de minte se probează pe o piesă rotită, nu doar mutată.
+
+## 3.Ye, gata (14.12, în cloud): pinioanele de 14 dinți la macaraua pe șenile (ADR 0346)
+
+- **De ce felia aceasta:** owner-ul, pe 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+  „Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi. Easy 3Draw 18.77.0.” Decizia
+  1 din ADR 0346 („nu acum”) e redeschisă; alegerile, cu recomandarea liniei, sunt în ADR, „Pinioanele de 14 dinți”.
+- **Ce face:** câmpul „Pinioanele: 10 / 14 dinți” la „Macara pe șenile”. Pe 14, șenilele se închid tot fără joc (14 + D / 6
+  zale), șasiul stă tot pe axe și urcă odată cu solul (cu 7,44 mm), lungimile sunt 11, 14 sau 17 (la 8, pinioanele s-ar
+  atinge), iar cu cabina rotitoare stâlpul are cel puțin 4 cărămizi. Pe 10, construcția de dinainte, la octet.
+- **Ce s-a dovedit:** decizia 1 presupunea un șasiu mai înalt; nu trebuie. Verificarea din 3.Cg (fără ciocniri, fără
+  „plutește”, „ar cădea” sau „se răstoarnă”) trece pe 14 la 11 × 6, 14 × 8, 17 × 10, cu brațul culcat și ridicat, și cu
+  cabina rotitoare la șase rotiri.
+- **Unde e:** motorul, ramura „senile” din `constructieGata` (`dinti`, lista lungimilor, `pinDef`, `pinionSenilaCote(dinti)`)
+  și `valoriMacara(dinti)`. Atelierul: câmpul `dinti` din `CAMPURI_GATA.senile`, `alegeriGata` (lista lungimilor),
+  `margineGata` (stâlpul), editorul refăcut la schimbarea pinioanelor, `dintiSenile` (textul).
+- **Probele:** unitare, scrise întâi: proba de până acum a macaralei pe șenile e acum `verificaSenile(…, z)` și rulează și
+  pe 14; marginile pinioanelor și ale lungimii; 10 la octet; în proba cabinei, 14 cu cabina rotitoare, brațul peste șenile
+  cu martorul și stâlpul care urcă la 4. În browser, +1 în `trenulet.sabloane.spec.ts`; în engleză, eticheta și textul.
+- **Otrăvurile:** `3.Ye.py`, 20 / 20 (11 în motor, 7 în atelier, 2 în engleză), plus martorul scăpat. M07 (pinionul de
+  10 cu `dinti` scris) a scăpat întâi: proba „la octet” compara construcția de 10 cu ea însăși; prinsă după proba că
+  pinionul de 10 n-are `dinti`. Ancorele mutate pe codul nou și rulate din nou: 3.Yb M02, M04, A02, N02; 3.Yc A03, A06,
+  prinse.
+- **Easy 3Draw 18.77.0.** Versiunea următoare: 18.78.0.
+- **Ce mai e deschis:** pinioanele amestecate (10 în față, 14 în spate) și placa de întindere pe macara: nicio felie.
+
+### Reguli și capcane (3.Ye)
+
+- **O probă „la octet” nu compară construcția cu ea însăși:** cere și ce nu trebuie să apară (aici, `dinti` pe pinionul de
+  10 și o cotă nouă); amprentele din altă probă nu prind o otravă rulată pe alt set.
+- **O alegere care schimbă alte câmpuri reface editorul**, ca „Cabina” (`editorModel()` și focusul înapoi pe ea): lista
+  lungimilor și marginea stâlpului se citesc la randare (`alegeriGata`, `margineGata`), iar valoarea care nu mai e de ales
+  trece la cea mai apropiată.
+- **O construcție gata nouă care ia un câmp nou păstrează octeții celei de dinainte:** valoarea implicită nu se scrie în
+  definițiile pieselor și nu adaugă cote (amprentele din `trenulet.sabloane.cabina.test.ts` o cer).
+- **O probă de construcție care se repetă pe mai multe valori se scrie o dată, ca funcție** (`verificaSenile`), nu copiată.

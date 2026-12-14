@@ -6337,6 +6337,10 @@
       "ro": "Degajările aceleiași bucle",
       "en": "Same-loop corner relief"
     },
+    "d7ad61611c9baa40": {
+      "ro": "Pinioanele de 14 dinți la macaraua pe șenile",
+      "en": "14-tooth sprockets on the crawler crane"
+    },
     "d7c7a94a424c0874": {
       "ro": "Depozitul pe proiecte",
       "en": "The store, per project"
@@ -6500,6 +6504,10 @@
     "dc66580b19c6ae48": {
       "ro": "Găurirea",
       "en": "Drilling"
+    },
+    "dc6d6819492bce76": {
+      "ro": "**Pinioanele de 14 dinți la macaraua pe șenile** (fără mașină; ADR 0346, „Pinioanele de 14 dinți (felia 3.Ye)”, decizia 1 redeschisă la cuvântul owner-ului din 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală: „Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi.”; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). În „Construcții gata”, la „Macara pe șenile”, câmpul „Pinioanele: 10 / 14 dinți”. Pe 14 (LEGO 42529), șenilele se închid tot fără joc, cu 14 + D / 6 zale; șasiul stă tot pe axe, deci totul urcă odată cu solul (33,05 mm sub axe, față de 25,61): nu trebuie un șasiu mai înalt, cum presupunea decizia 1, iar verificarea o spune pe toate cazurile încercate. Lungimile, 11, 14 sau 17 (la 8, vârfurile pinioanelor s-ar atinge); cu cabina rotitoare, stâlpul de cel puțin 4 cărămizi (șenila e cu 7,55 mm mai sus). Pe 10, construcția de dinainte, la octet. Probele întâi: unitare (`trenulet.sabloane.senile.test.ts`, proba de până acum ca `verificaSenile(…, z)`, rulată și pe 14, plus marginile; `trenulet.sabloane.cabina.test.ts`, 14 cu cabina rotitoare, brațul peste șenile cu martorul), în browser (`trenulet.sabloane.spec.ts` +1) și în engleză. Otrăvurile `3.Ye.py`: 20 / 20 (M07, pinionul de 10 cu `dinti` scris, prins abia după proba că definiția de 10 n-are `dinti`), plus martorul; 6 ancore din `3.Yb.py` și `3.Yc.py`, mutate și rulate din nou. Easy 3Draw 18.77.0.",
+      "en": "**14-tooth sprockets on the crawler crane** (no machine; ADR 0346, “14-tooth sprockets (slice 3.Ye)”, decision 1 reopened at the owner’s word of 14.12, “mergem cu recomandarile tale” (“we go with your recommendations”), passed on by the main session: “Start the 14-tooth sprocket on the crawler crane now, as your slice, with the probe first.”; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`). In “Ready-made builds”, on “Crawler crane”, the field “Sprockets: 10 / 14 teeth”. On 14 (LEGO 42529), the tracks still close with no slack, with 14 + D / 6 links; the chassis still sits on the axles, so everything rises with the ground (33.05 mm below the axles, against 25.61): a taller chassis is not needed, as decision 1 assumed, and the check says so on every case tried. The lengths are 11, 14 or 17 (at 8 the sprocket tips would touch); with the rotating cab, the mast has at least 4 bricks (the track is 7.55 mm higher). On 10, the earlier build, byte for byte. Probes first: unit (`trenulet.sabloane.senile.test.ts`, the probe so far as `verificaSenile(…, z)`, run on 14 too, plus the margins; `trenulet.sabloane.cabina.test.ts`, 14 with the rotating cab, the arm over the tracks with the witness), in the browser (`trenulet.sabloane.spec.ts` +1) and in English. Poisons `3.Ye.py`: 20 / 20 (M07, the 10-tooth sprocket with `dinti` written, caught only after the probe that the 10 definition has no `dinti`), plus the witness; 6 anchors from `3.Yb.py` and `3.Yc.py`, moved and rerun. Easy 3Draw 18.77.0."
     },
     "dc929192d3471597": {
       "ro": "Partea documentului care nu depinde de A / D",
