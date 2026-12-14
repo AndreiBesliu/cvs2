@@ -23,6 +23,8 @@ verificării, la orice consolă pusă de mână.
 2. **Fiecare bucată judecată singură, fără ce stă pe ea.** Greutatea pieselor puse deasupra (o cutie grea pe capătul unei
    console) nu se adună: asta ar cere o judecată statică pe mai multe corpuri, din aproape în aproape, cu forțele de contact.
    *Alternativa:* bucata împreună cu tot ce stă pe ea (o felie a ei, dacă o cere owner-ul).
+   **Schimbată pe 14.12 de ADR 0348 (felia 3.Cg-5):** bucata e judecată și cu greutatea pieselor care stau pe ea, de sus
+   în jos.
 3. **Semnul galben, ca „plutește”.** În listă, „ar cădea”, cu culorile atenției; în vedere, vălul și conturul galben; în
    rezumat, „o piesă ar cădea” / „N piese ar cădea”. *Alternativa:* un semn al lui (alt galben, alt contur).
 4. **Doar avertisment, nimic ținut în model** (ca 3.Cg, răspunsul 2a): piesa rămâne unde a fost pusă. *Alternativa:* un
@@ -169,6 +171,7 @@ macara” crește), așa cum sunt implementate; alternativele lor rămân doar c
 
 - Așezarea se uită doar la masă: o bucată care s-ar apleca pe o piesă vecină (nu pe masă) e socotită ca și cum ar trece
   de ea (un braț la 10 mm deasupra unui stâlp se răstoarnă, deși s-ar opri pe stâlp după 16°).
-- Tot fără greutatea de deasupra (decizia 2): o piesă grea pusă pe capătul brațului nu face bucata să se răstoarne.
+- Tot fără greutatea de deasupra (decizia 2): o piesă grea pusă pe capătul brațului nu face bucata să se răstoarne. Din
+  3.Cg-5 (ADR 0348), da.
 - O barcă e judecată pe masă, nu pe apă: stă pe elice, aplecată pe prora.
 

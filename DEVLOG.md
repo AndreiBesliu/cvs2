@@ -21101,3 +21101,19 @@ Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, c
 - Probele întâi (unitare, în browser, în engleză); otrăvurile `3.Ye.py`: 20 / 20 (M07, prinsă abia după proba că
   pinionul de 10 n-are `dinti`), plus martorul; 6 ancore vechi mutate și rulate din nou. Easy 3Draw 18.77.0; aplicația,
   neschimbată.
+
+## 2026-12-14 — Felia 3.Cg-5: greutatea pieselor de deasupra în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „Greutatea de
+deasupra: după pinion. Întâi ADR-ul nou (următorul liber din intervalul tău), cu întrebările și recomandarea ta. Apoi
+codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
+**Started:** 14.12, 10:30. **Completed:** 14.12, 11:10.
+
+- **ADR 0348** (acceptat cu recomandările; schimbă decizia 2 din ADR 0347): o bucată care stă pe alte piese își dă
+  greutatea, cu ce poartă, celor de dedesubt, de sus în jos; pe un singur suport toată, pe mai multe împărțită ca o pârghie
+  (norma minimă, fără părți negative); o sarcină care cade nu apasă.
+- **Motorul:** `verificaModel` cu bucla de sus în jos și sarcinile (`masaGrup`, `centruGrup`, `seAsaza` cu sarcini);
+  `imparteSarcina` / `normaMinima`, pure. **Atelierul:** „sub greutatea pieselor de deasupra” pe rânduri, textul de ajutor.
+- Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
+  Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
+  după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.

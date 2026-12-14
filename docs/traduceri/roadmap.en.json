@@ -4053,6 +4053,10 @@
       "ro": "Marginea profilată pe o parte",
       "en": "Profiled edge on one side"
     },
+    "88f8585e3275de46": {
+      "ro": "**Greutatea pieselor de deasupra în verificarea din „Modelul”** (fără mașină; ADR 0348, acceptat cu recomandările liniei la cuvântul owner-ului din 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală: „Greutatea de deasupra: după pinion. Întâi ADR-ul nou […] Apoi codul, cu recomandările aplicate, fără să aștepți răspunsurile.”; schimbă decizia 2 din ADR 0347; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). O bucată care stă pe alte piese, fără prindere, își dă greutatea, cu ce poartă, celor de dedesubt, de sus în jos: pe un singur suport toată, în centrul ei; pe mai multe locuri de contact, împărțită ca o pârghie (norma minimă, fără părți negative). O sarcină care cade ea însăși nu apasă. Bucata de dedesubt ar cădea sau se răstoarnă „sub greutatea pieselor de deasupra”, cu semnul galben de până acum. Probele întâi: unitare, pe hârtie (`trenulet.verificare.greutate.test.ts`, nouă, cu împărțirea pe nouă cazuri), proba lui 3.Cg-3 adusă la regula nouă, cu martorul; în browser, +2 (`trenulet.verificare.spec.ts`); textul de ajutor în ambele limbi. Otrăvurile `3.Cg-5.py`: 21 / 21, plus martorul; M04, M09 și M14 prinse abia după trei probe noi (cutia de pe punte, consola-trapez, banca cu piciorul scurt); M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0.",
+      "en": "**The weight of the pieces on top in the check of “The model”** (no machine; ADR 0348, accepted with the line’s recommendations at the owner’s word of 14.12, “mergem cu recomandarile tale” (“we go with your recommendations”), passed on by the main session: “The weight on top: after the sprocket. First the new ADR […] Then the code, with the recommendations applied, without waiting for the answers.”; changes decision 2 of ADR 0347; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`). A chunk resting on other pieces, with no connection, passes its weight, with what it carries, to the ones below, from the top down: on a single support all of it, at its centre; on several contact places, split like a lever (minimum norm, no negative parts). A load that falls itself does not press. The chunk below would fall or tips over “under the weight of the pieces on top”, with the yellow sign so far. Probes first: unit, on paper (`trenulet.verificare.greutate.test.ts`, nine, with the split on nine cases), the 3.Cg-3 probe brought to the new rule, with the witness; in the browser, +2 (`trenulet.verificare.spec.ts`); the help text in both languages. Poisons `3.Cg-5.py`: 21 / 21, plus the witness; M04, M09 and M14 caught only after three new probes (the box on the deck, the trapezoid console, the bench with the short leg); M15, equivalent, removed with its guard. Easy 3Draw 18.78.0."
+    },
     "8914fd243842346f": {
       "ro": "Zonele inaccesibile ale unui model 3D",
       "en": "The inaccessible zones of a 3D model"
@@ -5364,6 +5368,10 @@
     "b448e5bff82cde81": {
       "ro": "3.Tq (elicea)",
       "en": "3.Tq (the propeller)"
+    },
+    "b462b03e31951ab7": {
+      "ro": "Greutatea pieselor de deasupra în verificarea din „Modelul”",
+      "en": "The weight of the pieces on top in the check of “The model”"
     },
     "b476f7e59a259b94": {
       "ro": "Setul materialului foii, în proiect",
