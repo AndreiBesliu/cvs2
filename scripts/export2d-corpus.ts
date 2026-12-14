@@ -51,6 +51,8 @@
  * umărul de 1,75 spre dreapta, textul cu baza la 1,225 sub cot, începând la 2,45 după el (lățimea lui, în Helvetica).
  * Felia 10.4↑z-7: încă o notă, „Degroșare 2 mm”, a piesei cu cutia (50, 130)–(150, 170), cu mijlocul bazei la (100, 172,1): ș
  * scris cu glifa lui (scommaaccent), pe codul 130 al codării PDF-ului și al EPS-ului (`note.eps`, trecut prin Ghostscript).
+ * Felia 10.4↑z-8: aceleași trei note ca trăsăturile fontului cu o singură linie (Relief SingleLine, al cifrelor cotelor), în
+ * `note-trasaturi.dxf`: fără MTEXT, cu fiecare notă centrată unde era mijlocul bazei textului, majuscula de 3,5 mm.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -428,6 +430,10 @@ if (dosar) {
     if (x.note !== 3 || x.lipsa.length > 0) throw new Error(`corpusul notelor: ${x.note} note, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `note.${fmt}`), x.text);
   }
+  // Felia 10.4↑z-8: aceleași note, ca trăsăturile fontului cu o singură linie, în DXF.
+  const nt = exportaVectori(rc.doc, 0, 'dxf', false, undefined, { ...NOTE_COTE, trasaturi: cifreDinFont(f.font) });
+  if (nt.note !== 3 || nt.lipsa.length > 0) throw new Error(`corpusul notelor ca trăsături: ${nt.note} note, lipsă: ${nt.lipsa.join(' ')}`);
+  writeFileSync(join(dosar, 'note-trasaturi.dxf'), nt.text);
   console.log(`corpusul cotelor: 4 cote, apoi 7 (ca DIMENSION și cu cifrele ca text), apoi 2 lungimi, în ${dosar}`);
   const rl = incarca(structuredClone(CORPUS_LASER));
   if (!rl.ok) throw new Error(`corpusul laserului nu trece de ușă: ${rl.motiv}`);

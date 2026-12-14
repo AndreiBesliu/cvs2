@@ -117,6 +117,8 @@ export type SetariCote = {
     readonly cifre: 'trasaturi' | 'text';
     /** Implicitul bifei „Cu notele operațiilor” din exportul vectorilor (ADR 0332, felia 10.4↑z-6). */
     readonly cuNote: boolean;
+    /** Notele în export: text (MTEXT, `<text>`, Helvetica), sau trăsăturile fontului cu o singură linie (felia 10.4↑z-8). */
+    readonly note: 'text' | 'trasaturi';
   };
   /** Raportul foilor (felia 10.4↑d-3). */
   readonly raport: {
@@ -134,7 +136,7 @@ export const SETARI_IMPLICITE: SetariCote = {
   comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
-  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false },
+  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note: 'text' },
   raport: { cuCote: false, cuNote: false },
 };
 
@@ -261,6 +263,7 @@ export function citesteSetariCote(text: string | null): SetariCote {
       dxf: unul(ex['dxf'], ['dimension', 'linii'], I.export.dxf),
       cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),
       cuNote: bif(ex['cuNote'], I.export.cuNote),
+      note: unul(ex['note'], ['text', 'trasaturi'], I.export.note),
     },
     raport: { cuCote: bif(rp['cuCote'], I.raport.cuCote), cuNote: bif(rp['cuNote'], I.raport.cuNote) },
   };

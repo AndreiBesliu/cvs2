@@ -105,7 +105,7 @@ jobs:
           gs -q -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pdfwrite -dCompressPages=false -sOutputFile=.tmp/export2d/cote-eps.pdf .tmp/export2d/cote.eps
           gs -q -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pdfwrite -dCompressPages=false -sOutputFile=.tmp/export2d/cote-text-eps.pdf .tmp/export2d/cote-text.eps
           python test/oracles-py/export2d_cote.py .tmp/export2d
-      # Notele operațiilor în exportul 2D (ADR 0332, feliile 10.4↑z-6 și z-7): `note.dxf`, `.svg`, `.pdf`, `.eps`, recitite și comparate
+      # Notele operațiilor în exportul 2D (ADR 0332, feliile 10.4↑z-6, z-7, z-8): `note.dxf`, `.svg`, `.pdf`, `.eps` și `note-trasaturi.dxf`, recitite și comparate
       # cu notele pe hârtie (textele, locul lor, săgeata găurilor).
       - name: Notele în exportul 2D, recitite și comparate cu hârtia
         run: |

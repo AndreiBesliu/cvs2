@@ -1732,7 +1732,8 @@ account, the settings stay only in this browser, as before.
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
   no fonts; or **Text**, editable in another program, but drawn with its font), then whether the “With operation notes” tick
-  box in the vector export starts ticked (unticked by default).
+  box in the vector export starts ticked (unticked by default) and **Notes** (**Text**, the default; or **Strokes**, in the
+  numbers' single-line font).
 - **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
   start ticked (unticked by default).
 
@@ -2784,9 +2785,11 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
 - **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
   name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
   at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
-  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. The
-  tick box starts as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before.
-  Notes never go into the G-code.
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. With
+  **Notes: Strokes** (Settings › Dimensions › Export), they come out instead as the strokes of the numbers' single-line font:
+  the same in any program, with no fonts, and they can be engraved; they can no longer be edited as text. The tick box starts
+  as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before. Notes never go into
+  the G-code.
 
 **Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions; the
 notes count as entities). A

@@ -21269,6 +21269,18 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
 - PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
 - Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).
 
+## 2026-12-14 — Linia cotelor: 10.4↑z-8, notele ca trăsături, la alegere (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”. **Started:** 14.12, 19:15, pe `wip/10.4-cote-z8`
+(din `main` `1e2240b8`, cu z-7 unit ca unirea 237).
+
+- Canalul `cote` publicat din `wip/10.4-cote-canal`, la vârful lui `main` (`canal.yml` nu primește `main`).
+- Felia: ce lăsase z-6 „de cerut”. În Setări › Cotele › Exportul, „Notele: Text / Trăsături” (implicit Text, aceiași octeți);
+  cu Trăsături, notele ies din fontul cifrelor, fără MTEXT și fără font în fișier.
+- Probele: unitare (locul notei, al textului găurilor, semnele lipsă), în browser și oracolul Python pe `note-trasaturi.dxf`.
+
+**Completed:** 14.12, cu porțile în CI (raportul către sesiunea principală).
+
 ## 2026-12-14 — Sesiunea principală: unirile 237–238 (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 17:35.

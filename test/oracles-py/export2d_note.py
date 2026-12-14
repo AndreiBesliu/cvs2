@@ -1,5 +1,5 @@
-"""Oracolul independent al notelor operațiilor în exportul 2D (ADR 0332, feliile 10.4↑z-6 și z-7): recitește `note.dxf` (ezdxf),
-`note.svg` (ElementTree), `note.pdf` (PyMuPDF) și `note.eps` (prin Ghostscript, `note-eps.pdf`) și le compară cu notele pe
+"""Oracolul independent al notelor operațiilor în exportul 2D (ADR 0332, feliile 10.4↑z-6, z-7 și z-8): recitește `note.dxf` (ezdxf),
+`note.svg` (ElementTree), `note.pdf` (PyMuPDF), `note.eps` (prin Ghostscript, `note-eps.pdf`) și `note-trasaturi.dxf` (ezdxf și fontTools) și le compară cu notele pe
 hârtie.
 
 Corpusul e descris în antetul lui `scripts/export2d-corpus.ts` (notele, pe foaia goală a cotelor, fără conturul foii); valorile
@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 
 import ezdxf
 import fitz
+from ezdxf import bbox as ezbbox
+from fontTools.ttLib import TTFont
 
 K = 72 / 25.4
 TOL = 1e-6
@@ -169,16 +171,71 @@ def verifica_eps(cale):
         verifica(aproape(s['size'] / K, MARIME, TOL_PDF), f'{cale}: {s["text"]!r} cu mărimea {s["size"] / K} mm')
 
 
+# Felia 10.4↑z-8: aceleași note ca trăsăturile fontului cu o singură linie (Relief SingleLine), în `note-trasaturi.dxf`. Pe
+# hârtie, din font (fontTools, fără nimic din `src/`): majuscula e vârful lui H, deci scara e h / yMax(H); textul e așezat pe
+# avansuri, centrat pe lățimea lor în mijlocul bazei; cerneala lui are, pe verticală, exact marginile glifelor scalate, iar pe
+# orizontală, marginile cu avansurile dinaintea lor (crenarea, neluată aici, mută literele cu sutimi: toleranța o cuprinde).
+FONT_LINIE = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'fonturi', 'relief-singleline.ttf')
+TOL_LINIE = 0.15
+
+
+def cerneala(text):
+    f = TTFont(FONT_LINIE)
+    cmap, glyf, hmtx = f.getBestCmap(), f['glyf'], f['hmtx']
+    k = H / glyf['H'].yMax
+    x, xs, ys = 0.0, [], []
+    for c in text:
+        n = cmap[ord(c)]
+        g = glyf[n]
+        if getattr(g, 'numberOfContours', 0) != 0 and hasattr(g, 'xMin'):
+            xs += [x + g.xMin * k, x + g.xMax * k]
+            ys += [g.yMin * k, g.yMax * k]
+        x += hmtx[n][0] * k
+    return min(xs) - x / 2, max(xs) - x / 2, min(ys), max(ys)
+
+
+def verifica_trasaturi(cale):
+    doc = ezdxf.readfile(cale)
+    msp = doc.modelspace()
+    toate = list(msp)
+    verifica(not any(e.dxftype() in ('MTEXT', 'TEXT') for e in toate), f'{cale}: text în fișier, nu trăsături')
+    verifica(all(e.dxf.layer == STRAT for e in toate), f'{cale}: entități în afara stratului {STRAT}')
+    sageti = [e for e in toate if e.dxftype() == 'LWPOLYLINE' and len(e) == 3
+              and all(aproape(p[0], q[0], TOL) and aproape(p[1], q[1], TOL) for p, q in zip(e.get_points('xy'), [A, B, UMAR]))]
+    verifica(len(sageti) == 1, f'{cale}: {len(sageti)} săgeți ale găurilor, nu una')
+    restul = [e for e in toate if e not in sageti]
+
+    def cutie(fereastra):
+        x0, y0, x1, y1 = fereastra
+        sel = [e for e in restul if (b := ezbbox.extents([e])).has_data and x0 <= b.center.x <= x1 and y0 <= b.center.y <= y1]
+        verifica(len(sel) > 3, f'{cale}: prea puține trăsături în {fereastra}')
+        b = ezbbox.extents(sel)
+        return b.extmin.x, b.extmax.x, b.extmin.y, b.extmax.y
+
+    for text, (x, y) in [(NOTA, (100, 100 + 0.6 * H)), (NOTA_RO, (100, 170 + 0.6 * H))]:
+        a0, a1, b0, b1 = cerneala(text)
+        c0, c1, d0, d1 = cutie((40, y - 2, 160, y + 6))
+        for v, w, nume in [(c0, x + a0, 'stânga'), (c1, x + a1, 'dreapta'), (d0, y + b0, 'jos'), (d1, y + b1, 'sus')]:
+            verifica(aproape(v, w, TOL_LINIE), f'{cale}: {text!r}, marginea din {nume} la {v:.3f}, nu la {w:.3f}')
+    a0, a1, b0, b1 = cerneala(GAURI)
+    y = B[1] - 0.35 * H
+    c0, c1, d0, d1 = cutie((UMAR[0], y - 2, UMAR[0] + 80, y + 6))
+    verifica(c0 >= B[0] + 0.7 * H - TOL_LINIE and c0 <= B[0] + 0.7 * H + 0.5, f'{cale}: textul găurilor începe la {c0:.3f}, nu la {B[0] + 0.7 * H:.3f}')
+    verifica(aproape(c1 - c0, a1 - a0, TOL_LINIE * 2), f'{cale}: textul găurilor lat de {c1 - c0:.3f}, nu de {a1 - a0:.3f}')
+    verifica(aproape(d0, y + b0, TOL_LINIE) and aproape(d1, y + b1, TOL_LINIE), f'{cale}: textul găurilor între {d0:.3f} și {d1:.3f}, nu {y + b0:.3f} și {y + b1:.3f}')
+
+
 def main(dosar):
     verifica_dxf(os.path.join(dosar, 'note.dxf'))
     verifica_svg(os.path.join(dosar, 'note.svg'))
     verifica_pdf(os.path.join(dosar, 'note.pdf'))
     verifica_eps(os.path.join(dosar, 'note-eps.pdf'))
+    verifica_trasaturi(os.path.join(dosar, 'note-trasaturi.dxf'))
     if probleme:
         for p in probleme:
             print('PROBLEMĂ:', p)
         sys.exit(1)
-    print('notele în exportul 2D: DXF, SVG, PDF și EPS (prin Ghostscript), ca pe hârtie (3 texte, cu ș; săgeata găurilor)')
+    print('notele în exportul 2D: DXF, SVG, PDF și EPS (prin Ghostscript), ca pe hârtie (3 texte, cu ș; săgeata găurilor) și notele ca trăsături în DXF')
 
 
 if __name__ == '__main__':

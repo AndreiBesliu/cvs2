@@ -68,13 +68,19 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
   const exporta = (): void => {
     const cote = nCote > 0 && cuCote === true;
     const cuN = nNote > 0 && cuNote === true;
-    // Notele, cu textele scrise în limba de acum, la înălțimea cifrelor cotelor, pe stratul lor.
+    // Notele, cu textele scrise în limba de acum, la înălțimea cifrelor cotelor, pe stratul lor; ca trăsături (felia
+    // 10.4↑z-8), cu fontul cu o singură linie al cifrelor.
     const noteCerute = cuN
       ? Promise.all([import('./setariCote.ts'), import('./textNote.ts')])
-        .then(([sc, tn]) => {
+        .then(async ([sc, tn]) => {
           const s = sc.setariCote(), st = sc.stilCote(s);
           const note = tn.noteFoii(doc, indexFoaie, sc.formatCote(s, limba() === 'ro'), s.raza.prefixD);
-          return { note, inaltime: st.inaltime, strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };
+          const baza = { note, inaltime: st.inaltime, strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };
+          if (s.export.note === 'text') return baza;
+          const tx = await import('../text/calcul.ts');
+          const f = await tx.incarcaFont(tx.FONT_COTE);
+          if (!f.ok) return 'font' as const;
+          return { ...baza, trasaturi: tx.cifreDinFont(f.font) };
         })
       : Promise.resolve(undefined);
     const vectori = import('../io/exportVectori.ts');
@@ -94,14 +100,14 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
       })
       : Promise.resolve(undefined);
     Promise.all([vectori, cerute, noteCerute]).then(([m, c, nc]: [ModulVectori, Awaited<typeof cerute>, Awaited<typeof noteCerute>]) => {
-      if (c === 'font') { setStare(t('export.vectori.cote.font')); return; }
+      if (c === 'font' || nc === 'font') { setStare(t('export.vectori.cote.font')); return; }
       const f = m.exportaVectori(doc, indexFoaie, format, cuFoaia, c, nc);
       if (f.entitati === 0) { setStare(t('export.vectori.gol')); return; }
       descarcaText(f.text, f.nume, f.tip);
       const gata = c
         ? t('export.vectori.cote.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi), c: String(f.cote) })
         : t('export.vectori.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) });
-      const lipsa = c?.ca === 'text' || (!c && nc) ? 'export.vectori.cote.lipsa.text' : 'export.vectori.cote.lipsa';
+      const lipsa = c?.ca === 'text' || (!c && nc && !('trasaturi' in nc)) ? 'export.vectori.cote.lipsa.text' : 'export.vectori.cote.lipsa';
       setStare(f.lipsa.length > 0 ? `${gata} ${t(lipsa, { semne: f.lipsa.join(' ') })}` : gata);
     }, () => { setStare(t('export.vectori.neincarcat')); });
   };

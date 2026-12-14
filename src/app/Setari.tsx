@@ -414,6 +414,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.export.dxf', ['dimension', 'linii'] as const)} la={(x) => { exp({ dxf: x }); }} />
         <Alegere id={`${id}-cifre-export`} setare="export.cifre" eticheta={t('setari.cote.export.cifre')} nota={t('setari.cote.export.cifre.nota')} valoare={s.export.cifre}
           valori={v('setari.cote.export.cifre', ['trasaturi', 'text'] as const)} la={(x) => { exp({ cifre: x }); }} />
+        <Alegere id={`${id}-note-export`} setare="export.note" eticheta={t('setari.cote.export.note')} nota={t('setari.cote.export.note.nota')} valoare={s.export.note}
+          valori={v('setari.cote.export.note', ['text', 'trasaturi'] as const)} la={(x) => { exp({ note: x }); }} />
       </Grup>
       <Grup grup="raport" s={s}>
         <Bifa id={`${id}-raport-cote`} setare="raport.cuCote" eticheta={t('setari.cote.raport.cu-cote')} nota={t('setari.cote.raport.cu-cote.nota')}
