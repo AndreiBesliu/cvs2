@@ -199,6 +199,10 @@ test('macaraua pe șenile cu pinioanele de 14 dinți (3.Ye): totul prins, fără
 test('pinioanele de 10 (cerute sau lipsă) dau aceeași construcție, la octet; doar 10 și 14 dinți, altfel cel mai apropiat, cu un avertisment', () => {
   const z10 = JSON.stringify(Lm.constructieGata('senile'));
   for (const dinti of [10, '10']) assert.equal(JSON.stringify(Lm.constructieGata('senile', { dinti })), z10, `dinti ${String(dinti)}`);
+  // pinionul de 10 rămâne fără `dinti` în definiție (ca înainte de 3.Ye), iar cotele nu primesc nimic nou
+  const g10 = Lm.constructieGata('senile');
+  for (const p of g10.piese.filter(q => q.def.tip === 'senila' && q.def.piesa === 'pinion')) assert.deepEqual(Object.keys(p.def).sort(), ['piesa', 'tip']);
+  assert.deepEqual(Object.keys(g10.cote).sort(), ['ampatament', 'ecartament', 'pivot', 'raza', 'varf', 'zale']);
   const dintiDe = (g: Gata) => new Set(g.piese.filter(p => p.def.tip === 'senila' && p.def.piesa === 'pinion').map(p => p.def.dinti ?? 10));
   for (const [dinti, z] of [[6, 10], [11, 10], [13, 14], [40, 14]] as const) {
     const g = Lm.constructieGata('senile', { dinti });

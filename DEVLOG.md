@@ -21085,3 +21085,19 @@ ele”).
   unirii 227 dedesubt; pe test după publicare.
 - **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
 
+## 2026-12-14 — ADR 0347 la zi și felia 3.Ye: pinioanele de 14 dinți la macaraua pe șenile (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „3.Cg-4 rămâne așa,
+cu cele trei alegeri ale tale […]. Scrie-le în ADR 0347 ca hotărâte, cu citatul, într-un commit doar de documente.
+Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi. Easy 3Draw 18.77.0.”
+**Started:** 14.12, 09:35. **Completed:** 14.12, 10:25.
+
+- **ADR 0347:** pragul de 15°, locul de pe masă din vârfurile plaselor și placa care crește, hotărâte (`69232b75`).
+- **3.Ye, motorul:** `dinti` (10 sau 14) la „Macara pe șenile”; pe 14, lungimile 11, 14, 17 (la 8, pinioanele s-ar atinge),
+  14 + D / 6 zale, raza, faza și îndoirile din `pinionSenilaCote(dinti)`; cu cabina rotitoare, stâlpul de cel puțin 4.
+  Șasiul nu trebuie înălțat (ADR 0346 presupunea altfel): totul urcă odată cu solul, iar verificarea trece pe toate
+  cazurile încercate. Pe 10, la octet.
+- **Atelierul:** câmpul „Pinioanele”, lista lungimilor fără 8 pe 14, marginea stâlpului, textul cu dinții din piese.
+- Probele întâi (unitare, în browser, în engleză); otrăvurile `3.Ye.py`: 20 / 20 (M07, prinsă abia după proba că
+  pinionul de 10 n-are `dinti`), plus martorul; 6 ancore vechi mutate și rulate din nou. Easy 3Draw 18.77.0; aplicația,
+  neschimbată.
