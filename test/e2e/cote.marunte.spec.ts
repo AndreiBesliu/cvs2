@@ -51,7 +51,8 @@ test('linia trasă cu mausul se lipește la 1 mm; cu Alt, rămâne unde e lăsat
   await expect(strat(page)).toHaveAttribute('data-aleasa', /.+/);
   // Trasă la y ≈ 107,37 (o fracțiune de milimetru): distanța iese întreagă.
   for (const [y, alt] of [[107.37, false], [104.63, true]] as const) {
-    const a = await peEcran(page, { x: 70, y: (await distanta(page)) + 80 + 1 });
+    const inainte = await distanta(page);
+    const a = await peEcran(page, { x: 70, y: inainte + 80 + 1 });
     const b = await peEcran(page, { x: 70, y });
     await page.mouse.move(a.x, a.y, { steps: 2 });
     await page.mouse.down();
@@ -59,6 +60,8 @@ test('linia trasă cu mausul se lipește la 1 mm; cu Alt, rămâne unde e lăsat
     await page.mouse.move(b.x, b.y, { steps: 6 });
     await page.mouse.up();
     if (alt) await page.keyboard.up('Alt');
+    // Panoul se reface după scrierea documentului: sub încărcare, citit imediat după eliberare, arăta încă distanța de dinainte.
+    await expect.poll(() => distanta(page), 'panoul, cu distanța nouă').not.toBe(inainte);
     const d = await distanta(page);
     if (alt) {
       expect(Math.abs(d - Math.round(d)), `cu Alt, ${d} rămâne liberă`).toBeGreaterThan(0.01);

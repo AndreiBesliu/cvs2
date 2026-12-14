@@ -19,7 +19,7 @@ alinierea pe dibluri, ținerea urechilor și timpul.
 
 Programele sunt scrise de aplicație pe drumul ei (`test/placi/placa-21/genereaza.ts`):
 - modelul vine dintr-o rețea, ca un STL importat, cu precizia (celula) de 0,25 mm;
-- rolul e „Model 3D” (întâi degroșarea, apoi finisarea);
+- rolul e „Relief 3D” (întâi degroșarea, apoi finisarea; pe modele, până la 20.1↑g, „Model 3D”);
 - „Taie în felii…” după grosimea foii (18 mm), cu pielea implicită de 0,5 mm și cu găurile de centrare Ø6;
 - exportul fiecărei foi pune câte un fișier pe freză, pe contractul GRBL 1.1.
 
@@ -199,7 +199,7 @@ oracolul independent al ocolirii: nimic nu atinge, nicăieri sub traseul fără 
 rapidă prin lemn.
 
 Programele sunt scrise de aplicație pe drumul ei (`test/placi/placa-21/ocolire.ts`): modelul din rețea, cu precizia de 0,25 mm;
-rolul „Model 3D” (T1 plata Ø6: trepte de 3 mm, liniile la 2,5, adaosul 0,5; T2 bila Ø6: treceri de 3 mm, liniile la 1,5); mandrina
+rolul „Relief 3D” (T1 plata Ø6: trepte de 3 mm, liniile la 2,5, adaosul 0,5; T2 bila Ø6: treceri de 3 mm, liniile la 1,5); mandrina
 implicită din **Setări › Mandrina și motorul** (cilindru Ø32, înalt de 20, marja 1; motorul Ø80); lungimea liberă 10 pe ambele
 freze; exportul, oprit, apoi cerut din nou cu „Ocolește”, câte un fișier pe freză, pe contractul GRBL 1.1.
 

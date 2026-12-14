@@ -27,6 +27,8 @@ import { trateazaContul } from './conturi/actiuni.ts';
 import { administreazaConturile as administreazaConturi } from './conturi/admin.ts';
 import { trateazaFrezele } from './freze/actiuni.ts';
 import { trateazaPreferintele } from './preferinte/actiuni.ts';
+import { trateazaProiectele } from './proiecte/actiuni.ts';
+import { curataProiectele as curataProiecteleNoaptea } from './proiecte/curatare.ts';
 import { trateazaAbonamentele } from './abonamente/actiuni.ts';
 import { trateazaWebhook } from './abonamente/webhook.ts';
 import { trateazaAbonamentul } from './abonamente/plata.ts';
@@ -144,6 +146,17 @@ export const freze = onCall(
 export const preferinte = onCall(
   { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '256MiB', timeoutSeconds: 20 },
   async (cerere) => trateazaPreferintele(getFirestore(), cerere.auth?.uid ?? null, cerere.data),
+);
+
+/**
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1): lista (contul deschis), urcarea unei versiuni în părți și coborârea ei
+ * (fișierele o singură dată pe cont, verificate pe amprentă), cu capabilitatea `cloud` a planului pentru scriere, sub
+ * plafoanele contului. O cerere duce sau aduce cel mult 6 MiB de părți (~8 MiB în base64, sub plafonul de 32 MiB al Cloud
+ * Run); încheierea citește la rând părțile fișierelor mari, deci memoria și timpul sunt cele ale unui fișier de 128 MiB.
+ */
+export const proiecte = onCall(
+  { region: REGIUNI.callable, enforceAppCheck: true, maxInstances: 5, memory: '1GiB', timeoutSeconds: 300 },
+  async (cerere) => trateazaProiectele(getFirestore(), fisiere(), cerere.auth?.uid ?? null, cerere.data),
 );
 
 /**
@@ -272,6 +285,19 @@ export const agregaVenituri = onSchedule(
   { schedule: venituri.programare, timeZone: venituri.fus, region: REGIUNI.job, timeoutSeconds: venituri.timeoutSecunde, retryCount: 0, memory: '256MiB' },
   async () => {
     await cuMarcaj(getFirestore(), venituri.nume, () => agregaVenituriZilnic(getFirestore(), new Date()));
+  },
+);
+
+const curatareProiecte = definitie('curataProiectele');
+/**
+ * Curățarea proiectelor din cont (ADR 0371 §2, felia 15.C↑e-2), la 04:30: proiectele din coș mai vechi de 30 de zile, urcările
+ * expirate și fișierele pe care nu le mai numește nicio versiune păstrată, cu spațiul lor. Doar conturile din
+ * `curatareProiecte` cu momentul trecut. Pe contul implicit al funcțiilor (șterge din Firestore și Storage).
+ */
+export const curataProiectele = onSchedule(
+  { schedule: curatareProiecte.programare, timeZone: curatareProiecte.fus, region: REGIUNI.job, timeoutSeconds: curatareProiecte.timeoutSecunde, retryCount: 0, memory: '512MiB' },
+  async () => {
+    await cuMarcaj(getFirestore(), curatareProiecte.nume, () => curataProiecteleNoaptea(getFirestore(), fisiere(), new Date()));
   },
 );
 

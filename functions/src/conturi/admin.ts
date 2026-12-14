@@ -3,8 +3,9 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { MARGINI_SETARI } from '../../../shared/conturi.ts';
 import {
   acelasiPlan, CALE_SETARI, COLECTIE_CONTURI, MARGINI_PROBA, planDupa, planVazutDin, schimbareDin, setariCerute, setariDin,
-  vazutDin, type PlanDocument, type PlanInainte, type RaspunsPlan, type RaspunsSetari,
+  vazutDin, type PlanDocument, type PlanInainte, type RaspunsPlan, type RaspunsProiecteCont, type RaspunsSetari,
 } from '../../../shared/conturiPlan.ts';
+import { CALE_SINCRON_PROIECTE, spatiuDin } from '../../../shared/proiecteCont.ts';
 import { esteUid } from '../../../shared/personal.ts';
 import { scrieAudit } from '../audit.ts';
 import { logServerError } from '../erori/jurnal.ts';
@@ -80,19 +81,21 @@ async function schimbaPlanul(db: Firestore, uid: string, d: Record<string, unkno
 async function schimbaSetarile(db: Firestore, uid: string, d: Record<string, unknown>, acum: Date): Promise<RaspunsSetari> {
   const setari = setariCerute(d['setari']);
   if (setari === null) {
-    const { zileOffline: o, zilePastrareTichete: p } = MARGINI_SETARI;
-    throw argument(`zilele offline între ${o.min} și ${o.max}, păstrarea tichetelor între ${p.min} și ${p.max} de zile, întregi`);
+    const { zileOffline: o, zilePastrareTichete: p, spatiuProiecteMb: sp } = MARGINI_SETARI;
+    throw argument(`zilele offline între ${o.min} și ${o.max}, păstrarea tichetelor între ${p.min} și ${p.max} de zile, spațiul proiectelor din cont între ${sp.min} și ${sp.max} MB, întregi`);
   }
   return db.runTransaction(async (tx) => {
     if (!(await drepturiIn(tx, db, uid)).owner) throw new HttpsError('permission-denied', 'doar owner-ul schimbă setările conturilor');
     const ref = db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id);
     const s = await tx.get(ref);
     const inainte = s.exists ? setariDin(s.data()) : null;
-    if (inainte && inainte.zileOffline === setari.zileOffline && inainte.zilePastrareTichete === setari.zilePastrareTichete) {
+    if (inainte && inainte.zileOffline === setari.zileOffline && inainte.zilePastrareTichete === setari.zilePastrareTichete
+      && inainte.spatiuProiecteMb === setari.spatiuProiecteMb) {
       return { ok: true, schimbat: false, setari };
     }
     const cand = Timestamp.fromDate(acum);
-    tx.set(ref, { schema: 1, ...setari, modificatLa: cand, modificatDe: uid });
+    // Unirea, nu înlocuirea: documentul ține și alte setări, scrise de alte file (grația abonamentelor, `zileGratie`, ADR 0400).
+    tx.set(ref, { schema: 1, ...setari, modificatLa: cand, modificatDe: uid }, { merge: true });
     scrieAudit(tx, db, {
       cand, cine: uid, rol: 'owner', actiune: 'setari.conturi', tinta: `${CALE_SETARI.colectie}/${CALE_SETARI.id}`, inainte, dupa: setari,
     });
@@ -101,12 +104,31 @@ async function schimbaSetarile(db: Firestore, uid: string, d: Record<string, unk
 }
 
 /**
- * Callable-ul `administreazaConturile`: `{ actiune: 'plan', uid, schimbare, vazut }` sau `{ actiune: 'setari', setari }`;
- * refuzurile sunt `HttpsError`-uri cu motivul.
+ * Proiectele din cont ale unui cont (ADR 0371 §4, felia 15.C↑e-4), pentru fila Utilizatori: din `sincron/proiecte` (închis
+ * clientului), cu „Conturi: citește” (sau „administrează”). O citire: nu scrie nimic, nici în audit (nu spune ce e în proiecte).
+ */
+async function proiecteleContului(db: Firestore, uid: string, d: Record<string, unknown>): Promise<RaspunsProiecteCont> {
+  const tinta = d['uid'];
+  if (!esteUid(tinta)) throw argument('uid-ul contului');
+  return db.runTransaction(async (tx) => {
+    const eu = await drepturiIn(tx, db, uid);
+    if (!eu.permisiuni.has('conturi.citeste') && !eu.permisiuni.has('conturi.administreaza')) {
+      throw new HttpsError('permission-denied', 'rolul tău nu citește conturile');
+    }
+    const s = (await tx.get(db.collection(COLECTIE_CONTURI).doc(tinta).collection(CALE_SINCRON_PROIECTE.colectie).doc(CALE_SINCRON_PROIECTE.id))).data();
+    const setari = (await tx.get(db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id))).data();
+    const intreg = (x: unknown): number => (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : 0);
+    return { ok: true, proiecte: intreg(s?.['numar']), folosit: intreg(s?.['folosit']), spatiu: spatiuDin(setari) };
+  }, { readOnly: true });
+}
+
+/**
+ * Callable-ul `administreazaConturile`: `{ actiune: 'plan', uid, schimbare, vazut }`, `{ actiune: 'setari', setari }` sau
+ * `{ actiune: 'proiecte', uid }`; refuzurile sunt `HttpsError`-uri cu motivul.
  */
 export async function administreazaConturile(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(),
-): Promise<RaspunsPlan | RaspunsSetari> {
+): Promise<RaspunsPlan | RaspunsSetari | RaspunsProiecteCont> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const d = obiect(data);
   const actiune = d['actiune'];
@@ -114,6 +136,7 @@ export async function administreazaConturile(
     switch (actiune) {
       case 'plan': return await schimbaPlanul(db, uid, d, acum);
       case 'setari': return await schimbaSetarile(db, uid, d, acum);
+      case 'proiecte': return await proiecteleContului(db, uid, d);
       default: throw argument('acțiunea');
     }
   } catch (e) {

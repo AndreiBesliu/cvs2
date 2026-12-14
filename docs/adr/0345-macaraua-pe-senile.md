@@ -5,7 +5,11 @@ Nota avea deschisă, din ADR 0284 (3.Ci, 3.Cz), „macaraua pe șenile”, prima
 recomandările de mai jos, până la cuvântul owner-ului (regula din 27.11: o alegere a owner-ului se pune grupat, cu
 recomandarea în față, iar linia merge înainte cu recomandarea). Feliile 3.Ya și 3.Yb ale liniei atelierului (ramura
 `wip/3.Xh-biblioteca-ui`), din intervalul 0340–0349.
+**Acceptat** pe 12.12.2026 de owner, cu „mergem cu recomandarile tale si la cele vechi” (spus în sesiunea principală și
+transmis de ea liniei): rămân alegerile aplicate, cele cinci de mai jos (scobitura ca fel nou de prindere; lungimile 8, 11,
+14 și 17 știfturi; pinionul de 10 dinți; stâlpul pe rândul W − 2; lățimea 6–10), ca hotărâte.
 **Continuă:** ADR 0284 (partea C, prinderile; partea E, construcțiile gata) și ADR 0280 (șenila, felia 3.To).
+**Continuat de:** ADR 0346 (cabina rotitoare, felia 3.Yc; pinionul de 14, contactul fără prindere și șablonul omului, hotărâte acolo).
 
 ## Contextul
 
@@ -22,7 +26,7 @@ două șenile ar fi grupuri separate, iar șasiul, cu macaraua, ar „pluti” d
 - îndoirea fiecărei zale e 360° / z pe pinion și 180° / z la intrarea și la ieșirea de pe el;
 - cu scobiturile ca prinderi, totul e un singur grup, fără ciocniri și fără nimic care plutește.
 
-## Decizia (cu recomandările aplicate)
+## Decizia (cu recomandările aplicate, hotărâtă pe 12.12)
 
 1. **Scobiturile pinionului sunt prinderi, de un fel nou, „scobitură”** (felia 3.Ya).
    - Fiecare scobitură e o gaură deschisă prin disc, cu câte o gură pe fiecare față.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CATALOG_PORNIRE } from '../../shared/abonamente.ts';
 
 /**
  * Filele Utilizatori și Setări (ADR 0116 §19, §20; felia 14.C↑b; așezarea Utilizatorilor: ADR 0260 §5, felia A.5) cap-coadă,
@@ -155,7 +156,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   // Filtrele pe plan, cu numărul fiecăruia; unul care ascunde contul ales mută alegerea pe primul arătat, fără s-o mute înapoi.
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Probă (1)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Abonament (0)', 'Probă (1)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
   await expect(filtru(page, 'toate')).toHaveAttribute('aria-pressed', 'true');
   await filtru(page, 'proba').click();
   expect(await aratate(page)).toEqual(['ana@exemplu.ro']);
@@ -173,7 +174,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   // Căutarea în conturile încărcate: după adresă sau nume, fără majuscule; numerele filtrelor o urmează.
   await page.locator('[data-util="cauta"]').fill('BOB');
   expect(await aratate(page)).toEqual(['bob@exemplu.ro']);
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (1)', 'Probă (0)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (1)', 'Abonament (0)', 'Probă (0)', 'Gratuit (0)', 'Expirat (1)', 'Dezactivat (0)', 'Personal (0)']);
   await expect(page.locator('[data-util="numar"]')).toHaveText('2');
   await page.locator('[data-util="cauta"]').fill('nimeni');
   await expect(page.locator('[data-util="gol-filtru"]')).toBeVisible();
@@ -222,7 +223,7 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(await actiuniAudit()).toEqual(['conturi.creeaza', 'conturi.dezactiveaza', 'conturi.gratuit', 'conturi.nume', 'conturi.proba', 'conturi.reactiveaza']);
   // Istoricul Anei, cel mai nou întâi: reactivat (gratuit), dezactivat, gratuit, deschiderea contului (proba).
   await expect.poll(() => pasi(page), LENT).toEqual(['gratuit', 'dezactivat', 'gratuit', 'proba']);
-  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Probă (1)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (2)', 'Abonament (0)', 'Probă (1)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
 
   // Planul lui Bob se schimbă pe server (alt om din personal) cât lista îl arată pe cel vechi: cererea e refuzată.
   await scrie('conturi/bob', { schema: 1, email: 'bob@exemplu.ro', nume: 'BOB', creatLa: new Date(acum - ZI), plan: 'gratuit', probaPana: new Date(pana) });
@@ -242,6 +243,124 @@ test('owner-ul vede conturile în tabel, cu filtrele pe plan și căutarea; cont
   expect(erori).toEqual([]);
 });
 
+test('abonamentele (ADR 0400 §G 22, felia 29.A↑f-5): planul „Abonament” cât dreptul serverului ține, cu nivelul și starea pe rând; filtrul lui; abonamentul contului ales, și încheiat', async ({ page }) => {
+  const acum = Date.now();
+  const cap = ['desen', 'cam', 'export-gcode', 'export-vectori', 'masina'];
+  const abonat = async (uid: string, creatLa: number, abonament: Record<string, unknown> | null, drept: Record<string, unknown>): Promise<void> => {
+    await scrie(`conturi/${uid}`, {
+      schema: 1, email: `${uid}@exemplu.ro`, nume: uid.toUpperCase(), creatLa: new Date(creatLa), ultimaLogare: new Date(creatLa),
+      plan: 'gratuit', probaPana: new Date(creatLa + 14 * ZI), ...(abonament === null ? {} : { abonament }), drept,
+    });
+  };
+  const ab = (d: Record<string, unknown>) => ({ nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: acum - 10 * ZI, perioadaPana: acum + 20 * ZI, anulatLaCapat: false, ...d });
+  const dreptAb = (pana: number) => ({ plan: 'abonament', capabilitati: cap, pana, calculatLa: acum - ZI, zileOffline: 7, nivel: 'pro' });
+  const gratuit = { plan: 'gratuit', capabilitati: cap, pana: null, calculatLa: acum - ZI, zileOffline: 7 };
+  // Cele mai noi întâi: Cora (încheiat), Bob (plata eșuată, încă în grație), Ana (activ, anual).
+  await abonat('ana', acum - 3 * ZI, ab({ perioada: 'an' }), dreptAb(acum + 21 * ZI));
+  await abonat('bob', acum - 2 * ZI, ab({ stare: 'past_due' }), dreptAb(acum + ZI));
+  // Dreptul ținut e încă cel de abonament, dar capătul lui a trecut: fără drept acum.
+  await abonat('cora', acum - ZI, ab({ stare: 'canceled', perioadaPana: acum - 5 * ZI }), dreptAb(acum - 4 * ZI));
+  await deschide(page);
+  await puneRolul(page, await intraCuGoogle(page), 'owner');
+  await page.locator('[data-fila="utilizatori"]').click();
+  await expect(page.locator('tr[data-cont]')).toHaveCount(3, LENT);
+
+  await expect(page.locator('[data-filtru-plan]')).toHaveText(['Toate (3)', 'Abonament (2)', 'Probă (0)', 'Gratuit (1)', 'Expirat (0)', 'Dezactivat (0)', 'Personal (0)']);
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="plan"]')).toHaveText('Abonament');
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="nivel"]')).toHaveText(' · pro');
+  await expect(rand(page, 'ana@exemplu.ro').locator('[data-util="drept"]')).toHaveText(/^activ, până la \S/);
+  await expect(rand(page, 'bob@exemplu.ro').locator('[data-util="drept"]')).toHaveAttribute('data-stare', 'esuat');
+  await expect(rand(page, 'bob@exemplu.ro').locator('[data-util="drept"]')).toHaveText(/^plata eșuată, până la \S/);
+  // Cora: abonamentul s-a încheiat, deci planul ei ținut; fără nivel pe rând.
+  await expect(rand(page, 'cora@exemplu.ro').locator('[data-util="plan"]')).toHaveText('Gratuit');
+  await expect(rand(page, 'cora@exemplu.ro').locator('[data-util="nivel"]')).toHaveCount(0);
+
+  await filtru(page, 'abonament').click();
+  expect(await aratate(page)).toEqual(['bob@exemplu.ro', 'ana@exemplu.ro']);
+  await alege(page, 'ana@exemplu.ro');
+  const a = detaliu(page).locator('[data-util="abonament"]');
+  await expect(a.locator('[data-util="ab-nivel"]')).toHaveText('Nivelul pro, plătit anual · activ');
+  await expect(a.locator('[data-util="ab-perioada"]')).toHaveText(/^Perioada curentă: \S+ – \S+$/);
+  await expect(a.locator('[data-util="ab-drept"]')).toContainText('Dreptul, după server: nivelul pro, până la ');
+
+  await filtru(page, 'toate').click();
+  await alege(page, 'cora@exemplu.ro');
+  await expect(detaliu(page).locator('[data-util="ab-stare"]')).toHaveText('încheiat');
+  await expect(detaliu(page).locator('[data-util="ab-fara-drept"]')).toHaveText('Nu dă drept acum: contul are planul lui.');
+  await expect(detaliu(page).locator('[data-util="ab-drept"]')).toHaveCount(0);
+});
+
+test('reducerea pe un cont (ADR 0400 §G 22, felia 29.A↑f-6): ce ține contul; cine scrie catalogul alege una de pe nivelul abonamentului; fără Stripe, refuzul serverului', async ({ page }) => {
+  const acum = Date.now();
+  const red = (id: string, cod: string, d: Record<string, unknown>) => ({
+    id, cod, fel: 'procent', valoare: 20, durata: { fel: 'luni', luni: 3 }, niveluri: [], pana: null, maxFolosiri: null, activa: true,
+    stripeCupon: `cupon_${id}`, stripeCod: `promo_${id}`, ...d,
+  });
+  await scrie('abonamente/catalog', {
+    ...CATALOG_PORNIRE, versiune: 2,
+    reduceri: [
+      red('atelier20', 'ATELIER20', {}),
+      red('vara', 'VARA', { fel: 'suma', valoare: 500, niveluri: ['hobby'] }),
+      red('pro10', 'PRO10', { valoare: 10, durata: { fel: 'o-data' }, niveluri: ['pro'] }),
+      red('oprita', 'OPRITA', { activa: false }),
+    ],
+  });
+  const cap = ['desen', 'cam', 'export-gcode', 'export-vectori', 'masina'];
+  const abonat = async (uid: string, creatLa: number, abonament: Record<string, unknown>, pana: number): Promise<void> => {
+    await scrie(`conturi/${uid}`, {
+      schema: 1, email: `${uid}@exemplu.ro`, nume: uid.toUpperCase(), creatLa: new Date(creatLa), ultimaLogare: new Date(creatLa),
+      plan: 'gratuit', abonament: { nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: acum - 10 * ZI, perioadaPana: acum + 20 * ZI, anulatLaCapat: false, ...abonament },
+      stripe: { client: `cus_${uid}`, abonament: `sub_${uid}` },
+      drept: { plan: 'abonament', capabilitati: cap, pana, calculatLa: acum - ZI, zileOffline: 7, nivel: 'pro' },
+    });
+  };
+  await abonat('ana', acum - 3 * ZI, { reducere: 'atelier20' }, acum + 21 * ZI);
+  await abonat('bob', acum - 2 * ZI, { reducere: '?' }, acum + 21 * ZI);
+  await abonat('cora', acum - ZI, { stare: 'canceled', perioadaPana: acum - 5 * ZI, reducere: null }, acum - 4 * ZI);
+  await deschide(page);
+  await puneRolul(page, await intraCuGoogle(page), 'owner');
+  await page.locator('[data-fila="utilizatori"]').click();
+  await expect(page.locator('tr[data-cont]')).toHaveCount(3, LENT);
+
+  await alege(page, 'ana@exemplu.ro');
+  const b = detaliu(page).locator('[data-util="ab-reducere-bloc"]');
+  await expect(b.locator('[data-util="ab-reducere"]')).toHaveText('Reducerea ATELIER20: 20 %, 3 luni.', LENT);
+  // Doar reducerile pornite, duse în Stripe și pe nivelul abonamentului (pro): nu VARA (hobby), nu OPRITA.
+  await expect(b.locator('[data-util="ab-reducere-alege"] option')).toHaveText(['ATELIER20 · 20 % · 3 luni', 'PRO10 · 10 % · o dată']);
+  await expect(b.locator('[data-util="ab-reducere-pune"]')).toBeDisabled();
+  await b.locator('[data-util="ab-reducere-alege"]').selectOption('pro10');
+  await b.locator('[data-util="ab-reducere-pune"]').click();
+  // Pe emulator, funcția n-are Stripe (cheia vine în 29.A↑b-3): serverul refuză, nimic în audit, contul neschimbat.
+  await expect(b.locator('[data-util="ab-reducere-eroare"]')).toContainText('plata nu e pornită încă pe această instanță', LENT);
+  await expect(b.locator('[data-util="ab-reducere-trimisa"]')).toHaveCount(0);
+  expect(await actiuniAudit()).toEqual([]);
+  await expect(b.locator('[data-util="ab-reducere-scoate"]')).toBeVisible();
+
+  await alege(page, 'bob@exemplu.ro');
+  await expect(detaliu(page).locator('[data-util="ab-reducere"]')).toHaveText('Are o reducere din afara catalogului (pusă direct în Stripe).');
+  // Cora: abonamentul s-a încheiat în Stripe, deci nimic de pus pe el.
+  await alege(page, 'cora@exemplu.ro');
+  await expect(detaliu(page).locator('[data-util="ab-reducere"]')).toHaveText('Fără reducere.');
+  await expect(detaliu(page).locator('[data-util="ab-reducere-incheiat"]')).toHaveText('Abonamentul nu mai e în Stripe: nicio reducere de pus pe el.');
+  await expect(detaliu(page).locator('[data-util="ab-reducere-alege"], [data-util="ab-reducere-pune"], [data-util="ab-reducere-scoate"]')).toHaveCount(0);
+});
+
+test('reducerea pe un cont, pentru un rol care doar citește conturile: ce ține contul, cu id-ul (catalogul nu-i e dat), fără butoane', async ({ page }) => {
+  const acum = Date.now();
+  await scrie('conturi/ana', {
+    schema: 1, email: 'ana@exemplu.ro', nume: 'ANA', creatLa: new Date(acum - ZI), ultimaLogare: new Date(acum - ZI), plan: 'gratuit',
+    abonament: { nivel: 'pro', perioada: 'luna', stare: 'active', perioadaDe: acum - 10 * ZI, perioadaPana: acum + 20 * ZI, anulatLaCapat: false, reducere: 'atelier20' },
+    stripe: { client: 'cus_ana', abonament: 'sub_ana' },
+    drept: { plan: 'abonament', capabilitati: ['desen'], pana: acum + 21 * ZI, calculatLa: acum - ZI, zileOffline: 7, nivel: 'pro' },
+  });
+  await scrie(`roluri/${CONT_CIT}`, { nume: 'Conturi', permisiuni: ['conturi.citeste'] });
+  await deschide(page);
+  await puneRolul(page, await intraCuGoogle(page), CONT_CIT);
+  await page.locator('[data-fila="utilizatori"]').click();
+  await expect(detaliu(page).locator('[data-util="ab-reducere"]')).toHaveText('Reducerea atelier20 (catalogul nu e citit).', LENT);
+  await expect(detaliu(page).locator('[data-util="ab-reducere-alege"], [data-util="ab-reducere-pune"], [data-util="ab-reducere-scoate"], [data-util="ab-reducere-catalog"]')).toHaveCount(0);
+});
+
 test('setările: implicitele până la prima salvare; valorile din margini se salvează pe server, cu auditul; în afara lor, nu', async ({ page }) => {
   await deschide(page);
   await puneRolul(page, await intraCuGoogle(page), 'owner');
@@ -251,6 +370,10 @@ test('setările: implicitele până la prima salvare; valorile din margini se sa
   await expect(istoric.locator('[data-ist="gol"]')).toHaveText('Nicio schimbare în audit.');
   await expect(page.locator('[data-set="zile-offline"]')).toHaveValue('7');
   await expect(page.locator('[data-set="zile-tichete"]')).toHaveValue('365');
+  await expect(page.locator('[data-set="spatiu-proiecte"]')).toHaveValue('500');
+  await page.locator('[data-set="spatiu-proiecte"]').fill('9');
+  await expect(page.locator('[data-set="salveaza"]')).toBeDisabled();
+  await page.locator('[data-set="spatiu-proiecte"]').fill('2000');
   await page.locator('[data-set="zile-offline"]').fill('61');
   await expect(page.locator('[data-set="salveaza"]')).toBeDisabled();
   await page.locator('[data-set="zile-offline"]').fill('3');
@@ -261,11 +384,12 @@ test('setările: implicitele până la prima salvare; valorile din margini se sa
   // Fără reîncărcare, formularul arată valorile salvate (21.11, A.3: se remonta din cele de dinainte și le ținea).
   await expect(page.locator('[data-set="zile-offline"]')).toHaveValue('3');
   await expect(page.locator('[data-set="zile-tichete"]')).toHaveValue('90');
+  await expect(page.locator('[data-set="spatiu-proiecte"]')).toHaveValue('2000');
   const s = await citeste('setari/conturi');
-  expect([s['zileOffline']?.integerValue, s['zilePastrareTichete']?.integerValue]).toEqual(['3', '90']);
+  expect([s['zileOffline']?.integerValue, s['zilePastrareTichete']?.integerValue, s['spatiuProiecteMb']?.integerValue]).toEqual(['3', '90', '2000']);
   expect(await actiuniAudit()).toEqual(['setari.conturi']);
   // Sub buton, istoricul citit din nou: prima salvare, de la implicite (ADR 0260 §9).
-  await expect(istoric.locator('[data-pas]')).toHaveText([/ · tu · zilele offline: 7 → 3; păstrarea raportărilor rezolvate: 365 → 90$/]);
+  await expect(istoric.locator('[data-pas]')).toHaveText([/ · tu · zilele offline: 7 → 3; păstrarea raportărilor rezolvate: 365 → 90; spațiul proiectelor din cont: 500 → 2000 MB$/]);
   // Reîncărcată, fila citește valorile salvate.
   await page.reload();
   await page.locator('[data-fila="setari"]').click();
@@ -515,6 +639,7 @@ test('un rol care doar citește conturile vede fila Utilizatori, fără schimbar
     dupa: { email: 'ana@exemplu.ro', plan: 'proba', probaPana: Date.now() + 9 * ZI },
   });
   await scrie(`roluri/${CONT_CIT}`, { nume: 'Conturi', permisiuni: ['conturi.citeste'] });
+  await scrie('conturi/ana/sincron/proiecte', { folosit: 3_250_000, numar: 2 });
   // Fără „Audit: citește”, nimic nu se cere din audit (regulile ar refuza oricum): nici în adresă, nici în corpul cererii.
   const dinAudit: string[] = [];
   page.on('request', (q) => { if (new URL(q.url()).port === '8085' && `${q.url()} ${q.postData() ?? ''}`.includes('audit')) dinAudit.push(q.url()); });
@@ -527,6 +652,8 @@ test('un rol care doar citește conturile vede fila Utilizatori, fără schimbar
   await expect(rand(page, 'ana@exemplu.ro')).toHaveAttribute('data-plan', 'proba', LENT);
   await expect(detaliu(page).locator('h3')).toHaveText('ana@exemplu.ro');
   await expect(detaliu(page)).toContainText('Probă: încă 9 zile');
+  // Proiectele din cont ale contului ales (ADR 0371 §4, felia 15.C↑e-4), citite prin server (`sincron/proiecte` e închis clientului).
+  await expect(detaliu(page).locator('[data-util="proiecte"]')).toHaveText('2 proiecte în cont · 3,1 MB din 500 MB', LENT);
   await expect(page.locator('[data-util="formular-plan"], [data-util="salveaza-plan"]')).toHaveCount(0);
   await expect(page.locator('[data-util="text"]')).toHaveText('Cele mai noi conturi întâi. Rolul tău le citește, fără să schimbe planuri.');
   await expect(detaliu(page).locator('h4')).toHaveCount(0);

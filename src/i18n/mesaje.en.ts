@@ -98,6 +98,7 @@ export const en = {
   'lista.din': '({k} of {n})',
   'lista.foaie-meniu': 'Sheet menu',
   'depozit.doar-citire': 'The project is open in another tab: here you can only look, and nothing is saved.',
+  'depozit.telefon-cont': 'On a phone, a project from your account is read-only: you change it on a computer, and from here you send it to the machine.',
   'depozit.necitita': 'Another tab saved a version this copy of the app cannot open ({motiv}). Nothing is saved here any more: reload the page.',
   'depozit.conflict': 'Another tab saved the project in the meantime: changes here are no longer saved. Reload the page.',
   'depozit.fara-memorie': 'This browser does not allow local storage: the project is not saved.',

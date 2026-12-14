@@ -796,6 +796,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   e2e pe `zi(31)`, care după trecerea la ora de iarnă cade, câteva nopți pe an, după limită; `eveniment` numit greșit
   refuz dinaintea semnăturii), pentru f-5. Rămân pe linie: f-5 (fila Utilizatori), „diferit de catalog” și listele
   plăților, 29.A↑g, 29.A↑b-3 (după cheile owner-ului).
+  **29.A↑f-5 (abonamentele în fila Utilizatori) și 29.A↑f-6 (reducerea pe un cont; ADR 0400 §G 22, Q10 a)** gata pe
+  12.12, unite în `main` pe 12.12 (`00682dc7`, PR-ul `#186`; `bdedaca8`, PR-ul `#197`), la cuvântul owner-ului din 12.12
+  („Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”). **f-5:** fiecare cont își citește abonamentul
+  ținut de webhook și dreptul calculat de server: planul „Abonament” cât dreptul nu s-a terminat, în ordinea serverului;
+  pe rând, nivelul și starea, cu capătul dreptului; filtrul „Abonament”; în panoul contului ales, abonamentul întreg. Cu
+  reparațiile recenziei lui f-3 și f-4 (proba veniturilor pe ceas fix, refuzurile rărite). **f-6:** cine scrie catalogul
+  (`abonamente.administreaza`) pune pe abonamentul unui cont, din fila Utilizatori, cuponul unei reduceri din catalog,
+  sau îl scoate: acțiunea `reducere-cont` a callable-ului `administreazaAbonamentele` (abonamentul încă viu în Stripe,
+  reducerea pornită, pe nivelul lui și neexpirată; o singură regulă, `shared/reducereCont.ts`); contul nu se scrie la
+  cerere: webhook-ul ține reducerea în `abonament.reducere`, din cuponul citit din Stripe. **La publicare, serverul
+  pleacă întâi** (`administreazaAbonamentele`, `stripeWebhook`). **29.A↑f-7 („diferit de catalog”, ADR 0400 §G 23)**
+  gata pe 12.12, unită în `main` pe 12.12 (`a26e271e`, PR-ul `#198`): webhook-ul ține o copie a produselor, prețurilor
+  și cupoanelor din Stripe în `stripeObiecte` (închisă clientului); `citeste` întoarce diferențele (preț sau cupon
+  străin, preț, produs sau cupon oprit), iar „Lasă” (`lasa-diferenta`) ascunde una, cu auditul; lista stă în fila
+  Abonamente. Obiectele noastre se recunosc după `metadata.cncvs2`. **La 29.A↑b-3, endpoint-ul webhook-ului cere în plus
+  `product.*`, `price.*` și `coupon.*`.** Stripe-ul rămâne cel fals până la 29.A↑b-3. Recenziile, după ridicarea limitei
+  API.
   **Plafonul pornirii 120 kB (ADR 0145, decizia owner-ului din 24.11, „ok, ridica plafonul pornirii la 120 kB”):** după
   lotul al paisprezecelea, pornirea era 109,9 kB, cu ușa 114,4 și cu Atelierul 114,7 / 115, iar feliile următoare ale
   frezelor, exportului și aranjamentelor nu mai încăpeau în 0,3 kB. Poarta judecă tot trei măsuri sub același plafon
@@ -908,6 +925,31 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   fără ferestrele browserului (le șterge din pagină, ca `proiecte.fisier.spec.ts`) sau cu ele puse pe fișiere din OPFS
   (`cuFerestre`, în `proiecte.legat.spec.ts`); altfel, în Edge, se deschide o fereastră nativă pe care proba n-o poate
   apăsa.** Documentul rămâne v33; nimic pe server. Felia: pornirea +0,2 kB, totalul +2,8 kB.
+  **Proiectele în cont (ADR 0371, acceptat cu 1a–7a; feliile 15.C↑e-1…e-5)** gata pe 13.12, scrise de sesiunea principală
+  (ramurile `wip/15.C-proiecte-e`, `-e2` … `-e5`), unite în `main` ca unirile 221–223, 225 și 226: **e-1**, callable-ul `proiecte`
+  (`functions/src/proiecte/`, contractul în `shared/proiecteCont.ts`): urcarea și coborârea în părți de cel mult 4 MiB,
+  fișierele o singură dată pe cont după amprentă, versiunea pusă peste versiunea văzută, plafoanele (500 MB în
+  `setari/conturi.spatiuProiecteMb`, 200 de proiecte, 10 versiuni, 60 de salvări pe oră); **e-2**, coșul din cont și jobul
+  de noapte `curataProiectele` (04:30, în Diagnoza); **e-3**, fereastra „Proiectele”: „Salvează în cont”, secțiunea „În
+  cont” cu „Adu aici”, starea pe cartonaș, întrebarea la o versiune mai nouă în cont. Colecțiile și fișierele din Storage
+  sunt **închise clientului** (totul prin callable). **Un job nou de noapte schimbă proba filei Azi de pe emulatoare
+  (`azi.emulator.spec.ts`), nu doar `joburi.test.ts` și `admin.test.ts`.** **Legătura cu proiectul din cont stă în
+  înregistrarea proiectului din listă (`cont`): cine face o copie a unui proiect nu o ia, iar cine scrie înregistrarea o
+  păstrează (spread).** **O probă e2e care citește o bază IndexedDB a aplicației nu o creează** (o deschidere fără ea face o
+  bază goală, fără magazin, pe care aplicația n-o mai poate folosi: anulează `onupgradeneeded`). **e-4**, în fereastră,
+  „Versiunile (N)” ale unui proiect din cont (o versiune veche vine nelegată), „Șterge din cont” și „Coșul contului” (30 de
+  zile, „Readu”, „Șterge de tot…”); în `/admin`, „Spațiul proiectelor din cont (MB)” în Setări și, în Utilizatori,
+  proiectele contului ales; nota de confidențialitate la zi. **Salvarea setărilor conturilor unește câmpurile** (înainte
+  rescria documentul și ștergea `zileGratie`): **o setare nouă în `setari/conturi` intră în `SetariConturi`,
+  `MARGINI_SETARI`, `setariDin` și `setariCerute` (`shared/conturi.ts`, `shared/conturiPlan.ts`), în formular și în
+  istoric.** **e-5**, telefonul (sub 40 rem): cu contul deschis și o planșă goală, pornirea deschide „Proiectele” la cele
+  din cont; un proiect legat de cont e acolo doar de citit (modul `telefon-cont`); „Trimite la mașină” pe cartonașul
+  proiectului filei. **O citire de la pornire din lista proiectelor (sau din altă bază IndexedDB) rămâne legată de
+  `catch`: fără IndexedDB cade, iar căderea e o condiție de operare; desprinsă (`void`), pleacă la raportor
+  (`raportor.spec.ts`).** **Un buton care deschide o fereastră a aplicației dintr-o altă fereastră o deschide direct
+  (`deschideExportul`), nu prin `executa`: acela nu rulează cât e deschis un dialog.** Rămâne e-6 (salvarea singură), la
+  cuvântul owner-ului. Feliile: pornirea +0 (e-4), +0,3 kB (e-5: 116,8; cu ușa și cu Atelierul 123,7 / 125), totalul
+  1 148,2 / 1 200 kB, `/admin` 158,3 / 200.
   **Conturile clienților: contul în aplicație (ADR 0116, felia 14.C↑, adusă din etapa 14)** gata pe 01.11, din sugestia
   owner-ului acceptată pe 31.10 și răspunsurile lui: butonul **Cont** (din 01.11 lângă butonul temei, sus în dreapta: controlul
   `cont` al aranjamentului), panoul contului (doar online,
@@ -1248,6 +1290,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   G-code oprit îl cere în fereastră, iar una care a trecut pe vectori alege întâi `[data-format="gcode"]`; clicul pe un
   cartonaș se dă pe cartonaș (`[data-card]`), nu pe textul lui.** Programul, octet cu octet; documentul rămâne v36;
   nimic pe server. Feliile: pornirea +0,2 kB, totalul +2,8 kB.
+  **Țintele benzii listei, pe telefonul culcat, la 44 px (felia 28.8↑x)** gata pe 12.12, unită în `main` pe 12.12
+  (`6f665275`, PR-ul `#189`), la cuvântul owner-ului din 12.12: pe 640 × 360, rândurile benzii listei aveau 38 px și
+  „Automată / A mea” 40 px (`nav button` le dădea cu 4 px mai puțin, iar rândurile aveau minimul de 32 px); acum
+  butoanele listei au ținta întreagă, cu orice densitate, iar „Automată / A mea” stă pe un rând. Rămășița lui 28.8↑l,
+  găsită de linia frezelor la 17.D↑b-2. Programul și documentul, neatinse.
   **Aldinul și cursivul sintetic (ADR 0123, felia 7.5↑, adusă din etapa 7)** gata pe 02.11, în worktree-ul `wip/7.5-text`:
   bifele **Aldin** și **Cursiv** din panoul textului, pentru orice font. Cursivul înclină fiecare literă față de linia ei de
   bază, exact; aldinul așază literele la înălțimea miezului (h − 2d), le îngroașă cu d prin fațada offsetului
@@ -1483,6 +1530,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   (47915956288, 1,73 $): un mărunțiș, pentru 10.6↑b-2, la cuvântul owner-ului. **Întrebările 5–7 din ADR 0184, la owner,
   cu recomandarea implementată:** textul rămâne text doar ales singur, drept pe foaie; ghidurile copiate în text la
   Deformează (nu legate de cele de pe foaie); un text deja în anvelopă, deformat din nou, devine vectori.
+  **10.6↑b-2 (un contur sărit face textul vectori; ADR 0184 §3, completat)** gata pe 12.12, unită în `main` pe 12.12
+  (`e9985a45`, PR-ul `#184`), mărunțișul recenziei 47915956288: conversia sare pe tăcute un contur pe care nu-l poate
+  deforma, iar textul ales singur rămânea atunci text cu o literă dreaptă, pe care reașezarea o refuza; acum
+  `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat, altfel îl lasă vectori. Proba întâi, roșie pe
+  codul dinainte. Programul, neschimbat.
   **Foaia activă și lista cu foile (ADR 0210, felia 11.1↑, adusă din etapa 11)** gata pe 07.11, în worktree-ul `plansele`
   (ramura `wip/11.1-plansele`), după „Da, toate”: foaia activă e a ferestrei (o vedere ținută în browser, `cncvs2.foaia`, fără
   revizie și fără anulare); pânza, uneltele, panoul, verificarea, reparația, tăierea, traseul, timpul, vederea 3D și exportul
@@ -2254,6 +2306,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   `10.4r` 13 / 13, `10.4s` 11 / 11. Documentul rămâne v42; nimic pe server; programul, neatins. **Urmează pe linie:** §3
   (ordinea cotelor), §5 (aria și perimetrul în Măsoară), §6 (numele felului în bară), apoi §4 (cotele de poziție și
   „Cotează găurile”, cu v44). Recenziile lor, după ridicarea limitei API.
+  **10.4↑t, u, v, w, x** gata pe 10.12, pe aceeași linie, unite în `main` pe 10.12 (`b684c677`, `8c03ecf5`, `512ed365`,
+  `fb531f3a`, `3150dc96`; PR-urile `#179`–`#183`), fiecare pe porțile liniei. **t, u, v (§3, ordinea cotelor):**
+  „Cotează selecția” sare cotele care există deja (același fel, aceleași capete, în orice ordine; fără nimic nou,
+  „Piesele alese au deja cotele lor.”); cu Shift + clic se aleg mai multe cote, iar în panou „Aliniază” le pune pe linia
+  primei și „Depărtează” le așază la un pas una de alta, spre afară (butoanele în panou, nu în meniul de clic dreapta:
+  abaterea, scrisă în ADR); cifrele care s-ar suprapune se mută de-a lungul liniei lor, pe pânză și în export (5a), cu
+  corpusul exportului 2D octet cu octet ca înainte. **w (§6):** sfatul uneltei Cote începe cu numele felului
+  („Orizontală: alege primul punct”). **x (§5):** în Măsoară, un clic liber într-o formă închisă arată aria (fără
+  găuri), perimetrul (cu găuri) și cutia, cu „Copiază”; cea mai mică piesă care cuprinde punctul; cu Alt, clicul rămâne
+  primul punct al unei măsuri. Otrăvurile `10.4t` 7 / 7, `10.4u` 11 / 11, `10.4v` 9 / 9, `10.4w` 3 / 3, `10.4x` 9 / 9.
+  Documentul rămâne v42; nimic pe server. **Din ADR 0331 rămâne §4** (cotele de poziție și „Cotează găurile”): partea
+  pură e pe `wip/10.4-cote-y` (zero-ul ales e al doilea punct al cotei, `puncte: [punct, zero?]`; fără el, originea
+  foii); schema (v44) se scrie după ce v43 al frezelor intră în `main`.
+  **Cotele de atelier (ADR 0332, acceptat cu 1a–5a: „mergem cu recomandarile tale”, 12.12; feliile 10.4↑z…z-5)** gata pe
+  12.12, unite în `main` pe 12.12 (`9c982d2d`, PR-urile `#185`, `#188`, `#191`, `#194`, `#196`), toate ca vedere, fără
+  schemă: **z**, notele operațiilor pe pânză (felul tăieturii și adâncimea, deasupra fiecărei piese cu operații);
+  **z-2**, găurile numărate („4× Ø8 prin”, lângă cel mai de sus, cu o săgeată); **z-3**, distanța dintre două forme în
+  Măsoară (Shift + clic pe una, apoi pe alta; sub freza profilului exterior, „Sub freza T1 Ø6”); **z-4**, „alege cota
+  nouă după punere”; **z-5**, notele și găurile în raportul foilor, cu bifa lor. Fiecare cu bifa ei în Setări › Cotele,
+  oprită implicit; fără bife, desenul și raportul de dinainte, octet cu octet. Documentul rămâne v42; nimic pe server.
+  Recenziile, după ridicarea limitei API.
   **Relieful din imagine, pe planșă (ADR 0310, ADR 0311, felia 18.1↑a, adusă din etapa 18; documentul v28)** gata pe
   24.11, în sesiunea cloud a liniei (ramura `wip/18.1-relief`), unită în `main` pe 24.11 (`c5b79526`). ADR 0310,
   acceptat de owner cu „1a–6a”. Din „Importă…”, o imagine (PNG, JPEG, WebP, GIF, BMP) se face **relief** cu alegerea
@@ -2387,6 +2460,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   − × ÷ √), deci aceeași hartă în browser și în Node. **O operație al cărei calcul depinde de valori se judecă în
   worker, după decodare.** Programele reliefurilor neschimbate, octet cu octet; nimic pe server. Feliile: pornirea +0,1
   kB (cu ușa și cu Atelierul +0,3), totalul +17,0 kB.
+  **Suprafața, volumul și greutatea reliefului (ADR 0325 §7, răspunsul 5a; felia 19.1↑j) și fișa plăcii 19 (19.1↑k)**
+  gata pe 12.12, unite în `main` pe 12.12 (`474ef53b`, `2f60eaad`; PR-ul `#193`), la cuvântul owner-ului din 12.12, după
+  pauza liniei din 05.12. **j:** în panoul unui relief, sub analiză, blocul „Suprafața, volumul și greutatea”, pentru
+  relieful întreg sau un strat vizibil: aria proiectată, aria suprafeței, volumul piesei (deasupra planului zero, tăiat
+  la fața plăcii), lemnul scos, greutatea (din densitatea materialului). **k:** `docs/etape/placa-19.md`, pe MDF 18 de
+  220 × 155: relieful de 72 × 40 din trei straturi (cupola și rotunjitul din formă, planul înclinat ca operație pe
+  strat), rolul „Relief 3D”, T1 plata Ø6 și T2 bila Ø6; lângă el, martorii A (golit până la planul zero) și C (golit 1
+  mm), cântăriți ca să se judece greutatea din panou; generatorul și aurul în `test/placi/placa-19/`. **La owner:**
+  podeaua „Relief 3D” la planul zero (recomandat a) și materialul, MDF cu martorul C (recomandat a); tăierea plăcii.
   **3D din modele: cititorul STL, câmpul conservativ, baza modelelor și fereastra „Model 3D” (ADR 0350, ADR 0351, feliile
   20.1↑a, 20.1↑b și 20.1↑c-1…4, aduse din etapa 20)** gata pe 29.11, în sesiunea cloud a liniei (ramura
   `wip/20.1-modele3d`), unite în `main` pe 29.11 (`2dc8a1c9`). ADR 0350, acceptat de owner cu „Da, 1a–8a” (în sesiunea
@@ -2455,6 +2537,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   arătată a arhivei; un număr stricat al unui vârf refuză fișierul; formatul se alege după antet, apoi după nume;
   plafonul instanțelor componentelor (1 000 000); comentariile XML nu mai sunt etichete. Otrăvurile 15 / 15; documentul
   rămâne v42; pornirea +0.
+  **20.1↑e-3 (mărunțișurile recenziei lui 20.1↑e-2)** gata pe 12.12, unită în `main` pe 12.12 (`81b04d1b`), pe
+  `wip/20.1-e3` (doar cele patru commit-uri ale lui e-3, fără zone): un `p:path` spre chiar partea principală a arhivei
+  3MF ia obiectul din ea; refuzul pomenește partea, cu unitatea; numerele vârfurilor, doar zecimale (1e999, refuzat).
+  Zonele (20.1↑f-1…f-5, vârful `9aeb51c4`) rămân pe `wip/20.1-modele3d`: schimbă schema (v45), deci intră după recenzie
+  și după v43.
   **ADR 0342, acceptat de owner pe 30.11 (în sesiunea liniei atelierului): piesele Easy 3Draw în foaie și „Din Easy
   3Draw” la imprimantă**, unit în `main` ca document (`7866da31`): un modul al secțiunilor orizontale ale unei plase
   (`src/model3d/sectiuni.ts`, de scris în 3.Cs) servește amândouă cererile; piesa vine în foaie ca vectori (un contur pe
@@ -2570,6 +2657,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   recenziei lui 3.Ya–3.Yb. Proba macaralei pe șenile măsoară modelul pe plasă (pivotul și vârful brațului, stâlpul,
   fulia); fraza spune „în spatele pivotului”. Otrăvurile `3.Yb-2` 5 / 5. Recenzia (48267426389, 0,42 $): un mărunțiș (un
   comentariu al probei e2e). Versiunea următoare a pachetului e 18.70.0.
+  **Cabina rotitoare a macaralelor (ADR 0346, acceptat cu recomandările liniei; felia 3.Yc; Easy 3Draw 18.70.0)** gata
+  pe 12.12, unită în `main` pe 12.12 (`dd801ddc`, PR-ul `#195`), la cuvântul owner-ului din 12.12: la „Braț de macara”
+  și „Macara pe șenile”, „Cabina” (fixă sau pe placă turnantă) și rotirea ei; pinionul de 14 dinți, nu acum; contactul
+  fără prindere devine o stare „stă pe” (3.Cg-2); șablonul omului, „Salvează ca șablon” (3.Yd). **3.Cg-2** (18.71.0,
+  `f069c2b0`): în verificarea din „Modelul”, o piesă care stă pe alta fără prindere e „stă pe”, nu „plutește”. **3.Yd**
+  (18.72.0, `115f584a`): „Salvează ca șablon”, grupul „Ale mele” în „Felul”, cel mult 24 de șabloane. Cu ele, ADR 0346 e
+  încheiat. Doar pachetul extensiei; urmează 3.Cg-3 („ar cădea”, ADR 0347, 18.73.0), pornită cu recomandarea liniei.
   **Recenzia independentă a feliilor, din GitHub Actions, pe creditul API (ADR 0148, felia 3.Bg)** gata pe 01.12, în
   sesiunea principală, pe `wip/3.Bg-agent` (`AndreiBesliu/cvs2#118`), unită în `main` pe 01.12 (`22849fd3`), la decizia
   owner-ului (mai jos): workflow-ul `agent.yml`, pornit de pe `main` în mediul `claude` (secretul `ANTHROPIC_API_KEY`,
@@ -3019,6 +3113,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     `pointercancel`** (Cote nu-l asculta: reparat după recenzie). Cutia `.pe-panza` stă în `.lucru`, sub meniul de clic
     dreapta și bara selecției, și se ascunde în vederea 3D. Ce a făcut o unealtă chiar la apăsare (un punct pus) rămâne
     după gest. Pornirea +0,7 kB, totalul +1,4 kB.
+  - **28.1↑f (foaia potrivită ocolește pastilele, meniul de clic dreapta pe `body`)** gata pe 12.12, unită în `main` pe
+    12.12 (`8dcdb2a0`, PR-ul `#190`): în Atelier, prima vedere și „Arată toată foaia” ocolesc pastilele Lipire și Grilă
+    (grupul `ajutoare`, `data-ocolit-potrivirea`), deci rigla de sus nu mai începe sub ele; meniul de clic dreapta stă
+    pe `body`, peste bare și panouri, și la 1280 × 720 își arată toate rândurile. Alegerile liniei, la owner: zoomul
+    neocolit, foaia sub pastile pe telefon, meniul prin portal. Proba meniului pe telefon
+    (`atelier.potrivire.spec.ts:120`) a căzut o dată sub încărcare: linia o caută la rădăcină.
   Restul etapei cere o placă tăiată.
 
 **Regulile de proces din plan, pe scurt** (detaliile: `PLAN.md` §4–§5):
@@ -3114,6 +3214,170 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026: **„mergem cu recomandarile tale”** (owner-ul, la întrebările de după unirile 224–228):
+  1. **3.Cg-4** rămâne cu alegerile liniei: pragul de 15°, locul de pe masă din vârfurile plaselor, placa „Brațului de
+     macara” care crește;
+  2. **atelierul**: întâi pinionul de 14 dinți la macaraua pe șenile (Easy 3Draw 18.77.0), apoi „greutatea de deasupra”,
+     cu un ADR nou din intervalul liniei și codul cu recomandările aplicate;
+  3. **aranjamentele**: următoarea idee din 28.1↑, zona „mesaj” cu „Anulează”, doar dacă nu crește pornirea (cu ușa și cu
+     Atelierul, 124,0 / 125 kB); Ghidajele, Insulele și Clasicul rămân la owner;
+  4. **salvarea singură în cont (15.C↑e-6)** nu se face acum (ADR 0371, întrebarea 1, a);
+  5. **plafonul pornirii rămâne 125 kB**: o felie care adaugă în pornire își face întâi loc;
+  6. **recenziile** rămân oprite până când owner-ul ridică limita contului API (Console); frezele (v43) și relieful
+     19.1↑l (v47) așteaptă pe ramurile lor.
+- 13.12.2026, dimineața (a două sute douăzeci și opta unire din cloud): **28.1↑g și 28.1↑g-2 (F6 prin zonele
+  aranjamentului, Shift+F10 și tasta Meniu) unite în `main`** (linia aranjamentelor, `a175c862`; ADR 0250, ideile lui
+  28.1↑, din recomandarea ei, la „pornește sesiunile cu recomandările lor”), în `5036d63e` (completul 49057984730,
+  verde). F6 / Shift+F6 trec prin zonele scrise în aranjament (`regiuni`; ce nu se vede, e inert sau n-are butoane se
+  sare); Shift+F10 și tasta Meniu deschid meniul de clic dreapta în mijlocul selecției, cu focusul pe primul rând.
+  28.1↑g-2: oprirea meniului nativ după tastă pornea de la 0 față de `performance.now()`, deci înghițea un clic dreapta
+  din prima secundă după încărcare (trei probe căzute în completul liniei); acum pornește de la −∞. Otrăvurile 21 / 21.
+  **Mărimea, după 228:** pornirea 117,0 kB, cu ușa 123,5, **cu Atelierul 124,0 / 125 kB**: o felie care adaugă în
+  pornire își face întâi loc (o bucată adusă la cerere) sau cere decizia owner-ului pe plafon (ADR 0146). Totalul
+  1 149,4 / 1 200.
+- 13.12.2026, noaptea (a două sute douăzeci și șaptea unire din cloud): **3.Cg-4 („se răstoarnă” pentru bucățile de pe
+  masă; Easy 3Draw 18.76.0) unită în `main`** (linia atelierului, `c4280a05`, PR-ul `AndreiBesliu/cvs2#203`; ADR 0347,
+  completarea, deciziile 5–10), în `d9f506cc` (completul 49053974661, verde). O bucată de pe masă se răstoarnă când
+  centrul ei de greutate, văzut de sus, iese din locul pe care stă (vârfurile plaselor care ating masa, plus piesele pe
+  care se sprijină) și, aplecată peste marginea cea mai apropiată, nu se oprește strâmbă cu cel mult 15°. Construcțiile
+  gata rămân fără avertisment: placa „Brațului de macara” crește sub braț (pe 4 × 4 se răsturnau 46 din 144 de
+  combinații). Otrăvurile 26 / 26 (trei prinse abia cu o prismă care se înclină de două ori). Doar pachetul extensiei;
+  aplicația nu se schimbă. **La owner, cu recomandarea liniei aplicată:** pragul de 15° (alternativele: 5°, care ar cere
+  alt corp la bărci, sau nicio așezare), locul de pe masă din vârfurile plaselor (nu din fețe) și placa macaralei care
+  crește (alternativele: brațul scurtat sau ridicat, cu avertisment; o contragreutate). Greutatea de deasupra și pinionul
+  de 14 dinți la macaraua pe șenile rămân propuneri, nepornite. Versiunea următoare a pachetului: 18.77.0.
+- 13.12.2026, noaptea (unirile 224–226 din cloud): **28.1↑f-3 și proiectele în cont 15.C↑e-4 și e-5 unite în `main`.**
+  **224, 28.1↑f-3** (linia aranjamentelor, `c0cee7a1`, doar probe: proba meniului de clic dreapta din Atelier, care căzuse
+  la 390 px, cu panoul listei deschis). **225, 15.C↑e-4** (versiunile și coșul din cont în fereastră, spațiul proiectelor
+  în `/admin`, nota de confidențialitate; `4a01954f`, otrăvurile 21 / 21), unită în `b796b8ab`: completul stivei
+  49040898448, verde; pe test, proba de fum bună. Pe drum, **o greșeală mai veche, reparată:** salvarea setărilor
+  conturilor din `/admin` rescria documentul și ștergea `zileGratie` (grația abonamentelor); acum unește câmpurile, cu
+  proba pe emulatoare. **226, 15.C↑e-5** (telefonul: proiectele din cont la pornire, doar de citit, „Trimite la mașină”;
+  otrăvurile 10 / 10, două după proba întărită: Ctrl+A nu alege nimic în aplicație). Primul ei complet a căzut la
+  `raportor.spec.ts`: felia desprinsese de `catch` citirea titlului filei, deci fără IndexedDB căderea pleca la raportor;
+  reparată pe ramura feliei (`Promise.all` cu `catch`), cu proba roșie întâi și otrăvurile `15.C-e5b.py` 2 / 2. Mărimile, după 226: pornirea
+  116,8 kB (cu ușa 123,3, cu Atelierul 123,7 / 125: mai sunt 1,3 kB), totalul 1 148,2 / 1 200, `/admin` 158,3 / 200.
+  **Linia aranjamentelor**, fără felie de pornit singură, a primit cuvântul pentru recomandarea ei, F6 prin zone și
+  Shift+F10 (doar tastatura), din „pornește sesiunile cu recomandările lor”; restul ideilor lui 28.1↑ (zona „mesaj”,
+  Ghidajele, Insulele, Clasicul) rămân la owner. **La owner:** limita contului API (recenziile datorate: frezele v43,
+  relieful 19.1↑l v47, zonele, unirile 213–226); propunerile atelierului (greutatea de deasupra, cu un ADR nou;
+  pinionul de 14 dinți la macaraua pe șenile); e-6 (salvarea singură în cont), dacă o vrea.
+- 12–13.12.2026, noaptea (unirile 213–223 din cloud și proiectele în cont): **29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g,
+  3.Yd-2, 3.Bf și 3.Cx-3 unite în `main`; 15.C↑e-1, e-2 și e-3 (proiectele în cont: serverul, coșul și curățarea de
+  noapte, fereastra), scrise de sesiunea principală.**
+  **213, 29.A↑f-8** (abonamentele: cuponul străin rămâne cu „Lasă”, hotărât de owner), unită în `7bdd38f5` (completul
+  48998689797, la a doua încercare: prima a căzut la proba instabilă `atelier.potrivire.spec.ts:120`); ADR 0400 la zi în
+  `373b49f7`. **214, 3.Cg-3** („ar cădea”, Easy 3Draw 18.73.0), unită în `25a691ad`. **215, 28.1↑f-2** (linia
+  aranjamentelor, `3e89318f`: proba meniului de clic dreapta din Atelier trece prin `clicDreaptaPePanza`, care spune unde a
+  ajuns `contextmenu`; ADR 0250, cele trei alegeri hotărâte), unită în `3a2ed5f1`. Proba a mai căzut o dată, în completul
+  lui 3.Bc: instantaneul ARIA de la cădere arăta panoul listei deschis la 390 px, deci linia caută cauza (28.1↑f-3).
+  **216, 3.Bc** (completul în joburi paralele: `rapid`, `browser` în două felii, `timp`, `emulatoare`), felia mea, unită în
+  `d7eebdd1` (completul 49012904624, verde la a doua încercare). Unirile 213–214 pe test (`2e7abcd9`), proba de fum bună.
+  **15.C↑e (ADR 0371, acceptat cu 1a–7a):** serverul din ADR s-a împărțit în **e-1**, callable-ul `proiecte` (lista,
+  urcarea și coborârea în părți de cel mult 4 MiB, câte 6 MiB pe cerere, fișierele o singură dată pe cont după amprenta
+  SHA-256, versiunea pusă pe versiunea văzută, plafoanele: 500 MB setabili în `setari/conturi.spatiuProiecteMb`, 200 de
+  proiecte, 10 versiuni, 60 de salvări pe oră), și **e-2**, coșul (`sterge` fără `cloud`, `readu`, `stergeDeTot`) și jobul
+  de noapte `curataProiectele` (04:30, în Diagnoza). Feliile ADR-ului se mută cu un număr: fereastra e e-3, versiunile din
+  cont și `/admin` e-4, telefonul e-5, salvarea singură e-6. Probele pe emulatoare (10 și 6), otrăvurile 31 / 32 și 19 / 20
+  (câte una practic echivalentă). Fără interfață încă; nimic în editor sau în pornire.
+  **217, 20.1↑g** (linia modelelor, `90b55091`: rolul se numește „Relief 3D” și pe o piesă doar cu modele, la „mergem cu
+  recomandarile tale si la cele vechi”), unită în `de461030`. **218, 3.Yd-2** (atelierul: „Redenumește” și ↑ / ↓ în „Ale
+  mele”), unită în `5d19ca7f`. **219, 3.Bf** (butoanele barei, mai strânse; felia mea, din propunerea de pe canalul `bara`,
+  hotărâtă de owner odată cu „cele vechi”), unită în `7133c92a`. **220, 3.Cx-3** („Deschide un fișier… ca șablon”, Easy
+  3Draw 18.75.0), unită în `1d26b63f`. Stiva 217–220: completul 49026883162, verde (unit 12 614 / 0, browser 681 + 694,
+  timpul, emulatoarele 226 și 83 / 83); pornirea 116,5 kB (cu ușa 123,0, cu Atelierul 123,4 / 125), totalul 1 143,0 /
+  1 200, `/admin` 157,3 / 200; pe test (`1d26b63f`), proba de fum bună. **221–222, 15.C↑e-1 și e-2**, unite peste ele
+  (`9173fe76`, completul 49032138232, verde): completul lui e-2 căzuse doar la proba filei
+  Azi, care număra 5 joburi (cu `curataProiectele` sunt 6), reparată în `0ee9b96f`. **Un job nou de noapte schimbă proba
+  filei Azi de pe emulatoare (`azi.emulator.spec.ts`), nu doar `joburi.test.ts` și `admin.test.ts`.** La publicare,
+  serverul întâi: funcția `proiecte` și jobul `curataProiectele`, cu regulile Firestore și Storage (colecțiile noi rămân
+  închise clientului).
+  **223, 15.C↑e-3** (fereastra „Proiectele” cu contul, ADR 0371 §1–§3): pe fiecare proiect „Salvează în cont” (scheletul
+  versiunii, arhiva `.cvs2` cu `resurseAfara`, și doar resursele pe care contul nu le are, în părți), secțiunea „În cont”
+  cu „Adu aici” (resursele care nu sunt în browser, puse în bazele lor; proiectul nou, legat), starea față de cont pe
+  cartonaș și întrebarea la o versiune mai nouă în cont („Scrie ca versiune nouă” / „Adu-o pe cea din cont ca proiect
+  nou”); legătura stă în înregistrarea proiectului din listă (`cont`). Proba cap-coadă pe emulatoare, cu două browsere ale
+  aceluiași cont și o imagine pe foaie; otrăvurile 20 / 20. Totalul 1 147,3 / 1 200 kB (+4,3), pornirea și bucata contului
+  neschimbate (116,5 kB; 30,4 / 32). **Rămân pe linia Proiectelor:** e-4 (versiunile și coșul din cont în fereastră,
+  plafonul în `/admin`, nota de confidențialitate), e-5 (telefonul), e-6 (salvarea singură). **Recenziile datorate,
+  după ridicarea limitei API:** lotul frezelor (v43), lanțul reliefului h-11…h-16 și 19.1↑l (v47 la unire), zonele,
+  plus feliile intrate pe porți (213–223).
+- 12.12.2026, seara, a doua oară: **„mergem cu recomandarile tale si la cele vechi”** (owner-ul). **ADR 0371 (proiectele
+  în cont și fluxul telefonului): 1a–7a**: copia în cont la cerere, nimic singur; 500 MB pe cont, setat din `/admin`;
+  cine are capabilitatea `cloud`; la planul expirat, proiectele rămân de văzut și de adus; telefonul calculează
+  programul din proiectul adus; fișierele prin funcția serverului, în bucăți, fără drept nou; personalul nu vede
+  proiectele clienților (doar atașate unei raportări). Felia 15.C↑e o pornește sesiunea principală, pe linia
+  Proiectelor. **3.Bf** (cutiile barei, mai strânse) și **3.Bc** (completul în patru joburi paralele): unite, după ce
+  își refac porțile peste `main`; la 3.Bc, variabila `CNCVS2_COMPLET` a probei senderului (18.1↑h-16) stă pe jobul care
+  rulează toate probele unitare. **Numele rolului modelelor:** „Relief 3D” pentru relief și pentru modelul 3D (felia
+  liniei „3D din modele”). **ADR 0184** (anvelopa și textul în anvelopă) și **ADR 0393** (zonele inaccesibile): rămâne
+  ce e implementat, cu recomandările. **ADR 0345** (macaraua pe șenile): rămân alegerile aplicate (scobitura ca fel de
+  prindere, lungimile 8, 11, 14, 17, pinionul de 10 dinți, stâlpul pe rândul W − 2, lățimea 6–10). **Placa 21:** frezele
+  scoase 11 mm. Rămân la owner, fiindcă le face doar el: ridicarea limitei contului API, cheile Stripe de test, măsura
+  din ADR 0326, măsurătorile mandrinei, ale motorului și ale lungimii libere, tăierea plăcilor.
+- 12.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la întrebările zilei). **ADR 0326 (plafonul
+  programului): b), 12 000 000**, cu condiția din recomandare: măsura din browser la ~2 M de linii, înmulțită cu 6, sub
+  ~3 GiB pe worker; plafonul se schimbă în cod abia după ce lanțul compact al reliefului (18.1↑h-11…h-16) e în `main` și
+  pe test, după recenzie, și după ce owner-ul completează tabelele de măsură din ADR. Până atunci rămâne 2 000 000.
+  **Placa 19: „a, a”** (podeaua „Relief 3D” la planul zero; MDF, cu martorul C). **28.1↑f:** zoomul neocolit, foaia sub
+  pastile pe telefon, meniul de clic dreapta pe `body`, prin portal. **29.A↑f-8:** cuponul străin nu intră în catalog,
+  rămâne cu „Lasă”. **Easy 3Draw:** fără așteptarea tipăririlor, după 3.Cg-3 („ar cădea”, ADR 0347) vin redenumirea și
+  ordinea șabloanelor din „Ale mele” (18.74.0), apoi „Deschide un fișier… ca șablon” (18.75.0); reglajele din tipăriri,
+  separat, în motor. Rămân la owner, neatinse de răspuns: ridicarea limitei API, cheile Stripe de test, măsura din ADR
+  0326, tăierea plăcilor, ADR 0371, 3.Bf, 3.Bc, întrebările ADR 0184 și numele rolului modelelor.
+- 12.12.2026, după-amiaza și seara (unirile 200–212 din cloud): **liniile repornite la cuvântul owner-ului („Poti sa
+  pornesti toate sesiunile eventual cu ce recomandari au ele”) și feliile lor, unite în `main`**: 10.6↑b-2 (tăierea),
+  29.A↑f-5…f-7 (abonamentele în fila Utilizatori, reducerea pe un cont, „diferit de catalog”), 28.8↑x (țintele benzii
+  exportului), 19.1↑j și k (suprafața, volumul și greutatea reliefului; fișa plăcii 19), 3.Yc, 3.Cg-2 și 3.Yd (cabina
+  rotitoare, „stă pe”, „Salvează ca șablon”; Easy 3Draw 18.70.0–18.72.0, ADR 0346 încheiat), cotele de atelier
+  10.4↑z…z-5 (ADR 0332, „mergem cu recomandarile tale”), 20.1↑e-3 (importul 3MF) și 28.1↑f (foaia care ocolește
+  pastilele). Toate fără mașină și fără schemă, deci au intrat pe porțile verzi (regula din 09.12), cu recenziile
+  datorate după ridicarea limitei API. Stive puse una peste alta, cu completele în paralel; 200–212 pe test (`bdedaca8`,
+  `a26e271e`, `8dcdb2a0`), probele de fum bune. **Numerele schemei:** v43 frezele, v44 cotele §4, v45 zonele modelelor,
+  v46 adnotările cotelor, dacă vreodată. **Rămân pe ramuri, după recenzie:** lotul frezelor (v43, 21.B↑d…21.D↑d),
+  16.A↑g-4, lanțul compact al reliefului 18.1↑h-11…h-16 (vârful `8fcc53c3`, ADR 0326 propus: plafonul programului,
+  recomandat 12 000 000, cu măsura owner-ului), zonele 20.1↑f-1…f-5. **Felii pornite cu recomandarea liniei:** 3.Cg-3
+  („ar cădea”, ADR 0347). **La owner:** ridicarea limitei API; placa 19 („a, a”); măsura și plafonul din ADR 0326; cele
+  trei alegeri din 28.1↑f; cuponul străin din 29.A↑f-8 (rămâne cu „Lasă”); tăierea plăcilor; restul listei, neschimbat.
+- 12.12.2026, dimineața: **ADR 0332 (cotele de atelier) acceptat cu 1a–5a** („mergem cu recomandarile tale”, spus în
+  sesiunea principală): găurile numărate („4× Ø8 prin”) și notele operațiilor („V-carve 3 mm”) întâi ca vedere, fără
+  schemă, iar ca adnotare în document (v46) doar dacă exportul o cere; „aceeași gaură” = același diametru și aceeași
+  tăiere; notele pe pânză, cu comutatorul, și în raportul foilor, cu bifa lui; pragul distanței dintre forme în Măsoară
+  = diametrul frezei profilului exterior (cea mai mare a celor două piese); „alege cota nouă după punere”, oprită
+  implicit. **Numerele schemei, de acum:** v43 frezele (lotul, neunit), v44 cotele de poziție (ADR 0331 §4), v45 zonele
+  (20.1↑f, „3D din modele”), v46 adnotările cotelor, dacă e nevoie; la unire, felia gata prima ia numărul mai mic.
+- 12.12.2026, dimineața: **toate liniile cu sesiune, repornite cu recomandările lor** („Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele”, spus în sesiunea principală). Abonamentele: 29.A↑f-5 (proba Veniturilor la
+  schimbarea orei, formularea din ADR 0400). Tăierea: 10.6↑b-2. „3D din modele”: cele trei corecturi ale importului 3MF
+  și OBJ. Atelierul: cele patru decizii deschise ale liniei, cu recomandările ei, și felia următoare (Easy 3Draw
+  18.70.0, ADR 0346). Aranjamentele: pastilele Lipire / Grilă peste riglă și meniul de clic dreapta la 1280 × 720.
+  Relieful (pus pe pauză din 05.12): 19.1↑j, apoi k, apoi ADR 0324, în ordinea recomandată de linie. Exportul: țintele
+  de atingere de pe telefonul culcat (rămășița din 28.8↑l). Cotele: ADR 0332 propus (ce a rămas din audit, cota găurilor
+  „4× Ø8 prin”, nota operației pe desen), cu partea fără schemă pe recomandări; §4 așteaptă v43. Frezele: niciun lucru
+  nou peste lot (recenziile, oprite de limita contului API). **Numerele schemei:** v43 al frezelor (neunit), v44 al
+  cotelor; un câmp nou pe altă linie se cere întâi sesiunii principale. Liniile fără sesiune (trasarea, imprimanta,
+  incrustațiile, planșele) și sesiunile de pe calculatorul owner-ului (designul) nu au fost pornite.
+- 10.12.2026, dimineața: **ADR 0395 (ocolirea mandrinei) acceptat cu 1a–5a și întrebarea 7 din ADR 0394 cu a** („mergem
+  cu recomandarile tale”, spus în sesiunea principală, la cele două întrebări deschise ale liniei frezelor). Ocolirea:
+  pe finisarea și degroșarea pe relief și pe model, bucata care ar atinge cu coada, mandrina sau motorul urcă exact cât
+  lipsește; se cere în verdictul exportului, pe exportul acela, fără document; Rezultatul, vederea 3D și antetul o spun;
+  verdictul propune și lungimea liberă. Urechile pe felii: degroșarea și finisarea ocolesc locurile urechilor. Feliile
+  21.D↑a–d pornesc pe linia frezelor, cu oracolul întâi; **mișcă mașina**, deci proba owner-ului pe mașină, întâi în
+  aer. Lotul frezelor (v43) tot așteaptă recenziile, oprite de limita contului API.
+- 10.12.2026, dimineața: **VisionPsy2 (modelul de viziune al Tether / QVAC, 490M și 850M), nu acum** („ok, atunci nu ne
+  batem capul cu asta acum”, după cercetarea cerută de owner). Motivele: licența (Apache 2.0, dar README-ul adaugă „for
+  research and educational purposes”), româna netestată, nicio cale oficială în browser (fără ONNX; un runtime
+  WebAssembly ar cere `wasm-unsafe-eval` în CSP și o descărcare de ~0,5–0,7 GB), cifrele doar ale producătorului; AI-ul
+  rămâne „mai târziu” (BRIEF §5). Se poate relua cu o sondă locală, pe imaginile noastre, cu `huggingface.co` permis.
+- 10.12.2026, dimineața (unirile 195–199 din cloud): **cotele 10.4↑t, u, v, w și x, unite în `main`**, fiecare pe
+  porțile liniei (diferența față de commit-ul probat, doar documente); 194–199 pe test (`c361112a`, `b684c677`,
+  `3150dc96`), probele de fum bune. Cu ele, din ADR 0331 au rămas doar părțile lui §4 care ating documentul (v44), care
+  așteaptă v43 în `main`. **Lotul frezelor** (vârful `41bd0d17`, porțile verzi pe `0a239e63`) tot așteaptă recenziile:
+  proba de la 01:2x a dat iar de limita contului API. Linia frezelor nu mai aduce `main` doar pentru fișierele generate
+  (`roadmap.en.json`, `catalogControale.ts`): le rezolvă sesiunea principală la unire. **ADR 0395 propus** pe ramura
+  frezelor (ocolirea mandrinei, pe relief și pe model, fără schemă), cu cinci întrebări la owner; feliile 21.D↑a–d mișcă
+  mașina, deci așteaptă cuvântul lui. **La owner:** ridicarea limitei API; cele cinci întrebări din ADR 0395 (recomandat
+  1a–5a); întrebarea 7 din ADR 0394; restul listei, neschimbat.
 - 10.12.2026, noaptea (unirile 191–194 din cloud): **cotele 10.4↑p, q, r, s și s-2, unite în `main`**, fiecare pe
   porțile liniei (`main` era strămoșul fiecărui commit raportat, deci arborele unirii e cel probat); 191–193 pe test, cu
   probele de fum bune; 194 (`3b98a141`) pleacă după completul lui. **ADR 0331 acceptat cu 1a–5a** („mergem cu

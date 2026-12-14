@@ -9,6 +9,7 @@ import type { CerereAbonament, RaspunsCatalogCont, RaspunsPlata } from '../../sh
 import type { CerereCont, RaspunsDeschide, RaspunsNume } from '../../shared/conturi.ts';
 import type { CerereFreze, RaspunsListaFreze, RaspunsScrieFreze } from '../../shared/freze.ts';
 import type { CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
+import type { CerereProiecte } from '../../shared/proiecteCont.ts';
 import type { CerereTichet, RaspunsRaportarileMele, RaspunsTichet } from '../../shared/tichete.ts';
 import type { CerereLot, Lot, RaspunsLot } from '../../shared/utilizare.ts';
 import { conecteazaBaza, type ConfigCloud, type MotivFaraConexiune } from './conexiuneBaza.ts';
@@ -217,6 +218,14 @@ export async function apeleazaAbonamentul(ce: ContEditor, cerere: CerereAbonamen
 /** Setările aplicației în cont (ADR 0330, felia 10.4↑g), prin callable-ul `preferinte`; refuzurile vin cu motivul. */
 export async function apeleazaPreferintele(ce: ContEditor, cerere: CererePreferinte): Promise<RaspunsCitestePreferinte | RaspunsScriePreferinte> {
   return (await httpsCallable<CererePreferinte, RaspunsCitestePreferinte | RaspunsScriePreferinte>(ce.functii, 'preferinte', { timeout: 30_000 })(cerere)).data;
+}
+
+/**
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-3), prin callable-ul `proiecte`; refuzurile vin cu motivul. Răspunsul îl
+ * judecă fereastra, după acțiune; o parte de 4 MiB poate dura, deci termenul e lung.
+ */
+export async function apeleazaProiectele(ce: ContEditor, cerere: CerereProiecte): Promise<unknown> {
+  return (await httpsCallable<CerereProiecte, unknown>(ce.functii, 'proiecte', { timeout: 120_000 })(cerere)).data;
 }
 
 /**

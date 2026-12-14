@@ -165,6 +165,27 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **13.12, ~05:10: unirea 228 în `main`** (28.1↑g, F6 și Shift+F10; `5036d63e`). Pornirea cu ușa și cu Atelierul e
+  124,0 / 125 kB: o felie care adaugă în pornire își face întâi loc sau cere decizia owner-ului.
+- **13.12, ~04:40: unirea 227 în `main`** (3.Cg-4, Easy 3Draw 18.76.0; `d9f506cc`). Linia reliefului aduce `main` o dată pe
+  zi, nu după fiecare unire (propunerea ei, acceptată): ramurile ei intră doar după recenzie (19.1↑l, v47).
+- **13.12, ~03:15: unirile 224–226 în `main`** (28.1↑f-3; proiectele în cont 15.C↑e-4 și e-5, ale mele). 224–225 pe
+  test (`b796b8ab`), 226 la publicare. Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB: o felie care adaugă în pornire
+  își face întâi loc. Linia Proiectelor are doar e-6 (salvarea singură), la cuvântul owner-ului. Recenziile, tot oprite
+  de limita API (ultima încercare, 12.12, 23:33).
+- **13.12, ~02:30: unirile 213–223 în `main`** (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3 și
+  proiectele în cont 15.C↑e-1…e-3, ale mele). 217–220 pe test (`1d26b63f`); 221–222 (`9173fe76`) la publicare, serverul
+  întâi (funcția `proiecte`, jobul `curataProiectele`). Completul lui e-2 căzuse doar la proba filei Azi (numără joburile):
+  un job nou o schimbă și pe ea. Linia Proiectelor continuă cu e-4 (versiunile și coșul din cont în fereastră, `/admin`,
+  nota de confidențialitate). Recenziile, tot oprite de limita API (ultima încercare, 10.12).
+- **12.12, seara: unirile 200–212 în `main`** (10.6↑b-2, 29.A↑f-5…f-7, 28.8↑x, 19.1↑j și k, 3.Yc, 3.Cg-2, 3.Yd,
+  10.4↑z…z-5, 20.1↑e-3, 28.1↑f; `8dcdb2a0`), pe test. Fără mașină și fără schemă, pe porțile verzi; recenziile, după
+  limita API. Stive de câte patru uniri, cu completele în paralel; CI-ul aglomerat (zece complete deodată) le-a dus la
+  ~100 de minute. Lanțul reliefului h-11…h-16 schimbă API-uri comune: la unire, `.text` pe rezultatul postului devine
+  `textProgram(...)`, iar o porțiune a estimării se citește cu `portiune(...)`; liniile se anunță atunci.
+- **10.12, 07:15: unirile 195–199 în `main`** (cotele t, u, v, w, x; `3150dc96`), pe test. Din ADR 0331 rămâne §4 (v44,
+  după v43). Lotul frezelor (vârful `41bd0d17`, ADR 0395 propus) așteaptă recenziile; la unire, conflictele din
+  fișierele generate le rezolvă sesiunea principală.
 - **10.12, 01:30: unirile 191–194 în `main`** (cotele p, q, r, s, s-2; `3b98a141`); 191–193 pe test, 194 în drum. Lotul
   frezelor (vârful `0818d3ac`) tot așteaptă recenziile. Feliile cotelor intră pe porți, cu recenzia datorată după
   ridicarea limitei: o-3, p+q, r, s, s-2.

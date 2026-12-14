@@ -118,6 +118,7 @@ export const ro = {
   'lista.din': '({k} din {n})',
   'lista.foaie-meniu': 'Meniul foii',
   'depozit.doar-citire': 'Proiectul e deschis în altă filă: aici doar te uiți, iar nimic nu se salvează.',
+  'depozit.telefon-cont': 'Pe telefon, un proiect din cont e doar de citit: îl schimbi pe calculator, iar de aici îl trimiți la mașină.',
   'depozit.necitita': 'Altă filă a salvat o versiune pe care aplicația de aici n-o poate deschide ({motiv}). Aici nu se mai salvează nimic: reîncarcă pagina.',
   'depozit.conflict': 'Altă filă a salvat proiectul între timp: aici modificările nu se mai salvează. Reîncarcă pagina.',
   'depozit.fara-memorie': 'Browserul ăsta nu permite memoria locală: proiectul nu se salvează.',

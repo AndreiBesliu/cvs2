@@ -105,11 +105,19 @@ export interface CerereCvs2 {
   readonly miniatura: string | null;
   /** „Fără imagini, reliefuri și modele 3D”: resursele rămân afară. */
   readonly faraResurse: boolean;
+  /**
+   * Scheletul unei versiuni din cont (ADR 0371 §2, felia 15.C↑e-3): manifestul numește resursele, dar octeții lor nu intră
+   * în arhivă (stau în cont, câte o dată, sub amprenta lor). Cititorul le dă ca lipsă.
+   */
+  readonly resurseAfara?: boolean;
 }
 
 export type ScrisCvs2 = { readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly motiv: 'resursa' | 'arhiva' };
 
-/** Arhiva proiectului. Resursele intră o dată fiecare, în ordinea căilor; cu `faraResurse`, deloc. */
+/**
+ * Arhiva proiectului. Resursele intră o dată fiecare, în ordinea căilor; cu `faraResurse`, deloc; cu `resurseAfara`, doar
+ * rândurile lor din manifest.
+ */
 export function scrieCvs2(c: CerereCvs2): ScrisCvs2 {
   const enc = new TextEncoder();
   const dupaCale = new Map<string, { readonly rand: ResursaManifest; readonly octeti: Uint8Array }>();
@@ -127,7 +135,7 @@ export function scrieCvs2(c: CerereCvs2): ScrisCvs2 {
     { nume: MANIFEST, octeti: enc.encode(jsonCanonic(manifest)) },
     { nume: DOCUMENT, octeti: enc.encode(c.document) },
     ...(c.miniatura === null ? [] : [{ nume: MINIATURA, octeti: enc.encode(c.miniatura) }]),
-    ...resurse.map((x) => ({ nume: x.rand.cale, octeti: x.octeti })),
+    ...(c.resurseAfara === true ? [] : resurse.map((x) => ({ nume: x.rand.cale, octeti: x.octeti }))),
   ];
   const r = scrieZip(intrari);
   return r.ok ? r : { ok: false, motiv: 'arhiva' };

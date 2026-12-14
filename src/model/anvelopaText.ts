@@ -7,7 +7,9 @@
  *
  * Rămâne text doar: un singur text ales în afară de ghiduri; cu blocul valid, fără curbă (ADR 0108) și fără altă anvelopă; nu
  * o plăcuță; cu instanța neîntoarsă și rădăcina fără matrice (sistemul așezării e atunci al foii, doar mutat, deci harta în
- * el e harta de pe foaie). Altfel, piesa rămâne cum a deformat-o workerul: vectori, blocul nemaipotrivindu-se cu contururile.
+ * el e harta de pe foaie); cu fiecare contur deformat (un contur pe care conversia l-a sărit, rămas neschimbat, ar lăsa o literă
+ * dreaptă într-un text cu anvelopă, pe care reașezarea l-ar refuza: felia 10.6↑b-2). Altfel, piesa rămâne cum a deformat-o
+ * workerul: vectori, blocul nemaipotrivindu-se cu contururile.
  */
 import * as v from 'valibot';
 import type { Contur } from '../geom/contur.ts';
@@ -20,6 +22,23 @@ import { elementeInstanta, matriceInstanta } from './lume.ts';
 
 /** Cererea anvelopei, cât trebuie aici: ce s-a ales (ultimele două, ghidurile), ghidarea și toleranța. */
 export type CerereAnvelopaText = { readonly alese: readonly string[]; readonly ghidare: AnvelopaText['ghidare']; readonly toleranta: number };
+
+/** Frunzele unui arbore, după id. */
+function frunze(n: Nod, rez = new Map<string, Nod>()): Map<string, Nod> {
+  if (n.tip === 'grup') for (const c of n.copii) frunze(c, rez);
+  else rez.set(n.id, n);
+  return rez;
+}
+
+/** Un contur al piesei vechi a rămas neschimbat în cea deformată: conversia l-a sărit. */
+function conturSarit(vechi: Nod, nou: Nod): boolean {
+  const noi = frunze(nou);
+  for (const [id, f] of frunze(vechi)) {
+    const g = noi.get(id);
+    if (!g || JSON.stringify(g) === JSON.stringify(f)) return true;
+  }
+  return false;
+}
 
 const peLoc = (w: Contur, dx: number, dy: number): VarfDoc[] => w.varfuri.map((x): VarfDoc => ({
   p: { x: x.p.x - dx, y: x.p.y - dy },
@@ -39,7 +58,7 @@ export function cuTextInAnvelopa(doc: Document, c: CerereAnvelopaText, piese: re
   const inst = instanta(forme[0] as string);
   const vechi = inst ? doc.piese.find((p) => p.id === inst.piesa) : undefined;
   const nou = vechi ? piese.find((p) => p.id === vechi.id) : undefined;
-  if (!inst || !vechi || !nou || inst.texte || nou.radacina.tip !== 'grup') return [...piese];
+  if (!inst || !vechi || !nou || inst.texte || nou.radacina.tip !== 'grup' || conturSarit(vechi.radacina, nou.radacina)) return [...piese];
   const b = blocText(vechi.radacina);
   if (!b || b.curba || b.anvelopa) return [...piese];
   const M = compune(matriceInstanta(inst), vechi.radacina.matrice);

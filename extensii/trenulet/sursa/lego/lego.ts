@@ -4339,15 +4339,151 @@ var Lego = (function (glob: typeof globalThis) {
   type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string };
   /** Cat de aproape de masa trebuie sa ajunga o piesa ca sa stea pe ea (mm). */
   const PE_MASA = 0.05;
+  /** Cat se poate inclina o bucata de pe masa pana se sprijina pe alt varf si tot sa stea (grade, ADR 0347, felia 3.Cg-4). */
+  const INCLINARE_MAX = 15;
+  /** Cata arie trebuie sa aiba contactul ca o piesa sa stea pe alta (mm²): o muchie sau un colt nu tin nimic. */
+  const ARIE_PE = 1;
+  /** Fetele orizontale ale unei plase duse in lume cu T, cu fata in jos (`sus` = false) sau in sus: triunghiul in planul
+   *  xy (in sens trigonometric), cota lui si cutia lui. O fata e orizontala cand normala ei e la cel mult ~0,8° de verticala
+   *  si varfurile ei sunt la cel mult un sfert din PE_MASA unul de altul pe z. Fetele vin in ordinea cotei (`laCota`). */
+  function feteOrizontale(tri: readonly Tri[], T: Transf, sus: boolean): Float64Array[] {
+    const out: Float64Array[] = [];
+    for (const t of tri) {
+      const [p, q, r] = t.map(v => aplicaTransf(T, v)) as [P3, P3, P3];
+      const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, n = Math.hypot(nx, ny, nz);
+      if (!(n > 1e-12) || (sus ? nz : -nz) < 0.9999 * n) continue;
+      const zl = Math.min(p[2], q[2], r[2]), zh = Math.max(p[2], q[2], r[2]);
+      if (zh - zl > PE_MASA / 4) continue;
+      // cu fata in jos, triunghiul se vede de sus in sens orar: intors, e in sens trigonometric
+      const [a, b] = sus ? [q, r] : [r, q];
+      out.push(Float64Array.of(p[0], p[1], a[0], a[1], b[0], b[1], (zl + zh) / 2,
+        Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1])));
+    }
+    return out.sort((a, b) => a[6]! - b[6]!);
+  }
+  /** Prima fata (in ordinea cotei, ca din `feteOrizontale`) aflata cel putin la cota z. */
+  function laCota(fete: readonly Float64Array[], z: number): number {
+    let a = 0, b = fete.length;
+    while (a < b) { const m = (a + b) >> 1; if (fete[m]![6]! < z) a = m + 1; else b = m; }
+    return a;
+  }
+  /** Partea comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric): primul taiat cu fiecare latura a celui
+   *  de-al doilea (Sutherland–Hodgman), ca poligon (x, y, x, y…; gol sau mai putin de trei varfuri: nimic comun). */
+  function poligonComun(f: Float64Array, g: Float64Array): number[] {
+    let poli: number[] = [f[0]!, f[1]!, f[2]!, f[3]!, f[4]!, f[5]!];
+    for (let k = 0; k < 3 && poli.length >= 6; k++) {
+      const ax = g[2 * k]!, ay = g[2 * k + 1]!, bx = g[(2 * k + 2) % 6]!, by = g[(2 * k + 3) % 6]!, dx = bx - ax, dy = by - ay;
+      const parte = (x: number, y: number) => dx * (y - ay) - dy * (x - ax), nou: number[] = [];
+      for (let i = 0; i < poli.length; i += 2) {
+        const px = poli[i]!, py = poli[i + 1]!, qx = poli[(i + 2) % poli.length]!, qy = poli[(i + 3) % poli.length]!;
+        const sp = parte(px, py), sq = parte(qx, qy);
+        if (sp >= 0) nou.push(px, py);
+        if ((sp >= 0) !== (sq >= 0)) { const s = sp / (sp - sq); nou.push(px + s * (qx - px), py + s * (qy - py)); }
+      }
+      poli = nou;
+    }
+    return poli;
+  }
+  /** Aria unui poligon din planul xy (x, y, x, y…), in sens trigonometric; altfel, 0. */
+  function ariePoligon(poli: readonly number[]): number {
+    let a = 0;
+    for (let i = 0; i < poli.length; i += 2) a += poli[i]! * poli[(i + 3) % poli.length]! - poli[(i + 2) % poli.length]! * poli[i + 1]!;
+    return Math.max(0, a / 2);
+  }
+  /** Aria comuna a doua triunghiuri din planul xy (amandoua in sens trigonometric). */
+  const arieComuna = (f: Float64Array, g: Float64Array) => ariePoligon(poligonComun(f, g));
+  /** Prima piesa sta pe a doua: fetele ei cu fata in jos ating fete cu fata in sus ale celeilalte (la cel mult PE_MASA pe
+   *  verticala) pe o arie de cel putin ARIE_PE. Fetele se dau gata duse in lume (`feteOrizontale`). */
+  function stePe(jos: readonly Float64Array[], sus: readonly Float64Array[]): boolean {
+    let arie = 0;
+    for (const f of jos) for (let k = laCota(sus, f[6]! - PE_MASA); k < sus.length && sus[k]![6]! <= f[6]! + PE_MASA; k++) {
+      const g = sus[k]!;
+      if (f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
+      if ((arie += arieComuna(f, g)) >= ARIE_PE) return true;
+    }
+    return false;
+  }
+  /** Sprijinul unei piese pe alta, vazut de sus: invelitoarea convexa a partilor comune (cu arie) dintre fetele ei cu fata in
+   *  jos si fetele celeilalte cu fata in sus, la cel mult PE_MASA pe verticala (x, y, x, y…, in sens trigonometric). */
+  function sprijinPe(jos: readonly Float64Array[], sus: readonly Float64Array[]): number[] {
+    const puncte: number[] = [];
+    for (const f of jos) for (let k = laCota(sus, f[6]! - PE_MASA); k < sus.length && sus[k]![6]! <= f[6]! + PE_MASA; k++) {
+      const g = sus[k]!;
+      if (f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
+      const poli = poligonComun(f, g);
+      if (ariePoligon(poli) > 0) for (const x of poli) puncte.push(x);
+    }
+    return invelitoare(puncte).flat();
+  }
+  const centrePlase = new WeakMap<readonly Tri[], { v: number; c: P3 }>();
+  /** Volumul si centrul de greutate al unei plase inchise, in sistemul ei (ADR 0347): tetraedrele din origine, cu semn (o
+   *  plasa intoarsa da acelasi centru). Corpurile care se suprapun intr-o plasa se socotesc fiecare (suprapunerile sunt mici).
+   *  Fara volum (o plasa deschisa sau plata), volumul e 0. */
+  function centruPlasa(tri: readonly Tri[]): { v: number; c: P3 } {
+    let r = centrePlase.get(tri);
+    if (r) return r;
+    let v = 0, x = 0, y = 0, z = 0;
+    for (const [p, q, s] of tri) {
+      const d = (p[0] * (q[1] * s[2] - q[2] * s[1]) - p[1] * (q[0] * s[2] - q[2] * s[0]) + p[2] * (q[0] * s[1] - q[1] * s[0])) / 6;
+      v += d; x += d * (p[0] + q[0] + s[0]) / 4; y += d * (p[1] + q[1] + s[1]) / 4; z += d * (p[2] + q[2] + s[2]) / 4;
+    }
+    r = Math.abs(v) > 1e-9 ? { v: Math.abs(v), c: [x / v, y / v, z / v] } : { v: 0, c: [0, 0, 0] };
+    centrePlase.set(tri, r);
+    return r;
+  }
+  const crucis = (o: readonly number[], a: readonly number[], b: readonly number[]) => (a[0]! - o[0]!) * (b[1]! - o[1]!) - (a[1]! - o[1]!) * (b[0]! - o[0]!);
+  /** Invelitoarea convexa a unor puncte din plan (x, y, x, y…), in sens trigonometric (lantul monoton al lui Andrew); cu
+   *  toate punctele pe o dreapta, capetele ei; cu un singur punct, el. */
+  function invelitoare(puncte: readonly number[]): [number, number][] {
+    const p: [number, number][] = [];
+    for (let i = 0; i + 1 < puncte.length; i += 2) p.push([puncte[i]!, puncte[i + 1]!]);
+    if (p.length < 2) return p;
+    p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const inv: [number, number][] = [];
+    for (const parte of [p, [...p].reverse()]) {
+      const k0 = inv.length;
+      for (const q of parte) {
+        while (inv.length >= k0 + 2 && crucis(inv[inv.length - 2]!, inv[inv.length - 1]!, q) <= 0) inv.pop();
+        inv.push(q);
+      }
+      inv.pop();
+    }
+    return inv.length ? inv : [p[0]!];
+  }
+  /** Cat iese punctul (x, y) din invelitoarea convexa a unor puncte din plan (x, y, x, y…): 0 inauntru sau pe margine,
+   *  altfel distanta pana la ea. Fara puncte, Infinity. */
+  function inafaraInvelitoare(puncte: readonly number[], x: number, y: number): number {
+    const inv = invelitoare(puncte);
+    if (!inv.length) return Infinity;
+    const dSeg = (a: [number, number], b: [number, number]) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+      return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+    };
+    if (inv.length < 3) return dSeg(inv[0]!, inv[inv.length - 1]!);
+    let inauntru = true, d = Infinity;
+    for (let i = 0; i < inv.length; i++) {
+      const a = inv[i]!, b = inv[(i + 1) % inv.length]!;
+      if (crucis(a, b, [x, y]) < 0) inauntru = false;
+      d = Math.min(d, dSeg(a, b));
+    }
+    return inauntru ? 0 : d;
+  }
   /**
-   * Verificarea modelului (ADR 0284, felia 3.Cg): pentru fiecare piesa, in ordinea listei, de care piese e prinsa
-   * (`prinsa`), in care intra (`intra`) si daca pluteste. Pluteste o piesa care nu sta jos si nu e prinsa, nici prin alte
-   * piese, de una care sta jos; „jos” e masa (z = 0) sau, cand nimic nu ajunge la ea, piesa cea mai de jos. `bucati`: cate
-   * grupuri de piese prinse intre ele are modelul. O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine
-   * minte ciocnirile judecate, dupa cheile celor doua piese si asezarea uneia fata de cealalta.
+   * Verificarea modelului (ADR 0284, felia 3.Cg; ADR 0346 §3, felia 3.Cg-2; ADR 0347, felia 3.Cg-3): pentru fiecare piesa, in ordinea listei, de
+   * care piese e prinsa (`prinsa`), in care intra (`intra`), pe care sta fara prindere (`staPe`) si daca pluteste. O piesa
+   * sta pe alta cand fata ei de jos atinge fata de sus a celeilalte pe o arie (`stePe`); se socoteste doar pentru piesele
+   * al caror grup nu sta jos (celelalte n-au nevoie de el). Pluteste o piesa care nu sta jos si nu e prinsa, nici prin alte
+   * piese, de una care sta jos, si nici nu sta, din aproape in aproape, pe una care sta jos; „jos” e masa (z = 0) sau, cand
+   * nimic nu ajunge la ea, piesa cea mai de jos. `bucati`: cate grupuri de piese prinse intre ele are modelul (o piesa care
+   * doar sta pe alta nu e legata de ea). Ar cadea (`cade`, ADR 0347) piesele unui grup care nu sta pe masa, ci doar pe alte
+   * piese, cand centrul lui de greutate, vazut de sus, iese cu mai mult de PE_MASA din invelitoarea convexa a contactelor
+   * lui; fiecare grup e judecat singur, fara ce sta pe el. O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine minte
+   * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
+   * piese), dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean }[]; bucati: number } {
-    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false }));
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean }[]; bucati: number } {
+    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
     const grup = piese.map((_, i) => i), radacina = (i: number): number => (grup[i] === i ? i : (grup[i] = radacina(grup[i]!)));
@@ -4368,7 +4504,174 @@ var Lego = (function (glob: typeof globalThis) {
     const jos = new Map<number, number>();
     cutii.forEach((c, i) => { if (c) jos.set(radacina(i), Math.min(jos.get(radacina(i)) ?? Infinity, c[0][2])); });
     const masa = Math.max(0, Math.min(...jos.values()));
-    cutii.forEach((c, i) => { if (c) out[i]!.pluteste = jos.get(radacina(i))! > masa + PE_MASA; });
+    // grupurile care stau jos; o piesa a unui grup care nu sta jos poate sta pe alta, fara prindere (ADR 0346 §3)
+    const stau = new Set([...jos].filter(([, z]) => z <= masa + PE_MASA).map(([g]) => g)), peMasa = new Set(stau);
+    // contactul tine de asezarea uneia fata de cealalta si de verticala (in sistemul primei piese)
+    const cheiePe = (i: number, j: number) => {
+      const A = piese[i]!, B = piese[j]!, rel = compuneTransf(inversTransf(A.T), B.T);
+      return A.cheie !== undefined && B.cheie !== undefined ? `${A.cheie}|${B.cheie}|${[...rel.m, ...rel.t, ...A.T.m].map(x => Math.round(x * 1e5) / 1e5 + 0).join(",")}` : null;
+    };
+    const fete = new Map<string, Float64Array[]>(), feteDe = (k: number, sus: boolean) => {
+      const c = `${k}|${sus}`;
+      let f = fete.get(c);
+      if (!f) fete.set(c, f = feteOrizontale(piese[k]!.tri, piese[k]!.T, sus));
+      return f;
+    };
+    const stePeJ = (i: number, j: number) => {
+      const cheie = memoPe ? cheiePe(i, j) : null;
+      let pe = cheie ? memoPe!.get(cheie) : undefined;
+      if (pe === undefined) { pe = stePe(feteDe(i, false), feteDe(j, true)); if (cheie) memoPe!.set(cheie, pe); }
+      return pe;
+    };
+    // cat de jos ajunge plasa piesei k dupa rotatia ei (fara mutare), tinut minte dupa piesa si rotatie
+    const rotPiesa = (k: number) => piese[k]!.T.m.map(x => Math.round(x * 1e5) / 1e5 + 0).join(",");
+    const josRotit = (k: number) => {
+      const A = piese[k]!, cheie = memoMasa && A.cheie !== undefined ? `jos|${A.cheie}|${rotPiesa(k)}` : null;
+      const tinut = cheie ? memoMasa!.get(cheie) : undefined;
+      if (tinut) return tinut[0]!;
+      let z = Infinity;
+      for (const t of A.tri) for (const v of t) z = Math.min(z, roteste(A.T.m, [v[0], v[1], v[2]])[2]);
+      if (cheie) memoMasa!.set(cheie, [z]);
+      return z;
+    };
+    // varfurile plasei piesei k care ating masa (la cel mult PE_MASA deasupra cotei `nivel`), vazute de sus: invelitoarea
+    // lor, tinuta minte fata de locul piesei (cheia ii are rotatia si inaltimea fata de cota, deci doar mutarea difera)
+    const varfuriPeMasa = (k: number, nivel: number, puncte: number[]) => {
+      const A = piese[k]!, [tx, ty, tz] = A.T.t, prag = nivel + PE_MASA - tz;
+      if (josRotit(k) > prag) return;
+      const cheie = memoMasa && A.cheie !== undefined ? `masa|${A.cheie}|${rotPiesa(k)}|${Math.round(prag * 1e5) / 1e5 + 0}` : null;
+      let sp = cheie ? memoMasa!.get(cheie) : undefined;
+      if (!sp) {
+        const p: number[] = [];
+        for (const t of A.tri) for (const v of t) {
+          const q = roteste(A.T.m, [v[0], v[1], v[2]]);
+          if (q[2] <= prag) p.push(q[0], q[1]);
+        }
+        sp = invelitoare(p).flat();
+        if (cheie) memoMasa!.set(cheie, sp);
+      }
+      sp.forEach((x, k2) => puncte.push(x + (k2 % 2 ? ty : tx)));
+    };
+    for (let i = 0; i < piese.length; i++) {
+      const ci = cutii[i];
+      if (!ci || stau.has(radacina(i))) continue;
+      for (let j = 0; j < piese.length; j++) {
+        const cj = cutii[j];
+        // pe o piesa din grupul ei, departe de ea sau in care intra nu poate sta: doua piese care intra una in alta au si
+        // fete dinauntrul plaselor (in lemn) una peste alta, care nu sunt un contact
+        if (!cj || radacina(j) === radacina(i) || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
+        if (stePeJ(i, j)) out[i]!.staPe.push(j);
+      }
+    }
+    // din aproape in aproape: un grup cu o piesa care sta pe o piesa a unui grup care sta jos sta si el jos
+    for (let schimbat = true; schimbat;) {
+      schimbat = false;
+      out.forEach((o, i) => {
+        if (cutii[i] && !stau.has(radacina(i)) && o.staPe.some(j => stau.has(radacina(j)))) { stau.add(radacina(i)); schimbat = true; }
+      });
+    }
+    cutii.forEach((c, i) => { if (c) out[i]!.pluteste = !stau.has(radacina(i)); });
+    // centrul de greutate al unui grup (al lemnului, din plase), vazut de sus
+    const membriGrup = (g: number) => piese.map((_, i) => i).filter(i => cutii[i] && radacina(i) === g);
+    const centruGrup = (membri: readonly number[]): [number, number] | null => {
+      let V = 0, X = 0, Y = 0;
+      for (const i of membri) {
+        const { v, c } = centruPlasa(piese[i]!.tri), w = aplicaTransf(piese[i]!.T, c);
+        V += v; X += v * w[0]; Y += v * w[1];
+      }
+      return V > 0 ? [X / V, Y / V] : null;
+    };
+    // sprijinul piesei i pe piesa j, pus in `puncte`, tinut minte fata de locul piesei de deasupra (cheia ii are rotatia, deci
+    // doar mutarea difera)
+    const sprijinPeJ = (i: number, j: number, puncte: number[]) => {
+      const [tx, ty] = piese[i]!.T.t, cheie = memoSprijin ? cheiePe(i, j) : null;
+      let sp = cheie ? memoSprijin!.get(cheie) : undefined;
+      if (!sp) {
+        const lume = sprijinPe(feteDe(i, false), feteDe(j, true));
+        sp = lume.map((x, k) => x - (k % 2 ? ty : tx));
+        if (cheie) memoSprijin!.set(cheie, sp);
+      }
+      sp.forEach((x, k) => puncte.push(x + (k % 2 ? ty : tx)));
+    };
+    // se aseaza (ADR 0347, felia 3.Cg-4): un grup al carui centru de greutate iese din locul pe care sta pe masa se inclina
+    // peste marginea cea mai apropiata de centru pana atinge masa cu alt varf; sta (strimb) daca ajunge asa, inclinat cu cel
+    // mult INCLINARE_MAX grade in total, la un loc care il tine; altfel se rastoarna. Fiecare pas e o rotatie a varfurilor
+    // si a centrului in jurul acelei margini; sprijinul pe alte piese ramane cel de la inceput.
+    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[]): boolean => {
+      const v: number[] = [];
+      let V = 0, C: P3 = [0, 0, 0];
+      for (const i of membri) {
+        const A = piese[i]!, { v: vol, c } = centruPlasa(A.tri), w = aplicaTransf(A.T, c);
+        V += vol; C = [C[0] + vol * w[0], C[1] + vol * w[1], C[2] + vol * w[2]];
+        for (const t of A.tri) for (const q of t) { const p = aplicaTransf(A.T, q); v.push(p[0], p[1], p[2] - nivel); }
+      }
+      if (!(V > 0)) return true;
+      C = [C[0] / V, C[1] / V, C[2] / V - nivel];
+      for (let sus: P3 = [0, 0, 1]; ;) {
+        const pe: number[] = [...pePiese];
+        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);
+        const inv = invelitoare(pe);
+        if (!inv.length) return false;
+        // punctul locului cel mai apropiat de centru: muchia peste care se inclina trece prin el, de-a curmezisul spre centru
+        let Q: [number, number] = inv[0]!, d = Infinity;
+        for (let k = 0; k < inv.length; k++) {
+          const a = inv[k]!, b = inv[(k + 1) % inv.length]!, dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+          const t = l > 0 ? Math.min(1, Math.max(0, ((C[0] - a[0]) * dx + (C[1] - a[1]) * dy) / l)) : 0, q: [number, number] = [a[0] + t * dx, a[1] + t * dy];
+          const e = Math.hypot(C[0] - q[0], C[1] - q[1]);
+          if (e < d) { d = e; Q = q; }
+        }
+        if (d <= PE_MASA || inafaraInvelitoare(pe, C[0], C[1]) <= PE_MASA) return true;
+        const ux = (C[0] - Q[0]) / d, uy = (C[1] - Q[1]) / d;
+        // unghiul cel mai mic la care un varf de partea centrului atinge masa
+        let alfa = Infinity;
+        for (let k = 0; k < v.length; k += 3) {
+          const s = (v[k]! - Q[0]) * ux + (v[k + 1]! - Q[1]) * uy;
+          if (s > 1e-9 && v[k + 2]! > PE_MASA) alfa = Math.min(alfa, Math.atan2(v[k + 2]!, s));
+        }
+        if (!(alfa < Infinity)) return false;
+        const co = Math.cos(alfa), si = Math.sin(alfa), roteste3 = (x: number, y: number, z: number): P3 => {
+          const s = (x - Q[0]) * ux + (y - Q[1]) * uy, r = s * co + z * si - s;
+          return [x + r * ux, y + r * uy, z * co - s * si];
+        };
+        // cat de inclinata e bucata fata de cum a fost pusa: verticala ei, rotita la fel
+        sus = roteste3(Q[0] + sus[0], Q[1] + sus[1], sus[2]);
+        sus = [sus[0] - Q[0], sus[1] - Q[1], sus[2]];
+        if (Math.acos(Math.min(1, sus[2])) > INCLINARE_MAX * Math.PI / 180) return false;
+        for (let k = 0; k < v.length; k += 3) { const p = roteste3(v[k]!, v[k + 1]!, v[k + 2]!); v[k] = p[0]; v[k + 1] = p[1]; v[k + 2] = p[2]; }
+        C = roteste3(C[0], C[1], C[2]);
+      }
+    };
+    // ar cadea (ADR 0347): un grup care sta jos doar prin piesele pe care sta, judecat singur: centrul lui de greutate fata
+    // de invelitoarea contactelor lui
+    for (const g of stau) {
+      if (peMasa.has(g)) continue;
+      const membri = membriGrup(g), puncte: number[] = [], c = centruGrup(membri);
+      for (const i of membri) for (const j of out[i]!.staPe) sprijinPeJ(i, j, puncte);
+      if (c && puncte.length && inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) for (const i of membri) out[i]!.cade = true;
+    }
+    // se rastoarna (ADR 0347, felia 3.Cg-4): un grup care sta pe masa, judecat singur, fara ce sta pe el: centrul lui de
+    // greutate fata de invelitoarea varfurilor plaselor lui care ating masa (o roata o atinge pe o muchie, fara nicio fata
+    // orizontala acolo); cand iese din ea, si a contactelor cu piesele pe care se mai sprijina
+    for (const g of peMasa) {
+      const membri = membriGrup(g), c = centruGrup(membri);
+      if (!c) continue;
+      // cota pe care sta: masa sau, cand cutia lui ajunge la masa, dar plasa nu, varful lui cel mai de jos
+      const nivel = Math.max(masa, Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2])));
+      const puncte: number[] = [];
+      for (const i of membri) varfuriPeMasa(i, nivel, puncte);
+      if (inafaraInvelitoare(puncte, c[0], c[1]) <= PE_MASA) continue;
+      const pePiese: number[] = [];
+      for (const i of membri) {
+        const ci = cutii[i]!;
+        for (let j = 0; j < piese.length; j++) {
+          const cj = cutii[j];
+          if (!cj || radacina(j) === g || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
+          if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese);
+        }
+      }
+      if (inafaraInvelitoare([...puncte, ...pePiese], c[0], c[1]) <= PE_MASA) continue;
+      if (!seAsaza(membri, nivel, pePiese)) for (const i of membri) out[i]!.rastoarna = true;
+    }
     return { piese: out, bucati: jos.size };
   }
 
@@ -4499,6 +4802,85 @@ var Lego = (function (glob: typeof globalThis) {
     return { ok: true, nume: curataNume(f.nume), piese, sarite: f.piese.length - piese.length };
   }
 
+  // ---------------------------------------------------------------------------------------------- construcțiile omului (ADR 0346 §4, 3.Yd)
+  // O construcție a omului, pusă printre cele gata: o copie, în formatul fișierului de mai sus, fără câmpuri. Atelierul le ține
+  // în stocarea lui; aici stau regulile: cât de multe și cât de mari pot fi și cum se citesc din stocare.
+  const SABLOANE_MAX = 24, SABLOANE_OCTETI_MAX = 2 * 1024 * 1024;
+  type Sablon = { id: string; nume: string; fisier: string };
+  /** Câte caractere au fișierele șabloanelor, împreună. */
+  const octetiSabloane = (lista: readonly Sablon[]) => lista.reduce((t, s) => t + s.fisier.length, 0);
+  /** Construcția aleasă, ca șablon nou, la capătul listei (o listă nouă: cea primită nu se schimbă): fișierul ei
+   *  (`constructieInFisier`) și primul nume liber printre ale șabloanelor. Refuzul spune de ce: fără nume, fără piese, peste
+   *  `SABLOANE_MAX` șabloane sau peste `SABLOANE_OCTETI_MAX` caractere cu toatele. */
+  function sablonNou(lista: readonly Sablon[], nume: string, piese: readonly PiesaStocata[], idNou: () => string):
+    { ok: true; lista: Sablon[]; sablon: Sablon } | { ok: false; motiv: "nume" | "gol" | "multe" | "mare" } {
+    if (!curataNume(nume)) return { ok: false, motiv: "nume" };
+    if (!piese.length) return { ok: false, motiv: "gol" };
+    if (lista.length >= SABLOANE_MAX) return { ok: false, motiv: "multe" };
+    const numeNou = numeLiber(lista.map(s => s.nume), nume), fisier = constructieInFisier(numeNou, piese);
+    if (piese.length > FISIER_PIESE_MAX || octetiSabloane(lista) + fisier.length > SABLOANE_OCTETI_MAX) return { ok: false, motiv: "mare" };
+    const ids = new Set(lista.map(s => s.id));
+    let id = idNou();
+    while (ids.has(id)) id = idNou();
+    const sablon = { id, nume: numeNou, fisier };
+    return { ok: true, lista: [...lista, sablon], sablon };
+  }
+  /** Șablonul `id`, cu alt nume (felia 3.Yd-2; o listă nouă, cu el pe același loc): numele curățat, primul liber printre ale
+   *  celorlalte șabloane (al lui însuși nu contează, deci „POD” pentru „Pod” rămâne „POD”). Id-ul și fișierul rămân: fișierul
+   *  își păstrează numele cu care a fost salvat, iar „Fă construcția” ia numele din listă. Refuzul: un nume gol (`nume`) sau
+   *  un id care nu e în listă (`lipsa`). */
+  function redenumesteSablon(lista: readonly Sablon[], id: string, nume: string):
+    { ok: true; lista: Sablon[]; sablon: Sablon } | { ok: false; motiv: "nume" | "lipsa" } {
+    if (!curataNume(nume)) return { ok: false, motiv: "nume" };
+    const k = lista.findIndex(s => s.id === id);
+    if (k < 0) return { ok: false, motiv: "lipsa" };
+    const sablon = { ...lista[k]!, nume: numeLiber(lista.filter((_, j) => j !== k).map(s => s.nume), nume) };
+    return { ok: true, lista: lista.map((s, j) => (j === k ? sablon : s)), sablon };
+  }
+  /** Șablonul `id`, cu un loc mai sus (`pas` −1) sau mai jos (+1), într-o listă nouă (felia 3.Yd-2); la capăt sau dacă nu e
+   *  în listă, `null`. */
+  function mutaSablon(lista: readonly Sablon[], id: string, pas: -1 | 1): Sablon[] | null {
+    const k = lista.findIndex(s => s.id === id), j = k + pas;
+    if (k < 0 || j < 0 || j >= lista.length) return null;
+    const out = lista.slice();
+    [out[k], out[j]] = [out[j]!, out[k]!];
+    return out;
+  }
+  /** Un fișier de construcție (ADR 0344), pus direct ca șablon nou, la capătul listei (felia 3.Cx-3): citit cu regulile lui
+   *  „Deschide un fișier…” (`constructieDinFisier`: piesele care nu se pot face rămân afară, numărate în `sarite`), apoi pus
+   *  ca la „Salvează ca șablon” (`sablonNou`), cu fișierul scris din nou din piesele citite. Numele: al fișierului; fără el,
+   *  numele fișierului fără „.json”; fără nici unul, „Construcția” (primul liber printre ale șabloanelor). Refuzul spune de
+   *  ce: un motiv al fișierului (ca la „Deschide un fișier…”), lista plină (`plin`) sau trecerea de 2 MB (`greu`). */
+  function sablonDinFisier(lista: readonly Sablon[], text: string, numeFisier: string, idNou: () => string, seFace?: (def: PiesaStocata["def"]) => boolean):
+    { ok: true; lista: Sablon[]; sablon: Sablon; sarite: number } | { ok: false; motiv: Extract<CititaFisier, { ok: false }>["motiv"] | "plin" | "greu" } {
+    const r = constructieDinFisier(text, idNou, seFace);
+    if (!r.ok) return r;
+    const nume = r.nume || curataNume(String(numeFisier).replace(/\.json\s*$/i, "")) || "Construcția";
+    const s = sablonNou(lista, nume, r.piese, idNou);
+    if (!s.ok) return { ok: false, motiv: s.motiv === "multe" ? "plin" : "greu" };
+    return { ok: true, lista: s.lista, sablon: s.sablon, sarite: r.sarite };
+  }
+  /** Șabloanele din stocare, doar cele care se pot citi: un obiect cu `fisier` text, nevid, cel mult cât un fișier de
+   *  construcție, în ordine; un id lipsă, dublat, care nu e text sau mai lung de 64 de caractere primește unul nou, iar
+   *  numele, primul liber (fără nume: „Construcția”). Cel mult `SABLOANE_MAX`, cel mult `SABLOANE_OCTETI_MAX` caractere în tot:
+   *  de la primul care nu mai încape, restul rămân afară. Fișierul nu se citește aici (un șablon dintr-o versiune mai nouă
+   *  rămâne: „Fă construcția” spune de ce nu se face). */
+  function curataSabloane(x: unknown, idNou: () => string): Sablon[] {
+    const out: Sablon[] = [], ids = new Set<string>();
+    let octeti = 0;
+    for (const s of Array.isArray(x) ? x : []) {
+      if (!s || typeof s !== "object") continue;
+      const { id, nume, fisier } = s as Record<string, unknown>;
+      if (typeof fisier !== "string" || !fisier || fisier.length > FISIER_CONSTRUCTIE_MAX) continue;
+      if (out.length >= SABLOANE_MAX || octeti + fisier.length > SABLOANE_OCTETI_MAX) break;
+      let idBun = typeof id === "string" && id && id.length <= 64 && !ids.has(id) ? id : idNou();
+      while (ids.has(idBun)) idBun = idNou();
+      ids.add(idBun); octeti += fisier.length;
+      out.push({ id: idBun, nume: numeLiber(out.map(o => o.nume), curataNume(nume) || "Construcția"), fisier });
+    }
+    return out;
+  }
+
   // ---------------------------------------------------------------------------------------------- construcțiile gata (ADR 0284, 3.Ci)
   // Cinci construcții de pornire, făcute din parametri: șasiul cu patru roți, cutia de angrenaje, brațul de macara, barca cu
   // elice și ventilatorul (ADR 0341, felia 3.Cn). Prima piesă stă pe grilă (x = y = 0, ridicată cât să atingă masa cea mai de jos piesă); celelalte sunt prinse,
@@ -4563,16 +4945,43 @@ var Lego = (function (glob: typeof globalThis) {
     };
     const stiftPlaca = (i: number, ci: number, cj: number) => prindere(i, "stift", [s * ci + s / 2 - j0, s * cj + s / 2 - j0, P.placa]);
     /** Valorile brațului de macara (3.Ci), în marginile lui, cu avertismentele: stâlpul, brațul, unghiul. */
-    const valoriMacara = () => ({
-      inalt: intregSablon(d.inalt, 2, 8, 4, avert, x => tr`Stâlpul macaralei are între 2 și 8 cărămizi: l-am făcut de ${x}.`),
+    const valoriMacara = (peSenile = false) => ({
+      // pe șenile, cu cabina rotitoare (ADR 0346, 3.Yc), brațul culcat și rotit trece peste o șenilă: cu un stâlp de 2
+      // cărămizi, fulia ar intra 8,4 mm în ea, cu 3 rămâne la 0,8 mm deasupra oricărei zale
+      inalt: peSenile && d.cabina === "rotitoare"
+        ? intregSablon(d.inalt, 3, 8, 4, avert, x => tr`Cu cabina rotitoare, stâlpul macaralei pe șenile are între 3 și 8 cărămizi, ca brațul rotit să treacă peste șenile: l-am făcut de ${x}.`)
+        : intregSablon(d.inalt, 2, 8, 4, avert, x => tr`Stâlpul macaralei are între 2 și 8 cărămizi: l-am făcut de ${x}.`),
       brat: intregSablon(d.brat, 5, 15, 9, avert, x => tr`Brațul macaralei are între 5 și 15 găuri: l-am făcut de ${x}.`),
-      unghi: intregSablon(d.unghi, 0, 80, 45, avert, x => tr`Brațul macaralei stă între 0° și 80°: l-am pus la ${x}°.`) });
+      unghi: intregSablon(d.unghi, 0, 80, 45, avert, x => tr`Brațul macaralei stă între 0° și 80°: l-am pus la ${x}°.`), cabina: cabinaMacara() });
+    /** Cabina macaralei (ADR 0346, felia 3.Yc): `null` pentru cea fixă (lipsă sau „fixa”; o valoare necunoscută rămâne fixă, cu
+     *  un avertisment), altfel rotirea plăcii turnante, în grade întregi, 0–359 (o rotire din afară se duce acolo, cu un
+     *  avertisment). Fără cabina rotitoare, „rotire” nu contează. */
+    function cabinaMacara(): number | null {
+      if (d.cabina !== undefined && d.cabina !== "fixa" && d.cabina !== "rotitoare") avert.push(tr("Cabina macaralei se alege „fixă” sau „rotitoare”: am lăsat-o fixă."));
+      if (d.cabina !== "rotitoare") return null;
+      const c = numarCerut(d.rotire), r = Number.isFinite(c) ? Math.round(c) : 0, x = ((r % 360) + 360) % 360;
+      if (Number.isFinite(c) && x !== c) avert.push(tr`Rotirea cabinei e între 0° și 359°: am pus-o la ${x}°.`);
+      return x;
+    }
     /** Brațul de macara (3.Ci; ADR 0345, comun cu macaraua pe șenile), pe știftul (ci, cj) al plăcii: stâlpul de cărămizi
      *  1 × 2, sus o cărămidă Technic 1 × 2 cu gaura de-a latul (pivotul), știftul în ea, brațul (grinda) pe știft, în vârf
      *  axul cu fulia și bucșa. Cotele: pivotul, deasupra feței de jos a plăcii; raza și vârful brațului. */
-    const bratMacara = (placa: number, ci: number, cj: number, { inalt, brat, unghi }: { inalt: number; brat: number; unghi: number }) => {
+    const bratMacara = (placa: number, ci: number, cj: number, { inalt, brat, unghi, cabina }: { inalt: number; brat: number; unghi: number; cabina: number | null },
+      [bi, bj, rand]: readonly [number, number, 0 | 1] = [ci, cj, 0]) => {
+      // cu cabina rotitoare (ADR 0346, 3.Yc), stâlpul nu stă pe știftul (ci, cj), ci pe placa turnantă de 2 × 2: baza pe
+      // știfturile (bi…bi + 1, bj…bj + 1) ale plăcii, partea de sus pe pivotul ei, rotită cu `cabina` (în jurul axei în sus a
+      // pivotului, în sens invers acelor de ceasornic, privit de sus), stâlpul pe rândul `rand` al părții de sus
+      let sub = placa, unde = stiftPlaca(placa, ci, cj), urca = 0;
+      if (cabina !== null) {
+        const bazaDef = { tip: "turnanta" } as DefPiesa, susDef = { tip: "turnanta", piesa: "sus" } as DefPiesa;
+        const baza = pune(bazaDef, "negru", { de: placa, a: stiftPlaca(placa, bi, bj), b: 0 });
+        piese[baza]!.prins!.b = prindere(baza, "locas", [s / 2 - j0, s / 2 - j0, 0]);
+        const gura = corp(susDef).prinderi.findIndex(c => c.fel === "gauraStift" && c.d[2] < 0);
+        sub = pune(susDef, "gri", { de: baza, a: corp(bazaDef).prinderi.findIndex(c => c.fel === "stiftTechnic"), b: gura, unghi: cabina });
+        unde = stiftPlaca(sub, 0, rand); urca = 2 * P.placa;
+      }
       // stâlpul: cărămizi 1 × 2, sus o cărămidă Technic 1 × 2, cu gaura de-a latul (pivotul)
-      const varf = perete(placa, stiftPlaca(placa, ci, cj), 2, inalt - 1, "galben");
+      const varf = perete(sub, unde, 2, inalt - 1, "galben");
       const stift = pune({ tip: "stiftTechnic" } as DefPiesa, "negru", { de: varf, a: guraFata(varf, 0), b: 1 });
       // brațul: grinda pe capătul de afară al știftului; nerotită, ar atârna în jos, deci se rotește cu u + 90° (spre +x)
       const grinda = pune({ tip: "grinda", celule: Array.from({ length: brat }, (_, k) => [k, 0, "r"]) } as DefPiesa, "galben", { de: stift, a: 0, b: 0, unghi: unghi + 90 });
@@ -4582,7 +4991,8 @@ var Lego = (function (glob: typeof globalThis) {
       piese[ax]!.prins!.alunec = groasa + 0.3;
       pune(fulie, "negru", { de: ax, a: 0, b: 1 });
       pune({ tip: "bucsa", lung: 0.5 } as DefPiesa, "rosu", { de: ax, a: 1, b: 1, alunec: 3 * s - 0.2 - (groasa + 0.3) - P.grinda_groasa - j0 - (s / 2 - 0.2) });
-      const pivot = P.placa + H * (inalt - 1) + h, u = unghi * Math.PI / 180;
+      const pivot = P.placa + urca + H * (inalt - 1) + h, u = unghi * Math.PI / 180;
+      if (cabina !== null) cote.rotire = cabina;
       return { pivot, raza: s * (brat - 1) * Math.cos(u), varf: pivot + s * (brat - 1) * Math.sin(u) };
     };
     let nume = "";
@@ -4675,10 +5085,23 @@ var Lego = (function (glob: typeof globalThis) {
       cote.pereti = cate + 1;
     } else if (fel === "macara") {
       nume = tr("Braț de macara");
-      const v = valoriMacara(), placa = pune({ tip: "caramida", celule: rand(4, 4), placi: 1 } as DefPiesa, "gri");
-      // pe mijlocul plăcii
-      const q = bratMacara(placa, 1, 1, v);
-      cote.pivot = q.pivot; cote.raza = q.raza; cote.varf = q.varf;
+      // placa (ADR 0347, felia 3.Cg-4): cea mai mică pe care macaraua nu se răstoarnă, cu centrul de greutate la cel puțin
+      // o jumătate de știft înăuntru. Cu cabina fixă, 4 × n, cu stâlpul pe știftul (1, 1), lungită sub braț (spre +x); cu
+      // cea rotitoare, n × n, cu placa turnantă la mijloc, iar centrul trebuie să încapă în cercul din placă (cabina se
+      // poate roti oricum, iar centrul se rotește odată cu ea)
+      const v = valoriMacara(), fixa = v.cabina === null;
+      for (let n = 4; ; n += fixa ? 1 : 2) {
+        piese.length = 0;
+        const placa = pune({ tip: "caramida", celule: fixa ? rand(n, 4) : rand(n, n), placi: 1 } as DefPiesa, "gri");
+        const q = bratMacara(placa, 1, 1, v, [n / 2 - 1, n / 2 - 1, 0]);
+        cote.pivot = q.pivot; cote.raza = q.raza; cote.varf = q.varf;
+        if (n > 4) cote.placa = n; else delete cote.placa;
+        const T = asezari();
+        let V = 0, X = 0, Y = 0;
+        piese.forEach((p, i) => { const { v: m, c } = centruPlasa(corp(p.def).tri), w = aplicaTransf(T[i]!, c); V += m; X += m * w[0]; Y += m * w[1]; });
+        const ramane = (fixa ? s * n - j0 - X / V : s * n / 2 - j0 - Math.hypot(X / V - s * n / 2, Y / V - s * n / 2)) - s / 2;
+        if (ramane >= 0 || n >= 24) break;
+      }
     } else if (fel === "ventilator") {
       // ventilatorul (ADR 0341, felia 3.Cn): trusa din 3.Cm-3, prinsă. Grinda groasă de 2k + 1 găuri pe grilă; câte un știft
       // Technic în prima și în ultima gaură; carcasa pe știfturi (urechea de la −x pe primul), deci cu axul peste gaura din
@@ -4741,7 +5164,7 @@ var Lego = (function (glob: typeof globalThis) {
       const lung = Number.isFinite(lc) ? LUNGI.reduce((a, b) => (Math.abs(b - lc) < Math.abs(a - lc) ? b : a)) : 11;
       if (Number.isFinite(lc) && lung !== lc) avert.push(tr`Șasiul macaralei pe șenile are 8, 11, 14 sau 17 știfturi lungime, ca șenilele să se închidă fără joc: l-am făcut de ${lung}.`);
       const lat = intregSablon(d.lat, 6, 10, 6, avert, x => tr`Șasiul macaralei pe șenile are între 6 și 10 știfturi lățime: l-am făcut de ${x}.`);
-      const v = valoriMacara();
+      const v = valoriMacara(true);
       const placa = pune({ tip: "caramida", celule: rand(lung, lat), placi: 1 } as DefPiesa, "gri");
       const sina = { tip: "caramidaTechnic", lung } as DefPiesa, stift0 = corp(sina).prinderi.findIndex(c => c.fel === "stift");
       const sine = [0, lat - 1].map(cj => pune(sina, "negru", { de: placa, a: prindere(placa, "locas", [s / 2 - j0, s * cj + s / 2 - j0, 0]), b: stift0 }));
@@ -4794,7 +5217,10 @@ var Lego = (function (glob: typeof globalThis) {
         let de = z0;
         for (let c = 1; c < n; c++) de = pune(zalaDef, "negru", { de, a: clema, b: bara, alunec: lant, unghi: indoire(c) });
       }
-      const q = bratMacara(placa, 1, lat - 2, v);
+      // cu cabina rotitoare, placa turnantă stă cu pivotul la trei știfturi de marginea din spate: la pinioane, șenila trece
+      // peste marginea plăcii (zala e mai lungă decât îi lasă axul), iar stâlpul rotit ajunge la 11,3 mm de pivot; la rotirea
+      // 0, stâlpul e cu un rând mai spre mijloc decât cel fix
+      const q = bratMacara(placa, 1, lat - 2, v, [1, lat - 4, 1]);
       // pe hârtie: solul, sub axe (raza bolțurilor, apoi limba zalei care intră pe pinion, înclinată cu π / z); de la axe la
       // fața de jos a plăcii, cât iese șina deasupra găurii
       const sol = R + (-SENILA.limba[0]! - SENILA.pas) * Math.sin(Math.PI / z) + SENILA.zb * Math.cos(Math.PI / z), sub = H - h;
@@ -4932,6 +5358,7 @@ var Lego = (function (glob: typeof globalThis) {
     cheieDef, pieseConstructie, timpPrint, durataPrint, curataNume, numeLiber, nrLiber,
     // construcția ca fișier (ADR 0344, 3.Cx): piesele unui model citite din stocare sau din fișier, textul fișierului și citirea lui
     curataModel, constructieInFisier, constructieDinFisier, FISIER_CONSTRUCTIE_MAX, FISIER_PIESE_MAX,
+    sablonNou, curataSabloane, redenumesteSablon, mutaSablon, sablonDinFisier, SABLOANE_MAX, SABLOANE_OCTETI_MAX,
     // construcțiile gata (ADR 0284, 3.Ci): felurile, rapoartele cutiei de angrenaje, roțile șasiului și construcția din parametri
     SABLOANE, rapoarte: Object.keys(RAPOARTE), rotiSasiu: ROTI_SASIU, constructieGata,
     rezumatPrinderi, perechiFeluri, axPentru, stiftPentru,

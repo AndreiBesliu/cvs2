@@ -1,8 +1,8 @@
 # ADR 0184 — Anvelopa vectorilor
 
 **Starea:** acceptat pe 07.12.2026, cu recomandările aplicate: owner-ul a ales „Pornește cu recomandările” la propunerea liniei
-(transmis de sesiunea principală). Întrebările de mai jos rămân deschise, cu recomandarea implementată: owner-ul le poate
-schimba oricând, fiecare cu felia ei. Linia tăierii și conversiei, ramura `wip/10.3p-legare` (din `main` `cc5ad3f`).
+(transmis de sesiunea principală). Întrebările 1–7 de mai jos sunt **hotărâte pe 12.12.2026**, cum sunt implementate: owner-ul,
+la lista întrebărilor deschise, „mergem cu recomandarile tale si la cele vechi” (transmis de sesiunea principală). Linia tăierii și conversiei, ramura `wip/10.3p-legare` (din `main` `cc5ad3f`).
 **Se face:** felia 10.6↑a (anvelopa pentru vectori), apoi 10.6↑b (textul în anvelopă, mai jos), tot cu recomandările
 aplicate. **Nu e al liniei:** 10.6↑c (anvelopa unui relief, a liniei reliefului).
 **Închide (în parte):** rândul de prag „Deformare în anvelopă (între două curbe), pentru vectori și reliefuri”
@@ -68,7 +68,9 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
 - **În browser** (`test/e2e/conversie.spec.ts`): un dreptunghi și două linii dintr-un DXF; cu două forme alese, butonul stă
   oprit; cu trei, dreptunghiul ajunge între linii (vârfurile din documentul salvat); Anulează îl pune la loc.
 
-## Întrebările (cu recomandarea implementată)
+## Întrebările (hotărâte pe 12.12.2026: rămâne ce e implementat)
+
+Owner-ul, pe 12.12.2026: „mergem cu recomandarile tale si la cele vechi”. Deci 1a, 2a, 3a, 4a.
 
 1. **Unde stă anvelopa?** a) un bloc în panoul Convertește (implementat: pornirea +0, aceeași aplicare); b) o unealtă a ei,
    cu ghidurile trase pe pânză (cere loc în bară și o felie de interfață); c) în meniul de clic dreapta.
@@ -83,7 +85,7 @@ un arc, dar întreagă. Rândul de prag îl cere în v1, pentru vectori și pent
 ## Textul în anvelopă (felia 10.6↑b, 07.12.2026)
 
 Pornită la cuvântul sesiunii principale, după recenzia lui 10.6↑a („cu recomandările tale aplicate”); întrebările de mai jos
-rămân la owner, cu recomandarea implementată.
+au rămas la owner, cu recomandarea implementată, până pe 12.12.2026.
 
 1. **Ce face:** un text ales **singur** (în afară de cele două ghiduri) și deformat cu **Deformează** rămâne **text**: blocul
    lui (ADR 0105 §4) primește câmpul `anvelopa` (ghidurile de jos și de sus, copiate, în **sistemul așezării textului**, plus
@@ -95,8 +97,10 @@ rămân la owner, cu recomandarea implementată.
    măsurat). Panoul trimite acțiunii cererea anvelopei (`ConversieCalculata.anvelopa`). Harta e una singură, comună conversiei
    și textului (`hartaGhiduri`, `conturGhid`), deci textul reașezat iese ca cel deformat întâi (la rotunjirea dublelor).
 3. **Rămâne text doar** cu blocul valid, fără curbă (ADR 0108) și fără altă anvelopă, nu o plăcuță, cu instanța neîntoarsă și
-   rădăcina fără matrice (sistemul așezării e atunci al foii, mutat). Altfel textul devine vectori, ca în 10.6↑a (blocul nu
-   se mai potrivește cu contururile). Un text în anvelopă nu stă și pe o curbă (schema o refuză).
+   rădăcina fără matrice (sistemul așezării e atunci al foii, mutat), și cu **fiecare contur deformat** (din 10.6↑b-2: un
+   contur pe care conversia l-a sărit pe tăcute, rămas neschimbat, ar fi lăsat o literă dreaptă într-un text cu anvelopă, pe
+   care reașezarea l-ar fi refuzat, cu „Aplică” oprit). Altfel textul devine vectori, ca în 10.6↑a (blocul nu se mai
+   potrivește cu contururile). Un text în anvelopă nu stă și pe o curbă (schema o refuză).
 4. **Transformările:** mutarea și rotirea instanței după deformare țin textul (ghidurile sunt în sistemul lui); scalarea
    uniformă crește și ghidurile (`blocScalat`); cea neuniformă îl face vectori (`textNeuniformPosibil`). Plăcuțele unui șablon
    cu un text în anvelopă își așază literele prin ea (refuzul nou `anvelopa`, dacă nu se poate).
@@ -104,10 +108,13 @@ rămân la owner, cu recomandarea implementată.
    versiune care nu-l știe, care taie la fel). Programul nu se schimbă: textul taie contururile, ca înainte.
 6. **Proba:** `test/unit/anvelopa.text.test.ts` (Roboto, pe hârtie: blocul, ghidurile mutate cu (−300, −300), oracolul
    independent pe contururi, pe lungime și pe X; reașezarea dă aceleași contururi la 1e-9 mm, un text nou e judecat de oracol
-   între ghidurile din bloc; întors, oglindit, ales cu altă formă sau deja în anvelopă: vectori; scalarea; schema);
+   între ghidurile din bloc; întors, oglindit, ales cu altă formă, deja în anvelopă sau cu un contur sărit (10.6↑b-2, forțat
+   în probă: recenzia n-a găsit o intrare care să-l dea): vectori; scalarea; schema);
    `test/e2e/conversie.spec.ts` („HI” între două linii, prin interfață: blocul salvat, panoul Text, Scoate din anvelopă).
 
-### Întrebările textului (cu recomandarea implementată)
+### Întrebările textului (hotărâte pe 12.12.2026: rămâne ce e implementat)
+
+Owner-ul, pe 12.12.2026: „mergem cu recomandarile tale si la cele vechi”. Deci 5a, 6a, 7a.
 
 5. **Când rămâne text?** a) doar ales singur, drept pe foaie (implementat: harta în sistemul textului e atunci harta de pe
    foaie); b) și întors (harta în sistemul textului, deci altă deformare decât cea văzută pe foaie); c) și cu alte forme alese
@@ -119,5 +126,5 @@ rămân la owner, cu recomandarea implementată.
 
 ## Se redeschide dacă
 
-- owner-ul vrea anvelopa „vie” (întrebarea 2c) sau altă ghidare (3c);
+- owner-ul cere, mai târziu, anvelopa „vie” (2c) sau altă ghidare (3c): o felie nouă, cu un ADR nou;
 - un desen real arată noduri prea multe (pragul de 12 puncte sau toleranța implicită).

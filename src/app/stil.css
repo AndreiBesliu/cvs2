@@ -1561,13 +1561,31 @@ nav button[aria-pressed='true'] {
     padding: 0 var(--sp-2);
   }
 
-  /*
-   * La fel butoanele extensiei (felia 3.Az): 36 px, cât ținta, nu 42. Extensia are atunci ~1 140 px, nu ~1 286, și încape pe
-   * un rând la 1280 px (fereastra unui ecran de 1920 px mărit la 150 %), unde „3D” ieșea din fereastră; mai îngust de atât,
-   * trece pe două rânduri.
-   */
-  .extensie button {
-    padding: 0 var(--sp-2);
+}
+
+/*
+ * Butoanele extensiei au 36 px, cât ținta, la orice lățime (felia 3.Bf; până acum, 42 px peste 95rem): iconița de 16 px
+ * avea 13 px de gol de fiecare parte. Extensia are ~1 140 px, nu ~1 286, și încape pe un rând de la 1280 px în sus (felia
+ * 3.Az); mai îngust de atât, trece pe două rânduri.
+ */
+.extensie button {
+  padding: 0 var(--sp-2);
+}
+
+/*
+ * Când extensia nu mai încape pe un rând, grupurile ei se așază pe două rânduri aproape egale, iar insula e cât ele, nu cât
+ * toată fereastra (felia 3.Bf; înainte, al doilea rând avea câteva butoane și restul gol). Pragurile: cu țintele de 36 px,
+ * un rând cere ~1 165 px; cu densitatea mare (48 px), ~1 500 px.
+ */
+@media (min-width: 40.0625rem) and (max-width: 73rem) {
+  :root:not([data-densitate='mare']) .extensie {
+    max-width: min(100% - var(--r-3), 40rem);
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 94rem) {
+  :root[data-densitate='mare'] .extensie {
+    max-width: min(100% - var(--r-3), 54rem);
   }
 }
 
@@ -3289,12 +3307,20 @@ nav button[aria-pressed='true'] {
 }
 
 /*
- * Densitatea mare (ADR 0250 §5; Atelier, la tabletă), în fereastra exportului (ADR 0290, felia 28.8↑f-1): câmpurile, bifele și
- * butoanele listei au ținta butoanelor (48 px, 56 la atingere), nu 32 și 24 px.
+ * Butoanele listei au ținta întreagă (felia 28.8↑x), cu orice densitate: lista e un `nav`, deci `nav button` le dădea cu 4 px
+ * mai puțin, iar rândurile aveau 32 px (`.dx-nav`). La atingere (44 px), pe telefonul culcat, banda doar cu numele avea rânduri
+ * de 38 px și „Automată / A mea” de 40.
+ */
+.dialog-export .dx-lista button {
+  min-height: var(--tinta);
+}
+
+/*
+ * Densitatea mare (ADR 0250 §5; Atelier, la tabletă), în fereastra exportului (ADR 0290, felia 28.8↑f-1): câmpurile și bifele
+ * au ținta butoanelor (48 px, 56 la atingere), nu 32 și 24 px.
  */
 :root[data-densitate='mare'] .dialog-export input[type='text'],
-:root[data-densitate='mare'] .dialog-export select,
-:root[data-densitate='mare'] .dialog-export .dx-lista button {
+:root[data-densitate='mare'] .dialog-export select {
   min-height: var(--tinta);
 }
 
@@ -3361,6 +3387,25 @@ nav button[aria-pressed='true'] {
 
   .dx-lista > .dx-nav-op {
     flex: 0 0 15rem;
+  }
+
+  /*
+   * Cu ordinea mea, pe bandă, mânerul, locul și săgețile stau pe un rând, lângă nume (felia 28.8↑x): una sub alta, cu ținta
+   * întreagă, coloana lor avea 119 px, iar pe telefonul culcat fișelor le rămâneau 52 px din 360. Rândul se lățește cât ele.
+   */
+  .dx-lista > .dx-nav-op:has(.trage) {
+    flex-basis: 22rem;
+  }
+
+  .dx-nav-op .ordine {
+    flex-direction: row;
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .dx-nav-op .ordine .sageti {
+    display: flex;
+    gap: 2px;
   }
 
   .dialog .dx-nav {
@@ -4987,8 +5032,10 @@ main h1 {
   min-height: var(--tinta);
 }
 
-/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele. */
-.prop-relief-analiza label {
+/* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele; suprafața, volumul și
+   greutatea (§7, felia 19.1↑j), la fel așezate. */
+.prop-relief-analiza label,
+.prop-relief-masura label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4996,7 +5043,8 @@ main h1 {
   margin-bottom: var(--sp-1);
 }
 
-.prop-relief-analiza input {
+.prop-relief-analiza input,
+.prop-relief-masura input {
   width: 6rem;
   font: inherit;
   text-align: right;

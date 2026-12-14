@@ -1,4 +1,5 @@
 import { MARGINI_SETARI, ZI_MS, type Drept, type Plan, type SetariConturi } from './conturi.ts';
+import { SPATIU_IMPLICIT_MB } from './proiecteCont.ts';
 
 /**
  * Conturile clienților (ADR 0116), partea serverului și a paginii `/admin`: documentele, setările din fila Setări, planul
@@ -12,8 +13,11 @@ export const COLECTIE_CONTURI = 'conturi';
 /** Setările conturilor (ADR 0116 §20), scrise din fila Setări a adminului și citite de server. */
 export const CALE_SETARI = { colectie: 'setari', id: 'conturi' } as const;
 
-/** Implicitele owner-ului (ADR 0116 §8, §16): 7 zile offline, tichetele rezolvate păstrate un an. */
-export const SETARI_IMPLICITE: SetariConturi = { zileOffline: 7, zilePastrareTichete: 365 };
+/**
+ * Implicitele owner-ului (ADR 0116 §8, §16; ADR 0371 §4): 7 zile offline, tichetele rezolvate păstrate un an, 500 MB pentru
+ * proiectele din cont.
+ */
+export const SETARI_IMPLICITE: SetariConturi = { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: SPATIU_IMPLICIT_MB };
 
 /** O valoare a setării `k`: întreagă, din marginile ei. */
 function inMargini(k: keyof SetariConturi, v: unknown): v is number {
@@ -28,20 +32,21 @@ export function setariDin(x: unknown): SetariConturi {
     const v = d[k];
     return inMargini(k, v) ? v : SETARI_IMPLICITE[k];
   };
-  return { zileOffline: ia('zileOffline'), zilePastrareTichete: ia('zilePastrareTichete') };
+  return { zileOffline: ia('zileOffline'), zilePastrareTichete: ia('zilePastrareTichete'), spatiuProiecteMb: ia('spatiuProiecteMb') };
 }
 
 /**
- * Setările cerute din fila Setări (ADR 0116 §20): amândouă, întregi, din marginile lor; altfel null. Spre deosebire de
- * citire, o valoare greșită nu devine implicitul: cererea se refuză.
+ * Setările cerute din fila Setări (ADR 0116 §20): toate, întregi, din marginile lor; altfel null. Spre deosebire de citire,
+ * o valoare greșită nu devine implicitul: cererea se refuză.
  */
 export function setariCerute(x: unknown): SetariConturi | null {
   if (typeof x !== 'object' || x === null) return null;
   const d = x as Record<string, unknown>;
   const zileOffline = d['zileOffline'];
   const zilePastrareTichete = d['zilePastrareTichete'];
-  return inMargini('zileOffline', zileOffline) && inMargini('zilePastrareTichete', zilePastrareTichete)
-    ? { zileOffline, zilePastrareTichete } : null;
+  const spatiuProiecteMb = d['spatiuProiecteMb'];
+  return inMargini('zileOffline', zileOffline) && inMargini('zilePastrareTichete', zilePastrareTichete) && inMargini('spatiuProiecteMb', spatiuProiecteMb)
+    ? { zileOffline, zilePastrareTichete, spatiuProiecteMb } : null;
 }
 
 /** Planurile scrise în `conturi/{uid}.plan` (ADR 0116 §7); `expirat` și `personal` se deduc. */
@@ -141,8 +146,14 @@ export function vazutDin(c: PlanDocument): PlanVazut {
 /** Cererile callable-ului `administreazaConturile`: planul unui cont (`conturi.administreaza`) și setările (owner-ul). */
 export type CerereConturi =
   | { readonly actiune: 'plan'; readonly uid: string; readonly schimbare: SchimbarePlan; readonly vazut: PlanVazut }
-  | { readonly actiune: 'setari'; readonly setari: SetariConturi };
+  | { readonly actiune: 'setari'; readonly setari: SetariConturi }
+  | { readonly actiune: 'proiecte'; readonly uid: string };
 
 /** Răspunsul unei schimbări de plan: dreptul contului, calculat din nou (ca la deschidere). */
 export type RaspunsPlan = { readonly ok: true; readonly schimbat: boolean; readonly drept: Drept };
 export type RaspunsSetari = { readonly ok: true; readonly schimbat: boolean; readonly setari: SetariConturi };
+/**
+ * Proiectele din cont ale unui cont, în fila Utilizatori (ADR 0371 §4, felia 15.C↑e-4): câte sunt (fără cele din coș),
+ * octeții folosiți și spațiul contului, în octeți. Le citește doar serverul (`sincron/proiecte` e închis clientului).
+ */
+export type RaspunsProiecteCont = { readonly ok: true; readonly proiecte: number; readonly folosit: number; readonly spatiu: number };

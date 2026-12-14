@@ -20939,3 +20939,437 @@ din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe maș
 - Găsit de placă: oracolul ocolirii nu ținea rotunjirea XY a postului pe coborârile abrupte; acum o ține (`rotunjireXY`), cu
   proba lui.
 - Otrăvurile `21.D-d.py`, 8 / 8, plus martorul. Aplicația, neschimbată.
+
+## 2026-12-10 — Sesiunea principală: unirile 195–199 (Model: Claude Opus 5.5)
+
+**Prompt:** „unește ce se poate” (ordinul în vigoare).
+**Started:** 10.12, 02:40. **Completed:** 10.12, 07:15.
+
+- **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
+  probele de fum bune.
+- Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”): „Pentru linia aranjamentelor, pornește o felie mică, pe recomandarea ta, cu cele două lucruri rămase
+deschise de la 28.1↑e: 1. pastilele Lipire și Grilă acoperă începutul riglei de sus (0–50 mm); 2. meniul de clic dreapta
+iese din zona liberă la 1280 × 720 în Atelier. Proba întâi, inclusiv cu fontul lat.” **Started:** 12.12 08:46.
+**Completed:** 12.12 10:30.
+
+- **La pornire:** `main` verde (rapidul 48469474535, completul de noapte 48826060239); `wip/28.1e-zoom` adusă la `main`
+  `5f27aaf` (înainte rapidă: ramura era unită).
+- **Reprodus:** la 1280 × 720, zona liberă a Atelierului are 650 × 355 px; foaia potrivită (scara 1,53) își lipea rigla de
+  sus sub pastile; meniul, închis în zonă (stratul pânzei e sub panouri), avea 345 px pentru 515 px de rânduri: nimic nu-l
+  acoperea, dar cerea derulare.
+- **Hotărât cu recomandarea (spus în raport, scris în ADR 0250):** foaia ocolește pastilele (pe verticală sau pe
+  orizontală, felul cu foaia mai mare), nu pastilele mutate (în colțul de jos, din stânga, ar acoperi tot foaia și rigla din
+  stânga); zoomul din colțul de jos nu se ocolește; meniul pe `body`, peste panouri, nu un meniu mai scurt.
+- **Codul:** `src/canvas/potrivire.ts` (ocolirea, pură), `Panza.tsx` (grupurile citite din pagină, repotrivirea cât vederea
+  e cea automată), `aranjament.ts` și `aranjamentAtelier.ts` (`ocolit`), `App.tsx` (`data-ocolit-potrivirea`),
+  `Editare.tsx` (meniul prin portal, în pixelii ferestrei; tastele desenului și din meniu), `rigle.css`.
+- **Probele, întâi roșii:** `potrivire.ocolite.test.ts` (6, pe hârtie; 2 cădeau înainte), `atelier.potrivire.spec.ts` (13;
+  12 cădeau înainte, iar cea a Insulelor ține vederea neschimbată). Două probe vechi aduse la contractul nou:
+  `import.spec.ts` (meniul întreg în fereastră, nu în zonă; și tasta V din meniu, prinsă de ea) și `atelier.zoom.spec.ts`
+  (meniul deschis la stânga zoomului, ca să treacă tot peste el).
+- **Treceri:** (1) clicul dreapta pe telefon cădea pe insula uneltelor, după ce prima alegere schimba ce stă peste pânză:
+  punctele se caută din nou înaintea fiecărui clic; (2) tasta V apăsată în meniu nu mai schimba unealta (meniul plecase din
+  pânză): `.meniu-context` e acum printre locurile care primesc tastele desenului; (3) completul de pe `a719795` a căzut la
+  `atelier.taiere.spec.ts:170`: tragerea pornea la (10, 10) mm, sub bara selecției de lângă cercul ales, care la scara din
+  CI ajungea peste punct (reprodus local cu ferestre de 1160–1240 px); proba pornește acum de deasupra formelor. Tot de aici,
+  un defect al feliei: observatorul pastilelor raporta la fiecare refacere (un document nou, o fereastră nouă), deci foaia se
+  potrivea din nou; acum doar o mărime nouă a pastilelor o mută (proba nouă, căzută pe codul de dinainte).
+- **Otrăvurile** (`test/otravuri/28.1f.py`, într-o clonă): 16 / 16 prinse (E10, comparația mărimilor; E03 mutată pe codul nou);
+  înainte 15 / 15 (6 unitare, 9 prin e2e); E09 de dinainte (meniul
+  deschis în pixelii pânzei) era echivalentă, fiindcă pânza stă în colțul ferestrei; înlocuită cu meniul sub aplicație.
+- **Mărimea**, față de `main` `5f27aaf` (`build-determinist.ts` pe amândouă): pornirea 116,0 → 116,4 kB, cu ușa și cu
+  Atelierul 123,0 → 123,3 / 125; totalul 1 137,1 → 1 137,3 / 1 200.
+
+## 2026-12-12 — Linia exportului: felia 28.8↑x (țintele benzii listei pe telefonul culcat) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”: „Pentru linia exportului, felia pe care o pornești: țintele de atingere de pe telefonul culcat (640 × 360)
+din fereastra „Exportă”.” **Started:** 12.12, 10:46.
+
+- Butoanele listei, cu ținta întreagă (lista e un `nav`; `nav button` scădea 4 px, rândurile aveau 32 px): 44 px la atingere.
+- Pe bandă, mânerul, locul și săgețile ordinii mele pe un rând: banda rămâne de 61 px, fișelor le rămân 127 px din 360.
+- Proba întâi, în `export.privire.spec.ts` (roșie: 38 și 40 px); otrăvurile `28.8x.py`, 4 / 4. **Completed:** 12.12, 11:35.
+
+## 2026-12-12 — Felia 3.Yc: cabina rotitoare a macaralelor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală, dat
+mai departe liniei: cele patru decizii deschise, cu recomandările liniei, și felia următoare).
+**Started:** 12.12 10:45. **Completed:** 12.12 12:10.
+
+- **ADR 0346:** pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere, „stă pe” (3.Cg-2); șablonul
+  omului, „Salvează ca șablon” (3.Yd).
+- **Cabina:** placa turnantă de 2 × 2 sub stâlp, la „Braț de macara” și la „Macara pe șenile”, cu „Rotirea cabinei (°)”;
+  pe șenile, pivotul la trei știfturi de margine și stâlpul de cel puțin 3. Fără cabină, octet cu octet ca înainte.
+- Otrăvurile `3.Yc.py`, 18 / 18; 9 ancore vechi mutate și prinse. Easy 3Draw 18.70.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia tăierii: 10.6↑b-2, un contur sărit face textul vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: owner-ul (12.12) „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, deci
+„go” la 10.6↑b-2: „întâi proba care cade, apoi reparația”.
+**Started:** 12.12, 08:50. **Completed:** 12.12, 09:40.
+
+- `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat (`conturSarit`); altfel textul rămâne vectori
+  (ADR 0184 §3, completat). Proba întâi, roșie pe codul dinainte (`anvelopa.text.test.ts`, conturul sărit forțat).
+
+## 2026-12-12 — Linia reliefului: 19.1↑j, suprafața, volumul și greutatea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: owner-ul a scris „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din ADR 0324, cu `main` adus întâi. **Started:** 12.12,
+10:46, pe `wip/19.1-relief2`, după `main` adus (`39f1e923`). **Completed:** 12.12, 11:25; fără agenți.
+
+- **Măsura, pură** (`src/relief/masura.ts`, doar + − × ÷ √): aria proiectată, aria suprafeței (triunghiurile dintre centre, pe
+  **ambele** diagonale ale fiecărui pătrat, câte un sfert pe colț), volumul piesei (deasupra planului zero, tăiat la fața plăcii),
+  lemnul scos (de la fața plăcii, pe toată grila); fața la vârf sau la planul zero al finisării, altfel al degroșării.
+- **Densitatea** (`src/model/densitati.ts`): lista din §7, potrivită cu eticheta foii după cuvinte, sau scrisă, ținută în browser
+  după material (`cncvs2.relief-densitati`). Greutatea = volumul piesei × densitatea.
+- **Workerul** (cererea `masura`) și **panoul** (blocul „Suprafața, volumul și greutatea”, sub analiză, cu alegerea relief / strat
+  vizibil, singur). Manualul, în ambele limbi.
+- **Proba:** `relief.masura.test.ts` (12, pe hârtie: placa plată, planul înclinat cu margini, o celulă ridicată, direcția,
+  valorile sub planul zero, calota, calota tăiată la față, conul, densitățile, greutatea, workerul), `relief.desen.test.ts` (+1:
+  planul zero al elementului), `relief.masura.spec.ts` (e2e). Probele reliefului din browser, 32 / 32.
+- **Otrăvurile:** `19.1j.py`, 30 / 30 (20 unitare, 10 în browser), martorul a scăpat. Ancora I22 din `19.1i.py` apărea de două
+  ori (acoperirea, în analiză și în măsură): scoasă într-o funcție comună (`acoperireStraturi`), cu aceeași linie.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
+  `39f1e923` măsurat la fel.
+
+## 2026-12-12 — Linia cotelor: ADR 0332 propus și 10.4↑z, notele operațiilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului (12.12):
+ADR 0332 cu recomandarea în față, apoi ce nu atinge documentul.
+**Started:** 12.12, 08:50.
+
+- ADR 0332 propus (găurile numărate, notele operațiilor, distanța dintre forme, alegerea cotei noi), cu cinci întrebări.
+- 10.4↑z: `noteFoaie` (pur), bifa `comportament.note`, stratul cotelor și pe o foaie fără cote cât bifa e pornită.
+- 10.4↑z-2: `gauriFoaie` (pur), bifa `comportament.gauri`; textul „4× Ø8 prin” lângă cercul cel mai de sus.
+- 10.4↑z-3: `distantaForme` (pur), Shift + clic în Măsoară, „Sub freza …”. `cote.marunte.spec.ts:41` așteaptă panoul refăcut.
+- 10.4↑z-4: bifa `comportament.alege`; cota pusă e aleasă, cu panoul ei (nu în lanț, nici în linia de bază).
+- 10.4↑z-5: notele și găurile în raportul foilor (bifa raportului); în 10.4↑z, cheile Comportamentului în ordinea implicitelor.
+
+## 2026-12-12 — Linia reliefului: 19.1↑k, fișa plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12 (aceeași cerere ca la 19.1↑j): după 19.1↑j, fișa plăcii 19, apoi pasul al doilea
+din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 11:55; fără agenți.
+
+- **Generatorul** (`test/placi/placa-19/genereaza.ts`), pe drumul aplicației: relieful de 72 × 40 din trei straturi (cupola și
+  rotunjitul din formă, planul înclinat ca operație pe strat), rolul „Relief 3D” cu marginea „trece” și planul zero la 6, câte un
+  fișier pe freză (T1 degroșarea, T2 finisarea, T1 golirea martorilor și cele trei decupări); fișierele de aur, cu amprentele în
+  fișă (`placa19.aur.test.ts`).
+- **Martorii:** A golit până la planul zero (72 × 40 × 12), C golit 1 mm. C − A e stratul de 5 mm în care stă relieful, deci
+  densitatea lui (MDF-ul e mai dens spre fețe; din A singur, densitatea ar fi greșit cu cât căutăm). Volumul reliefului tăiat, din
+  cântar, față de 3,93 cm³ ai panoului (modelul) și 4,40 ai oracolului (relieful tăiat, cu racordurile de la piciorul pereților).
+- **Găsite pe drum:** cu „trece” și podeaua cât foaia (cum o pune rolul), la colțurile dreptunghiului freza coboară până la podea,
+  prin foaie: placa pune podeaua cât planul zero, iar proba cere planul zero în jurul reliefului, până la colțuri. Pe grila
+  aliniată a judecății materialului, coloanele de pe ecuatorul bilei apăreau „tăiate” cu 5,355 mm: grila, deplasată cu 0,01 mm,
+  ca la litofanie. Pe pante, finisarea stă cu cel mult c/2 × panta deasupra modelului (câmpul conservativ): spus lângă cotă.
+- **Proba:** `placa19.test.ts` (13: straturile pe hârtie, numerele panoului, patru puncte după T1 și T2, planul înclinat și vârful
+  cupolei, volumul pieselor, jurul reliefului, nicăieri sub model, pasul pe material, coborârea, timpul), `placa19.aur.test.ts` (2).
+- **Otrăvurile:** `19.1k.py`, 13 / 13 (doc-ul plăcii și două locuri din CAM: podeaua, ieșirea liniilor cu „trece”), martorul a
+  scăpat. Pentru două, probele s-au scris înaintea rulării: C − A cerut ca 14 400 de pe hârtie (nu din constanta generatorului,
+  prin care otrava ar fi trecut) și jurul reliefului (podeaua).
+- **Mărimea:** neschimbată (nimic în aplicație).
+
+## 2026-12-12 — Felia 3.Cg-2: contactul fără prindere, „stă pe” (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 12:20. **Completed:** 12.12 14:25.
+
+- **Motorul:** o piesă care stă pe alta (fața de jos pe fața de sus, cel puțin 1 mm², fără ciocnire) nu mai plutește;
+  sprijinul din aproape în aproape; grupul rămâne al prinderilor; contactele în `memoPe`.
+- **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
+- Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
+  mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”. Pentru linia ta, asta înseamnă că faci cele trei corecturi mărunte la importul 3MF și OBJ găsite de
+recenzie, cum le-ai recomandat, cu proba întâi.”
+
+**Started:** 12.12 08:50. **Completed:** 12.12.
+
+- Un `p:path` spre partea principală ia obiectul din ea; textul refuzului 3MF pomenește unitatea; numerele doar zecimale și
+  finite (`numarZecimal`).
+- Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
+  rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Felia 3.Yd: construcțiile tale printre cele gata, „Salvează ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„3.Cg-2 și 3.Yd … Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale.
+**Started:** 12.12 14:25. **Completed:** 12.12 14:55.
+
+- **Motorul:** `sablonNou` și `curataSabloane` (cel mult 24 de șabloane, 2 MB împreună; stocarea citită cu îngăduință).
+- **Atelierul:** „Salvează ca șablon”, grupul „Ale mele” în „Felul”, „Fă construcția” și „Scoate din ale mele” (ro, en);
+  stocarea locală și în baza extensiei.
+- Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
+  `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
+
+## 2026-12-13 — Felia 28.1↑g-2: clicul dreapta din prima secundă a paginii (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑g: „Roșii: cauza, reparația.” **Started:** 13.12, 02:00.
+**Completed:** 13.12, 02:30.
+
+- **Cauza:** completul 49047095462 a căzut la trei probe ale meniului de clic dreapta. Oprirea meniului nativ de după
+  Shift + F10 pornea de la 0, iar `performance.now()` începe de la 0 la încărcare: clicul dreapta de după `page.reload()`,
+  în prima secundă, era înghițit. Reprodusă local (`import.spec.ts:541`).
+- **Reparația:** pornește de la −∞. Proba întâi (ceasul paginii ținut în prima secundă), căzută pe codul dinainte; probele
+  meniului de clic dreapta, 112 / 112 în Edge. Otrava M05, prinsă.
+
+## 2026-12-13 — Felia 28.1↑g: F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic dreapta (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a cerut pe 12.12 să pornească toate sesiunile cu recomandările lor […]
+Pornește din ideile lui 28.1↑ doar F6 prin zone și Shift+F10, adică doar tastatura […] Un singur commit raportat, cu porțile
+verzi.” **Started:** 13.12, 00:30. **Completed:** 13.12, 03:00.
+
+- **F6 / Shift + F6:** drumul în aranjament (`regiuni`; Insulele și Atelierul, fiecare cu ordinea lui), regiunile marcate cu
+  `data-f6`, „desenul” = focusul pe pagină; o zonă ascunsă, inertă sau fără butoane se sare; în Mașina, meniul și fereastra.
+  `verificaAranjament` cere orice zonă cu ceva în ea pe drum. Modulul (`src/app/regiuniF6.ts`) vine la prima apăsare.
+- **Shift + F10 și tasta Meniu:** meniul de clic dreapta în mijlocul selecției (fără ea, al zonei libere), cu focusul pe
+  primul rând activ; dintr-un câmp, dialog sau meniu, nu; meniul nativ cerut după tastă se oprește.
+- **Probele întâi:** 3 unitare, 4 e2e, căzute pe codul de dinainte; manualul în ambele limbi, cu proba lui.
+- **Mărimea:** pornirea +0,3 kB (116,8; cu ușa și cu Atelierul 123,7 / 125), totalul +1,1 kB (1 149,2 / 1 200).
+- **Otrăvurile** (`test/otravuri/28.1g.py`, într-o clonă): 20 / 20.
+
+## 2026-12-12 — Felia 28.1↑f-3: zona liberă așezată înaintea clicului dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Proba a mai căzut o dată, după raportul tău, în completul lui 3.Bc (49012904624
+[…]). […] Felia: 28.1↑f-3, proba întâi, un singur commit raportat, cu porțile verzi.” **Started:** 12.12, 20:00.
+**Completed:** 12.12, 20:40.
+
+- **Cauza:** pe telefon, la ~230 ms după o selecție nouă, zona liberă se micșorează cu ~60 px (274,6 → 214,8), cât rulează
+  animația `apare` a barei selecției. Proba măsura zona chiar după `adauga`: un punct ales pe pânză din zona veche ajungea, la
+  clic, sub bara de unelte sau sub un buton (sonda: 46 din 166 de puncte nu mai erau pe pânză după o secundă). Panoul listei,
+  deschis de la pornire, nu acoperă pânza.
+- **Proba întâi:** „aceeași zonă la alegerea punctului și la clic”, căzută determinist pe codul de dinainte.
+- **Reparația, doar în probe:** `zonaAsezata` (animațiile, apoi două măsurători egale la două cadre), folosită de
+  `clicDreaptaPePanza`, care întoarce zona. Edge 42 / 42, Chromium 42 / 42.
+- **Otrăvurile** (`test/otravuri/28.1f-3.py`, într-o clonă): 2 / 2 prinse.
+
+## 2026-12-12 — Felia 28.1↑f-2: clicul dreapta al probei meniului (doar probe) (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „o probă a lui 28.1↑f a căzut în completul stivei de deasupra (unirea 213, rularea
+48998689797, încercarea 1) […] Caut-o la rădăcină. […] Fă reparația ca felie, cu proba care cade pe codul de acum, doar în
+probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit raportat, cu porțile verzi.” **Started:** 12.12,
+17:52. **Completed:** 12.12, 19:00.
+
+- **Căderea:** `atelier.potrivire.spec.ts:120`, telefonul, cu fontul lat: meniul n-a apărut după un punct găsit „pe pânză”.
+- **Nereprodusă local:** Chromium 40 / 40 sub încărcare (12 lucrători), Edge 30 / 30 (10 lucrători), procesorul încetinit de
+  8 ori 20 / 20. Ipoteza barei selecției (ascunsă 0,3 s după o selecție nouă) infirmată: învelișul ei rămâne lovibil, deci
+  punctele de sub ea nu se iau oricum; proba scrisă pentru ea trecea și fără reparație, deci a plecat.
+- **Reparația, doar în probe:** `clicDreaptaPePanza` (toate cele patru clicuri dreapta ale fișierului): animațiile paginii
+  așteptate, punctul căutat și verificat chiar înaintea clicului, iar căderea spune cine a primit `contextmenu` (pânza, deci
+  aplicația; altceva, deci punctul). Nu e o probă care cade pe codul de acum: căderea nu s-a putut forța; următoarea, dacă
+  vine, se explică singură.
+- **Otrăvurile** (`test/otravuri/28.1f-2.py`, într-o clonă): 2 / 2 prinse, cu mesajul „contextmenu: CANVAS.panza”.
+
+## 2026-12-12 — Sesiunea principală: unirile 200–212 (Model: Claude Opus 5.5)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” și „unește ce se poate” (ordinul
+în vigoare).
+**Started:** 12.12, 08:40. **Completed:** 12.12, 18:30.
+
+- **`e9985a45`** (10.6↑b-2), **`00682dc7`** (29.A↑f-5), **`6f665275`** (28.8↑x), **`474ef53b`** (19.1↑j), **`dd801ddc`**
+  (3.Yc), **`9c982d2d`** (10.4↑z…z-5), **`2f60eaad`** (19.1↑k), **`bdedaca8`** (29.A↑f-6), **`f069c2b0`** (3.Cg-2),
+  **`a26e271e`** (29.A↑f-7), **`81b04d1b`** (20.1↑e-3), **`115f584a`** (3.Yd), **`8dcdb2a0`** (28.1↑f); pe test, probele
+  de fum bune.
+- Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Felia 3.Cg-3: „ar cădea”, stabilitatea în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
+„pornește 3.Cg-3 („ar cădea”). Scrie ADR 0347 cu alegerile tale, cu recomandarea aplicată” al sesiunii principale.
+**Started:** 12.12 17:26. **Completed:** 12.12 18:15.
+
+- **ADR 0347:** fiecare bucată judecată singură, fără ce stă pe ea; semnul galben; doar avertisment.
+- **Motorul:** centrul de greutate (din plase, după volum) față de învelitoarea contactelor; fețele sortate după cotă și
+  sprijinul ținut minte (turnul de 30: 97 ms, apoi ~8 ms).
+- **Atelierul:** semnul „ar cădea”, vălul galben, rândul piesei, rezumatul, textul de ajutor (ro, en).
+- Probele întâi (9 unitare, +2 în browser); otrăvurile `3.Cg-3.py`, 20 / 20; 15 ancore vechi mutate. Easy 3Draw 18.73.0.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑g, „Relief 3D” și pe modele (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” al owner-ului, transmis de sesiunea principală: numele rolului
+e „Relief 3D” pentru amândouă, ca felie mică, pe o ramură nouă din `main`.
+**Started:** 12.12, 19:00. **Completed:** 12.12.
+
+- `wip/20.1-rol`: rolul, nota din panou, sfatul importului, manualul; probele întâi; otrăvurile `20.1g.py` 3 / 3.
+
+## 2026-12-12 — Felia 3.Yd-2: „Redenumește” și ↑ / ↓ în „Ale mele” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, în sesiunea principală), cu „Acum: șabloanele din „Ale mele”,
+adică „Redenumește” și ordinea (↑ / ↓). E o completare a lui 3.Yd, fără ADR nou. Easy 3Draw 18.74.0.” al sesiunii
+principale.
+**Started:** 12.12 20:53. **Completed:** 12.12 21:13.
+
+- **Motorul:** `redenumesteSablon` (numele liber printre celelalte, fișierul neatins) și `mutaSablon` (un loc, `null` la
+  capăt).
+- **Atelierul:** „Redenumește” cu câmpul „Numele” (Enter, „Gata”, Escape), ↑ și ↓ oprite la capete (ro, en).
+- Probele întâi (+4 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Yd-2.py`, 23 / 23; ancora A04 din
+  `3.Yd.py`, lungită. Easy 3Draw 18.74.0; aplicația, neschimbată.
+
+## 2026-12-12 — Sesiunea principală: 3.Bf, cutiile barei, mai strânse (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi”.
+**Started:** 12.12, 19:05. **Completed:** 12.12, 19:55.
+
+- Propunerea din 30.11 (`88692e66`), refăcută peste `main`: butoanele extensiei de 36 px la orice lățime, extensia pe două
+  rânduri aproape egale, insula cât ele (40rem; 54rem cu densitatea mare; la fel în Atelier). Numele lui Lipire și Grilă din
+  bară, scoase: din 28.1↑e stau pe planșă.
+- Proba întâi, `bara.strans.spec.ts` (4, roșii pe `main`); probele barei și ale Atelierului 131 / 131; otrăvurile 5 / 5.
+
+## 2026-12-12 — Felia 3.Cx-3: „Deschide un fișier… ca șablon” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, în sesiunea principală), cu „După ea: „Deschide un fișier… ca
+șablon”. E o completare a lui ADR 0344. Easy 3Draw 18.75.0.” al sesiunii principale.
+**Started:** 12.12 21:24. **Completed:** 12.12 21:40.
+
+- **Motorul:** `sablonDinFisier` (citit ca la „Deschide un fișier…”, pus ca la „Salvează ca șablon”; numele din fișier,
+  din numele fișierului sau „Construcția”; refuzurile `plin` și `greu`).
+- **Atelierul:** „Deschide un fișier… ca șablon” în „Construcții gata”, șablonul ales, mesajele comune (ro, en).
+- Probele întâi (5 unitare, +1 în browser, pasul în engleză); otrăvurile `3.Cx-3.py`, 17 / 17; trei ancore din
+  `3.Cx.py`, mutate. Easy 3Draw 18.75.0; aplicația, neschimbată.
+
+## 2026-12-12 — Felia 15.C↑e-1: proiectele în cont, serverul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” (owner-ul; ADR 0371 acceptat cu 1a–7a, deci 15.C↑e pornește, în
+sesiunea principală). **Started:** 12.12, 20:00. **Completed:** 12.12, 21:20.
+
+- **Împărțirea:** serverul din ADR = 15.C↑e-1 (callable-ul `proiecte`: lista, urcarea și coborârea, versiunile, plafoanele) și e-2
+  (coșul din cont, curățarea de noapte). Dalele reliefurilor (câte o resursă pe dală, zeci de mii pe versiune) au dus la
+  părți grupate pe cerere, la listele versiunilor în Storage și la spațiul întors de curățarea de noapte (ADR 0371 §2).
+- **Contractul:** `shared/proiecteCont.ts`; serverul, `functions/src/proiecte/actiuni.ts`; funcția `proiecte` (App Check,
+  1 GiB, 300 s). Firestore și Storage, închise clientului (probele regulilor, extinse).
+- **Probele întâi:** 10 pe emulatoare (permis / refuzat, dus-întors pe aceiași octeți, conflictul, amprentele, plafoanele,
+  urcarea expirată, fișierele altui cont), roșii pe un ciot, apoi verzi; vecinii (regulile, frezele, tichetele, păstrarea),
+  85 / 85.
+- **Otrăvurile** (`test/otravuri/15.C-e1.py`, într-o clonă, pe emulatoare): 31 / 32; P10, practic echivalentă (o gardă de
+  cursă). Primele scăpate: D01 și V01 (verificări duble, scoase din tranzacția începerii: încheierea le judecă), D02 și L07
+  (coborârea fără cont, base64 cu un caracter străin: probe noi), U04 (plafonul răspunsului: probă nouă).
+- **Mărimea:** doar serverul; editorul și pornirea, neschimbate.
+
+## 2026-12-12 — Felia 15.C↑e-2: proiectele în cont, coșul și curățarea de noapte (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+12.12, 21:30. **Completed:** 12.12, 22:40.
+
+- **Coșul:** `sterge` (fără `cloud`), `readu` (cu `cloud`, sub plafon), `stergeDeTot` (doar din coș); un proiect din coș nu
+  se scrie și nu se numără.
+- **Curățarea de noapte:** jobul `curataProiectele` (04:30, în `JOBURI`, judecat de Diagnoza), pe conturile din
+  `curatareProiecte` cu momentul trecut; instantaneul cu `nrUrcari`, ștergerea în loturi, Storage-ul doar dinaintea
+  instantaneului, nimic când o listă de versiune lipsește.
+- **Probele:** 6 noi pe emulatoare (coșul, versiunile scoase, coșul de 30 de zile, urcările expirate, conflictul, oprirea
+  la o urcare nouă), ajutoarele comune în `functions/test/ajutor-proiecte.ts`; vecinii, 43 / 43.
+- **Otrăvurile** (`test/otravuri/15.C-e2.py`): 19 / 20; C01, practic echivalentă (filtrul interogării, dublat în tranzacție).
+
+
+## 2026-12-13 — Felia 3.Cg-4: „se răstoarnă” de pe masă (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „pornește 3.Cg-4 („se răstoarnă” pentru bucățile de pe masă, completarea lui ADR 0347; Easy 3Draw
+18.76.0), cu proba întâi și cu martorii pe care i-ai propus. […] Construcțiile gata trebuie să rămână fără avertisment.”
+(sesiunea principală, la cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+ele”).
+**Started:** 13.12, 01:32. **Completed:** 13.12, 03:25.
+
+- **Motorul:** `rastoarna` în `verificaModel`, pentru bucățile de pe masă: locul de pe masă din vârfurile care o
+  ating (`varfuriPeMasa`, `josRotit`, în `memoMasa`), cu contactele „stă pe”; așezarea (`seAsaza`): aplecată peste
+  marginea cea mai apropiată de centru până atinge masa cu alt vârf; stă dacă se oprește cu cel mult 15°.
+- **Construcțiile gata:** placa „Brațului de macara” crește cât să stea macaraua (46 din 144 de macarale încercate
+  cădeau pe 4 × 4); bărcile (cel mult 12,8°) și macaraua pe șenile (0,6 mm) stau, după așezare.
+- **Atelierul:** semnul galben, vălul, rândul, rezumatul, propoziția plăcii, textul de ajutor (ro, en).
+- Probele întâi (11 unitare noi, `buna` în cinci probe, +2 în browser); otrăvurile `3.Cg-4.py`, 26 / 26 (M03, M08 și
+  M11, prinse abia după leagănul care se înclină de două ori și piesa rotită), 20 de ancore vechi mutate și rulate din
+  nou. Easy 3Draw 18.76.0; aplicația, neschimbată.
+
+## 2026-12-13 — Felia 15.C↑e-3: proiectele în cont, fereastra „Proiectele” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+12.12, 22:15. **Completed:** 13.12, 00:05.
+
+- **Partea pură** (`src/app/proiectContCalcul.ts`): base64-ul părților, loturile urcării (cel mult 6 MiB pe cerere) și ale
+  coborârii (cel mult 1 000 de părți), asamblarea din părți, starea față de cont; scheletul `.cvs2` cu `resurseAfara`;
+  legătura cu contul în lista proiectelor (`cont`), cu judecata ei.
+- **În browser** (`src/app/proiectCont.ts`): „Salvează în cont” (scheletul și resursele lipsă din cont, peste versiunea
+  văzută) și „Adu aici” (scheletul, apoi resursele care nu sunt aici; proiectul nou, legat); cererile prin bucata contului.
+- **Fereastra**: butonul pe fiecare proiect, secțiunea „În cont”, starea pe cartonaș, întrebarea la versiunea mai nouă,
+  refuzurile pe înțeles; textele în ambele limbi; manualul, capitolul „Proiectele”.
+- **Probele:** 7 unitare; cap-coadă pe emulatoare, cu două browsere ale aceluiași cont și o imagine pe foaie; vecinii,
+  101 / 101. **Otrăvurile** (`test/otravuri/15.C-e3.py`): 20 / 20.
+
+## 2026-12-13 — Sesiunea principală: unirile 213–223 (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale si la cele vechi” (owner-ul, 12.12) și ordinul în vigoare „unește ce se poate”.
+**Started:** 12.12, 19:30. **Completed:** 13.12, 00:40.
+
+- **În `main`:** 213–216 (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc), 217–220 (20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3; `1d26b63f`, pe test,
+  proba de fum bună), 221–222 (15.C↑e-1 și e-2; `9173fe76`), 223 (15.C↑e-3), pe porțile verzi.
+- **Proba filei Azi** de pe emulatoare număra 5 joburi; cu `curataProiectele` sunt 6 (reparată în `0ee9b96f`).
+- **Recenziile** rămân datorate (limita contului API).
+
+## 2026-12-13 — Felia 15.C↑e-4: versiunile și coșul din cont, spațiul în `/admin` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 00:15. **Completed:** 13.12, 01:35.
+
+- **Fereastra „Proiectele”**: pe un proiect din cont, „Versiunile (N)” (o versiune mai veche vine ca proiect nou, nelegat)
+  și „Șterge din cont”; „Coșul contului”, cu zilele rămase, „Readu” și „Șterge de tot…”, după întrebare; un proiect legat,
+  șters de tot din cont, se salvează din nou ca versiunea 1, sub același id.
+- **`/admin`**: „Spațiul proiectelor din cont (MB)” în Setări, cu setările conturilor (validarea, auditul, istoricul);
+  salvarea lor unește câmpurile (rescria documentul și ar fi șters `zileGratie`, grația abonamentelor); în Utilizatori,
+  câte proiecte are contul ales în cont și spațiul folosit (`administreazaConturile`, acțiunea `proiecte`).
+- **Nota de confidențialitate**: proiectele din cont, spațiul și coșul de 30 de zile. Manualul, capitolul „Proiectele”.
+- **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor); pe emulatoare (setările,
+  proiectele unui cont); cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota).
+  **Otrăvurile** (`test/otravuri/15.C-e4.py`): 21 / 21.
+
+## 2026-12-13 — Felia 15.C↑e-5: proiectele în cont, telefonul (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același cuvânt al owner-ului, „mergem cu recomandarile tale si la cele vechi” (ADR 0371, 1a–7a). **Started:**
+13.12, 01:35. **Completed:** 13.12, 03:00.
+
+- **Pornirea pe telefon**: cu contul deschis și o planșă goală, fereastra „Proiectele” se deschide la proiectele din cont.
+- **Doar de citit**: pe telefon, un proiect legat de cont nu se schimbă (modul `telefon-cont`, cu mesajul lui).
+- **„Trimite la mașină”** pe cartonașul proiectului filei, pe telefon; exportul se deschide printr-o funcție comună cu
+  `executa` (care nu rulează cât e deschisă o fereastră).
+- **Probele:** 2 unitare; cap-coadă pe emulatoare, un calculator și un telefon ale aceluiași cont, cu amprenta programului
+  comparată; vecinii, 107 / 107. **Otrăvurile** (`test/otravuri/15.C-e5.py`): 10 / 10, după proba întărită
+  (E02 și E03 scăpau: Ctrl+A nu alege nimic, iar lipsa ferestrei se verifica într-o clipă; acum dreptunghiul se alege
+  din listă, iar numărul trebuie să rămână același două secunde).
+- **Reparația, după completul unirii 226:** citirea titlului filei, desprinsă de `catch` (`void`), pleca la raportor
+  fără IndexedDB (`raportor.spec.ts`); acum titlul și legătura stau într-un `Promise.all` cu `catch`. Otrăvurile
+  `15.C-e5b.py`: 2 / 2.
+
+## 2026-12-13 — Sesiunea principală: unirile 224–226 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate” și „mergem cu recomandarile tale si la cele vechi” (owner-ul, 12.12).
+**Started:** 13.12, 01:35. **Completed:** 13.12, 03:30.
+
+- **În `main`:** 224 (28.1↑f-3, linia aranjamentelor, doar probe) și 225 (15.C↑e-4; `b796b8ab`, completul stivei
+  49040898448 verde), pe test, proba de fum bună; 226 (15.C↑e-5), pe completul ei, refăcută: primul complet a căzut la
+  `raportor.spec.ts` (citirea titlului filei, desprinsă de `catch` în felie, pleca la raportor fără IndexedDB),
+  reparată pe ramura feliei, cu proba roșie întâi și otrăvurile `15.C-e5b.py` 2 / 2.
+- **Linia aranjamentelor** a primit cuvântul pentru F6 și Shift+F10 (doar tastatura), din recomandarea ei.
+- **Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB**: o felie care adaugă în pornire își face întâi loc.
+- **Recenziile** rămân datorate (limita contului API, până pe 01.01.2027 dacă owner-ul n-o ridică).
+
+## 2026-12-13 — Sesiunea principală: unirea 227 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:00. **Completed:** 13.12, 04:45.
+
+- **În `main`:** 227 (3.Cg-4, linia atelierului, Easy 3Draw 18.76.0; `d9f506cc`, completul 49053974661 verde), pe test.
+- **Linia reliefului** aduce `main` o dată pe zi, nu după fiecare unire: fiecare unire îi costa două complete rămase
+  imediat în urmă.
+
+## 2026-12-13 — Sesiunea principală: unirea 228 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 13.12, 04:45. **Completed:** 13.12, 05:15.
+
+- **În `main`:** 228 (28.1↑g și 28.1↑g-2, linia aranjamentelor; `5036d63e`, completul 49057984730 verde), cu registrul
+  unirii 227 dedesubt; pe test după publicare.
+- **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
+
