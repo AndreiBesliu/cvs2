@@ -90,8 +90,8 @@ sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**, **0347 „ar cădea” și „se răstoarnă”**,
-  **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin; un ADR nou cere întâi un
-  interval nou, de la sesiunea principală).
+  **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin). Pe 14.12, la cererea liniei,
+  sesiunea principală a dat intervalul **0410–0419** (următorul liber, 0410).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
