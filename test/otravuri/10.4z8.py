@@ -41,6 +41,6 @@ o('O02', RC, "    const p = { x: b.x + h * 0.7 + w / 2, y: b.y - h * 0.35 };", "
 
 SETURI = {
     'unit': ['test/unit/export.vectori.note.trasaturi.test.ts', 'test/unit/cote.setari.test.ts', 'test/unit/export.vectori.note.test.ts'],
-    'e2e': ['test/e2e/export.vectori.note.spec.ts'],
     'oracol': ['test/otravuri/oracol-note.ts'],
 }
+E2E = ['test/e2e/export.vectori.note.spec.ts']
