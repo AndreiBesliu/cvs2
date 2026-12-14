@@ -21250,3 +21250,13 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
 - Helvetica: ă, ș, ț și majusculele, pe codurile 128–133, cu glifele lor (AFM); sedila ca virgulă; „fără semn” a plecat.
 - PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
 - Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).
+
+## 2026-12-14 — Sesiunea principală: unirile 237–238 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 17:35.
+**Completed:** 14.12, 19:30.
+
+- **În `main`:** 237 (10.4↑z-7, diacriticele în PDF și EPS), 238 (28.1↑k și 28.1↑l), fiecare pe completul ei verde; amândouă
+  pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
+- **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
+  (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).

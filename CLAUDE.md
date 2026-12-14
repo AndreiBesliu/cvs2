@@ -3214,6 +3214,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, seara (unirile 237–238 din cloud): **10.4↑z-7, 28.1↑k și 28.1↑l unite în `main`.** **237, 10.4↑z-7**
+  (cotele, `4185a83e`, PR-ul `#209`, închis după unire; ADR 0332), unită în `932428c9`: în PDF și EPS, ă, Ă, ș, Ș, ț, Ț
+  ies exact, cu glifele Helveticii standard (`/Differences` peste WinAnsi în PDF, un vector de codare în EPS, pe codurile
+  128–133, doar când textul le folosește); ş și ţ cu sedilă se scriu ca ș și ț; â și î își păstrează codurile; nimic
+  intrat ca font; fără ele, fișierele ies octet cu octet ca înainte (otrăvurile 10 / 10). **238, 28.1↑k și 28.1↑l**
+  (aranjamentele, `4744ea2f`; ADR 0250), unită în `1e2240b8`: refuzurile barei traseului („Rotește 90°”, „Unește cu
+  freza lui”) stau în zona „mesaj”, iar unirea reușită e mesajul acțiunii, cu „Anulează”; un rând refuzat din meniul de
+  clic dreapta închide meniul, cu motivul în zonă, o singură dată (otrăvurile 3 / 3 și 1 / 2: M02, refuzul unui rând
+  fără zonă proprie, nu se poate provoca azi din browser, scris în ADR). Completele: 49348985430, 49357050903, verzi;
+  amândouă pe test, probele de fum bune. Mărimile: pornirea 116,9 kB, cu ușa și cu Atelierul **123,9 / 125**, totalul
+  1 151,2 / 1 200. **Linia cotelor s-a oprit:** din ADR 0331 și 0332 nu mai rămâne nicio felie fără schemă; §4 (v44)
+  vine după v43 al frezelor. Aranjamentele continuă cu Nodurile.
 - 14.12.2026, după-amiaza (unirile 232–236 din cloud, la „ok, continua” al owner-ului): **3.Cg-6, 28.1↑i, 20.1↑h,
   10.4↑z-6 și 28.1↑j unite în `main`.** **232, 3.Cg-6** (atelierul, `906ecfe6`; ADR 0349), unită în `38614dbe`: în
   verificarea din „Modelul”, o bucată de pe masă care se apleacă spre răsturnare se poate opri și pe o piesă vecină, în
