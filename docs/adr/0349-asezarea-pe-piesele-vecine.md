@@ -29,7 +29,8 @@ mutând piese care sunt bune unde sunt.
    căutată în unghi, întâi din grad în grad, apoi prin înjumătățire. Unghiul găsit e cu cel mult ~0,25 / r radiani peste cel
    al atingerii adevărate (r, cât de departe de margine e locul atins): la 20 mm, sub un grad. *Alternativa:* o atingere
    exactă, vârf pe față și față pe vârf (mult mai mult cod pentru o diferență sub un grad).
-4. **Oprită pe o vecină, stă doar dacă centrul cade în noul loc; altfel se răstoarnă.** Noul loc e învelitoarea vârfurilor
+4. **Oprită pe o vecină, stă doar dacă centrul cade în noul loc; altfel se răstoarnă.** *(Schimbată în 3.Cg-8, ADR 0411:
+   altfel se mai apleacă, în jurul noului sprijin.)* Noul loc e învelitoarea vârfurilor
    care ating încă masa, a contactelor „stă pe” și a locurilor în care atinge vecina (văzute de sus). Dacă centrul de greutate
    (aplecat odată cu bucata) cade în el, bucata stă; dacă nu, se răstoarnă, fără să mai caute o a doua aplecare peste o
    margine care nu mai e pe masă. *Alternativa:* aplecarea continuă în jurul noii margini (o axă care nu mai e orizontală;

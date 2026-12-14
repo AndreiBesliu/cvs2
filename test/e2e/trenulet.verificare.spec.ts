@@ -477,6 +477,28 @@ test('aplecarea bucăților de pe piese (ADR 0410, 3.Cg-7): cărămida care ar c
   expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/cade|staPe|vecin/);
 });
 
+test('a doua aplecare (ADR 0411, 3.Cg-8): placa lată de pe un stâlp atinge întâi stâlpul de sub un colț, apoi, rotită pe linia dintre ei, pe al doilea, și stă', async ({ page }) => {
+  // c: un stâlp 1 × 2, înalt de șase plăci, cu p prinsă deasupra (o placă 6 × 4, cu colțul pe el): centrul lor comun e
+  // departe de c, deci se răstoarnă. Doi stâlpi 1 × 1, cu o placă mai scunzi, neprinși: a sub marginea din față a lui p, b
+  // sub cea din spate. Aplecată, p atinge întâi a; centrul comun iese din locul nou (c și locul în care atinge a), deci se
+  // apleacă din nou, în jurul liniei dintre ele, până pe b: stă (până la 3.Cg-8, oprită pe a, se răstoarna)
+  const def = (w: number, d: number, placi: number) => ({ tip: 'caramida', celule: [...Array(w).keys()].flatMap((i) => [...Array(d).keys()].map((j) => [i, j])), placi, ...baza });
+  const bloc = (id: string, w: number, d: number, placi: number, x: number, y: number, z: number) => ({ id, def: def(w, d, placi), x, y, z, rot: 0, culoare: ALB });
+  const sus = [bloc('c', 1, 2, 6, 0, 0, 0), bloc('p', 6, 4, 1, 0, 0, 6)], a = bloc('a', 1, 1, 5, 4, 0, 0), b = bloc('b', 1, 1, 5, 3, 3, 0);
+  await deschide(page, { model: [...sus, a, b] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['', '', '', '']);
+  // martorii: cu fiecare stâlp singur, placa se răstoarnă
+  await deschide(page, { model: [...sus, a] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', '']);
+  await deschide(page, { model: [...sus, b] });
+  await modelul(page);
+  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', '']);
+  // verificarea nu se ține în model
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|vecin/);
+});
+
 test('un model ținut de dinainte se verifică la deschidere; verificarea nu se ține în model', async ({ page }) => {
   await deschide(page, { model: [caramida('a', 0, 0, 0), caramida('b', 0, 0, 0), placa('p', 9, 9, 4)] });
   await modelul(page);
