@@ -21211,3 +21211,14 @@ fără schemă, fără creșterea pornirii, un caz cu note în oracolul Python).
 - `exportaVectori` primește notele (`NoteCerute`): `entitatiNote` din raport, pe stratul cotelor; fără ele, aceiași octeți.
 - Bifa „Cu notele operațiilor (N)” în fereastra exportului, implicitul `export.cuNote` în Setări; `noteScrise`, comun raportului.
 - Helvetica: â, î cu codurile lor; ă, ș, ț fără semn, spuse lipsă. Oracolul `export2d_note.py`, cu `NOTE_COTE` în corpus.
+
+## 2026-12-14 — Sesiunea principală: unirile 232–236 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 13:10.
+**Completed:** 14.12, 17:30.
+
+- **În `main`, în stivă:** 232 (3.Cg-6), 233 (28.1↑i), 234 (20.1↑h, fișa plăcii 20), 235 (10.4↑z-6), 236 (28.1↑j), fiecare
+  pe completul ei verde; toate pe test, probele de fum bune. Unirea 233 a intrat odată cu 234, al cărei complet o cuprinde.
+- **Cotele:** prima raportare a lui z-6 avea cifrele mărimii greșite (+32 B gzip în pornire, din două bucăți noi); linia a
+  reparat, iar completul vechi al unirii a fost oprit.
+- **Recenziile** rămân oprite de limita contului API (verificat din nou: „regain access on 2027-01-01”).
