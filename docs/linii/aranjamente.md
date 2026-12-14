@@ -6,7 +6,14 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑o GATA pe `wip/28.1e-zoom` (rezultatul tăierii și al tăierii în panouri în zona „mesaj”); 28.1↑m și
+**STAREA, 14.12: 28.1↑p GATA pe `wip/28.1e-zoom` (rezultatul conversiei în zona „mesaj”); 28.1↑o GATA, la porți. Panourile
+extensiei care spuneau un rezultat sunt toate în zonă. Mânerele imaginii de pe foaie rămân cu motivul lângă imagine (acordul
+sesiunii principale). Rămâne de văzut ce alte mesaje ale uneltelor mai stau în afara zonei.**
+- **Capcane văzute în 28.1↑p:** `node scripts/build-determinist.ts` măsoară, dar nu scrie `dist/`: înaintea probelor e2e,
+  `npm run build` (altfel probele rulează pe aplicația de dinainte). Suita unitară întreagă trece de 25 de minute local:
+  o judecă CI-ul.
+
+**STAREA anterioară, 14.12: 28.1↑o GATA pe `wip/28.1e-zoom` (rezultatul tăierii și al tăierii în panouri în zona „mesaj”); 28.1↑m și
 28.1↑n GATA, la porți. Rămân: rezultatul conversiei; de judecat, mânerele imaginii de pe foaie. Validarea câmpurilor din
 panouri rămâne în panouri (decizia din ADR 0250, 28.1↑o).**
 - **Capcane văzute în 28.1↑o:** blocul panourilor stă în panoul tăierii și primește `onTaie` și `spuneRefuz` de la el; o probă

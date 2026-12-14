@@ -628,3 +628,9 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   rămâne în panouri, judecat:** validarea câmpurilor (de ce butonul e oprit, cât scrii), care trebuie să stea lângă
   câmpuri: zona se strânge la orice apăsare, deci un motiv de validare ar pleca la primul clic în câmp. Urmează rezultatul
   conversiei (același tipar). Pornirea, neschimbată.
+- **28.1↑p, 14.12: rezultatul conversiei, în zona „mesaj”** (a opta familie, al doilea panou al extensiei). Reușita
+  („Forme convertite: …”, „Forme schimbate: …”, „Forme deformate: …”) e mesajul acțiunii, cu textul ei (prin
+  `onConverteste`, în `textActiune`), cu „Anulează”; „nimic de convertit” (cu de ce au rămas formele) și refuzul calculului
+  sunt refuz. Panoul ține doar calculul și așteptarea întrebării surorilor; motivele de lângă câmpuri (toleranța, mărimea,
+  ghidurile anvelopei) rămân în panou, ca la tăiere. Cu ea, panourile extensiei care spuneau un rezultat sunt toate în zonă;
+  mânerele imaginii de pe foaie își țin motivul lângă imagine (acordul sesiunii principale). Pornirea, neschimbată.

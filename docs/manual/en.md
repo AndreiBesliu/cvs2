@@ -1770,8 +1770,8 @@ button:
   circle.
 
 The deviation is measured along the whole shape, at the nodes and along the sides, both ways. A shape stretched unevenly
-(more along one axis than the other) gets no arcs. The panel says what was done (the shapes, the curves replaced, the new
-arcs and lines, the largest deviation) and why the others stayed: how far the closest one is from a circle or a rectangle,
+(more along one axis than the other) gets no arcs. The message at the bottom, in the middle of the canvas, says what was done (the shapes, the curves replaced, the new
+arcs and lines, the largest deviation; with **Undo**) or why nothing changed: how far the closest one is from a circle or a rectangle,
 how many were open paths (only closed shapes become a circle or a rectangle). A shape placed more than once asks first: see
 [Parts placed more than once](#piese-legate). Each conversion (**Convert vectors**, from the panel) is a single undo step
 (Ctrl+Z).

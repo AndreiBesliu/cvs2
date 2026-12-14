@@ -1265,6 +1265,10 @@
       "ro": "**Felurile cotelor lângă butonul Cote** (cererea owner-ului din 09.12.2026, prin sesiunea principală: „submeniul cotelor ar trebui sa se deschida langa butonul cotelor”; ADR 0330). Felurile (Automată … Măsoară, ⚙) se pun chiar după butonul Cote, în secțiunea lui din extensie, nu pe rândul de sus după uneltele de desen; tastele și sfatul, neschimbate. Locul în secțiune, nu un panou care coboară (ar acoperi pânza). La 1280 px, extensia se rupe pe două rânduri cât e aleasă unealta; în Atelier, grupul Cote se rupe în lățimea extensiei (altfel ⚙ ieșea peste Proprietăți). Manualul, în ambele limbi. **Proba:** `cote.bara.spec.ts` (3: română, engleză, Atelier; 1280 px, fontul lat), căzută pe codul dinainte. **Otrăvurile:** `test/otravuri/10.4q.py`, 2 / 2 (Q03, practic echivalentă, scoasă). **Mărimea:** câteva zeci de octeți.",
       "en": "**The dimension types next to the Dimensions button** (the owner's request of 09.12.2026, through the main session: “the dimensions submenu should open next to the dimensions button”; ADR 0330). The types (Automatic … Measure, ⚙) are placed right after the Dimensions button, in its section of the extension, not on the top row after the drawing tools; the keys and the hint, unchanged. A place in the section, not a panel that drops down (it would cover the canvas). At 1280 px, the extension breaks onto two rows while the tool is chosen; in Atelier, the Dimensions group breaks within the extension's width (otherwise ⚙ went over Properties). The manual, in both languages. **Test:** `cote.bara.spec.ts` (3: Romanian, English, Atelier; 1280 px, the wide font), failing on the previous code. **Poisons:** `test/otravuri/10.4q.py`, 2 / 2 (Q03, practically equivalent, removed). **Size:** a few tens of bytes."
     },
+    "29045cf2e2b95663": {
+      "ro": "**Rezultatul conversiei, în zona „mesaj”** (a opta familie a mesajelor uneltelor, ADR 0250). Reușita e mesajul acțiunii, cu textul ei și „Anulează”; „nimic de convertit” și refuzul calculului sunt refuz; panoul ține doar calculul și așteptarea întrebării; validarea câmpurilor rămâne lângă câmpuri. **Proba întâi:** rezultatele din conversie.spec și surori.spec, căzute pe codul dinainte. Manualul. **Otrăvurile:** 28.1p, 4 / 4. Pornirea, neschimbată.",
+      "en": "**The conversion result, in the “message” zone** (the eighth family of tool messages, ADR 0250). Success is the action message, with its own text and “Undo”; “nothing to convert” and the calculation's refusal are refusals; the panel keeps only the calculation and the waiting for the question; field validation stays next to the fields. **Test first:** the results in conversie.spec and surori.spec, failing on the earlier code. The manual. **Poisons:** 28.1p, 4 / 4. Startup, unchanged."
+    },
     "290a403c57a4f3c2": {
       "ro": "Panoul „Abonamentul…” din editor",
       "en": "The “Subscription…” panel in the editor"
@@ -5464,6 +5468,10 @@
     "b5fdb759869a8a8a": {
       "ro": "3.Cj-4 (șurubul melc, ADR 0284)",
       "en": "3.Cj-4 (the worm screw, ADR 0284)"
+    },
+    "b6265b8a79871725": {
+      "ro": "Rezultatul conversiei, în zona „mesaj”",
+      "en": "The conversion result, in the “message” zone"
     },
     "b626a7057b287086": {
       "ro": "Tăierea și conversia vectorilor",

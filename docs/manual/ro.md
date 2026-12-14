@@ -1708,8 +1708,8 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   acela, drept pe foaie, în centrul cutiei ei. O formă găurită nu devine dreptunghi: găurirea cere un cerc.
 
 Abaterea se măsoară pe toată forma, la noduri și pe laturi, în ambele sensuri. O formă întinsă inegal (mai mult pe o axă
-decât pe cealaltă) nu primește arce. Panoul spune ce s-a făcut (formele, curbele înlocuite, arcele și liniile noi, abaterea
-cea mai mare) și de ce au rămas celelalte: cât de departe e cea mai apropiată de un cerc sau de un dreptunghi, câte erau căi
+decât pe cealaltă) nu primește arce. Mesajul de jos, în mijlocul pânzei, spune ce s-a făcut (formele, curbele înlocuite, arcele și liniile noi, abaterea
+cea mai mare; cu **Anulează**) sau de ce nu s-a schimbat nimic: cât de departe e cea mai apropiată de un cerc sau de un dreptunghi, câte erau căi
 deschise (doar formele închise devin cerc sau dreptunghi). O formă pusă de mai multe ori întreabă întâi: vezi [Piesele puse
 de mai multe ori](#piese-legate). Fiecare conversie (**Convertește vectorii**, din panou) e un singur pas de anulare
 (Ctrl+Z).
