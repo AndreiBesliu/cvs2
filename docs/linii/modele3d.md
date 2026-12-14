@@ -187,3 +187,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   `doarModele` și `export.latura.model3d` au plecat, cu nota din panou, sfatul importului și manualul.
   - **De ținut minte:** „Model 3D” rămâne numele ferestrei de import și al alegerii „Vectori / Model 3D”; doar rolul are
     numele reliefului.
+- 14.12: **20.1↑h gata pe ramura `wip/20.1-placa20`** (din `main` `7efce6bf`, la „ok, continua” al owner-ului): fișa plăcii 20,
+  cu treptele și semisfera, cotele prezise de oracol și aurul; otrăvurile 8 / 8.
+  - **De ținut minte:** o geometrie de probă se alege cu loc pentru freză: o terasă mai îngustă decât freza sau o cutie
+    strâmtă în jurul unei pante lasă lemn cu peretele păstrat. Pe pante, câmpul conservativ ține suprafața ~2 · c · panta peste
+    rețea: o probă pe flanc are limita din celulă, nu doar creasta.

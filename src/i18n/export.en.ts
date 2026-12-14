@@ -105,6 +105,7 @@ export const enExport = {
   'export.vectori.nota-eps': 'EPS has no arcs: circles and arcs come out as curves, at most 0.001 mm from them. It has no layers either: the role stays in the colour.',
   'export.vectori.foaia': 'With the sheet outline',
   'export.vectori.cote': 'With dimensions ({n})',
+  'export.vectori.note': 'With operation notes ({n})',
   'export.vectori.cote.nota': 'On the {strat} layer, with the numbers {cifre}.',
   'export.vectori.cote.nota.trasaturi': 'as strokes',
   'export.vectori.cote.nota.text': 'as text',

@@ -401,6 +401,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
         <p className="setari-nota-grup">{t('setari.cote.export.nota')}</p>
         <Bifa id={`${id}-cu-cote`} setare="export.cuCote" eticheta={t('setari.cote.export.cu-cote')} nota={t('setari.cote.export.cu-cote.nota')}
           valoare={s.export.cuCote} la={(x) => { exp({ cuCote: x }); }} />
+        <Bifa id={`${id}-cu-note`} setare="export.cuNote" eticheta={t('setari.cote.export.cu-note')} nota={t('setari.cote.export.cu-note.nota')}
+          valoare={s.export.cuNote} la={(x) => { exp({ cuNote: x }); }} />
         <CampStrat id={`${id}-strat`} eticheta={t('setari.cote.export.strat')} nota={t('setari.cote.export.strat.nota')} valoare={s.export.strat}
           la={(x) => { exp({ strat: x }); }} />
         <Rand id={`${id}-culoare-strat`} eticheta={t('setari.cote.export.culoare')} nota={t('setari.cote.export.culoare.nota')}>
