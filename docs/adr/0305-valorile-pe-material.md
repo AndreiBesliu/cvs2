@@ -206,4 +206,6 @@ un caz care duce la un export refuzat, plus trei mărunțișuri. Reparate cu pro
 - **Documentele (mărunțișul 4):** starea și §3 spun acum și g-4.
 - **Probele:** `test/unit/export.conflictT.test.ts` (cheia pe T cu turația, căzută înaintea codului) și două în
   `test/e2e/freze.material.foi.spec.ts` (piesa pe ambele foi: amândouă pe T2, al bibliotecii, apoi „T2 are două freze” și „Dă-i T1”; materialul pe rândul reliefului).
+  Otrăvurile: `test/otravuri/16.A-g5.py`, 5 / 5 prinse (cheia fără turație, fără turația lucrării, turația frezei operației
+  lăsată afară, motivul fără turație, rândurile reliefului fără material), martorul scăpat.
 
