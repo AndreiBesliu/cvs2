@@ -3,7 +3,8 @@
  * exportat (`RezumatJob`, socotit pe octeții programului): frezele în ordinea montării, operațiile în ordinea în care începe
  * tăierea lor, fiecare cu timpul ei; numele, freza și adâncimea tăiată ale unei operații le dă fereastra, după cheie. Pur, fără
  * React: componenta tipăririi (`FisaLucruTipar.tsx`) doar le scrie. Cu „Toate foile”, câte o pagină pe foaia din arhivă
- * (`paginiFisa`, ADR 0293 2b, felia 28.8↑y), fiecare cu rezumatul ei.
+ * (`paginiFisa`, ADR 0293 2b, felia 28.8↑y), fiecare cu rezumatul ei; după pagina unei foi, câte o pagină pe dopul unei
+ * incrustații de pe ea (`paginiDopuri`, felia 28.8↑z), cu semifabricatul, fișierele și frezele lui.
  */
 import type { RezumatJob } from './actiuniExportTipuri.ts';
 
@@ -64,26 +65,80 @@ export type PaginaFisa = {
   readonly fisiere: readonly { readonly nume: string; readonly amprenta: string }[];
   readonly fisa: FisaLucru | null;
   readonly motiv?: string;
+  /**
+   * O pagină de dop (felia 28.8↑z): numărul lui (de la 1, pe foaie, ca fișierul lui), incrustația pentru care e (numele
+   * rândului ei) și semifabricatul. Fără ea, pagina e a unei foi.
+   */
+  readonly dop?: { readonly numar: number; readonly pentru: string; readonly semifabricat: SemifabricatFisa };
 };
+
+/** Semifabricatul unui dop: lățimea, înălțimea și grosimea cea mai mică (exactă: placa decupată prin, cu punți). */
+export type SemifabricatFisa = { readonly latime: number; readonly inaltime: number; readonly grosimeMinima: number; readonly exacta?: true };
+
+/** Un dop, cum îl dă exportul: semifabricatul, rezumatul programului lui și fișierele lui, fiecare cu amprenta. */
+export type DopPentruFisa = {
+  readonly semifabricat: SemifabricatFisa; readonly rezumat?: RezumatJob;
+  readonly fisiere: readonly { readonly nume: string; readonly sha256: string }[];
+};
+
+/**
+ * Câte o pagină pe dop, în ordinea lor: semifabricatul, fișierele, frezele și timpul programului lui. Dopul e tot al operației
+ * incrustației (rezumatul lui are o singură operație, a rândului ei), deci tabelul operațiilor ar repeta freza locașului: pagina
+ * dopului îl lasă afară și spune incrustația în `pentru`.
+ */
+export function paginiDopuri(i: {
+  readonly operatii: ReadonlyMap<string, DateOperatieFisa>;
+  readonly dopuri: readonly DopPentruFisa[];
+  readonly numeFoaie?: string; readonly arhiva?: string;
+}): PaginaFisa[] {
+  return i.dopuri.map((d, k) => {
+    const r = d.rezumat;
+    const cheie = r?.ok ? r.peOperatie[0]?.operatie : undefined;
+    const pentru = (cheie === undefined ? undefined : i.operatii.get(cheie)?.nume) ?? cheie ?? '—';
+    const fisiere = d.fisiere.map((f) => ({ nume: f.nume, amprenta: f.sha256.slice(0, AMPRENTA_FISA) }));
+    return {
+      ...(i.numeFoaie === undefined ? {} : { numeFoaie: i.numeFoaie }), identice: [],
+      ...(i.arhiva === undefined ? {} : { arhiva: i.arhiva }), fisiere,
+      dop: { numar: k + 1, pentru, semifabricat: d.semifabricat },
+      ...(r?.ok ? { fisa: { ...fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }), operatii: [] } } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),
+    };
+  });
+}
 
 /** O foaie din arhivă, cum o dă rezultatul exportului (`FoaieExportata`); id-ul și amprentele, când le are. */
 export type FoaiePentruFisa = {
   readonly id?: string; readonly nume: string; readonly identice: readonly string[]; readonly fisiere: readonly string[];
   readonly amprente?: readonly string[]; readonly rezumat?: RezumatJob;
+  /** Dopurile foii, cu fișierele lor din arhivă (și printre `fisiere`) și amprentele lor. */
+  readonly dopuri?: readonly {
+    readonly semifabricat: SemifabricatFisa; readonly rezumat?: RezumatJob; readonly fisiere: readonly string[]; readonly amprente?: readonly string[];
+  }[];
 };
 
-/** Câte o pagină pe foaia din arhivă, în ordinea ei: frezele, operațiile și timpii rezumatului ei, fișierele ei cu amprentele lor. */
+/**
+ * Câte o pagină pe foaia din arhivă, în ordinea ei: frezele, operațiile și timpii rezumatului ei, fișierele ei cu amprentele
+ * lor; după ea, paginile dopurilor ei, cu fișierele lor (care nu mai stau pe pagina foii).
+ */
 export function paginiFisa(i: {
   readonly operatii: ReadonlyMap<string, DateOperatieFisa>;
   readonly foi: { readonly arhiva: string; readonly foi: readonly FoaiePentruFisa[] };
 }): PaginaFisa[] {
-  return i.foi.foi.map((f) => {
-    const fisiere = f.fisiere.map((nume, k) => ({ nume, amprenta: (f.amprente?.[k] ?? '').slice(0, AMPRENTA_FISA) }));
+  return i.foi.foi.flatMap((f) => {
+    const aleDopurilor = new Set((f.dopuri ?? []).flatMap((d) => d.fisiere));
+    const fisiere = f.fisiere.flatMap((nume, k) => (aleDopurilor.has(nume) ? [] : [{ nume, amprenta: (f.amprente?.[k] ?? '').slice(0, AMPRENTA_FISA) }]));
     const r = f.rezumat;
-    return {
+    const foaia: PaginaFisa = {
       ...(f.id === undefined ? {} : { idFoaie: f.id }),
       numeFoaie: f.nume, identice: f.identice, arhiva: i.foi.arhiva, fisiere,
       ...(r?.ok ? { fisa: fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }) } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),
     };
+    const dopuri = paginiDopuri({
+      operatii: i.operatii, numeFoaie: f.nume, arhiva: i.foi.arhiva,
+      dopuri: (f.dopuri ?? []).map((d) => ({
+        semifabricat: d.semifabricat, ...(d.rezumat ? { rezumat: d.rezumat } : {}),
+        fisiere: d.fisiere.map((nume, k) => ({ nume, sha256: d.amprente?.[k] ?? '' })),
+      })),
+    });
+    return [foaia, ...dopuri];
   });
 }

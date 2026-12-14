@@ -182,3 +182,57 @@ test('cu „Toate foile”, o pagină pe foaie: frezele, operațiile și timpul 
   expect(await p3.evaluate((e) => getComputedStyle(e).breakBefore)).toBe('page');
   await page.emulateMedia({ media: 'screen' });
 });
+
+/**
+ * Fișa dopurilor (ADR 0293, felia 28.8↑z): pe cercul R15, incrustația în V din panou (adâncimea 3, fierăstrăul 2); după pagina
+ * foii, pagina dopului: numărul și incrustația, semifabricatul, Z0 pe fața lui, fișierul dopului cu amprenta octeților
+ * descărcați, frezele programului lui și timpul lui; fișierul dopului nu mai stă pe pagina foii.
+ */
+test('incrustația: după pagina foii, pagina dopului, cu semifabricatul, Z0 pe fața lui, fișierul și frezele lui', async ({ page }) => {
+  test.setTimeout(90_000); // Exportul dopului în V, cu fundul plat, ia câteva secunde în plus.
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  const taierea = page.getByTestId('prop-taierea');
+  await taierea.locator('[data-camp="rol"]').selectOption('incrustatie');
+  for (const [camp, v] of [['adancime', '3'], ['inc-fierastrau', '2']] as const) {
+    const c = taierea.locator(`[data-camp="${camp}"]`);
+    await c.fill(v);
+    await c.press('Enter');
+  }
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const descarcari: Download[] = [];
+  page.on('download', (d) => { descarcari.push(d); });
+  await page.locator('[data-buton="exporta"]').click();
+  await expect(page.getByTestId('export-dopuri')).toBeVisible();
+  await expect.poll(() => descarcari.length).toBe(2);
+  const dopDescarcat = descarcari.find((d) => /dop-1/.test(d.suggestedFilename()));
+  expect(dopDescarcat).toBeTruthy();
+  const octetiDop = readFileSync((await dopDescarcat!.path())!);
+  const sha = createHash('sha256').update(octetiDop).digest('hex').slice(0, 12);
+  const sculeDop = [...new Set([...octetiDop.toString('utf8').matchAll(/\bT(\d+)\b/g)].map((m) => `T${m[1]}`))].sort();
+
+  await fara(page);
+  await page.locator('[data-buton="tipareste-fisa"]').click();
+  await expect.poll(() => tiparit(page)).toBe(1);
+  const pagini = page.locator('body > [data-fisa-lucru] [data-fisa-pagina]');
+  await expect(pagini).toHaveCount(2);
+  const [foaia, dop] = [pagini.nth(0), pagini.nth(1)];
+  // Pagina foii: fără fișierul dopului.
+  await expect(foaia.locator('[data-fisa-lucru="fisiere"]')).not.toContainText('dop-1');
+  // Pagina dopului: numărul, incrustația, semifabricatul, Z0 pe fața lui, fișierul cu amprenta lui.
+  await expect(dop).toHaveAttribute('data-fisa-dop', '1');
+  await expect(dop.locator('h1')).toContainText('Dopul 1');
+  await expect(dop.locator('[data-fisa-lucru="pentru"]')).toContainText('cerc');
+  await expect(dop.locator('[data-fisa-lucru="semifabricat"]')).toHaveText(/\d+(,\d+)? × \d+(,\d+)? mm, gros de cel puțin \d+(,\d+)? mm/);
+  await expect(dop.locator('[data-fisa-lucru="z0"]')).toContainText('fața semifabricatului');
+  await expect(dop.locator('[data-fisa-lucru="fisiere"]')).toHaveText(`${dopDescarcat!.suggestedFilename()} · ${sha}`);
+  // Frezele dopului: ale programului lui; fără tabelul operațiilor (e tot incrustația), cu timpul întreg.
+  const t = await dop.locator('[data-fisa-lucru-tabel="scule"] [data-coloana="t"]').allTextContents();
+  expect(t.length).toBeGreaterThan(0);
+  expect([...t].sort()).toEqual(sculeDop);
+  await expect(dop.locator('[data-fisa-lucru-tabel="operatii"]')).toHaveCount(0);
+  await expect(dop.locator('[data-fisa-lucru="total"]')).toContainText('Timpul estimat');
+  // Timpul e al programului dopului, nu al foii.
+  expect(await dop.locator('[data-fisa-lucru="total"]').textContent()).not.toBe(await foaia.locator('[data-fisa-lucru="total"]').textContent());
+  await expect(dop.locator('[data-fisa-lucru="desen"]')).toHaveCount(0);
+});

@@ -20,7 +20,7 @@ import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
 import { DesenColt, DesenZ0, type DesenComun } from './exportDesene.tsx';
 import { ButonMaiMult, TextScurt } from './TextScurt.tsx';
-import { fisaLucru, paginiFisa, type DateOperatieFisa, type PaginaFisa } from './fisaLucru.ts';
+import { fisaLucru, paginiDopuri, paginiFisa, type DateOperatieFisa, type DopPentruFisa, type PaginaFisa } from './fisaLucru.ts';
 import { FisaLucruTipar, type FoaieTipar, type PaginaTipar } from './FisaLucruTipar.tsx';
 import { Cartonase, Poza } from './exportPoze.tsx';
 import { FORMATE_EXPORT, type FormatExport, type FormatVectori } from './formatExport.ts';
@@ -1992,6 +1992,16 @@ export function DialogExport(
     }
     return m;
   };
+  /** Dopurile din starea exportului (câte un rând pe fișier), strânse pe dop, în ordinea lor (fișa de lucru, felia 28.8↑z). */
+  const dopuriFisa = (fisiere: NonNullable<Extract<StareExport, { ok: true }>['dopuri']>): DopPentruFisa[] => {
+    const pe = new Map<number, { semifabricat: DopPentruFisa['semifabricat']; rezumat: RezumatJob; fisiere: { nume: string; sha256: string }[] }>();
+    for (const f of fisiere) {
+      const d = pe.get(f.dop) ?? { semifabricat: { latime: f.latime, inaltime: f.inaltime, grosimeMinima: f.grosimeMinima, ...(f.exacta ? { exacta: true as const } : {}) }, rezumat: f.rezumat, fisiere: [] };
+      d.fisiere.push({ nume: f.nume, sha256: f.sha256 });
+      pe.set(f.dop, d);
+    }
+    return [...pe.entries()].sort(([a], [b]) => a - b).map(([, d]) => d);
+  };
   /** Foaia unei pagini (mărimea, desenul): fără ea (desenul n-a ieșit), pagina rămâne, fără mărime și fără desen. */
   const foaiePagina = async (id?: string): Promise<FoaieTipar | null> => {
     try {
@@ -2003,15 +2013,17 @@ export function DialogExport(
   const tipareste = async (): Promise<void> => {
     if (!stare?.ok || !stare.rezumat.ok) return;
     // Cu „Toate foile” (ADR 0293 2b, felia 28.8↑y), o pagină pe foaia din arhivă, fiecare cu rezumatul și desenul ei; altfel una,
-    // a foii exportate, cu fișierele descărcate, fiecare cu amprenta lui.
-    const pagini: readonly PaginaFisa[] = stare.foi ? paginiFisa({ operatii: dateFisa(), foi: stare.foi }) : [(() => {
+    // a foii exportate, cu fișierele descărcate, fiecare cu amprenta lui. După foaie, paginile dopurilor ei (felia 28.8↑z).
+    const operatiiFisa = dateFisa();
+    const pagini: readonly PaginaFisa[] = stare.foi ? paginiFisa({ operatii: operatiiFisa, foi: stare.foi }) : [(() => {
       const fisa = fisaLucru({
-        rezumat: stare.rezumat, operatii: dateFisa(),
+        rezumat: stare.rezumat, operatii: operatiiFisa,
         fisiere: stare.fisiere && stare.fisiere.length > 0 ? stare.fisiere : [{ nume: stare.nume ?? '', sha256: stare.sha256 }],
       });
       return { ...(foaie === undefined ? {} : { numeFoaie: foaie }), identice: [], fisiere: fisa.fisiere, fisa };
-    })()];
-    setTipar(await Promise.all(pagini.map(async (p) => ({ ...p, foaie: await foaiePagina(p.idFoaie) }))));
+    })(), ...paginiDopuri({ operatii: operatiiFisa, dopuri: dopuriFisa(stare.dopuri ?? []), ...(foaie === undefined ? {} : { numeFoaie: foaie }) })];
+    // Paginile dopurilor n-au foaie (semifabricatul lor stă în pagină), deci nici desen.
+    setTipar(await Promise.all(pagini.map(async (p) => ({ ...p, foaie: p.dop ? null : await foaiePagina(p.idFoaie) }))));
   };
   const fisaDeTiparit = tipar && stare?.ok ? (
     <FisaLucruTipar

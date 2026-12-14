@@ -21,7 +21,8 @@ o('U01', FL, "    operatii: r.peOperatie.map((p, k) => {", "    operatii: [...r.
   'operațiile în ordinea inversă tăierii')
 o('U02', FL, "    scule: r.peScula.map((s, k) => ({ nr: k + 1,", "    scule: r.peScula.map((s, k) => ({ nr: k,", 'fisa',
   'frezele numărate de la 0')
-o('U03', FL, "amprenta: f.sha256.slice(0, AMPRENTA_FISA)", "amprenta: f.sha256.slice(0, 8)", 'fisa',
+# U03, ancora lărgită pe codul lui 28.8↑z (paginile dopurilor au aceeași felie a amprentei, 14.12.2026).
+o('U03', FL, "fisiere: i.fisiere.map((f) => ({ nume: f.nume, amprenta: f.sha256.slice(0, AMPRENTA_FISA) })),", "fisiere: i.fisiere.map((f) => ({ nume: f.nume, amprenta: f.sha256.slice(0, 8) })),", 'fisa',
   'amprenta prea scurtă ca s-o compari')
 o('U04', FL, "freza: d?.freza ?? '—'", "freza: d?.freza ?? ''", 'fisa', 'o operație fără rând, cu freza goală')
 o('U05', FL, "    restul: r.restul.secunde,\n    total: r.total.secunde,", "    restul: r.restul.secunde,\n    total: r.total.secunde - r.restul.secunde,", 'fisa',

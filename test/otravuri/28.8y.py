@@ -26,7 +26,8 @@ o('Y03', FL, "      numeFoaie: f.nume, identice: f.identice,", "      numeFoaie:
   'foile identice uitate: pagina pare a unei singure foi')
 o('Y04', FL, "...(r?.ok ? { fisa: fisaLucru(", "...(r?.ok && false ? { fisa: fisaLucru(", 'fisa',
   'nicio pagină cu tabele, deși timpul e socotit')
-o('Y05', FL, "{ fisa: null, ...(r ? { motiv: r.motiv } : {}) }", "{ fisa: null }", 'fisa',
+# Y05, ancora lărgită pe codul lui 28.8↑z (paginile dopurilor au aceeași ramură fără timp).
+o('Y05', FL, "...(r?.ok ? { fisa: fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }) } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),", "...(r?.ok ? { fisa: fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }) } : { fisa: null }),", 'fisa',
   'foaia fără timp, fără motivul ei')
 o('Y06', FL, "      ...(f.id === undefined ? {} : { idFoaie: f.id }),\n", '', 'fisa',
   'pagina fără id-ul foii: desenul ar fi al foii active')
@@ -35,12 +36,13 @@ o('C01', AC, "      id: doc.foi[prim.k]?.id ?? '',", "      id: doc.foi[facute[g
   'id-ul ultimei foi identice, nu al primei')
 o('C02', AC, "      deAmprentat.push([intrare.nume, x.octeti]);", "      deAmprentat.push([intrare.nume, new TextEncoder().encode(faraComentarii(x.text))]);", 'foi',
   'amprenta programului fără comentarii, nu a fișierului din arhivă')
-o('C03', AC, "amprente: f.fisiere.map((n) => amprenta.get(n) ?? '')", "amprente: [...f.fisiere].reverse().map((n) => amprenta.get(n) ?? '')", 'foi',
+# C03 și E02, ancorele mutate pe codul lui 28.8↑z (dopurile, 14.12.2026).
+o('C03', AC, "    ...f, amprente: amprenteDin(f.fisiere),", "    ...f, amprente: amprenteDin([...f.fisiere].reverse()),", 'foi',
   'amprentele foii în ordinea inversă a fișierelor')
 # Fereastra și tipărirea.
 o('E01', DE, "    const pagini: readonly PaginaFisa[] = stare.foi ? paginiFisa(", "    const pagini: readonly PaginaFisa[] = stare.foi && false ? paginiFisa(", 'e2e',
   'cu „Toate foile”, o singură pagină, ca înainte')
-o('E02', DE, "foaie: await foaiePagina(p.idFoaie)", "foaie: await foaiePagina()", 'e2e', 'fiecare pagină cu desenul foii active')
+o('E02', DE, "foaie: p.dop ? null : await foaiePagina(p.idFoaie)", "foaie: p.dop ? null : await foaiePagina()", 'e2e', 'fiecare pagină cu desenul foii active')
 o('E03', EC, "foaieTipar(id === undefined ? doc : doarFoaia(toate, id))", "foaieTipar(doc)", 'e2e',
   'desenul paginii al foii active, oricare ar fi foaia')
 o('E04', FT, "{p.arhiva && <p data-fisa-lucru=\"arhiva\">", "{false && <p data-fisa-lucru=\"arhiva\">", 'e2e',

@@ -203,14 +203,24 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       return intrare.nume;
     });
     const identice = g.slice(1).flatMap((j) => facute[j]?.nume ?? []);
+    // Dopurile foii (fișa de lucru, felia 28.8↑z): fișierele lor stau în `fisiere` după ale foii, în ordinea dopurilor.
+    let dupa = prim.r.fisiere.length;
+    const dopuri = prim.r.dopuri.map((d) => {
+      const ale = fisiere.slice(dupa, dupa + d.fisiere.length);
+      dupa += d.fisiere.length;
+      return { semifabricat: d.semifabricat, rezumat: d.rezumat, fisiere: ale };
+    });
     return [{
       nume: prim.nume, identice, fisiere, secunde: prim.r.rezumat.ok ? prim.r.rezumat.total.secunde : null, rezumat: prim.r.rezumat,
-      id: doc.foi[prim.k]?.id ?? '',
+      id: doc.foi[prim.k]?.id ?? '', dopuri,
       ...(activa ? { activa: true as const } : {}),
     }];
   });
   const amprenta = new Map(await Promise.all(deAmprentat.map(async ([nume, octeti]) => [nume, await sha256Hex(octeti)] as const)));
-  const foi = foiFaraAmprente.map((f) => ({ ...f, amprente: f.fisiere.map((n) => amprenta.get(n) ?? '') }));
+  const amprenteDin = (nume: readonly string[]): string[] => nume.map((n) => amprenta.get(n) ?? '');
+  const foi = foiFaraAmprente.map((f) => ({
+    ...f, amprente: amprenteDin(f.fisiere), dopuri: f.dopuri.map((d) => ({ ...d, amprente: amprenteDin(d.fisiere) })),
+  }));
   const z = scrieZip(intrari);
   if (!z.ok) return { ok: false, motiv: z.motiv };
   const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier);

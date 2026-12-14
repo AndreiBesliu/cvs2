@@ -1,7 +1,8 @@
 /**
  * Fișa de lucru, tipărită (ADR 0293, feliile 28.8↑u și 28.8↑y). Stă direct sub `body` (un portal), ca tipărirea s-o ia singură:
  * pe ecran nu se vede (`.fisa-lucru-tipar`, în `stil.css`), iar la tipar se vede doar ea. Are o pagină pe foaie (cu „Toate
- * foile”, câte una pe foaia din arhivă; altfel una, a foii exportate), fiecare începută pe o foaie de hârtie nouă. La montare
+ * foile”, câte una pe foaia din arhivă; altfel una, a foii exportate), apoi câte una pe dopul unei incrustații (felia 28.8↑z),
+ * fiecare începută pe o foaie de hârtie nouă. La montare
  * așteaptă desenele foilor, cheamă tipărirea browserului și pleacă după ea (`afterprint`, prin `onGata`). Rândurile le dau
  * `fisaLucru` și `paginiFisa` (pure); aici doar se scriu.
  */
@@ -47,18 +48,33 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
   const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 2, useGrouping: false });
   const data = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
   const timp = (s: number): string => durata(s, limba);
-  const titlu = (p: PaginaTipar): string => !p.numeFoaie ? '' : ` · ${p.identice.length > 0
+  const foaiaTitlului = (p: PaginaTipar): string => !p.numeFoaie ? '' : ` · ${p.identice.length > 0
     ? t('export.foi.identice', { foaie: p.numeFoaie, n: p.identice.length + 1, alte: p.identice.join(', ') })
     : p.numeFoaie}`;
+  const titlu = (p: PaginaTipar): string => `${foaiaTitlului(p)}${p.dop ? ` · ${t('export.fisa-lucru.dopul', { n: p.dop.numar })}` : ''}`;
   return createPortal(
     <div className="fisa-lucru-tipar" data-fisa-lucru="" ref={radacina}>
       {pagini.map((p, k) => (
-        <section key={p.idFoaie ?? k} className="fisa-lucru-pagina" data-fisa-pagina={k} aria-labelledby={`fisa-lucru-titlu-${k}`}>
+        <section key={`${p.idFoaie ?? ''}/${p.dop?.numar ?? 0}/${k}`} className="fisa-lucru-pagina" data-fisa-pagina={k}
+          {...(p.dop ? { 'data-fisa-dop': p.dop.numar } : {})} aria-labelledby={`fisa-lucru-titlu-${k}`}>
           <h1 id={`fisa-lucru-titlu-${k}`}>{t('export.fisa-lucru.antet')}{titlu(p)}</h1>
           <p className="fisa-lucru-data">{t('export.fisa-lucru.data', { data })}</p>
           <div className="fisa-lucru-sus">
             <div className="fisa-lucru-date">
-              {p.foaie && (
+              {p.dop && (
+                <>
+                  <p data-fisa-lucru="pentru">{t('export.fisa-lucru.pentru', { nume: p.dop.pentru })}</p>
+                  <p>
+                    <strong>{t('export.fisa-lucru.semifabricat')}:</strong>{' '}
+                    <span data-fisa-lucru="semifabricat">
+                      {t(p.dop.semifabricat.exacta ? 'export.fisa-lucru.semifabricat.exact' : 'export.fisa-lucru.semifabricat.marime', {
+                        latime: n.format(p.dop.semifabricat.latime), inaltime: n.format(p.dop.semifabricat.inaltime), grosime: n.format(p.dop.semifabricat.grosimeMinima),
+                      })}
+                    </span>
+                  </p>
+                </>
+              )}
+              {p.foaie && !p.dop && (
                 <p>
                   <strong>{t('export.fisa-lucru.foaia')}:</strong>{' '}
                   <span data-fisa-lucru="foaia">
@@ -68,7 +84,8 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                 </p>
               )}
               <p data-fisa-lucru="origine">{origine}</p>
-              <p data-fisa-lucru="z0">{z0}</p>
+              {/* Dopul se taie mereu cu Z0 pe fața semifabricatului lui (ADR 0170 §3), oricare ar fi Z0 al foii. */}
+              <p data-fisa-lucru="z0">{p.dop ? t('export.fisa-lucru.dop.z0') : z0}</p>
               {zSigur !== null && <p data-fisa-lucru="z-sigur">{t('export.fisa-lucru.z-sigur', { mm: n.format(zSigur) })}</p>}
               <p data-fisa-lucru="masina">{masina}</p>
               <h2>{t('export.fisa-lucru.fisiere')}</h2>
@@ -95,8 +112,8 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                   ))}
                 </tbody>
               </table>
-              <h2>{t('export.fisa-lucru.operatii')}</h2>
-              <table data-fisa-lucru-tabel="operatii">
+              {p.fisa.operatii.length > 0 && <h2>{t('export.fisa-lucru.operatii')}</h2>}
+              {p.fisa.operatii.length > 0 && <table data-fisa-lucru-tabel="operatii">
                 <thead><tr>
                   <th>{t('export.fisa-lucru.col.nr')}</th><th>{t('export.fisa-lucru.col.operatia')}</th><th>{t('export.fisa-lucru.col.freza')}</th>
                   <th>{t('export.fisa-lucru.col.adancime')}</th><th>{t('export.fisa-lucru.col.timp')}</th>
@@ -111,7 +128,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                   ))}
                   <tr><td /><td>{t('export.fisa-lucru.restul')}</td><td /><td /><td>{timp(p.fisa.restul)}</td></tr>
                 </tbody>
-              </table>
+              </table>}
               <p data-fisa-lucru="total"><strong>{t('export.rezumat.timp', { timp: timp(p.fisa.total) })}</strong></p>
               {p.fisa.opriri > 0 && <p>{t('export.rezumat.opriri', { n: p.fisa.opriri })}</p>}
             </>
