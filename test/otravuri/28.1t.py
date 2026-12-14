@@ -25,3 +25,5 @@ o('T04', ED, "            {ghidaje.length > 0 ? (\n              <button type=\"
   'butonul apare și fără ghidaje')
 o('T05', ED, "  const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie)",
   "  const tinte = useMemo(() => tinteFoaie(doc, alese, true, indexFoaie)", 'e2e', 'formele se lipesc de ghidajele ascunse')
+o('T06', ED, "  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), !ghidajeAscunsePe, indexFoaie)",
+  "  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), true, indexFoaie)", 'e2e', 'desenul se lipește de ghidajele ascunse')
