@@ -21449,3 +21449,7 @@ aceeași felie sau scrise ca „rămase” în ADR. Fă-le odată cu aducerea lu
 - Probele întâi (`felii.urechi.test.ts`, `culoarFelie.test.ts`), fiecare văzută căzând pe codul de dinainte; placa 21,
   octet cu octet. Otrăvurile `21.C-f.py`: 17 / 17, plus martorul (H07, golurile insulei urechii luate drept altă insulă,
   scăpată întâi, prinsă de proba nouă a inelului subțire); ancorele lui `21.C-e.py` (E08, E09), mutate.
+- **21.D↑b-2** (a doua jumătate a recenziei, ocolirea, ADR 0395: nimic important, două mărunțișuri): garda coborârii
+  nejudecate după un capăt ridicat (azi neatinsă: orice operație de relief se încheie ridicând freza), cu proba întâi;
+  comentariile despre L_p spun „margine de sus”. Otrăvurile `21.D-b2.py`: 3 / 3, plus martorul (G03 prinsă după proba
+  nouă; G02, practic echivalentă, scoasă).
