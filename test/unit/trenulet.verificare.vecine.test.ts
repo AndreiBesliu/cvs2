@@ -15,6 +15,7 @@ type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly unknown[
 type Stare = { rastoarna: boolean; cade: boolean; intra: number[] };
 const Lm = L as unknown as {
   verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: Stare[]; bucati: number };
+  seCiocnesc(a: readonly Tri[], b: readonly Tri[], T: Transf, puncte?: number[]): boolean;
 };
 
 const UNITATE = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -79,15 +80,64 @@ test('se caută și vecinele la care ajunge doar aplecată: stâlpul de după ca
   assert.deepEqual(verifica([L60, pusa([61, 0, 0], [70, 10, 5])]), [rastoarna, sta]);
 });
 
-test('vecine nu sunt piesele în care intră și nici cele pe care stă deja (ADR 0349, decizia 2)', () => {
+test('vecine nu sunt piesele în care intră (ADR 0349, decizia 2): nu o opresc și nu-i dau loc', () => {
   // un stâlp care intră în brațul lui L40 (până la 21, peste fața de jos a brațului, 20): nu îl oprește; avertismentul de
   // ciocnire rămâne pe amândouă, iar L40 se răstoarnă ca singur
   const L40 = inL(40, 4), r = verifica([L40, pusa([28, 0, 0], [44, 10, 21])]);
   assert.deepEqual(r.map((s) => s.rastoarna), [true, false]);
   assert.deepEqual(r.map((s) => s.intra), [[1], [0]]);
+  // L60 oprit pe stâlpul îngust de lângă picior (x 12 … 16, decizia 4: se răstoarnă), cu încă o piesă care intră în braț
+  // mai încolo (x 30 … 35, până la 21): locurile ei nu intră în noul loc (altfel 10 … 35 ar cuprinde centrul, ~19,6)
+  assert.deepEqual(verifica([inL(60, 4), pusa([12, 0, 0], [16, 10, 19.5]), pusa([30, 0, 0], [35, 10, 21])]),
+    [{ ...rastoarna, intra: [2] }, sta, { ...sta, intra: [0] }]);
   // pe masă, două bucăți alăturate care se ating doar pe o față (fără lemn comun) nu se opresc una pe alta din start: L40
   // cu un bloc lipit de picior, în stânga (x −10 … 0): se apleacă spre dreapta, departe de bloc, și se răstoarnă
   assert.deepEqual(verifica([L40, pusa([-10, 0, 0], [0, 10, 20])]), [rastoarna, sta]);
+});
+
+test('și piesa pe care stă e vecină: o treaptă a ei, de sub brațul care coboară, o oprește (ADR 0349, decizia 2)', () => {
+  // L60 stă pe masă cu piciorul și, cu brațul, pe vârful unui stâlp (x 14 … 16, înalt de 20): locul lui e 0 … 16, iar
+  // centrul (18,64) iese din el, deci se apleacă peste x = 16. Stâlpul e al unei piese în trepte, cu o talpă mai încolo
+  // (x 30 … 40, înaltă de 18), legate jos: brațul o atinge după câțiva grade (colțul de la x = 40, la 24 de margine și la
+  // 20 de masă, coboară la 18 după unghi(20, 24, 18)), iar centrul cade între stâlp și talpă: stă
+  const L60 = inL(60, 4);
+  assert.ok(unghi(20, 24, 18) * 180 / Math.PI < 15);
+  const trepte: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([14, 0, 0], [16, 10, 20]), ...cutie([14, 0, 0], [40, 10, 2]), ...cutie([30, 0, 0], [40, 10, 18])], prinderi: [], cheie: 'trepte' };
+  assert.deepEqual(verifica([L60, trepte]), [sta, sta]);
+  // martorul: doar stâlpul, fără talpă: capătul brațului ar atinge masa abia după atan(20 / 44) = 24,4°: se răstoarnă
+  assert.deepEqual(verifica([L60, pusa([14, 0, 0], [16, 10, 20])]), [rastoarna, sta]);
+});
+
+test('locurile în care atinge vecina sunt în lume: o vecină cu plasa dusă de transformarea ei stă ca aceeași cutie pusă direct', () => {
+  // stâlpul lat (x 12 … 40, înalt de 19,5), scris în coordonatele lui, la x −988 … −960, și dus cu 1 000 pe x: L60 stă pe
+  // el ca pe stâlpul pus direct (cu locurile în coordonatele stâlpului, la x ≈ −960, centrul ar ieși din loc)
+  const L60 = inL(60, 4), dus: DeVerificat = { T: mutare(1000, 0, 0), tri: cutie([-988, 0, 0], [-960, 10, 19.5]), prinderi: [], cheie: 'dus' };
+  assert.deepEqual(verifica([L60, dus]), [sta, sta]);
+  assert.deepEqual(verifica([L60, pusa([12, 0, 0], [40, 10, 19.5])]), [sta, sta]);
+});
+
+test('ciocnirea cu `puncte`: mijloacele pătratelor cu lemn comun, în coordonatele primei plase, pe toată partea comună', () => {
+  // a = 0 … 10 pe fiecare axă; b = x 6 … 20, y 2 … 8, z 3 … 7: lemnul comun e x 6 … 10, y 2 … 8, z 3 … 7. Razele merg pe y
+  // (latura cea mai lungă a părții comune), deci fiecare punct are y la mijlocul bucății comune (5), iar x și z acoperă
+  // partea comună, la cel mult două pase (0,5 mm) de margini
+  const a = cutie([0, 0, 0], [10, 10, 10]), verif = (b: Tri[], T: Transf) => {
+    const p: number[] = [];
+    assert.equal(Lm.seCiocnesc(a, b, T, p), true);
+    assert.ok(p.length >= 3 * 100 && p.length % 3 === 0);
+    const x = p.filter((_, k) => k % 3 === 0), y = p.filter((_, k) => k % 3 === 1), z = p.filter((_, k) => k % 3 === 2);
+    assert.ok(x.every((v) => v > 6 && v < 10) && z.every((v) => v > 3 && v < 7));
+    assert.ok(y.every((v) => Math.abs(v - 5) < 1e-9));
+    assert.ok(Math.min(...x) < 6.5 && Math.max(...x) > 9.5 && Math.min(...z) < 3.5 && Math.max(...z) > 6.5);
+    // fără `puncte`, același răspuns
+    assert.equal(Lm.seCiocnesc(a, b, T), true);
+  };
+  verif(cutie([6, 2, 3], [20, 8, 7]), mutare(0, 0, 0));
+  // a doua plasă, în coordonatele ei, dusă de T: aceleași puncte, în coordonatele primei
+  verif(cutie([0, 0, 0], [14, 6, 4]), mutare(6, 2, 3));
+  // fără lemn comun (doar o față lipită), niciun punct
+  const p: number[] = [];
+  assert.equal(Lm.seCiocnesc(a, cutie([10, 0, 0], [20, 10, 10]), mutare(0, 0, 0), p), false);
+  assert.equal(p.length, 0);
 });
 
 test('așezarea pe o vecină: ținerea de minte nu schimbă nimic (aceeași verificare, de două ori, cu aceleași hărți)', () => {

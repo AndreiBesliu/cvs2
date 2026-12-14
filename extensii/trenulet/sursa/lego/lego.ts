@@ -4660,8 +4660,9 @@ var Lego = (function (glob: typeof globalThis) {
     // peste marginea cea mai apropiata de centru pana atinge masa cu alt varf; sta (strimb) daca ajunge asa, inclinat cu cel
     // mult INCLINARE_MAX grade in total, la un loc care il tine; altfel se rastoarna. Fiecare pas e o rotatie a varfurilor
     // si a centrului in jurul acelei margini; sprijinul pe alte piese ramane cel de la inceput. Din 3.Cg-6 (ADR 0349), la
-    // fiecare pas se cauta si unghiul la care atinge prima data o piesa vecina (`vecine`: ale altor grupuri, fara cele pe
-    // care sta si cele in care intra), cu ciocnirea (lemn comun de un sfert de milimetru), din grad in grad, apoi prin
+    // fiecare pas se cauta si unghiul la care atinge prima data o piesa vecina (`vecine`: ale altor grupuri, fara cele in
+    // care intra; si cele pe care sta: o alta parte a lor, de sub partea care coboara, o poate opri), cu ciocnirea (lemn
+    // comun de un sfert de milimetru), din grad in grad, apoi prin
     // injumatatire; oprit pe ea, sta doar daca centrul cade in invelitoarea locurilor de pe masa, a sprijinului si a
     // locurilor in care o atinge, altfel se rastoarna.
     const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = []): boolean => {
@@ -4723,8 +4724,9 @@ var Lego = (function (glob: typeof globalThis) {
           const s = (v[k]! - Q[0]) * ux + (v[k + 1]! - Q[1]) * uy;
           if (s > 1e-9 && v[k + 2]! > PE_MASA) alfa = Math.min(alfa, Math.atan2(v[k + 2]!, s));
         }
-        // vecinele (ADR 0349): primul unghi, pana la masa si cel mult cat mai e pana la INCLINARE_MAX, la care atinge una;
-        // cele pe care le atinge deja nu opresc nimic
+        // vecinele (ADR 0349): primul unghi, pana la masa si cel mult cat mai e pana la INCLINARE_MAX, la care atinge una
+        // (dincolo de INCLINARE_MAX se rastoarna oricum, mai jos: limita doar scurteaza cautarea). Niciuna nu e atinsa la
+        // inceputul pasului: cele in care intra nu sunt vecine, iar un pas de dinainte s-ar fi oprit pe ea
         const ramas = INCLINARE_MAX * Math.PI / 180 - Math.acos(Math.min(1, sus[2])), pana = Math.min(alfa, ramas + 1e-9);
         let peVecina = false;
         if (vecine.length && pana > 0) {
@@ -4738,12 +4740,12 @@ var Lego = (function (glob: typeof globalThis) {
           }
           const larg = raza * pana + CIOCNIRE, cm: [P3, P3] = [[x0 - larg, y0 - larg, z0 + nivel - larg], [x1 + larg, y1 + larg, z1 + nivel + larg]];
           const aproape = vecine.filter(j => { const cj = cutii[j]!; return ![0, 1, 2].some(k => cm[0][k]! > cj[1][k]! || cj[0][k]! > cm[1][k]!); });
-          const libere = aproape.filter(j => !atinge(Racc, j)), lovite = (phi: number) => {
+          const lovite = (phi: number) => {
             const R = compuneTransf(rotatie(Q, ux, uy, phi), Racc);
-            return libere.filter(j => atinge(R, j));
+            return aproape.filter(j => atinge(R, j));
           };
           const PAS = Math.PI / 180;
-          for (let a0 = 0; a0 < pana && libere.length;) {
+          for (let a0 = 0; a0 < pana && aproape.length;) {
             const a1 = Math.min(a0 + PAS, pana);
             if (lovite(a1).length) {
               let liber = a0, lovit = a1;
@@ -4831,7 +4833,6 @@ var Lego = (function (glob: typeof globalThis) {
       const puncte: number[] = [];
       for (const i of membri) varfuriPeMasa(i, nivel, puncte);
       let pePiese: number[] | null = null;
-      const suport = new Set<number>();
       const pe = () => {
         if (pePiese) return pePiese;
         pePiese = [];
@@ -4840,13 +4841,13 @@ var Lego = (function (glob: typeof globalThis) {
           for (let j = 0; j < piese.length; j++) {
             const cj = cutii[j];
             if (!cj || radacina(j) === g || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
-            if (stePeJ(i, j)) { sprijinPeJ(i, j, pePiese); suport.add(j); }
+            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese);
           }
         }
         return pePiese;
       };
-      // vecinele (ADR 0349): piesele altor grupuri, fara cele pe care sta si cele in care intra
-      const vecine = () => { pe(); return piese.map((_, j) => j).filter(j => cutii[j] && radacina(j) !== g && !suport.has(j) && !membri.some(i => out[i]!.intra.includes(j))); };
+      // vecinele (ADR 0349): piesele altor grupuri, fara cele in care intra (si cele pe care sta, cu alte parti ale lor)
+      const vecine = () => piese.map((_, j) => j).filter(j => cutii[j] && radacina(j) !== g && !membri.some(i => out[i]!.intra.includes(j)));
       // intai singur (ADR 0347), apoi cu sarcinile primite (ADR 0348)
       const sta = (c: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
         || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecine());
