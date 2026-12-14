@@ -62,6 +62,22 @@ for (const aranjament of ['modern', 'atelier'] as const) {
   });
 }
 
+test('apăsarea sub mesaj ajunge la pânză și strânge mesajul (gesturile nu se împiedică de el)', async ({ page }) => {
+  await deschide(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  const alese = page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]');
+  await expect(alese, 'dreptunghiul nou e ales').toHaveCount(1);
+  const text = await page.getByTestId('mesaj-text').boundingBox();
+  if (!text) throw new Error('fără mesaj');
+  // Pe textul mesajului, sub el e pânza goală: clicul ajunge la ea și golește selecția; mesajul pleacă la apăsare.
+  await page.mouse.move(text.x + text.width / 2, text.y + text.height / 2);
+  await page.mouse.down();
+  await expect(page.getByTestId('mesaj-unealta'), 'apăsarea strânge mesajul').toHaveCount(0);
+  await page.mouse.up();
+  await expect(alese, 'clicul a ajuns la pânză').toHaveCount(0);
+  await expect(randuri(page)).toHaveCount(1);
+});
+
 test('mesajul pleacă singur după câteva secunde, iar unul nou ia locul celui vechi', async ({ page }) => {
   await page.clock.install();
   await deschide(page, 'modern');

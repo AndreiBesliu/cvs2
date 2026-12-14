@@ -505,10 +505,17 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);
     setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));
   }, [doc]);
+  // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
+  // butonului îl strânge, înaintea gestului (la captură), deci pânza de dedesubt primește apăsarea întreagă.
   useEffect(() => {
     if (mesaj === null) return undefined;
     const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);
-    return () => { clearTimeout(ceas); };
+    const apasare = (e: PointerEvent): void => {
+      if (e.target instanceof Element && e.target.closest('[data-testid="mesaj-anuleaza"]') !== null) return;
+      setMesaj(null);
+    };
+    window.addEventListener('pointerdown', apasare, true);
+    return () => { clearTimeout(ceas); window.removeEventListener('pointerdown', apasare, true); };
   }, [mesaj]);
   // Copierea în rețea (ADR 0061): panoul din extensia barei, formularul lui (ținut în browser) și rețeaua citită din el.
   // Panoul deschis din extensia barei, unul singur: rețeaua (ADR 0061), offsetul (ADR 0064), înclinarea (ADR 0065), exportul

@@ -27,10 +27,11 @@ o('S05', APP, 'actiuneScrisa={actiuneScrisa} numeActiune={numeActiune}', 'numeAc
   'e2e', 'aplicația nu-i dă editării acțiunea scrisă')
 # Ceasul.
 o('C01', ED, 'const MESAJ_MS = 6_000;', 'const MESAJ_MS = 60_000;', 'e2e', 'mesajul nu mai pleacă singur la vreme')
-o('C02', ED, '    const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);\n    return () => { clearTimeout(ceas); };\n  }, [mesaj]);',
-  '    const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);\n    return () => { clearTimeout(ceas); };\n  }, [mesaj === null]);',
+o('C02', ED, "    return () => { clearTimeout(ceas); window.removeEventListener('pointerdown', apasare, true); };\n  }, [mesaj]);",
+  "    return () => { clearTimeout(ceas); window.removeEventListener('pointerdown', apasare, true); };\n  }, [mesaj === null]);",
   'e2e', 'un mesaj nou nu-și pornește din nou ceasul')
-o('C03', ED, '    return () => { clearTimeout(ceas); };\n  }, [mesaj]);', '    return undefined;\n  }, [mesaj]);',
+o('C03', ED, "    return () => { clearTimeout(ceas); window.removeEventListener('pointerdown', apasare, true); };",
+  "    return () => { window.removeEventListener('pointerdown', apasare, true); };",
   'e2e', 'ceasul mesajului vechi îl scoate pe cel nou')
 # Locul și butonul.
 o('L01', ED, 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-testid="mesaj-unealta" style={{ left: zona.x + 8, top: zona.y + zona.h - 8 }}',
@@ -45,6 +46,15 @@ o('L06', ED, ' aria-keyshortcuts="Control+Z"', '', 'e2e', '„Anulează” nu-ș
 o('L07', ED, '        <div className="mesaj-unealta" role="status"', '        <div className="mesaj-unealta"',
   'e2e', 'mesajul nu e anunțat cititorului de ecran')
 o('L08', CSS, '  max-width: calc(100% - 16px);\n', '  min-width: 1400px;\n', 'e2e', 'mesajul lat iese din zona liberă')
+# Gesturile pânzei trec pe sub mesaj (completul de pe b5510f68: selecția, anvelopa și cotele, apăsate sub mesaj).
+o('G01', CSS, '  white-space: nowrap;\n  pointer-events: none;\n}\n.mesaj-unealta > span {', '  white-space: nowrap;\n  pointer-events: auto;\n}\n.mesaj-unealta > span {',
+  'e2e', 'mesajul prinde apăsarea în locul pânzei')
+o('G02', ED, "      if (e.target instanceof Element && e.target.closest('[data-testid=\"mesaj-anuleaza\"]') !== null) return;\n      setMesaj(null);",
+  "      if (e.target instanceof Element && e.target.closest('[data-testid=\"mesaj-anuleaza\"]') !== null) return;",
+  'e2e', 'o apăsare pe pânză nu strânge mesajul')
+o('G03', CSS, '  flex: none;\n  pointer-events: auto;', '  flex: none;', 'e2e', '„Anulează” nu mai primește clicul')
+o('G04', ED, "      if (e.target instanceof Element && e.target.closest('[data-testid=\"mesaj-anuleaza\"]') !== null) return;\n",
+  "", 'e2e', 'apăsarea pe „Anulează” strânge mesajul înainte de clic')
 # Escape-ul dialogului de rezervă, fără `useEscapeFereastra` (scos din pornire).
 o('E01', APP, "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;\n      e.preventDefault();\n      e.stopPropagation();\n      onInchide();",
   "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;\n      e.preventDefault();\n      e.stopPropagation();",
