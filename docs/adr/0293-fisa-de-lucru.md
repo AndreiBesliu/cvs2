@@ -35,8 +35,10 @@ nimic copiat.
    - **a (aplicat):** în Rezultat › Fișierele, lângă „Deschide în Mașina”: fișa e a fișierelor descărcate.
    - b: în piciorul ferestrei, lângă Exportă (s-ar vedea și înaintea exportului, fără nimic de tipărit).
 2. **Cu „Toate foile”.**
-   - **a (aplicat):** fișa e a foii active (ca simularea și programul dus în Mașina), iar fișierul e arhiva, cu amprenta ei.
-   - b: o pagină pe foaie, fiecare cu frezele, operațiile și desenul ei (o felie a ei, dacă trebuie).
+   - a (aplicat până pe 14.12): fișa e a foii active (ca simularea și programul dus în Mașina), iar fișierul e arhiva, cu
+     amprenta ei.
+   - **b (aplicat din 14.12, felia 28.8↑y):** o pagină pe foaie, fiecare cu frezele, operațiile și desenul ei. Owner-ul, prin
+     sesiunea principală, la propunerea liniei: „mergem cu recomandarile tale”.
 3. **Cum se tipărește.**
    - **a (aplicat):** tipărirea browserului, cu PDF-ul lui; fără un scriitor de PDF al aplicației.
    - b: un PDF scris de aplicație (scriitorul din exportul vectorilor, ADR 0089), descărcat (mai mult cod, același conținut).
@@ -54,3 +56,29 @@ nimic copiat.
   socotit în probă), originea și Z0, desenul; tipărirea chemată o dată; pe ecran fișa ascunsă, la tipar doar ea; după
   `afterprint`, fișa pleacă, iar butonul tipărește din nou; un parametru schimbat scoate butonul.
 - Otrăvurile: `test/otravuri/28.8u.py`.
+
+## Implementarea 28.8↑y (14.12.2026): o pagină pe foaie, la „Toate foile”
+
+La „mergem cu recomandarile tale” al owner-ului (14.12, seara, adus de sesiunea principală), la propunerea liniei din aceeași
+zi: alegerea 2 trece pe b. Fără schemă nouă, programul și arhiva octet cu octet, pornirea neschimbată (totul e în bucata
+ferestrei, adusă la cerere).
+
+- **Paginile:** cu „Toate foile”, „Tipărește fișa de lucru” face câte o pagină pe foaia din arhivă, în ordinea ei; foile
+  identice (tăiate cu același program) au o singură pagină, cu ele numite în titlu („Foaia 1 ×2 (și Foaia 2)”, textul
+  Rezultatului pe foi). Fiecare pagină are mărimea, materialul și desenul foii ei, frezele, operațiile și timpii rezumatului
+  ei (`FoaieExportata.rezumat`, din 28.8↑q) și fișierele ei din arhivă, fiecare cu începutul amprentei lui, cea pe care o
+  vede mașina după dezarhivare, cu arhiva numită dedesubt. Fără „Toate foile”, o singură pagină, ca înainte.
+- **La tipar,** fiecare pagină începe pe o foaie de hârtie nouă (`break-before: page`). Doar unele foi se aleg din fereastra
+  de tipărire a browserului (paginile), deci nu e nevoie de o alegere în aplicație.
+- **O foaie fără timp socotit** (rezumatul ei nu e `ok`) își are pagina, cu foaia, fișierele și motivul, fără tabele: fișa
+  nu sare pe tăcute o foaie care se taie.
+- **Calculul** (`calculeazaToateFoile`) dă acum, pe fiecare foaie, `id` (al primei din grupul identic: desenul paginii) și
+  `amprente` (SHA-256 al fiecărui fișier al ei din arhivă, în ordinea lui `fisiere`), socotite din aceiași octeți scriși în
+  arhivă. Paginile le face `paginiFisa` (`src/ui/fisaLucru.ts`, pur), desenul fiecărei foi îl cere fereastra cu id-ul ei
+  (`foaieTipar(id)`, `doarFoaia` pe documentul întreg), iar `FisaLucruTipar` scrie paginile, după ce le-au venit desenele.
+- **Probele:** `export.fisaLucru.test.ts` (paginile pe hârtie: ordinea, foile identice, amprentele fiecărui fișier, foaia
+  fără timp), `export.foi.test.ts` (id-ul primei foi identice și amprentele fișierelor din arhivă, pe o foaie cu două
+  fișiere), `export.fisaLucru.spec.ts` (trei foi, a doua copia legată a primei: două pagini, titlurile, operațiile, fișierele
+  cu amprentele socotite în probă din arhiva descărcată, timpul fiecărei pagini față de Rezultatul pe foi, desenele
+  diferite, ruptura de pagină la tipar).
+- **Otrăvurile:** `test/otravuri/28.8y.py`; ancorele E05 și E08 din `28.8u.py`, mutate pe codul nou.

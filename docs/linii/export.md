@@ -176,6 +176,14 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   nouă, fără schimbarea programului, fără creșterea pornirii), nota nu are o felie următoare recomandată: 28.8↑m așteaptă
   Clasicul, iar 9a placa 2. Cele două felii care ar îndeplini condițiile (o pagină pe foaie la „Toate foile”, ADR 0293 2b;
   fișa dopurilor incrustațiilor) sunt ale owner-ului, „dacă le cere”: trimise ca propunere, nepornite.
+- **14.12, seara: owner-ul, prin sesiunea principală: „mergem cu recomandarile tale”**, deci amândouă fișele, în ordinea:
+  pagina pe foaie, apoi fișa dopurilor, cu aceleași condiții. Tot pe 14.12, owner-ul a întrebat aici „ce se poate
+  imbunatati la sistemul de export?”; propunerea mea: „Mașina mea” (postul, unitățile, originea și Z0, Z-ul sigur, parcarea,
+  supracursa și `$$` ținute minte; azi fereastra le uită la fiecare închidere), plus restul listei din răspuns. Nepornită.
+- **14.12: 28.8↑y gata** (ADR 0293, 2b): cu „Toate foile”, o pagină a fișei de lucru pe fiecare foaie din arhivă, cu
+  rezumatul, desenul și fișierele ei, fiecare cu amprenta lui; foile identice o dată, numite în titlu; fiecare foaie pe pagina
+  ei la tipar. Calculul dă pe foaie `id` și `amprente`. Detaliile: ADR 0293, „Implementarea 28.8↑y”. Urmează 28.8↑z (fișa
+  dopurilor).
 
 ## Ce s-a găsit (23.11)
 
@@ -363,6 +371,11 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   merge la 1280 × 3200 și spune condiția; o fișă care trece de ~3 000 px o face să cadă, cu motivul.
 - **Un câmp nou al rândului (`Rand`) intră și în bazele probelor care fac rânduri de mână** (`exportFreze.nota`, `.inapoi`,
   `.rest`): compilatorul le cere; valoarea lui o pune inițializarea rândului din `DialogExport.tsx`.
+- **Fișa de lucru are pagini (28.8↑y):** `FisaLucruTipar` primește `pagini` (`PaginaTipar`: `PaginaFisa` cu foaia ei); cu
+  „Toate foile”, câte una pe foaia din arhivă (`paginiFisa`), altfel una. O probă caută paginile cu
+  `body > [data-fisa-lucru] [data-fisa-pagina]`; câmpurile (`[data-fisa-lucru="…"]`) sunt ale fiecărei pagini. Un câmp nou
+  al foii exportate (`FoaieExportata`) se pune în `calculeazaToateFoile`, iar amprenta unui fișier din arhivă se socotește
+  din octeții scriși în ea (`deAmprentat`), nu din text.
 - **Rândurile reliefului sunt editabile din 18.1↑d-4 (linia reliefului, ADR 0315):** fișa finisării și a degroșării stă în
   `src/ui/FisaFinisare.tsx`, cu starea ei în fereastră (`paramRelief`; rândul ca text, verificarea și perechile în
   `src/ui/exportRelief.ts`), grupurile ei (`GRUPURI_RELIEF`: `freza-relief`, `linii`, `adaos`, `margine`, `podea`) și câmpurile
@@ -396,5 +409,5 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
 - **Proba „adâncimea”** (`export.desene.spec.ts:48`): cauza celor câteva căderi nu e dovedită (vezi Capcanele); pe 29.11, în
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
-- **Din ADR 0293, pentru mai târziu:** o pagină pe foaie la „Toate foile” (2b) și fișa dopurilor incrustațiilor, fiecare o
-  felie a ei, dacă le cere owner-ul.
+- **Din ADR 0293:** o pagină pe foaie la „Toate foile” (2b) e 28.8↑y; fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
+  14.12).

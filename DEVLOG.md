@@ -21260,3 +21260,14 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
   pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
 - **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
   (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
+
+## 2026-12-14 — Linia exportului: 28.8↑y, o pagină a fișei de lucru pe fiecare foaie (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, seara: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12, seara) la cele două
+fișe din ADR 0293. Le faci pe amândouă, în ordinea asta: 1. O pagină a fișei de lucru pe fiecare foaie, la „Toate foile”.
+2. Fișa dopurilor, la incrustații.” **Started:** 14.12, 21:25, pe `wip/28.8-export` (cu `main` `0a274191` adus).
+**Completed:** 14.12, 21:39.
+
+- Cu „Toate foile”, o pagină pe foaia din arhivă (foile identice o dată, numite în titlu), cu rezumatul, desenul și fișierele
+  ei, fiecare cu amprenta lui; fiecare foaie pe pagina ei la tipar. Calculul dă pe foaie `id` și `amprente`.
+- Fără schemă nouă, programul și arhiva octet cu octet, pornirea neschimbată. Probele întâi; otrăvurile `28.8y.py`, 15 / 15.
