@@ -43,3 +43,36 @@ strâmb. Azi, „se răstoarnă”.
 - Nu ține seama de frecare sau de alunecare: o bucată nu alunecă de pe un sprijin înclinat.
 - Vecinele rămân nemișcate și nu primesc greutatea.
 - Contactele „stă pe” de la început rămân în loc, și când se ridică la aplecare (ca până acum).
+- Vecinele atinse la începutul unui pas nu-l opresc, deci aplecarea nu vede dacă bucata intră mai departe în ele (în
+  afara axei, partea lor coboară doar dacă e de partea centrului, ceea ce nu se poate: contactele sunt în loc).
+
+## Implementarea (3.Cg-8)
+
+- **Motorul** (`lego.ts`, `seAsaza`): bucla de aplecare nu se mai oprește la prima vecină. După o oprire pe o vecină, la
+  fiecare pas locul are și punctele în care bucata atinge vecinele, cu cota lor (`atinge` le dă acum cu z, față de cota
+  aplecării), plus capetele axei de la pasul dinainte (decizia 7). Axa e prin capetele muchiei celei mai apropiate de
+  centru, la cota lor, sau, la un colț, orizontală prin el; când toate sunt la cota 0, rămâne drumul de până acum, cu
+  aceleași formule (deci aceleași verdicte la bucățile care nu ating nicio vecină). Pe o axă oarecare: rotirea lui
+  Rodrigues (`matriceAxa`, `rotatieAxa`), unghiul la care un vârf ajunge pe masă din `c + a·cos φ + b·sin φ = 0`, raza
+  fiecărui vârf față de axă pentru cutia măturată, înclinarea totală din verticala bucății rotită la fel. Sensul axei se
+  alege după centru (o învelitoare de două puncte are muchia în ambele sensuri). Cel mult 32 de pași (`PASI_ASEZARE`).
+- **Atelierul:** nimic nou; textul de ajutor („aplecată cu cel mult 15° nu se sprijină…”) rămâne adevărat.
+- **Probele:** `trenulet.verificare.aplecare2.test.ts` (nouă; scrise întâi, cinci din șase văzute căzând pe motorul de
+  dinainte, a șasea păzește limita de 15°): un L lat cu brațul pe doi stâlpi (A sub colțul din față, B sub cel din spate;
+  fiecare singur nu-l ține), cu pragul lui B (15,6 se răstoarnă, 15,9 stă; pragul, măsurat pe motor, e între 15,70 și
+  15,75, iar cu axa orizontală la cota mesei ar fi peste 16,05); un loc de numai două puncte; un singur stâlp sub colțul
+  din spate, pe a cărui linie se apleacă a doua oară până pe masă; un stâlp scund, apoi masa; înclinarea totală; același L
+  pe un bloc (decizia 5). În browser, +1 în `trenulet.verificare.spec.ts`: un stâlp 1 × 2 cu o placă 6 × 4 prinsă
+  deasupra, doi stâlpi 1 × 1 mai scunzi sub margini; cu amândoi stă, cu fiecare singur se răstoarnă.
+- **Pe scene la întâmplare** (1 800: un L sau o scândură pe un picior, cu 1–4 stâlpi): față de motorul de dinainte, doar
+  „se răstoarnă” sau „ar cădea” au devenit „stă” (75 din 500 la prima sămânță), niciodată invers; cel mult 4 pași.
+  Capetele purtate (decizia 7) n-au schimbat niciun verdict acolo (o vecină pierdută sub prag e atinsă iar la primul pas,
+  apăsată de partea care coboară); le păstrăm fiindcă fără ele pasul acela s-ar apleca peste o margine pe care nu stă
+  nimic. Cele 7 construcții gata, aceleași verdicte.
+- **Otrăvurile:** `test/otravuri/3.Cg-8.py`, 12 / 12 (11 în motor, 1 în browser), plus martorul, scăpat. La prima rulare
+  au scăpat cinci: axa orizontală la cota mesei, axa orizontală prin capătul de pe masă, contactele fără cotă, sensul axei
+  și vecina atinsă care oprește; prinse după cele trei probe noi (pragul lui B, locul de două puncte, un singur stâlp). În
+  `3.Cg-6.py` și `3.Cg-7.py`, ancorele mutate pe codul nou; în `3.Cg-7.py`, M08 și M09 (sarcinile ca vecine) au ieșit, ca
+  practic echivalente din 3.Cg-8 (o sarcină nemișcată poate opri doar un prim pas mic, de partea care urcă; apoi, atinsă,
+  nu mai oprește), cu motivul în listă.
+- Easy 3Draw 18.81.0; aplicația, neschimbată (doar pachetul extensiei).

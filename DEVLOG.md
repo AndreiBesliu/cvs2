@@ -21275,3 +21275,21 @@ lui 3.Cg-6: din cele două lăsate deschise atunci, linia a recomandat-o pe acea
 - Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-7.py`: 11 / 11, plus martorul; M06 prinsă
   după proba cotei axei, M04 echivalentă, ieșită din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.80.0;
   aplicația, neschimbată.
+
+## 2026-12-14 — Felia 3.Cg-8: a doua aplecare, după contactul cu o vecină (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12 seara, la cele două propuneri ale liniei atelierului), dat
+mai departe de sesiunea principală: „Întâi a doua aplecare. După ce atinge o vecină, bucata se mai apleacă o dată, în
+jurul noului sprijin. Scrii un ADR scurt din 0410–0419, cu recomandarea ta, apoi codul, cu recomandarea aplicată.”
+**Started:** 14.12, 21:40. **Completed:** 14.12, 22:35.
+
+- **ADR 0411** (propus, cu recomandările aplicate; schimbă decizia 4 din ADR 0349): oprită pe o vecină, cu centrul afară,
+  bucata se mai apleacă, în jurul axei prin cele două puncte ale marginii celei mai apropiate, la cota lor, până pe masă
+  sau pe altă vecină, cu cel mult 15° în total; vecina atinsă la început nu oprește; capetele axei rămân sprijin; cel
+  mult 32 de pași; la fel pentru bucățile de pe piese.
+- **Motorul:** `seAsaza` (axa oarecare cu Rodrigues, masa pe o axă oarecare, contactele cu cota lor, capetele purtate);
+  cu toate punctele la cota 0, drumul de până acum. **Atelierul:** nimic nou.
+- Probele întâi (unitare, nouă; +1 în browser). Otrăvurile `3.Cg-8.py`: 12 / 12, plus martorul; cinci prinse abia după
+  trei probe noi, găsite pe scene la întâmplare. În `3.Cg-7.py`, M08 și M09 practic echivalente, ieșite. Pe 1 800 de
+  scene la întâmplare, doar „se răstoarnă” / „ar cădea” au devenit „stă”. Construcțiile gata, aceleași verdicte. Easy
+  3Draw 18.81.0; aplicația, neschimbată.
